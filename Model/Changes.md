@@ -3,7 +3,7 @@
 # Rest - Changes
 
 revision: `working-tree`
-digest: `aacfbad63b789bcc7ef41db00c29b19cf129f1feff102569ea64f2e057b82654`
+digest: `e828e3932f841787c9679ccd4ddcac76e7ad71ac1152a2d32fabaefc61765284`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
@@ -11,12 +11,14 @@ digest: `aacfbad63b789bcc7ef41db00c29b19cf129f1feff102569ea64f2e057b82654`
 | 4286261891b1 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 6f0e076fc422 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | a43357f88e9a | Element/Rest/Model/Changes.md | SPIKE-PerElementChanges slice 2: Model::Schemas + Model::Conditions renderers and recipes; store project Rest succeeds; Rest/Model/Changes.md rendered (22 rows) | landed | cargo test -p Store --test Model && cargo test -p Build |
+| ae2b879d17a2 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | cbbe5c3b09de | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | e22a6d9c0d9b | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 820a0b1675fe | Element/Rest/Model/Commands.md | Procedural derivation: Command fact covers descriptors/API commands/_ID consts (3992 rows); Store::Emit token emitter; Store::Plan replaces Editor.json; Mountain registry generated from Knowledge.redb | landed | cargo check -p Mountain; cargo test -p Rest --test Model; cargo test -p Build |
 | 24aa4e364c41 | Element/Rest/Model/Conditions.md | SPIKE-PerElementChanges slice 2: Model::Schemas + Model::Conditions renderers and recipes; store project Rest succeeds; Rest/Model/Changes.md rendered (22 rows) | landed | cargo test -p Store --test Model && cargo test -p Build |
 | 2e572669bb60 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 8cba2715666d | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| b14f4d1ca75f | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | c249f5da8483 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | cdeb15e97f92 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 81a312eb1e2d | Element/Rest/Model/Schemas.md | SPIKE-PerElementChanges slice 2: Model::Schemas + Model::Conditions renderers and recipes; store project Rest succeeds; Rest/Model/Changes.md rendered (22 rows) | landed | cargo test -p Store --test Model && cargo test -p Build |
