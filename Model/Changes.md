@@ -3,7 +3,7 @@
 # Rest - Changes
 
 revision: `working-tree`
-digest: `00a6845c586cba1d4080b622ca73b6351bff977812749455ba06bb738b20e0a9`
+digest: `7b7771da3354d20bd33d4485863e4206f0e2aca72471766c2eb27754c44e19f1`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
@@ -22,6 +22,7 @@ digest: `00a6845c586cba1d4080b622ca73b6351bff977812749455ba06bb738b20e0a9`
 | cbbe5c3b09de | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | d14f97dd29a6 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | d337b8179eda | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| d35cae078370 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | e22a6d9c0d9b | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 820a0b1675fe | Element/Rest/Model/Commands.md | Procedural derivation: Command fact covers descriptors/API commands/_ID consts (3992 rows); Store::Emit token emitter; Store::Plan replaces Editor.json; Mountain registry generated from Knowledge.redb | landed | cargo check -p Mountain; cargo test -p Rest --test Model; cargo test -p Build |
 | 24aa4e364c41 | Element/Rest/Model/Conditions.md | SPIKE-PerElementChanges slice 2: Model::Schemas + Model::Conditions renderers and recipes; store project Rest succeeds; Rest/Model/Changes.md rendered (22 rows) | landed | cargo test -p Store --test Model && cargo test -p Build |
@@ -33,6 +34,7 @@ digest: `00a6845c586cba1d4080b622ca73b6351bff977812749455ba06bb738b20e0a9`
 | 347cbbb05f25 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 8cba2715666d | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 9e2283722547 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| a90cd967a255 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | b14f4d1ca75f | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | b2d13b9f9ca3 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | c249f5da8483 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |

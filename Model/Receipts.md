@@ -3,7 +3,7 @@
 # Rest - Receipts
 
 revision: `working-tree`
-digest: `8e00fa5c0215654adbaa9c125373618f07998bd3628647253729520f114dcd8d`
+digest: `06c930488c6f9e85f479fff78f2ac4bd4fbacb3d2fc330b6d932ff7c564ed325`
 
 | Id | Rule | Revision | Output | Gate | Verdict |
 |---|---|---|---|---|---|
@@ -18,6 +18,7 @@ digest: `8e00fa5c0215654adbaa9c125373618f07998bd3628647253729520f114dcd8d`
 | project:6a0ca6d8fbb0 | store:project | working-tree | 6a0ca6d8fbb0cef0e604e8a09ca58c0df92d1c3a3a1016c91704c5abe051370d | cargo test -p Build | projected |
 | project:703391fadbef | store:project | working-tree | 703391fadbef86194b30ab0635c09c8b507524fe64b746ade16be5034921b12a | cargo test -p Build | projected |
 | project:73cde058292c | store:project | working-tree | 73cde058292ca1b38885dd22ab2977ec3911e406bdbb5d199a29ac5befb168f4 | cargo test -p Build | projected |
+| project:7d1e1e2772a0 | store:project | working-tree | 7d1e1e2772a0b3d133edd09571bfa0a48317d1477a90e972c60e50274a862b25 | cargo test -p Build | projected |
 | project:83026bb2213d | store:project | working-tree | 83026bb2213d565e71a03bb6872cf70c4a60bf51b7da759e7a920209b9086785 | cargo test -p Build | projected |
 | project:929730dac0c7 | store:project | working-tree | 929730dac0c7cbe51df1bbdc1760d40ccb4434af010ef6289cac5591f84653ce | cargo test -p Build | projected |
 | project:a9215e4d9b70 | store:project | working-tree | a9215e4d9b70dac7f19a5252037283b599882a9c61ff9ec9a881ad86c022a0ee | cargo test -p Build | projected |
@@ -55,6 +56,7 @@ digest: `8e00fa5c0215654adbaa9c125373618f07998bd3628647253729520f114dcd8d`
 | project:d7df21767afa | store:project | working-tree | d7df21767afaccca1863b81021c48eabea5cabe4e489afa22d5ea0c65354946c | cargo test -p Build | projected |
 | project:dd2088e5db74 | store:project | working-tree | dd2088e5db74d2253af1a45ed832e9b3f86f78a871b70923476eaf275f48a1a6 | cargo test -p Build | projected |
 | project:de0b999aa494 | store:project | working-tree | de0b999aa49492df882c030de352d18ab650aab589cf81d455af08d5058adbde | cargo test -p Build | projected |
+| project:f43b913e0dd4 | store:project | working-tree | f43b913e0dd43745404d66360cffcffc34cd334496bf8b35f4f6b1b91ea8d777 | cargo test -p Build | projected |
 | project:09428569dd1a | store:project | working-tree | 09428569dd1a9d0ffa98bad8076df8138b72d7c51546e38eb049e366b7f32fa4 | cargo test -p Build | projected |
 | project:09ee00cd7057 | store:project | working-tree | 09ee00cd705767f014796389d323a4312b8ebeb33e0b67ced5c28ec263a5856f | cargo test -p Build | projected |
 | project:0e48e22166c1 | store:project | working-tree | 0e48e22166c12ee1b2839d8ee935e888e6f73a7f78e88107a8af467dce577a55 | cargo test -p Build | projected |
@@ -68,6 +70,7 @@ digest: `8e00fa5c0215654adbaa9c125373618f07998bd3628647253729520f114dcd8d`
 | project:9365d8b687dc | store:project | working-tree | 9365d8b687dcec54060da115b80088a7bec0e2b20100d98bed2efe6002dd3bef | cargo test -p Build | projected |
 | project:a65f794510e0 | store:project | working-tree | a65f794510e02e801a0bb0849587a87bf64f18f9e60679d86213f60e01cf7011 | cargo test -p Build | projected |
 | project:ad6ee7cad579 | store:project | working-tree | ad6ee7cad5798ada6002ca5e72e8d43e1dec30ca32d1de9b374f6410ab1a1315 | cargo test -p Build | projected |
+| project:e7de281d0545 | store:project | working-tree | e7de281d05451b105508425228346da9fe271dbd050cb8e91fd13f2bc924aff9 | cargo test -p Build | projected |
 | project:e84747900d62 | store:project | working-tree | e84747900d62a379743449ef2a1d3e937a4cbad0a02d9b5794deac7537ec603d | cargo test -p Build | projected |
 | project:fc002fdc9615 | store:project | working-tree | fc002fdc9615cefefbe92a399f82ccdafa77deb29ef8fa8eea1a06785edf917b | cargo test -p Build | projected |
 | working-tree:18ac6ce938c8 | rest:model:emit | working-tree | 18ac6ce938c835822cdc82394ebf7b2bb7b4697921661362036aaed60e132443 | Rest/Test/Model | projected |
@@ -95,6 +98,7 @@ digest: `8e00fa5c0215654adbaa9c125373618f07998bd3628647253729520f114dcd8d`
 | project:1d30c9c2a419 | store:project | working-tree | 1d30c9c2a41968f1a8ca058a5d90d9397c43cbe1a566b0589aab7ac83a7dcebd | cargo test -p Build | projected |
 | project:23de383d7749 | store:project | working-tree | 23de383d7749043c83cd424ebdd18f6db3c671d6c2080c326b7d1f58f390aa21 | cargo test -p Build | projected |
 | project:25436370a2af | store:project | working-tree | 25436370a2afc705a717ef824278282dda1ef3bd8bffd0971d7c7b24ae45e0f6 | cargo test -p Build | projected |
+| project:2639a1db3590 | store:project | working-tree | 2639a1db3590f00015315ea150d1980161bdcca074b81c7207d8a34c0ff5e220 | cargo test -p Build | projected |
 | project:2d7f9e66bd45 | store:project | working-tree | 2d7f9e66bd4523ab34efcbe8a4076d8b6d2cb5af8d647f334dc0ef5b43dc2e29 | cargo test -p Build | projected |
 | project:2dee9c6e1c8e | store:project | working-tree | 2dee9c6e1c8e754d66da559b5a4647c7dd7b1749e40f37f0c84d89c8ed9f1526 | cargo test -p Build | projected |
 | project:321fc2eda8a8 | store:project | working-tree | 321fc2eda8a8168fca08743357d4ec975f5364666cbc921f1eb139f031e09193 | cargo test -p Build | projected |
