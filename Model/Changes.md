@@ -3,7 +3,7 @@
 # Rest - Changes
 
 revision: `working-tree`
-digest: `7b7771da3354d20bd33d4485863e4206f0e2aca72471766c2eb27754c44e19f1`
+digest: `d72daea691a193c14f78ebc4cf0e08b7e53cf652615c7193cbc3acba2f81b6f2`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
@@ -19,6 +19,7 @@ digest: `7b7771da3354d20bd33d4485863e4206f0e2aca72471766c2eb27754c44e19f1`
 | a2f300fffd06 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | a43357f88e9a | Element/Rest/Model/Changes.md | SPIKE-PerElementChanges slice 2: Model::Schemas + Model::Conditions renderers and recipes; store project Rest succeeds; Rest/Model/Changes.md rendered (22 rows) | landed | cargo test -p Store --test Model && cargo test -p Build |
 | ae2b879d17a2 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| c671ccfc363b | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | cbbe5c3b09de | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | d14f97dd29a6 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | d337b8179eda | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
@@ -37,6 +38,7 @@ digest: `7b7771da3354d20bd33d4485863e4206f0e2aca72471766c2eb27754c44e19f1`
 | a90cd967a255 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | b14f4d1ca75f | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | b2d13b9f9ca3 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| bfcf2089fbd6 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | c249f5da8483 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | c2eb689d6dba | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | cdeb15e97f92 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
