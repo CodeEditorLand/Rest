@@ -3,7 +3,7 @@
 # Rest - Changes
 
 revision: `working-tree`
-digest: `7f403687cddc200614c8f2e37d6a55a2425f7087cb36f7884141ab64f1417838`
+digest: `88676945ea08d933eabaf09f3a1c4627d51b5a86a165010db9f06838989b6e30`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
@@ -11,10 +11,12 @@ digest: `7f403687cddc200614c8f2e37d6a55a2425f7087cb36f7884141ab64f1417838`
 | 6f0e076fc422 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | a43357f88e9a | Element/Rest/Model/Changes.md | SPIKE-PerElementChanges slice 2: Model::Schemas + Model::Conditions renderers and recipes; store project Rest succeeds; Rest/Model/Changes.md rendered (22 rows) | landed | cargo test -p Store --test Model && cargo test -p Build |
 | cbbe5c3b09de | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| e22a6d9c0d9b | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 820a0b1675fe | Element/Rest/Model/Commands.md | Procedural derivation: Command fact covers descriptors/API commands/_ID consts (3992 rows); Store::Emit token emitter; Store::Plan replaces Editor.json; Mountain registry generated from Knowledge.redb | landed | cargo check -p Mountain; cargo test -p Rest --test Model; cargo test -p Build |
 | 24aa4e364c41 | Element/Rest/Model/Conditions.md | SPIKE-PerElementChanges slice 2: Model::Schemas + Model::Conditions renderers and recipes; store project Rest succeeds; Rest/Model/Changes.md rendered (22 rows) | landed | cargo test -p Store --test Model && cargo test -p Build |
 | 2e572669bb60 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | c249f5da8483 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| cdeb15e97f92 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 81a312eb1e2d | Element/Rest/Model/Schemas.md | SPIKE-PerElementChanges slice 2: Model::Schemas + Model::Conditions renderers and recipes; store project Rest succeeds; Rest/Model/Changes.md rendered (22 rows) | landed | cargo test -p Store --test Model && cargo test -p Build |
 | d9afea76a629 | Element/Rest/Source/CLI/Command/Surface.rs | SPIKE-StateFamily slice 2: Rest facts scanner (StateFamilies 296, Events 5164) + Rest facts verb; Keys: Summary mode (StateFamily/Event 1 key each); ingest landed | landed | cargo test -p Store --test Model && cargo test -p Build |
 | a37c8b33c0a7 | Element/Rest/Source/CLI/Dispatch/Match.rs | SPIKE-StateFamily slice 2: Rest facts scanner (StateFamilies 296, Events 5164) + Rest facts verb; Keys: Summary mode (StateFamily/Event 1 key each); ingest landed | landed | cargo test -p Store --test Model && cargo test -p Build |
