@@ -3,11 +3,12 @@
 # Rest - Changes
 
 revision: `working-tree`
-digest: `16c530c50114052c217b5469a322584a90d86b2f3519d999f205595fbf553376`
+digest: `0b4f9c822f6046476d021e302cb1335e2b58869fd251b72986a6f18fa51d2a9d`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
 | d959e0c33270 | Element/Rest/Cargo.toml | REPL telemetry: shared REPL crate behind REPL feature (Store/Rest cfg-gated default off, Maintain enables), store.open/snapshot spans, rest.compile span/log; product builds compile no REPL code | landed | cargo test -p Store --test Model (3 passed); cargo check -p Store -p Rest (default); cargo build -p Maintain |
+| 047dd884e9da | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 12e0727eadd3 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 15a4c7425840 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 1e451ce40027 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
@@ -24,6 +25,7 @@ digest: `16c530c50114052c217b5469a322584a90d86b2f3519d999f205595fbf553376`
 | 820a0b1675fe | Element/Rest/Model/Commands.md | Procedural derivation: Command fact covers descriptors/API commands/_ID consts (3992 rows); Store::Emit token emitter; Store::Plan replaces Editor.json; Mountain registry generated from Knowledge.redb | landed | cargo check -p Mountain; cargo test -p Rest --test Model; cargo test -p Build |
 | 24aa4e364c41 | Element/Rest/Model/Conditions.md | SPIKE-PerElementChanges slice 2: Model::Schemas + Model::Conditions renderers and recipes; store project Rest succeeds; Rest/Model/Changes.md rendered (22 rows) | landed | cargo test -p Store --test Model && cargo test -p Build |
 | 2440eaf96a9d | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| 2db1b949faba | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 2e572669bb60 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 34720f2636b4 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 347cbbb05f25 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
@@ -55,4 +57,5 @@ digest: `16c530c50114052c217b5469a322584a90d86b2f3519d999f205595fbf553376`
 | 204bdea3499f | Element/Rest/Source/Facts/Services.rs | G-LANDED: service collector From(program) | landed | cargo test -p Rest --test Model |
 | 17edbe6a527e | Element/Rest/Source/Facts/StateFamilies.rs | SPIKE-StateFamily slice 2: Rest facts scanner (StateFamilies 296, Events 5164) + Rest facts verb; Keys: Summary mode (StateFamily/Event 1 key each); ingest landed | landed | cargo test -p Store --test Model && cargo test -p Build |
 | 7f6b2af824e2 | Element/Rest/Source/Model.rs | G-LANDED: Model projections incl. Proxies/Conditions + receipt Output list | landed | cargo test -p Rest --test Model |
+| bceb4eb6b993 | Element/Rest/Source/Model.rs | SPIKE-FactFamilies slice 6: Family! Scope_By (replace only incoming scopes), Requirement converted to Family! with Write_With (Derivation/Projection metadata); 3 callers updated | landed | cargo test -p Store --test Model && cargo test -p Build |
 | a8d49f22acd2 | Element/Rest/Test/Model.rs | G-LANDED: gates all Rest projections + requirements + receipt | landed | cargo test -p Rest --test Model |
