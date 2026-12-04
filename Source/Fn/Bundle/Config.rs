@@ -86,16 +86,24 @@ impl Default for BundleConfig {
 
 impl BundleConfig {
 	/// Creates a config for simple single-file compilation.
-	pub fn single_file() -> Self { Self { mode:BundleMode::SingleFile, ..Default::default() } }
+	pub fn single_file() -> Self {
+		Self { mode:BundleMode::SingleFile, ..Default::default() }
+	}
 
 	/// Creates a config for bundling multiple files.
-	pub fn bundle() -> Self { Self { mode:BundleMode::Bundle, ..Default::default() } }
+	pub fn bundle() -> Self {
+		Self { mode:BundleMode::Bundle, ..Default::default() }
+	}
 
 	/// Creates a config for esbuild mode.
-	pub fn esbuild() -> Self { Self { mode:BundleMode::Esbuild, ..Default::default() } }
+	pub fn esbuild() -> Self {
+		Self { mode:BundleMode::Esbuild, ..Default::default() }
+	}
 
 	/// Creates a config for watch mode.
-	pub fn watch() -> Self { Self { mode:BundleMode::Watch, watch:true, ..Default::default() } }
+	pub fn watch() -> Self {
+		Self { mode:BundleMode::Watch, watch:true, ..Default::default() }
+	}
 
 	/// Sets the output directory.
 	pub fn with_output_dir(mut self, dir:impl Into<String>) -> Self {

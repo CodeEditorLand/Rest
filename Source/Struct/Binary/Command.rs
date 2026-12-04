@@ -8,7 +8,11 @@ pub struct Struct {
 	pub Separator:Option::Separator,
 
 	/// A boxed asynchronous function that returns a pinned future.
-	pub Fn:Box<dyn Fn() -> Pin<Box<dyn Future<Output = ()> + Send + 'static>> + Send + 'static>,
+	pub Fn: Box<
+		dyn Fn() -> Pin<Box<dyn Future<Output = ()> + Send + 'static>>
+			+ Send
+			+ 'static,
+	>,
 }
 
 impl Struct {
@@ -32,7 +36,9 @@ impl Struct {
 					let Command = crate::Fn::Binary::Command::Fn();
 
 					// Check if compile subcommand was invoked
-					if let Some(compile_matches) = Command.subcommand_matches("compile") {
+					if let Some(compile_matches) =
+						Command.subcommand_matches("compile")
+					{
 						let Input = compile_matches
 							.get_one::<String>("Input")
 							.expect("Cannot get Input.")
@@ -53,9 +59,11 @@ impl Struct {
 							.cloned()
 							.unwrap_or_else(|| "esmodule".to_string());
 
-						let _SourceMaps = compile_matches.get_flag("SourceMaps");
+						let _SourceMaps =
+							compile_matches.get_flag("SourceMaps");
 
-						let UseDefineForClassFields = compile_matches.get_flag("UseDefineForClassFields");
+						let UseDefineForClassFields =
+							compile_matches.get_flag("UseDefineForClassFields");
 
 						let Parallel = compile_matches.get_flag("Parallel");
 
@@ -67,7 +75,10 @@ impl Struct {
 							EmitDecoratorsMetadata:true,
 							TreeShaking:true,
 							Minify:false,
-							ModuleFormat:crate::Struct::SWC::ModuleFormat::from_str(&Module),
+							ModuleFormat:
+								crate::Struct::SWC::ModuleFormat::from_str(
+									&Module,
+								),
 						};
 
 						// Call the compile function with output directory
@@ -78,14 +89,17 @@ impl Struct {
 								pattern:".ts".to_string(),
 								config:Config,
 								output:Output,
-								use_define_for_class_fields:UseDefineForClassFields,
+								use_define_for_class_fields:
+									UseDefineForClassFields,
 							},
 							Parallel,
 						)
 						.await;
 					} else {
 						// Default behavior - run Entry/Sequential or Parallel
-						let Option = Entry::Struct::Fn(&Option::Struct::Fn(Struct::Fn()));
+						let Option = Entry::Struct::Fn(&Option::Struct::Fn(
+							Struct::Fn(),
+						));
 
 						match Option.Parallel {
 							true => {

@@ -78,15 +78,18 @@ impl VSCodeTestConfig {
 		let workspace_root = Self::find_workspace_root();
 
 		Self::new(
-			workspace_root.join("Dependency/Microsoft/Dependency/Editor/out-build"),
-			workspace_root.join("Dependency/Microsoft/Dependency/Editor/out-build"),
+			workspace_root
+				.join("Dependency/Microsoft/Dependency/Editor/out-build"),
+			workspace_root
+				.join("Dependency/Microsoft/Dependency/Editor/out-build"),
 			workspace_root.join("Element/Rest/Target/test-out-build"),
 		)
 	}
 
 	/// Find the workspace root directory
 	fn find_workspace_root() -> PathBuf {
-		let current = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+		let current =
+			std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
 
 		// Assuming tests run from workspace root or Element/Rest
 		if current.ends_with("Element/Rest") {
@@ -165,7 +168,8 @@ mod tests {
 		std::fs::write(&input_path, source).unwrap();
 
 		// Compile
-		let result = compiler.compile_file(input_path.to_str().unwrap(), source.to_string());
+		let result = compiler
+			.compile_file(input_path.to_str().unwrap(), source.to_string());
 
 		assert!(result.is_ok());
 
@@ -206,7 +210,8 @@ mod tests {
 
 		std::fs::write(&input_path, source).unwrap();
 
-		let result = compiler.compile_file(input_path.to_str().unwrap(), source.to_string());
+		let result = compiler
+			.compile_file(input_path.to_str().unwrap(), source.to_string());
 
 		assert!(result.is_ok());
 
@@ -238,7 +243,8 @@ mod tests {
 
 		// Note: Current Compiler.rs doesn't expose source map option in
 		// compile_file This will need to be added to test properly
-		let result = compiler.compile_file(input_path.to_str().unwrap(), source.to_string());
+		let result = compiler
+			.compile_file(input_path.to_str().unwrap(), source.to_string());
 
 		assert!(result.is_ok());
 
@@ -284,12 +290,20 @@ mod tests {
 
 		println!("Compatibility Report: {:?}", report);
 
-		assert!(report.success(), "Rest output does not match VSCode build output");
+		assert!(
+			report.success(),
+			"Rest output does not match VSCode build output"
+		);
 	}
 
 	/// Compare Rest compilation output against VSCode's compiled output
-	fn compare_vscode_output(config:&VSCodeTestConfig) -> Result<CompatibilityReport, Box<dyn std::error::Error>> {
-		info!("Comparing Rest output vs VSCode output: {}", config.vscode_source.display());
+	fn compare_vscode_output(
+		config:&VSCodeTestConfig,
+	) -> Result<CompatibilityReport, Box<dyn std::error::Error>> {
+		info!(
+			"Comparing Rest output vs VSCode output: {}",
+			config.vscode_source.display()
+		);
 
 		// Ensure output directories exist and are clean
 		if config.rest_output.exists() {
@@ -312,7 +326,8 @@ mod tests {
 			// Determine output path relative to source
 			let rel_path = ts_file.strip_prefix(&config.vscode_source).unwrap();
 
-			let output_path = config.rest_output.join(rel_path).with_extension("js");
+			let output_path =
+				config.rest_output.join(rel_path).with_extension("js");
 
 			// Create parent directories
 			if let Some(parent) = output_path.parent() {
@@ -360,9 +375,11 @@ mod tests {
 		for ts_file in &ts_files {
 			let rel_path = ts_file.strip_prefix(&config.vscode_source).unwrap();
 
-			let vscode_js_path = config.vscode_output.join(rel_path).with_extension("js");
+			let vscode_js_path =
+				config.vscode_output.join(rel_path).with_extension("js");
 
-			let rest_js_path = config.rest_output.join(rel_path).with_extension("js");
+			let rest_js_path =
+				config.rest_output.join(rel_path).with_extension("js");
 
 			if !vscode_js_path.exists() {
 				debug!("VSCode JS not found: {}", vscode_js_path.display());
@@ -391,7 +408,9 @@ mod tests {
 				let rest_size = rest_content.len();
 
 				let diff_percent = if vscode_size > 0 {
-					((vscode_size as f64 - rest_size as f64).abs() / vscode_size as f64) * 100.0
+					((vscode_size as f64 - rest_size as f64).abs()
+						/ vscode_size as f64)
+						* 100.0
 				} else {
 					0.0
 				};
@@ -405,14 +424,17 @@ mod tests {
 			}
 		}
 
-		report.overall_match =
-			report.mismatched_files.is_empty() && report.missing_in_rest.is_empty() && report.extra_in_rest.is_empty();
+		report.overall_match = report.mismatched_files.is_empty()
+			&& report.missing_in_rest.is_empty()
+			&& report.extra_in_rest.is_empty();
 
 		Ok(report)
 	}
 
 	/// Find all TypeScript files in a directory
-	fn find_typeScript_files(dir:&Path) -> Result<Vec<PathBuf>, Box<dyn std::error::Error>> {
+	fn find_typeScript_files(
+		dir:&Path,
+	) -> Result<Vec<PathBuf>, Box<dyn std::error::Error>> {
 		let mut files = Vec::new();
 
 		for entry in walkdir::WalkDir::new(dir) {
@@ -458,7 +480,8 @@ mod benchmarks {
 			return;
 		}
 
-		let ts_files = find_typeScript_files(&test_config.vscode_source).unwrap();
+		let ts_files =
+			find_typeScript_files(&test_config.vscode_source).unwrap();
 
 		let sample_size = ts_files.len().min(100); // Test first 100 files
 
@@ -496,7 +519,10 @@ mod benchmarks {
 
 		println!("Average per file: {:.3?}", avg_time);
 
-		println!("Throughput: {:.1} files/sec", compiled as f64 / elapsed.as_secs_f64());
+		println!(
+			"Throughput: {:.1} files/sec",
+			compiled as f64 / elapsed.as_secs_f64()
+		);
 	}
 
 	/// Compare Rest performance with VSCode's tsb compilation

@@ -43,7 +43,10 @@ fn test_parser_basic() {
 
 	assert!(parse_result.errors.is_empty(), "Parse should have no errors");
 
-	assert!(!parse_result.program.body.is_empty(), "AST should have statements");
+	assert!(
+		!parse_result.program.body.is_empty(),
+		"AST should have statements"
+	);
 }
 
 /// Test that transformer correctly transforms TypeScript AST
@@ -66,21 +69,28 @@ fn test_transformer_basic() {
 	// Parse first
 	let parser_config = compiler.get_parser_config();
 
-	let mut parse_result = Parser::parse(source, "test.ts", &parser_config).unwrap();
+	let mut parse_result =
+		Parser::parse(source, "test.ts", &parser_config).unwrap();
 
 	// Transform
 	let transformer_config = compiler.get_transformer_config();
 
 	let program = unsafe {
-		std::mem::transmute::<&mut oxc_ast::ast::Program<'static>, &mut oxc_ast::ast::Program<'_>>(
-			&mut parse_result.program,
-		)
+		std::mem::transmute::<
+			&mut oxc_ast::ast::Program<'static>,
+			&mut oxc_ast::ast::Program<'_>,
+		>(&mut parse_result.program)
 	};
 
 	let source_type = oxc_span::SourceType::ts();
 
-	let transform_result =
-		Transformer::transform(&parse_result.allocator, program, "test.ts", source_type, &transformer_config);
+	let transform_result = Transformer::transform(
+		&parse_result.allocator,
+		program,
+		"test.ts",
+		source_type,
+		&transformer_config,
+	);
 
 	assert!(
 		transform_result.is_ok(),
@@ -148,7 +158,11 @@ fn test_decorator_metadata() {
 
 	let result = compiler.compile_file("test.ts", source.to_string());
 
-	assert!(result.is_ok(), "Decorator compilation should succeed: {:?}", result.err());
+	assert!(
+		result.is_ok(),
+		"Decorator compilation should succeed: {:?}",
+		result.err()
+	);
 
 	let output_path = result.unwrap();
 
@@ -213,7 +227,8 @@ fn test_sequential_compilation_no_segfault() {
 	];
 
 	for (i, source) in sources.iter().enumerate() {
-		let result = compiler.compile_file(&format!("seq_test_{}.ts", i), source.to_string());
+		let result = compiler
+			.compile_file(&format!("seq_test_{}.ts", i), source.to_string());
 
 		assert!(
 			result.is_ok(),
@@ -239,9 +254,15 @@ fn test_transformer_config_derivation() {
 
 	assert_eq!(transformer_config.target, "es2024", "Target should be es2024");
 
-	assert_eq!(transformer_config.module_format, "esmodule", "VSCode uses esmodule");
+	assert_eq!(
+		transformer_config.module_format, "esmodule",
+		"VSCode uses esmodule"
+	);
 
-	assert!(transformer_config.emit_decorator_metadata, "Should emit decorator metadata");
+	assert!(
+		transformer_config.emit_decorator_metadata,
+		"Should emit decorator metadata"
+	);
 
 	assert!(
 		!transformer_config.use_define_for_class_fields,

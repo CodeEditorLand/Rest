@@ -5,7 +5,13 @@
 
 use std::{collections::HashMap, path::Path};
 
-use super::{WorkerBootstrap, WorkerConfig, WorkerDetector, WorkerInfo, WorkerType};
+use super::{
+	WorkerBootstrap,
+	WorkerConfig,
+	WorkerDetector,
+	WorkerInfo,
+	WorkerType,
+};
 
 /// Compiles web workers: detects worker files, generates bootstrap code,
 /// and writes the final output bundles.
@@ -43,7 +49,11 @@ impl WorkerCompiler {
 	/// ## Errors
 	///
 	/// Returns an error if worker compilation fails.
-	pub fn compile_workers(&mut self, root_dir:&Path) -> anyhow::Result<Vec<WorkerInfo>> {
+	pub fn compile_workers(
+		&mut self,
+
+		root_dir:&Path,
+	) -> anyhow::Result<Vec<WorkerInfo>> {
 		// Ensure output directory exists
 		std::fs::create_dir_all(&self.config.output_dir)?;
 
@@ -63,24 +73,36 @@ impl WorkerCompiler {
 	/// ## Errors
 	///
 	/// Returns an error if the source file is missing or compilation fails.
-	pub fn compile_worker(&mut self, worker_info:&mut WorkerInfo) -> anyhow::Result<()> {
+	pub fn compile_worker(
+		&mut self,
+
+		worker_info:&mut WorkerInfo,
+	) -> anyhow::Result<()> {
 		let source_path = Path::new(&worker_info.source_path);
 
 		if !source_path.exists() {
-			return Err(anyhow::anyhow!("Worker source file not found: {}", worker_info.source_path));
+			return Err(anyhow::anyhow!(
+				"Worker source file not found: {}",
+				worker_info.source_path
+			));
 		}
 
 		// Read the worker source
 		let source = std::fs::read_to_string(source_path)?;
 
 		// Extract dependencies
-		worker_info.dependencies = self.detector.extract_dependencies(source_path);
+		worker_info.dependencies =
+			self.detector.extract_dependencies(source_path);
 
 		// Generate output based on worker type
 		let output = match worker_info.worker_type {
-			WorkerType::Module => self.compile_module_worker(&source, worker_info)?,
+			WorkerType::Module => {
+				self.compile_module_worker(&source, worker_info)?
+			},
 
-			WorkerType::Classic => self.compile_classic_worker(&source, worker_info)?,
+			WorkerType::Classic => {
+				self.compile_classic_worker(&source, worker_info)?
+			},
 		};
 
 		// Write output
@@ -95,8 +117,15 @@ impl WorkerCompiler {
 	}
 
 	/// Compiles a module worker by prepending bootstrap code.
-	fn compile_module_worker(&self, source:&str, worker_info:&WorkerInfo) -> anyhow::Result<String> {
-		let bootstrap = self.bootstrap.generate_module_worker(&worker_info.source_path);
+	fn compile_module_worker(
+		&self,
+
+		source:&str,
+
+		worker_info:&WorkerInfo,
+	) -> anyhow::Result<String> {
+		let bootstrap =
+			self.bootstrap.generate_module_worker(&worker_info.source_path);
 
 		let mut output = bootstrap;
 
@@ -108,8 +137,15 @@ impl WorkerCompiler {
 	}
 
 	/// Compiles a classic worker by prepending bootstrap code.
-	fn compile_classic_worker(&self, source:&str, worker_info:&WorkerInfo) -> anyhow::Result<String> {
-		let bootstrap = self.bootstrap.generate_classic_worker(&worker_info.source_path);
+	fn compile_classic_worker(
+		&self,
+
+		source:&str,
+
+		worker_info:&WorkerInfo,
+	) -> anyhow::Result<String> {
+		let bootstrap =
+			self.bootstrap.generate_classic_worker(&worker_info.source_path);
 
 		let mut output = bootstrap;
 
@@ -121,7 +157,9 @@ impl WorkerCompiler {
 	}
 
 	/// Returns the compiled source for a named worker, if present.
-	pub fn get_compiled(&self, name:&str) -> Option<&String> { self.compiled.get(name) }
+	pub fn get_compiled(&self, name:&str) -> Option<&String> {
+		self.compiled.get(name)
+	}
 
 	/// Generates TypeScript type declarations for all compiled workers.
 	pub fn generate_declarations(&self, workers:&[WorkerInfo]) -> String {
@@ -129,10 +167,13 @@ impl WorkerCompiler {
 
 		declarations.push_str("// Worker type declarations\n");
 
-		declarations.push_str("// This file is auto-generated - do not edit\n\n");
+		declarations
+			.push_str("// This file is auto-generated - do not edit\n\n");
 
 		for worker in workers {
-			declarations.push_str(&super::Bootstrap::generate_worker_declaration(&worker.name));
+			declarations.push_str(
+				&super::Bootstrap::generate_worker_declaration(&worker.name),
+			);
 		}
 
 		declarations
@@ -149,7 +190,11 @@ impl WorkerCompiler {
 		for worker in workers {
 			let worker_url = format!("./{}", worker.name);
 
-			code.push_str(&self.bootstrap.generate_worker_loader(&worker.name, &worker_url));
+			code.push_str(
+				&self
+					.bootstrap
+					.generate_worker_loader(&worker.name, &worker_url),
+			);
 
 			code.push('\n');
 		}
@@ -163,12 +208,19 @@ impl WorkerCompiler {
 /// ## Errors
 ///
 /// Returns an error if compilation fails.
-pub fn compile_worker_file(source_path:&Path, output_path:&Path, worker_type:WorkerType) -> anyhow::Result<()> {
+pub fn compile_worker_file(
+	source_path:&Path,
+
+	output_path:&Path,
+
+	worker_type:WorkerType,
+) -> anyhow::Result<()> {
 	let config = WorkerConfig::new();
 
 	let mut compiler = WorkerCompiler::new(config);
 
-	let mut worker_info = WorkerInfo::new(source_path.to_string_lossy().as_ref(), worker_type);
+	let mut worker_info =
+		WorkerInfo::new(source_path.to_string_lossy().as_ref(), worker_type);
 
 	worker_info.output_path = output_path.to_string_lossy().to_string();
 
@@ -197,7 +249,8 @@ mod tests {
 
 		let compiler = WorkerCompiler::new(config);
 
-		let workers = vec![WorkerInfo::new("test.worker.ts", WorkerType::Module)];
+		let workers =
+			vec![WorkerInfo::new("test.worker.ts", WorkerType::Module)];
 
 		let declarations = compiler.generate_declarations(&workers);
 
@@ -210,7 +263,8 @@ mod tests {
 
 		let compiler = WorkerCompiler::new(config);
 
-		let workers = vec![WorkerInfo::new("test.worker.ts", WorkerType::Module)];
+		let workers =
+			vec![WorkerInfo::new("test.worker.ts", WorkerType::Module)];
 
 		let loader = compiler.generate_worker_loader(&workers);
 

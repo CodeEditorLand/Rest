@@ -13,11 +13,17 @@
 ///   and output directory.
 /// * `_parallel` — Whether to use parallel compilation (currently unused; runs
 ///   sequentially).
-pub async fn Fn(options:crate::Struct::SWC::Option, _parallel:bool) -> anyhow::Result<()> {
+pub async fn Fn(
+	options:crate::Struct::SWC::Option,
+
+	_parallel:bool,
+) -> anyhow::Result<()> {
 	tracing_subscriber::fmt::init();
 
 	// Use OXC compiler instead of SWC
-	let compiler = std::sync::Arc::new(crate::Fn::OXC::Compiler::Compiler::new(options.config.clone()));
+	let compiler = std::sync::Arc::new(
+		crate::Fn::OXC::Compiler::Compiler::new(options.config.clone()),
+	);
 
 	// Get the input base path
 	let input_base = options.entry[0][0].clone();
@@ -70,12 +76,20 @@ pub async fn Fn(options:crate::Struct::SWC::Option, _parallel:bool) -> anyhow::R
 
 				let base_path = std::path::Path::new(&input_base);
 
-				let relative_path = input_path.strip_prefix(base_path).unwrap_or(input_path);
+				let relative_path =
+					input_path.strip_prefix(base_path).unwrap_or(input_path);
 
 				// Create output path preserving directory structure
-				let output_path = std::path::Path::new(&output_base).join(relative_path).with_extension("js");
+				let output_path = std::path::Path::new(&output_base)
+					.join(relative_path)
+					.with_extension("js");
 
-				match compiler.compile_file_to(&file_path, input, &output_path, options.use_define_for_class_fields) {
+				match compiler.compile_file_to(
+					&file_path,
+					input,
+					&output_path,
+					options.use_define_for_class_fields,
+				) {
 					Ok(output) => {
 						debug!("Compiled: {} -> {}", file_path, output);
 
@@ -103,7 +117,8 @@ pub async fn Fn(options:crate::Struct::SWC::Option, _parallel:bool) -> anyhow::R
 	let outlook = compiler.outlook.lock().unwrap();
 
 	info!(
-		"Compilation complete. Processed {} files in {:?}. {} successful, {} failed.",
+		"Compilation complete. Processed {} files in {:?}. {} successful, {} \
+		 failed.",
 		outlook.count, outlook.elapsed, count, error
 	);
 

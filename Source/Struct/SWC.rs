@@ -15,7 +15,9 @@ pub struct FileInfo {
 ///
 /// Determines whether the compiler produces ESM (`import`/`export`),
 /// CommonJS (`require`/`module.exports`), or IIFE bundles.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[derive(
+	Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default,
+)]
 #[serde(rename_all = "lowercase")]
 pub enum ModuleFormat {
 	/// CommonJS module format (default)
@@ -129,7 +131,8 @@ impl Default for Option {
 
 			output:"out".to_string(),
 
-			// VSCode compatibility: false ensures class fields use define pattern
+			// VSCode compatibility: false ensures class fields use define
+			// pattern
 			use_define_for_class_fields:false,
 		}
 	}

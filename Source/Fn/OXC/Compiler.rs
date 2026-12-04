@@ -55,7 +55,11 @@ pub struct Compiler {
 impl Compiler {
 	/// Creates a new OXC compiler with the given configuration.
 	pub fn new(config:crate::Struct::SWC::CompilerConfig) -> Self {
-		Self { config, outlook:Arc::new(Mutex::new(CompilerMetrics::default())) }
+		Self {
+			config,
+
+			outlook:Arc::new(Mutex::new(CompilerMetrics::default())),
+		}
 	}
 
 	/// Compiles a TypeScript file from source text, returning the output path.
@@ -69,7 +73,13 @@ impl Compiler {
 	///
 	/// The output file path on success, or an error describing the failure.
 	#[tracing::instrument(skip(self, input))]
-	pub fn compile_file(&self, file_path:&str, input:String) -> anyhow::Result<String> {
+	pub fn compile_file(
+		&self,
+
+		file_path:&str,
+
+		input:String,
+	) -> anyhow::Result<String> {
 		let compile_id = COMPILE_ID.fetch_add(1, Ordering::SeqCst);
 
 		let begin = Instant::now();
@@ -85,10 +95,16 @@ impl Compiler {
 
 			let parser_config = self.get_parser_config();
 
-			let mut parse_result = Parser::parse(&input, file_path, &parser_config)
-				.map_err(|errors| anyhow::anyhow!("Parse errors: {:?}", errors))?;
+			let mut parse_result =
+				Parser::parse(&input, file_path, &parser_config).map_err(
+					|errors| anyhow::anyhow!("Parse errors: {:?}", errors),
+				)?;
 
-			info!("[Compile #{compile_id}] Step 1 complete: Parsed {} successfully", file_path);
+			info!(
+				"[Compile #{compile_id}] Step 1 complete: Parsed {} \
+				 successfully",
+				file_path
+			);
 
 			debug!(
 				"[Compile #{compile_id}] ParseResult.allocator address: {:p}",
@@ -117,28 +133,41 @@ impl Compiler {
 			//    parse_result is dropped
 			// 3. We never use program after parse_result is dropped
 			let program = unsafe {
-				std::mem::transmute::<&mut oxc_ast::ast::Program<'static>, &mut oxc_ast::ast::Program<'_>>(
-					&mut parse_result.program,
-				)
+				std::mem::transmute::<
+					&mut oxc_ast::ast::Program<'static>,
+					&mut oxc_ast::ast::Program<'_>,
+				>(&mut parse_result.program)
 			};
 
-			let source_type = oxc_span::SourceType::from_path(file_path).unwrap_or(oxc_span::SourceType::ts());
+			let source_type = oxc_span::SourceType::from_path(file_path)
+				.unwrap_or(oxc_span::SourceType::ts());
 
 			debug!(
-				"[Compile #{compile_id}] Transformer config: target={}, module={}",
+				"[Compile #{compile_id}] Transformer config: target={}, \
+				 module={}",
 				transformer_config.target, transformer_config.module_format
 			);
 
-			Transformer::transform(&parse_result.allocator, program, file_path, source_type, &transformer_config)
-				.map_err(|errors| anyhow::anyhow!("Transform errors: {:?}", errors))?;
+			Transformer::transform(
+				&parse_result.allocator,
+				program,
+				file_path,
+				source_type,
+				&transformer_config,
+			)
+			.map_err(|errors| {
+				anyhow::anyhow!("Transform errors: {:?}", errors)
+			})?;
 
 			info!(
-				"[Compile #{compile_id}] Step 2 complete: Transformed {} successfully",
+				"[Compile #{compile_id}] Step 2 complete: Transformed {} \
+				 successfully",
 				file_path
 			);
 
 			trace!(
-				"[Compile #{compile_id}] Program after transform - body pointer: {:p}",
+				"[Compile #{compile_id}] Program after transform - body \
+				 pointer: {:p}",
 				program.body.as_ptr()
 			);
 
@@ -147,8 +176,13 @@ impl Compiler {
 
 			let codegen_config = self.get_codegen_config();
 
-			let codegen_result = Codegen::codegen(&parse_result.allocator, program, source_type, &codegen_config)
-				.map_err(|e| anyhow::anyhow!("Codegen error: {}", e))?;
+			let codegen_result = Codegen::codegen(
+				&parse_result.allocator,
+				program,
+				source_type,
+				&codegen_config,
+			)
+			.map_err(|e| anyhow::anyhow!("Codegen error: {}", e))?;
 
 			info!(
 				"[Compile #{compile_id}] Step 3 complete: Generated {} bytes",
@@ -169,7 +203,10 @@ impl Compiler {
 
 		std::fs::write(&output_path, &codegen_result.code)?;
 
-		trace!("[Compile #{compile_id}] File write completed in {:?}", write_start.elapsed());
+		trace!(
+			"[Compile #{compile_id}] File write completed in {:?}",
+			write_start.elapsed()
+		);
 
 		let elapsed = begin.elapsed();
 
@@ -181,7 +218,10 @@ impl Compiler {
 			outlook.elapsed += elapsed;
 		}
 
-		info!("[Compile #{compile_id}] COMPLETE: Compiled {} in {:?}", file_path, elapsed);
+		info!(
+			"[Compile #{compile_id}] COMPLETE: Compiled {} in {:?}",
+			file_path, elapsed
+		);
 
 		Ok(output_path.to_string_lossy().to_string())
 	}
@@ -221,7 +261,8 @@ impl Compiler {
 		);
 
 		trace!(
-			"[Compile #{compile_id}] Input size: {} bytes, use_define_for_class_fields={}",
+			"[Compile #{compile_id}] Input size: {} bytes, \
+			 use_define_for_class_fields={}",
 			input.len(),
 			use_define_for_class_fields
 		);
@@ -238,8 +279,10 @@ impl Compiler {
 
 			let parser_config = self.get_parser_config();
 
-			let mut parse_result = Parser::parse(&input, file_path, &parser_config)
-				.map_err(|errors| anyhow::anyhow!("Parse errors: {:?}", errors))?;
+			let mut parse_result =
+				Parser::parse(&input, file_path, &parser_config).map_err(
+					|errors| anyhow::anyhow!("Parse errors: {:?}", errors),
+				)?;
 
 			info!(
 				"[Compile #{compile_id}] Step 1/4 complete: Parse in {:?}",
@@ -247,7 +290,8 @@ impl Compiler {
 			);
 
 			debug!(
-				"[Compile #{compile_id}] Memory addresses: allocator={:p}, program={:p}",
+				"[Compile #{compile_id}] Memory addresses: allocator={:p}, \
+				 program={:p}",
 				&parse_result.allocator, &parse_result.program
 			);
 
@@ -264,7 +308,8 @@ impl Compiler {
 
 			let mut transformer_config = self.get_transformer_config();
 
-			transformer_config.use_define_for_class_fields = use_define_for_class_fields;
+			transformer_config.use_define_for_class_fields =
+				use_define_for_class_fields;
 
 			// SAFETY: We borrow program with 'static lifetime from
 			// parse_result. This is safe because:
@@ -274,15 +319,25 @@ impl Compiler {
 			// dropped
 			// 3. We never use program after parse_result is dropped
 			let program = unsafe {
-				std::mem::transmute::<&mut oxc_ast::ast::Program<'static>, &mut oxc_ast::ast::Program<'_>>(
-					&mut parse_result.program,
-				)
+				std::mem::transmute::<
+					&mut oxc_ast::ast::Program<'static>,
+					&mut oxc_ast::ast::Program<'_>,
+				>(&mut parse_result.program)
 			};
 
-			let source_type = oxc_span::SourceType::from_path(file_path).unwrap_or(oxc_span::SourceType::ts());
+			let source_type = oxc_span::SourceType::from_path(file_path)
+				.unwrap_or(oxc_span::SourceType::ts());
 
-			Transformer::transform(&parse_result.allocator, program, file_path, source_type, &transformer_config)
-				.map_err(|errors| anyhow::anyhow!("Transform errors: {:?}", errors))?;
+			Transformer::transform(
+				&parse_result.allocator,
+				program,
+				file_path,
+				source_type,
+				&transformer_config,
+			)
+			.map_err(|errors| {
+				anyhow::anyhow!("Transform errors: {:?}", errors)
+			})?;
 
 			info!(
 				"[Compile #{compile_id}] Step 2/4 complete: Transform in {:?}",
@@ -290,7 +345,8 @@ impl Compiler {
 			);
 
 			trace!(
-				"[Compile #{compile_id}] Program after transform - body ptr: {:p}",
+				"[Compile #{compile_id}] Program after transform - body ptr: \
+				 {:p}",
 				program.body.as_ptr()
 			);
 
@@ -301,11 +357,17 @@ impl Compiler {
 
 			let codegen_config = self.get_codegen_config();
 
-			let codegen_result = Codegen::codegen(&parse_result.allocator, program, source_type, &codegen_config)
-				.map_err(|e| anyhow::anyhow!("Codegen error: {}", e))?;
+			let codegen_result = Codegen::codegen(
+				&parse_result.allocator,
+				program,
+				source_type,
+				&codegen_config,
+			)
+			.map_err(|e| anyhow::anyhow!("Codegen error: {}", e))?;
 
 			info!(
-				"[Compile #{compile_id}] Step 3/4 complete: Codegen in {:?}, output={}(bytes)",
+				"[Compile #{compile_id}] Step 3/4 complete: Codegen in {:?}, \
+				 output={}(bytes)",
 				codegen_start.elapsed(),
 				codegen_result.code.len()
 			);
@@ -328,7 +390,10 @@ impl Compiler {
 
 		std::fs::write(output_path, &codegen_result.code)?;
 
-		trace!("[Compile #{compile_id}] Step 4/4: File write in {:?}", write_start.elapsed());
+		trace!(
+			"[Compile #{compile_id}] Step 4/4: File write in {:?}",
+			write_start.elapsed()
+		);
 
 		let elapsed = begin.elapsed();
 

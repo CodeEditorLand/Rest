@@ -159,16 +159,22 @@ impl CompilerConfig {
 	}
 
 	/// Returns whether private field conversion is enabled.
-	pub fn should_convert_private_fields(&self) -> bool { self.convert_private_fields }
+	pub fn should_convert_private_fields(&self) -> bool {
+		self.convert_private_fields
+	}
 
 	/// Returns whether NLS processing is enabled.
 	pub fn is_nls_enabled(&self) -> bool { self.nls.is_some() }
 
 	/// Returns whether workers are enabled.
-	pub fn are_workers_enabled(&self) -> bool { self.worker.as_ref().map(|w| w.enabled).unwrap_or(false) }
+	pub fn are_workers_enabled(&self) -> bool {
+		self.worker.as_ref().map(|w| w.enabled).unwrap_or(false)
+	}
 
 	/// Returns whether bundling is enabled.
-	pub fn is_bundling_enabled(&self) -> bool { self.bundle.as_ref().map(|b| b.requires_bundle()).unwrap_or(false) }
+	pub fn is_bundling_enabled(&self) -> bool {
+		self.bundle.as_ref().map(|b| b.requires_bundle()).unwrap_or(false)
+	}
 }
 
 impl Default for CompilerConfig {

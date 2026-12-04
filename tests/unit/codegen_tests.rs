@@ -9,7 +9,13 @@ use Rest::{
 };
 
 /// Helper to parse, transform, and codegen TypeScript source
-fn codegen_source(source:&str, file_name:&str, config:&CompilerConfig) -> anyhow::Result<String> {
+fn codegen_source(
+	source:&str,
+
+	file_name:&str,
+
+	config:&CompilerConfig,
+) -> anyhow::Result<String> {
 	// Parse
 	let parser_config = CompilerConfig::to_parser_config(config);
 
@@ -19,18 +25,29 @@ fn codegen_source(source:&str, file_name:&str, config:&CompilerConfig) -> anyhow
 	let transformer_config = CompilerConfig::to_transformer_config(config);
 
 	let program = unsafe {
-		std::mem::transmute::<&mut oxc_ast::ast::Program<'static>, &mut oxc_ast::ast::Program<'_>>(
-			&mut parse_result.program,
-		)
+		std::mem::transmute::<
+			&mut oxc_ast::ast::Program<'static>,
+			&mut oxc_ast::ast::Program<'_>,
+		>(&mut parse_result.program)
 	};
 
 	let source_type = oxc_span::SourceType::ts();
 
-	let transform_result =
-		Transformer::transform(&parse_result.allocator, program, file_name, source_type, &transformer_config)?;
+	let transform_result = Transformer::transform(
+		&parse_result.allocator,
+		program,
+		file_name,
+		source_type,
+		&transformer_config,
+	)?;
 
 	// Codegen
-	let codegen_result = Compiler::codegen(&parse_result.allocator, transform_result, source_type, config)?;
+	let codegen_result = Compiler::codegen(
+		&parse_result.allocator,
+		transform_result,
+		source_type,
+		config,
+	)?;
 
 	Ok(codegen_result.code)
 }
@@ -112,7 +129,10 @@ fn test_codegen_class() {
 
 	let output = result.unwrap();
 
-	assert!(output.contains("class Person"), "Class definition should be present");
+	assert!(
+		output.contains("class Person"),
+		"Class definition should be present"
+	);
 
 	assert!(output.contains("constructor"), "Constructor should be present");
 
@@ -169,7 +189,8 @@ fn test_codegen_template_literals() {
 	let output = result.unwrap();
 
 	assert!(
-		output.contains("`Hello, ${name}!`") || output.contains("Hello") && output.contains("name"),
+		output.contains("`Hello, ${name}!`")
+			|| output.contains("Hello") && output.contains("name"),
 		"Template literal should be preserved"
 	);
 
@@ -196,7 +217,8 @@ fn test_codegen_destructuring() {
 	let output = result.unwrap();
 
 	assert!(
-		output.contains("a") && output.contains("b") || output.contains("first") && output.contains("second"),
+		output.contains("a") && output.contains("b")
+			|| output.contains("first") && output.contains("second"),
 		"Destructuring patterns should be present"
 	);
 }
@@ -250,7 +272,9 @@ fn test_codegen_optional_chaining() {
 	let output = result.unwrap();
 
 	assert!(
-		output.contains("?.=") || output.contains("?.") || output.contains("obj"),
+		output.contains("?.=")
+			|| output.contains("?.")
+			|| output.contains("obj"),
 		"Optional chaining should be preserved"
 	);
 }
@@ -274,7 +298,10 @@ fn test_codegen_nullish_coalescing() {
 
 	let output = result.unwrap();
 
-	assert!(output.contains("??"), "Nullish coalescing operator should be present");
+	assert!(
+		output.contains("??"),
+		"Nullish coalescing operator should be present"
+	);
 }
 
 #[test]
@@ -495,7 +522,10 @@ fn test_codegen_satisfies() {
 	let output = result.unwrap();
 
 	// Satisfies should be erased, object preserved
-	assert!(output.contains("obj") || output.contains("a: 1"), "Object should be preserved");
+	assert!(
+		output.contains("obj") || output.contains("a: 1"),
+		"Object should be preserved"
+	);
 }
 
 #[test]
@@ -538,7 +568,10 @@ fn test_codegen_generator_expressions() {
 
 	let output = result.unwrap();
 
-	assert!(output.contains("*") || output.contains("yield"), "Generator should be present");
+	assert!(
+		output.contains("*") || output.contains("yield"),
+		"Generator should be present"
+	);
 }
 
 #[test]
@@ -1016,7 +1049,9 @@ fn test_codegen_await_generator() {
 	let output = result.unwrap();
 
 	assert!(
-		output.contains("async") && output.contains("*") && output.contains("yield"),
+		output.contains("async")
+			&& output.contains("*")
+			&& output.contains("yield"),
 		"Async generator should work"
 	);
 }
@@ -1202,7 +1237,9 @@ fn test_codegen_function_parameter_properties() {
 	let output = result.unwrap();
 
 	assert!(
-		output.contains("process") && output.contains("a") && output.contains("b"),
+		output.contains("process")
+			&& output.contains("a")
+			&& output.contains("b"),
 		"Destructured parameters should be present"
 	);
 }
@@ -1318,7 +1355,10 @@ fn test_codegen_optional_chaining_assignment() {
 
 	let result = codegen_source(source, "opt_assign.ts", &config);
 
-	assert!(result.is_ok(), "Optional chaining assignment should generate code");
+	assert!(
+		result.is_ok(),
+		"Optional chaining assignment should generate code"
+	);
 
 	let output = result.unwrap();
 
@@ -1348,7 +1388,9 @@ fn test_codegen_logical_assignment() {
 	let output = result.unwrap();
 
 	assert!(
-		output.contains("&&=") || output.contains("||=") || output.contains("??="),
+		output.contains("&&=")
+			|| output.contains("||=")
+			|| output.contains("??="),
 		"Logical assignment operators should be present"
 	);
 }
@@ -1444,7 +1486,9 @@ fn test_codegen_decorator_metadata() {
 
 	// Decorators should generate __decorate or similar
 	assert!(
-		output.contains("__decorate") || output.contains("Component") || output.contains("MyClass"),
+		output.contains("__decorate")
+			|| output.contains("Component")
+			|| output.contains("MyClass"),
 		"Decorator metadata should be present"
 	);
 }
@@ -1536,7 +1580,9 @@ fn test_codegen_accessor_decorators() {
 	let output = result.unwrap();
 
 	assert!(
-		output.contains("value") || output.contains("get") || output.contains("set"),
+		output.contains("value")
+			|| output.contains("get")
+			|| output.contains("set"),
 		"Accessor decorators should be processed"
 	);
 }
@@ -1591,5 +1637,8 @@ fn test_codegen_export_decorators() {
 
 	let output = result.unwrap();
 
-	assert!(output.contains("ExportedClass"), "Exported class should be present");
+	assert!(
+		output.contains("ExportedClass"),
+		"Exported class should be present"
+	);
 }

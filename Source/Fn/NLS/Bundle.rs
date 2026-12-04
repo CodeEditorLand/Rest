@@ -28,14 +28,28 @@ impl NLSBundle {
 	}
 
 	/// Adds a localization entry to a specific language.
-	pub fn add_entry(&mut self, language:&str, key:impl Into<String>, value:impl Into<String>) {
+	pub fn add_entry(
+		&mut self,
+
+		language:&str,
+
+		key:impl Into<String>,
+
+		value:impl Into<String>,
+	) {
 		if let Some(bundle) = self.bundles.get_mut(language) {
 			bundle.add_entry(key, value);
 		}
 	}
 
 	/// Adds entries from a key-value map to a language.
-	pub fn add_entries(&mut self, language:&str, entries:&HashMap<String, String>) {
+	pub fn add_entries(
+		&mut self,
+
+		language:&str,
+
+		entries:&HashMap<String, String>,
+	) {
 		if let Some(bundle) = self.bundles.get_mut(language) {
 			for (key, value) in entries {
 				bundle.add_entry(key.clone(), value.clone());
@@ -61,8 +75,9 @@ impl NLSBundle {
 
 			let path = output_dir.join(&filename);
 
-			let json =
-				serde_json::to_string_pretty(bundle).map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
+			let json = serde_json::to_string_pretty(bundle).map_err(|e| {
+				std::io::Error::new(std::io::ErrorKind::Other, e)
+			})?;
 
 			fs::write(path, json)?;
 		}
@@ -71,10 +86,14 @@ impl NLSBundle {
 	}
 
 	/// Returns the bundle for a specific language, if present.
-	pub fn get_bundle(&self, language:&str) -> Option<&LocalizationBundle> { self.bundles.get(language) }
+	pub fn get_bundle(&self, language:&str) -> Option<&LocalizationBundle> {
+		self.bundles.get(language)
+	}
 
 	/// Returns all language bundles.
-	pub fn all_bundles(&self) -> &HashMap<String, LocalizationBundle> { &self.bundles }
+	pub fn all_bundles(&self) -> &HashMap<String, LocalizationBundle> {
+		&self.bundles
+	}
 
 	/// Loads a bundle from a JSON file.
 	///
@@ -82,17 +101,26 @@ impl NLSBundle {
 	///
 	/// Returns `std::io::Error` if the file cannot be read, parsed, or if the
 	/// language in the file does not match the expected language.
-	pub fn load_bundle(language:&str, path:&Path) -> std::io::Result<LocalizationBundle> {
+	pub fn load_bundle(
+		language:&str,
+
+		path:&Path,
+	) -> std::io::Result<LocalizationBundle> {
 		let content = std::fs::read_to_string(path)?;
 
-		let bundle:LocalizationBundle =
-			serde_json::from_str(&content).map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
+		let bundle:LocalizationBundle = serde_json::from_str(&content)
+			.map_err(|e| {
+				std::io::Error::new(std::io::ErrorKind::InvalidData, e)
+			})?;
 
 		// Verify language matches
 		if bundle.language != language {
 			return Err(std::io::Error::new(
 				std::io::ErrorKind::InvalidData,
-				format!("Language mismatch: expected {}, got {}", language, bundle.language),
+				format!(
+					"Language mismatch: expected {}, got {}",
+					language, bundle.language
+				),
 			));
 		}
 
@@ -114,7 +142,11 @@ impl NLSBundle {
 }
 
 /// Generates a VSCode-compatible NLS bundle from a key-value map.
-pub fn generate_vscode_bundle(entries:&HashMap<String, String>, language:&str) -> LocalizationBundle {
+pub fn generate_vscode_bundle(
+	entries:&HashMap<String, String>,
+
+	language:&str,
+) -> LocalizationBundle {
 	let mut bundle = LocalizationBundle::new(language);
 
 	for (key, value) in entries {
@@ -133,10 +165,16 @@ pub fn format_metadata(bundle:&LocalizationBundle) -> serde_json::Value {
 	for entry in &bundle.entries {
 		let mut item = serde_json::Map::new();
 
-		item.insert("value".to_string(), serde_json::Value::String(entry.value.clone()));
+		item.insert(
+			"value".to_string(),
+			serde_json::Value::String(entry.value.clone()),
+		);
 
 		if let Some(comment) = &entry.comment {
-			item.insert("comment".to_string(), serde_json::Value::String(comment.clone()));
+			item.insert(
+				"comment".to_string(),
+				serde_json::Value::String(comment.clone()),
+			);
 		}
 
 		metadata.insert(entry.key.clone(), serde_json::Value::Object(item));
@@ -152,7 +190,10 @@ mod tests {
 
 	#[test]
 	fn test_bundle_creation() {
-		let config = NLSConfig { languages:vec!["en".to_string(), "de".to_string()], ..Default::default() };
+		let config = NLSConfig {
+			languages:vec!["en".to_string(), "de".to_string()],
+			..Default::default()
+		};
 
 		let bundle = NLSBundle::new(config);
 
@@ -163,7 +204,10 @@ mod tests {
 
 	#[test]
 	fn test_add_entry() {
-		let config = NLSConfig { languages:vec!["en".to_string()], ..Default::default() };
+		let config = NLSConfig {
+			languages:vec!["en".to_string()],
+			..Default::default()
+		};
 
 		let mut bundle = NLSBundle::new(config);
 
@@ -178,7 +222,10 @@ mod tests {
 
 	#[test]
 	fn test_to_hashmap() {
-		let config = NLSConfig { languages:vec!["en".to_string()], ..Default::default() };
+		let config = NLSConfig {
+			languages:vec!["en".to_string()],
+			..Default::default()
+		};
 
 		let mut bundle = NLSBundle::new(config);
 

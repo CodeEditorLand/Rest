@@ -12,7 +12,9 @@ use std::io::Write;
 /// * `options` — Compilation options including entry paths, pattern, config,
 ///   and output directory.
 pub async fn Fn(options:crate::Struct::SWC::Option) -> anyhow::Result<()> {
-	let compiler = std::sync::Arc::new(crate::Fn::OXC::Compiler::Compiler::new(options.config.clone()));
+	let compiler = std::sync::Arc::new(
+		crate::Fn::OXC::Compiler::Compiler::new(options.config.clone()),
+	);
 
 	// Get the input base path
 	let input_base = options.entry[0][0].clone();
@@ -21,7 +23,10 @@ pub async fn Fn(options:crate::Struct::SWC::Option) -> anyhow::Result<()> {
 
 	let pattern = options.pattern.clone();
 
-	println!("Starting watch compilation from {} to {}", input_base, output_base);
+	println!(
+		"Starting watch compilation from {} to {}",
+		input_base, output_base
+	);
 
 	// Use walkdir to find all TypeScript files in the input directory
 	let ts_files:Vec<String> = walkdir::WalkDir::new(&input_base)
@@ -59,12 +64,20 @@ pub async fn Fn(options:crate::Struct::SWC::Option) -> anyhow::Result<()> {
 
 				let base_path = std::path::Path::new(&input_base);
 
-				let relative_path = input_path.strip_prefix(base_path).unwrap_or(input_path);
+				let relative_path =
+					input_path.strip_prefix(base_path).unwrap_or(input_path);
 
 				// Create output path preserving directory structure
-				let output_path = std::path::Path::new(&output_base).join(relative_path).with_extension("js");
+				let output_path = std::path::Path::new(&output_base)
+					.join(relative_path)
+					.with_extension("js");
 
-				match compiler.compile_file_to(&file_path, input, &output_path, options.use_define_for_class_fields) {
+				match compiler.compile_file_to(
+					&file_path,
+					input,
+					&output_path,
+					options.use_define_for_class_fields,
+				) {
 					Ok(output) => {
 						debug!("Compiled: {} -> {}", file_path, output);
 
@@ -92,7 +105,8 @@ pub async fn Fn(options:crate::Struct::SWC::Option) -> anyhow::Result<()> {
 	let outlook = compiler.outlook.lock().unwrap();
 
 	info!(
-		"Watch compilation complete. Processed {} files in {:?}. {} successful, {} failed.",
+		"Watch compilation complete. Processed {} files in {:?}. {} \
+		 successful, {} failed.",
 		outlook.count, outlook.elapsed, count, error
 	);
 

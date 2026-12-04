@@ -17,7 +17,9 @@ pub struct Config {
 
 impl Config {
 	/// Creates a new `Config` with default values.
-	pub fn new() -> Self { Self { prefix:"__".to_string(), preserve_comments:true } }
+	pub fn new() -> Self {
+		Self { prefix:"__".to_string(), preserve_comments:true }
+	}
 }
 
 /// Transform that converts TypeScript private fields (`#field`) to regular
@@ -42,7 +44,9 @@ impl PrivateFieldTransform {
 	/// Converts a private identifier to a regular identifier name.
 	///
 	/// Prepends the configured prefix to the given name.
-	pub fn convert_private_name(&self, name:&str) -> String { format!("{}{}", self.config.prefix, name) }
+	pub fn convert_private_name(&self, name:&str) -> String {
+		format!("{}{}", self.config.prefix, name)
+	}
 
 	/// Checks if a name is a private field (starts with `#`).
 	pub fn is_private_field(&self, name:&str) -> bool { name.starts_with('#') }
@@ -89,7 +93,8 @@ mod tests {
 
 	#[test]
 	fn test_private_field_transform_with_config() {
-		let config = Config { prefix:"_private_".to_string(), preserve_comments:false };
+		let config =
+			Config { prefix:"_private_".to_string(), preserve_comments:false };
 
 		let transform = PrivateFieldTransform::with_config(config.clone());
 

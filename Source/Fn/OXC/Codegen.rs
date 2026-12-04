@@ -32,13 +32,39 @@ pub struct CodegenConfig {
 }
 
 impl Default for CodegenConfig {
-	fn default() -> Self { Self { minify:false, source_map:false, source_map_name:String::new(), comments:false } }
+	fn default() -> Self {
+		Self {
+			minify:false,
+
+			source_map:false,
+
+			source_map_name:String::new(),
+
+			comments:false,
+		}
+	}
 }
 
 impl CodegenConfig {
 	/// Creates a new codegen configuration.
-	pub fn new(minify:bool, _source_map:bool, _source_map_name:String, comments:bool) -> Self {
-		Self { minify, source_map:_source_map, source_map_name:_source_map_name, comments }
+	pub fn new(
+		minify:bool,
+
+		_source_map:bool,
+
+		_source_map_name:String,
+
+		comments:bool,
+	) -> Self {
+		Self {
+			minify,
+
+			source_map:_source_map,
+
+			source_map_name:_source_map_name,
+
+			comments,
+		}
 	}
 }
 
@@ -59,12 +85,17 @@ pub struct CodegenResult {
 fn transform_static_class_properties(code:&str) -> String {
 	// This regex matches: static <name> = <expression>;
 	// Captures the property name and the initializer expression.
-	let re = match regex::Regex::new(r"(?m)^\s*static\s+([a-zA-Z_$][\w$]*)\s*=\s*([^;]+);") {
+	let re = match regex::Regex::new(
+		r"(?m)^\s*static\s+([a-zA-Z_$][\w$]*)\s*=\s*([^;]+);",
+	) {
 		Ok(re) => re,
 
 		Err(e) => {
 			// If regex compilation fails, return original code and log.
-			error!("transform_static_class_properties: regex compile error: {}", e);
+			error!(
+				"transform_static_class_properties: regex compile error: {}",
+				e
+			);
 
 			return code.to_string();
 		},
@@ -130,14 +161,20 @@ pub fn codegen<'a>(
 		CommentOptions::disabled()
 	};
 
-	let options = CodegenOptions { minify:config.minify, comments:comment_options, ..Default::default() };
+	let options = CodegenOptions {
+		minify:config.minify,
+
+		comments:comment_options,
+		..Default::default()
+	};
 
 	trace!("[Codegen #{codegen_id}] CodegenOptions configured");
 
 	// Create codegen instance and generate code
 	let codegen_start = std::time::Instant::now();
 
-	let CodegenReturn { code, .. } = Codegen::new().with_options(options).build(program);
+	let CodegenReturn { code, .. } =
+		Codegen::new().with_options(options).build(program);
 
 	info!(
 		"[Codegen #{codegen_id}] Code generation completed in {:?}",
@@ -171,7 +208,11 @@ pub fn codegen<'a>(
 /// ## Errors
 ///
 /// Returns `std::io::Error` if directory creation or file writing fails.
-pub fn write_output(output_path:&std::path::Path, result:&CodegenResult) -> Result<(), std::io::Error> {
+pub fn write_output(
+	output_path:&std::path::Path,
+
+	result:&CodegenResult,
+) -> Result<(), std::io::Error> {
 	// Create parent directories if they don't exist
 	if let Some(parent) = output_path.parent() {
 		std::fs::create_dir_all(parent)?;

@@ -27,7 +27,9 @@ pub struct BundleBuilder {
 
 impl BundleBuilder {
 	/// Creates a new [`BundleBuilder`] with the given configuration.
-	pub fn new(config:BundleConfig) -> Self { Self { config, module_graph:HashMap::new(), processed:Vec::new() } }
+	pub fn new(config:BundleConfig) -> Self {
+		Self { config, module_graph:HashMap::new(), processed:Vec::new() }
+	}
 
 	/// Adds an entry point to the bundle.
 	pub fn add_entry(&mut self, entry:BundleEntry) {
@@ -79,7 +81,8 @@ impl BundleBuilder {
 				.unwrap_or("output.js")
 				.replace(".ts", ".js");
 
-			let output_path = Path::new(&self.config.output_dir).join(&output_filename);
+			let output_path =
+				Path::new(&self.config.output_dir).join(&output_filename);
 
 			std::fs::write(&output_path, &output)?;
 
@@ -101,7 +104,13 @@ impl BundleBuilder {
 		let mut all_content = String::new();
 
 		// Collect paths first to avoid borrow issues
-		let paths:Vec<_> = self.config.entries.iter().filter(|e| Path::new(e).exists()).cloned().collect();
+		let paths:Vec<_> = self
+			.config
+			.entries
+			.iter()
+			.filter(|e| Path::new(e).exists())
+			.cloned()
+			.collect();
 
 		// Process each entry
 		for entry in paths {
@@ -128,15 +137,16 @@ impl BundleBuilder {
 		// Generate output filename
 		let output_filename = self.generate_output_filename();
 
-		let output_path = Path::new(&self.config.output_dir).join(&output_filename);
+		let output_path =
+			Path::new(&self.config.output_dir).join(&output_filename);
 
 		// Write bundle
 		std::fs::write(&output_path, &all_content)?;
 
 		// Generate source map if enabled
 		let source_map_path = if self.config.source_map {
-			let map_path =
-				Path::new(&self.config.output_dir).join(format!("{}.map", output_filename.replace(".js", "")));
+			let map_path = Path::new(&self.config.output_dir)
+				.join(format!("{}.map", output_filename.replace(".js", "")));
 
 			Some(map_path.to_string_lossy().to_string())
 		} else {
@@ -153,7 +163,9 @@ impl BundleBuilder {
 
 	/// Builds in watch mode — builds once; actual watching is handled by the
 	/// caller.
-	fn build_watch(&mut self) -> anyhow::Result<BundleResult> { self.build_bundle() }
+	fn build_watch(&mut self) -> anyhow::Result<BundleResult> {
+		self.build_bundle()
+	}
 
 	/// Builds using the esbuild wrapper.
 	fn build_with_esbuild(&mut self) -> anyhow::Result<BundleResult> {
@@ -192,7 +204,8 @@ impl BundleBuilder {
 						let path_end = path_part[quote_start + 1..].find('"');
 
 						if let Some(end) = path_end {
-							let import_path = &path_part[quote_start + 1..quote_start + 1 + end];
+							let import_path = &path_part
+								[quote_start + 1..quote_start + 1 + end];
 
 							deps.push(import_path.to_string());
 						}
@@ -252,7 +265,9 @@ impl BundleBuilder {
 	}
 
 	/// Returns the module graph.
-	pub fn module_graph(&self) -> &HashMap<String, Vec<String>> { &self.module_graph }
+	pub fn module_graph(&self) -> &HashMap<String, Vec<String>> {
+		&self.module_graph
+	}
 
 	/// Returns the list of processed files.
 	pub fn processed(&self) -> &[String] { &self.processed }
@@ -296,7 +311,8 @@ mod tests {
 
 	#[test]
 	fn test_output_filename() {
-		let config = BundleConfig::bundle().with_output_file("{name}.bundle.js");
+		let config =
+			BundleConfig::bundle().with_output_file("{name}.bundle.js");
 
 		let builder = BundleBuilder::new(config);
 
@@ -307,7 +323,9 @@ mod tests {
 
 	#[test]
 	fn test_hash_computation() {
-		let config = BundleConfig::bundle().add_entry("src/index.ts").add_entry("src/util.ts");
+		let config = BundleConfig::bundle()
+			.add_entry("src/index.ts")
+			.add_entry("src/util.ts");
 
 		let builder = BundleBuilder::new(config);
 

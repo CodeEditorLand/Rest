@@ -87,12 +87,29 @@ pub struct LocalizationBundle {
 
 impl LocalizationBundle {
 	/// Creates a new [`LocalizationBundle`] for the given language.
-	pub fn new(language:&str) -> Self { Self { language:language.to_string(), hash:String::new(), entries:Vec::new() } }
+	pub fn new(language:&str) -> Self {
+		Self {
+			language:language.to_string(),
+
+			hash:String::new(),
+
+			entries:Vec::new(),
+		}
+	}
 
 	/// Adds a localization entry to this bundle.
-	pub fn add_entry(&mut self, key:impl Into<String>, value:impl Into<String>) {
-		self.entries
-			.push(LocalizationEntry { key:key.into(), value:value.into(), comment:None });
+	pub fn add_entry(
+		&mut self,
+
+		key:impl Into<String>,
+
+		value:impl Into<String>,
+	) {
+		self.entries.push(LocalizationEntry {
+			key:key.into(),
+			value:value.into(),
+			comment:None,
+		});
 	}
 
 	/// Computes a hash for cache invalidation from all entries.

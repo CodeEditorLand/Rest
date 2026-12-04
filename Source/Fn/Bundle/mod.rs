@@ -53,10 +53,14 @@ pub struct BundleEntry {
 
 impl BundleEntry {
 	/// Creates a new bundle entry with the given source path.
-	pub fn new(source:impl Into<String>) -> Self { Self { source:source.into(), module_name:None, is_entry:false } }
+	pub fn new(source:impl Into<String>) -> Self {
+		Self { source:source.into(), module_name:None, is_entry:false }
+	}
 
 	/// Creates a new entry-point bundle entry.
-	pub fn entry(source:impl Into<String>) -> Self { Self { source:source.into(), module_name:None, is_entry:true } }
+	pub fn entry(source:impl Into<String>) -> Self {
+		Self { source:source.into(), module_name:None, is_entry:true }
+	}
 
 	/// Sets the module name for this bundle entry.
 	pub fn with_module_name(mut self, name:impl Into<String>) -> Self {
@@ -87,6 +91,9 @@ impl BundleMode {
 	/// Returns `true` if this mode requires actual bundling (is an entry
 	/// point).
 	pub fn requires_bundle(&self) -> bool {
-		matches!(self, BundleMode::Bundle | BundleMode::Esbuild | BundleMode::Watch)
+		matches!(
+			self,
+			BundleMode::Bundle | BundleMode::Esbuild | BundleMode::Watch
+		)
 	}
 }

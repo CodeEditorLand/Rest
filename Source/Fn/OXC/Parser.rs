@@ -72,12 +72,30 @@ pub struct ParserConfig {
 }
 
 impl Default for ParserConfig {
-	fn default() -> Self { Self { target:"es2024".to_string(), jsx:false, decorators:true, typescript:true } }
+	fn default() -> Self {
+		Self {
+			target:"es2024".to_string(),
+
+			jsx:false,
+
+			decorators:true,
+
+			typescript:true,
+		}
+	}
 }
 
 impl ParserConfig {
 	/// Creates a new parser configuration.
-	pub fn new(target:String, jsx:bool, decorators:bool, typescript:bool) -> Self {
+	pub fn new(
+		target:String,
+
+		jsx:bool,
+
+		decorators:bool,
+
+		typescript:bool,
+	) -> Self {
 		Self { target, jsx, decorators, typescript }
 	}
 }
@@ -99,12 +117,21 @@ static PARSE_COUNT:AtomicUsize = AtomicUsize::new(0);
 /// ## Returns
 ///
 /// `Ok(ParseResult)` on success, or `Err(Vec<String>)` with error messages.
-pub fn parse(source_text:&str, file_path:&str, config:&ParserConfig) -> Result<ParseResult, Vec<String>> {
+pub fn parse(
+	source_text:&str,
+
+	file_path:&str,
+
+	config:&ParserConfig,
+) -> Result<ParseResult, Vec<String>> {
 	let parse_id = PARSE_COUNT.fetch_add(1, Ordering::SeqCst);
 
 	info!("[Parser #{parse_id}] Starting parse of: {}", file_path);
 
-	trace!("[Parser #{parse_id}] Source text length: {} bytes", source_text.len());
+	trace!(
+		"[Parser #{parse_id}] Source text length: {} bytes",
+		source_text.len()
+	);
 
 	let allocator = Allocator::default();
 
@@ -118,14 +145,22 @@ pub fn parse(source_text:&str, file_path:&str, config:&ParserConfig) -> Result<P
 	let parse_start = std::time::Instant::now();
 
 	// Parse the source code
-	let parser_return:ParserReturn = Parser::new(&allocator, source_text, source_type).parse();
+	let parser_return:ParserReturn =
+		Parser::new(&allocator, source_text, source_type).parse();
 
-	info!("[Parser #{parse_id}] Parse completed in {:?}", parse_start.elapsed());
+	info!(
+		"[Parser #{parse_id}] Parse completed in {:?}",
+		parse_start.elapsed()
+	);
 
-	let errors:Vec<String> = parser_return.errors.iter().map(|e| e.to_string()).collect();
+	let errors:Vec<String> =
+		parser_return.errors.iter().map(|e| e.to_string()).collect();
 
 	if !errors.is_empty() {
-		warn!("[Parser #{parse_id}] Parsing errors for {}: {:?}", file_path, errors);
+		warn!(
+			"[Parser #{parse_id}] Parsing errors for {}: {:?}",
+			file_path, errors
+		);
 
 		return Err(errors);
 	}
@@ -147,10 +182,16 @@ pub fn parse(source_text:&str, file_path:&str, config:&ParserConfig) -> Result<P
 	// move!   Transformer::transform(&parse_result.allocator, program,
 	// ...);   // parse_result stays in scope -> allocator stays alive
 	let program = unsafe {
-		std::mem::transmute::<oxc_ast::ast::Program<'_>, oxc_ast::ast::Program<'static>>(parser_return.program)
+		std::mem::transmute::<
+			oxc_ast::ast::Program<'_>,
+			oxc_ast::ast::Program<'static>,
+		>(parser_return.program)
 	};
 
-	debug!("[Parser #{parse_id}] Program transmute complete at: {:p}", &program);
+	debug!(
+		"[Parser #{parse_id}] Program transmute complete at: {:p}",
+		&program
+	);
 
 	trace!(
 		"[Parser #{parse_id}] AST body pointer: {:p}, len: {}",
@@ -159,11 +200,17 @@ pub fn parse(source_text:&str, file_path:&str, config:&ParserConfig) -> Result<P
 	);
 
 	info!(
-		"[Parser #{parse_id}] SUCCESS: ParseResult<'static> created (allocator={:p})",
+		"[Parser #{parse_id}] SUCCESS: ParseResult<'static> created \
+		 (allocator={:p})",
 		&allocator
 	);
 
-	Ok(ParseResult { program, allocator, errors:vec![], file_path:file_path.to_string() })
+	Ok(ParseResult {
+		program,
+		allocator,
+		errors:vec![],
+		file_path:file_path.to_string(),
+	})
 }
 
 /// Determines the source type based on file path and configuration.

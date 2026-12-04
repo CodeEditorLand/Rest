@@ -70,9 +70,12 @@ impl EsbuildWrapper {
 	///
 	/// Returns an error if esbuild cannot be found or if the build fails.
 	pub fn build(&self, config:&BundleConfig) -> anyhow::Result<BundleResult> {
-		let esbuild_path = self
-			.find_esbuild()
-			.ok_or_else(|| anyhow::anyhow!("esbuild not found. Please install it with: npm install esbuild"))?;
+		let esbuild_path = self.find_esbuild().ok_or_else(|| {
+			anyhow::anyhow!(
+				"esbuild not found. Please install it with: npm install \
+				 esbuild"
+			)
+		})?;
 
 		// Build esbuild arguments
 		let mut args = Vec::new();
@@ -149,11 +152,15 @@ impl EsbuildWrapper {
 		let mut bundled_files = Vec::new();
 
 		for entry in &config.entries {
-			let filename = Path::new(entry).file_stem().and_then(|s| s.to_str()).unwrap_or("output");
+			let filename = Path::new(entry)
+				.file_stem()
+				.and_then(|s| s.to_str())
+				.unwrap_or("output");
 
 			let ext = if config.format == "cjs" { "cjs" } else { "js" };
 
-			bundled_files.push(format!("{}/{}.{}", config.output_dir, filename, ext));
+			bundled_files
+				.push(format!("{}/{}.{}", config.output_dir, filename, ext));
 		}
 
 		Ok(BundleResult {
@@ -175,8 +182,13 @@ impl EsbuildWrapper {
 	}
 
 	/// Builds with TypeScript type checking.
-	pub fn build_with_types(&self, config:&BundleConfig) -> anyhow::Result<BundleResult> {
-		let mut args = vec!["--bundle".to_string(), "--loader:.ts=ts".to_string()];
+	pub fn build_with_types(
+		&self,
+
+		config:&BundleConfig,
+	) -> anyhow::Result<BundleResult> {
+		let mut args =
+			vec!["--bundle".to_string(), "--loader:.ts=ts".to_string()];
 
 		// Add all config args
 		for entry in &config.entries {
@@ -199,10 +211,18 @@ impl EsbuildWrapper {
 	///
 	/// Builds once; the caller is responsible for re-triggering builds on
 	/// file changes.
-	pub fn watch<F>(&self, config:&BundleConfig, _on_change:F) -> anyhow::Result<()>
+	pub fn watch<F>(
+		&self,
+
+		config:&BundleConfig,
+
+		_on_change:F,
+	) -> anyhow::Result<()>
 	where
 		F: Fn(&str) + Send + Sync, {
-		let _esbuild_path = self.find_esbuild().ok_or_else(|| anyhow::anyhow!("esbuild not found"))?;
+		let _esbuild_path = self
+			.find_esbuild()
+			.ok_or_else(|| anyhow::anyhow!("esbuild not found"))?;
 
 		// Build initial bundle
 		self.build(config)?;

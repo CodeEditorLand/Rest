@@ -16,7 +16,9 @@ pub async fn Fn(Option { Entry, Separator, Pattern, .. }:Option) {
 
 	let Queue = futures::stream::FuturesUnordered::new();
 
-	let glob = globset::Glob::new(&Pattern).expect("Invalid pattern").compile_matcher();
+	let glob = globset::Glob::new(&Pattern)
+		.expect("Invalid pattern")
+		.compile_matcher();
 
 	for Entry in Entry
 		.into_par_iter()
@@ -34,7 +36,9 @@ pub async fn Fn(Option { Entry, Separator, Pattern, .. }:Option) {
 		Queue.push(tokio::spawn(async move {
 			match crate::Fn::Build::Fn(&Entry).await {
 				Ok(Build) => {
-					if let Err(_Error) = Allow.send((Entry, format!("{:?}", Build))) {
+					if let Err(_Error) =
+						Allow.send((Entry, format!("{:?}", Build)))
+					{
 						eprintln!("Cannot Allow: {}", _Error);
 					}
 				},

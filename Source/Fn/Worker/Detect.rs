@@ -25,7 +25,11 @@ impl WorkerDetector {
 	pub fn detect_workers(&self, root_dir:&Path) -> Vec<WorkerInfo> {
 		let mut workers = Vec::new();
 
-		for entry in WalkDir::new(root_dir).follow_links(true).into_iter().filter_map(|e| e.ok()) {
+		for entry in WalkDir::new(root_dir)
+			.follow_links(true)
+			.into_iter()
+			.filter_map(|e| e.ok())
+		{
 			let path = entry.path();
 
 			if self.is_worker_file(path) {
@@ -79,25 +83,39 @@ impl WorkerDetector {
 	fn create_worker_info(&self, path:&Path) -> Option<WorkerInfo> {
 		let file_name = path.file_name()?.to_str()?;
 
-		let worker_type = if file_name.contains("SharedWorker") || file_name.contains("shared") {
+		let worker_type = if file_name.contains("SharedWorker")
+			|| file_name.contains("shared")
+		{
 			// Shared workers are typically classic
 			WorkerType::Classic
 		} else {
 			self.config.worker_type
 		};
 
-		let is_shared = file_name.contains("SharedWorker") || file_name.contains("shared");
+		let is_shared =
+			file_name.contains("SharedWorker") || file_name.contains("shared");
 
 		let source_path = path.to_string_lossy().to_string();
 
-		let name = path.file_stem()?.to_str()?.replace(".worker", "").replace("-worker", "");
+		let name = path
+			.file_stem()?
+			.to_str()?
+			.replace(".worker", "")
+			.replace("-worker", "");
 
 		let output_path = Path::new(&self.config.output_dir)
 			.join(format!("{}.js", name))
 			.to_string_lossy()
 			.to_string();
 
-		Some(WorkerInfo { source_path, output_path, name, worker_type, dependencies:Vec::new(), is_shared })
+		Some(WorkerInfo {
+			source_path,
+			output_path,
+			name,
+			worker_type,
+			dependencies:Vec::new(),
+			is_shared,
+		})
 	}
 
 	/// Returns `true` if the file content contains worker-related markers.
@@ -137,10 +155,12 @@ impl WorkerDetector {
 						let import_part = &trimmed[from_start + 4..];
 
 						if let Some(path_start) = import_part.find('"') {
-							let path_end = import_part[path_start + 1..].find('"');
+							let path_end =
+								import_part[path_start + 1..].find('"');
 
 							if let Some(end) = path_end {
-								let import_path = &import_part[path_start + 1..path_start + 1 + end];
+								let import_path = &import_part
+									[path_start + 1..path_start + 1 + end];
 
 								deps.push(import_path.to_string());
 							}
@@ -157,7 +177,10 @@ impl WorkerDetector {
 							let scripts = &paren_content[..paren_end];
 
 							for script in scripts.split(',') {
-								let script = script.trim().trim_matches('"').trim_matches('\'');
+								let script = script
+									.trim()
+									.trim_matches('"')
+									.trim_matches('\'');
 
 								if !script.is_empty() {
 									deps.push(script.to_string());

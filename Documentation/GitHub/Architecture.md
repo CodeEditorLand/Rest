@@ -3,13 +3,17 @@
 		<td colspan="1">
 			<h3 align="center">
 				<picture>
-					<source media="(prefers-color-scheme: dark)" srcset="https://editor.land/Dark/Image/GitHub/Land.svg">
-					<source media="(prefers-color-scheme: light)" srcset="https://editor.land/Image/GitHub/Land.svg">
-					<img width="28" alt="Land Logo" src="https://editor.land/Image/GitHub/Land.svg">
+					<source media="(prefers-color-scheme: dark)" srcset="https://editor.land/Dark/Image/GitHub/Land.svg" />
+					<source media="(prefers-color-scheme: light)" srcset="https://editor.land/Image/GitHub/Land.svg" />
+					<img width="28" alt="Land Logo" src="https://editor.land/Image/GitHub/Land.svg" />
 				</picture>
 			</h3>
 		</td>
-		<td colspan="3" valign="top"><h3 align="center">Rest</h3></td>
+		<td colspan="3" valign="top">
+			<h3 align="center">
+				Rest
+			</h3>
+		</td>
 	</tr>
 </table>
 
@@ -17,7 +21,8 @@
 
 # **Rest** Architecture
 
-`Rest` is a high-performance `TypeScript` compiler built on the `OXC` (Oxidation Compiler) toolchain:
+`Rest` is a high-performance `TypeScript` compiler built on the `OXC` (Oxidation
+Compiler) toolchain:
 
 - Replaces `esbuild`'s `TypeScript` loader with a `Rust`-powered `OXC` pipeline
 - Produces VS Code-compatible output at 2-3x speed improvement
@@ -65,18 +70,20 @@ graph TB
     BUNDLE --> MAP["Source maps<br/>(.js.map)"]
 ```
 
-- `Rest` is a `Rust` binary and library that provides a `TypeScript`-to-`JavaScript` compiler using the `OXC` toolchain.
-  - Handles decorators, class field transformations, JSX, and `TypeScript` type stripping
-  - Produces output compatible with VS Code's module system
-  - Integrates with `Output`'s build pipeline via `RestPlugin`
+- `Rest` is a `Rust` binary and library that provides a
+  `TypeScript`-to-`JavaScript` compiler using the `OXC` toolchain.
+    - Handles decorators, class field transformations, JSX, and `TypeScript`
+      type stripping
+    - Produces output compatible with VS Code's module system
+    - Integrates with `Output`'s build pipeline via `RestPlugin`
 
-| Attribute | Value |
-| -------- | -------- |
-| Language | `Rust` (edition 2024) |
-| Crate type | Binary + Library |
-| `OXC` version | 0.48+ |
-| Dependencies | `oxc_allocator`, `oxc_parser`, `oxc_transformer`, `oxc_codegen`, `oxc_semantic`, `oxc_span`, `oxc_ast`, `Common`, `clap`, `rayon` |
-| Consumed by | `Output` (optional `RestPlugin`) |
+| Attribute     | Value                                                                                                                             |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Language      | `Rust` (edition 2024)                                                                                                             |
+| Crate type    | Binary + Library                                                                                                                  |
+| `OXC` version | 0.48+                                                                                                                             |
+| Dependencies  | `oxc_allocator`, `oxc_parser`, `oxc_transformer`, `oxc_codegen`, `oxc_semantic`, `oxc_span`, `oxc_ast`, `Common`, `clap`, `rayon` |
+| Consumed by   | `Output` (optional `RestPlugin`)                                                                                                  |
 
 ---
 
@@ -113,18 +120,18 @@ graph TB
 
 ### Module Map 🗺️
 
-| Path | Purpose |
-| -------- | -------- |
-| `Source/Binary.rs` | Binary entry point |
-| `Source/Fn/Build.rs` | Build pipeline orchestration |
-| `Source/Fn/Bundle.rs` | Module bundling |
-| `Source/Fn/Transform.rs` | `TypeScript` transformation pipeline |
-| `Source/Fn/OXC.rs` | `OXC` compiler integration |
-| `Source/Fn/Worker.rs` | Parallel worker pool |
-| `Source/Fn/NLS.rs` | Natural language search integration |
-| `Source/Struct/CompilerConfig.rs` | Compiler configuration types |
-| `Source/Library.rs` | Library root for integration |
-| `Source/Main.rs` | Alternative entry point |
+| Path                              | Purpose                              |
+| --------------------------------- | ------------------------------------ |
+| `Source/Binary.rs`                | Binary entry point                   |
+| `Source/Fn/Build.rs`              | Build pipeline orchestration         |
+| `Source/Fn/Bundle.rs`             | Module bundling                      |
+| `Source/Fn/Transform.rs`          | `TypeScript` transformation pipeline |
+| `Source/Fn/OXC.rs`                | `OXC` compiler integration           |
+| `Source/Fn/Worker.rs`             | Parallel worker pool                 |
+| `Source/Fn/NLS.rs`                | Natural language search integration  |
+| `Source/Struct/CompilerConfig.rs` | Compiler configuration types         |
+| `Source/Library.rs`               | Library root for integration         |
+| `Source/Main.rs`                  | Alternative entry point              |
 
 ---
 
@@ -141,28 +148,30 @@ graph TB
     MIN -->|no| OUT
 ```
 
-The `OXC` compilation pipeline processes `TypeScript` input through multiple stages:
+The `OXC` compilation pipeline processes `TypeScript` input through multiple
+stages:
 
 1. **`OXC` Parser (`oxc_parser`)**
-   - Produces AST with full source location tracking
-   - Handles `TypeScript` syntax extensions
-   - Supports decorators, JSX, and modern ECMAScript
+    - Produces AST with full source location tracking
+    - Handles `TypeScript` syntax extensions
+    - Supports decorators, JSX, and modern ECMAScript
 2. **`OXC` Semantic Analysis (`oxc_semantic`)**
-   - Symbol resolution and scope analysis
-   - Binding and reference tracking
-   - Type checking (scope-level only, not full type inference)
+    - Symbol resolution and scope analysis
+    - Binding and reference tracking
+    - Type checking (scope-level only, not full type inference)
 3. **`OXC` Transformer (`oxc_transformer`)**
-   - Decorator lowering to ES5/ES2015 patterns
-   - Class field transformations (public/private field lowering)
-   - `TypeScript` type annotation stripping
-   - JSX transformation to createElement calls
-   - Target ES version lowering
+    - Decorator lowering to ES5/ES2015 patterns
+    - Class field transformations (public/private field lowering)
+    - `TypeScript` type annotation stripping
+    - JSX transformation to createElement calls
+    - Target ES version lowering
 4. **`OXC` Code Generator (`oxc_codegen`)**
-   - `JavaScript` source output
-   - Source map generation (VLQ-encoded mappings)
-   - (Optional) `OXC` Minifier for compressed output
+    - `JavaScript` source output
+    - Source map generation (VLQ-encoded mappings)
+    - (Optional) `OXC` Minifier for compressed output
 
-Input: `TypeScript` input (`.ts`, `.tsx`, `.mts`, `.cts`). `Output`: `JavaScript` output (`.js`, `.cjs`, `.mjs`).
+Input: `TypeScript` input (`.ts`, `.tsx`, `.mts`, `.cts`). `Output`:
+`JavaScript` output (`.js`, `.cjs`, `.mjs`).
 
 ### Parallel Processing ⚡
 
@@ -175,7 +184,8 @@ input_files.par_iter().map(|file| {
 }).collect::<Result<Vec<Output>>>()
 ```
 
-By default, one worker per logical CPU core is used. This can be overridden with the `--workers N` flag.
+By default, one worker per logical CPU core is used. This can be overridden with
+the `--workers N` flag.
 
 ---
 
@@ -190,16 +200,16 @@ graph LR
 
 `Rest` reads configuration from CLI flags and environment variables:
 
-| Flag | Env Variable | Default | Description |
-| -------- | -------- | -------- | -------- |
-| `--entry` | `REST_ENTRY` | (required) | Entry point file or directory |
-| `--out-dir` | `REST_OUT_DIR` | `dist/` | Output directory |
-| `--target` | `REST_TARGET` | `es2022` | Target ECMAScript version |
-| `--sourcemap` | `REST_SOURCEMAP` | `false` | Generate source maps |
-| `--minify` | `REST_MINIFY` | `false` | Minify output |
-| `--workers` | `REST_WORKERS` | CPU count | Parallel worker count |
-| `--decorators` | `REST_DECORATORS` | `legacy` | Decorator metadata mode |
-| `--class-fields` | `REST_CLASS_FIELDS` | `define` | Class field emit mode |
+| Flag             | Env Variable        | Default    | Description                   |
+| ---------------- | ------------------- | ---------- | ----------------------------- |
+| `--entry`        | `REST_ENTRY`        | (required) | Entry point file or directory |
+| `--out-dir`      | `REST_OUT_DIR`      | `dist/`    | Output directory              |
+| `--target`       | `REST_TARGET`       | `es2022`   | Target ECMAScript version     |
+| `--sourcemap`    | `REST_SOURCEMAP`    | `false`    | Generate source maps          |
+| `--minify`       | `REST_MINIFY`       | `false`    | Minify output                 |
+| `--workers`      | `REST_WORKERS`      | CPU count  | Parallel worker count         |
+| `--decorators`   | `REST_DECORATORS`   | `legacy`   | Decorator metadata mode       |
+| `--class-fields` | `REST_CLASS_FIELDS` | `define`   | Class field emit mode         |
 
 ### Output Configuration ⚙️
 
@@ -253,7 +263,8 @@ sequenceDiagram
     PLUGIN-->>OUT: loader js
 ```
 
-`Rest` integrates with the `Output` element's build pipeline through the `RestPlugin`:
+`Rest` integrates with the `Output` element's build pipeline through the
+`RestPlugin`:
 
 ```typescript
 // Output/ESBuild/RestPlugin.ts
@@ -290,12 +301,12 @@ graph LR
     REST --> SPEED["2-3x speed improvement"]
 ```
 
-| Operation | esbuild | Rest (OXC) | Improvement |
-| -------- | -------- | -------- | -------- |
-| Parse + transform 1000 files | 2.4s | 0.9s | 2.7x |
-| Full bundle (100K LOC) | 1.8s | 0.7s | 2.6x |
-| Minified bundle | 3.1s | 1.3s | 2.4x |
-| Source map generation | 0.8s | 0.4s | 2.0x |
+| Operation                    | esbuild | Rest (OXC) | Improvement |
+| ---------------------------- | ------- | ---------- | ----------- |
+| Parse + transform 1000 files | 2.4s    | 0.9s       | 2.7x        |
+| Full bundle (100K LOC)       | 1.8s    | 0.7s       | 2.6x        |
+| Minified bundle              | 3.1s    | 1.3s       | 2.4x        |
+| Source map generation        | 0.8s    | 0.4s       | 2.0x        |
 
 Benchmarks performed on Apple M1 Max with 8 worker threads.
 
@@ -311,15 +322,20 @@ graph TB
     COV --> ENG
 ```
 
-| 🟠 Low-Level Shim | 🔵 Coverage Shim |
-| -------- | -------- |
-| Tier: `TierShim=Own\|Preempt` | Tier: `TierShim=Proxy\|Replace` |
-| Engine prototype hooks | Service routing + audit |
+| 🟠 Low-Level Shim                              | 🔵 Coverage Shim                   |
+| ---------------------------------------------- | ---------------------------------- |
+| Tier: `TierShim=Own\|Preempt`                  | Tier: `TierShim=Proxy\|Replace`    |
+| Engine prototype hooks                         | Service routing + audit            |
 | Error, Emitter, Cancel, Dispose, Async, Timing | IPC SwallowMap, DI proxy, AuditLog |
 
-> This Element supports the Land deep-shim interception system. The shim intercepts VS Code engine events at both the JavaScript prototype level (orange) and the application service level (blue). Gated behind `TierShim` env var (default: `None` - zero overhead). See the [Shim documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md).
+> This Element supports the Land deep-shim interception system. The shim
+> intercepts VS Code engine events at both the JavaScript prototype level
+> (orange) and the application service level (blue). Gated behind `TierShim` env
+> var (default: `None` - zero overhead). See the
+> [Shim documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md).
 
-**Shim Modules:** No shim-specific modules - events routed through `Wind`/`Mountain`/`Cocoon`.
+**Shim Modules:** No shim-specific modules - events routed through
+`Wind`/`Mountain`/`Cocoon`.
 
 ---
 
@@ -330,9 +346,12 @@ graph LR
     DOCS["Related documentation"] --> LINKS["Output / BuildPipeline / RustInfrastructure"]
 ```
 
-- [`Output`](https://github.com/CodeEditorLand/Output/tree/Current/Documentation/GitHub/Architecture.md) - Build artifact management (`RestPlugin` consumer)
-- [`BuildPipeline`](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md) - Build pipeline integration
-- [`RustInfrastructure`](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/RustInfrastructure.md) - `Rust` backend components
+- [`Output`](https://github.com/CodeEditorLand/Output/tree/Current/Documentation/GitHub/Architecture.md) -
+  Build artifact management (`RestPlugin` consumer)
+- [`BuildPipeline`](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md) -
+  Build pipeline integration
+- [`RustInfrastructure`](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/RustInfrastructure.md) -
+  `Rust` backend components
 
 ---
 

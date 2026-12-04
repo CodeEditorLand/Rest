@@ -32,12 +32,18 @@ fn get_nesting_depth(path:&str) -> usize {
 /// ## Returns
 ///
 /// `Ok(())` on success, or an error describing the failure reason.
-pub async fn Fn(options:crate::Struct::SWC::Option, _parallel:bool) -> anyhow::Result<()> {
+pub async fn Fn(
+	options:crate::Struct::SWC::Option,
+
+	_parallel:bool,
+) -> anyhow::Result<()> {
 	info!("=== OXC Compilation START ===");
 
 	tracing_subscriber::fmt::init();
 
-	let compiler = std::sync::Arc::new(crate::Fn::OXC::Compiler::Compiler::new(options.config.clone()));
+	let compiler = std::sync::Arc::new(
+		crate::Fn::OXC::Compiler::Compiler::new(options.config.clone()),
+	);
 
 	// Get the input base path
 	let input_base = options.entry[0][0].clone();
@@ -133,16 +139,27 @@ pub async fn Fn(options:crate::Struct::SWC::Option, _parallel:bool) -> anyhow::R
 
 				let base_path = std::path::Path::new(&input_base);
 
-				let relative_path = input_path.strip_prefix(base_path).unwrap_or(input_path);
+				let relative_path =
+					input_path.strip_prefix(base_path).unwrap_or(input_path);
 
 				// Create output path preserving directory structure
-				let output_path = std::path::Path::new(&output_base).join(relative_path).with_extension("js");
+				let output_path = std::path::Path::new(&output_base)
+					.join(relative_path)
+					.with_extension("js");
 
-				debug!("[File #{file_id}] Output path: {}", output_path.display());
+				debug!(
+					"[File #{file_id}] Output path: {}",
+					output_path.display()
+				);
 
 				let compile_start = std::time::Instant::now();
 
-				match compiler.compile_file_to(&file_path, input, &output_path, options.use_define_for_class_fields) {
+				match compiler.compile_file_to(
+					&file_path,
+					input,
+					&output_path,
+					options.use_define_for_class_fields,
+				) {
 					Ok(output) => {
 						info!(
 							"[File #{file_id}] SUCCESS in {:?}: {} -> {}",
@@ -168,7 +185,10 @@ pub async fn Fn(options:crate::Struct::SWC::Option, _parallel:bool) -> anyhow::R
 			},
 
 			Err(e) => {
-				error!("[File #{file_id}] READ FAILED: {} - Error: {}", file_path, e);
+				error!(
+					"[File #{file_id}] READ FAILED: {} - Error: {}",
+					file_path, e
+				);
 
 				error += 1;
 			},

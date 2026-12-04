@@ -12,7 +12,11 @@ use crate::Fn::OXC::Compile;
 ///
 /// * `path` — Directory path to watch for `.ts` file changes.
 /// * `options` — Compiler options for recompilation.
-pub async fn Fn(path:std::path::PathBuf, options:crate::Struct::SWC::Option) -> anyhow::Result<()> {
+pub async fn Fn(
+	path:std::path::PathBuf,
+
+	options:crate::Struct::SWC::Option,
+) -> anyhow::Result<()> {
 	let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
 
 	let mut watcher = notify::RecommendedWatcher::new(
@@ -32,7 +36,10 @@ pub async fn Fn(path:std::path::PathBuf, options:crate::Struct::SWC::Option) -> 
 		match result {
 			Ok(event) => {
 				if let notify::Event {
-					kind: notify::EventKind::Modify(notify::event::ModifyKind::Data(_)),
+					kind:
+						notify::EventKind::Modify(notify::event::ModifyKind::Data(
+							_,
+						)),
 
 					paths,
 					..
@@ -48,10 +55,14 @@ pub async fn Fn(path:std::path::PathBuf, options:crate::Struct::SWC::Option) -> 
 								rt.block_on(async {
 									if let Err(e) = Compile::Fn(
 										crate::Struct::SWC::Option {
-											entry:vec![vec![path.to_string_lossy().to_string()]],
+											entry:vec![vec![
+												path.to_string_lossy()
+													.to_string(),
+											]],
 											..options
 										},
-										false, // parallel = false for sequential processing
+										false, /* parallel = false for
+										        * sequential processing */
 									)
 									.await
 									{

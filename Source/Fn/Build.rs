@@ -5,7 +5,9 @@
 use dashmap::DashMap;
 
 /// Executes the build entry point and returns a map of build results.
-pub async fn Fn(_Entry:&str) -> Result<DashMap<u64, (String, String)>, Box<dyn std::error::Error>> {
+pub async fn Fn(
+	_Entry:&str,
+) -> Result<DashMap<u64, (String, String)>, Box<dyn std::error::Error>> {
 	let Build = DashMap::new();
 
 	Ok(Build)

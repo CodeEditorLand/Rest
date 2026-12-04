@@ -16,7 +16,11 @@ pub mod Compile;
 /// ## Errors
 ///
 /// Returns an error if the file watcher cannot be initialised.
-pub async fn Fn(path:std::path::PathBuf, options:crate::Struct::SWC::Option) -> anyhow::Result<()> {
+pub async fn Fn(
+	path:std::path::PathBuf,
+
+	options:crate::Struct::SWC::Option,
+) -> anyhow::Result<()> {
 	let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
 
 	let mut watcher = notify::RecommendedWatcher::new(
@@ -36,7 +40,10 @@ pub async fn Fn(path:std::path::PathBuf, options:crate::Struct::SWC::Option) -> 
 		match result {
 			Ok(event) => {
 				if let notify::Event {
-					kind: notify::EventKind::Modify(notify::event::ModifyKind::Data(_)),
+					kind:
+						notify::EventKind::Modify(notify::event::ModifyKind::Data(
+							_,
+						)),
 
 					paths,
 					..
@@ -50,10 +57,15 @@ pub async fn Fn(path:std::path::PathBuf, options:crate::Struct::SWC::Option) -> 
 								let rt = tokio::runtime::Handle::current();
 
 								rt.block_on(async {
-									if let Err(e) = Compile::Fn(crate::Struct::SWC::Option {
-										entry:vec![vec![path.to_string_lossy().to_string()]],
-										..options
-									})
+									if let Err(e) = Compile::Fn(
+										crate::Struct::SWC::Option {
+											entry:vec![vec![
+												path.to_string_lossy()
+													.to_string(),
+											]],
+											..options
+										},
+									)
 									.await
 									{
 										error!("Compilation error: {}", e);

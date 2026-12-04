@@ -141,7 +141,10 @@ pub fn transform<'a>(
 ) -> Result<(), Vec<String>> {
 	let transform_id = TRANSFORM_COUNT.fetch_add(1, Ordering::SeqCst);
 
-	info!("[Transform #{transform_id}] Starting transformation of: {}", source_path);
+	info!(
+		"[Transform #{transform_id}] Starting transformation of: {}",
+		source_path
+	);
 
 	trace!("[Transform #{transform_id}] Allocator address: {:p}", allocator);
 
@@ -154,7 +157,8 @@ pub fn transform<'a>(
 	);
 
 	debug!(
-		"[Transform #{transform_id}] Config: target={}, module={}, use_define={}",
+		"[Transform #{transform_id}] Config: target={}, module={}, \
+		 use_define={}",
 		config.target, config.module_format, config.use_define_for_class_fields
 	);
 
@@ -169,7 +173,8 @@ pub fn transform<'a>(
 	);
 
 	if !semantic_ret.errors.is_empty() {
-		let errors:Vec<String> = semantic_ret.errors.iter().map(|e| e.to_string()).collect();
+		let errors:Vec<String> =
+			semantic_ret.errors.iter().map(|e| e.to_string()).collect();
 
 		warn!("[Transform #{transform_id}] Semantic errors: {:?}", errors);
 
@@ -198,7 +203,10 @@ pub fn transform<'a>(
 
 	typescript_options.only_remove_type_imports = true;
 
-	trace!("[Transform #{transform_id}] TypeScript options configured (only_remove_type_imports=true)");
+	trace!(
+		"[Transform #{transform_id}] TypeScript options configured \
+		 (only_remove_type_imports=true)"
+	);
 
 	// Configure JSX transformation if enabled
 	let jsx_options = if config.jsx {
@@ -213,7 +221,8 @@ pub fn transform<'a>(
 	// Configure environment options based on target
 	let env_options_start = std::time::Instant::now();
 
-	let env_options = EnvOptions::from_target(&config.target).unwrap_or_default();
+	let env_options =
+		EnvOptions::from_target(&config.target).unwrap_or_default();
 
 	trace!(
 		"[Transform #{transform_id}] Env options from target '{}' in {:?}",
@@ -231,7 +240,8 @@ pub fn transform<'a>(
 	assumptions.set_public_class_fields = !config.use_define_for_class_fields;
 
 	trace!(
-		"[Transform #{transform_id}] Compiler assumptions configured (set_public_class_fields={})",
+		"[Transform #{transform_id}] Compiler assumptions configured \
+		 (set_public_class_fields={})",
 		assumptions.set_public_class_fields
 	);
 
@@ -247,21 +257,27 @@ pub fn transform<'a>(
 		..TransformOptions::default()
 	};
 
-	trace!("[Transform #{transform_id}] TransformOptions configured with plugins");
+	trace!(
+		"[Transform #{transform_id}] TransformOptions configured with plugins"
+	);
 
 	trace!("[Transform #{transform_id}] TransformOptions created");
 
 	// Create transformer and apply transformation using OXC 0.127 API.
 	let transformer_start = std::time::Instant::now();
 
-	let transformer = Transformer::new(allocator, Path::new(source_path), &transform_options);
+	let transformer =
+		Transformer::new(allocator, Path::new(source_path), &transform_options);
 
 	info!(
 		"[Transform #{transform_id}] Transformer created in {:?}",
 		transformer_start.elapsed()
 	);
 
-	trace!("[Transform #{transform_id}] Transformer allocator address: {:p}", allocator);
+	trace!(
+		"[Transform #{transform_id}] Transformer allocator address: {:p}",
+		allocator
+	);
 
 	let build_start = std::time::Instant::now();
 
@@ -279,9 +295,13 @@ pub fn transform<'a>(
 	);
 
 	if !transform_ret.errors.is_empty() {
-		let errors:Vec<String> = transform_ret.errors.iter().map(|e| e.to_string()).collect();
+		let errors:Vec<String> =
+			transform_ret.errors.iter().map(|e| e.to_string()).collect();
 
-		warn!("[Transform #{transform_id}] Transformation errors: {:?}", errors);
+		warn!(
+			"[Transform #{transform_id}] Transformation errors: {:?}",
+			errors
+		);
 
 		return Err(errors);
 	}

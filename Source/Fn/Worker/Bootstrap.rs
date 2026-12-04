@@ -147,7 +147,13 @@ self.onconnect = function(event) {
 	}
 
 	/// Generates a worker loader script that creates workers from modules.
-	pub fn generate_worker_loader(&self, worker_name:&str, module_url:&str) -> String {
+	pub fn generate_worker_loader(
+		&self,
+
+		worker_name:&str,
+
+		module_url:&str,
+	) -> String {
 		format!(
 			r#"
 (function() {{
@@ -179,15 +185,16 @@ pub fn generate_inline_worker(code:&str, worker_type:WorkerType) -> String {
 	match worker_type {
 		WorkerType::Module => {
 			format!(
-				"new Worker(URL.createObjectURL(new Blob([`{}`], {{ type: 'application/javascript' }})), {{ type: \
-				 'module' }})",
+				"new Worker(URL.createObjectURL(new Blob([`{}`], {{ type: \
+				 'application/javascript' }})), {{ type: 'module' }})",
 				code.replace("`", "\\`").replace("${", "\\${")
 			)
 		},
 
 		WorkerType::Classic => {
 			format!(
-				"new Worker(URL.createObjectURL(new Blob([`{}`], {{ type: 'application/javascript' }})))",
+				"new Worker(URL.createObjectURL(new Blob([`{}`], {{ type: \
+				 'application/javascript' }})))",
 				code.replace("`", "\\`").replace("${", "\\${")
 			)
 		},

@@ -10,7 +10,13 @@ use Rest::{
 };
 
 /// Helper to parse, transform, and codegen TypeScript source
-fn transform_source(source:&str, file_name:&str, config:&CompilerConfig) -> anyhow::Result<String> {
+fn transform_source(
+	source:&str,
+
+	file_name:&str,
+
+	config:&CompilerConfig,
+) -> anyhow::Result<String> {
 	// Parse
 	let parser_config = CompilerConfig::to_parser_config(config);
 
@@ -20,18 +26,29 @@ fn transform_source(source:&str, file_name:&str, config:&CompilerConfig) -> anyh
 	let transformer_config = CompilerConfig::to_transformer_config(config);
 
 	let program = unsafe {
-		std::mem::transmute::<&mut oxc_ast::ast::Program<'static>, &mut oxc_ast::ast::Program<'_>>(
-			&mut parse_result.program,
-		)
+		std::mem::transmute::<
+			&mut oxc_ast::ast::Program<'static>,
+			&mut oxc_ast::ast::Program<'_>,
+		>(&mut parse_result.program)
 	};
 
 	let source_type = oxc_span::SourceType::ts();
 
-	let transform_result =
-		Transformer::transform(&parse_result.allocator, program, file_name, source_type, &transformer_config)?;
+	let transform_result = Transformer::transform(
+		&parse_result.allocator,
+		program,
+		file_name,
+		source_type,
+		&transformer_config,
+	)?;
 
 	// Codegen
-	let codegen_result = Compiler::codegen(&parse_result.allocator, transform_result, source_type, config)?;
+	let codegen_result = Compiler::codegen(
+		&parse_result.allocator,
+		transform_result,
+		source_type,
+		config,
+	)?;
 
 	Ok(codegen_result.code)
 }
@@ -117,7 +134,9 @@ fn test_transform_decorators() {
 	// Decorators should be transformed appropriately
 	// The exact output depends on OXC's decorator handling
 	assert!(
-		output.contains("__decorate") || output.contains("Component") || output.contains("MyService"),
+		output.contains("__decorate")
+			|| output.contains("Component")
+			|| output.contains("MyService"),
 		"Decorator metadata should be preserved in some form"
 	);
 }
@@ -217,7 +236,9 @@ fn test_transform_enum() {
 	assert!(output.contains("Color"), "Enum object should exist");
 
 	assert!(
-		output.contains("Red") && output.contains("Green") && output.contains("Blue"),
+		output.contains("Red")
+			&& output.contains("Green")
+			&& output.contains("Blue"),
 		"Enum members should be present"
 	);
 }
@@ -269,7 +290,9 @@ fn test_transform_optional_chaining() {
 
 	// Optional chaining should be preserved (ES2020+)
 	assert!(
-		output.contains("?.=") || output.contains("?.") || output.contains("value"),
+		output.contains("?.=")
+			|| output.contains("?.")
+			|| output.contains("value"),
 		"Optional chaining logic should be present"
 	);
 }
@@ -292,7 +315,10 @@ fn test_transform_nullish_coalescing() {
 	let output = result.unwrap();
 
 	// Nullish coalescing should be preserved
-	assert!(output.contains("??"), "Nullish coalescing operator should be present");
+	assert!(
+		output.contains("??"),
+		"Nullish coalescing operator should be present"
+	);
 }
 
 #[test]
@@ -348,7 +374,9 @@ fn test_transform_generators() {
 
 	// Generators should be preserved
 	assert!(
-		output.contains("*") || output.contains("generator") || output.contains("yield"),
+		output.contains("*")
+			|| output.contains("generator")
+			|| output.contains("yield"),
 		"Generator should be present"
 	);
 }
@@ -376,7 +404,8 @@ fn test_transform_jsx() {
 
 	// JSX should be transformed to React.createElement calls
 	assert!(
-		output.contains("React.createElement") || output.contains("createElement"),
+		output.contains("React.createElement")
+			|| output.contains("createElement"),
 		"JSX should be transformed to createElement calls"
 	);
 }
@@ -457,7 +486,10 @@ fn test_transform_static_class_properties_vscode_format() {
 
 	let result = transform_source(source, "static_props.ts", &config);
 
-	assert!(result.is_ok(), "Static class property transformation should succeed");
+	assert!(
+		result.is_ok(),
+		"Static class property transformation should succeed"
+	);
 
 	let output = result.unwrap();
 
@@ -468,7 +500,10 @@ fn test_transform_static_class_properties_vscode_format() {
 		"Static properties should be in VSCode initializer block format"
 	);
 
-	assert!(output.contains("Sound.register"), "Expression should be preserved");
+	assert!(
+		output.contains("Sound.register"),
+		"Expression should be preserved"
+	);
 }
 
 #[test]
@@ -553,7 +588,9 @@ fn test_transform_type_assertions() {
 
 	// Type assertions should be removed (become identity)
 	assert!(
-		output.contains("elem") || output.contains("HTMLDivElement") || output.contains("as any"),
+		output.contains("elem")
+			|| output.contains("HTMLDivElement")
+			|| output.contains("as any"),
 		"Assertion handling should be correct"
 	);
 }
@@ -768,7 +805,8 @@ fn test_transform_destructuring() {
 
 	// Destructuring should be preserved
 	assert!(
-		output.contains("a") && output.contains("b") || output.contains("first") && output.contains("second"),
+		output.contains("a") && output.contains("b")
+			|| output.contains("first") && output.contains("second"),
 		"Destructuring patterns should be preserved"
 	);
 }
@@ -796,7 +834,9 @@ fn test_transform_spread() {
 
 	// Spread should be preserved
 	assert!(
-		output.contains("...") || output.contains("arr1") || output.contains("obj1"),
+		output.contains("...")
+			|| output.contains("arr1")
+			|| output.contains("obj1"),
 		"Spread syntax should be preserved"
 	);
 }
@@ -843,7 +883,10 @@ fn test_transform_mapped_types() {
 	let output = result.unwrap();
 
 	// Mapped types should be erased (no runtime representation)
-	assert!(output.is_empty() || output.contains("type"), "Mapped types should be erased");
+	assert!(
+		output.is_empty() || output.contains("type"),
+		"Mapped types should be erased"
+	);
 }
 
 #[test]
@@ -859,7 +902,10 @@ fn test_transform_template_literal_types() {
 
 	let result = transform_source(source, "template_literal_types.ts", &config);
 
-	assert!(result.is_ok(), "Template literal types transformation should succeed");
+	assert!(
+		result.is_ok(),
+		"Template literal types transformation should succeed"
+	);
 
 	let output = result.unwrap();
 
@@ -910,7 +956,10 @@ fn test_transform_intersection_union_types() {
 	let output = result.unwrap();
 
 	// Intersection and union types should be erased
-	assert!(output.is_empty() || output.contains("type"), "Compound types should be erased");
+	assert!(
+		output.is_empty() || output.contains("type"),
+		"Compound types should be erased"
+	);
 }
 
 #[test]
@@ -932,14 +981,19 @@ fn test_transform_ambient_declarations() {
 
 	let result = transform_source(source, "ambient.ts", &config);
 
-	assert!(result.is_ok(), "Ambient declarations transformation should succeed");
+	assert!(
+		result.is_ok(),
+		"Ambient declarations transformation should succeed"
+	);
 
 	let output = result.unwrap();
 
 	// Ambient declarations should be removed or preserved as-is depending on
 	// target
 	assert!(
-		output.is_empty() || output.contains("declare") || output.contains("module"),
+		output.is_empty()
+			|| output.contains("declare")
+			|| output.contains("module"),
 		"Ambient declarations should be handled"
 	);
 }
@@ -973,7 +1027,10 @@ fn test_transform_function_overloads() {
 	// (implementation only)
 	let count = output.matches("function overload").count();
 
-	assert!(count <= 1, "Overloads should be merged into single implementation");
+	assert!(
+		count <= 1,
+		"Overloads should be merged into single implementation"
+	);
 }
 
 #[test]

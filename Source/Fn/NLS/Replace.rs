@@ -29,9 +29,15 @@ impl NLSReplacer {
 
 			preserve_calls:false,
 
-			localize_pattern:Regex::new(r#"(?:nls\.)?localize\s*\(\s*['"]([^'"]+)['"]"#).unwrap(),
+			localize_pattern:Regex::new(
+				r#"(?:nls\.)?localize\s*\(\s*['"]([^'"]+)['"]"#,
+			)
+			.unwrap(),
 
-			_localize2_pattern:Regex::new(r#"(?:nls\.)?localize2\s*\(\s*['"]([^'"]+)['"]"#).unwrap(),
+			_localize2_pattern:Regex::new(
+				r#"(?:nls\.)?localize2\s*\(\s*['"]([^'"]+)['"]"#,
+			)
+			.unwrap(),
 		}
 	}
 
@@ -57,18 +63,29 @@ impl NLSReplacer {
 				let key_str = key.as_str();
 
 				if let Some(value) = self.bundle.get(key_str) {
-					let pattern = format!(r#"nls\.localize\s*\(\s*['"]{}.*?\)"#, regex::escape(key_str));
+					let pattern = format!(
+						r#"nls\.localize\s*\(\s*['"]{}.*?\)"#,
+						regex::escape(key_str)
+					);
 
 					let re = Regex::new(&pattern).unwrap();
 
 					if self.preserve_calls {
 						// Keep the call but with replacement
 						result = re
-							.replace_all(&result, format!("/* localize('{}') */ '{}'", key_str, value))
+							.replace_all(
+								&result,
+								format!(
+									"/* localize('{}') */ '{}'",
+									key_str, value
+								),
+							)
 							.to_string();
 					} else {
 						// Replace with just the string value
-						result = re.replace_all(&result, format!("'{}'", value)).to_string();
+						result = re
+							.replace_all(&result, format!("'{}'", value))
+							.to_string();
 					}
 				}
 			}
@@ -88,7 +105,11 @@ impl NLSReplacer {
 /// ## Returns
 ///
 /// Source code with NLS calls replaced by translated values.
-pub fn replace_nls_keys(source:&str, bundle:&HashMap<String, String>) -> String {
+pub fn replace_nls_keys(
+	source:&str,
+
+	bundle:&HashMap<String, String>,
+) -> String {
 	let replacer = NLSReplacer::new(bundle.clone());
 
 	replacer.replace(source)

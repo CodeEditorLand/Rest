@@ -8,7 +8,11 @@ use std::time::Instant;
 use Rest::{Fn::OXC::Parser, Struct::CompilerConfig};
 
 /// Helper function to parse TypeScript source and return result
-fn parse_source(source:&str, file_name:&str) -> anyhow::Result<Rest::Struct::OXC::ParserResult> {
+fn parse_source(
+	source:&str,
+
+	file_name:&str,
+) -> anyhow::Result<Rest::Struct::OXC::ParserResult> {
 	let config = CompilerConfig::simple();
 
 	let parser_config = CompilerConfig::to_parser_config(&config);
@@ -28,7 +32,10 @@ fn test_parse_empty_file() {
 
 	assert!(parse_result.errors.is_empty(), "Empty file should have no errors");
 
-	assert!(parse_result.program.body.is_empty(), "Empty file should have no statements");
+	assert!(
+		parse_result.program.body.is_empty(),
+		"Empty file should have no statements"
+	);
 }
 
 #[test]
@@ -734,9 +741,16 @@ fn test_parse_large_file_stress() {
 
 	let elapsed = start.elapsed();
 
-	assert!(result.is_ok(), "Large file should parse successfully: {:?}", result.err());
+	assert!(
+		result.is_ok(),
+		"Large file should parse successfully: {:?}",
+		result.err()
+	);
 
-	assert!(elapsed.as_secs() < 5, "Parsing should complete within reasonable time");
+	assert!(
+		elapsed.as_secs() < 5,
+		"Parsing should complete within reasonable time"
+	);
 }
 
 #[test]
@@ -751,11 +765,15 @@ fn test_parse_invalid_syntax_handling() {
 	let result = parse_source(source, "invalid.ts");
 	assert!(
 		result.is_ok(),
-		"Parser should handle invalid syntax gracefully (may still return parse result with errors)"
+		"Parser should handle invalid syntax gracefully (may still return \
+		 parse result with errors)"
 	);
 	let parse_result = result.unwrap();
 	// We expect either errors or some partial parsing
-	assert!(!parse_result.program.body.is_empty() || !parse_result.errors.is_empty());
+	assert!(
+		!parse_result.program.body.is_empty()
+			|| !parse_result.errors.is_empty()
+	);
 }
 
 #[test]
