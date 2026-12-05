@@ -16,6 +16,7 @@ fn codegen_source(
 
 	config:&CompilerConfig,
 ) -> anyhow::Result<String> {
+
 	// Parse
 	let parser_config = CompilerConfig::to_parser_config(config);
 
@@ -27,7 +28,9 @@ fn codegen_source(
 	let program = unsafe {
 		std::mem::transmute::<
 			&mut oxc_ast::ast::Program<'static>,
+
 			&mut oxc_ast::ast::Program<'_>,
+
 		>(&mut parse_result.program)
 	};
 
@@ -35,17 +38,24 @@ fn codegen_source(
 
 	let transform_result = Transformer::transform(
 		&parse_result.allocator,
+
 		program,
+
 		file_name,
+
 		source_type,
+
 		&transformer_config,
 	)?;
 
 	// Codegen
 	let codegen_result = Compiler::codegen(
 		&parse_result.allocator,
+
 		transform_result,
+
 		source_type,
+
 		config,
 	)?;
 
@@ -54,6 +64,7 @@ fn codegen_source(
 
 #[test]
 fn test_codegen_simple_expression() {
+
 	let source = "const x = 42;";
 
 	let config = CompilerConfig::simple();
@@ -67,12 +78,14 @@ fn test_codegen_simple_expression() {
 	// Should contain the constant assignment
 	assert!(
 		output.contains("const x") && output.contains("42"),
+
 		"Should generate 'const x = 42;'"
 	);
 }
 
 #[test]
 fn test_codegen_function() {
+
 	let source = r#"
         function add(a: number, b: number): number {
 
@@ -91,6 +104,7 @@ fn test_codegen_function() {
 
 	assert!(
 		output.contains("function add") || output.contains("add"),
+
 		"Function should be present in output"
 	);
 
@@ -99,6 +113,7 @@ fn test_codegen_function() {
 
 #[test]
 fn test_codegen_class() {
+
 	let source = r#"
         class Person {
 
@@ -131,6 +146,7 @@ fn test_codegen_class() {
 
 	assert!(
 		output.contains("class Person"),
+
 		"Class definition should be present"
 	);
 
@@ -141,6 +157,7 @@ fn test_codegen_class() {
 
 #[test]
 fn test_codegen_arrow_functions() {
+
 	let source = r#"
         const add = (a: number, b: number): number => a + b;
 
@@ -162,12 +179,14 @@ fn test_codegen_arrow_functions() {
 
 	assert!(
 		output.contains("add") && output.contains("square"),
+
 		"Arrow function names should be present"
 	);
 }
 
 #[test]
 fn test_codegen_template_literals() {
+
 	let source = r#"
         const name = "World";
 
@@ -191,6 +210,7 @@ fn test_codegen_template_literals() {
 	assert!(
 		output.contains("`Hello, ${name}!`")
 			|| output.contains("Hello") && output.contains("name"),
+
 		"Template literal should be preserved"
 	);
 
@@ -199,6 +219,7 @@ fn test_codegen_template_literals() {
 
 #[test]
 fn test_codegen_destructuring() {
+
 	let source = r#"
         const { a, b } = obj;
 
@@ -219,12 +240,14 @@ fn test_codegen_destructuring() {
 	assert!(
 		output.contains("a") && output.contains("b")
 			|| output.contains("first") && output.contains("second"),
+
 		"Destructuring patterns should be present"
 	);
 }
 
 #[test]
 fn test_codegen_spread_operator() {
+
 	let source = r#"
         const arr1 = [1, 2];
 
@@ -248,12 +271,14 @@ fn test_codegen_spread_operator() {
 
 	assert!(
 		output.contains("arr1") && output.contains("arr2"),
+
 		"Spread arrays should be present"
 	);
 }
 
 #[test]
 fn test_codegen_optional_chaining() {
+
 	let source = r#"
         const value = obj?.a?.b?.c;
 
@@ -275,12 +300,14 @@ fn test_codegen_optional_chaining() {
 		output.contains("?.=")
 			|| output.contains("?.")
 			|| output.contains("obj"),
+
 		"Optional chaining should be preserved"
 	);
 }
 
 #[test]
 fn test_codegen_nullish_coalescing() {
+
 	let source = r#"
         const value = null ?? 'default';
 
@@ -300,12 +327,14 @@ fn test_codegen_nullish_coalescing() {
 
 	assert!(
 		output.contains("??"),
+
 		"Nullish coalescing operator should be present"
 	);
 }
 
 #[test]
 fn test_codegen_async_await() {
+
 	let source = r#"
         async function fetchData(url: string): Promise<any> {
 
@@ -328,6 +357,7 @@ fn test_codegen_async_await() {
 
 	assert!(
 		output.contains("async") || output.contains("function fetchData"),
+
 		"Async function should be present"
 	);
 
@@ -336,6 +366,7 @@ fn test_codegen_async_await() {
 
 #[test]
 fn test_codegen_generators() {
+
 	let source = r#"
         function* idGenerator() {
 
@@ -359,12 +390,14 @@ fn test_codegen_generators() {
 
 	assert!(
 		output.contains("*") && output.contains("yield"),
+
 		"Generator function with yield should be present"
 	);
 }
 
 #[test]
 fn test_codegen_big_int() {
+
 	let source = r#"
         const big: bigint = 9007199254740991n;
 
@@ -382,12 +415,14 @@ fn test_codegen_big_int() {
 
 	assert!(
 		output.contains("9007199254740991n") || output.contains("bigint"),
+
 		"BigInt literal should be preserved"
 	);
 }
 
 #[test]
 fn test_codegen_regular_expressions() {
+
 	let source = r#"
         const pattern = /hello/gim;
 
@@ -405,12 +440,14 @@ fn test_codegen_regular_expressions() {
 
 	assert!(
 		output.contains("/hello/") || output.contains("RegExp"),
+
 		"Regular expressions should be preserved"
 	);
 }
 
 #[test]
 fn test_codegen_import_export_various() {
+
 	let source = r#"
         import { named } from 'module';
 
@@ -443,6 +480,7 @@ fn test_codegen_import_export_various() {
 
 #[test]
 fn test_codegen_import_meta() {
+
 	let source = r#"
         console.log(import.meta.url);
 
@@ -463,6 +501,7 @@ fn test_codegen_import_meta() {
 
 #[test]
 fn test_codegen_throw_expressions() {
+
 	let source = r#"
         const result = condition ? value : throw new Error('fail');
 
@@ -478,12 +517,14 @@ fn test_codegen_throw_expressions() {
 
 	assert!(
 		output.contains("throw") || output.contains("Error"),
+
 		"Throw logic should be present"
 	);
 }
 
 #[test]
 fn test_codegen_assertions() {
+
 	let source = r#"
         const elem = document.getElementById('id') as HTMLDivElement;
 
@@ -502,12 +543,14 @@ fn test_codegen_assertions() {
 	// Assertions should be removed (identity)
 	assert!(
 		output.contains("elem") || output.contains("getElementById"),
+
 		"Assertion target should be present"
 	);
 }
 
 #[test]
 fn test_codegen_satisfies() {
+
 	let source = r#"
         const obj = { a: 1, b: 'str' } satisfies Record<string, any>;
 
@@ -524,12 +567,14 @@ fn test_codegen_satisfies() {
 	// Satisfies should be erased, object preserved
 	assert!(
 		output.contains("obj") || output.contains("a: 1"),
+
 		"Object should be preserved"
 	);
 }
 
 #[test]
 fn test_codegen_variadic_tuples() {
+
 	let source = r#"
         const tuple: [string, ...number[]] = ['a', 1, 2, 3];
 
@@ -547,12 +592,14 @@ fn test_codegen_variadic_tuples() {
 
 	assert!(
 		output.contains("tuple") || output.contains("..."),
+
 		"Variadic tuple should be preserved"
 	);
 }
 
 #[test]
 fn test_codegen_generator_expressions() {
+
 	let source = r#"
         const gen = function*() { yield 1; yield 2; };
 
@@ -570,12 +617,14 @@ fn test_codegen_generator_expressions() {
 
 	assert!(
 		output.contains("*") || output.contains("yield"),
+
 		"Generator should be present"
 	);
 }
 
 #[test]
 fn test_codegen_private_fields() {
+
 	let source = r#"
         class C {
 
@@ -598,12 +647,14 @@ fn test_codegen_private_fields() {
 
 	assert!(
 		output.contains("private") || output.contains("#private"),
+
 		"Private field should be handled"
 	);
 }
 
 #[test]
 fn test_codegen_this_types() {
+
 	let source = r#"
         class MyClass {
 
@@ -627,12 +678,14 @@ fn test_codegen_this_types() {
 
 	assert!(
 		output.contains("getThis") && output.contains("this"),
+
 		"This return type should work"
 	);
 }
 
 #[test]
 fn test_codegen_labeled_statements() {
+
 	let source = r#"
         outer: for (let i = 0; i < 10; i++) {
 
@@ -654,12 +707,14 @@ fn test_codegen_labeled_statements() {
 
 	assert!(
 		output.contains("outer:") || output.contains("break outer"),
+
 		"Labels should be preserved"
 	);
 }
 
 #[test]
 fn test_codegen_switch_expressions() {
+
 	let source = r#"
         const result = switch (x) {
 
@@ -678,12 +733,14 @@ fn test_codegen_switch_expressions() {
 
 	assert!(
 		result.is_ok() || result.is_err(),
+
 		"Switch expressions may or may not be supported yet"
 	);
 }
 
 #[test]
 fn test_codegen_function_let_binding() {
+
 	let source = r#"
         let f = function(): void {};
 
@@ -712,12 +769,14 @@ fn test_codegen_function_let_binding() {
 
 	assert!(
 		output.contains("function") || output.contains("arrow"),
+
 		"Function bindings should be present"
 	);
 }
 
 #[test]
 fn test_codegen_complex_expressions() {
+
 	let source = r#"
         const obj = {
 
@@ -752,12 +811,14 @@ fn test_codegen_complex_expressions() {
 
 	assert!(
 		output.contains("obj") && output.contains("arr"),
+
 		"Object and array should be present"
 	);
 }
 
 #[test]
 fn test_codegen_export_star() {
+
 	let source = r#"
         export * from './module1';
 
@@ -777,12 +838,14 @@ fn test_codegen_export_star() {
 
 	assert!(
 		output.contains("export") && output.contains("from"),
+
 		"Export star should be preserved"
 	);
 }
 
 #[test]
 fn test_codegen_import_type() {
+
 	let source = r#"
         import type { User } from './types';
 
@@ -805,12 +868,14 @@ fn test_codegen_import_type() {
 	// imports
 	assert!(
 		output.is_empty() || !output.contains("import type"),
+
 		"Type-only imports should be erased"
 	);
 }
 
 #[test]
 fn test_codegen_declare_merge() {
+
 	let source = r#"
         class MyClass {}
 
@@ -833,12 +898,14 @@ fn test_codegen_declare_merge() {
 
 	assert!(
 		output.contains("staticValue") || output.contains("42"),
+
 		"Namespace member should be merged"
 	);
 }
 
 #[test]
 fn test_codegen_symbol_usage() {
+
 	let source = r#"
         const sym1 = Symbol('desc1');
 
@@ -861,6 +928,7 @@ fn test_codegen_symbol_usage() {
 
 #[test]
 fn test_codegen_intl_constructs() {
+
 	let source = r#"
         const date = new Intl.DateTimeFormat('en-US');
 
@@ -878,12 +946,14 @@ fn test_codegen_intl_constructs() {
 
 	assert!(
 		output.contains("Intl") || output.contains("DateTimeFormat"),
+
 		"Intl constructors should be preserved"
 	);
 }
 
 #[test]
 fn test_codegen_reflect_apis() {
+
 	let source = r#"
         const keys = Reflect.ownKeys(obj);
 
@@ -906,6 +976,7 @@ fn test_codegen_reflect_apis() {
 
 #[test]
 fn test_codegen_proxy() {
+
 	let source = r#"
         const handler = {
 
@@ -931,6 +1002,7 @@ fn test_codegen_proxy() {
 
 #[test]
 fn test_codegen_promise() {
+
 	let source = r#"
         const p = new Promise((resolve, reject) => {
             if (success) resolve(value);
@@ -955,6 +1027,7 @@ fn test_codegen_promise() {
 
 #[test]
 fn test_codegen_map_set() {
+
 	let source = r#"
         const map = new Map<string, number>();
 
@@ -976,12 +1049,14 @@ fn test_codegen_map_set() {
 
 	assert!(
 		output.contains("Map") && output.contains("Set"),
+
 		"Map and Set should be present"
 	);
 }
 
 #[test]
 fn test_codegen_typed_arrays() {
+
 	let source = r#"
         const buffer = new ArrayBuffer(16);
 
@@ -1001,12 +1076,14 @@ fn test_codegen_typed_arrays() {
 
 	assert!(
 		output.contains("ArrayBuffer") || output.contains("Int32"),
+
 		"Typed arrays should be preserved"
 	);
 }
 
 #[test]
 fn test_codegen_generator_delegation() {
+
 	let source = r#"
         function* gen1() { yield 1; yield 2; }
 
@@ -1024,12 +1101,14 @@ fn test_codegen_generator_delegation() {
 
 	assert!(
 		output.contains("yield*") || output.contains("yield"),
+
 		"Generator delegation should work"
 	);
 }
 
 #[test]
 fn test_codegen_await_generator() {
+
 	let source = r#"
         async function* asyncGen() {
 
@@ -1052,12 +1131,14 @@ fn test_codegen_await_generator() {
 		output.contains("async")
 			&& output.contains("*")
 			&& output.contains("yield"),
+
 		"Async generator should work"
 	);
 }
 
 #[test]
 fn test_codegen_object_literal_methods() {
+
 	let source = r#"
         const obj = {
 
@@ -1082,12 +1163,14 @@ fn test_codegen_object_literal_methods() {
 
 	assert!(
 		output.contains("method") || output.contains("accessor"),
+
 		"Object methods and accessors should be present"
 	);
 }
 
 #[test]
 fn test_codegen_computed_properties() {
+
 	let source = r#"
         const key = 'dynamic';
 
@@ -1110,12 +1193,14 @@ fn test_codegen_computed_properties() {
 
 	assert!(
 		output.contains("[") && output.contains("key"),
+
 		"Computed property syntax should be present"
 	);
 }
 
 #[test]
 fn test_codegen_object_spread() {
+
 	let source = r#"
         const obj1 = { a: 1 };
 
@@ -1135,12 +1220,14 @@ fn test_codegen_object_spread() {
 
 	assert!(
 		output.contains("{ ...obj1") || output.contains("...obj1"),
+
 		"Object spread should be preserved"
 	);
 }
 
 #[test]
 fn test_codegen_array_spread() {
+
 	let source = r#"
         const arr1 = [1, 2];
 
@@ -1160,12 +1247,14 @@ fn test_codegen_array_spread() {
 
 	assert!(
 		output.contains("...arr") || output.contains("combined"),
+
 		"Array spread should be preserved"
 	);
 }
 
 #[test]
 fn test_codegen_optional_elements() {
+
 	let source = r#"
         const arr = [1, , 3];  // holey array
 
@@ -1191,12 +1280,14 @@ fn test_codegen_optional_elements() {
 	// Should have array with potentially empty elements
 	assert!(
 		output.contains("arr") || output.contains("1") && output.contains("3"),
+
 		"Array with holes should be handled"
 	);
 }
 
 #[test]
 fn test_codegen_shorthand_properties() {
+
 	let source = r#"
         const x = 1;
 
@@ -1214,12 +1305,14 @@ fn test_codegen_shorthand_properties() {
 
 	assert!(
 		output.contains("x") && output.contains("obj"),
+
 		"Shorthand property should be expanded or preserved"
 	);
 }
 
 #[test]
 fn test_codegen_function_parameter_properties() {
+
 	let source = r#"
         function process({ a, b }: { a: number; b: string }) {
 
@@ -1240,12 +1333,14 @@ fn test_codegen_function_parameter_properties() {
 		output.contains("process")
 			&& output.contains("a")
 			&& output.contains("b"),
+
 		"Destructured parameters should be present"
 	);
 }
 
 #[test]
 fn test_codegen_rest_parameters() {
+
 	let source = r#"
         function sum(...nums: number[]): number {
 
@@ -1264,12 +1359,14 @@ fn test_codegen_rest_parameters() {
 
 	assert!(
 		output.contains("...nums") || output.contains("nums"),
+
 		"Rest parameter should be present"
 	);
 }
 
 #[test]
 fn test_codegen_default_parameters() {
+
 	let source = r#"
         function greet(name: string = 'World'): string {
 
@@ -1290,12 +1387,14 @@ fn test_codegen_default_parameters() {
 
 	assert!(
 		output.contains("World") || output.contains("'World'"),
+
 		"Default parameter value should be present"
 	);
 }
 
 #[test]
 fn test_codegen_typecast_expressions() {
+
 	let source = r#"
         const x = <string>someValue;
 
@@ -1314,12 +1413,14 @@ fn test_codegen_typecast_expressions() {
 	// Type assertions should be removed (identity)
 	assert!(
 		output.contains("x") && output.contains("someValue"),
+
 		"Assertion should be removed, value preserved"
 	);
 }
 
 #[test]
 fn test_codegen_non_null_assertion() {
+
 	let source = r#"
         const value = maybeNull!;
 
@@ -1338,12 +1439,14 @@ fn test_codegen_non_null_assertion() {
 	// Non-null assertions should be removed
 	assert!(
 		output.contains("value") || output.contains("maybeNull"),
+
 		"Value should be present without assertion"
 	);
 }
 
 #[test]
 fn test_codegen_optional_chaining_assignment() {
+
 	let source = r#"
         obj?.a = 1;
 
@@ -1357,6 +1460,7 @@ fn test_codegen_optional_chaining_assignment() {
 
 	assert!(
 		result.is_ok(),
+
 		"Optional chaining assignment should generate code"
 	);
 
@@ -1364,12 +1468,14 @@ fn test_codegen_optional_chaining_assignment() {
 
 	assert!(
 		output.contains("?") || output.contains("obj"),
+
 		"Optional chaining assignment should be handled"
 	);
 }
 
 #[test]
 fn test_codegen_logical_assignment() {
+
 	let source = r#"
         x &&= y;
 
@@ -1391,12 +1497,14 @@ fn test_codegen_logical_assignment() {
 		output.contains("&&=")
 			|| output.contains("||=")
 			|| output.contains("??="),
+
 		"Logical assignment operators should be present"
 	);
 }
 
 #[test]
 fn test_codegen_pipeline_operator() {
+
 	let source = r#"
         const result = value
             |> transform1
@@ -1410,12 +1518,14 @@ fn test_codegen_pipeline_operator() {
 
 	assert!(
 		result.is_ok() || result.is_err(),
+
 		"Pipeline operator may not be fully supported yet"
 	);
 
 	if let Ok(output) = result {
 		assert!(
 			output.contains("|>") || output.contains("transform"),
+
 			"Pipeline should be transformed or preserved"
 		);
 	}
@@ -1423,6 +1533,7 @@ fn test_codegen_pipeline_operator() {
 
 #[test]
 fn test_codegen_function_bind_operator() {
+
 	let source = r#"
         const f = func |> context;
 
@@ -1434,12 +1545,14 @@ fn test_codegen_function_bind_operator() {
 
 	assert!(
 		result.is_ok() || result.is_err(),
+
 		"Function bind operator may not be fully supported yet"
 	);
 }
 
 #[test]
 fn test_codegen_numeric_separator() {
+
 	let source = r#"
         const big = 1_000_000;
 
@@ -1459,12 +1572,14 @@ fn test_codegen_numeric_separator() {
 
 	assert!(
 		output.contains("000") || output.contains("1_000_000"),
+
 		"Numeric separator should be preserved or removed"
 	);
 }
 
 #[test]
 fn test_codegen_decorator_metadata() {
+
 	let source = r#"
         function Component(target: any) {
 
@@ -1489,12 +1604,14 @@ fn test_codegen_decorator_metadata() {
 		output.contains("__decorate")
 			|| output.contains("Component")
 			|| output.contains("MyClass"),
+
 		"Decorator metadata should be present"
 	);
 }
 
 #[test]
 fn test_codegen_class_decorators() {
+
 	let source = r#"
         function sealed(target: any) { }
 
@@ -1516,12 +1633,14 @@ fn test_codegen_class_decorators() {
 
 	assert!(
 		output.contains("DecoratedClass") || output.contains("sealed"),
+
 		"Class decorators should be processed"
 	);
 }
 
 #[test]
 fn test_codegen_method_decorators() {
+
 	let source = r#"
         function readonly(target: any, key: string, descriptor: PropertyDescriptor) {
 
@@ -1546,12 +1665,14 @@ fn test_codegen_method_decorators() {
 
 	assert!(
 		output.contains("method") || output.contains("readonly"),
+
 		"Method decorators should be processed"
 	);
 }
 
 #[test]
 fn test_codegen_accessor_decorators() {
+
 	let source = r#"
         function configurable(target: any, key: string, descriptor: PropertyDescriptor) {
 
@@ -1583,12 +1704,14 @@ fn test_codegen_accessor_decorators() {
 		output.contains("value")
 			|| output.contains("get")
 			|| output.contains("set"),
+
 		"Accessor decorators should be processed"
 	);
 }
 
 #[test]
 fn test_codegen_parameter_decorators() {
+
 	let source = r#"
         function validate(target: any, key: string, index: number) {
 
@@ -1612,12 +1735,14 @@ fn test_codegen_parameter_decorators() {
 
 	assert!(
 		output.contains("method") || output.contains("param"),
+
 		"Parameter decorators should be processed"
 	);
 }
 
 #[test]
 fn test_codegen_export_decorators() {
+
 	let source = r#"
         function exportClass(target: any) {
 
@@ -1639,6 +1764,7 @@ fn test_codegen_export_decorators() {
 
 	assert!(
 		output.contains("ExportedClass"),
+
 		"Exported class should be present"
 	);
 }

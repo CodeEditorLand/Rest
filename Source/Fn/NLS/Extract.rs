@@ -12,6 +12,7 @@ use regex::Regex;
 
 /// Extracts NLS keys from TypeScript source using regex patterns.
 pub struct NLSExtractor {
+
 	/// Extracted localization entries (key → default value).
 	pub entries:HashMap<String, String>,
 
@@ -26,6 +27,7 @@ pub struct NLSExtractor {
 }
 
 impl NLSExtractor {
+
 	/// Creates a new [`NLSExtractor`] with default regex patterns.
 	pub fn new() -> Self {
 		Self {
@@ -75,6 +77,7 @@ impl NLSExtractor {
 }
 
 impl Default for NLSExtractor {
+
 	fn default() -> Self { Self::new() }
 }
 
@@ -84,6 +87,7 @@ impl Default for NLSExtractor {
 ///
 /// A `HashMap` mapping each extracted key to its default value.
 pub fn extract_nls_keys(source:&str) -> HashMap<String, String> {
+
 	let mut extractor = NLSExtractor::new();
 
 	extractor.extract(source);

@@ -4,6 +4,7 @@
 /// the separator for file paths and a function to execute the command
 /// asynchronously.
 pub struct Struct {
+
 	/// The separator used for file paths.
 	pub Separator:Option::Separator,
 
@@ -12,10 +13,12 @@ pub struct Struct {
 		dyn Fn() -> Pin<Box<dyn Future<Output = ()> + Send + 'static>>
 			+ Send
 			+ 'static,
+
 	>,
 }
 
 impl Struct {
+
 	/// Creates a new instance of the Struct.
 	///
 	/// This function initializes the Struct with the default file path
@@ -38,6 +41,7 @@ impl Struct {
 					// Check if compile subcommand was invoked
 					if let Some(compile_matches) =
 						Command.subcommand_matches("compile")
+
 					{
 						let Input = compile_matches
 							.get_one::<String>("Input")
@@ -92,6 +96,7 @@ impl Struct {
 								use_define_for_class_fields:
 									UseDefineForClassFields,
 							},
+
 							Parallel,
 						)
 						.await;

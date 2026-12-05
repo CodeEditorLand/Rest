@@ -15,11 +15,13 @@ use super::{BundleConfig, BundleResult};
 
 /// Wrapper around the esbuild CLI for complex builds.
 pub struct EsbuildWrapper {
+
 	/// Path to the esbuild binary (defaults to `node_modules/.bin/esbuild`).
 	esbuild_path:Option<String>,
 }
 
 impl EsbuildWrapper {
+
 	/// Creates a new [`EsbuildWrapper`] with default settings.
 	pub fn new() -> Self { Self { esbuild_path:None } }
 
@@ -42,8 +44,11 @@ impl EsbuildWrapper {
 		// Check node_modules
 		let possible_paths = [
 			"./node_modules/.bin/esbuild",
+
 			"./node_modules/esbuild/bin/esbuild",
+
 			"../node_modules/.bin/esbuild",
+
 			"../../node_modules/.bin/esbuild",
 		];
 
@@ -173,6 +178,7 @@ impl EsbuildWrapper {
 			bundled_files,
 			hash:format!(
 				"{:x}",
+
 				std::time::SystemTime::now()
 					.duration_since(std::time::UNIX_EPOCH)
 					.unwrap()
@@ -236,11 +242,13 @@ impl EsbuildWrapper {
 }
 
 impl Default for EsbuildWrapper {
+
 	fn default() -> Self { Self::new() }
 }
 
 /// Returns `true` if esbuild is available on the system.
 pub fn check_esbuild() -> bool {
+
 	let wrapper = EsbuildWrapper::new();
 
 	wrapper.is_available()
@@ -252,6 +260,7 @@ pub fn check_esbuild() -> bool {
 ///
 /// Returns an error if npm cannot be run or installation fails.
 pub fn install_esbuild() -> anyhow::Result<()> {
+
 	let output = Command::new("npm")
 		.args(&["install", "esbuild"])
 		.output()

@@ -10,14 +10,19 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::Program;
+
 use oxc_codegen::{Codegen, CodegenOptions, CodegenReturn, CommentOptions};
+
 use oxc_span::SourceType;
+
 use tracing::{debug, error, info, trace, warn};
 
 /// Codegen configuration options.
 #[derive(Debug, Clone)]
 pub struct CodegenConfig {
+
 	/// Whether to generate minified output.
 	pub minify:bool,
 
@@ -32,6 +37,7 @@ pub struct CodegenConfig {
 }
 
 impl Default for CodegenConfig {
+
 	fn default() -> Self {
 		Self {
 			minify:false,
@@ -46,6 +52,7 @@ impl Default for CodegenConfig {
 }
 
 impl CodegenConfig {
+
 	/// Creates a new codegen configuration.
 	pub fn new(
 		minify:bool,
@@ -70,6 +77,7 @@ impl CodegenConfig {
 
 /// Result of code generation.
 pub struct CodegenResult {
+
 	/// The generated JavaScript source code.
 	pub code:String,
 
@@ -83,6 +91,7 @@ pub struct CodegenResult {
 /// This is needed because OXC 0.48's class-properties plugin does not emit
 /// legacy static initializer blocks by default.
 fn transform_static_class_properties(code:&str) -> String {
+
 	// This regex matches: static <name> = <expression>;
 	// Captures the property name and the initializer expression.
 	let re = match regex::Regex::new(
@@ -94,6 +103,7 @@ fn transform_static_class_properties(code:&str) -> String {
 			// If regex compilation fails, return original code and log.
 			error!(
 				"transform_static_class_properties: regex compile error: {}",
+
 				e
 			);
 
@@ -132,6 +142,7 @@ pub fn codegen<'a>(
 
 	config:&CodegenConfig,
 ) -> Result<CodegenResult, String> {
+
 	let codegen_id = CODEGEN_COUNT.fetch_add(1, Ordering::SeqCst);
 
 	info!("[Codegen #{codegen_id}] Starting code generation");
@@ -140,12 +151,15 @@ pub fn codegen<'a>(
 
 	trace!(
 		"[Codegen #{codegen_id}] Program body ptr: {:p}, len: {}",
+
 		program.body.as_ptr(),
+
 		program.body.len()
 	);
 
 	debug!(
 		"[Codegen #{codegen_id}] Config: minify={}, comments={}",
+
 		config.minify, config.comments
 	);
 
@@ -178,6 +192,7 @@ pub fn codegen<'a>(
 
 	info!(
 		"[Codegen #{codegen_id}] Code generation completed in {:?}",
+
 		codegen_start.elapsed()
 	);
 
@@ -187,6 +202,7 @@ pub fn codegen<'a>(
 
 	trace!(
 		"[Codegen #{codegen_id}] First 100 chars of output: {:?}",
+
 		code.chars().take(100).collect::<String>()
 	);
 
@@ -213,6 +229,7 @@ pub fn write_output(
 
 	result:&CodegenResult,
 ) -> Result<(), std::io::Error> {
+
 	// Create parent directories if they don't exist
 	if let Some(parent) = output_path.parent() {
 		std::fs::create_dir_all(parent)?;

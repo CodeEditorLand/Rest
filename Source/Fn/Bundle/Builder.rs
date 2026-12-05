@@ -16,6 +16,7 @@ use super::{BundleConfig, BundleEntry, BundleMode, BundleResult};
 /// Supports single-file, multi-file bundling, watch mode, and esbuild-backed
 /// builds.
 pub struct BundleBuilder {
+
 	config:BundleConfig,
 
 	/// Cached module graph (file → dependency list).
@@ -26,6 +27,7 @@ pub struct BundleBuilder {
 }
 
 impl BundleBuilder {
+
 	/// Creates a new [`BundleBuilder`] with the given configuration.
 	pub fn new(config:BundleConfig) -> Self {
 		Self { config, module_graph:HashMap::new(), processed:Vec::new() }
@@ -279,6 +281,7 @@ impl BundleBuilder {
 ///
 /// Returns an error if building fails.
 pub fn build_bundle(config:BundleConfig) -> anyhow::Result<BundleResult> {
+
 	let mut builder = BundleBuilder::new(config);
 
 	builder.build()

@@ -10,10 +10,12 @@ use super::{WorkerConfig, WorkerInfo, WorkerType};
 
 /// Detects worker files in a project by naming conventions and content markers.
 pub struct WorkerDetector {
+
 	config:WorkerConfig,
 }
 
 impl WorkerDetector {
+
 	/// Creates a new [`WorkerDetector`] for the given configuration.
 	pub fn new(config:WorkerConfig) -> Self { Self { config } }
 
@@ -29,6 +31,7 @@ impl WorkerDetector {
 			.follow_links(true)
 			.into_iter()
 			.filter_map(|e| e.ok())
+
 		{
 			let path = entry.path();
 
@@ -54,14 +57,23 @@ impl WorkerDetector {
 		// Check common worker file patterns
 		let worker_patterns = [
 			".worker.ts",
+
 			".worker.js",
+
 			".worker.tsx",
+
 			".worker.jsx",
+
 			"-worker.ts",
+
 			"-worker.js",
+
 			"worker.ts",
+
 			"worker.js",
+
 			"SharedWorker.ts",
+
 			"SharedWorker.js",
 		];
 
@@ -84,7 +96,9 @@ impl WorkerDetector {
 		let file_name = path.file_name()?.to_str()?;
 
 		let worker_type = if file_name.contains("SharedWorker")
+
 			|| file_name.contains("shared")
+
 		{
 			// Shared workers are typically classic
 			WorkerType::Classic
@@ -122,11 +136,17 @@ impl WorkerDetector {
 	fn contains_worker_marker(&self, content:&str) -> bool {
 		let markers = [
 			"new Worker(",
+
 			"new SharedWorker(",
+
 			"self.onmessage",
+
 			"self.postMessage",
+
 			"importScripts(",
+
 			"// @worker",
+
 			"//worker",
 		];
 

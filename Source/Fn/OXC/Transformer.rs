@@ -15,9 +15,13 @@ use std::{
 };
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::Program;
+
 use oxc_semantic::SemanticBuilder;
+
 use oxc_span::SourceType;
+
 use oxc_transformer::{
 	CompilerAssumptions,
 	EnvOptions,
@@ -27,11 +31,13 @@ use oxc_transformer::{
 	Transformer,
 	TypeScriptOptions,
 };
+
 use tracing::{debug, info, trace, warn};
 
 /// Transformer configuration options.
 #[derive(Debug, Clone)]
 pub struct TransformerConfig {
+
 	/// Target ECMAScript version (e.g., `"es2024"`).
 	pub target:String,
 
@@ -55,6 +61,7 @@ pub struct TransformerConfig {
 }
 
 impl Default for TransformerConfig {
+
 	fn default() -> Self {
 		Self {
 			target:"es2024".to_string(),
@@ -75,6 +82,7 @@ impl Default for TransformerConfig {
 }
 
 impl TransformerConfig {
+
 	/// Creates a new transformer configuration.
 	pub fn new(
 		target:String,
@@ -139,10 +147,12 @@ pub fn transform<'a>(
 
 	config:&TransformerConfig,
 ) -> Result<(), Vec<String>> {
+
 	let transform_id = TRANSFORM_COUNT.fetch_add(1, Ordering::SeqCst);
 
 	info!(
 		"[Transform #{transform_id}] Starting transformation of: {}",
+
 		source_path
 	);
 
@@ -152,7 +162,9 @@ pub fn transform<'a>(
 
 	trace!(
 		"[Transform #{transform_id}] Program body ptr before: {:p}, len: {}",
+
 		program.body.as_ptr(),
+
 		program.body.len()
 	);
 
@@ -169,6 +181,7 @@ pub fn transform<'a>(
 
 	info!(
 		"[Transform #{transform_id}] Semantic build completed in {:?}",
+
 		semantic_start.elapsed()
 	);
 
@@ -191,7 +204,9 @@ pub fn transform<'a>(
 
 	trace!(
 		"[Transform #{transform_id}] Extracted scoping: {} symbols, {} scopes",
+
 		scoping.symbols_len(),
+
 		scoping.scopes_len()
 	);
 
@@ -226,7 +241,9 @@ pub fn transform<'a>(
 
 	trace!(
 		"[Transform #{transform_id}] Env options from target '{}' in {:?}",
+
 		config.target,
+
 		env_options_start.elapsed()
 	);
 
@@ -271,11 +288,13 @@ pub fn transform<'a>(
 
 	info!(
 		"[Transform #{transform_id}] Transformer created in {:?}",
+
 		transformer_start.elapsed()
 	);
 
 	trace!(
 		"[Transform #{transform_id}] Transformer allocator address: {:p}",
+
 		allocator
 	);
 
@@ -285,12 +304,15 @@ pub fn transform<'a>(
 
 	info!(
 		"[Transform #{transform_id}] build_with_scoping completed in {:?}",
+
 		build_start.elapsed()
 	);
 
 	trace!(
 		"[Transform #{transform_id}] Program body ptr after: {:p}, len: {}",
+
 		program.body.as_ptr(),
+
 		program.body.len()
 	);
 
@@ -300,6 +322,7 @@ pub fn transform<'a>(
 
 		warn!(
 			"[Transform #{transform_id}] Transformation errors: {:?}",
+
 			errors
 		);
 
@@ -308,6 +331,7 @@ pub fn transform<'a>(
 
 	info!(
 		"[Transform #{transform_id}] SUCCESS: Transformation completed for {}",
+
 		source_path
 	);
 

@@ -20,12 +20,15 @@ pub mod Replace;
 pub mod Bundle;
 
 pub use Extract::NLSExtractor;
+
 pub use Replace::NLSReplacer;
+
 pub use Bundle::NLSBundle;
 
 /// Configuration for NLS processing.
 #[derive(Debug, Clone, Default)]
 pub struct NLSConfig {
+
 	/// Source language for localization (default: `"en"`).
 	pub source_lang:String,
 
@@ -43,6 +46,7 @@ pub struct NLSConfig {
 }
 
 impl NLSConfig {
+
 	/// Creates a new [`NLSConfig`] with default settings.
 	pub fn new() -> Self {
 		Self {
@@ -62,6 +66,7 @@ impl NLSConfig {
 /// A localization entry mapping a key to its translated value.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct LocalizationEntry {
+
 	/// The key used to identify this string.
 	pub key:String,
 
@@ -75,6 +80,7 @@ pub struct LocalizationEntry {
 /// A collection of localization entries for a specific language.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct LocalizationBundle {
+
 	/// Language code (e.g., `"en"`, `"de"`, `"fr"`).
 	pub language:String,
 
@@ -86,6 +92,7 @@ pub struct LocalizationBundle {
 }
 
 impl LocalizationBundle {
+
 	/// Creates a new [`LocalizationBundle`] for the given language.
 	pub fn new(language:&str) -> Self {
 		Self {

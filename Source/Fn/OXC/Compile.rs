@@ -15,6 +15,7 @@ static FILE_PROCESS_COUNT:AtomicUsize = AtomicUsize::new(0);
 
 /// Calculates directory nesting depth for a path.
 fn get_nesting_depth(path:&str) -> usize {
+
 	path.chars().filter(|&c| c == std::path::MAIN_SEPARATOR || c == '/').count()
 }
 
@@ -37,6 +38,7 @@ pub async fn Fn(
 
 	_parallel:bool,
 ) -> anyhow::Result<()> {
+
 	info!("=== OXC Compilation START ===");
 
 	tracing_subscriber::fmt::init();
@@ -77,7 +79,9 @@ pub async fn Fn(
 
 	info!(
 		"File discovery completed in {:?}, found {} TypeScript files",
+
 		walk_start.elapsed(),
+
 		ts_files.len()
 	);
 
@@ -127,6 +131,7 @@ pub async fn Fn(
 
 		info!(
 			"[File #{file_id}] Processing [{}/{}]: {} (depth={})",
+
 			current_file, total_files, file_path, depth
 		);
 
@@ -149,6 +154,7 @@ pub async fn Fn(
 
 				debug!(
 					"[File #{file_id}] Output path: {}",
+
 					output_path.display()
 				);
 
@@ -156,15 +162,21 @@ pub async fn Fn(
 
 				match compiler.compile_file_to(
 					&file_path,
+
 					input,
+
 					&output_path,
+
 					options.use_define_for_class_fields,
 				) {
 					Ok(output) => {
 						info!(
 							"[File #{file_id}] SUCCESS in {:?}: {} -> {}",
+
 							compile_start.elapsed(),
+
 							file_path,
+
 							output
 						);
 
@@ -174,8 +186,11 @@ pub async fn Fn(
 					Err(e) => {
 						error!(
 							"[File #{file_id}] FAILED in {:?}: {} - Error: {}",
+
 							compile_start.elapsed(),
+
 							file_path,
+
 							e
 						);
 
@@ -187,6 +202,7 @@ pub async fn Fn(
 			Err(e) => {
 				error!(
 					"[File #{file_id}] READ FAILED: {} - Error: {}",
+
 					file_path, e
 				);
 
@@ -203,6 +219,7 @@ pub async fn Fn(
 
 	info!(
 		"Total: {} files, Successful: {}, Failed: {}, Time: {:?}",
+
 		outlook.count, count, error, outlook.elapsed
 	);
 

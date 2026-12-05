@@ -19,12 +19,15 @@ pub mod Builder;
 pub mod ESBuild;
 
 pub use Config::BundleConfig;
+
 pub use Builder::BundleBuilder;
+
 pub use ESBuild::EsbuildWrapper;
 
 /// Result of a bundling operation.
 #[derive(Debug, Clone)]
 pub struct BundleResult {
+
 	/// Path to the bundled output file.
 	pub output_path:String,
 
@@ -41,6 +44,7 @@ pub struct BundleResult {
 /// A bundle entry describing a file to be bundled.
 #[derive(Debug, Clone)]
 pub struct BundleEntry {
+
 	/// Path to the source file.
 	pub source:String,
 
@@ -52,6 +56,7 @@ pub struct BundleEntry {
 }
 
 impl BundleEntry {
+
 	/// Creates a new bundle entry with the given source path.
 	pub fn new(source:impl Into<String>) -> Self {
 		Self { source:source.into(), module_name:None, is_entry:false }
@@ -73,6 +78,7 @@ impl BundleEntry {
 /// Bundling mode.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum BundleMode {
+
 	/// Single-file compilation (current default behavior).
 	#[default]
 	SingleFile,
@@ -88,11 +94,13 @@ pub enum BundleMode {
 }
 
 impl BundleMode {
+
 	/// Returns `true` if this mode requires actual bundling (is an entry
 	/// point).
 	pub fn requires_bundle(&self) -> bool {
 		matches!(
 			self,
+
 			BundleMode::Bundle | BundleMode::Esbuild | BundleMode::Watch
 		)
 	}

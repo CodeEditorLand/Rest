@@ -8,6 +8,7 @@
 /// Configuration for the private field transform.
 #[derive(Debug, Clone, Default)]
 pub struct Config {
+
 	/// Prefix to use for converted private fields.
 	pub prefix:String,
 
@@ -16,6 +17,7 @@ pub struct Config {
 }
 
 impl Config {
+
 	/// Creates a new `Config` with default values.
 	pub fn new() -> Self {
 		Self { prefix:"__".to_string(), preserve_comments:true }
@@ -31,10 +33,12 @@ impl Config {
 /// Provides the configuration and interface. The actual transform is applied
 /// during compilation using the SWC visitor pattern.
 pub struct PrivateFieldTransform {
+
 	config:Config,
 }
 
 impl PrivateFieldTransform {
+
 	/// Creates a new [`PrivateFieldTransform`] with default config.
 	pub fn new() -> Self { Self { config:Config::new() } }
 
@@ -53,6 +57,7 @@ impl PrivateFieldTransform {
 }
 
 impl Default for PrivateFieldTransform {
+
 	fn default() -> Self { Self::new() }
 }
 
@@ -61,6 +66,7 @@ impl Default for PrivateFieldTransform {
 /// This is a simple string-based replacement for basic cases. For complex
 /// cases, the SWC AST transform should be used instead.
 pub fn convert_private_fields(source:&str, prefix:&str) -> String {
+
 	let mut result = source.to_string();
 
 	// Simple pattern replacement for private field declarations

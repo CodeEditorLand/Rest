@@ -16,6 +16,7 @@ use super::{
 /// Compiles web workers: detects worker files, generates bootstrap code,
 /// and writes the final output bundles.
 pub struct WorkerCompiler {
+
 	config:WorkerConfig,
 
 	detector:WorkerDetector,
@@ -27,6 +28,7 @@ pub struct WorkerCompiler {
 }
 
 impl WorkerCompiler {
+
 	/// Creates a new [`WorkerCompiler`] for the given configuration.
 	pub fn new(config:WorkerConfig) -> Self {
 		Self {
@@ -83,6 +85,7 @@ impl WorkerCompiler {
 		if !source_path.exists() {
 			return Err(anyhow::anyhow!(
 				"Worker source file not found: {}",
+
 				worker_info.source_path
 			));
 		}
@@ -215,6 +218,7 @@ pub fn compile_worker_file(
 
 	worker_type:WorkerType,
 ) -> anyhow::Result<()> {
+
 	let config = WorkerConfig::new();
 
 	let mut compiler = WorkerCompiler::new(config);

@@ -6,6 +6,7 @@
 /// Information about compiled files
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FileInfo {
+
 	path:PathBuf,
 
 	last_modified:SystemTime,

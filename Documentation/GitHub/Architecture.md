@@ -322,7 +322,7 @@ graph TB
     COV --> ENG
 ```
 
-| 🟠 Low-Level Shim                               | 🔵 Coverage Shim                    |
+| 🟠 Low-Level Shim                              | 🔵 Coverage Shim                   |
 | ---------------------------------------------- | ---------------------------------- |
 | Tier: `TierShim=Own\|Preempt`                  | Tier: `TierShim=Proxy\|Replace`    |
 | Engine prototype hooks                         | Service routing + audit            |

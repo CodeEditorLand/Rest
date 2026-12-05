@@ -13,6 +13,7 @@ fn parse_source(
 
 	file_name:&str,
 ) -> anyhow::Result<Rest::Struct::OXC::ParserResult> {
+
 	let config = CompilerConfig::simple();
 
 	let parser_config = CompilerConfig::to_parser_config(&config);
@@ -22,6 +23,7 @@ fn parse_source(
 
 #[test]
 fn test_parse_empty_file() {
+
 	let source = "";
 
 	let result = parse_source(source, "empty.ts");
@@ -34,12 +36,14 @@ fn test_parse_empty_file() {
 
 	assert!(
 		parse_result.program.body.is_empty(),
+
 		"Empty file should have no statements"
 	);
 }
 
 #[test]
 fn test_parse_simple_variable_declaration() {
+
 	let source = r#"
         let x: number = 42;
 
@@ -62,6 +66,7 @@ fn test_parse_simple_variable_declaration() {
 
 #[test]
 fn test_parse_function_declarations() {
+
 	let source = r#"
         function add(a: number, b: number): number {
 
@@ -92,6 +97,7 @@ fn test_parse_function_declarations() {
 
 #[test]
 fn test_parse_class_with_types() {
+
 	let source = r#"
         class Person {
 
@@ -127,6 +133,7 @@ fn test_parse_class_with_types() {
 
 #[test]
 fn test_parse_interface() {
+
 	let source = r#"
         interface Animal {
 
@@ -157,6 +164,7 @@ fn test_parse_interface() {
 
 #[test]
 fn test_parse_type_aliases() {
+
 	let source = r#"
         type ID = string | number;
 
@@ -180,6 +188,7 @@ fn test_parse_type_aliases() {
 
 #[test]
 fn test_parse_enums() {
+
 	let source = r#"
         enum Color {
 
@@ -219,6 +228,7 @@ fn test_parse_enums() {
 
 #[test]
 fn test_parse_namespace() {
+
 	let source = r#"
         namespace MyNamespace {
 
@@ -245,6 +255,7 @@ fn test_parse_namespace() {
 
 #[test]
 fn test_parse_imports_exports() {
+
 	let source = r#"
         import { Component, OnInit } from '@angular/core';
 
@@ -274,6 +285,7 @@ fn test_parse_imports_exports() {
 
 #[test]
 fn test_parse_decorators() {
+
 	let source = r#"
         function Component(target: any) { }
 
@@ -304,6 +316,7 @@ fn test_parse_decorators() {
 
 #[test]
 fn test_parse_jsx() {
+
 	let source = r#"
         import React from 'react';
 
@@ -334,6 +347,7 @@ fn test_parse_jsx() {
 
 #[test]
 fn test_parse_static_class_properties() {
+
 	let source = r#"
         class MyClass {
 
@@ -364,6 +378,7 @@ fn test_parse_static_class_properties() {
 
 #[test]
 fn test_parse_generic_types() {
+
 	let source = r#"
         function identity<T>(arg: T): T {
 
@@ -395,6 +410,7 @@ fn test_parse_generic_types() {
 
 #[test]
 fn test_parse_advanced_types() {
+
 	let source = r#"
         type Nullable<T> = T | null;
 
@@ -428,6 +444,7 @@ fn test_parse_advanced_types() {
 
 #[test]
 fn test_parse_conditional_types() {
+
 	let source = r#"
         type IsString<T> = T extends string ? true : false;
 
@@ -448,6 +465,7 @@ fn test_parse_conditional_types() {
 
 #[test]
 fn test_parse_async_await() {
+
 	let source = r#"
         async function fetchData(url: string): Promise<any> {
 
@@ -486,6 +504,7 @@ fn test_parse_async_await() {
 
 #[test]
 fn test_parse_generator_functions() {
+
 	let source = r#"
         function* idGenerator() {
 
@@ -522,6 +541,7 @@ fn test_parse_generator_functions() {
 
 #[test]
 fn test_parse_complex_expressions() {
+
 	let source = r#"
         const obj = {
 
@@ -557,6 +577,7 @@ fn test_parse_complex_expressions() {
 
 #[test]
 fn test_parse_template_literals() {
+
 	let source = r#"
         const name = "World";
 
@@ -583,6 +604,7 @@ fn test_parse_template_literals() {
 
 #[test]
 fn test_parse_optional_chaining() {
+
 	let source = r#"
         const obj = { a: { b: { c: 42 } } };
 
@@ -605,6 +627,7 @@ fn test_parse_optional_chaining() {
 
 #[test]
 fn test_parse_nullish_coalescing() {
+
 	let source = r#"
         const value = null ?? 'default';
 
@@ -625,6 +648,7 @@ fn test_parse_nullish_coalescing() {
 
 #[test]
 fn test_parse_big_int() {
+
 	let source = r#"
         const big: bigint = 9007199254740991n;
 
@@ -643,6 +667,7 @@ fn test_parse_big_int() {
 
 #[test]
 fn test_parse_private_class_fields() {
+
 	let source = r#"
         class MyClass {
 
@@ -674,6 +699,7 @@ fn test_parse_private_class_fields() {
 
 #[test]
 fn test_parse_assertion_functions() {
+
 	let source = r#"
         function assert(condition: any, msg?: string): asserts condition {
 
@@ -704,6 +730,7 @@ fn test_parse_assertion_functions() {
 
 #[test]
 fn test_parse_using_declarations() {
+
 	let source = r#"
         using disposable = new Disposable();
 
@@ -720,12 +747,14 @@ fn test_parse_using_declarations() {
 
 	assert!(
 		result.is_ok() || result.is_err(),
+
 		"using declarations may or may not be supported yet"
 	);
 }
 
 #[test]
 fn test_parse_large_file_stress() {
+
 	// Generate a large TypeScript file to test parser performance and memory
 	let mut source = String::from("function func() { ");
 
@@ -743,18 +772,22 @@ fn test_parse_large_file_stress() {
 
 	assert!(
 		result.is_ok(),
+
 		"Large file should parse successfully: {:?}",
+
 		result.err()
 	);
 
 	assert!(
 		elapsed.as_secs() < 5,
+
 		"Parsing should complete within reasonable time"
 	);
 }
 
 #[test]
 fn test_parse_invalid_syntax_handling() {
+
 	let source = r#"
         function broken( {
             return 42;
@@ -765,6 +798,7 @@ fn test_parse_invalid_syntax_handling() {
 	let result = parse_source(source, "invalid.ts");
 	assert!(
 		result.is_ok(),
+
 		"Parser should handle invalid syntax gracefully (may still return \
 		 parse result with errors)"
 	);
@@ -1066,6 +1100,7 @@ fn test_parse_no_implicit_any_scenarios() {
 	let result = parse_source(source, "implicit_any.ts");
 	assert!(
 		result.is_ok(),
+
 		"Parser should accept constructs that may be flagged by type checker"
 	);
 	let parse_result = result.unwrap();

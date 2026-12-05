@@ -10,6 +10,7 @@ use std::{
 };
 
 use tempfile::TempDir;
+
 use tracing::{debug, error, info, warn};
 
 use crate::{
@@ -20,6 +21,7 @@ use crate::{
 /// Test configuration for VSCode compatibility benchmarks
 #[derive(Debug, Clone)]
 pub struct VSCodeTestConfig {
+
 	/// Path to VSCode source directory
 	pub vscode_source:PathBuf,
 
@@ -40,6 +42,7 @@ pub struct VSCodeTestConfig {
 }
 
 impl VSCodeTestConfig {
+
 	pub fn new(
 		vscode_source:impl Into<PathBuf>,
 
@@ -68,7 +71,9 @@ impl VSCodeTestConfig {
 
 		Self::new(
 			workspace_root.join("Dependency/Microsoft/Dependency/Editor/out"),
+
 			workspace_root.join("Dependency/Microsoft/Dependency/Editor/out"),
+
 			workspace_root.join("Element/Rest/Target/test-out"),
 		)
 	}
@@ -80,8 +85,10 @@ impl VSCodeTestConfig {
 		Self::new(
 			workspace_root
 				.join("Dependency/Microsoft/Dependency/Editor/out-build"),
+
 			workspace_root
 				.join("Dependency/Microsoft/Dependency/Editor/out-build"),
+
 			workspace_root.join("Element/Rest/Target/test-out-build"),
 		)
 	}
@@ -105,6 +112,7 @@ impl VSCodeTestConfig {
 /// Results of a VSCode compatibility test
 #[derive(Debug, Clone)]
 pub struct CompatibilityReport {
+
 	pub total_files:usize,
 
 	pub matching_files:usize,
@@ -120,6 +128,7 @@ pub struct CompatibilityReport {
 
 #[derive(Debug, Clone)]
 pub struct FileMismatch {
+
 	pub path:PathBuf,
 
 	pub vscode_size:usize,
@@ -130,10 +139,13 @@ pub struct FileMismatch {
 }
 
 impl CompatibilityReport {
+
 	pub fn success(&self) -> bool {
 		self.overall_match
 			&& self.mismatched_files.is_empty()
+
 			&& self.missing_in_rest.is_empty()
+
 			&& self.extra_in_rest.is_empty()
 	}
 }
@@ -143,6 +155,7 @@ impl CompatibilityReport {
 mod tests {
 
 	use super::*;
+
 	use crate::Fn::OXC::Compiler as OxcCompiler;
 
 	/// Test that Rest can compile a simple TypeScript file
@@ -292,6 +305,7 @@ mod tests {
 
 		assert!(
 			report.success(),
+
 			"Rest output does not match VSCode build output"
 		);
 	}
@@ -302,6 +316,7 @@ mod tests {
 	) -> Result<CompatibilityReport, Box<dyn std::error::Error>> {
 		info!(
 			"Comparing Rest output vs VSCode output: {}",
+
 			config.vscode_source.display()
 		);
 
@@ -340,8 +355,11 @@ mod tests {
 			// Compile
 			match compiler.compile_file_to(
 				ts_file.to_str().unwrap(),
+
 				source,
+
 				&output_path,
+
 				config.use_define_for_class_fields,
 			) {
 				Ok(_) => {
@@ -410,6 +428,7 @@ mod tests {
 				let diff_percent = if vscode_size > 0 {
 					((vscode_size as f64 - rest_size as f64).abs()
 						/ vscode_size as f64)
+
 						* 100.0
 				} else {
 					0.0
@@ -425,7 +444,9 @@ mod tests {
 		}
 
 		report.overall_match = report.mismatched_files.is_empty()
+
 			&& report.missing_in_rest.is_empty()
+
 			&& report.extra_in_rest.is_empty();
 
 		Ok(report)
@@ -447,8 +468,11 @@ mod tests {
 					if ext == "ts" || ext == "tsx" {
 						// Skip .d.ts files and test files
 						if !path.to_string_lossy().contains(".d.ts")
+
 							&& !path.to_string_lossy().contains("/test/")
+
 							&& !path.to_string_lossy().contains("/test")
+
 						{
 							files.push(path.to_path_buf());
 						}
@@ -521,6 +545,7 @@ mod benchmarks {
 
 		println!(
 			"Throughput: {:.1} files/sec",
+
 			compiled as f64 / elapsed.as_secs_f64()
 		);
 	}

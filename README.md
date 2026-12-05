@@ -208,8 +208,8 @@ Connection paths:
 | ----------------------------- | --------------------- | ----------------------------------------------------- |
 | `Maintain` 💪🏻 -> `Rest`       | CLI invocation        | Triggers compilation as part of the Land build        |
 | `Dependency/Editor` -> `Rest` | File-system read      | Source input - VS Code `TypeScript`/`JavaScript` tree |
-| `Rest` -> `Output` ⚫          | File-system write     | Writes bundled `JavaScript` artifacts                 |
-| `Output` -> `Cocoon` 🦋        | `Node.js` `require()` | `Cocoon` loads the bundles `Rest` produced at runtime |
+| `Rest` -> `Output` ⚫         | File-system write     | Writes bundled `JavaScript` artifacts                 |
+| `Output` -> `Cocoon` 🦋       | `Node.js` `require()` | `Cocoon` loads the bundles `Rest` produced at runtime |
 | `Rest` -> `OXC` Compiler      | Direct call           | `TypeScript` 5.x parsing, transformation, codegen     |
 | `Rest` -> `ESBuild`           | Subprocess (optional) | Fallback bundling for AMD output / complex bundles    |
 
@@ -360,9 +360,9 @@ graph LR
     - It configures itself through `Struct/` type-safe data definitions.
 - `Rest` is the compilation step for the broader Land toolchain.
 
-| Consumer                  | Role              | Integration                                                           |
-| ------------------------- | ----------------- | --------------------------------------------------------------------- |
-| **`Maintain`** 💪🏻         | Build system      | Invokes the `Rest` CLI/binary as part of the Land build orchestration |
+| Consumer                   | Role              | Integration                                                           |
+| -------------------------- | ----------------- | --------------------------------------------------------------------- |
+| **`Maintain`** 💪🏻          | Build system      | Invokes the `Rest` CLI/binary as part of the Land build orchestration |
 | **`Dependency/Editor`** 💻 | VS Code source    | Input tree `Rest` reads and compiles                                  |
 | **`Output`** ⚫            | Bundled JS output | Destination directory for the bundles `Rest` produces                 |
 | **`Cocoon`** 🦋            | Extension host    | Loads (`require()`s) the bundles `Rest` produced, via `Output`        |
@@ -453,13 +453,13 @@ graph LR
 
 `Rest` is designed to be compatible with:
 
-| Target                    | Integration                                                      |
-| ------------------------- | ---------------------------------------------------------------- |
-| **`Maintain`** 💪🏻         | Invoked as a CLI/build step for compilation and build operations |
+| Target                     | Integration                                                      |
+| -------------------------- | ---------------------------------------------------------------- |
+| **`Maintain`** 💪🏻          | Invoked as a CLI/build step for compilation and build operations |
 | **`Dependency/Editor`** 💻 | Reads VS Code `TypeScript`/`JavaScript` source as build input    |
 | **`Output`** ⚫            | Writes bundled `JavaScript` artifacts consumed at runtime        |
 | **`Cocoon`** 🦋            | Indirect - loads the bundles `Rest` produced, via `Output`       |
-| **`Common`** 🧑🏻‍🏭         | Shared trait implementations and type definitions                |
+| **`Common`** 🧑🏻‍🏭            | Shared trait implementations and type definitions                |
 
 ---
 

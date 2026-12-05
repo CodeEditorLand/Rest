@@ -9,6 +9,7 @@ use regex::Regex;
 
 /// Replaces NLS localization calls with actual string values.
 pub struct NLSReplacer {
+
 	/// The localization bundle to use for replacements.
 	bundle:HashMap<String, String>,
 
@@ -22,6 +23,7 @@ pub struct NLSReplacer {
 }
 
 impl NLSReplacer {
+
 	/// Creates a new [`NLSReplacer`] with the given translation bundle.
 	pub fn new(bundle:HashMap<String, String>) -> Self {
 		Self {
@@ -65,6 +67,7 @@ impl NLSReplacer {
 				if let Some(value) = self.bundle.get(key_str) {
 					let pattern = format!(
 						r#"nls\.localize\s*\(\s*['"]{}.*?\)"#,
+
 						regex::escape(key_str)
 					);
 
@@ -75,8 +78,10 @@ impl NLSReplacer {
 						result = re
 							.replace_all(
 								&result,
+
 								format!(
 									"/* localize('{}') */ '{}'",
+
 									key_str, value
 								),
 							)
@@ -110,6 +115,7 @@ pub fn replace_nls_keys(
 
 	bundle:&HashMap<String, String>,
 ) -> String {
+
 	let replacer = NLSReplacer::new(bundle.clone());
 
 	replacer.replace(source)
