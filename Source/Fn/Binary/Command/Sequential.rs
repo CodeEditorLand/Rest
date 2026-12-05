@@ -27,7 +27,6 @@
 /// Fn(options).await;
 /// ```
 pub async fn Fn(Option { Entry, Pattern, Separator, .. }:Option) {
-
 	let Queue = futures::future::join_all(
 		Entry
 			.into_iter()
@@ -44,7 +43,6 @@ pub async fn Fn(Option { Entry, Pattern, Separator, .. }:Option) {
 						Err(_Error) => {
 							Err(format!(
 								"Error generating summary for {}: {}",
-
 								Entry, _Error
 							))
 						},

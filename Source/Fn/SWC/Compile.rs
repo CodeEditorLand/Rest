@@ -18,7 +18,6 @@ pub async fn Fn(
 
 	_parallel:bool,
 ) -> anyhow::Result<()> {
-
 	tracing_subscriber::fmt::init();
 
 	// Use OXC compiler instead of SWC
@@ -87,11 +86,8 @@ pub async fn Fn(
 
 				match compiler.compile_file_to(
 					&file_path,
-
 					input,
-
 					&output_path,
-
 					options.use_define_for_class_fields,
 				) {
 					Ok(output) => {

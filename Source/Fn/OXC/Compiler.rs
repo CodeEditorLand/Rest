@@ -30,7 +30,6 @@ static COMPILE_ID:AtomicUsize = AtomicUsize::new(0);
 /// Compiler metrics: count, elapsed time, and error count.
 #[derive(Debug, Default)]
 pub struct CompilerMetrics {
-
 	/// Number of files compiled.
 	pub count:usize,
 
@@ -46,7 +45,6 @@ pub struct CompilerMetrics {
 /// Orchestrates the parse → transform → codegen pipeline for each
 /// source file.
 pub struct Compiler {
-
 	/// Compiler configuration.
 	pub config:crate::Struct::SWC::CompilerConfig,
 
@@ -55,7 +53,6 @@ pub struct Compiler {
 }
 
 impl Compiler {
-
 	/// Creates a new OXC compiler with the given configuration.
 	pub fn new(config:crate::Struct::SWC::CompilerConfig) -> Self {
 		Self {
@@ -111,19 +108,16 @@ impl Compiler {
 
 			debug!(
 				"[Compile #{compile_id}] ParseResult.allocator address: {:p}",
-
 				&parse_result.allocator
 			);
 
 			debug!(
 				"[Compile #{compile_id}] ParseResult.program address: {:p}",
-
 				&parse_result.program
 			);
 
 			trace!(
 				"[Compile #{compile_id}] AST body pointer: {:p}",
-
 				parse_result.program.body.as_ptr()
 			);
 
@@ -141,9 +135,7 @@ impl Compiler {
 			let program = unsafe {
 				std::mem::transmute::<
 					&mut oxc_ast::ast::Program<'static>,
-
 					&mut oxc_ast::ast::Program<'_>,
-
 				>(&mut parse_result.program)
 			};
 
@@ -158,13 +150,9 @@ impl Compiler {
 
 			Transformer::transform(
 				&parse_result.allocator,
-
 				program,
-
 				file_path,
-
 				source_type,
-
 				&transformer_config,
 			)
 			.map_err(|errors| {
@@ -190,18 +178,14 @@ impl Compiler {
 
 			let codegen_result = Codegen::codegen(
 				&parse_result.allocator,
-
 				program,
-
 				source_type,
-
 				&codegen_config,
 			)
 			.map_err(|e| anyhow::anyhow!("Codegen error: {}", e))?;
 
 			info!(
 				"[Compile #{compile_id}] Step 3 complete: Generated {} bytes",
-
 				codegen_result.code.len()
 			);
 
@@ -221,7 +205,6 @@ impl Compiler {
 
 		trace!(
 			"[Compile #{compile_id}] File write completed in {:?}",
-
 			write_start.elapsed()
 		);
 
@@ -237,7 +220,6 @@ impl Compiler {
 
 		info!(
 			"[Compile #{compile_id}] COMPLETE: Compiled {} in {:?}",
-
 			file_path, elapsed
 		);
 
@@ -274,9 +256,7 @@ impl Compiler {
 
 		info!(
 			"[Compile #{compile_id}] START compile_file_to: {} -> {}",
-
 			file_path,
-
 			output_path.display()
 		);
 
@@ -284,7 +264,6 @@ impl Compiler {
 			"[Compile #{compile_id}] Input size: {} bytes, \
 			 use_define_for_class_fields={}",
 			input.len(),
-
 			use_define_for_class_fields
 		);
 
@@ -307,7 +286,6 @@ impl Compiler {
 
 			info!(
 				"[Compile #{compile_id}] Step 1/4 complete: Parse in {:?}",
-
 				parse_start.elapsed()
 			);
 
@@ -319,9 +297,7 @@ impl Compiler {
 
 			trace!(
 				"[Compile #{compile_id}] AST body slice: ptr={:p}, len={}",
-
 				parse_result.program.body.as_ptr(),
-
 				parse_result.program.body.len()
 			);
 
@@ -345,9 +321,7 @@ impl Compiler {
 			let program = unsafe {
 				std::mem::transmute::<
 					&mut oxc_ast::ast::Program<'static>,
-
 					&mut oxc_ast::ast::Program<'_>,
-
 				>(&mut parse_result.program)
 			};
 
@@ -356,13 +330,9 @@ impl Compiler {
 
 			Transformer::transform(
 				&parse_result.allocator,
-
 				program,
-
 				file_path,
-
 				source_type,
-
 				&transformer_config,
 			)
 			.map_err(|errors| {
@@ -371,7 +341,6 @@ impl Compiler {
 
 			info!(
 				"[Compile #{compile_id}] Step 2/4 complete: Transform in {:?}",
-
 				transform_start.elapsed()
 			);
 
@@ -390,11 +359,8 @@ impl Compiler {
 
 			let codegen_result = Codegen::codegen(
 				&parse_result.allocator,
-
 				program,
-
 				source_type,
-
 				&codegen_config,
 			)
 			.map_err(|e| anyhow::anyhow!("Codegen error: {}", e))?;
@@ -403,7 +369,6 @@ impl Compiler {
 				"[Compile #{compile_id}] Step 3/4 complete: Codegen in {:?}, \
 				 output={}(bytes)",
 				codegen_start.elapsed(),
-
 				codegen_result.code.len()
 			);
 
@@ -427,7 +392,6 @@ impl Compiler {
 
 		trace!(
 			"[Compile #{compile_id}] Step 4/4: File write in {:?}",
-
 			write_start.elapsed()
 		);
 
@@ -443,11 +407,8 @@ impl Compiler {
 
 		info!(
 			"[Compile #{compile_id}] COMPLETE: {} -> {} in {:?}",
-
 			file_path,
-
 			output_path.display(),
-
 			elapsed
 		);
 
@@ -458,11 +419,8 @@ impl Compiler {
 	fn get_parser_config(&self) -> ParserConfig {
 		ParserConfig::new(
 			self.config.Target.clone(),
-
 			self.config.jsx(),
-
 			true, // decorators always enabled for TypeScript
-
 			true, // typescript
 		)
 	}
@@ -471,17 +429,11 @@ impl Compiler {
 	fn get_transformer_config(&self) -> TransformerConfig {
 		TransformerConfig::new(
 			self.config.Target.clone(),
-
 			self.config.module_format(),
-
 			self.config.EmitDecoratorsMetadata,
-
 			false, // default: VSCode compatible
-
 			self.config.jsx(),
-
 			self.config.TreeShaking,
-
 			self.config.Minify,
 		)
 	}
@@ -490,11 +442,8 @@ impl Compiler {
 	fn get_codegen_config(&self) -> CodegenConfig {
 		CodegenConfig::new(
 			self.config.Minify,
-
 			false, // source maps disabled by default
-
 			String::new(),
-
 			false, // comments disabled by default
 		)
 	}

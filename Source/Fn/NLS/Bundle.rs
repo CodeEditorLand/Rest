@@ -8,7 +8,6 @@ use super::{LocalizationBundle, NLSConfig};
 
 /// Generates NLS bundles from extracted keys for multiple languages.
 pub struct NLSBundle {
-
 	_config:NLSConfig,
 
 	/// Bundle for each language.
@@ -16,7 +15,6 @@ pub struct NLSBundle {
 }
 
 impl NLSBundle {
-
 	/// Creates a new [`NLSBundle`] with the given configuration.
 	pub fn new(config:NLSConfig) -> Self {
 		let mut bundles = HashMap::new();
@@ -119,10 +117,8 @@ impl NLSBundle {
 		if bundle.language != language {
 			return Err(std::io::Error::new(
 				std::io::ErrorKind::InvalidData,
-
 				format!(
 					"Language mismatch: expected {}, got {}",
-
 					language, bundle.language
 				),
 			));
@@ -151,7 +147,6 @@ pub fn generate_vscode_bundle(
 
 	language:&str,
 ) -> LocalizationBundle {
-
 	let mut bundle = LocalizationBundle::new(language);
 
 	for (key, value) in entries {
@@ -165,7 +160,6 @@ pub fn generate_vscode_bundle(
 
 /// Formats a bundle as a VSCode `nls.metadata.json`-style JSON value.
 pub fn format_metadata(bundle:&LocalizationBundle) -> serde_json::Value {
-
 	let mut metadata = serde_json::Map::new();
 
 	for entry in &bundle.entries {
@@ -173,14 +167,12 @@ pub fn format_metadata(bundle:&LocalizationBundle) -> serde_json::Value {
 
 		item.insert(
 			"value".to_string(),
-
 			serde_json::Value::String(entry.value.clone()),
 		);
 
 		if let Some(comment) = &entry.comment {
 			item.insert(
 				"comment".to_string(),
-
 				serde_json::Value::String(comment.clone()),
 			);
 		}

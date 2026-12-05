@@ -14,7 +14,6 @@ use crate::Fn::{Bundle::BundleConfig, NLS::NLSConfig, Worker::WorkerConfig};
 /// - Bundling/esbuild integration
 #[derive(Debug, Clone)]
 pub struct CompilerConfig {
-
 	/// Target ECMAScript version (e.g., "es2024")
 	pub target:String,
 
@@ -50,7 +49,6 @@ pub struct CompilerConfig {
 /// Compilation mode
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum CompilationMode {
-
 	/// Simple single-file compilation (original behavior)
 	#[default]
 	SingleFile,
@@ -66,7 +64,6 @@ pub enum CompilationMode {
 }
 
 impl CompilerConfig {
-
 	/// Creates a default config for simple single-file compilation.
 	pub fn simple() -> Self {
 		Self {
@@ -181,7 +178,6 @@ impl CompilerConfig {
 }
 
 impl Default for CompilerConfig {
-
 	fn default() -> Self { Self::simple() }
 }
 

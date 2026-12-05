@@ -30,7 +30,6 @@
 /// let root = matches.value_of("Root").unwrap_or(".");
 /// ```
 pub fn Fn() -> ArgMatches {
-
 	Command::new("Rest")
 		.version(env!("CARGO_PKG_VERSION"))
 		.author("Source 🖋️ Open 👐🏻 <Source/Open@editor.land>")

@@ -12,7 +12,6 @@ use std::io::Write;
 /// * `options` — Compilation options including entry paths, pattern, config,
 ///   and output directory.
 pub async fn Fn(options:crate::Struct::SWC::Option) -> anyhow::Result<()> {
-
 	let compiler = std::sync::Arc::new(
 		crate::Fn::OXC::Compiler::Compiler::new(options.config.clone()),
 	);
@@ -26,7 +25,6 @@ pub async fn Fn(options:crate::Struct::SWC::Option) -> anyhow::Result<()> {
 
 	println!(
 		"Starting watch compilation from {} to {}",
-
 		input_base, output_base
 	);
 
@@ -76,11 +74,8 @@ pub async fn Fn(options:crate::Struct::SWC::Option) -> anyhow::Result<()> {
 
 				match compiler.compile_file_to(
 					&file_path,
-
 					input,
-
 					&output_path,
-
 					options.use_define_for_class_fields,
 				) {
 					Ok(output) => {

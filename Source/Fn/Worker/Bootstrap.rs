@@ -7,12 +7,10 @@ use super::{WorkerConfig, WorkerType};
 
 /// Generates bootstrap code for a web worker.
 pub struct WorkerBootstrap {
-
 	config:WorkerConfig,
 }
 
 impl WorkerBootstrap {
-
 	/// Creates a new [`WorkerBootstrap`] for the given configuration.
 	pub fn new(config:WorkerConfig) -> Self { Self { config } }
 
@@ -184,7 +182,6 @@ self.onconnect = function(event) {
 
 /// Generates inline worker code for small workers.
 pub fn generate_inline_worker(code:&str, worker_type:WorkerType) -> String {
-
 	match worker_type {
 		WorkerType::Module => {
 			format!(
@@ -206,7 +203,6 @@ pub fn generate_inline_worker(code:&str, worker_type:WorkerType) -> String {
 
 /// Generates a TypeScript declaration for a worker import.
 pub fn generate_worker_declaration(worker_name:&str) -> String {
-
 	format!(
 		r#"declare const {worker_name}: Worker;
 export {{ {worker_name} }};

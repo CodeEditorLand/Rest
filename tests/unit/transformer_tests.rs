@@ -17,7 +17,6 @@ fn transform_source(
 
 	config:&CompilerConfig,
 ) -> anyhow::Result<String> {
-
 	// Parse
 	let parser_config = CompilerConfig::to_parser_config(config);
 
@@ -29,9 +28,7 @@ fn transform_source(
 	let program = unsafe {
 		std::mem::transmute::<
 			&mut oxc_ast::ast::Program<'static>,
-
 			&mut oxc_ast::ast::Program<'_>,
-
 		>(&mut parse_result.program)
 	};
 
@@ -39,24 +36,17 @@ fn transform_source(
 
 	let transform_result = Transformer::transform(
 		&parse_result.allocator,
-
 		program,
-
 		file_name,
-
 		source_type,
-
 		&transformer_config,
 	)?;
 
 	// Codegen
 	let codegen_result = Compiler::codegen(
 		&parse_result.allocator,
-
 		transform_result,
-
 		source_type,
-
 		config,
 	)?;
 
@@ -65,7 +55,6 @@ fn transform_source(
 
 #[test]
 fn test_transform_strip_types() {
-
 	let source = r#"
         interface User {
 
@@ -103,7 +92,6 @@ fn test_transform_strip_types() {
 
 #[test]
 fn test_transform_decorators() {
-
 	let source = r#"
         function Component(target: any) {
 
@@ -149,14 +137,12 @@ fn test_transform_decorators() {
 		output.contains("__decorate")
 			|| output.contains("Component")
 			|| output.contains("MyService"),
-
 		"Decorator metadata should be preserved in some form"
 	);
 }
 
 #[test]
 fn test_transform_class_properties() {
-
 	let source = r#"
         class MyClass {
 
@@ -182,20 +168,17 @@ fn test_transform_class_properties() {
 	// Check that class fields are properly emitted
 	assert!(
 		output.contains("instanceField") || output.contains("default"),
-
 		"Instance field should be present"
 	);
 
 	assert!(
 		output.contains("staticField") || output.contains("static"),
-
 		"Static field should be present"
 	);
 }
 
 #[test]
 fn test_transform_use_define_for_class_fields_false() {
-
 	let source = r#"
         class MyClass {
 
@@ -221,14 +204,12 @@ fn test_transform_use_define_for_class_fields_false() {
 	// Check for assignment pattern (could be direct or within static block)
 	assert!(
 		output.contains("=") || output.contains("this.VERSION"),
-
 		"Should have assignment pattern"
 	);
 }
 
 #[test]
 fn test_transform_enum() {
-
 	let source = r#"
         enum Color {
 
@@ -258,14 +239,12 @@ fn test_transform_enum() {
 		output.contains("Red")
 			&& output.contains("Green")
 			&& output.contains("Blue"),
-
 		"Enum members should be present"
 	);
 }
 
 #[test]
 fn test_transform_namespace() {
-
 	let source = r#"
         namespace MyNS {
 
@@ -292,7 +271,6 @@ fn test_transform_namespace() {
 
 #[test]
 fn test_transform_optional_chaining() {
-
 	let source = r#"
         const obj = { a: { b: { c: 42 } } };
 
@@ -315,14 +293,12 @@ fn test_transform_optional_chaining() {
 		output.contains("?.=")
 			|| output.contains("?.")
 			|| output.contains("value"),
-
 		"Optional chaining logic should be present"
 	);
 }
 
 #[test]
 fn test_transform_nullish_coalescing() {
-
 	let source = r#"
         const value = null ?? 'default';
 
@@ -341,14 +317,12 @@ fn test_transform_nullish_coalescing() {
 	// Nullish coalescing should be preserved
 	assert!(
 		output.contains("??"),
-
 		"Nullish coalescing operator should be present"
 	);
 }
 
 #[test]
 fn test_transform_async_await() {
-
 	let source = r#"
         async function fetchData(url: string): Promise<any> {
 
@@ -371,14 +345,12 @@ fn test_transform_async_await() {
 	// generators)
 	assert!(
 		output.contains("async") || output.contains("function"),
-
 		"Async function should be present"
 	);
 }
 
 #[test]
 fn test_transform_generators() {
-
 	let source = r#"
         function* idGenerator() {
 
@@ -405,14 +377,12 @@ fn test_transform_generators() {
 		output.contains("*")
 			|| output.contains("generator")
 			|| output.contains("yield"),
-
 		"Generator should be present"
 	);
 }
 
 #[test]
 fn test_transform_jsx() {
-
 	let source = r#"
         import React from 'react';
 
@@ -436,14 +406,12 @@ fn test_transform_jsx() {
 	assert!(
 		output.contains("React.createElement")
 			|| output.contains("createElement"),
-
 		"JSX should be transformed to createElement calls"
 	);
 }
 
 #[test]
 fn test_transform_big_int() {
-
 	let source = r#"
         const big: bigint = 9007199254740991n;
 
@@ -462,14 +430,12 @@ fn test_transform_big_int() {
 	// BigInt values should be preserved
 	assert!(
 		output.contains("9007199254740991n") || output.contains("BigInt"),
-
 		"BigInt literal should be preserved"
 	);
 }
 
 #[test]
 fn test_transform_private_fields() {
-
 	let source = r#"
         class MyClass {
 
@@ -499,14 +465,12 @@ fn test_transform_private_fields() {
 	// Private fields should be transformed (likely to WeakMap or _ prefix)
 	assert!(
 		output.contains("privateField") || output.contains("#privateField"),
-
 		"Private field should be handled"
 	);
 }
 
 #[test]
 fn test_transform_static_class_properties_vscode_format() {
-
 	// This is the critical test for VSCode compatibility
 	let source = r#"
         class Service {
@@ -524,7 +488,6 @@ fn test_transform_static_class_properties_vscode_format() {
 
 	assert!(
 		result.is_ok(),
-
 		"Static class property transformation should succeed"
 	);
 
@@ -534,20 +497,17 @@ fn test_transform_static_class_properties_vscode_format() {
 	// format Expected: static { this.error = ...; }
 	assert!(
 		output.contains("static {") && output.contains("this.error"),
-
 		"Static properties should be in VSCode initializer block format"
 	);
 
 	assert!(
 		output.contains("Sound.register"),
-
 		"Expression should be preserved"
 	);
 }
 
 #[test]
 fn test_transform_complex_class() {
-
 	let source = r#"
         class ComplexClass<T> {
 
@@ -599,7 +559,6 @@ fn test_transform_complex_class() {
 
 	assert!(
 		output.contains("VERSION") || output.contains("version"),
-
 		"Static field should be present"
 	);
 
@@ -610,7 +569,6 @@ fn test_transform_complex_class() {
 
 #[test]
 fn test_transform_type_assertions() {
-
 	let source = r#"
         const elem = document.getElementById('myId') as HTMLDivElement;
 
@@ -633,14 +591,12 @@ fn test_transform_type_assertions() {
 		output.contains("elem")
 			|| output.contains("HTMLDivElement")
 			|| output.contains("as any"),
-
 		"Assertion handling should be correct"
 	);
 }
 
 #[test]
 fn test_transform_import_exports() {
-
 	let source = r#"
         import { Component } from '@angular/core';
 
@@ -672,7 +628,6 @@ fn test_transform_import_exports() {
 
 #[test]
 fn test_transform_import_meta() {
-
 	let source = r#"
         console.log(import.meta.url);
 
@@ -694,7 +649,6 @@ fn test_transform_import_meta() {
 
 #[test]
 fn test_transform_import_attributes() {
-
 	let source = r#"
         import data from './data.json' with { type: 'json' };
 
@@ -711,14 +665,12 @@ fn test_transform_import_attributes() {
 	// Import attributes should be handled (may be removed or transformed)
 	assert!(
 		output.contains("import") || output.contains("data"),
-
 		"Import should be preserved"
 	);
 }
 
 #[test]
 fn test_transform_satisfies_operator() {
-
 	let source = r#"
         const obj = { a: 1, b: 'string' } satisfies Record<string, any>;
 
@@ -735,14 +687,12 @@ fn test_transform_satisfies_operator() {
 	// Satisfies operator should be removed (erased) but object preserved
 	assert!(
 		output.contains("obj") || output.contains("a: 1"),
-
 		"Object literal should be preserved"
 	);
 }
 
 #[test]
 fn test_transform_top_level_await() {
-
 	let source = r#"
         await init();
 
@@ -761,14 +711,12 @@ fn test_transform_top_level_await() {
 	// Top-level await should be handled
 	assert!(
 		output.contains("await") || output.contains("init"),
-
 		"Await should be present or transformed"
 	);
 }
 
 #[test]
 fn test_transform_throw_expressions() {
-
 	let source = r#"
         const value = condition ? value : throw new Error('Invalid');
 
@@ -785,14 +733,12 @@ fn test_transform_throw_expressions() {
 	// Throw should be present (either as expression or statement)
 	assert!(
 		output.contains("throw") || output.contains("Error"),
-
 		"Throw logic should be preserved"
 	);
 }
 
 #[test]
 fn test_transform_export_type_only() {
-
 	let source = r#"
         export type User = { name: string; age: number };
 
@@ -812,14 +758,12 @@ fn test_transform_export_type_only() {
 	// Output may be empty or just have imports
 	assert!(
 		output.is_empty() || output.contains("export"),
-
 		"Type-only exports should be erased"
 	);
 }
 
 #[test]
 fn test_transform_const_assertions() {
-
 	let source = r#"
         const arr = [1, 2, 3] as const;
 
@@ -838,14 +782,12 @@ fn test_transform_const_assertions() {
 	// Const assertions should be removed but values preserved
 	assert!(
 		output.contains("arr") && output.contains("1,2,3"),
-
 		"Const array should be preserved"
 	);
 }
 
 #[test]
 fn test_transform_destructuring() {
-
 	let source = r#"
         const { a, b } = obj;
 
@@ -865,14 +807,12 @@ fn test_transform_destructuring() {
 	assert!(
 		output.contains("a") && output.contains("b")
 			|| output.contains("first") && output.contains("second"),
-
 		"Destructuring patterns should be preserved"
 	);
 }
 
 #[test]
 fn test_transform_spread() {
-
 	let source = r#"
         const arr1 = [1, 2];
 
@@ -897,14 +837,12 @@ fn test_transform_spread() {
 		output.contains("...")
 			|| output.contains("arr1")
 			|| output.contains("obj1"),
-
 		"Spread syntax should be preserved"
 	);
 }
 
 #[test]
 fn test_transform_regular_expressions() {
-
 	let source = r#"
         const pattern = /hello/gim;
 
@@ -923,14 +861,12 @@ fn test_transform_regular_expressions() {
 	// Regular expressions should be preserved
 	assert!(
 		output.contains("/hello/") || output.contains("RegExp"),
-
 		"Regular expressions should be preserved"
 	);
 }
 
 #[test]
 fn test_transform_mapped_types() {
-
 	let source = r#"
         type Keys = 'a' | 'b';
 
@@ -949,14 +885,12 @@ fn test_transform_mapped_types() {
 	// Mapped types should be erased (no runtime representation)
 	assert!(
 		output.is_empty() || output.contains("type"),
-
 		"Mapped types should be erased"
 	);
 }
 
 #[test]
 fn test_transform_template_literal_types() {
-
 	let source = r#"
         type Name = `Hello, ${string}!`;
 
@@ -970,7 +904,6 @@ fn test_transform_template_literal_types() {
 
 	assert!(
 		result.is_ok(),
-
 		"Template literal types transformation should succeed"
 	);
 
@@ -979,14 +912,12 @@ fn test_transform_template_literal_types() {
 	// Template literal types should be erased
 	assert!(
 		output.is_empty() || output.contains("type"),
-
 		"Template literal types should be erased"
 	);
 }
 
 #[test]
 fn test_transform_conditional_types() {
-
 	let source = r#"
         type IsString<T> = T extends string ? true : false;
 
@@ -1003,14 +934,12 @@ fn test_transform_conditional_types() {
 	// Conditional types should be erased
 	assert!(
 		output.is_empty() || output.contains("type"),
-
 		"Conditional types should be erased"
 	);
 }
 
 #[test]
 fn test_transform_intersection_union_types() {
-
 	let source = r#"
         type Admin = User & { permissions: string[] };
 
@@ -1029,14 +958,12 @@ fn test_transform_intersection_union_types() {
 	// Intersection and union types should be erased
 	assert!(
 		output.is_empty() || output.contains("type"),
-
 		"Compound types should be erased"
 	);
 }
 
 #[test]
 fn test_transform_ambient_declarations() {
-
 	let source = r#"
         declare module 'some-module' {
 
@@ -1056,7 +983,6 @@ fn test_transform_ambient_declarations() {
 
 	assert!(
 		result.is_ok(),
-
 		"Ambient declarations transformation should succeed"
 	);
 
@@ -1068,14 +994,12 @@ fn test_transform_ambient_declarations() {
 		output.is_empty()
 			|| output.contains("declare")
 			|| output.contains("module"),
-
 		"Ambient declarations should be handled"
 	);
 }
 
 #[test]
 fn test_transform_function_overloads() {
-
 	let source = r#"
         function overload(x: string): string;
 
@@ -1105,14 +1029,12 @@ fn test_transform_function_overloads() {
 
 	assert!(
 		count <= 1,
-
 		"Overloads should be merged into single implementation"
 	);
 }
 
 #[test]
 fn test_transform_assertion_functions() {
-
 	let source = r#"
         function assert(condition: any, msg?: string): asserts condition {
 
@@ -1135,7 +1057,6 @@ fn test_transform_assertion_functions() {
 
 #[test]
 fn test_transform_using_declarations() {
-
 	// Note: using declarations may not be fully supported yet in OXC 0.48
 	let source = r#"
         using disposable = new Disposable();
@@ -1151,14 +1072,12 @@ fn test_transform_using_declarations() {
 	// This may or may not be supported yet
 	assert!(
 		result.is_ok() || result.is_err(),
-
 		"using declarations either work or not yet supported"
 	);
 }
 
 #[test]
 fn test_transform_tuples() {
-
 	let source = r#"
         let tuple: [string, number, boolean] = ['hello', 42, true];
 
@@ -1179,14 +1098,12 @@ fn test_transform_tuples() {
 	// Tuples should be preserved as arrays
 	assert!(
 		output.contains("['hello', 42, true]") || output.contains("tuple"),
-
 		"Tuple values should be preserved"
 	);
 }
 
 #[test]
 fn test_transform_unknown_literals() {
-
 	let source = r#"
         const unknownVal: unknown = getValue();
 
@@ -1208,14 +1125,12 @@ fn test_transform_unknown_literals() {
 	// Unknown should be handled (maybe as any)
 	assert!(
 		output.contains("unknownVal") || output.contains("getValue"),
-
 		"Unknown value handling should work"
 	);
 }
 
 #[test]
 fn test_transform_never_type() {
-
 	let source = r#"
         function error(msg: string): never {
 
@@ -1235,14 +1150,12 @@ fn test_transform_never_type() {
 	// Never return type should be erased, but function should work
 	assert!(
 		output.contains("function error") && output.contains("throw"),
-
 		"Never function should be correct runtime"
 	);
 }
 
 #[test]
 fn test_transform_variadic_tuples() {
-
 	let source = r#"
         type Rest<T extends any[]> = [...T, ...any[]];
 
@@ -1261,14 +1174,12 @@ fn test_transform_variadic_tuples() {
 	// Variadic tuples should be handled
 	assert!(
 		output.contains("tuple") || output.contains("..."),
-
 		"Variadic tuple should be preserved"
 	);
 }
 
 #[test]
 fn test_transform_labeled_statements() {
-
 	let source = r#"
         outer: for (let i = 0; i < 10; i++) {
 
@@ -1291,7 +1202,6 @@ fn test_transform_labeled_statements() {
 	// Labels should be preserved
 	assert!(
 		output.contains("outer:") || output.contains("break outer"),
-
 		"Labeled statements should be preserved"
 	);
 }

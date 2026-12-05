@@ -7,7 +7,6 @@ use super::BundleMode;
 /// Configuration for the bundler.
 #[derive(Debug, Clone)]
 pub struct BundleConfig {
-
 	/// Bundling mode.
 	pub mode:BundleMode,
 
@@ -52,7 +51,6 @@ pub struct BundleConfig {
 }
 
 impl Default for BundleConfig {
-
 	fn default() -> Self {
 		Self {
 			mode:BundleMode::SingleFile,
@@ -87,7 +85,6 @@ impl Default for BundleConfig {
 }
 
 impl BundleConfig {
-
 	/// Creates a config for simple single-file compilation.
 	pub fn single_file() -> Self {
 		Self { mode:BundleMode::SingleFile, ..Default::default() }

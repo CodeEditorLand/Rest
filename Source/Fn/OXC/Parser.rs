@@ -15,11 +15,8 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use oxc_allocator::Allocator;
-
 use oxc_parser::{Parser, ParserReturn};
-
 use oxc_span::SourceType;
-
 use tracing::{debug, info, trace, warn};
 
 /// Result of parsing a TypeScript source file.
@@ -44,7 +41,6 @@ use tracing::{debug, info, trace, warn};
 /// // parse_result stays in scope -> allocator stays alive -> no segfault!
 /// ```
 pub struct ParseResult {
-
 	/// The parsed AST program with `'static` lifetime (safe transmute).
 	pub program:oxc_ast::ast::Program<'static>,
 
@@ -62,7 +58,6 @@ pub struct ParseResult {
 /// Parser configuration options.
 #[derive(Debug, Clone)]
 pub struct ParserConfig {
-
 	/// Target ECMAScript version (e.g., `"es2024"`).
 	pub target:String,
 
@@ -77,7 +72,6 @@ pub struct ParserConfig {
 }
 
 impl Default for ParserConfig {
-
 	fn default() -> Self {
 		Self {
 			target:"es2024".to_string(),
@@ -92,7 +86,6 @@ impl Default for ParserConfig {
 }
 
 impl ParserConfig {
-
 	/// Creates a new parser configuration.
 	pub fn new(
 		target:String,
@@ -131,14 +124,12 @@ pub fn parse(
 
 	config:&ParserConfig,
 ) -> Result<ParseResult, Vec<String>> {
-
 	let parse_id = PARSE_COUNT.fetch_add(1, Ordering::SeqCst);
 
 	info!("[Parser #{parse_id}] Starting parse of: {}", file_path);
 
 	trace!(
 		"[Parser #{parse_id}] Source text length: {} bytes",
-
 		source_text.len()
 	);
 
@@ -159,7 +150,6 @@ pub fn parse(
 
 	info!(
 		"[Parser #{parse_id}] Parse completed in {:?}",
-
 		parse_start.elapsed()
 	);
 
@@ -169,7 +159,6 @@ pub fn parse(
 	if !errors.is_empty() {
 		warn!(
 			"[Parser #{parse_id}] Parsing errors for {}: {:?}",
-
 			file_path, errors
 		);
 
@@ -195,23 +184,18 @@ pub fn parse(
 	let program = unsafe {
 		std::mem::transmute::<
 			oxc_ast::ast::Program<'_>,
-
 			oxc_ast::ast::Program<'static>,
-
 		>(parser_return.program)
 	};
 
 	debug!(
 		"[Parser #{parse_id}] Program transmute complete at: {:p}",
-
 		&program
 	);
 
 	trace!(
 		"[Parser #{parse_id}] AST body pointer: {:p}, len: {}",
-
 		program.body.as_ptr(),
-
 		program.body.len()
 	);
 
@@ -231,7 +215,6 @@ pub fn parse(
 
 /// Determines the source type based on file path and configuration.
 fn determine_source_type(file_path:&str, _config:&ParserConfig) -> SourceType {
-
 	let path = std::path::Path::new(file_path);
 
 	let extension = path.extension().and_then(|e| e.to_str()).unwrap_or("");

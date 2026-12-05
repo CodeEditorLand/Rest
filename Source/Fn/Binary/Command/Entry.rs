@@ -31,7 +31,6 @@
 /// }
 /// ```
 pub fn Fn(Option { Exclude, Root, Pattern, Separator, .. }:&Option) -> Return {
-
 	WalkDir::new(Root)
 		.follow_links(true)
 		.into_iter()
@@ -45,7 +44,6 @@ pub fn Fn(Option { Exclude, Root, Pattern, Separator, .. }:&Option) -> Return {
 				.into_iter()
 				.filter(|Exclude| *Pattern != *Exclude)
 				.any(|Exclude| Path.contains(&Exclude))
-
 			{
 				Some(
 					Path.split(*Separator)

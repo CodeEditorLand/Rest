@@ -21,7 +21,6 @@ pub async fn Fn(
 
 	options:crate::Struct::SWC::Option,
 ) -> anyhow::Result<()> {
-
 	let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
 
 	let mut watcher = notify::RecommendedWatcher::new(
@@ -30,7 +29,6 @@ pub async fn Fn(
 				tx.send(res).unwrap();
 			});
 		},
-
 		notify::Config::default(),
 	)?;
 
