@@ -15,10 +15,10 @@
 //!
 //! - A per-file option: the options are one value per compiler, not one per
 //!   file.
-//! - A default target: `Fn` copies the compiler's target, and `Default`
-//!   states the fallback once.
-//! - An inferred language: the extension decides the `SourceType`; these
-//!   flags only say what the grammar accepts.
+//! - A default target: `Fn` copies the compiler's target, and `Default` states
+//!   the fallback once.
+//! - An inferred language: the extension decides the `SourceType`; these flags
+//!   only say what the grammar accepts.
 
 use crate::Configuration::Compiler;
 

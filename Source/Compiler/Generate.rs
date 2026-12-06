@@ -26,12 +26,7 @@
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Program;
-use oxc_codegen::{
-	Codegen,
-	CodegenOptions,
-	CodegenReturn,
-	CommentOptions,
-};
+use oxc_codegen::{Codegen, CodegenOptions, CodegenReturn, CommentOptions};
 use oxc_span::SourceType;
 
 use crate::Configuration;
@@ -39,8 +34,11 @@ use crate::Configuration;
 /// Generate JavaScript from a transformed AST.
 pub fn Fn(
 	_Allocator:&Allocator,
+
 	Program:&Program<'_>,
+
 	_SourceType:SourceType,
+
 	Config:&Configuration::Generate::Struct,
 ) -> Result<String, String> {
 	let Comments = match Config.Comments {
@@ -74,7 +72,5 @@ fn Rewrite(Code:&str) -> String {
 		},
 	};
 
-	Pattern
-		.replace_all(Code, "static { this.$1 = $2; }")
-		.into_owned()
+	Pattern.replace_all(Code, "static { this.$1 = $2; }").into_owned()
 }

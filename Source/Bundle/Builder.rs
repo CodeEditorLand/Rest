@@ -16,10 +16,10 @@
 //! ## What it refuses
 //!
 //! - A missing output directory: it is created before any build runs.
-//! - An entry that does not exist: it is skipped, and the result lists only
-//!   the files that were actually written.
-//! - A silent esbuild dependency: `Fallback` reports that esbuild could not
-//!   be found instead of producing an empty bundle.
+//! - An entry that does not exist: it is skipped, and the result lists only the
+//!   files that were actually written.
+//! - A silent esbuild dependency: `Fallback` reports that esbuild could not be
+//!   found instead of producing an empty bundle.
 //!
 //! Implementation detail: `Compile` is a passthrough that reads a file and
 //! returns its text; the bundle path is not yet wired to `Compiler`. It is
@@ -51,13 +51,7 @@ pub struct Struct {
 impl Struct {
 	/// Create a builder with the given options.
 	pub fn Fn(Config:Configuration::Bundle::Struct) -> Self {
-		Self {
-			Config,
-
-			ModuleGraph:HashMap::new(),
-
-			Processed:Vec::new(),
-		}
+		Self { Config, ModuleGraph:HashMap::new(), Processed:Vec::new() }
 	}
 
 	/// Add an entry point.
@@ -87,14 +81,10 @@ impl Struct {
 	}
 
 	/// The module graph collected so far.
-	pub fn Graph(&self) -> &HashMap<String, Vec<String>> {
-		&self.ModuleGraph
-	}
+	pub fn Graph(&self) -> &HashMap<String, Vec<String>> { &self.ModuleGraph }
 
 	/// The files the build processed.
-	pub fn Processed(&self) -> &[String] {
-		&self.Processed
-	}
+	pub fn Processed(&self) -> &[String] { &self.Processed }
 
 	/// Build each entry on its own.
 	fn Single(&mut self) -> anyhow::Result<Outcome::Struct> {
@@ -119,8 +109,7 @@ impl Struct {
 				.unwrap_or("output.js")
 				.replace(".ts", ".js");
 
-			let Destination =
-				Path::new(&self.Config.OutputDir).join(&Name);
+			let Destination = Path::new(&self.Config.OutputDir).join(&Name);
 
 			std::fs::write(&Destination, &Text)?;
 
@@ -185,12 +174,14 @@ impl Struct {
 		std::fs::write(&Destination, &All)?;
 
 		let Map = match self.Config.SourceMap {
-			true => Some(
-				Path::new(&self.Config.OutputDir)
-					.join(format!("{}.map", Name.replace(".js", "")))
-					.to_string_lossy()
-					.to_string(),
-			),
+			true => {
+				Some(
+					Path::new(&self.Config.OutputDir)
+						.join(format!("{}.map", Name.replace(".js", "")))
+						.to_string_lossy()
+						.to_string(),
+				)
+			},
 
 			false => None,
 		};
@@ -226,29 +217,32 @@ impl Struct {
 			let Trimmed = Line.trim();
 
 			match Trimmed.starts_with("import ") {
-				true => match Trimmed.find("from") {
-					Some(At) => {
-						let Rest = &Trimmed[At + 4..];
+				true => {
+					match Trimmed.find("from") {
+						Some(At) => {
+							let Rest = &Trimmed[At + 4..];
 
-						match Rest.find('"') {
-							Some(Open) => {
-								match Rest[Open + 1..].find('"') {
-									Some(Close) => {
-										Dependencies.push(
-											Rest[Open + 1..Open + 1 + Close]
-												.to_string(),
-										);
-									},
+							match Rest.find('"') {
+								Some(Open) => {
+									match Rest[Open + 1..].find('"') {
+										Some(Close) => {
+											Dependencies.push(
+												Rest[Open + 1
+													..Open + 1 + Close]
+													.to_string(),
+											);
+										},
 
-									None => {},
-								}
-							},
+										None => {},
+									}
+								},
 
-							None => {},
-						}
-					},
+								None => {},
+							}
+						},
 
-					None => {},
+						None => {},
+					}
 				},
 
 				false => {},

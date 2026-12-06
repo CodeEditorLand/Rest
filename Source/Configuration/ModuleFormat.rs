@@ -14,10 +14,10 @@
 //! ## What it refuses
 //!
 //! - A sixth format: the set is the five the generator supports.
-//! - A case-sensitive parse: `ESModule`, `esm` and `esnext` all resolve to
-//!   the same variant.
-//! - A `FromStr` implementation: `Parse` is the house verb, and the
-//!   conversion never fails, so an `Err` type would be a lie.
+//! - A case-sensitive parse: `ESModule`, `esm` and `esnext` all resolve to the
+//!   same variant.
+//! - A `FromStr` implementation: `Parse` is the house verb, and the conversion
+//!   never fails, so an `Err` type would be a lie.
 
 /// The module format the generator emits.
 #[derive(

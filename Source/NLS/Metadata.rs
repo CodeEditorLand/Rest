@@ -15,8 +15,8 @@
 //!
 //! - A comment when there is none: the key is omitted, not written empty.
 //! - An entry without a value: every entry has one.
-//! - A different key order: the object preserves insertion order, which is
-//!   the bundle's order.
+//! - A different key order: the object preserves insertion order, which is the
+//!   bundle's order.
 
 use crate::NLS::Bundle;
 

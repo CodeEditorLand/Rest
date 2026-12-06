@@ -13,12 +13,12 @@
 //!
 //! ## What it refuses
 //!
-//! - `rename_all`: every long flag is written explicitly, because the
-//!   external spellings (`--input`, `--output`, `--target`, `--module`)
-//!   are a contract with `run_tests.sh` and the Output plugin.
+//! - `rename_all`: every long flag is written explicitly, because the external
+//!   spellings (`--input`, `--output`, `--target`, `--module`) are a contract
+//!   with `run_tests.sh` and the Output plugin.
 //! - A second parse: `Fn` returns the matches, it never acts on them.
-//! - A default subcommand: the absence of a verb is the walk, and that
-//!   branch is explicit in `Dispatch`.
+//! - A default subcommand: the absence of a verb is the walk, and that branch
+//!   is explicit in `Dispatch`.
 
 use clap::{Arg, ArgAction::SetTrue, ArgMatches, Command};
 

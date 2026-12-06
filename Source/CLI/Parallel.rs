@@ -14,16 +14,19 @@
 //!
 //! ## What it refuses
 //!
-//! - An empty entry: a path with no components has no parent to build, so
-//!   it is dropped before the join.
-//! - A swallowed send failure: a result that cannot be delivered is
-//!   reported on standard error.
+//! - An empty entry: a path with no components has no parent to build, so it is
+//!   dropped before the join.
+//! - A swallowed send failure: a result that cannot be delivered is reported on
+//!   standard error.
 //! - A second summary site: every branch ends in `CLI::Summary::Fn`.
 
 use futures::stream::StreamExt;
 use rayon::iter::{IntoParallelIterator, ParallelIterator};
 
-use crate::{Build, CLI::{Entry, Summary}};
+use crate::{
+	Build,
+	CLI::{Entry, Summary},
+};
 
 /// Build every entry whose joined path matches the pattern, concurrently.
 pub async fn Fn(Entry:Entry::Struct) {
@@ -44,12 +47,12 @@ pub async fn Fn(Entry:Entry::Struct) {
 			let Joined = One.join(&Separator);
 
 			match Glob.is_match(&Joined) {
-				true => match One.len() {
-					0 => None,
+				true => {
+					match One.len() {
+						0 => None,
 
-					Length => {
-						Some(One[0..Length - 1].join(&Separator))
-					},
+						Length => Some(One[0..Length - 1].join(&Separator)),
+					}
 				},
 
 				false => None,
@@ -61,12 +64,14 @@ pub async fn Fn(Entry:Entry::Struct) {
 
 		Queue.push(tokio::spawn(async move {
 			match Build::Fn(&Each).await {
-				Ok(Build) => match Allow.send((Each, format!("{:?}", Build))) {
-					Ok(()) => {},
+				Ok(Build) => {
+					match Allow.send((Each, format!("{:?}", Build))) {
+						Ok(()) => {},
 
-					Err(Cause) => {
-						eprintln!("Cannot Allow: {}", Cause);
-					},
+						Err(Cause) => {
+							eprintln!("Cannot Allow: {}", Cause);
+						},
+					}
 				},
 
 				Err(Cause) => {

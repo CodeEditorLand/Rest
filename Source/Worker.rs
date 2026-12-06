@@ -20,18 +20,17 @@
 //! - A bootstrap without a kind: the kind decides the wrapper.
 
 pub mod Bootstrap;
+
 pub mod Detect;
+
 pub mod Info;
+
 pub mod Kind;
 
 use std::path::Path;
 
 /// Wrap one worker source for its context and write the output.
-pub fn Fn(
-	Source:&Path,
-	Output:&Path,
-	Kind:&Kind::Enum,
-) -> anyhow::Result<()> {
+pub fn Fn(Source:&Path, Output:&Path, Kind:&Kind::Enum) -> anyhow::Result<()> {
 	let Text = std::fs::read_to_string(Source)?;
 
 	let mut Result = Bootstrap::Fn(Kind, &Source.to_string_lossy(), &[]);

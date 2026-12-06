@@ -14,10 +14,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A silent claim: it returns an empty map, and `CLI::Summary` prints what
-//!   it received, so nothing is reported as compiled that was not.
-//! - A second build path: the `compile` verb goes through
-//!   `Compiler::Run::Fn`, which is the OXC pipeline.
+//! - A silent claim: it returns an empty map, and `CLI::Summary` prints what it
+//!   received, so nothing is reported as compiled that was not.
+//! - A second build path: the `compile` verb goes through `Compiler::Run::Fn`,
+//!   which is the OXC pipeline.
 
 use dashmap::DashMap;
 

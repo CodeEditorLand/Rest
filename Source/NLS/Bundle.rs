@@ -16,8 +16,8 @@
 //!
 //! - A timestamp as identity: the digest is a hash of the keys and values.
 //! - An implicit language: `Fn` requires one.
-//! - A silent empty bundle: an empty entry list is allowed, and seals to
-//!   the empty digest.
+//! - A silent empty bundle: an empty entry list is allowed, and seals to the
+//!   empty digest.
 
 use std::{
 	collections::hash_map::DefaultHasher,

@@ -15,8 +15,8 @@
 //!
 //! - A missing name: it is derived from the file stem, and `worker` is the
 //!   stated fallback.
-//! - A shared flag without a kind: `Shared` is a fact about the file, and
-//!   the kind stays what the caller asked for.
+//! - A shared flag without a kind: `Shared` is a fact about the file, and the
+//!   kind stays what the caller asked for.
 //! - A borrowed path: every field is owned.
 
 use crate::Worker::Kind;

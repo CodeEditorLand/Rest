@@ -23,10 +23,17 @@
 //! Schema index: `CLI` declares the command surface and its dispatch.
 
 pub mod Command;
+
 pub mod Dispatch;
+
 pub mod Entry;
+
 pub mod Options;
+
 pub mod Parallel;
+
 pub mod Sequential;
+
 pub mod Summary;
+
 pub mod Walk;

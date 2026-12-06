@@ -14,8 +14,8 @@
 //! ## What it refuses
 //!
 //! - A missing source: `Source` is mandatory and owned.
-//! - A second spelling of "entry": `IsEntry` is the one flag, and `Root`
-//!   is the only constructor that sets it.
+//! - A second spelling of "entry": `IsEntry` is the one flag, and `Root` is the
+//!   only constructor that sets it.
 
 /// One file in a bundle.
 #[derive(Debug, Clone)]
@@ -33,24 +33,12 @@ pub struct Struct {
 impl Struct {
 	/// A dependency of the bundle.
 	pub fn Fn(Source:impl Into<String>) -> Self {
-		Self {
-			Source:Source.into(),
-
-			ModuleName:None,
-
-			IsEntry:false,
-		}
+		Self { Source:Source.into(), ModuleName:None, IsEntry:false }
 	}
 
 	/// An entry point of the bundle.
 	pub fn Root(Source:impl Into<String>) -> Self {
-		Self {
-			Source:Source.into(),
-
-			ModuleName:None,
-
-			IsEntry:true,
-		}
+		Self { Source:Source.into(), ModuleName:None, IsEntry:true }
 	}
 
 	/// Set the module name this file exports under.

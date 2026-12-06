@@ -14,13 +14,16 @@
 //!
 //! ## What it refuses
 //!
-//! - An entry that matches only by prefix: the comparison is on the whole
-//!   last component, never a `starts_with`.
+//! - An entry that matches only by prefix: the comparison is on the whole last
+//!   component, never a `starts_with`.
 //! - A hidden failure: a build error is collected and reported, and the
 //!   remaining entries still run.
 //! - A second summary site: every branch ends in `CLI::Summary::Fn`.
 
-use crate::{Build, CLI::{Entry, Summary}};
+use crate::{
+	Build,
+	CLI::{Entry, Summary},
+};
 
 /// Build every entry whose last component matches the pattern, in order.
 pub async fn Fn(Entry:Entry::Struct) {
@@ -32,16 +35,22 @@ pub async fn Fn(Entry:Entry::Struct) {
 			.into_iter()
 			.filter_map(|One| {
 				match One.last() {
-					Some(Last) => match *Last == Entry.Pattern {
-						true => match One.len() {
-							0 => None,
+					Some(Last) => {
+						match *Last == Entry.Pattern {
+							true => {
+								match One.len() {
+									0 => None,
 
-							Length => {
-								Some(One[0..Length - 1].join(&Separator))
+									Length => {
+										Some(
+											One[0..Length - 1].join(&Separator),
+										)
+									},
+								}
 							},
-						},
 
-						false => None,
+							false => None,
+						}
 					},
 
 					None => None,
@@ -52,10 +61,12 @@ pub async fn Fn(Entry:Entry::Struct) {
 					match Build::Fn(&Each).await {
 						Ok(Built) => Ok((Each, format!("{:?}", Built))),
 
-						Err(Cause) => Err(format!(
-							"Error generating summary for {}: {}",
-							Each, Cause
-						)),
+						Err(Cause) => {
+							Err(format!(
+								"Error generating summary for {}: {}",
+								Each, Cause
+							))
+						},
 					}
 				}
 			}),
@@ -63,9 +74,6 @@ pub async fn Fn(Entry:Entry::Struct) {
 	.await;
 
 	Summary::Fn(
-		Queue
-			.into_iter()
-			.filter_map(|Each| Each.ok())
-			.collect::<Vec<_>>(),
+		Queue.into_iter().filter_map(|Each| Each.ok()).collect::<Vec<_>>(),
 	);
 }

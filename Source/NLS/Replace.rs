@@ -14,11 +14,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A missing key: the call is preserved, never replaced with an empty
-//!   string.
+//! - A missing key: the call is preserved, never replaced with an empty string.
 //! - A second pass: one `replace_all` over one pattern.
-//! - An escaping guess: the value is inserted as it is stored; escaping is
-//!   the generator's job, and this pass runs on text that already parsed.
+//! - An escaping guess: the value is inserted as it is stored; escaping is the
+//!   generator's job, and this pass runs on text that already parsed.
 
 use std::collections::HashMap;
 

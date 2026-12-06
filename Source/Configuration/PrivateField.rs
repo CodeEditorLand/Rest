@@ -15,8 +15,8 @@
 //!
 //! - An empty prefix: `Fn` keeps `__` when the configured prefix is empty,
 //!   because an empty prefix would turn `#x` into `x`.
-//! - A silent rename of an external contract: only identifiers that start
-//!   with `#` are touched.
+//! - A silent rename of an external contract: only identifiers that start with
+//!   `#` are touched.
 
 /// The private-field options.
 #[derive(Debug, Clone)]
@@ -30,17 +30,11 @@ pub struct Struct {
 
 impl Default for Struct {
 	fn default() -> Self {
-		Self {
-			Prefix:"__".to_string(),
-
-			PreserveComments:true,
-		}
+		Self { Prefix:"__".to_string(), PreserveComments:true }
 	}
 }
 
 impl Struct {
 	/// The options a private-field pass starts from.
-	pub fn Fn() -> Self {
-		Self::default()
-	}
+	pub fn Fn() -> Self { Self::default() }
 }

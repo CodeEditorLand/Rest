@@ -14,10 +14,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A `#` that does not start an identifier: a shebang, a colour literal
-//!   or a hash inside a string is left alone by the pattern's boundary.
-//! - An empty prefix: `__` is kept, because an empty prefix would turn
-//!   `#x` into `x` and could collide with a real name.
+//! - A `#` that does not start an identifier: a shebang, a colour literal or a
+//!   hash inside a string is left alone by the pattern's boundary.
+//! - An empty prefix: `__` is kept, because an empty prefix would turn `#x`
+//!   into `x` and could collide with a real name.
 //! - A rename of a public name: only identifiers that start with `#` are
 //!   touched.
 

@@ -15,12 +15,12 @@
 //! ## What it refuses
 //!
 //! - A patched default: a stage option is derived by `Parse::Fn`,
-//!   `Transform::Fn` and `Generate::Fn`, never defaulted and then edited by
-//!   the caller.
+//!   `Transform::Fn` and `Generate::Fn`, never defaulted and then edited by the
+//!   caller.
 //! - A free-form module format: `ModuleFormat::Enum` is the only accepted
 //!   spelling, and an unknown string parses to CommonJS explicitly.
-//! - An unsupported target: the transformer refuses one it cannot resolve,
-//!   so a target is either effective or an error.
+//! - An unsupported target: the transformer refuses one it cannot resolve, so a
+//!   target is either effective or an error.
 
 use crate::Configuration::ModuleFormat;
 
@@ -71,12 +71,8 @@ impl Default for Struct {
 
 impl Struct {
 	/// Whether JSX is enabled. JSX is detected from the file extension.
-	pub fn JSX(&self) -> bool {
-		false
-	}
+	pub fn JSX(&self) -> bool { false }
 
 	/// The module format as the string the transformer expects.
-	pub fn Format(&self) -> String {
-		self.ModuleFormat.As_str().to_string()
-	}
+	pub fn Format(&self) -> String { self.ModuleFormat.As_str().to_string() }
 }

@@ -15,9 +15,9 @@
 //!
 //! ## What it refuses
 //!
-//! - A parser: extraction is lexical, so a key inside a comment is not a
-//!   key and a key built at run time is not extracted. The AST pass is a
-//!   later, separate decision.
+//! - A parser: extraction is lexical, so a key inside a comment is not a key
+//!   and a key built at run time is not extracted. The AST pass is a later,
+//!   separate decision.
 //! - A silent language: `Generate` names the language it builds.
 //! - A second metadata format: `Metadata` is the only `nls.metadata.json`
 //!   producer.
@@ -25,8 +25,13 @@
 //! Schema index: `NLS` declares the localization passes.
 
 pub mod Bundle;
+
 pub mod Entry;
+
 pub mod Extract;
+
 pub mod Generate;
+
 pub mod Metadata;
+
 pub mod Replace;

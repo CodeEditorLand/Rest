@@ -15,8 +15,8 @@
 //! ## What it refuses
 //!
 //! - A changed file of another kind: only a `.ts` path triggers a rebuild.
-//! - A rebuild that stops the loop: a compile error is reported and the
-//!   watcher keeps listening.
+//! - A rebuild that stops the loop: a compile error is reported and the watcher
+//!   keeps listening.
 //! - A second watcher: one recursive watch over the selected root.
 
 use std::path::PathBuf;
@@ -26,6 +26,7 @@ use crate::{Compiler::Run, Configuration};
 /// Recompile a single changed file whenever it is written.
 pub async fn Fn(
 	Root:PathBuf,
+
 	Options:Configuration::Compile::Struct,
 ) -> anyhow::Result<()> {
 	let (Send, mut Receive) = tokio::sync::mpsc::unbounded_channel();
@@ -43,18 +44,20 @@ pub async fn Fn(
 
 	loop {
 		match Receive.recv().await {
-			Some(Result) => match Result {
-				Ok(Event) => match Event.kind {
-					notify::EventKind::Modify(
-						notify::event::ModifyKind::Data(_),
-					) => {
-						for Path in Event.paths {
-							match Path
-								.extension()
-								.is_some_and(|Each| Each == "ts")
-							{
-								true => {
-									let Options =
+			Some(Result) => {
+				match Result {
+					Ok(Event) => {
+						match Event.kind {
+							notify::EventKind::Modify(
+								notify::event::ModifyKind::Data(_),
+							) => {
+								for Path in Event.paths {
+									match Path
+										.extension()
+										.is_some_and(|Each| Each == "ts")
+									{
+										true => {
+											let Options =
 										Configuration::Compile::Struct {
 											Entry:vec![vec![
 												Path.to_string_lossy()
@@ -63,20 +66,23 @@ pub async fn Fn(
 											..Options.clone()
 										};
 
-									let _ = Run::Fn(Options, false).await;
-								},
+											let _ =
+												Run::Fn(Options, false).await;
+										},
 
-								false => {},
-							}
+										false => {},
+									}
+								}
+							},
+
+							_ => {},
 						}
 					},
 
-					_ => {},
-				},
-
-				Err(Cause) => {
-					tracing::error!("Watch error: {:?}", Cause);
-				},
+					Err(Cause) => {
+						tracing::error!("Watch error: {:?}", Cause);
+					},
+				}
 			},
 
 			None => {

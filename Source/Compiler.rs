@@ -16,10 +16,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A second parse: the AST is borrowed from `Parse::Fn` through transform
-//!   and codegen, never re-parsed.
-//! - A dangling AST: the program is borrowed from `Parsed`, which owns both
-//!   the program and the allocator, so the AST never outlives its memory.
+//! - A second parse: the AST is borrowed from `Parse::Fn` through transform and
+//!   codegen, never re-parsed.
+//! - A dangling AST: the program is borrowed from `Parsed`, which owns both the
+//!   program and the allocator, so the AST never outlives its memory.
 //! - A silent stage failure: a parse, transform or codegen error becomes an
 //!   `anyhow` error naming the stage.
 
@@ -32,11 +32,17 @@ use std::{
 use crate::Configuration;
 
 pub mod Generate;
+
 pub mod Metric;
+
 pub mod Parse;
+
 pub mod Parsed;
+
 pub mod Run;
+
 pub mod Transform;
+
 pub mod Watch;
 
 /// The OXC compiler: options, totals, and the compile run.
@@ -51,11 +57,7 @@ pub struct Struct {
 impl Struct {
 	/// Create a compiler with the given options.
 	pub fn Fn(Config:Configuration::Compiler::Struct) -> Self {
-		Self {
-			Config,
-
-			Metric:Arc::new(Mutex::new(Metric::Struct::default())),
-		}
+		Self { Config, Metric:Arc::new(Mutex::new(Metric::Struct::default())) }
 	}
 
 	/// Compile one source text into the given output path.
@@ -65,9 +67,13 @@ impl Struct {
 	/// next file is read.
 	pub fn Compile(
 		&self,
+
 		FilePath:&str,
+
 		Input:String,
+
 		Output:&Path,
+
 		UseDefineForClassFields:bool,
 	) -> anyhow::Result<String> {
 		let Begin = Instant::now();
@@ -75,10 +81,13 @@ impl Struct {
 		let Code = {
 			let Parser = Configuration::Parse::Struct::Fn(&self.Config);
 
-			let mut Parsed = Parse::Fn(&Input, FilePath, &Parser)
-				.map_err(|Errors| anyhow::anyhow!("Parse errors: {:?}", Errors))?;
+			let mut Parsed =
+				Parse::Fn(&Input, FilePath, &Parser).map_err(|Errors| {
+					anyhow::anyhow!("Parse errors: {:?}", Errors)
+				})?;
 
-			let mut Options = Configuration::Transform::Struct::Fn(&self.Config);
+			let mut Options =
+				Configuration::Transform::Struct::Fn(&self.Config);
 
 			Options.UseDefineForClassFields = UseDefineForClassFields;
 
@@ -108,13 +117,8 @@ impl Struct {
 
 			let Generator = Configuration::Generate::Struct::Fn(&self.Config);
 
-			Generate::Fn(
-				&Parsed.Allocator,
-				Program,
-				SourceType,
-				&Generator,
-			)
-			.map_err(|Cause| anyhow::anyhow!("Codegen error: {}", Cause))?
+			Generate::Fn(&Parsed.Allocator, Program, SourceType, &Generator)
+				.map_err(|Cause| anyhow::anyhow!("Codegen error: {}", Cause))?
 		};
 
 		match Output.parent() {

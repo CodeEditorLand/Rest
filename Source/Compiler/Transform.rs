@@ -17,8 +17,8 @@
 //!
 //! - A transform without semantics: `build_with_scoping` needs the symbol
 //!   table, so the semantic build is not optional.
-//! - A silently dropped error: semantic and transform errors are returned
-//!   as strings, never logged and discarded.
+//! - A silently dropped error: semantic and transform errors are returned as
+//!   strings, never logged and discarded.
 //! - A second transform: one pass per revision, which is what the pipeline
 //!   calls.
 //!
@@ -46,9 +46,13 @@ use crate::Configuration;
 /// Transform a parsed program in place.
 pub fn Fn<'a>(
 	Allocator:&'a Allocator,
+
 	Program:&mut Program<'a>,
+
 	SourcePath:&str,
+
 	_SourceType:SourceType,
+
 	Config:&Configuration::Transform::Struct,
 ) -> Result<(), Vec<String>> {
 	let Semantic = SemanticBuilder::new().build(Program);
@@ -57,11 +61,8 @@ pub fn Fn<'a>(
 		true => {},
 
 		false => {
-			let Errors:Vec<String> = Semantic
-				.errors
-				.iter()
-				.map(|Each| Each.to_string())
-				.collect();
+			let Errors:Vec<String> =
+				Semantic.errors.iter().map(|Each| Each.to_string()).collect();
 
 			return Err(Errors);
 		},
@@ -79,18 +80,20 @@ pub fn Fn<'a>(
 	TypeScript.only_remove_type_imports = true;
 
 	let JSX = match Config.JSX {
-		true => JsxOptions {
-			runtime:JsxRuntime::Automatic,
-			..JsxOptions::default()
+		true => {
+			JsxOptions {
+				runtime:JsxRuntime::Automatic,
+				..JsxOptions::default()
+			}
 		},
 
-		false => JsxOptions {
-			runtime:JsxRuntime::Classic,
-			..JsxOptions::default()
+		false => {
+			JsxOptions { runtime:JsxRuntime::Classic, ..JsxOptions::default() }
 		},
 	};
 
-	let Environment = EnvOptions::from_target(&Config.Target).unwrap_or_default();
+	let Environment =
+		EnvOptions::from_target(&Config.Target).unwrap_or_default();
 
 	// `use_define_for_class_fields` false means loose mode, which OXC
 	// spells as `set_public_class_fields = true`.

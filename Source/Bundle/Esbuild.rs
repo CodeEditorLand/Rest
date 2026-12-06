@@ -16,10 +16,10 @@
 //!
 //! - A silent absence: a missing esbuild is an error naming the install
 //!   command, never an empty bundle.
-//! - An install: provisioning a binary is `SideCar`'s job; this wrapper
-//!   only finds one.
-//! - A hidden command line: the arguments are assembled in `Build` and
-//!   passed as one vector.
+//! - An install: provisioning a binary is `SideCar`'s job; this wrapper only
+//!   finds one.
+//! - A hidden command line: the arguments are assembled in `Build` and passed
+//!   as one vector.
 //!
 //! Implementation detail: `Find` locates the binary and is used by
 //! `Available` and `Build` alone.
@@ -36,9 +36,7 @@ pub struct Struct {
 
 impl Struct {
 	/// A wrapper with no explicit binary.
-	pub fn Fn() -> Self {
-		Self { Path:None }
-	}
+	pub fn Fn() -> Self { Self { Path:None } }
 
 	/// Name the esbuild binary explicitly.
 	pub fn With(mut self, Path:impl Into<String>) -> Self {
@@ -48,13 +46,12 @@ impl Struct {
 	}
 
 	/// Whether esbuild can be found.
-	pub fn Available(&self) -> bool {
-		self.Find().is_some()
-	}
+	pub fn Available(&self) -> bool { self.Find().is_some() }
 
 	/// Build through esbuild with the given options.
 	pub fn Build(
 		&self,
+
 		Config:&Configuration::Bundle::Struct,
 	) -> anyhow::Result<Outcome::Struct> {
 		let Binary = self.Find().ok_or_else(|| {
@@ -131,12 +128,9 @@ impl Struct {
 
 		Arguments.push("--platform=browser".to_string());
 
-		let Output = Command::new(&Binary)
-			.args(&Arguments)
-			.output()
-			.map_err(|Cause| {
-				anyhow::anyhow!("Failed to run esbuild: {}", Cause)
-			})?;
+		let Output = Command::new(&Binary).args(&Arguments).output().map_err(
+			|Cause| anyhow::anyhow!("Failed to run esbuild: {}", Cause),
+		)?;
 
 		match Output.status.success() {
 			true => {},
@@ -163,10 +157,8 @@ impl Struct {
 				_ => "js",
 			};
 
-			Bundled.push(format!(
-				"{}/{}.{}",
-				Config.OutputDir, Name, Extension
-			));
+			Bundled
+				.push(format!("{}/{}.{}", Config.OutputDir, Name, Extension));
 		}
 
 		Ok(Outcome::Struct {
@@ -187,12 +179,14 @@ impl Struct {
 	/// Locate the esbuild binary.
 	fn Find(&self) -> Option<String> {
 		match &self.Path {
-			Some(Path) => match Path::new(Path).exists() {
-				true => {
-					return Some(Path.clone());
-				},
+			Some(Path) => {
+				match Path::new(Path).exists() {
+					true => {
+						return Some(Path.clone());
+					},
 
-				false => {},
+					false => {},
+				}
 			},
 
 			None => {},

@@ -15,10 +15,10 @@
 //!
 //! ## What it refuses
 //!
-//! - An implicit entry list: `Entries` is filled by the caller, and an
-//!   empty list builds nothing.
-//! - A second output pattern: `OutputFile` is the only pattern, and
-//!   `{name}` is its only placeholder.
+//! - An implicit entry list: `Entries` is filled by the caller, and an empty
+//!   list builds nothing.
+//! - A second output pattern: `OutputFile` is the only pattern, and `{name}` is
+//!   its only placeholder.
 //! - A silent fallback to esbuild: that is `Bundle::Mode::Enum::Esbuild`,
 //!   selected explicitly.
 
@@ -107,41 +107,26 @@ impl Default for Struct {
 impl Struct {
 	/// A single-file build; the current default.
 	pub fn SingleFile() -> Self {
-		Self {
-			Mode:Mode::Enum::SingleFile,
-			..Default::default()
-		}
+		Self { Mode:Mode::Enum::SingleFile, ..Default::default() }
 	}
 
 	/// A multi-file bundle.
 	pub fn Bundle() -> Self {
-		Self {
-			Mode:Mode::Enum::Bundle,
-			..Default::default()
-		}
+		Self { Mode:Mode::Enum::Bundle, ..Default::default() }
 	}
 
 	/// An esbuild build, selected explicitly.
 	pub fn Esbuild() -> Self {
-		Self {
-			Mode:Mode::Enum::Esbuild,
-			..Default::default()
-		}
+		Self { Mode:Mode::Enum::Esbuild, ..Default::default() }
 	}
 
 	/// A watched build.
 	pub fn Watch() -> Self {
-		Self {
-			Mode:Mode::Enum::Watch,
-			Watch:true,
-			..Default::default()
-		}
+		Self { Mode:Mode::Enum::Watch, Watch:true, ..Default::default() }
 	}
 
 	/// Whether this configuration requires actual bundling.
-	pub fn Requires(&self) -> bool {
-		self.Mode.Requires()
-	}
+	pub fn Requires(&self) -> bool { self.Mode.Requires() }
 
 	/// The compiler options a bundled file is compiled under.
 	pub fn Compiler(&self) -> Compiler::Struct {

@@ -15,8 +15,8 @@
 //!
 //! - A hard-coded language: `Languages` is the list, and `Fn` states the
 //!   one-item default.
-//! - An output path outside the build: `OutputDir` is relative to the
-//!   build's output directory.
+//! - An output path outside the build: `OutputDir` is relative to the build's
+//!   output directory.
 //! - An inlined translation by default: `Inline` is false unless asked.
 
 /// The localization options.
@@ -56,7 +56,5 @@ impl Default for Struct {
 
 impl Struct {
 	/// The default localization options.
-	pub fn Fn() -> Self {
-		Self::default()
-	}
+	pub fn Fn() -> Self { Self::default() }
 }

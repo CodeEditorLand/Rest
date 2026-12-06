@@ -14,10 +14,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A program without its allocator: the two fields are one value, so the
-//!   AST cannot be carried past the memory it points into.
-//! - A moved program: `Compiler::Struct::Compile` borrows `Program`
-//!   mutably; moving it out is the bug this shape exists to prevent.
+//! - A program without its allocator: the two fields are one value, so the AST
+//!   cannot be carried past the memory it points into.
+//! - A moved program: `Compiler::Struct::Compile` borrows `Program` mutably;
+//!   moving it out is the bug this shape exists to prevent.
 //!
 //! ## Safety
 //!

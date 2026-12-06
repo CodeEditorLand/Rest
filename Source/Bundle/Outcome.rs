@@ -13,10 +13,9 @@
 //!
 //! ## What it refuses
 //!
-//! - A claimed map: `SourceMapPath` is `Some` only when the mode produced
-//!   one.
-//! - A directory as an artefact: `BundledFiles` lists files, and a
-//!   single-file build lists each one it wrote.
+//! - A claimed map: `SourceMapPath` is `Some` only when the mode produced one.
+//! - A directory as an artefact: `BundledFiles` lists files, and a single-file
+//!   build lists each one it wrote.
 //! - A timestamp as identity: `Hash` is a digest of the entries.
 
 /// The result of a bundling operation.

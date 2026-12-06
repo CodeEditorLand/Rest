@@ -15,8 +15,8 @@
 //! ## What it refuses
 //!
 //! - A second walk: the entries are computed once, in `Walk::Fn`.
-//! - A borrowed path: every entry is an owned `String`, so a builder can
-//!   move one into a task.
+//! - A borrowed path: every entry is an owned `String`, so a builder can move
+//!   one into a task.
 
 use crate::CLI::{Options, Walk};
 

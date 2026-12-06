@@ -58,12 +58,7 @@ fn compile_writes_javascript() {
 	let Text = std::fs::read_to_string(&Source).expect("read");
 
 	let Written = Compiler
-		.Compile(
-			Source.to_str().expect("path"),
-			Text,
-			&Output,
-			false,
-		)
+		.Compile(Source.to_str().expect("path"), Text, &Output, false)
 		.expect("compile");
 
 	assert_eq!(Written, Output.to_string_lossy());
@@ -102,10 +97,7 @@ fn nls_round_trip() {
 
 	let Entries = NLS::Extract::Fn(Source);
 
-	assert_eq!(
-		Entries.get("hello").map(String::as_str),
-		Some("Hello World")
-	);
+	assert_eq!(Entries.get("hello").map(String::as_str), Some("Hello World"));
 
 	let Replaced = NLS::Replace::Fn(Source, &Entries);
 
@@ -167,8 +159,7 @@ fn worker_wrap_prepends_a_bootstrap() {
 
 	std::fs::write(&Source, "self.onmessage = () => {};\n").expect("write");
 
-	Worker::Fn(&Source, &Output, &Worker::Kind::Enum::Module)
-		.expect("wrap");
+	Worker::Fn(&Source, &Output, &Worker::Kind::Enum::Module).expect("wrap");
 
 	let Text = std::fs::read_to_string(&Output).expect("output");
 
@@ -187,7 +178,8 @@ fn bundle_single_file_writes_an_artefact() {
 
 	let mut Config = Configuration::Bundle::Struct::SingleFile();
 
-	Config.OutputDir = Directory.path().join("out").to_string_lossy().to_string();
+	Config.OutputDir =
+		Directory.path().join("out").to_string_lossy().to_string();
 
 	Config.Entries = vec![Source.to_string_lossy().to_string()];
 

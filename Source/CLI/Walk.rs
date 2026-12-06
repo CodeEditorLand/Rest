@@ -37,11 +37,13 @@ pub fn Fn(Options:&Options::Struct) -> Vec<Vec<String>> {
 			{
 				true => None,
 
-				false => Some(
-					Path.split(Options.Separator)
-						.map(|One| One.to_string())
-						.collect(),
-				),
+				false => {
+					Some(
+						Path.split(Options.Separator)
+							.map(|One| One.to_string())
+							.collect(),
+					)
+				},
 			}
 		})
 		.collect()

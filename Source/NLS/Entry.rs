@@ -14,8 +14,8 @@
 //! ## What it refuses
 //!
 //! - A missing key or value: both are mandatory.
-//! - A language: the language belongs to the bundle that owns the entry, so
-//!   one entry cannot claim a different one.
+//! - A language: the language belongs to the bundle that owns the entry, so one
+//!   entry cannot claim a different one.
 //! - A nested structure: the metadata writer flattens; the entry does not.
 
 /// One localizable string.

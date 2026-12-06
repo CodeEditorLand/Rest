@@ -31,8 +31,8 @@
 //! ## What it refuses
 //!
 //! - A second dispatcher: every verb is matched in `CLI::Dispatch::Fn`.
-//! - A silent failure: an error is printed to standard error and the
-//!   process exits non-zero.
+//! - A silent failure: an error is printed to standard error and the process
+//!   exits non-zero.
 //! - A swallowed exit code: the dispatch result decides the status.
 
 use Library::CLI;

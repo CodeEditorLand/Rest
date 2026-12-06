@@ -22,14 +22,20 @@
 //! - A second entry point: `Fn` constructs the builder and calls `Build`.
 
 pub mod Builder;
+
 pub mod Entry;
+
 pub mod Esbuild;
+
 pub mod Mode;
+
 pub mod Outcome;
 
 use crate::Configuration;
 
 /// Build the configured bundle.
-pub fn Fn(Config:Configuration::Bundle::Struct) -> anyhow::Result<Outcome::Struct> {
+pub fn Fn(
+	Config:Configuration::Bundle::Struct,
+) -> anyhow::Result<Outcome::Struct> {
 	Builder::Struct::Fn(Config).Build()
 }

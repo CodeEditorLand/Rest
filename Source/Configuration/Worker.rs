@@ -15,8 +15,8 @@
 //!
 //! - A detected-but-disabled worker: `Enabled` is read by `Detect`, which
 //!   returns nothing when it is false.
-//! - A per-file kind: the kind is one value for the build; a shared worker
-//!   is recognised from its file name and reported per file.
+//! - A per-file kind: the kind is one value for the build; a shared worker is
+//!   recognised from its file name and reported per file.
 //! - An implicit output directory: `OutputDir` is the only destination.
 
 use crate::Worker::Kind;
@@ -63,10 +63,5 @@ impl Default for Struct {
 
 impl Struct {
 	/// The options a worker build starts from.
-	pub fn Fn() -> Self {
-		Self {
-			Enabled:true,
-			..Default::default()
-		}
-	}
+	pub fn Fn() -> Self { Self { Enabled:true, ..Default::default() } }
 }

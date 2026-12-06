@@ -15,11 +15,9 @@
 //!
 //! ## What it refuses
 //!
-//! - A parse with errors: the error strings are returned, never a partial
-//!   AST.
-//! - A guessed language: the extension names the `SourceType`, and an
-//!   unknown extension is unambiguous JavaScript rather than a guess at
-//!   TypeScript.
+//! - A parse with errors: the error strings are returned, never a partial AST.
+//! - A guessed language: the extension names the `SourceType`, and an unknown
+//!   extension is unambiguous JavaScript rather than a guess at TypeScript.
 //! - A second parser: every stage below reads the AST this call produced.
 //!
 //! Implementation detail: `Determine` maps a file extension to the source
@@ -34,7 +32,9 @@ use crate::{Compiler::Parsed, Configuration};
 /// Parse one source text into an owned AST.
 pub fn Fn(
 	Text:&str,
+
 	FilePath:&str,
+
 	_Config:&Configuration::Parse::Struct,
 ) -> Result<Parsed::Struct, Vec<String>> {
 	let Allocator = Allocator::default();

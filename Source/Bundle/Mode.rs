@@ -14,10 +14,9 @@
 //!
 //! ## What it refuses
 //!
-//! - A mode that means nothing: every variant names a build the builder
-//!   runs.
-//! - A default of bundling: single-file compilation is the default, because
-//!   it is what a caller who says nothing gets.
+//! - A mode that means nothing: every variant names a build the builder runs.
+//! - A default of bundling: single-file compilation is the default, because it
+//!   is what a caller who says nothing gets.
 //! - An implicit fallback: esbuild is a mode, never a rescue.
 
 /// The build a bundle runs.

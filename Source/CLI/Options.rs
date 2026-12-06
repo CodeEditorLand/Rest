@@ -15,8 +15,8 @@
 //! ## What it refuses
 //!
 //! - A second parse of the process arguments.
-//! - A space-separated exclude list: the flag is documented as
-//!   comma-separated and is read that way.
+//! - A space-separated exclude list: the flag is documented as comma-separated
+//!   and is read that way.
 //! - A borrowed value: every field is owned, so the options outlive the
 //!   matches.
 

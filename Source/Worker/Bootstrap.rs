@@ -17,8 +17,8 @@
 //!
 //! - A second polyfill set: `Module` and `Classic` each have one, and the
 //!   shared handshake reuses the classic set.
-//! - An entry outside the worker: the entry is imported or `importScripts`ed
-//!   by name, never inlined.
+//! - An entry outside the worker: the entry is imported or `importScripts`ed by
+//!   name, never inlined.
 //! - A silent kind: the match has one arm per kind.
 //!
 //! Implementation detail: `Module`, `Classic`, `Shared`, `ModulePolyfill`
@@ -108,6 +108,7 @@ fn ModulePolyfill() -> String {
         self.MessageChannel = class MessageChannel {
             constructor() {
                 this.port1 = new MessagePort();
+
                 this.port2 = new MessagePort();
             }
         };
@@ -117,6 +118,7 @@ fn ModulePolyfill() -> String {
         self.MessagePort = class MessagePort {
             constructor() {
                 this.onmessage = null;
+
                 this.onmessageerror = null;
             }
 
@@ -128,6 +130,7 @@ fn ModulePolyfill() -> String {
         };
     }
 })();
+
 "#
 	.to_string()
 }
@@ -140,6 +143,7 @@ fn ClassicPolyfill() -> String {
         self.globalThis = self;
     }
 })();
+
 "#
 	.to_string()
 }

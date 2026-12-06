@@ -15,8 +15,8 @@
 //! ## What it refuses
 //!
 //! - A key built at run time: only a string literal is a key.
-//! - A duplicate key with a second value: the first default wins, so the
-//!   map is stable across a reordered source.
+//! - A duplicate key with a second value: the first default wins, so the map is
+//!   stable across a reordered source.
 //! - A failed regex: the two patterns are constants of this module, so a
 //!   compile failure is a panic at the call, not a silent empty map.
 //!

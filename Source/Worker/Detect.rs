@@ -31,6 +31,7 @@ use crate::{Configuration, Worker::Info};
 /// Every worker below the root, with the facts a compile needs.
 pub fn Fn(
 	Root:&Path,
+
 	Config:&Configuration::Worker::Struct,
 ) -> Vec<Info::Struct> {
 	match Config.Enabled {
@@ -139,10 +140,7 @@ fn Describe(Path:&Path, Config:&Configuration::Worker::Struct) -> Info::Struct {
 
 	let mut Info = Info::Struct::Fn(Path.to_string_lossy().as_ref(), Kind);
 
-	Info.Name = Info
-		.Name
-		.replace(".worker", "")
-		.replace("-worker", "");
+	Info.Name = Info.Name.replace(".worker", "").replace("-worker", "");
 
 	Info.Shared = Shared;
 
@@ -172,60 +170,66 @@ fn Imports(Path:&Path) -> Vec<String> {
 		let Trimmed = Line.trim();
 
 		match Trimmed.starts_with("import ") {
-			true => match Trimmed.find("from") {
-				Some(At) => {
-					let Rest = &Trimmed[At + 4..];
+			true => {
+				match Trimmed.find("from") {
+					Some(At) => {
+						let Rest = &Trimmed[At + 4..];
 
-					match Rest.find('"') {
-						Some(Open) => {
-							match Rest[Open + 1..].find('"') {
-								Some(Close) => {
-									Dependencies.push(
-										Rest[Open + 1..Open + 1 + Close]
-											.to_string(),
-									);
-								},
+						match Rest.find('"') {
+							Some(Open) => {
+								match Rest[Open + 1..].find('"') {
+									Some(Close) => {
+										Dependencies.push(
+											Rest[Open + 1..Open + 1 + Close]
+												.to_string(),
+										);
+									},
 
-								None => {},
-							}
-						},
+									None => {},
+								}
+							},
 
-						None => {},
-					}
-				},
+							None => {},
+						}
+					},
 
-				None => {},
+					None => {},
+				}
 			},
 
 			false => {},
 		}
 
 		match Trimmed.starts_with("importScripts(") {
-			true => match Trimmed.find('(') {
-				Some(Open) => match Trimmed[Open + 1..].find(')') {
-					Some(Close) => {
-						for Each in Trimmed[Open + 1..Open + 1 + Close]
-							.split(',')
-						{
-							let Each = Each
-								.trim()
-								.trim_matches('"')
-								.trim_matches('\'');
+			true => {
+				match Trimmed.find('(') {
+					Some(Open) => {
+						match Trimmed[Open + 1..].find(')') {
+							Some(Close) => {
+								for Each in Trimmed[Open + 1..Open + 1 + Close]
+									.split(',')
+								{
+									let Each = Each
+										.trim()
+										.trim_matches('"')
+										.trim_matches('\'');
 
-							match Each.is_empty() {
-								true => {},
+									match Each.is_empty() {
+										true => {},
 
-								false => {
-									Dependencies.push(Each.to_string());
-								},
-							}
+										false => {
+											Dependencies.push(Each.to_string());
+										},
+									}
+								}
+							},
+
+							None => {},
 						}
 					},
 
 					None => {},
-				},
-
-				None => {},
+				}
 			},
 
 			false => {},

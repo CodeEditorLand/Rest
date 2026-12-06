@@ -16,10 +16,10 @@
 //!
 //! - A declaration file: `.d.ts` files describe types and produce no
 //!   JavaScript, so they are skipped.
-//! - A failed file that stops the build: a read or compile error is
-//!   reported and counted, and the remaining files still run.
-//! - A second summary site: the totals come from the compiler's own
-//!   `Metric`, so a file that failed is counted once.
+//! - A failed file that stops the build: a read or compile error is reported
+//!   and counted, and the remaining files still run.
+//! - A second summary site: the totals come from the compiler's own `Metric`,
+//!   so a file that failed is counted once.
 //!
 //! Implementation detail: the file list is collected before the loop so the
 //! count can be printed before the work starts.
@@ -36,6 +36,7 @@ use crate::{
 /// Compile every matching file below the entry root.
 pub async fn Fn(
 	Options:Configuration::Compile::Struct,
+
 	_Parallel:bool,
 ) -> anyhow::Result<()> {
 	let _ = tracing_subscriber::fmt::try_init();
@@ -48,9 +49,8 @@ pub async fn Fn(
 		},
 	};
 
-	let Compiler = std::sync::Arc::new(Compiler::Struct::Fn(
-		Options.Config.clone(),
-	));
+	let Compiler =
+		std::sync::Arc::new(Compiler::Struct::Fn(Options.Config.clone()));
 
 	let Output = Options.Output.clone();
 
@@ -128,7 +128,9 @@ pub async fn Fn(
 
 		Metric::Struct {
 			Count:Outlook.Count,
+
 			Elapsed:Outlook.Elapsed,
+
 			Error:Outlook.Error,
 		}
 	};

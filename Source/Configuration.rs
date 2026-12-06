@@ -19,18 +19,27 @@
 //! - A second spelling of one option set.
 //! - An untyped string where an enum belongs: `ModuleFormat` is the only
 //!   spelling of a module format the compiler accepts.
-//! - A default hidden in the consumer: every default lives in `Default`
-//!   beside the struct that owns the field.
+//! - A default hidden in the consumer: every default lives in `Default` beside
+//!   the struct that owns the field.
 //!
 //! Schema index: `Configuration` declares the option shapes of the crate.
 
 pub mod Bundle;
+
 pub mod Compile;
+
 pub mod Compiler;
+
 pub mod Generate;
+
 pub mod ModuleFormat;
+
 pub mod NLS;
+
 pub mod Parse;
+
 pub mod PrivateField;
+
 pub mod Transform;
+
 pub mod Worker;

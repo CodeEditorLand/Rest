@@ -14,8 +14,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A global: the totals belong to one compiler, so two builds in one
-//!   process cannot mix their numbers.
+//! - A global: the totals belong to one compiler, so two builds in one process
+//!   cannot mix their numbers.
 //! - A computed rate: the fields are the raw totals; a rate is a rendering
 //!   decision for the reporter.
 
