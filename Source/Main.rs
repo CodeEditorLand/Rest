@@ -1,15 +1,58 @@
-//! Rest main entry point.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match,
+	// House style: a decision is a `match` with named arms, never an
+	// `if let`, `matches!` or `?` shortcut.
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark
+)]
+
+//! # Rest: the binary entry point
 //!
-//! Initialises telemetry and starts the CLI command dispatch loop.
+//! ## What this is
+//!
+//! The only executable target. It brings up the shared telemetry pipe and
+//! hands the process to `CLI::Dispatch`, which is the one dispatcher.
+//!
+//! ## Why it exists
+//!
+//! The binary holds no table of its own: parsing and dispatch live beside
+//! the verbs they name, so this file cannot drift from the command surface.
+//!
+//! ## What it refuses
+//!
+//! - A second dispatcher: every verb is matched in `CLI::Dispatch::Fn`.
+//! - A silent failure: an error is printed to standard error and the
+//!   process exits non-zero.
+//! - A swallowed exit code: the dispatch result decides the status.
+
+use Library::CLI;
 
 #[tokio::main]
 async fn main() {
-	// [Boot] [Telemetry] Bring up shared dual-pipe (PostHog + OTLP). No-op
-	// in release builds and when `Capture=false`.
+	// [Boot] [Telemetry] Bring up the shared dual-pipe (PostHog + OTLP).
+	// A no-op in release builds and when `Capture=false`.
 	CommonLibrary::Telemetry::Initialize::Fn(
-		CommonLibrary::Telemetry::Tier::Tier::Rest,
+		CommonLibrary::Telemetry::Tier::Enum::Rest,
 	)
 	.await;
 
-	(Library::Struct::Binary::Command::Struct::Fn().Fn)().await
+	match CLI::Dispatch::Fn().await {
+		Ok(()) => {},
+
+		Err(Cause) => {
+			eprintln!("Error: {}", Cause);
+
+			std::process::exit(1);
+		},
+	}
 }

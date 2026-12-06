@@ -1,3 +1,4 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
@@ -5,48 +6,48 @@
 	dead_code,
 	unused_imports,
 	unused_variables,
-	unused_assignments
+	unused_assignments,
+	clippy::single_match,
+	// House style: a decision is a `match` with named arms, never an
+	// `if let`, `matches!` or `?` shortcut. These lints contradict that
+	// rule, so they are off crate-wide rather than per site.
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark
 )]
 
-//! # Rest: JavaScript Bundler for VS Code Platform Code
+//! # Rest: the JavaScript compiler on OXC
 //!
-//! Rest compiles VS Code's TypeScript and JavaScript source into optimized
-//! bundles that Cocoon can load at runtime. Uses OXC (Oxidation Compiler)
-//! for native-speed parsing, transformation, and minification.
+//! ## What this is
 //!
-//! ## Architecture
+//! `Rest` compiles VS Code's TypeScript and JavaScript source into the
+//! modules Cocoon loads at run time. Parsing, transformation and code
+//! generation are native OXC calls; no Node process sits in the pipeline.
 //!
-//! See the [architecture documentation](https://github.com/editor-land/CodeEditorLand/blob/main/Documentation/GitHub/Architecture.md)
-//! for the full architectural overview.
+//! ## Why it exists
 //!
-//! ## What Rest Produces
+//! The Element chain hands Rest a selected compilation root and a set of
+//! typed options, and Rest answers with compiled JavaScript plus the
+//! observations it made on the way. Keeping the pipeline in Rust means one
+//! process per build and one parse per file.
 //!
-//! VS Code's source code is a massive TypeScript/JavaScript codebase. Rest
-//! takes the platform code (workbench, services, platform layers) and bundles
-//! it into self-contained modules that the Cocoon extension host can
-//! `require()`.
+//! ## What it refuses
 //!
-//! The output lands in the `Output` Element, ready for production use.
+//! - A Node fallback: the default compiler is OXC. `Bundle::Esbuild` is an
+//!   explicit, separately selected escape hatch, never the path.
+//! - A second parse per file: `Compiler::Struct::Compile` parses once and
+//!   borrows the AST through transform and codegen.
+//! - A re-export: the path is the name, so a caller writes
+//!   `Configuration::Parse::Fn` instead of importing a facade.
 //!
-//! ## Why Not Webpack or Esbuild
-//!
-//! Rest uses OXC because it runs at native speed as a Rust library. No Node.js
-//! process is needed for bundling; the entire build pipeline stays in Rust.
-//!
-//! ## Modules
-//!
-//! - [`Fn`]: Core bundling functions and OXC integration
-//! - [`Struct`]: Configuration structures and CLI command definitions
-//!
-//! ## Binary target
-//!
-//! The `Rest` binary (`Source/Main.rs`) brings up dual-pipe telemetry and
-//! dispatches the CLI through `Struct::Binary::Command`. This library
-//! deliberately exposes no `main` - command dispatch belongs to the binary
-//! target, so the two targets cannot drift apart.
+//! Schema index: `Library` declares the bounded contexts of the crate.
 
-/// Core bundling functions and OXC integration.
-pub mod Fn;
-
-/// Configuration structures and CLI command definitions.
-pub mod Struct;
+pub mod Build;
+pub mod Bundle;
+pub mod CLI;
+pub mod Compiler;
+pub mod Configuration;
+pub mod NLS;
+pub mod PrivateField;
+pub mod Worker;

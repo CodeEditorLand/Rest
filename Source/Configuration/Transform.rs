@@ -1,0 +1,91 @@
+//! # Configuration::Transform: the transformer options
+//!
+//! ## What this is
+//!
+//! What the OXC transformer is told: the target, the module format, whether
+//! decorator metadata is emitted, the class-field form, JSX, tree shaking
+//! and minification.
+//!
+//! ## Why it exists
+//!
+//! The transformer reads the target and the class-field form, and both are
+//! also compiler options. Deriving them here means the one place that
+//! knows the mapping is beside the struct, and `Compile` only overrides the
+//! class-field form when the caller asked for the other one.
+//!
+//! ## What it refuses
+//!
+//! - A second default: every field is copied from the compiler options.
+//! - An unknown target: `EnvironmentOptions::from_target` decides whether the
+//!   target resolves, and the transformer reports one it cannot.
+//! - A hidden override: the class-field form is overridden in
+//!   `Compiler::Struct::Compile`, visibly, per call.
+
+use crate::Configuration::Compiler;
+
+/// The transformer options.
+#[derive(Debug, Clone)]
+pub struct Struct {
+	/// Target ECMAScript version.
+	pub Target:String,
+
+	/// Module format (`commonjs`, `esmodule`).
+	pub ModuleFormat:String,
+
+	/// Emit decorator metadata.
+	pub EmitDecoratorsMetadata:bool,
+
+	/// Use `defineForClassFields` (VS Code: false).
+	pub UseDefineForClassFields:bool,
+
+	/// Accept JSX syntax.
+	pub JSX:bool,
+
+	/// Remove unused code.
+	pub TreeShaking:bool,
+
+	/// Minify the generated output.
+	pub Minify:bool,
+}
+
+impl Default for Struct {
+	fn default() -> Self {
+		Self {
+			Target:"es2024".to_string(),
+
+			ModuleFormat:"commonjs".to_string(),
+
+			EmitDecoratorsMetadata:true,
+
+			UseDefineForClassFields:false,
+
+			JSX:false,
+
+			TreeShaking:false,
+
+			Minify:false,
+		}
+	}
+}
+
+impl Struct {
+	/// Derive the transformer options from the compiler options.
+	pub fn Fn(Config:&Compiler::Struct) -> Self {
+		Self {
+			Target:Config.Target.clone(),
+
+			ModuleFormat:Config.Format(),
+
+			EmitDecoratorsMetadata:Config.EmitDecoratorsMetadata,
+
+			// VS Code compatibility: the assignment form by default.
+			UseDefineForClassFields:false,
+
+			JSX:Config.JSX(),
+
+			TreeShaking:Config.TreeShaking,
+
+			Minify:Config.Minify,
+		}
+	}
+}

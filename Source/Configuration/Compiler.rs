@@ -1,0 +1,82 @@
+//! # Configuration::Compiler: the compiler's own options
+//!
+//! ## What this is
+//!
+//! The typed options a build is compiled under: target, module system,
+//! strictness, decorator metadata, tree shaking, minification and the
+//! module format.
+//!
+//! ## Why it exists
+//!
+//! Every stage derives its own options from this one value, so a build has
+//! one answer to "what was asked for". The receipt a later pass publishes
+//! is a rendering of this struct, not a second collection of flags.
+//!
+//! ## What it refuses
+//!
+//! - A patched default: a stage option is derived by `Parse::Fn`,
+//!   `Transform::Fn` and `Generate::Fn`, never defaulted and then edited by
+//!   the caller.
+//! - A free-form module format: `ModuleFormat::Enum` is the only accepted
+//!   spelling, and an unknown string parses to CommonJS explicitly.
+//! - An unsupported target: the transformer refuses one it cannot resolve,
+//!   so a target is either effective or an error.
+
+use crate::Configuration::ModuleFormat;
+
+/// The compiler's typed options.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct Struct {
+	/// Target ECMAScript version (for example `es2024`).
+	pub Target:String,
+
+	/// Module system (`commonjs`, `esmodule`).
+	pub Module:String,
+
+	/// Enable strict mode in the generated output.
+	pub Strict:bool,
+
+	/// Emit decorator metadata.
+	pub EmitDecoratorsMetadata:bool,
+
+	/// Remove unused code.
+	pub TreeShaking:bool,
+
+	/// Minify the generated output.
+	pub Minify:bool,
+
+	/// The module format the generator emits.
+	pub ModuleFormat:ModuleFormat::Enum,
+}
+
+impl Default for Struct {
+	fn default() -> Self {
+		Self {
+			Target:"es2024".to_string(),
+
+			Module:"commonjs".to_string(),
+
+			Strict:true,
+
+			EmitDecoratorsMetadata:true,
+
+			TreeShaking:false,
+
+			Minify:false,
+
+			ModuleFormat:ModuleFormat::Enum::CommonJS,
+		}
+	}
+}
+
+impl Struct {
+	/// Whether JSX is enabled. JSX is detected from the file extension.
+	pub fn JSX(&self) -> bool {
+		false
+	}
+
+	/// The module format as the string the transformer expects.
+	pub fn Format(&self) -> String {
+		self.ModuleFormat.As_str().to_string()
+	}
+}

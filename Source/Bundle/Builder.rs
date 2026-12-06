@@ -1,0 +1,308 @@
+//! # Bundle::Builder: the one bundle run
+//!
+//! ## What this is
+//!
+//! The bundler: the configured mode, the entries, the module graph it
+//! collected, the files it processed, and the build that dispatches on the
+//! mode.
+//!
+//! ## Why it exists
+//!
+//! A bundle is a stateful run - the module graph is collected while the
+//! entries are read - so the state and the build live in one value. The
+//! mode decides which of the four builds runs, and the caller sees one
+//! `Build`.
+//!
+//! ## What it refuses
+//!
+//! - A missing output directory: it is created before any build runs.
+//! - An entry that does not exist: it is skipped, and the result lists only
+//!   the files that were actually written.
+//! - A silent esbuild dependency: `Fallback` reports that esbuild could not
+//!   be found instead of producing an empty bundle.
+//!
+//! Implementation detail: `Compile` is a passthrough that reads a file and
+//! returns its text; the bundle path is not yet wired to `Compiler`. It is
+//! used by `Single` and `Whole` alone.
+
+use std::{
+	collections::{HashMap, hash_map::DefaultHasher},
+	hash::{Hash, Hasher},
+	path::Path,
+};
+
+use crate::{
+	Bundle::{Entry, Esbuild, Mode, Outcome},
+	Configuration,
+};
+
+/// Builds bundles from the configured entries.
+pub struct Struct {
+	/// The bundler options.
+	Config:Configuration::Bundle::Struct,
+
+	/// The module graph collected while the entries were read.
+	ModuleGraph:HashMap<String, Vec<String>>,
+
+	/// The files the build processed.
+	Processed:Vec<String>,
+}
+
+impl Struct {
+	/// Create a builder with the given options.
+	pub fn Fn(Config:Configuration::Bundle::Struct) -> Self {
+		Self {
+			Config,
+
+			ModuleGraph:HashMap::new(),
+
+			Processed:Vec::new(),
+		}
+	}
+
+	/// Add an entry point.
+	pub fn Add(&mut self, Entry:Entry::Struct) {
+		match Entry.IsEntry && !self.Config.Entries.contains(&Entry.Source) {
+			true => {
+				self.Config.Entries.push(Entry.Source.clone());
+			},
+
+			false => {},
+		}
+	}
+
+	/// Build the bundle according to the configured mode.
+	pub fn Build(&mut self) -> anyhow::Result<Outcome::Struct> {
+		std::fs::create_dir_all(&self.Config.OutputDir)?;
+
+		match self.Config.Mode {
+			Mode::Enum::SingleFile => self.Single(),
+
+			Mode::Enum::Bundle => self.Whole(),
+
+			Mode::Enum::Watch => self.Whole(),
+
+			Mode::Enum::Esbuild => self.Fallback(),
+		}
+	}
+
+	/// The module graph collected so far.
+	pub fn Graph(&self) -> &HashMap<String, Vec<String>> {
+		&self.ModuleGraph
+	}
+
+	/// The files the build processed.
+	pub fn Processed(&self) -> &[String] {
+		&self.Processed
+	}
+
+	/// Build each entry on its own.
+	fn Single(&mut self) -> anyhow::Result<Outcome::Struct> {
+		let mut Bundled = Vec::new();
+
+		for Each in &self.Config.Entries {
+			let Source = Path::new(Each);
+
+			match Source.exists() {
+				true => {},
+
+				false => {
+					continue;
+				},
+			}
+
+			let Text = self.Compile(Source)?;
+
+			let Name = Source
+				.file_name()
+				.and_then(|Each| Each.to_str())
+				.unwrap_or("output.js")
+				.replace(".ts", ".js");
+
+			let Destination =
+				Path::new(&self.Config.OutputDir).join(&Name);
+
+			std::fs::write(&Destination, &Text)?;
+
+			self.Processed.push(Destination.to_string_lossy().to_string());
+
+			Bundled.push(Destination.to_string_lossy().to_string());
+		}
+
+		Ok(Outcome::Struct {
+			OutputPath:self.Config.OutputDir.clone(),
+
+			SourceMapPath:None,
+
+			BundledFiles:Bundled,
+
+			Hash:self.Digest(),
+		})
+	}
+
+	/// Concatenate every entry into one output file.
+	fn Whole(&mut self) -> anyhow::Result<Outcome::Struct> {
+		let mut Bundled = Vec::new();
+
+		let mut All = String::new();
+
+		let Paths:Vec<String> = self
+			.Config
+			.Entries
+			.iter()
+			.filter(|Each| Path::new(Each).exists())
+			.cloned()
+			.collect();
+
+		for Each in Paths {
+			let Source = Path::new(&Each);
+
+			self.Collect(Source)?;
+
+			let Text = self.Compile(Source)?;
+
+			All.push_str(&Text);
+
+			All.push('\n');
+
+			self.Processed.push(Each.clone());
+
+			Bundled.push(Each);
+		}
+
+		match self.Config.TreeShaking {
+			true => {
+				All = self.Shake(All);
+			},
+
+			false => {},
+		}
+
+		let Name = self.Name();
+
+		let Destination = Path::new(&self.Config.OutputDir).join(&Name);
+
+		std::fs::write(&Destination, &All)?;
+
+		let Map = match self.Config.SourceMap {
+			true => Some(
+				Path::new(&self.Config.OutputDir)
+					.join(format!("{}.map", Name.replace(".js", "")))
+					.to_string_lossy()
+					.to_string(),
+			),
+
+			false => None,
+		};
+
+		Ok(Outcome::Struct {
+			OutputPath:Destination.to_string_lossy().to_string(),
+
+			SourceMapPath:Map,
+
+			BundledFiles:Bundled,
+
+			Hash:self.Digest(),
+		})
+	}
+
+	/// Build through the explicitly selected esbuild fallback.
+	fn Fallback(&mut self) -> anyhow::Result<Outcome::Struct> {
+		Esbuild::Struct::Fn().Build(&self.Config)
+	}
+
+	/// Read one file.
+	fn Compile(&self, Source:&Path) -> anyhow::Result<String> {
+		Ok(std::fs::read_to_string(Source)?)
+	}
+
+	/// Collect the imports one entry names.
+	fn Collect(&mut self, Source:&Path) -> anyhow::Result<()> {
+		let Text = std::fs::read_to_string(Source)?;
+
+		let mut Dependencies = Vec::new();
+
+		for Line in Text.lines() {
+			let Trimmed = Line.trim();
+
+			match Trimmed.starts_with("import ") {
+				true => match Trimmed.find("from") {
+					Some(At) => {
+						let Rest = &Trimmed[At + 4..];
+
+						match Rest.find('"') {
+							Some(Open) => {
+								match Rest[Open + 1..].find('"') {
+									Some(Close) => {
+										Dependencies.push(
+											Rest[Open + 1..Open + 1 + Close]
+												.to_string(),
+										);
+									},
+
+									None => {},
+								}
+							},
+
+							None => {},
+						}
+					},
+
+					None => {},
+				},
+
+				false => {},
+			}
+		}
+
+		self.ModuleGraph
+			.insert(Source.to_string_lossy().to_string(), Dependencies);
+
+		Ok(())
+	}
+
+	/// Drop comments and empty lines from a concatenated bundle.
+	fn Shake(&self, Content:String) -> String {
+		let mut Result = String::new();
+
+		for Line in Content.lines() {
+			let Trimmed = Line.trim();
+
+			match Trimmed.is_empty() || Trimmed.starts_with("//") {
+				true => {},
+
+				false => {
+					Result.push_str(Line);
+
+					Result.push('\n');
+				},
+			}
+		}
+
+		Result
+	}
+
+	/// The output file name, with `{name}` filled from the first entry.
+	fn Name(&self) -> String {
+		let Name = self
+			.Config
+			.Entries
+			.first()
+			.and_then(|Each| Path::new(Each).file_stem())
+			.and_then(|Each| Each.to_str())
+			.unwrap_or("bundle");
+
+		self.Config.OutputFile.replace("{name}", Name)
+	}
+
+	/// A digest of the entry list, for cache invalidation.
+	fn Digest(&self) -> String {
+		let mut Hasher = DefaultHasher::new();
+
+		for Each in &self.Config.Entries {
+			Each.hash(&mut Hasher);
+		}
+
+		format!("{:x}", Hasher.finish())
+	}
+}

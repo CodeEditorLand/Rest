@@ -1,0 +1,127 @@
+//! # Compiler::Transform: TypeScript AST to JavaScript AST
+//!
+//! ## What this is
+//!
+//! The one transform pass: semantic analysis, then OXC's transformer with
+//! the TypeScript, JSX, environment and class-field options the compiler
+//! asked for.
+//!
+//! ## Why it exists
+//!
+//! OXC 0.133 needs a `Scoping` built from the program before the
+//! transformer can rewrite it, and the transformer borrows the same
+//! allocator as the parser. Both facts are stated once, here, instead of in
+//! every caller.
+//!
+//! ## What it refuses
+//!
+//! - A transform without semantics: `build_with_scoping` needs the symbol
+//!   table, so the semantic build is not optional.
+//! - A silently dropped error: semantic and transform errors are returned
+//!   as strings, never logged and discarded.
+//! - A second transform: one pass per revision, which is what the pipeline
+//!   calls.
+//!
+//! Implementation detail: the option assembly below is the OXC 0.133 shape
+//! of `TransformOptions`; it exists only inside `Fn`.
+
+use std::path::Path;
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Program;
+use oxc_semantic::SemanticBuilder;
+use oxc_span::SourceType;
+use oxc_transformer::{
+	CompilerAssumptions,
+	EnvironmentOptions,
+	JsxOptions,
+	JsxRuntime,
+	TransformOptions,
+	Transformer,
+	TypeScriptOptions,
+};
+
+use crate::Configuration;
+
+/// Transform a parsed program in place.
+pub fn Fn<'a>(
+	Allocator:&'a Allocator,
+	Program:&mut Program<'a>,
+	SourcePath:&str,
+	_SourceType:SourceType,
+	Config:&Configuration::Transform::Struct,
+) -> Result<(), Vec<String>> {
+	let Semantic = SemanticBuilder::new().build(Program);
+
+	match Semantic.errors.is_empty() {
+		true => {},
+
+		false => {
+			let Errors:Vec<String> = Semantic
+				.errors
+				.iter()
+				.map(|Each| Each.to_string())
+				.collect();
+
+			return Err(Errors);
+		},
+	}
+
+	// OXC 0.133 collapsed the separate symbol table and scope tree into one
+	// `Scoping`, and `build_with_scoping` is the transformer entry point
+	// that takes it.
+	let Scoping = Semantic.semantic.into_scoping();
+
+	let mut TypeScript = TypeScriptOptions::default();
+
+	// Preserve every value export: a module with runtime code must still
+	// emit JavaScript.
+	TypeScript.only_remove_type_imports = true;
+
+	let JSX = match Config.JSX {
+		true => JsxOptions {
+			runtime:JsxRuntime::Automatic,
+			..JsxOptions::default()
+		},
+
+		false => JsxOptions {
+			runtime:JsxRuntime::Classic,
+			..JsxOptions::default()
+		},
+	};
+
+	let Environment = EnvironmentOptions::from_target(&Config.Target).unwrap_or_default();
+
+	// `use_define_for_class_fields` false means loose mode, which OXC
+	// spells as `set_public_class_fields = true`.
+	let mut Assumptions = CompilerAssumptions::default();
+
+	Assumptions.set_public_class_fields = !Config.UseDefineForClassFields;
+
+	let Options = TransformOptions {
+		typescript:TypeScript,
+
+		jsx:JSX,
+
+		env:Environment,
+
+		assumptions:Assumptions,
+		..TransformOptions::default()
+	};
+
+	let Transformer =
+		Transformer::new(Allocator, Path::new(SourcePath), &Options);
+
+	let Built = Transformer.build_with_scoping(Scoping, Program);
+
+	match Built.errors.is_empty() {
+		true => Ok(()),
+
+		false => {
+			let Errors:Vec<String> =
+				Built.errors.iter().map(|Each| Each.to_string()).collect();
+
+			Err(Errors)
+		},
+	}
+}
