@@ -32,7 +32,7 @@ pub fn Fn() -> ArgMatches {
 			Command::new("compile")
 				.about("Compile TypeScript sources with OXC")
 				.arg(
-					Argument::new("Input")
+					Arg::new("Input")
 						.short('i')
 						.long("input")
 						.value_name("INPUT")
@@ -40,7 +40,7 @@ pub fn Fn() -> ArgMatches {
 						.help("Input directory containing TypeScript files"),
 				)
 				.arg(
-					Argument::new("Output")
+					Arg::new("Output")
 						.short('o')
 						.long("output")
 						.value_name("OUTPUT")
@@ -48,7 +48,7 @@ pub fn Fn() -> ArgMatches {
 						.help("Output directory for compiled JavaScript files"),
 				)
 				.arg(
-					Argument::new("Target")
+					Arg::new("Target")
 						.long("target")
 						.value_name("TARGET")
 						.required(false)
@@ -56,7 +56,7 @@ pub fn Fn() -> ArgMatches {
 						.help("ECMAScript target (for example es2024)"),
 				)
 				.arg(
-					Argument::new("Module")
+					Arg::new("Module")
 						.long("module")
 						.value_name("MODULE")
 						.required(false)
@@ -64,21 +64,21 @@ pub fn Fn() -> ArgMatches {
 						.help("Module system (commonjs, esmodule)"),
 				)
 				.arg(
-					Argument::new("SourceMaps")
+					Arg::new("SourceMaps")
 						.long("source-maps")
 						.action(SetTrue)
 						.required(false)
 						.help("Enable source maps"),
 				)
 				.arg(
-					Argument::new("UseDefineForClassFields")
+					Arg::new("UseDefineForClassFields")
 						.long("use-define-for-class-fields")
 						.action(SetTrue)
 						.required(false)
 						.help("Use defineForClassFields (VS Code: false)"),
 				)
 				.arg(
-					Argument::new("Parallel")
+					Arg::new("Parallel")
 						.short('P')
 						.long("Parallel")
 						.action(SetTrue)
@@ -86,7 +86,7 @@ pub fn Fn() -> ArgMatches {
 						.help("Parallel compilation ⏩"),
 				)
 				.arg(
-					Argument::new("Exclude")
+					Arg::new("Exclude")
 						.short('E')
 						.long("Exclude")
 						.value_name("EXCLUDE")
@@ -96,7 +96,7 @@ pub fn Fn() -> ArgMatches {
 				),
 		)
 		.arg(
-			Argument::new("Exclude")
+			Arg::new("Exclude")
 				.short('E')
 				.long("Exclude")
 				.value_name("EXCLUDE")
@@ -105,7 +105,7 @@ pub fn Fn() -> ArgMatches {
 				.help("Exclude 🚫"),
 		)
 		.arg(
-			Argument::new("Parallel")
+			Arg::new("Parallel")
 				.short('P')
 				.long("Parallel")
 				.action(SetTrue)
@@ -113,7 +113,7 @@ pub fn Fn() -> ArgMatches {
 				.help("Parallel ⏩"),
 		)
 		.arg(
-			Argument::new("Pattern")
+			Arg::new("Pattern")
 				.long("Pattern")
 				.value_name("PATTERN")
 				.required(false)
@@ -121,7 +121,7 @@ pub fn Fn() -> ArgMatches {
 				.help("Pattern 🔍"),
 		)
 		.arg(
-			Argument::new("Root")
+			Arg::new("Root")
 				.short('R')
 				.long("Root")
 				.value_name("ROOT")

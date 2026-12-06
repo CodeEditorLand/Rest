@@ -90,7 +90,7 @@ pub fn Fn<'a>(
 		},
 	};
 
-	let Environment = EnvironmentOptions::from_target(&Config.Target).unwrap_or_default();
+	let Environment = EnvOptions::from_target(&Config.Target).unwrap_or_default();
 
 	// `use_define_for_class_fields` false means loose mode, which OXC
 	// spells as `set_public_class_fields = true`.
