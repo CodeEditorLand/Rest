@@ -20,7 +20,7 @@
 //! - A default subcommand: the absence of a verb is the walk, and that
 //!   branch is explicit in `Dispatch`.
 
-use clap::{Argument, ArgAction::SetTrue, ArgMatches, Command};
+use clap::{Arg, ArgAction::SetTrue, ArgMatches, Command};
 
 /// Parse the process arguments once.
 pub fn Fn() -> ArgMatches {

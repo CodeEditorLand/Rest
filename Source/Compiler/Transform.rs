@@ -33,7 +33,7 @@ use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 use oxc_transformer::{
 	CompilerAssumptions,
-	EnvironmentOptions,
+	EnvOptions,
 	JsxOptions,
 	JsxRuntime,
 	TransformOptions,
