@@ -8,7 +8,7 @@
 //!
 //! ## Why it exists
 //!
-//! The ARRT tree is only as good as the paths it exposes. These probes call
+//! The tree is only as good as the paths it exposes. These probes call
 //! the same leaves a consumer calls, so a renamed or mis-declared module
 //! fails here rather than in a downstream Element.
 //!
