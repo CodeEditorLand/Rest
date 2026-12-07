@@ -91,10 +91,6 @@ graph LR
 - `Rest`'s compilation backend is `OXC` (the Oxidation Compiler): a
   `Rust`-native `TypeScript` 5.x parser, AST transformer, and code generator.
     - It runs at native speed with no `Node.js` process in the hot path.
-- The `SWC/` handler module is a historical name retained for its call sites.
-    - Internally it now runs on the same `OXC`-backed compiler
-      (`Source/Fn/SWC/Compile.rs`), so both module names converge on one
-      implementation.
 - An optional `ESBuild` wrapper (`Source/Fn/Bundle/ESBuild.rs`) shells out to
   the `esbuild` CLI, if present on the system.
     - It covers bundling scenarios `OXC` alone does not cover: AMD output and
@@ -110,8 +106,8 @@ graph LR
 `Rest` is engineered to:
 
 1. **Provide a Unified Compilation Pipeline** - Expose the `OXC`-backed
-   compilation pipeline (still named `OXC` and `SWC` at the module level) as a
-   `Rust` library and CLI with structured configuration and result types.
+   compilation pipeline as a `Rust` library and CLI with structured
+   configuration and result types.
 2. **Enable Fast `TypeScript` Transformation** - Leverage `OXC`'s parser,
    transformer, and codegen for `TypeScript` 5.x with decorator and JSX support
    at native speed.
@@ -139,14 +135,13 @@ graph TB
 
 | Feature                           | Description                                                                                                                                                                                                                                 | Source                                                      |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| **`OXC`-Backed Compilation**      | `OXC` (`Source/Fn/OXC/`) is the compiler that does the parsing, transformation, and code generation.                                                                                                                                        | `Source/Fn/OXC/`, `Source/Fn/SWC/`                          |
-| **`SWC` Compatibility**           | `SWC` (`Source/Fn/SWC/`) is a module retained for naming and call-site compatibility; its `Compile.rs` runs the same `OXC`-backed pipeline underneath rather than the `swc_core` crate.                                                     | `Source/Fn/SWC/Compile.rs`                                  |
+| **`OXC`-Backed Compilation**      | `OXC` (`Source/Fn/OXC/`) is the compiler that does the parsing, transformation, and code generation.                                                                                                                                        | `Source/Fn/OXC/`                                            |
 | **Type-Safe Configuration Layer** | Configuration and CLI-argument types defined in `Struct/` provide compile-time validation of the entire pipeline surface. Every entry point is schema-checked before it reaches production through `Rust`'s type system.                    | `Struct/`                                                   |
-| **Modular Function Architecture** | Build logic is decomposed into `Fn/` modules (`Build`, `Bundle`, `NLS`, `Worker`, `OXC`, `SWC`, `Transform`, `Binary`), each responsible for a single compilation domain. Modules are composable, testable, and independently maintainable. | `Fn/`                                                       |
+| **Modular Function Architecture** | Build logic is decomposed into `Fn/` modules (`Build`, `Bundle`, `NLS`, `Worker`, `OXC`, `Transform`, `Binary`), each responsible for a single compilation domain. Modules are composable, testable, and independently maintainable. | `Fn/`                                                       |
 | **`ESBuild` Bundling**            | Integration with `ESBuild` for fast production bundling with configurable build profiles.                                                                                                                                                   | `Source/Fn/Bundle/ESBuild.rs`, `Source/Fn/Bundle/Config.rs` |
 | **Native Language Service**       | NLS endpoints provide extraction, replacement, and bundling of native language strings for internationalization workflows.                                                                                                                  | `Source/Fn/NLS/`                                            |
 | **Compilation Workers**           | Dedicated worker lifecycle management with bootstrap, compilation, and capability detection for parallel compilation across multiple cores.                                                                                                 | `Source/Fn/Worker/`                                         |
-| **Watch Mode**                    | Both the `OXC` and `SWC` module namespaces support file-system watch mode for incremental recompilation on file changes.                                                                                                                    | `Source/Fn/OXC/Watch.rs`, `Source/Fn/SWC/Watch/`            |
+| **Watch Mode**                    | The `OXC` module namespace supports file-system watch mode for incremental recompilation on file changes.                                                                                                                                    | `Source/Fn/OXC/Watch.rs`                                    |
 
 ---
 
@@ -162,9 +157,9 @@ graph TB
 
 | Principle                 | Description                                                                                                                                                     | Key Components                                                                                  |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| **Function Modularity**   | Build logic is decomposed into focused `Fn/` modules, each responsible for a single compilation domain. Modules are composable and independently testable.      | `Fn/Build`, `Fn/Bundle`, `Fn/NLS`, `Fn/Worker`, `Fn/OXC`, `Fn/SWC`, `Fn/Transform`, `Fn/Binary` |
-| **Type Safety**           | Configuration and CLI-argument schemas live in `Struct/` for compile-time validation. Every entry point is schema-checked through `Rust`'s type system.         | `Struct/CompilerConfig`, `Struct/SWC`, `Struct/Binary`                                          |
-| **`OXC`-Backed Pipeline** | A single `OXC`-based compiler backs both the `OXC` and `SWC` module namespaces; `SWC` is retained for call-site compatibility, not a second compilation engine. | `Fn/OXC/Compiler`, `Fn/SWC/Compile`                                                             |
+| **Function Modularity**   | Build logic is decomposed into focused `Fn/` modules, each responsible for a single compilation domain. Modules are composable and independently testable.      | `Fn/Build`, `Fn/Bundle`, `Fn/NLS`, `Fn/Worker`, `Fn/OXC`, `Fn/Transform`, `Fn/Binary`          |
+| **Type Safety**           | Configuration and CLI-argument schemas live in `Struct/` for compile-time validation. Every entry point is schema-checked through `Rust`'s type system.         | `Struct/CompilerConfig`, `Struct/Binary`                                                        |
+| **`OXC`-Backed Pipeline** | A single `OXC`-based compiler backs the whole pipeline; there is no second compilation engine.                                                                  | `Fn/OXC/Compiler`                                                                               |
 | **Performance First**     | Native `Rust` compilation with zero-cost abstractions and parallel compilation via `rayon` for multi-core throughput - no `Node.js` process in the hot path.    | `Source/Library.rs`, `Source/Main.rs`, `Fn/Binary/Command/Parallel`                             |
 
 ---
@@ -180,8 +175,8 @@ graph LR
 
     subgraph REST["Rest - JS bundler / compilation pipeline (CLI + library)"]
         direction TB
-        HANDLERS["Fn/ - Build/Bundle/NLS/Worker/OXC/SWC/Transform/Binary"]:::handler
-        STRUCTS["Struct/ - CompilerConfig/SWC/Binary"]:::struct
+        HANDLERS["Fn/ - Build/Bundle/NLS/Worker/OXC/Transform/Binary"]:::handler
+        STRUCTS["Struct/ - CompilerConfig/Binary"]:::struct
         Entry["Library.rs - library entry"]:::rest
         BinaryEntry["Main.rs - binary entry"]:::rest
         Entry --> HANDLERS
@@ -225,7 +220,6 @@ graph TB
     ROOT --> FN["Fn/ modules"]
     ROOT --> STRUCT["Struct/ types"]
     FN --> OXC["OXC/"]
-    FN --> SWC["SWC/"]
     FN --> BUNDLE["Bundle/"]
     FN --> NLS["NLS/"]
     FN --> WORKER["Worker/"]
@@ -243,8 +237,6 @@ graph TB
 | OXC Codegen            | `Source/Fn/OXC/Codegen.rs`            | Code generation from transformed AST                     |
 | OXC Compile            | `Source/Fn/OXC/Compile.rs`            | Full `OXC` compilation pipeline                          |
 | OXC Watch              | `Source/Fn/OXC/Watch.rs`              | Watch mode for `OXC` compilation                         |
-| SWC Compiler           | `Source/Fn/SWC/Compile.rs`            | `SWC`-based compilation pipeline                         |
-| SWC Watch              | `Source/Fn/SWC/Watch.rs`              | Watch mode for `SWC` compilation                         |
 | Build Mode             | `Source/Fn/Build.rs`                  | Directory compilation handler                            |
 | Bundle Builder         | `Source/Fn/Bundle/Builder.rs`         | Bundle builder orchestration                             |
 | Bundle Config          | `Source/Fn/Bundle/Config.rs`          | Bundle configuration profiles                            |
@@ -258,7 +250,6 @@ graph TB
 | Transform PrivateField | `Source/Fn/Transform/PrivateField.rs` | Private field AST transforms                             |
 | Binary Commands        | `Source/Fn/Binary/Command/`           | CLI command handlers (Sequential, Parallel, Entry)       |
 | Compiler Config        | `Source/Struct/CompilerConfig.rs`     | Compiler configuration types                             |
-| SWC Types              | `Source/Struct/SWC.rs`                | `SWC`-related type definitions                           |
 | Binary Command Types   | `Source/Struct/Binary/Command/`       | CLI argument and option types                            |
 
 ---
@@ -272,7 +263,7 @@ graph TB
     SRC --> LIB["Library.rs / Main.rs / Binary.rs"]
     SRC --> FN["Fn/"]
     SRC --> STRUCT["Struct/"]
-    FN --> SUB["Build / Bundle / NLS / Worker / OXC / SWC / Transform / Binary"]
+    FN --> SUB["Build / Bundle / NLS / Worker / OXC / Transform / Binary"]
 ```
 
 ```text
@@ -307,11 +298,6 @@ Element/Rest/
 |   |   |   |-- Parser.rs       # OXC parser wrapper
 |   |   |   |-- Transformer.rs  # AST transformation
 |   |   |   |-- Watch.rs        # Watch mode
-|   |   |-- SWC/                # SWC compiler endpoints
-|   |   |   |-- mod.rs
-|   |   |   |-- Compile.rs      # SWC compilation
-|   |   |   |-- Watch/          # SWC watch mode
-|   |   |   |   |-- Compile.rs
 |   |   |-- Transform/          # AST transformation endpoints
 |   |   |   |-- mod.rs
 |   |   |   |-- PrivateField.rs # Private field transforms
@@ -325,7 +311,6 @@ Element/Rest/
 |   |-- Struct/                 # Data type definitions
 |   |   |-- mod.rs
 |   |   |-- CompilerConfig.rs   # Compiler configuration schema
-|   |   |-- SWC.rs              # SWC type definitions
 |   |   |-- Binary/             # Binary command types
 |   |   |   |-- mod.rs
 |   |   |   |-- Command.rs      # Command argument types
