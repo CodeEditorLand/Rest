@@ -45,147 +45,13 @@ use crate::{
 	Configuration,
 };
 
+pub mod Actual;
+
 pub mod Delivery;
 
-/// One rebuild of one changed file.
-///
-/// ## Why it exists
-///
-/// The loop's only external dependency is the build itself. Naming it as a
-/// trait lets a probe hand the loop a scripted outcome - a compile error, a
-/// build that cannot run - so the loop's handling of each is measured without
-/// a compiler, a source tree or a real watcher.
-trait Rebuild: Sync {
-	/// Rebuild one changed file and say what happened.
-	fn Fn(
-		&self,
-		Options:Configuration::Compile::Struct,
-	) -> impl std::future::Future<Output = Result<(), Failure>> + Send;
-}
+pub mod Loop;
 
-/// The rebuild the watcher really runs: the same build `compile` runs.
-struct Actual;
-
-impl Rebuild for Actual {
-	async fn Fn(
-		&self,
-		Options:Configuration::Compile::Struct,
-	) -> Result<(), Failure> {
-		// The per-file diagnostics come back in the failure, so the loop is
-		// the one place that decides how they are reported.
-		Run::Attempt(Options, false, |_| {}).await
-	}
-}
-
-/// The watch loop: one rebuild per write, until the consumer is gone or the
-/// build itself cannot run.
-///
-/// ## What it refuses
-///
-/// - A wait on a channel that cannot deliver: a failed delivery means the
-///   consumer has left, so the stop signal ends the loop instead of parking it
-///   on a queue nobody will read.
-/// - A dropped rebuild outcome: a diagnostic is reported and the loop keeps
-///   listening, while a build that cannot run is reported once and ends it.
-async fn Loop<Build: Rebuild>(
-	mut Receive:mpsc::UnboundedReceiver<notify::Result<notify::Event>>,
-
-	Stop:Arc<Notify>,
-
-	Options:Configuration::Compile::Struct,
-
-	Builder:&Build,
-) -> anyhow::Result<()> {
-	loop {
-		let Maybe = tokio::select! {
-			// A failed delivery is the consumer leaving: nothing is reading,
-			// so there is nothing left to watch for.
-			_ = Stop.notified() => break,
-
-			Maybe = Receive.recv() => Maybe,
-		};
-
-		match Maybe {
-			Some(Result) => {
-				match Result {
-					Ok(Event) => {
-						match Event.kind {
-							notify::EventKind::Modify(
-								notify::event::ModifyKind::Data(_),
-							) => {
-								for Path in Event.paths {
-									match Path
-										.extension()
-										.is_some_and(|Each| Each == "ts")
-									{
-										true => {
-											let Options =
-										Configuration::Compile::Struct {
-											Entry:vec![vec![
-												Path.to_string_lossy()
-													.to_string(),
-											]],
-											..Options.clone()
-										};
-
-											match Builder.Fn(Options).await {
-												// The source did not compile:
-												// the user is waiting for this
-												// answer, so it is reported and
-												// the loop keeps listening.
-												Err(Failure::Diagnostic(
-													All,
-												)) => {
-													for Each in All {
-														tracing::error!(
-															"Watch: {}",
-															Each
-														);
-													}
-												},
-
-												// The build itself cannot run.
-												// Every later write would fail
-												// the same way, so it is
-												// reported once and the loop
-												// ends instead of repeating it.
-												Err(Failure::Pipeline(
-													Cause,
-												)) => {
-													tracing::error!(
-														"Watch: rebuild could not run, stopping the watcher: {Cause}"
-													);
-
-													return Err(Cause);
-												},
-
-												Ok(()) => {},
-											}
-										},
-
-										false => {},
-									}
-								}
-							},
-
-							_ => {},
-						}
-					},
-
-					Err(Cause) => {
-						tracing::error!("Watch error: {:?}", Cause);
-					},
-				}
-			},
-
-			None => {
-				break;
-			},
-		}
-	}
-
-	Ok(())
-}
+pub mod Rebuild;
 
 /// The `watch` verb's work: recompile a single changed file whenever it is
 /// written.
@@ -211,7 +77,7 @@ pub async fn Fn(
 
 	Watcher.watch(Root.as_ref(), notify::RecursiveMode::Recursive)?;
 
-	Loop(Receive, Stop, Options, &Actual).await
+	Loop::Fn(Receive, Stop, Options, &Actual::Struct).await
 }
 
 #[cfg(test)]
@@ -272,7 +138,7 @@ mod Test {
 		Seen:Arc<Mutex<Vec<String>>>,
 	}
 
-	impl Rebuild for Broken {
+	impl Rebuild::Trait for Broken {
 		async fn Fn(
 			&self,
 			Options:crate::Configuration::Compile::Struct,
@@ -299,7 +165,7 @@ mod Test {
 	/// A rebuild that cannot run at all: there is nothing to compile against.
 	struct Unrunnable;
 
-	impl Rebuild for Unrunnable {
+	impl Rebuild::Trait for Unrunnable {
 		async fn Fn(
 			&self,
 			_Options:crate::Configuration::Compile::Struct,
@@ -338,11 +204,11 @@ mod Test {
 
 		let Ended = timeout(
 			Duration::from_secs(5),
-			Loop(
+			Loop::Fn(
 				Receive,
 				Stop.clone(),
 				crate::Configuration::Compile::Struct::default(),
-				&Actual,
+				&Actual::Struct,
 			),
 		)
 		.await
@@ -369,11 +235,11 @@ mod Test {
 
 		assert!(!Delivery.Lost(), "a delivered event was reported as lost");
 
-		let Running = tokio::spawn(Loop(
+		let Running = tokio::spawn(Loop::Fn(
 			Receive,
 			Stop.clone(),
 			crate::Configuration::Compile::Struct::default(),
-			&Actual,
+			&Actual::Struct,
 		));
 
 		timeout(Duration::from_millis(250), Running)
@@ -426,7 +292,7 @@ mod Test {
 			Duration::from_secs(5),
 			async {
 				tokio::join!(
-					Loop(
+					Loop::Fn(
 						Receive,
 						Stop.clone(),
 						crate::Configuration::Compile::Struct::default(),
@@ -486,7 +352,7 @@ mod Test {
 
 		let Outcome = timeout(
 			Duration::from_secs(5),
-			Loop(
+			Loop::Fn(
 				Receive,
 				Stop.clone(),
 				crate::Configuration::Compile::Struct::default(),
