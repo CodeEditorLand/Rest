@@ -63,3 +63,56 @@ fn GeneratesExtHostTypesWithoutTheTransform() {
 		Generated.code.len()
 	);
 }
+
+/// The same module through the transform, still without the transmute.
+///
+/// ## Why it exists
+///
+/// The first test proves OXC alone is innocent. Two candidates remain for the
+/// corrupted AST: Rest's `Program<'static>` transmute, or the transform step
+/// that mutates the program. This test adds the transform and keeps the
+/// program borrowed, so a pass here indicts the transmute and a failure
+/// indicts the transformer.
+#[test]
+fn GeneratesExtHostTypesWithTheTransform() {
+	use Library::Configuration;
+
+	let Path = Upstream().join("vs/workbench/api/common/extHostTypes.ts");
+
+	let Text = std::fs::read_to_string(&Path).expect("the module is readable");
+
+	let Allocator = Allocator::default();
+
+	let mut Parsed = Parser::new(&Allocator, &Text, SourceType::ts()).parse();
+
+	assert!(
+		Parsed.errors.is_empty(),
+		"the module parses: {:?}",
+		Parsed
+			.errors
+			.iter()
+			.map(|Each| Each.to_string())
+			.collect::<Vec<String>>()
+	);
+
+	let Config = Configuration::Compiler::Struct::default();
+
+	let Transform = Configuration::Transform::Struct::Fn(&Config);
+
+	Library::Compiler::Transform::Fn(
+		&Allocator,
+		&mut Parsed.program,
+		"extHostTypes.ts",
+		SourceType::ts(),
+		&Transform,
+	)
+	.expect("the module transforms");
+
+	let Generated = Codegen::new().build(&Parsed.program);
+
+	assert!(
+		Generated.code.len() > 1_000,
+		"the transformed module generates: {} bytes",
+		Generated.code.len()
+	);
+}

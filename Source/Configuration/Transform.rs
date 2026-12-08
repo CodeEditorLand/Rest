@@ -35,6 +35,13 @@ pub struct Struct {
 	/// Emit decorator metadata.
 	pub EmitDecoratorsMetadata:bool,
 
+	/// Compile legacy (pre-TC39) decorators, as `experimentalDecorators` does.
+	///
+	/// VS Code's pinned `tsconfig.base.json` enables it, and without it a
+	/// parameter decorator such as `@ILogService` is emitted verbatim into
+	/// JavaScript - which is not valid JavaScript at all.
+	pub ExperimentalDecorators:bool,
+
 	/// Use `defineForClassFields` (VS Code: false).
 	pub UseDefineForClassFields:bool,
 
@@ -56,6 +63,8 @@ impl Default for Struct {
 			ModuleFormat:"commonjs".to_string(),
 
 			EmitDecoratorsMetadata:true,
+
+			ExperimentalDecorators:true,
 
 			UseDefineForClassFields:false,
 

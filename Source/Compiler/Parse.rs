@@ -1,17 +1,24 @@
-//! # Compiler::Parse: one source text into an OXC AST
+//! # Compiler::Parse: one source text through parse, transform and generate
 //!
 //! ## What this is
 //!
-//! The one parse call: the source type is chosen from the file extension,
-//! OXC parses the text, and the result is an owned `Parsed::Struct` holding
-//! the program and the allocator it lives in.
+//! The whole per-file compilation, in one function scope: an allocator is
+//! created, the text is parsed into it, the program is transformed in place,
+//! and JavaScript is generated from it. Nothing escapes.
 //!
 //! ## Why it exists
 //!
-//! One parse per revision is the plan's requirement, and the AST's lifetime
-//! is the reason the parse cannot be a free-floating helper: the caller
-//! must hold the allocator for as long as it holds the program. Returning
-//! both in one value states that in the type.
+//! The previous shape returned an owned `Parsed::Struct` holding both the
+//! allocator and a `Program<'static>` produced by `std::mem::transmute`. It
+//! compiled, and it corrupted the AST: `extHostTypes.ts` aborted code
+//! generation reading a template literal with 1,038,358,760 quasis, and
+//! `actions.ts` aborted printing a property name containing a byte that is not
+//! in the source.
+//!
+//! `Test/Codegen.rs` isolated the cause: OXC alone generates that module
+//! cleanly, and so does the transform with the program still borrowed - only
+//! the transmuted path corrupts it. So the fix is not a safer transmute, it is
+//! not needing one. The AST is created, used and dropped inside this call.
 //!
 //! ## What it refuses
 //!
@@ -19,24 +26,33 @@
 //! - A guessed language: the extension names the `SourceType`, and an unknown
 //!   extension is unambiguous JavaScript rather than a guess at TypeScript.
 //! - A second parser: every stage below reads the AST this call produced.
+//! - A lifetime extension: there is no `unsafe` here, and no value that
+//!   outlives the allocator it borrows.
 //!
 //! Implementation detail: `Determine` maps a file extension to the source
-//! type, and is used by `Fn` alone.
+//! type, and is used by `Compile` alone.
 
 use oxc_allocator::Allocator;
 use oxc_parser::{Parser, ParserReturn};
 use oxc_span::SourceType;
 
-use crate::{Compiler::Parsed, Configuration};
+use super::Generate;
+use crate::Configuration;
 
-/// Parse one source text into an owned AST.
-pub fn Fn(
+/// Parse, transform and generate one source text.
+pub fn Compile(
 	Text:&str,
 
 	FilePath:&str,
 
 	_Config:&Configuration::Parse::Struct,
-) -> Result<Parsed::Struct, Vec<String>> {
+
+	Transform:&Configuration::Transform::Struct,
+
+	Output:&std::path::Path,
+
+	Generator:&Configuration::Generate::Struct,
+) -> Result<Generate::Generated, anyhow::Error> {
 	let Allocator = Allocator::default();
 
 	let Kind = Determine(FilePath);
@@ -50,30 +66,19 @@ pub fn Fn(
 		true => {},
 
 		false => {
-			return Err(Errors);
+			return Err(anyhow::anyhow!("Parse errors: {:?}", Errors));
 		},
 	}
 
-	// SAFETY: `Parsed::Struct` owns both the program and the allocator, and
-	// the two are dropped together, so the program never outlives the
-	// memory it borrows. The borrow in `Compiler::Struct::Compile` is what
-	// keeps the allocator alive for transform and codegen.
-	let Program = unsafe {
-		std::mem::transmute::<
-			oxc_ast::ast::Program<'_>,
-			oxc_ast::ast::Program<'static>,
-		>(Return.program)
-	};
+	let mut Program = Return.program;
 
-	Ok(Parsed::Struct {
-		Program,
+	super::Transform::Fn(&Allocator, &mut Program, FilePath, Kind, Transform)
+		.map_err(|Each| anyhow::anyhow!("Transform errors: {:?}", Each))?;
 
-		Allocator,
-
-		Errors:vec![],
-
-		Path:FilePath.to_string(),
-	})
+	// `Program` is still borrowed from `Allocator`, which is still alive: that
+	// is the whole point of doing the three stages in one scope.
+	Generate::Fn(&Allocator, &Program, Kind, Output, Generator)
+		.map_err(|Cause| anyhow::anyhow!("Codegen error: {}", Cause))
 }
 
 /// The source type the file's extension names.

@@ -16,10 +16,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A second parse: the AST is borrowed from `Parse::Fn` through transform and
-//!   codegen, never re-parsed.
-//! - A dangling AST: the program is borrowed from `Parsed`, which owns both the
-//!   program and the allocator, so the AST never outlives its memory.
+//! - A second parse: one call parses, transforms and generates, so the AST is
+//!   never re-parsed and never outlives its allocator.
+//! - A dangling AST: `Parse::Compile` owns the allocator for the whole
+//!   sequence, so there is no lifetime to extend and no `unsafe` in the path.
 //! - A silent stage failure: a parse, transform or codegen error becomes an
 //!   `anyhow` error naming the stage.
 
@@ -36,8 +36,6 @@ pub mod Generate;
 pub mod Metric;
 
 pub mod Parse;
-
-pub mod Parsed;
 
 pub mod Run;
 
@@ -81,50 +79,19 @@ impl Struct {
 		let Code = {
 			let Parser = Configuration::Parse::Struct::Fn(&self.Config);
 
-			let mut Parsed =
-				Parse::Fn(&Input, FilePath, &Parser).map_err(|Errors| {
-					anyhow::anyhow!("Parse errors: {:?}", Errors)
-				})?;
-
 			let mut Options =
 				Configuration::Transform::Struct::Fn(&self.Config);
 
 			Options.UseDefineForClassFields = UseDefineForClassFields;
 
-			// SAFETY: `Parsed` owns both the program and the allocator, and
-			// it stays in scope for this whole block. The AST is borrowed,
-			// never moved out, so it cannot outlive the memory it points to.
-			let Program = unsafe {
-				std::mem::transmute::<
-					&mut oxc_ast::ast::Program<'static>,
-					&mut oxc_ast::ast::Program<'_>,
-				>(&mut Parsed.Program)
-			};
-
-			let SourceType = oxc_span::SourceType::from_path(FilePath)
-				.unwrap_or(oxc_span::SourceType::ts());
-
-			Transform::Fn(
-				&Parsed.Allocator,
-				Program,
-				FilePath,
-				SourceType,
-				&Options,
-			)
-			.map_err(|Errors| {
-				anyhow::anyhow!("Transform errors: {:?}", Errors)
-			})?;
-
 			let Generator = Configuration::Generate::Struct::Fn(&self.Config);
 
-			let Generated = Generate::Fn(
-				&Parsed.Allocator,
-				Program,
-				SourceType,
-				Output,
-				&Generator,
-			)
-			.map_err(|Cause| anyhow::anyhow!("Codegen error: {}", Cause))?;
+			// Parse, transform and generate in one scope. The AST never
+			// outlives the allocator it borrows, so no lifetime has to be
+			// extended and no `unsafe` is needed to say so.
+			let Generated = Parse::Compile(
+				&Input, FilePath, &Parser, &Options, Output, &Generator,
+			)?;
 
 			let Code = match &Generated.Map {
 				// The comment is what makes the map discoverable at runtime;

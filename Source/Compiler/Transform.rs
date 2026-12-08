@@ -33,6 +33,7 @@ use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 use oxc_transformer::{
 	CompilerAssumptions,
+	DecoratorOptions,
 	EnvOptions,
 	JsxOptions,
 	JsxRuntime,
@@ -102,14 +103,23 @@ pub fn Fn<'a>(
 
 	Assumptions.set_public_class_fields = !Config.UseDefineForClassFields;
 
-	// `useDefineForClassFields: false` is two behaviours in TypeScript: fields
-	// are assigned rather than defined, *and* a field declared without an
-	// initializer is removed rather than created as `undefined`. OXC 0.133's
-	// `CompilerAssumptions` exposes only the first (`set_public_class_fields`);
-	// there is no `remove_class_fields_without_initializer` to set. So loose
-	// mode is reproduced in part, and that gap is a known divergence rather
-	// than a configuration this code can complete.
-	//
+	// The second half of TypeScript's `useDefineForClassFields: false`: a field
+	// declared without an initializer is removed rather than created as
+	// `undefined`. `set_public_class_fields` alone reproduces only the first
+	// half, and VS Code's dependency injection observes the difference.
+	TypeScript.remove_class_fields_without_initializer =
+		!Config.UseDefineForClassFields;
+
+	// Legacy decorators. Without `legacy`, a parameter decorator such as
+	// `@ILogService` reaches the output verbatim and the emitted file is not
+	// JavaScript: 31 of the 12,389 modules in `src/vs` did exactly that.
+	let Decorator = DecoratorOptions {
+		legacy:Config.ExperimentalDecorators,
+
+		emit_decorator_metadata:Config.EmitDecoratorsMetadata,
+
+		..DecoratorOptions::default()
+	};
 	// An unrecognised target must not become a default configuration: the
 	// emitted program would differ from the one the caller asked for, with
 	// nothing to say so.
@@ -130,6 +140,8 @@ pub fn Fn<'a>(
 		jsx:JSX,
 
 		env:Environment,
+
+		decorator:Decorator,
 
 		assumptions:Assumptions,
 		..TransformOptions::default()
