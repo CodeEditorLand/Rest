@@ -12,3 +12,5 @@
 //! it.
 
 pub mod Compile;
+
+pub mod Bundle;

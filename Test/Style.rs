@@ -19,15 +19,23 @@
 //! - A copied result: the lowered output contains a selector the input does not.
 //! - A silent error: parse and print failures are returned, never swallowed.
 
-use lightningcss::targets::{Browsers, Targets};
+use lightningcss::targets::{Features, Targets};
 
 use Library::Style::Compile;
 
-/// A target set that predates native CSS nesting.
+/// A target set that has to lower nesting.
+///
+/// `Targets::include` forces a transform without naming browsers, which avoids
+/// the crate's `browserslist` feature and states the requirement directly: this
+/// output must not contain nesting.
 fn Older() -> Targets {
-	Targets::from(
-		Browsers::from_browserslist(["chrome 100"]).expect("the query parses"),
-	)
+	Targets {
+		browsers:None,
+
+		include:Features::Nesting,
+
+		exclude:Features::empty(),
+	}
 }
 
 #[test]

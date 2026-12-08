@@ -107,3 +107,7 @@ path = "Test/ExtensionPoint.rs"
 [[test]]
 name = "Style"
 path = "Test/Style.rs"
+
+[[test]]
+name = "StyleBundle"
+path = "Test/StyleBundle.rs"
