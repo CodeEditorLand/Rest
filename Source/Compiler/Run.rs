@@ -32,85 +32,20 @@
 //! Implementation detail: the file list is collected before the loop so the
 //! count can be printed before the work starts.
 
+pub mod Diagnostic;
+
+pub mod Failure;
+
 use std::{path::Path, sync::Arc};
 
 use walkdir::WalkDir;
+
+use super::{Diagnostic::Struct as Diagnostic, Failure::Enum as Failure};
 
 use crate::{
 	Compiler::{self, Metric},
 	Configuration,
 };
-
-/// One file that did not build.
-///
-/// ## Why it exists
-///
-/// A failed file is data, not a malfunction: the user asked what their source
-/// compiles to and this is the answer. Carrying the file and the cause in one
-/// value lets a caller report it without re-deriving either.
-#[derive(Clone, Debug)]
-pub struct Diagnostic {
-	/// The file that failed.
-	pub File:String,
-
-	/// Why it failed.
-	pub Cause:String,
-
-	/// Whether the file could not be read, rather than not compiled.
-	pub Read:bool,
-}
-
-impl std::fmt::Display for Diagnostic {
-	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-		match self.Read {
-			true => {
-				write!(
-					Formatter,
-					"Failed to read {}: {}",
-					self.File, self.Cause
-				)
-			},
-
-			false => {
-				write!(Formatter, "{}: {}", self.File, self.Cause)
-			},
-		}
-	}
-}
-
-/// Why a build produced no output for at least one file.
-///
-/// ## Why it exists
-///
-/// A watch loop must tell two failures apart. A file that does not compile is
-/// the answer the user is waiting for, so the loop reports it and keeps
-/// listening. A build that cannot run at all is the loop's own malfunction, and
-/// repeating it on every write helps nobody. One type carries both so a caller
-/// cannot discard the distinction by ignoring an `anyhow::Error`.
-#[derive(Debug)]
-pub enum Failure {
-	/// Files did not build, one diagnostic each; the run continued.
-	Diagnostic(Vec<Diagnostic>),
-
-	/// The build could not run: there was no root, so nothing was attempted.
-	Pipeline(anyhow::Error),
-}
-
-impl std::fmt::Display for Failure {
-	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-		match self {
-			Failure::Diagnostic(All) => {
-				write!(Formatter, "{} file(s) failed to build", All.len())
-			},
-
-			Failure::Pipeline(Cause) => {
-				write!(Formatter, "{}", Cause)
-			},
-		}
-	}
-}
-
-impl std::error::Error for Failure {}
 
 /// Compile one file, returning what failed rather than reporting it.
 ///
