@@ -15,6 +15,7 @@ interface MetadataReflect {
 
 export default function _decorateMetadata(
 	metadataKey: unknown,
+
 	metadataValue: unknown,
 ): MetadataDecorator | undefined {
 	if (typeof Reflect === "object") {

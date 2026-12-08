@@ -8,12 +8,15 @@
 /** A decorator applied to one constructor or method parameter. */
 type ParameterDecorator = (
 	target: unknown,
+
 	key: string | symbol | undefined,
+
 	index: number,
 ) => void;
 
 export default function _decorateParam(
 	paramIndex: number,
+
 	decorator: ParameterDecorator,
 ): (target: unknown, key?: string | symbol) => void {
 	return function (target: unknown, key?: string | symbol): void {

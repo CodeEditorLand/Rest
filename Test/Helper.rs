@@ -11,7 +11,8 @@
 //!
 //! OXC emits `import _decorate from "@oxc-project/runtime/helpers/decorate"`,
 //! and that package exists in no `node_modules` here. Rest replaces each import
-//! with the helper's own definition, so the emitted module carries what it uses.
+//! with the helper's own definition, so the emitted module carries what it
+//! uses.
 //!
 //! Every property below has failed at least once while being built, and each
 //! failure was invisible to `cargo check`:
@@ -19,8 +20,8 @@
 //! - the file-based variant emitted a **bare** specifier (`_oxc_helpers/...`),
 //!   which ESM resolves as a package name and cannot find;
 //! - the inlined variant left esbuild's trailing `export { _name as default }`
-//!   in place, which is a duplicate `default` the moment two helpers land in one
-//!   module;
+//!   in place, which is a duplicate `default` the moment two helpers land in
+//!   one module;
 //! - the rename arithmetic was off by one, emitting `function _decoratee(`.
 //!
 //! ## What it refuses
@@ -45,16 +46,15 @@ fn Fixture() -> PathBuf {
 
 /// Where the emitted JavaScript lands, so it can be inspected after a run.
 fn Emitted() -> PathBuf {
-	Path::new(env!("CARGO_TARGET_TMPDIR"))
-		.join("Helper")
-		.join("Service.js")
+	Path::new(env!("CARGO_TARGET_TMPDIR")).join("Helper").join("Service.js")
 }
 
 #[test]
 fn InlinesTheDecoratorHelpers() {
 	let Source = Fixture();
 
-	let Text = std::fs::read_to_string(&Source).expect("the fixture is readable");
+	let Text =
+		std::fs::read_to_string(&Source).expect("the fixture is readable");
 
 	let Output = Emitted();
 
@@ -68,8 +68,8 @@ fn InlinesTheDecoratorHelpers() {
 		.Compile("Service.ts", Text, &Output, false)
 		.expect("the decorated module compiles");
 
-	let Code =
-		std::fs::read_to_string(&Output).expect("the emitted module is readable");
+	let Code = std::fs::read_to_string(&Output)
+		.expect("the emitted module is readable");
 
 	// Nothing may reference the package that does not exist.
 	assert!(

@@ -16,14 +16,19 @@ type Decorator =
 	| ((target: unknown, key: string | symbol) => unknown)
 	| ((
 			target: unknown,
+
 			key: string | symbol,
+
 			descriptor: PropertyDescriptor,
 	  ) => unknown);
 
 export default function _decorate(
 	decorators: ReadonlyArray<Decorator | undefined>,
+
 	target: unknown,
+
 	key?: string | symbol,
+
 	desc?: PropertyDescriptor | null,
 ): unknown {
 	const Count = arguments.length;
@@ -32,14 +37,20 @@ export default function _decorate(
 		Count < 3
 			? target
 			: desc === null
-				? (desc = Object.getOwnPropertyDescriptor(target, key as string))
+				? (desc = Object.getOwnPropertyDescriptor(
+						target,
+						key as string,
+					))
 				: desc;
 
 	if (typeof Reflect === "object" && typeof Reflect.decorate === "function") {
 		Result = Reflect.decorate(
 			decorators as Decorator[],
+
 			target as object,
+
 			key as string,
+
 			desc as PropertyDescriptor,
 		);
 	} else {
@@ -56,12 +67,20 @@ export default function _decorate(
 							? (
 									Each as (
 										target: unknown,
+
 										key: string | symbol,
+
 										descriptor: unknown,
 									) => unknown
 								)(target, key as string, Result)
-							: (Each as (target: unknown, key: string | symbol) => unknown)(
+							: (
+									Each as (
+										target: unknown,
+										key: string | symbol,
+									) => unknown
+								)(
 									target,
+
 									key as string,
 								)) || Result;
 			}
@@ -71,7 +90,11 @@ export default function _decorate(
 	}
 
 	if (Count > 3 && Result) {
-		Object.defineProperty(target, key as string, Result as PropertyDescriptor);
+		Object.defineProperty(
+			target,
+			key as string,
+			Result as PropertyDescriptor,
+		);
 	}
 
 	return Result;

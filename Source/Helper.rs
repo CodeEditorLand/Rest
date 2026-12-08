@@ -8,8 +8,8 @@
 //!
 //! ## Why it exists
 //!
-//! OXC compiles legacy decorators by calling helper functions and importing them
-//! from `@oxc-project/runtime`; its inline mode is `unreachable!` in every
+//! OXC compiles legacy decorators by calling helper functions and importing
+//! them from `@oxc-project/runtime`; its inline mode is `unreachable!` in every
 //! available version, and that package exists in no `node_modules` here. So a
 //! quarter of the emitted tree imported a module nobody provides.
 //!
@@ -17,7 +17,8 @@
 //! directory in the output, no specifier to rewrite, no relative depth to
 //! compute, and nothing for a consumer to resolve.
 //!
-//! The call convention is not guessed - it is read off the emitter's own output:
+//! The call convention is not guessed - it is read off the emitter's own
+//! output:
 //!
 //! ```js
 //! Service = _decorate([sealed, _decorateParam(0, Inject())], Service);
@@ -32,7 +33,8 @@
 //!   a runtime.
 
 /// The helpers the emitter can import.
-pub const NAMES:[&str; 4] = ["decorate", "decorateParam", "decorateMetadata", "usingCtx"];
+pub const NAMES:[&str; 4] =
+	["decorate", "decorateParam", "decorateMetadata", "usingCtx"];
 
 /// The module name OXC emits, per helper.
 pub fn Emitted(Name:&str) -> String {
@@ -101,10 +103,12 @@ fn Definition(Name:&str, Local:String) -> String {
 	let Body = match Source.find("\nexport {") {
 		Some(Index) => &Source[..Index],
 
-		None => Source
-			.trim_start()
-			.strip_prefix("export default ")
-			.unwrap_or(Source),
+		None => {
+			Source
+				.trim_start()
+				.strip_prefix("export default ")
+				.unwrap_or(Source)
+		},
 	};
 
 	// The emitter names the local after the helper, but the definition is
@@ -122,14 +126,12 @@ fn Definition(Name:&str, Local:String) -> String {
 
 /// The helper sources, in the order of `NAMES`.
 ///
-/// Each is compiled from the typed `.ts` beside this module by the build script,
-/// so what is carried here is JavaScript rather than source with annotations.
+/// Each is compiled from the typed `.ts` beside this module by the build
+/// script, so what is carried here is JavaScript rather than source with
+/// annotations.
 const SOURCE:[&str; 4] = [
 	include_str!(concat!(env!("OUT_DIR"), "/Helper/decorate.js")),
-
 	include_str!(concat!(env!("OUT_DIR"), "/Helper/decorateParam.js")),
-
 	include_str!(concat!(env!("OUT_DIR"), "/Helper/decorateMetadata.js")),
-
 	include_str!(concat!(env!("OUT_DIR"), "/Helper/usingCtx.js")),
 ];

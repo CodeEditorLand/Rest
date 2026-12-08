@@ -55,17 +55,19 @@ fn main() {
 ///
 /// The helpers are typed TypeScript in `Source/Helper`, but what the emitter
 /// needs is the JavaScript that runs - so the build compiles them and the crate
-/// includes the result, not the source. A helper that fails to compile fails the
-/// build rather than shipping annotations a runtime would choke on.
+/// includes the result, not the source. A helper that fails to compile fails
+/// the build rather than shipping annotations a runtime would choke on.
 fn Helpers() {
 	use std::{path::PathBuf, process::Command};
 
 	let Source = PathBuf::from("Source").join("Helper");
 
-	let Target = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR is set"))
-		.join("Helper");
+	let Target =
+		PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR is set"))
+			.join("Helper");
 
-	std::fs::create_dir_all(&Target).expect("Cannot create the helper directory.");
+	std::fs::create_dir_all(&Target)
+		.expect("Cannot create the helper directory.");
 
 	for Each in ["decorate", "decorateParam", "decorateMetadata", "usingCtx"] {
 		let File = Source.join(format!("{}.ts", Each));
@@ -84,15 +86,20 @@ fn Helpers() {
 		match Status {
 			Ok(Status) if Status.success() => {},
 
-			Ok(Status) => panic!(
-				"Cannot compile the helper {}: esbuild exited with {}.",
-				Each, Status
-			),
+			Ok(Status) => {
+				panic!(
+					"Cannot compile the helper {}: esbuild exited with {}.",
+					Each, Status
+				)
+			},
 
-			Err(Cause) => panic!(
-				"Cannot compile the helper {}: esbuild is required and could not run ({}).",
-				Each, Cause
-			),
+			Err(Cause) => {
+				panic!(
+					"Cannot compile the helper {}: esbuild is required and \
+					 could not run ({}).",
+					Each, Cause
+				)
+			},
 		}
 	}
 }
