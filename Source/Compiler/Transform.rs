@@ -80,9 +80,13 @@ pub fn Fn<'a>(
 
 	let mut TypeScript = TypeScriptOptions::default();
 
-	// Preserve every value export: a module with runtime code must still
-	// emit JavaScript.
-	TypeScript.only_remove_type_imports = true;
+	// TypeScript elides an imported name that is only used as a type. Setting
+	// this true keeps every name in the import list, which produces ESM that
+	// asks for exports that do not exist at runtime: `process.js` imported
+	// `INodeProcess` - an interface - from `platform.js` and the module failed
+	// to instantiate. VS Code's tsconfig does not set `verbatimModuleSyntax`,
+	// so the elision is the compatible behaviour.
+	TypeScript.only_remove_type_imports = false;
 
 	let JSX = match Config.JSX {
 		true => {
