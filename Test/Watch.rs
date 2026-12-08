@@ -46,7 +46,7 @@ use Library::{
 /// contract for what a person may ask for.
 #[test]
 fn watch_is_listed_in_help() {
-	let Surface = Command::Surface();
+	let Surface = Command::Surface::Fn();
 
 	let Listed:Vec<&str> =
 		Surface.get_subcommands().map(|Each| Each.get_name()).collect();
@@ -74,7 +74,7 @@ async fn watch_verb_dispatches_to_the_watcher() {
 
 	let Output = Directory.path().join("out");
 
-	let Matches = Command::Surface()
+	let Matches = Command::Surface::Fn()
 		.try_get_matches_from([
 			"Rest",
 			"watch",
@@ -87,7 +87,7 @@ async fn watch_verb_dispatches_to_the_watcher() {
 
 	let Outcome = tokio::time::timeout(
 		Duration::from_millis(500),
-		Dispatch::Match(Matches),
+		Dispatch::Match::Fn(Matches),
 	)
 	.await;
 

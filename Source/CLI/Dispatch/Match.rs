@@ -1,0 +1,129 @@
+//! # CLI::Dispatch::Match: the branch over the verbs
+//!
+//! ## What this is
+//!
+//! Dispatches one already-parsed surface: the `compile` verb hands its typed
+//! options to `Compiler::Run::Fn`, the `watch` verb hands the same options to
+//! `Compiler::Watch::Fn`, and the absence of a verb walks the tree and builds
+//! each entry.
+//!
+//! ## Why it exists
+//!
+//! A probe can dispatch an argument vector without a process to read, which is
+//! why the parse and the branch are separate addresses.
+//!
+//! ## What it refuses
+//!
+//! - A second parse: the matches arrive already parsed.
+//! - A silent fallback: a missing required value is a panic with a named
+//!   message, and a failed compile returns the error to the caller.
+//! - A flag one verb honours and the other drops: both build their options
+//!   through `Dispatch::Options::Fn`.
+
+use std::path::PathBuf;
+
+use clap::ArgMatches;
+
+use crate::{
+	CLI::{Entry, Parallel, Sequential},
+	Compiler,
+	Configuration,
+};
+
+use super::Options;
+
+/// Dispatch one already-parsed command surface.
+pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
+	match (
+		Matches.subcommand_matches("compile"),
+		Matches.subcommand_matches("watch"),
+	) {
+		(Some(Compile), _) => {
+			let Input = Compile
+				.get_one::<String>("Input")
+				.expect("Cannot get Input.")
+				.to_owned();
+
+			let Output = Compile
+				.get_one::<String>("Output")
+				.expect("Cannot get Output.")
+				.to_owned();
+
+			let Parallel = Compile.get_flag("Parallel");
+
+			let UseDefineForClassFields =
+				Compile.get_flag("UseDefineForClassFields");
+
+			Compiler::Run::Fn(
+				Configuration::Compile::Struct {
+					Entry:vec![vec![Input]],
+
+					Separator:std::path::MAIN_SEPARATOR,
+
+					Pattern:".ts".to_string(),
+
+					Config:Options::Fn(Compile),
+
+					Output,
+
+					UseDefineForClassFields,
+				},
+				Parallel,
+			)
+			.await
+		},
+
+		(None, Some(Watch)) => {
+			let Input = Watch
+				.get_one::<String>("Input")
+				.expect("Cannot get Input.")
+				.to_owned();
+
+			let Output = Watch
+				.get_one::<String>("Output")
+				.expect("Cannot get Output.")
+				.to_owned();
+
+			let UseDefineForClassFields =
+				Watch.get_flag("UseDefineForClassFields");
+
+			// The watched root is the input directory: every write under it
+			// is a candidate for a rebuild.
+			Compiler::Watch::Fn(
+				PathBuf::from(&Input),
+				Configuration::Compile::Struct {
+					Entry:vec![vec![Input]],
+
+					Separator:std::path::MAIN_SEPARATOR,
+
+					Pattern:".ts".to_string(),
+
+					Config:Options::Fn(Watch),
+
+					Output,
+
+					UseDefineForClassFields,
+				},
+			)
+			.await
+		},
+
+		(None, None) => {
+			let Options = crate::CLI::Options::Struct::Fn(&Matches);
+
+			let Entry = Entry::Struct::Fn(&Options);
+
+			match Entry.Parallel {
+				true => {
+					Parallel::Fn(Entry).await;
+				},
+
+				false => {
+					Sequential::Fn(Entry).await;
+				},
+			}
+
+			Ok(())
+		},
+	}
+}
