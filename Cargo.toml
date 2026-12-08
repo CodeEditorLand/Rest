@@ -76,3 +76,11 @@ targets = [
 	"x86_64-apple-darwin",
 	"aarch64-apple-darwin",
 ]
+
+[[test]]
+name = "Compile"
+path = "Test/Compile.rs"
+
+[[test]]
+name = "Watch"
+path = "Test/Watch.rs"
