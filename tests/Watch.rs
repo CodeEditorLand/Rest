@@ -48,10 +48,8 @@ use Library::{
 fn watch_is_listed_in_help() {
 	let Surface = Command::Surface();
 
-	let Listed: Vec<&str> = Surface
-		.get_subcommands()
-		.map(|Each| Each.get_name())
-		.collect();
+	let Listed:Vec<&str> =
+		Surface.get_subcommands().map(|Each| Each.get_name()).collect();
 
 	assert!(
 		Listed.contains(&"watch"),
@@ -122,11 +120,9 @@ async fn a_watched_rebuild_writes_under_the_output_directory() {
 		..Configuration::Compile::Struct::default()
 	};
 
-	Compiler::Run::Attempt(Options, false, |_| {})
-		.await
-		.expect("rebuild");
+	Compiler::Run::Attempt(Options, false, |_| {}).await.expect("rebuild");
 
-	let Written: Vec<String> = std::fs::read_dir(Directory.path())
+	let Written:Vec<String> = std::fs::read_dir(Directory.path())
 		.expect("read")
 		.filter_map(|Each| Each.ok())
 		.map(|Each| Each.file_name().to_string_lossy().to_string())
