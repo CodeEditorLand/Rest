@@ -2,33 +2,41 @@
 //!
 //! ## What this is
 //!
-//! Walks a source tree for `...registerExtensionPoint({ extensionPoint: 'name' })`
-//! and collects the names into the list upstream commits as
+//! Walks a source tree for `...registerExtensionPoint(...)` and collects the
+//! names into the list upstream commits as
 //! `src/vs/workbench/services/extensions/common/extensionPoints.json`.
 //!
 //! ## Why it exists
 //!
 //! The registry is a generated prerequisite the workbench imports. Upstream
-//! generates it with the TypeScript compiler API (`ts.forEachChild`); this does
-//! the same walk over OXC's AST, which is why it uses a visitor rather than a
-//! text scan: a regular expression cannot tell a registration from a comment, a
-//! string, or a differently-named member.
+//! generates it with the TypeScript compiler API; this does the same walk over
+//! OXC's AST, which is why it uses a visitor rather than a text scan: a regular
+//! expression cannot tell a registration from a comment, a string, or a
+//! differently-named member.
 //!
 //! ## What it refuses
 //!
-//! - A guessed name: only a string-literal `extensionPoint` property counts.
+//! - A guessed name: only a string-literal `extensionPoint`, a constant that
+//!   holds one, or a parameter whose call sites pass one, yields a name.
 //! - A silently short list: the caller compares against the committed file, so
 //!   a missing name is a test failure rather than a smaller registry.
-//! - An unresolved reference: a descriptor built from a parameter or variable is
-//!   counted as unresolved and reported, not dropped.
+//! - A single-file assumption: a descriptor is declared in one module,
+//!   registered in a second and supplied by call sites in a third, so one
+//!   collector spans the whole tree.
+//! - An unresolved reference: a descriptor imported from outside the walked
+//!   tree, or built at runtime, is counted and reported rather than dropped.
 
-use std::{collections::BTreeSet, path::Path};
+use std::{
+	collections::{BTreeSet, HashMap},
+	path::Path,
+};
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast;
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
+use oxc_syntax::scope::ScopeFlags;
 
 /// The property a descriptor names the extension point with.
 const PROPERTY:&str = "extensionPoint";
@@ -47,28 +55,36 @@ pub struct Found {
 
 /// Collect every extension point name registered below `Root`.
 pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
-	let mut Found = Found {
-		Names:BTreeSet::new(),
-
-		Unresolved:0,
-	};
-
 	let mut Files:Vec<std::path::PathBuf> = Vec::new();
 
 	Collect(Root, &mut Files);
 
 	if Files.is_empty() {
-		return Err(vec![format!("No TypeScript sources found in {}.", Root.display())]);
+		return Err(vec![format!(
+			"No TypeScript sources found in {}.",
+			Root.display()
+		)]);
 	}
 
 	Files.sort();
 
-	for Each in Files {
-		let Text = match std::fs::read_to_string(&Each) {
+	// The collector owns only strings, so one instance spans every file: a
+	// descriptor is declared in one module, registered in a second, and its
+	// parameter is supplied by call sites in a third.
+	let mut Collector = Collector::default();
+
+	// First pass: every object-literal constant that names an extension point,
+	// by the name it is declared under.
+	for Each in &Files {
+		let Text = match std::fs::read_to_string(Each) {
 			Ok(Text) => Text,
 
 			Err(Cause) => {
-				return Err(vec![format!("Cannot read {}: {}", Each.display(), Cause)]);
+				return Err(vec![format!(
+					"Cannot read {}: {}",
+					Each.display(),
+					Cause
+				)]);
 			},
 		};
 
@@ -76,22 +92,41 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 
 		let Parsed = Parser::new(&Allocator, &Text, SourceType::ts()).parse();
 
-		// A file that does not parse is not a registration site; upstream's
+		// A file that does not parse is not a declaration site; upstream's
 		// extractor reads the same tree with the same tolerance.
 		if Parsed.diagnostics.has_errors() {
 			continue;
 		}
 
-		let mut Collector = Collector {
-			Names:&mut Found.Names,
+		Index(&Parsed.program, &mut Collector.Constants);
+	}
 
-			Unresolved:&mut Found.Unresolved,
+	// Second pass: the call sites and the registrations.
+	for Each in &Files {
+		let Text = match std::fs::read_to_string(Each) {
+			Ok(Text) => Text,
+
+			Err(_) => continue,
 		};
+
+		let Allocator = Allocator::default();
+
+		let Parsed = Parser::new(&Allocator, &Text, SourceType::ts()).parse();
+
+		if Parsed.diagnostics.has_errors() {
+			continue;
+		}
 
 		Collector.visit_program(&Parsed.program);
 	}
 
-	Ok(Found)
+	Collector.Resolve();
+
+	Ok(Found {
+		Names:Collector.Names,
+
+		Unresolved:Collector.Unresolved,
+	})
 }
 
 /// The names as the JSON array upstream commits.
@@ -130,15 +165,254 @@ fn Collect(Directory:&Path, Files:&mut Vec<std::path::PathBuf>) {
 	}
 }
 
-/// The registration selection pass.
-struct Collector<'a> {
-	Names:&'a mut BTreeSet<String>,
+/// Record every constant whose object literal names an extension point.
+fn Index(Program:&ast::Program<'_>, Constants:&mut HashMap<String, String>) {
+	for Each in &Program.body {
+		let Declaration = match Each {
+			ast::Statement::VariableDeclaration(Decl) => Some(&**Decl),
 
-	Unresolved:&'a mut usize,
+			// 0.162 split the two: `export const x = ...` is an
+			// `ExportDeclaration`, and `ExportNamedDeclaration` holds only
+			// specifiers (`export { x }`). Matching the old shape would have
+			// silently skipped every exported descriptor.
+			ast::Statement::ExportDeclaration(Export) => {
+				match &Export.declaration {
+					ast::Declaration::VariableDeclaration(Decl) => {
+						Some(&**Decl)
+					},
+
+					_ => None,
+				}
+			},
+
+			_ => None,
+		};
+
+		let Declaration = match Declaration {
+			Some(Each) => Each,
+
+			None => continue,
+		};
+
+		for Each in &Declaration.declarations {
+			let Name = match &Each.id {
+				ast::BindingPattern::BindingIdentifier(Ident) => {
+					Ident.name.to_string()
+				},
+
+				_ => continue,
+			};
+
+			let Object = match &Each.init {
+				Some(ast::Expression::ObjectExpression(Object)) => Object,
+
+				_ => continue,
+			};
+
+			if let Some(Value) = Literal(Object) {
+				Constants.insert(Name, Value);
+			}
+		}
+	}
 }
 
-impl<'a> Visit<'a> for Collector<'_> {
+/// The `extensionPoint` a descriptor object literal names, when it does.
+fn Literal(Object:&ast::ObjectExpression<'_>) -> Option<String> {
+	for Each in &Object.properties {
+		let Property = match Each {
+			ast::ObjectPropertyKind::ObjectProperty(Value) => Value,
+
+			_ => continue,
+		};
+
+		// 0.162 made the two key arms different types - an identifier name is
+		// `&str`, a string literal's value is a fallible `JSStr` - so both are
+		// normalised to `String` before comparing.
+		let Key = match &Property.key {
+			ast::PropertyKey::StaticIdentifier(Ident) => {
+				Ident.name.to_string()
+			},
+
+			ast::PropertyKey::StringLiteral(Text) => {
+				match Text.value.as_str() {
+					Some(Each) => Each.to_string(),
+
+					// A key that is not valid UTF-8 cannot name an
+					// extension point.
+					None => continue,
+				}
+			},
+
+			_ => continue,
+		};
+
+		if Key != PROPERTY {
+			continue;
+		}
+
+		if let ast::Expression::StringLiteral(Text) = &Property.value {
+			return Text.value.as_str().map(|Each| Each.to_string());
+		}
+	}
+
+	None
+}
+
+/// The name an argument would supply, if it is a literal or a member name.
+fn Argument(Value:&ast::Argument<'_>) -> String {
+	match Value {
+		ast::Argument::StringLiteral(Text) => {
+			Text.value.as_str().unwrap_or_default().to_string()
+		},
+
+		// `ChatPromptFilesContribution.chatAgents` - the enum's member name is
+		// the extension point name.
+		ast::Argument::StaticMemberExpression(Member) => {
+			Member.property.name.to_string()
+		},
+
+		_ => String::new(),
+	}
+}
+
+/// The registration selection pass.
+///
+/// Owns only strings: the tree is walked file by file, and a registration in
+/// one file can only be resolved against declarations and call sites in others.
+#[derive(Default)]
+struct Collector {
+	Names:BTreeSet<String>,
+
+	Unresolved:usize,
+
+	/// Extension point names by the constant they are declared under.
+	Constants:HashMap<String, String>,
+
+	/// The enclosing functions, innermost last: name and parameter names.
+	Stack:Vec<(Option<String>, Vec<String>)>,
+
+	/// Registrations whose name comes from a parameter: function and index.
+	Pending:Vec<(String, usize)>,
+
+	/// Arguments of every call to a named function, in call order.
+	Calls:HashMap<String, Vec<Vec<String>>>,
+}
+
+impl Collector {
+	/// Resolve the parameter-indirected registrations through their call sites.
+	fn Resolve(&mut self) {
+		for (Function, Index) in std::mem::take(&mut self.Pending) {
+			let mut Resolved = false;
+
+			if let Some(Calls) = self.Calls.get(&Function) {
+				for Args in Calls {
+					if let Some(Value) = Args.get(Index) {
+						if !Value.is_empty() {
+							self.Names.insert(Value.clone());
+
+							Resolved = true;
+						}
+					}
+				}
+			}
+
+			if !Resolved {
+				self.Unresolved += 1;
+			}
+		}
+	}
+
+	/// The enclosing function's name and the index of a parameter, if any.
+	fn Parameter(&self, Name:&str) -> Option<(String, usize)> {
+		let (Function, Parameters) = self.Stack.last()?;
+
+		let Function = Function.clone()?;
+
+		let Index = Parameters.iter().position(|Each| Each == Name)?;
+
+		Some((Function, Index))
+	}
+
+	/// Record a descriptor whose `extensionPoint` is a parameter reference.
+	fn Descriptor(&mut self, Object:&ast::ObjectExpression<'_>) {
+		for Each in &Object.properties {
+			let Property = match Each {
+				ast::ObjectPropertyKind::ObjectProperty(Value) => Value,
+
+				_ => continue,
+			};
+
+			let Key = match &Property.key {
+				ast::PropertyKey::StaticIdentifier(Ident) => {
+					Ident.name.to_string()
+				},
+
+				ast::PropertyKey::StringLiteral(Text) => {
+					match Text.value.as_str() {
+						Some(Each) => Each.to_string(),
+
+						None => continue,
+					}
+				},
+
+				_ => continue,
+			};
+
+			if Key != PROPERTY {
+				continue;
+			}
+
+			if let ast::Expression::Identifier(Ident) = &Property.value {
+				if let Some(Each) = self.Parameter(&Ident.name) {
+					self.Pending.push(Each);
+
+					return;
+				}
+			}
+
+			self.Unresolved += 1;
+
+			return;
+		}
+	}
+}
+
+impl<'a> Visit<'a> for Collector {
+	fn visit_function(&mut self, It:&ast::Function<'a>, Flags:ScopeFlags) {
+		let Name = It.id.as_ref().map(|Each| Each.name.to_string());
+
+		let Parameters:Vec<String> = It
+			.params
+			.items
+			.iter()
+			.filter_map(|Each| match &Each.pattern {
+				ast::BindingPattern::BindingIdentifier(Ident) => {
+					Some(Ident.name.to_string())
+				},
+
+				_ => None,
+			})
+			.collect();
+
+		self.Stack.push((Name, Parameters));
+
+		walk::walk_function(self, It, Flags);
+
+		self.Stack.pop();
+	}
+
 	fn visit_call_expression(&mut self, It:&ast::CallExpression<'a>) {
+		// Every call to a named function is recorded, because a registration
+		// may take its name from a parameter supplied here.
+		if let ast::Expression::Identifier(Callee) = &It.callee {
+			let Args:Vec<String> = It.arguments.iter().map(Argument).collect();
+
+			self.Calls
+				.entry(Callee.name.to_string())
+				.or_default()
+				.push(Args);
+		}
+
 		let Registers = match &It.callee {
 			ast::Expression::StaticMemberExpression(Member) => {
 				Member.property.name == METHOD
@@ -150,14 +424,38 @@ impl<'a> Visit<'a> for Collector<'_> {
 		if Registers {
 			match It.arguments.first() {
 				Some(ast::Argument::ObjectExpression(Object)) => {
-					self.Descriptor(Object);
+					match Literal(Object) {
+						Some(Each) => {
+							self.Names.insert(Each);
+						},
+
+						// The descriptor is inline but its name is not a
+						// literal - it may be a parameter of this function.
+						None => {
+							self.Descriptor(Object);
+						},
+					}
 				},
 
-				// A descriptor held in a variable or parameter: upstream
-				// resolves these through call sites; this pass records that it
-				// could not rather than inventing a name.
+				// A descriptor declared as a constant anywhere in the tree.
+				Some(ast::Argument::Identifier(Ident)) => {
+					let Name = Ident.name.to_string();
+
+					match self.Constants.get(&Name) {
+						Some(Each) => {
+							self.Names.insert(Each.clone());
+						},
+
+						// Imported from outside the walked tree, or built at
+						// runtime: recorded, not guessed.
+						None => {
+							self.Unresolved += 1;
+						},
+					}
+				},
+
 				Some(_) => {
-					*self.Unresolved += 1;
+					self.Unresolved += 1;
 				},
 
 				None => {},
@@ -165,40 +463,5 @@ impl<'a> Visit<'a> for Collector<'_> {
 		}
 
 		walk::walk_call_expression(self, It);
-	}
-}
-
-impl Collector<'_> {
-	/// Read the name from one object literal.
-	fn Descriptor(&mut self, Object:&ast::ObjectExpression<'_>) {
-		for Each in &Object.properties {
-			let Property = match Each {
-				ast::ObjectPropertyKind::ObjectProperty(Value) => Value,
-
-				_ => continue,
-			};
-
-			let Key = match &Property.key {
-				ast::PropertyKey::StaticIdentifier(Ident) => Ident.name.as_str(),
-
-				ast::PropertyKey::StringLiteral(Text) => Text.value.as_str(),
-
-				_ => continue,
-			};
-
-			if Key != PROPERTY {
-				continue;
-			}
-
-			match &Property.value {
-				ast::Expression::StringLiteral(Text) => {
-					self.Names.insert(Text.value.to_string());
-				},
-
-				_ => {
-					*self.Unresolved += 1;
-				},
-			}
-		}
 	}
 }

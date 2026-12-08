@@ -61,4 +61,12 @@ fn ExtractsTheCommittedNames() {
 		Extra,
 		Found.Unresolved
 	);
+
+	// Set equality alone would accept a pass that resolved nothing and found
+	// every name some other way. The unresolved count is the coverage claim,
+	// so it is asserted separately rather than only appearing in a failure.
+	assert_eq!(
+		Found.Unresolved, 0,
+		"every descriptor was resolved, not merely outnumbered"
+	);
 }

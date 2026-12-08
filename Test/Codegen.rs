@@ -46,10 +46,10 @@ fn GeneratesExtHostTypesWithoutTheTransform() {
 	let Parsed = Parser::new(&Allocator, &Text, SourceType::ts()).parse();
 
 	assert!(
-		Parsed.errors.is_empty(),
+		!Parsed.diagnostics.has_errors(),
 		"the module parses: {:?}",
 		Parsed
-			.errors
+			.diagnostics
 			.iter()
 			.map(|Each| Each.to_string())
 			.collect::<Vec<String>>()
@@ -86,10 +86,10 @@ fn GeneratesExtHostTypesWithTheTransform() {
 	let mut Parsed = Parser::new(&Allocator, &Text, SourceType::ts()).parse();
 
 	assert!(
-		Parsed.errors.is_empty(),
+		!Parsed.diagnostics.has_errors(),
 		"the module parses: {:?}",
 		Parsed
-			.errors
+			.diagnostics
 			.iter()
 			.map(|Each| Each.to_string())
 			.collect::<Vec<String>>()
