@@ -49,5 +49,7 @@ pub mod CLI;
 pub mod Compiler;
 pub mod Configuration;
 pub mod NLS;
+
+pub mod Prerequisite;
 pub mod PrivateField;
 pub mod Worker;

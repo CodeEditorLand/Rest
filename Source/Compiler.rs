@@ -117,8 +117,33 @@ impl Struct {
 
 			let Generator = Configuration::Generate::Struct::Fn(&self.Config);
 
-			Generate::Fn(&Parsed.Allocator, Program, SourceType, &Generator)
-				.map_err(|Cause| anyhow::anyhow!("Codegen error: {}", Cause))?
+			let Generated = Generate::Fn(
+				&Parsed.Allocator,
+				Program,
+				SourceType,
+				Output,
+				&Generator,
+			)
+			.map_err(|Cause| anyhow::anyhow!("Codegen error: {}", Cause))?;
+
+			let Code = match &Generated.Map {
+				// The comment is what makes the map discoverable at runtime;
+				// a map file nobody references is dead weight.
+				Some(_) => {
+					format!(
+						"{}\n//# sourceMappingURL={}.map\n",
+						Generated.Code,
+						Output
+							.file_name()
+							.map(|Each| Each.to_string_lossy().to_string())
+							.unwrap_or_default()
+					)
+				},
+
+				None => Generated.Code,
+			};
+
+			(Code, Generated.Map)
 		};
 
 		match Output.parent() {
@@ -129,7 +154,18 @@ impl Struct {
 			None => {},
 		}
 
+		let (Code, Map) = Code;
+
 		std::fs::write(Output, &Code)?;
+
+		// The map is written beside the code under the same base name, which is
+		// what the `sourceMappingURL` comment in the code points at.
+		if let Some(Map) = Map {
+			std::fs::write(
+				std::path::PathBuf::from(format!("{}.map", Output.display())),
+				Map,
+			)?;
+		}
 
 		{
 			let mut Totals = self.Metric.lock().unwrap();

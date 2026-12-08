@@ -24,7 +24,8 @@
 //!   `Diagnostic` about one file or the `Pipeline` being unable to run, so a
 //!   caller can tell the answer a user is waiting for from its own malfunction.
 //! - An ignored concurrency request: `Parallel` selects the driver, so a caller
-//!   that asks for concurrency gets it or gets the sequential path by naming it.
+//!   that asks for concurrency gets it or gets the sequential path by naming
+//!   it.
 //! - An order that depends on timing: concurrent work reports in file order, so
 //!   two runs of the same tree print the same diagnostics in the same sequence.
 //!
@@ -119,9 +120,13 @@ impl std::error::Error for Failure {}
 /// cannot disagree about the destination mapping or the skip rules.
 fn One(
 	Compiler:&Compiler::Struct,
+
 	File:&str,
+
 	Root:&str,
+
 	Output:&str,
+
 	UseDefineForClassFields:bool,
 ) -> Result<(), Diagnostic> {
 	let Path = Path::new(File);
@@ -159,24 +164,21 @@ fn One(
 				Cause:Cause.to_string(),
 
 				Read:true,
-			})
+			});
 		},
 	};
 
 	Compiler
-		.Compile(
-			File,
-			Source,
-			&Destination,
-			UseDefineForClassFields,
-		)
+		.Compile(File, Source, &Destination, UseDefineForClassFields)
 		.map(|_| ())
-		.map_err(|Cause| Diagnostic {
-			File:File.to_string(),
+		.map_err(|Cause| {
+			Diagnostic {
+				File:File.to_string(),
 
-			Cause:Cause.to_string(),
+				Cause:Cause.to_string(),
 
-			Read:false,
+				Read:false,
+			}
 		})
 }
 
@@ -215,8 +217,7 @@ pub async fn Attempt<Report:FnMut(Diagnostic) + Send>(
 		)));
 	}
 
-	let Compiler =
-		Arc::new(Compiler::Struct::Fn(Options.Config.clone()));
+	let Compiler = Arc::new(Compiler::Struct::Fn(Options.Config.clone()));
 
 	let Output = Options.Output.clone();
 
@@ -263,10 +264,12 @@ pub async fn Attempt<Report:FnMut(Diagnostic) + Send>(
 	println!("Found {} files in {}", Files.len(), Roots.join(", "));
 
 	let Workers = match Parallel {
-		true => std::thread::available_parallelism()
-			.map(|Each| Each.get())
-			.unwrap_or(4)
-			.min(16),
+		true => {
+			std::thread::available_parallelism()
+				.map(|Each| Each.get())
+				.unwrap_or(4)
+				.min(16)
+		},
 
 		false => 1,
 	};
@@ -309,8 +312,8 @@ pub async fn Attempt<Report:FnMut(Diagnostic) + Send>(
 						let Output = Output.clone();
 
 						async move {
-							let Outcome = tokio::task::spawn_blocking(
-								move || {
+							let Outcome =
+								tokio::task::spawn_blocking(move || {
 									One(
 										&Compiler,
 										&File,
@@ -318,18 +321,17 @@ pub async fn Attempt<Report:FnMut(Diagnostic) + Send>(
 										&Output,
 										UseDefineForClassFields,
 									)
-								},
-							)
-							.await
-							.unwrap_or_else(|Cause| {
-								Err(Diagnostic {
-									File:"<worker>".to_string(),
-
-									Cause:Cause.to_string(),
-
-									Read:true,
 								})
-							});
+								.await
+								.unwrap_or_else(|Cause| {
+									Err(Diagnostic {
+										File:"<worker>".to_string(),
+
+										Cause:Cause.to_string(),
+
+										Read:true,
+									})
+								});
 
 							(Index, Outcome)
 						}
@@ -405,10 +407,9 @@ pub async fn Fn(
 		// The run is still a failure: a build that emits nothing for a source
 		// file must not exit zero, or the caller publishes a target that does
 		// not contain what it claims.
-		Err(Failure::Diagnostic(All)) => Err(anyhow::anyhow!(
-			"{} file(s) failed to build",
-			All.len()
-		)),
+		Err(Failure::Diagnostic(All)) => {
+			Err(anyhow::anyhow!("{} file(s) failed to build", All.len()))
+		},
 
 		Err(Failure::Pipeline(Cause)) => Err(Cause),
 	}

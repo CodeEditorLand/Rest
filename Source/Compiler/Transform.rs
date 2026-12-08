@@ -102,24 +102,24 @@ pub fn Fn<'a>(
 
 	Assumptions.set_public_class_fields = !Config.UseDefineForClassFields;
 
-	// Loose mode is two assumptions, not one: a field declared without an
-	// initializer is *removed* rather than defined as `undefined`, which is
-	// the difference between an own property existing and not existing.
-	// Setting only the first reproduces half of `useDefineForClassFields:
-	// false`, and VS Code's dependency injection depends on the whole of it.
-	Assumptions.remove_class_fields_without_initializer =
-		!Config.UseDefineForClassFields;
-
+	// `useDefineForClassFields: false` is two behaviours in TypeScript: fields
+	// are assigned rather than defined, *and* a field declared without an
+	// initializer is removed rather than created as `undefined`. OXC 0.133's
+	// `CompilerAssumptions` exposes only the first (`set_public_class_fields`);
+	// there is no `remove_class_fields_without_initializer` to set. So loose
+	// mode is reproduced in part, and that gap is a known divergence rather
+	// than a configuration this code can complete.
+	//
 	// An unrecognised target must not become a default configuration: the
 	// emitted program would differ from the one the caller asked for, with
 	// nothing to say so.
 	let Environment = match EnvOptions::from_target(&Config.Target) {
-		Some(Each) => Each,
+		Ok(Each) => Each,
 
-		None => {
+		Err(Cause) => {
 			return Err(vec![format!(
-				"Unknown compilation target: {}",
-				Config.Target
+				"Unknown compilation target {}: {}",
+				Config.Target, Cause
 			)]);
 		},
 	};

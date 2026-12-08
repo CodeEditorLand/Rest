@@ -21,10 +21,9 @@
 //! - A second codegen: the pipeline generates once per file.
 //! - A textual rewrite of class fields: the emitted program is what the
 //!   generator produced. `static x = expr` was previously rewritten into
-//!   `static { this.x = expr; }` by a regular expression, which cannot see
-//!   an initializer containing a semicolon (an arrow body, a template, a
-//!   loop) and silently changed evaluation order relative to neighbouring
-//!   static fields.
+//!   `static { this.x = expr; }` by a regular expression, which cannot see an
+//!   initializer containing a semicolon (an arrow body, a template, a loop) and
+//!   silently changed evaluation order relative to neighbouring static fields.
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Program;
@@ -32,6 +31,21 @@ use oxc_codegen::{Codegen, CodegenOptions, CodegenReturn, CommentOptions};
 use oxc_span::SourceType;
 
 use crate::Configuration;
+
+/// What one code generation produced.
+///
+/// ## Why it exists
+///
+/// The map is an output of the same pass that produced the code. Returning
+/// only the text discarded it, so `SourceMap: true` in the typed options
+/// asked for something the pipeline then threw away.
+pub struct Generated {
+	/// The emitted JavaScript.
+	pub Code:String,
+
+	/// The source map, when one was requested.
+	pub Map:Option<String>,
+}
 
 /// Generate JavaScript from a transformed AST.
 pub fn Fn(
@@ -41,23 +55,49 @@ pub fn Fn(
 
 	_SourceType:SourceType,
 
+	Output:&std::path::Path,
+
 	Config:&Configuration::Generate::Struct,
-) -> Result<String, String> {
+) -> Result<Generated, String> {
 	let Comments = match Config.Comments {
 		true => CommentOptions::default(),
 
 		false => CommentOptions::disabled(),
 	};
 
+	// The generator only produces a map when it is told where the map will
+	// live; the name is part of the map's contents.
+	let MapPath = match Config.SourceMap {
+		true => {
+			Some(match Config.SourceMapName.is_empty() {
+				true => {
+					std::path::PathBuf::from(format!(
+						"{}.map",
+						Output.display()
+					))
+				},
+
+				false => {
+					Output
+						.with_file_name(format!("{}.map", Config.SourceMapName))
+				},
+			})
+		},
+
+		false => None,
+	};
+
 	let Options = CodegenOptions {
 		minify:Config.Minify,
 
 		comments:Comments,
+
+		source_map_path:MapPath,
 		..Default::default()
 	};
 
-	let CodegenReturn { code, .. } =
+	let CodegenReturn { code, map, .. } =
 		Codegen::new().with_options(Options).build(Program);
 
-	Ok(code)
+	Ok(Generated { Code:code, Map:map.map(|Each| Each.to_json_string()) })
 }

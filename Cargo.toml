@@ -85,3 +85,11 @@ path = "Test/Compile.rs"
 [[test]]
 name = "Watch"
 path = "Test/Watch.rs"
+
+[[test]]
+name = "Prerequisite"
+path = "Test/Prerequisite.rs"
+
+[[test]]
+name = "Codegen"
+path = "Test/Codegen.rs"
