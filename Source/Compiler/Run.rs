@@ -168,8 +168,12 @@ fn One(
 		},
 	};
 
+	// The helper specifiers are relative to the output root, so a file's depth
+	// decides how many levels up they reach.
+	let Depth = Relative.components().count().saturating_sub(1);
+
 	Compiler
-		.Compile(File, Source, &Destination, UseDefineForClassFields)
+		.Compile(File, Source, &Destination, Depth, UseDefineForClassFields)
 		.map(|_| ())
 		.map_err(|Cause| {
 			Diagnostic {
