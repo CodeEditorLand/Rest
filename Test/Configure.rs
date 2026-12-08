@@ -1,0 +1,162 @@
+//! # Test::Configure: the option is selected by name, not by position
+//!
+//! ## What this is
+//!
+//! `Configure::Fn` over a synthetic registration: the flip, the marker, the
+//! second run, a different option name, an already-false default and a
+//! non-boolean default.
+//!
+//! ## Why it exists
+//!
+//! The transform this replaces matched the emitted text around the
+//! registration, so an id renumbering or a reformat silently skipped it.
+//! `OtherOptionIsNotFlipped` is the boundary that a text match cannot state.
+//!
+//! ## What it refuses
+//!
+//! - A shape-only assertion: the flipped argument and the marker are both
+//!   compared in the output text.
+//! - A non-boolean default that gets overwritten: it must be an error.
+
+use Library::Configure;
+
+/// A registration shaped like `editorOptions.js`.
+const Source:&str = concat!(
+	"register(new EditorBooleanOption(\n",
+	"    44,\n",
+	"    'editContext',\n",
+	"    true,\n",
+	"    { description: 'x' }\n",
+	"));\n",
+);
+
+#[test]
+fn DefaultIsFlipped() {
+	let Outcome = Configure::Fn(Source, "editorOptions.js")
+		.expect("the module parses")
+		.expect("the option is present");
+
+	assert!(Outcome.starts_with(Configure::Marker));
+
+	assert!(Outcome.contains("    'editContext',\n    false,"));
+
+	assert!(!Outcome.contains("    true,"));
+}
+
+#[test]
+fn SecondRunIsUnchanged() {
+	let First = Configure::Fn(Source, "editorOptions.js")
+		.expect("the module parses")
+		.expect("the option is present");
+
+	assert_eq!(Configure::Fn(&First, "editorOptions.js"), Ok(None));
+}
+
+#[test]
+fn OtherOptionIsNotFlipped() {
+	let Other = Source.replace("'editContext'", "'otherOption'");
+
+	assert_eq!(Configure::Fn(&Other, "editorOptions.js"), Ok(None));
+}
+
+#[test]
+fn AlreadyFalseIsUnchanged() {
+	let Already = Source.replace("    true,", "    false,");
+
+	assert_eq!(Configure::Fn(&Already, "editorOptions.js"), Ok(None));
+}
+
+#[test]
+fn NonBooleanDefaultIsRefused() {
+	let Odd = Source.replace("    true,", "    maybe,");
+
+	let Outcome = Configure::Fn(&Odd, "editorOptions.js");
+
+	assert!(Outcome.is_err(), "a non-boolean default is not overwritten");
+}
+
+#[test]
+fn ParseErrorIsRefused() {
+	assert!(Configure::Fn("register(new ", "editorOptions.js").is_err());
+}
+
+/// A schema object shaped like `terminalConfiguration.js`.
+const Schema:&str = concat!(
+	"{\n",
+	"    id: 'terminal.integrated.gpuAcceleration',\n",
+	"    type: 'string',\n",
+	"    default: 'auto',\n",
+	"}\n",
+);
+
+#[test]
+fn SchemaDefaultIsFlipped() {
+	let Outcome = Configure::Default(
+		Schema,
+		Configure::TerminalProperty,
+		"auto",
+		"off",
+		Configure::TerminalMarker,
+	)
+	.expect("the module parses")
+	.expect("the property is present");
+
+	assert!(Outcome.starts_with(Configure::TerminalMarker));
+
+	assert!(Outcome.contains("default: 'off'"));
+}
+
+#[test]
+fn SchemaDefaultSecondRunIsUnchanged() {
+	let First = Configure::Default(
+		Schema,
+		Configure::TerminalProperty,
+		"auto",
+		"off",
+		Configure::TerminalMarker,
+	)
+	.expect("the module parses")
+	.expect("the property is present");
+
+	assert_eq!(
+		Configure::Default(
+			&First,
+			Configure::TerminalProperty,
+			"auto",
+			"off",
+			Configure::TerminalMarker,
+		)
+		.expect("the module parses"),
+		None
+	);
+}
+
+#[test]
+fn UnknownPropertyIsUnchanged() {
+	assert_eq!(
+		Configure::Default(
+			Schema,
+			"terminal.integrated.other",
+			"auto",
+			"off",
+			Configure::TerminalMarker,
+		)
+		.expect("the module parses"),
+		None
+	);
+}
+
+#[test]
+fn MissingDefaultIsUnchanged() {
+	assert_eq!(
+		Configure::Default(
+			"{ id: 'terminal.integrated.gpuAcceleration' }\n",
+			Configure::TerminalProperty,
+			"auto",
+			"off",
+			Configure::TerminalMarker,
+		)
+		.expect("the module parses"),
+		None
+	);
+}

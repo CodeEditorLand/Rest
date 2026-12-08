@@ -165,8 +165,44 @@ name = "Identity"
 path = "Test/Identity.rs"
 
 [[test]]
+name = "Hoist"
+path = "Test/Hoist.rs"
+
+[[test]]
+name = "Insert"
+path = "Test/Insert.rs"
+
+[[test]]
+name = "Policy"
+path = "Test/Policy.rs"
+
+[[test]]
 name = "Coordinate"
 path = "Test/Coordinate.rs"
+
+[[test]]
+name = "Exclude"
+path = "Test/Exclude.rs"
+
+[[test]]
+name = "Configure"
+path = "Test/Configure.rs"
+
+[[test]]
+name = "Pipeline"
+path = "Test/Pipeline.rs"
+
+[[test]]
+name = "Rewrite"
+path = "Test/Rewrite.rs"
+
+[[test]]
+name = "Sequential"
+path = "Test/Sequential.rs"
+
+[[test]]
+name = "StaticBlock"
+path = "Test/StaticBlock.rs"
 
 [[test]]
 name = "Realize"

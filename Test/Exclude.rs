@@ -1,0 +1,87 @@
+//! # Test::Exclude: fifteen families, three matcher kinds
+//!
+//! ## What this is
+//!
+//! `Exclude::Families`, `Path` and `Content` over real patterns from Output's
+//! `ESBuild/Exclude` tree: a telemetry module, a subtree, an entry name, and a
+//! content pattern that is not a path at all.
+//!
+//! ## Why it exists
+//!
+//! The content families are the trap: `Chromium/IPC` lists `ipcRenderer`, not a
+//! path, so a matcher that only sees a module path would report "not excluded"
+//! for a file that plainly uses Electron IPC. `ContentFamilyNeedsText` asserts
+//! that the path query refuses to answer for those families.
+//!
+//! ## What it refuses
+//!
+//! - A count without content: every family must carry at least one pattern.
+//! - A suffix match without a segment boundary: `telemetry.js` under an
+//!   unrelated directory must not be owned.
+
+use Library::Exclude;
+
+#[test]
+fn FifteenFamilies() {
+	let Families = Exclude::Families();
+
+	assert_eq!(Families.len(), 15);
+
+	for Each in &Families {
+		assert!(!Each.Patterns.is_empty(), "{}", Each.Identity);
+	}
+
+	let Names:std::collections::BTreeSet<&str> =
+		Families.iter().map(|Each| Each.Identity).collect();
+
+	assert_eq!(Names.len(), 15);
+}
+
+#[test]
+fn TelemetryPathIsOwned() {
+	let Owned = Exclude::Path("vs/platform/telemetry/common/telemetry.js");
+
+	assert!(Owned.iter().any(|Each| Each.Identity == "Telemetry"));
+}
+
+#[test]
+fn SubtreePrefixIsOwned() {
+	let Owned = Exclude::Path("vs/platform/telemetry/browser/deep/module.js");
+
+	assert!(Owned.iter().any(|Each| Each.Identity == "Telemetry"));
+}
+
+#[test]
+fn UnrelatedPathIsNotOwned() {
+	assert!(Exclude::Path("vs/editor/common/model.js").is_empty());
+}
+
+#[test]
+fn EntryNameIsOwned() {
+	let Owned = Exclude::Path("out/main.js");
+
+	assert!(Owned.iter().any(|Each| Each.Identity == "Bootstrap"));
+}
+
+#[test]
+fn ContentFamilyNeedsText() {
+	let Module = "vs/platform/ipc/electron-browser/main.js";
+
+	let Text = "const renderer = ipcRenderer;";
+
+	assert!(
+		Exclude::Path(Module)
+			.iter()
+			.all(|Each| Each.Kind != Exclude::Kind::Content),
+		"a path query must not answer for a content family"
+	);
+
+	let Content = Exclude::Content(Text);
+
+	assert!(Content.iter().any(|Each| Each.Identity == "ChromiumIPC"));
+}
+
+#[test]
+fn PlainModuleHasNoContentFamily() {
+	assert!(Exclude::Content("export const A = 1;").is_empty());
+}

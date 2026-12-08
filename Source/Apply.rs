@@ -101,12 +101,19 @@ pub fn Fn(Root:&Path, Contracts:&[Type::Substitution]) -> Report {
 		let MapExists =
 			std::path::Path::new(&format!("{}.map", Module)).exists();
 
-		let Context = crate::Realize::Context { Contracts, MapExists };
+		let Context =
+			crate::Realize::Context { Contracts, MapExists, Bundled:false };
 
 		let Realised = crate::Realize::Fn(&Module, &Current, &Context);
 
 		let Next = match Realised {
 			crate::Realize::Outcome::Realized(Each) => Each,
+
+			crate::Realize::Outcome::Unchanged => {
+				Report.Unchanged += 1;
+
+				continue;
+			},
 
 			crate::Realize::Outcome::NotOwned => {
 				continue;

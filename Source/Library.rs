@@ -57,13 +57,21 @@ pub mod Compiler;
 
 pub mod Configuration;
 
+pub mod Configure;
+
 pub mod Coordinate;
 
 pub mod Disable;
 
+pub mod Exclude;
+
 pub mod Identity;
 
+pub mod Hoist;
+
 pub mod Inject;
+
+pub mod Insert;
 
 pub mod NLS;
 
@@ -71,9 +79,17 @@ pub mod Patch;
 
 pub mod Plan;
 
+pub mod Policy;
+
 pub mod Prerequisite;
 
 pub mod Replace;
+
+pub mod Rewrite;
+
+pub mod Sequential;
+
+pub mod StaticBlock;
 
 pub mod Realize;
 

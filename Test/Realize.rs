@@ -30,7 +30,13 @@ fn Fn(Module:&str, Text:&str) -> Realize::Outcome {
 	Realize::Fn(
 		Module,
 		Text,
-		&Realize::Context { Contracts:&Contracts(), MapExists:false },
+		&Realize::Context {
+			Contracts:&Contracts(),
+
+			MapExists:false,
+
+			Bundled:false,
+		},
 	)
 }
 
@@ -122,4 +128,57 @@ fn UnownedModuleIsNotOwned() {
 		Fn("vs/editor/common/model.js", "export const Model = 1;\n"),
 		Realize::Outcome::NotOwned
 	);
+}
+
+#[test]
+fn DesktopMainBarrelBecomesALoader() {
+	match Fn(
+		"vs/workbench/workbench.desktop.main.js",
+		"import './a.js';\nimport './b.js';\n",
+	) {
+		Realize::Outcome::Realized(Each) => {
+			assert!(Each.contains("await import('./a.js')"));
+
+			assert!(Each.contains(Library::Sequential::Marker));
+		},
+
+		Other => {
+			panic!("expected a loader, got {:?}", Other);
+		},
+	}
+}
+
+#[test]
+fn StaticBlockSelfReferenceBecomesThis() {
+	match Fn(
+		"vs/workbench/services/thing/browser/thing.js",
+		"class A {\n    static {\n        A.start();\n    }\n}\n",
+	) {
+		Realize::Outcome::Realized(Each) => {
+			assert!(Each.contains("this.start();"));
+
+			assert!(Each.contains(Library::StaticBlock::Marker));
+		},
+
+		Other => {
+			panic!("expected a rewrite, got {:?}", Other);
+		},
+	}
+}
+
+#[test]
+fn BundledBarrelIsUnchanged() {
+	let Outcome = Realize::Fn(
+		"vs/workbench/workbench.desktop.main.js",
+		"import './a.js';\n",
+		&Realize::Context {
+			Contracts:&Contracts(),
+
+			MapExists:false,
+
+			Bundled:true,
+		},
+	);
+
+	assert_eq!(Outcome, Realize::Outcome::Unchanged);
 }

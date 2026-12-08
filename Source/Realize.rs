@@ -38,6 +38,10 @@ pub struct Context<'a> {
 
 	/// Whether the sibling `.map` exists for this module.
 	pub MapExists:bool,
+
+	/// Whether the product is bundled; a bundled product keeps its static
+	/// graph.
+	pub Bundled:bool,
 }
 
 /// What one module became.
@@ -45,6 +49,9 @@ pub struct Context<'a> {
 pub enum Outcome {
 	/// The module's new text.
 	Realized(String),
+
+	/// A family owns the module and its text is already correct.
+	Unchanged,
 
 	/// No family owns the module.
 	NotOwned,
@@ -61,7 +68,7 @@ pub fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		},
 
 		Disable::Outcome::AlreadyDisabled => {
-			return Outcome::NotOwned;
+			return Outcome::Unchanged;
 		},
 
 		Disable::Outcome::NotOwned => {},
@@ -88,6 +95,34 @@ pub fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		},
 
 		Substitute::Select::Selection::None => {},
+	}
+
+	match Module
+		.replace('\\', "/")
+		.ends_with("vs/editor/common/config/editorOptions.js")
+	{
+		true => {
+			return match crate::Configure::Fn(Text, Module) {
+				Ok(Some(Each)) => Outcome::Realized(Each),
+
+				Ok(None) => {
+					match Text.contains(crate::Configure::Marker) {
+						true => Outcome::Unchanged,
+
+						false => {
+							Outcome::Refused(
+								"the editor option registration was not found"
+									.to_string(),
+							)
+						},
+					}
+				},
+
+				Err(Each) => Outcome::Refused(Each.join("; ")),
+			};
+		},
+
+		false => {},
 	}
 
 	match Strip::Css(Text, Module) {
@@ -119,7 +154,138 @@ pub fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 			return Outcome::Realized(Each);
 		},
 
-		Replace::Outcome::Unchanged | Replace::Outcome::Absent(_) => {},
+		Replace::Outcome::Unchanged => {
+			return Outcome::Unchanged;
+		},
+
+		Replace::Outcome::Absent(_) => {},
+	}
+
+	match crate::Rewrite::Fn(Text, Module) {
+		Ok(crate::Rewrite::Outcome::Rewritten(Each)) => {
+			return Outcome::Realized(Each);
+		},
+
+		Ok(crate::Rewrite::Outcome::AlreadyPresent) => {
+			return Outcome::Unchanged;
+		},
+
+		Ok(crate::Rewrite::Outcome::Absent) => {},
+
+		Err(Each) => {
+			return Outcome::Refused(Each.join("; "));
+		},
+	}
+
+	match Text.contains("WorkerMain") || Text.contains("Iframe.html") {
+		true => {
+			match crate::Rewrite::WorkerUrls(Text, Module) {
+				Ok(crate::Rewrite::Outcome::Rewritten(Each)) => {
+					return Outcome::Realized(Each);
+				},
+
+				Ok(crate::Rewrite::Outcome::AlreadyPresent) => {
+					return Outcome::Unchanged;
+				},
+
+				Ok(crate::Rewrite::Outcome::Absent) => {},
+
+				Err(Each) => {
+					return Outcome::Refused(Each.join("; "));
+				},
+			}
+		},
+
+		false => {},
+	}
+
+	match Module.replace('\\', "/").ends_with("iconsStyleSheet.js")
+		|| Module.replace('\\', "/").ends_with("fileIconThemeData.js")
+	{
+		true => {
+			return match crate::Rewrite::IconsUrls(Text, Module) {
+				crate::Rewrite::Outcome::Rewritten(Each) => {
+					Outcome::Realized(Each)
+				},
+
+				crate::Rewrite::Outcome::AlreadyPresent => Outcome::Unchanged,
+
+				crate::Rewrite::Outcome::Absent => {
+					Outcome::Refused(
+						"the stylesheet join expression was not found"
+							.to_string(),
+					)
+				},
+			};
+		},
+
+		false => {},
+	}
+
+	match Module.replace('\\', "/").ends_with("workbench.desktop.main.js") {
+		true => {
+			return match crate::Sequential::Fn(Text, Context.Bundled) {
+				Ok(crate::Sequential::Outcome::Rewritten(Each)) => {
+					Outcome::Realized(Each)
+				},
+
+				Ok(crate::Sequential::Outcome::Unchanged) => Outcome::Unchanged,
+
+				Ok(crate::Sequential::Outcome::Refused(Reason)) => {
+					Outcome::Refused(Reason)
+				},
+
+				Err(Each) => Outcome::Refused(Each.join("; ")),
+			};
+		},
+
+		false => {},
+	}
+
+	match Module
+		.replace('\\', "/")
+		.ends_with("workbench/contrib/output/browser/outputServices.js")
+	{
+		true => {
+			return match crate::Rewrite::OutputFolder(Text) {
+				crate::Rewrite::Outcome::Rewritten(Each) => {
+					Outcome::Realized(Each)
+				},
+
+				crate::Rewrite::Outcome::AlreadyPresent => Outcome::Unchanged,
+
+				crate::Rewrite::Outcome::Absent => {
+					Outcome::Refused(
+						"the output folder promise shape was not found"
+							.to_string(),
+					)
+				},
+			};
+		},
+
+		false => {},
+	}
+
+	match Text.contains("static {") {
+		true => {
+			match crate::StaticBlock::Fn(Text) {
+				Ok(crate::StaticBlock::Outcome::Rewritten(Each)) => {
+					return Outcome::Realized(Each);
+				},
+
+				Ok(crate::StaticBlock::Outcome::AlreadyPresent) => {
+					return Outcome::Unchanged;
+				},
+
+				Ok(crate::StaticBlock::Outcome::Absent) => {},
+
+				Err(Each) => {
+					return Outcome::Refused(Each.join("; "));
+				},
+			}
+		},
+
+		false => {},
 	}
 
 	match Inject::IsWorkbench(Module) {

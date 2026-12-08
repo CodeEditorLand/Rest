@@ -159,3 +159,156 @@ pub fn SourceMap(Text:&str, MapExists:bool) -> Option<String> {
 		false => None,
 	}
 }
+
+/// Rewrite every side-effect CSS import into an inline `<style>` insertion.
+///
+/// `Read` resolves a module-relative specifier to the stylesheet's text. When
+/// it returns `None` the import falls back to the runtime loader call, so a
+/// partial copy does not break the build.
+pub fn CssInline(
+	Text:&str,
+
+	FilePath:&str,
+
+	Read:&dyn Fn(&str) -> Option<String>,
+) -> Result<Option<String>, Vec<String>> {
+	let Allocator = Allocator::default();
+
+	let Return = Parser::new(&Allocator, Text, Kind(FilePath)).parse();
+
+	let Errors:Vec<String> =
+		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();
+
+	match Errors.is_empty() {
+		true => {},
+
+		false => {
+			return Err(Errors);
+		},
+	}
+
+	let mut Edits:Vec<Patch::Edit> = Vec::new();
+
+	for Each in &Return.program.body {
+		let Declaration = match Each {
+			Statement::ImportDeclaration(Each) => Each,
+
+			_ => {
+				continue;
+			},
+		};
+
+		let Source = Declaration.source.value.as_str().unwrap_or("");
+
+		let SideEffect = Declaration
+			.specifiers
+			.as_ref()
+			.map(|Each| Each.is_empty())
+			.unwrap_or(true);
+
+		match SideEffect && Source.ends_with(".css") {
+			true => {},
+
+			false => {
+				continue;
+			},
+		}
+
+		let Start = Declaration.span.start as usize;
+
+		let End = Declaration.span.end as usize;
+
+		let Expected = match Text.get(Start..End) {
+			Some(Each) => Each.to_string(),
+
+			None => {
+				return Err(vec![format!(
+					"import span {}..{} is outside the source",
+					Start, End
+				)]);
+			},
+		};
+
+		let Replacement = match Read(Source) {
+			Some(Stylesheet) => {
+				format!(
+					"(function(){{const \
+					 s=document.createElement('style');s.textContent={};\
+					 document.head.appendChild(s);}})();",
+					Json(&Stylesheet)
+				)
+			},
+
+			None => {
+				format!(
+					"window._LOAD_CSS_WORKER?.(new \
+					 URL(\"{}\",import.meta.url).pathname);",
+					Source
+				)
+			},
+		};
+
+		Edits.push(Patch::Edit { Start, End, Expected, Replacement });
+	}
+
+	match Edits.is_empty() {
+		true => Ok(None),
+
+		false => {
+			match Patch::Fn(Text, &Edits) {
+				Ok(Each) => Ok(Some(Each)),
+
+				Err(Cause) => Err(vec![format!("{:?}", Cause)]),
+			}
+		},
+	}
+}
+
+/// A JavaScript string literal for one stylesheet.
+fn Json(Text:&str) -> String {
+	let mut Out = String::with_capacity(Text.len() + 2);
+
+	Out.push('"');
+
+	for Each in Text.chars() {
+		let Code = Each as u32;
+
+		match Code {
+			34 => {
+				Out.push('\\');
+
+				Out.push('"');
+			},
+
+			92 => {
+				Out.push('\\');
+
+				Out.push('\\');
+			},
+
+			10 => {
+				Out.push('\\');
+
+				Out.push('n');
+			},
+
+			13 => {
+				Out.push('\\');
+
+				Out.push('r');
+			},
+
+			9 => {
+				Out.push('\\');
+
+				Out.push('t');
+			},
+
+			_ => Out.push(Each),
+		}
+	}
+
+	Out.push('"');
+
+	Out
+}

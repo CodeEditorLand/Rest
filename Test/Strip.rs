@@ -105,3 +105,57 @@ fn CommentOnlyModuleBecomesOneNewline() {
 		Some("\n".to_string())
 	);
 }
+
+/// A reader that finds one stylesheet.
+fn Found(_Specifier:&str) -> Option<String> {
+	Some("body { color: red; }\n".to_string())
+}
+
+/// A reader that finds nothing.
+fn Missing(_Specifier:&str) -> Option<String> { None }
+
+#[test]
+fn InlineCssEmbedsTheStylesheet() {
+	let Outcome = Strip::CssInline("import './a.css';\n", "Module.js", &Found)
+		.expect("the module parses")
+		.expect("the import is present");
+
+	assert!(Outcome.contains("document.createElement('style')"));
+
+	assert!(Outcome.contains("\"body { color: red; }\\n\""));
+
+	assert!(!Outcome.contains("_LOAD_CSS_WORKER"));
+}
+
+#[test]
+fn MissingStylesheetFallsBackToTheLoader() {
+	let Outcome =
+		Strip::CssInline("import './a.css';\n", "Module.js", &Missing)
+			.expect("the module parses")
+			.expect("the import is present");
+
+	assert!(Outcome.contains(
+		"window._LOAD_CSS_WORKER?.(new \
+		 URL(\"./a.css\",import.meta.url).pathname);"
+	));
+}
+
+#[test]
+fn NoCssImportIsUnchanged() {
+	assert_eq!(
+		Strip::CssInline("const a = 1;\n", "Module.js", &Found)
+			.expect("the module parses"),
+		None
+	);
+}
+
+#[test]
+fn QuotesInTheStylesheetAreEscaped() {
+	let Quotes = |_:&str| Some("a::after { content: \"x\"; }".to_string());
+
+	let Outcome = Strip::CssInline("import './a.css';\n", "Module.js", &Quotes)
+		.expect("the module parses")
+		.expect("the import is present");
+
+	assert!(Outcome.contains("\\\"x\\\""));
+}

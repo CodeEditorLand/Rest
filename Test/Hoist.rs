@@ -1,0 +1,122 @@
+//! # Test::Hoist: declarations move, their bytes do not change
+//!
+//! ## What this is
+//!
+//! `Hoist::Fn` over a module with a declaration after a call, two declarations,
+//! a nested declaration that must stay put, and a module with none.
+//!
+//! ## Why it exists
+//!
+//! A hoist that rewrites the declaration text would be a second parser. This
+//! one moves the bytes it read, so `DeclarationTextIsPreserved` compares the
+//! moved text exactly.
+//!
+//! ## What it refuses
+//!
+//! - A nested declaration moved to the top level: that would change its scope.
+//! - A second hoist that duplicates the declarations.
+
+use Library::Hoist;
+
+#[test]
+fn DeclarationMovesToTheFront() {
+	let Code = "console.log(1);\nfunction f() { return 1; }\n";
+
+	let Outcome = Hoist::Fn(Code).expect("the module parses");
+
+	let Text = match Outcome {
+		Hoist::Outcome::Hoisted(Each) => Each,
+
+		Other => {
+			panic!("expected a hoist, got {:?}", Other);
+		},
+	};
+
+	assert!(Text.starts_with(Hoist::Marker));
+
+	assert!(Text.contains("function f() { return 1; }"));
+
+	assert!(
+		Text.find("function f()").expect("the declaration is present")
+			< Text.find("console.log(1);").expect("the call is present")
+	);
+}
+
+#[test]
+fn DeclarationTextIsPreserved() {
+	let Code = "function f(a, b) {\n    return a + b;\n}\nconst x = f(1, 2);\n";
+
+	match Hoist::Fn(Code).expect("the module parses") {
+		Hoist::Outcome::Hoisted(Each) => {
+			assert!(Each.contains("function f(a, b) {\n    return a + b;\n}"));
+		},
+
+		Other => {
+			panic!("expected a hoist, got {:?}", Other);
+		},
+	}
+}
+
+#[test]
+fn TwoDeclarationsKeepTheirOrder() {
+	let Code = "function a() {}\nfunction b() {}\nconst c = 1;\n";
+
+	match Hoist::Fn(Code).expect("the module parses") {
+		Hoist::Outcome::Hoisted(Each) => {
+			assert!(
+				Each.find("function a").expect("a")
+					< Each.find("function b").expect("b")
+			);
+		},
+
+		Other => {
+			panic!("expected a hoist, got {:?}", Other);
+		},
+	}
+}
+
+#[test]
+fn NestedDeclarationStaysPut() {
+	let Code = "function outer() {\n    function inner() {}\n}\n";
+
+	match Hoist::Fn(Code).expect("the module parses") {
+		Hoist::Outcome::Hoisted(Each) => {
+			assert!(Each.contains("    function inner() {}"));
+		},
+
+		Other => {
+			panic!("expected a hoist, got {:?}", Other);
+		},
+	}
+}
+
+#[test]
+fn ModuleWithoutDeclarationIsAbsent() {
+	assert_eq!(
+		Hoist::Fn("const a = 1;\n").expect("the module parses"),
+		Hoist::Outcome::Absent
+	);
+}
+
+#[test]
+fn SecondHoistIsAlreadyPresent() {
+	let First = match Hoist::Fn("function f() {}\nconst a = 1;\n")
+		.expect("the module parses")
+	{
+		Hoist::Outcome::Hoisted(Each) => Each,
+
+		Other => {
+			panic!("expected a hoist, got {:?}", Other);
+		},
+	};
+
+	assert_eq!(
+		Hoist::Fn(&First).expect("the module parses"),
+		Hoist::Outcome::AlreadyPresent
+	);
+}
+
+#[test]
+fn ParseErrorIsRefused() {
+	assert!(Hoist::Fn("function (").is_err());
+}
