@@ -24,8 +24,11 @@ use Library::Patch;
 /// A replacement edit.
 fn Replace(
 	Start:usize,
+
 	End:usize,
+
 	Expected:&str,
+
 	Replacement:&str,
 ) -> Patch::Edit {
 	Patch::Edit {

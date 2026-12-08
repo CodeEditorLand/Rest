@@ -127,11 +127,7 @@ pub fn Fn(Candidates:&[Candidate]) -> Outcome {
 		return Copy(Each);
 	}
 
-	Outcome {
-		Resolved:None,
-
-		Error:None,
-	}
+	Outcome { Resolved:None, Error:None }
 }
 
 /// Write an inline body to the destination.
@@ -145,17 +141,9 @@ fn Inline(Each:&Candidate) -> Outcome {
 		.and_then(|_| std::fs::write(&Each.To, Body));
 
 	match Result {
-		Ok(_) => Outcome {
-			Resolved:Some(Each.clone()),
+		Ok(_) => Outcome { Resolved:Some(Each.clone()), Error:None },
 
-			Error:None,
-		},
-
-		Err(Cause) => Outcome {
-			Resolved:None,
-
-			Error:Some(Cause.to_string()),
-		},
+		Err(Cause) => Outcome { Resolved:None, Error:Some(Cause.to_string()) },
 	}
 }
 
@@ -168,17 +156,9 @@ fn Copy(Each:&Candidate) -> Outcome {
 	};
 
 	match Result {
-		Ok(_) => Outcome {
-			Resolved:Some(Each.clone()),
+		Ok(_) => Outcome { Resolved:Some(Each.clone()), Error:None },
 
-			Error:None,
-		},
-
-		Err(Cause) => Outcome {
-			Resolved:None,
-
-			Error:Some(Cause),
-		},
+		Err(Cause) => Outcome { Resolved:None, Error:Some(Cause) },
 	}
 }
 
@@ -194,7 +174,8 @@ fn One(Source:&Path, Destination:&Path, Force:bool) -> Result<(), String> {
 
 	match NeedsCopy(Source, Destination) && (Force || !Destination.exists()) {
 		true => {
-			std::fs::copy(Source, Destination).map_err(|Each| Each.to_string())?;
+			std::fs::copy(Source, Destination)
+				.map_err(|Each| Each.to_string())?;
 		},
 
 		false => {},

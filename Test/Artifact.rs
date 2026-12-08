@@ -16,8 +16,8 @@
 //! ## What it refuses
 //!
 //! - A shared fixture directory: each test owns a directory under
-//!   `CARGO_TARGET_TMPDIR` and clears it first, so a stale file from an
-//!   earlier run cannot make a freshness test pass.
+//!   `CARGO_TARGET_TMPDIR` and clears it first, so a stale file from an earlier
+//!   run cannot make a freshness test pass.
 //! - An assertion on `Resolved` alone: the bytes on disk are read back.
 
 use std::path::{Path, PathBuf};
@@ -26,9 +26,8 @@ use Library::Artifact;
 
 /// A directory this test owns, empty on entry.
 fn Root(Name:&str) -> PathBuf {
-	let Path = Path::new(env!("CARGO_TARGET_TMPDIR"))
-		.join("Artifact")
-		.join(Name);
+	let Path =
+		Path::new(env!("CARGO_TARGET_TMPDIR")).join("Artifact").join(Name);
 
 	let _ = std::fs::remove_dir_all(&Path);
 
@@ -38,7 +37,12 @@ fn Root(Name:&str) -> PathBuf {
 }
 
 /// A candidate pointing at a file.
-fn File(From:&Path, To:&Path, Recursive:bool, Force:bool) -> Artifact::Candidate {
+fn File(
+	From:&Path,
+	To:&Path,
+	Recursive:bool,
+	Force:bool,
+) -> Artifact::Candidate {
 	Artifact::Candidate {
 		From:From.to_string_lossy().to_string(),
 
@@ -70,7 +74,6 @@ fn InlineBodyIsWritten() {
 
 	assert_eq!(
 		std::fs::read_to_string(&Destination).expect("the body is written"),
-
 		"export const A = 1;\n"
 	);
 }
@@ -104,7 +107,6 @@ fn FirstExistingCandidateWins() {
 
 	assert_eq!(
 		std::fs::read_to_string(&Destination).expect("the provider is placed"),
-
 		"provider"
 	);
 }
@@ -176,7 +178,6 @@ fn ChangedSizeIsCopied() {
 
 	assert_eq!(
 		std::fs::read_to_string(&Destination).expect("the destination is read"),
-
 		"body and more"
 	);
 }
@@ -201,15 +202,14 @@ fn RecursiveTreeIsCopied() {
 	assert!(Outcome.Resolved.is_some());
 
 	assert_eq!(
-		std::fs::read_to_string(Destination.join("Top.js")).expect("top is copied"),
-
+		std::fs::read_to_string(Destination.join("Top.js"))
+			.expect("top is copied"),
 		"top"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Destination.join("inner/Deep.js"))
 			.expect("deep is copied"),
-
 		"deep"
 	);
 }
@@ -224,9 +224,11 @@ fn ForceFalseLeavesDifferingDestination() {
 
 	std::fs::write(&Source, "provider").expect("the source is written");
 
-	std::fs::create_dir_all(Root.join("out")).expect("the directory is created");
+	std::fs::create_dir_all(Root.join("out"))
+		.expect("the directory is created");
 
-	std::fs::write(&Destination, "already here").expect("the destination is written");
+	std::fs::write(&Destination, "already here")
+		.expect("the destination is written");
 
 	let Outcome = Artifact::Fn(&[File(&Source, &Destination, false, false)]);
 
@@ -234,7 +236,6 @@ fn ForceFalseLeavesDifferingDestination() {
 
 	assert_eq!(
 		std::fs::read_to_string(&Destination).expect("the destination is read"),
-
 		"already here",
 		"a candidate that may not overwrite must leave the destination alone"
 	);

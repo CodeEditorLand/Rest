@@ -23,6 +23,8 @@
 
 pub mod Contract;
 
+pub mod Infer;
+
 pub mod Materialize;
 
 pub mod Select;
