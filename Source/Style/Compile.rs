@@ -21,11 +21,9 @@
 //! - A silent failure: a parse or print error is returned as a string, never an
 //!   empty stylesheet.
 
-use lightningcss::stylesheet::{
-	MinifyOptions,
-	ParserOptions,
-	PrinterOptions,
-	StyleSheet,
+use lightningcss::{
+	stylesheet::{MinifyOptions, ParserOptions, PrinterOptions, StyleSheet},
+	targets::Targets,
 };
 
 /// One compiled stylesheet.
@@ -38,7 +36,18 @@ pub struct Compiled {
 }
 
 /// Compile one stylesheet.
-pub fn Fn(Text:&str, Minify:bool) -> Result<Compiled, Vec<String>> {
+///
+/// `Targets` decides how much has to be lowered: with no targets the printer
+/// assumes modern engines and leaves nesting intact, and with an older set it
+/// flattens it. That is a property of the output, not of the parse, which is why
+/// it lives on the printer's options.
+pub fn Fn(
+	Text:&str,
+
+	Minify:bool,
+
+	Targets:Targets,
+) -> Result<Compiled, Vec<String>> {
 	let mut Sheet = StyleSheet::parse(Text, ParserOptions::default())
 		.map_err(|Cause| vec![format!("CSS parse error: {}", Cause)])?;
 
@@ -49,7 +58,13 @@ pub fn Fn(Text:&str, Minify:bool) -> Result<Compiled, Vec<String>> {
 	}
 
 	let Printed = Sheet
-		.to_css(PrinterOptions { minify:Minify, ..PrinterOptions::default() })
+		.to_css(PrinterOptions {
+			minify:Minify,
+
+			targets:Targets,
+
+			..PrinterOptions::default()
+		})
 		.map_err(|Cause| vec![format!("CSS print error: {}", Cause)])?;
 
 	// `lightningcss` exposes a source map only with its `sourcemap` feature

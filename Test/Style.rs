@@ -2,51 +2,75 @@
 //!
 //! ## What this is
 //!
-//! Compiles a stylesheet that uses nesting - a feature that has to be *lowered*
-//! rather than copied - and asserts the flattened selector appears.
+//! Compiles one stylesheet twice: against a target set that supports nesting
+//! natively, and against one that does not. The first must keep the nesting, the
+//! second must lower it.
 //!
 //! ## Why it exists
 //!
-//! A provider that returns its input unchanged would pass any test that only
-//! checks for output. Nesting is the smallest input that proves the stylesheet
-//! was actually parsed and transformed, and minification proves the printer
-//! honours its option.
+//! A provider that returned its input unchanged would pass any test that only
+//! checks for output, and a provider that ignored `Targets` would pass a test
+//! that only checks one target set. Compiling the same source against both is
+//! what proves the option is honoured - and it is the option, not the code, that
+//! decides whether nesting is transformed at all.
 //!
 //! ## What it refuses
 //!
-//! - A copied result: the assertion looks for a selector the input does not
-//!   contain.
+//! - A copied result: the lowered output contains a selector the input does not.
 //! - A silent error: parse and print failures are returned, never swallowed.
+
+use lightningcss::targets::{Browsers, Targets};
 
 use Library::Style::Compile;
 
+/// A target set that predates native CSS nesting.
+fn Older() -> Targets {
+	Targets::from(
+		Browsers::from_browserslist(["chrome 100"]).expect("the query parses"),
+	)
+}
+
 #[test]
-fn LowersNestingAndMinifies() {
+fn LowersNestingForATargetThatNeedsIt() {
 	let Text =
 		".Outer {\n\tcolor: red;\n\n\t& .Inner {\n\t\tcolor: blue;\n\t}\n}\n";
 
-	let Compiled = Compile::Fn(Text, true).expect("the stylesheet compiles");
+	// A modern target keeps the nesting: there is nothing to lower for an
+	// engine that understands it.
+	let Modern =
+		Compile::Fn(Text, false, Targets::default()).expect("the stylesheet compiles");
 
-	// Nesting is lowered into a descendant selector, which the source does not
-	// contain as written.
 	assert!(
-		Compiled.Code.contains(".Outer .Inner"),
-		"nesting is lowered: {}",
-		Compiled.Code
+		Modern.Code.contains("& .Inner"),
+		"a modern target keeps nesting: {}",
+		Modern.Code
 	);
 
+	// An older target has to flatten it, and the flattened selector is one the
+	// source does not contain as written.
+	let Lowered =
+		Compile::Fn(Text, false, Older()).expect("the stylesheet compiles");
+
 	assert!(
-		!Compiled.Code.contains('\n'),
+		Lowered.Code.contains(".Outer .Inner"),
+		"an older target lowers nesting: {}",
+		Lowered.Code
+	);
+
+	// Minification is a separate axis and must still apply.
+	let Minified =
+		Compile::Fn(Text, true, Older()).expect("the stylesheet compiles");
+
+	assert!(
+		!Minified.Code.contains('\n'),
 		"minified output carries no newlines: {}",
-		Compiled.Code
+		Minified.Code
 	);
 
-	let Plain = Compile::Fn(Text, false).expect("the stylesheet compiles");
-
 	assert!(
-		Plain.Code.len() > Compiled.Code.len(),
-		"unminified output is larger: {} vs {}",
-		Plain.Code.len(),
-		Compiled.Code.len()
+		Minified.Code.len() < Lowered.Code.len(),
+		"minified is smaller than lowered: {} vs {}",
+		Minified.Code.len(),
+		Lowered.Code.len()
 	);
 }
