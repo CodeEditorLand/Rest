@@ -87,6 +87,10 @@ impl Struct {
 
 			EmitDecoratorsMetadata:Config.EmitDecoratorsMetadata,
 
+			// VS Code's pinned tsconfig enables `experimentalDecorators`;
+			// without it a parameter decorator reaches the output verbatim.
+			ExperimentalDecorators:true,
+
 			// VS Code compatibility: the assignment form by default.
 			UseDefineForClassFields:false,
 
