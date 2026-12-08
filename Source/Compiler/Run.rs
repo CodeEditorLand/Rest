@@ -20,6 +20,9 @@
 //!   and counted, and the remaining files still run.
 //! - A second summary site: the totals come from the compiler's own `Metric`,
 //!   so a file that failed is counted once.
+//! - A failure that does not say what kind it is: every failure is either a
+//!   `Diagnostic` about one file or the `Pipeline` being unable to run, so a
+//!   caller can tell the answer a user is waiting for from its own malfunction.
 //!
 //! Implementation detail: the file list is collected before the loop so the
 //! count can be printed before the work starts.
@@ -33,19 +36,104 @@ use crate::{
 	Configuration,
 };
 
-/// Compile every matching file below the entry root.
-pub async fn Fn(
+/// One file that did not build.
+///
+/// ## Why it exists
+///
+/// A failed file is data, not a malfunction: the user asked what their source
+/// compiles to and this is the answer. Carrying the file and the cause in one
+/// value lets a caller report it without re-deriving either.
+#[derive(Clone, Debug)]
+pub struct Diagnostic {
+	/// The file that failed.
+	pub File:String,
+
+	/// Why it failed.
+	pub Cause:String,
+
+	/// Whether the file could not be read, rather than not compiled.
+	pub Read:bool,
+}
+
+impl std::fmt::Display for Diagnostic {
+	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		match self.Read {
+			true => {
+				write!(Formatter, "Failed to read {}: {}", self.File, self.Cause)
+			},
+
+			false => {
+				write!(Formatter, "{}: {}", self.File, self.Cause)
+			},
+		}
+	}
+}
+
+/// Why a build produced no output for at least one file.
+///
+/// ## Why it exists
+///
+/// A watch loop must tell two failures apart. A file that does not compile is
+/// the answer the user is waiting for, so the loop reports it and keeps
+/// listening. A build that cannot run at all is the loop's own malfunction, and
+/// repeating it on every write helps nobody. One type carries both so a caller
+/// cannot discard the distinction by ignoring an `anyhow::Error`.
+#[derive(Debug)]
+pub enum Failure {
+	/// Files did not build, one diagnostic each; the run continued.
+	Diagnostic(Vec<Diagnostic>),
+
+	/// The build could not run: there was no root, so nothing was attempted.
+	Pipeline(anyhow::Error),
+}
+
+impl std::fmt::Display for Failure {
+	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		match self {
+			Failure::Diagnostic(All) => {
+				write!(Formatter, "{} file(s) failed to build", All.len())
+			},
+
+			Failure::Pipeline(Cause) => {
+				write!(Formatter, "{}", Cause)
+			},
+		}
+	}
+}
+
+impl std::error::Error for Failure {}
+
+/// Compile every matching file below the entry root, handing each failed file
+/// to `Report` as it happens.
+///
+/// ## Why it exists
+///
+/// The caller decides where a diagnostic goes: the `compile` verb prints it,
+/// the watcher reports it through its own channel. Splitting the walk from the
+/// report means both see the same failure in the same order.
+///
+/// ## What it refuses
+///
+/// - A build with no root: nothing can be walked, so that is a `Pipeline`
+///   failure rather than an empty success.
+/// - A first failure that stops the rest: every file is attempted, and all
+///   diagnostics come back together.
+pub async fn Attempt<Report: FnMut(Diagnostic)>(
 	Options:Configuration::Compile::Struct,
 
 	_Parallel:bool,
-) -> anyhow::Result<()> {
+
+	mut Report: Report,
+) -> Result<(), Failure> {
 	let _ = tracing_subscriber::fmt::try_init();
 
 	let Root = match Options.Entry.first().and_then(|Each| Each.first()) {
 		Some(Each) => Each.clone(),
 
 		None => {
-			return Err(anyhow::anyhow!("No compilation root was selected."));
+			return Err(Failure::Pipeline(anyhow::anyhow!(
+				"No compilation root was selected."
+			)));
 		},
 	};
 
@@ -83,16 +171,24 @@ pub async fn Fn(
 
 	let mut Count = 0usize;
 
-	let mut Error = 0usize;
+	let mut Failed:Vec<Diagnostic> = Vec::new();
 
 	for File in Files {
 		let Source = match tokio::fs::read_to_string(&File).await {
 			Ok(Text) => Text,
 
 			Err(Cause) => {
-				eprintln!("Failed to read {}: {}", File, Cause);
+				let Each = Diagnostic {
+					File:File.clone(),
 
-				Error += 1;
+					Cause:Cause.to_string(),
+
+					Read:true,
+				};
+
+				Report(Each.clone());
+
+				Failed.push(Each);
 
 				continue;
 			},
@@ -116,9 +212,17 @@ pub async fn Fn(
 			},
 
 			Err(Cause) => {
-				eprintln!("{}: {}", File, Cause);
+				let Each = Diagnostic {
+					File:File.clone(),
 
-				Error += 1;
+					Cause:Cause.to_string(),
+
+					Read:false,
+				};
+
+				Report(Each.clone());
+
+				Failed.push(Each);
 			},
 		}
 	}
@@ -141,9 +245,30 @@ pub async fn Fn(
 
 	println!("Successful: {}", Count);
 
-	println!("Failed: {}", Error);
+	println!("Failed: {}", Failed.len());
 
 	println!("Time elapsed: {:?}\n", Totals.Elapsed);
 
-	Ok(())
+	match Failed.is_empty() {
+		true => Ok(()),
+
+		false => Err(Failure::Diagnostic(Failed)),
+	}
+}
+
+/// Compile every matching file below the entry root.
+pub async fn Fn(
+	Options:Configuration::Compile::Struct,
+
+	Parallel:bool,
+) -> anyhow::Result<()> {
+	match Attempt(Options, Parallel, |Each| eprintln!("{}", Each)).await {
+		Ok(()) => Ok(()),
+
+		// A file that did not compile has already been reported and counted:
+		// the verb's exit code is about the run, not about the sources.
+		Err(Failure::Diagnostic(_)) => Ok(()),
+
+		Err(Failure::Pipeline(Cause)) => Err(Cause),
+	}
 }
