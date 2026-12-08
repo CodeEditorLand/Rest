@@ -195,13 +195,22 @@ fn OpaqueProviderDoesNotForwardDefault() {
 			&Original,
 			&Provider,
 		),
-		vec![Substitute::Infer::Gap {
-			Side:"Provider",
+		vec![
+			Substitute::Infer::Gap {
+				Side:"Provider",
 
-			Name:"default".to_string(),
+				Name:"SharedProcessService".to_string(),
 
-			Resolution:Substitute::Infer::Resolution::Absent,
-		}],
+				Resolution:Substitute::Infer::Resolution::Unresolved,
+			},
+			Substitute::Infer::Gap {
+				Side:"Provider",
+
+				Name:"default".to_string(),
+
+				Resolution:Substitute::Infer::Resolution::Absent,
+			},
+		],
 		"`export *` never forwards the default export"
 	);
 }
