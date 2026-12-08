@@ -64,9 +64,13 @@ pub fn Fn(Directory:&Path, Eol:&str) -> Result<String, Vec<String>> {
 
 		let Name = Entry.file_name().to_string_lossy().to_string();
 
-		if let Some(Each) = Proposal(&Name) {
-			Names.push(Each);
-		}
+		match Proposal(&Name) {
+	Some(Each) => {
+				Names.push(Each);
+		
+	},
+
+	None => {}}
 	}
 
 	if Names.is_empty() {

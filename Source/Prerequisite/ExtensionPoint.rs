@@ -209,9 +209,13 @@ fn Index(Program:&ast::Program<'_>, Constants:&mut HashMap<String, String>) {
 				_ => continue,
 			};
 
-			if let Some(Value) = Literal(Object) {
-				Constants.insert(Name, Value);
-			}
+			match Literal(Object) {
+	Some(Value) => {
+					Constants.insert(Name, Value);
+			
+	},
+
+	None => {}}
 		}
 	}
 }
@@ -250,9 +254,13 @@ fn Literal(Object:&ast::ObjectExpression<'_>) -> Option<String> {
 			continue;
 		}
 
-		if let ast::Expression::StringLiteral(Text) = &Property.value {
-			return Text.value.as_str().map(|Each| Each.to_string());
-		}
+		match &Property.value {
+	ast::Expression::StringLiteral(Text) => {
+				return Text.value.as_str().map(|Each| Each.to_string());
+		
+	},
+
+	_ => {}}
 	}
 
 	None
@@ -304,17 +312,25 @@ impl Collector {
 		for (Function, Index) in std::mem::take(&mut self.Pending) {
 			let mut Resolved = false;
 
-			if let Some(Calls) = self.Calls.get(&Function) {
-				for Args in Calls {
-					if let Some(Value) = Args.get(Index) {
-						if !Value.is_empty() {
-							self.Names.insert(Value.clone());
+			match self.Calls.get(&Function) {
+	Some(Calls) => {
+					for Args in Calls {
+						match Args.get(Index) {
+							Some(Value) => match !Value.is_empty() {
+								true => {
+									self.Names.insert(Value.clone());
 
-							Resolved = true;
+									Resolved = true;
+								}
+								false => {}
+							},
+							None => {}
 						}
 					}
-				}
-			}
+			
+	},
+
+	None => {}}
 
 			if !Resolved {
 				self.Unresolved += 1;
@@ -362,13 +378,20 @@ impl Collector {
 				continue;
 			}
 
-			if let ast::Expression::Identifier(Ident) = &Property.value {
-				if let Some(Each) = self.Parameter(&Ident.name) {
-					self.Pending.push(Each);
+			match &Property.value {
+	ast::Expression::Identifier(Ident) => {
+					match self.Parameter(&Ident.name) {
+						Some(Each) => {
+							self.Pending.push(Each);
 
-					return;
-				}
-			}
+							return;
+						}
+						None => {}
+					}
+			
+	},
+
+	_ => {}}
 
 			self.Unresolved += 1;
 
@@ -404,14 +427,18 @@ impl<'a> Visit<'a> for Collector {
 	fn visit_call_expression(&mut self, It:&ast::CallExpression<'a>) {
 		// Every call to a named function is recorded, because a registration
 		// may take its name from a parameter supplied here.
-		if let ast::Expression::Identifier(Callee) = &It.callee {
-			let Args:Vec<String> = It.arguments.iter().map(Argument).collect();
+		match &It.callee {
+	ast::Expression::Identifier(Callee) => {
+				let Args:Vec<String> = It.arguments.iter().map(Argument).collect();
 
-			self.Calls
-				.entry(Callee.name.to_string())
-				.or_default()
-				.push(Args);
-		}
+				self.Calls
+					.entry(Callee.name.to_string())
+					.or_default()
+					.push(Args);
+		
+	},
+
+	_ => {}}
 
 		let Registers = match &It.callee {
 			ast::Expression::StaticMemberExpression(Member) => {
