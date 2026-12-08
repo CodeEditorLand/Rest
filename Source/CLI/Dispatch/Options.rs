@@ -47,7 +47,10 @@ pub(crate) fn Fn(Matches:&ArgMatches) -> Configuration::Compiler::Struct {
 
 		Strict:true,
 
-		EmitDecoratorsMetadata:true,
+		// TypeScript emits no decorator metadata unless asked, and VS Code's
+		// pinned `tsconfig.base.json` does not ask. Emitting it adds a helper
+		// import per decorated file for a value nothing reads.
+		EmitDecoratorsMetadata:false,
 
 		TreeShaking:true,
 

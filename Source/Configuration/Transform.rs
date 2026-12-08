@@ -62,7 +62,9 @@ impl Default for Struct {
 
 			ModuleFormat:"commonjs".to_string(),
 
-			EmitDecoratorsMetadata:true,
+			// Matches the compiler default: TypeScript emits no decorator
+			// metadata unless asked, and VS Code does not ask.
+			EmitDecoratorsMetadata:false,
 
 			ExperimentalDecorators:true,
 

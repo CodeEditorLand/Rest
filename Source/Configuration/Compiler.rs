@@ -58,7 +58,12 @@ impl Default for Struct {
 
 			Strict:true,
 
-			EmitDecoratorsMetadata:true,
+			// TypeScript's default, and VS Code's: its pinned
+			// `tsconfig.base.json` sets `experimentalDecorators` but never
+			// `emitDecoratorMetadata`. Emitting metadata adds a helper import
+			// per decorated file - 3,173 of 12,389 in this tree - for a value
+			// nothing reads.
+			EmitDecoratorsMetadata:false,
 
 			TreeShaking:false,
 
