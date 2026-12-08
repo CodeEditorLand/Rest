@@ -71,8 +71,11 @@ pub fn Emitted(Name:&str) -> String {
 /// helpers are ordinary JavaScript, so they are readable, diffable and editable
 /// as source rather than as an escaped string.
 const SOURCE:[&str; 4] = [
-	include_str!("Helper/decorate.ts"),
-	include_str!("Helper/decorateParam.ts"),
-	include_str!("Helper/decorateMetadata.ts"),
-	include_str!("Helper/usingCtx.ts"),
+	include_str!(concat!(env!("OUT_DIR"), "/Helper/decorate.js")),
+
+	include_str!(concat!(env!("OUT_DIR"), "/Helper/decorateParam.js")),
+
+	include_str!(concat!(env!("OUT_DIR"), "/Helper/decorateMetadata.js")),
+
+	include_str!(concat!(env!("OUT_DIR"), "/Helper/usingCtx.js")),
 ];

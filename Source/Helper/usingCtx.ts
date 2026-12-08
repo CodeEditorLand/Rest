@@ -4,50 +4,70 @@
  * Collects the resources a `using` statement registers and disposes them in
  * reverse order, folding any disposal error into the one already propagating.
  */
-export default function _usingCtx() {
-	var f = typeof Symbol !== "undefined" ? Symbol.dispose : undefined;
 
-	if (!f) {
+/** A resource that knows how to release itself. */
+interface Disposable {
+	[Symbol.dispose]?: () => void;
+}
+
+/** The scope a `using` statement registers into. */
+export interface UsingScope {
+	/** Register one resource for disposal. */
+	u: (value: Disposable | null | undefined) => void;
+
+	/** Dispose everything registered, in reverse order. */
+	d: (error?: unknown) => void;
+}
+
+export default function _usingCtx(): UsingScope {
+	const Dispose = typeof Symbol !== "undefined" ? Symbol.dispose : undefined;
+
+	if (!Dispose) {
 		throw new Error("Symbol.dispose is not defined");
 	}
 
-	var e = function () {
-			this._ = null;
-		},
-		r = [];
+	const Registered: Array<[UsingScope, Disposable]> = [];
 
-	e.prototype.u = function (value) {
-		if (value !== null && value !== undefined) {
-			if (typeof value !== "object" && typeof value !== "function") {
-				throw new TypeError("Object expected.");
-			}
-
-			var dispose;
-
-			if (f) {
-				dispose = value[f];
-			}
-
-			if (typeof dispose !== "function") {
-				throw new TypeError("Object not disposable.");
-			}
-
-			r.push([this, value]);
-		}
+	const Scope = function (this: UsingScope) {} as unknown as {
+		new (): UsingScope;
 	};
 
-	e.prototype.d = function (error) {
-		var entry;
+	const Prototype = Scope.prototype as UsingScope;
 
-		while ((entry = r.pop())) {
+	Prototype.u = function (value: Disposable | null | undefined): void {
+		if (value === null || value === undefined) {
+			return;
+		}
+
+		if (typeof value !== "object" && typeof value !== "function") {
+			throw new TypeError("Object expected.");
+		}
+
+		const Release = value[Dispose];
+
+		if (typeof Release !== "function") {
+			throw new TypeError("Object not disposable.");
+		}
+
+		Registered.push([Prototype, value]);
+	};
+
+	Prototype.d = function (error?: unknown): void {
+		let Entry: [UsingScope, Disposable] | undefined;
+
+		while ((Entry = Registered.pop())) {
 			try {
-				entry[1][f]();
-			} catch (inner) {
+				const Release = Entry[1][Dispose];
+
+				if (Release) {
+					Release.call(Entry[1]);
+				}
+			} catch (Inner) {
 				error = error
 					? new Error("An error was thrown while disposing.", {
-							cause: inner,
+							cause: Inner,
 						})
-					: inner;
+					: Inner;
 			}
 		}
 
@@ -56,5 +76,5 @@ export default function _usingCtx() {
 		}
 	};
 
-	return new e();
+	return new Scope();
 }
