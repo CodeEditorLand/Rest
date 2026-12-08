@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * The `Rest` command, as the package exposes it.
  *

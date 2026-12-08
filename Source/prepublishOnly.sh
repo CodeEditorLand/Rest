@@ -42,3 +42,7 @@ printf '[Rest] Compiling Source/NPM with %s\n' "$Rest"
 	--input Source/Bin \
 	--output Target/Bin \
 	--Parallel
+
+# A compiler emits content, not permissions. The CLI wrapper is a program, so the
+# executable bit is set here rather than assumed from the output.
+chmod +x Target/Bin/Rest.js
