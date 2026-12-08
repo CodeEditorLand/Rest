@@ -242,6 +242,61 @@ fn SearchBindings() -> Vec<Type::ExportBinding> {
 	]
 }
 
+/// The electron-browser extension scanner, replaced by the common
+/// Mountain-backed provider.
+pub fn ExtensionScannerService() -> Type::Substitution {
+	Type::Substitution {
+		Identity:"Output.ExtensionScannerService".to_string(),
+
+		OriginalModule:"vs/workbench/services/extensions/electron-browser/\
+		                extensionsScannerService.js"
+			.to_string(),
+
+		ProviderModule:"vs/workbench/services/extensions/common/\
+		                CELExtensionsScannerService.js"
+			.to_string(),
+
+		Exports:ScannerBindings(),
+
+		IncludeDefault:false,
+	}
+}
+
+/// The browser extension scanner, replaced by the same provider.
+pub fn BrowserExtensionScannerService() -> Type::Substitution {
+	Type::Substitution {
+		Identity:"Output.BrowserExtensionScannerService".to_string(),
+
+		OriginalModule:"vs/workbench/services/extensions/browser/\
+		                extensionsScannerService.js"
+			.to_string(),
+
+		ProviderModule:"vs/workbench/services/extensions/common/\
+		                CELExtensionsScannerService.js"
+			.to_string(),
+
+		Exports:ScannerBindings(),
+
+		IncludeDefault:false,
+	}
+}
+
+/// The names the scanner provider forwards, shared by both variants.
+fn ScannerBindings() -> Vec<Type::ExportBinding> {
+	vec![
+		Type::ExportBinding {
+			Original:"ExtensionsScannerService".to_string(),
+
+			Replacement:"ExtensionsScannerService".to_string(),
+		},
+		Type::ExportBinding {
+			Original:"IExtensionsScannerService".to_string(),
+
+			Replacement:"IExtensionsScannerService".to_string(),
+		},
+	]
+}
+
 /// Every contract moved so far.
 pub fn Registry() -> Vec<Type::Substitution> {
 	vec![
@@ -253,5 +308,7 @@ pub fn Registry() -> Vec<Type::Substitution> {
 		ExtensionGalleryService(),
 		SearchService(),
 		BrowserSearchService(),
+		ExtensionScannerService(),
+		BrowserExtensionScannerService(),
 	]
 }

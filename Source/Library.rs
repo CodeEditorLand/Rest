@@ -48,12 +48,18 @@ pub mod Artifact;
 pub mod Apply;
 
 pub mod Build;
+
 pub mod Bundle;
+
 pub mod CLI;
+
 pub mod Compiler;
+
 pub mod Configuration;
 
 pub mod Disable;
+
+pub mod Inject;
 
 pub mod NLS;
 
@@ -65,6 +71,8 @@ pub mod Prerequisite;
 
 pub mod Replace;
 
+pub mod Realize;
+
 pub mod Style;
 
 pub mod Strip;
@@ -72,5 +80,7 @@ pub mod Strip;
 pub mod Substitute;
 
 pub mod Helper;
+
 pub mod PrivateField;
+
 pub mod Worker;

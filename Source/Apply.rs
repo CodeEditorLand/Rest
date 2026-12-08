@@ -55,7 +55,11 @@ pub struct Report {
 	pub Refused:Vec<Refusal>,
 }
 
-/// Apply every contract that owns a module under `Root`.
+/// Apply every moved family to every module under `Root`.
+///
+/// The walk reads each file once: a text-based family (a CSS import, a
+/// source-map comment) cannot answer without the text, so selection by path
+/// alone would only save the read for files no family can own.
 pub fn Fn(Root:&Path, Contracts:&[Type::Substitution]) -> Report {
 	let mut Report = Report::default();
 
@@ -80,37 +84,6 @@ pub fn Fn(Root:&Path, Contracts:&[Type::Substitution]) -> Report {
 
 		let Module = Path.to_string_lossy().to_string();
 
-		let Contract = match Substitute::Select::Fn(Contracts, &Module) {
-			Substitute::Select::Selection::One(Each) => Each,
-
-			Substitute::Select::Selection::None => {
-				continue;
-			},
-
-			Substitute::Select::Selection::Ambiguous { Identities } => {
-				Report.Refused.push(Refusal {
-					Module,
-
-					Reason:format!(
-						"more than one contract owns this module: {}",
-						Identities.join(", ")
-					),
-				});
-
-				continue;
-			},
-		};
-
-		let Materialised = match Substitute::Materialize::Fn(Contract) {
-			Type::Materialization::Ok { Source, .. } => Source,
-
-			Type::Materialization::Refused { Reason } => {
-				Report.Refused.push(Refusal { Module, Reason });
-
-				continue;
-			},
-		};
-
 		let Current = match std::fs::read_to_string(Path) {
 			Ok(Each) => Each,
 
@@ -125,13 +98,34 @@ pub fn Fn(Root:&Path, Contracts:&[Type::Substitution]) -> Report {
 			},
 		};
 
-		match Current == Materialised {
+		let MapExists =
+			std::path::Path::new(&format!("{}.map", Module)).exists();
+
+		let Context = crate::Realize::Context { Contracts, MapExists };
+
+		let Realised = crate::Realize::Fn(&Module, &Current, &Context);
+
+		let Next = match Realised {
+			crate::Realize::Outcome::Realized(Each) => Each,
+
+			crate::Realize::Outcome::NotOwned => {
+				continue;
+			},
+
+			crate::Realize::Outcome::Refused(Reason) => {
+				Report.Refused.push(Refusal { Module, Reason });
+
+				continue;
+			},
+		};
+
+		match Next == Current {
 			true => {
 				Report.Unchanged += 1;
 			},
 
 			false => {
-				match std::fs::write(Path, &Materialised) {
+				match std::fs::write(Path, &Next) {
 					Ok(_) => {
 						Report.Written.push(Path.to_path_buf());
 					},

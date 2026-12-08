@@ -155,3 +155,11 @@ path = "Test/Replace.rs"
 [[test]]
 name = "Disable"
 path = "Test/Disable.rs"
+
+[[test]]
+name = "Inject"
+path = "Test/Inject.rs"
+
+[[test]]
+name = "Realize"
+path = "Test/Realize.rs"

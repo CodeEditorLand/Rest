@@ -210,7 +210,7 @@ fn SameInputSameBytes() {
 
 	assert_eq!(First, Second);
 
-	assert_eq!(First.len(), 8);
+	assert_eq!(First.len(), 10);
 
 	for Each in &First {
 		match Each {
@@ -234,6 +234,14 @@ fn EveryMovedContractKeepsItsPlacement() {
 		),
 		("Output.SearchService", "../common/CELSearchService.js"),
 		("Output.BrowserSearchService", "../common/CELSearchService.js"),
+		(
+			"Output.ExtensionScannerService",
+			"../common/CELExtensionsScannerService.js",
+		),
+		(
+			"Output.BrowserExtensionScannerService",
+			"../common/CELExtensionsScannerService.js",
+		),
 	];
 
 	for (Identity, Specifier) in Expected {

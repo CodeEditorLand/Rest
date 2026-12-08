@@ -91,7 +91,7 @@ fn SecondRunWritesNothing() {
 }
 
 #[test]
-fn UnrelatedModuleIsNotOpened() {
+fn UnrelatedModuleIsLeftAlone() {
 	let Root = Root("Unrelated");
 
 	let Path = Root.join("vs/editor/common/model.js");

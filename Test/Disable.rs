@@ -25,7 +25,6 @@ fn EverySegmentIsDisabled() {
 
 		assert_eq!(
 			Disable::Fn(&Module, "export function register() {}\n"),
-
 			Disable::Outcome::Disabled(Disable::Body.to_string()),
 			"{}",
 			Each
@@ -40,7 +39,6 @@ fn ExactSegmentIsDisabled() {
 			"workbench/contrib/update/browser/update.contribution.js",
 			"export function register() {}\n",
 		),
-
 		Disable::Outcome::Disabled(Disable::Body.to_string())
 	);
 }
@@ -48,8 +46,10 @@ fn ExactSegmentIsDisabled() {
 #[test]
 fn TailWithoutSegmentIsNotOwned() {
 	assert_eq!(
-		Disable::Fn("vendor/update.contribution.js", "export function register() {}\n"),
-
+		Disable::Fn(
+			"vendor/update.contribution.js",
+			"export function register() {}\n"
+		),
 		Disable::Outcome::NotOwned
 	);
 }
@@ -61,7 +61,6 @@ fn UnrelatedModuleIsNotOwned() {
 			"vs/workbench/contrib/search/browser/search.contribution.js",
 			"export function register() {}\n",
 		),
-
 		Disable::Outcome::NotOwned
 	);
 }
@@ -73,7 +72,6 @@ fn AlreadyDisabledIsNotRewritten() {
 			"vs/workbench/contrib/update/browser/update.contribution.js",
 			Disable::Body,
 		),
-
 		Disable::Outcome::AlreadyDisabled
 	);
 }
@@ -85,7 +83,6 @@ fn BackslashPathIsNormalised() {
 			"vs\\workbench\\contrib\\issue\\browser\\issue.contribution.js",
 			"export function register() {}\n",
 		),
-
 		Disable::Outcome::Disabled(Disable::Body.to_string())
 	);
 }

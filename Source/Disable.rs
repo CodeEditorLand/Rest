@@ -29,7 +29,8 @@
 pub const Marker:&str = "[Land] disabled by DisableUnusedServices";
 
 /// The inert body that replaces a disabled module.
-pub const Body:&str = "// [Land] disabled by DisableUnusedServices transform.\nexport default {};\n";
+pub const Body:&str = "// [Land] disabled by DisableUnusedServices \
+                       transform.\nexport default {};\n";
 
 /// The modules this product does not back with a real service.
 pub fn Segments() -> Vec<&'static str> {
@@ -39,7 +40,8 @@ pub fn Segments() -> Vec<&'static str> {
 		"workbench/contrib/issue/browser/issue.contribution.js",
 		"workbench/contrib/issue/electron-browser/issue.contribution.js",
 		"workbench/contrib/userDataSync/browser/userDataSync.contribution.js",
-		"workbench/contrib/processExplorer/electron-browser/processExplorer.contribution.js",
+		"workbench/contrib/processExplorer/electron-browser/processExplorer.\
+		 contribution.js",
 	]
 }
 
