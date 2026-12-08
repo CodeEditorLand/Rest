@@ -27,7 +27,7 @@ use crate::Configuration::ModuleFormat;
 /// The compiler's typed options.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
-	/// Target ECMAScript version (for example `es2024`).
+	/// Target ECMAScript version (for example `esnext`).
 	pub Target:String,
 
 	/// Module system (`commonjs`, `esmodule`).
@@ -52,7 +52,7 @@ pub struct Struct {
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
-			Target:"es2024".to_string(),
+			Target:"esnext".to_string(),
 
 			Module:"commonjs".to_string(),
 

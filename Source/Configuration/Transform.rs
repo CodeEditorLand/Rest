@@ -58,7 +58,7 @@ pub struct Struct {
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
-			Target:"es2024".to_string(),
+			Target:"esnext".to_string(),
 
 			ModuleFormat:"commonjs".to_string(),
 

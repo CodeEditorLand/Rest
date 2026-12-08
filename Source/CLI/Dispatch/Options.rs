@@ -33,7 +33,7 @@ pub(crate) fn Fn(Matches:&ArgMatches) -> Configuration::Compiler::Struct {
 	let Target = Matches
 		.get_one::<String>("Target")
 		.cloned()
-		.unwrap_or_else(|| "es2024".to_string());
+		.unwrap_or_else(|| "esnext".to_string());
 
 	let Module = Matches
 		.get_one::<String>("Module")

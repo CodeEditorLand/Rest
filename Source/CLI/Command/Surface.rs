@@ -60,8 +60,8 @@ pub fn Fn() -> Command {
 						.long("target")
 						.value_name("TARGET")
 						.required(false)
-						.default_value("es2024")
-						.help("ECMAScript target (for example es2024)"),
+						.default_value("esnext")
+						.help("ECMAScript target (for example esnext)"),
 				)
 				.arg(
 					Arg::new("Module")
@@ -127,8 +127,8 @@ pub fn Fn() -> Command {
 						.long("target")
 						.value_name("TARGET")
 						.required(false)
-						.default_value("es2024")
-						.help("ECMAScript target (for example es2024)"),
+						.default_value("esnext")
+						.help("ECMAScript target (for example esnext)"),
 				)
 				.arg(
 					Arg::new("Module")

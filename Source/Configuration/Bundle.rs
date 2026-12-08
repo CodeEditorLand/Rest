@@ -48,7 +48,7 @@ pub struct Struct {
 	/// Remove unused code.
 	pub TreeShaking:bool,
 
-	/// Target environment (for example `es2024`).
+	/// Target environment (for example `esnext`).
 	pub Target:String,
 
 	/// Module format (`commonjs`, `esmodule`, `amd`, `umd`).
@@ -87,7 +87,7 @@ impl Default for Struct {
 
 			TreeShaking:true,
 
-			Target:"es2024".to_string(),
+			Target:"esnext".to_string(),
 
 			Format:"esmodule".to_string(),
 
