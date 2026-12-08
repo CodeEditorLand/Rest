@@ -1,0 +1,73 @@
+//! # Substitute::Type: the shape one module substitution has
+//!
+//! ## What this is
+//!
+//! The original module identity, the provider that replaces it, the export
+//! bindings between them, and whether the default export is forwarded.
+//!
+//! ## Why it exists
+//!
+//! Output declared this contract in TypeScript and then materialised it with
+//! a function that computed the relative specifier from the two module
+//! identities. The declaration was already data; only the language of the
+//! consumer was not. This is the same contract as typed data, so the
+//! compiler - not a plugin callback - decides what replaces what.
+//!
+//! The relative specifier is deliberately absent. It is a consequence of the
+//! two module locations, and declaring it here as well would be the
+//! duplication this contract exists to remove.
+//!
+//! ## What it refuses
+//!
+//! - A specifier field: the placement computes it, and a second spelling would
+//!   drift from the first.
+//! - A boolean kind: one struct is a substitution, and whether it is realisable
+//!   is the answer `Materialize` returns.
+
+/// One exported name, before and after the substitution.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExportBinding {
+	/// The name the upstream module exports.
+	pub Original:String,
+
+	/// The name the provider module exports.
+	pub Replacement:String,
+}
+
+/// One selected module substitution.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Substitution {
+	/// The substitution's identity, for a receipt.
+	pub Identity:String,
+
+	/// The upstream module being replaced, as a path inside the module root.
+	pub OriginalModule:String,
+
+	/// The provider module, as a path inside the module root.
+	pub ProviderModule:String,
+
+	/// The exports the original module must keep.
+	pub Exports:Vec<ExportBinding>,
+
+	/// Whether `default` is forwarded as well.
+	pub IncludeDefault:bool,
+}
+
+/// The result of materialising one substitution.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Materialization {
+	/// The module was produced.
+	Ok {
+		/// The relative specifier the module imports from.
+		Specifier:String,
+
+		/// The deterministic ESM text.
+		Source:String,
+	},
+
+	/// The module was refused.
+	Refused {
+		/// Why, in the contract's own vocabulary.
+		Reason:String,
+	},
+}

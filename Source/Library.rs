@@ -43,6 +43,8 @@
 //!
 //! Schema index: `Library` declares the bounded contexts of the crate.
 
+pub mod Artifact;
+
 pub mod Build;
 pub mod Bundle;
 pub mod CLI;
@@ -50,9 +52,15 @@ pub mod Compiler;
 pub mod Configuration;
 pub mod NLS;
 
+pub mod Patch;
+
+pub mod Plan;
+
 pub mod Prerequisite;
 
 pub mod Style;
+
+pub mod Substitute;
 
 pub mod Helper;
 pub mod PrivateField;

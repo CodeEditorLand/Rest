@@ -1,0 +1,257 @@
+//! # Substitute::Contract: the substitutions Output declared in TypeScript
+//!
+//! ## What this is
+//!
+//! The substitution contracts already present in Output, as typed data:
+//! `Replace/Electron/IPC/Service.ts` and `Replace/Shared/Process.ts`.
+//!
+//! ## Why it exists
+//!
+//! These two plugins declared a `Substitution` constant and then called
+//! `Materialize` on it. The constant is the architecture; the plugin wrapper
+//! was only the way esbuild was told about it. Moving the constants here lets
+//! Rest materialise them without a per-service TypeScript file, and gives the
+//! remaining replacements one place to land.
+//!
+//! ## What it refuses
+//!
+//! - A guessed provider: every module path below is the one Output declared.
+//! - A default export that was not declared: `IncludeDefault` is per contract,
+//!   not a default of the registry.
+//! - A silent ordering claim: `Registry` is a list, and the caller decides
+//!   which contracts a product enables.
+
+use super::Type;
+
+/// `ElectronIPCMainProcessService` replaced by the Tauri-backed provider.
+pub fn ElectronIPCMainProcessService() -> Type::Substitution {
+	Type::Substitution {
+		Identity:"Output.ElectronIPCMainProcessService".to_string(),
+
+		OriginalModule:"vs/platform/ipc/electron-browser/mainProcessService.js"
+			.to_string(),
+
+		ProviderModule:"vs/platform/ipc/electron-browser/\
+		                TauriMainProcessService.js"
+			.to_string(),
+
+		Exports:vec![Type::ExportBinding {
+			Original:"ElectronIPCMainProcessService".to_string(),
+
+			Replacement:"TauriMainProcessService".to_string(),
+		}],
+
+		IncludeDefault:false,
+	}
+}
+
+/// `SharedProcessService` replaced by the Tauri-backed shim.
+pub fn SharedProcessService() -> Type::Substitution {
+	Type::Substitution {
+		Identity:"Output.SharedProcessService".to_string(),
+
+		OriginalModule:"vs/workbench/services/sharedProcess/electron-browser/\
+		                sharedProcessService.js"
+			.to_string(),
+
+		ProviderModule:"vs/platform/ipc/electron-browser/\
+		                CELSharedProcessService.js"
+			.to_string(),
+
+		Exports:vec![Type::ExportBinding {
+			Original:"SharedProcessService".to_string(),
+
+			Replacement:"SharedProcessService".to_string(),
+		}],
+
+		IncludeDefault:true,
+	}
+}
+
+/// `TelemetryService` replaced by the no-op stub.
+pub fn TelemetryService() -> Type::Substitution {
+	Type::Substitution {
+		Identity:"Output.TelemetryService".to_string(),
+
+		OriginalModule:"vs/platform/telemetry/common/telemetryService.js"
+			.to_string(),
+
+		ProviderModule:"vs/platform/telemetry/common/CELNullTelemetryService.\
+		                js"
+		.to_string(),
+
+		Exports:vec![
+			Type::ExportBinding {
+				Original:"TelemetryService".to_string(),
+
+				Replacement:"TelemetryService".to_string(),
+			},
+			Type::ExportBinding {
+				Original:"TelemetryService_default".to_string(),
+
+				Replacement:"TelemetryService_default".to_string(),
+			},
+		],
+
+		IncludeDefault:true,
+	}
+}
+
+/// `UpdateService` replaced by the never-update stub.
+pub fn UpdateService() -> Type::Substitution {
+	Type::Substitution {
+		Identity:"Output.UpdateService".to_string(),
+
+		OriginalModule:"vs/platform/update/common/updateService.js".to_string(),
+
+		ProviderModule:"vs/platform/update/common/CELNullUpdateService.js"
+			.to_string(),
+
+		Exports:UpdateBindings(),
+
+		IncludeDefault:true,
+	}
+}
+
+/// `AbstractUpdateService`, the base class the update service extends,
+/// replaced by the same stub.
+pub fn AbstractUpdateService() -> Type::Substitution {
+	Type::Substitution {
+		Identity:"Output.AbstractUpdateService".to_string(),
+
+		OriginalModule:"vs/platform/update/common/abstractUpdateService.js"
+			.to_string(),
+
+		ProviderModule:"vs/platform/update/common/CELNullUpdateService.js"
+			.to_string(),
+
+		Exports:UpdateBindings(),
+
+		IncludeDefault:true,
+	}
+}
+
+/// `ExtensionGalleryService` replaced by the no-op stub; Land does not talk to
+/// the marketplace.
+pub fn ExtensionGalleryService() -> Type::Substitution {
+	Type::Substitution {
+		Identity:"Output.ExtensionGalleryService".to_string(),
+
+		OriginalModule:"vs/platform/extensionManagement/common/\
+		                extensionGalleryService.js"
+			.to_string(),
+
+		ProviderModule:"vs/platform/extensionManagement/common/\
+		                CELNullExtensionGalleryService.js"
+			.to_string(),
+
+		Exports:vec![
+			Type::ExportBinding {
+				Original:"ExtensionGalleryService".to_string(),
+
+				Replacement:"ExtensionGalleryService".to_string(),
+			},
+			Type::ExportBinding {
+				Original:"AbstractExtensionGalleryService".to_string(),
+
+				Replacement:"AbstractExtensionGalleryService".to_string(),
+			},
+			Type::ExportBinding {
+				Original:"ExtensionGalleryService_default".to_string(),
+
+				Replacement:"ExtensionGalleryService_default".to_string(),
+			},
+		],
+
+		IncludeDefault:true,
+	}
+}
+
+/// The electron-browser `RemoteSearchService`, replaced by the
+/// Mountain-backed provider.
+pub fn SearchService() -> Type::Substitution {
+	Type::Substitution {
+		Identity:"Output.SearchService".to_string(),
+
+		OriginalModule:"vs/workbench/services/search/electron-browser/\
+		                searchService.js"
+			.to_string(),
+
+		ProviderModule:"vs/workbench/services/search/common/CELSearchService.\
+		                js"
+		.to_string(),
+
+		Exports:SearchBindings(),
+
+		IncludeDefault:false,
+	}
+}
+
+/// The browser `RemoteSearchService`, replaced by the same provider.
+pub fn BrowserSearchService() -> Type::Substitution {
+	Type::Substitution {
+		Identity:"Output.BrowserSearchService".to_string(),
+
+		OriginalModule:"vs/workbench/services/search/browser/searchService.js"
+			.to_string(),
+
+		ProviderModule:"vs/workbench/services/search/common/CELSearchService.\
+		                js"
+		.to_string(),
+
+		Exports:SearchBindings(),
+
+		IncludeDefault:false,
+	}
+}
+
+/// The names the update stub forwards, shared by both update contracts.
+fn UpdateBindings() -> Vec<Type::ExportBinding> {
+	vec![
+		Type::ExportBinding {
+			Original:"UpdateService".to_string(),
+
+			Replacement:"UpdateService".to_string(),
+		},
+		Type::ExportBinding {
+			Original:"AbstractUpdateService".to_string(),
+
+			Replacement:"AbstractUpdateService".to_string(),
+		},
+		Type::ExportBinding {
+			Original:"UpdateService_default".to_string(),
+
+			Replacement:"UpdateService_default".to_string(),
+		},
+	]
+}
+
+/// The names the search provider forwards, shared by both variants.
+fn SearchBindings() -> Vec<Type::ExportBinding> {
+	vec![
+		Type::ExportBinding {
+			Original:"RemoteSearchService".to_string(),
+
+			Replacement:"RemoteSearchService".to_string(),
+		},
+		Type::ExportBinding {
+			Original:"LocalFileSearchWorkerClient".to_string(),
+
+			Replacement:"LocalFileSearchWorkerClient".to_string(),
+		},
+	]
+}
+
+/// Every contract moved so far.
+pub fn Registry() -> Vec<Type::Substitution> {
+	vec![
+		ElectronIPCMainProcessService(),
+		SharedProcessService(),
+		TelemetryService(),
+		UpdateService(),
+		AbstractUpdateService(),
+		ExtensionGalleryService(),
+		SearchService(),
+		BrowserSearchService(),
+	]
+}

@@ -115,3 +115,23 @@ path = "Test/StyleBundle.rs"
 [[test]]
 name = "Helper"
 path = "Test/Helper.rs"
+
+[[test]]
+name = "Substitute"
+path = "Test/Substitute.rs"
+
+[[test]]
+name = "Plan"
+path = "Test/Plan.rs"
+
+[[test]]
+name = "Patch"
+path = "Test/Patch.rs"
+
+[[test]]
+name = "SubstituteSelect"
+path = "Test/SubstituteSelect.rs"
+
+[[test]]
+name = "Artifact"
+path = "Test/Artifact.rs"
