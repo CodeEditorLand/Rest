@@ -33,7 +33,7 @@ fn Upstream() -> PathBuf {
 fn RegeneratesTheCommittedRegistry() {
 	let Root = Upstream();
 
-	let Directory = Root.join(Proposal::SOURCE);
+	let Directory = Root.join(Proposal::Source::Const);
 
 	assert!(
 		Directory.is_dir(),
@@ -44,8 +44,9 @@ fn RegeneratesTheCommittedRegistry() {
 	let Generated =
 		Proposal::Fn(&Directory, "\n").expect("the registry is generated");
 
-	let Committed = std::fs::read_to_string(Root.join(Proposal::DESTINATION))
-		.expect("the committed registry is readable");
+	let Committed =
+		std::fs::read_to_string(Root.join(Proposal::Destination::Const))
+			.expect("the committed registry is readable");
 
 	assert_eq!(
 		Committed.replace("\r\n", "\n"),

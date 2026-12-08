@@ -23,12 +23,9 @@
 
 use std::path::Path;
 
-/// The declarations directory, relative to the upstream repository root.
-pub const SOURCE:&str = "src/vscode-dts";
+pub mod Destination;
 
-/// The file the registry is written to, relative to the repository root.
-pub const DESTINATION:&str =
-	"src/vs/platform/extensions/common/extensionsApiProposals.ts";
+pub mod Source;
 
 /// The base the proposal addresses are built from.
 const BASE:&str =

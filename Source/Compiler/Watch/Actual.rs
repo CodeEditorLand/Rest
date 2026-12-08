@@ -11,7 +11,7 @@
 //!   failure, so the loop is the one place that decides how they are reported.
 
 use crate::{
-	Compiler::{Run, Run::Failure},
+	Compiler::{Run, Run::Failure::Enum as Failure},
 	Configuration,
 };
 use super::Rebuild;

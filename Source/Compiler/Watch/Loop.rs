@@ -18,7 +18,7 @@ use std::sync::Arc;
 
 use tokio::sync::{Notify, mpsc};
 
-use crate::{Compiler::Run::Failure, Configuration};
+use crate::{Compiler::Run::Failure::Enum as Failure, Configuration};
 use super::Rebuild;
 
 /// The watch loop: one rebuild per write, until the consumer is gone or the

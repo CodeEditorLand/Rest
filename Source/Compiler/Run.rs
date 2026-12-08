@@ -40,8 +40,6 @@ use std::{path::Path, sync::Arc};
 
 use walkdir::WalkDir;
 
-use super::{Diagnostic::Struct as Diagnostic, Failure::Enum as Failure};
-
 use crate::{
 	Compiler::{self, Metric},
 	Configuration,
@@ -63,7 +61,7 @@ fn One(
 	Output:&str,
 
 	UseDefineForClassFields:bool,
-) -> Result<(), Diagnostic> {
+) -> Result<(), Diagnostic::Struct> {
 	let Path = Path::new(File);
 
 	// A watched rebuild names one file as its root, and stripping that
@@ -93,7 +91,7 @@ fn One(
 		Ok(Text) => Text,
 
 		Err(Cause) => {
-			return Err(Diagnostic {
+			return Err(Diagnostic::Struct {
 				File:File.to_string(),
 
 				Cause:Cause.to_string(),
@@ -107,7 +105,7 @@ fn One(
 		.Compile(File, Source, &Destination, UseDefineForClassFields)
 		.map(|_| ())
 		.map_err(|Cause| {
-			Diagnostic {
+			Diagnostic::Struct {
 				File:File.to_string(),
 
 				Cause:Cause.to_string(),
@@ -135,19 +133,19 @@ fn One(
 /// - Concurrency that outruns the machine: the worker count is the available
 ///   parallelism, capped, so a wide tree cannot open thousands of blocking
 ///   threads.
-pub async fn Attempt<Report:FnMut(Diagnostic) + Send>(
+pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 	Options:Configuration::Compile::Struct,
 
 	Parallel:bool,
 
 	mut Report:Report,
-) -> Result<(), Failure> {
+) -> Result<(), Failure::Enum> {
 	let _ = tracing_subscriber::fmt::try_init();
 
 	let Roots:Vec<String> = Options.Entry.iter().flatten().cloned().collect();
 
 	if Roots.is_empty() {
-		return Err(Failure::Pipeline(anyhow::anyhow!(
+		return Err(Failure::Enum::Pipeline(anyhow::anyhow!(
 			"No compilation root was selected."
 		)));
 	}
@@ -211,7 +209,7 @@ pub async fn Attempt<Report:FnMut(Diagnostic) + Send>(
 
 	let mut Count = 0usize;
 
-	let mut Failed:Vec<Diagnostic> = Vec::new();
+	let mut Failed:Vec<Diagnostic::Struct> = Vec::new();
 
 	match Workers > 1 {
 		false => {
@@ -239,7 +237,7 @@ pub async fn Attempt<Report:FnMut(Diagnostic) + Send>(
 		true => {
 			use futures::StreamExt;
 
-			let mut Results:Vec<(usize, Result<(), Diagnostic>)> =
+			let mut Results:Vec<(usize, Result<(), Diagnostic::Struct>)> =
 				futures::stream::iter(Files.into_iter().enumerate())
 					.map(|(Index, (File, Root))| {
 						let Compiler = Arc::clone(&Compiler);
@@ -259,7 +257,7 @@ pub async fn Attempt<Report:FnMut(Diagnostic) + Send>(
 								})
 								.await
 								.unwrap_or_else(|Cause| {
-									Err(Diagnostic {
+									Err(Diagnostic::Struct {
 										File:"<worker>".to_string(),
 
 										Cause:Cause.to_string(),
@@ -319,7 +317,7 @@ pub async fn Attempt<Report:FnMut(Diagnostic) + Send>(
 	match Failed.is_empty() {
 		true => Ok(()),
 
-		false => Err(Failure::Diagnostic(Failed)),
+		false => Err(Failure::Enum::Diagnostic(Failed)),
 	}
 }
 
@@ -342,10 +340,10 @@ pub async fn Fn(
 		// The run is still a failure: a build that emits nothing for a source
 		// file must not exit zero, or the caller publishes a target that does
 		// not contain what it claims.
-		Err(Failure::Diagnostic(All)) => {
+		Err(Failure::Enum::Diagnostic(All)) => {
 			Err(anyhow::anyhow!("{} file(s) failed to build", All.len()))
 		},
 
-		Err(Failure::Pipeline(Cause)) => Err(Cause),
+		Err(Failure::Enum::Pipeline(Cause)) => Err(Cause),
 	}
 }

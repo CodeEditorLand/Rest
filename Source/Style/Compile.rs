@@ -27,7 +27,7 @@ use lightningcss::{
 };
 
 /// One compiled stylesheet.
-pub struct Compiled {
+pub struct Struct {
 	/// The emitted CSS.
 	pub Code:String,
 
@@ -47,7 +47,7 @@ pub fn Fn(
 	Minify:bool,
 
 	Targets:Targets,
-) -> Result<Compiled, Vec<String>> {
+) -> Result<Struct, Vec<String>> {
 	let mut Sheet = StyleSheet::parse(Text, ParserOptions::default())
 		.map_err(|Cause| vec![format!("CSS parse error: {}", Cause)])?;
 
@@ -71,5 +71,5 @@ pub fn Fn(
 	// enabled; without it the printer returns code, CSS-module exports and
 	// references, and nothing else. The field stays in the record so enabling
 	// the feature later is a one-line change here rather than a new shape.
-	Ok(Compiled { Code:Printed.code, Map:None })
+	Ok(Struct { Code:Printed.code, Map:None })
 }

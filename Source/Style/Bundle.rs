@@ -36,7 +36,7 @@ pub fn Fn(
 	Minify:bool,
 
 	Targets:Targets,
-) -> Result<Compile::Compiled, Vec<String>> {
+) -> Result<Compile::Struct, Vec<String>> {
 	let Files = FileProvider::new();
 
 	let mut Bundler = Bundler::new(&Files, None, ParserOptions::default());
@@ -61,5 +61,5 @@ pub fn Fn(
 		})
 		.map_err(|Cause| vec![format!("CSS print error: {}", Cause)])?;
 
-	Ok(Compile::Compiled { Code:Printed.code, Map:None })
+	Ok(Compile::Struct { Code:Printed.code, Map:None })
 }

@@ -52,7 +52,7 @@ pub fn Compile(
 	Output:&std::path::Path,
 
 	Generator:&Configuration::Generate::Struct,
-) -> Result<Generate::Generated, anyhow::Error> {
+) -> Result<Generate::Struct, anyhow::Error> {
 	let Allocator = Allocator::default();
 
 	let Kind = Determine(FilePath);

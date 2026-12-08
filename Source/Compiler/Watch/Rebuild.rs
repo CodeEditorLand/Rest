@@ -17,7 +17,7 @@
 //! - A blocking build: the method returns a `Send` future, so the loop awaits
 //!   it rather than blocking the runtime.
 
-use crate::{Compiler::Run::Failure, Configuration};
+use crate::{Compiler::Run::Failure::Enum as Failure, Configuration};
 
 /// One rebuild of one changed file.
 ///

@@ -41,7 +41,7 @@ use std::{
 use tokio::sync::{Notify, mpsc};
 
 use crate::{
-	Compiler::{Run, Run::Failure},
+	Compiler::{Run, Run::Failure::Enum as Failure},
 	Configuration,
 };
 
@@ -93,7 +93,10 @@ mod Test {
 	use tokio::{sync::Notify, time::timeout};
 
 	use super::{Actual, Delivery, Loop, Rebuild};
-	use crate::Compiler::Run::{Diagnostic, Failure};
+	use crate::Compiler::Run::{
+		Diagnostic::Struct as Diagnostic,
+		Failure::Enum as Failure,
+	};
 
 	/// A change event of no particular kind: the loop ignores it, so a probe
 	/// built on it measures delivery and nothing else.

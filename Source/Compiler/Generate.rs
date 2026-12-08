@@ -39,7 +39,7 @@ use crate::Configuration;
 /// The map is an output of the same pass that produced the code. Returning
 /// only the text discarded it, so `SourceMap: true` in the typed options
 /// asked for something the pipeline then threw away.
-pub struct Generated {
+pub struct Struct {
 	/// The emitted JavaScript.
 	pub Code:String,
 
@@ -58,7 +58,7 @@ pub fn Fn(
 	Output:&std::path::Path,
 
 	Config:&Configuration::Generate::Struct,
-) -> Result<Generated, String> {
+) -> Result<Struct, String> {
 	let Comments = match Config.Comments {
 		true => CommentOptions::default(),
 
@@ -99,5 +99,5 @@ pub fn Fn(
 	let CodegenReturn { code, map, .. } =
 		Codegen::new().with_options(Options).build(Program);
 
-	Ok(Generated { Code:code, Map:map.map(|Each| Each.to_json_string()) })
+	Ok(Struct { Code:code, Map:map.map(|Each| Each.to_json_string()) })
 }

@@ -10,6 +10,8 @@
 //! - A collapsed distinction: the two cases are separate variants, so a caller
 //!   cannot discard the difference by ignoring an `anyhow::Error`.
 
+use crate::Compiler::Run::Diagnostic::Struct as Diagnostic;
+
 /// Why a build produced no output for at least one file.
 ///
 /// ## Why it exists
