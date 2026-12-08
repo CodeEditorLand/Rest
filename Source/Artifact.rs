@@ -18,18 +18,16 @@
 //!
 //! ## What it refuses
 //!
-//! - A candidate set with no existing source: `Resolved` is `None`, and the
-//!   caller decides whether that is fatal - the mechanism never guesses.
-//! - An inline body that cannot be written: the error is returned, not
-//!   swallowed.
-//! - A freshness claim from timestamps alone: `NeedsCopy` is `rsync --quick`
-//!   semantics, sound only for a tree whose mtimes move forward, and the
-//!   artifact graph is what replaces it when content identity is available.
+//! - No candidate source exists: `Missing`, a requirement Maintain can
+//!   reconcile, not an error to swallow.
+//! - A destination that differs and may not be overwritten: `Conflict`, which
+//!   is not `Unchanged` - the bytes are wrong, not current.
+//! - An I/O failure: `Refused` with the cause, never "the source was absent".
 //!
 //! Implementation detail: `Force` is carried from the contract; when false, a
-//! differing destination is left untouched rather than overwritten. Output
-//! passed `force` to `fs.cp` and never set it false, so this is the one place
-//! the port narrows rather than copies the original behaviour.
+//! differing destination is left untouched and reported as `Conflict`.
+//! Freshness by size and time is a fast path, not proof of content identity;
+//! the artifact graph replaces it when digests are available.
 
 use std::path::Path;
 
@@ -54,12 +52,33 @@ pub struct Candidate {
 
 /// What one candidate set realised.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Outcome {
-	/// The candidate that was realised, if any.
-	pub Resolved:Option<Candidate>,
+pub enum Outcome {
+	/// The destination now holds the source bytes.
+	Published(Candidate),
 
-	/// Why realisation failed, when it did.
-	pub Error:Option<String>,
+	/// The destination already held the source bytes.
+	Unchanged(Candidate),
+
+	/// No candidate source existed.
+	Missing,
+
+	/// The destination differs and the candidate may not overwrite it.
+	Conflict(Candidate),
+
+	/// The realisation failed.
+	Refused(String),
+}
+
+/// What one copy step did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Step {
+	Published,
+
+	Unchanged,
+
+	Conflict,
+
+	Refused(String),
 }
 
 /// Whether a destination needs the copy: absent, a different size, or older.
@@ -116,39 +135,71 @@ pub fn Fn(Candidates:&[Candidate]) -> Outcome {
 			false => {},
 		}
 
-		match Path::new(&Each.From).exists() {
-			true => {},
+		match std::fs::metadata(&Each.From) {
+			Ok(_) => {},
 
-			false => {
-				continue;
+			Err(Cause) => {
+				match Cause.kind() == std::io::ErrorKind::NotFound {
+					true => {
+						continue;
+					},
+
+					false => {
+						return Outcome::Refused(Cause.to_string());
+					},
+				}
 			},
 		}
 
-		return Copy(Each);
+		return Realise(Each);
 	}
 
-	Outcome { Resolved:None, Error:None }
+	Outcome::Missing
 }
 
 /// Write an inline body to the destination.
 fn Inline(Each:&Candidate) -> Outcome {
-	let Body = Each.From[DataPrefix.len()..].to_string();
+	let Body = &Each.From[DataPrefix.len()..];
 
-	let Result = std::path::Path::new(&Each.To)
+	let Destination = Path::new(&Each.To);
+
+	match std::fs::read_to_string(Destination) {
+		Ok(Current) => {
+			match Current == Body {
+				true => {
+					return Outcome::Unchanged(Each.clone());
+				},
+
+				false => {},
+			}
+		},
+
+		Err(Cause) => {
+			match Cause.kind() == std::io::ErrorKind::NotFound {
+				true => {},
+
+				false => {
+					return Outcome::Refused(Cause.to_string());
+				},
+			}
+		},
+	}
+
+	let Result = Destination
 		.parent()
 		.map(|Parent| std::fs::create_dir_all(Parent))
 		.unwrap_or(Ok(()))
-		.and_then(|_| std::fs::write(&Each.To, Body));
+		.and_then(|_| std::fs::write(Destination, Body));
 
 	match Result {
-		Ok(_) => Outcome { Resolved:Some(Each.clone()), Error:None },
+		Ok(_) => Outcome::Published(Each.clone()),
 
-		Err(Cause) => Outcome { Resolved:None, Error:Some(Cause.to_string()) },
+		Err(Cause) => Outcome::Refused(Cause.to_string()),
 	}
 }
 
 /// Copy one file, or one tree, to the destination.
-fn Copy(Each:&Candidate) -> Outcome {
+fn Realise(Each:&Candidate) -> Outcome {
 	let Result = match Each.Recursive {
 		true => Tree(Path::new(&Each.From), Path::new(&Each.To), Each.Force),
 
@@ -156,57 +207,112 @@ fn Copy(Each:&Candidate) -> Outcome {
 	};
 
 	match Result {
-		Ok(_) => Outcome { Resolved:Some(Each.clone()), Error:None },
+		Step::Published => Outcome::Published(Each.clone()),
 
-		Err(Cause) => Outcome { Resolved:None, Error:Some(Cause) },
+		Step::Unchanged => Outcome::Unchanged(Each.clone()),
+
+		Step::Conflict => Outcome::Conflict(Each.clone()),
+
+		Step::Refused(Reason) => Outcome::Refused(Reason),
 	}
 }
 
 /// Copy one file.
-fn One(Source:&Path, Destination:&Path, Force:bool) -> Result<(), String> {
+fn One(Source:&Path, Destination:&Path, Force:bool) -> Step {
 	match Destination.parent() {
 		Some(Parent) => {
-			std::fs::create_dir_all(Parent).map_err(|Each| Each.to_string())?;
+			match std::fs::create_dir_all(Parent) {
+				Ok(_) => {},
+
+				Err(Cause) => {
+					return Step::Refused(Cause.to_string());
+				},
+			}
 		},
 
 		None => {},
 	}
 
-	match NeedsCopy(Source, Destination) && (Force || !Destination.exists()) {
+	match NeedsCopy(Source, Destination) {
+		false => {
+			return Step::Unchanged;
+		},
+
+		true => {},
+	}
+
+	match !Force && Destination.exists() {
 		true => {
-			std::fs::copy(Source, Destination)
-				.map_err(|Each| Each.to_string())?;
+			return Step::Conflict;
 		},
 
 		false => {},
 	}
 
-	Ok(())
+	match std::fs::copy(Source, Destination) {
+		Ok(_) => Step::Published,
+
+		Err(Cause) => Step::Refused(Cause.to_string()),
+	}
 }
 
 /// Copy one tree, skipping entries the destination already matches.
-fn Tree(Source:&Path, Destination:&Path, Force:bool) -> Result<(), String> {
-	for Each in walkdir::WalkDir::new(Source) {
-		let Entry = Each.map_err(|Each| Each.to_string())?;
+fn Tree(Source:&Path, Destination:&Path, Force:bool) -> Step {
+	let mut Published = false;
 
-		let Relative = Entry
-			.path()
-			.strip_prefix(Source)
-			.map_err(|Each| Each.to_string())?;
+	for Each in walkdir::WalkDir::new(Source) {
+		let Entry = match Each {
+			Ok(Each) => Each,
+
+			Err(Cause) => {
+				return Step::Refused(Cause.to_string());
+			},
+		};
+
+		let Relative = match Entry.path().strip_prefix(Source) {
+			Ok(Each) => Each,
+
+			Err(Cause) => {
+				return Step::Refused(Cause.to_string());
+			},
+		};
 
 		let Target = Destination.join(Relative);
 
 		match Entry.file_type().is_dir() {
 			true => {
-				std::fs::create_dir_all(&Target)
-					.map_err(|Each| Each.to_string())?;
+				match std::fs::create_dir_all(&Target) {
+					Ok(_) => {},
+
+					Err(Cause) => {
+						return Step::Refused(Cause.to_string());
+					},
+				}
 			},
 
 			false => {
-				One(Entry.path(), &Target, Force)?;
+				match One(Entry.path(), &Target, Force) {
+					Step::Published => {
+						Published = true;
+					},
+
+					Step::Unchanged => {},
+
+					Step::Conflict => {
+						return Step::Conflict;
+					},
+
+					Step::Refused(Reason) => {
+						return Step::Refused(Reason);
+					},
+				}
 			},
 		}
 	}
 
-	Ok(())
+	match Published {
+		true => Step::Published,
+
+		false => Step::Unchanged,
+	}
 }

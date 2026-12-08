@@ -25,8 +25,9 @@
 //!   surface.
 //! - A type export counted as a value: `export type { X }` is recorded in
 //!   `Types`, and a value binding naming it is missing.
-//! - A claim about an open surface: with `export *`, absence is not proof, so
-//!   `Opaque` is set and `Verify` treats the module as unable to refute a name.
+//! - A claim about an open surface: with `export *` the name cannot be refuted,
+//!   so the gap is `Unresolved` rather than absent - and an open surface still
+//!   does not forward `default`, which stays `Absent`.
 //!
 //! Implementation detail: `Fn` reads the top-level statement list only.
 //! Conditional exports and `module.exports` are not visible to it, and a
@@ -62,14 +63,30 @@ pub struct Surface {
 	pub Opaque:bool,
 }
 
-/// One name a contract requires and a module does not export.
+/// What one name's presence could be established as.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Resolution {
+	/// The module exports the name.
+	Present,
+
+	/// The module's surface is closed and does not export the name.
+	Absent,
+
+	/// The module's surface is open, so the name could not be refuted.
+	Unresolved,
+}
+
+/// One name a contract requires and a module does not establish.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Missing {
+pub struct Gap {
 	/// `Original` or `Provider`.
 	pub Side:&'static str,
 
-	/// The export name that is absent.
+	/// The export name in question.
 	pub Name:String,
+
+	/// Whether the name is absent or merely unresolved.
+	pub Resolution:Resolution,
 }
 
 /// The source type the file's extension names.
@@ -231,56 +248,62 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface, Vec<String>> {
 	Ok(Surface)
 }
 
-/// The names a contract requires and a module does not export.
+/// The names a contract requires that a module does not establish.
 ///
 /// An empty result is verification; it is not a claim that the two modules
-/// behave alike.
+/// behave alike. A gap whose resolution is `Unresolved` is a demand for the
+/// re-export graph, not a refusal.
 pub fn Verify(
 	Each:&Type::Substitution,
 
 	Original:&Surface,
 
 	Provider:&Surface,
-) -> Vec<Missing> {
-	let mut Missing:Vec<Missing> = Vec::new();
+) -> Vec<Gap> {
+	let mut Gaps:Vec<Gap> = Vec::new();
 
 	for Binding in &Each.Exports {
-		match Original.Opaque || Original.Names.contains(&Binding.Original) {
-			true => {},
+		Match(Original, "Original", &Binding.Original, &mut Gaps);
 
-			false => {
-				Missing.push(Missing {
-					Side:"Original",
-
-					Name:Binding.Original.clone(),
-				});
-			},
-		}
-
-		match Provider.Opaque || Provider.Names.contains(&Binding.Replacement) {
-			true => {},
-
-			false => {
-				Missing.push(Missing {
-					Side:"Provider",
-
-					Name:Binding.Replacement.clone(),
-				});
-			},
-		}
+		Match(Provider, "Provider", &Binding.Replacement, &mut Gaps);
 	}
 
-	match Each.IncludeDefault && !Provider.Default && !Provider.Opaque {
+	// An `export *` never forwards `default`, so an open surface cannot make a
+	// required default present. It is absent, not unresolved.
+	match Each.IncludeDefault && !Provider.Default {
 		true => {
-			Missing.push(Missing {
+			Gaps.push(Gap {
 				Side:"Provider",
 
 				Name:"default".to_string(),
+
+				Resolution:Resolution::Absent,
 			});
 		},
 
 		false => {},
 	}
 
-	Missing
+	Gaps
+}
+
+/// Record one name's resolution, when it is not present.
+fn Match(Surface:&Surface, Side:&'static str, Name:&str, Gaps:&mut Vec<Gap>) {
+	match Surface.Names.contains(Name) {
+		true => {},
+
+		false => {
+			Gaps.push(Gap {
+				Side,
+
+				Name:Name.to_string(),
+
+				Resolution:match Surface.Opaque {
+					true => Resolution::Unresolved,
+
+					false => Resolution::Absent,
+				},
+			});
+		},
+	}
 }

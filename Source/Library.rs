@@ -45,6 +45,8 @@
 
 pub mod Artifact;
 
+pub mod Apply;
+
 pub mod Build;
 pub mod Bundle;
 pub mod CLI;
@@ -59,6 +61,8 @@ pub mod Plan;
 pub mod Prerequisite;
 
 pub mod Style;
+
+pub mod Strip;
 
 pub mod Substitute;
 

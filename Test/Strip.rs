@@ -1,0 +1,107 @@
+//! # Test::Strip: the import is a node, the edit is its bytes
+//!
+//! ## What this is
+//!
+//! The CSS import rewrite and the dangling source-map removal, asserted on the
+//! exact text they produce.
+//!
+//! ## Why it exists
+//!
+//! The regex these replace matched a quoted `.css` string anywhere, including
+//! inside a call, and could not tell a side-effect import from one with
+//! bindings. The tests below pin that boundary: only the side-effect form is
+//! rewritten, and everything else is returned as `None` rather than edited.
+//!
+//! ## What it refuses
+//!
+//! - A shape-only assertion: the whole emitted text is compared.
+//! - A source-map removal with a live sibling: `MapExists` must keep the
+//!   comment.
+
+use Library::Strip;
+
+#[test]
+fn SideEffectCssImportBecomesALoaderCall() {
+	let Text = "import './a.css';\n";
+
+	let Outcome = Strip::Css(Text, "Module.js").expect("the module parses");
+
+	assert_eq!(
+		Outcome,
+		Some(
+			"window._LOAD_CSS_WORKER?.(new \
+			 URL(\"./a.css\",import.meta.url).pathname);\n"
+				.to_string()
+		)
+	);
+}
+
+#[test]
+fn EveryCssImportIsRewritten() {
+	let Text = "import './a.css';\nimport './b.css';\nconst X = 1;\n";
+
+	let Outcome = Strip::Css(Text, "Module.js").expect("the module parses");
+
+	let Expected = concat!(
+		"window._LOAD_CSS_WORKER?.(new \
+		 URL(\"./a.css\",import.meta.url).pathname);\n",
+		"window._LOAD_CSS_WORKER?.(new \
+		 URL(\"./b.css\",import.meta.url).pathname);\n",
+		"const X = 1;\n",
+	);
+
+	assert_eq!(Outcome, Some(Expected.to_string()));
+}
+
+#[test]
+fn JavaScriptImportIsLeftAlone() {
+	let Text = "import './a.js';\n";
+
+	assert_eq!(Strip::Css(Text, "Module.js").expect("the module parses"), None);
+}
+
+#[test]
+fn ImportWithBindingsIsLeftAlone() {
+	let Text = "import * as Styles from './a.css';\n";
+
+	assert_eq!(Strip::Css(Text, "Module.js").expect("the module parses"), None);
+}
+
+#[test]
+fn CssStringInACallIsLeftAlone() {
+	let Text = "load('./a.css');\n";
+
+	assert_eq!(Strip::Css(Text, "Module.js").expect("the module parses"), None);
+}
+
+#[test]
+fn ParseErrorIsRefused() {
+	assert!(Strip::Css("import {", "Module.js").is_err());
+}
+
+#[test]
+fn DanglingSourceMapCommentIsRemoved() {
+	let Text = "code();\n//# sourceMappingURL=main.js.map\n";
+
+	assert_eq!(Strip::SourceMap(Text, false), Some("code();\n".to_string()));
+}
+
+#[test]
+fn SourceMapCommentStaysWhenTheMapExists() {
+	let Text = "code();\n//# sourceMappingURL=main.js.map\n";
+
+	assert_eq!(Strip::SourceMap(Text, true), None);
+}
+
+#[test]
+fn ModuleWithoutACommentIsLeftAlone() {
+	assert_eq!(Strip::SourceMap("code();\n", false), None);
+}
+
+#[test]
+fn CommentOnlyModuleBecomesOneNewline() {
+	assert_eq!(
+		Strip::SourceMap("//# sourceMappingURL=main.js.map\n", false),
+		Some("\n".to_string())
+	);
+}

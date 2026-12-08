@@ -255,3 +255,99 @@ fn EveryMovedContractKeepsItsPlacement() {
 		}
 	}
 }
+
+/// A contract with one binding between two module identities.
+fn Contract(Original:&str, Provider:&str) -> Substitute::Type::Substitution {
+	Substitute::Type::Substitution {
+		Identity:"Test".to_string(),
+
+		OriginalModule:Original.to_string(),
+
+		ProviderModule:Provider.to_string(),
+
+		Exports:vec![Substitute::Type::ExportBinding {
+			Original:"A".to_string(),
+
+			Replacement:"A".to_string(),
+		}],
+
+		IncludeDefault:false,
+	}
+}
+
+/// The reason a contract was refused.
+fn Reason(Each:&Substitute::Type::Substitution) -> String {
+	match Substitute::Materialize::Fn(Each) {
+		Substitute::Type::Materialization::Refused { Reason } => Reason,
+
+		Substitute::Type::Materialization::Ok { .. } => {
+			panic!("the contract must be refused");
+		},
+	}
+}
+
+#[test]
+fn AbsoluteModuleIsRefused() {
+	assert_eq!(
+		Reason(&Contract("/vs/platform/service.js", "vs/platform/Other.js")),
+		"a module identity must be relative to its root"
+	);
+}
+
+#[test]
+fn VolumeModuleIsRefused() {
+	assert_eq!(
+		Reason(&Contract(
+			"C:\\vs\\platform\\service.js",
+			"vs/platform/Other.js"
+		)),
+		"a module identity must not name a filesystem volume"
+	);
+}
+
+#[test]
+fn ParentTraversalIsRefused() {
+	assert_eq!(
+		Reason(&Contract("vs/../../outside.js", "vs/platform/Other.js")),
+		"a module identity must not traverse above its root"
+	);
+}
+
+#[test]
+fn SelfSubstitutionIsRefused() {
+	assert_eq!(
+		Reason(&Contract("vs/platform/service.js", "vs/platform/service.js")),
+		"a substitution must replace one module with another"
+	);
+}
+
+#[test]
+fn DuplicateExportIsRefused() {
+	let Mutated = Substitute::Type::Substitution {
+		Identity:"Test.Duplicate".to_string(),
+
+		OriginalModule:"vs/platform/service.js".to_string(),
+
+		ProviderModule:"vs/platform/Other.js".to_string(),
+
+		Exports:vec![
+			Substitute::Type::ExportBinding {
+				Original:"A".to_string(),
+
+				Replacement:"A".to_string(),
+			},
+			Substitute::Type::ExportBinding {
+				Original:"A".to_string(),
+
+				Replacement:"B".to_string(),
+			},
+		],
+
+		IncludeDefault:false,
+	};
+
+	assert_eq!(
+		Reason(&Mutated),
+		"a substitution must not forward one export name twice"
+	);
+}

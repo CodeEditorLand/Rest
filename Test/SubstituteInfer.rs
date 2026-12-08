@@ -113,10 +113,12 @@ fn AbsentProviderExportIsRefused() {
 
 	assert_eq!(
 		Substitute::Infer::Verify(&Electron(), &Original, &Provider),
-		vec![Substitute::Infer::Missing {
+		vec![Substitute::Infer::Gap {
 			Side:"Provider",
 
 			Name:"TauriMainProcessService".to_string(),
+
+			Resolution:Substitute::Infer::Resolution::Absent,
 		}]
 	);
 }
@@ -129,10 +131,12 @@ fn AbsentOriginalExportIsRefused() {
 
 	assert_eq!(
 		Substitute::Infer::Verify(&Electron(), &Original, &Provider),
-		vec![Substitute::Infer::Missing {
+		vec![Substitute::Infer::Gap {
 			Side:"Original",
 
 			Name:"ElectronIPCMainProcessService".to_string(),
+
+			Resolution:Substitute::Infer::Resolution::Absent,
 		}]
 	);
 }
@@ -149,23 +153,55 @@ fn AbsentDefaultIsRefused() {
 			&Original,
 			&Provider,
 		),
-		vec![Substitute::Infer::Missing {
+		vec![Substitute::Infer::Gap {
 			Side:"Provider",
 
 			Name:"default".to_string(),
+
+			Resolution:Substitute::Infer::Resolution::Absent,
 		}]
 	);
 }
 
 #[test]
-fn OpaqueProviderCannotRefuteAName() {
+fn OpaqueProviderLeavesTheNameUnresolved() {
 	let Original = Surface("export class ElectronIPCMainProcessService {}\n");
 
 	let Provider = Surface("export * from \"./m.js\";\n");
 
 	assert_eq!(
 		Substitute::Infer::Verify(&Electron(), &Original, &Provider),
-		Vec::new(),
-		"an open surface cannot prove a name absent"
+		vec![Substitute::Infer::Gap {
+			Side:"Provider",
+
+			Name:"TauriMainProcessService".to_string(),
+
+			Resolution:Substitute::Infer::Resolution::Unresolved,
+		}],
+		"an open surface cannot prove a name absent, but it does not \
+		 establish it"
+	);
+}
+
+#[test]
+fn OpaqueProviderDoesNotForwardDefault() {
+	let Original = Surface("export class SharedProcessService {}\n");
+
+	let Provider = Surface("export * from \"./m.js\";\n");
+
+	assert_eq!(
+		Substitute::Infer::Verify(
+			&Substitute::Contract::SharedProcessService(),
+			&Original,
+			&Provider,
+		),
+		vec![Substitute::Infer::Gap {
+			Side:"Provider",
+
+			Name:"default".to_string(),
+
+			Resolution:Substitute::Infer::Resolution::Absent,
+		}],
+		"`export *` never forwards the default export"
 	);
 }

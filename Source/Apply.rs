@@ -1,0 +1,152 @@
+//! # Apply: one root, every substitution that owns a module in it
+//!
+//! ## What this is
+//!
+//! Walks a root, asks `Substitute::Select` which contract owns each module,
+//! materialises the winner and writes it only when the bytes differ. The
+//! answer is a report: what was written, what was already correct, and every
+//! contract that could not be realised.
+//!
+//! ## Why it exists
+//!
+//! Output's runner read every file and asked every plugin's matcher about it,
+//! then wrote the file back inside a `try` whose failure was skipped. A
+//! mandatory patch that never applied was indistinguishable from one that was
+//! unnecessary. Here selection precedes reading, a refusal is a record rather
+//! than a swallowed error, and an unchanged module is not rewritten.
+//!
+//! ## What it refuses
+//!
+//! - A file with no owning contract: not opened.
+//! - Two contracts for one module: reported as ambiguous, and the file is left
+//!   alone.
+//! - A contract that cannot materialise: reported with its reason.
+//! - A write that would change nothing: counted, not performed.
+//!
+//! Implementation detail: the walk is synchronous and depth-first. It is the
+//! reference behaviour; a parallel realisation must produce the same report
+//! for the same root and contracts.
+
+use std::path::{Path, PathBuf};
+
+use super::Substitute;
+use crate::Substitute::Type;
+
+/// One contract that could not be realised.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Refusal {
+	/// The module the contract named, as the walk saw it.
+	pub Module:String,
+
+	/// Why it was refused.
+	pub Reason:String,
+}
+
+/// What one run realised.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Report {
+	/// Modules whose bytes were replaced.
+	pub Written:Vec<PathBuf>,
+
+	/// Modules that already held the materialised text.
+	pub Unchanged:usize,
+
+	/// Contracts that could not be realised, with the reason.
+	pub Refused:Vec<Refusal>,
+}
+
+/// Apply every contract that owns a module under `Root`.
+pub fn Fn(Root:&Path, Contracts:&[Type::Substitution]) -> Report {
+	let mut Report = Report::default();
+
+	for Each in walkdir::WalkDir::new(Root) {
+		let Entry = match Each {
+			Ok(Each) => Each,
+
+			Err(_) => {
+				continue;
+			},
+		};
+
+		match Entry.file_type().is_file() {
+			true => {},
+
+			false => {
+				continue;
+			},
+		}
+
+		let Path = Entry.path();
+
+		let Module = Path.to_string_lossy().to_string();
+
+		let Contract = match Substitute::Select::Fn(Contracts, &Module) {
+			Substitute::Select::Selection::One(Each) => Each,
+
+			Substitute::Select::Selection::None => {
+				continue;
+			},
+
+			Substitute::Select::Selection::Ambiguous { Identities } => {
+				Report.Refused.push(Refusal {
+					Module,
+
+					Reason:format!(
+						"more than one contract owns this module: {}",
+						Identities.join(", ")
+					),
+				});
+
+				continue;
+			},
+		};
+
+		let Materialised = match Substitute::Materialize::Fn(Contract) {
+			Type::Materialization::Ok { Source, .. } => Source,
+
+			Type::Materialization::Refused { Reason } => {
+				Report.Refused.push(Refusal { Module, Reason });
+
+				continue;
+			},
+		};
+
+		let Current = match std::fs::read_to_string(Path) {
+			Ok(Each) => Each,
+
+			Err(Cause) => {
+				Report.Refused.push(Refusal {
+					Module,
+
+					Reason:Cause.to_string(),
+				});
+
+				continue;
+			},
+		};
+
+		match Current == Materialised {
+			true => {
+				Report.Unchanged += 1;
+			},
+
+			false => {
+				match std::fs::write(Path, &Materialised) {
+					Ok(_) => {
+						Report.Written.push(Path.to_path_buf());
+					},
+
+					Err(Cause) => {
+						Report.Refused.push(Refusal {
+							Module,
+
+							Reason:Cause.to_string(),
+						});
+					},
+				}
+			},
+		}
+	}
+
+	Report
+}

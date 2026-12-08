@@ -3,22 +3,23 @@
 //! ## What this is
 //!
 //! The placement mechanism of `Artifact::Fn`: inline bodies, ordered
-//! candidates, incremental trees and the freshness rule.
+//! candidates, incremental trees, and the five outcomes it can report.
 //!
 //! ## Why it exists
 //!
 //! A copy that rewrites every file on every build is invisible in a test that
 //! only checks the destination exists - it is a build that takes minutes and
 //! an FSEvents storm. `FreshDestinationIsNotRewritten` asserts the mtime did
-//! not move, which is the only observable difference between "copied" and
-//! "left alone".
+//! not move, which is the only observable difference between "published" and
+//! "unchanged". `ForceFalseIsAConflict` asserts that a destination left with
+//! the wrong bytes is reported as a conflict rather than as a realisation.
 //!
 //! ## What it refuses
 //!
 //! - A shared fixture directory: each test owns a directory under
 //!   `CARGO_TARGET_TMPDIR` and clears it first, so a stale file from an earlier
 //!   run cannot make a freshness test pass.
-//! - An assertion on `Resolved` alone: the bytes on disk are read back.
+//! - An assertion on the outcome alone: the bytes on disk are read back.
 
 use std::path::{Path, PathBuf};
 
@@ -39,8 +40,11 @@ fn Root(Name:&str) -> PathBuf {
 /// A candidate pointing at a file.
 fn File(
 	From:&Path,
+
 	To:&Path,
+
 	Recursive:bool,
+
 	Force:bool,
 ) -> Artifact::Candidate {
 	Artifact::Candidate {
@@ -51,6 +55,39 @@ fn File(
 		Recursive,
 
 		Force,
+	}
+}
+
+/// Assert that an outcome is a publication.
+fn Published(Each:Artifact::Outcome) {
+	match Each {
+		Artifact::Outcome::Published(_) => {},
+
+		Other => {
+			panic!("expected a publication, got {:?}", Other);
+		},
+	}
+}
+
+/// Assert that an outcome is unchanged.
+fn Unchanged(Each:Artifact::Outcome) {
+	match Each {
+		Artifact::Outcome::Unchanged(_) => {},
+
+		Other => {
+			panic!("expected an unchanged destination, got {:?}", Other);
+		},
+	}
+}
+
+/// Assert that an outcome is a conflict.
+fn Conflict(Each:Artifact::Outcome) {
+	match Each {
+		Artifact::Outcome::Conflict(_) => {},
+
+		Other => {
+			panic!("expected a conflict, got {:?}", Other);
+		},
 	}
 }
 
@@ -70,12 +107,47 @@ fn InlineBodyIsWritten() {
 		Force:true,
 	}]);
 
-	assert!(Outcome.Resolved.is_some());
+	Published(Outcome);
 
 	assert_eq!(
 		std::fs::read_to_string(&Destination).expect("the body is written"),
 		"export const A = 1;\n"
 	);
+}
+
+#[test]
+fn InlineBodyAlreadyPresentIsUnchanged() {
+	let Root = Root("InlineSame");
+
+	let Destination = Root.join("Module.js");
+
+	let Candidate = Artifact::Candidate {
+		From:"data:text/javascript,export const A = 1;\n".to_string(),
+
+		To:Destination.to_string_lossy().to_string(),
+
+		Recursive:false,
+
+		Force:true,
+	};
+
+	Artifact::Fn(&[Candidate.clone()]);
+
+	let Before = std::fs::metadata(&Destination)
+		.expect("the destination exists")
+		.modified()
+		.expect("the destination has a time");
+
+	let Second = Artifact::Fn(&[Candidate]);
+
+	Unchanged(Second);
+
+	let After = std::fs::metadata(&Destination)
+		.expect("the destination exists")
+		.modified()
+		.expect("the destination has a time");
+
+	assert_eq!(Before, After, "an identical inline body must not be rewritten");
 }
 
 #[test]
@@ -95,13 +167,16 @@ fn FirstExistingCandidateWins() {
 		File(&Present, &Destination, false, true),
 	]);
 
-	match Outcome.Resolved {
-		Some(Each) => {
+	match Outcome {
+		Artifact::Outcome::Published(Each) => {
 			assert_eq!(Each.From, Present.to_string_lossy());
 		},
 
-		None => {
-			panic!("the second candidate exists and must be realised");
+		Other => {
+			panic!(
+				"the second candidate exists and must be realised: {:?}",
+				Other
+			);
 		},
 	}
 
@@ -112,7 +187,7 @@ fn FirstExistingCandidateWins() {
 }
 
 #[test]
-fn MissingSourcesResolveToNothing() {
+fn MissingSourcesAreMissing() {
 	let Root = Root("Missing");
 
 	let Outcome = Artifact::Fn(&[File(
@@ -122,13 +197,11 @@ fn MissingSourcesResolveToNothing() {
 		true,
 	)]);
 
-	assert_eq!(Outcome.Resolved, None);
-
-	assert_eq!(Outcome.Error, None);
+	assert_eq!(Outcome, Artifact::Outcome::Missing);
 }
 
 #[test]
-fn FreshDestinationIsNotRewritten() {
+fn FreshDestinationIsUnchanged() {
 	let Root = Root("Fresh");
 
 	let Source = Root.join("source.js");
@@ -139,7 +212,7 @@ fn FreshDestinationIsNotRewritten() {
 
 	let First = Artifact::Fn(&[File(&Source, &Destination, false, true)]);
 
-	assert!(First.Resolved.is_some());
+	Published(First);
 
 	let Before = std::fs::metadata(&Destination)
 		.expect("the destination exists")
@@ -148,7 +221,7 @@ fn FreshDestinationIsNotRewritten() {
 
 	let Second = Artifact::Fn(&[File(&Source, &Destination, false, true)]);
 
-	assert!(Second.Resolved.is_some());
+	Unchanged(Second);
 
 	let After = std::fs::metadata(&Destination)
 		.expect("the destination exists")
@@ -159,7 +232,7 @@ fn FreshDestinationIsNotRewritten() {
 }
 
 #[test]
-fn ChangedSizeIsCopied() {
+fn ChangedSizeIsPublished() {
 	let Root = Root("Changed");
 
 	let Source = Root.join("source.js");
@@ -174,7 +247,7 @@ fn ChangedSizeIsCopied() {
 
 	let Outcome = Artifact::Fn(&[File(&Source, &Destination, false, true)]);
 
-	assert!(Outcome.Resolved.is_some());
+	Published(Outcome);
 
 	assert_eq!(
 		std::fs::read_to_string(&Destination).expect("the destination is read"),
@@ -199,7 +272,7 @@ fn RecursiveTreeIsCopied() {
 
 	let Outcome = Artifact::Fn(&[File(&Source, &Destination, true, true)]);
 
-	assert!(Outcome.Resolved.is_some());
+	Published(Outcome);
 
 	assert_eq!(
 		std::fs::read_to_string(Destination.join("Top.js"))
@@ -215,7 +288,7 @@ fn RecursiveTreeIsCopied() {
 }
 
 #[test]
-fn ForceFalseLeavesDifferingDestination() {
+fn ForceFalseIsAConflict() {
 	let Root = Root("Force");
 
 	let Source = Root.join("source.js");
@@ -232,11 +305,10 @@ fn ForceFalseLeavesDifferingDestination() {
 
 	let Outcome = Artifact::Fn(&[File(&Source, &Destination, false, false)]);
 
-	assert!(Outcome.Resolved.is_some());
+	Conflict(Outcome);
 
 	assert_eq!(
 		std::fs::read_to_string(&Destination).expect("the destination is read"),
-		"already here",
-		"a candidate that may not overwrite must leave the destination alone"
+		"already here"
 	);
 }

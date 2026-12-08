@@ -28,7 +28,62 @@
 //! Implementation detail: `Segments` normalises separators once, and
 //! `Specifier` and `Source` are the two halves `Fn` composes.
 
+use std::collections::BTreeSet;
+
 use super::Type;
+
+/// One spelling of a module identity: forward slashes, no leading `./`.
+fn Normalised(Module:&str) -> String {
+	Module.replace('\\', "/").trim_start_matches("./").to_string()
+}
+
+/// Whether a logical module identity is root-relative and stays inside it.
+fn Valid(Module:&str) -> Result<(), String> {
+	match Module.trim().is_empty() {
+		true => {
+			return Err("a module identity is empty".to_string());
+		},
+
+		false => {},
+	}
+
+	let Replaced = Module.replace('\\', "/");
+
+	match Replaced.starts_with('/') {
+		true => {
+			return Err(
+				"a module identity must be relative to its root".to_string()
+			);
+		},
+
+		false => {},
+	}
+
+	let Head:Vec<char> = Replaced.chars().take(2).collect();
+
+	match Head.len() == 2 && Head[1] == ':' {
+		true => {
+			return Err("a module identity must not name a filesystem volume"
+				.to_string());
+		},
+
+		false => {},
+	}
+
+	for Segment in Replaced.split('/') {
+		match Segment == ".." {
+			true => {
+				return Err("a module identity must not traverse above its \
+				            root"
+					.to_string());
+			},
+
+			false => {},
+		}
+	}
+
+	Ok(())
+}
 
 /// Split a module identity into path segments.
 fn Segments(Module:&str) -> Vec<String> {
@@ -144,6 +199,39 @@ pub fn Fn(Each:&Type::Substitution) -> Type::Materialization {
 			Reason:"a substitution with no exports would erase the module"
 				.to_string(),
 		};
+	}
+
+	for Module in [&Each.OriginalModule, &Each.ProviderModule] {
+		match Valid(Module) {
+			Ok(_) => {},
+
+			Err(Reason) => {
+				return Type::Materialization::Refused { Reason };
+			},
+		}
+	}
+
+	if Normalised(&Each.OriginalModule) == Normalised(&Each.ProviderModule) {
+		return Type::Materialization::Refused {
+			Reason:"a substitution must replace one module with another"
+				.to_string(),
+		};
+	}
+
+	let mut Seen:BTreeSet<&str> = BTreeSet::new();
+
+	for Binding in &Each.Exports {
+		match Seen.insert(Binding.Original.as_str()) {
+			true => {},
+
+			false => {
+				return Type::Materialization::Refused {
+					Reason:"a substitution must not forward one export name \
+					        twice"
+						.to_string(),
+				};
+			},
+		}
 	}
 
 	let Relative = match Specifier(&Each.OriginalModule, &Each.ProviderModule) {

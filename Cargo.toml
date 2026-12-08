@@ -139,3 +139,11 @@ path = "Test/Artifact.rs"
 [[test]]
 name = "SubstituteInfer"
 path = "Test/SubstituteInfer.rs"
+
+[[test]]
+name = "Apply"
+path = "Test/Apply.rs"
+
+[[test]]
+name = "Strip"
+path = "Test/Strip.rs"
