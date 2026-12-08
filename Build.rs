@@ -79,7 +79,7 @@ fn Helpers() {
 		let Status = Command::new("esbuild")
 			.arg(&File)
 			.arg("--format=esm")
-			.arg("--target=es2020")
+			.arg("--target=esnext")
 			.arg(format!("--outfile={}", Out.display()))
 			.status();
 
