@@ -2,9 +2,10 @@
 //!
 //! ## What this is
 //!
-//! Compiles one decorated module and asserts what the emitted file contains:
-//! no import of the helper package, the helper definitions present under the
-//! names the emitter calls, and no export left behind.
+//! Compiles `Test/Helper/Service.ts` - a real TypeScript file, read from disk -
+//! and asserts what the emitted JavaScript contains: no import of the helper
+//! package, the helper definitions present under the names the emitter calls,
+//! and no export left behind.
 //!
 //! ## Why it exists
 //!
@@ -12,8 +13,8 @@
 //! and that package exists in no `node_modules` here. Rest replaces each import
 //! with the helper's own definition, so the emitted module carries what it uses.
 //!
-//! Every one of those properties has failed at least once while being built, and
-//! each failure was invisible to `cargo check`:
+//! Every property below has failed at least once while being built, and each
+//! failure was invisible to `cargo check`:
 //!
 //! - the file-based variant emitted a **bare** specifier (`_oxc_helpers/...`),
 //!   which ESM resolves as a package name and cannot find;
@@ -26,88 +27,82 @@
 //!
 //! - A presence check that a wrong name would satisfy: the assertions match the
 //!   full signature, so `_decoratee` cannot pass as `_decorate`.
-//! - A dependency on a prior build: the fixture is written and compiled here.
+//! - A fixture that only exists as a string: the source is a `.ts` file in this
+//!   directory, and the emitted `.js` is written under `CARGO_TARGET_TMPDIR` so
+//!   it can be read afterwards.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use Library::{Compiler, Configuration};
 
-/// A decorated class with a parameter decorator, which needs two helpers.
-const FIXTURE:&str = r#"
-function sealed(target: any): any {
-	return target;
+/// The fixture, as a real file beside this test.
+fn Fixture() -> PathBuf {
+	Path::new(env!("CARGO_MANIFEST_DIR"))
+		.join("Test")
+		.join("Helper")
+		.join("Service.ts")
 }
 
-function Inject(): any {
-	return function (target: any, key: any, index: number): any {
-		return target;
-	};
+/// Where the emitted JavaScript lands, so it can be inspected after a run.
+fn Emitted() -> PathBuf {
+	Path::new(env!("CARGO_TARGET_TMPDIR"))
+		.join("Helper")
+		.join("Service.js")
 }
-
-@sealed
-class Service {
-	constructor(@Inject() private readonly value: number) {}
-
-	get(): number {
-		return this.value;
-	}
-}
-
-export const Instance = new Service(1);
-"#;
 
 #[test]
 fn InlinesTheDecoratorHelpers() {
-	let Root = std::env::temp_dir()
-		.join(format!("rest-helper-test-{}", std::process::id()));
+	let Source = Fixture();
 
-	std::fs::create_dir_all(&Root).expect("the fixture directory is created");
+	let Text = std::fs::read_to_string(&Source).expect("the fixture is readable");
 
-	let Output:PathBuf = Root.join("Service.js");
+	let Output = Emitted();
+
+	std::fs::create_dir_all(Output.parent().expect("the output has a parent"))
+		.expect("the output directory is created");
 
 	let Compiler =
 		Compiler::Struct::Fn(Configuration::Compiler::Struct::default());
 
 	Compiler
-		.Compile("Service.ts", FIXTURE.to_string(), &Output, false)
+		.Compile("Service.ts", Text, &Output, false)
 		.expect("the decorated module compiles");
 
-	let Code = std::fs::read_to_string(&Output).expect("the emitted module is readable");
+	let Code =
+		std::fs::read_to_string(&Output).expect("the emitted module is readable");
 
 	// Nothing may reference the package that does not exist.
 	assert!(
 		!Code.contains("oxc-project"),
-		"no helper import remains: {}",
-		Code
+		"no helper import remains, see {}",
+		Output.display()
 	);
 
 	// Inlining two helpers into one module must not leave an export behind.
 	assert!(
 		!Code.contains("as default"),
-		"no default export is left inlined: {}",
-		Code
+		"no default export is left inlined, see {}",
+		Output.display()
 	);
 
 	// The definitions are present under the names the emitter calls, matched
 	// with their parameter lists so a mangled name cannot satisfy this.
 	assert!(
 		Code.contains("function _decorate(decorators"),
-		"the class-decorator helper is defined: {}",
-		Code
+		"the class-decorator helper is defined, see {}",
+		Output.display()
 	);
 
 	assert!(
 		Code.contains("function _decorateParam(paramIndex"),
-		"the parameter-decorator helper is defined: {}",
-		Code
+		"the parameter-decorator helper is defined, see {}",
+		Output.display()
 	);
 
 	// And the module still calls them.
 	assert!(
 		Code.contains("_decorate(["),
-		"the helper is applied: {}",
-		Code
+		"the helper is applied, see {}",
+		Output.display()
 	);
-
-	std::fs::remove_dir_all(&Root).ok();
 }
