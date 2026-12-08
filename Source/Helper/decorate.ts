@@ -39,6 +39,7 @@ export default function _decorate(
 			: desc === null
 				? (desc = Object.getOwnPropertyDescriptor(
 						target,
+
 						key as string,
 					))
 				: desc;
@@ -76,6 +77,7 @@ export default function _decorate(
 							: (
 									Each as (
 										target: unknown,
+
 										key: string | symbol,
 									) => unknown
 								)(
@@ -92,7 +94,9 @@ export default function _decorate(
 	if (Count > 3 && Result) {
 		Object.defineProperty(
 			target,
+
 			key as string,
+
 			Result as PropertyDescriptor,
 		);
 	}

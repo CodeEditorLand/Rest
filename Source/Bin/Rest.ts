@@ -8,8 +8,11 @@
  */
 
 import { execFileSync } from "node:child_process";
+
 import { existsSync } from "node:fs";
+
 import { dirname, join } from "node:path";
+
 import { fileURLToPath } from "node:url";
 
 const Here = dirname(fileURLToPath(import.meta.url));
@@ -20,13 +23,18 @@ const Name = process.platform === "win32" ? "Rest.exe" : "Rest";
 const Binary = join(Here, "..", "..", "bin", Name);
 
 if (!existsSync(Binary)) {
+
 	console.error(`[Rest] Binary not found at: ${Binary}`);
+
 	console.error("[Rest] Run: npm install or npm rebuild");
+
 	process.exit(1);
 }
 
 try {
+
 	execFileSync(Binary, process.argv.slice(2), { stdio: "inherit" });
 } catch (Error) {
+
 	process.exit((Error as { status?: number }).status ?? 1);
 }

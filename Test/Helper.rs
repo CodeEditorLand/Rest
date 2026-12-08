@@ -85,7 +85,8 @@ fn InlinesTheDecoratorHelpers() {
 	assert_eq!(
 		Code,
 		Golden,
-		"the emitted module matches the golden, see {} and Test/Helper/Service.js",
+		"the emitted module matches the golden, see {} and \
+		 Test/Helper/Service.js",
 		Output.display()
 	);
 
