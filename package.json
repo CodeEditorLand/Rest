@@ -21,10 +21,12 @@
 		"node": ">=24.22.3"
 	},
 	"bin": {
-		"Rest": "./bin/Rest.js"
+		"Rest": "./Target/Bin/Rest.js"
 	},
-	"main": "index.js",
+	"main": "./Target/NPM/Index.js",
 	"files": [
+		"Source/NPM/Build.sh",
+		"Target",
 		"bin",
 		"postinstall.js",
 		"prepublishOnly.sh",
@@ -34,13 +36,17 @@
 	"scripts": {
 		"build": "bash prepublishOnly.sh",
 		"postinstall": "node postinstall.js",
-		"prepublishOnly": "bash prepublishOnly.sh"
+		"prepare": "bash Source/prepublishOnly.sh",
+		"prepublishOnly": "bash Source/prepublishOnly.sh"
 	},
 	"optionalDependencies": {
 		"@codeeditorland/rest-darwin-arm64": "0.0.1",
 		"@codeeditorland/rest-darwin-x64": "0.0.1",
 		"@codeeditorland/rest-linux-x64": "0.0.1",
 		"@codeeditorland/rest-win32-x64": "0.0.1"
+	},
+	"devDependencies": {
+		"@types/node": "26.6.11"
 	},
 	"publishConfig": {
 		"access": "public",
