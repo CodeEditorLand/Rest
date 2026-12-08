@@ -22,3 +22,5 @@
 //!   pattern is the identity, not a substring search.
 
 pub mod Proposal;
+
+pub mod ExtensionPoint;

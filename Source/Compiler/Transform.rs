@@ -62,12 +62,12 @@ pub fn Fn<'a>(
 	// file kills the whole build rather than failing that file.
 	let Semantic = SemanticBuilder::new().with_enum_eval(true).build(Program);
 
-	match Semantic.errors.is_empty() {
-		true => {},
+	match Semantic.diagnostics.has_errors() {
+		false => {},
 
-		false => {
+		true => {
 			let Errors:Vec<String> =
-				Semantic.errors.iter().map(|Each| Each.to_string()).collect();
+				Semantic.diagnostics.iter().map(|Each| Each.to_string()).collect();
 
 			return Err(Errors);
 		},
@@ -156,12 +156,12 @@ pub fn Fn<'a>(
 
 	let Built = Transformer.build_with_scoping(Scoping, Program);
 
-	match Built.errors.is_empty() {
-		true => Ok(()),
+	match Built.diagnostics.has_errors() {
+		false => Ok(()),
 
-		false => {
+		true => {
 			let Errors:Vec<String> =
-				Built.errors.iter().map(|Each| Each.to_string()).collect();
+				Built.diagnostics.iter().map(|Each| Each.to_string()).collect();
 
 			Err(Errors)
 		},

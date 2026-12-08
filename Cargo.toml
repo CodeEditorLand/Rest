@@ -24,6 +24,7 @@ rayon = { version = "1.12.0" }
 regex = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+
 oxc_allocator = { workspace = true }
 oxc_parser = { workspace = true }
 oxc_transformer = { workspace = true }
@@ -32,6 +33,8 @@ oxc_codegen = { workspace = true }
 oxc_semantic = { workspace = true }
 oxc_span = { workspace = true }
 oxc_ast = { workspace = true }
+oxc_ast_visit = { workspace = true }
+
 tokio = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
@@ -93,3 +96,7 @@ path = "Test/Prerequisite.rs"
 [[test]]
 name = "Codegen"
 path = "Test/Codegen.rs"
+
+[[test]]
+name = "ExtensionPoint"
+path = "Test/ExtensionPoint.rs"

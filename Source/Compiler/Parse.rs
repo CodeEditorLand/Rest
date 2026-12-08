@@ -60,7 +60,7 @@ pub fn Compile(
 	let Return:ParserReturn = Parser::new(&Allocator, Text, Kind).parse();
 
 	let Errors:Vec<String> =
-		Return.errors.iter().map(|Each| Each.to_string()).collect();
+		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();
 
 	match Errors.is_empty() {
 		true => {},
