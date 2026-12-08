@@ -45,68 +45,7 @@ use crate::{
 	Configuration,
 };
 
-/// The watcher's half of the event channel: the one thing the notify
-/// callback runs.
-///
-/// ## Why it exists
-///
-/// A callback cannot await and cannot end the loop, so it needs one place
-/// that decides what a failed delivery means. `mpsc::UnboundedSender::send`
-/// fails for exactly one reason - the receiver has been dropped - and that is
-/// not transient: the consumer is gone, so there is nothing left to watch for.
-/// Discarding the error leaves the watcher running against a channel nobody
-/// reads, which reports health while every event disappears.
-struct Delivery {
-	/// The event channel's sending half.
-	Send:mpsc::UnboundedSender<notify::Result<notify::Event>>,
-
-	/// Wakes the loop so a failed delivery ends it instead of being waited out.
-	Stop:Arc<Notify>,
-
-	/// Set by the first failed delivery: the consumer is gone.
-	Lost:Arc<AtomicBool>,
-}
-
-impl Delivery {
-	/// Build the delivery half around an event channel and its stop signal.
-	fn Fn(
-		Send:mpsc::UnboundedSender<notify::Result<notify::Event>>,
-
-		Stop:Arc<Notify>,
-	) -> Self {
-		Self { Send, Stop, Lost:Arc::new(AtomicBool::new(false)) }
-	}
-
-	/// Hand one watcher result to the consumer, or report and end the loop.
-	fn Deliver(&self, Result:notify::Result<notify::Event>) {
-		match self.Send.send(Result) {
-			Ok(()) => {},
-
-			Err(Cause) => {
-				// One report for one dead consumer: every later event fails
-				// for the same reason, and a loop that cannot deliver must not
-				// keep pretending it is watching.
-				match self.Lost.swap(true, Ordering::SeqCst) {
-					false => {
-						tracing::error!(
-							"Watch: consumer gone, stopping the watcher: {}",
-							Cause
-						);
-					},
-
-					true => {},
-				}
-
-				self.Stop.notify_one();
-			},
-		}
-	}
-
-	/// Whether a delivery has failed: the consumer is gone.
-	fn Lost(&self) -> bool {
-		self.Lost.load(Ordering::SeqCst)
-	}
-}
+pub mod Delivery;
 
 /// One rebuild of one changed file.
 ///
@@ -259,7 +198,7 @@ pub async fn Fn(
 
 	let Stop = Arc::new(Notify::new());
 
-	let Delivery = Delivery::Fn(Send, Stop.clone());
+	let Delivery = Delivery::Struct::Fn(Send, Stop.clone());
 
 	let mut Watcher = notify::RecommendedWatcher::new(
 		move |Result| {
@@ -379,7 +318,7 @@ mod Test {
 
 		let Stop = Arc::new(Notify::new());
 
-		let Delivery = Delivery::Fn(Send, Stop.clone());
+		let Delivery = Delivery::Struct::Fn(Send, Stop.clone());
 
 		// The consumer goes away while the watcher is still running.
 		drop(Receive);
@@ -423,7 +362,7 @@ mod Test {
 
 		let Stop = Arc::new(Notify::new());
 
-		let Delivery = Delivery::Fn(Send, Stop.clone());
+		let Delivery = Delivery::Struct::Fn(Send, Stop.clone());
 
 		// One event is delivered to a live consumer: not a failure.
 		Delivery.Deliver(Event());
