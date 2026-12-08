@@ -111,3 +111,7 @@ path = "Test/Style.rs"
 [[test]]
 name = "StyleBundle"
 path = "Test/StyleBundle.rs"
+
+[[test]]
+name = "Helper"
+path = "Test/Helper.rs"
