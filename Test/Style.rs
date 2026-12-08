@@ -3,24 +3,24 @@
 //! ## What this is
 //!
 //! Compiles one stylesheet twice: against a target set that supports nesting
-//! natively, and against one that does not. The first must keep the nesting, the
-//! second must lower it.
+//! natively, and against one that does not. The first must keep the nesting,
+//! the second must lower it.
 //!
 //! ## Why it exists
 //!
 //! A provider that returned its input unchanged would pass any test that only
 //! checks for output, and a provider that ignored `Targets` would pass a test
 //! that only checks one target set. Compiling the same source against both is
-//! what proves the option is honoured - and it is the option, not the code, that
-//! decides whether nesting is transformed at all.
+//! what proves the option is honoured - and it is the option, not the code,
+//! that decides whether nesting is transformed at all.
 //!
 //! ## What it refuses
 //!
-//! - A copied result: the lowered output contains a selector the input does not.
+//! - A copied result: the lowered output contains a selector the input does
+//!   not.
 //! - A silent error: parse and print failures are returned, never swallowed.
 
 use lightningcss::targets::{Features, Targets};
-
 use Library::Style::Compile;
 
 /// A target set that has to lower nesting.
@@ -45,8 +45,8 @@ fn LowersNestingForATargetThatNeedsIt() {
 
 	// A modern target keeps the nesting: there is nothing to lower for an
 	// engine that understands it.
-	let Modern =
-		Compile::Fn(Text, false, Targets::default()).expect("the stylesheet compiles");
+	let Modern = Compile::Fn(Text, false, Targets::default())
+		.expect("the stylesheet compiles");
 
 	assert!(
 		Modern.Code.contains("& .Inner"),

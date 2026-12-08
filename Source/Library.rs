@@ -53,5 +53,7 @@ pub mod NLS;
 pub mod Prerequisite;
 
 pub mod Style;
+
+pub mod Helper;
 pub mod PrivateField;
 pub mod Worker;

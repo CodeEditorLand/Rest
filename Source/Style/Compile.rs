@@ -39,8 +39,8 @@ pub struct Compiled {
 ///
 /// `Targets` decides how much has to be lowered: with no targets the printer
 /// assumes modern engines and leaves nesting intact, and with an older set it
-/// flattens it. That is a property of the output, not of the parse, which is why
-/// it lives on the printer's options.
+/// flattens it. That is a property of the output, not of the parse, which is
+/// why it lives on the printer's options.
 pub fn Fn(
 	Text:&str,
 
