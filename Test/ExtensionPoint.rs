@@ -18,8 +18,7 @@
 //! - A silent partial pass: the unresolved count is reported in the failure
 //!   message, so a gap names its cause.
 
-use std::collections::BTreeSet;
-use std::path::PathBuf;
+use std::{collections::BTreeSet, path::PathBuf};
 
 use Library::Prerequisite::ExtensionPoint;
 
@@ -33,11 +32,12 @@ fn Upstream() -> PathBuf {
 fn ExtractsTheCommittedNames() {
 	let Root = Upstream();
 
-	let Found = ExtensionPoint::Fn(&Root.join("src/vs")).expect("the tree is walked");
+	let Found =
+		ExtensionPoint::Fn(&Root.join("src/vs")).expect("the tree is walked");
 
-	let Committed = std::fs::read_to_string(
-		Root.join("src/vs/workbench/services/extensions/common/extensionPoints.json"),
-	)
+	let Committed = std::fs::read_to_string(Root.join(
+		"src/vs/workbench/services/extensions/common/extensionPoints.json",
+	))
 	.expect("the committed registry is readable");
 
 	// The committed file is a JSON array of strings; its members are the
@@ -50,9 +50,11 @@ fn ExtractsTheCommittedNames() {
 		.filter(|Each| !Each.is_empty() && *Each != "[]")
 		.collect();
 
-	let Missing:Vec<String> = Expected.difference(&Found.Names).cloned().collect();
+	let Missing:Vec<String> =
+		Expected.difference(&Found.Names).cloned().collect();
 
-	let Extra:Vec<String> = Found.Names.difference(&Expected).cloned().collect();
+	let Extra:Vec<String> =
+		Found.Names.difference(&Expected).cloned().collect();
 
 	assert!(
 		Missing.is_empty() && Extra.is_empty(),

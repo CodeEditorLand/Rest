@@ -65,12 +65,12 @@ pub fn Fn(Directory:&Path, Eol:&str) -> Result<String, Vec<String>> {
 		let Name = Entry.file_name().to_string_lossy().to_string();
 
 		match Proposal(&Name) {
-	Some(Each) => {
+			Some(Each) => {
 				Names.push(Each);
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	if Names.is_empty() {

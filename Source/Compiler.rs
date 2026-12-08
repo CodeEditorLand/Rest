@@ -128,15 +128,18 @@ impl Struct {
 		// The map is written beside the code under the same base name, which is
 		// what the `sourceMappingURL` comment in the code points at.
 		match Map {
-	Some(Map) => {
+			Some(Map) => {
 				std::fs::write(
-					std::path::PathBuf::from(format!("{}.map", Output.display())),
+					std::path::PathBuf::from(format!(
+						"{}.map",
+						Output.display()
+					)),
 					Map,
 				)?;
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		{
 			let mut Totals = self.Metric.lock().unwrap();

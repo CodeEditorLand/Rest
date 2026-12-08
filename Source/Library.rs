@@ -51,5 +51,7 @@ pub mod Configuration;
 pub mod NLS;
 
 pub mod Prerequisite;
+
+pub mod Style;
 pub mod PrivateField;
 pub mod Worker;

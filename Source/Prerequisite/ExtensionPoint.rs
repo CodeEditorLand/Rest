@@ -122,11 +122,7 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 
 	Collector.Resolve();
 
-	Ok(Found {
-		Names:Collector.Names,
-
-		Unresolved:Collector.Unresolved,
-	})
+	Ok(Found { Names:Collector.Names, Unresolved:Collector.Unresolved })
 }
 
 /// The names as the JSON array upstream commits.
@@ -210,12 +206,12 @@ fn Index(Program:&ast::Program<'_>, Constants:&mut HashMap<String, String>) {
 			};
 
 			match Literal(Object) {
-	Some(Value) => {
+				Some(Value) => {
 					Constants.insert(Name, Value);
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		}
 	}
 }
@@ -233,9 +229,7 @@ fn Literal(Object:&ast::ObjectExpression<'_>) -> Option<String> {
 		// `&str`, a string literal's value is a fallible `JSStr` - so both are
 		// normalised to `String` before comparing.
 		let Key = match &Property.key {
-			ast::PropertyKey::StaticIdentifier(Ident) => {
-				Ident.name.to_string()
-			},
+			ast::PropertyKey::StaticIdentifier(Ident) => Ident.name.to_string(),
 
 			ast::PropertyKey::StringLiteral(Text) => {
 				match Text.value.as_str() {
@@ -255,12 +249,12 @@ fn Literal(Object:&ast::ObjectExpression<'_>) -> Option<String> {
 		}
 
 		match &Property.value {
-	ast::Expression::StringLiteral(Text) => {
+			ast::Expression::StringLiteral(Text) => {
 				return Text.value.as_str().map(|Each| Each.to_string());
-		
-	},
+			},
 
-	_ => {}}
+			_ => {},
+		}
 	}
 
 	None
@@ -313,24 +307,28 @@ impl Collector {
 			let mut Resolved = false;
 
 			match self.Calls.get(&Function) {
-	Some(Calls) => {
+				Some(Calls) => {
 					for Args in Calls {
 						match Args.get(Index) {
-							Some(Value) => match !Value.is_empty() {
-								true => {
-									self.Names.insert(Value.clone());
+							Some(Value) => {
+								match !Value.is_empty() {
+									true => {
+										self.Names.insert(Value.clone());
 
-									Resolved = true;
+										Resolved = true;
+									},
+
+									false => {},
 								}
-								false => {}
 							},
-							None => {}
+
+							None => {},
 						}
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			if !Resolved {
 				self.Unresolved += 1;
@@ -379,19 +377,20 @@ impl Collector {
 			}
 
 			match &Property.value {
-	ast::Expression::Identifier(Ident) => {
+				ast::Expression::Identifier(Ident) => {
 					match self.Parameter(&Ident.name) {
 						Some(Each) => {
 							self.Pending.push(Each);
 
 							return;
-						}
-						None => {}
-					}
-			
-	},
+						},
 
-	_ => {}}
+						None => {},
+					}
+				},
+
+				_ => {},
+			}
 
 			self.Unresolved += 1;
 
@@ -408,12 +407,14 @@ impl<'a> Visit<'a> for Collector {
 			.params
 			.items
 			.iter()
-			.filter_map(|Each| match &Each.pattern {
-				ast::BindingPattern::BindingIdentifier(Ident) => {
-					Some(Ident.name.to_string())
-				},
+			.filter_map(|Each| {
+				match &Each.pattern {
+					ast::BindingPattern::BindingIdentifier(Ident) => {
+						Some(Ident.name.to_string())
+					},
 
-				_ => None,
+					_ => None,
+				}
 			})
 			.collect();
 
@@ -428,17 +429,18 @@ impl<'a> Visit<'a> for Collector {
 		// Every call to a named function is recorded, because a registration
 		// may take its name from a parameter supplied here.
 		match &It.callee {
-	ast::Expression::Identifier(Callee) => {
-				let Args:Vec<String> = It.arguments.iter().map(Argument).collect();
+			ast::Expression::Identifier(Callee) => {
+				let Args:Vec<String> =
+					It.arguments.iter().map(Argument).collect();
 
 				self.Calls
 					.entry(Callee.name.to_string())
 					.or_default()
 					.push(Args);
-		
-	},
+			},
 
-	_ => {}}
+			_ => {},
+		}
 
 		let Registers = match &It.callee {
 			ast::Expression::StaticMemberExpression(Member) => {

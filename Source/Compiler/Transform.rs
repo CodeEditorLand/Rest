@@ -66,8 +66,11 @@ pub fn Fn<'a>(
 		false => {},
 
 		true => {
-			let Errors:Vec<String> =
-				Semantic.diagnostics.iter().map(|Each| Each.to_string()).collect();
+			let Errors:Vec<String> = Semantic
+				.diagnostics
+				.iter()
+				.map(|Each| Each.to_string())
+				.collect();
 
 			return Err(Errors);
 		},
@@ -124,6 +127,7 @@ pub fn Fn<'a>(
 
 		..DecoratorOptions::default()
 	};
+
 	// An unrecognised target must not become a default configuration: the
 	// emitted program would differ from the one the caller asked for, with
 	// nothing to say so.

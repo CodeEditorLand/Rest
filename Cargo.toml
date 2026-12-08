@@ -36,6 +36,8 @@ oxc_ast = { workspace = true }
 oxc_ast_visit = { workspace = true }
 oxc_syntax = { workspace = true }
 
+lightningcss = { workspace = true }
+
 tokio = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
@@ -101,3 +103,7 @@ path = "Test/Codegen.rs"
 [[test]]
 name = "ExtensionPoint"
 path = "Test/ExtensionPoint.rs"
+
+[[test]]
+name = "Style"
+path = "Test/Style.rs"
