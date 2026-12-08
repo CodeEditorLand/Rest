@@ -59,6 +59,8 @@ pub mod Configuration;
 
 pub mod Disable;
 
+pub mod Identity;
+
 pub mod Inject;
 
 pub mod NLS;
