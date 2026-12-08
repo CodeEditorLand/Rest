@@ -196,7 +196,26 @@ pub async fn Attempt<Report: FnMut(Diagnostic)>(
 
 		let Path = Path::new(&File);
 
-		let Relative = Path.strip_prefix(Path::new(&Root)).unwrap_or(Path);
+		// A watched rebuild names one file as its root, and stripping that
+		// file leaves nothing: the file keeps its own name under the output
+		// directory rather than collapsing to the directory itself.
+		let Relative = match Path.strip_prefix(Path::new(&Root)) {
+			Ok(Each) => {
+				match Each.as_os_str().is_empty() {
+					true => {
+						match Path.file_name() {
+							Some(Name) => Path::new(Name),
+
+							None => Path,
+						}
+					},
+
+					false => Each,
+				}
+			},
+
+			Err(_) => Path,
+		};
 
 		let Destination =
 			Path::new(&Output).join(Relative).with_extension("js");

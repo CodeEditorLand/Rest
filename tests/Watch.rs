@@ -2,8 +2,9 @@
 //!
 //! ## What this is
 //!
-//! The two probes a user-facing mode owes: the parser names the verb, and the
-//! dispatcher hands it to the watcher instead of stopping at the parse.
+//! The three probes a user-facing mode owes: the parser names the verb, the
+//! dispatcher hands it to the watcher instead of stopping at the parse, and the
+//! rebuild it runs lands in the output directory.
 //!
 //! ## Why it exists
 //!
@@ -35,7 +36,11 @@
 
 use std::time::Duration;
 
-use Library::CLI::{Command, Dispatch};
+use Library::{
+	CLI::{Command, Dispatch},
+	Compiler,
+	Configuration,
+};
 
 /// A verb the parser does not name cannot be invoked: `--help` is the whole
 /// contract for what a person may ask for.
@@ -91,5 +96,44 @@ async fn watch_verb_dispatches_to_the_watcher() {
 	assert!(
 		Outcome.is_err(),
 		"the watch verb returned instead of watching: {Outcome:?}"
+	);
+}
+
+/// A watched rebuild names the changed file as its root, so the file must keep
+/// its own name under the output directory. A build that writes beside the
+/// directory instead of into it is a mode that loses its own output.
+#[tokio::test]
+async fn a_watched_rebuild_writes_under_the_output_directory() {
+	let Directory = tempfile::tempdir().expect("temp dir");
+
+	let Source = Directory.path().join("watched.ts");
+
+	std::fs::write(&Source, "export const Watched = 1;\n").expect("write");
+
+	let Output = Directory.path().join("out");
+
+	let Options = Configuration::Compile::Struct {
+		Entry:vec![vec![Source.to_string_lossy().to_string()]],
+
+		Pattern:".ts".to_string(),
+
+		Output:Output.to_string_lossy().to_string(),
+
+		..Configuration::Compile::Struct::default()
+	};
+
+	Compiler::Run::Attempt(Options, false, |_| {})
+		.await
+		.expect("rebuild");
+
+	let Written: Vec<String> = std::fs::read_dir(Directory.path())
+		.expect("read")
+		.filter_map(|Each| Each.ok())
+		.map(|Each| Each.file_name().to_string_lossy().to_string())
+		.collect();
+
+	assert!(
+		Output.join("watched.js").exists(),
+		"the rebuild did not write under the output directory: {Written:?}"
 	);
 }
