@@ -23,11 +23,15 @@
 //! - A failure that does not say what kind it is: every failure is either a
 //!   `Diagnostic` about one file or the `Pipeline` being unable to run, so a
 //!   caller can tell the answer a user is waiting for from its own malfunction.
+//! - An ignored concurrency request: `Parallel` selects the driver, so a caller
+//!   that asks for concurrency gets it or gets the sequential path by naming it.
+//! - An order that depends on timing: concurrent work reports in file order, so
+//!   two runs of the same tree print the same diagnostics in the same sequence.
 //!
 //! Implementation detail: the file list is collected before the loop so the
 //! count can be printed before the work starts.
 
-use std::path::Path;
+use std::{path::Path, sync::Arc};
 
 use walkdir::WalkDir;
 
@@ -107,6 +111,75 @@ impl std::fmt::Display for Failure {
 
 impl std::error::Error for Failure {}
 
+/// Compile one file, returning what failed rather than reporting it.
+///
+/// ## Why it exists
+///
+/// Both drivers call this, so the sequential path and the concurrent path
+/// cannot disagree about the destination mapping or the skip rules.
+fn One(
+	Compiler:&Compiler::Struct,
+	File:&str,
+	Root:&str,
+	Output:&str,
+	UseDefineForClassFields:bool,
+) -> Result<(), Diagnostic> {
+	let Path = Path::new(File);
+
+	// A watched rebuild names one file as its root, and stripping that
+	// file leaves nothing: the file keeps its own name under the output
+	// directory rather than collapsing to the directory itself.
+	let Relative = match Path.strip_prefix(Path::new(Root)) {
+		Ok(Each) => {
+			match Each.as_os_str().is_empty() {
+				true => {
+					match Path.file_name() {
+						Some(Name) => Path::new(Name),
+
+						None => Path,
+					}
+				},
+
+				false => Each,
+			}
+		},
+
+		Err(_) => Path,
+	};
+
+	let Destination = Path::new(Output).join(Relative).with_extension("js");
+
+	let Source = match std::fs::read_to_string(Path) {
+		Ok(Text) => Text,
+
+		Err(Cause) => {
+			return Err(Diagnostic {
+				File:File.to_string(),
+
+				Cause:Cause.to_string(),
+
+				Read:true,
+			})
+		},
+	};
+
+	Compiler
+		.Compile(
+			File,
+			Source,
+			&Destination,
+			UseDefineForClassFields,
+		)
+		.map(|_| ())
+		.map_err(|Cause| Diagnostic {
+			File:File.to_string(),
+
+			Cause:Cause.to_string(),
+
+			Read:false,
+		})
+}
+
 /// Compile every matching file below the entry root, handing each failed file
 /// to `Report` as it happens.
 ///
@@ -122,132 +195,166 @@ impl std::error::Error for Failure {}
 ///   failure rather than an empty success.
 /// - A first failure that stops the rest: every file is attempted, and all
 ///   diagnostics come back together.
-pub async fn Attempt<Report:FnMut(Diagnostic)>(
+/// - Concurrency that outruns the machine: the worker count is the available
+///   parallelism, capped, so a wide tree cannot open thousands of blocking
+///   threads.
+pub async fn Attempt<Report:FnMut(Diagnostic) + Send>(
 	Options:Configuration::Compile::Struct,
 
-	_Parallel:bool,
+	Parallel:bool,
 
 	mut Report:Report,
 ) -> Result<(), Failure> {
 	let _ = tracing_subscriber::fmt::try_init();
 
-	let Root = match Options.Entry.first().and_then(|Each| Each.first()) {
-		Some(Each) => Each.clone(),
+	let Roots:Vec<String> = Options.Entry.iter().flatten().cloned().collect();
 
-		None => {
-			return Err(Failure::Pipeline(anyhow::anyhow!(
-				"No compilation root was selected."
-			)));
-		},
-	};
+	if Roots.is_empty() {
+		return Err(Failure::Pipeline(anyhow::anyhow!(
+			"No compilation root was selected."
+		)));
+	}
 
 	let Compiler =
-		std::sync::Arc::new(Compiler::Struct::Fn(Options.Config.clone()));
+		Arc::new(Compiler::Struct::Fn(Options.Config.clone()));
 
 	let Output = Options.Output.clone();
 
 	let Pattern = Options.Pattern.clone();
 
-	println!("Compiling {} to {}", Root, Output);
+	let UseDefineForClassFields = Options.UseDefineForClassFields;
 
-	let Files:Vec<String> = WalkDir::new(&Root)
-		.follow_links(true)
-		.into_iter()
-		.filter_map(|Each| {
-			let Entry = Each.ok()?;
+	println!("Compiling {} to {}", Roots.join(", "), Output);
+
+	// Every configured root is walked, and each file keeps the root it was
+	// found under so its destination stays relative to that root. Selecting
+	// only the first root silently compiled a fraction of the tree.
+	let mut Files:Vec<(String, String)> = Vec::new();
+
+	let mut Seen:std::collections::HashSet<String> =
+		std::collections::HashSet::new();
+
+	for Root in &Roots {
+		for Each in WalkDir::new(Root).follow_links(true) {
+			let Entry = match Each {
+				Ok(Each) => Each,
+
+				Err(_) => continue,
+			};
 
 			let Path = Entry.path();
 
 			let Text = Path.to_string_lossy();
 
-			match Path.is_file()
-				&& Text.ends_with(&Pattern)
-				&& !Text.ends_with(".d.ts")
+			if !Path.is_file()
+				|| !Text.ends_with(&Pattern)
+				|| Text.ends_with(".d.ts")
 			{
-				true => Some(Text.to_string()),
-
-				false => None,
+				continue;
 			}
-		})
-		.collect();
 
-	println!("Found {} files in {}", Files.len(), Root);
+			// A nested root would otherwise compile the same file twice.
+			if Seen.insert(Text.to_string()) {
+				Files.push((Text.to_string(), Root.clone()));
+			}
+		}
+	}
+
+	println!("Found {} files in {}", Files.len(), Roots.join(", "));
+
+	let Workers = match Parallel {
+		true => std::thread::available_parallelism()
+			.map(|Each| Each.get())
+			.unwrap_or(4)
+			.min(16),
+
+		false => 1,
+	};
 
 	let mut Count = 0usize;
 
 	let mut Failed:Vec<Diagnostic> = Vec::new();
 
-	for File in Files {
-		let Source = match tokio::fs::read_to_string(&File).await {
-			Ok(Text) => Text,
-
-			Err(Cause) => {
-				let Each = Diagnostic {
-					File:File.clone(),
-
-					Cause:Cause.to_string(),
-
-					Read:true,
-				};
-
-				Report(Each.clone());
-
-				Failed.push(Each);
-
-				continue;
-			},
-		};
-
-		let Path = Path::new(&File);
-
-		// A watched rebuild names one file as its root, and stripping that
-		// file leaves nothing: the file keeps its own name under the output
-		// directory rather than collapsing to the directory itself.
-		let Relative = match Path.strip_prefix(Path::new(&Root)) {
-			Ok(Each) => {
-				match Each.as_os_str().is_empty() {
-					true => {
-						match Path.file_name() {
-							Some(Name) => Path::new(Name),
-
-							None => Path,
-						}
+	match Workers > 1 {
+		false => {
+			for (File, Root) in Files {
+				match One(
+					&Compiler,
+					&File,
+					&Root,
+					&Output,
+					UseDefineForClassFields,
+				) {
+					Ok(()) => {
+						Count += 1;
 					},
 
-					false => Each,
+					Err(Each) => {
+						Report(Each.clone());
+
+						Failed.push(Each);
+					},
 				}
-			},
+			}
+		},
 
-			Err(_) => Path,
-		};
+		true => {
+			use futures::StreamExt;
 
-		let Destination =
-			Path::new(&Output).join(Relative).with_extension("js");
+			let mut Results:Vec<(usize, Result<(), Diagnostic>)> =
+				futures::stream::iter(Files.into_iter().enumerate())
+					.map(|(Index, (File, Root))| {
+						let Compiler = Arc::clone(&Compiler);
 
-		match Compiler.Compile(
-			&File,
-			Source,
-			&Destination,
-			Options.UseDefineForClassFields,
-		) {
-			Ok(_) => {
-				Count += 1;
-			},
+						let Output = Output.clone();
 
-			Err(Cause) => {
-				let Each = Diagnostic {
-					File:File.clone(),
+						async move {
+							let Outcome = tokio::task::spawn_blocking(
+								move || {
+									One(
+										&Compiler,
+										&File,
+										&Root,
+										&Output,
+										UseDefineForClassFields,
+									)
+								},
+							)
+							.await
+							.unwrap_or_else(|Cause| {
+								Err(Diagnostic {
+									File:"<worker>".to_string(),
 
-					Cause:Cause.to_string(),
+									Cause:Cause.to_string(),
 
-					Read:false,
-				};
+									Read:true,
+								})
+							});
 
-				Report(Each.clone());
+							(Index, Outcome)
+						}
+					})
+					.buffer_unordered(Workers)
+					.collect()
+					.await;
 
-				Failed.push(Each);
-			},
-		}
+			// Concurrent work finishes in any order; the report does not.
+			Results.sort_by_key(|(Index, _)| *Index);
+
+			for (_, Outcome) in Results {
+				match Outcome {
+					Ok(()) => {
+						Count += 1;
+					},
+
+					Err(Each) => {
+						Report(Each.clone());
+
+						Failed.push(Each);
+					},
+				}
+			}
+		},
 	}
 
 	let Totals:Metric::Struct = {
@@ -280,6 +387,12 @@ pub async fn Attempt<Report:FnMut(Diagnostic)>(
 }
 
 /// Compile every matching file below the entry root.
+///
+/// ## What it refuses
+///
+/// A build that reports failed files as a success: the exit code of a build
+/// verb is the answer to "did this tree compile", and a caller that cannot
+/// trust it will publish artifacts that were never produced.
 pub async fn Fn(
 	Options:Configuration::Compile::Struct,
 
@@ -288,9 +401,14 @@ pub async fn Fn(
 	match Attempt(Options, Parallel, |Each| eprintln!("{}", Each)).await {
 		Ok(()) => Ok(()),
 
-		// A file that did not compile has already been reported and counted:
-		// the verb's exit code is about the run, not about the sources.
-		Err(Failure::Diagnostic(_)) => Ok(()),
+		// A file that did not compile has already been reported and counted.
+		// The run is still a failure: a build that emits nothing for a source
+		// file must not exit zero, or the caller publishes a target that does
+		// not contain what it claims.
+		Err(Failure::Diagnostic(All)) => Err(anyhow::anyhow!(
+			"{} file(s) failed to build",
+			All.len()
+		)),
 
 		Err(Failure::Pipeline(Cause)) => Err(Cause),
 	}

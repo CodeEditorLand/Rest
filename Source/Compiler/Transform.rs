@@ -55,7 +55,11 @@ pub fn Fn<'a>(
 
 	Config:&Configuration::Transform::Struct,
 ) -> Result<(), Vec<String>> {
-	let Semantic = SemanticBuilder::new().build(Program);
+	// An enum is transformed by evaluating its members, which OXC only does
+	// when the semantic pass was asked to. Without `with_enum_eval` the
+	// transformer panics on the first `enum` it meets - and a panic in one
+	// file kills the whole build rather than failing that file.
+	let Semantic = SemanticBuilder::new().with_enum_eval(true).build(Program);
 
 	match Semantic.errors.is_empty() {
 		true => {},
@@ -92,14 +96,33 @@ pub fn Fn<'a>(
 		},
 	};
 
-	let Environment =
-		EnvOptions::from_target(&Config.Target).unwrap_or_default();
-
 	// `use_define_for_class_fields` false means loose mode, which OXC
 	// spells as `set_public_class_fields = true`.
 	let mut Assumptions = CompilerAssumptions::default();
 
 	Assumptions.set_public_class_fields = !Config.UseDefineForClassFields;
+
+	// Loose mode is two assumptions, not one: a field declared without an
+	// initializer is *removed* rather than defined as `undefined`, which is
+	// the difference between an own property existing and not existing.
+	// Setting only the first reproduces half of `useDefineForClassFields:
+	// false`, and VS Code's dependency injection depends on the whole of it.
+	Assumptions.remove_class_fields_without_initializer =
+		!Config.UseDefineForClassFields;
+
+	// An unrecognised target must not become a default configuration: the
+	// emitted program would differ from the one the caller asked for, with
+	// nothing to say so.
+	let Environment = match EnvOptions::from_target(&Config.Target) {
+		Some(Each) => Each,
+
+		None => {
+			return Err(vec![format!(
+				"Unknown compilation target: {}",
+				Config.Target
+			)]);
+		},
+	};
 
 	let Options = TransformOptions {
 		typescript:TypeScript,

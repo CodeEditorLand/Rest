@@ -19,10 +19,12 @@
 //! - A silent comment policy: `Comments` maps onto OXC's two extremes
 //!   explicitly.
 //! - A second codegen: the pipeline generates once per file.
-//!
-//! Implementation detail: `Rewrite` converts `static x = expr;` into
-//! `static { this.x = expr; }`, which OXC's class-properties pass does not
-//! emit; it is used by `Fn` alone.
+//! - A textual rewrite of class fields: the emitted program is what the
+//!   generator produced. `static x = expr` was previously rewritten into
+//!   `static { this.x = expr; }` by a regular expression, which cannot see
+//!   an initializer containing a semicolon (an arrow body, a template, a
+//!   loop) and silently changed evaluation order relative to neighbouring
+//!   static fields.
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Program;
@@ -57,20 +59,5 @@ pub fn Fn(
 	let CodegenReturn { code, .. } =
 		Codegen::new().with_options(Options).build(Program);
 
-	Ok(Rewrite(&code))
-}
-
-/// Rewrite static class properties into the initializer-block form.
-fn Rewrite(Code:&str) -> String {
-	let Pattern = match regex::Regex::new(
-		r"(?m)^\s*static\s+([a-zA-Z_$][\w$]*)\s*=\s*([^;]+);",
-	) {
-		Ok(Pattern) => Pattern,
-
-		Err(_) => {
-			return Code.to_string();
-		},
-	};
-
-	Pattern.replace_all(Code, "static { this.$1 = $2; }").into_owned()
+	Ok(code)
 }
