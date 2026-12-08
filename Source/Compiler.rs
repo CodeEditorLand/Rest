@@ -72,8 +72,8 @@ impl Struct {
 
 		Output:&Path,
 
-		/// How many directories below the output root this file sits. The
-		/// rewritten helper specifiers are relative to it.
+		// How many directories below the output root this file sits. The
+		// rewritten helper specifiers are relative to it.
 		Depth:usize,
 
 		UseDefineForClassFields:bool,
