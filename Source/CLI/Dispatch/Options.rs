@@ -40,22 +40,21 @@ pub(crate) fn Fn(Matches:&ArgMatches) -> Configuration::Compiler::Struct {
 		.cloned()
 		.unwrap_or_else(|| "esmodule".to_string());
 
-	Configuration::Compiler::Struct {
-		Target,
+	// One authority: start from the default and override only what a flag
+	// decides. Building the whole struct here meant a change to
+	// `Configuration::Compiler::Struct::default` reached nothing a real
+	// `compile` invocation reads - `EmitDecoratorsMetadata` was edited twice
+	// in that default and measured as having no effect at all.
+	let mut Config = Configuration::Compiler::Struct::default();
 
-		Module:Module.clone(),
+	Config.Target = Target;
 
-		Strict:true,
+	Config.Module = Module.clone();
 
-		// TypeScript emits no decorator metadata unless asked, and VS Code's
-		// pinned `tsconfig.base.json` does not ask. Emitting it adds a helper
-		// import per decorated file for a value nothing reads.
-		EmitDecoratorsMetadata:false,
+	Config.ModuleFormat = Configuration::ModuleFormat::Enum::Parse(&Module);
 
-		TreeShaking:true,
+	// The CLI's one deliberate difference: a build tree-shakes.
+	Config.TreeShaking = true;
 
-		Minify:false,
-
-		ModuleFormat:Configuration::ModuleFormat::Enum::Parse(&Module),
-	}
+	Config
 }
