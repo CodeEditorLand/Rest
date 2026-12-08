@@ -168,12 +168,8 @@ fn One(
 		},
 	};
 
-	// The helper specifiers are relative to the output root, so a file's depth
-	// decides how many levels up they reach.
-	let Depth = Relative.components().count().saturating_sub(1);
-
 	Compiler
-		.Compile(File, Source, &Destination, Depth, UseDefineForClassFields)
+		.Compile(File, Source, &Destination, UseDefineForClassFields)
 		.map(|_| ())
 		.map_err(|Cause| {
 			Diagnostic {
@@ -230,16 +226,6 @@ pub async fn Attempt<Report:FnMut(Diagnostic) + Send>(
 	let UseDefineForClassFields = Options.UseDefineForClassFields;
 
 	println!("Compiling {} to {}", Roots.join(", "), Output);
-
-	// The runtime helpers the emitter imports are written once, beside the
-	// output, so every emitted specifier can reach them relatively.
-	crate::Helper::Write(Path::new(&Output)).map_err(|Cause| {
-		Failure::Pipeline(anyhow::anyhow!(
-			"Cannot write the runtime helpers into {}: {}",
-			Output,
-			Cause
-		))
-	})?;
 
 	// Every configured root is walked, and each file keeps the root it was
 	// found under so its destination stays relative to that root. Selecting

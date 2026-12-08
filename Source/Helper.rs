@@ -3,73 +3,119 @@
 //! ## What this is
 //!
 //! The four helper modules OXC emits imports for - `decorate`, `decorateParam`,
-//! `decorateMetadata`, `usingCtx` - written into the output tree once per run,
-//! under `_oxc_helpers/`.
+//! `decorateMetadata`, `usingCtx` - carried as compiled JavaScript and inlined
+//! into the module that uses them.
 //!
 //! ## Why it exists
 //!
-//! OXC compiles legacy decorators by calling helper functions and importing
-//! them from `@oxc-project/runtime`; its inline mode is `unreachable!` in every
+//! OXC compiles legacy decorators by calling helper functions and importing them
+//! from `@oxc-project/runtime`; its inline mode is `unreachable!` in every
 //! available version, and that package exists in no `node_modules` here. So a
 //! quarter of the emitted tree imported a module nobody provides.
 //!
-//! The call convention is not guessed - it is read off the emitter's own
-//! output:
+//! Inlining is what `tsc` does, and it removes the whole dependency: no helper
+//! directory in the output, no specifier to rewrite, no relative depth to
+//! compute, and nothing for a consumer to resolve.
+//!
+//! The call convention is not guessed - it is read off the emitter's own output:
 //!
 //! ```js
 //! Service = _decorate([sealed, _decorateParam(0, Inject())], Service);
 //! ```
 //!
-//! A two-argument `_decorate` and a `_decorateParam(index, decorator)` that
-//! returns a thunk. Those are the classic TypeScript emit helpers, which is
-//! what these implementations are.
-//!
 //! ## What it refuses
 //!
-//! - A silent substitution: the modules are written beside the output and the
-//!   emitted specifiers are rewritten to point at them, so a missing helper is
-//!   a resolution error rather than a silently dead import.
-//! - A partial set: all four are written, whether or not a given tree uses
-//!   them.
-
-use std::path::Path;
-
-/// The directory the helpers are written into, at the output root.
-pub const DIRECTORY:&str = "_oxc_helpers";
+//! - A partial substitution: an import of a helper is replaced by that helper's
+//!   definition, and an import of anything else is left exactly as emitted.
+//! - A source that is not JavaScript: the definitions are compiled at build
+//!   time from the typed sources in `Source/Helper`, so no annotation can reach
+//!   a runtime.
 
 /// The helpers the emitter can import.
-pub const NAMES:[&str; 4] =
-	["decorate", "decorateParam", "decorateMetadata", "usingCtx"];
-
-/// Write every helper module below `Root`.
-pub fn Write(Root:&Path) -> std::io::Result<()> {
-	let Directory = Root.join(DIRECTORY);
-
-	std::fs::create_dir_all(&Directory)?;
-
-	for (Name, Source) in NAMES.iter().zip(SOURCE.iter()) {
-		std::fs::write(Directory.join(format!("{}.js", Name)), Source)?;
-	}
-
-	Ok(())
-}
-
-/// The specifier a file at `Depth` directories below the root uses to reach a
-/// helper.
-pub fn Specifier(Depth:usize, Name:&str) -> String {
-	format!("{}{}/{}.js", "../".repeat(Depth), DIRECTORY, Name)
-}
+pub const NAMES:[&str; 4] = ["decorate", "decorateParam", "decorateMetadata", "usingCtx"];
 
 /// The module name OXC emits, per helper.
 pub fn Emitted(Name:&str) -> String {
 	format!("@oxc-project/runtime/helpers/{}", Name)
 }
 
+/// Replace every helper import with the helper's own definition.
+pub fn Inline(Code:String) -> String {
+	let mut Out = String::with_capacity(Code.len() + 2048);
+
+	for Line in Code.lines() {
+		match Imported(Line) {
+			Some((Name, Local)) => {
+				Out.push_str(&Definition(Name, Local));
+
+				Out.push('\n');
+			},
+
+			None => {
+				Out.push_str(Line);
+
+				Out.push('\n');
+			},
+		}
+	}
+
+	Out
+}
+
+/// The helper and local name an import line names, when it names one.
+fn Imported(Line:&str) -> Option<(&'static str, String)> {
+	let Line = Line.trim();
+
+	if !Line.starts_with("import ") {
+		return None;
+	}
+
+	for Name in NAMES {
+		if Line.contains(&format!("\"{}\"", Emitted(Name))) {
+			// `import <Local> from "<module>";`
+			let Local = Line
+				.trim_start_matches("import ")
+				.split_whitespace()
+				.next()?
+				.to_string();
+
+			return Some((Name, Local));
+		}
+	}
+
+	None
+}
+
+/// The definition of one helper, under the local name the emitter chose.
+fn Definition(Name:&str, Local:String) -> String {
+	let Source = match NAMES.iter().position(|Each| *Each == Name) {
+		Some(Index) => SOURCE[Index],
+
+		None => return String::new(),
+	};
+
+	// The compiled form is `export default function _name(...)`; the module
+	// carries the function itself, so the export is dropped.
+	let Body = Source
+		.trim_start()
+		.strip_prefix("export default ")
+		.unwrap_or(Source);
+
+	// The emitter names the local after the helper, but the definition is
+	// renamed to whatever the import asked for rather than assuming it.
+	let Canonical = format!("function _{}", Name);
+
+	match Body.starts_with(&Canonical) {
+		true => format!("function {}{}", Local, &Body[Canonical.len() - 1..]),
+
+		false => Body.to_string(),
+	}
+}
+
 /// The helper sources, in the order of `NAMES`.
 ///
-/// Each is a real `.ts` file beside this module, not an inline literal: the
-/// helpers are ordinary JavaScript, so they are readable, diffable and editable
-/// as source rather than as an escaped string.
+/// Each is compiled from the typed `.ts` beside this module by the build script,
+/// so what is carried here is JavaScript rather than source with annotations.
 const SOURCE:[&str; 4] = [
 	include_str!(concat!(env!("OUT_DIR"), "/Helper/decorate.js")),
 
