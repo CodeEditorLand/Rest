@@ -66,115 +66,13 @@ pub fn Emitted(Name:&str) -> String {
 }
 
 /// The helper sources, in the order of `NAMES`.
+///
+/// Each is a real `.ts` file beside this module, not an inline literal: the
+/// helpers are ordinary JavaScript, so they are readable, diffable and editable
+/// as source rather than as an escaped string.
 const SOURCE:[&str; 4] = [
-	// decorate - the classic TypeScript `__decorate`.
-	r#"export default function _decorate(decorators, target, key, desc) {
-	var c = arguments.length,
-
-		r = c < 3
-			? target
-			: desc === null
-				? (desc = Object.getOwnPropertyDescriptor(target, key))
-
-				: desc,
-
-		d;
-
-	if (typeof Reflect === "object" && typeof Reflect.decorate === "function") {
-
-		r = Reflect.decorate(decorators, target, key, desc);
-	} else {
-
-		for (var i = decorators.length - 1; i >= 0; i--) {
-			if ((d = decorators[i])) {
-				r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-			}
-		}
-	}
-
-	return c > 3 && r && Object.defineProperty(target, key, r), r;
-}
-
-"#,
-	// decorateParam - the classic TypeScript `__param`.
-	r#"export default function _decorateParam(paramIndex, decorator) {
-	return function (target, key) {
-
-		decorator(target, key, paramIndex);
-	};
-}
-
-"#,
-	// decorateMetadata - the classic TypeScript `__metadata`.
-	r#"export default function _decorateMetadata(metadataKey, metadataValue) {
-	if (typeof Reflect === "object" && typeof Reflect.metadata === "function") {
-
-		return Reflect.metadata(metadataKey, metadataValue);
-	}
-}
-
-"#,
-	// usingCtx - `using` declarations, lowered to explicit disposal.
-	r#"export default function _usingCtx() {
-	var f = typeof Symbol !== "undefined" ? Symbol.dispose : undefined;
-
-	if (!f) {
-
-		throw new Error("Symbol.dispose is not defined");
-	}
-
-	var e = function () {
-
-			this._ = null;
-		},
-
-		r = [];
-
-	e.prototype.u = function (value) {
-
-		if (value !== null && value !== undefined) {
-			if (typeof value !== "object" && typeof value !== "function") {
-				throw new TypeError("Object expected.");
-			}
-
-			var dispose;
-
-			if (f) {
-				dispose = value[f];
-			}
-
-			if (typeof dispose !== "function") {
-				throw new TypeError("Object not disposable.");
-			}
-
-			r.push([this, value]);
-		}
-	};
-
-	e.prototype.d = function (error) {
-
-		var entry;
-
-		while ((entry = r.pop())) {
-			try {
-				entry[1][f]();
-			} catch (inner) {
-				error = error
-					? new Error("An error was thrown while disposing.", {
-							cause: inner,
-						})
-
-					: inner;
-			}
-		}
-
-		if (error) {
-			throw error;
-		}
-	};
-
-	return new e();
-}
-
-"#,
+	include_str!("Helper/decorate.ts"),
+	include_str!("Helper/decorateParam.ts"),
+	include_str!("Helper/decorateMetadata.ts"),
+	include_str!("Helper/usingCtx.ts"),
 ];

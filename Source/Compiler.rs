@@ -72,6 +72,10 @@ impl Struct {
 
 		Output:&Path,
 
+		/// How many directories below the output root this file sits. The
+		/// rewritten helper specifiers are relative to it.
+		Depth:usize,
+
 		UseDefineForClassFields:bool,
 	) -> anyhow::Result<String> {
 		let Begin = Instant::now();
@@ -109,6 +113,25 @@ impl Struct {
 
 				None => Generated.Code,
 			};
+
+			// The emitter imports its runtime helpers from a package nobody
+			// provides - `@oxc-project/runtime`, absent from every
+			// `node_modules` here. They are written beside the output instead,
+			// so each specifier is rewritten to the relative path that reaches
+			// them.
+			//
+			// Longest name first: `decorate` is a prefix of `decorateParam`,
+			// so replacing it first would corrupt the longer specifier into
+			// `.../decorate.jsParam`.
+			let mut Code = Code;
+
+			for Name in ["decorateMetadata", "decorateParam", "decorate", "usingCtx"] {
+				Code = Code.replace(
+					&crate::Helper::Emitted(Name),
+
+					&crate::Helper::Specifier(Depth, Name),
+				);
+			}
 
 			(Code, Generated.Map)
 		};
