@@ -9,10 +9,10 @@
 //! ## Why it exists
 //!
 //! The planner, the selector and the dispatcher all compare strings today. That
-//! is correct and slow: every comparison allocates nothing but reads a path, and
-//! every index is a tree of strings. A handle is four bytes, orders the same way
-//! on every run, and cannot be confused with a durable canonical digest because
-//! it is a different type.
+//! is correct and slow: every comparison allocates nothing but reads a path,
+//! and every index is a tree of strings. A handle is four bytes, orders the
+//! same way on every run, and cannot be confused with a durable canonical
+//! digest because it is a different type.
 //!
 //! The distinction is the point: a `ModuleId` is meaningful only inside the
 //! snapshot that minted it. It is never written to redb, never compared across
@@ -25,7 +25,8 @@
 //!   a plausible name.
 //! - A non-deterministic mint: handles are assigned in first-seen order from a
 //!   `BTreeMap`, so the same sequence of names yields the same handles.
-//! - A durable claim: nothing here hashes, and a handle's `u32` is not a digest.
+//! - A durable claim: nothing here hashes, and a handle's `u32` is not a
+//!   digest.
 //!
 //! Implementation detail: the four handle types are distinct at compile time,
 //! but a `Space` resolves by index and cannot tell which type minted an index.
@@ -37,7 +38,7 @@ use std::collections::BTreeMap;
 /// A module handle, valid only within one snapshot.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(transparent)]
-pub struct ModuleId(u32);
+pub struct ModuleId(pub u32);
 
 /// An operation handle, valid only within one snapshot.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -47,7 +48,7 @@ pub struct OperationId(u32);
 /// A resource handle, valid only within one snapshot.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(transparent)]
-pub struct ResourceId(u32);
+pub struct ResourceId(pub u32);
 
 /// A symbol handle, valid only within one snapshot.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -64,9 +65,7 @@ pub struct Space {
 
 impl Space {
 	/// An empty space.
-	pub fn New() -> Space {
-		Space::default()
-	}
+	pub fn New() -> Space { Space::default() }
 
 	/// The handle for a name, minting one on first sight.
 	pub fn Id(&mut self, Name:&str) -> u32 {
@@ -91,9 +90,7 @@ impl Space {
 	}
 
 	/// How many names the space holds.
-	pub fn Len(&self) -> usize {
-		self.ById.len()
-	}
+	pub fn Len(&self) -> usize { self.ById.len() }
 }
 
 /// The four name spaces one compilation uses.
@@ -114,9 +111,7 @@ pub struct Snapshot {
 
 impl Snapshot {
 	/// An empty snapshot.
-	pub fn New() -> Snapshot {
-		Snapshot::default()
-	}
+	pub fn New() -> Snapshot { Snapshot::default() }
 
 	/// The handle for a module identity.
 	pub fn Module(&mut self, Name:&str) -> ModuleId {

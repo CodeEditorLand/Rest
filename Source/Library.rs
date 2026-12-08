@@ -57,6 +57,8 @@ pub mod Compiler;
 
 pub mod Configuration;
 
+pub mod Coordinate;
+
 pub mod Disable;
 
 pub mod Identity;

@@ -165,5 +165,9 @@ name = "Identity"
 path = "Test/Identity.rs"
 
 [[test]]
+name = "Coordinate"
+path = "Test/Coordinate.rs"
+
+[[test]]
 name = "Realize"
 path = "Test/Realize.rs"

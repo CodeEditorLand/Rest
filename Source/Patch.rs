@@ -64,6 +64,9 @@ pub enum Refusal {
 
 	/// The bytes at a span are not the ones the edit was computed from.
 	Drift,
+
+	/// The realised length does not fit the platform's address space.
+	Capacity,
 }
 
 /// Apply the edits to one source text, or refuse all of them.
@@ -72,11 +75,45 @@ pub fn Fn(Source:&str, Edits:&[Edit]) -> Result<String, Refusal> {
 
 	Sorted.sort_by_key(|Each| (Each.Start, Each.End));
 
+	// The output length is the source length plus each edit's delta. Compute it
+	// before allocating: an expanding transformation must not reallocate, and a
+	// sum that overflows must be refused rather than wrapped.
+	let mut Length:usize = Source.len();
+
+	for Each in &Sorted {
+		match Each.End > Source.len() {
+			true => {
+				return Err(Refusal::Range);
+			},
+
+			false => {},
+		}
+
+		let Original = match Each.End.checked_sub(Each.Start) {
+			Some(Each) => Each,
+
+			None => {
+				return Err(Refusal::Range);
+			},
+		};
+
+		Length = match Length
+			.checked_sub(Original)
+			.and_then(|Remaining| Remaining.checked_add(Each.Replacement.len()))
+		{
+			Some(Each) => Each,
+
+			None => {
+				return Err(Refusal::Capacity);
+			},
+		};
+	}
+
 	let mut Cursor = 0;
 
 	let mut Previous:Option<&Edit> = None;
 
-	let mut Result = String::with_capacity(Source.len());
+	let mut Result = String::with_capacity(Length);
 
 	for Each in Sorted {
 		match Each.Start > Each.End || Each.End > Source.len() {
