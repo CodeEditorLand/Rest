@@ -52,6 +52,9 @@ pub mod Bundle;
 pub mod CLI;
 pub mod Compiler;
 pub mod Configuration;
+
+pub mod Disable;
+
 pub mod NLS;
 
 pub mod Patch;
@@ -59,6 +62,8 @@ pub mod Patch;
 pub mod Plan;
 
 pub mod Prerequisite;
+
+pub mod Replace;
 
 pub mod Style;
 

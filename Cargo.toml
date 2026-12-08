@@ -147,3 +147,11 @@ path = "Test/Apply.rs"
 [[test]]
 name = "Strip"
 path = "Test/Strip.rs"
+
+[[test]]
+name = "Replace"
+path = "Test/Replace.rs"
+
+[[test]]
+name = "Disable"
+path = "Test/Disable.rs"
