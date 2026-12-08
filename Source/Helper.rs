@@ -94,19 +94,27 @@ fn Definition(Name:&str, Local:String) -> String {
 		None => return String::new(),
 	};
 
-	// The compiled form is `export default function _name(...)`; the module
-	// carries the function itself, so the export is dropped.
-	let Body = Source
-		.trim_start()
-		.strip_prefix("export default ")
-		.unwrap_or(Source);
+	// esbuild emits the function and then a trailing
+	// `export { _name as default };`, so the export is cut where it starts
+	// rather than assumed to be a prefix. Inlining two helpers into one module
+	// would otherwise declare `default` twice.
+	let Body = match Source.find("\nexport {") {
+		Some(Index) => &Source[..Index],
+
+		None => Source
+			.trim_start()
+			.strip_prefix("export default ")
+			.unwrap_or(Source),
+	};
 
 	// The emitter names the local after the helper, but the definition is
 	// renamed to whatever the import asked for rather than assuming it.
 	let Canonical = format!("function _{}", Name);
 
+	// `Canonical` ends at the name; the rest of the body starts at the
+	// parameter list, so the slice begins exactly there.
 	match Body.starts_with(&Canonical) {
-		true => format!("function {}{}", Local, &Body[Canonical.len() - 1..]),
+		true => format!("function {}{}", Local, &Body[Canonical.len()..]),
 
 		false => Body.to_string(),
 	}
