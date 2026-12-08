@@ -8,8 +8,9 @@
 //! ## Why it exists
 //!
 //! A watched rebuild must produce what the build it follows would produce, so
-//! the two verbs cannot disagree about `--target` or `--module`. One constructor
-//! means a flag cannot be honoured by one verb and dropped by the other.
+//! the two verbs cannot disagree about `--target` or `--module`. One
+//! constructor means a flag cannot be honoured by one verb and dropped by the
+//! other.
 //!
 //! ## What it refuses
 //!

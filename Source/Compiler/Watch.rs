@@ -33,12 +33,12 @@
 use std::{
 	path::PathBuf,
 	sync::{
-		atomic::{AtomicBool, Ordering},
 		Arc,
+		atomic::{AtomicBool, Ordering},
 	},
 };
 
-use tokio::sync::{mpsc, Notify};
+use tokio::sync::{Notify, mpsc};
 
 use crate::{
 	Compiler::{Run, Run::Failure},
@@ -82,20 +82,17 @@ pub async fn Fn(
 
 #[cfg(test)]
 mod Test {
+
 	use std::{
 		io::Write,
 		path::PathBuf,
-		sync::{
-			Arc,
-			Mutex,
-		},
+		sync::{Arc, Mutex},
 		time::Duration,
 	};
 
 	use tokio::{sync::Notify, time::timeout};
 
 	use super::{Actual, Delivery, Loop, Rebuild};
-
 	use crate::Compiler::Run::{Diagnostic, Failure};
 
 	/// A change event of no particular kind: the loop ignores it, so a probe
@@ -126,9 +123,7 @@ mod Test {
 			Ok(Buffer.len())
 		}
 
-		fn flush(&mut self) -> std::io::Result<()> {
-			Ok(())
-		}
+		fn flush(&mut self) -> std::io::Result<()> { Ok(()) }
 	}
 
 	/// A rebuild that fails to compile, remembering every file it was asked to
@@ -141,6 +136,7 @@ mod Test {
 	impl Rebuild::Trait for Broken {
 		async fn Fn(
 			&self,
+
 			Options:crate::Configuration::Compile::Struct,
 		) -> Result<(), Failure> {
 			let File = Options
@@ -168,6 +164,7 @@ mod Test {
 	impl Rebuild::Trait for Unrunnable {
 		async fn Fn(
 			&self,
+
 			_Options:crate::Configuration::Compile::Struct,
 		) -> Result<(), Failure> {
 			Err(Failure::Pipeline(anyhow::anyhow!(
@@ -288,20 +285,17 @@ mod Test {
 			Stop.notify_one();
 		};
 
-		let (Ended, ()) = timeout(
-			Duration::from_secs(5),
-			async {
-				tokio::join!(
-					Loop::Fn(
-						Receive,
-						Stop.clone(),
-						crate::Configuration::Compile::Struct::default(),
-						&Broken,
-					),
-					Driver,
-				)
-			},
-		)
+		let (Ended, ()) = timeout(Duration::from_secs(5), async {
+			tokio::join!(
+				Loop::Fn(
+					Receive,
+					Stop.clone(),
+					crate::Configuration::Compile::Struct::default(),
+					&Broken,
+				),
+				Driver,
+			)
+		})
 		.await
 		.expect("the watcher did not end after its stop signal");
 
@@ -318,10 +312,12 @@ mod Test {
 			"the watcher stopped listening after a failed rebuild"
 		);
 
-		let Reported = String::from_utf8(Output.lock().unwrap().clone()).unwrap();
+		let Reported =
+			String::from_utf8(Output.lock().unwrap().clone()).unwrap();
 
 		assert!(
-			Reported.contains("First.ts") && Reported.contains("Unexpected token."),
+			Reported.contains("First.ts")
+				&& Reported.contains("Unexpected token."),
 			"the failed rebuild was not reported: {Reported:?}"
 		);
 	}
@@ -367,7 +363,8 @@ mod Test {
 			"a build that cannot run was reported as a healthy stop"
 		);
 
-		let Reported = String::from_utf8(Output.lock().unwrap().clone()).unwrap();
+		let Reported =
+			String::from_utf8(Output.lock().unwrap().clone()).unwrap();
 
 		assert!(
 			Reported.contains("stopping the watcher"),

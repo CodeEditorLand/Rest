@@ -7,8 +7,8 @@
 //! ## Why it exists
 //!
 //! The parser and the verbs live in one crate, so the dispatcher is the only
-//! place that can see both. Putting the branch here means a new verb is one arm,
-//! not a second entry point.
+//! place that can see both. Putting the branch here means a new verb is one
+//! arm, not a second entry point.
 //!
 //! ## What it refuses
 //!

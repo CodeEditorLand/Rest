@@ -10,8 +10,8 @@
 //! ## Why it exists
 //!
 //! `CLI::Command::Fn` reads the process arguments, which a probe cannot supply.
-//! Returning the surface lets a probe parse an argument vector and ask whether a
-//! verb is named in `--help` and reaches the dispatcher.
+//! Returning the surface lets a probe parse an argument vector and ask whether
+//! a verb is named in `--help` and reaches the dispatcher.
 //!
 //! ## What it refuses
 //!

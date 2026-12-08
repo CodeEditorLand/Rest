@@ -9,17 +9,16 @@
 //! ## What it refuses
 //!
 //! - A wait on a channel that cannot deliver: a failed delivery means the
-//!   consumer has left, so the stop signal ends the loop instead of parking it on
-//!   a queue nobody will read.
+//!   consumer has left, so the stop signal ends the loop instead of parking it
+//!   on a queue nobody will read.
 //! - A dropped rebuild outcome: a diagnostic is reported and the loop keeps
 //!   listening, while a build that cannot run is reported once and ends it.
 
 use std::sync::Arc;
 
-use tokio::sync::{mpsc, Notify};
+use tokio::sync::{Notify, mpsc};
 
 use crate::{Compiler::Run::Failure, Configuration};
-
 use super::Rebuild;
 
 /// The watch loop: one rebuild per write, until the consumer is gone or the
@@ -32,7 +31,7 @@ use super::Rebuild;
 ///   on a queue nobody will read.
 /// - A dropped rebuild outcome: a diagnostic is reported and the loop keeps
 ///   listening, while a build that cannot run is reported once and ends it.
-pub(crate) async fn Fn<Build: Rebuild::Trait>(
+pub(crate) async fn Fn<Build:Rebuild::Trait>(
 	mut Receive:mpsc::UnboundedReceiver<notify::Result<notify::Event>>,
 
 	Stop:Arc<Notify>,
@@ -98,7 +97,9 @@ pub(crate) async fn Fn<Build: Rebuild::Trait>(
 													Cause,
 												)) => {
 													tracing::error!(
-														"Watch: rebuild could not run, stopping the watcher: {Cause}"
+														"Watch: rebuild could \
+														 not run, stopping \
+														 the watcher: {Cause}"
 													);
 
 													return Err(Cause);

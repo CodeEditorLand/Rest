@@ -141,7 +141,7 @@ graph TB
 | **`ESBuild` Bundling**            | Integration with `ESBuild` for fast production bundling with configurable build profiles.                                                                                                                                            | `Source/Fn/Bundle/ESBuild.rs`, `Source/Fn/Bundle/Config.rs` |
 | **Native Language Service**       | NLS endpoints provide extraction, replacement, and bundling of native language strings for internationalization workflows.                                                                                                           | `Source/Fn/NLS/`                                            |
 | **Compilation Workers**           | Dedicated worker lifecycle management with bootstrap, compilation, and capability detection for parallel compilation across multiple cores.                                                                                          | `Source/Fn/Worker/`                                         |
-| **Watch Mode**                    | `rest watch` recompiles each `.ts` file as it is written, using exactly the same options as `compile`.                                                                                                                               | `Source/Compiler/Watch.rs`                                    |
+| **Watch Mode**                    | `rest watch` recompiles each `.ts` file as it is written, using exactly the same options as `compile`.                                                                                                                               | `Source/Compiler/Watch.rs`                                  |
 
 ---
 
@@ -236,7 +236,7 @@ graph TB
 | OXC Transformer        | `Source/Fn/OXC/Transformer.rs`        | AST transformation (decorators, class fields, JSX)       |
 | OXC Codegen            | `Source/Fn/OXC/Codegen.rs`            | Code generation from transformed AST                     |
 | OXC Compile            | `Source/Fn/OXC/Compile.rs`            | Full `OXC` compilation pipeline                          |
-| OXC Watch              | `Source/Compiler/Watch.rs`              | Watch mode for `OXC` compilation                         |
+| OXC Watch              | `Source/Compiler/Watch.rs`            | Watch mode for `OXC` compilation                         |
 | Build Mode             | `Source/Fn/Build.rs`                  | Directory compilation handler                            |
 | Bundle Builder         | `Source/Fn/Bundle/Builder.rs`         | Bundle builder orchestration                             |
 | Bundle Config          | `Source/Fn/Bundle/Config.rs`          | Bundle configuration profiles                            |

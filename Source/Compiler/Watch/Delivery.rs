@@ -8,8 +8,8 @@
 //! ## Why it exists
 //!
 //! A callback cannot await and cannot end the loop, so it needs one place that
-//! decides what a failed delivery means. `mpsc::UnboundedSender::send` fails for
-//! exactly one reason - the receiver has been dropped - and that is not
+//! decides what a failed delivery means. `mpsc::UnboundedSender::send` fails
+//! for exactly one reason - the receiver has been dropped - and that is not
 //! transient: the consumer is gone, so there is nothing left to watch for.
 //!
 //! ## What it refuses
@@ -24,7 +24,7 @@ use std::sync::{
 	atomic::{AtomicBool, Ordering},
 };
 
-use tokio::sync::{mpsc, Notify};
+use tokio::sync::{Notify, mpsc};
 
 /// The watcher's half of the event channel: the one thing the notify
 /// callback runs.
@@ -41,7 +41,8 @@ pub struct Struct {
 	/// The event channel's sending half.
 	Send:mpsc::UnboundedSender<notify::Result<notify::Event>>,
 
-	/// Wakes the loop so a failed delivery ends it instead of being waited out.
+	/// Wakes the loop so a failed delivery ends it instead of being waited
+	/// out.
 	Stop:Arc<Notify>,
 
 	/// Set by the first failed delivery: the consumer is gone.
@@ -84,7 +85,5 @@ impl Struct {
 	}
 
 	/// Whether a delivery has failed: the consumer is gone.
-	pub(crate) fn Lost(&self) -> bool {
-		self.Lost.load(Ordering::SeqCst)
-	}
+	pub(crate) fn Lost(&self) -> bool { self.Lost.load(Ordering::SeqCst) }
 }

@@ -59,7 +59,11 @@ impl std::fmt::Display for Diagnostic {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self.Read {
 			true => {
-				write!(Formatter, "Failed to read {}: {}", self.File, self.Cause)
+				write!(
+					Formatter,
+					"Failed to read {}: {}",
+					self.File, self.Cause
+				)
 			},
 
 			false => {
@@ -118,12 +122,12 @@ impl std::error::Error for Failure {}
 ///   failure rather than an empty success.
 /// - A first failure that stops the rest: every file is attempted, and all
 ///   diagnostics come back together.
-pub async fn Attempt<Report: FnMut(Diagnostic)>(
+pub async fn Attempt<Report:FnMut(Diagnostic)>(
 	Options:Configuration::Compile::Struct,
 
 	_Parallel:bool,
 
-	mut Report: Report,
+	mut Report:Report,
 ) -> Result<(), Failure> {
 	let _ = tracing_subscriber::fmt::try_init();
 

@@ -13,8 +13,8 @@
 //! ## What it refuses
 //!
 //! - A second parse: `Fn` returns the matches, it never acts on them.
-//! - A default subcommand: the absence of a verb is the walk, and that branch is
-//!   explicit in `CLI::Dispatch::Match`.
+//! - A default subcommand: the absence of a verb is the walk, and that branch
+//!   is explicit in `CLI::Dispatch::Match`.
 
 use clap::ArgMatches;
 

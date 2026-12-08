@@ -14,7 +14,6 @@ use crate::{
 	Compiler::{Run, Run::Failure},
 	Configuration,
 };
-
 use super::Rebuild;
 
 /// The rebuild the watcher really runs: the same build `compile` runs.
@@ -23,6 +22,7 @@ pub struct Struct;
 impl Rebuild::Trait for Struct {
 	async fn Fn(
 		&self,
+
 		Options:Configuration::Compile::Struct,
 	) -> Result<(), Failure> {
 		// The per-file diagnostics come back in the failure, so the loop is
