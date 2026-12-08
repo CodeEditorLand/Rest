@@ -71,6 +71,24 @@ fn InlinesTheDecoratorHelpers() {
 	let Code = std::fs::read_to_string(&Output)
 		.expect("the emitted module is readable");
 
+	// The golden file is the whole expectation: any change in what the emitter
+	// produces for this fixture shows up here, not only the three properties
+	// that have failed before.
+	let Golden = std::fs::read_to_string(
+		Path::new(env!("CARGO_MANIFEST_DIR"))
+			.join("Test")
+			.join("Helper")
+			.join("Service.js"),
+	)
+	.expect("the golden module is readable");
+
+	assert_eq!(
+		Code,
+		Golden,
+		"the emitted module matches the golden, see {} and Test/Helper/Service.js",
+		Output.display()
+	);
+
 	// Nothing may reference the package that does not exist.
 	assert!(
 		!Code.contains("oxc-project"),
