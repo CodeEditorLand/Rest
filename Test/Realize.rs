@@ -36,6 +36,8 @@ fn Fn(Module:&str, Text:&str) -> Realize::Outcome {
 			MapExists:false,
 
 			Bundled:false,
+
+			Disable:&Library::Disable::Witness(),
 		},
 	)
 }
@@ -107,13 +109,13 @@ fn PackagePathsAreRewritten() {
 }
 
 #[test]
-fn WorkbenchStartupIsRefusedUntilAPayloadIsSelected() {
+fn WorkbenchStartupWithoutTheLoaderConstructionIsRefused() {
 	match Fn(
 		"vs/code/electron-browser/workbench/workbench.js",
 		"const a = 1;\n",
 	) {
 		Realize::Outcome::Refused(Reason) => {
-			assert!(Reason.contains("payload"));
+			assert!(Reason.contains("base URL"), "{}", Reason);
 		},
 
 		Other => {
@@ -162,6 +164,80 @@ fn StaticBlockSelfReferenceBecomesThis() {
 
 		Other => {
 			panic!("expected a rewrite, got {:?}", Other);
+		},
+	}
+}
+
+#[test]
+fn CompatibleOperationsComposeOnOneModule() {
+	let Code = concat!(
+		"import './composed.css';\n",
+		"const nodeModulesPath = 'vs/../../node_modules';\n",
+		"//# sourceMappingURL=composed.js.map\n",
+	);
+
+	match Fn("vs/editor/common/composed.js", Code) {
+		Realize::Outcome::Realized(Each) => {
+			assert!(
+				Each.contains("_LOAD_CSS_WORKER"),
+				"the CSS import was realised"
+			);
+
+			assert!(
+				Each.contains("'vs/../node_modules'"),
+				"the package path was rewritten"
+			);
+
+			assert!(
+				!Each.contains("sourceMappingURL"),
+				"the dangling source map was removed"
+			);
+		},
+
+		Other => {
+			panic!("expected a composed realization, got {:?}", Other);
+		},
+	}
+}
+
+#[test]
+fn BundledProductKeepsItsStaticCssImports() {
+	let Outcome = Realize::Fn(
+		"vs/editor/common/theme.js",
+		"import './theme.css';\n",
+		&Realize::Context {
+			Contracts:&Contracts(),
+
+			MapExists:false,
+
+			Bundled:true,
+		},
+	);
+
+	assert_eq!(
+		Outcome,
+		Realize::Outcome::NotOwned,
+		"a bundled product keeps the static import for the bundler"
+	);
+}
+
+#[test]
+fn AnAlreadySatisfiedOperationDoesNotStopALaterOne() {
+	let Code = concat!(
+		"/* __LAND_NODE_MODULES_PATH_PATCHED__ */\n",
+		"import './theme.css';\n",
+	);
+
+	match Fn("vs/editor/common/theme.js", Code) {
+		Realize::Outcome::Realized(Each) => {
+			assert!(
+				Each.contains("_LOAD_CSS_WORKER"),
+				"the CSS import was realised"
+			);
+		},
+
+		Other => {
+			panic!("expected a realization, got {:?}", Other);
 		},
 	}
 }

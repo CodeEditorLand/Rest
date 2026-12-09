@@ -1,47 +1,103 @@
-//! # Disable: whole-module inert bodies, as data
+//! # Disable: a selected capability, realised as an inert contribution
 //!
 //! ## What this is
 //!
-//! The five contribution modules Land does not back with a real service, each
-//! named by its path inside the module root, and the inert body that replaces
-//! it. `Fn` answers `Disabled`, `AlreadyDisabled` or `NotOwned`.
+//! A selection names a **subject** - a capability or a contribution - and the
+//! module that currently realises it. `Fn` answers, for one module, whether a
+//! selection owns it and what its body becomes.
 //!
 //! ## Why it exists
 //!
-//! Output matched these paths with a regular expression built from the list and
-//! replaced the whole file. The list is the architecture; the regex was only
-//! how it was applied. Keeping the segments as data means the decision is
-//! reviewable, and matching on a path-segment boundary means
-//! `update.contribution.js` under an unrelated directory is not disabled.
+//! The previous shape had the six module paths as this module's own policy and
+//! said "the list is the architecture". It is not: the architecture is the set
+//! of registered contributions and the capabilities they require. The paths are
+//! a physical projection of that, and they drift - one of the six no longer
+//! exists at the pinned upstream revision.
+//!
+//! The policy therefore moved out. A caller supplies selections derived from
+//! the graph; this module only knows how to turn one selection into an inert
+//! body. It knows nothing about updates, issues, settings sync or the process
+//! explorer.
+//!
+//! `Witness` keeps the six historic paths as a **differential witness**, not as
+//! production policy: behaviour is compared against it until a derived
+//! selection is qualified.
 //!
 //! ## What it refuses
 //!
-//! - A suffix match that is not a path segment: the module must end with the
-//!   whole segment, not with its tail.
+//! - A selection whose module locator is not a whole path segment: matching is
+//!   on segments, never on the tail of a longer name.
 //! - A second disable: the marker in the body is the evidence.
-//! - A module not in the list: `NotOwned`, so the caller leaves it alone.
+//! - An unselected module: `NotOwned`, so the caller leaves it alone.
 //!
-//! Implementation detail: whole-module disabling is a blunt instrument. A
-//! contribution module that also registers commands the product uses must be
-//! narrowed to a registration overlay, not added here.
+//! Implementation detail: whole-module disabling is blunt. A contribution
+//! module that also registers commands the product uses must be narrowed to a
+//! registration removal, not selected here.
+
+/// What a selection is about, in the architecture rather than in the tree.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Subject {
+	/// A capability the product does not provide.
+	Capability(&'static str),
+
+	/// A contribution, named by the identity VS Code itself declares.
+	Contribution(&'static str),
+}
+
+/// One selected subject and the module that currently realises it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Selection {
+	/// What the selection is about.
+	pub Subject:Subject,
+
+	/// Where the subject is realised today, as a path inside the module root.
+	pub Module:&'static str,
+}
 
 /// The text every disabled module contains.
 pub const Marker:&str = "[Land] disabled by DisableUnusedServices";
 
 /// The inert body that replaces a disabled module.
-pub const Body:&str = "// [Land] disabled by DisableUnusedServices \
-                       transform.\nexport default {};\n";
+pub const Body:&str =
+	"// [Land] disabled by DisableUnusedServices transform.\nexport default {};\n";
 
-/// The modules this product does not back with a real service.
-pub fn Segments() -> Vec<&'static str> {
+/// The six historic modules, kept as a differential witness.
+///
+/// These are the paths Output named by hand. They are evidence for comparing
+/// the old behaviour with a derived selection, and must not be the production
+/// input once the graph is qualified.
+pub fn Witness() -> Vec<Selection> {
 	vec![
-		"workbench/contrib/update/browser/update.contribution.js",
-		"workbench/contrib/update/electron-browser/update.contribution.js",
-		"workbench/contrib/issue/browser/issue.contribution.js",
-		"workbench/contrib/issue/electron-browser/issue.contribution.js",
-		"workbench/contrib/userDataSync/browser/userDataSync.contribution.js",
-		"workbench/contrib/processExplorer/electron-browser/processExplorer.\
-		 contribution.js",
+		Selection {
+			Subject:Subject::Capability("UpdateDelivery"),
+
+			Module:"workbench/contrib/update/browser/update.contribution.js",
+		},
+		Selection {
+			Subject:Subject::Capability("UpdateDelivery"),
+
+			Module:"workbench/contrib/update/electron-browser/update.contribution.js",
+		},
+		Selection {
+			Subject:Subject::Capability("IssueReporter"),
+
+			Module:"workbench/contrib/issue/browser/issue.contribution.js",
+		},
+		Selection {
+			Subject:Subject::Capability("IssueReporter"),
+
+			Module:"workbench/contrib/issue/electron-browser/issue.contribution.js",
+		},
+		Selection {
+			Subject:Subject::Capability("SettingsSync"),
+
+			Module:"workbench/contrib/userDataSync/browser/userDataSync.contribution.js",
+		},
+		Selection {
+			Subject:Subject::Capability("ProcessExplorer"),
+
+			Module:"workbench/contrib/processExplorer/electron-browser/processExplorer.contribution.js",
+		},
 	]
 }
 
@@ -54,16 +110,16 @@ pub enum Outcome {
 	/// The module already carries the marker.
 	AlreadyDisabled,
 
-	/// No segment names this module.
+	/// No selection names this module.
 	NotOwned,
 }
 
-/// Decide one module's body.
-pub fn Fn(Module:&str, Text:&str) -> Outcome {
+/// Decide one module's body from the selected subjects.
+pub fn Fn(Selections:&[Selection], Module:&str, Text:&str) -> Outcome {
 	let Normalised = Module.replace('\\', "/");
 
-	let Owned = Segments().iter().any(|Each| {
-		Normalised == *Each || Normalised.ends_with(&format!("/{}", Each))
+	let Owned = Selections.iter().any(|Each| {
+		Normalised == Each.Module || Normalised.ends_with(&format!("/{}", Each.Module))
 	});
 
 	match Owned {

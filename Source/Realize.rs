@@ -1,35 +1,43 @@
-//! # Realize: one module through every moved family, in one order
+//! # Realize: every selected operation that applies to one module
 //!
 //! ## What this is
 //!
-//! The single entry point the moved families are applied through. For one
-//! module path and its text it asks, in order: is the module disabled, is it
-//! substituted, does it carry a CSS import, does it carry a dangling source-map
-//! comment, are its package paths one segment too deep, does it start the
-//! workbench. The first family that owns the module answers.
+//! The dispatcher. It first asks the operations that **replace** a module
+//! wholesale - disabling, substitution, the sequential loader, the loader base
+//! URL - and returns their answer, because nothing of the original body remains
+//! to edit. Everything else is **additive**, and additive operations compose:
+//! each one receives the text the previous one produced, and the module is
+//! realised once at the end.
 //!
 //! ## Why it exists
 //!
-//! Each family has a test and no caller, which is the same position Output was
-//! in before its pipeline existed: mechanisms that work and are never run. One
-//! dispatcher makes the order explicit and testable, and it is the place a
-//! later `Plan` will schedule from.
+//! The previous shape returned after the first successful transformation, so a
+//! module carrying a CSS import, a package path and a dangling source map got
+//! only the first rewrite. The fixture tree hid it by putting each family in
+//! its own file.
 //!
 //! ## What it refuses
 //!
-//! - A second owner: the families are disjoint by construction, and a module
-//!   that two families claim is a specification error rather than a merge.
-//! - A silent skip: `NotOwned` is an answer, and a family that owns the module
-//!   but cannot realise it returns `Refused` with the reason.
-//! - A guessed map sibling: `SourceMap` needs `MapExists`, which the caller
-//!   establishes from the filesystem, not from the text.
+//! - A refusal from any additive operation: the whole module is refused, so a
+//!   half-realised file is never published.
+//! - A second owner: the replacing operations are mutually exclusive, and an
+//!   ambiguous contract set is refused rather than resolved by order.
+//! - A silent skip: `NotOwned` means no operation applies; `Unchanged` means at
+//!   least one owned the module and its text is already correct.
 //!
-//! Implementation detail: the order below is the order the families must
-//! observe - disabling first, because a disabled module's body is not analysed;
-//! substitution before the text passes, because a substituted module has no
-//! upstream body left to edit.
+//! Implementation detail: replacing operations run first, because a replaced
+//! module has no body left to edit; the additive sequence is fixed, so the same
+//! input always produces the same bytes.
 
-use crate::{Disable, Inject, Replace, Strip, Substitute};
+use crate::{
+	Disable,
+	Replace,
+	Rewrite,
+	Sequential,
+	StaticBlock,
+	Strip,
+	Substitute,
+};
 
 /// What the caller knows that the text does not carry.
 pub struct Context<'a> {
@@ -42,6 +50,10 @@ pub struct Context<'a> {
 	/// Whether the product is bundled; a bundled product keeps its static
 	/// graph.
 	pub Bundled:bool,
+
+	/// The disabled subjects this product selected, with their current module
+	/// locators. Supplied by the caller: the compiler holds no product policy.
+	pub Disable:&'a [Disable::Selection],
 }
 
 /// What one module became.
@@ -60,15 +72,30 @@ pub enum Outcome {
 	Refused(String),
 }
 
-/// Realise one module through the moved families.
+/// Realise one module through every operation that applies to it.
 pub fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
-	match Disable::Fn(Module, Text) {
+	let Normalised = Module.replace('\\', "/");
+
+	match Replacing(&Normalised, Text, Context) {
+		Some(Each) => {
+			return Each;
+		},
+
+		None => {},
+	}
+
+	Compose(&Normalised, Text, Context)
+}
+
+/// The operations that replace the module rather than edit it.
+fn Replacing(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
+	match Disable::Fn(Context.Disable, Module, Text) {
 		Disable::Outcome::Disabled(Each) => {
-			return Outcome::Realized(Each);
+			return Some(Outcome::Realized(Each));
 		},
 
 		Disable::Outcome::AlreadyDisabled => {
-			return Outcome::Unchanged;
+			return Some(Outcome::Unchanged);
 		},
 
 		Disable::Outcome::NotOwned => {},
@@ -76,7 +103,7 @@ pub fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 	match Substitute::Select::Fn(Context.Contracts, Module) {
 		Substitute::Select::Selection::One(Each) => {
-			return match Substitute::Materialize::Fn(Each) {
+			return Some(match Substitute::Materialize::Fn(Each) {
 				Substitute::Type::Materialization::Ok { Source, .. } => {
 					Outcome::Realized(Source)
 				},
@@ -84,221 +111,251 @@ pub fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 				Substitute::Type::Materialization::Refused { Reason } => {
 					Outcome::Refused(Reason)
 				},
-			};
+			});
 		},
 
 		Substitute::Select::Selection::Ambiguous { Identities } => {
-			return Outcome::Refused(format!(
+			return Some(Outcome::Refused(format!(
 				"more than one contract owns this module: {}",
 				Identities.join(", ")
-			));
+			)));
 		},
 
 		Substitute::Select::Selection::None => {},
 	}
 
-	match Module
-		.replace('\\', "/")
-		.ends_with("vs/editor/common/config/editorOptions.js")
-	{
+	match Module.ends_with("workbench.desktop.main.js") {
 		true => {
-			return match crate::Configure::Fn(Text, Module) {
-				Ok(Some(Each)) => Outcome::Realized(Each),
+			return Some(match Sequential::Fn(Text, Context.Bundled) {
+				Ok(Sequential::Outcome::Rewritten(Each)) => {
+					Outcome::Realized(Each)
+				},
 
-				Ok(None) => {
-					match Text.contains(crate::Configure::Marker) {
-						true => Outcome::Unchanged,
+				Ok(Sequential::Outcome::Unchanged) => Outcome::Unchanged,
 
-						false => {
-							Outcome::Refused(
-								"the editor option registration was not found"
-									.to_string(),
-							)
-						},
-					}
+				Ok(Sequential::Outcome::Refused(Reason)) => {
+					Outcome::Refused(Reason)
 				},
 
 				Err(Each) => Outcome::Refused(Each.join("; ")),
-			};
+			});
 		},
 
 		false => {},
 	}
 
-	match Strip::Css(Text, Module) {
-		Ok(Some(Each)) => {
-			return Outcome::Realized(Each);
+	match Module.ends_with(Rewrite::Module) {
+		true => {
+			return Some(match Rewrite::Fn(Text, Module) {
+				Ok(Rewrite::Outcome::Rewritten(Each)) => {
+					Outcome::Realized(Each)
+				},
+
+				Ok(Rewrite::Outcome::AlreadyPresent) => Outcome::Unchanged,
+
+				Ok(Rewrite::Outcome::Absent) => {
+					Outcome::Refused(
+						"the loader base URL construction was not found"
+							.to_string(),
+					)
+				},
+
+				Err(Each) => Outcome::Refused(Each.join("; ")),
+			});
 		},
 
-		Ok(None) => {},
-
-		Err(Each) => {
-			return Outcome::Refused(Each.join("; "));
-		},
+		false => {},
 	}
 
-	match Strip::SourceMap(Text, Context.MapExists) {
+	None
+}
+
+/// The additive operations, applied in one sequence over one text.
+fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
+	let mut Current = Text.to_string();
+
+	let mut Applied = false;
+
+	let mut Satisfied = false;
+
+	let mut Refused:Option<String> = None;
+
+	if Module.ends_with("vs/editor/common/config/editorOptions.js") {
+		match crate::Configure::Fn(&Current, Module) {
+			Ok(Some(Each)) => {
+				Current = Each;
+
+				Applied = true;
+			},
+
+			Ok(None) => {
+				match Current.contains(crate::Configure::Marker) {
+					true => {
+						Satisfied = true;
+					},
+
+					false => {
+						Refused = Some(
+							"the editor option registration was not found"
+								.to_string(),
+						);
+					},
+				}
+			},
+
+			Err(Each) => {
+				Refused = Some(Each.join("; "));
+			},
+		}
+	}
+
+	if Module.ends_with("iconsStyleSheet.js")
+		|| Module.ends_with("fileIconThemeData.js")
+	{
+		match Rewrite::IconsUrls(&Current, Module) {
+			Rewrite::Outcome::Rewritten(Each) => {
+				Current = Each;
+
+				Applied = true;
+			},
+
+			Rewrite::Outcome::AlreadyPresent => {
+				Satisfied = true;
+			},
+
+			Rewrite::Outcome::Absent => {
+				Refused = Some(
+					"the stylesheet join expression was not found".to_string(),
+				);
+			},
+		}
+	}
+
+	if Module.ends_with("workbench/contrib/output/browser/outputServices.js") {
+		match Rewrite::OutputFolder(&Current) {
+			Rewrite::Outcome::Rewritten(Each) => {
+				Current = Each;
+
+				Applied = true;
+			},
+
+			Rewrite::Outcome::AlreadyPresent => {
+				Satisfied = true;
+			},
+
+			Rewrite::Outcome::Absent => {
+				Refused = Some(
+					"the output folder promise shape was not found".to_string(),
+				);
+			},
+		}
+	}
+
+	match Context.Bundled {
+		false => {
+			match Strip::Css(&Current, Module) {
+				Ok(Some(Each)) => {
+					Current = Each;
+
+					Applied = true;
+				},
+
+				Ok(None) => {},
+
+				Err(Each) => {
+					Refused = Some(Each.join("; "));
+				},
+			}
+		},
+
+		// A bundled product keeps its static imports: the bundler needs the
+		// graph to extract CSS and deduplicate chunks.
+		true => {},
+	}
+
+	match Strip::SourceMap(&Current, Context.MapExists) {
 		Some(Each) => {
-			return Outcome::Realized(Each);
+			Current = Each;
+
+			Applied = true;
 		},
 
 		None => {},
 	}
 
 	match Replace::Fn(
-		Text,
+		&Current,
 		&Replace::NodeModules(),
 		Some(Replace::NodeModulesMarker),
 	) {
 		Replace::Outcome::Changed { Text: Each, .. } => {
-			return Outcome::Realized(Each);
+			Current = Each;
+
+			Applied = true;
 		},
 
 		Replace::Outcome::Unchanged => {
-			return Outcome::Unchanged;
+			Satisfied = true;
 		},
 
 		Replace::Outcome::Absent(_) => {},
 	}
 
-	match crate::Rewrite::Fn(Text, Module) {
-		Ok(crate::Rewrite::Outcome::Rewritten(Each)) => {
-			return Outcome::Realized(Each);
-		},
+	if Current.contains("static {") {
+		match StaticBlock::Fn(&Current) {
+			Ok(StaticBlock::Outcome::Rewritten(Each)) => {
+				Current = Each;
 
-		Ok(crate::Rewrite::Outcome::AlreadyPresent) => {
-			return Outcome::Unchanged;
-		},
+				Applied = true;
+			},
 
-		Ok(crate::Rewrite::Outcome::Absent) => {},
+			Ok(StaticBlock::Outcome::AlreadyPresent) => {
+				Satisfied = true;
+			},
 
-		Err(Each) => {
-			return Outcome::Refused(Each.join("; "));
-		},
+			Ok(StaticBlock::Outcome::Absent) => {},
+
+			Err(Each) => {
+				Refused = Some(Each.join("; "));
+			},
+		}
 	}
 
-	match Text.contains("WorkerMain") || Text.contains("Iframe.html") {
-		true => {
-			match crate::Rewrite::WorkerUrls(Text, Module) {
-				Ok(crate::Rewrite::Outcome::Rewritten(Each)) => {
-					return Outcome::Realized(Each);
-				},
+	if Current.contains("WorkerMain") || Current.contains("Iframe.html") {
+		match Rewrite::WorkerUrls(&Current, Module) {
+			Ok(Rewrite::Outcome::Rewritten(Each)) => {
+				Current = Each;
 
-				Ok(crate::Rewrite::Outcome::AlreadyPresent) => {
-					return Outcome::Unchanged;
-				},
+				Applied = true;
+			},
 
-				Ok(crate::Rewrite::Outcome::Absent) => {},
+			Ok(Rewrite::Outcome::AlreadyPresent) => {
+				Satisfied = true;
+			},
 
-				Err(Each) => {
-					return Outcome::Refused(Each.join("; "));
+			Ok(Rewrite::Outcome::Absent) => {},
+
+			Err(Each) => {
+				Refused = Some(Each.join("; "));
+			},
+		}
+	}
+
+	match Refused {
+		Some(Each) => Outcome::Refused(Each),
+
+		None => {
+			match Applied {
+				true => Outcome::Realized(Current),
+
+				false => {
+					match Satisfied {
+						true => Outcome::Unchanged,
+
+						false => Outcome::NotOwned,
+					}
 				},
 			}
 		},
-
-		false => {},
 	}
-
-	match Module.replace('\\', "/").ends_with("iconsStyleSheet.js")
-		|| Module.replace('\\', "/").ends_with("fileIconThemeData.js")
-	{
-		true => {
-			return match crate::Rewrite::IconsUrls(Text, Module) {
-				crate::Rewrite::Outcome::Rewritten(Each) => {
-					Outcome::Realized(Each)
-				},
-
-				crate::Rewrite::Outcome::AlreadyPresent => Outcome::Unchanged,
-
-				crate::Rewrite::Outcome::Absent => {
-					Outcome::Refused(
-						"the stylesheet join expression was not found"
-							.to_string(),
-					)
-				},
-			};
-		},
-
-		false => {},
-	}
-
-	match Module.replace('\\', "/").ends_with("workbench.desktop.main.js") {
-		true => {
-			return match crate::Sequential::Fn(Text, Context.Bundled) {
-				Ok(crate::Sequential::Outcome::Rewritten(Each)) => {
-					Outcome::Realized(Each)
-				},
-
-				Ok(crate::Sequential::Outcome::Unchanged) => Outcome::Unchanged,
-
-				Ok(crate::Sequential::Outcome::Refused(Reason)) => {
-					Outcome::Refused(Reason)
-				},
-
-				Err(Each) => Outcome::Refused(Each.join("; ")),
-			};
-		},
-
-		false => {},
-	}
-
-	match Module
-		.replace('\\', "/")
-		.ends_with("workbench/contrib/output/browser/outputServices.js")
-	{
-		true => {
-			return match crate::Rewrite::OutputFolder(Text) {
-				crate::Rewrite::Outcome::Rewritten(Each) => {
-					Outcome::Realized(Each)
-				},
-
-				crate::Rewrite::Outcome::AlreadyPresent => Outcome::Unchanged,
-
-				crate::Rewrite::Outcome::Absent => {
-					Outcome::Refused(
-						"the output folder promise shape was not found"
-							.to_string(),
-					)
-				},
-			};
-		},
-
-		false => {},
-	}
-
-	match Text.contains("static {") {
-		true => {
-			match crate::StaticBlock::Fn(Text) {
-				Ok(crate::StaticBlock::Outcome::Rewritten(Each)) => {
-					return Outcome::Realized(Each);
-				},
-
-				Ok(crate::StaticBlock::Outcome::AlreadyPresent) => {
-					return Outcome::Unchanged;
-				},
-
-				Ok(crate::StaticBlock::Outcome::Absent) => {},
-
-				Err(Each) => {
-					return Outcome::Refused(Each.join("; "));
-				},
-			}
-		},
-
-		false => {},
-	}
-
-	match Inject::IsWorkbench(Module) {
-		true => {
-			return Outcome::Refused(
-				"the workbench payload is selected by the product, not by \
-				 this dispatcher"
-					.to_string(),
-			);
-		},
-
-		false => {},
-	}
-
-	Outcome::NotOwned
 }

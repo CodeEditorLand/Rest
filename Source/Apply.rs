@@ -55,24 +55,49 @@ pub struct Report {
 	pub Refused:Vec<Refusal>,
 }
 
-/// Apply every moved family to every module under `Root`.
-///
-/// The walk reads each file once: a text-based family (a CSS import, a
-/// source-map comment) cannot answer without the text, so selection by path
-/// alone would only save the read for files no family can own.
+/// Apply every moved family to every source module under `Root`, unbundled.
 pub fn Fn(Root:&Path, Contracts:&[Type::Substitution]) -> Report {
+	Configured(Root, Contracts, false, &[])
+}
+
+/// Apply every moved family with an explicit representation policy.
+pub fn Configured(
+	Root:&Path,
+
+	Contracts:&[Type::Substitution],
+
+	Bundled:bool,
+) -> Report {
 	let mut Report = Report::default();
+
+	let mut Matched:std::collections::BTreeSet<String> =
+		std::collections::BTreeSet::new();
 
 	for Each in walkdir::WalkDir::new(Root) {
 		let Entry = match Each {
 			Ok(Each) => Each,
 
-			Err(_) => {
+			Err(Cause) => {
+				Report.Refused.push(Refusal {
+					Module:Root.to_string_lossy().to_string(),
+
+					Reason:Cause.to_string(),
+				});
+
 				continue;
 			},
 		};
 
 		match Entry.file_type().is_file() {
+			true => {},
+
+			false => {
+				continue;
+			},
+		}
+
+		// A binary artifact is not a module: it is placed, never parsed.
+		match Source(Entry.path()) {
 			true => {},
 
 			false => {
@@ -101,10 +126,22 @@ pub fn Fn(Root:&Path, Contracts:&[Type::Substitution]) -> Report {
 		let MapExists =
 			std::path::Path::new(&format!("{}.map", Module)).exists();
 
-		let Context =
-			crate::Realize::Context { Contracts, MapExists, Bundled:false };
+		let Context = crate::Realize::Context {
+			Contracts,
+			MapExists,
+			Bundled,
+			Disable,
+		};
 
 		let Realised = crate::Realize::Fn(&Module, &Current, &Context);
+
+		match Substitute::Select::Fn(Contracts, &Module) {
+			Substitute::Select::Selection::One(Each) => {
+				Matched.insert(Each.Identity.clone());
+			},
+
+			_ => {},
+		}
 
 		let Next = match Realised {
 			crate::Realize::Outcome::Realized(Each) => Each,
@@ -149,5 +186,36 @@ pub fn Fn(Root:&Path, Contracts:&[Type::Substitution]) -> Report {
 		}
 	}
 
+	// A selected contract that matched no file is a refusal, not a quiet zero:
+	// the Plan asked for it and the tree does not contain it.
+	for Each in Contracts {
+		match Matched.contains(&Each.Identity) {
+			true => {},
+
+			false => {
+				Report.Refused.push(Refusal {
+					Module:Each.OriginalModule.clone(),
+
+					Reason:"no module matched this contract".to_string(),
+				});
+			},
+		}
+	}
+
 	Report
+}
+
+/// Whether a file is a source module rather than a binary artifact.
+fn Source(Path:&Path) -> bool {
+	match Path.extension().and_then(|Each| Each.to_str()) {
+		Some(Each) => {
+			match Each {
+				"js" | "mjs" | "cjs" | "ts" | "tsx" | "jsx" | "html" => true,
+
+				_ => false,
+			}
+		},
+
+		None => false,
+	}
 }

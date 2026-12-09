@@ -37,6 +37,11 @@ fn Root(Name:&str) -> PathBuf {
 /// The Electron IPC module path inside a root.
 const Module:&str = "vs/platform/ipc/electron-browser/mainProcessService.js";
 
+/// The one contract these fixtures select.
+fn Selected() -> Vec<Substitute::Type::Substitution> {
+	vec![Substitute::Contract::ElectronIPCMainProcessService()]
+}
+
 /// Write the module under a root and return its path.
 fn Write(Root:&Path, Text:&str) -> PathBuf {
 	let Path = Root.join(Module);
@@ -55,7 +60,7 @@ fn OwnedModuleIsRewritten() {
 
 	let Path = Write(&Root, "export class ElectronIPCMainProcessService {}\n");
 
-	let Report = Apply::Fn(&Root, &Substitute::Contract::Registry());
+	let Report = Apply::Fn(&Root, &Selected());
 
 	assert_eq!(Report.Written, vec![Path.clone()]);
 
@@ -74,14 +79,35 @@ fn OwnedModuleIsRewritten() {
 }
 
 #[test]
+fn BinaryArtifactIsNotReadAsAModule() {
+	let Root = Root("Binary");
+
+	let Path = Root.join("vs/editor/common/icon.png");
+
+	std::fs::create_dir_all(
+		Path.parent().expect("the artifact has a directory"),
+	)
+	.expect("the directory is creatable");
+
+	std::fs::write(&Path, [0x89u8, 0x50, 0x4E, 0x47, 0x00, 0xFF])
+		.expect("the artifact is written");
+
+	let Report = Apply::Fn(&Root, &[]);
+
+	assert!(Report.Written.is_empty());
+
+	assert!(Report.Refused.is_empty(), "{:?}", Report.Refused);
+}
+
+#[test]
 fn SecondRunWritesNothing() {
 	let Root = Root("Second");
 
 	Write(&Root, "export class ElectronIPCMainProcessService {}\n");
 
-	Apply::Fn(&Root, &Substitute::Contract::Registry());
+	Apply::Fn(&Root, &Selected());
 
-	let Report = Apply::Fn(&Root, &Substitute::Contract::Registry());
+	let Report = Apply::Fn(&Root, &Selected());
 
 	assert!(Report.Written.is_empty());
 
@@ -102,7 +128,7 @@ fn UnrelatedModuleIsLeftAlone() {
 	std::fs::write(&Path, "export const Model = 1;\n")
 		.expect("the module is written");
 
-	let Report = Apply::Fn(&Root, &Substitute::Contract::Registry());
+	let Report = Apply::Fn(&Root, &[]);
 
 	assert!(Report.Written.is_empty());
 
@@ -149,9 +175,14 @@ fn AmbiguousContractIsRefused() {
 
 	assert!(Report.Written.is_empty());
 
-	assert_eq!(Report.Refused.len(), 1);
-
-	assert!(Report.Refused[0].Reason.contains("more than one contract"));
+	assert!(
+		Report
+			.Refused
+			.iter()
+			.any(|Each| Each.Reason.contains("more than one contract")),
+		"{:?}",
+		Report.Refused
+	);
 
 	assert_eq!(
 		std::fs::read_to_string(&Path).expect("the module is readable"),

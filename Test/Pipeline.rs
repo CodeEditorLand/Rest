@@ -23,6 +23,11 @@ use std::path::{Path, PathBuf};
 
 use Library::{Apply, Substitute};
 
+/// The one contract this fixture tree selects.
+fn Selected() -> Vec<Substitute::Type::Substitution> {
+	vec![Substitute::Contract::ElectronIPCMainProcessService()]
+}
+
 /// A directory this test owns, empty on entry.
 fn Root(Name:&str) -> PathBuf {
 	let Path =
@@ -100,6 +105,16 @@ fn Tree(Root:&Path) {
 		 => undefined);\n",
 	);
 
+	Write(
+		Root,
+		"vs/editor/common/composed.js",
+		concat!(
+			"import './composed.css';\n",
+			"const nodeModulesPath = 'vs/../../node_modules';\n",
+			"//# sourceMappingURL=composed.js.map\n",
+		),
+	);
+
 	Write(Root, "vs/editor/common/model.js", "export const Model = 1;\n");
 }
 
@@ -109,11 +124,11 @@ fn EveryFamilyIsReachedInOnePass() {
 
 	Tree(&Root);
 
-	let Report = Apply::Fn(&Root, &Substitute::Contract::Registry());
+	let Report = Apply::Configured(&Root, &Selected(), false, &Library::Disable::Witness());
 
 	assert!(Report.Refused.is_empty(), "{:?}", Report.Refused);
 
-	assert_eq!(Report.Written.len(), 9, "{:?}", Report.Written);
+	assert_eq!(Report.Written.len(), 10, "{:?}", Report.Written);
 
 	assert_eq!(Report.Unchanged, 0);
 
@@ -164,6 +179,12 @@ fn EveryFamilyIsReachedInOnePass() {
 		.contains("'editContext', false")
 	);
 
+	assert!(
+		std::fs::read_to_string(Root.join("vs/editor/common/composed.js"))
+			.expect("the composed module is readable")
+			.contains("'vs/../node_modules'")
+	);
+
 	assert_eq!(
 		std::fs::read_to_string(Root.join("vs/editor/common/model.js"))
 			.expect("the unowned module is readable"),
@@ -177,13 +198,13 @@ fn SecondRunWritesNothing() {
 
 	Tree(&Root);
 
-	Apply::Fn(&Root, &Substitute::Contract::Registry());
+	Apply::Configured(&Root, &Selected(), false, &Library::Disable::Witness());
 
-	let Report = Apply::Fn(&Root, &Substitute::Contract::Registry());
+	let Report = Apply::Configured(&Root, &Selected(), false, &Library::Disable::Witness());
 
 	assert!(Report.Written.is_empty(), "{:?}", Report.Written);
 
 	assert!(Report.Refused.is_empty(), "{:?}", Report.Refused);
 
-	assert_eq!(Report.Unchanged, 7);
+	assert_eq!(Report.Unchanged, 8);
 }
