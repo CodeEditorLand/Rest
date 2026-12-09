@@ -495,7 +495,10 @@ pub fn IconsUrls(Text:&str, FilePath:&str) -> Outcome {
 
 		crate::Insert::Outcome::AlreadyPresent => Outcome::AlreadyPresent,
 
-		crate::Insert::Outcome::Absent(_) => Outcome::Absent,
+		// An ambiguous anchor is refused at the dispatcher: `Absent` is the
+		// conservative answer here, and `Realize` turns it into a refusal.
+		crate::Insert::Outcome::Absent(_)
+		| crate::Insert::Outcome::Ambiguous(_) => Outcome::Absent,
 	}
 }
 
@@ -519,6 +522,9 @@ pub fn OutputFolder(Text:&str) -> Outcome {
 
 		crate::Insert::Outcome::AlreadyPresent => Outcome::AlreadyPresent,
 
-		crate::Insert::Outcome::Absent(_) => Outcome::Absent,
+		// An ambiguous anchor is refused at the dispatcher: `Absent` is the
+		// conservative answer here, and `Realize` turns it into a refusal.
+		crate::Insert::Outcome::Absent(_)
+		| crate::Insert::Outcome::Ambiguous(_) => Outcome::Absent,
 	}
 }

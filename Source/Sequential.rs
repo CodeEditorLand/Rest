@@ -47,6 +47,49 @@ pub enum Outcome {
 	Refused(String),
 }
 
+/// One selected entry module, named by what it is rather than by its path.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Selection {
+	/// The entry the loader stands in for.
+	pub Entry:&'static str,
+
+	/// Where that entry is realised today, as a path inside the module root.
+	pub Module:&'static str,
+}
+
+/// The one historic selection, kept as a differential witness.
+pub fn Witness() -> Vec<Selection> {
+	vec![Selection {
+		Entry:"workbench.desktop.main",
+
+		Module:"workbench/workbench.desktop.main.js",
+	}]
+}
+
+/// Replace the loader for the entry a selection names, if it owns this module.
+pub fn Selected(
+	Selections:&[Selection],
+
+	Module:&str,
+
+	Text:&str,
+
+	Bundled:bool,
+) -> Option<Result<Outcome, Vec<String>>> {
+	let Normalised = Module.replace('\\', "/");
+
+	let Owned = Selections.iter().any(|Each| {
+		Normalised == Each.Module
+			|| Normalised.ends_with(&format!("/{}", Each.Module))
+	});
+
+	match Owned {
+		true => Some(Fn(Text, Bundled)),
+
+		false => None,
+	}
+}
+
 /// Replace the side-effect imports with a sequential loader.
 pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
 	match Bundled {

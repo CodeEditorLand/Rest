@@ -121,3 +121,28 @@ fn SecondRunIsAlreadyPresent() {
 fn ParseErrorIsRefused() {
 	assert!(StaticBlock::Fn("class A { static {").is_err());
 }
+
+/// A binding the block declares shadows the class name.
+#[test]
+fn LocalBindingShadowsTheClassName() {
+	let Code = concat!(
+		"class Example {\n",
+		"    static {\n",
+		"        const Example = 7;\n",
+		"        consume(Example);\n",
+		"    }\n",
+		"}\n",
+	);
+
+	match StaticBlock::Fn(Code).expect("the module parses") {
+		StaticBlock::Outcome::Absent => {},
+
+		StaticBlock::Outcome::Rewritten(Each) => {
+			panic!("the shadowed reference must not become `this`: {}", Each);
+		},
+
+		Other => {
+			panic!("unexpected {:?}", Other);
+		},
+	}
+}

@@ -97,3 +97,33 @@ fn ImportAtTheTopOfAModule() {
 		},
 	}
 }
+
+/// Two occurrences of the anchor are refused, not resolved by order.
+#[test]
+fn AmbiguousAnchorIsRefused() {
+	let Code = "a.then(() => 1);\nb.then(() => 1);\n";
+
+	assert_eq!(
+		Insert::Fn(Code, ".then(() => 1)", ".catch()", "/* stamp */"),
+		Insert::Outcome::Ambiguous(2)
+	);
+}
+
+/// One occurrence still inserts, so the refusal is about ambiguity only.
+#[test]
+fn SingleAnchorStillInserts() {
+	match Insert::Fn(
+		"a.then(() => 1);\n",
+		".then(() => 1)",
+		".catch()",
+		"/* stamp */",
+	) {
+		Insert::Outcome::Inserted(Each) => {
+			assert!(Each.contains(".catch()"));
+		},
+
+		Other => {
+			panic!("expected an insertion, got {:?}", Other);
+		},
+	}
+}

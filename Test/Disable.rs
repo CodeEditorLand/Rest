@@ -1,45 +1,82 @@
-//! # Test::Disable: the list is the decision, the path segment is the match
+//! # Test::Disable: a selected subject owns a module, not a filename list
 //!
 //! ## What this is
 //!
-//! `Disable::Fn` over the six contribution modules, an unrelated module, a
-//! path that only shares a tail, and an already-disabled body.
+//! `Disable::Fn` over the witness selections and over a caller-supplied one:
+//! the inert body, the marker, the segment boundary, and a module a derived
+//! selection owns but the witness does not.
 //!
 //! ## Why it exists
 //!
-//! A suffix test without a segment boundary would disable
-//! `vendor/update.contribution.js` in any tree that happened to contain it.
-//! `TailWithoutSegmentIsNotOwned` is that boundary made explicit.
+//! The point of the change is that the compiler no longer decides *what* to
+//! disable. `SelectionOwnsItsModuleOnly` drives the mechanism with a selection
+//! a caller assembled, which is the shape a Maintain projection has.
 //!
 //! ## What it refuses
 //!
-//! - An assertion on the count alone: each segment is exercised.
-//! - A second disable that rewrites the body again: the marker must win.
+//! - A suffix match without a segment boundary: `vendor/update.contribution.js`
+//!   is not the upstream contribution.
+//! - A second disable that rewrites the body again.
 
 use Library::Disable;
 
+/// The witness selections, as the migration compares against.
+fn Witness() -> Vec<Disable::Selection> { Disable::Witness() }
+
 #[test]
-fn EverySegmentIsDisabled() {
-	for Each in Disable::Segments() {
-		let Module = format!("Target/Static/Application/vs/{}", Each);
+fn EveryWitnessModuleIsDisabled() {
+	for Each in Witness() {
+		let Module = format!("Target/Static/Application/vs/{}", Each.Module);
 
 		assert_eq!(
-			Disable::Fn(&Module, "export function register() {}\n"),
+			Disable::Fn(&Witness(), &Module, "export function register() {}\n"),
 			Disable::Outcome::Disabled(Disable::Body.to_string()),
 			"{}",
-			Each
+			Each.Module
 		);
 	}
 }
 
 #[test]
-fn ExactSegmentIsDisabled() {
+fn EveryWitnessSelectionNamesASubject() {
+	for Each in Witness() {
+		match Each.Subject {
+			Disable::Subject::Capability(Name) => {
+				assert!(!Name.is_empty());
+			},
+
+			Disable::Subject::Contribution(Name) => {
+				assert!(!Name.is_empty());
+			},
+		}
+	}
+}
+
+#[test]
+fn SelectionOwnsItsModuleOnly() {
+	let Selections = vec![Disable::Selection {
+		Subject:Disable::Subject::Contribution("workbench.contrib.example"),
+
+		Module:"workbench/contrib/example/browser/example.contribution.js",
+	}];
+
 	assert_eq!(
 		Disable::Fn(
-			"workbench/contrib/update/browser/update.contribution.js",
+			&Selections,
+			"vs/workbench/contrib/example/browser/example.contribution.js",
 			"export function register() {}\n",
 		),
 		Disable::Outcome::Disabled(Disable::Body.to_string())
+	);
+
+	assert_eq!(
+		Disable::Fn(
+			&Selections,
+			"vs/workbench/contrib/update/browser/update.contribution.js",
+			"export function register() {}\n",
+		),
+		Disable::Outcome::NotOwned,
+		"a module the caller did not select is left alone"
 	);
 }
 
@@ -47,8 +84,9 @@ fn ExactSegmentIsDisabled() {
 fn TailWithoutSegmentIsNotOwned() {
 	assert_eq!(
 		Disable::Fn(
+			&Witness(),
 			"vendor/update.contribution.js",
-			"export function register() {}\n"
+			"export function register() {}\n",
 		),
 		Disable::Outcome::NotOwned
 	);
@@ -58,6 +96,7 @@ fn TailWithoutSegmentIsNotOwned() {
 fn UnrelatedModuleIsNotOwned() {
 	assert_eq!(
 		Disable::Fn(
+			&Witness(),
 			"vs/workbench/contrib/search/browser/search.contribution.js",
 			"export function register() {}\n",
 		),
@@ -69,6 +108,7 @@ fn UnrelatedModuleIsNotOwned() {
 fn AlreadyDisabledIsNotRewritten() {
 	assert_eq!(
 		Disable::Fn(
+			&Witness(),
 			"vs/workbench/contrib/update/browser/update.contribution.js",
 			Disable::Body,
 		),
@@ -80,6 +120,7 @@ fn AlreadyDisabledIsNotRewritten() {
 fn BackslashPathIsNormalised() {
 	assert_eq!(
 		Disable::Fn(
+			&Witness(),
 			"vs\\workbench\\contrib\\issue\\browser\\issue.contribution.js",
 			"export function register() {}\n",
 		),

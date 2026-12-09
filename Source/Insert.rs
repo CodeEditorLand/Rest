@@ -36,6 +36,13 @@ pub enum Outcome {
 
 	/// The anchor was not found.
 	Absent(String),
+
+	/// The anchor occurs more than once, so the insertion point is ambiguous.
+	///
+	/// A first-match rule turns an upstream duplication into a silent edit of
+	/// the wrong site. The count is reported so the caller can narrow the
+	/// anchor.
+	Ambiguous(usize),
 }
 
 /// Insert a payload after the first occurrence of an anchor.
@@ -46,6 +53,20 @@ pub fn Fn(Text:&str, Anchor:&str, Payload:&str, Marker:&str) -> Outcome {
 		},
 
 		false => {},
+	}
+
+	let Occurrences = Text.matches(Anchor).count();
+
+	match Occurrences {
+		0 => {
+			return Outcome::Absent(Anchor.to_string());
+		},
+
+		1 => {},
+
+		_ => {
+			return Outcome::Ambiguous(Occurrences);
+		},
 	}
 
 	let At = match Text.find(Anchor) {

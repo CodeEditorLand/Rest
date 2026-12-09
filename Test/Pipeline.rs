@@ -124,7 +124,14 @@ fn EveryFamilyIsReachedInOnePass() {
 
 	Tree(&Root);
 
-	let Report = Apply::Configured(&Root, &Selected(), false, &Library::Disable::Witness());
+	let Report = Apply::Configured(
+		&Root,
+		&Selected(),
+		false,
+		&Library::Disable::Witness(),
+		&Library::Configure::Witness(),
+		&Library::Sequential::Witness(),
+	);
 
 	assert!(Report.Refused.is_empty(), "{:?}", Report.Refused);
 
@@ -198,9 +205,23 @@ fn SecondRunWritesNothing() {
 
 	Tree(&Root);
 
-	Apply::Configured(&Root, &Selected(), false, &Library::Disable::Witness());
+	Apply::Configured(
+		&Root,
+		&Selected(),
+		false,
+		&Library::Disable::Witness(),
+		&Library::Configure::Witness(),
+		&Library::Sequential::Witness(),
+	);
 
-	let Report = Apply::Configured(&Root, &Selected(), false, &Library::Disable::Witness());
+	let Report = Apply::Configured(
+		&Root,
+		&Selected(),
+		false,
+		&Library::Disable::Witness(),
+		&Library::Configure::Witness(),
+		&Library::Sequential::Witness(),
+	);
 
 	assert!(Report.Written.is_empty(), "{:?}", Report.Written);
 

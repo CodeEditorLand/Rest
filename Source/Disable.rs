@@ -58,8 +58,8 @@ pub struct Selection {
 pub const Marker:&str = "[Land] disabled by DisableUnusedServices";
 
 /// The inert body that replaces a disabled module.
-pub const Body:&str =
-	"// [Land] disabled by DisableUnusedServices transform.\nexport default {};\n";
+pub const Body:&str = "// [Land] disabled by DisableUnusedServices \
+                       transform.\nexport default {};\n";
 
 /// The six historic modules, kept as a differential witness.
 ///
@@ -76,7 +76,8 @@ pub fn Witness() -> Vec<Selection> {
 		Selection {
 			Subject:Subject::Capability("UpdateDelivery"),
 
-			Module:"workbench/contrib/update/electron-browser/update.contribution.js",
+			Module:"workbench/contrib/update/electron-browser/update.\
+			        contribution.js",
 		},
 		Selection {
 			Subject:Subject::Capability("IssueReporter"),
@@ -86,17 +87,20 @@ pub fn Witness() -> Vec<Selection> {
 		Selection {
 			Subject:Subject::Capability("IssueReporter"),
 
-			Module:"workbench/contrib/issue/electron-browser/issue.contribution.js",
+			Module:"workbench/contrib/issue/electron-browser/issue.\
+			        contribution.js",
 		},
 		Selection {
 			Subject:Subject::Capability("SettingsSync"),
 
-			Module:"workbench/contrib/userDataSync/browser/userDataSync.contribution.js",
+			Module:"workbench/contrib/userDataSync/browser/userDataSync.\
+			        contribution.js",
 		},
 		Selection {
 			Subject:Subject::Capability("ProcessExplorer"),
 
-			Module:"workbench/contrib/processExplorer/electron-browser/processExplorer.contribution.js",
+			Module:"workbench/contrib/processExplorer/electron-browser/\
+			        processExplorer.contribution.js",
 		},
 	]
 }
@@ -119,7 +123,8 @@ pub fn Fn(Selections:&[Selection], Module:&str, Text:&str) -> Outcome {
 	let Normalised = Module.replace('\\', "/");
 
 	let Owned = Selections.iter().any(|Each| {
-		Normalised == Each.Module || Normalised.ends_with(&format!("/{}", Each.Module))
+		Normalised == Each.Module
+			|| Normalised.ends_with(&format!("/{}", Each.Module))
 	});
 
 	match Owned {

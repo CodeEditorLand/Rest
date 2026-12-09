@@ -85,3 +85,56 @@ fn ContentFamilyNeedsText() {
 fn PlainModuleHasNoContentFamily() {
 	assert!(Exclude::Content("export const A = 1;").is_empty());
 }
+
+/// `**` spans any number of segments; the previous matcher treated it
+/// literally.
+#[test]
+fn DoubleStarSpansSegments() {
+	assert!(Exclude::Matches(
+		"vs/platform/test/common/foo.test.js",
+		"**/test/**"
+	));
+
+	assert!(Exclude::Matches("vs/test/a.js", "**/test/**"));
+
+	assert!(!Exclude::Matches("vs/platform/common/foo.js", "**/test/**"));
+}
+
+/// A wildcard inside a segment matches that segment only.
+#[test]
+fn WildcardSegmentMatchesWithinOneSegment() {
+	assert!(Exclude::Matches(
+		"vs/platform/electron-main/main.js",
+		"**/electron-*/**"
+	));
+
+	assert!(!Exclude::Matches(
+		"vs/platform/electron-browser/main.js",
+		"**/electron-main/**"
+	));
+}
+
+/// A trailing `*` keeps its historic meaning: everything under the directory.
+#[test]
+fn TrailingStarIsASubtree() {
+	assert!(Exclude::Matches(
+		"vs/workbench/contrib/surveys/browser/a.js",
+		"/workbench/contrib/surveys/*"
+	));
+
+	assert!(Exclude::Matches(
+		"vs/workbench/contrib/surveys/browser/deep/a.js",
+		"/workbench/contrib/surveys/*"
+	));
+}
+
+/// A literal pattern still matches only on a segment boundary.
+#[test]
+fn LiteralPatternKeepsItsBoundary() {
+	assert!(Exclude::Matches("vs/workbench/contrib/a/b.js", "contrib/a/b.js"));
+
+	assert!(!Exclude::Matches(
+		"vs/workbench/contrib/xa/b.js",
+		"contrib/a/b.js"
+	));
+}

@@ -54,6 +54,12 @@ pub struct Context<'a> {
 	/// The disabled subjects this product selected, with their current module
 	/// locators. Supplied by the caller: the compiler holds no product policy.
 	pub Disable:&'a [Disable::Selection],
+
+	/// The configuration properties this product selected to flip.
+	pub Configure:&'a [crate::Configure::Selection],
+
+	/// The entry modules this product selected to load sequentially.
+	pub Sequential:&'a [Sequential::Selection],
 }
 
 /// What one module became.
@@ -124,9 +130,14 @@ fn Replacing(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 		Substitute::Select::Selection::None => {},
 	}
 
-	match Module.ends_with("workbench.desktop.main.js") {
-		true => {
-			return Some(match Sequential::Fn(Text, Context.Bundled) {
+	match Sequential::Selected(
+		Context.Sequential,
+		Module,
+		Text,
+		Context.Bundled,
+	) {
+		Some(Result) => {
+			return Some(match Result {
 				Ok(Sequential::Outcome::Rewritten(Each)) => {
 					Outcome::Realized(Each)
 				},
@@ -141,7 +152,7 @@ fn Replacing(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 			});
 		},
 
-		false => {},
+		None => {},
 	}
 
 	match Module.ends_with(Rewrite::Module) {
@@ -180,33 +191,26 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 	let mut Refused:Option<String> = None;
 
-	if Module.ends_with("vs/editor/common/config/editorOptions.js") {
-		match crate::Configure::Fn(&Current, Module) {
-			Ok(Some(Each)) => {
-				Current = Each;
+	match crate::Configure::Selected(Context.Configure, Module, &Current) {
+		Ok(Some(Each)) => {
+			Current = Each;
 
-				Applied = true;
-			},
+			Applied = true;
+		},
 
-			Ok(None) => {
-				match Current.contains(crate::Configure::Marker) {
-					true => {
-						Satisfied = true;
-					},
+		Ok(None) => {
+			match Current.contains(crate::Configure::Marker) {
+				true => {
+					Satisfied = true;
+				},
 
-					false => {
-						Refused = Some(
-							"the editor option registration was not found"
-								.to_string(),
-						);
-					},
-				}
-			},
+				false => {},
+			}
+		},
 
-			Err(Each) => {
-				Refused = Some(Each.join("; "));
-			},
-		}
+		Err(Each) => {
+			Refused = Some(Each.join("; "));
+		},
 	}
 
 	if Module.ends_with("iconsStyleSheet.js")

@@ -55,6 +55,8 @@ struct Edit {
 struct Collector<'a> {
 	Text:&'a str,
 
+	Property:&'a str,
+
 	Found:Vec<Edit>,
 }
 
@@ -131,6 +133,18 @@ impl<'a> Collector<'a> {
 
 /// Flip the option's default, or report that there is nothing to flip.
 pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
+	Flip(Text, EditContext).map_err(|Each| {
+		Each.into_iter()
+			.map(|Message| format!("{}: {}", FilePath, Message))
+			.collect()
+	})
+}
+
+/// Flip the default of one named property.
+pub fn Flip(
+	Text:&str,
+	Property:&'static str,
+) -> Result<Option<String>, Vec<String>> {
 	match Text.contains(Marker) {
 		true => {
 			return Ok(None);
@@ -155,7 +169,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 		},
 	}
 
-	let mut Collector = Collector { Text, Found:Vec::new() };
+	let mut Collector = Collector { Text, Property, Found:Vec::new() };
 
 	Collector.visit_program(&Return.program);
 
@@ -177,7 +191,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 		_ => {
 			return Err(vec![format!(
 				"{}: the default is `{}`, not a boolean literal",
-				FilePath, Edit.Expected
+				Property, Edit.Expected
 			)]);
 		},
 	}
@@ -197,6 +211,51 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 
 		Err(Cause) => Err(vec![format!("{:?}", Cause)]),
 	}
+}
+
+/// One selected configuration property and the module that registers it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Selection {
+	/// The property name the registration declares.
+	pub Property:&'static str,
+
+	/// Where the registration lives today, as a path inside the module root.
+	pub Module:&'static str,
+}
+
+/// The one historic selection, kept as a differential witness.
+pub fn Witness() -> Vec<Selection> {
+	vec![Selection {
+		Property:EditContext,
+
+		Module:"vs/editor/common/config/editorOptions.js",
+	}]
+}
+
+/// Flip the default of the property a selection names, if it owns this module.
+pub fn Selected(
+	Selections:&[Selection],
+
+	Module:&str,
+
+	Text:&str,
+) -> Result<Option<String>, Vec<String>> {
+	let Normalised = Module.replace('\\', "/");
+
+	let Chosen = Selections.iter().find(|Each| {
+		Normalised == Each.Module
+			|| Normalised.ends_with(&format!("/{}", Each.Module))
+	});
+
+	let Selection = match Chosen {
+		Some(Each) => Each,
+
+		None => {
+			return Ok(None);
+		},
+	};
+
+	Flip(Text, Selection.Property)
 }
 
 /// The marker the terminal-configuration module carries.

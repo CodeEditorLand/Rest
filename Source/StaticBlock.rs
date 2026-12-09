@@ -54,6 +54,8 @@ pub enum Outcome {
 struct Refs<'a> {
 	Name:&'a str,
 
+	Shadowed:&'a std::collections::BTreeSet<String>,
+
 	Found:Vec<(usize, usize)>,
 }
 
@@ -61,7 +63,12 @@ impl<'a, 'ast> Visit<'ast> for Refs<'a> {
 	fn visit_expression(&mut self, Node:&Expression<'ast>) {
 		match Node {
 			Expression::Identifier(Each) => {
-				match Each.name == self.Name {
+				let Name = Each.name.as_str();
+
+				let Matches =
+					Name == self.Name && !self.Shadowed.contains(Name);
+
+				match Matches {
 					true => {
 						let Span = Each.span();
 
@@ -88,6 +95,60 @@ impl<'a, 'ast> Visit<'ast> for Refs<'a> {
 	) {
 		// A nested function has its own `this`; do not descend.
 	}
+}
+
+/// The names the block itself declares.
+///
+/// A binding declared in the block shadows the class name for the whole block,
+/// so a reference spelled like the class is not the class. This is a lexical
+/// check, not resolved identity: it covers the block's own statement list, and
+/// a name introduced by a destructuring pattern or a `catch` parameter is not
+/// yet seen.
+fn Shadowed(Body:&[Statement]) -> std::collections::BTreeSet<String> {
+	let mut Names:std::collections::BTreeSet<String> =
+		std::collections::BTreeSet::new();
+
+	for Each in Body {
+		match Each {
+			Statement::VariableDeclaration(Each) => {
+				for Declarator in &Each.declarations {
+					match &Declarator.id {
+						oxc_ast::ast::BindingPattern::BindingIdentifier(
+							Each,
+						) => {
+							Names.insert(Each.name.to_string());
+						},
+
+						_ => {},
+					}
+				}
+			},
+
+			Statement::ClassDeclaration(Each) => {
+				match &Each.id {
+					Some(Each) => {
+						Names.insert(Each.name.to_string());
+					},
+
+					None => {},
+				}
+			},
+
+			Statement::FunctionDeclaration(Each) => {
+				match &Each.id {
+					Some(Each) => {
+						Names.insert(Each.name.to_string());
+					},
+
+					None => {},
+				}
+			},
+
+			_ => {},
+		}
+	}
+
+	Names
 }
 
 /// Rewrite the class's self-references inside its static blocks.
@@ -144,8 +205,11 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 				},
 			};
 
+			let Shadowed = Shadowed(&Block.body);
+
 			for Statement in &Block.body {
-				let mut Refs = Refs { Name, Found:Vec::new() };
+				let mut Refs =
+					Refs { Name, Shadowed:&Shadowed, Found:Vec::new() };
 
 				Refs.visit_statement(Statement);
 

@@ -38,6 +38,10 @@ fn Fn(Module:&str, Text:&str) -> Realize::Outcome {
 			Bundled:false,
 
 			Disable:&Library::Disable::Witness(),
+
+			Configure:&Library::Configure::Witness(),
+
+			Sequential:&Library::Sequential::Witness(),
 		},
 	)
 }
@@ -211,6 +215,12 @@ fn BundledProductKeepsItsStaticCssImports() {
 			MapExists:false,
 
 			Bundled:true,
+
+			Disable:&Library::Disable::Witness(),
+
+			Configure:&Library::Configure::Witness(),
+
+			Sequential:&Library::Sequential::Witness(),
 		},
 	);
 
@@ -253,6 +263,12 @@ fn BundledBarrelIsUnchanged() {
 			MapExists:false,
 
 			Bundled:true,
+
+			Disable:&Library::Disable::Witness(),
+
+			Configure:&Library::Configure::Witness(),
+
+			Sequential:&Library::Sequential::Witness(),
 		},
 	);
 
