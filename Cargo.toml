@@ -24,6 +24,8 @@ rayon = { version = "1.12.0" }
 regex = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
 
 oxc_allocator = { workspace = true }
 oxc_parser = { workspace = true }
@@ -215,3 +217,7 @@ path = "Test/Receipt.rs"
 [[test]]
 name = "Realize"
 path = "Test/Realize.rs"
+
+[[test]]
+name = "Oracle"
+path = "Test/Oracle.rs"
