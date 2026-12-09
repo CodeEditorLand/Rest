@@ -149,6 +149,8 @@ fn EmptyModuleIsRefused() {
 			Replacement:"A".to_string(),
 		}],
 
+		Surface:Substitute::Type::Surface::Export,
+
 		IncludeDefault:false,
 	};
 
@@ -176,6 +178,8 @@ fn EmptyExportsIsRefused() {
 		ProviderModule:"vs/b.js".to_string(),
 
 		Exports:Vec::new(),
+
+		Surface:Substitute::Type::Surface::Export,
 
 		IncludeDefault:false,
 	};
@@ -279,6 +283,8 @@ fn Contract(Original:&str, Provider:&str) -> Substitute::Type::Substitution {
 			Replacement:"A".to_string(),
 		}],
 
+		Surface:Substitute::Type::Surface::Export,
+
 		IncludeDefault:false,
 	}
 }
@@ -351,6 +357,8 @@ fn DuplicateExportIsRefused() {
 			},
 		],
 
+		Surface:Substitute::Type::Surface::Export,
+
 		IncludeDefault:false,
 	};
 
@@ -358,4 +366,75 @@ fn DuplicateExportIsRefused() {
 		Reason(&Mutated),
 		"a substitution must not forward one export name twice"
 	);
+}
+
+/// The contracts are checked against the pinned source tree, not assumed.
+///
+/// Two update contracts name `vs/platform/update/common/*.js`. The pinned
+/// Editor has no such modules: the update service lives under
+/// `vs/workbench/services/update/`. The test asserts the mismatch instead of
+/// letting a stale target read as a resolved contract, and it fails if someone
+/// silently retargets by basename without re-deriving the registration.
+#[test]
+fn ContractsAreCheckedAgainstThePinnedSource() {
+	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+		.join("../../Dependency/Microsoft/Dependency/Editor");
+
+	let Verdict = Library::Substitute::Contract::Witness(&Root);
+
+	assert_eq!(Verdict.len(), Library::Substitute::Contract::Registry().len());
+
+	let Update:Vec<&(String, bool)> = Verdict
+		.iter()
+		.filter(|(Identity, _)| Identity.contains("UpdateService"))
+		.collect();
+
+	assert!(!Update.is_empty(), "the update contracts are still declared");
+
+	for (Identity, Present) in Update {
+		assert!(
+			!Present,
+			"{} resolved against the pinned tree; the audit says it must not",
+			Identity
+		);
+	}
+
+	assert!(
+		Verdict.iter().any(|(_, Present)| *Present),
+		"the witness found no contract at all, which means the root is wrong"
+	);
+}
+
+/// The desktop search module registers a service and exports nothing.
+///
+/// A re-export module would preserve nothing that mattered, so the contract is
+/// refused rather than realised. This is the audit's finding D made executable.
+#[test]
+fn RegistrationSurfaceIsNotRealisedAsAReExport() {
+	let Each = Substitute::Contract::SearchService();
+
+	assert_eq!(Each.Surface, Substitute::Type::Surface::Registration);
+
+	match Substitute::Materialize::Fn(&Each) {
+		Substitute::Type::Materialization::Refused { Reason } => {
+			assert!(Reason.contains("registration effect"), "{}", Reason);
+		},
+
+		Other => {
+			panic!("expected a refusal, got {:?}", Other);
+		},
+	}
+}
+
+/// The browser module is consumed through exports, so it still materialises.
+#[test]
+fn ExportSurfaceStillMaterialises() {
+	let Each = Substitute::Contract::BrowserSearchService();
+
+	assert_eq!(Each.Surface, Substitute::Type::Surface::Export);
+
+	assert!(matches!(
+		Substitute::Materialize::Fn(&Each),
+		Substitute::Type::Materialization::Ok { .. }
+	));
 }

@@ -41,6 +41,8 @@ pub fn ElectronIPCMainProcessService() -> Type::Substitution {
 			Replacement:"TauriMainProcessService".to_string(),
 		}],
 
+		Surface:Type::Surface::Export,
+
 		IncludeDefault:false,
 	}
 }
@@ -63,6 +65,8 @@ pub fn SharedProcessService() -> Type::Substitution {
 
 			Replacement:"SharedProcessService".to_string(),
 		}],
+
+		Surface:Type::Surface::Export,
 
 		IncludeDefault:true,
 	}
@@ -93,6 +97,8 @@ pub fn TelemetryService() -> Type::Substitution {
 			},
 		],
 
+		Surface:Type::Surface::Export,
+
 		IncludeDefault:true,
 	}
 }
@@ -108,6 +114,8 @@ pub fn UpdateService() -> Type::Substitution {
 			.to_string(),
 
 		Exports:UpdateBindings(),
+
+		Surface:Type::Surface::Export,
 
 		IncludeDefault:true,
 	}
@@ -126,6 +134,8 @@ pub fn AbstractUpdateService() -> Type::Substitution {
 			.to_string(),
 
 		Exports:UpdateBindings(),
+
+		Surface:Type::Surface::Export,
 
 		IncludeDefault:true,
 	}
@@ -163,6 +173,8 @@ pub fn ExtensionGalleryService() -> Type::Substitution {
 			},
 		],
 
+		Surface:Type::Surface::Export,
+
 		IncludeDefault:true,
 	}
 }
@@ -183,6 +195,8 @@ pub fn SearchService() -> Type::Substitution {
 
 		Exports:SearchBindings(),
 
+		Surface:Type::Surface::Registration,
+
 		IncludeDefault:false,
 	}
 }
@@ -200,6 +214,8 @@ pub fn BrowserSearchService() -> Type::Substitution {
 		.to_string(),
 
 		Exports:SearchBindings(),
+
+		Surface:Type::Surface::Export,
 
 		IncludeDefault:false,
 	}
@@ -258,6 +274,8 @@ pub fn ExtensionScannerService() -> Type::Substitution {
 
 		Exports:ScannerBindings(),
 
+		Surface:Type::Surface::Export,
+
 		IncludeDefault:false,
 	}
 }
@@ -276,6 +294,8 @@ pub fn BrowserExtensionScannerService() -> Type::Substitution {
 			.to_string(),
 
 		Exports:ScannerBindings(),
+
+		Surface:Type::Surface::Export,
 
 		IncludeDefault:false,
 	}
@@ -311,4 +331,32 @@ pub fn Registry() -> Vec<Type::Substitution> {
 		ExtensionScannerService(),
 		BrowserExtensionScannerService(),
 	]
+}
+
+/// Whether each contract's original module exists in a pinned source tree.
+///
+/// The contracts name modules by their **runtime** path. The pinned tree holds
+/// TypeScript sources, so `vs/x/y.js` is looked for as `src/vs/x/y.ts` and then
+/// as `src/vs/x/y.js`. A contract whose original module is absent is not
+/// evidence about the current upstream revision, and retargeting it by basename
+/// would be a guess: the audit records the two update contracts as that case.
+pub fn Witness(EditorRoot:&std::path::Path) -> Vec<(String, bool)> {
+	let mut Verdict:Vec<(String, bool)> = Vec::new();
+
+	for Each in Registry() {
+		let Relative = Each.OriginalModule.trim_start_matches("vs/");
+
+		let TypeScript = EditorRoot
+			.join("src")
+			.join("vs")
+			.join(format!("{}.ts", Relative.trim_end_matches(".js")));
+
+		let JavaScript = EditorRoot.join("src").join(&Each.OriginalModule);
+
+		let Present = TypeScript.exists() || JavaScript.exists();
+
+		Verdict.push((Each.Identity.clone(), Present));
+	}
+
+	Verdict
 }

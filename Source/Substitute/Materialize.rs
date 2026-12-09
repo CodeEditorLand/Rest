@@ -186,6 +186,20 @@ pub fn Source(Each:&Type::Substitution, Specifier:&str) -> String {
 
 /// Materialise one substitution, or refuse it with the reason.
 pub fn Fn(Each:&Type::Substitution) -> Type::Materialization {
+	match Each.Surface {
+		crate::Substitute::Type::Surface::Registration => {
+			return crate::Substitute::Type::Materialization::Refused {
+				Reason:format!(
+					"{}: the contract is a registration effect, not an export \
+					 surface",
+					Each.Identity
+				),
+			};
+		},
+
+		crate::Substitute::Type::Surface::Export => {},
+	}
+
 	if Each.OriginalModule.is_empty() || Each.ProviderModule.is_empty() {
 		return Type::Materialization::Refused {
 			Reason:"a substitution needs both an original module and a \

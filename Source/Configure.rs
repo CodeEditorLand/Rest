@@ -143,6 +143,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 /// Flip the default of one named property.
 pub fn Flip(
 	Text:&str,
+
 	Property:&'static str,
 ) -> Result<Option<String>, Vec<String>> {
 	match Text.contains(Marker) {
