@@ -74,3 +74,26 @@ fn AbsentTreeIsNotAnEmptyConfiguration() {
 		None
 	);
 }
+
+/// The compile stage inherits the pinned values instead of its own default.
+#[test]
+fn CompilerOptionsInheritThePinnedProfile() {
+	let Declared = Effective::Fn(&Editor()).expect("the pinned tsconfig reads");
+
+	let Compiler = Library::Configuration::Compiler::Struct::From(&Declared);
+
+	assert_eq!(
+		Compiler.Target, "es2024",
+		"the stage reads the source, not its own default"
+	);
+
+	assert_eq!(Compiler.Module, "nodenext");
+}
+
+/// A standalone invocation keeps its own default, deliberately.
+#[test]
+fn StandaloneDefaultIsUnchanged() {
+	let Standalone = Library::Configuration::Compiler::Struct::default();
+
+	assert_eq!(Standalone.Target, "esnext");
+}

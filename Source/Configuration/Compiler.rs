@@ -81,3 +81,33 @@ impl Struct {
 	/// The module format as the string the transformer expects.
 	pub fn Format(&self) -> String { self.ModuleFormat.As_str().to_string() }
 }
+
+impl Struct {
+	/// Build the compiler options from the pinned upstream declarations.
+	///
+	/// The standalone `Default` stays: a `Rest` invocation outside a Land
+	/// construction has no upstream to inherit from. A construction does, and
+	/// this is how it says so - the value comes from the source, not from this
+	/// module's opinion.
+	pub fn From(Declared:&crate::Configuration::Effective::Declared) -> Self {
+		let mut Each = Self::default();
+
+		match &Declared.Target {
+			Some(Target) => {
+				Each.Target = Target.to_lowercase();
+			},
+
+			None => {},
+		}
+
+		match &Declared.Module {
+			Some(Module) => {
+				Each.Module = Module.to_lowercase();
+			},
+
+			None => {},
+		}
+
+		Each
+	}
+}

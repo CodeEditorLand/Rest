@@ -57,7 +57,7 @@ pub struct Report {
 
 /// Apply every moved family to every source module under `Root`, unbundled.
 pub fn Fn(Root:&Path, Contracts:&[Type::Substitution]) -> Report {
-	Configured(Root, Contracts, false, &[], &[], &[])
+	Configured(Root, Contracts, false, &[], &[], &[], &[])
 }
 
 /// Apply every moved family with an explicit representation policy.
@@ -73,6 +73,8 @@ pub fn Configured(
 	Configure:&[crate::Configure::Selection],
 
 	Sequential:&[crate::Sequential::Selection],
+
+	Services:&[&str],
 ) -> Report {
 	let mut Report = Report::default();
 
@@ -144,6 +146,8 @@ pub fn Configured(
 			Configure,
 
 			Sequential,
+
+			Services,
 		};
 
 		let Realised = crate::Realize::Fn(&Module, &Current, &Context);

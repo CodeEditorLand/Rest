@@ -48,13 +48,15 @@ pub fn Fn(Subject:&str, Payload:&str, Output:&str) -> Option<Receipt> {
 	match Subject.trim().is_empty() || Payload.is_empty() {
 		true => None,
 
-		false => Some(Receipt {
-			Subject:Subject.to_string(),
+		false => {
+			Some(Receipt {
+				Subject:Subject.to_string(),
 
-			Payload:Fingerprint(Payload),
+				Payload:Fingerprint(Payload),
 
-			Output:Fingerprint(Output),
-		}),
+				Output:Fingerprint(Output),
+			})
+		},
 	}
 }
 
@@ -70,12 +72,12 @@ pub fn SatisfiedFor(Receipt:&Receipt, Payload:&str, Text:&str) -> bool {
 
 /// A stable fingerprint of one value.
 pub fn Fingerprint(Value:&str) -> String {
-	let mut Hash:u64 = 0xcbf2_9ce4_8422_2325;
+	let mut Hash:u64 = 0xCBF2_9CE4_8422_2325;
 
 	for Each in Value.as_bytes() {
 		Hash ^= *Each as u64;
 
-		Hash = Hash.wrapping_mul(0x0000_0100_0000_01b3);
+		Hash = Hash.wrapping_mul(0x0000_0100_0000_01B3);
 	}
 
 	format!("{:016x}", Hash)

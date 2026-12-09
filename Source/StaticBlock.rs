@@ -54,7 +54,9 @@ pub enum Outcome {
 struct Refs<'a> {
 	Name:&'a str,
 
-	Shadowed:&'a std::collections::BTreeSet<String>,
+	Symbol:Option<oxc_semantic::SymbolId>,
+
+	Scoping:&'a oxc_semantic::Scoping,
 
 	Found:Vec<(usize, usize)>,
 }
@@ -65,8 +67,13 @@ impl<'a, 'ast> Visit<'ast> for Refs<'a> {
 			Expression::Identifier(Each) => {
 				let Name = Each.name.as_str();
 
-				let Matches =
-					Name == self.Name && !self.Shadowed.contains(Name);
+				let Resolved = Each.reference_id.get().and_then(|Each| {
+					self.Scoping.get_reference(Each).symbol_id()
+				});
+
+				let Matches = Name == self.Name
+					&& self.Symbol.is_some()
+					&& Resolved == self.Symbol;
 
 				match Matches {
 					true => {
@@ -177,6 +184,11 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 		},
 	}
 
+	let Semantic =
+		oxc_semantic::SemanticBuilder::new().build(&Return.program).semantic;
+
+	let Scoping = Semantic.scoping();
+
 	let mut Found:Vec<(usize, usize)> = Vec::new();
 
 	for Each in &Return.program.body {
@@ -196,6 +208,8 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 			},
 		};
 
+		let Symbol = Class.id.as_ref().and_then(|Each| Each.symbol_id.get());
+
 		for Element in &Class.body.body {
 			let Block = match Element {
 				ClassElement::StaticBlock(Each) => Each,
@@ -205,11 +219,8 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 				},
 			};
 
-			let Shadowed = Shadowed(&Block.body);
-
 			for Statement in &Block.body {
-				let mut Refs =
-					Refs { Name, Shadowed:&Shadowed, Found:Vec::new() };
+				let mut Refs = Refs { Name, Symbol, Scoping, Found:Vec::new() };
 
 				Refs.visit_statement(Statement);
 

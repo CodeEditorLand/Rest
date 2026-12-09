@@ -42,6 +42,8 @@ fn Fn(Module:&str, Text:&str) -> Realize::Outcome {
 			Configure:&Library::Configure::Witness(),
 
 			Sequential:&Library::Sequential::Witness(),
+
+			Services:&[],
 		},
 	)
 }
@@ -221,6 +223,8 @@ fn BundledProductKeepsItsStaticCssImports() {
 			Configure:&Library::Configure::Witness(),
 
 			Sequential:&Library::Sequential::Witness(),
+
+			Services:&[],
 		},
 	);
 
@@ -269,8 +273,70 @@ fn BundledBarrelIsUnchanged() {
 			Configure:&Library::Configure::Witness(),
 
 			Sequential:&Library::Sequential::Witness(),
+
+			Services:&[],
 		},
 	);
 
 	assert_eq!(Outcome, Realize::Outcome::Unchanged);
+}
+
+/// A selected service decides, not the contract's module path.
+#[test]
+fn OnlyTheSelectedServiceIsSubstituted() {
+	let Contracts = Library::Substitute::Contract::Registry();
+
+	let Module = "vs/platform/ipc/electron-browser/mainProcessService.js";
+
+	let Chosen = Realize::Fn(
+		Module,
+		"export class ElectronIPCMainProcessService {}\n",
+		&Realize::Context {
+			Contracts:&Contracts,
+
+			MapExists:false,
+
+			Bundled:false,
+
+			Disable:&Library::Disable::Witness(),
+
+			Configure:&Library::Configure::Witness(),
+
+			Sequential:&Library::Sequential::Witness(),
+
+			Services:&["telemetryService"],
+		},
+	);
+
+	assert_eq!(
+		Chosen,
+		Realize::Outcome::NotOwned,
+		"the module belongs to a service this product did not select"
+	);
+
+	let Selected = Realize::Fn(
+		Module,
+		"export class ElectronIPCMainProcessService {}\n",
+		&Realize::Context {
+			Contracts:&Contracts,
+
+			MapExists:false,
+
+			Bundled:false,
+
+			Disable:&Library::Disable::Witness(),
+
+			Configure:&Library::Configure::Witness(),
+
+			Sequential:&Library::Sequential::Witness(),
+
+			Services:&["mainProcessService"],
+		},
+	);
+
+	assert!(
+		matches!(Selected, Realize::Outcome::Realized(_)),
+		"the selected service is realised: {:?}",
+		Selected
+	);
 }

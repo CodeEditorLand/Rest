@@ -60,6 +60,11 @@ pub struct Context<'a> {
 
 	/// The entry modules this product selected to load sequentially.
 	pub Sequential:&'a [Sequential::Selection],
+
+	/// The service tokens this product replaces. Empty means every supplied
+	/// contract; non-empty is the product's decision, and the module locator
+	/// is then only how Rest finds the service.
+	pub Services:&'a [&'a str],
 }
 
 /// What one module became.
@@ -107,7 +112,10 @@ fn Replacing(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 		Disable::Outcome::NotOwned => {},
 	}
 
-	match Substitute::Select::Fn(Context.Contracts, Module) {
+	let Chosen =
+		Substitute::Select::ForServices(Context.Contracts, Context.Services);
+
+	match Substitute::Select::Fn(&Chosen, Module) {
 		Substitute::Select::Selection::One(Each) => {
 			return Some(match Substitute::Materialize::Fn(Each) {
 				Substitute::Type::Materialization::Ok { Source, .. } => {

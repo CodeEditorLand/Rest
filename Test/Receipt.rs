@@ -20,7 +20,8 @@ use Library::Receipt;
 
 #[test]
 fn TheRealisedTextIsSatisfied() {
-	let Receipt = Receipt::Fn("module", "payload", "output").expect("the receipt is built");
+	let Receipt = Receipt::Fn("module", "payload", "output")
+		.expect("the receipt is built");
 
 	assert!(Receipt::Satisfied(&Receipt, "output"));
 
@@ -29,18 +30,21 @@ fn TheRealisedTextIsSatisfied() {
 
 #[test]
 fn AStaleModuleIsNotSatisfied() {
-	let Receipt = Receipt::Fn("module", "payload", "output").expect("the receipt is built");
+	let Receipt = Receipt::Fn("module", "payload", "output")
+		.expect("the receipt is built");
 
 	// The module carries the marker for this operation, but its bytes are not
 	// the realisation the receipt describes.
-	let Stale = "/* __LAND_MARKER__ payload:deadbeefdeadbeef */\noutput plus an edit";
+	let Stale =
+		"/* __LAND_MARKER__ payload:deadbeefdeadbeef */\noutput plus an edit";
 
 	assert!(!Receipt::Satisfied(&Receipt, Stale));
 }
 
 #[test]
 fn AChangedPayloadIsNotSatisfied() {
-	let Receipt = Receipt::Fn("module", "payload", "output").expect("the receipt is built");
+	let Receipt = Receipt::Fn("module", "payload", "output")
+		.expect("the receipt is built");
 
 	assert!(!Receipt::SatisfiedFor(&Receipt, "other", "output"));
 }
@@ -58,7 +62,8 @@ fn AReceiptThatNamesNothingIsRefused() {
 fn TheMarkerAndTheReceiptAgreeAboutThePayload() {
 	let Payload = "ExposeAccessor(instantiationService);";
 
-	let Receipt = Receipt::Fn("module", Payload, "output").expect("the receipt is built");
+	let Receipt =
+		Receipt::Fn("module", Payload, "output").expect("the receipt is built");
 
 	assert_eq!(Receipt.Payload, Receipt::Fingerprint(Payload));
 }

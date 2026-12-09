@@ -131,6 +131,7 @@ fn EveryFamilyIsReachedInOnePass() {
 		&Library::Disable::Witness(),
 		&Library::Configure::Witness(),
 		&Library::Sequential::Witness(),
+		&[],
 	);
 
 	assert!(Report.Refused.is_empty(), "{:?}", Report.Refused);
@@ -212,6 +213,7 @@ fn SecondRunWritesNothing() {
 		&Library::Disable::Witness(),
 		&Library::Configure::Witness(),
 		&Library::Sequential::Witness(),
+		&[],
 	);
 
 	let Report = Apply::Configured(
@@ -221,6 +223,7 @@ fn SecondRunWritesNothing() {
 		&Library::Disable::Witness(),
 		&Library::Configure::Witness(),
 		&Library::Sequential::Witness(),
+		&[],
 	);
 
 	assert!(Report.Written.is_empty(), "{:?}", Report.Written);
