@@ -44,9 +44,7 @@ pub fn ReplacementFor(Placement:&Placement) -> String {
 }
 
 /// The base URL the current placement produces.
-pub fn Replacement() -> String {
-	ReplacementFor(&Witness())
-}
+pub fn Replacement() -> String { ReplacementFor(&Witness()) }
 
 /// The module this operation owns.
 pub const Module:&str = "vs/code/electron-browser/workbench/workbench.js";
@@ -187,15 +185,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	// own text, and the statement's `;` is outside the node's span.
 	match Patch::Fn(
 		Text,
-		&[Patch::Edit {
-			Start,
-
-			End,
-
-			Expected,
-
-			Replacement:Replacement(),
-		}],
+		&[Patch::Edit { Start, End, Expected, Replacement:Replacement() }],
 	) {
 		Ok(Each) => Ok(Outcome::Rewritten(format!("{}\n{}", Marker, Each))),
 
@@ -302,7 +292,6 @@ impl<'a> Workers<'a> {
 					Span.end as usize,
 					format!(
 						"new URL(\"{}{}\", location.origin)",
-
 						Witness().Application,
 						Each
 					),
@@ -516,9 +505,7 @@ pub fn IconChainFor(Placement:&Placement) -> String {
 }
 
 /// The chain the current placement produces.
-pub fn IconChain() -> String {
-	IconChainFor(&Witness())
-}
+pub fn IconChain() -> String { IconChainFor(&Witness()) }
 
 /// The marker the stylesheet module carries.
 pub const IconSheetMarker:&str =

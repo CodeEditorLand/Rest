@@ -28,6 +28,8 @@ pub fn ElectronIPCMainProcessService() -> Type::Substitution {
 	Type::Substitution {
 		Identity:"Output.ElectronIPCMainProcessService".to_string(),
 
+		Service:"mainProcessService",
+
 		OriginalModule:"vs/platform/ipc/electron-browser/mainProcessService.js"
 			.to_string(),
 
@@ -51,6 +53,8 @@ pub fn ElectronIPCMainProcessService() -> Type::Substitution {
 pub fn SharedProcessService() -> Type::Substitution {
 	Type::Substitution {
 		Identity:"Output.SharedProcessService".to_string(),
+
+		Service:"sharedProcessService",
 
 		OriginalModule:"vs/workbench/services/sharedProcess/electron-browser/\
 		                sharedProcessService.js"
@@ -76,6 +80,8 @@ pub fn SharedProcessService() -> Type::Substitution {
 pub fn TelemetryService() -> Type::Substitution {
 	Type::Substitution {
 		Identity:"Output.TelemetryService".to_string(),
+
+		Service:"telemetryService",
 
 		OriginalModule:"vs/platform/telemetry/common/telemetryService.js"
 			.to_string(),
@@ -108,6 +114,8 @@ pub fn UpdateService() -> Type::Substitution {
 	Type::Substitution {
 		Identity:"Output.UpdateService".to_string(),
 
+		Service:"updateService",
+
 		OriginalModule:"vs/platform/update/common/updateService.js".to_string(),
 
 		ProviderModule:"vs/platform/update/common/CELNullUpdateService.js"
@@ -126,6 +134,8 @@ pub fn UpdateService() -> Type::Substitution {
 pub fn AbstractUpdateService() -> Type::Substitution {
 	Type::Substitution {
 		Identity:"Output.AbstractUpdateService".to_string(),
+
+		Service:"abstractUpdateService",
 
 		OriginalModule:"vs/platform/update/common/abstractUpdateService.js"
 			.to_string(),
@@ -146,6 +156,8 @@ pub fn AbstractUpdateService() -> Type::Substitution {
 pub fn ExtensionGalleryService() -> Type::Substitution {
 	Type::Substitution {
 		Identity:"Output.ExtensionGalleryService".to_string(),
+
+		Service:"extensionGalleryService",
 
 		OriginalModule:"vs/platform/extensionManagement/common/\
 		                extensionGalleryService.js"
@@ -185,6 +197,8 @@ pub fn SearchService() -> Type::Substitution {
 	Type::Substitution {
 		Identity:"Output.SearchService".to_string(),
 
+		Service:"searchService",
+
 		OriginalModule:"vs/workbench/services/search/electron-browser/\
 		                searchService.js"
 			.to_string(),
@@ -205,6 +219,8 @@ pub fn SearchService() -> Type::Substitution {
 pub fn BrowserSearchService() -> Type::Substitution {
 	Type::Substitution {
 		Identity:"Output.BrowserSearchService".to_string(),
+
+		Service:"searchService",
 
 		OriginalModule:"vs/workbench/services/search/browser/searchService.js"
 			.to_string(),
@@ -264,6 +280,8 @@ pub fn ExtensionScannerService() -> Type::Substitution {
 	Type::Substitution {
 		Identity:"Output.ExtensionScannerService".to_string(),
 
+		Service:"IExtensionsScannerService",
+
 		OriginalModule:"vs/workbench/services/extensions/electron-browser/\
 		                extensionsScannerService.js"
 			.to_string(),
@@ -284,6 +302,8 @@ pub fn ExtensionScannerService() -> Type::Substitution {
 pub fn BrowserExtensionScannerService() -> Type::Substitution {
 	Type::Substitution {
 		Identity:"Output.BrowserExtensionScannerService".to_string(),
+
+		Service:"IExtensionsScannerService",
 
 		OriginalModule:"vs/workbench/services/extensions/browser/\
 		                extensionsScannerService.js"
@@ -359,4 +379,13 @@ pub fn Witness(EditorRoot:&std::path::Path) -> Vec<(String, bool)> {
 	}
 
 	Verdict
+}
+
+/// The contracts about one service token.
+///
+/// Selection by service identity, not by module path: a token with two
+/// contexts (desktop and browser search) returns both, and a caller chooses
+/// between them by surface rather than by filename.
+pub fn ForService(Token:&str) -> Vec<Type::Substitution> {
+	Registry().into_iter().filter(|Each| Each.Service == Token).collect()
 }

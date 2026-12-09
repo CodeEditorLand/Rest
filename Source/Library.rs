@@ -91,6 +91,8 @@ pub mod Sequential;
 
 pub mod StaticBlock;
 
+pub mod Receipt;
+
 pub mod Realize;
 
 pub mod Style;

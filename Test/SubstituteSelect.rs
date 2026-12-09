@@ -143,6 +143,8 @@ fn TwoContractsForOneModuleAreAmbiguous() {
 				Replacement:"A".to_string(),
 			}],
 
+			Service:"testService",
+
 			Surface:Substitute::Type::Surface::Export,
 
 			IncludeDefault:false,

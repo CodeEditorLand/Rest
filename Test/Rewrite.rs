@@ -250,3 +250,50 @@ fn OutputFolderAnchorAbsentIsReported() {
 		Rewrite::Outcome::Absent
 	);
 }
+
+/// A different placement produces a different chain, with no code edit.
+#[test]
+fn ChainFollowsThePlacement() {
+	let Placement = Rewrite::Placement {
+		Application:"/App/",
+
+		Extension:"/Ext/",
+
+		Scheme:"vscode-file://vscode-app/",
+
+		FileScheme:"file:///",
+	};
+
+	let Chain = Rewrite::IconChainFor(&Placement);
+
+	// The chain escapes the separators, so the segments are matched unescaped.
+	assert!(Chain.contains("App"), "{}", Chain);
+
+	assert!(Chain.contains("Ext"), "{}", Chain);
+
+	assert!(Chain.contains("out"), "{}", Chain);
+
+	assert_eq!(
+		Rewrite::IconChainFor(&Rewrite::Witness()),
+		Rewrite::IconChain()
+	);
+}
+
+/// The base URL follows the placement too.
+#[test]
+fn BaseUrlFollowsThePlacement() {
+	let Placement = Rewrite::Placement {
+		Application:"/App/",
+
+		Extension:"/Ext/",
+
+		Scheme:"vscode-file://vscode-app/",
+
+		FileScheme:"file:///",
+	};
+
+	assert_eq!(
+		Rewrite::ReplacementFor(&Placement),
+		"new URL(location.origin + \"/App/\")"
+	);
+}

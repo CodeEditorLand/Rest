@@ -52,6 +52,12 @@ pub struct Substitution {
 	/// Whether `default` is forwarded as well.
 	pub IncludeDefault:bool,
 
+	/// The upstream service token this contract is about.
+	///
+	/// A module path is where the service is realised today; the token is what
+	/// the service *is*. Selection by token survives a module move.
+	pub Service:&'static str,
+
 	/// What the module's contract actually is.
 	pub Surface:Surface,
 }

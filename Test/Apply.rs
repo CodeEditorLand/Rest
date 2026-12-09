@@ -167,6 +167,8 @@ fn AmbiguousContractIsRefused() {
 				Replacement:"A".to_string(),
 			}],
 
+			Service:"testService",
+
 			Surface:Substitute::Type::Surface::Export,
 
 			IncludeDefault:false,
@@ -211,6 +213,8 @@ fn UnmaterialisableContractIsRefused() {
 
 			Replacement:"A".to_string(),
 		}],
+
+		Service:"testService",
 
 		Surface:Substitute::Type::Surface::Export,
 

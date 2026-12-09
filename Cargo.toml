@@ -209,5 +209,9 @@ name = "StaticBlock"
 path = "Test/StaticBlock.rs"
 
 [[test]]
+name = "Receipt"
+path = "Test/Receipt.rs"
+
+[[test]]
 name = "Realize"
 path = "Test/Realize.rs"

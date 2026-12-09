@@ -149,6 +149,8 @@ fn EmptyModuleIsRefused() {
 			Replacement:"A".to_string(),
 		}],
 
+		Service:"testService",
+
 		Surface:Substitute::Type::Surface::Export,
 
 		IncludeDefault:false,
@@ -178,6 +180,8 @@ fn EmptyExportsIsRefused() {
 		ProviderModule:"vs/b.js".to_string(),
 
 		Exports:Vec::new(),
+
+		Service:"testService",
 
 		Surface:Substitute::Type::Surface::Export,
 
@@ -297,6 +301,8 @@ fn Contract(Original:&str, Provider:&str) -> Substitute::Type::Substitution {
 			Replacement:"A".to_string(),
 		}],
 
+		Service:"testService",
+
 		Surface:Substitute::Type::Surface::Export,
 
 		IncludeDefault:false,
@@ -370,6 +376,8 @@ fn DuplicateExportIsRefused() {
 				Replacement:"B".to_string(),
 			},
 		],
+
+		Service:"testService",
 
 		Surface:Substitute::Type::Surface::Export,
 
@@ -451,4 +459,32 @@ fn ExportSurfaceStillMaterialises() {
 		Substitute::Materialize::Fn(&Each),
 		Substitute::Type::Materialization::Ok { .. }
 	));
+}
+
+/// Selection is by service token, so a moved module keeps its contract.
+#[test]
+fn ContractsAreSelectableByServiceToken() {
+	let Search = Library::Substitute::Contract::ForService("searchService");
+
+	assert_eq!(Search.len(), 2, "desktop and browser both realise the token");
+
+	assert!(Search.iter().any(|Each| {
+		Each.Surface == Substitute::Type::Surface::Registration
+	}));
+
+	assert!(
+		Search
+			.iter()
+			.any(|Each| Each.Surface == Substitute::Type::Surface::Export)
+	);
+
+	assert!(Library::Substitute::Contract::ForService("nothing").is_empty());
+}
+
+/// Every contract names the service it is about.
+#[test]
+fn EveryContractNamesAService() {
+	for Each in Substitute::Contract::Registry() {
+		assert!(!Each.Service.is_empty(), "{}", Each.Identity);
+	}
 }
