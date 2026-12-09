@@ -216,15 +216,30 @@ fn SameInputSameBytes() {
 
 	assert_eq!(First.len(), 10);
 
+	let mut Materialised = 0usize;
+
+	let mut Registration = 0usize;
+
 	for Each in &First {
 		match Each {
-			Substitute::Type::Materialization::Ok { .. } => {},
+			Substitute::Type::Materialization::Ok { .. } => {
+				Materialised += 1;
+			},
 
+			// The desktop search module's contract is its registration, so a
+			// re-export is refused on purpose; every other contract
+			// materialises.
 			Substitute::Type::Materialization::Refused { Reason } => {
-				panic!("a moved contract must materialise: {}", Reason);
+				assert!(Reason.contains("registration effect"), "{}", Reason);
+
+				Registration += 1;
 			},
 		}
 	}
+
+	assert_eq!(Materialised, 9, "nine export-surface contracts materialise");
+
+	assert_eq!(Registration, 1, "one registration-surface contract refuses");
 }
 
 #[test]
@@ -236,7 +251,6 @@ fn EveryMovedContractKeepsItsPlacement() {
 			"Output.ExtensionGalleryService",
 			"./CELNullExtensionGalleryService.js",
 		),
-		("Output.SearchService", "../common/CELSearchService.js"),
 		("Output.BrowserSearchService", "../common/CELSearchService.js"),
 		(
 			"Output.ExtensionScannerService",

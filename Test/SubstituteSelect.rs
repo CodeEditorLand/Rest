@@ -145,7 +145,7 @@ fn TwoContractsForOneModuleAreAmbiguous() {
 
 			Surface:Substitute::Type::Surface::Export,
 
-		IncludeDefault:false,
+			IncludeDefault:false,
 		},
 	];
 

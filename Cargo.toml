@@ -59,7 +59,7 @@ autobins = false
 autoexamples = false
 autotests = true
 default-run = "Rest"
-description = "Rest ⛱️"
+description = "Rest ⛱️"
 edition = "2024"
 include = [
 	"Source/**/*",
@@ -151,6 +151,10 @@ path = "Test/Strip.rs"
 [[test]]
 name = "Replace"
 path = "Test/Replace.rs"
+
+[[test]]
+name = "Effective"
+path = "Test/Effective.rs"
 
 [[test]]
 name = "Disable"

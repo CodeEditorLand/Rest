@@ -155,3 +155,36 @@ fn UnrelatedTextIsPreserved() {
 		},
 	}
 }
+
+/// The four rules are one layout difference, not four facts.
+#[test]
+fn RulesAreDerivedFromTheLayouts() {
+	let Root = Replace::PackageRoot { Original:"vs/../../", Selected:"vs/../" };
+
+	let Rules = Replace::Rules(&Root);
+
+	assert_eq!(Rules.len(), Replace::Packages.len());
+
+	for Each in &Rules {
+		assert!(Each.Find.contains(&Root.Original), "{:?}", Each);
+
+		assert!(Each.With.contains(&Root.Selected), "{:?}", Each);
+	}
+
+	assert_eq!(Replace::Rules(&Replace::Witness()), Replace::NodeModules());
+}
+
+/// A different deployment layout produces different rules, without code edits.
+#[test]
+fn AnotherLayoutProducesAnotherRuleSet() {
+	let Root =
+		Replace::PackageRoot { Original:"vs/../../", Selected:"vs/../../../" };
+
+	let Rules = Replace::Rules(&Root);
+
+	assert!(
+		Rules.iter().all(|Each| Each.With.starts_with("'vs/../../../")),
+		"{:?}",
+		Rules
+	);
+}

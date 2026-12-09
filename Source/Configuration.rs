@@ -30,6 +30,8 @@ pub mod Compile;
 
 pub mod Compiler;
 
+pub mod Effective;
+
 pub mod Generate;
 
 pub mod ModuleFormat;

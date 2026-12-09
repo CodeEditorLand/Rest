@@ -110,30 +110,51 @@ pub fn Fn(Text:&str, Rules:&[Rule], Marker:Option<&str>) -> Outcome {
 
 /// The four resource paths `vs/base/common/network.js` hard-codes one segment
 /// too deep for the product's tree.
-pub fn NodeModules() -> Vec<Rule> {
-	vec![
-		Rule {
-			Find:"'vs/../../extensions'".to_string(),
+/// The two package-root layouts this product differs between.
+///
+/// Upstream resolves its package dependencies one directory above the compiled
+/// tree (`vs/../../...`); the deployed layout puts them one above the module
+/// root (`vs/../...`). The four rules are not four facts - they are one
+/// difference between two layouts, applied to four names.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PackageRoot {
+	/// The layout the source was written for.
+	pub Original:&'static str,
 
-			With:"'vs/../extensions'".to_string(),
-		},
-		Rule {
-			Find:"'vs/../../node_modules'".to_string(),
-
-			With:"'vs/../node_modules'".to_string(),
-		},
-		Rule {
-			Find:"'vs/../../node_modules.asar'".to_string(),
-
-			With:"'vs/../node_modules.asar'".to_string(),
-		},
-		Rule {
-			Find:"'vs/../../node_modules.asar.unpacked'".to_string(),
-
-			With:"'vs/../node_modules.asar.unpacked'".to_string(),
-		},
-	]
+	/// The layout the selected artifact uses.
+	pub Selected:&'static str,
 }
+
+/// The package names that hang off the root.
+pub const Packages:&[&str] = &[
+	"extensions",
+	"node_modules",
+	"node_modules.asar",
+	"node_modules.asar.unpacked",
+];
+
+/// The witness layout: upstream against the current deployment.
+pub fn Witness() -> PackageRoot {
+	PackageRoot { Original:"vs/../../", Selected:"vs/../" }
+}
+
+/// The rules implied by one difference of layout.
+pub fn Rules(Root:&PackageRoot) -> Vec<Rule> {
+	let mut Each:Vec<Rule> = Vec::new();
+
+	for Package in Packages {
+		Each.push(Rule {
+			Find:format!("'{}{}'", Root.Original, Package),
+
+			With:format!("'{}{}'", Root.Selected, Package),
+		});
+	}
+
+	Each
+}
+
+/// The witness rules: the four corrections Output wrote by hand.
+pub fn NodeModules() -> Vec<Rule> { Rules(&Witness()) }
 
 /// The marker `NodeModules` prepends.
 pub const NodeModulesMarker:&str = "/* __LAND_NODE_MODULES_PATH_PATCHED__ */";

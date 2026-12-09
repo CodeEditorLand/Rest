@@ -37,6 +37,13 @@ pub enum Outcome {
 	/// The anchor was not found.
 	Absent(String),
 
+	/// The marker is present for a different payload.
+	///
+	/// A comment says a mutation ran; it does not say which payload ran. If the
+	/// selected payload changed, the module carries the marker of an older
+	/// realisation and re-inserting would duplicate it.
+	Stale(String),
+
 	/// The anchor occurs more than once, so the insertion point is ambiguous.
 	///
 	/// A first-match rule turns an upstream duplication into a silent edit of
@@ -47,12 +54,36 @@ pub enum Outcome {
 
 /// Insert a payload after the first occurrence of an anchor.
 pub fn Fn(Text:&str, Anchor:&str, Payload:&str, Marker:&str) -> Outcome {
-	match Text.contains(Marker) {
+	// The fingerprint lives inside the comment: a bare hex digest after `*/`
+	// starts with a digit often enough to be parsed as a number.
+	let Head = match Marker.strip_suffix("*/") {
+		Some(Each) => Each.trim_end().to_string(),
+
+		None => Marker.to_string(),
+	};
+
+	let Stamp = match Marker.ends_with("*/") {
+		true => format!("{} payload:{} */", Head, Fingerprint(Payload)),
+
+		false => format!("{} payload:{}", Head, Fingerprint(Payload)),
+	};
+
+	match Text.contains(&Stamp) {
 		true => {
 			return Outcome::AlreadyPresent;
 		},
 
-		false => {},
+		// The marker names this operation but a different payload: the module
+		// carries an older realisation, and re-inserting would duplicate it.
+		false => {
+			match Text.contains(&Head) {
+				true => {
+					return Outcome::Stale(Head);
+				},
+
+				false => {},
+			}
+		},
 	}
 
 	let Occurrences = Text.matches(Anchor).count();
@@ -84,7 +115,7 @@ pub fn Fn(Text:&str, Anchor:&str, Payload:&str, Marker:&str) -> Outcome {
 
 	Result.push('\n');
 
-	Result.push_str(Marker);
+	Result.push_str(&Stamp);
 
 	Result.push('\n');
 
@@ -93,4 +124,17 @@ pub fn Fn(Text:&str, Anchor:&str, Payload:&str, Marker:&str) -> Outcome {
 	Result.push_str(&Text[At..]);
 
 	Outcome::Inserted(Result)
+}
+
+/// A stable fingerprint of one payload, so a marker can name what it marks.
+fn Fingerprint(Payload:&str) -> String {
+	let mut Hash:u64 = 0xCBF2_9CE4_8422_2325;
+
+	for Each in Payload.as_bytes() {
+		Hash ^= *Each as u64;
+
+		Hash = Hash.wrapping_mul(0x0000_0100_0000_01B3);
+	}
+
+	format!("{:016x}", Hash)
 }

@@ -169,7 +169,7 @@ fn StylesheetChainFollowsTheJoin() {
 		},
 	};
 
-	assert!(Text.contains(Rewrite::IconSheetMarker));
+	assert!(Text.contains("__LAND_ICONS_STYLESHEET_URL_REWRITE_V2__"));
 
 	assert!(Text.contains(
 		".replace(/vscode-file:\\/\\/vscode-app\\/Static\\/Application\\/out\\\
@@ -188,7 +188,7 @@ fn IconThemeChainFollowsItsJoin() {
 
 	match Outcome {
 		Rewrite::Outcome::Rewritten(Each) => {
-			assert!(Each.contains(Rewrite::IconThemeMarker));
+			assert!(Each.contains("__LAND_FILE_ICON_THEME_URL_REWRITE_V2__"));
 
 			assert!(Each.contains("cssRules.join('\\n')"));
 		},
@@ -217,7 +217,7 @@ fn OutputFolderRejectionIsCaught() {
 
 	match Rewrite::OutputFolder(Code) {
 		Rewrite::Outcome::Rewritten(Each) => {
-			assert!(Each.contains(Rewrite::OutputFolderMarker));
+			assert!(Each.contains("__LAND_OUTPUT_FOLDER_CATCH__"));
 
 			assert!(Each.contains(".catch(() => undefined)"));
 		},

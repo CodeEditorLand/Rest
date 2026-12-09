@@ -1,0 +1,76 @@
+//! # Test::Effective: the upstream value, and the origin of the one in force
+//!
+//! ## What this is
+//!
+//! `Configuration::Effective` against the pinned Editor tree: the declared
+//! target and module, and the three ways a value can be in force.
+//!
+//! ## Why it exists
+//!
+//! Rest's standalone default is `ESNext`; pinned upstream declares `ES2024`.
+//! Both may be right, but only one of them is a decision. The test asserts the
+//! difference is recorded as an override, not silently equal.
+//!
+//! ## What it refuses
+//!
+//! - A missing tree treated as an empty configuration: `Fn` answers `None`.
+//! - A setting the file does not declare guessed from a default.
+
+use Library::Configuration::Effective;
+
+/// The pinned Editor tree, relative to this crate.
+fn Editor() -> std::path::PathBuf {
+	std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+		.join("../../Dependency/Microsoft/Dependency/Editor")
+}
+
+#[test]
+fn PinnedUpstreamDeclaresES2024() {
+	let Declared = Effective::Fn(&Editor()).expect("the pinned tsconfig reads");
+
+	assert_eq!(
+		Declared.Target.as_deref(),
+		Some("ES2024"),
+		"the pinned base declares its target"
+	);
+
+	assert_eq!(Declared.Module.as_deref(), Some("nodenext"));
+
+	assert_eq!(Declared.UseDefineForClassFields, Some(false));
+}
+
+#[test]
+fn RestDefaultIsRecordedAsAnOverride() {
+	let Declared = Effective::Fn(&Editor()).expect("the pinned tsconfig reads");
+
+	let Resolved = Effective::Resolve(
+		Declared.Target.clone(),
+		Some("ESNext".to_string()),
+		"ESNext",
+	);
+
+	assert_eq!(Resolved.Value, "ESNext");
+
+	assert_eq!(Resolved.Origin, Effective::Origin::Override);
+
+	assert_eq!(Resolved.Declared.as_deref(), Some("ES2024"));
+}
+
+#[test]
+fn InheritingTheUpstreamValueIsNotAnOverride() {
+	let Declared = Effective::Fn(&Editor()).expect("the pinned tsconfig reads");
+
+	let Resolved = Effective::Resolve(Declared.Target.clone(), None, "ESNext");
+
+	assert_eq!(Resolved.Value, "ES2024");
+
+	assert_eq!(Resolved.Origin, Effective::Origin::Inherited);
+}
+
+#[test]
+fn AbsentTreeIsNotAnEmptyConfiguration() {
+	assert_eq!(
+		Effective::Fn(std::path::Path::new("/nonexistent/editor")),
+		None
+	);
+}

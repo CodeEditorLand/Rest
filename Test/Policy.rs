@@ -1,22 +1,24 @@
-//! # Test::Policy: a trust boundary is never an ordinary mutation
+//! # Test::Policy: a trust boundary needs a grant, not a string
 //!
 //! ## What this is
 //!
-//! `Policy::Review` and `Policy::Permit` over the five sensitive operations,
-//! an ordinary one, and a caller that names a policy.
+//! `Policy::Review` and `Policy::Permit` over the five sensitive operations, an
+//! ordinary one, an unclassified one, and grants that do and do not match.
 //!
 //! ## Why it exists
 //!
 //! The failure this prevents is a migration: porting every transform uniformly
 //! would carry a sandbox removal or a CSP relaxation forward as though it were
-//! a compatibility fix. A default of `Allow` here would make that the silent
-//! outcome, so every sensitive name is asserted to be refused.
+//! a compatibility fix. The previous guard accepted any non-empty string as a
+//! policy, so a typo authorised a boundary change;
+//! `AMismatchedGrantAuthorisesNothing` is that hole closed.
 //!
 //! ## What it refuses
 //!
 //! - A blanket refusal that also blocks ordinary work: an ordinary operation is
 //!   asserted to be allowed.
-//! - An empty policy counting as permission.
+//! - An unknown operation acquiring authority by being unknown.
+//! - A grant for another operation, or one with an empty target or scope.
 
 use Library::Policy;
 
@@ -33,37 +35,80 @@ fn EverySensitiveOperationIsRefused() {
 
 #[test]
 fn OrdinaryOperationIsAllowed() {
-	assert_eq!(Policy::Review("ReplaceSearchService"), Policy::Decision::Allow);
+	assert_eq!(Policy::Review("Replace"), Policy::Decision::Allow);
 }
 
 #[test]
-fn ANamedPolicyPermitsASensitiveOperation() {
+fn UnknownOperationIsNotClassified() {
 	assert_eq!(
-		Policy::Permit(
-			"RewriteWebviewShellCSP",
-			Some("product.security.webview-csp"),
-		),
+		Policy::Review("ReplaceSearchService"),
+		Policy::Decision::Unknown
+	);
+
+	assert_eq!(
+		Policy::Permit("ReplaceSearchService", &[]),
+		Policy::Decision::Refuse,
+		"an unclassified operation never acquires authority"
+	);
+}
+
+#[test]
+fn AMatchingGrantPermitsASensitiveOperation() {
+	let Grants = [Policy::Grant {
+		Operation:"RewriteWebviewShellCSP",
+
+		Target:"webview-shell",
+
+		Scope:"product.security.webview-csp",
+	}];
+
+	assert_eq!(
+		Policy::Permit("RewriteWebviewShellCSP", &Grants),
 		Policy::Decision::Allow
 	);
 }
 
 #[test]
-fn AnAbsentOrEmptyPolicyDoesNotPermit() {
-	assert_eq!(
-		Policy::Permit("StripWebviewIframeSandbox", None),
-		Policy::Decision::Refuse
-	);
+fn AMismatchedGrantAuthorisesNothing() {
+	let Grants = [Policy::Grant {
+		Operation:"StripWebviewIframeSandbox",
+
+		Target:"webview-shell",
+
+		Scope:"product.security.webview-sandbox",
+	}];
 
 	assert_eq!(
-		Policy::Permit("StripWebviewIframeSandbox", Some("   ")),
+		Policy::Permit("RewriteWebviewShellCSP", &Grants),
 		Policy::Decision::Refuse
 	);
 }
 
 #[test]
-fn OrdinaryOperationNeedsNoPolicy() {
+fn AGrantWithoutTargetOrScopeAuthorisesNothing() {
+	let Empty = [Policy::Grant {
+		Operation:"RewriteWebviewShellCSP",
+
+		Target:"  ",
+
+		Scope:"product.security.webview-csp",
+	}];
+
 	assert_eq!(
-		Policy::Permit("ReplaceSearchService", None),
-		Policy::Decision::Allow
+		Policy::Permit("RewriteWebviewShellCSP", &Empty),
+		Policy::Decision::Refuse
 	);
+}
+
+#[test]
+fn NoGrantDoesNotPermit() {
+	assert_eq!(
+		Policy::Permit("StripWebviewIframeSandbox", &[]),
+		Policy::Decision::Refuse
+	);
+}
+
+#[test]
+fn OrdinaryOperationNeedsNoGrant() {
+	assert_eq!(Policy::Permit("Replace", &[]), Policy::Decision::Allow);
 }

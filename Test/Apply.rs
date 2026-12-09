@@ -169,7 +169,7 @@ fn AmbiguousContractIsRefused() {
 
 			Surface:Substitute::Type::Surface::Export,
 
-		IncludeDefault:false,
+			IncludeDefault:false,
 		},
 	];
 

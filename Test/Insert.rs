@@ -20,24 +20,44 @@ use Library::Insert;
 
 #[test]
 fn PayloadFollowsTheAnchor() {
-	let Outcome = Insert::Fn(
-		"const instantiationService = workbench.startup();\n",
-		"const instantiationService = workbench.startup();",
+	let Code = "const instantiationService = workbench.startup();\n";
+
+	match Insert::Fn(
+		Code,
+		"workbench.startup();",
 		"ExposeAccessor(instantiationService);",
 		"/* __LAND_EXPOSE_ACCESSOR__ */",
-	);
+	) {
+		Insert::Outcome::Inserted(Each) => {
+			let Anchor = Each
+				.find("workbench.startup();")
+				.expect("the anchor is present");
 
-	assert_eq!(
-		Outcome,
-		Insert::Outcome::Inserted(
-			concat!(
-				"const instantiationService = workbench.startup();\n",
-				"/* __LAND_EXPOSE_ACCESSOR__ */\n",
-				"ExposeAccessor(instantiationService);\n",
-			)
-			.to_string()
-		)
-	);
+			let Payload = Each
+				.find("ExposeAccessor(instantiationService);")
+				.expect("the payload is present");
+
+			assert!(Anchor < Payload, "the payload follows the anchor");
+
+			assert!(
+				Each.contains("/* __LAND_EXPOSE_ACCESSOR__ payload:"),
+				"the marker names the operation and its payload: {}",
+				Each
+			);
+
+			// The marker carries the payload's fingerprint, so a different
+			// payload is `Stale` rather than silently already present.
+			assert!(
+				Each.lines().any(|Line| Line.contains("payload:")),
+				"the marker is stamped: {}",
+				Each
+			);
+		},
+
+		Other => {
+			panic!("expected an insertion, got {:?}", Other);
+		},
+	}
 }
 
 #[test]
@@ -87,9 +107,13 @@ fn ImportAtTheTopOfAModule() {
 		Insert::Outcome::Inserted(Each) => {
 			assert!(Each.contains("import { B } from './b.js';"));
 
-			assert!(Each.starts_with(
-				"import { A } from './a.js';\n/* __LAND_IMPORT__ */"
-			));
+			assert!(
+				Each.starts_with(
+					"import { A } from './a.js';\n/* __LAND_IMPORT__ payload:"
+				),
+				"{}",
+				Each
+			);
 		},
 
 		Other => {
@@ -126,4 +150,29 @@ fn SingleAnchorStillInserts() {
 			panic!("expected an insertion, got {:?}", Other);
 		},
 	}
+}
+
+/// A marker for one payload does not satisfy a different payload.
+#[test]
+fn MarkerForAnotherPayloadIsStale() {
+	let Code = "a.then(() => 1);\n";
+
+	let First =
+		match Insert::Fn(Code, ".then(() => 1)", ".catch(A)", "/* stamp */") {
+			Insert::Outcome::Inserted(Each) => Each,
+
+			Other => {
+				panic!("expected an insertion, got {:?}", Other);
+			},
+		};
+
+	assert_eq!(
+		Insert::Fn(&First, ".then(() => 1)", ".catch(B)", "/* stamp */"),
+		Insert::Outcome::Stale("/* stamp".to_string())
+	);
+
+	assert_eq!(
+		Insert::Fn(&First, ".then(() => 1)", ".catch(A)", "/* stamp */"),
+		Insert::Outcome::AlreadyPresent
+	);
 }
