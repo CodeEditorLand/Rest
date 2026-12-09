@@ -38,8 +38,15 @@ use crate::Patch;
 pub const Marker:&str = "/* __LAND_WORKBENCH_BASE_URL_REWRITTEN__ */";
 
 /// The replacement expression.
-pub const Replacement:&str =
-	"new URL(location.origin + \"/Static/Application/\")";
+/// The loader base URL, for one placement.
+pub fn ReplacementFor(Placement:&Placement) -> String {
+	format!("new URL(location.origin + \"{}\")", Placement.Application)
+}
+
+/// The base URL the current placement produces.
+pub fn Replacement() -> String {
+	ReplacementFor(&Witness())
+}
 
 /// The module this operation owns.
 pub const Module:&str = "vs/code/electron-browser/workbench/workbench.js";
@@ -187,7 +194,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 
 			Expected,
 
-			Replacement:Replacement.to_string(),
+			Replacement:Replacement(),
 		}],
 	) {
 		Ok(Each) => Ok(Outcome::Rewritten(format!("{}\n{}", Marker, Each))),
@@ -294,7 +301,9 @@ impl<'a> Workers<'a> {
 					Span.start as usize,
 					Span.end as usize,
 					format!(
-						"new URL(\"/Static/Application/{}\", location.origin)",
+						"new URL(\"{}{}\", location.origin)",
+
+						Witness().Application,
 						Each
 					),
 				))
@@ -444,15 +453,72 @@ pub fn WorkerUrls(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	}
 }
 
+/// Where the realized product puts its resources, and under which schemes.
+///
+/// These are deployment facts, not compiler facts. They were previously
+/// repeated inside three separate functions, so a change of layout had to be
+/// found in each of them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Placement {
+	/// Where application resources are served from.
+	pub Application:&'static str,
+
+	/// Where extension resources are served from.
+	pub Extension:&'static str,
+
+	/// The scheme upstream uses for its own resources.
+	pub Scheme:&'static str,
+
+	/// The host file-URI representation.
+	pub FileScheme:&'static str,
+}
+
+/// The placement this product currently realises.
+pub fn Witness() -> Placement {
+	Placement {
+		Application:"/Static/Application/",
+
+		Extension:"/Extension/",
+
+		Scheme:"vscode-file://vscode-app/",
+
+		FileScheme:"file:///",
+	}
+}
+
 /// The chain that turns a scheme URL into an origin URL.
-pub const IconChain:&str = concat!(
-	".replace(/vscode-file:\\/\\/vscode-app\\/Static\\/Application\\/out\\//g,",
-	"(globalThis).location.origin + '/Static/Application/')",
-	".replace(/vscode-file:\\/\\/vscode-app\\//g, ",
-	"(globalThis).location.origin + '/Extension/')",
-	".replace(/file:\\/\\/\\//g, ",
-	"(globalThis).location.origin + '/Extension/')",
-);
+/// The chain that rewrites scheme URLs, for one placement.
+pub fn IconChainFor(Placement:&Placement) -> String {
+	let Escape = |Each:&str| Each.replace('/', "\\/");
+
+	let Application = Placement.Application.trim_start_matches('/');
+
+	let Under = format!(
+		".replace(/{}{}out\\//g, (globalThis).location.origin + '{}')",
+		Escape(Placement.Scheme),
+		Escape(Application),
+		Placement.Application
+	);
+
+	let Scheme = format!(
+		".replace(/{}/g, (globalThis).location.origin + '{}')",
+		Escape(Placement.Scheme),
+		Placement.Extension
+	);
+
+	let File = format!(
+		".replace(/{}/g, (globalThis).location.origin + '{}')",
+		Escape(Placement.FileScheme),
+		Placement.Extension
+	);
+
+	format!("{}{}{}", Under, Scheme, File)
+}
+
+/// The chain the current placement produces.
+pub fn IconChain() -> String {
+	IconChainFor(&Witness())
+}
 
 /// The marker the stylesheet module carries.
 pub const IconSheetMarker:&str =
@@ -490,7 +556,9 @@ pub fn IconsUrls(Text:&str, FilePath:&str) -> Outcome {
 		false => IconThemeMarker,
 	};
 
-	match crate::Insert::Fn(Text, Anchor, IconChain, Stamp) {
+	let Chain = IconChain();
+
+	match crate::Insert::Fn(Text, Anchor, &Chain, Stamp) {
 		crate::Insert::Outcome::Inserted(Each) => Outcome::Rewritten(Each),
 
 		crate::Insert::Outcome::AlreadyPresent => Outcome::AlreadyPresent,
