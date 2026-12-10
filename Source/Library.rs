@@ -75,8 +75,6 @@ pub mod Insert;
 
 pub mod NLS;
 
-pub mod Oracle;
-
 pub mod Patch;
 
 pub mod Plan;
