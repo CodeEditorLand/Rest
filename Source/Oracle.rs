@@ -1,84 +1,117 @@
-//! # Oracle: the upstream declaration surface, read from pinned source
+//! # Oracle: the declaration surface of upstream source, read from pinned text
 //!
 //! ## What this is
 //!
-//! `Report` is what one upstream protocol module declares: the proxy
-//! identifiers its actor contexts bind, the shape interface each proxy names,
-//! and the method signatures that shape carries - its own members plus every
-//! member inherited from a base declared in the same file. Every declaration
+//! `Report` is what one source module declares: every top-level interface,
+//! class, enum, type alias, function and object-literal binding, with the
+//! members each carries - its own plus every member inherited from a base
+//! declared in the same file. It also records the proxy identifiers a module
+//! binds, the modules it imports, and the names it exports. Every declaration
 //! carries `Evidence`: the file's SHA-256, the UTF-8 byte range of the
 //! declaration, its line range, and the SHA-256 of the exact bytes that range
 //! covers.
 //!
+//! `Tree` runs `Fn` over every source file under a root and answers a `Corpus`,
+//! so any Element can point this at the whole upstream checkout rather than at
+//! one hand-picked module.
+//!
 //! ## Why it exists
 //!
-//! Maintain has to know what an upstream operation requires before it can judge
-//! a Land realization against it, and a name list is not a requirement. The
-//! pinned protocol module declares 172 proxies over roughly a thousand
-//! operations; reading them by hand is what this programme exists to stop
-//! doing, and matching them by spelling is how an obligation quietly
-//! disappears. `Fn` answers with spans, so a consumer re-reads the bytes and
-//! checks the claim instead of trusting it.
+//! Maintain has to know what an upstream module declares before it can judge a
+//! Land realization against it, and a name list is not a requirement. Reading a
+//! checkout by hand is what this programme exists to stop doing, and matching
+//! declarations by spelling is how an obligation quietly disappears. `Fn`
+//! answers with spans, so a consumer re-reads the bytes and checks the claim
+//! instead of trusting it.
 //!
-//! The TypeScript reference oracle this replaces stopped at each interface's
-//! own members and reported "inherited members require semantic resolution" for
-//! the 82 shapes carrying a heritage clause. All 81 of those clauses are
-//! `extends IDisposable`, so the gap was one method wide and the report could
-//! not say which one. Here a base declared in the same file is resolved and its
-//! members are marked `Inherited`; a base that is not is named in `Unresolved`.
-//! The obligation reads `IDisposable`, not a sentence about resolution.
+//! The protocol-specific shape this replaced knew two hardcoded context names
+//! and read interface methods only. The upstream protocol module declares 172
+//! proxies, but a checkout declares declarations by the tens of thousands
+//! across interfaces, classes and enums, and every Element needs a different
+//! slice of them. So the unit here is the module, not the protocol: a proxy
+//! binding is a facet of the report, never its subject.
 //!
 //! ## What it refuses
 //!
 //! - A source that does not parse: the diagnostics are returned, never a
-//!   partial report.
-//! - A proxy property that is not `createProxyIdentifier<Shape>('Name')` with
-//!   exactly one string argument and one type argument: the module's shape
-//!   changed, and guessing past it would invent an actor.
-//! - A shape interface declared twice: refused as ambiguous rather than taking
-//!   the first declaration.
+//!   partial report. `Tree` records such a file in `Skipped` with its reason,
+//!   so a corpus never silently omits a module.
+//! - An unsupported extension: refused rather than guessed. A `.vue` file is
+//!   not TypeScript, and treating it as one invents declarations.
+//! - A name declared twice at top level in the same kind: refused as ambiguous
+//!   rather than taking the first declaration.
 //! - A heritage clause whose base is declared in another file: named in
 //!   `Unresolved` and left unresolved, because resolving it by spelling is the
 //!   guess this module exists to prevent.
-//! - An actor context that is absent or not an object literal: refused, because
-//!   an empty actor list would read as "the module declares no proxies".
+//! - A class `extends` expression that is not a bare identifier: named in
+//!   `Unresolved` rather than recorded as a heritage name.
 //!
 //! Implementation detail: the text is parsed once and dropped inside `Fn`, so
 //! the report owns only strings and numbers and nothing borrows the allocator.
-//! A signature without a return type is recorded with `Returns: None` rather
-//! than inferred - an inferred type is a claim about semantics, which is level
-//! two and not what this answers.
+//! A member without a type annotation is recorded with `Type: None` rather than
+//! inferred - an inferred type is a claim about semantics, which this module
+//! does not make. A top-level `const` is recorded only when it binds an object
+//! literal, because a scalar binding is not a structural declaration and
+//! recording every one would bury the surface in noise. `Tree` answers the
+//! declaration surface, not reachability: a declared operation that is never
+//! called is still declared.
+
+use std::path::Path;
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
 	Argument,
 	BindingPattern,
+	Class,
+	ClassElement,
+	Declaration as AstDeclaration,
 	Expression,
+	FormalParameters,
+	ImportDeclaration,
+	ImportDeclarationSpecifier,
+	ImportOrExportKind,
+	MethodDefinitionKind,
+	ModuleExportName,
 	ObjectPropertyKind,
-	Program,
 	PropertyKey,
 	Statement,
+	TSEnumDeclaration,
+	TSEnumMemberName,
 	TSInterfaceDeclaration,
+	TSPropertySignature,
 	TSSignature,
 	TSType,
+	TSTypeAliasDeclaration,
 	TSTypeName,
+	VariableDeclaration,
 };
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType, Span};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
+use walkdir::WalkDir;
 
 /// The report's schema name. Bumped when a consumer must change.
-pub const Schema:&str = "NEIL.Oracle/1";
+pub const Schema:&str = "NEIL.Oracle/2";
 
 /// What the report observed, and how far it got.
 pub const Observed:&str = "ObservedSyntaxPlusSameFileHeritage";
 
+/// Directories a corpus scan never descends into.
+const Pruned:&[&str] = &[
+	"node_modules",
+	".git",
+	"out",
+	"dist",
+	"build",
+	"Target",
+	"target",
+	".turbo",
+];
+
 /// A declaration's position in a pinned source, and the digest of its bytes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Evidence {
-	pub Repository:String,
-
 	pub Revision:String,
 
 	pub Path:String,
@@ -96,7 +129,7 @@ pub struct Evidence {
 	pub SpanSha256:String,
 }
 
-/// One parameter of a declared operation.
+/// One parameter of a declared callable.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Parameter {
 	pub Name:String,
@@ -110,33 +143,87 @@ pub struct Parameter {
 	pub Default:Option<String>,
 }
 
-/// Where a signature came from.
+/// Where a member came from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum Coverage {
-	/// Declared on the shape itself.
+	/// Declared on the type itself.
 	Declared,
 
 	/// Inherited from a base declared in the same file.
 	Inherited,
 }
 
-/// One declared operation.
+/// What kind of declaration a top-level statement is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub enum Kind {
+	Interface,
+
+	Class,
+
+	Enum,
+
+	TypeAlias,
+
+	Function,
+
+	Variable,
+}
+
+/// What kind of member a declaration carries.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub enum MemberKind {
+	Method,
+
+	Constructor,
+
+	Property,
+
+	EnumMember,
+}
+
+/// One member of a declaration.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct Signature {
+pub struct Member {
 	pub Name:String,
+
+	pub Kind:MemberKind,
 
 	pub Parameters:Vec<Parameter>,
 
-	pub Returns:Option<String>,
+	/// The return type, the property type, or the enum initialiser text.
+	pub Type:Option<String>,
 
-	pub Evidence:Evidence,
+	pub Optional:bool,
+
+	pub Static:bool,
 
 	pub Coverage:Coverage,
+
+	pub Evidence:Evidence,
 }
 
-/// One proxy identifier and the operation surface behind it.
+/// One top-level declaration.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct Actor {
+pub struct Declaration {
+	pub Kind:Kind,
+
+	pub Name:String,
+
+	/// Direct heritage names, in declaration order.
+	pub Heritage:Vec<String>,
+
+	/// The aliased type text, for a type alias. `None` otherwise.
+	pub Target:Option<String>,
+
+	pub Members:Vec<Member>,
+
+	pub Evidence:Evidence,
+}
+
+/// One `createProxyIdentifier<Shape>('Name')` binding.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Proxy {
+	/// The object binding the proxy, when it sits in an object literal.
 	pub Context:String,
 
 	pub Property:String,
@@ -146,25 +233,19 @@ pub struct Actor {
 	pub Shape:String,
 
 	pub Evidence:Evidence,
-
-	pub Methods:Vec<Signature>,
-
-	/// Direct heritage names, in declaration order.
-	pub Heritage:Vec<String>,
-
-	/// What could not be resolved, named rather than described.
-	pub Unresolved:Vec<String>,
 }
 
-/// One source the report read.
+/// One imported module and the names taken from it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct Source {
-	pub Path:String,
+pub struct Import {
+	pub Specifier:String,
 
-	pub Sha256:String,
+	pub Names:Vec<String>,
+
+	pub TypeOnly:bool,
 }
 
-/// Everything one pinned module declares.
+/// Everything one module declares.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Report {
 	pub Schema:String,
@@ -173,11 +254,58 @@ pub struct Report {
 
 	pub Status:String,
 
-	pub Sources:Vec<Source>,
+	pub Path:String,
 
-	pub Actors:Vec<Actor>,
+	pub Language:String,
+
+	pub SourceSha256:String,
+
+	pub Declarations:Vec<Declaration>,
+
+	pub Proxies:Vec<Proxy>,
+
+	pub Imports:Vec<Import>,
+
+	pub Exports:Vec<String>,
+
+	/// What could not be resolved, named rather than described.
+	pub Unresolved:Vec<String>,
 
 	pub Demands:Vec<String>,
+}
+
+/// A file a corpus scan did not report.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Skip {
+	pub Path:String,
+
+	pub Reason:String,
+}
+
+/// Every module a corpus scan reported, and every file it did not.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Corpus {
+	pub Root:String,
+
+	pub Revision:String,
+
+	pub Modules:Vec<Report>,
+
+	pub Skipped:Vec<Skip>,
+
+	pub Demands:Vec<String>,
+}
+
+impl Corpus {
+	/// The number of declarations the scan observed.
+	pub fn Declarations(&self) -> usize {
+		self.Modules.iter().map(|Each| Each.Declarations.len()).sum()
+	}
+
+	/// The number of proxy bindings the scan observed.
+	pub fn Proxies(&self) -> usize {
+		self.Modules.iter().map(|Each| Each.Proxies.len()).sum()
+	}
 }
 
 /// The text, its identity, and the offsets evidence is measured in.
@@ -194,11 +322,7 @@ struct Sheet<'a> {
 impl Sheet<'_> {
 	/// The evidence for one span of this sheet.
 	fn Record(&self, Span:Span) -> Evidence {
-		let Body = Slice(self.Text, Span);
-
 		Evidence {
-			Repository:"microsoft/vscode".to_string(),
-
 			Revision:self.Revision.to_string(),
 
 			Path:self.Path.to_string(),
@@ -213,16 +337,29 @@ impl Sheet<'_> {
 
 			EndLine:LineOf(self.Text, Span.end),
 
-			SpanSha256:Hash(Body.as_bytes()),
+			SpanSha256:Hash(Slice(self.Text, Span).as_bytes()),
 		}
 	}
 }
 
-/// Read one pinned module and answer what it declares.
+/// A declaration node, however the statement wraps it.
+enum Node<'a, 'b> {
+	Interface(&'b TSInterfaceDeclaration<'a>),
+
+	Class(&'b Class<'a>),
+
+	Enum(&'b TSEnumDeclaration<'a>),
+
+	Alias(&'b TSTypeAliasDeclaration<'a>),
+}
+
+/// Read one source module and answer what it declares.
 pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
+	let Language = LanguageOf(Path)?;
+
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Text, SourceType::ts()).parse();
+	let Parsed = Parser::new(&Allocator, Text, Language).parse();
 
 	match Parsed.diagnostics.is_empty() {
 		true => {},
@@ -242,406 +379,789 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 
 	let Sheet = Sheet { Text, Path, Revision, Digest:Hash(Text.as_bytes()) };
 
-	let mut Declared:Vec<(&str, &TSInterfaceDeclaration)> = Vec::new();
+	// Two passes: heritage resolves against names, so every name has to be
+	// known before any member list is built.
+	let mut Interfaces:Vec<(&str, &TSInterfaceDeclaration)> = Vec::new();
+
+	let mut Classes:Vec<(&str, &Class)> = Vec::new();
 
 	for Each in &Program.body {
-		let Interface = match Each {
-			Statement::TSInterfaceDeclaration(It) => It,
+		match NodeOf(Each) {
+			Some(Node::Interface(It)) => {
+				let Name = It.id.name.as_str();
 
-			_ => {
-				continue;
-			},
-		};
-
-		let Name = Interface.id.name.as_str();
-
-		match Declared.iter().any(|(Existing, _)| *Existing == Name) {
-			true => {
-				return Err(format!(
-					"{}: interface {} declared twice",
-					Path, Name
-				));
-			},
-
-			false => {},
-		}
-
-		Declared.push((Name, Interface));
-	}
-
-	let mut Actors:Vec<Actor> = Vec::new();
-
-	for Context in ["MainContext", "ExtHostContext"] {
-		let mut Present = false;
-
-		for Each in &Program.body {
-			let Declaration = match Each {
-				Statement::VariableDeclaration(It) => It,
-
-				_ => {
-					continue;
-				},
-			};
-
-			for Declarator in &Declaration.declarations {
-				let Name = match &Declarator.id {
-					BindingPattern::BindingIdentifier(It) => It.name.as_str(),
-
-					_ => {
-						continue;
-					},
-				};
-
-				match Name == Context {
-					false => {
-						continue;
-					},
-
-					true => {},
-				}
-
-				let Object = match &Declarator.init {
-					Some(Expression::ObjectExpression(It)) => It,
-
-					_ => {
+				match Interfaces.iter().any(|(Existing, _)| *Existing == Name) {
+					true => {
 						return Err(format!(
-							"{}: {} has no object literal initializer",
-							Path, Context
+							"{}: interface {} declared twice",
+							Path, Name
 						));
 					},
-				};
 
-				Present = true;
-
-				for Property in &Object.properties {
-					Actors.push(Actor::Fn(
-						&Sheet, Property, Context, Path, &Declared,
-					)?);
+					false => {},
 				}
-			}
-		}
 
-		match Present {
-			true => {},
-
-			false => {
-				return Err(format!("{}: {} not declared", Path, Context));
+				Interfaces.push((Name, It));
 			},
+
+			Some(Node::Class(It)) => {
+				match &It.id {
+					Some(Id) => {
+						let Name = Id.name.as_str();
+
+						match Classes
+							.iter()
+							.any(|(Existing, _)| *Existing == Name)
+						{
+							true => {
+								return Err(format!(
+									"{}: class {} declared twice",
+									Path, Name
+								));
+							},
+
+							false => {},
+						}
+
+						Classes.push((Name, It));
+					},
+
+					None => {},
+				}
+			},
+
+			_ => {},
 		}
 	}
 
-	let mut Demands:Vec<String> = Vec::new();
-
-	Demands.push(
-		"Resolve imported and inherited symbols across module boundaries"
-			.to_string(),
-	);
-
-	Demands.push(
-		"Extract guards, ownership, cancellation and behavioural evidence"
-			.to_string(),
-	);
-
-	Demands.push(
-		"Do not treat this report as a Plan or as a qualification".to_string(),
-	);
-
-	Ok(Report {
+	let mut Report = Report {
 		Schema:Schema.to_string(),
 
 		Revision:Revision.to_string(),
 
 		Status:Observed.to_string(),
 
-		Sources:vec![Source {
-			Path:Path.to_string(),
+		Path:Path.to_string(),
 
-			Sha256:Sheet.Digest.clone(),
-		}],
+		Language:LanguageName(Path),
 
-		Actors,
+		SourceSha256:Sheet.Digest.clone(),
 
-		Demands,
-	})
-}
+		Declarations:Vec::new(),
 
-impl Actor {
-	/// Read one proxy declaration into an actor.
-	fn Fn(
-		Sheet:&Sheet,
-		Property:&ObjectPropertyKind,
-		Context:&str,
-		Path:&str,
-		Declared:&[(&str, &TSInterfaceDeclaration)],
-	) -> Result<Actor, String> {
-		let Entry = match Property {
-			ObjectPropertyKind::ObjectProperty(It) => It,
+		Proxies:Vec::new(),
 
-			_ => {
-				return Err(format!(
-					"{}: {} has a non-property member",
-					Path, Context
-				));
-			},
-		};
+		Imports:Vec::new(),
 
-		let PropertyName = match &Entry.key {
-			PropertyKey::StaticIdentifier(It) => It.name.to_string(),
+		Exports:Vec::new(),
 
-			_ => {
-				return Err(format!(
-					"{}: {} has a computed property name",
-					Path, Context
-				));
-			},
-		};
+		Unresolved:Vec::new(),
 
-		let Call = match &Entry.value {
-			Expression::CallExpression(It) => It,
+		Demands:Vec::new(),
+	};
 
-			_ => {
-				return Err(format!(
-					"{}: {}.{} is not a call expression",
-					Path, Context, PropertyName
-				));
-			},
-		};
-
-		let Callee = match &Call.callee {
-			Expression::Identifier(It) => It.name.as_str(),
-
-			_ => {
-				return Err(format!(
-					"{}: {}.{} is not a proxy declaration",
-					Path, Context, PropertyName
-				));
-			},
-		};
-
-		match Callee == "createProxyIdentifier" {
-			false => {
-				return Err(format!(
-					"{}: {}.{} calls {}, not createProxyIdentifier",
-					Path, Context, PropertyName, Callee
-				));
+	for Each in &Program.body {
+		match Each {
+			Statement::ImportDeclaration(It) => {
+				Report.Imports.push(ImportOf(It));
 			},
 
-			true => {},
-		}
-
-		match Call.arguments.len() == 1 {
-			true => {},
-
-			false => {
-				return Err(format!(
-					"{}: {}.{} passes {} arguments",
-					Path,
-					Context,
-					PropertyName,
-					Call.arguments.len()
-				));
-			},
-		}
-
-		let Proxy = match &Call.arguments[0] {
-			Argument::StringLiteral(It) => {
-				It.value.as_str().unwrap_or("").to_string()
-			},
-
-			_ => {
-				return Err(format!(
-					"{}: {}.{} names no proxy string",
-					Path, Context, PropertyName
-				));
-			},
-		};
-
-		let Shape = match &Call.type_arguments {
-			Some(It) => {
-				match It.params.first() {
-					Some(TSType::TSTypeReference(Inner)) => {
-						match &Inner.type_name {
-							TSTypeName::IdentifierReference(Leaf) => {
-								Leaf.name.to_string()
-							},
-
-							_ => {
-								return Err(format!(
-									"{}: {}.{} names a qualified shape",
-									Path, Context, PropertyName
-								));
-							},
-						}
-					},
-
-					_ => {
-						return Err(format!(
-							"{}: {}.{} has no type argument",
-							Path, Context, PropertyName
-						));
-					},
+			Statement::ExportNamedDeclaration(It) => {
+				for Spec in &It.specifiers {
+					Report.Exports.push(NameOfExport(&Spec.exported));
 				}
 			},
 
-			None => {
-				return Err(format!(
-					"{}: {}.{} has no type arguments",
-					Path, Context, PropertyName
-				));
+			Statement::ExportAllDeclaration(_) => {
+				Report.Exports.push("*".to_string());
 			},
-		};
 
-		let mut Methods:Vec<Signature> = Vec::new();
+			Statement::ExportDefaultDeclaration(_) => {
+				Report.Exports.push("default".to_string());
+			},
 
-		let mut Heritage:Vec<String> = Vec::new();
-
-		let mut Unresolved:Vec<String> = Vec::new();
-
-		let mut Matched:Option<&TSInterfaceDeclaration> = None;
-
-		for (Name, Interface) in Declared {
-			match *Name == Shape.as_str() {
-				true => {
-					Matched = Some(*Interface);
-				},
-
-				false => {},
-			}
+			_ => {},
 		}
 
-		match Matched {
-			Some(Interface) => {
-				for Each in &Interface.extends {
-					match &Each.type_name {
-						TSTypeName::IdentifierReference(It) => {
-							Heritage.push(It.name.to_string());
-						},
-
-						_ => {
-							Unresolved.push(
-								"heritage clause is qualified".to_string(),
-							);
-						},
-					}
-				}
-
-				Members(
-					Sheet,
-					Interface,
-					Declared,
-					&mut Methods,
-					&mut Unresolved,
-					0,
-				);
-			},
-
-			None => {
-				Unresolved
-					.push(format!("shape {} not declared in this file", Shape));
-			},
-		}
-
-		Ok(Actor {
-			Context:Context.to_string(),
-
-			Property:PropertyName,
-
-			Proxy,
-
-			Shape,
-
-			Evidence:Sheet.Record(Entry.span),
-
-			Methods,
-
-			Heritage,
-
-			Unresolved,
-		})
-	}
-}
-
-/// Collect one interface's methods, then its same-file bases' methods.
-fn Members(
-	Sheet:&Sheet,
-	Interface:&TSInterfaceDeclaration,
-	Declared:&[(&str, &TSInterfaceDeclaration)],
-	Methods:&mut Vec<Signature>,
-	Unresolved:&mut Vec<String>,
-	Depth:u32,
-) {
-	for Member in &Interface.body.body {
-		let Method = match Member {
-			TSSignature::TSMethodSignature(It) => It,
-
-			_ => {
-				continue;
-			},
-		};
-
-		let Name = match &Method.key {
-			PropertyKey::StaticIdentifier(It) => It.name.to_string(),
-
-			_ => {
-				continue;
-			},
-		};
-
-		let mut Parameters:Vec<Parameter> = Vec::new();
-
-		for Each in &Method.params.items {
-			Parameters.push(Parameter {
-				Name:PatternName(Sheet.Text, &Each.pattern),
-
-				Type:Each.type_annotation.as_ref().map(|It| {
-					Slice(Sheet.Text, It.type_annotation.span()).to_string()
-				}),
-
-				Optional:Each.optional,
-
-				Rest:false,
-
-				Default:Each
-					.initializer
-					.as_ref()
-					.map(|It| Slice(Sheet.Text, It.span()).to_string()),
-			});
-		}
-
-		match &Method.params.rest {
+		match NodeOf(Each) {
 			Some(It) => {
-				Parameters.push(Parameter {
-					Name:Slice(Sheet.Text, It.rest.span()).to_string(),
-
-					Type:It.type_annotation.as_ref().map(|Each| {
-						Slice(Sheet.Text, Each.type_annotation.span())
-							.to_string()
-					}),
-
-					Optional:false,
-
-					Rest:true,
-
-					Default:None,
-				});
+				Declarations(&Sheet, &mut Report, It, &Interfaces, &Classes);
 			},
 
 			None => {},
 		}
 
-		Methods.push(Signature {
+		match Each {
+			Statement::FunctionDeclaration(It) => {
+				match &It.id {
+					Some(Id) => {
+						let Name = Id.name.to_string();
+
+						let Returns = It.return_type.as_ref().map(|Each| {
+							Slice(Sheet.Text, Each.type_annotation.span())
+								.to_string()
+						});
+
+						Report.Declarations.push(Declaration {
+							Kind:Kind::Function,
+
+							Name,
+
+							Heritage:Vec::new(),
+
+							Target:None,
+
+							Members:vec![Member {
+								Name:"call".to_string(),
+
+								Kind:MemberKind::Method,
+
+								Parameters:Parameters(&Sheet, &It.params),
+
+								Type:Returns,
+
+								Optional:false,
+
+								Static:false,
+
+								Coverage:Coverage::Declared,
+
+								Evidence:Sheet.Record(It.span),
+							}],
+
+							Evidence:Sheet.Record(It.span),
+						});
+					},
+
+					None => {},
+				}
+			},
+
+			_ => {},
+		}
+
+		match VariableOf(Each) {
+			Some(It) => {
+				Variables(&Sheet, &mut Report, It);
+			},
+
+			None => {},
+		}
+	}
+
+	Report.Demands.push(
+		"Resolve imported and inherited symbols across module boundaries"
+			.to_string(),
+	);
+
+	Report.Demands.push(
+		"Extract guards, ownership, cancellation and behavioural evidence"
+			.to_string(),
+	);
+
+	Report.Demands.push(
+		"Do not treat this report as a Plan or as a qualification".to_string(),
+	);
+
+	Ok(Report)
+}
+
+/// Read every source file under a root.
+pub fn Tree(Root:&Path, Revision:&str) -> Corpus {
+	let mut Out = Corpus {
+		Root:Root.display().to_string(),
+
+		Revision:Revision.to_string(),
+
+		Modules:Vec::new(),
+
+		Skipped:Vec::new(),
+
+		Demands:Vec::new(),
+	};
+
+	let Walk = WalkDir::new(Root).into_iter().filter_entry(|Each| {
+		match Each.file_type().is_dir() {
+			true => {
+				match Each.file_name().to_str() {
+					Some(Name) => !Pruned.contains(&Name),
+
+					None => true,
+				}
+			},
+
+			false => true,
+		}
+	});
+
+	for Each in Walk {
+		let Entry = match Each {
+			Ok(It) => It,
+
+			Err(Cause) => {
+				Out.Skipped.push(Skip {
+					Path:Root.display().to_string(),
+
+					Reason:Cause.to_string(),
+				});
+
+				continue;
+			},
+		};
+
+		match Entry.file_type().is_file() {
+			true => {},
+
+			false => {
+				continue;
+			},
+		}
+
+		let File = Entry.path();
+
+		let Relative = match File.strip_prefix(Root) {
+			Ok(It) => It.display().to_string().replace('\\', "/"),
+
+			Err(_) => File.display().to_string(),
+		};
+
+		let Text = match std::fs::read_to_string(File) {
+			Ok(It) => It,
+
+			Err(Cause) => {
+				Out.Skipped.push(Skip {
+					Path:Relative,
+
+					Reason:Cause.to_string(),
+				});
+
+				continue;
+			},
+		};
+
+		match Fn(&Text, &Relative, Revision) {
+			Ok(It) => Out.Modules.push(It),
+
+			Err(Cause) => {
+				Out.Skipped.push(Skip { Path:Relative, Reason:Cause })
+			},
+		}
+	}
+
+	Out.Demands.push(
+		"A file that was not reported is in Skipped with its reason, never \
+		 omitted"
+			.to_string(),
+	);
+
+	Out.Demands.push(
+		"Declarations answer the surface, not reachability: a declared \
+		 operation may never be called"
+			.to_string(),
+	);
+
+	Out.Demands.push(
+		"Do not treat this corpus as a Plan or as a qualification".to_string(),
+	);
+
+	Out
+}
+
+/// The declaration a statement carries, whether exported or not.
+fn NodeOf<'a, 'b>(Each:&'b Statement<'a>) -> Option<Node<'a, 'b>> {
+	match Each {
+		Statement::TSInterfaceDeclaration(It) => Some(Node::Interface(It)),
+
+		Statement::ClassDeclaration(It) => Some(Node::Class(It)),
+
+		Statement::TSEnumDeclaration(It) => Some(Node::Enum(It)),
+
+		Statement::TSTypeAliasDeclaration(It) => Some(Node::Alias(It)),
+
+		// Upstream exports nearly every declaration, so it arrives wrapped.
+		Statement::ExportDeclaration(It) => {
+			match &It.declaration {
+				AstDeclaration::TSInterfaceDeclaration(Inner) => {
+					Some(Node::Interface(Inner))
+				},
+
+				AstDeclaration::ClassDeclaration(Inner) => {
+					Some(Node::Class(Inner))
+				},
+
+				AstDeclaration::TSEnumDeclaration(Inner) => {
+					Some(Node::Enum(Inner))
+				},
+
+				AstDeclaration::TSTypeAliasDeclaration(Inner) => {
+					Some(Node::Alias(Inner))
+				},
+
+				_ => None,
+			}
+		},
+
+		_ => None,
+	}
+}
+
+/// The variable statement a statement carries, whether exported or not.
+fn VariableOf<'a, 'b>(
+	Each:&'b Statement<'a>,
+) -> Option<&'b VariableDeclaration<'a>> {
+	match Each {
+		Statement::VariableDeclaration(It) => Some(It),
+
+		Statement::ExportDeclaration(It) => {
+			match &It.declaration {
+				AstDeclaration::VariableDeclaration(Inner) => Some(Inner),
+
+				_ => None,
+			}
+		},
+
+		_ => None,
+	}
+}
+
+/// Record one declaration into the report.
+fn Declarations(
+	Sheet:&Sheet,
+	Report:&mut Report,
+	It:Node,
+	Interfaces:&[(&str, &TSInterfaceDeclaration)],
+	Classes:&[(&str, &Class)],
+) {
+	match It {
+		Node::Interface(It) => {
+			let Name = It.id.name.to_string();
+
+			let mut Heritage:Vec<String> = Vec::new();
+
+			for Each in &It.extends {
+				match &Each.type_name {
+					TSTypeName::IdentifierReference(Inner) => {
+						Heritage.push(Inner.name.to_string());
+					},
+
+					_ => {
+						Report.Unresolved.push(format!(
+							"{}: heritage clause is qualified",
+							Name
+						));
+					},
+				}
+			}
+
+			let mut Members:Vec<Member> = Vec::new();
+
+			InterfaceMembers(
+				Sheet,
+				It,
+				Interfaces,
+				&mut Members,
+				&mut Report.Unresolved,
+				0,
+			);
+
+			Report.Declarations.push(Declaration {
+				Kind:Kind::Interface,
+
+				Name,
+
+				Heritage,
+
+				Target:None,
+
+				Members,
+
+				Evidence:Sheet.Record(It.span),
+			});
+		},
+
+		Node::Class(It) => {
+			let Name = match &It.id {
+				Some(Id) => Id.name.to_string(),
+
+				None => "default".to_string(),
+			};
+
+			let mut Heritage:Vec<String> = Vec::new();
+
+			match &It.heritage {
+				Some(Each) => {
+					match &Each.expression {
+						Expression::Identifier(Inner) => {
+							Heritage.push(Inner.name.to_string());
+						},
+
+						_ => {
+							Report.Unresolved.push(format!(
+								"{}: super class is not an identifier",
+								Name
+							));
+						},
+					}
+				},
+
+				None => {},
+			}
+
+			for Each in &It.implements {
+				match &Each.expression {
+					TSTypeName::IdentifierReference(Inner) => {
+						Heritage.push(Inner.name.to_string());
+					},
+
+					_ => {
+						Report.Unresolved.push(format!(
+							"{}: implemented type is qualified",
+							Name
+						));
+					},
+				}
+			}
+
+			let mut Members:Vec<Member> = Vec::new();
+
+			ClassMembers(
+				Sheet,
+				It,
+				Classes,
+				&mut Members,
+				&mut Report.Unresolved,
+				0,
+			);
+
+			// An `implements` clause is an obligation like `extends`: resolve
+			// it against the interfaces in this file, or name it.
+			for Each in &It.implements {
+				let Base = match &Each.expression {
+					TSTypeName::IdentifierReference(Inner) => {
+						Inner.name.to_string()
+					},
+
+					_ => {
+						continue;
+					},
+				};
+
+				let mut Target:Option<&TSInterfaceDeclaration> = None;
+
+				for (Name, Inner) in Interfaces {
+					match *Name == Base.as_str() {
+						true => {
+							Target = Some(*Inner);
+						},
+
+						false => {},
+					}
+				}
+
+				match Target {
+					Some(Interface) => {
+						let Before = Members.len();
+
+						InterfaceMembers(
+							Sheet,
+							Interface,
+							Interfaces,
+							&mut Members,
+							&mut Report.Unresolved,
+							0,
+						);
+
+						for Each in Members.iter_mut().skip(Before) {
+							Each.Coverage = Coverage::Inherited;
+						}
+					},
+
+					None => {
+						Report.Unresolved.push(format!(
+							"heritage {} not declared in this file",
+							Base
+						));
+					},
+				}
+			}
+
+			Report.Declarations.push(Declaration {
+				Kind:Kind::Class,
+
+				Name,
+
+				Heritage,
+
+				Target:None,
+
+				Members,
+
+				Evidence:Sheet.Record(It.span),
+			});
+		},
+
+		Node::Enum(It) => {
+			Report.Declarations.push(Declaration {
+				Kind:Kind::Enum,
+
+				Name:It.id.name.to_string(),
+
+				Heritage:Vec::new(),
+
+				Target:None,
+
+				Members:EnumMembers(Sheet, It),
+
+				Evidence:Sheet.Record(It.span),
+			});
+		},
+
+		Node::Alias(It) => {
+			Report.Declarations.push(Declaration {
+				Kind:Kind::TypeAlias,
+
+				Name:It.id.name.to_string(),
+
+				Heritage:Vec::new(),
+
+				Target:Some(
+					Slice(Sheet.Text, It.type_annotation.span()).to_string(),
+				),
+
+				Members:Vec::new(),
+
+				Evidence:Sheet.Record(It.span),
+			});
+		},
+	}
+}
+
+/// Record every object-literal binding in a variable statement.
+fn Variables(Sheet:&Sheet, Report:&mut Report, Statement:&VariableDeclaration) {
+	for Each in &Statement.declarations {
+		let Name = match &Each.id {
+			BindingPattern::BindingIdentifier(It) => It.name.to_string(),
+
+			_ => {
+				continue;
+			},
+		};
+
+		let Object = match &Each.init {
+			Some(Expression::ObjectExpression(It)) => It,
+
+			_ => {
+				continue;
+			},
+		};
+
+		let mut Members:Vec<Member> = Vec::new();
+
+		for Property in &Object.properties {
+			match ProxyOf(Sheet, Property, &Name) {
+				Some(It) => {
+					Report.Proxies.push(It);
+				},
+
+				None => {},
+			}
+
+			let Entry = match Property {
+				ObjectPropertyKind::ObjectProperty(It) => It,
+
+				_ => {
+					continue;
+				},
+			};
+
+			let Key = match &Entry.key {
+				PropertyKey::StaticIdentifier(It) => It.name.to_string(),
+
+				_ => {
+					continue;
+				},
+			};
+
+			Members.push(Member {
+				Name:Key,
+
+				Kind:MemberKind::Property,
+
+				Parameters:Vec::new(),
+
+				Type:None,
+
+				Optional:false,
+
+				Static:false,
+
+				Coverage:Coverage::Declared,
+
+				Evidence:Sheet.Record(Entry.span),
+			});
+		}
+
+		Report.Declarations.push(Declaration {
+			Kind:Kind::Variable,
+
 			Name,
 
-			Parameters,
+			Heritage:Vec::new(),
 
-			Returns:Method.return_type.as_ref().map(|It| {
-				Slice(Sheet.Text, It.type_annotation.span()).to_string()
-			}),
+			Target:None,
 
-			Evidence:Sheet.Record(Method.span),
+			Members,
 
-			Coverage:Coverage::Declared,
+			Evidence:Sheet.Record(Each.span),
 		});
+	}
+}
+
+/// Read one object property as a proxy binding, when it is one.
+fn ProxyOf(
+	Sheet:&Sheet,
+	Property:&ObjectPropertyKind,
+	Context:&str,
+) -> Option<Proxy> {
+	let Entry = match Property {
+		ObjectPropertyKind::ObjectProperty(It) => It,
+
+		_ => {
+			return None;
+		},
+	};
+
+	let PropertyName = match &Entry.key {
+		PropertyKey::StaticIdentifier(It) => It.name.to_string(),
+
+		_ => {
+			return None;
+		},
+	};
+
+	let Call = match &Entry.value {
+		Expression::CallExpression(It) => It,
+
+		_ => {
+			return None;
+		},
+	};
+
+	let Callee = match &Call.callee {
+		Expression::Identifier(It) => It.name.as_str(),
+
+		_ => {
+			return None;
+		},
+	};
+
+	match Callee == "createProxyIdentifier" {
+		true => {},
+
+		false => {
+			return None;
+		},
+	}
+
+	let Proxy = match Call.arguments.first() {
+		Some(Argument::StringLiteral(It)) => {
+			It.value.as_str().unwrap_or("").to_string()
+		},
+
+		_ => {
+			return None;
+		},
+	};
+
+	let Shape = match &Call.type_arguments {
+		Some(It) => {
+			match It.params.first() {
+				Some(TSType::TSTypeReference(Inner)) => {
+					match &Inner.type_name {
+						TSTypeName::IdentifierReference(Leaf) => {
+							Leaf.name.to_string()
+						},
+
+						_ => {
+							return None;
+						},
+					}
+				},
+
+				_ => {
+					return None;
+				},
+			}
+		},
+
+		None => {
+			return None;
+		},
+	};
+
+	Some(Proxy {
+		Context:Context.to_string(),
+
+		Property:PropertyName,
+
+		Proxy,
+
+		Shape,
+
+		Evidence:Sheet.Record(Entry.span),
+	})
+}
+
+/// Collect an interface's members, then its same-file bases' members.
+fn InterfaceMembers(
+	Sheet:&Sheet,
+	Interface:&TSInterfaceDeclaration,
+	Declared:&[(&str, &TSInterfaceDeclaration)],
+	Members:&mut Vec<Member>,
+	Unresolved:&mut Vec<String>,
+	Depth:u32,
+) {
+	for Each in &Interface.body.body {
+		match Each {
+			TSSignature::TSMethodSignature(It) => {
+				let Name = match &It.key {
+					PropertyKey::StaticIdentifier(Inner) => {
+						Inner.name.to_string()
+					},
+
+					_ => {
+						continue;
+					},
+				};
+
+				Members.push(Member {
+					Name,
+
+					Kind:MemberKind::Method,
+
+					Parameters:Parameters(Sheet, &It.params),
+
+					Type:It.return_type.as_ref().map(|Each| {
+						Slice(Sheet.Text, Each.type_annotation.span())
+							.to_string()
+					}),
+
+					Optional:It.optional,
+
+					Static:false,
+
+					Coverage:Coverage::Declared,
+
+					Evidence:Sheet.Record(It.span),
+				});
+			},
+
+			TSSignature::TSPropertySignature(It) => {
+				Members.push(Property(Sheet, It));
+			},
+
+			_ => {},
+		}
 	}
 
 	for Each in &Interface.extends {
@@ -666,10 +1186,10 @@ fn Members(
 
 		let mut Target:Option<&TSInterfaceDeclaration> = None;
 
-		for (Name, Interface) in Declared {
+		for (Name, Inner) in Declared {
 			match *Name == Base.as_str() {
 				true => {
-					Target = Some(*Interface);
+					Target = Some(*Inner);
 				},
 
 				false => {},
@@ -678,11 +1198,18 @@ fn Members(
 
 		match Target {
 			Some(It) => {
-				let Before = Methods.len();
+				let Before = Members.len();
 
-				Members(Sheet, It, Declared, Methods, Unresolved, Depth + 1);
+				InterfaceMembers(
+					Sheet,
+					It,
+					Declared,
+					Members,
+					Unresolved,
+					Depth + 1,
+				);
 
-				for Each in Methods.iter_mut().skip(Before) {
+				for Each in Members.iter_mut().skip(Before) {
 					Each.Coverage = Coverage::Inherited;
 				}
 			},
@@ -694,6 +1221,366 @@ fn Members(
 				));
 			},
 		}
+	}
+}
+
+/// Collect a class's members, then its same-file bases' members.
+fn ClassMembers(
+	Sheet:&Sheet,
+	Class:&Class,
+	Declared:&[(&str, &Class)],
+	Members:&mut Vec<Member>,
+	Unresolved:&mut Vec<String>,
+	Depth:u32,
+) {
+	for Each in &Class.body.body {
+		match Each {
+			ClassElement::MethodDefinition(It) => {
+				let Name = match &It.key {
+					PropertyKey::StaticIdentifier(Inner) => {
+						Inner.name.to_string()
+					},
+
+					_ => {
+						Unresolved.push(
+							"class method with a computed name".to_string(),
+						);
+
+						continue;
+					},
+				};
+
+				let Kind = match It.kind {
+					MethodDefinitionKind::Constructor => {
+						MemberKind::Constructor
+					},
+
+					_ => MemberKind::Method,
+				};
+
+				Members.push(Member {
+					Name,
+
+					Kind,
+
+					Parameters:Parameters(Sheet, &It.value.params),
+
+					Type:It.value.return_type.as_ref().map(|Each| {
+						Slice(Sheet.Text, Each.type_annotation.span())
+							.to_string()
+					}),
+
+					Optional:It.optional,
+
+					Static:It.r#static,
+
+					Coverage:Coverage::Declared,
+
+					Evidence:Sheet.Record(It.span),
+				});
+			},
+
+			ClassElement::PropertyDefinition(It) => {
+				let Name = match &It.key {
+					PropertyKey::StaticIdentifier(Inner) => {
+						Inner.name.to_string()
+					},
+
+					_ => {
+						Unresolved.push(
+							"class property with a computed name".to_string(),
+						);
+
+						continue;
+					},
+				};
+
+				Members.push(Member {
+					Name,
+
+					Kind:MemberKind::Property,
+
+					Parameters:Vec::new(),
+
+					Type:It.type_annotation.as_ref().map(|Each| {
+						Slice(Sheet.Text, Each.type_annotation.span())
+							.to_string()
+					}),
+
+					Optional:It.optional,
+
+					Static:It.r#static,
+
+					Coverage:Coverage::Declared,
+
+					Evidence:Sheet.Record(It.span),
+				});
+			},
+
+			_ => {},
+		}
+	}
+
+	match Depth >= 8 {
+		true => {
+			return;
+		},
+
+		false => {},
+	}
+
+	let Base = match &Class.heritage {
+		Some(Each) => {
+			match &Each.expression {
+				Expression::Identifier(Inner) => Inner.name.to_string(),
+
+				_ => {
+					return;
+				},
+			}
+		},
+
+		None => {
+			return;
+		},
+	};
+
+	let mut Target:Option<&Class> = None;
+
+	for (Name, Inner) in Declared {
+		match *Name == Base.as_str() {
+			true => {
+				Target = Some(*Inner);
+			},
+
+			false => {},
+		}
+	}
+
+	match Target {
+		Some(It) => {
+			let Before = Members.len();
+
+			ClassMembers(Sheet, It, Declared, Members, Unresolved, Depth + 1);
+
+			for Each in Members.iter_mut().skip(Before) {
+				Each.Coverage = Coverage::Inherited;
+			}
+		},
+
+		None => {
+			Unresolved
+				.push(format!("heritage {} not declared in this file", Base));
+		},
+	}
+}
+
+/// Collect an enum's members.
+fn EnumMembers(Sheet:&Sheet, Enum:&TSEnumDeclaration) -> Vec<Member> {
+	let mut Members:Vec<Member> = Vec::new();
+
+	for Each in &Enum.body.members {
+		let Name = match &Each.id {
+			TSEnumMemberName::Identifier(It) => It.name.to_string(),
+
+			TSEnumMemberName::String(It) => {
+				It.value.as_str().unwrap_or("").to_string()
+			},
+
+			_ => {
+				continue;
+			},
+		};
+
+		Members.push(Member {
+			Name,
+
+			Kind:MemberKind::EnumMember,
+
+			Parameters:Vec::new(),
+
+			Type:Each
+				.initializer
+				.as_ref()
+				.map(|It| Slice(Sheet.Text, It.span()).to_string()),
+
+			Optional:false,
+
+			Static:false,
+
+			Coverage:Coverage::Declared,
+
+			Evidence:Sheet.Record(Each.span),
+		});
+	}
+
+	Members
+}
+
+/// One interface property signature as a member.
+fn Property(Sheet:&Sheet, Signature:&TSPropertySignature) -> Member {
+	let Name = match &Signature.key {
+		PropertyKey::StaticIdentifier(It) => It.name.to_string(),
+
+		_ => Slice(Sheet.Text, Signature.key.span()).to_string(),
+	};
+
+	Member {
+		Name,
+
+		Kind:MemberKind::Property,
+
+		Parameters:Vec::new(),
+
+		Type:Signature.type_annotation.as_ref().map(|Each| {
+			Slice(Sheet.Text, Each.type_annotation.span()).to_string()
+		}),
+
+		Optional:Signature.optional,
+
+		Static:false,
+
+		Coverage:Coverage::Declared,
+
+		Evidence:Sheet.Record(Signature.span),
+	}
+}
+
+/// Every parameter of a callable, rest included.
+fn Parameters(Sheet:&Sheet, Params:&FormalParameters) -> Vec<Parameter> {
+	let mut Out:Vec<Parameter> = Vec::new();
+
+	for Each in &Params.items {
+		Out.push(Parameter {
+			Name:PatternName(Sheet.Text, &Each.pattern),
+
+			Type:Each.type_annotation.as_ref().map(|It| {
+				Slice(Sheet.Text, It.type_annotation.span()).to_string()
+			}),
+
+			Optional:Each.optional,
+
+			Rest:false,
+
+			Default:Each
+				.initializer
+				.as_ref()
+				.map(|It| Slice(Sheet.Text, It.span()).to_string()),
+		});
+	}
+
+	match &Params.rest {
+		Some(It) => {
+			Out.push(Parameter {
+				Name:Slice(Sheet.Text, It.rest.span()).to_string(),
+
+				Type:It.type_annotation.as_ref().map(|Each| {
+					Slice(Sheet.Text, Each.type_annotation.span()).to_string()
+				}),
+
+				Optional:false,
+
+				Rest:true,
+
+				Default:None,
+			});
+		},
+
+		None => {},
+	}
+
+	Out
+}
+
+/// One import declaration as a module edge.
+fn ImportOf(Statement:&ImportDeclaration) -> Import {
+	let mut Names:Vec<String> = Vec::new();
+
+	match &Statement.specifiers {
+		Some(It) => {
+			for Each in It {
+				match Each {
+					ImportDeclarationSpecifier::ImportSpecifier(Inner) => {
+						Names.push(NameOfExport(&Inner.imported));
+					},
+
+					ImportDeclarationSpecifier::ImportDefaultSpecifier(
+						Inner,
+					) => {
+						Names.push(format!("default:{}", Inner.local.name));
+					},
+
+					ImportDeclarationSpecifier::ImportNamespaceSpecifier(
+						Inner,
+					) => {
+						Names.push(format!("*:{}", Inner.local.name));
+					},
+				}
+			}
+		},
+
+		None => {},
+	}
+
+	let TypeOnly = match Statement.import_kind {
+		ImportOrExportKind::Type => true,
+
+		_ => false,
+	};
+
+	Import {
+		Specifier:Statement.source.value.as_str().unwrap_or("").to_string(),
+
+		Names,
+
+		TypeOnly,
+	}
+}
+
+/// The text of an export or import name.
+fn NameOfExport(Name:&ModuleExportName) -> String {
+	match Name {
+		ModuleExportName::IdentifierName(It) => It.name.to_string(),
+
+		ModuleExportName::IdentifierReference(It) => It.name.to_string(),
+
+		ModuleExportName::StringLiteral(It) => {
+			It.value.as_str().unwrap_or("").to_string()
+		},
+	}
+}
+
+/// The source type a path's extension names, or a refusal.
+fn LanguageOf(FilePath:&str) -> Result<SourceType, String> {
+	let Extension = Path::new(FilePath)
+		.extension()
+		.and_then(|Each| Each.to_str())
+		.unwrap_or("");
+
+	match Extension {
+		"ts" | "mts" | "cts" => Ok(SourceType::ts()),
+
+		"tsx" => Ok(SourceType::tsx()),
+
+		"js" | "mjs" | "cjs" => Ok(SourceType::unambiguous()),
+
+		"jsx" => Ok(SourceType::jsx()),
+
+		_ => Err(format!("{}: unsupported extension", FilePath)),
+	}
+}
+
+/// The language name a report carries.
+fn LanguageName(FilePath:&str) -> String {
+	let Extension = Path::new(FilePath)
+		.extension()
+		.and_then(|Each| Each.to_str())
+		.unwrap_or("");
+
+	match Extension {
+		"ts" | "mts" | "cts" | "tsx" => "typescript".to_string(),
+
+		_ => "javascript".to_string(),
 	}
 }
 

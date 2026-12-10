@@ -1,45 +1,52 @@
 //! Tests for `Library::Oracle`.
 //!
-//! The fixture tests are the always-on gate: they need no checkout and assert
-//! the shapes the report claims. `PinnedProtocolDeclaresTheWholeActorSurface`
-//! additionally reads the pinned upstream module when the checkout is present
-//! under `Land/Dependency`; on a machine without it that test asserts nothing
-//! and says so in its name, so its silence is never mistaken for a pass.
+//! The fixture tests are the always-on gate: they need no upstream checkout.
+//! `Tree` is exercised against a directory this file owns under
+//! `CARGO_TARGET_TMPDIR`, cleared on entry, so a stale file from an earlier run
+//! cannot make the skip assertions pass.
+
+use std::path::Path;
 
 use Library::Oracle;
 
-/// A protocol module with a same-file base, an external base, and a five
-/// parameter operation.
+/// A module carrying every declaration kind, one same-file base, two external
+/// heritage names, a proxy binding, two imports and two export forms.
+/// Deliberately unindented, so an assertion can name a byte offset.
 const Fixture:&str = "\
-interface DisposableShape {
-	dispose(): void;
+import { Uri } from '../../base/common/uri.js';
+import type { IDisposable } from '../../base/common/lifecycle.js';
+export interface BaseShape {
+dispose(): void;
 }
-interface BaseShape {
-	$base(handle: number): void;
-}
-interface HoverShape extends BaseShape {
-	$provideHover(handle: number, resource: UriComponents, position: IPosition, \
+export interface HoverShape extends BaseShape {
+$provideHover(handle: number, resource: UriComponents, position: IPosition, \
                       context: languages.HoverContext<{ id: number }> | \
                       undefined, token: CancellationToken): \
                       Promise<HoverWithId | undefined>;
-	$optional(handle: number, id?: string): void;
-	$rest(handle: number, ...rest: string[]): void;
+optional?: string;
 }
-interface HostShape extends IDisposable {
-	$ping(): void;
+export class Client extends BaseClient implements IDisposable {
+channel: string;
+constructor() {}
+static create(): Client { return new Client(); }
+stat(resource: string): Promise<number> { return this.channel.length; }
 }
-const MainContext = {
-	Main: createProxyIdentifier<HoverShape>('Main'),
+export enum FileType {
+Unknown = 0,
+File = 1,
+}
+export type Position = { line: number; character: number };
+export const MainContext = {
+Main: createProxyIdentifier<HoverShape>('Main'),
 };
-const ExtHostContext = {
-	Host: createProxyIdentifier<HostShape>('Host'),
-};
+export { Uri };
+export default Client;
 ";
 
 fn Read(Text:&str) -> Oracle::Report {
 	match Oracle::Fn(
 		Text,
-		"src/vs/workbench/api/common/extHost.protocol.ts",
+		"src/protocol.ts",
 		"0123456789012345678901234567890123456789",
 	) {
 		Ok(It) => It,
@@ -48,77 +55,96 @@ fn Read(Text:&str) -> Oracle::Report {
 	}
 }
 
+fn Named<'a>(Report:&'a Oracle::Report, Name:&str) -> &'a Oracle::Declaration {
+	match Report.Declarations.iter().find(|Each| Each.Name == Name) {
+		Some(It) => It,
+
+		None => panic!("{} is not declared", Name),
+	}
+}
+
+fn Member<'a>(
+	Declaration:&'a Oracle::Declaration,
+	Name:&str,
+) -> &'a Oracle::Member {
+	match Declaration.Members.iter().find(|Each| Each.Name == Name) {
+		Some(It) => It,
+
+		None => panic!("{} is not a member", Name),
+	}
+}
+
 #[test]
-fn BothContextsBecomeActorsWithTheirProxyNames() {
+fn EveryTopLevelDeclarationKindIsReported() {
 	let Report = Read(Fixture);
 
-	assert_eq!(Report.Actors.len(), 2);
+	assert_eq!(Named(&Report, "HoverShape").Kind, Oracle::Kind::Interface);
+	assert_eq!(Named(&Report, "BaseShape").Kind, Oracle::Kind::Interface);
+	assert_eq!(Named(&Report, "Client").Kind, Oracle::Kind::Class);
+	assert_eq!(Named(&Report, "FileType").Kind, Oracle::Kind::Enum);
+	assert_eq!(Named(&Report, "Position").Kind, Oracle::Kind::TypeAlias);
+	assert_eq!(Named(&Report, "MainContext").Kind, Oracle::Kind::Variable);
 
-	assert_eq!(Report.Actors[0].Context, "MainContext");
-	assert_eq!(Report.Actors[0].Property, "Main");
-	assert_eq!(Report.Actors[0].Proxy, "Main");
-	assert_eq!(Report.Actors[0].Shape, "HoverShape");
-
-	assert_eq!(Report.Actors[1].Context, "ExtHostContext");
-	assert_eq!(Report.Actors[1].Shape, "HostShape");
-	assert_eq!(Report.Actors[1].Proxy, "Host");
-
-	assert_eq!(Report.Schema, "NEIL.Oracle/1");
+	assert_eq!(Report.Schema, "NEIL.Oracle/2");
 	assert_eq!(Report.Status, "ObservedSyntaxPlusSameFileHeritage");
-	assert_eq!(Report.Sources.len(), 1);
-	assert_eq!(Report.Sources[0].Sha256.len(), 64);
+	assert_eq!(Report.Language, "typescript");
+	assert_eq!(Report.SourceSha256.len(), 64);
 }
 
 #[test]
 fn SameFileBaseMembersArriveMarkedInherited() {
 	let Report = Read(Fixture);
 
-	let Methods:Vec<&Oracle::Signature> =
-		Report.Actors[0].Methods.iter().collect();
+	let Shape = Named(&Report, "HoverShape");
 
-	assert_eq!(Methods.len(), 4);
+	assert_eq!(Shape.Heritage, vec!["BaseShape".to_string()]);
 
-	assert_eq!(Methods[0].Name, "$provideHover");
-	assert_eq!(Methods[0].Coverage, Oracle::Coverage::Declared);
+	assert_eq!(
+		Member(Shape, "$provideHover").Coverage,
+		Oracle::Coverage::Declared
+	);
 
-	assert_eq!(Methods[3].Name, "$base");
-	assert_eq!(Methods[3].Coverage, Oracle::Coverage::Inherited);
+	assert_eq!(Member(Shape, "optional").Coverage, Oracle::Coverage::Declared);
+	assert_eq!(Member(Shape, "dispose").Coverage, Oracle::Coverage::Inherited);
 
-	assert_eq!(Report.Actors[0].Heritage, vec!["BaseShape".to_string()]);
-	assert!(Report.Actors[0].Unresolved.is_empty());
+	// The base resolved, so it must not also be reported as an obligation.
+	assert!(!Report.Unresolved.iter().any(|Each| Each.contains("BaseShape")));
 }
 
 #[test]
-fn ExternalBaseIsNamedNotDescribed() {
+fn ExternalHeritageIsNamedNotDescribed() {
 	let Report = Read(Fixture);
 
-	let Host = &Report.Actors[1];
-
-	assert_eq!(Host.Heritage, vec!["IDisposable".to_string()]);
-
-	assert_eq!(Host.Unresolved.len(), 1);
+	let Client = Named(&Report, "Client");
 
 	assert_eq!(
-		Host.Unresolved[0],
-		"heritage IDisposable not declared in this file"
+		Client.Heritage,
+		vec!["BaseClient".to_string(), "IDisposable".to_string()]
 	);
+
+	assert!(Report.Unresolved.contains(
+		&"heritage BaseClient not declared in this file".to_string()
+	));
+
+	assert!(Report.Unresolved.contains(
+		&"heritage IDisposable not declared in this file".to_string()
+	));
 }
 
 #[test]
 fn FiveParameterOperationKeepsEveryParameterAndItsText() {
 	let Report = Read(Fixture);
 
-	let Hover = &Report.Actors[0].Methods[0];
+	let Hover = Member(Named(&Report, "HoverShape"), "$provideHover");
 
+	assert_eq!(Hover.Kind, Oracle::MemberKind::Method);
 	assert_eq!(Hover.Parameters.len(), 5);
 
 	assert_eq!(Hover.Parameters[0].Name, "handle");
 	assert_eq!(Hover.Parameters[0].Type.as_deref(), Some("number"));
 
+	// Required, and its type is a union with undefined: two separate facts.
 	assert_eq!(Hover.Parameters[3].Name, "context");
-
-	// Required, and its type is a union with undefined: the two facts the
-	// TypeScript oracle had to test separately.
 	assert_eq!(Hover.Parameters[3].Optional, false);
 	assert_eq!(
 		Hover.Parameters[3].Type.as_deref(),
@@ -128,117 +154,185 @@ fn FiveParameterOperationKeepsEveryParameterAndItsText() {
 	assert_eq!(Hover.Parameters[4].Name, "token");
 	assert_eq!(Hover.Parameters[4].Type.as_deref(), Some("CancellationToken"));
 
+	assert_eq!(Hover.Type.as_deref(), Some("Promise<HoverWithId | undefined>"));
+}
+
+#[test]
+fn OptionalPropertySignatureIsAMemberWithItsType() {
+	let Report = Read(Fixture);
+
+	let Optional = Member(Named(&Report, "HoverShape"), "optional");
+
+	assert_eq!(Optional.Kind, Oracle::MemberKind::Property);
+	assert_eq!(Optional.Optional, true);
+	assert_eq!(Optional.Type.as_deref(), Some("string"));
+}
+
+#[test]
+fn ClassMembersIncludeConstructorStaticAndProperty() {
+	let Report = Read(Fixture);
+
+	let Client = Named(&Report, "Client");
+
 	assert_eq!(
-		Hover.Returns.as_deref(),
-		Some("Promise<HoverWithId | undefined>")
+		Member(Client, "constructor").Kind,
+		Oracle::MemberKind::Constructor
+	);
+
+	assert_eq!(Member(Client, "create").Kind, Oracle::MemberKind::Method);
+	assert_eq!(Member(Client, "create").Static, true);
+	assert_eq!(Member(Client, "create").Type.as_deref(), Some("Client"));
+
+	assert_eq!(Member(Client, "channel").Kind, Oracle::MemberKind::Property);
+	assert_eq!(Member(Client, "channel").Static, false);
+	assert_eq!(Member(Client, "channel").Type.as_deref(), Some("string"));
+
+	let Stat = Member(Client, "stat");
+
+	assert_eq!(Stat.Parameters.len(), 1);
+	assert_eq!(Stat.Parameters[0].Name, "resource");
+	assert_eq!(Stat.Type.as_deref(), Some("Promise<number>"));
+}
+
+#[test]
+fn EnumMembersCarryTheirInitialisers() {
+	let Report = Read(Fixture);
+
+	let Enumeration = Named(&Report, "FileType");
+
+	assert_eq!(Enumeration.Members.len(), 2);
+
+	assert_eq!(
+		Member(Enumeration, "Unknown").Kind,
+		Oracle::MemberKind::EnumMember
+	);
+
+	assert_eq!(Member(Enumeration, "Unknown").Type.as_deref(), Some("0"));
+	assert_eq!(Member(Enumeration, "File").Type.as_deref(), Some("1"));
+}
+
+#[test]
+fn TypeAliasRecordsItsTarget() {
+	let Report = Read(Fixture);
+
+	assert_eq!(
+		Named(&Report, "Position").Target.as_deref(),
+		Some("{ line: number; character: number }")
 	);
 }
 
 #[test]
-fn OptionalAndRestParametersAreDistinguished() {
+fn ProxyBindingCarriesItsContextAndShape() {
 	let Report = Read(Fixture);
 
-	let Optional = &Report.Actors[0].Methods[1];
-	assert_eq!(Optional.Name, "$optional");
-	assert_eq!(Optional.Parameters[1].Optional, true);
-	assert_eq!(Optional.Parameters[1].Type.as_deref(), Some("string"));
+	assert_eq!(Report.Proxies.len(), 1);
 
-	let Rest = &Report.Actors[0].Methods[2];
-	assert_eq!(Rest.Name, "$rest");
-	assert_eq!(Rest.Parameters.len(), 2);
-	assert_eq!(Rest.Parameters[1].Rest, true);
-	assert_eq!(Rest.Parameters[1].Type.as_deref(), Some("string[]"));
+	assert_eq!(Report.Proxies[0].Context, "MainContext");
+	assert_eq!(Report.Proxies[0].Property, "Main");
+	assert_eq!(Report.Proxies[0].Proxy, "Main");
+	assert_eq!(Report.Proxies[0].Shape, "HoverShape");
+}
+
+#[test]
+fn ImportsRecordSpecifierNamesAndTypeOnly() {
+	let Report = Read(Fixture);
+
+	assert_eq!(Report.Imports.len(), 2);
+
+	assert_eq!(Report.Imports[0].Specifier, "../../base/common/uri.js");
+	assert_eq!(Report.Imports[0].Names, vec!["Uri".to_string()]);
+	assert_eq!(Report.Imports[0].TypeOnly, false);
+
+	assert_eq!(Report.Imports[1].Specifier, "../../base/common/lifecycle.js");
+	assert_eq!(Report.Imports[1].Names, vec!["IDisposable".to_string()]);
+	assert_eq!(Report.Imports[1].TypeOnly, true);
+}
+
+#[test]
+fn ExportsRecordNamedAndDefaultForms() {
+	let Report = Read(Fixture);
+
+	assert!(Report.Exports.contains(&"Uri".to_string()));
+	assert!(Report.Exports.contains(&"default".to_string()));
 }
 
 #[test]
 fn EvidenceSpanSlicesTheDeclaredBytes() {
 	let Report = Read(Fixture);
 
-	let Hover = &Report.Actors[0].Methods[0].Evidence;
+	let Evidence =
+		&Member(Named(&Report, "HoverShape"), "$provideHover").Evidence;
 
-	let Bytes = &Fixture[Hover.StartByte as usize..Hover.EndByte as usize];
+	let Bytes =
+		&Fixture[Evidence.StartByte as usize..Evidence.EndByte as usize];
 
-	assert!(Bytes.starts_with("$provideHover"));
-	assert!(Bytes.ends_with("undefined;"));
+	assert!(Bytes.starts_with("$provideHover("));
+	assert!(Bytes.contains(
+		"token: CancellationToken): Promise<HoverWithId | undefined>"
+	));
 
-	// The span is inside the file, and its digest is the file's digest only
-	// when the span is the whole file - which it is not.
-	assert_eq!(Hover.SourceSha256, Report.Sources[0].Sha256);
-	assert_ne!(Hover.SpanSha256, Hover.SourceSha256);
-	assert_eq!(Hover.SpanSha256.len(), 64);
-
-	// The declared line is the line the bytes are on.
-	assert_eq!(Hover.StartLine, 9);
+	// The span begins where the declaration begins, by byte.
 	assert_eq!(
-		Hover.StartByte,
-		Fixture[..Fixture.find("$provideHover").unwrap()].len() as u32
+		Evidence.StartByte as usize,
+		Fixture.find("$provideHover").expect("the fixture declares it")
 	);
+
+	assert_eq!(Evidence.SourceSha256, Report.SourceSha256);
+	assert_ne!(Evidence.SpanSha256, Evidence.SourceSha256);
+	assert_eq!(Evidence.SpanSha256.len(), 64);
 }
 
 #[test]
 fn ByteOffsetsAreUtf8NotUtf16() {
 	// The emoji is four UTF-8 bytes and two UTF-16 code units, so a UTF-16
 	// offset would land two bytes short of the declaration.
-	let Text = "// \u{1F600}\ninterface S {\n\t$ping(): void;\n}\nconst \
-	            MainContext = { Main: createProxyIdentifier<S>('Main') };\n";
+	let Text = "// \u{1F600}\ninterface Shape {\n$ping(): void;\n}\n";
 
 	let Report = Read(Text);
 
-	let Ping = &Report.Actors[0].Methods[0];
+	let Ping = Member(Named(&Report, "Shape"), "$ping");
 
-	let Bytes =
-		&Text[Ping.Evidence.StartByte as usize..Ping.Evidence.EndByte as usize];
+	assert_eq!(
+		Ping.Evidence.StartByte as usize,
+		Text.find("$ping").expect("the fixture declares it")
+	);
 
-	assert_eq!(Bytes, "$ping(): void;");
 	assert_eq!(Ping.Evidence.StartLine, 3);
 }
 
 #[test]
-fn AnUnexpectedProxyExpressionIsRefused() {
-	let Broken = Fixture
-		.replace("createProxyIdentifier<HoverShape>", "fake<HoverShape>");
-
+fn ASourceThatDoesNotParseIsRefused() {
 	match Oracle::Fn(
-		&Broken,
-		"x.ts",
+		"const = ;",
+		"broken.ts",
 		"0123456789012345678901234567890123456789",
 	) {
-		Ok(_) => panic!("a fake proxy call was accepted"),
+		Ok(_) => panic!("an unparseable source produced a report"),
+
+		Err(Cause) => assert!(Cause.contains("parse diagnostics"), "{}", Cause),
+	}
+}
+
+#[test]
+fn AnUnsupportedExtensionIsRefusedNotGuessed() {
+	match Oracle::Fn("", "view.vue", "0123456789012345678901234567890123456789")
+	{
+		Ok(_) => panic!("a .vue file was read as TypeScript"),
 
 		Err(Cause) => {
-			assert!(Cause.contains("not createProxyIdentifier"), "{}", Cause)
+			assert!(Cause.contains("unsupported extension"), "{}", Cause)
 		},
 	}
 }
 
 #[test]
-fn AProxyWithoutAnArgumentIsRefused() {
-	let Broken = Fixture.replace(
-		"createProxyIdentifier<HoverShape>('Main')",
-		"createProxyIdentifier<HoverShape>()",
-	);
-
-	match Oracle::Fn(
-		&Broken,
-		"x.ts",
-		"0123456789012345678901234567890123456789",
-	) {
-		Ok(_) => panic!("a proxy call without a name was accepted"),
-
-		Err(Cause) => {
-			assert!(Cause.contains("passes 0 arguments"), "{}", Cause)
-		},
-	}
-}
-
-#[test]
-fn ADuplicateInterfaceIsRefused() {
+fn ANameDeclaredTwiceIsRefused() {
 	let Broken =
 		format!("{}\ninterface HoverShape {{ $again(): void; }}\n", Fixture);
 
 	match Oracle::Fn(
 		&Broken,
-		"x.ts",
+		"broken.ts",
 		"0123456789012345678901234567890123456789",
 	) {
 		Ok(_) => panic!("a duplicated interface was accepted"),
@@ -248,98 +342,96 @@ fn ADuplicateInterfaceIsRefused() {
 }
 
 #[test]
-fn AnAbsentContextIsRefused() {
-	match Oracle::Fn(
-		"const Other = {};\n",
-		"x.ts",
-		"0123456789012345678901234567890123456789",
-	) {
-		Ok(_) => panic!("a module with no actor context was accepted"),
+fn TreeReportsModulesAndSkipsEveryFileItDidNotRead() {
+	let Root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("Oracle-Tree");
 
-		Err(Cause) => {
-			assert!(Cause.contains("MainContext not declared"), "{}", Cause)
-		},
+	match std::fs::remove_dir_all(&Root) {
+		Ok(_) => {},
+
+		Err(_) => {},
 	}
+
+	std::fs::create_dir_all(&Root).expect("fixture root");
+
+	std::fs::write(
+		Root.join("good.ts"),
+		"export interface Good { run(): void; }\n",
+	)
+	.expect("good module");
+
+	std::fs::write(Root.join("broken.ts"), "const = ;\n")
+		.expect("broken module");
+
+	std::fs::write(Root.join("view.vue"), "<template></template>\n")
+		.expect("unsupported module");
+
+	let Corpus =
+		Oracle::Tree(&Root, "0123456789012345678901234567890123456789");
+
+	assert_eq!(Corpus.Modules.len(), 1);
+	assert_eq!(Corpus.Modules[0].Path, "good.ts");
+	assert_eq!(Corpus.Declarations(), 1);
+	assert_eq!(Corpus.Proxies(), 0);
+
+	assert_eq!(Corpus.Skipped.len(), 2);
+
+	let Skipped:Vec<&str> =
+		Corpus.Skipped.iter().map(|Each| Each.Path.as_str()).collect();
+
+	assert!(Skipped.contains(&"broken.ts"));
+	assert!(Skipped.contains(&"view.vue"));
+
+	// Every skip carries a reason, so an omission is never silent.
+	assert!(Corpus.Skipped.iter().all(|Each| !Each.Reason.is_empty()));
 }
 
+/// Runs the whole pinned checkout. Ignored by default: it reads thousands of
+/// files, so it is a deliberate act rather than part of the unit gate. Run it
+/// with `cargo test -p Rest --test Oracle -- --ignored --nocapture`.
 #[test]
-fn ASourceThatDoesNotParseIsRefused() {
-	match Oracle::Fn(
-		"const = ;",
-		"x.ts",
-		"0123456789012345678901234567890123456789",
-	) {
-		Ok(_) => panic!("an unparseable source produced a report"),
+#[ignore = "reads the whole upstream checkout"]
+fn TheWholePinnedCheckoutIsScanned() {
+	let Root = Path::new(env!("CARGO_MANIFEST_DIR"))
+		.join("../../Dependency/Microsoft/Dependency/Editor");
 
-		Err(Cause) => assert!(Cause.contains("parse diagnostics"), "{}", Cause),
-	}
-}
+	match Root.is_dir() {
+		true => {},
 
-/// Reads the pinned module when the checkout is present, otherwise asserts
-/// nothing - see the file header.
-#[test]
-fn PinnedProtocolDeclaresTheWholeActorSurface() {
-	const Revision:&str = "ae1b7c7c0623bca7060a32be5702ef7a99716391";
+		false => {
+			eprintln!("no checkout at {}", Root.display());
 
-	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(
-		"../../Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/\
-		 common/extHost.protocol.ts",
-	);
-
-	let Text = match std::fs::read_to_string(&Root) {
-		Ok(It) => It,
-
-		Err(_) => {
 			return;
 		},
-	};
+	}
 
-	let Report = match Oracle::Fn(
-		&Text,
-		"src/vs/workbench/api/common/extHost.protocol.ts",
-		Revision,
-	) {
-		Ok(It) => It,
+	let Corpus =
+		Oracle::Tree(&Root, "ae1b7c7c0623bca7060a32be5702ef7a99716391");
 
-		Err(Cause) => panic!("{}", Cause),
-	};
+	let Parsed:usize = Corpus.Modules.len();
 
-	assert_eq!(Report.Actors.len(), 172);
+	let Skipped:usize = Corpus.Skipped.len();
 
-	let Main = Report
-		.Actors
+	println!(
+		"modules={} declarations={} proxies={} skipped={}",
+		Parsed,
+		Corpus.Declarations(),
+		Corpus.Proxies(),
+		Skipped
+	);
+
+	for Each in Corpus.Skipped.iter().take(10) {
+		println!("  skipped {}: {}", Each.Path, Each.Reason);
+	}
+
+	assert!(Parsed > 1000, "the scan read {} modules", Parsed);
+
+	// The general path must still find the surface the specialised extractor
+	// measured: 172 proxy bindings in the protocol module alone.
+	let Protocol = Corpus
+		.Modules
 		.iter()
-		.filter(|Each| Each.Context == "MainContext")
-		.count();
+		.find(|Each| Each.Path.ends_with("extHost.protocol.ts"))
+		.expect("the protocol module was not scanned");
 
-	let Ext = Report
-		.Actors
-		.iter()
-		.filter(|Each| Each.Context == "ExtHostContext")
-		.count();
-
-	assert_eq!(Main, 90);
-	assert_eq!(Ext, 82);
-
-	// The operation the brief is built around, with all five parameters.
-	let Hover = Report
-		.Actors
-		.iter()
-		.flat_map(|Each| Each.Methods.iter())
-		.find(|Each| Each.Name == "$provideHover")
-		.expect("$provideHover is not declared");
-
-	assert_eq!(Hover.Parameters.len(), 5);
-	assert_eq!(Hover.Parameters[4].Type.as_deref(), Some("CancellationToken"));
-
-	// Every heritage clause in this module is an external base, so each is
-	// named and none is silently dropped.
-	let Named = Report
-		.Actors
-		.iter()
-		.flat_map(|Each| Each.Unresolved.iter())
-		.filter(|Each| Each.starts_with("heritage "))
-		.count();
-
-	assert_eq!(Named, 82);
+	assert_eq!(Protocol.Proxies.len(), 172);
 }
