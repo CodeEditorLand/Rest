@@ -14,12 +14,8 @@ chrono = { workspace = true }
 clap = { workspace = true, features = ["derive"] }
 dashmap = { workspace = true }
 futures = { workspace = true }
-git2 = { workspace = true }
 globset = { workspace = true }
-itertools = { workspace = true }
 notify = { workspace = true }
-num_cpus = { workspace = true }
-par-core = { workspace = true, features = ["rayon"] }
 rayon = { version = "1.12.0" }
 regex = { workspace = true }
 serde = { workspace = true }
