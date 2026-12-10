@@ -342,7 +342,7 @@ fn ANameDeclaredTwiceIsRefused() {
 }
 
 #[test]
-fn TreeReportsModulesAndSkipsEveryFileItDidNotRead() {
+fn TreeSkipsFailedModulesAndOnlyCountsNonSourceFiles() {
 	let Root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("Oracle-Tree");
 
 	match std::fs::remove_dir_all(&Root) {
@@ -365,24 +365,60 @@ fn TreeReportsModulesAndSkipsEveryFileItDidNotRead() {
 	std::fs::write(Root.join("view.vue"), "<template></template>\n")
 		.expect("unsupported module");
 
-	let Corpus =
-		Oracle::Tree(&Root, "0123456789012345678901234567890123456789");
+	let Corpus = Oracle::Tree(&Oracle::Working {
+		Root:Root.clone(),
+
+		Label:"0123456789012345678901234567890123456789".to_string(),
+	});
 
 	assert_eq!(Corpus.Modules.len(), 1);
 	assert_eq!(Corpus.Modules[0].Path, "good.ts");
 	assert_eq!(Corpus.Declarations(), 1);
 	assert_eq!(Corpus.Proxies(), 0);
 
-	assert_eq!(Corpus.Skipped.len(), 2);
+	// A module that failed to parse is a skip; a file that is not source at all
+	// is only counted, so the skip list keeps meaning "these could not be
+	// read".
+	assert_eq!(Corpus.Skipped.len(), 1);
 
-	let Skipped:Vec<&str> =
-		Corpus.Skipped.iter().map(|Each| Each.Path.as_str()).collect();
+	assert_eq!(Corpus.Skipped[0].Path, "broken.ts");
 
-	assert!(Skipped.contains(&"broken.ts"));
-	assert!(Skipped.contains(&"view.vue"));
+	assert!(!Corpus.Skipped[0].Reason.is_empty());
 
-	// Every skip carries a reason, so an omission is never silent.
-	assert!(Corpus.Skipped.iter().all(|Each| !Each.Reason.is_empty()));
+	assert_eq!(Corpus.Ignored.get("vue"), Some(&1));
+}
+
+#[test]
+fn WorkingPathsAreSortedSoACorpusIsDeterministic() {
+	let Root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("Oracle-Sorted");
+
+	match std::fs::remove_dir_all(&Root) {
+		Ok(_) => {},
+
+		Err(_) => {},
+	}
+
+	std::fs::create_dir_all(&Root).expect("fixture root");
+
+	for Each in ["c.ts", "a.ts", "b.ts"] {
+		std::fs::write(
+			Root.join(Each),
+			"export interface X { run(): void; }\n",
+		)
+		.expect(Each);
+	}
+
+	let Holder =
+		Oracle::Working { Root:Root.clone(), Label:"sorted".to_string() };
+
+	// Traversal order is not a canonical identity: the paths must not depend on
+	// the order the filesystem happens to return them in.
+	let Paths = Oracle::Source::Paths(&Holder).expect("paths");
+
+	assert_eq!(
+		Paths,
+		vec!["a.ts".to_string(), "b.ts".to_string(), "c.ts".to_string()]
+	);
 }
 
 /// Runs the whole pinned checkout. Ignored by default: it reads thousands of
@@ -404,20 +440,31 @@ fn TheWholePinnedCheckoutIsScanned() {
 		},
 	}
 
-	let Corpus =
-		Oracle::Tree(&Root, "ae1b7c7c0623bca7060a32be5702ef7a99716391");
+	// The label is a claim about the working tree, not a verified pin: `Tree`
+	// observes whatever the source hands it. A Git-backed source is what turns
+	// the revision into a fact.
+	let Corpus = Oracle::Tree(&Oracle::Working {
+		Root:Root.clone(),
+
+		Label:"ae1b7c7c0623bca7060a32be5702ef7a99716391".to_string(),
+	});
 
 	let Parsed:usize = Corpus.Modules.len();
 
 	let Skipped:usize = Corpus.Skipped.len();
 
 	println!(
-		"modules={} declarations={} proxies={} skipped={}",
+		"modules={} declarations={} proxies={} skipped={} ignored={}",
 		Parsed,
 		Corpus.Declarations(),
 		Corpus.Proxies(),
-		Skipped
+		Skipped,
+		Corpus.Ignored.values().sum::<usize>()
 	);
+
+	for Each in &Corpus.Ignored {
+		println!("  ignored .{}: {}", Each.0, Each.1);
+	}
 
 	for Each in Corpus.Skipped.iter().take(10) {
 		println!("  skipped {}: {}", Each.Path, Each.Reason);

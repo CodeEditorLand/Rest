@@ -56,7 +56,10 @@
 //! declaration surface, not reachability: a declared operation that is never
 //! called is still declared.
 
-use std::path::Path;
+use std::{
+	collections::BTreeMap,
+	path::{Path, PathBuf},
+};
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -285,13 +288,19 @@ pub struct Skip {
 /// Every module a corpus scan reported, and every file it did not.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Corpus {
-	pub Root:String,
+	/// Where the bytes came from, as the source names itself.
+	pub Origin:String,
 
 	pub Revision:String,
 
 	pub Modules:Vec<Report>,
 
 	pub Skipped:Vec<Skip>,
+
+	/// Files that are not source at all, counted by extension. A `.json` is
+	/// not a module that failed; keeping it out of `Skipped` is what lets that
+	/// list mean "these modules could not be read".
+	pub Ignored:BTreeMap<String, usize>,
 
 	pub Demands:Vec<String>,
 }
@@ -566,80 +575,161 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 	Ok(Report)
 }
 
-/// Read every source file under a root.
-pub fn Tree(Root:&Path, Revision:&str) -> Corpus {
-	let mut Out = Corpus {
-		Root:Root.display().to_string(),
+/// Where a corpus's bytes come from.
+///
+/// Oracle observes; the source acquires. Keeping the two apart is what makes a
+/// revision in the evidence mean anything: a source that reads a working tree
+/// cannot honestly claim a commit, and a source that reads a commit cannot see
+/// an uncommitted edit. `Fn` takes text and never asks where it came from.
+pub trait Source {
+	/// The revision every path and every byte in this source belongs to.
+	fn Revision(&self) -> &str;
 
-		Revision:Revision.to_string(),
+	/// Where the bytes came from, as this source names itself.
+	fn Origin(&self) -> String;
+
+	/// Every module path this source exposes, sorted.
+	///
+	/// Sorted, because directory traversal order is not a canonical identity: a
+	/// corpus that varied with the filesystem would make a record's position
+	/// depend on the machine that produced it.
+	fn Paths(&self) -> Result<Vec<String>, String>;
+
+	/// The exact bytes at one path.
+	fn Read(&self, Path:&str) -> Result<String, String>;
+}
+
+/// A working tree, labelled with a revision the caller asserts.
+///
+/// The label is a claim, not a proof: it is truthful only when the tree is
+/// checked out at that revision with no uncommitted edits. A caller that needs
+/// the pin to be a fact acquires the bytes from Git and supplies its own
+/// `Source`; this type exists so a developer scan can still be labelled.
+pub struct Working {
+	pub Root:PathBuf,
+
+	pub Label:String,
+}
+
+impl Source for Working {
+	fn Revision(&self) -> &str { &self.Label }
+
+	fn Origin(&self) -> String { self.Root.display().to_string() }
+
+	fn Paths(&self) -> Result<Vec<String>, String> {
+		let mut Out:Vec<String> = Vec::new();
+
+		let Walk = WalkDir::new(&self.Root).into_iter().filter_entry(|Each| {
+			match Each.file_type().is_dir() {
+				true => {
+					match Each.file_name().to_str() {
+						Some(Name) => !Pruned.contains(&Name),
+
+						None => true,
+					}
+				},
+
+				false => true,
+			}
+		});
+
+		for Each in Walk {
+			let Entry = match Each {
+				Ok(It) => It,
+
+				Err(Cause) => {
+					return Err(Cause.to_string());
+				},
+			};
+
+			match Entry.file_type().is_file() {
+				true => {},
+
+				false => {
+					continue;
+				},
+			}
+
+			let Relative = match Entry.path().strip_prefix(&self.Root) {
+				Ok(It) => It.display().to_string().replace('\\', "/"),
+
+				Err(_) => Entry.path().display().to_string(),
+			};
+
+			Out.push(Relative);
+		}
+
+		Out.sort();
+
+		Ok(Out)
+	}
+
+	fn Read(&self, Path:&str) -> Result<String, String> {
+		match std::fs::read_to_string(self.Root.join(Path)) {
+			Ok(It) => Ok(It),
+
+			Err(Cause) => Err(Cause.to_string()),
+		}
+	}
+}
+
+/// Read every module a source exposes.
+pub fn Tree(Source:&dyn Source) -> Corpus {
+	let mut Out = Corpus {
+		Origin:Source.Origin(),
+
+		Revision:Source.Revision().to_string(),
 
 		Modules:Vec::new(),
 
 		Skipped:Vec::new(),
 
+		Ignored:BTreeMap::new(),
+
 		Demands:Vec::new(),
 	};
 
-	let Walk = WalkDir::new(Root).into_iter().filter_entry(|Each| {
-		match Each.file_type().is_dir() {
-			true => {
-				match Each.file_name().to_str() {
-					Some(Name) => !Pruned.contains(&Name),
+	let Paths = match Source.Paths() {
+		Ok(It) => It,
 
-					None => true,
-				}
-			},
+		Err(Cause) => {
+			Out.Skipped.push(Skip { Path:Out.Origin.clone(), Reason:Cause });
 
-			false => true,
-		}
-	});
+			return Out;
+		},
+	};
 
-	for Each in Walk {
-		let Entry = match Each {
-			Ok(It) => It,
+	for Relative in Paths {
+		// A file this scanner has no language for is counted, not skipped: it
+		// never was a module, and listing every `.json` in `Skipped` would bury
+		// the modules that genuinely failed to parse.
+		match LanguageOf(&Relative) {
+			Ok(_) => {},
 
-			Err(Cause) => {
-				Out.Skipped.push(Skip {
-					Path:Root.display().to_string(),
+			Err(_) => {
+				let Extension = Path::new(&Relative)
+					.extension()
+					.and_then(|Each| Each.to_str())
+					.unwrap_or("")
+					.to_ascii_lowercase();
 
-					Reason:Cause.to_string(),
-				});
+				*Out.Ignored.entry(Extension).or_insert(0) += 1;
 
-				continue;
-			},
-		};
-
-		match Entry.file_type().is_file() {
-			true => {},
-
-			false => {
 				continue;
 			},
 		}
 
-		let File = Entry.path();
-
-		let Relative = match File.strip_prefix(Root) {
-			Ok(It) => It.display().to_string().replace('\\', "/"),
-
-			Err(_) => File.display().to_string(),
-		};
-
-		let Text = match std::fs::read_to_string(File) {
+		let Text = match Source.Read(&Relative) {
 			Ok(It) => It,
 
 			Err(Cause) => {
-				Out.Skipped.push(Skip {
-					Path:Relative,
-
-					Reason:Cause.to_string(),
-				});
+				Out.Skipped.push(Skip { Path:Relative, Reason:Cause });
 
 				continue;
 			},
 		};
 
-		match Fn(&Text, &Relative, Revision) {
+		match Fn(&Text, &Relative, Source.Revision()) {
 			Ok(It) => Out.Modules.push(It),
 
 			Err(Cause) => {
