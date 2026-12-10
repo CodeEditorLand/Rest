@@ -18,6 +18,21 @@
 //!   compared in the output text.
 //! - A non-boolean default that gets overwritten: it must be an error.
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match,
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark
+)]
+
 use Library::Configure;
 
 /// A registration shaped like `editorOptions.js`.

@@ -18,6 +18,21 @@
 //! - A silent partial pass: the unresolved count is reported in the failure
 //!   message, so a gap names its cause.
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match,
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark
+)]
+
 use std::{collections::BTreeSet, path::PathBuf};
 
 use Library::Prerequisite::ExtensionPoint;

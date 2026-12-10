@@ -37,6 +37,9 @@ tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
 Common = { workspace = true }
 
+[dev-dependencies]
+tempfile = { workspace = true }
+
 [features]
 default = []
 

@@ -16,6 +16,21 @@
 //! - An assertion on the marker alone: the rewritten paths are read back.
 //! - A second run that is merely "not an error": it must be `Unchanged`.
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match,
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark
+)]
+
 use Library::Replace;
 
 /// One rule.

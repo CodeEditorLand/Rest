@@ -19,6 +19,21 @@
 //! - A second run that "does not fail": it must write nothing and leave the
 //!   tree byte-identical.
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match,
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark
+)]
+
 use std::path::{Path, PathBuf};
 
 use Library::{Apply, Substitute};
