@@ -144,7 +144,7 @@ pub mod Write;
 
 // What Rest announces to the store, and how it asks. It needs nothing: the pinned
 // upstream source is an input, not an artefact some other Element publishes.
-Store::Notice! {
+StoreNotice::Notice! {
 	Element: "Rest",
 	Needs: [],
 }
