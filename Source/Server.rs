@@ -72,6 +72,17 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	Compiler::Run::Fn(Options, true).await?;
 
+	let Packages = Dependencies(&format!("{}/out", Root))?;
+
+	println!(
+		"dependencies	{} runtime package(s) referenced by the tree",
+		Packages.len()
+	);
+
+	for (Name, Version) in &Packages {
+		println!("	{}@{}", Name, Version);
+	}
+
 	let Assets = Carry(&format!("{}/src", Dependency), &format!("{}/out", Root))?;
 
 	let Stripped = Strip(&format!("{}/out", Root))?;
@@ -84,6 +95,55 @@ pub async fn Fn() -> anyhow::Result<()> {
 	);
 
 	Artifact::Server::Fn()
+}
+
+/// The runtime packages the compiled tree actually references.
+///
+/// The set is derived, not maintained: it is the intersection of what the
+/// dependency's own `package.json` declares and what the compiled modules
+/// mention as a specifier. The hand-list this replaces (`DefaultPackages` in
+/// `Plugin/Copy/Copy/Node/Modules.ts`) was eleven names kept in step by hand,
+/// which is why the build failed the moment one of them was not installed.
+fn Dependencies(Out:&str) -> anyhow::Result<Vec<(String, String)>> {
+	let Manifest = std::fs::read_to_string(format!("{}/package.json", Dependency))?;
+
+	let Parsed:serde_json::Value = serde_json::from_str(&Manifest)?;
+
+	let Declared = Parsed
+		.get("dependencies")
+		.and_then(|Each| Each.as_object())
+		.ok_or_else(|| anyhow::anyhow!("no `dependencies` in {}/package.json", Dependency))?;
+
+	let mut Referenced:std::collections::BTreeMap<String, String> = Default::default();
+
+	for Each in walkdir::WalkDir::new(format!("{}/vs", Out)) {
+		let Entry = match Each {
+			Ok(Each) => Each,
+
+			Err(_) => continue,
+		};
+
+		if !Entry.file_type().is_file()
+			|| Entry.path().extension().map_or(true, |Each| Each != "js")
+		{
+			continue;
+		}
+
+		let Text = std::fs::read_to_string(Entry.path())?;
+
+		for (Name, Version) in Declared {
+			let Quoted = format!("\"{}\"", Name);
+
+			if Text.contains(&Quoted) {
+				Referenced.insert(
+					Name.clone(),
+					Version.as_str().unwrap_or_default().to_string(),
+				);
+			}
+		}
+	}
+
+	Ok(Referenced.into_iter().collect())
 }
 
 /// Copy every non-code file from the source tree into the output tree.
