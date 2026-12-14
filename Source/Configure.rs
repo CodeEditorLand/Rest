@@ -258,3 +258,148 @@ pub fn Selected(
 
 	Flip(Text, Selection.Property)
 }
+
+/// The marker the terminal-configuration module carries.
+pub const TerminalMarker:&str = "/* [Land] gpuAcceleration default */";
+
+/// The setting whose default is flipped.
+pub const TerminalProperty:&str = "terminal.integrated.gpuAcceleration";
+
+/// Flip one schema default, selecting the property by its id string.
+///
+/// The default is looked for **inside** the property whose id matches, found by
+/// walking the syntax tree: the property is an object key, its `default` is a
+/// sibling member of the same object, and the value is a string literal. The
+/// previous implementation searched the source text for `'<id>'` and then for
+/// `default: '<from>'` after it, which patches nothing - and reports success -
+/// the moment the formatting differs, and can match the id inside a comment.
+///
+/// The answer is `Absent` when the property or its default is not there: a
+/// registration that moved is a fact, not a silent skip.
+pub fn Default(
+	Text:&str,
+
+	Property:&str,
+
+	From:&str,
+
+	To:&str,
+
+	Stamp:&str,
+) -> Result<Option<String>, Vec<String>> {
+	match Text.contains(Stamp) {
+		true => {
+			return Ok(None);
+		},
+
+		false => {},
+	}
+
+	let Allocator = Allocator::default();
+
+	let Parsed = Parser::new(&Allocator, Text, SourceType::ts()).parse();
+
+	let Errors:Vec<String> = Parsed
+		.diagnostics
+		.iter()
+		.map(|Each| Each.to_string())
+		.collect();
+
+	match Errors.is_empty() {
+		true => {},
+
+		false => {
+			return Err(Errors);
+		},
+	}
+
+	let mut Finder = Finder {
+		Property,
+
+		From,
+
+		Inside:false,
+
+		Hit:None,
+	};
+
+	Finder.visit_program(&Parsed.program);
+
+	let (Start, End) = match Finder.Hit {
+		Some(Each) => Each,
+
+		None => {
+			return Ok(None);
+		},
+	};
+
+	let Replacement = format!("'{}'", To);
+
+	match Patch::Fn(
+		Text,
+		&[Patch::Edit {
+			Start:Start as usize,
+
+			End:End as usize,
+
+			Expected:Text[Start as usize..End as usize].to_string(),
+
+			Replacement,
+		}],
+	) {
+		Ok(Each) => Ok(Some(format!("{}\n{}", Stamp, Each))),
+
+		Err(Cause) => Err(vec![format!("{:?}", Cause)]),
+	}
+}
+
+/// Finds the `default` literal inside the property whose id matches.
+struct Finder<'a> {
+	Property:&'a str,
+
+	From:&'a str,
+
+	Inside:bool,
+
+	Hit:Option<(u32, u32)>,
+}
+
+impl<'a> Visit<'a> for Finder<'_> {
+	fn visit_object_property(&mut self, It:&ObjectProperty<'a>) {
+		if !self.Inside {
+			let Matches = match &It.key {
+				PropertyKey::StringLiteral(Each) => {
+					Each.value.as_str() == Some(self.Property)
+				},
+
+				_ => false,
+			};
+
+			if Matches {
+				self.Inside = true;
+
+				walk::walk_object_property(self, It);
+
+				self.Inside = false;
+
+				return;
+			}
+		} else {
+			let Named = match &It.key {
+				PropertyKey::StaticIdentifier(Each) => Each.name.as_str() == "default",
+
+				_ => false,
+			};
+
+			if Named {
+				if let Expression::StringLiteral(Each) = &It.value {
+					if Each.value.as_str() == Some(self.From) {
+						self.Hit = Some((Each.span.start, Each.span.end));
+					}
+				}
+			}
+		}
+
+		walk::walk_object_property(self, It);
+	}
+}
