@@ -11,7 +11,7 @@
 //!   failure, so the loop is the one place that decides how they are reported.
 
 use crate::{
-	Compiler::{Run, Run::Failure::Enum as Failure},
+	Compiler::{Run, Run::Failure},
 	Configuration,
 };
 use super::Rebuild;
@@ -24,7 +24,7 @@ impl Rebuild::Trait for Struct {
 		&self,
 
 		Options:Configuration::Compile::Struct,
-	) -> Result<(), Failure> {
+	) -> Result<(), Failure::Enum> {
 		// The per-file diagnostics come back in the failure, so the loop is
 		// the one place that decides how they are reported.
 		Run::Attempt(Options, false, |_| {}).await

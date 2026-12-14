@@ -30,7 +30,7 @@ use std::path::Path;
 
 use anyhow::{Context, Result};
 
-use crate::Artifact::{Candidate, Fn as PlaceOne, Outcome};
+use crate::Artifact::{self, Candidate, Outcome};
 
 /// Realise every candidate the config declares, in order.
 pub fn Fn(Path:&Path) -> Result<()> {
@@ -54,7 +54,7 @@ pub fn Fn(Path:&Path) -> Result<()> {
 	let mut Failed = 0usize;
 
 	for Each in &Declared {
-		match PlaceOne(std::slice::from_ref(Each)) {
+		match Artifact::Fn(std::slice::from_ref(Each)) {
 			Outcome::Published(One) => {
 				Placed += 1;
 

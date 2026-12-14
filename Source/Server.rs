@@ -39,7 +39,7 @@ use lightningcss::values::url::Url as CssUrl;
 use lightningcss::visit_types;
 use lightningcss::visitor::{Visit, VisitTypes, Visitor};
 
-use crate::{Artifact, Compiler, Configuration::Compile::Struct as Compile, Extensions, Layout};
+use crate::{Artifact, Compiler, Configuration, Extensions, Layout};
 
 /// The capability this build realises: `Server` (node serves it) or `Static`
 /// (the shell serves it). Unknown values are refused, not defaulted.
@@ -108,7 +108,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 		std::fs::remove_dir_all(Layout::Target::Const)?;
 	}
 
-	let Options = Compile {
+	let Options = Configuration::Compile::Struct {
 		Entry: vec![vec![format!(
 			"{}/{}",
 			Layout::Dependency::Const,

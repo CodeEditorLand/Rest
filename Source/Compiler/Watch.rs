@@ -41,7 +41,7 @@ use std::{
 use tokio::sync::{Notify, mpsc};
 
 use crate::{
-	Compiler::{Run, Run::Failure::Enum as Failure},
+	Compiler::{Run, Run::Failure},
 	Configuration,
 };
 
@@ -93,10 +93,7 @@ mod Test {
 	use tokio::{sync::Notify, time::timeout};
 
 	use super::{Actual, Delivery, Loop, Rebuild};
-	use crate::Compiler::Run::{
-		Diagnostic::Struct as Diagnostic,
-		Failure::Enum as Failure,
-	};
+	use crate::Compiler::Run::{Diagnostic, Failure};
 
 	/// A change event of no particular kind: the loop ignores it, so a probe
 	/// built on it measures delivery and nothing else.
@@ -141,7 +138,7 @@ mod Test {
 			&self,
 
 			Options:crate::Configuration::Compile::Struct,
-		) -> Result<(), Failure> {
+		) -> Result<(), Failure::Enum> {
 			let File = Options
 				.Entry
 				.first()
@@ -151,7 +148,7 @@ mod Test {
 
 			self.Seen.lock().unwrap().push(File.clone());
 
-			Err(Failure::Diagnostic(vec![Diagnostic {
+			Err(Failure::Enum::Diagnostic(vec![Diagnostic::Struct {
 				File,
 
 				Cause:"Unexpected token.".to_string(),
@@ -169,8 +166,8 @@ mod Test {
 			&self,
 
 			_Options:crate::Configuration::Compile::Struct,
-		) -> Result<(), Failure> {
-			Err(Failure::Pipeline(anyhow::anyhow!(
+		) -> Result<(), Failure::Enum> {
+			Err(Failure::Enum::Pipeline(anyhow::anyhow!(
 				"No compilation root was selected."
 			)))
 		}

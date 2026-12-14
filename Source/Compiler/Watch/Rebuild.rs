@@ -17,7 +17,7 @@
 //! - A blocking build: the method returns a `Send` future, so the loop awaits
 //!   it rather than blocking the runtime.
 
-use crate::{Compiler::Run::Failure::Enum as Failure, Configuration};
+use crate::{Compiler::Run::Failure, Configuration};
 
 /// One rebuild of one changed file.
 ///
@@ -33,5 +33,5 @@ pub trait Trait: Sync {
 		&self,
 
 		Options:Configuration::Compile::Struct,
-	) -> impl std::future::Future<Output = Result<(), Failure>> + Send;
+	) -> impl std::future::Future<Output = Result<(), Failure::Enum>> + Send;
 }

@@ -10,7 +10,7 @@
 //! - A collapsed distinction: the two cases are separate variants, so a caller
 //!   cannot discard the difference by ignoring an `anyhow::Error`.
 
-use crate::Compiler::Run::Diagnostic::Struct as Diagnostic;
+use crate::Compiler::Run::Diagnostic;
 
 /// Why a build produced no output for at least one file.
 ///
@@ -24,7 +24,7 @@ use crate::Compiler::Run::Diagnostic::Struct as Diagnostic;
 #[derive(Debug)]
 pub enum Enum {
 	/// Files did not build, one diagnostic each; the run continued.
-	Diagnostic(Vec<Diagnostic>),
+	Diagnostic(Vec<Diagnostic::Struct>),
 
 	/// The build could not run: there was no root, so nothing was attempted.
 	Pipeline(anyhow::Error),

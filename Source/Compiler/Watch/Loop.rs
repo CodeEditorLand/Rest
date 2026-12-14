@@ -18,7 +18,7 @@ use std::sync::Arc;
 
 use tokio::sync::{Notify, mpsc};
 
-use crate::{Compiler::Run::Failure::Enum as Failure, Configuration};
+use crate::{Compiler::Run::Failure, Configuration};
 use super::Rebuild;
 
 /// The watch loop: one rebuild per write, until the consumer is gone or the
@@ -77,7 +77,7 @@ pub(crate) async fn Fn<Build:Rebuild::Trait>(
 												// the user is waiting for this
 												// answer, so it is reported and
 												// the loop keeps listening.
-												Err(Failure::Diagnostic(
+												Err(Failure::Enum::Diagnostic(
 													All,
 												)) => {
 													for Each in All {
@@ -93,7 +93,7 @@ pub(crate) async fn Fn<Build:Rebuild::Trait>(
 												// the same way, so it is
 												// reported once and the loop
 												// ends instead of repeating it.
-												Err(Failure::Pipeline(
+												Err(Failure::Enum::Pipeline(
 													Cause,
 												)) => {
 													tracing::error!(

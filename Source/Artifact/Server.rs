@@ -33,7 +33,7 @@
 
 use anyhow::Result;
 
-use crate::Artifact::{Candidate, Fn as PlaceOne, Outcome};
+use crate::Artifact::{self, Candidate, Outcome};
 use crate::Layout;
 
 /// Extensions this product does not ship, read from the `BuiltIn` family.
@@ -61,7 +61,7 @@ pub fn Fn() -> Result<()> {
 	let mut Failed = 0usize;
 
 	for Each in &Candidates {
-		match PlaceOne(std::slice::from_ref(Each)) {
+		match Artifact::Fn(std::slice::from_ref(Each)) {
 			Outcome::Published(One) => {
 				Placed += 1;
 
