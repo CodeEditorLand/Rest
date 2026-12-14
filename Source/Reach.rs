@@ -170,8 +170,8 @@ fn Specifiers(Text:&str, File:&Path) -> Vec<String> {
 				}
 			},
 
-			Statement::ExportNamedDeclaration(Each) => {
-				if let Some(Each) = Each.source.as_ref().and_then(|Each| Each.value.as_str()) {
+			Statement::ExportFromDeclaration(Each) => {
+				if let Some(Each) = Each.source.value.as_str() {
 					Out.push(Each.to_string());
 				}
 			},
@@ -184,6 +184,30 @@ fn Specifiers(Text:&str, File:&Path) -> Vec<String> {
 
 			_ => {},
 		}
+	}
+
+	// Dynamic `import()` is an expression, not a statement, so the top-level
+	// walk above cannot see it - and VS Code loads several contributions that
+	// way. Without these the reachable set is a lower bound and every "this is
+	// prunable" conclusion is unsafe. The specifier is read from the source
+	// text because the literal is what a bundler would follow anyway; a
+	// computed specifier is unresolvable for us and for Rollup alike.
+	let mut At = 0usize;
+
+	while let Some(Position) = Text[At..].find("import(") {
+		let Start = At + Position + "import(".len();
+
+		let Rest = Text[Start..].trim_start();
+
+		if let Some(Quote) = Rest.chars().next() {
+			if Quote == '"' || Quote == '\'' {
+				if let Some(End) = Rest[1..].find(Quote) {
+					Out.push(Rest[1..1 + End].to_string());
+				}
+			}
+		}
+
+		At = Start;
 	}
 
 	Out
