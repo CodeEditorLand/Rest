@@ -37,7 +37,7 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 	// candidate set and realises it, so it returns before the compile/watch
 	// branch rather than joining their shared options.
 	if Matches.subcommand_matches("reach").is_some() {
-		return crate::Reach::Fn();
+		return crate::Reach::Fn(&crate::Layout::Default::Fn());
 	}
 
 	if Matches.subcommand_matches("server").is_some() {
@@ -51,7 +51,7 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 		return match Artifact.get_one::<String>("config") {
 			Some(Config) => crate::Artifact::Place::Fn(std::path::Path::new(Config)),
 
-			None => crate::Artifact::Server::Fn(),
+			None => crate::Artifact::Server::Fn(&crate::Layout::Default::Fn()),
 		};
 	}
 

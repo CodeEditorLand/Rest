@@ -117,8 +117,8 @@ pub fn Reachable(Base:&Path, Roots:&[&str]) -> (BTreeSet<PathBuf>, usize) {
 /// "this file does not ship", which is a second, hand-maintained answer to a
 /// question the graph can answer; it also drifts (measured 2026-12-14: the
 /// `BuiltIn` family and the placement's own list disagreed in both directions).
-pub fn Cost(Feature:&[&str]) -> Result<()> {
-	let Base = Path::new(Layout::Target::Const).join(Layout::Out::Const);
+pub fn Cost(Feature:&[&str], Paths:&Layout::Struct) -> Result<()> {
+	let Base = Path::new(Paths.Target).join(Paths.Out);
 
 	let (All, _) = Reachable(Base, Entries);
 
@@ -149,8 +149,8 @@ pub fn Cost(Feature:&[&str]) -> Result<()> {
 }
 
 /// Report how much of the tree the entries reach.
-pub fn Fn() -> Result<()> {
-	let Base = Path::new(Layout::Target::Const).join(Layout::Out::Const);
+pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
+	let Base = Path::new(Paths.Target).join(Paths.Out);
 
 	let (Seen, Unresolved) = Reachable(Base, Entries);
 

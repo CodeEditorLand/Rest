@@ -51,8 +51,8 @@ fn Excluded() -> Vec<String> {
 }
 
 /// Realise the server tree's placements, in order.
-pub fn Fn() -> Result<()> {
-	let Candidates = Candidates();
+pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
+	let Candidates = Candidates(Paths);
 
 	let mut Placed = 0usize;
 
@@ -111,7 +111,7 @@ pub fn Fn() -> Result<()> {
 /// Every source is tracked source in the dependency - the authority upstream
 /// itself reads - so none of this depends on the dependency having been built
 /// first, and none of it reads a sibling Element.
-fn Candidates() -> Vec<Candidate> {
+fn Candidates(Paths:&Layout::Struct) -> Vec<Candidate> {
 	// The font's location depends on how the workspace is hoisted: pnpm with
 	// `hoist=true` (this repo's `.npmrc`) puts a package at the workspace root,
 	// while an unhoisted install puts it in Output's own `node_modules`. Both
@@ -137,9 +137,9 @@ fn Candidates() -> Vec<Candidate> {
 		// Compiling `extensions/*/src` is Rest's job - they are TypeScript -
 		// and it is not implemented.
 		Candidate {
-			From: format!("{}/{}", Layout::Dependency::Const, Layout::Extension::Const),
+			From: format!("{}/{}", Paths.Dependency, Paths.Extension),
 
-			To: format!("{}/{}", Layout::Target::Const, Layout::Extension::Const),
+			To: format!("{}/{}", Paths.Target, Paths.Extension),
 
 			Recursive: true,
 
@@ -154,9 +154,9 @@ fn Candidates() -> Vec<Candidate> {
 		// placeholders unsubstituted, so the fallback branch is the one that
 		// runs.
 		Candidate {
-			From: format!("{}/product.json", Layout::Dependency::Const),
+			From: format!("{}/product.json", Paths.Dependency),
 
-			To: format!("{}/product.json", Layout::Target::Const),
+			To: format!("{}/product.json", Paths.Target),
 
 			Recursive: false,
 
@@ -166,9 +166,9 @@ fn Candidates() -> Vec<Candidate> {
 		},
 
 		Candidate {
-			From: format!("{}/package.json", Layout::Dependency::Const),
+			From: format!("{}/package.json", Paths.Dependency),
 
-			To: format!("{}/package.json", Layout::Target::Const),
+			To: format!("{}/package.json", Paths.Target),
 
 			Recursive: false,
 
@@ -181,9 +181,9 @@ fn Candidates() -> Vec<Candidate> {
 		// references at `/static/resources/server/...`. They live at the
 		// dependency's root, not in `src`, so no compile produces them.
 		Candidate {
-			From: format!("{}/resources/server", Layout::Dependency::Const),
+			From: format!("{}/resources/server", Paths.Dependency),
 
-			To: format!("{}/resources/server", Layout::Target::Const),
+			To: format!("{}/resources/server", Paths.Target),
 
 			Recursive: true,
 
@@ -203,8 +203,8 @@ fn Candidates() -> Vec<Candidate> {
 
 			To: format!(
 				"{}/{}/vs/base/browser/ui/codicons/codicon/codicon.ttf",
-				Layout::Target::Const,
-				Layout::Out::Const
+				Paths.Target,
+				Paths.Out
 			),
 
 			Recursive: false,
@@ -224,7 +224,7 @@ fn Candidates() -> Vec<Candidate> {
 		Candidate {
 			From: "data:text/javascript,globalThis._VSCODE_FILE_ROOT = import.meta.dirname + \"/out\"; await import(\"./out/server-main.js\");".to_string(),
 
-			To: format!("{}/serve.js", Layout::Target::Const),
+			To: format!("{}/serve.js", Paths.Target),
 
 			Recursive: false,
 

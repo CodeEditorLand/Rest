@@ -53,14 +53,14 @@ struct Found {
 }
 
 /// Derive and write the extension manifest for the tree this build produced.
-pub fn Fn() -> Result<()> {
-	let mut Roots:Vec<PathBuf> = vec![Path::new(Layout::Target::Const).join(Layout::Extension::Const)];
+pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
+	let mut Roots:Vec<PathBuf> = vec![Path::new(Paths.Target).join(Paths.Extension)];
 
 	// The user's own extension roots, in the order the consumer used: a
 	// built-in id wins over a user-installed one of the same id.
 	if let Some(Home) = std::env::var_os("HOME") {
 		for Each in [".land", ".fiddee", ".vscode"] {
-			Roots.push(Path::new(&Home).join(Each).join(Layout::Extension::Const));
+			Roots.push(Path::new(&Home).join(Each).join(Paths.Extension));
 		}
 	}
 
@@ -95,7 +95,7 @@ pub fn Fn() -> Result<()> {
 		"extensions": Extensions,
 	});
 
-	let Destination = Path::new(Layout::Target::Const).join("extensions.manifest.json");
+	let Destination = Path::new(Paths.Target).join("extensions.manifest.json");
 
 	std::fs::write(&Destination, serde_json::to_string(&Blob)?)?;
 
@@ -258,8 +258,8 @@ fn Resolve(Value:&mut Value, Nls:&Map<String, Value>) {
 ///
 /// Measured on the built tree: every extension entry was missing, so the
 /// workbench rendered and no built-in extension could activate.
-pub async fn Compile() -> Result<()> {
-	let Base = std::path::Path::new(Layout::Target::Const).join(Layout::Extension::Const);
+pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
+	let Base = std::path::Path::new(Paths.Target).join(Paths.Extension);
 
 	let mut Built = 0usize;
 

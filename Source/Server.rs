@@ -100,19 +100,21 @@ pub async fn Fn() -> anyhow::Result<()> {
 		}
 	);
 
-	if std::env::var("Clean").as_deref() == Ok("true")
-		&& std::path::Path::new(Layout::Target::Const).exists()
-	{
-		println!("clean	{}", Layout::Target::Const);
+	let Paths = Layout::Default::Fn();
 
-		std::fs::remove_dir_all(Layout::Target::Const)?;
+	if std::env::var("Clean").as_deref() == Ok("true")
+		&& std::path::Path::new(Paths.Target).exists()
+	{
+		println!("clean	{}", Paths.Target);
+
+		std::fs::remove_dir_all(Paths.Target)?;
 	}
 
 	let Options = Configuration::Compile::Struct {
 		Entry: vec![vec![format!(
 			"{}/{}",
-			Layout::Dependency::Const,
-			Layout::Source::Const
+			Paths.Dependency,
+			Paths.Source
 		)]],
 
 		Separator: std::path::MAIN_SEPARATOR,
@@ -123,7 +125,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 		Config: Default::default(),
 
-		Output: format!("{}/{}", Layout::Target::Const, Layout::Out::Const),
+		Output: format!("{}/{}", Paths.Target, Paths.Out),
 
 		// VS Code compatibility: false keeps the assignment form for class
 		// fields.
@@ -132,11 +134,11 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	Compiler::Run::Fn(Options, true).await?;
 
-	let Out = format!("{}/{}", Layout::Target::Const, Layout::Out::Const);
+	let Out = format!("{}/{}", Paths.Target, Paths.Out);
 
-	let Source = format!("{}/{}", Layout::Dependency::Const, Layout::Source::Const);
+	let Source = format!("{}/{}", Paths.Dependency, Paths.Source);
 
-	let Packages = Dependencies(&Out)?;
+	let Packages = Dependencies(&Paths, &Out)?;
 
 	println!(
 		"dependencies	{} runtime package(s) referenced by the tree",
@@ -151,22 +153,22 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let Stripped = Strip(&Out)?;
 
-	Generated()?;
+	Generated(&Paths)?;
 
 	println!(
 		"carried	{} asset(s) · stripped {} module(s) · bundle written",
 		Assets, Stripped
 	);
 
-	Artifact::Server::Fn()?;
+	Artifact::Server::Fn(&Paths)?;
 
 	// After the placements: the manifest describes the extensions that are
 	// now in the tree, so it is derived from the tree this run produced.
-	Extensions::Fn()?;
+	Extensions::Fn(&Paths)?;
 
 	// Then their entry points: 8 of 21 are per-file `out/` targets this
 	// compiler produces; the 13 bundled ones are counted, not guessed at.
-	Extensions::Compile().await
+	Extensions::Compile(&Paths).await
 }
 
 /// The runtime packages the compiled tree actually references.
@@ -176,9 +178,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 /// mention as a specifier. The hand-list this replaces (`DefaultPackages` in
 /// `Plugin/Copy/Copy/Node/Modules.ts`) was eleven names kept in step by hand,
 /// which is why the build failed the moment one of them was not installed.
-fn Dependencies(Out:&str) -> anyhow::Result<Vec<(String, String)>> {
+fn Dependencies(Paths:&Layout::Struct, Out:&str) -> anyhow::Result<Vec<(String, String)>> {
 	let Manifest =
-		std::fs::read_to_string(format!("{}/package.json", Layout::Dependency::Const))?;
+		std::fs::read_to_string(format!("{}/package.json", Paths.Dependency))?;
 
 	let Parsed:serde_json::Value = serde_json::from_str(&Manifest)?;
 
@@ -188,7 +190,7 @@ fn Dependencies(Out:&str) -> anyhow::Result<Vec<(String, String)>> {
 		.ok_or_else(|| {
 			anyhow::anyhow!(
 				"no `dependencies` in {}/package.json",
-				Layout::Dependency::Const
+				Paths.Dependency
 			)
 		})?;
 
@@ -450,8 +452,8 @@ fn Strip(Out:&str) -> anyhow::Result<usize> {
 /// unstyled. Measured on a served tree: `/oss-dev/static/out/nls.messages.js`
 /// and `/oss-dev/static/out/vs/code/browser/workbench/workbench.css` both
 /// answered 404 with `text/plain`.
-fn Generated() -> anyhow::Result<()> {
-	let Out = format!("{}/{}", Layout::Target::Const, Layout::Out::Const);
+fn Generated(Paths:&Layout::Struct) -> anyhow::Result<()> {
+	let Out = format!("{}/{}", Paths.Target, Paths.Out);
 
 	let Messages = format!("{}/nls.messages.js", Out);
 
