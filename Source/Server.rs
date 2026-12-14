@@ -149,26 +149,60 @@ pub async fn Fn() -> anyhow::Result<()> {
 		println!("	{}@{}", Name, Version);
 	}
 
+	// Each phase is timed where it runs. These run one after another on one
+	// thread, so the spans are additive - unlike the per-file compile, whose
+	// sum counts every worker at once.
+	let CarryStarted = std::time::Instant::now();
+
 	let Assets = Carry(&Source, &Out)?;
+
+	let CarrySpan = CarryStarted.elapsed();
+
+	let StripStarted = std::time::Instant::now();
 
 	let Stripped = Strip(&Out)?;
 
+	let StripSpan = StripStarted.elapsed();
+
+	let GenerateStarted = std::time::Instant::now();
+
 	Generated(&Paths)?;
+
+	let GenerateSpan = GenerateStarted.elapsed();
 
 	println!(
 		"carried	{} asset(s) · stripped {} module(s) · bundle written",
 		Assets, Stripped
 	);
 
+	let PlaceStarted = std::time::Instant::now();
+
 	Artifact::Server::Fn(&Paths)?;
+
+	let PlaceSpan = PlaceStarted.elapsed();
 
 	// After the placements: the manifest describes the extensions that are
 	// now in the tree, so it is derived from the tree this run produced.
+	let ManifestStarted = std::time::Instant::now();
+
 	Extensions::Fn(&Paths)?;
+
+	let ManifestSpan = ManifestStarted.elapsed();
 
 	// Then their entry points: 8 of 21 are per-file `out/` targets this
 	// compiler produces; the 13 bundled ones are counted, not guessed at.
-	Extensions::Compile(&Paths).await
+	let ExtensionStarted = std::time::Instant::now();
+
+	let ExtensionOutcome = Extensions::Compile(&Paths).await;
+
+	let ExtensionSpan = ExtensionStarted.elapsed();
+
+	println!(
+		"phases	carry {:?} · strip {:?} · generate {:?} · place {:?} · manifest {:?} · extensions {:?}",
+		CarrySpan, StripSpan, GenerateSpan, PlaceSpan, ManifestSpan, ExtensionSpan
+	);
+
+	ExtensionOutcome
 }
 
 /// The runtime packages the compiled tree actually references.
