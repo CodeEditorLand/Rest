@@ -1,0 +1,114 @@
+//! What the build's swap must preserve when it succeeds or is interrupted.
+//!
+//! The tree on disk is what a consumer runs, and the store's record describes the
+//! tree the last complete build produced. These assertions keep the swap honest: a
+//! successful build replaces the tree, and an interrupted one leaves the previous
+//! tree recoverable rather than half-written.
+
+use std::path::{Path, PathBuf};
+
+/// A scratch directory removed when the test ends.
+struct Fixture {
+	Root:PathBuf,
+}
+
+impl Fixture {
+	fn New(Name:&str) -> Self {
+		let Root = std::env::temp_dir().join(format!("rest-server-{Name}-{}", std::process::id()));
+
+		let _ = std::fs::remove_dir_all(&Root);
+
+		std::fs::create_dir_all(&Root).expect("root");
+
+		Self { Root }
+	}
+
+	fn At(&self, Name:&str) -> String {
+		self.Root.join(Name).display().to_string()
+	}
+}
+
+impl Drop for Fixture {
+	fn drop(&mut self) {
+		let _ = std::fs::remove_dir_all(&self.Root);
+	}
+}
+
+/// Write one file, creating its parent directories.
+fn Write(At:&Path, Body:&str) {
+	if let Some(Parent) = At.parent() {
+		std::fs::create_dir_all(Parent).expect("parent");
+	}
+
+	std::fs::write(At, Body).expect("write");
+}
+
+#[test]
+fn a_successful_swap_replaces_the_tree_and_removes_the_previous_one() {
+	let Fixture = Fixture::New("swap");
+
+	let Final = Fixture.At("tree");
+
+	let Staging = Fixture.At("tree.staging");
+
+	let Previous = Fixture.At("tree.previous");
+
+	Write(&Path::new(&Final).join("old.txt"), "old");
+
+	Write(&Path::new(&Staging).join("new.txt"), "new");
+
+	Library::Server::Swap(&Final, &Staging, &Previous).expect("swaps");
+
+	assert!(Path::new(&Final).join("new.txt").exists());
+
+	assert!(!Path::new(&Final).join("old.txt").exists());
+
+	assert!(!Path::new(&Staging).exists());
+
+	assert!(!Path::new(&Previous).exists());
+}
+
+#[test]
+fn a_first_swap_into_an_absent_tree_succeeds() {
+	let Fixture = Fixture::New("first");
+
+	let Final = Fixture.At("tree");
+
+	let Staging = Fixture.At("tree.staging");
+
+	let Previous = Fixture.At("tree.previous");
+
+	Write(&Path::new(&Staging).join("new.txt"), "new");
+
+	Library::Server::Swap(&Final, &Staging, &Previous).expect("swaps");
+
+	assert!(Path::new(&Final).join("new.txt").exists());
+
+	assert!(!Path::new(&Staging).exists());
+}
+
+#[test]
+fn an_interrupted_swap_keeps_the_previous_tree_and_recovers() {
+	let Fixture = Fixture::New("recover");
+
+	let Final = Fixture.At("tree");
+
+	let Previous = Fixture.At("tree.previous");
+
+	// The state a kill between the two renames leaves: the previous tree is under
+	// `Previous` and `Final` does not exist.
+	Write(&Path::new(&Previous).join("prev.txt"), "prev");
+
+	Library::Server::Recover(&Final, &Previous).expect("recovers");
+
+	assert!(Path::new(&Final).join("prev.txt").exists());
+
+	assert!(!Path::new(&Previous).exists());
+
+	// Calling it again is a no-op: a live tree is never overwritten by an old one.
+	Write(&Path::new(&Final).join("live.txt"), "live");
+
+	Library::Server::Recover(&Final, &Previous).expect("no-op");
+
+	assert!(Path::new(&Final).join("live.txt").exists());
+}

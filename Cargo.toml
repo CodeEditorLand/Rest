@@ -217,3 +217,7 @@ path = "Test/Receipt.rs"
 [[test]]
 name = "Realize"
 path = "Test/Realize.rs"
+
+[[test]]
+name = "Server"
+path = "Test/Server.rs"
