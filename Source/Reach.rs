@@ -48,8 +48,9 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 
-/// The derived tree, relative to the build's working directory.
-const Root:&str = "Target/Microsoft/VSCode/out";
+/// The derived tree Rest produced - its own, so the walk reads nothing that
+/// lives inside Output or Sky.
+const Root:&str = "../Rest/Target/Server/out";
 
 /// The modules a product can start from.
 const Entries:&[&str] = &[

@@ -46,7 +46,12 @@ use crate::{Artifact, Compiler, Configuration::Compile::Struct as Compile, Exten
 const Dependency:&str = "../../Dependency/Microsoft/Dependency/Editor";
 
 /// The tree the node server runs from.
-const Root:&str = "Target/Microsoft/VSCode";
+///
+/// Rest's own directory, not a sibling's: the state machine runs one way, so
+/// Rest writes what it produces here and hands it on - it never reads a tree
+/// that lives inside Output or Sky, and it never writes into one. From the
+/// build's working directory (`Element/Output`) this is `Element/Rest/Target`.
+const Root:&str = "../Rest/Target/Server";
 
 /// The fragments the compile skips.
 ///

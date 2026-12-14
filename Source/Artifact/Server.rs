@@ -39,8 +39,8 @@ use crate::Artifact::{Candidate, Fn as PlaceOne, Outcome};
 /// directory (`Element/Output`).
 const Dependency:&str = "../../Dependency/Microsoft/Dependency/Editor";
 
-/// The tree the node server runs from.
-const Root:&str = "Target/Microsoft/VSCode";
+/// The tree the node server runs from - Rest's own, never a sibling's.
+const Root:&str = "../Rest/Target/Server";
 
 /// The extensions this product does not ship, read from Rest's exclusion
 /// families rather than restated here.
