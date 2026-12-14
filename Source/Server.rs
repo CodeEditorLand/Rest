@@ -72,13 +72,150 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	Compiler::Run::Fn(Options, true).await?;
 
+	let Assets = Carry(&format!("{}/src", Dependency), &format!("{}/out", Root))?;
+
 	let Stripped = Strip(&format!("{}/out", Root))?;
 
 	Generated()?;
 
-	println!("stripped	{} module(s) with a CSS import", Stripped);
+	println!(
+		"carried	{} asset(s) · stripped {} module(s) · bundle written",
+		Assets, Stripped
+	);
 
 	Artifact::Server::Fn()
+}
+
+/// Copy every non-code file from the source tree into the output tree.
+///
+/// The compile writes `.ts` and nothing else, so without this the tree ships no
+/// stylesheets, no `codicon.ttf`, no images and no `.html` - the workbench loads
+/// and shows no icons, because the font its CSS points at does not exist. This
+/// is the asset half of the build, and it belongs to the same mutation as the
+/// compile that produces the half it complements.
+fn Carry(From:&str, To:&str) -> anyhow::Result<usize> {
+	let mut Carried = 0usize;
+
+	for Each in walkdir::WalkDir::new(From) {
+		let Entry = match Each {
+			Ok(Each) => Each,
+
+			Err(_) => continue,
+		};
+
+		if !Entry.file_type().is_file() {
+			continue;
+		}
+
+		let Relative = match Entry.path().strip_prefix(From) {
+			Ok(Each) => Each,
+
+			Err(_) => continue,
+		};
+
+		let Text = Relative.to_string_lossy();
+
+		// The compile's own exclusions, so the halves describe one set of
+		// inputs: a test fixture is not shipped just because it is a `.png`.
+		if Text.contains("node_modules") || Text.contains("/test/") || Text.ends_with(".ts") {
+			continue;
+		}
+
+		let Target = std::path::Path::new(To).join(Relative);
+
+		if let Some(Parent) = Target.parent() {
+			std::fs::create_dir_all(Parent)?;
+		}
+
+		std::fs::copy(Entry.path(), &Target)?;
+
+		Carried += 1;
+	}
+
+	Ok(Carried)
+}
+
+/// Rewrite the relative `url(...)` references in a stylesheet so they still
+/// resolve from the bundle's location.
+///
+/// A sheet at `vs/base/browser/ui/codicons/codicon/codicon.css` says
+/// `url("./codicon.ttf")`, meaning its own directory. Concatenated into
+/// `vs/code/browser/workbench/workbench.css`, that same text means a font in
+/// the workbench directory - so every icon in the product points at a file that
+/// is not there. Absolute and data URLs are left alone.
+fn Rewrite(Body:&str, Prefix:&str) -> String {
+	let mut Out = String::with_capacity(Body.len() + 64);
+
+	let mut Rest = Body;
+
+	while let Some(At) = Rest.find("url(") {
+		Out.push_str(&Rest[..At + 4]);
+
+		Rest = &Rest[At + 4..];
+
+		let End = match Rest.find(')') {
+			Some(Each) => Each,
+
+			None => {
+				Out.push_str(Rest);
+
+				return Out;
+			},
+		};
+
+		let Inner = &Rest[..End];
+
+		let Trimmed = Inner.trim().trim_matches(|Each| Each == '"' || Each == '\'');
+
+		let Absolute = Trimmed.starts_with("data:")
+			|| Trimmed.starts_with("http")
+			|| Trimmed.starts_with('/');
+
+		match Absolute {
+			true => Out.push_str(Inner),
+
+			false => Out.push_str(&format!(
+				"\"{}{}\"",
+				Prefix,
+				Trimmed.trim_start_matches("./")
+			)),
+		}
+
+		Out.push(')');
+
+		Rest = &Rest[End + 1..];
+	}
+
+	Out.push_str(Rest);
+
+	Out
+}
+
+/// The relative path from one directory to another, with a trailing slash.
+fn Prefix(From:&std::path::Path, To:&std::path::Path) -> String {
+	let A:Vec<_> = From.components().collect();
+
+	let B:Vec<_> = To.components().collect();
+
+	let Shared = A.iter().zip(B.iter()).take_while(|(X, Y)| X == Y).count();
+
+	let mut Out = String::new();
+
+	for _ in Shared..A.len() {
+		Out.push_str("../");
+	}
+
+	for Each in &B[Shared..] {
+		Out.push_str(&Each.as_os_str().to_string_lossy());
+
+		Out.push('/');
+	}
+
+	match Out.is_empty() {
+		true => "./".to_string(),
+
+		false => Out,
+	}
 }
 
 /// Rewrite the side-effect CSS imports the browser cannot load.
@@ -169,12 +306,16 @@ fn Generated() -> anyhow::Result<()> {
 
 	let mut Bundle = String::new();
 
+	let Home = std::path::Path::new(&Out).join("vs/code/browser/workbench");
+
 	for Each in &Sheets {
 		let Text = std::fs::read_to_string(Each)?;
 
+		let Directory = Each.parent().unwrap_or(std::path::Path::new("."));
+
 		Bundle.push_str(&format!("\n/* {} */\n", Each.display()));
 
-		Bundle.push_str(&Text);
+		Bundle.push_str(&Rewrite(&Text, &Prefix(&Home, Directory)));
 	}
 
 	std::fs::write(
