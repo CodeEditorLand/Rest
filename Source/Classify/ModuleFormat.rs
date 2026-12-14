@@ -9,8 +9,8 @@
 //! ## Why it exists
 //!
 //! The format was declared, never detected. `--Module` parses into
-//! `Configuration::ModuleFormat::Enum`, whose default is `CommonJS`, and that
-//! value becomes a string on the transform config for every file in the tree.
+//! `Configuration::ModuleFormat::Enum`, and one declaration reaches the
+//! transformer's `EnvOptions::module` for every file in the tree.
 //! VS Code's tree is ECMAScript modules: its `.js` files say `import` and
 //! `export`. A default that says otherwise is a claim about the source made
 //! before the source is read.

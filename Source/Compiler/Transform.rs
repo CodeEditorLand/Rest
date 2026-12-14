@@ -36,6 +36,7 @@ use oxc_transformer::{
 	DecoratorOptions,
 	EnvOptions,
 	JsxOptions,
+	Module as OxcModule,
 	JsxRuntime,
 	TransformOptions,
 	Transformer,
@@ -131,13 +132,33 @@ pub fn Fn<'a>(
 	// An unrecognised target must not become a default configuration: the
 	// emitted program would differ from the one the caller asked for, with
 	// nothing to say so.
-	let Environment = match EnvOptions::from_target(&Config.Target) {
+	let mut Environment = match EnvOptions::from_target(&Config.Target) {
 		Ok(Each) => Each,
 
 		Err(Cause) => {
 			return Err(vec![format!(
 				"Unknown compilation target {}: {}",
 				Config.Target, Cause
+			)]);
+		},
+	};
+
+	// The declaration reaches OXC here. `EnvOptions::module` is evaluated by
+	// the TypeScript transform alone, so `CommonJS` rewrites `import =` and
+	// `export =` and leaves plain `import`/`export` as they were written.
+	// AMD and UMD are in the declaration's vocabulary and not in OXC's, so a
+	// caller asking for one is refused rather than silently given ESM.
+	Environment.module = match Config.ModuleFormat {
+		Configuration::ModuleFormat::Enum::None => OxcModule::Preserve,
+
+		Configuration::ModuleFormat::Enum::EsModule => OxcModule::Esm,
+
+		Configuration::ModuleFormat::Enum::CommonJS => OxcModule::CommonJS,
+
+		Configuration::ModuleFormat::Enum::Amd | Configuration::ModuleFormat::Enum::Umd => {
+			return Err(vec![format!(
+				"Module format {} is not one OXC can emit (Preserve, Esm, CommonJS)",
+				Config.ModuleFormat.As_str()
 			)]);
 		},
 	};

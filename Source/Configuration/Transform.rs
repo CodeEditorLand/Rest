@@ -29,8 +29,13 @@ pub struct Struct {
 	/// Target ECMAScript version.
 	pub Target:String,
 
-	/// Module format (`commonjs`, `esmodule`).
-	pub ModuleFormat:String,
+	/// The module format the TypeScript transform emits.
+	///
+	/// Read by `Compiler::Transform`, which hands it to OXC's
+	/// `EnvOptions::module`. That option is evaluated only by the TypeScript
+	/// transform - `import =` / `export =` and namespaces - so a declaration
+	/// here changes those forms and leaves plain `import`/`export` alone.
+	pub ModuleFormat:crate::Configuration::ModuleFormat::Enum,
 
 	/// Emit decorator metadata.
 	pub EmitDecoratorsMetadata:bool,
@@ -60,10 +65,7 @@ impl Default for Struct {
 		Self {
 			Target:"esnext".to_string(),
 
-			// Preserve: this field is carried and not read by `Compiler::Transform`,
-			// so OXC keeps each file's own module syntax. Naming `commonjs` here
-			// claimed an output the transformer never produced.
-			ModuleFormat:"none".to_string(),
+			ModuleFormat:crate::Configuration::ModuleFormat::Enum::None,
 
 			// Matches the compiler default: TypeScript emits no decorator
 			// metadata unless asked, and VS Code does not ask.
@@ -88,7 +90,7 @@ impl Struct {
 		Self {
 			Target:Config.Target.clone(),
 
-			ModuleFormat:Config.Format(),
+			ModuleFormat:Config.ModuleFormat,
 
 			EmitDecoratorsMetadata:Config.EmitDecoratorsMetadata,
 

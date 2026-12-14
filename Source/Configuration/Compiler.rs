@@ -86,7 +86,6 @@ impl Struct {
 	pub fn JSX(&self) -> bool { false }
 
 	/// The module format as the string the transformer expects.
-	pub fn Format(&self) -> String { self.ModuleFormat.As_str().to_string() }
 }
 
 impl Struct {
