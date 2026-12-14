@@ -303,7 +303,7 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 		// The source directory is read once: it decides both whether this
 		// extension is compilable and what the compile is told to read, and
 		// computing it twice is how the two answers drift.
-		let Source = crate::Join!(Directory, "src");
+		let Source = crate::Join!(&Directory, "src");
 
 		// Only per-file `out/` targets: a `dist/` entry is a bundle.
 		if !Relative.starts_with("out/")

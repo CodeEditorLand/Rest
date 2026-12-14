@@ -165,7 +165,7 @@ pub fn Flip(
 	// `Flip` patches a TypeScript configuration by construction and is given no path,
 	// so `ts()` is a fact about its input rather than an assumption - the same answer
 	// the other path-less call sites give.
-	let Return = Parser::new(&Allocator, Text, crate::Classify::SourceType::ts())
+	let Return = Parser::new(&Allocator, Text, oxc_span::SourceType::ts())
 	.parse();
 
 	let Errors:Vec<String> =
