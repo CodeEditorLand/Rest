@@ -141,3 +141,10 @@ pub mod Inline {
 pub mod Worker;
 
 pub mod Write;
+
+// What Rest announces to the store, and how it asks. It needs nothing: the pinned
+// upstream source is an input, not an artefact some other Element publishes.
+Store::Notice! {
+	Element: "Rest",
+	Needs: [],
+}

@@ -27,7 +27,7 @@
 /// Read a text file, naming it in the error.
 #[macro_export]
 macro_rules! Read {
-	($Path:expr) => {{
+	($Path:expr $(,)?) => {{
 		// `AsRef` rather than `Path::new` so a caller can pass `&str`,
 		// `String`, `&Path` or `PathBuf` without picking the right reference
 		// depth.

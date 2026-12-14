@@ -1,0 +1,56 @@
+//! What Rest announces, and what it answers when it polls the store.
+//!
+//! The macro is only real once it is *expanded*: these assertions read the generated
+//! constants and call the generated `Poll`, so a change to the macro that breaks its
+//! shape fails here rather than in an Element's build.
+
+use std::path::{Path, PathBuf};
+
+/// The store this workspace writes during development.
+fn Store() -> PathBuf {
+	Path::new(env!("CARGO_MANIFEST_DIR"))
+		.join("../..")
+		.join("Target")
+		.join("Knowledge.redb")
+}
+
+#[test]
+fn rest_announces_itself_and_needs_nothing() {
+	assert_eq!(Rest::Notice::Element, "Rest");
+
+	// The pinned upstream source is an input, not an artefact another Element
+	// publishes, so Rest waits for nobody.
+	assert!(Rest::Notice::Needs.is_empty());
+}
+
+#[test]
+fn an_absent_store_is_refused_not_answered() {
+	let Fault = Rest::Notice::Poll(Path::new("/definitely/not/a/store.redb")).unwrap_err();
+
+	// "No store" and "no artefacts" are different answers, and only one of them means
+	// the Element may proceed.
+	assert!(
+		Fault.contains("store absent"),
+		"expected a refusal naming the store, got: {Fault}"
+	);
+}
+
+#[test]
+fn a_real_store_is_polled() {
+	let At = Store();
+
+	if !At.is_file() {
+		// No store has been written in this checkout; the refusal above is the whole
+		// contract that can be checked without one.
+		return;
+	}
+
+	let Readiness = Rest::Notice::Poll(&At).expect("the store is readable");
+
+	assert!(
+		Readiness.Ready,
+		"Rest needs nothing, so it is always ready: {Readiness:?}"
+	);
+
+	assert!(Readiness.Waiting.is_empty());
+}

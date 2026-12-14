@@ -20,6 +20,8 @@ regex = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
+Store = { path = "../../Shared/Store" }
+
 oxc_allocator = { workspace = true }
 oxc_parser = { workspace = true }
 oxc_transformer = { workspace = true }
@@ -79,6 +81,10 @@ targets = [
 	"x86_64-apple-darwin",
 	"aarch64-apple-darwin",
 ]
+
+[[test]]
+name = "Notice"
+path = "Test/Notice.rs"
 
 [[test]]
 name = "Compile"
