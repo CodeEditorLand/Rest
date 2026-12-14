@@ -16,16 +16,16 @@ fn Store() -> PathBuf {
 
 #[test]
 fn rest_announces_itself_and_needs_nothing() {
-	assert_eq!(Rest::Notice::Element, "Rest");
+	assert_eq!(Library::Notice::Element, "Rest");
 
 	// The pinned upstream source is an input, not an artefact another Element
 	// publishes, so Rest waits for nobody.
-	assert!(Rest::Notice::Needs.is_empty());
+	assert!(Library::Notice::Needs.is_empty());
 }
 
 #[test]
 fn an_absent_store_is_refused_not_answered() {
-	let Fault = Rest::Notice::Poll(Path::new("/definitely/not/a/store.redb")).unwrap_err();
+	let Fault = Library::Notice::Poll(Path::new("/definitely/not/a/store.redb")).unwrap_err();
 
 	// "No store" and "no artefacts" are different answers, and only one of them means
 	// the Element may proceed.
@@ -45,7 +45,7 @@ fn a_real_store_is_polled() {
 		return;
 	}
 
-	let Readiness = Rest::Notice::Poll(&At).expect("the store is readable");
+	let Readiness = Library::Notice::Poll(&At).expect("the store is readable");
 
 	assert!(
 		Readiness.Ready,
