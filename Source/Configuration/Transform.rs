@@ -60,7 +60,10 @@ impl Default for Struct {
 		Self {
 			Target:"esnext".to_string(),
 
-			ModuleFormat:"commonjs".to_string(),
+			// Preserve: this field is carried and not read by `Compiler::Transform`,
+			// so OXC keeps each file's own module syntax. Naming `commonjs` here
+			// claimed an output the transformer never produced.
+			ModuleFormat:"none".to_string(),
 
 			// Matches the compiler default: TypeScript emits no decorator
 			// metadata unless asked, and VS Code does not ask.

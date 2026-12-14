@@ -19,6 +19,9 @@
 //!   caller.
 //! - A free-form module format: `ModuleFormat::Enum` is the only accepted
 //!   spelling, and an unknown string parses to CommonJS explicitly.
+//! - A format this crate cannot produce: the field is carried to the transform
+//!   config and read by nothing, so no run changes a file's module system. The
+//!   default is `None` (preserve) rather than a format Rest does not emit.
 //! - An unsupported target: the transformer refuses one it cannot resolve, so a
 //!   target is either effective or an error.
 
@@ -69,7 +72,11 @@ impl Default for Struct {
 
 			Minify:false,
 
-			ModuleFormat:ModuleFormat::Enum::CommonJS,
+			// `None` is preserve, and preserve is what the transformer actually
+			// does: `Compiler::Transform` builds its options without reading this
+			// field at all, so OXC keeps each file's own module syntax. A default
+			// of `CommonJS` named a format the compiler never produces.
+			ModuleFormat:ModuleFormat::Enum::None,
 		}
 	}
 }
