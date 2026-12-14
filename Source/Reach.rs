@@ -158,7 +158,7 @@ pub fn Fn() -> Result<()> {
 /// object literal), so only a real walk sees all of them. Reading the source
 /// text for `import(` would also match the same characters inside a string or
 /// a comment.
-fn Specifiers(Text:&str, File:&Path) -> Vec<String> {
+pub(crate) fn Specifiers(Text:&str, File:&Path) -> Vec<String> {
 	let Allocator = Allocator::default();
 
 	let Kind = match File.extension().map(|Each| Each == "ts") {

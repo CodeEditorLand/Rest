@@ -135,19 +135,45 @@ fn Dependencies(Out:&str) -> anyhow::Result<Vec<(String, String)>> {
 
 		let Text = std::fs::read_to_string(Entry.path())?;
 
-		for (Name, Version) in Declared {
-			let Quoted = format!("\"{}\"", Name);
+		// The specifiers come from the AST, not from matching a package name
+		// against the file's text: a name that appears in a comment, a string
+		// or an unrelated table is not a dependency, and a specifier reaching
+		// into a subpath (`@scope/pkg/sub`) still names the package.
+		for Specifier in crate::Reach::Specifiers(&Text, Entry.path()) {
+			let Name = match Package(&Specifier) {
+				Some(Each) => Each,
 
-			if Text.contains(&Quoted) {
-				Referenced.insert(
-					Name.clone(),
-					Version.as_str().unwrap_or_default().to_string(),
-				);
+				None => continue,
+			};
+
+			if let Some(Version) = Declared.get(&Name) {
+				Referenced.insert(Name, Version.as_str().unwrap_or_default().to_string());
 			}
 		}
 	}
 
 	Ok(Referenced.into_iter().collect())
+}
+
+/// The package a specifier names, or `None` for a relative or absolute path.
+fn Package(Specifier:&str) -> Option<String> {
+	if Specifier.starts_with('.') || Specifier.starts_with('/') {
+		return None;
+	}
+
+	let Parts:Vec<&str> = Specifier.split('/').collect();
+
+	match Parts.first() {
+		Some(Each) if Each.starts_with('@') => match Parts.get(1) {
+			Some(Second) => Some(format!("{}/{}", Each, Second)),
+
+			None => None,
+		},
+
+		Some(Each) if !Each.is_empty() => Some(Each.to_string()),
+
+		_ => None,
+	}
 }
 
 /// Copy every non-code file from the source tree into the output tree.
