@@ -47,11 +47,11 @@ const Dependency:&str = "../../Dependency/Microsoft/Dependency/Editor";
 
 /// The tree the node server runs from.
 ///
-/// Rest's own directory, not a sibling's: the state machine runs one way, so
-/// Rest writes what it produces here and hands it on - it never reads a tree
-/// that lives inside Output or Sky, and it never writes into one. From the
-/// build's working directory (`Element/Output`) this is `Element/Rest/Target`.
-const Root:&str = "../Rest/Target/Server";
+/// `Target/Microsoft/VSCode` by decision: the derived tree keeps its product
+/// path rather than moving into Rest's own directory. The one-way rule still
+/// holds where it matters - Rest reads only the pinned upstream source and the
+/// workspace `node_modules`, never Output's or Sky's own state.
+const Root:&str = "Target/Microsoft/VSCode";
 
 /// The fragments the compile skips.
 ///

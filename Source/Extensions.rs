@@ -41,8 +41,8 @@ use std::path::{Path, PathBuf};
 use anyhow::Result;
 use serde_json::{Map, Value, json};
 
-/// The derived tree whose `extensions/` the product ships - Rest's own.
-const Root:&str = "../Rest/Target/Server";
+/// The derived tree whose `extensions/` the product ships.
+const Root:&str = "Target/Microsoft/VSCode";
 
 /// One extension as the manifest records it.
 struct Found {
