@@ -33,6 +33,15 @@ pub struct Struct {
 	/// The suffix a file must carry to be compiled.
 	pub Pattern:String,
 
+	/// Path fragments the walk skips.
+	///
+	/// The compile walk and the default walk had two different answers to
+	/// "which files": this one read no exclusion at all, so a tree with a
+	/// 100 MB test corpus compiled all of it while `--Exclude` sat in
+	/// `--help` doing nothing. The fragments are matched as substrings of the
+	/// full path, the same rule `CLI::Walk` uses.
+	pub Exclude:Vec<String>,
+
 	/// The typed compiler options.
 	pub Config:Compiler::Struct,
 
@@ -51,6 +60,8 @@ impl Default for Struct {
 			Separator:'/',
 
 			Pattern:"**/*.ts".to_string(),
+
+			Exclude:vec![],
 
 			Config:Compiler::Struct::default(),
 
