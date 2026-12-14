@@ -238,6 +238,6 @@ fn Candidates(Paths:&Layout::Struct) -> Vec<Candidate> {
 	// product only. A static tree is served by the webview with the shell
 	// owning IPC; placing an entry nothing starts would be a file that exists
 	// to mislead. One difference, expressed where the difference lives.
-	.filter(|Each| !Each.To.ends_with("/serve.js") || crate::Server::Product() == "Server")
+	.filter(|Each| !Each.To.ends_with("/serve.js") || crate::Server::Product().Serves())
 	.collect()
 }

@@ -75,6 +75,8 @@ pub mod Exclude;
 
 pub mod Flag;
 
+pub mod Flavor;
+
 pub mod Expose;
 
 pub mod Identity;

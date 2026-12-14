@@ -41,34 +41,12 @@ use lightningcss::visitor::{Visit, VisitTypes, Visitor};
 
 use crate::{Artifact, Compiler, Configuration, Extensions, Layout};
 
-/// The capability this build realises: `Server` (node serves it) or `Static`
-/// (the shell serves it). Unknown values are refused, not defaulted.
-pub fn Product() -> &'static str {
-	match std::env::var("Product").as_deref() {
-		Ok("Static") => "Static",
-
-		Ok("IPC") => "IPC",
-
-		Ok("Server") | Ok("") | Err(_) => "Server",
-
-		Ok(Other) => {
-			eprintln!(
-				"refused\tProduct={} (expected Server, Static or IPC)",
-				Other
-			);
-
-			std::process::exit(1);
-		},
-	}
-}
-
-/// Whether this product places `serve.js`.
+/// The capability this build realises, read from the `Product` gate.
 ///
-/// `Server` is the only product with a node entry: `Static` is served by the
-/// shell over HTTP and `IPC` over a scheme or socket, so neither ships an entry
-/// nothing would start.
-pub fn Serves() -> bool {
-	Product() == "Server"
+/// The set and its refusal live in `Flavor`, so a comparison against a spelling
+/// is no longer how a caller asks what it is building.
+pub fn Product() -> crate::Flavor::Enum {
+	crate::Flavor::Enum::Parse(&std::env::var("Product").unwrap_or_default())
 }
 
 
@@ -94,7 +72,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	println!(
 		"gates\tProduct={}\tClean={}\tDisable={}{}",
-		Product(),
+		Product().As_str(),
 		Clean,
 		Disable,
 		match Disable {
