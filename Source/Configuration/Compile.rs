@@ -59,7 +59,11 @@ impl Default for Struct {
 
 			Separator:'/',
 
-			Pattern:"**/*.ts".to_string(),
+			// A suffix, not a glob: the walker tests `path.ends_with(Pattern)`.
+			// The glob spelling that stood here matched no path at all, so a
+			// caller taking these defaults compiled nothing and was told it
+			// succeeded.
+			Pattern:".ts".to_string(),
 
 			Exclude:vec![],
 
