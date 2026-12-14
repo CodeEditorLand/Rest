@@ -33,7 +33,7 @@
 //!   a runtime.
 
 /// The helpers the emitter can import.
-pub const NAMES:[&str; 4] =
+pub const Names:[&str; 4] =
 	["decorate", "decorateParam", "decorateMetadata", "usingCtx"];
 
 /// The module name OXC emits, per helper.
@@ -72,7 +72,7 @@ fn Imported(Line:&str) -> Option<(&'static str, String)> {
 		return None;
 	}
 
-	for Name in NAMES {
+	for Name in Names {
 		if Line.contains(&format!("\"{}\"", Emitted(Name))) {
 			// `import <Local> from "<module>";`
 			let Local = Line
@@ -90,8 +90,8 @@ fn Imported(Line:&str) -> Option<(&'static str, String)> {
 
 /// The definition of one helper, under the local name the emitter chose.
 fn Definition(Name:&str, Local:String) -> String {
-	let Source = match NAMES.iter().position(|Each| *Each == Name) {
-		Some(Index) => SOURCE[Index],
+	let Source = match Names.iter().position(|Each| *Each == Name) {
+		Some(Index) => Sources[Index],
 
 		None => return String::new(),
 	};
@@ -124,12 +124,12 @@ fn Definition(Name:&str, Local:String) -> String {
 	}
 }
 
-/// The helper sources, in the order of `NAMES`.
+/// The helper sources, in the order of `Names`.
 ///
 /// Each is compiled from the typed `.ts` beside this module by the build
 /// script, so what is carried here is JavaScript rather than source with
 /// annotations.
-const SOURCE:[&str; 4] = [
+const Sources:[&str; 4] = [
 	include_str!(concat!(env!("OUT_DIR"), "/Helper/decorate.js")),
 	include_str!(concat!(env!("OUT_DIR"), "/Helper/decorateParam.js")),
 	include_str!(concat!(env!("OUT_DIR"), "/Helper/decorateMetadata.js")),

@@ -28,7 +28,7 @@ pub mod Destination;
 pub mod Source;
 
 /// The base the proposal addresses are built from.
-const BASE:&str =
+const Base:&str =
 	"https://raw.githubusercontent.com/microsoft/vscode/main/src/vscode-dts";
 
 /// Generate the registry from a declarations directory.
@@ -88,7 +88,7 @@ pub fn Fn(Directory:&Path, Eol:&str) -> Result<String, Vec<String>> {
 		.map(|Each| {
 			format!(
 				"	{}: {{{Eol}		proposal: '{}/vscode.proposed.{}.d.ts',{Eol}	}}",
-				Each, BASE, Each
+				Each, Base, Each
 			)
 		})
 		.collect::<Vec<String>>()

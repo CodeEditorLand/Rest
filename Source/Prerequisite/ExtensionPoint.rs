@@ -39,10 +39,10 @@ use oxc_span::SourceType;
 use oxc_syntax::scope::ScopeFlags;
 
 /// The property a descriptor names the extension point with.
-const PROPERTY:&str = "extensionPoint";
+const PropertyName:&str = "extensionPoint";
 
 /// The method that registers one.
-const METHOD:&str = "registerExtensionPoint";
+const MethodName:&str = "registerExtensionPoint";
 
 /// What one pass found.
 pub struct Found {
@@ -244,7 +244,7 @@ fn Literal(Object:&ast::ObjectExpression<'_>) -> Option<String> {
 			_ => continue,
 		};
 
-		if Key != PROPERTY {
+		if Key != PropertyName {
 			continue;
 		}
 
@@ -372,7 +372,7 @@ impl Collector {
 				_ => continue,
 			};
 
-			if Key != PROPERTY {
+			if Key != PropertyName {
 				continue;
 			}
 
@@ -444,7 +444,7 @@ impl<'a> Visit<'a> for Collector {
 
 		let Registers = match &It.callee {
 			ast::Expression::StaticMemberExpression(Member) => {
-				Member.property.name == METHOD
+				Member.property.name == MethodName
 			},
 
 			_ => false,
