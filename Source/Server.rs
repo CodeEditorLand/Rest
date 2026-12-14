@@ -86,12 +86,16 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// Print the ambient gate state. `Disable` is read by the transform pass
 	// downstream, not by Rest: a zero from a gated pass is evidence about the
 	// flag, never about the pass.
-	let Disable = std::env::var("Disable").as_deref() == Ok("true");
+	// Read once each: a gate printed and a gate acted on must be the same
+	// value, and two reads of one fact is how a log and a behaviour drift.
+	let Clean = crate::Flag!("Clean");
+
+	let Disable = crate::Flag!("Disable");
 
 	println!(
 		"gates\tProduct={}\tClean={}\tDisable={}{}",
 		Product(),
-		std::env::var("Clean").as_deref() == Ok("true"),
+		Clean,
 		Disable,
 		match Disable {
 			true => " (ambient: downstream transforms skipped - vanilla tree)",
@@ -102,8 +106,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let Paths = Layout::Default::Fn();
 
-	if std::env::var("Clean").as_deref() == Ok("true")
-		&& std::path::Path::new(Paths.Target).exists()
+	if Clean && std::path::Path::new(Paths.Target).exists()
 	{
 		println!("clean	{}", Paths.Target);
 
