@@ -95,6 +95,8 @@ pub mod Classify {
 
 pub mod Inject;
 
+pub mod Join;
+
 pub mod Insert;
 
 pub mod Layout;

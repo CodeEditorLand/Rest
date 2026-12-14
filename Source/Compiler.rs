@@ -136,13 +136,7 @@ impl Struct {
 		// what the `sourceMappingURL` comment in the code points at.
 		match Map {
 			Some(Map) => {
-				std::fs::write(
-					std::path::PathBuf::from(format!(
-						"{}.map",
-						Output.display()
-					)),
-					Map,
-				)?;
+				crate::Write!(&format!("{}.map", Output.display()), Map);
 			},
 
 			None => {},

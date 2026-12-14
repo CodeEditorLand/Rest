@@ -339,7 +339,7 @@ fn Resolve(File:&str, Relative:&str) -> Option<String> {
 
 	let mut Segments:Vec<&str> = Vec::new();
 
-	let Joined = format!("{}/{}", Directory, Path);
+	let Joined = crate::Join!(Directory, Path);
 
 	for Each in Joined.split('/') {
 		match Each {

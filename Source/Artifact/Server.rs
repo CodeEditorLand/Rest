@@ -137,9 +137,9 @@ fn Candidates(Paths:&Layout::Struct) -> Vec<Candidate> {
 		// Compiling `extensions/*/src` is Rest's job - they are TypeScript -
 		// and it is not implemented.
 		Candidate {
-			From: format!("{}/{}", Paths.Dependency, Paths.Extension),
+			From: crate::Join!(Paths.Dependency, Paths.Extension),
 
-			To: format!("{}/{}", Paths.Target, Paths.Extension),
+			To: crate::Join!(Paths.Target, Paths.Extension),
 
 			Recursive: true,
 
@@ -154,9 +154,9 @@ fn Candidates(Paths:&Layout::Struct) -> Vec<Candidate> {
 		// placeholders unsubstituted, so the fallback branch is the one that
 		// runs.
 		Candidate {
-			From: format!("{}/product.json", Paths.Dependency),
+			From: crate::Join!(Paths.Dependency, "product.json"),
 
-			To: format!("{}/product.json", Paths.Target),
+			To: crate::Join!(Paths.Target, "product.json"),
 
 			Recursive: false,
 
@@ -166,9 +166,9 @@ fn Candidates(Paths:&Layout::Struct) -> Vec<Candidate> {
 		},
 
 		Candidate {
-			From: format!("{}/package.json", Paths.Dependency),
+			From: crate::Join!(Paths.Dependency, "package.json"),
 
-			To: format!("{}/package.json", Paths.Target),
+			To: crate::Join!(Paths.Target, "package.json"),
 
 			Recursive: false,
 
@@ -181,9 +181,9 @@ fn Candidates(Paths:&Layout::Struct) -> Vec<Candidate> {
 		// references at `/static/resources/server/...`. They live at the
 		// dependency's root, not in `src`, so no compile produces them.
 		Candidate {
-			From: format!("{}/resources/server", Paths.Dependency),
+			From: crate::Join!(Paths.Dependency, "resources/server"),
 
-			To: format!("{}/resources/server", Paths.Target),
+			To: crate::Join!(Paths.Target, "resources/server"),
 
 			Recursive: true,
 
@@ -224,7 +224,7 @@ fn Candidates(Paths:&Layout::Struct) -> Vec<Candidate> {
 		Candidate {
 			From: "data:text/javascript,globalThis._VSCODE_FILE_ROOT = import.meta.dirname + \"/out\"; await import(\"./out/server-main.js\");".to_string(),
 
-			To: format!("{}/serve.js", Paths.Target),
+			To: crate::Join!(Paths.Target, "serve.js"),
 
 			Recursive: false,
 
