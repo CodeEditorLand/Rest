@@ -312,6 +312,20 @@ pub fn Families() -> Vec<Family> {
 				"/workbench/contrib/terminalContrib/README.md",
 			],
 		},
+		// The built-ins this product does not ship.
+		//
+		// Ported from Output's `ESBuild/Exclude/BuiltIn.ts`, which is the only
+		// record of the decision: these are product choices, not a mechanical
+		// rule, so each entry is a statement that the product has no use for
+		// that extension. They are path patterns only because the matcher
+		// works on tree paths; the decision they encode is functional, and
+		// once a feature registry exists each line becomes a feature id whose
+		// files are computed instead of listed.
+		//
+		// `copilot` and `vscode-colorize-perf-tests` were dropped by the
+		// placement's own list but never named here - the two declarations
+		// disagreed, which is what prompted the port. Whoever owns the product
+		// should confirm this set rather than inherit it.
 		Family {
 			Identity:"BuiltIn",
 

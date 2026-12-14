@@ -71,6 +71,8 @@ pub mod Disable;
 
 pub mod Exclude;
 
+pub mod Expose;
+
 pub mod Identity;
 
 pub mod Hoist;

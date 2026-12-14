@@ -42,15 +42,28 @@ const Dependency:&str = "../../Dependency/Microsoft/Dependency/Editor";
 /// The tree the node server runs from.
 const Root:&str = "Target/Microsoft/VSCode";
 
-/// The extensions that are not part of a lean server: a bundled agent and
-/// three test suites, measured at 69 MB of the tree's 94.
-const Excluded:&[&str] = &[
-	"copilot",
-	"vscode-colorize-tests",
-	"vscode-colorize-perf-tests",
-	"vscode-api-tests",
-	"vscode-test-resolver",
-];
+/// The extensions this product does not ship, read from Rest's exclusion
+/// families rather than restated here.
+///
+/// The placement used to carry its own five-name list while `Exclude`'s
+/// `BuiltIn` family carried fifteen patterns; the two disagreed in both
+/// directions, so twelve extensions the families exclude were being shipped and
+/// two the families keep were being dropped. One declaration, one answer.
+///
+/// The family's patterns are written as `/extensions/<id>` because they also
+/// have to match a tree path; here the subject is an extension id, so the
+/// prefix comes off.
+fn Excluded() -> Vec<String> {
+	crate::Exclude::Families()
+		.into_iter()
+		.filter(|Each| Each.Identity == "BuiltIn")
+		.flat_map(|Each| {
+			Each.Patterns
+				.iter()
+				.map(|Pattern| Pattern.trim_start_matches("/extensions/").to_string())
+		})
+		.collect()
+}
 
 /// Realise the server tree's placements, in order.
 pub fn Fn() -> Result<()> {
@@ -147,7 +160,7 @@ fn Candidates() -> Vec<Candidate> {
 
 			Force: true,
 
-			Exclude: Excluded.iter().map(|Each| Each.to_string()).collect(),
+			Exclude: Excluded(),
 		},
 
 		// The bootstraps require these: `bootstrap-meta.js` does
