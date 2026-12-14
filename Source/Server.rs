@@ -177,14 +177,20 @@ pub async fn Fn() -> anyhow::Result<()> {
 /// `Plugin/Copy/Copy/Node/Modules.ts`) was eleven names kept in step by hand,
 /// which is why the build failed the moment one of them was not installed.
 fn Dependencies(Out:&str) -> anyhow::Result<Vec<(String, String)>> {
-	let Manifest = std::fs::read_to_string(format!("{}/package.json", Dependency))?;
+	let Manifest =
+		std::fs::read_to_string(format!("{}/package.json", Layout::Dependency::Const))?;
 
 	let Parsed:serde_json::Value = serde_json::from_str(&Manifest)?;
 
 	let Declared = Parsed
 		.get("dependencies")
 		.and_then(|Each| Each.as_object())
-		.ok_or_else(|| anyhow::anyhow!("no `dependencies` in {}/package.json", Dependency))?;
+		.ok_or_else(|| {
+			anyhow::anyhow!(
+				"no `dependencies` in {}/package.json",
+				Layout::Dependency::Const
+			)
+		})?;
 
 	let mut Referenced:std::collections::BTreeMap<String, String> = Default::default();
 
@@ -445,7 +451,7 @@ fn Strip(Out:&str) -> anyhow::Result<usize> {
 /// and `/oss-dev/static/out/vs/code/browser/workbench/workbench.css` both
 /// answered 404 with `text/plain`.
 fn Generated() -> anyhow::Result<()> {
-	let Out = format!("{}/out", Root);
+	let Out = format!("{}/{}", Layout::Target::Const, Layout::Out::Const);
 
 	let Messages = format!("{}/nls.messages.js", Out);
 

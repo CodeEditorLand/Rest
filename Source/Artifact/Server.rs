@@ -34,13 +34,7 @@
 use anyhow::Result;
 
 use crate::Artifact::{Candidate, Fn as PlaceOne, Outcome};
-
-/// The dependency the placements read from, relative to the build's working
-/// directory (`Element/Output`).
-const Dependency:&str = "../../Dependency/Microsoft/Dependency/Editor";
-
-/// The tree the node server runs from - Rest's package, product path inside.
-const Root:&str = "../Rest/Target/Microsoft/VSCode";
+use crate::Layout;
 
 /// Extensions this product does not ship, read from the `BuiltIn` family.
 /// The placement used to carry its own list; the two disagreed in both directions.
@@ -143,9 +137,9 @@ fn Candidates() -> Vec<Candidate> {
 		// Compiling `extensions/*/src` is Rest's job - they are TypeScript -
 		// and it is not implemented.
 		Candidate {
-			From: format!("{}/extensions", Dependency),
+			From: format!("{}/{}", Layout::Dependency::Const, Layout::Extension::Const),
 
-			To: format!("{}/extensions", Root),
+			To: format!("{}/{}", Layout::Target::Const, Layout::Extension::Const),
 
 			Recursive: true,
 
@@ -160,9 +154,9 @@ fn Candidates() -> Vec<Candidate> {
 		// placeholders unsubstituted, so the fallback branch is the one that
 		// runs.
 		Candidate {
-			From: format!("{}/product.json", Dependency),
+			From: format!("{}/product.json", Layout::Dependency::Const),
 
-			To: format!("{}/product.json", Root),
+			To: format!("{}/product.json", Layout::Target::Const),
 
 			Recursive: false,
 
@@ -172,9 +166,9 @@ fn Candidates() -> Vec<Candidate> {
 		},
 
 		Candidate {
-			From: format!("{}/package.json", Dependency),
+			From: format!("{}/package.json", Layout::Dependency::Const),
 
-			To: format!("{}/package.json", Root),
+			To: format!("{}/package.json", Layout::Target::Const),
 
 			Recursive: false,
 
@@ -187,9 +181,9 @@ fn Candidates() -> Vec<Candidate> {
 		// references at `/static/resources/server/...`. They live at the
 		// dependency's root, not in `src`, so no compile produces them.
 		Candidate {
-			From: format!("{}/resources/server", Dependency),
+			From: format!("{}/resources/server", Layout::Dependency::Const),
 
-			To: format!("{}/resources/server", Root),
+			To: format!("{}/resources/server", Layout::Target::Const),
 
 			Recursive: true,
 
@@ -208,8 +202,9 @@ fn Candidates() -> Vec<Candidate> {
 			From: Font,
 
 			To: format!(
-				"{}/out/vs/base/browser/ui/codicons/codicon/codicon.ttf",
-				Root
+				"{}/{}/vs/base/browser/ui/codicons/codicon/codicon.ttf",
+				Layout::Target::Const,
+				Layout::Out::Const
 			),
 
 			Recursive: false,
@@ -229,7 +224,7 @@ fn Candidates() -> Vec<Candidate> {
 		Candidate {
 			From: "data:text/javascript,globalThis._VSCODE_FILE_ROOT = import.meta.dirname + \"/out\"; await import(\"./out/server-main.js\");".to_string(),
 
-			To: format!("{}/serve.js", Root),
+			To: format!("{}/serve.js", Layout::Target::Const),
 
 			Recursive: false,
 

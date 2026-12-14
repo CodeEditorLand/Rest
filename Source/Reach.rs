@@ -40,6 +40,8 @@ use std::collections::{BTreeSet, VecDeque};
 use std::path::{Component, Path, PathBuf};
 
 use anyhow::Result;
+
+use crate::Layout;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
 	ExportAllDeclaration, ExportFromDeclaration, Expression, ImportDeclaration, ImportExpression,
@@ -47,9 +49,6 @@ use oxc_ast::ast::{
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-
-/// The derived tree Rest produced, in Rest's own package.
-const Root:&str = "../Rest/Target/Microsoft/VSCode/out";
 
 /// The modules a product can start from.
 const Entries:&[&str] = &[
@@ -120,7 +119,7 @@ pub fn Reachable(Base:&Path, Roots:&[&str]) -> (BTreeSet<PathBuf>, usize) {
 /// question the graph can answer; it also drifts (measured 2026-12-14: the
 /// `BuiltIn` family and the placement's own list disagreed in both directions).
 pub fn Cost(Feature:&[&str]) -> Result<()> {
-	let Base = Path::new(Root);
+	let Base = Path::new(Layout::Target::Const).join(Layout::Out::Const);
 
 	let (All, _) = Reachable(Base, Entries);
 
@@ -152,7 +151,7 @@ pub fn Cost(Feature:&[&str]) -> Result<()> {
 
 /// Report how much of the tree the entries reach.
 pub fn Fn() -> Result<()> {
-	let Base = Path::new(Root);
+	let Base = Path::new(Layout::Target::Const).join(Layout::Out::Const);
 
 	let (Seen, Unresolved) = Reachable(Base, Entries);
 
