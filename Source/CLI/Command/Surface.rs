@@ -146,6 +146,18 @@ pub fn Fn() -> Command {
 						.help("Use defineForClassFields (VS Code: false)"),
 				),
 		)
+		.subcommand(
+			Command::new("artifact")
+				.about("Realise a declared candidate set (tree copies) from a JSON config")
+				.arg(
+					Arg::new("config")
+						.short('c')
+						.long("config")
+						.value_name("CONFIG")
+						.required(true)
+						.help("JSON list of candidate objects"),
+				),
+		)
 		.arg(
 			Arg::new("Exclude")
 				.short('E')

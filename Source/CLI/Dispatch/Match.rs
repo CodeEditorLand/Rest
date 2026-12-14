@@ -33,6 +33,18 @@ use super::Options;
 
 /// Dispatch one already-parsed command surface.
 pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
+	// `artifact` is a placement, not a compilation: it reads a declared
+	// candidate set and realises it, so it returns before the compile/watch
+	// branch rather than joining their shared options.
+	if let Some(Artifact) = Matches.subcommand_matches("artifact") {
+		let Config = Artifact
+			.get_one::<String>("config")
+			.expect("Cannot get config.")
+			.to_owned();
+
+		return crate::Artifact::Place::Fn(std::path::Path::new(&Config));
+	}
+
 	match (
 		Matches.subcommand_matches("compile"),
 		Matches.subcommand_matches("watch"),

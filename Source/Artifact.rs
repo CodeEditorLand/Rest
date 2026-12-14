@@ -31,11 +31,15 @@
 
 use std::path::Path;
 
+use serde::Deserialize;
+
+pub mod Place;
+
 /// The prefix that marks a candidate as an inline JavaScript body.
 pub const DataPrefix:&str = "data:text/javascript,";
 
 /// One source for one destination.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct Candidate {
 	/// A filesystem path, or a `data:text/javascript,` body.
 	pub From:String,
