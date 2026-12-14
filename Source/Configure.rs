@@ -162,11 +162,10 @@ pub fn Flip(
 
 	let Allocator = Allocator::default();
 
-	let Return = Parser::new(
-		&Allocator,
-		Text,
-		crate::Classify::SourceType::Fn(FilePath),
-	)
+	// `Flip` patches a TypeScript configuration by construction and is given no path,
+	// so `ts()` is a fact about its input rather than an assumption - the same answer
+	// the other path-less call sites give.
+	let Return = Parser::new(&Allocator, Text, crate::Classify::SourceType::ts())
 	.parse();
 
 	let Errors:Vec<String> =

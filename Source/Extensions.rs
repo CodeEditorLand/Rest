@@ -321,7 +321,7 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 				".d.ts".to_string(),
 				"/test/".to_string(),
 			],
-			crate::Join!(Directory, "out"),
+			crate::Join!(&Directory, "out"),
 		);
 
 		crate::Compiler::Run::Fn(Options, false).await?;

@@ -483,7 +483,7 @@ fn Strip(Out:&str) -> anyhow::Result<usize> {
 fn Generated(Paths:&Layout::Struct) -> anyhow::Result<()> {
 	let Out = crate::Join!(Paths.Target, Paths.Out);
 
-	let Messages = crate::Join!(Out, "nls.messages.js");
+	let Messages = crate::Join!(&Out, "nls.messages.js");
 
 	crate::Write!(
 		&Messages,
