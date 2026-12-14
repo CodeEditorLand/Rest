@@ -247,4 +247,11 @@ fn Candidates() -> Vec<Candidate> {
 			Exclude: vec![],
 		},
 	]
+	.into_iter()
+	// `serve.js` is the node server's entry, so it belongs to the Server
+	// product only. A static tree is served by the webview with the shell
+	// owning IPC; placing an entry nothing starts would be a file that exists
+	// to mislead. One difference, expressed where the difference lives.
+	.filter(|Each| !Each.To.ends_with("/serve.js") || crate::Server::Product() == "Server")
+	.collect()
 }
