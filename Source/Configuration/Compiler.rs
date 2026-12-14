@@ -87,8 +87,6 @@ impl Struct {
 
 	/// Whether JSX is enabled. JSX is detected from the file extension.
 	pub fn JSX(&self) -> bool { false }
-
-	/// The module format as the string the transformer expects.
 }
 
 impl Struct {
