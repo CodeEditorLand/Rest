@@ -245,3 +245,85 @@ fn Resolve(Value:&mut Value, Nls:&Map<String, Value>) {
 		_ => {},
 	}
 }
+
+/// Compile built-in extensions whose manifest entry is `out/…`.
+///
+/// ## What this is
+///
+/// Eight of the twenty-one declared entry points are plain per-file `out/`
+/// targets, which this crate's compiler already produces for the editor. The
+/// other thirteen declare `dist/…`, which are esbuild bundles with their own
+/// externals; those are counted and left to a bundler rather than guessed at.
+///
+/// ## Why it exists
+///
+/// Measured on the built tree: every extension entry was missing, so the
+/// workbench rendered and no built-in extension could activate.
+pub async fn Compile() -> Result<()> {
+	let Base = std::path::Path::new(Root).join("extensions");
+
+	let mut Built = 0usize;
+
+	let mut Bundled = 0usize;
+
+	for Each in std::fs::read_dir(&Base)? {
+		let Directory = Each?.path();
+
+		let Manifest = Directory.join("package.json");
+
+		if !Manifest.is_file() {
+			continue;
+		}
+
+		let Parsed:Value = match serde_json::from_str(&std::fs::read_to_string(&Manifest)?) {
+			Ok(Each) => Each,
+
+			Err(_) => continue,
+		};
+
+		let Entry = Parsed
+			.get("browser")
+			.or_else(|| Parsed.get("main"))
+			.and_then(|Each| Each.as_str());
+
+		let Some(Entry) = Entry else {
+			continue;
+		};
+
+		let Relative = Entry.trim_start_matches("./");
+
+		// Only per-file `out/` targets: a `dist/` entry is a bundle.
+		if !Relative.starts_with("out/") || !Directory.join("src").is_dir() {
+			Bundled += 1;
+
+			continue;
+		}
+
+		let Options = crate::Configuration::Compile::Struct {
+			Entry: vec![vec![Directory.join("src").to_string_lossy().to_string()]],
+
+			Separator: std::path::MAIN_SEPARATOR,
+
+			Pattern: ".ts".to_string(),
+
+			Exclude: vec!["node_modules".to_string(), ".d.ts".to_string(), "/test/".to_string()],
+
+			Config: Default::default(),
+
+			Output: Directory.join("out").to_string_lossy().to_string(),
+
+			UseDefineForClassFields: false,
+		};
+
+		crate::Compiler::Run::Fn(Options, false).await?;
+
+		Built += 1;
+	}
+
+	println!(
+		"extensions\t{} compiled from src, {} left to a bundler",
+		Built, Bundled
+	);
+
+	Ok(())
+}

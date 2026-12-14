@@ -164,7 +164,11 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	// After the placements: the manifest describes the extensions that are
 	// now in the tree, so it is derived from the tree this run produced.
-	Extensions::Fn()
+	Extensions::Fn()?;
+
+	// Then their entry points: 8 of 21 are per-file `out/` targets this
+	// compiler produces; the 13 bundled ones are counted, not guessed at.
+	Extensions::Compile().await
 }
 
 /// The runtime packages the compiled tree actually references.
