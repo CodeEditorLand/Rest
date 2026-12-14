@@ -84,6 +84,8 @@ pub mod Hoist;
 pub mod Classify {
 	pub mod Extension;
 
+	pub mod ModuleFormat;
+
 	pub mod SourceType;
 }
 
