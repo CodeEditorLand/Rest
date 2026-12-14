@@ -114,6 +114,20 @@ pub fn Fn() -> Result<()> {
 /// itself reads - so none of this depends on the dependency having been built
 /// first, and none of it reads a sibling Element.
 fn Candidates() -> Vec<Candidate> {
+	// The font's location depends on how the workspace is hoisted: pnpm with
+	// `hoist=true` (this repo's `.npmrc`) puts a package at the workspace root,
+	// while an unhoisted install puts it in Output's own `node_modules`. Both
+	// are legitimate layouts, so the first that exists wins instead of a path
+	// that only holds for one of them.
+	let Font = [
+		"node_modules/@vscode/codicons/dist/codicon.ttf",
+		"../../node_modules/@vscode/codicons/dist/codicon.ttf",
+	]
+	.iter()
+	.find(|Each| std::path::Path::new(Each).exists())
+	.map(|Each| Each.to_string())
+	.unwrap_or_else(|| "node_modules/@vscode/codicons/dist/codicon.ttf".to_string());
+
 	vec![
 		// The built-in extensions. `extensions/`, not `.build/extensions`: the
 		// latter is the Editor's own `gulp compile-extensions-build` product
@@ -174,6 +188,27 @@ fn Candidates() -> Vec<Candidate> {
 			To: format!("{}/resources/server", Root),
 
 			Recursive: true,
+
+			Force: true,
+
+			Exclude: vec![],
+		},
+
+		// The icon font. It is the one binary the dependency's source does not
+		// contain: `codicon.css` declares `@font-face { src: url("./codicon.ttf") }`
+		// and the glyphs ship only in the `@vscode/codicons` package (declared
+		// as `@vscode/codicons` in Output's dependencies, so it is installed
+		// once at the workspace root like every other package). Without it the
+		// workbench loads, styles correctly, and shows no icons at all.
+		Candidate {
+			From: Font,
+
+			To: format!(
+				"{}/out/vs/base/browser/ui/codicons/codicon/codicon.ttf",
+				Root
+			),
+
+			Recursive: false,
 
 			Force: true,
 

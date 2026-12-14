@@ -191,6 +191,11 @@ fn Rewrite(Body:&str, Prefix:&str) -> String {
 	Out
 }
 
+/// The stylesheet bundle's own path, so the walk can exclude it.
+fn BundlePath(Out:&str) -> std::path::PathBuf {
+	std::path::Path::new(Out).join("vs/code/browser/workbench/workbench.css")
+}
+
 /// The relative path from one directory to another, with a trailing slash.
 fn Prefix(From:&std::path::Path, To:&std::path::Path) -> String {
 	let A:Vec<_> = From.components().collect();
@@ -299,6 +304,13 @@ fn Generated() -> anyhow::Result<()> {
 				&& Each.path().extension().is_some_and(|Each| Each == "css")
 		})
 		.map(|Each| Each.path().to_path_buf())
+		// The bundle is one of the tree's stylesheets by the time this runs
+		// again, so without this it is concatenated into itself and every
+		// run grows the file and duplicates its `@font-face` blocks - the
+		// sheet count crept 560 -> 561 -> 565 across runs, and the stale
+		// `url("./codicon.ttf")` text it carried made two of the three
+		// codicon faces fail to load.
+		.filter(|Each| Each != &BundlePath(&Out))
 		.collect();
 
 	// Path order, so the bundle is a function of the tree and not of the walk.
@@ -318,10 +330,7 @@ fn Generated() -> anyhow::Result<()> {
 		Bundle.push_str(&Rewrite(&Text, &Prefix(&Home, Directory)));
 	}
 
-	std::fs::write(
-		format!("{}/vs/code/browser/workbench/workbench.css", Out),
-		Bundle,
-	)?;
+	std::fs::write(BundlePath(&Out), Bundle)?;
 
 	println!(
 		"generated	nls.messages.js	{} stylesheet(s) bundled",
