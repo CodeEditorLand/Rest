@@ -94,10 +94,6 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 				Configuration::Compile::Struct {
 					Entry:vec![vec![Input]],
 
-					Separator:std::path::MAIN_SEPARATOR,
-
-					Pattern:".ts".to_string(),
-
 					Exclude:Compile
 						.get_one::<String>("Exclude")
 						.map(|Each| {
@@ -113,6 +109,11 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 					Output,
 
 					UseDefineForClassFields,
+
+					// The separator and the suffix are not flags: the default
+					// carries both, so a caller cannot set them to a value the
+					// walker would not match.
+					..Configuration::Compile::Struct::default()
 				},
 				Parallel,
 			)
@@ -140,10 +141,6 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 				Configuration::Compile::Struct {
 					Entry:vec![vec![Input]],
 
-					Separator:std::path::MAIN_SEPARATOR,
-
-					Pattern:".ts".to_string(),
-
 					// A watched rebuild carries no exclusion flag: it rebuilds
 					// the file that changed, not a selected set.
 					Exclude:vec![],
@@ -153,6 +150,8 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 					Output,
 
 					UseDefineForClassFields,
+
+					..Configuration::Compile::Struct::default()
 				},
 			)
 			.await

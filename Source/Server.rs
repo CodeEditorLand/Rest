@@ -170,6 +170,25 @@ pub async fn Fn() -> anyhow::Result<()> {
 	ExtensionOutcome
 }
 
+/// The files under `<tree>/vs` whose extension is `Extension`.
+///
+/// Three walks read this tree - the dependency scan, the CSS-import strip and
+/// the stylesheet bundle - and each carried its own copy of the walk, the
+/// error skip and the extension test. The extension test is the one that can
+/// disagree: two of the three spelled `!= Some("js")` and the third
+/// `== Some("css")`, which is the same predicate with the answer inverted, and
+/// a fourth walk written from scratch would have had a fourth chance to get
+/// it wrong.
+fn Files(Out:&str, Extension:&'static str) -> impl Iterator<Item = walkdir::DirEntry> {
+	walkdir::WalkDir::new(crate::Join!(Out, "vs"))
+		.into_iter()
+		.filter_map(|Each| Each.ok())
+		.filter(move |Each| {
+			Each.file_type().is_file()
+				&& crate::Classify::Extension::Fn(Each.path()) == Some(Extension)
+		})
+}
+
 /// The runtime packages the compiled tree actually references.
 ///
 /// The set is derived, not maintained: it is the intersection of what the
@@ -195,19 +214,7 @@ fn Dependencies(Paths:&Layout::Struct, Out:&str) -> anyhow::Result<Vec<(String, 
 
 	let mut Referenced:std::collections::BTreeMap<String, String> = Default::default();
 
-	for Each in walkdir::WalkDir::new(crate::Join!(Out, "vs")) {
-		let Entry = match Each {
-			Ok(Each) => Each,
-
-			Err(_) => continue,
-		};
-
-		if !Entry.file_type().is_file()
-			|| crate::Classify::Extension::Fn(Entry.path()) != Some("js")
-		{
-			continue;
-		}
-
+	for Entry in Files(Out, "js") {
 		let Text = crate::Read!(Entry.path());
 
 		// The specifiers come from the AST, not from matching a package name
@@ -405,19 +412,7 @@ fn Prefix(From:&std::path::Path, To:&std::path::Path) -> String {
 fn Strip(Out:&str) -> anyhow::Result<usize> {
 	let mut Changed = 0usize;
 
-	for Each in walkdir::WalkDir::new(crate::Join!(Out, "vs")) {
-		let Entry = match Each {
-			Ok(Each) => Each,
-
-			Err(_) => continue,
-		};
-
-		if !Entry.file_type().is_file()
-			|| crate::Classify::Extension::Fn(Entry.path()) != Some("js")
-		{
-			continue;
-		}
-
+	for Entry in Files(Out, "js") {
 		let Text = crate::Read!(Entry.path());
 
 		let Rewritten = crate::Strip::Css(&Text, &Entry.path().display().to_string())

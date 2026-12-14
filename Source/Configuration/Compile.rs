@@ -66,20 +66,16 @@ impl Struct {
 	/// separator is not `/`, a root composed by `Path::join` and split on `/`
 	/// would split in the wrong place.
 	pub fn Fn(Entry:Vec<Vec<String>>, Exclude:Vec<String>, Output:String) -> Self {
+		// Rest's own request differs from the default in exactly three fields.
+		// Spreading the default rather than restating it means the two cannot
+		// drift, and a caller reading this can see what Rest decides.
 		Self {
 			Entry,
 
-			Separator:std::path::MAIN_SEPARATOR,
-
-			Pattern:".ts".to_string(),
-
 			Exclude,
 
-			Config:Compiler::Struct::default(),
-
 			Output,
-
-			UseDefineForClassFields:false,
+			..Self::default()
 		}
 	}
 }
@@ -89,7 +85,10 @@ impl Default for Struct {
 		Self {
 			Entry:vec![],
 
-			Separator:'/',
+			// The host's separator, not `/`: the roots are composed with
+			// `Path::join`, so splitting them on `/` splits in the wrong place
+			// wherever the host's separator is not `/`.
+			Separator:std::path::MAIN_SEPARATOR,
 
 			// A suffix, not a glob: the walker tests `path.ends_with(Pattern)`.
 			// The glob spelling that stood here matched no path at all, so a
