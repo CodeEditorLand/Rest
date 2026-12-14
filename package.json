@@ -46,7 +46,7 @@
 		"@codeeditorland/rest-win32-x64": "0.0.1"
 	},
 	"devDependencies": {
-		"@types/node": "26.6.11"
+		"@types/node": "26.6.12"
 	},
 	"publishConfig": {
 		"access": "public",
