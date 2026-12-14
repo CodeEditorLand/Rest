@@ -53,8 +53,36 @@ const Dependency:&str = "../../Dependency/Microsoft/Dependency/Editor";
 /// workspace `node_modules`, never Output's or Sky's own state.
 const Root:&str = "Target/Microsoft/VSCode";
 
-/// The fragments the compile skips.
+/// The capability this build realises.
 ///
+/// A closed set, because a product is a decision and not a spelling. `Server`
+/// produces a tree a node process serves: the workbench pair plus
+/// `server.main.js`, with `serve.js` as the entry and node's own IPC. `Static`
+/// produces a tree a webview serves from disk, where the shell owns IPC and
+/// nothing runs a server, so `serve.js` is not placed at all.
+///
+/// Everything else is shared - the compile, the carry, the strip, the generated
+/// `nls.messages.js` and stylesheet bundle, the extension manifest, the
+/// exclusion closure - so a product selects behaviour, never a second pipeline.
+///
+/// An unknown spelling is refused rather than defaulted: a build that silently
+/// falls back to the wrong product produces a tree that looks right and cannot
+/// boot, which is the failure mode that costs the most to diagnose.
+pub fn Product() -> &'static str {
+	match std::env::var("Product").as_deref() {
+		Ok("Static") => "Static",
+
+		Ok("Server") | Ok("") | Err(_) => "Server",
+
+		Ok(Other) => {
+			eprintln!("refused\tProduct={} (expected Server or Static)", Other);
+
+			std::process::exit(1);
+		},
+	}
+}
+
+/// The fragments the compile skips.
 /// `/test/` rather than `test`: the matcher is a substring of the full path, so
 /// a bare `test` would also swallow `latest/`. The test corpus is half of the
 /// code tree - 100 MB of 210 - and none of it belongs in a served product.
