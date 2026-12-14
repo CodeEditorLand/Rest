@@ -73,6 +73,16 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 
 					Pattern:".ts".to_string(),
 
+					Exclude:Compile
+						.get_one::<String>("Exclude")
+						.map(|Each| {
+							Each.split(',')
+								.map(|One| One.trim().to_string())
+								.filter(|One| !One.is_empty())
+								.collect()
+						})
+						.unwrap_or_default(),
+
 					Config:Options::Fn(Compile),
 
 					Output,
@@ -108,6 +118,10 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 					Separator:std::path::MAIN_SEPARATOR,
 
 					Pattern:".ts".to_string(),
+
+					// A watched rebuild carries no exclusion flag: it rebuilds
+					// the file that changed, not a selected set.
+					Exclude:vec![],
 
 					Config:Options::Fn(Watch),
 

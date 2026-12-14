@@ -180,6 +180,18 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 
 			let Text = Path.to_string_lossy();
 
+			// The declared exclusions, applied where the files are chosen.
+			// Substring match on the full path, the same rule the default
+			// walk uses - `--Exclude` was on this verb's surface and read
+			// nowhere, so every build compiled the whole test corpus.
+			if Options
+				.Exclude
+				.iter()
+				.any(|Each| !Each.is_empty() && Text.contains(Each.as_str()))
+			{
+				continue;
+			}
+
 			if !Path.is_file()
 				|| !Text.ends_with(&Pattern)
 				|| Text.ends_with(".d.ts")
