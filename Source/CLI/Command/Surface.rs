@@ -147,6 +147,9 @@ pub fn Fn() -> Command {
 				),
 		)
 		.subcommand(
+			Command::new("reach").about("Report how much of the tree the entries reach"),
+		)
+		.subcommand(
 			Command::new("server")
 				.about("Compile the VS Code server tree and place what it runs with"),
 		)

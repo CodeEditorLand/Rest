@@ -1,0 +1,250 @@
+//! # Reach: what the tree actually reaches from an entry
+//!
+//! ## What this is
+//!
+//! Walks the compiled tree from one entry module, following static `import` /
+//! `export ... from` specifiers, and reports how much of the tree is reachable -
+//! in files and in bytes.
+//!
+//! ## Why it exists
+//!
+//! The tree ships every module the compiler emitted (8,612 files, 133 MB) and
+//! the consumer copies all of it. Some fraction of that is never imported by
+//! anything the product loads. Nothing measured that fraction, so every
+//! "lean out" argument was a guess: pruning `*.md` saves kilobytes, excluding
+//! a directory risks breaking a feature, and bundling needs a bundler.
+//!
+//! Reachability is the cheap, sound question underneath all three: a module
+//! that no entry reaches cannot affect behaviour, and Rest already parses
+//! every file, so it can answer without a bundler, without a package manager,
+//! and without touching the emitted bytes.
+//!
+//! ## What it refuses
+//!
+//! - A guess: the numbers are counted from the files, not estimated.
+//! - A silent miss: an unresolvable relative specifier is counted and
+//!   reported, because that is a graph hole rather than a leaf.
+//!
+//! ## Limits
+//!
+//! Dynamic `import()` is not followed yet, so the reachable set is a lower
+//! bound - it can under-count what a lazy path loads at runtime, and therefore
+//! over-count what is prunable. Pruning must wait until dynamic imports are
+//! followed.
+//!
+//! ## Schema index
+//!
+//! `Reach` declares the operation and its one relation, the entry list.
+
+use std::collections::{BTreeSet, VecDeque};
+use std::path::{Component, Path, PathBuf};
+
+use anyhow::Result;
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Statement;
+use oxc_parser::Parser;
+use oxc_span::SourceType;
+
+/// The derived tree, relative to the build's working directory.
+const Root:&str = "Target/Microsoft/VSCode/out";
+
+/// The modules a product can start from.
+const Entries:&[&str] = &[
+	"vs/workbench/workbench.web.main.js",
+	"vs/code/browser/workbench/workbench.js",
+];
+
+/// Report how much of the tree the entries reach.
+pub fn Fn() -> Result<()> {
+	let Base = Path::new(Root);
+
+	let mut Seen:BTreeSet<PathBuf> = BTreeSet::new();
+
+	let mut Queue:VecDeque<PathBuf> = VecDeque::new();
+
+	let mut Unresolved:usize = 0;
+
+	for Each in Entries {
+		let Start = Base.join(Each);
+
+		if Start.is_file() {
+			Queue.push_back(Start);
+		}
+	}
+
+	while let Some(File) = Queue.pop_front() {
+		if !Seen.insert(File.clone()) {
+			continue;
+		}
+
+		let Text = match std::fs::read_to_string(&File) {
+			Ok(Each) => Each,
+
+			Err(_) => continue,
+		};
+
+		for Specifier in Specifiers(&Text, &File) {
+			match Resolve(&File, &Specifier) {
+				Some(Next) => {
+					if !Seen.contains(&Next) {
+						Queue.push_back(Next);
+					}
+				},
+
+				// A bare specifier is a package, not a tree module; only a
+				// relative one that resolves nowhere is a graph hole.
+				None => {
+					if Specifier.starts_with('.') {
+						Unresolved += 1;
+					}
+				},
+			}
+		}
+	}
+
+	let mut Total:usize = 0;
+
+	let mut TotalBytes:u64 = 0;
+
+	let mut ReachedBytes:u64 = 0;
+
+	let mut Reached:usize = 0;
+
+	for Each in walkdir::WalkDir::new(Base) {
+		let Entry = match Each {
+			Ok(Each) => Each,
+
+			Err(_) => continue,
+		};
+
+		if !Entry.file_type().is_file()
+			|| Entry.path().extension().map_or(true, |Each| Each != "js")
+		{
+			continue;
+		}
+
+		let Bytes = Entry.metadata().map(|Each| Each.len()).unwrap_or(0);
+
+		Total += 1;
+
+		TotalBytes += Bytes;
+
+		if Seen.contains(Entry.path()) {
+			Reached += 1;
+
+			ReachedBytes += Bytes;
+		}
+	}
+
+	println!(
+		"reach\t{}/{} modules, {:.1}/{:.1} MB reachable, {} relative specifier(s) unresolved",
+		Reached,
+		Total,
+		ReachedBytes as f64 / 1_048_576.0,
+		TotalBytes as f64 / 1_048_576.0,
+		Unresolved
+	);
+
+	Ok(())
+}
+
+/// Every static module specifier in one file.
+fn Specifiers(Text:&str, File:&Path) -> Vec<String> {
+	let Allocator = Allocator::default();
+
+	let Kind = match File.extension().map(|Each| Each == "ts") {
+		Some(true) => SourceType::ts(),
+
+		_ => SourceType::unambiguous(),
+	};
+
+	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
+
+	let mut Out:Vec<String> = Vec::new();
+
+	for Each in &Parsed.program.body {
+		match Each {
+			Statement::ImportDeclaration(Each) => {
+				if let Some(Each) = Each.source.value.as_str() {
+					Out.push(Each.to_string());
+				}
+			},
+
+			Statement::ExportNamedDeclaration(Each) => {
+				if let Some(Each) = Each.source.as_ref().and_then(|Each| Each.value.as_str()) {
+					Out.push(Each.to_string());
+				}
+			},
+
+			Statement::ExportAllDeclaration(Each) => {
+				if let Some(Each) = Each.source.value.as_str() {
+					Out.push(Each.to_string());
+				}
+			},
+
+			_ => {},
+		}
+	}
+
+	Out
+}
+
+/// Resolve a relative specifier against the importing file.
+fn Resolve(From:&Path, Specifier:&str) -> Option<PathBuf> {
+	if !Specifier.starts_with('.') {
+		return None;
+	}
+
+	let Joined = From.parent()?.join(Specifier);
+
+	let Normalised = Normalise(&Joined)?;
+
+	match Normalised.extension().is_some() {
+		true => Normalised.is_file().then_some(Normalised),
+
+		false => {
+			let WithJs = Normalised.with_extension("js");
+
+			match WithJs.is_file() {
+				true => Some(WithJs),
+
+				false => {
+					let Index = Normalised.join("index.js");
+
+					Index.is_file().then_some(Index)
+				},
+			}
+		},
+	}
+}
+
+/// Collapse `..` and `.` without touching the filesystem.
+fn Normalise(Path:&Path) -> Option<PathBuf> {
+	let mut Out:Vec<Component> = Vec::new();
+
+	for Each in Path.components() {
+		match Each {
+			Component::CurDir => {},
+
+			Component::ParentDir => {
+				match Out.last() {
+					Some(Component::Normal(_)) => {
+						Out.pop();
+					},
+
+					_ => Out.push(Each),
+				}
+			},
+
+			_ => Out.push(Each),
+		}
+	}
+
+	let mut Result = PathBuf::new();
+
+	for Each in Out {
+		Result.push(Each.as_os_str());
+	}
+
+	Some(Result)
+}

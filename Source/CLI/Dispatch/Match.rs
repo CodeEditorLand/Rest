@@ -36,6 +36,10 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 	// `artifact` is a placement, not a compilation: it reads a declared
 	// candidate set and realises it, so it returns before the compile/watch
 	// branch rather than joining their shared options.
+	if Matches.subcommand_matches("reach").is_some() {
+		return crate::Reach::Fn();
+	}
+
 	if Matches.subcommand_matches("server").is_some() {
 		return crate::Server::Fn().await;
 	}
