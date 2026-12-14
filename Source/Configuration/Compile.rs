@@ -67,7 +67,9 @@ impl Struct {
 	/// would split in the wrong place.
 	pub fn Fn(
 		Entry:Vec<Vec<String>>,
+
 		Exclude:Vec<String>,
+
 		Output:String,
 	) -> Self {
 		// Rest's own request differs from the default in exactly three fields.

@@ -187,6 +187,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 /// it wrong.
 fn Files(
 	Out:&str,
+
 	Extension:&'static str,
 ) -> impl Iterator<Item = walkdir::DirEntry> {
 	walkdir::WalkDir::new(crate::Join!(Out, "vs"))
@@ -208,6 +209,7 @@ fn Files(
 /// which is why the build failed the moment one of them was not installed.
 fn Dependencies(
 	Paths:&Layout::Struct,
+
 	Out:&str,
 ) -> anyhow::Result<Vec<(String, String)>> {
 	let Manifest = crate::Read!(crate::Join!(Paths.Dependency, "package.json"));

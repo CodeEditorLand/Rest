@@ -30,7 +30,6 @@ use crate::Configuration::ModuleFormat;
 /// The compiler's typed options.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
-
 	/// Target ECMAScript version (for example `esnext`).
 	pub Target:String,
 
@@ -54,7 +53,6 @@ pub struct Struct {
 }
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			Target:"esnext".to_string(),
@@ -75,22 +73,20 @@ impl Default for Struct {
 			Minify:false,
 
 			// `None` is preserve, and preserve is what the transformer actually
-			// does: `Compiler::Transform` builds its options without reading this
-			// field at all, so OXC keeps each file's own module syntax. A default
-			// of `CommonJS` named a format the compiler never produces.
+			// does: `Compiler::Transform` builds its options without reading
+			// this field at all, so OXC keeps each file's own module syntax. A
+			// default of `CommonJS` named a format the compiler never produces.
 			ModuleFormat:ModuleFormat::Enum::None,
 		}
 	}
 }
 
 impl Struct {
-
 	/// Whether JSX is enabled. JSX is detected from the file extension.
 	pub fn JSX(&self) -> bool { false }
 }
 
 impl Struct {
-
 	/// Build the compiler options from the pinned upstream declarations.
 	///
 	/// The standalone `Default` stays: a `Rest` invocation outside a Land

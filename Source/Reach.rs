@@ -119,7 +119,9 @@ pub fn Reachable(Base:&Path, Roots:&[&str]) -> (BTreeSet<PathBuf>, usize) {
 /// `BuiltIn` family and the placement's own list disagreed in both directions).
 pub fn Cost(
 	Feature:&[&str],
+
 	Paths:&Layout::Struct,
+
 	Entries:&[&str],
 ) -> Result<()> {
 	let Base = Path::new(Paths.Target).join(Paths.Out);

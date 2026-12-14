@@ -288,8 +288,11 @@ fn Excluded(Relative:&Path, Patterns:&[String]) -> bool {
 /// Copy one tree, skipping entries the destination already matches.
 fn Tree(
 	Source:&Path,
+
 	Destination:&Path,
+
 	Force:bool,
+
 	Exclude:&[String],
 ) -> Step {
 	let mut Published = false;
