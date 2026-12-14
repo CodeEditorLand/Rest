@@ -142,6 +142,12 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 ) -> Result<(), Failure::Enum> {
 	let _ = tracing_subscriber::fmt::try_init();
 
+	// The wall clock for the whole call. A single `Time elapsed` varied 7x
+	// between runs of identical input, and the per-file sum cannot explain
+	// it, so each phase reports its own span and the remainder is visible
+	// as the difference rather than guessed at.
+	let Started = std::time::Instant::now();
+
 	let Roots:Vec<String> = Options.Entry.iter().flatten().cloned().collect();
 
 	if Roots.is_empty() {
@@ -163,6 +169,8 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 	// Every configured root is walked, and each file keeps the root it was
 	// found under so its destination stays relative to that root. Selecting
 	// only the first root silently compiled a fraction of the tree.
+	let WalkStarted = std::time::Instant::now();
+
 	let mut Files:Vec<(String, String)> = Vec::new();
 
 	let mut Seen:std::collections::HashSet<String> =
@@ -206,6 +214,8 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 		}
 	}
 
+	let Walked = WalkStarted.elapsed();
+
 	println!("Found {} files in {}", Files.len(), Roots.join(", "));
 
 	let Workers = match Parallel {
@@ -222,6 +232,8 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 	let mut Count = 0usize;
 
 	let mut Failed:Vec<Diagnostic::Struct> = Vec::new();
+
+	let CompileStarted = std::time::Instant::now();
 
 	match Workers > 1 {
 		false => {
@@ -304,6 +316,8 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 		},
 	}
 
+	let Compiled = CompileStarted.elapsed();
+
 	let Totals:Metric::Struct = {
 		let Outlook = Compiler.Metric.lock().unwrap();
 
@@ -325,6 +339,19 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 	println!("Failed: {}", Failed.len());
 
 	println!("Time elapsed: {:?}\n", Totals.Elapsed);
+
+	// Reported raw, not as a decomposition: under `Parallel` the per-file
+	// sum counts every worker's span at once, so it can exceed the wall
+	// clock. What the four numbers separate is which phase moved - a walk
+	// that grew is a tree or a filesystem, a compile that grew is parsing,
+	// and a wall clock that grew while both held still is contention.
+	println!("Walk: {:?}", Walked);
+
+	println!("Compile: {:?}", Compiled);
+
+	println!("Per-file sum: {:?}", Totals.Elapsed);
+
+	println!("Wall: {:?}\n", Started.elapsed());
 
 	match Failed.is_empty() {
 		true => Ok(()),
