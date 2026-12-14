@@ -457,13 +457,7 @@ fn Generated(Paths:&Layout::Struct) -> anyhow::Result<()> {
 		 globalThis._VSCODE_NLS_MESSAGES = [];\n",
 	);
 
-	let mut Sheets:Vec<std::path::PathBuf> = walkdir::WalkDir::new(crate::Join!(Out, "vs"))
-		.into_iter()
-		.filter_map(|Each| Each.ok())
-		.filter(|Each| {
-			Each.file_type().is_file()
-				&& crate::Classify::Extension::Fn(Each.path()) == Some("css")
-		})
+	let mut Sheets:Vec<std::path::PathBuf> = Files(Out, "css")
 		.map(|Each| Each.path().to_path_buf())
 		// The bundle is one of the tree's stylesheets by the time this runs
 		// again, so without this it is concatenated into itself and every
