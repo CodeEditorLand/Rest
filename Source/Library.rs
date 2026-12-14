@@ -109,6 +109,4 @@ pub mod Substitute;
 
 pub mod Helper;
 
-pub mod PrivateField;
-
 pub mod Worker;
