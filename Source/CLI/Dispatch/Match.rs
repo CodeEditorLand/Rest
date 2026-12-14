@@ -36,13 +36,19 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 	// `artifact` is a placement, not a compilation: it reads a declared
 	// candidate set and realises it, so it returns before the compile/watch
 	// branch rather than joining their shared options.
-	if let Some(Artifact) = Matches.subcommand_matches("artifact") {
-		let Config = Artifact
-			.get_one::<String>("config")
-			.expect("Cannot get config.")
-			.to_owned();
+	if Matches.subcommand_matches("server").is_some() {
+		return crate::Server::Fn().await;
+	}
 
-		return crate::Artifact::Place::Fn(std::path::Path::new(&Config));
+	if let Some(Artifact) = Matches.subcommand_matches("artifact") {
+		// No `--config` means the server tree: the placements are a mutation in
+		// this crate, so the build does not serialise a list only to parse it
+		// back. A config is still honoured for an ad-hoc placement.
+		return match Artifact.get_one::<String>("config") {
+			Some(Config) => crate::Artifact::Place::Fn(std::path::Path::new(Config)),
+
+			None => crate::Artifact::Server::Fn(),
+		};
 	}
 
 	match (

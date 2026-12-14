@@ -45,6 +45,8 @@
 
 pub mod Artifact;
 
+pub mod Server;
+
 pub mod Apply;
 
 pub mod Build;

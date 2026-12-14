@@ -35,6 +35,8 @@ use serde::Deserialize;
 
 pub mod Place;
 
+pub mod Server;
+
 /// The prefix that marks a candidate as an inline JavaScript body.
 pub const DataPrefix:&str = "data:text/javascript,";
 

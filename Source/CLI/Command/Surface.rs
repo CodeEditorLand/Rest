@@ -147,6 +147,10 @@ pub fn Fn() -> Command {
 				),
 		)
 		.subcommand(
+			Command::new("server")
+				.about("Compile the VS Code server tree and place what it runs with"),
+		)
+		.subcommand(
 			Command::new("artifact")
 				.about("Realise a declared candidate set (tree copies) from a JSON config")
 				.arg(
@@ -154,8 +158,8 @@ pub fn Fn() -> Command {
 						.short('c')
 						.long("config")
 						.value_name("CONFIG")
-						.required(true)
-						.help("JSON list of candidate objects"),
+						.required(false)
+						.help("JSON list of candidate objects (omit for the server tree)"),
 				),
 		)
 		.arg(
