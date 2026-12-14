@@ -464,7 +464,6 @@ pub fn Families() -> Vec<Family> {
 				"LandFix:NullServiceRegistry",
 				"productService",
 				"localhost:0",
-				"Output/Source/Plugin/Transform/StripProductURLs.ts",
 				"vscode.git",
 				"git",
 				"open(url)",
