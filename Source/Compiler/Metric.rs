@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! The three numbers a build keeps while it runs: how many files it
-//! compiled, how long that took, and how many failed.
+//! The four numbers a build keeps while it runs: how many files it compiled,
+//! how long that took, how long it waited to record it, and how many failed.
 //!
 //! ## Why it exists
 //!
@@ -18,6 +18,10 @@
 //!   cannot mix their numbers.
 //! - A computed rate: the fields are the raw totals; a rate is a rendering
 //!   decision for the reporter.
+//! - A folded wait: `Waiting` is kept apart from `Elapsed` because the two
+//!   answer different questions - `Elapsed` is work, `Waiting` is the price of
+//!   the shared counter. Adding them would make a contended run and a slow run
+//!   indistinguishable.
 
 use std::time::Duration;
 
@@ -29,6 +33,9 @@ pub struct Struct {
 
 	/// Time spent compiling.
 	pub Elapsed:Duration,
+
+	/// Time spent waiting to record it, on the shared counter.
+	pub Waiting:Duration,
 
 	/// Files that failed.
 	pub Error:usize,

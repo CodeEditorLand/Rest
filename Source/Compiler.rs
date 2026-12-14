@@ -149,11 +149,20 @@ impl Struct {
 		}
 
 		{
+			// The wait is measured, not assumed: the counter is shared by every
+			// worker, and a build that spends its time queueing here looks
+			// exactly like a build whose files got slower.
+			let LockStarted = std::time::Instant::now();
+
 			let mut Totals = self.Metric.lock().unwrap();
+
+			let Waited = LockStarted.elapsed();
 
 			Totals.Count += 1;
 
 			Totals.Elapsed += Begin.elapsed();
+
+			Totals.Waiting += Waited;
 		}
 
 		Ok(Output.to_string_lossy().to_string())

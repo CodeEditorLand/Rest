@@ -326,6 +326,8 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 
 			Elapsed:Outlook.Elapsed,
 
+			Waiting:Outlook.Waiting,
+
 			Error:Outlook.Error,
 		}
 	};
@@ -350,6 +352,8 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 	println!("Compile: {:?}", Compiled);
 
 	println!("Per-file sum: {:?}", Totals.Elapsed);
+
+	println!("Lock wait: {:?}", Totals.Waiting);
 
 	println!("Wall: {:?}\n", Started.elapsed());
 
