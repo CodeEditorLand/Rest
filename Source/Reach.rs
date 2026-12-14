@@ -48,8 +48,8 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 
-/// The derived tree, relative to the build's working directory.
-const Root:&str = "Target/Microsoft/VSCode/out";
+/// The derived tree Rest produced, in Rest's own package.
+const Root:&str = "../Rest/Target/Microsoft/VSCode/out";
 
 /// The modules a product can start from.
 const Entries:&[&str] = &[
@@ -59,14 +59,14 @@ const Entries:&[&str] = &[
 
 /// The modules reachable from a set of entry paths, and how many relative
 /// specifiers resolved nowhere.
-pub fn Reachable(Base:&Path, Entries:&[&str]) -> (BTreeSet<PathBuf>, usize) {
+pub fn Reachable(Base:&Path, Roots:&[&str]) -> (BTreeSet<PathBuf>, usize) {
 	let mut Seen:BTreeSet<PathBuf> = BTreeSet::new();
 
 	let mut Queue:VecDeque<PathBuf> = VecDeque::new();
 
 	let mut Unresolved:usize = 0;
 
-	for Each in Entries {
+	for Each in Roots {
 		let Start = Base.join(Each);
 
 		if Start.is_file() {

@@ -47,11 +47,11 @@ const Dependency:&str = "../../Dependency/Microsoft/Dependency/Editor";
 
 /// The tree the node server runs from.
 ///
-/// `Target/Microsoft/VSCode` by decision: the derived tree keeps its product
-/// path rather than moving into Rest's own directory. The one-way rule still
-/// holds where it matters - Rest reads only the pinned upstream source and the
-/// workspace `node_modules`, never Output's or Sky's own state.
-const Root:&str = "Target/Microsoft/VSCode";
+/// Rest's own package, at the product path: `Element/Rest/Target/Microsoft/VSCode`.
+/// The product segment is kept (it names what the tree is); the package it sits
+/// in is Rest's, so the state machine stays one-directional - Rest writes here
+/// and hands the tree on, and nothing reads a sibling Element's `Target`.
+const Root:&str = "../Rest/Target/Microsoft/VSCode";
 
 /// The capability this build realises.
 ///
@@ -90,6 +90,25 @@ const Exclude:&[&str] = &["node_modules", ".d.ts", "/test/"];
 
 /// Compile the server, then realise the tree it runs with.
 pub async fn Fn() -> anyhow::Result<()> {
+	// `Clean` wipes the derived tree before it is written.
+	//
+	// It belongs here rather than in a shell script for the reason the old
+	// script learned the hard way: a tree that is only ever added to becomes a
+	// union of generations, so a file that left the source survives into every
+	// later build and a placement that stops happening leaves its output
+	// behind. Measured consequence of the additive-only behaviour: nine
+	// extensions the exclusion family drops were still on disk, indistinguishable
+	// from ones the build had just placed.
+	//
+	// A wipe is not a backup and nothing is copied aside: `Clean` means "the
+	// tree is a function of this run", so the only way to check a derivation is
+	// to delete what it produced.
+	if std::env::var("Clean").as_deref() == Ok("true") && std::path::Path::new(Root).exists() {
+		println!("clean\t{}", Root);
+
+		std::fs::remove_dir_all(Root)?;
+	}
+
 	let Options = Compile {
 		Entry: vec![vec![format!("{}/src", Dependency)]],
 
