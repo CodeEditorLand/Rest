@@ -120,6 +120,8 @@ fn InlineBodyIsWritten() {
 		Recursive:false,
 
 		Force:true,
+
+		Exclude:vec![],
 	}]);
 
 	Published(Outcome);
@@ -144,6 +146,8 @@ fn InlineBodyAlreadyPresentIsUnchanged() {
 		Recursive:false,
 
 		Force:true,
+
+		Exclude:vec![],
 	};
 
 	Artifact::Fn(&[Candidate.clone()]);
