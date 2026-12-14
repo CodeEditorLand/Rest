@@ -204,7 +204,7 @@ fn Dependencies(Paths:&Layout::Struct, Out:&str) -> anyhow::Result<Vec<(String, 
 		};
 
 		if !Entry.file_type().is_file()
-			|| Entry.path().extension().map_or(true, |Each| Each != "js")
+			|| crate::Classify::Extension::Fn(Entry.path()) != Some("js")
 		{
 			continue;
 		}
@@ -414,7 +414,7 @@ fn Strip(Out:&str) -> anyhow::Result<usize> {
 		};
 
 		if !Entry.file_type().is_file()
-			|| Entry.path().extension().map_or(true, |Each| Each != "js")
+			|| crate::Classify::Extension::Fn(Entry.path()) != Some("js")
 		{
 			continue;
 		}
@@ -468,7 +468,7 @@ fn Generated(Paths:&Layout::Struct) -> anyhow::Result<()> {
 		.filter_map(|Each| Each.ok())
 		.filter(|Each| {
 			Each.file_type().is_file()
-				&& Each.path().extension().is_some_and(|Each| Each == "css")
+				&& crate::Classify::Extension::Fn(Each.path()) == Some("css")
 		})
 		.map(|Each| Each.path().to_path_buf())
 		// The bundle is one of the tree's stylesheets by the time this runs

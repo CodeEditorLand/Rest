@@ -170,7 +170,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 		};
 
 		if !Entry.file_type().is_file()
-			|| Entry.path().extension().map_or(true, |Each| Each != "js")
+			|| crate::Classify::Extension::Fn(Entry.path()) != Some("js")
 		{
 			continue;
 		}

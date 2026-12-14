@@ -82,6 +82,8 @@ pub mod Hoist;
 /// of its own; the directory still exists on disk and `Classify::SourceType`
 /// resolves from it.
 pub mod Classify {
+	pub mod Extension;
+
 	pub mod SourceType;
 }
 
