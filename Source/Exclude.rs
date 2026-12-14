@@ -1,7 +1,10 @@
 //! # Exclude: the modules a product does not ship, as families of patterns
 //!
-//! Transcribed from the fifteen `ESBuild/Exclude/*.ts` files. Each family is a
-//! name, a matcher kind and the patterns that file declares.
+//! ## What this is
+//!
+//! Fifteen families, each a name, a matcher kind and the patterns that family
+//! declares, transcribed from Output's `ESBuild/Exclude/*.ts`. A product names
+//! the families it does not ship; nothing is deleted by pattern.
 //!
 //! ## Why it exists
 //!

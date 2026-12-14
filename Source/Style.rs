@@ -10,6 +10,18 @@
 //! transformer and printer, and `lightningcss` provides all three in Rust - so
 //! CSS compilation belongs beside the JavaScript provider rather than inside
 //! it.
+//!
+//! ## What it refuses
+//!
+//! - A JavaScript or TypeScript module: OXC owns those, and a stylesheet
+//!   provider that also claimed them would be a second compiler for one input.
+//! - A second CSS parser: `lightningcss` parses, transforms and prints, so
+//!   nothing here re-reads a stylesheet to check it.
+//!
+//! ## Schema index
+//!
+//! `Style` declares the operation and its two relations, the compile and the
+//! bundle.
 
 pub mod Compile;
 
