@@ -97,6 +97,11 @@ pub async fn Fn() -> anyhow::Result<()> {
 		crate::Join!(Paths.Target, Paths.Out),
 	);
 
+	// The asset half reads the compile's own suffix and exclusion set rather
+	// than restating them: two halves of one build that decide their inputs
+	// separately are two builds.
+	let Pattern = Options.Pattern.clone();
+
 	Compiler::Run::Fn(Options, true).await?;
 
 	let Out = crate::Join!(Paths.Target, Paths.Out);
@@ -119,7 +124,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// sum counts every worker at once.
 	let CarryStarted = std::time::Instant::now();
 
-	let Assets = Carry(&Source, &Out)?;
+	let Assets = Carry(&Source, &Out, Exclude, &Pattern)?;
 
 	let CarrySpan = CarryStarted.elapsed();
 
@@ -265,7 +270,7 @@ fn Package(Specifier:&str) -> Option<String> {
 /// and shows no icons, because the font its CSS points at does not exist. This
 /// is the asset half of the build, and it belongs to the same mutation as the
 /// compile that produces the half it complements.
-fn Carry(From:&str, To:&str) -> anyhow::Result<usize> {
+fn Carry(From:&str, To:&str, Exclude:&[&str], Pattern:&str) -> anyhow::Result<usize> {
 	let mut Carried = 0usize;
 
 	for Each in walkdir::WalkDir::new(From) {
@@ -287,9 +292,14 @@ fn Carry(From:&str, To:&str) -> anyhow::Result<usize> {
 
 		let Text = Relative.to_string_lossy();
 
-		// The compile's own exclusions, so the halves describe one set of
-		// inputs: a test fixture is not shipped just because it is a `.png`.
-		if Text.contains("node_modules") || Text.contains("/test/") || Text.ends_with(".ts") {
+		// The compile's own exclusions and suffix, passed in rather than
+		// restated, so the halves describe one set of inputs: a test fixture is
+		// not shipped just because it is a `.png`, and a file the compile
+		// consumed is not carried beside its own output. The three fragments
+		// used to be spelled again here, which is how the two could drift.
+		if Exclude.iter().any(|Each| !Each.is_empty() && Text.contains(Each))
+			|| Text.ends_with(Pattern)
+		{
 			continue;
 		}
 
