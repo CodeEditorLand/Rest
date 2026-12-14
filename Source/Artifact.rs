@@ -52,6 +52,15 @@ pub struct Candidate {
 
 	/// Whether a differing destination may be overwritten.
 	pub Force:bool,
+
+	/// Substrings of a relative path that are never copied.
+	///
+	/// A recursive candidate copies a whole tree, and a tree usually carries
+	/// more than the product needs: test suites, a bundled agent, perf
+	/// fixtures. Excluding them here keeps the decision in the declaration
+	/// instead of in a second copy command that does the same walk again.
+	#[serde(default)]
+	pub Exclude:Vec<String>,
 }
 
 /// What one candidate set realised.
@@ -205,7 +214,12 @@ fn Inline(Each:&Candidate) -> Outcome {
 /// Copy one file, or one tree, to the destination.
 fn Realise(Each:&Candidate) -> Outcome {
 	let Result = match Each.Recursive {
-		true => Tree(Path::new(&Each.From), Path::new(&Each.To), Each.Force),
+		true => Tree(
+			Path::new(&Each.From),
+			Path::new(&Each.To),
+			Each.Force,
+			&Each.Exclude,
+		),
 
 		false => One(Path::new(&Each.From), Path::new(&Each.To), Each.Force),
 	};
@@ -260,8 +274,17 @@ fn One(Source:&Path, Destination:&Path, Force:bool) -> Step {
 	}
 }
 
+/// Whether a relative path carries a declared exclusion.
+fn Excluded(Relative:&Path, Patterns:&[String]) -> bool {
+	let Text = Relative.to_string_lossy();
+
+	Patterns
+		.iter()
+		.any(|Each| !Each.is_empty() && Text.contains(Each.as_str()))
+}
+
 /// Copy one tree, skipping entries the destination already matches.
-fn Tree(Source:&Path, Destination:&Path, Force:bool) -> Step {
+fn Tree(Source:&Path, Destination:&Path, Force:bool, Exclude:&[String]) -> Step {
 	let mut Published = false;
 
 	for Each in walkdir::WalkDir::new(Source) {
@@ -282,6 +305,14 @@ fn Tree(Source:&Path, Destination:&Path, Force:bool) -> Step {
 		};
 
 		let Target = Destination.join(Relative);
+
+		// A declared exclusion keeps the decision in the config: test suites, a
+		// bundled agent, perf fixtures. Every entry below an excluded
+		// directory carries the pattern in its own relative path, so skipping
+		// per entry prunes the subtree without a second walk.
+		if Excluded(Relative, Exclude) {
+			continue;
+		}
 
 		match Entry.file_type().is_dir() {
 			true => {
