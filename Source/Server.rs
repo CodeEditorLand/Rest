@@ -95,6 +95,23 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// `Clean` makes the tree a function of this run. Additive-only builds keep
 	// files the source dropped, and then a placement that stopped happening is
 	// indistinguishable from one that just ran.
+	// Print the ambient gate state. `Disable` is read by the transform pass
+	// downstream, not by Rest: a zero from a gated pass is evidence about the
+	// flag, never about the pass.
+	let Disable = std::env::var("Disable").as_deref() == Ok("true");
+
+	println!(
+		"gates\tProduct={}\tClean={}\tDisable={}{}",
+		Product(),
+		std::env::var("Clean").as_deref() == Ok("true"),
+		Disable,
+		match Disable {
+			true => " (ambient: downstream transforms skipped - vanilla tree)",
+
+			false => " (ambient: Rest does not act on this)",
+		}
+	);
+
 	if std::env::var("Clean").as_deref() == Ok("true") && std::path::Path::new(Root).exists() {
 		println!("clean\t{}", Root);
 
