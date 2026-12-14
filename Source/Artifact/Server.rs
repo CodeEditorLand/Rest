@@ -165,6 +165,21 @@ fn Candidates() -> Vec<Candidate> {
 			Exclude: vec![],
 		},
 
+		// The server's own resources: the manifest, icons and favicon its HTML
+		// references at `/static/resources/server/...`. They live at the
+		// dependency's root, not in `src`, so no compile produces them.
+		Candidate {
+			From: format!("{}/resources/server", Dependency),
+
+			To: format!("{}/resources/server", Root),
+
+			Recursive: true,
+
+			Force: true,
+
+			Exclude: vec![],
+		},
+
 		// The entry. `server-main.js` needs `globalThis._VSCODE_FILE_ROOT`
 		// before anything loads: `vs/base/common/network.js` throws
 		// `Cannot determine URI for module id!` without it, and
