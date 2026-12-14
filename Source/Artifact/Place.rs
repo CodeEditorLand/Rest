@@ -53,18 +53,7 @@ pub fn Fn(Path:&Path) -> Result<()> {
 
 	let mut Failed = 0usize;
 
-	let mut Skipped = 0usize;
-
 	for Each in &Declared {
-		// Declared and withheld: reported, never placed, never a failure.
-		if Each.Skip {
-			Skipped += 1;
-
-			println!("skipped	{}	{}", Each.From, Each.To);
-
-			continue;
-		}
-
 		match PlaceOne(std::slice::from_ref(Each)) {
 			Outcome::Published(One) => {
 				Placed += 1;
@@ -99,8 +88,8 @@ pub fn Fn(Path:&Path) -> Result<()> {
 	}
 
 	println!(
-		"\nArtifact: {} published, {} unchanged, {} skipped, {} failed",
-		Placed, Unchanged, Skipped, Failed
+		"\nArtifact: {} published, {} unchanged, {} failed",
+		Placed, Unchanged, Failed
 	);
 
 	match Failed == 0 {

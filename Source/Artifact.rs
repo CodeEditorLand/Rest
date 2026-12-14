@@ -52,14 +52,6 @@ pub struct Candidate {
 
 	/// Whether a differing destination may be overwritten.
 	pub Force:bool,
-
-	/// Whether this candidate is declared but deliberately not placed yet.
-	///
-	/// A placement that is understood and refused on purpose is different from
-	/// one that was never written down: the record stays, the reason stays in
-	/// the config, and `Place` reports it as skipped instead of failing.
-	#[serde(default)]
-	pub Skip:bool,
 }
 
 /// What one candidate set realised.
