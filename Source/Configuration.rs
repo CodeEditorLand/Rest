@@ -40,8 +40,6 @@ pub mod NLS;
 
 pub mod Parse;
 
-pub mod PrivateField;
-
 pub mod Transform;
 
 pub mod Worker;
