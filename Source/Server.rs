@@ -34,7 +34,7 @@
 //! `Server` declares the operation and its two relations, the compile and the
 //! placement.
 
-use crate::{Artifact, Compiler, Configuration::Compile::Struct as Compile};
+use crate::{Artifact, Compiler, Configuration::Compile::Struct as Compile, Extensions};
 
 /// The dependency the server is built from, relative to the build's working
 /// directory (`Element/Output`).
@@ -94,7 +94,11 @@ pub async fn Fn() -> anyhow::Result<()> {
 		Assets, Stripped
 	);
 
-	Artifact::Server::Fn()
+	Artifact::Server::Fn()?;
+
+	// After the placements: the manifest describes the extensions that are
+	// now in the tree, so it is derived from the tree this run produced.
+	Extensions::Fn()
 }
 
 /// The runtime packages the compiled tree actually references.

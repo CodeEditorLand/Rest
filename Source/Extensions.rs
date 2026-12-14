@@ -1,0 +1,247 @@
+//! # Extensions: derive the extension manifest from the trees
+//!
+//! ## What this is
+//!
+//! One document describing every extension the product can see: its id, its
+//! directory, and its manifest with NLS placeholders resolved.
+//!
+//! ## Why it exists
+//!
+//! This derivation used to run in the consumer's build hook (Sky's
+//! `BakeExtensionManifest`, 332 lines of Node), reading four roots with an
+//! async `readFile` per extension, per build. Two things were wrong with that:
+//!
+//! - **It read a path nothing produces.** Its first root was
+//!   `<Sky/Target>/Static/Application/extensions`, which the Sky pipeline has
+//!   never created, so it reported "No extensions found" and shipped an empty
+//!   stub while the derived tree held 100 extensions one directory away.
+//! - **It left file handling to Node.** Every manifest is a small JSON read;
+//!   doing them one at a time through the async FS is the slowest available
+//!   way, and the answer is the same on every build.
+//!
+//! Reading them here means one process opens the files once, holds the parsed
+//! documents in memory, resolves the placeholders there, and writes a single
+//! document - and the roots are the ones the build actually made, not a path
+//! supplied by a consumer.
+//!
+//! ## What it refuses
+//!
+//! - A silent empty manifest: the count is printed, so "0 extensions" is
+//!   visible in the build log rather than discovered in a packaged app.
+//! - A second id: the first root that declares an id wins, and later roots
+//!   cannot displace it.
+//!
+//! ## Schema index
+//!
+//! `Extensions` declares the operation and its one relation, the manifest list.
+
+use std::collections::HashSet;
+use std::path::{Path, PathBuf};
+
+use anyhow::Result;
+use serde_json::{Map, Value, json};
+
+/// The derived tree whose `extensions/` the product ships.
+const Root:&str = "Target/Microsoft/VSCode";
+
+/// One extension as the manifest records it.
+struct Found {
+	Id:String,
+
+	Path:String,
+
+	Manifest:Value,
+}
+
+/// Derive and write the extension manifest for the tree this build produced.
+pub fn Fn() -> Result<()> {
+	let mut Roots:Vec<PathBuf> = vec![Path::new(Root).join("extensions")];
+
+	// The user's own extension roots, in the order the consumer used: a
+	// built-in id wins over a user-installed one of the same id.
+	if let Some(Home) = std::env::var_os("HOME") {
+		for Each in [".land", ".fiddee", ".vscode"] {
+			Roots.push(Path::new(&Home).join(Each).join("extensions"));
+		}
+	}
+
+	let mut Seen:HashSet<String> = HashSet::new();
+
+	let mut All:Vec<Found> = Vec::new();
+
+	for Each in &Roots {
+		for Found { Id, Path, Manifest } in Scan(Each) {
+			match Seen.insert(Id.clone()) {
+				true => All.push(Found { Id, Path, Manifest }),
+
+				false => {},
+			}
+		}
+	}
+
+	let Extensions:Vec<Value> = All
+		.iter()
+		.map(|Each| {
+			json!({
+				"id": Each.Id,
+				"path": Each.Path,
+				"manifest": Each.Manifest,
+			})
+		})
+		.collect();
+
+	let Blob = json!({
+		"version": 1,
+		"count": Extensions.len(),
+		"extensions": Extensions,
+	});
+
+	let Destination = Path::new(Root).join("extensions.manifest.json");
+
+	std::fs::write(&Destination, serde_json::to_string(&Blob)?)?;
+
+	println!(
+		"extensions\t{} manifest(s) -> {}",
+		All.len(),
+		Destination.display()
+	);
+
+	Ok(())
+}
+
+/// Read every extension directory under one root.
+fn Scan(Base:&Path) -> Vec<Found> {
+	let Entries = match std::fs::read_dir(Base) {
+		Ok(Each) => Each,
+
+		Err(_) => return vec![],
+	};
+
+	let mut Results:Vec<Found> = Vec::new();
+
+	for Each in Entries.flatten() {
+		let Directory = Each.path();
+
+		if !Directory.is_dir() {
+			continue;
+		}
+
+		let Entry = match Directory.file_name().and_then(|Each| Each.to_str()) {
+			Some(Each) if !Each.starts_with('.') => Each.to_string(),
+
+			_ => continue,
+		};
+
+		let Raw = match std::fs::read_to_string(Directory.join("package.json")) {
+			Ok(Each) => Each,
+
+			Err(_) => continue,
+		};
+
+		let mut Manifest:Value = match serde_json::from_str(&Raw) {
+			Ok(Each) => Each,
+
+			Err(_) => continue,
+		};
+
+		// `package.nls.json` holds the strings a manifest refers to as
+		// `%key%`. Resolved here rather than at read time by the consumer, so
+		// every consumer gets the same text.
+		let Nls = std::fs::read_to_string(Directory.join("package.nls.json"))
+			.ok()
+			.and_then(|Each| serde_json::from_str::<Value>(&Each).ok())
+			.map(|Each| Messages(&Each))
+			.unwrap_or_default();
+
+		if !Nls.is_empty() {
+			Resolve(&mut Manifest, &Nls);
+		}
+
+		let Publisher = Manifest
+			.get("publisher")
+			.and_then(|Each| Each.as_str())
+			.map(|Each| Each.to_string())
+			.unwrap_or_else(|| Entry.split('.').next().unwrap_or("unknown").to_string());
+
+		let Name = Manifest
+			.get("name")
+			.and_then(|Each| Each.as_str())
+			.map(|Each| Each.to_string())
+			.unwrap_or_else(|| {
+				Entry.split('.').skip(1).collect::<Vec<_>>().join(".")
+			});
+
+		let Name = match Name.is_empty() {
+			true => Entry.clone(),
+
+			false => Name,
+		};
+
+		Results.push(Found {
+			Id: format!("{}.{}", Publisher, Name),
+
+			Path: Directory.to_string_lossy().to_string(),
+
+			Manifest,
+		});
+	}
+
+	Results
+}
+
+/// Flatten `package.nls.json` into `key -> message`.
+fn Messages(Source:&Value) -> Map<String, Value> {
+	let mut Out = Map::new();
+
+	if let Some(Each) = Source.as_object() {
+		for (Key, Value) in Each {
+			let Message = match Value {
+				Value::String(Each) => Some(Each.clone()),
+
+				Value::Object(Each) => Each
+					.get("message")
+					.and_then(|Each| Each.as_str())
+					.map(|Each| Each.to_string()),
+
+				_ => None,
+			};
+
+			if let Some(Message) = Message {
+				Out.insert(Key.clone(), Value::String(Message));
+			}
+		}
+	}
+
+	Out
+}
+
+/// Replace `%key%` placeholders anywhere in the manifest.
+fn Resolve(Value:&mut Value, Nls:&Map<String, Value>) {
+	match Value {
+		Value::String(Each) => {
+			let Trimmed = Each
+				.strip_prefix('%')
+				.and_then(|Each| Each.strip_suffix('%'));
+
+			if let Some(Key) = Trimmed {
+				if let Some(Message) = Nls.get(Key).and_then(|Each| Each.as_str()) {
+					*Each = Message.to_string();
+				}
+			}
+		},
+
+		Value::Array(Each) => {
+			for Each in Each {
+				Resolve(Each, Nls);
+			}
+		},
+
+		Value::Object(Each) => {
+			for (_, Each) in Each {
+				Resolve(Each, Nls);
+			}
+		},
+
+		_ => {},
+	}
+}
