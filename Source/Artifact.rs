@@ -216,12 +216,14 @@ fn Inline(Each:&Candidate) -> Outcome {
 /// Copy one file, or one tree, to the destination.
 fn Realise(Each:&Candidate) -> Outcome {
 	let Result = match Each.Recursive {
-		true => Tree(
-			Path::new(&Each.From),
-			Path::new(&Each.To),
-			Each.Force,
-			&Each.Exclude,
-		),
+		true => {
+			Tree(
+				Path::new(&Each.From),
+				Path::new(&Each.To),
+				Each.Force,
+				&Each.Exclude,
+			)
+		},
 
 		false => One(Path::new(&Each.From), Path::new(&Each.To), Each.Force),
 	};
@@ -280,13 +282,16 @@ fn One(Source:&Path, Destination:&Path, Force:bool) -> Step {
 fn Excluded(Relative:&Path, Patterns:&[String]) -> bool {
 	let Text = Relative.to_string_lossy();
 
-	Patterns
-		.iter()
-		.any(|Each| !Each.is_empty() && Text.contains(Each.as_str()))
+	Patterns.iter().any(|Each| !Each.is_empty() && Text.contains(Each.as_str()))
 }
 
 /// Copy one tree, skipping entries the destination already matches.
-fn Tree(Source:&Path, Destination:&Path, Force:bool, Exclude:&[String]) -> Step {
+fn Tree(
+	Source:&Path,
+	Destination:&Path,
+	Force:bool,
+	Exclude:&[String],
+) -> Step {
 	let mut Published = false;
 
 	for Each in walkdir::WalkDir::new(Source) {

@@ -9,8 +9,8 @@
 //! ## Why it exists
 //!
 //! So that `Layout::Struct` can be a value. Every other Element that compiles a
-//! tree supplies its own; this is the one Rest supplies for its own product, and
-//! it is the only place these five strings appear in the crate.
+//! tree supplies its own; this is the one Rest supplies for its own product,
+//! and it is the only place these five strings appear in the crate.
 //!
 //! ## What it refuses
 //!

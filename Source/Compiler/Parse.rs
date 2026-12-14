@@ -23,9 +23,9 @@
 //! ## What it refuses
 //!
 //! - A parse with errors: the error strings are returned, never a partial AST.
-//! - A guessed language: the extension is classified by
-//!   `Classify::SourceType`, which is the crate's one mapping, so this path
-//!   cannot enable a language the rewrite and inference paths do not.
+//! - A guessed language: the extension is classified by `Classify::SourceType`,
+//!   which is the crate's one mapping, so this path cannot enable a language
+//!   the rewrite and inference paths do not.
 //! - A second parser: every stage below reads the AST this call produced.
 //! - A lifetime extension: there is no `unsafe` here, and no value that
 //!   outlives the allocator it borrows.

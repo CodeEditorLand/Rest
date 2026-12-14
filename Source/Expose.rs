@@ -11,7 +11,8 @@
 //! Stock VS Code keeps the instantiation service inside `BrowserMain.open()`
 //! and completes `workbenchPromise` with the `IWorkbench` facade, which omits
 //! direct service access. There is no public API to reach either from outside,
-//! so the compiled modules are patched - narrowly, additively, and idempotently.
+//! so the compiled modules are patched - narrowly, additively, and
+//! idempotently.
 //!
 //! Ported from Output's `Plugin/Transform/Expose/Workbench/Accessor.ts`, which
 //! found its anchors by string markers (`const instantiationService =
@@ -20,8 +21,8 @@
 //! string, breaks when the emitter reformats, and cannot tell a call statement
 //! from a mention of one. Here the anchors are AST nodes - an import whose
 //! source is the module's own anchor import, a declarator whose name is
-//! `instantiationService` initialised by `workbench.startup()`, and a call whose
-//! callee property is `complete` with `workbench` as its argument.
+//! `instantiationService` initialised by `workbench.startup()`, and a call
+//! whose callee property is `complete` with `workbench` as its argument.
 //!
 //! ## What it refuses
 //!
@@ -35,7 +36,12 @@
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-	Argument, CallExpression, Expression, ImportDeclaration, Statement, VariableDeclaration,
+	Argument,
+	CallExpression,
+	Expression,
+	ImportDeclaration,
+	Statement,
+	VariableDeclaration,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
@@ -63,7 +69,8 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 		false => {},
 	}
 
-	let Web = Path.ends_with("/web.main.js") || Path.ends_with("/web.factory.js");
+	let Web =
+		Path.ends_with("/web.main.js") || Path.ends_with("/web.factory.js");
 
 	let Desktop = Path.ends_with("/desktop.main.js");
 
@@ -73,7 +80,9 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Text, crate::Classify::SourceType::Fn(Path)).parse();
+	let Parsed =
+		Parser::new(&Allocator, Text, crate::Classify::SourceType::Fn(Path))
+			.parse();
 
 	if !Parsed.diagnostics.is_empty() {
 		return Outcome::Unchanged;
@@ -94,14 +103,22 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 	Finder.visit_program(&Parsed.program);
 
 	let (Import, Injection) = match Finder.Import {
-		Some(At) => (
-			At,
-			match Finder.Desktop {
-				true => "\nimport { ExposeAccessor as __CEL_ExposeAccessor } from '../browser/CELExposeAccessor.js';",
+		Some(At) => {
+			(
+				At,
+				match Finder.Desktop {
+					true => {
+						"\nimport { ExposeAccessor as __CEL_ExposeAccessor } \
+						 from '../browser/CELExposeAccessor.js';"
+					},
 
-				false => "\nimport { ExposeAccessor as __CEL_ExposeAccessor } from './CELExposeAccessor.js';",
-			},
-		),
+					false => {
+						"\nimport { ExposeAccessor as __CEL_ExposeAccessor } \
+						 from './CELExposeAccessor.js';"
+					},
+				},
+			)
+		},
 
 		None => {
 			return Outcome::Unchanged;
@@ -117,7 +134,10 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 		},
 
 		(false, _, Some(At)) => {
-			Edits.push((At, "\n        __CEL_ExposeAccessor(instantiationService);"));
+			Edits.push((
+				At,
+				"\n        __CEL_ExposeAccessor(instantiationService);",
+			));
 		},
 
 		_ => {
@@ -197,10 +217,14 @@ impl<'a> Visit<'a> for Anchors {
 		walk::walk_variable_declaration(self, It);
 	}
 
-	fn visit_expression_statement(&mut self, It:&oxc_ast::ast::ExpressionStatement<'a>) {
+	fn visit_expression_statement(
+		&mut self,
+		It:&oxc_ast::ast::ExpressionStatement<'a>,
+	) {
 		if self.Ready.is_none() {
 			if let Expression::CallExpression(Each) = &It.expression {
-				let Completes = Property(&Each.callee).as_deref() == Some("complete");
+				let Completes =
+					Property(&Each.callee).as_deref() == Some("complete");
 
 				let Argument = Each.arguments.iter().any(|Each| {
 					matches!(Each, Argument::Identifier(Each) if Each.name.as_str() == "workbench")
@@ -219,7 +243,9 @@ impl<'a> Visit<'a> for Anchors {
 /// The property name of a member-call callee, when it has one.
 fn Property(Callee:&Expression) -> Option<String> {
 	match Callee {
-		Expression::StaticMemberExpression(Each) => Some(Each.property.name.as_str().to_string()),
+		Expression::StaticMemberExpression(Each) => {
+			Some(Each.property.name.as_str().to_string())
+		},
 
 		_ => None,
 	}

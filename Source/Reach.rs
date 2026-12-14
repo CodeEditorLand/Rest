@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! Walks the compiled tree from one entry module, following static `import` /
-//! `export ... from` specifiers, and reports how much of the tree is reachable -
-//! in files and in bytes.
+//! `export ... from` specifiers, and reports how much of the tree is reachable
+//! - in files and in bytes.
 //!
 //! ## Why it exists
 //!
@@ -22,8 +22,8 @@
 //! ## What it refuses
 //!
 //! - A guess: the numbers are counted from the files, not estimated.
-//! - A silent miss: an unresolvable relative specifier is counted and
-//!   reported, because that is a graph hole rather than a leaf.
+//! - A silent miss: an unresolvable relative specifier is counted and reported,
+//!   because that is a graph hole rather than a leaf.
 //!
 //! ## Limits
 //!
@@ -36,18 +36,24 @@
 //!
 //! `Reach` declares the operation and its one relation, the entry list.
 
-use std::collections::{BTreeSet, VecDeque};
-use std::path::{Component, Path, PathBuf};
+use std::{
+	collections::{BTreeSet, VecDeque},
+	path::{Component, Path, PathBuf},
+};
 
 use anyhow::Result;
-
-use crate::Layout;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-	ExportAllDeclaration, ExportFromDeclaration, Expression, ImportDeclaration, ImportExpression,
+	ExportAllDeclaration,
+	ExportFromDeclaration,
+	Expression,
+	ImportDeclaration,
+	ImportExpression,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
+
+use crate::Layout;
 
 /// The modules reachable from a set of entry paths, and how many relative
 /// specifiers resolved nowhere.
@@ -111,7 +117,11 @@ pub fn Reachable(Base:&Path, Roots:&[&str]) -> (BTreeSet<PathBuf>, usize) {
 /// "this file does not ship", which is a second, hand-maintained answer to a
 /// question the graph can answer; it also drifts (measured 2026-12-14: the
 /// `BuiltIn` family and the placement's own list disagreed in both directions).
-pub fn Cost(Feature:&[&str], Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
+pub fn Cost(
+	Feature:&[&str],
+	Paths:&Layout::Struct,
+	Entries:&[&str],
+) -> Result<()> {
 	let Base = Path::new(Paths.Target).join(Paths.Out);
 
 	let (All, _) = Reachable(Base, Entries);
@@ -183,7 +193,8 @@ pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 	}
 
 	println!(
-		"reach\t{}/{} modules, {:.1}/{:.1} MB reachable, {} relative specifier(s) unresolved",
+		"reach\t{}/{} modules, {:.1}/{:.1} MB reachable, {} relative \
+		 specifier(s) unresolved",
 		Reached,
 		Total,
 		ReachedBytes as f64 / 1_048_576.0,
@@ -208,7 +219,7 @@ pub(crate) fn Specifiers(Text:&str, File:&Path) -> Vec<String> {
 
 	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
 
-	let mut Collector = Collector { Out: Vec::new() };
+	let mut Collector = Collector { Out:Vec::new() };
 
 	Collector.visit_program(&Parsed.program);
 

@@ -34,11 +34,14 @@ use crate::Artifact::{self, Candidate, Outcome};
 
 /// Realise every candidate the config declares, in order.
 pub fn Fn(Path:&Path) -> Result<()> {
-	let Text = std::fs::read_to_string(Path)
-		.with_context(|| format!("Cannot read artifact config: {}", Path.display()))?;
+	let Text = std::fs::read_to_string(Path).with_context(|| {
+		format!("Cannot read artifact config: {}", Path.display())
+	})?;
 
-	let Declared = serde_json::from_str::<Vec<Candidate>>(&Text)
-		.with_context(|| format!("Cannot parse artifact config: {}", Path.display()))?;
+	let Declared =
+		serde_json::from_str::<Vec<Candidate>>(&Text).with_context(|| {
+			format!("Cannot parse artifact config: {}", Path.display())
+		})?;
 
 	if Declared.is_empty() {
 		anyhow::bail!(
@@ -95,6 +98,8 @@ pub fn Fn(Path:&Path) -> Result<()> {
 	match Failed == 0 {
 		true => Ok(()),
 
-		false => anyhow::bail!("{} artifact candidate(s) did not realise", Failed),
+		false => {
+			anyhow::bail!("{} artifact candidate(s) did not realise", Failed)
+		},
 	}
 }

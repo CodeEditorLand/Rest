@@ -42,9 +42,7 @@ pub fn Fn(Source:&str) -> HashMap<String, String> {
 
 	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
 
-	let mut Collector = Keys {
-		Entries: HashMap::new(),
-	};
+	let mut Collector = Keys { Entries:HashMap::new() };
 
 	Collector.visit_program(&Parsed.program);
 
@@ -103,7 +101,9 @@ fn Callee(Callee:&Expression) -> Option<String> {
 /// The value of a string-literal argument.
 fn Literal(Argument:&Argument) -> Option<String> {
 	match Argument {
-		Argument::StringLiteral(Each) => Each.value.as_str().map(|Each| Each.to_string()),
+		Argument::StringLiteral(Each) => {
+			Each.value.as_str().map(|Each| Each.to_string())
+		},
 
 		_ => None,
 	}

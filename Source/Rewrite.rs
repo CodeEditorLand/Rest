@@ -144,8 +144,12 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 
 	let Allocator = Allocator::default();
 
-	let Return =
-		Parser::new(&Allocator, Text, crate::Classify::SourceType::Fn(FilePath)).parse();
+	let Return = Parser::new(
+		&Allocator,
+		Text,
+		crate::Classify::SourceType::Fn(FilePath),
+	)
+	.parse();
 
 	let Errors:Vec<String> =
 		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();
@@ -382,8 +386,12 @@ pub fn WorkerUrls(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 
 	let Allocator = Allocator::default();
 
-	let Return =
-		Parser::new(&Allocator, Text, crate::Classify::SourceType::Fn(FilePath)).parse();
+	let Return = Parser::new(
+		&Allocator,
+		Text,
+		crate::Classify::SourceType::Fn(FilePath),
+	)
+	.parse();
 
 	let Errors:Vec<String> =
 		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();

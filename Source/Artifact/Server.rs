@@ -33,19 +33,22 @@
 
 use anyhow::Result;
 
-use crate::Artifact::{self, Candidate, Outcome};
-use crate::Layout;
+use crate::{
+	Artifact::{self, Candidate, Outcome},
+	Layout,
+};
 
 /// Extensions this product does not ship, read from the `BuiltIn` family.
-/// The placement used to carry its own list; the two disagreed in both directions.
+/// The placement used to carry its own list; the two disagreed in both
+/// directions.
 fn Excluded() -> Vec<String> {
 	crate::Exclude::Families()
 		.into_iter()
 		.filter(|Each| Each.Identity == "BuiltIn")
 		.flat_map(|Each| {
-			Each.Patterns
-				.iter()
-				.map(|Pattern| Pattern.trim_start_matches("/extensions/").to_string())
+			Each.Patterns.iter().map(|Pattern| {
+				Pattern.trim_start_matches("/extensions/").to_string()
+			})
 		})
 		.collect()
 }
@@ -102,7 +105,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 	match Failed == 0 {
 		true => Ok(()),
 
-		false => anyhow::bail!("{} artifact candidate(s) did not realise", Failed),
+		false => {
+			anyhow::bail!("{} artifact candidate(s) did not realise", Failed)
+		},
 	}
 }
 
@@ -124,8 +129,11 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 /// the previous build's file in a tree the compile just rewrote.
 fn Mirror(
 	Paths:&Layout::Struct,
+
 	Relative:&str,
+
 	Recursive:bool,
+
 	Exclude:Vec<String>,
 ) -> Candidate {
 	Candidate {
@@ -165,49 +173,44 @@ fn Candidates(Paths:&Layout::Struct) -> Vec<Candidate> {
 		// latter is the Editor's own `gulp compile-extensions-build` product
 		// and is gitignored, so it does not exist on a clean clone.
 		//
-		// KNOWN GAP: after a clean, none of the extension directories carries a
-		// built `dist/`; 33 have `src/` that upstream compiles into one. Those
-		// arrive as source, so their language features do not activate.
+		// KNOWN GAP: after a clean, none of the extension directories carries
+		// a built `dist/`; 33 have `src/` that upstream compiles into one.
+		// Those arrive as source, so their language features do not activate.
 		// Compiling `extensions/*/src` is Rest's job - they are TypeScript -
 		// and it is not implemented.
 		Mirror(Paths, Paths.Extension, true, Excluded()),
-
 		// The bootstraps require these: `bootstrap-meta.js` does
-		// `require("../product.json")` and `require("../package.json")` because
-		// the compile leaves the `BUILD_INSERT_PRODUCT_CONFIGURATION`
+		// `require("../product.json")` and `require("../package.json")`
+		// because the compile leaves the `BUILD_INSERT_PRODUCT_CONFIGURATION`
 		// placeholders unsubstituted, so the fallback branch is the one that
 		// runs.
 		Mirror(Paths, "product.json", false, vec![]),
-
 		Mirror(Paths, "package.json", false, vec![]),
-
 		// The server's own resources: the manifest, icons and favicon its HTML
 		// references at `/static/resources/server/...`. They live at the
 		// dependency's root, not in `src`, so no compile produces them.
 		Mirror(Paths, "resources/server", true, vec![]),
-
 		// The icon font. It is the one binary the dependency's source does not
-		// contain: `codicon.css` declares `@font-face { src: url("./codicon.ttf") }`
-		// and the glyphs ship only in the `@vscode/codicons` package (declared
-		// as `@vscode/codicons` in Output's dependencies, so it is installed
-		// once at the workspace root like every other package). Without it the
-		// workbench loads, styles correctly, and shows no icons at all.
+		// contain: `codicon.css` declares `@font-face { src:
+		// url("./codicon.ttf") }` and the glyphs ship only in the
+		// `@vscode/codicons` package (declared as `@vscode/codicons` in
+		// Output's dependencies, so it is installed once at the workspace root
+		// like every other package). Without it the workbench loads, styles
+		// correctly, and shows no icons at all.
 		Candidate {
-			From: Font,
+			From:Font,
 
-			To: format!(
+			To:format!(
 				"{}/{}/vs/base/browser/ui/codicons/codicon/codicon.ttf",
-				Paths.Target,
-				Paths.Out
+				Paths.Target, Paths.Out
 			),
 
-			Recursive: false,
+			Recursive:false,
 
-			Force: true,
+			Force:true,
 
-			Exclude: vec![],
+			Exclude:vec![],
 		},
-
 		// The entry. `server-main.js` needs `globalThis._VSCODE_FILE_ROOT`
 		// before anything loads: `vs/base/common/network.js` throws
 		// `Cannot determine URI for module id!` without it, and
@@ -216,15 +219,18 @@ fn Candidates(Paths:&Layout::Struct) -> Vec<Candidate> {
 		// 404 while the server sits there listening. Only `bootstrap-esm.js`
 		// sets it, and that file boots the browser entry, not the server.
 		Candidate {
-			From: "data:text/javascript,globalThis._VSCODE_FILE_ROOT = import.meta.dirname + \"/out\"; await import(\"./out/server-main.js\");".to_string(),
+			From:"data:text/javascript,globalThis._VSCODE_FILE_ROOT = \
+			      import.meta.dirname + \"/out\"; await \
+			      import(\"./out/server-main.js\");"
+				.to_string(),
 
-			To: crate::Join!(Paths.Target, "serve.js"),
+			To:crate::Join!(Paths.Target, "serve.js"),
 
-			Recursive: false,
+			Recursive:false,
 
-			Force: true,
+			Force:true,
 
-			Exclude: vec![],
+			Exclude:vec![],
 		},
 	]
 	.into_iter()
@@ -232,6 +238,8 @@ fn Candidates(Paths:&Layout::Struct) -> Vec<Candidate> {
 	// product only. A static tree is served by the webview with the shell
 	// owning IPC; placing an entry nothing starts would be a file that exists
 	// to mislead. One difference, expressed where the difference lives.
-	.filter(|Each| !Each.To.ends_with("/serve.js") || crate::Server::Product().Serves())
+	.filter(|Each| {
+		!Each.To.ends_with("/serve.js") || crate::Server::Product().Serves()
+	})
 	.collect()
 }

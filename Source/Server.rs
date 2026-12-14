@@ -34,10 +34,12 @@
 //! `Server` declares the operation and its two relations, the compile and the
 //! placement.
 
-use lightningcss::stylesheet::{ParserOptions, PrinterOptions, StyleSheet};
-use lightningcss::values::url::Url as CssUrl;
-use lightningcss::visit_types;
-use lightningcss::visitor::{Visit, VisitTypes, Visitor};
+use lightningcss::{
+	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
+	values::url::Url as CssUrl,
+	visit_types,
+	visitor::{Visit, VisitTypes, Visitor},
+};
 
 use crate::{Artifact, Compiler, Configuration, Extensions, Layout};
 
@@ -48,7 +50,6 @@ use crate::{Artifact, Compiler, Configuration, Extensions, Layout};
 pub fn Product() -> crate::Flavor::Enum {
 	crate::Flavor::Enum::Parse(&std::env::var("Product").unwrap_or_default())
 }
-
 
 /// The fragments the compile skips.
 /// `/test/` rather than `test`: the matcher is a substring of the full path, so
@@ -84,8 +85,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let Paths = Layout::Default::Fn();
 
-	if Clean && std::path::Path::new(Paths.Target).exists()
-	{
+	if Clean && std::path::Path::new(Paths.Target).exists() {
 		println!("clean	{}", Paths.Target);
 
 		std::fs::remove_dir_all(Paths.Target)?;
@@ -163,8 +163,14 @@ pub async fn Fn() -> anyhow::Result<()> {
 	let ExtensionSpan = ExtensionStarted.elapsed();
 
 	println!(
-		"phases	carry {:?} · strip {:?} · generate {:?} · place {:?} · manifest {:?} · extensions {:?}",
-		CarrySpan, StripSpan, GenerateSpan, PlaceSpan, ManifestSpan, ExtensionSpan
+		"phases	carry {:?} · strip {:?} · generate {:?} · place {:?} · \
+		 manifest {:?} · extensions {:?}",
+		CarrySpan,
+		StripSpan,
+		GenerateSpan,
+		PlaceSpan,
+		ManifestSpan,
+		ExtensionSpan
 	);
 
 	ExtensionOutcome
@@ -179,13 +185,17 @@ pub async fn Fn() -> anyhow::Result<()> {
 /// `== Some("css")`, which is the same predicate with the answer inverted, and
 /// a fourth walk written from scratch would have had a fourth chance to get
 /// it wrong.
-fn Files(Out:&str, Extension:&'static str) -> impl Iterator<Item = walkdir::DirEntry> {
+fn Files(
+	Out:&str,
+	Extension:&'static str,
+) -> impl Iterator<Item = walkdir::DirEntry> {
 	walkdir::WalkDir::new(crate::Join!(Out, "vs"))
 		.into_iter()
 		.filter_map(|Each| Each.ok())
 		.filter(move |Each| {
 			Each.file_type().is_file()
-				&& crate::Classify::Extension::Fn(Each.path()) == Some(Extension)
+				&& crate::Classify::Extension::Fn(Each.path())
+					== Some(Extension)
 		})
 }
 
@@ -196,9 +206,11 @@ fn Files(Out:&str, Extension:&'static str) -> impl Iterator<Item = walkdir::DirE
 /// mention as a specifier. The hand-list this replaces (`DefaultPackages` in
 /// `Plugin/Copy/Copy/Node/Modules.ts`) was eleven names kept in step by hand,
 /// which is why the build failed the moment one of them was not installed.
-fn Dependencies(Paths:&Layout::Struct, Out:&str) -> anyhow::Result<Vec<(String, String)>> {
-	let Manifest =
-		crate::Read!(crate::Join!(Paths.Dependency, "package.json"));
+fn Dependencies(
+	Paths:&Layout::Struct,
+	Out:&str,
+) -> anyhow::Result<Vec<(String, String)>> {
+	let Manifest = crate::Read!(crate::Join!(Paths.Dependency, "package.json"));
 
 	let Parsed:serde_json::Value = serde_json::from_str(&Manifest)?;
 
@@ -212,7 +224,8 @@ fn Dependencies(Paths:&Layout::Struct, Out:&str) -> anyhow::Result<Vec<(String, 
 			)
 		})?;
 
-	let mut Referenced:std::collections::BTreeMap<String, String> = Default::default();
+	let mut Referenced:std::collections::BTreeMap<String, String> =
+		Default::default();
 
 	for Entry in Files(Out, "js") {
 		let Text = crate::Read!(Entry.path());
@@ -229,7 +242,10 @@ fn Dependencies(Paths:&Layout::Struct, Out:&str) -> anyhow::Result<Vec<(String, 
 			};
 
 			if let Some(Version) = Declared.get(&Name) {
-				Referenced.insert(Name, Version.as_str().unwrap_or_default().to_string());
+				Referenced.insert(
+					Name,
+					Version.as_str().unwrap_or_default().to_string(),
+				);
 			}
 		}
 	}
@@ -246,10 +262,12 @@ fn Package(Specifier:&str) -> Option<String> {
 	let Parts:Vec<&str> = Specifier.split('/').collect();
 
 	match Parts.first() {
-		Some(Each) if Each.starts_with('@') => match Parts.get(1) {
-			Some(Second) => Some(format!("{}/{}", Each, Second)),
+		Some(Each) if Each.starts_with('@') => {
+			match Parts.get(1) {
+				Some(Second) => Some(format!("{}/{}", Each, Second)),
 
-			None => None,
+				None => None,
+			}
 		},
 
 		Some(Each) if !Each.is_empty() => Some(Each.to_string()),
@@ -261,10 +279,10 @@ fn Package(Specifier:&str) -> Option<String> {
 /// Copy every non-code file from the source tree into the output tree.
 ///
 /// The compile writes `.ts` and nothing else, so without this the tree ships no
-/// stylesheets, no `codicon.ttf`, no images and no `.html` - the workbench loads
-/// and shows no icons, because the font its CSS points at does not exist. This
-/// is the asset half of the build, and it belongs to the same mutation as the
-/// compile that produces the half it complements.
+/// stylesheets, no `codicon.ttf`, no images and no `.html` - the workbench
+/// loads and shows no icons, because the font its CSS points at does not exist.
+/// This is the asset half of the build, and it belongs to the same mutation as
+/// the compile that produces the half it complements.
 fn Carry(From:&str, To:&str, Exclude:&[&str]) -> anyhow::Result<usize> {
 	let mut Carried = 0usize;
 
@@ -334,9 +352,7 @@ fn Rewrite(Body:&str, Prefix:&str) -> anyhow::Result<String> {
 		.map_err(|Cause| anyhow::anyhow!("CSS parse error: {}", Cause))?;
 
 	Sheet
-		.visit(&mut Prefixer {
-			Prefix:Prefix.to_string(),
-		})
+		.visit(&mut Prefixer { Prefix:Prefix.to_string() })
 		.map_err(|Cause| anyhow::anyhow!("CSS visit error: {}", Cause))?;
 
 	let Printed = Sheet
@@ -354,9 +370,7 @@ struct Prefixer {
 impl<'i> Visitor<'i> for Prefixer {
 	type Error = std::convert::Infallible;
 
-	fn visit_types(&self) -> VisitTypes {
-		visit_types!(URLS)
-	}
+	fn visit_types(&self) -> VisitTypes { visit_types!(URLS) }
 
 	fn visit_url(&mut self, Url:&mut CssUrl<'i>) -> Result<(), Self::Error> {
 		let Text = Url.url.as_ref();
@@ -366,7 +380,9 @@ impl<'i> Visitor<'i> for Prefixer {
 			|| Text.starts_with('/');
 
 		if !Absolute {
-			Url.url = format!("{}{}", self.Prefix, Text.trim_start_matches("./")).into();
+			Url.url =
+				format!("{}{}", self.Prefix, Text.trim_start_matches("./"))
+					.into();
 		}
 
 		Ok(())
@@ -424,8 +440,15 @@ fn Strip(Out:&str) -> anyhow::Result<usize> {
 	for Entry in Files(Out, "js") {
 		let Text = crate::Read!(Entry.path());
 
-		let Rewritten = crate::Strip::Css(&Text, &Entry.path().display().to_string())
-			.map_err(|Each| anyhow::anyhow!("{}: {}", Entry.path().display(), Each.join("; ")))?;
+		let Rewritten =
+			crate::Strip::Css(&Text, &Entry.path().display().to_string())
+				.map_err(|Each| {
+					anyhow::anyhow!(
+						"{}: {}",
+						Entry.path().display(),
+						Each.join("; ")
+					)
+				})?;
 
 		match Rewritten {
 			Some(New) => {
@@ -462,8 +485,8 @@ fn Generated(Paths:&Layout::Struct) -> anyhow::Result<()> {
 
 	crate::Write!(
 		&Messages,
-		"// Generated by Rest::Server: the English message bundle.\n\
-		 globalThis._VSCODE_NLS_MESSAGES = [];\n",
+		"// Generated by Rest::Server: the English message \
+		 bundle.\nglobalThis._VSCODE_NLS_MESSAGES = [];\n",
 	);
 
 	let mut Sheets:Vec<std::path::PathBuf> = Files(Out, "css")

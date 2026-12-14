@@ -10,8 +10,9 @@
 //! They were five separate constants, and before that they were private
 //! constants copied into `Extensions`, `Server` and `Artifact::Server` -
 //! `../Rest/Target/Microsoft/VSCode` spelled four times, the dependency path
-//! twice, `extensions` a bare literal in four places across two layouts. `Reach`
-//! held a fifth spelling of the target tree with `/out` already appended.
+//! twice, `extensions` a bare literal in four places across two layouts.
+//! `Reach` held a fifth spelling of the target tree with `/out` already
+//! appended.
 //!
 //! One value rather than five constants, because a layout is one fact: a run
 //! that took the target tree from one place and `out` from another would be

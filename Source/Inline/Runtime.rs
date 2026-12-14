@@ -137,6 +137,9 @@ fn Definition(Name:&str, Local:String) -> String {
 const Sources:[&str; 4] = [
 	include_str!(concat!(env!("OUT_DIR"), "/Inline/Runtime/decorate.js")),
 	include_str!(concat!(env!("OUT_DIR"), "/Inline/Runtime/decorateParam.js")),
-	include_str!(concat!(env!("OUT_DIR"), "/Inline/Runtime/decorateMetadata.js")),
+	include_str!(concat!(
+		env!("OUT_DIR"),
+		"/Inline/Runtime/decorateMetadata.js"
+	)),
 	include_str!(concat!(env!("OUT_DIR"), "/Inline/Runtime/usingCtx.js")),
 ];

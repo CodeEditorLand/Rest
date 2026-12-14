@@ -29,7 +29,13 @@
 //! module top level. Only the default argument's span is replaced.
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{Argument, Expression, NewExpression, ObjectProperty, PropertyKey};
+use oxc_ast::ast::{
+	Argument,
+	Expression,
+	NewExpression,
+	ObjectProperty,
+	PropertyKey,
+};
 use oxc_ast_visit::{Visit, walk, walk::walk_new_expression};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
@@ -156,8 +162,12 @@ pub fn Flip(
 
 	let Allocator = Allocator::default();
 
-	let Return =
-		Parser::new(&Allocator, Text, crate::Classify::SourceType::Fn(FilePath)).parse();
+	let Return = Parser::new(
+		&Allocator,
+		Text,
+		crate::Classify::SourceType::Fn(FilePath),
+	)
+	.parse();
 
 	let Errors:Vec<String> =
 		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();
@@ -299,11 +309,8 @@ pub fn Default(
 
 	let Parsed = Parser::new(&Allocator, Text, SourceType::ts()).parse();
 
-	let Errors:Vec<String> = Parsed
-		.diagnostics
-		.iter()
-		.map(|Each| Each.to_string())
-		.collect();
+	let Errors:Vec<String> =
+		Parsed.diagnostics.iter().map(|Each| Each.to_string()).collect();
 
 	match Errors.is_empty() {
 		true => {},
@@ -313,15 +320,7 @@ pub fn Default(
 		},
 	}
 
-	let mut Finder = Finder {
-		Property,
-
-		From,
-
-		Inside:false,
-
-		Hit:None,
-	};
+	let mut Finder = Finder { Property, From, Inside:false, Hit:None };
 
 	Finder.visit_program(&Parsed.program);
 
@@ -386,7 +385,9 @@ impl<'a> Visit<'a> for Finder<'_> {
 			}
 		} else {
 			let Named = match &It.key {
-				PropertyKey::StaticIdentifier(Each) => Each.name.as_str() == "default",
+				PropertyKey::StaticIdentifier(Each) => {
+					Each.name.as_str() == "default"
+				},
 
 				_ => false,
 			};

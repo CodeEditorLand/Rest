@@ -82,22 +82,27 @@ impl Enum {
 		match self {
 			// The node server serves the web workbench and runs the extension
 			// host; `server.main.js` is its own entry.
-			Enum::Server => Some(&[
-				"vs/workbench/workbench.web.main.js",
-				"vs/code/browser/workbench/workbench.js",
-				"vs/server/node/server.main.js",
-				"vs/workbench/api/node/extensionHostProcess.js",
-			]),
+			Enum::Server => {
+				Some(&[
+					"vs/workbench/workbench.web.main.js",
+					"vs/code/browser/workbench/workbench.js",
+					"vs/server/node/server.main.js",
+					"vs/workbench/api/node/extensionHostProcess.js",
+				])
+			},
 
-			// The shell serves the same workbench and starts no node process, so
-			// neither `server.main.js` nor the extension host is an entry here.
-			Enum::Static => Some(&[
-				"vs/workbench/workbench.web.main.js",
-				"vs/code/browser/workbench/workbench.js",
-			]),
+			// The shell serves the same workbench and starts no node process,
+			// so neither `server.main.js` nor the extension host is an entry
+			// here.
+			Enum::Static => {
+				Some(&[
+					"vs/workbench/workbench.web.main.js",
+					"vs/code/browser/workbench/workbench.js",
+				])
+			},
 
-			// Declared and not implemented: an entry set invented now would be a
-			// reachability answer about a product that does not exist.
+			// Declared and not implemented: an entry set invented now would be
+			// a reachability answer about a product that does not exist.
 			Enum::IPC => None,
 		}
 	}

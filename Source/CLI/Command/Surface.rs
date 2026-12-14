@@ -147,22 +147,28 @@ pub fn Fn() -> Command {
 				),
 		)
 		.subcommand(
-			Command::new("reach").about("Report how much of the tree the entries reach"),
+			Command::new("reach")
+				.about("Report how much of the tree the entries reach"),
 		)
-		.subcommand(
-			Command::new("server")
-				.about("Compile the VS Code server tree and place what it runs with"),
-		)
+		.subcommand(Command::new("server").about(
+			"Compile the VS Code server tree and place what it runs with",
+		))
 		.subcommand(
 			Command::new("artifact")
-				.about("Realise a declared candidate set (tree copies) from a JSON config")
+				.about(
+					"Realise a declared candidate set (tree copies) from a \
+					 JSON config",
+				)
 				.arg(
 					Arg::new("config")
 						.short('c')
 						.long("config")
 						.value_name("CONFIG")
 						.required(false)
-						.help("JSON list of candidate objects (omit for the server tree)"),
+						.help(
+							"JSON list of candidate objects (omit for the \
+							 server tree)",
+						),
 				),
 		)
 		.arg(

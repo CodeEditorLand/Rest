@@ -32,14 +32,7 @@
 	clippy::question_mark
 )]
 
-use Library::{
-	Build,
-	Bundle,
-	Compiler,
-	Configuration,
-	NLS,
-	Worker,
-};
+use Library::{Build, Bundle, Compiler, Configuration, NLS, Worker};
 
 #[test]
 fn compile_writes_javascript() {

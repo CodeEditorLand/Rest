@@ -25,8 +25,8 @@
 //!   decides.
 //! - A dynamic import as a marker: `import()` is legal in a script, so a file
 //!   whose only import is dynamic is CommonJS.
-//! - The declared formats: `Amd`, `Umd` and `None` are instructions a caller can
-//!   give, never answers this reads from a program.
+//! - The declared formats: `Amd`, `Umd` and `None` are instructions a caller
+//!   can give, never answers this reads from a program.
 
 use oxc_ast::ast::{Program, Statement};
 

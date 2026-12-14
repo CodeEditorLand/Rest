@@ -46,7 +46,8 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 
 			None => {
 				eprintln!(
-					"refused	reach has no entry set for Product={} (declared, not implemented)",
+					"refused	reach has no entry set for Product={} (declared, \
+					 not implemented)",
 					Flavor.As_str()
 				);
 
@@ -64,7 +65,9 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 		// this crate, so the build does not serialise a list only to parse it
 		// back. A config is still honoured for an ad-hoc placement.
 		return match Artifact.get_one::<String>("config") {
-			Some(Config) => crate::Artifact::Place::Fn(std::path::Path::new(Config)),
+			Some(Config) => {
+				crate::Artifact::Place::Fn(std::path::Path::new(Config))
+			},
 
 			None => crate::Artifact::Server::Fn(&crate::Layout::Default::Fn()),
 		};

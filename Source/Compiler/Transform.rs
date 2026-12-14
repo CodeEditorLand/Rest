@@ -36,8 +36,8 @@ use oxc_transformer::{
 	DecoratorOptions,
 	EnvOptions,
 	JsxOptions,
-	Module as OxcModule,
 	JsxRuntime,
+	Module as OxcModule,
 	TransformOptions,
 	Transformer,
 	TypeScriptOptions,
@@ -155,9 +155,11 @@ pub fn Fn<'a>(
 
 		Configuration::ModuleFormat::Enum::CommonJS => OxcModule::CommonJS,
 
-		Configuration::ModuleFormat::Enum::Amd | Configuration::ModuleFormat::Enum::Umd => {
+		Configuration::ModuleFormat::Enum::Amd
+		| Configuration::ModuleFormat::Enum::Umd => {
 			return Err(vec![format!(
-				"Module format {} is not one OXC can emit (Preserve, Esm, CommonJS)",
+				"Module format {} is not one OXC can emit (Preserve, Esm, \
+				 CommonJS)",
 				Config.ModuleFormat.As_str()
 			)]);
 		},

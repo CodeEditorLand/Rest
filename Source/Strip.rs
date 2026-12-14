@@ -39,7 +39,12 @@ use crate::Patch;
 pub fn Css(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 	let Allocator = Allocator::default();
 
-	let Return = Parser::new(&Allocator, Text, crate::Classify::SourceType::Fn(FilePath)).parse();
+	let Return = Parser::new(
+		&Allocator,
+		Text,
+		crate::Classify::SourceType::Fn(FilePath),
+	)
+	.parse();
 
 	let Errors:Vec<String> =
 		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();
@@ -164,7 +169,12 @@ pub fn CssInline(
 ) -> Result<Option<String>, Vec<String>> {
 	let Allocator = Allocator::default();
 
-	let Return = Parser::new(&Allocator, Text, crate::Classify::SourceType::Fn(FilePath)).parse();
+	let Return = Parser::new(
+		&Allocator,
+		Text,
+		crate::Classify::SourceType::Fn(FilePath),
+	)
+	.parse();
 
 	let Errors:Vec<String> =
 		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();

@@ -35,8 +35,10 @@
 //!
 //! `Extensions` declares the operation and its one relation, the manifest list.
 
-use std::collections::HashSet;
-use std::path::{Path, PathBuf};
+use std::{
+	collections::HashSet,
+	path::{Path, PathBuf},
+};
 
 use anyhow::Result;
 use serde_json::{Map, Value, json};
@@ -54,7 +56,8 @@ struct Found {
 
 /// Derive and write the extension manifest for the tree this build produced.
 pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
-	let mut Roots:Vec<PathBuf> = vec![Path::new(Paths.Target).join(Paths.Extension)];
+	let mut Roots:Vec<PathBuf> =
+		vec![Path::new(Paths.Target).join(Paths.Extension)];
 
 	// The user's own extension roots, in the order the consumer used: a
 	// built-in id wins over a user-installed one of the same id.
@@ -131,7 +134,8 @@ fn Scan(Base:&Path) -> Vec<Found> {
 			_ => continue,
 		};
 
-		let Raw = match std::fs::read_to_string(Directory.join("package.json")) {
+		let Raw = match std::fs::read_to_string(Directory.join("package.json"))
+		{
 			Ok(Each) => Each,
 
 			Err(_) => continue,
@@ -160,7 +164,9 @@ fn Scan(Base:&Path) -> Vec<Found> {
 			.get("publisher")
 			.and_then(|Each| Each.as_str())
 			.map(|Each| Each.to_string())
-			.unwrap_or_else(|| Entry.split('.').next().unwrap_or("unknown").to_string());
+			.unwrap_or_else(|| {
+				Entry.split('.').next().unwrap_or("unknown").to_string()
+			});
 
 		let Name = Manifest
 			.get("name")
@@ -177,9 +183,9 @@ fn Scan(Base:&Path) -> Vec<Found> {
 		};
 
 		Results.push(Found {
-			Id: format!("{}.{}", Publisher, Name),
+			Id:format!("{}.{}", Publisher, Name),
 
-			Path: Directory.to_string_lossy().to_string(),
+			Path:Directory.to_string_lossy().to_string(),
 
 			Manifest,
 		});
@@ -197,10 +203,11 @@ fn Messages(Source:&Value) -> Map<String, Value> {
 			let Message = match Value {
 				Value::String(Each) => Some(Each.clone()),
 
-				Value::Object(Each) => Each
-					.get("message")
-					.and_then(|Each| Each.as_str())
-					.map(|Each| Each.to_string()),
+				Value::Object(Each) => {
+					Each.get("message")
+						.and_then(|Each| Each.as_str())
+						.map(|Each| Each.to_string())
+				},
 
 				_ => None,
 			};
@@ -218,12 +225,13 @@ fn Messages(Source:&Value) -> Map<String, Value> {
 fn Resolve(Value:&mut Value, Nls:&Map<String, Value>) {
 	match Value {
 		Value::String(Each) => {
-			let Trimmed = Each
-				.strip_prefix('%')
-				.and_then(|Each| Each.strip_suffix('%'));
+			let Trimmed =
+				Each.strip_prefix('%').and_then(|Each| Each.strip_suffix('%'));
 
 			if let Some(Key) = Trimmed {
-				if let Some(Message) = Nls.get(Key).and_then(|Each| Each.as_str()) {
+				if let Some(Message) =
+					Nls.get(Key).and_then(|Each| Each.as_str())
+				{
 					*Each = Message.to_string();
 				}
 			}
@@ -274,7 +282,8 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 			continue;
 		}
 
-		let Parsed:Value = match serde_json::from_str(&crate::Read!(&Manifest)) {
+		let Parsed:Value = match serde_json::from_str(&crate::Read!(&Manifest))
+		{
 			Ok(Each) => Each,
 
 			Err(_) => continue,

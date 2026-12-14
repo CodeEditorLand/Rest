@@ -23,8 +23,9 @@
 #[macro_export]
 macro_rules! Write {
 	($Path:expr, $Text:expr) => {{
-		// `AsRef` rather than `Path::new` so a caller can pass `&str`, `String`,
-		// `&Path` or `PathBuf` without picking the right reference depth.
+		// `AsRef` rather than `Path::new` so a caller can pass `&str`,
+		// `String`, `&Path` or `PathBuf` without picking the right reference
+		// depth.
 		let Path:&::std::path::Path =
 			::std::convert::AsRef::<::std::path::Path>::as_ref(&$Path);
 
