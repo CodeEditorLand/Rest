@@ -42,17 +42,8 @@ const Dependency:&str = "../../Dependency/Microsoft/Dependency/Editor";
 /// The tree the node server runs from - Rest's package, product path inside.
 const Root:&str = "../Rest/Target/Microsoft/VSCode";
 
-/// The extensions this product does not ship, read from Rest's exclusion
-/// families rather than restated here.
-///
-/// The placement used to carry its own five-name list while `Exclude`'s
-/// `BuiltIn` family carried fifteen patterns; the two disagreed in both
-/// directions, so twelve extensions the families exclude were being shipped and
-/// two the families keep were being dropped. One declaration, one answer.
-///
-/// The family's patterns are written as `/extensions/<id>` because they also
-/// have to match a tree path; here the subject is an extension id, so the
-/// prefix comes off.
+/// Extensions this product does not ship, read from the `BuiltIn` family.
+/// The placement used to carry its own list; the two disagreed in both directions.
 fn Excluded() -> Vec<String> {
 	crate::Exclude::Families()
 		.into_iter()

@@ -53,21 +53,8 @@ const Dependency:&str = "../../Dependency/Microsoft/Dependency/Editor";
 /// and hands the tree on, and nothing reads a sibling Element's `Target`.
 const Root:&str = "../Rest/Target/Microsoft/VSCode";
 
-/// The capability this build realises.
-///
-/// A closed set, because a product is a decision and not a spelling. `Server`
-/// produces a tree a node process serves: the workbench pair plus
-/// `server.main.js`, with `serve.js` as the entry and node's own IPC. `Static`
-/// produces a tree a webview serves from disk, where the shell owns IPC and
-/// nothing runs a server, so `serve.js` is not placed at all.
-///
-/// Everything else is shared - the compile, the carry, the strip, the generated
-/// `nls.messages.js` and stylesheet bundle, the extension manifest, the
-/// exclusion closure - so a product selects behaviour, never a second pipeline.
-///
-/// An unknown spelling is refused rather than defaulted: a build that silently
-/// falls back to the wrong product produces a tree that looks right and cannot
-/// boot, which is the failure mode that costs the most to diagnose.
+/// The capability this build realises: `Server` (node serves it) or `Static`
+/// (the shell serves it). Unknown values are refused, not defaulted.
 pub fn Product() -> &'static str {
 	match std::env::var("Product").as_deref() {
 		Ok("Static") => "Static",
@@ -90,19 +77,9 @@ const Exclude:&[&str] = &["node_modules", ".d.ts", "/test/"];
 
 /// Compile the server, then realise the tree it runs with.
 pub async fn Fn() -> anyhow::Result<()> {
-	// `Clean` wipes the derived tree before it is written.
-	//
-	// It belongs here rather than in a shell script for the reason the old
-	// script learned the hard way: a tree that is only ever added to becomes a
-	// union of generations, so a file that left the source survives into every
-	// later build and a placement that stops happening leaves its output
-	// behind. Measured consequence of the additive-only behaviour: nine
-	// extensions the exclusion family drops were still on disk, indistinguishable
-	// from ones the build had just placed.
-	//
-	// A wipe is not a backup and nothing is copied aside: `Clean` means "the
-	// tree is a function of this run", so the only way to check a derivation is
-	// to delete what it produced.
+	// `Clean` makes the tree a function of this run. Additive-only builds keep
+	// files the source dropped, and then a placement that stopped happening is
+	// indistinguishable from one that just ran.
 	if std::env::var("Clean").as_deref() == Ok("true") && std::path::Path::new(Root).exists() {
 		println!("clean\t{}", Root);
 

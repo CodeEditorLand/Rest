@@ -1,37 +1,11 @@
 //! # Expose: hand the workbench's services to the shell
 //!
-//! ## What this is
+//! Adds one import and one call per module that creates a workbench, so the shell
+//! can reach `IInstantiationService` and `IWorkbench`.
 //!
-//! Adds the two lines that let the shell reach the workbench's
-//! `IInstantiationService` and `IWorkbench` once they exist: one import and one
-//! call in each of the three modules that create them.
-//!
-//! ## Why it exists
-//!
-//! Stock VS Code keeps the instantiation service inside `BrowserMain.open()`
-//! and completes `workbenchPromise` with the `IWorkbench` facade, which omits
-//! direct service access. There is no public API to reach either from outside,
-//! so the compiled modules are patched - narrowly, additively, and idempotently.
-//!
-//! Ported from Output's `Plugin/Transform/Expose/Workbench/Accessor.ts`, which
-//! found its anchors by string markers (`const instantiationService =
-//! workbench.startup();`, `workbenchPromise.complete(workbench);`). That is the
-//! anti-pattern this port removes: a marker matches inside a comment or a
-//! string, breaks when the emitter reformats, and cannot tell a call statement
-//! from a mention of one. Here the anchors are AST nodes - an import whose
-//! source is the module's own anchor import, a declarator whose name is
-//! `instantiationService` initialised by `workbench.startup()`, and a call whose
-//! callee property is `complete` with `workbench` as its argument.
-//!
-//! ## What it refuses
-//!
-//! - A second application: the presence of the injected symbol short-circuits.
-//! - A guessed anchor: a module whose anchor node is absent is returned
-//!   unchanged rather than patched at a nearby string.
-//!
-//! ## Schema index
-//!
-//! `Expose` declares the operation and its one relation, the anchor list.
+//! Ported from Output's `Expose/Workbench/Accessor.ts`, which found its anchors by
+//! string markers. Here the anchors are AST nodes, so a reformatted emit cannot
+//! move them and a mention in a comment cannot be mistaken for a call.
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
