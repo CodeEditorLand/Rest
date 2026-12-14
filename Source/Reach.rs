@@ -49,12 +49,6 @@ use oxc_ast::ast::{
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 
-/// The modules a product can start from.
-const Entries:&[&str] = &[
-	"vs/workbench/workbench.web.main.js",
-	"vs/code/browser/workbench/workbench.js",
-];
-
 /// The modules reachable from a set of entry paths, and how many relative
 /// specifiers resolved nowhere.
 pub fn Reachable(Base:&Path, Roots:&[&str]) -> (BTreeSet<PathBuf>, usize) {
@@ -117,7 +111,7 @@ pub fn Reachable(Base:&Path, Roots:&[&str]) -> (BTreeSet<PathBuf>, usize) {
 /// "this file does not ship", which is a second, hand-maintained answer to a
 /// question the graph can answer; it also drifts (measured 2026-12-14: the
 /// `BuiltIn` family and the placement's own list disagreed in both directions).
-pub fn Cost(Feature:&[&str], Paths:&Layout::Struct) -> Result<()> {
+pub fn Cost(Feature:&[&str], Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 	let Base = Path::new(Paths.Target).join(Paths.Out);
 
 	let (All, _) = Reachable(Base, Entries);
@@ -149,7 +143,7 @@ pub fn Cost(Feature:&[&str], Paths:&Layout::Struct) -> Result<()> {
 }
 
 /// Report how much of the tree the entries reach.
-pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
+pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 	let Base = Path::new(Paths.Target).join(Paths.Out);
 
 	let (Seen, Unresolved) = Reachable(Base, Entries);

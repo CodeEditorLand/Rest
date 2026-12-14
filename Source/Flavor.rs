@@ -70,6 +70,38 @@ impl Enum {
 		}
 	}
 
+	/// The compiled modules this flavour starts from, or `None` when it has no
+	/// entry set yet.
+	///
+	/// Every path here is the `.js` a `.ts` of that name compiles to, and all
+	/// five sources exist in the pinned dependency: `workbench.web.main.ts`,
+	/// `code/browser/workbench/workbench.ts`,
+	/// `code/electron-browser/workbench/workbench.ts`,
+	/// `server/node/server.main.ts` and `api/node/extensionHostProcess.ts`.
+	pub fn Entries(&self) -> Option<&'static [&'static str]> {
+		match self {
+			// The node server serves the web workbench and runs the extension
+			// host; `server.main.js` is its own entry.
+			Enum::Server => Some(&[
+				"vs/workbench/workbench.web.main.js",
+				"vs/code/browser/workbench/workbench.js",
+				"vs/server/node/server.main.js",
+				"vs/workbench/api/node/extensionHostProcess.js",
+			]),
+
+			// The shell serves the same workbench and starts no node process, so
+			// neither `server.main.js` nor the extension host is an entry here.
+			Enum::Static => Some(&[
+				"vs/workbench/workbench.web.main.js",
+				"vs/code/browser/workbench/workbench.js",
+			]),
+
+			// Declared and not implemented: an entry set invented now would be a
+			// reachability answer about a product that does not exist.
+			Enum::IPC => None,
+		}
+	}
+
 	/// Whether this flavour serves the tree itself.
 	pub fn Serves(&self) -> bool {
 		match self {

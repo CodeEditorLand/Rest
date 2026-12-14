@@ -37,7 +37,22 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 	// candidate set and realises it, so it returns before the compile/watch
 	// branch rather than joining their shared options.
 	if Matches.subcommand_matches("reach").is_some() {
-		return crate::Reach::Fn(&crate::Layout::Default::Fn());
+		let Flavor = crate::Server::Product();
+
+		return match Flavor.Entries() {
+			Some(Entries) => {
+				crate::Reach::Fn(&crate::Layout::Default::Fn(), Entries)
+			},
+
+			None => {
+				eprintln!(
+					"refused	reach has no entry set for Product={} (declared, not implemented)",
+					Flavor.As_str()
+				);
+
+				Ok(())
+			},
+		};
 	}
 
 	if Matches.subcommand_matches("server").is_some() {
