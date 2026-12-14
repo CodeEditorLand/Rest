@@ -59,13 +59,13 @@ pub fn Product() -> &'static str {
 	match std::env::var("Product").as_deref() {
 		Ok("Static") => "Static",
 
-		Ok("Ipc") => "Ipc",
+		Ok("IPC") => "IPC",
 
 		Ok("Server") | Ok("") | Err(_) => "Server",
 
 		Ok(Other) => {
 			eprintln!(
-				"refused\tProduct={} (expected Server, Static or Ipc)",
+				"refused\tProduct={} (expected Server, Static or IPC)",
 				Other
 			);
 
@@ -77,7 +77,7 @@ pub fn Product() -> &'static str {
 /// Whether this product places `serve.js`.
 ///
 /// `Server` is the only product with a node entry: `Static` is served by the
-/// shell over HTTP and `Ipc` over a scheme or socket, so neither ships an entry
+/// shell over HTTP and `IPC` over a scheme or socket, so neither ships an entry
 /// nothing would start.
 pub fn Serves() -> bool {
 	Product() == "Server"
