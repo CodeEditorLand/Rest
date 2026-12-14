@@ -29,8 +29,8 @@
 //! module top level. Only the default argument's span is replaced.
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{Argument, Expression, NewExpression};
-use oxc_ast_visit::{Visit, walk::walk_new_expression};
+use oxc_ast::ast::{Argument, Expression, NewExpression, ObjectProperty, PropertyKey};
+use oxc_ast_visit::{Visit, walk, walk::walk_new_expression};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
 
