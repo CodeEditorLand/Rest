@@ -57,7 +57,36 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 	}
 
 	if Matches.subcommand_matches("server").is_some() {
-		return crate::Server::Fn().await;
+		let Outcome = crate::Server::Fn().await;
+
+		// Say what was built, so the next Element's Notice can be satisfied. A failure
+		// here does not fail the build: the tree exists either way, and a missing record
+		// makes *consumers* refuse rather than making them proceed - the failure is
+		// fail-safe, which is why it is a warning and not an error.
+		if Outcome.is_ok() {
+			let Store = std::env::var("LAND_STORE")
+				.unwrap_or_else(|_| String::from("../../Target/Knowledge.redb"));
+
+			// The variant this build produced; empty means "any" to a consumer.
+			let Variant = std::env::var("Product").unwrap_or_default();
+
+			match Store::Publish::Fn(
+				std::path::Path::new(&Store),
+				"Rest",
+				"Tree",
+				"Element/Rest/Target/Microsoft/VSCode",
+				&Variant,
+			) {
+				Ok(Published) => println!(
+					"published {} {} digest {}",
+					Published.Element, Published.Kind, Published.Digest
+				),
+
+				Err(Why) => eprintln!("not published: {Why}"),
+			}
+		}
+
+		return Outcome;
 	}
 
 	if let Some(Artifact) = Matches.subcommand_matches("artifact") {
