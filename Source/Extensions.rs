@@ -291,21 +291,28 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 
 		let Relative = Entry.trim_start_matches("./");
 
+		// The source directory is read once: it decides both whether this
+		// extension is compilable and what the compile is told to read, and
+		// computing it twice is how the two answers drift.
+		let Source = crate::Join!(Directory, "src");
+
 		// Only per-file `out/` targets: a `dist/` entry is a bundle.
-		if !Relative.starts_with("out/") || !Directory.join("src").is_dir() {
+		if !Relative.starts_with("out/")
+			|| !std::path::Path::new(&Source).is_dir()
+		{
 			Bundled += 1;
 
 			continue;
 		}
 
 		let Options = crate::Configuration::Compile::Struct::Fn(
-			vec![vec![Directory.join("src").to_string_lossy().to_string()]],
+			vec![vec![Source]],
 			vec![
 				"node_modules".to_string(),
 				".d.ts".to_string(),
 				"/test/".to_string(),
 			],
-			Directory.join("out").to_string_lossy().to_string(),
+			crate::Join!(Directory, "out"),
 		);
 
 		crate::Compiler::Run::Fn(Options, false).await?;
