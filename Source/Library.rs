@@ -77,9 +77,19 @@ pub mod Identity;
 
 pub mod Hoist;
 
+/// The crate's one classification question. Declared inline because it owns a
+/// single child, so a `Classify.rs` beside it would be a facade with no content
+/// of its own; the directory still exists on disk and `Classify::SourceType`
+/// resolves from it.
+pub mod Classify {
+	pub mod SourceType;
+}
+
 pub mod Inject;
 
 pub mod Insert;
+
+pub mod Layout;
 
 pub mod NLS;
 

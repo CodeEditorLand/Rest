@@ -43,7 +43,6 @@ use oxc_ast::ast::{
 	Statement,
 };
 use oxc_parser::Parser;
-use oxc_span::SourceType;
 
 use super::Type;
 
@@ -87,28 +86,6 @@ pub struct Gap {
 
 	/// Whether the name is absent or merely unresolved.
 	pub Resolution:Resolution,
-}
-
-/// The source type the file's extension names.
-fn Kind(FilePath:&str) -> SourceType {
-	let Extension = std::path::Path::new(FilePath)
-		.extension()
-		.and_then(|Each| Each.to_str())
-		.unwrap_or("");
-
-	match Extension {
-		"ts" | "mts" => SourceType::ts(),
-
-		"tsx" => SourceType::tsx(),
-
-		"mjs" => SourceType::mjs(),
-
-		"cjs" => SourceType::cjs(),
-
-		"js" | "jsx" => SourceType::unambiguous(),
-
-		_ => SourceType::unambiguous(),
-	}
 }
 
 /// The text of one export name.
@@ -204,7 +181,7 @@ fn Specifiers(
 pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface, Vec<String>> {
 	let Allocator = Allocator::default();
 
-	let Return = Parser::new(&Allocator, Text, Kind(FilePath)).parse();
+	let Return = Parser::new(&Allocator, Text, crate::Classify::SourceType::Fn(FilePath)).parse();
 
 	let Errors:Vec<String> =
 		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();

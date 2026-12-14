@@ -41,8 +41,7 @@ use std::path::{Path, PathBuf};
 use anyhow::Result;
 use serde_json::{Map, Value, json};
 
-/// The derived tree whose `extensions/` the product ships - Rest's package.
-const Root:&str = "../Rest/Target/Microsoft/VSCode";
+use crate::Layout;
 
 /// One extension as the manifest records it.
 struct Found {
@@ -55,13 +54,13 @@ struct Found {
 
 /// Derive and write the extension manifest for the tree this build produced.
 pub fn Fn() -> Result<()> {
-	let mut Roots:Vec<PathBuf> = vec![Path::new(Root).join("extensions")];
+	let mut Roots:Vec<PathBuf> = vec![Path::new(Layout::Target::Const).join(Layout::Extension::Const)];
 
 	// The user's own extension roots, in the order the consumer used: a
 	// built-in id wins over a user-installed one of the same id.
 	if let Some(Home) = std::env::var_os("HOME") {
 		for Each in [".land", ".fiddee", ".vscode"] {
-			Roots.push(Path::new(&Home).join(Each).join("extensions"));
+			Roots.push(Path::new(&Home).join(Each).join(Layout::Extension::Const));
 		}
 	}
 
@@ -96,7 +95,7 @@ pub fn Fn() -> Result<()> {
 		"extensions": Extensions,
 	});
 
-	let Destination = Path::new(Root).join("extensions.manifest.json");
+	let Destination = Path::new(Layout::Target::Const).join("extensions.manifest.json");
 
 	std::fs::write(&Destination, serde_json::to_string(&Blob)?)?;
 
@@ -260,7 +259,7 @@ fn Resolve(Value:&mut Value, Nls:&Map<String, Value>) {
 /// Measured on the built tree: every extension entry was missing, so the
 /// workbench rendered and no built-in extension could activate.
 pub async fn Compile() -> Result<()> {
-	let Base = std::path::Path::new(Root).join("extensions");
+	let Base = std::path::Path::new(Layout::Target::Const).join(Layout::Extension::Const);
 
 	let mut Built = 0usize;
 

@@ -26,8 +26,8 @@
 //!
 //! - A compile that does not fail the run: the placements are not attempted
 //!   when the compile errors.
-//! - A second layout: `Dependency` and `Root` are the only paths here, and
-//!   `Artifact::Server` derives its destinations from the same `Root`.
+//! - A second layout: both trees are named once, in `Layout`, and
+//!   `Artifact::Server` derives its destinations from the same `Target`.
 //!
 //! ## Schema index
 //!
@@ -39,19 +39,7 @@ use lightningcss::values::url::Url as CssUrl;
 use lightningcss::visit_types;
 use lightningcss::visitor::{Visit, VisitTypes, Visitor};
 
-use crate::{Artifact, Compiler, Configuration::Compile::Struct as Compile, Extensions};
-
-/// The dependency the server is built from, relative to the build's working
-/// directory (`Element/Output`).
-const Dependency:&str = "../../Dependency/Microsoft/Dependency/Editor";
-
-/// The tree the node server runs from.
-///
-/// Rest's own package, at the product path: `Element/Rest/Target/Microsoft/VSCode`.
-/// The product segment is kept (it names what the tree is); the package it sits
-/// in is Rest's, so the state machine stays one-directional - Rest writes here
-/// and hands the tree on, and nothing reads a sibling Element's `Target`.
-const Root:&str = "../Rest/Target/Microsoft/VSCode";
+use crate::{Artifact, Compiler, Configuration::Compile::Struct as Compile, Extensions, Layout};
 
 /// The capability this build realises: `Server` (node serves it) or `Static`
 /// (the shell serves it). Unknown values are refused, not defaulted.
@@ -112,14 +100,20 @@ pub async fn Fn() -> anyhow::Result<()> {
 		}
 	);
 
-	if std::env::var("Clean").as_deref() == Ok("true") && std::path::Path::new(Root).exists() {
-		println!("clean\t{}", Root);
+	if std::env::var("Clean").as_deref() == Ok("true")
+		&& std::path::Path::new(Layout::Target::Const).exists()
+	{
+		println!("clean	{}", Layout::Target::Const);
 
-		std::fs::remove_dir_all(Root)?;
+		std::fs::remove_dir_all(Layout::Target::Const)?;
 	}
 
 	let Options = Compile {
-		Entry: vec![vec![format!("{}/src", Dependency)]],
+		Entry: vec![vec![format!(
+			"{}/{}",
+			Layout::Dependency::Const,
+			Layout::Source::Const
+		)]],
 
 		Separator: std::path::MAIN_SEPARATOR,
 
@@ -129,7 +123,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 		Config: Default::default(),
 
-		Output: format!("{}/out", Root),
+		Output: format!("{}/{}", Layout::Target::Const, Layout::Out::Const),
 
 		// VS Code compatibility: false keeps the assignment form for class
 		// fields.
@@ -138,7 +132,11 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	Compiler::Run::Fn(Options, true).await?;
 
-	let Packages = Dependencies(&format!("{}/out", Root))?;
+	let Out = format!("{}/{}", Layout::Target::Const, Layout::Out::Const);
+
+	let Source = format!("{}/{}", Layout::Dependency::Const, Layout::Source::Const);
+
+	let Packages = Dependencies(&Out)?;
 
 	println!(
 		"dependencies	{} runtime package(s) referenced by the tree",
@@ -149,9 +147,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 		println!("	{}@{}", Name, Version);
 	}
 
-	let Assets = Carry(&format!("{}/src", Dependency), &format!("{}/out", Root))?;
+	let Assets = Carry(&Source, &Out)?;
 
-	let Stripped = Strip(&format!("{}/out", Root))?;
+	let Stripped = Strip(&Out)?;
 
 	Generated()?;
 

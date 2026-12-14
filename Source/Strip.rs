@@ -30,18 +30,8 @@
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Statement;
 use oxc_parser::Parser;
-use oxc_span::SourceType;
 
 use crate::Patch;
-
-/// The source type a file name names.
-fn Kind(FilePath:&str) -> SourceType {
-	match FilePath.ends_with(".ts") || FilePath.ends_with(".mts") {
-		true => SourceType::ts(),
-
-		false => SourceType::unambiguous(),
-	}
-}
 
 /// Rewrite every side-effect CSS import into a runtime loader call.
 ///
@@ -49,7 +39,7 @@ fn Kind(FilePath:&str) -> SourceType {
 pub fn Css(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 	let Allocator = Allocator::default();
 
-	let Return = Parser::new(&Allocator, Text, Kind(FilePath)).parse();
+	let Return = Parser::new(&Allocator, Text, crate::Classify::SourceType::Fn(FilePath)).parse();
 
 	let Errors:Vec<String> =
 		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();
@@ -174,7 +164,7 @@ pub fn CssInline(
 ) -> Result<Option<String>, Vec<String>> {
 	let Allocator = Allocator::default();
 
-	let Return = Parser::new(&Allocator, Text, Kind(FilePath)).parse();
+	let Return = Parser::new(&Allocator, Text, crate::Classify::SourceType::Fn(FilePath)).parse();
 
 	let Errors:Vec<String> =
 		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();

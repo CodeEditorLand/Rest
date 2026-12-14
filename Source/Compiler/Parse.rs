@@ -23,18 +23,19 @@
 //! ## What it refuses
 //!
 //! - A parse with errors: the error strings are returned, never a partial AST.
-//! - A guessed language: the extension names the `SourceType`, and an unknown
-//!   extension is unambiguous JavaScript rather than a guess at TypeScript.
+//! - A guessed language: the extension is classified by
+//!   `Classify::SourceType`, which is the crate's one mapping, so this path
+//!   cannot enable a language the rewrite and inference paths do not.
 //! - A second parser: every stage below reads the AST this call produced.
 //! - A lifetime extension: there is no `unsafe` here, and no value that
 //!   outlives the allocator it borrows.
 //!
-//! Implementation detail: `Determine` maps a file extension to the source
-//! type, and is used by `Compile` alone.
+//! Implementation detail: `Fn` is the only reader of the `SourceType` it asks
+//! for - the classification itself lives in `Classify::SourceType`, which three
+//! paths share.
 
 use oxc_allocator::Allocator;
 use oxc_parser::{Parser, ParserReturn};
-use oxc_span::SourceType;
 
 use super::Generate;
 use crate::Configuration;
@@ -55,7 +56,7 @@ pub fn Compile(
 ) -> Result<Generate::Struct, anyhow::Error> {
 	let Allocator = Allocator::default();
 
-	let Kind = Determine(FilePath);
+	let Kind = crate::Classify::SourceType::Fn(FilePath);
 
 	let Return:ParserReturn = Parser::new(&Allocator, Text, Kind).parse();
 
@@ -79,28 +80,4 @@ pub fn Compile(
 	// is the whole point of doing the three stages in one scope.
 	Generate::Fn(&Allocator, &Program, Kind, Output, Generator)
 		.map_err(|Cause| anyhow::anyhow!("Codegen error: {}", Cause))
-}
-
-/// The source type the file's extension names.
-fn Determine(FilePath:&str) -> SourceType {
-	let Extension = std::path::Path::new(FilePath)
-		.extension()
-		.and_then(|Each| Each.to_str())
-		.unwrap_or("");
-
-	match Extension {
-		"ts" | "mts" => SourceType::ts(),
-
-		"tsx" => SourceType::tsx(),
-
-		"mjs" => SourceType::mjs(),
-
-		"cjs" => SourceType::cjs(),
-
-		"js" => SourceType::unambiguous(),
-
-		"jsx" => SourceType::jsx(),
-
-		_ => SourceType::unambiguous(),
-	}
 }
