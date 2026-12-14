@@ -97,7 +97,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 	let Destination = Path::new(Paths.Target).join("extensions.manifest.json");
 
-	std::fs::write(&Destination, serde_json::to_string(&Blob)?)?;
+	crate::Write!(&Destination, serde_json::to_string(&Blob)?);
 
 	println!(
 		"extensions\t{} manifest(s) -> {}",
@@ -274,7 +274,7 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 			continue;
 		}
 
-		let Parsed:Value = match serde_json::from_str(&std::fs::read_to_string(&Manifest)?) {
+		let Parsed:Value = match serde_json::from_str(&crate::Read!(&Manifest)) {
 			Ok(Each) => Each,
 
 			Err(_) => continue,

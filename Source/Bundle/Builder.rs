@@ -111,7 +111,7 @@ impl Struct {
 
 			let Destination = Path::new(&self.Config.OutputDir).join(&Name);
 
-			std::fs::write(&Destination, &Text)?;
+			crate::Write!(&Destination, &Text);
 
 			self.Processed.push(Destination.to_string_lossy().to_string());
 
@@ -171,7 +171,7 @@ impl Struct {
 
 		let Destination = Path::new(&self.Config.OutputDir).join(&Name);
 
-		std::fs::write(&Destination, &All)?;
+		crate::Write!(&Destination, &All);
 
 		let Map = match self.Config.SourceMap {
 			true => {
@@ -204,12 +204,12 @@ impl Struct {
 
 	/// Read one file.
 	fn Compile(&self, Source:&Path) -> anyhow::Result<String> {
-		Ok(std::fs::read_to_string(Source)?)
+		Ok(crate::Read!(Source))
 	}
 
 	/// Collect the imports one entry names.
 	fn Collect(&mut self, Source:&Path) -> anyhow::Result<()> {
-		let Text = std::fs::read_to_string(Source)?;
+		let Text = crate::Read!(Source);
 
 		let mut Dependencies = Vec::new();
 

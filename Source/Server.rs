@@ -522,7 +522,7 @@ fn Generated(Paths:&Layout::Struct) -> anyhow::Result<()> {
 	let Home = std::path::Path::new(&Out).join("vs/code/browser/workbench");
 
 	for Each in &Sheets {
-		let Text = std::fs::read_to_string(Each)?;
+		let Text = crate::Read!(Each);
 
 		let Directory = Each.parent().unwrap_or(std::path::Path::new("."));
 

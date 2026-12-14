@@ -130,7 +130,7 @@ impl Struct {
 
 		let (Code, Map) = Code;
 
-		std::fs::write(Output, &Code)?;
+		crate::Write!(Output, &Code);
 
 		// The map is written beside the code under the same base name, which is
 		// what the `sourceMappingURL` comment in the code points at.
