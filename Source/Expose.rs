@@ -39,7 +39,7 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
-use oxc_span::{GetSpan, SourceType};
+use oxc_span::GetSpan;
 
 /// What happened to one module.
 pub enum Outcome {
@@ -73,7 +73,7 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Text, SourceType::unambiguous()).parse();
+	let Parsed = Parser::new(&Allocator, Text, crate::Classify::SourceType::Fn(Path)).parse();
 
 	if !Parsed.diagnostics.is_empty() {
 		return Outcome::Unchanged;

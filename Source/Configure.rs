@@ -157,7 +157,7 @@ pub fn Flip(
 	let Allocator = Allocator::default();
 
 	let Return =
-		Parser::new(&Allocator, Text, SourceType::unambiguous()).parse();
+		Parser::new(&Allocator, Text, crate::Classify::SourceType::Fn(FilePath)).parse();
 
 	let Errors:Vec<String> =
 		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();

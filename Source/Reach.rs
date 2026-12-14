@@ -48,7 +48,6 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
-use oxc_span::SourceType;
 
 /// The modules a product can start from.
 const Entries:&[&str] = &[
@@ -211,11 +210,7 @@ pub fn Fn() -> Result<()> {
 pub(crate) fn Specifiers(Text:&str, File:&Path) -> Vec<String> {
 	let Allocator = Allocator::default();
 
-	let Kind = match File.extension().map(|Each| Each == "ts") {
-		Some(true) => SourceType::ts(),
-
-		_ => SourceType::unambiguous(),
-	};
+	let Kind = crate::Classify::SourceType::Fn(&File.to_string_lossy());
 
 	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
 

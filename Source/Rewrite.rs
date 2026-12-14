@@ -30,7 +30,7 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{Argument, Expression, NewExpression};
 use oxc_ast_visit::{Visit, walk::walk_new_expression};
 use oxc_parser::Parser;
-use oxc_span::{GetSpan, SourceType};
+use oxc_span::GetSpan;
 
 use crate::Patch;
 
@@ -145,7 +145,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	let Allocator = Allocator::default();
 
 	let Return =
-		Parser::new(&Allocator, Text, SourceType::unambiguous()).parse();
+		Parser::new(&Allocator, Text, crate::Classify::SourceType::Fn(FilePath)).parse();
 
 	let Errors:Vec<String> =
 		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();
@@ -383,7 +383,7 @@ pub fn WorkerUrls(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	let Allocator = Allocator::default();
 
 	let Return =
-		Parser::new(&Allocator, Text, SourceType::unambiguous()).parse();
+		Parser::new(&Allocator, Text, crate::Classify::SourceType::Fn(FilePath)).parse();
 
 	let Errors:Vec<String> =
 		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();
