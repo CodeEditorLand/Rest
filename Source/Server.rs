@@ -72,9 +72,61 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	Compiler::Run::Fn(Options, true).await?;
 
+	let Stripped = Strip(&format!("{}/out", Root))?;
+
 	Generated()?;
 
+	println!("stripped	{} module(s) with a CSS import", Stripped);
+
 	Artifact::Server::Fn()
+}
+
+/// Rewrite the side-effect CSS imports the browser cannot load.
+///
+/// 594 compiled modules carry `import "./x.css"`. In a browser that is a module
+/// script fetching a stylesheet, which the HTML spec refuses - "Expected a
+/// JavaScript-or-Wasm module script but the server responded with a MIME type
+/// of text/css" - and the module graph stops there: the page loads and the
+/// workbench never mounts. `Strip::Css` rewrites each one into the optional
+/// `window._LOAD_CSS_WORKER?.(...)` call, which is a no-op in this tree because
+/// the stylesheets ship as one linked bundle (`Generated`).
+///
+/// This is the pipeline owning the build: upstream gets the same result from a
+/// bundler step that needs the dependency's own `node_modules`, which a clean
+/// clone does not have.
+fn Strip(Out:&str) -> anyhow::Result<usize> {
+	let mut Changed = 0usize;
+
+	for Each in walkdir::WalkDir::new(format!("{}/vs", Out)) {
+		let Entry = match Each {
+			Ok(Each) => Each,
+
+			Err(_) => continue,
+		};
+
+		if !Entry.file_type().is_file()
+			|| Entry.path().extension().map_or(true, |Each| Each != "js")
+		{
+			continue;
+		}
+
+		let Text = std::fs::read_to_string(Entry.path())?;
+
+		let Rewritten = crate::Strip::Css(&Text, &Entry.path().display().to_string())
+			.map_err(|Each| anyhow::anyhow!("{}: {}", Entry.path().display(), Each.join("; ")))?;
+
+		match Rewritten {
+			Some(New) => {
+				std::fs::write(Entry.path(), New)?;
+
+				Changed += 1;
+			},
+
+			None => {},
+		}
+	}
+
+	Ok(Changed)
 }
 
 /// Write the two artefacts upstream's gulp build produces and the compile
