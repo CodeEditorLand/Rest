@@ -34,6 +34,11 @@
 //! `Server` declares the operation and its two relations, the compile and the
 //! placement.
 
+use lightningcss::stylesheet::{ParserOptions, PrinterOptions, StyleSheet};
+use lightningcss::values::url::Url as CssUrl;
+use lightningcss::visit_types;
+use lightningcss::visitor::{Visit, VisitTypes, Visitor};
+
 use crate::{Artifact, Compiler, Configuration::Compile::Struct as Compile, Extensions};
 
 /// The dependency the server is built from, relative to the build's working
@@ -232,53 +237,54 @@ fn Carry(From:&str, To:&str) -> anyhow::Result<usize> {
 /// `url("./codicon.ttf")`, meaning its own directory. Concatenated into
 /// `vs/code/browser/workbench/workbench.css`, that same text means a font in
 /// the workbench directory - so every icon in the product points at a file that
-/// is not there. Absolute and data URLs are left alone.
-fn Rewrite(Body:&str, Prefix:&str) -> String {
-	let mut Out = String::with_capacity(Body.len() + 64);
+/// is not there.
+///
+/// The rewriting is a lightningcss visitor over the parsed stylesheet, not a
+/// scan for the characters `url(`: only the parser knows which `url()` is a
+/// value, which is inside a comment or a string, and how a quoted or escaped
+/// url is delimited. Absolute and data URLs are left alone.
+fn Rewrite(Body:&str, Prefix:&str) -> anyhow::Result<String> {
+	let mut Sheet = StyleSheet::parse(Body, ParserOptions::default())
+		.map_err(|Cause| anyhow::anyhow!("CSS parse error: {}", Cause))?;
 
-	let mut Rest = Body;
+	Sheet
+		.visit(&mut Prefixer {
+			Prefix:Prefix.to_string(),
+		})
+		.map_err(|Cause| anyhow::anyhow!("CSS visit error: {}", Cause))?;
 
-	while let Some(At) = Rest.find("url(") {
-		Out.push_str(&Rest[..At + 4]);
+	let Printed = Sheet
+		.to_css(PrinterOptions::default())
+		.map_err(|Cause| anyhow::anyhow!("CSS print error: {}", Cause))?;
 
-		Rest = &Rest[At + 4..];
+	Ok(Printed.code)
+}
 
-		let End = match Rest.find(')') {
-			Some(Each) => Each,
+/// Prefixes every relative `url()` with the bundle-relative path.
+struct Prefixer {
+	Prefix:String,
+}
 
-			None => {
-				Out.push_str(Rest);
+impl<'i> Visitor<'i> for Prefixer {
+	type Error = std::convert::Infallible;
 
-				return Out;
-			},
-		};
-
-		let Inner = &Rest[..End];
-
-		let Trimmed = Inner.trim().trim_matches(|Each| Each == '"' || Each == '\'');
-
-		let Absolute = Trimmed.starts_with("data:")
-			|| Trimmed.starts_with("http")
-			|| Trimmed.starts_with('/');
-
-		match Absolute {
-			true => Out.push_str(Inner),
-
-			false => Out.push_str(&format!(
-				"\"{}{}\"",
-				Prefix,
-				Trimmed.trim_start_matches("./")
-			)),
-		}
-
-		Out.push(')');
-
-		Rest = &Rest[End + 1..];
+	fn visit_types(&self) -> VisitTypes {
+		visit_types!(URLS)
 	}
 
-	Out.push_str(Rest);
+	fn visit_url(&mut self, Url:&mut CssUrl<'i>) -> Result<(), Self::Error> {
+		let Text = Url.url.as_ref();
 
-	Out
+		let Absolute = Text.starts_with("data:")
+			|| Text.starts_with("http")
+			|| Text.starts_with('/');
+
+		if !Absolute {
+			Url.url = format!("{}{}", self.Prefix, Text.trim_start_matches("./")).into();
+		}
+
+		Ok(())
+	}
 }
 
 /// The stylesheet bundle's own path, so the walk can exclude it.
@@ -417,7 +423,7 @@ fn Generated() -> anyhow::Result<()> {
 
 		Bundle.push_str(&format!("\n/* {} */\n", Each.display()));
 
-		Bundle.push_str(&Rewrite(&Text, &Prefix(&Home, Directory)));
+		Bundle.push_str(&Rewrite(&Text, &Prefix(&Home, Directory))?);
 	}
 
 	std::fs::write(BundlePath(&Out), Bundle)?;
