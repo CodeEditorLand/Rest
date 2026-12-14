@@ -70,11 +70,17 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 			// The variant this build produced; empty means "any" to a consumer.
 			let Variant = std::env::var("Product").unwrap_or_default();
 
+			// The address the build actually wrote to, from the layout that wrote it.
+			// A repo-relative guess resolved against this process's working directory
+			// (`Element/Output`) and named a path that does not exist - which the
+			// refusal caught rather than recording a phantom artefact.
+			let At = crate::Layout::Default::Fn().Target;
+
 			match Store::Publish::Fn(
 				std::path::Path::new(&Store),
 				"Rest",
 				"Tree",
-				"Element/Rest/Target/Microsoft/VSCode",
+				&At,
 				&Variant,
 			) {
 				Ok(Published) => println!(
