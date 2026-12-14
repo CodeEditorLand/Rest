@@ -52,6 +52,38 @@ pub struct Struct {
 	pub UseDefineForClassFields:bool,
 }
 
+impl Struct {
+	/// The request Rest itself makes when it compiles a tree's TypeScript.
+	///
+	/// Three facts are identical at every call site and were written out twice:
+	/// the separator (the host's, because the roots were composed with
+	/// `Path::join`), the suffix (`".ts"`, which the walker matches with
+	/// `ends_with`), and `UseDefineForClassFields: false` (VS Code's class-field
+	/// form). Only the roots, the exclusions and the output differ between
+	/// callers, so only those are taken.
+	///
+	/// The separator is not the `/` this struct defaults to: on a host whose
+	/// separator is not `/`, a root composed by `Path::join` and split on `/`
+	/// would split in the wrong place.
+	pub fn Fn(Entry:Vec<Vec<String>>, Exclude:Vec<String>, Output:String) -> Self {
+		Self {
+			Entry,
+
+			Separator:std::path::MAIN_SEPARATOR,
+
+			Pattern:".ts".to_string(),
+
+			Exclude,
+
+			Config:Compiler::Struct::default(),
+
+			Output,
+
+			UseDefineForClassFields:false,
+		}
+	}
+}
+
 impl Default for Struct {
 	fn default() -> Self {
 		Self {

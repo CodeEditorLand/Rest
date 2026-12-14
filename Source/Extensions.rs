@@ -298,21 +298,15 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 			continue;
 		}
 
-		let Options = crate::Configuration::Compile::Struct {
-			Entry: vec![vec![Directory.join("src").to_string_lossy().to_string()]],
-
-			Separator: std::path::MAIN_SEPARATOR,
-
-			Pattern: ".ts".to_string(),
-
-			Exclude: vec!["node_modules".to_string(), ".d.ts".to_string(), "/test/".to_string()],
-
-			Config: Default::default(),
-
-			Output: Directory.join("out").to_string_lossy().to_string(),
-
-			UseDefineForClassFields: false,
-		};
+		let Options = crate::Configuration::Compile::Struct::Fn(
+			vec![vec![Directory.join("src").to_string_lossy().to_string()]],
+			vec![
+				"node_modules".to_string(),
+				".d.ts".to_string(),
+				"/test/".to_string(),
+			],
+			Directory.join("out").to_string_lossy().to_string(),
+		);
 
 		crate::Compiler::Run::Fn(Options, false).await?;
 

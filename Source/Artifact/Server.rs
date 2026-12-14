@@ -111,20 +111,54 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 /// Every source is tracked source in the dependency - the authority upstream
 /// itself reads - so none of this depends on the dependency having been built
 /// first, and none of it reads a sibling Element.
+/// One placement whose destination mirrors its source: the same relative path
+/// under the target tree.
+///
+/// Four of the six placements are exactly this, and each wrote the relative
+/// path twice - once under the dependency, once under the target. The two
+/// sides are not independent facts: a placement that read `product.json` from
+/// one directory and wrote a differently-named file to the other is the bug
+/// this shape cannot express.
+///
+/// `Force` is fixed at true: a placement that refuses to overwrite would leave
+/// the previous build's file in a tree the compile just rewrote.
+fn Mirror(
+	Paths:&Layout::Struct,
+	Relative:&str,
+	Recursive:bool,
+	Exclude:Vec<String>,
+) -> Candidate {
+	Candidate {
+		From:crate::Join!(Paths.Dependency, Relative),
+
+		To:crate::Join!(Paths.Target, Relative),
+
+		Recursive,
+
+		Force:true,
+
+		Exclude,
+	}
+}
+
 fn Candidates(Paths:&Layout::Struct) -> Vec<Candidate> {
 	// The font's location depends on how the workspace is hoisted: pnpm with
 	// `hoist=true` (this repo's `.npmrc`) puts a package at the workspace root,
 	// while an unhoisted install puts it in Output's own `node_modules`. Both
 	// are legitimate layouts, so the first that exists wins instead of a path
 	// that only holds for one of them.
-	let Font = [
+	let Fonts = [
 		"node_modules/@vscode/codicons/dist/codicon.ttf",
 		"../../node_modules/@vscode/codicons/dist/codicon.ttf",
-	]
-	.iter()
-	.find(|Each| std::path::Path::new(Each).exists())
-	.map(|Each| Each.to_string())
-	.unwrap_or_else(|| "node_modules/@vscode/codicons/dist/codicon.ttf".to_string());
+	];
+
+	// The first candidate is also the fallback: a layout that holds neither is
+	// already broken, and naming it once means the two cannot drift.
+	let Font = Fonts
+		.iter()
+		.find(|Each| std::path::Path::new(Each).exists())
+		.unwrap_or(&Fonts[0])
+		.to_string();
 
 	vec![
 		// The built-in extensions. `extensions/`, not `.build/extensions`: the
@@ -136,61 +170,21 @@ fn Candidates(Paths:&Layout::Struct) -> Vec<Candidate> {
 		// arrive as source, so their language features do not activate.
 		// Compiling `extensions/*/src` is Rest's job - they are TypeScript -
 		// and it is not implemented.
-		Candidate {
-			From: crate::Join!(Paths.Dependency, Paths.Extension),
-
-			To: crate::Join!(Paths.Target, Paths.Extension),
-
-			Recursive: true,
-
-			Force: true,
-
-			Exclude: Excluded(),
-		},
+		Mirror(Paths, Paths.Extension, true, Excluded()),
 
 		// The bootstraps require these: `bootstrap-meta.js` does
 		// `require("../product.json")` and `require("../package.json")` because
 		// the compile leaves the `BUILD_INSERT_PRODUCT_CONFIGURATION`
 		// placeholders unsubstituted, so the fallback branch is the one that
 		// runs.
-		Candidate {
-			From: crate::Join!(Paths.Dependency, "product.json"),
+		Mirror(Paths, "product.json", false, vec![]),
 
-			To: crate::Join!(Paths.Target, "product.json"),
-
-			Recursive: false,
-
-			Force: true,
-
-			Exclude: vec![],
-		},
-
-		Candidate {
-			From: crate::Join!(Paths.Dependency, "package.json"),
-
-			To: crate::Join!(Paths.Target, "package.json"),
-
-			Recursive: false,
-
-			Force: true,
-
-			Exclude: vec![],
-		},
+		Mirror(Paths, "package.json", false, vec![]),
 
 		// The server's own resources: the manifest, icons and favicon its HTML
 		// references at `/static/resources/server/...`. They live at the
 		// dependency's root, not in `src`, so no compile produces them.
-		Candidate {
-			From: crate::Join!(Paths.Dependency, "resources/server"),
-
-			To: crate::Join!(Paths.Target, "resources/server"),
-
-			Recursive: true,
-
-			Force: true,
-
-			Exclude: vec![],
-		},
+		Mirror(Paths, "resources/server", true, vec![]),
 
 		// The icon font. It is the one binary the dependency's source does not
 		// contain: `codicon.css` declares `@font-face { src: url("./codicon.ttf") }`

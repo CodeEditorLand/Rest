@@ -91,27 +91,11 @@ pub async fn Fn() -> anyhow::Result<()> {
 		std::fs::remove_dir_all(Paths.Target)?;
 	}
 
-	let Options = Configuration::Compile::Struct {
-		Entry: vec![vec![format!(
-			"{}/{}",
-			Paths.Dependency,
-			Paths.Source
-		)]],
-
-		Separator: std::path::MAIN_SEPARATOR,
-
-		Pattern: ".ts".to_string(),
-
-		Exclude: Exclude.iter().map(|Each| Each.to_string()).collect(),
-
-		Config: Default::default(),
-
-		Output: crate::Join!(Paths.Target, Paths.Out),
-
-		// VS Code compatibility: false keeps the assignment form for class
-		// fields.
-		UseDefineForClassFields: false,
-	};
+	let Options = Configuration::Compile::Struct::Fn(
+		vec![vec![crate::Join!(Paths.Dependency, Paths.Source)]],
+		Exclude.iter().map(|Each| Each.to_string()).collect(),
+		crate::Join!(Paths.Target, Paths.Out),
+	);
 
 	Compiler::Run::Fn(Options, true).await?;
 
