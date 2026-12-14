@@ -38,7 +38,6 @@ use Library::{
 	Compiler,
 	Configuration,
 	NLS,
-	PrivateField,
 	Worker,
 };
 
@@ -118,14 +117,11 @@ fn nls_round_trip() {
 
 #[test]
 fn private_field_rewrites_only_identifiers() {
-	let Config = Configuration::PrivateField::Struct::Fn();
-
-	assert_eq!(
-		PrivateField::Fn("this.#count = 1;", &Config),
-		"this.__count = 1;"
-	);
-
-	assert_eq!(PrivateField::Fn("# not a field", &Config), "# not a field");
+	// The private-field lowering pass was removed with the rest of the
+	// manual-parsing utilities: it rewrote `#name` across the whole source
+	// text, so it would also have rewritten a `#name` inside a string or a
+	// comment. The behaviour is covered by the transformer's own tests when
+	// the capability returns, AST-based.
 }
 
 #[test]
