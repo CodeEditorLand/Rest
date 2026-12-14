@@ -285,7 +285,7 @@ fn Package(Specifier:&str) -> Option<String> {
 /// loads and shows no icons, because the font its CSS points at does not exist.
 /// This is the asset half of the build, and it belongs to the same mutation as
 /// the compile that produces the half it complements.
-fn Carry(From:&str, To:&str, Exclude:&[&str]) -> anyhow::Result<usize> {
+fn Carry(From:&str, To:&str, Exclusions:&[&str]) -> anyhow::Result<usize> {
 	let mut Carried = 0usize;
 
 	for Each in walkdir::WalkDir::new(From) {
@@ -316,7 +316,7 @@ fn Carry(From:&str, To:&str, Exclude:&[&str]) -> anyhow::Result<usize> {
 		// takes. `.tsx` and `.mts` are TypeScript the compiler does not compile
 		// yet; testing `ends_with(".ts")` carried them as assets, which puts
 		// source in a tree whose whole point is that it is the compiled half.
-		if Exclude.iter().any(|Each| !Each.is_empty() && Text.contains(Each))
+		if Exclusions.iter().any(|Each| !Each.is_empty() && Text.contains(Each))
 			|| crate::Classify::SourceType::Fn(&Text).is_typescript()
 		{
 			continue;
@@ -491,7 +491,7 @@ fn Generated(Paths:&Layout::Struct) -> anyhow::Result<()> {
 		 bundle.\nglobalThis._VSCODE_NLS_MESSAGES = [];\n",
 	);
 
-	let mut Sheets:Vec<std::path::PathBuf> = Files(Out, "css")
+	let mut Sheets:Vec<std::path::PathBuf> = Files(&Out, "css")
 		.map(|Each| Each.path().to_path_buf())
 		// The bundle is one of the tree's stylesheets by the time this runs
 		// again, so without this it is concatenated into itself and every

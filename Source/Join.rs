@@ -37,11 +37,15 @@ macro_rules! Join {
 		// `AsRef` on both parts, for the same reason `Read!` uses it: a caller
 		// passes a literal, a `String` or a `&Path` and should not have to know
 		// which reference depth the join wants.
+		let BaseValue = $Base;
+
+		let BelowValue = $Below;
+
 		let Base:&::std::path::Path =
-			::std::convert::AsRef::<::std::path::Path>::as_ref(&$Base);
+			::std::convert::AsRef::<::std::path::Path>::as_ref(&BaseValue);
 
 		let Below:&::std::path::Path =
-			::std::convert::AsRef::<::std::path::Path>::as_ref(&$Below);
+			::std::convert::AsRef::<::std::path::Path>::as_ref(&BelowValue);
 
 		Base.join(Below).to_string_lossy().to_string()
 	}};

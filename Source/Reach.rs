@@ -126,7 +126,7 @@ pub fn Cost(
 ) -> Result<()> {
 	let Base = Path::new(Paths.Target).join(Paths.Out);
 
-	let (All, _) = Reachable(Base, Entries);
+	let (All, _) = Reachable(&Base, Entries);
 
 	let Kept:Vec<&str> = Entries
 		.iter()
@@ -134,7 +134,7 @@ pub fn Cost(
 		.filter(|Each| !Feature.contains(Each))
 		.collect();
 
-	let (Remaining, _) = Reachable(Base, &Kept);
+	let (Remaining, _) = Reachable(&Base, &Kept);
 
 	let Lost:Vec<&PathBuf> = All.difference(&Remaining).collect();
 
@@ -158,7 +158,7 @@ pub fn Cost(
 pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 	let Base = Path::new(Paths.Target).join(Paths.Out);
 
-	let (Seen, Unresolved) = Reachable(Base, Entries);
+	let (Seen, Unresolved) = Reachable(&Base, Entries);
 
 	let mut Total:usize = 0;
 

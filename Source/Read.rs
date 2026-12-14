@@ -31,8 +31,10 @@ macro_rules! Read {
 		// `AsRef` rather than `Path::new` so a caller can pass `&str`,
 		// `String`, `&Path` or `PathBuf` without picking the right reference
 		// depth.
+		let Value = $Path;
+
 		let Path:&::std::path::Path =
-			::std::convert::AsRef::<::std::path::Path>::as_ref(&$Path);
+			::std::convert::AsRef::<::std::path::Path>::as_ref(&Value);
 
 		::std::fs::read_to_string(Path).map_err(|Cause| {
 			::anyhow::anyhow!("Cannot read {}: {}", Path.display(), Cause)

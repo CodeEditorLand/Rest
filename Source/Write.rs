@@ -26,8 +26,10 @@ macro_rules! Write {
 		// `AsRef` rather than `Path::new` so a caller can pass `&str`,
 		// `String`, `&Path` or `PathBuf` without picking the right reference
 		// depth.
+		let Value = $Path;
+
 		let Path:&::std::path::Path =
-			::std::convert::AsRef::<::std::path::Path>::as_ref(&$Path);
+			::std::convert::AsRef::<::std::path::Path>::as_ref(&Value);
 
 		::std::fs::write(Path, $Text).map_err(|Cause| {
 			::anyhow::anyhow!("Cannot write {}: {}", Path.display(), Cause)
