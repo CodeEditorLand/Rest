@@ -119,6 +119,11 @@ pub mod Strip;
 
 pub mod Substitute;
 
-pub mod Helper;
+/// The one inlining operation, declared inline because it owns a single child:
+/// a `Inline.rs` beside it would be a facade with no content of its own. The
+/// directory still exists on disk and `Inline::Runtime` resolves from it.
+pub mod Inline {
+	pub mod Runtime;
+}
 
 pub mod Worker;

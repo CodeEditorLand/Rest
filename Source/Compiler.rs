@@ -115,7 +115,7 @@ impl Struct {
 			// `node_modules` here. Each import statement is replaced by the
 			// helper's own definition, so the emitted module carries what it
 			// uses and depends on nothing at runtime.
-			let Code = crate::Helper::Inline(Code);
+			let Code = crate::Inline::Runtime::Fn(Code);
 
 			(Code, Generated.Map)
 		};

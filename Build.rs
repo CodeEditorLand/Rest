@@ -48,26 +48,32 @@ fn main() {
 		.version
 	);
 
-	Helpers();
+	Runtime();
 }
 
-/// Compile the helper sources into `OUT_DIR` as JavaScript.
+/// Compile the runtime sources into `OUT_DIR` as JavaScript.
 ///
-/// The helpers are typed TypeScript in `Source/Helper`, but what the emitter
-/// needs is the JavaScript that runs - so the build compiles them and the crate
-/// includes the result, not the source. A helper that fails to compile fails
-/// the build rather than shipping annotations a runtime would choke on.
-fn Helpers() {
+/// The four are typed TypeScript beside `Source/Inline/Runtime.rs`, but what the
+/// emitter needs is the JavaScript that runs - so the build compiles them and
+/// the crate includes the result, not the source. One that fails to compile
+/// fails the build rather than shipping annotations a runtime would choke on.
+///
+/// The output lands under the module's own address, `OUT_DIR/Inline/Runtime`,
+/// so the `include_str!` paths in `Inline::Runtime` and the paths here are the
+/// same string. Moving either half alone leaves the crate including a directory
+/// nothing writes.
+fn Runtime() {
 	use std::{path::PathBuf, process::Command};
 
-	let Source = PathBuf::from("Source").join("Helper");
+	let Source = PathBuf::from("Source").join("Inline").join("Runtime");
 
 	let Target =
 		PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR is set"))
-			.join("Helper");
+			.join("Inline")
+			.join("Runtime");
 
 	std::fs::create_dir_all(&Target)
-		.expect("Cannot create the helper directory.");
+		.expect("Cannot create the runtime directory.");
 
 	for Each in ["decorate", "decorateParam", "decorateMetadata", "usingCtx"] {
 		let File = Source.join(format!("{}.ts", Each));

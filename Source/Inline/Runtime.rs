@@ -1,10 +1,10 @@
-//! # Helper: the runtime helpers the emitter imports
+//! # Inline::Runtime: the OXC runtime helpers, inlined where they are imported
 //!
 //! ## What this is
 //!
-//! The four helper modules OXC emits imports for - `decorate`, `decorateParam`,
-//! `decorateMetadata`, `usingCtx` - carried as compiled JavaScript and inlined
-//! into the module that uses them.
+//! The four modules OXC emits runtime imports for - `decorate`,
+//! `decorateParam`, `decorateMetadata`, `usingCtx` - carried as compiled
+//! JavaScript and substituted for the import that names them.
 //!
 //! ## Why it exists
 //!
@@ -29,20 +29,24 @@
 //! - A partial substitution: an import of a helper is replaced by that helper's
 //!   definition, and an import of anything else is left exactly as emitted.
 //! - A source that is not JavaScript: the definitions are compiled at build
-//!   time from the typed sources in `Source/Helper`, so no annotation can reach
+//!   time from the typed sources beside this module, so no annotation can reach
 //!   a runtime.
+//!
+//! Implementation detail: `Emitted`, `Imported`, `Definition`, `Names` and
+//! `Sources` are read only by `Fn`, so they are private here rather than at
+//! their own addresses - one operation over one table of four names.
 
 /// The helpers the emitter can import.
-pub const Names:[&str; 4] =
+const Names:[&str; 4] =
 	["decorate", "decorateParam", "decorateMetadata", "usingCtx"];
 
 /// The module name OXC emits, per helper.
-pub fn Emitted(Name:&str) -> String {
+fn Emitted(Name:&str) -> String {
 	format!("@oxc-project/runtime/helpers/{}", Name)
 }
 
-/// Replace every helper import with the helper's own definition.
-pub fn Inline(Code:String) -> String {
+/// Replace every runtime import with the definition it names.
+pub fn Fn(Code:String) -> String {
 	let mut Out = String::with_capacity(Code.len() + 2048);
 
 	for Line in Code.lines() {
@@ -128,10 +132,11 @@ fn Definition(Name:&str, Local:String) -> String {
 ///
 /// Each is compiled from the typed `.ts` beside this module by the build
 /// script, so what is carried here is JavaScript rather than source with
-/// annotations.
+/// annotations. The build writes them under `OUT_DIR/Inline/Runtime`, which is
+/// the module's own address.
 const Sources:[&str; 4] = [
-	include_str!(concat!(env!("OUT_DIR"), "/Helper/decorate.js")),
-	include_str!(concat!(env!("OUT_DIR"), "/Helper/decorateParam.js")),
-	include_str!(concat!(env!("OUT_DIR"), "/Helper/decorateMetadata.js")),
-	include_str!(concat!(env!("OUT_DIR"), "/Helper/usingCtx.js")),
+	include_str!(concat!(env!("OUT_DIR"), "/Inline/Runtime/decorate.js")),
+	include_str!(concat!(env!("OUT_DIR"), "/Inline/Runtime/decorateParam.js")),
+	include_str!(concat!(env!("OUT_DIR"), "/Inline/Runtime/decorateMetadata.js")),
+	include_str!(concat!(env!("OUT_DIR"), "/Inline/Runtime/usingCtx.js")),
 ];
