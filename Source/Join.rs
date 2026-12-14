@@ -33,10 +33,16 @@
 /// Two path parts as one path, as text.
 #[macro_export]
 macro_rules! Join {
-	($Base:expr, $Below:expr) => {
-		::std::path::Path::new($Base)
-			.join($Below)
-			.to_string_lossy()
-			.to_string()
-	};
+	($Base:expr, $Below:expr) => {{
+		// `AsRef` on both parts, for the same reason `Read!` uses it: a caller
+		// passes a literal, a `String` or a `&Path` and should not have to know
+		// which reference depth the join wants.
+		let Base:&::std::path::Path =
+			::std::convert::AsRef::<::std::path::Path>::as_ref(&$Base);
+
+		let Below:&::std::path::Path =
+			::std::convert::AsRef::<::std::path::Path>::as_ref(&$Below);
+
+		Base.join(Below).to_string_lossy().to_string()
+	}};
 }
