@@ -23,6 +23,13 @@
 
 use super::Struct;
 
+/// Where Rest's derivations are written down: beside the tree, never inside it.
+///
+/// Inside would put a derivation into the product's digest, so the tree would change
+/// every time the mechanism changed - and the tree's identity would stop meaning "the
+/// bytes a consumer runs".
+pub const Projection:&str = "../Rest/Target/Store";
+
 /// The layout Rest's own product is built with.
 pub fn Fn() -> Struct {
 	Struct {

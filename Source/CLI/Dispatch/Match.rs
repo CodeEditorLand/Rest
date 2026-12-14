@@ -90,6 +90,35 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 
 				Err(Why) => eprintln!("not published: {Why}"),
 			}
+
+			// The derivation, written down: the same declaration the macro expanded into
+			// this crate, as a file a reader can diff and a consumer can verify.
+			let Text = Store::Derive::Notice("Rest", &[]);
+
+			match Text {
+				Ok(Text) => {
+					let At = std::path::Path::new(crate::Layout::Default::Projection)
+						.join("Notice")
+						.join("Rest.rs");
+
+					match Store::Project::Fn(
+						std::path::Path::new(&Store),
+						&At,
+						"Rest",
+						"Notice",
+						&Text,
+					) {
+						Ok(Projected) => println!(
+							"projected {} {} digest {}",
+							Projected.Element, Projected.Kind, Projected.Digest
+						),
+
+						Err(Why) => eprintln!("not projected: {Why}"),
+					}
+				}
+
+				Err(Why) => eprintln!("not projected: {Why}"),
+			}
 		}
 
 		return Outcome;
