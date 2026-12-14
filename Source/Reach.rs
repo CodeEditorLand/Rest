@@ -41,7 +41,10 @@ use std::path::{Component, Path, PathBuf};
 
 use anyhow::Result;
 use oxc_allocator::Allocator;
-use oxc_ast::ast::Statement;
+use oxc_ast::ast::{
+	ExportAllDeclaration, ExportFromDeclaration, Expression, ImportDeclaration, ImportExpression,
+};
+use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 
@@ -148,7 +151,13 @@ pub fn Fn() -> Result<()> {
 	Ok(())
 }
 
-/// Every static module specifier in one file.
+/// Every module specifier in one file, collected by walking the OXC AST.
+///
+/// A visitor rather than a top-level statement scan: dynamic `import()` is an
+/// expression and can sit anywhere (inside a function, a conditional, an
+/// object literal), so only a real walk sees all of them. Reading the source
+/// text for `import(` would also match the same characters inside a string or
+/// a comment.
 fn Specifiers(Text:&str, File:&Path) -> Vec<String> {
 	let Allocator = Allocator::default();
 
@@ -160,57 +169,52 @@ fn Specifiers(Text:&str, File:&Path) -> Vec<String> {
 
 	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Collector = Collector { Out: Vec::new() };
 
-	for Each in &Parsed.program.body {
-		match Each {
-			Statement::ImportDeclaration(Each) => {
-				if let Some(Each) = Each.source.value.as_str() {
-					Out.push(Each.to_string());
-				}
-			},
+	Collector.visit_program(&Parsed.program);
 
-			Statement::ExportFromDeclaration(Each) => {
-				if let Some(Each) = Each.source.value.as_str() {
-					Out.push(Each.to_string());
-				}
-			},
+	Collector.Out
+}
 
-			Statement::ExportAllDeclaration(Each) => {
-				if let Some(Each) = Each.source.value.as_str() {
-					Out.push(Each.to_string());
-				}
-			},
+/// Collects import specifiers from anywhere in a module.
+struct Collector {
+	Out:Vec<String>,
+}
 
-			_ => {},
+impl<'a> Visit<'a> for Collector {
+	fn visit_import_declaration(&mut self, It:&ImportDeclaration<'a>) {
+		if let Some(Each) = It.source.value.as_str() {
+			self.Out.push(Each.to_string());
 		}
+
+		walk::walk_import_declaration(self, It);
 	}
 
-	// Dynamic `import()` is an expression, not a statement, so the top-level
-	// walk above cannot see it - and VS Code loads several contributions that
-	// way. Without these the reachable set is a lower bound and every "this is
-	// prunable" conclusion is unsafe. The specifier is read from the source
-	// text because the literal is what a bundler would follow anyway; a
-	// computed specifier is unresolvable for us and for Rollup alike.
-	let mut At = 0usize;
+	fn visit_export_all_declaration(&mut self, It:&ExportAllDeclaration<'a>) {
+		if let Some(Each) = It.source.value.as_str() {
+			self.Out.push(Each.to_string());
+		}
 
-	while let Some(Position) = Text[At..].find("import(") {
-		let Start = At + Position + "import(".len();
+		walk::walk_export_all_declaration(self, It);
+	}
 
-		let Rest = Text[Start..].trim_start();
+	fn visit_export_from_declaration(&mut self, It:&ExportFromDeclaration<'a>) {
+		if let Some(Each) = It.source.value.as_str() {
+			self.Out.push(Each.to_string());
+		}
 
-		if let Some(Quote) = Rest.chars().next() {
-			if Quote == '"' || Quote == '\'' {
-				if let Some(End) = Rest[1..].find(Quote) {
-					Out.push(Rest[1..1 + End].to_string());
-				}
+		walk::walk_export_from_declaration(self, It);
+	}
+
+	fn visit_import_expression(&mut self, It:&ImportExpression<'a>) {
+		if let Expression::StringLiteral(Each) = &It.source {
+			if let Some(Each) = Each.value.as_str() {
+				self.Out.push(Each.to_string());
 			}
 		}
 
-		At = Start;
+		walk::walk_import_expression(self, It);
 	}
-
-	Out
 }
 
 /// Resolve a relative specifier against the importing file.
