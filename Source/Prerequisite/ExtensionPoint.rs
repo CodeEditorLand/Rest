@@ -29,6 +29,7 @@
 use std::{
 	collections::{BTreeSet, HashMap},
 	path::Path,
+	sync::Arc,
 };
 
 use oxc_allocator::Allocator;
@@ -72,8 +73,6 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 	// The collector owns only strings, so one instance spans every file: a
 	// descriptor is declared in one module, registered in a second, and its
 	// parameter is supplied by call sites in a third.
-	let mut Collector = Collector::default();
-
 	// First pass: every object-literal constant that names an extension point,
 	// by the name it is declared under. Each file is its own read and parse,
 	// so the pass runs on rayon's pool and the constants are merged in sorted
@@ -112,29 +111,62 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 		})
 		.collect();
 
+	let mut Constants:HashMap<String, String> = HashMap::new();
+
 	for Each in Parts {
 		for (Name, Value) in Each? {
-			Collector.Constants.insert(Name, Value);
+			Constants.insert(Name, Value);
 		}
 	}
 
-	// Second pass: the call sites and the registrations.
-	for Each in &Files {
-		let Text = match std::fs::read_to_string(Each) {
-			Ok(Text) => Text,
+	let Shared = Arc::new(Constants);
 
-			Err(_) => continue,
-		};
+	// Second pass: the call sites and the registrations. Each file gets its
+	// own collector over the shared constants; the per-file results are
+	// merged below in sorted file order, so pending registrations and call
+	// argument lists keep the order the sequential pass produced.
+	let Parts:Vec<Collector> = Files
+		.par_iter()
+		.map(|Each| {
+			let mut Local = Collector {
+				Constants:Arc::clone(&Shared),
+				..Collector::default()
+			};
 
-		let Allocator = Allocator::default();
+			let Text = match std::fs::read_to_string(Each) {
+				Ok(Text) => Text,
 
-		let Parsed = Parser::new(&Allocator, &Text, SourceType::ts()).parse();
+				Err(_) => return Local,
+			};
 
-		if Parsed.diagnostics.has_errors() {
-			continue;
+			let Allocator = Allocator::default();
+
+			let Parsed =
+				Parser::new(&Allocator, &Text, SourceType::ts()).parse();
+
+			if Parsed.diagnostics.has_errors() {
+				return Local;
+			}
+
+			Local.visit_program(&Parsed.program);
+
+			Local
+		})
+		.collect();
+
+	let mut Collector =
+		Collector { Constants:Arc::clone(&Shared), ..Collector::default() };
+
+	for Part in Parts {
+		Collector.Names.extend(Part.Names);
+
+		Collector.Unresolved += Part.Unresolved;
+
+		Collector.Pending.extend(Part.Pending);
+
+		for (Function, Calls) in Part.Calls {
+			Collector.Calls.entry(Function).or_default().extend(Calls);
 		}
-
-		Collector.visit_program(&Parsed.program);
 	}
 
 	Collector.Resolve();
@@ -305,7 +337,7 @@ struct Collector {
 	Unresolved:usize,
 
 	/// Extension point names by the constant they are declared under.
-	Constants:HashMap<String, String>,
+	Constants:Arc<HashMap<String, String>>,
 
 	/// The enclosing functions, innermost last: name and parameter names.
 	Stack:Vec<(Option<String>, Vec<String>)>,
