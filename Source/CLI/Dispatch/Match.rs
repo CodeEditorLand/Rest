@@ -56,6 +56,29 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 		};
 	}
 
+	if Matches.subcommand_matches("model").is_some() {
+		// A projection refresh reads the store and writes Model/*.md; no tree rebuild.
+		let Store = std::env::var("LAND_STORE")
+			.unwrap_or_else(|_| String::from("../../Target/Knowledge.redb"));
+
+		let ElementDir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+
+		let Revision = std::env::var("LAND_REVISION")
+			.unwrap_or_else(|_| String::from("working-tree"));
+
+		return match crate::Model::Emit(std::path::Path::new(&Store), ElementDir, &Revision) {
+			Ok(Paths) => {
+				for At in Paths {
+					println!("model	projected {}", At.display());
+				}
+
+				Ok(())
+			}
+
+			Err(Why) => Err(anyhow::anyhow!(Why)),
+		};
+	}
+
 	if Matches.subcommand_matches("server").is_some() {
 		let Outcome = crate::Server::Fn().await;
 

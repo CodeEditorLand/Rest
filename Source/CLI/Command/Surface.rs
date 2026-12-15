@@ -150,6 +150,9 @@ pub fn Fn() -> Command {
 			Command::new("reach")
 				.about("Report how much of the tree the entries reach"),
 		)
+		.subcommand(Command::new("model").about(
+			"Re-emit the Element's Model projections from the store (no tree rebuild)",
+		))
 		.subcommand(Command::new("server").about(
 			"Compile the VS Code server tree and place what it runs with",
 		))

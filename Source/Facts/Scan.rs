@@ -149,27 +149,14 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 	}
 
 	for One in &mut Services {
-		One.Dependents = References
-			.get(&One.Symbol)
-			.map(|Files| {
-				let Own = if Files.contains(&One.Module) { 1 } else { 0 };
-
-				Files.len().saturating_sub(Own)
-			})
-			.unwrap_or(0);
+		One.Dependents = Store::Reduce::Referrers(&References, &One.Symbol, &One.Module);
 	}
 
-	Services.sort_by(|A, B| (A.Id.clone(), A.Module.clone()).cmp(&(B.Id.clone(), B.Module.clone())));
+	let Services = Store::Reduce::By_Key(Services, |A| (A.Id.clone(), A.Module.clone()));
 
-	Services.dedup_by(|A, B| A.Id == B.Id && A.Module == B.Module);
+	let Channels = Store::Reduce::By_Key(Channels, |A| (A.Id.clone(), A.Module.clone()));
 
-	Channels.sort_by(|A, B| (A.Id.clone(), A.Module.clone()).cmp(&(B.Id.clone(), B.Module.clone())));
-
-	Channels.dedup_by(|A, B| A.Id == B.Id && A.Module == B.Module);
-
-	Schemas.sort_by(|A, B| A.Key().cmp(B.Key()));
-
-	Schemas.dedup_by(|A, B| A.Id == B.Id);
+	let Schemas = Store::Reduce::By_Key(Schemas, |A| A.Id.clone());
 
 	Ok(Outcome {
 		Services,
