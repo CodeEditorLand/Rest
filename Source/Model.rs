@@ -254,7 +254,7 @@ pub fn Emit(
 		),
 	];
 
-	Store::Requirement::Write(
+	Store::Requirement::Write_With(
 		Store,
 		&Requirements,
 		"rest:model",
