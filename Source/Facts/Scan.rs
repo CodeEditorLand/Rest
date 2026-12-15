@@ -38,6 +38,8 @@ pub struct Outcome {
 
 	pub Conditions:Vec<Store::Condition::Type>,
 
+	pub Commands:Vec<Store::Command::Type>,
+
 	pub Scanned:usize,
 
 	pub Skipped:usize,
@@ -56,6 +58,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 	let mut Proxies:Vec<Store::Proxy::Type> = Vec::new();
 
 	let mut Conditions:Vec<Store::Condition::Type> = Vec::new();
+
+	let mut Commands:Vec<Store::Command::Type> = Vec::new();
 
 	let mut References:HashMap<String, HashSet<String>> = HashMap::new();
 
@@ -174,6 +178,16 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 
 			Conditions.push(One);
 		}
+
+		for mut One in crate::Facts::Commands::From(&Text, &Parsed.program) {
+			One.Module = Relative.clone();
+
+			One.SourceSha256 = Some(Sha.clone());
+
+			One.Side = Side.clone();
+
+			Commands.push(One);
+		}
 	}
 
 	for One in &mut Services {
@@ -190,6 +204,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 
 	let Conditions = Store::Reduce::By_Key(Conditions, |A| A.Key());
 
+	let Commands = Store::Reduce::By_Key(Commands, |A| (A.Id.clone(), A.Module.clone()));
+
 	Ok(Outcome {
 		Services,
 
@@ -200,6 +216,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 		Proxies,
 
 		Conditions,
+
+		Commands,
 
 		Scanned,
 

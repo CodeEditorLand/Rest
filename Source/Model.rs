@@ -69,6 +69,30 @@ const Schemas_Plan: Store::Model::Plan = Store::Model::Plan {
 	],
 };
 
+const Commands_Plan: Store::Model::Plan = Store::Model::Plan {
+	Element:"Rest",
+
+	Title:"Commands",
+
+	Columns:&[
+		Store::Model::Column {
+			Header:"Id",
+
+			Template:"{Id}",
+		},
+		Store::Model::Column {
+			Header:"Side",
+
+			Template:"{Side}",
+		},
+		Store::Model::Column {
+			Header:"Module:Line",
+
+			Template:"{Module}:{Line}",
+		},
+	],
+};
+
 const Conditions_Plan: Store::Model::Plan = Store::Model::Plan {
 	Element:"Rest",
 
@@ -153,6 +177,13 @@ pub fn Schemas(Store:&Path, Revision:&str) -> Result<String, String> {
 	Ok(Store::Model::Table(&Schemas_Plan, Revision, &Rows))
 }
 
+/// The commands projection, as text.
+pub fn Commands(Store:&Path, Revision:&str) -> Result<String, String> {
+	let Rows = Values(&Store::Command::Read(Store)?)?;
+
+	Ok(Store::Model::Table(&Commands_Plan, Revision, &Rows))
+}
+
 /// The conditions projection, as text.
 pub fn Conditions(Store:&Path, Revision:&str) -> Result<String, String> {
 	let Rows = Values(&Store::Condition::Read(Store)?)?;
@@ -204,6 +235,10 @@ pub fn Emit(
 
 	Out.push(Store::Model::Write(ElementDir, "Conditions.md", &Conditions)?);
 
+	let Commands = Commands(Store, Revision)?;
+
+	Out.push(Store::Model::Write(ElementDir, "Commands.md", &Commands)?);
+
 	// The plans generated these factors; they also generate what must hold of
 	// them.
 	let Requirements = vec![
@@ -247,6 +282,14 @@ pub fn Emit(
 			Revision,
 			&Conditions,
 		),
+		Store::Model::Check(
+			"Rest",
+			"Commands",
+			"Commands.md",
+			ElementDir,
+			Revision,
+			&Commands,
+		),
 	];
 
 	Store::Requirement::Write(
@@ -267,12 +310,13 @@ pub fn Emit(
 
 	// The journal entry for this run: what ran, on which revision, with every output.
 	let Output = format!(
-		"Services.md={};Channels.md={};Schemas.md={};Proxies.md={};Conditions.md={};Requirements.md={}",
+		"Services.md={};Channels.md={};Schemas.md={};Proxies.md={};Conditions.md={};Commands.md={};Requirements.md={}",
 		Store::Model::Digest_Of(&Services),
 		Store::Model::Digest_Of(&Channels),
 		Store::Model::Digest_Of(&Schemas),
 		Store::Model::Digest_Of(&Proxies),
 		Store::Model::Digest_Of(&Conditions),
+		Store::Model::Digest_Of(&Commands),
 		Store::Model::Digest_Of(&Requirements_Text),
 	);
 

@@ -34,6 +34,9 @@ pub mod Proxies;
 /// The host-condition sites the upstream source asks about.
 pub mod Conditions;
 
+/// The commands the upstream source registers.
+pub mod Commands;
+
 /// The declarations the upstream source makes (interfaces, types, classes, enums).
 pub mod Schemas;
 

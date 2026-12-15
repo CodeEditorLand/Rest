@@ -200,6 +200,22 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						Err(Why) => eprintln!("not written: {Why}"),
 					}
 
+					match Store::Command::Write(
+						std::path::Path::new(&Store),
+						&Outcome.Commands,
+						Outcome.Scanned,
+						Outcome.Skipped,
+						"rest:oxc:registerCommand",
+						"commands",
+					) {
+						Ok(Count) => println!(
+							"commands\t{Count} record(s) written ({} scanned, {} skipped)",
+							Outcome.Scanned, Outcome.Skipped
+						),
+
+						Err(Why) => eprintln!("not written: {Why}"),
+					}
+
 					match Store::Condition::Write(
 						std::path::Path::new(&Store),
 						&Outcome.Conditions,
