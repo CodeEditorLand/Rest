@@ -38,6 +38,10 @@ struct Package {
 fn main() {
 	println!("cargo:rerun-if-changed=Cargo.toml");
 
+	// A `Facts::*!` expansion reads the store at compile time; without this trigger
+	// a re-derived fact would leave a stale expansion cached.
+	println!("cargo:rerun-if-changed=../../Target/Knowledge.redb");
+
 	println!(
 		"cargo:rustc-env=CARGO_PKG_VERSION={}",
 		toml::from_str::<Manifest>(
