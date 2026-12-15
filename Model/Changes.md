@@ -3,7 +3,7 @@
 # Rest - Changes
 
 revision: `working-tree`
-digest: `d72daea691a193c14f78ebc4cf0e08b7e53cf652615c7193cbc3acba2f81b6f2`
+digest: `ddd77395b4d80b259aff3ab37b7a40ecb6c6544f713b0f6adcb82990db351cb3`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
@@ -14,11 +14,14 @@ digest: `d72daea691a193c14f78ebc4cf0e08b7e53cf652615c7193cbc3acba2f81b6f2`
 | 1e451ce40027 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 2c5ab7920474 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 4286261891b1 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| 68242f0993b7 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 6f0e076fc422 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 8e8313591e54 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| a00344165a60 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | a2f300fffd06 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | a43357f88e9a | Element/Rest/Model/Changes.md | SPIKE-PerElementChanges slice 2: Model::Schemas + Model::Conditions renderers and recipes; store project Rest succeeds; Rest/Model/Changes.md rendered (22 rows) | landed | cargo test -p Store --test Model && cargo test -p Build |
 | ae2b879d17a2 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| b1d98b969ee0 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | c671ccfc363b | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | cbbe5c3b09de | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | d14f97dd29a6 | Element/Rest/Model/Changes.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
@@ -33,6 +36,8 @@ digest: `d72daea691a193c14f78ebc4cf0e08b7e53cf652615c7193cbc3acba2f81b6f2`
 | 2e572669bb60 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 34720f2636b4 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 347cbbb05f25 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| 3edc9869a037 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| 55557a224d56 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 8cba2715666d | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 9e2283722547 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | a90cd967a255 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
@@ -41,6 +46,7 @@ digest: `d72daea691a193c14f78ebc4cf0e08b7e53cf652615c7193cbc3acba2f81b6f2`
 | bfcf2089fbd6 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | c249f5da8483 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | c2eb689d6dba | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
+| cadd3eea2172 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | cdeb15e97f92 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | fc5dbfbc52d7 | Element/Rest/Model/Receipts.md | condense all: projections regenerated from the store | landed | Store::Model::Gate |
 | 81a312eb1e2d | Element/Rest/Model/Schemas.md | SPIKE-PerElementChanges slice 2: Model::Schemas + Model::Conditions renderers and recipes; store project Rest succeeds; Rest/Model/Changes.md rendered (22 rows) | landed | cargo test -p Store --test Model && cargo test -p Build |
@@ -63,5 +69,6 @@ digest: `d72daea691a193c14f78ebc4cf0e08b7e53cf652615c7193cbc3acba2f81b6f2`
 | 204bdea3499f | Element/Rest/Source/Facts/Services.rs | G-LANDED: service collector From(program) | landed | cargo test -p Rest --test Model |
 | 17edbe6a527e | Element/Rest/Source/Facts/StateFamilies.rs | SPIKE-StateFamily slice 2: Rest facts scanner (StateFamilies 296, Events 5164) + Rest facts verb; Keys: Summary mode (StateFamily/Event 1 key each); ingest landed | landed | cargo test -p Store --test Model && cargo test -p Build |
 | 7f6b2af824e2 | Element/Rest/Source/Model.rs | G-LANDED: Model projections incl. Proxies/Conditions + receipt Output list | landed | cargo test -p Rest --test Model |
+| ba3ad2d4d775 | Element/Rest/Source/Model.rs | SPIKE-FactFamilies slice 10: Receipt converted to Family! (Projection receipts, Append upsert, Validate rule/revision, Write_With keeps Derivation/Projection metadata); 3 callers updated | landed | cargo test -p Store --test Model && cargo test -p Build |
 | bceb4eb6b993 | Element/Rest/Source/Model.rs | SPIKE-FactFamilies slice 6: Family! Scope_By (replace only incoming scopes), Requirement converted to Family! with Write_With (Derivation/Projection metadata); 3 callers updated | landed | cargo test -p Store --test Model && cargo test -p Build |
 | a8d49f22acd2 | Element/Rest/Test/Model.rs | G-LANDED: gates all Rest projections + requirements + receipt | landed | cargo test -p Rest --test Model |

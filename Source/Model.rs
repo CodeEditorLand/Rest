@@ -286,7 +286,7 @@ pub fn Emit(
 
 	let Run = Receipt(Revision, &Output);
 
-	Store::Receipt::Write(Store, &[Run.clone()], "rest:model", "receipts")?;
+	Store::Receipt::Write_With(Store, &[Run.clone()], "rest:model", "receipts")?;
 
 	Out.push(Store::Model::Write(
 		ElementDir,
