@@ -99,20 +99,45 @@ pub fn Channels(Store:&Path, Revision:&str) -> Result<String, String> {
 	Ok(::Model::Table(&Channels_Plan, Revision, &Rows))
 }
 
-/// Render and write `Model/Services.md` and `Model/Channels.md` beside Rest's source.
+/// Render and write `Model/Services.md`, `Model/Channels.md`, `Model/Requirements.md`
+/// beside Rest's source, and record the requirements the plans generated.
 pub fn Emit(Store:&Path, ElementDir:&Path, Revision:&str) -> Result<Vec<PathBuf>, String> {
 	let mut Out = Vec::new();
 
-	Out.push(::Model::Write(
-		ElementDir,
-		"Services.md",
-		&Services(Store, Revision)?,
-	)?);
+	let Services = Services(Store, Revision)?;
+
+	Out.push(::Model::Write(ElementDir, "Services.md", &Services)?);
+
+	let Channels = Channels(Store, Revision)?;
+
+	Out.push(::Model::Write(ElementDir, "Channels.md", &Channels)?);
+
+	// The plans generated these factors; they also generate what must hold of them.
+	let Requirements = vec![
+		::Model::Check(
+			"Rest",
+			"Services",
+			"Services.md",
+			ElementDir,
+			Revision,
+			&Services,
+		),
+		::Model::Check(
+			"Rest",
+			"Channels",
+			"Channels.md",
+			ElementDir,
+			Revision,
+			&Channels,
+		),
+	];
+
+	Store::Requirement::Write(Store, &Requirements, "rest:model", "requirements")?;
 
 	Out.push(::Model::Write(
 		ElementDir,
-		"Channels.md",
-		&Channels(Store, Revision)?,
+		"Requirements.md",
+		&::Model::Requirements("Rest", Revision, &Requirements),
 	)?);
 
 	Ok(Out)
