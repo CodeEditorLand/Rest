@@ -13,36 +13,26 @@ fn the_committed_services_projection_is_current() {
 		return;
 	}
 
-	let Services =
-		Library::Model::Services(&Store, "working-tree").expect("renders");
+	let Services = Library::Model::Services(&Store, "working-tree").expect("renders");
 
 	Store::Model::Gate(ElementDir, "Services.md", &Services)
 		.expect("the committed projection is current");
 
-	let Channels =
-		Library::Model::Channels(&Store, "working-tree").expect("renders");
+	let Channels = Library::Model::Channels(&Store, "working-tree").expect("renders");
 
 	Store::Model::Gate(ElementDir, "Channels.md", &Channels)
 		.expect("the committed projection is current");
 
+	let Schemas = Library::Model::Schemas(&Store, "working-tree").expect("renders");
+
+	Store::Model::Gate(ElementDir, "Schemas.md", &Schemas)
+		.expect("the committed projection is current");
+
 	// The requirements the plans generated for those projections, re-derived.
 	let Requirements = vec![
-		Store::Model::Check(
-			"Rest",
-			"Services",
-			"Services.md",
-			ElementDir,
-			"working-tree",
-			&Services,
-		),
-		Store::Model::Check(
-			"Rest",
-			"Channels",
-			"Channels.md",
-			ElementDir,
-			"working-tree",
-			&Channels,
-		),
+		Store::Model::Check("Rest", "Services", "Services.md", ElementDir, "working-tree", &Services),
+		Store::Model::Check("Rest", "Channels", "Channels.md", ElementDir, "working-tree", &Channels),
+		Store::Model::Check("Rest", "Schemas", "Schemas.md", ElementDir, "working-tree", &Schemas),
 	];
 
 	for Each in &Requirements {
@@ -53,8 +43,7 @@ fn the_committed_services_projection_is_current() {
 		);
 	}
 
-	let Requirements_Text =
-		Store::Model::Requirements("Rest", "working-tree", &Requirements);
+	let Requirements_Text = Store::Model::Requirements("Rest", "working-tree", &Requirements);
 
 	Store::Model::Gate(ElementDir, "Requirements.md", &Requirements_Text)
 		.expect("the committed requirements projection is current");
