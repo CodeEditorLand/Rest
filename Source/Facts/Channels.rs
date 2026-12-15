@@ -2,22 +2,24 @@
 //!
 //! ## What this is
 //!
-//! Every `registerChannel('id', handler)` call in the pinned upstream source: the
-//! channel id, the handler expression (evidence), the service interface the handler is
-//! built from when the text names one, the module, line, file digest and side.
+//! Every `registerChannel('id', handler)` call in the pinned upstream source:
+//! the channel id, the handler expression (evidence), the service interface the
+//! handler is built from when the text names one, the module, line, file digest
+//! and side.
 //!
 //! ## Why it exists
 //!
-//! The IPC component needs the map of channels VSCode registers. Today that map is
-//! hand-written in the bridge; this derivation reads it from the source through OXC and
-//! writes it into redb.
+//! The IPC component needs the map of channels VSCode registers. Today that map
+//! is hand-written in the bridge; this derivation reads it from the source
+//! through OXC and writes it into redb.
 //!
 //! ## What it refuses
 //!
 //! - A file that does not parse: counted as skipped, never guessed at.
-//! - A test fixture: channels registered only in tests are not part of the product.
-//! - A `registerChannel` call whose first argument is not a string literal: not a
-//!   declared channel id.
+//! - A test fixture: channels registered only in tests are not part of the
+//!   product.
+//! - A `registerChannel` call whose first argument is not a string literal: not
+//!   a declared channel id.
 
 use std::path::Path;
 
@@ -81,7 +83,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 				Skipped += 1;
 
 				continue;
-			}
+			},
 		};
 
 		let Sha = match Store::Publish::Digest(Path) {
@@ -91,7 +93,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 				Skipped += 1;
 
 				continue;
-			}
+			},
 		};
 
 		let Allocator = Allocator::default();
@@ -108,11 +110,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 
 		Scanned += 1;
 
-		let mut Collector = Collector {
-			Text:&Text,
-
-			Out:Vec::new(),
-		};
+		let mut Collector = Collector { Text:&Text, Out:Vec::new() };
 
 		Collector.visit_program(&Parsed.program);
 
@@ -127,17 +125,13 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 		}
 	}
 
-	Found.sort_by(|A, B| (A.Id.clone(), A.Module.clone()).cmp(&(B.Id.clone(), B.Module.clone())));
+	Found.sort_by(|A, B| {
+		(A.Id.clone(), A.Module.clone()).cmp(&(B.Id.clone(), B.Module.clone()))
+	});
 
 	Found.dedup_by(|A, B| A.Id == B.Id && A.Module == B.Module);
 
-	Ok(Outcome {
-		Channels:Found,
-
-		Scanned,
-
-		Skipped,
-	})
+	Ok(Outcome { Channels:Found, Scanned, Skipped })
 }
 
 /// Collects `registerChannel('id', handler)` calls from anywhere in a module.
@@ -151,7 +145,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if let Expression::StaticMemberExpression(Member) = &It.callee {
 			if Member.property.name == "registerChannel" {
-				if let Some(Argument::StringLiteral(First)) = It.arguments.first() {
+				if let Some(Argument::StringLiteral(First)) =
+					It.arguments.first()
+				{
 					if let Some(Id) = First.value.as_str() {
 						let Target = It
 							.arguments
@@ -159,9 +155,11 @@ impl<'a> Visit<'a> for Collector<'a> {
 							.map(|Arg| {
 								let Span = Arg.span();
 
-								let Start = (Span.start as usize).min(self.Text.len());
+								let Start =
+									(Span.start as usize).min(self.Text.len());
 
-								let End = (Span.end as usize).min(self.Text.len());
+								let End =
+									(Span.end as usize).min(self.Text.len());
 
 								self.Text[Start..End]
 									.split_whitespace()
@@ -172,7 +170,8 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 						let Service = First_Service(&Target);
 
-						let Start = (It.span.start as usize).min(self.Text.len());
+						let Start =
+							(It.span.start as usize).min(self.Text.len());
 
 						let Line = self.Text[..Start]
 							.bytes()
@@ -206,9 +205,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 	}
 }
 
-/// The first identifier that looks like a service interface (`I[A-Z]...`) in the handler
-/// text, or empty. A heuristic over the evidence text - the text is stored, so a reader
-/// can re-check the guess.
+/// The first identifier that looks like a service interface (`I[A-Z]...`) in
+/// the handler text, or empty. A heuristic over the evidence text - the text is
+/// stored, so a reader can re-check the guess.
 fn First_Service(Target:&str) -> String {
 	let Chars:Vec<char> = Target.chars().collect();
 
@@ -217,7 +216,8 @@ fn First_Service(Target:&str) -> String {
 	while I < Chars.len() {
 		let C = Chars[I];
 
-		let Boundary = I == 0 || !(Chars[I - 1].is_alphanumeric() || Chars[I - 1] == '_');
+		let Boundary =
+			I == 0 || !(Chars[I - 1].is_alphanumeric() || Chars[I - 1] == '_');
 
 		if C == 'I'
 			&& Boundary
@@ -226,7 +226,9 @@ fn First_Service(Target:&str) -> String {
 		{
 			let mut J = I + 1;
 
-			while J < Chars.len() && (Chars[J].is_alphanumeric() || Chars[J] == '_') {
+			while J < Chars.len()
+				&& (Chars[J].is_alphanumeric() || Chars[J] == '_')
+			{
 				J += 1;
 			}
 

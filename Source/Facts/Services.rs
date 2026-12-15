@@ -2,36 +2,44 @@
 //!
 //! ## What this is
 //!
-//! Every `createDecorator<T>('id')` binding in the pinned upstream source: the id the
-//! instantiation service resolves by, the symbol that declares it, the module, the
-//! line and the file digest - plus the two model fields that make it more than a parse
-//! result: the side the module belongs to and how many modules reference the symbol.
+//! Every `createDecorator<T>('id')` binding in the pinned upstream source: the
+//! id the instantiation service resolves by, the symbol that declares it, the
+//! module, the line and the file digest - plus the two model fields that make
+//! it more than a parse result: the side the module belongs to and how many
+//! modules reference the symbol.
 //!
 //! ## Why it exists
 //!
-//! Mountain and Maintain need VSCode's service ids as data. Hand-written lists are a
-//! second declaration of something the source already states, and a text scan cannot
-//! tell a real declaration from a comment or a string. OXC answers from the AST, and
-//! the answer goes into redb - not into a JSON file that is one `rm` away from gone.
+//! Mountain and Maintain need VSCode's service ids as data. Hand-written lists
+//! are a second declaration of something the source already states, and a text
+//! scan cannot tell a real declaration from a comment or a string. OXC answers
+//! from the AST, and the answer goes into redb - not into a JSON file that is
+//! one `rm` away from gone.
 //!
-//! The record carries evidence (module, line, file digest) and model (side, dependents)
-//! together; `Scanned` and `Skipped` are the coverage of the derivation, so a reader
-//! knows how much of the tree the claim rests on.
+//! The record carries evidence (module, line, file digest) and model (side,
+//! dependents) together; `Scanned` and `Skipped` are the coverage of the
+//! derivation, so a reader knows how much of the tree the claim rests on.
 //!
 //! ## What it refuses
 //!
 //! - A file that does not parse: counted as skipped, never guessed at.
-//! - A test fixture: `createDecorator('A')` in a test is not part of the product's
-//!   service surface.
-//! - A `createDecorator` call whose first argument is not a string literal: not a
-//!   declared service id.
+//! - A test fixture: `createDecorator('A')` in a test is not part of the
+//!   product's service surface.
+//! - A `createDecorator` call whose first argument is not a string literal: not
+//!   a declared service id.
 
-use std::collections::{HashMap, HashSet};
-use std::path::Path;
+use std::{
+	collections::{HashMap, HashSet},
+	path::Path,
+};
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-	Argument, BindingPattern, Expression, IdentifierReference, VariableDeclarator,
+	Argument,
+	BindingPattern,
+	Expression,
+	IdentifierReference,
+	VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
@@ -54,8 +62,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 
 	let mut Declared:Vec<(String, String, String, u32, String)> = Vec::new();
 
-	// One set of referencing files per identifier name: the substitution cost of a
-	// service is how many modules name its symbol.
+	// One set of referencing files per identifier name: the substitution cost
+	// of a service is how many modules name its symbol.
 	let mut References:HashMap<String, HashSet<String>> = HashMap::new();
 
 	let mut Scanned = 0usize;
@@ -85,7 +93,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 			.unwrap_or_default();
 
 		// Test fixtures declare decorators too (`createDecorator('A')`), and a
-		// service id that only a test uses is not part of the product's surface.
+		// service id that only a test uses is not part of the product's
+		// surface.
 		if Relative.contains("/test/") || Relative.starts_with("test/") {
 			continue;
 		}
@@ -97,7 +106,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 				Skipped += 1;
 
 				continue;
-			}
+			},
 		};
 
 		let Sha = match Store::Publish::Digest(Path) {
@@ -107,7 +116,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 				Skipped += 1;
 
 				continue;
-			}
+			},
 		};
 
 		let Allocator = Allocator::default();
@@ -124,13 +133,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 
 		Scanned += 1;
 
-		let mut Collector = Collector {
-			Text:&Text,
-
-			Services:Vec::new(),
-
-			Names:HashSet::new(),
-		};
+		let mut Collector =
+			Collector { Text:&Text, Services:Vec::new(), Names:HashSet::new() };
 
 		Collector.visit_program(&Parsed.program);
 
@@ -139,10 +143,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 		}
 
 		for Name in Collector.Names {
-			References
-				.entry(Name)
-				.or_default()
-				.insert(Relative.clone());
+			References.entry(Name).or_default().insert(Relative.clone());
 		}
 	}
 
@@ -190,24 +191,20 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 		})
 		.collect();
 
-	Services.sort_by(|A, B| (A.Id.clone(), A.Module.clone()).cmp(&(B.Id.clone(), B.Module.clone())));
+	Services.sort_by(|A, B| {
+		(A.Id.clone(), A.Module.clone()).cmp(&(B.Id.clone(), B.Module.clone()))
+	});
 
 	Services.dedup_by(|A, B| A.Id == B.Id && A.Module == B.Module);
 
-	Ok(Outcome {
-		Services,
-
-		Scanned,
-
-		Skipped,
-	})
+	Ok(Outcome { Services, Scanned, Skipped })
 }
 
 /// Which side a module belongs to, by VSCode's own directory convention.
 ///
-/// A convention, not a proof: a module under `/browser/` is browser-side, one under
-/// `/node/` is node-side, one under `/common/` runs on both; anything else is
-/// `unknown` and is reported as such rather than defaulted.
+/// A convention, not a proof: a module under `/browser/` is browser-side, one
+/// under `/node/` is node-side, one under `/common/` runs on both; anything
+/// else is `unknown` and is reported as such rather than defaulted.
 pub(crate) fn Side_Of(Module:&str) -> String {
 	if Module.contains("/browser/") {
 		String::from("browser")
@@ -220,7 +217,8 @@ pub(crate) fn Side_Of(Module:&str) -> String {
 	}
 }
 
-/// Collects `createDecorator('...')` bindings and referenced identifiers in one walk.
+/// Collects `createDecorator('...')` bindings and referenced identifiers in one
+/// walk.
 struct Collector<'a> {
 	Text:&'a str,
 
@@ -234,22 +232,26 @@ impl<'a> Visit<'a> for Collector<'a> {
 		if let Some(Expression::CallExpression(Call)) = &It.init {
 			if let Expression::Identifier(Callee) = &Call.callee {
 				if Callee.name == "createDecorator" {
-					if let Some(Argument::StringLiteral(First)) = Call.arguments.first() {
+					if let Some(Argument::StringLiteral(First)) =
+						Call.arguments.first()
+					{
 						if let Some(Id) = First.value.as_str() {
 							let Symbol = match &It.id {
 								BindingPattern::BindingIdentifier(One) => {
 									One.name.to_string()
-								}
+								},
 
 								_ => String::new(),
 							};
 
-							let Start = (It.span.start as usize).min(self.Text.len());
+							let Start =
+								(It.span.start as usize).min(self.Text.len());
 
 							let Line = self.Text[..Start]
 								.bytes()
 								.filter(|Each| *Each == b'\n')
-								.count() as u32
+								.count()
+								as u32
 								+ 1;
 
 							self.Services.push((Id.to_string(), Symbol, Line));

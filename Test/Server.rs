@@ -1,9 +1,9 @@
 //! What the build's swap must preserve when it succeeds or is interrupted.
 //!
-//! The tree on disk is what a consumer runs, and the store's record describes the
-//! tree the last complete build produced. These assertions keep the swap honest: a
-//! successful build replaces the tree, and an interrupted one leaves the previous
-//! tree recoverable rather than half-written.
+//! The tree on disk is what a consumer runs, and the store's record describes
+//! the tree the last complete build produced. These assertions keep the swap
+//! honest: a successful build replaces the tree, and an interrupted one leaves
+//! the previous tree recoverable rather than half-written.
 
 use std::path::{Path, PathBuf};
 
@@ -14,7 +14,8 @@ struct Fixture {
 
 impl Fixture {
 	fn New(Name:&str) -> Self {
-		let Root = std::env::temp_dir().join(format!("rest-server-{Name}-{}", std::process::id()));
+		let Root = std::env::temp_dir()
+			.join(format!("rest-server-{Name}-{}", std::process::id()));
 
 		let _ = std::fs::remove_dir_all(&Root);
 
@@ -29,9 +30,7 @@ impl Fixture {
 }
 
 impl Drop for Fixture {
-	fn drop(&mut self) {
-		let _ = std::fs::remove_dir_all(&self.Root);
-	}
+	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
 }
 
 /// Write one file, creating its parent directories.
@@ -95,8 +94,8 @@ fn an_interrupted_swap_keeps_the_previous_tree_and_recovers() {
 
 	let Previous = Fixture.At("tree.previous");
 
-	// The state a kill between the two renames leaves: the previous tree is under
-	// `Previous` and `Final` does not exist.
+	// The state a kill between the two renames leaves: the previous tree is
+	// under `Previous` and `Final` does not exist.
 	Write(&Path::new(&Previous).join("prev.txt"), "prev");
 
 	Library::Server::Recover(&Final, &Previous).expect("recovers");
@@ -105,7 +104,8 @@ fn an_interrupted_swap_keeps_the_previous_tree_and_recovers() {
 
 	assert!(!Path::new(&Previous).exists());
 
-	// Calling it again is a no-op: a live tree is never overwritten by an old one.
+	// Calling it again is a no-op: a live tree is never overwritten by an old
+	// one.
 	Write(&Path::new(&Final).join("live.txt"), "live");
 
 	Library::Server::Recover(&Final, &Previous).expect("no-op");

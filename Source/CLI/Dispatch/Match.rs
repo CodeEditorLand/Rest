@@ -59,21 +59,24 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 	if Matches.subcommand_matches("server").is_some() {
 		let Outcome = crate::Server::Fn().await;
 
-		// Say what was built, so the next Element's Notice can be satisfied. A failure
-		// here does not fail the build: the tree exists either way, and a missing record
-		// makes *consumers* refuse rather than making them proceed - the failure is
-		// fail-safe, which is why it is a warning and not an error.
+		// Say what was built, so the next Element's Notice can be satisfied. A
+		// failure here does not fail the build: the tree exists either way, and
+		// a missing record makes *consumers* refuse rather than making them
+		// proceed - the failure is fail-safe, which is why it is a warning and
+		// not an error.
 		if Outcome.is_ok() {
-			let Store = std::env::var("LAND_STORE")
-				.unwrap_or_else(|_| String::from("../../Target/Knowledge.redb"));
+			let Store = std::env::var("LAND_STORE").unwrap_or_else(|_| {
+				String::from("../../Target/Knowledge.redb")
+			});
 
 			// The variant this build produced; empty means "any" to a consumer.
 			let Variant = std::env::var("Product").unwrap_or_default();
 
-			// The address the build actually wrote to, from the layout that wrote it.
-			// A repo-relative guess resolved against this process's working directory
-			// (`Element/Output`) and named a path that does not exist - which the
-			// refusal caught rather than recording a phantom artefact.
+			// The address the build actually wrote to, from the layout that
+			// wrote it. A repo-relative guess resolved against this process's
+			// working directory (`Element/Output`) and named a path that does
+			// not exist - which the refusal caught rather than recording a
+			// phantom artefact.
 			let At = crate::Layout::Default::Fn().Target;
 
 			match Store::Publish::Fn(
@@ -83,23 +86,28 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 				&At,
 				&Variant,
 			) {
-				Ok(Published) => println!(
-					"published {} {} digest {}",
-					Published.Element, Published.Kind, Published.Digest
-				),
+				Ok(Published) => {
+					println!(
+						"published {} {} digest {}",
+						Published.Element, Published.Kind, Published.Digest
+					)
+				},
 
 				Err(Why) => eprintln!("not published: {Why}"),
 			}
 
-			// The derivation, written down: the same declaration the macro expanded into
-			// this crate, as a file a reader can diff and a consumer can verify.
+			// The derivation, written down: the same declaration the macro
+			// expanded into this crate, as a file a reader can diff and a
+			// consumer can verify.
 			let Text = Store::Derive::Notice("Rest", &[]);
 
 			match Text {
 				Ok(Text) => {
-					let At = std::path::Path::new(crate::Layout::Default::Projection)
-						.join("Notice")
-						.join("Rest.rs");
+					let At = std::path::Path::new(
+						crate::Layout::Default::Projection,
+					)
+					.join("Notice")
+					.join("Rest.rs");
 
 					match Store::Project::Fn(
 						std::path::Path::new(&Store),
@@ -108,31 +116,38 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						"Notice",
 						&Text,
 					) {
-						Ok(Projected) => println!(
-							"projected {} {} digest {}",
-							Projected.Element, Projected.Kind, Projected.Digest
-						),
+						Ok(Projected) => {
+							println!(
+								"projected {} {} digest {}",
+								Projected.Element,
+								Projected.Kind,
+								Projected.Digest
+							)
+						},
 
 						Err(Why) => eprintln!("not projected: {Why}"),
 					}
-				}
+				},
 
 				Err(Why) => eprintln!("not projected: {Why}"),
 			}
 
-			// The service identifiers VSCode declares, read from source by OXC and
-			// written into the store's Service table - facts live in redb, not in a
-			// JSON file.
+			// The service identifiers VSCode declares, read from source by OXC
+			// and written into the store's Service table - facts live in redb,
+			// not in a JSON file.
 			match crate::Facts::Services::Fn(&crate::Layout::Default::Fn()) {
 				Ok(Outcome) => {
-					// The earlier JSON projection named a file that no longer exists;
-					// remove the artefact so `Poll` does not verify a vanished path.
+					// The earlier JSON projection named a file that no longer
+					// exists; remove the artefact so `Poll` does not verify a
+					// vanished path.
 					if let Ok(true) = Store::Publish::Forget(
 						std::path::Path::new(&Store),
 						"Rest",
 						"Services",
 					) {
-						println!("forgot Rest Services (moved to the Service table)");
+						println!(
+							"forgot Rest Services (moved to the Service table)"
+						);
 					}
 
 					match Store::Service::Write(
@@ -143,38 +158,51 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						"rest:oxc:createDecorator",
 						"services",
 					) {
-						Ok(Count) => println!(
-							"services	{Count} record(s) written ({} scanned, {} skipped)",
-							Outcome.Scanned, Outcome.Skipped
-						),
-
-						Err(Why) => eprintln!("not written: {Why}"),
-					}
-
-					// The IPC channels VSCode registers: the map the bridge needs.
-					match crate::Facts::Channels::Fn(&crate::Layout::Default::Fn()) {
-						Ok(Outcome) => match Store::Channel::Write(
-							std::path::Path::new(&Store),
-							&Outcome.Channels,
-							Outcome.Scanned,
-							Outcome.Skipped,
-							"rest:oxc:registerChannel",
-							"channels",
-						) {
-							Ok(Count) => println!(
-								"channels	{Count} record(s) written ({} scanned, {} skipped)",
+						Ok(Count) => {
+							println!(
+								"services	{Count} record(s) written ({} \
+								 scanned, {} skipped)",
 								Outcome.Scanned, Outcome.Skipped
-							),
-
-							Err(Why) => eprintln!("not written: {Why}"),
+							)
 						},
 
 						Err(Why) => eprintln!("not written: {Why}"),
 					}
 
-					// Rest's own model projection: how the facts were derived, written in
-					// the shared Model template's shape for git review.
-					let ElementDir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+					// The IPC channels VSCode registers: the map the bridge
+					// needs.
+					match crate::Facts::Channels::Fn(
+						&crate::Layout::Default::Fn(),
+					) {
+						Ok(Outcome) => {
+							match Store::Channel::Write(
+								std::path::Path::new(&Store),
+								&Outcome.Channels,
+								Outcome.Scanned,
+								Outcome.Skipped,
+								"rest:oxc:registerChannel",
+								"channels",
+							) {
+								Ok(Count) => {
+									println!(
+										"channels	{Count} record(s) written \
+										 ({} scanned, {} skipped)",
+										Outcome.Scanned, Outcome.Skipped
+									)
+								},
+
+								Err(Why) => eprintln!("not written: {Why}"),
+							}
+						},
+
+						Err(Why) => eprintln!("not written: {Why}"),
+					}
+
+					// Rest's own model projection: how the facts were derived,
+					// written in the shared Model template's shape for git
+					// review.
+					let ElementDir =
+						std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 					let Revision = std::env::var("LAND_REVISION")
 						.unwrap_or_else(|_| String::from("working-tree"));
@@ -188,11 +216,11 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 							for At in Paths {
 								println!("model	projected {}", At.display());
 							}
-						}
+						},
 
 						Err(Why) => eprintln!("not projected: {Why}"),
 					}
-				}
+				},
 
 				Err(Why) => eprintln!("not written: {Why}"),
 			}

@@ -95,9 +95,10 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// `Previous` and nothing at `Final`: put it back before starting.
 	Recover(Final, Previous)?;
 
-	// Every build starts from a clean staging root. When `Clean` is off the previous
-	// tree is copied in first, so an additive build keeps what earlier runs left -
-	// the same meaning the gate always had, without touching the live tree.
+	// Every build starts from a clean staging root. When `Clean` is off the
+	// previous tree is copied in first, so an additive build keeps what earlier
+	// runs left - the same meaning the gate always had, without touching the
+	// live tree.
 	if std::path::Path::new(Staging).exists() {
 		std::fs::remove_dir_all(Staging)?;
 	}
@@ -106,12 +107,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 		Copy_Tree(std::path::Path::new(Final), std::path::Path::new(Staging))?;
 	}
 
-	// All phases write to the staging root; nothing touches `Final` until the swap.
-	let Paths = Layout::Struct {
-		Target:Staging,
-
-		..Paths
-	};
+	// All phases write to the staging root; nothing touches `Final` until the
+	// swap.
+	let Paths = Layout::Struct { Target:Staging, ..Paths };
 
 	let Options = Configuration::Compile::Struct::Fn(
 		vec![vec![crate::Join!(Paths.Dependency, Paths.Source)]],
@@ -228,25 +226,29 @@ fn Copy_Tree(From:&std::path::Path, To:&std::path::Path) -> anyhow::Result<()> {
 	Ok(())
 }
 
-/// Put the previous tree back when a swap was interrupted between its two renames.
+/// Put the previous tree back when a swap was interrupted between its two
+/// renames.
 ///
-/// A no-op when `Final` exists or `Previous` does not, so it is safe to call at the
-/// start of every build.
+/// A no-op when `Final` exists or `Previous` does not, so it is safe to call at
+/// the start of every build.
 pub fn Recover(Final:&str, Previous:&str) -> anyhow::Result<()> {
-	if !std::path::Path::new(Final).exists() && std::path::Path::new(Previous).exists() {
+	if !std::path::Path::new(Final).exists()
+		&& std::path::Path::new(Previous).exists()
+	{
 		std::fs::rename(Previous, Final)?;
 	}
 
 	Ok(())
 }
 
-/// Swap the staging tree into place, keeping the previous tree until the swap wins.
+/// Swap the staging tree into place, keeping the previous tree until the swap
+/// wins.
 ///
 /// Rename is the only atomic operation the filesystem offers, and a non-empty
 /// directory cannot be replaced in one call: the previous tree moves aside, the
-/// staging tree takes its place, and the previous tree is removed only after that
-/// succeeds. A kill between the two renames is recovered at the start of the next
-/// build (see `Recover`).
+/// staging tree takes its place, and the previous tree is removed only after
+/// that succeeds. A kill between the two renames is recovered at the start of
+/// the next build (see `Recover`).
 pub fn Swap(Final:&str, Staging:&str, Previous:&str) -> anyhow::Result<()> {
 	if std::path::Path::new(Previous).exists() {
 		std::fs::remove_dir_all(Previous)?;
@@ -265,7 +267,7 @@ pub fn Swap(Final:&str, Staging:&str, Previous:&str) -> anyhow::Result<()> {
 			}
 
 			Ok(())
-		}
+		},
 
 		Err(Why) => {
 			if Had {
@@ -273,7 +275,7 @@ pub fn Swap(Final:&str, Staging:&str, Previous:&str) -> anyhow::Result<()> {
 			}
 
 			Err(Why.into())
-		}
+		},
 	}
 }
 

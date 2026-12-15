@@ -1,8 +1,8 @@
 //! What Rest announces, and what it answers when it polls the store.
 //!
-//! The macro is only real once it is *expanded*: these assertions read the generated
-//! constants and call the generated `Poll`, so a change to the macro that breaks its
-//! shape fails here rather than in an Element's build.
+//! The macro is only real once it is *expanded*: these assertions read the
+//! generated constants and call the generated `Poll`, so a change to the macro
+//! that breaks its shape fails here rather than in an Element's build.
 
 use std::path::{Path, PathBuf};
 
@@ -25,10 +25,12 @@ fn rest_announces_itself_and_needs_nothing() {
 
 #[test]
 fn an_absent_store_is_refused_not_answered() {
-	let Fault = Library::Notice::Poll(Path::new("/definitely/not/a/store.redb")).unwrap_err();
+	let Fault =
+		Library::Notice::Poll(Path::new("/definitely/not/a/store.redb"))
+			.unwrap_err();
 
-	// "No store" and "no artefacts" are different answers, and only one of them means
-	// the Element may proceed.
+	// "No store" and "no artefacts" are different answers, and only one of them
+	// means the Element may proceed.
 	assert!(
 		Fault.contains("store absent"),
 		"expected a refusal naming the store, got: {Fault}"
@@ -40,8 +42,8 @@ fn a_real_store_is_polled() {
 	let At = Store();
 
 	if !At.is_file() {
-		// No store has been written in this checkout; the refusal above is the whole
-		// contract that can be checked without one.
+		// No store has been written in this checkout; the refusal above is the
+		// whole contract that can be checked without one.
 		return;
 	}
 
