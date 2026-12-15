@@ -22,6 +22,7 @@ serde_json = { workspace = true }
 
 Store = { path = "../../Shared/Store" }
 StoreNotice = { path = "../../Shared/StoreNotice" }
+REPL = { path = "../../Shared/REPL" }
 
 oxc_allocator = { workspace = true }
 oxc_parser = { workspace = true }

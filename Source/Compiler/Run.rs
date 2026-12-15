@@ -142,6 +142,8 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 ) -> Result<(), Failure::Enum> {
 	let _ = tracing_subscriber::fmt::try_init();
 
+	let Telemetry_Start = REPL::Telemetry::Timestamp();
+
 	// The wall clock for the whole call. A single `Time elapsed` varied 7x
 	// between runs of identical input, and the per-file sum cannot explain
 	// it, so each phase reports its own span and the remainder is visible
@@ -215,6 +217,8 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 	}
 
 	let Walked = WalkStarted.elapsed();
+
+	let FileCount = Files.len();
 
 	println!("Found {} files in {}", Files.len(), Roots.join(", "));
 
@@ -356,6 +360,55 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 	println!("Lock wait: {:?}", Totals.Waiting);
 
 	println!("Wall: {:?}\n", Started.elapsed());
+
+	let FailedCount = Failed.len();
+
+	let FilesAttr = FileCount.to_string();
+
+	let FailedAttr = FailedCount.to_string();
+
+	let ErrorText = match FailedCount {
+		0 => None,
+
+		_ => Some(format!("{} file(s) failed", FailedCount)),
+	};
+
+	let Summary = match ErrorText.as_deref() {
+		Some(Why) => format!("rest.compile {} files, {}", FileCount, Why),
+
+		None => format!("rest.compile {} files, 0 failed", FileCount),
+	};
+
+	REPL::Telemetry::Span(
+		"rest.compile",
+		"rest",
+		Telemetry_Start,
+		REPL::Telemetry::Timestamp(),
+		&[
+			("rest.files", FilesAttr.as_str()),
+			("rest.failed", FailedAttr.as_str()),
+			("rest.parallel", match Parallel {
+				true => "true",
+
+				false => "false",
+			}),
+		],
+		ErrorText.as_deref(),
+	);
+
+	REPL::Telemetry::Log(
+		&Summary,
+		"rest",
+		match FailedCount {
+			0 => "info",
+
+			_ => "error",
+		},
+		&[
+			("rest.files", FilesAttr.as_str()),
+			("rest.failed", FailedAttr.as_str()),
+		],
+	);
 
 	match Failed.is_empty() {
 		true => Ok(()),
