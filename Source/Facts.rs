@@ -31,6 +31,9 @@ pub mod Scan;
 /// The extension-host RPC proxies the upstream source declares.
 pub mod Proxies;
 
+/// The host-condition sites the upstream source asks about.
+pub mod Conditions;
+
 /// The declarations the upstream source makes (interfaces, types, classes, enums).
 pub mod Schemas;
 
