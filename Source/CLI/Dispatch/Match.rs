@@ -119,6 +119,33 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 
 				Err(Why) => eprintln!("not projected: {Why}"),
 			}
+
+			// The service identifiers VSCode declares, read from source by OXC: a fact
+			// about the product that a consumer reads rather than hand-writes.
+			match crate::Facts::Services::Fn(&crate::Layout::Default::Fn()) {
+				Ok(Text) => {
+					let At = std::path::Path::new(crate::Layout::Default::Projection)
+						.join("Facts")
+						.join("Services.json");
+
+					match Store::Project::Fn(
+						std::path::Path::new(&Store),
+						&At,
+						"Rest",
+						"Services",
+						&Text,
+					) {
+						Ok(Projected) => println!(
+							"projected {} {} digest {}",
+							Projected.Element, Projected.Kind, Projected.Digest
+						),
+
+						Err(Why) => eprintln!("not projected: {Why}"),
+					}
+				}
+
+				Err(Why) => eprintln!("not projected: {Why}"),
+			}
 		}
 
 		return Outcome;

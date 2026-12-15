@@ -73,6 +73,8 @@ pub mod Disable;
 
 pub mod Exclude;
 
+pub mod Facts;
+
 pub mod Flag;
 
 pub mod Flavor;
