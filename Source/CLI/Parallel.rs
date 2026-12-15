@@ -3,21 +3,24 @@
 //! ## What this is
 //!
 //! The concurrent order: entries are filtered by the glob pattern in
-//! parallel, each match is built on its own task, and the results are
-//! collected through one channel before the summary is printed.
+//! parallel, each match is built on the async runtime with at most one build
+//! per core in flight, and the results are collected before the summary is
+//! printed.
 //!
 //! ## Why it exists
 //!
 //! The walk is cheap and the build is not, so the filter runs across the
-//! pool while the builds run as tasks. One channel means the summary sees
-//! every result, including the ones that finish out of order.
+//! pool while the builds run as bounded tasks. Bounding the fan-out means a
+//! large tree cannot open thousands of tasks at once: the next build starts
+//! only when a slot frees, and every result reaches the summary.
 //!
 //! ## What it refuses
 //!
 //! - An empty entry: a path with no components has no parent to build, so it is
 //!   dropped before the join.
-//! - A swallowed send failure: a result that cannot be delivered is reported on
-//!   standard error.
+//! - An unbounded fan-out: at most `Workers` builds run at once, so a wide tree
+//!   does not spawn a task per file.
+//! - A swallowed failure: a build that fails is reported on standard error.
 //! - A second summary site: every branch ends in `CLI::Summary::Fn`.
 
 use futures::stream::StreamExt;
@@ -28,19 +31,44 @@ use crate::{
 	CLI::{Entry, Summary},
 };
 
+/// How many builds may run at once.
+fn Workers() -> usize {
+	match std::env::var("REST_WORKERS") {
+		Ok(Value) => {
+			match Value.trim().parse::<usize>() {
+				Ok(Count) => {
+					match Count {
+						0 => Machine(),
+
+						_ => Count,
+					}
+				},
+
+				Err(_) => Machine(),
+			}
+		},
+
+		Err(_) => Machine(),
+	}
+}
+
+/// How many cores the machine reports.
+fn Machine() -> usize {
+	std::thread::available_parallelism()
+		.map(|Each| Each.get())
+		.unwrap_or(4)
+		.max(1)
+}
+
 /// Build every entry whose joined path matches the pattern, concurrently.
 pub async fn Fn(Entry:Entry::Struct) {
-	let (Allow, mut Mark) = tokio::sync::mpsc::unbounded_channel();
-
-	let Queue = futures::stream::FuturesUnordered::new();
-
 	let Glob = globset::Glob::new(&Entry.Pattern)
 		.expect("Invalid pattern")
 		.compile_matcher();
 
 	let Separator = Entry.Separator.to_string();
 
-	for Each in Entry
+	let Matched:Vec<String> = Entry
 		.Entry
 		.into_par_iter()
 		.filter_map(|One| {
@@ -58,48 +86,24 @@ pub async fn Fn(Entry:Entry::Struct) {
 				false => None,
 			}
 		})
-		.collect::<Vec<String>>()
-	{
-		let Allow = Allow.clone();
+		.collect();
 
-		Queue.push(tokio::spawn(async move {
+	let Output:Vec<(String, String)> = futures::stream::iter(Matched)
+		.map(|Each| async move {
 			match Build::Fn(&Each).await {
-				Ok(Build) => {
-					match Allow.send((Each, format!("{:?}", Build))) {
-						Ok(()) => {},
-
-						Err(Cause) => {
-							eprintln!("Cannot Allow: {}", Cause);
-						},
-					}
-				},
+				Ok(Build) => Some((Each, format!("{:?}", Build))),
 
 				Err(Cause) => {
-					eprintln!("Cannot Build for {}: {}", Each, Cause)
+					eprintln!("Cannot Build for {}: {}", Each, Cause);
+
+					None
 				},
 			}
-		}));
-	}
-
-	tokio::spawn(async move {
-		Queue.collect::<Vec<_>>().await;
-
-		drop(Allow);
-	});
-
-	let mut Output = Vec::new();
-
-	loop {
-		match Mark.recv().await {
-			Some((Each, Built)) => {
-				Output.push((Each, Built));
-			},
-
-			None => {
-				break;
-			},
-		}
-	}
+		})
+		.buffer_unordered(Workers())
+		.filter_map(|Each| async move { Each })
+		.collect()
+		.await;
 
 	Summary::Fn(Output);
 }
