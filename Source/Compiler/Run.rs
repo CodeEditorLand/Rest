@@ -142,6 +142,7 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 ) -> Result<(), Failure::Enum> {
 	let _ = tracing_subscriber::fmt::try_init();
 
+	#[cfg(feature = "REPL")]
 	let Telemetry_Start = REPL::Telemetry::Timestamp();
 
 	// The wall clock for the whole call. A single `Time elapsed` varied 7x
@@ -218,6 +219,7 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 
 	let Walked = WalkStarted.elapsed();
 
+	#[cfg(feature = "REPL")]
 	let FileCount = Files.len();
 
 	println!("Found {} files in {}", Files.len(), Roots.join(", "));
@@ -361,54 +363,57 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 
 	println!("Wall: {:?}\n", Started.elapsed());
 
-	let FailedCount = Failed.len();
+	#[cfg(feature = "REPL")]
+	{
+		let FailedCount = Failed.len();
 
-	let FilesAttr = FileCount.to_string();
+		let FilesAttr = FileCount.to_string();
 
-	let FailedAttr = FailedCount.to_string();
+		let FailedAttr = FailedCount.to_string();
 
-	let ErrorText = match FailedCount {
-		0 => None,
+		let ErrorText = match FailedCount {
+			0 => None,
 
-		_ => Some(format!("{} file(s) failed", FailedCount)),
-	};
+			_ => Some(format!("{} file(s) failed", FailedCount)),
+		};
 
-	let Summary = match ErrorText.as_deref() {
-		Some(Why) => format!("rest.compile {} files, {}", FileCount, Why),
+		let Summary = match ErrorText.as_deref() {
+			Some(Why) => format!("rest.compile {} files, {}", FileCount, Why),
 
-		None => format!("rest.compile {} files, 0 failed", FileCount),
-	};
+			None => format!("rest.compile {} files, 0 failed", FileCount),
+		};
 
-	REPL::Telemetry::Span(
-		"rest.compile",
-		"rest",
-		Telemetry_Start,
-		REPL::Telemetry::Timestamp(),
-		&[
-			("rest.files", FilesAttr.as_str()),
-			("rest.failed", FailedAttr.as_str()),
-			("rest.parallel", match Parallel {
-				true => "true",
+		REPL::Telemetry::Span(
+			"rest.compile",
+			"rest",
+			Telemetry_Start,
+			REPL::Telemetry::Timestamp(),
+			&[
+				("rest.files", FilesAttr.as_str()),
+				("rest.failed", FailedAttr.as_str()),
+				("rest.parallel", match Parallel {
+					true => "true",
 
-				false => "false",
-			}),
-		],
-		ErrorText.as_deref(),
-	);
+					false => "false",
+				}),
+			],
+			ErrorText.as_deref(),
+		);
 
-	REPL::Telemetry::Log(
-		&Summary,
-		"rest",
-		match FailedCount {
-			0 => "info",
+		REPL::Telemetry::Log(
+			&Summary,
+			"rest",
+			match FailedCount {
+				0 => "info",
 
-			_ => "error",
-		},
-		&[
-			("rest.files", FilesAttr.as_str()),
-			("rest.failed", FailedAttr.as_str()),
-		],
-	);
+				_ => "error",
+			},
+			&[
+				("rest.files", FilesAttr.as_str()),
+				("rest.failed", FailedAttr.as_str()),
+			],
+		);
+	}
 
 	match Failed.is_empty() {
 		true => Ok(()),

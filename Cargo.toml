@@ -22,7 +22,7 @@ serde_json = { workspace = true }
 
 Store = { path = "../../Shared/Store" }
 StoreNotice = { path = "../../Shared/StoreNotice" }
-REPL = { path = "../../Shared/REPL" }
+REPL = { path = "../../Shared/REPL", optional = true }
 
 oxc_allocator = { workspace = true }
 oxc_parser = { workspace = true }
@@ -48,6 +48,8 @@ Facts = { path = "../../Shared/Facts" }
 
 [features]
 default = []
+# Internal development/research only; product builds never enable it.
+REPL = ["dep:REPL", "Store/REPL"]
 
 [lib]
 crate-type = ["staticlib", "cdylib", "rlib"]
