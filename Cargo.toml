@@ -43,6 +43,7 @@ Common = { workspace = true }
 
 [dev-dependencies]
 tempfile = { workspace = true }
+Facts = { path = "../../Shared/Facts" }
 
 [features]
 default = []
@@ -227,3 +228,7 @@ path = "Test/Server.rs"
 [[test]]
 name = "Model"
 path = "Test/Model.rs"
+
+[[test]]
+name = "Facts"
+path = "Test/Facts.rs"
