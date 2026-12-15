@@ -91,7 +91,7 @@ impl<'a> Collector<'a> {
 			PropertyKey::StaticIdentifier(One) => Some(One.name.to_string()),
 
 			PropertyKey::StaticStringLiteral(One) => {
-				Some(One.value.to_string())
+				One.value.as_str().map(|Each| Each.to_string())
 			},
 
 			_ => None,
