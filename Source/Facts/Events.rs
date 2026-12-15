@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! Every `onDid*` property or method declared on an interface or class in the
+//! Every `onDid*` or `onWill*` property or method declared on an interface or class in the
 //! pinned upstream source: the owning service (interface/class name), the
 //! event name, its signature text, the module (repo-relative path) and the
 //! line.
@@ -69,7 +69,9 @@ impl<'a> Collector<'a> {
 	}
 
 	fn Push(&mut self, Name:&str, At:Span, Name_At:u32) {
-		if !Name.starts_with("onDid") || self.Service.is_empty() {
+		if !(Name.starts_with("onDid") || Name.starts_with("onWill"))
+			|| self.Service.is_empty()
+		{
 			return;
 		}
 
