@@ -154,15 +154,15 @@ fn Scan(Base:&Path) -> Vec<Found> {
 			// `package.nls.json` holds the strings a manifest refers to as
 			// `%key%`. Resolved here rather than at read time by the consumer,
 			// so every consumer gets the same text.
-			let Nls =
+			let NLS =
 				std::fs::read_to_string(Directory.join("package.nls.json"))
 					.ok()
 					.and_then(|Each| serde_json::from_str::<Value>(&Each).ok())
 					.map(|Each| Messages(&Each))
 					.unwrap_or_default();
 
-			if !Nls.is_empty() {
-				Resolve(&mut Manifest, &Nls);
+			if !NLS.is_empty() {
+				Resolve(&mut Manifest, &NLS);
 			}
 
 			let Publisher = Manifest
@@ -226,7 +226,7 @@ fn Messages(Source:&Value) -> Map<String, Value> {
 }
 
 /// Replace `%key%` placeholders anywhere in the manifest.
-fn Resolve(Value:&mut Value, Nls:&Map<String, Value>) {
+fn Resolve(Value:&mut Value, NLS:&Map<String, Value>) {
 	match Value {
 		Value::String(Each) => {
 			let Trimmed =
@@ -234,7 +234,7 @@ fn Resolve(Value:&mut Value, Nls:&Map<String, Value>) {
 
 			if let Some(Key) = Trimmed {
 				if let Some(Message) =
-					Nls.get(Key).and_then(|Each| Each.as_str())
+					NLS.get(Key).and_then(|Each| Each.as_str())
 				{
 					*Each = Message.to_string();
 				}
@@ -243,13 +243,13 @@ fn Resolve(Value:&mut Value, Nls:&Map<String, Value>) {
 
 		Value::Array(Each) => {
 			for Each in Each {
-				Resolve(Each, Nls);
+				Resolve(Each, NLS);
 			}
 		},
 
 		Value::Object(Each) => {
 			for (_, Each) in Each {
-				Resolve(Each, Nls);
+				Resolve(Each, NLS);
 			}
 		},
 
