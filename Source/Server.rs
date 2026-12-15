@@ -477,15 +477,15 @@ impl<'i> Visitor<'i> for Prefixer {
 
 	fn visit_types(&self) -> VisitTypes { visit_types!(URLS) }
 
-	fn visit_url(&mut self, Url:&mut CssUrl<'i>) -> Result<(), Self::Error> {
-		let Text = Url.url.as_ref();
+	fn visit_url(&mut self, URL:&mut CssUrl<'i>) -> Result<(), Self::Error> {
+		let Text = URL.url.as_ref();
 
 		let Absolute = Text.starts_with("data:")
 			|| Text.starts_with("http")
 			|| Text.starts_with('/');
 
 		if !Absolute {
-			Url.url =
+			URL.url =
 				format!("{}{}", self.Prefix, Text.trim_start_matches("./"))
 					.into();
 		}
