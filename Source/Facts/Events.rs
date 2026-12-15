@@ -69,7 +69,7 @@ impl<'a> Collector<'a> {
 	}
 
 	fn Push(&mut self, Name:&str, At:Span) {
-		if !Name.starts_with("onDid") {
+		if !Name.starts_with("onDid") || self.Service.is_empty() {
 			return;
 		}
 
