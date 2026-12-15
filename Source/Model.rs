@@ -40,7 +40,36 @@ const Services_Plan:Store::Model::Plan = Store::Model::Plan {
 	],
 };
 
-const Channels_Plan:Store::Model::Plan = Store::Model::Plan {
+const Schemas_Plan: Store::Model::Plan = Store::Model::Plan {
+	Element:"Rest",
+
+	Title:"Schemas",
+
+	Columns:&[
+		Store::Model::Column {
+			Header:"Id",
+
+			Template:"{Id}",
+		},
+		Store::Model::Column {
+			Header:"Kind",
+
+			Template:"{Kind}",
+		},
+		Store::Model::Column {
+			Header:"Side",
+
+			Template:"{Side}",
+		},
+		Store::Model::Column {
+			Header:"Module:Line",
+
+			Template:"{Module}:{Line}",
+		},
+	],
+};
+
+const Channels_Plan: Store::Model::Plan = Store::Model::Plan {
 	Element:"Rest",
 
 	Title:"Channels",
@@ -62,6 +91,13 @@ pub fn Services(Store:&Path, Revision:&str) -> Result<String, String> {
 	let Rows = Values(&Store::Service::Read(Store)?)?;
 
 	Ok(Store::Model::Table(&Services_Plan, Revision, &Rows))
+}
+
+/// The schemas projection, as text.
+pub fn Schemas(Store:&Path, Revision:&str) -> Result<String, String> {
+	let Rows = Values(&Store::Schema::Read(Store)?)?;
+
+	Ok(Store::Model::Table(&Schemas_Plan, Revision, &Rows))
 }
 
 /// The channels projection, as text.
@@ -89,6 +125,10 @@ pub fn Emit(
 
 	Out.push(Store::Model::Write(ElementDir, "Channels.md", &Channels)?);
 
+	let Schemas = Schemas(Store, Revision)?;
+
+	Out.push(Store::Model::Write(ElementDir, "Schemas.md", &Schemas)?);
+
 	// The plans generated these factors; they also generate what must hold of
 	// them.
 	let Requirements = vec![
@@ -107,6 +147,14 @@ pub fn Emit(
 			ElementDir,
 			Revision,
 			&Channels,
+		),
+		Store::Model::Check(
+			"Rest",
+			"Schemas",
+			"Schemas.md",
+			ElementDir,
+			Revision,
+			&Schemas,
 		),
 	];
 

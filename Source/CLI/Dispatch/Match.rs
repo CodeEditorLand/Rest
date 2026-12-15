@@ -198,8 +198,30 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						Err(Why) => eprintln!("not written: {Why}"),
 					}
 
-					// Rest's own model projection: how the facts were derived,
-					// written in the shared Model template's shape for git
+					// The declarations VSCode's source makes: interfaces, types, classes,
+					// enums with members and explicit holes.
+					match crate::Facts::Schemas::Fn(&crate::Layout::Default::Fn()) {
+						Ok(Outcome) => match Store::Schema::Write(
+							std::path::Path::new(&Store),
+							&Outcome.Schemas,
+							Outcome.Scanned,
+							Outcome.Skipped,
+							"rest:oxc:declaration",
+							"schemas",
+						) {
+							Ok(Count) => println!(
+								"schemas	{Count} record(s) written ({} scanned, {} skipped)",
+								Outcome.Scanned, Outcome.Skipped
+							),
+
+							Err(Why) => eprintln!("not written: {Why}"),
+						},
+
+						Err(Why) => eprintln!("not written: {Why}"),
+					}
+
+					// Rest's own model projection: how the facts were derived, written in
+					// the shared Model template's shape for git review.
 					// review.
 					let ElementDir =
 						std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
