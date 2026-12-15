@@ -2,36 +2,39 @@
 //!
 //! ## What this is
 //!
-//! Every `createDecorator<T>('id')` call in the pinned upstream source: the id the
-//! instantiation service resolves by, and the file and line that declare it.
+//! Every `createDecorator<T>('id')` binding in the pinned upstream source: the id the
+//! instantiation service resolves by, the symbol that declares it, and the module. The
+//! result is `Store::Service::Type` rows for the store's `Service` table.
 //!
 //! ## Why it exists
 //!
 //! Mountain and Maintain need VSCode's service ids as data. Hand-written lists are a
 //! second declaration of something the source already states, and a text scan cannot
-//! tell a real declaration from a comment or a string. OXC answers from the AST.
+//! tell a real declaration from a comment or a string. OXC answers from the AST, and
+//! the answer goes into redb - not into a JSON file that is one `rm` away from gone.
 //!
 //! ## What it refuses
 //!
 //! - A file that does not parse: skipped, never guessed at.
+//! - A test fixture: `createDecorator('A')` in a test is not part of the product's
+//!   service surface.
 //! - A `createDecorator` call whose first argument is not a string literal: not a
 //!   declared service id.
 
 use std::path::Path;
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{Argument, CallExpression, Expression};
+use oxc_ast::ast::{Argument, BindingPattern, Expression, VariableDeclarator};
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
-use oxc_span::GetSpan;
 
 use crate::Layout;
 
-/// Derive the service identifiers as a JSON document.
-pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<String> {
+/// Derive the service identifiers as store records.
+pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Vec<Store::Service::Type>> {
 	let Root = Path::new(Paths.Dependency).join(Paths.Source);
 
-	let mut Found:Vec<serde_json::Value> = Vec::new();
+	let mut Found:Vec<Store::Service::Type> = Vec::new();
 
 	for Each in walkdir::WalkDir::new(&Root) {
 		let Entry = match Each {
@@ -80,8 +83,6 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<String> {
 		let mut Collector = Collector {
 			File:Relative,
 
-			Source:&Text,
-
 			Out:Vec::new(),
 		};
 
@@ -90,63 +91,66 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<String> {
 		Found.extend(Collector.Out);
 	}
 
-	Found.sort_by(|A, B| {
-		let Key = |V:&serde_json::Value| {
-			(
-				V["Id"].as_str().unwrap_or("").to_string(),
-				V["File"].as_str().unwrap_or("").to_string(),
-				V["Line"].as_u64().unwrap_or(0),
-			)
-		};
+	Found.sort_by(|A, B| (A.Id.clone(), A.Module.clone()).cmp(&(B.Id.clone(), B.Module.clone())));
 
-		Key(A).cmp(&Key(B))
-	});
+	Found.dedup_by(|A, B| A.Id == B.Id && A.Module == B.Module);
 
-	Found.dedup_by(|A, B| A["Id"] == B["Id"] && A["File"] == B["File"] && A["Line"] == B["Line"]);
-
-	Ok(format!(
-		"{}\n",
-		serde_json::to_string_pretty(&serde_json::json!({
-			"Schema":"Land.Facts.Services/0",
-			"Count":Found.len(),
-			"Services":Found,
-		}))?
-	))
+	Ok(Found)
 }
 
-/// Collects `createDecorator('...')` sites from anywhere in a module.
-struct Collector<'a> {
+/// Collects `createDecorator('...')` bindings from anywhere in a module.
+struct Collector {
 	File:String,
 
-	Source:&'a str,
-
-	Out:Vec<serde_json::Value>,
+	Out:Vec<Store::Service::Type>,
 }
 
-impl<'a> Visit<'a> for Collector<'a> {
-	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
-		if let Expression::Identifier(Callee) = &It.callee {
-			if Callee.name == "createDecorator" {
-				if let Some(Argument::StringLiteral(First)) = It.arguments.first() {
-					if let Some(Id) = First.value.as_str() {
-						let Start = (It.span.start as usize).min(self.Source.len());
+impl<'a> Visit<'a> for Collector {
+	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
+		if let Some(Expression::CallExpression(Call)) = &It.init {
+			if let Expression::Identifier(Callee) = &Call.callee {
+				if Callee.name == "createDecorator" {
+					if let Some(Argument::StringLiteral(First)) = Call.arguments.first() {
+						if let Some(Id) = First.value.as_str() {
+							let Symbol = match &It.id {
+								BindingPattern::BindingIdentifier(One) => {
+									One.name.to_string()
+								}
 
-						let Line = self.Source[..Start]
-							.bytes()
-							.filter(|Each| *Each == b'\n')
-							.count() as u64
-							+ 1;
+								_ => String::new(),
+							};
 
-						self.Out.push(serde_json::json!({
-							"Id":Id,
-							"File":self.File,
-							"Line":Line,
-						}));
+							self.Out.push(Store::Service::Type {
+								Id:Id.to_string(),
+
+								Symbol,
+
+								Module:self.File.clone(),
+
+								Side:String::from("unknown"),
+
+								Dependents:0,
+
+								Resolution:Store::Service::Resolution {
+									Mechanism:String::from("createDecorator"),
+
+									Module:String::from(
+										"vs/platform/instantiation/common/instantiation.ts",
+									),
+
+									Key:String::from("Id"),
+
+									Evidence:String::from("createDecorator('...')"),
+								},
+
+								Derivation:String::from("oxc:createDecorator"),
+							});
+						}
 					}
 				}
 			}
 		}
 
-		walk::walk_call_expression(self, It);
+		walk::walk_variable_declarator(self, It);
 	}
 }

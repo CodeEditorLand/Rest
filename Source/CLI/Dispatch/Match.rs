@@ -120,31 +120,31 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 				Err(Why) => eprintln!("not projected: {Why}"),
 			}
 
-			// The service identifiers VSCode declares, read from source by OXC: a fact
-			// about the product that a consumer reads rather than hand-writes.
+			// The service identifiers VSCode declares, read from source by OXC and
+			// written into the store's Service table - facts live in redb, not in a
+			// JSON file.
 			match crate::Facts::Services::Fn(&crate::Layout::Default::Fn()) {
-				Ok(Text) => {
-					let At = std::path::Path::new(crate::Layout::Default::Projection)
-						.join("Facts")
-						.join("Services.json");
-
-					match Store::Project::Fn(
+				Ok(Records) => {
+					// The earlier JSON projection named a file that no longer exists;
+					// remove the artefact so `Poll` does not verify a vanished path.
+					if let Ok(true) = Store::Publish::Forget(
 						std::path::Path::new(&Store),
-						&At,
 						"Rest",
 						"Services",
-						&Text,
 					) {
-						Ok(Projected) => println!(
-							"projected {} {} digest {}",
-							Projected.Element, Projected.Kind, Projected.Digest
-						),
+						println!("forgot Rest Services (moved to the Service table)");
+					}
 
-						Err(Why) => eprintln!("not projected: {Why}"),
+					match Store::Service::Write(std::path::Path::new(&Store), &Records) {
+						Ok(Count) => {
+							println!("services	{Count} record(s) written to the Service table")
+						}
+
+						Err(Why) => eprintln!("not written: {Why}"),
 					}
 				}
 
-				Err(Why) => eprintln!("not projected: {Why}"),
+				Err(Why) => eprintln!("not written: {Why}"),
 			}
 		}
 
