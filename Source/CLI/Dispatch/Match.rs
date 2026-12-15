@@ -124,7 +124,7 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 			// written into the store's Service table - facts live in redb, not in a
 			// JSON file.
 			match crate::Facts::Services::Fn(&crate::Layout::Default::Fn()) {
-				Ok(Records) => {
+				Ok(Outcome) => {
 					// The earlier JSON projection named a file that no longer exists;
 					// remove the artefact so `Poll` does not verify a vanished path.
 					if let Ok(true) = Store::Publish::Forget(
@@ -135,10 +135,16 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						println!("forgot Rest Services (moved to the Service table)");
 					}
 
-					match Store::Service::Write(std::path::Path::new(&Store), &Records) {
-						Ok(Count) => {
-							println!("services	{Count} record(s) written to the Service table")
-						}
+					match Store::Service::Write(
+						std::path::Path::new(&Store),
+						&Outcome.Services,
+						Outcome.Scanned,
+						Outcome.Skipped,
+					) {
+						Ok(Count) => println!(
+							"services	{Count} record(s) written ({} scanned, {} skipped)",
+							Outcome.Scanned, Outcome.Skipped
+						),
 
 						Err(Why) => eprintln!("not written: {Why}"),
 					}
