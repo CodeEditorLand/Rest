@@ -22,33 +22,33 @@
 
 use std::path::{Path, PathBuf};
 
-const Services_Plan: ::Model::Plan = ::Model::Plan {
+const Services_Plan: Store::Model::Plan = Store::Model::Plan {
 	Element:"Rest",
 
 	Title:"Services",
 
 	Columns:&[
-		::Model::Column {
+		Store::Model::Column {
 			Header:"Id",
 
 			Template:"{Id}",
 		},
-		::Model::Column {
+		Store::Model::Column {
 			Header:"Symbol",
 
 			Template:"{Symbol}",
 		},
-		::Model::Column {
+		Store::Model::Column {
 			Header:"Side",
 
 			Template:"{Side}",
 		},
-		::Model::Column {
+		Store::Model::Column {
 			Header:"Dependents",
 
 			Template:"{Dependents}",
 		},
-		::Model::Column {
+		Store::Model::Column {
 			Header:"Module:Line",
 
 			Template:"{Module}:{Line}",
@@ -56,28 +56,28 @@ const Services_Plan: ::Model::Plan = ::Model::Plan {
 	],
 };
 
-const Channels_Plan: ::Model::Plan = ::Model::Plan {
+const Channels_Plan: Store::Model::Plan = Store::Model::Plan {
 	Element:"Rest",
 
 	Title:"Channels",
 
 	Columns:&[
-		::Model::Column {
+		Store::Model::Column {
 			Header:"Id",
 
 			Template:"{Id}",
 		},
-		::Model::Column {
+		Store::Model::Column {
 			Header:"Service",
 
 			Template:"{Service}",
 		},
-		::Model::Column {
+		Store::Model::Column {
 			Header:"Side",
 
 			Template:"{Side}",
 		},
-		::Model::Column {
+		Store::Model::Column {
 			Header:"Module:Line",
 
 			Template:"{Module}:{Line}",
@@ -89,14 +89,14 @@ const Channels_Plan: ::Model::Plan = ::Model::Plan {
 pub fn Services(Store:&Path, Revision:&str) -> Result<String, String> {
 	let Rows = Values(&Store::Service::Read(Store)?)?;
 
-	Ok(::Model::Table(&Services_Plan, Revision, &Rows))
+	Ok(Store::Model::Table(&Services_Plan, Revision, &Rows))
 }
 
 /// The channels projection, as text.
 pub fn Channels(Store:&Path, Revision:&str) -> Result<String, String> {
 	let Rows = Values(&Store::Channel::Read(Store)?)?;
 
-	Ok(::Model::Table(&Channels_Plan, Revision, &Rows))
+	Ok(Store::Model::Table(&Channels_Plan, Revision, &Rows))
 }
 
 /// Render and write `Model/Services.md`, `Model/Channels.md`, `Model/Requirements.md`
@@ -106,15 +106,15 @@ pub fn Emit(Store:&Path, ElementDir:&Path, Revision:&str) -> Result<Vec<PathBuf>
 
 	let Services = Services(Store, Revision)?;
 
-	Out.push(::Model::Write(ElementDir, "Services.md", &Services)?);
+	Out.push(Store::Model::Write(ElementDir, "Services.md", &Services)?);
 
 	let Channels = Channels(Store, Revision)?;
 
-	Out.push(::Model::Write(ElementDir, "Channels.md", &Channels)?);
+	Out.push(Store::Model::Write(ElementDir, "Channels.md", &Channels)?);
 
 	// The plans generated these factors; they also generate what must hold of them.
 	let Requirements = vec![
-		::Model::Check(
+		Store::Model::Check(
 			"Rest",
 			"Services",
 			"Services.md",
@@ -122,7 +122,7 @@ pub fn Emit(Store:&Path, ElementDir:&Path, Revision:&str) -> Result<Vec<PathBuf>
 			Revision,
 			&Services,
 		),
-		::Model::Check(
+		Store::Model::Check(
 			"Rest",
 			"Channels",
 			"Channels.md",
@@ -134,10 +134,10 @@ pub fn Emit(Store:&Path, ElementDir:&Path, Revision:&str) -> Result<Vec<PathBuf>
 
 	Store::Requirement::Write(Store, &Requirements, "rest:model", "requirements")?;
 
-	Out.push(::Model::Write(
+	Out.push(Store::Model::Write(
 		ElementDir,
 		"Requirements.md",
-		&::Model::Requirements("Rest", Revision, &Requirements),
+		&Store::Model::Requirements("Rest", Revision, &Requirements),
 	)?);
 
 	Ok(Out)
