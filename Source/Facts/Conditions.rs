@@ -83,6 +83,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 	fn visit_static_member_expression(
 		&mut self,
+
 		It:&StaticMemberExpression<'a>,
 	) {
 		if let Expression::Identifier(Object) = &It.object {

@@ -69,8 +69,11 @@ impl<'a> Collector<'a> {
 
 	fn Base(
 		&mut self,
+
 		Kind:&str,
+
 		Name:String,
+
 		Span:oxc_span::Span,
 	) -> Store::Schema::Type {
 		Store::Schema::Type {
@@ -255,7 +258,9 @@ impl<'a> Collector<'a> {
 
 	fn Push_Member(
 		&mut self,
+
 		One:&mut Store::Schema::Type,
+
 		Span:oxc_span::Span,
 	) {
 		let Text = self.Slice(Span.start, Span.end);
