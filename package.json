@@ -63,7 +63,7 @@
 		"@vscode/windows-process-tree": "0.8.0",
 		"@vscode/windows-registry": "1.3.0",
 		"@xterm/addon-serialize": "0.15.0-beta.331",
-		"@xterm/addon-unicode11": "0.10.0-beta.331",
+		"@xterm/addon-unicode11": "0.10.0-beta.334",
 		"@xterm/headless": "6.1.0-beta.335",
 		"chrome-remote-interface": "0.34.0",
 		"detect-libc": "2.1.2",
