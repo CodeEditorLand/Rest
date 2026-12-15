@@ -68,7 +68,7 @@ impl<'a> Collector<'a> {
 		self.Text[..At].bytes().filter(|Each| *Each == b'\n').count() as u32 + 1
 	}
 
-	fn Push(&mut self, Name:&str, At:Span) {
+	fn Push(&mut self, Name:&str, At:Span, Name_At:u32) {
 		if !Name.starts_with("onDid") || self.Service.is_empty() {
 			return;
 		}
@@ -82,17 +82,22 @@ impl<'a> Collector<'a> {
 
 			Module:String::new(),
 
-			Line:self.Line(At.start),
+			// The member's own line: a decorator on the line above belongs
+			// to the member's span, not to its declaration line.
+			Line:self.Line(Name_At),
 		});
 	}
 
-	fn Key_Name(Key:&PropertyKey) -> Option<String> {
+	fn Key_Name(Key:&PropertyKey) -> Option<(String, u32)> {
 		match Key {
-			PropertyKey::StaticIdentifier(One) => Some(One.name.to_string()),
-
-			PropertyKey::StaticStringLiteral(One) => {
-				One.value.as_str().map(|Each| Each.to_string())
+			PropertyKey::StaticIdentifier(One) => {
+				Some((One.name.to_string(), One.span.start))
 			},
+
+			PropertyKey::StaticStringLiteral(One) => One
+				.value
+				.as_str()
+				.map(|Each| (Each.to_string(), One.span.start)),
 
 			_ => None,
 		}
@@ -127,32 +132,32 @@ impl<'a> Visit<'a> for Collector<'a> {
 	}
 
 	fn visit_ts_property_signature(&mut self, It:&TSPropertySignature<'a>) {
-		if let Some(Name) = Self::Key_Name(&It.key) {
-			self.Push(&Name, It.span);
+		if let Some((Name, Name_At)) = Self::Key_Name(&It.key) {
+			self.Push(&Name, It.span, Name_At);
 		}
 
 		walk::walk_ts_property_signature(self, It);
 	}
 
 	fn visit_ts_method_signature(&mut self, It:&TSMethodSignature<'a>) {
-		if let Some(Name) = Self::Key_Name(&It.key) {
-			self.Push(&Name, It.span);
+		if let Some((Name, Name_At)) = Self::Key_Name(&It.key) {
+			self.Push(&Name, It.span, Name_At);
 		}
 
 		walk::walk_ts_method_signature(self, It);
 	}
 
 	fn visit_property_definition(&mut self, It:&PropertyDefinition<'a>) {
-		if let Some(Name) = Self::Key_Name(&It.key) {
-			self.Push(&Name, It.span);
+		if let Some((Name, Name_At)) = Self::Key_Name(&It.key) {
+			self.Push(&Name, It.span, Name_At);
 		}
 
 		walk::walk_property_definition(self, It);
 	}
 
 	fn visit_method_definition(&mut self, It:&MethodDefinition<'a>) {
-		if let Some(Name) = Self::Key_Name(&It.key) {
-			self.Push(&Name, It.span);
+		if let Some((Name, Name_At)) = Self::Key_Name(&It.key) {
+			self.Push(&Name, It.span, Name_At);
 		}
 
 		walk::walk_method_definition(self, It);

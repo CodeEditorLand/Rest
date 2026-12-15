@@ -168,6 +168,25 @@ fn Candidates(Paths:&Layout::Struct) -> Vec<Candidate> {
 		.unwrap_or(&Fonts[0])
 		.to_string();
 
+	// The xterm package: the desktop workbench loads it through
+	// `importAMDNodeModule('@xterm/xterm', 'lib/xterm.js')`, which resolves
+	// under `node_modules.asar/` relative to the served root. Rest declares
+	// the xterm addons (`@xterm/addon-serialize`, `@xterm/addon-unicode11`),
+	// whose peer is `@xterm/xterm`, so pnpm hoists the package to the
+	// workspace root. Placing it in the tree makes the served root
+	// self-contained - what upstream's `installvscodemodules` did for the
+	// same reason. Same hoisting caveat as the font: either layout wins.
+	let Xterms = [
+		"node_modules/@xterm/xterm",
+		"../../node_modules/@xterm/xterm",
+	];
+
+	let Xterm = Xterms
+		.iter()
+		.find(|Each| std::path::Path::new(Each).exists())
+		.unwrap_or(&Xterms[0])
+		.to_string();
+
 	vec![
 		// The built-in extensions. `extensions/`, not `.build/extensions`: the
 		// latter is the Editor's own `gulp compile-extensions-build` product
@@ -206,6 +225,23 @@ fn Candidates(Paths:&Layout::Struct) -> Vec<Candidate> {
 			),
 
 			Recursive:false,
+
+			Force:true,
+
+			Exclude:vec![],
+		},
+		// xterm under `node_modules.asar/`: the path the desktop
+		// workbench's `importAMDNodeModule` resolves against the served
+		// root. Placed from the hoisted package; see `Xterm` above.
+		Candidate {
+			From:Xterm,
+
+			To:format!(
+				"{}/node_modules.asar/@xterm/xterm",
+				Paths.Target
+			),
+
+			Recursive:true,
 
 			Force:true,
 
