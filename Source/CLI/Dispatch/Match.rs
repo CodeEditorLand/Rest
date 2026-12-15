@@ -309,7 +309,7 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						Err(Why) => eprintln!("not written: {Why}"),
 					}
 
-					match Store::Proxy::Write(
+					match Store::Proxy::Write_With(
 						std::path::Path::new(&Store),
 						&Outcome.Proxies,
 						Outcome.Scanned,
