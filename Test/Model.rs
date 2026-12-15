@@ -48,7 +48,15 @@ fn the_committed_services_projection_is_current() {
 	Store::Model::Gate(ElementDir, "Requirements.md", &Requirements_Text)
 		.expect("the committed requirements projection is current");
 
-	let Run = Library::Model::Receipt("working-tree", &Requirements_Text);
+	let Output = format!(
+		"Services.md={};Channels.md={};Schemas.md={};Requirements.md={}",
+		Store::Model::Digest_Of(&Services),
+		Store::Model::Digest_Of(&Channels),
+		Store::Model::Digest_Of(&Schemas),
+		Store::Model::Digest_Of(&Requirements_Text),
+	);
+
+	let Run = Library::Model::Receipt("working-tree", &Output);
 
 	Store::Model::Gate(
 		ElementDir,

@@ -174,9 +174,16 @@ pub fn Emit(
 		&Requirements_Text,
 	)?);
 
-	// The journal entry for this run: what ran, on which revision, with which
-	// output.
-	let Run = Receipt(Revision, &Requirements_Text);
+	// The journal entry for this run: what ran, on which revision, with every output.
+	let Output = format!(
+		"Services.md={};Channels.md={};Schemas.md={};Requirements.md={}",
+		Store::Model::Digest_Of(&Services),
+		Store::Model::Digest_Of(&Channels),
+		Store::Model::Digest_Of(&Schemas),
+		Store::Model::Digest_Of(&Requirements_Text),
+	);
+
+	let Run = Receipt(Revision, &Output);
 
 	Store::Receipt::Write(Store, &[Run.clone()], "rest:model", "receipts")?;
 
@@ -189,7 +196,8 @@ pub fn Emit(
 	Ok(Out)
 }
 
-/// The receipt for one Rest model run.
+/// The receipt for one Rest model run: `Output` is the canonical `file=sha256` list of
+/// every projection the run wrote; the receipt stores its digest.
 pub fn Receipt(Revision:&str, Output:&str) -> Store::Receipt::Type {
 	let Digest = Store::Model::Digest_Of(Output);
 
