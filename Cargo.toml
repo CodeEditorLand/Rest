@@ -22,6 +22,7 @@ serde_json = { workspace = true }
 
 Store = { path = "../../Shared/Store" }
 StoreNotice = { path = "../../Shared/StoreNotice" }
+Model = { path = "../../Shared/Model" }
 
 oxc_allocator = { workspace = true }
 oxc_parser = { workspace = true }
@@ -222,3 +223,7 @@ path = "Test/Realize.rs"
 [[test]]
 name = "Server"
 path = "Test/Server.rs"
+
+[[test]]
+name = "Model"
+path = "Test/Model.rs"

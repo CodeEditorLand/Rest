@@ -105,6 +105,8 @@ pub mod Insert;
 
 pub mod Layout;
 
+pub mod Model;
+
 pub mod NLS;
 
 pub mod Patch;

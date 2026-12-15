@@ -148,6 +148,23 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 
 						Err(Why) => eprintln!("not written: {Why}"),
 					}
+
+					// Rest's own model projection: how the service facts were derived,
+					// written in the shared Model template's shape for git review.
+					let ElementDir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+
+					let Revision = std::env::var("LAND_REVISION")
+						.unwrap_or_else(|_| String::from("working-tree"));
+
+					match crate::Model::Emit(
+						std::path::Path::new(&Store),
+						ElementDir,
+						&Revision,
+					) {
+						Ok(At) => println!("model	projected {}", At.display()),
+
+						Err(Why) => eprintln!("not projected: {Why}"),
+					}
 				}
 
 				Err(Why) => eprintln!("not written: {Why}"),
