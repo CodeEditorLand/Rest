@@ -131,7 +131,7 @@ fn Missing(_Specifier:&str) -> Option<String> { None }
 
 #[test]
 fn InlineCssEmbedsTheStylesheet() {
-	let Outcome = Strip::CssInline("import './a.css';\n", "Module.js", &Found)
+	let Outcome = Strip::CSSInline("import './a.css';\n", "Module.js", &Found)
 		.expect("the module parses")
 		.expect("the import is present");
 
@@ -145,7 +145,7 @@ fn InlineCssEmbedsTheStylesheet() {
 #[test]
 fn MissingStylesheetFallsBackToTheLoader() {
 	let Outcome =
-		Strip::CssInline("import './a.css';\n", "Module.js", &Missing)
+		Strip::CSSInline("import './a.css';\n", "Module.js", &Missing)
 			.expect("the module parses")
 			.expect("the import is present");
 
@@ -158,7 +158,7 @@ fn MissingStylesheetFallsBackToTheLoader() {
 #[test]
 fn NoCssImportIsUnchanged() {
 	assert_eq!(
-		Strip::CssInline("const a = 1;\n", "Module.js", &Found)
+		Strip::CSSInline("const a = 1;\n", "Module.js", &Found)
 			.expect("the module parses"),
 		None
 	);
@@ -168,7 +168,7 @@ fn NoCssImportIsUnchanged() {
 fn QuotesInTheStylesheetAreEscaped() {
 	let Quotes = |_:&str| Some("a::after { content: \"x\"; }".to_string());
 
-	let Outcome = Strip::CssInline("import './a.css';\n", "Module.js", &Quotes)
+	let Outcome = Strip::CSSInline("import './a.css';\n", "Module.js", &Quotes)
 		.expect("the module parses")
 		.expect("the import is present");
 

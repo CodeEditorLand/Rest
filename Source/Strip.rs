@@ -160,7 +160,7 @@ pub fn SourceMap(Text:&str, MapExists:bool) -> Option<String> {
 /// `Read` resolves a module-relative specifier to the stylesheet's text. When
 /// it returns `None` the import falls back to the runtime loader call, so a
 /// partial copy does not break the build.
-pub fn CssInline(
+pub fn CSSInline(
 	Text:&str,
 
 	FilePath:&str,
