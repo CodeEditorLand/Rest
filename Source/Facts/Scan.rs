@@ -43,6 +43,10 @@ pub struct Outcome {
 
 	pub Commands:Vec<Store::Command::Type>,
 
+	pub StateFamilies:Vec<Store::StateFamily::Type>,
+
+	pub Events:Vec<Store::Event::Type>,
+
 	pub Scanned:usize,
 
 	pub Skipped:usize,
@@ -62,6 +66,10 @@ struct Partial {
 	Conditions:Vec<Store::Condition::Type>,
 
 	Commands:Vec<Store::Command::Type>,
+
+	StateFamilies:Vec<Store::StateFamily::Type>,
+
+	Events:Vec<Store::Event::Type>,
 
 	References:Vec<(String, String)>,
 
@@ -216,6 +224,20 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 				Out.Commands.push(One);
 			}
 
+			for mut One in
+				crate::Facts::StateFamilies::From(&Text, &Parsed.program)
+			{
+				One.Module = Relative.clone();
+
+				Out.StateFamilies.push(One);
+			}
+
+			for mut One in crate::Facts::Events::From(&Text, &Parsed.program) {
+				One.Module = Relative.clone();
+
+				Out.Events.push(One);
+			}
+
 			Out
 		})
 		.collect();
@@ -231,6 +253,10 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 	let mut Conditions:Vec<Store::Condition::Type> = Vec::new();
 
 	let mut Commands:Vec<Store::Command::Type> = Vec::new();
+
+	let mut StateFamilies:Vec<Store::StateFamily::Type> = Vec::new();
+
+	let mut Events:Vec<Store::Event::Type> = Vec::new();
 
 	let mut References:HashMap<String, HashSet<String>> = HashMap::new();
 
@@ -250,6 +276,10 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 		Conditions.extend(Each.Conditions);
 
 		Commands.extend(Each.Commands);
+
+		StateFamilies.extend(Each.StateFamilies);
+
+		Events.extend(Each.Events);
 
 		for (Name, Relative) in Each.References {
 			References.entry(Name).or_default().insert(Relative);
@@ -281,6 +311,11 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 	let Commands =
 		Store::Reduce::By_Key(Commands, |A| (A.Id.clone(), A.Module.clone()));
 
+	let StateFamilies =
+		Store::Reduce::By_Key(StateFamilies, |A| A.Name.clone());
+
+	let Events = Store::Reduce::By_Key(Events, |A| A.Key());
+
 	Ok(Outcome {
 		Services,
 
@@ -293,6 +328,10 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 		Conditions,
 
 		Commands,
+
+		StateFamilies,
+
+		Events,
 
 		Scanned,
 

@@ -43,3 +43,9 @@ pub mod Schemas;
 
 /// The service identifiers declared in the upstream source.
 pub mod Services;
+
+/// The state enums (`const enum ...State|Phase|Kind|Reason|Mode|Constants`).
+pub mod StateFamilies;
+
+/// The `onDid*` events declared on interfaces and classes.
+pub mod Events;

@@ -233,6 +233,31 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						Err(Why) => eprintln!("not written: {Why}"),
 					}
 
+					match Store::StateFamily::Write(
+						std::path::Path::new(&Store),
+						&Outcome.StateFamilies,
+					) {
+						Ok(Count) => {
+							println!(
+								"statefamilies	{Count} record(s) \
+								 written"
+							)
+						},
+
+						Err(Why) => eprintln!("not written: {Why}"),
+					}
+
+					match Store::Event::Write(
+						std::path::Path::new(&Store),
+						&Outcome.Events,
+					) {
+						Ok(Count) => {
+							println!("events	{Count} record(s) written")
+						},
+
+						Err(Why) => eprintln!("not written: {Why}"),
+					}
+
 					match Store::Condition::Write(
 						std::path::Path::new(&Store),
 						&Outcome.Conditions,
