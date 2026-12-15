@@ -238,10 +238,7 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						&Outcome.StateFamilies,
 					) {
 						Ok(Count) => {
-							println!(
-								"statefamilies	{Count} record(s) \
-								 written"
-							)
+							println!("statefamilies	{Count} record(s) written")
 						},
 
 						Err(Why) => eprintln!("not written: {Why}"),

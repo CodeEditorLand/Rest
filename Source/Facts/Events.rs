@@ -65,9 +65,7 @@ impl<'a> Collector<'a> {
 	fn Line(&self, Offset:u32) -> u32 {
 		let At = (Offset as usize).min(self.Text.len());
 
-		self.Text[..At].bytes().filter(|Each| *Each == b'\n').count()
-			as u32
-			+ 1
+		self.Text[..At].bytes().filter(|Each| *Each == b'\n').count() as u32 + 1
 	}
 
 	fn Push(&mut self, Name:&str, At:Span) {
@@ -90,9 +88,7 @@ impl<'a> Collector<'a> {
 
 	fn Key_Name(Key:&PropertyKey) -> Option<String> {
 		match Key {
-			PropertyKey::StaticIdentifier(One) => {
-				Some(One.name.to_string())
-			},
+			PropertyKey::StaticIdentifier(One) => Some(One.name.to_string()),
 
 			PropertyKey::StaticStringLiteral(One) => {
 				Some(One.value.to_string())
@@ -106,10 +102,10 @@ impl<'a> Collector<'a> {
 impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_ts_interface_declaration(
 		&mut self,
+
 		It:&TSInterfaceDeclaration<'a>,
 	) {
-		let Prev =
-			std::mem::replace(&mut self.Service, It.id.name.to_string());
+		let Prev = std::mem::replace(&mut self.Service, It.id.name.to_string());
 
 		walk::walk_ts_interface_declaration(self, It);
 
