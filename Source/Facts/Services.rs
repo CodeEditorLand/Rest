@@ -165,9 +165,9 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 
 				Module:Module.clone(),
 
-				Line,
+				Line:Some(Line),
 
-				SourceSha256,
+				SourceSha256:Some(SourceSha256),
 
 				Side:Side_Of(&Module),
 

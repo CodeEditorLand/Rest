@@ -33,7 +33,13 @@ pub fn Services(Store:&Path, Revision:&str) -> Result<String, String> {
 				Each.Symbol.clone(),
 				Each.Side.clone(),
 				Each.Dependents.to_string(),
-				format!("{}:{}", Each.Module, Each.Line),
+				format!(
+					"{}:{}",
+					Each.Module,
+					Each.Line
+						.map(|Each| Each.to_string())
+						.unwrap_or_else(|| String::from("-"))
+				),
 			]
 		})
 		.collect();
