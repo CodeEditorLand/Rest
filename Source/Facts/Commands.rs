@@ -19,7 +19,7 @@
 use std::collections::HashMap;
 
 use oxc_ast::ast::{
-	Argument, CallExpression, Expression, NewExpression, ObjectProperty,
+	Argument, BindingPattern, CallExpression, Expression, NewExpression, ObjectProperty,
 	VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
@@ -90,7 +90,7 @@ impl<'a> Collector<'a> {
 
 impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
-		if let oxc_ast::ast::BindingPatternKind::BindingIdentifier(Ident) = &It.id.kind {
+		if let BindingPattern::BindingIdentifier(Ident) = &It.id {
 			if let Some(Init) = &It.init {
 				let Text = match Init {
 					Expression::StringLiteral(One) => One.value.as_str().map(|Each| Each.to_string()),
@@ -127,19 +127,17 @@ impl<'a> Visit<'a> for Collector<'a> {
 		};
 
 		if Key == Some("id") {
-			if let Some(Value) = It.value.as_expression() {
-				let Text = match Value {
+			let Text = match &It.value {
 					Expression::StringLiteral(One) => One.value.as_str().map(|Each| Each.to_string()),
 
-					Expression::Identifier(One) => self.Consts.get(One.name.as_str()).cloned(),
+				Expression::Identifier(One) => self.Consts.get(One.name.as_str()).cloned(),
 
-					_ => None,
-				};
+				_ => None,
+			};
 
-				if let Some(Text) = Text {
-					if self.Looks(&Text) {
-						self.Push(&Text, It.span.start);
-					}
+			if let Some(Text) = Text {
+				if self.Looks(&Text) {
+					self.Push(&Text, It.span.start);
 				}
 			}
 		}
