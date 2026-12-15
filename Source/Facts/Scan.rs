@@ -129,8 +129,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 
 			let Allocator = Allocator::default();
 
-			let Kind =
-				crate::Classify::SourceType::Fn(&Path.to_string_lossy());
+			let Kind = crate::Classify::SourceType::Fn(&Path.to_string_lossy());
 
 			let Parsed = Parser::new(&Allocator, &Text, Kind).parse();
 
@@ -172,8 +171,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 				Out.Channels.push(One);
 			}
 
-			for mut One in crate::Facts::Schemas::From(&Text, &Parsed.program)
-			{
+			for mut One in crate::Facts::Schemas::From(&Text, &Parsed.program) {
 				One.Id = format!("{}#{}", Relative, One.Name);
 
 				One.Module = Relative.clone();
@@ -185,8 +183,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 				Out.Schemas.push(One);
 			}
 
-			for mut One in crate::Facts::Proxies::From(&Text, &Parsed.program)
-			{
+			for mut One in crate::Facts::Proxies::From(&Text, &Parsed.program) {
 				One.Module = Relative.clone();
 
 				One.SourceSha256 = Some(Sha.clone());

@@ -89,15 +89,17 @@ pub async fn Fn(Entry:Entry::Struct) {
 		.collect();
 
 	let Output:Vec<(String, String)> = futures::stream::iter(Matched)
-		.map(|Each| async move {
-			match Build::Fn(&Each).await {
-				Ok(Build) => Some((Each, format!("{:?}", Build))),
+		.map(|Each| {
+			async move {
+				match Build::Fn(&Each).await {
+					Ok(Build) => Some((Each, format!("{:?}", Build))),
 
-				Err(Cause) => {
-					eprintln!("Cannot Build for {}: {}", Each, Cause);
+					Err(Cause) => {
+						eprintln!("Cannot Build for {}: {}", Each, Cause);
 
-					None
-				},
+						None
+					},
+				}
 			}
 		})
 		.buffer_unordered(Workers())

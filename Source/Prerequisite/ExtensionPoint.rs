@@ -37,6 +37,7 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use oxc_syntax::scope::ScopeFlags;
+use rayon::prelude::*;
 
 /// The property a descriptor names the extension point with.
 const PropertyName:&str = "extensionPoint";
@@ -74,31 +75,47 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 	let mut Collector = Collector::default();
 
 	// First pass: every object-literal constant that names an extension point,
-	// by the name it is declared under.
-	for Each in &Files {
-		let Text = match std::fs::read_to_string(Each) {
-			Ok(Text) => Text,
+	// by the name it is declared under. Each file is its own read and parse,
+	// so the pass runs on rayon's pool and the constants are merged in sorted
+	// file order.
+	let Parts:Vec<Result<Vec<(String, String)>, Vec<String>>> = Files
+		.par_iter()
+		.map(|Each| -> Result<Vec<(String, String)>, Vec<String>> {
+			let Text = match std::fs::read_to_string(Each) {
+				Ok(Text) => Text,
 
-			Err(Cause) => {
-				return Err(vec![format!(
-					"Cannot read {}: {}",
-					Each.display(),
-					Cause
-				)]);
-			},
-		};
+				Err(Cause) => {
+					return Err(vec![format!(
+						"Cannot read {}: {}",
+						Each.display(),
+						Cause
+					)]);
+				},
+			};
 
-		let Allocator = Allocator::default();
+			let Allocator = Allocator::default();
 
-		let Parsed = Parser::new(&Allocator, &Text, SourceType::ts()).parse();
+			let Parsed =
+				Parser::new(&Allocator, &Text, SourceType::ts()).parse();
 
-		// A file that does not parse is not a declaration site; upstream's
-		// extractor reads the same tree with the same tolerance.
-		if Parsed.diagnostics.has_errors() {
-			continue;
+			let mut Local:Vec<(String, String)> = Vec::new();
+
+			// A file that does not parse is not a declaration site; upstream's
+			// extractor reads the same tree with the same tolerance.
+			if Parsed.diagnostics.has_errors() {
+				return Ok(Local);
+			}
+
+			Index(&Parsed.program, &mut Local);
+
+			Ok(Local)
+		})
+		.collect();
+
+	for Each in Parts {
+		for (Name, Value) in Each? {
+			Collector.Constants.insert(Name, Value);
 		}
-
-		Index(&Parsed.program, &mut Collector.Constants);
 	}
 
 	// Second pass: the call sites and the registrations.
@@ -162,7 +179,7 @@ fn Collect(Directory:&Path, Files:&mut Vec<std::path::PathBuf>) {
 }
 
 /// Record every constant whose object literal names an extension point.
-fn Index(Program:&ast::Program<'_>, Constants:&mut HashMap<String, String>) {
+fn Index(Program:&ast::Program<'_>, Constants:&mut Vec<(String, String)>) {
 	for Each in &Program.body {
 		let Declaration = match Each {
 			ast::Statement::VariableDeclaration(Decl) => Some(&**Decl),
@@ -207,7 +224,7 @@ fn Index(Program:&ast::Program<'_>, Constants:&mut HashMap<String, String>) {
 
 			match Literal(Object) {
 				Some(Value) => {
-					Constants.insert(Name, Value);
+					Constants.push((Name, Value));
 				},
 
 				None => {},
