@@ -20,7 +20,7 @@ use std::collections::HashMap;
 
 use oxc_ast::ast::{
 	Argument, BindingPattern, CallExpression, Expression, NewExpression, ObjectProperty,
-	VariableDeclarator,
+	PropertyDefinition, PropertyKey, VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::GetSpan;
@@ -121,7 +121,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 	fn visit_object_property(&mut self, It:&ObjectProperty<'a>) {
 		let Key = match &It.key {
-			oxc_ast::ast::PropertyKey::StaticIdentifier(One) => Some(One.name.as_str()),
+			PropertyKey::StaticIdentifier(One) => Some(One.name.as_str()),
 
 			_ => None,
 		};
@@ -143,6 +143,32 @@ impl<'a> Visit<'a> for Collector<'a> {
 		}
 
 		walk::walk_object_property(self, It);
+	}
+
+	fn visit_property_definition(&mut self, It:&PropertyDefinition<'a>) {
+		let Key = match &It.key {
+			PropertyKey::StaticIdentifier(One) => Some(One.name.as_str()),
+
+			_ => None,
+		};
+
+		if Key == Some("ID") {
+			if let Some(Value) = &It.value {
+				let Text = match Value {
+					Expression::StringLiteral(One) => One.value.as_str().map(|Each| Each.to_string()),
+
+					_ => None,
+				};
+
+				if let Some(Text) = Text {
+					if self.Looks(&Text) {
+						self.Push(&Text, It.span.start);
+					}
+				}
+			}
+		}
+
+		walk::walk_property_definition(self, It);
 	}
 
 	fn visit_new_expression(&mut self, It:&NewExpression<'a>) {
