@@ -25,6 +25,7 @@ use std::{
 
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
+use rayon::prelude::*;
 
 use crate::Layout;
 
@@ -47,27 +48,38 @@ pub struct Outcome {
 	pub Skipped:usize,
 }
 
+/// What one file contributed to the pass.
+#[derive(Default)]
+struct Partial {
+	Services:Vec<Store::Service::Type>,
+
+	Channels:Vec<Store::Channel::Type>,
+
+	Schemas:Vec<Store::Schema::Type>,
+
+	Proxies:Vec<Store::Proxy::Type>,
+
+	Conditions:Vec<Store::Condition::Type>,
+
+	Commands:Vec<Store::Command::Type>,
+
+	References:Vec<(String, String)>,
+
+	Scanned:usize,
+
+	Skipped:usize,
+}
+
 /// Derive all facts from one walk of the upstream source.
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 	let Root = Path::new(Paths.Dependency).join(Paths.Source);
 
-	let mut Services:Vec<Store::Service::Type> = Vec::new();
-
-	let mut Channels:Vec<Store::Channel::Type> = Vec::new();
-
-	let mut Schemas:Vec<Store::Schema::Type> = Vec::new();
-
-	let mut Proxies:Vec<Store::Proxy::Type> = Vec::new();
-
-	let mut Conditions:Vec<Store::Condition::Type> = Vec::new();
-
-	let mut Commands:Vec<Store::Command::Type> = Vec::new();
-
-	let mut References:HashMap<String, HashSet<String>> = HashMap::new();
-
-	let mut Scanned = 0usize;
-
-	let mut Skipped = 0usize;
+	// Collect the candidate files first, in walk order; the read, digest,
+	// parse and collectors of each file are then independent and run on
+	// rayon's work-stealing pool. The per-file results are merged below in
+	// walk order, so the record lists keep the order a sequential pass
+	// produced.
+	let mut Paths:Vec<(std::path::PathBuf, String)> = Vec::new();
 
 	for Each in walkdir::WalkDir::new(&Root) {
 		let Entry = match Each {
@@ -95,102 +107,160 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 			continue;
 		}
 
-		let Text = match std::fs::read_to_string(Path) {
-			Ok(Each) => Each,
+		Paths.push((Path.to_path_buf(), Relative));
+	}
 
-			Err(_) => {
-				Skipped += 1;
+	let Parts:Vec<Partial> = Paths
+		.par_iter()
+		.map(|(Path, Relative):&(std::path::PathBuf, String)| {
+			let mut Out = Partial::default();
 
-				continue;
-			},
-		};
+			let Text = match std::fs::read_to_string(Path) {
+				Ok(Each) => Each,
 
-		let Sha = Store::Model::Digest_Of(&Text);
+				Err(_) => {
+					Out.Skipped = 1;
 
-		let Allocator = Allocator::default();
+					return Out;
+				},
+			};
 
-		let Kind = crate::Classify::SourceType::Fn(&Path.to_string_lossy());
+			let Sha = Store::Model::Digest_Of(&Text);
 
-		let Parsed = Parser::new(&Allocator, &Text, Kind).parse();
+			let Allocator = Allocator::default();
 
-		if !Parsed.diagnostics.is_empty() {
-			Skipped += 1;
+			let Kind =
+				crate::Classify::SourceType::Fn(&Path.to_string_lossy());
 
-			continue;
+			let Parsed = Parser::new(&Allocator, &Text, Kind).parse();
+
+			if !Parsed.diagnostics.is_empty() {
+				Out.Skipped = 1;
+
+				return Out;
+			}
+
+			Out.Scanned = 1;
+
+			let Side = crate::Facts::Services::Side_Of(Relative);
+
+			let (Found, Names) =
+				crate::Facts::Services::From(&Text, &Parsed.program);
+
+			for mut One in Found {
+				One.Module = Relative.clone();
+
+				One.SourceSha256 = Some(Sha.clone());
+
+				One.Side = Side.clone();
+
+				Out.Services.push(One);
+			}
+
+			for Name in Names {
+				Out.References.push((Name, Relative.clone()));
+			}
+
+			for mut One in crate::Facts::Channels::From(&Text, &Parsed.program)
+			{
+				One.Module = Relative.clone();
+
+				One.SourceSha256 = Some(Sha.clone());
+
+				One.Side = Side.clone();
+
+				Out.Channels.push(One);
+			}
+
+			for mut One in crate::Facts::Schemas::From(&Text, &Parsed.program)
+			{
+				One.Id = format!("{}#{}", Relative, One.Name);
+
+				One.Module = Relative.clone();
+
+				One.SourceSha256 = Some(Sha.clone());
+
+				One.Side = Side.clone();
+
+				Out.Schemas.push(One);
+			}
+
+			for mut One in crate::Facts::Proxies::From(&Text, &Parsed.program)
+			{
+				One.Module = Relative.clone();
+
+				One.SourceSha256 = Some(Sha.clone());
+
+				One.Side = Side.clone();
+
+				Out.Proxies.push(One);
+			}
+
+			for mut One in
+				crate::Facts::Conditions::From(&Text, &Parsed.program)
+			{
+				One.Module = Relative.clone();
+
+				One.SourceSha256 = Some(Sha.clone());
+
+				One.Side = Side.clone();
+
+				Out.Conditions.push(One);
+			}
+
+			for mut One in crate::Facts::Commands::From(&Text, &Parsed.program)
+			{
+				One.Module = Relative.clone();
+
+				One.SourceSha256 = Some(Sha.clone());
+
+				One.Side = Side.clone();
+
+				Out.Commands.push(One);
+			}
+
+			Out
+		})
+		.collect();
+
+	let mut Services:Vec<Store::Service::Type> = Vec::new();
+
+	let mut Channels:Vec<Store::Channel::Type> = Vec::new();
+
+	let mut Schemas:Vec<Store::Schema::Type> = Vec::new();
+
+	let mut Proxies:Vec<Store::Proxy::Type> = Vec::new();
+
+	let mut Conditions:Vec<Store::Condition::Type> = Vec::new();
+
+	let mut Commands:Vec<Store::Command::Type> = Vec::new();
+
+	let mut References:HashMap<String, HashSet<String>> = HashMap::new();
+
+	let mut Scanned = 0usize;
+
+	let mut Skipped = 0usize;
+
+	for Each in Parts {
+		Services.extend(Each.Services);
+
+		Channels.extend(Each.Channels);
+
+		Schemas.extend(Each.Schemas);
+
+		Proxies.extend(Each.Proxies);
+
+		Conditions.extend(Each.Conditions);
+
+		Commands.extend(Each.Commands);
+
+		for (Name, Relative) in Each.References {
+			References.entry(Name).or_default().insert(Relative);
 		}
 
-		Scanned += 1;
+		Scanned += Each.Scanned;
 
-		let Side = crate::Facts::Services::Side_Of(&Relative);
-
-		let (Found, Names) =
-			crate::Facts::Services::From(&Text, &Parsed.program);
-
-		for mut One in Found {
-			One.Module = Relative.clone();
-
-			One.SourceSha256 = Some(Sha.clone());
-
-			One.Side = Side.clone();
-
-			Services.push(One);
-		}
-
-		for Name in Names {
-			References.entry(Name).or_default().insert(Relative.clone());
-		}
-
-		for mut One in crate::Facts::Channels::From(&Text, &Parsed.program) {
-			One.Module = Relative.clone();
-
-			One.SourceSha256 = Some(Sha.clone());
-
-			One.Side = Side.clone();
-
-			Channels.push(One);
-		}
-
-		for mut One in crate::Facts::Schemas::From(&Text, &Parsed.program) {
-			One.Id = format!("{}#{}", Relative, One.Name);
-
-			One.Module = Relative.clone();
-
-			One.SourceSha256 = Some(Sha.clone());
-
-			One.Side = Side.clone();
-
-			Schemas.push(One);
-		}
-
-		for mut One in crate::Facts::Proxies::From(&Text, &Parsed.program) {
-			One.Module = Relative.clone();
-
-			One.SourceSha256 = Some(Sha.clone());
-
-			One.Side = Side.clone();
-
-			Proxies.push(One);
-		}
-
-		for mut One in crate::Facts::Conditions::From(&Text, &Parsed.program) {
-			One.Module = Relative.clone();
-
-			One.SourceSha256 = Some(Sha.clone());
-
-			One.Side = Side.clone();
-
-			Conditions.push(One);
-		}
-
-		for mut One in crate::Facts::Commands::From(&Text, &Parsed.program) {
-			One.Module = Relative.clone();
-
-			One.SourceSha256 = Some(Sha.clone());
-
-			One.Side = Side.clone();
-
-			Commands.push(One);
-		}
+		Skipped += Each.Skipped;
 	}
 
 	for One in &mut Services {
