@@ -138,13 +138,12 @@ fn Scan(Base:&Path) -> Vec<Found> {
 					_ => return None,
 				};
 
-			let Raw = match std::fs::read_to_string(
-				Directory.join("package.json"),
-			) {
-				Ok(Each) => Each,
+			let Raw =
+				match std::fs::read_to_string(Directory.join("package.json")) {
+					Ok(Each) => Each,
 
-				Err(_) => return None,
-			};
+					Err(_) => return None,
+				};
 
 			let mut Manifest:Value = match serde_json::from_str(&Raw) {
 				Ok(Each) => Each,
@@ -155,13 +154,12 @@ fn Scan(Base:&Path) -> Vec<Found> {
 			// `package.nls.json` holds the strings a manifest refers to as
 			// `%key%`. Resolved here rather than at read time by the consumer,
 			// so every consumer gets the same text.
-			let Nls = std::fs::read_to_string(
-				Directory.join("package.nls.json"),
-			)
-			.ok()
-			.and_then(|Each| serde_json::from_str::<Value>(&Each).ok())
-			.map(|Each| Messages(&Each))
-			.unwrap_or_default();
+			let Nls =
+				std::fs::read_to_string(Directory.join("package.nls.json"))
+					.ok()
+					.and_then(|Each| serde_json::from_str::<Value>(&Each).ok())
+					.map(|Each| Messages(&Each))
+					.unwrap_or_default();
 
 			if !Nls.is_empty() {
 				Resolve(&mut Manifest, &Nls);

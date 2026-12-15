@@ -37,7 +37,7 @@
 //! `Reach` declares the operation and its one relation, the entry list.
 
 use std::{
-	collections::{BTreeSet, VecDeque},
+	collections::BTreeSet,
 	path::{Component, Path, PathBuf},
 };
 
@@ -52,6 +52,7 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
+use rayon::prelude::*;
 
 use crate::Layout;
 
@@ -60,46 +61,68 @@ use crate::Layout;
 pub fn Reachable(Base:&Path, Roots:&[&str]) -> (BTreeSet<PathBuf>, usize) {
 	let mut Seen:BTreeSet<PathBuf> = BTreeSet::new();
 
-	let mut Queue:VecDeque<PathBuf> = VecDeque::new();
+	let mut Frontier:Vec<PathBuf> = Vec::new();
 
 	let mut Unresolved:usize = 0;
 
 	for Each in Roots {
 		let Start = Base.join(Each);
 
-		if Start.is_file() {
-			Queue.push_back(Start);
+		if Start.is_file() && Seen.insert(Start.clone()) {
+			Frontier.push(Start);
 		}
 	}
 
-	while let Some(File) = Queue.pop_front() {
-		if !Seen.insert(File.clone()) {
-			continue;
-		}
+	// The graph is walked one breadth-first level at a time: every file in a
+	// level is its own read and parse, so the level runs on rayon's pool and
+	// the next frontier is merged in the parent's order. The reachable set
+	// and the unresolved count are identical to a sequential BFS.
+	while !Frontier.is_empty() {
+		let Expanded:Vec<(Vec<PathBuf>, usize)> = Frontier
+			.par_iter()
+			.map(|File:&PathBuf| -> (Vec<PathBuf>, usize) {
+				let mut Next:Vec<PathBuf> = Vec::new();
 
-		let Text = match std::fs::read_to_string(&File) {
-			Ok(Each) => Each,
+				let mut Missing = 0usize;
 
-			Err(_) => continue,
-		};
+				let Text = match std::fs::read_to_string(File) {
+					Ok(Each) => Each,
 
-		for Specifier in Specifiers(&Text, &File) {
-			match Resolve(&File, &Specifier) {
-				Some(Next) => {
-					if !Seen.contains(&Next) {
-						Queue.push_back(Next);
+					Err(_) => return (Next, Missing),
+				};
+
+				for Specifier in Specifiers(&Text, File) {
+					match Resolve(File, &Specifier) {
+						Some(Resolved) => Next.push(Resolved),
+
+						// A bare specifier is a package, not a tree module;
+						// only a relative one that resolves nowhere is a graph
+						// hole.
+						None => {
+							if Specifier.starts_with('.') {
+								Missing += 1;
+							}
+						},
 					}
-				},
+				}
 
-				// A bare specifier is a package, not a tree module; only a
-				// relative one that resolves nowhere is a graph hole.
-				None => {
-					if Specifier.starts_with('.') {
-						Unresolved += 1;
-					}
-				},
+				(Next, Missing)
+			})
+			.collect();
+
+		let mut NextFrontier:Vec<PathBuf> = Vec::new();
+
+		for (Next, Missing) in Expanded {
+			Unresolved += Missing;
+
+			for Each in Next {
+				if Seen.insert(Each.clone()) {
+					NextFrontier.push(Each);
+				}
 			}
 		}
+
+		Frontier = NextFrontier;
 	}
 
 	(Seen, Unresolved)
