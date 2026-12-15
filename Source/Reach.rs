@@ -191,26 +191,34 @@ pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 
 	let mut Reached:usize = 0;
 
-	for Each in walkdir::WalkDir::new(Base) {
-		let Entry = match Each {
-			Ok(Each) => Each,
+	let Files:Vec<PathBuf> = walkdir::WalkDir::new(&Base)
+		.into_iter()
+		.filter_map(|Each| Each.ok())
+		.filter(|Entry| {
+			Entry.file_type().is_file()
+				&& crate::Classify::Extension::Fn(Entry.path()) == Some("js")
+		})
+		.map(|Entry| Entry.path().to_path_buf())
+		.collect();
 
-			Err(_) => continue,
-		};
+	// One metadata stat per file, so the count runs on the pool and the
+	// totals are folded in file order.
+	let Counted:Vec<(bool, u64)> = Files
+		.par_iter()
+		.map(|Path:&PathBuf| -> (bool, u64) {
+			let Bytes =
+				std::fs::metadata(Path).map(|Each| Each.len()).unwrap_or(0);
 
-		if !Entry.file_type().is_file()
-			|| crate::Classify::Extension::Fn(Entry.path()) != Some("js")
-		{
-			continue;
-		}
+			(Seen.contains(Path), Bytes)
+		})
+		.collect();
 
-		let Bytes = Entry.metadata().map(|Each| Each.len()).unwrap_or(0);
-
+	for (ReachedOne, Bytes) in Counted {
 		Total += 1;
 
 		TotalBytes += Bytes;
 
-		if Seen.contains(Entry.path()) {
+		if ReachedOne {
 			Reached += 1;
 
 			ReachedBytes += Bytes;
