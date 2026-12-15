@@ -21,117 +21,24 @@
 //! - A `registerChannel` call whose first argument is not a string literal: not
 //!   a declared channel id.
 
-use std::path::Path;
-
-use oxc_allocator::Allocator;
 use oxc_ast::ast::{Argument, CallExpression, Expression};
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Parser;
 use oxc_span::GetSpan;
 
-use crate::Layout;
+/// Collect the registered channels from one parsed program.
+pub(crate) fn From<'a>(
+	Text:&'a str,
+	Program:&oxc_ast::ast::Program<'a>,
+) -> Vec<Store::Channel::Type> {
+	let mut Collector = Collector {
+		Text,
 
-/// The derived records and how much of the tree they rest on.
-pub struct Outcome {
-	pub Channels:Vec<Store::Channel::Type>,
+		Out:Vec::new(),
+	};
 
-	pub Scanned:usize,
+	Collector.visit_program(Program);
 
-	pub Skipped:usize,
-}
-
-/// Derive the registered IPC channels as store records.
-pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
-	let Root = Path::new(Paths.Dependency).join(Paths.Source);
-
-	let mut Found:Vec<Store::Channel::Type> = Vec::new();
-
-	let mut Scanned = 0usize;
-
-	let mut Skipped = 0usize;
-
-	for Each in walkdir::WalkDir::new(&Root) {
-		let Entry = match Each {
-			Ok(Each) => Each,
-
-			Err(_) => continue,
-		};
-
-		if !Entry.file_type().is_file() {
-			continue;
-		}
-
-		let Path = Entry.path();
-
-		if crate::Classify::Extension::Fn(Path) != Some("ts") {
-			continue;
-		}
-
-		let Relative = Path
-			.strip_prefix(&Root)
-			.map(|Each| Each.to_string_lossy().replace('\\', "/"))
-			.unwrap_or_default();
-
-		if Relative.contains("/test/") || Relative.starts_with("test/") {
-			continue;
-		}
-
-		let Text = match std::fs::read_to_string(Path) {
-			Ok(Each) => Each,
-
-			Err(_) => {
-				Skipped += 1;
-
-				continue;
-			},
-		};
-
-		let Sha = match Store::Publish::Digest(Path) {
-			Ok(Each) => Each,
-
-			Err(_) => {
-				Skipped += 1;
-
-				continue;
-			},
-		};
-
-		let Allocator = Allocator::default();
-
-		let Kind = crate::Classify::SourceType::Fn(&Path.to_string_lossy());
-
-		let Parsed = Parser::new(&Allocator, &Text, Kind).parse();
-
-		if !Parsed.diagnostics.is_empty() {
-			Skipped += 1;
-
-			continue;
-		}
-
-		Scanned += 1;
-
-		let mut Collector = Collector { Text:&Text, Out:Vec::new() };
-
-		Collector.visit_program(&Parsed.program);
-
-		for mut One in Collector.Out {
-			One.Module = Relative.clone();
-
-			One.SourceSha256 = Some(Sha.clone());
-
-			One.Side = crate::Facts::Services::Side_Of(&Relative);
-
-			Found.push(One);
-		}
-	}
-
-	Found.sort_by(|A, B| {
-		(A.Id.clone(), A.Module.clone()).cmp(&(B.Id.clone(), B.Module.clone()))
-	});
-
-	Found.dedup_by(|A, B| A.Id == B.Id && A.Module == B.Module);
-
-	Ok(Outcome { Channels:Found, Scanned, Skipped })
+	Collector.Out
 }
 
 /// Collects `registerChannel('id', handler)` calls from anywhere in a module.

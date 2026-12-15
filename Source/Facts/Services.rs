@@ -28,12 +28,8 @@
 //! - A `createDecorator` call whose first argument is not a string literal: not
 //!   a declared service id.
 
-use std::{
-	collections::{HashMap, HashSet},
-	path::Path,
-};
+use std::collections::HashSet;
 
-use oxc_allocator::Allocator;
 use oxc_ast::ast::{
 	Argument,
 	BindingPattern,
@@ -42,162 +38,56 @@ use oxc_ast::ast::{
 	VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Parser;
-use oxc_span::GetSpan;
 
-use crate::Layout;
+/// Collect the service declarations and referenced identifier names from one parsed
+/// program.
+pub(crate) fn From<'a>(
+	Text:&'a str,
+	Program:&oxc_ast::ast::Program<'a>,
+) -> (Vec<Store::Service::Type>, HashSet<String>) {
+	let mut Collector = Collector {
+		Text,
 
-/// The derived records and how much of the tree they rest on.
-pub struct Outcome {
-	pub Services:Vec<Store::Service::Type>,
+		Services:Vec::new(),
 
-	pub Scanned:usize,
+		Names:HashSet::new(),
+	};
 
-	pub Skipped:usize,
-}
+	Collector.visit_program(Program);
 
-/// Derive the service identifiers as store records.
-pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
-	let Root = Path::new(Paths.Dependency).join(Paths.Source);
-
-	let mut Declared:Vec<(String, String, String, u32, String)> = Vec::new();
-
-	// One set of referencing files per identifier name: the substitution cost
-	// of a service is how many modules name its symbol.
-	let mut References:HashMap<String, HashSet<String>> = HashMap::new();
-
-	let mut Scanned = 0usize;
-
-	let mut Skipped = 0usize;
-
-	for Each in walkdir::WalkDir::new(&Root) {
-		let Entry = match Each {
-			Ok(Each) => Each,
-
-			Err(_) => continue,
-		};
-
-		if !Entry.file_type().is_file() {
-			continue;
-		}
-
-		let Path = Entry.path();
-
-		if crate::Classify::Extension::Fn(Path) != Some("ts") {
-			continue;
-		}
-
-		let Relative = Path
-			.strip_prefix(&Root)
-			.map(|Each| Each.to_string_lossy().replace('\\', "/"))
-			.unwrap_or_default();
-
-		// Test fixtures declare decorators too (`createDecorator('A')`), and a
-		// service id that only a test uses is not part of the product's
-		// surface.
-		if Relative.contains("/test/") || Relative.starts_with("test/") {
-			continue;
-		}
-
-		let Text = match std::fs::read_to_string(Path) {
-			Ok(Each) => Each,
-
-			Err(_) => {
-				Skipped += 1;
-
-				continue;
-			},
-		};
-
-		let Sha = match Store::Publish::Digest(Path) {
-			Ok(Each) => Each,
-
-			Err(_) => {
-				Skipped += 1;
-
-				continue;
-			},
-		};
-
-		let Allocator = Allocator::default();
-
-		let Kind = crate::Classify::SourceType::Fn(&Path.to_string_lossy());
-
-		let Parsed = Parser::new(&Allocator, &Text, Kind).parse();
-
-		if !Parsed.diagnostics.is_empty() {
-			Skipped += 1;
-
-			continue;
-		}
-
-		Scanned += 1;
-
-		let mut Collector =
-			Collector { Text:&Text, Services:Vec::new(), Names:HashSet::new() };
-
-		Collector.visit_program(&Parsed.program);
-
-		for (Id, Symbol, Line) in Collector.Services {
-			Declared.push((Id, Symbol, Relative.clone(), Line, Sha.clone()));
-		}
-
-		for Name in Collector.Names {
-			References.entry(Name).or_default().insert(Relative.clone());
-		}
-	}
-
-	let mut Services:Vec<Store::Service::Type> = Declared
+	let Services = Collector
+		.Services
 		.into_iter()
-		.map(|(Id, Symbol, Module, Line, SourceSha256)| {
-			let Dependents = References
-				.get(&Symbol)
-				.map(|Files| {
-					let Own = if Files.contains(&Module) { 1 } else { 0 };
+		.map(|(Id, Symbol, Line)| Store::Service::Type {
+			Id,
 
-					Files.len().saturating_sub(Own)
-				})
-				.unwrap_or(0);
+			Symbol,
 
-			Store::Service::Type {
-				Id,
+			Module:String::new(),
 
-				Symbol,
+			Line:Some(Line),
 
-				Module:Module.clone(),
+			SourceSha256:None,
 
-				Line:Some(Line),
+			Side:String::new(),
 
-				SourceSha256:Some(SourceSha256),
+			Dependents:0,
 
-				Side:Side_Of(&Module),
+			Resolution:Store::Service::Resolution {
+				Mechanism:String::from("createDecorator"),
 
-				Dependents,
+				Module:String::from("vs/platform/instantiation/common/instantiation.ts"),
 
-				Resolution:Store::Service::Resolution {
-					Mechanism:String::from("createDecorator"),
+				Key:String::from("Id"),
 
-					Module:String::from(
-						"vs/platform/instantiation/common/instantiation.ts",
-					),
+				Evidence:String::from("createDecorator('...')"),
+			},
 
-					Key:String::from("Id"),
-
-					Evidence:String::from("createDecorator('...')"),
-				},
-
-				Derivation:String::from("oxc:createDecorator"),
-			}
+			Derivation:String::from("oxc:createDecorator"),
 		})
 		.collect();
 
-	Services.sort_by(|A, B| {
-		(A.Id.clone(), A.Module.clone()).cmp(&(B.Id.clone(), B.Module.clone()))
-	});
-
-	Services.dedup_by(|A, B| A.Id == B.Id && A.Module == B.Module);
-
-	Ok(Outcome { Services, Scanned, Skipped })
+	(Services, Collector.Names)
 }
 
 /// Which side a module belongs to, by VSCode's own directory convention.

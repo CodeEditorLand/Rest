@@ -19,132 +19,27 @@
 //! - A member whose type text is conditional/infer/any: recorded as a hole, not as a
 //!   concrete type.
 
-use std::path::Path;
-
-use oxc_allocator::Allocator;
 use oxc_ast::ast::{
 	Class, Declaration, TSEnumDeclaration, TSInterfaceDeclaration, TSSignature,
 	TSTypeAliasDeclaration,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Parser;
 use oxc_span::GetSpan;
 
-use crate::Layout;
+/// Collect the declaration schemas from one parsed program.
+pub(crate) fn From<'a>(
+	Text:&'a str,
+	Program:&oxc_ast::ast::Program<'a>,
+) -> Vec<Store::Schema::Type> {
+	let mut Collector = Collector {
+		Text,
 
-/// The derived records and how much of the tree they rest on.
-pub struct Outcome {
-	pub Schemas:Vec<Store::Schema::Type>,
+		Out:Vec::new(),
+	};
 
-	pub Scanned:usize,
+	Collector.visit_program(Program);
 
-	pub Skipped:usize,
-}
-
-/// Derive the declaration schemas as store records.
-pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
-	let Root = Path::new(Paths.Dependency).join(Paths.Source);
-
-	let mut Found:Vec<Store::Schema::Type> = Vec::new();
-
-	let mut Scanned = 0usize;
-
-	let mut Skipped = 0usize;
-
-	for Each in walkdir::WalkDir::new(&Root) {
-		let Entry = match Each {
-			Ok(Each) => Each,
-
-			Err(_) => continue,
-		};
-
-		if !Entry.file_type().is_file() {
-			continue;
-		}
-
-		let Path = Entry.path();
-
-		if crate::Classify::Extension::Fn(Path) != Some("ts") {
-			continue;
-		}
-
-		let Relative = Path
-			.strip_prefix(&Root)
-			.map(|Each| Each.to_string_lossy().replace('\\', "/"))
-			.unwrap_or_default();
-
-		if Relative.contains("/test/") || Relative.starts_with("test/") {
-			continue;
-		}
-
-		let Text = match std::fs::read_to_string(Path) {
-			Ok(Each) => Each,
-
-			Err(_) => {
-				Skipped += 1;
-
-				continue;
-			}
-		};
-
-		let Sha = match Store::Publish::Digest(Path) {
-			Ok(Each) => Each,
-
-			Err(_) => {
-				Skipped += 1;
-
-				continue;
-			}
-		};
-
-		let Allocator = Allocator::default();
-
-		let Kind = crate::Classify::SourceType::Fn(&Path.to_string_lossy());
-
-		let Parsed = Parser::new(&Allocator, &Text, Kind).parse();
-
-		if !Parsed.diagnostics.is_empty() {
-			Skipped += 1;
-
-			continue;
-		}
-
-		Scanned += 1;
-
-		let Side = crate::Facts::Services::Side_Of(&Relative);
-
-		let mut Collector = Collector {
-			Text:&Text,
-
-			Out:Vec::new(),
-		};
-
-		Collector.visit_program(&Parsed.program);
-
-		for mut One in Collector.Out {
-			One.Id = format!("{}#{}", Relative, One.Name);
-
-			One.Module = Relative.clone();
-
-			One.SourceSha256 = Some(Sha.clone());
-
-			One.Side = Side.clone();
-
-			Found.push(One);
-		}
-	}
-
-	Found.sort_by(|A, B| A.Key().cmp(B.Key()));
-
-	Found.dedup_by(|A, B| A.Id == B.Id);
-
-	Ok(Outcome {
-		Schemas:Found,
-
-		Scanned,
-
-		Skipped,
-	})
+	Collector.Out
 }
 
 /// Collects top-level declarations and their members.

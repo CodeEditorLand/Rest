@@ -132,22 +132,17 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 				Err(Why) => eprintln!("not projected: {Why}"),
 			}
 
-			// The service identifiers VSCode declares, read from source by OXC
-			// and written into the store's Service table - facts live in redb,
-			// not in a JSON file.
-			match crate::Facts::Services::Fn(&crate::Layout::Default::Fn()) {
+			// One OXC pass over the pinned source feeds every fact table.
+			match crate::Facts::Scan::Fn(&crate::Layout::Default::Fn()) {
 				Ok(Outcome) => {
-					// The earlier JSON projection named a file that no longer
-					// exists; remove the artefact so `Poll` does not verify a
-					// vanished path.
+					// The earlier JSON projection named a file that no longer exists;
+					// remove the artefact so `Poll` does not verify a vanished path.
 					if let Ok(true) = Store::Publish::Forget(
 						std::path::Path::new(&Store),
 						"Rest",
 						"Services",
 					) {
-						println!(
-							"forgot Rest Services (moved to the Service table)"
-						);
+						println!("forgot Rest Services (moved to the Service table)");
 					}
 
 					match Store::Service::Write(
@@ -158,93 +153,69 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						"rest:oxc:createDecorator",
 						"services",
 					) {
-						Ok(Count) => {
-							println!(
-								"services	{Count} record(s) written ({} \
-								 scanned, {} skipped)",
-								Outcome.Scanned, Outcome.Skipped
-							)
-						},
+						Ok(Count) => println!(
+							"services\t{Count} record(s) written ({} scanned, {} skipped)",
+							Outcome.Scanned, Outcome.Skipped
+						),
 
 						Err(Why) => eprintln!("not written: {Why}"),
 					}
 
-					// The IPC channels VSCode registers: the map the bridge
-					// needs.
-					match crate::Facts::Channels::Fn(
-						&crate::Layout::Default::Fn(),
-					) {
-						Ok(Outcome) => {
-							match Store::Channel::Write(
-								std::path::Path::new(&Store),
-								&Outcome.Channels,
-								Outcome.Scanned,
-								Outcome.Skipped,
-								"rest:oxc:registerChannel",
-								"channels",
-							) {
-								Ok(Count) => {
-									println!(
-										"channels	{Count} record(s) written \
-										 ({} scanned, {} skipped)",
-										Outcome.Scanned, Outcome.Skipped
-									)
-								},
-
-								Err(Why) => eprintln!("not written: {Why}"),
-							}
-						},
-
-						Err(Why) => eprintln!("not written: {Why}"),
-					}
-
-					// The declarations VSCode's source makes: interfaces, types, classes,
-					// enums with members and explicit holes.
-					match crate::Facts::Schemas::Fn(&crate::Layout::Default::Fn()) {
-						Ok(Outcome) => match Store::Schema::Write(
-							std::path::Path::new(&Store),
-							&Outcome.Schemas,
-							Outcome.Scanned,
-							Outcome.Skipped,
-							"rest:oxc:declaration",
-							"schemas",
-						) {
-							Ok(Count) => println!(
-								"schemas	{Count} record(s) written ({} scanned, {} skipped)",
-								Outcome.Scanned, Outcome.Skipped
-							),
-
-							Err(Why) => eprintln!("not written: {Why}"),
-						},
-
-						Err(Why) => eprintln!("not written: {Why}"),
-					}
-
-					// Rest's own model projection: how the facts were derived, written in
-					// the shared Model template's shape for git review.
-					// review.
-					let ElementDir =
-						std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-
-					let Revision = std::env::var("LAND_REVISION")
-						.unwrap_or_else(|_| String::from("working-tree"));
-
-					match crate::Model::Emit(
+					match Store::Channel::Write(
 						std::path::Path::new(&Store),
-						ElementDir,
-						&Revision,
+						&Outcome.Channels,
+						Outcome.Scanned,
+						Outcome.Skipped,
+						"rest:oxc:registerChannel",
+						"channels",
 					) {
-						Ok(Paths) => {
-							for At in Paths {
-								println!("model	projected {}", At.display());
-							}
-						},
+						Ok(Count) => println!(
+							"channels\t{Count} record(s) written ({} scanned, {} skipped)",
+							Outcome.Scanned, Outcome.Skipped
+						),
 
-						Err(Why) => eprintln!("not projected: {Why}"),
+						Err(Why) => eprintln!("not written: {Why}"),
+					}
+
+					match Store::Schema::Write(
+						std::path::Path::new(&Store),
+						&Outcome.Schemas,
+						Outcome.Scanned,
+						Outcome.Skipped,
+						"rest:oxc:declaration",
+						"schemas",
+					) {
+						Ok(Count) => println!(
+							"schemas\t{Count} record(s) written ({} scanned, {} skipped)",
+							Outcome.Scanned, Outcome.Skipped
+						),
+
+						Err(Why) => eprintln!("not written: {Why}"),
+					}
+				}
+
+				Err(Why) => eprintln!("not written: {Why}"),
+			}
+
+			// Rest's own model projection: how the facts were derived, written in
+			// the shared Model template's shape for git review.
+			let ElementDir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+
+			let Revision = std::env::var("LAND_REVISION")
+				.unwrap_or_else(|_| String::from("working-tree"));
+
+			match crate::Model::Emit(
+				std::path::Path::new(&Store),
+				ElementDir,
+				&Revision,
+			) {
+				Ok(Paths) => {
+					for At in Paths {
+						println!("model\tprojected {}", At.display());
 					}
 				},
 
-				Err(Why) => eprintln!("not written: {Why}"),
+				Err(Why) => eprintln!("not projected: {Why}"),
 			}
 		}
 

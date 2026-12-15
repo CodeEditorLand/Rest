@@ -25,6 +25,9 @@
 /// The IPC channels registered in the upstream source.
 pub mod Channels;
 
+/// One pass over the upstream source feeding every fact collector.
+pub mod Scan;
+
 /// The declarations the upstream source makes (interfaces, types, classes, enums).
 pub mod Schemas;
 
