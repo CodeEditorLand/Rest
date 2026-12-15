@@ -140,6 +140,8 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						&Outcome.Services,
 						Outcome.Scanned,
 						Outcome.Skipped,
+						"rest:oxc:createDecorator",
+						"services",
 					) {
 						Ok(Count) => println!(
 							"services	{Count} record(s) written ({} scanned, {} skipped)",
@@ -156,6 +158,8 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 							&Outcome.Channels,
 							Outcome.Scanned,
 							Outcome.Skipped,
+							"rest:oxc:registerChannel",
+							"channels",
 						) {
 							Ok(Count) => println!(
 								"channels	{Count} record(s) written ({} scanned, {} skipped)",

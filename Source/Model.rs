@@ -1,16 +1,17 @@
-//! # Model: Rest's own projection of the facts it derived
+//! # Model: Rest's own projections, assembled from plans
 //!
 //! ## What this is
 //!
-//! Rest renders its own `Model/` files from the store: today `Services.md`, the
-//! service identifiers derived from VSCode's source, with evidence and model fields.
+//! Rest declares its projections as `Model::Plan` values (columns + `{Field}` templates)
+//! and the shared `Shared/Model` helper renders them from the store's records. Today:
+//! `Services.md` and `Channels.md`.
 //!
 //! ## Why it exists
 //!
-//! The store is working state; git holds text a reviewer can diff. Rest is the only
-//! Element that reads VSCode's source, so its derivation is the only one that can say
-//! how the service facts were obtained - and it writes that down in the shared
-//! `Model` template's shape.
+//! The projection mechanism (render, digest, write, gate) is shared; the domain
+//! knowledge (which columns, which fields) belongs to Rest and is declared here as a
+//! plan, not hand-mapped row by row. The store is working state; git holds text a
+//! reviewer can diff.
 //!
 //! ## What it refuses
 //!
@@ -21,59 +22,81 @@
 
 use std::path::{Path, PathBuf};
 
+const Services_Plan: ::Model::Plan = ::Model::Plan {
+	Element:"Rest",
+
+	Title:"Services",
+
+	Columns:&[
+		::Model::Column {
+			Header:"Id",
+
+			Template:"{Id}",
+		},
+		::Model::Column {
+			Header:"Symbol",
+
+			Template:"{Symbol}",
+		},
+		::Model::Column {
+			Header:"Side",
+
+			Template:"{Side}",
+		},
+		::Model::Column {
+			Header:"Dependents",
+
+			Template:"{Dependents}",
+		},
+		::Model::Column {
+			Header:"Module:Line",
+
+			Template:"{Module}:{Line}",
+		},
+	],
+};
+
+const Channels_Plan: ::Model::Plan = ::Model::Plan {
+	Element:"Rest",
+
+	Title:"Channels",
+
+	Columns:&[
+		::Model::Column {
+			Header:"Id",
+
+			Template:"{Id}",
+		},
+		::Model::Column {
+			Header:"Service",
+
+			Template:"{Service}",
+		},
+		::Model::Column {
+			Header:"Side",
+
+			Template:"{Side}",
+		},
+		::Model::Column {
+			Header:"Module:Line",
+
+			Template:"{Module}:{Line}",
+		},
+	],
+};
+
 /// The services projection, as text.
 pub fn Services(Store:&Path, Revision:&str) -> Result<String, String> {
-	let Rows = Store::Service::Read(Store)?;
+	let Rows = Values(&Store::Service::Read(Store)?)?;
 
-	let Table:Vec<Vec<String>> = Rows
-		.iter()
-		.map(|Each| {
-			vec![
-				Each.Id.clone(),
-				Each.Symbol.clone(),
-				Each.Side.clone(),
-				Each.Dependents.to_string(),
-				format!(
-					"{}:{}",
-					Each.Module,
-					Each.Line
-						.map(|Each| Each.to_string())
-						.unwrap_or_else(|| String::from("-"))
-				),
-			]
-		})
-		.collect();
-
-	let Headers = ["Id", "Symbol", "Side", "Dependents", "Module:Line"];
-
-	Ok(::Model::Render("Rest", "Services", Revision, &Headers, &Table))
+	Ok(::Model::Table(&Services_Plan, Revision, &Rows))
 }
 
 /// The channels projection, as text.
 pub fn Channels(Store:&Path, Revision:&str) -> Result<String, String> {
-	let Rows = Store::Channel::Read(Store)?;
+	let Rows = Values(&Store::Channel::Read(Store)?)?;
 
-	let Table:Vec<Vec<String>> = Rows
-		.iter()
-		.map(|Each| {
-			vec![
-				Each.Id.clone(),
-				Each.Service.clone(),
-				Each.Side.clone(),
-				format!(
-					"{}:{}",
-					Each.Module,
-					Each.Line
-						.map(|Each| Each.to_string())
-						.unwrap_or_else(|| String::from("-"))
-				),
-			]
-		})
-		.collect();
-
-	let Headers = ["Id", "Service", "Side", "Module:Line"];
-
-	Ok(::Model::Render("Rest", "Channels", Revision, &Headers, &Table))
+	Ok(::Model::Table(&Channels_Plan, Revision, &Rows))
 }
 
 /// Render and write `Model/Services.md` and `Model/Channels.md` beside Rest's source.
@@ -93,4 +116,11 @@ pub fn Emit(Store:&Path, ElementDir:&Path, Revision:&str) -> Result<Vec<PathBuf>
 	)?);
 
 	Ok(Out)
+}
+
+/// Record values for the plan's field templates.
+fn Values<Each:serde::Serialize>(Rows:&[Each]) -> Result<Vec<serde_json::Value>, String> {
+	Rows.iter()
+		.map(|One| serde_json::to_value(One).map_err(|Each| format!("{Each}")))
+		.collect()
 }
