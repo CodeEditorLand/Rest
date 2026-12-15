@@ -230,7 +230,7 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						Err(Why) => eprintln!("not written: {Why}"),
 					}
 
-					match Store::Channel::Write(
+					match Store::Channel::Write_With(
 						std::path::Path::new(&Store),
 						&Outcome.Channels,
 						Outcome.Scanned,
@@ -249,7 +249,7 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						Err(Why) => eprintln!("not written: {Why}"),
 					}
 
-					match Store::Command::Write(
+					match Store::Command::Write_With(
 						std::path::Path::new(&Store),
 						&Outcome.Commands,
 						Outcome.Scanned,
@@ -290,7 +290,7 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						Err(Why) => eprintln!("not written: {Why}"),
 					}
 
-					match Store::Condition::Write(
+					match Store::Condition::Write_With(
 						std::path::Path::new(&Store),
 						&Outcome.Conditions,
 						Outcome.Scanned,
