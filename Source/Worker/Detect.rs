@@ -22,8 +22,9 @@
 //! Implementation detail: `Named`, `Marker` and `Imports` are the three
 //! tests of one scan, used by `Fn` alone.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
+use rayon::prelude::*;
 use walkdir::WalkDir;
 
 use crate::{Configuration, Worker::Info};
@@ -42,25 +43,27 @@ pub fn Fn(
 		true => {},
 	}
 
-	let mut Workers = Vec::new();
-
-	for Each in WalkDir::new(Root)
+	// Collect the file list first, then test and describe each file on the
+	// pool: a worker marker and its imports are one file read each, and the
+	// answer keeps the walk order.
+	let Files:Vec<PathBuf> = WalkDir::new(Root)
 		.follow_links(true)
 		.into_iter()
 		.filter_map(|Each| Each.ok())
-	{
-		let Path = Each.path();
+		.filter(|Each| Each.path().is_file())
+		.map(|Each| Each.path().to_path_buf())
+		.collect();
 
-		match Path.is_file() && (Named(Path) || Marker(Path)) {
-			true => {
-				Workers.push(Describe(Path, Config));
-			},
+	Files
+		.par_iter()
+		.filter_map(|Path:&PathBuf| {
+			match Named(Path) || Marker(Path) {
+				true => Some(Describe(Path, Config)),
 
-			false => {},
-		}
-	}
-
-	Workers
+				false => None,
+			}
+		})
+		.collect()
 }
 
 /// Whether a file name matches a worker convention.

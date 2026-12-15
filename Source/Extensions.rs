@@ -41,6 +41,7 @@ use std::{
 };
 
 use anyhow::Result;
+use rayon::prelude::*;
 use serde_json::{Map, Value, json};
 
 use crate::Layout;
@@ -119,79 +120,84 @@ fn Scan(Base:&Path) -> Vec<Found> {
 		Err(_) => return vec![],
 	};
 
-	let mut Results:Vec<Found> = Vec::new();
+	let Directories:Vec<PathBuf> = Entries
+		.flatten()
+		.map(|Each| Each.path())
+		.filter(|Directory| Directory.is_dir())
+		.collect();
 
-	for Each in Entries.flatten() {
-		let Directory = Each.path();
+	// Every extension directory is its own pair of small JSON reads, so the
+	// scan runs on rayon's pool and the results keep the directory order.
+	Directories
+		.par_iter()
+		.filter_map(|Directory:&PathBuf| -> Option<Found> {
+			let Entry =
+				match Directory.file_name().and_then(|Each| Each.to_str()) {
+					Some(Each) if !Each.starts_with('.') => Each.to_string(),
 
-		if !Directory.is_dir() {
-			continue;
-		}
+					_ => return None,
+				};
 
-		let Entry = match Directory.file_name().and_then(|Each| Each.to_str()) {
-			Some(Each) if !Each.starts_with('.') => Each.to_string(),
+			let Raw = match std::fs::read_to_string(
+				Directory.join("package.json"),
+			) {
+				Ok(Each) => Each,
 
-			_ => continue,
-		};
+				Err(_) => return None,
+			};
 
-		let Raw = match std::fs::read_to_string(Directory.join("package.json"))
-		{
-			Ok(Each) => Each,
+			let mut Manifest:Value = match serde_json::from_str(&Raw) {
+				Ok(Each) => Each,
 
-			Err(_) => continue,
-		};
+				Err(_) => return None,
+			};
 
-		let mut Manifest:Value = match serde_json::from_str(&Raw) {
-			Ok(Each) => Each,
-
-			Err(_) => continue,
-		};
-
-		// `package.nls.json` holds the strings a manifest refers to as
-		// `%key%`. Resolved here rather than at read time by the consumer, so
-		// every consumer gets the same text.
-		let Nls = std::fs::read_to_string(Directory.join("package.nls.json"))
+			// `package.nls.json` holds the strings a manifest refers to as
+			// `%key%`. Resolved here rather than at read time by the consumer,
+			// so every consumer gets the same text.
+			let Nls = std::fs::read_to_string(
+				Directory.join("package.nls.json"),
+			)
 			.ok()
 			.and_then(|Each| serde_json::from_str::<Value>(&Each).ok())
 			.map(|Each| Messages(&Each))
 			.unwrap_or_default();
 
-		if !Nls.is_empty() {
-			Resolve(&mut Manifest, &Nls);
-		}
+			if !Nls.is_empty() {
+				Resolve(&mut Manifest, &Nls);
+			}
 
-		let Publisher = Manifest
-			.get("publisher")
-			.and_then(|Each| Each.as_str())
-			.map(|Each| Each.to_string())
-			.unwrap_or_else(|| {
-				Entry.split('.').next().unwrap_or("unknown").to_string()
-			});
+			let Publisher = Manifest
+				.get("publisher")
+				.and_then(|Each| Each.as_str())
+				.map(|Each| Each.to_string())
+				.unwrap_or_else(|| {
+					Entry.split('.').next().unwrap_or("unknown").to_string()
+				});
 
-		let Name = Manifest
-			.get("name")
-			.and_then(|Each| Each.as_str())
-			.map(|Each| Each.to_string())
-			.unwrap_or_else(|| {
-				Entry.split('.').skip(1).collect::<Vec<_>>().join(".")
-			});
+			let Name = Manifest
+				.get("name")
+				.and_then(|Each| Each.as_str())
+				.map(|Each| Each.to_string())
+				.unwrap_or_else(|| {
+					Entry.split('.').skip(1).collect::<Vec<_>>().join(".")
+				});
 
-		let Name = match Name.is_empty() {
-			true => Entry.clone(),
+			let Name = match Name.is_empty() {
+				true => Entry.clone(),
 
-			false => Name,
-		};
+				false => Name,
+			};
 
-		Results.push(Found {
-			Id:format!("{}.{}", Publisher, Name),
+			Some(Found {
+				Id:format!("{}.{}", Publisher, Name),
 
-			Path:Directory.to_string_lossy().to_string(),
+				Path:Directory.to_string_lossy().to_string(),
 
-			Manifest,
-		});
-	}
-
-	Results
+				Manifest,
+			})
+		})
+		.collect()
 }
 
 /// Flatten `package.nls.json` into `key -> message`.
