@@ -51,7 +51,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 				if let Some(Argument::StringLiteral(First)) = It.arguments.first() {
 					if let Some(Id) = First.value.as_str() {
 						let Interface = It
-							.type_parameters
+							.type_arguments
 							.as_ref()
 							.map(|Params| {
 								let Span = Params.span();
