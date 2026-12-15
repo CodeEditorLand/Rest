@@ -61,6 +61,12 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<String> {
 			.map(|Each| Each.to_string_lossy().replace('\\', "/"))
 			.unwrap_or_default();
 
+		// Test fixtures declare decorators too (`createDecorator('A')`), and a
+		// service id that only a test uses is not part of the product's surface.
+		if Relative.contains("/test/") || Relative.starts_with("test/") {
+			continue;
+		}
+
 		let Allocator = Allocator::default();
 
 		let Kind = crate::Classify::SourceType::Fn(&Path.to_string_lossy());
