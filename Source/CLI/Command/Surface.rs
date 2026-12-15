@@ -154,6 +154,10 @@ pub fn Fn() -> Command {
 			"Re-emit the Element's Model projections from the store (no tree \
 			 rebuild)",
 		))
+		.subcommand(Command::new("facts").about(
+			"Derive the source facts (state families, events) into the store \
+			 (no tree rebuild)",
+		))
 		.subcommand(Command::new("server").about(
 			"Compile the VS Code server tree and place what it runs with",
 		))

@@ -56,6 +56,41 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 		};
 	}
 
+	if Matches.subcommand_matches("facts").is_some() {
+		// A facts-only pass: one OXC walk over the pinned source, writing the
+		// state-family and event tables - no tree rebuild.
+		let Store = std::env::var("LAND_STORE")
+			.unwrap_or_else(|_| String::from("../../Target/Knowledge.redb"));
+
+		let Outcome = crate::Facts::Scan::Fn(&crate::Layout::Default::Fn())?;
+
+		match Store::StateFamily::Write(
+			std::path::Path::new(&Store),
+			&Outcome.StateFamilies,
+		) {
+			Ok(Count) => {
+				println!(
+					"statefamilies	{Count} record(s) written ({} scanned, {} \
+					 skipped)",
+					Outcome.Scanned, Outcome.Skipped
+				)
+			},
+
+			Err(Why) => eprintln!("not written: {Why}"),
+		}
+
+		match Store::Event::Write(std::path::Path::new(&Store), &Outcome.Events)
+		{
+			Ok(Count) => {
+				println!("events	{Count} record(s) written")
+			},
+
+			Err(Why) => eprintln!("not written: {Why}"),
+		}
+
+		return Ok(());
+	}
+
 	if Matches.subcommand_matches("model").is_some() {
 		// A projection refresh reads the store and writes Model/*.md; no tree
 		// rebuild.
