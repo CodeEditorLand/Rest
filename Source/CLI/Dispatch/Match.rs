@@ -149,8 +149,27 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						Err(Why) => eprintln!("not written: {Why}"),
 					}
 
-					// Rest's own model projection: how the service facts were derived,
-					// written in the shared Model template's shape for git review.
+					// The IPC channels VSCode registers: the map the bridge needs.
+					match crate::Facts::Channels::Fn(&crate::Layout::Default::Fn()) {
+						Ok(Outcome) => match Store::Channel::Write(
+							std::path::Path::new(&Store),
+							&Outcome.Channels,
+							Outcome.Scanned,
+							Outcome.Skipped,
+						) {
+							Ok(Count) => println!(
+								"channels	{Count} record(s) written ({} scanned, {} skipped)",
+								Outcome.Scanned, Outcome.Skipped
+							),
+
+							Err(Why) => eprintln!("not written: {Why}"),
+						},
+
+						Err(Why) => eprintln!("not written: {Why}"),
+					}
+
+					// Rest's own model projection: how the facts were derived, written in
+					// the shared Model template's shape for git review.
 					let ElementDir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 					let Revision = std::env::var("LAND_REVISION")
@@ -161,7 +180,11 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						ElementDir,
 						&Revision,
 					) {
-						Ok(At) => println!("model	projected {}", At.display()),
+						Ok(Paths) => {
+							for At in Paths {
+								println!("model	projected {}", At.display());
+							}
+						}
 
 						Err(Why) => eprintln!("not projected: {Why}"),
 					}

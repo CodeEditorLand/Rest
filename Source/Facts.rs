@@ -21,5 +21,8 @@
 //!
 //! Schema index: this file declares its children and holds no definition of its own.
 
+/// The IPC channels registered in the upstream source.
+pub mod Channels;
+
 /// The service identifiers declared in the upstream source.
 pub mod Services;

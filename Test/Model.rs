@@ -16,4 +16,8 @@ fn the_committed_services_projection_is_current() {
 	let Expected = Library::Model::Services(&Store, "working-tree").expect("renders");
 
 	Model::Gate(ElementDir, "Services.md", &Expected).expect("the committed projection is current");
+
+	let Expected = Library::Model::Channels(&Store, "working-tree").expect("renders");
+
+	Model::Gate(ElementDir, "Channels.md", &Expected).expect("the committed projection is current");
 }

@@ -49,9 +49,48 @@ pub fn Services(Store:&Path, Revision:&str) -> Result<String, String> {
 	Ok(::Model::Render("Rest", "Services", Revision, &Headers, &Table))
 }
 
-/// Render and write `Model/Services.md` beside Rest's source.
-pub fn Emit(Store:&Path, ElementDir:&Path, Revision:&str) -> Result<PathBuf, String> {
-	let Text = Services(Store, Revision)?;
+/// The channels projection, as text.
+pub fn Channels(Store:&Path, Revision:&str) -> Result<String, String> {
+	let Rows = Store::Channel::Read(Store)?;
 
-	::Model::Write(ElementDir, "Services.md", &Text)
+	let Table:Vec<Vec<String>> = Rows
+		.iter()
+		.map(|Each| {
+			vec![
+				Each.Id.clone(),
+				Each.Service.clone(),
+				Each.Side.clone(),
+				format!(
+					"{}:{}",
+					Each.Module,
+					Each.Line
+						.map(|Each| Each.to_string())
+						.unwrap_or_else(|| String::from("-"))
+				),
+			]
+		})
+		.collect();
+
+	let Headers = ["Id", "Service", "Side", "Module:Line"];
+
+	Ok(::Model::Render("Rest", "Channels", Revision, &Headers, &Table))
+}
+
+/// Render and write `Model/Services.md` and `Model/Channels.md` beside Rest's source.
+pub fn Emit(Store:&Path, ElementDir:&Path, Revision:&str) -> Result<Vec<PathBuf>, String> {
+	let mut Out = Vec::new();
+
+	Out.push(::Model::Write(
+		ElementDir,
+		"Services.md",
+		&Services(Store, Revision)?,
+	)?);
+
+	Out.push(::Model::Write(
+		ElementDir,
+		"Channels.md",
+		&Channels(Store, Revision)?,
+	)?);
+
+	Ok(Out)
 }
