@@ -265,7 +265,7 @@ impl<'a> Collector<'a> {
 		One.Extends = It
 			.extends
 			.iter()
-			.map(|Each| self.Slice(Each.expression.span().start, Each.expression.span().end))
+			.map(|Each| self.Slice(Each.type_name.span().start, Each.type_name.span().end))
 			.collect();
 
 		for Each in &It.body.body {
@@ -302,15 +302,15 @@ impl<'a> Collector<'a> {
 
 		let mut One = self.Base("class", Name, It.span());
 
-		if let Some(Super) = &It.super_class {
-			One.Extends.push(self.Slice(Super.span().start, Super.span().end));
+		if let Some(Heritage) = &It.heritage {
+			One.Extends.push(
+				self.Slice(Heritage.expression.span().start, Heritage.expression.span().end),
+			);
 		}
 
-		if let Some(Implements) = &It.implements {
-			for Each in Implements {
-				One.Extends
-					.push(self.Slice(Each.expression.span().start, Each.expression.span().end));
-			}
+		for Each in &It.implements {
+			One.Extends
+				.push(self.Slice(Each.expression.span().start, Each.expression.span().end));
 		}
 
 		for Each in &It.body.body {

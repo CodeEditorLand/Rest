@@ -3,9 +3,10 @@
 # Rest - Requirements
 
 revision: `working-tree`
-digest: `c4477ea3e1d4d05d98e7fbbd54c8d61cb98e208845f9c82717ab588976ab332c`
+digest: `0d3180cfc63ded7e6f44e6c649a84fb515c8b4d97d6cb44488554bd7130733dd`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
 | Services.Projection_Current | Element/Rest/Model/Services.md | Projection_Current | Satisfied | Model::Gate |
 | Channels.Projection_Current | Element/Rest/Model/Channels.md | Projection_Current | Satisfied | Model::Gate |
+| Schemas.Projection_Current | Element/Rest/Model/Schemas.md | Projection_Current | Satisfied | Model::Gate |
