@@ -2,9 +2,9 @@
 
 # Rest - Receipts
 
-revision: `working-tree`
-digest: `42df4f428608875a0d3bc48e756ea9ee15ad48809169902b583fdc73e9c387c0`
+revision: `working-tree` digest:
+`42df4f428608875a0d3bc48e756ea9ee15ad48809169902b583fdc73e9c387c0`
 
-| Id | Rule | Revision | Output | Gate | Verdict |
-|---|---|---|---|---|---|
+| Id                        | Rule            | Revision     | Output                                                           | Gate            | Verdict   |
+| ------------------------- | --------------- | ------------ | ---------------------------------------------------------------- | --------------- | --------- |
 | working-tree:f3dff984566a | rest:model:emit | working-tree | f3dff984566a2e2827923abbe2ede941c8d43d5616dc10bfe31e8f5af2670003 | Rest/Test/Model | projected |

@@ -391,11 +391,14 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 			&[
 				("rest.files", FilesAttr.as_str()),
 				("rest.failed", FailedAttr.as_str()),
-				("rest.parallel", match Parallel {
-					true => "true",
+				(
+					"rest.parallel",
+					match Parallel {
+						true => "true",
 
-					false => "false",
-				}),
+						false => "false",
+					},
+				),
 			],
 			ErrorText.as_deref(),
 		);

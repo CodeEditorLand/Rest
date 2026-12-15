@@ -40,27 +40,15 @@ const Services_Plan:Store::Model::Plan = Store::Model::Plan {
 	],
 };
 
-const Schemas_Plan: Store::Model::Plan = Store::Model::Plan {
+const Schemas_Plan:Store::Model::Plan = Store::Model::Plan {
 	Element:"Rest",
 
 	Title:"Schemas",
 
 	Columns:&[
-		Store::Model::Column {
-			Header:"Id",
-
-			Template:"{Id}",
-		},
-		Store::Model::Column {
-			Header:"Kind",
-
-			Template:"{Kind}",
-		},
-		Store::Model::Column {
-			Header:"Side",
-
-			Template:"{Side}",
-		},
+		Store::Model::Column { Header:"Id", Template:"{Id}" },
+		Store::Model::Column { Header:"Kind", Template:"{Kind}" },
+		Store::Model::Column { Header:"Side", Template:"{Side}" },
 		Store::Model::Column {
 			Header:"Module:Line",
 
@@ -69,22 +57,14 @@ const Schemas_Plan: Store::Model::Plan = Store::Model::Plan {
 	],
 };
 
-const Commands_Plan: Store::Model::Plan = Store::Model::Plan {
+const Commands_Plan:Store::Model::Plan = Store::Model::Plan {
 	Element:"Rest",
 
 	Title:"Commands",
 
 	Columns:&[
-		Store::Model::Column {
-			Header:"Id",
-
-			Template:"{Id}",
-		},
-		Store::Model::Column {
-			Header:"Side",
-
-			Template:"{Side}",
-		},
+		Store::Model::Column { Header:"Id", Template:"{Id}" },
+		Store::Model::Column { Header:"Side", Template:"{Side}" },
 		Store::Model::Column {
 			Header:"Module:Line",
 
@@ -93,22 +73,14 @@ const Commands_Plan: Store::Model::Plan = Store::Model::Plan {
 	],
 };
 
-const Conditions_Plan: Store::Model::Plan = Store::Model::Plan {
+const Conditions_Plan:Store::Model::Plan = Store::Model::Plan {
 	Element:"Rest",
 
 	Title:"Conditions",
 
 	Columns:&[
-		Store::Model::Column {
-			Header:"Kind",
-
-			Template:"{Kind}",
-		},
-		Store::Model::Column {
-			Header:"Expression",
-
-			Template:"{Expression}",
-		},
+		Store::Model::Column { Header:"Kind", Template:"{Kind}" },
+		Store::Model::Column { Header:"Expression", Template:"{Expression}" },
 		Store::Model::Column {
 			Header:"Module:Line",
 
@@ -117,27 +89,15 @@ const Conditions_Plan: Store::Model::Plan = Store::Model::Plan {
 	],
 };
 
-const Proxies_Plan: Store::Model::Plan = Store::Model::Plan {
+const Proxies_Plan:Store::Model::Plan = Store::Model::Plan {
 	Element:"Rest",
 
 	Title:"Proxies",
 
 	Columns:&[
-		Store::Model::Column {
-			Header:"Id",
-
-			Template:"{Id}",
-		},
-		Store::Model::Column {
-			Header:"Interface",
-
-			Template:"{Interface}",
-		},
-		Store::Model::Column {
-			Header:"Side",
-
-			Template:"{Side}",
-		},
+		Store::Model::Column { Header:"Id", Template:"{Id}" },
+		Store::Model::Column { Header:"Interface", Template:"{Interface}" },
+		Store::Model::Column { Header:"Side", Template:"{Side}" },
 		Store::Model::Column {
 			Header:"Module:Line",
 
@@ -146,7 +106,7 @@ const Proxies_Plan: Store::Model::Plan = Store::Model::Plan {
 	],
 };
 
-const Channels_Plan: Store::Model::Plan = Store::Model::Plan {
+const Channels_Plan:Store::Model::Plan = Store::Model::Plan {
 	Element:"Rest",
 
 	Title:"Channels",
@@ -210,7 +170,9 @@ pub fn Channels(Store:&Path, Revision:&str) -> Result<String, String> {
 /// the plans generated.
 pub fn Emit(
 	Store:&Path,
+
 	ElementDir:&Path,
+
 	Revision:&str,
 ) -> Result<Vec<PathBuf>, String> {
 	let mut Out = Vec::new();
@@ -308,9 +270,11 @@ pub fn Emit(
 		&Requirements_Text,
 	)?);
 
-	// The journal entry for this run: what ran, on which revision, with every output.
+	// The journal entry for this run: what ran, on which revision, with every
+	// output.
 	let Output = format!(
-		"Services.md={};Channels.md={};Schemas.md={};Proxies.md={};Conditions.md={};Commands.md={};Requirements.md={}",
+		"Services.md={};Channels.md={};Schemas.md={};Proxies.md={};Conditions.\
+		 md={};Commands.md={};Requirements.md={}",
 		Store::Model::Digest_Of(&Services),
 		Store::Model::Digest_Of(&Channels),
 		Store::Model::Digest_Of(&Schemas),
@@ -333,8 +297,8 @@ pub fn Emit(
 	Ok(Out)
 }
 
-/// The receipt for one Rest model run: `Output` is the canonical `file=sha256` list of
-/// every projection the run wrote; the receipt stores its digest.
+/// The receipt for one Rest model run: `Output` is the canonical `file=sha256`
+/// list of every projection the run wrote; the receipt stores its digest.
 pub fn Receipt(Revision:&str, Output:&str) -> Store::Receipt::Type {
 	let Digest = Store::Model::Digest_Of(Output);
 

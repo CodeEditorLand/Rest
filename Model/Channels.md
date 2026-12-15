@@ -2,65 +2,65 @@
 
 # Rest - Channels
 
-revision: `working-tree`
-digest: `0513b8e3b2f221493456dc88426bc1afabbb70c77e7877d1bb5e2a2064292041`
+revision: `working-tree` digest:
+`0513b8e3b2f221493456dc88426bc1afabbb70c77e7877d1bb5e2a2064292041`
 
-| Id | Service | Side | Module:Line |
-|---|---|---|---|
-| IUserDataSyncResourceProviderService | IUserDataSyncResourceProviderService | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:511 |
-| checksum |  | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:485 |
-| customEndpointTelemetry |  | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:497 |
-| diagnostics |  | unknown | vs/code/electron-main/app.ts:1403 |
-| diagnostics |  | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:477 |
-| download |  | both | vs/workbench/contrib/remote/common/remote.contribution.ts:81 |
-| encryption |  | unknown | vs/code/electron-main/app.ts:1447 |
-| extensionGalleryManifest |  | both | vs/platform/extensionManagement/common/extensionGalleryManifestServiceIpc.ts:37 |
-| extensionRecommendationNotification |  | unknown | vs/workbench/contrib/extensions/electron-browser/extensions.contribution.ts:65 |
-| extensionTipsService |  | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:481 |
-| extensionhostdebugservice |  | unknown | vs/code/electron-main/app.ts:1536 |
-| extensions |  | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:465 |
-| extensions |  | node | vs/server/node/serverServices.ts:424 |
-| externalTerminal |  | unknown | vs/code/electron-main/app.ts:1519 |
-| fileManagedSettings |  | unknown | vs/code/electron-main/app.ts:1414 |
-| keyboardLayout |  | unknown | vs/code/electron-main/app.ts:1465 |
-| languagePacks |  | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:473 |
-| launch |  | unknown | vs/code/electron-main/app.ts:1400 |
-| localGit |  | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:532 |
-| logger |  | unknown | vs/code/electron-main/app.ts:1531 |
-| logger |  | node | vs/server/node/serverServices.ts:131 |
-| mcpGalleryManifest | IMcpGalleryManifest | both | vs/platform/mcp/common/mcpGalleryManifestServiceIpc.ts:31 |
-| mcpManagement |  | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:469 |
-| mcpManagement |  | node | vs/server/node/serverServices.ts:426 |
-| menubar |  | unknown | vs/code/electron-main/app.ts:1494 |
-| nativeHost |  | unknown | vs/code/electron-main/app.ts:1478 |
-| nativeManagedSettings |  | unknown | vs/code/electron-main/app.ts:1411 |
-| playwright |  | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:528 |
-| policy |  | unknown | vs/code/electron-main/app.ts:1407 |
-| process |  | unknown | vs/code/electron-main/app.ts:1443 |
-| profileStorageListener |  | unknown | vs/code/electron-main/app.ts:1511 |
-| remoteTunnel |  | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:519 |
-| remoteextensionsenvironment |  | node | vs/server/node/serverServices.ts:404 |
-| request | IRequestService | node | vs/server/node/serverServices.ts:421 |
-| sandboxHelper |  | unknown | vs/code/electron-main/app.ts:1523 |
-| sharedWebContentExtractor |  | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:523 |
-| sign |  | unknown | vs/code/electron-main/app.ts:1461 |
-| storage |  | unknown | vs/code/electron-main/app.ts:1506 |
-| telemetry |  | node | vs/server/node/serverServices.ts:407 |
-| telemetryAppender |  | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:365 |
-| telemetryAppender |  | node | vs/workbench/contrib/debug/node/telemetryApp.ts:15 |
-| update |  | unknown | vs/code/electron-main/app.ts:1431 |
-| url |  | unknown | vs/code/electron-main/app.ts:1498 |
-| urlHandler |  | unknown | vs/workbench/services/url/electron-browser/urlService.ts:39 |
-| userDataAutoSync |  | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:509 |
-| userDataProfiles |  | unknown | vs/code/electron-main/app.ts:1425 |
-| userDataProfiles |  | node | vs/server/node/serverServices.ts:167 |
-| userDataSync |  | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:506 |
-| userDataSyncAccount |  | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:500 |
-| userDataSyncMachines |  | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:493 |
-| userDataSyncStoreManagement |  | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:503 |
-| userDataSyncUtil |  | unknown | vs/workbench/contrib/userDataSync/electron-browser/userDataSyncUtilChannel.contribution.ts:21 |
-| v8InspectProfiling |  | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:489 |
-| watcher |  | node | vs/platform/files/node/watcher/watcherMain.ts:21 |
-| webContentExtractor |  | unknown | vs/code/electron-main/app.ts:1486 |
-| webview |  | unknown | vs/code/electron-main/app.ts:1502 |
-| workspaces |  | unknown | vs/code/electron-main/app.ts:1490 |
+| Id                                   | Service                              | Side    | Module:Line                                                                                   |
+| ------------------------------------ | ------------------------------------ | ------- | --------------------------------------------------------------------------------------------- |
+| IUserDataSyncResourceProviderService | IUserDataSyncResourceProviderService | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:511                               |
+| checksum                             |                                      | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:485                               |
+| customEndpointTelemetry              |                                      | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:497                               |
+| diagnostics                          |                                      | unknown | vs/code/electron-main/app.ts:1403                                                             |
+| diagnostics                          |                                      | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:477                               |
+| download                             |                                      | both    | vs/workbench/contrib/remote/common/remote.contribution.ts:81                                  |
+| encryption                           |                                      | unknown | vs/code/electron-main/app.ts:1447                                                             |
+| extensionGalleryManifest             |                                      | both    | vs/platform/extensionManagement/common/extensionGalleryManifestServiceIpc.ts:37               |
+| extensionRecommendationNotification  |                                      | unknown | vs/workbench/contrib/extensions/electron-browser/extensions.contribution.ts:65                |
+| extensionTipsService                 |                                      | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:481                               |
+| extensionhostdebugservice            |                                      | unknown | vs/code/electron-main/app.ts:1536                                                             |
+| extensions                           |                                      | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:465                               |
+| extensions                           |                                      | node    | vs/server/node/serverServices.ts:424                                                          |
+| externalTerminal                     |                                      | unknown | vs/code/electron-main/app.ts:1519                                                             |
+| fileManagedSettings                  |                                      | unknown | vs/code/electron-main/app.ts:1414                                                             |
+| keyboardLayout                       |                                      | unknown | vs/code/electron-main/app.ts:1465                                                             |
+| languagePacks                        |                                      | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:473                               |
+| launch                               |                                      | unknown | vs/code/electron-main/app.ts:1400                                                             |
+| localGit                             |                                      | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:532                               |
+| logger                               |                                      | unknown | vs/code/electron-main/app.ts:1531                                                             |
+| logger                               |                                      | node    | vs/server/node/serverServices.ts:131                                                          |
+| mcpGalleryManifest                   | IMcpGalleryManifest                  | both    | vs/platform/mcp/common/mcpGalleryManifestServiceIpc.ts:31                                     |
+| mcpManagement                        |                                      | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:469                               |
+| mcpManagement                        |                                      | node    | vs/server/node/serverServices.ts:426                                                          |
+| menubar                              |                                      | unknown | vs/code/electron-main/app.ts:1494                                                             |
+| nativeHost                           |                                      | unknown | vs/code/electron-main/app.ts:1478                                                             |
+| nativeManagedSettings                |                                      | unknown | vs/code/electron-main/app.ts:1411                                                             |
+| playwright                           |                                      | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:528                               |
+| policy                               |                                      | unknown | vs/code/electron-main/app.ts:1407                                                             |
+| process                              |                                      | unknown | vs/code/electron-main/app.ts:1443                                                             |
+| profileStorageListener               |                                      | unknown | vs/code/electron-main/app.ts:1511                                                             |
+| remoteTunnel                         |                                      | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:519                               |
+| remoteextensionsenvironment          |                                      | node    | vs/server/node/serverServices.ts:404                                                          |
+| request                              | IRequestService                      | node    | vs/server/node/serverServices.ts:421                                                          |
+| sandboxHelper                        |                                      | unknown | vs/code/electron-main/app.ts:1523                                                             |
+| sharedWebContentExtractor            |                                      | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:523                               |
+| sign                                 |                                      | unknown | vs/code/electron-main/app.ts:1461                                                             |
+| storage                              |                                      | unknown | vs/code/electron-main/app.ts:1506                                                             |
+| telemetry                            |                                      | node    | vs/server/node/serverServices.ts:407                                                          |
+| telemetryAppender                    |                                      | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:365                               |
+| telemetryAppender                    |                                      | node    | vs/workbench/contrib/debug/node/telemetryApp.ts:15                                            |
+| update                               |                                      | unknown | vs/code/electron-main/app.ts:1431                                                             |
+| url                                  |                                      | unknown | vs/code/electron-main/app.ts:1498                                                             |
+| urlHandler                           |                                      | unknown | vs/workbench/services/url/electron-browser/urlService.ts:39                                   |
+| userDataAutoSync                     |                                      | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:509                               |
+| userDataProfiles                     |                                      | unknown | vs/code/electron-main/app.ts:1425                                                             |
+| userDataProfiles                     |                                      | node    | vs/server/node/serverServices.ts:167                                                          |
+| userDataSync                         |                                      | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:506                               |
+| userDataSyncAccount                  |                                      | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:500                               |
+| userDataSyncMachines                 |                                      | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:493                               |
+| userDataSyncStoreManagement          |                                      | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:503                               |
+| userDataSyncUtil                     |                                      | unknown | vs/workbench/contrib/userDataSync/electron-browser/userDataSyncUtilChannel.contribution.ts:21 |
+| v8InspectProfiling                   |                                      | unknown | vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:489                               |
+| watcher                              |                                      | node    | vs/platform/files/node/watcher/watcherMain.ts:21                                              |
+| webContentExtractor                  |                                      | unknown | vs/code/electron-main/app.ts:1486                                                             |
+| webview                              |                                      | unknown | vs/code/electron-main/app.ts:1502                                                             |
+| workspaces                           |                                      | unknown | vs/code/electron-main/app.ts:1490                                                             |

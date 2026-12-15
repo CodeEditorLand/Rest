@@ -37,7 +37,8 @@ pub mod Conditions;
 /// The commands the upstream source registers.
 pub mod Commands;
 
-/// The declarations the upstream source makes (interfaces, types, classes, enums).
+/// The declarations the upstream source makes (interfaces, types, classes,
+/// enums).
 pub mod Schemas;
 
 /// The service identifiers declared in the upstream source.

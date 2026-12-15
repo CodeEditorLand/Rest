@@ -2,25 +2,31 @@
 //!
 //! ## What this is
 //!
-//! Every top-level TypeScript declaration (interface, type alias, class, enum) in the
-//! pinned upstream source: name, kind, module, line, file digest, side, members (name +
-//! signature text as evidence), heritage names and holes (types the derivation cannot
-//! resolve yet, named with what is expected).
+//! Every top-level TypeScript declaration (interface, type alias, class, enum)
+//! in the pinned upstream source: name, kind, module, line, file digest, side,
+//! members (name + signature text as evidence), heritage names and holes (types
+//! the derivation cannot resolve yet, named with what is expected).
 //!
 //! ## Why it exists
 //!
-//! Boundaries, traits and typed holes need the declaration surface, not just service
-//! ids. The record is evidence and model together; a hole is explicit and blocking.
+//! Boundaries, traits and typed holes need the declaration surface, not just
+//! service ids. The record is evidence and model together; a hole is explicit
+//! and blocking.
 //!
 //! ## What it refuses
 //!
 //! - A file that does not parse: counted as skipped, never guessed at.
-//! - A test fixture: declarations under `/test/` are not part of the product surface.
-//! - A member whose type text is conditional/infer/any: recorded as a hole, not as a
-//!   concrete type.
+//! - A test fixture: declarations under `/test/` are not part of the product
+//!   surface.
+//! - A member whose type text is conditional/infer/any: recorded as a hole, not
+//!   as a concrete type.
 
 use oxc_ast::ast::{
-	Class, Declaration, TSEnumDeclaration, TSInterfaceDeclaration, TSSignature,
+	Class,
+	Declaration,
+	TSEnumDeclaration,
+	TSInterfaceDeclaration,
+	TSSignature,
 	TSTypeAliasDeclaration,
 };
 use oxc_ast_visit::{Visit, walk};
@@ -29,13 +35,10 @@ use oxc_span::GetSpan;
 /// Collect the declaration schemas from one parsed program.
 pub(crate) fn From<'a>(
 	Text:&'a str,
+
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Schema::Type> {
-	let mut Collector = Collector {
-		Text,
-
-		Out:Vec::new(),
-	};
+	let mut Collector = Collector { Text, Out:Vec::new() };
 
 	Collector.visit_program(Program);
 
@@ -55,10 +58,7 @@ impl<'a> Collector<'a> {
 
 		let To = (End as usize).min(self.Text.len());
 
-		self.Text[From..To]
-			.split_whitespace()
-			.collect::<Vec<_>>()
-			.join(" ")
+		self.Text[From..To].split_whitespace().collect::<Vec<_>>().join(" ")
 	}
 
 	fn Line(&self, Start:u32) -> u32 {
@@ -67,7 +67,12 @@ impl<'a> Collector<'a> {
 		self.Text[..At].bytes().filter(|Each| *Each == b'\n').count() as u32 + 1
 	}
 
-	fn Base(&mut self, Kind:&str, Name:String, Span:oxc_span::Span) -> Store::Schema::Type {
+	fn Base(
+		&mut self,
+		Kind:&str,
+		Name:String,
+		Span:oxc_span::Span,
+	) -> Store::Schema::Type {
 		Store::Schema::Type {
 			Id:String::new(),
 
@@ -116,7 +121,9 @@ impl<'a> Collector<'a> {
 /// The member name: the leading identifier before `(`, `:`, `?`, `<` or space.
 fn Member_Name(Text:&str) -> String {
 	Text.chars()
-		.take_while(|Each| Each.is_alphanumeric() || *Each == '_' || *Each == '$')
+		.take_while(|Each| {
+			Each.is_alphanumeric() || *Each == '_' || *Each == '$'
+		})
 		.collect()
 }
 
@@ -146,7 +153,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 			Declaration::TSEnumDeclaration(One) => self.Enum(One),
 
-			_ => {}
+			_ => {},
 		}
 
 		walk::walk_declaration(self, It);
@@ -160,7 +167,12 @@ impl<'a> Collector<'a> {
 		One.Extends = It
 			.extends
 			.iter()
-			.map(|Each| self.Slice(Each.type_name.span().start, Each.type_name.span().end))
+			.map(|Each| {
+				self.Slice(
+					Each.type_name.span().start,
+					Each.type_name.span().end,
+				)
+			})
 			.collect();
 
 		for Each in &It.body.body {
@@ -173,7 +185,10 @@ impl<'a> Collector<'a> {
 	fn Alias(&mut self, It:&TSTypeAliasDeclaration<'a>) {
 		let mut One = self.Base("type", It.id.name.to_string(), It.span());
 
-		let Text = self.Slice(It.type_annotation.span().start, It.type_annotation.span().end);
+		let Text = self.Slice(
+			It.type_annotation.span().start,
+			It.type_annotation.span().end,
+		);
 
 		One.Members.push(Store::Schema::Member {
 			Name:It.id.name.to_string(),
@@ -198,14 +213,17 @@ impl<'a> Collector<'a> {
 		let mut One = self.Base("class", Name, It.span());
 
 		if let Some(Heritage) = &It.heritage {
-			One.Extends.push(
-				self.Slice(Heritage.expression.span().start, Heritage.expression.span().end),
-			);
+			One.Extends.push(self.Slice(
+				Heritage.expression.span().start,
+				Heritage.expression.span().end,
+			));
 		}
 
 		for Each in &It.implements {
-			One.Extends
-				.push(self.Slice(Each.expression.span().start, Each.expression.span().end));
+			One.Extends.push(self.Slice(
+				Each.expression.span().start,
+				Each.expression.span().end,
+			));
 		}
 
 		for Each in &It.body.body {
@@ -235,7 +253,11 @@ impl<'a> Collector<'a> {
 		self.Out.push(One);
 	}
 
-	fn Push_Member(&mut self, One:&mut Store::Schema::Type, Span:oxc_span::Span) {
+	fn Push_Member(
+		&mut self,
+		One:&mut Store::Schema::Type,
+		Span:oxc_span::Span,
+	) {
 		let Text = self.Slice(Span.start, Span.end);
 
 		if Text.is_empty() {

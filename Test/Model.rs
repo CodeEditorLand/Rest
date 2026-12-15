@@ -13,44 +13,92 @@ fn the_committed_services_projection_is_current() {
 		return;
 	}
 
-	let Services = Library::Model::Services(&Store, "working-tree").expect("renders");
+	let Services =
+		Library::Model::Services(&Store, "working-tree").expect("renders");
 
 	Store::Model::Gate(ElementDir, "Services.md", &Services)
 		.expect("the committed projection is current");
 
-	let Channels = Library::Model::Channels(&Store, "working-tree").expect("renders");
+	let Channels =
+		Library::Model::Channels(&Store, "working-tree").expect("renders");
 
 	Store::Model::Gate(ElementDir, "Channels.md", &Channels)
 		.expect("the committed projection is current");
 
-	let Schemas = Library::Model::Schemas(&Store, "working-tree").expect("renders");
+	let Schemas =
+		Library::Model::Schemas(&Store, "working-tree").expect("renders");
 
 	Store::Model::Gate(ElementDir, "Schemas.md", &Schemas)
 		.expect("the committed projection is current");
 
-	let Proxies = Library::Model::Proxies(&Store, "working-tree").expect("renders");
+	let Proxies =
+		Library::Model::Proxies(&Store, "working-tree").expect("renders");
 
 	Store::Model::Gate(ElementDir, "Proxies.md", &Proxies)
 		.expect("the committed projection is current");
 
-	let Conditions = Library::Model::Conditions(&Store, "working-tree").expect("renders");
+	let Conditions =
+		Library::Model::Conditions(&Store, "working-tree").expect("renders");
 
 	Store::Model::Gate(ElementDir, "Conditions.md", &Conditions)
 		.expect("the committed projection is current");
 
-	let Commands = Library::Model::Commands(&Store, "working-tree").expect("renders");
+	let Commands =
+		Library::Model::Commands(&Store, "working-tree").expect("renders");
 
 	Store::Model::Gate(ElementDir, "Commands.md", &Commands)
 		.expect("the committed projection is current");
 
 	// The requirements the plans generated for those projections, re-derived.
 	let Requirements = vec![
-		Store::Model::Check("Rest", "Services", "Services.md", ElementDir, "working-tree", &Services),
-		Store::Model::Check("Rest", "Channels", "Channels.md", ElementDir, "working-tree", &Channels),
-		Store::Model::Check("Rest", "Schemas", "Schemas.md", ElementDir, "working-tree", &Schemas),
-		Store::Model::Check("Rest", "Proxies", "Proxies.md", ElementDir, "working-tree", &Proxies),
-		Store::Model::Check("Rest", "Conditions", "Conditions.md", ElementDir, "working-tree", &Conditions),
-		Store::Model::Check("Rest", "Commands", "Commands.md", ElementDir, "working-tree", &Commands),
+		Store::Model::Check(
+			"Rest",
+			"Services",
+			"Services.md",
+			ElementDir,
+			"working-tree",
+			&Services,
+		),
+		Store::Model::Check(
+			"Rest",
+			"Channels",
+			"Channels.md",
+			ElementDir,
+			"working-tree",
+			&Channels,
+		),
+		Store::Model::Check(
+			"Rest",
+			"Schemas",
+			"Schemas.md",
+			ElementDir,
+			"working-tree",
+			&Schemas,
+		),
+		Store::Model::Check(
+			"Rest",
+			"Proxies",
+			"Proxies.md",
+			ElementDir,
+			"working-tree",
+			&Proxies,
+		),
+		Store::Model::Check(
+			"Rest",
+			"Conditions",
+			"Conditions.md",
+			ElementDir,
+			"working-tree",
+			&Conditions,
+		),
+		Store::Model::Check(
+			"Rest",
+			"Commands",
+			"Commands.md",
+			ElementDir,
+			"working-tree",
+			&Commands,
+		),
 	];
 
 	for Each in &Requirements {
@@ -61,13 +109,15 @@ fn the_committed_services_projection_is_current() {
 		);
 	}
 
-	let Requirements_Text = Store::Model::Requirements("Rest", "working-tree", &Requirements);
+	let Requirements_Text =
+		Store::Model::Requirements("Rest", "working-tree", &Requirements);
 
 	Store::Model::Gate(ElementDir, "Requirements.md", &Requirements_Text)
 		.expect("the committed requirements projection is current");
 
 	let Output = format!(
-		"Services.md={};Channels.md={};Schemas.md={};Proxies.md={};Conditions.md={};Commands.md={};Requirements.md={}",
+		"Services.md={};Channels.md={};Schemas.md={};Proxies.md={};Conditions.\
+		 md={};Commands.md={};Requirements.md={}",
 		Store::Model::Digest_Of(&Services),
 		Store::Model::Digest_Of(&Channels),
 		Store::Model::Digest_Of(&Schemas),

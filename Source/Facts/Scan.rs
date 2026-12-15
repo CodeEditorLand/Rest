@@ -2,24 +2,26 @@
 //!
 //! ## What this is
 //!
-//! A single walk of the pinned upstream `.ts` files: read each file once, digest it
-//! once, parse it once, and feed every collector (`Services`, `Channels`, `Schemas`)
-//! from the same AST; then compute each service's dependents across the tree and
-//! return the records.
+//! A single walk of the pinned upstream `.ts` files: read each file once,
+//! digest it once, parse it once, and feed every collector (`Services`,
+//! `Channels`, `Schemas`) from the same AST; then compute each service's
+//! dependents across the tree and return the records.
 //!
 //! ## Why it exists
 //!
-//! Each fact had its own derivation that walked, read, hashed and parsed all 8,823
-//! files - three passes of the same work. One pass does the I/O and parse once; the
-//! collectors are AST walks over an already-parsed program.
+//! Each fact had its own derivation that walked, read, hashed and parsed all
+//! 8,823 files - three passes of the same work. One pass does the I/O and parse
+//! once; the collectors are AST walks over an already-parsed program.
 //!
 //! ## What it refuses
 //!
 //! - A file that does not parse: counted as skipped, never guessed at.
 //! - A test fixture: paths under `/test/` are not part of the product surface.
 
-use std::collections::{HashMap, HashSet};
-use std::path::Path;
+use std::{
+	collections::{HashMap, HashSet},
+	path::Path,
+};
 
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
@@ -100,7 +102,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 				Skipped += 1;
 
 				continue;
-			}
+			},
 		};
 
 		let Sha = Store::Model::Digest_Of(&Text);
@@ -121,7 +123,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 
 		let Side = crate::Facts::Services::Side_Of(&Relative);
 
-		let (Found, Names) = crate::Facts::Services::From(&Text, &Parsed.program);
+		let (Found, Names) =
+			crate::Facts::Services::From(&Text, &Parsed.program);
 
 		for mut One in Found {
 			One.Module = Relative.clone();
@@ -191,20 +194,25 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 	}
 
 	for One in &mut Services {
-		One.Dependents = Store::Reduce::Referrers(&References, &One.Symbol, &One.Module);
+		One.Dependents =
+			Store::Reduce::Referrers(&References, &One.Symbol, &One.Module);
 	}
 
-	let Services = Store::Reduce::By_Key(Services, |A| (A.Id.clone(), A.Module.clone()));
+	let Services =
+		Store::Reduce::By_Key(Services, |A| (A.Id.clone(), A.Module.clone()));
 
-	let Channels = Store::Reduce::By_Key(Channels, |A| (A.Id.clone(), A.Module.clone()));
+	let Channels =
+		Store::Reduce::By_Key(Channels, |A| (A.Id.clone(), A.Module.clone()));
 
 	let Schemas = Store::Reduce::By_Key(Schemas, |A| A.Id.clone());
 
-	let Proxies = Store::Reduce::By_Key(Proxies, |A| (A.Id.clone(), A.Module.clone()));
+	let Proxies =
+		Store::Reduce::By_Key(Proxies, |A| (A.Id.clone(), A.Module.clone()));
 
 	let Conditions = Store::Reduce::By_Key(Conditions, |A| A.Key());
 
-	let Commands = Store::Reduce::By_Key(Commands, |A| (A.Id.clone(), A.Module.clone()));
+	let Commands =
+		Store::Reduce::By_Key(Commands, |A| (A.Id.clone(), A.Module.clone()));
 
 	Ok(Outcome {
 		Services,

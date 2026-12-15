@@ -39,51 +39,51 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::{Visit, walk};
 
-/// Collect the service declarations and referenced identifier names from one parsed
-/// program.
+/// Collect the service declarations and referenced identifier names from one
+/// parsed program.
 pub(crate) fn From<'a>(
 	Text:&'a str,
+
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> (Vec<Store::Service::Type>, HashSet<String>) {
-	let mut Collector = Collector {
-		Text,
-
-		Services:Vec::new(),
-
-		Names:HashSet::new(),
-	};
+	let mut Collector =
+		Collector { Text, Services:Vec::new(), Names:HashSet::new() };
 
 	Collector.visit_program(Program);
 
 	let Services = Collector
 		.Services
 		.into_iter()
-		.map(|(Id, Symbol, Line)| Store::Service::Type {
-			Id,
+		.map(|(Id, Symbol, Line)| {
+			Store::Service::Type {
+				Id,
 
-			Symbol,
+				Symbol,
 
-			Module:String::new(),
+				Module:String::new(),
 
-			Line:Some(Line),
+				Line:Some(Line),
 
-			SourceSha256:None,
+				SourceSha256:None,
 
-			Side:String::new(),
+				Side:String::new(),
 
-			Dependents:0,
+				Dependents:0,
 
-			Resolution:Store::Service::Resolution {
-				Mechanism:String::from("createDecorator"),
+				Resolution:Store::Service::Resolution {
+					Mechanism:String::from("createDecorator"),
 
-				Module:String::from("vs/platform/instantiation/common/instantiation.ts"),
+					Module:String::from(
+						"vs/platform/instantiation/common/instantiation.ts",
+					),
 
-				Key:String::from("Id"),
+					Key:String::from("Id"),
 
-				Evidence:String::from("createDecorator('...')"),
-			},
+					Evidence:String::from("createDecorator('...')"),
+				},
 
-			Derivation:String::from("oxc:createDecorator"),
+				Derivation:String::from("oxc:createDecorator"),
+			}
 		})
 		.collect();
 

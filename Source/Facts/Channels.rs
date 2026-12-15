@@ -28,13 +28,10 @@ use oxc_span::GetSpan;
 /// Collect the registered channels from one parsed program.
 pub(crate) fn From<'a>(
 	Text:&'a str,
+
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Channel::Type> {
-	let mut Collector = Collector {
-		Text,
-
-		Out:Vec::new(),
-	};
+	let mut Collector = Collector { Text, Out:Vec::new() };
 
 	Collector.visit_program(Program);
 

@@ -57,7 +57,8 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 	}
 
 	if Matches.subcommand_matches("model").is_some() {
-		// A projection refresh reads the store and writes Model/*.md; no tree rebuild.
+		// A projection refresh reads the store and writes Model/*.md; no tree
+		// rebuild.
 		let Store = std::env::var("LAND_STORE")
 			.unwrap_or_else(|_| String::from("../../Target/Knowledge.redb"));
 
@@ -66,14 +67,18 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 		let Revision = std::env::var("LAND_REVISION")
 			.unwrap_or_else(|_| String::from("working-tree"));
 
-		return match crate::Model::Emit(std::path::Path::new(&Store), ElementDir, &Revision) {
+		return match crate::Model::Emit(
+			std::path::Path::new(&Store),
+			ElementDir,
+			&Revision,
+		) {
 			Ok(Paths) => {
 				for At in Paths {
 					println!("model	projected {}", At.display());
 				}
 
 				Ok(())
-			}
+			},
 
 			Err(Why) => Err(anyhow::anyhow!(Why)),
 		};
@@ -158,14 +163,17 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 			// One OXC pass over the pinned source feeds every fact table.
 			match crate::Facts::Scan::Fn(&crate::Layout::Default::Fn()) {
 				Ok(Outcome) => {
-					// The earlier JSON projection named a file that no longer exists;
-					// remove the artefact so `Poll` does not verify a vanished path.
+					// The earlier JSON projection named a file that no longer
+					// exists; remove the artefact so `Poll` does not verify a
+					// vanished path.
 					if let Ok(true) = Store::Publish::Forget(
 						std::path::Path::new(&Store),
 						"Rest",
 						"Services",
 					) {
-						println!("forgot Rest Services (moved to the Service table)");
+						println!(
+							"forgot Rest Services (moved to the Service table)"
+						);
 					}
 
 					match Store::Service::Write(
@@ -176,10 +184,13 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						"rest:oxc:createDecorator",
 						"services",
 					) {
-						Ok(Count) => println!(
-							"services\t{Count} record(s) written ({} scanned, {} skipped)",
-							Outcome.Scanned, Outcome.Skipped
-						),
+						Ok(Count) => {
+							println!(
+								"services\t{Count} record(s) written ({} \
+								 scanned, {} skipped)",
+								Outcome.Scanned, Outcome.Skipped
+							)
+						},
 
 						Err(Why) => eprintln!("not written: {Why}"),
 					}
@@ -192,10 +203,13 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						"rest:oxc:registerChannel",
 						"channels",
 					) {
-						Ok(Count) => println!(
-							"channels\t{Count} record(s) written ({} scanned, {} skipped)",
-							Outcome.Scanned, Outcome.Skipped
-						),
+						Ok(Count) => {
+							println!(
+								"channels\t{Count} record(s) written ({} \
+								 scanned, {} skipped)",
+								Outcome.Scanned, Outcome.Skipped
+							)
+						},
 
 						Err(Why) => eprintln!("not written: {Why}"),
 					}
@@ -208,10 +222,13 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						"rest:oxc:registerCommand",
 						"commands",
 					) {
-						Ok(Count) => println!(
-							"commands\t{Count} record(s) written ({} scanned, {} skipped)",
-							Outcome.Scanned, Outcome.Skipped
-						),
+						Ok(Count) => {
+							println!(
+								"commands\t{Count} record(s) written ({} \
+								 scanned, {} skipped)",
+								Outcome.Scanned, Outcome.Skipped
+							)
+						},
 
 						Err(Why) => eprintln!("not written: {Why}"),
 					}
@@ -224,10 +241,13 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						"rest:oxc:condition",
 						"conditions",
 					) {
-						Ok(Count) => println!(
-							"conditions	{Count} record(s) written ({} scanned, {} skipped)",
-							Outcome.Scanned, Outcome.Skipped
-						),
+						Ok(Count) => {
+							println!(
+								"conditions	{Count} record(s) written ({} \
+								 scanned, {} skipped)",
+								Outcome.Scanned, Outcome.Skipped
+							)
+						},
 
 						Err(Why) => eprintln!("not written: {Why}"),
 					}
@@ -240,10 +260,13 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						"rest:oxc:createProxyIdentifier",
 						"proxies",
 					) {
-						Ok(Count) => println!(
-							"proxies	{Count} record(s) written ({} scanned, {} skipped)",
-							Outcome.Scanned, Outcome.Skipped
-						),
+						Ok(Count) => {
+							println!(
+								"proxies	{Count} record(s) written ({} \
+								 scanned, {} skipped)",
+								Outcome.Scanned, Outcome.Skipped
+							)
+						},
 
 						Err(Why) => eprintln!("not written: {Why}"),
 					}
@@ -256,20 +279,23 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						"rest:oxc:declaration",
 						"schemas",
 					) {
-						Ok(Count) => println!(
-							"schemas\t{Count} record(s) written ({} scanned, {} skipped)",
-							Outcome.Scanned, Outcome.Skipped
-						),
+						Ok(Count) => {
+							println!(
+								"schemas\t{Count} record(s) written ({} \
+								 scanned, {} skipped)",
+								Outcome.Scanned, Outcome.Skipped
+							)
+						},
 
 						Err(Why) => eprintln!("not written: {Why}"),
 					}
-				}
+				},
 
 				Err(Why) => eprintln!("not written: {Why}"),
 			}
 
-			// Rest's own model projection: how the facts were derived, written in
-			// the shared Model template's shape for git review.
+			// Rest's own model projection: how the facts were derived, written
+			// in the shared Model template's shape for git review.
 			let ElementDir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 			let Revision = std::env::var("LAND_REVISION")

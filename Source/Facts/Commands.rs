@@ -2,25 +2,34 @@
 //!
 //! ## What this is
 //!
-//! Every `registerCommand('id', ...)` call in the pinned upstream source: the command
-//! id, module, line, file digest and side.
+//! Every `registerCommand('id', ...)` call in the pinned upstream source: the
+//! command id, module, line, file digest and side.
 //!
 //! ## Why it exists
 //!
-//! Commands are part of the capability surface an Element must keep, route or decide.
-//! Deriving them from source replaces hand-written lists (e.g. Mountain's command
-//! bootstrap) and lets a coverage check compare the command table against the source.
+//! Commands are part of the capability surface an Element must keep, route or
+//! decide. Deriving them from source replaces hand-written lists (e.g.
+//! Mountain's command bootstrap) and lets a coverage check compare the command
+//! table against the source.
 //!
 //! ## What it refuses
 //!
 //! - A command without a string-literal id: not a declared command.
-//! - A file that does not parse: counted as skipped by the Scan, never guessed at.
+//! - A file that does not parse: counted as skipped by the Scan, never guessed
+//!   at.
 
 use std::collections::HashMap;
 
 use oxc_ast::ast::{
-	Argument, BindingPattern, CallExpression, Expression, NewExpression, ObjectProperty,
-	PropertyDefinition, PropertyKey, VariableDeclarator,
+	Argument,
+	BindingPattern,
+	CallExpression,
+	Expression,
+	NewExpression,
+	ObjectProperty,
+	PropertyDefinition,
+	PropertyKey,
+	VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::GetSpan;
@@ -28,15 +37,11 @@ use oxc_span::GetSpan;
 /// Collect the registered commands from one parsed program.
 pub(crate) fn From<'a>(
 	Text:&'a str,
+
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Command::Type> {
-	let mut Collector = Collector {
-		Text,
-
-		Out:Vec::new(),
-
-		Consts:HashMap::new(),
-	};
+	let mut Collector =
+		Collector { Text, Out:Vec::new(), Consts:HashMap::new() };
 
 	Collector.visit_program(Program);
 
@@ -57,20 +62,22 @@ impl<'a> Collector<'a> {
 		match Callee {
 			Expression::Identifier(One) => One.name == "registerCommand",
 
-			Expression::StaticMemberExpression(One) => One.property.name == "registerCommand",
+			Expression::StaticMemberExpression(One) => {
+				One.property.name == "registerCommand"
+			},
 
 			_ => false,
 		}
 	}
 
-	fn Looks(&self, Id:&str) -> bool {
-		Id.contains('.') && !Id.contains(' ')
-	}
+	fn Looks(&self, Id:&str) -> bool { Id.contains('.') && !Id.contains(' ') }
 
 	fn Push(&mut self, Id:&str, Start:u32) {
 		let At = (Start as usize).min(self.Text.len());
 
-		let Line = self.Text[..At].bytes().filter(|Each| *Each == b'\n').count() as u32 + 1;
+		let Line = self.Text[..At].bytes().filter(|Each| *Each == b'\n').count()
+			as u32
+			+ 1;
 
 		self.Out.push(Store::Command::Type {
 			Id:Id.to_string(),
@@ -93,12 +100,18 @@ impl<'a> Visit<'a> for Collector<'a> {
 		if let BindingPattern::BindingIdentifier(Ident) = &It.id {
 			if let Some(Init) = &It.init {
 				let Text = match Init {
-					Expression::StringLiteral(One) => One.value.as_str().map(|Each| Each.to_string()),
+					Expression::StringLiteral(One) => {
+						One.value.as_str().map(|Each| Each.to_string())
+					},
 
-					Expression::TSAsExpression(One) => match &One.expression {
-						Expression::StringLiteral(Lit) => Lit.value.as_str().map(|Each| Each.to_string()),
+					Expression::TSAsExpression(One) => {
+						match &One.expression {
+							Expression::StringLiteral(Lit) => {
+								Lit.value.as_str().map(|Each| Each.to_string())
+							},
 
-						_ => None,
+							_ => None,
+						}
 					},
 
 					_ => None,
@@ -109,7 +122,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 					let Name = Ident.name.as_str();
 
-					if (Name.contains("COMMAND_ID") || Name.ends_with("_ID")) && self.Looks(&Text) {
+					if (Name.contains("COMMAND_ID") || Name.ends_with("_ID"))
+						&& self.Looks(&Text)
+					{
 						self.Push(&Text, It.span.start);
 					}
 				}
@@ -128,9 +143,13 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 		if Key == Some("id") {
 			let Text = match &It.value {
-					Expression::StringLiteral(One) => One.value.as_str().map(|Each| Each.to_string()),
+				Expression::StringLiteral(One) => {
+					One.value.as_str().map(|Each| Each.to_string())
+				},
 
-				Expression::Identifier(One) => self.Consts.get(One.name.as_str()).cloned(),
+				Expression::Identifier(One) => {
+					self.Consts.get(One.name.as_str()).cloned()
+				},
 
 				_ => None,
 			};
@@ -155,7 +174,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 		if Key == Some("ID") {
 			if let Some(Value) = &It.value {
 				let Text = match Value {
-					Expression::StringLiteral(One) => One.value.as_str().map(|Each| Each.to_string()),
+					Expression::StringLiteral(One) => {
+						One.value.as_str().map(|Each| Each.to_string())
+					},
 
 					_ => None,
 				};
@@ -177,7 +198,10 @@ impl<'a> Visit<'a> for Collector<'a> {
 				for Each in It.arguments.iter().take(2) {
 					if let Argument::StringLiteral(One) = Each {
 						if let Some(Text) = One.value.as_str() {
-							if self.Looks(Text) || Text.starts_with('_') || Text == "setContext" {
+							if self.Looks(Text)
+								|| Text.starts_with('_')
+								|| Text == "setContext"
+							{
 								self.Push(Text, It.span.start);
 							}
 						}
@@ -193,9 +217,13 @@ impl<'a> Visit<'a> for Collector<'a> {
 		if self.Is_Register(&It.callee) {
 			if let Some(First) = It.arguments.first() {
 				let Id = match First {
-					Argument::StringLiteral(One) => One.value.as_str().map(|Each| Each.to_string()),
+					Argument::StringLiteral(One) => {
+						One.value.as_str().map(|Each| Each.to_string())
+					},
 
-					Argument::Identifier(One) => self.Consts.get(One.name.as_str()).cloned(),
+					Argument::Identifier(One) => {
+						self.Consts.get(One.name.as_str()).cloned()
+					},
 
 					_ => None,
 				};

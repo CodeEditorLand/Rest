@@ -2,14 +2,14 @@
 
 # Rest - Requirements
 
-revision: `working-tree`
-digest: `717676501709f5ccb7a57b0d02c8f00cb72f26dbc1ebe1fbb8dfad97f1951344`
+revision: `working-tree` digest:
+`717676501709f5ccb7a57b0d02c8f00cb72f26dbc1ebe1fbb8dfad97f1951344`
 
-| Id | Subject | Predicate | Status | Gate |
-|---|---|---|---|---|
-| Services.Projection_Current | Element/Rest/Model/Services.md | Projection_Current | Satisfied | Model::Gate |
-| Channels.Projection_Current | Element/Rest/Model/Channels.md | Projection_Current | Satisfied | Model::Gate |
-| Schemas.Projection_Current | Element/Rest/Model/Schemas.md | Projection_Current | Satisfied | Model::Gate |
-| Proxies.Projection_Current | Element/Rest/Model/Proxies.md | Projection_Current | Satisfied | Model::Gate |
+| Id                            | Subject                          | Predicate          | Status    | Gate        |
+| ----------------------------- | -------------------------------- | ------------------ | --------- | ----------- |
+| Services.Projection_Current   | Element/Rest/Model/Services.md   | Projection_Current | Satisfied | Model::Gate |
+| Channels.Projection_Current   | Element/Rest/Model/Channels.md   | Projection_Current | Satisfied | Model::Gate |
+| Schemas.Projection_Current    | Element/Rest/Model/Schemas.md    | Projection_Current | Satisfied | Model::Gate |
+| Proxies.Projection_Current    | Element/Rest/Model/Proxies.md    | Projection_Current | Satisfied | Model::Gate |
 | Conditions.Projection_Current | Element/Rest/Model/Conditions.md | Projection_Current | Satisfied | Model::Gate |
-| Commands.Projection_Current | Element/Rest/Model/Commands.md | Projection_Current | Satisfied | Model::Gate |
+| Commands.Projection_Current   | Element/Rest/Model/Commands.md   | Projection_Current | Satisfied | Model::Gate |
