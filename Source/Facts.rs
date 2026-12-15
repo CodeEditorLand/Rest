@@ -25,5 +25,8 @@
 /// The IPC channels registered in the upstream source.
 pub mod Channels;
 
+/// The declarations the upstream source makes (interfaces, types, classes, enums).
+pub mod Schemas;
+
 /// The service identifiers declared in the upstream source.
 pub mod Services;
