@@ -311,8 +311,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 	let Commands =
 		Store::Reduce::By_Key(Commands, |A| (A.Id.clone(), A.Module.clone()));
 
-	let StateFamilies =
-		Store::Reduce::By_Key(StateFamilies, |A| A.Name.clone());
+	let StateFamilies = Store::Reduce::By_Key(StateFamilies, |A| A.Key());
 
 	let Events = Store::Reduce::By_Key(Events, |A| A.Key());
 

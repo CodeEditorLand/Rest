@@ -31,6 +31,7 @@
 
 use std::path::Path;
 
+use rayon::prelude::*;
 use serde::Deserialize;
 
 pub mod Place;
@@ -295,7 +296,9 @@ fn Tree(
 
 	Exclude:&[String],
 ) -> Step {
-	let mut Published = false;
+	let mut Dirs:Vec<(std::path::PathBuf, std::path::PathBuf)> = Vec::new();
+
+	let mut Files:Vec<(std::path::PathBuf, std::path::PathBuf)> = Vec::new();
 
 	for Each in walkdir::WalkDir::new(Source) {
 		let Entry = match Each {
@@ -326,38 +329,53 @@ fn Tree(
 
 		match Entry.file_type().is_dir() {
 			true => {
-				match std::fs::create_dir_all(&Target) {
-					Ok(_) => {},
-
-					Err(Cause) => {
-						return Step::Refused(Cause.to_string());
-					},
-				}
+				Dirs.push((Entry.path().to_path_buf(), Target));
 			},
 
 			false => {
-				match One(Entry.path(), &Target, Force) {
-					Step::Published => {
-						Published = true;
-					},
+				Files.push((Entry.path().to_path_buf(), Target));
+			},
+		}
+	}
 
-					Step::Unchanged => {},
+	for (_, Target) in &Dirs {
+		match std::fs::create_dir_all(Target) {
+			Ok(_) => {},
 
-					Step::Conflict => {
-						return Step::Conflict;
-					},
+			Err(Cause) => {
+				return Step::Refused(Cause.to_string());
+			},
+		}
+	}
 
-					Step::Refused(Reason) => {
-						return Step::Refused(Reason);
-					},
-				}
+	// Every file is its own copy decision, so the copies run on rayon's pool;
+	// the results are folded in walk order, so the first conflict or refusal
+	// is the same one a sequential pass would have reported.
+	let Steps:Vec<Step> =
+		Files.par_iter().map(|(From, To)| One(From, To, Force)).collect();
+
+	let mut Published = false;
+
+	for Each in Steps {
+		match Each {
+			Step::Published => {
+				Published = true;
+			},
+
+			Step::Unchanged => {},
+
+			Step::Conflict => {
+				return Step::Conflict;
+			},
+
+			Step::Refused(Reason) => {
+				return Step::Refused(Reason);
 			},
 		}
 	}
 
 	match Published {
 		true => Step::Published,
-
 		false => Step::Unchanged,
 	}
 }
