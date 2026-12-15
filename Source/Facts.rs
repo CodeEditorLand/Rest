@@ -28,6 +28,9 @@ pub mod Channels;
 /// One pass over the upstream source feeding every fact collector.
 pub mod Scan;
 
+/// The extension-host RPC proxies the upstream source declares.
+pub mod Proxies;
+
 /// The declarations the upstream source makes (interfaces, types, classes, enums).
 pub mod Schemas;
 

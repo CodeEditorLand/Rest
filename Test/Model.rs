@@ -28,11 +28,17 @@ fn the_committed_services_projection_is_current() {
 	Store::Model::Gate(ElementDir, "Schemas.md", &Schemas)
 		.expect("the committed projection is current");
 
+	let Proxies = Library::Model::Proxies(&Store, "working-tree").expect("renders");
+
+	Store::Model::Gate(ElementDir, "Proxies.md", &Proxies)
+		.expect("the committed projection is current");
+
 	// The requirements the plans generated for those projections, re-derived.
 	let Requirements = vec![
 		Store::Model::Check("Rest", "Services", "Services.md", ElementDir, "working-tree", &Services),
 		Store::Model::Check("Rest", "Channels", "Channels.md", ElementDir, "working-tree", &Channels),
 		Store::Model::Check("Rest", "Schemas", "Schemas.md", ElementDir, "working-tree", &Schemas),
+		Store::Model::Check("Rest", "Proxies", "Proxies.md", ElementDir, "working-tree", &Proxies),
 	];
 
 	for Each in &Requirements {
@@ -49,10 +55,11 @@ fn the_committed_services_projection_is_current() {
 		.expect("the committed requirements projection is current");
 
 	let Output = format!(
-		"Services.md={};Channels.md={};Schemas.md={};Requirements.md={}",
+		"Services.md={};Channels.md={};Schemas.md={};Proxies.md={};Requirements.md={}",
 		Store::Model::Digest_Of(&Services),
 		Store::Model::Digest_Of(&Channels),
 		Store::Model::Digest_Of(&Schemas),
+		Store::Model::Digest_Of(&Proxies),
 		Store::Model::Digest_Of(&Requirements_Text),
 	);
 

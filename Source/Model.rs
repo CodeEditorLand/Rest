@@ -69,6 +69,35 @@ const Schemas_Plan: Store::Model::Plan = Store::Model::Plan {
 	],
 };
 
+const Proxies_Plan: Store::Model::Plan = Store::Model::Plan {
+	Element:"Rest",
+
+	Title:"Proxies",
+
+	Columns:&[
+		Store::Model::Column {
+			Header:"Id",
+
+			Template:"{Id}",
+		},
+		Store::Model::Column {
+			Header:"Interface",
+
+			Template:"{Interface}",
+		},
+		Store::Model::Column {
+			Header:"Side",
+
+			Template:"{Side}",
+		},
+		Store::Model::Column {
+			Header:"Module:Line",
+
+			Template:"{Module}:{Line}",
+		},
+	],
+};
+
 const Channels_Plan: Store::Model::Plan = Store::Model::Plan {
 	Element:"Rest",
 
@@ -100,6 +129,13 @@ pub fn Schemas(Store:&Path, Revision:&str) -> Result<String, String> {
 	Ok(Store::Model::Table(&Schemas_Plan, Revision, &Rows))
 }
 
+/// The proxies projection, as text.
+pub fn Proxies(Store:&Path, Revision:&str) -> Result<String, String> {
+	let Rows = Values(&Store::Proxy::Read(Store)?)?;
+
+	Ok(Store::Model::Table(&Proxies_Plan, Revision, &Rows))
+}
+
 /// The channels projection, as text.
 pub fn Channels(Store:&Path, Revision:&str) -> Result<String, String> {
 	let Rows = Values(&Store::Channel::Read(Store)?)?;
@@ -129,6 +165,10 @@ pub fn Emit(
 
 	Out.push(Store::Model::Write(ElementDir, "Schemas.md", &Schemas)?);
 
+	let Proxies = Proxies(Store, Revision)?;
+
+	Out.push(Store::Model::Write(ElementDir, "Proxies.md", &Proxies)?);
+
 	// The plans generated these factors; they also generate what must hold of
 	// them.
 	let Requirements = vec![
@@ -156,6 +196,14 @@ pub fn Emit(
 			Revision,
 			&Schemas,
 		),
+		Store::Model::Check(
+			"Rest",
+			"Proxies",
+			"Proxies.md",
+			ElementDir,
+			Revision,
+			&Proxies,
+		),
 	];
 
 	Store::Requirement::Write(
@@ -176,10 +224,11 @@ pub fn Emit(
 
 	// The journal entry for this run: what ran, on which revision, with every output.
 	let Output = format!(
-		"Services.md={};Channels.md={};Schemas.md={};Requirements.md={}",
+		"Services.md={};Channels.md={};Schemas.md={};Proxies.md={};Requirements.md={}",
 		Store::Model::Digest_Of(&Services),
 		Store::Model::Digest_Of(&Channels),
 		Store::Model::Digest_Of(&Schemas),
+		Store::Model::Digest_Of(&Proxies),
 		Store::Model::Digest_Of(&Requirements_Text),
 	);
 
