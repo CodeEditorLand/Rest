@@ -16,8 +16,14 @@
 //! - A command without a string-literal id: not a declared command.
 //! - A file that does not parse: counted as skipped by the Scan, never guessed at.
 
-use oxc_ast::ast::{Argument, CallExpression, Expression};
+use std::collections::HashMap;
+
+use oxc_ast::ast::{
+	Argument, CallExpression, Expression, NewExpression, ObjectProperty,
+	VariableDeclarator,
+};
 use oxc_ast_visit::{Visit, walk};
+use oxc_span::GetSpan;
 
 /// Collect the registered commands from one parsed program.
 pub(crate) fn From<'a>(
@@ -28,6 +34,8 @@ pub(crate) fn From<'a>(
 		Text,
 
 		Out:Vec::new(),
+
+		Consts:HashMap::new(),
 	};
 
 	Collector.visit_program(Program);
@@ -40,6 +48,8 @@ struct Collector<'a> {
 	Text:&'a str,
 
 	Out:Vec<Store::Command::Type>,
+
+	Consts:HashMap<String, String>,
 }
 
 impl<'a> Collector<'a> {
@@ -51,6 +61,10 @@ impl<'a> Collector<'a> {
 
 			_ => false,
 		}
+	}
+
+	fn Looks(&self, Id:&str) -> bool {
+		Id.contains('.') && !Id.contains(' ')
 	}
 
 	fn Push(&mut self, Id:&str, Start:u32) {
@@ -75,11 +89,95 @@ impl<'a> Collector<'a> {
 }
 
 impl<'a> Visit<'a> for Collector<'a> {
+	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
+		if let oxc_ast::ast::BindingPatternKind::BindingIdentifier(Ident) = &It.id.kind {
+			if let Some(Init) = &It.init {
+				let Text = match Init {
+					Expression::StringLiteral(One) => One.value.as_str().map(|Each| Each.to_string()),
+
+					Expression::TSAsExpression(One) => match &One.expression {
+						Expression::StringLiteral(Lit) => Lit.value.as_str().map(|Each| Each.to_string()),
+
+						_ => None,
+					},
+
+					_ => None,
+				};
+
+				if let Some(Text) = Text {
+					self.Consts.insert(Ident.name.to_string(), Text.clone());
+
+					let Name = Ident.name.as_str();
+
+					if (Name.contains("COMMAND_ID") || Name.ends_with("_ID")) && self.Looks(&Text) {
+						self.Push(&Text, It.span.start);
+					}
+				}
+			}
+		}
+
+		walk::walk_variable_declarator(self, It);
+	}
+
+	fn visit_object_property(&mut self, It:&ObjectProperty<'a>) {
+		let Key = match &It.key {
+			oxc_ast::ast::PropertyKey::StaticIdentifier(One) => Some(One.name.as_str()),
+
+			_ => None,
+		};
+
+		if Key == Some("id") {
+			if let Some(Value) = It.value.as_expression() {
+				let Text = match Value {
+					Expression::StringLiteral(One) => One.value.as_str().map(|Each| Each.to_string()),
+
+					Expression::Identifier(One) => self.Consts.get(One.name.as_str()).cloned(),
+
+					_ => None,
+				};
+
+				if let Some(Text) = Text {
+					if self.Looks(&Text) {
+						self.Push(&Text, It.span.start);
+					}
+				}
+			}
+		}
+
+		walk::walk_object_property(self, It);
+	}
+
+	fn visit_new_expression(&mut self, It:&NewExpression<'a>) {
+		if let Expression::Identifier(Callee) = &It.callee {
+			if Callee.name == "ApiCommand" {
+				for Each in It.arguments.iter().take(2) {
+					if let Argument::StringLiteral(One) = Each {
+						if let Some(Text) = One.value.as_str() {
+							if self.Looks(Text) || Text.starts_with('_') || Text == "setContext" {
+								self.Push(Text, It.span.start);
+							}
+						}
+					}
+				}
+			}
+		}
+
+		walk::walk_new_expression(self, It);
+	}
+
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if self.Is_Register(&It.callee) {
-			if let Some(Argument::StringLiteral(First)) = It.arguments.first() {
-				if let Some(Id) = First.value.as_str() {
-					self.Push(Id, It.span.start);
+			if let Some(First) = It.arguments.first() {
+				let Id = match First {
+					Argument::StringLiteral(One) => One.value.as_str().map(|Each| Each.to_string()),
+
+					Argument::Identifier(One) => self.Consts.get(One.name.as_str()).cloned(),
+
+					_ => None,
+				};
+
+				if let Some(Id) = Id {
+					self.Push(&Id, It.span.start);
 				}
 			}
 		}
