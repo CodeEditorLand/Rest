@@ -111,3 +111,24 @@ fn menus_collector_is_the_generic_matcher() {
 
 	assert_eq!(Rows[0].When, "editorHasSelection");
 }
+
+#[test]
+fn keybindings_collector_is_the_generic_matcher() {
+	let Source = "const OPEN = 'workbench.action.open';\nKeybindingsRegistry.registerKeybindingRule({ id: OPEN, primary: KeyMod.CtrlCmd | KeyCode.KeyO, when: 'editorFocus' });";
+
+	let Allocator = Allocator::default();
+
+	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+
+	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
+
+	let Rows = Library::Facts::Keybindings::From(Source, &Parsed.program);
+
+	assert_eq!(Rows.len(), 1, "one keybinding row");
+
+	assert_eq!(Rows[0].Command, "workbench.action.open");
+
+	assert!(Rows[0].Key.contains("CtrlCmd"), "key text survives");
+
+	assert_eq!(Rows[0].When, "editorFocus");
+}

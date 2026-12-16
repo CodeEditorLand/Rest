@@ -48,7 +48,12 @@ pub fn From<'a>(
 
 	Kinds:&[Store::FactKind::Type],
 ) -> Vec<Hit> {
-	let mut Collector = Collector { Text, Kinds, Out:Vec::new() };
+	let mut Collector = Collector {
+		Text,
+		Kinds,
+		Out:Vec::new(),
+		Consts:std::collections::HashMap::new(),
+	};
 
 	Collector.visit_program(Program);
 
@@ -116,7 +121,13 @@ fn Props_Of(
 	Out
 }
 
-fn Key_Of(Text:&str, Call:&CallExpression<'_>, Arg:&str, Value:&str) -> Option<(String, u32)> {
+fn Key_Of(
+	Text:&str,
+	Call:&CallExpression<'_>,
+	Arg:&str,
+	Value:&str,
+	Consts:&std::collections::HashMap<String, String>,
+) -> Option<(String, u32)> {
 	let (Index, Prop) = match Arg.split_once('.') {
 		Some((Index, Prop)) => (Index.parse::<usize>().unwrap_or(0), Some(Prop)),
 
@@ -152,6 +163,12 @@ fn Key_Of(Text:&str, Call:&CallExpression<'_>, Arg:&str, Value:&str) -> Option<(
 					Expression::StringLiteral(Lit) => {
 						if let Some(Key) = Lit.value.as_str() {
 							return Some((Key.to_string(), Prop_One.span.start));
+						}
+					},
+
+					Expression::Identifier(Ident) if Value == "Const" => {
+						if let Some(Key) = Consts.get(Ident.name.as_str()) {
+							return Some((Key.clone(), Prop_One.span.start));
 						}
 					},
 
@@ -279,6 +296,7 @@ struct Collector<'a> {
 	Text:&'a str,
 	Kinds:&'a [Store::FactKind::Type],
 	Out:Vec<Hit>,
+	Consts:std::collections::HashMap<String, String>,
 }
 
 impl<'a> Collector<'a> {
@@ -316,7 +334,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 					.and_then(|Each| Each.parse::<usize>().ok())
 					.unwrap_or(0);
 
-				if let Some((Key, Start)) = Key_Of(self.Text, It, &Arg, &Value) {
+				if let Some((Key, Start)) =
+					Key_Of(self.Text, It, &Arg, &Value, &self.Consts)
+				{
 					let Target = Target_Of(self.Text, It);
 
 					let Service = First_Service(&Target);
@@ -346,6 +366,15 @@ impl<'a> Visit<'a> for Collector<'a> {
 		&mut self,
 		It:&oxc_ast::ast::VariableDeclarator<'a>,
 	) {
+		if let BindingPattern::BindingIdentifier(Ident) = &It.id {
+			if let Some(Expression::StringLiteral(Lit)) = &It.init {
+				if let Some(Value) = Lit.value.as_str() {
+					self.Consts
+						.insert(Ident.name.to_string(), Value.to_string());
+				}
+			}
+		}
+
 		if let Some(Expression::CallExpression(Call)) = &It.init {
 			if let Some(Callee) = Callee_Name(&Call.callee) {
 				if let Some(Kind) =
