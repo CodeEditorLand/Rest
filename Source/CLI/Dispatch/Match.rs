@@ -211,7 +211,7 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						);
 					}
 
-					match Store::Service::Write(
+					match Store::Service::Write_With(
 						std::path::Path::new(&Store),
 						&Outcome.Services,
 						Outcome.Scanned,
@@ -328,7 +328,7 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						Err(Why) => eprintln!("not written: {Why}"),
 					}
 
-					match Store::Schema::Write(
+					match Store::Schema::Write_With(
 						std::path::Path::new(&Store),
 						&Outcome.Schemas,
 						Outcome.Scanned,
