@@ -54,3 +54,39 @@ fn channels_collector_is_the_generic_matcher() {
 
 	assert!(Rows[0].Target.contains("FileChannel"), "target text survives");
 }
+
+#[test]
+fn proxies_collector_is_the_generic_matcher() {
+	let Source = "const MainContext = createProxyIdentifier<MainContextShape>('MainContext');";
+
+	let Allocator = Allocator::default();
+
+	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+
+	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
+
+	let Rows = Library::Facts::Proxies::From(Source, &Parsed.program);
+
+	assert_eq!(Rows.len(), 1, "one proxy row");
+
+	assert_eq!(Rows[0].Id, "MainContext");
+
+	assert_eq!(Rows[0].Interface, "MainContextShape", "type argument survives");
+}
+
+#[test]
+fn extension_points_collector_is_the_generic_matcher() {
+	let Source = "registry.registerExtensionPoint({ extensionPoint: 'configuration', jsonSchema: {} });";
+
+	let Allocator = Allocator::default();
+
+	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+
+	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
+
+	let Rows = Library::Facts::ExtensionPoints::From(Source, &Parsed.program);
+
+	assert_eq!(Rows.len(), 1, "one extension point row");
+
+	assert_eq!(Rows[0].Id, "configuration");
+}

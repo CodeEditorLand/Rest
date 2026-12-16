@@ -16,7 +16,10 @@
 //!   guess.
 //! - A callee form the declaration does not name: no hit.
 
-use oxc_ast::ast::{Argument, BindingPattern, CallExpression, Expression};
+use oxc_ast::ast::{
+	Argument, BindingPattern, CallExpression, Expression, ObjectPropertyKind,
+	PropertyKey,
+};
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::GetSpan;
 
@@ -28,6 +31,7 @@ pub struct Hit {
 	pub Line:u32,
 	pub Target:String,
 	pub Service:String,
+	pub Interface:String,
 }
 
 /// Run every declared kind over one parsed program.
@@ -56,6 +60,73 @@ fn Arg_String(Call:&CallExpression<'_>, Index:usize) -> Option<String> {
 		Some(Argument::StringLiteral(One)) => One.value.as_str().map(str::to_string),
 
 		_ => None,
+	}
+}
+
+/// The key and its source start for one call argument. `Arg` is either an
+/// index (`0`) or `index.property` (`0.extensionPoint`): the string literal of
+/// that object property, at the property's span.
+fn Key_Of(Call:&CallExpression<'_>, Arg:&str) -> Option<(String, u32)> {
+	let (Index, Prop) = match Arg.split_once('.') {
+		Some((Index, Prop)) => (Index.parse::<usize>().unwrap_or(0), Some(Prop)),
+
+		None => (Arg.parse::<usize>().unwrap_or(0), None),
+	};
+
+	match Prop {
+		None => Arg_String(Call, Index).map(|Key| (Key, Call.span.start)),
+
+		Some(Wanted) => {
+			let Some(Argument::ObjectExpression(Object)) =
+				Call.arguments.get(Index)
+			else {
+				return None;
+			};
+
+			for One in &Object.properties {
+				let ObjectPropertyKind::ObjectProperty(Prop_One) = One else {
+					continue;
+				};
+
+				let Name = match &Prop_One.key {
+					PropertyKey::StaticIdentifier(Ident) => Ident.name.as_str(),
+
+					_ => continue,
+				};
+
+				if Name != Wanted {
+					continue;
+				}
+
+				if let Expression::StringLiteral(Lit) = &Prop_One.value {
+					if let Some(Key) = Lit.value.as_str() {
+						return Some((Key.to_string(), Prop_One.span.start));
+					}
+				}
+			}
+
+			None
+		},
+	}
+}
+
+fn Interface_Of(Text:&str, Call:&CallExpression<'_>) -> String {
+	match &Call.type_arguments {
+		Some(Params) => {
+			let Span = Params.span();
+
+			let Start = (Span.start as usize).min(Text.len());
+
+			let End = (Span.end as usize).min(Text.len());
+
+			Text[Start..End]
+				.trim_start_matches('<')
+				.trim_end_matches('>')
+				.trim()
+				.to_string()
+		},
+
+		None => String::new(),
 	}
 }
 
@@ -162,21 +233,24 @@ impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if let Some(Callee) = Callee_Name(&It.callee) {
 			if let Some(Kind) = self.Find("CallExpression", &Callee, &It.callee) {
-				let Index = Kind.Arg.parse::<usize>().unwrap_or(0);
+				let Arg = Kind.Arg.clone();
 
 				let Id = Kind.Id.clone();
 
-				if let Some(Key) = Arg_String(It, Index) {
+				if let Some((Key, Start)) = Key_Of(It, &Arg) {
 					let Target = Target_Of(self.Text, It);
 
 					let Service = First_Service(&Target);
 
+					let Interface = Interface_Of(self.Text, It);
+
 					self.Out.push(Hit {
 						Id,
 						Key,
-						Line:Line_Of(self.Text, It.span.start),
+						Line:Line_Of(self.Text, Start),
 						Target,
 						Service,
+						Interface,
 					});
 				}
 			}
@@ -215,6 +289,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 							Line:Line_Of(self.Text, Call.span.start),
 							Target:String::new(),
 							Service:String::new(),
+							Interface:String::new(),
 						});
 					}
 				}
