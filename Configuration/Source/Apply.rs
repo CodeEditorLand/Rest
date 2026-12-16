@@ -29,7 +29,6 @@
 
 use std::path::{Path, PathBuf};
 
-
 use super::Substitute;
 use crate::Substitute::Type;
 

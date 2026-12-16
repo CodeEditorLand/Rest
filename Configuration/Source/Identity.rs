@@ -24,7 +24,7 @@
 //! - A handle beyond a space's length: `Space::Name` returns `None` rather than
 //!   a plausible name.
 //! - A non-deterministic mint: handles are assigned in first-seen order from a
-//!   `BTreeMap`, so the same sequence of names yields the same handles.
+//!   `BBTreeMap`, so the same sequence of names yields the same handles.
 //! - A durable claim: nothing here hashes, and a handle's `u32` is not a
 //!   digest.
 //!
@@ -33,7 +33,7 @@
 //! Pass the typed handle through `Snapshot`'s accessors and keep one space per
 //! kind; do not hand a raw index from one space to another.
 
-use std::collections::BTreeMap;
+use bbtree::unsync::BBTreeMap;
 
 /// A module handle, valid only within one snapshot.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -58,7 +58,7 @@ pub struct SymbolID(u32);
 /// One name space: names in, handles out, names back.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Space {
-	ByName:BTreeMap<String, u32>,
+	ByName:BBTreeMap<String, u32>,
 
 	ByID:Vec<String>,
 }

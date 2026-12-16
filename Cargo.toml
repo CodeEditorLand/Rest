@@ -8,6 +8,7 @@ toml = { workspace = true }
 
 [dependencies]
 FactoryMacro = { path = "../../Shared/Factory/Macro" }
+
 anyhow = { workspace = true }
 walkdir = { workspace = true }
 chrono = { workspace = true }
@@ -23,6 +24,7 @@ serde_json = { workspace = true }
 
 Store = { path = "../../Shared/Store" }
 StoreNotice = { path = "../../Shared/StoreNotice" }
+bbtree = { workspace = true }
 REPL = { path = "../../Shared/REPL", optional = true }
 
 oxc_allocator = { workspace = true }

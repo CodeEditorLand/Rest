@@ -29,7 +29,9 @@
 //! Implementation detail: `Conflicts` names the overlapping resources, and
 //! `Ancestors` decides whether an edge already orders a pair.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
+
+use bbtree::unsync::BBTreeMap;
 
 /// A pass identity, as the caller spells it.
 pub type ID = String;
@@ -86,7 +88,7 @@ fn Conflicts(A:&Pass, B:&Pass) -> Set {
 /// identities must alias conservatively, so two passes that write the same
 /// module are never in one wave.
 pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<ID>>, Refusal> {
-	let mut ByID:BTreeMap<ID, &Pass> = BTreeMap::new();
+	let mut ByID:BBTreeMap<ID, &Pass> = BBTreeMap::new();
 
 	for Each in Passes {
 		match ByID.insert(Each.Identity.clone(), Each) {
@@ -146,7 +148,7 @@ pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<ID>>, Refusal> {
 
 	// Transitive predecessors, computed in wave order, so an edge that
 	// already orders a pair is not reported as a conflict.
-	let mut Ancestors:BTreeMap<ID, Set> = BTreeMap::new();
+	let mut Ancestors:BBTreeMap<ID, Set> = BBTreeMap::new();
 
 	for Each in Waves.iter().flatten() {
 		let mut All:Set = Set::new();

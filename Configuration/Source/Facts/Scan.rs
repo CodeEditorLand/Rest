@@ -23,6 +23,7 @@ use std::{
 	path::Path,
 };
 
+use bbtree::unsync::BBTreeMap;
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use rayon::prelude::*;
@@ -91,7 +92,7 @@ struct Partial {
 
 	Mined:Vec<crate::Facts::Mine::Hit>,
 
-	Matched:std::collections::BTreeMap<String, usize>,
+	Matched:BBTreeMap<String, usize>,
 
 	Module:String,
 
@@ -381,13 +382,12 @@ pub fn With(
 
 	let mut References:HashMap<String, HashSet<String>> = HashMap::new();
 
-	let mut Mined_Counts:std::collections::BTreeMap<
+	let mut Mined_Counts:BBTreeMap<
 		String,
 		(u64, std::collections::BTreeSet<String>, String),
-	> = std::collections::BTreeMap::new();
+	> = BBTreeMap::new();
 
-	let mut Matched:std::collections::BTreeMap<String, usize> =
-		std::collections::BTreeMap::new();
+	let mut Matched:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut Scanned = 0usize;
 

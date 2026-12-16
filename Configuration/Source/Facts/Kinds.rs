@@ -12,7 +12,6 @@
 //!
 //! - A kind without an id, node or derivation: refused at write.
 
-
 /// The fact families declared as patterns over the source AST.
 pub fn Defaults() -> Vec<Store::FactKind::Type> {
 	let Row = |Id:&str,

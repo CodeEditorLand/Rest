@@ -29,7 +29,6 @@ use std::{
 	time::Instant,
 };
 
-
 use crate::Configuration;
 
 pub mod Generate;

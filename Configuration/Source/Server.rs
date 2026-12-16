@@ -34,6 +34,7 @@
 //! `Server` declares the operation and its two relations, the compile and the
 //! placement.
 
+use bbtree::unsync::BBTreeMap;
 use lightningcss::{
 	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
 	values::url::Url as CssUrl,
@@ -329,8 +330,7 @@ fn Dependencies(
 			)
 		})?;
 
-	let mut Referenced:std::collections::BTreeMap<String, String> =
-		Default::default();
+	let mut Referenced:BBTreeMap<String, String> = Default::default();
 
 	for Entry in Files(Out, "js") {
 		let Text = Read!(Entry.path());

@@ -33,7 +33,6 @@
 
 use std::path::Path;
 
-
 /// Where a value came from.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Origin {
