@@ -22,6 +22,31 @@ pub struct Hit {
 	pub Line:u32,
 }
 
+/// Common JavaScript/TypeScript member names and keywords: every file calls
+/// them, so they say nothing about a feature's declaration surface.
+const Noise:&[&str] = &[
+	"add", "all", "and", "any", "apply", "bind", "call", "catch", "charAt",
+	"concat", "delete", "endsWith", "entries", "every", "exec", "fill", "filter",
+	"find", "findIndex", "flat", "flatMap", "forEach", "get", "has", "includes",
+	"indexOf", "join", "keys", "lastIndexOf", "map", "match", "not", "or", "pop",
+	"push", "reduce", "reduceRight", "replace", "replaceAll", "resolve", "reverse",
+	"reject", "shift", "slice", "some", "sort", "splice", "split", "startsWith",
+	"substr", "substring", "then", "test", "toFixed", "toJSON", "toLowerCase",
+	"toString", "toUpperCase", "trim", "trimEnd", "trimStart", "unshift", "valueOf",
+	"values", "String", "Number", "Boolean", "Array", "Object", "Promise", "Symbol",
+	"Error", "Set", "Map", "JSON", "Math", "Date", "RegExp", "parseInt", "parseFloat",
+	"isNaN", "isFinite", "require", "define", "console", "window", "document",
+];
+
+/// Whether a callee name is noise (too short, a builtin, a common member or a
+/// private helper).
+fn Is_Noise(Name:&str) -> bool {
+	Name.len() < 5
+		|| Name.starts_with('_')
+		|| Name.starts_with('$')
+		|| Noise.contains(&Name)
+}
+
 /// Collect the callee motifs of one parsed program.
 pub(crate) fn From<'a>(
 	Text:&'a str,
@@ -52,7 +77,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 			_ => None,
 		};
 
-		if let Some(Motif) = Motif {
+		if let Some(Motif) = Motif.filter(|Name| !Is_Noise(Name)) {
 			let Start = (It.span.start as usize).min(self.Text.len());
 
 			let Line = self.Text[..Start]

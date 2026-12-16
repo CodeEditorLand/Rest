@@ -270,6 +270,10 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 							Key = Prop("secondary");
 						}
 
+						if Hit.Key.is_empty() || Key.is_empty() {
+							continue;
+						}
+
 						Out.Keybindings.push(Store::Keybinding::Type {
 							Command:Hit.Key.clone(),
 
@@ -281,7 +285,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 
 							Module:Relative.clone(),
 
-							Line:Some(Hit.Line),
+							Line:Some(Hit.Call_Line),
 						});
 					},
 
@@ -307,7 +311,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 
 							Module:Relative.clone(),
 
-							Line:Some(Hit.Line),
+							Line:Some(Hit.Call_Line),
 						});
 					},
 
@@ -448,12 +452,20 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 
 	let mut Mined:Vec<Store::Mined::Type> = Mined_Counts
 		.into_iter()
-		.map(|(Motif, (Count, Modules, Sample))| Store::Mined::Type {
-			Motif,
-			Count,
-			Modules:Modules.len() as u64,
-			Sample,
-			Claimed:false,
+		.map(|(Motif, (Count, Modules, Sample))| {
+			let Claimed = Kinds.iter().any(|Each| {
+				Each.Callee
+					.split(',')
+					.any(|Name| Name.trim() == Motif.as_str())
+			});
+
+			Store::Mined::Type {
+				Motif,
+				Count,
+				Modules:Modules.len() as u64,
+				Sample,
+				Claimed,
+			}
 		})
 		.collect();
 
