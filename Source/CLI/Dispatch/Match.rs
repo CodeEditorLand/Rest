@@ -88,6 +88,24 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 			Err(Why) => eprintln!("not written: {Why}"),
 		}
 
+		match Store::Keybinding::Write_With(
+			std::path::Path::new(&Store),
+			&Outcome.Keybindings,
+			Outcome.Scanned,
+			Outcome.Skipped,
+			"rest:oxc:registerKeybinding",
+			"keybindings",
+		) {
+			Ok(Count) => {
+				println!(
+					"keybindings\t{Count} record(s) written ({} scanned, {} skipped)",
+					Outcome.Scanned, Outcome.Skipped
+				)
+			},
+
+			Err(Why) => eprintln!("not written: {Why}"),
+		}
+
 		return Ok(());
 	}
 
@@ -260,6 +278,25 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 						Ok(Count) => {
 							println!(
 								"commands\t{Count} record(s) written ({} \
+								 scanned, {} skipped)",
+								Outcome.Scanned, Outcome.Skipped
+							)
+						},
+
+						Err(Why) => eprintln!("not written: {Why}"),
+					}
+
+					match Store::Keybinding::Write_With(
+						std::path::Path::new(&Store),
+						&Outcome.Keybindings,
+						Outcome.Scanned,
+						Outcome.Skipped,
+						"rest:oxc:registerKeybinding",
+						"keybindings",
+					) {
+						Ok(Count) => {
+							println!(
+								"keybindings\t{Count} record(s) written ({} \
 								 scanned, {} skipped)",
 								Outcome.Scanned, Outcome.Skipped
 							)

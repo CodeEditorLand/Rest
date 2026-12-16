@@ -43,6 +43,8 @@ pub struct Outcome {
 
 	pub Commands:Vec<Store::Command::Type>,
 
+	pub Keybindings:Vec<Store::Keybinding::Type>,
+
 	pub StateFamilies:Vec<Store::StateFamily::Type>,
 
 	pub Events:Vec<Store::Event::Type>,
@@ -66,6 +68,8 @@ struct Partial {
 	Conditions:Vec<Store::Condition::Type>,
 
 	Commands:Vec<Store::Command::Type>,
+
+	Keybindings:Vec<Store::Keybinding::Type>,
 
 	StateFamilies:Vec<Store::StateFamily::Type>,
 
@@ -224,6 +228,12 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 				Out.Commands.push(One);
 			}
 
+			for mut One in crate::Facts::Keybindings::From(&Text, &Parsed.program) {
+				One.Module = Relative.clone();
+
+				Out.Keybindings.push(One);
+			}
+
 			for mut One in
 				crate::Facts::StateFamilies::From(&Text, &Parsed.program)
 			{
@@ -254,6 +264,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 
 	let mut Commands:Vec<Store::Command::Type> = Vec::new();
 
+	let mut Keybindings:Vec<Store::Keybinding::Type> = Vec::new();
+
 	let mut StateFamilies:Vec<Store::StateFamily::Type> = Vec::new();
 
 	let mut Events:Vec<Store::Event::Type> = Vec::new();
@@ -276,6 +288,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 		Conditions.extend(Each.Conditions);
 
 		Commands.extend(Each.Commands);
+
+		Keybindings.extend(Each.Keybindings);
 
 		StateFamilies.extend(Each.StateFamilies);
 
@@ -311,6 +325,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 	let Commands =
 		Store::Reduce::By_Key(Commands, |A| (A.Id.clone(), A.Module.clone()));
 
+	let Keybindings = Store::Reduce::By_Key(Keybindings, |A| A.Key());
+
 	let StateFamilies = Store::Reduce::By_Key(StateFamilies, |A| A.Key());
 
 	let Events = Store::Reduce::By_Key(Events, |A| A.Key());
@@ -327,6 +343,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 		Conditions,
 
 		Commands,
+
+		Keybindings,
 
 		StateFamilies,
 

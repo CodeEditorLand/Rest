@@ -37,6 +37,8 @@ pub mod Conditions;
 /// The commands the upstream source registers.
 pub mod Commands;
 
+pub mod Keybindings;
+
 /// The declarations the upstream source makes (interfaces, types, classes,
 /// enums).
 pub mod Schemas;
