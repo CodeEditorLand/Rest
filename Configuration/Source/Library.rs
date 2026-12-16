@@ -43,13 +43,24 @@
 //!
 //! Schema index: `Library` declares the bounded contexts of the crate.
 
+#[macro_use]
+pub mod Flag;
+
+#[macro_use]
+pub mod Join;
+
+#[macro_use]
+pub mod Read;
+
+#[macro_use]
+pub mod Write;
+
 pub mod Artifact;
 
 pub mod Extensions;
 
 pub mod Reach;
 
-pub mod Read;
 
 pub mod Server;
 
@@ -75,7 +86,6 @@ pub mod Exclude;
 
 pub mod Facts;
 
-pub mod Flag;
 
 pub mod Flavor;
 
@@ -99,7 +109,6 @@ pub mod Classify {
 
 pub mod Inject;
 
-pub mod Join;
 
 pub mod Insert;
 
@@ -144,7 +153,6 @@ pub mod Inline {
 
 pub mod Worker;
 
-pub mod Write;
 
 // What Rest announces to the store, and how it asks. It needs nothing: the
 // pinned upstream source is an input, not an artefact some other Element

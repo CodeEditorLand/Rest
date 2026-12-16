@@ -130,13 +130,13 @@ impl Struct {
 
 		let (Code, Map) = Code;
 
-		crate::Write!(Output, &Code);
+		Write!(Output, &Code);
 
 		// The map is written beside the code under the same base name, which is
 		// what the `sourceMappingURL` comment in the code points at.
 		match Map {
 			Some(Map) => {
-				crate::Write!(&format!("{}.map", Output.display()), Map);
+				Write!(&format!("{}.map", Output.display()), Map);
 			},
 
 			None => {},

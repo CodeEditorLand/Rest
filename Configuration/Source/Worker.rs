@@ -31,7 +31,7 @@ use std::path::Path;
 
 /// Wrap one worker source for its context and write the output.
 pub fn Fn(Source:&Path, Output:&Path, Kind:&Kind::Enum) -> anyhow::Result<()> {
-	let Text = crate::Read!(Source);
+	let Text = Read!(Source);
 
 	let mut Result = Bootstrap::Fn(Kind, &Source.to_string_lossy(), &[]);
 
@@ -47,7 +47,7 @@ pub fn Fn(Source:&Path, Output:&Path, Kind:&Kind::Enum) -> anyhow::Result<()> {
 		None => {},
 	}
 
-	crate::Write!(Output, Result);
+	Write!(Output, Result);
 
 	Ok(())
 }

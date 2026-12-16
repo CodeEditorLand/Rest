@@ -101,7 +101,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 	let Destination = Path::new(Paths.Target).join("extensions.manifest.json");
 
-	crate::Write!(&Destination, serde_json::to_string(&Blob)?);
+	Write!(&Destination, serde_json::to_string(&Blob)?);
 
 	println!(
 		"extensions\t{} manifest(s) -> {}",
@@ -286,7 +286,7 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 			continue;
 		}
 
-		let Parsed:Value = match serde_json::from_str(&crate::Read!(&Manifest))
+		let Parsed:Value = match serde_json::from_str(&Read!(&Manifest))
 		{
 			Ok(Each) => Each,
 
@@ -307,7 +307,7 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 		// The source directory is read once: it decides both whether this
 		// extension is compilable and what the compile is told to read, and
 		// computing it twice is how the two answers drift.
-		let Source = crate::Join!(&Directory, "src");
+		let Source = Join!(&Directory, "src");
 
 		// Only per-file `out/` targets: a `dist/` entry is a bundle.
 		if !Relative.starts_with("out/")
@@ -325,7 +325,7 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 				".d.ts".to_string(),
 				"/test/".to_string(),
 			],
-			crate::Join!(&Directory, "out"),
+			Join!(&Directory, "out"),
 		);
 
 		crate::Compiler::Run::Fn(Options, false).await?;

@@ -137,9 +137,9 @@ fn Mirror(
 	Exclude:Vec<String>,
 ) -> Candidate {
 	Candidate {
-		From:crate::Join!(Paths.Dependency, Relative),
+		From:Join!(Paths.Dependency, Relative),
 
-		To:crate::Join!(Paths.Target, Relative),
+		To:Join!(Paths.Target, Relative),
 
 		Recursive,
 
@@ -255,7 +255,7 @@ fn Candidates(Paths:&Layout::Struct) -> Vec<Candidate> {
 			      import(\"./out/server-main.js\");"
 				.to_string(),
 
-			To:crate::Join!(Paths.Target, "serve.js"),
+			To:Join!(Paths.Target, "serve.js"),
 
 			Recursive:false,
 
