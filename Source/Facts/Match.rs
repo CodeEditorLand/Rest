@@ -339,6 +339,12 @@ impl<'a> Visit<'a> for Collector<'a> {
 				if let Some((Key, Start)) =
 					Key_Of(self.Text, It, &Arg, &Value, &self.Consts)
 				{
+					if Key.is_empty() {
+						walk::walk_call_expression(self, It);
+
+						return;
+					}
+
 					let Target = Target_Of(self.Text, It);
 
 					let Service = First_Service(&Target);
@@ -388,6 +394,12 @@ impl<'a> Visit<'a> for Collector<'a> {
 					let Id = Kind.Id.clone();
 
 					if let Some(Key) = Arg_String(Call, Index) {
+						if Key.is_empty() {
+							walk::walk_variable_declarator(self, It);
+
+							return;
+						}
+
 						let Symbol = match &It.id {
 							BindingPattern::BindingIdentifier(One) => One.name.to_string(),
 

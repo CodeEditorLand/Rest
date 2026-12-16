@@ -182,3 +182,72 @@ fn services_collector_is_the_generic_matcher() {
 
 	assert!(Names.contains("IFileService"), "referenced names survive");
 }
+
+#[test]
+fn the_matcher_survives_odd_inputs() {
+	let Kinds = Library::Facts::Kinds::Defaults();
+
+	let Snippets = [
+		"registerCommand();",
+		"registerCommand('', () => {});",
+		"registerCommand(`tpl`, () => {});",
+		"registerCommand(123, () => {});",
+		"const I = createDecorator();",
+		"const I = createDecorator<A>();",
+		"server.registerChannel('x');",
+		"createProxyIdentifier<>('p');",
+		"KeybindingsRegistry.registerKeybindingRule({});",
+		"KeybindingsRegistry.registerKeybindingRule({ ['id']: 'x', primary: 1 });",
+		"MenuRegistry.appendMenuItem(MenuId.X, { ['command']: 'c' });",
+		"MenuRegistry.appendMenuItem(MenuId.X, null);",
+		"registry.registerExtensionPoint({ extensionPoint: `tpl` });",
+		"const C = 'c'; registry.registerKeybindingRule({ id: C, primary: undefined });",
+		"registerCommand('\u{00e9}\u{4e2d}', () => {});",
+	];
+
+	for Source in Snippets {
+		let Allocator = Allocator::default();
+
+		let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+
+		let Hits = Match::From(Source, &Parsed.program, &Kinds);
+
+		for Hit in &Hits {
+			assert!(!Hit.Key.is_empty(), "empty key from `{Source}`");
+		}
+	}
+
+	let Allocator = Allocator::default();
+
+	let Parsed = Parser::new(&Allocator, "registerCommand('a.b', () => {});", SourceType::ts())
+		.parse();
+
+	let Hits:Vec<_> = Match::From("registerCommand('a.b', () => {});", &Parsed.program, &Kinds)
+		.into_iter()
+		.filter(|Each| Each.Id == "Commands")
+		.collect();
+
+	assert_eq!(Hits.len(), 1, "a literal command is still a hit");
+
+	let Allocator = Allocator::default();
+
+	let Parsed = Parser::new(
+		&Allocator,
+		"registerCommand('\u{00e9}\u{4e2d}', () => {});",
+		SourceType::ts(),
+	)
+	.parse();
+
+	let Hits:Vec<_> = Match::From(
+		"registerCommand('\u{00e9}\u{4e2d}', () => {});",
+		&Parsed.program,
+		&Kinds,
+	)
+	.into_iter()
+	.filter(|Each| Each.Id == "Commands")
+	.collect();
+
+	assert_eq!(Hits.len(), 1, "unicode command survives");
+
+	assert_eq!(Hits[0].Key, "\u{00e9}\u{4e2d}");
+}
