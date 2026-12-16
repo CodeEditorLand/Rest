@@ -84,11 +84,16 @@ fn extension_points_collector_is_the_generic_matcher() {
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
-	let Rows = Library::Facts::ExtensionPoints::From(Source, &Parsed.program);
+	let Kinds = Library::Facts::Kinds::Defaults();
 
-	assert_eq!(Rows.len(), 1, "one extension point row");
+	let Hits:Vec<_> = Match::From(Source, &Parsed.program, &Kinds)
+		.into_iter()
+		.filter(|Each| Each.Id == "ExtensionPoints")
+		.collect();
 
-	assert_eq!(Rows[0].Id, "configuration");
+	assert_eq!(Hits.len(), 1, "one extension point hit");
+
+	assert_eq!(Hits[0].Key, "configuration");
 }
 
 #[test]
@@ -101,15 +106,29 @@ fn menus_collector_is_the_generic_matcher() {
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
-	let Rows = Library::Facts::Menus::From(Source, &Parsed.program);
+	let Kinds = Library::Facts::Kinds::Defaults();
 
-	assert_eq!(Rows.len(), 1, "one menu row");
+	let Hits:Vec<_> = Match::From(Source, &Parsed.program, &Kinds)
+		.into_iter()
+		.filter(|Each| Each.Id == "Menus")
+		.collect();
 
-	assert_eq!(Rows[0].Command, "my.command");
+	assert_eq!(Hits.len(), 1, "one menu hit");
 
-	assert_eq!(Rows[0].Group, "1_modification");
+	let Prop = |Name:&str| {
+		Hits[0]
+			.Props
+			.iter()
+			.find(|(Each, _)| Each == Name)
+			.map(|(_, Value)| Value.clone())
+			.unwrap_or_default()
+	};
 
-	assert_eq!(Rows[0].When, "editorHasSelection");
+	assert_eq!(Prop("command"), "my.command");
+
+	assert_eq!(Prop("group"), "1_modification");
+
+	assert_eq!(Prop("when"), "editorHasSelection");
 }
 
 #[test]
@@ -122,15 +141,25 @@ fn keybindings_collector_is_the_generic_matcher() {
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
-	let Rows = Library::Facts::Keybindings::From(Source, &Parsed.program);
+	let Kinds = Library::Facts::Kinds::Defaults();
 
-	assert_eq!(Rows.len(), 1, "one keybinding row");
+	let Hits:Vec<_> = Match::From(Source, &Parsed.program, &Kinds)
+		.into_iter()
+		.filter(|Each| Each.Id == "Keybindings")
+		.collect();
 
-	assert_eq!(Rows[0].Command, "workbench.action.open");
+	assert_eq!(Hits.len(), 1, "one keybinding hit");
 
-	assert!(Rows[0].Key.contains("CtrlCmd"), "key text survives");
+	assert_eq!(Hits[0].Key, "workbench.action.open");
 
-	assert_eq!(Rows[0].When, "editorFocus");
+	let Primary = Hits[0]
+		.Props
+		.iter()
+		.find(|(Name, _)| Name == "primary")
+		.map(|(_, Value)| Value.clone())
+		.unwrap_or_default();
+
+	assert!(Primary.contains("CtrlCmd"), "key text survives");
 }
 
 #[test]

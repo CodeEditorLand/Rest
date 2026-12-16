@@ -27,6 +27,10 @@ const Services_Plan:Store::Model::Plan = Store::Model::Plan {
 
 	Title:"Services",
 
+	Destination:"",
+
+	Selection:"",
+
 	Columns:&[
 		Store::Model::Column { Header:"Id", Template:"{Id}" },
 		Store::Model::Column { Header:"Symbol", Template:"{Symbol}" },
@@ -45,6 +49,10 @@ const Schemas_Plan:Store::Model::Plan = Store::Model::Plan {
 
 	Title:"Schemas",
 
+	Destination:"",
+
+	Selection:"",
+
 	Columns:&[
 		Store::Model::Column { Header:"Id", Template:"{Id}" },
 		Store::Model::Column { Header:"Kind", Template:"{Kind}" },
@@ -62,6 +70,10 @@ const Commands_Plan:Store::Model::Plan = Store::Model::Plan {
 
 	Title:"Commands",
 
+	Destination:"",
+
+	Selection:"",
+
 	Columns:&[
 		Store::Model::Column { Header:"Id", Template:"{Id}" },
 		Store::Model::Column { Header:"Side", Template:"{Side}" },
@@ -77,6 +89,10 @@ const Conditions_Plan:Store::Model::Plan = Store::Model::Plan {
 	Element:"Rest",
 
 	Title:"Conditions",
+
+	Destination:"",
+
+	Selection:"",
 
 	Columns:&[
 		Store::Model::Column { Header:"Kind", Template:"{Kind}" },
@@ -94,6 +110,10 @@ const Proxies_Plan:Store::Model::Plan = Store::Model::Plan {
 
 	Title:"Proxies",
 
+	Destination:"",
+
+	Selection:"",
+
 	Columns:&[
 		Store::Model::Column { Header:"Id", Template:"{Id}" },
 		Store::Model::Column { Header:"Interface", Template:"{Interface}" },
@@ -110,6 +130,10 @@ const Channels_Plan:Store::Model::Plan = Store::Model::Plan {
 	Element:"Rest",
 
 	Title:"Channels",
+
+	Destination:"",
+
+	Selection:"",
 
 	Columns:&[
 		Store::Model::Column { Header:"Id", Template:"{Id}" },
