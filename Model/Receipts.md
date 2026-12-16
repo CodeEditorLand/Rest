@@ -3,7 +3,7 @@
 # Rest - Receipts
 
 revision: `working-tree`
-digest: `6e0d0dd3a215e7cfb39ae955f1f2ebf60da059b87c8ba0d720df47415a79b0f5`
+digest: `b8d31032c6a9564434663cf3df4f016fcafa6865e734765e8e3e72bdb10d8378`
 
 | Id | Rule | Revision | Output | Gate | Verdict |
 |---|---|---|---|---|---|
@@ -85,6 +85,7 @@ digest: `6e0d0dd3a215e7cfb39ae955f1f2ebf60da059b87c8ba0d720df47415a79b0f5`
 | `project:0e48e22166c1` | `store:project` | `working-tree` | `0e48e22166c12ee1b2839d8ee935e888e6f73a7f78e88107a8af467dce577a55` | cargo test -p Build | `projected` |
 | `project:14efd727548c` | `store:project` | `working-tree` | `14efd727548c003d1286739561e45472a1c56804da2b1b8667f37ee3eb09f60a` | cargo test -p Build | `projected` |
 | `project:1defd847aeaf` | `store:project` | `working-tree` | `1defd847aeafbe6c793cf841eba86f400019c3ae7459ce66d8d1b6317b9aab94` | cargo test -p Build | `projected` |
+| `project:34c62c0bc7dc` | `store:project` | `working-tree` | `34c62c0bc7dc888550466c0edfeb12027e45af17b0f53d34129fc28fd2a52136` | cargo test -p Build | `projected` |
 | `project:3b1de7afb9c7` | `store:project` | `working-tree` | `3b1de7afb9c7cf4c699e1e942b039cce87e435115751ac62326b70f098eec175` | cargo test -p Build | `projected` |
 | `project:588a688db8ee` | `store:project` | `working-tree` | `588a688db8eea66c5659b1fccf8da2a50bc1e5c0eeed4dd336a0243d2e6d8e2e` | cargo test -p Build | `projected` |
 | `project:5ab5ee5a5d51` | `store:project` | `working-tree` | `5ab5ee5a5d51fcc798f86c28c455e5292e4d495df3ab24bb3a977d6c67277574` | cargo test -p Build | `projected` |
@@ -117,6 +118,7 @@ digest: `6e0d0dd3a215e7cfb39ae955f1f2ebf60da059b87c8ba0d720df47415a79b0f5`
 | `working-tree:c7c7dc104d2f` | `rest:model:emit` | `working-tree` | `c7c7dc104d2f3df050fdc565a599c1e2b9a768b9578c583a56092f038da56578` | `Rest/Test/Model` | `projected` |
 | `working-tree:d4f5c50bc5ea` | `rest:model:emit` | `working-tree` | `d4f5c50bc5eab6589e3c7ee8c1ccdc555a58cdafa9177ed31f41ea136503c6b6` | `Rest/Test/Model` | `projected` |
 | `working-tree:f3dff984566a` | `rest:model:emit` | `working-tree` | `f3dff984566a2e2827923abbe2ede941c8d43d5616dc10bfe31e8f5af2670003` | `Rest/Test/Model` | `projected` |
+| `project:1a7b34b81b51` | `store:project` | `working-tree` | `1a7b34b81b511246aa67eeac5539bd1b05f3c74d5d7a419b946f5569e8534327` | cargo test -p Build | `projected` |
 | `project:5254081e406e` | `store:project` | `working-tree` | `5254081e406ee078d1cecf15fbe526f9f82e8b6fef4631cb7bd2100dbb187c3c` | cargo test -p Build | `projected` |
 | `project:e6a04eab33db` | `store:project` | `working-tree` | `e6a04eab33dbe0efcd9aa2364b75afff480073dfff7d9bbd4b270f7ee256eb1e` | cargo test -p Build | `projected` |
 | `project:0211745115ee` | `store:project` | `working-tree` | `0211745115ee82800492cd48b051c11eb1c0412f41b5d7ba0bcef6f1fda4c749` | cargo test -p Build | `projected` |
@@ -206,6 +208,7 @@ digest: `6e0d0dd3a215e7cfb39ae955f1f2ebf60da059b87c8ba0d720df47415a79b0f5`
 | `project:de1f85f3083d` | `store:project` | `working-tree` | `de1f85f3083d6b7eb2e90e8d138ba5a365ec94cdcee044ab638454ca610475e6` | cargo test -p Build | `projected` |
 | `project:ed01db69f565` | `store:project` | `working-tree` | `ed01db69f565231c42d24d46cd7566e303b311cac24a4fe91060ee229aeaf698` | cargo test -p Build | `projected` |
 | `project:ed15034b92a7` | `store:project` | `working-tree` | `ed15034b92a7b7674710421643c32d47c6649d319b477cc191db6f2c99e9ea10` | cargo test -p Build | `projected` |
+| `project:ee1b6d3e9ee7` | `store:project` | `working-tree` | `ee1b6d3e9ee7dc0db76aa4b60455118210d80c1725e8597e4e7697dda8166125` | cargo test -p Build | `projected` |
 | `project:f2bffcb09980` | `store:project` | `working-tree` | `f2bffcb099807a6869b429d456a73acc120b859088b761ac4abab16794c12e68` | cargo test -p Build | `projected` |
 | `project:f40c224c0457` | `store:project` | `working-tree` | `f40c224c0457941720fc8c0dd8e0936100cd7d094b95b80d40dd84b235e2101c` | cargo test -p Build | `projected` |
 | `project:f4c691fccbba` | `store:project` | `working-tree` | `f4c691fccbba83080ba1c3e2983806e7e0bd2a598dac52471c6b01eaf850abfc` | cargo test -p Build | `projected` |
@@ -217,4 +220,5 @@ digest: `6e0d0dd3a215e7cfb39ae955f1f2ebf60da059b87c8ba0d720df47415a79b0f5`
 | `project:fa03a16f3d95` | `store:project` | `working-tree` | `fa03a16f3d95220a1464c26c2fa62dbf24ef9954bc44145a96b770c719b8dc5f` | cargo test -p Build | `projected` |
 | `project:ff0038787c6d` | `store:project` | `working-tree` | `ff0038787c6d8c7bda677bb9d1ed91e2150f1f8a10e97d8fe6e056265e31035e` | cargo test -p Build | `projected` |
 | `project:63aaf608d07c` | `store:project` | `working-tree` | `63aaf608d07ce03200987965695ce83cb9e35dca0a43695a92976ee6e6123db9` | cargo test -p Build | `projected` |
+| `project:7adfb91ed05f` | `store:project` | `working-tree` | `7adfb91ed05fb6411f8fbce5744f16137bec3ba7fe40b06edd584a6642b9a951` | cargo test -p Build | `projected` |
 | `project:98ad23e48c51` | `store:project` | `working-tree` | `98ad23e48c5112324f0f7dbbeaee8465f9fe90c791997c1fbc1838333f8e3bd5` | cargo test -p Build | `projected` |
