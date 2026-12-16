@@ -36,6 +36,15 @@ const Noise:&[&str] = &[
 	"values", "String", "Number", "Boolean", "Array", "Object", "Promise", "Symbol",
 	"Error", "Set", "Map", "JSON", "Math", "Date", "RegExp", "parseInt", "parseFloat",
 	"isNaN", "isFinite", "require", "define", "console", "window", "document",
+	"addEventListener", "removeEventListener", "dispatchEvent", "appendChild",
+	"removeChild", "insertBefore", "replaceChild", "querySelector", "querySelectorAll",
+	"getElementById", "getElementsByClassName", "setAttribute", "getAttribute",
+	"removeAttribute", "createElement", "append", "prepend", "before", "after",
+	"replaceWith", "focus", "blur", "click", "setTimeout", "clearTimeout",
+	"setInterval", "clearInterval", "requestAnimationFrame", "cancelAnimationFrame",
+	"affectsConfiguration", "getValue", "setValue", "updateValue", "hasValue",
+	"fire", "emit", "listen", "once", "off", "dispose", "add", "delete", "clear",
+	"has", "set", "get", "forEach", "entries", "keys", "values", "size",
 ];
 
 /// Whether a callee name is noise (too short, a builtin, a common member or a
@@ -77,7 +86,13 @@ impl<'a> Visit<'a> for Collector<'a> {
 			_ => None,
 		};
 
-		if let Some(Motif) = Motif.filter(|Name| !Is_Noise(Name)) {
+		let Declares = matches!(
+			It.arguments.first(),
+			Some(oxc_ast::ast::Argument::StringLiteral(_))
+				| Some(oxc_ast::ast::Argument::ObjectExpression(_))
+		);
+
+		if let Some(Motif) = Motif.filter(|Name| !Is_Noise(Name) && Declares) {
 			let Start = (It.span.start as usize).min(self.Text.len());
 
 			let Line = self.Text[..Start]
