@@ -3,7 +3,7 @@
 # Rest - Receipts
 
 revision: `working-tree`
-digest: `e2587b4e9bd99dbe423b138e19e9e57e2335523241a9a7b4d3f64ebdfae5d8bf`
+digest: `958bf477b1bdb419c887a9a8f7ffd3a5fc8927e64bc483aed03f32b5fbca8d15`
 
 | Id | Rule | Revision | Output | Gate | Verdict |
 |---|---|---|---|---|---|
@@ -86,6 +86,7 @@ digest: `e2587b4e9bd99dbe423b138e19e9e57e2335523241a9a7b4d3f64ebdfae5d8bf`
 | `project:de0b999aa494` | `store:project` | `working-tree` | `de0b999aa49492df882c030de352d18ab650aab589cf81d455af08d5058adbde` | cargo test -p Build | `projected` |
 | `project:f43b913e0dd4` | `store:project` | `working-tree` | `f43b913e0dd43745404d66360cffcffc34cd334496bf8b35f4f6b1b91ea8d777` | cargo test -p Build | `projected` |
 | `project:f66a83d1da0b` | `store:project` | `working-tree` | `f66a83d1da0bcff88334ffb3d13906ef0bd1d1080681b40fc62b1c54a5e3630d` | cargo test -p Build | `projected` |
+| `project:089611a9dd53` | `store:project` | `working-tree` | `089611a9dd5318c8c8c681534917b1f7e7857cae4bace4c776c31ea5c04b7825` | cargo test -p Build | `projected` |
 | `project:09428569dd1a` | `store:project` | `working-tree` | `09428569dd1a9d0ffa98bad8076df8138b72d7c51546e38eb049e366b7f32fa4` | cargo test -p Build | `projected` |
 | `project:09ee00cd7057` | `store:project` | `working-tree` | `09ee00cd705767f014796389d323a4312b8ebeb33e0b67ced5c28ec263a5856f` | cargo test -p Build | `projected` |
 | `project:0ae8ead4e2de` | `store:project` | `working-tree` | `0ae8ead4e2dece1072b3bdc24a2ad8291d66aa3b251e81c41dbcde85bc305631` | cargo test -p Build | `projected` |
@@ -163,6 +164,7 @@ digest: `e2587b4e9bd99dbe423b138e19e9e57e2335523241a9a7b4d3f64ebdfae5d8bf`
 | `project:1d30c9c2a419` | `store:project` | `working-tree` | `1d30c9c2a41968f1a8ca058a5d90d9397c43cbe1a566b0589aab7ac83a7dcebd` | cargo test -p Build | `projected` |
 | `project:231a3e5173fb` | `store:project` | `working-tree` | `231a3e5173fbc23558b44949a874cc036a2cbd969f8d78b95203905737f8f326` | cargo test -p Build | `projected` |
 | `project:23de383d7749` | `store:project` | `working-tree` | `23de383d7749043c83cd424ebdd18f6db3c671d6c2080c326b7d1f58f390aa21` | cargo test -p Build | `projected` |
+| `project:25364c175037` | `store:project` | `working-tree` | `25364c17503716978fe5375444e79b0fd2d63f1f9884d86aff54f96572c49259` | cargo test -p Build | `projected` |
 | `project:25436370a2af` | `store:project` | `working-tree` | `25436370a2afc705a717ef824278282dda1ef3bd8bffd0971d7c7b24ae45e0f6` | cargo test -p Build | `projected` |
 | `project:2639a1db3590` | `store:project` | `working-tree` | `2639a1db3590f00015315ea150d1980161bdcca074b81c7207d8a34c0ff5e220` | cargo test -p Build | `projected` |
 | `project:2cedf3aaefaf` | `store:project` | `working-tree` | `2cedf3aaefaf2b7f1a340ace35891ab5390fb9afbd6745711c86fdb4c685c7e4` | cargo test -p Build | `projected` |
@@ -233,6 +235,7 @@ digest: `e2587b4e9bd99dbe423b138e19e9e57e2335523241a9a7b4d3f64ebdfae5d8bf`
 | `project:d8a86f7b60f2` | `store:project` | `working-tree` | `d8a86f7b60f26d2e47a82e3ab591c0c241ee8ed69734eafce5dbddffd3e91682` | cargo test -p Build | `projected` |
 | `project:dcde5ce9a6ef` | `store:project` | `working-tree` | `dcde5ce9a6ef40241bfa13d20bce5382f2ea6ea9bb5b5ff737ecf54f7849596a` | cargo test -p Build | `projected` |
 | `project:de1f85f3083d` | `store:project` | `working-tree` | `de1f85f3083d6b7eb2e90e8d138ba5a365ec94cdcee044ab638454ca610475e6` | cargo test -p Build | `projected` |
+| `project:e0a819e0b7d4` | `store:project` | `working-tree` | `e0a819e0b7d4b713b53fcc17b97148fc5d1aa6e9386287b860967b2e66457ac2` | cargo test -p Build | `projected` |
 | `project:e23d1f15c401` | `store:project` | `working-tree` | `e23d1f15c401e51bf92b73877f04a4557a1cfaeb64a1474e0a9a6158186abe1c` | cargo test -p Build | `projected` |
 | `project:e246ef8b5396` | `store:project` | `working-tree` | `e246ef8b5396a257b17be92747a4c090ff2a28afec3731078c7e5423c2475a1d` | cargo test -p Build | `projected` |
 | `project:ed01db69f565` | `store:project` | `working-tree` | `ed01db69f565231c42d24d46cd7566e303b311cac24a4fe91060ee229aeaf698` | cargo test -p Build | `projected` |
