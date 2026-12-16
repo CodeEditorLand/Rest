@@ -45,6 +45,12 @@ const Noise:&[&str] = &[
 	"affectsConfiguration", "getValue", "setValue", "updateValue", "hasValue",
 	"fire", "emit", "listen", "once", "off", "dispose", "add", "delete", "clear",
 	"has", "set", "get", "forEach", "entries", "keys", "values", "size",
+	"localize", "localize2", "toggle", "register", "error", "trace", "warn",
+	"info", "debug", "publicLog", "publicLog2", "publicLog3", "remove", "equals",
+	"toAction", "action", "matches", "compare", "update", "reset", "close", "open",
+	"start", "stop", "cancel", "finish", "run", "invoke", "execute", "emit", "fire",
+	"report", "measure", "mark", "flush", "load", "save", "read", "write", "parse",
+	"format", "render", "draw", "paint", "layout", "resize", "focus", "select",
 ];
 
 /// Whether a callee name is noise (too short, a builtin, a common member or a
