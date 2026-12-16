@@ -186,6 +186,14 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 			Err(Why) => eprintln!("not written: {Why}"),
 		}
 
+		// The facts pass changed tables; refresh the derived key space so the
+		// store stays consistent for the next gate.
+		match Store::Reducer::Run(std::path::Path::new(&Store), "Keys::Collect") {
+			Ok(Text) => println!("{Text}"),
+
+			Err(Why) => eprintln!("keys not collected: {Why}"),
+		}
+
 		return Ok(());
 	}
 

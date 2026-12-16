@@ -133,7 +133,9 @@ pub fn With(Paths:&Layout::Struct, Kinds:&[Store::FactKind::Type]) -> anyhow::Re
 
 		let Path = Entry.path();
 
-		if crate::Classify::Extension::Fn(Path) != Some("ts") {
+		let Extension = crate::Classify::Extension::Fn(Path);
+
+		if Extension != Some("ts") && Extension != Some("tsx") {
 			continue;
 		}
 
@@ -142,10 +144,8 @@ pub fn With(Paths:&Layout::Struct, Kinds:&[Store::FactKind::Type]) -> anyhow::Re
 			.map(|Each| Each.to_string_lossy().replace('\\', "/"))
 			.unwrap_or_default();
 
-		if Relative.contains("/test/") || Relative.starts_with("test/") {
-			continue;
-		}
-
+		// The whole source is mined, tests included: a test fixture calls the
+		// same declaration surfaces and the review ranks what matters.
 		Paths.push((Path.to_path_buf(), Relative));
 	}
 
@@ -489,9 +489,9 @@ pub fn With(Paths:&Layout::Struct, Kinds:&[Store::FactKind::Type]) -> anyhow::Re
 		})
 		.collect();
 
+	// Every motif is kept: the store is the catalogue of the whole source, not
+	// a top-200 sample. The review frontier ranks by declaration shape.
 	Mined.sort_by(|A, B| B.Count.cmp(&A.Count).then_with(|| A.Motif.cmp(&B.Motif)));
-
-	Mined.truncate(200);
 
 	Ok(Outcome {
 		Services,
