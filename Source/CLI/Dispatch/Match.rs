@@ -144,7 +144,22 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 			Err(Why) => eprintln!("not written: {Why}"),
 		}
 
-		match Store::Mined::Write(std::path::Path::new(&Store), &Outcome.Mined) {
+		// Keep the claims a review already made: re-mining refreshes the counts
+		// and the sample but never unclaims a motif.
+		let Existing = Store::Mined::Read(std::path::Path::new(&Store)).unwrap_or_default();
+
+		let mut Mined = Outcome.Mined;
+
+		for Row in &mut Mined {
+			if Existing
+				.iter()
+				.any(|Prev| Prev.Motif == Row.Motif && Prev.Claimed)
+			{
+				Row.Claimed = true;
+			}
+		}
+
+		match Store::Mined::Write(std::path::Path::new(&Store), &Mined) {
 			Ok(Count) => {
 				println!("mined	{Count} motif(s) written")
 			},

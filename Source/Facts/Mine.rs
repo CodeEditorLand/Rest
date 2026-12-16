@@ -51,6 +51,9 @@ const Noise:&[&str] = &[
 	"start", "stop", "cancel", "finish", "run", "invoke", "execute", "emit", "fire",
 	"report", "measure", "mark", "flush", "load", "save", "read", "write", "parse",
 	"format", "render", "draw", "paint", "layout", "resize", "focus", "select",
+	"contains", "openEditor", "stringify", "object", "executeCommand", "closest",
+	"request", "setProperty", "getProperty", "query", "insert", "insertBefore",
+	"dispose", "onDidChange", "onDidDispose",
 ];
 
 /// Whether a callee name is noise (too short, a builtin, a common member or a
