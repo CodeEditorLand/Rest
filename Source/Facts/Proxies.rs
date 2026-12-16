@@ -33,20 +33,22 @@ pub fn From<'a>(
 	crate::Facts::Match::From(Text, Program, &Kinds)
 		.into_iter()
 		.filter(|Hit| Hit.Id == "Proxies")
-		.map(|Hit| Store::Proxy::Type {
-			Id:Hit.Key,
+		.map(|Hit| {
+			Store::Proxy::Type {
+				Id:Hit.Key,
 
-			Interface:Hit.Interface,
+				Interface:Hit.Interface,
 
-			Module:String::new(),
+				Module:String::new(),
 
-			Line:Some(Hit.Line),
+				Line:Some(Hit.Line),
 
-			SourceSha256:None,
+				SourceSha256:None,
 
-			Side:String::new(),
+				Side:String::new(),
 
-			Derivation:String::from("oxc:createProxyIdentifier"),
+				Derivation:String::from("oxc:createProxyIdentifier"),
+			}
 		})
 		.collect()
 }

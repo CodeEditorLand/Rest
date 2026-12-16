@@ -110,7 +110,10 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 
 /// Derive all facts from one walk with the given fact kinds: the declared
 /// kinds plus any promoted from the store.
-pub fn With(Paths:&Layout::Struct, Kinds:&[Store::FactKind::Type]) -> anyhow::Result<Outcome> {
+pub fn With(
+	Paths:&Layout::Struct,
+	Kinds:&[Store::FactKind::Type],
+) -> anyhow::Result<Outcome> {
 	let Root = Path::new(Paths.Dependency).join(Paths.Source);
 
 	// Collect the candidate files first, in walk order; the read, digest,
@@ -260,7 +263,8 @@ pub fn With(Paths:&Layout::Struct, Kinds:&[Store::FactKind::Type]) -> anyhow::Re
 			// Keybindings, extension points and menus are rows of
 			// `FactKind`, interpreted by the one generic matcher: no bespoke
 			// visitor per family.
-			for Hit in crate::Facts::Match::From(&Text, &Parsed.program, Kinds) {
+			for Hit in crate::Facts::Match::From(&Text, &Parsed.program, Kinds)
+			{
 				*Out.Matched.entry(Hit.Id.clone()).or_insert(0) += 1;
 
 				let Prop = |Name:&str| {
@@ -328,7 +332,7 @@ pub fn With(Paths:&Layout::Struct, Kinds:&[Store::FactKind::Type]) -> anyhow::Re
 						});
 					},
 
-					_ => {}
+					_ => {},
 				}
 			}
 
@@ -346,8 +350,7 @@ pub fn With(Paths:&Layout::Struct, Kinds:&[Store::FactKind::Type]) -> anyhow::Re
 				Out.Events.push(One);
 			}
 
-			Out.Mined
-				.extend(crate::Facts::Mine::From(&Text, &Parsed.program));
+			Out.Mined.extend(crate::Facts::Mine::From(&Text, &Parsed.program));
 
 			Out
 		})
@@ -474,9 +477,7 @@ pub fn With(Paths:&Layout::Struct, Kinds:&[Store::FactKind::Type]) -> anyhow::Re
 		.into_iter()
 		.map(|(Motif, (Count, Modules, Sample))| {
 			let Claimed = Kinds.iter().any(|Each| {
-				Each.Callee
-					.split(',')
-					.any(|Name| Name.trim() == Motif.as_str())
+				Each.Callee.split(',').any(|Name| Name.trim() == Motif.as_str())
 			});
 
 			Store::Mined::Type {
@@ -491,7 +492,9 @@ pub fn With(Paths:&Layout::Struct, Kinds:&[Store::FactKind::Type]) -> anyhow::Re
 
 	// Every motif is kept: the store is the catalogue of the whole source, not
 	// a top-200 sample. The review frontier ranks by declaration shape.
-	Mined.sort_by(|A, B| B.Count.cmp(&A.Count).then_with(|| A.Motif.cmp(&B.Motif)));
+	Mined.sort_by(|A, B| {
+		B.Count.cmp(&A.Count).then_with(|| A.Motif.cmp(&B.Motif))
+	});
 
 	Ok(Outcome {
 		Services,

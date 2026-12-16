@@ -1,4 +1,5 @@
-//! The generic `Facts::Match` matcher against the hand collector it must agree with.
+//! The generic `Facts::Match` matcher against the hand collector it must agree
+//! with.
 
 use Library::Facts::{Commands, Match};
 use oxc_allocator::Allocator;
@@ -30,13 +31,16 @@ fn generic_matcher_agrees_with_the_commands_collector() {
 
 	assert_eq!(Rows.len(), 1, "one command row");
 
-	assert_eq!(Rows[0].Id, Generic[0].Key, "the matcher and the collector agree");
+	assert_eq!(
+		Rows[0].Id, Generic[0].Key,
+		"the matcher and the collector agree"
+	);
 }
 
 #[test]
 fn channels_collector_is_the_generic_matcher() {
-	let Source =
-		"server.registerChannel('mainThreadFiles', (ctx) => new FileChannel(ctx, IFileService));";
+	let Source = "server.registerChannel('mainThreadFiles', (ctx) => new \
+	              FileChannel(ctx, IFileService));";
 
 	let Allocator = Allocator::default();
 
@@ -57,7 +61,8 @@ fn channels_collector_is_the_generic_matcher() {
 
 #[test]
 fn proxies_collector_is_the_generic_matcher() {
-	let Source = "const MainContext = createProxyIdentifier<MainContextShape>('MainContext');";
+	let Source = "const MainContext = \
+	              createProxyIdentifier<MainContextShape>('MainContext');";
 
 	let Allocator = Allocator::default();
 
@@ -76,7 +81,8 @@ fn proxies_collector_is_the_generic_matcher() {
 
 #[test]
 fn extension_points_collector_is_the_generic_matcher() {
-	let Source = "registry.registerExtensionPoint({ extensionPoint: 'configuration', jsonSchema: {} });";
+	let Source = "registry.registerExtensionPoint({ extensionPoint: \
+	              'configuration', jsonSchema: {} });";
 
 	let Allocator = Allocator::default();
 
@@ -98,7 +104,9 @@ fn extension_points_collector_is_the_generic_matcher() {
 
 #[test]
 fn menus_collector_is_the_generic_matcher() {
-	let Source = "MenuRegistry.appendMenuItem(MenuId.EditorContext, { command: 'my.command', group: '1_modification', when: 'editorHasSelection' });";
+	let Source = "MenuRegistry.appendMenuItem(MenuId.EditorContext, { \
+	              command: 'my.command', group: '1_modification', when: \
+	              'editorHasSelection' });";
 
 	let Allocator = Allocator::default();
 
@@ -133,7 +141,10 @@ fn menus_collector_is_the_generic_matcher() {
 
 #[test]
 fn keybindings_collector_is_the_generic_matcher() {
-	let Source = "const OPEN = 'workbench.action.open';\nKeybindingsRegistry.registerKeybindingRule({ id: OPEN, primary: KeyMod.CtrlCmd | KeyCode.KeyO, when: 'editorFocus' });";
+	let Source = "const OPEN = \
+	              'workbench.action.open';\nKeybindingsRegistry.\
+	              registerKeybindingRule({ id: OPEN, primary: KeyMod.CtrlCmd \
+	              | KeyCode.KeyO, when: 'editorFocus' });";
 
 	let Allocator = Allocator::default();
 
@@ -164,7 +175,8 @@ fn keybindings_collector_is_the_generic_matcher() {
 
 #[test]
 fn services_collector_is_the_generic_matcher() {
-	let Source = "const IFileService = createDecorator<IFileService>('fileService');";
+	let Source =
+		"const IFileService = createDecorator<IFileService>('fileService');";
 
 	let Allocator = Allocator::default();
 
@@ -197,11 +209,13 @@ fn the_matcher_survives_odd_inputs() {
 		"server.registerChannel('x');",
 		"createProxyIdentifier<>('p');",
 		"KeybindingsRegistry.registerKeybindingRule({});",
-		"KeybindingsRegistry.registerKeybindingRule({ ['id']: 'x', primary: 1 });",
+		"KeybindingsRegistry.registerKeybindingRule({ ['id']: 'x', primary: 1 \
+		 });",
 		"MenuRegistry.appendMenuItem(MenuId.X, { ['command']: 'c' });",
 		"MenuRegistry.appendMenuItem(MenuId.X, null);",
 		"registry.registerExtensionPoint({ extensionPoint: `tpl` });",
-		"const C = 'c'; registry.registerKeybindingRule({ id: C, primary: undefined });",
+		"const C = 'c'; registry.registerKeybindingRule({ id: C, primary: \
+		 undefined });",
 		"registerCommand('\u{00e9}\u{4e2d}', () => {});",
 	];
 
@@ -219,13 +233,21 @@ fn the_matcher_survives_odd_inputs() {
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, "registerCommand('a.b', () => {});", SourceType::ts())
-		.parse();
+	let Parsed = Parser::new(
+		&Allocator,
+		"registerCommand('a.b', () => {});",
+		SourceType::ts(),
+	)
+	.parse();
 
-	let Hits:Vec<_> = Match::From("registerCommand('a.b', () => {});", &Parsed.program, &Kinds)
-		.into_iter()
-		.filter(|Each| Each.Id == "Commands")
-		.collect();
+	let Hits:Vec<_> = Match::From(
+		"registerCommand('a.b', () => {});",
+		&Parsed.program,
+		&Kinds,
+	)
+	.into_iter()
+	.filter(|Each| Each.Id == "Commands")
+	.collect();
 
 	assert_eq!(Hits.len(), 1, "a literal command is still a hit");
 
@@ -254,7 +276,9 @@ fn the_matcher_survives_odd_inputs() {
 
 #[test]
 fn the_miner_keeps_only_declaration_shapes() {
-	let Source = "registerFoo('id'); localize('key', []); add('x'); registerBar({}); registerBaz(123); registerQux(SomeConst); _register('x'); tiny('x'); createThing('x');";
+	let Source = "registerFoo('id'); localize('key', []); add('x'); \
+	              registerBar({}); registerBaz(123); registerQux(SomeConst); \
+	              _register('x'); tiny('x'); createThing('x');";
 
 	let Allocator = Allocator::default();
 
@@ -268,11 +292,16 @@ fn the_miner_keeps_only_declaration_shapes() {
 
 	assert!(Mut.contains(&"registerFoo"), "registerFoo is a declaration shape");
 
-	assert!(Mut.contains(&"registerBar"), "object argument is a declaration shape");
+	assert!(
+		Mut.contains(&"registerBar"),
+		"object argument is a declaration shape"
+	);
 
 	assert!(Mut.contains(&"createThing"), "createThing is a declaration shape");
 
-	for Noise in ["localize", "add", "registerBaz", "registerQux", "_register", "tiny"] {
+	for Noise in
+		["localize", "add", "registerBaz", "registerQux", "_register", "tiny"]
+	{
 		assert!(!Mut.contains(&Noise), "`{Noise}` must be filtered");
 	}
 }

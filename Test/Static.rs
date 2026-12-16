@@ -13,12 +13,19 @@ use oxc_span::SourceType;
 fn every_declared_kind_matches_its_fixture() {
 	let Source = r#"
 registerCommand('workbench.action.foo', () => {});
+
 const IService = createDecorator('service');
+
 server.registerChannel('channel');
+
 createProxyIdentifier('proxy');
+
 KeybindingsRegistry.registerKeybindingRule({ id: 'keybinding', primary: 1 });
+
 ExtensionsRegistry.registerExtensionPoint({ extensionPoint: 'point' });
+
 MenuRegistry.appendMenuItem(MenuId.X, { command: 'menu', group: 'g' });
+
 "#;
 
 	let Allocator = Allocator::default();
@@ -50,22 +57,20 @@ MenuRegistry.appendMenuItem(MenuId.X, { command: 'menu', group: 'g' });
 	}
 
 	for Hit in &Hits {
-		assert!(
-			!Hit.Key.is_empty(),
-			"empty key from kind `{}`",
-			Hit.Id
-		);
+		assert!(!Hit.Key.is_empty(), "empty key from kind `{}`", Hit.Id);
 
 		assert!(Hit.Line > 0, "line for `{}`", Hit.Id);
 	}
 
-	let Commands:Vec<_> = Hits.iter().filter(|Each| Each.Id == "Commands").collect();
+	let Commands:Vec<_> =
+		Hits.iter().filter(|Each| Each.Id == "Commands").collect();
 
 	assert_eq!(Commands.len(), 1);
 
 	assert_eq!(Commands[0].Key, "workbench.action.foo");
 
-	let Services:Vec<_> = Hits.iter().filter(|Each| Each.Id == "Services").collect();
+	let Services:Vec<_> =
+		Hits.iter().filter(|Each| Each.Id == "Services").collect();
 
 	assert_eq!(Services.len(), 1);
 

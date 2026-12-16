@@ -15,25 +15,43 @@
 /// The fact families declared as patterns over the source AST.
 pub fn Defaults() -> Vec<Store::FactKind::Type> {
 	let Row = |Id:&str,
+
 	           Node:&str,
+
 	           Callee:&str,
+
 	           Arg:&str,
+
 	           Form:&str,
+
 	           Value:&str,
+
 	           Fields:&[&str],
+
 	           Key:&str,
+
 	           Derivation:&str| {
 		Store::FactKind::Type {
 			Id:String::from(Id),
+
 			Node:String::from(Node),
+
 			Callee:String::from(Callee),
+
 			Arg:String::from(Arg),
+
 			Form:String::from(Form),
+
 			Value:String::from(Value),
+
 			Fields:Fields.iter().map(|Each| Each.to_string()).collect(),
+
 			Key:String::from(Key),
+
 			Side:String::from("both"),
+
 			Derivation:String::from(Derivation),
+
 			Claimed:true,
 		}
 	};

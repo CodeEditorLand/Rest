@@ -36,22 +36,24 @@ pub fn From<'a>(
 	crate::Facts::Match::From(Text, Program, &Kinds)
 		.into_iter()
 		.filter(|Hit| Hit.Id == "Channels")
-		.map(|Hit| Store::Channel::Type {
-			Id:Hit.Key,
+		.map(|Hit| {
+			Store::Channel::Type {
+				Id:Hit.Key,
 
-			Target:Hit.Target,
+				Target:Hit.Target,
 
-			Service:Hit.Service,
+				Service:Hit.Service,
 
-			Module:String::new(),
+				Module:String::new(),
 
-			Line:Some(Hit.Line),
+				Line:Some(Hit.Line),
 
-			SourceSha256:None,
+				SourceSha256:None,
 
-			Side:String::new(),
+				Side:String::new(),
 
-			Derivation:String::from("oxc:registerChannel"),
+				Derivation:String::from("oxc:registerChannel"),
+			}
 		})
 		.collect()
 }

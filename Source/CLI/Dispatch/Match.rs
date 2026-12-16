@@ -64,15 +64,16 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 
 		let mut Kinds = crate::Facts::Kinds::Defaults();
 
-		for Row in
-			Store::FactKind::Read(std::path::Path::new(&Store)).unwrap_or_default()
+		for Row in Store::FactKind::Read(std::path::Path::new(&Store))
+			.unwrap_or_default()
 		{
 			if Row.Claimed && !Kinds.iter().any(|Each| Each.Id == Row.Id) {
 				Kinds.push(Row);
 			}
 		}
 
-		let Outcome = crate::Facts::Scan::With(&crate::Layout::Default::Fn(), &Kinds)?;
+		let Outcome =
+			crate::Facts::Scan::With(&crate::Layout::Default::Fn(), &Kinds)?;
 
 		let Matched = Outcome
 			.Matched
@@ -165,7 +166,8 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 
 		// Keep the claims a review already made: re-mining refreshes the counts
 		// and the sample but never unclaims a motif.
-		let Existing = Store::Mined::Read(std::path::Path::new(&Store)).unwrap_or_default();
+		let Existing = Store::Mined::Read(std::path::Path::new(&Store))
+			.unwrap_or_default();
 
 		let mut Mined = Outcome.Mined;
 
@@ -188,7 +190,8 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 
 		// The facts pass changed tables; refresh the derived key space so the
 		// store stays consistent for the next gate.
-		match Store::Reducer::Run(std::path::Path::new(&Store), "Keys::Collect") {
+		match Store::Reducer::Run(std::path::Path::new(&Store), "Keys::Collect")
+		{
 			Ok(Text) => println!("{Text}"),
 
 			Err(Why) => eprintln!("keys not collected: {Why}"),

@@ -17,7 +17,11 @@
 //! - A callee form the declaration does not name: no hit.
 
 use oxc_ast::ast::{
-	Argument, BindingPattern, CallExpression, Expression, ObjectPropertyKind,
+	Argument,
+	BindingPattern,
+	CallExpression,
+	Expression,
+	ObjectPropertyKind,
 	PropertyKey,
 };
 use oxc_ast_visit::{Visit, walk};
@@ -27,17 +31,26 @@ use oxc_span::GetSpan;
 /// second argument text and the first service-shaped identifier in it.
 pub struct Hit {
 	pub Id:String,
+
 	pub Key:String,
+
 	pub Line:u32,
+
 	pub Target:String,
+
 	pub Service:String,
+
 	pub Interface:String,
+
 	/// The object-argument properties `(name, text)` when the argument is an
-	/// object literal (string literal value, else the expression's source text).
+	/// object literal (string literal value, else the expression's source
+	/// text).
 	pub Props:Vec<(String, String)>,
+
 	/// The line of the call itself (the key may be an object property on
 	/// another line).
 	pub Call_Line:u32,
+
 	/// The binding identifier of a `VariableDeclarator` hit (empty for calls).
 	pub Symbol:String,
 }
@@ -52,8 +65,11 @@ pub fn From<'a>(
 ) -> Vec<Hit> {
 	let mut Collector = Collector {
 		Text,
+
 		Kinds,
+
 		Out:Vec::new(),
+
 		Consts:std::collections::HashMap::new(),
 	};
 
@@ -70,7 +86,9 @@ fn Line_Of(Text:&str, Start:u32) -> u32 {
 
 fn Arg_String(Call:&CallExpression<'_>, Index:usize) -> Option<String> {
 	match Call.arguments.get(Index) {
-		Some(Argument::StringLiteral(One)) => One.value.as_str().map(str::to_string),
+		Some(Argument::StringLiteral(One)) => {
+			One.value.as_str().map(str::to_string)
+		},
 
 		_ => None,
 	}
@@ -81,12 +99,15 @@ fn Arg_String(Call:&CallExpression<'_>, Index:usize) -> Option<String> {
 /// that object property, at the property's span.
 fn Props_Of(
 	Text:&str,
+
 	Call:&CallExpression<'_>,
+
 	Index:usize,
 ) -> Vec<(String, String)> {
 	let mut Out:Vec<(String, String)> = Vec::new();
 
-	let Some(Argument::ObjectExpression(Object)) = Call.arguments.get(Index) else {
+	let Some(Argument::ObjectExpression(Object)) = Call.arguments.get(Index)
+	else {
 		return Out;
 	};
 
@@ -125,13 +146,19 @@ fn Props_Of(
 
 fn Key_Of(
 	Text:&str,
+
 	Call:&CallExpression<'_>,
+
 	Arg:&str,
+
 	Value:&str,
+
 	Consts:&std::collections::HashMap<String, String>,
 ) -> Option<(String, u32)> {
 	let (Index, Prop) = match Arg.split_once('.') {
-		Some((Index, Prop)) => (Index.parse::<usize>().unwrap_or(0), Some(Prop)),
+		Some((Index, Prop)) => {
+			(Index.parse::<usize>().unwrap_or(0), Some(Prop))
+		},
 
 		None => (Arg.parse::<usize>().unwrap_or(0), None),
 	};
@@ -164,7 +191,10 @@ fn Key_Of(
 				match &Prop_One.value {
 					Expression::StringLiteral(Lit) => {
 						if let Some(Key) = Lit.value.as_str() {
-							return Some((Key.to_string(), Prop_One.span.start));
+							return Some((
+								Key.to_string(),
+								Prop_One.span.start,
+							));
 						}
 					},
 
@@ -278,7 +308,9 @@ fn Callee_Name(Callee:&Expression<'_>) -> Option<String> {
 	match Callee {
 		Expression::Identifier(One) => Some(One.name.to_string()),
 
-		Expression::StaticMemberExpression(One) => Some(One.property.name.to_string()),
+		Expression::StaticMemberExpression(One) => {
+			Some(One.property.name.to_string())
+		},
 
 		_ => None,
 	}
@@ -296,25 +328,28 @@ fn Form_Ok(Form:&str, Callee:&Expression<'_>) -> bool {
 
 struct Collector<'a> {
 	Text:&'a str,
+
 	Kinds:&'a [Store::FactKind::Type],
+
 	Out:Vec<Hit>,
+
 	Consts:std::collections::HashMap<String, String>,
 }
 
 impl<'a> Collector<'a> {
 	fn Find(
 		&self,
+
 		Node:&str,
+
 		Callee:&str,
+
 		Form:&Expression<'_>,
 	) -> Option<&Store::FactKind::Type> {
 		self.Kinds.iter().find(|Each| {
 			Each.Claimed
 				&& Each.Node == Node
-				&& Each
-					.Callee
-					.split(',')
-					.any(|Name| Name.trim() == Callee)
+				&& Each.Callee.split(',').any(|Name| Name.trim() == Callee)
 				&& Form_Ok(&Each.Form, Form)
 		})
 	}
@@ -323,7 +358,8 @@ impl<'a> Collector<'a> {
 impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if let Some(Callee) = Callee_Name(&It.callee) {
-			if let Some(Kind) = self.Find("CallExpression", &Callee, &It.callee) {
+			if let Some(Kind) = self.Find("CallExpression", &Callee, &It.callee)
+			{
 				let Arg = Kind.Arg.clone();
 
 				let Value = Kind.Value.clone();
@@ -373,6 +409,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 	fn visit_variable_declarator(
 		&mut self,
+
 		It:&oxc_ast::ast::VariableDeclarator<'a>,
 	) {
 		if let BindingPattern::BindingIdentifier(Ident) = &It.id {
@@ -401,7 +438,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 						}
 
 						let Symbol = match &It.id {
-							BindingPattern::BindingIdentifier(One) => One.name.to_string(),
+							BindingPattern::BindingIdentifier(One) => {
+								One.name.to_string()
+							},
 
 							_ => String::new(),
 						};

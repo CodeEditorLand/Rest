@@ -53,34 +53,36 @@ pub fn From<'a>(
 	let Services = crate::Facts::Match::From(Text, Program, &Kinds)
 		.into_iter()
 		.filter(|Hit| Hit.Id == "Services")
-		.map(|Hit| Store::Service::Type {
-			Id:Hit.Key,
+		.map(|Hit| {
+			Store::Service::Type {
+				Id:Hit.Key,
 
-			Symbol:Hit.Symbol,
+				Symbol:Hit.Symbol,
 
-			Module:String::new(),
+				Module:String::new(),
 
-			Line:Some(Hit.Line),
+				Line:Some(Hit.Line),
 
-			SourceSha256:None,
+				SourceSha256:None,
 
-			Side:String::new(),
+				Side:String::new(),
 
-			Dependents:0,
+				Dependents:0,
 
-			Resolution:Store::Service::Resolution {
-				Mechanism:String::from("createDecorator"),
+				Resolution:Store::Service::Resolution {
+					Mechanism:String::from("createDecorator"),
 
-				Module:String::from(
-					"vs/platform/instantiation/common/instantiation.ts",
-				),
+					Module:String::from(
+						"vs/platform/instantiation/common/instantiation.ts",
+					),
 
-				Key:String::from("Id"),
+					Key:String::from("Id"),
 
-				Evidence:String::from("createDecorator('...')"),
-			},
+					Evidence:String::from("createDecorator('...')"),
+				},
 
-			Derivation:String::from("oxc:createDecorator"),
+				Derivation:String::from("oxc:createDecorator"),
+			}
 		})
 		.collect();
 
