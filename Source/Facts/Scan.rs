@@ -153,7 +153,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 				},
 			};
 
-			let Sha = Store::Model::Digest_Of(&Text);
+			let SHA = Store::Model::Digest_Of(&Text);
 
 			let Allocator = Allocator::default();
 
@@ -177,7 +177,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 			for mut One in Found {
 				One.Module = Relative.clone();
 
-				One.SourceSha256 = Some(Sha.clone());
+				One.SourceSha256 = Some(SHA.clone());
 
 				One.Side = Side.clone();
 
@@ -192,7 +192,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 			{
 				One.Module = Relative.clone();
 
-				One.SourceSha256 = Some(Sha.clone());
+				One.SourceSha256 = Some(SHA.clone());
 
 				One.Side = Side.clone();
 
@@ -204,7 +204,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 
 				One.Module = Relative.clone();
 
-				One.SourceSha256 = Some(Sha.clone());
+				One.SourceSha256 = Some(SHA.clone());
 
 				One.Side = Side.clone();
 
@@ -214,7 +214,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 			for mut One in crate::Facts::Proxies::From(&Text, &Parsed.program) {
 				One.Module = Relative.clone();
 
-				One.SourceSha256 = Some(Sha.clone());
+				One.SourceSha256 = Some(SHA.clone());
 
 				One.Side = Side.clone();
 
@@ -226,7 +226,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 			{
 				One.Module = Relative.clone();
 
-				One.SourceSha256 = Some(Sha.clone());
+				One.SourceSha256 = Some(SHA.clone());
 
 				One.Side = Side.clone();
 
@@ -237,7 +237,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 			{
 				One.Module = Relative.clone();
 
-				One.SourceSha256 = Some(Sha.clone());
+				One.SourceSha256 = Some(SHA.clone());
 
 				One.Side = Side.clone();
 

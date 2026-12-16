@@ -92,11 +92,11 @@ fn SpacesAreSeparateSequences() {
 
 #[test]
 fn AHandleIsFourBytes() {
-	assert_eq!(std::mem::size_of::<Identity::ModuleId>(), 4);
+	assert_eq!(std::mem::size_of::<Identity::ModuleID>(), 4);
 
-	assert_eq!(std::mem::size_of::<Identity::OperationId>(), 4);
+	assert_eq!(std::mem::size_of::<Identity::OperationID>(), 4);
 
-	assert_eq!(std::mem::size_of::<Identity::ResourceId>(), 4);
+	assert_eq!(std::mem::size_of::<Identity::ResourceID>(), 4);
 
-	assert_eq!(std::mem::size_of::<Identity::SymbolId>(), 4);
+	assert_eq!(std::mem::size_of::<Identity::SymbolID>(), 4);
 }

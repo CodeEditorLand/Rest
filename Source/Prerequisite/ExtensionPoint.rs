@@ -175,7 +175,7 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 }
 
 /// The names as the JSON array upstream commits.
-pub fn Json(Names:&BTreeSet<String>, Eol:&str) -> String {
+pub fn JSON(Names:&BTreeSet<String>, Eol:&str) -> String {
 	let Body = Names
 		.iter()
 		.map(|Each| format!("\t\"{}\"", Each))

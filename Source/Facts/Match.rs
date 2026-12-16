@@ -32,6 +32,12 @@ pub struct Hit {
 	pub Target:String,
 	pub Service:String,
 	pub Interface:String,
+	/// The object-argument properties `(name, text)` when the argument is an
+	/// object literal (string literal value, else the expression's source text).
+	pub Props:Vec<(String, String)>,
+	/// The line of the call itself (the key may be an object property on
+	/// another line).
+	pub Call_Line:u32,
 }
 
 /// Run every declared kind over one parsed program.
@@ -66,7 +72,51 @@ fn Arg_String(Call:&CallExpression<'_>, Index:usize) -> Option<String> {
 /// The key and its source start for one call argument. `Arg` is either an
 /// index (`0`) or `index.property` (`0.extensionPoint`): the string literal of
 /// that object property, at the property's span.
-fn Key_Of(Call:&CallExpression<'_>, Arg:&str) -> Option<(String, u32)> {
+fn Props_Of(
+	Text:&str,
+	Call:&CallExpression<'_>,
+	Index:usize,
+) -> Vec<(String, String)> {
+	let mut Out:Vec<(String, String)> = Vec::new();
+
+	let Some(Argument::ObjectExpression(Object)) = Call.arguments.get(Index) else {
+		return Out;
+	};
+
+	for One in &Object.properties {
+		let ObjectPropertyKind::ObjectProperty(Prop_One) = One else {
+			continue;
+		};
+
+		let Name = match &Prop_One.key {
+			PropertyKey::StaticIdentifier(Ident) => Ident.name.as_str(),
+
+			_ => continue,
+		};
+
+		let Value = match &Prop_One.value {
+			Expression::StringLiteral(Lit) => {
+				Lit.value.as_str().map(str::to_string).unwrap_or_default()
+			},
+
+			Other => {
+				let Span = Other.span();
+
+				let Start = (Span.start as usize).min(Text.len());
+
+				let End = (Span.end as usize).min(Text.len()).max(Start);
+
+				Text[Start..End].trim().to_string()
+			},
+		};
+
+		Out.push((Name.to_string(), Value));
+	}
+
+	Out
+}
+
+fn Key_Of(Text:&str, Call:&CallExpression<'_>, Arg:&str, Value:&str) -> Option<(String, u32)> {
 	let (Index, Prop) = match Arg.split_once('.') {
 		Some((Index, Prop)) => (Index.parse::<usize>().unwrap_or(0), Some(Prop)),
 
@@ -98,10 +148,28 @@ fn Key_Of(Call:&CallExpression<'_>, Arg:&str) -> Option<(String, u32)> {
 					continue;
 				}
 
-				if let Expression::StringLiteral(Lit) = &Prop_One.value {
-					if let Some(Key) = Lit.value.as_str() {
-						return Some((Key.to_string(), Prop_One.span.start));
-					}
+				match &Prop_One.value {
+					Expression::StringLiteral(Lit) => {
+						if let Some(Key) = Lit.value.as_str() {
+							return Some((Key.to_string(), Prop_One.span.start));
+						}
+					},
+
+					Other if Value == "Text" => {
+						let Span = Other.span();
+
+						let Start = (Span.start as usize).min(Text.len());
+
+						let End =
+							(Span.end as usize).min(Text.len()).max(Start);
+
+						return Some((
+							Text[Start..End].trim().to_string(),
+							Prop_One.span.start,
+						));
+					},
+
+					_ => {},
 				}
 			}
 
@@ -223,7 +291,10 @@ impl<'a> Collector<'a> {
 		self.Kinds.iter().find(|Each| {
 			Each.Claimed
 				&& Each.Node == Node
-				&& Each.Callee == Callee
+				&& Each
+					.Callee
+					.split(',')
+					.any(|Name| Name.trim() == Callee)
 				&& Form_Ok(&Each.Form, Form)
 		})
 	}
@@ -235,14 +306,24 @@ impl<'a> Visit<'a> for Collector<'a> {
 			if let Some(Kind) = self.Find("CallExpression", &Callee, &It.callee) {
 				let Arg = Kind.Arg.clone();
 
+				let Value = Kind.Value.clone();
+
 				let Id = Kind.Id.clone();
 
-				if let Some((Key, Start)) = Key_Of(It, &Arg) {
+				let Index = Arg
+					.split('.')
+					.next()
+					.and_then(|Each| Each.parse::<usize>().ok())
+					.unwrap_or(0);
+
+				if let Some((Key, Start)) = Key_Of(self.Text, It, &Arg, &Value) {
 					let Target = Target_Of(self.Text, It);
 
 					let Service = First_Service(&Target);
 
 					let Interface = Interface_Of(self.Text, It);
+
+					let Props = Props_Of(self.Text, It, Index);
 
 					self.Out.push(Hit {
 						Id,
@@ -251,6 +332,8 @@ impl<'a> Visit<'a> for Collector<'a> {
 						Target,
 						Service,
 						Interface,
+						Props,
+						Call_Line:Line_Of(self.Text, It.span.start),
 					});
 				}
 			}
@@ -290,6 +373,8 @@ impl<'a> Visit<'a> for Collector<'a> {
 							Target:String::new(),
 							Service:String::new(),
 							Interface:String::new(),
+							Props:Vec::new(),
+							Call_Line:Line_Of(self.Text, Call.span.start),
 						});
 					}
 				}

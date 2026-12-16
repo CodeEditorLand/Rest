@@ -14,7 +14,7 @@
 //! same way on every run, and cannot be confused with a durable canonical
 //! digest because it is a different type.
 //!
-//! The distinction is the point: a `ModuleId` is meaningful only inside the
+//! The distinction is the point: a `ModuleID` is meaningful only inside the
 //! snapshot that minted it. It is never written to redb, never compared across
 //! processes and never used as evidence. Durable identity stays the canonical
 //! digest.
@@ -38,29 +38,29 @@ use std::collections::BTreeMap;
 /// A module handle, valid only within one snapshot.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(transparent)]
-pub struct ModuleId(pub u32);
+pub struct ModuleID(pub u32);
 
 /// An operation handle, valid only within one snapshot.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(transparent)]
-pub struct OperationId(u32);
+pub struct OperationID(u32);
 
 /// A resource handle, valid only within one snapshot.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(transparent)]
-pub struct ResourceId(pub u32);
+pub struct ResourceID(pub u32);
 
 /// A symbol handle, valid only within one snapshot.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(transparent)]
-pub struct SymbolId(u32);
+pub struct SymbolID(u32);
 
 /// One name space: names in, handles out, names back.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Space {
 	ByName:BTreeMap<String, u32>,
 
-	ById:Vec<String>,
+	ByID:Vec<String>,
 }
 
 impl Space {
@@ -68,16 +68,16 @@ impl Space {
 	pub fn New() -> Space { Space::default() }
 
 	/// The handle for a name, minting one on first sight.
-	pub fn Id(&mut self, Name:&str) -> u32 {
+	pub fn ID(&mut self, Name:&str) -> u32 {
 		match self.ByName.get(Name) {
 			Some(Each) => *Each,
 
 			None => {
-				let Handle = self.ById.len() as u32;
+				let Handle = self.ByID.len() as u32;
 
 				self.ByName.insert(Name.to_string(), Handle);
 
-				self.ById.push(Name.to_string());
+				self.ByID.push(Name.to_string());
 
 				Handle
 			},
@@ -86,11 +86,11 @@ impl Space {
 
 	/// The name behind a handle, or `None` when the handle is not from here.
 	pub fn Name(&self, Handle:u32) -> Option<&str> {
-		self.ById.get(Handle as usize).map(|Each| Each.as_str())
+		self.ByID.get(Handle as usize).map(|Each| Each.as_str())
 	}
 
 	/// How many names the space holds.
-	pub fn Len(&self) -> usize { self.ById.len() }
+	pub fn Len(&self) -> usize { self.ByID.len() }
 }
 
 /// The four name spaces one compilation uses.
@@ -114,22 +114,22 @@ impl Snapshot {
 	pub fn New() -> Snapshot { Snapshot::default() }
 
 	/// The handle for a module identity.
-	pub fn Module(&mut self, Name:&str) -> ModuleId {
-		ModuleId(self.Module.Id(Name))
+	pub fn Module(&mut self, Name:&str) -> ModuleID {
+		ModuleID(self.Module.ID(Name))
 	}
 
 	/// The handle for an operation identity.
-	pub fn Operation(&mut self, Name:&str) -> OperationId {
-		OperationId(self.Operation.Id(Name))
+	pub fn Operation(&mut self, Name:&str) -> OperationID {
+		OperationID(self.Operation.ID(Name))
 	}
 
 	/// The handle for a resource identity.
-	pub fn Resource(&mut self, Name:&str) -> ResourceId {
-		ResourceId(self.Resource.Id(Name))
+	pub fn Resource(&mut self, Name:&str) -> ResourceID {
+		ResourceID(self.Resource.ID(Name))
 	}
 
 	/// The handle for a symbol identity.
-	pub fn Symbol(&mut self, Name:&str) -> SymbolId {
-		SymbolId(self.Symbol.Id(Name))
+	pub fn Symbol(&mut self, Name:&str) -> SymbolID {
+		SymbolID(self.Symbol.ID(Name))
 	}
 }

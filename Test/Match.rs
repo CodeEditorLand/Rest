@@ -90,3 +90,24 @@ fn extension_points_collector_is_the_generic_matcher() {
 
 	assert_eq!(Rows[0].Id, "configuration");
 }
+
+#[test]
+fn menus_collector_is_the_generic_matcher() {
+	let Source = "MenuRegistry.appendMenuItem(MenuId.EditorContext, { command: 'my.command', group: '1_modification', when: 'editorHasSelection' });";
+
+	let Allocator = Allocator::default();
+
+	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+
+	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
+
+	let Rows = Library::Facts::Menus::From(Source, &Parsed.program);
+
+	assert_eq!(Rows.len(), 1, "one menu row");
+
+	assert_eq!(Rows[0].Command, "my.command");
+
+	assert_eq!(Rows[0].Group, "1_modification");
+
+	assert_eq!(Rows[0].When, "editorHasSelection");
+}

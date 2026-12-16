@@ -32,16 +32,16 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 /// A pass identity, as the caller spells it.
-pub type Id = String;
+pub type ID = String;
 
 /// A set of identities or resources.
-pub type Set = BTreeSet<Id>;
+pub type Set = BTreeSet<ID>;
 
 /// One pass, as the planner sees it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pass {
 	/// The pass this is.
-	pub Identity:Id,
+	pub Identity:ID,
 
 	/// The passes that must complete before this one.
 	pub After:Set,
@@ -57,17 +57,17 @@ pub struct Pass {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Refusal {
 	/// Two passes share an identity.
-	Duplicate(Id),
+	Duplicate(ID),
 
 	/// An `After` edge names a pass that is not in the set.
-	MissingPredecessor { Pass:Id, Predecessor:Id },
+	MissingPredecessor { Pass:ID, Predecessor:ID },
 
 	/// The declared edges contain a cycle.
-	Cycle(Vec<Id>),
+	Cycle(Vec<ID>),
 
 	/// Two passes touch one resource in conflicting ways and nothing orders
 	/// them.
-	UnorderedConflict { Left:Id, Right:Id, Resources:Set },
+	UnorderedConflict { Left:ID, Right:ID, Resources:Set },
 }
 
 /// The resources two passes touch in a conflicting way.
@@ -85,11 +85,11 @@ fn Conflicts(A:&Pass, B:&Pass) -> Set {
 /// A wave is not permission to mutate one arena concurrently: resource
 /// identities must alias conservatively, so two passes that write the same
 /// module are never in one wave.
-pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<Id>>, Refusal> {
-	let mut ById:BTreeMap<Id, &Pass> = BTreeMap::new();
+pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<ID>>, Refusal> {
+	let mut ByID:BTreeMap<ID, &Pass> = BTreeMap::new();
 
 	for Each in Passes {
-		match ById.insert(Each.Identity.clone(), Each) {
+		match ByID.insert(Each.Identity.clone(), Each) {
 			Some(_) => {
 				return Err(Refusal::Duplicate(Each.Identity.clone()));
 			},
@@ -98,9 +98,9 @@ pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<Id>>, Refusal> {
 		}
 	}
 
-	for Each in ById.values() {
+	for Each in ByID.values() {
 		for Before in &Each.After {
-			match ById.contains_key(Before) {
+			match ByID.contains_key(Before) {
 				true => {},
 
 				false => {
@@ -114,16 +114,16 @@ pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<Id>>, Refusal> {
 		}
 	}
 
-	let mut Remaining:Set = ById.keys().cloned().collect();
+	let mut Remaining:Set = ByID.keys().cloned().collect();
 
 	let mut Done:Set = Set::new();
 
-	let mut Waves:Vec<Vec<Id>> = Vec::new();
+	let mut Waves:Vec<Vec<ID>> = Vec::new();
 
 	while !Remaining.is_empty() {
-		let Wave:Vec<Id> = Remaining
+		let Wave:Vec<ID> = Remaining
 			.iter()
-			.filter(|Each| ById[*Each].After.is_subset(&Done))
+			.filter(|Each| ByID[*Each].After.is_subset(&Done))
 			.cloned()
 			.collect();
 
@@ -146,12 +146,12 @@ pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<Id>>, Refusal> {
 
 	// Transitive predecessors, computed in wave order, so an edge that
 	// already orders a pair is not reported as a conflict.
-	let mut Ancestors:BTreeMap<Id, Set> = BTreeMap::new();
+	let mut Ancestors:BTreeMap<ID, Set> = BTreeMap::new();
 
 	for Each in Waves.iter().flatten() {
 		let mut All:Set = Set::new();
 
-		for Parent in &ById[Each].After {
+		for Parent in &ByID[Each].After {
 			All.insert(Parent.clone());
 
 			All.extend(Ancestors[Parent].iter().cloned());
@@ -160,7 +160,7 @@ pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<Id>>, Refusal> {
 		Ancestors.insert(Each.clone(), All);
 	}
 
-	let Values:Vec<&Pass> = ById.values().copied().collect();
+	let Values:Vec<&Pass> = ByID.values().copied().collect();
 
 	for (Index, Left) in Values.iter().enumerate() {
 		for Right in &Values[Index + 1..] {

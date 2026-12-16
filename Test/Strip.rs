@@ -39,7 +39,7 @@ use Library::Strip;
 fn SideEffectCssImportBecomesALoaderCall() {
 	let Text = "import './a.css';\n";
 
-	let Outcome = Strip::Css(Text, "Module.js").expect("the module parses");
+	let Outcome = Strip::CSS(Text, "Module.js").expect("the module parses");
 
 	assert_eq!(
 		Outcome,
@@ -55,7 +55,7 @@ fn SideEffectCssImportBecomesALoaderCall() {
 fn EveryCssImportIsRewritten() {
 	let Text = "import './a.css';\nimport './b.css';\nconst X = 1;\n";
 
-	let Outcome = Strip::Css(Text, "Module.js").expect("the module parses");
+	let Outcome = Strip::CSS(Text, "Module.js").expect("the module parses");
 
 	let Expected = concat!(
 		"window._LOAD_CSS_WORKER?.(new \
@@ -72,26 +72,26 @@ fn EveryCssImportIsRewritten() {
 fn JavaScriptImportIsLeftAlone() {
 	let Text = "import './a.js';\n";
 
-	assert_eq!(Strip::Css(Text, "Module.js").expect("the module parses"), None);
+	assert_eq!(Strip::CSS(Text, "Module.js").expect("the module parses"), None);
 }
 
 #[test]
 fn ImportWithBindingsIsLeftAlone() {
 	let Text = "import * as Styles from './a.css';\n";
 
-	assert_eq!(Strip::Css(Text, "Module.js").expect("the module parses"), None);
+	assert_eq!(Strip::CSS(Text, "Module.js").expect("the module parses"), None);
 }
 
 #[test]
 fn CssStringInACallIsLeftAlone() {
 	let Text = "load('./a.css');\n";
 
-	assert_eq!(Strip::Css(Text, "Module.js").expect("the module parses"), None);
+	assert_eq!(Strip::CSS(Text, "Module.js").expect("the module parses"), None);
 }
 
 #[test]
 fn ParseErrorIsRefused() {
-	assert!(Strip::Css("import {", "Module.js").is_err());
+	assert!(Strip::CSS("import {", "Module.js").is_err());
 }
 
 #[test]

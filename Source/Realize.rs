@@ -265,7 +265,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 	match Context.Bundled {
 		false => {
-			match Strip::Css(&Current, Module) {
+			match Strip::CSS(&Current, Module) {
 				Ok(Some(Each)) => {
 					Current = Each;
 

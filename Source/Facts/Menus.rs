@@ -19,157 +19,59 @@
 //!   item.
 //! - A file that does not parse: counted as skipped by the Scan, never guessed
 //!   at.
-
-use oxc_ast::ast::{Argument, CallExpression, Expression, PropertyKey};
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::GetSpan;
+//!
+//! The pattern is the `Menus` row in `Facts::Kinds::Defaults()`
+//! (`Callee: appendMenuItem,appendMenuItems`, `Arg: 1.command`, `Value: Text`);
+//! the generic `Facts::Match` matcher extracts the object properties.
 
 /// Collect the appended menu items from one parsed program.
-pub(crate) fn From<'a>(
+pub fn From<'a>(
 	Text:&'a str,
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Menu::Type> {
-	let mut Collector = Collector { Text, Out:Vec::new() };
+	let Kinds = crate::Facts::Kinds::Defaults();
 
-	Collector.visit_program(Program);
+	crate::Facts::Match::From(Text, Program, &Kinds)
+		.into_iter()
+		.filter(|Hit| Hit.Id == "Menus")
+		.filter_map(|Hit| {
+			let Command = Hit
+				.Props
+				.iter()
+				.find(|(Name, _)| Name == "command")
+				.map(|(_, Value)| Value.clone())
+				.unwrap_or_default();
 
-	Collector.Out
-}
-
-struct Collector<'a> {
-	Text:&'a str,
-
-	Out:Vec<Store::Menu::Type>,
-}
-
-impl<'a> Collector<'a> {
-	fn Slice(&self, Start:u32, End:u32) -> String {
-		let From = (Start as usize).min(self.Text.len());
-
-		let To = (End as usize).min(self.Text.len()).max(From);
-
-		self.Text[From..To].trim().to_string()
-	}
-
-	fn Line(&self, At:u32) -> u32 {
-		let At = (At as usize).min(self.Text.len());
-
-		self.Text[..At].bytes().filter(|Each| *Each == b'\n').count() as u32 + 1
-	}
-
-	fn Is_Append(&self, Callee:&Expression<'a>) -> bool {
-		match Callee {
-			Expression::StaticMemberExpression(One) => {
-				One.property.name == "appendMenuItem"
-					|| One.property.name == "appendMenuItems"
-			},
-
-			Expression::Identifier(One) => {
-				One.name == "appendMenuItem" || One.name == "appendMenuItems"
-			},
-
-			_ => false,
-		}
-	}
-
-	fn Item(
-		&self,
-		Object:&oxc_ast::ast::ObjectExpression<'a>,
-	) -> Option<(String, String, String)> {
-		let mut Command = String::new();
-
-		let mut Group = String::new();
-
-		let mut When = String::new();
-
-		for Prop in &Object.properties {
-			let oxc_ast::ast::ObjectPropertyKind::ObjectProperty(One) = Prop
-			else {
-				continue;
-			};
-
-			let Name = match &One.key {
-				PropertyKey::StaticIdentifier(Ident) => Ident.name.as_str(),
-
-				_ => continue,
-			};
-
-			match Name {
-				"command" => {
-					match &One.value {
-						Expression::StringLiteral(Lit) => {
-							Command = Lit
-								.value
-								.as_str()
-								.map(|Each| Each.to_string())
-								.unwrap_or_default();
-						},
-
-						Other => {
-							Command = self
-								.Slice(Other.span().start, Other.span().end);
-						},
-					}
-				},
-
-				"group" => {
-					match &One.value {
-						Expression::StringLiteral(Lit) => {
-							Group = Lit
-								.value
-								.as_str()
-								.map(|Each| Each.to_string())
-								.unwrap_or_default();
-						},
-
-						Other => {
-							Group = self
-								.Slice(Other.span().start, Other.span().end);
-						},
-					}
-				},
-
-				"when" => {
-					When = self
-						.Slice(One.value.span().start, One.value.span().end);
-				},
-
-				_ => {},
+			if Command.is_empty() {
+				return None;
 			}
-		}
 
-		if Command.is_empty() {
-			return None;
-		}
+			let Group = Hit
+				.Props
+				.iter()
+				.find(|(Name, _)| Name == "group")
+				.map(|(_, Value)| Value.clone())
+				.unwrap_or_default();
 
-		Some((Command, Group, When))
-	}
-}
+			let When = Hit
+				.Props
+				.iter()
+				.find(|(Name, _)| Name == "when")
+				.map(|(_, Value)| Value.clone())
+				.unwrap_or_default();
 
-impl<'a> Visit<'a> for Collector<'a> {
-	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
-		if self.Is_Append(&It.callee) {
-			// The second argument is the item object.
-			if let Some(Argument::ObjectExpression(Object)) =
-				It.arguments.get(1)
-			{
-				if let Some((Command, Group, When)) = self.Item(Object) {
-					self.Out.push(Store::Menu::Type {
-						Command,
+			Some(Store::Menu::Type {
+				Command,
 
-						Group,
+				Group,
 
-						When,
+				When,
 
-						Module:String::new(),
+				Module:String::new(),
 
-						Line:Some(self.Line(It.span.start)),
-					});
-				}
-			}
-		}
-
-		walk::walk_call_expression(self, It);
-	}
+				Line:Some(Hit.Call_Line),
+			})
+		})
+		.collect()
 }

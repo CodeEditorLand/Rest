@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! `Css` rewrites a side-effect CSS import into a runtime loader call, computed
+//! `CSS` rewrites a side-effect CSS import into a runtime loader call, computed
 //! from the import declaration's own span. `SourceMap` removes a trailing
 //! `//# sourceMappingURL=` comment when the sibling map is absent.
 //!
@@ -23,7 +23,7 @@
 //!   removing the comment would only cost debuggability.
 //! - A parse with errors: the diagnostics are returned.
 //!
-//! Implementation detail: `Css` selects with OXC and realises with
+//! Implementation detail: `CSS` selects with OXC and realises with
 //! `Patch::Fn`, so the replacement never re-reads its own output. `SourceMap`
 //! is line-based because a comment is not a node.
 
@@ -36,7 +36,7 @@ use crate::Patch;
 /// Rewrite every side-effect CSS import into a runtime loader call.
 ///
 /// Returns `None` when the module has no such import.
-pub fn Css(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
+pub fn CSS(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 	let Allocator = Allocator::default();
 
 	let Return = Parser::new(
@@ -235,7 +235,7 @@ pub fn CSSInline(
 					"(function(){{const \
 					 s=document.createElement('style');s.textContent={};\
 					 document.head.appendChild(s);}})();",
-					Json(&Stylesheet)
+					JSON(&Stylesheet)
 				)
 			},
 
@@ -265,7 +265,7 @@ pub fn CSSInline(
 }
 
 /// A JavaScript string literal for one stylesheet.
-fn Json(Text:&str) -> String {
+fn JSON(Text:&str) -> String {
 	let mut Out = String::with_capacity(Text.len() + 2);
 
 	Out.push('"');

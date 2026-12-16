@@ -532,7 +532,7 @@ fn Prefix(From:&std::path::Path, To:&std::path::Path) -> String {
 /// script fetching a stylesheet, which the HTML spec refuses - "Expected a
 /// JavaScript-or-Wasm module script but the server responded with a MIME type
 /// of text/css" - and the module graph stops there: the page loads and the
-/// workbench never mounts. `Strip::Css` rewrites each one into the optional
+/// workbench never mounts. `Strip::CSS` rewrites each one into the optional
 /// `window._LOAD_CSS_WORKER?.(...)` call, which is a no-op in this tree because
 /// the stylesheets ship as one linked bundle (`Generated`).
 ///
@@ -546,7 +546,7 @@ fn Strip(Out:&str) -> anyhow::Result<usize> {
 		let Text = crate::Read!(Entry.path());
 
 		let Rewritten =
-			crate::Strip::Css(&Text, &Entry.path().display().to_string())
+			crate::Strip::CSS(&Text, &Entry.path().display().to_string())
 				.map_err(|Each| {
 					anyhow::anyhow!(
 						"{}: {}",
