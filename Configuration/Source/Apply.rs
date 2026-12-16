@@ -134,23 +134,25 @@ pub fn Configured(
 		let MapExists =
 			std::path::Path::new(&format!("{}.map", Module)).exists();
 
-		let Context = crate::Realize::Context {
-			Contracts,
+		let Realised = crate::Realize::Fn(
+			&Module,
+			&Current,
+			&crate::Realize::Context {
+				Contracts,
 
-			MapExists,
+				MapExists,
 
-			Bundled,
+				Bundled,
 
-			Disable,
+				Disable,
 
-			Configure,
+				Configure,
 
-			Sequential,
+				Sequential,
 
-			Services,
-		};
-
-		let Realised = crate::Realize::Fn(&Module, &Current, &Context);
+				Services,
+			},
+		);
 
 		match Substitute::Select::Fn(Contracts, &Module) {
 			Substitute::Select::Selection::One(Each) => {

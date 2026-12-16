@@ -35,9 +35,8 @@ use Library::Hoist;
 
 #[test]
 fn DeclarationMovesToTheFront() {
-	let Code = "console.log(1);\nfunction f() { return 1; }\n";
-
-	let Outcome = Hoist::Fn(Code).expect("the module parses");
+	let Outcome = Hoist::Fn("console.log(1);\nfunction f() { return 1; }\n")
+		.expect("the module parses");
 
 	let Text = match Outcome {
 		Hoist::Outcome::Hoisted(Each) => Each,
@@ -59,9 +58,11 @@ fn DeclarationMovesToTheFront() {
 
 #[test]
 fn DeclarationTextIsPreserved() {
-	let Code = "function f(a, b) {\n    return a + b;\n}\nconst x = f(1, 2);\n";
-
-	match Hoist::Fn(Code).expect("the module parses") {
+	match Hoist::Fn(
+		"function f(a, b) {\n    return a + b;\n}\nconst x = f(1, 2);\n",
+	)
+	.expect("the module parses")
+	{
 		Hoist::Outcome::Hoisted(Each) => {
 			assert!(Each.contains("function f(a, b) {\n    return a + b;\n}"));
 		},
@@ -74,9 +75,9 @@ fn DeclarationTextIsPreserved() {
 
 #[test]
 fn TwoDeclarationsKeepTheirOrder() {
-	let Code = "function a() {}\nfunction b() {}\nconst c = 1;\n";
-
-	match Hoist::Fn(Code).expect("the module parses") {
+	match Hoist::Fn("function a() {}\nfunction b() {}\nconst c = 1;\n")
+		.expect("the module parses")
+	{
 		Hoist::Outcome::Hoisted(Each) => {
 			assert!(
 				Each.find("function a").expect("a")
@@ -92,9 +93,9 @@ fn TwoDeclarationsKeepTheirOrder() {
 
 #[test]
 fn NestedDeclarationStaysPut() {
-	let Code = "function outer() {\n    function inner() {}\n}\n";
-
-	match Hoist::Fn(Code).expect("the module parses") {
+	match Hoist::Fn("function outer() {\n    function inner() {}\n}\n")
+		.expect("the module parses")
+	{
 		Hoist::Outcome::Hoisted(Each) => {
 			assert!(Each.contains("    function inner() {}"));
 		},

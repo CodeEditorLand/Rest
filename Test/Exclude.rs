@@ -80,18 +80,14 @@ fn EntryNameIsOwned() {
 
 #[test]
 fn ContentFamilyNeedsText() {
-	let Module = "vs/platform/ipc/electron-browser/main.js";
-
-	let Text = "const renderer = ipcRenderer;";
-
 	assert!(
-		Exclude::Path(Module)
+		Exclude::Path("vs/platform/ipc/electron-browser/main.js")
 			.iter()
 			.all(|Each| Each.Kind != Exclude::Kind::Content),
 		"a path query must not answer for a content family"
 	);
 
-	let Content = Exclude::Content(Text);
+	let Content = Exclude::Content("const renderer = ipcRenderer;");
 
 	assert!(Content.iter().any(|Each| Each.Identity == "ChromiumIPC"));
 }
