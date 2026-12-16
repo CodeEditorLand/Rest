@@ -72,7 +72,7 @@ fn Is_Noise(Name:&str) -> bool {
 }
 
 /// Collect the callee motifs of one parsed program.
-pub(crate) fn From<'a>(
+pub fn From<'a>(
 	Text:&'a str,
 
 	Program:&oxc_ast::ast::Program<'a>,

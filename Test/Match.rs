@@ -251,3 +251,28 @@ fn the_matcher_survives_odd_inputs() {
 
 	assert_eq!(Hits[0].Key, "\u{00e9}\u{4e2d}");
 }
+
+#[test]
+fn the_miner_keeps_only_declaration_shapes() {
+	let Source = "registerFoo('id'); localize('key', []); add('x'); registerBar({}); registerBaz(123); registerQux(SomeConst); _register('x'); tiny('x'); createThing('x');";
+
+	let Allocator = Allocator::default();
+
+	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+
+	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
+
+	let Hits = Library::Facts::Mine::From(Source, &Parsed.program);
+
+	let Mut:Vec<&str> = Hits.iter().map(|Each| Each.Motif.as_str()).collect();
+
+	assert!(Mut.contains(&"registerFoo"), "registerFoo is a declaration shape");
+
+	assert!(Mut.contains(&"registerBar"), "object argument is a declaration shape");
+
+	assert!(Mut.contains(&"createThing"), "createThing is a declaration shape");
+
+	for Noise in ["localize", "add", "registerBaz", "registerQux", "_register", "tiny"] {
+		assert!(!Mut.contains(&Noise), "`{Noise}` must be filtered");
+	}
+}
