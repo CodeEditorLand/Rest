@@ -7,6 +7,8 @@ serde = { workspace = true, features = ["derive"] }
 toml = { workspace = true }
 
 [dependencies]
+Factory = { path = "../../Shared/Factory" }
+
 anyhow = { workspace = true }
 walkdir = { workspace = true }
 chrono = { workspace = true }
