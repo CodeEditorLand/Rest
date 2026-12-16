@@ -55,6 +55,10 @@ pub struct Outcome {
 
 	pub Mined:Vec<Store::Mined::Type>,
 
+	/// Hits per `FactKind` id (including promoted kinds): the matcher's
+	/// coverage of the declared patterns.
+	pub Matched:Vec<(String, usize)>,
+
 	pub Scanned:usize,
 
 	pub Skipped:usize,
@@ -87,6 +91,8 @@ struct Partial {
 
 	Mined:Vec<crate::Facts::Mine::Hit>,
 
+	Matched:std::collections::BTreeMap<String, usize>,
+
 	Module:String,
 
 	References:Vec<(String, String)>,
@@ -96,11 +102,16 @@ struct Partial {
 	Skipped:usize,
 }
 
-/// Derive all facts from one walk of the upstream source.
+/// Derive all facts from one walk of the upstream source with the declared
+/// fact kinds.
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
-	let Root = Path::new(Paths.Dependency).join(Paths.Source);
+	With(Paths, &crate::Facts::Kinds::Defaults())
+}
 
-	let Kinds = crate::Facts::Kinds::Defaults();
+/// Derive all facts from one walk with the given fact kinds: the declared
+/// kinds plus any promoted from the store.
+pub fn With(Paths:&Layout::Struct, Kinds:&[Store::FactKind::Type]) -> anyhow::Result<Outcome> {
+	let Root = Path::new(Paths.Dependency).join(Paths.Source);
 
 	// Collect the candidate files first, in walk order; the read, digest,
 	// parse and collectors of each file are then independent and run on
@@ -249,7 +260,9 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 			// Keybindings, extension points and menus are rows of
 			// `FactKind`, interpreted by the one generic matcher: no bespoke
 			// visitor per family.
-			for Hit in crate::Facts::Match::From(&Text, &Parsed.program, &Kinds) {
+			for Hit in crate::Facts::Match::From(&Text, &Parsed.program, Kinds) {
+				*Out.Matched.entry(Hit.Id.clone()).or_insert(0) += 1;
+
 				let Prop = |Name:&str| {
 					Hit.Props
 						.iter()
@@ -369,11 +382,18 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 		(u64, std::collections::BTreeSet<String>, String),
 	> = std::collections::BTreeMap::new();
 
+	let mut Matched:std::collections::BTreeMap<String, usize> =
+		std::collections::BTreeMap::new();
+
 	let mut Scanned = 0usize;
 
 	let mut Skipped = 0usize;
 
 	for Each in Parts {
+		for (Id, Count) in Each.Matched {
+			*Matched.entry(Id).or_insert(0) += Count;
+		}
+
 		Services.extend(Each.Services);
 
 		Channels.extend(Each.Channels);
@@ -497,6 +517,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 		Events,
 
 		Mined,
+
+		Matched:Matched.into_iter().collect(),
 
 		Scanned,
 

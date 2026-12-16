@@ -62,7 +62,26 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 		let Store = std::env::var("LAND_STORE")
 			.unwrap_or_else(|_| String::from("../../Target/Knowledge.redb"));
 
-		let Outcome = crate::Facts::Scan::Fn(&crate::Layout::Default::Fn())?;
+		let mut Kinds = crate::Facts::Kinds::Defaults();
+
+		for Row in
+			Store::FactKind::Read(std::path::Path::new(&Store)).unwrap_or_default()
+		{
+			if Row.Claimed && !Kinds.iter().any(|Each| Each.Id == Row.Id) {
+				Kinds.push(Row);
+			}
+		}
+
+		let Outcome = crate::Facts::Scan::With(&crate::Layout::Default::Fn(), &Kinds)?;
+
+		let Matched = Outcome
+			.Matched
+			.iter()
+			.map(|(Id, Count)| format!("{Id}={Count}"))
+			.collect::<Vec<_>>()
+			.join(" ");
+
+		println!("matched	{Matched}");
 
 		match Store::StateFamily::Write(
 			std::path::Path::new(&Store),
