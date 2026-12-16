@@ -3,7 +3,7 @@
 # Rest - Changes
 
 revision: `working-tree`
-digest: `38a1c425b7bb957a9e69df2e83cd56ce7d9b0654a1cfff1d9e01c5ecda36f6c6`
+digest: `a0d48207dcdfac1fda5ea1708fabcabd2e20c3e822a4e60c05b67ee92fdab233`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
@@ -34,6 +34,9 @@ digest: `38a1c425b7bb957a9e69df2e83cd56ce7d9b0654a1cfff1d9e01c5ecda36f6c6`
 | `e22a6d9c0d9b` | `Element/Rest/Model/Changes.md` | condense all: projections regenerated from the store | `landed` | `Store::Model::Gate` |
 | `820a0b1675fe` | `Element/Rest/Model/Commands.md` | Procedural derivation: Command fact covers descriptors/API commands/_ID consts (3992 rows); Store::Emit token emitter; Store::Plan replaces Editor.json; Mountain registry generated from Knowledge.redb | `landed` | cargo check -p Mountain; cargo test -p Rest --test Model; cargo test -p Build |
 | `24aa4e364c41` | `Element/Rest/Model/Conditions.md` | SPIKE-PerElementChanges slice 2: Model::Schemas + Model::Conditions renderers and recipes; store project Rest succeeds; Rest/Model/Changes.md rendered (22 rows) | `landed` | cargo test -p Store --test Model && cargo test -p Build |
+| `26d2f4c2fa87` | `Element/Rest/Model/ExtensionPoints.md` | SPIKE-Phase1Facts slice 7 (complete): Rest Model projections ExtensionPoints.md/Keybindings.md/Menus.md created and projected from the fact families | `landed` | cargo test -p Store --test Model && cargo test -p Build |
+| `119520b16a75` | `Element/Rest/Model/Keybindings.md` | SPIKE-Phase1Facts slice 7 (complete): Rest Model projections ExtensionPoints.md/Keybindings.md/Menus.md created and projected from the fact families | `landed` | cargo test -p Store --test Model && cargo test -p Build |
+| `6f1f9698babc` | `Element/Rest/Model/Menus.md` | SPIKE-Phase1Facts slice 7 (complete): Rest Model projections ExtensionPoints.md/Keybindings.md/Menus.md created and projected from the fact families | `landed` | cargo test -p Store --test Model && cargo test -p Build |
 | `1944c0f28704` | `Element/Rest/Model/Receipts.md` | condense all: projections regenerated from the store | `landed` | `Store::Model::Gate` |
 | `1a5dbb4c4831` | `Element/Rest/Model/Receipts.md` | condense all: projections regenerated from the store | `landed` | `Store::Model::Gate` |
 | `2440eaf96a9d` | `Element/Rest/Model/Receipts.md` | condense all: projections regenerated from the store | `landed` | `Store::Model::Gate` |
