@@ -3,7 +3,7 @@
 # Rest - Receipts
 
 revision: `working-tree`
-digest: `117626608172a3293c4886c70eff7573553b2edd3b125c35cb3b154f46132be1`
+digest: `9078563dac99c84fac6adfb23cfaa660aa94680dab63613f3ed4cd5f71b2d86f`
 
 | Id | Rule | Revision | Output | Gate | Verdict |
 |---|---|---|---|---|---|
@@ -43,6 +43,7 @@ digest: `117626608172a3293c4886c70eff7573553b2edd3b125c35cb3b154f46132be1`
 | `project:c8ef5959dc1f` | `store:project` | `working-tree` | `c8ef5959dc1f72dce8c94e3aeec8fd74ab0326b600d985cf861da2afe800fb70` | cargo test -p Build | `projected` |
 | `project:cf34cc27ef8e` | `store:project` | `working-tree` | `cf34cc27ef8eb7758581ccd97de1f9c8592a80cdf598d96f88e616741254bfc1` | cargo test -p Build | `projected` |
 | `project:e22c411beaf6` | `store:project` | `working-tree` | `e22c411beaf617116df8d576ab47784abb920970f0ca5743b9bd39917934b25c` | cargo test -p Build | `projected` |
+| `project:e64f5df86628` | `store:project` | `working-tree` | `e64f5df86628a383f4cc64cfb102c5b2892aa1cacb49533e9317bff37ff4093a` | cargo test -p Build | `projected` |
 | `project:ed989f0c0276` | `store:project` | `working-tree` | `ed989f0c02769126469c65514e0d6f3fc73c5340425641102aff01e18dc21efc` | cargo test -p Build | `projected` |
 | `project:ee68001f08da` | `store:project` | `working-tree` | `ee68001f08da1b9d32e4103a0fa9e0b7bdc8e69d8449306af942e89fd7a90400` | cargo test -p Build | `projected` |
 | `project:f5b02662b892` | `store:project` | `working-tree` | `f5b02662b89214ada808303456661567adeeac8d33805027a54c13252a2cf64a` | cargo test -p Build | `projected` |
@@ -57,6 +58,7 @@ digest: `117626608172a3293c4886c70eff7573553b2edd3b125c35cb3b154f46132be1`
 | `project:1682413c8f7b` | `store:project` | `working-tree` | `1682413c8f7bd7ba0e0d511707f2d9069903b765b330bfca4578802a3b40b59e` | cargo test -p Build | `projected` |
 | `project:1e07e23911ac` | `store:project` | `working-tree` | `1e07e23911ac78e1567800ed679cef829dbff44ab3c5784939fcce7dd648adbc` | cargo test -p Build | `projected` |
 | `project:259b2ab64551` | `store:project` | `working-tree` | `259b2ab6455186212b77bba0dec337ed92d9071967398934510f08cc7ed7d18a` | cargo test -p Build | `projected` |
+| `project:3f69daec1b40` | `store:project` | `working-tree` | `3f69daec1b40aaaa7a7d29cfc13d1a7e4acf435b26a94d0feed655c5e7039bdd` | cargo test -p Build | `projected` |
 | `project:41523ea78454` | `store:project` | `working-tree` | `41523ea78454d70f3c1b697ac46ca1d9d85296ded19a64821f7e82a09cf9c0a5` | cargo test -p Build | `projected` |
 | `project:4392da12f37a` | `store:project` | `working-tree` | `4392da12f37ab92638ae4fecead42eb8a4934e869bcba56297aa9120adb9f2ca` | cargo test -p Build | `projected` |
 | `project:57b24e907372` | `store:project` | `working-tree` | `57b24e907372736bba0cf3303ab4c5999c3308d48eb5be3a595c420f5d9349f5` | cargo test -p Build | `projected` |
@@ -97,6 +99,7 @@ digest: `117626608172a3293c4886c70eff7573553b2edd3b125c35cb3b154f46132be1`
 | `project:3b1de7afb9c7` | `store:project` | `working-tree` | `3b1de7afb9c7cf4c699e1e942b039cce87e435115751ac62326b70f098eec175` | cargo test -p Build | `projected` |
 | `project:3f1cc41e1be1` | `store:project` | `working-tree` | `3f1cc41e1be19cbdbce0f99915b81c6d7eec5663cda37b7607b80344170b3e70` | cargo test -p Build | `projected` |
 | `project:46d903fda42b` | `store:project` | `working-tree` | `46d903fda42b9668a541e695dd8e5473e6ab1156076547526ce20eb85226e5bc` | cargo test -p Build | `projected` |
+| `project:587d48944c56` | `store:project` | `working-tree` | `587d48944c56cfdea3fd3e5669fc1cf802b5845470ee6197f156ab758c92571a` | cargo test -p Build | `projected` |
 | `project:588a688db8ee` | `store:project` | `working-tree` | `588a688db8eea66c5659b1fccf8da2a50bc1e5c0eeed4dd336a0243d2e6d8e2e` | cargo test -p Build | `projected` |
 | `project:5ab5ee5a5d51` | `store:project` | `working-tree` | `5ab5ee5a5d51fcc798f86c28c455e5292e4d495df3ab24bb3a977d6c67277574` | cargo test -p Build | `projected` |
 | `project:5fa3ef3b6d81` | `store:project` | `working-tree` | `5fa3ef3b6d817fbd7b905759e011a79b5b9673883860615a282b9bebb703c1a1` | cargo test -p Build | `projected` |
