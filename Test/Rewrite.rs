@@ -169,10 +169,8 @@ fn SecondWorkerRunIsAlreadyPresent() {
 
 #[test]
 fn StylesheetChainFollowsTheJoin() {
-	let Sheet = "function getCSS() {\n    return rules.join('\\n');\n}\n";
-
 	let Outcome = Rewrite::IconsUrls(
-		Sheet,
+		"function getCSS() {\n    return rules.join('\\n');\n}\n",
 		"vs/platform/theme/browser/iconsStyleSheet.js",
 	);
 
@@ -194,10 +192,8 @@ fn StylesheetChainFollowsTheJoin() {
 
 #[test]
 fn IconThemeChainFollowsItsJoin() {
-	let Theme = "result.content = cssRules.join('\\n');\n";
-
 	let Outcome = Rewrite::IconsUrls(
-		Theme,
+		"result.content = cssRules.join('\\n');\n",
 		"vs/workbench/services/themes/browser/fileIconThemeData.js",
 	);
 
@@ -245,9 +241,7 @@ fn OutputFolderRejectionIsCaught() {
 
 #[test]
 fn OutputFolderSecondRunIsAlreadyPresent() {
-	let Code = ".then(() => undefined);\n";
-
-	let First = match Rewrite::OutputFolder(Code) {
+	let First = match Rewrite::OutputFolder(".then(() => undefined);\n") {
 		Rewrite::Outcome::Rewritten(Each) => Each,
 
 		Other => {
@@ -269,7 +263,7 @@ fn OutputFolderAnchorAbsentIsReported() {
 /// A different placement produces a different chain, with no code edit.
 #[test]
 fn ChainFollowsThePlacement() {
-	let Placement = Rewrite::Placement {
+	let Chain = Rewrite::IconChainFor(&Rewrite::Placement {
 		Application:"/App/",
 
 		Extension:"/Ext/",
@@ -277,9 +271,7 @@ fn ChainFollowsThePlacement() {
 		Scheme:"vscode-file://vscode-app/",
 
 		FileScheme:"file:///",
-	};
-
-	let Chain = Rewrite::IconChainFor(&Placement);
+	});
 
 	// The chain escapes the separators, so the segments are matched unescaped.
 	assert!(Chain.contains("App"), "{}", Chain);
@@ -297,18 +289,16 @@ fn ChainFollowsThePlacement() {
 /// The base URL follows the placement too.
 #[test]
 fn BaseUrlFollowsThePlacement() {
-	let Placement = Rewrite::Placement {
-		Application:"/App/",
-
-		Extension:"/Ext/",
-
-		Scheme:"vscode-file://vscode-app/",
-
-		FileScheme:"file:///",
-	};
-
 	assert_eq!(
-		Rewrite::ReplacementFor(&Placement),
+		Rewrite::ReplacementFor(&Rewrite::Placement {
+			Application:"/App/",
+
+			Extension:"/Ext/",
+
+			Scheme:"vscode-file://vscode-app/",
+
+			FileScheme:"file:///",
+		}),
 		"new URL(location.origin + \"/App/\")"
 	);
 }
