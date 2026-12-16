@@ -52,4 +52,6 @@ pub mod StateFamilies;
 /// The `onDid*` events declared on interfaces and classes.
 pub mod Events;
 
+pub mod Menus;
+
 pub mod ExtensionPoints;

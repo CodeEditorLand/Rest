@@ -98,7 +98,8 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 		) {
 			Ok(Count) => {
 				println!(
-					"keybindings\t{Count} record(s) written ({} scanned, {} skipped)",
+					"keybindings\t{Count} record(s) written ({} scanned, {} \
+					 skipped)",
 					Outcome.Scanned, Outcome.Skipped
 				)
 			},
@@ -116,7 +117,8 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 		) {
 			Ok(Count) => {
 				println!(
-					"extensionpoints\t{Count} record(s) written ({} scanned, {} skipped)",
+					"extensionpoints\t{Count} record(s) written ({} scanned, \
+					 {} skipped)",
 					Outcome.Scanned, Outcome.Skipped
 				)
 			},
@@ -124,7 +126,25 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 			Err(Why) => eprintln!("not written: {Why}"),
 		}
 
-				return Ok(());
+		match Store::Menu::Write_With(
+			std::path::Path::new(&Store),
+			&Outcome.Menus,
+			Outcome.Scanned,
+			Outcome.Skipped,
+			"rest:oxc:appendMenuItem",
+			"menus",
+		) {
+			Ok(Count) => {
+				println!(
+					"menus\t{Count} record(s) written ({} scanned, {} skipped)",
+					Outcome.Scanned, Outcome.Skipped
+				)
+			},
+
+			Err(Why) => eprintln!("not written: {Why}"),
+		}
+
+		return Ok(());
 	}
 
 	if Matches.subcommand_matches("model").is_some() {

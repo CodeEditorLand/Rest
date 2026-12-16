@@ -47,6 +47,8 @@ pub struct Outcome {
 
 	pub ExtensionPoints:Vec<Store::ExtensionPoint::Type>,
 
+	pub Menus:Vec<Store::Menu::Type>,
+
 	pub StateFamilies:Vec<Store::StateFamily::Type>,
 
 	pub Events:Vec<Store::Event::Type>,
@@ -74,6 +76,8 @@ struct Partial {
 	Keybindings:Vec<Store::Keybinding::Type>,
 
 	ExtensionPoints:Vec<Store::ExtensionPoint::Type>,
+
+	Menus:Vec<Store::Menu::Type>,
 
 	StateFamilies:Vec<Store::StateFamily::Type>,
 
@@ -246,6 +250,12 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 				Out.ExtensionPoints.push(One);
 			}
 
+			for mut One in crate::Facts::Menus::From(&Text, &Parsed.program) {
+				One.Module = Relative.clone();
+
+				Out.Menus.push(One);
+			}
+
 			for mut One in
 				crate::Facts::StateFamilies::From(&Text, &Parsed.program)
 			{
@@ -280,6 +290,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 
 	let mut ExtensionPoints:Vec<Store::ExtensionPoint::Type> = Vec::new();
 
+	let mut Menus:Vec<Store::Menu::Type> = Vec::new();
+
 	let mut StateFamilies:Vec<Store::StateFamily::Type> = Vec::new();
 
 	let mut Events:Vec<Store::Event::Type> = Vec::new();
@@ -306,6 +318,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 		Keybindings.extend(Each.Keybindings);
 
 		ExtensionPoints.extend(Each.ExtensionPoints);
+
+		Menus.extend(Each.Menus);
 
 		StateFamilies.extend(Each.StateFamilies);
 
@@ -345,6 +359,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 
 	let ExtensionPoints = Store::Reduce::By_Key(ExtensionPoints, |A| A.Key());
 
+	let Menus = Store::Reduce::By_Key(Menus, |A| A.Key());
+
 	let StateFamilies = Store::Reduce::By_Key(StateFamilies, |A| A.Key());
 
 	let Events = Store::Reduce::By_Key(Events, |A| A.Key());
@@ -365,6 +381,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 		Keybindings,
 
 		ExtensionPoints,
+
+		Menus,
 
 		StateFamilies,
 
