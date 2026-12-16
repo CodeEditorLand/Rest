@@ -106,7 +106,25 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 			Err(Why) => eprintln!("not written: {Why}"),
 		}
 
-		return Ok(());
+		match Store::ExtensionPoint::Write_With(
+			std::path::Path::new(&Store),
+			&Outcome.ExtensionPoints,
+			Outcome.Scanned,
+			Outcome.Skipped,
+			"rest:oxc:registerExtensionPoint",
+			"extensionpoints",
+		) {
+			Ok(Count) => {
+				println!(
+					"extensionpoints\t{Count} record(s) written ({} scanned, {} skipped)",
+					Outcome.Scanned, Outcome.Skipped
+				)
+			},
+
+			Err(Why) => eprintln!("not written: {Why}"),
+		}
+
+				return Ok(());
 	}
 
 	if Matches.subcommand_matches("model").is_some() {
