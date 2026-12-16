@@ -70,7 +70,14 @@ impl<'a> Collector<'a> {
 		self.Text[..At].bytes().filter(|Each| *Each == b'\n').count() as u32 + 1
 	}
 
-	fn Push(&mut self, Command:&str, Key:&str, When:&str, Platform:&str, Start:u32) {
+	fn Push(
+		&mut self,
+		Command:&str,
+		Key:&str,
+		When:&str,
+		Platform:&str,
+		Start:u32,
+	) {
 		if Command.is_empty() || Key.is_empty() {
 			return;
 		}
@@ -109,7 +116,11 @@ impl<'a> Collector<'a> {
 	}
 
 	/// Read the rule object's properties into one row.
-	fn Rule(&self, Object:&oxc_ast::ast::ObjectExpression<'a>, Start:u32) -> Option<(String, String, String, String)> {
+	fn Rule(
+		&self,
+		Object:&oxc_ast::ast::ObjectExpression<'a>,
+		Start:u32,
+	) -> Option<(String, String, String, String)> {
 		let mut Command = String::new();
 
 		let mut Key = String::new();
@@ -119,7 +130,8 @@ impl<'a> Collector<'a> {
 		let mut Platform = String::new();
 
 		for Prop in &Object.properties {
-			let oxc_ast::ast::ObjectPropertyKind::ObjectProperty(One) = Prop else {
+			let oxc_ast::ast::ObjectPropertyKind::ObjectProperty(One) = Prop
+			else {
 				continue;
 			};
 
@@ -133,11 +145,17 @@ impl<'a> Collector<'a> {
 				"id" => {
 					Command = match &One.value {
 						Expression::StringLiteral(Lit) => {
-							Lit.value.as_str().map(|Each| Each.to_string()).unwrap_or_default()
+							Lit.value
+								.as_str()
+								.map(|Each| Each.to_string())
+								.unwrap_or_default()
 						},
 
 						Expression::Identifier(Ident) => {
-							self.Consts.get(Ident.name.as_str()).cloned().unwrap_or_default()
+							self.Consts
+								.get(Ident.name.as_str())
+								.cloned()
+								.unwrap_or_default()
 						},
 
 						_ => String::new(),
@@ -146,19 +164,24 @@ impl<'a> Collector<'a> {
 
 				"primary" | "keybinding" | "secondary" => {
 					if Key.is_empty() {
-						Key = self.Slice(One.value.span().start, One.value.span().end);
+						Key = self.Slice(
+							One.value.span().start,
+							One.value.span().end,
+						);
 					}
 				},
 
 				"when" => {
-					When = self.Slice(One.value.span().start, One.value.span().end);
+					When = self
+						.Slice(One.value.span().start, One.value.span().end);
 				},
 
 				"platform" => {
-					Platform = self.Slice(One.value.span().start, One.value.span().end);
+					Platform = self
+						.Slice(One.value.span().start, One.value.span().end);
 				},
 
-				_ => {}
+				_ => {},
 			}
 		}
 
@@ -174,7 +197,8 @@ impl<'a> Visit<'a> for Collector<'a> {
 			if let Some(Init) = &It.init {
 				if let Expression::StringLiteral(One) = Init {
 					if let Some(Text) = One.value.as_str() {
-						self.Consts.insert(Ident.name.to_string(), Text.to_string());
+						self.Consts
+							.insert(Ident.name.to_string(), Text.to_string());
 					}
 				}
 			}
@@ -187,8 +211,16 @@ impl<'a> Visit<'a> for Collector<'a> {
 		if self.Is_Register(&It.callee) {
 			if let Some(First) = It.arguments.first() {
 				if let Argument::ObjectExpression(Object) = First {
-					if let Some((Command, Key, When, Platform)) = self.Rule(Object, It.span.start) {
-						self.Push(&Command, &Key, &When, &Platform, It.span.start);
+					if let Some((Command, Key, When, Platform)) =
+						self.Rule(Object, It.span.start)
+					{
+						self.Push(
+							&Command,
+							&Key,
+							&When,
+							&Platform,
+							It.span.start,
+						);
 					}
 				}
 			}

@@ -2,15 +2,16 @@
 //!
 //! ## What this is
 //!
-//! Every `ExtensionsRegistry.registerExtensionPoint({ extensionPoint: '...', ... })`
-//! call in the pinned upstream source: the extension point name (`Id`), the
-//! owning module (`Owner`), the module and the line.
+//! Every `ExtensionsRegistry.registerExtensionPoint({ extensionPoint: '...',
+//! ... })` call in the pinned upstream source: the extension point name (`Id`),
+//! the owning module (`Owner`), the module and the line.
 //!
 //! ## Why it exists
 //!
 //! Extension points are the contribution surface VSCode exposes to
-//! extensions; deriving them from source lets `Every_Extension_Point_Is_Modelled`
-//! compare the `ExtensionPoint` table against the source.
+//! extensions; deriving them from source lets
+//! `Every_Extension_Point_Is_Modelled` compare the `ExtensionPoint` table
+//! against the source.
 //!
 //! ## What it refuses
 //!
@@ -64,14 +65,20 @@ impl<'a> Collector<'a> {
 impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if self.Is_Register(&It.callee) {
-			if let Some(Argument::ObjectExpression(Object)) = It.arguments.first() {
+			if let Some(Argument::ObjectExpression(Object)) =
+				It.arguments.first()
+			{
 				for Prop in &Object.properties {
-					let oxc_ast::ast::ObjectPropertyKind::ObjectProperty(One) = Prop else {
+					let oxc_ast::ast::ObjectPropertyKind::ObjectProperty(One) =
+						Prop
+					else {
 						continue;
 					};
 
 					let Name = match &One.key {
-						PropertyKey::StaticIdentifier(Ident) => Ident.name.as_str(),
+						PropertyKey::StaticIdentifier(Ident) => {
+							Ident.name.as_str()
+						},
 
 						_ => continue,
 					};

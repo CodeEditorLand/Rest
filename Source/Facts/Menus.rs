@@ -15,8 +15,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A call without a second object argument or without a `command`: not a
-//!   menu item.
+//! - A call without a second object argument or without a `command`: not a menu
+//!   item.
 //! - A file that does not parse: counted as skipped by the Scan, never guessed
 //!   at.
 
@@ -73,7 +73,10 @@ impl<'a> Collector<'a> {
 		}
 	}
 
-	fn Item(&self, Object:&oxc_ast::ast::ObjectExpression<'a>) -> Option<(String, String, String)> {
+	fn Item(
+		&self,
+		Object:&oxc_ast::ast::ObjectExpression<'a>,
+	) -> Option<(String, String, String)> {
 		let mut Command = String::new();
 
 		let mut Group = String::new();
@@ -81,7 +84,8 @@ impl<'a> Collector<'a> {
 		let mut When = String::new();
 
 		for Prop in &Object.properties {
-			let oxc_ast::ast::ObjectPropertyKind::ObjectProperty(One) = Prop else {
+			let oxc_ast::ast::ObjectPropertyKind::ObjectProperty(One) = Prop
+			else {
 				continue;
 			};
 
@@ -92,31 +96,46 @@ impl<'a> Collector<'a> {
 			};
 
 			match Name {
-				"command" => match &One.value {
-					Expression::StringLiteral(Lit) => {
-						Command = Lit.value.as_str().map(|Each| Each.to_string()).unwrap_or_default();
-					},
+				"command" => {
+					match &One.value {
+						Expression::StringLiteral(Lit) => {
+							Command = Lit
+								.value
+								.as_str()
+								.map(|Each| Each.to_string())
+								.unwrap_or_default();
+						},
 
-					Other => {
-						Command = self.Slice(Other.span().start, Other.span().end);
-					},
+						Other => {
+							Command = self
+								.Slice(Other.span().start, Other.span().end);
+						},
+					}
 				},
 
-				"group" => match &One.value {
-					Expression::StringLiteral(Lit) => {
-						Group = Lit.value.as_str().map(|Each| Each.to_string()).unwrap_or_default();
-					},
+				"group" => {
+					match &One.value {
+						Expression::StringLiteral(Lit) => {
+							Group = Lit
+								.value
+								.as_str()
+								.map(|Each| Each.to_string())
+								.unwrap_or_default();
+						},
 
-					Other => {
-						Group = self.Slice(Other.span().start, Other.span().end);
-					},
+						Other => {
+							Group = self
+								.Slice(Other.span().start, Other.span().end);
+						},
+					}
 				},
 
 				"when" => {
-					When = self.Slice(One.value.span().start, One.value.span().end);
+					When = self
+						.Slice(One.value.span().start, One.value.span().end);
 				},
 
-				_ => {}
+				_ => {},
 			}
 		}
 
@@ -132,7 +151,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if self.Is_Append(&It.callee) {
 			// The second argument is the item object.
-			if let Some(Argument::ObjectExpression(Object)) = It.arguments.get(1) {
+			if let Some(Argument::ObjectExpression(Object)) =
+				It.arguments.get(1)
+			{
 				if let Some((Command, Group, When)) = self.Item(Object) {
 					self.Out.push(Store::Menu::Type {
 						Command,

@@ -236,13 +236,17 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 				Out.Commands.push(One);
 			}
 
-			for mut One in crate::Facts::Keybindings::From(&Text, &Parsed.program) {
+			for mut One in
+				crate::Facts::Keybindings::From(&Text, &Parsed.program)
+			{
 				One.Module = Relative.clone();
 
 				Out.Keybindings.push(One);
 			}
 
-			for mut One in crate::Facts::ExtensionPoints::From(&Text, &Parsed.program) {
+			for mut One in
+				crate::Facts::ExtensionPoints::From(&Text, &Parsed.program)
+			{
 				One.Module = Relative.clone();
 
 				One.Owner = Relative.clone();

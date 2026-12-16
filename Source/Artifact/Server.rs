@@ -176,10 +176,8 @@ fn Candidates(Paths:&Layout::Struct) -> Vec<Candidate> {
 	// workspace root. Placing it in the tree makes the served root
 	// self-contained - what upstream's `installvscodemodules` did for the
 	// same reason. Same hoisting caveat as the font: either layout wins.
-	let Xterms = [
-		"node_modules/@xterm/xterm",
-		"../../node_modules/@xterm/xterm",
-	];
+	let Xterms =
+		["node_modules/@xterm/xterm", "../../node_modules/@xterm/xterm"];
 
 	let Xterm = Xterms
 		.iter()
@@ -236,10 +234,7 @@ fn Candidates(Paths:&Layout::Struct) -> Vec<Candidate> {
 		Candidate {
 			From:Xterm,
 
-			To:format!(
-				"{}/node_modules.asar/@xterm/xterm",
-				Paths.Target
-			),
+			To:format!("{}/node_modules.asar/@xterm/xterm", Paths.Target),
 
 			Recursive:true,
 

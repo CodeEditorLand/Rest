@@ -2,10 +2,10 @@
 //!
 //! ## What this is
 //!
-//! Every `onDid*` or `onWill*` property or method declared on an interface or class in the
-//! pinned upstream source: the owning service (interface/class name), the
-//! event name, its signature text, the module (repo-relative path) and the
-//! line.
+//! Every `onDid*` or `onWill*` property or method declared on an interface or
+//! class in the pinned upstream source: the owning service (interface/class
+//! name), the event name, its signature text, the module (repo-relative path)
+//! and the line.
 //!
 //! ## Why it exists
 //!
@@ -96,10 +96,11 @@ impl<'a> Collector<'a> {
 				Some((One.name.to_string(), One.span.start))
 			},
 
-			PropertyKey::StaticStringLiteral(One) => One
-				.value
-				.as_str()
-				.map(|Each| (Each.to_string(), One.span.start)),
+			PropertyKey::StaticStringLiteral(One) => {
+				One.value
+					.as_str()
+					.map(|Each| (Each.to_string(), One.span.start))
+			},
 
 			_ => None,
 		}
