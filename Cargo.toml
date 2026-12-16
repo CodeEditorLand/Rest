@@ -1,6 +1,6 @@
 [[bin]]
 name = "Rest"
-path = "Source/Main.rs"
+path = "Configuration/Source/Main.rs"
 
 [build-dependencies]
 serde = { workspace = true, features = ["derive"] }
@@ -54,10 +54,10 @@ REPL = ["dep:REPL", "Store/REPL"]
 [lib]
 crate-type = ["staticlib", "cdylib", "rlib"]
 name = "Library"
-path = "Source/Library.rs"
+path = "Configuration/Source/Library.rs"
 
 [package]
-build = "Build.rs"
+build = "Configuration/Build.rs"
 autobenches = false
 autobins = false
 autoexamples = false
@@ -66,11 +66,11 @@ default-run = "Rest"
 description = "Rest ⛱️"
 edition = "2024"
 include = [
-	"Source/**/*",
+	"Configuration/Source/**/*",
 	"LICENSE",
 	"README.md",
 	"CHANGELOG.md",
-	"build.rs",
+	"Configuration/Build.rs",
 	"Cargo.toml",
 ]
 license-file = "LICENSE"

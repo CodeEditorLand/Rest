@@ -69,7 +69,7 @@ fn main() {
 fn Runtime() {
 	use std::{path::PathBuf, process::Command};
 
-	let Source = PathBuf::from("Source").join("Inline").join("Runtime");
+	let Source = PathBuf::from("Configuration/Source").join("Inline").join("Runtime");
 
 	let Target =
 		PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR is set"))
