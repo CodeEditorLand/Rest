@@ -151,7 +151,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	)
 	.parse();
 
-	let Errors:Vec<String> = T!(Texted_List(Return.diagnostics));
+	let Errors:Vec<String> = R!(Texted_List(Return.diagnostics));
 
 	match Errors.is_empty() {
 		true => {},
@@ -392,7 +392,7 @@ pub fn WorkerUrls(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	)
 	.parse();
 
-	let Errors:Vec<String> = T!(Texted_List(Return.diagnostics));
+	let Errors:Vec<String> = R!(Texted_List(Return.diagnostics));
 
 	match Errors.is_empty() {
 		true => {},

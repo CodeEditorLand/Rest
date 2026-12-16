@@ -168,7 +168,7 @@ pub fn Flip(
 	let Return =
 		Parser::new(&Allocator, Text, oxc_span::SourceType::ts()).parse();
 
-	let Errors:Vec<String> = T!(Texted_List(Return.diagnostics));
+	let Errors:Vec<String> = R!(Texted_List(Return.diagnostics));
 
 	match Errors.is_empty() {
 		true => {},
@@ -307,7 +307,7 @@ pub fn Default(
 
 	let Parsed = Parser::new(&Allocator, Text, SourceType::ts()).parse();
 
-	let Errors:Vec<String> = T!(Texted_List(Parsed.diagnostics));
+	let Errors:Vec<String> = R!(Texted_List(Parsed.diagnostics));
 
 	match Errors.is_empty() {
 		true => {},

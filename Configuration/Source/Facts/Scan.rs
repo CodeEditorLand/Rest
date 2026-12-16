@@ -143,7 +143,7 @@ pub fn With(
 			continue;
 		}
 
-		let Relative = T!(Path
+		let Relative = R!(Path
 			.strip_prefix(&Root)
 			.map(|Each| Each.to_string_lossy().replace('\\', "/"))
 			|> Default);
@@ -269,7 +269,7 @@ pub fn With(
 				*Out.Matched.entry(Hit.Id.clone()).or_insert(0) += 1;
 
 				let Prop = |Name:&str| {
-					T!(Hit.Props
+					R!(Hit.Props
 						.iter()
 						.find(|(Key, _)| Key == Name)
 						.map(|(_, Text)| Text.clone())

@@ -203,10 +203,10 @@ fn Merge(Settings:&mut Declared, Document:&serde_json::Value) {
 
 /// One string option.
 fn Text(Options:&serde_json::Value, Key:&str) -> Option<String> {
-	T!(Options |> Key(Key) |> Texted |> Map(|Each| Each.to_string()))
+	R!(Options |> Key(Key) |> Texted |> Map(|Each| Each.to_string()))
 }
 
 /// One boolean option.
 fn Flag(Options:&serde_json::Value, Key:&str) -> Option<bool> {
-	T!(Options |> Key(Key) |> Flagged)
+	R!(Options |> Key(Key) |> Flagged)
 }

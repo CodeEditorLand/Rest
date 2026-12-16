@@ -46,7 +46,7 @@ pub fn CSS(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 	)
 	.parse();
 
-	let Errors:Vec<String> = T!(Texted_List(Return.diagnostics));
+	let Errors:Vec<String> = R!(Texted_List(Return.diagnostics));
 
 	match Errors.is_empty() {
 		true => {},
@@ -175,7 +175,7 @@ pub fn CSSInline(
 	)
 	.parse();
 
-	let Errors:Vec<String> = T!(Texted_List(Return.diagnostics));
+	let Errors:Vec<String> = R!(Texted_List(Return.diagnostics));
 
 	match Errors.is_empty() {
 		true => {},

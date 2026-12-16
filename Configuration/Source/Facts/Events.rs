@@ -121,7 +121,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 	}
 
 	fn visit_class(&mut self, It:&Class<'a>) {
-		let Name = T!(It
+		let Name = R!(It
 			.id
 			.as_ref()
 			.map(|Each| Each.name.to_string())

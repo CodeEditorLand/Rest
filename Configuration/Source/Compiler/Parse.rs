@@ -60,7 +60,7 @@ pub fn Compile(
 
 	let Return:ParserReturn = Parser::new(&Allocator, Text, Kind).parse();
 
-	let Errors:Vec<String> = T!(Texted_List(Return.diagnostics));
+	let Errors:Vec<String> = R!(Texted_List(Return.diagnostics));
 
 	match Errors.is_empty() {
 		true => {},
@@ -72,11 +72,11 @@ pub fn Compile(
 
 	let mut Program = Return.program;
 
-	T!(super::Transform::Fn(&Allocator, &mut Program, FilePath, Kind, Transform)
+	R!(super::Transform::Fn(&Allocator, &mut Program, FilePath, Kind, Transform)
 		|> Try_Anyhow("Transform errors: {:?}"))?;
 
 	// `Program` is still borrowed from `Allocator`, which is still alive: that
 	// is the whole point of doing the three stages in one scope.
-	T!(Generate::Fn(&Allocator, &Program, Kind, Output, Generator)
+	R!(Generate::Fn(&Allocator, &Program, Kind, Output, Generator)
 		|> Try_Anyhow("Codegen error: {}"))
 }

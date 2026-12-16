@@ -225,7 +225,7 @@ pub fn Configured(
 
 /// Whether a file is a source module rather than a binary artifact.
 fn Source(Path:&Path) -> bool {
-	match T!(Extension(Path)) {
+	match R!(Extension(Path)) {
 		Some(Each) => {
 			match Each {
 				"js" | "mjs" | "cjs" | "ts" | "tsx" | "jsx" | "html" => true,

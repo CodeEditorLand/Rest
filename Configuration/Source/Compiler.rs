@@ -101,7 +101,7 @@ impl Struct {
 					format!(
 						"{}\n//# sourceMappingURL={}.map\n",
 						Generated.Code,
-						T!(Output
+						R!(Output
 							.file_name()
 							.map(|Each| Each.to_string_lossy().to_string())
 							|> Default)

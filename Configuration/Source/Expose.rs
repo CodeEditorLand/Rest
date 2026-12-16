@@ -174,7 +174,7 @@ struct Anchors {
 
 impl<'a> Visit<'a> for Anchors {
 	fn visit_import_declaration(&mut self, It:&ImportDeclaration<'a>) {
-		let Source = T!(It.source.value.as_str() |> Default);
+		let Source = R!(It.source.value.as_str() |> Default);
 
 		let Anchor = match self.Desktop {
 			true => Source.ends_with("/nls.js") || Source == "../../nls.js",

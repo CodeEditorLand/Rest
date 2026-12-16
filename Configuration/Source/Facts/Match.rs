@@ -124,7 +124,7 @@ fn Props_Of(
 
 		let Value = match &Prop_One.value {
 			Expression::StringLiteral(Lit) => {
-				T!(Lit.value.as_str() |> Map(str::to_string) |> Default)
+				R!(Lit.value.as_str() |> Map(str::to_string) |> Default)
 			},
 
 			Other => {

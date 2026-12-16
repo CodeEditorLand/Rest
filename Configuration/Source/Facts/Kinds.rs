@@ -45,7 +45,7 @@ pub fn Defaults() -> Vec<Store::FactKind::Type> {
 
 			Value:String::from(Value),
 
-			Fields:T!(Texted_List(Fields)),
+			Fields:R!(Texted_List(Fields)),
 
 			Key:String::from(Key),
 
