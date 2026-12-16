@@ -23,12 +23,13 @@
 //! - A silent stage failure: a parse, transform or codegen error becomes an
 //!   `anyhow` error naming the stage.
 
-use FactoryMacro::T;
 use std::{
 	path::Path,
 	sync::{Arc, Mutex},
 	time::Instant,
 };
+
+use FactoryMacro::T;
 
 use crate::Configuration;
 

@@ -26,13 +26,13 @@
 //! - An unresolved reference: a descriptor imported from outside the walked
 //!   tree, or built at runtime, is counted and reported rather than dropped.
 
-use FactoryMacro::T;
 use std::{
 	collections::{BTreeSet, HashMap},
 	path::Path,
 	sync::Arc,
 };
 
+use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_ast::ast;
 use oxc_ast_visit::{Visit, walk};

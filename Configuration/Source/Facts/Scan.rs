@@ -18,12 +18,12 @@
 //! - A file that does not parse: counted as skipped, never guessed at.
 //! - A test fixture: paths under `/test/` are not part of the product surface.
 
-use FactoryMacro::T;
 use std::{
 	collections::{HashMap, HashSet},
 	path::Path,
 };
 
+use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use rayon::prelude::*;

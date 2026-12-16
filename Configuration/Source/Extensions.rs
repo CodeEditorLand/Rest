@@ -154,8 +154,7 @@ fn Scan(Base:&Path) -> Vec<Found> {
 			// `package.nls.json` holds the strings a manifest refers to as
 			// `%key%`. Resolved here rather than at read time by the consumer,
 			// so every consumer gets the same text.
-			let NLS =
-				T!(std::fs::read_to_string(Directory.join("package.nls.json"))
+			let NLS = T!(std::fs::read_to_string(Directory.join("package.nls.json"))
 					.ok()
 					.and_then(|Each| serde_json::from_str::<Value>(&Each).ok())
 					.map(|Each| Messages(&Each))

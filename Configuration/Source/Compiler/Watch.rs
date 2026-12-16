@@ -30,7 +30,6 @@
 //!   fails only when the receiver is gone, so the failure is reported once and
 //!   the loop ends instead of watching for a consumer that will never return.
 
-use FactoryMacro::T;
 use std::{
 	path::PathBuf,
 	sync::{
@@ -39,6 +38,7 @@ use std::{
 	},
 };
 
+use FactoryMacro::T;
 use tokio::sync::{Notify, mpsc};
 
 use crate::{
