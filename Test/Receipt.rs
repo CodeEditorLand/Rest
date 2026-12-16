@@ -50,11 +50,10 @@ fn AStaleModuleIsNotSatisfied() {
 
 	// The module carries the marker for this operation, but its bytes are not
 	// the realisation the receipt describes.
+	let Stale =
+		"/* __LAND_MARKER__ payload:deadbeefdeadbeef */\noutput plus an edit";
 
-	assert!(!Receipt::Satisfied(
-		&Receipt,
-		"/* __LAND_MARKER__ payload:deadbeefdeadbeef */\noutput plus an edit"
-	));
+	assert!(!Receipt::Satisfied(&Receipt, Stale));
 }
 
 #[test]

@@ -37,8 +37,9 @@ use Library::Strip;
 
 #[test]
 fn SideEffectCssImportBecomesALoaderCall() {
-	let Outcome = Strip::CSS("import './a.css';\n", "Module.js")
-		.expect("the module parses");
+	let Text = "import './a.css';\n";
+
+	let Outcome = Strip::CSS(Text, "Module.js").expect("the module parses");
 
 	assert_eq!(
 		Outcome,
@@ -52,11 +53,9 @@ fn SideEffectCssImportBecomesALoaderCall() {
 
 #[test]
 fn EveryCssImportIsRewritten() {
-	let Outcome = Strip::CSS(
-		"import './a.css';\nimport './b.css';\nconst X = 1;\n",
-		"Module.js",
-	)
-	.expect("the module parses");
+	let Text = "import './a.css';\nimport './b.css';\nconst X = 1;\n";
+
+	let Outcome = Strip::CSS(Text, "Module.js").expect("the module parses");
 
 	let Expected = concat!(
 		"window._LOAD_CSS_WORKER?.(new \
@@ -71,29 +70,23 @@ fn EveryCssImportIsRewritten() {
 
 #[test]
 fn JavaScriptImportIsLeftAlone() {
-	assert_eq!(
-		Strip::CSS("import './a.js';\n", "Module.js")
-			.expect("the module parses"),
-		None
-	);
+	let Text = "import './a.js';\n";
+
+	assert_eq!(Strip::CSS(Text, "Module.js").expect("the module parses"), None);
 }
 
 #[test]
 fn ImportWithBindingsIsLeftAlone() {
-	assert_eq!(
-		Strip::CSS("import * as Styles from './a.css';\n", "Module.js")
-			.expect("the module parses"),
-		None
-	);
+	let Text = "import * as Styles from './a.css';\n";
+
+	assert_eq!(Strip::CSS(Text, "Module.js").expect("the module parses"), None);
 }
 
 #[test]
 fn CssStringInACallIsLeftAlone() {
-	assert_eq!(
-		Strip::CSS("load('./a.css');\n", "Module.js")
-			.expect("the module parses"),
-		None
-	);
+	let Text = "load('./a.css');\n";
+
+	assert_eq!(Strip::CSS(Text, "Module.js").expect("the module parses"), None);
 }
 
 #[test]
@@ -103,18 +96,16 @@ fn ParseErrorIsRefused() {
 
 #[test]
 fn DanglingSourceMapCommentIsRemoved() {
-	assert_eq!(
-		Strip::SourceMap("code();\n//# sourceMappingURL=main.js.map\n", false),
-		Some("code();\n".to_string())
-	);
+	let Text = "code();\n//# sourceMappingURL=main.js.map\n";
+
+	assert_eq!(Strip::SourceMap(Text, false), Some("code();\n".to_string()));
 }
 
 #[test]
 fn SourceMapCommentStaysWhenTheMapExists() {
-	assert_eq!(
-		Strip::SourceMap("code();\n//# sourceMappingURL=main.js.map\n", true),
-		None
-	);
+	let Text = "code();\n//# sourceMappingURL=main.js.map\n";
+
+	assert_eq!(Strip::SourceMap(Text, true), None);
 }
 
 #[test]

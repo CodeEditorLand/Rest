@@ -192,10 +192,10 @@ fn RulesAreDerivedFromTheLayouts() {
 /// A different deployment layout produces different rules, without code edits.
 #[test]
 fn AnotherLayoutProducesAnotherRuleSet() {
-	let Rules = Replace::Rules(&Replace::PackageRoot {
-		Original:"vs/../../",
-		Selected:"vs/../../../",
-	});
+	let Root =
+		Replace::PackageRoot { Original:"vs/../../", Selected:"vs/../../../" };
+
+	let Rules = Replace::Rules(&Root);
 
 	assert!(
 		Rules.iter().all(|Each| Each.With.starts_with("'vs/../../../")),

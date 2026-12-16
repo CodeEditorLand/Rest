@@ -59,10 +59,9 @@ fn Replace(
 
 #[test]
 fn OneDeclarationIsRewritten() {
-	let Outcome = Patch::Fn(
-		&"registerSingleton(Service, Old, Delayed);\n",
-		&[Replace(27, 30, "Old", "New")],
-	);
+	let Source = "registerSingleton(Service, Old, Delayed);\n";
+
+	let Outcome = Patch::Fn(&Source, &[Replace(27, 30, "Old", "New")]);
 
 	assert_eq!(
 		Outcome,
@@ -72,10 +71,9 @@ fn OneDeclarationIsRewritten() {
 
 #[test]
 fn UnrelatedBytesArePreserved() {
-	let Outcome = Patch::Fn(
-		&"// keep\r\nconst A = 1;\r\nconst B = 2;\r\n",
-		&[Replace(33, 34, "2", "3")],
-	);
+	let Source = "// keep\r\nconst A = 1;\r\nconst B = 2;\r\n";
+
+	let Outcome = Patch::Fn(&Source, &[Replace(33, 34, "2", "3")]);
 
 	assert_eq!(
 		Outcome,
@@ -85,8 +83,10 @@ fn UnrelatedBytesArePreserved() {
 
 #[test]
 fn InsertionAtBothEnds() {
+	let Source = "body";
+
 	let Outcome = Patch::Fn(
-		&"body",
+		&Source,
 		&[Replace(0, 0, "", "head;"), Replace(4, 4, "", ";tail")],
 	);
 
@@ -109,8 +109,10 @@ fn SpanPastTheEndIsRefused() {
 
 #[test]
 fn SplitCodePointIsRefused() {
+	let Source = "é";
+
 	// `é` is two bytes; offset 1 is inside the code point.
-	let Outcome = Patch::Fn(&"é", &[Replace(0, 1, "é", "e")]);
+	let Outcome = Patch::Fn(&Source, &[Replace(0, 1, "é", "e")]);
 
 	assert_eq!(Outcome, Err(Patch::Refusal::Boundary));
 }

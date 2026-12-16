@@ -37,10 +37,9 @@ use Library::StaticBlock;
 
 #[test]
 fn ClassNameBecomesThisInTheBlock() {
-	let Outcome = StaticBlock::Fn(
-		"class A {\n    static {\n        A.start();\n    }\n}\n",
-	)
-	.expect("the module parses");
+	let Code = "class A {\n    static {\n        A.start();\n    }\n}\n";
+
+	let Outcome = StaticBlock::Fn(Code).expect("the module parses");
 
 	let Text = match Outcome {
 		StaticBlock::Outcome::Rewritten(Each) => Each,
@@ -117,11 +116,9 @@ fn ClassWithoutStaticBlockIsAbsent() {
 
 #[test]
 fn SecondRunIsAlreadyPresent() {
-	let First = match StaticBlock::Fn(
-		"class A {\n    static {\n        A.start();\n    }\n}\n",
-	)
-	.expect("the module parses")
-	{
+	let Code = "class A {\n    static {\n        A.start();\n    }\n}\n";
+
+	let First = match StaticBlock::Fn(Code).expect("the module parses") {
 		StaticBlock::Outcome::Rewritten(Each) => Each,
 
 		Other => {

@@ -35,8 +35,10 @@ use Library::Insert;
 
 #[test]
 fn PayloadFollowsTheAnchor() {
+	let Code = "const instantiationService = workbench.startup();\n";
+
 	match Insert::Fn(
-		"const instantiationService = workbench.startup();\n",
+		Code,
 		"workbench.startup();",
 		"ExposeAccessor(instantiationService);",
 		"/* __LAND_EXPOSE_ACCESSOR__ */",
@@ -138,13 +140,10 @@ fn ImportAtTheTopOfAModule() {
 /// Two occurrences of the anchor are refused, not resolved by order.
 #[test]
 fn AmbiguousAnchorIsRefused() {
+	let Code = "a.then(() => 1);\nb.then(() => 1);\n";
+
 	assert_eq!(
-		Insert::Fn(
-			"a.then(() => 1);\nb.then(() => 1);\n",
-			".then(() => 1)",
-			".catch()",
-			"/* stamp */"
-		),
+		Insert::Fn(Code, ".then(() => 1)", ".catch()", "/* stamp */"),
 		Insert::Outcome::Ambiguous(2)
 	);
 }
@@ -171,18 +170,16 @@ fn SingleAnchorStillInserts() {
 /// A marker for one payload does not satisfy a different payload.
 #[test]
 fn MarkerForAnotherPayloadIsStale() {
-	let First = match Insert::Fn(
-		"a.then(() => 1);\n",
-		".then(() => 1)",
-		".catch(A)",
-		"/* stamp */",
-	) {
-		Insert::Outcome::Inserted(Each) => Each,
+	let Code = "a.then(() => 1);\n";
 
-		Other => {
-			panic!("expected an insertion, got {:?}", Other);
-		},
-	};
+	let First =
+		match Insert::Fn(Code, ".then(() => 1)", ".catch(A)", "/* stamp */") {
+			Insert::Outcome::Inserted(Each) => Each,
+
+			Other => {
+				panic!("expected an insertion, got {:?}", Other);
+			},
+		};
 
 	assert_eq!(
 		Insert::Fn(&First, ".then(() => 1)", ".catch(B)", "/* stamp */"),

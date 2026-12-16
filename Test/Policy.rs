@@ -69,51 +69,48 @@ fn UnknownOperationIsNotClassified() {
 
 #[test]
 fn AMatchingGrantPermitsASensitiveOperation() {
+	let Grants = [Policy::Grant {
+		Operation:"RewriteWebviewShellCSP",
+
+		Target:"webview-shell",
+
+		Scope:"product.security.webview-csp",
+	}];
+
 	assert_eq!(
-		Policy::Permit(
-			"RewriteWebviewShellCSP",
-			&[Policy::Grant {
-				Operation:"RewriteWebviewShellCSP",
-
-				Target:"webview-shell",
-
-				Scope:"product.security.webview-csp",
-			}]
-		),
+		Policy::Permit("RewriteWebviewShellCSP", &Grants),
 		Policy::Decision::Allow
 	);
 }
 
 #[test]
 fn AMismatchedGrantAuthorisesNothing() {
+	let Grants = [Policy::Grant {
+		Operation:"StripWebviewIframeSandbox",
+
+		Target:"webview-shell",
+
+		Scope:"product.security.webview-sandbox",
+	}];
+
 	assert_eq!(
-		Policy::Permit(
-			"RewriteWebviewShellCSP",
-			&[Policy::Grant {
-				Operation:"StripWebviewIframeSandbox",
-
-				Target:"webview-shell",
-
-				Scope:"product.security.webview-sandbox",
-			}]
-		),
+		Policy::Permit("RewriteWebviewShellCSP", &Grants),
 		Policy::Decision::Refuse
 	);
 }
 
 #[test]
 fn AGrantWithoutTargetOrScopeAuthorisesNothing() {
+	let Empty = [Policy::Grant {
+		Operation:"RewriteWebviewShellCSP",
+
+		Target:"  ",
+
+		Scope:"product.security.webview-csp",
+	}];
+
 	assert_eq!(
-		Policy::Permit(
-			"RewriteWebviewShellCSP",
-			&[Policy::Grant {
-				Operation:"RewriteWebviewShellCSP",
-
-				Target:"  ",
-
-				Scope:"product.security.webview-csp",
-			}]
-		),
+		Policy::Permit("RewriteWebviewShellCSP", &Empty),
 		Policy::Decision::Refuse
 	);
 }

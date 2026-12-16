@@ -144,9 +144,12 @@ pub fn Fn(Source:&str, Edits:&[Edit]) -> Result<String, Refusal> {
 
 		match Previous {
 			Some(Before) => {
-				match (Before.End == Each.Start)
-					&& (Before.Start == Before.End || Each.Start == Each.End)
-				{
+				let Touches = Before.End == Each.Start;
+
+				let EitherIsInsertion =
+					Before.Start == Before.End || Each.Start == Each.End;
+
+				match Touches && EitherIsInsertion {
 					true => {
 						return Err(Refusal::AmbiguousInsertion);
 					},
