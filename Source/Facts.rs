@@ -37,7 +37,6 @@ pub mod Conditions;
 /// The commands the upstream source registers.
 pub mod Commands;
 
-pub mod Keybindings;
 
 /// The declarations the upstream source makes (interfaces, types, classes,
 /// enums).
@@ -51,10 +50,6 @@ pub mod StateFamilies;
 
 /// The `onDid*` events declared on interfaces and classes.
 pub mod Events;
-
-pub mod Menus;
-
-pub mod ExtensionPoints;
 
 /// Unclaimed AST motifs counted in the same pass.
 pub mod Mine;

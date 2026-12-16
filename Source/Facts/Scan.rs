@@ -100,6 +100,8 @@ struct Partial {
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 	let Root = Path::new(Paths.Dependency).join(Paths.Source);
 
+	let Kinds = crate::Facts::Kinds::Defaults();
+
 	// Collect the candidate files first, in walk order; the read, digest,
 	// parse and collectors of each file are then independent and run on
 	// rayon's work-stealing pool. The per-file results are merged below in
@@ -244,28 +246,73 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 				Out.Commands.push(One);
 			}
 
-			for mut One in
-				crate::Facts::Keybindings::From(&Text, &Parsed.program)
-			{
-				One.Module = Relative.clone();
+			// Keybindings, extension points and menus are rows of
+			// `FactKind`, interpreted by the one generic matcher: no bespoke
+			// visitor per family.
+			for Hit in crate::Facts::Match::From(&Text, &Parsed.program, &Kinds) {
+				let Prop = |Name:&str| {
+					Hit.Props
+						.iter()
+						.find(|(Key, _)| Key == Name)
+						.map(|(_, Text)| Text.clone())
+						.unwrap_or_default()
+				};
 
-				Out.Keybindings.push(One);
-			}
+				match Hit.Id.as_str() {
+					"Keybindings" => {
+						let mut Key = Prop("primary");
 
-			for mut One in
-				crate::Facts::ExtensionPoints::From(&Text, &Parsed.program)
-			{
-				One.Module = Relative.clone();
+						if Key.is_empty() {
+							Key = Prop("keybinding");
+						}
 
-				One.Owner = Relative.clone();
+						if Key.is_empty() {
+							Key = Prop("secondary");
+						}
 
-				Out.ExtensionPoints.push(One);
-			}
+						Out.Keybindings.push(Store::Keybinding::Type {
+							Command:Hit.Key.clone(),
 
-			for mut One in crate::Facts::Menus::From(&Text, &Parsed.program) {
-				One.Module = Relative.clone();
+							Key,
 
-				Out.Menus.push(One);
+							When:Prop("when"),
+
+							Platform:Prop("platform"),
+
+							Module:Relative.clone(),
+
+							Line:Some(Hit.Line),
+						});
+					},
+
+					"ExtensionPoints" => {
+						Out.ExtensionPoints.push(Store::ExtensionPoint::Type {
+							Id:Hit.Key.clone(),
+
+							Owner:Relative.clone(),
+
+							Module:Relative.clone(),
+
+							Line:Some(Hit.Line),
+						});
+					},
+
+					"Menus" => {
+						Out.Menus.push(Store::Menu::Type {
+							Command:Hit.Key.clone(),
+
+							Group:Prop("group"),
+
+							When:Prop("when"),
+
+							Module:Relative.clone(),
+
+							Line:Some(Hit.Line),
+						});
+					},
+
+					_ => {}
+				}
 			}
 
 			for mut One in
