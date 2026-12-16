@@ -30,6 +30,7 @@
 //!   fails only when the receiver is gone, so the failure is reported once and
 //!   the loop ends instead of watching for a consumer that will never return.
 
+use FactoryMacro::T;
 use std::{
 	path::PathBuf,
 	sync::{
@@ -139,12 +140,12 @@ mod Test {
 
 			Options:crate::Configuration::Compile::Struct,
 		) -> Result<(), Failure::Enum> {
-			let File = Options
+			let File = T!(Options
 				.Entry
 				.first()
 				.and_then(|Each| Each.first())
 				.cloned()
-				.unwrap_or_default();
+				|> Default);
 
 			self.Seen.lock().unwrap().push(File.clone());
 

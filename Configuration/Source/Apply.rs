@@ -29,6 +29,8 @@
 
 use std::path::{Path, PathBuf};
 
+use FactoryMacro::T;
+
 use super::Substitute;
 use crate::Substitute::Type;
 
@@ -224,7 +226,7 @@ pub fn Configured(
 
 /// Whether a file is a source module rather than a binary artifact.
 fn Source(Path:&Path) -> bool {
-	match Path.extension().and_then(|Each| Each.to_str()) {
+	match T!(Extension(Path)) {
 		Some(Each) => {
 			match Each {
 				"js" | "mjs" | "cjs" | "ts" | "tsx" | "jsx" | "html" => true,

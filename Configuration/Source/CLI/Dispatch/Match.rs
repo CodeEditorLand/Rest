@@ -22,6 +22,7 @@
 
 use std::path::PathBuf;
 
+use FactoryMacro::T;
 use clap::ArgMatches;
 
 use crate::{
@@ -59,13 +60,13 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 	if Matches.subcommand_matches("facts").is_some() {
 		// A facts-only pass: one OXC walk over the pinned source, writing the
 		// state-family and event tables - no tree rebuild.
-		let Store = std::env::var("LAND_STORE")
-			.unwrap_or_else(|_| String::from("../../Target/Knowledge.redb"));
+		let Store = T!(std::env::var("LAND_STORE")
+			|> Or(String::from("../../Target/Knowledge.redb")));
 
 		let mut Kinds = crate::Facts::Kinds::Defaults();
 
-		for Row in Store::FactKind::Read(std::path::Path::new(&Store))
-			.unwrap_or_default()
+		for Row in T!(Store::FactKind::Read(std::path::Path::new(&Store))
+			|> Default)
 		{
 			if Row.Claimed && !Kinds.iter().any(|Each| Each.Id == Row.Id) {
 				Kinds.push(Row);
@@ -166,8 +167,8 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 
 		// Keep the claims a review already made: re-mining refreshes the counts
 		// and the sample but never unclaims a motif.
-		let Existing = Store::Mined::Read(std::path::Path::new(&Store))
-			.unwrap_or_default();
+		let Existing = T!(Store::Mined::Read(std::path::Path::new(&Store))
+			|> Default);
 
 		let mut Mined = Outcome.Mined;
 
@@ -242,7 +243,7 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 			});
 
 			// The variant this build produced; empty means "any" to a consumer.
-			let Variant = std::env::var("Product").unwrap_or_default();
+			let Variant = T!(std::env::var("Product") |> Default);
 
 			// The address the build actually wrote to, from the layout that
 			// wrote it. A repo-relative guess resolved against this process's
@@ -541,7 +542,7 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 				Configuration::Compile::Struct {
 					Entry:vec![vec![Input]],
 
-					Exclude:Compile
+					Exclude:T!(Compile
 						.get_one::<String>("Exclude")
 						.map(|Each| {
 							Each.split(',')
@@ -549,7 +550,7 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 								.filter(|One| !One.is_empty())
 								.collect()
 						})
-						.unwrap_or_default(),
+						|> Default),
 
 					Config:Options::Fn(Compile),
 

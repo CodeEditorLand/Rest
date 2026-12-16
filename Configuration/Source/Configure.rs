@@ -28,6 +28,7 @@
 //! registration is found wherever it sits - object literal, call argument or
 //! module top level. Only the default argument's span is replaced.
 
+use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
 	Argument,
@@ -168,8 +169,7 @@ pub fn Flip(
 	let Return =
 		Parser::new(&Allocator, Text, oxc_span::SourceType::ts()).parse();
 
-	let Errors:Vec<String> =
-		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();
+	let Errors:Vec<String> = T!(Texted_List(Return.diagnostics));
 
 	match Errors.is_empty() {
 		true => {},
@@ -308,8 +308,7 @@ pub fn Default(
 
 	let Parsed = Parser::new(&Allocator, Text, SourceType::ts()).parse();
 
-	let Errors:Vec<String> =
-		Parsed.diagnostics.iter().map(|Each| Each.to_string()).collect();
+	let Errors:Vec<String> = T!(Texted_List(Parsed.diagnostics));
 
 	match Errors.is_empty() {
 		true => {},

@@ -12,6 +12,8 @@
 //!
 //! - A kind without an id, node or derivation: refused at write.
 
+use FactoryMacro::T;
+
 /// The fact families declared as patterns over the source AST.
 pub fn Defaults() -> Vec<Store::FactKind::Type> {
 	let Row = |Id:&str,
@@ -44,7 +46,7 @@ pub fn Defaults() -> Vec<Store::FactKind::Type> {
 
 			Value:String::from(Value),
 
-			Fields:Fields.iter().map(|Each| Each.to_string()).collect(),
+			Fields:T!(Texted_List(Fields)),
 
 			Key:String::from(Key),
 

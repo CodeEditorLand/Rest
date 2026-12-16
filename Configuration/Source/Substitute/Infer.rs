@@ -35,6 +35,7 @@
 
 use std::collections::BTreeSet;
 
+use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
 	Declaration,
@@ -188,8 +189,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface, Vec<String>> {
 	)
 	.parse();
 
-	let Errors:Vec<String> =
-		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();
+	let Errors:Vec<String> = T!(Texted_List(Return.diagnostics));
 
 	match Errors.is_empty() {
 		true => {},

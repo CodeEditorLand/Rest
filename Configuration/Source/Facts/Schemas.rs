@@ -21,6 +21,7 @@
 //! - A member whose type text is conditional/infer/any: recorded as a hole, not
 //!   as a concrete type.
 
+use FactoryMacro::T;
 use oxc_ast::ast::{
 	Class,
 	Declaration,
@@ -207,11 +208,11 @@ impl<'a> Collector<'a> {
 	}
 
 	fn Class(&mut self, It:&Class<'a>) {
-		let Name = It
+		let Name = T!(It
 			.id
 			.as_ref()
 			.map(|Each| Each.name.to_string())
-			.unwrap_or_default();
+			|> Default);
 
 		let mut One = self.Base("class", Name, It.span());
 

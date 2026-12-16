@@ -33,6 +33,8 @@
 
 use std::path::Path;
 
+use FactoryMacro::T;
+
 /// Where a value came from.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Origin {
@@ -202,10 +204,10 @@ fn Merge(Settings:&mut Declared, Document:&serde_json::Value) {
 
 /// One string option.
 fn Text(Options:&serde_json::Value, Key:&str) -> Option<String> {
-	Options.get(Key)?.as_str().map(|Each| Each.to_string())
+	T!(Options |> Key(Key) |> Texted |> Map(|Each| Each.to_string()))
 }
 
 /// One boolean option.
 fn Flag(Options:&serde_json::Value, Key:&str) -> Option<bool> {
-	Options.get(Key)?.as_bool()
+	T!(Options |> Key(Key) |> Flagged)
 }

@@ -34,6 +34,7 @@
 //! `Server` declares the operation and its two relations, the compile and the
 //! placement.
 
+use FactoryMacro::T;
 use lightningcss::{
 	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
 	values::url::Url as CssUrl,
@@ -48,7 +49,7 @@ use crate::{Artifact, Compiler, Configuration, Extensions, Layout};
 /// The set and its refusal live in `Flavor`, so a comparison against a spelling
 /// is no longer how a caller asks what it is building.
 pub fn Product() -> crate::Flavor::Enum {
-	crate::Flavor::Enum::Parse(&std::env::var("Product").unwrap_or_default())
+	crate::Flavor::Enum::Parse(&T!(std::env::var("Product") |> Default))
 }
 
 /// The fragments the compile skips.
@@ -113,7 +114,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let Options = Configuration::Compile::Struct::Fn(
 		vec![vec![Join!(Paths.Dependency, Paths.Source)]],
-		Exclude.iter().map(|Each| Each.to_string()).collect(),
+		T!(Texted_List(Exclude)),
 		Join!(Paths.Target, Paths.Out),
 	);
 
@@ -349,7 +350,7 @@ fn Dependencies(
 			if let Some(Version) = Declared.get(&Name) {
 				Referenced.insert(
 					Name,
-					Version.as_str().unwrap_or_default().to_string(),
+					T!(Version.as_str() |> Map(|Each| Each.to_string()) |> Default),
 				);
 			}
 		}

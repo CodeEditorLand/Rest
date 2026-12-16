@@ -34,6 +34,7 @@
 //!
 //! `Expose` declares the operation and its one relation, the anchor list.
 
+use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
 	Argument,
@@ -174,7 +175,7 @@ struct Anchors {
 
 impl<'a> Visit<'a> for Anchors {
 	fn visit_import_declaration(&mut self, It:&ImportDeclaration<'a>) {
-		let Source = It.source.value.as_str().unwrap_or_default();
+		let Source = T!(It.source.value.as_str() |> Default);
 
 		let Anchor = match self.Desktop {
 			true => Source.ends_with("/nls.js") || Source == "../../nls.js",

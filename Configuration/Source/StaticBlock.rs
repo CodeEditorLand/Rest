@@ -26,6 +26,7 @@
 //! enclosing `this`, so a reference inside one is still the class's. Only
 //! `Function` nodes introduce a new receiver.
 
+use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{ClassElement, Expression, Statement};
 use oxc_ast_visit::{Visit, walk::walk_expression};
@@ -173,8 +174,7 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 	let Return =
 		Parser::new(&Allocator, Text, SourceType::unambiguous()).parse();
 
-	let Errors:Vec<String> =
-		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();
+	let Errors:Vec<String> = T!(Texted_List(Return.diagnostics));
 
 	match Errors.is_empty() {
 		true => {},

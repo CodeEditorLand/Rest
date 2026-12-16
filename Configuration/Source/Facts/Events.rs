@@ -19,6 +19,7 @@
 //! - A file that does not parse: counted as skipped by the Scan, never guessed
 //!   at.
 
+use FactoryMacro::T;
 use oxc_ast::ast::{
 	Class,
 	MethodDefinition,
@@ -121,11 +122,11 @@ impl<'a> Visit<'a> for Collector<'a> {
 	}
 
 	fn visit_class(&mut self, It:&Class<'a>) {
-		let Name = It
+		let Name = T!(It
 			.id
 			.as_ref()
 			.map(|Each| Each.name.to_string())
-			.unwrap_or_default();
+			|> Default);
 
 		let Prev = std::mem::replace(&mut self.Service, Name);
 

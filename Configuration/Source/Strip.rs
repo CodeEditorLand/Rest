@@ -27,6 +27,7 @@
 //! `Patch::Fn`, so the replacement never re-reads its own output. `SourceMap`
 //! is line-based because a comment is not a node.
 
+use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Statement;
 use oxc_parser::Parser;
@@ -46,8 +47,7 @@ pub fn CSS(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 	)
 	.parse();
 
-	let Errors:Vec<String> =
-		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();
+	let Errors:Vec<String> = T!(Texted_List(Return.diagnostics));
 
 	match Errors.is_empty() {
 		true => {},
@@ -176,8 +176,7 @@ pub fn CSSInline(
 	)
 	.parse();
 
-	let Errors:Vec<String> =
-		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();
+	let Errors:Vec<String> = T!(Texted_List(Return.diagnostics));
 
 	match Errors.is_empty() {
 		true => {},

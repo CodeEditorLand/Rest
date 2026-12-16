@@ -20,6 +20,7 @@
 //! - A borrowed value: every field is owned, so the options outlive the
 //!   matches.
 
+use FactoryMacro::T;
 use clap::ArgMatches;
 
 /// The walk options: what to exclude, where to start, and what to match.
@@ -45,7 +46,7 @@ impl Struct {
 	/// Read the walk options from the parsed surface.
 	pub fn Fn(Matches:&ArgMatches) -> Self {
 		Self {
-			Exclude:Matches
+			Exclude:T!(Matches
 				.get_one::<String>("Exclude")
 				.map(|Each| {
 					Each.split(',')
@@ -53,19 +54,19 @@ impl Struct {
 						.filter(|One| !One.is_empty())
 						.collect()
 				})
-				.unwrap_or_default(),
+				|> Default),
 
 			Parallel:Matches.get_flag("Parallel"),
 
-			Pattern:Matches
+			Pattern:T!(Matches
 				.get_one::<String>("Pattern")
 				.cloned()
-				.unwrap_or_else(|| ".ts".to_string()),
+				|> Or(".ts".to_string())),
 
-			Root:Matches
+			Root:T!(Matches
 				.get_one::<String>("Root")
 				.cloned()
-				.unwrap_or_else(|| ".".to_string()),
+				|> Or(".".to_string())),
 
 			Separator:std::path::MAIN_SEPARATOR,
 		}

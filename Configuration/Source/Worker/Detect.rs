@@ -24,6 +24,7 @@
 
 use std::path::{Path, PathBuf};
 
+use FactoryMacro::T;
 use rayon::prelude::*;
 use walkdir::WalkDir;
 
@@ -68,7 +69,7 @@ pub fn Fn(
 
 /// Whether a file name matches a worker convention.
 fn Named(Path:&Path) -> bool {
-	let Name = Path.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
+	let Name = T!(Path |> Name |> Or(""));
 
 	let Conventions = [
 		".worker.ts",
@@ -131,7 +132,7 @@ fn Marker(Path:&Path) -> bool {
 
 /// The facts one worker file carries.
 fn Describe(Path:&Path, Config:&Configuration::Worker::Struct) -> Info::Struct {
-	let Name = Path.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
+	let Name = T!(Path |> Name |> Or(""));
 
 	let Shared = Name.contains("SharedWorker") || Name.contains("shared");
 

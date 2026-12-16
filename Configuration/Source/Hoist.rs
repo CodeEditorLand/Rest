@@ -26,6 +26,7 @@
 //! in their original order, so the bytes of every declaration are preserved
 //! exactly.
 
+use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Statement;
 use oxc_parser::Parser;
@@ -64,8 +65,7 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 	let Return =
 		Parser::new(&Allocator, Text, SourceType::unambiguous()).parse();
 
-	let Errors:Vec<String> =
-		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();
+	let Errors:Vec<String> = T!(Texted_List(Return.diagnostics));
 
 	match Errors.is_empty() {
 		true => {},

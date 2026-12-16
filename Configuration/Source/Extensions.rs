@@ -40,6 +40,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
+use FactoryMacro::T;
 use anyhow::Result;
 use rayon::prelude::*;
 use serde_json::{Map, Value, json};
@@ -131,12 +132,11 @@ fn Scan(Base:&Path) -> Vec<Found> {
 	Directories
 		.par_iter()
 		.filter_map(|Directory:&PathBuf| -> Option<Found> {
-			let Entry =
-				match Directory.file_name().and_then(|Each| Each.to_str()) {
-					Some(Each) if !Each.starts_with('.') => Each.to_string(),
+			let Entry = match T!(Name(Directory)) {
+				Some(Each) if !Each.starts_with('.') => Each.to_string(),
 
-					_ => return None,
-				};
+				_ => return None,
+			};
 
 			let Raw =
 				match std::fs::read_to_string(Directory.join("package.json")) {
@@ -155,11 +155,11 @@ fn Scan(Base:&Path) -> Vec<Found> {
 			// `%key%`. Resolved here rather than at read time by the consumer,
 			// so every consumer gets the same text.
 			let NLS =
-				std::fs::read_to_string(Directory.join("package.nls.json"))
+				T!(std::fs::read_to_string(Directory.join("package.nls.json"))
 					.ok()
 					.and_then(|Each| serde_json::from_str::<Value>(&Each).ok())
 					.map(|Each| Messages(&Each))
-					.unwrap_or_default();
+					|> Default);
 
 			if !NLS.is_empty() {
 				Resolve(&mut Manifest, &NLS);
@@ -208,9 +208,7 @@ fn Messages(Source:&Value) -> Map<String, Value> {
 				Value::String(Each) => Some(Each.clone()),
 
 				Value::Object(Each) => {
-					Each.get("message")
-						.and_then(|Each| Each.as_str())
-						.map(|Each| Each.to_string())
+					T!(Each |> Key("message") |> Texted |> Map(|Each| Each.to_string()))
 				},
 
 				_ => None,

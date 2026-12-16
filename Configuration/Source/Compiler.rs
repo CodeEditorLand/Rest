@@ -23,6 +23,7 @@
 //! - A silent stage failure: a parse, transform or codegen error becomes an
 //!   `anyhow` error naming the stage.
 
+use FactoryMacro::T;
 use std::{
 	path::Path,
 	sync::{Arc, Mutex},
@@ -100,10 +101,10 @@ impl Struct {
 					format!(
 						"{}\n//# sourceMappingURL={}.map\n",
 						Generated.Code,
-						Output
+						T!(Output
 							.file_name()
 							.map(|Each| Each.to_string_lossy().to_string())
-							.unwrap_or_default()
+							|> Default)
 					)
 				},
 

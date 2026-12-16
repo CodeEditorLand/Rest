@@ -26,6 +26,7 @@
 //! - An unresolved reference: a descriptor imported from outside the walked
 //!   tree, or built at runtime, is counted and reported rather than dropped.
 
+use FactoryMacro::T;
 use std::{
 	collections::{BTreeSet, HashMap},
 	path::Path,
@@ -313,7 +314,7 @@ fn Literal(Object:&ast::ObjectExpression<'_>) -> Option<String> {
 fn Argument(Value:&ast::Argument<'_>) -> String {
 	match Value {
 		ast::Argument::StringLiteral(Text) => {
-			Text.value.as_str().unwrap_or_default().to_string()
+			T!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
 		},
 
 		// `ChatPromptFilesContribution.chatAgents` - the enum's member name is

@@ -18,6 +18,7 @@
 //! - A file that does not parse: counted as skipped, never guessed at.
 //! - A test fixture: paths under `/test/` are not part of the product surface.
 
+use FactoryMacro::T;
 use std::{
 	collections::{HashMap, HashSet},
 	path::Path,
@@ -143,10 +144,10 @@ pub fn With(
 			continue;
 		}
 
-		let Relative = Path
+		let Relative = T!(Path
 			.strip_prefix(&Root)
 			.map(|Each| Each.to_string_lossy().replace('\\', "/"))
-			.unwrap_or_default();
+			|> Default);
 
 		// The whole source is mined, tests included: a test fixture calls the
 		// same declaration surfaces and the review ranks what matters.
@@ -269,11 +270,11 @@ pub fn With(
 				*Out.Matched.entry(Hit.Id.clone()).or_insert(0) += 1;
 
 				let Prop = |Name:&str| {
-					Hit.Props
+					T!(Hit.Props
 						.iter()
 						.find(|(Key, _)| Key == Name)
 						.map(|(_, Text)| Text.clone())
-						.unwrap_or_default()
+						|> Default)
 				};
 
 				match Hit.Id.as_str() {

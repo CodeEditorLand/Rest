@@ -16,6 +16,7 @@
 //!   guess.
 //! - A callee form the declaration does not name: no hit.
 
+use FactoryMacro::T;
 use oxc_ast::ast::{
 	Argument,
 	BindingPattern,
@@ -124,7 +125,7 @@ fn Props_Of(
 
 		let Value = match &Prop_One.value {
 			Expression::StringLiteral(Lit) => {
-				Lit.value.as_str().map(str::to_string).unwrap_or_default()
+				T!(Lit.value.as_str() |> Map(str::to_string) |> Default)
 			},
 
 			Other => {

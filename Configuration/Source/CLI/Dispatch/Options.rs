@@ -17,6 +17,7 @@
 //! - A default that is not the surface's default: the fallbacks here match the
 //!   clap defaults, so a missing flag means the same thing in both places.
 
+use FactoryMacro::T;
 use clap::ArgMatches;
 
 use crate::Configuration;
@@ -30,15 +31,15 @@ use crate::Configuration;
 /// constructor means a flag cannot be honoured by one verb and dropped by the
 /// other.
 pub(crate) fn Fn(Matches:&ArgMatches) -> Configuration::Compiler::Struct {
-	let Target = Matches
+	let Target = T!(Matches
 		.get_one::<String>("Target")
 		.cloned()
-		.unwrap_or_else(|| "esnext".to_string());
+		|> Or("esnext".to_string()));
 
-	let Module = Matches
+	let Module = T!(Matches
 		.get_one::<String>("Module")
 		.cloned()
-		.unwrap_or_else(|| "esmodule".to_string());
+		|> Or("esmodule".to_string()));
 
 	// One authority: start from the default and override only what a flag
 	// decides. Building the whole struct here meant a change to

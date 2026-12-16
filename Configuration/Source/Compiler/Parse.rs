@@ -34,6 +34,7 @@
 //! for - the classification itself lives in `Classify::SourceType`, which three
 //! paths share.
 
+use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_parser::{Parser, ParserReturn};
 
@@ -60,8 +61,7 @@ pub fn Compile(
 
 	let Return:ParserReturn = Parser::new(&Allocator, Text, Kind).parse();
 
-	let Errors:Vec<String> =
-		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();
+	let Errors:Vec<String> = T!(Texted_List(Return.diagnostics));
 
 	match Errors.is_empty() {
 		true => {},
@@ -73,11 +73,11 @@ pub fn Compile(
 
 	let mut Program = Return.program;
 
-	super::Transform::Fn(&Allocator, &mut Program, FilePath, Kind, Transform)
-		.map_err(|Each| anyhow::anyhow!("Transform errors: {:?}", Each))?;
+	T!(super::Transform::Fn(&Allocator, &mut Program, FilePath, Kind, Transform)
+		|> Try_Anyhow("Transform errors: {:?}"))?;
 
 	// `Program` is still borrowed from `Allocator`, which is still alive: that
 	// is the whole point of doing the three stages in one scope.
-	Generate::Fn(&Allocator, &Program, Kind, Output, Generator)
-		.map_err(|Cause| anyhow::anyhow!("Codegen error: {}", Cause))
+	T!(Generate::Fn(&Allocator, &Program, Kind, Output, Generator)
+		|> Try_Anyhow("Codegen error: {}"))
 }

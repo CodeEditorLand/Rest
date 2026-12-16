@@ -27,6 +27,7 @@
 
 use std::path::Path;
 
+use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Program;
 use oxc_semantic::SemanticBuilder;
@@ -187,8 +188,7 @@ pub fn Fn<'a>(
 		false => Ok(()),
 
 		true => {
-			let Errors:Vec<String> =
-				Built.diagnostics.iter().map(|Each| Each.to_string()).collect();
+			let Errors:Vec<String> = T!(Texted_List(Built.diagnostics));
 
 			Err(Errors)
 		},
