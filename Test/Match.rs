@@ -132,3 +132,24 @@ fn keybindings_collector_is_the_generic_matcher() {
 
 	assert_eq!(Rows[0].When, "editorFocus");
 }
+
+#[test]
+fn services_collector_is_the_generic_matcher() {
+	let Source = "const IFileService = createDecorator<IFileService>('fileService');";
+
+	let Allocator = Allocator::default();
+
+	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+
+	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
+
+	let (Rows, Names) = Library::Facts::Services::From(Source, &Parsed.program);
+
+	assert_eq!(Rows.len(), 1, "one service row");
+
+	assert_eq!(Rows[0].Id, "fileService");
+
+	assert_eq!(Rows[0].Symbol, "IFileService");
+
+	assert!(Names.contains("IFileService"), "referenced names survive");
+}

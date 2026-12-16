@@ -38,6 +38,8 @@ pub struct Hit {
 	/// The line of the call itself (the key may be an object property on
 	/// another line).
 	pub Call_Line:u32,
+	/// The binding identifier of a `VariableDeclarator` hit (empty for calls).
+	pub Symbol:String,
 }
 
 /// Run every declared kind over one parsed program.
@@ -354,6 +356,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 						Interface,
 						Props,
 						Call_Line:Line_Of(self.Text, It.span.start),
+						Symbol:String::new(),
 					});
 				}
 			}
@@ -393,17 +396,14 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 						self.Out.push(Hit {
 							Id,
-							Key:if Symbol.is_empty() {
-								Key
-							} else {
-								format!("{Key}#{Symbol}")
-							},
-							Line:Line_Of(self.Text, Call.span.start),
+							Key,
+							Line:Line_Of(self.Text, It.span.start),
 							Target:String::new(),
 							Service:String::new(),
 							Interface:String::new(),
 							Props:Vec::new(),
-							Call_Line:Line_Of(self.Text, Call.span.start),
+							Call_Line:Line_Of(self.Text, It.span.start),
+							Symbol,
 						});
 					}
 				}

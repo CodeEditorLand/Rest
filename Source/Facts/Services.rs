@@ -27,67 +27,64 @@
 //!   product's service surface.
 //! - A `createDecorator` call whose first argument is not a string literal: not
 //!   a declared service id.
+//!
+//! The pattern is the `Services` row in `Facts::Kinds::Defaults()`; the generic
+//! `Facts::Match` matcher does the walk, this module maps its hits and collects
+//! the referenced identifier names (the dependents measure).
 
 use std::collections::HashSet;
 
-use oxc_ast::ast::{
-	Argument,
-	BindingPattern,
-	Expression,
-	IdentifierReference,
-	VariableDeclarator,
-};
+use oxc_ast::ast::IdentifierReference;
 use oxc_ast_visit::{Visit, walk};
 
 /// Collect the service declarations and referenced identifier names from one
 /// parsed program.
-pub(crate) fn From<'a>(
+pub fn From<'a>(
 	Text:&'a str,
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> (Vec<Store::Service::Type>, HashSet<String>) {
-	let mut Collector =
-		Collector { Text, Services:Vec::new(), Names:HashSet::new() };
+	let mut Names = Names_Collector { Names:HashSet::new() };
 
-	Collector.visit_program(Program);
+	Names.visit_program(Program);
 
-	let Services = Collector
-		.Services
+	let Kinds = crate::Facts::Kinds::Defaults();
+
+	let Services = crate::Facts::Match::From(Text, Program, &Kinds)
 		.into_iter()
-		.map(|(Id, Symbol, Line)| {
-			Store::Service::Type {
-				Id,
+		.filter(|Hit| Hit.Id == "Services")
+		.map(|Hit| Store::Service::Type {
+			Id:Hit.Key,
 
-				Symbol,
+			Symbol:Hit.Symbol,
 
-				Module:String::new(),
+			Module:String::new(),
 
-				Line:Some(Line),
+			Line:Some(Hit.Line),
 
-				SourceSha256:None,
+			SourceSha256:None,
 
-				Side:String::new(),
+			Side:String::new(),
 
-				Dependents:0,
+			Dependents:0,
 
-				Resolution:Store::Service::Resolution {
-					Mechanism:String::from("createDecorator"),
+			Resolution:Store::Service::Resolution {
+				Mechanism:String::from("createDecorator"),
 
-					Module:String::from(
-						"vs/platform/instantiation/common/instantiation.ts",
-					),
+				Module:String::from(
+					"vs/platform/instantiation/common/instantiation.ts",
+				),
 
-					Key:String::from("Id"),
+				Key:String::from("Id"),
 
-					Evidence:String::from("createDecorator('...')"),
-				},
+				Evidence:String::from("createDecorator('...')"),
+			},
 
-				Derivation:String::from("oxc:createDecorator"),
-			}
+			Derivation:String::from("oxc:createDecorator"),
 		})
 		.collect();
 
-	(Services, Collector.Names)
+	(Services, Names.Names)
 }
 
 /// Which side a module belongs to, by VSCode's own directory convention.
@@ -107,53 +104,12 @@ pub(crate) fn Side_Of(Module:&str) -> String {
 	}
 }
 
-/// Collects `createDecorator('...')` bindings and referenced identifiers in one
-/// walk.
-struct Collector<'a> {
-	Text:&'a str,
-
-	Services:Vec<(String, String, u32)>,
-
+/// Collects the referenced identifier names in one walk.
+struct Names_Collector {
 	Names:HashSet<String>,
 }
 
-impl<'a> Visit<'a> for Collector<'a> {
-	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
-		if let Some(Expression::CallExpression(Call)) = &It.init {
-			if let Expression::Identifier(Callee) = &Call.callee {
-				if Callee.name == "createDecorator" {
-					if let Some(Argument::StringLiteral(First)) =
-						Call.arguments.first()
-					{
-						if let Some(Id) = First.value.as_str() {
-							let Symbol = match &It.id {
-								BindingPattern::BindingIdentifier(One) => {
-									One.name.to_string()
-								},
-
-								_ => String::new(),
-							};
-
-							let Start =
-								(It.span.start as usize).min(self.Text.len());
-
-							let Line = self.Text[..Start]
-								.bytes()
-								.filter(|Each| *Each == b'\n')
-								.count()
-								as u32
-								+ 1;
-
-							self.Services.push((Id.to_string(), Symbol, Line));
-						}
-					}
-				}
-			}
-		}
-
-		walk::walk_variable_declarator(self, It);
-	}
-
+impl<'a> Visit<'a> for Names_Collector {
 	fn visit_identifier_reference(&mut self, It:&IdentifierReference<'a>) {
 		self.Names.insert(It.name.to_string());
 
