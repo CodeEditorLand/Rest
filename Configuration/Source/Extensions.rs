@@ -257,13 +257,13 @@ fn Resolve(Value:&mut Value, NLS:&Map<String, Value>) {
 	}
 }
 
-/// Compile built-in extensions whose manifest entry is `out/…`.
+/// Compile built-in extensions whose manifest entry is `out/...`.
 ///
 /// ## What this is
 ///
 /// Eight of the twenty-one declared entry points are plain per-file `out/`
 /// targets, which this crate's compiler already produces for the editor. The
-/// other thirteen declare `dist/…`, which are esbuild bundles with their own
+/// other thirteen declare `dist/...`, which are esbuild bundles with their own
 /// externals; those are counted and left to a bundler rather than guessed at.
 ///
 /// ## Why it exists
