@@ -1,6 +1,7 @@
 //! The generic `Facts::Match` matcher against the hand collector it must agree
 //! with.
 
+use FactoryMacro::T;
 use Library::Facts::{Commands, Match};
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
@@ -124,12 +125,12 @@ fn menus_collector_is_the_generic_matcher() {
 	assert_eq!(Hits.len(), 1, "one menu hit");
 
 	let Prop = |Name:&str| {
-		Hits[0]
+		T!(Hits[0]
 			.Props
 			.iter()
 			.find(|(Each, _)| Each == Name)
 			.map(|(_, Value)| Value.clone())
-			.unwrap_or_default()
+			|> Default)
 	};
 
 	assert_eq!(Prop("command"), "my.command");
@@ -163,12 +164,12 @@ fn keybindings_collector_is_the_generic_matcher() {
 
 	assert_eq!(Hits[0].Key, "workbench.action.open");
 
-	let Primary = Hits[0]
+	let Primary = T!(Hits[0]
 		.Props
 		.iter()
 		.find(|(Name, _)| Name == "primary")
 		.map(|(_, Value)| Value.clone())
-		.unwrap_or_default();
+		|> Default);
 
 	assert!(Primary.contains("CtrlCmd"), "key text survives");
 }
