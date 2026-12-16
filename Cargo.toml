@@ -7,7 +7,7 @@ serde = { workspace = true, features = ["derive"] }
 toml = { workspace = true }
 
 [dependencies]
-FactoryMacro = { path = "../../Shared/Factory/Macro" }
+FactoryMacro = { workspace = true }
 
 anyhow = { workspace = true }
 walkdir = { workspace = true }
@@ -22,10 +22,10 @@ regex = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
-Store = { path = "../../Shared/Store" }
-StoreNotice = { path = "../../Shared/StoreNotice" }
+Store = { workspace = true }
+StoreNotice = { workspace = true }
 bbtree = { workspace = true }
-REPL = { path = "../../Shared/REPL", optional = true }
+REPL = { workspace = true, optional = true }
 
 oxc_allocator = { workspace = true }
 oxc_parser = { workspace = true }
@@ -47,7 +47,7 @@ Common = { workspace = true }
 [dev-dependencies]
 tempfile = { workspace = true }
 
-Facts = { path = "../../Shared/Facts" }
+Facts = { workspace = true }
 
 [features]
 default = []
@@ -69,7 +69,7 @@ autobins = false
 autoexamples = false
 autotests = true
 default-run = "Rest"
-description = "Rest ⛱️"
+description = "Rest ⛱️"
 edition = "2024"
 include = [
 	"Configuration/Source/**/*",
