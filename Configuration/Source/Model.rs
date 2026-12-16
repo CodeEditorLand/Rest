@@ -22,7 +22,6 @@
 
 use std::path::{Path, PathBuf};
 
-
 const Services_Plan:Store::Model::Plan = Store::Model::Plan {
 	Element:"Rest",
 
@@ -356,6 +355,8 @@ fn Values<Each:serde::Serialize>(
 	Rows:&[Each],
 ) -> Result<Vec<serde_json::Value>, String> {
 	Rows.iter()
-		.map(|One| (serde_json::to_value(One)).map_err(|Each| format!("{Each}")))
+		.map(|One| {
+			(serde_json::to_value(One)).map_err(|Each| format!("{Each}"))
+		})
 		.collect()
 }

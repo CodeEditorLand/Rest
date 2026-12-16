@@ -13,7 +13,9 @@
 /** A decorator applied to a class, a member, or a member's descriptor. */
 type Decorator =
 	| ((target: unknown) => unknown)
+
 	| ((target: unknown, key: string | symbol) => unknown)
+
 	| ((
 			target: unknown,
 
@@ -31,6 +33,7 @@ export default function _decorate(
 
 	desc?: PropertyDescriptor | null,
 ): unknown {
+
 	const Count = arguments.length;
 
 	let Result: unknown =
@@ -42,6 +45,7 @@ export default function _decorate(
 
 						key as string,
 					))
+
 				: desc;
 
 	if (typeof Reflect === "object" && typeof Reflect.decorate === "function") {

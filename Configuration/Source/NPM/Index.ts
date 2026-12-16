@@ -7,8 +7,11 @@
  */
 
 import { execFileSync } from "node:child_process";
+
 import { existsSync } from "node:fs";
+
 import { dirname, join } from "node:path";
+
 import { fileURLToPath } from "node:url";
 
 const Here = dirname(fileURLToPath(import.meta.url));
@@ -19,6 +22,7 @@ const Here = dirname(fileURLToPath(import.meta.url));
  * Compiled output lives in `Target/NPM`, so the package root is two levels up.
  */
 function Binary(): string {
+
 	const Name = process.platform === "win32" ? "Rest.exe" : "Rest";
 
 	return join(Here, "..", "..", "bin", Name);
@@ -32,6 +36,7 @@ function Binary(): string {
  * runs.
  */
 export function run(...Arguments: string[]): string {
+
 	const Path = Binary();
 
 	if (!existsSync(Path)) {
@@ -46,6 +51,7 @@ export function run(...Arguments: string[]): string {
 
 /** The version the binary reports, or `unknown` when it cannot be read. */
 export function getVersion(): string {
+
 	try {
 		return run("--version").match(/v?\d+\.\d+\.\d+/)?.[0] || "unknown";
 	} catch {

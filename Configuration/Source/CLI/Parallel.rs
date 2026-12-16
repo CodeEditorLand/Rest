@@ -26,7 +26,6 @@
 use futures::stream::StreamExt;
 use rayon::iter::{IntoParallelIterator, ParallelIterator};
 
-
 use crate::{
 	Build,
 	CLI::{Entry, Summary},
@@ -63,8 +62,11 @@ fn Machine() -> usize {
 
 /// Build every entry whose joined path matches the pattern, concurrently.
 pub async fn Fn(Entry:Entry::Struct) -> Result<(), String> {
-	let Glob = (globset::Glob::new(&Entry.Pattern)).map_err(|Problem| format!("invalid pattern `{}`: {}", Entry.Pattern, Problem))?
-	.compile_matcher();
+	let Glob = (globset::Glob::new(&Entry.Pattern))
+		.map_err(|Problem| {
+			format!("invalid pattern `{}`: {}", Entry.Pattern, Problem)
+		})?
+		.compile_matcher();
 
 	let Separator = Entry.Separator.to_string();
 

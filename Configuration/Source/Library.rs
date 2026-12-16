@@ -61,7 +61,6 @@ pub mod Extensions;
 
 pub mod Reach;
 
-
 pub mod Server;
 
 pub mod Apply;
@@ -86,7 +85,6 @@ pub mod Exclude;
 
 pub mod Facts;
 
-
 pub mod Flavor;
 
 pub mod Expose;
@@ -108,7 +106,6 @@ pub mod Classify {
 }
 
 pub mod Inject;
-
 
 pub mod Insert;
 
@@ -152,7 +149,6 @@ pub mod Inline {
 }
 
 pub mod Worker;
-
 
 // What Rest announces to the store, and how it asks. It needs nothing: the
 // pinned upstream source is an input, not an artefact some other Element
