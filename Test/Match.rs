@@ -32,3 +32,25 @@ fn generic_matcher_agrees_with_the_commands_collector() {
 
 	assert_eq!(Rows[0].Id, Generic[0].Key, "the matcher and the collector agree");
 }
+
+#[test]
+fn channels_collector_is_the_generic_matcher() {
+	let Source =
+		"server.registerChannel('mainThreadFiles', (ctx) => new FileChannel(ctx, IFileService));";
+
+	let Allocator = Allocator::default();
+
+	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+
+	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
+
+	let Rows = Library::Facts::Channels::From(Source, &Parsed.program);
+
+	assert_eq!(Rows.len(), 1, "one channel row");
+
+	assert_eq!(Rows[0].Id, "mainThreadFiles");
+
+	assert_eq!(Rows[0].Service, "IFileService", "service heuristic survives");
+
+	assert!(Rows[0].Target.contains("FileChannel"), "target text survives");
+}

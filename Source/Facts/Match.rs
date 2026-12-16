@@ -4,23 +4,30 @@
 //!
 //! Interprets `FactKind` patterns over an already-parsed OXC program: a node
 //! kind (`CallExpression` or `VariableDeclarator`), the callee or member name,
-//! and the argument position that carries the string literal key. One matcher
-//! serves every declared kind; adding a kind is a row, not a visitor.
+//! the callee form (`Any`, `Member`, `Bare`), and the argument position that
+//! carries the string literal key. One matcher serves every declared kind;
+//! adding a kind is a row, not a visitor. A call hit also carries the second
+//! argument's source text (`Target`) and the first service-shaped identifier in
+//! it (`Service`), so the channel collector is a row too.
 //!
 //! ## What it refuses
 //!
 //! - A kind with an unknown node or a non-numeric argument: no hits, never a
 //!   guess.
+//! - A callee form the declaration does not name: no hit.
 
-use oxc_ast::ast::{Argument, BindingPattern, Expression};
+use oxc_ast::ast::{Argument, BindingPattern, CallExpression, Expression};
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::GetSpan;
 
-/// One matched fact: the kind, the literal key and the line.
+/// One matched fact: the kind, the literal key, the line, and for calls the
+/// second argument text and the first service-shaped identifier in it.
 pub struct Hit {
 	pub Id:String,
 	pub Key:String,
 	pub Line:u32,
+	pub Target:String,
+	pub Service:String,
 }
 
 /// Run every declared kind over one parsed program.
@@ -44,11 +51,7 @@ fn Line_Of(Text:&str, Start:u32) -> u32 {
 	Text[..At].bytes().filter(|Each| *Each == b'\n').count() as u32 + 1
 }
 
-fn Arg_String<'a>(
-	Call:&oxc_ast::ast::CallExpression<'a>,
-
-	Index:usize,
-) -> Option<String> {
+fn Arg_String(Call:&CallExpression<'_>, Index:usize) -> Option<String> {
 	match Call.arguments.get(Index) {
 		Some(Argument::StringLiteral(One)) => One.value.as_str().map(str::to_string),
 
@@ -56,13 +59,80 @@ fn Arg_String<'a>(
 	}
 }
 
-fn Callee_Name<'a>(Callee:&Expression<'a>) -> Option<String> {
+fn Target_Of(Text:&str, Call:&CallExpression<'_>) -> String {
+	match Call.arguments.get(1) {
+		Some(Arg) => {
+			let Span = Arg.span();
+
+			let Start = (Span.start as usize).min(Text.len());
+
+			let End = (Span.end as usize).min(Text.len());
+
+			Text[Start..End]
+				.split_whitespace()
+				.collect::<Vec<_>>()
+				.join(" ")
+				.chars()
+				.take(160)
+				.collect()
+		},
+
+		None => String::new(),
+	}
+}
+
+/// The first identifier that looks like a service interface (`I[A-Z]...`) in
+/// the handler text, or empty.
+pub fn First_Service(Target:&str) -> String {
+	let Chars:Vec<char> = Target.chars().collect();
+
+	let mut I = 0;
+
+	while I < Chars.len() {
+		let C = Chars[I];
+
+		let Boundary =
+			I == 0 || !(Chars[I - 1].is_alphanumeric() || Chars[I - 1] == '_');
+
+		if C == 'I'
+			&& Boundary
+			&& I + 1 < Chars.len()
+			&& Chars[I + 1].is_ascii_uppercase()
+		{
+			let mut J = I + 1;
+
+			while J < Chars.len()
+				&& (Chars[J].is_alphanumeric() || Chars[J] == '_')
+			{
+				J += 1;
+			}
+
+			return Chars[I..J].iter().collect();
+		}
+
+		I += 1;
+	}
+
+	String::new()
+}
+
+fn Callee_Name(Callee:&Expression<'_>) -> Option<String> {
 	match Callee {
 		Expression::Identifier(One) => Some(One.name.to_string()),
 
 		Expression::StaticMemberExpression(One) => Some(One.property.name.to_string()),
 
 		_ => None,
+	}
+}
+
+fn Form_Ok(Form:&str, Callee:&Expression<'_>) -> bool {
+	match Form {
+		"Member" => matches!(Callee, Expression::StaticMemberExpression(_)),
+
+		"Bare" => matches!(Callee, Expression::Identifier(_)),
+
+		_ => true,
 	}
 }
 
@@ -73,43 +143,40 @@ struct Collector<'a> {
 }
 
 impl<'a> Collector<'a> {
-	fn Wants(&self, Node:&str, Callee:&str) -> bool {
-		self.Kinds.iter().any(|Each| {
-			Each.Node == Node && Each.Callee == Callee && Each.Claimed
+	fn Find(
+		&self,
+		Node:&str,
+		Callee:&str,
+		Form:&Expression<'_>,
+	) -> Option<&Store::FactKind::Type> {
+		self.Kinds.iter().find(|Each| {
+			Each.Claimed
+				&& Each.Node == Node
+				&& Each.Callee == Callee
+				&& Form_Ok(&Each.Form, Form)
 		})
-	}
-
-	fn Arg_Index(&self, Node:&str, Callee:&str) -> usize {
-		self.Kinds
-			.iter()
-			.find(|Each| Each.Node == Node && Each.Callee == Callee && Each.Claimed)
-			.and_then(|Each| Each.Arg.parse::<usize>().ok())
-			.unwrap_or(0)
 	}
 }
 
 impl<'a> Visit<'a> for Collector<'a> {
-	fn visit_call_expression(&mut self, It:&oxc_ast::ast::CallExpression<'a>) {
+	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if let Some(Callee) = Callee_Name(&It.callee) {
-			if self.Wants("CallExpression", &Callee) {
-				let Index = self.Arg_Index("CallExpression", &Callee);
+			if let Some(Kind) = self.Find("CallExpression", &Callee, &It.callee) {
+				let Index = Kind.Arg.parse::<usize>().unwrap_or(0);
+
+				let Id = Kind.Id.clone();
 
 				if let Some(Key) = Arg_String(It, Index) {
-					let Id = self
-						.Kinds
-						.iter()
-						.find(|Each| {
-							Each.Node == "CallExpression"
-								&& Each.Callee == Callee
-								&& Each.Claimed
-						})
-						.map(|Each| Each.Id.clone())
-						.unwrap_or_default();
+					let Target = Target_Of(self.Text, It);
+
+					let Service = First_Service(&Target);
 
 					self.Out.push(Hit {
 						Id,
 						Key,
 						Line:Line_Of(self.Text, It.span.start),
+						Target,
+						Service,
 					});
 				}
 			}
@@ -124,8 +191,12 @@ impl<'a> Visit<'a> for Collector<'a> {
 	) {
 		if let Some(Expression::CallExpression(Call)) = &It.init {
 			if let Some(Callee) = Callee_Name(&Call.callee) {
-				if self.Wants("VariableDeclarator", &Callee) {
-					let Index = self.Arg_Index("VariableDeclarator", &Callee);
+				if let Some(Kind) =
+					self.Find("VariableDeclarator", &Callee, &Call.callee)
+				{
+					let Index = Kind.Arg.parse::<usize>().unwrap_or(0);
+
+					let Id = Kind.Id.clone();
 
 					if let Some(Key) = Arg_String(Call, Index) {
 						let Symbol = match &It.id {
@@ -134,21 +205,16 @@ impl<'a> Visit<'a> for Collector<'a> {
 							_ => String::new(),
 						};
 
-						let Id = self
-							.Kinds
-							.iter()
-							.find(|Each| {
-								Each.Node == "VariableDeclarator"
-									&& Each.Callee == Callee
-									&& Each.Claimed
-							})
-							.map(|Each| Each.Id.clone())
-							.unwrap_or_default();
-
 						self.Out.push(Hit {
 							Id,
-							Key:if Symbol.is_empty() { Key } else { format!("{Key}#{Symbol}") },
+							Key:if Symbol.is_empty() {
+								Key
+							} else {
+								format!("{Key}#{Symbol}")
+							},
 							Line:Line_Of(self.Text, Call.span.start),
+							Target:String::new(),
+							Service:String::new(),
 						});
 					}
 				}

@@ -20,127 +20,38 @@
 //!   product.
 //! - A `registerChannel` call whose first argument is not a string literal: not
 //!   a declared channel id.
-
-use oxc_ast::ast::{Argument, CallExpression, Expression};
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::GetSpan;
+//!
+//! The pattern is the `Channels` row in `Store::FactKind::Defaults()`; the
+//! generic `Facts::Match` matcher does the walk, this module maps its hits to
+//! `Store::Channel` rows.
 
 /// Collect the registered channels from one parsed program.
-pub(crate) fn From<'a>(
+pub fn From<'a>(
 	Text:&'a str,
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Channel::Type> {
-	let mut Collector = Collector { Text, Out:Vec::new() };
+	let Kinds = Store::FactKind::Defaults();
 
-	Collector.visit_program(Program);
+	crate::Facts::Match::From(Text, Program, &Kinds)
+		.into_iter()
+		.filter(|Hit| Hit.Id == "Channels")
+		.map(|Hit| Store::Channel::Type {
+			Id:Hit.Key,
 
-	Collector.Out
-}
+			Target:Hit.Target,
 
-/// Collects `registerChannel('id', handler)` calls from anywhere in a module.
-struct Collector<'a> {
-	Text:&'a str,
+			Service:Hit.Service,
 
-	Out:Vec<Store::Channel::Type>,
-}
+			Module:String::new(),
 
-impl<'a> Visit<'a> for Collector<'a> {
-	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
-		if let Expression::StaticMemberExpression(Member) = &It.callee {
-			if Member.property.name == "registerChannel" {
-				if let Some(Argument::StringLiteral(First)) =
-					It.arguments.first()
-				{
-					if let Some(Id) = First.value.as_str() {
-						let Target = It
-							.arguments
-							.get(1)
-							.map(|Arg| {
-								let Span = Arg.span();
+			Line:Some(Hit.Line),
 
-								let Start =
-									(Span.start as usize).min(self.Text.len());
+			SourceSha256:None,
 
-								let End =
-									(Span.end as usize).min(self.Text.len());
+			Side:String::new(),
 
-								self.Text[Start..End]
-									.split_whitespace()
-									.collect::<Vec<_>>()
-									.join(" ")
-							})
-							.unwrap_or_default();
-
-						let Service = First_Service(&Target);
-
-						let Start =
-							(It.span.start as usize).min(self.Text.len());
-
-						let Line = self.Text[..Start]
-							.bytes()
-							.filter(|Each| *Each == b'\n')
-							.count() as u32
-							+ 1;
-
-						self.Out.push(Store::Channel::Type {
-							Id:Id.to_string(),
-
-							Target:Target.chars().take(160).collect(),
-
-							Service,
-
-							Module:String::new(),
-
-							Line:Some(Line),
-
-							SourceSha256:None,
-
-							Side:String::new(),
-
-							Derivation:String::from("oxc:registerChannel"),
-						});
-					}
-				}
-			}
-		}
-
-		walk::walk_call_expression(self, It);
-	}
-}
-
-/// The first identifier that looks like a service interface (`I[A-Z]...`) in
-/// the handler text, or empty. A heuristic over the evidence text - the text is
-/// stored, so a reader can re-check the guess.
-fn First_Service(Target:&str) -> String {
-	let Chars:Vec<char> = Target.chars().collect();
-
-	let mut I = 0;
-
-	while I < Chars.len() {
-		let C = Chars[I];
-
-		let Boundary =
-			I == 0 || !(Chars[I - 1].is_alphanumeric() || Chars[I - 1] == '_');
-
-		if C == 'I'
-			&& Boundary
-			&& I + 1 < Chars.len()
-			&& Chars[I + 1].is_ascii_uppercase()
-		{
-			let mut J = I + 1;
-
-			while J < Chars.len()
-				&& (Chars[J].is_alphanumeric() || Chars[J] == '_')
-			{
-				J += 1;
-			}
-
-			return Chars[I..J].iter().collect();
-		}
-
-		I += 1;
-	}
-
-	String::new()
+			Derivation:String::from("oxc:registerChannel"),
+		})
+		.collect()
 }
