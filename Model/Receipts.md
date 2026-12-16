@@ -3,7 +3,7 @@
 # Rest - Receipts
 
 revision: `working-tree`
-digest: `0c02963634aca61c7c51fbc329f7ff810796d3f06e00f822a283c1f5c4c43c0d`
+digest: `2da37c8170e7fb0a2951db8bf4fcc753ae34a6c5866194e39b7ec42eacf056d5`
 
 | Id | Rule | Revision | Output | Gate | Verdict |
 |---|---|---|---|---|---|
@@ -98,6 +98,7 @@ digest: `0c02963634aca61c7c51fbc329f7ff810796d3f06e00f822a283c1f5c4c43c0d`
 | `project:602df76ce881` | `store:project` | `working-tree` | `602df76ce8818d30be6c2bee1fb7a94f6a53a6f56e6660e87cc7bac7a22f9d0d` | cargo test -p Build | `projected` |
 | `project:62373479e488` | `store:project` | `working-tree` | `62373479e4883266bfcb7f4443b626bcc4ad839ef640a22e4a2e4bde3e7ec72c` | cargo test -p Build | `projected` |
 | `project:632e983ad225` | `store:project` | `working-tree` | `632e983ad22586321253375f0d6abac8d0c2f4da0caa9733dc651f0b24a1ec5a` | cargo test -p Build | `projected` |
+| `project:63b7c9c6c735` | `store:project` | `working-tree` | `63b7c9c6c73572c80088a3be7eb5426fbd2fd17121cb05aa680c73a3ae0a8386` | cargo test -p Build | `projected` |
 | `project:6837d57dc76e` | `store:project` | `working-tree` | `6837d57dc76ede7227752749ce360d64e613caac8eef51768502905ba70e5e94` | cargo test -p Build | `projected` |
 | `project:69f97439a009` | `store:project` | `working-tree` | `69f97439a009160fde68915ba47612a1104f0c7022923d59b5d4859bb42d0846` | cargo test -p Build | `projected` |
 | `project:6e1435dbe095` | `store:project` | `working-tree` | `6e1435dbe095ed92bed1ead0b8449f49fa9e164cb6d680d8571e0835b7f20a4b` | cargo test -p Build | `projected` |
@@ -126,6 +127,7 @@ digest: `0c02963634aca61c7c51fbc329f7ff810796d3f06e00f822a283c1f5c4c43c0d`
 | `working-tree:d4f5c50bc5ea` | `rest:model:emit` | `working-tree` | `d4f5c50bc5eab6589e3c7ee8c1ccdc555a58cdafa9177ed31f41ea136503c6b6` | `Rest/Test/Model` | `projected` |
 | `working-tree:f3dff984566a` | `rest:model:emit` | `working-tree` | `f3dff984566a2e2827923abbe2ede941c8d43d5616dc10bfe31e8f5af2670003` | `Rest/Test/Model` | `projected` |
 | `project:1a7b34b81b51` | `store:project` | `working-tree` | `1a7b34b81b511246aa67eeac5539bd1b05f3c74d5d7a419b946f5569e8534327` | cargo test -p Build | `projected` |
+| `project:1ed127f37923` | `store:project` | `working-tree` | `1ed127f379233cdb2d83944aac6f6bd32c08f57ec9b764a3d1d89b162ae8403b` | cargo test -p Build | `projected` |
 | `project:5254081e406e` | `store:project` | `working-tree` | `5254081e406ee078d1cecf15fbe526f9f82e8b6fef4631cb7bd2100dbb187c3c` | cargo test -p Build | `projected` |
 | `project:e6a04eab33db` | `store:project` | `working-tree` | `e6a04eab33dbe0efcd9aa2364b75afff480073dfff7d9bbd4b270f7ee256eb1e` | cargo test -p Build | `projected` |
 | `project:e9bb8969c127` | `store:project` | `working-tree` | `e9bb8969c12772cbb8aeea5ca196067423ca7194df5b9899bb1928ae02f047b9` | cargo test -p Build | `projected` |
@@ -163,6 +165,7 @@ digest: `0c02963634aca61c7c51fbc329f7ff810796d3f06e00f822a283c1f5c4c43c0d`
 | `project:4230231c411f` | `store:project` | `working-tree` | `4230231c411ffe5728b26ad66e63dced29b67c965064b03f25469f9aae216b2d` | cargo test -p Build | `projected` |
 | `project:467a60387fe9` | `store:project` | `working-tree` | `467a60387fe9bc5afd45addec6c50bcac04b8aa7b8c4f863c82f3884189fd9f3` | cargo test -p Build | `projected` |
 | `project:472d914ebde1` | `store:project` | `working-tree` | `472d914ebde16041a75f914d3fb355b804b30498929c5a887f624ecaa3434550` | cargo test -p Build | `projected` |
+| `project:4964f299d464` | `store:project` | `working-tree` | `4964f299d464ba08aa142200ddc2cc8476c20386a56b9bcfc8afe1bb58e4eb52` | cargo test -p Build | `projected` |
 | `project:535302190b0a` | `store:project` | `working-tree` | `535302190b0a66bcdb755563165be5795b9f5867aebcd063bddc7a4e8632b145` | cargo test -p Build | `projected` |
 | `project:592a442c5932` | `store:project` | `working-tree` | `592a442c593271b3c55756610f7a1548212bdbdf7802b09b867454af661f016a` | cargo test -p Build | `projected` |
 | `project:5957588d2b6e` | `store:project` | `working-tree` | `5957588d2b6e8d08420682cee3d27cd8be76ca2fc520cb888c2c41a826ee9b92` | cargo test -p Build | `projected` |
