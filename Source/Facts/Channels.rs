@@ -21,7 +21,7 @@
 //! - A `registerChannel` call whose first argument is not a string literal: not
 //!   a declared channel id.
 //!
-//! The pattern is the `Channels` row in `Store::FactKind::Defaults()`; the
+//! The pattern is the `Channels` row in `crate::Facts::Kinds::Defaults()`; the
 //! generic `Facts::Match` matcher does the walk, this module maps its hits to
 //! `Store::Channel` rows.
 
@@ -31,7 +31,7 @@ pub fn From<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Channel::Type> {
-	let Kinds = Store::FactKind::Defaults();
+	let Kinds = crate::Facts::Kinds::Defaults();
 
 	crate::Facts::Match::From(Text, Program, &Kinds)
 		.into_iter()

@@ -19,7 +19,7 @@
 //! - A file that does not parse: counted as skipped by the Scan, never guessed
 //!   at.
 //!
-//! The pattern is the `ExtensionPoints` row in `Store::FactKind::Defaults()`
+//! The pattern is the `ExtensionPoints` row in `crate::Facts::Kinds::Defaults()`
 //! (`Arg: 0.extensionPoint`); the generic `Facts::Match` matcher extracts the
 //! property.
 
@@ -29,7 +29,7 @@ pub fn From<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::ExtensionPoint::Type> {
-	let Kinds = Store::FactKind::Defaults();
+	let Kinds = crate::Facts::Kinds::Defaults();
 
 	crate::Facts::Match::From(Text, Program, &Kinds)
 		.into_iter()

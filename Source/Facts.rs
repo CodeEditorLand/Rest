@@ -61,3 +61,6 @@ pub mod Mine;
 
 /// One generic matcher over the declared `FactKind` patterns.
 pub mod Match;
+
+/// The fact families declared as patterns over the source AST.
+pub mod Kinds;

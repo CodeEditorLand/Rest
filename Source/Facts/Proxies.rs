@@ -19,7 +19,7 @@
 //!   at.
 //! - A proxy without a string-literal name: not a declared proxy id.
 //!
-//! The pattern is the `Proxies` row in `Store::FactKind::Defaults()`; the
+//! The pattern is the `Proxies` row in `crate::Facts::Kinds::Defaults()`; the
 //! generic `Facts::Match` matcher does the walk and the type-argument text.
 
 /// Collect the proxy identifiers from one parsed program.
@@ -28,7 +28,7 @@ pub fn From<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Proxy::Type> {
-	let Kinds = Store::FactKind::Defaults();
+	let Kinds = crate::Facts::Kinds::Defaults();
 
 	crate::Facts::Match::From(Text, Program, &Kinds)
 		.into_iter()

@@ -15,7 +15,7 @@ fn generic_matcher_agrees_with_the_commands_collector() {
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
-	let Kinds = Store::FactKind::Defaults();
+	let Kinds = Library::Facts::Kinds::Defaults();
 
 	let Hits = Match::From(Source, &Parsed.program, &Kinds);
 
