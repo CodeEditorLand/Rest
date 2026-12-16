@@ -3,7 +3,7 @@
 # Rest - Receipts
 
 revision: `working-tree`
-digest: `958bf477b1bdb419c887a9a8f7ffd3a5fc8927e64bc483aed03f32b5fbca8d15`
+digest: `117626608172a3293c4886c70eff7573553b2edd3b125c35cb3b154f46132be1`
 
 | Id | Rule | Revision | Output | Gate | Verdict |
 |---|---|---|---|---|---|
@@ -101,6 +101,7 @@ digest: `958bf477b1bdb419c887a9a8f7ffd3a5fc8927e64bc483aed03f32b5fbca8d15`
 | `project:5ab5ee5a5d51` | `store:project` | `working-tree` | `5ab5ee5a5d51fcc798f86c28c455e5292e4d495df3ab24bb3a977d6c67277574` | cargo test -p Build | `projected` |
 | `project:5fa3ef3b6d81` | `store:project` | `working-tree` | `5fa3ef3b6d817fbd7b905759e011a79b5b9673883860615a282b9bebb703c1a1` | cargo test -p Build | `projected` |
 | `project:602df76ce881` | `store:project` | `working-tree` | `602df76ce8818d30be6c2bee1fb7a94f6a53a6f56e6660e87cc7bac7a22f9d0d` | cargo test -p Build | `projected` |
+| `project:614efab60f43` | `store:project` | `working-tree` | `614efab60f43fac0450837d368bf5ecdf898322c61be13d333c51031bbc7926f` | cargo test -p Build | `projected` |
 | `project:62373479e488` | `store:project` | `working-tree` | `62373479e4883266bfcb7f4443b626bcc4ad839ef640a22e4a2e4bde3e7ec72c` | cargo test -p Build | `projected` |
 | `project:632e983ad225` | `store:project` | `working-tree` | `632e983ad22586321253375f0d6abac8d0c2f4da0caa9733dc651f0b24a1ec5a` | cargo test -p Build | `projected` |
 | `project:63b7c9c6c735` | `store:project` | `working-tree` | `63b7c9c6c73572c80088a3be7eb5426fbd2fd17121cb05aa680c73a3ae0a8386` | cargo test -p Build | `projected` |
