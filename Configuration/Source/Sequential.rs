@@ -105,7 +105,7 @@ pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
 	let Return =
 		Parser::new(&Allocator, Text, SourceType::unambiguous()).parse();
 
-	let Errors:Vec<String> = T!(Texted_List(Return.diagnostics));
+	let Errors:Vec<String> = R!(Texted_List(Return.diagnostics));
 
 	match Errors.is_empty() {
 		true => {},

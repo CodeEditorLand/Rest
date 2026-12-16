@@ -187,7 +187,7 @@ pub fn Fn<'a>(
 		false => Ok(()),
 
 		true => {
-			let Errors:Vec<String> = T!(Texted_List(Built.diagnostics));
+			let Errors:Vec<String> = R!(Texted_List(Built.diagnostics));
 
 			Err(Errors)
 		},

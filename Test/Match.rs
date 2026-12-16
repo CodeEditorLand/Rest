@@ -127,7 +127,7 @@ fn menus_collector_is_the_generic_matcher() {
 	assert_eq!(Hits.len(), 1, "one menu hit");
 
 	let Prop = |Name:&str| {
-		T!(Hits[0]
+		R!(Hits[0]
 			.Props
 			.iter()
 			.find(|(Each, _)| Each == Name)
@@ -166,7 +166,7 @@ fn keybindings_collector_is_the_generic_matcher() {
 
 	assert_eq!(Hits[0].Key, "workbench.action.open");
 
-	let Primary = T!(Hits[0]
+	let Primary = R!(Hits[0]
 		.Props
 		.iter()
 		.find(|(Name, _)| Name == "primary")

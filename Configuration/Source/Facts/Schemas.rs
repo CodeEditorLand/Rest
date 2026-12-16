@@ -207,7 +207,7 @@ impl<'a> Collector<'a> {
 	}
 
 	fn Class(&mut self, It:&Class<'a>) {
-		let Name = T!(It
+		let Name = R!(It
 			.id
 			.as_ref()
 			.map(|Each| Each.name.to_string())

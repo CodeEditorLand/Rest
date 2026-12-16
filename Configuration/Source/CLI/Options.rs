@@ -45,7 +45,7 @@ impl Struct {
 	/// Read the walk options from the parsed surface.
 	pub fn Fn(Matches:&ArgMatches) -> Self {
 		Self {
-			Exclude:T!(Matches
+			Exclude:R!(Matches
 				.get_one::<String>("Exclude")
 				.map(|Each| {
 					Each.split(',')
@@ -57,12 +57,12 @@ impl Struct {
 
 			Parallel:Matches.get_flag("Parallel"),
 
-			Pattern:T!(Matches
+			Pattern:R!(Matches
 				.get_one::<String>("Pattern")
 				.cloned()
 				|> Or(".ts".to_string())),
 
-			Root:T!(Matches
+			Root:R!(Matches
 				.get_one::<String>("Root")
 				.cloned()
 				|> Or(".".to_string())),

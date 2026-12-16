@@ -131,7 +131,7 @@ fn Scan(Base:&Path) -> Vec<Found> {
 	Directories
 		.par_iter()
 		.filter_map(|Directory:&PathBuf| -> Option<Found> {
-			let Entry = match T!(Name(Directory)) {
+			let Entry = match R!(Name(Directory)) {
 				Some(Each) if !Each.starts_with('.') => Each.to_string(),
 
 				_ => return None,
@@ -153,7 +153,7 @@ fn Scan(Base:&Path) -> Vec<Found> {
 			// `package.nls.json` holds the strings a manifest refers to as
 			// `%key%`. Resolved here rather than at read time by the consumer,
 			// so every consumer gets the same text.
-			let NLS = T!(std::fs::read_to_string(Directory.join("package.nls.json"))
+			let NLS = R!(std::fs::read_to_string(Directory.join("package.nls.json"))
 					.ok()
 					.and_then(|Each| serde_json::from_str::<Value>(&Each).ok())
 					.map(|Each| Messages(&Each))
@@ -206,7 +206,7 @@ fn Messages(Source:&Value) -> Map<String, Value> {
 				Value::String(Each) => Some(Each.clone()),
 
 				Value::Object(Each) => {
-					T!(Each |> Key("message") |> Texted |> Map(|Each| Each.to_string()))
+					R!(Each |> Key("message") |> Texted |> Map(|Each| Each.to_string()))
 				},
 
 				_ => None,

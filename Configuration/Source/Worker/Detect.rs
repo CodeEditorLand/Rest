@@ -68,7 +68,7 @@ pub fn Fn(
 
 /// Whether a file name matches a worker convention.
 fn Named(Path:&Path) -> bool {
-	let Name = T!(Path |> Name |> Or(""));
+	let Name = R!(Path |> Name |> Or(""));
 
 	let Conventions = [
 		".worker.ts",
@@ -131,7 +131,7 @@ fn Marker(Path:&Path) -> bool {
 
 /// The facts one worker file carries.
 fn Describe(Path:&Path, Config:&Configuration::Worker::Struct) -> Info::Struct {
-	let Name = T!(Path |> Name |> Or(""));
+	let Name = R!(Path |> Name |> Or(""));
 
 	let Shared = Name.contains("SharedWorker") || Name.contains("shared");
 

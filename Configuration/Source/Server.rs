@@ -48,7 +48,7 @@ use crate::{Artifact, Compiler, Configuration, Extensions, Layout};
 /// The set and its refusal live in `Flavor`, so a comparison against a spelling
 /// is no longer how a caller asks what it is building.
 pub fn Product() -> crate::Flavor::Enum {
-	crate::Flavor::Enum::Parse(&T!(std::env::var("Product") |> Default))
+	crate::Flavor::Enum::Parse(&R!(std::env::var("Product") |> Default))
 }
 
 /// The fragments the compile skips.
@@ -113,7 +113,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let Options = Configuration::Compile::Struct::Fn(
 		vec![vec![Join!(Paths.Dependency, Paths.Source)]],
-		T!(Texted_List(Exclude)),
+		R!(Texted_List(Exclude)),
 		Join!(Paths.Target, Paths.Out),
 	);
 
@@ -349,7 +349,7 @@ fn Dependencies(
 			if let Some(Version) = Declared.get(&Name) {
 				Referenced.insert(
 					Name,
-					T!(Version.as_str() |> Map(|Each| Each.to_string()) |> Default),
+					R!(Version.as_str() |> Map(|Each| Each.to_string()) |> Default),
 				);
 			}
 		}

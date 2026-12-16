@@ -139,7 +139,7 @@ mod Test {
 
 			Options:crate::Configuration::Compile::Struct,
 		) -> Result<(), Failure::Enum> {
-			let File = T!(Options
+			let File = R!(Options
 				.Entry
 				.first()
 				.and_then(|Each| Each.first())

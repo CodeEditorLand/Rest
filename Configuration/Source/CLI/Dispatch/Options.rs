@@ -30,12 +30,12 @@ use crate::Configuration;
 /// constructor means a flag cannot be honoured by one verb and dropped by the
 /// other.
 pub(crate) fn Fn(Matches:&ArgMatches) -> Configuration::Compiler::Struct {
-	let Target = T!(Matches
+	let Target = R!(Matches
 		.get_one::<String>("Target")
 		.cloned()
 		|> Or("esnext".to_string()));
 
-	let Module = T!(Matches
+	let Module = R!(Matches
 		.get_one::<String>("Module")
 		.cloned()
 		|> Or("esmodule".to_string()));

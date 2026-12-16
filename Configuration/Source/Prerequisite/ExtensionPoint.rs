@@ -313,7 +313,7 @@ fn Literal(Object:&ast::ObjectExpression<'_>) -> Option<String> {
 fn Argument(Value:&ast::Argument<'_>) -> String {
 	match Value {
 		ast::Argument::StringLiteral(Text) => {
-			T!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
+			R!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
 		},
 
 		// `ChatPromptFilesContribution.chatAgents` - the enum's member name is

@@ -59,12 +59,12 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 	if Matches.subcommand_matches("facts").is_some() {
 		// A facts-only pass: one OXC walk over the pinned source, writing the
 		// state-family and event tables - no tree rebuild.
-		let Store = T!(std::env::var("LAND_STORE")
+		let Store = R!(std::env::var("LAND_STORE")
 			|> Or(String::from("../../Target/Knowledge.redb")));
 
 		let mut Kinds = crate::Facts::Kinds::Defaults();
 
-		for Row in T!(Store::FactKind::Read(std::path::Path::new(&Store))
+		for Row in R!(Store::FactKind::Read(std::path::Path::new(&Store))
 			|> Default)
 		{
 			if Row.Claimed && !Kinds.iter().any(|Each| Each.Id == Row.Id) {
@@ -166,7 +166,7 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 
 		// Keep the claims a review already made: re-mining refreshes the counts
 		// and the sample but never unclaims a motif.
-		let Existing = T!(Store::Mined::Read(std::path::Path::new(&Store))
+		let Existing = R!(Store::Mined::Read(std::path::Path::new(&Store))
 			|> Default);
 
 		let mut Mined = Outcome.Mined;
@@ -242,7 +242,7 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 			});
 
 			// The variant this build produced; empty means "any" to a consumer.
-			let Variant = T!(std::env::var("Product") |> Default);
+			let Variant = R!(std::env::var("Product") |> Default);
 
 			// The address the build actually wrote to, from the layout that
 			// wrote it. A repo-relative guess resolved against this process's
@@ -541,7 +541,7 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 				Configuration::Compile::Struct {
 					Entry:vec![vec![Input]],
 
-					Exclude:T!(Compile
+					Exclude:R!(Compile
 						.get_one::<String>("Exclude")
 						.map(|Each| {
 							Each.split(',')
