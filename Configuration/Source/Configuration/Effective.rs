@@ -33,7 +33,6 @@
 
 use std::path::Path;
 
-use FactoryMacro::T;
 
 /// Where a value came from.
 #[derive(Debug, Clone, PartialEq, Eq)]

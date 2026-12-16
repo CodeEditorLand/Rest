@@ -26,7 +26,6 @@
 //! loader has one, and replacing several would silently rewrite unrelated
 //! resolutions of the same shape.
 
-use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{Argument, Expression, NewExpression};
 use oxc_ast_visit::{Visit, walk::walk_new_expression};

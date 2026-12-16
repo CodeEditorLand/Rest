@@ -32,7 +32,6 @@ use std::{
 	sync::Arc,
 };
 
-use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_ast::ast;
 use oxc_ast_visit::{Visit, walk};

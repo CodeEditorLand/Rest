@@ -17,7 +17,6 @@
 //! - A default that is not the surface's default: the fallbacks here match the
 //!   clap defaults, so a missing flag means the same thing in both places.
 
-use FactoryMacro::T;
 use clap::ArgMatches;
 
 use crate::Configuration;

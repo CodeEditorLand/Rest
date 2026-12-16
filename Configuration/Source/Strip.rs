@@ -27,7 +27,6 @@
 //! `Patch::Fn`, so the replacement never re-reads its own output. `SourceMap`
 //! is line-based because a comment is not a node.
 
-use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Statement;
 use oxc_parser::Parser;

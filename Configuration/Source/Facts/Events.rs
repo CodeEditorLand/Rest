@@ -19,7 +19,6 @@
 //! - A file that does not parse: counted as skipped by the Scan, never guessed
 //!   at.
 
-use FactoryMacro::T;
 use oxc_ast::ast::{
 	Class,
 	MethodDefinition,

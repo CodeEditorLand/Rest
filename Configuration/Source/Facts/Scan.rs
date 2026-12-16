@@ -23,7 +23,6 @@ use std::{
 	path::Path,
 };
 
-use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use rayon::prelude::*;

@@ -26,7 +26,6 @@
 //! in their original order, so the bytes of every declaration are preserved
 //! exactly.
 
-use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Statement;
 use oxc_parser::Parser;

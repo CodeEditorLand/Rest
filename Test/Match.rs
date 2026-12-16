@@ -1,7 +1,8 @@
 //! The generic `Facts::Match` matcher against the hand collector it must agree
 //! with.
 
-use FactoryMacro::T;
+#[macro_use]
+extern crate FactoryMacro;
 use Library::Facts::{Commands, Match};
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;

@@ -28,7 +28,6 @@
 //! registration is found wherever it sits - object literal, call argument or
 //! module top level. Only the default argument's span is replaced.
 
-use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
 	Argument,

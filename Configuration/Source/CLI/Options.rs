@@ -20,7 +20,6 @@
 //! - A borrowed value: every field is owned, so the options outlive the
 //!   matches.
 
-use FactoryMacro::T;
 use clap::ArgMatches;
 
 /// The walk options: what to exclude, where to start, and what to match.

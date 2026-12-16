@@ -27,7 +27,6 @@
 
 use std::path::Path;
 
-use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Program;
 use oxc_semantic::SemanticBuilder;

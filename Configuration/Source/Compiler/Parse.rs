@@ -34,7 +34,6 @@
 //! for - the classification itself lives in `Classify::SourceType`, which three
 //! paths share.
 
-use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_parser::{Parser, ParserReturn};
 

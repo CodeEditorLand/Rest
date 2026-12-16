@@ -21,7 +21,6 @@
 //! - A member whose type text is conditional/infer/any: recorded as a hole, not
 //!   as a concrete type.
 
-use FactoryMacro::T;
 use oxc_ast::ast::{
 	Class,
 	Declaration,

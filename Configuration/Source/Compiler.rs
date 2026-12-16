@@ -29,7 +29,6 @@ use std::{
 	time::Instant,
 };
 
-use FactoryMacro::T;
 
 use crate::Configuration;
 

@@ -26,7 +26,6 @@
 //! enclosing `this`, so a reference inside one is still the class's. Only
 //! `Function` nodes introduce a new receiver.
 
-use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{ClassElement, Expression, Statement};
 use oxc_ast_visit::{Visit, walk::walk_expression};

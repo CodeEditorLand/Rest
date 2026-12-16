@@ -35,7 +35,6 @@
 
 use std::collections::BTreeSet;
 
-use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
 	Declaration,

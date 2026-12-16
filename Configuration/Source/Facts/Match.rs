@@ -16,7 +16,6 @@
 //!   guess.
 //! - A callee form the declaration does not name: no hit.
 
-use FactoryMacro::T;
 use oxc_ast::ast::{
 	Argument,
 	BindingPattern,

@@ -29,7 +29,6 @@
 
 use std::path::{Path, PathBuf};
 
-use FactoryMacro::T;
 
 use super::Substitute;
 use crate::Substitute::Type;

@@ -24,7 +24,6 @@
 
 use std::path::{Path, PathBuf};
 
-use FactoryMacro::T;
 use rayon::prelude::*;
 use walkdir::WalkDir;
 

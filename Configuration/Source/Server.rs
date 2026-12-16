@@ -34,7 +34,6 @@
 //! `Server` declares the operation and its two relations, the compile and the
 //! placement.
 
-use FactoryMacro::T;
 use lightningcss::{
 	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
 	values::url::Url as CssUrl,

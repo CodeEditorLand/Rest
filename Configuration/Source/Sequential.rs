@@ -26,7 +26,6 @@
 //! list, not copied from a hand-written file. The re-export names the entry the
 //! barrel exposed, which the caller states rather than this module guessing.
 
-use FactoryMacro::T;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Statement;
 use oxc_parser::Parser;
