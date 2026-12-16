@@ -237,8 +237,8 @@ name = "Match"
 path = "Test/Match.rs"
 
 [[test]]
-name = "Environment"
-path = "Test/Environment.rs"
+name = "Static"
+path = "Test/Static.rs"
 
 [[test]]
 name = "Facts"
