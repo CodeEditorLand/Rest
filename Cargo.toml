@@ -59,6 +59,9 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 name = "Library"
 path = "Configuration/Source/Library.rs"
 
+[lints]
+workspace = true
+
 [package]
 build = "Configuration/Build.rs"
 autobenches = false
