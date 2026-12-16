@@ -112,6 +112,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 /// kinds plus any promoted from the store.
 pub fn With(
 	Paths:&Layout::Struct,
+
 	Kinds:&[Store::FactKind::Type],
 ) -> anyhow::Result<Outcome> {
 	let Root = Path::new(Paths.Dependency).join(Paths.Source);
