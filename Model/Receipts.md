@@ -3,7 +3,7 @@
 # Rest - Receipts
 
 revision: `working-tree`
-digest: `b8d31032c6a9564434663cf3df4f016fcafa6865e734765e8e3e72bdb10d8378`
+digest: `8093bf22b0018d58052bc0293309eee851b2345d27593c42c5e2db1b5ff51b05`
 
 | Id | Rule | Revision | Output | Gate | Verdict |
 |---|---|---|---|---|---|
@@ -74,6 +74,7 @@ digest: `b8d31032c6a9564434663cf3df4f016fcafa6865e734765e8e3e72bdb10d8378`
 | `project:c6c32aabf532` | `store:project` | `working-tree` | `c6c32aabf532797d05805cb3356c6b4b045c4aad1f2fa8aba7f92277e417167b` | cargo test -p Build | `projected` |
 | `project:c6d3e8600862` | `store:project` | `working-tree` | `c6d3e8600862a0ca892a7b051100314dec43bb3ad9c8f7e2fa48c34183866824` | cargo test -p Build | `projected` |
 | `project:d0a097048570` | `store:project` | `working-tree` | `d0a097048570ba304cf0e00908002473f81be07137303f3e92bf0f4b8eb129ab` | cargo test -p Build | `projected` |
+| `project:d3e3d0466345` | `store:project` | `working-tree` | `d3e3d046634508e194e61183c16c98a2a812ce9774c9e7dd2769f9c4d9455862` | cargo test -p Build | `projected` |
 | `project:d7df21767afa` | `store:project` | `working-tree` | `d7df21767afaccca1863b81021c48eabea5cabe4e489afa22d5ea0c65354946c` | cargo test -p Build | `projected` |
 | `project:d92d16efa1f7` | `store:project` | `working-tree` | `d92d16efa1f7605e6f030cc53d5d429b83802c21decb78f34385d0c02aec8cf9` | cargo test -p Build | `projected` |
 | `project:dd2088e5db74` | `store:project` | `working-tree` | `dd2088e5db74d2253af1a45ed832e9b3f86f78a871b70923476eaf275f48a1a6` | cargo test -p Build | `projected` |
@@ -87,6 +88,7 @@ digest: `b8d31032c6a9564434663cf3df4f016fcafa6865e734765e8e3e72bdb10d8378`
 | `project:1defd847aeaf` | `store:project` | `working-tree` | `1defd847aeafbe6c793cf841eba86f400019c3ae7459ce66d8d1b6317b9aab94` | cargo test -p Build | `projected` |
 | `project:34c62c0bc7dc` | `store:project` | `working-tree` | `34c62c0bc7dc888550466c0edfeb12027e45af17b0f53d34129fc28fd2a52136` | cargo test -p Build | `projected` |
 | `project:3b1de7afb9c7` | `store:project` | `working-tree` | `3b1de7afb9c7cf4c699e1e942b039cce87e435115751ac62326b70f098eec175` | cargo test -p Build | `projected` |
+| `project:3f1cc41e1be1` | `store:project` | `working-tree` | `3f1cc41e1be19cbdbce0f99915b81c6d7eec5663cda37b7607b80344170b3e70` | cargo test -p Build | `projected` |
 | `project:588a688db8ee` | `store:project` | `working-tree` | `588a688db8eea66c5659b1fccf8da2a50bc1e5c0eeed4dd336a0243d2e6d8e2e` | cargo test -p Build | `projected` |
 | `project:5ab5ee5a5d51` | `store:project` | `working-tree` | `5ab5ee5a5d51fcc798f86c28c455e5292e4d495df3ab24bb3a977d6c67277574` | cargo test -p Build | `projected` |
 | `project:602df76ce881` | `store:project` | `working-tree` | `602df76ce8818d30be6c2bee1fb7a94f6a53a6f56e6660e87cc7bac7a22f9d0d` | cargo test -p Build | `projected` |
@@ -206,6 +208,7 @@ digest: `b8d31032c6a9564434663cf3df4f016fcafa6865e734765e8e3e72bdb10d8378`
 | `project:d8a86f7b60f2` | `store:project` | `working-tree` | `d8a86f7b60f26d2e47a82e3ab591c0c241ee8ed69734eafce5dbddffd3e91682` | cargo test -p Build | `projected` |
 | `project:dcde5ce9a6ef` | `store:project` | `working-tree` | `dcde5ce9a6ef40241bfa13d20bce5382f2ea6ea9bb5b5ff737ecf54f7849596a` | cargo test -p Build | `projected` |
 | `project:de1f85f3083d` | `store:project` | `working-tree` | `de1f85f3083d6b7eb2e90e8d138ba5a365ec94cdcee044ab638454ca610475e6` | cargo test -p Build | `projected` |
+| `project:e246ef8b5396` | `store:project` | `working-tree` | `e246ef8b5396a257b17be92747a4c090ff2a28afec3731078c7e5423c2475a1d` | cargo test -p Build | `projected` |
 | `project:ed01db69f565` | `store:project` | `working-tree` | `ed01db69f565231c42d24d46cd7566e303b311cac24a4fe91060ee229aeaf698` | cargo test -p Build | `projected` |
 | `project:ed15034b92a7` | `store:project` | `working-tree` | `ed15034b92a7b7674710421643c32d47c6649d319b477cc191db6f2c99e9ea10` | cargo test -p Build | `projected` |
 | `project:ee1b6d3e9ee7` | `store:project` | `working-tree` | `ee1b6d3e9ee7dc0db76aa4b60455118210d80c1725e8597e4e7697dda8166125` | cargo test -p Build | `projected` |
