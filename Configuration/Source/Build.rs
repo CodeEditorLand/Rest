@@ -19,7 +19,7 @@
 //! - A second build path: the `compile` verb goes through `Compiler::Run::Fn`,
 //!   which is the OXC pipeline.
 
-use dashmap::DashMap;
+use bbtree::BBTreeMap;
 
 /// Build one entry and return the result map.
 ///
@@ -27,6 +27,6 @@ use dashmap::DashMap;
 /// `Compiler::Struct::Compile`.
 pub async fn Fn(
 	_Entry:&str,
-) -> Result<DashMap<u64, (String, String)>, Box<dyn std::error::Error>> {
-	Ok(DashMap::new())
+) -> Result<BBTreeMap<u64, (String, String)>, Box<dyn std::error::Error>> {
+	Ok(BBTreeMap::new())
 }
