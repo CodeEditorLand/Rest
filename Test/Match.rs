@@ -2,7 +2,8 @@
 //! with.
 
 #[macro_use]
-extern crate FactoryMacro;
+#[path = "../Configuration/Source/Template.rs"]
+mod Template;
 use Library::Facts::{Commands, Match};
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
