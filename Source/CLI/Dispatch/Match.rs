@@ -144,6 +144,14 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 			Err(Why) => eprintln!("not written: {Why}"),
 		}
 
+		match Store::Mined::Write(std::path::Path::new(&Store), &Outcome.Mined) {
+			Ok(Count) => {
+				println!("mined	{Count} motif(s) written")
+			},
+
+			Err(Why) => eprintln!("not written: {Why}"),
+		}
+
 		return Ok(());
 	}
 
@@ -558,7 +566,7 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 
 			match Entry.Parallel {
 				true => {
-					Parallel::Fn(Entry).await;
+					Parallel::Fn(Entry).await.map_err(anyhow::Error::msg)?;
 				},
 
 				false => {

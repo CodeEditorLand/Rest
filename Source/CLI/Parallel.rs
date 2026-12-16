@@ -61,9 +61,9 @@ fn Machine() -> usize {
 }
 
 /// Build every entry whose joined path matches the pattern, concurrently.
-pub async fn Fn(Entry:Entry::Struct) {
+pub async fn Fn(Entry:Entry::Struct) -> Result<(), String> {
 	let Glob = globset::Glob::new(&Entry.Pattern)
-		.expect("Invalid pattern")
+		.map_err(|Each| format!("invalid pattern `{}`: {Each}", Entry.Pattern))?
 		.compile_matcher();
 
 	let Separator = Entry.Separator.to_string();
@@ -108,4 +108,6 @@ pub async fn Fn(Entry:Entry::Struct) {
 		.await;
 
 	Summary::Fn(Output);
+
+	Ok(())
 }

@@ -233,5 +233,9 @@ name = "Model"
 path = "Test/Model.rs"
 
 [[test]]
+name = "Match"
+path = "Test/Match.rs"
+
+[[test]]
 name = "Facts"
 path = "Test/Facts.rs"

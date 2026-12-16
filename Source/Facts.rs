@@ -55,3 +55,9 @@ pub mod Events;
 pub mod Menus;
 
 pub mod ExtensionPoints;
+
+/// Unclaimed AST motifs counted in the same pass.
+pub mod Mine;
+
+/// One generic matcher over the declared `FactKind` patterns.
+pub mod Match;

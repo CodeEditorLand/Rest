@@ -53,6 +53,8 @@ pub struct Outcome {
 
 	pub Events:Vec<Store::Event::Type>,
 
+	pub Mined:Vec<Store::Mined::Type>,
+
 	pub Scanned:usize,
 
 	pub Skipped:usize,
@@ -82,6 +84,10 @@ struct Partial {
 	StateFamilies:Vec<Store::StateFamily::Type>,
 
 	Events:Vec<Store::Event::Type>,
+
+	Mined:Vec<crate::Facts::Mine::Hit>,
+
+	Module:String,
 
 	References:Vec<(String, String)>,
 
@@ -134,6 +140,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 		.par_iter()
 		.map(|(Path, Relative):&(std::path::PathBuf, String)| {
 			let mut Out = Partial::default();
+
+			Out.Module = Relative.clone();
 
 			let Text = match std::fs::read_to_string(Path) {
 				Ok(Each) => Each,
@@ -274,6 +282,9 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 				Out.Events.push(One);
 			}
 
+			Out.Mined
+				.extend(crate::Facts::Mine::From(&Text, &Parsed.program));
+
 			Out
 		})
 		.collect();
@@ -302,6 +313,11 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 
 	let mut References:HashMap<String, HashSet<String>> = HashMap::new();
 
+	let mut Mined_Counts:std::collections::BTreeMap<
+		String,
+		(u64, std::collections::BTreeSet<String>, String),
+	> = std::collections::BTreeMap::new();
+
 	let mut Scanned = 0usize;
 
 	let mut Skipped = 0usize;
@@ -328,6 +344,20 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 		StateFamilies.extend(Each.StateFamilies);
 
 		Events.extend(Each.Events);
+
+		for Hit in Each.Mined {
+			let Entry = Mined_Counts.entry(Hit.Motif).or_insert_with(|| {
+				(
+					0,
+					std::collections::BTreeSet::new(),
+					format!("{}:{}", Each.Module, Hit.Line),
+				)
+			});
+
+			Entry.0 += 1;
+
+			Entry.1.insert(Each.Module.clone());
+		}
 
 		for (Name, Relative) in Each.References {
 			References.entry(Name).or_default().insert(Relative);
@@ -369,6 +399,21 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 
 	let Events = Store::Reduce::By_Key(Events, |A| A.Key());
 
+	let mut Mined:Vec<Store::Mined::Type> = Mined_Counts
+		.into_iter()
+		.map(|(Motif, (Count, Modules, Sample))| Store::Mined::Type {
+			Motif,
+			Count,
+			Modules:Modules.len() as u64,
+			Sample,
+			Claimed:false,
+		})
+		.collect();
+
+	Mined.sort_by(|A, B| B.Count.cmp(&A.Count).then_with(|| A.Motif.cmp(&B.Motif)));
+
+	Mined.truncate(200);
+
 	Ok(Outcome {
 		Services,
 
@@ -391,6 +436,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
 		StateFamilies,
 
 		Events,
+
+		Mined,
 
 		Scanned,
 

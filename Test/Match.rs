@@ -1,0 +1,34 @@
+//! The generic `Facts::Match` matcher against the hand collector it must agree with.
+
+use Library::Facts::{Commands, Match};
+use oxc_allocator::Allocator;
+use oxc_parser::Parser;
+use oxc_span::SourceType;
+
+#[test]
+fn generic_matcher_agrees_with_the_commands_collector() {
+	let Source = "registerCommand('workbench.action.foo', () => {});";
+
+	let Allocator = Allocator::default();
+
+	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+
+	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
+
+	let Kinds = Store::FactKind::Defaults();
+
+	let Hits = Match::From(Source, &Parsed.program, &Kinds);
+
+	let Generic:Vec<_> =
+		Hits.iter().filter(|Each| Each.Id == "Commands").collect();
+
+	assert_eq!(Generic.len(), 1, "one command hit");
+
+	assert_eq!(Generic[0].Key, "workbench.action.foo");
+
+	let Rows = Commands::From(Source, &Parsed.program);
+
+	assert_eq!(Rows.len(), 1, "one command row");
+
+	assert_eq!(Rows[0].Id, Generic[0].Key, "the matcher and the collector agree");
+}
