@@ -54,6 +54,12 @@ const Noise:&[&str] = &[
 	"contains", "openEditor", "stringify", "object", "executeCommand", "closest",
 	"request", "setProperty", "getProperty", "query", "insert", "insertBefore",
 	"dispose", "onDidChange", "onDidDispose",
+	"create", "createHash", "createQuickPick", "createTerminal", "createKey",
+	"createModel", "createById", "createSession", "createCommandUri",
+	"createFileSystemProviderError", "createElement", "createTextNode",
+	"createDocumentFragment", "createEvent", "createRange", "createComment",
+	"createTreeWalker", "createNodeIterator", "createTouch", "createTouchList",
+	"createExpression", "createNSResolver",
 ];
 
 /// Whether a callee name is noise (too short, a builtin, a common member or a
