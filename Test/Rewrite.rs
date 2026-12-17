@@ -52,7 +52,7 @@ fn BaseUrlIsRewritten() {
 		Rewrite::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			panic!("expected a rewrite, got {:?}", Other);
+			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 
@@ -73,7 +73,7 @@ fn SecondRunIsAlreadyPresent() {
 		Rewrite::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			panic!("expected a rewrite, got {:?}", Other);
+			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 
@@ -131,7 +131,7 @@ fn WorkerEntryBecomesAnAbsoluteUrl() {
 		Rewrite::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			panic!("expected a rewrite, got {:?}", Other);
+			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 
@@ -163,7 +163,7 @@ fn SecondWorkerRunIsAlreadyPresent() {
 		Rewrite::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			panic!("expected a rewrite, got {:?}", Other);
+			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 
@@ -184,7 +184,7 @@ fn StylesheetChainFollowsTheJoin() {
 		Rewrite::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			panic!("expected a rewrite, got {:?}", Other);
+			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 
@@ -211,7 +211,7 @@ fn IconThemeChainFollowsItsJoin() {
 		},
 
 		Other => {
-			panic!("expected a rewrite, got {:?}", Other);
+			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	}
 }
@@ -240,7 +240,7 @@ fn OutputFolderRejectionIsCaught() {
 		},
 
 		Other => {
-			panic!("expected a rewrite, got {:?}", Other);
+			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	}
 }
@@ -251,7 +251,7 @@ fn OutputFolderSecondRunIsAlreadyPresent() {
 		Rewrite::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			panic!("expected a rewrite, got {:?}", Other);
+			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 
