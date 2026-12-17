@@ -1,0 +1,213 @@
+//! # Facts::Scan::Merge: the per-file results folded into one outcome
+//!
+//! ## What this is
+//!
+//! Folds the per-file `Partial` list into the pass's `Outcome` in walk order:
+//! concatenates each family, sums the coverage, computes every service's
+//! dependents from the collected references, keys each family
+//! (`Store::Reduce::By_Key`) and aggregates the mined motifs (count, module
+//! count, one sample, claimed flag, sorted by count then motif).
+//!
+//! ## Why it exists
+//!
+//! The parallel collect finishes in any order; the record lists must not. The
+//! fold is the one place order is restored and derived values (dependents,
+//! keys, motif counts) are computed.
+//!
+//! ## What it refuses
+//!
+//! - A record list ordered by completion time: `Parts` arrives in walk order
+//!   and is folded sequentially.
+//! - A motif dropped for being rare: every motif is kept - the store is the
+//!   catalogue of the whole source, not a top-200 sample; the review frontier
+//!   ranks by declaration shape.
+//! - A claimed motif unclaimed by the pass: a motif named by a declared
+//!   `FactKind`'s callee list is marked `Claimed`.
+
+use std::collections::{HashMap, HashSet};
+
+use bbtree::unsync::BBTreeMap;
+
+use super::{Outcome, Partial};
+
+/// Fold the per-file results into the pass's outcome.
+pub fn Fn(
+	Parts:Vec<Partial::Struct>,
+
+	Kinds:&[Store::FactKind::Type],
+) -> Outcome {
+	let mut Services:Vec<Store::Service::Type> = Vec::new();
+
+	let mut Channels:Vec<Store::Channel::Type> = Vec::new();
+
+	let mut Schemas:Vec<Store::Schema::Type> = Vec::new();
+
+	let mut Proxies:Vec<Store::Proxy::Type> = Vec::new();
+
+	let mut Conditions:Vec<Store::Condition::Type> = Vec::new();
+
+	let mut Commands:Vec<Store::Command::Type> = Vec::new();
+
+	let mut Keybindings:Vec<Store::Keybinding::Type> = Vec::new();
+
+	let mut ExtensionPoints:Vec<Store::ExtensionPoint::Type> = Vec::new();
+
+	let mut Menus:Vec<Store::Menu::Type> = Vec::new();
+
+	let mut StateFamilies:Vec<Store::StateFamily::Type> = Vec::new();
+
+	let mut Events:Vec<Store::Event::Type> = Vec::new();
+
+	let mut References:HashMap<String, HashSet<String>> = HashMap::new();
+
+	let mut Mined_Counts:BBTreeMap<
+		String,
+		(u64, std::collections::BTreeSet<String>, String),
+	> = BBTreeMap::new();
+
+	let mut Matched:BBTreeMap<String, usize> = BBTreeMap::new();
+
+	let mut Scanned = 0usize;
+
+	let mut Skipped = 0usize;
+
+	for Each in Parts {
+		for (Id, Count) in Each.Matched {
+			*Matched.entry(Id).or_insert(0) += Count;
+		}
+
+		Services.extend(Each.Services);
+
+		Channels.extend(Each.Channels);
+
+		Schemas.extend(Each.Schemas);
+
+		Proxies.extend(Each.Proxies);
+
+		Conditions.extend(Each.Conditions);
+
+		Commands.extend(Each.Commands);
+
+		Keybindings.extend(Each.Keybindings);
+
+		ExtensionPoints.extend(Each.ExtensionPoints);
+
+		Menus.extend(Each.Menus);
+
+		StateFamilies.extend(Each.StateFamilies);
+
+		Events.extend(Each.Events);
+
+		for Hit in Each.Mined {
+			let Entry = Mined_Counts.entry(Hit.Motif).or_insert_with(|| {
+				(
+					0,
+					std::collections::BTreeSet::new(),
+					format!("{}:{}", Each.Module, Hit.Line),
+				)
+			});
+
+			Entry.0 += 1;
+
+			Entry.1.insert(Each.Module.clone());
+		}
+
+		for (Name, Relative) in Each.References {
+			References.entry(Name).or_default().insert(Relative);
+		}
+
+		Scanned += Each.Scanned;
+
+		Skipped += Each.Skipped;
+	}
+
+	for One in &mut Services {
+		One.Dependents =
+			Store::Reduce::Referrers(&References, &One.Symbol, &One.Module);
+	}
+
+	let Services =
+		Store::Reduce::By_Key(Services, |A| (A.Id.clone(), A.Module.clone()));
+
+	let Channels =
+		Store::Reduce::By_Key(Channels, |A| (A.Id.clone(), A.Module.clone()));
+
+	let Schemas = Store::Reduce::By_Key(Schemas, |A| A.Id.clone());
+
+	let Proxies =
+		Store::Reduce::By_Key(Proxies, |A| (A.Id.clone(), A.Module.clone()));
+
+	let Conditions = Store::Reduce::By_Key(Conditions, |A| A.Key());
+
+	let Commands =
+		Store::Reduce::By_Key(Commands, |A| (A.Id.clone(), A.Module.clone()));
+
+	let Keybindings = Store::Reduce::By_Key(Keybindings, |A| A.Key());
+
+	let ExtensionPoints = Store::Reduce::By_Key(ExtensionPoints, |A| A.Key());
+
+	let Menus = Store::Reduce::By_Key(Menus, |A| A.Key());
+
+	let StateFamilies = Store::Reduce::By_Key(StateFamilies, |A| A.Key());
+
+	let Events = Store::Reduce::By_Key(Events, |A| A.Key());
+
+	let mut Mined:Vec<Store::Mined::Type> = Mined_Counts
+		.into_iter()
+		.map(|(Motif, (Count, Modules, Sample))| {
+			let Claimed = Kinds.iter().any(|Each| {
+				Each.Callee.split(',').any(|Name| Name.trim() == Motif.as_str())
+			});
+
+			Store::Mined::Type {
+				Motif,
+
+				Count,
+
+				Modules:Modules.len() as u64,
+
+				Sample,
+
+				Claimed,
+			}
+		})
+		.collect();
+
+	// Every motif is kept: the store is the catalogue of the whole source, not
+	// a top-200 sample. The review frontier ranks by declaration shape.
+	Mined.sort_by(|A, B| {
+		B.Count.cmp(&A.Count).then_with(|| A.Motif.cmp(&B.Motif))
+	});
+
+	Outcome {
+		Services,
+
+		Channels,
+
+		Schemas,
+
+		Proxies,
+
+		Conditions,
+
+		Commands,
+
+		Keybindings,
+
+		ExtensionPoints,
+
+		Menus,
+
+		StateFamilies,
+
+		Events,
+
+		Mined,
+
+		Matched:Matched.into_iter().collect(),
+
+		Scanned,
+
+		Skipped,
+	}
+}

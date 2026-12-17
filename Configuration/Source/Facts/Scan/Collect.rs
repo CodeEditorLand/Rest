@@ -1,0 +1,228 @@
+//! # Facts::Scan::Collect: one file, read once, every collector fed
+//!
+//! ## What this is
+//!
+//! Reads one candidate file, digests it once, parses it once with OXC, and
+//! runs every collector over the same AST: services, channels, schemas,
+//! proxies, conditions, commands, the generic `FactKind` matcher (keybindings,
+//! extension points, menus), state families, events and mined motifs.
+//!
+//! ## Why it exists
+//!
+//! Each fact used to have its own walk, read, hash and parse of all 8,823
+//! files. One function per file is where that is made true: the parse happens
+//! here and nowhere else in the scan.
+//!
+//! ## What it refuses
+//!
+//! - A file that does not parse: counted as skipped (`Skipped = 1`), never
+//!   guessed at.
+//! - A read failure counted as scanned: `Scanned` stays 0 when the read fails.
+//! - A record without provenance: every row carries its `Module`, the file's
+//!   `SourceSha256` and its `Side`.
+
+use std::path::Path;
+
+use oxc_allocator::Allocator;
+use oxc_parser::Parser;
+
+use super::Partial;
+
+/// Collect every fact one file contributes.
+pub fn Fn(
+	Path:&Path,
+
+	Relative:&str,
+
+	Kinds:&[Store::FactKind::Type],
+) -> Partial::Struct {
+	let mut Out = Partial::Struct::default();
+
+	Out.Module = Relative.to_string();
+
+	let Text = match std::fs::read_to_string(Path) {
+		Ok(Each) => Each,
+
+		Err(_) => {
+			Out.Skipped = 1;
+
+			return Out;
+		},
+	};
+
+	let SHA = Store::Model::Digest_Of(&Text);
+
+	let Allocator = Allocator::default();
+
+	let Kind = crate::Classify::SourceType::Fn(&Path.to_string_lossy());
+
+	let Parsed = Parser::new(&Allocator, &Text, Kind).parse();
+
+	if !Parsed.diagnostics.is_empty() {
+		Out.Skipped = 1;
+
+		return Out;
+	}
+
+	Out.Scanned = 1;
+
+	let Side = crate::Facts::Services::Side_Of(Relative);
+
+	let (Found, Names) = crate::Facts::Services::From(&Text, &Parsed.program);
+
+	for mut One in Found {
+		One.Module = Relative.to_string();
+
+		One.SourceSha256 = Some(SHA.clone());
+
+		One.Side = Side.clone();
+
+		Out.Services.push(One);
+	}
+
+	for Name in Names {
+		Out.References.push((Name, Relative.to_string()));
+	}
+
+	for mut One in crate::Facts::Channels::From(&Text, &Parsed.program) {
+		One.Module = Relative.to_string();
+
+		One.SourceSha256 = Some(SHA.clone());
+
+		One.Side = Side.clone();
+
+		Out.Channels.push(One);
+	}
+
+	for mut One in crate::Facts::Schemas::From(&Text, &Parsed.program) {
+		One.Id = format!("{}#{}", Relative, One.Name);
+
+		One.Module = Relative.to_string();
+
+		One.SourceSha256 = Some(SHA.clone());
+
+		One.Side = Side.clone();
+
+		Out.Schemas.push(One);
+	}
+
+	for mut One in crate::Facts::Proxies::From(&Text, &Parsed.program) {
+		One.Module = Relative.to_string();
+
+		One.SourceSha256 = Some(SHA.clone());
+
+		One.Side = Side.clone();
+
+		Out.Proxies.push(One);
+	}
+
+	for mut One in crate::Facts::Conditions::From(&Text, &Parsed.program) {
+		One.Module = Relative.to_string();
+
+		One.SourceSha256 = Some(SHA.clone());
+
+		One.Side = Side.clone();
+
+		Out.Conditions.push(One);
+	}
+
+	for mut One in crate::Facts::Commands::From(&Text, &Parsed.program) {
+		One.Module = Relative.to_string();
+
+		One.SourceSha256 = Some(SHA.clone());
+
+		One.Side = Side.clone();
+
+		Out.Commands.push(One);
+	}
+
+	// Keybindings, extension points and menus are rows of `FactKind`,
+	// interpreted by the one generic matcher: no bespoke visitor per family.
+	for Hit in crate::Facts::Match::From(&Text, &Parsed.program, Kinds) {
+		*Out.Matched.entry(Hit.Id.clone()).or_insert(0) += 1;
+
+		let Prop = |Name:&str| {
+			R!(Hit.Props
+				.iter()
+				.find(|(Key, _)| Key == Name)
+				.map(|(_, Text)| Text.clone())
+				|> Default)
+		};
+
+		match Hit.Id.as_str() {
+			"Keybindings" => {
+				let mut Key = Prop("primary");
+
+				if Key.is_empty() {
+					Key = Prop("keybinding");
+				}
+
+				if Key.is_empty() {
+					Key = Prop("secondary");
+				}
+
+				if Hit.Key.is_empty() || Key.is_empty() {
+					continue;
+				}
+
+				Out.Keybindings.push(Store::Keybinding::Type {
+					Command:Hit.Key.clone(),
+
+					Key,
+
+					When:Prop("when"),
+
+					Platform:Prop("platform"),
+
+					Module:Relative.to_string(),
+
+					Line:Some(Hit.Call_Line),
+				});
+			},
+
+			"ExtensionPoints" => {
+				Out.ExtensionPoints.push(Store::ExtensionPoint::Type {
+					Id:Hit.Key.clone(),
+
+					Owner:Relative.to_string(),
+
+					Module:Relative.to_string(),
+
+					Line:Some(Hit.Line),
+				});
+			},
+
+			"Menus" => {
+				Out.Menus.push(Store::Menu::Type {
+					Command:Hit.Key.clone(),
+
+					Group:Prop("group"),
+
+					When:Prop("when"),
+
+					Module:Relative.to_string(),
+
+					Line:Some(Hit.Call_Line),
+				});
+			},
+
+			_ => {},
+		}
+	}
+
+	for mut One in crate::Facts::StateFamilies::From(&Text, &Parsed.program) {
+		One.Module = Relative.to_string();
+
+		Out.StateFamilies.push(One);
+	}
+
+	for mut One in crate::Facts::Events::From(&Text, &Parsed.program) {
+		One.Module = Relative.to_string();
+
+		Out.Events.push(One);
+	}
+
+	Out.Mined.extend(crate::Facts::Mine::From(&Text, &Parsed.program));
+
+	Out
+}
