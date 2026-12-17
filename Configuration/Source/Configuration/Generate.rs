@@ -9,13 +9,15 @@
 //!
 //! The generator's options are the only ones a caller could reasonably
 //! want per build, and deriving them from the compiler options keeps the
-//! mapping in one place. The map fields are present so the generator can
-//! answer with a map as soon as the pipeline carries one.
+//! mapping in one place. Every field is copied from the compiler options:
+//! a hardcoded `false` here is what made `SourceMap` and `Comments`
+//! unreachable from a flag.
 //!
 //! ## What it refuses
 //!
-//! - A second minification switch: `Minify` is copied from the compiler
-//!   options, never read from the environment.
+//! - A hardcoded default: `Minify`, `SourceMap` and `Comments` are copied
+//!   from the compiler options, never read from the environment and never
+//!   fixed here.
 //! - A map without a name: `SourceMapName` is the file the map is written
 //!   beside, and an empty name means the default.
 //! - A comment mode derived from the target: `Comments` is explicit.
@@ -58,11 +60,11 @@ impl Struct {
 		Self {
 			Minify:Config.Minify,
 
-			SourceMap:false,
+			SourceMap:Config.SourceMap,
 
 			SourceMapName:String::new(),
 
-			Comments:false,
+			Comments:Config.Comments,
 		}
 	}
 }
