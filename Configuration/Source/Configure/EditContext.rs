@@ -1,0 +1,216 @@
+//! # Configure::EditContext: flip a registered boolean option's default by name
+//!
+//! ## What this is
+//!
+//! Finds a `new EditorBooleanOption(<id>, '<name>', <default>, ...)`
+//! construction and replaces its default argument with `false`, prepending a
+//! marker. The option is selected by its **name string**, not by the numeric id
+//! and not by a line of source text.
+//!
+//! ## Why it exists
+//!
+//! The transform this replaces flipped `editor.editContext`'s default by
+//! matching the emitted text around the registration. The name is the stable
+//! part of that registration; the id, the formatting and the surrounding
+//! arguments are not. Selecting on the name means an upstream id renumbering is
+//! not a silent miss, and a registration that has moved is reported as absent
+//! rather than left unpatched.
+//!
+//! ## What it refuses
+//!
+//! - A registration whose name is absent: `None`, so the caller can report it.
+//! - A default that is already `false`: `None`, because the mutation is done.
+//! - A non-boolean default: refused rather than overwritten, because the shape
+//!   is not the one this operation understands.
+//! - A parse with errors: the diagnostics are returned.
+//!
+//! Implementation detail: the visitor collects every `NewExpression`, so the
+//! registration is found wherever it sits - object literal, call argument or
+//! module top level. Only the default argument's span is replaced.
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::{Argument, Expression, NewExpression};
+use oxc_ast_visit::{Visit, walk::walk_new_expression};
+use oxc_parser::Parser;
+
+use crate::Patch;
+
+/// The marker the rewritten module carries.
+pub const Marker:&str = "/* __LAND_FORCE_TEXTAREA_INPUT__ */";
+
+/// The option this operation knows how to flip.
+pub const Property:&str = "editContext";
+
+/// One replacement of a boolean default.
+struct Edit {
+	Start:usize,
+
+	End:usize,
+
+	Expected:String,
+}
+
+/// Collects the default argument of the named option registration.
+struct Collector<'a> {
+	Text:&'a str,
+
+	Property:&'a str,
+
+	Found:Vec<Edit>,
+}
+
+impl<'a, 'ast> Visit<'ast> for Collector<'a> {
+	fn visit_new_expression(&mut self, Node:&NewExpression<'ast>) {
+		let Named = match &Node.callee {
+			Expression::Identifier(Each) => Each.name == "EditorBooleanOption",
+
+			_ => false,
+		};
+
+		match Named {
+			true => self.Argument(Node),
+
+			false => {},
+		}
+
+		walk_new_expression(self, Node);
+	}
+}
+
+impl<'a> Collector<'a> {
+	/// Record the default argument when the option name matches.
+	fn Argument(&mut self, Node:&NewExpression) {
+		let Arguments = &Node.arguments;
+
+		let Name = match Arguments.get(1) {
+			Some(Argument::StringLiteral(Each)) => Each.value.as_str(),
+
+			_ => None,
+		};
+
+		match Name {
+			Some(Each) => {
+				match Each == self.Property {
+					true => {},
+
+					false => {
+						return;
+					},
+				}
+			},
+
+			None => {
+				return;
+			},
+		}
+
+		let Default = match Arguments.get(2) {
+			Some(Each) => Each,
+
+			None => {
+				return;
+			},
+		};
+
+		let Span = Default.span();
+
+		let Start = Span.start as usize;
+
+		let End = Span.end as usize;
+
+		let Expected = match self.Text.get(Start..End) {
+			Some(Each) => Each.to_string(),
+
+			None => {
+				return;
+			},
+		};
+
+		self.Found.push(Edit { Start, End, Expected });
+	}
+}
+
+/// Flip the option's default, or report that there is nothing to flip.
+pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
+	Flip(Text, Property).map_err(|Each| {
+		Each.into_iter()
+			.map(|Message| format!("{}: {}", FilePath, Message))
+			.collect()
+	})
+}
+
+/// Flip the default of one named property.
+pub fn Flip(
+	Text:&str,
+
+	Property:&'static str,
+) -> Result<Option<String>, Vec<String>> {
+	match Text.contains(Marker) {
+		true => {
+			return Ok(None);
+		},
+
+		false => {},
+	}
+
+	let Allocator = Allocator::default();
+
+	// `Flip` patches a TypeScript configuration by construction and is given no
+	// path, so `ts()` is a fact about its input rather than an assumption - the
+	// same answer the other path-less call sites give.
+	let Return =
+		Parser::new(&Allocator, Text, oxc_span::SourceType::ts()).parse();
+
+	let Errors:Vec<String> = R!(Texted_List(Return.diagnostics));
+
+	match Errors.is_empty() {
+		true => {},
+
+		false => {
+			return Err(Errors);
+		},
+	}
+
+	let mut Collector = Collector { Text, Property, Found:Vec::new() };
+
+	Collector.visit_program(&Return.program);
+
+	let Edit = match Collector.Found.first() {
+		Some(Each) => Each,
+
+		None => {
+			return Ok(None);
+		},
+	};
+
+	match Edit.Expected.as_str() {
+		"true" => {},
+
+		"false" => {
+			return Ok(None);
+		},
+
+		_ => {
+			return Err(vec![format!(
+				"{}: the default is `{}`, not a boolean literal",
+				Property, Edit.Expected
+			)]);
+		},
+	}
+
+	let Edits = vec![Patch::Edit {
+		Start:Edit.Start,
+
+		End:Edit.End,
+
+		Expected:Edit.Expected.clone(),
+
+		Replacement:"false".to_string(),
+	}];
+
+	match Patch::Fn(Text, &Edits) {
+		Ok(Each) => Ok(Some(format!("{}\n{}", Marker, Each))),
+
+		Err(Cause) => Err(vec![format!("{:?}", Cause)]),
+	}
+}

@@ -3,10 +3,10 @@
 //! ## What this is
 //!
 //! A copy candidate is a destination and an ordered list of sources; the
-//! first source that exists is realised at the destination. Recursive
-//! candidates copy a tree and skip entries whose destination already matches
-//! the source by size and time. A `data:text/javascript,` source is an inline
-//! body, written instead of read.
+//! first source that exists is realised at the destination. `Inline` writes a
+//! `data:text/javascript,` body instead of reading a file; `Copy` copies one
+//! file or one tree (skipping entries whose destination already matches by
+//! size and time); `Realise` turns a chosen candidate into an outcome.
 //!
 //! ## Why it exists
 //!
@@ -28,13 +28,21 @@
 //! differing destination is left untouched and reported as `Conflict`.
 //! Freshness by size and time is a fast path, not proof of content identity;
 //! the artifact graph replaces it when digests are available.
+//!
+//! ## Schema index
+//!
+//! `Artifact` declares the candidate model and `Fn`, and five children:
+//! `Inline`, `Copy`, `Realise`, `Place`, `Server`.
 
-use std::path::Path;
-
-use rayon::prelude::*;
 use serde::Deserialize;
 
+pub mod Copy;
+
+pub mod Inline;
+
 pub mod Place;
+
+pub mod Realise;
 
 pub mod Server;
 
@@ -85,67 +93,12 @@ pub enum Outcome {
 	Refused(String),
 }
 
-/// What one copy step did.
-#[derive(Debug, Clone, PartialEq, Eq)]
-enum Step {
-	Published,
-
-	Unchanged,
-
-	Conflict,
-
-	Refused(String),
-}
-
-/// Whether a destination needs the copy: absent, a different size, or older.
-///
-/// Directories always need it, so a walk descends into them.
-pub fn NeedsCopy(Source:&Path, Destination:&Path) -> bool {
-	let SourceStat = match std::fs::metadata(Source) {
-		Ok(Each) => Each,
-
-		Err(_) => {
-			return true;
-		},
-	};
-
-	match SourceStat.is_dir() {
-		true => {
-			return true;
-		},
-
-		false => {},
-	}
-
-	let DestinationStat = match std::fs::metadata(Destination) {
-		Ok(Each) => Each,
-
-		Err(_) => {
-			return true;
-		},
-	};
-
-	match DestinationStat.len() != SourceStat.len() {
-		true => {
-			return true;
-		},
-
-		false => {},
-	}
-
-	match (DestinationStat.modified(), SourceStat.modified()) {
-		(Ok(Destination), Ok(Source)) => Destination < Source,
-
-		_ => true,
-	}
-}
-
 /// Realise the first candidate whose source exists.
 pub fn Fn(Candidates:&[Candidate]) -> Outcome {
 	for Each in Candidates {
 		match Each.From.starts_with(DataPrefix) {
 			true => {
-				return Inline(Each);
+				return Inline::Fn(Each);
 			},
 
 			false => {},
@@ -167,216 +120,8 @@ pub fn Fn(Candidates:&[Candidate]) -> Outcome {
 			},
 		}
 
-		return Realise(Each);
+		return Realise::Fn(Each);
 	}
 
 	Outcome::Missing
-}
-
-/// Write an inline body to the destination.
-fn Inline(Each:&Candidate) -> Outcome {
-	let Body = &Each.From[DataPrefix.len()..];
-
-	let Destination = Path::new(&Each.To);
-
-	match std::fs::read_to_string(Destination) {
-		Ok(Current) => {
-			match Current == Body {
-				true => {
-					return Outcome::Unchanged(Each.clone());
-				},
-
-				false => {},
-			}
-		},
-
-		Err(Cause) => {
-			match Cause.kind() == std::io::ErrorKind::NotFound {
-				true => {},
-
-				false => {
-					return Outcome::Refused(Cause.to_string());
-				},
-			}
-		},
-	}
-
-	let Result = Destination
-		.parent()
-		.map(|Parent| std::fs::create_dir_all(Parent))
-		.unwrap_or(Ok(()))
-		.and_then(|_| std::fs::write(Destination, Body));
-
-	match Result {
-		Ok(_) => Outcome::Published(Each.clone()),
-
-		Err(Cause) => Outcome::Refused(Cause.to_string()),
-	}
-}
-
-/// Copy one file, or one tree, to the destination.
-fn Realise(Each:&Candidate) -> Outcome {
-	let Result = match Each.Recursive {
-		true => {
-			Tree(
-				Path::new(&Each.From),
-				Path::new(&Each.To),
-				Each.Force,
-				&Each.Exclude,
-			)
-		},
-
-		false => One(Path::new(&Each.From), Path::new(&Each.To), Each.Force),
-	};
-
-	match Result {
-		Step::Published => Outcome::Published(Each.clone()),
-
-		Step::Unchanged => Outcome::Unchanged(Each.clone()),
-
-		Step::Conflict => Outcome::Conflict(Each.clone()),
-
-		Step::Refused(Reason) => Outcome::Refused(Reason),
-	}
-}
-
-/// Copy one file.
-fn One(Source:&Path, Destination:&Path, Force:bool) -> Step {
-	match Destination.parent() {
-		Some(Parent) => {
-			match std::fs::create_dir_all(Parent) {
-				Ok(_) => {},
-
-				Err(Cause) => {
-					return Step::Refused(Cause.to_string());
-				},
-			}
-		},
-
-		None => {},
-	}
-
-	match NeedsCopy(Source, Destination) {
-		false => {
-			return Step::Unchanged;
-		},
-
-		true => {},
-	}
-
-	match !Force && Destination.exists() {
-		true => {
-			return Step::Conflict;
-		},
-
-		false => {},
-	}
-
-	match std::fs::copy(Source, Destination) {
-		Ok(_) => Step::Published,
-
-		Err(Cause) => Step::Refused(Cause.to_string()),
-	}
-}
-
-/// Whether a relative path carries a declared exclusion.
-fn Excluded(Relative:&Path, Patterns:&[String]) -> bool {
-	let Text = Relative.to_string_lossy();
-
-	Patterns.iter().any(|Each| !Each.is_empty() && Text.contains(Each.as_str()))
-}
-
-/// Copy one tree, skipping entries the destination already matches.
-fn Tree(
-	Source:&Path,
-
-	Destination:&Path,
-
-	Force:bool,
-
-	Exclude:&[String],
-) -> Step {
-	let mut Dirs:Vec<(std::path::PathBuf, std::path::PathBuf)> = Vec::new();
-
-	let mut Files:Vec<(std::path::PathBuf, std::path::PathBuf)> = Vec::new();
-
-	for Each in walkdir::WalkDir::new(Source) {
-		let Entry = match Each {
-			Ok(Each) => Each,
-
-			Err(Cause) => {
-				return Step::Refused(Cause.to_string());
-			},
-		};
-
-		let Relative = match Entry.path().strip_prefix(Source) {
-			Ok(Each) => Each,
-
-			Err(Cause) => {
-				return Step::Refused(Cause.to_string());
-			},
-		};
-
-		let Target = Destination.join(Relative);
-
-		// A declared exclusion keeps the decision in the config: test suites, a
-		// bundled agent, perf fixtures. Every entry below an excluded
-		// directory carries the pattern in its own relative path, so skipping
-		// per entry prunes the subtree without a second walk.
-		if Excluded(Relative, Exclude) {
-			continue;
-		}
-
-		match Entry.file_type().is_dir() {
-			true => {
-				Dirs.push((Entry.path().to_path_buf(), Target));
-			},
-
-			false => {
-				Files.push((Entry.path().to_path_buf(), Target));
-			},
-		}
-	}
-
-	for (_, Target) in &Dirs {
-		match std::fs::create_dir_all(Target) {
-			Ok(_) => {},
-
-			Err(Cause) => {
-				return Step::Refused(Cause.to_string());
-			},
-		}
-	}
-
-	// Every file is its own copy decision, so the copies run on rayon's pool;
-	// the results are folded in walk order, so the first conflict or refusal
-	// is the same one a sequential pass would have reported.
-	let Steps:Vec<Step> =
-		Files.par_iter().map(|(From, To)| One(From, To, Force)).collect();
-
-	let mut Published = false;
-
-	for Each in Steps {
-		match Each {
-			Step::Published => {
-				Published = true;
-			},
-
-			Step::Unchanged => {},
-
-			Step::Conflict => {
-				return Step::Conflict;
-			},
-
-			Step::Refused(Reason) => {
-				return Step::Refused(Reason);
-			},
-		}
-	}
-
-	match Published {
-		true => Step::Published,
-
-		false => Step::Unchanged,
-	}
 }

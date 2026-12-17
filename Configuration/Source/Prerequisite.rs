@@ -20,6 +20,8 @@
 //!   with no proposals.
 //! - A guessed name: only `vscode.proposed.<name>.d.ts` yields a proposal; the
 //!   pattern is the identity, not a substring search.
+//!
+//! Schema index: `Prerequisite` declares its child modules.
 
 pub mod Proposal;
 

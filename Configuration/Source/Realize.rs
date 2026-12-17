@@ -207,7 +207,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		},
 
 		Ok(None) => {
-			match Current.contains(crate::Configure::Marker) {
+			match Current.contains(crate::Configure::EditContext::Marker) {
 				true => {
 					Satisfied = true;
 				},

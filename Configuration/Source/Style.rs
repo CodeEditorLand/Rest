@@ -22,6 +22,8 @@
 //!
 //! `Style` declares the operation and its two relations, the compile and the
 //! bundle.
+//!
+//! Schema index: `Style` declares its child modules.
 
 pub mod Compile;
 

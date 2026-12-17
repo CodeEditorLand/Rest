@@ -20,6 +20,8 @@
 //!   the two identities, not a second declaration.
 //! - A silent no-op: a contract that cannot be realised returns `Refused` with
 //!   its reason.
+//!
+//! Schema index: `Substitute` declares its child modules.
 
 pub mod Contract;
 

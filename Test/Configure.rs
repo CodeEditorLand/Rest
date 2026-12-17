@@ -2,9 +2,9 @@
 //!
 //! ## What this is
 //!
-//! `Configure::Fn` over a synthetic registration: the flip, the marker, the
-//! second run, a different option name, an already-false default and a
-//! non-boolean default.
+//! `Configure::EditContext::Fn` over a synthetic registration: the flip, the
+//! marker, the second run, a different option name, an already-false default
+//! and a non-boolean default.
 //!
 //! ## Why it exists
 //!
@@ -47,11 +47,11 @@ const Source:&str = concat!(
 
 #[test]
 fn DefaultIsFlipped() {
-	let Outcome = Configure::Fn(Source, "editorOptions.js")
+	let Outcome = Configure::EditContext::Fn(Source, "editorOptions.js")
 		.expect("the module parses")
 		.expect("the option is present");
 
-	assert!(Outcome.starts_with(Configure::Marker));
+	assert!(Outcome.starts_with(Configure::EditContext::Marker));
 
 	assert!(Outcome.contains("    'editContext',\n    false,"));
 
@@ -60,39 +60,51 @@ fn DefaultIsFlipped() {
 
 #[test]
 fn SecondRunIsUnchanged() {
-	let First = Configure::Fn(Source, "editorOptions.js")
+	let First = Configure::EditContext::Fn(Source, "editorOptions.js")
 		.expect("the module parses")
 		.expect("the option is present");
 
-	assert_eq!(Configure::Fn(&First, "editorOptions.js"), Ok(None));
+	assert_eq!(
+		Configure::EditContext::Fn(&First, "editorOptions.js"),
+		Ok(None)
+	);
 }
 
 #[test]
 fn OtherOptionIsNotFlipped() {
 	let Other = Source.replace("'editContext'", "'otherOption'");
 
-	assert_eq!(Configure::Fn(&Other, "editorOptions.js"), Ok(None));
+	assert_eq!(
+		Configure::EditContext::Fn(&Other, "editorOptions.js"),
+		Ok(None)
+	);
 }
 
 #[test]
 fn AlreadyFalseIsUnchanged() {
 	let Already = Source.replace("    true,", "    false,");
 
-	assert_eq!(Configure::Fn(&Already, "editorOptions.js"), Ok(None));
+	assert_eq!(
+		Configure::EditContext::Fn(&Already, "editorOptions.js"),
+		Ok(None)
+	);
 }
 
 #[test]
 fn NonBooleanDefaultIsRefused() {
 	let Odd = Source.replace("    true,", "    maybe,");
 
-	let Outcome = Configure::Fn(&Odd, "editorOptions.js");
+	let Outcome = Configure::EditContext::Fn(&Odd, "editorOptions.js");
 
 	assert!(Outcome.is_err(), "a non-boolean default is not overwritten");
 }
 
 #[test]
 fn ParseErrorIsRefused() {
-	assert!(Configure::Fn("register(new ", "editorOptions.js").is_err());
+	assert!(
+		Configure::EditContext::Fn("register(new ", "editorOptions.js")
+			.is_err()
+	);
 }
 
 /// A schema object shaped like `terminalConfiguration.js`.
@@ -106,40 +118,40 @@ const Schema:&str = concat!(
 
 #[test]
 fn SchemaDefaultIsFlipped() {
-	let Outcome = Configure::Default(
+	let Outcome = Configure::Terminal::Default(
 		Schema,
-		Configure::TerminalProperty,
+		Configure::Terminal::Property,
 		"auto",
 		"off",
-		Configure::TerminalMarker,
+		Configure::Terminal::Marker,
 	)
 	.expect("the module parses")
 	.expect("the property is present");
 
-	assert!(Outcome.starts_with(Configure::TerminalMarker));
+	assert!(Outcome.starts_with(Configure::Terminal::Marker));
 
 	assert!(Outcome.contains("default: 'off'"));
 }
 
 #[test]
 fn SchemaDefaultSecondRunIsUnchanged() {
-	let First = Configure::Default(
+	let First = Configure::Terminal::Default(
 		Schema,
-		Configure::TerminalProperty,
+		Configure::Terminal::Property,
 		"auto",
 		"off",
-		Configure::TerminalMarker,
+		Configure::Terminal::Marker,
 	)
 	.expect("the module parses")
 	.expect("the property is present");
 
 	assert_eq!(
-		Configure::Default(
+		Configure::Terminal::Default(
 			&First,
-			Configure::TerminalProperty,
+			Configure::Terminal::Property,
 			"auto",
 			"off",
-			Configure::TerminalMarker,
+			Configure::Terminal::Marker,
 		)
 		.expect("the module parses"),
 		None
@@ -149,12 +161,12 @@ fn SchemaDefaultSecondRunIsUnchanged() {
 #[test]
 fn UnknownPropertyIsUnchanged() {
 	assert_eq!(
-		Configure::Default(
+		Configure::Terminal::Default(
 			Schema,
 			"terminal.integrated.other",
 			"auto",
 			"off",
-			Configure::TerminalMarker,
+			Configure::Terminal::Marker,
 		)
 		.expect("the module parses"),
 		None
@@ -164,12 +176,12 @@ fn UnknownPropertyIsUnchanged() {
 #[test]
 fn MissingDefaultIsUnchanged() {
 	assert_eq!(
-		Configure::Default(
+		Configure::Terminal::Default(
 			"{ id: 'terminal.integrated.gpuAcceleration' }\n",
-			Configure::TerminalProperty,
+			Configure::Terminal::Property,
 			"auto",
 			"off",
-			Configure::TerminalMarker,
+			Configure::Terminal::Marker,
 		)
 		.expect("the module parses"),
 		None
