@@ -215,11 +215,15 @@ impl<'a> Collector<'a> {
 
 		let mut One = self.Base("class", Name, It.span());
 
-		if let Some(Heritage) = &It.heritage {
-			One.Extends.push(self.Slice(
-				Heritage.expression.span().start,
-				Heritage.expression.span().end,
-			));
+		match &It.heritage {
+			Some(Heritage) => {
+				One.Extends.push(self.Slice(
+					Heritage.expression.span().start,
+					Heritage.expression.span().end,
+				));
+			},
+
+			None => {},
 		}
 
 		for Each in &It.implements {

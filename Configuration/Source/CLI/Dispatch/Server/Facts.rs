@@ -29,12 +29,16 @@ pub fn Fn(Store:&str) {
 			// The earlier JSON projection named a file that no longer
 			// exists; remove the artefact so `Poll` does not verify a
 			// vanished path.
-			if let Ok(true) = Store::Publish::Forget(
+			match Store::Publish::Forget(
 				std::path::Path::new(Store),
 				"Rest",
 				"Services",
 			) {
-				println!("forgot Rest Services (moved to the Service table)");
+				Ok(true) => {
+					println!("forgot Rest Services (moved to the Service table)");
+				},
+
+				_ => {},
 			}
 
 			FactTable::Product(Store, &Outcome);

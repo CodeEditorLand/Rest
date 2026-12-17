@@ -143,10 +143,14 @@ impl<'a> Visit<'a> for Finder<'_> {
 			};
 
 			if Named {
-				if let Expression::StringLiteral(Each) = &It.value {
-					if Each.value.as_str() == Some(self.From) {
-						self.Hit = Some((Each.span.start, Each.span.end));
-					}
+				match &It.value {
+					Expression::StringLiteral(Each) => {
+						if Each.value.as_str() == Some(self.From) {
+							self.Hit = Some((Each.span.start, Each.span.end));
+						}
+					},
+
+					_ => {},
 				}
 			}
 		}

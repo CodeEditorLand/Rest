@@ -48,8 +48,12 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 		return Server::Fn().await;
 	}
 
-	if let Some(Sub) = Matches.subcommand_matches("artifact") {
-		return Artifact::Fn(Sub.get_one::<String>("config"));
+	match Matches.subcommand_matches("artifact") {
+		Some(Sub) => {
+			return Artifact::Fn(Sub.get_one::<String>("config"));
+		},
+
+		None => {},
 	}
 
 	match (

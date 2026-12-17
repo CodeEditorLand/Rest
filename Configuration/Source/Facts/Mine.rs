@@ -293,16 +293,20 @@ impl<'a> Visit<'a> for Collector<'a> {
 				| Some(oxc_ast::ast::Argument::ObjectExpression(_))
 		);
 
-		if let Some(Motif) = Motif.filter(|Name| !Is_Noise(Name) && Declares) {
-			let Start = (It.span.start as usize).min(self.Text.len());
+		match Motif.filter(|Name| !Is_Noise(Name) && Declares) {
+			Some(Motif) => {
+				let Start = (It.span.start as usize).min(self.Text.len());
 
-			let Line = self.Text[..Start]
-				.bytes()
-				.filter(|Each| *Each == b'\n')
-				.count() as u32
-				+ 1;
+				let Line = self.Text[..Start]
+					.bytes()
+					.filter(|Each| *Each == b'\n')
+					.count() as u32
+					+ 1;
 
-			self.Out.push(Hit { Motif, Line });
+				self.Out.push(Hit { Motif, Line });
+			},
+
+			None => {},
 		}
 
 		walk::walk_call_expression(self, It);
