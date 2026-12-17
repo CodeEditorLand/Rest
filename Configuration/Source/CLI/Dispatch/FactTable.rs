@@ -51,7 +51,14 @@ pub fn Product(Store:&str, Outcome:&crate::Facts::Scan::Outcome) {
 
 	Record::Scoped(
 		"consumers",
-		Store::Consumer::Write(Path, &Outcome.Consumers),
+		Store::Consumer::Write_With(
+			Path,
+			&Outcome.Consumers,
+			Scanned,
+			Skipped,
+			"rest:oxc:createDecorator",
+			"consumers",
+		),
 		Scanned,
 		Skipped,
 	);
