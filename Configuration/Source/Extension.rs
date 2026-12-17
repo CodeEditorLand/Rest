@@ -118,10 +118,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 /// Read every extension directory under one root.
 fn Scan(Base:&Path) -> Vec<Found> {
-	let Entries = match std::fs::read_dir(Base) {
-		Ok(Each) => Each,
-
-		Err(_) => return vec![],
+	let Entries = Backplane::Recover! {
+		Result: std::fs::read_dir(Base),
+		Miss: return vec![],
 	};
 
 	let Directories:Vec<PathBuf> = Entries
@@ -141,17 +140,14 @@ fn Scan(Base:&Path) -> Vec<Found> {
 				_ => return None,
 			};
 
-			let Raw =
-				match std::fs::read_to_string(Directory.join("package.json")) {
-					Ok(Each) => Each,
+			let Raw = Backplane::Recover! {
+				Result: std::fs::read_to_string(Directory.join("package.json")),
+				Miss: return None,
+			};
 
-					Err(_) => return None,
-				};
-
-			let mut Manifest:Value = match serde_json::from_str(&Raw) {
-				Ok(Each) => Each,
-
-				Err(_) => return None,
+			let mut Manifest:Value = Backplane::Recover! {
+				Result: serde_json::from_str(&Raw),
+				Miss: return None,
 			};
 
 			// `package.nls.json` holds the strings a manifest refers to as
