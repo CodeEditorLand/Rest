@@ -80,7 +80,7 @@ fn InlinesTheDecoratorHelpers() {
 		Compiler::Struct::Fn(Configuration::Compiler::Struct::default());
 
 	Compiler
-		.Compile("Service.ts", Text, &Output, false)
+		.Compile("Service.ts", Text, &Output)
 		.expect("the decorated module compiles");
 
 	let Code = std::fs::read_to_string(&Output)

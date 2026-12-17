@@ -139,15 +139,21 @@ fn EveryFamilyIsReachedInOnePass() {
 
 	Tree(&Root);
 
-	let Report = Apply::Configured(
-		&Root,
-		&Selected(),
-		false,
-		&Library::Disable::Witness(),
-		&Library::Configure::Witness(),
-		&Library::Sequential::Witness(),
-		&[],
-	);
+	let Policy = Library::Apply::Policy {
+		Contracts:&Selected(),
+
+		Bundled:false,
+
+		Disable:&Library::Disable::Witness(),
+
+		Configure:&Library::Configure::Witness(),
+
+		Sequential:&Library::Sequential::Witness(),
+
+		Services:&[],
+	};
+
+	let Report = Apply::Configured(&Root, &Policy);
 
 	assert!(Report.Refused.is_empty(), "{:?}", Report.Refused);
 
@@ -221,25 +227,23 @@ fn SecondRunWritesNothing() {
 
 	Tree(&Root);
 
-	Apply::Configured(
-		&Root,
-		&Selected(),
-		false,
-		&Library::Disable::Witness(),
-		&Library::Configure::Witness(),
-		&Library::Sequential::Witness(),
-		&[],
-	);
+	let Policy = Library::Apply::Policy {
+		Contracts:&Selected(),
 
-	let Report = Apply::Configured(
-		&Root,
-		&Selected(),
-		false,
-		&Library::Disable::Witness(),
-		&Library::Configure::Witness(),
-		&Library::Sequential::Witness(),
-		&[],
-	);
+		Bundled:false,
+
+		Disable:&Library::Disable::Witness(),
+
+		Configure:&Library::Configure::Witness(),
+
+		Sequential:&Library::Sequential::Witness(),
+
+		Services:&[],
+	};
+
+	Apply::Configured(&Root, &Policy);
+
+	let Report = Apply::Configured(&Root, &Policy);
 
 	assert!(Report.Written.is_empty(), "{:?}", Report.Written);
 

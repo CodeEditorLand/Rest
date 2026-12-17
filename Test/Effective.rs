@@ -112,6 +112,8 @@ fn CompilerOptionsInheritThePinnedProfile() {
 
 	assert!(Compiler.ExperimentalDecorators);
 
+	assert!(!Compiler.UseDefineForClassFields);
+
 	assert!(Compiler.Comments, "upstream declares removeComments: false");
 }
 

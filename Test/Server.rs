@@ -56,7 +56,7 @@ fn a_successful_swap_replaces_the_tree_and_removes_the_previous_one() {
 
 	Write(&Path::new(&Staging).join("new.txt"), "new");
 
-	Library::Server::Swap(&Final, &Staging, &Previous).expect("swaps");
+	Library::Server::Staging::Swap(&Final, &Staging, &Previous).expect("swaps");
 
 	assert!(Path::new(&Final).join("new.txt").exists());
 
@@ -79,7 +79,7 @@ fn a_first_swap_into_an_absent_tree_succeeds() {
 
 	Write(&Path::new(&Staging).join("new.txt"), "new");
 
-	Library::Server::Swap(&Final, &Staging, &Previous).expect("swaps");
+	Library::Server::Staging::Swap(&Final, &Staging, &Previous).expect("swaps");
 
 	assert!(Path::new(&Final).join("new.txt").exists());
 
@@ -98,7 +98,7 @@ fn an_interrupted_swap_keeps_the_previous_tree_and_recovers() {
 	// under `Previous` and `Final` does not exist.
 	Write(&Path::new(&Previous).join("prev.txt"), "prev");
 
-	Library::Server::Recover(&Final, &Previous).expect("recovers");
+	Library::Server::Staging::Recover(&Final, &Previous).expect("recovers");
 
 	assert!(Path::new(&Final).join("prev.txt").exists());
 
@@ -108,7 +108,7 @@ fn an_interrupted_swap_keeps_the_previous_tree_and_recovers() {
 	// one.
 	Write(&Path::new(&Final).join("live.txt"), "live");
 
-	Library::Server::Recover(&Final, &Previous).expect("no-op");
+	Library::Server::Staging::Recover(&Final, &Previous).expect("no-op");
 
 	assert!(Path::new(&Final).join("live.txt").exists());
 }

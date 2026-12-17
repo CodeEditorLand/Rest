@@ -50,7 +50,7 @@ fn compile_writes_javascript() {
 	let Text = std::fs::read_to_string(&Source).expect("read");
 
 	let Written = Compiler
-		.Compile(Source.to_str().expect("path"), Text, &Output, false)
+		.Compile(Source.to_str().expect("path"), Text, &Output)
 		.expect("compile");
 
 	assert_eq!(Written, Output.to_string_lossy());
@@ -207,7 +207,7 @@ fn source_maps_are_written_when_requested() {
 	let Text = std::fs::read_to_string(&Source).expect("read");
 
 	Compiler
-		.Compile(Source.to_str().expect("path"), Text, &Output, false)
+		.Compile(Source.to_str().expect("path"), Text, &Output)
 		.expect("compile");
 
 	let Produced = std::fs::read_to_string(&Output).expect("output");
@@ -239,7 +239,7 @@ fn source_maps_are_absent_by_default() {
 	let Text = std::fs::read_to_string(&Source).expect("read");
 
 	Compiler
-		.Compile(Source.to_str().expect("path"), Text, &Output, false)
+		.Compile(Source.to_str().expect("path"), Text, &Output)
 		.expect("compile");
 
 	let Produced = std::fs::read_to_string(&Output).expect("output");
@@ -269,7 +269,7 @@ fn comments_follow_the_compiler_option() {
 		Compiler::Struct::Fn(Configuration::Compiler::Struct::default());
 
 	Stripped
-		.Compile(Source.to_str().expect("path"), Text.clone(), &Output, false)
+		.Compile(Source.to_str().expect("path"), Text.clone(), &Output)
 		.expect("compile");
 
 	let Without = std::fs::read_to_string(&Output).expect("output");
@@ -285,7 +285,7 @@ fn comments_follow_the_compiler_option() {
 		..Configuration::Compiler::Struct::default()
 	});
 
-	Kept.Compile(Source.to_str().expect("path"), Text, &Output, false)
+	Kept.Compile(Source.to_str().expect("path"), Text, &Output)
 		.expect("compile");
 
 	let With = std::fs::read_to_string(&Output).expect("output");
