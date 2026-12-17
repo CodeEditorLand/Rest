@@ -1,3 +1,16 @@
+//! # Rest::Test::Notice: what Rest announces and what it answers when polled
+//!
+//! ## What this is
+//!
+//! Expands the Notice macro and reads the generated constants and `Poll`:
+//! `Notice::Element == "Rest"`, `Notice::Needs` empty, an absent store refused
+//! with a message naming the store, and a real `Target/Knowledge.redb` polled
+//! as always ready (skipped when no store exists).
+//!
+//! ## What it refuses
+//!
+//! - Treating an absent store as "no artefacts": the refusal assertion fails.
+
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
@@ -8,12 +21,6 @@
 	unused_assignments,
 	clippy::single_match
 )]
-
-//! What Rest announces, and what it answers when it polls the store.
-//!
-//! The macro is only real once it is *expanded*: these assertions read the
-//! generated constants and call the generated `Poll`, so a change to the macro
-//! that breaks its shape fails here rather than in an Element's build.
 
 use std::path::{Path, PathBuf};
 
