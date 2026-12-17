@@ -117,12 +117,12 @@ Tokio worker threads and collects aggregated metrics.
 
 | Option             | CLI Flag / Variable | Default                  | Description                                                 |
 | :----------------- | :------------------ | :----------------------- | :---------------------------------------------------------- |
-| Input path         | `--Input`           | required                 | Directory or file to compile                                |
-| Output path        | `--Output`          | required                 | Destination directory for compiled JavaScript               |
+| Input path         | `-i`, `--input`     | required                 | Directory or file to compile                                |
+| Output path        | `-o`, `--output`    | required                 | Destination directory for compiled JavaScript               |
 | Parallel mode      | `--Parallel`        | off                      | Enable multi-core parallel compilation                      |
-| Decorator metadata | `CompilerConfig`    | `true`                   | Emit `emitDecoratorMetadata` for VSCode compatibility       |
+| Decorator metadata | `CompilerConfig`    | `false`                  | `emitDecoratorMetadata`; VS Code's tsconfig never sets it   |
 | Class fields mode  | `CompilerConfig`    | `false` (VSCode default) | `useDefineForClassFields` - off matches VSCode's gulp build |
-| Source maps        | `CompilerConfig`    | development only         | Inline source maps for debug builds                         |
+| Source maps        | `--source-maps` / `SourceMaps` | `false`        | Sibling `.map` files and `//# sourceMappingURL=`; off writes neither |
 
 The `CompilerConfig` struct is populated from either CLI flags or from the
 esbuild plugin context when Rest is invoked as a plugin within the Output build

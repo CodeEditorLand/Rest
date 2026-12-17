@@ -198,27 +198,29 @@ graph LR
     CFG --> OUT["Output directory<br/>dist/"]
 ```
 
-`Rest` reads configuration from CLI flags and environment variables:
+`Rest` reads its options from the command surface (`CLI::Command::Surface`) and
+from environment gates read by `Rest server`:
 
-| Flag             | Env Variable        | Default    | Description                   |
-| ---------------- | ------------------- | ---------- | ----------------------------- |
-| `--entry`        | `REST_ENTRY`        | (required) | Entry point file or directory |
-| `--out-dir`      | `REST_OUT_DIR`      | `dist/`    | Output directory              |
-| `--target`       | `REST_TARGET`       | `es2022`   | Target ECMAScript version     |
-| `--sourcemap`    | `REST_SOURCEMAP`    | `false`    | Generate source maps          |
-| `--minify`       | `REST_MINIFY`       | `false`    | Minify output                 |
-| `--workers`      | `REST_WORKERS`      | CPU count  | Parallel worker count         |
-| `--decorators`   | `REST_DECORATORS`   | `legacy`   | Decorator metadata mode       |
-| `--class-fields` | `REST_CLASS_FIELDS` | `define`   | Class field emit mode         |
+| Verb | Flag / Gate | Default | Description |
+| --- | --- | --- | --- |
+| `compile`, `watch` | `-i`, `--input` | (required) | Directory of TypeScript sources |
+| `compile`, `watch` | `-o`, `--output` | (required) | Output directory for compiled JavaScript |
+| `compile`, `watch` | `--target` | `esnext` | Target ECMAScript version |
+| `compile`, `watch` | `--module` | `esmodule` | Module format (`commonjs`, `esmodule`) |
+| `compile`, `watch` | `--source-maps` | `false` | Write `<file>.js.map` beside each module and append `//# sourceMappingURL=` |
+| `compile`, `watch` | `--use-define-for-class-fields` | `false` | `useDefineForClassFields` (VS Code: `false`) |
+| `compile` | `-P`, `--Parallel` | off | Parallel compilation |
+| `compile` | `-E`, `--Exclude` | `node_modules,.d.ts` | Comma-separated path fragments to skip |
+| `server` | `SourceMaps` (env) | `false` | Same switch for the tree Rest hands to the other Elements |
+| `server` | `Clean` (env) | `false` | Rebuild the staging tree from nothing |
+| `server` | `Disable` (env) | `false` | Ambient: downstream transforms skipped |
+| `server` | `Product` (env) | `Server` | Capability gate |
+| any | `REST_WORKERS` (env) | CPU count | Parallel worker count |
 
 ### Output Configuration ⚙️
 
 ```sh
-rest --entry src/index.ts \
-	--out-dir lib/ \
-	--target es2022 \
-	--sourcemap \
-	--decorators legacy
+Rest compile --input src --output lib --target esnext --source-maps
 ```
 
 ---
@@ -233,19 +235,13 @@ graph LR
 
 ```sh
 # Single file compilation
-rest --entry src/index.ts --out-dir dist/
+Rest compile --input src/index.ts --output dist/
 
 # Directory compilation (parallel)
-rest --entry src/ --out-dir dist/ --workers 8
-
-# Minified production build
-rest --entry src/index.ts --out-dir dist/ --minify --target es2021
+Rest compile --input src/ --output dist/ --Parallel
 
 # With source maps
-rest --entry src/index.ts --out-dir dist/ --sourcemap
-
-# Custom decorator behavior
-rest --entry src/index.ts --out-dir dist/ --decorators stage3
+Rest compile --input src/index.ts --output dist/ --source-maps
 ```
 
 ---
