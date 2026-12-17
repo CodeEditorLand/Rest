@@ -3,9 +3,10 @@
 //! ## What this is
 //!
 //! Every `registerChannel('id', handler)` call in the pinned upstream source:
-//! the channel id, the handler expression (evidence), the service interface the
-//! handler is built from when the text names one, the module, line, file digest
-//! and side.
+//! the channel id, the handler expression (evidence) - a bare identifier
+//! handler resolved to its `const`/`let` initializer in the same file - the
+//! service interface the handler is built from when the text names one, the
+//! module, line, file digest and side.
 //!
 //! ## Why it exists
 //!
@@ -25,6 +26,72 @@
 //! generic `Facts::Match` matcher does the walk, this module maps its hits to
 //! `Store::Channel` rows.
 
+/// Resolve a bare identifier handler (`encryptionChannel`) to its `const` or
+/// `let` initializer in the same file, whitespace-normalised and capped at
+/// 160 chars.
+fn Initializer(Text:&str, Name:&str) -> Option<String> {
+	if Name.is_empty() {
+		return None;
+	}
+
+	let Bare = Name
+		.chars()
+		.all(|Each| Each.is_ascii_alphanumeric() || Each == '_' || Each == '$');
+
+	if !Bare {
+		return None;
+	}
+
+	for Keyword in ["const ", "let "] {
+		let Needle = format!("{Keyword}{Name} =");
+
+		let Some(At) = Text.find(&Needle) else {
+			continue;
+		};
+
+		let Rest = &Text[At + Needle.len()..];
+
+		let mut Depth:i32 = 0;
+
+		let mut End = Rest.len();
+
+		for (Index, Char) in Rest.char_indices() {
+			match Char {
+				'(' | '{' | '[' => Depth += 1,
+
+				')' | '}' | ']' => {
+					Depth -= 1;
+
+					if Depth < 0 {
+						End = Index;
+
+						break;
+					}
+				},
+
+				';' if Depth == 0 => {
+					End = Index;
+
+					break;
+				},
+
+				_ => {},
+			}
+		}
+
+		let Resolved = Rest[..End]
+			.split_whitespace()
+			.collect::<Vec<_>>()
+			.join(" ");
+
+		if !Resolved.is_empty() {
+			return Some(Resolved.chars().take(160).collect());
+		}
+	}
+
+	None
+}
+
 /// Collect the registered channels from one parsed program.
 pub fn From<'a>(
 	Text:&'a str,
@@ -37,12 +104,24 @@ pub fn From<'a>(
 		.into_iter()
 		.filter(|Hit| Hit.Id == "Channels")
 		.map(|Hit| {
+			let Target = match Initializer(Text, &Hit.Target) {
+				Some(Resolved) => Resolved,
+
+				None => Hit.Target,
+			};
+
+			let Service = match Hit.Service.is_empty() {
+				true => crate::Facts::Match::Target::First_Service(&Target),
+
+				false => Hit.Service,
+			};
+
 			Store::Channel::Type {
 				Id:Hit.Key,
 
-				Target:Hit.Target,
+				Target,
 
-				Service:Hit.Service,
+				Service,
 
 				Module:String::new(),
 
