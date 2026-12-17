@@ -117,9 +117,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// live tree.
 	if std::path::Path::new(StagingRoot).exists() {
 		std::fs::remove_dir_all(StagingRoot).map_err(|Cause| {
-			anyhow::anyhow!(
-				"cannot clear staging tree {StagingRoot}: {Cause}"
-			)
+			anyhow::anyhow!("cannot clear staging tree {StagingRoot}: {Cause}")
 		})?;
 	}
 

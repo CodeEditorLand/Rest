@@ -51,9 +51,7 @@ fn Roots() -> Vec<PathBuf> {
 
 /// Whether a package resolves from the workspace `node_modules`.
 pub fn Resolves(Name:&str) -> bool {
-	Roots()
-		.iter()
-		.any(|Root| Root.join(Name).join("package.json").is_file())
+	Roots().iter().any(|Root| Root.join(Name).join("package.json").is_file())
 }
 
 /// Place every package in the closure of `Names` into `Destination`.
@@ -91,12 +89,12 @@ pub fn Place(
 
 		// The package's own runtime dependencies join the closure: a hoisted
 		// install keeps them as siblings, so one level of walk reaches them.
-		if let Ok(Raw) = std::fs::read_to_string(Directory.join("package.json")) {
+		if let Ok(Raw) = std::fs::read_to_string(Directory.join("package.json"))
+		{
 			if let Ok(Parsed) = serde_json::from_str::<serde_json::Value>(&Raw)
 			{
-				if let Some(Map) = Parsed
-					.get("dependencies")
-					.and_then(|Each| Each.as_object())
+				if let Some(Map) =
+					Parsed.get("dependencies").and_then(|Each| Each.as_object())
 				{
 					for Child in Map.keys() {
 						if !Queue.contains(Child) {

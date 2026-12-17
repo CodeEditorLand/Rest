@@ -28,21 +28,27 @@ use crate::Layout;
 /// Place every runtime package the shipped built-ins depend on.
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 	let mut Rows = match std::env::var("LAND_STORE") {
-		Ok(Store) => Store::Extension::Read(Path::new(&Store)).unwrap_or_default(),
+		Ok(Store) => {
+			Store::Extension::Read(Path::new(&Store)).unwrap_or_default()
+		},
 
-		Err(_) => Store::Extension::Read(Path::new(
-			&crate::CLI::Dispatch::Store::Path(),
-		))
-		.unwrap_or_default(),
+		Err(_) => {
+			Store::Extension::Read(Path::new(
+				&crate::CLI::Dispatch::Store::Path(),
+			))
+			.unwrap_or_default()
+		},
 	};
 
 	if Rows.is_empty() {
-		Rows = crate::Extension::Catalog::Fn(&crate::Layout::Default::Fn()).Rows;
+		Rows =
+			crate::Extension::Catalog::Fn(&crate::Layout::Default::Fn()).Rows;
 	}
 
 	let Excluded = crate::Artifact::Server::Candidate::Excluded();
 
-	let mut Names = crate::Extension::Catalog::Dependency_Names(&Rows, &Excluded);
+	let mut Names =
+		crate::Extension::Catalog::Dependency_Names(&Rows, &Excluded);
 
 	// Packages the pinned editor aliases to another directory name (the
 	// shared tsserver among them): the extension resolves the placed name.
@@ -51,7 +57,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 	// without the runtime server file the extension looks for.
 	let mut Shared:Vec<(String, String)> = Vec::new();
 
-	for (Package, Alias) in crate::Extension::Catalog::Shared(&crate::Layout::Default::Fn())
+	for (Package, Alias) in
+		crate::Extension::Catalog::Shared(&crate::Layout::Default::Fn())
 	{
 		match crate::Modules::Resolves(&Alias) {
 			true => {
@@ -72,9 +79,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 
 	Names.sort();
 
-	let Destination = Path::new(Paths.Target)
-		.join(Paths.Extension)
-		.join("node_modules");
+	let Destination =
+		Path::new(Paths.Target).join(Paths.Extension).join("node_modules");
 
 	crate::Modules::Place(&Names, &Destination, &Shared)
 }

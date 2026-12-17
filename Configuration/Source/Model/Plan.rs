@@ -192,14 +192,22 @@ pub fn Channels(Store:&Path, Revision:&str) -> Result<String, String> {
 
 Store::Projection! {
 	Extensions,
+
 	"Extensions",
+
 	Store::Extension::Read,
+
 	[
 		("Id", "{Id}"),
+
 		("Directory", "{Directory}"),
+
 		("Version", "{Version}"),
+
 		("Main", "{Main}"),
+
 		("Browser", "{Browser}"),
+
 		("Dependencies", "{Dependencies}"),
 	]
 }

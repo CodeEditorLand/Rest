@@ -77,9 +77,8 @@ pub fn Recover(Final:&str, Previous:&str) -> anyhow::Result<()> {
 /// the next build (see `Recover`).
 pub fn Swap(Final:&str, Staging:&str, Previous:&str) -> anyhow::Result<()> {
 	if Path::new(Previous).exists() {
-		std::fs::remove_dir_all(Previous).with_context(|| {
-			format!("remove previous tree {Previous}")
-		})?;
+		std::fs::remove_dir_all(Previous)
+			.with_context(|| format!("remove previous tree {Previous}"))?;
 	}
 
 	let Had = Path::new(Final).exists();
