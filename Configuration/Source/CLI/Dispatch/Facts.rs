@@ -3,8 +3,10 @@
 //! ## What this is
 //!
 //! A facts-only pass: one OXC walk over the pinned source, writing the
-//! state-family, event, keybinding, extension-point, menu and mined tables -
-//! no tree rebuild.
+//! product tables (services, consumers, channels, commands, keybindings, state
+//! families, events, conditions, proxies, schemas) and the mine tables
+//! (state families, events, keybindings, extension points, menus, mined) - no
+//! tree rebuild.
 //!
 //! ## Why it exists
 //!
@@ -51,6 +53,8 @@ pub fn Fn() -> anyhow::Result<()> {
 	println!("matched\t{Matched}");
 
 	FactTable::Mine(&Store, &Outcome);
+
+	FactTable::Product(&Store, &Outcome);
 
 	// Keep the claims a review already made: re-mining refreshes the counts
 	// and the sample but never unclaims a motif.
