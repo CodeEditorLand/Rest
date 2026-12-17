@@ -13,7 +13,7 @@
 	unused_variables
 )]
 
-use Rest::Assembly;
+use Library::Assembly;
 
 #[test]
 fn Assembly_Graph_Validates() {
