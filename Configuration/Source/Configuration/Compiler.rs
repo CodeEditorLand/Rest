@@ -2,9 +2,8 @@
 //!
 //! ## What this is
 //!
-//! The typed options a build is compiled under: target, module system,
-//! strictness, decorator metadata, tree shaking, minification and the
-//! module format.
+//! The typed options a build is compiled under: target, module system, decorator
+//! form, minification, the module format, source maps and comments.
 //!
 //! ## Why it exists
 //!
@@ -17,6 +16,9 @@
 //! - A patched default: a stage option is derived by `Parse::Fn`,
 //!   `Transform::Fn` and `Generate::Fn`, never defaulted and then edited by the
 //!   caller.
+//! - A field no stage reads: `Strict` (a type-check option) and `TreeShaking`
+//!   (a bundler concern) sat here and were read by nothing, so they were
+//!   removed rather than left as flags that do nothing.
 //! - A free-form module format: `ModuleFormat::Enum` is the only accepted
 //!   spelling, and an unknown string parses to CommonJS explicitly.
 //! - A format this crate cannot produce: the field is carried to the transform
@@ -36,20 +38,24 @@ pub struct Struct {
 	/// Module system (`commonjs`, `esmodule`).
 	pub Module:String,
 
-	/// Enable strict mode in the generated output.
-	pub Strict:bool,
-
 	/// Emit decorator metadata.
 	pub EmitDecoratorsMetadata:bool,
 
-	/// Remove unused code.
-	pub TreeShaking:bool,
+	/// Compile legacy (pre-TC39) decorators, as `experimentalDecorators` does.
+	pub ExperimentalDecorators:bool,
 
 	/// Minify the generated output.
 	pub Minify:bool,
 
 	/// The module format the generator emits.
 	pub ModuleFormat:ModuleFormat::Enum,
+
+	/// Write a source map beside each emitted file and append the
+	/// `//# sourceMappingURL=` comment that points at it.
+	pub SourceMap:bool,
+
+	/// Preserve comments in the generated output.
+	pub Comments:bool,
 }
 
 impl Default for Struct {
@@ -59,8 +65,6 @@ impl Default for Struct {
 
 			Module:"commonjs".to_string(),
 
-			Strict:true,
-
 			// TypeScript's default, and VS Code's: its pinned
 			// `tsconfig.base.json` sets `experimentalDecorators` but never
 			// `emitDecoratorMetadata`. Emitting metadata adds a helper import
@@ -68,7 +72,10 @@ impl Default for Struct {
 			// nothing reads.
 			EmitDecoratorsMetadata:false,
 
-			TreeShaking:false,
+			// VS Code's pinned `tsconfig.base.json` enables it; without it a
+			// parameter decorator such as `@ILogService` reaches the output
+			// verbatim and the emitted file is not JavaScript.
+			ExperimentalDecorators:true,
 
 			Minify:false,
 
@@ -77,6 +84,13 @@ impl Default for Struct {
 			// this field at all, so OXC keeps each file's own module syntax. A
 			// default of `CommonJS` named a format the compiler never produces.
 			ModuleFormat:ModuleFormat::Enum::None,
+
+			// VS Code's pinned `src/tsconfig.json` declares `sourceMap: false`.
+			SourceMap:false,
+
+			// Off keeps the bytes Rest emits today (comment-free modules);
+			// upstream declares `removeComments: false`, which `From` inherits.
+			Comments:false,
 		}
 	}
 }
@@ -107,6 +121,31 @@ impl Struct {
 		match &Declared.Module {
 			Some(Module) => {
 				Each.Module = Module.to_lowercase();
+			},
+
+			None => {},
+		}
+
+		match &Declared.ExperimentalDecorators {
+			Some(Enabled) => {
+				Each.ExperimentalDecorators = *Enabled;
+			},
+
+			None => {},
+		}
+
+		match &Declared.SourceMap {
+			Some(Enabled) => {
+				Each.SourceMap = *Enabled;
+			},
+
+			None => {},
+		}
+
+		// `removeComments: false` means comments are kept.
+		match &Declared.RemoveComments {
+			Some(Removed) => {
+				Each.Comments = !Removed;
 			},
 
 			None => {},
