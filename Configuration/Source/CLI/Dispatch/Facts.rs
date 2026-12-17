@@ -74,6 +74,14 @@ pub fn Fn() -> anyhow::Result<()> {
 		Store::Mined::Write(std::path::Path::new(&Store), &Mined),
 	);
 
+	// The facts pass rewrote the state families and events the position table
+	// derives from; derive it before the key space is refreshed.
+	match Store::Reducer::Run(std::path::Path::new(&Store), "Position::Derive") {
+		Ok(Text) => println!("{Text}"),
+
+		Err(Why) => eprintln!("position not derived: {Why}"),
+	}
+
 	// The facts pass changed tables; refresh the derived key space so the
 	// store stays consistent for the next gate.
 	match Store::Reducer::Run(std::path::Path::new(&Store), "Keys::Collect") {
