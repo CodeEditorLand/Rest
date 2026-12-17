@@ -107,13 +107,17 @@ fn ParseErrorIsRefused() {
 	);
 }
 
-/// A schema object shaped like `terminalConfiguration.js`.
+/// A schema object shaped like `terminalConfiguration.js`: the setting id is
+/// the property key and `default` is a member of its value.
 const Schema:&str = concat!(
-	"{\n",
-	"    id: 'terminal.integrated.gpuAcceleration',\n",
-	"    type: 'string',\n",
-	"    default: 'auto',\n",
-	"}\n",
+	"export const TerminalConfiguration = {\n",
+	"    properties: {\n",
+	"        'terminal.integrated.gpuAcceleration': {\n",
+	"            type: 'string',\n",
+	"            default: 'auto',\n",
+	"        },\n",
+	"    },\n",
+	"};\n",
 );
 
 #[test]
@@ -177,7 +181,7 @@ fn UnknownPropertyIsUnchanged() {
 fn MissingDefaultIsUnchanged() {
 	assert_eq!(
 		Configure::Terminal::Default(
-			"{ id: 'terminal.integrated.gpuAcceleration' }\n",
+			"export const C = { 'terminal.integrated.gpuAcceleration': { type: 'string' } };\n",
 			Configure::Terminal::Property,
 			"auto",
 			"off",
