@@ -75,9 +75,9 @@ MenuRegistry.appendMenuItem(MenuId.X, { command: 'menu', group: 'g' });
 	}
 
 	for Hit in &Hits {
-		assert!(!Hit.Key.is_empty(), "empty key from kind `{}`", Hit.Id);
+		assert!(!Hit.Key.is_empty(), "empty key from kind `{}`", Hit.ID);
 
-		assert!(Hit.Line > 0, "line for `{}`", Hit.Id);
+		assert!(Hit.Line > 0, "line for `{}`", Hit.ID);
 	}
 
 	let Commands:Vec<_> =
