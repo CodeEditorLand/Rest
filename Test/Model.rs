@@ -13,14 +13,14 @@ fn the_committed_services_projection_is_current() {
 		return;
 	}
 
-	let Services =
-		Library::Model::Plan::Services(&Store, "working-tree").expect("renders");
+	let Services = Library::Model::Plan::Services(&Store, "working-tree")
+		.expect("renders");
 
 	Store::Model::Gate(ElementDir, "Services.md", &Services)
 		.expect("the committed projection is current");
 
-	let Channels =
-		Library::Model::Plan::Channels(&Store, "working-tree").expect("renders");
+	let Channels = Library::Model::Plan::Channels(&Store, "working-tree")
+		.expect("renders");
 
 	Store::Model::Gate(ElementDir, "Channels.md", &Channels)
 		.expect("the committed projection is current");
@@ -37,14 +37,14 @@ fn the_committed_services_projection_is_current() {
 	Store::Model::Gate(ElementDir, "Proxies.md", &Proxies)
 		.expect("the committed projection is current");
 
-	let Conditions =
-		Library::Model::Plan::Conditions(&Store, "working-tree").expect("renders");
+	let Conditions = Library::Model::Plan::Conditions(&Store, "working-tree")
+		.expect("renders");
 
 	Store::Model::Gate(ElementDir, "Conditions.md", &Conditions)
 		.expect("the committed projection is current");
 
-	let Commands =
-		Library::Model::Plan::Commands(&Store, "working-tree").expect("renders");
+	let Commands = Library::Model::Plan::Commands(&Store, "working-tree")
+		.expect("renders");
 
 	Store::Model::Gate(ElementDir, "Commands.md", &Commands)
 		.expect("the committed projection is current");
