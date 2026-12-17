@@ -44,6 +44,8 @@ use std::{
 use anyhow::Result;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
+	Argument,
+	CallExpression,
 	ExportAllDeclaration,
 	ExportFromDeclaration,
 	Expression,
@@ -1126,6 +1128,39 @@ impl<'a> Visit<'a> for Collector {
 		}
 
 		walk::walk_export_from_declaration(self, It);
+	}
+
+	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
+		let Callee = match &It.callee {
+			Expression::Identifier(Each) => Some(Each.name.as_str()),
+
+			_ => None,
+		};
+
+		match Callee {
+			// VS Code's AMD loader and CommonJS `require` name a package in
+			// their first string argument; a package reached only through
+			// either still has to be placed beside the tree.
+			Some("importAMDNodeModule") | Some("require") => {
+				match It.arguments.first() {
+					Some(Argument::StringLiteral(One)) => {
+						match One.value.as_str() {
+							Some(Each) => {
+								self.Out.push(Each.to_string());
+							},
+
+							None => {},
+						}
+					},
+
+					_ => {},
+				}
+			},
+
+			_ => {},
+		}
+
+		walk::walk_call_expression(self, It);
 	}
 
 	fn visit_import_expression(&mut self, It:&ImportExpression<'a>) {
