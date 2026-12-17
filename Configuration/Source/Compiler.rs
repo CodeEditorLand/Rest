@@ -31,6 +31,8 @@ use std::{
 
 use crate::Configuration;
 
+pub mod Emit;
+
 pub mod Generate;
 
 pub mod Metric;
@@ -42,6 +44,8 @@ pub mod Run;
 pub mod Transform;
 
 pub mod Watch;
+
+pub mod Write;
 
 /// The OXC compiler: options, totals, and the compile run.
 pub struct Struct {
@@ -74,7 +78,7 @@ impl Struct {
 	) -> anyhow::Result<String> {
 		let Begin = Instant::now();
 
-		let Code = {
+		let Emitted = {
 			let Parser = Configuration::Parse::Struct::Fn(&self.Config);
 
 			let Options = Configuration::Transform::Struct::Fn(&self.Config);
@@ -88,54 +92,10 @@ impl Struct {
 				&Input, FilePath, &Parser, &Options, Output, &Generator,
 			)?;
 
-			let Code = match &Generated.Map {
-				// The comment is what makes the map discoverable at runtime;
-				// a map file nobody references is dead weight.
-				Some(_) => {
-					format!(
-						"{}\n//# sourceMappingURL={}.map\n",
-						Generated.Code,
-						R!(Output
-							.file_name()
-							.map(|Each| Each.to_string_lossy().to_string())
-							|> Default)
-					)
-				},
-
-				None => Generated.Code,
-			};
-
-			// The emitter imports its runtime helpers from a package nobody
-			// provides - `@oxc-project/runtime`, absent from every
-			// `node_modules` here. Each import statement is replaced by the
-			// helper's own definition, so the emitted module carries what it
-			// uses and depends on nothing at runtime.
-			let Code = crate::Inline::Runtime::Fn(Code);
-
-			(Code, Generated.Map)
+			Emit::Fn(Generated.Code, Generated.Map, Output)
 		};
 
-		match Output.parent() {
-			Some(Parent) => {
-				std::fs::create_dir_all(Parent)?;
-			},
-
-			None => {},
-		}
-
-		let (Code, Map) = Code;
-
-		Write!(Output, &Code);
-
-		// The map is written beside the code under the same base name, which is
-		// what the `sourceMappingURL` comment in the code points at.
-		match Map {
-			Some(Map) => {
-				Write!(&format!("{}.map", Output.display()), Map);
-			},
-
-			None => {},
-		}
+		Write::Fn(Output, &Emitted.Code, &Emitted.Map)?;
 
 		{
 			// The wait is measured, not assumed: the counter is shared by every

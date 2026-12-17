@@ -35,7 +35,7 @@
 //! ## Schema index
 //!
 //! `Server` declares the operation and its phase children: `Staging`, `Files`,
-//! `Dependencies`, `Carry`, `Stylesheet`, `Generated`.
+//! `Dependencies`, `Carry`, `Stylesheet`, `Generated`, `Maps`.
 
 pub mod Carry;
 
@@ -44,6 +44,8 @@ pub mod Dependencies;
 pub mod Files;
 
 pub mod Generated;
+
+pub mod Maps;
 
 pub mod Staging;
 
@@ -186,8 +188,12 @@ pub async fn Fn() -> anyhow::Result<()> {
 	let Stripped = Realised.Written.len();
 
 	for Each in &Realised.Refused {
-		println!("refused\t{}: {}", Each.Module, Each.Reason);
+		println!("refused	{}: {}", Each.Module, Each.Reason);
 	}
+
+	// A map describes the text the compile produced; the transform pass
+	// rewrote some of those modules, so their maps and map comments go.
+	let Dropped = Maps::Fn(&Realised.Written)?;
 
 	let StripSpan = StripStarted.elapsed();
 
@@ -198,8 +204,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 	let GenerateSpan = GenerateStarted.elapsed();
 
 	println!(
-		"carried\t{} asset(s) · stripped {} module(s) · bundle written",
-		Assets, Stripped
+		"carried	{} asset(s) · stripped {} module(s) · {} map(s) dropped · \
+		 bundle written",
+		Assets, Stripped, Dropped
 	);
 
 	let PlaceStarted = std::time::Instant::now();
