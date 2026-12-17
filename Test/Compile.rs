@@ -185,3 +185,131 @@ async fn build_records_nothing_yet() {
 
 	assert!(Built.is_empty());
 }
+
+#[test]
+fn source_maps_are_written_when_requested() {
+	let Directory = tempfile::tempdir().expect("temp dir");
+
+	let Source = Directory.path().join("sample.ts");
+
+	let Output = Directory.path().join("out/sample.js");
+
+	std::fs::write(&Source, "export const Answer = 42;\n").expect("write");
+
+	let Config = Configuration::Compiler::Struct {
+		SourceMap:true,
+
+		..Configuration::Compiler::Struct::default()
+	};
+
+	let Compiler = Compiler::Struct::Fn(Config);
+
+	let Text = std::fs::read_to_string(&Source).expect("read");
+
+	Compiler
+		.Compile(Source.to_str().expect("path"), Text, &Output, false)
+		.expect("compile");
+
+	let Produced = std::fs::read_to_string(&Output).expect("output");
+
+	assert!(
+		Produced.contains("//# sourceMappingURL=sample.js.map"),
+		"the comment points at the map: {Produced}"
+	);
+
+	let Map = std::fs::read_to_string(format!("{}.map", Output.display()))
+		.expect("the map is written beside the module");
+
+	assert!(Map.contains("\"mappings\""), "the map carries mappings");
+}
+
+#[test]
+fn source_maps_are_absent_by_default() {
+	let Directory = tempfile::tempdir().expect("temp dir");
+
+	let Source = Directory.path().join("sample.ts");
+
+	let Output = Directory.path().join("out/sample.js");
+
+	std::fs::write(&Source, "export const Answer = 42;\n").expect("write");
+
+	let Compiler =
+		Compiler::Struct::Fn(Configuration::Compiler::Struct::default());
+
+	let Text = std::fs::read_to_string(&Source).expect("read");
+
+	Compiler
+		.Compile(Source.to_str().expect("path"), Text, &Output, false)
+		.expect("compile");
+
+	let Produced = std::fs::read_to_string(&Output).expect("output");
+
+	assert!(!Produced.contains("sourceMappingURL"));
+
+	assert!(
+		!std::path::Path::new(&format!("{}.map", Output.display())).exists(),
+		"no map is written when the switch is off"
+	);
+}
+
+#[test]
+fn comments_follow_the_compiler_option() {
+	let Directory = tempfile::tempdir().expect("temp dir");
+
+	let Source = Directory.path().join("sample.ts");
+
+	let Output = Directory.path().join("out/sample.js");
+
+	std::fs::write(&Source, "// keep me\nexport const Answer = 42;\n")
+		.expect("write");
+
+	let Text = std::fs::read_to_string(&Source).expect("read");
+
+	let Stripped =
+		Compiler::Struct::Fn(Configuration::Compiler::Struct::default());
+
+	Stripped
+		.Compile(Source.to_str().expect("path"), Text.clone(), &Output, false)
+		.expect("compile");
+
+	let Without = std::fs::read_to_string(&Output).expect("output");
+
+	assert!(
+		!Without.contains("keep me"),
+		"the default keeps the comment-free bytes: {Without}"
+	);
+
+	let Kept = Compiler::Struct::Fn(Configuration::Compiler::Struct {
+		Comments:true,
+
+		..Configuration::Compiler::Struct::default()
+	});
+
+	Kept.Compile(Source.to_str().expect("path"), Text, &Output, false)
+		.expect("compile");
+
+	let With = std::fs::read_to_string(&Output).expect("output");
+
+	assert!(With.contains("keep me"), "Comments keeps the comment: {With}");
+}
+
+#[test]
+fn generator_options_follow_the_compiler_options() {
+	let Config = Configuration::Compiler::Struct {
+		SourceMap:true,
+
+		Comments:true,
+
+		Minify:true,
+
+		..Configuration::Compiler::Struct::default()
+	};
+
+	let Generator = Configuration::Generate::Struct::Fn(&Config);
+
+	assert!(Generator.SourceMap);
+
+	assert!(Generator.Comments);
+
+	assert!(Generator.Minify);
+}

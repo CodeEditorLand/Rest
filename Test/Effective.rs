@@ -52,6 +52,10 @@ fn PinnedUpstreamDeclaresES2024() {
 	assert_eq!(Declared.Module.as_deref(), Some("nodenext"));
 
 	assert_eq!(Declared.UseDefineForClassFields, Some(false));
+
+	assert_eq!(Declared.SourceMap, Some(false));
+
+	assert_eq!(Declared.RemoveComments, Some(false));
 }
 
 #[test]
@@ -103,6 +107,12 @@ fn CompilerOptionsInheritThePinnedProfile() {
 	);
 
 	assert_eq!(Compiler.Module, "nodenext");
+
+	assert!(!Compiler.SourceMap, "upstream declares sourceMap: false");
+
+	assert!(Compiler.ExperimentalDecorators);
+
+	assert!(Compiler.Comments, "upstream declares removeComments: false");
 }
 
 /// A standalone invocation keeps its own default, deliberately.
