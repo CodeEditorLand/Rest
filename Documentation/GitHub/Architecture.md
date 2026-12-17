@@ -212,6 +212,7 @@ from environment gates read by `Rest server`:
 | `compile` | `-P`, `--Parallel` | off | Parallel compilation |
 | `compile` | `-E`, `--Exclude` | `node_modules,.d.ts` | Comma-separated path fragments to skip |
 | `server` | `SourceMaps` (env) | `false` | Same switch for the tree Rest hands to the other Elements |
+| `land` | `SourceMaps` (env) | `false` | Same switch for Land's own Element TypeScript (`Element/Rest/Target/Land`) |
 | `server` | `Clean` (env) | `false` | Rebuild the staging tree from nothing |
 | `server` | `Disable` (env) | `false` | Ambient: downstream transforms skipped |
 | `server` | `Product` (env) | `Server` | Capability gate |
