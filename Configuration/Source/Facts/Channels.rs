@@ -102,7 +102,7 @@ pub fn From<'a>(
 
 	crate::Facts::Match::From(Text, Program, &Kinds)
 		.into_iter()
-		.filter(|Hit| Hit.Id == "Channels")
+		.filter(|Hit| Hit.ID == "Channels")
 		.map(|Hit| {
 			let Target = match Initializer(Text, &Hit.Target) {
 				Some(Resolved) => Resolved,

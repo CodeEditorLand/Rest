@@ -52,7 +52,7 @@ pub fn From<'a>(
 
 	let Services = crate::Facts::Match::From(Text, Program, &Kinds)
 		.into_iter()
-		.filter(|Hit| Hit.Id == "Services")
+		.filter(|Hit| Hit.ID == "Services")
 		.map(|Hit| {
 			Store::Service::Type {
 				Id:Hit.Key,

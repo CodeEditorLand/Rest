@@ -38,7 +38,7 @@ use oxc_ast_visit::{Visit, walk};
 /// One matched fact: the kind, the literal key, the line, and for calls the
 /// second argument text and the first service-shaped identifier in it.
 pub struct Hit {
-	pub Id:String,
+	pub ID:String,
 
 	pub Key:String,
 
@@ -180,7 +180,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 									Extract::Props_Of(self.Text, It, Index);
 
 								self.Out.push(Hit {
-									Id,
+									ID:Id,
 									Key,
 									Line:Extract::Line_Of(self.Text, Start),
 									Target,
@@ -271,7 +271,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 										};
 
 										self.Out.push(Hit {
-											Id,
+											ID:Id,
 											Key,
 											Line:Extract::Line_Of(
 												self.Text,

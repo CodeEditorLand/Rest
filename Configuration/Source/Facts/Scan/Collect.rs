@@ -142,7 +142,7 @@ pub fn Fn(
 	// Keybindings, extension points and menus are rows of `FactKind`,
 	// interpreted by the one generic matcher: no bespoke visitor per family.
 	for Hit in crate::Facts::Match::From(&Text, &Parsed.program, Kinds) {
-		*Out.Matched.entry(Hit.Id.clone()).or_insert(0) += 1;
+		*Out.Matched.entry(Hit.ID.clone()).or_insert(0) += 1;
 
 		let Prop = |Name:&str| {
 			R!(Hit.Props
@@ -152,7 +152,7 @@ pub fn Fn(
 				|> Default)
 		};
 
-		match Hit.Id.as_str() {
+		match Hit.ID.as_str() {
 			"Keybindings" => {
 				let mut Key = Prop("primary");
 

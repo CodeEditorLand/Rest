@@ -48,7 +48,7 @@ use crate::Layout;
 
 /// One extension as the manifest records it.
 struct Found {
-	Id:String,
+	ID:String,
 
 	Path:String,
 
@@ -77,9 +77,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 	let mut All:Vec<Found> = Vec::new();
 
 	for Each in &Roots {
-		for Found { Id, Path, Manifest } in Scan(Each) {
-			match Seen.insert(Id.clone()) {
-				true => All.push(Found { Id, Path, Manifest }),
+		for Found { ID, Path, Manifest } in Scan(Each) {
+			match Seen.insert(ID.clone()) {
+				true => All.push(Found { ID, Path, Manifest }),
 
 				false => {},
 			}
@@ -90,7 +90,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 		.iter()
 		.map(|Each| {
 			json!({
-				"id": Each.Id,
+				"id": Each.ID,
 				"path": Each.Path,
 				"manifest": Each.Manifest,
 			})
@@ -191,7 +191,7 @@ fn Scan(Base:&Path) -> Vec<Found> {
 			};
 
 			Some(Found {
-				Id:format!("{}.{}", Publisher, Name),
+				ID:format!("{}.{}", Publisher, Name),
 
 				Path:Directory.to_string_lossy().to_string(),
 

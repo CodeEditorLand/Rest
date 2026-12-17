@@ -32,7 +32,7 @@ pub fn From<'a>(
 
 	crate::Facts::Match::From(Text, Program, &Kinds)
 		.into_iter()
-		.filter(|Hit| Hit.Id == "Proxies")
+		.filter(|Hit| Hit.ID == "Proxies")
 		.map(|Hit| {
 			Store::Proxy::Type {
 				Id:Hit.Key,
