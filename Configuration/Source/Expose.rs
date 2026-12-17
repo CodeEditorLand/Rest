@@ -223,17 +223,21 @@ impl<'a> Visit<'a> for Anchors {
 		It:&oxc_ast::ast::ExpressionStatement<'a>,
 	) {
 		if self.Ready.is_none() {
-			if let Expression::CallExpression(Each) = &It.expression {
-				let Completes =
-					Property(&Each.callee).as_deref() == Some("complete");
+			match &It.expression {
+				Expression::CallExpression(Each) => {
+					let Completes =
+						Property(&Each.callee).as_deref() == Some("complete");
 
-				let Argument = Each.arguments.iter().any(|Each| {
-					matches!(Each, Argument::Identifier(Each) if Each.name.as_str() == "workbench")
-				});
+					let Argument = Each.arguments.iter().any(|Each| {
+						matches!(Each, Argument::Identifier(Each) if Each.name.as_str() == "workbench")
+					});
 
-				if Completes && Argument {
-					self.Ready = Some(It.span.end as usize);
-				}
+					if Completes && Argument {
+						self.Ready = Some(It.span.end as usize);
+					}
+				},
+
+				_ => {},
 			}
 		}
 

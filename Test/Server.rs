@@ -35,8 +35,12 @@ impl Drop for Fixture {
 
 /// Write one file, creating its parent directories.
 fn Write(At:&Path, Body:&str) {
-	if let Some(Parent) = At.parent() {
-		std::fs::create_dir_all(Parent).expect("parent");
+	match At.parent() {
+		Some(Parent) => {
+			std::fs::create_dir_all(Parent).expect("parent");
+		},
+
+		None => {},
 	}
 
 	std::fs::write(At, Body).expect("write");

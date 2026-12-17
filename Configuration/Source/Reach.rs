@@ -266,34 +266,54 @@ struct Collector {
 
 impl<'a> Visit<'a> for Collector {
 	fn visit_import_declaration(&mut self, It:&ImportDeclaration<'a>) {
-		if let Some(Each) = It.source.value.as_str() {
-			self.Out.push(Each.to_string());
+		match It.source.value.as_str() {
+			Some(Each) => {
+				self.Out.push(Each.to_string());
+			},
+
+			None => {},
 		}
 
 		walk::walk_import_declaration(self, It);
 	}
 
 	fn visit_export_all_declaration(&mut self, It:&ExportAllDeclaration<'a>) {
-		if let Some(Each) = It.source.value.as_str() {
-			self.Out.push(Each.to_string());
+		match It.source.value.as_str() {
+			Some(Each) => {
+				self.Out.push(Each.to_string());
+			},
+
+			None => {},
 		}
 
 		walk::walk_export_all_declaration(self, It);
 	}
 
 	fn visit_export_from_declaration(&mut self, It:&ExportFromDeclaration<'a>) {
-		if let Some(Each) = It.source.value.as_str() {
-			self.Out.push(Each.to_string());
+		match It.source.value.as_str() {
+			Some(Each) => {
+				self.Out.push(Each.to_string());
+			},
+
+			None => {},
 		}
 
 		walk::walk_export_from_declaration(self, It);
 	}
 
 	fn visit_import_expression(&mut self, It:&ImportExpression<'a>) {
-		if let Expression::StringLiteral(Each) = &It.source {
-			if let Some(Each) = Each.value.as_str() {
-				self.Out.push(Each.to_string());
-			}
+		match &It.source {
+			Expression::StringLiteral(Each) => {
+				match Each.value.as_str() {
+					Some(Each) => {
+						self.Out.push(Each.to_string());
+					},
+
+					None => {},
+				}
+			},
+
+			_ => {},
 		}
 
 		walk::walk_import_expression(self, It);

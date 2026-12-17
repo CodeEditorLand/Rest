@@ -1,9 +1,10 @@
 //! # Server::Generated: the two artefacts upstream's gulp build produces
 //!
-//! ## What this is
+//! ## What it is
 //!
-//! Writes the NLS message bundle the workbench page loads as a module script,
-//! and delegates the stylesheet bundle the page links to `Stylesheet`.
+//! Writes the NLS message bundle the workbench page loads as a module script
+//! and the JSON array the server loader reads (`nls.messages.json`), and
+//! delegates the stylesheet bundle the page links to `Stylesheet`.
 //!
 //! ## Why it exists
 //!
@@ -38,9 +39,16 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 		 bundle.\nglobalThis._VSCODE_NLS_MESSAGES = [];\n",
 	);
 
+	let Messages_Json = Join!(&Out, "nls.messages.json");
+
+	Write!(&Messages_Json, "[]\n");
+
 	let Sheets = Stylesheet::Fn(Paths)?;
 
-	println!("generated\tnls.messages.js\t{} stylesheet(s) bundled", Sheets);
+	println!(
+		"generated	nls.messages.js + nls.messages.json	{} stylesheet(s) bundled",
+		Sheets
+	);
 
 	Ok(())
 }
