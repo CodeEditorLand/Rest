@@ -3,7 +3,7 @@
 # Rest - Channels
 
 revision: `working-tree`
-digest: `2ef5293ce33cee993abc015968e45687b827ea67764bcbea4da651059281062e`
+digest: `f255501b54be6bc295c3c22c3930c6c19e3d4a5080e29a551462b7a5be70e79a`
 
 | Id | Service | Side | Module:Line |
 |---|---|---|---|
@@ -56,6 +56,7 @@ digest: `2ef5293ce33cee993abc015968e45687b827ea67764bcbea4da651059281062e`
 | `telemetryAppender` | - | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:367` |
 | `telemetryAppender` | - | `node` | `vs/workbench/contrib/debug/node/telemetryApp.ts:15` |
 | `test` | - | `node` | `vs/base/parts/ipc/test/node/testApp.ts:35` |
+| `testchannel` | - | `both` | `vs/base/parts/ipc/test/common/ipc.test.ts:333` |
 | `update` | - | `unknown` | `vs/code/electron-main/app.ts:1436` |
 | `url` | `IURLService` | `unknown` | `vs/code/electron-main/app.ts:1503` |
 | `urlHandler` | - | `unknown` | `vs/workbench/services/url/electron-browser/urlService.ts:39` |
