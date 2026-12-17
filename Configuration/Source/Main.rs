@@ -1,21 +1,3 @@
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-#![allow(
-	non_snake_case,
-	non_camel_case_types,
-	non_upper_case_globals,
-	dead_code,
-	unused_imports,
-	unused_variables,
-	unused_assignments,
-	clippy::single_match,
-	// House style: a decision is a `match` with named arms, never an
-	// `if let`, `matches!` or `?` shortcut.
-	clippy::collapsible_match,
-	clippy::match_like_matches_macro,
-	clippy::needless_match,
-	clippy::question_mark
-)]
-
 //! # Rest: the binary entry point
 //!
 //! ## What this is
@@ -34,6 +16,24 @@
 //! - A silent failure: an error is printed to standard error and the process
 //!   exits non-zero.
 //! - A swallowed exit code: the dispatch result decides the status.
+
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match,
+	// House style: a decision is a `match` with named arms, never an
+	// `if let`, `matches!` or `?` shortcut.
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark
+)]
 
 use Library::CLI;
 
