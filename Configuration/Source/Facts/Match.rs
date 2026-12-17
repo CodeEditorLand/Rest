@@ -271,11 +271,15 @@ impl<'a> Visit<'a> for Collector<'a> {
 								_ => None,
 							};
 
-							if let Some(Value) = Value {
-								self.Consts.insert(
-									format!("{}.{}", Ident.name, Name),
-									Value.to_string(),
-								);
+							match Value {
+								Some(Value) => {
+									self.Consts.insert(
+										format!("{}.{}", Ident.name, Name),
+										Value.to_string(),
+									);
+								},
+
+								None => {},
 							}
 						}
 					},

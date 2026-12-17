@@ -159,8 +159,10 @@ fn Resolve_Ts(
 	let Cand = Cand.strip_suffix(".js").unwrap_or(&Cand).to_string();
 
 	for Option_ in [format!("{Cand}.ts"), format!("{Cand}/index.ts"), Cand] {
-		if let Some(&Each) = Index.get(&Option_) {
-			return Some(Each);
+		match Index.get(&Option_) {
+			Some(&Each) => return Some(Each),
+
+			None => {},
 		}
 	}
 
@@ -568,8 +570,12 @@ fn Report(
 	for Rel in &Graph.Files {
 		let Parts:Vec<&str> = Rel.split('/').collect();
 
-		if let Some(At) = Parts.iter().position(|Each| *Each == "node") {
-			*Node_Dirs.entry(Parts[..=At].join("/")).or_default() += 1;
+		match Parts.iter().position(|Each| *Each == "node") {
+			Some(At) => {
+				*Node_Dirs.entry(Parts[..=At].join("/")).or_default() += 1;
+			},
+
+			None => {},
 		}
 	}
 
