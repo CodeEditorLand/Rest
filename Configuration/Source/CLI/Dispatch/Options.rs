@@ -57,5 +57,8 @@ pub(crate) fn Fn(Matches:&ArgMatches) -> Configuration::Compiler::Struct {
 	// rebuild emits the same artefacts as the build it follows.
 	Config.SourceMap = Matches.get_flag("SourceMaps");
 
+	Config.UseDefineForClassFields =
+		Matches.get_flag("UseDefineForClassFields");
+
 	Config
 }

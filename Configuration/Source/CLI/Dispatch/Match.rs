@@ -538,9 +538,6 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 
 			let Parallel = Compile.get_flag("Parallel");
 
-			let UseDefineForClassFields =
-				Compile.get_flag("UseDefineForClassFields");
-
 			Compiler::Run::Fn(
 				Configuration::Compile::Struct {
 					Entry:vec![vec![Input]],
@@ -558,8 +555,6 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 					Config:Options::Fn(Compile),
 
 					Output,
-
-					UseDefineForClassFields,
 
 					// The separator and the suffix are not flags: the default
 					// carries both, so a caller cannot set them to a value the
@@ -582,9 +577,6 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 				.expect("Cannot get Output.")
 				.to_owned();
 
-			let UseDefineForClassFields =
-				Watch.get_flag("UseDefineForClassFields");
-
 			// The watched root is the input directory: every write under it
 			// is a candidate for a rebuild.
 			Compiler::Watch::Fn(
@@ -599,8 +591,6 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 					Config:Options::Fn(Watch),
 
 					Output,
-
-					UseDefineForClassFields,
 
 					..Configuration::Compile::Struct::default()
 				},
