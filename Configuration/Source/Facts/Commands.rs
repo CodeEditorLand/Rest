@@ -109,7 +109,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 							Expression::TSAsExpression(One) => {
 								match &One.expression {
 									Expression::StringLiteral(Lit) => {
-										Lit.value.as_str().map(|Each| Each.to_string())
+										Lit.value
+											.as_str()
+											.map(|Each| Each.to_string())
 									},
 
 									_ => None,
@@ -121,11 +123,15 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 						match Text {
 							Some(Text) => {
-								self.Consts.insert(Ident.name.to_string(), Text.clone());
+								self.Consts.insert(
+									Ident.name.to_string(),
+									Text.clone(),
+								);
 
 								let Name = Ident.name.as_str();
 
-								if (Name.contains("COMMAND_ID") || Name.ends_with("_ID"))
+								if (Name.contains("COMMAND_ID")
+									|| Name.ends_with("_ID"))
 									&& self.Looks(&Text)
 								{
 									self.Push(&Text, It.span.start);

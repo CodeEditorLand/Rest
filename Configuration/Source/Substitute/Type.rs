@@ -7,11 +7,11 @@
 //!
 //! ## Why it exists
 //!
-//! The retired pipeline declared this contract in TypeScript and then materialised it with
-//! a function that computed the relative specifier from the two module
-//! identities. The declaration was already data; only the language of the
-//! consumer was not. This is the same contract as typed data, so the
-//! compiler - not a plugin callback - decides what replaces what.
+//! The retired pipeline declared this contract in TypeScript and then
+//! materialised it with a function that computed the relative specifier from
+//! the two module identities. The declaration was already data; only the
+//! language of the consumer was not. This is the same contract as typed data,
+//! so the compiler - not a plugin callback - decides what replaces what.
 //!
 //! The relative specifier is deliberately absent. It is a consequence of the
 //! two module locations, and declaring it here as well would be the

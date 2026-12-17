@@ -16,7 +16,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A guessed provider: every module path below is the one the contract declared.
+//! - A guessed provider: every module path below is the one the contract
+//!   declared.
 //! - A default export that was not declared: `IncludeDefault` is per contract,
 //!   not a default of the registry.
 //! - A silent ordering claim: `Registry` is a list, and the caller decides

@@ -10,9 +10,10 @@
 //! The re-export text is what the running editor loads instead of the
 //! upstream module, so an off-by-one in the relative path is a module that
 //! resolves to nothing at run time and compiles perfectly. The expected
-//! strings below are the ones the replaced TypeScript `Substitute/Materialize.ts`
-//! produced for the same contracts, so this test is a differential check
-//! against the implementation being replaced, not a restatement of the Rust code.
+//! strings below are the ones the replaced TypeScript
+//! `Substitute/Materialize.ts` produced for the same contracts, so this test is
+//! a differential check against the implementation being replaced, not a
+//! restatement of the Rust code.
 //!
 //! ## What it refuses
 //!
@@ -266,10 +267,7 @@ fn EveryMovedContractKeepsItsPlacement() {
 	let Expected:Vec<(&str, &str)> = vec![
 		("Rest.TelemetryService", "./CELNullTelemetryService.js"),
 		("Rest.UpdateService", "./CELNullUpdateService.js"),
-		(
-			"Rest.ExtensionGalleryService",
-			"./CELNullExtensionGalleryService.js",
-		),
+		("Rest.ExtensionGalleryService", "./CELNullExtensionGalleryService.js"),
 		("Rest.BrowserSearchService", "../common/CELSearchService.js"),
 		(
 			"Rest.ExtensionScannerService",

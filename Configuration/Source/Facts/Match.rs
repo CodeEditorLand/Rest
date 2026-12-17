@@ -173,9 +173,11 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 								let Service = Target::First_Service(&Target);
 
-								let Interface = Target::Interface_Of(self.Text, It);
+								let Interface =
+									Target::Interface_Of(self.Text, It);
 
-								let Props = Extract::Props_Of(self.Text, It, Index);
+								let Props =
+									Extract::Props_Of(self.Text, It, Index);
 
 								self.Out.push(Hit {
 									Id,
@@ -218,8 +220,10 @@ impl<'a> Visit<'a> for Collector<'a> {
 					Some(Expression::StringLiteral(Lit)) => {
 						match Lit.value.as_str() {
 							Some(Value) => {
-								self.Consts
-									.insert(Ident.name.to_string(), Value.to_string());
+								self.Consts.insert(
+									Ident.name.to_string(),
+									Value.to_string(),
+								);
 							},
 
 							None => {},
@@ -243,14 +247,17 @@ impl<'a> Visit<'a> for Collector<'a> {
 							&Call.callee,
 						) {
 							Some(Kind) => {
-								let Index = Kind.Arg.parse::<usize>().unwrap_or(0);
+								let Index =
+									Kind.Arg.parse::<usize>().unwrap_or(0);
 
 								let Id = Kind.Id.clone();
 
 								match Extract::Arg_String(Call, Index) {
 									Some(Key) => {
 										if Key.is_empty() {
-											walk::walk_variable_declarator(self, It);
+											walk::walk_variable_declarator(
+												self, It,
+											);
 
 											return;
 										}

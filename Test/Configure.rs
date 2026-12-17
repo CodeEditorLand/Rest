@@ -181,7 +181,8 @@ fn UnknownPropertyIsUnchanged() {
 fn MissingDefaultIsUnchanged() {
 	assert_eq!(
 		Configure::Terminal::Default(
-			"export const C = { 'terminal.integrated.gpuAcceleration': { type: 'string' } };\n",
+			"export const C = { 'terminal.integrated.gpuAcceleration': { \
+			 type: 'string' } };\n",
 			Configure::Terminal::Property,
 			"auto",
 			"off",

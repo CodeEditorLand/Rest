@@ -46,7 +46,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 	let Sheets = Stylesheet::Fn(Paths)?;
 
 	println!(
-		"generated	nls.messages.js + nls.messages.json	{} stylesheet(s) bundled",
+		"generated	nls.messages.js + nls.messages.json	{} stylesheet(s) \
+		 bundled",
 		Sheets
 	);
 

@@ -5,7 +5,8 @@
 //! The families of exclusion patterns (`Exclusion`), the matcher that reads
 //! them (`Pattern`), and the two questions over them: which family owns a
 //! module path (`Path`), and which family a module's content names (`Content`).
-//! A product names the families it does not ship; nothing is deleted by pattern.
+//! A product names the families it does not ship; nothing is deleted by
+//! pattern.
 //!
 //! ## Why it exists
 //!

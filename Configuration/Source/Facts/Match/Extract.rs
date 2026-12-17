@@ -162,7 +162,10 @@ pub fn Key_Of(
 					Expression::Identifier(Ident) if Value == "Const" => {
 						match Consts.get(Ident.name.as_str()) {
 							Some(Key) => {
-								return Some((Key.clone(), Prop_One.span.start));
+								return Some((
+									Key.clone(),
+									Prop_One.span.start,
+								));
 							},
 
 							None => {},

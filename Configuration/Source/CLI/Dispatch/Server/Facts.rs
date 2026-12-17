@@ -35,7 +35,9 @@ pub fn Fn(Store:&str) {
 				"Services",
 			) {
 				Ok(true) => {
-					println!("forgot Rest Services (moved to the Service table)");
+					println!(
+						"forgot Rest Services (moved to the Service table)"
+					);
 				},
 
 				_ => {},

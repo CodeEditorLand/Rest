@@ -115,8 +115,7 @@ graph LR
    `ESBuild` bundling, NLS (Native Language Service) extraction and replacement,
    and compilation worker management.
 4. **Integrate with Land Architecture** - Serve as the build-time compilation
-   step that produces the bundles `Cocoon` loads,
-   orchestrated by `Maintain`.
+   step that produces the bundles `Cocoon` loads, orchestrated by `Maintain`.
 
 ---
 
@@ -341,11 +340,11 @@ graph LR
     - It configures itself through `Struct/` type-safe data definitions.
 - `Rest` is the compilation step for the broader Land toolchain.
 
-| Consumer                   | Role              | Integration                                                           |
-| -------------------------- | ----------------- | --------------------------------------------------------------------- |
-| **`Maintain`** 💪🏻          | Build system      | Invokes the `Rest` CLI/binary as part of the Land build orchestration |
-| **`Dependency/Editor`** 💻 | VS Code source    | Input tree `Rest` reads and compiles                                  |
-| **`Cocoon`** 🦋            | Extension host    | Loads (`require()`s) the compiled tree `Rest` produced                |
+| Consumer                   | Role           | Integration                                                           |
+| -------------------------- | -------------- | --------------------------------------------------------------------- |
+| **`Maintain`** 💪🏻          | Build system   | Invokes the `Rest` CLI/binary as part of the Land build orchestration |
+| **`Dependency/Editor`** 💻 | VS Code source | Input tree `Rest` reads and compiles                                  |
+| **`Cocoon`** 🦋            | Extension host | Loads (`require()`s) the compiled tree `Rest` produced                |
 
 `Rest` depends on `Common` 🧑🏻‍🏭 for shared type definitions and utility functions
 used across the Land `Rust` infrastructure.

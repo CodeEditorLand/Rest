@@ -156,7 +156,11 @@ pub fn Fn() -> Vec<Exclusion> {
 				"/base/browser/dompurify",
 			],
 		},
-		Exclusion { Identity:"Server", Kind:Kind::Path, Patterns:&["/server/"] },
+		Exclusion {
+			Identity:"Server",
+			Kind:Kind::Path,
+			Patterns:&["/server/"],
+		},
 		Exclusion {
 			Identity:"Standalone",
 
