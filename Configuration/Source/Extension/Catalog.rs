@@ -18,8 +18,8 @@
 //!
 //! - A directory without a readable `package.json`: counted as skipped, never
 //!   guessed at.
-//! - A silent empty catalogue: the scanned and skipped counters travel with
-//!   the rows into the projection metadata.
+//! - A silent empty catalogue: the scanned and skipped counters travel with the
+//!   rows into the projection metadata.
 
 use std::path::Path;
 
@@ -148,7 +148,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 fn Dependencies_Of(Parsed:&Value) -> Vec<String> {
 	let mut Out:Vec<String> = Vec::new();
 
-	if let Some(Map) = Parsed.get("dependencies").and_then(|Each| Each.as_object()) {
+	if let Some(Map) =
+		Parsed.get("dependencies").and_then(|Each| Each.as_object())
+	{
 		for (Name, Range) in Map {
 			let Range = Range.as_str().unwrap_or("*");
 
@@ -176,10 +178,10 @@ pub fn Write(Store:&Path, Outcome:&Outcome) -> Result<usize, String> {
 /// Shared runtime packages the pinned editor aliases, as `(package, placed
 /// name)`.
 ///
-/// A manifest entry such as `"typescript": "npm:@typescript/typescript6@^6.0.2"`
-/// names a package to install under another directory name; the extension
-/// resolves the placed name, so the placement has to honour the alias instead
-/// of a hardcoded pair.
+/// A manifest entry such as `"typescript":
+/// "npm:@typescript/typescript6@^6.0.2"` names a package to install under
+/// another directory name; the extension resolves the placed name, so the
+/// placement has to honour the alias instead of a hardcoded pair.
 pub fn Shared(Paths:&Layout::Struct) -> Vec<(String, String)> {
 	let Manifest = Path::new(Paths.Dependency).join("package.json");
 
@@ -195,7 +197,7 @@ pub fn Shared(Paths:&Layout::Struct) -> Vec<(String, String)> {
 		Err(_) => return Vec::new(),
 	};
 
-	let mut Out:Vec<(String, String)> = Vec::new();
+	let mut Aliases:Vec<(String, String)> = Vec::new();
 
 	for Section in ["dependencies", "devDependencies"] {
 		let Some(Map) = Parsed.get(Section).and_then(|Each| Each.as_object())
@@ -204,9 +206,8 @@ pub fn Shared(Paths:&Layout::Struct) -> Vec<(String, String)> {
 		};
 
 		for (Name, Value) in Map {
-			let Some(Alias) = Value
-				.as_str()
-				.and_then(|Each| Each.strip_prefix("npm:"))
+			let Some(Alias) =
+				Value.as_str().and_then(|Each| Each.strip_prefix("npm:"))
 			else {
 				continue;
 			};
@@ -217,11 +218,24 @@ pub fn Shared(Paths:&Layout::Struct) -> Vec<(String, String)> {
 				_ => Alias.to_string(),
 			};
 
-			if !Out.iter().any(|(Each, _)| Each == &Package) {
-				Out.push((Package, Name.clone()));
+			if !Aliases.iter().any(|(Each, _)| Each == &Package) {
+				Aliases.push((Package, Name.clone()));
 			}
 		}
 	}
+
+	// A build-tool alias chain (`@typescript/native -> typescript`, `typescript
+	// -> @typescript/typescript6`) resolves only its leaf: the placed name an
+	// extension resolves at run time is the one no other alias installs over.
+	let mut Out:Vec<(String, String)> = Aliases
+		.iter()
+		.filter(|(Package, Placed)| {
+			!Aliases.iter().any(|(Other, Each)| {
+				Other != Package && Each == Package && Each != Placed
+			})
+		})
+		.cloned()
+		.collect();
 
 	Out.sort();
 

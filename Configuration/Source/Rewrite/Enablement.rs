@@ -39,21 +39,21 @@ pub const RemoveAnchor:&str = "remove(key, scope, external = false) {";
 /// The payload that forwards the written value to Mountain.
 fn StorePayload() -> String {
 	format!(
-		"if (key === \"extensionsIdentifiers/disabled\") {{ try {{ \
-		 const __LandInvoke = globalThis.__TAURI_INTERNALS__?.invoke ?? \
+		"if (key === \"extensionsIdentifiers/disabled\") {{ try {{ const \
+		 __LandInvoke = globalThis.__TAURI_INTERNALS__?.invoke ?? \
 		 globalThis.__TAURI__?.core?.invoke ?? globalThis.__TAURI__?.invoke; \
 		 if (typeof __LandInvoke === \"function\") \
 		 __LandInvoke(\"MountainIPCInvoke\", {{ method: \
-		 \"extensions:setDisabled\", params: [value] }}).catch(() => {{}}); }} \
-		 catch {{}} }}"
+		 \"extensions:setDisabled\", params: [value] }}).catch(() => {{}}); \
+		 }} catch {{}} }}"
 	)
 }
 
 /// The payload that forwards a removal (empty disabled list) to Mountain.
 fn RemovePayload() -> String {
 	format!(
-		"if (key === \"extensionsIdentifiers/disabled\") {{ try {{ \
-		 const __LandInvoke = globalThis.__TAURI_INTERNALS__?.invoke ?? \
+		"if (key === \"extensionsIdentifiers/disabled\") {{ try {{ const \
+		 __LandInvoke = globalThis.__TAURI_INTERNALS__?.invoke ?? \
 		 globalThis.__TAURI__?.core?.invoke ?? globalThis.__TAURI__?.invoke; \
 		 if (typeof __LandInvoke === \"function\") \
 		 __LandInvoke(\"MountainIPCInvoke\", {{ method: \

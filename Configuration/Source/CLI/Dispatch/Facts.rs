@@ -81,7 +81,10 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	Record::Scoped(
 		"extensions",
-		crate::Extension::Catalog::Write(std::path::Path::new(&Store), &Catalog),
+		crate::Extension::Catalog::Write(
+			std::path::Path::new(&Store),
+			&Catalog,
+		),
 		Catalog.Scanned,
 		Catalog.Skipped,
 	);

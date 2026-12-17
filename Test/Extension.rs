@@ -26,9 +26,11 @@
 
 use std::path::{Path, PathBuf};
 
-use Library::Artifact::Server::Candidate::Excluded;
-use Library::Extension::Catalog;
-use Library::Layout;
+use Library::{
+	Artifact::Server::Candidate::Excluded,
+	Extension::Catalog,
+	Layout,
+};
 
 /// Every shipped extension that declares a node entry has a source root.
 #[test]
@@ -60,31 +62,18 @@ fn Every_Main_Entry_Has_A_Source_Root() {
 			continue;
 		};
 
-		let Relative = Entry.trim_start_matches("./");
+		let Directory = Root.join(&Row.Directory);
 
-		let Split = match Relative.strip_prefix("out/") {
-			Some(After) => Some((String::new(), After.to_string())),
-
-			None => Relative
-				.split_once("/out/")
-				.map(|(Prefix, After)| (Prefix.to_string(), After.to_string())),
-		};
-
-		let Some((Prefix, _)) = Split else {
+		let Some((Source, _)) = Library::Extension::Roots(&Directory, Entry)
+		else {
 			// A `dist/` bundle is not a per-file compile.
 			continue;
 		};
 
-		let Base = match Prefix.is_empty() {
-			true => Root.join(&Row.Directory),
-
-			false => Root.join(&Row.Directory).join(&Prefix),
-		};
-
 		Checked += 1;
 
-		if !Base.join("src").is_dir() {
-			Missing.push(format!("{} ({})", Row.Directory, Relative));
+		if !Source.is_dir() {
+			Missing.push(format!("{} ({})", Row.Directory, Entry));
 		}
 	}
 
@@ -100,9 +89,9 @@ fn Every_Main_Entry_Has_A_Source_Root() {
 /// The enablement rewrite injects both bridges and is idempotent.
 #[test]
 fn Enablement_Rewrite_Is_Idempotent() {
-	let Source = "class A {\n\tstore(key, value, scope, target, \
-	              external = false) {\n\t\treturn 1;\n\t}\n\tremove(key, \
-	              scope, external = false) {\n\t\treturn 2;\n\t}\n}\n";
+	let Source = "class A {\n\tstore(key, value, scope, target, external = \
+	              false) {\n\t\treturn 1;\n\t}\n\tremove(key, scope, external \
+	              = false) {\n\t\treturn 2;\n\t}\n}\n";
 
 	let First = Library::Rewrite::Enablement::Fn(Source);
 
@@ -156,15 +145,12 @@ fn Manifest_Declares_Every_Extension_Dependency() {
 		.and_then(|Each| Each.as_object())
 		.expect("Rest/package.json declares dependencies");
 
-	let Missing:Vec<&String> = Names
-		.iter()
-		.filter(|Name| !Declared.contains_key(*Name))
-		.collect();
+	let Missing:Vec<&String> =
+		Names.iter().filter(|Name| !Declared.contains_key(*Name)).collect();
 
 	assert!(
 		Missing.is_empty(),
-		"Rest/package.json is missing {} derived extension \
-		 dependencies: {:?}",
+		"Rest/package.json is missing {} derived extension dependencies: {:?}",
 		Missing.len(),
 		Missing
 	);

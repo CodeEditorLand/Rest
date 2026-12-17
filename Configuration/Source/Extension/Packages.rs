@@ -37,27 +37,32 @@ struct Package {
 /// Place every runtime package the shipped built-ins depend on.
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 	let mut Rows = match std::env::var("LAND_STORE") {
-		Ok(Store) => Store::Extension::Read(Path::new(&Store)).unwrap_or_default(),
+		Ok(Store) => {
+			Store::Extension::Read(Path::new(&Store)).unwrap_or_default()
+		},
 
-		Err(_) => Store::Extension::Read(Path::new(
-			&crate::CLI::Dispatch::Store::Path(),
-		))
-		.unwrap_or_default(),
+		Err(_) => {
+			Store::Extension::Read(Path::new(
+				&crate::CLI::Dispatch::Store::Path(),
+			))
+			.unwrap_or_default()
+		},
 	};
 
 	if Rows.is_empty() {
-		Rows = crate::Extension::Catalog::Fn(&crate::Layout::Default::Fn()).Rows;
+		Rows =
+			crate::Extension::Catalog::Fn(&crate::Layout::Default::Fn()).Rows;
 	}
 
 	let Excluded = crate::Artifact::Server::Candidate::Excluded();
 
-	let mut Names = crate::Extension::Catalog::Dependency_Names(&Rows, &Excluded);
+	let mut Names =
+		crate::Extension::Catalog::Dependency_Names(&Rows, &Excluded);
 
 	// Packages the pinned editor aliases to another directory name (the
 	// shared tsserver among them): the extension resolves the placed name.
-	let Shared = crate::Extension::Catalog::Shared(
-		&crate::Layout::Default::Fn(),
-	);
+	let Shared =
+		crate::Extension::Catalog::Shared(&crate::Layout::Default::Fn());
 
 	for (Package, _) in &Shared {
 		if !Names.iter().any(|Each| Each == Package) {
@@ -108,12 +113,12 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 
 		// The package's own runtime dependencies join the closure: a hoisted
 		// install keeps them as siblings, so one level of walk reaches them.
-		if let Ok(Raw) = std::fs::read_to_string(Directory.join("package.json")) {
+		if let Ok(Raw) = std::fs::read_to_string(Directory.join("package.json"))
+		{
 			if let Ok(Parsed) = serde_json::from_str::<serde_json::Value>(&Raw)
 			{
-				if let Some(Map) = Parsed
-					.get("dependencies")
-					.and_then(|Each| Each.as_object())
+				if let Some(Map) =
+					Parsed.get("dependencies").and_then(|Each| Each.as_object())
 				{
 					for Child in Map.keys() {
 						if !Queue.contains(Child) {
@@ -127,9 +132,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 		Resolved.push(Package { Name, Directory });
 	}
 
-	let Destination = Path::new(Paths.Target)
-		.join(Paths.Extension)
-		.join("node_modules");
+	let Destination =
+		Path::new(Paths.Target).join(Paths.Extension).join("node_modules");
 
 	let mut Placed = 0usize;
 

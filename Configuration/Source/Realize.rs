@@ -277,7 +277,8 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 			Rewrite::Outcome::Absent => {
 				Refused = Some(
-					"the storage store/remove anchors were not found".to_string(),
+					"the storage store/remove anchors were not found"
+						.to_string(),
 				);
 			},
 		}

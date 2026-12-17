@@ -41,9 +41,7 @@ use std::{
 };
 
 use anyhow::Result;
-
 use rayon::prelude::*;
-
 use serde_json::{Map, Value, json};
 
 use crate::Layout;
@@ -109,11 +107,13 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 			// against the real extensions root at run time, so the manifest is
 			// valid in a `.app` bundle and in a dev tree alike.
 			let Recorded = match Each.Builtin {
-				true => Path::new(&Each.Path)
-					.file_name()
-					.and_then(|Name| Name.to_str())
-					.map(|Name| format!("{}/{}", Paths.Extension, Name))
-					.unwrap_or_else(|| Each.Path.clone()),
+				true => {
+					Path::new(&Each.Path)
+						.file_name()
+						.and_then(|Name| Name.to_str())
+						.map(|Name| format!("{}/{}", Paths.Extension, Name))
+						.unwrap_or_else(|| Each.Path.clone())
+				},
 
 				false => Each.Path.clone(),
 			};
@@ -304,17 +304,48 @@ fn Resolve(Value:&mut Value, NLS:&Map<String, Value>) {
 	}
 }
 
+/// The source root and output root one `main` entry compiles from and to.
+///
+/// `out/...` reads `src/`; `client/out/...` reads `client/src/`. A `dist/`
+/// entry is a bundle and has no per-file roots, so it answers `None`. The
+/// compile pass and the catalogue gate both call this, so the two cannot
+/// disagree about where an extension's source lives.
+pub fn Roots(Directory:&Path, Entry:&str) -> Option<(PathBuf, PathBuf)> {
+	let Relative = Entry.trim_start_matches("./");
+
+	let Prefix = match Relative.strip_prefix("out/") {
+		Some(_) => String::new(),
+
+		None => {
+			match Relative.split_once("/out/") {
+				Some((Prefix, _)) => Prefix.to_string(),
+
+				None => return None,
+			}
+		},
+	};
+
+	let Base = match Prefix.is_empty() {
+		true => Directory.to_path_buf(),
+
+		false => Directory.join(&Prefix),
+	};
+
+	Some((Base.join("src"), Base.join("out")))
+}
+
 /// Compile every built-in extension whose manifest declares a per-file `out/`
 /// entry point, from its own `src/` tree.
 ///
 /// ## What this is
 ///
-/// A built-in extension declares a node `main` either under `out/` (`./out/main`,
-/// `./out/extension`) or under a nested client tree (`./client/out/node/htmlClientMain`).
-/// The source root is the directory before `out/` with `src` in place of `out`:
-/// `out/` reads `src/`, `client/out/` reads `client/src/`. Each root compiles
-/// with the same compiler the editor tree uses; a `dist/` entry is a bundle
-/// and is counted, not guessed at.
+/// A built-in extension declares a node `main` either under `out/`
+/// (`./out/main`, `./out/extension`) or under a nested client tree
+/// (`./client/out/node/htmlClientMain`). The source root is the directory
+/// before `out/` with `src` in place of `out`: `out/` reads `src/`,
+/// `client/out/` reads `client/src/`. Each root compiles with the same compiler
+/// the editor tree uses; a `dist/` entry is a bundle and is counted, not
+/// guessed at.
 ///
 /// ## Why it exists
 ///
@@ -376,27 +407,11 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 		}
 
 		// `out/...` reads `src/`; `client/out/...` reads `client/src/`.
-		let Split = match Relative.strip_prefix("out/") {
-			Some(After) => Some((String::new(), After.to_string())),
-
-			None => Relative
-				.split_once("/out/")
-				.map(|(Prefix, After)| (Prefix.to_string(), After.to_string())),
-		};
-
-		let Some((Prefix, _After)) = Split else {
+		let Some((Source, Output)) = Roots(&Directory, &Relative) else {
 			Bundled += 1;
 
 			continue;
 		};
-
-		let Base = match Prefix.is_empty() {
-			true => Directory.clone(),
-
-			false => Directory.join(&Prefix),
-		};
-
-		let Source = Base.join("src");
 
 		if !Source.is_dir() {
 			Missing += 1;
@@ -418,7 +433,7 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 				".d.ts".to_string(),
 				"/test/".to_string(),
 			],
-			Base.join("out").to_string_lossy().to_string(),
+			Output.to_string_lossy().to_string(),
 		);
 
 		crate::Compiler::Run::Fn(Options, false).await?;

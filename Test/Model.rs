@@ -77,6 +77,11 @@ fn the_committed_services_projection_is_current() {
 
 	Projected(ElementDir, "Commands.md", &Commands);
 
+	let Extensions = Library::Model::Plan::Extensions(&Store, "working-tree")
+		.expect("renders");
+
+	Projected(ElementDir, "Extensions.md", &Extensions);
+
 	// The requirements the plans generated for those projections, re-derived.
 	let Requirements = vec![
 		Store::Model::Check(
@@ -127,6 +132,14 @@ fn the_committed_services_projection_is_current() {
 			"working-tree",
 			&Commands,
 		),
+		Store::Model::Check(
+			"Rest",
+			"Extensions",
+			"Extensions.md",
+			ElementDir,
+			"working-tree",
+			&Extensions,
+		),
 	];
 
 	for Each in &Requirements {
@@ -144,13 +157,14 @@ fn the_committed_services_projection_is_current() {
 
 	let Output = format!(
 		"Services.md={};Channels.md={};Schemas.md={};Proxies.md={};Conditions.\
-		 md={};Commands.md={};Requirements.md={}",
+		 md={};Commands.md={};Extensions.md={};Requirements.md={}",
 		Store::Model::Digest_Of(&Services),
 		Store::Model::Digest_Of(&Channels),
 		Store::Model::Digest_Of(&Schemas),
 		Store::Model::Digest_Of(&Proxies),
 		Store::Model::Digest_Of(&Conditions),
 		Store::Model::Digest_Of(&Commands),
+		Store::Model::Digest_Of(&Extensions),
 		Store::Model::Digest_Of(&Requirements_Text),
 	);
 
