@@ -56,6 +56,8 @@ use rayon::prelude::*;
 
 use crate::Layout;
 
+pub mod Explore;
+
 /// The modules reachable from a set of entry paths, and how many relative
 /// specifiers resolved nowhere.
 pub fn Reachable(Base:&Path, Roots:&[&str]) -> (BTreeSet<PathBuf>, usize) {

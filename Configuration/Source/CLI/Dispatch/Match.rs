@@ -24,12 +24,16 @@
 use clap::ArgMatches;
 
 use crate::CLI::{Entry, Parallel, Sequential};
-use super::{Artifact, Compile, Facts, Model, Reach, Server, Watch};
+use super::{Artifact, Compile, Explore, Facts, Model, Reach, Server, Watch};
 
 /// Dispatch one already-parsed command surface.
 pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 	if Matches.subcommand_matches("reach").is_some() {
 		return Reach::Fn();
+	}
+
+	if Matches.subcommand_matches("explore").is_some() {
+		return Explore::Fn();
 	}
 
 	if Matches.subcommand_matches("land").is_some() {

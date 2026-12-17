@@ -36,6 +36,8 @@ pub mod Options;
 
 pub mod Reach;
 
+pub mod Explore;
+
 pub mod Record;
 
 pub mod Server;

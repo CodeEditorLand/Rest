@@ -162,6 +162,12 @@ pub fn Fn() -> Command {
 			Command::new("reach")
 				.about("Report how much of the tree the entries reach"),
 		)
+		.subcommand(
+			Command::new("explore").about(
+				"Generative exploration of the pinned source: contexts, typed \
+				 holes, reach, sequences",
+			),
+		)
 		.subcommand(Command::new("model").about(
 			"Re-emit the Element's Model projections from the store (no tree \
 			 rebuild)",
