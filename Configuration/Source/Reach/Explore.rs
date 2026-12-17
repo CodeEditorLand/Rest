@@ -516,7 +516,11 @@ fn Stepwise(
 }
 
 /// Report the generative exploration of the pinned source tree.
-pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
+fn Report(
+	Paths:&Layout::Struct,
+
+	Entries:&[&str],
+) -> Result<(String, Vec<String>)> {
 	let Base = Path::new(Paths.Dependency).join("src/vs");
 
 	let Graph = Build(&Base)?;
@@ -686,10 +690,24 @@ pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 		 -->\n\n# Rest - Explore\n\ndigest: `{Digest}`\n\n{Body}\n"
 	);
 
+	Ok((Text, Out))
+}
+
+/// Render the exploration report text (header, digest and body) without
+/// writing or printing: the gate compares the committed `Explore.md` with it.
+pub fn Render(Paths:&Layout::Struct, Entries:&[&str]) -> Result<String> {
+	Ok(Report(Paths, Entries)?.0)
+}
+
+/// Report the generative exploration: print the lines and write the
+/// `Model/Explore.md` projection through `Store::Model::Write`.
+pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
+	let (Text, Out) = Report(Paths, Entries)?;
+
 	let ElementDir = Path::new(env!("CARGO_MANIFEST_DIR"));
 
-	match std::fs::write(ElementDir.join("Model/Explore.md"), &Text) {
-		Ok(()) => {},
+	match Store::Model::Write(ElementDir, "Explore.md", &Text) {
+		Ok(_) => {},
 
 		Err(Why) => eprintln!("explore: model not written: {Why}"),
 	}

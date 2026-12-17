@@ -78,3 +78,20 @@ fn the_exploration_runs_over_the_default_layout() {
 	Explore::Fn(&Layout, &["vs/workbench/workbench.web.main.js"])
 		.expect("the exploration runs over the pinned source");
 }
+
+#[test]
+fn the_committed_explore_projection_is_current() {
+	let Layout = Library::Layout::Default::Fn();
+
+	let Entries = Library::Server::Product()
+		.Entries()
+		.expect("the product declares an entry set");
+
+	let Text =
+		Explore::Render(&Layout, Entries).expect("renders the exploration");
+
+	let ElementDir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+
+	Store::Model::Gate(ElementDir, "Explore.md", &Text)
+		.expect("the committed projection is current");
+}
