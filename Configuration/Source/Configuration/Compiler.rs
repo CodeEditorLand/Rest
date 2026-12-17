@@ -21,9 +21,10 @@
 //!   removed rather than left as flags that do nothing.
 //! - A free-form module format: `ModuleFormat::Enum` is the only accepted
 //!   spelling, and an unknown string parses to CommonJS explicitly.
-//! - A format this crate cannot produce: the field is carried to the transform
-//!   config and read by nothing, so no run changes a file's module system. The
-//!   default is `None` (preserve) rather than a format Rest does not emit.
+//! - A format this crate cannot produce: AMD and UMD parse to their own
+//!   variants and the transformer refuses them by name; `None` (preserve) is
+//!   the default for a standalone invocation, and `From` derives the format
+//!   from the module spelling the source declares.
 //! - An unsupported target: the transformer refuses one it cannot resolve, so a
 //!   target is either effective or an error.
 
@@ -37,7 +38,6 @@ pub struct Struct {
 
 	/// Module system (`commonjs`, `esmodule`).
 	pub Module:String,
-
 	/// Emit decorator metadata.
 	pub EmitDecoratorsMetadata:bool,
 
@@ -86,10 +86,8 @@ impl Default for Struct {
 
 			Minify:false,
 
-			// `None` is preserve, and preserve is what the transformer actually
-			// does: `Compiler::Transform` builds its options without reading
-			// this field at all, so OXC keeps each file's own module syntax. A
-			// default of `CommonJS` named a format the compiler never produces.
+			// Derived from `Module` by `From` and the CLI; the standalone
+			// default preserves what each file already wrote.
 			ModuleFormat:ModuleFormat::Enum::None,
 
 			// VS Code's pinned `src/tsconfig.json` declares `sourceMap: false`.
@@ -132,6 +130,10 @@ impl Struct {
 
 			None => {},
 		}
+
+		// The format is derived from the module spelling, never left at a
+		// default that disagrees with it.
+		Each.ModuleFormat = ModuleFormat::Enum::Parse(&Each.Module);
 
 		match &Declared.ExperimentalDecorators {
 			Some(Enabled) => {

@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Whether worker compilation is enabled, the output directory, dependency
-//! inlining, the worker kind, the bootstrap scripts and source maps.
+//! inlining, the worker kind and the bootstrap scripts.
 //!
 //! ## Why it exists
 //!
@@ -38,9 +38,6 @@ pub struct Struct {
 
 	/// Scripts prepended to the worker bootstrap.
 	pub BootstrapScripts:Vec<String>,
-
-	/// Produce source maps for workers.
-	pub SourceMaps:bool,
 }
 
 impl Default for Struct {
@@ -55,8 +52,6 @@ impl Default for Struct {
 			Kind:Kind::Enum::Module,
 
 			BootstrapScripts:Vec::new(),
-
-			SourceMaps:true,
 		}
 	}
 }

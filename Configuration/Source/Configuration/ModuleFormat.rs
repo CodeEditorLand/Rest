@@ -51,9 +51,15 @@ pub enum Enum {
 
 impl Enum {
 	/// Read a module format from its lowercase spelling.
+	///
+	/// `nodenext` and `node16`/`node18`/`node20` resolve to `EsModule`: the
+	/// pinned editor's `package.json` declares `"type": "module"` and its
+	/// `src/vs` carries no `import =` / `export =` form (measured 2026-12-17),
+	/// so ESM is what those spellings mean for the tree Rest compiles.
 	pub fn Parse(Value:&str) -> Self {
 		match Value.to_lowercase().as_str() {
-			"esmodule" | "esm" | "esnext" | "es" => Enum::EsModule,
+			"esmodule" | "esm" | "esnext" | "es" | "nodenext" | "node16"
+			| "node18" | "node20" => Enum::EsModule,
 
 			"amd" => Enum::Amd,
 
