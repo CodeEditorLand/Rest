@@ -20,9 +20,25 @@ use anyhow::Result;
 
 use crate::CLI::Command;
 
+pub mod Artifact;
+
+pub mod Compile;
+
+pub mod Facts;
+
 pub mod Match;
 
+pub mod Model;
+
 pub mod Options;
+
+pub mod Reach;
+
+pub mod Record;
+
+pub mod Server;
+
+pub mod Watch;
 
 /// Run the verb the process asked for.
 pub async fn Fn() -> Result<()> { Match::Fn(Command::Fn()).await }

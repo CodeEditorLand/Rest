@@ -173,23 +173,14 @@ impl Struct {
 
 		Write!(&Destination, &All);
 
-		let Map = match self.Config.SourceMap {
-			true => {
-				Some(
-					Path::new(&self.Config.OutputDir)
-						.join(format!("{}.map", Name.replace(".js", "")))
-						.to_string_lossy()
-						.to_string(),
-				)
-			},
-
-			false => None,
-		};
-
+		// The oxc bundle path is a passthrough of the entries' text (see the
+		// module header): no map is generated here, so none is claimed. The
+		// `SourceMap` option is honoured by the esbuild fallback alone until
+		// this path compiles through `Compiler`.
 		Ok(Outcome::Struct {
 			OutputPath:Destination.to_string_lossy().to_string(),
 
-			SourceMapPath:Map,
+			SourceMapPath:None,
 
 			BundledFiles:Bundled,
 
