@@ -3,6 +3,7 @@ name = "Rest"
 path = "Configuration/Source/Main.rs"
 
 [build-dependencies]
+Backplane = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 toml = { workspace = true }
 
