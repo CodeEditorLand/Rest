@@ -59,6 +59,8 @@ pub fn From<'a>(
 
 				Symbol:Hit.Symbol,
 
+				Type:Hit.Interface,
+
 				Module:String::new(),
 
 				Line:Some(Hit.Line),
