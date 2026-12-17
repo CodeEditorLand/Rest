@@ -139,6 +139,13 @@ pub fn Fn() -> Command {
 						.help("Module system (commonjs, esmodule)"),
 				)
 				.arg(
+					Arg::new("SourceMaps")
+						.long("source-maps")
+						.action(SetTrue)
+						.required(false)
+						.help("Enable source maps"),
+				)
+				.arg(
 					Arg::new("UseDefineForClassFields")
 						.long("use-define-for-class-fields")
 						.action(SetTrue)
