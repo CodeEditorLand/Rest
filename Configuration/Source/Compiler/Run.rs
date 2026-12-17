@@ -60,8 +60,6 @@ fn One(
 	Root:&str,
 
 	Output:&str,
-
-	UseDefineForClassFields:bool,
 ) -> Result<(), Diagnostic::Struct> {
 	let Path = Path::new(File);
 
@@ -102,18 +100,15 @@ fn One(
 		},
 	};
 
-	Compiler
-		.Compile(File, Source, &Destination, UseDefineForClassFields)
-		.map(|_| ())
-		.map_err(|Cause| {
-			Diagnostic::Struct {
-				File:File.to_string(),
+	Compiler.Compile(File, Source, &Destination).map(|_| ()).map_err(|Cause| {
+		Diagnostic::Struct {
+			File:File.to_string(),
 
-				Cause:Cause.to_string(),
+			Cause:Cause.to_string(),
 
-				Read:false,
-			}
-		})
+			Read:false,
+		}
+	})
 }
 
 /// Compile every matching file below the entry root, handing each failed file
@@ -165,8 +160,6 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 	let Output = Options.Output.clone();
 
 	let Pattern = Options.Pattern.clone();
-
-	let UseDefineForClassFields = Options.UseDefineForClassFields;
 
 	println!("Compiling {} to {}", Roots.join(", "), Output);
 
@@ -267,13 +260,7 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 	match Workers > 1 {
 		false => {
 			for (File, Root) in Files {
-				match One(
-					&Compiler,
-					&File,
-					&Root,
-					&Output,
-					UseDefineForClassFields,
-				) {
+				match One(&Compiler, &File, &Root, &Output) {
 					Ok(()) => {
 						Count += 1;
 					},
@@ -300,13 +287,7 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 						async move {
 							let Outcome =
 								tokio::task::spawn_blocking(move || {
-									One(
-										&Compiler,
-										&File,
-										&Root,
-										&Output,
-										UseDefineForClassFields,
-									)
+									One(&Compiler, &File, &Root, &Output)
 								})
 								.await
 								.unwrap_or_else(|Cause| {
