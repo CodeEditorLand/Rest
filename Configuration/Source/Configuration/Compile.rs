@@ -47,19 +47,15 @@ pub struct Struct {
 
 	/// The directory the compiled files are written to.
 	pub Output:String,
-
-	/// Use `defineForClassFields` (VS Code: false).
-	pub UseDefineForClassFields:bool,
 }
 
 impl Struct {
 	/// The request Rest itself makes when it compiles a tree's TypeScript.
 	///
-	/// Three facts are identical at every call site and were written out twice:
+	/// Two facts are identical at every call site and were written out twice:
 	/// the separator (the host's, because the roots were composed with
-	/// `Path::join`), the suffix (`".ts"`, which the walker matches with
-	/// `ends_with`), and `UseDefineForClassFields: false` (VS Code's
-	/// class-field form). Only the roots, the exclusions and the output differ
+	/// `Path::join`) and the suffix (`".ts"`, which the walker matches with
+	/// `ends_with`). Only the roots, the exclusions and the output differ
 	/// between callers, so only those are taken.
 	///
 	/// The separator is not the `/` this struct defaults to: on a host whose
@@ -72,7 +68,7 @@ impl Struct {
 
 		Output:String,
 	) -> Self {
-		// Rest's own request differs from the default in exactly three fields.
+		// Rest's own request differs from the default in three fields.
 		// Spreading the default rather than restating it means the two cannot
 		// drift, and a caller reading this can see what Rest decides.
 		Self { Entry, Exclude, Output, ..Self::default() }
@@ -100,10 +96,6 @@ impl Default for Struct {
 			Config:Compiler::Struct::default(),
 
 			Output:"out".to_string(),
-
-			// VS Code compatibility: false keeps the assignment form for
-			// class fields.
-			UseDefineForClassFields:false,
 		}
 	}
 }

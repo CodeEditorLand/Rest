@@ -139,6 +139,8 @@ impl Struct {
 
 			ExperimentalDecorators:true,
 
+			UseDefineForClassFields:false,
+
 			Minify:self.Minify,
 
 			ModuleFormat:crate::Configuration::ModuleFormat::Enum::Parse(

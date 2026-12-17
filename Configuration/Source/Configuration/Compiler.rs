@@ -44,6 +44,9 @@ pub struct Struct {
 	/// Compile legacy (pre-TC39) decorators, as `experimentalDecorators` does.
 	pub ExperimentalDecorators:bool,
 
+	/// Use `defineForClassFields` (VS Code: false).
+	pub UseDefineForClassFields:bool,
+
 	/// Minify the generated output.
 	pub Minify:bool,
 
@@ -76,6 +79,10 @@ impl Default for Struct {
 			// parameter decorator such as `@ILogService` reaches the output
 			// verbatim and the emitted file is not JavaScript.
 			ExperimentalDecorators:true,
+
+			// VS Code compatibility: the assignment form, which its pinned
+			// tsconfig declares as `useDefineForClassFields: false`.
+			UseDefineForClassFields:false,
 
 			Minify:false,
 
@@ -129,6 +136,14 @@ impl Struct {
 		match &Declared.ExperimentalDecorators {
 			Some(Enabled) => {
 				Each.ExperimentalDecorators = *Enabled;
+			},
+
+			None => {},
+		}
+
+		match &Declared.UseDefineForClassFields {
+			Some(Enabled) => {
+				Each.UseDefineForClassFields = *Enabled;
 			},
 
 			None => {},

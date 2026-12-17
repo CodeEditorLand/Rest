@@ -94,8 +94,9 @@ impl Struct {
 			// decorator reaches the output verbatim.
 			ExperimentalDecorators:Config.ExperimentalDecorators,
 
-			// VS Code compatibility: the assignment form by default.
-			UseDefineForClassFields:false,
+			// Carried from the compiler options: VS Code compatibility is the
+			// assignment form (`useDefineForClassFields: false`).
+			UseDefineForClassFields:Config.UseDefineForClassFields,
 
 			JSX:Config.JSX(),
 
