@@ -32,7 +32,9 @@ pub mod Extract;
 
 pub mod Target;
 
-use oxc_ast::ast::{BindingPattern, CallExpression, Expression};
+use oxc_ast::ast::{
+	BindingPattern, CallExpression, Expression, ObjectPropertyKind, PropertyKey,
+};
 use oxc_ast_visit::{Visit, walk};
 
 /// One matched fact: the kind, the literal key, the line, and for calls the
@@ -227,6 +229,39 @@ impl<'a> Visit<'a> for Collector<'a> {
 							},
 
 							None => {},
+						}
+					},
+
+					Some(Expression::ObjectExpression(Object)) => {
+						for One in &Object.properties {
+							let ObjectPropertyKind::ObjectProperty(Prop_One) =
+								One
+							else {
+								continue;
+							};
+
+							let Name = match &Prop_One.key {
+								PropertyKey::StaticIdentifier(Key) => {
+									Key.name.as_str()
+								},
+
+								_ => continue,
+							};
+
+							let Value = match &Prop_One.value {
+								Expression::StringLiteral(Lit) => {
+									Lit.value.as_str()
+								},
+
+								_ => None,
+							};
+
+							if let Some(Value) = Value {
+								self.Consts.insert(
+									format!("{}.{}", Ident.name, Name),
+									Value.to_string(),
+								);
+							}
 						}
 					},
 

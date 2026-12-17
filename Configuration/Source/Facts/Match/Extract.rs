@@ -131,6 +131,23 @@ pub fn Key_Of(
 					})
 				},
 
+				Some(Argument::StaticMemberExpression(Member)) => {
+					let Span = Member.object.span();
+
+					let Start = (Span.start as usize).min(Text.len());
+
+					let End = (Span.end as usize).min(Text.len());
+
+					let Object = Text[Start..End].trim();
+
+					Consts
+						.get(&format!(
+							"{Object}.{}",
+							Member.property.name.as_str()
+						))
+						.map(|Key| (Key.clone(), Call.span.start))
+				},
+
 				_ => None,
 			},
 		},

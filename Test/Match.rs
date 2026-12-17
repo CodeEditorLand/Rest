@@ -135,6 +135,28 @@ fn channels_collector_resolves_a_file_local_const_channel_id() {
 }
 
 #[test]
+fn channels_collector_resolves_a_local_object_const_channel_id() {
+	let Source = "const ChannelIds = { AgentHost: 'agentHost', Logger: \
+	              'logger' };\nserver.registerChannel(ChannelIds.AgentHost, \
+	              handler);";
+
+	let Allocator = Allocator::default();
+
+	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+
+	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
+
+	let Rows = Library::Facts::Channels::From(Source, &Parsed.program);
+
+	assert_eq!(Rows.len(), 1, "one channel row");
+
+	assert_eq!(
+		Rows[0].Id, "agentHost",
+		"a member of a local string-literal object const resolves to its value"
+	);
+}
+
+#[test]
 fn proxies_collector_is_the_generic_matcher() {
 	let Source = "const MainContext = \
 	              createProxyIdentifier<MainContextShape>('MainContext');";
