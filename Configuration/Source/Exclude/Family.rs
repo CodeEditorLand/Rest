@@ -158,7 +158,9 @@ pub fn Fn() -> Vec<Exclusion> {
 		},
 		Exclusion {
 			Identity:"Server",
+
 			Kind:Kind::Path,
+
 			Patterns:&["/server/"],
 		},
 		Exclusion {
