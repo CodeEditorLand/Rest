@@ -679,6 +679,25 @@ fn Report(
 		));
 	}
 
+	let mut Unreached_Areas:BTreeMap<String, usize> = BTreeMap::new();
+
+	let mut Unreached = 0usize;
+
+	for (Each, Rel) in Graph.Files.iter().enumerate() {
+		if !Covered[Each] {
+			Unreached += 1;
+
+			let Area = Rel.split('/').take(2).collect::<Vec<_>>().join("/");
+
+			*Unreached_Areas.entry(Area).or_default() += 1;
+		}
+	}
+
+	Out.push(format!(
+		"unreached	{Unreached}	{}",
+		Top(&Unreached_Areas, 10)
+	));
+
 	let (Scc_Count, Sources) = Source_Sccs(&Graph.Edges);
 
 	Out.push(format!(
