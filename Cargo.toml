@@ -10,6 +10,9 @@ toml = { workspace = true }
 [dependencies]
 FactoryMacro = { workspace = true }
 
+Backplane = { workspace = true }
+Materia = { workspace = true }
+
 anyhow = { workspace = true }
 walkdir = { workspace = true }
 chrono = { workspace = true }
@@ -250,3 +253,7 @@ path = "Test/Static.rs"
 [[test]]
 name = "Facts"
 path = "Test/Facts.rs"
+
+[[test]]
+name = "Assembly"
+path = "Test/Assembly.rs"
