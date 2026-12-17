@@ -25,6 +25,8 @@
 /// The IPC channels registered in the upstream source.
 pub mod Channels;
 
+pub mod Enums;
+
 /// One pass over the upstream source feeding every fact collector.
 pub mod Scan;
 

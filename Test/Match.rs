@@ -157,6 +157,36 @@ fn channels_collector_resolves_a_local_object_const_channel_id() {
 }
 
 #[test]
+fn enum_collector_reads_string_valued_const_enum_members() {
+	let Source = "export const enum AgentHostIpcChannels { Logger = 'logger', \
+	              AgentHost = 'agentHost', Numeric = 1 }";
+
+	let Allocator = Allocator::default();
+
+	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+
+	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
+
+	let Pairs = Library::Facts::Enums::From(&Parsed.program);
+
+	assert_eq!(
+		Pairs,
+		vec![
+			(
+				String::from("AgentHostIpcChannels.Logger"),
+				String::from("logger"),
+			),
+			(
+				String::from("AgentHostIpcChannels.AgentHost"),
+				String::from("agentHost"),
+			),
+		],
+		"string-valued enum members become Enum.Member pairs; numeric ones are \
+		 skipped"
+	);
+}
+
+#[test]
 fn proxies_collector_is_the_generic_matcher() {
 	let Source = "const MainContext = \
 	              createProxyIdentifier<MainContextShape>('MainContext');";
