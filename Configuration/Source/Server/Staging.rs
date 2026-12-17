@@ -23,6 +23,8 @@
 
 use std::path::Path;
 
+use anyhow::Context as _;
+
 /// Copy one tree to another, creating directories as it goes.
 ///
 /// Used only to seed the staging root for an additive (`Clean=false`) build.
@@ -75,19 +77,33 @@ pub fn Recover(Final:&str, Previous:&str) -> anyhow::Result<()> {
 /// the next build (see `Recover`).
 pub fn Swap(Final:&str, Staging:&str, Previous:&str) -> anyhow::Result<()> {
 	if Path::new(Previous).exists() {
-		std::fs::remove_dir_all(Previous)?;
+		std::fs::remove_dir_all(Previous).with_context(|| {
+			format!("remove previous tree {Previous}")
+		})?;
 	}
 
 	let Had = Path::new(Final).exists();
 
 	if Had {
-		std::fs::rename(Final, Previous)?;
+		std::fs::rename(Final, Previous)
+			.with_context(|| format!("move {Final} aside to {Previous}"))?;
 	}
 
 	match std::fs::rename(Staging, Final) {
 		Ok(()) => {
 			if Had {
-				std::fs::remove_dir_all(Previous)?;
+				// The swap already succeeded; a previous tree that cannot be
+				// removed is a warning, not a failed build - the next run's
+				// `Recover`/`Swap` clears it.
+				match std::fs::remove_dir_all(Previous) {
+					Ok(()) => {},
+
+					Err(Why) => {
+						eprintln!(
+							"warn: previous tree {Previous} not removed: {Why}"
+						);
+					},
+				}
 			}
 
 			Ok(())
@@ -98,7 +114,8 @@ pub fn Swap(Final:&str, Staging:&str, Previous:&str) -> anyhow::Result<()> {
 				let _ = std::fs::rename(Previous, Final);
 			}
 
-			Err(Why.into())
+			Err(anyhow::Error::new(Why))
+				.with_context(|| format!("move {Staging} into {Final}"))
 		},
 	}
 }

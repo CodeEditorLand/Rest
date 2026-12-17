@@ -116,7 +116,11 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// runs left - the same meaning the gate always had, without touching the
 	// live tree.
 	if std::path::Path::new(StagingRoot).exists() {
-		std::fs::remove_dir_all(StagingRoot)?;
+		std::fs::remove_dir_all(StagingRoot).map_err(|Cause| {
+			anyhow::anyhow!(
+				"cannot clear staging tree {StagingRoot}: {Cause}"
+			)
+		})?;
 	}
 
 	if !Clean && std::path::Path::new(Final).exists() {
