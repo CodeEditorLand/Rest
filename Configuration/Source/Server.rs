@@ -364,15 +364,14 @@ fn Dependencies(
 
 	let Parsed:serde_json::Value = serde_json::from_str(&Manifest)?;
 
-	let Declared = Parsed
-		.get("dependencies")
-		.and_then(|Each| Each.as_object())
-		.ok_or_else(|| {
+	let Declared = R!(Parsed |> Key("dependencies") |> Objected).ok_or_else(
+		|| {
 			anyhow::anyhow!(
 				"no `dependencies` in {}/package.json",
 				Paths.Dependency
 			)
-		})?;
+		},
+	)?;
 
 	let mut Referenced:BBTreeMap<String, String> = Default::default();
 
