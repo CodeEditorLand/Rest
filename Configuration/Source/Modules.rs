@@ -49,6 +49,13 @@ fn Roots() -> Vec<PathBuf> {
 	Roots
 }
 
+/// Whether a package resolves from the workspace `node_modules`.
+pub fn Resolves(Name:&str) -> bool {
+	Roots()
+		.iter()
+		.any(|Root| Root.join(Name).join("package.json").is_file())
+}
+
 /// Place every package in the closure of `Names` into `Destination`.
 pub fn Place(
 	Names:&[String],

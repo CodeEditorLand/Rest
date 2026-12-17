@@ -46,11 +46,27 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 
 	// Packages the pinned editor aliases to another directory name (the
 	// shared tsserver among them): the extension resolves the placed name.
-	let Shared = crate::Extension::Catalog::Shared(&crate::Layout::Default::Fn());
+	// When a distribution is installed under that placed name, it wins over
+	// the alias target - the alias may be a build-time typecheck package
+	// without the runtime server file the extension looks for.
+	let mut Shared:Vec<(String, String)> = Vec::new();
 
-	for (Package, _) in &Shared {
-		if !Names.iter().any(|Each| Each == Package) {
-			Names.push(Package.clone());
+	for (Package, Alias) in crate::Extension::Catalog::Shared(&crate::Layout::Default::Fn())
+	{
+		match crate::Modules::Resolves(&Alias) {
+			true => {
+				if !Names.iter().any(|Each| Each == &Alias) {
+					Names.push(Alias);
+				}
+			},
+
+			false => {
+				if !Names.iter().any(|Each| Each == &Package) {
+					Names.push(Package.clone());
+				}
+
+				Shared.push((Package, Alias));
+			},
 		}
 	}
 
