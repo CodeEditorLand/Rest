@@ -76,7 +76,8 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	// The facts pass rewrote the state families and events the position table
 	// derives from; derive it before the key space is refreshed.
-	match Store::Reducer::Run(std::path::Path::new(&Store), "Position::Derive") {
+	match Store::Reducer::Run(std::path::Path::new(&Store), "Position::Derive")
+	{
 		Ok(Text) => println!("{Text}"),
 
 		Err(Why) => eprintln!("position not derived: {Why}"),

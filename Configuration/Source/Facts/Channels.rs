@@ -79,10 +79,8 @@ fn Initializer(Text:&str, Name:&str) -> Option<String> {
 			}
 		}
 
-		let Resolved = Rest[..End]
-			.split_whitespace()
-			.collect::<Vec<_>>()
-			.join(" ");
+		let Resolved =
+			Rest[..End].split_whitespace().collect::<Vec<_>>().join(" ");
 
 		if !Resolved.is_empty() {
 			return Some(Resolved.chars().take(160).collect());

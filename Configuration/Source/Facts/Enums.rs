@@ -20,8 +20,8 @@
 //!
 //! - A member whose initializer is not a string literal: skipped, never
 //!   guessed.
-//! - A member name that is neither an identifier nor a string literal
-//!   (computed member): skipped.
+//! - A member name that is neither an identifier nor a string literal (computed
+//!   member): skipped.
 
 use oxc_ast::ast::{Expression, Program, TSEnumDeclaration, TSEnumMemberName};
 use oxc_ast_visit::Visit;
@@ -36,7 +36,8 @@ impl<'a> Visit<'a> for Collector {
 		let Enum_Name = It.id.name.as_str();
 
 		for Member in &It.body.members {
-			let Some(Expression::StringLiteral(Lit)) = &Member.initializer else {
+			let Some(Expression::StringLiteral(Lit)) = &Member.initializer
+			else {
 				continue;
 			};
 
@@ -47,10 +48,12 @@ impl<'a> Visit<'a> for Collector {
 			let Name = match &Member.id {
 				TSEnumMemberName::Identifier(Ident) => Ident.name.as_str(),
 
-				TSEnumMemberName::String(Lit) => match Lit.value.as_str() {
-					Some(Each) => Each,
+				TSEnumMemberName::String(Lit) => {
+					match Lit.value.as_str() {
+						Some(Each) => Each,
 
-					None => continue,
+						None => continue,
+					}
 				},
 
 				_ => continue,

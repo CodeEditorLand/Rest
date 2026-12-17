@@ -16,8 +16,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A guess: every assertion is a named classification or the `Ok` of the
-//!   real walk.
+//! - A guess: every assertion is a named classification or the `Ok` of the real
+//!   walk.
 
 #![allow(
 	non_snake_case,

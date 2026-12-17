@@ -3,7 +3,8 @@
 //! ## What this is
 //!
 //! Pins `Facts::Match` against the hand-written `Commands` collector on parsed
-//! TypeScript fixtures, so the generic matcher and the specific collector agree.
+//! TypeScript fixtures, so the generic matcher and the specific collector
+//! agree.
 //!
 //! ## What it refuses
 //!
@@ -85,7 +86,8 @@ fn channels_collector_is_the_generic_matcher() {
 #[test]
 fn channels_collector_resolves_a_handler_identifier_to_its_initializer() {
 	let Source = "const encryptionChannel = \
-	              ProxyChannel.fromService(accessor.get(IEncryptionMainService), \
+	              ProxyChannel.fromService(accessor.\
+	              get(IEncryptionMainService), \
 	              disposables);\nserver.registerChannel('encryption', \
 	              encryptionChannel);";
 
@@ -115,8 +117,9 @@ fn channels_collector_resolves_a_handler_identifier_to_its_initializer() {
 
 #[test]
 fn channels_collector_resolves_a_file_local_const_channel_id() {
-	let Source = "const CHANNEL_ID = 'myChannel';\nserver.registerChannel(\
-	              CHANNEL_ID, new MyChannel());";
+	let Source = "const CHANNEL_ID = \
+	              'myChannel';\nserver.registerChannel(CHANNEL_ID, new \
+	              MyChannel());";
 
 	let Allocator = Allocator::default();
 
@@ -181,15 +184,15 @@ fn enum_collector_reads_string_valued_const_enum_members() {
 				String::from("agentHost"),
 			),
 		],
-		"string-valued enum members become Enum.Member pairs; numeric ones are \
-		 skipped"
+		"string-valued enum members become Enum.Member pairs; numeric ones \
+		 are skipped"
 	);
 }
 
 #[test]
 fn channels_collector_resolves_an_enum_member_channel_id_through_the_table() {
-	let Source = "server.registerChannel(AgentHostIpcChannels.Logger, \
-	              loggerChannel);";
+	let Source =
+		"server.registerChannel(AgentHostIpcChannels.Logger, loggerChannel);";
 
 	let Allocator = Allocator::default();
 
@@ -204,7 +207,8 @@ fn channels_collector_resolves_an_enum_member_channel_id_through_the_table() {
 		String::from("logger"),
 	);
 
-	let Rows = Library::Facts::Channels::From_With(Source, &Parsed.program, &Enums);
+	let Rows =
+		Library::Facts::Channels::From_With(Source, &Parsed.program, &Enums);
 
 	assert_eq!(Rows.len(), 1, "one channel row");
 

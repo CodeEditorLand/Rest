@@ -19,29 +19,31 @@
 use clap::ArgMatches;
 
 pub mod Surface {
+
 	//! # CLI::Command::Surface: the clap surface
 	//!
 	//! ## What this is
 	//!
 	//! The complete argument surface, before it reads anything: the `compile`
-	//! subcommand with its input, output, target, module, source-map, class-field,
-	//! parallel and exclude flags, the `watch` subcommand with the flags a rebuild
-	//! reads, plus the walk flags the default path reads.
+	//! subcommand with its input, output, target, module, source-map,
+	//! class-field, parallel and exclude flags, the `watch` subcommand with the
+	//! flags a rebuild reads, plus the walk flags the default path reads.
 	//!
 	//! ## Why it exists
 	//!
-	//! `CLI::Command::Fn` reads the process arguments, which a probe cannot supply.
-	//! Returning the surface lets a probe parse an argument vector and ask whether
-	//! a verb is named in `--help` and reaches the dispatcher.
+	//! `CLI::Command::Fn` reads the process arguments, which a probe cannot
+	//! supply. Returning the surface lets a probe parse an argument vector and
+	//! ask whether a verb is named in `--help` and reaches the dispatcher.
 	//!
 	//! ## What it refuses
 	//!
-	//! - `rename_all`: every long flag is written explicitly, because the external
-	//!   spellings (`--input`, `--output`, `--target`, `--module`) are a contract
-	//!   with `run_tests.sh`.
-	//! - A flag the watched rebuild cannot honour: `watch` carries no `--Parallel`
-	//!   and no `--Exclude`, because the loop rebuilds one file at a time and does
-	//!   not filter paths. A flag that does nothing is a lie in `--help`.
+	//! - `rename_all`: every long flag is written explicitly, because the
+	//!   external spellings (`--input`, `--output`, `--target`, `--module`) are
+	//!   a contract with `run_tests.sh`.
+	//! - A flag the watched rebuild cannot honour: `watch` carries no
+	//!   `--Parallel` and no `--Exclude`, because the loop rebuilds one file at
+	//!   a time and does not filter paths. A flag that does nothing is a lie in
+	//!   `--help`.
 
 	use clap::{Arg, ArgAction::SetTrue, Command};
 
@@ -50,8 +52,8 @@ pub mod Surface {
 	/// ## Why it exists
 	///
 	/// `Fn` reads the process arguments, which a probe cannot supply. Returning
-	/// the surface lets a probe parse an argument vector and ask whether a verb is
-	/// named in `--help` and reaches the dispatcher.
+	/// the surface lets a probe parse an argument vector and ask whether a verb
+	/// is named in `--help` and reaches the dispatcher.
 	pub fn Fn() -> Command {
 		Command::new("Rest")
 			.version(env!("CARGO_PKG_VERSION"))
@@ -66,7 +68,9 @@ pub mod Surface {
 							.long("input")
 							.value_name("INPUT")
 							.required(true)
-							.help("Input directory containing TypeScript files"),
+							.help(
+								"Input directory containing TypeScript files",
+							),
 					)
 					.arg(
 						Arg::new("Output")
@@ -74,7 +78,10 @@ pub mod Surface {
 							.long("output")
 							.value_name("OUTPUT")
 							.required(true)
-							.help("Output directory for compiled JavaScript files"),
+							.help(
+								"Output directory for compiled JavaScript \
+								 files",
+							),
 					)
 					.arg(
 						Arg::new("Target")
@@ -141,7 +148,10 @@ pub mod Surface {
 							.long("output")
 							.value_name("OUTPUT")
 							.required(true)
-							.help("Output directory for compiled JavaScript files"),
+							.help(
+								"Output directory for compiled JavaScript \
+								 files",
+							),
 					)
 					.arg(
 						Arg::new("Target")
@@ -174,28 +184,24 @@ pub mod Surface {
 							.help("Use defineForClassFields (VS Code: false)"),
 					),
 			)
-			.subcommand(
-				Command::new("land").about(
-					"Compile Land's own Element TypeScript with this compiler",
-				),
-			)
+			.subcommand(Command::new("land").about(
+				"Compile Land's own Element TypeScript with this compiler",
+			))
 			.subcommand(
 				Command::new("reach")
 					.about("Report how much of the tree the entries reach"),
 			)
-			.subcommand(
-				Command::new("explore").about(
-					"Generative exploration of the pinned source: contexts, typed \
-					 holes, reach, sequences",
-				),
-			)
+			.subcommand(Command::new("explore").about(
+				"Generative exploration of the pinned source: contexts, typed \
+				 holes, reach, sequences",
+			))
 			.subcommand(Command::new("model").about(
-				"Re-emit the Element's Model projections from the store (no tree \
-				 rebuild)",
+				"Re-emit the Element's Model projections from the store (no \
+				 tree rebuild)",
 			))
 			.subcommand(Command::new("facts").about(
-				"Derive the source facts (state families, events) into the store \
-				 (no tree rebuild)",
+				"Derive the source facts (state families, events) into the \
+				 store (no tree rebuild)",
 			))
 			.subcommand(Command::new("server").about(
 				"Compile the VS Code server tree and place what it runs with",
@@ -203,8 +209,8 @@ pub mod Surface {
 			.subcommand(
 				Command::new("artifact")
 					.about(
-						"Realise a declared candidate set (tree copies) from a \
-						 JSON config",
+						"Realise a declared candidate set (tree copies) from \
+						 a JSON config",
 					)
 					.arg(
 						Arg::new("config")

@@ -9,8 +9,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A half-written or lost tree after an interrupted swap: the assertion
-//!   fails the test.
+//! - A half-written or lost tree after an interrupted swap: the assertion fails
+//!   the test.
 
 #![allow(
 	non_snake_case,

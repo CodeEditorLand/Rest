@@ -33,7 +33,11 @@ pub mod Extract;
 pub mod Target;
 
 use oxc_ast::ast::{
-	BindingPattern, CallExpression, Expression, ObjectPropertyKind, PropertyKey,
+	BindingPattern,
+	CallExpression,
+	Expression,
+	ObjectPropertyKind,
+	PropertyKey,
 };
 use oxc_ast_visit::{Visit, walk};
 
@@ -88,15 +92,8 @@ pub fn From_With<'a>(
 
 	Enums:&std::collections::HashMap<String, String>,
 ) -> Vec<Hit> {
-	let mut Collector = Collector {
-		Text,
-
-		Kinds,
-
-		Out:Vec::new(),
-
-		Consts:Enums.clone(),
-	};
+	let mut Collector =
+		Collector { Text, Kinds, Out:Vec::new(), Consts:Enums.clone() };
 
 	Collector.visit_program(Program);
 

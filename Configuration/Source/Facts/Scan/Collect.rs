@@ -89,7 +89,9 @@ pub fn Fn(
 		Out.References.push((Name, Relative.to_string()));
 	}
 
-	for mut One in crate::Facts::Channels::From_With(&Text, &Parsed.program, Enums) {
+	for mut One in
+		crate::Facts::Channels::From_With(&Text, &Parsed.program, Enums)
+	{
 		One.Module = Relative.to_string();
 
 		One.SourceSha256 = Some(SHA.clone());
