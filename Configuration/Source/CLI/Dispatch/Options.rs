@@ -53,8 +53,9 @@ pub(crate) fn Fn(Matches:&ArgMatches) -> Configuration::Compiler::Struct {
 
 	Config.ModuleFormat = Configuration::ModuleFormat::Enum::Parse(&Module);
 
-	// The CLI's one deliberate difference: a build tree-shakes.
-	Config.TreeShaking = true;
+	// Both verbs (`compile` and `watch`) declare the flag, so a watched
+	// rebuild emits the same artefacts as the build it follows.
+	Config.SourceMap = Matches.get_flag("SourceMaps");
 
 	Config
 }
