@@ -1,4 +1,4 @@
-//! # Artifact::Server::Candidates: the placements the server tree needs
+//! # Artifact::Server::Candidate: the placements the server tree needs
 //!
 //! ## What this is
 //!

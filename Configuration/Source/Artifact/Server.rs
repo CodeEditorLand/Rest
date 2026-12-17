@@ -5,7 +5,7 @@
 //! The placements that turn the compiler's output into a runnable VS Code
 //! server: the built-in extensions beside the code tree, the product and
 //! package descriptors at the app root, and the entry that sets
-//! `globalThis._VSCODE_FILE_ROOT` before anything loads. `Candidates` declares
+//! `globalThis._VSCODE_FILE_ROOT` before anything loads. `Candidate` declares
 //! them; this file realises them and decides the verdict.
 //!
 //! ## Why it exists
@@ -26,14 +26,14 @@
 //!
 //! - A silent skip: any candidate that does not realise fails the run, so a
 //!   build cannot finish with a half-placed tree.
-//! - A second layout: every destination is derived in `Candidates` from the one
+//! - A second layout: every destination is derived in `Candidate` from the one
 //!   `Layout`.
 //!
 //! ## Schema index
 //!
-//! `Server` declares the operation and its one child, `Candidates`.
+//! `Server` declares the operation and its one child, `Candidate`.
 
-pub mod Candidates;
+pub mod Candidate;
 
 use anyhow::Result;
 
@@ -44,7 +44,7 @@ use crate::{
 
 /// Realise the server tree's placements, in order.
 pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
-	let List = Candidates::Fn(Paths);
+	let List = Candidate::Fn(Paths);
 
 	let mut Placed = 0usize;
 
