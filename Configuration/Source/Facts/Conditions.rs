@@ -86,10 +86,14 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 		It:&StaticMemberExpression<'a>,
 	) {
-		if let Expression::Identifier(Object) = &It.object {
-			if Object.name == "process" && It.property.name == "platform" {
-				self.Push("process.platform", It.span.start);
-			}
+		match &It.object {
+			Expression::Identifier(Object) => {
+				if Object.name == "process" && It.property.name == "platform" {
+					self.Push("process.platform", It.span.start);
+				}
+			},
+
+			_ => {},
 		}
 
 		walk::walk_static_member_expression(self, It);

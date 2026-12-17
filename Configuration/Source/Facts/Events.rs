@@ -135,32 +135,48 @@ impl<'a> Visit<'a> for Collector<'a> {
 	}
 
 	fn visit_ts_property_signature(&mut self, It:&TSPropertySignature<'a>) {
-		if let Some((Name, Name_At)) = Self::Key_Name(&It.key) {
-			self.Push(&Name, It.span, Name_At);
+		match Self::Key_Name(&It.key) {
+			Some((Name, Name_At)) => {
+				self.Push(&Name, It.span, Name_At);
+			},
+
+			None => {},
 		}
 
 		walk::walk_ts_property_signature(self, It);
 	}
 
 	fn visit_ts_method_signature(&mut self, It:&TSMethodSignature<'a>) {
-		if let Some((Name, Name_At)) = Self::Key_Name(&It.key) {
-			self.Push(&Name, It.span, Name_At);
+		match Self::Key_Name(&It.key) {
+			Some((Name, Name_At)) => {
+				self.Push(&Name, It.span, Name_At);
+			},
+
+			None => {},
 		}
 
 		walk::walk_ts_method_signature(self, It);
 	}
 
 	fn visit_property_definition(&mut self, It:&PropertyDefinition<'a>) {
-		if let Some((Name, Name_At)) = Self::Key_Name(&It.key) {
-			self.Push(&Name, It.span, Name_At);
+		match Self::Key_Name(&It.key) {
+			Some((Name, Name_At)) => {
+				self.Push(&Name, It.span, Name_At);
+			},
+
+			None => {},
 		}
 
 		walk::walk_property_definition(self, It);
 	}
 
 	fn visit_method_definition(&mut self, It:&MethodDefinition<'a>) {
-		if let Some((Name, Name_At)) = Self::Key_Name(&It.key) {
-			self.Push(&Name, It.span, Name_At);
+		match Self::Key_Name(&It.key) {
+			Some((Name, Name_At)) => {
+				self.Push(&Name, It.span, Name_At);
+			},
+
+			None => {},
 		}
 
 		walk::walk_method_definition(self, It);
