@@ -44,7 +44,7 @@ fn generic_matcher_agrees_with_the_commands_collector() {
 	let Hits = Match::From(Source, &Parsed.program, &Kinds);
 
 	let Generic:Vec<_> =
-		Hits.iter().filter(|Each| Each.Id == "Commands").collect();
+		Hits.iter().filter(|Each| Each.ID == "Commands").collect();
 
 	assert_eq!(Generic.len(), 1, "one command hit");
 
@@ -169,7 +169,7 @@ fn extension_points_collector_is_the_generic_matcher() {
 
 	let Hits:Vec<_> = Match::From(Source, &Parsed.program, &Kinds)
 		.into_iter()
-		.filter(|Each| Each.Id == "ExtensionPoints")
+		.filter(|Each| Each.ID == "ExtensionPoints")
 		.collect();
 
 	assert_eq!(Hits.len(), 1, "one extension point hit");
@@ -193,7 +193,7 @@ fn menus_collector_is_the_generic_matcher() {
 
 	let Hits:Vec<_> = Match::From(Source, &Parsed.program, &Kinds)
 		.into_iter()
-		.filter(|Each| Each.Id == "Menus")
+		.filter(|Each| Each.ID == "Menus")
 		.collect();
 
 	assert_eq!(Hits.len(), 1, "one menu hit");
@@ -231,7 +231,7 @@ fn keybindings_collector_is_the_generic_matcher() {
 
 	let Hits:Vec<_> = Match::From(Source, &Parsed.program, &Kinds)
 		.into_iter()
-		.filter(|Each| Each.Id == "Keybindings")
+		.filter(|Each| Each.ID == "Keybindings")
 		.collect();
 
 	assert_eq!(Hits.len(), 1, "one keybinding hit");
@@ -321,7 +321,7 @@ fn the_matcher_survives_odd_inputs() {
 		&Kinds,
 	)
 	.into_iter()
-	.filter(|Each| Each.Id == "Commands")
+	.filter(|Each| Each.ID == "Commands")
 	.collect();
 
 	assert_eq!(Hits.len(), 1, "a literal command is still a hit");
@@ -341,7 +341,7 @@ fn the_matcher_survives_odd_inputs() {
 		&Kinds,
 	)
 	.into_iter()
-	.filter(|Each| Each.Id == "Commands")
+	.filter(|Each| Each.ID == "Commands")
 	.collect();
 
 	assert_eq!(Hits.len(), 1, "unicode command survives");
