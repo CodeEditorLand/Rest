@@ -179,8 +179,12 @@ pub fn Fn(
 		B.Count.cmp(&A.Count).then_with(|| A.Motif.cmp(&B.Motif))
 	});
 
+	let Consumers = Store::Consumer::Derive(&Services, &References);
+
 	Outcome {
 		Services,
+
+		Consumers,
 
 		Channels,
 

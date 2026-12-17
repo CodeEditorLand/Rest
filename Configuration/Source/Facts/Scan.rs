@@ -37,6 +37,8 @@ use crate::Layout;
 pub struct Outcome {
 	pub Services:Vec<Store::Service::Type>,
 
+	pub Consumers:Vec<Store::Consumer::Type>,
+
 	pub Channels:Vec<Store::Channel::Type>,
 
 	pub Schemas:Vec<Store::Schema::Type>,

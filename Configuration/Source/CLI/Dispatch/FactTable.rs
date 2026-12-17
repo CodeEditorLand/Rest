@@ -25,7 +25,9 @@
 
 use super::Record;
 
-/// Write the nine tables the server product owns.
+/// Write the tables the server product owns (services, consumers, channels,
+/// commands, keybindings, state families, events, conditions, proxies,
+/// schemas).
 pub fn Product(Store:&str, Outcome:&crate::Facts::Scan::Outcome) {
 	let Path = std::path::Path::new(Store);
 
@@ -43,6 +45,13 @@ pub fn Product(Store:&str, Outcome:&crate::Facts::Scan::Outcome) {
 			"rest:oxc:createDecorator",
 			"services",
 		),
+		Scanned,
+		Skipped,
+	);
+
+	Record::Scoped(
+		"consumers",
+		Store::Consumer::Write(Path, &Outcome.Consumers),
 		Scanned,
 		Skipped,
 	);
