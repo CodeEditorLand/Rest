@@ -17,7 +17,7 @@
 //!
 //! ## What it refuses
 //!
-//! - A file with no owning contract: not opened.
+//! - A file with no owning contract: read to be classified, never written.
 //! - Two contracts for one module: reported as ambiguous, and the file is left
 //!   alone.
 //! - A contract that cannot materialise: reported with its reason.

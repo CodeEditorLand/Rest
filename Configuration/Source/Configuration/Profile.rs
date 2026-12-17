@@ -6,7 +6,9 @@
 //! carries (`Effective::Fn`), inherits its values (`Compiler::Struct::From`,
 //! or the standalone default when the tree declares none), and applies the
 //! `SourceMaps` gate as the one explicit override. `Line` renders the receipt
-//! line: each setting beside the value the declaration named.
+//! line for the declared settings: target and module with their origin
+//! (`Declared`/`Override`), sourceMap and comments beside the value the
+//! declaration named.
 //!
 //! ## Why it exists
 //!

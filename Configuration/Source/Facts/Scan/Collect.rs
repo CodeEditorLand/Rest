@@ -18,8 +18,11 @@
 //! - A file that does not parse: counted as skipped (`Skipped = 1`), never
 //!   guessed at.
 //! - A read failure counted as scanned: `Scanned` stays 0 when the read fails.
-//! - A record without provenance: every row carries its `Module`, the file's
-//!   `SourceSha256` and its `Side`.
+//! - A record without its module: every row carries `Module`; the families
+//!   whose row type has `SourceSha256`/`Side` (Services, Channels, Schemas,
+//!   Proxies, Conditions, Commands) carry those too - Keybindings,
+//!   ExtensionPoints, Menus, StateFamilies and Events carry `Module` (and a
+//!   line) only, by their record shape.
 
 use std::path::Path;
 

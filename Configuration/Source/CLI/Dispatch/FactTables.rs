@@ -1,0 +1,200 @@
+//! # CLI::Dispatch::FactTables: which fact tables a scan writes, and where
+//!
+//! ## What this is
+//!
+//! The two write sets one `Facts::Scan::Outcome` feeds: `Product` (the nine
+//! tables the server build owns: services, channels, commands, keybindings,
+//! state families, events, conditions, proxies, schemas) and `Mine` (the five
+//! the `facts` verb owns: state families, events, keybindings, extension
+//! points, menus - `mined` is merged separately because it keeps claims).
+//!
+//! ## Why it exists
+//!
+//! The `facts` verb and the `server` verb's facts step each carried their own
+//! copy of the `Record::Scoped(..., Write_With(...))` calls for the tables
+//! they share. One owner means a table cannot be written with one spelling in
+//! one verb and a different one in the other, and the per-table report stays
+//! `Record`'s single format.
+//!
+//! ## What it refuses
+//!
+//! - A table write that is silently dropped: every write goes through `Record`,
+//!   which prints `not written: {why}` on failure.
+//! - A coverage figure per call site: the pass's `Scanned`/`Skipped` is read
+//!   once from the outcome.
+
+use super::Record;
+
+/// Write the nine tables the server product owns.
+pub fn Product(Store:&str, Outcome:&crate::Facts::Scan::Outcome) {
+	let Path = std::path::Path::new(Store);
+
+	let Scanned = Outcome.Scanned;
+
+	let Skipped = Outcome.Skipped;
+
+	Record::Scoped(
+		"services",
+		Store::Service::Write_With(
+			Path,
+			&Outcome.Services,
+			Scanned,
+			Skipped,
+			"rest:oxc:createDecorator",
+			"services",
+		),
+		Scanned,
+		Skipped,
+	);
+
+	Record::Scoped(
+		"channels",
+		Store::Channel::Write_With(
+			Path,
+			&Outcome.Channels,
+			Scanned,
+			Skipped,
+			"rest:oxc:registerChannel",
+			"channels",
+		),
+		Scanned,
+		Skipped,
+	);
+
+	Record::Scoped(
+		"commands",
+		Store::Command::Write_With(
+			Path,
+			&Outcome.Commands,
+			Scanned,
+			Skipped,
+			"rest:oxc:registerCommand",
+			"commands",
+		),
+		Scanned,
+		Skipped,
+	);
+
+	Record::Scoped(
+		"keybindings",
+		Store::Keybinding::Write_With(
+			Path,
+			&Outcome.Keybindings,
+			Scanned,
+			Skipped,
+			"rest:oxc:registerKeybinding",
+			"keybindings",
+		),
+		Scanned,
+		Skipped,
+	);
+
+	Record::Plain(
+		"statefamilies",
+		Store::StateFamily::Write(Path, &Outcome.StateFamilies),
+	);
+
+	Record::Plain("events", Store::Event::Write(Path, &Outcome.Events));
+
+	Record::Scoped(
+		"conditions",
+		Store::Condition::Write_With(
+			Path,
+			&Outcome.Conditions,
+			Scanned,
+			Skipped,
+			"rest:oxc:condition",
+			"conditions",
+		),
+		Scanned,
+		Skipped,
+	);
+
+	Record::Scoped(
+		"proxies",
+		Store::Proxy::Write_With(
+			Path,
+			&Outcome.Proxies,
+			Scanned,
+			Skipped,
+			"rest:oxc:createProxyIdentifier",
+			"proxies",
+		),
+		Scanned,
+		Skipped,
+	);
+
+	Record::Scoped(
+		"schemas",
+		Store::Schema::Write_With(
+			Path,
+			&Outcome.Schemas,
+			Scanned,
+			Skipped,
+			"rest:oxc:declaration",
+			"schemas",
+		),
+		Scanned,
+		Skipped,
+	);
+}
+
+/// Write the five mined tables the `facts` verb owns.
+pub fn Mine(Store:&str, Outcome:&crate::Facts::Scan::Outcome) {
+	let Path = std::path::Path::new(Store);
+
+	let Scanned = Outcome.Scanned;
+
+	let Skipped = Outcome.Skipped;
+
+	Record::Scoped(
+		"statefamilies",
+		Store::StateFamily::Write(Path, &Outcome.StateFamilies),
+		Scanned,
+		Skipped,
+	);
+
+	Record::Plain("events", Store::Event::Write(Path, &Outcome.Events));
+
+	Record::Scoped(
+		"keybindings",
+		Store::Keybinding::Write_With(
+			Path,
+			&Outcome.Keybindings,
+			Scanned,
+			Skipped,
+			"rest:oxc:registerKeybinding",
+			"keybindings",
+		),
+		Scanned,
+		Skipped,
+	);
+
+	Record::Scoped(
+		"extensionpoints",
+		Store::ExtensionPoint::Write_With(
+			Path,
+			&Outcome.ExtensionPoints,
+			Scanned,
+			Skipped,
+			"rest:oxc:registerExtensionPoint",
+			"extensionpoints",
+		),
+		Scanned,
+		Skipped,
+	);
+
+	Record::Scoped(
+		"menus",
+		Store::Menu::Write_With(
+			Path,
+			&Outcome.Menus,
+			Scanned,
+			Skipped,
+			"rest:oxc:appendMenuItem",
+			"menus",
+		),
+		Scanned,
+		Skipped,
+	);
+}

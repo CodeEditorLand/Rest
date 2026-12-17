@@ -17,8 +17,9 @@
 //!
 //! - An absent or unreadable store: reported by name, never projected as an
 //!   empty table.
-//! - A row mapped by hand: every row goes through `Values`, so a missing field
-//!   fails the render instead of printing an empty cell.
+//! - A row mapped by hand: every row goes through `Values`, and the shared
+//!   `Store::Model::Fill` renders a missing or null field as `-` rather than
+//!   failing the render (verified in `Shared/Store/Source/Model.rs`).
 
 use std::path::Path;
 

@@ -13,8 +13,8 @@
 //! ## What it refuses
 //!
 //! - A non-TypeScript file: only `ts` and `tsx` extensions are candidates.
-//! - A path outside the root: the relative name is computed by stripping the
-//!   root, and separators are normalised to `/`.
+//! - A path outside the root: the relative name defaults to empty (`|>
+//!   Default`), never a panic; separators are normalised to `/`.
 //! - A test fixture exclusion: the whole source is mined, tests included - a
 //!   test fixture calls the same declaration surfaces and the review ranks what
 //!   matters.

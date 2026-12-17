@@ -163,9 +163,9 @@ fn Replacing(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 		None => {},
 	}
 
-	match Module.ends_with(Rewrite::Module) {
+	match Module.ends_with(Rewrite::Loader::Module) {
 		true => {
-			return Some(match Rewrite::Fn(Text, Module) {
+			return Some(match Rewrite::Loader::Fn(Text, Module) {
 				Ok(Rewrite::Outcome::Rewritten(Each)) => {
 					Outcome::Realized(Each)
 				},
@@ -224,7 +224,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	if Module.ends_with("iconsStyleSheet.js")
 		|| Module.ends_with("fileIconThemeData.js")
 	{
-		match Rewrite::IconsUrls(&Current, Module) {
+		match Rewrite::Icons::Fn(&Current, Module) {
 			Rewrite::Outcome::Rewritten(Each) => {
 				Current = Each;
 
@@ -244,7 +244,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	}
 
 	if Module.ends_with("workbench/contrib/output/browser/outputServices.js") {
-		match Rewrite::OutputFolder(&Current) {
+		match Rewrite::OutputFolder::Fn(&Current) {
 			Rewrite::Outcome::Rewritten(Each) => {
 				Current = Each;
 
@@ -334,7 +334,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	}
 
 	if Current.contains("WorkerMain") || Current.contains("Iframe.html") {
-		match Rewrite::WorkerUrls(&Current, Module) {
+		match Rewrite::Worker::Fn(&Current, Module) {
 			Ok(Rewrite::Outcome::Rewritten(Each)) => {
 				Current = Each;
 

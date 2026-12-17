@@ -21,6 +21,8 @@
 //!   matches what the derivation renders.
 //! - A plan rendered twice: `Emit` calls each `Plan` render once and keeps its
 //!   text for both the file and the requirement check.
+//! - A projection written in one place and checked in another: the write, the
+//!   requirement and the journal digest all read one `Rendered` table.
 
 pub mod Plan;
 
@@ -40,82 +42,36 @@ pub fn Emit(
 ) -> Result<Vec<PathBuf>, String> {
 	let mut Out = Vec::new();
 
-	let Services = Plan::Services(Store, Revision)?;
+	// One row per projection: the title the requirement names, the file it is
+	// written to, and its rendered text. Adding a projection is one row.
+	let Rendered:Vec<(&str, &str, String)> = vec![
+		("Services", "Services.md", Plan::Services(Store, Revision)?),
+		("Channels", "Channels.md", Plan::Channels(Store, Revision)?),
+		("Schemas", "Schemas.md", Plan::Schemas(Store, Revision)?),
+		("Proxies", "Proxies.md", Plan::Proxies(Store, Revision)?),
+		("Conditions", "Conditions.md", Plan::Conditions(Store, Revision)?),
+		("Commands", "Commands.md", Plan::Commands(Store, Revision)?),
+	];
 
-	Out.push(Store::Model::Write(ElementDir, "Services.md", &Services)?);
-
-	let Channels = Plan::Channels(Store, Revision)?;
-
-	Out.push(Store::Model::Write(ElementDir, "Channels.md", &Channels)?);
-
-	let Schemas = Plan::Schemas(Store, Revision)?;
-
-	Out.push(Store::Model::Write(ElementDir, "Schemas.md", &Schemas)?);
-
-	let Proxies = Plan::Proxies(Store, Revision)?;
-
-	Out.push(Store::Model::Write(ElementDir, "Proxies.md", &Proxies)?);
-
-	let Conditions = Plan::Conditions(Store, Revision)?;
-
-	Out.push(Store::Model::Write(ElementDir, "Conditions.md", &Conditions)?);
-
-	let Commands = Plan::Commands(Store, Revision)?;
-
-	Out.push(Store::Model::Write(ElementDir, "Commands.md", &Commands)?);
+	for (_, File, Text) in &Rendered {
+		Out.push(Store::Model::Write(ElementDir, File, Text)?);
+	}
 
 	// The plans generated these factors; they also generate what must hold of
 	// them.
-	let Requirements = vec![
-		Store::Model::Check(
-			"Rest",
-			"Services",
-			"Services.md",
-			ElementDir,
-			Revision,
-			&Services,
-		),
-		Store::Model::Check(
-			"Rest",
-			"Channels",
-			"Channels.md",
-			ElementDir,
-			Revision,
-			&Channels,
-		),
-		Store::Model::Check(
-			"Rest",
-			"Schemas",
-			"Schemas.md",
-			ElementDir,
-			Revision,
-			&Schemas,
-		),
-		Store::Model::Check(
-			"Rest",
-			"Proxies",
-			"Proxies.md",
-			ElementDir,
-			Revision,
-			&Proxies,
-		),
-		Store::Model::Check(
-			"Rest",
-			"Conditions",
-			"Conditions.md",
-			ElementDir,
-			Revision,
-			&Conditions,
-		),
-		Store::Model::Check(
-			"Rest",
-			"Commands",
-			"Commands.md",
-			ElementDir,
-			Revision,
-			&Commands,
-		),
-	];
+	let Requirements = Rendered
+		.iter()
+		.map(|(Title, File, Text)| {
+			Store::Model::Check(
+				"Rest",
+				*Title,
+				*File,
+				ElementDir,
+				Revision,
+				Text.as_str(),
+			)
+		})
+		.collect::<Vec<_>>();
 
 	Store::Requirement::Write_With(
 		Store,
@@ -134,16 +90,17 @@ pub fn Emit(
 	)?);
 
 	// The journal entry for this run: what ran, on which revision, with every
-	// output.
+	// output. Same order and spelling as before the table, so the receipt
+	// digest is unchanged.
 	let Output = format!(
-		"Services.md={};Channels.md={};Schemas.md={};Proxies.md={};Conditions.\
-		 md={};Commands.md={};Requirements.md={}",
-		Store::Model::Digest_Of(&Services),
-		Store::Model::Digest_Of(&Channels),
-		Store::Model::Digest_Of(&Schemas),
-		Store::Model::Digest_Of(&Proxies),
-		Store::Model::Digest_Of(&Conditions),
-		Store::Model::Digest_Of(&Commands),
+		"{};Requirements.md={}",
+		Rendered
+			.iter()
+			.map(|(_, File, Text)| {
+				format!("{File}={}", Store::Model::Digest_Of(Text))
+			})
+			.collect::<Vec<_>>()
+			.join(";"),
 		Store::Model::Digest_Of(&Requirements_Text),
 	);
 

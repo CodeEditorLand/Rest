@@ -20,7 +20,7 @@
 //! - A vanished artefact kept: the earlier JSON `Services` projection is
 //!   forgotten so `Poll` does not verify a path that no longer exists.
 
-use crate::CLI::Dispatch::Record;
+use crate::CLI::Dispatch::FactTables;
 
 /// Scan the pinned source once and write the fact tables.
 pub fn Fn(Store:&str) {
@@ -37,123 +37,7 @@ pub fn Fn(Store:&str) {
 				println!("forgot Rest Services (moved to the Service table)");
 			}
 
-			let Scanned = Outcome.Scanned;
-
-			let Skipped = Outcome.Skipped;
-
-			Record::Scoped(
-				"services",
-				Store::Service::Write_With(
-					std::path::Path::new(Store),
-					&Outcome.Services,
-					Scanned,
-					Skipped,
-					"rest:oxc:createDecorator",
-					"services",
-				),
-				Scanned,
-				Skipped,
-			);
-
-			Record::Scoped(
-				"channels",
-				Store::Channel::Write_With(
-					std::path::Path::new(Store),
-					&Outcome.Channels,
-					Scanned,
-					Skipped,
-					"rest:oxc:registerChannel",
-					"channels",
-				),
-				Scanned,
-				Skipped,
-			);
-
-			Record::Scoped(
-				"commands",
-				Store::Command::Write_With(
-					std::path::Path::new(Store),
-					&Outcome.Commands,
-					Scanned,
-					Skipped,
-					"rest:oxc:registerCommand",
-					"commands",
-				),
-				Scanned,
-				Skipped,
-			);
-
-			Record::Scoped(
-				"keybindings",
-				Store::Keybinding::Write_With(
-					std::path::Path::new(Store),
-					&Outcome.Keybindings,
-					Scanned,
-					Skipped,
-					"rest:oxc:registerKeybinding",
-					"keybindings",
-				),
-				Scanned,
-				Skipped,
-			);
-
-			Record::Plain(
-				"statefamilies",
-				Store::StateFamily::Write(
-					std::path::Path::new(Store),
-					&Outcome.StateFamilies,
-				),
-			);
-
-			Record::Plain(
-				"events",
-				Store::Event::Write(
-					std::path::Path::new(Store),
-					&Outcome.Events,
-				),
-			);
-
-			Record::Scoped(
-				"conditions",
-				Store::Condition::Write_With(
-					std::path::Path::new(Store),
-					&Outcome.Conditions,
-					Scanned,
-					Skipped,
-					"rest:oxc:condition",
-					"conditions",
-				),
-				Scanned,
-				Skipped,
-			);
-
-			Record::Scoped(
-				"proxies",
-				Store::Proxy::Write_With(
-					std::path::Path::new(Store),
-					&Outcome.Proxies,
-					Scanned,
-					Skipped,
-					"rest:oxc:createProxyIdentifier",
-					"proxies",
-				),
-				Scanned,
-				Skipped,
-			);
-
-			Record::Scoped(
-				"schemas",
-				Store::Schema::Write_With(
-					std::path::Path::new(Store),
-					&Outcome.Schemas,
-					Scanned,
-					Skipped,
-					"rest:oxc:declaration",
-					"schemas",
-				),
-				Scanned,
-				Skipped,
-			);
+			FactTables::Product(Store, &Outcome);
 		},
 
 		Err(Why) => eprintln!("not written: {Why}"),

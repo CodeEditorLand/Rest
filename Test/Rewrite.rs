@@ -2,8 +2,9 @@
 //!
 //! ## What this is
 //!
-//! `Rewrite::Fn` over the loader's `new URL(\`.../out/\`)` construction: the
-//! rewrite, the marker, the second run, a different URL and a missing one.
+//! `Rewrite::Loader::Fn` over the loader's `new URL(\`.../out/\`)`
+//! construction: the rewrite, the marker, the second run, a different URL and a
+//! missing one.
 //!
 //! ## Why it exists
 //!
@@ -44,8 +45,8 @@ const Source:&str = concat!(
 
 #[test]
 fn BaseUrlIsRewritten() {
-	let Outcome =
-		Rewrite::Fn(Source, Rewrite::Module).expect("the module parses");
+	let Outcome = Rewrite::Loader::Fn(Source, Rewrite::Loader::Module)
+		.expect("the module parses");
 
 	let Text = match Outcome {
 		Rewrite::Outcome::Rewritten(Each) => Each,
@@ -55,7 +56,7 @@ fn BaseUrlIsRewritten() {
 		},
 	};
 
-	assert!(Text.starts_with(Rewrite::Marker));
+	assert!(Text.starts_with(Rewrite::Loader::Marker));
 
 	assert!(Text.contains(
 		"const baseUrl = new URL(location.origin + \"/Static/Application/\");"
@@ -66,7 +67,7 @@ fn BaseUrlIsRewritten() {
 
 #[test]
 fn SecondRunIsAlreadyPresent() {
-	let First = match Rewrite::Fn(Source, Rewrite::Module)
+	let First = match Rewrite::Loader::Fn(Source, Rewrite::Loader::Module)
 		.expect("the module parses")
 	{
 		Rewrite::Outcome::Rewritten(Each) => Each,
@@ -77,7 +78,8 @@ fn SecondRunIsAlreadyPresent() {
 	};
 
 	assert_eq!(
-		Rewrite::Fn(&First, Rewrite::Module).expect("the module parses"),
+		Rewrite::Loader::Fn(&First, Rewrite::Loader::Module)
+			.expect("the module parses"),
 		Rewrite::Outcome::AlreadyPresent
 	);
 }
@@ -87,7 +89,8 @@ fn DifferentUrlIsAbsent() {
 	let Other = Source.replace("/out/", "/dist/");
 
 	assert_eq!(
-		Rewrite::Fn(&Other, Rewrite::Module).expect("the module parses"),
+		Rewrite::Loader::Fn(&Other, Rewrite::Loader::Module)
+			.expect("the module parses"),
 		Rewrite::Outcome::Absent
 	);
 }
@@ -95,7 +98,7 @@ fn DifferentUrlIsAbsent() {
 #[test]
 fn MissingConstructionIsAbsent() {
 	assert_eq!(
-		Rewrite::Fn("const a = 1;\n", Rewrite::Module)
+		Rewrite::Loader::Fn("const a = 1;\n", Rewrite::Loader::Module)
 			.expect("the module parses"),
 		Rewrite::Outcome::Absent
 	);
@@ -103,7 +106,10 @@ fn MissingConstructionIsAbsent() {
 
 #[test]
 fn ParseErrorIsRefused() {
-	assert!(Rewrite::Fn("const a = new URL(", Rewrite::Module).is_err());
+	assert!(
+		Rewrite::Loader::Fn("const a = new URL(", Rewrite::Loader::Module)
+			.is_err()
+	);
 }
 
 /// A module that names a worker entry relative to itself.
@@ -119,7 +125,7 @@ const WorkerModule:&str =
 #[test]
 fn WorkerEntryBecomesAnAbsoluteUrl() {
 	let Outcome =
-		Rewrite::WorkerUrls(Worker, WorkerModule).expect("the module parses");
+		Rewrite::Worker::Fn(Worker, WorkerModule).expect("the module parses");
 
 	let Text = match Outcome {
 		Rewrite::Outcome::Rewritten(Each) => Each,
@@ -129,7 +135,7 @@ fn WorkerEntryBecomesAnAbsoluteUrl() {
 		},
 	};
 
-	assert!(Text.starts_with(Rewrite::WorkerMarker));
+	assert!(Text.starts_with(Rewrite::Worker::Marker));
 
 	assert!(Text.contains(concat!(
 		"new URL(\"/Static/Application/vs/workbench/services/extensions/\
@@ -144,14 +150,14 @@ fn NonWorkerUrlIsAbsent() {
 		Worker.replace("extensionHostWorkerMain.ts?esm", "someModule.js");
 
 	assert_eq!(
-		Rewrite::WorkerUrls(&Other, WorkerModule).expect("the module parses"),
+		Rewrite::Worker::Fn(&Other, WorkerModule).expect("the module parses"),
 		Rewrite::Outcome::Absent
 	);
 }
 
 #[test]
 fn SecondWorkerRunIsAlreadyPresent() {
-	let First = match Rewrite::WorkerUrls(Worker, WorkerModule)
+	let First = match Rewrite::Worker::Fn(Worker, WorkerModule)
 		.expect("the module parses")
 	{
 		Rewrite::Outcome::Rewritten(Each) => Each,
@@ -162,14 +168,14 @@ fn SecondWorkerRunIsAlreadyPresent() {
 	};
 
 	assert_eq!(
-		Rewrite::WorkerUrls(&First, WorkerModule).expect("the module parses"),
+		Rewrite::Worker::Fn(&First, WorkerModule).expect("the module parses"),
 		Rewrite::Outcome::AlreadyPresent
 	);
 }
 
 #[test]
 fn StylesheetChainFollowsTheJoin() {
-	let Outcome = Rewrite::IconsUrls(
+	let Outcome = Rewrite::Icons::Fn(
 		"function getCSS() {\n    return rules.join('\\n');\n}\n",
 		"vs/platform/theme/browser/iconsStyleSheet.js",
 	);
@@ -192,7 +198,7 @@ fn StylesheetChainFollowsTheJoin() {
 
 #[test]
 fn IconThemeChainFollowsItsJoin() {
-	let Outcome = Rewrite::IconsUrls(
+	let Outcome = Rewrite::Icons::Fn(
 		"result.content = cssRules.join('\\n');\n",
 		"vs/workbench/services/themes/browser/fileIconThemeData.js",
 	);
@@ -213,7 +219,7 @@ fn IconThemeChainFollowsItsJoin() {
 #[test]
 fn UnrelatedModuleIsAbsent() {
 	assert_eq!(
-		Rewrite::IconsUrls("const a = 1;\n", "vs/editor/common/model.js"),
+		Rewrite::Icons::Fn("const a = 1;\n", "vs/editor/common/model.js"),
 		Rewrite::Outcome::Absent
 	);
 }
@@ -226,7 +232,7 @@ fn OutputFolderRejectionIsCaught() {
 		").then(() => undefined);\n",
 	);
 
-	match Rewrite::OutputFolder(Code) {
+	match Rewrite::OutputFolder::Fn(Code) {
 		Rewrite::Outcome::Rewritten(Each) => {
 			assert!(Each.contains("__LAND_OUTPUT_FOLDER_CATCH__"));
 
@@ -241,7 +247,7 @@ fn OutputFolderRejectionIsCaught() {
 
 #[test]
 fn OutputFolderSecondRunIsAlreadyPresent() {
-	let First = match Rewrite::OutputFolder(".then(() => undefined);\n") {
+	let First = match Rewrite::OutputFolder::Fn(".then(() => undefined);\n") {
 		Rewrite::Outcome::Rewritten(Each) => Each,
 
 		Other => {
@@ -249,13 +255,16 @@ fn OutputFolderSecondRunIsAlreadyPresent() {
 		},
 	};
 
-	assert_eq!(Rewrite::OutputFolder(&First), Rewrite::Outcome::AlreadyPresent);
+	assert_eq!(
+		Rewrite::OutputFolder::Fn(&First),
+		Rewrite::Outcome::AlreadyPresent
+	);
 }
 
 #[test]
 fn OutputFolderAnchorAbsentIsReported() {
 	assert_eq!(
-		Rewrite::OutputFolder(".then(function () {});\n"),
+		Rewrite::OutputFolder::Fn(".then(function () {});\n"),
 		Rewrite::Outcome::Absent
 	);
 }
@@ -263,7 +272,7 @@ fn OutputFolderAnchorAbsentIsReported() {
 /// A different placement produces a different chain, with no code edit.
 #[test]
 fn ChainFollowsThePlacement() {
-	let Chain = Rewrite::IconChainFor(&Rewrite::Placement {
+	let Chain = Rewrite::Icons::ChainFor(&Rewrite::Placement {
 		Application:"/App/",
 
 		Extension:"/Ext/",
@@ -281,8 +290,8 @@ fn ChainFollowsThePlacement() {
 	assert!(Chain.contains("out"), "{}", Chain);
 
 	assert_eq!(
-		Rewrite::IconChainFor(&Rewrite::Witness()),
-		Rewrite::IconChain()
+		Rewrite::Icons::ChainFor(&Rewrite::Witness()),
+		Rewrite::Icons::Chain()
 	);
 }
 
@@ -290,7 +299,7 @@ fn ChainFollowsThePlacement() {
 #[test]
 fn BaseUrlFollowsThePlacement() {
 	assert_eq!(
-		Rewrite::ReplacementFor(&Rewrite::Placement {
+		Rewrite::Loader::ReplacementFor(&Rewrite::Placement {
 			Application:"/App/",
 
 			Extension:"/Ext/",

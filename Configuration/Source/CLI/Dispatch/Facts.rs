@@ -22,7 +22,7 @@
 //!   row is carried onto the fresh scan.
 //! - A stale key space: `Keys::Collect` runs after the writes.
 
-use super::Record;
+use super::{FactTables, Record};
 
 /// Run `facts`: one scan of the pinned source, writing the fact tables.
 pub fn Fn() -> anyhow::Result<()> {
@@ -50,66 +50,7 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	println!("matched\t{Matched}");
 
-	let Scanned = Outcome.Scanned;
-
-	let Skipped = Outcome.Skipped;
-
-	Record::Scoped(
-		"statefamilies",
-		Store::StateFamily::Write(
-			std::path::Path::new(&Store),
-			&Outcome.StateFamilies,
-		),
-		Scanned,
-		Skipped,
-	);
-
-	Record::Plain(
-		"events",
-		Store::Event::Write(std::path::Path::new(&Store), &Outcome.Events),
-	);
-
-	Record::Scoped(
-		"keybindings",
-		Store::Keybinding::Write_With(
-			std::path::Path::new(&Store),
-			&Outcome.Keybindings,
-			Scanned,
-			Skipped,
-			"rest:oxc:registerKeybinding",
-			"keybindings",
-		),
-		Scanned,
-		Skipped,
-	);
-
-	Record::Scoped(
-		"extensionpoints",
-		Store::ExtensionPoint::Write_With(
-			std::path::Path::new(&Store),
-			&Outcome.ExtensionPoints,
-			Scanned,
-			Skipped,
-			"rest:oxc:registerExtensionPoint",
-			"extensionpoints",
-		),
-		Scanned,
-		Skipped,
-	);
-
-	Record::Scoped(
-		"menus",
-		Store::Menu::Write_With(
-			std::path::Path::new(&Store),
-			&Outcome.Menus,
-			Scanned,
-			Skipped,
-			"rest:oxc:appendMenuItem",
-			"menus",
-		),
-		Scanned,
-		Skipped,
-	);
+	FactTables::Mine(&Store, &Outcome);
 
 	// Keep the claims a review already made: re-mining refreshes the counts
 	// and the sample but never unclaims a motif.

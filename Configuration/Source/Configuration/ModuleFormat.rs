@@ -13,7 +13,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A sixth format: the set is the five the generator supports.
+//! - A sixth format: the set is the five spellings the compiler's vocabulary
+//!   declares (AMD and UMD are parsed here and refused by the transformer).
 //! - A case-sensitive parse: `ESModule`, `esm` and `esnext` all resolve to the
 //!   same variant.
 //! - A `FromStr` implementation: `Parse` is the house verb, and the conversion

@@ -26,6 +26,8 @@ pub mod Compile;
 
 pub mod Facts;
 
+pub mod FactTables;
+
 pub mod Match;
 
 pub mod Model;
