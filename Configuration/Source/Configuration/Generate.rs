@@ -15,9 +15,9 @@
 //!
 //! ## What it refuses
 //!
-//! - A hardcoded default: `Minify`, `SourceMap` and `Comments` are copied
-//!   from the compiler options, never read from the environment and never
-//!   fixed here.
+//! - A hardcoded default: `Minify`, `SourceMap` and `Comments` are copied from
+//!   the compiler options, never read from the environment and never fixed
+//!   here.
 //! - A map without a name: `SourceMapName` is the file the map is written
 //!   beside, and an empty name means the default.
 //! - A comment mode derived from the target: `Comments` is explicit.
