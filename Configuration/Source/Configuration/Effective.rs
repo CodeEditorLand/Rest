@@ -121,7 +121,7 @@ pub fn Resolve(
 ) -> Effective {
 	match (Product, Declared) {
 		(Some(Chosen), Some(Upstream)) => {
-			match Chosen == Upstream {
+			match Chosen.eq_ignore_ascii_case(&Upstream) {
 				true => {
 					Effective {
 						Value:Chosen,

@@ -176,7 +176,7 @@ fn SecondWorkerRunIsAlreadyPresent() {
 #[test]
 fn StylesheetChainFollowsTheJoin() {
 	let Outcome = Rewrite::Icon::Fn(
-		"function getCSS() {\n    return rules.join('\\n');\n}\n",
+		"function getCSS() {\n    return rules.join(\"\\n\");\n}\n",
 		"vs/platform/theme/browser/iconsStyleSheet.js",
 	);
 
@@ -199,7 +199,7 @@ fn StylesheetChainFollowsTheJoin() {
 #[test]
 fn IconThemeChainFollowsItsJoin() {
 	let Outcome = Rewrite::Icon::Fn(
-		"result.content = cssRules.join('\\n');\n",
+		"result.content = cssRules.join(\"\\n\");\n",
 		"vs/workbench/services/themes/browser/fileIconThemeData.js",
 	);
 
@@ -207,7 +207,7 @@ fn IconThemeChainFollowsItsJoin() {
 		Rewrite::Outcome::Rewritten(Each) => {
 			assert!(Each.contains("__LAND_FILE_ICON_THEME_URL_REWRITE_V2__"));
 
-			assert!(Each.contains("cssRules.join('\\n')"));
+			assert!(Each.contains("cssRules.join(\"\\n\")"));
 		},
 
 		Other => {

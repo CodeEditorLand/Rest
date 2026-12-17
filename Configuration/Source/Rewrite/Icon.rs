@@ -76,9 +76,9 @@ pub fn Fn(Text:&str, FilePath:&str) -> Outcome {
 	}
 
 	let Anchor = match Normalised.ends_with("iconsStyleSheet.js") {
-		true => r"rules.join('\n')",
+		true => r#"rules.join("\n")"#,
 
-		false => r"cssRules.join('\n')",
+		false => r#"cssRules.join("\n")"#,
 	};
 
 	let Stamp = match Normalised.ends_with("iconsStyleSheet.js") {

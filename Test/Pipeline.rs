@@ -110,7 +110,7 @@ fn Tree(Root:&Path) {
 	Write(
 		Root,
 		"vs/platform/theme/browser/iconsStyleSheet.js",
-		"function getCSS() {\n    return rules.join('\\n');\n}\n",
+		"function getCSS() {\n    return rules.join(\"\\n\");\n}\n",
 	);
 
 	Write(

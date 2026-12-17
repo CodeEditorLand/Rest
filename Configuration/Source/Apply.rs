@@ -289,7 +289,7 @@ fn Source(Path:&Path) -> bool {
 	match R!(Extension(Path)) {
 		Some(Each) => {
 			match Each {
-				"js" | "mjs" | "cjs" | "ts" | "tsx" | "jsx" | "html" => true,
+				"js" | "mjs" | "cjs" | "ts" | "tsx" | "jsx" => true,
 
 				_ => false,
 			}
