@@ -2,15 +2,15 @@
 //!
 //! ## What this is
 //!
-//! Rest declares its projections as `Model::Plan` values (columns + `{Field}`
-//! templates) and the shared `Shared/Model` helper renders them from the
-//! store's records. Today: `Services.md` and `Channels.md`.
+//! The emit run: renders each plan in `Plan` to text, writes `Model/*.md`
+//! beside Rest's source, records the requirements the plans generated, and
+//! journals the run as a `Receipt` and `Receipts.md`.
 //!
 //! ## Why it exists
 //!
 //! The projection mechanism (render, digest, write, gate) is shared; the domain
-//! knowledge (which columns, which fields) belongs to Rest and is declared here
-//! as a plan, not hand-mapped row by row. The store is working state; git holds
+//! knowledge (which columns, which fields) belongs to Rest and is declared as a
+//! plan, not hand-mapped row by row. The store is working state; git holds
 //! text a reviewer can diff.
 //!
 //! ## What it refuses
@@ -19,175 +19,14 @@
 //!   empty table.
 //! - A stale projection: `Model::Gate` refuses a committed file that no longer
 //!   matches what the derivation renders.
+//! - A plan rendered twice: `Emit` calls each `Plan` render once and keeps its
+//!   text for both the file and the requirement check.
+
+pub mod Plan;
+
+pub mod Receipt;
 
 use std::path::{Path, PathBuf};
-
-const Services_Plan:Store::Model::Plan = Store::Model::Plan {
-	Element:"Rest",
-
-	Title:"Services",
-
-	Destination:"",
-
-	Selection:"",
-
-	Columns:&[
-		Store::Model::Column { Header:"Id", Template:"{Id}" },
-		Store::Model::Column { Header:"Symbol", Template:"{Symbol}" },
-		Store::Model::Column { Header:"Side", Template:"{Side}" },
-		Store::Model::Column { Header:"Dependents", Template:"{Dependents}" },
-		Store::Model::Column {
-			Header:"Module:Line",
-
-			Template:"{Module}:{Line}",
-		},
-	],
-};
-
-const Schemas_Plan:Store::Model::Plan = Store::Model::Plan {
-	Element:"Rest",
-
-	Title:"Schemas",
-
-	Destination:"",
-
-	Selection:"",
-
-	Columns:&[
-		Store::Model::Column { Header:"Id", Template:"{Id}" },
-		Store::Model::Column { Header:"Kind", Template:"{Kind}" },
-		Store::Model::Column { Header:"Side", Template:"{Side}" },
-		Store::Model::Column {
-			Header:"Module:Line",
-
-			Template:"{Module}:{Line}",
-		},
-	],
-};
-
-const Commands_Plan:Store::Model::Plan = Store::Model::Plan {
-	Element:"Rest",
-
-	Title:"Commands",
-
-	Destination:"",
-
-	Selection:"",
-
-	Columns:&[
-		Store::Model::Column { Header:"Id", Template:"{Id}" },
-		Store::Model::Column { Header:"Side", Template:"{Side}" },
-		Store::Model::Column {
-			Header:"Module:Line",
-
-			Template:"{Module}:{Line}",
-		},
-	],
-};
-
-const Conditions_Plan:Store::Model::Plan = Store::Model::Plan {
-	Element:"Rest",
-
-	Title:"Conditions",
-
-	Destination:"",
-
-	Selection:"",
-
-	Columns:&[
-		Store::Model::Column { Header:"Kind", Template:"{Kind}" },
-		Store::Model::Column { Header:"Expression", Template:"{Expression}" },
-		Store::Model::Column {
-			Header:"Module:Line",
-
-			Template:"{Module}:{Line}",
-		},
-	],
-};
-
-const Proxies_Plan:Store::Model::Plan = Store::Model::Plan {
-	Element:"Rest",
-
-	Title:"Proxies",
-
-	Destination:"",
-
-	Selection:"",
-
-	Columns:&[
-		Store::Model::Column { Header:"Id", Template:"{Id}" },
-		Store::Model::Column { Header:"Interface", Template:"{Interface}" },
-		Store::Model::Column { Header:"Side", Template:"{Side}" },
-		Store::Model::Column {
-			Header:"Module:Line",
-
-			Template:"{Module}:{Line}",
-		},
-	],
-};
-
-const Channels_Plan:Store::Model::Plan = Store::Model::Plan {
-	Element:"Rest",
-
-	Title:"Channels",
-
-	Destination:"",
-
-	Selection:"",
-
-	Columns:&[
-		Store::Model::Column { Header:"Id", Template:"{Id}" },
-		Store::Model::Column { Header:"Service", Template:"{Service}" },
-		Store::Model::Column { Header:"Side", Template:"{Side}" },
-		Store::Model::Column {
-			Header:"Module:Line",
-
-			Template:"{Module}:{Line}",
-		},
-	],
-};
-
-/// The services projection, as text.
-pub fn Services(Store:&Path, Revision:&str) -> Result<String, String> {
-	let Rows = Values(&Store::Service::Read(Store)?)?;
-
-	Ok(Store::Model::Table(&Services_Plan, Revision, &Rows))
-}
-
-/// The schemas projection, as text.
-pub fn Schemas(Store:&Path, Revision:&str) -> Result<String, String> {
-	let Rows = Values(&Store::Schema::Read(Store)?)?;
-
-	Ok(Store::Model::Table(&Schemas_Plan, Revision, &Rows))
-}
-
-/// The commands projection, as text.
-pub fn Commands(Store:&Path, Revision:&str) -> Result<String, String> {
-	let Rows = Values(&Store::Command::Read(Store)?)?;
-
-	Ok(Store::Model::Table(&Commands_Plan, Revision, &Rows))
-}
-
-/// The conditions projection, as text.
-pub fn Conditions(Store:&Path, Revision:&str) -> Result<String, String> {
-	let Rows = Values(&Store::Condition::Read(Store)?)?;
-
-	Ok(Store::Model::Table(&Conditions_Plan, Revision, &Rows))
-}
-
-/// The proxies projection, as text.
-pub fn Proxies(Store:&Path, Revision:&str) -> Result<String, String> {
-	let Rows = Values(&Store::Proxy::Read(Store)?)?;
-
-	Ok(Store::Model::Table(&Proxies_Plan, Revision, &Rows))
-}
-
-/// The channels projection, as text.
-pub fn Channels(Store:&Path, Revision:&str) -> Result<String, String> {
-	let Rows = Values(&Store::Channel::Read(Store)?)?;
-
-	Ok(Store::Model::Table(&Channels_Plan, Revision, &Rows))
-}
 
 /// Render and write `Model/Services.md`, `Model/Channels.md`,
 /// `Model/Requirements.md` beside Rest's source, and record the requirements
@@ -201,27 +40,27 @@ pub fn Emit(
 ) -> Result<Vec<PathBuf>, String> {
 	let mut Out = Vec::new();
 
-	let Services = Services(Store, Revision)?;
+	let Services = Plan::Services(Store, Revision)?;
 
 	Out.push(Store::Model::Write(ElementDir, "Services.md", &Services)?);
 
-	let Channels = Channels(Store, Revision)?;
+	let Channels = Plan::Channels(Store, Revision)?;
 
 	Out.push(Store::Model::Write(ElementDir, "Channels.md", &Channels)?);
 
-	let Schemas = Schemas(Store, Revision)?;
+	let Schemas = Plan::Schemas(Store, Revision)?;
 
 	Out.push(Store::Model::Write(ElementDir, "Schemas.md", &Schemas)?);
 
-	let Proxies = Proxies(Store, Revision)?;
+	let Proxies = Plan::Proxies(Store, Revision)?;
 
 	Out.push(Store::Model::Write(ElementDir, "Proxies.md", &Proxies)?);
 
-	let Conditions = Conditions(Store, Revision)?;
+	let Conditions = Plan::Conditions(Store, Revision)?;
 
 	Out.push(Store::Model::Write(ElementDir, "Conditions.md", &Conditions)?);
 
-	let Commands = Commands(Store, Revision)?;
+	let Commands = Plan::Commands(Store, Revision)?;
 
 	Out.push(Store::Model::Write(ElementDir, "Commands.md", &Commands)?);
 
@@ -308,7 +147,7 @@ pub fn Emit(
 		Store::Model::Digest_Of(&Requirements_Text),
 	);
 
-	let Run = Receipt(Revision, &Output);
+	let Run = Receipt::Fn(Revision, &Output);
 
 	Store::Receipt::Write_With(
 		Store,
@@ -324,39 +163,4 @@ pub fn Emit(
 	)?);
 
 	Ok(Out)
-}
-
-/// The receipt for one Rest model run: `Output` is the canonical `file=sha256`
-/// list of every projection the run wrote; the receipt stores its digest.
-pub fn Receipt(Revision:&str, Output:&str) -> Store::Receipt::Type {
-	let Digest = Store::Model::Digest_Of(Output);
-
-	let Short:String = Digest.chars().take(12).collect();
-
-	Store::Receipt::Type {
-		Element:String::from("Rest"),
-
-		Id:format!("{Revision}:{Short}"),
-
-		Rule:String::from("rest:model:emit"),
-
-		Revision:Revision.to_string(),
-
-		Output:Digest,
-
-		Gate:String::from("Rest/Test/Model"),
-
-		Verdict:String::from("projected"),
-	}
-}
-
-/// Record values for the plan's field templates.
-fn Values<Each:serde::Serialize>(
-	Rows:&[Each],
-) -> Result<Vec<serde_json::Value>, String> {
-	Rows.iter()
-		.map(|One| {
-			(serde_json::to_value(One)).map_err(|Each| format!("{Each}"))
-		})
-		.collect()
 }
