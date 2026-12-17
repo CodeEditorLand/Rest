@@ -56,6 +56,10 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 		};
 	}
 
+	if Matches.subcommand_matches("land").is_some() {
+		return crate::Land::Fn().await;
+	}
+
 	if Matches.subcommand_matches("facts").is_some() {
 		// A facts-only pass: one OXC walk over the pinned source, writing the
 		// state-family and event tables - no tree rebuild.
