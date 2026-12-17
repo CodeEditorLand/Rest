@@ -71,18 +71,13 @@ impl Struct {
 		Input:String,
 
 		Output:&Path,
-
-		UseDefineForClassFields:bool,
 	) -> anyhow::Result<String> {
 		let Begin = Instant::now();
 
 		let Code = {
 			let Parser = Configuration::Parse::Struct::Fn(&self.Config);
 
-			let mut Options =
-				Configuration::Transform::Struct::Fn(&self.Config);
-
-			Options.UseDefineForClassFields = UseDefineForClassFields;
+			let Options = Configuration::Transform::Struct::Fn(&self.Config);
 
 			let Generator = Configuration::Generate::Struct::Fn(&self.Config);
 

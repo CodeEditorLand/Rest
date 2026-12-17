@@ -20,7 +20,8 @@
 //! - A partial walk reported as a whole: files that fail are counted and
 //!   reported by `Compiler::Run`, never skipped silently.
 //! - A second layout: the paths come from `Layout::Land`, one value.
-//! - A hardcoded gate: `SourceMaps` is read once, as in `Server`.
+//! - A second profile: the options come from `Configuration::Profile`, the same
+//!   owner `Server` reads.
 
 use crate::{Compiler, Configuration, Layout};
 
@@ -32,23 +33,15 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let Root = Join!(Paths.Dependency, Paths.Source);
 
-	// Land's root declares no tsconfig of its own; each Element does. A
-	// missing declaration falls back to Rest's default, deliberately.
-	let Declared =
-		Configuration::Effective::Fn(std::path::Path::new(Paths.Dependency));
+	let Output = Join!(Paths.Target, Paths.Out);
 
-	let mut Config = match &Declared {
-		Some(Each) => Configuration::Compiler::Struct::From(Each),
+	let Profile = Configuration::Profile::Fn(Paths.Dependency, SourceMaps);
 
-		None => Configuration::Compiler::Struct::default(),
-	};
-
-	Config.SourceMap = SourceMaps;
+	println!("{}", Configuration::Profile::Line(&Profile));
 
 	println!(
-		"land\troot={Root}\toutput={}\tsourceMap={}",
-		Join!(Paths.Target, Paths.Out),
-		Config.SourceMap
+		"land\troot={Root}\toutput={Output}\tsourceMap={}",
+		Profile.Config.SourceMap
 	);
 
 	let Options = Configuration::Compile::Struct {
@@ -65,9 +58,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 			String::from("/Test/"),
 		],
 
-		Config,
+		Config:Profile.Config,
 
-		Output:Join!(Paths.Target, Paths.Out),
+		Output,
 
 		..Configuration::Compile::Struct::default()
 	};

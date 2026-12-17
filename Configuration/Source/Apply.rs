@@ -57,25 +57,85 @@ pub struct Report {
 
 /// Apply every moved family to every source module under `Root`, unbundled.
 pub fn Fn(Root:&Path, Contracts:&[Type::Substitution]) -> Report {
-	Configured(Root, Contracts, false, &[], &[], &[], &[])
+	Configured(
+		Root,
+		&Policy {
+			Contracts,
+
+			Bundled:false,
+
+			Disable:&[],
+
+			Configure:&[],
+
+			Sequential:&[],
+
+			Services:&[],
+		},
+	)
+}
+
+/// The product policy one apply run holds constant across every module.
+///
+/// The seven arguments `Configured` used to take were a positional list a
+/// caller could reorder silently; as one value the policy is named at the call
+/// site and a new axis is one field here, not one more parameter everywhere.
+pub struct Policy<'a> {
+	/// The substitution contracts this product selected.
+	pub Contracts:&'a [Type::Substitution],
+
+	/// Whether the product is bundled; a bundled product keeps its static
+	/// graph.
+	pub Bundled:bool,
+
+	/// The disabled subjects this product selected, with their current module
+	/// locators.
+	pub Disable:&'a [crate::Disable::Selection],
+
+	/// The configuration properties this product selected to flip.
+	pub Configure:&'a [crate::Configure::Selection],
+
+	/// The entry modules this product selected to load sequentially.
+	pub Sequential:&'a [crate::Sequential::Selection],
+
+	/// The service tokens this product replaces. Empty means every supplied
+	/// contract; non-empty is the product's decision.
+	pub Services:&'a [&'a str],
+}
+
+impl<'a> Policy<'a> {
+	/// No product policy: the additive set only, no contracts.
+	pub fn Empty() -> Self {
+		Self {
+			Contracts:&[],
+
+			Bundled:false,
+
+			Disable:&[],
+
+			Configure:&[],
+
+			Sequential:&[],
+
+			Services:&[],
+		}
+	}
 }
 
 /// Apply every moved family with an explicit representation policy.
-pub fn Configured(
-	Root:&Path,
+pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
+	let Contracts = Policy.Contracts;
 
-	Contracts:&[Type::Substitution],
+	let Bundled = Policy.Bundled;
 
-	Bundled:bool,
+	let Disable = Policy.Disable;
 
-	Disable:&[crate::Disable::Selection],
+	let Configure = Policy.Configure;
 
-	Configure:&[crate::Configure::Selection],
+	let Sequential = Policy.Sequential;
 
-	Sequential:&[crate::Sequential::Selection],
+	let Services = Policy.Services;
 
-	Services:&[&str],
-) -> Report {
 	let mut Report = Report::default();
 
 	let mut Matched:std::collections::BTreeSet<String> =

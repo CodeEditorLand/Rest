@@ -40,6 +40,8 @@ pub mod NLS;
 
 pub mod Parse;
 
+pub mod Profile;
+
 pub mod Transform;
 
 pub mod Worker;
