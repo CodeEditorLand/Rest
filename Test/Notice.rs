@@ -1,3 +1,14 @@
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match
+)]
+
 //! What Rest announces, and what it answers when it polls the store.
 //!
 //! The macro is only real once it is *expanded*: these assertions read the

@@ -1,3 +1,14 @@
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match
+)]
+
 //! The Rest environment: every declared `FactKind` matches its fixture call.
 //!
 //! The kinds are declarations (`Facts::Kinds::Defaults`); the generic matcher
