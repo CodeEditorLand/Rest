@@ -23,6 +23,19 @@
 
 use std::path::Path;
 
+/// Gate a committed projection against its rendering, or write it first when
+/// `LAND_MODEL_WRITE` is set in the environment (the regeneration switch).
+fn Projected(ElementDir:&Path, File:&str, Text:&str) {
+	if std::env::var("LAND_MODEL_WRITE").is_ok() {
+		let At = ElementDir.join("Model").join(File);
+
+		std::fs::write(&At, Text).expect("writes the projection");
+	}
+
+	Store::Model::Gate(ElementDir, File, Text)
+		.expect("the committed projection is current");
+}
+
 #[test]
 fn the_committed_services_projection_is_current() {
 	let ElementDir = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -37,38 +50,32 @@ fn the_committed_services_projection_is_current() {
 	let Services = Library::Model::Plan::Services(&Store, "working-tree")
 		.expect("renders");
 
-	Store::Model::Gate(ElementDir, "Services.md", &Services)
-		.expect("the committed projection is current");
+	Projected(ElementDir, "Services.md", &Services);
 
 	let Channels = Library::Model::Plan::Channels(&Store, "working-tree")
 		.expect("renders");
 
-	Store::Model::Gate(ElementDir, "Channels.md", &Channels)
-		.expect("the committed projection is current");
+	Projected(ElementDir, "Channels.md", &Channels);
 
 	let Schemas =
 		Library::Model::Plan::Schemas(&Store, "working-tree").expect("renders");
 
-	Store::Model::Gate(ElementDir, "Schemas.md", &Schemas)
-		.expect("the committed projection is current");
+	Projected(ElementDir, "Schemas.md", &Schemas);
 
 	let Proxies =
 		Library::Model::Plan::Proxies(&Store, "working-tree").expect("renders");
 
-	Store::Model::Gate(ElementDir, "Proxies.md", &Proxies)
-		.expect("the committed projection is current");
+	Projected(ElementDir, "Proxies.md", &Proxies);
 
 	let Conditions = Library::Model::Plan::Conditions(&Store, "working-tree")
 		.expect("renders");
 
-	Store::Model::Gate(ElementDir, "Conditions.md", &Conditions)
-		.expect("the committed projection is current");
+	Projected(ElementDir, "Conditions.md", &Conditions);
 
 	let Commands = Library::Model::Plan::Commands(&Store, "working-tree")
 		.expect("renders");
 
-	Store::Model::Gate(ElementDir, "Commands.md", &Commands)
-		.expect("the committed projection is current");
+	Projected(ElementDir, "Commands.md", &Commands);
 
 	// The requirements the plans generated for those projections, re-derived.
 	let Requirements = vec![
@@ -133,8 +140,7 @@ fn the_committed_services_projection_is_current() {
 	let Requirements_Text =
 		Store::Model::Requirements("Rest", "working-tree", &Requirements);
 
-	Store::Model::Gate(ElementDir, "Requirements.md", &Requirements_Text)
-		.expect("the committed requirements projection is current");
+	Projected(ElementDir, "Requirements.md", &Requirements_Text);
 
 	let Output = format!(
 		"Services.md={};Channels.md={};Schemas.md={};Proxies.md={};Conditions.\
@@ -150,10 +156,9 @@ fn the_committed_services_projection_is_current() {
 
 	let Run = Library::Model::Receipt::Fn("working-tree", &Output);
 
-	Store::Model::Gate(
+	Projected(
 		ElementDir,
 		"Receipts.md",
 		&Store::Model::Receipts("Rest", "working-tree", &[Run]),
-	)
-	.expect("the committed receipts projection is current");
+	);
 }
