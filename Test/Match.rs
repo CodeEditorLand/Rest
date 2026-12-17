@@ -83,6 +83,37 @@ fn channels_collector_is_the_generic_matcher() {
 }
 
 #[test]
+fn channels_collector_resolves_a_handler_identifier_to_its_initializer() {
+	let Source = "const encryptionChannel = \
+	              ProxyChannel.fromService(accessor.get(IEncryptionMainService), \
+	              disposables);\nserver.registerChannel('encryption', \
+	              encryptionChannel);";
+
+	let Allocator = Allocator::default();
+
+	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+
+	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
+
+	let Rows = Library::Facts::Channels::From(Source, &Parsed.program);
+
+	assert_eq!(Rows.len(), 1, "one channel row");
+
+	assert_eq!(Rows[0].Id, "encryption");
+
+	assert!(
+		Rows[0].Target.contains("ProxyChannel.fromService"),
+		"the bare identifier handler resolves to its initializer, got: {}",
+		Rows[0].Target
+	);
+
+	assert_eq!(
+		Rows[0].Service, "IEncryptionMainService",
+		"the service interface is read from the resolved initializer"
+	);
+}
+
+#[test]
 fn proxies_collector_is_the_generic_matcher() {
 	let Source = "const MainContext = \
 	              createProxyIdentifier<MainContextShape>('MainContext');";
