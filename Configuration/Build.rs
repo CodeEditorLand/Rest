@@ -35,24 +35,22 @@ struct Package {
 	version:String,
 }
 
-fn main() {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
 	println!("cargo:rerun-if-changed=Cargo.toml");
 
 	// A `Facts::*!` expansion reads the store at compile time; without this
 	// trigger a re-derived fact would leave a stale expansion cached.
 	println!("cargo:rerun-if-changed=../../Target/Knowledge.redb");
 
-	println!(
-		"cargo:rustc-env=CARGO_PKG_VERSION={}",
-		toml::from_str::<Manifest>(
-			&std::fs::read_to_string("Cargo.toml").expect("Cannot Cargo.toml.")
-		)
-		.expect("Cannot toml.")
-		.package
-		.version
-	);
+	let Text = std::fs::read_to_string("Cargo.toml")?;
 
-	Runtime();
+	let Manifest = toml::from_str::<Manifest>(&Text)?;
+
+	println!("cargo:rustc-env=CARGO_PKG_VERSION={}", Manifest.package.version);
+
+	Runtime()?;
+
+	Ok(())
 }
 
 /// Compile the runtime sources into `OUT_DIR` as JavaScript.
@@ -66,19 +64,16 @@ fn main() {
 /// so the `include_str!` paths in `Inline::Runtime` and the paths here are the
 /// same string. Moving either half alone leaves the crate including a directory
 /// nothing writes.
-fn Runtime() {
+fn Runtime() -> Result<(), Box<dyn std::error::Error>> {
 	use std::{path::PathBuf, process::Command};
 
 	let Source =
 		PathBuf::from("Configuration/Source").join("Inline").join("Runtime");
 
 	let Target =
-		PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR is set"))
-			.join("Inline")
-			.join("Runtime");
+		PathBuf::from(std::env::var("OUT_DIR")?).join("Inline").join("Runtime");
 
-	std::fs::create_dir_all(&Target)
-		.expect("Cannot create the runtime directory.");
+	std::fs::create_dir_all(&Target)?;
 
 	for Each in ["decorate", "decorateParam", "decorateMetadata", "usingCtx"] {
 		let File = Source.join(format!("{}.ts", Each));
@@ -98,21 +93,25 @@ fn Runtime() {
 			Ok(Status) if Status.success() => {},
 
 			Ok(Status) => {
-				panic!(
+				return Err(format!(
 					"Cannot compile the helper {}: esbuild exited with {}.",
 					Each, Status
 				)
+				.into());
 			},
 
 			Err(Cause) => {
-				panic!(
+				return Err(format!(
 					"Cannot compile the helper {}: esbuild is required and \
 					 could not run ({}).",
 					Each, Cause
 				)
+				.into());
 			},
 		}
 	}
+
+	Ok(())
 }
 
 use serde::Deserialize;
