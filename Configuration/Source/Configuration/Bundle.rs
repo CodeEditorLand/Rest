@@ -135,17 +135,19 @@ impl Struct {
 
 			Module:self.Format.clone(),
 
-			Strict:true,
-
 			EmitDecoratorsMetadata:true,
 
-			TreeShaking:self.TreeShaking,
+			ExperimentalDecorators:true,
 
 			Minify:self.Minify,
 
 			ModuleFormat:crate::Configuration::ModuleFormat::Enum::Parse(
 				&self.Format,
 			),
+
+			SourceMap:self.SourceMap,
+
+			Comments:false,
 		}
 	}
 }
