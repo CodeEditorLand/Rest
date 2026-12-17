@@ -130,18 +130,39 @@ pub async fn Fn() -> anyhow::Result<()> {
 		Join!(Paths.Target, Paths.Out),
 	);
 
+	// Connect declared -> carried: the compiler options inherit the pinned
+	// tsconfig where it is present, and the gate is the one explicit override.
+	Options.Config = match &Declared {
+		Some(Each) => Configuration::Compiler::Struct::From(Each),
+
+		None => Configuration::Compiler::Struct::default(),
+	};
+
 	Options.Config.SourceMap = SourceMaps;
 
 	match &Declared {
 		Some(Each) => {
+			let Target = Configuration::Effective::Resolve(
+				Each.Target.clone(),
+				Some(Options.Config.Target.clone()),
+				&Options.Config.Target,
+			);
+
+			let Module = Configuration::Effective::Resolve(
+				Each.Module.clone(),
+				Some(Options.Config.Module.clone()),
+				&Options.Config.Module,
+			);
+
 			println!(
-				"profile	target={} (declared {})	module={} (declared {})	\
+				"profile	target={} ({:?})	module={} ({:?})	moduleFormat={}	\
 				 sourceMap={} (declared {})	comments={} (declared \
 				 removeComments {})",
-				Options.Config.Target,
-				Each.Target.as_deref().unwrap_or("undeclared"),
-				Options.Config.Module,
-				Each.Module.as_deref().unwrap_or("undeclared"),
+				Target.Value,
+				Target.Origin,
+				Module.Value,
+				Module.Origin,
+				Options.Config.ModuleFormat.As_str(),
 				Options.Config.SourceMap,
 				match Each.SourceMap {
 					Some(Value) => Value.to_string(),
@@ -190,7 +211,30 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let StripStarted = std::time::Instant::now();
 
-	let Stripped = Strip(&Out)?;
+	// The transform family runs here, live: the additive set that used to be
+	// Output's plugin pipeline. Substitutions stay empty until their provider
+	// modules ship in the tree (`Substitute::Contract::Registry` declares the
+	// set and `Witness` checks the upstream shapes), so what runs is the CSS
+	// import strip the workbench needs to mount (594 modules carry
+	// `import "./x.css"`, which a browser refuses as a module script), the
+	// node_modules replacement, the static-block and worker-URL rewrites, the
+	// icons and output-folder rewrites, and the dangling source-map comment
+	// guard. A refused module is left as compiled and reported by name.
+	let Realised = crate::Apply::Configured(
+		std::path::Path::new(&Out),
+		&[],
+		false,
+		&[],
+		&[],
+		&[],
+		&[],
+	);
+
+	let Stripped = Realised.Written.len();
+
+	for Each in &Realised.Refused {
+		println!("refused	{}: {}", Each.Module, Each.Reason);
+	}
 
 	let StripSpan = StripStarted.elapsed();
 
@@ -364,14 +408,13 @@ fn Dependencies(
 
 	let Parsed:serde_json::Value = serde_json::from_str(&Manifest)?;
 
-	let Declared = R!(Parsed |> Key("dependencies") |> Objected).ok_or_else(
-		|| {
+	let Declared =
+		R!(Parsed |> Key("dependencies") |> Objected).ok_or_else(|| {
 			anyhow::anyhow!(
 				"no `dependencies` in {}/package.json",
 				Paths.Dependency
 			)
-		},
-	)?;
+		})?;
 
 	let mut Referenced:BBTreeMap<String, String> = Default::default();
 
@@ -567,49 +610,6 @@ fn Prefix(From:&std::path::Path, To:&std::path::Path) -> String {
 
 		false => Out,
 	}
-}
-
-/// Rewrite the side-effect CSS imports the browser cannot load.
-///
-/// 594 compiled modules carry `import "./x.css"`. In a browser that is a module
-/// script fetching a stylesheet, which the HTML spec refuses - "Expected a
-/// JavaScript-or-Wasm module script but the server responded with a MIME type
-/// of text/css" - and the module graph stops there: the page loads and the
-/// workbench never mounts. `Strip::CSS` rewrites each one into the optional
-/// `window._LOAD_CSS_WORKER?.(...)` call, which is a no-op in this tree because
-/// the stylesheets ship as one linked bundle (`Generated`).
-///
-/// This is the pipeline owning the build: upstream gets the same result from a
-/// bundler step that needs the dependency's own `node_modules`, which a clean
-/// clone does not have.
-fn Strip(Out:&str) -> anyhow::Result<usize> {
-	let mut Changed = 0usize;
-
-	for Entry in Files(Out, "js") {
-		let Text = Read!(Entry.path());
-
-		let Rewritten =
-			crate::Strip::CSS(&Text, &Entry.path().display().to_string())
-				.map_err(|Each| {
-					anyhow::anyhow!(
-						"{}: {}",
-						Entry.path().display(),
-						Each.join("; ")
-					)
-				})?;
-
-		match Rewritten {
-			Some(New) => {
-				Write!(Entry.path(), New);
-
-				Changed += 1;
-			},
-
-			None => {},
-		}
-	}
-
-	Ok(Changed)
 }
 
 /// Write the two artefacts upstream's gulp build produces and the compile
