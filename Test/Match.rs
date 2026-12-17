@@ -187,6 +187,34 @@ fn enum_collector_reads_string_valued_const_enum_members() {
 }
 
 #[test]
+fn channels_collector_resolves_an_enum_member_channel_id_through_the_table() {
+	let Source = "server.registerChannel(AgentHostIpcChannels.Logger, \
+	              loggerChannel);";
+
+	let Allocator = Allocator::default();
+
+	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+
+	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
+
+	let mut Enums = std::collections::HashMap::new();
+
+	Enums.insert(
+		String::from("AgentHostIpcChannels.Logger"),
+		String::from("logger"),
+	);
+
+	let Rows = Library::Facts::Channels::From_With(Source, &Parsed.program, &Enums);
+
+	assert_eq!(Rows.len(), 1, "one channel row");
+
+	assert_eq!(
+		Rows[0].Id, "logger",
+		"a cross-file enum member channel id resolves through the enum table"
+	);
+}
+
+#[test]
 fn proxies_collector_is_the_generic_matcher() {
 	let Source = "const MainContext = \
 	              createProxyIdentifier<MainContextShape>('MainContext');";

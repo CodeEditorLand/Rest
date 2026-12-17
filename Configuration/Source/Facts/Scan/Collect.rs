@@ -38,6 +38,8 @@ pub fn Fn(
 	Relative:&str,
 
 	Kinds:&[Store::FactKind::Type],
+
+	Enums:&std::collections::HashMap<String, String>,
 ) -> Partial::Struct {
 	let mut Out = Partial::Struct::default();
 
@@ -87,7 +89,7 @@ pub fn Fn(
 		Out.References.push((Name, Relative.to_string()));
 	}
 
-	for mut One in crate::Facts::Channels::From(&Text, &Parsed.program) {
+	for mut One in crate::Facts::Channels::From_With(&Text, &Parsed.program, Enums) {
 		One.Module = Relative.to_string();
 
 		One.SourceSha256 = Some(SHA.clone());

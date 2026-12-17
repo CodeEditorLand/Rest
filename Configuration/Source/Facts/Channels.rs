@@ -98,9 +98,22 @@ pub fn From<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Channel::Type> {
+	From_With(Text, Program, &std::collections::HashMap::new())
+}
+
+/// Collect the registered channels from one parsed program with an external
+/// enum table (`Enum.Member -> value`) so a cross-file enum member channel id
+/// resolves to its string value.
+pub fn From_With<'a>(
+	Text:&'a str,
+
+	Program:&oxc_ast::ast::Program<'a>,
+
+	Enums:&std::collections::HashMap<String, String>,
+) -> Vec<Store::Channel::Type> {
 	let Kinds = crate::Facts::Kinds::Defaults();
 
-	crate::Facts::Match::From(Text, Program, &Kinds)
+	crate::Facts::Match::From_With(Text, Program, &Kinds, Enums)
 		.into_iter()
 		.filter(|Hit| Hit.ID == "Channels")
 		.map(|Hit| {

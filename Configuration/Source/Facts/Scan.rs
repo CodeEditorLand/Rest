@@ -92,10 +92,15 @@ pub fn With(
 	// produced.
 	let Paths = File::Fn(&Root);
 
+	// The enum table (`Enum.Member -> value`) is a cheap pre-pass: only files
+	// whose text mentions `enum ` are parsed, and every per-file collector
+	// sees the same table, so a cross-file enum member channel id resolves.
+	let Enums = crate::Facts::Enums::Scan(&Paths);
+
 	let Parts:Vec<Partial::Struct> = Paths
 		.par_iter()
 		.map(|(Path, Relative):&(std::path::PathBuf, String)| {
-			Collect::Fn(Path, Relative, Kinds)
+			Collect::Fn(Path, Relative, Kinds, &Enums)
 		})
 		.collect();
 

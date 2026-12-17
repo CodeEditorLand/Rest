@@ -73,6 +73,21 @@ pub fn From<'a>(
 
 	Kinds:&[Store::FactKind::Type],
 ) -> Vec<Hit> {
+	From_With(Text, Program, Kinds, &std::collections::HashMap::new())
+}
+
+/// The matcher with an external key table (`Enum.Member -> value`) preloaded
+/// into the constant map: a cross-file enum member resolves like a file-local
+/// constant.
+pub fn From_With<'a>(
+	Text:&'a str,
+
+	Program:&oxc_ast::ast::Program<'a>,
+
+	Kinds:&[Store::FactKind::Type],
+
+	Enums:&std::collections::HashMap<String, String>,
+) -> Vec<Hit> {
 	let mut Collector = Collector {
 		Text,
 
@@ -80,7 +95,7 @@ pub fn From<'a>(
 
 		Out:Vec::new(),
 
-		Consts:std::collections::HashMap::new(),
+		Consts:Enums.clone(),
 	};
 
 	Collector.visit_program(Program);
