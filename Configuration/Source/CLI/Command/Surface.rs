@@ -17,7 +17,7 @@
 //!
 //! - `rename_all`: every long flag is written explicitly, because the external
 //!   spellings (`--input`, `--output`, `--target`, `--module`) are a contract
-//!   with `run_tests.sh` and the Output plugin.
+//!   with `run_tests.sh`.
 //! - A flag the watched rebuild cannot honour: `watch` carries no `--Parallel`
 //!   and no `--Exclude`, because the loop rebuilds one file at a time and does
 //!   not filter paths. A flag that does nothing is a lie in `--help`.

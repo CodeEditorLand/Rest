@@ -9,7 +9,7 @@
 //!
 //! ## Why it exists
 //!
-//! Output's pipeline order lived in array positions and comments - "this
+//! The retired pipeline order lived in array positions and comments - "this
 //! transform must run after that one" was prose beside the registration. An
 //! order that is a consequence of effects can be checked instead of
 //! remembered, and a write conflict that nobody ordered is refused rather

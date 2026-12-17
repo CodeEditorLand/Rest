@@ -9,7 +9,7 @@
 //!
 //! ## Why it exists
 //!
-//! Output's runner read every file and asked every plugin's matcher about it,
+//! The retired runner read every file and asked every plugin's matcher about it,
 //! then wrote the file back inside a `try` whose failure was skipped. A
 //! mandatory patch that never applied was indistinguishable from one that was
 //! unnecessary. Here selection precedes reading, a refusal is a record rather

@@ -63,9 +63,9 @@ pub const Body:&str = "// [Land] disabled by DisableUnusedServices \
 
 /// The six historic modules, kept as a differential witness.
 ///
-/// These are the paths Output named by hand. They are evidence for comparing
-/// the old behaviour with a derived selection, and must not be the production
-/// input once the graph is qualified.
+/// These are the paths the retired transform pipeline named by hand. They are
+/// evidence for comparing the old behaviour with a derived selection, and must
+/// not be the production input once the graph is qualified.
 pub fn Witness() -> Vec<Selection> {
 	vec![
 		Selection {

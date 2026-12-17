@@ -3,11 +3,12 @@
 //! ## What this is
 //!
 //! The typed substitution contract, the materialisation that turns it into a
-//! re-export module, and the contracts already moved out of Output.
+//! re-export module, and the contracts already moved out of the retired
+//! TypeScript pipeline.
 //!
 //! ## Why it exists
 //!
-//! Output's service replacements are seven plugins with one shape: an
+//! The service replacements are seven plugins with one shape: an
 //! original module, a provider module, the exports that must survive, and a
 //! companion copy that places the provider. The shape is data, so Rest holds
 //! it as data and materialises it in Rust; the plugin becomes a registry

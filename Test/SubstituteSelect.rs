@@ -10,7 +10,7 @@
 //! The regex this replaces could match a path it was never meant to: a
 //! suffix test on `mainProcessService.js` also matches
 //! `notTheMainProcessService.js` only if the separator is not part of the
-//! pattern, and Output's pattern had no leading separator. The tests below
+//! pattern, and the retired pattern had no leading separator. The tests below
 //! pin the boundary to a path segment.
 //!
 //! ## What it refuses
@@ -37,7 +37,7 @@
 
 use Library::Substitute;
 
-/// The two contracts Output already declared.
+/// The two contracts already declared.
 fn Contracts() -> Vec<Substitute::Type::Substitution> {
 	Substitute::Contract::Registry()
 }
@@ -51,7 +51,7 @@ fn ExactIdentityIsSelected() {
 		"vs/platform/ipc/electron-browser/mainProcessService.js",
 	) {
 		Substitute::Select::Selection::One(Each) => {
-			assert_eq!(Each.Identity, "Output.ElectronIPCMainProcessService");
+			assert_eq!(Each.Identity, "Rest.ElectronIPCMainProcessService");
 		},
 
 		Other => {
@@ -70,7 +70,7 @@ fn EmittedPathIsSelectedByItsTail() {
 		 mainProcessService.js",
 	) {
 		Substitute::Select::Selection::One(Each) => {
-			assert_eq!(Each.Identity, "Output.ElectronIPCMainProcessService");
+			assert_eq!(Each.Identity, "Rest.ElectronIPCMainProcessService");
 		},
 
 		Other => {
@@ -88,7 +88,7 @@ fn BackslashPathIsSelected() {
 		"vs\\platform\\ipc\\electron-browser\\mainProcessService.js",
 	) {
 		Substitute::Select::Selection::One(Each) => {
-			assert_eq!(Each.Identity, "Output.ElectronIPCMainProcessService");
+			assert_eq!(Each.Identity, "Rest.ElectronIPCMainProcessService");
 		},
 
 		Other => {
@@ -107,7 +107,7 @@ fn LeadingDotSlashIsIgnored() {
 		 sharedProcessService.js",
 	) {
 		Substitute::Select::Selection::One(Each) => {
-			assert_eq!(Each.Identity, "Output.SharedProcessService");
+			assert_eq!(Each.Identity, "Rest.SharedProcessService");
 		},
 
 		Other => {
@@ -174,7 +174,7 @@ fn TwoContractsForOneModuleAreAmbiguous() {
 			assert_eq!(
 				Identities,
 				vec![
-					"Output.ElectronIPCMainProcessService".to_string(),
+					"Rest.ElectronIPCMainProcessService".to_string(),
 					"Test.Second".to_string(),
 				]
 			);

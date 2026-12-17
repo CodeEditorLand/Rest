@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! `Exclude::Family::Fn`, `Path` and `Content` over real patterns from
-//! Output's `ESBuild/Exclude` tree: a telemetry module, a subtree, an entry
+//! the retired `ESBuild/Exclude` tree: a telemetry module, a subtree, an entry
 //! name, and a content pattern that is not a path at all.
 //!
 //! ## Why it exists

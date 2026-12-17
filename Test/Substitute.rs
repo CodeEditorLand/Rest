@@ -3,16 +3,16 @@
 //! ## What this is
 //!
 //! The specifier arithmetic and the materialised text of the two substitution
-//! contracts Output declared, asserted byte for byte.
+//! contracts, asserted byte for byte.
 //!
 //! ## Why it exists
 //!
 //! The re-export text is what the running editor loads instead of the
 //! upstream module, so an off-by-one in the relative path is a module that
 //! resolves to nothing at run time and compiles perfectly. The expected
-//! strings below are the ones Output's `Substitute/Materialize.ts` produced
-//! for the same contracts, so this test is a differential check against the
-//! implementation being replaced, not a restatement of the Rust code.
+//! strings below are the ones the replaced TypeScript `Substitute/Materialize.ts`
+//! produced for the same contracts, so this test is a differential check
+//! against the implementation being replaced, not a restatement of the Rust code.
 //!
 //! ## What it refuses
 //!
@@ -40,12 +40,12 @@
 
 use Library::Substitute;
 
-/// The Electron IPC contract, as Output declared it.
+/// The Electron IPC contract as declared.
 fn Electron() -> Substitute::Type::Substitution {
 	Substitute::Contract::ElectronIPCMainProcessService()
 }
 
-/// The shared-process contract, as Output declared it.
+/// The shared-process contract as declared.
 fn Shared() -> Substitute::Type::Substitution {
 	Substitute::Contract::SharedProcessService()
 }
@@ -264,19 +264,19 @@ fn SameInputSameBytes() {
 #[test]
 fn EveryMovedContractKeepsItsPlacement() {
 	let Expected:Vec<(&str, &str)> = vec![
-		("Output.TelemetryService", "./CELNullTelemetryService.js"),
-		("Output.UpdateService", "./CELNullUpdateService.js"),
+		("Rest.TelemetryService", "./CELNullTelemetryService.js"),
+		("Rest.UpdateService", "./CELNullUpdateService.js"),
 		(
-			"Output.ExtensionGalleryService",
+			"Rest.ExtensionGalleryService",
 			"./CELNullExtensionGalleryService.js",
 		),
-		("Output.BrowserSearchService", "../common/CELSearchService.js"),
+		("Rest.BrowserSearchService", "../common/CELSearchService.js"),
 		(
-			"Output.ExtensionScannerService",
+			"Rest.ExtensionScannerService",
 			"../common/CELExtensionsScannerService.js",
 		),
 		(
-			"Output.BrowserExtensionScannerService",
+			"Rest.BrowserExtensionScannerService",
 			"../common/CELExtensionsScannerService.js",
 		),
 	];

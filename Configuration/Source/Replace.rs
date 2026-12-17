@@ -8,7 +8,7 @@
 //!
 //! ## Why it exists
 //!
-//! Several Output transforms were literal replacements wearing a regex: a
+//! Several retired transforms were literal replacements wearing a regex: a
 //! quoted path constant, a marker comment, a fixed identifier. A regex is the
 //! wrong tool for those - it can match text the transform never meant to own -
 //! and a bare `String.replace` silently succeeds when the literal is gone.
@@ -153,7 +153,7 @@ pub fn Rules(Root:&PackageRoot) -> Vec<Rule> {
 	Each
 }
 
-/// The witness rules: the four corrections Output wrote by hand.
+/// The witness rules: the four corrections the retired pipeline wrote by hand.
 pub fn NodeModules() -> Vec<Rule> { Rules(&Witness()) }
 
 /// The marker `NodeModules` prepends.

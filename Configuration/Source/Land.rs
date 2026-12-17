@@ -9,7 +9,7 @@
 //! ## Why it exists
 //!
 //! The compiler that compiles the pinned editor never compiles the editor's
-//! own source: Land's TypeScript Elements (Sky, Wind, Cocoon, Worker, Output)
+//! own source: Land's TypeScript Elements (Sky, Wind, Cocoon, Worker)
 //! are built by their own toolchains. `Rest land` is the self-consumption
 //! probe - the same parse, transform and codegen over Land's own files, into
 //! `Element/Rest/Target/Land`, with the same switch for source maps - so a

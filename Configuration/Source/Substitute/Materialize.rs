@@ -10,7 +10,7 @@
 //! ## Why it exists
 //!
 //! The re-export is the whole module. Writing it by hand per service is the
-//! duplication Output carried: a contract, a path, and a copy step that had to
+//! duplication the retired pipeline carried: a contract, a path, and a copy step that had to
 //! agree. Here the path is a function of the placement, so it cannot drift,
 //! and the same substitution produces the same bytes - no timestamp, no
 //! environment, no directory listing.

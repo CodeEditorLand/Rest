@@ -77,7 +77,7 @@ pub fn Mirror(
 pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 	// The font's location depends on how the workspace is hoisted: pnpm with
 	// `hoist=true` (this repo's `.npmrc`) puts a package at the workspace root,
-	// while an unhoisted install puts it in Output's own `node_modules`. Both
+	// while an unhoisted install puts it in Rest's own `node_modules`. Both
 	// are legitimate layouts, so the first that exists wins instead of a path
 	// that only holds for one of them.
 	let Fonts = [
@@ -136,7 +136,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 		// contain: `codicon.css` declares `@font-face { src:
 		// url("./codicon.ttf") }` and the glyphs ship only in the
 		// `@vscode/codicons` package (declared as `@vscode/codicons` in
-		// Output's dependencies, so it is installed once at the workspace root
+		// Rest's dependencies, so it is installed once at the workspace root
 		// like every other package). Without it the workbench loads, styles
 		// correctly, and shows no icons at all.
 		Candidate {

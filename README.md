@@ -83,7 +83,7 @@ Edition 2024
 graph LR
     SRC["Dependency/Editor<br/>VS Code source"] --> REST["Rest<br/>CLI + library"]
     REST --> OXC["OXC pipeline"]
-    OXC --> OUT["Output<br/>bundles"]
+    OXC --> OUT["Compiled JS<br/>bundles"]
     OUT --> COCOON["Cocoon<br/>require at runtime"]
     MAINTAIN["Maintain"] --> REST
 ```
@@ -115,7 +115,7 @@ graph LR
    `ESBuild` bundling, NLS (Native Language Service) extraction and replacement,
    and compilation worker management.
 4. **Integrate with Land Architecture** - Serve as the build-time compilation
-   step that produces the bundles `Output` ships and `Cocoon` loads,
+   step that produces the bundles `Cocoon` loads,
    orchestrated by `Maintain`.
 
 ---
@@ -186,15 +186,13 @@ graph LR
 
     subgraph ECO["Land ecosystem"]
         Editor["Dependency/Editor - VS Code source"]:::external
-        OutputN["Output - bundled JS artifacts"]:::external
         MaintainN["Maintain - build orchestration"]:::external
         Cocoon["Cocoon - extension host"]:::external
     end
 
     Editor --> REST
-    REST --> OutputN
+    REST --> Cocoon
     MaintainN --> REST
-    OutputN --> Cocoon
 ```
 
 Connection paths:
@@ -203,8 +201,7 @@ Connection paths:
 | ----------------------------- | --------------------- | ----------------------------------------------------- |
 | `Maintain` 💪🏻 -> `Rest`       | CLI invocation        | Triggers compilation as part of the Land build        |
 | `Dependency/Editor` -> `Rest` | File-system read      | Source input - VS Code `TypeScript`/`JavaScript` tree |
-| `Rest` -> `Output` ⚫         | File-system write     | Writes bundled `JavaScript` artifacts                 |
-| `Output` -> `Cocoon` 🦋       | `Node.js` `require()` | `Cocoon` loads the bundles `Rest` produced at runtime |
+| `Rest` -> `Cocoon` 🦋         | File-system write     | Writes the compiled `JavaScript` tree `Cocoon` loads  |
 | `Rest` -> `OXC` Compiler      | Direct call           | `TypeScript` 5.x parsing, transformation, codegen     |
 | `Rest` -> `ESBuild`           | Subprocess (optional) | Fallback bundling for AMD output / complex bundles    |
 
@@ -348,8 +345,7 @@ graph LR
 | -------------------------- | ----------------- | --------------------------------------------------------------------- |
 | **`Maintain`** 💪🏻          | Build system      | Invokes the `Rest` CLI/binary as part of the Land build orchestration |
 | **`Dependency/Editor`** 💻 | VS Code source    | Input tree `Rest` reads and compiles                                  |
-| **`Output`** ⚫            | Bundled JS output | Destination directory for the bundles `Rest` produces                 |
-| **`Cocoon`** 🦋            | Extension host    | Loads (`require()`s) the bundles `Rest` produced, via `Output`        |
+| **`Cocoon`** 🦋            | Extension host    | Loads (`require()`s) the compiled tree `Rest` produced                |
 
 `Rest` depends on `Common` 🧑🏻‍🏭 for shared type definitions and utility functions
 used across the Land `Rust` infrastructure.
@@ -573,8 +569,6 @@ graph LR
   development runner
 - [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) - `Node.js`/`Effect-TS`
   extension host
-- [`Output`](https://github.com/CodeEditorLand/Output) - Bundled JS output
-  consumed by `Cocoon`
 - [`Common`](https://github.com/CodeEditorLand/Common) - Shared abstract
   foundation
 - [Land Documentation Index](https://Editor.Land/Doc) - Full documentation index

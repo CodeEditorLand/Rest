@@ -1,8 +1,9 @@
-//! # Substitute::Contract: the substitutions Output declared in TypeScript
+//! # Substitute::Contract: the substitution contracts as typed data
 //!
 //! ## What this is
 //!
-//! The substitution contracts already present in Output, as typed data:
+//! The substitution contracts already present in the TypeScript pipeline, as
+//! typed data:
 //! `Replace/Electron/IPC/Service.ts` and `Replace/Shared/Process.ts`.
 //!
 //! ## Why it exists
@@ -15,7 +16,7 @@
 //!
 //! ## What it refuses
 //!
-//! - A guessed provider: every module path below is the one Output declared.
+//! - A guessed provider: every module path below is the one the contract declared.
 //! - A default export that was not declared: `IncludeDefault` is per contract,
 //!   not a default of the registry.
 //! - A silent ordering claim: `Registry` is a list, and the caller decides
@@ -26,7 +27,7 @@ use super::Type;
 /// `ElectronIPCMainProcessService` replaced by the Tauri-backed provider.
 pub fn ElectronIPCMainProcessService() -> Type::Substitution {
 	Type::Substitution {
-		Identity:"Output.ElectronIPCMainProcessService".to_string(),
+		Identity:"Rest.ElectronIPCMainProcessService".to_string(),
 
 		Service:"mainProcessService",
 
@@ -52,7 +53,7 @@ pub fn ElectronIPCMainProcessService() -> Type::Substitution {
 /// `SharedProcessService` replaced by the Tauri-backed shim.
 pub fn SharedProcessService() -> Type::Substitution {
 	Type::Substitution {
-		Identity:"Output.SharedProcessService".to_string(),
+		Identity:"Rest.SharedProcessService".to_string(),
 
 		Service:"sharedProcessService",
 
@@ -79,7 +80,7 @@ pub fn SharedProcessService() -> Type::Substitution {
 /// `TelemetryService` replaced by the no-op stub.
 pub fn TelemetryService() -> Type::Substitution {
 	Type::Substitution {
-		Identity:"Output.TelemetryService".to_string(),
+		Identity:"Rest.TelemetryService".to_string(),
 
 		Service:"telemetryService",
 
@@ -112,7 +113,7 @@ pub fn TelemetryService() -> Type::Substitution {
 /// `UpdateService` replaced by the never-update stub.
 pub fn UpdateService() -> Type::Substitution {
 	Type::Substitution {
-		Identity:"Output.UpdateService".to_string(),
+		Identity:"Rest.UpdateService".to_string(),
 
 		Service:"updateService",
 
@@ -133,7 +134,7 @@ pub fn UpdateService() -> Type::Substitution {
 /// replaced by the same stub.
 pub fn AbstractUpdateService() -> Type::Substitution {
 	Type::Substitution {
-		Identity:"Output.AbstractUpdateService".to_string(),
+		Identity:"Rest.AbstractUpdateService".to_string(),
 
 		Service:"abstractUpdateService",
 
@@ -155,7 +156,7 @@ pub fn AbstractUpdateService() -> Type::Substitution {
 /// the marketplace.
 pub fn ExtensionGalleryService() -> Type::Substitution {
 	Type::Substitution {
-		Identity:"Output.ExtensionGalleryService".to_string(),
+		Identity:"Rest.ExtensionGalleryService".to_string(),
 
 		Service:"extensionGalleryService",
 
@@ -195,7 +196,7 @@ pub fn ExtensionGalleryService() -> Type::Substitution {
 /// Mountain-backed provider.
 pub fn SearchService() -> Type::Substitution {
 	Type::Substitution {
-		Identity:"Output.SearchService".to_string(),
+		Identity:"Rest.SearchService".to_string(),
 
 		Service:"searchService",
 
@@ -218,7 +219,7 @@ pub fn SearchService() -> Type::Substitution {
 /// The browser `RemoteSearchService`, replaced by the same provider.
 pub fn BrowserSearchService() -> Type::Substitution {
 	Type::Substitution {
-		Identity:"Output.BrowserSearchService".to_string(),
+		Identity:"Rest.BrowserSearchService".to_string(),
 
 		Service:"searchService",
 
@@ -278,7 +279,7 @@ fn SearchBindings() -> Vec<Type::ExportBinding> {
 /// Mountain-backed provider.
 pub fn ExtensionScannerService() -> Type::Substitution {
 	Type::Substitution {
-		Identity:"Output.ExtensionScannerService".to_string(),
+		Identity:"Rest.ExtensionScannerService".to_string(),
 
 		Service:"IExtensionsScannerService",
 
@@ -301,7 +302,7 @@ pub fn ExtensionScannerService() -> Type::Substitution {
 /// The browser extension scanner, replaced by the same provider.
 pub fn BrowserExtensionScannerService() -> Type::Substitution {
 	Type::Substitution {
-		Identity:"Output.BrowserExtensionScannerService".to_string(),
+		Identity:"Rest.BrowserExtensionScannerService".to_string(),
 
 		Service:"IExtensionsScannerService",
 

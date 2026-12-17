@@ -10,8 +10,8 @@
 //!
 //! A verb cannot exist in the parser and be missing from the dispatcher
 //! when both live here. The long-flag spellings are the ones `run_tests.sh`
-//! and the Output plugin already pass, so the surface stays compatible
-//! while the identifiers behind it are PascalCase.
+//! already passes, so the surface stays compatible while the identifiers
+//! behind it are PascalCase.
 //!
 //! ## What it refuses
 //!

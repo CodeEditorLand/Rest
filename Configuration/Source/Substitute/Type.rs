@@ -7,7 +7,7 @@
 //!
 //! ## Why it exists
 //!
-//! Output declared this contract in TypeScript and then materialised it with
+//! The retired pipeline declared this contract in TypeScript and then materialised it with
 //! a function that computed the relative specifier from the two module
 //! identities. The declaration was already data; only the language of the
 //! consumer was not. This is the same contract as typed data, so the

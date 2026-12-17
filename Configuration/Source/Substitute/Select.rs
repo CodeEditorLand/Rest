@@ -7,7 +7,7 @@
 //!
 //! ## Why it exists
 //!
-//! Output matched a module by testing a regular expression against the whole
+//! The retired pipeline matched a module by testing a regular expression against the whole
 //! emitted path, once per transform, for every file. The contract already
 //! names its module, so the match is an equality on that name - and the
 //! caller can index by it instead of asking every contract about every file.
