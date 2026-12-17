@@ -1,4 +1,5 @@
-//! Tests for `Rest::Assembly` (the Rest Element's `Materia::Assembly` declaration).
+//! Tests for `Rest::Assembly` (the Rest Element's `Materia::Assembly`
+//! declaration).
 //!
 //! `Assembly::Graph` must fold and validate, and the declaration must pass
 //! `Check` with every material carrying an address.
@@ -26,9 +27,7 @@ fn Assembly_Graph_Validates() {
 
 	assert!(!Assembly::Addresses().is_empty());
 
-	Assembly::Declaration()
-		.Check()
-		.expect("the Rest declaration passes Check");
+	Assembly::Declaration().Check().expect("the Rest declaration passes Check");
 
 	let Declaration = Assembly::Declaration();
 
