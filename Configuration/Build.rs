@@ -11,9 +11,8 @@
 //!   the reason, because a binary carrying no version is worse than a failed
 //!   build.
 //!
-//! Implementation detail: `Manifest` and `Package` are the deserialisation
-//! shapes `main` alone reads, so they live here rather than at their own
-//! addresses.
+//! The manifest read is `Backplane::Environment::Package_Boilerplate`, shared
+//! by every Element build script.
 
 #![allow(
 	non_snake_case,
@@ -25,40 +24,20 @@
 	unused_assignments
 )]
 
-#[derive(Deserialize)]
-struct Manifest {
-	package:Package,
-}
-
-#[derive(Deserialize)]
-struct Package {
-	version:String,
-}
-
 use Backplane::Build::Build;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
 
-	Directives.Watch("Cargo.toml");
+	Backplane::Environment::Package_Boilerplate(&mut Directives)?;
 
 	// A `Facts::*!` expansion reads the store at compile time; without this
 	// trigger a re-derived fact would leave a stale expansion cached.
 	Directives.Watch("../../Target/Knowledge.redb");
 
-	let Text = std::fs::read_to_string("Cargo.toml")?;
-
-	let Manifest = toml::from_str::<Manifest>(&Text)?;
-
-	Directives.Set("CARGO_PKG_VERSION", &Manifest.package.version);
-
 	Runtime(&mut Directives)?;
 
-	Directives.Validate()?;
-
-	for Line in Directives.Lines() {
-		println!("{Line}");
-	}
+	Directives.Emit()?;
 
 	Ok(())
 }
@@ -124,4 +103,3 @@ fn Runtime(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
 	Ok(())
 }
 
-use serde::Deserialize;
