@@ -154,6 +154,11 @@ pub fn Fn() -> Command {
 				),
 		)
 		.subcommand(
+			Command::new("land").about(
+				"Compile Land's own Element TypeScript with this compiler",
+			),
+		)
+		.subcommand(
 			Command::new("reach")
 				.about("Report how much of the tree the entries reach"),
 		)
