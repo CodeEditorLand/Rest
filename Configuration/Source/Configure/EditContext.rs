@@ -32,6 +32,7 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{Argument, Expression, NewExpression};
 use oxc_ast_visit::{Visit, walk::walk_new_expression};
 use oxc_parser::Parser;
+use oxc_span::GetSpan;
 
 use crate::Patch;
 
@@ -143,7 +144,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 pub fn Flip(
 	Text:&str,
 
-	Property:&'static str,
+	Name:&'static str,
 ) -> Result<Option<String>, Vec<String>> {
 	match Text.contains(Marker) {
 		true => {
@@ -171,7 +172,7 @@ pub fn Flip(
 		},
 	}
 
-	let mut Collector = Collector { Text, Property, Found:Vec::new() };
+	let mut Collector = Collector { Text, Property:Name, Found:Vec::new() };
 
 	Collector.visit_program(&Return.program);
 
@@ -193,7 +194,7 @@ pub fn Flip(
 		_ => {
 			return Err(vec![format!(
 				"{}: the default is `{}`, not a boolean literal",
-				Property, Edit.Expected
+				Name, Edit.Expected
 			)]);
 		},
 	}

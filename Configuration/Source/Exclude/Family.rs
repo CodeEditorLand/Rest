@@ -14,15 +14,15 @@
 //!
 //! ## What it refuses
 //!
-//! - A family without a kind or patterns: `Family` requires both.
+//! - A family without a kind or patterns: `Exclusion` requires both.
 //! - A second list: `Exclude::Path` and `Exclude::Content` read this one.
 
-use super::{Family, Kind};
+use super::{Exclusion, Kind};
 
 /// Every family, in the order the files are listed.
-pub fn Fn() -> Vec<Family> {
+pub fn Fn() -> Vec<Exclusion> {
 	vec![
-		Family {
+		Exclusion {
 			Identity:"Electron",
 
 			Kind:Kind::Path,
@@ -79,7 +79,7 @@ pub fn Fn() -> Vec<Family> {
 				"/workbench/services/title/browser/titleService.js",
 			],
 		},
-		Family {
+		Exclusion {
 			Identity:"Node",
 
 			Kind:Kind::Path,
@@ -137,14 +137,14 @@ pub fn Fn() -> Vec<Family> {
 				 extensionsScannerService.js",
 			],
 		},
-		Family {
+		Exclusion {
 			Identity:"NLS",
 
 			Kind:Kind::Path,
 
 			Patterns:&["nls.metadata.json", "/**/nls.metadata.json"],
 		},
-		Family {
+		Exclusion {
 			Identity:"Potential",
 
 			Kind:Kind::Path,
@@ -156,8 +156,8 @@ pub fn Fn() -> Vec<Family> {
 				"/base/browser/dompurify",
 			],
 		},
-		Family { Identity:"Server", Kind:Kind::Path, Patterns:&["/server/"] },
-		Family {
+		Exclusion { Identity:"Server", Kind:Kind::Path, Patterns:&["/server/"] },
+		Exclusion {
 			Identity:"Standalone",
 
 			Kind:Kind::Path,
@@ -168,7 +168,7 @@ pub fn Fn() -> Vec<Family> {
 				"/editor/contrib/snippet/browser/snippet.md",
 			],
 		},
-		Family {
+		Exclusion {
 			Identity:"Telemetry",
 
 			Kind:Kind::Path,
@@ -202,7 +202,7 @@ pub fn Fn() -> Vec<Family> {
 				"/workbench/services/telemetry/browser/telemetryService.js",
 			],
 		},
-		Family {
+		Exclusion {
 			Identity:"Test",
 
 			Kind:Kind::Path,
@@ -249,7 +249,7 @@ pub fn Fn() -> Vec<Family> {
 				"**/examples/**",
 			],
 		},
-		Family {
+		Exclusion {
 			Identity:"Workbench",
 
 			Kind:Kind::Path,
@@ -300,7 +300,7 @@ pub fn Fn() -> Vec<Family> {
 		// placement's own list but never named here - the two declarations
 		// disagreed, which is what prompted the port. Whoever owns the product
 		// should confirm this set rather than inherit it.
-		Family {
+		Exclusion {
 			Identity:"BuiltIn",
 
 			Kind:Kind::Path,
@@ -323,7 +323,7 @@ pub fn Fn() -> Vec<Family> {
 				"/extensions/vscode-test-resolver",
 			],
 		},
-		Family {
+		Exclusion {
 			Identity:"WebWorker",
 
 			Kind:Kind::Path,
@@ -335,7 +335,7 @@ pub fn Fn() -> Vec<Family> {
 				"/workbench/services/extensions/worker/*",
 			],
 		},
-		Family {
+		Exclusion {
 			Identity:"Bootstrap",
 
 			Kind:Kind::Entry,
@@ -358,7 +358,7 @@ pub fn Fn() -> Vec<Family> {
 				"/workbench/workbench.desktop.main.js",
 			],
 		},
-		Family {
+		Exclusion {
 			Identity:"Types",
 
 			Kind:Kind::Entry,
@@ -375,7 +375,7 @@ pub fn Fn() -> Vec<Family> {
 				"vscode-dts/README.md",
 			],
 		},
-		Family {
+		Exclusion {
 			Identity:"ChromiumIPC",
 
 			Kind:Kind::Content,
@@ -426,7 +426,7 @@ pub fn Fn() -> Vec<Family> {
 				"/base/parts/ipc/test/*",
 			],
 		},
-		Family {
+		Exclusion {
 			Identity:"Network",
 
 			Kind:Kind::Content,

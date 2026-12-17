@@ -40,7 +40,7 @@ pub const Property:&str = "terminal.integrated.gpuAcceleration";
 pub fn Default(
 	Text:&str,
 
-	Property:&str,
+	Name:&str,
 
 	From:&str,
 
@@ -70,7 +70,7 @@ pub fn Default(
 		},
 	}
 
-	let mut Finder = Finder { Property, From, Inside:false, Hit:None };
+	let mut Finder = Finder { Property:Name, From, Inside:false, Hit:None };
 
 	Finder.visit_program(&Parsed.program);
 

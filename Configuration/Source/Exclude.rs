@@ -2,10 +2,10 @@
 //!
 //! ## What this is
 //!
-//! The families of exclusion patterns (`Family`), the matcher that reads them
-//! (`Pattern`), and the two questions over them: which family owns a module
-//! path (`Path`), and which family a module's content names (`Content`). A
-//! product names the families it does not ship; nothing is deleted by pattern.
+//! The families of exclusion patterns (`Exclusion`), the matcher that reads
+//! them (`Pattern`), and the two questions over them: which family owns a
+//! module path (`Path`), and which family a module's content names (`Content`).
+//! A product names the families it does not ship; nothing is deleted by pattern.
 //!
 //! ## Why it exists
 //!
@@ -24,7 +24,7 @@
 //!
 //! ## Schema index
 //!
-//! `Exclude` declares `Kind`/`Family`/`Path`/`Content` and two children:
+//! `Exclude` declares `Kind`/`Exclusion`/`Path`/`Content` and two children:
 //! `Family`, `Pattern`.
 
 pub mod Family;
@@ -46,7 +46,7 @@ pub enum Kind {
 
 /// One exclusion family.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Family {
+pub struct Exclusion {
 	/// The family's name.
 	pub Identity:&'static str,
 
@@ -58,7 +58,7 @@ pub struct Family {
 }
 
 /// The families that own a module path.
-pub fn Path(Module:&str) -> Vec<Family> {
+pub fn Path(Module:&str) -> Vec<Exclusion> {
 	let Normalised = Module.replace('\\', "/");
 
 	Family::Fn()
@@ -84,7 +84,7 @@ pub fn Path(Module:&str) -> Vec<Family> {
 }
 
 /// The families whose content patterns appear in a module.
-pub fn Content(Text:&str) -> Vec<Family> {
+pub fn Content(Text:&str) -> Vec<Exclusion> {
 	Family::Fn()
 		.into_iter()
 		.filter(|Each| {
