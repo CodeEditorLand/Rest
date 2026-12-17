@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! `Exclude::Families::Fn`, `Path` and `Content` over real patterns from
+//! `Exclude::Family::Fn`, `Path` and `Content` over real patterns from
 //! Output's `ESBuild/Exclude` tree: a telemetry module, a subtree, an entry
 //! name, and a content pattern that is not a path at all.
 //!
@@ -38,7 +38,7 @@ use Library::Exclude;
 
 #[test]
 fn FifteenFamilies() {
-	let Families = Exclude::Families::Fn();
+	let Families = Exclude::Family::Fn();
 
 	assert_eq!(Families.len(), 15);
 

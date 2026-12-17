@@ -22,7 +22,7 @@
 //!   row is carried onto the fresh scan.
 //! - A stale key space: `Keys::Collect` runs after the writes.
 
-use super::{FactTables, Record};
+use super::{FactTable, Record};
 
 /// Run `facts`: one scan of the pinned source, writing the fact tables.
 pub fn Fn() -> anyhow::Result<()> {
@@ -50,7 +50,7 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	println!("matched\t{Matched}");
 
-	FactTables::Mine(&Store, &Outcome);
+	FactTable::Mine(&Store, &Outcome);
 
 	// Keep the claims a review already made: re-mining refreshes the counts
 	// and the sample but never unclaims a motif.

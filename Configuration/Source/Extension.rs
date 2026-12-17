@@ -1,4 +1,4 @@
-//! # Extensions: derive the extension manifest from the trees
+//! # Extension: derive the extension manifest from the trees
 //!
 //! ## What this is
 //!
@@ -33,7 +33,7 @@
 //!
 //! ## Schema index
 //!
-//! `Extensions` declares the operation and its one relation, the manifest list.
+//! `Extension` declares the operation and its one relation, the manifest list.
 
 use std::{
 	collections::HashSet,

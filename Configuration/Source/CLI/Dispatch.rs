@@ -26,7 +26,7 @@ pub mod Compile;
 
 pub mod Facts;
 
-pub mod FactTables;
+pub mod FactTable;
 
 pub mod Match;
 

@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! The pass: `Files` names the candidates, `Collect` reads, digests and parses
+//! The pass: `File` names the candidates, `Collect` reads, digests and parses
 //! each file once and feeds every collector from the same AST, and `Merge`
 //! folds the per-file results into the outcome. This file owns the order.
 //!
@@ -21,7 +21,7 @@
 
 pub mod Collect;
 
-pub mod Files;
+pub mod File;
 
 pub mod Merge;
 
@@ -88,7 +88,7 @@ pub fn With(
 	// rayon's work-stealing pool. The per-file results are merged below in
 	// walk order, so the record lists keep the order a sequential pass
 	// produced.
-	let Paths = Files::Fn(&Root);
+	let Paths = File::Fn(&Root);
 
 	let Parts:Vec<Partial::Struct> = Paths
 		.par_iter()

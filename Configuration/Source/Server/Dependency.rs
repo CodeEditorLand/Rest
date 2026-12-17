@@ -1,4 +1,4 @@
-//! # Server::Dependencies: the runtime packages the compiled tree references
+//! # Server::Dependency: the runtime packages the compiled tree references
 //!
 //! ## What this is
 //!
@@ -22,7 +22,7 @@
 
 use bbtree::unsync::BBTreeMap;
 
-use super::Files;
+use super::File;
 use crate::Layout;
 
 /// The runtime packages the compiled tree actually references.
@@ -45,7 +45,7 @@ pub fn Fn(
 
 	let mut Referenced:BBTreeMap<String, String> = Default::default();
 
-	for Entry in Files::Fn(Out, "js") {
+	for Entry in File::Fn(Out, "js") {
 		let Text = Read!(Entry.path());
 
 		// The specifiers come from the AST, not from matching a package name

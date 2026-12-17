@@ -20,7 +20,7 @@
 //! - A vanished artefact kept: the earlier JSON `Services` projection is
 //!   forgotten so `Poll` does not verify a path that no longer exists.
 
-use crate::CLI::Dispatch::FactTables;
+use crate::CLI::Dispatch::FactTable;
 
 /// Scan the pinned source once and write the fact tables.
 pub fn Fn(Store:&str) {
@@ -37,7 +37,7 @@ pub fn Fn(Store:&str) {
 				println!("forgot Rest Services (moved to the Service table)");
 			}
 
-			FactTables::Product(Store, &Outcome);
+			FactTable::Product(Store, &Outcome);
 		},
 
 		Err(Why) => eprintln!("not written: {Why}"),

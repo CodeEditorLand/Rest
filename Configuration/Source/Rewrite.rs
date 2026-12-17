@@ -4,7 +4,7 @@
 //!
 //! Four shape-checked rewrites of compiled upstream modules, each its own
 //! module: `Loader` (the workbench loader's base URL), `Worker` (every
-//! worker-entry URL), `Icons` (the stylesheet and file-icon URL chains) and
+//! worker-entry URL), `Icon` (the stylesheet and file-icon URL chains) and
 //! `OutputFolder` (the lazy output-folder rejection). Shared here: `Outcome`,
 //! and the deployment facts `Placement`/`Witness` the rewrites read.
 //!
@@ -13,7 +13,7 @@
 //! Upstream resolves its resources through `vscode-file://vscode-app/` and a
 //! loader base URL built from the module's own location; Land serves them from
 //! an origin under `/Static/Application/`. `Loader` and `Worker` find their
-//! constructions by AST shape; `Icons` and `OutputFolder` anchor on the exact
+//! constructions by AST shape; `Icon` and `OutputFolder` anchor on the exact
 //! emitted text (`Insert::Fn`) - each records `Absent` rather than a silent
 //! miss.
 //!
@@ -28,9 +28,9 @@
 //! ## Schema index
 //!
 //! `Rewrite` declares the shared outcome and placement and four children:
-//! `Loader`, `Worker`, `Icons`, `OutputFolder`.
+//! `Loader`, `Worker`, `Icon`, `OutputFolder`.
 
-pub mod Icons;
+pub mod Icon;
 
 pub mod Loader;
 

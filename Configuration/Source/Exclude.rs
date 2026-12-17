@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! The families of exclusion patterns (`Families`), the matcher that reads them
+//! The families of exclusion patterns (`Family`), the matcher that reads them
 //! (`Pattern`), and the two questions over them: which family owns a module
 //! path (`Path`), and which family a module's content names (`Content`). A
 //! product names the families it does not ship; nothing is deleted by pattern.
@@ -25,9 +25,9 @@
 //! ## Schema index
 //!
 //! `Exclude` declares `Kind`/`Family`/`Path`/`Content` and two children:
-//! `Families`, `Pattern`.
+//! `Family`, `Pattern`.
 
-pub mod Families;
+pub mod Family;
 
 pub mod Pattern;
 
@@ -61,7 +61,7 @@ pub struct Family {
 pub fn Path(Module:&str) -> Vec<Family> {
 	let Normalised = Module.replace('\\', "/");
 
-	Families::Fn()
+	Family::Fn()
 		.into_iter()
 		.filter(|Each| {
 			match Each.Kind {
@@ -85,7 +85,7 @@ pub fn Path(Module:&str) -> Vec<Family> {
 
 /// The families whose content patterns appear in a module.
 pub fn Content(Text:&str) -> Vec<Family> {
-	Families::Fn()
+	Family::Fn()
 		.into_iter()
 		.filter(|Each| {
 			match Each.Kind {

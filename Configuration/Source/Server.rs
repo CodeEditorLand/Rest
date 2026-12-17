@@ -34,24 +34,24 @@
 //!
 //! ## Schema index
 //!
-//! `Server` declares the operation and its phase children: `Staging`, `Files`,
-//! `Dependencies`, `Carry`, `Stylesheet`, `Generated`, `Maps`.
+//! `Server` declares the operation and its phase children: `Staging`, `File`,
+//! `Dependency`, `Carry`, `Stylesheet`, `Generated`, `Map`.
 
 pub mod Carry;
 
-pub mod Dependencies;
+pub mod Dependency;
 
-pub mod Files;
+pub mod File;
 
 pub mod Generated;
 
-pub mod Maps;
+pub mod Map;
 
 pub mod Staging;
 
 pub mod Stylesheet;
 
-use crate::{Artifact, Compiler, Configuration, Extensions, Layout};
+use crate::{Artifact, Compiler, Configuration, Extension, Layout};
 
 /// The capability this build realises, read from the `Product` gate.
 ///
@@ -149,7 +149,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let Source = Join!(Paths.Dependency, Paths.Source);
 
-	let Packages = Dependencies::Fn(&Paths, &Out)?;
+	let Packages = Dependency::Fn(&Paths, &Out)?;
 
 	println!(
 		"dependencies\t{} runtime package(s) referenced by the tree",
@@ -193,7 +193,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	// A map describes the text the compile produced; the transform pass
 	// rewrote some of those modules, so their maps and map comments go.
-	let Dropped = Maps::Fn(&Realised.Written)?;
+	let Dropped = Map::Fn(&Realised.Written)?;
 
 	let StripSpan = StripStarted.elapsed();
 
@@ -219,7 +219,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// now in the tree, so it is derived from the tree this run produced.
 	let ManifestStarted = std::time::Instant::now();
 
-	Extensions::Fn(&Paths)?;
+	Extension::Fn(&Paths)?;
 
 	let ManifestSpan = ManifestStarted.elapsed();
 
@@ -227,7 +227,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// compiler produces; the 13 bundled ones are counted, not guessed at.
 	let ExtensionStarted = std::time::Instant::now();
 
-	let ExtensionOutcome = Extensions::Compile(&Paths).await;
+	let ExtensionOutcome = Extension::Compile(&Paths).await;
 
 	let ExtensionSpan = ExtensionStarted.elapsed();
 

@@ -30,7 +30,7 @@ use lightningcss::{
 	visitor::{Visit, VisitTypes, Visitor},
 };
 
-use super::Files;
+use super::File;
 use crate::Layout;
 
 /// The stylesheet bundle's own path, so the walk can exclude it.
@@ -42,7 +42,7 @@ pub fn BundlePath(Out:&str) -> std::path::PathBuf {
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
 	let Out = Join!(Paths.Target, Paths.Out);
 
-	let mut Sheets:Vec<std::path::PathBuf> = Files::Fn(&Out, "css")
+	let mut Sheets:Vec<std::path::PathBuf> = File::Fn(&Out, "css")
 		.map(|Each| Each.path().to_path_buf())
 		// The bundle is one of the tree's stylesheets by the time this runs
 		// again, so without this it is concatenated into itself and every

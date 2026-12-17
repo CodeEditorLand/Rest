@@ -224,7 +224,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	if Module.ends_with("iconsStyleSheet.js")
 		|| Module.ends_with("fileIconThemeData.js")
 	{
-		match Rewrite::Icons::Fn(&Current, Module) {
+		match Rewrite::Icon::Fn(&Current, Module) {
 			Rewrite::Outcome::Rewritten(Each) => {
 				Current = Each;
 

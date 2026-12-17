@@ -8,7 +8,7 @@
 //! ## Why it exists
 //!
 //! They were five separate constants, and before that they were private
-//! constants copied into `Extensions`, `Server` and `Artifact::Server` -
+//! constants copied into `Extension`, `Server` and `Artifact::Server` -
 //! `../Rest/Target/Microsoft/VSCode` spelled four times, the dependency path
 //! twice, `extensions` a bare literal in four places across two layouts.
 //! `Reach` held a fifth spelling of the target tree with `/out` already

@@ -29,7 +29,7 @@ use crate::{Artifact::Candidate, Layout};
 /// The placement used to carry its own list; the two disagreed in both
 /// directions.
 pub fn Excluded() -> Vec<String> {
-	crate::Exclude::Families::Fn()
+	crate::Exclude::Family::Fn()
 		.into_iter()
 		.filter(|Each| Each.Identity == "BuiltIn")
 		.flat_map(|Each| {

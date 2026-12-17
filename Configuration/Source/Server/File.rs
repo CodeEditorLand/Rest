@@ -1,4 +1,4 @@
-//! # Server::Files: the files under `<tree>/vs` whose extension is asked for
+//! # Server::File: the files under `<tree>/vs` whose extension is asked for
 //!
 //! ## What this is
 //!

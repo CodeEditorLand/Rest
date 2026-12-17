@@ -1,4 +1,4 @@
-//! # Server::Maps: a map is a fact about the bytes it ships beside
+//! # Server::Map: a map is a fact about the bytes it ships beside
 //!
 //! ## What this is
 //!

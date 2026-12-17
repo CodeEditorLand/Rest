@@ -1,4 +1,4 @@
-//! # Rewrite::Icons: the URL chains the stylesheet and file-icon modules bake in
+//! # Rewrite::Icon: the URL chains the stylesheet and file-icon modules bake in
 //!
 //! ## What this is
 //!

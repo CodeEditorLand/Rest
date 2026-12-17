@@ -62,7 +62,7 @@ pub mod Write;
 
 pub mod Artifact;
 
-pub mod Extensions;
+pub mod Extension;
 
 pub mod Reach;
 

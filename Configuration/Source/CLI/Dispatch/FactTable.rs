@@ -1,4 +1,4 @@
-//! # CLI::Dispatch::FactTables: which fact tables a scan writes, and where
+//! # CLI::Dispatch::FactTable: which fact tables a scan writes, and where
 //!
 //! ## What this is
 //!

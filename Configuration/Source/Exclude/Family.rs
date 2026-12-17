@@ -1,4 +1,4 @@
-//! # Exclude::Families: the declared exclusion families, as data
+//! # Exclude::Family: the declared exclusion families, as data
 //!
 //! ## What this is
 //!

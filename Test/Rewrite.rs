@@ -175,7 +175,7 @@ fn SecondWorkerRunIsAlreadyPresent() {
 
 #[test]
 fn StylesheetChainFollowsTheJoin() {
-	let Outcome = Rewrite::Icons::Fn(
+	let Outcome = Rewrite::Icon::Fn(
 		"function getCSS() {\n    return rules.join('\\n');\n}\n",
 		"vs/platform/theme/browser/iconsStyleSheet.js",
 	);
@@ -198,7 +198,7 @@ fn StylesheetChainFollowsTheJoin() {
 
 #[test]
 fn IconThemeChainFollowsItsJoin() {
-	let Outcome = Rewrite::Icons::Fn(
+	let Outcome = Rewrite::Icon::Fn(
 		"result.content = cssRules.join('\\n');\n",
 		"vs/workbench/services/themes/browser/fileIconThemeData.js",
 	);
@@ -219,7 +219,7 @@ fn IconThemeChainFollowsItsJoin() {
 #[test]
 fn UnrelatedModuleIsAbsent() {
 	assert_eq!(
-		Rewrite::Icons::Fn("const a = 1;\n", "vs/editor/common/model.js"),
+		Rewrite::Icon::Fn("const a = 1;\n", "vs/editor/common/model.js"),
 		Rewrite::Outcome::Absent
 	);
 }
@@ -272,7 +272,7 @@ fn OutputFolderAnchorAbsentIsReported() {
 /// A different placement produces a different chain, with no code edit.
 #[test]
 fn ChainFollowsThePlacement() {
-	let Chain = Rewrite::Icons::ChainFor(&Rewrite::Placement {
+	let Chain = Rewrite::Icon::ChainFor(&Rewrite::Placement {
 		Application:"/App/",
 
 		Extension:"/Ext/",
@@ -290,8 +290,8 @@ fn ChainFollowsThePlacement() {
 	assert!(Chain.contains("out"), "{}", Chain);
 
 	assert_eq!(
-		Rewrite::Icons::ChainFor(&Rewrite::Witness()),
-		Rewrite::Icons::Chain()
+		Rewrite::Icon::ChainFor(&Rewrite::Witness()),
+		Rewrite::Icon::Chain()
 	);
 }
 
