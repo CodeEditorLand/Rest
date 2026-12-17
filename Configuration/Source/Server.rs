@@ -72,11 +72,17 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let Disable = Flag!("Disable");
 
+	// The one switch for source maps in the tree Rest hands on: on writes a
+	// `.map` beside each module and the comment that points at it; off writes
+	// neither and `Strip::SourceMap` removes any stale comment.
+	let SourceMaps = Flag!("SourceMaps");
+
 	println!(
-		"gates\tProduct={}\tClean={}\tDisable={}{}",
+		"gates	Product={}	Clean={}	Disable={}	SourceMaps={}{}",
 		Product().As_str(),
 		Clean,
 		Disable,
+		SourceMaps,
 		match Disable {
 			true => " (ambient: downstream transforms skipped - vanilla tree)",
 
@@ -85,6 +91,12 @@ pub async fn Fn() -> anyhow::Result<()> {
 	);
 
 	let Paths = Layout::Default::Fn();
+
+	// The pinned upstream declaration, read for the profile receipt below.
+	// It is not inherited wholesale yet: target and module are Rest's
+	// defaults plus the gates, and the difference is printed, not hidden.
+	let Declared =
+		Configuration::Effective::Fn(std::path::Path::new(&Paths.Dependency));
 
 	let Final = Paths.Target;
 
@@ -112,11 +124,43 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// swap.
 	let Paths = Layout::Struct { Target:Staging, ..Paths };
 
-	let Options = Configuration::Compile::Struct::Fn(
+	let mut Options = Configuration::Compile::Struct::Fn(
 		vec![vec![Join!(Paths.Dependency, Paths.Source)]],
 		R!(Texted_List(Exclude)),
 		Join!(Paths.Target, Paths.Out),
 	);
+
+	Options.Config.SourceMap = SourceMaps;
+
+	match &Declared {
+		Some(Each) => {
+			println!(
+				"profile	target={} (declared {})	module={} (declared {})	\
+				 sourceMap={} (declared {})	comments={} (declared \
+				 removeComments {})",
+				Options.Config.Target,
+				Each.Target.as_deref().unwrap_or("undeclared"),
+				Options.Config.Module,
+				Each.Module.as_deref().unwrap_or("undeclared"),
+				Options.Config.SourceMap,
+				match Each.SourceMap {
+					Some(Value) => Value.to_string(),
+
+					None => String::from("undeclared"),
+				},
+				Options.Config.Comments,
+				match Each.RemoveComments {
+					Some(Value) => Value.to_string(),
+
+					None => String::from("undeclared"),
+				},
+			);
+		},
+
+		None => {
+			println!("profile	no pinned tsconfig at {}", Paths.Dependency);
+		},
+	}
 
 	Compiler::Run::Fn(Options, true).await?;
 
