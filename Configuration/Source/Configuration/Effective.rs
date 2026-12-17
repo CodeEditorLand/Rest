@@ -80,6 +80,9 @@ pub struct Declared {
 	/// `compilerOptions.sourceMap`.
 	pub SourceMap:Option<bool>,
 
+	/// `compilerOptions.removeComments`.
+	pub RemoveComments:Option<bool>,
+
 	/// Whether the document's `extends` could be followed.
 	pub ExtendsResolved:bool,
 }
@@ -198,6 +201,9 @@ fn Merge(Settings:&mut Declared, Document:&serde_json::Value) {
 		.or(Settings.UseDefineForClassFields);
 
 	Settings.SourceMap = Flag(Options, "sourceMap").or(Settings.SourceMap);
+
+	Settings.RemoveComments =
+		Flag(Options, "removeComments").or(Settings.RemoveComments);
 }
 
 /// One string option.
