@@ -213,6 +213,11 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	Artifact::Server::Fn(&Paths)?;
 
+	// The runtime packages the placed extensions import. A per-file compiled
+	// extension keeps its bare imports; the directory they resolve against is
+	// `extensions/node_modules`.
+	Extension::Packages::Fn(&Paths)?;
+
 	let PlaceSpan = PlaceStarted.elapsed();
 
 	// After the placements: the manifest describes the extensions that are

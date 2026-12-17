@@ -51,6 +51,7 @@ pub fn Emit(
 		("Proxies", "Proxies.md", Plan::Proxies(Store, Revision)?),
 		("Conditions", "Conditions.md", Plan::Conditions(Store, Revision)?),
 		("Commands", "Commands.md", Plan::Commands(Store, Revision)?),
+		("Extensions", "Extensions.md", Plan::Extensions(Store, Revision)?),
 	];
 
 	for (_, File, Text) in &Rendered {

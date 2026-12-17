@@ -30,6 +30,8 @@
 //! `Rewrite` declares the shared outcome and placement and four children:
 //! `Loader`, `Worker`, `Icon`, `OutputFolder`.
 
+pub mod Enablement;
+
 pub mod Icon;
 
 pub mod Loader;

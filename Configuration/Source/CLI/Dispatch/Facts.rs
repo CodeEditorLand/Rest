@@ -74,6 +74,18 @@ pub fn Fn() -> anyhow::Result<()> {
 		Store::Mined::Write(std::path::Path::new(&Store), &Mined),
 	);
 
+	// The built-in extension catalogue: one derivation over the pinned
+	// manifests, written to the store so the compile step, the runtime
+	// package placement and the package manifest gate read one answer.
+	let Catalog = crate::Extension::Catalog::Fn(&crate::Layout::Default::Fn());
+
+	Record::Scoped(
+		"extensions",
+		crate::Extension::Catalog::Write(std::path::Path::new(&Store), &Catalog),
+		Catalog.Scanned,
+		Catalog.Skipped,
+	);
+
 	// The facts pass rewrote the state families and events the position table
 	// derives from; derive it before the key space is refreshed.
 	match Store::Reducer::Run(std::path::Path::new(&Store), "Position::Derive")

@@ -263,6 +263,26 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		}
 	}
 
+	if Module.ends_with("platform/storage/common/storage.js") {
+		match Rewrite::Enablement::Fn(&Current) {
+			Rewrite::Outcome::Rewritten(Each) => {
+				Current = Each;
+
+				Applied = true;
+			},
+
+			Rewrite::Outcome::AlreadyPresent => {
+				Satisfied = true;
+			},
+
+			Rewrite::Outcome::Absent => {
+				Refused = Some(
+					"the storage store/remove anchors were not found".to_string(),
+				);
+			},
+		}
+	}
+
 	match Context.Bundled {
 		false => {
 			match Strip::CSS(&Current, Module) {

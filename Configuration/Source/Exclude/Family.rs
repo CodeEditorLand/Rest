@@ -327,6 +327,15 @@ pub fn Fn() -> Vec<Exclusion> {
 				"/extensions/vscode-api-tests",
 				"/extensions/vscode-colorize-tests",
 				"/extensions/vscode-test-resolver",
+				// The chat extension is a bundled `dist/` build with its own
+				// esbuild pipeline and dependency set; it is not derivable as
+				// a per-file `out/` compile and the product does not ship it.
+				"/extensions/copilot",
+				// The GitHub integration imports the named telemetry export
+				// (1.x) while git, markdown and typescript use the default
+				// export (0.9.x); one shared runtime cannot carry both, and
+				// the product has no gallery or GitHub authentication.
+				"/extensions/github",
 			],
 		},
 		Exclusion {

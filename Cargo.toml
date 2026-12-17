@@ -123,6 +123,10 @@ name = "ExtensionPoint"
 path = "Test/ExtensionPoint.rs"
 
 [[test]]
+name = "Extension"
+path = "Test/Extension.rs"
+
+[[test]]
 name = "Style"
 path = "Test/Style.rs"
 
