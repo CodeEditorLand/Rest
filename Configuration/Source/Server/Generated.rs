@@ -1,27 +1,16 @@
-//! # Server::Generated: the two artefacts upstream's gulp build produces
+//! # Rest::Server::Generated: the two artefacts upstream's gulp build produces
 //!
-//! ## What it is
+//! ## What this is
 //!
 //! Writes the NLS message bundle the workbench page loads as a module script
 //! and the JSON array the server loader reads (`nls.messages.json`), and
-//! delegates the stylesheet bundle the page links to `Stylesheet`.
-//!
-//! ## Why it exists
-//!
-//! Both are derivable from the tree - the message bundle is the empty English
-//! set, and the stylesheet bundle is the tree's own stylesheets concatenated in
-//! path order - so neither needs a package manager, and both are written every
-//! run, which keeps them a fixed point of the inputs.
+//! delegates the stylesheet bundle the page links to `Stylesheet`; both are
+//! derivable from the tree and rewritten every run so they stay a fixed point.
 //!
 //! ## What it refuses
 //!
-//! - A missing artefact: without them the page loads and the workbench never
-//!   mounts - the missing module script aborts the graph, and the missing
-//!   stylesheet leaves every part unstyled. Measured on a served tree:
-//!   `/oss-dev/static/out/nls.messages.js` and
-//!   `/oss-dev/static/out/vs/code/browser/workbench/workbench.css` both
-//!   answered 404 with `text/plain`.
-//! - A second stylesheet owner: the bundle is written by `Stylesheet::Fn`.
+//! - A missing artefact: the page loads and the workbench never mounts; a
+//!   second stylesheet owner: the bundle is written by `Stylesheet::Fn`.
 
 use super::Stylesheet;
 use crate::Layout;
