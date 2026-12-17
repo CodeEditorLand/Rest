@@ -143,6 +143,10 @@ name = "Plan"
 path = "Test/Plan.rs"
 
 [[test]]
+name = "Explore"
+path = "Test/Explore.rs"
+
+[[test]]
 name = "Patch"
 path = "Test/Patch.rs"
 
