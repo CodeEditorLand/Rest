@@ -1,3 +1,17 @@
+//! # Rest::Test::Server: what the build's swap must preserve
+//!
+//! ## What this is
+//!
+//! Assertions that a successful build replaces the tree on disk while an
+//! interrupted one leaves the previous tree recoverable rather than
+//! half-written, keeping the store's record honest about the last complete
+//! build.
+//!
+//! ## What it refuses
+//!
+//! - A half-written or lost tree after an interrupted swap: the assertion
+//!   fails the test.
+
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
@@ -8,13 +22,6 @@
 	unused_assignments,
 	clippy::single_match
 )]
-
-//! What the build's swap must preserve when it succeeds or is interrupted.
-//!
-//! The tree on disk is what a consumer runs, and the store's record describes
-//! the tree the last complete build produced. These assertions keep the swap
-//! honest: a successful build replaces the tree, and an interrupted one leaves
-//! the previous tree recoverable rather than half-written.
 
 use std::path::{Path, PathBuf};
 

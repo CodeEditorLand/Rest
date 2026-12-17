@@ -1,3 +1,16 @@
+//! # Rest::Test::Static: every declared `FactKind` matches its fixture
+//!
+//! ## What this is
+//!
+//! The Rest environment test: the kinds are declarations
+//! (`Facts::Kinds::Defaults`) and the generic matcher interprets them against
+//! fixture sources.
+//!
+//! ## What it refuses
+//!
+//! - A kind that matches nothing or a hit with an empty key: the test fails by
+//!   name.
+
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
@@ -8,12 +21,6 @@
 	unused_assignments,
 	clippy::single_match
 )]
-
-//! The Rest environment: every declared `FactKind` matches its fixture call.
-//!
-//! The kinds are declarations (`Facts::Kinds::Defaults`); the generic matcher
-//! interprets them. This test is the Rest half of the environment test: a kind
-//! that matches nothing, or a hit with an empty key, fails by name.
 
 use Library::Facts::{Kinds, Match};
 use oxc_allocator::Allocator;

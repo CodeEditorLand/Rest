@@ -1,3 +1,15 @@
+//! # Rest::Test::Model: Rest's model projections equal the derivation
+//!
+//! ## What this is
+//!
+//! Renders `Library::Model::Plan::Services` from `Target/Knowledge.redb` and
+//! runs `Store::Model::Gate` against the committed `Services.md`; skipped when
+//! no store exists.
+//!
+//! ## What it refuses
+//!
+//! - A stale committed projection: the gate fails the test.
+
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
@@ -8,8 +20,6 @@
 	unused_assignments,
 	clippy::single_match
 )]
-
-//! Rest's own model projections must equal what its derivation renders now.
 
 use std::path::Path;
 

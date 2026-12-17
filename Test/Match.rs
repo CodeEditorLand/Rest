@@ -1,3 +1,14 @@
+//! # Rest::Test::Match: generic matcher against the hand collector
+//!
+//! ## What this is
+//!
+//! Pins `Facts::Match` against the hand-written `Commands` collector on parsed
+//! TypeScript fixtures, so the generic matcher and the specific collector agree.
+//!
+//! ## What it refuses
+//!
+//! - A disagreement between the two matchers: the assertion fails the test.
+
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
@@ -8,9 +19,6 @@
 	unused_assignments,
 	clippy::single_match
 )]
-
-//! The generic `Facts::Match` matcher against the hand collector it must agree
-//! with.
 
 #[macro_use]
 #[path = "../Configuration/Source/Template.rs"]
