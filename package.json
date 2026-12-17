@@ -112,6 +112,7 @@
 		"request-light": "0.8.0",
 		"semver": "7.8.6",
 		"tar": "8.1.8",
+		"typescript": "6.0.3",
 		"undici": "8.14.1",
 		"vscode-languageclient": "^11.0.0",
 		"vscode-languageserver-textdocument": "1.0.16",

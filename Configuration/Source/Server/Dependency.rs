@@ -66,6 +66,12 @@ pub fn Fn(
 				None => continue,
 			};
 
+			// A Node builtin or a host-provided module (`electron` is replaced
+			// by the product's service layer) is not an npm package to place.
+			if crate::Reach::Is_Builtin(&Name) || Name == "electron" {
+				continue;
+			}
+
 			let Version = match Declared.get(&Name) {
 				Some(Each) => {
 					R!(Each.as_str() |> Map(|Each| Each.to_string()) |> Default)
