@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! What the OXC transformer is told: the target, the module format, whether
-//! decorator metadata is emitted, the class-field form, JSX, tree shaking
-//! and minification.
+//! decorator metadata is emitted, the decorator form, the class-field form,
+//! JSX and minification.
 //!
 //! ## Why it exists
 //!
@@ -53,9 +53,6 @@ pub struct Struct {
 	/// Accept JSX syntax.
 	pub JSX:bool,
 
-	/// Remove unused code.
-	pub TreeShaking:bool,
-
 	/// Minify the generated output.
 	pub Minify:bool,
 }
@@ -77,8 +74,6 @@ impl Default for Struct {
 
 			JSX:false,
 
-			TreeShaking:false,
-
 			Minify:false,
 		}
 	}
@@ -94,16 +89,15 @@ impl Struct {
 
 			EmitDecoratorsMetadata:Config.EmitDecoratorsMetadata,
 
-			// VS Code's pinned tsconfig enables `experimentalDecorators`;
-			// without it a parameter decorator reaches the output verbatim.
-			ExperimentalDecorators:true,
+			// Carried from the compiler options: VS Code's pinned tsconfig
+			// enables `experimentalDecorators`; without it a parameter
+			// decorator reaches the output verbatim.
+			ExperimentalDecorators:Config.ExperimentalDecorators,
 
 			// VS Code compatibility: the assignment form by default.
 			UseDefineForClassFields:false,
 
 			JSX:Config.JSX(),
-
-			TreeShaking:Config.TreeShaking,
 
 			Minify:Config.Minify,
 		}
