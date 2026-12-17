@@ -84,10 +84,25 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 	let mut All:Vec<Found> = Vec::new();
 
+	let Excluded = crate::Artifact::Server::Candidate::Excluded();
+
 	for (Index, Root) in Roots.iter().enumerate() {
 		let Builtin = Index == 0;
 
 		for Found { ID, Path, Manifest, .. } in Scan(Root) {
+			// An excluded built-in is not shipped, so it is not described
+			// either - even when an additive build left its directory behind.
+			if Builtin {
+				let Directory = Path::new(&Path)
+					.file_name()
+					.and_then(|Each| Each.to_str())
+					.unwrap_or("");
+
+				if Excluded.iter().any(|Each| Each == Directory) {
+					continue;
+				}
+			}
+
 			match Seen.insert(ID.clone()) {
 				true => {
 					All.push(Found { ID, Path, Manifest, Builtin });

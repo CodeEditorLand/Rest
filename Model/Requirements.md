@@ -3,7 +3,7 @@
 # Rest - Requirements
 
 revision: `working-tree`
-digest: `4739791cee977ed8abdf3564d7d10aa841bf17047ce7eac36a305802ed192690`
+digest: `52ccd439ea0525c9589edd17e21135a84db863866ea11fa5eb438e453d646ddb`
 
 | Id | Subject | Predicate | Status | Gate |
 |---|---|---|---|---|
@@ -13,3 +13,4 @@ digest: `4739791cee977ed8abdf3564d7d10aa841bf17047ce7eac36a305802ed192690`
 | `Proxies.Projection_Current` | `Element/Rest/Model/Proxies.md` | `Projection_Current` | `Satisfied` | `Model::Gate` |
 | `Conditions.Projection_Current` | `Element/Rest/Model/Conditions.md` | `Projection_Current` | `Satisfied` | `Model::Gate` |
 | `Commands.Projection_Current` | `Element/Rest/Model/Commands.md` | `Projection_Current` | `Satisfied` | `Model::Gate` |
+| `Extensions.Projection_Current` | `Element/Rest/Model/Extensions.md` | `Projection_Current` | `Satisfied` | `Model::Gate` |
