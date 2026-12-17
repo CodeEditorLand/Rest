@@ -24,6 +24,7 @@
 /// The files under `<tree>/vs` whose extension is `Extension`.
 pub fn Fn(
 	Out:&str,
+
 	Extension:&'static str,
 ) -> impl Iterator<Item = walkdir::DirEntry> {
 	walkdir::WalkDir::new(Join!(Out, "vs"))

@@ -26,8 +26,7 @@ use super::Record;
 
 /// Run `facts`: one scan of the pinned source, writing the fact tables.
 pub fn Fn() -> anyhow::Result<()> {
-	let Store = R!(std::env::var("LAND_STORE")
-		|> Or(String::from("../../Target/Knowledge.redb")));
+	let Store = super::Store::Path();
 
 	let mut Kinds = crate::Facts::Kinds::Defaults();
 

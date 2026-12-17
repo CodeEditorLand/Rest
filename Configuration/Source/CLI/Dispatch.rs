@@ -38,6 +38,8 @@ pub mod Record;
 
 pub mod Server;
 
+pub mod Store;
+
 pub mod Watch;
 
 /// Run the verb the process asked for.

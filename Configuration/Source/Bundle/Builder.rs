@@ -21,9 +21,11 @@
 //! - A silent esbuild dependency: `Fallback` reports that esbuild could not be
 //!   found instead of producing an empty bundle.
 //!
-//! Implementation detail: `Compile` is a passthrough that reads a file and
-//! returns its text; the bundle path is not yet wired to `Compiler`. It is
-//! used by `Single` and `Whole` alone.
+//! Implementation detail: `Compile` runs one entry through `Compiler`
+//! (`Parse::Compile` -> `Emit`) with the options `Configuration::Bundle::Struct
+//! ::Compiler()` derives; `Single` writes each compiled entry (with its map
+//! when `SourceMap` is on) through `Compiler::Write`, `Whole` concatenates the
+//! compiled text into one file.
 
 use std::{
 	collections::{HashMap, hash_map::DefaultHasher},
@@ -33,6 +35,7 @@ use std::{
 
 use crate::{
 	Bundle::{Entry, Esbuild, Mode, Outcome},
+	Compiler,
 	Configuration,
 };
 
@@ -90,6 +93,8 @@ impl Struct {
 	fn Single(&mut self) -> anyhow::Result<Outcome::Struct> {
 		let mut Bundled = Vec::new();
 
+		let mut Map:Option<String> = None;
+
 		for Each in &self.Config.Entries {
 			let Source = Path::new(Each);
 
@@ -101,17 +106,26 @@ impl Struct {
 				},
 			}
 
-			let Text = self.Compile(Source)?;
+			let Destination = self.Destination(Source);
 
-			let Name = Source
-				.file_name()
-				.and_then(|Each| Each.to_str())
-				.unwrap_or("output.js")
-				.replace(".ts", ".js");
+			let Emitted = self.Compile(Source)?;
 
-			let Destination = Path::new(&self.Config.OutputDir).join(&Name);
+			Compiler::Write::Fn(&Destination, &Emitted.Code, &Emitted.Map)?;
 
-			Write!(&Destination, &Text);
+			match &Emitted.Map {
+				Some(_) => {
+					match &Map {
+						Some(_) => {},
+
+						None => {
+							Map =
+								Some(format!("{}.map", Destination.display()));
+						},
+					}
+				},
+
+				None => {},
+			}
 
 			self.Processed.push(Destination.to_string_lossy().to_string());
 
@@ -121,7 +135,7 @@ impl Struct {
 		Ok(Outcome::Struct {
 			OutputPath:self.Config.OutputDir.clone(),
 
-			SourceMapPath:None,
+			SourceMapPath:Map,
 
 			BundledFiles:Bundled,
 
@@ -148,9 +162,9 @@ impl Struct {
 
 			self.Collect(Source)?;
 
-			let Text = self.Compile(Source)?;
+			let Emitted = self.Compile(Source)?;
 
-			All.push_str(&Text);
+			All.push_str(&Emitted.Code);
 
 			All.push('\n');
 
@@ -173,10 +187,10 @@ impl Struct {
 
 		Write!(&Destination, &All);
 
-		// The oxc bundle path is a passthrough of the entries' text (see the
-		// module header): no map is generated here, so none is claimed. The
-		// `SourceMap` option is honoured by the esbuild fallback alone until
-		// this path compiles through `Compiler`.
+		// `Whole` concatenates compiled modules into one file; a concatenated
+		// map (with every source offset by the preceding modules) is not
+		// produced here, so none is claimed. Per-module maps are written by
+		// `Single` (through `Compiler::Write`) and by the esbuild fallback.
 		Ok(Outcome::Struct {
 			OutputPath:Destination.to_string_lossy().to_string(),
 
@@ -193,9 +207,42 @@ impl Struct {
 		Esbuild::Struct::Fn().Build(&self.Config)
 	}
 
-	/// Read one file.
-	fn Compile(&self, Source:&Path) -> anyhow::Result<String> {
-		Ok(Read!(Source))
+	/// The output path one entry is compiled for: its own name under the output
+	/// directory, with a TypeScript suffix mapped to `.js`.
+	fn Destination(&self, Source:&Path) -> std::path::PathBuf {
+		let Name = Source
+			.file_name()
+			.and_then(|Each| Each.to_str())
+			.unwrap_or("output.js")
+			.replace(".ts", ".js");
+
+		Path::new(&self.Config.OutputDir).join(Name)
+	}
+
+	/// Compile one entry through `Compiler`, with the bundle's options.
+	fn Compile(&self, Source:&Path) -> anyhow::Result<Compiler::Emit::Struct> {
+		let Text = Read!(Source);
+
+		let Config = self.Config.Compiler();
+
+		let Parser = Configuration::Parse::Struct::Fn(&Config);
+
+		let Options = Configuration::Transform::Struct::Fn(&Config);
+
+		let Generator = Configuration::Generate::Struct::Fn(&Config);
+
+		let Destination = self.Destination(Source);
+
+		let Generated = Compiler::Parse::Compile(
+			&Text,
+			&Source.to_string_lossy(),
+			&Parser,
+			&Options,
+			&Destination,
+			&Generator,
+		)?;
+
+		Ok(Compiler::Emit::Fn(Generated.Code, Generated.Map, &Destination))
 	}
 
 	/// Collect the imports one entry names.

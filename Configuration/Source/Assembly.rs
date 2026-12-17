@@ -17,19 +17,32 @@
 
 Backplane::Element_Assembly! {
 	Name: "Rest",
+
 	Materials: [
 		("Compiler", Notation, "Convert", "source", "output"),
+
 		("Build", Fabrication, "Compile", "parts", "artifact"),
+
 		("Bundle", Archive, "Store", "artifact", "bundle"),
+
 		("Plan", Formation, "Resolve", "inputs", "plan"),
+
 		("Rewrite", Notation, "Convert", "source", "source"),
+
 		("Substitute", Notation, "Convert", "source", "source"),
+
 		("Policy", Formation, "Constrain", "rule", "decision"),
+
 		("Receipt", Notation, "Seal", "result", "receipt"),
+
 		("Facts", Reason, "Extract", "source", "facts"),
+
 		("Worker", Motion, "Schedule", "task", "result"),
+
 		("Server", Exchange, "Deliver", "request", "response")
 	],
+
 	Requires: ["filesystem"],
+
 	Provides: ["transform"],
 }

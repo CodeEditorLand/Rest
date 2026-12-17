@@ -38,6 +38,7 @@ pub struct Struct {
 
 	/// Module system (`commonjs`, `esmodule`).
 	pub Module:String,
+
 	/// Emit decorator metadata.
 	pub EmitDecoratorsMetadata:bool,
 

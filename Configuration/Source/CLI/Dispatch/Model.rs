@@ -18,8 +18,7 @@
 
 /// Run `model`: re-emit the Element's projections from the store.
 pub fn Fn() -> anyhow::Result<()> {
-	let Store = std::env::var("LAND_STORE")
-		.unwrap_or_else(|_| String::from("../../Target/Knowledge.redb"));
+	let Store = super::Store::Path();
 
 	let ElementDir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 

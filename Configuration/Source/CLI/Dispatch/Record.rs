@@ -35,8 +35,11 @@ pub fn Plain(Name:&str, Outcome:Result<usize, String>) {
 /// Report a table write together with the pass's scanned/skipped coverage.
 pub fn Scoped(
 	Name:&str,
+
 	Outcome:Result<usize, String>,
+
 	Scanned:usize,
+
 	Skipped:usize,
 ) {
 	match Outcome {
