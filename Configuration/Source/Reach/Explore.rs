@@ -586,6 +586,21 @@ fn Report(
 
 	Out.push(format!("hole_node	{}", Top(&Graph.Open_Node, 12)));
 
+	let mut Context_Node:BTreeMap<String, usize> = BTreeMap::new();
+
+	for (Each, Rel) in Graph.Files.iter().enumerate() {
+		if Graph.Holes[Each][1] > 0 {
+			*Context_Node
+				.entry(Context_Of(Rel).to_string())
+				.or_default() += Graph.Holes[Each][1];
+		}
+	}
+
+	Out.push(format!(
+		"hole_node_by_context	{}",
+		Top(&Context_Node, 10)
+	));
+
 	Out.push(format!("hole_pkg	{}", Top(&Graph.Open_Pkg, 12)));
 
 	Out.push(format!("hole_inside	{}", Top(&Graph.Open_Inside, 8)));

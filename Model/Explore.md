@@ -2,12 +2,13 @@
 
 # Rest - Explore
 
-digest: `aaa9000ff2d4784d377cdd2c03ea4776d685bbd2f6eccbfb94c3b172d5b48cb9`
+digest: `bec28b66504faefc81dcaee9f250492f1934ae84c8962fbd504f9566046c4d9f`
 
 explore	files=7729	closed=100308	open_inside=726	open_node=466	open_pkg=514
 contexts	browser/common=6472 electron-browser=324 electron-main=111 electron-utility=12 node=796 worker=14
 node_dirs	platform/agentHost/node=607 base/node=23 server/node=23 workbench/api/node=20 platform/terminal/node=13 platform/files/node=11 platform/extensionManagement/node=10 workbench/services/search/node=8 platform/environment/node=7 platform/otel/node=5 platform/telemetry/node=5 platform/tunnel/node=5 platform/browserView/node=4 platform/localTranscription/node=4 platform/request/node=4
 hole_node	fs=95 os=73 crypto=56 child_process=54 fs/promises=44 http=38 net=24 stream=14 module=11 url=9 https=8 util=7
+hole_node_by_context	node=428 electron-main=34 electron-utility=4
 hole_pkg	vscode=113 @microsoft/copilot-sdk=76 @xterm/xterm=60 electron=53 @anthropic-ai/claude-agent-sdk=21 @vscode/tree-sitter-wasm=12 ws=12 @vscode/sqlite3=11 vscode-textmate=11 @xterm/headless=10 @vscode/proxy-agent=8 @modelcontextprotocol/sdk/types.js=7
 hole_inside	../../../../base/common/marked/marked.js=10 ../../../../../base/common/marked/marked.js=8 ../../../base/common/semver/semver.js=8 ../colorPicker.css=7 ./media/scm.css=7 ../../../../base/common/semver/semver.js=5 ./hover.css=5 ./media/aiCustomizationManagement.css=5
 entry reach	5637/7729 (72.9%)
