@@ -56,16 +56,24 @@ struct Keys {
 
 impl<'a> Visit<'a> for Keys {
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
-		if let Some(Name) = Callee(&It.callee) {
-			if Name == "localize" || Name == "localize2" {
-				let Key = It.arguments.first().and_then(Literal);
+		match Callee(&It.callee) {
+			Some(Name) => {
+				if Name == "localize" || Name == "localize2" {
+					let Key = It.arguments.first().and_then(Literal);
 
-				let Value = It.arguments.get(1).and_then(Literal);
+					let Value = It.arguments.get(1).and_then(Literal);
 
-				if let (Some(Key), Some(Value)) = (Key, Value) {
-					self.Entries.entry(Key).or_insert(Value);
+					match (Key, Value) {
+						(Some(Key), Some(Value)) => {
+							self.Entries.entry(Key).or_insert(Value);
+						},
+
+						_ => {},
+					}
 				}
-			}
+			},
+
+			None => {},
 		}
 
 		walk::walk_call_expression(self, It);

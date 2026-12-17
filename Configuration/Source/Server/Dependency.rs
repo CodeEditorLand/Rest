@@ -59,11 +59,15 @@ pub fn Fn(
 				None => continue,
 			};
 
-			if let Some(Version) = Declared.get(&Name) {
-				Referenced.insert(
-					Name,
-					R!(Version.as_str() |> Map(|Each| Each.to_string()) |> Default),
-				);
+			match Declared.get(&Name) {
+				Some(Version) => {
+					Referenced.insert(
+						Name,
+						R!(Version.as_str() |> Map(|Each| Each.to_string()) |> Default),
+					);
+				},
+
+				None => {},
 			}
 		}
 	}

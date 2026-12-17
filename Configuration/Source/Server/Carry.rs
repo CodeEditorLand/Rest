@@ -52,8 +52,12 @@ pub fn Fn(From:&str, To:&str, Exclusions:&[&str]) -> anyhow::Result<usize> {
 
 		let Target = std::path::Path::new(To).join(Relative);
 
-		if let Some(Parent) = Target.parent() {
-			std::fs::create_dir_all(Parent)?;
+		match Target.parent() {
+			Some(Parent) => {
+				std::fs::create_dir_all(Parent)?;
+			},
+
+			None => {},
 		}
 
 		std::fs::copy(Entry.path(), &Target)?;

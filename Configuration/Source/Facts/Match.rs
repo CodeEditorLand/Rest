@@ -139,51 +139,69 @@ impl<'a> Collector<'a> {
 
 impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
-		if let Some(Callee) = Callee_Name(&It.callee) {
-			if let Some(Kind) = self.Find("CallExpression", &Callee, &It.callee)
-			{
-				let Arg = Kind.Arg.clone();
+		match Callee_Name(&It.callee) {
+			Some(Callee) => {
+				match self.Find("CallExpression", &Callee, &It.callee) {
+					Some(Kind) => {
+						let Arg = Kind.Arg.clone();
 
-				let Value = Kind.Value.clone();
+						let Value = Kind.Value.clone();
 
-				let Id = Kind.Id.clone();
+						let Id = Kind.Id.clone();
 
-				let Index = Arg
-					.split('.')
-					.next()
-					.and_then(|Each| Each.parse::<usize>().ok())
-					.unwrap_or(0);
+						let Index = Arg
+							.split('.')
+							.next()
+							.and_then(|Each| Each.parse::<usize>().ok())
+							.unwrap_or(0);
 
-				if let Some((Key, Start)) =
-					Extract::Key_Of(self.Text, It, &Arg, &Value, &self.Consts)
-				{
-					if Key.is_empty() {
-						walk::walk_call_expression(self, It);
+						match Extract::Key_Of(
+							self.Text,
+							It,
+							&Arg,
+							&Value,
+							&self.Consts,
+						) {
+							Some((Key, Start)) => {
+								if Key.is_empty() {
+									walk::walk_call_expression(self, It);
 
-						return;
-					}
+									return;
+								}
 
-					let Target = Target::Target_Of(self.Text, It);
+								let Target = Target::Target_Of(self.Text, It);
 
-					let Service = Target::First_Service(&Target);
+								let Service = Target::First_Service(&Target);
 
-					let Interface = Target::Interface_Of(self.Text, It);
+								let Interface = Target::Interface_Of(self.Text, It);
 
-					let Props = Extract::Props_Of(self.Text, It, Index);
+								let Props = Extract::Props_Of(self.Text, It, Index);
 
-					self.Out.push(Hit {
-						Id,
-						Key,
-						Line:Extract::Line_Of(self.Text, Start),
-						Target,
-						Service,
-						Interface,
-						Props,
-						Call_Line:Extract::Line_Of(self.Text, It.span.start),
-						Symbol:String::new(),
-					});
+								self.Out.push(Hit {
+									Id,
+									Key,
+									Line:Extract::Line_Of(self.Text, Start),
+									Target,
+									Service,
+									Interface,
+									Props,
+									Call_Line:Extract::Line_Of(
+										self.Text,
+										It.span.start,
+									),
+									Symbol:String::new(),
+								});
+							},
+
+							None => {},
+						}
+					},
+
+					None => {},
 				}
-			}
+			},
+
+			None => {},
 		}
 
 		walk::walk_call_expression(self, It);
@@ -194,56 +212,89 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 		It:&oxc_ast::ast::VariableDeclarator<'a>,
 	) {
-		if let BindingPattern::BindingIdentifier(Ident) = &It.id {
-			if let Some(Expression::StringLiteral(Lit)) = &It.init {
-				if let Some(Value) = Lit.value.as_str() {
-					self.Consts
-						.insert(Ident.name.to_string(), Value.to_string());
-				}
-			}
-		}
-
-		if let Some(Expression::CallExpression(Call)) = &It.init {
-			if let Some(Callee) = Callee_Name(&Call.callee) {
-				if let Some(Kind) =
-					self.Find("VariableDeclarator", &Callee, &Call.callee)
-				{
-					let Index = Kind.Arg.parse::<usize>().unwrap_or(0);
-
-					let Id = Kind.Id.clone();
-
-					if let Some(Key) = Extract::Arg_String(Call, Index) {
-						if Key.is_empty() {
-							walk::walk_variable_declarator(self, It);
-
-							return;
-						}
-
-						let Symbol = match &It.id {
-							BindingPattern::BindingIdentifier(One) => {
-								One.name.to_string()
+		match &It.id {
+			BindingPattern::BindingIdentifier(Ident) => {
+				match &It.init {
+					Some(Expression::StringLiteral(Lit)) => {
+						match Lit.value.as_str() {
+							Some(Value) => {
+								self.Consts
+									.insert(Ident.name.to_string(), Value.to_string());
 							},
 
-							_ => String::new(),
-						};
+							None => {},
+						}
+					},
 
-						self.Out.push(Hit {
-							Id,
-							Key,
-							Line:Extract::Line_Of(self.Text, It.span.start),
-							Target:String::new(),
-							Service:String::new(),
-							Interface:String::new(),
-							Props:Vec::new(),
-							Call_Line:Extract::Line_Of(
-								self.Text,
-								It.span.start,
-							),
-							Symbol,
-						});
-					}
+					_ => {},
 				}
-			}
+			},
+
+			_ => {},
+		}
+
+		match &It.init {
+			Some(Expression::CallExpression(Call)) => {
+				match Callee_Name(&Call.callee) {
+					Some(Callee) => {
+						match self.Find(
+							"VariableDeclarator",
+							&Callee,
+							&Call.callee,
+						) {
+							Some(Kind) => {
+								let Index = Kind.Arg.parse::<usize>().unwrap_or(0);
+
+								let Id = Kind.Id.clone();
+
+								match Extract::Arg_String(Call, Index) {
+									Some(Key) => {
+										if Key.is_empty() {
+											walk::walk_variable_declarator(self, It);
+
+											return;
+										}
+
+										let Symbol = match &It.id {
+											BindingPattern::BindingIdentifier(One) => {
+												One.name.to_string()
+											},
+
+											_ => String::new(),
+										};
+
+										self.Out.push(Hit {
+											Id,
+											Key,
+											Line:Extract::Line_Of(
+												self.Text,
+												It.span.start,
+											),
+											Target:String::new(),
+											Service:String::new(),
+											Interface:String::new(),
+											Props:Vec::new(),
+											Call_Line:Extract::Line_Of(
+												self.Text,
+												It.span.start,
+											),
+											Symbol,
+										});
+									},
+
+									None => {},
+								}
+							},
+
+							None => {},
+						}
+					},
+
+					None => {},
+				}
+			},
+
+			_ => {},
 		}
 
 		walk::walk_variable_declarator(self, It);

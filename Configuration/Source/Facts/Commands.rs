@@ -97,38 +97,50 @@ impl<'a> Collector<'a> {
 
 impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
-		if let BindingPattern::BindingIdentifier(Ident) = &It.id {
-			if let Some(Init) = &It.init {
-				let Text = match Init {
-					Expression::StringLiteral(One) => {
-						One.value.as_str().map(|Each| Each.to_string())
-					},
+		match &It.id {
+			BindingPattern::BindingIdentifier(Ident) => {
+				match &It.init {
+					Some(Init) => {
+						let Text = match Init {
+							Expression::StringLiteral(One) => {
+								One.value.as_str().map(|Each| Each.to_string())
+							},
 
-					Expression::TSAsExpression(One) => {
-						match &One.expression {
-							Expression::StringLiteral(Lit) => {
-								Lit.value.as_str().map(|Each| Each.to_string())
+							Expression::TSAsExpression(One) => {
+								match &One.expression {
+									Expression::StringLiteral(Lit) => {
+										Lit.value.as_str().map(|Each| Each.to_string())
+									},
+
+									_ => None,
+								}
 							},
 
 							_ => None,
+						};
+
+						match Text {
+							Some(Text) => {
+								self.Consts.insert(Ident.name.to_string(), Text.clone());
+
+								let Name = Ident.name.as_str();
+
+								if (Name.contains("COMMAND_ID") || Name.ends_with("_ID"))
+									&& self.Looks(&Text)
+								{
+									self.Push(&Text, It.span.start);
+								}
+							},
+
+							None => {},
 						}
 					},
 
-					_ => None,
-				};
-
-				if let Some(Text) = Text {
-					self.Consts.insert(Ident.name.to_string(), Text.clone());
-
-					let Name = Ident.name.as_str();
-
-					if (Name.contains("COMMAND_ID") || Name.ends_with("_ID"))
-						&& self.Looks(&Text)
-					{
-						self.Push(&Text, It.span.start);
-					}
+					None => {},
 				}
-			}
+			},
+
+			_ => {},
 		}
 
 		walk::walk_variable_declarator(self, It);
@@ -154,10 +166,14 @@ impl<'a> Visit<'a> for Collector<'a> {
 				_ => None,
 			};
 
-			if let Some(Text) = Text {
-				if self.Looks(&Text) {
-					self.Push(&Text, It.span.start);
-				}
+			match Text {
+				Some(Text) => {
+					if self.Looks(&Text) {
+						self.Push(&Text, It.span.start);
+					}
+				},
+
+				None => {},
 			}
 		}
 
@@ -172,20 +188,28 @@ impl<'a> Visit<'a> for Collector<'a> {
 		};
 
 		if Key == Some("ID") {
-			if let Some(Value) = &It.value {
-				let Text = match Value {
-					Expression::StringLiteral(One) => {
-						One.value.as_str().map(|Each| Each.to_string())
-					},
+			match &It.value {
+				Some(Value) => {
+					let Text = match Value {
+						Expression::StringLiteral(One) => {
+							One.value.as_str().map(|Each| Each.to_string())
+						},
 
-					_ => None,
-				};
+						_ => None,
+					};
 
-				if let Some(Text) = Text {
-					if self.Looks(&Text) {
-						self.Push(&Text, It.span.start);
+					match Text {
+						Some(Text) => {
+							if self.Looks(&Text) {
+								self.Push(&Text, It.span.start);
+							}
+						},
+
+						None => {},
 					}
-				}
+				},
+
+				None => {},
 			}
 		}
 
@@ -193,21 +217,33 @@ impl<'a> Visit<'a> for Collector<'a> {
 	}
 
 	fn visit_new_expression(&mut self, It:&NewExpression<'a>) {
-		if let Expression::Identifier(Callee) = &It.callee {
-			if Callee.name == "ApiCommand" {
-				for Each in It.arguments.iter().take(2) {
-					if let Argument::StringLiteral(One) = Each {
-						if let Some(Text) = One.value.as_str() {
-							if self.Looks(Text)
-								|| Text.starts_with('_')
-								|| Text == "setContext"
-							{
-								self.Push(Text, It.span.start);
-							}
+		match &It.callee {
+			Expression::Identifier(Callee) => {
+				if Callee.name == "ApiCommand" {
+					for Each in It.arguments.iter().take(2) {
+						match Each {
+							Argument::StringLiteral(One) => {
+								match One.value.as_str() {
+									Some(Text) => {
+										if self.Looks(Text)
+											|| Text.starts_with('_')
+											|| Text == "setContext"
+										{
+											self.Push(Text, It.span.start);
+										}
+									},
+
+									None => {},
+								}
+							},
+
+							_ => {},
 						}
 					}
 				}
-			}
+			},
+
+			_ => {},
 		}
 
 		walk::walk_new_expression(self, It);
@@ -215,22 +251,30 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if self.Is_Register(&It.callee) {
-			if let Some(First) = It.arguments.first() {
-				let Id = match First {
-					Argument::StringLiteral(One) => {
-						One.value.as_str().map(|Each| Each.to_string())
-					},
+			match It.arguments.first() {
+				Some(First) => {
+					let Id = match First {
+						Argument::StringLiteral(One) => {
+							One.value.as_str().map(|Each| Each.to_string())
+						},
 
-					Argument::Identifier(One) => {
-						self.Consts.get(One.name.as_str()).cloned()
-					},
+						Argument::Identifier(One) => {
+							self.Consts.get(One.name.as_str()).cloned()
+						},
 
-					_ => None,
-				};
+						_ => None,
+					};
 
-				if let Some(Id) = Id {
-					self.Push(&Id, It.span.start);
-				}
+					match Id {
+						Some(Id) => {
+							self.Push(&Id, It.span.start);
+						},
+
+						None => {},
+					}
+				},
+
+				None => {},
 			}
 		}
 

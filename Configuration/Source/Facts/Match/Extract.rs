@@ -147,17 +147,25 @@ pub fn Key_Of(
 
 				match &Prop_One.value {
 					Expression::StringLiteral(Lit) => {
-						if let Some(Key) = Lit.value.as_str() {
-							return Some((
-								Key.to_string(),
-								Prop_One.span.start,
-							));
+						match Lit.value.as_str() {
+							Some(Key) => {
+								return Some((
+									Key.to_string(),
+									Prop_One.span.start,
+								));
+							},
+
+							None => {},
 						}
 					},
 
 					Expression::Identifier(Ident) if Value == "Const" => {
-						if let Some(Key) = Consts.get(Ident.name.as_str()) {
-							return Some((Key.clone(), Prop_One.span.start));
+						match Consts.get(Ident.name.as_str()) {
+							Some(Key) => {
+								return Some((Key.clone(), Prop_One.span.start));
+							},
+
+							None => {},
 						}
 					},
 

@@ -62,10 +62,14 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 	// The user's own extension roots, in the order the consumer used: a
 	// built-in id wins over a user-installed one of the same id.
-	if let Some(Home) = std::env::var_os("HOME") {
-		for Each in [".land", ".fiddee", ".vscode"] {
-			Roots.push(Path::new(&Home).join(Each).join(Paths.Extension));
-		}
+	match std::env::var_os("HOME") {
+		Some(Home) => {
+			for Each in [".land", ".fiddee", ".vscode"] {
+				Roots.push(Path::new(&Home).join(Each).join(Paths.Extension));
+			}
+		},
+
+		None => {},
 	}
 
 	let mut Seen:HashSet<String> = HashSet::new();
@@ -204,22 +208,30 @@ fn Scan(Base:&Path) -> Vec<Found> {
 fn Messages(Source:&Value) -> Map<String, Value> {
 	let mut Out = Map::new();
 
-	if let Some(Each) = Source.as_object() {
-		for (Key, Value) in Each {
-			let Message = match Value {
-				Value::String(Each) => Some(Each.clone()),
+	match Source.as_object() {
+		Some(Each) => {
+			for (Key, Value) in Each {
+				let Message = match Value {
+					Value::String(Each) => Some(Each.clone()),
 
-				Value::Object(Each) => {
-					R!(Each |> Key("message") |> Texted |> Map(|Each| Each.to_string()))
-				},
+					Value::Object(Each) => {
+						R!(Each |> Key("message") |> Texted |> Map(|Each| Each.to_string()))
+					},
 
-				_ => None,
-			};
+					_ => None,
+				};
 
-			if let Some(Message) = Message {
-				Out.insert(Key.clone(), Value::String(Message));
+				match Message {
+					Some(Message) => {
+						Out.insert(Key.clone(), Value::String(Message));
+					},
+
+					None => {},
+				}
 			}
-		}
+		},
+
+		None => {},
 	}
 
 	Out
@@ -232,12 +244,18 @@ fn Resolve(Value:&mut Value, NLS:&Map<String, Value>) {
 			let Trimmed =
 				Each.strip_prefix('%').and_then(|Each| Each.strip_suffix('%'));
 
-			if let Some(Key) = Trimmed {
-				if let Some(Message) =
-					NLS.get(Key).and_then(|Each| Each.as_str())
-				{
-					*Each = Message.to_string();
-				}
+			match Trimmed {
+				Some(Key) => {
+					match NLS.get(Key).and_then(|Each| Each.as_str()) {
+						Some(Message) => {
+							*Each = Message.to_string();
+						},
+
+						None => {},
+					}
+				},
+
+				None => {},
 			}
 		},
 

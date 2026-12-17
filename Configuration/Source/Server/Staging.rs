@@ -37,8 +37,12 @@ pub fn Copy_Tree(From:&Path, To:&Path) -> anyhow::Result<()> {
 		if Entry.file_type().is_dir() {
 			std::fs::create_dir_all(&Target)?;
 		} else if Entry.file_type().is_file() {
-			if let Some(Parent) = Target.parent() {
-				std::fs::create_dir_all(Parent)?;
+			match Target.parent() {
+				Some(Parent) => {
+					std::fs::create_dir_all(Parent)?;
+				},
+
+				None => {},
 			}
 
 			std::fs::copy(Entry.path(), &Target)?;
