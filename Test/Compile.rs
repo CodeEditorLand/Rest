@@ -68,6 +68,12 @@ fn module_format_parses_its_spellings() {
 	);
 
 	assert_eq!(
+		Configuration::ModuleFormat::Enum::Parse("nodenext"),
+		Configuration::ModuleFormat::Enum::EsModule,
+		"the pinned module spelling is ESM for this tree"
+	);
+
+	assert_eq!(
 		Configuration::ModuleFormat::Enum::Parse("CommonJS"),
 		Configuration::ModuleFormat::Enum::CommonJS
 	);

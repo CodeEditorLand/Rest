@@ -114,6 +114,11 @@ fn CompilerOptionsInheritThePinnedProfile() {
 
 	assert!(!Compiler.UseDefineForClassFields);
 
+	assert_eq!(
+		Compiler.ModuleFormat,
+		Library::Configuration::ModuleFormat::Enum::EsModule
+	);
+
 	assert!(Compiler.Comments, "upstream declares removeComments: false");
 }
 

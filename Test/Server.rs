@@ -112,3 +112,30 @@ fn an_interrupted_swap_keeps_the_previous_tree_and_recovers() {
 
 	assert!(Path::new(&Final).join("live.txt").exists());
 }
+
+#[test]
+fn a_rewritten_module_loses_its_map_and_comment() {
+	let Fixture = Fixture::New("maps");
+
+	let Module = Fixture.At("out/module.js");
+
+	Write(
+		&Path::new(&Module),
+		"export const A = 1;\n//# sourceMappingURL=module.js.map\n",
+	);
+
+	Write(&Path::new(&format!("{}.map", Module)), "{\"version\":3}");
+
+	let Dropped = Library::Server::Maps::Fn(&[PathBuf::from(&Module)])
+		.expect("maps dropped");
+
+	assert_eq!(Dropped, 1);
+
+	assert!(!Path::new(&format!("{}.map", Module)).exists());
+
+	let Text = std::fs::read_to_string(&Module).expect("module");
+
+	assert!(!Text.contains("sourceMappingURL"));
+
+	assert!(Text.contains("export const A = 1;"));
+}
