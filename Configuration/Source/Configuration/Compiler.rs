@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! The typed options a build is compiled under: target, module system, decorator
-//! form, minification, the module format, source maps and comments.
+//! The typed options a build is compiled under: target, module system,
+//! decorator form, minification, the module format, source maps and comments.
 //!
 //! ## Why it exists
 //!
