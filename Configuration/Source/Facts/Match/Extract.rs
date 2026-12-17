@@ -121,7 +121,19 @@ pub fn Key_Of(
 	};
 
 	match Prop {
-		None => Arg_String(Call, Index).map(|Key| (Key, Call.span.start)),
+		None => match Arg_String(Call, Index) {
+			Some(Key) => Some((Key, Call.span.start)),
+
+			None => match Call.arguments.get(Index) {
+				Some(Argument::Identifier(Ident)) => {
+					Consts.get(Ident.name.as_str()).map(|Key| {
+						(Key.clone(), Call.span.start)
+					})
+				},
+
+				_ => None,
+			},
+		},
 
 		Some(Wanted) => {
 			let Some(Argument::ObjectExpression(Object)) =

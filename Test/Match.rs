@@ -114,6 +114,27 @@ fn channels_collector_resolves_a_handler_identifier_to_its_initializer() {
 }
 
 #[test]
+fn channels_collector_resolves_a_file_local_const_channel_id() {
+	let Source = "const CHANNEL_ID = 'myChannel';\nserver.registerChannel(\
+	              CHANNEL_ID, new MyChannel());";
+
+	let Allocator = Allocator::default();
+
+	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+
+	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
+
+	let Rows = Library::Facts::Channels::From(Source, &Parsed.program);
+
+	assert_eq!(Rows.len(), 1, "one channel row");
+
+	assert_eq!(
+		Rows[0].Id, "myChannel",
+		"the identifier channel id resolves through the file-local const"
+	);
+}
+
+#[test]
 fn proxies_collector_is_the_generic_matcher() {
 	let Source = "const MainContext = \
 	              createProxyIdentifier<MainContextShape>('MainContext');";
