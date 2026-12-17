@@ -29,4 +29,28 @@ fn Assembly_Graph_Validates() {
 	Assembly::Declaration()
 		.Check()
 		.expect("the Rest declaration passes Check");
+
+	let Declaration = Assembly::Declaration();
+
+	let Root = Backplane::Node::Assembly("Rest".to_string());
+
+	let Closed = Graph.Closure(&Root);
+
+	for Each in &Declaration.Materials {
+		assert!(
+			Closed
+				.iter()
+				.any(|One| *One == Backplane::Node::Material(Each.clone())),
+			"material `{Each}` is in the closure"
+		);
+	}
+
+	for Each in &Declaration.Provides {
+		assert!(
+			Closed
+				.iter()
+				.any(|One| *One == Backplane::Node::Provider(Each.clone())),
+			"provider `{Each}` is in the closure"
+		);
+	}
 }
