@@ -10,22 +10,30 @@
 //! argument's source text (`Target`) and the first service-shaped identifier in
 //! it (`Service`), so the channel collector is a row too.
 //!
+//! ## Why it exists
+//!
+//! Key extraction and target text are the two text-reading halves of a match;
+//! they live in `Extract` and `Target` so this module is only the selection
+//! (`Find`) and the visitor that emits `Hit`s.
+//!
 //! ## What it refuses
 //!
-//! - A kind with an unknown node or a non-numeric argument: no hits, never a
-//!   guess.
+//! - A kind whose node or callee does not match: no hits, never a guess. A
+//!   non-numeric argument position falls back to index 0 (`unwrap_or(0)`) in
+//!   `Extract::Key_Of` / `Collector::visit_variable_declarator` rather than
+//!   refusing the row.
 //! - A callee form the declaration does not name: no hit.
+//!
+//! ## Schema index
+//!
+//! `Match` declares `Hit`/`From` and two children: `Extract`, `Target`.
 
-use oxc_ast::ast::{
-	Argument,
-	BindingPattern,
-	CallExpression,
-	Expression,
-	ObjectPropertyKind,
-	PropertyKey,
-};
+pub mod Extract;
+
+pub mod Target;
+
+use oxc_ast::ast::{BindingPattern, CallExpression, Expression};
 use oxc_ast_visit::{Visit, walk};
-use oxc_span::GetSpan;
 
 /// One matched fact: the kind, the literal key, the line, and for calls the
 /// second argument text and the first service-shaped identifier in it.
@@ -76,232 +84,6 @@ pub fn From<'a>(
 	Collector.visit_program(Program);
 
 	Collector.Out
-}
-
-fn Line_Of(Text:&str, Start:u32) -> u32 {
-	let At = (Start as usize).min(Text.len());
-
-	Text[..At].bytes().filter(|Each| *Each == b'\n').count() as u32 + 1
-}
-
-fn Arg_String(Call:&CallExpression<'_>, Index:usize) -> Option<String> {
-	match Call.arguments.get(Index) {
-		Some(Argument::StringLiteral(One)) => {
-			One.value.as_str().map(str::to_string)
-		},
-
-		_ => None,
-	}
-}
-
-/// The key and its source start for one call argument. `Arg` is either an
-/// index (`0`) or `index.property` (`0.extensionPoint`): the string literal of
-/// that object property, at the property's span.
-fn Props_Of(
-	Text:&str,
-
-	Call:&CallExpression<'_>,
-
-	Index:usize,
-) -> Vec<(String, String)> {
-	let mut Out:Vec<(String, String)> = Vec::new();
-
-	let Some(Argument::ObjectExpression(Object)) = Call.arguments.get(Index)
-	else {
-		return Out;
-	};
-
-	for One in &Object.properties {
-		let ObjectPropertyKind::ObjectProperty(Prop_One) = One else {
-			continue;
-		};
-
-		let Name = match &Prop_One.key {
-			PropertyKey::StaticIdentifier(Ident) => Ident.name.as_str(),
-
-			_ => continue,
-		};
-
-		let Value = match &Prop_One.value {
-			Expression::StringLiteral(Lit) => {
-				R!(Lit.value.as_str() |> Map(str::to_string) |> Default)
-			},
-
-			Other => {
-				let Span = Other.span();
-
-				let Start = (Span.start as usize).min(Text.len());
-
-				let End = (Span.end as usize).min(Text.len()).max(Start);
-
-				Text[Start..End].trim().to_string()
-			},
-		};
-
-		Out.push((Name.to_string(), Value));
-	}
-
-	Out
-}
-
-fn Key_Of(
-	Text:&str,
-
-	Call:&CallExpression<'_>,
-
-	Arg:&str,
-
-	Value:&str,
-
-	Consts:&std::collections::HashMap<String, String>,
-) -> Option<(String, u32)> {
-	let (Index, Prop) = match Arg.split_once('.') {
-		Some((Index, Prop)) => {
-			(Index.parse::<usize>().unwrap_or(0), Some(Prop))
-		},
-
-		None => (Arg.parse::<usize>().unwrap_or(0), None),
-	};
-
-	match Prop {
-		None => Arg_String(Call, Index).map(|Key| (Key, Call.span.start)),
-
-		Some(Wanted) => {
-			let Some(Argument::ObjectExpression(Object)) =
-				Call.arguments.get(Index)
-			else {
-				return None;
-			};
-
-			for One in &Object.properties {
-				let ObjectPropertyKind::ObjectProperty(Prop_One) = One else {
-					continue;
-				};
-
-				let Name = match &Prop_One.key {
-					PropertyKey::StaticIdentifier(Ident) => Ident.name.as_str(),
-
-					_ => continue,
-				};
-
-				if Name != Wanted {
-					continue;
-				}
-
-				match &Prop_One.value {
-					Expression::StringLiteral(Lit) => {
-						if let Some(Key) = Lit.value.as_str() {
-							return Some((
-								Key.to_string(),
-								Prop_One.span.start,
-							));
-						}
-					},
-
-					Expression::Identifier(Ident) if Value == "Const" => {
-						if let Some(Key) = Consts.get(Ident.name.as_str()) {
-							return Some((Key.clone(), Prop_One.span.start));
-						}
-					},
-
-					Other if Value == "Text" => {
-						let Span = Other.span();
-
-						let Start = (Span.start as usize).min(Text.len());
-
-						let End =
-							(Span.end as usize).min(Text.len()).max(Start);
-
-						return Some((
-							Text[Start..End].trim().to_string(),
-							Prop_One.span.start,
-						));
-					},
-
-					_ => {},
-				}
-			}
-
-			None
-		},
-	}
-}
-
-fn Interface_Of(Text:&str, Call:&CallExpression<'_>) -> String {
-	match &Call.type_arguments {
-		Some(Params) => {
-			let Span = Params.span();
-
-			let Start = (Span.start as usize).min(Text.len());
-
-			let End = (Span.end as usize).min(Text.len());
-
-			Text[Start..End]
-				.trim_start_matches('<')
-				.trim_end_matches('>')
-				.trim()
-				.to_string()
-		},
-
-		None => String::new(),
-	}
-}
-
-fn Target_Of(Text:&str, Call:&CallExpression<'_>) -> String {
-	match Call.arguments.get(1) {
-		Some(Arg) => {
-			let Span = Arg.span();
-
-			let Start = (Span.start as usize).min(Text.len());
-
-			let End = (Span.end as usize).min(Text.len());
-
-			Text[Start..End]
-				.split_whitespace()
-				.collect::<Vec<_>>()
-				.join(" ")
-				.chars()
-				.take(160)
-				.collect()
-		},
-
-		None => String::new(),
-	}
-}
-
-/// The first identifier that looks like a service interface (`I[A-Z]...`) in
-/// the handler text, or empty.
-pub fn First_Service(Target:&str) -> String {
-	let Chars:Vec<char> = Target.chars().collect();
-
-	let mut I = 0;
-
-	while I < Chars.len() {
-		let C = Chars[I];
-
-		let Boundary =
-			I == 0 || !(Chars[I - 1].is_alphanumeric() || Chars[I - 1] == '_');
-
-		if C == 'I'
-			&& Boundary
-			&& I + 1 < Chars.len()
-			&& Chars[I + 1].is_ascii_uppercase()
-		{
-			let mut J = I + 1;
-
-			while J < Chars.len()
-				&& (Chars[J].is_alphanumeric() || Chars[J] == '_')
-			{
-				J += 1;
-			}
-
-			return Chars[I..J].iter().collect();
-		}
-
-		I += 1;
-	}
-
-	String::new()
 }
 
 fn Callee_Name(Callee:&Expression<'_>) -> Option<String> {
@@ -373,7 +155,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 					.unwrap_or(0);
 
 				if let Some((Key, Start)) =
-					Key_Of(self.Text, It, &Arg, &Value, &self.Consts)
+					Extract::Key_Of(self.Text, It, &Arg, &Value, &self.Consts)
 				{
 					if Key.is_empty() {
 						walk::walk_call_expression(self, It);
@@ -381,23 +163,23 @@ impl<'a> Visit<'a> for Collector<'a> {
 						return;
 					}
 
-					let Target = Target_Of(self.Text, It);
+					let Target = Target::Target_Of(self.Text, It);
 
-					let Service = First_Service(&Target);
+					let Service = Target::First_Service(&Target);
 
-					let Interface = Interface_Of(self.Text, It);
+					let Interface = Target::Interface_Of(self.Text, It);
 
-					let Props = Props_Of(self.Text, It, Index);
+					let Props = Extract::Props_Of(self.Text, It, Index);
 
 					self.Out.push(Hit {
 						Id,
 						Key,
-						Line:Line_Of(self.Text, Start),
+						Line:Extract::Line_Of(self.Text, Start),
 						Target,
 						Service,
 						Interface,
 						Props,
-						Call_Line:Line_Of(self.Text, It.span.start),
+						Call_Line:Extract::Line_Of(self.Text, It.span.start),
 						Symbol:String::new(),
 					});
 				}
@@ -430,7 +212,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 					let Id = Kind.Id.clone();
 
-					if let Some(Key) = Arg_String(Call, Index) {
+					if let Some(Key) = Extract::Arg_String(Call, Index) {
 						if Key.is_empty() {
 							walk::walk_variable_declarator(self, It);
 
@@ -448,12 +230,15 @@ impl<'a> Visit<'a> for Collector<'a> {
 						self.Out.push(Hit {
 							Id,
 							Key,
-							Line:Line_Of(self.Text, It.span.start),
+							Line:Extract::Line_Of(self.Text, It.span.start),
 							Target:String::new(),
 							Service:String::new(),
 							Interface:String::new(),
 							Props:Vec::new(),
-							Call_Line:Line_Of(self.Text, It.span.start),
+							Call_Line:Extract::Line_Of(
+								self.Text,
+								It.span.start,
+							),
 							Symbol,
 						});
 					}

@@ -55,8 +55,8 @@ impl Enum {
 	///
 	/// `nodenext` and `node16`/`node18`/`node20` resolve to `EsModule`: the
 	/// pinned editor's `package.json` declares `"type": "module"` and its
-	/// `src/vs` carries no `import =` / `export =` form (measured 2026-12-17),
-	/// so ESM is what those spellings mean for the tree Rest compiles.
+	/// `src/vs` carries no `import =` / `export =` form, so ESM is what those
+	/// spellings mean for the tree Rest compiles.
 	pub fn Parse(Value:&str) -> Self {
 		match Value.to_lowercase().as_str() {
 			"esmodule" | "esm" | "esnext" | "es" | "nodenext" | "node16"
