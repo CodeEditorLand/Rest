@@ -149,11 +149,6 @@ run_test "Parallel compilation flag" "
 echo "Test [16]: Error handling for invalid syntax ... SKIPPED (OXC is permissive)"
 TOTAL_TESTS=$((TOTAL_TESTS + 1))
 
-# Test 17: Integration with esbuild RestPlugin (check if plugin loads)
-run_test "RestPlugin validation" "
-    node -e 'try { require(\"./Element/Output/Source/ESBuild/RestPlugin\"); console.log(\"OK\"); } catch(e) { console.error(e); process.exit(1); }' 2>/dev/null | grep -q OK
-"
-
 # Summary
 echo ""
 echo "=========================================="

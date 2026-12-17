@@ -29,7 +29,7 @@
 //!   invent a position that `Layout` does not name.
 //! - An absolute path: every field stays relative to the run's working
 //!   directory, so nothing here outlives the run that resolved it. `Test/` runs
-//!   from the crate root and a build runs from `Element/Output`; a caller that
+//!   from the crate root and a build runs from `Element/Rest`; a caller that
 //!   needs an absolute path resolves one at the point it knows the directory.
 //! - A second spelling: there is one value per run, threaded, so no module can
 //!   invent a tree the caller did not supply.

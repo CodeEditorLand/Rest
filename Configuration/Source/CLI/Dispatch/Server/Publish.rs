@@ -28,7 +28,7 @@ pub fn Fn(Store:&str) {
 
 	// The address the build actually wrote to, from the layout that wrote it.
 	// A repo-relative guess resolved against this process's working directory
-	// (`Element/Output`) and named a path that does not exist - which the
+	// (`Element/Rest`) and named a path that does not exist - which the
 	// refusal caught rather than recording a phantom artefact.
 	let At = crate::Layout::Default::Fn().Target;
 

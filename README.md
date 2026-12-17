@@ -330,8 +330,7 @@ Element/Rest/
 graph LR
     MAINTAIN["Maintain"] --> REST["Rest"]
     EDITOR["Dependency/Editor"] --> REST
-    REST --> OUTPUT["Output"]
-    OUTPUT --> COCOON["Cocoon"]
+    REST --> COCOON["Cocoon"]
     COMMON["Common"] --> REST
 ```
 
@@ -431,8 +430,7 @@ graph TB
 graph LR
     REST["Rest"] --> MAINTAIN["Maintain"]
     REST --> EDITOR["Dependency/Editor"]
-    REST --> OUTPUT["Output"]
-    OUTPUT --> COCOON["Cocoon"]
+    REST --> COCOON["Cocoon"]
     REST --> COMMON["Common"]
 ```
 
@@ -442,8 +440,7 @@ graph LR
 | -------------------------- | ---------------------------------------------------------------- |
 | **`Maintain`** 💪🏻          | Invoked as a CLI/build step for compilation and build operations |
 | **`Dependency/Editor`** 💻 | Reads VS Code `TypeScript`/`JavaScript` source as build input    |
-| **`Output`** ⚫            | Writes bundled `JavaScript` artifacts consumed at runtime        |
-| **`Cocoon`** 🦋            | Indirect - loads the bundles `Rest` produced, via `Output`       |
+| **`Cocoon`** 🦋            | Loads the compiled `JavaScript` tree `Rest` produced             |
 | **`Common`** 🧑🏻‍🏭            | Shared trait implementations and type definitions                |
 
 ---

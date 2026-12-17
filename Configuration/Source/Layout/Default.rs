@@ -19,7 +19,7 @@
 //!   machine stays one-directional - Rest writes here and hands the tree on,
 //!   and nothing reads another Element's `Target`.
 //! - A resolved path: every value is relative to the run's working directory
-//!   (`Element/Output` for a build, the crate root for a test).
+//!   (`Element/Rest` for a build, the crate root for a test).
 
 use super::Struct;
 
