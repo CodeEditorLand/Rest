@@ -163,21 +163,25 @@ fn Scan(Base:&Path) -> Vec<Found> {
 				Resolve(&mut Manifest, &NLS);
 			}
 
-			let Publisher = Manifest
-				.get("publisher")
-				.and_then(|Each| Each.as_str())
-				.map(|Each| Each.to_string())
-				.unwrap_or_else(|| {
-					Entry.split('.').next().unwrap_or("unknown").to_string()
-				});
+			let Publisher = R!(Manifest
+				|> Key("publisher")
+				|> Texted
+				|> Map(|Each| Each.to_string())
+				|> Or(Entry
+					.split('.')
+					.next()
+					.unwrap_or("unknown")
+					.to_string()));
 
-			let Name = Manifest
-				.get("name")
-				.and_then(|Each| Each.as_str())
-				.map(|Each| Each.to_string())
-				.unwrap_or_else(|| {
-					Entry.split('.').skip(1).collect::<Vec<_>>().join(".")
-				});
+			let Name = R!(Manifest
+				|> Key("name")
+				|> Texted
+				|> Map(|Each| Each.to_string())
+				|> Or(Entry
+					.split('.')
+					.skip(1)
+					.collect::<Vec<_>>()
+					.join(".")));
 
 			let Name = match Name.is_empty() {
 				true => Entry.clone(),
@@ -288,10 +292,10 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 			Err(_) => continue,
 		};
 
-		let Entry = Parsed
-			.get("browser")
-			.or_else(|| Parsed.get("main"))
-			.and_then(|Each| Each.as_str());
+		let Entry = R!(Parsed
+			|> Key("browser")
+			|> Texted
+			|> Or_Else(|| R!(Parsed |> Key("main") |> Texted)));
 
 		let Some(Entry) = Entry else {
 			continue;
