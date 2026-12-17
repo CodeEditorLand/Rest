@@ -151,6 +151,18 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let Packages = Dependency::Fn(&Paths, &Out)?;
 
+	// Place the runtime packages the compiled tree references into the
+	// `node_modules` beside `out/`: the node server resolves them from there,
+	// and the tree only compiles, it does not install.
+	let Module_Names:Vec<String> =
+		Packages.iter().map(|(Name, _)| Name.clone()).collect();
+
+	crate::Modules::Place(
+		&Module_Names,
+		&std::path::Path::new(Paths.Target).join("node_modules"),
+		&[],
+	)?;
+
 	println!(
 		"dependencies\t{} runtime package(s) referenced by the tree",
 		Packages.len()

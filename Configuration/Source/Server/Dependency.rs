@@ -52,6 +52,13 @@ pub fn Fn(
 		// against the file's text: a name that appears in a comment, a string
 		// or an unrelated table is not a dependency, and a specifier reaching
 		// into a subpath (`@scope/pkg/sub`) still names the package.
+		//
+		// Every bare package the tree mentions joins the set, whether or not
+		// the dependency manifest declares it: `vsda` is loaded by a dynamic
+		// import and never declared, yet the served page asks for its wasm. A
+		// declared package keeps its declared range in the value; an
+		// undeclared one has an empty value and is resolved from the workspace
+		// `node_modules` only.
 		for Specifier in crate::Reach::Specifiers(&Text, Entry.path()) {
 			let Name = match Package(&Specifier) {
 				Some(Each) => Each,
@@ -59,16 +66,15 @@ pub fn Fn(
 				None => continue,
 			};
 
-			match Declared.get(&Name) {
-				Some(Version) => {
-					Referenced.insert(
-						Name,
-						R!(Version.as_str() |> Map(|Each| Each.to_string()) |> Default),
-					);
+			let Version = match Declared.get(&Name) {
+				Some(Each) => {
+					R!(Each.as_str() |> Map(|Each| Each.to_string()) |> Default)
 				},
 
-				None => {},
-			}
+				None => String::new(),
+			};
+
+			Referenced.insert(Name, Version);
 		}
 	}
 

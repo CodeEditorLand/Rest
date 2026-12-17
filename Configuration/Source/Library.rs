@@ -120,6 +120,8 @@ pub mod Land;
 
 pub mod Model;
 
+pub mod Modules;
+
 pub mod NLS;
 
 pub mod Patch;
