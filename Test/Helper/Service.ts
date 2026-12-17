@@ -8,12 +8,10 @@
  */
 
 function sealed(target: any): any {
-
 	return target;
 }
 
 function Inject(): any {
-
 	return function (target: any, key: any, index: number): any {
 		return target;
 	};
@@ -21,7 +19,6 @@ function Inject(): any {
 
 @sealed
 class Service {
-
 	constructor(@Inject() private readonly value: number) {}
 
 	get(): number {
