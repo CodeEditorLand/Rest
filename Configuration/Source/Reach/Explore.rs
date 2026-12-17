@@ -589,6 +589,8 @@ pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 		100.0 * Entry_Count as f64 / Count as f64
 	);
 
+	let mut Topic_Reach:Vec<(&str, Vec<bool>)> = Vec::new();
+
 	for (Topic, Seed) in Topics {
 		let Found = Graph.Index.get(*Seed).copied();
 
@@ -601,8 +603,58 @@ pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 		let Reached = Count_Seen(&Seen);
 
 		println!(
-			"topic\t{Topic}\t{Reached}/{Count}\t({:.1}%)",
+			"topic	{Topic}	{Reached}/{Count}	({:.1}%)",
 			100.0 * Reached as f64 / Count as f64
+		);
+
+		Topic_Reach.push((Topic, Seen));
+	}
+
+	// Research-assisted greedy: add the topic with the largest marginal gain
+	// until no topic adds a file the entries did not already reach.
+	let mut Covered = Entry_Seen.clone();
+
+	let mut Topic_Steps = 0usize;
+
+	let mut Remaining:Vec<(&str, Vec<bool>)> = Topic_Reach;
+
+	while !Remaining.is_empty() {
+		let mut Best = None;
+
+		let mut Best_Gain = 0usize;
+
+		for (At, (_, Seen)) in Remaining.iter().enumerate() {
+			let Gain = (0..Count)
+				.filter(|Each| Seen[*Each] && !Covered[*Each])
+				.count();
+
+			if Gain > Best_Gain {
+				Best = Some(At);
+
+				Best_Gain = Gain;
+			}
+		}
+
+		let Some(Best) = Best else {
+			break;
+		};
+
+		let (Topic, Seen) = Remaining.remove(Best);
+
+		for Each in 0..Count {
+			if Seen[Each] {
+				Covered[Each] = true;
+			}
+		}
+
+		Topic_Steps += 1;
+
+		let Total = Count_Seen(&Covered);
+
+		println!(
+			"topic_greedy	{Topic_Steps}	{Topic}	+{Best_Gain}	{Total}/{Count}	\
+			 ({:.1}%)",
+			100.0 * Total as f64 / Count as f64
 		);
 	}
 
