@@ -303,6 +303,20 @@ fn Reach(Edges:&[Vec<usize>], Seeds:&[usize]) -> Vec<bool> {
 
 fn Count_Seen(Seen:&[bool]) -> usize { Seen.iter().filter(|Each| **Each).count() }
 
+/// The top entries of a count map, as `key=value` joined by spaces.
+fn Top(Map:&BTreeMap<String, usize>, Limit:usize) -> String {
+	let mut Items:Vec<(&String, &usize)> = Map.iter().collect();
+
+	Items.sort_by(|A, B| B.1.cmp(A.1).then(A.0.cmp(B.0)));
+
+	Items
+		.into_iter()
+		.take(Limit)
+		.map(|(Key, Value)| format!("{Key}={Value}"))
+		.collect::<Vec<_>>()
+		.join(" ")
+}
+
 /// Kosaraju's SCCs, iterative; returns the SCC count and the source SCCs
 /// (components with no incoming edge from another component).
 fn Source_Sccs(Edges:&[Vec<usize>]) -> (usize, Vec<Vec<usize>>) {
@@ -543,14 +557,32 @@ pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 		Graph.Open_Pkg.values().sum::<usize>()
 	);
 
+	let mut Node_Dirs:BTreeMap<String, usize> = BTreeMap::new();
+
+	for Rel in &Graph.Files {
+		let Parts:Vec<&str> = Rel.split('/').collect();
+
+		if let Some(At) = Parts.iter().position(|Each| *Each == "node") {
+			*Node_Dirs.entry(Parts[..=At].join("/")).or_default() += 1;
+		}
+	}
+
 	println!(
-		"contexts\t{}",
+		"contexts	{}",
 		Contexts
 			.iter()
 			.map(|(Each, At)| format!("{Each}={At}"))
 			.collect::<Vec<_>>()
 			.join(" ")
 	);
+
+	println!("node_dirs	{}", Top(&Node_Dirs, 15));
+
+	println!("hole_node	{}", Top(&Graph.Open_Node, 12));
+
+	println!("hole_pkg	{}", Top(&Graph.Open_Pkg, 12));
+
+	println!("hole_inside	{}", Top(&Graph.Open_Inside, 8));
 
 	println!(
 		"entry reach\t{Entry_Count}/{Count} ({:.1}%)",
