@@ -190,34 +190,18 @@ pub fn Channels(Store:&Path, Revision:&str) -> Result<String, String> {
 	Ok(Store::Model::Table(&Channels_Plan, Revision, &Rows))
 }
 
-const Extensions_Plan:Store::Model::Plan = Store::Model::Plan {
-	Element:"Rest",
-
-	Title:"Extensions",
-
-	Destination:"",
-
-	Selection:"",
-
-	Columns:&[
-		Store::Model::Column { Header:"Id", Template:"{Id}" },
-		Store::Model::Column { Header:"Directory", Template:"{Directory}" },
-		Store::Model::Column { Header:"Version", Template:"{Version}" },
-		Store::Model::Column { Header:"Main", Template:"{Main}" },
-		Store::Model::Column { Header:"Browser", Template:"{Browser}" },
-		Store::Model::Column {
-			Header:"Dependencies",
-
-			Template:"{Dependencies}",
-		},
-	],
-};
-
-/// The extensions projection, as text.
-pub fn Extensions(Store:&Path, Revision:&str) -> Result<String, String> {
-	let Rows = Values(&Store::Extension::Read(Store)?)?;
-
-	Ok(Store::Model::Table(&Extensions_Plan, Revision, &Rows))
+Store::Projection! {
+	Extensions,
+	"Extensions",
+	Store::Extension::Read,
+	[
+		("Id", "{Id}"),
+		("Directory", "{Directory}"),
+		("Version", "{Version}"),
+		("Main", "{Main}"),
+		("Browser", "{Browser}"),
+		("Dependencies", "{Dependencies}"),
+	]
 }
 
 /// Record values for the plan's field templates.
