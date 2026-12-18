@@ -195,7 +195,7 @@ fn RulesReadsProductFreezesAndFoldsAMemberRead() {
 
 	let Rules = Define::Rules(&At).expect("rules");
 
-	assert_eq!(Rules.len(), 2);
+	assert_eq!(Rules.len(), 3);
 
 	let Member = Rules
 		.iter()
@@ -212,6 +212,13 @@ fn RulesReadsProductFreezesAndFoldsAMemberRead() {
 		.expect("receiver rule");
 
 	assert_eq!(Receiver.Member, "dataFolderName");
+
+	let Parameter = Rules
+		.iter()
+		.find(|Each| Each.Object == "productService")
+		.expect("parameter rule");
+
+	assert_eq!(Parameter.Member, "dataFolderName");
 
 	let Text = "import product from \
 	            \"../../product/common/product.js\";\nconst Dir = \
@@ -347,4 +354,33 @@ fn AThisProductServiceReadBecomesItsLiteral() {
 	assert!(Out.contains("return \".fiddee\";"), "{Out}");
 
 	assert!(!Out.contains("this.productService.dataFolderName"), "{Out}");
+}
+
+#[test]
+fn ABareProductServiceReadBecomesItsLiteral() {
+	let Text = "class C { constructor(productService) { this.dir = productService.dataFolderName; } }\n";
+
+	let Rules = [Define::Rule {
+		Source:String::new(),
+
+		Export:String::new(),
+
+		Member:"dataFolderName".to_string(),
+
+		Object:"productService".to_string(),
+
+		Literal:"\".fiddee\"".to_string(),
+	}];
+
+	let Out = Define::Fn(
+		Text,
+		"vs/platform/environment/common/environmentService.js",
+		&Rules,
+	)
+	.expect("parses")
+	.expect("the parameter rule owns the module");
+
+	assert!(Out.contains("this.dir = \".fiddee\";"), "{Out}");
+
+	assert!(!Out.contains("productService.dataFolderName"), "{Out}");
 }

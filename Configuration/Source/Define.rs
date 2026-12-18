@@ -816,6 +816,21 @@ pub fn Rules(Store:&std::path::Path) -> Result<Vec<Rule>, String> {
 
 					Literal:Each.Value.clone(),
 				});
+
+				// The parameter/local holding the same service: every
+				// `productService` declaration in the tree is either a DI
+				// parameter or `{ ...product }`, so the field is the same.
+				Out.push(Rule {
+					Source:String::new(),
+
+					Export:String::new(),
+
+					Member:Each.Key.clone(),
+
+					Object:String::from("productService"),
+
+					Literal:Each.Value.clone(),
+				});
 			},
 
 			_ => {
