@@ -40,6 +40,8 @@ fn Rule() -> Define::Rule {
 
 		Export:"isMacintosh".to_string(),
 
+		Member:String::new(),
+
 		Literal:"true".to_string(),
 	}
 }
@@ -98,4 +100,115 @@ fn ASecondRunIsANoOp() {
 		None,
 		"a second run finds nothing to fold"
 	);
+}
+
+#[test]
+fn RulesReadsPlatformFreezesAndFoldsARelativeImport() {
+	let At = std::env::temp_dir().join(format!(
+		"rest-define-rules-{}.redb",
+		std::process::id()
+	));
+
+	let _ = std::fs::remove_file(&At);
+
+	let mut Row = Store::Freeze::Type {
+		Id:"macos-arm64-desktop/Platform/vs/base/common/platform/isMacintosh"
+			.to_string(),
+
+		Variant:"macos-arm64-desktop".to_string(),
+
+		Kind:"Platform".to_string(),
+
+		Target:"vs/base/common/platform".to_string(),
+
+		Key:"isMacintosh".to_string(),
+
+		Value:"true".to_string(),
+
+		Digest:String::new(),
+
+		Derivation:"platform.ts".to_string(),
+	};
+
+	Row.Digest = Store::Freeze::Digest_For(&Row);
+
+	Store::Freeze::Write(&At, &[Row]).expect("write freeze");
+
+	let Rules = Define::Rules(&At).expect("rules");
+
+	assert_eq!(Rules.len(), 1);
+
+	assert_eq!(Rules[0].Source, "base/common/platform.js");
+
+	assert_eq!(Rules[0].Export, "isMacintosh");
+
+	assert_eq!(Rules[0].Literal, "true");
+
+	let Text = "import { isMacintosh } from \"../../base/common/platform.js\";\nif (isMacintosh) { Mac(); } else { Other(); }\n";
+
+	let Out = Define::Fn(Text, "vs/code/browser/window.js", &Rules)
+		.expect("parses")
+		.expect("the freeze rule owns the module");
+
+	assert!(!Out.contains("platform.js"), "{Out}");
+
+	assert!(Out.contains("Mac();"), "{Out}");
+
+	assert!(!Out.contains("Other();"), "{Out}");
+
+	let _ = std::fs::remove_file(&At);
+}
+
+#[test]
+fn RulesReadsProductFreezesAndFoldsAMemberRead() {
+	let At = std::env::temp_dir().join(format!(
+		"rest-define-product-{}.redb",
+		std::process::id()
+	));
+
+	let _ = std::fs::remove_file(&At);
+
+	let mut Row = Store::Freeze::Type {
+		Id:"macos-arm64-desktop/Product/product/dataFolderName".to_string(),
+
+		Variant:"macos-arm64-desktop".to_string(),
+
+		Kind:"Product".to_string(),
+
+		Target:"product".to_string(),
+
+		Key:"dataFolderName".to_string(),
+
+		Value:"\".fiddee\"".to_string(),
+
+		Digest:String::new(),
+
+		Derivation:"Element/Sky/Public/product.json".to_string(),
+	};
+
+	Row.Digest = Store::Freeze::Digest_For(&Row);
+
+	Store::Freeze::Write(&At, &[Row]).expect("write freeze");
+
+	let Rules = Define::Rules(&At).expect("rules");
+
+	assert_eq!(Rules.len(), 1);
+
+	assert_eq!(Rules[0].Export, "default");
+
+	assert_eq!(Rules[0].Member, "dataFolderName");
+
+	let Text = "import product from \"../../product/common/product.js\";\nconst Dir = product.dataFolderName;\n";
+
+	let Out = Define::Fn(Text, "vs/platform/environment/common/environmentService.js", &Rules)
+		.expect("parses")
+		.expect("the product rule owns the module");
+
+	assert!(!Out.contains("product.dataFolderName"), "{Out}");
+
+	assert!(Out.contains("const Dir = \".fiddee\";"), "{Out}");
+
+	assert!(!Out.contains("product/common/product.js"), "{Out}");
+
+	let _ = std::fs::remove_file(&At);
 }

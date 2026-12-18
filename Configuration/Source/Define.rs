@@ -51,8 +51,12 @@ pub struct Rule {
 	/// The module specifier the import names (`./platform.js` or its tail).
 	pub Source:String,
 
-	/// The exported name the import binds.
+	/// The exported name the import binds (`default` for the default import).
 	pub Export:String,
+
+	/// The member read to replace (`dataFolderName` on the default import), or
+	/// empty for a bare identifier substitution.
+	pub Member:String,
 
 	/// The literal that replaces every read (`true`, `"macOS"`).
 	pub Literal:String,
@@ -153,6 +157,8 @@ fn Substitute(
 
 	let mut Symbols:Vec<(SymbolId, String)> = Vec::new();
 
+	let mut Members:Vec<(SymbolId, String, String)> = Vec::new();
+
 	let mut Edits:Vec<Patch::Edit> = Vec::new();
 
 	for Each in &Return.program.body {
@@ -188,40 +194,75 @@ fn Substitute(
 		let mut Owned = !Specifiers.is_empty();
 
 		for Specifier in Specifiers {
-			let Named = match Specifier {
-				ImportDeclarationSpecifier::ImportSpecifier(Each) => Each,
+			match Specifier {
+				ImportDeclarationSpecifier::ImportSpecifier(Named) => {
+					let Imported = Imported(&Named.imported);
+
+					let Rule = match Matching.iter().find(|Rule| {
+						Rule.Member.is_empty() && Rule.Export == Imported
+					}) {
+						Some(Each) => *Each,
+
+						None => {
+							Owned = false;
+
+							continue;
+						},
+					};
+
+					let Symbol = match Named.local.symbol_id.get() {
+						Some(Each) => Each,
+
+						None => {
+							Owned = false;
+
+							continue;
+						},
+					};
+
+					Symbols.push((Symbol, Rule.Literal.clone()));
+				},
+
+				ImportDeclarationSpecifier::ImportDefaultSpecifier(Named) => {
+					let Chosen:Vec<&Rule> = Matching
+						.iter()
+						.filter(|Rule| {
+							Rule.Export == "default" && !Rule.Member.is_empty()
+						})
+						.copied()
+						.collect();
+
+					let Symbol = match Named.local.symbol_id.get() {
+						Some(Each) => Each,
+
+						None => {
+							Owned = false;
+
+							continue;
+						},
+					};
+
+					match Chosen.is_empty() {
+						true => {
+							Owned = false;
+						},
+
+						false => {
+							for Rule in Chosen {
+								Members.push((
+									Symbol,
+									Rule.Member.clone(),
+									Rule.Literal.clone(),
+								));
+							}
+						},
+					}
+				},
 
 				_ => {
 					Owned = false;
-
-					continue;
 				},
-			};
-
-			let Imported = Imported(&Named.imported);
-
-			let Rule =
-				match Matching.iter().find(|Rule| Rule.Export == Imported) {
-					Some(Each) => *Each,
-
-					None => {
-						Owned = false;
-
-						continue;
-					},
-				};
-
-			let Symbol = match Named.local.symbol_id.get() {
-				Some(Each) => Each,
-
-				None => {
-					Owned = false;
-
-					continue;
-				},
-			};
-
-			Symbols.push((Symbol, Rule.Literal.clone()));
+			}
 		}
 
 		// Every specifier was substituted: the import has no reader left.
@@ -231,22 +272,14 @@ fn Substitute(
 
 				let End = Import.span.end as usize;
 
-				Edits.push(Patch::Edit {
-					Start,
-
-					End,
-
-					Expected:Text[Start..End].to_string(),
-
-					Replacement:String::new(),
-				});
+				Edits.push(Edit(Text, Start, End, String::new()));
 			},
 
 			false => {},
 		}
 	}
 
-	match Symbols.is_empty() {
+	match Symbols.is_empty() && Members.is_empty() {
 		true => {
 			return Ok(None);
 		},
@@ -254,8 +287,17 @@ fn Substitute(
 		false => {},
 	}
 
-	let mut Replacer =
-		Replacer { Symbols:&Symbols, Scoping, Text, Edits:Vec::new() };
+	let mut Replacer = Replacer {
+		Symbols:&Symbols,
+
+		Members:&Members,
+
+		Scoping,
+
+		Text,
+
+		Edits:Vec::new(),
+	};
 
 	Replacer.visit_program(&Return.program);
 
@@ -278,9 +320,25 @@ fn Substitute(
 	}
 }
 
+/// One validated edit over a span of `Text`: the expected bytes are read from
+/// the text, so a drifted span is refused by `Patch::Fn` rather than applied.
+fn Edit(Text:&str, Start:usize, End:usize, Replacement:String) -> Patch::Edit {
+	Patch::Edit {
+		Start,
+
+		End,
+
+		Expected:Text[Start..End].to_string(),
+
+		Replacement,
+	}
+}
+
 /// The visitor that replaces references resolving to a rule-bound symbol.
 struct Replacer<'s> {
 	Symbols:&'s [(SymbolId, String)],
+
+	Members:&'s [(SymbolId, String, String)],
 
 	Scoping:&'s Scoping,
 
@@ -290,6 +348,56 @@ struct Replacer<'s> {
 }
 
 impl<'a> Visit<'a> for Replacer<'_> {
+	fn visit_static_member_expression(
+		&mut self,
+		It:&oxc_ast::ast::StaticMemberExpression<'a>,
+	) {
+		let Object = match &It.object {
+			Expression::Identifier(Each) => Each,
+
+			_ => {
+				walk::walk_static_member_expression(self, It);
+
+				return;
+			},
+		};
+
+		let Resolved = Object
+			.reference_id
+			.get()
+			.and_then(|Each| self.Scoping.get_reference(Each).symbol_id());
+
+		let Resolved = match Resolved {
+			Some(Each) => Each,
+
+			None => {
+				walk::walk_static_member_expression(self, It);
+
+				return;
+			},
+		};
+
+		let Member = It.property.name.as_str();
+
+		let Literal = match self.Members.iter().find(|(Symbol, Field, _)| {
+			*Symbol == Resolved && Field == Member
+		}) {
+			Some((_, _, Each)) => Each.clone(),
+
+			None => {
+				walk::walk_static_member_expression(self, It);
+
+				return;
+			},
+		};
+
+		let Start = It.span.start as usize;
+
+		let End = It.span.end as usize;
+
+		self.Edits.push(Edit(self.Text, Start, End, Literal));
+	}
+
 	fn visit_identifier_reference(
 		&mut self,
 		It:&oxc_ast::ast::IdentifierReference<'a>,
@@ -324,15 +432,7 @@ impl<'a> Visit<'a> for Replacer<'_> {
 
 		let End = It.span.end as usize;
 
-		self.Edits.push(Patch::Edit {
-			Start,
-
-			End,
-
-			Expected:self.Text[Start..End].to_string(),
-
-			Replacement:Literal,
-		});
+		self.Edits.push(Edit(self.Text, Start, End, Literal));
 
 		walk::walk_identifier_reference(self, It);
 	}
@@ -420,15 +520,7 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 		let End = It.span.end as usize;
 
-		self.Edits.push(Patch::Edit {
-			Start,
-
-			End,
-
-			Expected:self.Text[Start..End].to_string(),
-
-			Replacement,
-		});
+		self.Edits.push(Edit(self.Text, Start, End, Replacement));
 	}
 
 	fn visit_conditional_expression(&mut self, It:&ConditionalExpression<'a>) {
@@ -463,14 +555,82 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 		let End = It.span.end as usize;
 
-		self.Edits.push(Patch::Edit {
-			Start,
-
-			End,
-
-			Expected:self.Text[Start..End].to_string(),
-
-			Replacement,
-		});
+		self.Edits.push(Edit(self.Text, Start, End, Replacement));
 	}
+}
+
+/// Build fold rules from the store's `Freeze` rows.
+///
+/// `Platform` and `Define` rows fold a bare import binding: `Target` names the
+/// module, `Key` the export and `Value` the literal. `Product` and `Folder`
+/// rows fold a member read on the product default import:
+/// `product.<Key>` becomes `Value`. Other kinds (`Exclude`, `Configure`,
+/// `Substitute`) belong to other families, not identifier folds.
+///
+/// The source is normalised to the import tail (`vs/base/common/platform` ->
+/// `base/common/platform.js`) so a compiled relative import matches it.
+pub fn Rules(Store:&std::path::Path) -> Result<Vec<Rule>, String> {
+	if !Store.is_file() {
+		return Ok(Vec::new());
+	}
+
+	let Rows = Store::Freeze::Read(Store)?;
+
+	let mut Out:Vec<Rule> = Vec::new();
+
+	for Each in Rows {
+		match Each.Kind.as_str() {
+			"Platform" | "Define" => {
+				let Source = match Each.Target.ends_with(".js") {
+					true => Each.Target.clone(),
+
+					false => format!("{}.js", Each.Target),
+				};
+
+				let Source = Source.trim_start_matches("vs/").to_string();
+
+				Out.push(Rule {
+					Source,
+
+					Export:Each.Key.clone(),
+
+					Member:String::new(),
+
+					Literal:Each.Value.clone(),
+				});
+			},
+
+			"Product" | "Folder" => {
+				Out.push(Rule {
+					Source:String::from(
+						"product/common/product.js",
+					),
+
+					Export:String::from("default"),
+
+					Member:Each.Key.clone(),
+
+					Literal:Each.Value.clone(),
+				});
+			},
+
+			_ => {
+				continue;
+			},
+		}
+	}
+
+	Out.sort_by(|A, B| {
+		(&A.Source, &A.Export, &A.Member).cmp(&(
+			&B.Source,
+			&B.Export,
+			&B.Member,
+		))
+	});
+
+	Out.dedup_by(|A, B| {
+		A.Source == B.Source && A.Export == B.Export && A.Member == B.Member
+	});
+
+	Ok(Out)
 }
