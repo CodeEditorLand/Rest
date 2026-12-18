@@ -168,22 +168,56 @@ fn Replacing(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 
 	match Module.ends_with(Rewrite::Loader::Module) {
 		true => {
-			return Some(match Rewrite::Loader::Fn(Text, Module) {
-				Ok(Rewrite::Outcome::Rewritten(Each)) => {
-					Outcome::Realized(Each)
-				},
+			let Loaded = match Rewrite::Loader::Fn(Text, Module) {
+				Ok(Rewrite::Outcome::Rewritten(Each)) => Each,
 
-				Ok(Rewrite::Outcome::AlreadyPresent) => Outcome::Unchanged,
+				Ok(Rewrite::Outcome::AlreadyPresent) => Text.to_string(),
 
 				Ok(Rewrite::Outcome::Absent) => {
-					Outcome::Refused(
+					return Some(Outcome::Refused(
 						"the loader base URL construction was not found"
 							.to_string(),
-					)
+					));
 				},
 
-				Err(Each) => Outcome::Refused(Each.join("; ")),
-			});
+				Err(Each) => {
+					return Some(Outcome::Refused(Each.join("; ")));
+				},
+			};
+
+			return Some(
+				match Rewrite::Programs::Fn(
+					&Loaded,
+					Rewrite::Programs::Boot_Marker,
+					&Rewrite::Programs::Boot(),
+				) {
+					Rewrite::Programs::Outcome::Rewritten(Each) => {
+						Outcome::Realized(Each)
+					},
+
+					Rewrite::Programs::Outcome::AlreadyPresent => {
+						Outcome::Unchanged
+					},
+
+					Rewrite::Programs::Outcome::Absent(Each) => {
+						Outcome::Refused(format!(
+							"the boot shape `{Each}` was not found"
+						))
+					},
+
+					Rewrite::Programs::Outcome::Ambiguous(Each, Count) => {
+						Outcome::Refused(format!(
+							"the boot shape `{Each}` occurs {Count} times"
+						))
+					},
+
+					Rewrite::Programs::Outcome::Refused(Cause) => {
+						Outcome::Refused(format!(
+							"the boot programs refused: {Cause}"
+						))
+					},
+				},
+			);
 		},
 
 		false => {},
@@ -283,15 +317,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		}
 	}
 
-	let Chosen = if Module
-		.ends_with("code/electron-browser/workbench/workbench.js")
-	{
-		Some((
-			"boot",
-			Rewrite::Programs::Boot_Marker,
-			Rewrite::Programs::Boot(),
-		))
-	} else if Module.ends_with("workbench/electron-browser/desktop.main.js") {
+	let Chosen = if Module.ends_with("workbench/electron-browser/desktop.main.js") {
 		Some((
 			"checkpoint",
 			Rewrite::Programs::Checkpoint_Marker,
