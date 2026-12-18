@@ -186,6 +186,8 @@ const OutputFolder_Shape_Program:&str = Program!("OutputFolder/Shape");
 
 const OutputFolder_Catch_Program:&str = Program!("OutputFolder/Catch");
 
+const Icon_Join_Shape_Program:&str = Program!("Icon/JoinShape");
+
 /// The programs and shapes for `code/electron-browser/workbench/workbench.js`.
 const Boot_Steps:[Step; 6] = [
 	Step {
@@ -543,6 +545,12 @@ pub fn OutputFolder_Shape() -> String {
 /// The output-folder rejection handler (from `OutputFolder/Catch.ts`).
 pub fn OutputFolder_Catch_Handler() -> String {
 	Render(OutputFolder_Catch_Program, "", &[])
+}
+
+/// The icon rules join expression for one collection name (from
+/// `Icon/JoinShape.ts`).
+pub fn Icon_Join_Shape(Subject:&str) -> String {
+	Render(Icon_Join_Shape_Program, Subject, &[])
 }
 
 /// A readable name for the shape, used in the refusal message.

@@ -241,9 +241,69 @@ pub fn Fn(
 				});
 			},
 
+			"RemoteServiceMain" | "RemoteServiceShared" => {
+				let (Plane, Mechanism) = match Hit.ID.as_str() {
+					"RemoteServiceMain" => (
+						String::from("RendererMain"),
+
+						String::from("registerMainProcessRemoteService"),
+					),
+
+					_ => (
+						String::from("SharedProcess"),
+
+						String::from("registerSharedProcessRemoteService"),
+					),
+				};
+
+				Out.Surfaces.push(Store::Surface::Type {
+					Id:Store::Surface::Id_Of(&Plane, &Mechanism, &Hit.Key, ""),
+
+					Plane,
+
+					Mechanism,
+
+					Key:Hit.Key.clone(),
+
+					Method:String::new(),
+
+					Signature:String::new(),
+
+					Owner:String::new(),
+
+					Provider:String::from("Unknown"),
+
+					Source:format!("{Relative}:{}", Hit.Call_Line),
+
+					Status:String::from("Derived"),
+
+					Derivation:format!("oxc:{}", Hit.ID),
+				});
+			},
+
 			_ => {},
 		}
 	}
+
+	Out.Surfaces.extend(crate::Facts::IpcRendererUse::From(
+		&Text,
+		&Parsed.program,
+		Relative,
+		Enums,
+	));
+
+	Out.Surfaces.extend(crate::Facts::ChannelCall::From(
+		&Text,
+		&Parsed.program,
+		Relative,
+		Enums,
+	));
+
+	Out.Surfaces.extend(crate::Facts::VscodeApi::From(
+		&Text,
+		&Parsed.program,
+		Relative,
+	));
 
 	for mut One in crate::Facts::StateFamilies::From(&Text, &Parsed.program) {
 		One.Module = Relative.to_string();

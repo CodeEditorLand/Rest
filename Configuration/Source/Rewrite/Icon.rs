@@ -58,9 +58,9 @@ pub fn Fn(Text:&str, FilePath:&str) -> Outcome {
 	}
 
 	let Anchor = match Normalised.ends_with("iconsStyleSheet.js") {
-		true => r#"rules.join("\n")"#,
+		true => crate::Rewrite::Programs::Icon_Join_Shape("rules"),
 
-		false => r#"cssRules.join("\n")"#,
+		false => crate::Rewrite::Programs::Icon_Join_Shape("cssRules"),
 	};
 
 	let Stamp = match Normalised.ends_with("iconsStyleSheet.js") {

@@ -55,6 +55,12 @@ pub mod Events;
 /// Unclaimed AST motifs counted in the same pass.
 pub mod Mine;
 
+pub mod IpcRendererUse;
+
+pub mod ChannelCall;
+
+pub mod VscodeApi;
+
 /// One generic matcher over the declared `FactKind` patterns.
 pub mod Match;
 
