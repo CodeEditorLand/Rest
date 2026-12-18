@@ -456,3 +456,54 @@ fn BootAnchorAbsentIsReported() {
 		)
 	);
 }
+
+#[test]
+fn EnablementProgramsLandInBothMethods() {
+	let Text = concat!(
+		"export class AbstractStorageService extends Disposable {\n",
+		"	store(key, value, scope, target, external = false) {\n",
+		"		return Promise.resolve();\n",
+		"	}\n",
+		"	remove(key, scope, external = false) {\n",
+		"		return Promise.resolve();\n",
+		"	}\n",
+		"}\n",
+	);
+
+	let Out = match Rewrite::Programs::Fn(
+		Text,
+		Rewrite::Programs::Enablement_Marker,
+		&Rewrite::Programs::Enablement(),
+	) {
+		Rewrite::Programs::Outcome::Rewritten(Each) => Each,
+
+		Other => {
+			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
+		},
+	};
+
+	assert_eq!(Out.matches("extensions:setDisabled").count(), 2);
+
+	assert_eq!(
+		Rewrite::Programs::Fn(
+			&Out,
+			Rewrite::Programs::Enablement_Marker,
+			&Rewrite::Programs::Enablement()
+		),
+		Rewrite::Programs::Outcome::AlreadyPresent
+	);
+}
+
+#[test]
+fn EnablementMethodAbsentIsReported() {
+	let Text = "export class A {\n	store(key, value) {\n	}\n}\n";
+
+	assert_eq!(
+		Rewrite::Programs::Fn(
+			Text,
+			Rewrite::Programs::Enablement_Marker,
+			&Rewrite::Programs::Enablement()
+		),
+		Rewrite::Programs::Outcome::Absent("the method remove(...)".to_string())
+	);
+}
