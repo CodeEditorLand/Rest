@@ -32,7 +32,7 @@ use oxc_parser::Parser;
 use oxc_span::SourceType;
 
 /// The first line of the generated loader.
-pub const Marker:&str = "// Sequential dynamic import loader";
+pub const Marker:&str = Store::Vocabulary::Marker::Sequential_Loader;
 
 /// What one rewrite did.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -160,81 +160,5 @@ pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
 
 /// The loader program for one import list.
 fn Loader(Imports:&[String]) -> String {
-	let mut Lines:Vec<String> = Vec::new();
-
-	Lines.push(Marker.to_string());
-
-	Lines.push(
-		"import { registerSingleton } from \
-		 '../platform/instantiation/common/extensions.js';"
-			.to_string(),
-	);
-
-	Lines.push(
-		"import { IUserDataInitializationService, \
-		 UserDataInitializationService } from \
-		 './services/userData/browser/userDataInit.js';"
-			.to_string(),
-	);
-
-	Lines.push(
-		"import { SyncDescriptor } from \
-		 '../platform/instantiation/common/descriptors.js';"
-			.to_string(),
-	);
-
-	Lines.push(String::new());
-
-	Lines.push(format!(
-		"console.log(\"[workbench.desktop.main] Loading {} modules \
-		 sequentially...\");",
-		Imports.len()
-	));
-
-	Lines.push("const _t0 = performance.now();".to_string());
-
-	Lines.push("let _n = 0;".to_string());
-
-	for (Index, Each) in Imports.iter().enumerate() {
-		let Progress = match Index % 10 {
-			0 => {
-				format!(
-					"console.log(\"[workbench.desktop.main] \"+_n+\"/{}: \
-					 {}\");",
-					Imports.len(),
-					Each
-				)
-			},
-
-			_ => String::new(),
-		};
-
-		Lines.push(format!(
-			"try{{await \
-			 import('{}');_n++;{}}}catch(_e){{console.error(\"[workbench.\
-			 desktop.main] FAILED #{}: {}\",_e)}}",
-			Each, Progress, Index, Each
-		));
-	}
-
-	Lines.push(format!(
-		"console.log(\"[workbench.desktop.main] Done: \"+_n+\"/{} in \
-		 \"+(performance.now()-_t0).toFixed(0)+\"ms\");",
-		Imports.len()
-	));
-
-	Lines.push(String::new());
-
-	Lines.push(
-		"registerSingleton(IUserDataInitializationService, new \
-		 SyncDescriptor(UserDataInitializationService, [[]], true));"
-			.to_string(),
-	);
-
-	Lines.push(
-		"export { main } from './electron-browser/desktop.main.js';"
-			.to_string(),
-	);
-
-	Lines.join("\n")
+	crate::Rewrite::Programs::Sequential_Loader_For(Imports)
 }

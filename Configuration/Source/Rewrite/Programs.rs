@@ -188,6 +188,18 @@ const OutputFolder_Catch_Program:&str = Program!("OutputFolder/Catch");
 
 const Icon_Join_Shape_Program:&str = Program!("Icon/JoinShape");
 
+const Sequential_Loader_Program:&str = Program!("Sequential/Loader");
+
+const Worker_Module_Bootstrap_Program:&str = Program!("Worker/ModuleBootstrap");
+
+const Worker_Classic_Bootstrap_Program:&str = Program!("Worker/ClassicBootstrap");
+
+const Worker_Shared_Bootstrap_Program:&str = Program!("Worker/SharedBootstrap");
+
+const Worker_Module_Import_Program:&str = Program!("Worker/ModuleImport");
+
+const Worker_Classic_Import_Program:&str = Program!("Worker/ClassicImport");
+
 /// The programs and shapes for `code/electron-browser/workbench/workbench.js`.
 const Boot_Steps:[Step; 6] = [
 	Step {
@@ -481,13 +493,91 @@ fn Template(Program:&str, Anchor:&str) -> String {
 /// drop the trailing `;` a statement program carries so it can stand in an
 /// expression position.
 pub fn Render(Program:&str, Anchor:&str, Values:&[(&str, &str)]) -> String {
+	Render_Program(Program, Anchor, Values)
+		.trim_end()
+		.trim_end_matches(';')
+		.to_string()
+}
+
+/// Render one whole program module: substitute the anchor and named values and
+/// keep the trailing `;` of the last statement.
+pub fn Render_Program(Program:&str, Anchor:&str, Values:&[(&str, &str)]) -> String {
 	let mut Out = Template(Program, Anchor);
 
 	for (Token, Value) in Values {
 		Out = Out.replace(Token, Value);
 	}
 
-	Out.trim_end().trim_end_matches(';').to_string()
+	Out
+}
+
+/// The sequential loader module for one import list (from
+/// `Sequential/Loader.ts`).
+pub fn Sequential_Loader_For(Imports:&[String]) -> String {
+	let List = serde_json::to_string(Imports)
+		.unwrap_or_else(|_| String::from("[]"));
+
+	let Count = Imports.len().to_string();
+
+	Render_Program(
+		Sequential_Loader_Program,
+		"",
+		&[("__LAND_IMPORTS__", &List), ("__LAND_COUNT__", &Count)],
+	)
+}
+
+/// The module-worker bootstrap for one entry and script list (from
+/// `Worker/ModuleBootstrap.ts`).
+pub fn Worker_Module_Bootstrap(Entry:&str, Scripts:&[String]) -> String {
+	let Lines = Script_Lines(Worker_Module_Import_Program, Entry, Scripts);
+
+	Fill_Scripts(Worker_Module_Bootstrap_Program, &Lines)
+}
+
+/// The classic-worker bootstrap for one entry and script list (from
+/// `Worker/ClassicBootstrap.ts`).
+pub fn Worker_Classic_Bootstrap(Entry:&str, Scripts:&[String]) -> String {
+	let Lines = Script_Lines(Worker_Classic_Import_Program, Entry, Scripts);
+
+	Fill_Scripts(Worker_Classic_Bootstrap_Program, &Lines)
+}
+
+/// The shared-worker bootstrap for one entry (from
+/// `Worker/SharedBootstrap.ts`).
+pub fn Worker_Shared_Bootstrap(Entry:&str) -> String {
+	let Lines = Script_Lines(Worker_Classic_Import_Program, Entry, &[]);
+
+	Fill_Scripts(Worker_Shared_Bootstrap_Program, &Lines)
+}
+
+/// One line per script, then the entry, rendered from an import program.
+fn Script_Lines(Program:&str, Entry:&str, Scripts:&[String]) -> String {
+	let mut Lines:Vec<String> = Vec::new();
+
+	for Each in Scripts {
+		Lines.push(
+			Render_Program(Program, "", &[("__LAND_ENTRY__", Each)])
+				.trim()
+				.to_string(),
+		);
+	}
+
+	Lines.push(
+		Render_Program(Program, "", &[("__LAND_ENTRY__", Entry)])
+			.trim()
+			.to_string(),
+	);
+
+	Lines.join("\n")
+}
+
+/// Substitute the script lines for the bootstrap's `__LAND_SCRIPTS__`
+/// placeholder.
+fn Fill_Scripts(Program:&str, Lines:&str) -> String {
+	let Text = Program.trim_end();
+
+	Text.replace("__LAND_SCRIPTS__;", Lines)
+		.replace("__LAND_SCRIPTS__", Lines)
 }
 
 /// The loader base URL for one application path (from `Loader/BaseUrl.ts`).

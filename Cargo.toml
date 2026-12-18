@@ -171,6 +171,10 @@ name = "Apply"
 path = "Test/Apply.rs"
 
 [[test]]
+name = "SurfaceFacts"
+path = "Test/SurfaceFacts.rs"
+
+[[test]]
 name = "Strip"
 path = "Test/Strip.rs"
 

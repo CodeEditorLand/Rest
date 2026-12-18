@@ -4,7 +4,7 @@
 //!
 //! The code prepended to a worker: the polyfills for its context, the
 //! scripts the caller asked for, the entry point, and - for a shared worker
-//! - the port handshake.
+//! - the port handshake. The programs live in `Rewrite/Programs/Worker/*.ts`.
 //!
 //! ## Why it exists
 //!
@@ -20,130 +20,23 @@
 //! - An entry outside the worker: the entry is imported or `importScripts`ed by
 //!   name, never inlined.
 //! - A silent kind: the match has one arm per kind.
-//!
-//! Implementation detail: `Module`, `Classic`, `Shared`, `ModulePolyfill`
-//! and `ClassicPolyfill` are the wrappers, used by `Fn` alone.
 
 use crate::Worker::Kind;
 
 /// Generate the bootstrap for one worker.
 pub fn Fn(Kind:&Kind::Enum, Entry:&str, Scripts:&[String]) -> String {
 	match Kind {
-		Kind::Enum::Module => Module(Entry, Scripts),
+		Kind::Enum::Module => {
+			crate::Rewrite::Programs::Worker_Module_Bootstrap(Entry, Scripts)
+		},
 
-		Kind::Enum::Classic => Classic(Entry, Scripts),
+		Kind::Enum::Classic => {
+			crate::Rewrite::Programs::Worker_Classic_Bootstrap(Entry, Scripts)
+		},
 	}
-}
-
-/// The module-worker wrapper.
-fn Module(Entry:&str, Scripts:&[String]) -> String {
-	let mut Code = String::new();
-
-	Code.push_str("// Module worker bootstrap\n");
-
-	Code.push_str(&ModulePolyfill());
-
-	for Each in Scripts {
-		Code.push_str(&format!("import '{}';\n", Each));
-	}
-
-	Code.push_str(&format!("import '{}';\n", Entry));
-
-	Code
-}
-
-/// The classic-worker wrapper.
-fn Classic(Entry:&str, Scripts:&[String]) -> String {
-	let mut Code = String::new();
-
-	Code.push_str("// Classic worker bootstrap\n");
-
-	Code.push_str(&ClassicPolyfill());
-
-	for Each in Scripts {
-		Code.push_str(&format!("importScripts('{}');\n", Each));
-	}
-
-	Code.push_str(&format!("importScripts('{}');\n", Entry));
-
-	Code
 }
 
 /// The shared-worker handshake, over the classic wrapper.
-fn Shared(Entry:&str) -> String {
-	let mut Code = String::new();
-
-	Code.push_str("// Shared worker bootstrap\n");
-
-	Code.push_str(
-		r#"
-self.onconnect = function(event) {
-    const port = event.ports[0];
-
-    port.onmessage = function(event) {
-        self.dispatchEvent(new MessageEvent('message', event));
-    };
-
-    port.start();
-};
-"#,
-	);
-
-	Code.push_str(&ClassicPolyfill());
-
-	Code.push_str(&format!("importScripts('{}');\n", Entry));
-
-	Code
-}
-
-/// The polyfills a module worker needs.
-fn ModulePolyfill() -> String {
-	r#"
-(function() {
-    if (typeof globalThis === 'undefined') {
-        self.globalThis = self;
-    }
-
-    if (typeof MessageChannel === 'undefined') {
-        self.MessageChannel = class MessageChannel {
-            constructor() {
-                this.port1 = new MessagePort();
-
-                this.port2 = new MessagePort();
-            }
-        };
-    }
-
-    if (typeof MessagePort === 'undefined') {
-        self.MessagePort = class MessagePort {
-            constructor() {
-                this.onmessage = null;
-
-                this.onmessageerror = null;
-            }
-
-            postMessage(data) {}
-
-            start() {}
-
-            close() {}
-        };
-    }
-})();
-
-"#
-	.to_string()
-}
-
-/// The polyfills a classic worker needs.
-fn ClassicPolyfill() -> String {
-	r#"
-(function() {
-    if (typeof globalThis === 'undefined') {
-        self.globalThis = self;
-    }
-})();
-
-"#
-	.to_string()
+pub fn Shared(Entry:&str) -> String {
+	crate::Rewrite::Programs::Worker_Shared_Bootstrap(Entry)
 }

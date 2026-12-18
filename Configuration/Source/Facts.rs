@@ -61,6 +61,10 @@ pub mod ChannelCall;
 
 pub mod VscodeApi;
 
+pub mod TauriCommand;
+
+pub mod Contribution;
+
 /// One generic matcher over the declared `FactKind` patterns.
 pub mod Match;
 
