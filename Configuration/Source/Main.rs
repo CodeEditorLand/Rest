@@ -41,8 +41,8 @@ use Rest::CLI;
 async fn main() {
 	// [Boot] [Telemetry] Bring up the shared dual-pipe (PostHog + OTLP).
 	// A no-op in release builds and when `Capture=false`.
-	CommonLibrary::Telemetry::Initialize::Fn(
-		CommonLibrary::Telemetry::Tier::Enum::Rest,
+	Common::Telemetry::Initialize::Fn(
+		Common::Telemetry::Tier::Enum::Rest,
 	)
 	.await;
 
