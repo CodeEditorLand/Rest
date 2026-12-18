@@ -44,8 +44,8 @@ pub fn Fn(
 		.map(|Root:&String| -> Vec<(String, String)> {
 			let mut Local:Vec<(String, String)> = Vec::new();
 
-			let mut Seen:std::collections::HashSet<String> =
-				std::collections::HashSet::new();
+			let mut Seen:bbtree::unsync::BBTreeSet<String> =
+				bbtree::unsync::BBTreeSet::new();
 
 			for Each in WalkDir::new(Root).follow_links(true) {
 				let Entry = R!(Take_Ok_Or(Each, Each, _, continue));
@@ -84,8 +84,8 @@ pub fn Fn(
 
 	let mut Files:Vec<(String, String)> = Vec::new();
 
-	let mut Seen:std::collections::HashSet<String> =
-		std::collections::HashSet::new();
+	let mut Seen:bbtree::unsync::BBTreeSet<String> =
+		bbtree::unsync::BBTreeSet::new();
 
 	for Local in PerRoot {
 		for (Text, Root) in Local {
