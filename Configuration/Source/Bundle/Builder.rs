@@ -127,9 +127,9 @@ impl Struct {
 				None => {},
 			}
 
-			self.Processed.push(Destination.to_string_lossy().to_string());
+			self.Processed.push(R!(Destination |> Lossy));
 
-			Bundled.push(Destination.to_string_lossy().to_string());
+			Bundled.push(R!(Destination |> Lossy));
 		}
 
 		Ok(Outcome::Struct {
@@ -192,7 +192,7 @@ impl Struct {
 		// produced here, so none is claimed. Per-module maps are written by
 		// `Single` (through `Compiler::Write`) and by the esbuild fallback.
 		Ok(Outcome::Struct {
-			OutputPath:Destination.to_string_lossy().to_string(),
+			OutputPath:R!(Destination |> Lossy),
 
 			SourceMapPath:None,
 
@@ -288,7 +288,7 @@ impl Struct {
 		}
 
 		self.ModuleGraph
-			.insert(Source.to_string_lossy().to_string(), Dependencies);
+			.insert(R!(Source |> Lossy), Dependencies);
 
 		Ok(())
 	}
