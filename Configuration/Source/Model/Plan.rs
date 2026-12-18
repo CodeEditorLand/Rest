@@ -20,89 +20,133 @@
 //!   empty table.
 //! - A row mapped by hand: every row goes through the macro's serializer, and
 //!   the shared `Store::Model::Fill` renders a missing or null field as `-`
-//!   rather than failing the render (verified in `Shared/Store/Source/Model.rs`).
+//!   rather than failing the render (verified in
+//!   `Shared/Store/Source/Model.rs`).
 
 Store::Projection! {
 	Services,
+
 	"Services",
+
 	Store::Service::Read,
+
 	[
 		("Id", "{Id}"),
+
 		("Symbol", "{Symbol}"),
+
 		("Side", "{Side}"),
+
 		("Dependents", "{Dependents}"),
+
 		("Module:Line", "{Module}:{Line}"),
 	]
 }
 
 Store::Projection! {
 	Schemas,
+
 	"Schemas",
+
 	Store::Schema::Read,
+
 	[
 		("Id", "{Id}"),
+
 		("Kind", "{Kind}"),
+
 		("Side", "{Side}"),
+
 		("Module:Line", "{Module}:{Line}"),
 	]
 }
 
 Store::Projection! {
 	Commands,
+
 	"Commands",
+
 	Store::Command::Read,
+
 	[
 		("Id", "{Id}"),
+
 		("Side", "{Side}"),
+
 		("Module:Line", "{Module}:{Line}"),
 	]
 }
 
 Store::Projection! {
 	Conditions,
+
 	"Conditions",
+
 	Store::Condition::Read,
+
 	[
 		("Kind", "{Kind}"),
+
 		("Expression", "{Expression}"),
+
 		("Module:Line", "{Module}:{Line}"),
 	]
 }
 
 Store::Projection! {
 	Proxies,
+
 	"Proxies",
+
 	Store::Proxy::Read,
+
 	[
 		("Id", "{Id}"),
+
 		("Interface", "{Interface}"),
+
 		("Side", "{Side}"),
+
 		("Module:Line", "{Module}:{Line}"),
 	]
 }
 
 Store::Projection! {
 	Channels,
+
 	"Channels",
+
 	Store::Channel::Read,
+
 	[
 		("Id", "{Id}"),
+
 		("Service", "{Service}"),
+
 		("Side", "{Side}"),
+
 		("Module:Line", "{Module}:{Line}"),
 	]
 }
 
 Store::Projection! {
 	Extensions,
+
 	"Extensions",
+
 	Store::Extension::Read,
+
 	[
 		("Id", "{Id}"),
+
 		("Directory", "{Directory}"),
+
 		("Version", "{Version}"),
+
 		("Main", "{Main}"),
+
 		("Browser", "{Browser}"),
+
 		("Dependencies", "{Dependencies}"),
 	]
 }
