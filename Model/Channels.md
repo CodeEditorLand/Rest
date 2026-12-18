@@ -3,7 +3,7 @@
 # Rest - Channels
 
 revision: `working-tree`
-digest: `ad5ddaaf062bb23c17128da6c52c043930c16608db27eb1d603ffaf82350e38a`
+digest: `814465e27197aca433fe6f68d0d1d75e2ea6b6dbd1e118f63060242bd9753038`
 
 | Id | Service | Side | Module:Line |
 |---|---|---|---|
@@ -12,7 +12,7 @@ digest: `ad5ddaaf062bb23c17128da6c52c043930c16608db27eb1d603ffaf82350e38a`
 | `agentHostConnectionTracker` | - | `node` | `vs/platform/agentHost/node/agentHostMain.ts:483` |
 | `agentHostLogger` | - | `node` | `vs/platform/agentHost/node/agentHostMain.ts:159` |
 | `agentHostManagement` | - | `node` | `vs/platform/agentHost/node/agentHostMain.ts:480` |
-| `agentHostManagement` | - | `unknown` | `vs/platform/agentHost/test/electron-browser/localAgentHostService.test.ts:348` |
+| `agentHostManagement` | - | `unknown` | `vs/platform/agentHost/test/electron-browser/localAgentHostService.test.ts:365` |
 | `agentHostProtocol` | - | `node` | `vs/platform/agentHost/node/agentHostMain.ts:563` |
 | `agentHostProxy` | - | `node` | `vs/server/node/serverServices.ts:325` |
 | `browserView` | - | `both` | `vs/platform/browserView/test/common/browserViewIpc.test.ts:68` |
@@ -21,59 +21,60 @@ digest: `ad5ddaaf062bb23c17128da6c52c043930c16608db27eb1d603ffaf82350e38a`
 | `client1` | - | `browser` | `vs/base/parts/ipc/test/browser/ipc.mp.test.ts:20` |
 | `client2` | - | `browser` | `vs/base/parts/ipc/test/browser/ipc.mp.test.ts:35` |
 | `customEndpointTelemetry` | `ICustomEndpointTelemetryService` | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:502` |
-| `diagnostics` | `IDiagnosticsMainService` | `unknown` | `vs/code/electron-main/app.ts:1408` |
+| `diagnostics` | `IDiagnosticsMainService` | `unknown` | `vs/code/electron-main/app.ts:1425` |
 | `diagnostics` | `IDiagnosticsService` | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:482` |
 | `download` | - | `both` | `vs/workbench/contrib/remote/common/remote.contribution.ts:81` |
-| `encryption` | `IEncryptionMainService` | `unknown` | `vs/code/electron-main/app.ts:1452` |
+| `encryption` | `IEncryptionMainService` | `unknown` | `vs/code/electron-main/app.ts:1469` |
 | `extensionGalleryManifest` | - | `both` | `vs/platform/extensionManagement/common/extensionGalleryManifestServiceIpc.ts:37` |
 | `extensionRecommendationNotification` | - | `unknown` | `vs/workbench/contrib/extensions/electron-browser/extensions.contribution.ts:65` |
 | `extensionTipsService` | `IExtensionTipsService` | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:486` |
-| `extensionhostdebugservice` | `IWindowsMainService` | `unknown` | `vs/code/electron-main/app.ts:1541` |
+| `extensionhostdebugservice` | `IWindowsMainService` | `unknown` | `vs/code/electron-main/app.ts:1558` |
 | `extensions` | `IExtensionManagementService` | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:470` |
 | `extensions` | - | `node` | `vs/server/node/serverServices.ts:424` |
-| `externalTerminal` | `IExternalTerminalMainService` | `unknown` | `vs/code/electron-main/app.ts:1524` |
-| `fileManagedSettings` | `IFileManagedSettingsService` | `unknown` | `vs/code/electron-main/app.ts:1419` |
+| `externalTerminal` | `IExternalTerminalMainService` | `unknown` | `vs/code/electron-main/app.ts:1541` |
+| `fileManagedSettings` | `IFileManagedSettingsService` | `unknown` | `vs/code/electron-main/app.ts:1436` |
 | `heartbeat` | - | `node` | `vs/platform/terminal/node/ptyHostMain.ts:84` |
-| `keyboardLayout` | `IKeyboardLayoutMainService` | `unknown` | `vs/code/electron-main/app.ts:1470` |
+| `keyboardLayout` | `IKeyboardLayoutMainService` | `unknown` | `vs/code/electron-main/app.ts:1487` |
 | `languagePacks` | `ILanguagePackService` | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:478` |
-| `launch` | `ILaunchMainService` | `unknown` | `vs/code/electron-main/app.ts:1405` |
+| `launch` | `ILaunchMainService` | `unknown` | `vs/code/electron-main/app.ts:1422` |
 | `localGit` | `ILocalGitService` | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:537` |
-| `localPty` | `ILocalPtyService` | `unknown` | `vs/code/electron-main/app.ts:1520` |
-| `logger` | `ILoggerMainService` | `unknown` | `vs/code/electron-main/app.ts:1536` |
+| `localPty` | `ILocalPtyService` | `unknown` | `vs/code/electron-main/app.ts:1537` |
+| `logger` | `ILoggerMainService` | `unknown` | `vs/code/electron-main/app.ts:1553` |
 | `logger` | - | `node` | `vs/platform/terminal/node/ptyHostMain.ts:67` |
 | `logger` | - | `node` | `vs/server/node/serverServices.ts:131` |
 | `mcpGalleryManifest` | - | `both` | `vs/platform/mcp/common/mcpGalleryManifestServiceIpc.ts:31` |
 | `mcpManagement` | `IMcpManagementService` | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:474` |
 | `mcpManagement` | - | `node` | `vs/server/node/serverServices.ts:426` |
-| `menubar` | `IMenubarMainService` | `unknown` | `vs/code/electron-main/app.ts:1499` |
-| `nativeHost` | `IPC` | `unknown` | `vs/code/electron-main/app.ts:1483` |
-| `nativeHost` | - | `unknown` | `vs/platform/gpu/test/electron-main/fixtures/gpuProcessIntegrationMain.ts:80` |
-| `nativeManagedSettings` | `INativeManagedSettingsService` | `unknown` | `vs/code/electron-main/app.ts:1416` |
+| `menubar` | `IMenubarMainService` | `unknown` | `vs/code/electron-main/app.ts:1516` |
+| `nativeHost` | `IPC` | `unknown` | `vs/code/electron-main/app.ts:1500` |
+| `nativeHost` | - | `unknown` | `vs/platform/gpu/test/electron-main/fixtures/gpuProcessIntegrationMain.ts:84` |
+| `nativeManagedSettings` | `INativeManagedSettingsService` | `unknown` | `vs/code/electron-main/app.ts:1433` |
 | `playwright` | `IMainProcessService` | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:533` |
-| `policy` | `IPolicyService` | `unknown` | `vs/code/electron-main/app.ts:1412` |
-| `process` | `IDiagnosticsService` | `unknown` | `vs/code/electron-main/app.ts:1448` |
-| `profileStorageListener` | `IStorageMainService` | `unknown` | `vs/code/electron-main/app.ts:1516` |
+| `policy` | `IPolicyService` | `unknown` | `vs/code/electron-main/app.ts:1429` |
+| `process` | `IDiagnosticsService` | `unknown` | `vs/code/electron-main/app.ts:1465` |
+| `profileStorageListener` | `IStorageMainService` | `unknown` | `vs/code/electron-main/app.ts:1533` |
 | `ptyHost` | - | `node` | `vs/platform/terminal/node/ptyHostMain.ts:89` |
 | `ptyHostWindow` | - | `node` | `vs/platform/terminal/node/ptyHostMain.ts:93` |
 | `ptyHostWindow` | - | `unknown` | `vs/workbench/contrib/terminal/test/electron-browser/localPty.test.ts:63` |
 | `remoteTunnel` | `IRemoteTunnelService` | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:524` |
 | `remoteextensionsenvironment` | - | `node` | `vs/server/node/serverServices.ts:404` |
 | `request` | `IRequestService` | `node` | `vs/server/node/serverServices.ts:421` |
-| `sandboxHelper` | `ISandboxHelperMainService` | `unknown` | `vs/code/electron-main/app.ts:1528` |
+| `sandboxHelper` | `ISandboxHelperMainService` | `unknown` | `vs/code/electron-main/app.ts:1545` |
 | `sharedWebContentExtractor` | `ISharedWebContentExtractorService` | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:528` |
-| `sign` | `ISignService` | `unknown` | `vs/code/electron-main/app.ts:1466` |
-| `storage` | `IStorageMainService` | `unknown` | `vs/code/electron-main/app.ts:1511` |
+| `sign` | `ISignService` | `unknown` | `vs/code/electron-main/app.ts:1483` |
+| `storage` | `IStorageMainService` | `unknown` | `vs/code/electron-main/app.ts:1528` |
+| `storage` | - | `unknown` | `vs/platform/storage/test/electron-main/storageMainService.test.ts:636` |
 | `subscriptions` | - | `both` | `vs/base/parts/ipc/test/common/ipc.test.ts:307` |
 | `telemetry` | `IServerTelemetryService` | `node` | `vs/server/node/serverServices.ts:407` |
 | `telemetryAppender` | - | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:367` |
 | `telemetryAppender` | - | `node` | `vs/workbench/contrib/debug/node/telemetryApp.ts:15` |
 | `test` | - | `node` | `vs/base/parts/ipc/test/node/testApp.ts:35` |
 | `testchannel` | - | `both` | `vs/base/parts/ipc/test/common/ipc.test.ts:333` |
-| `update` | - | `unknown` | `vs/code/electron-main/app.ts:1436` |
-| `url` | `IURLService` | `unknown` | `vs/code/electron-main/app.ts:1503` |
+| `update` | - | `unknown` | `vs/code/electron-main/app.ts:1453` |
+| `url` | `IURLService` | `unknown` | `vs/code/electron-main/app.ts:1520` |
 | `urlHandler` | - | `unknown` | `vs/workbench/services/url/electron-browser/urlService.ts:39` |
 | `userDataAutoSync` | - | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:514` |
-| `userDataProfiles` | `IUserDataProfilesMainService` | `unknown` | `vs/code/electron-main/app.ts:1430` |
+| `userDataProfiles` | `IUserDataProfilesMainService` | `unknown` | `vs/code/electron-main/app.ts:1447` |
 | `userDataProfiles` | - | `node` | `vs/server/node/serverServices.ts:167` |
 | `userDataSync` | `IUserDataSyncService` | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:511` |
 | `userDataSyncAccount` | `IUserDataSyncAccountService` | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:505` |
@@ -82,6 +83,6 @@ digest: `ad5ddaaf062bb23c17128da6c52c043930c16608db27eb1d603ffaf82350e38a`
 | `userDataSyncUtil` | - | `unknown` | `vs/workbench/contrib/userDataSync/electron-browser/userDataSyncUtilChannel.contribution.ts:21` |
 | `v8InspectProfiling` | `IV8InspectProfilingService` | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:494` |
 | `watcher` | - | `node` | `vs/platform/files/node/watcher/watcherMain.ts:21` |
-| `webContentExtractor` | `IWebContentExtractorService` | `unknown` | `vs/code/electron-main/app.ts:1491` |
-| `webview` | `IWebviewManagerService` | `unknown` | `vs/code/electron-main/app.ts:1507` |
-| `workspaces` | `IWorkspacesService` | `unknown` | `vs/code/electron-main/app.ts:1495` |
+| `webContentExtractor` | `IWebContentExtractorService` | `unknown` | `vs/code/electron-main/app.ts:1508` |
+| `webview` | `IWebviewManagerService` | `unknown` | `vs/code/electron-main/app.ts:1524` |
+| `workspaces` | `IWorkspacesService` | `unknown` | `vs/code/electron-main/app.ts:1512` |

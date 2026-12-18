@@ -42,6 +42,8 @@ fn Rule() -> Define::Rule {
 
 		Member:String::new(),
 
+		Object:String::new(),
+
 		Literal:"true".to_string(),
 	}
 }
@@ -193,11 +195,23 @@ fn RulesReadsProductFreezesAndFoldsAMemberRead() {
 
 	let Rules = Define::Rules(&At).expect("rules");
 
-	assert_eq!(Rules.len(), 1);
+	assert_eq!(Rules.len(), 2);
 
-	assert_eq!(Rules[0].Export, "default");
+	let Member = Rules
+		.iter()
+		.find(|Each| Each.Object.is_empty())
+		.expect("member rule");
 
-	assert_eq!(Rules[0].Member, "dataFolderName");
+	assert_eq!(Member.Export, "default");
+
+	assert_eq!(Member.Member, "dataFolderName");
+
+	let Receiver = Rules
+		.iter()
+		.find(|Each| Each.Object == "this.productService")
+		.expect("receiver rule");
+
+	assert_eq!(Receiver.Member, "dataFolderName");
 
 	let Text = "import product from \
 	            \"../../product/common/product.js\";\nconst Dir = \
@@ -232,6 +246,8 @@ fn AnObjectShorthandBecomesAKeyedProperty() {
 
 			Member:String::new(),
 
+			Object:String::new(),
+
 			Literal:"false".to_string(),
 		},
 		Define::Rule {
@@ -240,6 +256,8 @@ fn AnObjectShorthandBecomesAKeyedProperty() {
 			Export:"isMobile".to_string(),
 
 			Member:String::new(),
+
+			Object:String::new(),
 
 			Literal:"false".to_string(),
 		},
@@ -265,6 +283,8 @@ fn AFalseIfWithoutElseBecomesAnEmptyStatement() {
 
 		Member:String::new(),
 
+		Object:String::new(),
+
 		Literal:"false".to_string(),
 	}];
 
@@ -288,6 +308,8 @@ fn AnExportSpecifierKeepsTheImport() {
 
 		Member:String::new(),
 
+		Object:String::new(),
+
 		Literal:"false".to_string(),
 	}];
 
@@ -296,4 +318,33 @@ fn AnExportSpecifierKeepsTheImport() {
 		None,
 		"the import and the export stay as written"
 	);
+}
+
+#[test]
+fn AThisProductServiceReadBecomesItsLiteral() {
+	let Text = "class C { m() { return this.productService.dataFolderName; } }\n";
+
+	let Rules = [Define::Rule {
+		Source:String::new(),
+
+		Export:String::new(),
+
+		Member:"dataFolderName".to_string(),
+
+		Object:"this.productService".to_string(),
+
+		Literal:"\".fiddee\"".to_string(),
+	}];
+
+	let Out = Define::Fn(
+		Text,
+		"vs/platform/environment/common/environmentService.js",
+		&Rules,
+	)
+	.expect("parses")
+	.expect("the receiver rule owns the module");
+
+	assert!(Out.contains("return \".fiddee\";"), "{Out}");
+
+	assert!(!Out.contains("this.productService.dataFolderName"), "{Out}");
 }

@@ -58,6 +58,10 @@ pub struct Rule {
 	/// empty for a bare identifier substitution.
 	pub Member:String,
 
+	/// The receiver expression text to match (`this.productService`), or empty
+	/// for an import-bound read.
+	pub Object:String,
+
 	/// The literal that replaces every read (`true`, `"macOS"`).
 	pub Literal:String,
 }
@@ -279,7 +283,19 @@ fn Substitute(
 		}
 	}
 
-	match Symbols.is_empty() && Members.is_empty() {
+	let Receivers:Vec<(String, String, String)> = Rules
+		.iter()
+		.filter(|Each| !Each.Object.is_empty())
+		.map(|Each| {
+			(
+				Each.Object.clone(),
+				Each.Member.clone(),
+				Each.Literal.clone(),
+			)
+		})
+		.collect();
+
+	match Symbols.is_empty() && Members.is_empty() && Receivers.is_empty() {
 		true => {
 			return Ok(None);
 		},
@@ -291,6 +307,8 @@ fn Substitute(
 		Symbols:&Symbols,
 
 		Members:&Members,
+
+		Receivers:&Receivers,
 
 		Scoping,
 
@@ -348,6 +366,8 @@ struct Replacer<'s> {
 	Symbols:&'s [(SymbolId, String)],
 
 	Members:&'s [(SymbolId, String, String)],
+
+	Receivers:&'s [(String, String, String)],
 
 	Scoping:&'s Scoping,
 
@@ -489,6 +509,33 @@ impl<'a> Visit<'a> for Replacer<'_> {
 
 		It:&oxc_ast::ast::StaticMemberExpression<'a>,
 	) {
+		// A receiver rule matches the object's source text (`this.productService`)
+		// and the property name: a DI-injected service read is not an import.
+		let Object_Span = It.object.span();
+
+		let Object_Text =
+			&self.Text[Object_Span.start as usize..Object_Span.end as usize];
+
+		let Property = It.property.name.as_str();
+
+		match self
+			.Receivers
+			.iter()
+			.find(|(Object, Field, _)| Object == Object_Text && Field == Property)
+		{
+			Some((_, _, Literal)) => {
+				let Start = It.span.start as usize;
+
+				let End = It.span.end as usize;
+
+				self.Edits.push(Edit(self.Text, Start, End, Literal.clone()));
+
+				return;
+			},
+
+			None => {},
+		}
+
 		let Object = match &It.object {
 			Expression::Identifier(Each) => Each,
 
@@ -738,6 +785,8 @@ pub fn Rules(Store:&std::path::Path) -> Result<Vec<Rule>, String> {
 
 					Member:String::new(),
 
+					Object:String::new(),
+
 					Literal:Each.Value.clone(),
 				});
 			},
@@ -750,6 +799,21 @@ pub fn Rules(Store:&std::path::Path) -> Result<Vec<Rule>, String> {
 
 					Member:Each.Key.clone(),
 
+					Object:String::new(),
+
+					Literal:Each.Value.clone(),
+				});
+
+				// The DI-injected service read: `this.productService.<Key>`.
+				Out.push(Rule {
+					Source:String::new(),
+
+					Export:String::new(),
+
+					Member:Each.Key.clone(),
+
+					Object:String::from("this.productService"),
+
 					Literal:Each.Value.clone(),
 				});
 			},
@@ -761,12 +825,15 @@ pub fn Rules(Store:&std::path::Path) -> Result<Vec<Rule>, String> {
 	}
 
 	Out.sort_by(|A, B| {
-		(&A.Source, &A.Export, &A.Member)
-			.cmp(&(&B.Source, &B.Export, &B.Member))
+		(&A.Source, &A.Export, &A.Member, &A.Object)
+			.cmp(&(&B.Source, &B.Export, &B.Member, &B.Object))
 	});
 
 	Out.dedup_by(|A, B| {
-		A.Source == B.Source && A.Export == B.Export && A.Member == B.Member
+		A.Source == B.Source
+			&& A.Export == B.Export
+			&& A.Member == B.Member
+			&& A.Object == B.Object
 	});
 
 	Ok(Out)
