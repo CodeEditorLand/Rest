@@ -587,28 +587,25 @@ impl<'a> Visit<'a> for Replacer<'_> {
 
 		let Member = It.property.name.as_str();
 
-		let Literal =
-			match self.Members.iter().find(|(Symbol, Field, _)| {
-				*Symbol == Resolved && Field == Member
-			}) {
-				Some((_, _, Each)) => Each.clone(),
+		let Literal = match self
+			.Members
+			.iter()
+			.find(|(Symbol, Field, _)| *Symbol == Resolved && Field == Member)
+		{
+			Some((_, _, Each)) => Each.clone(),
 
-				None => {
-					// A member read the rules do not cover still needs the
-					// import: keep it rather than emit a dangling identifier.
-					if self
-						.Members
-						.iter()
-						.any(|(Symbol, _, _)| *Symbol == Resolved)
-					{
-						self.Unhandled = true;
-					}
+			None => {
+				// A member read the rules do not cover still needs the
+				// import: keep it rather than emit a dangling identifier.
+				if self.Members.iter().any(|(Symbol, ..)| *Symbol == Resolved) {
+					self.Unhandled = true;
+				}
 
-					walk::walk_static_member_expression(self, It);
+				walk::walk_static_member_expression(self, It);
 
-					return;
-				},
-			};
+				return;
+			},
+		};
 
 		let Start = It.span.start as usize;
 
@@ -655,26 +652,25 @@ impl<'a> Visit<'a> for Replacer<'_> {
 			return;
 		}));
 
-		let Literal =
-			match self.Symbols.iter().find(|(Symbol, _)| *Symbol == Resolved) {
-				Some((_, Each)) => Each.clone(),
+		let Literal = match self
+			.Symbols
+			.iter()
+			.find(|(Symbol, _)| *Symbol == Resolved)
+		{
+			Some((_, Each)) => Each.clone(),
 
-				None => {
-					// A bare read of an import that also has member rules
-					// keeps the import alive.
-					if self
-						.Members
-						.iter()
-						.any(|(Symbol, _, _)| *Symbol == Resolved)
-					{
-						self.Unhandled = true;
-					}
+			None => {
+				// A bare read of an import that also has member rules
+				// keeps the import alive.
+				if self.Members.iter().any(|(Symbol, ..)| *Symbol == Resolved) {
+					self.Unhandled = true;
+				}
 
-					walk::walk_identifier_reference(self, It);
+				walk::walk_identifier_reference(self, It);
 
-					return;
-				},
-			};
+				return;
+			},
+		};
 
 		let Start = It.span.start as usize;
 
