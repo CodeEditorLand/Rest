@@ -52,6 +52,7 @@ pub fn Emit(
 		("Conditions", "Conditions.md", Plan::Conditions(Store, Revision)?),
 		("Commands", "Commands.md", Plan::Commands(Store, Revision)?),
 		("Extensions", "Extensions.md", Plan::Extensions(Store, Revision)?),
+		("Workarounds", "Workarounds.md", Plan::Workarounds(Store, Revision)?),
 	];
 
 	for (_, File, Text) in &Rendered {

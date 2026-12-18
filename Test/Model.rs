@@ -82,6 +82,11 @@ fn the_committed_services_projection_is_current() {
 
 	Projected(ElementDir, "Extensions.md", &Extensions);
 
+	let Workarounds = Library::Model::Plan::Workarounds(&Store, "working-tree")
+		.expect("renders");
+
+	Projected(ElementDir, "Workarounds.md", &Workarounds);
+
 	// The requirements the plans generated for those projections, re-derived.
 	let Requirements = vec![
 		Store::Model::Check(
@@ -140,6 +145,14 @@ fn the_committed_services_projection_is_current() {
 			"working-tree",
 			&Extensions,
 		),
+		Store::Model::Check(
+			"Rest",
+			"Workarounds",
+			"Workarounds.md",
+			ElementDir,
+			"working-tree",
+			&Workarounds,
+		),
 	];
 
 	for Each in &Requirements {
@@ -157,7 +170,7 @@ fn the_committed_services_projection_is_current() {
 
 	let Output = format!(
 		"Services.md={};Channels.md={};Schemas.md={};Proxies.md={};Conditions.\
-		 md={};Commands.md={};Extensions.md={};Requirements.md={}",
+		 md={};Commands.md={};Extensions.md={};Workarounds.md={};Requirements.md={}",
 		Store::Model::Digest_Of(&Services),
 		Store::Model::Digest_Of(&Channels),
 		Store::Model::Digest_Of(&Schemas),
@@ -165,6 +178,7 @@ fn the_committed_services_projection_is_current() {
 		Store::Model::Digest_Of(&Conditions),
 		Store::Model::Digest_Of(&Commands),
 		Store::Model::Digest_Of(&Extensions),
+		Store::Model::Digest_Of(&Workarounds),
 		Store::Model::Digest_Of(&Requirements_Text),
 	);
 

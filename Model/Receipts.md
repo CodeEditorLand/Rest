@@ -3,8 +3,8 @@
 # Rest - Receipts
 
 revision: `working-tree`
-digest: `cdf0ed190cbc0f9266d818d3a9afc79609b64ec71c08d146406b8f9ce40bd64b`
+digest: `bfe62fc7e0bb52d6ed57d3598cd02bacd5ff61dd22207c95ffcc2df3be916504`
 
 | Id | Rule | Revision | Output | Gate | Verdict |
 |---|---|---|---|---|---|
-| `working-tree:f85f4712a1f3` | `rest:model:emit` | `working-tree` | `f85f4712a1f3b9f90c9f36883b1b0ed5fd4fe6ed22f4e12ee1601b3004fc97c4` | `Rest/Test/Model` | `projected` |
+| `working-tree:ce3f24ddf8da` | `rest:model:emit` | `working-tree` | `ce3f24ddf8da8fb633578d1820d1c80c1d98713016d9d93bf9135d4ee89e308a` | `Rest/Test/Model` | `projected` |

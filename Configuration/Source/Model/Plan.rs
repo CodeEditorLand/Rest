@@ -3,9 +3,9 @@
 //! ## What this is
 //!
 //! Rest's Model projections, each declared once with `Store::Projection!`:
-//! `Services`, `Schemas`, `Commands`, `Conditions`, `Proxies`, `Channels` and
-//! `Extensions`. The macro emits the plan (columns and `{Field}` templates) and
-//! the render function over the store's rows.
+//! `Services`, `Schemas`, `Commands`, `Conditions`, `Proxies`, `Channels`,
+//! `Extensions` and `Workarounds`. The macro emits the plan (columns and
+//! `{Field}` templates) and the render function over the store's rows.
 //!
 //! ## Why it exists
 //!
@@ -149,4 +149,30 @@ Store::Projection! {
 
 		("Dependencies", "{Dependencies}"),
 	]
+}
+
+Store::Projection! {
+	Workarounds,
+
+	"Workarounds",
+
+	Store::Workaround::Read,
+
+	[
+		("Id", "{Id}"),
+
+		("Kind", "{Kind}"),
+
+		("Cause", "{Cause}"),
+
+		("Retire", "{Retire}"),
+
+		("Target", "{Target}"),
+
+		("Mechanism", "{Mechanism}"),
+
+		("Status", "{Status}"),
+	],
+
+	Selection: |One: &serde_json::Value| One["Element"] == "Rest"
 }
