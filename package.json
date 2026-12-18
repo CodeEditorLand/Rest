@@ -59,7 +59,7 @@
 		"@vscode/copilot-api": "0.5.2",
 		"@vscode/deviceid": "0.1.6",
 		"@vscode/emmet-helper": "^2.8.8",
-		"@vscode/extension-telemetry": "^0.9.8",
+		"@vscode/extension-telemetry": "^1.5.2",
 		"@vscode/fs-copyfile": "3.0.0",
 		"@vscode/iconv-lite-umd": "0.7.1",
 		"@vscode/markdown-editor": "0.0.2-198",
