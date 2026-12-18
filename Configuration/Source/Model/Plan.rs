@@ -21,7 +21,7 @@
 //! - A row mapped by hand: every row goes through the macro's serializer, and
 //!   the shared `Store::Model::Fill` renders a missing or null field as `-`
 //!   rather than failing the render (verified in
-//!   `Shared/Store/Source/Model.rs`).
+//!   `Substrate/Store/Source/Model.rs`).
 
 Store::Projection! {
 	Services,
