@@ -34,7 +34,7 @@
 	clippy::question_mark
 )]
 
-use Library::Substitute;
+use Rest::Substitute;
 
 /// A surface from a TypeScript module.
 fn Surface(Text:&str) -> Substitute::Infer::Surface {

@@ -1,4 +1,4 @@
-//! # Facts::Conditions: the host conditions the source asks about
+//! # Fact::Conditions: the host conditions the source asks about
 //!
 //! ## What this is
 //!

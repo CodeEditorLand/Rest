@@ -31,7 +31,7 @@
 	clippy::question_mark
 )]
 
-use Library::Replace;
+use Rest::Replace;
 
 /// One rule.
 fn Rule(Find:&str, With:&str) -> Replace::Rule {

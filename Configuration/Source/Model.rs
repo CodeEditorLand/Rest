@@ -31,7 +31,7 @@ pub mod Receipt;
 use std::path::{Path, PathBuf};
 
 /// Render and write `Model/Services.md`, `Model/Channels.md`,
-/// `Model/Requirements.md` beside Rest's source, and record the requirements
+/// `Model/Requirement.md` beside Rest's source, and record the requirements
 /// the plans generated.
 pub fn Emit(
 	Store:&Path,
@@ -61,7 +61,7 @@ pub fn Emit(
 
 	// The plans generated these factors; they also generate what must hold of
 	// them.
-	let Requirements = Rendered
+	let Requirement = Rendered
 		.iter()
 		.map(|(Title, File, Text)| {
 			Store::Model::Check(
@@ -77,25 +77,25 @@ pub fn Emit(
 
 	Store::Requirement::Write_With(
 		Store,
-		&Requirements,
+		&Requirement,
 		"rest:model",
 		"requirements",
 	)?;
 
-	let Requirements_Text =
-		Store::Model::Requirements("Rest", Revision, &Requirements);
+	let Requirement_Text =
+		Store::Model::Requirement("Rest", Revision, &Requirement);
 
 	Out.push(Store::Model::Write(
 		ElementDir,
-		"Requirements.md",
-		&Requirements_Text,
+		"Requirement.md",
+		&Requirement_Text,
 	)?);
 
 	// The journal entry for this run: what ran, on which revision, with every
 	// output. Same order and spelling as before the table, so the receipt
 	// digest is unchanged.
 	let Output = format!(
-		"{};Requirements.md={}",
+		"{};Requirement.md={}",
 		Rendered
 			.iter()
 			.map(|(_, File, Text)| {
@@ -103,7 +103,7 @@ pub fn Emit(
 			})
 			.collect::<Vec<_>>()
 			.join(";"),
-		Store::Model::Digest_Of(&Requirements_Text),
+		Store::Model::Digest_Of(&Requirement_Text),
 	);
 
 	let Run = Receipt::Fn(Revision, &Output);

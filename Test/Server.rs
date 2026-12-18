@@ -78,7 +78,7 @@ fn a_successful_swap_replaces_the_tree_and_removes_the_previous_one() {
 
 	Write(&Path::new(&Staging).join("new.txt"), "new");
 
-	Library::Server::Staging::Swap(&Final, &Staging, &Previous).expect("swaps");
+	Rest::Server::Staging::Swap(&Final, &Staging, &Previous).expect("swaps");
 
 	assert!(Path::new(&Final).join("new.txt").exists());
 
@@ -101,7 +101,7 @@ fn a_first_swap_into_an_absent_tree_succeeds() {
 
 	Write(&Path::new(&Staging).join("new.txt"), "new");
 
-	Library::Server::Staging::Swap(&Final, &Staging, &Previous).expect("swaps");
+	Rest::Server::Staging::Swap(&Final, &Staging, &Previous).expect("swaps");
 
 	assert!(Path::new(&Final).join("new.txt").exists());
 
@@ -120,7 +120,7 @@ fn an_interrupted_swap_keeps_the_previous_tree_and_recovers() {
 	// under `Previous` and `Final` does not exist.
 	Write(&Path::new(&Previous).join("prev.txt"), "prev");
 
-	Library::Server::Staging::Recover(&Final, &Previous).expect("recovers");
+	Rest::Server::Staging::Recover(&Final, &Previous).expect("recovers");
 
 	assert!(Path::new(&Final).join("prev.txt").exists());
 
@@ -130,7 +130,7 @@ fn an_interrupted_swap_keeps_the_previous_tree_and_recovers() {
 	// one.
 	Write(&Path::new(&Final).join("live.txt"), "live");
 
-	Library::Server::Staging::Recover(&Final, &Previous).expect("no-op");
+	Rest::Server::Staging::Recover(&Final, &Previous).expect("no-op");
 
 	assert!(Path::new(&Final).join("live.txt").exists());
 }
@@ -148,7 +148,7 @@ fn a_rewritten_module_loses_its_map_and_comment() {
 
 	Write(&Path::new(&format!("{}.map", Module)), "{\"version\":3}");
 
-	let Dropped = Library::Server::Map::Fn(&[PathBuf::from(&Module)])
+	let Dropped = Rest::Server::Map::Fn(&[PathBuf::from(&Module)])
 		.expect("maps dropped");
 
 	assert_eq!(Dropped, 1);

@@ -35,7 +35,7 @@
 	clippy::question_mark
 )]
 
-use Library::CLI;
+use Rest::CLI;
 
 #[tokio::main]
 async fn main() {

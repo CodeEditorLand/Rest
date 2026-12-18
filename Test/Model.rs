@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! Renders `Library::Model::Plan::Services` from `Target/Knowledge.redb` and
+//! Renders `Rest::Model::Plan::Services` from `Target/Knowledge.redb` and
 //! runs `Store::Model::Gate` against the committed `Services.md`; skipped when
 //! no store exists.
 //!
@@ -47,42 +47,42 @@ fn the_committed_services_projection_is_current() {
 		return;
 	}
 
-	let Services = Library::Model::Plan::Services(&Store, "working-tree")
+	let Services = Rest::Model::Plan::Services(&Store, "working-tree")
 		.expect("renders");
 
 	Projected(ElementDir, "Services.md", &Services);
 
-	let Channels = Library::Model::Plan::Channels(&Store, "working-tree")
+	let Channels = Rest::Model::Plan::Channels(&Store, "working-tree")
 		.expect("renders");
 
 	Projected(ElementDir, "Channels.md", &Channels);
 
 	let Schemas =
-		Library::Model::Plan::Schemas(&Store, "working-tree").expect("renders");
+		Rest::Model::Plan::Schemas(&Store, "working-tree").expect("renders");
 
 	Projected(ElementDir, "Schemas.md", &Schemas);
 
 	let Proxies =
-		Library::Model::Plan::Proxies(&Store, "working-tree").expect("renders");
+		Rest::Model::Plan::Proxies(&Store, "working-tree").expect("renders");
 
 	Projected(ElementDir, "Proxies.md", &Proxies);
 
-	let Conditions = Library::Model::Plan::Conditions(&Store, "working-tree")
+	let Conditions = Rest::Model::Plan::Conditions(&Store, "working-tree")
 		.expect("renders");
 
 	Projected(ElementDir, "Conditions.md", &Conditions);
 
-	let Commands = Library::Model::Plan::Commands(&Store, "working-tree")
+	let Commands = Rest::Model::Plan::Commands(&Store, "working-tree")
 		.expect("renders");
 
 	Projected(ElementDir, "Commands.md", &Commands);
 
-	let Extensions = Library::Model::Plan::Extensions(&Store, "working-tree")
+	let Extensions = Rest::Model::Plan::Extensions(&Store, "working-tree")
 		.expect("renders");
 
 	Projected(ElementDir, "Extensions.md", &Extensions);
 
-	let Workarounds = Library::Model::Plan::Workarounds(&Store, "working-tree")
+	let Workarounds = Rest::Model::Plan::Workarounds(&Store, "working-tree")
 		.expect("renders");
 
 	Projected(ElementDir, "Workarounds.md", &Workarounds);
@@ -126,7 +126,7 @@ fn the_committed_services_projection_is_current() {
 	);
 
 	// The requirements the plans generated for those projections, re-derived.
-	let Requirements = vec![
+	let Requirement = vec![
 		Store::Model::Check(
 			"Rest",
 			"Services",
@@ -193,7 +193,7 @@ fn the_committed_services_projection_is_current() {
 		),
 	];
 
-	for Each in &Requirements {
+	for Each in &Requirement {
 		assert_eq!(
 			Each.Status, "Satisfied",
 			"requirement {} is {}",
@@ -201,14 +201,14 @@ fn the_committed_services_projection_is_current() {
 		);
 	}
 
-	let Requirements_Text =
-		Store::Model::Requirements("Rest", "working-tree", &Requirements);
+	let Requirement_Text =
+		Store::Model::Requirement("Rest", "working-tree", &Requirement);
 
-	Projected(ElementDir, "Requirements.md", &Requirements_Text);
+	Projected(ElementDir, "Requirement.md", &Requirement_Text);
 
 	let Output = format!(
 		"Services.md={};Channels.md={};Schemas.md={};Proxies.md={};Conditions.\
-		 md={};Commands.md={};Extensions.md={};Workarounds.md={};Requirements.\
+		 md={};Commands.md={};Extensions.md={};Workarounds.md={};Requirement.\
 		 md={}",
 		Store::Model::Digest_Of(&Services),
 		Store::Model::Digest_Of(&Channels),
@@ -218,10 +218,10 @@ fn the_committed_services_projection_is_current() {
 		Store::Model::Digest_Of(&Commands),
 		Store::Model::Digest_Of(&Extensions),
 		Store::Model::Digest_Of(&Workarounds),
-		Store::Model::Digest_Of(&Requirements_Text),
+		Store::Model::Digest_Of(&Requirement_Text),
 	);
 
-	let Run = Library::Model::Receipt::Fn("working-tree", &Output);
+	let Run = Rest::Model::Receipt::Fn("working-tree", &Output);
 
 	Projected(
 		ElementDir,

@@ -1,8 +1,8 @@
-//! # Rest::Test::Facts: `Facts` macro expanded against the real store
+//! # Rest::Test::Fact: `Fact` macro expanded against the real store
 //!
 //! ## What this is
 //!
-//! Expands `Facts::Services!` (the redb Service table, >700 entries, `Known`
+//! Expands `Fact::Services!` (the redb Service table, >700 entries, `Known`
 //! membership) in a real crate against `Target/Knowledge.redb`.
 //!
 //! ## What it refuses
@@ -22,7 +22,7 @@
 )]
 
 // Services: expanded from the redb Service table.
-Facts::Services! { "../../Target/Knowledge.redb" }
+Fact::Services! { "../../Target/Knowledge.redb" }
 
 #[test]
 fn services_macro_expands_the_derived_table() {

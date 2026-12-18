@@ -33,7 +33,7 @@
 	clippy::question_mark
 )]
 
-use Library::Rewrite;
+use Rest::Rewrite;
 
 /// The construction as `workbench.js` emits it.
 const Source:&str = concat!(
@@ -52,7 +52,7 @@ fn BaseUrlIsRewritten() {
 		Rewrite::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
+			Connective::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 
@@ -73,7 +73,7 @@ fn SecondRunIsAlreadyPresent() {
 		Rewrite::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
+			Connective::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 
@@ -131,7 +131,7 @@ fn WorkerEntryBecomesAnAbsoluteUrl() {
 		Rewrite::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
+			Connective::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 
@@ -163,7 +163,7 @@ fn SecondWorkerRunIsAlreadyPresent() {
 		Rewrite::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
+			Connective::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 
@@ -184,7 +184,7 @@ fn StylesheetChainFollowsTheJoin() {
 		Rewrite::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
+			Connective::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 
@@ -211,7 +211,7 @@ fn IconThemeChainFollowsItsJoin() {
 		},
 
 		Other => {
-			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
+			Connective::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	}
 }
@@ -240,7 +240,7 @@ fn OutputFolderRejectionIsCaught() {
 		},
 
 		Other => {
-			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
+			Connective::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	}
 }
@@ -251,7 +251,7 @@ fn OutputFolderSecondRunIsAlreadyPresent() {
 		Rewrite::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
+			Connective::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 
@@ -335,7 +335,7 @@ fn CheckpointMarksWrapEveryAnchorOnce() {
 		Rewrite::Programs::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
+			Connective::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 
@@ -418,7 +418,7 @@ fn BootMarksAndBackfillAreInserted() {
 		Rewrite::Programs::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
+			Connective::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 
@@ -478,7 +478,7 @@ fn EnablementProgramsLandInBothMethods() {
 		Rewrite::Programs::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
+			Connective::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 

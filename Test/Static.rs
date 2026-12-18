@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! The Rest environment test: the kinds are declarations
-//! (`Facts::Kinds::Defaults`) and the generic matcher interprets them against
+//! (`Fact::Kinds::Defaults`) and the generic matcher interprets them against
 //! fixture sources.
 //!
 //! ## What it refuses
@@ -22,7 +22,7 @@
 	clippy::single_match
 )]
 
-use Library::Facts::{Kinds, Match};
+use Rest::Fact::{Kinds, Match};
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::SourceType;

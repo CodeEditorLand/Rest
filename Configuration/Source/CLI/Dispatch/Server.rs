@@ -4,7 +4,7 @@
 //!
 //! Compiles the VS Code server tree (`Server::Fn`), then runs the three steps
 //! that make the build usable by the other Elements: `Publish` (the `Tree`
-//! artefact), `Facts` (one OXC pass writing every fact table) and `Model` (the
+//! artefact), `Fact` (one OXC pass writing every fact table) and `Model` (the
 //! Element's own projection).
 //!
 //! ## Why it exists
@@ -25,10 +25,10 @@
 //!
 //! ## Schema index
 //!
-//! `Server` declares the verb and its three children: `Publish`, `Facts`,
+//! `Server` declares the verb and its three children: `Publish`, `Fact`,
 //! `Model`.
 
-pub mod Facts;
+pub mod Fact;
 
 pub mod Model;
 
@@ -44,7 +44,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 		Publish::Fn(&Store);
 
-		Facts::Fn(&Store);
+		Fact::Fn(&Store);
 
 		Model::Fn(&Store);
 	}

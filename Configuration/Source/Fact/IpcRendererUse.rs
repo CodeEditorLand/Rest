@@ -1,4 +1,4 @@
-//! # Facts::IpcRendererUse: `ipcRenderer.invoke/send/on` callers
+//! # Fact::IpcRendererUse: `ipcRenderer.invoke/send/on` callers
 //!
 //! ## What this is
 //!
@@ -64,7 +64,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 				if matches!(Method, "invoke" | "send" | "sendSync" | "on") {
 					if let Some((Key, Start)) =
-						crate::Facts::Match::Extract::Key_Of(
+						crate::Fact::Match::Extract::Key_Of(
 							self.Text, It, "0", "Const", self.Enums,
 						) {
 						if !Key.is_empty() {
@@ -72,7 +72,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 							let Mechanism = String::from("ipcRenderer");
 
-							let Line = crate::Facts::Match::Extract::Line_Of(
+							let Line = crate::Fact::Match::Extract::Line_Of(
 								self.Text, Start,
 							);
 

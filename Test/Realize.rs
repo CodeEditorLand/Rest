@@ -33,7 +33,7 @@
 	clippy::question_mark
 )]
 
-use Library::{Realize, Substitute};
+use Rest::{Realize, Substitute};
 
 /// The contracts this test product selected.
 fn Contracts() -> Vec<Substitute::Type::Substitution> {
@@ -52,13 +52,13 @@ fn Fn(Module:&str, Text:&str) -> Realize::Outcome {
 
 			Bundled:false,
 
-			Disable:&Library::Disable::Witness(),
+			Disable:&Rest::Disable::Witness(),
 
-			Configure:&Library::Configure::Witness(),
+			Configure:&Rest::Configure::Witness(),
 
 			Defines:&[],
 
-			Sequential:&Library::Sequential::Witness(),
+			Sequential:&Rest::Sequential::Witness(),
 
 			Services:&[],
 		},
@@ -72,7 +72,7 @@ fn DisabledModuleBecomesInert() {
 			"vs/workbench/contrib/update/browser/update.contribution.js",
 			"export function register() {}\n",
 		),
-		Realize::Outcome::Realized(Library::Disable::Body.to_string())
+		Realize::Outcome::Realized(Rest::Disable::Body.to_string())
 	);
 }
 
@@ -126,7 +126,7 @@ fn PackagePathsAreRewritten() {
 		),
 		Realize::Outcome::Realized(format!(
 			"{}\nconst nodeModulesPath = 'vs/../node_modules';\n",
-			Library::Replace::NodeModulesMarker
+			Rest::Replace::NodeModulesMarker
 		))
 	);
 }
@@ -164,7 +164,7 @@ fn DesktopMainBarrelBecomesALoader() {
 		Realize::Outcome::Realized(Each) => {
 			assert!(Each.contains("await import('./a.js')"));
 
-			assert!(Each.contains(Library::Sequential::Marker));
+			assert!(Each.contains(Rest::Sequential::Marker));
 		},
 
 		Other => {
@@ -182,7 +182,7 @@ fn StaticBlockSelfReferenceBecomesThis() {
 		Realize::Outcome::Realized(Each) => {
 			assert!(Each.contains("this.start();"));
 
-			assert!(Each.contains(Library::StaticBlock::Marker));
+			assert!(Each.contains(Rest::StaticBlock::Marker));
 		},
 
 		Other => {
@@ -235,13 +235,13 @@ fn BundledProductKeepsItsStaticCssImports() {
 
 			Bundled:true,
 
-			Disable:&Library::Disable::Witness(),
+			Disable:&Rest::Disable::Witness(),
 
-			Configure:&Library::Configure::Witness(),
+			Configure:&Rest::Configure::Witness(),
 
 			Defines:&[],
 
-			Sequential:&Library::Sequential::Witness(),
+			Sequential:&Rest::Sequential::Witness(),
 
 			Services:&[],
 		},
@@ -287,13 +287,13 @@ fn BundledBarrelIsUnchanged() {
 
 			Bundled:true,
 
-			Disable:&Library::Disable::Witness(),
+			Disable:&Rest::Disable::Witness(),
 
-			Configure:&Library::Configure::Witness(),
+			Configure:&Rest::Configure::Witness(),
 
 			Defines:&[],
 
-			Sequential:&Library::Sequential::Witness(),
+			Sequential:&Rest::Sequential::Witness(),
 
 			Services:&[],
 		},
@@ -305,7 +305,7 @@ fn BundledBarrelIsUnchanged() {
 /// A selected service decides, not the contract's module path.
 #[test]
 fn OnlyTheSelectedServiceIsSubstituted() {
-	let Contracts = Library::Substitute::Contract::Registry();
+	let Contracts = Rest::Substitute::Contract::Registry();
 
 	let Module = "vs/platform/ipc/electron-browser/mainProcessService.js";
 
@@ -319,13 +319,13 @@ fn OnlyTheSelectedServiceIsSubstituted() {
 
 			Bundled:false,
 
-			Disable:&Library::Disable::Witness(),
+			Disable:&Rest::Disable::Witness(),
 
-			Configure:&Library::Configure::Witness(),
+			Configure:&Rest::Configure::Witness(),
 
 			Defines:&[],
 
-			Sequential:&Library::Sequential::Witness(),
+			Sequential:&Rest::Sequential::Witness(),
 
 			Services:&["telemetryService"],
 		},
@@ -347,13 +347,13 @@ fn OnlyTheSelectedServiceIsSubstituted() {
 
 			Bundled:false,
 
-			Disable:&Library::Disable::Witness(),
+			Disable:&Rest::Disable::Witness(),
 
-			Configure:&Library::Configure::Witness(),
+			Configure:&Rest::Configure::Witness(),
 
 			Defines:&[],
 
-			Sequential:&Library::Sequential::Witness(),
+			Sequential:&Rest::Sequential::Witness(),
 
 			Services:&["mainProcessService"],
 		},

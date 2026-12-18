@@ -1,4 +1,4 @@
-//! # CLI::Dispatch::Server::Facts: the fact tables a server build derives
+//! # CLI::Dispatch::Server::Fact: the fact tables a server build derives
 //!
 //! ## What this is
 //!
@@ -24,7 +24,7 @@ use crate::CLI::Dispatch::FactTable;
 
 /// Scan the pinned source once and write the fact tables.
 pub fn Fn(Store:&str) {
-	match crate::Facts::Scan::Fn(&crate::Layout::Default::Fn()) {
+	match crate::Fact::Scan::Fn(&crate::Layout::Default::Fn()) {
 		Ok(Outcome) => {
 			// The earlier JSON projection named a file that no longer
 			// exists; remove the artefact so `Poll` does not verify a

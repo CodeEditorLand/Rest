@@ -3,15 +3,15 @@ name = "Rest"
 path = "Configuration/Source/Main.rs"
 
 [build-dependencies]
-Backplane = { workspace = true }
+Connective = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 toml = { workspace = true }
 
 [dependencies]
-FactoryMacro = { workspace = true }
+Lexeme = { workspace = true }
 
-Backplane = { workspace = true }
-Materia = { workspace = true }
+Connective = { workspace = true }
+Composite = { workspace = true }
 
 anyhow = { workspace = true }
 walkdir = { workspace = true }
@@ -28,7 +28,7 @@ serde_json = { workspace = true }
 
 Store = { workspace = true }
 bbtree = { workspace = true }
-REPL = { workspace = true, optional = true }
+Console = { workspace = true, optional = true }
 
 oxc_allocator = { workspace = true }
 oxc_parser = { workspace = true }
@@ -50,16 +50,16 @@ Common = { workspace = true }
 [dev-dependencies]
 tempfile = { workspace = true }
 
-Facts = { workspace = true }
+Fact = { workspace = true }
 
 [features]
 default = []
 # Internal development/research only; product builds never enable it.
-REPL = ["dep:REPL", "Store/REPL"]
+Console = ["dep:Console", "Store/Console"]
 
 [lib]
 crate-type = ["staticlib", "cdylib", "rlib"]
-name = "Library"
+name = "Rest"
 path = "Configuration/Source/Library.rs"
 
 [lints]
@@ -166,8 +166,8 @@ name = "Apply"
 path = "Test/Apply.rs"
 
 [[test]]
-name = "SurfaceFacts"
-path = "Test/SurfaceFacts.rs"
+name = "SurfaceFact"
+path = "Test/SurfaceFact.rs"
 
 [[test]]
 name = "Strip"
@@ -258,8 +258,8 @@ name = "Static"
 path = "Test/Static.rs"
 
 [[test]]
-name = "Facts"
-path = "Test/Facts.rs"
+name = "Fact"
+path = "Test/Fact.rs"
 
 [[test]]
 name = "Assembly"

@@ -78,8 +78,8 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 ) -> Result<(), Failure::Enum> {
 	let _ = tracing_subscriber::fmt::try_init();
 
-	#[cfg(feature = "REPL")]
-	let Telemetry_Start = REPL::Telemetry::Timestamp();
+	#[cfg(feature = "Console")]
+	let Telemetry_Start = Console::Telemetry::Timestamp();
 
 	// The wall clock for the whole call. A single `Time elapsed` varied 7x
 	// between runs of identical input, and the per-file sum cannot explain
@@ -109,7 +109,7 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 
 	let Walked = WalkStarted.elapsed();
 
-	#[cfg(feature = "REPL")]
+	#[cfg(feature = "Console")]
 	let FileCount = Files.len();
 
 	println!("Found {} files in {}", Files.len(), Roots.join(", "));
@@ -161,10 +161,10 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 
 		Parallel,
 
-		#[cfg(feature = "REPL")]
+		#[cfg(feature = "Console")]
 		FileCount,
 
-		#[cfg(feature = "REPL")]
+		#[cfg(feature = "Console")]
 		Telemetry_Start,
 	});
 

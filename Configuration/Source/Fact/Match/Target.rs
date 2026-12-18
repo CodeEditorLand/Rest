@@ -1,4 +1,4 @@
-//! # Facts::Match::Target: the call's type arguments and handler text
+//! # Fact::Match::Target: the call's type arguments and handler text
 //!
 //! ## What this is
 //!

@@ -1,4 +1,4 @@
-//! # Facts: what VSCode's source declares, derived by OXC
+//! # Fact: what VSCode's source declares, derived by OXC
 //!
 //! ## What this is
 //!

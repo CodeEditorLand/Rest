@@ -1,4 +1,4 @@
-//! # Facts::VscodeApi: `vscode.<namespace>.<member>` reads as surfaces
+//! # Fact::VscodeApi: `vscode.<namespace>.<member>` reads as surfaces
 //!
 //! ## What this is
 //!
@@ -63,7 +63,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 					let Mechanism = String::from("vscode-api");
 
-					let Line = crate::Facts::Match::Extract::Line_Of(
+					let Line = crate::Fact::Match::Extract::Line_Of(
 						self.Text,
 						It.span().start,
 					);

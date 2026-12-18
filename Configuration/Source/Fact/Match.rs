@@ -1,4 +1,4 @@
-//! # Facts::Match: one generic matcher over the declared fact kinds
+//! # Fact::Match: one generic matcher over the declared fact kinds
 //!
 //! ## What this is
 //!

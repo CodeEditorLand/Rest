@@ -163,7 +163,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 /// Read every extension directory under one root.
 fn Scan(Base:&Path) -> Vec<Found> {
-	let Entries = Backplane::Recover! {
+	let Entries = Connective::Recover! {
 		Result: std::fs::read_dir(Base),
 
 		Miss: return vec![],
@@ -186,12 +186,12 @@ fn Scan(Base:&Path) -> Vec<Found> {
 				_ => return None,
 			};
 
-			let Raw = Backplane::Recover! {
+			let Raw = Connective::Recover! {
 				Result: std::fs::read_to_string(Directory.join("package.json")),
 				Miss: return None,
 			};
 
-			let mut Manifest:Value = Backplane::Recover! {
+			let mut Manifest:Value = Connective::Recover! {
 				Result: serde_json::from_str(&Raw),
 				Miss: return None,
 			};

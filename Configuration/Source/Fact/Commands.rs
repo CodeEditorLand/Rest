@@ -1,4 +1,4 @@
-//! # Facts::Commands: the commands the source registers
+//! # Fact::Commands: the commands the source registers
 //!
 //! ## What this is
 //!

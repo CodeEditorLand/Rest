@@ -1,4 +1,4 @@
-//! # Facts::Contribution: extension manifest `contributes` entries as surfaces
+//! # Fact::Contribution: extension manifest `contributes` entries as surfaces
 //!
 //! ## What this is
 //!

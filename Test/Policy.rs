@@ -35,7 +35,7 @@
 	clippy::question_mark
 )]
 
-use Library::Policy;
+use Rest::Policy;
 
 #[test]
 fn EverySensitiveOperationIsRefused() {

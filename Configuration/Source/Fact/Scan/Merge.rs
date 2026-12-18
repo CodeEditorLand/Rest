@@ -1,4 +1,4 @@
-//! # Facts::Scan::Merge: the per-file results folded into one outcome
+//! # Fact::Scan::Merge: the per-file results folded into one outcome
 //!
 //! ## What this is
 //!

@@ -33,7 +33,7 @@
 	clippy::question_mark
 )]
 
-use Library::Strip;
+use Rest::Strip;
 
 #[test]
 fn SideEffectCssImportBecomesALoaderCall() {

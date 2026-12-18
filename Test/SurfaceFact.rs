@@ -1,4 +1,4 @@
-//! # Rest::Test::SurfaceFacts: the surface collectors over synthetic TS
+//! # Rest::Test::SurfaceFact: the surface collectors over synthetic TS
 //!
 //! ## What this is
 //!
@@ -52,7 +52,7 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 
 	let Enums = std::collections::HashMap::new();
 
-	let Ipc = crate::Facts::IpcRendererUse::From(
+	let Ipc = crate::Fact::IpcRendererUse::From(
 		Text,
 		&Parsed.program,
 		"fixture.ts",
@@ -67,7 +67,7 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 		Ipc.iter().map(|Each| &Each.Id).collect::<Vec<_>>()
 	);
 
-	let Call = crate::Facts::ChannelCall::From(
+	let Call = crate::Fact::ChannelCall::From(
 		Text,
 		&Parsed.program,
 		"fixture.ts",
@@ -82,7 +82,7 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 	);
 
 	let Api =
-		crate::Facts::VscodeApi::From(Text, &Parsed.program, "fixture.ts");
+		crate::Fact::VscodeApi::From(Text, &Parsed.program, "fixture.ts");
 
 	assert!(
 		Api.iter().any(|Each| {
@@ -92,10 +92,10 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 		Api.iter().map(|Each| &Each.Id).collect::<Vec<_>>()
 	);
 
-	let Hits = crate::Facts::Match::From_With(
+	let Hits = crate::Fact::Match::From_With(
 		Text,
 		&Parsed.program,
-		&crate::Facts::Kinds::Defaults(),
+		&crate::Fact::Kinds::Defaults(),
 		&Enums,
 	);
 
@@ -129,7 +129,7 @@ fn Contribution_Collector_Reads_Manifest_Contributions() {
 	)
 	.expect("manifest parses");
 
-	let Rows = crate::Facts::Contribution::From(
+	let Rows = crate::Fact::Contribution::From(
 		&Manifest,
 		"publisher.demo",
 		"extensions/demo/package.json",

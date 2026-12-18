@@ -31,7 +31,7 @@
 	clippy::question_mark
 )]
 
-use Library::Hoist;
+use Rest::Hoist;
 
 #[test]
 fn DeclarationMovesToTheFront() {

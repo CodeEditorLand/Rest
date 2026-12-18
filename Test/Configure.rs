@@ -33,7 +33,7 @@
 	clippy::question_mark
 )]
 
-use Library::Configure;
+use Rest::Configure;
 
 /// A registration shaped like `editorOptions.js`.
 const Source:&str = concat!(

@@ -1,4 +1,4 @@
-//! # Facts::Scan::Collect: one file, read once, every collector fed
+//! # Fact::Scan::Collect: one file, read once, every collector fed
 //!
 //! ## What this is
 //!
@@ -67,9 +67,9 @@ pub fn Fn(
 
 	Out.Scanned = 1;
 
-	let Side = crate::Facts::Services::Side_Of(Relative);
+	let Side = crate::Fact::Services::Side_Of(Relative);
 
-	let (Found, Names) = crate::Facts::Services::From(&Text, &Parsed.program);
+	let (Found, Names) = crate::Fact::Services::From(&Text, &Parsed.program);
 
 	for mut One in Found {
 		One.Module = Relative.to_string();
@@ -86,7 +86,7 @@ pub fn Fn(
 	}
 
 	for mut One in
-		crate::Facts::Channels::From_With(&Text, &Parsed.program, Enums)
+		crate::Fact::Channels::From_With(&Text, &Parsed.program, Enums)
 	{
 		One.Module = Relative.to_string();
 
@@ -97,7 +97,7 @@ pub fn Fn(
 		Out.Channels.push(One);
 	}
 
-	for mut One in crate::Facts::Schemas::From(&Text, &Parsed.program) {
+	for mut One in crate::Fact::Schemas::From(&Text, &Parsed.program) {
 		One.Id = format!("{}#{}", Relative, One.Name);
 
 		One.Module = Relative.to_string();
@@ -109,7 +109,7 @@ pub fn Fn(
 		Out.Schemas.push(One);
 	}
 
-	for mut One in crate::Facts::Proxies::From(&Text, &Parsed.program) {
+	for mut One in crate::Fact::Proxies::From(&Text, &Parsed.program) {
 		One.Module = Relative.to_string();
 
 		One.SourceSha256 = Some(SHA.clone());
@@ -119,7 +119,7 @@ pub fn Fn(
 		Out.Proxies.push(One);
 	}
 
-	for mut One in crate::Facts::Conditions::From(&Text, &Parsed.program) {
+	for mut One in crate::Fact::Conditions::From(&Text, &Parsed.program) {
 		One.Module = Relative.to_string();
 
 		One.SourceSha256 = Some(SHA.clone());
@@ -129,7 +129,7 @@ pub fn Fn(
 		Out.Conditions.push(One);
 	}
 
-	for mut One in crate::Facts::Commands::From(&Text, &Parsed.program) {
+	for mut One in crate::Fact::Commands::From(&Text, &Parsed.program) {
 		One.Module = Relative.to_string();
 
 		One.SourceSha256 = Some(SHA.clone());
@@ -142,7 +142,7 @@ pub fn Fn(
 	// Keybindings, extension points and menus are rows of `FactKind`,
 	// interpreted by the one generic matcher: no bespoke visitor per family.
 	for Hit in
-		crate::Facts::Match::From_With(&Text, &Parsed.program, Kinds, Enums)
+		crate::Fact::Match::From_With(&Text, &Parsed.program, Kinds, Enums)
 	{
 		*Out.Matched.entry(Hit.ID.clone()).or_insert(0) += 1;
 
@@ -287,39 +287,39 @@ pub fn Fn(
 		}
 	}
 
-	Out.Surfaces.extend(crate::Facts::IpcRendererUse::From(
+	Out.Surfaces.extend(crate::Fact::IpcRendererUse::From(
 		&Text,
 		&Parsed.program,
 		Relative,
 		Enums,
 	));
 
-	Out.Surfaces.extend(crate::Facts::ChannelCall::From(
+	Out.Surfaces.extend(crate::Fact::ChannelCall::From(
 		&Text,
 		&Parsed.program,
 		Relative,
 		Enums,
 	));
 
-	Out.Surfaces.extend(crate::Facts::VscodeApi::From(
+	Out.Surfaces.extend(crate::Fact::VscodeApi::From(
 		&Text,
 		&Parsed.program,
 		Relative,
 	));
 
-	for mut One in crate::Facts::StateFamilies::From(&Text, &Parsed.program) {
+	for mut One in crate::Fact::StateFamilies::From(&Text, &Parsed.program) {
 		One.Module = Relative.to_string();
 
 		Out.StateFamilies.push(One);
 	}
 
-	for mut One in crate::Facts::Events::From(&Text, &Parsed.program) {
+	for mut One in crate::Fact::Events::From(&Text, &Parsed.program) {
 		One.Module = Relative.to_string();
 
 		Out.Events.push(One);
 	}
 
-	Out.Mined.extend(crate::Facts::Mine::From(&Text, &Parsed.program));
+	Out.Mined.extend(crate::Fact::Mine::From(&Text, &Parsed.program));
 
 	Out
 }

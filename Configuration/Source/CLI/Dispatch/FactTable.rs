@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! The two write sets one `Facts::Scan::Outcome` feeds: `Product` (the nine
+//! The two write sets one `Fact::Scan::Outcome` feeds: `Product` (the nine
 //! tables the server build owns: services, channels, commands, keybindings,
 //! state families, events, conditions, proxies, schemas) and `Mine` (the five
 //! the `facts` verb owns: state families, events, keybindings, extension
@@ -28,7 +28,7 @@ use super::Record;
 /// Write the tables the server product owns (services, consumers, channels,
 /// commands, keybindings, state families, events, conditions, proxies,
 /// schemas).
-pub fn Product(Store:&str, Outcome:&crate::Facts::Scan::Outcome) {
+pub fn Product(Store:&str, Outcome:&crate::Fact::Scan::Outcome) {
 	let Path = std::path::Path::new(Store);
 
 	let Scanned = Outcome.Scanned;
@@ -239,7 +239,7 @@ pub fn Product(Store:&str, Outcome:&crate::Facts::Scan::Outcome) {
 }
 
 /// Write the five mined tables the `facts` verb owns.
-pub fn Mine(Store:&str, Outcome:&crate::Facts::Scan::Outcome) {
+pub fn Mine(Store:&str, Outcome:&crate::Fact::Scan::Outcome) {
 	let Path = std::path::Path::new(Store);
 
 	let Scanned = Outcome.Scanned;

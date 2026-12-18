@@ -26,7 +26,7 @@
 
 use std::path::{Path, PathBuf};
 
-use Library::{
+use Rest::{
 	Artifact::Server::Candidate::Excluded,
 	Extension::Catalog,
 	Layout,
@@ -64,7 +64,7 @@ fn Every_Main_Entry_Has_A_Source_Root() {
 
 		let Directory = Root.join(&Row.Directory);
 
-		let Some((Source, _)) = Library::Extension::Roots(&Directory, Entry)
+		let Some((Source, _)) = Rest::Extension::Roots(&Directory, Entry)
 		else {
 			// A `dist/` bundle is not a per-file compile.
 			continue;
@@ -93,26 +93,26 @@ fn Enablement_Rewrite_Is_Idempotent() {
 	              false) {\n		return 1;\n	}\n	remove(key, scope, external = \
 	              false) {\n		return 2;\n	}\n}\n";
 
-	let First = Library::Rewrite::Programs::Fn(
+	let First = Rest::Rewrite::Programs::Fn(
 		Source,
-		Library::Rewrite::Programs::Enablement_Marker,
-		Library::Rewrite::Programs::Enablement(),
+		Rest::Rewrite::Programs::Enablement_Marker,
+		Rest::Rewrite::Programs::Enablement(),
 	);
 
 	let Text = match First {
-		Library::Rewrite::Programs::Outcome::Rewritten(Each) => Each,
+		Rest::Rewrite::Programs::Outcome::Rewritten(Each) => Each,
 
 		_ => panic!("expected the rewrite to apply"),
 	};
 
 	assert_eq!(Text.matches("extensions:setDisabled").count(), 2);
 
-	match Library::Rewrite::Programs::Fn(
+	match Rest::Rewrite::Programs::Fn(
 		&Text,
-		Library::Rewrite::Programs::Enablement_Marker,
-		Library::Rewrite::Programs::Enablement(),
+		Rest::Rewrite::Programs::Enablement_Marker,
+		Rest::Rewrite::Programs::Enablement(),
 	) {
-		Library::Rewrite::Programs::Outcome::AlreadyPresent => {},
+		Rest::Rewrite::Programs::Outcome::AlreadyPresent => {},
 
 		_ => panic!("expected the second run to be already present"),
 	}

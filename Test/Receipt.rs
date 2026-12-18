@@ -31,7 +31,7 @@
 	clippy::question_mark
 )]
 
-use Library::Receipt;
+use Rest::Receipt;
 
 #[test]
 fn TheRealisedTextIsSatisfied() {

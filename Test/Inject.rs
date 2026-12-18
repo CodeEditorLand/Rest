@@ -33,7 +33,7 @@
 	clippy::question_mark
 )]
 
-use Library::Inject;
+use Rest::Inject;
 
 /// A payload with no free variables.
 const Payload:&str = "() => { document.body.style.paddingTop = '28px'; }";

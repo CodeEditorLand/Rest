@@ -1,4 +1,4 @@
-//! # Facts::Scan: one OXC pass over the upstream source for every fact
+//! # Fact::Scan: one OXC pass over the upstream source for every fact
 //!
 //! ## What this is
 //!
@@ -75,7 +75,7 @@ pub struct Outcome {
 /// Derive all facts from one walk of the upstream source with the declared
 /// fact kinds.
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
-	With(Paths, &crate::Facts::Kinds::Defaults())
+	With(Paths, &crate::Fact::Kinds::Defaults())
 }
 
 /// Derive all facts from one walk with the given fact kinds: the declared
@@ -97,7 +97,7 @@ pub fn With(
 	// The enum table (`Enum.Member -> value`) is a cheap pre-pass: only files
 	// whose text mentions `enum ` are parsed, and every per-file collector
 	// sees the same table, so a cross-file enum member channel id resolves.
-	let Enums = crate::Facts::Enums::Scan(&Paths);
+	let Enums = crate::Fact::Enums::Scan(&Paths);
 
 	let Parts:Vec<Partial::Struct> = Paths
 		.par_iter()

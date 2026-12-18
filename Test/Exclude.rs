@@ -34,7 +34,7 @@
 	clippy::question_mark
 )]
 
-use Library::Exclude;
+use Rest::Exclude;
 
 #[test]
 fn FifteenFamilies() {

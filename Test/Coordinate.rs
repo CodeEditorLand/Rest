@@ -33,7 +33,7 @@
 	clippy::question_mark
 )]
 
-use Library::Coordinate;
+use Rest::Coordinate;
 
 #[test]
 fn AsciiIsTheSameNumber() {

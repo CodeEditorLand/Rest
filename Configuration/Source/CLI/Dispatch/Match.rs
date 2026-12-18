@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Dispatches one already-parsed surface to the verb that owns it: each verb
-//! has one module (`Reach`, `Facts`, `Model`, `Server`, `Artifact`,
+//! has one module (`Reach`, `Fact`, `Model`, `Server`, `Artifact`,
 //! `Compile`, `Watch`), and this file owns only the branch.
 //!
 //! ## Why it exists
@@ -24,7 +24,7 @@
 use clap::ArgMatches;
 
 use crate::CLI::{Entry, Parallel, Sequential};
-use super::{Artifact, Compile, Explore, Facts, Model, Reach, Server, Watch};
+use super::{Artifact, Compile, Explore, Fact, Model, Reach, Server, Watch};
 
 /// Dispatch one already-parsed command surface.
 pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
@@ -41,7 +41,7 @@ pub async fn Fn(Matches:ArgMatches) -> anyhow::Result<()> {
 	}
 
 	if Matches.subcommand_matches("facts").is_some() {
-		return Facts::Fn();
+		return Fact::Fn();
 	}
 
 	if Matches.subcommand_matches("model").is_some() {

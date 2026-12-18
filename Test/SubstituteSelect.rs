@@ -35,7 +35,7 @@
 	clippy::question_mark
 )]
 
-use Library::Substitute;
+use Rest::Substitute;
 
 /// The two contracts already declared.
 fn Contracts() -> Vec<Substitute::Type::Substitution> {

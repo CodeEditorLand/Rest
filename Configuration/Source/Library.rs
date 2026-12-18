@@ -90,7 +90,7 @@ pub mod Disable;
 
 pub mod Exclude;
 
-pub mod Facts;
+pub mod Fact;
 
 pub mod Flavor;
 

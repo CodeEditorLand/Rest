@@ -90,7 +90,7 @@ fn GeneratesExtHostTypesWithoutTheTransform() {
 /// indicts the transformer.
 #[test]
 fn GeneratesExtHostTypesWithTheTransform() {
-	use Library::Configuration;
+	use Rest::Configuration;
 
 	let Path = Upstream().join("vs/workbench/api/common/extHostTypes.ts");
 
@@ -114,7 +114,7 @@ fn GeneratesExtHostTypesWithTheTransform() {
 
 	let Transform = Configuration::Transform::Struct::Fn(&Config);
 
-	Library::Compiler::Transform::Fn(
+	Rest::Compiler::Transform::Fn(
 		&Allocator,
 		&mut Parsed.program,
 		"extHostTypes.ts",

@@ -24,7 +24,7 @@ pub mod Artifact;
 
 pub mod Compile;
 
-pub mod Facts;
+pub mod Fact;
 
 pub mod FactTable;
 

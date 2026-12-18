@@ -33,7 +33,7 @@
 	clippy::question_mark
 )]
 
-use Library::Identity;
+use Rest::Identity;
 
 #[test]
 fn MintingIsDeterministic() {

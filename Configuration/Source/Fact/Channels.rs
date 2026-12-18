@@ -1,4 +1,4 @@
-//! # Facts::Channels: the IPC channels VSCode registers, read from its source
+//! # Fact::Channels: the IPC channels VSCode registers, read from its source
 //!
 //! ## What this is
 //!
@@ -22,8 +22,8 @@
 //! - A `registerChannel` call whose first argument is not a string literal: not
 //!   a declared channel id.
 //!
-//! The pattern is the `Channels` row in `crate::Facts::Kinds::Defaults()`; the
-//! generic `Facts::Match` matcher does the walk, this module maps its hits to
+//! The pattern is the `Channels` row in `crate::Fact::Kinds::Defaults()`; the
+//! generic `Fact::Match` matcher does the walk, this module maps its hits to
 //! `Store::Channel` rows.
 
 /// Resolve a bare identifier handler (`encryptionChannel`) to its `const` or
@@ -109,9 +109,9 @@ pub fn From_With<'a>(
 
 	Enums:&std::collections::HashMap<String, String>,
 ) -> Vec<Store::Channel::Type> {
-	let Kinds = crate::Facts::Kinds::Defaults();
+	let Kinds = crate::Fact::Kinds::Defaults();
 
-	crate::Facts::Match::From_With(Text, Program, &Kinds, Enums)
+	crate::Fact::Match::From_With(Text, Program, &Kinds, Enums)
 		.into_iter()
 		.filter(|Hit| Hit.ID == "Channels")
 		.map(|Hit| {
@@ -122,7 +122,7 @@ pub fn From_With<'a>(
 			));
 
 			let Service = match Hit.Service.is_empty() {
-				true => crate::Facts::Match::Target::First_Service(&Target),
+				true => crate::Fact::Match::Target::First_Service(&Target),
 
 				false => Hit.Service,
 			};

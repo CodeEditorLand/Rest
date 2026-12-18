@@ -35,7 +35,7 @@
 
 use std::{collections::BTreeSet, path::PathBuf};
 
-use Library::Prerequisite::ExtensionPoint;
+use Rest::Prerequisite::ExtensionPoint;
 
 /// The vendored upstream repository this crate compiles.
 fn Upstream() -> PathBuf {

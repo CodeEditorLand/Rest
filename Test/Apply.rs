@@ -36,7 +36,7 @@
 
 use std::path::{Path, PathBuf};
 
-use Library::{Apply, Substitute};
+use Rest::{Apply, Substitute};
 
 /// A directory this test owns, empty on entry.
 fn Root(Name:&str) -> PathBuf {

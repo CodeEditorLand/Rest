@@ -1,4 +1,4 @@
-//! # Facts::ChannelCall: `channel.call(method, arg)` sites as surfaces
+//! # Fact::ChannelCall: `channel.call(method, arg)` sites as surfaces
 //!
 //! ## What this is
 //!
@@ -71,7 +71,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 				if let Some(Receiver) = Receiver {
 					if Channel_Shaped(Receiver) {
 						if let Some((Key, Start)) =
-							crate::Facts::Match::Extract::Key_Of(
+							crate::Fact::Match::Extract::Key_Of(
 								self.Text, It, "0", "Const", self.Enums,
 							) {
 							if !Key.is_empty() {
@@ -80,7 +80,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 								let Mechanism = String::from("channel-call");
 
 								let Line =
-									crate::Facts::Match::Extract::Line_Of(
+									crate::Fact::Match::Extract::Line_Of(
 										self.Text, Start,
 									);
 

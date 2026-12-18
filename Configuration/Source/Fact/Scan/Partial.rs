@@ -1,4 +1,4 @@
-//! # Facts::Scan::Partial: what one file contributed to the pass
+//! # Fact::Scan::Partial: what one file contributed to the pass
 //!
 //! ## What this is
 //!
@@ -46,7 +46,7 @@ pub struct Struct {
 
 	pub Surfaces:Vec<Store::Surface::Type>,
 
-	pub Mined:Vec<crate::Facts::Mine::Hit>,
+	pub Mined:Vec<crate::Fact::Mine::Hit>,
 
 	pub Matched:bbtree::unsync::BBTreeMap<String, usize>,
 

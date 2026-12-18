@@ -36,7 +36,7 @@
 
 use std::time::Duration;
 
-use Library::{
+use Rest::{
 	CLI::{Command, Dispatch},
 	Compiler,
 	Configuration,

@@ -1,4 +1,4 @@
-//! # Facts::Match::Extract: the key, its line and its object properties
+//! # Fact::Match::Extract: the key, its line and its object properties
 //!
 //! ## What this is
 //!

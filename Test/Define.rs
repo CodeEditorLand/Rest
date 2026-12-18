@@ -32,7 +32,7 @@
 	clippy::question_mark
 )]
 
-use Library::Define;
+use Rest::Define;
 
 fn Rule() -> Define::Rule {
 	Define::Rule {

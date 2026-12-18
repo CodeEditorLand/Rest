@@ -1,4 +1,4 @@
-//! # Facts::StateFamilies: the VSCode state enums, as families
+//! # Fact::StateFamilies: the VSCode state enums, as families
 //!
 //! ## What this is
 //!

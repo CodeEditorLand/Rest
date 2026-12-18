@@ -39,7 +39,7 @@
 	clippy::question_mark
 )]
 
-use Library::Substitute;
+use Rest::Substitute;
 
 /// The Electron IPC contract as declared.
 fn Electron() -> Substitute::Type::Substitution {
@@ -413,9 +413,9 @@ fn ContractsAreCheckedAgainstThePinnedSource() {
 	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Dependency/Microsoft/Dependency/Editor");
 
-	let Verdict = Library::Substitute::Contract::Witness(&Root);
+	let Verdict = Rest::Substitute::Contract::Witness(&Root);
 
-	assert_eq!(Verdict.len(), Library::Substitute::Contract::Registry().len());
+	assert_eq!(Verdict.len(), Rest::Substitute::Contract::Registry().len());
 
 	let Update:Vec<&(String, bool)> = Verdict
 		.iter()
@@ -475,7 +475,7 @@ fn ExportSurfaceStillMaterialises() {
 /// Selection is by service token, so a moved module keeps its contract.
 #[test]
 fn ContractsAreSelectableByServiceToken() {
-	let Search = Library::Substitute::Contract::ForService("searchService");
+	let Search = Rest::Substitute::Contract::ForService("searchService");
 
 	assert_eq!(Search.len(), 2, "desktop and browser both realise the token");
 
@@ -489,7 +489,7 @@ fn ContractsAreSelectableByServiceToken() {
 			.any(|Each| Each.Surface == Substitute::Type::Surface::Export)
 	);
 
-	assert!(Library::Substitute::Contract::ForService("nothing").is_empty());
+	assert!(Rest::Substitute::Contract::ForService("nothing").is_empty());
 }
 
 /// Every contract names the service it is about.

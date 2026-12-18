@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! The one place the compile's numbers are rendered: total processed,
-//! successful, failed, the elapsed times per phase, and - under the `REPL`
+//! successful, failed, the elapsed times per phase, and - under the `Console`
 //! feature - the `rest.compile` span and log entry.
 //!
 //! ## Why it exists
@@ -46,11 +46,11 @@ pub struct Struct {
 	pub Parallel:bool,
 
 	/// Files the walk found.
-	#[cfg(feature = "REPL")]
+	#[cfg(feature = "Console")]
 	pub FileCount:usize,
 
 	/// When the run started, for the telemetry span.
-	#[cfg(feature = "REPL")]
+	#[cfg(feature = "Console")]
 	pub Telemetry_Start:u64,
 }
 
@@ -81,7 +81,7 @@ pub fn Fn(Each:&Struct) {
 
 	println!("Wall: {:?}\n", Each.Started.elapsed());
 
-	#[cfg(feature = "REPL")]
+	#[cfg(feature = "Console")]
 	{
 		let FailedCount = Each.Failed;
 
@@ -103,11 +103,11 @@ pub fn Fn(Each:&Struct) {
 			None => format!("rest.compile {} files, 0 failed", Each.FileCount),
 		};
 
-		REPL::Telemetry::Span(
+		Console::Telemetry::Span(
 			"rest.compile",
 			"rest",
 			Each.Telemetry_Start,
-			REPL::Telemetry::Timestamp(),
+			Console::Telemetry::Timestamp(),
 			&[
 				("rest.files", FilesAttr.as_str()),
 				("rest.failed", FailedAttr.as_str()),
@@ -123,7 +123,7 @@ pub fn Fn(Each:&Struct) {
 			ErrorText.as_deref(),
 		);
 
-		REPL::Telemetry::Log(
+		Console::Telemetry::Log(
 			&Summary,
 			"rest",
 			match FailedCount {

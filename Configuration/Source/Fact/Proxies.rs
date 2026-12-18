@@ -1,4 +1,4 @@
-//! # Facts::Proxies: the extension-host RPC proxies VSCode declares
+//! # Fact::Proxies: the extension-host RPC proxies VSCode declares
 //!
 //! ## What this is
 //!
@@ -19,8 +19,8 @@
 //!   at.
 //! - A proxy without a string-literal name: not a declared proxy id.
 //!
-//! The pattern is the `Proxies` row in `crate::Facts::Kinds::Defaults()`; the
-//! generic `Facts::Match` matcher does the walk and the type-argument text.
+//! The pattern is the `Proxies` row in `crate::Fact::Kinds::Defaults()`; the
+//! generic `Fact::Match` matcher does the walk and the type-argument text.
 
 /// Collect the proxy identifiers from one parsed program.
 pub fn From<'a>(
@@ -28,9 +28,9 @@ pub fn From<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Proxy::Type> {
-	let Kinds = crate::Facts::Kinds::Defaults();
+	let Kinds = crate::Fact::Kinds::Defaults();
 
-	crate::Facts::Match::From(Text, Program, &Kinds)
+	crate::Fact::Match::From(Text, Program, &Kinds)
 		.into_iter()
 		.filter(|Hit| Hit.ID == "Proxies")
 		.map(|Hit| {

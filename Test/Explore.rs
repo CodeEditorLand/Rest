@@ -30,7 +30,7 @@
 	clippy::single_match
 )]
 
-use Library::Reach::Explore;
+use Rest::Reach::Explore;
 
 #[test]
 fn the_generated_match_arms_classify_builtins_contexts_and_topics() {
@@ -74,7 +74,7 @@ fn the_generated_match_arms_classify_builtins_contexts_and_topics() {
 
 #[test]
 fn the_exploration_runs_over_the_default_layout() {
-	let Layout = Library::Layout::Default::Fn();
+	let Layout = Rest::Layout::Default::Fn();
 
 	Explore::Fn(&Layout, &["vs/workbench/workbench.web.main.js"])
 		.expect("the exploration runs over the pinned source");
@@ -82,9 +82,9 @@ fn the_exploration_runs_over_the_default_layout() {
 
 #[test]
 fn the_committed_explore_projection_is_current() {
-	let Layout = Library::Layout::Default::Fn();
+	let Layout = Rest::Layout::Default::Fn();
 
-	let Entries = Library::Server::Product()
+	let Entries = Rest::Server::Product()
 		.Entries()
 		.expect("the product declares an entry set");
 

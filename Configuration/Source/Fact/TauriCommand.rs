@@ -1,4 +1,4 @@
-//! # Facts::TauriCommand: `#[tauri::command]` functions as Tauri surfaces
+//! # Fact::TauriCommand: `#[tauri::command]` functions as Tauri surfaces
 //!
 //! ## What this is
 //!

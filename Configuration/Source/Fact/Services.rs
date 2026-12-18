@@ -1,4 +1,4 @@
-//! # Facts::Services: the service identifiers VSCode declares, read from its source
+//! # Fact::Services: the service identifiers VSCode declares, read from its source
 //!
 //! ## What this is
 //!
@@ -28,8 +28,8 @@
 //! - A `createDecorator` call whose first argument is not a string literal: not
 //!   a declared service id.
 //!
-//! The pattern is the `Services` row in `Facts::Kinds::Defaults()`; the generic
-//! `Facts::Match` matcher does the walk, this module maps its hits and collects
+//! The pattern is the `Services` row in `Fact::Kinds::Defaults()`; the generic
+//! `Fact::Match` matcher does the walk, this module maps its hits and collects
 //! the referenced identifier names (the dependents measure).
 
 use std::collections::HashSet;
@@ -48,9 +48,9 @@ pub fn From<'a>(
 
 	Names.visit_program(Program);
 
-	let Kinds = crate::Facts::Kinds::Defaults();
+	let Kinds = crate::Fact::Kinds::Defaults();
 
-	let Services = crate::Facts::Match::From(Text, Program, &Kinds)
+	let Services = crate::Fact::Match::From(Text, Program, &Kinds)
 		.into_iter()
 		.filter(|Hit| Hit.ID == "Services")
 		.map(|Hit| {

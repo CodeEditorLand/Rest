@@ -33,7 +33,7 @@
 	clippy::question_mark
 )]
 
-use Library::StaticBlock;
+use Rest::StaticBlock;
 
 #[test]
 fn ClassNameBecomesThisInTheBlock() {

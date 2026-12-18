@@ -1,4 +1,4 @@
-//! # Facts::Scan::File: the candidate files one pass reads
+//! # Fact::Scan::File: the candidate files one pass reads
 //!
 //! ## What this is
 //!

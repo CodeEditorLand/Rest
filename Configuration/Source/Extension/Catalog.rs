@@ -121,7 +121,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 
 		let Id = format!("{}.{}", Publisher, ExtensionName);
 
-		Surfaces.extend(crate::Facts::Contribution::From(
+		Surfaces.extend(crate::Fact::Contribution::From(
 			&Parsed,
 			&Id,
 			&format!("extensions/{Name}/package.json"),

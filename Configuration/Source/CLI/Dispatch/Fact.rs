@@ -1,4 +1,4 @@
-//! # CLI::Dispatch::Facts: the `facts` verb
+//! # CLI::Dispatch::Fact: the `facts` verb
 //!
 //! ## What this is
 //!
@@ -30,7 +30,7 @@ use super::{FactTable, Record};
 pub fn Fn() -> anyhow::Result<()> {
 	let Store = super::Store::Path();
 
-	let mut Kinds = crate::Facts::Kinds::Defaults();
+	let mut Kinds = crate::Fact::Kinds::Defaults();
 
 	for Row in
 		R!(Store::FactKind::Read(std::path::Path::new(&Store)) |> Default)
@@ -41,7 +41,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	}
 
 	let Outcome =
-		crate::Facts::Scan::With(&crate::Layout::Default::Fn(), &Kinds)?;
+		crate::Fact::Scan::With(&crate::Layout::Default::Fn(), &Kinds)?;
 
 	let Matched = Outcome
 		.Matched

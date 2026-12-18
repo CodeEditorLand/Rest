@@ -1,8 +1,8 @@
-//! # Facts::Kinds: the fact families declared as patterns over the source AST
+//! # Fact::Kinds: the fact families declared as patterns over the source AST
 //!
 //! ## What this is
 //!
-//! `Store::FactKind` rows: the source patterns the generic `Facts::Match`
+//! `Store::FactKind` rows: the source patterns the generic `Fact::Match`
 //! matcher interprets (node kind, callee or member name, argument position or
 //! `index.property`, the callee form). The declarations live here, in the
 //! Element that holds OXC and reads the source; the store keeps the record and

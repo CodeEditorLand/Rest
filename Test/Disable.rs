@@ -33,7 +33,7 @@
 	clippy::question_mark
 )]
 
-use Library::Disable;
+use Rest::Disable;
 
 /// The witness selections, as the migration compares against.
 fn Witness() -> Vec<Disable::Selection> { Disable::Witness() }

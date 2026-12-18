@@ -1,4 +1,4 @@
-//! # Facts::Events: the `onDid*` members of the upstream source
+//! # Fact::Events: the `onDid*` members of the upstream source
 //!
 //! ## What this is
 //!

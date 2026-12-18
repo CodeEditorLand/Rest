@@ -31,7 +31,7 @@
 	clippy::question_mark
 )]
 
-use Library::Insert;
+use Rest::Insert;
 
 #[test]
 fn PayloadFollowsTheAnchor() {

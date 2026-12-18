@@ -37,7 +37,7 @@
 
 use std::collections::BTreeSet;
 
-use Library::Plan;
+use Rest::Plan;
 
 /// A pass with one resource read and one written.
 fn Pass(

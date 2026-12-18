@@ -34,7 +34,7 @@
 	clippy::question_mark
 )]
 
-use Library::Patch;
+use Rest::Patch;
 
 /// A replacement edit.
 fn Replace(

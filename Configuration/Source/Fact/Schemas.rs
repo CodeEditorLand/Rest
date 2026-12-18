@@ -1,4 +1,4 @@
-//! # Facts::Schemas: the declarations VSCode's source makes, as typed contracts
+//! # Fact::Schemas: the declarations VSCode's source makes, as typed contracts
 //!
 //! ## What this is
 //!

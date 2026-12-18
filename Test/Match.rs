@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! Pins `Facts::Match` against the hand-written `Commands` collector on parsed
+//! Pins `Fact::Match` against the hand-written `Commands` collector on parsed
 //! TypeScript fixtures, so the generic matcher and the specific collector
 //! agree.
 //!
@@ -25,7 +25,7 @@
 #[path = "../Configuration/Source/Template.rs"]
 mod Template;
 
-use Library::Facts::{Commands, Match};
+use Rest::Fact::{Commands, Match};
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
@@ -40,7 +40,7 @@ fn generic_matcher_agrees_with_the_commands_collector() {
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
-	let Kinds = Library::Facts::Kinds::Defaults();
+	let Kinds = Rest::Fact::Kinds::Defaults();
 
 	let Hits = Match::From(Source, &Parsed.program, &Kinds);
 
@@ -72,7 +72,7 @@ fn channels_collector_is_the_generic_matcher() {
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
-	let Rows = Library::Facts::Channels::From(Source, &Parsed.program);
+	let Rows = Rest::Fact::Channels::From(Source, &Parsed.program);
 
 	assert_eq!(Rows.len(), 1, "one channel row");
 
@@ -97,7 +97,7 @@ fn channels_collector_resolves_a_handler_identifier_to_its_initializer() {
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
-	let Rows = Library::Facts::Channels::From(Source, &Parsed.program);
+	let Rows = Rest::Fact::Channels::From(Source, &Parsed.program);
 
 	assert_eq!(Rows.len(), 1, "one channel row");
 
@@ -127,7 +127,7 @@ fn channels_collector_resolves_a_file_local_const_channel_id() {
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
-	let Rows = Library::Facts::Channels::From(Source, &Parsed.program);
+	let Rows = Rest::Fact::Channels::From(Source, &Parsed.program);
 
 	assert_eq!(Rows.len(), 1, "one channel row");
 
@@ -149,7 +149,7 @@ fn channels_collector_resolves_a_local_object_const_channel_id() {
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
-	let Rows = Library::Facts::Channels::From(Source, &Parsed.program);
+	let Rows = Rest::Fact::Channels::From(Source, &Parsed.program);
 
 	assert_eq!(Rows.len(), 1, "one channel row");
 
@@ -170,7 +170,7 @@ fn enum_collector_reads_string_valued_const_enum_members() {
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
-	let Pairs = Library::Facts::Enums::From(&Parsed.program);
+	let Pairs = Rest::Fact::Enums::From(&Parsed.program);
 
 	assert_eq!(
 		Pairs,
@@ -208,7 +208,7 @@ fn channels_collector_resolves_an_enum_member_channel_id_through_the_table() {
 	);
 
 	let Rows =
-		Library::Facts::Channels::From_With(Source, &Parsed.program, &Enums);
+		Rest::Fact::Channels::From_With(Source, &Parsed.program, &Enums);
 
 	assert_eq!(Rows.len(), 1, "one channel row");
 
@@ -229,7 +229,7 @@ fn proxies_collector_is_the_generic_matcher() {
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
-	let Rows = Library::Facts::Proxies::From(Source, &Parsed.program);
+	let Rows = Rest::Fact::Proxies::From(Source, &Parsed.program);
 
 	assert_eq!(Rows.len(), 1, "one proxy row");
 
@@ -249,7 +249,7 @@ fn extension_points_collector_is_the_generic_matcher() {
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
-	let Kinds = Library::Facts::Kinds::Defaults();
+	let Kinds = Rest::Fact::Kinds::Defaults();
 
 	let Hits:Vec<_> = Match::From(Source, &Parsed.program, &Kinds)
 		.into_iter()
@@ -273,7 +273,7 @@ fn menus_collector_is_the_generic_matcher() {
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
-	let Kinds = Library::Facts::Kinds::Defaults();
+	let Kinds = Rest::Fact::Kinds::Defaults();
 
 	let Hits:Vec<_> = Match::From(Source, &Parsed.program, &Kinds)
 		.into_iter()
@@ -311,7 +311,7 @@ fn keybindings_collector_is_the_generic_matcher() {
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
-	let Kinds = Library::Facts::Kinds::Defaults();
+	let Kinds = Rest::Fact::Kinds::Defaults();
 
 	let Hits:Vec<_> = Match::From(Source, &Parsed.program, &Kinds)
 		.into_iter()
@@ -343,7 +343,7 @@ fn services_collector_is_the_generic_matcher() {
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
-	let (Rows, Names) = Library::Facts::Services::From(Source, &Parsed.program);
+	let (Rows, Names) = Rest::Fact::Services::From(Source, &Parsed.program);
 
 	assert_eq!(Rows.len(), 1, "one service row");
 
@@ -356,7 +356,7 @@ fn services_collector_is_the_generic_matcher() {
 
 #[test]
 fn the_matcher_survives_odd_inputs() {
-	let Kinds = Library::Facts::Kinds::Defaults();
+	let Kinds = Rest::Fact::Kinds::Defaults();
 
 	let Snippets = [
 		"registerCommand();",
@@ -445,7 +445,7 @@ fn the_miner_keeps_only_declaration_shapes() {
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
-	let Hits = Library::Facts::Mine::From(Source, &Parsed.program);
+	let Hits = Rest::Fact::Mine::From(Source, &Parsed.program);
 
 	let Mut:Vec<&str> = Hits.iter().map(|Each| Each.Motif.as_str()).collect();
 

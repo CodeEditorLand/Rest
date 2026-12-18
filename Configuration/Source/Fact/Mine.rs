@@ -1,4 +1,4 @@
-//! # Facts::Mine: unclaimed AST motifs, counted in the same single pass
+//! # Fact::Mine: unclaimed AST motifs, counted in the same single pass
 //!
 //! ## What this is
 //!

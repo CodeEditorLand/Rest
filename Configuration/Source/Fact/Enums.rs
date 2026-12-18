@@ -1,4 +1,4 @@
-//! # Facts::Enums: the string-valued enum members the source declares
+//! # Fact::Enums: the string-valued enum members the source declares
 //!
 //! ## What this is
 //!
