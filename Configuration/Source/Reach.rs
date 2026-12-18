@@ -436,11 +436,11 @@ pub mod Explore {
 
 	/// The top entries of a count map, as `key=value` joined by spaces.
 	fn Top(Map:&BTreeMap<String, usize>, Limit:usize) -> String {
-		let mut Items:Vec<(&String, &usize)> = Map.iter().collect();
+		let mut Item:Vec<(&String, &usize)> = Map.iter().collect();
 
-		Items.sort_by(|A, B| B.1.cmp(A.1).then(A.0.cmp(B.0)));
+		Item.sort_by(|A, B| B.1.cmp(A.1).then(A.0.cmp(B.0)));
 
-		Items
+		Item
 			.into_iter()
 			.take(Limit)
 			.map(|(Key, Value)| format!("{Key}={Value}"))
