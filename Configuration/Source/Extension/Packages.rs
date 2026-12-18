@@ -27,9 +27,10 @@ use crate::Layout;
 
 /// Place every runtime package the shipped built-ins depend on.
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
-	// The store path is the build's declared one (`CLI::Dispatch::Store::Path`);
-	// a failed read is an error, never an empty row list. Only an absent store
-	// file falls back to the live derivation below.
+	// The store path is the build's declared one
+	// (`CLI::Dispatch::Store::Path`); a failed read is an error, never an empty
+	// row list. Only an absent store file falls back to the live derivation
+	// below.
 	let StorePath = crate::CLI::Dispatch::Store::Path();
 
 	let mut Rows = if Path::new(&StorePath).is_file() {

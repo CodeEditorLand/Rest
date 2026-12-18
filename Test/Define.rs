@@ -197,10 +197,8 @@ fn RulesReadsProductFreezesAndFoldsAMemberRead() {
 
 	assert_eq!(Rules.len(), 3);
 
-	let Member = Rules
-		.iter()
-		.find(|Each| Each.Object.is_empty())
-		.expect("member rule");
+	let Member =
+		Rules.iter().find(|Each| Each.Object.is_empty()).expect("member rule");
 
 	assert_eq!(Member.Export, "default");
 
@@ -243,7 +241,8 @@ fn RulesReadsProductFreezesAndFoldsAMemberRead() {
 
 #[test]
 fn AnObjectShorthandBecomesAKeyedProperty() {
-	let Text = "import { isWeb, isMobile } from \"./platform.js\";\nconst Flags = { isWeb, isMobile };\n";
+	let Text = "import { isWeb, isMobile } from \"./platform.js\";\nconst \
+	            Flags = { isWeb, isMobile };\n";
 
 	let Rules = [
 		Define::Rule {
@@ -270,9 +269,10 @@ fn AnObjectShorthandBecomesAKeyedProperty() {
 		},
 	];
 
-	let Out = Define::Fn(Text, "vs/sessions/browser/workbenchFactory.js", &Rules)
-		.expect("parses")
-		.expect("the rules own the module");
+	let Out =
+		Define::Fn(Text, "vs/sessions/browser/workbenchFactory.js", &Rules)
+			.expect("parses")
+			.expect("the rules own the module");
 
 	assert!(Out.contains("{ isWeb: false, isMobile: false }"), "{Out}");
 
@@ -281,7 +281,8 @@ fn AnObjectShorthandBecomesAKeyedProperty() {
 
 #[test]
 fn AFalseIfWithoutElseBecomesAnEmptyStatement() {
-	let Text = "import { isWeb } from \"./platform.js\";\nif (a) { A(); } else if (isWeb) { B(); }\n";
+	let Text = "import { isWeb } from \"./platform.js\";\nif (a) { A(); } \
+	            else if (isWeb) { B(); }\n";
 
 	let Rules = [Define::Rule {
 		Source:"./platform.js".to_string(),
@@ -295,9 +296,13 @@ fn AFalseIfWithoutElseBecomesAnEmptyStatement() {
 		Literal:"false".to_string(),
 	}];
 
-	let Out = Define::Fn(Text, "vs/workbench/browser/parts/titlebar/titlebarPart.js", &Rules)
-		.expect("parses")
-		.expect("the rule owns the module");
+	let Out = Define::Fn(
+		Text,
+		"vs/workbench/browser/parts/titlebar/titlebarPart.js",
+		&Rules,
+	)
+	.expect("parses")
+	.expect("the rule owns the module");
 
 	assert!(Out.contains("else ;"), "{Out}");
 
@@ -329,7 +334,8 @@ fn AnExportSpecifierKeepsTheImport() {
 
 #[test]
 fn AThisProductServiceReadBecomesItsLiteral() {
-	let Text = "class C { m() { return this.productService.dataFolderName; } }\n";
+	let Text =
+		"class C { m() { return this.productService.dataFolderName; } }\n";
 
 	let Rules = [Define::Rule {
 		Source:String::new(),
@@ -358,7 +364,8 @@ fn AThisProductServiceReadBecomesItsLiteral() {
 
 #[test]
 fn ABareProductServiceReadBecomesItsLiteral() {
-	let Text = "class C { constructor(productService) { this.dir = productService.dataFolderName; } }\n";
+	let Text = "class C { constructor(productService) { this.dir = \
+	            productService.dataFolderName; } }\n";
 
 	let Rules = [Define::Rule {
 		Source:String::new(),

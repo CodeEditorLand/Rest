@@ -309,7 +309,12 @@ pub async fn Fn() -> anyhow::Result<()> {
 					"Element/Rest/Target/Microsoft/VSCode/node_modules.asar",
 				] {
 					match Store::ProducedBy::Record(
-						Store, Artifact, "Rest server", Profile, &Binary, &Lock,
+						Store,
+						Artifact,
+						"Rest server",
+						Profile,
+						&Binary,
+						&Lock,
 					) {
 						Ok(_) => {},
 

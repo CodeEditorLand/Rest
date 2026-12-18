@@ -287,11 +287,7 @@ fn Substitute(
 		.iter()
 		.filter(|Each| !Each.Object.is_empty())
 		.map(|Each| {
-			(
-				Each.Object.clone(),
-				Each.Member.clone(),
-				Each.Literal.clone(),
-			)
+			(Each.Object.clone(), Each.Member.clone(), Each.Literal.clone())
 		})
 		.collect();
 
@@ -394,10 +390,9 @@ impl<'a> Visit<'a> for Replacer<'_> {
 					},
 				};
 
-				let Resolved = Value
-					.reference_id
-					.get()
-					.and_then(|Each| self.Scoping.get_reference(Each).symbol_id());
+				let Resolved = Value.reference_id.get().and_then(|Each| {
+					self.Scoping.get_reference(Each).symbol_id()
+				});
 
 				let Resolved = match Resolved {
 					Some(Each) => Each,
@@ -444,7 +439,11 @@ impl<'a> Visit<'a> for Replacer<'_> {
 		}
 	}
 
-	fn visit_export_specifier(&mut self, It:&oxc_ast::ast::ExportSpecifier<'a>) {
+	fn visit_export_specifier(
+		&mut self,
+
+		It:&oxc_ast::ast::ExportSpecifier<'a>,
+	) {
 		let Local = match &It.local {
 			ModuleExportName::IdentifierReference(Each) => Some(Each),
 
@@ -466,7 +465,8 @@ impl<'a> Visit<'a> for Replacer<'_> {
 
 		match Resolved {
 			Some(Resolved) => {
-				match self.Symbols.iter().any(|(Symbol, _)| *Symbol == Resolved) {
+				match self.Symbols.iter().any(|(Symbol, _)| *Symbol == Resolved)
+				{
 					true => {
 						self.Unhandled = true;
 					},
@@ -481,6 +481,7 @@ impl<'a> Visit<'a> for Replacer<'_> {
 
 	fn visit_assignment_target_property_identifier(
 		&mut self,
+
 		It:&oxc_ast::ast::AssignmentTargetPropertyIdentifier<'a>,
 	) {
 		let Resolved = It
@@ -491,7 +492,8 @@ impl<'a> Visit<'a> for Replacer<'_> {
 
 		match Resolved {
 			Some(Resolved) => {
-				match self.Symbols.iter().any(|(Symbol, _)| *Symbol == Resolved) {
+				match self.Symbols.iter().any(|(Symbol, _)| *Symbol == Resolved)
+				{
 					true => {
 						self.Unhandled = true;
 					},
@@ -509,8 +511,9 @@ impl<'a> Visit<'a> for Replacer<'_> {
 
 		It:&oxc_ast::ast::StaticMemberExpression<'a>,
 	) {
-		// A receiver rule matches the object's source text (`this.productService`)
-		// and the property name: a DI-injected service read is not an import.
+		// A receiver rule matches the object's source text
+		// (`this.productService`) and the property name: a DI-injected service
+		// read is not an import.
 		let Object_Span = It.object.span();
 
 		let Object_Text =
@@ -518,11 +521,9 @@ impl<'a> Visit<'a> for Replacer<'_> {
 
 		let Property = It.property.name.as_str();
 
-		match self
-			.Receivers
-			.iter()
-			.find(|(Object, Field, _)| Object == Object_Text && Field == Property)
-		{
+		match self.Receivers.iter().find(|(Object, Field, _)| {
+			Object == Object_Text && Field == Property
+		}) {
 			Some((_, _, Literal)) => {
 				let Start = It.span.start as usize;
 
@@ -699,9 +700,9 @@ impl<'a> Visit<'a> for Folder<'_> {
 				self.Text[Span.start as usize..Span.end as usize].to_string()
 			},
 
-			// An `if` in single-statement position (`else if (false) ...`) needs
-			// a statement; an empty statement is valid everywhere a statement
-			// is, unlike an empty string.
+			// An `if` in single-statement position (`else if (false) ...`)
+			// needs a statement; an empty statement is valid everywhere a
+			// statement is, unlike an empty string.
 			None => String::from(";"),
 		};
 
