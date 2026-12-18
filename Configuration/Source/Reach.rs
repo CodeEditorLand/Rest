@@ -354,7 +354,7 @@ pub mod Explore {
 		for (Each, Rel) in Files.iter().enumerate() {
 			let Path = Base.join(Rel);
 
-			let Text = std::fs::read_to_string(&Path).unwrap_or_default();
+			let Text = R!(std::fs::read_to_string(&Path) |> Default);
 
 			for Spec in super::Specifiers(&Text, &Path) {
 				match Resolve_Ts(Rel, &Spec, &Index) {
