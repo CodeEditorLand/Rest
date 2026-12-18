@@ -212,7 +212,10 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let Realised = crate::Apply::Configured(
 		std::path::Path::new(&Out),
-		&crate::Apply::Policy { Defines:&Defines, ..crate::Apply::Policy::Empty() },
+		&crate::Apply::Policy {
+			Defines:&Defines,
+			..crate::Apply::Policy::Empty()
+		},
 	);
 
 	let Stripped = Realised.Written.len();

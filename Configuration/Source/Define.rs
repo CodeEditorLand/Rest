@@ -350,6 +350,7 @@ struct Replacer<'s> {
 impl<'a> Visit<'a> for Replacer<'_> {
 	fn visit_static_member_expression(
 		&mut self,
+
 		It:&oxc_ast::ast::StaticMemberExpression<'a>,
 	) {
 		let Object = match &It.object {
@@ -379,17 +380,18 @@ impl<'a> Visit<'a> for Replacer<'_> {
 
 		let Member = It.property.name.as_str();
 
-		let Literal = match self.Members.iter().find(|(Symbol, Field, _)| {
-			*Symbol == Resolved && Field == Member
-		}) {
-			Some((_, _, Each)) => Each.clone(),
+		let Literal =
+			match self.Members.iter().find(|(Symbol, Field, _)| {
+				*Symbol == Resolved && Field == Member
+			}) {
+				Some((_, _, Each)) => Each.clone(),
 
-			None => {
-				walk::walk_static_member_expression(self, It);
+				None => {
+					walk::walk_static_member_expression(self, It);
 
-				return;
-			},
-		};
+					return;
+				},
+			};
 
 		let Start = It.span.start as usize;
 
@@ -400,6 +402,7 @@ impl<'a> Visit<'a> for Replacer<'_> {
 
 	fn visit_identifier_reference(
 		&mut self,
+
 		It:&oxc_ast::ast::IdentifierReference<'a>,
 	) {
 		let Resolved = It
@@ -602,9 +605,7 @@ pub fn Rules(Store:&std::path::Path) -> Result<Vec<Rule>, String> {
 
 			"Product" | "Folder" => {
 				Out.push(Rule {
-					Source:String::from(
-						"product/common/product.js",
-					),
+					Source:String::from("product/common/product.js"),
 
 					Export:String::from("default"),
 
@@ -621,11 +622,8 @@ pub fn Rules(Store:&std::path::Path) -> Result<Vec<Rule>, String> {
 	}
 
 	Out.sort_by(|A, B| {
-		(&A.Source, &A.Export, &A.Member).cmp(&(
-			&B.Source,
-			&B.Export,
-			&B.Member,
-		))
+		(&A.Source, &A.Export, &A.Member)
+			.cmp(&(&B.Source, &B.Export, &B.Member))
 	});
 
 	Out.dedup_by(|A, B| {

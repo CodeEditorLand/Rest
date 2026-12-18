@@ -48,7 +48,8 @@ fn Rule() -> Define::Rule {
 
 #[test]
 fn AnImportedExportBecomesItsLiteralAndTheDeadBranchIsDropped() {
-	let Text = "import { isMacintosh } from \"./platform.js\";\nif (isMacintosh) { Mac(); } else { Other(); }\n";
+	let Text = "import { isMacintosh } from \"./platform.js\";\nif \
+	            (isMacintosh) { Mac(); } else { Other(); }\n";
 
 	let Out = Define::Fn(Text, "vs/base/common/window.js", &[Rule()])
 		.expect("the module parses")
@@ -65,7 +66,8 @@ fn AnImportedExportBecomesItsLiteralAndTheDeadBranchIsDropped() {
 
 #[test]
 fn AShadowedLocalIsNotRewritten() {
-	let Text = "import { isMacintosh } from \"./platform.js\";\nfunction F() { const isMacintosh = false; if (isMacintosh) { Local(); } }\n";
+	let Text = "import { isMacintosh } from \"./platform.js\";\nfunction F() \
+	            { const isMacintosh = false; if (isMacintosh) { Local(); } }\n";
 
 	let Out = Define::Fn(Text, "vs/base/common/window.js", &[Rule()])
 		.expect("the module parses")
@@ -88,7 +90,8 @@ fn AModuleNoRuleNamesIsUntouched() {
 
 #[test]
 fn ASecondRunIsANoOp() {
-	let Text = "import { isMacintosh } from \"./platform.js\";\nif (isMacintosh) { Mac(); }\n";
+	let Text = "import { isMacintosh } from \"./platform.js\";\nif \
+	            (isMacintosh) { Mac(); }\n";
 
 	let First = Define::Fn(Text, "vs/base/common/window.js", &[Rule()])
 		.expect("parses")
@@ -104,10 +107,8 @@ fn ASecondRunIsANoOp() {
 
 #[test]
 fn RulesReadsPlatformFreezesAndFoldsARelativeImport() {
-	let At = std::env::temp_dir().join(format!(
-		"rest-define-rules-{}.redb",
-		std::process::id()
-	));
+	let At = std::env::temp_dir()
+		.join(format!("rest-define-rules-{}.redb", std::process::id()));
 
 	let _ = std::fs::remove_file(&At);
 
@@ -144,7 +145,9 @@ fn RulesReadsPlatformFreezesAndFoldsARelativeImport() {
 
 	assert_eq!(Rules[0].Literal, "true");
 
-	let Text = "import { isMacintosh } from \"../../base/common/platform.js\";\nif (isMacintosh) { Mac(); } else { Other(); }\n";
+	let Text = "import { isMacintosh } from \
+	            \"../../base/common/platform.js\";\nif (isMacintosh) { Mac(); \
+	            } else { Other(); }\n";
 
 	let Out = Define::Fn(Text, "vs/code/browser/window.js", &Rules)
 		.expect("parses")
@@ -161,10 +164,8 @@ fn RulesReadsPlatformFreezesAndFoldsARelativeImport() {
 
 #[test]
 fn RulesReadsProductFreezesAndFoldsAMemberRead() {
-	let At = std::env::temp_dir().join(format!(
-		"rest-define-product-{}.redb",
-		std::process::id()
-	));
+	let At = std::env::temp_dir()
+		.join(format!("rest-define-product-{}.redb", std::process::id()));
 
 	let _ = std::fs::remove_file(&At);
 
@@ -198,11 +199,17 @@ fn RulesReadsProductFreezesAndFoldsAMemberRead() {
 
 	assert_eq!(Rules[0].Member, "dataFolderName");
 
-	let Text = "import product from \"../../product/common/product.js\";\nconst Dir = product.dataFolderName;\n";
+	let Text = "import product from \
+	            \"../../product/common/product.js\";\nconst Dir = \
+	            product.dataFolderName;\n";
 
-	let Out = Define::Fn(Text, "vs/platform/environment/common/environmentService.js", &Rules)
-		.expect("parses")
-		.expect("the product rule owns the module");
+	let Out = Define::Fn(
+		Text,
+		"vs/platform/environment/common/environmentService.js",
+		&Rules,
+	)
+	.expect("parses")
+	.expect("the product rule owns the module");
 
 	assert!(!Out.contains("product.dataFolderName"), "{Out}");
 
