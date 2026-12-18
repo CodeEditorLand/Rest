@@ -18,7 +18,7 @@
 //! - A file that does not parse: counted as skipped by the Scan, never guessed
 //!   at.
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;
 
 use oxc_ast::ast::{
 	Argument,
@@ -41,7 +41,7 @@ pub fn From<'a>(
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Command::Type> {
 	let mut Collector =
-		Collector { Text, Out:Vec::new(), Consts:HashMap::new() };
+		Collector { Text, Out:Vec::new(), Consts:BBTreeMap::new() };
 
 	Collector.visit_program(Program);
 
@@ -54,7 +54,7 @@ struct Collector<'a> {
 
 	Out:Vec<Store::Command::Type>,
 
-	Consts:HashMap<String, String>,
+	Consts:BBTreeMap<String, String>,
 }
 
 impl<'a> Collector<'a> {
