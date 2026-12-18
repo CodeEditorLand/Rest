@@ -3,7 +3,7 @@
 # Rest - Services
 
 revision: `working-tree`
-digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
+digest: `1c34714378ab23a1d8d496ec785d1565b2fcbe0ca9332f9320925ccdf07e33b8`
 
 | Id | Symbol | Side | Dependents | Module:Line |
 |---|---|---|---:|---|
@@ -106,7 +106,7 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `ILanguageModelToolsConfirmationService` | `ILanguageModelToolsConfirmationService` | `both` | 24 | `vs/workbench/contrib/chat/common/tools/languageModelToolsConfirmationService.ts:156` |
 | `ILanguageModelToolsService` | `ILanguageModelToolsService` | `both` | 127 | `vs/workbench/contrib/chat/common/tools/languageModelToolsService.ts:683` |
 | `ILanguageModelsConfigurationService` | `ILanguageModelsConfigurationService` | `both` | 13 | `vs/workbench/contrib/chat/common/languageModelsConfiguration.ts:12` |
-| `ILanguageModelsService` | `ILanguageModelsService` | `both` | 158 | `vs/workbench/contrib/chat/common/languageModels.ts:605` |
+| `ILanguageModelsService` | `ILanguageModelsService` | `both` | 159 | `vs/workbench/contrib/chat/common/languageModels.ts:605` |
 | `ILanguageStatusService` | `ILanguageStatusService` | `both` | 9 | `vs/workbench/services/languageStatus/common/languageStatusService.ts:38` |
 | `IMarkerNavigationService` | `IMarkerNavigationService` | `browser` | 2 | `vs/editor/contrib/gotoError/browser/markerNavigationService.ts:214` |
 | `IMcpElicitationService` | `IMcpElicitationService` | `both` | 4 | `vs/workbench/contrib/mcp/common/mcpTypes.ts:1303` |
@@ -121,11 +121,11 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `INotebookCellOutlineDataSourceFactory` | `INotebookCellOutlineDataSourceFactory` | `browser` | 4 | `vs/workbench/contrib/notebook/browser/viewModel/notebookOutlineDataSourceFactory.ts:23` |
 | `INotebookEditorWidgetService` | `INotebookEditorService` | `browser` | 35 | `vs/workbench/contrib/notebook/browser/services/notebookEditorService.ts:15` |
 | `INotebookExecutionService` | `INotebookExecutionService` | `both` | 9 | `vs/workbench/contrib/notebook/common/notebookExecutionService.ts:33` |
-| `INotebookExecutionStateService` | `INotebookExecutionStateService` | `both` | 46 | `vs/workbench/contrib/notebook/common/notebookExecutionStateService.ts:81` |
+| `INotebookExecutionStateService` | `INotebookExecutionStateService` | `both` | 47 | `vs/workbench/contrib/notebook/common/notebookExecutionStateService.ts:81` |
 | `INotebookKernelHistoryService` | `INotebookKernelHistoryService` | `both` | 10 | `vs/workbench/contrib/notebook/common/notebookKernelService.ts:163` |
 | `INotebookKernelService` | `INotebookKernelService` | `both` | 35 | `vs/workbench/contrib/notebook/common/notebookKernelService.ts:111` |
-| `INotebookLoggingService` | `INotebookLoggingService` | `both` | 26 | `vs/workbench/contrib/notebook/common/notebookLoggingService.ts:8` |
-| `INotebookModelResolverService` | `INotebookEditorModelResolverService` | `both` | 17 | `vs/workbench/contrib/notebook/common/notebookEditorModelResolverService.ts:13` |
+| `INotebookLoggingService` | `INotebookLoggingService` | `both` | 27 | `vs/workbench/contrib/notebook/common/notebookLoggingService.ts:8` |
+| `INotebookModelResolverService` | `INotebookEditorModelResolverService` | `both` | 18 | `vs/workbench/contrib/notebook/common/notebookEditorModelResolverService.ts:13` |
 | `INotebookOriginalCellModelFactory` | `INotebookOriginalCellModelFactory` | `browser` | 2 | `vs/workbench/contrib/notebook/browser/diff/inlineDiff/notebookOriginalCellModelFactory.ts:15` |
 | `INotebookOriginalModelReferenceFactory` | `INotebookOriginalModelReferenceFactory` | `browser` | 1 | `vs/workbench/contrib/notebook/browser/diff/inlineDiff/notebookOriginalModelRefFactory.ts:15` |
 | `INotebookOutlineEntryFactory` | `INotebookOutlineEntryFactory` | `browser` | 4 | `vs/workbench/contrib/notebook/browser/viewModel/notebookOutlineEntryFactory.ts:46` |
@@ -148,7 +148,7 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `ITroubleshootIssueService` | `ITroubleshootIssueService` | `browser` | 0 | `vs/workbench/contrib/issue/browser/issueTroubleshoot.ts:31` |
 | `ITrustedDomainService` | `ITrustedDomainService` | `both` | 6 | `vs/workbench/contrib/url/common/trustedDomainService.ts:10` |
 | `IURITransformerService` | `IURITransformerService` | `both` | 7 | `vs/workbench/api/common/extHostUriTransformerService.ts:14` |
-| `IUriIdentityService` | `IUriIdentityService` | `both` | 427 | `vs/platform/uriIdentity/common/uriIdentity.ts:11` |
+| `IUriIdentityService` | `IUriIdentityService` | `both` | 428 | `vs/platform/uriIdentity/common/uriIdentity.ts:11` |
 | `IUserActivityService` | `IUserActivityService` | `both` | 9 | `vs/workbench/services/userActivity/common/userActivityService.ts:48` |
 | `IUserDataAutoSyncService` | `IUserDataAutoSyncService` | `both` | 11 | `vs/platform/userDataSync/common/userDataSync.ts:636` |
 | `IUserDataInitializationService` | `IUserDataInitializationService` | `browser` | 7 | `vs/workbench/services/userData/browser/userDataInit.ts:20` |
@@ -175,7 +175,7 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `IWorkspaceEditService` | `IBulkEditService` | `browser` | 34 | `vs/editor/browser/services/bulkEditService.ts:17` |
 | `IWorkspaceExtensionsConfigService` | `IWorkspaceExtensionsConfigService` | `both` | 4 | `vs/workbench/services/extensionRecommendations/common/workspaceExtensionsConfig.ts:30` |
 | `IWorkspaceIdentityService` | `IWorkspaceIdentityService` | `both` | 3 | `vs/workbench/services/workspaces/common/workspaceIdentityService.ts:16` |
-| `accessibilityService` | `IAccessibilityService` | `both` | 239 | `vs/platform/accessibility/common/accessibility.ts:10` |
+| `accessibilityService` | `IAccessibilityService` | `both` | 240 | `vs/platform/accessibility/common/accessibility.ts:10` |
 | `accessibilitySignalService` | `IAccessibilitySignalService` | `browser` | 74 | `vs/platform/accessibilitySignal/browser/accessibilitySignalService.ts:20` |
 | `accessibleViewInformationService` | `IAccessibleViewInformationService` | `both` | 4 | `vs/workbench/services/accessibility/common/accessibleViewInformationService.ts:16` |
 | `accessibleViewService` | `IAccessibleViewService` | `browser` | 40 | `vs/platform/accessibility/browser/accessibleView.ts:14` |
@@ -218,7 +218,7 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `agentHostDatabase` | `IAgentHostDatabase` | `node` | 31 | `vs/platform/agentHost/node/agentHostDatabase.ts:410` |
 | `agentHostDebugLogsExportService` | `IAgentHostDebugLogsExportService` | `browser` | 7 | `vs/workbench/contrib/chat/browser/actions/exportAgentHostDebugLogsAction.ts:107` |
 | `agentHostEditorActivityService` | `IAgentHostEditorActivityService` | `unknown` | 5 | `vs/workbench/contrib/chat/electron-browser/agentSessions/agentHostEditorActivity.ts:27` |
-| `agentHostEnablementService` | `IAgentHostEnablementService` | `both` | 70 | `vs/platform/agentHost/common/agentHostEnablementService.ts:24` |
+| `agentHostEnablementService` | `IAgentHostEnablementService` | `both` | 71 | `vs/platform/agentHost/common/agentHostEnablementService.ts:24` |
 | `agentHostFileEditCoordinator` | `IAgentHostFileEditCoordinator` | `node` | 19 | `vs/platform/agentHost/node/agentHostFileEditCoordinator.ts:15` |
 | `agentHostFileMonitorService` | `IAgentHostFileMonitorService` | `node` | 4 | `vs/platform/agentHost/node/agentHostFileMonitorService.ts:15` |
 | `agentHostFileSystemService` | `IAgentHostFileSystemService` | `both` | 9 | `vs/workbench/services/agentHost/common/agentHostFileSystemService.ts:21` |
@@ -301,7 +301,7 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `agentSessions` | `ITestAgentSessionsService` | `browser` | 2 | `vs/sessions/contrib/sessions/test/browser/automationsView.test.ts:136` |
 | `agentSessions` | `IFixtureAgentSessionsService` | `browser` | 0 | `vs/sessions/contrib/sessions/test/browser/sessionsListFixtureUtils.ts:309` |
 | `agentSessions` | `ITestAgentSessionsService` | `browser` | 2 | `vs/sessions/contrib/sessions/test/browser/sessionsListTestUtils.ts:54` |
-| `agentSessions` | `IAgentSessionsService` | `browser` | 58 | `vs/workbench/contrib/chat/browser/agentSessions/agentSessionsService.ts:58` |
+| `agentSessions` | `IAgentSessionsService` | `browser` | 59 | `vs/workbench/contrib/chat/browser/agentSessions/agentSessionsService.ts:58` |
 | `agentTitleBarStatusService` | `IAgentTitleBarStatusService` | `browser` | 6 | `vs/workbench/contrib/chat/browser/agentSessions/experiments/agentTitleBarStatusService.ts:84` |
 | `agenticSkillsService` | `IAgenticSkillsService` | `both` | 13 | `vs/workbench/contrib/chat/common/promptSyntax/service/agenticSkillsService.ts:13` |
 | `agentsChatPartFrame` | `IAgentsChatPartFrame` | `browser` | 8 | `vs/workbench/contrib/sessions/browser/agentsView/agentsChatPartFrame.ts:12` |
@@ -313,7 +313,7 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `aiCustomizationItemsModel` | `IAICustomizationItemsModel` | `browser` | 23 | `vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationItemsModel.ts:56` |
 | `aiCustomizationMcpServerCountService` | `IAICustomizationMcpServerCountService` | `browser` | 10 | `vs/workbench/contrib/sessions/browser/customizationMcpServerCount.ts:14` |
 | `aiCustomizationWorkspaceService` | `IAICustomizationWorkspaceService` | `both` | 53 | `vs/workbench/contrib/chat/common/aiCustomizationWorkspaceService.ts:13` |
-| `aiEditTelemetryService` | `IAiEditTelemetryService` | `browser` | 24 | `vs/workbench/contrib/editTelemetry/browser/telemetry/aiEditTelemetry/aiEditTelemetryService.ts:11` |
+| `aiEditTelemetryService` | `IAiEditTelemetryService` | `browser` | 25 | `vs/workbench/contrib/editTelemetry/browser/telemetry/aiEditTelemetry/aiEditTelemetryService.ts:11` |
 | `aiToolUsageService` | `IAiToolUsageService` | `both` | 3 | `vs/workbench/contrib/aiToolUsage/common/aiToolUsage.ts:196` |
 | `appWindowScreenshotService` | `IAppWindowScreenshotService` | `unknown` | 7 | `vs/workbench/contrib/screenshotTool/electron-browser/appWindowScreenshot.ts:24` |
 | `appleContainerInstallerService` | `IAppleContainerInstallerService` | `both` | 4 | `vs/platform/agentHost/common/appleContainerInstaller.ts:44` |
@@ -378,7 +378,7 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `chatRequestOriginService` | `IChatRequestOriginService` | `both` | 6 | `vs/workbench/contrib/chat/common/chatRequestOrigin.ts:50` |
 | `chatResponseFileChangesService` | `IChatResponseFileChangesService` | `browser` | 16 | `vs/workbench/contrib/chat/browser/chatResponseFileChangesService.ts:13` |
 | `chatResponseResourceFileSystemProvider` | `IChatResponseResourceFileSystemProvider` | `both` | 5 | `vs/workbench/contrib/chat/common/widget/chatResponseResourceFileSystemProvider.ts:23` |
-| `chatSessionAttentionService` | `IChatSessionAttentionService` | `both` | 18 | `vs/workbench/contrib/chat/common/sessionObserver/chatSessionObserver.ts:130` |
+| `chatSessionAttentionService` | `IChatSessionAttentionService` | `both` | 20 | `vs/workbench/contrib/chat/common/sessionObserver/chatSessionObserver.ts:130` |
 | `chatSessionReviewPreferencesService` | `IChatSessionReviewPreferencesService` | `both` | 8 | `vs/workbench/contrib/chat/common/editing/chatSessionReviewPreferences.ts:12` |
 | `chatSessionsService` | `IChatSessionsService` | `both` | 183 | `vs/workbench/contrib/chat/common/chatSessionsService.ts:1050` |
 | `chatSideChatService` | `IChatSideChatService` | `both` | 20 | `vs/workbench/contrib/chat/common/chatSideChatService.ts:70` |
@@ -399,7 +399,7 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `chatViewFactory` | `IChatViewFactory` | `browser` | 26 | `vs/workbench/contrib/sessions/browser/chatViewFactory.ts:10` |
 | `chatViewHostService` | `IChatViewHostService` | `browser` | 43 | `vs/workbench/contrib/chat/browser/chatViewHost.ts:15` |
 | `chatViewSessionsListService` | `IChatViewSessionsListService` | `both` | 10 | `vs/workbench/contrib/chat/common/chatViewSessionsListService.ts:15` |
-| `chatWidgetService` | `IChatWidgetService` | `browser` | 353 | `vs/workbench/contrib/chat/browser/chat.ts:85` |
+| `chatWidgetService` | `IChatWidgetService` | `browser` | 354 | `vs/workbench/contrib/chat/browser/chat.ts:85` |
 | `chatWindowService` | `IChatWindowService` | `browser` | 47 | `vs/workbench/contrib/chatWindow/browser/chatWindow.ts:22` |
 | `chatWindowTerminalsService` | `IChatWindowTerminalsService` | `browser` | 5 | `vs/sessions/contrib/terminal/browser/chatWindowTerminals.ts:47` |
 | `checksumService` | `IChecksumService` | `both` | 4 | `vs/platform/checksum/common/checksumService.ts:9` |
@@ -418,14 +418,14 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `codexAccountService` | `ICodexAccountService` | `browser` | 20 | `vs/workbench/services/agentHost/browser/codexAccountService.ts:27` |
 | `codexContinuationService` | `ICodexContinuationService` | `browser` | 7 | `vs/workbench/services/agentHost/browser/codexContinuationService.ts:39` |
 | `codexProxyService` | `ICodexProxyService` | `node` | 10 | `vs/platform/agentHost/node/codex/codexProxyService.ts:65` |
-| `commandService` | `ICommandService` | `both` | 728 | `vs/platform/commands/common/commands.ts:15` |
-| `commentService` | `ICommentService` | `browser` | 26 | `vs/workbench/contrib/comments/browser/commentService.ts:28` |
+| `commandService` | `ICommandService` | `both` | 730 | `vs/platform/commands/common/commands.ts:15` |
+| `commentService` | `ICommentService` | `browser` | 27 | `vs/workbench/contrib/comments/browser/commentService.ts:28` |
 | `computerUseSetupService` | `IComputerUseSetupService` | `browser` | 5 | `vs/workbench/contrib/chat/browser/agentSessions/agentHost/computerUseSetup.ts:35` |
 | `configurationResolverService` | `IConfigurationResolverService` | `both` | 43 | `vs/workbench/services/configurationResolver/common/configurationResolver.ts:14` |
 | `configurationService` | `IConfigurationService` | `both` | 1811 | `vs/platform/configuration/common/configuration.ts:15` |
 | `connectionDiagnosticsService` | `IConnectionDiagnosticsService` | `browser` | 12 | `vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/connectionDiagnostics.ts:49` |
 | `contentPartTestScope` | `ITestScope` | `browser` | 0 | `vs/workbench/services/editor/test/browser/contentPart.test.ts:102` |
-| `contextKeyService` | `IContextKeyService` | `both` | 1041 | `vs/platform/contextkey/common/contextkey.ts:2071` |
+| `contextKeyService` | `IContextKeyService` | `both` | 1044 | `vs/platform/contextkey/common/contextkey.ts:2071` |
 | `contextMenuService` | `IContextMenuService` | `browser` | 379 | `vs/platform/contextview/browser/contextView.ts:68` |
 | `contextService` | `IWorkspaceContextService` | `both` | 505 | `vs/platform/workspace/common/workspace.ts:16` |
 | `contextViewService` | `IContextViewService` | `browser` | 174 | `vs/platform/contextview/browser/contextView.ts:17` |
@@ -448,7 +448,7 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `customizationMigrationTelemetryService` | `ICustomizationMigrationTelemetryService` | `both` | 13 | `vs/workbench/contrib/chat/common/promptSyntax/service/customizationMigrationTelemetryService.ts:15` |
 | `customizationsTelemetryService` | `ICustomizationsTelemetryService` | `browser` | 2 | `vs/workbench/contrib/chat/browser/aiCustomization/customizationsTelemetryService.ts:24` |
 | `dataChannelService` | `IDataChannelService` | `both` | 8 | `vs/platform/dataChannel/common/dataChannel.ts:12` |
-| `debugService` | `IDebugService` | `both` | 66 | `vs/workbench/contrib/debug/common/debug.ts:1156` |
+| `debugService` | `IDebugService` | `both` | 67 | `vs/workbench/contrib/debug/common/debug.ts:1169` |
 | `debugVisualizerService` | `IDebugVisualizerService` | `both` | 9 | `vs/workbench/contrib/debug/common/debugVisualizers.ts:19` |
 | `defaultAccountService` | `IDefaultAccountService` | `both` | 148 | `vs/platform/defaultAccount/common/defaultAccount.ts:94` |
 | `dependentService` | `IDependentService` | `both` | 0 | `vs/platform/instantiation/test/common/instantiationService.test.ts:52` |
@@ -466,11 +466,11 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `editArcReporterService` | `IEditArcReporterService` | `node` | 6 | `vs/platform/agentHost/node/shared/editArcReporter.ts:56` |
 | `editSessionIdentityService` | `IEditSessionIdentityService` | `both` | 6 | `vs/platform/workspace/common/editSessions.ts:17` |
 | `editSurvivalReporterFactory` | `IEditSurvivalReporterFactory` | `node` | 6 | `vs/platform/agentHost/node/shared/editSurvivalReporter.ts:68` |
-| `editorGroupsService` | `IEditorGroupsService` | `both` | 317 | `vs/workbench/services/editor/common/editorGroupsService.ts:22` |
+| `editorGroupsService` | `IEditorGroupsService` | `both` | 319 | `vs/workbench/services/editor/common/editorGroupsService.ts:22` |
 | `editorPaneService` | `IEditorPaneService` | `both` | 4 | `vs/workbench/services/editor/common/editorPaneService.ts:10` |
 | `editorProgressService` | `IEditorProgressService` | `both` | 37 | `vs/platform/progress/common/progress.ts:228` |
 | `editorResolverService` | `IEditorResolverService` | `both` | 56 | `vs/workbench/services/editor/common/editorResolverService.ts:26` |
-| `editorService` | `IEditorService` | `both` | 735 | `vs/workbench/services/editor/common/editorService.ts:17` |
+| `editorService` | `IEditorService` | `both` | 737 | `vs/workbench/services/editor/common/editorService.ts:17` |
 | `editorWindowChatPartService` | `IEditorWindowChatPartService` | `browser` | 3 | `vs/workbench/contrib/sessions/browser/agentsView/agentsChatPartContribution.ts:53` |
 | `editorWindowComposerFoldersService` | `IEditorWindowComposerFoldersService` | `browser` | 7 | `vs/workbench/contrib/sessions/browser/editorWindow/editorWindowComposerFolders.ts:37` |
 | `editorWindowSessionsPresenterService` | `IEditorWindowSessionsPresenterService` | `browser` | 11 | `vs/workbench/contrib/sessions/browser/editorWindow/editorWindowSessionsPresenter.ts:71` |
@@ -510,7 +510,7 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `externalUriOpenerService` | `IExternalUriOpenerService` | `both` | 14 | `vs/workbench/contrib/externalUriOpener/common/externalUriOpenerService.ts:28` |
 | `fileDialogService` | `IFileDialogService` | `both` | 126 | `vs/platform/dialogs/common/dialogs.ts:539` |
 | `fileManagedSettingsService` | `IFileManagedSettingsService` | `both` | 13 | `vs/platform/policy/common/copilotManagedSettings.ts:1197` |
-| `fileService` | `IFileService` | `both` | 872 | `vs/platform/files/common/files.ts:26` |
+| `fileService` | `IFileService` | `both` | 873 | `vs/platform/files/common/files.ts:26` |
 | `filesConfigurationService` | `IFilesConfigurationService` | `both` | 67 | `vs/workbench/services/filesConfiguration/common/filesConfigurationService.ts:75` |
 | `focusedSessionHostService` | `IFocusedSessionHostService` | `browser` | 82 | `vs/workbench/services/sessions/browser/sessionHost.ts:129` |
 | `folderIsolationService` | `IFolderIsolationService` | `node` | 6 | `vs/platform/agentHost/node/chatContributions/folderIsolation/folderIsolation.ts:20` |
@@ -518,7 +518,7 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `getStartedChecklistService` | `IGetStartedChecklistService` | `browser` | 1 | `vs/sessions/contrib/getStarted/browser/getStartedChecklistService.ts:30` |
 | `gitHubCredentialBroker` | `IGitHubCredentialBroker` | `both` | 7 | `vs/platform/github/common/remote/ipc.ts:19` |
 | `gitHubEnvironmentDevTunnelService` | `IGitHubEnvironmentDevTunnelService` | `both` | 22 | `vs/platform/agentHost/common/missionControlEnvironment.ts:178` |
-| `gitHubService` | `IGitHubService` | `both` | 68 | `vs/platform/github/common/githubService.ts:38` |
+| `gitHubService` | `IGitHubService` | `both` | 69 | `vs/platform/github/common/githubService.ts:38` |
 | `githubUploadService` | `IGitHubUploadService` | `browser` | 6 | `vs/workbench/contrib/issue/browser/githubUploadService.ts:14` |
 | `globalKeybindingsMainService` | `IGlobalKeybindingsMainService` | `unknown` | 2 | `vs/platform/globalKeybindings/electron-main/globalKeybindingsMainService.ts:26` |
 | `gpuProcessMainService` | `IGPUProcessMainService` | `unknown` | 4 | `vs/platform/gpu/electron-main/gpuProcessMainService.ts:16` |
@@ -529,7 +529,7 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `imageResizeMainService` | `IImageResizeService` | `both` | 4 | `vs/platform/imageResize/common/imageResizeService.ts:8` |
 | `inlineChatSessionResolver` | `IInlineChatSessionResolver` | `browser` | 3 | `vs/workbench/contrib/inlineChat/browser/inlineChatSessionResolver.ts:16` |
 | `inlineCompletionsUnificationService` | `IInlineCompletionsUnificationService` | `both` | 1 | `vs/workbench/services/inlineCompletions/common/inlineCompletionsUnification.ts:20` |
-| `instantiationService` | `IInstantiationService` | `both` | 1463 | `vs/platform/instantiation/common/instantiation.ts:41` |
+| `instantiationService` | `IInstantiationService` | `both` | 1464 | `vs/platform/instantiation/common/instantiation.ts:41` |
 | `integrityService` | `IIntegrityService` | `both` | 6 | `vs/workbench/services/integrity/common/integrity.ts:9` |
 | `issueFormService` | `IIssueFormService` | `both` | 14 | `vs/workbench/contrib/issue/common/issue.ts:128` |
 | `jsonEditingService` | `IJSONEditingService` | `both` | 21 | `vs/workbench/services/configuration/common/jsonEditing.ts:10` |
@@ -546,7 +546,7 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `lifecycleMainService` | `ILifecycleMainService` | `unknown` | 33 | `vs/platform/lifecycle/electron-main/lifecycleMainService.ts:24` |
 | `lifecycleService` | `ILifecycleService` | `both` | 190 | `vs/workbench/services/lifecycle/common/lifecycle.ts:10` |
 | `linkPresentationService` | `ILinkPresentationService` | `both` | 20 | `vs/platform/dataChannel/common/dataChannel.ts:31` |
-| `listService` | `IListService` | `browser` | 90 | `vs/platform/list/browser/listService.ts:36` |
+| `listService` | `IListService` | `browser` | 91 | `vs/platform/list/browser/listService.ts:36` |
 | `localChatAvailabilityService` | `ILocalChatAvailabilityService` | `both` | 27 | `vs/workbench/contrib/chat/common/localChatAvailability.ts:11` |
 | `localGitService` | `ILocalGitService` | `both` | 17 | `vs/platform/git/common/localGitService.ts:8` |
 | `localModelService` | `ILocalModelService` | `both` | 13 | `vs/workbench/services/agentHost/common/localModelService.ts:13` |
@@ -594,7 +594,7 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `notebookKeymapService` | `INotebookKeymapService` | `both` | 2 | `vs/workbench/contrib/notebook/common/notebookKeymapService.ts:8` |
 | `notebookSearchService` | `INotebookSearchService` | `both` | 7 | `vs/workbench/contrib/search/common/notebookSearch.ts:11` |
 | `notebookService` | `INotebookService` | `both` | 77 | `vs/workbench/contrib/notebook/common/notebookService.ts:24` |
-| `notificationService` | `INotificationService` | `both` | 677 | `vs/platform/notification/common/notification.ts:17` |
+| `notificationService` | `INotificationService` | `both` | 679 | `vs/platform/notification/common/notification.ts:17` |
 | `onboardingScenarioService` | `IOnboardingScenarioService` | `both` | 36 | `vs/workbench/contrib/onboarding/common/onboardingScenarioService.ts:13` |
 | `onboardingService` | `IOnboardingService` | `both` | 4 | `vs/workbench/contrib/welcomeOnboarding/common/onboardingService.ts:9` |
 | `onboardingTryoutHandoffService` | `IOnboardingTryoutHandoffService` | `both` | 3 | `vs/platform/onboarding/common/onboardingTryoutHandoff.ts:29` |
@@ -619,7 +619,7 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `preferencesService` | `IPreferencesService` | `both` | 99 | `vs/workbench/services/preferences/common/preferences.ts:236` |
 | `privateBreakpointWidgetService` | `IPrivateBreakpointWidgetService` | `browser` | 0 | `vs/workbench/contrib/debug/browser/breakpointWidget.ts:51` |
 | `processService` | `IProcessService` | `both` | 6 | `vs/platform/process/common/process.ts:32` |
-| `productService` | `IProductService` | `both` | 577 | `vs/platform/product/common/productService.ts:9` |
+| `productService` | `IProductService` | `both` | 578 | `vs/platform/product/common/productService.ts:9` |
 | `progressService` | `IProgressService` | `both` | 147 | `vs/platform/progress/common/progress.ts:16` |
 | `protocolMainService` | `IProtocolMainService` | `unknown` | 6 | `vs/platform/protocol/electron-main/protocol.ts:11` |
 | `proxyAuthService` | `IProxyAuthService` | `unknown` | 2 | `vs/platform/native/electron-main/auth.ts:31` |
@@ -627,7 +627,7 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `pullRequestIconCache` | `IPullRequestIconCache` | `browser` | 13 | `vs/workbench/contrib/sessions/browser/github/pullRequestIconCache.ts:13` |
 | `quickChatService` | `IQuickChatService` | `browser` | 16 | `vs/workbench/contrib/chat/browser/chat.ts:180` |
 | `quickDiff` | `IQuickDiffService` | `both` | 10 | `vs/workbench/contrib/scm/common/quickDiff.ts:23` |
-| `quickInputService` | `IQuickInputService` | `both` | 355 | `vs/platform/quickinput/common/quickInput.ts:962` |
+| `quickInputService` | `IQuickInputService` | `both` | 358 | `vs/platform/quickinput/common/quickInput.ts:962` |
 | `randomService` | `IRandomService` | `browser` | 6 | `vs/workbench/contrib/editTelemetry/browser/randomService.ts:9` |
 | `recordingService` | `IRecordingService` | `browser` | 7 | `vs/workbench/contrib/issue/browser/recordingService.ts:35` |
 | `remoteAgentHostAuthenticationService` | `IRemoteAgentHostAuthenticationService` | `browser` | 7 | `vs/workbench/contrib/chat/browser/remoteAgentHost/remoteAgentHostAuthentication.ts:11` |
@@ -697,18 +697,18 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `sessionWorktreeCleanupService` | `ISessionWorktreeCleanupService` | `browser` | 12 | `vs/workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanupService.ts:189` |
 | `sessionsChatBackgroundService` | `ISessionsChatBackgroundService` | `browser` | 17 | `vs/workbench/contrib/sessions/browser/chatBackgroundService.ts:108` |
 | `sessionsChatViewStateService` | `ISessionsChatViewStateService` | `browser` | 5 | `vs/workbench/contrib/sessions/browser/chat/chatViewStateService.ts:13` |
-| `sessionsGitHubService` | `IGitHubService` | `browser` | 68 | `vs/workbench/contrib/sessions/browser/github/githubService.ts:140` |
+| `sessionsGitHubService` | `IGitHubService` | `browser` | 69 | `vs/workbench/contrib/sessions/browser/github/githubService.ts:140` |
 | `sessionsHostLayoutService` | `ISessionsHostLayoutService` | `browser` | 46 | `vs/workbench/services/sessions/browser/sessionsHostLayoutService.ts:14` |
 | `sessionsListModelService` | `ISessionsListModelService` | `browser` | 59 | `vs/workbench/contrib/sessions/browser/sessionsListModelService.ts:212` |
 | `sessionsListPresentation` | `ISessionsListPresentation` | `browser` | 13 | `vs/workbench/contrib/sessions/browser/sessionsListPresentation.ts:10` |
 | `sessionsListUndoService` | `ISessionsListUndoService` | `browser` | 11 | `vs/workbench/contrib/sessions/browser/sessionsListUndoService.ts:13` |
-| `sessionsManagementService` | `ISessionsManagementService` | `both` | 328 | `vs/workbench/contrib/sessions/common/sessionsManagement.ts:904` |
+| `sessionsManagementService` | `ISessionsManagementService` | `both` | 329 | `vs/workbench/contrib/sessions/common/sessionsManagement.ts:904` |
 | `sessionsNavigationService` | `ISessionsNavigationService` | `browser` | 26 | `vs/workbench/contrib/sessions/browser/sessionsNavigationService.ts:14` |
 | `sessionsPartService` | `ISessionsPartService` | `browser` | 51 | `vs/workbench/services/sessions/browser/sessionsPartService.ts:92` |
 | `sessionsPartTestScopeService` | `ITestScopeService` | `browser` | 0 | `vs/workbench/test/browser/parts/sessions/sessionsPart.test.ts:21` |
 | `sessionsProvidersService` | `ISessionsProvidersService` | `browser` | 233 | `vs/workbench/contrib/sessions/browser/sessionsProvidersService.ts:16` |
 | `sessionsRecentWorkspacesService` | `ISessionsRecentWorkspacesService` | `browser` | 36 | `vs/workbench/contrib/sessions/browser/sessionsRecentWorkspacesService.ts:108` |
-| `sessionsService` | `ISessionsService` | `browser` | 214 | `vs/workbench/contrib/sessions/browser/sessionsService.ts:558` |
+| `sessionsService` | `ISessionsService` | `browser` | 215 | `vs/workbench/contrib/sessions/browser/sessionsService.ts:558` |
 | `sessionsSetUpService` | `ISessionsSetUpService` | `browser` | 6 | `vs/sessions/browser/sessionsSetUpService.ts:44` |
 | `sessionsTasksService` | `ISessionsTasksService` | `browser` | 9 | `vs/sessions/contrib/chat/browser/sessionsTasksService.ts:188` |
 | `sessionsViewLocator` | `ISessionsViewLocator` | `browser` | 10 | `vs/workbench/contrib/sessions/browser/views/sessionsView.ts:282` |
@@ -732,10 +732,10 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `stateService` | `IStateService` | `node` | 20 | `vs/platform/state/node/state.ts:18` |
 | `statusbarService` | `IStatusbarService` | `browser` | 54 | `vs/workbench/services/statusbar/browser/statusbar.ts:15` |
 | `storageMainService` | `IStorageMainService` | `unknown` | 4 | `vs/platform/storage/electron-main/storageMainService.ts:26` |
-| `storageService` | `IStorageService` | `both` | 961 | `vs/platform/storage/common/storage.ts:19` |
+| `storageService` | `IStorageService` | `both` | 960 | `vs/platform/storage/common/storage.ts:19` |
 | `strictStaticArgumentService` | `IStrictStaticArgumentService` | `both` | 0 | `vs/platform/instantiation/test/common/instantiationService.test.ts:92` |
 | `taskService` | `ITaskService` | `both` | 23 | `vs/workbench/contrib/tasks/common/taskService.ts:28` |
-| `telemetryService` | `ITelemetryService` | `both` | 916 | `vs/platform/telemetry/common/telemetry.ts:9` |
+| `telemetryService` | `ITelemetryService` | `both` | 917 | `vs/platform/telemetry/common/telemetry.ts:9` |
 | `terminalAppearanceCustomization` | `ITerminalAppearanceCustomization` | `browser` | 6 | `vs/workbench/contrib/terminal/browser/terminalActions.ts:113` |
 | `terminalChatService` | `ITerminalChatService` | `browser` | 31 | `vs/workbench/contrib/terminal/browser/terminal.ts:46` |
 | `terminalChatSessionResolver` | `ITerminalChatSessionResolver` | `browser` | 2 | `vs/workbench/contrib/terminalContrib/chat/browser/terminalChatSessionResolver.ts:16` |
@@ -762,14 +762,14 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `testingFilterState` | `ITestExplorerFilterState` | `both` | 5 | `vs/workbench/contrib/testing/common/testExplorerFilterState.ts:76` |
 | `testingPeekOpener` | `ITestingPeekOpener` | `both` | 6 | `vs/workbench/contrib/testing/common/testingPeekOpener.ts:55` |
 | `textEditorService` | `ITextEditorService` | `both` | 8 | `vs/workbench/services/textfile/common/textEditorService.ts:28` |
-| `textFileService` | `ITextFileService` | `both` | 118 | `vs/workbench/services/textfile/common/textfiles.ts:23` |
+| `textFileService` | `ITextFileService` | `both` | 119 | `vs/workbench/services/textfile/common/textfiles.ts:23` |
 | `textMateTokenizationFeature` | `ITextMateTokenizationService` | `browser` | 7 | `vs/workbench/services/textMate/browser/textMateTokenizationFeature.ts:9` |
 | `textModelService` | `ITextModelService` | `both` | 183 | `vs/editor/common/services/resolverService.ts:15` |
 | `textResourceConfigurationService` | `ITextResourceConfigurationService` | `both` | 75 | `vs/editor/common/services/textResourceConfiguration.ts:12` |
 | `textResourcePropertiesService` | `ITextResourcePropertiesService` | `both` | 19 | `vs/editor/common/services/textResourceConfiguration.ts:79` |
 | `themeMainService` | `IThemeMainService` | `unknown` | 7 | `vs/platform/theme/electron-main/themeMainService.ts:12` |
 | `themeService` | `IStandaloneThemeService` | `both` | 10 | `vs/editor/standalone/common/standaloneTheme.ts:11` |
-| `themeService` | `IThemeService` | `both` | 416 | `vs/platform/theme/common/themeService.ts:17` |
+| `themeService` | `IThemeService` | `both` | 417 | `vs/platform/theme/common/themeService.ts:17` |
 | `timerService` | `ITimerService` | `browser` | 15 | `vs/workbench/services/timer/browser/timerService.ts:476` |
 | `titleService` | `ITitleService` | `browser` | 16 | `vs/workbench/services/title/browser/titleService.ts:11` |
 | `treeSitterLibraryService` | `ITreeSitterLibraryService` | `both` | 21 | `vs/editor/common/services/treeSitter/treeSitterLibraryService.ts:10` |
@@ -779,7 +779,7 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `tunnelAgentHostMainService` | `ITunnelAgentHostMainService` | `both` | 3 | `vs/platform/agentHost/common/tunnelAgentHost.ts:376` |
 | `tunnelAgentHostService` | `ITunnelAgentHostService` | `both` | 22 | `vs/platform/agentHost/common/tunnelAgentHost.ts:11` |
 | `tunnelProcessCoordinator` | `ITunnelProcessCoordinator` | `node` | 3 | `vs/platform/remoteTunnel/node/tunnelProcessCoordinator.ts:78` |
-| `tunnelService` | `ITunnelService` | `both` | 22 | `vs/platform/tunnel/common/tunnel.ts:17` |
+| `tunnelService` | `ITunnelService` | `both` | 24 | `vs/platform/tunnel/common/tunnel.ts:17` |
 | `unattendedRestartService` | `IUnattendedRestartService` | `both` | 19 | `vs/workbench/services/lifecycle/common/unattendedRestart.ts:14` |
 | `undoRedoService` | `IUndoRedoService` | `both` | 41 | `vs/platform/undoRedo/common/undoRedo.ts:10` |
 | `untitledDocumentTelemetryService` | `IUntitledDocumentTelemetryService` | `both` | 7 | `vs/workbench/services/untitled/common/untitledDocumentTelemetry.ts:9` |
@@ -804,7 +804,7 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `walkthroughsService` | `IWalkthroughsService` | `browser` | 4 | `vs/workbench/contrib/welcomeGettingStarted/browser/gettingStartedService.ts:46` |
 | `webviewEditorService` | `IWebviewWorkbenchService` | `browser` | 17 | `vs/workbench/contrib/webviewPanel/browser/webviewWorkbenchService.ts:29` |
 | `webviewManagerService` | `IWebviewManagerService` | `both` | 5 | `vs/platform/webview/common/webviewManagerService.ts:9` |
-| `webviewService` | `IWebviewService` | `browser` | 41 | `vs/workbench/contrib/webview/browser/webview.ts:38` |
+| `webviewService` | `IWebviewService` | `browser` | 42 | `vs/workbench/contrib/webview/browser/webview.ts:38` |
 | `webviewViewService` | `IWebviewViewService` | `browser` | 5 | `vs/workbench/contrib/webviewView/browser/webviewViewService.ts:72` |
 | `windowCanvasService` | `IWindowCanvasService` | `browser` | 14 | `vs/workbench/contrib/sessions/browser/windowCanvas.ts:46` |
 | `windowsMainService` | `IWindowsMainService` | `unknown` | 32 | `vs/platform/windows/electron-main/windows.ts:26` |
@@ -822,7 +822,7 @@ digest: `e4f0b77ed75a6d3e4c6a8d874c9a7ae22e0b3769dd19265841cd9e75278d5c0d`
 | `workspaceSandboxPathService` | `IWorkspaceSandboxPathService` | `node` | 5 | `vs/platform/agentHost/node/workspaceSandboxPathService.ts:31` |
 | `workspaceTagsService` | `IWorkspaceTagsService` | `both` | 5 | `vs/workbench/contrib/tags/common/workspaceTags.ts:13` |
 | `workspaceTrustEnablementService` | `IWorkspaceTrustEnablementService` | `both` | 31 | `vs/platform/workspace/common/workspaceTrust.ts:45` |
-| `workspaceTrustManagementService` | `IWorkspaceTrustManagementService` | `both` | 151 | `vs/platform/workspace/common/workspaceTrust.ts:67` |
+| `workspaceTrustManagementService` | `IWorkspaceTrustManagementService` | `both` | 153 | `vs/platform/workspace/common/workspaceTrust.ts:67` |
 | `workspaceTrustRequestService` | `IWorkspaceTrustRequestService` | `both` | 73 | `vs/platform/workspace/common/workspaceTrust.ts:119` |
 | `workspacesHistoryMainService` | `IWorkspacesHistoryMainService` | `unknown` | 4 | `vs/platform/workspaces/electron-main/workspacesHistoryMainService.ts:34` |
 | `workspacesManagementMainService` | `IWorkspacesManagementMainService` | `unknown` | 7 | `vs/platform/workspaces/electron-main/workspacesManagementMainService.ts:29` |

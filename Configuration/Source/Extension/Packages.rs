@@ -3,9 +3,9 @@
 //! ## What this is
 //!
 //! Resolves the dependency closure of the shipped built-in extensions from the
-//! store's derived `Extension` rows (or the same derivation when the store is
-//! absent) and places it into `<Target>/extensions/node_modules`, the directory
-//! a node extension resolves bare imports against.
+//! store's derived `Extension` rows (or the same derivation when the store file
+//! is absent) and places it into `<Target>/extensions/node_modules`, the
+//! directory a node extension resolves bare imports against.
 //!
 //! ## Why it exists
 //!
@@ -27,17 +27,16 @@ use crate::Layout;
 
 /// Place every runtime package the shipped built-ins depend on.
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
-	let mut Rows = match std::env::var("LAND_STORE") {
-		Ok(Store) => {
-			Store::Extension::Read(Path::new(&Store)).unwrap_or_default()
-		},
+	// The store path is the build's declared one (`CLI::Dispatch::Store::Path`);
+	// a failed read is an error, never an empty row list. Only an absent store
+	// file falls back to the live derivation below.
+	let StorePath = crate::CLI::Dispatch::Store::Path();
 
-		Err(_) => {
-			Store::Extension::Read(Path::new(
-				&crate::CLI::Dispatch::Store::Path(),
-			))
-			.unwrap_or_default()
-		},
+	let mut Rows = if Path::new(&StorePath).is_file() {
+		Store::Extension::Read(Path::new(&StorePath))
+			.map_err(|Why| anyhow::anyhow!("extension rows: {Why}"))?
+	} else {
+		Vec::new()
 	};
 
 	if Rows.is_empty() {

@@ -219,3 +219,81 @@ fn RulesReadsProductFreezesAndFoldsAMemberRead() {
 
 	let _ = std::fs::remove_file(&At);
 }
+
+#[test]
+fn AnObjectShorthandBecomesAKeyedProperty() {
+	let Text = "import { isWeb, isMobile } from \"./platform.js\";\nconst Flags = { isWeb, isMobile };\n";
+
+	let Rules = [
+		Define::Rule {
+			Source:"./platform.js".to_string(),
+
+			Export:"isWeb".to_string(),
+
+			Member:String::new(),
+
+			Literal:"false".to_string(),
+		},
+		Define::Rule {
+			Source:"./platform.js".to_string(),
+
+			Export:"isMobile".to_string(),
+
+			Member:String::new(),
+
+			Literal:"false".to_string(),
+		},
+	];
+
+	let Out = Define::Fn(Text, "vs/sessions/browser/workbenchFactory.js", &Rules)
+		.expect("parses")
+		.expect("the rules own the module");
+
+	assert!(Out.contains("{ isWeb: false, isMobile: false }"), "{Out}");
+
+	assert!(!Out.contains("platform.js"), "{Out}");
+}
+
+#[test]
+fn AFalseIfWithoutElseBecomesAnEmptyStatement() {
+	let Text = "import { isWeb } from \"./platform.js\";\nif (a) { A(); } else if (isWeb) { B(); }\n";
+
+	let Rules = [Define::Rule {
+		Source:"./platform.js".to_string(),
+
+		Export:"isWeb".to_string(),
+
+		Member:String::new(),
+
+		Literal:"false".to_string(),
+	}];
+
+	let Out = Define::Fn(Text, "vs/workbench/browser/parts/titlebar/titlebarPart.js", &Rules)
+		.expect("parses")
+		.expect("the rule owns the module");
+
+	assert!(Out.contains("else ;"), "{Out}");
+
+	assert!(!Out.contains("B();"), "{Out}");
+}
+
+#[test]
+fn AnExportSpecifierKeepsTheImport() {
+	let Text = "import { isWeb } from \"./platform.js\";\nexport { isWeb };\n";
+
+	let Rules = [Define::Rule {
+		Source:"./platform.js".to_string(),
+
+		Export:"isWeb".to_string(),
+
+		Member:String::new(),
+
+		Literal:"false".to_string(),
+	}];
+
+	assert_eq!(
+		Define::Fn(Text, "vs/base/common/other.js", &Rules).expect("parses"),
+		None,
+		"the import and the export stay as written"
+	);
+}

@@ -297,11 +297,20 @@ fn Substitute(
 		Text,
 
 		Edits:Vec::new(),
+
+		Unhandled:false,
 	};
 
 	Replacer.visit_program(&Return.program);
 
-	let mut All = Edits;
+	// An import stays when a bound name is used where a literal cannot stand
+	// (an export specifier or an assignment target): dropping the import would
+	// leave the name unresolved at run time.
+	let mut All:Vec<Patch::Edit> = Vec::new();
+
+	if !Replacer.Unhandled {
+		All.extend(Edits);
+	}
 
 	All.extend(Replacer.Edits);
 
@@ -345,9 +354,136 @@ struct Replacer<'s> {
 	Text:&'s str,
 
 	Edits:Vec<Patch::Edit>,
+
+	/// Set when a bound name is used where a literal cannot stand, so the
+	/// import is kept.
+	Unhandled:bool,
 }
 
 impl<'a> Visit<'a> for Replacer<'_> {
+	fn visit_object_property(&mut self, It:&oxc_ast::ast::ObjectProperty<'a>) {
+		match It.shorthand {
+			true => {
+				let Value = match &It.value {
+					Expression::Identifier(Each) => Each,
+
+					_ => {
+						walk::walk_object_property(self, It);
+
+						return;
+					},
+				};
+
+				let Resolved = Value
+					.reference_id
+					.get()
+					.and_then(|Each| self.Scoping.get_reference(Each).symbol_id());
+
+				let Resolved = match Resolved {
+					Some(Each) => Each,
+
+					None => {
+						walk::walk_object_property(self, It);
+
+						return;
+					},
+				};
+
+				let Literal = match self
+					.Symbols
+					.iter()
+					.find(|(Symbol, _)| *Symbol == Resolved)
+				{
+					Some((_, Each)) => Each.clone(),
+
+					None => {
+						walk::walk_object_property(self, It);
+
+						return;
+					},
+				};
+
+				// `{ isWeb }` becomes `{ isWeb: false }`, not `{ false }`.
+				let Start = It.span.start as usize;
+
+				let End = It.span.end as usize;
+
+				let Key = Value.name.as_str();
+
+				self.Edits.push(Edit(
+					self.Text,
+					Start,
+					End,
+					format!("{Key}: {Literal}"),
+				));
+			},
+
+			false => {
+				walk::walk_object_property(self, It);
+			},
+		}
+	}
+
+	fn visit_export_specifier(&mut self, It:&oxc_ast::ast::ExportSpecifier<'a>) {
+		let Local = match &It.local {
+			ModuleExportName::IdentifierReference(Each) => Some(Each),
+
+			_ => None,
+		};
+
+		let Local = match Local {
+			Some(Each) => Each,
+
+			None => {
+				return;
+			},
+		};
+
+		let Resolved = Local
+			.reference_id
+			.get()
+			.and_then(|Each| self.Scoping.get_reference(Each).symbol_id());
+
+		match Resolved {
+			Some(Resolved) => {
+				match self.Symbols.iter().any(|(Symbol, _)| *Symbol == Resolved) {
+					true => {
+						self.Unhandled = true;
+					},
+
+					false => {},
+				}
+			},
+
+			None => {},
+		}
+	}
+
+	fn visit_assignment_target_property_identifier(
+		&mut self,
+		It:&oxc_ast::ast::AssignmentTargetPropertyIdentifier<'a>,
+	) {
+		let Resolved = It
+			.binding
+			.reference_id
+			.get()
+			.and_then(|Each| self.Scoping.get_reference(Each).symbol_id());
+
+		match Resolved {
+			Some(Resolved) => {
+				match self.Symbols.iter().any(|(Symbol, _)| *Symbol == Resolved) {
+					true => {
+						self.Unhandled = true;
+					},
+
+					false => {},
+				}
+			},
+
+			None => {},
+		}
+	}
+
 	fn visit_static_member_expression(
 		&mut self,
 
@@ -516,7 +652,10 @@ impl<'a> Visit<'a> for Folder<'_> {
 				self.Text[Span.start as usize..Span.end as usize].to_string()
 			},
 
-			None => String::new(),
+			// An `if` in single-statement position (`else if (false) ...`) needs
+			// a statement; an empty statement is valid everywhere a statement
+			// is, unlike an empty string.
+			None => String::from(";"),
 		};
 
 		let Start = It.span.start as usize;
