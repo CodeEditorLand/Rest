@@ -24,9 +24,7 @@
 //! - A claimed motif unclaimed by the pass: a motif named by a declared
 //!   `FactKind`'s callee list is marked `Claimed`.
 
-use std::collections::{HashMap, HashSet};
-
-use bbtree::unsync::BBTreeMap;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::{Outcome, Partial};
 
@@ -60,11 +58,11 @@ pub fn Fn(
 
 	let mut Surfaces:Vec<Store::Surface::Type> = Vec::new();
 
-	let mut References:HashMap<String, HashSet<String>> = HashMap::new();
+	let mut References:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	let mut Mined_Counts:BBTreeMap<
 		String,
-		(u64, std::collections::BTreeSet<String>, String),
+		(u64, BBTreeSet<String>, String),
 	> = BBTreeMap::new();
 
 	let mut Matched:BBTreeMap<String, usize> = BBTreeMap::new();
@@ -106,7 +104,7 @@ pub fn Fn(
 			let Entry = Mined_Counts.entry(Hit.Motif).or_insert_with(|| {
 				(
 					0,
-					std::collections::BTreeSet::new(),
+					BBTreeSet::new(),
 					format!("{}:{}", Each.Module, Hit.Line),
 				)
 			});
@@ -126,8 +124,10 @@ pub fn Fn(
 	}
 
 	for One in &mut Services {
-		One.Dependents =
-			Store::Reduce::Referrers(&References, &One.Symbol, &One.Module);
+		One.Dependents = Store::Reduce::Referrers(
+			References.get(One.Symbol.as_str()).into_iter().flatten(),
+			&One.Module,
+		);
 	}
 
 	let Services =
