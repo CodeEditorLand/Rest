@@ -283,6 +283,31 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		}
 	}
 
+	if Module.ends_with("workbench/electron-browser/desktop.main.js") {
+		match Rewrite::Checkpoint::Fn(&Current) {
+			Rewrite::Checkpoint::Outcome::Rewritten(Each) => {
+				Current = Each;
+
+				Applied = true;
+			},
+
+			Rewrite::Checkpoint::Outcome::AlreadyPresent => {
+				Satisfied = true;
+			},
+
+			Rewrite::Checkpoint::Outcome::Absent(Each) => {
+				Refused =
+					Some(format!("the checkpoint anchor `{Each}` was not found"));
+			},
+
+			Rewrite::Checkpoint::Outcome::Ambiguous(Each, Count) => {
+				Refused = Some(format!(
+					"the checkpoint anchor `{Each}` occurs {Count} times"
+				));
+			},
+		}
+	}
+
 	if Module.ends_with("platform/storage/common/storage.js") {
 		match Rewrite::Enablement::Fn(&Current) {
 			Rewrite::Outcome::Rewritten(Each) => {
