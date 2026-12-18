@@ -22,7 +22,7 @@
 //!   `Record`, which prints `not written: {why}` on failure.
 //! - An unclaimed motif lost on re-mining: the `Claimed` flag of an existing
 //!   row is carried onto the fresh scan.
-//! - A stale key space: `Keys::Collect` runs after the writes.
+//! - A stale key space: `Key::Collect` runs after the writes.
 
 use super::{FactTable, Record};
 
@@ -126,7 +126,7 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	// The facts pass changed tables; refresh the derived key space so the
 	// store stays consistent for the next gate.
-	match Store::Reducer::Run(std::path::Path::new(&Store), "Keys::Collect") {
+	match Store::Reducer::Run(std::path::Path::new(&Store), "Key::Collect") {
 		Ok(Text) => println!("{Text}"),
 
 		Err(Why) => eprintln!("keys not collected: {Why}"),
