@@ -150,6 +150,11 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 	let mut Matched:std::collections::BTreeSet<String> =
 		std::collections::BTreeSet::new();
 
+	// Walk first (cheap), then realise files in parallel: every file is
+	// independent and `par_iter().map().collect()` keeps the walk order, so
+	// the report is byte-for-byte the same as the sequential one.
+	let mut Paths:Vec<PathBuf> = Vec::new();
+
 	for Each in walkdir::WalkDir::new(Root) {
 		let Entry = R!(Take_Ok(Each, Each, Cause, {
 			Report.Refused.push(Refusal {
@@ -178,94 +183,182 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 			},
 		}
 
-		let Path = Entry.path();
+		Paths.push(Entry.path().to_path_buf());
+	}
 
-		let Module = R!(Path |> Lossy);
+	struct File_Result {
+		Matched:Option<String>,
 
-		let Current =
-			R!(Take_Ok(std::fs::read_to_string(Path), Each, Cause, {
-				Report.Refused.push(Refusal {
-					Module,
+		Written:Option<PathBuf>,
 
-					Reason:Cause.to_string(),
-				});
+		Unchanged:bool,
 
-				continue;
-			}));
+		Refused:Option<Refusal>,
+	}
 
-		let MapExists =
-			std::path::Path::new(&format!("{}.map", Module)).exists();
+	use rayon::prelude::*;
 
-		let Realised = crate::Realize::Fn(
-			&Module,
-			&Current,
-			&crate::Realize::Context {
-				Contracts,
+	let Results:Vec<File_Result> = Paths
+		.par_iter()
+		.map(|Path| {
+			let Module = R!(Path.as_path() |> Lossy);
 
-				MapExists,
+			let Current = match std::fs::read_to_string(Path) {
+				Ok(Each) => Each,
 
-				Bundled,
+				Err(Cause) => {
+					return File_Result {
+						Matched:None,
 
-				Disable,
+						Written:None,
 
-				Configure,
+						Unchanged:false,
 
-				Defines,
-
-				Sequential,
-
-				Services,
-			},
-		);
-
-		match Substitute::Select::Fn(Contracts, &Module) {
-			Substitute::Select::Selection::One(Each) => {
-				Matched.insert(Each.Identity.clone());
-			},
-
-			_ => {},
-		}
-
-		let Next = match Realised {
-			crate::Realize::Outcome::Realized(Each) => Each,
-
-			crate::Realize::Outcome::Unchanged => {
-				Report.Unchanged += 1;
-
-				continue;
-			},
-
-			crate::Realize::Outcome::NotOwned => {
-				continue;
-			},
-
-			crate::Realize::Outcome::Refused(Reason) => {
-				Report.Refused.push(Refusal { Module, Reason });
-
-				continue;
-			},
-		};
-
-		match Next == Current {
-			true => {
-				Report.Unchanged += 1;
-			},
-
-			false => {
-				match std::fs::write(Path, &Next) {
-					Ok(_) => {
-						Report.Written.push(Path.to_path_buf());
-					},
-
-					Err(Cause) => {
-						Report.Refused.push(Refusal {
+						Refused:Some(Refusal {
 							Module,
 
 							Reason:Cause.to_string(),
-						});
-					},
-				}
-			},
+						}),
+					};
+				},
+			};
+
+			let MapExists =
+				std::path::Path::new(&format!("{}.map", Module)).exists();
+
+			let Realised = crate::Realize::Fn(
+				&Module,
+				&Current,
+				&crate::Realize::Context {
+					Contracts,
+
+					MapExists,
+
+					Bundled,
+
+					Disable,
+
+					Configure,
+
+					Defines,
+
+					Sequential,
+
+					Services,
+				},
+			);
+
+			let Matched_Here = match Substitute::Select::Fn(Contracts, &Module) {
+				Substitute::Select::Selection::One(Each) => {
+					Some(Each.Identity.clone())
+				},
+
+				_ => None,
+			};
+
+			let Next = match Realised {
+				crate::Realize::Outcome::Realized(Each) => Each,
+
+				crate::Realize::Outcome::Unchanged => {
+					return File_Result {
+						Matched:Matched_Here,
+
+						Written:None,
+
+						Unchanged:true,
+
+						Refused:None,
+					};
+				},
+
+				crate::Realize::Outcome::NotOwned => {
+					return File_Result {
+						Matched:Matched_Here,
+
+						Written:None,
+
+						Unchanged:false,
+
+						Refused:None,
+					};
+				},
+
+				crate::Realize::Outcome::Refused(Reason) => {
+					return File_Result {
+						Matched:Matched_Here,
+
+						Written:None,
+
+						Unchanged:false,
+
+						Refused:Some(Refusal { Module, Reason }),
+					};
+				},
+			};
+
+			match Next == Current {
+				true => {
+					File_Result {
+						Matched:Matched_Here,
+
+						Written:None,
+
+						Unchanged:true,
+
+						Refused:None,
+					}
+				},
+
+				false => {
+					match std::fs::write(Path, &Next) {
+						Ok(_) => {
+							File_Result {
+								Matched:Matched_Here,
+
+								Written:Some(Path.to_path_buf()),
+
+								Unchanged:false,
+
+								Refused:None,
+							}
+						},
+
+						Err(Cause) => {
+							File_Result {
+								Matched:Matched_Here,
+
+								Written:None,
+
+								Unchanged:false,
+
+								Refused:Some(Refusal {
+									Module,
+
+									Reason:Cause.to_string(),
+								}),
+							}
+						},
+					}
+				},
+			}
+		})
+		.collect();
+
+	for Each in Results {
+		if let Some(Identity) = Each.Matched {
+			Matched.insert(Identity);
+		}
+
+		if Each.Unchanged {
+			Report.Unchanged += 1;
+		}
+
+		if let Some(Path) = Each.Written {
+			Report.Written.push(Path);
+		}
+
+		if let Some(Refusal) = Each.Refused {
+			Report.Refused.push(Refusal);
 		}
 	}
 
