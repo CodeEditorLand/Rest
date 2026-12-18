@@ -86,29 +86,31 @@ fn Every_Main_Entry_Has_A_Source_Root() {
 	);
 }
 
-/// The enablement rewrite injects both bridges and is idempotent.
+/// The enablement programs inject both bridges and are idempotent.
 #[test]
 fn Enablement_Rewrite_Is_Idempotent() {
-	let Source = "class A {\n\tstore(key, value, scope, target, external = \
-	              false) {\n\t\treturn 1;\n\t}\n\tremove(key, scope, external \
-	              = false) {\n\t\treturn 2;\n\t}\n}\n";
+	let Source = "class A {\n	store(key, value, scope, target, external = false) {\n		return 1;\n	}\n	remove(key, scope, external = false) {\n		return 2;\n	}\n}\n";
 
-	let First = Library::Rewrite::Enablement::Fn(Source);
+	let First = Library::Rewrite::Programs::Fn(
+		Source,
+		Library::Rewrite::Programs::Enablement_Marker,
+		&Library::Rewrite::Programs::Enablement(),
+	);
 
 	let Text = match First {
-		Library::Rewrite::Outcome::Rewritten(Each) => Each,
+		Library::Rewrite::Programs::Outcome::Rewritten(Each) => Each,
 
 		_ => panic!("expected the rewrite to apply"),
 	};
 
-	assert!(Text.contains("extensions:setDisabled"));
+	assert_eq!(Text.matches("extensions:setDisabled").count(), 2);
 
-	assert!(Text.contains("__LAND_ENABLEMENT_STORE__"));
-
-	assert!(Text.contains("__LAND_ENABLEMENT_REMOVE__"));
-
-	match Library::Rewrite::Enablement::Fn(&Text) {
-		Library::Rewrite::Outcome::AlreadyPresent => {},
+	match Library::Rewrite::Programs::Fn(
+		&Text,
+		Library::Rewrite::Programs::Enablement_Marker,
+		&Library::Rewrite::Programs::Enablement(),
+	) {
+		Library::Rewrite::Programs::Outcome::AlreadyPresent => {},
 
 		_ => panic!("expected the second run to be already present"),
 	}
