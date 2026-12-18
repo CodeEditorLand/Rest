@@ -30,7 +30,7 @@ use super::{Outcome, Witness};
 use crate::Patch;
 
 /// The marker the worker-URL rewrite leaves behind.
-pub const Marker:&str = "/* __LAND_WORKER_URLS_REWRITTEN__ */";
+pub const Marker:&str = Store::Vocabulary::Marker::Worker;
 
 /// Collects every `new URL("<worker entry>", import.meta.url)` construction.
 struct Workers<'a> {

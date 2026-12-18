@@ -20,7 +20,7 @@
 use super::Outcome;
 
 /// The marker the output-services module carries.
-pub const Marker:&str = "/* __LAND_OUTPUT_FOLDER_CATCH__ */";
+pub const Marker:&str = Store::Vocabulary::Marker::Output_Folder_Catch;
 
 /// Swallow the one rejection the output folder creation can raise.
 pub fn Fn(Text:&str) -> Outcome {

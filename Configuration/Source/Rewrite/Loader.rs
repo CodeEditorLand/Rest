@@ -36,7 +36,7 @@ use super::{Outcome, Placement, Witness};
 use crate::Patch;
 
 /// The marker the rewritten module carries.
-pub const Marker:&str = "/* __LAND_WORKBENCH_BASE_URL_REWRITTEN__ */";
+pub const Marker:&str = Store::Vocabulary::Marker::Loader;
 
 /// The replacement expression.
 /// The loader base URL, for one placement.

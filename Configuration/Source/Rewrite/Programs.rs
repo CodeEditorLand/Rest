@@ -49,7 +49,7 @@ use oxc_span::SourceType;
 use crate::Patch;
 
 /// The placeholder a template program uses for the matched source text.
-pub const Placeholder:&str = "__LAND_ANCHOR__";
+pub const Placeholder:&str = Store::Vocabulary::Marker::Program_Anchor;
 
 /// What the compiler looks for: one AST shape named by identifiers.
 #[derive(Debug, Clone, Copy)]
@@ -132,13 +132,13 @@ pub enum Outcome {
 }
 
 /// The `Boot` marker; its presence means the programs already ran.
-pub const Boot_Marker:&str = "land:wb:main";
+pub const Boot_Marker:&str = Store::Vocabulary::Marker::Boot;
 
 /// The `Checkpoint` marker; its presence means the programs already ran.
-pub const Checkpoint_Marker:&str = "land:desktop:CP1:MainProcessService";
+pub const Checkpoint_Marker:&str = Store::Vocabulary::Marker::Checkpoint;
 
 /// The `Enablement` marker; its presence means the programs already ran.
-pub const Enablement_Marker:&str = "extensions:setDisabled";
+pub const Enablement_Marker:&str = Store::Vocabulary::Marker::Enablement;
 
 /// Include one compiled program module from `OUT_DIR/Rewrite/Programs`.
 macro_rules! Program {
