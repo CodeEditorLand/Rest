@@ -358,22 +358,36 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	}
 
 	if Module.ends_with("platform/storage/common/storage.js") {
-		match Rewrite::Enablement::Fn(&Current) {
-			Rewrite::Outcome::Rewritten(Each) => {
+		match Rewrite::Programs::Fn(
+			&Current,
+			Rewrite::Programs::Enablement_Marker,
+			&Rewrite::Programs::Enablement(),
+		) {
+			Rewrite::Programs::Outcome::Rewritten(Each) => {
 				Current = Each;
 
 				Applied = true;
 			},
 
-			Rewrite::Outcome::AlreadyPresent => {
+			Rewrite::Programs::Outcome::AlreadyPresent => {
 				Satisfied = true;
 			},
 
-			Rewrite::Outcome::Absent => {
-				Refused = Some(
-					"the storage store/remove anchors were not found"
-						.to_string(),
-				);
+			Rewrite::Programs::Outcome::Absent(Each) => {
+				Refused = Some(format!(
+					"the enablement shape `{Each}` was not found"
+				));
+			},
+
+			Rewrite::Programs::Outcome::Ambiguous(Each, Count) => {
+				Refused = Some(format!(
+					"the enablement shape `{Each}` occurs {Count} times"
+				));
+			},
+
+			Rewrite::Programs::Outcome::Refused(Cause) => {
+				Refused =
+					Some(format!("the enablement programs refused: {Cause}"));
 			},
 		}
 	}

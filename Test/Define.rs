@@ -448,8 +448,9 @@ fn AGlobalRuleFoldsANegatedBranchAndAShadowedLocalStays() {
 
 #[test]
 fn AGlobalOrAndAStringEqualityFoldTheirBranches() {
-	let Text = "if (!__PostHogEnabled__ || !__DEV__) { return; }\nif \
-	            (Tier === \"Node\") { Node(); } else { Mountain(); }\n";
+	let Text = "function F() { if (!__PostHogEnabled__ || !__DEV__) { \
+	            return; } }\nif (Tier === \"Node\") { Node(); } else { \
+	            Mountain(); }\n";
 
 	let Rules = [
 		GlobalRule("__PostHogEnabled__", "true"),

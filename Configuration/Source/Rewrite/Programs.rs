@@ -78,6 +78,9 @@ pub enum Find {
 	/// A destructuring declaration naming `<Property>` from
 	/// `await Promise.all(...)`.
 	Variable_Promise(&'static str),
+
+	/// A class method whose key is the identifier (`store(...) { ... }`).
+	Method(&'static str),
 }
 
 /// Where the program goes relative to the match.
@@ -133,6 +136,9 @@ pub const Boot_Marker:&str = "land:wb:main";
 
 /// The `Checkpoint` marker; its presence means the programs already ran.
 pub const Checkpoint_Marker:&str = "land:desktop:CP1:MainProcessService";
+
+/// The `Enablement` marker; its presence means the programs already ran.
+pub const Enablement_Marker:&str = "extensions:setDisabled";
 
 const Boot_Listeners:&str = include_str!(concat!(
 	env!("OUT_DIR"),
@@ -190,6 +196,16 @@ const Checkpoint_PromiseAll:&str = include_str!(concat!(
 const Checkpoint_Workbench:&str = include_str!(concat!(
 	env!("OUT_DIR"),
 	"/Rewrite/Programs/Checkpoint/Workbench.js"
+));
+
+const Enablement_Store:&str = include_str!(concat!(
+	env!("OUT_DIR"),
+	"/Rewrite/Programs/Enablement/Store.js"
+));
+
+const Enablement_Remove:&str = include_str!(concat!(
+	env!("OUT_DIR"),
+	"/Rewrite/Programs/Enablement/Remove.js"
 ));
 
 /// The programs and shapes for `code/electron-browser/workbench/workbench.js`.
@@ -288,6 +304,26 @@ pub fn Checkpoint() -> Vec<Step> {
 			Place:Place::Before,
 
 			Program:Checkpoint_Workbench,
+		},
+	]
+}
+
+/// The programs and shapes for `platform/storage/common/storage.js`.
+pub fn Enablement() -> Vec<Step> {
+	vec![
+		Step {
+			Find:Find::Method("store"),
+
+			Place:Place::Before,
+
+			Program:Enablement_Store,
+		},
+		Step {
+			Find:Find::Method("remove"),
+
+			Place:Place::Before,
+
+			Program:Enablement_Remove,
 		},
 	]
 }
@@ -409,6 +445,8 @@ fn Describe(Find:&Find) -> String {
 		Find::Variable_Promise(Property) => {
 			format!("a destructuring of Promise.all naming {Property}")
 		},
+
+		Find::Method(Name) => format!("the method {Name}(...)"),
 	}
 }
 
@@ -514,6 +552,29 @@ impl<'a> Visit<'a> for Matcher {
 		}
 
 		walk::walk_new_expression(self, It);
+	}
+
+	fn visit_method_definition(
+		&mut self,
+		It:&oxc_ast::ast::MethodDefinition<'a>,
+	) {
+		if let Find::Method(Name) = self.Find {
+			match &It.key {
+				oxc_ast::ast::PropertyKey::StaticIdentifier(Ident) => {
+					if Ident.name.as_str() == Name {
+						if let Some(Body) = &It.value.body {
+							let Start = Body.span.start as usize + 1;
+
+							self.Hits.push((Start, Start));
+						}
+					}
+				},
+
+				_ => {},
+			}
+		}
+
+		walk::walk_method_definition(self, It);
 	}
 }
 
