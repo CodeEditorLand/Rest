@@ -65,10 +65,7 @@ pub(crate) async fn Fn<Build:Rebuild::Trait>(
 										true => {
 											let Options =
 										Configuration::Compile::Struct {
-											Entry:vec![vec![
-												Path.to_string_lossy()
-													.to_string(),
-											]],
+											Entry:vec![vec![R!(Path |> Lossy)]],
 											..Options.clone()
 										};
 
