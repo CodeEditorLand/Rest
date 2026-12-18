@@ -39,12 +39,12 @@ fi
 printf '[Rest] Compiling Source/NPM with %s\n' "$Rest"
 
 "$Rest" compile \
-	--input Source/NPM \
+	--input Configuration/Source/NPM \
 	--output Target/NPM \
 	--Parallel
 
 "$Rest" compile \
-	--input Source/Bin \
+	--input Configuration/Source/Bin \
 	--output Target/Bin \
 	--Parallel
 
