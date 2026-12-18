@@ -110,7 +110,7 @@ pub fn Key_Of(
 
 	Value:&str,
 
-	Consts:&std::collections::HashMap<String, String>,
+	Consts:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Option<(String, u32)> {
 	let (Index, Prop) = match Arg.split_once('.') {
 		Some((Index, Prop)) => {
