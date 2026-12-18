@@ -196,6 +196,33 @@ pub fn Product(Store:&str, Outcome:&crate::Facts::Scan::Outcome) {
 	Surfaces.dedup_by(|A, B| A.Id == B.Id);
 
 	Record::Plain("surfaces", Store::Surface::Write(Path, &Surfaces));
+
+	// Derive the S2 invocation/sequence rows from the surface inventory and
+	// merge them with the existing S2 rows by id.
+	let Derived_S2 = Store::Join::S2_From_Surfaces(&Surfaces);
+
+	let mut Invocations = Store::S2Invocation::Read(Path).unwrap_or_default();
+
+	Invocations.extend(Derived_S2.Invocations);
+
+	Invocations.sort_by(|A, B| A.Id.cmp(&B.Id));
+
+	Invocations.dedup_by(|A, B| A.Id == B.Id);
+
+	Record::Plain(
+		"s2_invocations",
+		Store::S2Invocation::Write(Path, &Invocations),
+	);
+
+	let mut Sequences = Store::S2Sequence::Read(Path).unwrap_or_default();
+
+	Sequences.extend(Derived_S2.Sequences);
+
+	Sequences.sort_by(|A, B| A.Id.cmp(&B.Id));
+
+	Sequences.dedup_by(|A, B| A.Id == B.Id);
+
+	Record::Plain("s2_sequences", Store::S2Sequence::Write(Path, &Sequences));
 }
 
 /// Write the five mined tables the `facts` verb owns.
