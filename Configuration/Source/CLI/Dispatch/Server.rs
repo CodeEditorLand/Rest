@@ -4,8 +4,8 @@
 //!
 //! Compiles the VS Code server tree (`Server::Fn`), then runs the three steps
 //! that make the build usable by the other Elements: `Publish` (the `Tree`
-//! artefact and the `Notice` derivation), `Facts` (one OXC pass writing every
-//! fact table) and `Model` (the Element's own projection).
+//! artefact), `Facts` (one OXC pass writing every fact table) and `Model` (the
+//! Element's own projection).
 //!
 //! ## Why it exists
 //!

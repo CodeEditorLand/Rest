@@ -3,8 +3,7 @@
 //! ## What this is
 //!
 //! After a successful compile: the `Tree` artefact (the address the build
-//! actually wrote to) and the `Notice` derivation, projected as a file a
-//! reader can diff and a consumer can verify.
+//! actually wrote to) is published with its digest.
 //!
 //! ## Why it exists
 //!
@@ -21,7 +20,7 @@
 //! - A phantom artefact: the address published is the layout's own `Target`,
 //!   never a repo-relative guess resolved against the process's cwd.
 
-/// Publish the `Tree` artefact and project the `Notice` derivation.
+/// Publish the `Tree` artefact.
 pub fn Fn(Store:&str) {
 	// The variant this build produced; empty means "any" to a consumer.
 	let Variant = R!(std::env::var("Product") |> Default);
@@ -47,36 +46,5 @@ pub fn Fn(Store:&str) {
 		},
 
 		Err(Why) => eprintln!("not published: {Why}"),
-	}
-
-	// The derivation, written down: the same declaration the macro expanded
-	// into this crate, as a file a reader can diff and a consumer can verify.
-	let Text = Store::Derive::Notice("Rest", &[]);
-
-	match Text {
-		Ok(Text) => {
-			let At = std::path::Path::new(crate::Layout::Default::Projection)
-				.join("Notice")
-				.join("Rest.rs");
-
-			match Store::Project::Fn(
-				std::path::Path::new(Store),
-				&At,
-				"Rest",
-				"Notice",
-				&Text,
-			) {
-				Ok(Projected) => {
-					println!(
-						"projected {} {} digest {}",
-						Projected.Element, Projected.Kind, Projected.Digest
-					)
-				},
-
-				Err(Why) => eprintln!("not projected: {Why}"),
-			}
-		},
-
-		Err(Why) => eprintln!("not projected: {Why}"),
 	}
 }

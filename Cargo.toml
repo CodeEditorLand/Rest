@@ -27,7 +27,6 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 
 Store = { workspace = true }
-StoreNotice = { workspace = true }
 bbtree = { workspace = true }
 REPL = { workspace = true, optional = true }
 
@@ -97,10 +96,6 @@ targets = [
 	"x86_64-apple-darwin",
 	"aarch64-apple-darwin",
 ]
-
-[[test]]
-name = "Notice"
-path = "Test/Notice.rs"
 
 [[test]]
 name = "Compile"

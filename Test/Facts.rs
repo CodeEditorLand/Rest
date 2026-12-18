@@ -1,15 +1,14 @@
-//! # Rest::Test::Facts: `Facts` macros expanded against the real store
+//! # Rest::Test::Facts: `Facts` macro expanded against the real store
 //!
 //! ## What this is
 //!
 //! Expands `Facts::Services!` (the redb Service table, >700 entries, `Known`
-//! membership) and `Facts::Notice!` (Claim rows for Rest) in a real crate
-//! against `Target/Knowledge.redb`.
+//! membership) in a real crate against `Target/Knowledge.redb`.
 //!
 //! ## What it refuses
 //!
-//! - An undeclared service id is `Known == false`; Rest claims no artefacts so
-//!   `Notice::Needs` is empty: mismatches fail the assertions.
+//! - An undeclared service id is `Known == false`: a mismatch fails the
+//!   assertions.
 
 #![allow(
 	non_snake_case,
@@ -24,10 +23,6 @@
 
 // Services: expanded from the redb Service table.
 Facts::Services! { "../../Target/Knowledge.redb" }
-
-// Notice: expanded from the Claim rows for Rest (Rest claims nothing, so Needs
-// is empty).
-Facts::Notice! { "../../Target/Knowledge.redb", "Rest" }
 
 #[test]
 fn services_macro_expands_the_derived_table() {
@@ -45,11 +40,4 @@ fn services_macro_expands_the_derived_table() {
 	);
 
 	assert!(!Known("notARealService"), "an undeclared id is not known");
-}
-
-#[test]
-fn notice_macro_expands_from_claims() {
-	assert_eq!(Notice::Element, "Rest");
-
-	assert!(Notice::Needs.is_empty(), "Rest claims no artefacts");
 }
