@@ -34,7 +34,9 @@ pub fn From(
 	let Contributes = R!(Let_Some(
 		Manifest.get("contributes").and_then(|Each| Each.as_object()),
 		Contributes,
-		return Vec::new()
+		{
+			return Vec::new();
+		}
 	));
 
 	let Plane = String::from("Contribution");

@@ -74,7 +74,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 				.and_then(|Each| Each.to_str())
 				.map(str::to_string),
 			Name,
-			continue
+			{
+				continue;
+			}
 		));
 
 		if Name.starts_with('.') || Name == "node_modules" {
@@ -210,14 +212,18 @@ pub fn Shared(Paths:&Layout::Struct) -> Vec<(String, String)> {
 		let Map = R!(Let_Some(
 			Parsed.get(Section).and_then(|Each| Each.as_object()),
 			Map,
-			continue
+			{
+				continue;
+			}
 		));
 
 		for (Name, Value) in Map {
 			let Alias = R!(Let_Some(
 				Value.as_str().and_then(|Each| Each.strip_prefix("npm:")),
 				Alias,
-				continue
+				{
+					continue;
+				}
 			));
 
 			let Package = match Alias.rsplit_once('@') {

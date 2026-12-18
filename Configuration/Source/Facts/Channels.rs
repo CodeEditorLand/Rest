@@ -45,7 +45,9 @@ fn Initializer(Text:&str, Name:&str) -> Option<String> {
 	for Keyword in ["const ", "let "] {
 		let Needle = format!("{Keyword}{Name} =");
 
-		let At = R!(Let_Some(Text.find(&Needle), At, continue));
+		let At = R!(Let_Some(Text.find(&Needle), At, {
+			continue;
+		}));
 
 		let Rest = &Text[At + Needle.len()..];
 

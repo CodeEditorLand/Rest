@@ -37,7 +37,9 @@ pub fn From(Text:&str, Relative:&str) -> Vec<Store::Surface::Type> {
 			continue;
 		}
 
-		let Position = R!(Let_Some(Trim.find("fn "), Position, continue));
+		let Position = R!(Let_Some(Trim.find("fn "), Position, {
+			continue;
+		}));
 
 		let Rest = &Trim[Position + 3..];
 

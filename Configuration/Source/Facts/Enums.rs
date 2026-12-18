@@ -41,7 +41,9 @@ impl<'a> Visit<'a> for Collector {
 				continue;
 			};
 
-			let Value = R!(Let_Some(Lit.value.as_str(), Value, continue));
+			let Value = R!(Let_Some(Lit.value.as_str(), Value, {
+				continue;
+			}));
 
 			let Name = match &Member.id {
 				TSEnumMemberName::Identifier(Ident) => Ident.name.as_str(),
