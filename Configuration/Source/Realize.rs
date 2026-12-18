@@ -214,7 +214,8 @@ fn Replacing(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 
 /// The additive operations, applied in one sequence over one text.
 fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
-	let mut Current = Text.to_string();
+	let mut Current:std::borrow::Cow<'_, str> =
+		std::borrow::Cow::Borrowed(Text);
 
 	let mut Applied = false;
 
@@ -224,7 +225,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 	match crate::Configure::Selected(Context.Configure, Module, &Current) {
 		Ok(Some(Each)) => {
-			Current = Each;
+			Current = std::borrow::Cow::Owned(Each);
 
 			Applied = true;
 		},
@@ -249,7 +250,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	// left untouched (`Ok(None)`).
 	match crate::Define::Fn(&Current, Module, Context.Defines) {
 		Ok(Some(Each)) => {
-			Current = Each;
+			Current = std::borrow::Cow::Owned(Each);
 
 			Applied = true;
 		},
@@ -288,7 +289,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	if let Some(Effect) = Rewrite::Programs::Apply(Module, &Current) {
 		match Effect {
 			Rewrite::Programs::Effect::Rewritten(Each) => {
-				Current = Each;
+				Current = std::borrow::Cow::Owned(Each);
 
 				Applied = true;
 			},
@@ -307,7 +308,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		false => {
 			match Strip::CSS(&Current, Module) {
 				Ok(Some(Each)) => {
-					Current = Each;
+					Current = std::borrow::Cow::Owned(Each);
 
 					Applied = true;
 				},
@@ -327,7 +328,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 	match Strip::SourceMap(&Current, Context.MapExists) {
 		Some(Each) => {
-			Current = Each;
+			Current = std::borrow::Cow::Owned(Each);
 
 			Applied = true;
 		},
@@ -341,7 +342,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		Some(Replace::NodeModulesMarker),
 	) {
 		Replace::Outcome::Changed { Text: Each, .. } => {
-			Current = Each;
+			Current = std::borrow::Cow::Owned(Each);
 
 			Applied = true;
 		},
@@ -356,7 +357,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	if Current.contains("static {") {
 		match StaticBlock::Fn(&Current) {
 			Ok(StaticBlock::Outcome::Rewritten(Each)) => {
-				Current = Each;
+				Current = std::borrow::Cow::Owned(Each);
 
 				Applied = true;
 			},
@@ -397,7 +398,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 		None => {
 			match Applied {
-				true => Outcome::Realized(Current),
+				true => Outcome::Realized(Current.into_owned()),
 
 				false => {
 					match Satisfied {
@@ -420,7 +421,7 @@ fn State(
 
 	Absent:Option<&str>,
 
-	Current:&mut String,
+	Current:&mut std::borrow::Cow<'_, str>,
 
 	Applied:&mut bool,
 
@@ -430,7 +431,7 @@ fn State(
 ) {
 	match Outcome {
 		Rewrite::Outcome::Rewritten(Each) => {
-			*Current = Each;
+			*Current = std::borrow::Cow::Owned(Each);
 
 			*Applied = true;
 		},

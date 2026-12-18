@@ -111,9 +111,9 @@ impl<'a, 'ast> Visit<'ast> for Refs<'a> {
 /// check, not resolved identity: it covers the block's own statement list, and
 /// a name introduced by a destructuring pattern or a `catch` parameter is not
 /// yet seen.
-fn Shadowed(Body:&[Statement]) -> std::collections::BTreeSet<String> {
-	let mut Names:std::collections::BTreeSet<String> =
-		std::collections::BTreeSet::new();
+fn Shadowed(Body:&[Statement]) -> bbtree::unsync::BBTreeSet<String> {
+	let mut Names:bbtree::unsync::BBTreeSet<String> =
+		bbtree::unsync::BBTreeSet::new();
 
 	for Each in Body {
 		match Each {

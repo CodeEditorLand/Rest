@@ -42,10 +42,20 @@ pub enum Selection<'a> {
 }
 
 /// One spelling of a module path: forward slashes, no leading `./`.
-fn Normalise(Module:&str) -> String {
-	let Replaced = Module.replace('\\', "/");
+fn Normalise(Module:&str) -> std::borrow::Cow<'_, str> {
+	use std::borrow::Cow;
 
-	Replaced.trim_start_matches("./").to_string()
+	let Replaced = if Module.contains('\\') {
+		Cow::Owned(Module.replace('\\', "/"))
+	} else {
+		Cow::Borrowed(Module)
+	};
+
+	match Replaced.strip_prefix("./") {
+		Some(Stripped) => Cow::Owned(Stripped.to_string()),
+
+		None => Replaced,
+	}
 }
 
 /// Select the contract that owns `Module`, or report why none does.
@@ -66,7 +76,11 @@ pub fn Fn<'a>(
 
 				false => {
 					Candidate == Original
-						|| Candidate.ends_with(&format!("/{}", Original))
+						|| (Candidate.len() > Original.len()
+							&& Candidate.ends_with(Original.as_ref())
+							&& Candidate.as_bytes()
+								[Candidate.len() - Original.len() - 1]
+								== b'/')
 				},
 			}
 		})
