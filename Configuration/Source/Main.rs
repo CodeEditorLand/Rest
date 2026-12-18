@@ -39,6 +39,9 @@ use Rest::CLI;
 
 #[tokio::main]
 async fn main() {
+	// Bind Rest's own reducer ids so `Store::Reducer::Run` can dispatch them.
+	Rest::Reducer::Register();
+
 	// [Boot] [Telemetry] Bring up the shared dual-pipe (PostHog + OTLP).
 	// A no-op in release builds and when `Capture=false`.
 	Common::Telemetry::Initialize::Fn(
