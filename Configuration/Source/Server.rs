@@ -285,5 +285,46 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// Only now, with every phase green, does the new tree replace the old one.
 	Staging::Swap(Final, StagingRoot, Previous)?;
 
+	// Record who produced the tree's placed artefacts, at which profile and
+	// under which freeze lock: a ready `.app` can then answer which code made
+	// each dependency. A store that is absent is left absent.
+	let Store = std::path::Path::new("../../Target/Knowledge.redb");
+
+	if Store.is_file() {
+		let Variant = std::env::var("ProductFlavor").unwrap_or_default();
+
+		let Lock = Store::ProducedBy::Lock_Digest(Store, &Variant);
+
+		let Profile = match cfg!(debug_assertions) {
+			true => "debug",
+
+			false => "release",
+		};
+
+		match std::env::current_exe() {
+			Ok(Binary) => {
+				for Artifact in [
+					"Element/Rest/Target/Microsoft/VSCode/out/vs",
+					"Element/Rest/Target/Microsoft/VSCode/extensions",
+					"Element/Rest/Target/Microsoft/VSCode/node_modules.asar",
+				] {
+					match Store::ProducedBy::Record(
+						Store, Artifact, "Rest server", Profile, &Binary, &Lock,
+					) {
+						Ok(_) => {},
+
+						Err(Cause) => {
+							println!("producer	refused	{Artifact}: {Cause}");
+						},
+					}
+				}
+			},
+
+			Err(Cause) => {
+				println!("producer	refused	nothing recorded: {Cause}");
+			},
+		}
+	}
+
 	Ok(())
 }
