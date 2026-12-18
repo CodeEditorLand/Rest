@@ -154,6 +154,20 @@ pub fn Product(Store:&str, Outcome:&crate::Facts::Scan::Outcome) {
 		Skipped,
 	);
 
+	// One S2Shape per scanned schema declaration, merged with any existing
+	// shape rows by id.
+	let mut Shapes = Store::S2Shape::Read(Path).unwrap_or_default();
+
+	Shapes.extend(Store::Join::Shapes_From_Schemas(
+		&Store::Schema::Read(Path).unwrap_or_default(),
+	));
+
+	Shapes.sort_by(|A, B| A.Id.cmp(&B.Id));
+
+	Shapes.dedup_by(|A, B| A.Id == B.Id);
+
+	Record::Plain("s2_shapes", Store::S2Shape::Write(Path, &Shapes));
+
 	// The surface inventory is written last: the scanned surfaces plus the
 	// N2 joins over the tables just written (proxy -> schema methods, route ->
 	// command, boundary -> service), deduped by id.
