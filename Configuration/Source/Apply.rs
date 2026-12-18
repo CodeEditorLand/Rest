@@ -151,7 +151,7 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 		std::collections::BTreeSet::new();
 
 	for Each in walkdir::WalkDir::new(Root) {
-		let Entry = M!(Take_Ok(Each, Each, Cause, {
+		let Entry = R!(Take_Ok(Each, Each, Cause, {
 			Report.Refused.push(Refusal {
 				Module:R!(Root |> Lossy),
 
@@ -183,7 +183,7 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 		let Module = R!(Path |> Lossy);
 
 		let Current =
-			M!(Take_Ok(std::fs::read_to_string(Path), Each, Cause, {
+			R!(Take_Ok(std::fs::read_to_string(Path), Each, Cause, {
 				Report.Refused.push(Refusal {
 					Module,
 
@@ -316,7 +316,7 @@ pub fn Fold(Root:&Path, Defines:&[crate::Define::Rule]) -> Report {
 	}
 
 	for Each in walkdir::WalkDir::new(Root) {
-		let Entry = M!(Take_Ok_Or(Each, Each, _, continue));
+		let Entry = R!(Take_Ok_Or(Each, Each, _, continue));
 
 		if !Entry.file_type().is_file() {
 			continue;
@@ -329,7 +329,7 @@ pub fn Fold(Root:&Path, Defines:&[crate::Define::Rule]) -> Report {
 		}
 
 		let Text =
-			M!(Take_Ok_Or(std::fs::read_to_string(Path), Each, _, continue));
+			R!(Take_Ok_Or(std::fs::read_to_string(Path), Each, _, continue));
 
 		let Module = R!(Path
 			.strip_prefix(Root)

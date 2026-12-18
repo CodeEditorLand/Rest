@@ -54,7 +54,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 
 	let mut Skipped = 0usize;
 
-	let Entries = M!(Take_Ok_Or(
+	let Entries = R!(Take_Ok_Or(
 		std::fs::read_dir(&Root),
 		Each,
 		_,
@@ -88,14 +88,14 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 		let Manifest = Directory.join("package.json");
 
 		let Raw =
-			M!(Take_Ok_Or(std::fs::read_to_string(&Manifest), Each, _, {
+			R!(Take_Ok_Or(std::fs::read_to_string(&Manifest), Each, _, {
 				Skipped += 1;
 
 				continue;
 			}));
 
 		let Parsed:Value =
-			M!(Take_Ok_Or(serde_json::from_str(&Raw), Each, _, {
+			R!(Take_Ok_Or(serde_json::from_str(&Raw), Each, _, {
 				Skipped += 1;
 
 				continue;
@@ -196,7 +196,7 @@ pub fn Write(Store:&Path, Outcome:&Outcome) -> Result<usize, String> {
 pub fn Shared(Paths:&Layout::Struct) -> Vec<(String, String)> {
 	let Manifest = Path::new(Paths.Dependency).join("package.json");
 
-	let Raw = M!(Take_Ok_Or(
+	let Raw = R!(Take_Ok_Or(
 		std::fs::read_to_string(&Manifest),
 		Each,
 		_,
@@ -204,7 +204,7 @@ pub fn Shared(Paths:&Layout::Struct) -> Vec<(String, String)> {
 	));
 
 	let Parsed:Value =
-		M!(Take_Ok_Or(serde_json::from_str(&Raw), Each, _, return Vec::new()));
+		R!(Take_Ok_Or(serde_json::from_str(&Raw), Each, _, return Vec::new()));
 
 	let mut Aliases:Vec<(String, String)> = Vec::new();
 

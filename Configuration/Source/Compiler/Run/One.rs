@@ -56,7 +56,7 @@ pub fn Fn(
 
 	let Destination = Path::new(Output).join(Relative).with_extension("js");
 
-	let Source = M!(Take_Ok(std::fs::read_to_string(Path), Text, Cause, {
+	let Source = R!(Take_Ok(std::fs::read_to_string(Path), Text, Cause, {
 		return Err(Diagnostic::Struct {
 			File:File.to_string(),
 

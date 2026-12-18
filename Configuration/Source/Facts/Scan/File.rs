@@ -27,7 +27,7 @@ pub fn Fn(Root:&Path) -> Vec<(PathBuf, String)> {
 	let mut Paths:Vec<(PathBuf, String)> = Vec::new();
 
 	for Each in walkdir::WalkDir::new(Root) {
-		let Entry = M!(Take_Ok_Or(Each, Each, _, continue));
+		let Entry = R!(Take_Ok_Or(Each, Each, _, continue));
 
 		if !Entry.file_type().is_file() {
 			continue;

@@ -133,7 +133,7 @@ pub fn Fn<'a>(
 	// emitted program would differ from the one the caller asked for, with
 	// nothing to say so.
 	let mut Environment =
-		M!(Take_Ok(EnvOptions::from_target(&Config.Target), Each, Cause, {
+		R!(Take_Ok(EnvOptions::from_target(&Config.Target), Each, Cause, {
 			return Err(vec![format!(
 				"Unknown compilation target {}: {}",
 				Config.Target, Cause

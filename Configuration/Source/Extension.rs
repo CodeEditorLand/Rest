@@ -392,7 +392,7 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 			continue;
 		}
 
-		let Parsed:Value = M!(Take_Ok_Or(
+		let Parsed:Value = R!(Take_Ok_Or(
 			serde_json::from_str(&Read!(&Manifest)),
 			Each,
 			_,

@@ -913,7 +913,7 @@ pub fn Reachable(Base:&Path, Roots:&[&str]) -> (BTreeSet<PathBuf>, usize) {
 
 				let mut Missing = 0usize;
 
-				let Text = M!(Take_Ok_Or(
+				let Text = R!(Take_Ok_Or(
 					std::fs::read_to_string(File),
 					Each,
 					_,

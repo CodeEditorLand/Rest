@@ -156,10 +156,10 @@ pub fn Product(Store:&str, Outcome:&crate::Facts::Scan::Outcome) {
 
 	// One S2Shape per scanned schema declaration, merged with any existing
 	// shape rows by id.
-	let mut Shapes = Store::S2Shape::Read(Path).unwrap_or_default();
+	let mut Shapes = R!(Store::S2Shape::Read(Path) |> Default);
 
 	Shapes.extend(Store::Join::Shapes_From_Schemas(
-		&Store::Schema::Read(Path).unwrap_or_default(),
+		&R!(Store::Schema::Read(Path) |> Default),
 	));
 
 	Shapes.sort_by(|A, B| A.Id.cmp(&B.Id));
@@ -171,17 +171,17 @@ pub fn Product(Store:&str, Outcome:&crate::Facts::Scan::Outcome) {
 	// The surface inventory is written last: the scanned surfaces plus the
 	// N2 joins over the tables just written (proxy -> schema methods, route ->
 	// command, boundary -> service), deduped by id.
-	let Proxies = Store::Proxy::Read(Path).unwrap_or_default();
+	let Proxies = R!(Store::Proxy::Read(Path) |> Default);
 
-	let Schemas = Store::Schema::Read(Path).unwrap_or_default();
+	let Schemas = R!(Store::Schema::Read(Path) |> Default);
 
-	let Commands = Store::Command::Read(Path).unwrap_or_default();
+	let Commands = R!(Store::Command::Read(Path) |> Default);
 
-	let Routes = Store::Route::Read(Path).unwrap_or_default();
+	let Routes = R!(Store::Route::Read(Path) |> Default);
 
-	let Boundaries = Store::Boundary::Read(Path).unwrap_or_default();
+	let Boundaries = R!(Store::Boundary::Read(Path) |> Default);
 
-	let Services = Store::Service::Read(Path).unwrap_or_default();
+	let Services = R!(Store::Service::Read(Path) |> Default);
 
 	let mut Surfaces = Outcome.Surfaces.clone();
 
@@ -201,7 +201,7 @@ pub fn Product(Store:&str, Outcome:&crate::Facts::Scan::Outcome) {
 	// merge them with the existing S2 rows by id.
 	let Derived_S2 = Store::Join::S2_From_Surfaces(&Surfaces);
 
-	let mut Invocations = Store::S2Invocation::Read(Path).unwrap_or_default();
+	let mut Invocations = R!(Store::S2Invocation::Read(Path) |> Default);
 
 	Invocations.extend(Derived_S2.Invocations);
 
@@ -214,7 +214,7 @@ pub fn Product(Store:&str, Outcome:&crate::Facts::Scan::Outcome) {
 		Store::S2Invocation::Write(Path, &Invocations),
 	);
 
-	let mut Sequences = Store::S2Sequence::Read(Path).unwrap_or_default();
+	let mut Sequences = R!(Store::S2Sequence::Read(Path) |> Default);
 
 	Sequences.extend(Derived_S2.Sequences);
 
@@ -223,6 +223,19 @@ pub fn Product(Store:&str, Outcome:&crate::Facts::Scan::Outcome) {
 	Sequences.dedup_by(|A, B| A.Id == B.Id);
 
 	Record::Plain("s2_sequences", Store::S2Sequence::Write(Path, &Sequences));
+
+	// One flow per sequence, merged with the existing S2 flows by id.
+	let Derived_Flows = Store::Join::Flows_From_Sequences(&Sequences);
+
+	let mut Flows = R!(Store::S2Flow::Read(Path) |> Default);
+
+	Flows.extend(Derived_Flows);
+
+	Flows.sort_by(|A, B| A.Id.cmp(&B.Id));
+
+	Flows.dedup_by(|A, B| A.Id == B.Id);
+
+	Record::Plain("s2_flows", Store::S2Flow::Write(Path, &Flows));
 }
 
 /// Write the five mined tables the `facts` verb owns.

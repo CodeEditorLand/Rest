@@ -594,6 +594,16 @@ impl<'a> Visit<'a> for Replacer<'_> {
 				Some((_, _, Each)) => Each.clone(),
 
 				None => {
+					// A member read the rules do not cover still needs the
+					// import: keep it rather than emit a dangling identifier.
+					if self
+						.Members
+						.iter()
+						.any(|(Symbol, _, _)| *Symbol == Resolved)
+					{
+						self.Unhandled = true;
+					}
+
 					walk::walk_static_member_expression(self, It);
 
 					return;
@@ -650,6 +660,16 @@ impl<'a> Visit<'a> for Replacer<'_> {
 				Some((_, Each)) => Each.clone(),
 
 				None => {
+					// A bare read of an import that also has member rules
+					// keeps the import alive.
+					if self
+						.Members
+						.iter()
+						.any(|(Symbol, _, _)| *Symbol == Resolved)
+					{
+						self.Unhandled = true;
+					}
+
 					walk::walk_identifier_reference(self, It);
 
 					return;

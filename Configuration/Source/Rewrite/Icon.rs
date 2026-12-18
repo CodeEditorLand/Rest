@@ -71,7 +71,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Outcome {
 
 	let Chain = Chain();
 
-	match crate::Insert::Fn(Text, Anchor, &Chain, Stamp) {
+	match crate::Insert::Fn(Text, &Anchor, &Chain, Stamp) {
 		crate::Insert::Outcome::Inserted(Each) => Outcome::Rewritten(Each),
 
 		crate::Insert::Outcome::AlreadyPresent => Outcome::AlreadyPresent,

@@ -81,7 +81,7 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 		.par_iter()
 		.map(|Each| -> Result<Vec<(String, String)>, Vec<String>> {
 			let Text =
-				M!(Take_Ok(std::fs::read_to_string(Each), Text, Cause, {
+				R!(Take_Ok(std::fs::read_to_string(Each), Text, Cause, {
 					return Err(vec![format!(
 						"Cannot read {}: {}",
 						Each.display(),
@@ -130,7 +130,7 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 				..Collector::default()
 			};
 
-			let Text = M!(Take_Ok_Or(
+			let Text = R!(Take_Ok_Or(
 				std::fs::read_to_string(Each),
 				Text,
 				_,
@@ -185,7 +185,7 @@ pub fn JSON(Names:&BTreeSet<String>, Eol:&str) -> String {
 
 /// Collect the TypeScript files below a directory.
 fn Collect(Directory:&Path, Files:&mut Vec<std::path::PathBuf>) {
-	let Entries = M!(Take_Ok_Or(std::fs::read_dir(Directory), Each, _, return));
+	let Entries = R!(Take_Ok_Or(std::fs::read_dir(Directory), Each, _, return));
 
 	for Each in Entries.flatten() {
 		let Path = Each.path();

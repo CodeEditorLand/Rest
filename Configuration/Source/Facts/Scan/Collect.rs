@@ -45,7 +45,7 @@ pub fn Fn(
 
 	Out.Module = Relative.to_string();
 
-	let Text = M!(Take_Ok_Or(std::fs::read_to_string(Path), Each, _, {
+	let Text = R!(Take_Ok_Or(std::fs::read_to_string(Path), Each, _, {
 		Out.Skipped = 1;
 
 		return Out;

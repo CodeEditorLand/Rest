@@ -125,7 +125,7 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 		false => {},
 	}
 
-	let Rest = M!(Take_Ok(Patch::Fn(Text, &Edits), Each, Cause, {
+	let Rest = R!(Take_Ok(Patch::Fn(Text, &Edits), Each, Cause, {
 		return Err(vec![format!("{:?}", Cause)]);
 	}));
 

@@ -487,9 +487,34 @@ pub fn Fn(Text:&str, Marker:&str, Steps:&[Step]) -> Outcome {
 	}
 }
 
-/// Substitute the matched source text for the template placeholder.
+/// The placeholder the boot programs use for the host template's `Invoke`
+/// binding; `Template` substitutes it from the active `HostTemplate` row.
+pub const Host_Invoke_Token:&str = "__LAND_HOST_INVOKE__";
+
+/// The `Invoke` binding expression of the active host template (or the Tauri
+/// probe when the store has no template).
+pub fn Host_Invoke_Expression() -> String {
+	let Template = crate::Store::HostTemplate::Defaults()
+		.into_iter()
+		.find(|Each| Each.State == "Active");
+
+	match Template.and_then(|Each| {
+		crate::Store::HostTemplate::Binding_For(&Each, "Invoke").map(String::from)
+	}) {
+		Some(Expr) => format!("({Expr})"),
+
+		None => String::from(
+			"((globalThis as any).__TAURI__?.core?.invoke ?? (globalThis as any).__TAURI__?.invoke)",
+		),
+	}
+}
+
+/// Substitute the matched source text for the template placeholder, and the
+/// host invoke token for the active host template's `Invoke` binding.
 fn Template(Program:&str, Anchor:&str) -> String {
-	Program.replace(Placeholder, Anchor)
+	Program
+		.replace(Placeholder, Anchor)
+		.replace(Host_Invoke_Token, &Host_Invoke_Expression())
 }
 
 /// Render one program expression: substitute the anchor and named values, then

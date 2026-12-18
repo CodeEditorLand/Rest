@@ -94,7 +94,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	{
 		let Path = std::path::Path::new(&Store);
 
-		let Existing = Store::Surface::Read(Path).unwrap_or_default();
+		let Existing = R!(Store::Surface::Read(Path) |> Default);
 
 		let mut All = Existing;
 

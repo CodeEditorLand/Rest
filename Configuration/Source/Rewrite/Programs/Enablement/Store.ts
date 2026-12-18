@@ -9,10 +9,7 @@
 if (key === "extensionsIdentifiers/disabled") {
 
 	try {
-		const Invoke =
-			(globalThis as any).__TAURI_INTERNALS__?.invoke ??
-			(globalThis as any).__TAURI__?.core?.invoke ??
-			(globalThis as any).__TAURI__?.invoke;
+		const Invoke = __LAND_HOST_INVOKE__;
 
 		if (typeof Invoke === "function") {
 			Invoke("MountainIPCInvoke", {
