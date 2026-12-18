@@ -10,6 +10,7 @@ performance.mark("land:wb:main");
 
 /** One host invoke probe for every boot call: the HostTemplate `Invoke` port. */
 const HostInvoke = () =>
+	(globalThis as any).__TAURI_INTERNALS__?.invoke ??
 	(globalThis as any).__TAURI__?.core?.invoke ??
 	(globalThis as any).__TAURI__?.invoke;
 
