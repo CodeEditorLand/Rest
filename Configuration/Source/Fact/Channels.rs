@@ -96,7 +96,7 @@ pub fn From<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Channel::Type> {
-	From_With(Text, Program, &std::collections::HashMap::new())
+	From_With(Text, Program, &bbtree::unsync::BBTreeMap::new())
 }
 
 /// Collect the registered channels from one parsed program with an external
@@ -107,7 +107,7 @@ pub fn From_With<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 
-	Enums:&std::collections::HashMap<String, String>,
+	Enums:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Vec<Store::Channel::Type> {
 	let Kinds = crate::Fact::Kinds::Defaults();
 
