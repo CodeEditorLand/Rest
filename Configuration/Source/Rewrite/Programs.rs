@@ -1,0 +1,712 @@
+//! # Rewrite::Programs: typed programs placed by AST shape
+//!
+//! ## What this is
+//!
+//! The rewrite programs are TypeScript files under `Programs/Boot` and
+//! `Programs/Checkpoint` (beside this module, like `Inline/Runtime`). The build
+//! compiles each `.ts` with esbuild into `OUT_DIR/Rewrite/Programs`, the crate
+//! includes the compiled JavaScript, and `Fn` places each program by the AST
+//! shape it matches:
+//!
+//! - `Prepend` inserts the program at the top of the module.
+//! - `Before` / `After` insert it before or after the matched statement.
+//! - `Wrap` replaces the matched expression, with `__LAND_ANCHOR__` in the
+//!   program standing for the matched source text.
+//! - `Replace` replaces the matched statement the same way.
+//!
+//! ## Why it exists
+//!
+//! The workbench and desktop-main patches are JavaScript programs and emitted
+//! shapes. A program belongs in a `.ts` file the editor and the type checker
+//! read as code, and a match belongs to the AST the compiler already has - not
+//! to a code string in a Rust file or a string-replace list over emitted text.
+//! A shape that matches zero or several nodes is refused rather than skipped.
+//!
+//! ## What it refuses
+//!
+//! - A match of zero nodes: `Absent(shape)`.
+//! - A match of more than one node: `Ambiguous(shape, count)`.
+//! - A module that does not parse, or an edit set `Patch::Fn` refuses: `Refused`.
+//! - A second application: the marker is the evidence.
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::{
+	ArrayPatternElement,
+	BindingPattern,
+	CallExpression,
+	Expression,
+	ExpressionStatement,
+	MemberExpression,
+	NewExpression,
+	ObjectPattern,
+	VariableDeclaration,
+};
+use oxc_ast_visit::{Visit, walk};
+use oxc_parser::Parser;
+use oxc_span::SourceType;
+
+use crate::Patch;
+
+/// The placeholder a template program uses for the matched source text.
+pub const Placeholder:&str = "__LAND_ANCHOR__";
+
+/// What the compiler looks for: one AST shape named by identifiers.
+#[derive(Debug, Clone, Copy)]
+pub enum Find {
+	/// The whole module (for `Prepend`).
+	Module,
+
+	/// `new <Callee>(...)`.
+	New_Expression(&'static str),
+
+	/// `<Callee>(...);` as an expression statement.
+	Call_Statement(&'static str),
+
+	/// `<Object>.<Property>(...);` as an expression statement.
+	Member_Call_Statement(&'static str, &'static str),
+
+	/// `const <Name> = await <Callee>(...);`.
+	Variable_Await_Call(&'static str, &'static str),
+
+	/// `const <Name> = await import(...);`.
+	Variable_Await_Import(&'static str),
+
+	/// `const <Name> = new <Callee>(...);`.
+	Variable_New(&'static str, &'static str),
+
+	/// A destructuring declaration naming `<Property>` from
+	/// `await Promise.all(...)`.
+	Variable_Promise(&'static str),
+}
+
+/// Where the program goes relative to the match.
+#[derive(Debug, Clone, Copy)]
+pub enum Place {
+	/// At the top of the module.
+	Prepend,
+
+	/// Before the matched statement.
+	Before,
+
+	/// After the matched statement.
+	After,
+
+	/// In place of the matched expression.
+	Wrap,
+
+	/// In place of the matched statement.
+	Replace,
+}
+
+/// One program and where it goes.
+#[derive(Debug, Clone, Copy)]
+pub struct Step {
+	pub Find:Find,
+
+	pub Place:Place,
+
+	pub Program:&'static str,
+}
+
+/// What one application did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Outcome {
+	/// The programs were placed.
+	Rewritten(String),
+
+	/// The marker was already present.
+	AlreadyPresent,
+
+	/// The shape matched nothing.
+	Absent(String),
+
+	/// The shape matched more than once.
+	Ambiguous(String, usize),
+
+	/// The module did not parse or the edit set was refused.
+	Refused(String),
+}
+
+/// The `Boot` marker; its presence means the programs already ran.
+pub const Boot_Marker:&str = "land:wb:main";
+
+/// The `Checkpoint` marker; its presence means the programs already ran.
+pub const Checkpoint_Marker:&str = "land:desktop:CP1:MainProcessService";
+
+const Boot_Listeners:&str = include_str!(concat!(
+	env!("OUT_DIR"),
+	"/Rewrite/Programs/Boot/Listeners.js"
+));
+
+const Boot_ResolveConfig:&str = include_str!(concat!(
+	env!("OUT_DIR"),
+	"/Rewrite/Programs/Boot/ResolveConfig.js"
+));
+
+const Boot_Backfill:&str = include_str!(concat!(
+	env!("OUT_DIR"),
+	"/Rewrite/Programs/Boot/Backfill.js"
+));
+
+const Boot_ImportModule:&str = include_str!(concat!(
+	env!("OUT_DIR"),
+	"/Rewrite/Programs/Boot/ImportModule.js"
+));
+
+const Boot_ImportDone:&str = include_str!(concat!(
+	env!("OUT_DIR"),
+	"/Rewrite/Programs/Boot/ImportDone.js"
+));
+
+const Boot_Main:&str = include_str!(concat!(
+	env!("OUT_DIR"),
+	"/Rewrite/Programs/Boot/Main.js"
+));
+
+const Checkpoint_CP1:&str = include_str!(concat!(
+	env!("OUT_DIR"),
+	"/Rewrite/Programs/Checkpoint/ElectronIPCMainProcessService.js"
+));
+
+const Checkpoint_CP2:&str = include_str!(concat!(
+	env!("OUT_DIR"),
+	"/Rewrite/Programs/Checkpoint/NativeWorkbenchEnvironmentService.js"
+));
+
+const Checkpoint_CP3:&str = include_str!(concat!(
+	env!("OUT_DIR"),
+	"/Rewrite/Programs/Checkpoint/SharedProcessService.js"
+));
+
+const Checkpoint_CP4:&str = include_str!(concat!(
+	env!("OUT_DIR"),
+	"/Rewrite/Programs/Checkpoint/FileService.js"
+));
+
+const Checkpoint_PromiseAll:&str = include_str!(concat!(
+	env!("OUT_DIR"),
+	"/Rewrite/Programs/Checkpoint/PromiseAll.js"
+));
+
+const Checkpoint_Workbench:&str = include_str!(concat!(
+	env!("OUT_DIR"),
+	"/Rewrite/Programs/Checkpoint/Workbench.js"
+));
+
+/// The programs and shapes for `code/electron-browser/workbench/workbench.js`.
+pub fn Boot() -> Vec<Step> {
+	vec![
+		Step {
+			Find:Find::Module,
+
+			Place:Place::Prepend,
+
+			Program:Boot_Listeners,
+		},
+		Step {
+			Find:Find::Variable_Await_Call(
+				"configuration",
+
+				"resolveWindowConfiguration",
+			),
+
+			Place:Place::Before,
+
+			Program:Boot_ResolveConfig,
+		},
+		Step {
+			Find:Find::Call_Statement("setupNLS"),
+
+			Place:Place::Before,
+
+			Program:Boot_Backfill,
+		},
+		Step {
+			Find:Find::Variable_Await_Import("result"),
+
+			Place:Place::Before,
+
+			Program:Boot_ImportModule,
+		},
+		Step {
+			Find:Find::Variable_Await_Import("result"),
+
+			Place:Place::After,
+
+			Program:Boot_ImportDone,
+		},
+		Step {
+			Find:Find::Member_Call_Statement("result", "main"),
+
+			Place:Place::Replace,
+
+			Program:Boot_Main,
+		},
+	]
+}
+
+/// The programs and shapes for
+/// `workbench/electron-browser/desktop.main.js`.
+pub fn Checkpoint() -> Vec<Step> {
+	vec![
+		Step {
+			Find:Find::New_Expression("ElectronIPCMainProcessService"),
+
+			Place:Place::Wrap,
+
+			Program:Checkpoint_CP1,
+		},
+		Step {
+			Find:Find::New_Expression("NativeWorkbenchEnvironmentService"),
+
+			Place:Place::Wrap,
+
+			Program:Checkpoint_CP2,
+		},
+		Step {
+			Find:Find::New_Expression("SharedProcessService"),
+
+			Place:Place::Wrap,
+
+			Program:Checkpoint_CP3,
+		},
+		Step {
+			Find:Find::New_Expression("FileService"),
+
+			Place:Place::Wrap,
+
+			Program:Checkpoint_CP4,
+		},
+		Step {
+			Find:Find::Variable_Promise("agentsModeService"),
+
+			Place:Place::Before,
+
+			Program:Checkpoint_PromiseAll,
+		},
+		Step {
+			Find:Find::Variable_New("workbench", "Workbench"),
+
+			Place:Place::Before,
+
+			Program:Checkpoint_Workbench,
+		},
+	]
+}
+
+/// Apply one program set to a module.
+pub fn Fn(Text:&str, Marker:&str, Steps:&[Step]) -> Outcome {
+	if !Marker.is_empty() && Text.contains(Marker) {
+		return Outcome::AlreadyPresent;
+	}
+
+	let Alloc = Allocator::default();
+
+	let Parsed = Parser::new(&Alloc, Text, SourceType::mjs()).parse();
+
+	if let Some(First) = Parsed.errors.first() {
+		return Outcome::Refused(format!("the module does not parse: {First}"));
+	}
+
+	let mut Edits:Vec<Patch::Edit> = Vec::new();
+
+	for Step in Steps {
+		let Hits = Locate(&Parsed.program, Text, &Step.Find);
+
+		match Hits.len() {
+			0 => {
+				return Outcome::Absent(Describe(&Step.Find));
+			},
+
+			1 => {},
+
+			More => {
+				return Outcome::Ambiguous(Describe(&Step.Find), More);
+			},
+		}
+
+		let (Start, End) = Hits[0];
+
+		let (Start, End, Replacement) = match Step.Place {
+			Place::Prepend => {
+				(0usize, 0usize, format!("{}\n", Step.Program))
+			},
+
+			Place::Before => {
+				(Start, Start, format!("{}\n", Step.Program))
+			},
+
+			Place::After => {
+				(End, End, format!("\n{}", Step.Program))
+			},
+
+			Place::Wrap => {
+				let Anchor = &Text[Start..End];
+
+				(
+					Start,
+					End,
+					Template(Step.Program, Anchor)
+						.trim_end()
+						.trim_end_matches(';')
+						.to_string(),
+				)
+			},
+
+			Place::Replace => {
+				let Anchor =
+					Text[Start..End].trim_end().trim_end_matches(';');
+
+				(Start, End, Template(Step.Program, Anchor).trim_end().to_string())
+			},
+		};
+
+		Edits.push(Patch::Edit {
+			Start,
+
+			End,
+
+			Expected:Text[Start..End].to_string(),
+
+			Replacement,
+		});
+	}
+
+	match Patch::Fn(Text, &Edits) {
+		Ok(Each) => Outcome::Rewritten(Each),
+
+		Err(Each) => {
+			Outcome::Refused(format!("the program patch was refused: {Each:?}"))
+		},
+	}
+}
+
+/// Substitute the matched source text for the template placeholder.
+fn Template(Program:&str, Anchor:&str) -> String {
+	Program.replace(Placeholder, Anchor)
+}
+
+/// A readable name for the shape, used in the refusal message.
+fn Describe(Find:&Find) -> String {
+	match Find {
+		Find::Module => String::from("the module"),
+
+		Find::New_Expression(Callee) => format!("new {Callee}(...)"),
+
+		Find::Call_Statement(Callee) => format!("{Callee}(...)"),
+
+		Find::Member_Call_Statement(Object, Property) => {
+			format!("{Object}.{Property}(...)")
+		},
+
+		Find::Variable_Await_Call(Name, Callee) => {
+			format!("const {Name} = await {Callee}(...)")
+		},
+
+		Find::Variable_Await_Import(Name) => {
+			format!("const {Name} = await import(...)")
+		},
+
+		Find::Variable_New(Name, Callee) => {
+			format!("const {Name} = new {Callee}(...)")
+		},
+
+		Find::Variable_Promise(Property) => {
+			format!("a destructuring of Promise.all naming {Property}")
+		},
+	}
+}
+
+/// The byte spans of the nodes matching one shape.
+fn Locate(
+	Program:&oxc_ast::ast::Program<'_>,
+
+	Text:&str,
+
+	Find:&Find,
+) -> Vec<(usize, usize)> {
+	match Find {
+		Find::Module => {
+			return vec![(0, Text.len())];
+		},
+
+		_ => {},
+	}
+
+	let mut Matcher = Matcher { Find:*Find, Hits:Vec::new() };
+
+	Matcher.visit_program(Program);
+
+	Matcher.Hits
+}
+
+/// The visitor that collects the spans of the nodes matching one shape.
+struct Matcher {
+	Find:Find,
+
+	Hits:Vec<(usize, usize)>,
+}
+
+impl<'a> Visit<'a> for Matcher {
+	fn visit_expression_statement(&mut self, It:&ExpressionStatement<'a>) {
+		if let Expression::CallExpression(Call) = &It.expression {
+			match self.Find {
+				Find::Call_Statement(Callee) => {
+					if let Expression::Identifier(Ident) = &Call.callee {
+						if Ident.name.as_str() == Callee {
+							self.Hits.push((
+								It.span.start as usize,
+								It.span.end as usize,
+							));
+						}
+					}
+				},
+
+				Find::Member_Call_Statement(Object, Property) => {
+					match &Call.callee {
+						Expression::StaticMemberExpression(Member) => {
+							match &Member.object {
+								Expression::Identifier(Ident) => {
+									if Ident.name.as_str() == Object
+										&& Member.property.name.as_str()
+											== Property
+									{
+										self.Hits.push((
+											It.span.start as usize,
+											It.span.end as usize,
+										));
+									}
+								},
+
+								_ => {},
+							}
+						},
+
+						_ => {},
+					}
+				},
+
+				_ => {},
+			}
+		}
+
+		walk::walk_expression_statement(self, It);
+	}
+
+	fn visit_variable_declaration(&mut self, It:&VariableDeclaration<'a>) {
+		if It.declarations.len() == 1 {
+			let Declarator = &It.declarations[0];
+
+			if let Some(Init) = &Declarator.init {
+				if Matches_Declaration(&self.Find, &Declarator.id, Init) {
+					self.Hits.push((
+						It.span.start as usize,
+						It.span.end as usize,
+					));
+				}
+			}
+		}
+
+		walk::walk_variable_declaration(self, It);
+	}
+
+	fn visit_new_expression(&mut self, It:&NewExpression<'a>) {
+		if let Find::New_Expression(Callee) = self.Find {
+			if let Expression::Identifier(Ident) = &It.callee {
+				if Ident.name.as_str() == Callee {
+					self.Hits
+						.push((It.span.start as usize, It.span.end as usize));
+				}
+			}
+		}
+
+		walk::walk_new_expression(self, It);
+	}
+}
+
+/// Whether a declarator's binding and initializer match the shape.
+fn Matches_Declaration(
+	Find:&Find,
+
+	Pattern:&BindingPattern<'_>,
+
+	Init:&Expression<'_>,
+) -> bool {
+	match Find {
+		Find::Variable_Await_Call(Name, Callee) => {
+			match Binding_Name(Pattern) {
+				Some(Each) if Each == *Name => {},
+
+				_ => {
+					return false;
+				},
+			}
+
+			match Await_Call(Init) {
+				Some(Call) => {
+					match &Call.callee {
+						Expression::Identifier(Ident) => {
+							Ident.name.as_str() == *Callee
+						},
+
+						_ => false,
+					}
+				},
+
+				None => false,
+			}
+		},
+
+		Find::Variable_Await_Import(Name) => {
+			match Binding_Name(Pattern) {
+				Some(Each) if Each == *Name => {},
+
+				_ => {
+					return false;
+				},
+			}
+
+			match Init {
+				Expression::AwaitExpression(Await) => {
+					match &Await.argument {
+						Expression::ImportExpression(_) => true,
+
+						_ => false,
+					}
+				},
+
+				_ => false,
+			}
+		},
+
+		Find::Variable_New(Name, Callee) => {
+			match Binding_Name(Pattern) {
+				Some(Each) if Each == *Name => {},
+
+				_ => {
+					return false;
+				},
+			}
+
+			match Init {
+				Expression::NewExpression(New) => {
+					match &New.callee {
+						Expression::Identifier(Ident) => {
+							Ident.name.as_str() == *Callee
+						},
+
+						_ => false,
+					}
+				},
+
+				_ => false,
+			}
+		},
+
+		Find::Variable_Promise(Property) => {
+			match Await_Call(Init) {
+				Some(Call) => {
+					let Is_Promise_All = match &Call.callee {
+						Expression::StaticMemberExpression(Member) => {
+							match &Member.object {
+								Expression::Identifier(Ident) => {
+									Ident.name.as_str() == "Promise"
+										&& Member.property.name.as_str()
+											== "all"
+								},
+
+								_ => false,
+							}
+						},
+
+						_ => false,
+					};
+
+					Is_Promise_All && Pattern_Names(Pattern, Property)
+				},
+
+				None => false,
+			}
+		},
+
+		_ => false,
+	}
+}
+
+/// The binding identifier of a simple declarator.
+fn Binding_Name<'s>(Pattern:&'s BindingPattern<'_>) -> Option<&'s str> {
+	match Pattern {
+		BindingPattern::BindingIdentifier(Ident) => Some(Ident.name.as_str()),
+
+		_ => None,
+	}
+}
+
+/// The call inside `await <call>`.
+fn Await_Call<'a, 'b>(Init:&'b Expression<'a>) -> Option<&'b CallExpression<'a>> {
+	match Init {
+		Expression::AwaitExpression(Await) => {
+			match &Await.argument {
+				Expression::CallExpression(Call) => Some(Call),
+
+				_ => None,
+			}
+		},
+
+		_ => None,
+	}
+}
+
+/// Whether a destructuring pattern names the property at any depth.
+fn Pattern_Names(Pattern:&BindingPattern<'_>, Property:&str) -> bool {
+	match Pattern {
+		BindingPattern::ObjectPattern(Object) => Object_Names(Object, Property),
+
+		BindingPattern::ArrayPattern(Array) => {
+			for Element in &Array.elements {
+				let Element = match Element {
+					ArrayPatternElement::Elision(_) => continue,
+
+					_ => Element,
+				};
+
+				if let ArrayPatternElement::ObjectPattern(Object) = Element {
+					if Object_Names(Object, Property) {
+						return true;
+					}
+				}
+			}
+
+			false
+		},
+
+		_ => false,
+	}
+}
+
+/// Whether an object pattern's keys name the property.
+fn Object_Names(Object:&ObjectPattern<'_>, Property:&str) -> bool {
+	for Each in &Object.properties {
+		match &Each.key {
+			oxc_ast::ast::PropertyKey::StaticIdentifier(Ident) => {
+				if Ident.name.as_str() == Property {
+					return true;
+				}
+			},
+
+			oxc_ast::ast::PropertyKey::StringLiteral(Text) => {
+				if Text.value.as_str() == Some(Property) {
+					return true;
+				}
+			},
+
+			_ => {},
+		}
+	}
+
+	false
+}
+
+/// Keep the `MemberExpression` import used by the matcher's type paths.
+#[allow(dead_code)]
+fn _Member_Guard(_Each:&MemberExpression<'_>) {}

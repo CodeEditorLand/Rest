@@ -286,46 +286,49 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	let Chosen = if Module
 		.ends_with("code/electron-browser/workbench/workbench.js")
 	{
-		Some(("boot", Rewrite::Payload::Boot()))
+		Some((
+			"boot",
+			Rewrite::Programs::Boot_Marker,
+			Rewrite::Programs::Boot(),
+		))
 	} else if Module
 		.ends_with("workbench/electron-browser/desktop.main.js")
 	{
-		Some(("checkpoint", Rewrite::Payload::Checkpoint()))
+		Some((
+			"checkpoint",
+			Rewrite::Programs::Checkpoint_Marker,
+			Rewrite::Programs::Checkpoint(),
+		))
 	} else {
 		None
 	};
 
-	if let Some((Name, Loaded)) = Chosen {
-		match Loaded {
-			Err(Cause) => {
-				Refused =
-					Some(format!("the {Name} payload is refused: {Cause}"));
+	if let Some((Name, Marker, Steps)) = Chosen {
+		match Rewrite::Programs::Fn(&Current, Marker, &Steps) {
+			Rewrite::Programs::Outcome::Rewritten(Each) => {
+				Current = Each;
+
+				Applied = true;
 			},
 
-			Ok(Set) => {
-				match Rewrite::Marks::Fn(&Current, Set) {
-					Rewrite::Marks::Outcome::Rewritten(Each) => {
-						Current = Each;
+			Rewrite::Programs::Outcome::AlreadyPresent => {
+				Satisfied = true;
+			},
 
-						Applied = true;
-					},
+			Rewrite::Programs::Outcome::Absent(Each) => {
+				Refused =
+					Some(format!("the {Name} shape `{Each}` was not found"));
+			},
 
-					Rewrite::Marks::Outcome::AlreadyPresent => {
-						Satisfied = true;
-					},
+			Rewrite::Programs::Outcome::Ambiguous(Each, Count) => {
+				Refused = Some(format!(
+					"the {Name} shape `{Each}` occurs {Count} times"
+				));
+			},
 
-					Rewrite::Marks::Outcome::Absent(Each) => {
-						Refused = Some(format!(
-							"the {Name} anchor `{Each}` was not found"
-						));
-					},
-
-					Rewrite::Marks::Outcome::Ambiguous(Each, Count) => {
-						Refused = Some(format!(
-							"the {Name} anchor `{Each}` occurs {Count} times"
-						));
-					},
-				}
+			Rewrite::Programs::Outcome::Refused(Cause) => {
+				Refused =
+					Some(format!("the {Name} programs refused: {Cause}"));
 			},
 		}
 	}

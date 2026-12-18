@@ -319,14 +319,16 @@ fn CheckpointMarksWrapEveryAnchorOnce() {
 		"const b = new NativeWorkbenchEnvironmentService(this.configuration, productService);\n",
 		"const c = new SharedProcessService(this.configuration.windowId, logService);\n",
 		"const d = new FileService(logService);\n",
-		"const [{ configurationService, agentsModeService }, storageService] = await Promise.all([\n",
-		"const workbench = new Workbench(\n",
+		"const [{ configurationService, agentsModeService }, storageService] = await Promise.all([]);\n",
+		"const workbench = new Workbench();\n",
 	);
 
-	let Set = Rewrite::Payload::Checkpoint().expect("the checkpoint payload reads");
-
-	let Out = match Rewrite::Marks::Fn(Text, Set) {
-		Rewrite::Marks::Outcome::Rewritten(Each) => Each,
+	let Out = match Rewrite::Programs::Fn(
+		Text,
+		Rewrite::Programs::Checkpoint_Marker,
+		&Rewrite::Programs::Checkpoint(),
+	) {
+		Rewrite::Programs::Outcome::Rewritten(Each) => Each,
 
 		Other => {
 			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
@@ -338,8 +340,12 @@ fn CheckpointMarksWrapEveryAnchorOnce() {
 	assert!(Out.contains("land:desktop:CP6:Workbench"));
 
 	assert_eq!(
-		Rewrite::Marks::Fn(&Out, Set),
-		Rewrite::Marks::Outcome::AlreadyPresent
+		Rewrite::Programs::Fn(
+			&Out,
+			Rewrite::Programs::Checkpoint_Marker,
+			&Rewrite::Programs::Checkpoint()
+		),
+		Rewrite::Programs::Outcome::AlreadyPresent
 	);
 }
 
@@ -348,13 +354,14 @@ fn CheckpointAnchorAbsentIsReported() {
 	let Text =
 		"const a = new ElectronIPCMainProcessService(this.configuration.windowId);\n";
 
-	let Set = Rewrite::Payload::Checkpoint().expect("the checkpoint payload reads");
-
 	assert_eq!(
-		Rewrite::Marks::Fn(Text, Set),
-		Rewrite::Marks::Outcome::Absent(
-			"new NativeWorkbenchEnvironmentService(this.configuration, productService)"
-				.to_string()
+		Rewrite::Programs::Fn(
+			Text,
+			Rewrite::Programs::Checkpoint_Marker,
+			&Rewrite::Programs::Checkpoint()
+		),
+		Rewrite::Programs::Outcome::Absent(
+			"new NativeWorkbenchEnvironmentService(...)".to_string()
 		)
 	);
 }
@@ -362,38 +369,42 @@ fn CheckpointAnchorAbsentIsReported() {
 #[test]
 fn CheckpointAmbiguousAnchorIsReported() {
 	let Text = concat!(
-		"new ElectronIPCMainProcessService(this.configuration.windowId)\n",
-		"new NativeWorkbenchEnvironmentService(this.configuration, productService)\n",
-		"new SharedProcessService(this.configuration.windowId, logService)\n",
-		"new FileService(logService)\nnew FileService(logService)\n",
-		"const [{ configurationService, agentsModeService }, storageService] = await Promise.all([\n",
-		"const workbench = new Workbench(\n",
+		"const a = new ElectronIPCMainProcessService(this.configuration.windowId);\n",
+		"const b = new NativeWorkbenchEnvironmentService(this.configuration, productService);\n",
+		"const c = new SharedProcessService(this.configuration.windowId, logService);\n",
+		"const d = new FileService(logService);\n",
+		"const e = new FileService(logService);\n",
+		"const [{ configurationService, agentsModeService }, storageService] = await Promise.all([]);\n",
+		"const workbench = new Workbench();\n",
 	);
 
-	let Set = Rewrite::Payload::Checkpoint().expect("the checkpoint payload reads");
-
 	assert_eq!(
-		Rewrite::Marks::Fn(Text, Set),
-		Rewrite::Marks::Outcome::Ambiguous(
-			"new FileService(logService)".to_string(),
-			2
-		)
+		Rewrite::Programs::Fn(
+			Text,
+			Rewrite::Programs::Checkpoint_Marker,
+			&Rewrite::Programs::Checkpoint()
+		),
+		Rewrite::Programs::Outcome::Ambiguous("new FileService(...)".to_string(), 2)
 	);
 }
 
 #[test]
 fn BootMarksAndBackfillAreInserted() {
 	let Text = concat!(
+		"async function load() {\n",
 		"const configuration = await resolveWindowConfiguration();\n",
 		"setupNLS(configuration);\n",
 		"const result = await import(workbenchUrl);\n",
 		"result.main(configuration);\n",
+		"}\n",
 	);
 
-	let Set = Rewrite::Payload::Boot().expect("the boot payload reads");
-
-	let Out = match Rewrite::Marks::Fn(Text, Set) {
-		Rewrite::Marks::Outcome::Rewritten(Each) => Each,
+	let Out = match Rewrite::Programs::Fn(
+		Text,
+		Rewrite::Programs::Boot_Marker,
+		&Rewrite::Programs::Boot(),
+	) {
+		Rewrite::Programs::Outcome::Rewritten(Each) => Each,
 
 		Other => {
 			Backplane::Panicked!("expected a rewrite, got {:?}", Other);
@@ -402,9 +413,7 @@ fn BootMarksAndBackfillAreInserted() {
 
 	assert!(Out.contains("land:error:rejection:"));
 
-	assert!(Out.contains(
-		"performance.mark(\"land:wb:resolveConfig\");const configuration = await resolveWindowConfiguration();"
-	));
+	assert!(Out.contains("land:wb:resolveConfig"));
 
 	assert!(Out.contains("configuration.backupPath"));
 
@@ -413,19 +422,25 @@ fn BootMarksAndBackfillAreInserted() {
 	assert!(Out.contains("land:wb:main"));
 
 	assert_eq!(
-		Rewrite::Marks::Fn(&Out, Set),
-		Rewrite::Marks::Outcome::AlreadyPresent
+		Rewrite::Programs::Fn(
+			&Out,
+			Rewrite::Programs::Boot_Marker,
+			&Rewrite::Programs::Boot()
+		),
+		Rewrite::Programs::Outcome::AlreadyPresent
 	);
 }
 
 #[test]
 fn BootAnchorAbsentIsReported() {
-	let Set = Rewrite::Payload::Boot().expect("the boot payload reads");
-
 	assert_eq!(
-		Rewrite::Marks::Fn("result.main(configuration);\n", Set),
-		Rewrite::Marks::Outcome::Absent(
-			"const configuration = await resolveWindowConfiguration();"
+		Rewrite::Programs::Fn(
+			"result.main(configuration);\n",
+			Rewrite::Programs::Boot_Marker,
+			&Rewrite::Programs::Boot()
+		),
+		Rewrite::Programs::Outcome::Absent(
+			"const configuration = await resolveWindowConfiguration(...)"
 				.to_string()
 		)
 	);
