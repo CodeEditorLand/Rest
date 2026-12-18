@@ -19,7 +19,6 @@
 use clap::ArgMatches;
 
 pub mod Surface {
-
 	//! # CLI::Command::Surface: the clap surface
 	//!
 	//! ## What this is

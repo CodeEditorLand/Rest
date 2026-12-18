@@ -59,7 +59,6 @@ use rayon::prelude::*;
 use crate::Layout;
 
 pub mod Explore {
-
 	//! # Reach::Explore: the generative exploration over the pinned source
 	//!
 	//! ## What this is

@@ -2,9 +2,10 @@
 //!
 //! ## What this is
 //!
-//! The six projection plans Rest declares - columns and `{Field}` templates for
-//! `Services`, `Schemas`, `Commands`, `Conditions`, `Proxies` and `Channels` -
-//! and one render function per plan over the store's rows.
+//! Rest's Model projections, each declared once with `Store::Projection!`:
+//! `Services`, `Schemas`, `Commands`, `Conditions`, `Proxies`, `Channels` and
+//! `Extensions`. The macro emits the plan (columns and `{Field}` templates) and
+//! the render function over the store's rows.
 //!
 //! ## Why it exists
 //!
@@ -17,208 +18,91 @@
 //!
 //! - An absent or unreadable store: reported by name, never projected as an
 //!   empty table.
-//! - A row mapped by hand: every row goes through `Values`, and the shared
-//!   `Store::Model::Fill` renders a missing or null field as `-` rather than
-//!   failing the render (verified in `Shared/Store/Source/Model.rs`).
+//! - A row mapped by hand: every row goes through the macro's serializer, and
+//!   the shared `Store::Model::Fill` renders a missing or null field as `-`
+//!   rather than failing the render (verified in `Shared/Store/Source/Model.rs`).
 
-use std::path::Path;
-
-const Services_Plan:Store::Model::Plan = Store::Model::Plan {
-	Element:"Rest",
-
-	Title:"Services",
-
-	Destination:"",
-
-	Selection:"",
-
-	Columns:&[
-		Store::Model::Column { Header:"Id", Template:"{Id}" },
-		Store::Model::Column { Header:"Symbol", Template:"{Symbol}" },
-		Store::Model::Column { Header:"Side", Template:"{Side}" },
-		Store::Model::Column { Header:"Dependents", Template:"{Dependents}" },
-		Store::Model::Column {
-			Header:"Module:Line",
-
-			Template:"{Module}:{Line}",
-		},
-	],
-};
-
-const Schemas_Plan:Store::Model::Plan = Store::Model::Plan {
-	Element:"Rest",
-
-	Title:"Schemas",
-
-	Destination:"",
-
-	Selection:"",
-
-	Columns:&[
-		Store::Model::Column { Header:"Id", Template:"{Id}" },
-		Store::Model::Column { Header:"Kind", Template:"{Kind}" },
-		Store::Model::Column { Header:"Side", Template:"{Side}" },
-		Store::Model::Column {
-			Header:"Module:Line",
-
-			Template:"{Module}:{Line}",
-		},
-	],
-};
-
-const Commands_Plan:Store::Model::Plan = Store::Model::Plan {
-	Element:"Rest",
-
-	Title:"Commands",
-
-	Destination:"",
-
-	Selection:"",
-
-	Columns:&[
-		Store::Model::Column { Header:"Id", Template:"{Id}" },
-		Store::Model::Column { Header:"Side", Template:"{Side}" },
-		Store::Model::Column {
-			Header:"Module:Line",
-
-			Template:"{Module}:{Line}",
-		},
-	],
-};
-
-const Conditions_Plan:Store::Model::Plan = Store::Model::Plan {
-	Element:"Rest",
-
-	Title:"Conditions",
-
-	Destination:"",
-
-	Selection:"",
-
-	Columns:&[
-		Store::Model::Column { Header:"Kind", Template:"{Kind}" },
-		Store::Model::Column { Header:"Expression", Template:"{Expression}" },
-		Store::Model::Column {
-			Header:"Module:Line",
-
-			Template:"{Module}:{Line}",
-		},
-	],
-};
-
-const Proxies_Plan:Store::Model::Plan = Store::Model::Plan {
-	Element:"Rest",
-
-	Title:"Proxies",
-
-	Destination:"",
-
-	Selection:"",
-
-	Columns:&[
-		Store::Model::Column { Header:"Id", Template:"{Id}" },
-		Store::Model::Column { Header:"Interface", Template:"{Interface}" },
-		Store::Model::Column { Header:"Side", Template:"{Side}" },
-		Store::Model::Column {
-			Header:"Module:Line",
-
-			Template:"{Module}:{Line}",
-		},
-	],
-};
-
-const Channels_Plan:Store::Model::Plan = Store::Model::Plan {
-	Element:"Rest",
-
-	Title:"Channels",
-
-	Destination:"",
-
-	Selection:"",
-
-	Columns:&[
-		Store::Model::Column { Header:"Id", Template:"{Id}" },
-		Store::Model::Column { Header:"Service", Template:"{Service}" },
-		Store::Model::Column { Header:"Side", Template:"{Side}" },
-		Store::Model::Column {
-			Header:"Module:Line",
-
-			Template:"{Module}:{Line}",
-		},
-	],
-};
-
-/// The services projection, as text.
-pub fn Services(Store:&Path, Revision:&str) -> Result<String, String> {
-	let Rows = Values(&Store::Service::Read(Store)?)?;
-
-	Ok(Store::Model::Table(&Services_Plan, Revision, &Rows))
+Store::Projection! {
+	Services,
+	"Services",
+	Store::Service::Read,
+	[
+		("Id", "{Id}"),
+		("Symbol", "{Symbol}"),
+		("Side", "{Side}"),
+		("Dependents", "{Dependents}"),
+		("Module:Line", "{Module}:{Line}"),
+	]
 }
 
-/// The schemas projection, as text.
-pub fn Schemas(Store:&Path, Revision:&str) -> Result<String, String> {
-	let Rows = Values(&Store::Schema::Read(Store)?)?;
-
-	Ok(Store::Model::Table(&Schemas_Plan, Revision, &Rows))
+Store::Projection! {
+	Schemas,
+	"Schemas",
+	Store::Schema::Read,
+	[
+		("Id", "{Id}"),
+		("Kind", "{Kind}"),
+		("Side", "{Side}"),
+		("Module:Line", "{Module}:{Line}"),
+	]
 }
 
-/// The commands projection, as text.
-pub fn Commands(Store:&Path, Revision:&str) -> Result<String, String> {
-	let Rows = Values(&Store::Command::Read(Store)?)?;
-
-	Ok(Store::Model::Table(&Commands_Plan, Revision, &Rows))
+Store::Projection! {
+	Commands,
+	"Commands",
+	Store::Command::Read,
+	[
+		("Id", "{Id}"),
+		("Side", "{Side}"),
+		("Module:Line", "{Module}:{Line}"),
+	]
 }
 
-/// The conditions projection, as text.
-pub fn Conditions(Store:&Path, Revision:&str) -> Result<String, String> {
-	let Rows = Values(&Store::Condition::Read(Store)?)?;
-
-	Ok(Store::Model::Table(&Conditions_Plan, Revision, &Rows))
+Store::Projection! {
+	Conditions,
+	"Conditions",
+	Store::Condition::Read,
+	[
+		("Kind", "{Kind}"),
+		("Expression", "{Expression}"),
+		("Module:Line", "{Module}:{Line}"),
+	]
 }
 
-/// The proxies projection, as text.
-pub fn Proxies(Store:&Path, Revision:&str) -> Result<String, String> {
-	let Rows = Values(&Store::Proxy::Read(Store)?)?;
-
-	Ok(Store::Model::Table(&Proxies_Plan, Revision, &Rows))
+Store::Projection! {
+	Proxies,
+	"Proxies",
+	Store::Proxy::Read,
+	[
+		("Id", "{Id}"),
+		("Interface", "{Interface}"),
+		("Side", "{Side}"),
+		("Module:Line", "{Module}:{Line}"),
+	]
 }
 
-/// The channels projection, as text.
-pub fn Channels(Store:&Path, Revision:&str) -> Result<String, String> {
-	let Rows = Values(&Store::Channel::Read(Store)?)?;
-
-	Ok(Store::Model::Table(&Channels_Plan, Revision, &Rows))
+Store::Projection! {
+	Channels,
+	"Channels",
+	Store::Channel::Read,
+	[
+		("Id", "{Id}"),
+		("Service", "{Service}"),
+		("Side", "{Side}"),
+		("Module:Line", "{Module}:{Line}"),
+	]
 }
 
 Store::Projection! {
 	Extensions,
-
 	"Extensions",
-
 	Store::Extension::Read,
-
 	[
 		("Id", "{Id}"),
-
 		("Directory", "{Directory}"),
-
 		("Version", "{Version}"),
-
 		("Main", "{Main}"),
-
 		("Browser", "{Browser}"),
-
 		("Dependencies", "{Dependencies}"),
 	]
-}
-
-/// Record values for the plan's field templates.
-fn Values<Each:serde::Serialize>(
-	Rows:&[Each],
-) -> Result<Vec<serde_json::Value>, String> {
-	Rows.iter()
-		.map(|One| {
-			(serde_json::to_value(One)).map_err(|Each| format!("{Each}"))
-		})
-		.collect()
 }

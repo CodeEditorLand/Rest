@@ -34,7 +34,6 @@
 //! `Server` declares the operation and its one child, `Candidate`.
 
 pub mod Candidate {
-
 	//! # Artifact::Server::Candidate: the placements the server tree needs
 	//!
 	//! ## What this is

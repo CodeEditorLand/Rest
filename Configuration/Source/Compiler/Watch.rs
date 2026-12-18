@@ -82,7 +82,6 @@ pub async fn Fn(
 
 #[cfg(test)]
 mod Test {
-
 	use std::{
 		io::Write,
 		path::PathBuf,
