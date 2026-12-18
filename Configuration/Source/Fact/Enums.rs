@@ -76,9 +76,9 @@ pub fn From<'a>(Program:&Program<'a>) -> Vec<(String, String)> {
 /// parse or read contributes nothing.
 pub fn Scan(
 	Paths:&[(std::path::PathBuf, String)],
-) -> std::collections::HashMap<String, String> {
-	let mut Out:std::collections::HashMap<String, String> =
-		std::collections::HashMap::new();
+) -> bbtree::unsync::BBTreeMap<String, String> {
+	let mut Out:bbtree::unsync::BBTreeMap<String, String> =
+		bbtree::unsync::BBTreeMap::new();
 
 	for (Path, _) in Paths {
 		let Ok(Text) = std::fs::read_to_string(Path) else {
