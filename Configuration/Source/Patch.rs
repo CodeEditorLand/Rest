@@ -89,13 +89,10 @@ pub fn Fn(Source:&str, Edits:&[Edit]) -> Result<String, Refusal> {
 			false => {},
 		}
 
-		let Original = match Each.End.checked_sub(Each.Start) {
-			Some(Each) => Each,
-
-			None => {
+		let Original =
+			R!(Take_Some_Or(Each.End.checked_sub(Each.Start), Each, {
 				return Err(Refusal::Range);
-			},
-		};
+			}));
 
 		Length = match Length
 			.checked_sub(Original)

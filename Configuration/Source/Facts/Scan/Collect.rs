@@ -145,7 +145,9 @@ pub fn Fn(
 
 	// Keybindings, extension points and menus are rows of `FactKind`,
 	// interpreted by the one generic matcher: no bespoke visitor per family.
-	for Hit in crate::Facts::Match::From(&Text, &Parsed.program, Kinds) {
+	for Hit in
+		crate::Facts::Match::From_With(&Text, &Parsed.program, Kinds, Enums)
+	{
 		*Out.Matched.entry(Hit.ID.clone()).or_insert(0) += 1;
 
 		let Prop = |Name:&str| {
@@ -210,6 +212,36 @@ pub fn Fn(
 					Module:Relative.to_string(),
 
 					Line:Some(Hit.Call_Line),
+				});
+			},
+
+			"ChannelUse" => {
+				let Plane = String::from("RendererMain");
+
+				let Mechanism = String::from("getChannel");
+
+				Out.Surfaces.push(Store::Surface::Type {
+					Id:Store::Surface::Id_Of(&Plane, &Mechanism, &Hit.Key, ""),
+
+					Plane,
+
+					Mechanism,
+
+					Key:Hit.Key.clone(),
+
+					Method:String::new(),
+
+					Signature:String::new(),
+
+					Owner:String::new(),
+
+					Provider:String::from("Unknown"),
+
+					Source:format!("{Relative}:{}", Hit.Call_Line),
+
+					Status:String::from("Derived"),
+
+					Derivation:String::from("oxc:getChannel"),
 				});
 			},
 

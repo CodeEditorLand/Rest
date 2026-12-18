@@ -82,13 +82,9 @@ impl<'a> Workers<'a> {
 			},
 		};
 
-		let Second = match Node.arguments.get(1) {
-			Some(Each) => Each,
-
-			None => {
-				return;
-			},
-		};
+		let Second = R!(Take_Some_Or(Node.arguments.get(1), Each, {
+			return;
+		}));
 
 		let Base = match self
 			.Text

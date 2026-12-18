@@ -105,13 +105,9 @@ impl<'a> Collector<'a> {
 			},
 		}
 
-		let Default = match Arguments.get(2) {
-			Some(Each) => Each,
-
-			None => {
-				return;
-			},
-		};
+		let Default = R!(Take_Some_Or(Arguments.get(2), Each, {
+			return;
+		}));
 
 		let Span = Default.span();
 
@@ -176,13 +172,9 @@ pub fn Flip(
 
 	Collector.visit_program(&Return.program);
 
-	let Edit = match Collector.Found.first() {
-		Some(Each) => Each,
-
-		None => {
-			return Ok(None);
-		},
-	};
+	let Edit = R!(Take_Some_Or(Collector.Found.first(), Each, {
+		return Ok(None);
+	}));
 
 	match Edit.Expected.as_str() {
 		"true" => {},

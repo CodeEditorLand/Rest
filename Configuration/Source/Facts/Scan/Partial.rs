@@ -44,6 +44,8 @@ pub struct Struct {
 
 	pub Events:Vec<Store::Event::Type>,
 
+	pub Surfaces:Vec<Store::Surface::Type>,
+
 	pub Mined:Vec<crate::Facts::Mine::Hit>,
 
 	pub Matched:bbtree::unsync::BBTreeMap<String, usize>,

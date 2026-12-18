@@ -112,6 +112,8 @@ pub fn Product(Store:&str, Outcome:&crate::Facts::Scan::Outcome) {
 
 	Record::Plain("events", Store::Event::Write(Path, &Outcome.Events));
 
+	Record::Plain("surfaces", Store::Surface::Write(Path, &Outcome.Surfaces));
+
 	Record::Scoped(
 		"conditions",
 		Store::Condition::Write_With(

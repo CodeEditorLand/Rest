@@ -60,11 +60,7 @@ pub fn Fn(
 		// undeclared one has an empty value and is resolved from the workspace
 		// `node_modules` only.
 		for Specifier in crate::Reach::Specifiers(&Text, Entry.path()) {
-			let Name = match Package(&Specifier) {
-				Some(Each) => Each,
-
-				None => continue,
-			};
+			let Name = R!(Take_Some_Or(Package(&Specifier), Each, continue));
 
 			// A Node builtin or a host-provided module (`electron` is replaced
 			// by the product's service layer) is not an npm package to place.

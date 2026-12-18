@@ -60,12 +60,22 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 		Config:Profile.Config,
 
-		Output,
+		Output:Output.clone(),
 
 		..Configuration::Compile::Struct::default()
 	};
 
 	Compiler::Run::Fn(Options, true).await?;
+
+	// The store's fold rules (`Freeze` rows for the active variant) apply to
+	// the emitted JavaScript, the same pass `server` runs on its tree.
+	let Realised = crate::Apply::Defines(std::path::Path::new(&Output));
+
+	for Each in &Realised.Refused {
+		println!("refused	{}: {}", Each.Module, Each.Reason);
+	}
+
+	println!("folded	{} module(s)", Realised.Written.len());
 
 	Ok(())
 }

@@ -54,7 +54,7 @@ pub async fn Fn(Compile:&ArgMatches) -> anyhow::Result<()> {
 
 			Config:Options::Fn(Compile),
 
-			Output,
+			Output:Output.clone(),
 
 			// The separator and the suffix are not flags: the default
 			// carries both, so a caller cannot set them to a value the
@@ -63,5 +63,17 @@ pub async fn Fn(Compile:&ArgMatches) -> anyhow::Result<()> {
 		},
 		Parallel,
 	)
-	.await
+	.await?;
+
+	// The store's fold rules (`Freeze` rows for the active variant) apply to
+	// the emitted JavaScript, the same pass `server` runs on its tree.
+	let Realised = crate::Apply::Defines(std::path::Path::new(&Output));
+
+	for Each in &Realised.Refused {
+		println!("refused	{}: {}", Each.Module, Each.Reason);
+	}
+
+	println!("folded	{} module(s)", Realised.Written.len());
+
+	Ok(())
 }

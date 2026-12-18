@@ -139,7 +139,7 @@ fn RulesReadsPlatformFreezesAndFoldsARelativeImport() {
 
 	Store::Freeze::Write(&At, &[Row]).expect("write freeze");
 
-	let Rules = Define::Rules(&At).expect("rules");
+	let Rules = Define::Rules(&At, None).expect("rules");
 
 	assert_eq!(Rules.len(), 1);
 
@@ -195,7 +195,7 @@ fn RulesReadsProductFreezesAndFoldsAMemberRead() {
 
 	Store::Freeze::Write(&At, &[Row]).expect("write freeze");
 
-	let Rules = Define::Rules(&At).expect("rules");
+	let Rules = Define::Rules(&At, None).expect("rules");
 
 	assert_eq!(Rules.len(), 3);
 
@@ -500,13 +500,75 @@ fn RulesReadsGlobalDefineFreezes() {
 
 	Store::Freeze::Write(&At, &[Row]).expect("write freeze");
 
-	let Rules = Define::Rules(&At).expect("rules");
+	let Rules = Define::Rules(&At, None).expect("rules");
 
 	assert_eq!(Rules.len(), 1);
 
 	assert_eq!(Rules[0].Global, "__DEV__");
 
 	assert_eq!(Rules[0].Literal, "true");
+
+	let _ = std::fs::remove_file(&At);
+}
+
+#[test]
+fn RulesAreScopedToTheRequestedVariant() {
+	let At = std::env::temp_dir()
+		.join(format!("rest-define-variant-{}.redb", std::process::id()));
+
+	let _ = std::fs::remove_file(&At);
+
+	let mut First = Store::Freeze::Type {
+		Id:"v1/Define/global/__DEV__".to_string(),
+
+		Variant:"v1".to_string(),
+
+		Kind:"Define".to_string(),
+
+		Target:"global".to_string(),
+
+		Key:"__DEV__".to_string(),
+
+		Value:"true".to_string(),
+
+		Digest:String::new(),
+
+		Derivation:"test".to_string(),
+	};
+
+	First.Digest = Store::Freeze::Digest_For(&First);
+
+	let mut Second = Store::Freeze::Type {
+		Id:"v2/Define/global/__DEV__".to_string(),
+
+		Variant:"v2".to_string(),
+
+		Kind:"Define".to_string(),
+
+		Target:"global".to_string(),
+
+		Key:"__DEV__".to_string(),
+
+		Value:"false".to_string(),
+
+		Digest:String::new(),
+
+		Derivation:"test".to_string(),
+	};
+
+	Second.Digest = Store::Freeze::Digest_For(&Second);
+
+	Store::Freeze::Write(&At, &[First, Second]).expect("write freezes");
+
+	let Scoped = Define::Rules(&At, Some("v1")).expect("scoped rules");
+
+	assert_eq!(Scoped.len(), 1);
+
+	assert_eq!(Scoped[0].Literal, "true");
+
+	let All = Define::Rules(&At, None).expect("all rules");
+
+	assert_eq!(All.len(), 2);
 
 	let _ = std::fs::remove_file(&At);
 }

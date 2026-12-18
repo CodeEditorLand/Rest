@@ -179,13 +179,10 @@ fn Read(Path:&Path) -> Option<serde_json::Value> {
 
 /// Copy the string-valued options a document declares.
 fn Merge(Settings:&mut Declared, Document:&serde_json::Value) {
-	let Options = match R!(Document |> Key("compilerOptions")) {
-		Some(Each) => Each,
-
-		None => {
+	let Options =
+		R!(Take_Some_Or(R!(Document |> Key("compilerOptions")), Each, {
 			return;
-		},
-	};
+		}));
 
 	Settings.Target = Text(Options, "target").or(Settings.Target.clone());
 

@@ -74,13 +74,9 @@ pub fn Default(
 
 	Finder.visit_program(&Parsed.program);
 
-	let (Start, End) = match Finder.Hit {
-		Some(Each) => Each,
-
-		None => {
-			return Ok(None);
-		},
-	};
+	let (Start, End) = R!(Take_Some_Or(Finder.Hit, Each, {
+		return Ok(None);
+	}));
 
 	let Replacement = format!("'{}'", To);
 

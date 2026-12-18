@@ -309,3 +309,93 @@ fn Source(Path:&Path) -> bool {
 		None => false,
 	}
 }
+
+/// Apply only the store's fold rules to every JavaScript module under `Root`.
+///
+/// The `compile` and `land` verbs emit Land's own JavaScript; the store's
+/// `Freeze` rules (`Define::Rules`) apply there the same way they do to the
+/// server tree, without the server-only transforms `Configured` carries.
+pub fn Fold(Root:&Path, Defines:&[crate::Define::Rule]) -> Report {
+	let mut Report = Report::default();
+
+	if Defines.is_empty() {
+		return Report;
+	}
+
+	for Each in walkdir::WalkDir::new(Root) {
+		let Entry = match Each {
+			Ok(Each) => Each,
+
+			Err(_) => continue,
+		};
+
+		if !Entry.file_type().is_file() {
+			continue;
+		}
+
+		let Path = Entry.path();
+
+		if Path.extension().and_then(|Each| Each.to_str()) != Some("js") {
+			continue;
+		}
+
+		let Text = match std::fs::read_to_string(Path) {
+			Ok(Each) => Each,
+
+			Err(_) => continue,
+		};
+
+		let Module = Path
+			.strip_prefix(Root)
+			.map(|Each| Each.to_string_lossy().replace('\\', "/"))
+			.unwrap_or_default();
+
+		match crate::Define::Fn(&Text, &Module, Defines) {
+			Ok(Some(Next)) => {
+				match std::fs::write(Path, &Next) {
+					Ok(_) => Report.Written.push(Path.to_path_buf()),
+
+					Err(Cause) => Report.Refused.push(Refusal {
+						Module,
+
+						Reason:Cause.to_string(),
+					}),
+				}
+			},
+
+			Ok(None) => Report.Unchanged += 1,
+
+			Err(Errors) => Report.Refused.push(Refusal {
+				Module,
+
+				Reason:Errors.join("; "),
+			}),
+		}
+	}
+
+	Report
+}
+
+/// Resolve the store's fold rules for the active variant and fold every
+/// module under `Root`.
+pub fn Defines(Root:&Path) -> Report {
+	let Variant = crate::Define::Variant();
+
+	let Rules = match crate::Define::Rules(
+		std::path::Path::new(&crate::CLI::Dispatch::Store::Path()),
+
+		Variant.as_deref(),
+	) {
+		Ok(Each) => Each,
+
+		Err(Cause) => {
+			println!("refused	freeze rules: {Cause}");
+
+			Vec::new()
+		},
+	};
+
+	println!("freezes	{} fold rule(s)", Rules.len());
+
+	Fold(Root, &Rules)
+}

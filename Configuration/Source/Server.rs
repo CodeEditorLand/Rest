@@ -195,10 +195,15 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// icons and output-folder rewrites, and the dangling source-map comment
 	// guard. A refused module is left as compiled and reported by name.
 	// The fold rules the store froze for this build (`Platform`/`Define`
-	// rows); a store with no rows leaves the tree vanilla.
-	let Defines = match crate::Define::Rules(std::path::Path::new(
-		"../../Target/Knowledge.redb",
-	)) {
+	// rows), scoped to the active variant; a store with no rows leaves the
+	// tree vanilla.
+	let Variant = crate::Define::Variant();
+
+	let Defines = match crate::Define::Rules(
+		std::path::Path::new(&crate::CLI::Dispatch::Store::Path()),
+
+		Variant.as_deref(),
+	) {
 		Ok(Each) => Each,
 
 		Err(Cause) => {

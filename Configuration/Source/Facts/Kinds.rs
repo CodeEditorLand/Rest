@@ -91,6 +91,17 @@ pub fn Defaults() -> Vec<Store::FactKind::Type> {
 			"oxc:registerChannel",
 		),
 		Row(
+			"ChannelUse",
+			"CallExpression",
+			"getChannel",
+			"0",
+			"Any",
+			"Const",
+			&["Id", "Module", "Line"],
+			"Id",
+			"oxc:getChannel",
+		),
+		Row(
 			"Proxies",
 			"CallExpression",
 			"createProxyIdentifier",

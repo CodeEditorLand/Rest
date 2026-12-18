@@ -65,13 +65,9 @@ pub fn Selected(
 			|| Normalised.ends_with(&format!("/{}", Each.Module))
 	});
 
-	let Selection = match Chosen {
-		Some(Each) => Each,
-
-		None => {
-			return Ok(None);
-		},
-	};
+	let Selection = R!(Take_Some_Or(Chosen, Each, {
+		return Ok(None);
+	}));
 
 	EditContext::Flip(Text, Selection.Property)
 }

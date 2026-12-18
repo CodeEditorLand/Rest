@@ -59,6 +59,8 @@ pub struct Outcome {
 
 	pub Events:Vec<Store::Event::Type>,
 
+	pub Surfaces:Vec<Store::Surface::Type>,
+
 	pub Mined:Vec<Store::Mined::Type>,
 
 	/// Hits per `FactKind` id (including promoted kinds): the matcher's

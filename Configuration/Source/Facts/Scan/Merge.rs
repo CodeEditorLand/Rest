@@ -58,6 +58,8 @@ pub fn Fn(
 
 	let mut Events:Vec<Store::Event::Type> = Vec::new();
 
+	let mut Surfaces:Vec<Store::Surface::Type> = Vec::new();
+
 	let mut References:HashMap<String, HashSet<String>> = HashMap::new();
 
 	let mut Mined_Counts:BBTreeMap<
@@ -97,6 +99,8 @@ pub fn Fn(
 		StateFamilies.extend(Each.StateFamilies);
 
 		Events.extend(Each.Events);
+
+		Surfaces.extend(Each.Surfaces);
 
 		for Hit in Each.Mined {
 			let Entry = Mined_Counts.entry(Hit.Motif).or_insert_with(|| {
@@ -152,6 +156,8 @@ pub fn Fn(
 
 	let Events = Store::Reduce::By_Key(Events, |A| A.Key());
 
+	let Surfaces = Store::Reduce::By_Key(Surfaces, |A| A.Id.clone());
+
 	let mut Mined:Vec<Store::Mined::Type> = Mined_Counts
 		.into_iter()
 		.map(|(Motif, (Count, Modules, Sample))| {
@@ -205,6 +211,8 @@ pub fn Fn(
 		StateFamilies,
 
 		Events,
+
+		Surfaces,
 
 		Mined,
 

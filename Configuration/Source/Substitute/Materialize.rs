@@ -248,17 +248,17 @@ pub fn Fn(Each:&Type::Substitution) -> Type::Materialization {
 		}
 	}
 
-	let Relative = match Specifier(&Each.OriginalModule, &Each.ProviderModule) {
-		Some(Each) => Each,
-
-		None => {
+	let Relative = R!(Take_Some_Or(
+		Specifier(&Each.OriginalModule, &Each.ProviderModule),
+		Each,
+		{
 			return Type::Materialization::Refused {
 				Reason:"the provider is not reachable from the original \
 				        module's root"
 					.to_string(),
 			};
-		},
-	};
+		}
+	));
 
 	Type::Materialization::Ok {
 		Specifier:Relative.clone(),

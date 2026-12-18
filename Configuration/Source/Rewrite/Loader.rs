@@ -86,13 +86,9 @@ impl<'a> Collector<'a> {
 			},
 		}
 
-		let Argument = match Node.arguments.first() {
-			Some(Each) => Each,
-
-			None => {
-				return;
-			},
-		};
+		let Argument = R!(Take_Some_Or(Node.arguments.first(), Each, {
+			return;
+		}));
 
 		let Out = match Argument {
 			Argument::TemplateLiteral(Each) => {

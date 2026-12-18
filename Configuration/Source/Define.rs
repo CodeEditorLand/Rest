@@ -91,13 +91,9 @@ pub fn Fn(
 		return Ok(None);
 	}
 
-	let Current = match Substitute(Text, Path, Rules)? {
-		Some(Each) => Each,
-
-		None => {
-			return Ok(None);
-		},
-	};
+	let Current = R!(Take_Some_Or(Substitute(Text, Path, Rules)?, Each, {
+		return Ok(None);
+	}));
 
 	let Folded = Fold(&Current, Path)?;
 
@@ -198,13 +194,9 @@ fn Substitute(
 			false => {},
 		}
 
-		let Specifiers = match &Import.specifiers {
-			Some(Each) => Each,
-
-			None => {
-				continue;
-			},
-		};
+		let Specifiers = R!(Take_Some_Or(&Import.specifiers, Each, {
+			continue;
+		}));
 
 		let mut Owned = !Specifiers.is_empty();
 
@@ -225,15 +217,12 @@ fn Substitute(
 						},
 					};
 
-					let Symbol = match Named.local.symbol_id.get() {
-						Some(Each) => Each,
-
-						None => {
+					let Symbol =
+						R!(Take_Some_Or(Named.local.symbol_id.get(), Each, {
 							Owned = false;
 
 							continue;
-						},
-					};
+						}));
 
 					Symbols.push((Symbol, Rule.Literal.clone()));
 				},
@@ -247,15 +236,12 @@ fn Substitute(
 						.copied()
 						.collect();
 
-					let Symbol = match Named.local.symbol_id.get() {
-						Some(Each) => Each,
-
-						None => {
+					let Symbol =
+						R!(Take_Some_Or(Named.local.symbol_id.get(), Each, {
 							Owned = false;
 
 							continue;
-						},
-					};
+						}));
 
 					match Chosen.is_empty() {
 						true => {
@@ -502,13 +488,9 @@ impl<'a> Visit<'a> for Replacer<'_> {
 			_ => None,
 		};
 
-		let Local = match Local {
-			Some(Each) => Each,
-
-			None => {
-				return;
-			},
-		};
+		let Local = R!(Take_Some_Or(Local, Each, {
+			return;
+		}));
 
 		let Resolved = Local
 			.reference_id
@@ -604,15 +586,11 @@ impl<'a> Visit<'a> for Replacer<'_> {
 			.get()
 			.and_then(|Each| self.Scoping.get_reference(Each).symbol_id());
 
-		let Resolved = match Resolved {
-			Some(Each) => Each,
+		let Resolved = R!(Take_Some_Or(Resolved, Each, {
+			walk::walk_static_member_expression(self, It);
 
-			None => {
-				walk::walk_static_member_expression(self, It);
-
-				return;
-			},
-		};
+			return;
+		}));
 
 		let Member = It.property.name.as_str();
 
@@ -1168,6 +1146,13 @@ impl<'a> Visit<'a> for Folder<'_> {
 	}
 }
 
+/// The variant the build is for: `ProductFlavor` when set, else `None`.
+pub fn Variant() -> Option<String> {
+	std::env::var("ProductFlavor")
+		.ok()
+		.filter(|Each| !Each.is_empty())
+}
+
 /// Build fold rules from the store's `Freeze` rows.
 ///
 /// `Platform` and `Define` rows fold a bare import binding: `Target` names the
@@ -1176,14 +1161,25 @@ impl<'a> Visit<'a> for Folder<'_> {
 /// `product.<Key>` becomes `Value`. Other kinds (`Exclude`, `Configure`,
 /// `Substitute`) belong to other families, not identifier folds.
 ///
+/// `Variant` scopes the rows to one `Freeze` variant (`For_Variant`); `None`
+/// reads every row.
+///
 /// The source is normalised to the import tail (`vs/base/common/platform` ->
 /// `base/common/platform.js`) so a compiled relative import matches it.
-pub fn Rules(Store:&std::path::Path) -> Result<Vec<Rule>, String> {
+pub fn Rules(
+	Store:&std::path::Path,
+
+	Variant:Option<&str>,
+) -> Result<Vec<Rule>, String> {
 	if !Store.is_file() {
 		return Ok(Vec::new());
 	}
 
-	let Rows = Store::Freeze::Read(Store)?;
+	let Rows = match Variant {
+		Some(Each) => Store::Freeze::For_Variant(Store, Each)?,
+
+		None => Store::Freeze::Read(Store)?,
+	};
 
 	let mut Out:Vec<Rule> = Vec::new();
 
