@@ -283,6 +283,31 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		}
 	}
 
+	if Module.ends_with("code/electron-browser/workbench/workbench.js") {
+		match Rewrite::Boot::Fn(&Current) {
+			Rewrite::Boot::Outcome::Rewritten(Each) => {
+				Current = Each;
+
+				Applied = true;
+			},
+
+			Rewrite::Boot::Outcome::AlreadyPresent => {
+				Satisfied = true;
+			},
+
+			Rewrite::Boot::Outcome::Absent(Each) => {
+				Refused =
+					Some(format!("the boot anchor `{Each}` was not found"));
+			},
+
+			Rewrite::Boot::Outcome::Ambiguous(Each, Count) => {
+				Refused = Some(format!(
+					"the boot anchor `{Each}` occurs {Count} times"
+				));
+			},
+		}
+	}
+
 	if Module.ends_with("workbench/electron-browser/desktop.main.js") {
 		match Rewrite::Checkpoint::Fn(&Current) {
 			Rewrite::Checkpoint::Outcome::Rewritten(Each) => {
