@@ -140,192 +140,240 @@ pub const Checkpoint_Marker:&str = "land:desktop:CP1:MainProcessService";
 /// The `Enablement` marker; its presence means the programs already ran.
 pub const Enablement_Marker:&str = "extensions:setDisabled";
 
-const Boot_Listeners:&str = include_str!(concat!(
-	env!("OUT_DIR"),
-	"/Rewrite/Programs/Boot/Listeners.js"
-));
+/// Include one compiled program module from `OUT_DIR/Rewrite/Programs`.
+macro_rules! Program {
+	($Path:literal) => {
+		include_str!(concat!(env!("OUT_DIR"), "/Rewrite/Programs/", $Path, ".js"))
+	};
+}
 
-const Boot_ResolveConfig:&str = include_str!(concat!(
-	env!("OUT_DIR"),
-	"/Rewrite/Programs/Boot/ResolveConfig.js"
-));
+const Boot_Listeners:&str = Program!("Boot/Listeners");
 
-const Boot_Backfill:&str = include_str!(concat!(
-	env!("OUT_DIR"),
-	"/Rewrite/Programs/Boot/Backfill.js"
-));
+const Boot_ResolveConfig:&str = Program!("Boot/ResolveConfig");
 
-const Boot_ImportModule:&str = include_str!(concat!(
-	env!("OUT_DIR"),
-	"/Rewrite/Programs/Boot/ImportModule.js"
-));
+const Boot_Backfill:&str = Program!("Boot/Backfill");
 
-const Boot_ImportDone:&str = include_str!(concat!(
-	env!("OUT_DIR"),
-	"/Rewrite/Programs/Boot/ImportDone.js"
-));
+const Boot_ImportModule:&str = Program!("Boot/ImportModule");
 
-const Boot_Main:&str =
-	include_str!(concat!(env!("OUT_DIR"), "/Rewrite/Programs/Boot/Main.js"));
+const Boot_ImportDone:&str = Program!("Boot/ImportDone");
 
-const Checkpoint_CP1:&str = include_str!(concat!(
-	env!("OUT_DIR"),
-	"/Rewrite/Programs/Checkpoint/ElectronIPCMainProcessService.js"
-));
+const Boot_Main:&str = Program!("Boot/Main");
 
-const Checkpoint_CP2:&str = include_str!(concat!(
-	env!("OUT_DIR"),
-	"/Rewrite/Programs/Checkpoint/NativeWorkbenchEnvironmentService.js"
-));
+const Checkpoint_CP1:&str = Program!("Checkpoint/ElectronIPCMainProcessService");
 
-const Checkpoint_CP3:&str = include_str!(concat!(
-	env!("OUT_DIR"),
-	"/Rewrite/Programs/Checkpoint/SharedProcessService.js"
-));
+const Checkpoint_CP2:&str =
+	Program!("Checkpoint/NativeWorkbenchEnvironmentService");
 
-const Checkpoint_CP4:&str = include_str!(concat!(
-	env!("OUT_DIR"),
-	"/Rewrite/Programs/Checkpoint/FileService.js"
-));
+const Checkpoint_CP3:&str = Program!("Checkpoint/SharedProcessService");
 
-const Checkpoint_PromiseAll:&str = include_str!(concat!(
-	env!("OUT_DIR"),
-	"/Rewrite/Programs/Checkpoint/PromiseAll.js"
-));
+const Checkpoint_CP4:&str = Program!("Checkpoint/FileService");
 
-const Checkpoint_Workbench:&str = include_str!(concat!(
-	env!("OUT_DIR"),
-	"/Rewrite/Programs/Checkpoint/Workbench.js"
-));
+const Checkpoint_PromiseAll:&str = Program!("Checkpoint/PromiseAll");
 
-const Enablement_Store:&str = include_str!(concat!(
-	env!("OUT_DIR"),
-	"/Rewrite/Programs/Enablement/Store.js"
-));
+const Checkpoint_Workbench:&str = Program!("Checkpoint/Workbench");
 
-const Enablement_Remove:&str = include_str!(concat!(
-	env!("OUT_DIR"),
-	"/Rewrite/Programs/Enablement/Remove.js"
-));
+const Enablement_Store:&str = Program!("Enablement/Store");
+
+const Enablement_Remove:&str = Program!("Enablement/Remove");
 
 /// The programs and shapes for `code/electron-browser/workbench/workbench.js`.
-pub fn Boot() -> Vec<Step> {
-	vec![
-		Step {
-			Find:Find::Module,
+const Boot_Steps:[Step; 6] = [
+	Step {
+		Find:Find::Module,
 
-			Place:Place::Prepend,
+		Place:Place::Prepend,
 
-			Program:Boot_Listeners,
-		},
-		Step {
-			Find:Find::Variable_Await_Call(
-				"configuration",
-				"resolveWindowConfiguration",
-			),
+		Program:Boot_Listeners,
+	},
+	Step {
+		Find:Find::Variable_Await_Call(
+			"configuration",
 
-			Place:Place::Before,
+			"resolveWindowConfiguration",
+		),
 
-			Program:Boot_ResolveConfig,
-		},
-		Step {
-			Find:Find::Call_Statement("setupNLS"),
+		Place:Place::Before,
 
-			Place:Place::Before,
+		Program:Boot_ResolveConfig,
+	},
+	Step {
+		Find:Find::Call_Statement("setupNLS"),
 
-			Program:Boot_Backfill,
-		},
-		Step {
-			Find:Find::Variable_Await_Import("result"),
+		Place:Place::Before,
 
-			Place:Place::Before,
+		Program:Boot_Backfill,
+	},
+	Step {
+		Find:Find::Variable_Await_Import("result"),
 
-			Program:Boot_ImportModule,
-		},
-		Step {
-			Find:Find::Variable_Await_Import("result"),
+		Place:Place::Before,
 
-			Place:Place::After,
+		Program:Boot_ImportModule,
+	},
+	Step {
+		Find:Find::Variable_Await_Import("result"),
 
-			Program:Boot_ImportDone,
-		},
-		Step {
-			Find:Find::Member_Call_Statement("result", "main"),
+		Place:Place::After,
 
-			Place:Place::Replace,
+		Program:Boot_ImportDone,
+	},
+	Step {
+		Find:Find::Member_Call_Statement("result", "main"),
 
-			Program:Boot_Main,
-		},
-	]
+		Place:Place::Replace,
+
+		Program:Boot_Main,
+	},
+];
+
+/// The `Boot` programs and shapes.
+pub fn Boot() -> &'static [Step] {
+	&Boot_Steps
 }
 
 /// The programs and shapes for
 /// `workbench/electron-browser/desktop.main.js`.
-pub fn Checkpoint() -> Vec<Step> {
-	vec![
-		Step {
-			Find:Find::New_Expression("ElectronIPCMainProcessService"),
+const Checkpoint_Steps:[Step; 6] = [
+	Step {
+		Find:Find::New_Expression("ElectronIPCMainProcessService"),
 
-			Place:Place::Wrap,
+		Place:Place::Wrap,
 
-			Program:Checkpoint_CP1,
-		},
-		Step {
-			Find:Find::New_Expression("NativeWorkbenchEnvironmentService"),
+		Program:Checkpoint_CP1,
+	},
+	Step {
+		Find:Find::New_Expression("NativeWorkbenchEnvironmentService"),
 
-			Place:Place::Wrap,
+		Place:Place::Wrap,
 
-			Program:Checkpoint_CP2,
-		},
-		Step {
-			Find:Find::New_Expression("SharedProcessService"),
+		Program:Checkpoint_CP2,
+	},
+	Step {
+		Find:Find::New_Expression("SharedProcessService"),
 
-			Place:Place::Wrap,
+		Place:Place::Wrap,
 
-			Program:Checkpoint_CP3,
-		},
-		Step {
-			Find:Find::New_Expression("FileService"),
+		Program:Checkpoint_CP3,
+	},
+	Step {
+		Find:Find::New_Expression("FileService"),
 
-			Place:Place::Wrap,
+		Place:Place::Wrap,
 
-			Program:Checkpoint_CP4,
-		},
-		Step {
-			Find:Find::Variable_Promise("agentsModeService"),
+		Program:Checkpoint_CP4,
+	},
+	Step {
+		Find:Find::Variable_Promise("agentsModeService"),
 
-			Place:Place::Before,
+		Place:Place::Before,
 
-			Program:Checkpoint_PromiseAll,
-		},
-		Step {
-			Find:Find::Variable_New("workbench", "Workbench"),
+		Program:Checkpoint_PromiseAll,
+	},
+	Step {
+		Find:Find::Variable_New("workbench", "Workbench"),
 
-			Place:Place::Before,
+		Place:Place::Before,
 
-			Program:Checkpoint_Workbench,
-		},
-	]
+		Program:Checkpoint_Workbench,
+	},
+];
+
+/// The `Checkpoint` programs and shapes.
+pub fn Checkpoint() -> &'static [Step] {
+	&Checkpoint_Steps
 }
 
 /// The programs and shapes for `platform/storage/common/storage.js`.
-pub fn Enablement() -> Vec<Step> {
-	vec![
-		Step {
-			Find:Find::Method("store"),
+const Enablement_Steps:[Step; 2] = [
+	Step {
+		Find:Find::Method("store"),
 
-			Place:Place::Before,
+		Place:Place::Before,
 
-			Program:Enablement_Store,
-		},
-		Step {
-			Find:Find::Method("remove"),
+		Program:Enablement_Store,
+	},
+	Step {
+		Find:Find::Method("remove"),
 
-			Place:Place::Before,
+		Place:Place::Before,
 
-			Program:Enablement_Remove,
-		},
-	]
+		Program:Enablement_Remove,
+	},
+];
+
+/// The `Enablement` programs and shapes.
+pub fn Enablement() -> &'static [Step] {
+	&Enablement_Steps
+}
+
+/// What a program set asks its caller to do.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Effect {
+	/// The programs were placed; the module's new text.
+	Rewritten(String),
+
+	/// The marker was already present; the module is correct as is.
+	Satisfied,
+
+	/// The set could not be applied; the reason, named.
+	Refused(String),
+}
+
+impl Effect {
+	/// Map one outcome to the effect its caller acts on.
+	fn Of(Name:&str, Outcome:Outcome) -> Self {
+		match Outcome {
+			Outcome::Rewritten(Each) => Effect::Rewritten(Each),
+
+			Outcome::AlreadyPresent => Effect::Satisfied,
+
+			Outcome::Absent(Each) => {
+				Effect::Refused(format!(
+					"the {Name} shape `{Each}` was not found"
+				))
+			},
+
+			Outcome::Ambiguous(Each, Count) => {
+				Effect::Refused(format!(
+					"the {Name} shape `{Each}` occurs {Count} times"
+				))
+			},
+
+			Outcome::Refused(Cause) => {
+				Effect::Refused(format!("the {Name} programs refused: {Cause}"))
+			},
+		}
+	}
+}
+
+/// The module suffixes a program set owns: suffix, name, marker, steps.
+const Sets:[(&str, &str, &str, fn() -> &'static [Step]); 2] = [
+	(
+		"workbench/electron-browser/desktop.main.js",
+		"checkpoint",
+		Checkpoint_Marker,
+		Checkpoint,
+	),
+	(
+		"platform/storage/common/storage.js",
+		"enablement",
+		Enablement_Marker,
+		Enablement,
+	),
+];
+
+/// Apply the program set that owns `Module`, if one does.
+pub fn Apply(Module:&str, Text:&str) -> Option<Effect> {
+	let Entry = Sets.iter().find(|(Suffix, _, _, _)| Module.ends_with(Suffix))?;
+
+	let (_, Name, Marker, Steps) = *Entry;
+
+	Some(Effect::Of(Name, Fn(Text, Marker, Steps())))
+}
+
+/// Apply the `Boot` programs to the loader's module, after the loader rewrite.
+pub fn Apply_Boot(Text:&str) -> Effect {
+	Effect::Of("boot", Fn(Text, Boot_Marker, Boot()))
 }
 
 /// Apply one program set to a module.

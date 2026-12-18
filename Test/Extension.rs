@@ -94,7 +94,7 @@ fn Enablement_Rewrite_Is_Idempotent() {
 	let First = Library::Rewrite::Programs::Fn(
 		Source,
 		Library::Rewrite::Programs::Enablement_Marker,
-		&Library::Rewrite::Programs::Enablement(),
+		Library::Rewrite::Programs::Enablement(),
 	);
 
 	let Text = match First {
@@ -108,7 +108,7 @@ fn Enablement_Rewrite_Is_Idempotent() {
 	match Library::Rewrite::Programs::Fn(
 		&Text,
 		Library::Rewrite::Programs::Enablement_Marker,
-		&Library::Rewrite::Programs::Enablement(),
+		Library::Rewrite::Programs::Enablement(),
 	) {
 		Library::Rewrite::Programs::Outcome::AlreadyPresent => {},
 

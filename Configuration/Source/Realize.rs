@@ -185,39 +185,17 @@ fn Replacing(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 				},
 			};
 
-			return Some(
-				match Rewrite::Programs::Fn(
-					&Loaded,
-					Rewrite::Programs::Boot_Marker,
-					&Rewrite::Programs::Boot(),
-				) {
-					Rewrite::Programs::Outcome::Rewritten(Each) => {
-						Outcome::Realized(Each)
-					},
-
-					Rewrite::Programs::Outcome::AlreadyPresent => {
-						Outcome::Unchanged
-					},
-
-					Rewrite::Programs::Outcome::Absent(Each) => {
-						Outcome::Refused(format!(
-							"the boot shape `{Each}` was not found"
-						))
-					},
-
-					Rewrite::Programs::Outcome::Ambiguous(Each, Count) => {
-						Outcome::Refused(format!(
-							"the boot shape `{Each}` occurs {Count} times"
-						))
-					},
-
-					Rewrite::Programs::Outcome::Refused(Cause) => {
-						Outcome::Refused(format!(
-							"the boot programs refused: {Cause}"
-						))
-					},
+			return Some(match Rewrite::Programs::Apply_Boot(&Loaded) {
+				Rewrite::Programs::Effect::Rewritten(Each) => {
+					Outcome::Realized(Each)
 				},
-			);
+
+				Rewrite::Programs::Effect::Satisfied => Outcome::Unchanged,
+
+				Rewrite::Programs::Effect::Refused(Reason) => {
+					Outcome::Refused(Reason)
+				},
+			});
 		},
 
 		false => {},
@@ -278,116 +256,41 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	if Module.ends_with("iconsStyleSheet.js")
 		|| Module.ends_with("fileIconThemeData.js")
 	{
-		match Rewrite::Icon::Fn(&Current, Module) {
-			Rewrite::Outcome::Rewritten(Each) => {
-				Current = Each;
-
-				Applied = true;
-			},
-
-			Rewrite::Outcome::AlreadyPresent => {
-				Satisfied = true;
-			},
-
-			Rewrite::Outcome::Absent => {
-				Refused = Some(
-					"the stylesheet join expression was not found".to_string(),
-				);
-			},
-		}
+		State(
+			Rewrite::Icon::Fn(&Current, Module),
+			Some("the stylesheet join expression was not found"),
+			&mut Current,
+			&mut Applied,
+			&mut Satisfied,
+			&mut Refused,
+		);
 	}
 
 	if Module.ends_with("workbench/contrib/output/browser/outputServices.js") {
-		match Rewrite::OutputFolder::Fn(&Current) {
-			Rewrite::Outcome::Rewritten(Each) => {
-				Current = Each;
-
-				Applied = true;
-			},
-
-			Rewrite::Outcome::AlreadyPresent => {
-				Satisfied = true;
-			},
-
-			Rewrite::Outcome::Absent => {
-				Refused = Some(
-					"the output folder promise shape was not found".to_string(),
-				);
-			},
-		}
+		State(
+			Rewrite::OutputFolder::Fn(&Current),
+			Some("the output folder promise shape was not found"),
+			&mut Current,
+			&mut Applied,
+			&mut Satisfied,
+			&mut Refused,
+		);
 	}
 
-	let Chosen =
-		if Module.ends_with("workbench/electron-browser/desktop.main.js") {
-			Some((
-				"checkpoint",
-				Rewrite::Programs::Checkpoint_Marker,
-				Rewrite::Programs::Checkpoint(),
-			))
-		} else {
-			None
-		};
-
-	if let Some((Name, Marker, Steps)) = Chosen {
-		match Rewrite::Programs::Fn(&Current, Marker, &Steps) {
-			Rewrite::Programs::Outcome::Rewritten(Each) => {
+	if let Some(Effect) = Rewrite::Programs::Apply(Module, &Current) {
+		match Effect {
+			Rewrite::Programs::Effect::Rewritten(Each) => {
 				Current = Each;
 
 				Applied = true;
 			},
 
-			Rewrite::Programs::Outcome::AlreadyPresent => {
+			Rewrite::Programs::Effect::Satisfied => {
 				Satisfied = true;
 			},
 
-			Rewrite::Programs::Outcome::Absent(Each) => {
-				Refused =
-					Some(format!("the {Name} shape `{Each}` was not found"));
-			},
-
-			Rewrite::Programs::Outcome::Ambiguous(Each, Count) => {
-				Refused = Some(format!(
-					"the {Name} shape `{Each}` occurs {Count} times"
-				));
-			},
-
-			Rewrite::Programs::Outcome::Refused(Cause) => {
-				Refused = Some(format!("the {Name} programs refused: {Cause}"));
-			},
-		}
-	}
-
-	if Module.ends_with("platform/storage/common/storage.js") {
-		match Rewrite::Programs::Fn(
-			&Current,
-			Rewrite::Programs::Enablement_Marker,
-			&Rewrite::Programs::Enablement(),
-		) {
-			Rewrite::Programs::Outcome::Rewritten(Each) => {
-				Current = Each;
-
-				Applied = true;
-			},
-
-			Rewrite::Programs::Outcome::AlreadyPresent => {
-				Satisfied = true;
-			},
-
-			Rewrite::Programs::Outcome::Absent(Each) => {
-				Refused = Some(format!(
-					"the enablement shape `{Each}` was not found"
-				));
-			},
-
-			Rewrite::Programs::Outcome::Ambiguous(Each, Count) => {
-				Refused = Some(format!(
-					"the enablement shape `{Each}` occurs {Count} times"
-				));
-			},
-
-			Rewrite::Programs::Outcome::Refused(Cause) => {
-				Refused =
-					Some(format!("the enablement programs refused: {Cause}"));
+			Rewrite::Programs::Effect::Refused(Reason) => {
+				Refused = Some(Reason);
 			},
 		}
 	}
@@ -464,17 +367,16 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 	if Current.contains("WorkerMain") || Current.contains("Iframe.html") {
 		match Rewrite::Worker::Fn(&Current, Module) {
-			Ok(Rewrite::Outcome::Rewritten(Each)) => {
-				Current = Each;
-
-				Applied = true;
+			Ok(Outcome) => {
+				State(
+					Outcome,
+					None,
+					&mut Current,
+					&mut Applied,
+					&mut Satisfied,
+					&mut Refused,
+				);
 			},
-
-			Ok(Rewrite::Outcome::AlreadyPresent) => {
-				Satisfied = true;
-			},
-
-			Ok(Rewrite::Outcome::Absent) => {},
 
 			Err(Each) => {
 				Refused = Some(Each.join("; "));
@@ -496,6 +398,37 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 						false => Outcome::NotOwned,
 					}
 				},
+			}
+		},
+	}
+}
+
+/// Apply one `Rewrite::Outcome` to the compose state.
+///
+/// `Absent` is the refusal text for a missing anchor, or `None` when the
+/// caller treats absence as a silent no-op (the worker URL rewrite).
+fn State(
+	Outcome:Rewrite::Outcome,
+	Absent:Option<&str>,
+	Current:&mut String,
+	Applied:&mut bool,
+	Satisfied:&mut bool,
+	Refused:&mut Option<String>,
+) {
+	match Outcome {
+		Rewrite::Outcome::Rewritten(Each) => {
+			*Current = Each;
+
+			*Applied = true;
+		},
+
+		Rewrite::Outcome::AlreadyPresent => {
+			*Satisfied = true;
+		},
+
+		Rewrite::Outcome::Absent => {
+			if let Some(Text) = Absent {
+				*Refused = Some(Text.to_string());
 			}
 		},
 	}

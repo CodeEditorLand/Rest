@@ -594,9 +594,9 @@ pub mod Explore {
 				}
 			}
 
-			let Some(Best) = Best else {
+			let Best = R!(Let_Some(Best, Best, {
 				break;
-			};
+			}));
 
 			let Seen = Cache
 				.remove(&Best)
@@ -788,9 +788,9 @@ pub mod Explore {
 				}
 			}
 
-			let Some(Best) = Best else {
+			let Best = R!(Let_Some(Best, Best, {
 				break;
-			};
+			}));
 
 			let (Topic, Seen) = Remaining.remove(Best);
 

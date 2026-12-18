@@ -330,7 +330,7 @@ fn CheckpointMarksWrapEveryAnchorOnce() {
 	let Out = match Rewrite::Programs::Fn(
 		Text,
 		Rewrite::Programs::Checkpoint_Marker,
-		&Rewrite::Programs::Checkpoint(),
+		Rewrite::Programs::Checkpoint(),
 	) {
 		Rewrite::Programs::Outcome::Rewritten(Each) => Each,
 
@@ -347,7 +347,7 @@ fn CheckpointMarksWrapEveryAnchorOnce() {
 		Rewrite::Programs::Fn(
 			&Out,
 			Rewrite::Programs::Checkpoint_Marker,
-			&Rewrite::Programs::Checkpoint()
+			Rewrite::Programs::Checkpoint()
 		),
 		Rewrite::Programs::Outcome::AlreadyPresent
 	);
@@ -362,7 +362,7 @@ fn CheckpointAnchorAbsentIsReported() {
 		Rewrite::Programs::Fn(
 			Text,
 			Rewrite::Programs::Checkpoint_Marker,
-			&Rewrite::Programs::Checkpoint()
+			Rewrite::Programs::Checkpoint()
 		),
 		Rewrite::Programs::Outcome::Absent(
 			"new NativeWorkbenchEnvironmentService(...)".to_string()
@@ -390,7 +390,7 @@ fn CheckpointAmbiguousAnchorIsReported() {
 		Rewrite::Programs::Fn(
 			Text,
 			Rewrite::Programs::Checkpoint_Marker,
-			&Rewrite::Programs::Checkpoint()
+			Rewrite::Programs::Checkpoint()
 		),
 		Rewrite::Programs::Outcome::Ambiguous(
 			"new FileService(...)".to_string(),
@@ -413,7 +413,7 @@ fn BootMarksAndBackfillAreInserted() {
 	let Out = match Rewrite::Programs::Fn(
 		Text,
 		Rewrite::Programs::Boot_Marker,
-		&Rewrite::Programs::Boot(),
+		Rewrite::Programs::Boot(),
 	) {
 		Rewrite::Programs::Outcome::Rewritten(Each) => Each,
 
@@ -436,7 +436,7 @@ fn BootMarksAndBackfillAreInserted() {
 		Rewrite::Programs::Fn(
 			&Out,
 			Rewrite::Programs::Boot_Marker,
-			&Rewrite::Programs::Boot()
+			Rewrite::Programs::Boot()
 		),
 		Rewrite::Programs::Outcome::AlreadyPresent
 	);
@@ -448,7 +448,7 @@ fn BootAnchorAbsentIsReported() {
 		Rewrite::Programs::Fn(
 			"result.main(configuration);\n",
 			Rewrite::Programs::Boot_Marker,
-			&Rewrite::Programs::Boot()
+			Rewrite::Programs::Boot()
 		),
 		Rewrite::Programs::Outcome::Absent(
 			"const configuration = await resolveWindowConfiguration(...)"
@@ -473,7 +473,7 @@ fn EnablementProgramsLandInBothMethods() {
 	let Out = match Rewrite::Programs::Fn(
 		Text,
 		Rewrite::Programs::Enablement_Marker,
-		&Rewrite::Programs::Enablement(),
+		Rewrite::Programs::Enablement(),
 	) {
 		Rewrite::Programs::Outcome::Rewritten(Each) => Each,
 
@@ -488,7 +488,7 @@ fn EnablementProgramsLandInBothMethods() {
 		Rewrite::Programs::Fn(
 			&Out,
 			Rewrite::Programs::Enablement_Marker,
-			&Rewrite::Programs::Enablement()
+			Rewrite::Programs::Enablement()
 		),
 		Rewrite::Programs::Outcome::AlreadyPresent
 	);
@@ -502,7 +502,7 @@ fn EnablementMethodAbsentIsReported() {
 		Rewrite::Programs::Fn(
 			Text,
 			Rewrite::Programs::Enablement_Marker,
-			&Rewrite::Programs::Enablement()
+			Rewrite::Programs::Enablement()
 		),
 		Rewrite::Programs::Outcome::Absent("the method remove(...)".to_string())
 	);

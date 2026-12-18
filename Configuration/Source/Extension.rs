@@ -406,9 +406,9 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 
 		// The node host runs `main`; `browser` is the web-worker entry the
 		// workbench does not use in this product.
-		let Some(Entry) = R!(Parsed |> Key("main") |> Texted) else {
+		let Entry = R!(Let_Some(R!(Parsed |> Key("main") |> Texted), Entry, {
 			continue;
-		};
+		}));
 
 		let Relative = Entry.trim_start_matches("./").to_string();
 
