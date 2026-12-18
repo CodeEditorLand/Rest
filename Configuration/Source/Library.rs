@@ -84,6 +84,8 @@ pub mod Configure;
 
 pub mod Coordinate;
 
+pub mod Define;
+
 pub mod Disable;
 
 pub mod Exclude;

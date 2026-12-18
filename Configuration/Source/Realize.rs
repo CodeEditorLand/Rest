@@ -58,6 +58,9 @@ pub struct Context<'a> {
 	/// The configuration properties this product selected to flip.
 	pub Configure:&'a [crate::Configure::Selection],
 
+	/// The fold rules this product selected: `(source, export) -> literal`.
+	pub Defines:&'a [crate::Define::Rule],
+
 	/// The entry modules this product selected to load sequentially.
 	pub Sequential:&'a [Sequential::Selection],
 
@@ -215,6 +218,23 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 				false => {},
 			}
 		},
+
+		Err(Each) => {
+			Refused = Some(Each.join("; "));
+		},
+	}
+
+	// Fold the caller's `(source, export) -> literal` rules and prune the
+	// boolean branches the substitution produced. A module no rule names is
+	// left untouched (`Ok(None)`).
+	match crate::Define::Fn(&Current, Module, Context.Defines) {
+		Ok(Some(Each)) => {
+			Current = Each;
+
+			Applied = true;
+		},
+
+		Ok(None) => {},
 
 		Err(Each) => {
 			Refused = Some(Each.join("; "));

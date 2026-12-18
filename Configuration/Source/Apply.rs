@@ -68,6 +68,8 @@ pub fn Fn(Root:&Path, Contracts:&[Type::Substitution]) -> Report {
 
 			Configure:&[],
 
+			Defines:&[],
+
 			Sequential:&[],
 
 			Services:&[],
@@ -95,6 +97,9 @@ pub struct Policy<'a> {
 	/// The configuration properties this product selected to flip.
 	pub Configure:&'a [crate::Configure::Selection],
 
+	/// The fold rules this product selected: `(source, export) -> literal`.
+	pub Defines:&'a [crate::Define::Rule],
+
 	/// The entry modules this product selected to load sequentially.
 	pub Sequential:&'a [crate::Sequential::Selection],
 
@@ -115,6 +120,8 @@ impl<'a> Policy<'a> {
 
 			Configure:&[],
 
+			Defines:&[],
+
 			Sequential:&[],
 
 			Services:&[],
@@ -131,6 +138,8 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 	let Disable = Policy.Disable;
 
 	let Configure = Policy.Configure;
+
+	let Defines = Policy.Defines;
 
 	let Sequential = Policy.Sequential;
 
@@ -207,6 +216,8 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 				Disable,
 
 				Configure,
+
+				Defines,
 
 				Sequential,
 

@@ -56,6 +56,8 @@ fn Fn(Module:&str, Text:&str) -> Realize::Outcome {
 
 			Configure:&Library::Configure::Witness(),
 
+			Defines:&[],
+
 			Sequential:&Library::Sequential::Witness(),
 
 			Services:&[],
@@ -237,6 +239,8 @@ fn BundledProductKeepsItsStaticCssImports() {
 
 			Configure:&Library::Configure::Witness(),
 
+			Defines:&[],
+
 			Sequential:&Library::Sequential::Witness(),
 
 			Services:&[],
@@ -287,6 +291,8 @@ fn BundledBarrelIsUnchanged() {
 
 			Configure:&Library::Configure::Witness(),
 
+			Defines:&[],
+
 			Sequential:&Library::Sequential::Witness(),
 
 			Services:&[],
@@ -317,6 +323,8 @@ fn OnlyTheSelectedServiceIsSubstituted() {
 
 			Configure:&Library::Configure::Witness(),
 
+			Defines:&[],
+
 			Sequential:&Library::Sequential::Witness(),
 
 			Services:&["telemetryService"],
@@ -342,6 +350,8 @@ fn OnlyTheSelectedServiceIsSubstituted() {
 			Disable:&Library::Disable::Witness(),
 
 			Configure:&Library::Configure::Witness(),
+
+			Defines:&[],
 
 			Sequential:&Library::Sequential::Witness(),
 

@@ -265,3 +265,7 @@ path = "Test/Facts.rs"
 [[test]]
 name = "Assembly"
 path = "Test/Assembly.rs"
+
+[[test]]
+name = "Define"
+path = "Test/Define.rs"

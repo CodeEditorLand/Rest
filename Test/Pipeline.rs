@@ -148,6 +148,8 @@ fn EveryFamilyIsReachedInOnePass() {
 
 		Configure:&Library::Configure::Witness(),
 
+		Defines:&[],
+
 		Sequential:&Library::Sequential::Witness(),
 
 		Services:&[],
@@ -235,6 +237,8 @@ fn SecondRunWritesNothing() {
 		Disable:&Library::Disable::Witness(),
 
 		Configure:&Library::Configure::Witness(),
+
+		Defines:&[],
 
 		Sequential:&Library::Sequential::Witness(),
 

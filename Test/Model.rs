@@ -105,6 +105,26 @@ fn the_committed_services_projection_is_current() {
 		Stale.join("; ")
 	);
 
+	// The census agrees with the rows Rest projects.
+	let Rest_Rows = Store::Workaround::Read(&Store)
+		.expect("reads")
+		.into_iter()
+		.filter(|Each| Each.Element == "Rest")
+		.count();
+
+	let Census = Store::Workaround::Census(&Store).expect("census runs");
+
+	let Rest_Census = Census
+		.iter()
+		.find(|(Element, _)| Element == "Rest")
+		.map(|(_, Count)| *Count)
+		.unwrap_or(0);
+
+	assert_eq!(
+		Rest_Census, Rest_Rows,
+		"workaround census for Rest is {Rest_Census}, rows are {Rest_Rows}"
+	);
+
 	// The requirements the plans generated for those projections, re-derived.
 	let Requirements = vec![
 		Store::Model::Check(
