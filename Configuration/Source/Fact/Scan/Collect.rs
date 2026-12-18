@@ -39,7 +39,7 @@ pub fn Fn(
 
 	Kinds:&[Store::FactKind::Type],
 
-	Enums:&std::collections::HashMap<String, String>,
+	Enums:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Partial::Struct {
 	let mut Out = Partial::Struct::default();
 
