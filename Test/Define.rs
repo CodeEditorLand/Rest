@@ -44,6 +44,8 @@ fn Rule() -> Define::Rule {
 
 		Object:String::new(),
 
+		Global:String::new(),
+
 		Literal:"true".to_string(),
 	}
 }
@@ -254,6 +256,8 @@ fn AnObjectShorthandBecomesAKeyedProperty() {
 
 			Object:String::new(),
 
+			Global:String::new(),
+
 			Literal:"false".to_string(),
 		},
 		Define::Rule {
@@ -264,6 +268,8 @@ fn AnObjectShorthandBecomesAKeyedProperty() {
 			Member:String::new(),
 
 			Object:String::new(),
+
+			Global:String::new(),
 
 			Literal:"false".to_string(),
 		},
@@ -292,6 +298,8 @@ fn AFalseIfWithoutElseBecomesAnEmptyStatement() {
 		Member:String::new(),
 
 		Object:String::new(),
+
+		Global:String::new(),
 
 		Literal:"false".to_string(),
 	}];
@@ -322,6 +330,8 @@ fn AnExportSpecifierKeepsTheImport() {
 
 		Object:String::new(),
 
+		Global:String::new(),
+
 		Literal:"false".to_string(),
 	}];
 
@@ -345,6 +355,8 @@ fn AThisProductServiceReadBecomesItsLiteral() {
 		Member:"dataFolderName".to_string(),
 
 		Object:"this.productService".to_string(),
+
+		Global:String::new(),
 
 		Literal:"\".fiddee\"".to_string(),
 	}];
@@ -376,6 +388,8 @@ fn ABareProductServiceReadBecomesItsLiteral() {
 
 		Object:"productService".to_string(),
 
+		Global:String::new(),
+
 		Literal:"\".fiddee\"".to_string(),
 	}];
 
@@ -390,4 +404,108 @@ fn ABareProductServiceReadBecomesItsLiteral() {
 	assert!(Out.contains("this.dir = \".fiddee\";"), "{Out}");
 
 	assert!(!Out.contains("productService.dataFolderName"), "{Out}");
+}
+
+fn GlobalRule(Name:&str, Literal:&str) -> Define::Rule {
+	Define::Rule {
+		Source:String::new(),
+
+		Export:String::new(),
+
+		Member:String::new(),
+
+		Object:String::new(),
+
+		Global:Name.to_string(),
+
+		Literal:Literal.to_string(),
+	}
+}
+
+#[test]
+fn AGlobalRuleFoldsANegatedBranchAndAShadowedLocalStays() {
+	let Text = "if (!__DEV__) { Debug(); }\nfunction F() { const \
+	            __DEV__ = false; if (!__DEV__) { Local(); } }\n";
+
+	let Rules = [GlobalRule("__DEV__", "true")];
+
+	let Out = Define::Fn(Text, "vs/base/common/foo.js", &Rules)
+		.expect("parses")
+		.expect("the global rule owns the module");
+
+	assert!(!Out.contains("Debug();"), "dead branch dropped: {Out}");
+
+	assert!(
+		Out.contains("const __DEV__ = false;"),
+		"shadowed local kept: {Out}"
+	);
+
+	assert!(
+		Out.contains("if (!__DEV__) { Local(); }"),
+		"shadowed branch kept: {Out}"
+	);
+}
+
+#[test]
+fn AGlobalOrAndAStringEqualityFoldTheirBranches() {
+	let Text = "if (!__PostHogEnabled__ || !__DEV__) { return; }\nif \
+	            (Tier === \"Node\") { Node(); } else { Mountain(); }\n";
+
+	let Rules = [
+		GlobalRule("__PostHogEnabled__", "true"),
+		GlobalRule("__DEV__", "false"),
+		GlobalRule("Tier", "\"Node\""),
+	];
+
+	let Out = Define::Fn(Text, "vs/base/common/foo.js", &Rules)
+		.expect("parses")
+		.expect("the global rules own the module");
+
+	assert!(Out.contains("return;"), "taken branch kept: {Out}");
+
+	assert!(!Out.contains("if ("), "both conditions folded: {Out}");
+
+	assert!(Out.contains("Node();"), "taken branch kept: {Out}");
+
+	assert!(!Out.contains("Mountain();"), "dead branch dropped: {Out}");
+}
+
+#[test]
+fn RulesReadsGlobalDefineFreezes() {
+	let At = std::env::temp_dir()
+		.join(format!("rest-define-global-{}.redb", std::process::id()));
+
+	let _ = std::fs::remove_file(&At);
+
+	let mut Row = Store::Freeze::Type {
+		Id:"macos-arm64-desktop/Define/global/__DEV__".to_string(),
+
+		Variant:"macos-arm64-desktop".to_string(),
+
+		Kind:"Define".to_string(),
+
+		Target:"global".to_string(),
+
+		Key:"__DEV__".to_string(),
+
+		Value:"true".to_string(),
+
+		Digest:String::new(),
+
+		Derivation:"test".to_string(),
+	};
+
+	Row.Digest = Store::Freeze::Digest_For(&Row);
+
+	Store::Freeze::Write(&At, &[Row]).expect("write freeze");
+
+	let Rules = Define::Rules(&At).expect("rules");
+
+	assert_eq!(Rules.len(), 1);
+
+	assert_eq!(Rules[0].Global, "__DEV__");
+
+	assert_eq!(Rules[0].Literal, "true");
+
+	let _ = std::fs::remove_file(&At);
 }

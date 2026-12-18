@@ -30,18 +30,24 @@
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
+	BinaryExpression,
 	ConditionalExpression,
 	Expression,
 	IfStatement,
 	ImportDeclarationSpecifier,
+	LogicalExpression,
 	ModuleExportName,
 	Statement,
+	UnaryExpression,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_semantic::{Scoping, SemanticBuilder};
 use oxc_span::GetSpan;
-use oxc_syntax::symbol::SymbolId;
+use oxc_syntax::{
+	operator::{BinaryOperator, LogicalOperator, UnaryOperator},
+	symbol::SymbolId,
+};
 
 use crate::Patch;
 
@@ -417,6 +423,33 @@ impl<'a> Visit<'a> for Replacer<'_> {
 					Some(Each) => Each,
 
 					None => {
+						// `{ __DEV__ }` becomes `{ __DEV__: true }` when the
+						// reference is an unresolved global a rule names.
+						if Value.reference_id.get().is_some() {
+							if let Some((_, Literal)) = self
+								.Globals
+								.iter()
+								.find(|(Name, _)| {
+									Name.as_str() == Value.name.as_str()
+								})
+							{
+								let Start = It.span.start as usize;
+
+								let End = It.span.end as usize;
+
+								let Key = Value.name.as_str();
+
+								self.Edits.push(Edit(
+									self.Text,
+									Start,
+									End,
+									format!("{Key}: {Literal}"),
+								));
+
+								return;
+							}
+						}
+
 						walk::walk_object_property(self, It);
 
 						return;
@@ -617,6 +650,28 @@ impl<'a> Visit<'a> for Replacer<'_> {
 			Some(Each) => Each,
 
 			None => {
+				// An unresolved reference is a global: a rule may name it.
+				if It.reference_id.get().is_some() {
+					if let Some((_, Literal)) = self
+						.Globals
+						.iter()
+						.find(|(Name, _)| Name.as_str() == It.name.as_str())
+					{
+						let Start = It.span.start as usize;
+
+						let End = It.span.end as usize;
+
+						self.Edits.push(Edit(
+							self.Text,
+							Start,
+							End,
+							Literal.clone(),
+						));
+
+						return;
+					}
+				}
+
 				walk::walk_identifier_reference(self, It);
 
 				return;
@@ -644,8 +699,35 @@ impl<'a> Visit<'a> for Replacer<'_> {
 	}
 }
 
-/// Fold `if (true/false)` and boolean ternaries over one text.
+/// Fold constant-tested branches and constant expressions to a fixed point.
 fn Fold(Text:&str, Path:&str) -> Result<Option<String>, Vec<String>> {
+	let mut Current = Text.to_string();
+
+	let mut Changed = false;
+
+	for _ in 0..4 {
+		match Fold_Once(&Current, Path)? {
+			Some(Each) => {
+				Current = Each;
+
+				Changed = true;
+			},
+
+			None => {
+				break;
+			},
+		}
+	}
+
+	match Changed {
+		true => Ok(Some(Current)),
+
+		false => Ok(None),
+	}
+}
+
+/// One fold pass over one text.
+fn Fold_Once(Text:&str, Path:&str) -> Result<Option<String>, Vec<String>> {
 	let Allocator = Allocator::default();
 
 	let Return =
@@ -681,7 +763,216 @@ fn Fold(Text:&str, Path:&str) -> Result<Option<String>, Vec<String>> {
 	}
 }
 
-/// The visitor that replaces a boolean-tested `if` or ternary by its branch.
+/// A constant value the folder can reason about.
+#[derive(Clone, Debug, PartialEq)]
+enum Const {
+	Bool(bool),
+
+	Number(f64),
+
+	Text(String),
+
+	Null,
+
+	Undefined,
+}
+
+impl Const {
+	/// JavaScript truthiness of the value.
+	fn Truthy(&self) -> bool {
+		match self {
+			Self::Bool(Each) => *Each,
+
+			Self::Number(Each) => *Each != 0.0 && !Each.is_nan(),
+
+			Self::Text(Each) => !Each.is_empty(),
+
+			Self::Null | Self::Undefined => false,
+		}
+	}
+
+	/// The JavaScript literal text for the value.
+	fn Text(&self) -> String {
+		match self {
+			Self::Bool(Each) => Each.to_string(),
+
+			Self::Number(Each) => {
+				match Each.fract() == 0.0 && Each.abs() < 1e15 {
+					true => format!("{}", *Each as i64),
+
+					false => Each.to_string(),
+				}
+			},
+
+			Self::Text(Each) => format!("{Each:?}"),
+
+			Self::Null => String::from("null"),
+
+			Self::Undefined => String::from("undefined"),
+		}
+	}
+
+	/// Equality of two constants of the same kind.
+	fn Equal(&self, Other:&Self) -> bool {
+		match (self, Other) {
+			(Self::Bool(A), Self::Bool(B)) => A == B,
+
+			(Self::Number(A), Self::Number(B)) => A == B,
+
+			(Self::Text(A), Self::Text(B)) => A == B,
+
+			(Self::Null, Self::Null) => true,
+
+			(Self::Undefined, Self::Undefined) => true,
+
+			_ => false,
+		}
+	}
+}
+
+/// Evaluate an expression to a constant, when every operand is one.
+fn Constant(Expr:&Expression<'_>) -> Option<Const> {
+	match Expr {
+		Expression::BooleanLiteral(Each) => Some(Const::Bool(Each.value)),
+
+		Expression::NumericLiteral(Each) => Some(Const::Number(Each.value)),
+
+		Expression::StringLiteral(Each) => {
+			Some(Const::Text(Each.value.as_str()?.to_string()))
+		},
+
+		Expression::NullLiteral(_) => Some(Const::Null),
+
+		Expression::Identifier(Each) => {
+			match Each.name.as_str() == "undefined"
+				&& Each.reference_id.get().is_some()
+			{
+				true => Some(Const::Undefined),
+
+				false => None,
+			}
+		},
+
+		Expression::UnaryExpression(Each) => {
+			let Value = Constant(&Each.argument)?;
+
+			match Each.operator {
+				UnaryOperator::LogicalNot => {
+					Some(Const::Bool(!Value.Truthy()))
+				},
+
+				UnaryOperator::UnaryNegation => {
+					match Value {
+						Const::Number(Each) => Some(Const::Number(-Each)),
+
+						_ => None,
+					}
+				},
+
+				UnaryOperator::UnaryPlus => {
+					match Value {
+						Const::Number(_) => Some(Value),
+
+						_ => None,
+					}
+				},
+
+				UnaryOperator::Void => Some(Const::Undefined),
+
+				_ => None,
+			}
+		},
+
+		Expression::LogicalExpression(Each) => {
+			let Left = Constant(&Each.left)?;
+
+			match Each.operator {
+				LogicalOperator::Or => {
+					match Left.Truthy() {
+						true => Some(Left),
+
+						false => Constant(&Each.right),
+					}
+				},
+
+				LogicalOperator::And => {
+					match Left.Truthy() {
+						true => Constant(&Each.right),
+
+						false => Some(Left),
+					}
+				},
+
+				LogicalOperator::Coalesce => {
+					match matches!(Left, Const::Null | Const::Undefined) {
+						true => Constant(&Each.right),
+
+						false => Some(Left),
+					}
+				},
+			}
+		},
+
+		Expression::BinaryExpression(Each) => {
+			let Left = Constant(&Each.left)?;
+
+			let Right = Constant(&Each.right)?;
+
+			match Each.operator {
+				BinaryOperator::StrictEquality
+				| BinaryOperator::Equality => {
+					Some(Const::Bool(Left.Equal(&Right)))
+				},
+
+				BinaryOperator::StrictInequality
+				| BinaryOperator::Inequality => {
+					Some(Const::Bool(!Left.Equal(&Right)))
+				},
+
+				BinaryOperator::Addition => {
+					match (&Left, &Right) {
+						(Const::Text(A), Const::Text(B)) => {
+							Some(Const::Text(format!("{A}{B}")))
+						},
+
+						(Const::Number(A), Const::Number(B)) => {
+							Some(Const::Number(A + B))
+						},
+
+						_ => None,
+					}
+				},
+
+				BinaryOperator::Subtraction => {
+					match (Left, Right) {
+						(Const::Number(A), Const::Number(B)) => {
+							Some(Const::Number(A - B))
+						},
+
+						_ => None,
+					}
+				},
+
+				BinaryOperator::LessThan => {
+					match (Left, Right) {
+						(Const::Number(A), Const::Number(B)) => {
+							Some(Const::Bool(A < B))
+						},
+
+						_ => None,
+					}
+				},
+
+				_ => None,
+			}
+		},
+
+		_ => None,
+	}
+}
+
+/// The visitor that replaces a constant-tested branch or constant expression
+/// by its value.
 struct Folder<'s> {
 	Text:&'s str,
 
@@ -690,81 +981,190 @@ struct Folder<'s> {
 
 impl<'a> Visit<'a> for Folder<'_> {
 	fn visit_if_statement(&mut self, It:&IfStatement<'a>) {
-		let Test = match &It.test {
-			Expression::BooleanLiteral(Each) => Some(Each.value),
+		if let Some(Value) = Constant(&It.test) {
+			let Chosen = match Value.Truthy() {
+				true => Some(&It.consequent),
 
-			_ => None,
-		};
+				false => It.alternate.as_ref(),
+			};
 
-		let Value = match Test {
-			Some(Each) => Each,
+			let Replacement = match Chosen {
+				Some(Stmt) => {
+					let Span = Stmt.span();
 
-			None => {
-				walk::walk_if_statement(self, It);
+					self.Text[Span.start as usize..Span.end as usize]
+						.to_string()
+				},
 
-				return;
-			},
-		};
+				// An `if` in single-statement position (`else if (false) ...`)
+				// needs a statement; an empty statement is valid everywhere a
+				// statement is, unlike an empty string.
+				None => String::from(";"),
+			};
 
-		let Chosen = match Value {
-			true => Some(&It.consequent),
+			let Start = It.span.start as usize;
 
-			false => It.alternate.as_ref(),
-		};
+			let End = It.span.end as usize;
 
-		let Replacement = match Chosen {
-			Some(Stmt) => {
-				let Span = Stmt.span();
+			self.Edits.push(Edit(self.Text, Start, End, Replacement));
 
-				self.Text[Span.start as usize..Span.end as usize].to_string()
-			},
+			return;
+		}
 
-			// An `if` in single-statement position (`else if (false) ...`)
-			// needs a statement; an empty statement is valid everywhere a
-			// statement is, unlike an empty string.
-			None => String::from(";"),
-		};
-
-		let Start = It.span.start as usize;
-
-		let End = It.span.end as usize;
-
-		self.Edits.push(Edit(self.Text, Start, End, Replacement));
+		walk::walk_if_statement(self, It);
 	}
 
-	fn visit_conditional_expression(&mut self, It:&ConditionalExpression<'a>) {
-		let Test = match &It.test {
-			Expression::BooleanLiteral(Each) => Some(Each.value),
+	fn visit_conditional_expression(
+		&mut self,
+		It:&ConditionalExpression<'a>,
+	) {
+		if let Some(Value) = Constant(&It.test) {
+			let Chosen = match Value.Truthy() {
+				true => &It.consequent,
 
-			_ => None,
-		};
+				false => &It.alternate,
+			};
 
-		let Value = match Test {
-			Some(Each) => Each,
+			let Span = Chosen.span();
 
-			None => {
-				walk::walk_conditional_expression(self, It);
+			let Replacement =
+				self.Text[Span.start as usize..Span.end as usize].to_string();
+
+			let Start = It.span.start as usize;
+
+			let End = It.span.end as usize;
+
+			self.Edits.push(Edit(self.Text, Start, End, Replacement));
+
+			return;
+		}
+
+		walk::walk_conditional_expression(self, It);
+	}
+
+	fn visit_logical_expression(&mut self, It:&LogicalExpression<'a>) {
+		if let Some(Left) = Constant(&It.left) {
+			let Picked = match It.operator {
+				LogicalOperator::Or => {
+					match Left.Truthy() {
+						true => Some(&It.left),
+
+						false => Some(&It.right),
+					}
+				},
+
+				LogicalOperator::And => {
+					match Left.Truthy() {
+						true => Some(&It.right),
+
+						false => Some(&It.left),
+					}
+				},
+
+				LogicalOperator::Coalesce => {
+					match matches!(Left, Const::Null | Const::Undefined) {
+						true => Some(&It.right),
+
+						false => Some(&It.left),
+					}
+				},
+			};
+
+			if let Some(Picked) = Picked {
+				let Span = Picked.span();
+
+				let Replacement = self.Text
+					[Span.start as usize..Span.end as usize]
+					.to_string();
+
+				let Start = It.span.start as usize;
+
+				let End = It.span.end as usize;
+
+				self.Edits.push(Edit(self.Text, Start, End, Replacement));
 
 				return;
-			},
-		};
+			}
+		}
 
-		let Chosen = match Value {
-			true => &It.consequent,
+		walk::walk_logical_expression(self, It);
+	}
 
-			false => &It.alternate,
-		};
+	fn visit_unary_expression(&mut self, It:&UnaryExpression<'a>) {
+		if It.operator == UnaryOperator::LogicalNot {
+			if let Some(Value) = Constant(&It.argument) {
+				let Start = It.span.start as usize;
 
-		let Span = Chosen.span();
+				let End = It.span.end as usize;
 
-		let Replacement =
-			self.Text[Span.start as usize..Span.end as usize].to_string();
+				self.Edits.push(Edit(
+					self.Text,
+					Start,
+					End,
+					Const::Bool(!Value.Truthy()).Text(),
+				));
 
-		let Start = It.span.start as usize;
+				return;
+			}
+		}
 
-		let End = It.span.end as usize;
+		walk::walk_unary_expression(self, It);
+	}
 
-		self.Edits.push(Edit(self.Text, Start, End, Replacement));
+	fn visit_binary_expression(&mut self, It:&BinaryExpression<'a>) {
+		if let (Some(Left), Some(Right)) =
+			(Constant(&It.left), Constant(&It.right))
+		{
+			let Folded = match It.operator {
+				BinaryOperator::StrictEquality
+				| BinaryOperator::Equality => {
+					Some(Const::Bool(Left.Equal(&Right)))
+				},
+
+				BinaryOperator::StrictInequality
+				| BinaryOperator::Inequality => {
+					Some(Const::Bool(!Left.Equal(&Right)))
+				},
+
+				BinaryOperator::Addition => {
+					match (&Left, &Right) {
+						(Const::Text(A), Const::Text(B)) => {
+							Some(Const::Text(format!("{A}{B}")))
+						},
+
+						(Const::Number(A), Const::Number(B)) => {
+							Some(Const::Number(A + B))
+						},
+
+						_ => None,
+					}
+				},
+
+				BinaryOperator::LessThan => {
+					match (Left, Right) {
+						(Const::Number(A), Const::Number(B)) => {
+							Some(Const::Bool(A < B))
+						},
+
+						_ => None,
+					}
+				},
+
+				_ => None,
+			};
+
+			if let Some(Value) = Folded {
+				let Start = It.span.start as usize;
+
+				let End = It.span.end as usize;
+
+				self.Edits.push(Edit(self.Text, Start, End, Value.Text()));
+
+				return;
+			}
+		}
+
+		walk::walk_binary_expression(self, It);
 	}
 }
 
@@ -790,25 +1190,46 @@ pub fn Rules(Store:&std::path::Path) -> Result<Vec<Rule>, String> {
 	for Each in Rows {
 		match Each.Kind.as_str() {
 			"Platform" | "Define" => {
-				let Source = match Each.Target.ends_with(".js") {
-					true => Each.Target.clone(),
+				// A `Define` whose target is `global` names an ambient
+				// identifier (`__DEV__`) rather than a module export.
+				if Each.Kind == "Define" && Each.Target == "global" {
+					Out.push(Rule {
+						Source:String::new(),
 
-					false => format!("{}.js", Each.Target),
-				};
+						Export:String::new(),
 
-				let Source = Source.trim_start_matches("vs/").to_string();
+						Member:String::new(),
 
-				Out.push(Rule {
-					Source,
+						Object:String::new(),
 
-					Export:Each.Key.clone(),
+						Global:Each.Key.clone(),
 
-					Member:String::new(),
+						Literal:Each.Value.clone(),
+					});
+				} else {
+					let Source = match Each.Target.ends_with(".js") {
+						true => Each.Target.clone(),
 
-					Object:String::new(),
+						false => format!("{}.js", Each.Target),
+					};
 
-					Literal:Each.Value.clone(),
-				});
+					let Source =
+						Source.trim_start_matches("vs/").to_string();
+
+					Out.push(Rule {
+						Source,
+
+						Export:Each.Key.clone(),
+
+						Member:String::new(),
+
+						Object:String::new(),
+
+						Global:String::new(),
+
+						Literal:Each.Value.clone(),
+					});
+				}
 			},
 
 			"Product" | "Folder" => {
@@ -820,6 +1241,8 @@ pub fn Rules(Store:&std::path::Path) -> Result<Vec<Rule>, String> {
 					Member:Each.Key.clone(),
 
 					Object:String::new(),
+
+					Global:String::new(),
 
 					Literal:Each.Value.clone(),
 				});
@@ -833,6 +1256,8 @@ pub fn Rules(Store:&std::path::Path) -> Result<Vec<Rule>, String> {
 					Member:Each.Key.clone(),
 
 					Object:String::from("this.productService"),
+
+					Global:String::new(),
 
 					Literal:Each.Value.clone(),
 				});
@@ -849,6 +1274,8 @@ pub fn Rules(Store:&std::path::Path) -> Result<Vec<Rule>, String> {
 
 					Object:String::from("productService"),
 
+					Global:String::new(),
+
 					Literal:Each.Value.clone(),
 				});
 			},
@@ -860,8 +1287,9 @@ pub fn Rules(Store:&std::path::Path) -> Result<Vec<Rule>, String> {
 	}
 
 	Out.sort_by(|A, B| {
-		(&A.Source, &A.Export, &A.Member, &A.Object)
-			.cmp(&(&B.Source, &B.Export, &B.Member, &B.Object))
+		(&A.Source, &A.Export, &A.Member, &A.Object, &A.Global).cmp(&(
+			&B.Source, &B.Export, &B.Member, &B.Object, &B.Global,
+		))
 	});
 
 	Out.dedup_by(|A, B| {
@@ -869,6 +1297,7 @@ pub fn Rules(Store:&std::path::Path) -> Result<Vec<Rule>, String> {
 			&& A.Export == B.Export
 			&& A.Member == B.Member
 			&& A.Object == B.Object
+			&& A.Global == B.Global
 	});
 
 	Ok(Out)
