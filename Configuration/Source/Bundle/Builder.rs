@@ -287,8 +287,7 @@ impl Struct {
 			}
 		}
 
-		self.ModuleGraph
-			.insert(R!(Source |> Lossy), Dependencies);
+		self.ModuleGraph.insert(R!(Source |> Lossy), Dependencies);
 
 		Ok(())
 	}
