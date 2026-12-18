@@ -136,6 +136,16 @@ fn Substitute(
 
 	Rules:&[Rule],
 ) -> Result<Option<String>, Vec<String>> {
+	// A module that mentions none of the rule sources cannot import one of
+	// them; skip the parse for the common case.
+	if !Rules.iter().any(|Rule| {
+		let Tail = Rule.Source.trim_start_matches("./");
+
+		!Tail.is_empty() && Text.contains(Tail)
+	}) {
+		return Ok(None);
+	}
+
 	let Allocator = Allocator::default();
 
 	let Return =

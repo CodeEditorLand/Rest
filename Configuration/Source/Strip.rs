@@ -37,6 +37,12 @@ use crate::Patch;
 ///
 /// Returns `None` when the module has no such import.
 pub fn CSS(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
+	// Most modules have no stylesheet import; skip the parser entirely when
+	// the text cannot contain one.
+	if !Text.contains(".css") {
+		return Ok(None);
+	}
+
 	let Allocator = Allocator::default();
 
 	let Return = Parser::new(
@@ -166,6 +172,12 @@ pub fn CSSInline(
 
 	Read:&dyn Fn(&str) -> Option<String>,
 ) -> Result<Option<String>, Vec<String>> {
+	// Most modules have no stylesheet import; skip the parser entirely when
+	// the text cannot contain one.
+	if !Text.contains(".css") {
+		return Ok(None);
+	}
+
 	let Allocator = Allocator::default();
 
 	let Return = Parser::new(
