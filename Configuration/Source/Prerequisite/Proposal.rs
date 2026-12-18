@@ -59,7 +59,7 @@ pub fn Fn(Directory:&Path, Eol:&str) -> Result<String, Vec<String>> {
 			},
 		};
 
-		let Name = Entry.file_name().to_string_lossy().to_string();
+		let Name = R!(Entry.file_name() |> Lossy);
 
 		match Proposal(&Name) {
 			Some(Each) => {
