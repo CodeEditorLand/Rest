@@ -114,7 +114,7 @@
 		"node-pty": "1.2.0-beta.19",
 		"open": "11.0.4",
 		"parse5": "8.1.1",
-		"pdfjs-dist": "6.4.299",
+		"pdfjs-dist": "6.5.438",
 		"picomatch": "4.0.7",
 		"playwright-core": "1.66.0",
 		"request-light": "0.8.0",
