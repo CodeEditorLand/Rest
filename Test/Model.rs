@@ -47,13 +47,13 @@ fn the_committed_services_projection_is_current() {
 		return;
 	}
 
-	let Services = Rest::Model::Plan::Services(&Store, "working-tree")
-		.expect("renders");
+	let Services =
+		Rest::Model::Plan::Services(&Store, "working-tree").expect("renders");
 
 	Projected(ElementDir, "Services.md", &Services);
 
-	let Channels = Rest::Model::Plan::Channels(&Store, "working-tree")
-		.expect("renders");
+	let Channels =
+		Rest::Model::Plan::Channels(&Store, "working-tree").expect("renders");
 
 	Projected(ElementDir, "Channels.md", &Channels);
 
@@ -67,18 +67,18 @@ fn the_committed_services_projection_is_current() {
 
 	Projected(ElementDir, "Proxies.md", &Proxies);
 
-	let Conditions = Rest::Model::Plan::Conditions(&Store, "working-tree")
-		.expect("renders");
+	let Conditions =
+		Rest::Model::Plan::Conditions(&Store, "working-tree").expect("renders");
 
 	Projected(ElementDir, "Conditions.md", &Conditions);
 
-	let Commands = Rest::Model::Plan::Commands(&Store, "working-tree")
-		.expect("renders");
+	let Commands =
+		Rest::Model::Plan::Commands(&Store, "working-tree").expect("renders");
 
 	Projected(ElementDir, "Commands.md", &Commands);
 
-	let Extensions = Rest::Model::Plan::Extensions(&Store, "working-tree")
-		.expect("renders");
+	let Extensions =
+		Rest::Model::Plan::Extensions(&Store, "working-tree").expect("renders");
 
 	Projected(ElementDir, "Extensions.md", &Extensions);
 

@@ -207,8 +207,7 @@ fn channels_collector_resolves_an_enum_member_channel_id_through_the_table() {
 		String::from("logger"),
 	);
 
-	let Rows =
-		Rest::Fact::Channels::From_With(Source, &Parsed.program, &Enums);
+	let Rows = Rest::Fact::Channels::From_With(Source, &Parsed.program, &Enums);
 
 	assert_eq!(Rows.len(), 1, "one channel row");
 

@@ -440,8 +440,7 @@ pub mod Explore {
 
 		Item.sort_by(|A, B| B.1.cmp(A.1).then(A.0.cmp(B.0)));
 
-		Item
-			.into_iter()
+		Item.into_iter()
 			.take(Limit)
 			.map(|(Key, Value)| format!("{Key}={Value}"))
 			.collect::<Vec<_>>()

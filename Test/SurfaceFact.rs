@@ -81,8 +81,7 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 		Call.iter().map(|Each| &Each.Id).collect::<Vec<_>>()
 	);
 
-	let Api =
-		crate::Fact::VscodeApi::From(Text, &Parsed.program, "fixture.ts");
+	let Api = crate::Fact::VscodeApi::From(Text, &Parsed.program, "fixture.ts");
 
 	assert!(
 		Api.iter().any(|Each| {

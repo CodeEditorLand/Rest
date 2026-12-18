@@ -26,11 +26,7 @@
 
 use std::path::{Path, PathBuf};
 
-use Rest::{
-	Artifact::Server::Candidate::Excluded,
-	Extension::Catalog,
-	Layout,
-};
+use Rest::{Artifact::Server::Candidate::Excluded, Extension::Catalog, Layout};
 
 /// Every shipped extension that declares a node entry has a source root.
 #[test]

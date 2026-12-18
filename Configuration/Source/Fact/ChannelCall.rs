@@ -79,10 +79,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 								let Mechanism = String::from("channel-call");
 
-								let Line =
-									crate::Fact::Match::Extract::Line_Of(
-										self.Text, Start,
-									);
+								let Line = crate::Fact::Match::Extract::Line_Of(
+									self.Text, Start,
+								);
 
 								self.Out.push(Store::Surface::Type {
 									Id:Store::Surface::Id_Of(

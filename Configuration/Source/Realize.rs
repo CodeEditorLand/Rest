@@ -117,14 +117,17 @@ fn Replacing(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 
 	let Owned_Chosen;
 
-	let Chosen:&[Substitute::Type::Substitution] = if Context.Services.is_empty() {
-		Context.Contracts
-	} else {
-		Owned_Chosen =
-			Substitute::Select::ForServices(Context.Contracts, Context.Services);
+	let Chosen:&[Substitute::Type::Substitution] =
+		if Context.Services.is_empty() {
+			Context.Contracts
+		} else {
+			Owned_Chosen = Substitute::Select::ForServices(
+				Context.Contracts,
+				Context.Services,
+			);
 
-		&Owned_Chosen
-	};
+			&Owned_Chosen
+		};
 
 	match Substitute::Select::Fn(Chosen, Module) {
 		Substitute::Select::Selection::One(Each) => {

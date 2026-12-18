@@ -248,7 +248,8 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 				},
 			);
 
-			let Matched_Here = match Substitute::Select::Fn(Contracts, &Module) {
+			let Matched_Here = match Substitute::Select::Fn(Contracts, &Module)
+			{
 				Substitute::Select::Selection::One(Each) => {
 					Some(Each.Identity.clone())
 				},
