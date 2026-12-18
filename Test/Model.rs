@@ -170,7 +170,8 @@ fn the_committed_services_projection_is_current() {
 
 	let Output = format!(
 		"Services.md={};Channels.md={};Schemas.md={};Proxies.md={};Conditions.\
-		 md={};Commands.md={};Extensions.md={};Workarounds.md={};Requirements.md={}",
+		 md={};Commands.md={};Extensions.md={};Workarounds.md={};Requirements.\
+		 md={}",
 		Store::Model::Digest_Of(&Services),
 		Store::Model::Digest_Of(&Channels),
 		Store::Model::Digest_Of(&Schemas),
