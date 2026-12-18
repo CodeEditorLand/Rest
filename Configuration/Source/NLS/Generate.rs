@@ -17,12 +17,12 @@
 //! - A language inferred from the map: the language is an argument.
 //! - A partial bundle: every entry of the map is carried.
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;
 
 use crate::NLS::Bundle;
 
 /// Build and seal one language's bundle.
-pub fn Fn(Entries:&HashMap<String, String>, Language:&str) -> Bundle::Struct {
+pub fn Fn(Entries:&BBTreeMap<String, String>, Language:&str) -> Bundle::Struct {
 	let mut Result = Bundle::Struct::Fn(Language);
 
 	for (Key, Value) in Entries {

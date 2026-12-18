@@ -19,12 +19,12 @@
 //! - An escaping guess: the value is inserted as it is stored; escaping is the
 //!   generator's job, and this pass runs on text that already parsed.
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;
 
 use regex::Regex;
 
 /// Replace every known localization call with its translated value.
-pub fn Fn(Source:&str, Bundle:&HashMap<String, String>) -> String {
+pub fn Fn(Source:&str, Bundle:&BBTreeMap<String, String>) -> String {
 	let Pattern = Regex::new(
 		r#"(?:nls\.)?localize2?\s*\(\s*['"]([^'"]+)['"](?:\s*,\s*['"][^'"]*['"])*\s*\)"#,
 	)

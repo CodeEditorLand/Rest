@@ -77,7 +77,7 @@ pub fn From<'a>(
 
 	Kinds:&[Store::FactKind::Type],
 ) -> Vec<Hit> {
-	From_With(Text, Program, Kinds, &std::collections::HashMap::new())
+	From_With(Text, Program, Kinds, &bbtree::unsync::BBTreeMap::new())
 }
 
 /// The matcher with an external key table (`Enum.Member -> value`) preloaded
@@ -90,10 +90,15 @@ pub fn From_With<'a>(
 
 	Kinds:&[Store::FactKind::Type],
 
-	Enums:&std::collections::HashMap<String, String>,
+	Enums:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Vec<Hit> {
-	let mut Collector =
-		Collector { Text, Kinds, Out:Vec::new(), Consts:Enums.clone() };
+	let mut Consts = bbtree::unsync::BBTreeMap::new();
+
+	for (Key, Value) in Enums.iter() {
+		Consts.insert(Key.clone(), Value.clone());
+	}
+
+	let mut Collector = Collector { Text, Kinds, Out:Vec::new(), Consts };
 
 	Collector.visit_program(Program);
 
@@ -129,7 +134,7 @@ struct Collector<'a> {
 
 	Out:Vec<Hit>,
 
-	Consts:std::collections::HashMap<String, String>,
+	Consts:bbtree::unsync::BBTreeMap<String, String>,
 }
 
 impl<'a> Collector<'a> {

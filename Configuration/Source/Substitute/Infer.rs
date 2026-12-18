@@ -33,7 +33,7 @@
 //! Conditional exports and `module.exports` are not visible to it, and a
 //! module using them reports `Opaque` only when it says so with `export *`.
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -50,10 +50,10 @@ use super::Type;
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Surface {
 	/// Names exported as values.
-	pub Names:BTreeSet<String>,
+	pub Names:BBTreeSet<String>,
 
 	/// Names exported as types only.
-	pub Types:BTreeSet<String>,
+	pub Types:BBTreeSet<String>,
 
 	/// Whether the module forwards a `default` export.
 	pub Default:bool,

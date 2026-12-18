@@ -147,8 +147,8 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 
 	let mut Report = Report::default();
 
-	let mut Matched:std::collections::BTreeSet<String> =
-		std::collections::BTreeSet::new();
+	let mut Matched:bbtree::unsync::BBTreeSet<String> =
+		bbtree::unsync::BBTreeSet::new();
 
 	// Walk first (cheap), then realise files in parallel: every file is
 	// independent and `par_iter().map().collect()` keeps the walk order, so

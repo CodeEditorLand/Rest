@@ -31,7 +31,7 @@ pub fn From(
 
 	Relative:&str,
 
-	Enums:&std::collections::HashMap<String, String>,
+	Enums:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Vec<Store::Surface::Type> {
 	let mut Collector = Collector { Text, Relative, Enums, Out:Vec::new() };
 
@@ -45,7 +45,7 @@ struct Collector<'a> {
 
 	Relative:&'a str,
 
-	Enums:&'a std::collections::HashMap<String, String>,
+	Enums:&'a bbtree::unsync::BBTreeMap<String, String>,
 
 	Out:Vec<Store::Surface::Type>,
 }

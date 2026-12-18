@@ -29,15 +29,13 @@
 //! Implementation detail: `Conflicts` names the overlapping resources, and
 //! `Ancestors` decides whether an edge already orders a pair.
 
-use std::collections::BTreeSet;
-
-use bbtree::unsync::BBTreeMap;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 /// A pass identity, as the caller spells it.
 pub type ID = String;
 
 /// A set of identities or resources.
-pub type Set = BTreeSet<ID>;
+pub type Set = BBTreeSet<ID>;
 
 /// One pass, as the planner sees it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -74,12 +72,21 @@ pub enum Refusal {
 
 /// The resources two passes touch in a conflicting way.
 fn Conflicts(A:&Pass, B:&Pass) -> Set {
-	A.Writes
-		.intersection(&B.Reads)
-		.chain(A.Writes.intersection(&B.Writes))
-		.chain(B.Writes.intersection(&A.Reads))
-		.cloned()
-		.collect()
+	let mut Out:Set = Set::new();
+
+	for Resource in A.Writes.iter() {
+		if B.Reads.contains(Resource) || B.Writes.contains(Resource) {
+			Out.insert(Resource.clone());
+		}
+	}
+
+	for Resource in B.Writes.iter() {
+		if A.Reads.contains(Resource) {
+			Out.insert(Resource.clone());
+		}
+	}
+
+	Out
 }
 
 /// Plan the passes into deterministic parallelisable waves.
@@ -125,7 +132,9 @@ pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<ID>>, Refusal> {
 	while !Remaining.is_empty() {
 		let Wave:Vec<ID> = Remaining
 			.iter()
-			.filter(|Each| ByID[*Each].After.is_subset(&Done))
+			.filter(|Each| {
+				ByID[*Each].After.iter().all(|Item| Done.contains(Item))
+			})
 			.cloned()
 			.collect();
 

@@ -28,7 +28,7 @@
 //! Implementation detail: `Segments` normalises separators once, and
 //! `Specifier` and `Source` are the two halves `Fn` composes.
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use super::Type;
 
@@ -234,7 +234,7 @@ pub fn Fn(Each:&Type::Substitution) -> Type::Materialization {
 		};
 	}
 
-	let mut Seen:BTreeSet<&str> = BTreeSet::new();
+	let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Binding in &Each.Exports {
 		match Seen.insert(Binding.Original.as_str()) {

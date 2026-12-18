@@ -28,7 +28,7 @@
 //!
 //! `Extract` declares the operation and its one relation, the key map.
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{Argument, CallExpression, Expression};
@@ -37,12 +37,12 @@ use oxc_parser::Parser;
 use oxc_span::SourceType;
 
 /// Extract every localization key and its default value.
-pub fn Fn(Source:&str) -> HashMap<String, String> {
+pub fn Fn(Source:&str) -> BBTreeMap<String, String> {
 	let Allocator = Allocator::default();
 
 	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
 
-	let mut Collector = Keys { Entries:HashMap::new() };
+	let mut Collector = Keys { Entries:BBTreeMap::new() };
 
 	Collector.visit_program(&Parsed.program);
 
@@ -51,7 +51,7 @@ pub fn Fn(Source:&str) -> HashMap<String, String> {
 
 /// Collects `localize` / `localize2` calls from anywhere in a module.
 struct Keys {
-	Entries:HashMap<String, String>,
+	Entries:BBTreeMap<String, String>,
 }
 
 impl<'a> Visit<'a> for Keys {
