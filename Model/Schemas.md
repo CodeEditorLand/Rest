@@ -3,7 +3,7 @@
 # Rest - Schemas
 
 revision: `working-tree`
-digest: `33517e47ff5819e9c45145deaa26878877ffaece8eb5dccc50115c7f1847a3f1`
+digest: `0beda28b2cd800900a26d120de32ebab3ce359e65260fc60d233ec16e4b46708`
 
 | Id | Kind | Side | Module:Line |
 |---|---|---|---|
@@ -15198,12 +15198,12 @@ digest: `33517e47ff5819e9c45145deaa26878877ffaece8eb5dccc50115c7f1847a3f1`
 | `vs/platform/quickinput/browser/quickInput.ts#IQuickInputOptions` | `interface` | `browser` | `vs/platform/quickinput/browser/quickInput.ts:53` |
 | `vs/platform/quickinput/browser/quickInput.ts#IQuickInputStyles` | `interface` | `browser` | `vs/platform/quickinput/browser/quickInput.ts:76` |
 | `vs/platform/quickinput/browser/quickInput.ts#IQuickInputWidgetStyles` | `interface` | `browser` | `vs/platform/quickinput/browser/quickInput.ts:88` |
-| `vs/platform/quickinput/browser/quickInput.ts#InputBox` | `class` | `browser` | `vs/platform/quickinput/browser/quickInput.ts:1187` |
+| `vs/platform/quickinput/browser/quickInput.ts#InputBox` | `class` | `browser` | `vs/platform/quickinput/browser/quickInput.ts:1203` |
 | `vs/platform/quickinput/browser/quickInput.ts#QuickInput` | `class` | `browser` | `vs/platform/quickinput/browser/quickInput.ts:160` |
-| `vs/platform/quickinput/browser/quickInput.ts#QuickInputHoverDelegate` | `class` | `browser` | `vs/platform/quickinput/browser/quickInput.ts:1373` |
+| `vs/platform/quickinput/browser/quickInput.ts#QuickInputHoverDelegate` | `class` | `browser` | `vs/platform/quickinput/browser/quickInput.ts:1389` |
 | `vs/platform/quickinput/browser/quickInput.ts#QuickInputUI` | `interface` | `browser` | `vs/platform/quickinput/browser/quickInput.ts:104` |
 | `vs/platform/quickinput/browser/quickInput.ts#QuickPick` | `class` | `browser` | `vs/platform/quickinput/browser/quickInput.ts:531` |
-| `vs/platform/quickinput/browser/quickInput.ts#QuickWidget` | `class` | `browser` | `vs/platform/quickinput/browser/quickInput.ts:1332` |
+| `vs/platform/quickinput/browser/quickInput.ts#QuickWidget` | `class` | `browser` | `vs/platform/quickinput/browser/quickInput.ts:1348` |
 | `vs/platform/quickinput/browser/quickInput.ts#Visibilities` | `type` | `browser` | `vs/platform/quickinput/browser/quickInput.ts:144` |
 | `vs/platform/quickinput/browser/quickInput.ts#Writeable` | `type` | `browser` | `vs/platform/quickinput/browser/quickInput.ts:96` |
 | `vs/platform/quickinput/browser/quickInputBox.ts#QuickInputBox` | `class` | `browser` | `vs/platform/quickinput/browser/quickInputBox.ts:18` |
