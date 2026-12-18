@@ -48,11 +48,7 @@ pub fn Fn(
 				std::collections::HashSet::new();
 
 			for Each in WalkDir::new(Root).follow_links(true) {
-				let Entry = match Each {
-					Ok(Each) => Each,
-
-					Err(_) => continue,
-				};
+				let Entry = M!(Take_Ok_Or(Each, Each, _, continue));
 
 				let Path = Entry.path();
 

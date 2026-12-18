@@ -47,13 +47,7 @@ pub enum Step {
 ///
 /// Directories always need it, so a walk descends into them.
 pub fn NeedsCopy(Source:&Path, Destination:&Path) -> bool {
-	let SourceStat = match std::fs::metadata(Source) {
-		Ok(Each) => Each,
-
-		Err(_) => {
-			return true;
-		},
-	};
+	let SourceStat = M!(Take_Ok_Or(std::fs::metadata(Source), Each, _, return true));
 
 	match SourceStat.is_dir() {
 		true => {
@@ -63,13 +57,7 @@ pub fn NeedsCopy(Source:&Path, Destination:&Path) -> bool {
 		false => {},
 	}
 
-	let DestinationStat = match std::fs::metadata(Destination) {
-		Ok(Each) => Each,
-
-		Err(_) => {
-			return true;
-		},
-	};
+	let DestinationStat = M!(Take_Ok_Or(std::fs::metadata(Destination), Each, _, return true));
 
 	match DestinationStat.len() != SourceStat.len() {
 		true => {
@@ -147,21 +135,16 @@ pub fn Tree(
 	let mut Files:Vec<(std::path::PathBuf, std::path::PathBuf)> = Vec::new();
 
 	for Each in walkdir::WalkDir::new(Source) {
-		let Entry = match Each {
-			Ok(Each) => Each,
+		let Entry = M!(Take_Ok(Each, Each, Cause, {
+			return Step::Refused(Cause.to_string());
+		}));
 
-			Err(Cause) => {
-				return Step::Refused(Cause.to_string());
-			},
-		};
-
-		let Relative = match Entry.path().strip_prefix(Source) {
-			Ok(Each) => Each,
-
-			Err(Cause) => {
-				return Step::Refused(Cause.to_string());
-			},
-		};
+		let Relative = M!(Take_Ok(
+			Entry.path().strip_prefix(Source),
+			Each,
+			Cause,
+			{ return Step::Refused(Cause.to_string()); }
+		));
 
 		let Target = Destination.join(Relative);
 

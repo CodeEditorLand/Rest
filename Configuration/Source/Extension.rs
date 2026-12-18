@@ -392,11 +392,7 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 			continue;
 		}
 
-		let Parsed:Value = match serde_json::from_str(&Read!(&Manifest)) {
-			Ok(Each) => Each,
-
-			Err(_) => continue,
-		};
+		let Parsed:Value = M!(Take_Ok_Or(serde_json::from_str(&Read!(&Manifest)), Each, _, continue));
 
 		let DirectoryName = Directory
 			.file_name()

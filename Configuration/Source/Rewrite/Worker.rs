@@ -122,10 +122,9 @@ impl<'a> Workers<'a> {
 				self.Found.push((
 					Span.start as usize,
 					Span.end as usize,
-					format!(
-						"new URL(\"{}{}\", location.origin)",
+					crate::Rewrite::Programs::Worker_Url_For(
 						Witness().Application,
-						Each
+						&Each,
 					),
 				))
 			},

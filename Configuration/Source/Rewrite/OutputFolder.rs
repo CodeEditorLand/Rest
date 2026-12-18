@@ -24,12 +24,11 @@ pub const Marker:&str = Store::Vocabulary::Marker::Output_Folder_Catch;
 
 /// Swallow the one rejection the output folder creation can raise.
 pub fn Fn(Text:&str) -> Outcome {
-	match crate::Insert::Fn(
-		Text,
-		".then(() => undefined)",
-		".catch(() => undefined)",
-		Marker,
-	) {
+	let Anchor = crate::Rewrite::Programs::OutputFolder_Shape();
+
+	let Payload = crate::Rewrite::Programs::OutputFolder_Catch_Handler();
+
+	match crate::Insert::Fn(Text, &Anchor, &Payload, Marker) {
 		crate::Insert::Outcome::Inserted(Each) => Outcome::Rewritten(Each),
 
 		crate::Insert::Outcome::AlreadyPresent => Outcome::AlreadyPresent,

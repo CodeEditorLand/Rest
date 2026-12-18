@@ -151,19 +151,15 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 		std::collections::BTreeSet::new();
 
 	for Each in walkdir::WalkDir::new(Root) {
-		let Entry = match Each {
-			Ok(Each) => Each,
+		let Entry = M!(Take_Ok(Each, Each, Cause, {
+			Report.Refused.push(Refusal {
+				Module:R!(Root |> Lossy),
 
-			Err(Cause) => {
-				Report.Refused.push(Refusal {
-					Module:R!(Root |> Lossy),
+				Reason:Cause.to_string(),
+			});
 
-					Reason:Cause.to_string(),
-				});
-
-				continue;
-			},
-		};
+			continue;
+		}));
 
 		match Entry.file_type().is_file() {
 			true => {},
@@ -186,19 +182,15 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 
 		let Module = R!(Path |> Lossy);
 
-		let Current = match std::fs::read_to_string(Path) {
-			Ok(Each) => Each,
+		let Current = M!(Take_Ok(std::fs::read_to_string(Path), Each, Cause, {
+			Report.Refused.push(Refusal {
+				Module,
 
-			Err(Cause) => {
-				Report.Refused.push(Refusal {
-					Module,
+				Reason:Cause.to_string(),
+			});
 
-					Reason:Cause.to_string(),
-				});
-
-				continue;
-			},
-		};
+			continue;
+		}));
 
 		let MapExists =
 			std::path::Path::new(&format!("{}.map", Module)).exists();
@@ -323,11 +315,7 @@ pub fn Fold(Root:&Path, Defines:&[crate::Define::Rule]) -> Report {
 	}
 
 	for Each in walkdir::WalkDir::new(Root) {
-		let Entry = match Each {
-			Ok(Each) => Each,
-
-			Err(_) => continue,
-		};
+		let Entry = M!(Take_Ok_Or(Each, Each, _, continue));
 
 		if !Entry.file_type().is_file() {
 			continue;
@@ -339,16 +327,12 @@ pub fn Fold(Root:&Path, Defines:&[crate::Define::Rule]) -> Report {
 			continue;
 		}
 
-		let Text = match std::fs::read_to_string(Path) {
-			Ok(Each) => Each,
+		let Text = M!(Take_Ok_Or(std::fs::read_to_string(Path), Each, _, continue));
 
-			Err(_) => continue,
-		};
-
-		let Module = Path
+		let Module = R!(Path
 			.strip_prefix(Root)
 			.map(|Each| Each.to_string_lossy().replace('\\', "/"))
-			.unwrap_or_default();
+			|> Default);
 
 		match crate::Define::Fn(&Text, &Module, Defines) {
 			Ok(Some(Next)) => {

@@ -296,7 +296,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	let Store = std::path::Path::new("../../Target/Knowledge.redb");
 
 	if Store.is_file() {
-		let Variant = std::env::var("ProductFlavor").unwrap_or_default();
+		let Variant = R!(std::env::var("ProductFlavor") |> Default);
 
 		let Lock = Store::ProducedBy::Lock_Digest(Store, &Variant);
 

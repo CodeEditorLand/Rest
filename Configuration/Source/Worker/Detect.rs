@@ -98,13 +98,7 @@ fn Named(Path:&Path) -> bool {
 
 /// Whether a file's text carries a worker marker.
 fn Marker(Path:&Path) -> bool {
-	let Text = match std::fs::read_to_string(Path) {
-		Ok(Text) => Text,
-
-		Err(_) => {
-			return false;
-		},
-	};
+	let Text = M!(Take_Ok_Or(std::fs::read_to_string(Path), Text, _, return false));
 
 	let Markers = [
 		"new Worker(",
@@ -158,13 +152,7 @@ fn Describe(Path:&Path, Config:&Configuration::Worker::Struct) -> Info::Struct {
 
 /// The dependencies one worker names.
 fn Imports(Path:&Path) -> Vec<String> {
-	let Text = match std::fs::read_to_string(Path) {
-		Ok(Text) => Text,
-
-		Err(_) => {
-			return Vec::new();
-		},
-	};
+	let Text = M!(Take_Ok_Or(std::fs::read_to_string(Path), Text, _, return Vec::new()));
 
 	let mut Dependencies = Vec::new();
 

@@ -36,28 +36,20 @@ const Base:&str =
 /// `Eol` is the line separator the emitted file uses; the caller decides,
 /// because a checked-in file's separators are part of matching it.
 pub fn Fn(Directory:&Path, Eol:&str) -> Result<String, Vec<String>> {
-	let Entries = match std::fs::read_dir(Directory) {
-		Ok(Each) => Each,
-
-		Err(Cause) => {
-			return Err(vec![format!(
-				"Cannot read {}: {}",
-				Directory.display(),
-				Cause
-			)]);
-		},
-	};
+	let Entries = M!(Take_Ok(std::fs::read_dir(Directory), Each, Cause, {
+		return Err(vec![format!(
+			"Cannot read {}: {}",
+			Directory.display(),
+			Cause
+		)]);
+	}));
 
 	let mut Names:Vec<String> = Vec::new();
 
 	for Each in Entries {
-		let Entry = match Each {
-			Ok(Each) => Each,
-
-			Err(Cause) => {
-				return Err(vec![format!("Cannot read an entry: {}", Cause)]);
-			},
-		};
+		let Entry = M!(Take_Ok(Each, Each, Cause, {
+			return Err(vec![format!("Cannot read an entry: {}", Cause)]);
+		}));
 
 		let Name = R!(Entry.file_name() |> Lossy);
 

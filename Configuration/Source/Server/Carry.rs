@@ -26,21 +26,13 @@ pub fn Fn(From:&str, To:&str, Exclusions:&[&str]) -> anyhow::Result<usize> {
 	let mut Carried = 0usize;
 
 	for Each in walkdir::WalkDir::new(From) {
-		let Entry = match Each {
-			Ok(Each) => Each,
-
-			Err(_) => continue,
-		};
+		let Entry = M!(Take_Ok_Or(Each, Each, _, continue));
 
 		if !Entry.file_type().is_file() {
 			continue;
 		}
 
-		let Relative = match Entry.path().strip_prefix(From) {
-			Ok(Each) => Each,
-
-			Err(_) => continue,
-		};
+		let Relative = M!(Take_Ok_Or(Entry.path().strip_prefix(From), Each, _, continue));
 
 		let Text = Relative.to_string_lossy();
 

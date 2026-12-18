@@ -41,7 +41,7 @@ pub const Marker:&str = Store::Vocabulary::Marker::Loader;
 /// The replacement expression.
 /// The loader base URL, for one placement.
 pub fn ReplacementFor(Placement:&Placement) -> String {
-	format!("new URL(location.origin + \"{}\")", Placement.Application)
+	crate::Rewrite::Programs::Loader_Base_Url_For(Placement.Application)
 }
 
 /// The base URL the current placement produces.

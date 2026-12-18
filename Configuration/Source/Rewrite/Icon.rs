@@ -24,40 +24,22 @@ use super::{Outcome, Placement, Witness};
 
 /// The chain that rewrites scheme URLs, for one placement.
 pub fn ChainFor(Placement:&Placement) -> String {
-	let Escape = |Each:&str| Each.replace('/', "\\/");
-
-	let Application = Placement.Application.trim_start_matches('/');
-
-	let Under = format!(
-		".replace(/{}{}out\\//g, (globalThis).location.origin + '{}')",
-		Escape(Placement.Scheme),
-		Escape(Application),
-		Placement.Application
-	);
-
-	let Scheme = format!(
-		".replace(/{}/g, (globalThis).location.origin + '{}')",
-		Escape(Placement.Scheme),
-		Placement.Extension
-	);
-
-	let File = format!(
-		".replace(/{}/g, (globalThis).location.origin + '{}')",
-		Escape(Placement.FileScheme),
-		Placement.Extension
-	);
-
-	format!("{}{}{}", Under, Scheme, File)
+	crate::Rewrite::Programs::Icon_Chain_For(
+		Placement.Scheme,
+		Placement.Application,
+		Placement.Extension,
+		Placement.FileScheme,
+	)
 }
 
 /// The chain the current placement produces.
 pub fn Chain() -> String { ChainFor(&Witness()) }
 
 /// The marker the stylesheet module carries.
-pub const SheetMarker:&str = "/* __LAND_ICONS_STYLESHEET_URL_REWRITE_V2__ */";
+pub const SheetMarker:&str = Store::Vocabulary::Marker::Icon_Stylesheet;
 
 /// The marker the file-icon-theme module carries.
-pub const ThemeMarker:&str = "/* __LAND_FILE_ICON_THEME_URL_REWRITE_V2__ */";
+pub const ThemeMarker:&str = Store::Vocabulary::Marker::Icon_Theme;
 
 /// Rewrite the URLs a stylesheet emitter bakes into its CSS.
 ///

@@ -176,6 +176,16 @@ const Enablement_Store:&str = Program!("Enablement/Store");
 
 const Enablement_Remove:&str = Program!("Enablement/Remove");
 
+const Loader_Base_Url:&str = Program!("Loader/BaseUrl");
+
+const Worker_Url:&str = Program!("Worker/Url");
+
+const Icon_Chain:&str = Program!("Icon/Chain");
+
+const OutputFolder_Shape_Program:&str = Program!("OutputFolder/Shape");
+
+const OutputFolder_Catch_Program:&str = Program!("OutputFolder/Catch");
+
 /// The programs and shapes for `code/electron-browser/workbench/workbench.js`.
 const Boot_Steps:[Step; 6] = [
 	Step {
@@ -463,6 +473,76 @@ pub fn Fn(Text:&str, Marker:&str, Steps:&[Step]) -> Outcome {
 /// Substitute the matched source text for the template placeholder.
 fn Template(Program:&str, Anchor:&str) -> String {
 	Program.replace(Placeholder, Anchor)
+}
+
+/// Render one program expression: substitute the anchor and named values, then
+/// drop the trailing `;` a statement program carries so it can stand in an
+/// expression position.
+pub fn Render(Program:&str, Anchor:&str, Values:&[(&str, &str)]) -> String {
+	let mut Out = Template(Program, Anchor);
+
+	for (Token, Value) in Values {
+		Out = Out.replace(Token, Value);
+	}
+
+	Out.trim_end().trim_end_matches(';').to_string()
+}
+
+/// The loader base URL for one application path (from `Loader/BaseUrl.ts`).
+pub fn Loader_Base_Url_For(Application:&str) -> String {
+	Render(
+		Loader_Base_Url,
+		"",
+		&[("__LAND_APPLICATION__", Application)],
+	)
+}
+
+/// One worker entry URL for one application path and resolved entry (from
+/// `Worker/Url.ts`).
+pub fn Worker_Url_For(Application:&str, Entry:&str) -> String {
+	Render(
+		Worker_Url,
+		"",
+		&[("__LAND_APPLICATION__", Application), ("__LAND_ENTRY__", Entry)],
+	)
+}
+
+/// The icon URL rewrite chain for one placement (from `Icon/Chain.ts`).
+pub fn Icon_Chain_For(
+	Scheme:&str,
+	Application:&str,
+	Extension:&str,
+	File_Scheme:&str,
+) -> String {
+	let Escape = |Each:&str| Each.replace('/', "\\/");
+
+	let App_Escaped = Escape(Application.trim_start_matches('/'));
+
+	let Scheme_Escaped = Escape(Scheme);
+
+	let File_Escaped = Escape(File_Scheme);
+
+	Render(
+		Icon_Chain,
+		"",
+		&[
+			("__LAND_SCHEME__", Scheme_Escaped.as_str()),
+			("__LAND_APP_ESCAPED__", App_Escaped.as_str()),
+			("__LAND_APPLICATION__", Application),
+			("__LAND_EXTENSION__", Extension),
+			("__LAND_FILE_SCHEME__", File_Escaped.as_str()),
+		],
+	)
+}
+
+/// The output-folder promise shape (from `OutputFolder/Shape.ts`).
+pub fn OutputFolder_Shape() -> String {
+	Render(OutputFolder_Shape_Program, "", &[])
+}
+
+/// The output-folder rejection handler (from `OutputFolder/Catch.ts`).
+pub fn OutputFolder_Catch_Handler() -> String {
+	Render(OutputFolder_Catch_Program, "", &[])
 }
 
 /// A readable name for the shape, used in the refusal message.

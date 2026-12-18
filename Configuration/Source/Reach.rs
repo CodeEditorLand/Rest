@@ -913,11 +913,12 @@ pub fn Reachable(Base:&Path, Roots:&[&str]) -> (BTreeSet<PathBuf>, usize) {
 
 				let mut Missing = 0usize;
 
-				let Text = match std::fs::read_to_string(File) {
-					Ok(Each) => Each,
-
-					Err(_) => return (Next, Missing),
-				};
+				let Text = M!(Take_Ok_Or(
+					std::fs::read_to_string(File),
+					Each,
+					_,
+					return (Next, Missing)
+				));
 
 				for Specifier in Specifiers(&Text, File) {
 					match Resolve(File, &Specifier) {

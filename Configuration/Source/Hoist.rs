@@ -125,13 +125,9 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 		false => {},
 	}
 
-	let Rest = match Patch::Fn(Text, &Edits) {
-		Ok(Each) => Each,
-
-		Err(Cause) => {
-			return Err(vec![format!("{:?}", Cause)]);
-		},
-	};
+	let Rest = M!(Take_Ok(Patch::Fn(Text, &Edits), Each, Cause, {
+		return Err(vec![format!("{:?}", Cause)]);
+	}));
 
 	let mut Result = String::new();
 

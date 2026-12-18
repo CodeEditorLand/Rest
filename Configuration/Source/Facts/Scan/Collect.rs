@@ -45,15 +45,11 @@ pub fn Fn(
 
 	Out.Module = Relative.to_string();
 
-	let Text = match std::fs::read_to_string(Path) {
-		Ok(Each) => Each,
+	let Text = M!(Take_Ok_Or(std::fs::read_to_string(Path), Each, _, {
+		Out.Skipped = 1;
 
-		Err(_) => {
-			Out.Skipped = 1;
-
-			return Out;
-		},
-	};
+		return Out;
+	}));
 
 	let SHA = Store::Model::Digest_Of(&Text);
 
