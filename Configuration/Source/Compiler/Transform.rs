@@ -132,16 +132,13 @@ pub fn Fn<'a>(
 	// An unrecognised target must not become a default configuration: the
 	// emitted program would differ from the one the caller asked for, with
 	// nothing to say so.
-	let mut Environment = match EnvOptions::from_target(&Config.Target) {
-		Ok(Each) => Each,
-
-		Err(Cause) => {
+	let mut Environment =
+		M!(Take_Ok(EnvOptions::from_target(&Config.Target), Each, Cause, {
 			return Err(vec![format!(
 				"Unknown compilation target {}: {}",
 				Config.Target, Cause
 			)]);
-		},
-	};
+		}));
 
 	// The declaration reaches OXC here. `EnvOptions::module` is evaluated by
 	// the TypeScript transform alone, so `CommonJS` rewrites `import =` and

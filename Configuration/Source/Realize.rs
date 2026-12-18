@@ -409,10 +409,15 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 /// caller treats absence as a silent no-op (the worker URL rewrite).
 fn State(
 	Outcome:Rewrite::Outcome,
+
 	Absent:Option<&str>,
+
 	Current:&mut String,
+
 	Applied:&mut bool,
+
 	Satisfied:&mut bool,
+
 	Refused:&mut Option<String>,
 ) {
 	match Outcome {

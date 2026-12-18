@@ -182,15 +182,16 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 
 		let Module = R!(Path |> Lossy);
 
-		let Current = M!(Take_Ok(std::fs::read_to_string(Path), Each, Cause, {
-			Report.Refused.push(Refusal {
-				Module,
+		let Current =
+			M!(Take_Ok(std::fs::read_to_string(Path), Each, Cause, {
+				Report.Refused.push(Refusal {
+					Module,
 
-				Reason:Cause.to_string(),
-			});
+					Reason:Cause.to_string(),
+				});
 
-			continue;
-		}));
+				continue;
+			}));
 
 		let MapExists =
 			std::path::Path::new(&format!("{}.map", Module)).exists();
@@ -327,7 +328,8 @@ pub fn Fold(Root:&Path, Defines:&[crate::Define::Rule]) -> Report {
 			continue;
 		}
 
-		let Text = M!(Take_Ok_Or(std::fs::read_to_string(Path), Each, _, continue));
+		let Text =
+			M!(Take_Ok_Or(std::fs::read_to_string(Path), Each, _, continue));
 
 		let Module = R!(Path
 			.strip_prefix(Root)
@@ -339,21 +341,25 @@ pub fn Fold(Root:&Path, Defines:&[crate::Define::Rule]) -> Report {
 				match std::fs::write(Path, &Next) {
 					Ok(_) => Report.Written.push(Path.to_path_buf()),
 
-					Err(Cause) => Report.Refused.push(Refusal {
-						Module,
+					Err(Cause) => {
+						Report.Refused.push(Refusal {
+							Module,
 
-						Reason:Cause.to_string(),
-					}),
+							Reason:Cause.to_string(),
+						})
+					},
 				}
 			},
 
 			Ok(None) => Report.Unchanged += 1,
 
-			Err(Errors) => Report.Refused.push(Refusal {
-				Module,
+			Err(Errors) => {
+				Report.Refused.push(Refusal {
+					Module,
 
-				Reason:Errors.join("; "),
-			}),
+					Reason:Errors.join("; "),
+				})
+			},
 		}
 	}
 
@@ -367,7 +373,6 @@ pub fn Defines(Root:&Path) -> Report {
 
 	let Rules = match crate::Define::Rules(
 		std::path::Path::new(&crate::CLI::Dispatch::Store::Path()),
-
 		Variant.as_deref(),
 	) {
 		Ok(Each) => Each,

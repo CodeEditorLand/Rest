@@ -65,20 +65,16 @@ impl<'a> Visit<'a> for Collector<'a> {
 				if matches!(Method, "invoke" | "send" | "sendSync" | "on") {
 					if let Some((Key, Start)) =
 						crate::Facts::Match::Extract::Key_Of(
-							self.Text,
-							It,
-							"0",
-							"Const",
-							self.Enums,
-						)
-					{
+							self.Text, It, "0", "Const", self.Enums,
+						) {
 						if !Key.is_empty() {
 							let Plane = String::from("RendererMain");
 
 							let Mechanism = String::from("ipcRenderer");
 
-							let Line =
-								crate::Facts::Match::Extract::Line_Of(self.Text, Start);
+							let Line = crate::Facts::Match::Extract::Line_Of(
+								self.Text, Start,
+							);
 
 							self.Out.push(Store::Surface::Type {
 								Id:Store::Surface::Id_Of(

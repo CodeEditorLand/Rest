@@ -41,19 +41,13 @@ impl<'a> Visit<'a> for Collector {
 				continue;
 			};
 
-			let Some(Value) = Lit.value.as_str() else {
-				continue;
-			};
+			let Value = R!(Let_Some(Lit.value.as_str(), Value, continue));
 
 			let Name = match &Member.id {
 				TSEnumMemberName::Identifier(Ident) => Ident.name.as_str(),
 
 				TSEnumMemberName::String(Lit) => {
-					match Lit.value.as_str() {
-						Some(Each) => Each,
-
-						None => continue,
-					}
+					R!(Take_Some_Or(Lit.value.as_str(), Each, continue))
 				},
 
 				_ => continue,

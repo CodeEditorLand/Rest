@@ -143,7 +143,12 @@ pub const Enablement_Marker:&str = Store::Vocabulary::Marker::Enablement;
 /// Include one compiled program module from `OUT_DIR/Rewrite/Programs`.
 macro_rules! Program {
 	($Path:literal) => {
-		include_str!(concat!(env!("OUT_DIR"), "/Rewrite/Programs/", $Path, ".js"))
+		include_str!(concat!(
+			env!("OUT_DIR"),
+			"/Rewrite/Programs/",
+			$Path,
+			".js"
+		))
 	};
 }
 
@@ -159,7 +164,8 @@ const Boot_ImportDone:&str = Program!("Boot/ImportDone");
 
 const Boot_Main:&str = Program!("Boot/Main");
 
-const Checkpoint_CP1:&str = Program!("Checkpoint/ElectronIPCMainProcessService");
+const Checkpoint_CP1:&str =
+	Program!("Checkpoint/ElectronIPCMainProcessService");
 
 const Checkpoint_CP2:&str =
 	Program!("Checkpoint/NativeWorkbenchEnvironmentService");
@@ -192,7 +198,8 @@ const Sequential_Loader_Program:&str = Program!("Sequential/Loader");
 
 const Worker_Module_Bootstrap_Program:&str = Program!("Worker/ModuleBootstrap");
 
-const Worker_Classic_Bootstrap_Program:&str = Program!("Worker/ClassicBootstrap");
+const Worker_Classic_Bootstrap_Program:&str =
+	Program!("Worker/ClassicBootstrap");
 
 const Worker_Shared_Bootstrap_Program:&str = Program!("Worker/SharedBootstrap");
 
@@ -200,19 +207,21 @@ const Worker_Module_Import_Program:&str = Program!("Worker/ModuleImport");
 
 const Worker_Classic_Import_Program:&str = Program!("Worker/ClassicImport");
 
+const Substitute_Re_Export_Bare_Program:&str =
+	Program!("Substitute/ReExportBare");
+
+const Substitute_Re_Export_Alias_Program:&str =
+	Program!("Substitute/ReExportAlias");
+
+const Substitute_Re_Export_Default_Program:&str =
+	Program!("Substitute/ReExportDefault");
+
 /// The programs and shapes for `code/electron-browser/workbench/workbench.js`.
 const Boot_Steps:[Step; 6] = [
-	Step {
-		Find:Find::Module,
-
-		Place:Place::Prepend,
-
-		Program:Boot_Listeners,
-	},
+	Step { Find:Find::Module, Place:Place::Prepend, Program:Boot_Listeners },
 	Step {
 		Find:Find::Variable_Await_Call(
 			"configuration",
-
 			"resolveWindowConfiguration",
 		),
 
@@ -251,9 +260,7 @@ const Boot_Steps:[Step; 6] = [
 ];
 
 /// The `Boot` programs and shapes.
-pub fn Boot() -> &'static [Step] {
-	&Boot_Steps
-}
+pub fn Boot() -> &'static [Step] { &Boot_Steps }
 
 /// The programs and shapes for
 /// `workbench/electron-browser/desktop.main.js`.
@@ -303,9 +310,7 @@ const Checkpoint_Steps:[Step; 6] = [
 ];
 
 /// The `Checkpoint` programs and shapes.
-pub fn Checkpoint() -> &'static [Step] {
-	&Checkpoint_Steps
-}
+pub fn Checkpoint() -> &'static [Step] { &Checkpoint_Steps }
 
 /// The programs and shapes for `platform/storage/common/storage.js`.
 const Enablement_Steps:[Step; 2] = [
@@ -326,9 +331,7 @@ const Enablement_Steps:[Step; 2] = [
 ];
 
 /// The `Enablement` programs and shapes.
-pub fn Enablement() -> &'static [Step] {
-	&Enablement_Steps
-}
+pub fn Enablement() -> &'static [Step] { &Enablement_Steps }
 
 /// What a program set asks its caller to do.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -388,7 +391,7 @@ const Sets:[(&str, &str, &str, fn() -> &'static [Step]); 2] = [
 
 /// Apply the program set that owns `Module`, if one does.
 pub fn Apply(Module:&str, Text:&str) -> Option<Effect> {
-	let Entry = Sets.iter().find(|(Suffix, _, _, _)| Module.ends_with(Suffix))?;
+	let Entry = Sets.iter().find(|(Suffix, ..)| Module.ends_with(Suffix))?;
 
 	let (_, Name, Marker, Steps) = *Entry;
 
@@ -501,7 +504,11 @@ pub fn Render(Program:&str, Anchor:&str, Values:&[(&str, &str)]) -> String {
 
 /// Render one whole program module: substitute the anchor and named values and
 /// keep the trailing `;` of the last statement.
-pub fn Render_Program(Program:&str, Anchor:&str, Values:&[(&str, &str)]) -> String {
+pub fn Render_Program(
+	Program:&str,
+	Anchor:&str,
+	Values:&[(&str, &str)],
+) -> String {
 	let mut Out = Template(Program, Anchor);
 
 	for (Token, Value) in Values {
@@ -514,8 +521,8 @@ pub fn Render_Program(Program:&str, Anchor:&str, Values:&[(&str, &str)]) -> Stri
 /// The sequential loader module for one import list (from
 /// `Sequential/Loader.ts`).
 pub fn Sequential_Loader_For(Imports:&[String]) -> String {
-	let List = serde_json::to_string(Imports)
-		.unwrap_or_else(|_| String::from("[]"));
+	let List =
+		serde_json::to_string(Imports).unwrap_or_else(|_| String::from("[]"));
 
 	let Count = Imports.len().to_string();
 
@@ -576,17 +583,49 @@ fn Script_Lines(Program:&str, Entry:&str, Scripts:&[String]) -> String {
 fn Fill_Scripts(Program:&str, Lines:&str) -> String {
 	let Text = Program.trim_end();
 
-	Text.replace("__LAND_SCRIPTS__;", Lines)
-		.replace("__LAND_SCRIPTS__", Lines)
+	Text.replace("__LAND_SCRIPTS__;", Lines).replace("__LAND_SCRIPTS__", Lines)
+}
+
+/// One bare re-export statement (from `Substitute/ReExportBare.ts`).
+pub fn Substitute_Re_Export_Bare(Original:&str, Specifier:&str) -> String {
+	Render_Program(
+		Substitute_Re_Export_Bare_Program,
+		"",
+		&[("__LAND_ORIGINAL__", Original), ("__LAND_SPECIFIER__", Specifier)],
+	)
+}
+
+/// One aliased re-export statement (from `Substitute/ReExportAlias.ts`).
+pub fn Substitute_Re_Export_Alias(
+	Replacement:&str,
+
+	Original:&str,
+
+	Specifier:&str,
+) -> String {
+	Render_Program(
+		Substitute_Re_Export_Alias_Program,
+		"",
+		&[
+			("__LAND_REPLACEMENT__", Replacement),
+			("__LAND_ORIGINAL__", Original),
+			("__LAND_SPECIFIER__", Specifier),
+		],
+	)
+}
+
+/// The default re-export statement (from `Substitute/ReExportDefault.ts`).
+pub fn Substitute_Re_Export_Default(Specifier:&str) -> String {
+	Render_Program(
+		Substitute_Re_Export_Default_Program,
+		"",
+		&[("__LAND_SPECIFIER__", Specifier)],
+	)
 }
 
 /// The loader base URL for one application path (from `Loader/BaseUrl.ts`).
 pub fn Loader_Base_Url_For(Application:&str) -> String {
-	Render(
-		Loader_Base_Url,
-		"",
-		&[("__LAND_APPLICATION__", Application)],
-	)
+	Render(Loader_Base_Url, "", &[("__LAND_APPLICATION__", Application)])
 }
 
 /// One worker entry URL for one application path and resolved entry (from
@@ -602,8 +641,11 @@ pub fn Worker_Url_For(Application:&str, Entry:&str) -> String {
 /// The icon URL rewrite chain for one placement (from `Icon/Chain.ts`).
 pub fn Icon_Chain_For(
 	Scheme:&str,
+
 	Application:&str,
+
 	Extension:&str,
+
 	File_Scheme:&str,
 ) -> String {
 	let Escape = |Each:&str| Each.replace('/', "\\/");
@@ -782,6 +824,7 @@ impl<'a> Visit<'a> for Matcher {
 
 	fn visit_method_definition(
 		&mut self,
+
 		It:&oxc_ast::ast::MethodDefinition<'a>,
 	) {
 		if let Find::Method(Name) = self.Find {

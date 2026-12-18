@@ -152,33 +152,35 @@ pub fn Specifier(OriginalModule:&str, ProviderModule:&str) -> Option<String> {
 pub fn Source(Each:&Type::Substitution, Specifier:&str) -> String {
 	let mut Text = String::new();
 
-	let Lines:Vec<String> = Each
-		.Exports
-		.iter()
-		.map(|Each| {
-			match Each.Replacement == Each.Original {
-				true => format!("\t{},", Each.Original),
+	for Export in Each.Exports.iter() {
+		let Statement = match Export.Replacement == Export.Original {
+			true => {
+				crate::Rewrite::Programs::Substitute_Re_Export_Bare(
+					&Export.Original,
+					Specifier,
+				)
+			},
 
-				false => {
-					format!("\t{} as {},", Each.Replacement, Each.Original)
-				},
-			}
-		})
-		.collect();
+			false => {
+				crate::Rewrite::Programs::Substitute_Re_Export_Alias(
+					&Export.Replacement,
+					&Export.Original,
+					Specifier,
+				)
+			},
+		};
 
-	if !Lines.is_empty() {
-		Text.push_str(&format!(
-			"export {{\n{}\n}} from \"{}\";\n",
-			Lines.join("\n"),
-			Specifier
-		));
+		Text.push_str(&Statement);
+
+		Text.push('\n');
 	}
 
 	if Each.IncludeDefault {
-		Text.push_str(&format!(
-			"export {{ default }} from \"{}\";\n",
-			Specifier
+		Text.push_str(&crate::Rewrite::Programs::Substitute_Re_Export_Default(
+			Specifier,
 		));
+
+		Text.push('\n');
 	}
 
 	Text

@@ -56,19 +56,15 @@ pub fn Fn(
 
 	let Destination = Path::new(Output).join(Relative).with_extension("js");
 
-	let Source = match std::fs::read_to_string(Path) {
-		Ok(Text) => Text,
+	let Source = M!(Take_Ok(std::fs::read_to_string(Path), Text, Cause, {
+		return Err(Diagnostic::Struct {
+			File:File.to_string(),
 
-		Err(Cause) => {
-			return Err(Diagnostic::Struct {
-				File:File.to_string(),
+			Cause:Cause.to_string(),
 
-				Cause:Cause.to_string(),
-
-				Read:true,
-			});
-		},
-	};
+			Read:true,
+		});
+	}));
 
 	Compiler.Compile(File, Source, &Destination).map(|_| ()).map_err(|Cause| {
 		Diagnostic::Struct {

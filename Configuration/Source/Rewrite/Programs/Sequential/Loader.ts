@@ -10,7 +10,9 @@
  */
 
 import { registerSingleton } from '../platform/instantiation/common/extensions.js';
+
 import { IUserDataInitializationService, UserDataInitializationService } from './services/userData/browser/userDataInit.js';
+
 import { SyncDescriptor } from '../platform/instantiation/common/descriptors.js';
 
 const _Imports = __LAND_IMPORTS__;
@@ -22,6 +24,7 @@ const _t0 = performance.now();
 let _n = 0;
 
 for (let _i = 0; _i < _Imports.length; _i++) {
+
 	if (_i % 10 === 0) {
 		console.log("[workbench.desktop.main] " + _n + "/" + __LAND_COUNT__ + ": " + _Imports[_i]);
 	}

@@ -32,7 +32,8 @@ pub fn Fn(From:&str, To:&str, Exclusions:&[&str]) -> anyhow::Result<usize> {
 			continue;
 		}
 
-		let Relative = M!(Take_Ok_Or(Entry.path().strip_prefix(From), Each, _, continue));
+		let Relative =
+			M!(Take_Ok_Or(Entry.path().strip_prefix(From), Each, _, continue));
 
 		let Text = Relative.to_string_lossy();
 

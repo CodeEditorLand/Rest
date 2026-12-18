@@ -26,13 +26,16 @@ use serde_json::Value;
 /// Collect the contribution surfaces of one extension manifest.
 pub fn From(
 	Manifest:&Value,
+
 	Extension:&str,
+
 	Relative:&str,
 ) -> Vec<Store::Surface::Type> {
-	let Some(Contributes) = Manifest.get("contributes").and_then(|Each| Each.as_object())
-	else {
-		return Vec::new();
-	};
+	let Contributes = R!(Let_Some(
+		Manifest.get("contributes").and_then(|Each| Each.as_object()),
+		Contributes,
+		return Vec::new()
+	));
 
 	let Plane = String::from("Contribution");
 
@@ -40,33 +43,34 @@ pub fn From(
 
 	let mut Out:Vec<Store::Surface::Type> = Vec::new();
 
-	let Mut_Push = |Section:&str, Entry:&str, Out:&mut Vec<Store::Surface::Type>| {
-		let Key = format!("{Extension}:{Section}:{Entry}");
+	let Mut_Push =
+		|Section:&str, Entry:&str, Out:&mut Vec<Store::Surface::Type>| {
+			let Key = format!("{Extension}:{Section}:{Entry}");
 
-		Out.push(Store::Surface::Type {
-			Id:Store::Surface::Id_Of(&Plane, &Mechanism, &Key, ""),
+			Out.push(Store::Surface::Type {
+				Id:Store::Surface::Id_Of(&Plane, &Mechanism, &Key, ""),
 
-			Plane:Plane.clone(),
+				Plane:Plane.clone(),
 
-			Mechanism:Mechanism.clone(),
+				Mechanism:Mechanism.clone(),
 
-			Key,
+				Key,
 
-			Method:String::new(),
+				Method:String::new(),
 
-			Signature:String::new(),
+				Signature:String::new(),
 
-			Owner:String::from(Extension),
+				Owner:String::from(Extension),
 
-			Provider:String::from("Upstream"),
+				Provider:String::from("Upstream"),
 
-			Source:Relative.to_string(),
+				Source:Relative.to_string(),
 
-			Status:String::from("Derived"),
+				Status:String::from("Derived"),
 
-			Derivation:String::from("manifest:contributes"),
-		});
-	};
+				Derivation:String::from("manifest:contributes"),
+			});
+		};
 
 	for (Section, Value) in Contributes {
 		match Value {

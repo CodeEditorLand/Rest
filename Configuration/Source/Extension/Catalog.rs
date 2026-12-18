@@ -32,6 +32,9 @@ pub struct Outcome {
 	/// One row per pinned extension directory with a manifest.
 	pub Rows:Vec<Store::Extension::Type>,
 
+	/// One surface per `contributes` entry across the manifests.
+	pub Surfaces:Vec<Store::Surface::Type>,
+
 	/// Directories examined under the extensions root.
 	pub Scanned:usize,
 
@@ -45,6 +48,8 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 
 	let mut Rows:Vec<Store::Extension::Type> = Vec::new();
 
+	let mut Surfaces:Vec<Store::Surface::Type> = Vec::new();
+
 	let mut Scanned = 0usize;
 
 	let mut Skipped = 0usize;
@@ -53,7 +58,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 		std::fs::read_dir(&Root),
 		Each,
 		_,
-		return Outcome { Rows, Scanned, Skipped }
+		return Outcome { Rows, Surfaces, Scanned, Skipped }
 	));
 
 	for Entry in Entries.flatten() {
@@ -63,13 +68,14 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 			continue;
 		}
 
-		let Some(Name) = Directory
-			.file_name()
-			.and_then(|Each| Each.to_str())
-			.map(str::to_string)
-		else {
-			continue;
-		};
+		let Name = R!(Let_Some(
+			Directory
+				.file_name()
+				.and_then(|Each| Each.to_str())
+				.map(str::to_string),
+			Name,
+			continue
+		));
 
 		if Name.starts_with('.') || Name == "node_modules" {
 			continue;
@@ -79,17 +85,19 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 
 		let Manifest = Directory.join("package.json");
 
-		let Raw = M!(Take_Ok_Or(std::fs::read_to_string(&Manifest), Each, _, {
-			Skipped += 1;
+		let Raw =
+			M!(Take_Ok_Or(std::fs::read_to_string(&Manifest), Each, _, {
+				Skipped += 1;
 
-			continue;
-		}));
+				continue;
+			}));
 
-		let Parsed:Value = M!(Take_Ok_Or(serde_json::from_str(&Raw), Each, _, {
-			Skipped += 1;
+		let Parsed:Value =
+			M!(Take_Ok_Or(serde_json::from_str(&Raw), Each, _, {
+				Skipped += 1;
 
-			continue;
-		}));
+				continue;
+			}));
 
 		let Text = |Key:&str| -> Option<String> {
 			Parsed
@@ -109,8 +117,16 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 
 		let Dependencies = Dependencies_Of(&Parsed);
 
+		let Id = format!("{}.{}", Publisher, ExtensionName);
+
+		Surfaces.extend(crate::Facts::Contribution::From(
+			&Parsed,
+			&Id,
+			&format!("extensions/{Name}/package.json"),
+		));
+
 		Rows.push(Store::Extension::Type {
-			Id:format!("{}.{}", Publisher, ExtensionName),
+			Id:Id.clone(),
 
 			Directory:Name,
 
@@ -132,7 +148,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 
 	Rows.sort_by(|A, B| A.Id.cmp(&B.Id));
 
-	Outcome { Rows, Scanned, Skipped }
+	Surfaces.sort_by(|A, B| A.Id.cmp(&B.Id));
+
+	Outcome { Rows, Surfaces, Scanned, Skipped }
 }
 
 /// The declared runtime dependencies of one manifest as sorted `name@range`.
@@ -176,24 +194,31 @@ pub fn Write(Store:&Path, Outcome:&Outcome) -> Result<usize, String> {
 pub fn Shared(Paths:&Layout::Struct) -> Vec<(String, String)> {
 	let Manifest = Path::new(Paths.Dependency).join("package.json");
 
-	let Raw = M!(Take_Ok_Or(std::fs::read_to_string(&Manifest), Each, _, return Vec::new()));
+	let Raw = M!(Take_Ok_Or(
+		std::fs::read_to_string(&Manifest),
+		Each,
+		_,
+		return Vec::new()
+	));
 
-	let Parsed:Value = M!(Take_Ok_Or(serde_json::from_str(&Raw), Each, _, return Vec::new()));
+	let Parsed:Value =
+		M!(Take_Ok_Or(serde_json::from_str(&Raw), Each, _, return Vec::new()));
 
 	let mut Aliases:Vec<(String, String)> = Vec::new();
 
 	for Section in ["dependencies", "devDependencies"] {
-		let Some(Map) = Parsed.get(Section).and_then(|Each| Each.as_object())
-		else {
-			continue;
-		};
+		let Map = R!(Let_Some(
+			Parsed.get(Section).and_then(|Each| Each.as_object()),
+			Map,
+			continue
+		));
 
 		for (Name, Value) in Map {
-			let Some(Alias) =
-				Value.as_str().and_then(|Each| Each.strip_prefix("npm:"))
-			else {
-				continue;
-			};
+			let Alias = R!(Let_Some(
+				Value.as_str().and_then(|Each| Each.strip_prefix("npm:")),
+				Alias,
+				continue
+			));
 
 			let Package = match Alias.rsplit_once('@') {
 				Some((Each, _)) if !Each.is_empty() => Each.to_string(),

@@ -109,9 +109,8 @@ fn RenameIsForwardedAsAlias() {
 	let Each = Substitute::Materialize::Fn(&Electron());
 
 	let Expected = concat!(
-		"export {\n",
-		"\tTauriMainProcessService as ElectronIPCMainProcessService,\n",
-		"} from \"./TauriMainProcessService.js\";\n",
+		"export { TauriMainProcessService as ElectronIPCMainProcessService } ",
+		"from \"./TauriMainProcessService.js\";\n",
 	);
 
 	assert_eq!(
@@ -129,10 +128,9 @@ fn SameNameIsForwardedBare() {
 	let Each = Substitute::Materialize::Fn(&Shared());
 
 	let Expected = concat!(
-		"export {\n",
-		"\tSharedProcessService,\n",
-		"} from \"../../../../platform/ipc/electron-browser/\
-		 CELSharedProcessService.js\";\n",
+		"export { SharedProcessService } from \
+		 \"../../../../platform/ipc/electron-browser/CELSharedProcessService.\
+		 js\";\n",
 		"export { default } from \
 		 \"../../../../platform/ipc/electron-browser/CELSharedProcessService.\
 		 js\";\n",

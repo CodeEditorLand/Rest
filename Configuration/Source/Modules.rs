@@ -77,15 +77,18 @@ pub fn Place(
 			continue;
 		}
 
-		let Some(Directory) = Roots
-			.iter()
-			.map(|Root| Root.join(&Name))
-			.find(|Directory| Directory.join("package.json").is_file())
-		else {
-			Missing.push(Name);
+		let Directory = R!(Let_Some(
+			Roots
+				.iter()
+				.map(|Root| Root.join(&Name))
+				.find(|Directory| Directory.join("package.json").is_file()),
+			Directory,
+			{
+				Missing.push(Name);
 
-			continue;
-		};
+				continue;
+			}
+		));
 
 		// The package's own runtime dependencies join the closure: a hoisted
 		// install keeps them as siblings, so one level of walk reaches them.

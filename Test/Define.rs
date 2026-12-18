@@ -424,8 +424,8 @@ fn GlobalRule(Name:&str, Literal:&str) -> Define::Rule {
 
 #[test]
 fn AGlobalRuleFoldsANegatedBranchAndAShadowedLocalStays() {
-	let Text = "if (!__DEV__) { Debug(); }\nfunction F() { const \
-	            __DEV__ = false; if (!__DEV__) { Local(); } }\n";
+	let Text = "if (!__DEV__) { Debug(); }\nfunction F() { const __DEV__ = \
+	            false; if (!__DEV__) { Local(); } }\n";
 
 	let Rules = [GlobalRule("__DEV__", "true")];
 
@@ -448,9 +448,8 @@ fn AGlobalRuleFoldsANegatedBranchAndAShadowedLocalStays() {
 
 #[test]
 fn AGlobalOrAndAStringEqualityFoldTheirBranches() {
-	let Text = "function F() { if (!__PostHogEnabled__ || !__DEV__) { \
-	            return; } }\nif (Tier === \"Node\") { Node(); } else { \
-	            Mountain(); }\n";
+	let Text = "function F() { if (!__PostHogEnabled__ || !__DEV__) { return; \
+	            } }\nif (Tier === \"Node\") { Node(); } else { Mountain(); }\n";
 
 	let Rules = [
 		GlobalRule("__PostHogEnabled__", "true"),

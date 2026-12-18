@@ -45,9 +45,7 @@ fn Initializer(Text:&str, Name:&str) -> Option<String> {
 	for Keyword in ["const ", "let "] {
 		let Needle = format!("{Keyword}{Name} =");
 
-		let Some(At) = Text.find(&Needle) else {
-			continue;
-		};
+		let At = R!(Let_Some(Text.find(&Needle), At, continue));
 
 		let Rest = &Text[At + Needle.len()..];
 
@@ -115,11 +113,11 @@ pub fn From_With<'a>(
 		.into_iter()
 		.filter(|Hit| Hit.ID == "Channels")
 		.map(|Hit| {
-			let Target = match Initializer(Text, &Hit.Target) {
-				Some(Resolved) => Resolved,
-
-				None => Hit.Target,
-			};
+			let Target = R!(Take_Some_Or(
+				Initializer(Text, &Hit.Target),
+				Resolved,
+				Hit.Target
+			));
 
 			let Service = match Hit.Service.is_empty() {
 				true => crate::Facts::Match::Target::First_Service(&Target),

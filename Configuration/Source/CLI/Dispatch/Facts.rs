@@ -89,6 +89,24 @@ pub fn Fn() -> anyhow::Result<()> {
 		Catalog.Skipped,
 	);
 
+	// The manifest contributions join the surface inventory written by the
+	// product pass: merge by id so neither table replaces the other.
+	{
+		let Path = std::path::Path::new(&Store);
+
+		let Existing = Store::Surface::Read(Path).unwrap_or_default();
+
+		let mut All = Existing;
+
+		All.extend(Catalog.Surfaces.clone());
+
+		All.sort_by(|A, B| A.Id.cmp(&B.Id));
+
+		All.dedup_by(|A, B| A.Id == B.Id);
+
+		Record::Plain("surfaces", Store::Surface::Write(Path, &All));
+	}
+
 	// The facts pass rewrote the state families and events the position table
 	// derives from; derive it before the key space is refreshed.
 	match Store::Reducer::Run(std::path::Path::new(&Store), "Position::Derive")

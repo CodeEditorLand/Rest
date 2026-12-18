@@ -80,13 +80,14 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 	let Parts:Vec<Result<Vec<(String, String)>, Vec<String>>> = Files
 		.par_iter()
 		.map(|Each| -> Result<Vec<(String, String)>, Vec<String>> {
-			let Text = M!(Take_Ok(std::fs::read_to_string(Each), Text, Cause, {
-				return Err(vec![format!(
-					"Cannot read {}: {}",
-					Each.display(),
-					Cause
-				)]);
-			}));
+			let Text =
+				M!(Take_Ok(std::fs::read_to_string(Each), Text, Cause, {
+					return Err(vec![format!(
+						"Cannot read {}: {}",
+						Each.display(),
+						Cause
+					)]);
+				}));
 
 			let Allocator = Allocator::default();
 
@@ -129,7 +130,12 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 				..Collector::default()
 			};
 
-			let Text = M!(Take_Ok_Or(std::fs::read_to_string(Each), Text, _, return Local));
+			let Text = M!(Take_Ok_Or(
+				std::fs::read_to_string(Each),
+				Text,
+				_,
+				return Local
+			));
 
 			let Allocator = Allocator::default();
 
@@ -221,11 +227,7 @@ fn Index(Program:&ast::Program<'_>, Constants:&mut Vec<(String, String)>) {
 			_ => None,
 		};
 
-		let Declaration = match Declaration {
-			Some(Each) => Each,
-
-			None => continue,
-		};
+		let Declaration = R!(Take_Some_Or(Declaration, Each, continue));
 
 		for Each in &Declaration.declarations {
 			let Name = match &Each.id {

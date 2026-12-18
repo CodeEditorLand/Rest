@@ -112,8 +112,6 @@ pub fn Product(Store:&str, Outcome:&crate::Facts::Scan::Outcome) {
 
 	Record::Plain("events", Store::Event::Write(Path, &Outcome.Events));
 
-	Record::Plain("surfaces", Store::Surface::Write(Path, &Outcome.Surfaces));
-
 	Record::Scoped(
 		"conditions",
 		Store::Condition::Write_With(
@@ -155,6 +153,35 @@ pub fn Product(Store:&str, Outcome:&crate::Facts::Scan::Outcome) {
 		Scanned,
 		Skipped,
 	);
+
+	// The surface inventory is written last: the scanned surfaces plus the
+	// N2 joins over the tables just written (proxy -> schema methods, route ->
+	// command, boundary -> service), deduped by id.
+	let Proxies = Store::Proxy::Read(Path).unwrap_or_default();
+
+	let Schemas = Store::Schema::Read(Path).unwrap_or_default();
+
+	let Commands = Store::Command::Read(Path).unwrap_or_default();
+
+	let Routes = Store::Route::Read(Path).unwrap_or_default();
+
+	let Boundaries = Store::Boundary::Read(Path).unwrap_or_default();
+
+	let Services = Store::Service::Read(Path).unwrap_or_default();
+
+	let mut Surfaces = Outcome.Surfaces.clone();
+
+	Surfaces.extend(Store::Join::Proxy_Methods(&Proxies, &Schemas));
+
+	Surfaces.extend(Store::Join::Command_Routes(&Routes, &Commands));
+
+	Surfaces.extend(Store::Join::Service_Boundaries(&Boundaries, &Services));
+
+	Surfaces.sort_by(|A, B| A.Id.cmp(&B.Id));
+
+	Surfaces.dedup_by(|A, B| A.Id == B.Id);
+
+	Record::Plain("surfaces", Store::Surface::Write(Path, &Surfaces));
 }
 
 /// Write the five mined tables the `facts` verb owns.

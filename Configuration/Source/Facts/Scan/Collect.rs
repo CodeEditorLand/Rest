@@ -243,17 +243,19 @@ pub fn Fn(
 
 			"RemoteServiceMain" | "RemoteServiceShared" => {
 				let (Plane, Mechanism) = match Hit.ID.as_str() {
-					"RemoteServiceMain" => (
-						String::from("RendererMain"),
+					"RemoteServiceMain" => {
+						(
+							String::from("RendererMain"),
+							String::from("registerMainProcessRemoteService"),
+						)
+					},
 
-						String::from("registerMainProcessRemoteService"),
-					),
-
-					_ => (
-						String::from("SharedProcess"),
-
-						String::from("registerSharedProcessRemoteService"),
-					),
+					_ => {
+						(
+							String::from("SharedProcess"),
+							String::from("registerSharedProcessRemoteService"),
+						)
+					},
 				};
 
 				Out.Surfaces.push(Store::Surface::Type {

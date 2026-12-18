@@ -60,7 +60,9 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 	);
 
 	assert!(
-		Ipc.iter().any(|Each| Each.Id == "RendererMain/ipcRenderer/vscode:message/invoke"),
+		Ipc.iter().any(|Each| {
+			Each.Id == "RendererMain/ipcRenderer/vscode:message/invoke"
+		}),
 		"ipcRenderer.invoke is a surface: {:?}",
 		Ipc.iter().map(|Each| &Each.Id).collect::<Vec<_>>()
 	);
@@ -73,16 +75,19 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 	);
 
 	assert!(
-		Call.iter().any(|Each| Each.Id == "RendererMain/channel-call/statusbar:set"),
+		Call.iter()
+			.any(|Each| Each.Id == "RendererMain/channel-call/statusbar:set"),
 		"channel.call is a surface: {:?}",
 		Call.iter().map(|Each| &Each.Id).collect::<Vec<_>>()
 	);
 
-	let Api = crate::Facts::VscodeApi::From(Text, &Parsed.program, "fixture.ts");
+	let Api =
+		crate::Facts::VscodeApi::From(Text, &Parsed.program, "fixture.ts");
 
 	assert!(
-		Api.iter()
-			.any(|Each| Each.Id == "RendererExtHost/vscode-api/workspace.openTextDocument"),
+		Api.iter().any(|Each| {
+			Each.Id == "RendererExtHost/vscode-api/workspace.openTextDocument"
+		}),
 		"vscode.workspace.openTextDocument is a surface: {:?}",
 		Api.iter().map(|Each| &Each.Id).collect::<Vec<_>>()
 	);
@@ -101,8 +106,9 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 	);
 
 	assert!(
-		Hits.iter()
-			.any(|Each| Each.ID == "RemoteServiceMain" && Each.Key == "mainService"),
+		Hits.iter().any(|Each| {
+			Each.ID == "RemoteServiceMain" && Each.Key == "mainService"
+		}),
 		"registerMainProcessRemoteService is a RemoteServiceMain hit"
 	);
 }
@@ -123,8 +129,11 @@ fn Contribution_Collector_Reads_Manifest_Contributions() {
 	)
 	.expect("manifest parses");
 
-	let Rows =
-		crate::Facts::Contribution::From(&Manifest, "publisher.demo", "extensions/demo/package.json");
+	let Rows = crate::Facts::Contribution::From(
+		&Manifest,
+		"publisher.demo",
+		"extensions/demo/package.json",
+	);
 
 	assert!(
 		Rows.iter()
@@ -134,8 +143,9 @@ fn Contribution_Collector_Reads_Manifest_Contributions() {
 	);
 
 	assert!(
-		Rows.iter()
-			.any(|Each| Each.Key == "publisher.demo:configuration:land.enabled"),
+		Rows.iter().any(|Each| {
+			Each.Key == "publisher.demo:configuration:land.enabled"
+		}),
 		"the configuration key is a surface"
 	);
 

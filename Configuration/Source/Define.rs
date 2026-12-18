@@ -412,13 +412,10 @@ impl<'a> Visit<'a> for Replacer<'_> {
 						// `{ __DEV__ }` becomes `{ __DEV__: true }` when the
 						// reference is an unresolved global a rule names.
 						if Value.reference_id.get().is_some() {
-							if let Some((_, Literal)) = self
-								.Globals
-								.iter()
-								.find(|(Name, _)| {
+							if let Some((_, Literal)) =
+								self.Globals.iter().find(|(Name, _)| {
 									Name.as_str() == Value.name.as_str()
-								})
-							{
+								}) {
 								let Start = It.span.start as usize;
 
 								let End = It.span.end as usize;
@@ -835,9 +832,7 @@ fn Constant(Expr:&Expression<'_>) -> Option<Const> {
 			let Value = Constant(&Each.argument)?;
 
 			match Each.operator {
-				UnaryOperator::LogicalNot => {
-					Some(Const::Bool(!Value.Truthy()))
-				},
+				UnaryOperator::LogicalNot => Some(Const::Bool(!Value.Truthy())),
 
 				UnaryOperator::UnaryNegation => {
 					match Value {
@@ -897,15 +892,12 @@ fn Constant(Expr:&Expression<'_>) -> Option<Const> {
 			let Right = Constant(&Each.right)?;
 
 			match Each.operator {
-				BinaryOperator::StrictEquality
-				| BinaryOperator::Equality => {
+				BinaryOperator::StrictEquality | BinaryOperator::Equality => {
 					Some(Const::Bool(Left.Equal(&Right)))
 				},
 
 				BinaryOperator::StrictInequality
-				| BinaryOperator::Inequality => {
-					Some(Const::Bool(!Left.Equal(&Right)))
-				},
+				| BinaryOperator::Inequality => Some(Const::Bool(!Left.Equal(&Right))),
 
 				BinaryOperator::Addition => {
 					match (&Left, &Right) {
@@ -992,10 +984,7 @@ impl<'a> Visit<'a> for Folder<'_> {
 		walk::walk_if_statement(self, It);
 	}
 
-	fn visit_conditional_expression(
-		&mut self,
-		It:&ConditionalExpression<'a>,
-	) {
+	fn visit_conditional_expression(&mut self, It:&ConditionalExpression<'a>) {
 		if let Some(Value) = Constant(&It.test) {
 			let Chosen = match Value.Truthy() {
 				true => &It.consequent,
@@ -1094,15 +1083,12 @@ impl<'a> Visit<'a> for Folder<'_> {
 			(Constant(&It.left), Constant(&It.right))
 		{
 			let Folded = match It.operator {
-				BinaryOperator::StrictEquality
-				| BinaryOperator::Equality => {
+				BinaryOperator::StrictEquality | BinaryOperator::Equality => {
 					Some(Const::Bool(Left.Equal(&Right)))
 				},
 
 				BinaryOperator::StrictInequality
-				| BinaryOperator::Inequality => {
-					Some(Const::Bool(!Left.Equal(&Right)))
-				},
+				| BinaryOperator::Inequality => Some(Const::Bool(!Left.Equal(&Right))),
 
 				BinaryOperator::Addition => {
 					match (&Left, &Right) {
@@ -1148,9 +1134,7 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 /// The variant the build is for: `ProductFlavor` when set, else `None`.
 pub fn Variant() -> Option<String> {
-	std::env::var("ProductFlavor")
-		.ok()
-		.filter(|Each| !Each.is_empty())
+	std::env::var("ProductFlavor").ok().filter(|Each| !Each.is_empty())
 }
 
 /// Build fold rules from the store's `Freeze` rows.
@@ -1209,8 +1193,7 @@ pub fn Rules(
 						false => format!("{}.js", Each.Target),
 					};
 
-					let Source =
-						Source.trim_start_matches("vs/").to_string();
+					let Source = Source.trim_start_matches("vs/").to_string();
 
 					Out.push(Rule {
 						Source,
@@ -1283,9 +1266,8 @@ pub fn Rules(
 	}
 
 	Out.sort_by(|A, B| {
-		(&A.Source, &A.Export, &A.Member, &A.Object, &A.Global).cmp(&(
-			&B.Source, &B.Export, &B.Member, &B.Object, &B.Global,
-		))
+		(&A.Source, &A.Export, &A.Member, &A.Object, &A.Global)
+			.cmp(&(&B.Source, &B.Export, &B.Member, &B.Object, &B.Global))
 	});
 
 	Out.dedup_by(|A, B| {

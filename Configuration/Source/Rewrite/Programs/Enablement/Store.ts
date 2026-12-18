@@ -7,6 +7,7 @@
  */
 
 if (key === "extensionsIdentifiers/disabled") {
+
 	try {
 		const Invoke =
 			(globalThis as any).__TAURI_INTERNALS__?.invoke ??

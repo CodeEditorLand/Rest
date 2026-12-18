@@ -149,13 +149,8 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 
 	Collector.visit_program(&Return.program);
 
-	let (Start, End) = match Collector.Found {
-		Some(Each) => Each,
-
-		None => {
-			return Ok(Outcome::Absent);
-		},
-	};
+	let (Start, End) =
+		R!(Take_Some_Or(Collector.Found, Each, return Ok(Outcome::Absent)));
 
 	let Expected = match Text.get(Start..End) {
 		Some(Each) => Each.to_string(),

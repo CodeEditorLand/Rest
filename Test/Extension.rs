@@ -89,7 +89,9 @@ fn Every_Main_Entry_Has_A_Source_Root() {
 /// The enablement programs inject both bridges and are idempotent.
 #[test]
 fn Enablement_Rewrite_Is_Idempotent() {
-	let Source = "class A {\n	store(key, value, scope, target, external = false) {\n		return 1;\n	}\n	remove(key, scope, external = false) {\n		return 2;\n	}\n}\n";
+	let Source = "class A {\n	store(key, value, scope, target, external = \
+	              false) {\n		return 1;\n	}\n	remove(key, scope, external = \
+	              false) {\n		return 2;\n	}\n}\n";
 
 	let First = Library::Rewrite::Programs::Fn(
 		Source,
