@@ -62,6 +62,11 @@ pub struct Rule {
 	/// for an import-bound read.
 	pub Object:String,
 
+	/// A bare ambient identifier (`__DEV__`), or empty for an import rule.
+	/// Only a reference that resolves to no declared symbol is replaced, so a
+	/// local of the same spelling stays as written.
+	pub Global:String,
+
 	/// The literal that replaces every read (`true`, `"macOS"`).
 	pub Literal:String,
 }
@@ -291,7 +296,17 @@ fn Substitute(
 		})
 		.collect();
 
-	match Symbols.is_empty() && Members.is_empty() && Receivers.is_empty() {
+	let Globals:Vec<(String, String)> = Rules
+		.iter()
+		.filter(|Each| !Each.Global.is_empty())
+		.map(|Each| (Each.Global.clone(), Each.Literal.clone()))
+		.collect();
+
+	match Symbols.is_empty()
+		&& Members.is_empty()
+		&& Receivers.is_empty()
+		&& Globals.is_empty()
+	{
 		true => {
 			return Ok(None);
 		},
@@ -305,6 +320,8 @@ fn Substitute(
 		Members:&Members,
 
 		Receivers:&Receivers,
+
+		Globals:&Globals,
 
 		Scoping,
 
@@ -364,6 +381,8 @@ struct Replacer<'s> {
 	Members:&'s [(SymbolId, String, String)],
 
 	Receivers:&'s [(String, String, String)],
+
+	Globals:&'s [(String, String)],
 
 	Scoping:&'s Scoping,
 

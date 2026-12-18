@@ -317,15 +317,16 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		}
 	}
 
-	let Chosen = if Module.ends_with("workbench/electron-browser/desktop.main.js") {
-		Some((
-			"checkpoint",
-			Rewrite::Programs::Checkpoint_Marker,
-			Rewrite::Programs::Checkpoint(),
-		))
-	} else {
-		None
-	};
+	let Chosen =
+		if Module.ends_with("workbench/electron-browser/desktop.main.js") {
+			Some((
+				"checkpoint",
+				Rewrite::Programs::Checkpoint_Marker,
+				Rewrite::Programs::Checkpoint(),
+			))
+		} else {
+			None
+		};
 
 	if let Some((Name, Marker, Steps)) = Chosen {
 		match Rewrite::Programs::Fn(&Current, Marker, &Steps) {
