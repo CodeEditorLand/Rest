@@ -8,13 +8,16 @@
 
 performance.mark("land:wb:main");
 
+/** One host invoke probe for every boot call: the HostTemplate `Invoke` port. */
+const HostInvoke = () =>
+	(globalThis as any).__TAURI__?.core?.invoke ??
+	(globalThis as any).__TAURI__?.invoke;
+
 try {
 
 	const Log = (Tag: string, Message: string, ...Extras: unknown[]) => {
 		try {
-			const Invoke =
-				(globalThis as any).__TAURI__?.core?.invoke ??
-				(globalThis as any).__TAURI__?.invoke;
+			const Invoke = HostInvoke();
 
 			if (typeof Invoke === "function") {
 				Invoke("MountainIPCInvoke", {
@@ -28,9 +31,7 @@ try {
 
 	const Advance = (Phase: number) => {
 		try {
-			const Invoke =
-				(globalThis as any).__TAURI__?.core?.invoke ??
-				(globalThis as any).__TAURI__?.invoke;
+			const Invoke = HostInvoke();
 
 			if (typeof Invoke === "function") {
 				Invoke("MountainIPCInvoke", {
@@ -87,9 +88,7 @@ try {
 	performance.mark("land:wb:mainError");
 
 	try {
-		const Invoke =
-			(globalThis as any).__TAURI__?.core?.invoke ??
-			(globalThis as any).__TAURI__?.invoke;
+		const Invoke = HostInvoke();
 
 		if (typeof Invoke === "function") {
 			Invoke("MountainIPCInvoke", {
