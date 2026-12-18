@@ -16,12 +16,17 @@ set -eu
 Rest="${REST_BINARY_PATH:-}"
 
 if [ -z "$Rest" ]; then
-	if command -v Rest >/dev/null 2>&1; then
-		Rest="Rest"
-	elif [ -x ../../Target/debug/Rest ]; then
+	# Prefer the workspace target binary before PATH: inside a pnpm script
+	# `Rest` on PATH is the node_modules/.bin shim pointing at
+	# Target/Bin/Rest.js, which is exactly what this script is about to
+	# produce - picking it up first fails with MODULE_NOT_FOUND on a fresh
+	# checkout (or after `cargo clean`).
+	if [ -x ../../Target/debug/Rest ]; then
 		Rest="../../Target/debug/Rest"
 	elif [ -x ../../Target/release/Rest ]; then
 		Rest="../../Target/release/Rest"
+	elif command -v Rest >/dev/null 2>&1; then
+		Rest="Rest"
 	fi
 fi
 
