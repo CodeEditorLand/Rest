@@ -87,6 +87,24 @@ fn the_committed_services_projection_is_current() {
 
 	Projected(ElementDir, "Workarounds.md", &Workarounds);
 
+	// Every declared workaround's Cause resolves to a declared row.
+	let Unresolved = Store::Workaround::Unresolved(&Store).expect("resolves");
+
+	assert!(
+		Unresolved.is_empty(),
+		"unresolved workaround causes: {}",
+		Unresolved.join("; ")
+	);
+
+	// A closed cause must not keep an open workaround row.
+	let Stale = Store::Workaround::Stale(&Store).expect("stale check runs");
+
+	assert!(
+		Stale.is_empty(),
+		"stale workarounds (closed cause still open): {}",
+		Stale.join("; ")
+	);
+
 	// The requirements the plans generated for those projections, re-derived.
 	let Requirements = vec![
 		Store::Model::Check(

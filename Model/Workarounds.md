@@ -3,7 +3,12 @@
 # Rest - Workarounds
 
 revision: `working-tree`
-digest: `e6cc89b67ee6789de0e6277403a445f2a8ce8f3d02188159130772db4ba09687`
+digest: `6afa930379ed824ddd05752f1562c0f8a506dd69cec4b3db927fe553bf5917af`
 
 | Id | Kind | Cause | Retire | Target | Mechanism | Status |
 |---|---|---|---|---|---|---|
+| `Rest/Enablement.Mirror` | `Workaround` | `Obligation/Extension::Enablement_Owner` | one extension-management owner for enablement state | `Element/Rest/Configuration/Source/Rewrite/Enablement.rs` | `mirror` | `Open` |
+| `Rest/Extension.Shared_Alias` | `Workaround` | `Obligation/Extension::Shared_Alias` | derive the runtime requirement (node_modules/typescript/lib/tsserver.js) from the extension's own manifest/source and select the distribution by it | `Element/Rest/Configuration/Source/Extension/Packages.rs` | `substitute` | `Open` |
+| `Rest/Extensions.GitHub_Excluded` | `Workaround` | `Obligation/Extension::Shared_Dependency_Conflict` | per-extension dependency resolution or per-extension bundling, as upstream does | `Element/Rest/Configuration/Source/Exclude/Family.rs` | `exclude` | `Open` |
+| `Rest/Manifest.Location_And_Staging` | `Workaround` | `Obligation/Extension::Location_Authority` | scanner owns extension location; the manifest is a manifest cache only | `Element/Rest/Configuration/Source/Extension.rs` | `rewrite` | `Open` |
+| `Rest/Server.Builtin_Filter` | `Workaround` | `Obligation/Walker::Specifier_Classification` | classify language/host builtins in the walker at collection | `Element/Rest/Configuration/Source/Server/Dependency.rs` | `filter` | `Open` |
