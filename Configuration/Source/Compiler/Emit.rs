@@ -47,7 +47,7 @@ pub fn Fn(Code:String, Map:Option<String>, Output:&Path) -> Struct {
 				Code,
 				R!(Output
 					.file_name()
-					.map(|Each| Each.to_string_lossy().to_string())
+					.map(|Each| R!(Each |> Lossy))
 					|> Default)
 			)
 		},
