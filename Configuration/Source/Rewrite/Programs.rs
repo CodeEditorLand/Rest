@@ -701,12 +701,20 @@ pub fn Icon_Chain_For(
 
 /// The output-folder promise shape (from `OutputFolder/Shape.ts`).
 pub fn OutputFolder_Shape() -> String {
-	Render(OutputFolder_Shape_Program, "", &[])
+	Render(
+		OutputFolder_Shape_Program,
+		"",
+		&[("__LAND_UNDEFINED__", "undefined")],
+	)
 }
 
 /// The output-folder rejection handler (from `OutputFolder/Catch.ts`).
 pub fn OutputFolder_Catch_Handler() -> String {
-	Render(OutputFolder_Catch_Program, "", &[])
+	Render(
+		OutputFolder_Catch_Program,
+		"",
+		&[("__LAND_UNDEFINED__", "undefined")],
+	)
 }
 
 /// The icon rules join expression for one collection name (from

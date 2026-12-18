@@ -7,4 +7,4 @@
  * `__LAND_ANCHOR__` placeholder is dropped when the shape is rendered.
  */
 
-__LAND_ANCHOR__.then(() => undefined)
+__LAND_ANCHOR__.then(() => __LAND_UNDEFINED__)

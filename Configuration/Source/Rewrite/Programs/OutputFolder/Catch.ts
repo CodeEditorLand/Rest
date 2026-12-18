@@ -7,4 +7,4 @@
  * `__LAND_ANCHOR__` placeholder is dropped when the payload is rendered.
  */
 
-__LAND_ANCHOR__.catch(() => undefined)
+__LAND_ANCHOR__.catch(() => __LAND_UNDEFINED__)
