@@ -238,7 +238,7 @@ fn Scan(Base:&Path) -> Vec<Found> {
 			Some(Found {
 				ID:format!("{}.{}", Publisher, Name),
 
-				Path:Directory.to_string_lossy().to_string(),
+				Path:R!(Directory |> Lossy),
 
 				Manifest,
 
@@ -442,13 +442,13 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 		}
 
 		let Options = crate::Configuration::Compile::Struct::Fn(
-			vec![vec![Source.to_string_lossy().to_string()]],
+			vec![vec![R!(Source |> Lossy)]],
 			vec![
 				"node_modules".to_string(),
 				".d.ts".to_string(),
 				"/test/".to_string(),
 			],
-			Output.to_string_lossy().to_string(),
+			R!(Output |> Lossy),
 		);
 
 		crate::Compiler::Run::Fn(Options, false).await?;

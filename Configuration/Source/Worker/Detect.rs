@@ -147,10 +147,9 @@ fn Describe(Path:&Path, Config:&Configuration::Worker::Struct) -> Info::Struct {
 
 	Info.Shared = Shared;
 
-	Info.OutputPath = Path::new(&Config.OutputDir)
+	Info.OutputPath = R!(Path::new(&Config.OutputDir)
 		.join(format!("{}.js", Info.Name))
-		.to_string_lossy()
-		.to_string();
+		|> Lossy);
 
 	Info.Dependencies = Imports(Path);
 

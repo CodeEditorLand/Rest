@@ -156,7 +156,7 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 
 			Err(Cause) => {
 				Report.Refused.push(Refusal {
-					Module:Root.to_string_lossy().to_string(),
+					Module:R!(Root |> Lossy),
 
 					Reason:Cause.to_string(),
 				});
@@ -184,7 +184,7 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 
 		let Path = Entry.path();
 
-		let Module = Path.to_string_lossy().to_string();
+		let Module = R!(Path |> Lossy);
 
 		let Current = match std::fs::read_to_string(Path) {
 			Ok(Each) => Each,

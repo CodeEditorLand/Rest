@@ -122,9 +122,9 @@ pub fn Place(
 		let To = Destination.join(&Alias);
 
 		let Candidate = crate::Artifact::Candidate {
-			From:Each.Directory.to_string_lossy().to_string(),
+			From:R!(Each.Directory |> Lossy),
 
-			To:To.to_string_lossy().to_string(),
+			To:R!(To |> Lossy),
 
 			Recursive:true,
 

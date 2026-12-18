@@ -283,52 +283,49 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		}
 	}
 
-	if Module.ends_with("code/electron-browser/workbench/workbench.js") {
-		match Rewrite::Boot::Fn(&Current) {
-			Rewrite::Boot::Outcome::Rewritten(Each) => {
-				Current = Each;
+	let Chosen = if Module
+		.ends_with("code/electron-browser/workbench/workbench.js")
+	{
+		Some(("boot", Rewrite::Payload::Boot()))
+	} else if Module
+		.ends_with("workbench/electron-browser/desktop.main.js")
+	{
+		Some(("checkpoint", Rewrite::Payload::Checkpoint()))
+	} else {
+		None
+	};
 
-				Applied = true;
-			},
-
-			Rewrite::Boot::Outcome::AlreadyPresent => {
-				Satisfied = true;
-			},
-
-			Rewrite::Boot::Outcome::Absent(Each) => {
+	if let Some((Name, Loaded)) = Chosen {
+		match Loaded {
+			Err(Cause) => {
 				Refused =
-					Some(format!("the boot anchor `{Each}` was not found"));
+					Some(format!("the {Name} payload is refused: {Cause}"));
 			},
 
-			Rewrite::Boot::Outcome::Ambiguous(Each, Count) => {
-				Refused = Some(format!(
-					"the boot anchor `{Each}` occurs {Count} times"
-				));
-			},
-		}
-	}
+			Ok(Set) => {
+				match Rewrite::Marks::Fn(&Current, Set) {
+					Rewrite::Marks::Outcome::Rewritten(Each) => {
+						Current = Each;
 
-	if Module.ends_with("workbench/electron-browser/desktop.main.js") {
-		match Rewrite::Checkpoint::Fn(&Current) {
-			Rewrite::Checkpoint::Outcome::Rewritten(Each) => {
-				Current = Each;
+						Applied = true;
+					},
 
-				Applied = true;
-			},
+					Rewrite::Marks::Outcome::AlreadyPresent => {
+						Satisfied = true;
+					},
 
-			Rewrite::Checkpoint::Outcome::AlreadyPresent => {
-				Satisfied = true;
-			},
+					Rewrite::Marks::Outcome::Absent(Each) => {
+						Refused = Some(format!(
+							"the {Name} anchor `{Each}` was not found"
+						));
+					},
 
-			Rewrite::Checkpoint::Outcome::Absent(Each) => {
-				Refused =
-					Some(format!("the checkpoint anchor `{Each}` was not found"));
-			},
-
-			Rewrite::Checkpoint::Outcome::Ambiguous(Each, Count) => {
-				Refused = Some(format!(
-					"the checkpoint anchor `{Each}` occurs {Count} times"
-				));
+					Rewrite::Marks::Outcome::Ambiguous(Each, Count) => {
+						Refused = Some(format!(
+							"the {Name} anchor `{Each}` occurs {Count} times"
+						));
+					},
+				}
 			},
 		}
 	}

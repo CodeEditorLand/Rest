@@ -114,6 +114,6 @@ impl Struct {
 			Totals.Waiting += Waited;
 		}
 
-		Ok(Output.to_string_lossy().to_string())
+		Ok(R!(Output |> Lossy))
 	}
 }

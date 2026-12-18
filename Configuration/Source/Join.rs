@@ -47,6 +47,6 @@ macro_rules! Join {
 		let Below:&::std::path::Path =
 			::std::convert::AsRef::<::std::path::Path>::as_ref(&BelowValue);
 
-		Base.join(Below).to_string_lossy().to_string()
+		R!(Base.join(Below) |> Lossy)
 	}};
 }
