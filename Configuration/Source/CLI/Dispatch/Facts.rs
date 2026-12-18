@@ -116,6 +116,14 @@ pub fn Fn() -> anyhow::Result<()> {
 		Err(Why) => eprintln!("position not derived: {Why}"),
 	}
 
+	// Reflow the S2 rows so their covers and digests match their paths after
+	// the scan.
+	match Store::Reducer::Run(std::path::Path::new(&Store), "S2::Reflow") {
+		Ok(Text) => println!("{Text}"),
+
+		Err(Why) => eprintln!("S2 rows not reflowed: {Why}"),
+	}
+
 	// The facts pass changed tables; refresh the derived key space so the
 	// store stays consistent for the next gate.
 	match Store::Reducer::Run(std::path::Path::new(&Store), "Keys::Collect") {

@@ -405,39 +405,35 @@ impl<'a> Visit<'a> for Replacer<'_> {
 					self.Scoping.get_reference(Each).symbol_id()
 				});
 
-				let Resolved = match Resolved {
-					Some(Each) => Each,
+				let Resolved = R!(Take_Some_Or(Resolved, Each, {
+					// `{ __DEV__ }` becomes `{ __DEV__: true }` when the
+					// reference is an unresolved global a rule names.
+					if Value.reference_id.get().is_some() {
+						if let Some((_, Literal)) =
+							self.Globals.iter().find(|(Name, _)| {
+								Name.as_str() == Value.name.as_str()
+							}) {
+							let Start = It.span.start as usize;
 
-					None => {
-						// `{ __DEV__ }` becomes `{ __DEV__: true }` when the
-						// reference is an unresolved global a rule names.
-						if Value.reference_id.get().is_some() {
-							if let Some((_, Literal)) =
-								self.Globals.iter().find(|(Name, _)| {
-									Name.as_str() == Value.name.as_str()
-								}) {
-								let Start = It.span.start as usize;
+							let End = It.span.end as usize;
 
-								let End = It.span.end as usize;
+							let Key = Value.name.as_str();
 
-								let Key = Value.name.as_str();
+							self.Edits.push(Edit(
+								self.Text,
+								Start,
+								End,
+								format!("{Key}: {Literal}"),
+							));
 
-								self.Edits.push(Edit(
-									self.Text,
-									Start,
-									End,
-									format!("{Key}: {Literal}"),
-								));
-
-								return;
-							}
+							return;
 						}
+					}
 
-						walk::walk_object_property(self, It);
+					walk::walk_object_property(self, It);
 
-						return;
-					},
-				};
+					return;
+				}));
 
 				let Literal = match self
 					.Symbols
@@ -621,37 +617,33 @@ impl<'a> Visit<'a> for Replacer<'_> {
 			.get()
 			.and_then(|Each| self.Scoping.get_reference(Each).symbol_id());
 
-		let Resolved = match Resolved {
-			Some(Each) => Each,
+		let Resolved = R!(Take_Some_Or(Resolved, Each, {
+			// An unresolved reference is a global: a rule may name it.
+			if It.reference_id.get().is_some() {
+				if let Some((_, Literal)) = self
+					.Globals
+					.iter()
+					.find(|(Name, _)| Name.as_str() == It.name.as_str())
+				{
+					let Start = It.span.start as usize;
 
-			None => {
-				// An unresolved reference is a global: a rule may name it.
-				if It.reference_id.get().is_some() {
-					if let Some((_, Literal)) = self
-						.Globals
-						.iter()
-						.find(|(Name, _)| Name.as_str() == It.name.as_str())
-					{
-						let Start = It.span.start as usize;
+					let End = It.span.end as usize;
 
-						let End = It.span.end as usize;
+					self.Edits.push(Edit(
+						self.Text,
+						Start,
+						End,
+						Literal.clone(),
+					));
 
-						self.Edits.push(Edit(
-							self.Text,
-							Start,
-							End,
-							Literal.clone(),
-						));
-
-						return;
-					}
+					return;
 				}
+			}
 
-				walk::walk_identifier_reference(self, It);
+			walk::walk_identifier_reference(self, It);
 
-				return;
-			},
-		};
+			return;
+		}));
 
 		let Literal =
 			match self.Symbols.iter().find(|(Symbol, _)| *Symbol == Resolved) {
