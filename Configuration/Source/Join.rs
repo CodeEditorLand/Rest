@@ -33,6 +33,7 @@
 /// Two path parts as one path, as text.
 #[macro_export]
 macro_rules! Join {
+
 	($Base:expr, $Below:expr $(,)?) => {{
 		// `AsRef` on both parts, for the same reason `Read!` uses it: a caller
 		// passes a literal, a `String` or a `&Path` and should not have to know

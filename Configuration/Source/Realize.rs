@@ -291,9 +291,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 			Rewrite::Programs::Boot_Marker,
 			Rewrite::Programs::Boot(),
 		))
-	} else if Module
-		.ends_with("workbench/electron-browser/desktop.main.js")
-	{
+	} else if Module.ends_with("workbench/electron-browser/desktop.main.js") {
 		Some((
 			"checkpoint",
 			Rewrite::Programs::Checkpoint_Marker,
@@ -327,8 +325,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 			},
 
 			Rewrite::Programs::Outcome::Refused(Cause) => {
-				Refused =
-					Some(format!("the {Name} programs refused: {Cause}"));
+				Refused = Some(format!("the {Name} programs refused: {Cause}"));
 			},
 		}
 	}

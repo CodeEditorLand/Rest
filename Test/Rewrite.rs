@@ -315,11 +315,15 @@ fn BaseUrlFollowsThePlacement() {
 #[test]
 fn CheckpointMarksWrapEveryAnchorOnce() {
 	let Text = concat!(
-		"const a = new ElectronIPCMainProcessService(this.configuration.windowId);\n",
-		"const b = new NativeWorkbenchEnvironmentService(this.configuration, productService);\n",
-		"const c = new SharedProcessService(this.configuration.windowId, logService);\n",
+		"const a = new \
+		 ElectronIPCMainProcessService(this.configuration.windowId);\n",
+		"const b = new NativeWorkbenchEnvironmentService(this.configuration, \
+		 productService);\n",
+		"const c = new SharedProcessService(this.configuration.windowId, \
+		 logService);\n",
 		"const d = new FileService(logService);\n",
-		"const [{ configurationService, agentsModeService }, storageService] = await Promise.all([]);\n",
+		"const [{ configurationService, agentsModeService }, storageService] \
+		 = await Promise.all([]);\n",
 		"const workbench = new Workbench();\n",
 	);
 
@@ -351,8 +355,8 @@ fn CheckpointMarksWrapEveryAnchorOnce() {
 
 #[test]
 fn CheckpointAnchorAbsentIsReported() {
-	let Text =
-		"const a = new ElectronIPCMainProcessService(this.configuration.windowId);\n";
+	let Text = "const a = new \
+	            ElectronIPCMainProcessService(this.configuration.windowId);\n";
 
 	assert_eq!(
 		Rewrite::Programs::Fn(
@@ -369,12 +373,16 @@ fn CheckpointAnchorAbsentIsReported() {
 #[test]
 fn CheckpointAmbiguousAnchorIsReported() {
 	let Text = concat!(
-		"const a = new ElectronIPCMainProcessService(this.configuration.windowId);\n",
-		"const b = new NativeWorkbenchEnvironmentService(this.configuration, productService);\n",
-		"const c = new SharedProcessService(this.configuration.windowId, logService);\n",
+		"const a = new \
+		 ElectronIPCMainProcessService(this.configuration.windowId);\n",
+		"const b = new NativeWorkbenchEnvironmentService(this.configuration, \
+		 productService);\n",
+		"const c = new SharedProcessService(this.configuration.windowId, \
+		 logService);\n",
 		"const d = new FileService(logService);\n",
 		"const e = new FileService(logService);\n",
-		"const [{ configurationService, agentsModeService }, storageService] = await Promise.all([]);\n",
+		"const [{ configurationService, agentsModeService }, storageService] \
+		 = await Promise.all([]);\n",
 		"const workbench = new Workbench();\n",
 	);
 
@@ -384,7 +392,10 @@ fn CheckpointAmbiguousAnchorIsReported() {
 			Rewrite::Programs::Checkpoint_Marker,
 			&Rewrite::Programs::Checkpoint()
 		),
-		Rewrite::Programs::Outcome::Ambiguous("new FileService(...)".to_string(), 2)
+		Rewrite::Programs::Outcome::Ambiguous(
+			"new FileService(...)".to_string(),
+			2
+		)
 	);
 }
 

@@ -26,7 +26,8 @@
 //!
 //! - A match of zero nodes: `Absent(shape)`.
 //! - A match of more than one node: `Ambiguous(shape, count)`.
-//! - A module that does not parse, or an edit set `Patch::Fn` refuses: `Refused`.
+//! - A module that does not parse, or an edit set `Patch::Fn` refuses:
+//!   `Refused`.
 //! - A second application: the marker is the evidence.
 
 use oxc_allocator::Allocator;
@@ -158,10 +159,8 @@ const Boot_ImportDone:&str = include_str!(concat!(
 	"/Rewrite/Programs/Boot/ImportDone.js"
 ));
 
-const Boot_Main:&str = include_str!(concat!(
-	env!("OUT_DIR"),
-	"/Rewrite/Programs/Boot/Main.js"
-));
+const Boot_Main:&str =
+	include_str!(concat!(env!("OUT_DIR"), "/Rewrite/Programs/Boot/Main.js"));
 
 const Checkpoint_CP1:&str = include_str!(concat!(
 	env!("OUT_DIR"),
@@ -206,7 +205,6 @@ pub fn Boot() -> Vec<Step> {
 		Step {
 			Find:Find::Variable_Await_Call(
 				"configuration",
-
 				"resolveWindowConfiguration",
 			),
 
@@ -304,8 +302,8 @@ pub fn Fn(Text:&str, Marker:&str, Steps:&[Step]) -> Outcome {
 
 	let Parsed = Parser::new(&Alloc, Text, SourceType::mjs()).parse();
 
-	if let Some(First) = Parsed.errors.first() {
-		return Outcome::Refused(format!("the module does not parse: {First}"));
+	if Parsed.diagnostics.has_errors() {
+		return Outcome::Refused(String::from("the module does not parse"));
 	}
 
 	let mut Edits:Vec<Patch::Edit> = Vec::new();
@@ -328,17 +326,11 @@ pub fn Fn(Text:&str, Marker:&str, Steps:&[Step]) -> Outcome {
 		let (Start, End) = Hits[0];
 
 		let (Start, End, Replacement) = match Step.Place {
-			Place::Prepend => {
-				(0usize, 0usize, format!("{}\n", Step.Program))
-			},
+			Place::Prepend => (0usize, 0usize, format!("{}\n", Step.Program)),
 
-			Place::Before => {
-				(Start, Start, format!("{}\n", Step.Program))
-			},
+			Place::Before => (Start, Start, format!("{}\n", Step.Program)),
 
-			Place::After => {
-				(End, End, format!("\n{}", Step.Program))
-			},
+			Place::After => (End, End, format!("\n{}", Step.Program)),
 
 			Place::Wrap => {
 				let Anchor = &Text[Start..End];
@@ -354,10 +346,13 @@ pub fn Fn(Text:&str, Marker:&str, Steps:&[Step]) -> Outcome {
 			},
 
 			Place::Replace => {
-				let Anchor =
-					Text[Start..End].trim_end().trim_end_matches(';');
+				let Anchor = Text[Start..End].trim_end().trim_end_matches(';');
 
-				(Start, End, Template(Step.Program, Anchor).trim_end().to_string())
+				(
+					Start,
+					End,
+					Template(Step.Program, Anchor).trim_end().to_string(),
+				)
 			},
 		};
 
@@ -499,10 +494,8 @@ impl<'a> Visit<'a> for Matcher {
 
 			if let Some(Init) = &Declarator.init {
 				if Matches_Declaration(&self.Find, &Declarator.id, Init) {
-					self.Hits.push((
-						It.span.start as usize,
-						It.span.end as usize,
-					));
+					self.Hits
+						.push((It.span.start as usize, It.span.end as usize));
 				}
 			}
 		}
@@ -643,7 +636,9 @@ fn Binding_Name<'s>(Pattern:&'s BindingPattern<'_>) -> Option<&'s str> {
 }
 
 /// The call inside `await <call>`.
-fn Await_Call<'a, 'b>(Init:&'b Expression<'a>) -> Option<&'b CallExpression<'a>> {
+fn Await_Call<'a, 'b>(
+	Init:&'b Expression<'a>,
+) -> Option<&'b CallExpression<'a>> {
 	match Init {
 		Expression::AwaitExpression(Await) => {
 			match &Await.argument {

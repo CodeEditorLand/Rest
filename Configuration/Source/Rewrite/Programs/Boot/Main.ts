@@ -9,6 +9,7 @@
 performance.mark("land:wb:main");
 
 try {
+
 	const Log = (Tag: string, Message: string, ...Extras: unknown[]) => {
 		try {
 			const Invoke =
@@ -82,6 +83,7 @@ try {
 
 	setTimeout(() => Advance(4), 1500);
 } catch (_e: any) {
+
 	performance.mark("land:wb:mainError");
 
 	try {

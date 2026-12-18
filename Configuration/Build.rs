@@ -70,19 +70,24 @@ fn Compile(
 	match Status {
 		Ok(Status) if Status.success() => Ok(()),
 
-		Ok(Status) => Err(format!(
-			"Cannot compile {}: esbuild exited with {}.",
-			File.display(),
-			Status
-		)
-		.into()),
+		Ok(Status) => {
+			Err(format!(
+				"Cannot compile {}: esbuild exited with {}.",
+				File.display(),
+				Status
+			)
+			.into())
+		},
 
-		Err(Cause) => Err(format!(
-			"Cannot compile {}: esbuild is required and could not run ({}).",
-			File.display(),
-			Cause
-		)
-		.into()),
+		Err(Cause) => {
+			Err(format!(
+				"Cannot compile {}: esbuild is required and could not run \
+				 ({}).",
+				File.display(),
+				Cause
+			)
+			.into())
+		},
 	}
 }
 
@@ -134,18 +139,37 @@ fn Programs(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
 		.join("Rewrite")
 		.join("Programs");
 
-	for Each in walkdir::WalkDir::new(&Source) {
+	Walk(Directives, &Source, &Source, &Target)?;
+
+	Ok(())
+}
+
+/// Compile every `.ts` under one directory, descending into subdirectories.
+fn Walk(
+	Directives:&mut Build,
+
+	Root:&std::path::Path,
+
+	Dir:&std::path::Path,
+
+	Target:&std::path::Path,
+) -> Result<(), Box<dyn std::error::Error>> {
+	for Each in std::fs::read_dir(Dir)? {
 		let Each = Each?;
 
 		let Path = Each.path();
 
-		if !Path.is_file()
-			|| Path.extension().and_then(|Each| Each.to_str()) != Some("ts")
-		{
+		if Path.is_dir() {
+			Walk(Directives, Root, &Path, Target)?;
+
 			continue;
 		}
 
-		let Relative = Path.strip_prefix(&Source)?;
+		if Path.extension().and_then(|Each| Each.to_str()) != Some("ts") {
+			continue;
+		}
+
+		let Relative = Path.strip_prefix(Root)?;
 
 		let Out = Target.join(Relative).with_extension("js");
 
@@ -153,7 +177,7 @@ fn Programs(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
 			std::fs::create_dir_all(Parent)?;
 		}
 
-		Compile(Directives, Path, &Out)?;
+		Compile(Directives, &Path, &Out)?;
 	}
 
 	Ok(())

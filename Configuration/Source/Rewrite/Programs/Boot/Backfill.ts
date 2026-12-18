@@ -7,6 +7,7 @@
  */
 
 if (configuration.profiles) {
+
 	const Scheme = "vscode-userdata";
 
 	const Fix = (Profile: any) => {
@@ -49,21 +50,26 @@ if (configuration.profiles) {
 }
 
 if (!configuration.colorScheme) {
+
 	configuration.colorScheme = { dark: false, highContrast: false };
 }
 
 if (!Array.isArray(configuration.detectedProfiles)) {
+
 	configuration.detectedProfiles = [];
 }
 
 if (!configuration.externalTerminal) {
+
 	configuration.externalTerminal = { windows: {}, osx: {}, linux: {} };
 }
 
 if (!Array.isArray(configuration.perfMarks)) {
+
 	configuration.perfMarks = [];
 }
 
 if (typeof configuration.backupPath !== "string") {
+
 	configuration.backupPath = "";
 }
