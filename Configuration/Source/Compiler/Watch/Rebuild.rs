@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Trait: Sync`: the seam the watch loop is generic over.
-//! - `Fn(&self, Options) -> impl Future<Output = Result<(), Failure::Enum>> + Send`:
-//!   rebuilds one changed file and says what happened.
+//! - `Fn(&self, Options) -> impl Future<Output = Result<(), Failure::Enum>> +
+//!   Send`: rebuilds one changed file and says what happened.
 //! - `MUST NOT` block the runtime: the method returns a `Send` future the loop
 //!   awaits (mechanism: return type).
 //!

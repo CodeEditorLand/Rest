@@ -4,8 +4,8 @@
 //!
 //! - `Interface_Of(&str, &CallExpression) -> String`: the generic type
 //!   arguments as written without angle brackets, or empty.
-//! - `Target_Of(&str, &CallExpression) -> String`: the second argument's
-//!   source text, whitespace-normalised and capped at 160 chars, or empty.
+//! - `Target_Of(&str, &CallExpression) -> String`: the second argument's source
+//!   text, whitespace-normalised and capped at 160 chars, or empty.
 //! - `First_Service(<Target>) -> String`: the first `I[A-Z]...` identifier in
 //!   the handler text, or empty.
 //! - `MUST` clamp spans to the text length and never panic on a span past the

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Layout::Struct) -> Result<()>`: scans the built-in extension root
-//!   and the user roots (`~/.land`, `~/.fiddee`, `~/.vscode`), resolves
+//! - `Fn(&Layout::Struct) -> Result<()>`: scans the built-in extension root and
+//!   the user roots (`~/.land`, `~/.fiddee`, `~/.vscode`), resolves
 //!   `package.nls.json` placeholders, keeps the first extension for each id,
 //!   and writes `<Target>/extensions.manifest.json` with a printed count.
 //! - `Roots(&Path, <Entry>) -> Option<(PathBuf, PathBuf)>`: maps an `out/...`

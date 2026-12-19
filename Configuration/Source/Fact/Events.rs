@@ -8,13 +8,13 @@
 //! - `MUST` record the member's line from its name position and its signature
 //!   from the member's full span (mechanism: `Key_Name`/`Slice`).
 //! - Refuses a member whose name starts with neither `onDid` nor `onWill`, and
-//!   a member outside a named interface or class, by emitting no row (mechanism:
-//!   `Push` guard).
+//!   a member outside a named interface or class, by emitting no row
+//!   (mechanism: `Push` guard).
 //!
 //! ## Limits
 //!
-//! - `Module` is left empty; only `Line`, `Name`, `Service` and `Signature`
-//!   are filled.
+//! - `Module` is left empty; only `Line`, `Name`, `Service` and `Signature` are
+//!   filled.
 //! - Parse failures are the caller's (`Fact::Scan`) responsibility.
 //!
 //! Because: `onDid*` events are the state-change surface a machine transition

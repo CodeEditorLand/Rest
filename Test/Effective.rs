@@ -14,8 +14,9 @@
 //!
 //! ## Limits
 //!
-//! - Depends on the pinned Editor tree at `../../Dependency/Microsoft/Dependency/Editor`
-//!   and asserts its current values; an upstream change fails the suite.
+//! - Depends on the pinned Editor tree at
+//!   `../../Dependency/Microsoft/Dependency/Editor` and asserts its current
+//!   values; an upstream change fails the suite.
 //! - Covers only the fields asserted here, not the whole `tsconfig` surface.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]

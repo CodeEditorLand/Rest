@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Out: &str, Extension: &'static str)
-//!   -> impl Iterator<Item = walkdir::DirEntry>`: walks `<Out>/vs` and yields
-//!   every file whose extension equals `<Extension>`.
+//! - `Fn(Out: &str, Extension: &'static str) -> impl Iterator<Item =
+//!   walkdir::DirEntry>`: walks `<Out>/vs` and yields every file whose
+//!   extension equals `<Extension>`.
 //! - `MUST` yield files only, never directory entries (mechanism:
 //!   `file_type().is_file()` filter).
 //! - Refuses a walk entry that fails to read: it is skipped (mechanism:

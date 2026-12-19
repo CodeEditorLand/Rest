@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Suite over `Coordinate::Utf16ToByte` and `Coordinate::ByteToUtf16`:
-//!   ASCII offsets coincide, a BMP character is two UTF-8 bytes and one UTF-16
-//!   unit, a non-BMP character is four bytes and two units, and the end of the
-//!   text converts to its length.
+//! - Suite over `Coordinate::Utf16ToByte` and `Coordinate::ByteToUtf16`: ASCII
+//!   offsets coincide, a BMP character is two UTF-8 bytes and one UTF-16 unit,
+//!   a non-BMP character is four bytes and two units, and the end of the text
+//!   converts to its length.
 //! - Refuses a position inside a surrogate pair: `Utf16ToByte` returns `None`
 //!   (mechanism: `Option`).
 //! - Refuses a position past the end in either direction with `None`
@@ -13,8 +13,8 @@
 //!
 //! ## Limits
 //!
-//! - Tests one short fixture per case; it does not cover malformed UTF-8,
-//!   line endings or every Unicode scalar value.
+//! - Tests one short fixture per case; it does not cover malformed UTF-8, line
+//!   endings or every Unicode scalar value.
 //! - Asserts only the conversion results; `Coordinate` owns the scanning.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]

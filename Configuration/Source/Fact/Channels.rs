@@ -5,12 +5,12 @@
 //! - `From(<Text>, &Program) -> Vec<Store::Channel::Type>`: collects
 //!   `registerChannel(<Key>, <handler>)` rows from one parsed program.
 //! - `From_With(<Text>, &Program, &BBTreeMap) -> Vec<Store::Channel::Type>`:
-//!   the same with an external enum table so an enum-member channel id
-//!   resolves to its string value.
+//!   the same with an external enum table so an enum-member channel id resolves
+//!   to its string value.
 //! - `MUST` resolve a bare identifier handler to its `const`/`let` initializer
 //!   in the same file (whitespace-normalised, capped at 160 chars) and take the
-//!   service from the hit or the first service-shaped identifier in the
-//!   handler text (mechanism: `Initializer`/`Match::Target::First_Service`).
+//!   service from the hit or the first service-shaped identifier in the handler
+//!   text (mechanism: `Initializer`/`Match::Target::First_Service`).
 //! - Refuses a hit whose `ID` is not `Channels` and a `registerChannel` call
 //!   whose first argument is not a constant key (mechanism: filter/`Option`).
 //!

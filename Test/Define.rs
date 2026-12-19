@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Suite over `Define::Fn(<Text>, <Module>, &[Rule]) -> Result<Option<String>, _>`:
-//!   an imported export or a member/global rule is replaced by its literal,
-//!   the dead branch is dropped, an object shorthand becomes a keyed property,
-//!   a false `if` without `else` becomes `;`, and a shadowed local or a module
-//!   no rule names is left alone.
+//! - Suite over `Define::Fn(<Text>, <Module>, &[Rule]) ->
+//!   Result<Option<String>, _>`: an imported export or a member/global rule is
+//!   replaced by its literal, the dead branch is dropped, an object shorthand
+//!   becomes a keyed property, a false `if` without `else` becomes `;`, and a
+//!   shadowed local or a module no rule names is left alone.
 //! - Suite over `Define::Rules(<Path>, <Variant>)`: reads freeze rows from a
 //!   redb store into rules scoped to the requested variant.
 //! - `MUST NOT` rewrite a shadowed local or an export specifier (mechanism:

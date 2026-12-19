@@ -18,9 +18,9 @@
 //!
 //! ## Limits
 //!
-//! - Whole-module disabling is blunt: a contribution module that also
-//!   registers commands the product uses must be narrowed to a registration
-//!   removal, not selected here.
+//! - Whole-module disabling is blunt: a contribution module that also registers
+//!   commands the product uses must be narrowed to a registration removal, not
+//!   selected here.
 //! - `Witness` is a differential witness, not the production selection input.
 //!
 //! Because: the architecture is the set of registered contributions and the

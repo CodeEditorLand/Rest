@@ -17,12 +17,11 @@
 //!
 //! ## Limits
 //!
-//! - Only the first matching registration is flipped; later matches in the
-//!   same text are left unchanged.
+//! - Only the first matching registration is flipped; later matches in the same
+//!   text are left unchanged.
 //! - Only a `new EditorBooleanOption(...)` whose second argument is a string
 //!   literal is recognised.
-//! - `Flip` has no path and parses the text as TypeScript
-//!   (`SourceType::ts()`).
+//! - `Flip` has no path and parses the text as TypeScript (`SourceType::ts()`).
 //!
 //! Because: the option name is the stable part of the registration; selecting
 //! on it survives an upstream id renumbering and reports a moved registration

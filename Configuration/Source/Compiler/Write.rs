@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(Output, Code, Map) -> anyhow::Result<()>`: creates `Output`'s parent
-//!   directory when it has one, writes `Code` to `Output`, and writes `Map`
-//!   to `<Output>.map` when one is present.
+//!   directory when it has one, writes `Code` to `Output`, and writes `Map` to
+//!   `<Output>.map` when one is present.
 //! - `MUST` keep the map beside its module: the map is written under the
 //!   module's own path with `.map` appended, the name the `sourceMappingURL`
 //!   comment in the code points at (mechanism: shared base name).

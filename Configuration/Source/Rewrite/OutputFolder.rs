@@ -13,8 +13,8 @@
 //!
 //! - Does not check the module path or parse the text; the caller selects the
 //!   module and the anchor is exact emitted text.
-//! - `Absent` does not distinguish a missing anchor from an ambiguous anchor
-//!   or a stale marker.
+//! - `Absent` does not distinguish a missing anchor from an ambiguous anchor or
+//!   a stale marker.
 //!
 //! Because: the folder is created lazily, so the rejection has no functional
 //! effect but reports as an unhandled rejection on every window.

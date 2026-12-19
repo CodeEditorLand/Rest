@@ -16,8 +16,8 @@
 //!
 //! - `Path` never answers a `Content` family, and `Content` never answers a
 //!   `Path` or `Entry` family.
-//! - A trailing `*` segment is a subtree prefix, not a single-segment glob
-//!   (see `Pattern::Segments`).
+//! - A trailing `*` segment is a subtree prefix, not a single-segment glob (see
+//!   `Pattern::Segments`).
 //!
 //! Because: the patterns are the decision; keeping them as data lets a product
 //! select a closure instead of a filename test.

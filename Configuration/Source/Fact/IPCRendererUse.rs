@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `From(<Text>, &Program, <Relative>, &BBTreeMap) -> Vec<Store::Surface::Type>`:
-//!   every `ipcRenderer.invoke/send/sendSync/on(<Key>, ...)` call as surface
-//!   rows: plane `RendererMain`, mechanism `ipcRenderer`, key `<Key>`, method
-//!   the call name, source `<Relative>:<Line>`.
+//! - `From(<Text>, &Program, <Relative>, &BBTreeMap) ->
+//!   Vec<Store::Surface::Type>`: every
+//!   `ipcRenderer.invoke/send/sendSync/on(<Key>, ...)` call as surface rows:
+//!   plane `RendererMain`, mechanism `ipcRenderer`, key `<Key>`, method the
+//!   call name, source `<Relative>:<Line>`.
 //! - `MUST` resolve `<Key>` through the literal, file-local constant or enum
 //!   table forms (`Match::Extract::Key_Of` with value form `Const`).
 //! - Refuses a call whose receiver is not the identifier `ipcRenderer`, a

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Emoji`: `⛱️`, the emoji the index card leads with.
-//! - `Template(<Model>) -> impl View + use<'_>`: renders the card
-//!   `"<Emoji> [**<Name>**](<URL>)"` from the model `Template::Model::Struct`.
+//! - `Template(<Model>) -> impl View + use<'_>`: renders the card `"<Emoji>
+//!   [**<Name>**](<URL>)"` from the model `Template::Model::Struct`.
 //! - `MUST` take the name and link from `<Model>`, not from literals
 //!   (mechanism: interpolated `Model.Name` and `Model.URL`).
 //!

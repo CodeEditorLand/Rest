@@ -4,15 +4,15 @@
 //!
 //! - `Enum`: `Classic` (loaded with `importScripts`) or `Module` (ES modules,
 //!   the `#[default]`).
-//! - `As_str(&self) -> &'static str`: `"classic"` for `Classic`, `"module"`
-//!   for `Module`.
-//! - `MUST NOT` add a third kind: the browser has two, and a shared worker is
-//!   a classic worker with a port handshake (mechanism: two-variant enum).
+//! - `As_str(&self) -> &'static str`: `"classic"` for `Classic`, `"module"` for
+//!   `Module`.
+//! - `MUST NOT` add a third kind: the browser has two, and a shared worker is a
+//!   classic worker with a port handshake (mechanism: two-variant enum).
 //!
 //! ## Limits
 //!
-//! - Does not choose the kind for a worker; `Detect` chooses from the file
-//!   name and `Configuration::Worker::Struct`.
+//! - Does not choose the kind for a worker; `Detect` chooses from the file name
+//!   and `Configuration::Worker::Struct`.
 //! - `As_str` is the only serialisation; no parser is provided here.
 
 /// The context a worker runs in.

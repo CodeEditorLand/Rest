@@ -2,11 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Suite over
-//!   `Strip::CSS(<Text>, <FilePath>) -> Result<Option<String>, Vec<String>>`:
-//!   every side-effect `.css` import becomes the loader call, a JavaScript
-//!   import, a bound CSS import and a `.css` string in a call are left `None`,
-//!   and a parse error is `Err`.
+//! - Suite over `Strip::CSS(<Text>, <FilePath>) -> Result<Option<String>,
+//!   Vec<String>>`: every side-effect `.css` import becomes the loader call, a
+//!   JavaScript import, a bound CSS import and a `.css` string in a call are
+//!   left `None`, and a parse error is `Err`.
 //! - Suite over `Strip::SourceMap(<Text>, <MapExists>) -> Option<String>`: a
 //!   dangling source-map comment is removed, a comment whose map exists is
 //!   kept, a module without a comment is `None`, and a comment-only module

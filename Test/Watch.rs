@@ -6,14 +6,14 @@
 //!   `compile` as subcommands.
 //! - `watch_verb_dispatches_to_the_watcher`: the parsed `watch` verb handed to
 //!   `Dispatch::Match::Fn` does not return within 500 ms (mechanism:
-//!   `tokio::time::timeout`), proving the arm entered `Compiler::Watch::Fn`
-//!   and parked on its event channel.
+//!   `tokio::time::timeout`), proving the arm entered `Compiler::Watch::Fn` and
+//!   parked on its event channel.
 //! - `a_watched_rebuild_writes_under_the_output_directory`:
 //!   `Compiler::Run::Attempt(<Compile::Struct>, false, |_| {})` on a single
 //!   `.ts` entry writes `watched.js` under `<Output>`.
-//! - `MUST` exercise the real parser and dispatcher, not a mock: a renamed
-//!   verb or a dropped arm fails the probe (mechanism: `Command::Surface::Fn`
-//!   and `Dispatch::Match::Fn`).
+//! - `MUST` exercise the real parser and dispatcher, not a mock: a renamed verb
+//!   or a dropped arm fails the probe (mechanism: `Command::Surface::Fn` and
+//!   `Dispatch::Match::Fn`).
 //! - `MUST NOT` leave the watcher running: the dispatched loop is cancelled
 //!   when the timeout expires (mechanism: `tokio::time::timeout`).
 //!

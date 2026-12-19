@@ -2,12 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Paths: &Layout::Struct, Out: &str)
-//!   -> anyhow::Result<Vec<(String, String)>>`: reads
-//!   `Paths.Dependency/package.json`, scans every `.js` file under `<Out>/vs`
-//!   via `Server::File::Fn`, and returns each referenced bare package with its
-//!   declared version range or an empty string when undeclared, sorted by
-//!   package name.
+//! - `Fn(Paths: &Layout::Struct, Out: &str) -> anyhow::Result<Vec<(String,
+//!   String)>>`: reads `Paths.Dependency/package.json`, scans every `.js` file
+//!   under `<Out>/vs` via `Server::File::Fn`, and returns each referenced bare
+//!   package with its declared version range or an empty string when
+//!   undeclared, sorted by package name.
 //! - `MUST` take specifiers from the AST via `Reach::Specifiers`, not from a
 //!   text scan (mechanism: OXC `Visit`).
 //! - `MUST` skip relative or absolute paths, Node builtins (`node:` stripped)

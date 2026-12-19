@@ -9,8 +9,8 @@
 //! - `Verify(<Contract>, <Original>, <Provider>) -> Vec<Gap>`: reports every
 //!   required export a module does not establish, including a required
 //!   `default` the provider lacks.
-//! - Refuses a parse with errors: the diagnostics are returned, never a
-//!   partial surface (mechanism: `Result`).
+//! - Refuses a parse with errors: the diagnostics are returned, never a partial
+//!   surface (mechanism: `Result`).
 //! - Refuses a type export counted as a value: `export type { X }` is recorded
 //!   in `Types` and never in `Names` (mechanism: `ImportOrExportKind::Type`
 //!   match).

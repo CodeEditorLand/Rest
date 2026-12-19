@@ -2,13 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - Suite over `Disable::Fn(&[Selection], <Module>, <Text>) -> Outcome`:
-//!   every witness module is disabled to `Disable::Body`, every witness
-//!   selection names a non-empty subject, a caller-supplied selection owns only
-//!   its module, backslash paths are normalised, and an already-disabled body
+//! - Suite over `Disable::Fn(&[Selection], <Module>, <Text>) -> Outcome`: every
+//!   witness module is disabled to `Disable::Body`, every witness selection
+//!   names a non-empty subject, a caller-supplied selection owns only its
+//!   module, backslash paths are normalised, and an already-disabled body
 //!   reports `AlreadyDisabled`.
-//! - Refuses a suffix match without a segment boundary: `vendor/update.contribution.js`
-//!   is `NotOwned` (mechanism: segment-boundary match).
+//! - Refuses a suffix match without a segment boundary:
+//!   `vendor/update.contribution.js` is `NotOwned` (mechanism: segment-boundary
+//!   match).
 //! - Refuses a second disable: an already-disabled body is not rewritten
 //!   (mechanism: `Outcome::AlreadyDisabled`).
 //!

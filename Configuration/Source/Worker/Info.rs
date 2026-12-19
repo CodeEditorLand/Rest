@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the source path, output path, name, kind, named dependencies
-//!   and shared flag of one detected worker.
+//! - `Struct`: the source path, output path, name, kind, named dependencies and
+//!   shared flag of one detected worker.
 //! - `Struct::Fn(<SourcePath>, <Kind>) -> Struct`: derives `Name` from the
-//!   source file stem, falls back to `"worker"`, and starts with
-//!   `OutputPath == SourcePath`, no dependencies and `Shared == false`.
+//!   source file stem, falls back to `"worker"`, and starts with `OutputPath ==
+//!   SourcePath`, no dependencies and `Shared == false`.
 //! - `MUST` fall back to `"worker"` when the file has no stem (mechanism:
 //!   `unwrap_or("worker")`).
 //! - `MUST` own every field (mechanism: `String`, `Kind::Enum`, `Vec<String>`,

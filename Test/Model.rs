@@ -16,8 +16,8 @@
 //! ## Limits
 //!
 //! - Returns early without asserting when `Target/Knowledge.redb` is absent.
-//! - Rewrites `Model/*.md` only when `LAND_MODEL_WRITE` is set; the gate is
-//!   the assertion.
+//! - Rewrites `Model/*.md` only when `LAND_MODEL_WRITE` is set; the gate is the
+//!   assertion.
 //! - Reads the store as `"working-tree"`; no other revision is checked.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]

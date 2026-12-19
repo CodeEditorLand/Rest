@@ -7,16 +7,16 @@
 //!   with the payload fingerprint, a second insertion is `AlreadyPresent`, a
 //!   missing anchor is `Absent(<Anchor>)`, and two occurrences are
 //!   `Ambiguous(2)`.
-//! - `MUST` refuse a marker for a different payload as `Stale`, while the
-//!   same payload answers `AlreadyPresent` (mechanism: `Outcome::Stale` /
+//! - `MUST` refuse a marker for a different payload as `Stale`, while the same
+//!   payload answers `AlreadyPresent` (mechanism: `Outcome::Stale` /
 //!   `AlreadyPresent`).
 //!
 //! ## Limits
 //!
 //! - Exercises two literal anchors and a synthetic marker; no real module is
 //!   compiled.
-//! - Does not test an anchor that is the final text of the module, nor a
-//!   marker without the `*/` suffix.
+//! - Does not test an anchor that is the final text of the module, nor a marker
+//!   without the `*/` suffix.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

@@ -9,9 +9,9 @@
 //! - `Props_Of(&str, &CallExpression, <Index>) -> Vec<(String, String)>`: the
 //!   object-literal properties at one argument as `(name, text)`, using the
 //!   string value or the expression source text.
-//! - `Key_Of(&str, &CallExpression, <Arg>, <Value>, &BBTreeMap) -> Option<(String, u32)>`:
-//!   the key and its source start for an index or `index.property` argument,
-//!   with the `Const` and `Text` value forms.
+//! - `Key_Of(&str, &CallExpression, <Arg>, <Value>, &BBTreeMap) ->
+//!   Option<(String, u32)>`: the key and its source start for an index or
+//!   `index.property` argument, with the `Const` and `Text` value forms.
 //! - Refuses a missing argument or unresolvable key with `None` (mechanism:
 //!   `Option`/`match`), and skips a property without a static identifier key
 //!   (mechanism: `continue`).

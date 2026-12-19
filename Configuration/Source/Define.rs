@@ -11,10 +11,10 @@
 //!   rule list is empty or no rule owns the module.
 //! - `Rules(&Path, Option<&str>) -> Result<Vec<Rule>, String>`: builds fold
 //!   rules from the store's `Freeze` rows (`Platform`, `Define`, `Product`,
-//!   `Folder`), scoped to one variant when given, normalised to the import
-//!   tail and sorted/deduplicated.
-//! - `Variant() -> Option<String>`: reads `ProductFlavor` from the
-//!   environment, treating an empty value as absent.
+//!   `Folder`), scoped to one variant when given, normalised to the import tail
+//!   and sorted/deduplicated.
+//! - `Variant() -> Option<String>`: reads `ProductFlavor` from the environment,
+//!   treating an empty value as absent.
 //! - `MUST` substitute a reference only when `oxc_semantic` resolves it to the
 //!   rule-bound symbol, or it is an unresolved global a rule names; a shadowed
 //!   local of the same spelling stays as written.

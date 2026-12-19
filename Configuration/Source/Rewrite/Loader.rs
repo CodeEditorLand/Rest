@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(Text: &str, FilePath: &str) -> Result<Outcome, Vec<String>>`: parses
-//!   `<Text>` as `FilePath`'s source type, finds the first `new URL(...)`
-//!   whose first argument is a template literal with `/out/` in its last
-//!   quasi, and replaces it with `Replacement()`; prepends `Marker`.
+//!   `<Text>` as `FilePath`'s source type, finds the first `new URL(...)` whose
+//!   first argument is a template literal with `/out/` in its last quasi, and
+//!   replaces it with `Replacement()`; prepends `Marker`.
 //! - `ReplacementFor(Placement: &Placement) -> String`: the loader base URL
 //!   expression for one placement (`new URL(location.origin + <application>)`).
 //! - `Replacement() -> String`: the base URL for `Witness()`.

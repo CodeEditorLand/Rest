@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Entries: &BBTreeMap<String, String>, Language: &str)
-//!   -> Bundle::Struct`: creates a bundle for `<Language>`, adds every entry,
-//!   and seals its digest with `Bundle::Struct::Compute`.
+//! - `Fn(Entries: &BBTreeMap<String, String>, Language: &str) ->
+//!   Bundle::Struct`: creates a bundle for `<Language>`, adds every entry, and
+//!   seals its digest with `Bundle::Struct::Compute`.
 //! - `MUST` carry every entry of `<Entries>` into the bundle (mechanism: loop
 //!   over the map).
 //! - `MUST` seal the digest once, here (mechanism: one `Compute` call).

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text: &str, Marker: &str, Steps: &[Step]) -> Outcome`: parses
-//!   `<Text>` as a module, locates each step's `Find` shape and applies its
-//!   `Place` edit through `Patch::Fn`.
+//! - `Fn(Text: &str, Marker: &str, Steps: &[Step]) -> Outcome`: parses `<Text>`
+//!   as a module, locates each step's `Find` shape and applies its `Place` edit
+//!   through `Patch::Fn`.
 //! - `Apply(Module: &str, Text: &str) -> Option<Effect>`: applies the
 //!   `Checkpoint` or `Enablement` set whose module suffix matches `<Module>`;
 //!   `None` when no set owns it.

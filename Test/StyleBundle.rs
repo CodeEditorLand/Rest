@@ -7,7 +7,8 @@
 //!   through a part yields `Ok` code containing `.Shared` exactly once and both
 //!   `.Part` and `.Entry`.
 //! - `MUST` count occurrences rather than check presence, so a duplicated
-//!   shared sheet fails the assertion (mechanism: `matches(".Shared").count()`).
+//!   shared sheet fails the assertion (mechanism:
+//!   `matches(".Shared").count()`).
 //! - Refuses a fixture in the working tree: the fixtures are written under
 //!   `temp_dir()/rest-style-bundle-<pid>` and removed at the end (mechanism:
 //!   `std::env::temp_dir` and `remove_dir_all`).

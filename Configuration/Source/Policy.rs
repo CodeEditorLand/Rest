@@ -9,9 +9,9 @@
 //! - `Review(Operation: &str) -> Decision`: classifies one operation as
 //!   `Allow`, `Refuse` or `Unknown`.
 //! - `Permit(Operation: &str, Grants: &[Grant]) -> Decision`: allows an
-//!   ordinary operation; for a sensitive one requires a grant whose
-//!   `Operation` matches and whose `Target` and `Scope` are non-empty after
-//!   trimming; treats `Unknown` as `Refuse`.
+//!   ordinary operation; for a sensitive one requires a grant whose `Operation`
+//!   matches and whose `Target` and `Scope` are non-empty after trimming;
+//!   treats `Unknown` as `Refuse`.
 //! - `MUST NOT` treat an absent classification as permission (mechanism:
 //!   `Decision::Unknown` arm returns `Refuse`).
 //! - Refuses a sensitive operation without a matching grant as `Refuse`
@@ -23,8 +23,8 @@
 //!
 //! - `Permit` does not check that a grant's `Target` or `Scope` names the
 //!   actual operation's target; it checks only that they are non-empty.
-//! - A matching grant is a guard, not a qualification: it says the caller
-//!   asked for the operation, not that the resulting boundary is safe.
+//! - A matching grant is a guard, not a qualification: it says the caller asked
+//!   for the operation, not that the resulting boundary is safe.
 //!
 //! Because: a grant names the operation, target and scope, so authority is a
 //! record rather than any non-empty string.

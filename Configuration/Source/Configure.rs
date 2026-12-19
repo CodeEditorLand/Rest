@@ -6,20 +6,20 @@
 //!   module path that registers it (`Module`).
 //! - `Witness() -> Vec<Selection>`: the one historic selection for
 //!   `editContext`, kept as a differential witness.
-//! - `Selected(&[Selection], <Module>, <Text>) -> Result<Option<String>, Vec<String>>`:
-//!   finds the selection whose `Module` equals `<Module>` or is a path suffix
-//!   of it, then delegates to `EditContext::Flip`.
-//! - `MUST` select by property name, never by a line of source text
-//!   (mechanism: `EditContext::Flip` matches the registration's name argument).
+//! - `Selected(&[Selection], <Module>, <Text>) -> Result<Option<String>,
+//!   Vec<String>>`: finds the selection whose `Module` equals `<Module>` or is
+//!   a path suffix of it, then delegates to `EditContext::Flip`.
+//! - `MUST` select by property name, never by a line of source text (mechanism:
+//!   `EditContext::Flip` matches the registration's name argument).
 //! - Refuses an unselected module with `Ok(None)`, and returns parse or patch
 //!   diagnostics as `Err` (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - Only `EditorBooleanOption` registrations are flipped; the `Terminal`
-//!   child is declared here but `Selected` never dispatches to it.
-//! - The module comparison normalises `\` to `/` and accepts a path suffix on
-//!   a segment boundary, not an arbitrary substring.
+//! - Only `EditorBooleanOption` registrations are flipped; the `Terminal` child
+//!   is declared here but `Selected` never dispatches to it.
+//! - The module comparison normalises `\` to `/` and accepts a path suffix on a
+//!   segment boundary, not an arbitrary substring.
 //!
 //! Because: a product can flip a default without editing upstream source, and
 //! an upstream renumbering or reformat is reported as absent rather than left

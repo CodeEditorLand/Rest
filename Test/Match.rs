@@ -12,8 +12,8 @@
 //! - `MUST` resolve a channel id through a file-local const, a local object
 //!   const, a string-valued enum member and an external enum table (mechanism:
 //!   `Channels::From` / `From_With`).
-//! - `MUST NOT` emit a hit with an empty key for a malformed, template,
-//!   numeric or unicode argument (mechanism: `Hit.Key` assertion).
+//! - `MUST NOT` emit a hit with an empty key for a malformed, template, numeric
+//!   or unicode argument (mechanism: `Hit.Key` assertion).
 //! - `MUST` keep only declaration shapes in `Fact::Mine`: a callee with a
 //!   string or object argument and a name that is not noise (mechanism:
 //!   `Mine::From`).

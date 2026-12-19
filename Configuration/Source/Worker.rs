@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Source>, <Output>, <Kind>) -> anyhow::Result<()>`: reads the worker
-//!   source, prepends `Bootstrap::Fn(<Kind>, <Source>, &[])` and a
-//!   `// Worker source` line, creates the output directory and writes the
-//!   result to `<Output>`.
+//!   source, prepends `Bootstrap::Fn(<Kind>, <Source>, &[])` and a `// Worker
+//!   source` line, creates the output directory and writes the result to
+//!   `<Output>`.
 //! - `MUST NOT` compile the worker's TypeScript: the caller compiles it with
 //!   `Compiler::Struct::Compile` first; this function only wraps the text it
 //!   reads.

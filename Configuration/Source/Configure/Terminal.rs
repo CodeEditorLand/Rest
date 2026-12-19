@@ -5,9 +5,10 @@
 //! - `Marker`: the marker a rewritten terminal-configuration module carries.
 //! - `Property`: `terminal.integrated.gpuAcceleration`, the setting this
 //!   operation flips.
-//! - `Default(<Text>, <Name>, <From>, <To>, <Stamp>) -> Result<Option<String>, Vec<String>>`:
-//!   finds the `default: '<From>'` member inside the object property whose key
-//!   is `<Name>` and replaces it with `'<To>'`, prepending `<Stamp>`.
+//! - `Default(<Text>, <Name>, <From>, <To>, <Stamp>) -> Result<Option<String>,
+//!   Vec<String>>`: finds the `default: '<From>'` member inside the object
+//!   property whose key is `<Name>` and replaces it with `'<To>'`, prepending
+//!   `<Stamp>`.
 //! - `MUST NOT` rewrite twice: a text already containing `<Stamp>` answers
 //!   `Ok(None)` (mechanism: `Text.contains`).
 //! - Refuses a missing property or default with `Ok(None)`, and parse or patch

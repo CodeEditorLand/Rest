@@ -4,8 +4,8 @@
 //!
 //! - Suite over `Compiler::Struct::Compile` of the real fixture
 //!   `Test/Helper/Service.ts`: the emitted JavaScript equals the golden
-//!   `Test/Helper/Service.js`, contains no `oxc-project` import, leaves no
-//!   `as default` export, defines `_decorate` and `_decorateParam` with their
+//!   `Test/Helper/Service.js`, contains no `oxc-project` import, leaves no `as
+//!   default` export, defines `_decorate` and `_decorateParam` with their
 //!   parameter lists, and calls `_decorate([`.
 //! - `MUST NOT` check presence by name alone: the assertions match full
 //!   signatures so `_decoratee` cannot pass as `_decorate` (mechanism:

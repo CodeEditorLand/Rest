@@ -5,17 +5,17 @@
 //! - `Fn(<Root>, <Config>) -> Vec<Info::Struct>`: walks files below `<Root>`
 //!   and describes each file whose name matches a worker convention or whose
 //!   text carries a worker marker.
-//! - `Named(<Path>) -> bool`: whether the file name ends with one of the
-//!   worker conventions.
-//! - `Marker(<Path>) -> bool`: whether the file text contains one of the
-//!   worker markers.
+//! - `Named(<Path>) -> bool`: whether the file name ends with one of the worker
+//!   conventions.
+//! - `Marker(<Path>) -> bool`: whether the file text contains one of the worker
+//!   markers.
 //! - Refuses a disabled build: `Config.Enabled == false` returns an empty list
 //!   (mechanism: early `match`).
 //! - Refuses a directory as a worker: only `is_file` entries are collected
 //!   (mechanism: `filter`).
 //! - `MUST NOT` guess a dependency from a non-import: only `import ... from
-//!   "..."` and `importScripts("...")` lines contribute (mechanism: line
-//!   prefix match in `Imports`).
+//!   "..."` and `importScripts("...")` lines contribute (mechanism: line prefix
+//!   match in `Imports`).
 //!
 //! ## Limits
 //!

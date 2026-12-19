@@ -7,12 +7,12 @@
 //!   sibling provider (`./TauriMainProcessService.js`), climbs out for a
 //!   cross-tree provider, normalises backslashes, and returns `None` for a
 //!   module with no directory or a provider outside the root.
-//! - `Materialize::Fn(<Substitution>) -> Materialization`: a renamed binding
-//!   is forwarded as an alias, a same-name binding is forwarded bare, and
+//! - `Materialize::Fn(<Substitution>) -> Materialization`: a renamed binding is
+//!   forwarded as an alias, a same-name binding is forwarded bare, and
 //!   `IncludeDefault` adds a `default` re-export.
-//! - Refuses an empty original module, no exports, an absolute or volume
-//!   module identity, a parent traversal, a self-substitution and a duplicate
-//!   original export name, each matched to its exact reason (mechanism:
+//! - Refuses an empty original module, no exports, an absolute or volume module
+//!   identity, a parent traversal, a self-substitution and a duplicate original
+//!   export name, each matched to its exact reason (mechanism:
 //!   `Materialization::Refused { Reason }`).
 //! - `SameInputSameBytes`: materialising the ten-contract registry twice
 //!   produces identical results; nine export-surface contracts materialise and

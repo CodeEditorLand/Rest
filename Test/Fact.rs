@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fact::Services! { "../../Target/Knowledge.redb" }`: expands the `Services`
-//!   table and `Known` membership from the redb Service table.
+//! - `Fact::Services! { "../../Target/Knowledge.redb" }`: expands the
+//!   `Services` table and `Known` membership from the redb Service table.
 //! - Suite asserts `Services.len() > 700`, `Known("fileService")` and
 //!   `Known("telemetryService")` are true, and `Known("notARealService")` is
 //!   false.

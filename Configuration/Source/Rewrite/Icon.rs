@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `ChainFor(Placement: &Placement) -> String`: the replacement chain for
-//!   one placement.
+//! - `ChainFor(Placement: &Placement) -> String`: the replacement chain for one
+//!   placement.
 //! - `Chain() -> String`: the chain for `Witness()`.
 //! - `Fn(Text: &str, FilePath: &str) -> Outcome`: for `iconsStyleSheet.js` or
 //!   `fileIconThemeData.js`, appends the chain to the `rules` or `cssRules`
 //!   join expression via `Insert::Fn`.
 //! - `MUST` own only the two icon modules; another path returns `Absent`
 //!   (mechanism: `ends_with` check + `match`).
-//! - Refuses a second rewrite with `AlreadyPresent` when the module's marker
-//!   is present (mechanism: `Insert::Fn` stamp check).
+//! - Refuses a second rewrite with `AlreadyPresent` when the module's marker is
+//!   present (mechanism: `Insert::Fn` stamp check).
 //! - Refuses an absent, ambiguous or stale anchor as `Absent` (mechanism:
 //!   `match` mapping `Insert::Outcome`).
 //!

@@ -8,8 +8,7 @@
 //!   the desktop barrel, the icons stylesheet, the output-folder anchor and an
 //!   unowned file is realised in one pass.
 //! - `MUST` report ten written modules and leave each written module with the
-//!   bytes its family produces (mechanism: `assert_eq!` on the read-back
-//!   text).
+//!   bytes its family produces (mechanism: `assert_eq!` on the read-back text).
 //! - `MUST` make a second run write nothing and report eight unchanged
 //!   (mechanism: `Report::Written` / `Report::Unchanged`).
 //!

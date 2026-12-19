@@ -6,8 +6,8 @@
 //!   resource paths are shortened by one segment, the marker is prepended, a
 //!   second run is `Unchanged`, and a partially absent rule set reports the
 //!   absent literal.
-//! - `MUST` report every absent literal in `Absent(<Find>)` or `Changed.Absent`,
-//!   never as applied (mechanism: `Outcome`).
+//! - `MUST` report every absent literal in `Absent(<Find>)` or
+//!   `Changed.Absent`, never as applied (mechanism: `Outcome`).
 //! - `MUST` derive the four rules from `Replace::PackageRoot` through
 //!   `Replace::Rules`, so another layout produces another rule set (mechanism:
 //!   `Replace::Rules`).

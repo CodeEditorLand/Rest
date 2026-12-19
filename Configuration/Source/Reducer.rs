@@ -13,8 +13,7 @@
 //!
 //! ## Limits
 //!
-//! - Ignores the passed store path; both handlers delegate to the CLI
-//!   dispatch.
+//! - Ignores the passed store path; both handlers delegate to the CLI dispatch.
 //! - `Register` binds into the shared reducer registry and has no unregister.
 //!
 //! Because: `Store::Reducer` lists `Rest/Scan` and `Rest/Model` in its table,

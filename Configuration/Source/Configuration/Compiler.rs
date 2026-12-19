@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the typed options a build is compiled under: `Target`,
-//!   `Module`, `EmitDecoratorsMetadata`, `ExperimentalDecorators`,
+//! - `Struct`: the typed options a build is compiled under: `Target`, `Module`,
+//!   `EmitDecoratorsMetadata`, `ExperimentalDecorators`,
 //!   `UseDefineForClassFields`, `Minify`, `ModuleFormat`, `SourceMap` and
 //!   `Comments`.
 //! - `Struct::From(&Declared) -> Self`: builds the options from the pinned
@@ -13,8 +13,8 @@
 //! - `MUST` derive `ModuleFormat` from the `Module` spelling, never leave it at
 //!   a default that disagrees with it (mechanism: `ModuleFormat::Parse`).
 //! - Refuses a free-form module format: `ModuleFormat::Enum` is the only
-//!   accepted type, and an unknown string parses to CommonJS
-//!   (mechanism: `match`).
+//!   accepted type, and an unknown string parses to CommonJS (mechanism:
+//!   `match`).
 //!
 //! ## Limits
 //!

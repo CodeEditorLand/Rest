@@ -10,8 +10,8 @@
 //!   byte position to the UTF-16 position of the same code point.
 //! - `MUST NOT` convert implicitly between the two types: there is no `From`
 //!   impl, and conversion needs the text (mechanism: type).
-//! - Refuses a position past the end of the text, a byte position that is not
-//!   a character boundary, and a UTF-16 position inside a surrogate pair with
+//! - Refuses a position past the end of the text, a byte position that is not a
+//!   character boundary, and a UTF-16 position inside a surrogate pair with
 //!   `None` (mechanism: `Option`/`match`).
 //!
 //! ## Limits

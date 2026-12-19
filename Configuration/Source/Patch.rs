@@ -20,8 +20,8 @@
 //! ## Limits
 //!
 //! - Does not write to disk; the call is all-or-nothing and returns text only.
-//! - Does not convert spans between OXC byte offsets and UTF-16 code units;
-//!   the caller supplies byte spans.
+//! - Does not convert spans between OXC byte offsets and UTF-16 code units; the
+//!   caller supplies byte spans.
 //!
 //! Because: most mutations change one declaration in a large emitted file;
 //! `Expected` proves the edit landed on the bytes it was computed from.

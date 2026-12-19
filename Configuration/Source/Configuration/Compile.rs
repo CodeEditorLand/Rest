@@ -9,9 +9,8 @@
 //! - `Struct::Fn(Entry, Exclude, Output) -> Self`: Rest's own request - the
 //!   host's separator and the `.ts` suffix, with only roots, exclusions and
 //!   output taken from the caller.
-//! - `MUST` carry the compiler options whole: `Config` is a
-//!   `Compiler::Struct` field, not a second set of flags (mechanism: field
-//!   type).
+//! - `MUST` carry the compiler options whole: `Config` is a `Compiler::Struct`
+//!   field, not a second set of flags (mechanism: field type).
 //! - `MUST` use the host's separator: `Default` sets `Separator` to
 //!   `std::path::MAIN_SEPARATOR`, because the roots were composed with
 //!   `Path::join`.

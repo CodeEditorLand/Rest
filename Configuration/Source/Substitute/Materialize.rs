@@ -7,12 +7,12 @@
 //!   provider, or `None` when the provider is not reachable from the module
 //!   root.
 //! - `Source(<Substitution>, <Specifier>) -> String`: the ESM text that
-//!   re-exports each provider name under the original name, plus `default`
-//!   when `IncludeDefault` is set.
+//!   re-exports each provider name under the original name, plus `default` when
+//!   `IncludeDefault` is set.
 //! - `Fn(<Substitution>) -> Type::Materialization`: materialises one
 //!   substitution or returns `Refused` with the reason.
-//! - Refuses a `Registration` surface, an empty original or provider module,
-//!   no exports and no default, an invalid module identity, the same module on
+//! - Refuses a `Registration` surface, an empty original or provider module, no
+//!   exports and no default, an invalid module identity, the same module on
 //!   both sides, a duplicate original export name, and an unreachable provider
 //!   (mechanism: `Materialization::Refused`).
 //! - `MUST` produce deterministic text: the same substitution yields the same

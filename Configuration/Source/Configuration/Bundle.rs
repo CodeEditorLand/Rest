@@ -5,8 +5,8 @@
 //! - `Struct`: the build mode, output directory and file pattern, source maps,
 //!   minification, tree shaking, target, format, declarations, watch,
 //!   externals, entries and chunk splitting.
-//! - `Struct::Requires(&self) -> bool`: whether the mode needs actual
-//!   bundling; forwards to `Bundle::Mode::Enum::Requires`.
+//! - `Struct::Requires(&self) -> bool`: whether the mode needs actual bundling;
+//!   forwards to `Bundle::Mode::Enum::Requires`.
 //! - `Struct::Compiler(&self) -> Compiler::Struct`: the compiler options a
 //!   bundled file is compiled under, with `Module` and `ModuleFormat` derived
 //!   from `Format`.
@@ -17,8 +17,8 @@
 //!
 //! ## Limits
 //!
-//! - `Struct::Compiler` fixes `Comments: false`, `EmitDecoratorsMetadata: true`,
-//!   `ExperimentalDecorators: true` and `UseDefineForClassFields: false`
+//! - `Struct::Compiler` fixes `Comments: false`, `EmitDecoratorsMetadata:
+//!   true`, `ExperimentalDecorators: true` and `UseDefineForClassFields: false`
 //!   regardless of the fields on this struct.
 //! - `Format` is a free string; an unknown spelling parses to CommonJS.
 

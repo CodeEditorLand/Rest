@@ -16,8 +16,8 @@
 //!
 //! ## Limits
 //!
-//! - A scalar `contributes` section is ignored; only arrays and objects
-//!   produce rows.
+//! - A scalar `contributes` section is ignored; only arrays and objects produce
+//!   rows.
 //! - Contribution rows carry no method or signature, and status is `Derived`.
 //!
 //! Because: the manifest contribution plane was not inventoried, so as surfaces

@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - Suite over
-//!   `Sequential::Fn(<Text>, <Bundled>) -> Result<Outcome, Vec<String>>`: a
-//!   barrel of two side-effect imports becomes the generated loader with its
-//!   marker, the `await import` calls, the `main` re-export and the progress
-//!   message; a bundled barrel and a module with no side-effect imports are
-//!   `Unchanged`; a bound import is not a side effect; a parse error is `Err`.
+//! - Suite over `Sequential::Fn(<Text>, <Bundled>) -> Result<Outcome,
+//!   Vec<String>>`: a barrel of two side-effect imports becomes the generated
+//!   loader with its marker, the `await import` calls, the `main` re-export and
+//!   the progress message; a bundled barrel and a module with no side-effect
+//!   imports are `Unchanged`; a bound import is not a side effect; a parse
+//!   error is `Err`.
 //! - `MUST` rewrite only side-effect imports: a bound import stays untouched
 //!   (mechanism: `Imports` collection).
-//! - `MUST` return parse diagnostics as `Err` (mechanism:
-//!   `Result<_, Vec<String>>`).
+//! - `MUST` return parse diagnostics as `Err` (mechanism: `Result<_,
+//!   Vec<String>>`).
 //!
 //! ## Limits
 //!

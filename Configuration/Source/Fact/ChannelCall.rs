@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `From(<Text>, &Program, <Relative>, &BBTreeMap) -> Vec<Store::Surface::Type>`:
-//!   every `X.call(<Key>, ...)` where `X` is a channel-shaped identifier
-//!   (`channel`, `Channel`, or ending in `Channel`/`channel`), as surface rows:
-//!   plane `RendererMain`, mechanism `channel-call`, key `<Key>`, source
-//!   `<Relative>:<Line>`, signature the receiver text…
+//! - `From(<Text>, &Program, <Relative>, &BBTreeMap) ->
+//!   Vec<Store::Surface::Type>`: every `X.call(<Key>, ...)` where `X` is a
+//!   channel-shaped identifier (`channel`, `Channel`, or ending in
+//!   `Channel`/`channel`), as surface rows: plane `RendererMain`, mechanism
+//!   `channel-call`, key `<Key>`, source `<Relative>:<Line>`, signature the
+//!   receiver text…
 //! - `MUST` resolve `<Key>` through the literal, file-local constant or enum
 //!   table forms (`Match::Extract::Key_Of` with value form `Const`)…
 //! - Refuses a call whose receiver is not channel-shaped or whose property is

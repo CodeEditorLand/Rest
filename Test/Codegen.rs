@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `GeneratesExtHostTypesWithoutTheTransform`: parses
-//!   `extHostTypes.ts` with OXC and generates it directly, asserting the parse
-//!   has no errors and the generated code exceeds 1,000 bytes.
+//! - `GeneratesExtHostTypesWithoutTheTransform`: parses `extHostTypes.ts` with
+//!   OXC and generates it directly, asserting the parse has no errors and the
+//!   generated code exceeds 1,000 bytes.
 //! - `GeneratesExtHostTypesWithTheTransform`: runs the same parse through
 //!   `Rest::Compiler::Transform::Fn` with the default compiler config while
 //!   keeping the program borrowed, then generates it with OXC.

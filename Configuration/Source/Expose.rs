@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Outcome`: `Rewritten(String)` when a module was patched, `Unchanged`
-//!   when it was already injected, unanchored or unparseable.
+//! - `Outcome`: `Rewritten(String)` when a module was patched, `Unchanged` when
+//!   it was already injected, unanchored or unparseable.
 //! - `Marker`: the text marker the injection adds (`CELExposeAccessor`), used
 //!   to detect a module already patched.
 //! - `Fn(<Text>, <Path>) -> Outcome`: patches one of the three
@@ -13,7 +13,8 @@
 //! - `MUST NOT` patch twice: a text containing `Marker` is `Unchanged`
 //!   (mechanism: `Text.contains`).
 //! - `MUST NOT` guess an anchor: a module without the expected import or
-//!   startup/complete node is returned `Unchanged` (mechanism: `Option`/`match`).
+//!   startup/complete node is returned `Unchanged` (mechanism:
+//!   `Option`/`match`).
 //! - `MUST` insert edits back to front so earlier offsets stay valid
 //!   (mechanism: descending sort).
 //!

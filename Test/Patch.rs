@@ -5,9 +5,8 @@
 //! - Suite over `Patch::Fn(<Source>, <Edits>) -> Result<String, Refusal>`:
 //!   replacements, insertions at both ends, CRLF text, an empty edit set and a
 //!   multi-byte code point.
-//! - `MUST` preserve bytes outside the spans: an unrelated edit leaves CRLF
-//!   and neighbouring lines intact (mechanism: `assert_eq!` on the whole
-//!   output).
+//! - `MUST` preserve bytes outside the spans: an unrelated edit leaves CRLF and
+//!   neighbouring lines intact (mechanism: `assert_eq!` on the whole output).
 //! - `MUST` refuse a reversed or out-of-range span as `Range`, a split code
 //!   point as `Boundary`, overlapping spans as `Overlap`, two insertions at one
 //!   point as `AmbiguousInsertion`, and bytes that differ from `Expected` as

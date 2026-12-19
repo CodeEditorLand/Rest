@@ -2,19 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `The_Surface_Collectors_Find_Every_Kind_In_One_Program`: one OXC parse
-//!   of `<Text>` feeds `Fact::IPCRendererUse::From`, `Fact::ChannelCall::From`,
+//! - `The_Surface_Collectors_Find_Every_Kind_In_One_Program`: one OXC parse of
+//!   `<Text>` feeds `Fact::IPCRendererUse::From`, `Fact::ChannelCall::From`,
 //!   `Fact::VSCodeAPI::From` and `Fact::Match::From_With` with
 //!   `Fact::Kinds::Defaults`, asserting the exact ids
 //!   `RendererMain/ipcRenderer/vscode:message/invoke`,
 //!   `RendererMain/channel-call/statusbar:set`,
-//!   `RendererExtHost/vscode-api/workspace.openTextDocument`, plus `Match`
-//!   hits `ChannelUse`/`statusbar` and `RemoteServiceMain`/`mainService`.
+//!   `RendererExtHost/vscode-api/workspace.openTextDocument`, plus `Match` hits
+//!   `ChannelUse`/`statusbar` and `RemoteServiceMain`/`mainService`.
 //! - `Contribution_Collector_Reads_Manifest_Contributions`:
 //!   `Fact::Contribution::From(&<Manifest>, "publisher.demo",
-//!   "extensions/demo/package.json")` emits `publisher.demo:commands:land.hello`
-//!   and `publisher.demo:configuration:land.enabled`, all with
-//!   `Owner == "publisher.demo"` and `Provider == "Upstream"`.
+//!   "extensions/demo/package.json")` emits
+//!   `publisher.demo:commands:land.hello` and
+//!   `publisher.demo:configuration:land.enabled`, all with `Owner ==
+//!   "publisher.demo"` and `Provider == "Upstream"`.
 //! - `MUST` compare each collector's id exactly, so a missed call or an
 //!   invented row fails (mechanism: exact `==` assertions).
 //! - Refuses a parse diagnostic in the fixture: the parse must be clean

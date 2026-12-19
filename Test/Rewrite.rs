@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `BaseUrlIsRewritten`: `Rewrite::Loader::Fn(<Source>, <Module>)` returns
-//!   `Rewritten` text that starts with `Loader::Marker`, contains
-//!   `new URL(location.origin + "/Static/Application/")` and no longer
-//!   mentions `vscode-file`.
+//!   `Rewritten` text that starts with `Loader::Marker`, contains `new
+//!   URL(location.origin + "/Static/Application/")` and no longer mentions
+//!   `vscode-file`.
 //! - `SecondRunIsAlreadyPresent`: re-running `Loader::Fn` on rewritten output
 //!   returns `AlreadyPresent`.
 //! - Refuses a construction whose last template chunk does not end in `/out/`
@@ -32,15 +32,15 @@
 //!   each program set, returns `AlreadyPresent` on a second run, and reports
 //!   `Absent(<shape>)` or `Ambiguous(<shape>, <Count>)` for a missing or
 //!   repeated anchor.
-//! - `MUST` compare the whole rewritten URL expression, not a shape
-//!   (mechanism: exact `contains`/`starts_with` assertions).
+//! - `MUST` compare the whole rewritten URL expression, not a shape (mechanism:
+//!   exact `contains`/`starts_with` assertions).
 //!
 //! ## Limits
 //!
 //! - Tests only the fixture shapes in this file; other upstream modules and
 //!   other `Rewrite` paths are not exercised.
-//! - The icon and output-folder rewrites match exact emitted text, so the
-//!   suite proves the anchor text, not a general parser.
+//! - The icon and output-folder rewrites match exact emitted text, so the suite
+//!   proves the anchor text, not a general parser.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

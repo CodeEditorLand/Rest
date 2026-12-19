@@ -6,12 +6,12 @@
 //!   `Service`, `Interface`, `Props`, `Call_Line` and `Symbol`.
 //! - `From(<Text>, &Program, &[Store::FactKind::Type]) -> Vec<Hit>`: runs every
 //!   declared kind over one parsed program with an empty enum table.
-//! - `From_With(<Text>, &Program, &[Store::FactKind::Type], &BBTreeMap) -> Vec<Hit>`:
-//!   the same with an external key table (`Enum.Member -> value`) preloaded
-//!   into the constant map.
-//! - `MUST` match only rows whose `Claimed` is true, whose `Node` matches, whose
-//!   `Callee` list contains the callee name, and whose `Form` matches the callee
-//!   form (mechanism: `Find`/`Form_Ok`).
+//! - `From_With(<Text>, &Program, &[Store::FactKind::Type], &BBTreeMap) ->
+//!   Vec<Hit>`: the same with an external key table (`Enum.Member -> value`)
+//!   preloaded into the constant map.
+//! - `MUST` match only rows whose `Claimed` is true, whose `Node` matches,
+//!   whose `Callee` list contains the callee name, and whose `Form` matches the
+//!   callee form (mechanism: `Find`/`Form_Ok`).
 //! - Refuses a kind whose node or callee does not match with no hit (mechanism:
 //!   `Option`/`match`); a non-numeric argument position falls back to index 0
 //!   rather than refusing the row.
@@ -19,8 +19,8 @@
 //! ## Limits
 //!
 //! - Only `CallExpression` and `VariableDeclarator` nodes are matched.
-//! - A hit with an empty key is dropped; object-literal properties are read from
-//!   the argument at the numeric index.
+//! - A hit with an empty key is dropped; object-literal properties are read
+//!   from the argument at the numeric index.
 //!
 //! Because: key extraction and target text live in `Extract` and `Target`, so
 //! this module is only the selection and the visitor that emits hits.

@@ -10,8 +10,8 @@
 //!   `entry(...).or_insert(...)`).
 //! - Refuses a key or value that is not a string literal: the call is ignored
 //!   (mechanism: `match` on `Argument::StringLiteral`).
-//! - Refuses a receiver other than bare `localize`/`localize2` or
-//!   `nls.<those>` (mechanism: `Callee` match returning `None`).
+//! - Refuses a receiver other than bare `localize`/`localize2` or `nls.<those>`
+//!   (mechanism: `Callee` match returning `None`).
 //!
 //! ## Limits
 //!

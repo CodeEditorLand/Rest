@@ -5,8 +5,8 @@
 //! - Suite over `Exclude::Family::Fn`, `Exclude::Path`, `Exclude::Content` and
 //!   `Exclude::Pattern::Matches`: fifteen uniquely named families each carry at
 //!   least one pattern; telemetry paths and subtrees, the `main.js` entry name
-//!   and `ipcRenderer` content are owned; unrelated paths and plain modules
-//!   are not; `**`, `*` and literal patterns match on segment boundaries.
+//!   and `ipcRenderer` content are owned; unrelated paths and plain modules are
+//!   not; `**`, `*` and literal patterns match on segment boundaries.
 //! - `MUST NOT` let `Exclude::Path` answer for a `Kind::Content` family
 //!   (mechanism: `ContentFamilyNeedsText` asserts the returned kinds).
 //! - `MUST NOT` match a suffix without a segment boundary (mechanism:

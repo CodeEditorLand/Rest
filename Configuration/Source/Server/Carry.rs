@@ -3,14 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn(From: &str, To: &str, Exclusions: &[&str]) -> anyhow::Result<usize>`:
-//!   copies every file below `<From>` whose relative path contains no
-//!   non-empty exclusion substring and that is not classified as TypeScript
-//!   into `<To>`, creating parent directories, and returns the count.
-//! - `MUST` skip every file `Classify::SourceType::Fn` classifies as
-//!   TypeScript (`.ts`, `.tsx`, `.mts`), so source never lands in the compiled
-//!   tree (mechanism: `is_typescript()` check).
-//! - Refuses an I/O error from `create_dir_all` or `copy` as `Err`
-//!   (mechanism: `?`/`anyhow::Result`).
+//!   copies every file below `<From>` whose relative path contains no non-empty
+//!   exclusion substring and that is not classified as TypeScript into `<To>`,
+//!   creating parent directories, and returns the count.
+//! - `MUST` skip every file `Classify::SourceType::Fn` classifies as TypeScript
+//!   (`.ts`, `.tsx`, `.mts`), so source never lands in the compiled tree
+//!   (mechanism: `is_typescript()` check).
+//! - Refuses an I/O error from `create_dir_all` or `copy` as `Err` (mechanism:
+//!   `?`/`anyhow::Result`).
 //!
 //! ## Limits
 //!

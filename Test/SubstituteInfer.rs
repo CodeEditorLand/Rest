@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Substitute::Infer::Fn(<Text>, <FilePath>) -> Result<Surface, Vec<String>>`:
-//!   a named function, const and class export appear in `Names`; an
-//!   `export type` lands in `Types` with `Names` empty; re-export specifiers
+//! - `Substitute::Infer::Fn(<Text>, <FilePath>) -> Result<Surface,
+//!   Vec<String>>`: a named function, const and class export appear in `Names`;
+//!   an `export type` lands in `Types` with `Names` empty; re-export specifiers
 //!   appear under their exported names; `export *` sets `Opaque`; `export
 //!   default` sets `Default`; a parse error returns `Err`.
-//! - `Substitute::Infer::Verify(<Contract>, <Original>, <Provider>) -> Vec<Gap>`:
-//!   a contract whose names exist on both sides verifies with no gaps; an
-//!   absent provider export, original export or required default yields a
-//!   `Gap` with `Resolution::Absent`.
+//! - `Substitute::Infer::Verify(<Contract>, <Original>, <Provider>) ->
+//!   Vec<Gap>`: a contract whose names exist on both sides verifies with no
+//!   gaps; an absent provider export, original export or required default
+//!   yields a `Gap` with `Resolution::Absent`.
 //! - Refuses to call an open surface absent: with `export *` a missing name
 //!   yields `Resolution::Unresolved`, while a missing required default stays
 //!   `Absent` (mechanism: `Resolution` match).

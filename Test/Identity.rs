@@ -14,8 +14,8 @@
 //! ## Limits
 //!
 //! - Does not test `OperationID` or `SymbolID` minting, only their size.
-//! - Does not exercise a cross-space lookup: the two handle types do not
-//!   unify, so only `Space::Name` with a raw index is tested.
+//! - Does not exercise a cross-space lookup: the two handle types do not unify,
+//!   so only `Space::Name` with a raw index is tested.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

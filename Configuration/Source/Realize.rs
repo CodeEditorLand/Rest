@@ -4,8 +4,8 @@
 //!
 //! - `Fn(Module: &str, Text: &str, Context: &Context) -> Outcome`: runs the
 //!   replacing operations first (`Disable`, `Substitute`, `Sequential`,
-//!   `Rewrite::Loader`) and otherwise composes the additive operations in
-//!   fixed order over one text.
+//!   `Rewrite::Loader`) and otherwise composes the additive operations in fixed
+//!   order over one text.
 //! - `Context`: the product selections and facts the text does not carry.
 //! - `Outcome`: `Realized(Text)`, `Unchanged`, `NotOwned` or `Refused(Reason)`.
 //! - `MUST` refuse the whole module if any additive operation refuses
@@ -23,8 +23,8 @@
 //!
 //! - Does not check that the resulting text parses; each operation parses what
 //!   it needs.
-//! - The additive sequence is fixed, so the same input always produces the
-//!   same bytes; operations cannot be reordered by the caller.
+//! - The additive sequence is fixed, so the same input always produces the same
+//!   bytes; operations cannot be reordered by the caller.
 //!
 //! Cohesive mechanism: `Fn`, `Replacing` and `Compose` share `Context` and
 //! `Outcome` and dispatch one module through the fixed operation sequence.
@@ -252,9 +252,9 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		},
 	}
 
-	// Apply the caller's `(source, export) -> literal` rules: substitute matching
-	// reads and fold the constant-tested branches. A module no rule names is
-	// left untouched (`Ok(None)`).
+	// Apply the caller's `(source, export) -> literal` rules: substitute
+	// matching reads and fold the constant-tested branches. A module no rule
+	// names is left untouched (`Ok(None)`).
 	match crate::Define::Fn(&Current, Module, Context.Defines) {
 		Ok(Some(Each)) => {
 			Current = std::borrow::Cow::Owned(Each);

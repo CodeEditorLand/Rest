@@ -2,16 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the worker options: `Enabled`, `OutputDir`, `InlineDependencies`,
-//!   `Kind` and `BootstrapScripts`.
+//! - `Struct`: the worker options: `Enabled`, `OutputDir`,
+//!   `InlineDependencies`, `Kind` and `BootstrapScripts`.
 //! - `Struct::default() -> Self`: `Enabled` is `false`, `OutputDir` is
 //!   `out/workers`, `InlineDependencies` is `true`, `Kind` is `Module` and
 //!   `BootstrapScripts` is empty.
 //! - `Struct::Fn() -> Self`: the defaults with `Enabled` set to `true`.
 //! - `MUST` read `Enabled`, `Kind` and `OutputDir` from this struct in
-//!   `Worker::Detect`: a disabled build yields no workers (mechanism:
-//!   `match Config.Enabled`) and a shared worker file name forces `Kind` to
-//!   `Classic`.
+//!   `Worker::Detect`: a disabled build yields no workers (mechanism: `match
+//!   Config.Enabled`) and a shared worker file name forces `Kind` to `Classic`.
 //! - `MUST` keep `OutputDir` the only destination: worker output paths join
 //!   `OutputDir` (mechanism: `Path::join`).
 //!

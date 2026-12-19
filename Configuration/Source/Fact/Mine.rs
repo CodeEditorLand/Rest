@@ -10,8 +10,8 @@
 //! - `MUST` drop noise names (shorter than 5 chars, `_`/`$`-prefixed or listed
 //!   in `Noise`) and calls that do not declare a string or object argument
 //!   (mechanism: `Is_Noise`/`Declares`).
-//! - Refuses a call whose callee is not an identifier or a member property
-//!   with no motif (mechanism: `Option`/`match`).
+//! - Refuses a call whose callee is not an identifier or a member property with
+//!   no motif (mechanism: `Option`/`match`).
 //!
 //! ## Limits
 //!

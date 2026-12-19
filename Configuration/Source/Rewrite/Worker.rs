@@ -3,13 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(Text: &str, FilePath: &str) -> Result<Outcome, Vec<String>>`: parses
-//!   `<Text>` as `FilePath`'s source type and replaces every
-//!   `new URL("<worker entry>", import.meta.url)` whose first argument names a
-//!   `WorkerMain.ts`/`.tsx`/`.js` or `Iframe.html` target with
-//!   `new URL("<application><resolved entry>", location.origin)`; prepends
-//!   `Marker`.
-//! - `MUST` resolve each entry relative to the module that names it and
-//!   convert `.ts`/`.tsx` to `.js` (mechanism: `Resolve`).
+//!   `<Text>` as `FilePath`'s source type and replaces every `new URL("<worker
+//!   entry>", import.meta.url)` whose first argument names a
+//!   `WorkerMain.ts`/`.tsx`/`.js` or `Iframe.html` target with `new
+//!   URL("<application><resolved entry>", location.origin)`; prepends `Marker`.
+//! - `MUST` resolve each entry relative to the module that names it and convert
+//!   `.ts`/`.tsx` to `.js` (mechanism: `Resolve`).
 //! - `MUST` leave a relative URL that names no worker entry alone (mechanism:
 //!   `IsWorkerEntry`).
 //! - Refuses parse errors and out-of-source spans as `Err(Vec<String>)`
