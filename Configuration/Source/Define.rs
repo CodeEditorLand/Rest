@@ -153,12 +153,19 @@ fn Substitute(
 	Rules:&[Rule],
 ) -> Result<Option<String>, Vec<String>> {
 	// A module that mentions none of the rule sources cannot import one of
-	// them; skip the parse for the common case.
-	if !Rules.iter().any(|Rule| {
+	// them; skip the parse for the common case. Receiver and global rules do
+	// not name a module, so their presence keeps the parse.
+	let Direct = Rules
+		.iter()
+		.any(|Rule| !Rule.Object.is_empty() || !Rule.Global.is_empty());
+
+	let Mentioned = Rules.iter().any(|Rule| {
 		let Tail = Rule.Source.trim_start_matches("./");
 
 		!Tail.is_empty() && Text.contains(Tail)
-	}) {
+	});
+
+	if !Direct && !Mentioned {
 		return Ok(None);
 	}
 
@@ -1304,8 +1311,12 @@ pub fn Rules(
 	}
 
 	Out.sort_by(|A, B| {
-		(&A.Source, &A.Export, &A.Member, &A.Object, &A.Global)
-			.cmp(&(&B.Source, &B.Export, &B.Member, &B.Object, &B.Global))
+		(&A.Source, &A.Export, &A.Member, &A.Object, &A.Global, &A.Literal).cmp(
+			&(
+				&B.Source, &B.Export, &B.Member, &B.Object, &B.Global,
+				&B.Literal,
+			),
+		)
 	});
 
 	Out.dedup_by(|A, B| {
@@ -1314,6 +1325,7 @@ pub fn Rules(
 			&& A.Member == B.Member
 			&& A.Object == B.Object
 			&& A.Global == B.Global
+			&& A.Literal == B.Literal
 	});
 
 	Ok(Out)

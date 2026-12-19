@@ -55,9 +55,9 @@ use crate::Patch;
 /// when an import span lies outside the source, and the patch refusal when
 /// `Patch::Fn` refuses the edit.
 pub fn CSS(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
-	// Most modules have no stylesheet import; skip the parser entirely when
-	// the text cannot contain one.
-	if !Text.contains(".css") {
+	// Most modules have no stylesheet import; skip the parser only when the
+	// text can contain neither a `.css` specifier nor an import statement.
+	if !Text.contains(".css") && !Text.contains("import") {
 		return Ok(None);
 	}
 
@@ -196,9 +196,9 @@ pub fn CSSInline(
 
 	Read:&dyn Fn(&str) -> Option<String>,
 ) -> Result<Option<String>, Vec<String>> {
-	// Most modules have no stylesheet import; skip the parser entirely when
-	// the text cannot contain one.
-	if !Text.contains(".css") {
+	// Most modules have no stylesheet import; skip the parser only when the
+	// text can contain neither a `.css` specifier nor an import statement.
+	if !Text.contains(".css") && !Text.contains("import") {
 		return Ok(None);
 	}
 
