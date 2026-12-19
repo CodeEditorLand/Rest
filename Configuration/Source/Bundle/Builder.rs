@@ -23,7 +23,7 @@
 //!
 //! Implementation detail: `Compile` runs one entry through `Compiler`
 //! (`Parse::Compile` -> `Emit`) with the options `Configuration::Bundle::Struct
-//! ::Compiler()` derives; `Single` writes each compiled entry (with its map
+//! Compiler()` derives; `Single` writes each compiled entry (with its map
 //! when `SourceMap` is on) through `Compiler::Write`, `Whole` concatenates the
 //! compiled text into one file.
 
