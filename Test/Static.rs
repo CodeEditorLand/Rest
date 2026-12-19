@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Suite over `Fact::Kinds::Defaults` and `Fact::Match::From`: the seven
+//! - Suite over `Fact::Kinds::Defaults` and `Fact::Match::From`: the ten
 //!   declared kinds carry an id, a node, a callee and `Claimed`, each kind
 //!   matches its fixture, and every hit has a non-empty key and a positive
 //!   line.
@@ -12,10 +12,11 @@
 //!
 //! ## Limits
 //!
-//! - One synthetic TypeScript source covers all seven kinds; no upstream file
-//!   is scanned.
-//! - Asserts the four keys named above, not the keys of `Channels`, `Proxies`
-//!   or `ExtensionPoints`.
+//! - One synthetic TypeScript source covers all ten kinds; no upstream file is
+//!   scanned.
+//! - Asserts the four keys named above, not the keys of `Channels`,
+//!   `ChannelUse`, `RemoteServiceMain`, `RemoteServiceShared`, `Proxies` or
+//!   `ExtensionPoints`.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -51,6 +52,12 @@ const IService = createDecorator('service');
 
 server.registerChannel('channel');
 
+server.getChannel('channelUse');
+
+registerMainProcessRemoteService('mainRemote');
+
+registerSharedProcessRemoteService('sharedRemote');
+
 createProxyIdentifier('proxy');
 
 KeybindingsRegistry.registerKeybindingRule({ id: 'keybinding', primary: 1 });
@@ -69,7 +76,7 @@ MenuRegistry.appendMenuItem(MenuId.X, { command: 'menu', group: 'g' });
 
 	let Kinds = Kinds::Defaults();
 
-	assert_eq!(Kinds.len(), 7, "seven declared fact kinds");
+	assert_eq!(Kinds.len(), 10, "ten declared fact kinds");
 
 	for Kind in &Kinds {
 		assert!(!Kind.Id.is_empty(), "kind id");

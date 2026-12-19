@@ -60,15 +60,15 @@ fn BarrelBecomesALoader() {
 
 	assert!(Text.starts_with(Sequential::Marker));
 
-	assert!(Text.contains("await import('./a.js')"));
+	assert!(Text.contains("const _Imports = [\"./a.js\",\"./b.js\"];"));
 
-	assert!(Text.contains("await import('./b.js')"));
+	assert!(Text.contains("await import(_Imports[_i])"));
 
 	assert!(Text.contains(
-		"export { main } from './electron-browser/desktop.main.js';"
+		"export { main } from \"./electron-browser/desktop.main.js\";"
 	));
 
-	assert!(Text.contains("Loading 2 modules sequentially"));
+	assert!(Text.contains("modules sequentially"));
 }
 
 /// A bundled barrel is left `Unchanged`.
@@ -98,9 +98,11 @@ fn BoundImportIsNotASideEffect() {
 
 	match Outcome {
 		Sequential::Outcome::Rewritten(Each) => {
-			assert!(Each.contains("await import('./b.js')"));
+			assert!(Each.contains("const _Imports = [\"./b.js\"];"));
 
-			assert!(!Each.contains("await import('./a.js')"));
+			assert!(Each.contains("await import(_Imports[_i])"));
+
+			assert!(!Each.contains("\"./a.js\""));
 		},
 
 		Other => {

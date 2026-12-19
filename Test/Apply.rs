@@ -90,9 +90,9 @@ fn OwnedModuleIsRewritten() {
 	assert_eq!(
 		std::fs::read_to_string(&Path).expect("the module is readable"),
 		concat!(
-			"export {\n",
-			"\tTauriMainProcessService as ElectronIPCMainProcessService,\n",
-			"} from \"./TauriMainProcessService.js\";\n",
+			"export { TauriMainProcessService as \
+			 ElectronIPCMainProcessService } ",
+			"from \"./TauriMainProcessService.js\";\n",
 		)
 	);
 }

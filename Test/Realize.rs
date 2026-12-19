@@ -96,9 +96,9 @@ fn SubstitutedModuleBecomesAReExport() {
 		),
 		Realize::Outcome::Realized(
 			concat!(
-				"export {\n",
-				"\tTauriMainProcessService as ElectronIPCMainProcessService,\n",
-				"} from \"./TauriMainProcessService.js\";\n",
+				"export { TauriMainProcessService as \
+				 ElectronIPCMainProcessService } ",
+				"from \"./TauriMainProcessService.js\";\n",
 			)
 			.to_string()
 		)
@@ -180,7 +180,7 @@ fn DesktopMainBarrelBecomesALoader() {
 		"import './a.js';\nimport './b.js';\n",
 	) {
 		Realize::Outcome::Realized(Each) => {
-			assert!(Each.contains("await import('./a.js')"));
+			assert!(Each.contains("await import(_Imports[_i])"));
 
 			assert!(Each.contains(Rest::Sequential::Marker));
 		},
