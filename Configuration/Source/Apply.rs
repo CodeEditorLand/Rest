@@ -1,31 +1,38 @@
 //! # Apply: one root, every substitution that owns a module in it
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Walks a root, asks `Substitute::Select` which contract owns each module,
-//! materialises the winner and writes it only when the bytes differ. The
-//! answer is a report: what was written, what was already correct, and every
-//! contract that could not be realised.
+//! - `Fn(&Path, &[Substitute::Type::Substitution]) -> Report`: applies every
+//!   moved family under `Root` with `Bundled = false` and no product policy.
+//! - `Policy<'a>`: the product policy one run holds constant across every
+//!   module (`Contracts`, `Bundled`, `Disable`, `Configure`, `Defines`,
+//!   `Sequential`, `Services`).
+//! - `Policy::Empty() -> Self`: the additive set only, no contracts.
+//! - `Configured(&Path, &Policy) -> Report`: walks `Root`, selects source
+//!   modules (`.js`, `.mjs`, `.cjs`, `.ts`, `.tsx`, `.jsx`), realises each
+//!   through `Realize::Fn` in parallel, and writes a module only when its bytes
+//!   differ.
+//! - `MUST` leave a module no contract owns (`NotOwned`) unwritten, and `MUST`
+//!   NOT rewrite a module whose materialised text equals its current bytes.
+//! - `MUST` record a selected contract that matched no module in
+//!   `Report.Refused` rather than reporting a quiet zero.
+//! - `Fold(&Path, &[Define::Rule]) -> Report`: applies the fold rules to every
+//!   `.js` module under `Root`; returns an empty report when `Defines` is
+//!   empty.
+//! - `Defines(&Path) -> Report`: resolves the store's fold rules for the active
+//!   variant and folds every module under `Root`.
+//! - Refuses a walk, read, write or define error, an ambiguous contract set,
+//!   and a contract that cannot materialise, with the reason in
+//!   `Report.Refused` (mechanism: `Realize::Outcome` match and `Result` errors
+//!   recorded as `Refusal`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The retired runner read every file and asked every plugin's matcher about
-//! it, then wrote the file back inside a `try` whose failure was skipped. A
-//! mandatory patch that never applied was indistinguishable from one that was
-//! unnecessary. Here selection precedes reading, a refusal is a record rather
-//! than a swallowed error, and an unchanged module is not rewritten.
-//!
-//! ## What it refuses
-//!
-//! - A file with no owning contract: read to be classified, never written.
-//! - Two contracts for one module: reported as ambiguous, and the file is left
-//!   alone.
-//! - A contract that cannot materialise: reported with its reason.
-//! - A write that would change nothing: counted, not performed.
-//!
-//! Implementation detail: the walk is synchronous and depth-first. It is the
-//! reference behaviour; a parallel realisation must produce the same report
-//! for the same root and contracts.
+//! - It does not run the full product policy through `Fn`; `Fn` is the
+//!   unbundled, contract-only path.
+//! - The walk is depth-first and sequential; realisation is parallel but folded
+//!   in walk order, so the report order is deterministic.
+//! - `Fold` skips non-`.js` files and does not parse them.
 
 use std::path::{Path, PathBuf};
 
@@ -79,9 +86,8 @@ pub fn Fn(Root:&Path, Contracts:&[Type::Substitution]) -> Report {
 
 /// The product policy one apply run holds constant across every module.
 ///
-/// The seven arguments `Configured` used to take were a positional list a
-/// caller could reorder silently; as one value the policy is named at the call
-/// site and a new axis is one field here, not one more parameter everywhere.
+/// The named fields keep the axes from being reordered at a call site and make
+/// a new axis one field rather than one more positional parameter.
 pub struct Policy<'a> {
 	/// The substitution contracts this product selected.
 	pub Contracts:&'a [Type::Substitution],
@@ -186,13 +192,18 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 		Paths.push(Entry.path().to_path_buf());
 	}
 
+	/// One file's contribution to the parallel report.
 	struct File_Result {
+		/// The identity of the contract that matched this module, if one did.
 		Matched:Option<String>,
 
+		/// The path written, when the module changed.
 		Written:Option<PathBuf>,
 
+		/// Whether the module already held the materialised text.
 		Unchanged:bool,
 
+		/// The refusal for this module, if realisation failed.
 		Refused:Option<Refusal>,
 	}
 

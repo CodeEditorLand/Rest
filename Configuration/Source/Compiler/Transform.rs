@@ -1,29 +1,24 @@
 //! # Compiler::Transform: TypeScript AST to JavaScript AST
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one transform pass: semantic analysis, then OXC's transformer with
-//! the TypeScript, JSX, environment and class-field options the compiler
-//! asked for.
+//! - `Fn(<Inputs>) -> Result<(), Vec<String>>`: builds semantics with enum
+//!   evaluation, then transforms the program in place with OXC using the
+//!   configured JSX, class-field, decorator and module options.
+//! - Refuses a transform without semantics: `build_with_scoping` needs the
+//!   symbol table (mechanism: `SemanticBuilder` then `build_with_scoping`).
+//! - Refuses an unknown target: `EnvOptions::from_target` failure returns `Err`
+//!   (mechanism: `Take_Ok`/`Result`).
+//! - Refuses `Amd` and `Umd`: OXC cannot emit them, so the match returns `Err`
+//!   (mechanism: `match Config.ModuleFormat`).
+//! - `MUST` return semantic and transform diagnostics as strings, never discard
+//!   them (mechanism: `Result<(), Vec<String>>`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! OXC 0.133 needs a `Scoping` built from the program before the
-//! transformer can rewrite it, and the transformer borrows the same
-//! allocator as the parser. Both facts are stated once, here, instead of in
-//! every caller.
-//!
-//! ## What it refuses
-//!
-//! - A transform without semantics: `build_with_scoping` needs the symbol
-//!   table, so the semantic build is not optional.
-//! - A silently dropped error: semantic and transform errors are returned as
-//!   strings, never logged and discarded.
-//! - A second transform: one pass per revision, which is what the pipeline
-//!   calls.
-//!
-//! Implementation detail: the option assembly below is the OXC 0.133 shape
-//! of `TransformOptions`; it exists only inside `Fn`.
+//! - `_SourceType` is accepted for the pipeline signature and unused.
+//! - The semantic pass enables enum evaluation; without it the transformer
+//!   panics on an enum.
 
 use std::path::Path;
 
@@ -46,6 +41,11 @@ use oxc_transformer::{
 use crate::Configuration;
 
 /// Transform a parsed program in place.
+///
+/// # Errors
+///
+/// Returns the semantic, target, module-format or transform diagnostics as
+/// strings when the pass cannot proceed.
 pub fn Fn<'a>(
 	Allocator:&'a Allocator,
 
@@ -105,8 +105,8 @@ pub fn Fn<'a>(
 		},
 	};
 
-	// `use_define_for_class_fields` false means loose mode, which OXC
-	// spells as `set_public_class_fields = true`.
+	// `UseDefineForClassFields: false` means loose mode, which OXC spells as
+	// `set_public_class_fields = true`.
 	let mut Assumptions = CompilerAssumptions::default();
 
 	Assumptions.set_public_class_fields = !Config.UseDefineForClassFields;

@@ -1,23 +1,18 @@
 //! # Build: the walk's per-entry build
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The operation the walk calls once per entry. Today it is a placeholder:
-//! it records no compilation and returns an empty result map.
+//! - `Fn(&str) -> Result<BBTreeMap<u64, (String, String)>, Box<dyn Error>>`:
+//!   the operation the walk calls once per entry; returns an empty result map.
+//! - `MUST NOT` report an entry as compiled: the map is empty until per-entry
+//!   compilation is wired to `Compiler::Struct::Compile` (mechanism: the
+//!   returned empty `BBTreeMap`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The default path (no verb) is a tree walk, and the walk needs one
-//! operation to call. Keeping the placeholder named means the two builders
-//! have one call site each and the real per-entry compilation can replace
-//! this body without moving either of them.
-//!
-//! ## What it refuses
-//!
-//! - A silent claim: it returns an empty map, and `CLI::Summary` prints what it
-//!   received, so nothing is reported as compiled that was not.
-//! - A second build path: the `compile` verb goes through `Compiler::Run::Fn`,
-//!   which is the OXC pipeline.
+//! - It performs no compilation and ignores its `Entry` argument.
+//! - The `compile` verb does not use this path; it goes through
+//!   `Compiler::Run::Fn`.
 
 use bbtree::BBTreeMap;
 

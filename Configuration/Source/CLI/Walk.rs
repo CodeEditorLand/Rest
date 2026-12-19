@@ -1,28 +1,28 @@
-//! # CLI::Walk: every file below the root
+//! # CLI::Walk: every path below the root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one directory walk: every file below the root, minus the paths whose
-//! text carries an excluded fragment, each split into its components.
+//! - `Fn(&Options::Struct) -> Vec<Vec<String>>`: walks `Root` recursively
+//!   following links, skips unreadable entries and paths containing any
+//!   non-empty `Exclude` fragment, and splits each remaining path on
+//!   `Separator` into owned components.
+//! - Refuses an unreadable entry: a walk error is skipped rather than aborting
+//!   the walk (mechanism: `Each.ok()?`).
+//! - Refuses an excluded path: a fragment is a plain substring test on the
+//!   displayed path (mechanism: `Path.contains(Exclude)`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Two builders read the same list, so the list is produced once and handed
-//! to them. The exclusion is a plain substring test, which is what the
-//! `--Exclude` help has always promised.
-//!
-//! ## What it refuses
-//!
-//! - An error on one unreadable directory: a walk that stops at the first
-//!   permission failure builds nothing, so an entry that cannot be read is
-//!   skipped instead.
-//! - A second traversal: the result is the walk's only output.
+//! - It yields directory entries as well as files; it does not filter by
+//!   `Pattern`.
+//! - It follows symlinks and does not canonicalize paths.
 
 use walkdir::WalkDir;
 
 use crate::CLI::Options;
 
-/// Every file below the root whose path carries no excluded fragment.
+/// Every path below the root whose displayed path carries no excluded
+/// fragment, split into its components.
 pub fn Fn(Options:&Options::Struct) -> Vec<Vec<String>> {
 	WalkDir::new(&Options.Root)
 		.follow_links(true)

@@ -1,69 +1,56 @@
 //! # Artifact::Server: the tree the node server serves
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The placements that turn the compiler's output into a runnable VS Code
-//! server: the built-in extensions beside the code tree, the product and
-//! package descriptors at the app root, and the entry that sets
-//! `globalThis._VSCODE_FILE_ROOT` before anything loads. `Candidate` declares
-//! them; this file realises them and decides the verdict.
+//! - `Fn(&Layout::Struct) -> Result<()>`: realises the declared server
+//!   placements in order, prints each outcome, and returns an error when any
+//!   candidate did not realise.
+//! - `Candidate::Fn(&Layout::Struct) -> Vec<Candidate>`: the declared
+//!   placements - built-in extensions, `product.json`, `package.json`,
+//!   `resources/server`, the codicon font, `xterm` under `node_modules.asar/`,
+//!   and `serve.js` - with `serve.js` filtered out when the product does not
+//!   serve.
+//! - `MUST` derive every destination from the one `Layout`.
+//! - Refuses a candidate reported as missing, conflicting or refused
+//!   (mechanism: `anyhow::Result` and `anyhow::bail!`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The same four placements used to be a JSON file parsed by `Artifact::Place`,
-//! which meant the build wrote a document so a build tool could read it back:
-//! a serialisation round trip for a list that never leaves this crate. A
-//! mutation is the house form - the declaration and the realisation sit
-//! together, the paths are checked by the compiler, and a reader does not have
-//! to hold two files in their head to know what the tree contains.
+//! - Built-in extension sources are copied as-is; their `src/` TypeScript is
+//!   not compiled into `dist/`, so language features that need a build do not
+//!   activate.
+//! - Placement is not transactional: candidates before the failure stay on
+//!   disk.
 //!
-//! The layout is upstream's `resources/app`: `out/` holds the code, so
-//! `_VSCODE_FILE_ROOT` is `<root>/out`; `extensions/`, `product.json` and
-//! `package.json` sit beside it, which is where the server's
-//! `/oss-dev/static/out/` mount and its `../extensions` scan both look.
-//!
-//! ## What it refuses
-//!
-//! - A silent skip: any candidate that does not realise fails the run, so a
-//!   build cannot finish with a half-placed tree.
-//! - A second layout: every destination is derived in `Candidate` from the one
-//!   `Layout`.
-//!
-//! ## Schema index
-//!
-//! `Server` declares the operation and its one child, `Candidate`.
+//! Schema index: `Server` declares the operation and its one child,
+//! `Candidate`.
 
 pub mod Candidate {
 	//! # Artifact::Server::Candidate: the placements the server tree needs
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! The declared candidate list: the built-in extensions, the product and
-	//! package descriptors, the server's own resources, the codicon font, the
-	//! xterm package under `node_modules.asar/`, and the `serve.js` entry that
-	//! sets `globalThis._VSCODE_FILE_ROOT`.
+	//! - `Excluded() -> Vec<String>`: reads the `BuiltIn` family's patterns,
+	//!   stripping a leading `/extensions/`.
+	//! - `Mirror(&Layout::Struct, &str, bool, Vec<String>) -> Candidate`:
+	//!   builds a placement whose destination mirrors its source under the
+	//!   target tree, with `Force` fixed at true.
+	//! - `Fn(&Layout::Struct) -> Vec<Candidate>`: the declared placements, in
+	//!   order.
+	//! - `MUST` derive every destination from the one `Layout` and read the
+	//!   `BuiltIn` exclusion family rather than a local copy.
+	//! - Refuses a differently-named destination: `Mirror` takes one relative
+	//!   path and derives both sides (mechanism: constructor shape).
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! Every source is tracked source in the dependency - the authority
-	//! upstream itself reads - so none of this depends on the dependency having
-	//! been built first, and none of it reads a sibling Element. The list is
-	//! data: the realisation loop lives in `Artifact::Server`, and a placement
-	//! is a value that can be read without running it.
-	//!
-	//! ## What it refuses
-	//!
-	//! - A second layout: every destination is derived from the one `Layout`.
-	//! - A placement whose destination mirrors a differently-named source:
-	//!   `Mirror` names the relative path once and derives both sides.
-	//! - A list that disagrees with the `BuiltIn` exclusion family: `Excluded`
-	//!   reads the family, never its own copy.
+	//! - It locates the codicon font and xterm package by checking candidate
+	//!   paths on disk; when neither exists it falls back to the first path
+	//!   rather than reporting an error.
 
 	use crate::{Artifact::Candidate, Layout};
 
 	/// Extensions this product does not ship, read from the `BuiltIn` family.
-	/// The placement used to carry its own list; the two disagreed in both
-	/// directions.
 	pub fn Excluded() -> Vec<String> {
 		crate::Exclude::Family::Fn()
 			.into_iter()

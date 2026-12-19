@@ -1,22 +1,17 @@
 //! # CLI::Dispatch::Reach: the `reach` verb
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reports how much of the pinned tree the product's declared entries reach:
-//! the entry set comes from the `Product` flavour, and the walk is
-//! `Reach::Fn`.
+//! - `Fn() -> anyhow::Result<()>`: reports how much of the pinned tree the
+//!   product's declared entries reach through `Reach::Fn` with
+//!   `Layout::Default::Fn()`.
+//! - `MUST` refuse a product with no declared entry set by printing a refusal
+//!   naming the product and returning `Ok` (mechanism: `match` on `Entries`).
+//! - Refuses a reach error (mechanism: `anyhow::Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A flavour that declares no entry set is a real state (declared, not
-//! implemented) and must be refused by name rather than walked as an empty
-//! set. Keeping the verb in its own module means the dispatcher stays a
-//! branch over names, not a home for each verb's body.
-//!
-//! ## What it refuses
-//!
-//! - An undeclared entry set walked as empty: it prints the refusal naming the
-//!   flavour.
+//! - It reports the declared entry set only; it does not compile the tree.
 
 /// Run `reach`: the declared entry set of the current product.
 pub fn Fn() -> anyhow::Result<()> {

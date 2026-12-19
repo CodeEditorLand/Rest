@@ -1,19 +1,18 @@
 //! # Rest::Assembly: the Rest Element's Composite assembly
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Composite::Assembly` for Rest: the materials it implements and the
-//! provider keys it requires and provides.
+//! - `Connective::Element_Assembly!`: declares Rest's materials, requires
+//!   `filesystem` and provides `transform`.
+//! - `MUST` keep every material's Operation inside its Division and every
+//!   material name unique.
+//! - Refuses an unnamed material, a duplicate key, or an operation outside its
+//!   division (mechanism: `Connective::Element_Assembly!` macro).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every Element is an assembly over Materials. Naming them here lets the
-//! backplane fold Rest into the same graph as every other Element.
-//!
-//! ## What it refuses
-//!
-//! - A material whose Operation is outside its Division.
-//! - An assembly with an unnamed material or a duplicate key.
+//! - It declares the assembly only; it does not implement the materials'
+//!   operations.
 
 Connective::Element_Assembly! {
 	Name: "Rest",

@@ -1,38 +1,25 @@
 //! # Classify::ModuleFormat: the module system a source actually uses
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads a parsed program and answers whether it is an ECMAScript module or a
-//! CommonJS module - from the syntax the file contains, not from its extension
-//! and not from a flag.
+//! - `Fn(&Program) -> ModuleFormat::Enum`: returns `EsModule` when the
+//!   top-level statement list contains an import or export declaration,
+//!   otherwise `CommonJS`.
+//! - `MUST` decide from syntax only; `.js` names both systems.
+//! - Refuses a dynamic import as a marker: `import()` is not a top-level
+//!   declaration and leaves the result `CommonJS` (mechanism: statement match).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The format was declared, never detected. `--Module` parses into
-//! `Configuration::ModuleFormat::Enum`, and one declaration reaches the
-//! transformer's `EnvOptions::module` for every file in the tree.
-//! VS Code's tree is ECMAScript modules: its `.js` files say `import` and
-//! `export`. A default that says otherwise is a claim about the source made
-//! before the source is read.
-//!
-//! Detection is cheap here because the file is already parsed: the module
-//! syntax is in the top-level statement list, and asking it cannot disagree
-//! with what the generator is about to emit.
-//!
-//! ## What it refuses
-//!
-//! - A guess from the extension: `.js` names both systems. Only the syntax
-//!   decides.
-//! - A dynamic import as a marker: `import()` is legal in a script, so a file
-//!   whose only import is dynamic is CommonJS.
-//! - The declared formats: `Amd`, `Umd` and `None` are instructions a caller
-//!   can give, never answers this reads from a program.
+//! - It never returns `Amd`, `Umd` or `None`; those are caller instructions.
+//! - It does not inspect the file extension or `require`/`module.exports`.
 
 use oxc_ast::ast::{Program, Statement};
 
 use crate::Configuration::ModuleFormat;
 
-/// The module system the program's own syntax names.
+/// The module system the program's own syntax names: `EsModule` for any
+/// top-level import or export declaration, `CommonJS` otherwise.
 pub fn Fn(Program:&Program<'_>) -> ModuleFormat::Enum {
 	for Each in &Program.body {
 		match Each {

@@ -1,21 +1,15 @@
 //! # CLI::Dispatch::Store: where the store is, read the one way
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The store path every verb reads: `LAND_STORE` when set, `../../Target/
-//! Knowledge.redb` otherwise.
+//! - `Path() -> String`: returns `LAND_STORE` when set, otherwise
+//!   `../../Target/Knowledge.redb`.
+//! - `MUST` use one default for every verb (mechanism: single function).
+//! - Refuses a second default: the fallback is stated once.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Three verbs (`facts`, `model`, `server`) each carried their own copy of the
-//! same default, one of them through the `R!`/`Or` macro and two through
-//! `unwrap_or_else`. One function means a change to the default reaches all
-//! three, and a verb cannot silently open a different store than its siblings.
-//!
-//! ## What it refuses
-//!
-//! - A second default: the fallback is stated once.
-//! - An empty override: `LAND_STORE=""` is a value, not an absence.
+//! - An empty `LAND_STORE` is returned as the path; the path is not validated.
 
 /// The store path the verbs open.
 pub fn Path() -> String {

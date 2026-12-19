@@ -1,22 +1,19 @@
 //! # CLI::Dispatch::Watch: the `watch` verb
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Recompile one changed file whenever it is written: the input directory is
-//! the watched root, and the compiler options are the same value `compile`
-//! reads.
+//! - `Fn(&ArgMatches) -> anyhow::Result<()>`: builds
+//!   `Configuration::Compile::Struct` with `Options::Fn` and the input root,
+//!   then runs `Compiler::Watch::Fn`.
+//! - `MUST` panic with a named message when `Input` or `Output` is missing
+//!   (mechanism: `expect`).
+//! - Refuses an exclusion selection: `Exclude` is always empty because a
+//!   watched rebuild rebuilds the changed file, not a selected set (mechanism:
+//!   fixed field value).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A watched rebuild must produce what the build it follows would produce, so
-//! both verbs build their options through `Dispatch::Options::Fn`. The verb
-//! owns only the mapping from the parsed surface to the watch request.
-//!
-//! ## What it refuses
-//!
-//! - An exclusion flag: a watched rebuild rebuilds the file that changed, not a
-//!   selected set, so the flag is not on this verb's surface.
-//! - A second option constructor: `Dispatch::Options::Fn` is the one.
+//! - The watched root is the `Input` directory; the verb passes no `Pattern`.
 
 use std::path::PathBuf;
 
@@ -26,6 +23,10 @@ use crate::{Compiler, Configuration};
 use super::Options;
 
 /// Run `watch`: rebuild the changed file on every write under the input root.
+///
+/// # Panics
+///
+/// Panics when `Input` or `Output` is absent from the parsed arguments.
 pub async fn Fn(Watch:&ArgMatches) -> anyhow::Result<()> {
 	let Input =
 		Watch.get_one::<String>("Input").expect("Cannot get Input.").to_owned();

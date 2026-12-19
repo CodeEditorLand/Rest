@@ -1,28 +1,28 @@
 //! # Bundle::Esbuild: the explicitly selected fallback
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A wrapper that finds an esbuild binary and runs it with the bundler's
-//! options: entries, output directory, format, target, source maps,
-//! minification, tree shaking, watch and externals.
+//! - `Struct`: a wrapper around the esbuild command line, with an optional
+//!   explicit binary path.
+//! - `Struct::Fn() -> Self`: a wrapper with no explicit binary.
+//! - `Struct::With(self, impl Into<String>) -> Self`: names the esbuild binary
+//!   explicitly.
+//! - `Struct::Available(&self) -> bool`: whether `Find` locates a binary.
+//! - `Struct::Build(&self, &Configuration::Bundle::Struct) ->
+//!   anyhow::Result<Outcome::Struct>`: assembles the esbuild arguments
+//!   (entries, `--outdir`, format, target, source maps, minification, tree
+//!   shaking, watch, externals, `--platform=browser`), runs esbuild, and
+//!   returns the outcome.
+//! - Refuses a missing esbuild with an error naming the install command, and a
+//!   non-zero esbuild exit with its stderr (mechanism: `anyhow::Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Some bundles need a resolution engine Rest does not have yet. The
-//! fallback exists so that case is a named mode with a visible dependency,
-//! not a quiet second pipeline. Rest's default remains OXC.
-//!
-//! ## What it refuses
-//!
-//! - A silent absence: a missing esbuild is an error naming the install
-//!   command, never an empty bundle.
-//! - An install: provisioning a binary is `SideCar`'s job; this wrapper only
-//!   finds one.
-//! - A hidden command line: the arguments are assembled in `Build` and passed
-//!   as one vector.
-//!
-//! Implementation detail: `Find` locates the binary and is used by
-//! `Available` and `Build` alone.
+//! - It finds a binary but never installs one; provisioning is `SideCar`'s job.
+//! - `Find` checks an explicit path, four `node_modules` locations, then
+//!   `esbuild --version` on `PATH`.
+//! - The returned `Hash` is empty and the reported map path is derived from
+//!   `OutputDir`, not from esbuild's actual output.
 
 use std::{path::Path, process::Command};
 

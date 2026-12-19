@@ -1,21 +1,17 @@
 //! # Artifact::Realise: one candidate, file or tree, realised
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Turns one candidate into an `Outcome`: a recursive candidate through
-//! `Copy::Tree`, a single-file candidate through `Copy::One`, mapping the
-//! copy `Step` onto the public outcome.
+//! - `Fn(&Candidate) -> Outcome`: turns one candidate into an `Outcome` -
+//!   recursive candidates through `Copy::Tree`, single-file candidates through
+//!   `Copy::One` - mapping the copy `Step` onto `Outcome`.
+//! - Refuses a copy conflict or refusal by carrying it as `Outcome::Conflict`
+//!   or `Outcome::Refused` with the candidate (mechanism: `Copy::Step` match).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Artifact::Fn` picks the first candidate whose source exists; this is the
-//! step that realises it, separate from the choice and from the copy so each
-//! is readable on its own.
-//!
-//! ## What it refuses
-//!
-//! - A copy conflict or refusal: carried as `Conflict` / `Refused` with the
-//!   candidate it belongs to.
+//! - It does not choose among candidates or check that the source exists;
+//!   `Artifact::Fn` owns selection and `Copy` owns the filesystem checks.
 
 use super::{Candidate, Copy, Outcome};
 

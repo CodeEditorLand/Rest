@@ -1,20 +1,17 @@
 //! # CLI::Dispatch::Server::Model: the projection a server build refreshes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Re-emits Rest's own `Model/*.md` projections after the facts pass, so the
-//! git view matches the tables the build just wrote.
+//! - `Fn(Store: &str)`: re-emits Rest's `Model/*.md` projections through
+//!   `Model::Emit` with `CARGO_MANIFEST_DIR` and `LAND_REVISION` (default
+//!   `working-tree`), printing each projected path.
+//! - `MUST NOT` fail the build on a projection error: the failure is printed as
+//!   `not projected: {why}` and the function returns (mechanism: `Result`
+//!   match).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A facts pass without its projection leaves the store's human view stale.
-//! The projection is its own step so the verb's order is readable as three
-//! calls: publish, facts, model.
-//!
-//! ## What it refuses
-//!
-//! - A projection failure that fails the build: the tree and the facts exist
-//!   either way; a stale projection is reported (`not projected: ...`).
+//! - It does not create the store or verify that the projections are fresh.
 
 /// Re-emit the Element's projections from the store.
 pub fn Fn(Store:&str) {

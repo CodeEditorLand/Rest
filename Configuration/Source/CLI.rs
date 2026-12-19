@@ -1,24 +1,19 @@
 //! # CLI: the command surface, the walk and the dispatch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One clap surface, one dispatcher, and the walk the default path runs:
-//! the options a person passes, the entries the walk finds, and the two
-//! orders those entries are built in.
+//! - Declares the command surface (`Command`), the dispatcher (`Dispatch`), and
+//!   the walk the default path runs (`Entry`, `Options`, `Parallel`,
+//!   `Sequential`, `Summary`, `Walk`).
+//! - `MUST` state every external long flag explicitly; `--input`, `--output`,
+//!   `--target` and `--module` are a contract with `run_tests.sh`.
+//! - `MUST NOT` re-export a child: a caller names the leaf (`CLI::Walk::Fn`)
+//!   (mechanism: `pub mod` declarations only).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A verb cannot exist in the parser and be missing from the dispatcher
-//! when both live here. The long-flag spellings are the ones `run_tests.sh`
-//! already passes, so the surface stays compatible while the identifiers
-//! behind it are PascalCase.
-//!
-//! ## What it refuses
-//!
-//! - A second dispatcher beside `Dispatch`.
-//! - A re-export: a caller names the leaf (`CLI::Walk::Fn`).
-//! - A derived flag spelling: every long flag is stated explicitly, because
-//!   `--input`, `--output`, `--target` and `--module` are external names.
+//! - Nothing at this level: declaration file; `Command` owns the clap surface,
+//!   `Dispatch` owns the verb branch and the walk modules own the default path.
 //!
 //! Schema index: `CLI` declares the command surface and its dispatch.
 

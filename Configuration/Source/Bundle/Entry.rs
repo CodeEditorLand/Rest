@@ -1,21 +1,20 @@
 //! # Bundle::Entry: one file in a bundle
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A source path, the module name it exports under, and whether it is an
-//! entry point.
+//! - `Struct`: one bundle file (`Source`, `ModuleName`, `IsEntry`).
+//! - `Struct::Fn(impl Into<String>) -> Self`: a dependency, with `IsEntry =
+//!   false`.
+//! - `Struct::Root(impl Into<String>) -> Self`: an entry point, with `IsEntry =
+//!   true`.
+//! - `Struct::With(self, impl Into<String>) -> Self`: sets `ModuleName`.
+//! - `MUST` keep `IsEntry` the single spelling of "entry": `Root` is the only
+//!   constructor that sets it (mechanism: constructor pair).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The builder needs to tell an entry point from a dependency it merely
-//! read. Naming the three facts here means `Add` takes one value instead of
-//! three arguments and the distinction cannot be lost in a `bool`.
-//!
-//! ## What it refuses
-//!
-//! - A missing source: `Source` is mandatory and owned.
-//! - A second spelling of "entry": `IsEntry` is the one flag, and `Root` is the
-//!   only constructor that sets it.
+//! - It does not check that `Source` exists on disk; the builder skips a
+//!   missing entry when building.
 
 /// One file in a bundle.
 #[derive(Debug, Clone)]

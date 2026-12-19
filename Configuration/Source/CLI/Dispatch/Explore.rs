@@ -1,20 +1,17 @@
 //! # CLI::Dispatch::Explore: the `explore` verb
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Runs the generative exploration over the pinned source tree
-//! (`Reach::Explore::Fn`) for the current product's declared entry set.
+//! - `Fn() -> anyhow::Result<()>`: runs the generative exploration of the
+//!   pinned source (`Reach::Explore::Fn`) for the current product's declared
+//!   entry set.
+//! - `MUST` refuse a product with no declared entry set by printing a refusal
+//!   naming the product and returning `Ok` (mechanism: `match` on `Entries`).
+//! - Refuses an exploration error (mechanism: `anyhow::Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `reach` measures the compiled tree; `explore` measures the source tree
-//! (contexts, typed holes open/closed, entry reach, source SCCs, the stepwise
-//! generative sequence). Keeping the verb in its own module leaves the
-//! dispatcher a branch over names.
-//!
-//! ## What it refuses
-//!
-//! - An undeclared entry set: refused by name, like `reach`.
+//! - It measures the source tree, not the compiled tree (`reach` does that).
 
 /// Run `explore`: the generative exploration of the pinned source.
 pub fn Fn() -> anyhow::Result<()> {

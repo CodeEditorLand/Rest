@@ -1,58 +1,46 @@
 //! # CLI::Command: the one clap parse
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Parses the process arguments exactly once, against the surface
-//! `CLI::Command::Surface::Fn` builds.
+//! - `Fn() -> ArgMatches`: parses the process arguments once against
+//!   `Surface::Fn`'s command surface and returns the matches without acting on
+//!   them.
+//! - `MUST NOT` parse the process arguments anywhere else; the dispatcher
+//!   receives the matches (mechanism: single `Fn` returning `ArgMatches`).
+//! - Refuses an invalid invocation through clap's error exit (mechanism: clap's
+//!   `get_matches`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Parsing happens once, here, so the dispatcher cannot re-parse the process
-//! arguments and two readers cannot disagree about what was asked.
-//!
-//! ## What it refuses
-//!
-//! - A second parse: `Fn` returns the matches, it never acts on them.
-//! - A default subcommand: the absence of a verb is the walk, and that branch
-//!   is explicit in `CLI::Dispatch::Match`.
+//! - It does not select a default subcommand: the absence of a verb is the
+//!   walk, decided in `CLI::Dispatch::Match`.
 
 use clap::ArgMatches;
 
 pub mod Surface {
 	//! # CLI::Command::Surface: the clap surface
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! The complete argument surface, before it reads anything: the `compile`
-	//! subcommand with its input, output, target, module, source-map,
-	//! class-field, parallel and exclude flags, the `watch` subcommand with the
-	//! flags a rebuild reads, plus the walk flags the default path reads.
+	//! - `Fn() -> Command`: the complete clap surface - the `compile` and
+	//!   `watch` subcommands with their flags, `land`, `reach`, `explore`,
+	//!   `model`, `facts`, `server` and `artifact`, plus the walk flags
+	//!   (`--Exclude`, `--Parallel`, `--Pattern`, `--Root`).
+	//! - `MUST` write every long flag explicitly, keeping the external
+	//!   spellings (`--input`, `--output`, `--target`, `--module`).
+	//! - `MUST NOT` declare a flag the watched rebuild cannot honour: `watch`
+	//!   carries no `--Parallel` and no `--Exclude`.
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! `CLI::Command::Fn` reads the process arguments, which a probe cannot
-	//! supply. Returning the surface lets a probe parse an argument vector and
-	//! ask whether a verb is named in `--help` and reaches the dispatcher.
-	//!
-	//! ## What it refuses
-	//!
-	//! - `rename_all`: every long flag is written explicitly, because the
-	//!   external spellings (`--input`, `--output`, `--target`, `--module`) are
-	//!   a contract with `run_tests.sh`.
-	//! - A flag the watched rebuild cannot honour: `watch` carries no
-	//!   `--Parallel` and no `--Exclude`, because the loop rebuilds one file at
-	//!   a time and does not filter paths. A flag that does nothing is a lie in
-	//!   `--help`.
+	//! - It builds the command definition only; it reads no arguments.
 
 	use clap::{Arg, ArgAction::SetTrue, Command};
 
 	/// The command surface itself, before it reads any arguments.
 	///
-	/// ## Why it exists
-	///
-	/// `Fn` reads the process arguments, which a probe cannot supply. Returning
-	/// the surface lets a probe parse an argument vector and ask whether a verb
-	/// is named in `--help` and reaches the dispatcher.
+	/// Returning the surface lets a probe parse an argument vector and ask
+	/// whether a verb is named in `--help` and reaches the dispatcher.
 	pub fn Fn() -> Command {
 		Command::new("Rest")
 			.version(env!("CARGO_PKG_VERSION"))

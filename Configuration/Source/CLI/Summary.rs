@@ -1,23 +1,15 @@
 //! # CLI::Summary: what the walk collected
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one line the default path prints after a walk: how many entries
-//! produced a result.
+//! - `Fn(Output: Vec<(String, String)>)`: prints `Processed {n} files` where
+//!   `n` is the number of collected results.
+//! - `MUST` print only the count, never per-entry lines or failure detail.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Both orders end here, so the number is printed once, from the same
-//! place, and a change to the summary cannot make the parallel and
-//! sequential paths disagree.
-//!
-//! ## What it refuses
-//!
-//! - A per-entry line: a large tree would print thousands of lines for one
-//!   build, so the count is the report.
-//! - A claim of compilation: it prints what the builders returned, not what
-//!   they were asked to build.
-//! - A second printer: `Parallel` and `Sequential` both end in this call.
+//! - It reports what the builders returned, not how many files were asked for
+//!   or which failed.
 
 /// Print how many results the walk collected.
 pub fn Fn(Output:Vec<(String, String)>) {

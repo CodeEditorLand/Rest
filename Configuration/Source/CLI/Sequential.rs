@@ -1,24 +1,21 @@
 //! # CLI::Sequential: the walk built in order
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The ordered order: every entry whose last component matches the pattern
-//! is built, one at a time, and the successful results are printed as one
-//! summary.
+//! - `Fn(Entry: Entry::Struct)`: selects entries whose whole last component
+//!   equals `Pattern`, strips the last component, awaits one `Build::Fn` future
+//!   per entry through `join_all`, and passes successful results to
+//!   `Summary::Fn`.
+//! - Refuses an entry that matches only by prefix: the comparison is equality
+//!   on the whole last component (mechanism: `*Last == Entry.Pattern`).
+//! - `MUST` end in `CLI::Summary::Fn` (mechanism: single call site).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A build that shares compiler state must not run two files at once. This
-//! is the default for that reason, and it keeps the output deterministic so
-//! a failure can be reproduced from the printed order.
-//!
-//! ## What it refuses
-//!
-//! - An entry that matches only by prefix: the comparison is on the whole last
-//!   component, never a `starts_with`.
-//! - A hidden failure: a build error is collected and reported, and the
-//!   remaining entries still run.
-//! - A second summary site: every branch ends in `CLI::Summary::Fn`.
+//! - Build failures become `Err(String)` values that are discarded by
+//!   `filter_map(|Each| Each.ok())` and never printed.
+//! - `join_all` polls the build futures concurrently; `Build::Fn` is currently
+//!   a no-op returning an empty map.
 
 use crate::{
 	Build,

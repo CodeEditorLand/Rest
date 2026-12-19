@@ -1,23 +1,25 @@
 //! # Compiler::Watch::Delivery: the watcher's half of the channel
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one thing the notify callback runs: hand an event to the consumer, and
-//! when the consumer is gone, report it once and end the loop.
+//! - `Struct`: the event sender, the stop signal and the lost flag.
+//! - `Struct::Fn(Send, Stop) -> Struct`: creates the delivery half with `Lost`
+//!   false.
+//! - `Deliver(&self, Result: notify::Result<notify::Event>)`: sends one event
+//!   to the consumer; on a send error, reports once through `tracing::error!`
+//!   and notifies `Stop`.
+//! - `Lost(&self) -> bool`: whether a delivery has failed.
+//! - Refuses a discarded send error: a failed send sets `Lost` and notifies
+//!   `Stop` (mechanism: `Result` match).
+//! - Refuses a repeated report: only the first failed send logs (mechanism:
+//!   `Lost.swap(true, SeqCst)`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A callback cannot await and cannot end the loop, so it needs one place that
-//! decides what a failed delivery means. `mpsc::UnboundedSender::send` fails
-//! for exactly one reason - the receiver has been dropped - and that is not
-//! transient: the consumer is gone, so there is nothing left to watch for.
+//! - `Stop` is notified on every failed send, not only the first.
 //!
-//! ## What it refuses
-//!
-//! - A discarded send error: that leaves the watcher running against a channel
-//!   nobody reads, reporting health while every event disappears.
-//! - A repeated report: the first failure reports, later ones are silent, and
-//!   the stop signal fires once.
+//! Because the notify callback cannot await or end the loop; the receiver being
+//! dropped is the only reason an unbounded send fails, so it ends the watcher.
 
 use std::sync::{
 	Arc,
@@ -26,17 +28,8 @@ use std::sync::{
 
 use tokio::sync::{Notify, mpsc};
 
-/// The watcher's half of the event channel: the one thing the notify
-/// callback runs.
-///
-/// ## Why it exists
-///
-/// A callback cannot await and cannot end the loop, so it needs one place
-/// that decides what a failed delivery means. `mpsc::UnboundedSender::send`
-/// fails for exactly one reason - the receiver has been dropped - and that is
-/// not transient: the consumer is gone, so there is nothing left to watch for.
-/// Discarding the error leaves the watcher running against a channel nobody
-/// reads, which reports health while every event disappears.
+/// The watcher's half of the event channel: the one thing the notify callback
+/// runs.
 pub struct Struct {
 	/// The event channel's sending half.
 	Send:mpsc::UnboundedSender<notify::Result<notify::Event>>,

@@ -1,27 +1,25 @@
 //! # Compiler: one file from source text to JavaScript
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The OXC compiler itself: the typed options, the running totals, and the
-//! one method that takes a file's text to its output path through parse,
-//! transform and generate.
+//! - `Struct { Config, Metric }`: the typed options and the shared running
+//!   totals.
+//! - `Struct::Fn(Config) -> Struct`: builds a compiler with zeroed totals.
+//! - `Compile(&self, <FilePath>, <Input>, <Output>) -> Result<String>`: parses,
+//!   transforms, generates and emits one source in a single scope, writes the
+//!   output and map, records `Count`/`Elapsed`/`Waiting`, and returns the lossy
+//!   output path (`anyhow::Result<String>`).
+//! - `MUST NOT` let the AST outlive its allocator: parse, transform and
+//!   generate share one scope (mechanism: `Parse::Compile` owns the
+//!   `Allocator`).
+//! - Refuses a stage failure: parse, transform, codegen or write errors return
+//!   an `anyhow` error naming the stage (mechanism: `Result`/`?`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The three stages share an allocator. Keeping them in one method means
-//! the allocator and the AST it owns are dropped together at the end of one
-//! block, before the next file is parsed, which is the invariant the
-//! original segfault broke. One parse per revision is also the plan's
-//! requirement, and it can only be stated where all three stages meet.
-//!
-//! ## What it refuses
-//!
-//! - A second parse: one call parses, transforms and generates, so the AST is
-//!   never re-parsed and never outlives its allocator.
-//! - A dangling AST: `Parse::Compile` owns the allocator for the whole
-//!   sequence, so there is no lifetime to extend and no `unsafe` in the path.
-//! - A silent stage failure: a parse, transform or codegen error becomes an
-//!   `anyhow` error naming the stage.
+//! - `Metric.Error` is not incremented; failed compiles return before totals
+//!   are updated.
+//! - Lock poisoning panics at `self.Metric.lock().unwrap()`.
 
 use std::{
 	path::Path,
@@ -67,6 +65,15 @@ impl Struct {
 	/// The parse, the transform and the code generation happen in one
 	/// block so the allocator and the AST are dropped together before the
 	/// next file is read.
+	///
+	/// # Errors
+	///
+	/// Returns an error when parsing, transforming, code generation or writing
+	/// the output or map fails.
+	///
+	/// # Panics
+	///
+	/// Panics when the shared metric mutex is poisoned.
 	pub fn Compile(
 		&self,
 

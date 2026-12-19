@@ -1,13 +1,23 @@
 /**
- * usingCtx - the `using` declaration scope.
+ * # Element/Rest/Configuration/Source/Inline/Runtime/usingCtx.ts: the `using` declaration scope.
  *
- * Collects the resources a `using` statement registers and disposes them in
- * reverse order, folding any disposal error into the one already propagating.
+ * ## Contract
+ *
+ * - `_usingCtx() -> UsingScope`: returns a fresh scope whose `u` registers resources and whose `d` disposes them in reverse registration order.
+ * - `u(<Value>)`: ignores `null` and `undefined`; throws `TypeError("Object expected.")` for a non-object, non-function value, and `TypeError("Object not disposable.")` when `[Symbol.dispose]` is not a function.
+ * - `d(<Error>?)`: disposes every registered resource and rethrows `<Error>` or the first disposal failure; a later disposal failure replaces the propagated error with `Error("An error was thrown while disposing.")` whose `cause` is that failure.
+ * - MUST throw `Error("Symbol.dispose is not defined")` when `Symbol.dispose` is absent.
+ *
+ * ## Limits
+ *
+ * - Each scope owns only the resources registered through its own `u`; the registration list is not shared across scopes.
+ * - A disposal failure discards the error it replaced except as the wrapper's `cause`.
  */
 
 /** A resource that knows how to release itself. */
 interface Disposable {
 
+	/** Release the resource. */
 	[Symbol.dispose]?: () => void;
 }
 
@@ -21,6 +31,7 @@ export interface UsingScope {
 	d: (error?: unknown) => void;
 }
 
+/** Create a fresh `using` scope, throwing when `Symbol.dispose` is absent. */
 export default function _usingCtx(): UsingScope {
 
 	const Dispose = typeof Symbol !== "undefined" ? Symbol.dispose : undefined;

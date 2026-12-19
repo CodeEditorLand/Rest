@@ -1,20 +1,15 @@
 //! # CLI::Dispatch::Model: the `model` verb
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A projection refresh: reads the store and writes the Element's `Model/*.md`
-//! files - no tree rebuild.
+//! - `Fn() -> anyhow::Result<()>`: re-emits the Element's `Model/*.md`
+//!   projections from the store at `Store::Path()` with `LAND_REVISION` (or
+//!   `working-tree`) and prints each projected path - no tree rebuild.
+//! - Refuses an emit error by returning it (mechanism: `anyhow::Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The human/git view of the facts is a projection under `Element/Rest/Model`,
-//! digest-pinned and gated against a fresh render. Refreshing it after a facts
-//! pass is one verb so a caller does not have to know the template shape.
-//!
-//! ## What it refuses
-//!
-//! - A projection write reported as a list of paths only when it succeeded: an
-//!   emit error is returned to the caller.
+//! - It writes projections only; it does not refresh the store's facts.
 
 /// Run `model`: re-emit the Element's projections from the store.
 pub fn Fn() -> anyhow::Result<()> {

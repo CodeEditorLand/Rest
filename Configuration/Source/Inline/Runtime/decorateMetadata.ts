@@ -1,8 +1,13 @@
 /**
- * decorateMetadata - the classic TypeScript `__metadata`.
+ * # Element/Rest/Configuration/Source/Inline/Runtime/decorateMetadata.ts: the classic TypeScript `__metadata` helper.
  *
- * A no-op where `Reflect.metadata` is absent, which is what TypeScript emits: a
- * runtime without the reflect-metadata polyfill gets no metadata and no error.
+ * ## Contract
+ *
+ * - `_decorateMetadata(<Key>, <Value>) -> <Decorator> | undefined`: returns `Reflect.metadata(<Key>, <Value>)` when `Reflect.metadata` is a function, and `undefined` otherwise.
+ *
+ * ## Limits
+ *
+ * - A runtime without the reflect-metadata polyfill gets no metadata and no error.
  */
 
 /** The decorator `Reflect.metadata` produces. */
@@ -14,6 +19,7 @@ interface MetadataReflect {
 	metadata?: (key: unknown, value: unknown) => MetadataDecorator;
 }
 
+/** Return `Reflect.metadata(<Key>, <Value>)`, or `undefined` when `Reflect.metadata` is absent. */
 export default function _decorateMetadata(
 	metadataKey: unknown,
 

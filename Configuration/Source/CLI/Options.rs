@@ -1,24 +1,20 @@
 //! # CLI::Options: the walk options the default path reads
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The four answers the walk needs: which path fragments to skip, where to
-//! start, which suffix an entry carries, and whether the entries are built
-//! in parallel, plus the separator a path is split on.
+//! - `Struct`: the walk options: excluded fragments, parallel flag, suffix
+//!   pattern, root directory and path separator.
+//! - `Struct::Fn(&ArgMatches) -> Struct`: reads `Exclude` (comma-separated,
+//!   trimmed, empty fragments dropped), `Parallel`, `Pattern` (default `.ts`)
+//!   and `Root` (default `.`), and takes `Separator` from
+//!   `std::path::MAIN_SEPARATOR`.
+//! - Refuses a space-separated exclude list: the flag is split on commas only
+//!   (mechanism: `split(',')`).
+//! - `MUST` return owned values (mechanism: `String`/`bool`/`char` fields).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The surface is parsed once in `Command::Fn`; this turns the matches into
-//! owned values so the walk never reads clap again and a caller can build
-//! the same options in a test.
-//!
-//! ## What it refuses
-//!
-//! - A second parse of the process arguments.
-//! - A space-separated exclude list: the flag is documented as comma-separated
-//!   and is read that way.
-//! - A borrowed value: every field is owned, so the options outlive the
-//!   matches.
+//! - It reads only the passed `ArgMatches`; it never parses process arguments.
 
 use clap::ArgMatches;
 

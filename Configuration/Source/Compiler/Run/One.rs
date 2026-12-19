@@ -1,27 +1,31 @@
 //! # Compiler::Run::One: compile one file to its destination
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads one source file, maps it to its output path under the output root and
-//! compiles it, returning what failed rather than reporting it.
+//! - `Fn(<Compiler>, <File>, <Root>, <Output>) -> Result<(), <Diagnostic>>`:
+//!   maps `File` under `Output`, replacing its extension with `js`, reads the
+//!   source and compiles it.
+//! - Refuses a watched rebuild that collapses to the directory: a file named as
+//!   its own root keeps its own name under `Output` (mechanism: empty-prefix
+//!   match).
+//! - Refuses a read failure reported as a compile failure: `Read` distinguishes
+//!   the two (mechanism: `Diagnostic::Struct` field).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Both drivers call this, so the sequential path and the concurrent path
-//! cannot disagree about the destination mapping or the skip rules.
-//!
-//! ## What it refuses
-//!
-//! - A watched rebuild that collapses to the directory: a file named as its own
-//!   root keeps its own name under the output directory.
-//! - A read failure reported as a compile failure: `Read` tells the caller
-//!   which stage failed.
+//! - The destination always has its extension replaced by `js`.
+//! - It reports nothing; the caller receives the diagnostic.
 
 use std::path::Path;
 
 use crate::{Compiler, Compiler::Run::Diagnostic};
 
 /// Compile one file, returning what failed rather than reporting it.
+///
+/// # Errors
+///
+/// Returns a diagnostic with `Read: true` when the file cannot be read, or
+/// `Read: false` when compilation fails.
 pub fn Fn(
 	Compiler:&Compiler::Struct,
 

@@ -1,20 +1,16 @@
 //! # CLI::Dispatch::Artifact: the `artifact` verb
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A placement, not a compilation: with `--config` it realises a declared
-//! candidate set from a JSON config; without one it places the server tree.
+//! - `Fn(Option<&String>) -> anyhow::Result<()>`: with a config path, realises
+//!   the declared candidate set through `Artifact::Place::Fn`; without one,
+//!   places the server tree through `Artifact::Server::Fn` with
+//!   `Layout::Default::Fn()`.
+//! - Refuses a placement failure (mechanism: `anyhow::Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The placements are a mutation in this crate, so the build does not
-//! serialise a list only to parse it back - the server tree is the default,
-//! and a config is still honoured for an ad-hoc placement.
-//!
-//! ## What it refuses
-//!
-//! - A second placement list: the server placements are `Artifact::Server`, the
-//!   ad-hoc ones come from the named config file.
+//! - It does not compile anything; it is a placement verb only.
 
 /// Run `artifact`: place the server tree, or the candidate set a config names.
 pub fn Fn(Config:Option<&String>) -> anyhow::Result<()> {

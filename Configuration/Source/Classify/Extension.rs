@@ -1,24 +1,17 @@
 //! # Classify::Extension: the extension a path names
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one place a file path's extension is read. `None` when the path has no
-//! extension or it is not valid UTF-8.
+//! - `Fn(&Path) -> Option<&str>`: returns the path's extension without its dot,
+//!   or `None` when there is none or it is not valid UTF-8.
+//! - `MUST NOT` fold case: extensions are returned as written (mechanism: raw
+//!   `OsStr` extension).
+//! - Refuses a guess: no extension is `None`, never an empty string (mechanism:
+//!   `Option`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The same predicate was written four times: `Classify::SourceType` read the
-//! extension to pick a parser, and three walks in `Reach` and `Server` each
-//! spelled `Entry.path().extension().map_or(true, |Each| Each != "js")` to skip
-//! everything that is not a compiled module. One of them would eventually
-//! disagree about a name the others accept.
-//!
-//! ## What it refuses
-//!
-//! - A guess: a path with no extension is `None`, never the empty string, so a
-//!   caller cannot mistake "no extension" for "extension is empty".
-//! - A case fold: extensions are read as written. Lowercasing here would make
-//!   `FOO.JS` a module on this platform and not on another.
+//! - It does not validate that the extension is a known source extension.
 
 /// The extension the path names, without its dot.
 pub fn Fn(Path:&std::path::Path) -> Option<&str> {

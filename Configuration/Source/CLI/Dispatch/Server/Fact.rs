@@ -1,28 +1,26 @@
 //! # CLI::Dispatch::Server::Fact: the fact tables a server build derives
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One OXC pass over the pinned source, writing every fact table the server
-//! product owns: services, channels, commands, keybindings, state families,
-//! events, conditions, proxies and schemas.
+//! - `Fn(Store: &str)`: scans the layout's source once through
+//!   `Fact::Scan::Fn`, forgets the retired JSON `Services` projection, and
+//!   writes every product fact table through `FactTable::Product`.
+//! - `MUST` print `not written: {why}` on standard error and write nothing when
+//!   the scan fails (mechanism: `Result` match).
+//! - Refuses a kept `Services` artefact: the old projection is forgotten after
+//!   a successful scan so `Poll` does not verify a vanished path (mechanism:
+//!   `Store::Publish::Forget`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The tree and its facts are produced by the same build: a server tree on
-//! disk whose fact tables were not refreshed describes an older source. The
-//! step is separate from publishing and from the model projection so the
-//! verb's order is three calls.
-//!
-//! ## What it refuses
-//!
-//! - A table write that is silently dropped: every write is reported through
-//!   `Record`, which prints `not written: {why}` on failure.
-//! - A vanished artefact kept: the earlier JSON `Services` projection is
-//!   forgotten so `Poll` does not verify a path that no longer exists.
+//! - A failed forget is silent; only a `true` return prints the notice.
+//! - The tables are written by `FactTable::Product`; this file reports no
+//!   per-table outcome itself.
 
 use crate::CLI::Dispatch::FactTable;
 
-/// Scan the pinned source once and write the fact tables.
+/// Scan the layout's source once, forget the retired `Services` projection,
+/// and write the fact tables.
 pub fn Fn(Store:&str) {
 	match crate::Fact::Scan::Fn(&crate::Layout::Default::Fn()) {
 		Ok(Outcome) => {

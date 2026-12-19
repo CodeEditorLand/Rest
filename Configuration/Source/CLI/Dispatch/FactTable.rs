@@ -1,27 +1,22 @@
 //! # CLI::Dispatch::FactTable: which fact tables a scan writes, and where
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The two write sets one `Fact::Scan::Outcome` feeds: `Product` (the nine
-//! tables the server build owns: services, channels, commands, keybindings,
-//! state families, events, conditions, proxies, schemas) and `Mine` (the five
-//! the `facts` verb owns: state families, events, keybindings, extension
-//! points, menus - `mined` is merged separately because it keeps claims).
+//! - `Product(&str, &Fact::Scan::Outcome)`: writes the tables the server
+//!   product owns (services, consumers, channels, commands, keybindings, state
+//!   families, events, conditions, proxies, schemas), then merges S2 shapes,
+//!   surfaces, invocations, sequences and flows by id.
+//! - `Mine(&str, &Fact::Scan::Outcome)`: writes the five mined tables the
+//!   `facts` verb owns (state families, events, keybindings, extension points,
+//!   menus).
+//! - `MUST` report every write through `Record`, which prints `not written:
+//!   {why}` on failure.
+//! - `MUST` dedup merged rows by id.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The `facts` verb and the `server` verb's facts step each carried their own
-//! copy of the `Record::Scoped(..., Write_With(...))` calls for the tables
-//! they share. One owner means a table cannot be written with one spelling in
-//! one verb and a different one in the other, and the per-table report stays
-//! `Record`'s single format.
-//!
-//! ## What it refuses
-//!
-//! - A table write that is silently dropped: every write goes through `Record`,
-//!   which prints `not written: {why}` on failure.
-//! - A coverage figure per call site: the pass's `Scanned`/`Skipped` is read
-//!   once from the outcome.
+//! - It does not merge `mined` claims; `Fact::Fn` owns that merge.
+//! - Read failures on merge inputs fall back to an empty row set (`Default`).
 
 use super::Record;
 

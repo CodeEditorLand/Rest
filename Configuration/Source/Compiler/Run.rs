@@ -1,36 +1,24 @@
 //! # Compiler::Run: one build over a selected root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `compile` verb's work: the walk (`Walk`), the per-file compile
-//! (`One`), the sequential or concurrent driver (`Driver`) and the summary
-//! (`Summary`), in that order. This file owns the order and the verdict.
+//! - `Attempt(<Options>, <Parallel>, <Report>) -> Result<(), Failure::Enum>`:
+//!   walks the roots (`Walk`), compiles every file (`Driver`), prints the
+//!   summary (`Summary`) and returns the verdict.
+//! - `Fn(<Options>, <Parallel>) -> anyhow::Result<()>`: calls `Attempt` with a
+//!   stderr reporter and converts its failure to an `anyhow` error.
+//! - Refuses a build with no root: returns `Failure::Enum::Pipeline`
+//!   (mechanism: `Result`).
+//! - Refuses a failed file as success: any diagnostic makes `Attempt` return
+//!   `Failure::Enum::Diagnostic` and `Fn` return `Err` (mechanism: `Result`).
+//! - `MUST` report concurrent work in file order (mechanism: `Driver` sorts by
+//!   index).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A one-shot build and a watched rebuild must produce the same output path
-//! for the same input, so both call this function; and the phases are separate
-//! modules so a caller can see each one's contract on its own.
-//!
-//! ## What it refuses
-//!
-//! - A declaration file: `.d.ts` files describe types and produce no
-//!   JavaScript, so they are skipped (`Walk`).
-//! - A failed file that stops the build: a read or compile error is reported
-//!   and counted, and the remaining files still run (`Driver`).
-//! - A second summary site: the totals come from the compiler's own `Metric`,
-//!   so a file that failed is counted once (`Summary`).
-//! - A failure that does not say what kind it is: every failure is either a
-//!   `Diagnostic` about one file or the `Pipeline` being unable to run, so a
-//!   caller can tell the answer a user is waiting for from its own malfunction.
-//! - An ignored concurrency request: `Parallel` selects the driver, so a caller
-//!   that asks for concurrency gets it or gets the sequential path by naming
-//!   it.
-//! - An order that depends on timing: concurrent work reports in file order, so
-//!   two runs of the same tree print the same diagnostics in the same sequence.
-//!
-//! Implementation detail: the file list is collected before the loop so the
-//! count can be printed before the work starts.
+//! - A declaration file (`.d.ts`) is skipped by `Walk`.
+//! - `Parallel` caps workers at the machine parallelism or 16, whichever is
+//!   smaller; a single-core machine takes the sequential path.
 
 pub mod Diagnostic;
 
@@ -54,21 +42,14 @@ use crate::{
 /// Compile every matching file below the entry root, handing each failed file
 /// to `Report` as it happens.
 ///
-/// ## Why it exists
+/// # Errors
 ///
-/// The caller decides where a diagnostic goes: the `compile` verb prints it,
-/// the watcher reports it through its own channel. Splitting the walk from the
-/// report means both see the same failure in the same order.
+/// Returns `Failure::Enum::Pipeline` when no compilation root was selected, and
+/// `Failure::Enum::Diagnostic` with every failed file when any file failed.
 ///
-/// ## What it refuses
+/// # Panics
 ///
-/// - A build with no root: nothing can be walked, so that is a `Pipeline`
-///   failure rather than an empty success.
-/// - A first failure that stops the rest: every file is attempted, and all
-///   diagnostics come back together.
-/// - Concurrency that outruns the machine: the worker count is the available
-///   parallelism, capped, so a wide tree cannot open thousands of blocking
-///   threads.
+/// Panics when the compiler's metric mutex is poisoned.
 pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 	Options:Configuration::Compile::Struct,
 
@@ -177,11 +158,9 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 
 /// Compile every matching file below the entry root.
 ///
-/// ## What it refuses
+/// # Errors
 ///
-/// A build that reports failed files as a success: the exit code of a build
-/// verb is the answer to "did this tree compile", and a caller that cannot
-/// trust it will publish artifacts that were never produced.
+/// Returns an error when `Attempt` returns a diagnostic or pipeline failure.
 pub async fn Fn(
 	Options:Configuration::Compile::Struct,
 

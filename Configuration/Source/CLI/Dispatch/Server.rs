@@ -1,32 +1,24 @@
 //! # CLI::Dispatch::Server: the `server` verb
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Compiles the VS Code server tree (`Server::Fn`), then runs the three steps
-//! that make the build usable by the other Elements: `Publish` (the `Tree`
-//! artefact), `Fact` (one OXC pass writing every fact table) and `Model` (the
-//! Element's own projection).
+//! - `Fn() -> anyhow::Result<()>`: compiles the VS Code server tree
+//!   (`Server::Fn`) and, only when that succeeds, runs `Publish` (the `Tree`
+//!   artefact), `Fact` (one OXC pass writing every fact table) and `Model` (the
+//!   Element's projection).
+//! - `MUST NOT` run the three follow-up steps when the compile failed
+//!   (mechanism: `Outcome.is_ok()` match).
+//! - Refuses a compile error by returning it (mechanism: `anyhow::Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The verb is the producer the other Elements poll: a tree on disk without a
-//! published digest leaves `Poll` refusing, and a facts pass without its
-//! projection leaves the store's human view stale. One verb owns the whole
-//! sequence so a caller cannot run half of it; each step is its own module so
-//! the sequence is three calls.
+//! - A publication failure is a warning inside `Publish`, not a failure of this
+//!   verb: the tree exists either way.
+//! - The follow-up steps run for their side effects and their errors do not
+//!   change the returned compile outcome.
 //!
-//! ## What it refuses
-//!
-//! - A publication that fails the build: the tree exists either way, and a
-//!   missing record makes *consumers* refuse rather than proceed - the failure
-//!   is fail-safe, which is why it is a warning and not an error.
-//! - A step run on a failed compile: the three steps run only when `Server::Fn`
-//!   succeeded.
-//!
-//! ## Schema index
-//!
-//! `Server` declares the verb and its three children: `Publish`, `Fact`,
-//! `Model`.
+//! Schema index: `Server` declares the verb and its three children: `Publish`,
+//! `Fact`, `Model`.
 
 pub mod Fact;
 

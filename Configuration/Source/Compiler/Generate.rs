@@ -1,29 +1,22 @@
 //! # Compiler::Generate: a transformed AST to JavaScript text
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one code generation call: OXC's generator with the minify and
-//! comment options, followed by the one rewrite VS Code's class-field form
-//! needs.
+//! - `Struct { Code, Map }`: the generated JavaScript and the optional source
+//!   map JSON.
+//! - `Fn(<Inputs>) -> Result<Struct, String>`: runs OXC codegen with the
+//!   comment and minify options and, when `SourceMap` is set, a source-map path
+//!   derived from `SourceMapName` or the output file name.
+//! - `MUST` emit the generator's own text: no textual class-field rewrite is
+//!   applied (mechanism: direct `Codegen::build`).
+//! - `MUST` map `Comments` to `CommentOptions::default()` or `disabled()`
+//!   explicitly (mechanism: `match Config.Comments`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The generator is the only place that turns an AST back into text, and
-//! the class-field rewrite is a post-pass on that text. Keeping them
-//! together means the output a caller receives is the output a caller
-//! writes, with no second rewriting step to forget.
-//!
-//! ## What it refuses
-//!
-//! - A swallowed error: a generator failure is a string, returned.
-//! - A silent comment policy: `Comments` maps onto OXC's two extremes
-//!   explicitly.
-//! - A second codegen: the pipeline generates once per file.
-//! - A textual rewrite of class fields: the emitted program is what the
-//!   generator produced. `static x = expr` was previously rewritten into
-//!   `static { this.x = expr; }` by a regular expression, which cannot see an
-//!   initializer containing a semicolon (an arrow body, a template, a loop) and
-//!   silently changed evaluation order relative to neighbouring static fields.
+//! - It currently always returns `Ok`; no error branch exists.
+//! - `_Allocator` and `_SourceType` are accepted for the pipeline signature and
+//!   unused.
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Program;
@@ -32,13 +25,8 @@ use oxc_span::SourceType;
 
 use crate::Configuration;
 
-/// What one code generation produced.
-///
-/// ## Why it exists
-///
-/// The map is an output of the same pass that produced the code. Returning
-/// only the text discarded it, so `SourceMap: true` in the typed options
-/// asked for something the pipeline then threw away.
+/// What one code generation produced: the JavaScript text and the optional
+/// source map.
 pub struct Struct {
 	/// The emitted JavaScript.
 	pub Code:String,
@@ -48,6 +36,10 @@ pub struct Struct {
 }
 
 /// Generate JavaScript from a transformed AST.
+///
+/// # Errors
+///
+/// Never returns `Err`; every path returns `Ok`.
 pub fn Fn(
 	_Allocator:&Allocator,
 

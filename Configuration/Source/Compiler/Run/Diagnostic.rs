@@ -1,23 +1,22 @@
 //! # Compiler::Run::Diagnostic: one file that failed to build
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The file, the cause, and whether the failure was a read rather than a
-//! compile - the answer to "what does this source compile to".
+//! - `Struct { File, Cause, Read }`: the file, the cause and whether the
+//!   failure was a read rather than a compile.
+//! - `Display` prints `Failed to read {file}: {cause}` when `Read`, otherwise
+//!   `{file}: {cause}`.
+//! - Refuses a failure without its file: `File` and `Cause` travel together in
+//!   one value (mechanism: struct).
+//! - Refuses a read error passed off as a compile error: `Read` selects the
+//!   message prefix (mechanism: `match self.Read`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A failure without its file: `File` and `Cause` travel together, so a
-//!   diagnostic cannot be reported against no file.
-//! - A read error passed off as a compile error: `Read` distinguishes them.
+//! - It carries no source location or stage detail beyond `Read`.
 
-/// One file that did not build.
-///
-/// ## Why it exists
-///
-/// A failed file is data, not a malfunction: the user asked what their source
-/// compiles to and this is the answer. Carrying the file and the cause in one
-/// value lets a caller report it without re-deriving either.
+/// One file that did not build: the file, its cause, and whether the read
+/// failed.
 #[derive(Clone, Debug)]
 pub struct Struct {
 	/// The file that failed.

@@ -1,24 +1,20 @@
 //! # CLI::Dispatch::Server::Publish: what a server build publishes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! After a successful compile: the `Tree` artefact (the address the build
-//! actually wrote to) is published with its digest.
+//! - `Fn(Store: &str)`: publishes Rest's `Tree` artefact at the layout's own
+//!   `Target`, with the `Product` environment variant (empty = any), and prints
+//!   the element, kind and digest.
+//! - Refuses a phantom artefact: the published path is
+//!   `Layout::Default::Fn().Target`, never a cwd-relative guess (mechanism:
+//!   layout field).
+//! - `MUST NOT` fail the build on a publication error: it prints `not
+//!   published: {why}` and returns (mechanism: `Result` match).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The next Element's `Poll` reads these records; a tree on disk without a
-//! published digest leaves it refusing. Publishing is its own step so the
-//! verb's order (compile -> publish -> facts -> model) is readable as three
-//! calls.
-//!
-//! ## What it refuses
-//!
-//! - A publication that fails the build: the tree exists either way, and a
-//!   missing record makes *consumers* refuse rather than proceed - the failure
-//!   is fail-safe, which is why it is a warning and not an error.
-//! - A phantom artefact: the address published is the layout's own `Target`,
-//!   never a repo-relative guess resolved against the process's cwd.
+//! - A missing publication record leaves consumers to refuse; this step only
+//!   reports it.
 
 /// Publish the `Tree` artefact.
 pub fn Fn(Store:&str) {

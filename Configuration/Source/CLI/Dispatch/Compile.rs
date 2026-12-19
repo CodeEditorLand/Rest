@@ -1,23 +1,22 @@
 //! # CLI::Dispatch::Compile: the `compile` verb
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One build over a selected root: the input, output, exclusion, target,
-//! module, source-map, class-field and parallel flags, handed to
-//! `Compiler::Run::Fn`.
+//! - `Fn(&ArgMatches) -> anyhow::Result<()>`: builds
+//!   `Configuration::Compile::Struct` from the parsed flags - `Input`,
+//!   `Output`, `Parallel`, `Exclude`, and `Options::Fn` - runs
+//!   `Compiler::Run::Fn`, then applies the store's fold rules to the output
+//!   through `Apply::Defines` and prints the folded and refused counts.
+//! - `MUST` panic with a named message when `Input` or `Output` is missing
+//!   (mechanism: `expect`).
+//! - Refuses a compiler error (mechanism: `anyhow::Result`); fold refusals are
+//!   printed, not returned.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The verb's options are the same value `watch` reads (`Dispatch::Options`),
-//! so a watched rebuild produces what the build it follows would produce. The
-//! verb owns only the mapping from the parsed surface to the request.
-//!
-//! ## What it refuses
-//!
-//! - A second option constructor: the compiler options come from
-//!   `Dispatch::Options::Fn`.
-//! - A flag that is not a flag: the separator and the suffix are not taken from
-//!   the surface; the default carries both.
+//! - The separator and suffix of `Entry` are not flags; the default carries
+//!   both.
+//! - Fold refusals do not change the returned `Ok`.
 
 use clap::ArgMatches;
 

@@ -1,25 +1,18 @@
 //! # CLI::Dispatch::Record: one way a store table write is reported
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The two shapes a store write's outcome is printed in: a plain count
-//! (`<name>\t<n> record(s) written`) and a scoped count that also names the
-//! pass's coverage (`<name>\t<n> record(s) written (s scanned, k skipped)`).
+//! - `Plain(&str, Result<usize, String>)`: prints `<name>\t<n> record(s)
+//!   written` on success, or `not written: {why}` to stderr on failure.
+//! - `Scoped(&str, Result<usize, String>, usize, usize)`: prints `<name>\t<n>
+//!   record(s) written (s scanned, k skipped)` on success, or `not written:
+//!   {why}` to stderr on failure.
+//! - `MUST NOT` swallow a write failure: the error arm always prints the reason
+//!   (mechanism: exhaustive `match` on `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every verb that writes fact tables repeated the same `match` twice per
-//! table - one arm printing the count, one arm printing `not written: {why}`.
-//! Fifteen copies of that match are fifteen chances for one table to report a
-//! failure as a success; one owner keeps the format and the failure text in
-//! one place.
-//!
-//! ## What it refuses
-//!
-//! - A swallowed write failure: the error arm prints `not written: {Why}`,
-//!   never drops it.
-//! - A second format: the table name, the count and the coverage are the only
-//!   inputs.
+//! - It prints only; it does not return a result to the caller.
 
 /// Report a table write that carries no coverage figures.
 pub fn Plain(Name:&str, Outcome:Result<usize, String>) {

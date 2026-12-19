@@ -1,25 +1,20 @@
 //! # CLI::Dispatch::Match: the branch over the verbs
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Dispatches one already-parsed surface to the verb that owns it: each verb
-//! has one module (`Reach`, `Fact`, `Model`, `Server`, `Artifact`,
-//! `Compile`, `Watch`), and this file owns only the branch.
+//! - `Fn(ArgMatches) -> anyhow::Result<()>`: dispatches one already-parsed
+//!   surface to its verb module - `reach`, `explore`, `land`, `facts`, `model`,
+//!   `server`, `artifact`, `compile`, `watch` - and the default walk
+//!   (`Parallel` or `Sequential`).
+//! - `MUST` dispatch `compile` and `watch` through `Dispatch::Options::Fn` so
+//!   both verbs honour the same flags.
+//! - Refuses a verb error by returning it; the default walk's `Parallel` error
+//!   is mapped to an `anyhow::Error` (mechanism: `anyhow::Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A probe can dispatch an argument vector without a process to read, which is
-//! why the parse and the branch are separate addresses. Keeping the branch
-//! free of verb bodies means a verb is one file, not one block in a growing
-//! function.
-//!
-//! ## What it refuses
-//!
-//! - A second parse: the matches arrive already parsed.
-//! - A silent fallback: a missing required value is a panic with a named
-//!   message, and a failed compile returns the error to the caller.
-//! - A flag one verb honours and the other drops: both build their options
-//!   through `Dispatch::Options::Fn`.
+//! - It owns no verb body; it branches only on the parsed subcommand.
+//! - The default walk's `Sequential` result is not returned as an error.
 
 use clap::ArgMatches;
 

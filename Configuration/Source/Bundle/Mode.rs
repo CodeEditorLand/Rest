@@ -1,23 +1,17 @@
 //! # Bundle::Mode: which build a bundle runs
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The four modes: single-file compilation, one concatenated bundle, a
-//! watched bundle, and the esbuild fallback, plus the predicate that says
-//! whether a mode actually bundles.
+//! - `Enum`: the build a bundle runs (`SingleFile`, `Bundle`, `Watch`,
+//!   `Esbuild`); `SingleFile` is the default.
+//! - `Enum::Requires(&self) -> bool`: whether the mode requires actual bundling
+//!   - false for `SingleFile`, true for the other three.
+//! - `MUST` answer `Requires` for every variant so a new mode cannot be added
+//!   without the predicate seeing it (mechanism: exhaustive `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Configuration::Bundle::Struct::Requires` and the builder's dispatch both
-//! ask the same question. One enum answers it once, so a fifth mode cannot
-//! be added without the predicate seeing it.
-//!
-//! ## What it refuses
-//!
-//! - A mode that means nothing: every variant names a build the builder runs.
-//! - A default of bundling: single-file compilation is the default, because it
-//!   is what a caller who says nothing gets.
-//! - An implicit fallback: esbuild is a mode, never a rescue.
+//! - It classifies modes only; `Builder::Build` owns what each mode runs.
 
 /// The build a bundle runs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

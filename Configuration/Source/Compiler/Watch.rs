@@ -1,34 +1,26 @@
 //! # Compiler::Watch: rebuild one file whenever it is written
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The watch loop: a recursive watcher over the selected root, and one
-//! rebuild of the changed `.ts` file through `Compiler::Run`. This is the
-//! `watch` verb's work; `CLI::Dispatch` hands it the same typed options
-//! `compile` builds, so a watched rebuild matches the build it follows.
+//! - `Fn(<Root>, <Options>) -> anyhow::Result<()>`: creates an unbounded event
+//!   channel and a recursive `notify` watcher over `Root`, then runs `Loop::Fn`
+//!   with `Actual::Struct`.
+//! - `MUST` rebuild only on a `Modify(Data)` event whose path ends in `.ts`
+//!   (mechanism: `Loop` event match).
+//! - Refuses a rebuild that stops the loop: a compile diagnostic is reported
+//!   through `tracing::error!` and the watcher keeps listening (mechanism:
+//!   `Loop` keeps iterating).
+//! - Refuses a build that cannot run: a pipeline failure is reported once and
+//!   ends the watcher (mechanism: `Loop` returns `Err`).
+//! - Refuses a delivery into a channel nobody reads: a failed send is reported
+//!   once and the loop stops (mechanism: `Delivery` sets `Lost` and notifies
+//!   `Stop`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A rebuild must use the same root, pattern, options and output mapping as
-//! the build it follows, so the change it produces is the change a full run
-//! would produce. Calling the same run with the same options is the only way
-//! to guarantee that.
-//!
-//! ## What it refuses
-//!
-//! - A changed file of another kind: only a `.ts` path triggers a rebuild.
-//! - A rebuild that stops the loop: a file that does not compile is reported
-//!   through `tracing::error!` and the watcher keeps listening, because the
-//!   next write is another chance to fix it.
-//! - A build that cannot run: a failure of the build itself is reported once
-//!   and ends the watcher, because every later write would fail the same way
-//!   and the user is not waiting for that answer.
-//! - A discarded rebuild outcome: the result of a rebuild is classified, never
-//!   dropped, so a diagnostic cannot disappear between the build and the user.
-//! - A second watcher: one recursive watch over the selected root.
-//! - A delivery into a channel nobody reads: `send` on an unbounded channel
-//!   fails only when the receiver is gone, so the failure is reported once and
-//!   the loop ends instead of watching for a consumer that will never return.
+//! - A non-`.ts` change, or a change event of another kind, is ignored.
+//! - Watcher creation and watch errors are returned directly (mechanism:
+//!   `anyhow::Result`).
 
 use std::{
 	path::PathBuf,
@@ -55,6 +47,11 @@ pub mod Rebuild;
 
 /// The `watch` verb's work: recompile a single changed file whenever it is
 /// written.
+///
+/// # Errors
+///
+/// Returns an error when the watcher cannot be created or started, or when the
+/// loop ends on a pipeline failure.
 pub async fn Fn(
 	Root:PathBuf,
 

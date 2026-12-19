@@ -1,28 +1,22 @@
 //! # CLI::Dispatch::Fact: the `facts` verb
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A facts-only pass: one OXC walk over the pinned source, writing the
-//! product tables (services, consumers, channels, commands, keybindings, state
-//! families, events, conditions, proxies, schemas) and the mine tables
-//! (state families, events, keybindings, extension points, menus, mined) - no
-//! tree rebuild.
+//! - `Fn() -> anyhow::Result<()>`: one OXC walk over the pinned source, writing
+//!   the product tables (`FactTable::Product`) and the mine tables
+//!   (`FactTable::Mine`) - no tree rebuild.
+//! - `MUST` carry the `Claimed` flag of an existing mined row onto the fresh
+//!   scan.
+//! - `MUST` refresh the derived key space (`Key::Collect`) after the writes.
+//! - Refuses a scan error (mechanism: `anyhow::Result`); every table write is
+//!   reported through `Record` (`not written: {why}` on failure), and reducer
+//!   errors are printed rather than returned.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The fact tables are the store's memory of what the pinned source declares,
-//! and they can be refreshed without compiling the tree. The verb owns the
-//! whole write: it reads the promoted `FactKind` rows the store carries,
-//! scans once, writes each table, keeps the claims a review already made and
-//! refreshes the derived key space.
-//!
-//! ## What it refuses
-//!
-//! - A table write that is silently dropped: every write is reported through
-//!   `Record`, which prints `not written: {why}` on failure.
-//! - An unclaimed motif lost on re-mining: the `Claimed` flag of an existing
-//!   row is carried onto the fresh scan.
-//! - A stale key space: `Key::Collect` runs after the writes.
+//! - It also derives extensions, surfaces, position and S2 reflow as side
+//!   passes; their failures are printed to stderr and do not fail the verb.
+//! - It reads promoted `FactKind` rows from the store; it does not write them.
 
 use super::{FactTable, Record};
 

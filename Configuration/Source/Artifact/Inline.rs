@@ -1,23 +1,20 @@
 //! # Artifact::Inline: a `data:text/javascript,` candidate written as a body
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Writes an inline JavaScript body (the text after `data:text/javascript,`)
-//! to the candidate's destination: `Unchanged` when the destination already
-//! holds it, `Published` when written, `Refused` on an I/O failure.
+//! - `Fn(&Candidate) -> Outcome`: writes the body after `data:text/javascript,`
+//!   to the candidate's destination, returning `Unchanged` when the destination
+//!   already holds it and `Published` when written.
+//! - `MUST` create the destination's parent directory before writing.
+//! - Refuses a non-`NotFound` read error or a write error with
+//!   `Outcome::Refused` and the cause (mechanism: `Result` matched into
+//!   `Outcome`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! One placement in the server tree - the `serve.js` entry that sets
-//! `globalThis._VSCODE_FILE_ROOT` - has no source file to copy; the body lives
-//! in the candidate. Keeping the inline case beside the copy case in the same
-//! module family means a caller never has to know which kind a candidate is.
-//!
-//! ## What it refuses
-//!
-//! - A destination that differs and is not written: a non-NotFound read error
-//!   is `Refused` with the cause.
-//! - A missing parent directory: created before the write.
+//! - It trusts that `Candidate.From` starts with `DataPrefix`; slicing past the
+//!   prefix on a non-inline candidate is not checked here.
+//! - A differing destination is overwritten regardless of `Force`.
 
 use super::{Candidate, DataPrefix, Outcome};
 

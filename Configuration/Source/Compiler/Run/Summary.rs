@@ -1,24 +1,20 @@
 //! # Compiler::Run::Summary: the totals a build prints, and its telemetry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one place the compile's numbers are rendered: total processed,
-//! successful, failed, the elapsed times per phase, and - under the `Console`
-//! feature - the `rest.compile` span and log entry.
+//! - `Struct`: the counts, phase durations, start time, parallel flag and
+//!   `Console`-only telemetry fields one build reports.
+//! - `Fn(Each: &Struct)`: prints total processed, successful, failed, elapsed,
+//!   walk, compile, per-file sum, lock wait and wall times; under `Console` it
+//!   also emits the `rest.compile` span and log entry.
+//! - `MUST` keep the per-file sum raw: under `Parallel` it can exceed the wall
+//!   clock (mechanism: printed directly from `Totals.Elapsed`).
+//! - Refuses a success log for a failed run: the log level is `info` only when
+//!   `Failed == 0`, otherwise `error` (mechanism: `match FailedCount`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The totals come from the compiler's own `Metric`, so a file that failed is
-//! counted once. Keeping the rendering here means a second summary site is
-//! visible as a second call.
-//!
-//! ## What it refuses
-//!
-//! - A decomposition of the per-file sum: under `Parallel` the sum counts every
-//!   worker's span at once, so it can exceed the wall clock; the four numbers
-//!   are reported raw to separate which phase moved.
-//! - A success message for a failed run: the log entry's level follows the
-//!   failure count.
+//! - The telemetry span and log entry exist only under the `Console` feature.
 
 use crate::Compiler::Metric;
 
@@ -49,12 +45,13 @@ pub struct Struct {
 	#[cfg(feature = "Console")]
 	pub FileCount:usize,
 
-	/// When the run started, for the telemetry span.
+	/// Telemetry timestamp taken when the run started.
 	#[cfg(feature = "Console")]
 	pub Telemetry_Start:u64,
 }
 
-/// Print the compilation summary and record the telemetry span.
+/// Print the compilation summary and, under `Console`, record the telemetry
+/// span and log entry.
 pub fn Fn(Each:&Struct) {
 	println!("\n=== Compilation Summary ===");
 

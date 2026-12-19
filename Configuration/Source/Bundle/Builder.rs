@@ -1,31 +1,28 @@
 //! # Bundle::Builder: the one bundle run
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The bundler: the configured mode, the entries, the module graph it
-//! collected, the files it processed, and the build that dispatches on the
-//! mode.
+//! - `Struct`: the bundler state (`Config`, `ModuleGraph`, `Processed`).
+//! - `Struct::Fn(Configuration::Bundle::Struct) -> Self`: creates a builder
+//!   with the given options.
+//! - `Struct::Add(&mut self, Entry::Struct)`: adds the entry's source when it
+//!   is an entry point and not already listed.
+//! - `Struct::Build(&mut self) -> anyhow::Result<Outcome::Struct>`: creates
+//!   `OutputDir` and dispatches on `Config.Mode` (`SingleFile` -> `Single`,
+//!   `Bundle`/`Watch` -> `Whole`, `Esbuild` -> `Fallback`).
+//! - `Struct::Graph(&self) -> &HashMap<String, Vec<String>>`: the module graph
+//!   collected so far.
+//! - `Struct::Processed(&self) -> &[String]`: the files the build processed.
+//! - `MUST` list only files actually written in the returned outcome.
+//! - Refuses a missing `OutputDir` by creating it, and an esbuild absence by
+//!   returning an error from `Fallback` (mechanism: `anyhow::Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A bundle is a stateful run - the module graph is collected while the
-//! entries are read - so the state and the build live in one value. The
-//! mode decides which of the four builds runs, and the caller sees one
-//! `Build`.
-//!
-//! ## What it refuses
-//!
-//! - A missing output directory: it is created before any build runs.
-//! - An entry that does not exist: it is skipped, and the result lists only the
-//!   files that were actually written.
-//! - A silent esbuild dependency: `Fallback` reports that esbuild could not be
-//!   found instead of producing an empty bundle.
-//!
-//! Implementation detail: `Compile` runs one entry through `Compiler`
-//! (`Parse::Compile` -> `Emit`) with the options `Configuration::Bundle::Struct
-//! Compiler()` derives; `Single` writes each compiled entry (with its map
-//! when `SourceMap` is on) through `Compiler::Write`, `Whole` concatenates the
-//! compiled text into one file.
+//! - `Whole` produces no concatenated source map (`SourceMapPath` is `None`);
+//!   per-module maps are written by `Single` and the esbuild fallback.
+//! - `Collect` extracts import specifiers by scanning lines, not by parsing.
+//! - `Shake` drops comment and empty lines only; it is not a real tree shaker.
 
 use std::{
 	collections::{HashMap, hash_map::DefaultHasher},

@@ -1,38 +1,23 @@
 //! # Compiler::Parse: one source text through parse, transform and generate
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The whole per-file compilation, in one function scope: an allocator is
-//! created, the text is parsed into it, the program is transformed in place,
-//! and JavaScript is generated from it. Nothing escapes.
+//! - `Compile(<Inputs>) -> Result<Generate::Struct, anyhow::Error>`: creates an
+//!   allocator, parses `Text` with `Classify::SourceType::Fn`, transforms the
+//!   program in place and generates the output in one scope.
+//! - Refuses parse diagnostics: returns `Parse errors: ...` and no AST
+//!   (mechanism: `Result` after the `diagnostics` check).
+//! - Refuses transform or codegen errors: returns an `anyhow` error naming the
+//!   stage (mechanism: `Try_Anyhow`/`?`).
+//! - `MUST NOT` extend a lifetime: there is no `unsafe` and nothing escapes the
+//!   allocator (mechanism: single function scope).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The previous shape returned an owned `Parsed::Struct` holding both the
-//! allocator and a `Program<'static>` produced by `std::mem::transmute`. It
-//! compiled, and it corrupted the AST: `extHostTypes.ts` aborted code
-//! generation reading a template literal with 1,038,358,760 quasis, and
-//! `actions.ts` aborted printing a property name containing a byte that is not
-//! in the source.
+//! - `_Config` is accepted for the pipeline signature and unused.
 //!
-//! `Test/Codegen.rs` isolated the cause: OXC alone generates that module
-//! cleanly, and so does the transform with the program still borrowed - only
-//! the transmuted path corrupts it. So the fix is not a safer transmute, it is
-//! not needing one. The AST is created, used and dropped inside this call.
-//!
-//! ## What it refuses
-//!
-//! - A parse with errors: the error strings are returned, never a partial AST.
-//! - A guessed language: the extension is classified by `Classify::SourceType`,
-//!   which is the crate's one mapping, so this path cannot enable a language
-//!   the rewrite and inference paths do not.
-//! - A second parser: every stage below reads the AST this call produced.
-//! - A lifetime extension: there is no `unsafe` here, and no value that
-//!   outlives the allocator it borrows.
-//!
-//! Implementation detail: `Fn` is the only reader of the `SourceType` it asks
-//! for - the classification itself lives in `Classify::SourceType`, which three
-//! paths share.
+//! Because the allocator must outlive the AST it owns; keeping all three stages
+//! in one scope removes any lifetime extension.
 
 use oxc_allocator::Allocator;
 use oxc_parser::{Parser, ParserReturn};
@@ -41,6 +26,11 @@ use super::Generate;
 use crate::Configuration;
 
 /// Parse, transform and generate one source text.
+///
+/// # Errors
+///
+/// Returns an error when the parser reports diagnostics, or when the transform
+/// or code generator fails.
 pub fn Compile(
 	Text:&str,
 

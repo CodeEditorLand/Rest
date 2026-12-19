@@ -1,32 +1,27 @@
 //! # Compiler::Run::Failure: why a build did not succeed
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Either files that did not build - one diagnostic each, the run continuing -
-//! or a build that could not run at all.
+//! - `Enum::Diagnostic(Vec<Diagnostic::Struct>)`: files did not build; the run
+//!   continued.
+//! - `Enum::Pipeline(anyhow::Error)`: the build could not run at all.
+//! - `Display` prints `{n} file(s) failed to build` or the pipeline cause.
+//! - Refuses a collapsed distinction: the two cases are separate variants
+//!   (mechanism: enum).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A collapsed distinction: the two cases are separate variants, so a caller
-//!   cannot discard the difference by ignoring an `anyhow::Error`.
+//! - It carries no summary count beyond the diagnostic list length.
 
 use crate::Compiler::Run::Diagnostic;
 
-/// Why a build produced no output for at least one file.
-///
-/// ## Why it exists
-///
-/// A watch loop must tell two failures apart. A file that does not compile is
-/// the answer the user is waiting for, so the loop reports it and keeps
-/// listening. A build that cannot run at all is the loop's own malfunction, and
-/// repeating it on every write helps nobody. One type carries both so a caller
-/// cannot discard the distinction by ignoring an `anyhow::Error`.
+/// Why a build did not succeed: per-file diagnostics or a pipeline failure.
 #[derive(Debug)]
 pub enum Enum {
 	/// Files did not build, one diagnostic each; the run continued.
 	Diagnostic(Vec<Diagnostic::Struct>),
 
-	/// The build could not run: there was no root, so nothing was attempted.
+	/// The build could not run: for example, no root was selected.
 	Pipeline(anyhow::Error),
 }
 

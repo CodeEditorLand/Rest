@@ -1,18 +1,32 @@
-//! # Rest::Build: bake the crate version
+//! # Rest::Build: bake the crate version and compile runtime sources
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads `Cargo.toml`, emits `CARGO_PKG_VERSION` from the manifest's own
-//! version, and declares the rerun trigger for the manifest.
+//! - `main() -> Result<(), Box<dyn std::error::Error>>`: reads `Cargo.toml`
+//!   through `Connective::Environment::Package_Boilerplate`, emits
+//!   `CARGO_PKG_VERSION` from the manifest's version, declares the
+//!   `../../Target/Knowledge.redb` rerun trigger, compiles the runtime and
+//!   rewrite-program TypeScript, and emits the directives.
+//! - `Compile(&mut Build, &Path, &Path) -> Result<(), Box<dyn Error>>`:
+//!   compiles one TypeScript file to `Out` with `esbuild` as ESM targeting
+//!   `esnext` and watches the source.
+//! - `Runtime(&mut Build) -> Result<(), Box<dyn Error>>`: compiles the four
+//!   runtime sources into `OUT_DIR/Inline/Runtime`.
+//! - `Programs(&mut Build) -> Result<(), Box<dyn Error>>`: compiles every `.ts`
+//!   under `Configuration/Source/Rewrite/Programs` into
+//!   `OUT_DIR/Rewrite/Programs`.
+//! - `MUST` write runtime output under `OUT_DIR/Inline/Runtime` so the
+//!   `include_str!` paths in `Inline::Runtime` resolve.
+//! - Refuses an unreadable manifest, a missing `esbuild`, a failed esbuild
+//!   exit, or an I/O failure (mechanism: `Result` returned from `main`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A silent manifest: an unreadable or unparsable `Cargo.toml` panics with
-//!   the reason, because a binary carrying no version is worse than a failed
-//!   build.
-//!
-//! The manifest read is `Connective::Environment::Package_Boilerplate`, shared
-//! by every Element build script.
+//! - The manifest read and version extraction are delegated to
+//!   `Connective::Environment::Package_Boilerplate`; this file adds no manifest
+//!   parsing of its own.
+//! - It compiles only the runtime and rewrite programs; `extensions/*/src` is
+//!   not built here.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -35,6 +49,8 @@
 
 use Connective::Build::Build;
 
+/// Bake the crate version and compile the runtime and rewrite-program
+/// TypeScript into `OUT_DIR`.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
 

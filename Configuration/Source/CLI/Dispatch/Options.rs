@@ -1,21 +1,19 @@
 //! # CLI::Dispatch::Options: the typed compiler options
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Builds the one `Configuration::Compiler::Struct` both verbs read from the
-//! same flags.
+//! - `Fn(&ArgMatches) -> Configuration::Compiler::Struct`: builds the one
+//!   compiler options value from the `Target`, `Module`, `SourceMaps` and
+//!   `UseDefineForClassFields` flags, starting from
+//!   `Configuration::Compiler::Struct::default()` and overriding only what a
+//!   flag decides.
+//! - `MUST` match the clap defaults: `Target` falls back to `esnext` and
+//!   `Module` to `esmodule` when absent (mechanism: `Or` fallback).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A watched rebuild must produce what the build it follows would produce, so
-//! the two verbs cannot disagree about `--target` or `--module`. One
-//! constructor means a flag cannot be honoured by one verb and dropped by the
-//! other.
-//!
-//! ## What it refuses
-//!
-//! - A default that is not the surface's default: the fallbacks here match the
-//!   clap defaults, so a missing flag means the same thing in both places.
+//! - It reads only the flags both verbs declare; other compiler options come
+//!   from `Configuration::Compiler::Struct::default()`.
 
 use clap::ArgMatches;
 
@@ -23,12 +21,8 @@ use crate::Configuration;
 
 /// The typed compiler options both verbs read from the same flags.
 ///
-/// ## Why it exists
-///
-/// A watched rebuild must produce what the build it follows would produce, so
-/// the two verbs cannot disagree about `--target` or `--module`. One
-/// constructor means a flag cannot be honoured by one verb and dropped by the
-/// other.
+/// One constructor keeps `--target` and `--module` from being honoured by one
+/// verb and dropped by the other.
 pub(crate) fn Fn(Matches:&ArgMatches) -> Configuration::Compiler::Struct {
 	let Target = R!(Matches
 		.get_one::<String>("Target")

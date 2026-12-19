@@ -1,30 +1,24 @@
 //! # Artifact::Place: realise a declared candidate set from a config file
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads a JSON list of candidate objects and hands each one to
-//! `Artifact::Fn`, printing what it realised.
+//! - `Fn(&Path) -> Result<()>`: reads a JSON list of candidate objects, hands
+//!   each one to `Artifact::Fn`, prints each outcome, and returns an error when
+//!   any candidate did not realise.
+//! - `MUST` refuse a config that declares no candidates.
+//! - Refuses an unreadable or unparsable config, and a candidate reported as
+//!   missing, conflicting or refused (mechanism: `anyhow::Result` with context
+//!   and `anyhow::bail!`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Artifact::Fn` could copy a tree, but nothing could ask it to: the placement
-//! existed as a mechanism with no verb, so the build script copied with the
-//! shell instead. A verb is the difference between a declared step and a
-//! command that only works on the machine it was typed on. The tree-copy half
-//! of a build - built-in extensions beside the compiler output, a product
-//! descriptor at the root - belongs here, not in a `cp`.
-//!
-//! ## What it refuses
-//!
-//! - An empty candidate list: a config with nothing to place is a mistake, not
-//!   a no-op that silently ships a tree without its extensions.
-//! - A candidate whose source is absent is reported as missing, never skipped.
+//! - It prints one line per candidate and a summary to stdout; the caller gets
+//!   only success or failure.
 //! - A `Force`-false candidate never overwrites a differing destination; the
 //!   conflict is reported instead.
 //!
-//! ## Schema index
-//!
-//! `Place` declares the operation and its one relation, `Config`.
+//! Schema index: `Place` declares the operation and its one relation,
+//! `Config`.
 
 use std::path::Path;
 

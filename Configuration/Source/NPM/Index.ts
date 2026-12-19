@@ -1,9 +1,19 @@
 /**
- * The npm entry point for `@codeeditorland/rest`.
+ * # Element/Rest/Configuration/Source/NPM/Index.ts: the npm entry point for `@codeeditorland/rest`.
  *
- * This is the package's TypeScript source. It is compiled by Rest itself into
- * `Target/NPM/Index.js`, which is what `main` points at, so the published module
- * is produced by the compiler it wraps rather than written by hand.
+ * ## Contract
+ *
+ * - `run(<Arguments>) -> <Stdout>`: runs the platform binary at `../../bin/Rest[.exe]` beside the compiled module with `<Arguments>` and returns its UTF-8 stdout.
+ * - `getVersion() -> <Version>`: returns the first `v?<Major>.<Minor>.<Patch>` match in `run("--version")`, or `"unknown"` when the binary is missing or the pattern does not match.
+ * - Refuses to run when the binary is missing: throws `Error("[Rest] Binary not found at: <Path>")` (mechanism: `existsSync` check before `execFileSync`).
+ * - MUST pass arguments as an array to `execFileSync`, never through a shell.
+ *
+ * ## Limits
+ *
+ * - The package must be laid out with the binary two levels above the compiled module under `bin/`.
+ * - `run` throws on a non-zero exit; `getVersion` swallows every failure and reports `"unknown"`.
+ *
+ * Because: the published module is compiled by Rest itself into `Target/NPM/Index.js`, which `main` points at, so it is produced by the compiler it wraps.
  */
 
 import { execFileSync } from "node:child_process";
@@ -14,6 +24,7 @@ import { dirname, join } from "node:path";
 
 import { fileURLToPath } from "node:url";
 
+/** Directory of the compiled module, used to locate the binary. */
 const Here = dirname(fileURLToPath(import.meta.url));
 
 /**
@@ -59,4 +70,5 @@ export function getVersion(): string {
 	}
 }
 
+/** The module's public surface. */
 export default { getVersion, run };

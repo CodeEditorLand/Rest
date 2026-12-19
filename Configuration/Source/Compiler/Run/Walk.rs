@@ -1,27 +1,22 @@
 //! # Compiler::Run::Walk: the files one build processes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every configured root is walked for files carrying the pattern, each file
-//! keeps the root it was found under so its destination stays relative to that
-//! root, and the per-root lists are merged in root order with global
-//! de-duplication.
+//! - `Fn(<Roots>, <Exclude>, <Pattern>) -> Vec<(String, String)>`: walks every
+//!   root, keeps files whose path ends with `Pattern` and is not `.d.ts`, skips
+//!   excluded paths, and returns `(path, root)` pairs in root order,
+//!   de-duplicated globally.
+//! - Refuses a declaration file: `.d.ts` paths are skipped (mechanism:
+//!   `ends_with` check).
+//! - Refuses an excluded path: non-empty `Exclude` fragments are substring
+//!   matched against the lossy full path (mechanism: `continue` in the walk).
+//! - `MUST` preserve root order and keep each file's originating root
+//!   (mechanism: ordered `par_iter().collect()` and sequential merge).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Selecting only the first root silently compiled a fraction of the tree, and
-//! a nested root would otherwise compile the same file twice. The walk is one
-//! function so both facts hold in one place.
-//!
-//! ## What it refuses
-//!
-//! - A declaration file: `.d.ts` files describe types and produce no
-//!   JavaScript, so they are skipped.
-//! - An undeclared exclusion: `--Exclude` was on the verb's surface and read
-//!   nowhere once, so every build compiled the whole test corpus; the fragment
-//!   list is applied here, the same rule the default walk uses.
-//! - A walk order that depends on timing: the merge keeps root order and the
-//!   order a sequential walk produced.
+//! - An unreadable entry is skipped; the walk does not report it.
+//! - It follows symlinks and matches `Pattern` by suffix, not as a glob.
 
 use rayon::prelude::*;
 use walkdir::WalkDir;
@@ -56,9 +51,7 @@ pub fn Fn(
 
 				// The declared exclusions, applied where the files are
 				// chosen. Substring match on the full path, the same rule
-				// the default walk uses - `--Exclude` was on this verb's
-				// surface and read nowhere, so every build compiled the
-				// whole test corpus.
+				// the default walk uses.
 				if Exclude.iter().any(|Each| {
 					!Each.is_empty() && Text.contains(Each.as_str())
 				}) {

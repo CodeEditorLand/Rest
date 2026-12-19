@@ -1,25 +1,20 @@
 //! # Compiler::Run::Driver: compile every file, sequentially or concurrently
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The loop over the walked file list: the sequential path compiles in file
-//! order; the concurrent path compiles on a bounded worker pool and reports in
-//! file order. Each failure is handed to the caller's `Report` as it is known.
+//! - `Fn(<Compiler>, <Files>, <Output>, <Workers>, <Report>) -> <Outcome>`:
+//!   compiles every file through `One::Fn`, returning the success count and the
+//!   failed diagnostics and passing each failure to `Report`.
+//! - `MUST` attempt every file even after a failure (mechanism: loop/stream
+//!   continues).
+//! - `MUST` report in file order: the concurrent path sorts by file index
+//!   before calling `Report` (mechanism: `Results.sort_by_key`).
+//! - `MUST` bound concurrency by `Workers` (mechanism: `buffer_unordered`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The caller decides where a diagnostic goes: the `compile` verb prints it,
-//! the watcher reports it through its own channel. Splitting the driver from
-//! the report means both see the same failure in the same order.
-//!
-//! ## What it refuses
-//!
-//! - A first failure that stops the rest: every file is attempted, and all
-//!   diagnostics come back together.
-//! - Concurrency that outruns the machine: the worker count is capped by the
-//!   caller, so a wide tree cannot open thousands of blocking threads.
-//! - An order that depends on timing: concurrent work reports in file order, so
-//!   two runs of the same tree print the same diagnostics in the same sequence.
+//! - A panicked worker task is reported as a `Read` diagnostic named
+//!   `<worker>`.
 
 use std::sync::Arc;
 
@@ -28,7 +23,8 @@ use crate::{
 	Compiler::Run::{Diagnostic, One},
 };
 
-/// Compile every file, reporting each failure through `Report` in file order.
+/// Compile every file, reporting each failure through `Report` in file order;
+/// returns the success count and the failed diagnostics.
 pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 	Compiler:&Arc<Compiler::Struct>,
 

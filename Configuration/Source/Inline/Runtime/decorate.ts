@@ -1,13 +1,19 @@
 /**
- * decorate - the classic TypeScript `__decorate`.
+ * # Element/Rest/Configuration/Source/Inline/Runtime/decorate.ts: the classic TypeScript `__decorate` helper.
  *
- * The call convention is OXC's, read off its own output:
+ * ## Contract
  *
- *   Service = _decorate([sealed, _decorateParam(0, Inject())], Service);
+ * - `_decorate(<Decorators>, <Target>, <Key>?, <Descriptor>?) -> <Result>`: applies `<Decorators>` last to first and returns the decorated value.
+ * - MUST choose the mode from `arguments.length`: fewer than three arguments decorates a class, three decorates a member, four decorates a member with a descriptor.
+ * - MUST use `Reflect.decorate` when it is a function, and the manual loop otherwise.
+ * - MUST apply a member descriptor back to `<Target>` with `Object.defineProperty` when four arguments were passed and the result is truthy.
  *
- * Two arguments at class level; three or four when applied to a member. The
- * arity decides the mode, which is why `arguments.length` is read rather than a
- * parameter being tested.
+ * ## Limits
+ *
+ * - Expects OXC's call convention: `Service = _decorate([sealed, _decorateParam(0, Inject())], Service);`.
+ * - A `null` descriptor is read from `<Target>` by `<Key>`; a missing one is not synthesized.
+ *
+ * Because: the arity decides the mode, which is why `arguments.length` is read rather than a parameter being tested.
  */
 
 /** A decorator applied to a class, a member, or a member's descriptor. */
@@ -24,6 +30,7 @@ type Decorator =
 			descriptor: PropertyDescriptor,
 	  ) => unknown);
 
+/** Apply `<Decorators>` to `<Target>` and return the decorated value. */
 export default function _decorate(
 	decorators: ReadonlyArray<Decorator | undefined>,
 

@@ -1,38 +1,30 @@
 //! # Artifact: placing a provider module where the contract expects it
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A copy candidate is a destination and an ordered list of sources; the
-//! first source that exists is realised at the destination. `Inline` writes a
-//! `data:text/javascript,` body instead of reading a file; `Copy` copies one
-//! file or one tree (skipping entries whose destination already matches by
-//! size and time); `Realise` turns a chosen candidate into an outcome.
+//! - `DataPrefix: &str`: the `data:text/javascript,` prefix that marks a
+//!   candidate as an inline JavaScript body.
+//! - `Candidate`: one source for one destination (`From`, `To`, `Recursive`,
+//!   `Force`, `Exclude`).
+//! - `Outcome`: what one candidate set realised (`Published`, `Unchanged`,
+//!   `Missing`, `Conflict`, `Refused`).
+//! - `Fn(&[Candidate]) -> Outcome`: realises the first candidate whose source
+//!   exists - inline bodies through `Inline::Fn`, files and trees through
+//!   `Realise::Fn`.
+//! - `MUST` return `Missing` when no candidate source exists, and `MUST NOT`
+//!   treat a differing destination that may not be overwritten as `Unchanged`
+//!   (mechanism: `Outcome::Conflict`).
+//! - Refuses an I/O error other than `NotFound` with `Outcome::Refused` and the
+//!   cause (mechanism: `std::io::ErrorKind` match).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every substitution contract names a provider module, and something has to
-//! put that module on disk before the re-export can resolve. Output did it
-//! with seven copy plugins whose entry lists ran beside the contracts, so the
-//! two could disagree. Here the placement is one mechanism, and the caller
-//! derives the entry from the contract instead of maintaining a second list.
+//! - `Force` is carried from the contract; when false, a differing destination
+//!   is left untouched and reported as `Conflict`.
+//! - Freshness by size and time is a fast path, not proof of content identity.
 //!
-//! ## What it refuses
-//!
-//! - No candidate source exists: `Missing`, a requirement Maintain can
-//!   reconcile, not an error to swallow.
-//! - A destination that differs and may not be overwritten: `Conflict`, which
-//!   is not `Unchanged` - the bytes are wrong, not current.
-//! - An I/O failure: `Refused` with the cause, never "the source was absent".
-//!
-//! Implementation detail: `Force` is carried from the contract; when false, a
-//! differing destination is left untouched and reported as `Conflict`.
-//! Freshness by size and time is a fast path, not proof of content identity;
-//! the artifact graph replaces it when digests are available.
-//!
-//! ## Schema index
-//!
-//! `Artifact` declares the candidate model and `Fn`, and five children:
-//! `Inline`, `Copy`, `Realise`, `Place`, `Server`.
+//! Schema index: `Artifact` declares the candidate model and `Fn`, and five
+//! children: `Inline`, `Copy`, `Realise`, `Place`, `Server`.
 
 use serde::Deserialize;
 

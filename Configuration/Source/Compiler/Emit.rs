@@ -1,29 +1,20 @@
 //! # Compiler::Emit: the emitted text, and the map that belongs to it
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The text half of the compile, after OXC has produced the code: append the
-//! `//# sourceMappingURL=` comment when a map was produced, then inline the
-//! runtime helpers the emitter imported.
+//! - `Struct { Code, Map }`: the JavaScript text and the optional source map.
+//! - `Fn(Code: String, Map: Option<String>, Output: &Path) -> Struct`: appends
+//!   a `//# sourceMappingURL=` comment only when `Map` is `Some`, then inlines
+//!   runtime helpers through `Inline::Runtime::Fn`.
+//! - Refuses a comment without a map: the comment is appended only when `Map`
+//!   is `Some` (mechanism: `match &Map`).
+//! - `MUST` append the comment before inlining (mechanism: call order).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Compiler::Struct::Compile` did four jobs in one function - generate, edit
-//! the text, write the files, account the totals. Splitting the text edit out
-//! keeps the compile method about the pipeline and makes the rule "a map file
-//! nobody references is dead weight, and a comment pointing at no file is a
-//! lie" readable on its own.
-//!
-//! ## What it refuses
-//!
-//! - A comment without a map: the comment is appended only when `Map` is
-//!   `Some`, so the emitted module never names a file that was not written.
-//! - A runtime import nobody provides: the emitter imports its helpers from
-//!   `@oxc-project/runtime`, absent from every `node_modules` here; each import
-//!   statement is replaced by the helper's own definition, so the emitted
-//!   module carries what it uses and depends on nothing at runtime.
-//! - A second rewrite: the comment is appended before the inlining, so the
-//!   trailing comment stays the last line.
+//! - It does not verify that the map file was written.
+//! - The comment uses the output file name; a missing file name falls back to
+//!   the empty string.
 
 use std::path::Path;
 

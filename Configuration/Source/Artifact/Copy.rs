@@ -1,31 +1,28 @@
 //! # Artifact::Copy: one file or one tree copied to its destination
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The copy step: `One` copies a file (skipping when the destination already
-//! matches by size and time, `Conflict` when it differs and `Force` is false),
-//! `Tree` walks a source tree, honours the candidate's declared exclusions,
-//! creates the directories and copies the files on rayon's pool, folding the
-//! results in walk order.
+//! - `Step`: what one copy step did (`Published`, `Unchanged`, `Conflict`,
+//!   `Refused`).
+//! - `NeedsCopy(&Path, &Path) -> bool`: whether the destination is absent, a
+//!   different size, or older than the source; directories always need it.
+//! - `One(&Path, &Path, bool) -> Step`: copies one file, creating its parent
+//!   directory; returns `Unchanged` when `NeedsCopy` is false and `Conflict`
+//!   when the destination exists and `Force` is false.
+//! - `Tree(&Path, &Path, bool, &[String]) -> Step`: walks the source tree,
+//!   skips entries matching a declared exclusion, creates the directories, and
+//!   copies files in parallel, folding results in walk order.
+//! - `MUST` report the same first conflict or refusal a sequential pass would
+//!   have reported.
+//! - Refuses an I/O failure with `Step::Refused` and the cause (mechanism:
+//!   `Result` matched into `Step`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Artifact::Fn` decides which candidate to realise; the copy itself is one
-//! step value (`Step`) so the single-file and tree cases report the same
-//! outcomes, and a tree's parallel copies report the same first conflict or
-//! refusal a sequential pass would have.
-//!
-//! ## What it refuses
-//!
-//! - A destination that differs and may not be overwritten: `Conflict`, not
-//!   `Unchanged`.
-//! - An I/O failure: `Refused` with the cause, never "the source was absent".
-//! - A declared exclusion: skipped per entry (every entry below an excluded
-//!   directory carries the pattern in its own relative path, so the subtree is
-//!   pruned without a second walk).
-//!
-//! Implementation detail: freshness by size and time (`NeedsCopy`) is a fast
-//! path, not proof of content identity.
+//! - Freshness by size and time (`NeedsCopy`) is a fast path, not proof of
+//!   content identity.
+//! - Exclusions match by substring of the relative path; they are not glob
+//!   patterns.
 
 use std::path::Path;
 

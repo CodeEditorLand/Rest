@@ -1,27 +1,25 @@
 //! # CLI::Parallel: the walk built concurrently
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The concurrent order: entries are filtered by the glob pattern in
-//! parallel, each match is built on the async runtime with at most one build
-//! per core in flight, and the results are collected before the summary is
-//! printed.
+//! - `Fn(Entry: Entry::Struct) -> Result<(), String>`: compiles the pattern
+//!   into a glob, filters entries whose joined path matches it in parallel,
+//!   builds each matched parent concurrently with at most `Workers` in flight,
+//!   prints a failed build to standard error, and passes successes to
+//!   `Summary::Fn`.
+//! - Refuses an invalid pattern: returns `Err` with the pattern and glob error
+//!   (mechanism: `Result`).
+//! - Refuses an empty entry: a path with no components has no parent and is
+//!   dropped before the join (mechanism: `match One.len()`).
+//! - `MUST` bound fan-out to `Workers` (mechanism:
+//!   `buffer_unordered(Workers())`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The walk is cheap and the build is not, so the filter runs across the
-//! pool while the builds run as bounded tasks. Bounding the fan-out means a
-//! large tree cannot open thousands of tasks at once: the next build starts
-//! only when a slot frees, and every result reaches the summary.
-//!
-//! ## What it refuses
-//!
-//! - An empty entry: a path with no components has no parent to build, so it is
-//!   dropped before the join.
-//! - An unbounded fan-out: at most `Workers` builds run at once, so a wide tree
-//!   does not spawn a task per file.
-//! - A swallowed failure: a build that fails is reported on standard error.
-//! - A second summary site: every branch ends in `CLI::Summary::Fn`.
+//! - `Build::Fn` currently compiles nothing and returns an empty map; the
+//!   results only carry its debug text.
+//! - `Workers` is `REST_WORKERS` when a positive integer, otherwise machine
+//!   parallelism (default 4, minimum 1).
 
 use futures::stream::StreamExt;
 use rayon::iter::{IntoParallelIterator, ParallelIterator};
@@ -31,7 +29,8 @@ use crate::{
 	CLI::{Entry, Summary},
 };
 
-/// How many builds may run at once.
+/// How many builds may run at once: `REST_WORKERS` when positive, otherwise
+/// the machine's parallelism.
 fn Workers() -> usize {
 	match std::env::var("REST_WORKERS") {
 		Ok(Value) => {
@@ -61,6 +60,10 @@ fn Machine() -> usize {
 }
 
 /// Build every entry whose joined path matches the pattern, concurrently.
+///
+/// # Errors
+///
+/// Returns an error string when `Entry.Pattern` is not a valid glob.
 pub async fn Fn(Entry:Entry::Struct) -> Result<(), String> {
 	let Glob = (globset::Glob::new(&Entry.Pattern))
 		.map_err(|Problem| {
