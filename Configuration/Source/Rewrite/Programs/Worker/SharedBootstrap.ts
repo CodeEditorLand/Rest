@@ -1,4 +1,5 @@
 // @ts-nocheck
+/*! Shared worker bootstrap */
 /**
  * # Rest/Configuration/Source/Rewrite/Programs/Worker/SharedBootstrap.ts: the wrapper prepended to a shared worker.
  *

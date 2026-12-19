@@ -1,4 +1,5 @@
 // @ts-nocheck
+/*! Classic worker bootstrap */
 /**
  * # Rest/Configuration/Source/Rewrite/Programs/Worker/ClassicBootstrap.ts: the wrapper prepended to a classic worker.
  *

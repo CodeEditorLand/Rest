@@ -1,4 +1,5 @@
 // @ts-nocheck
+/*! Module worker bootstrap */
 /**
  * # Rest/Configuration/Source/Rewrite/Programs/Worker/ModuleBootstrap.ts: the wrapper prepended to a module worker.
  *
