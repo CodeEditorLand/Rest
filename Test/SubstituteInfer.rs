@@ -46,7 +46,7 @@ fn Surface(Text:&str) -> Substitute::Infer::Surface {
 }
 
 /// A set of export names.
-fn Set(Each:&[&str]) -> std::collections::BTreeSet<String> {
+fn Set(Each:&[&str]) -> bbtree::unsync::BBTreeSet<String> {
 	Each.iter().map(|Each| Each.to_string()).collect()
 }
 

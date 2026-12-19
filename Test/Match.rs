@@ -208,7 +208,8 @@ fn channels_collector_resolves_an_enum_member_channel_id_through_the_table() {
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
-	let mut Enums = std::collections::HashMap::new();
+	let mut Enums:bbtree::unsync::BBTreeMap<String, String> =
+		bbtree::unsync::BBTreeMap::new();
 
 	Enums.insert(
 		String::from("AgentHostIpcChannels.Logger"),

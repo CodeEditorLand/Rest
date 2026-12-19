@@ -39,7 +39,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use Rest::Plan;
 
@@ -65,12 +65,12 @@ fn Pass(
 }
 
 /// A wave, as a set of identities.
-fn Wave(Each:&[impl AsRef<str>]) -> BTreeSet<String> {
+fn Wave(Each:&[impl AsRef<str>]) -> BBTreeSet<String> {
 	Each.iter().map(|Each| Each.as_ref().to_string()).collect()
 }
 
 /// A planned wave, as the same set.
-fn Names(Each:&[String]) -> BTreeSet<String> { Each.iter().cloned().collect() }
+fn Names(Each:&[String]) -> BBTreeSet<String> { Each.iter().cloned().collect() }
 
 #[test]
 fn IndependentPassesShareOneWave() {
@@ -127,7 +127,7 @@ fn CycleIsRefused() {
 
 	match Outcome {
 		Err(Plan::Refusal::Cycle(Each)) => {
-			let Names:BTreeSet<String> = Each.into_iter().collect();
+			let Names:BBTreeSet<String> = Each.into_iter().collect();
 
 			assert_eq!(Names, Wave(&["A", "B"]));
 		},

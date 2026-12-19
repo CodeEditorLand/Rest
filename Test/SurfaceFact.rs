@@ -59,9 +59,10 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 		Parsed.diagnostics
 	);
 
-	let Enums = std::collections::HashMap::new();
+	let Enums:bbtree::unsync::BBTreeMap<String, String> =
+		bbtree::unsync::BBTreeMap::new();
 
-	let Ipc = crate::Fact::IpcRendererUse::From(
+	let Ipc = Rest::Fact::IpcRendererUse::From(
 		Text,
 		&Parsed.program,
 		"fixture.ts",
@@ -76,7 +77,7 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 		Ipc.iter().map(|Each| &Each.Id).collect::<Vec<_>>()
 	);
 
-	let Call = crate::Fact::ChannelCall::From(
+	let Call = Rest::Fact::ChannelCall::From(
 		Text,
 		&Parsed.program,
 		"fixture.ts",
@@ -90,7 +91,7 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 		Call.iter().map(|Each| &Each.Id).collect::<Vec<_>>()
 	);
 
-	let Api = crate::Fact::VscodeApi::From(Text, &Parsed.program, "fixture.ts");
+	let Api = Rest::Fact::VscodeApi::From(Text, &Parsed.program, "fixture.ts");
 
 	assert!(
 		Api.iter().any(|Each| {
@@ -100,10 +101,10 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 		Api.iter().map(|Each| &Each.Id).collect::<Vec<_>>()
 	);
 
-	let Hits = crate::Fact::Match::From_With(
+	let Hits = Rest::Fact::Match::From_With(
 		Text,
 		&Parsed.program,
-		&crate::Fact::Kinds::Defaults(),
+		&Rest::Fact::Kinds::Defaults(),
 		&Enums,
 	);
 
@@ -137,7 +138,7 @@ fn Contribution_Collector_Reads_Manifest_Contributions() {
 	)
 	.expect("manifest parses");
 
-	let Rows = crate::Fact::Contribution::From(
+	let Rows = Rest::Fact::Contribution::From(
 		&Manifest,
 		"publisher.demo",
 		"extensions/demo/package.json",
