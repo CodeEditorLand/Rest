@@ -32,27 +32,27 @@ pub fn Defaults() -> Vec<Store::FactKind::Type> {
 
 	           Derivation:&str| {
 		Store::FactKind::Type {
-			Id:String::from(Id),
-
-			Node:String::from(Node),
+			Arg:String::from(Arg),
 
 			Callee:String::from(Callee),
 
-			Arg:String::from(Arg),
-
-			Form:String::from(Form),
-
-			Value:String::from(Value),
-
-			Field:R!(Texted_List(Field)),
-
-			Key:String::from(Key),
-
-			Side:String::from("both"),
+			Claimed:true,
 
 			Derivation:String::from(Derivation),
 
-			Claimed:true,
+			Field:R!(Texted_List(Field)),
+
+			Form:String::from(Form),
+
+			Id:String::from(Id),
+
+			Key:String::from(Key),
+
+			Node:String::from(Node),
+
+			Side:String::from("both"),
+
+			Value:String::from(Value),
 		}
 	};
 

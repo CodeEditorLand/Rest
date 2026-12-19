@@ -253,11 +253,11 @@ pub fn Verify(
 	match Each.IncludeDefault && !Provider.Default {
 		true => {
 			Gaps.push(Gap {
-				Side:"Provider",
-
 				Name:"default".to_string(),
 
 				Resolution:Resolution::Absent,
+
+				Side:"Provider",
 			});
 		},
 
@@ -274,8 +274,6 @@ fn Match(Surface:&Surface, Side:&'static str, Name:&str, Gaps:&mut Vec<Gap>) {
 
 		false => {
 			Gaps.push(Gap {
-				Side,
-
 				Name:Name.to_string(),
 
 				Resolution:match Surface.Opaque {
@@ -283,6 +281,8 @@ fn Match(Surface:&Surface, Side:&'static str, Name:&str, Gaps:&mut Vec<Gap>) {
 
 					false => Resolution::Absent,
 				},
+
+				Side,
 			});
 		},
 	}

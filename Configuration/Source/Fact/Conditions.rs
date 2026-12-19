@@ -32,7 +32,7 @@ pub(crate) fn From<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Condition::Type> {
-	let mut Collector = Collector { Text, Out:Vec::new() };
+	let mut Collector = Collector { Out:Vec::new(), Text };
 
 	Collector.visit_program(Program);
 
@@ -55,19 +55,19 @@ impl<'a> Collector<'a> {
 			+ 1;
 
 		self.Out.push(Store::Condition::Type {
-			Kind:Kind.to_string(),
+			Derivation:String::from("oxc:condition"),
 
 			Expression:Kind.to_string(),
 
-			Module:String::new(),
+			Kind:Kind.to_string(),
 
 			Line:Some(Line),
 
-			SourceSha256:None,
+			Module:String::new(),
 
 			Side:String::new(),
 
-			Derivation:String::from("oxc:condition"),
+			SourceSha256:None,
 		});
 	}
 }

@@ -219,7 +219,7 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 			};
 
 			for Statement in &Block.body {
-				let mut Refs = Refs { Name, Symbol, Scoping, Found:Vec::new() };
+				let mut Refs = Refs { Found:Vec::new(), Name, Scoping, Symbol };
 
 				Refs.visit_statement(Statement);
 
@@ -251,13 +251,13 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 		};
 
 		Edits.push(Patch::Edit {
-			Start,
-
 			End,
 
 			Expected,
 
 			Replacement:"this".to_string(),
+
+			Start,
 		});
 	}
 

@@ -80,8 +80,8 @@ pub fn Witness() -> Placement {
 
 		Extension:"/Extension/",
 
-		Scheme:"vscode-file://vscode-app/",
-
 		FileScheme:"file:///",
+
+		Scheme:"vscode-file://vscode-app/",
 	}
 }

@@ -54,35 +54,35 @@ pub fn From<'a>(
 		.filter(|Hit| Hit.ID == "Services")
 		.map(|Hit| {
 			Store::Service::Type {
+				Dependents:0,
+
+				Derivation:String::from("oxc:createDecorator"),
+
 				Id:Hit.Key,
-
-				Symbol:Hit.Symbol,
-
-				Type:Hit.Interface,
-
-				Module:String::new(),
 
 				Line:Some(Hit.Line),
 
-				SourceSha256:None,
-
-				Side:String::new(),
-
-				Dependents:0,
+				Module:String::new(),
 
 				Resolution:Store::Service::Resolution {
+					Evidence:String::from("createDecorator('...')"),
+
+					Key:String::from("Id"),
+
 					Mechanism:String::from("createDecorator"),
 
 					Module:String::from(
 						"vs/platform/instantiation/common/instantiation.ts",
 					),
-
-					Key:String::from("Id"),
-
-					Evidence:String::from("createDecorator('...')"),
 				},
 
-				Derivation:String::from("oxc:createDecorator"),
+				Side:String::new(),
+
+				SourceSha256:None,
+
+				Symbol:Hit.Symbol,
+
+				Type:Hit.Interface,
 			}
 		})
 		.collect();

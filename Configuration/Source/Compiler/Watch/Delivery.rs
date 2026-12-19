@@ -56,7 +56,7 @@ impl Struct {
 
 		Stop:Arc<Notify>,
 	) -> Self {
-		Self { Send, Stop, Lost:Arc::new(AtomicBool::new(false)) }
+		Self { Lost:Arc::new(AtomicBool::new(false)), Send, Stop }
 	}
 
 	/// Hand one watcher result to the consumer, or report and end the loop.

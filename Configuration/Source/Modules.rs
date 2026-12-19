@@ -108,7 +108,7 @@ pub fn Place(
 			}
 		}
 
-		Resolved.push(Package { Name, Directory });
+		Resolved.push(Package { Directory, Name });
 	}
 
 	let mut Placed = 0usize;
@@ -125,15 +125,15 @@ pub fn Place(
 		let To = Destination.join(&Alias);
 
 		let Candidate = crate::Artifact::Candidate {
-			From:R!(Each.Directory |> Lossy),
-
-			To:R!(To |> Lossy),
-
-			Recursive:true,
+			Exclude:Vec::new(),
 
 			Force:true,
 
-			Exclude:Vec::new(),
+			From:R!(Each.Directory |> Lossy),
+
+			Recursive:true,
+
+			To:R!(To |> Lossy),
 		};
 
 		match crate::Artifact::Fn(std::slice::from_ref(&Candidate)) {

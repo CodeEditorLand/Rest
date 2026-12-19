@@ -43,13 +43,13 @@ pub struct Struct {
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
+			Comments:false,
+
 			Minify:false,
 
 			SourceMap:false,
 
 			SourceMapName:String::new(),
-
-			Comments:false,
 		}
 	}
 }
@@ -58,13 +58,13 @@ impl Struct {
 	/// Derive the generator options from the compiler options.
 	pub fn Fn(Config:&Compiler::Struct) -> Self {
 		Self {
+			Comments:Config.Comments,
+
 			Minify:Config.Minify,
 
 			SourceMap:Config.SourceMap,
 
 			SourceMapName:String::new(),
-
-			Comments:Config.Comments,
 		}
 	}
 }

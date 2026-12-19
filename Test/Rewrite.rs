@@ -281,9 +281,9 @@ fn ChainFollowsThePlacement() {
 
 		Extension:"/Ext/",
 
-		Scheme:"vscode-file://vscode-app/",
-
 		FileScheme:"file:///",
+
+		Scheme:"vscode-file://vscode-app/",
 	});
 
 	// The chain escapes the separators, so the segments are matched unescaped.

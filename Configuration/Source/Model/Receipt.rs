@@ -27,15 +27,15 @@ pub fn Fn(Revision:&str, Output:&str) -> Store::Receipt::Type {
 	Store::Receipt::Type {
 		Element:String::from("Rest"),
 
+		Gate:String::from("Rest/Test/Model"),
+
 		Id:format!("{Revision}:{Short}"),
-
-		Rule:String::from("rest:model:emit"),
-
-		Revision:Revision.to_string(),
 
 		Output:Digest,
 
-		Gate:String::from("Rest/Test/Model"),
+		Revision:Revision.to_string(),
+
+		Rule:String::from("rest:model:emit"),
 
 		Verdict:String::from("projected"),
 	}

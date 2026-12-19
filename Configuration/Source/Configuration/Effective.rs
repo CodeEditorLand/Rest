@@ -124,47 +124,47 @@ pub fn Resolve(
 			match Chosen.eq_ignore_ascii_case(&Upstream) {
 				true => {
 					Effective {
-						Value:Chosen,
+						Declared:Some(Upstream),
 
 						Origin:Origin::Declared,
 
-						Declared:Some(Upstream),
+						Value:Chosen,
 					}
 				},
 
 				false => {
 					Effective {
-						Value:Chosen,
+						Declared:Some(Upstream),
 
 						Origin:Origin::Override,
 
-						Declared:Some(Upstream),
+						Value:Chosen,
 					}
 				},
 			}
 		},
 
 		(Some(Chosen), None) => {
-			Effective { Value:Chosen, Origin:Origin::Override, Declared:None }
+			Effective { Declared:None, Origin:Origin::Override, Value:Chosen }
 		},
 
 		(None, Some(Upstream)) => {
 			Effective {
-				Value:Upstream.clone(),
+				Declared:Some(Upstream),
 
 				Origin:Origin::Inherited,
 
-				Declared:Some(Upstream),
+				Value:Upstream.clone(),
 			}
 		},
 
 		(None, None) => {
 			Effective {
-				Value:Fallback.to_string(),
+				Declared:None,
 
 				Origin:Origin::Override,
 
-				Declared:None,
+				Value:Fallback.to_string(),
 			}
 		},
 	}

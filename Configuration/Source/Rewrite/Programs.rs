@@ -468,13 +468,13 @@ pub fn Fn(Text:&str, Marker:&str, Steps:&[Step]) -> Outcome {
 		};
 
 		Edits.push(Patch::Edit {
-			Start,
-
 			End,
 
 			Expected:Text[Start..End].to_string(),
 
 			Replacement,
+
+			Start,
 		});
 	}
 

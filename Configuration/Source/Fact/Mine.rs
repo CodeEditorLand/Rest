@@ -262,7 +262,7 @@ fn Is_Noise(Name:&str) -> bool {
 
 /// Collect the callee motifs of one parsed program.
 pub fn From<'a>(Text:&'a str, Program:&oxc_ast::ast::Program<'a>) -> Vec<Hit> {
-	let mut Collector = Collector { Text, Out:Vec::new() };
+	let mut Collector = Collector { Out:Vec::new(), Text };
 
 	Collector.visit_program(Program);
 
@@ -303,7 +303,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 					.count() as u32
 					+ 1;
 
-				self.Out.push(Hit { Motif, Line });
+				self.Out.push(Hit { Line, Motif });
 			},
 
 			None => {},

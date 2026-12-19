@@ -128,23 +128,23 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 		));
 
 		Rows.push(Store::Extension::Type {
-			Id:Id.clone(),
-
-			Directory:Name,
-
-			Publisher,
-
-			Name:ExtensionName,
-
-			Version,
-
-			Main:Text("main"),
-
 			Browser:Text("browser"),
 
 			Dependencies,
 
 			Derivation:"rest:extension-catalog".to_string(),
+
+			Directory:Name,
+
+			Id:Id.clone(),
+
+			Main:Text("main"),
+
+			Name:ExtensionName,
+
+			Publisher,
+
+			Version,
 		});
 	}
 
@@ -152,7 +152,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 
 	Surfaces.sort_by(|A, B| A.Id.cmp(&B.Id));
 
-	Outcome { Rows, Surfaces, Scanned, Skipped }
+	Outcome { Rows, Scanned, Skipped, Surfaces }
 }
 
 /// The declared runtime dependencies of one manifest as sorted `name@range`.

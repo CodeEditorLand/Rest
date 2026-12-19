@@ -40,17 +40,17 @@ use Rest::Define;
 
 fn Rule() -> Define::Rule {
 	Define::Rule {
-		Source:"./platform.js".to_string(),
-
 		Export:"isMacintosh".to_string(),
+
+		Global:String::new(),
+
+		Literal:"true".to_string(),
 
 		Member:String::new(),
 
 		Object:String::new(),
 
-		Global:String::new(),
-
-		Literal:"true".to_string(),
+		Source:"./platform.js".to_string(),
 	}
 }
 
@@ -121,22 +121,22 @@ fn RulesReadsPlatformFreezesAndFoldsARelativeImport() {
 	let _ = std::fs::remove_file(&At);
 
 	let mut Row = Store::Freeze::Type {
+		Derivation:"platform.ts".to_string(),
+
+		Digest:String::new(),
+
 		Id:"macos-arm64-desktop/Platform/vs/base/common/platform/isMacintosh"
 			.to_string(),
 
-		Variant:"macos-arm64-desktop".to_string(),
+		Key:"isMacintosh".to_string(),
 
 		Kind:"Platform".to_string(),
 
 		Target:"vs/base/common/platform".to_string(),
 
-		Key:"isMacintosh".to_string(),
-
 		Value:"true".to_string(),
 
-		Digest:String::new(),
-
-		Derivation:"platform.ts".to_string(),
+		Variant:"macos-arm64-desktop".to_string(),
 	};
 
 	Row.Digest = Store::Freeze::Digest_For(&Row);
@@ -178,21 +178,21 @@ fn RulesReadsProductFreezesAndFoldsAMemberRead() {
 	let _ = std::fs::remove_file(&At);
 
 	let mut Row = Store::Freeze::Type {
+		Derivation:"Element/Sky/Public/product.json".to_string(),
+
+		Digest:String::new(),
+
 		Id:"macos-arm64-desktop/Product/product/dataFolderName".to_string(),
 
-		Variant:"macos-arm64-desktop".to_string(),
+		Key:"dataFolderName".to_string(),
 
 		Kind:"Product".to_string(),
 
 		Target:"product".to_string(),
 
-		Key:"dataFolderName".to_string(),
-
 		Value:"\".fiddee\"".to_string(),
 
-		Digest:String::new(),
-
-		Derivation:"Element/Sky/Public/product.json".to_string(),
+		Variant:"macos-arm64-desktop".to_string(),
 	};
 
 	Row.Digest = Store::Freeze::Digest_For(&Row);
@@ -252,30 +252,30 @@ fn AnObjectShorthandBecomesAKeyedProperty() {
 
 	let Rules = [
 		Define::Rule {
-			Source:"./platform.js".to_string(),
-
 			Export:"isWeb".to_string(),
 
+			Global:String::new(),
+
+			Literal:"false".to_string(),
+
 			Member:String::new(),
 
 			Object:String::new(),
 
-			Global:String::new(),
-
-			Literal:"false".to_string(),
+			Source:"./platform.js".to_string(),
 		},
 		Define::Rule {
-			Source:"./platform.js".to_string(),
-
 			Export:"isMobile".to_string(),
+
+			Global:String::new(),
+
+			Literal:"false".to_string(),
 
 			Member:String::new(),
 
 			Object:String::new(),
 
-			Global:String::new(),
-
-			Literal:"false".to_string(),
+			Source:"./platform.js".to_string(),
 		},
 	];
 
@@ -295,17 +295,17 @@ fn AFalseIfWithoutElseBecomesAnEmptyStatement() {
 	            else if (isWeb) { B(); }\n";
 
 	let Rules = [Define::Rule {
-		Source:"./platform.js".to_string(),
-
 		Export:"isWeb".to_string(),
+
+		Global:String::new(),
+
+		Literal:"false".to_string(),
 
 		Member:String::new(),
 
 		Object:String::new(),
 
-		Global:String::new(),
-
-		Literal:"false".to_string(),
+		Source:"./platform.js".to_string(),
 	}];
 
 	let Out = Define::Fn(
@@ -326,17 +326,17 @@ fn AnExportSpecifierKeepsTheImport() {
 	let Text = "import { isWeb } from \"./platform.js\";\nexport { isWeb };\n";
 
 	let Rules = [Define::Rule {
-		Source:"./platform.js".to_string(),
-
 		Export:"isWeb".to_string(),
+
+		Global:String::new(),
+
+		Literal:"false".to_string(),
 
 		Member:String::new(),
 
 		Object:String::new(),
 
-		Global:String::new(),
-
-		Literal:"false".to_string(),
+		Source:"./platform.js".to_string(),
 	}];
 
 	assert_eq!(
@@ -352,17 +352,17 @@ fn AThisProductServiceReadBecomesItsLiteral() {
 		"class C { m() { return this.productService.dataFolderName; } }\n";
 
 	let Rules = [Define::Rule {
-		Source:String::new(),
-
 		Export:String::new(),
+
+		Global:String::new(),
+
+		Literal:"\".fiddee\"".to_string(),
 
 		Member:"dataFolderName".to_string(),
 
 		Object:"this.productService".to_string(),
 
-		Global:String::new(),
-
-		Literal:"\".fiddee\"".to_string(),
+		Source:String::new(),
 	}];
 
 	let Out = Define::Fn(
@@ -384,17 +384,17 @@ fn ABareProductServiceReadBecomesItsLiteral() {
 	            productService.dataFolderName; } }\n";
 
 	let Rules = [Define::Rule {
-		Source:String::new(),
-
 		Export:String::new(),
+
+		Global:String::new(),
+
+		Literal:"\".fiddee\"".to_string(),
 
 		Member:"dataFolderName".to_string(),
 
 		Object:"productService".to_string(),
 
-		Global:String::new(),
-
-		Literal:"\".fiddee\"".to_string(),
+		Source:String::new(),
 	}];
 
 	let Out = Define::Fn(
@@ -412,17 +412,17 @@ fn ABareProductServiceReadBecomesItsLiteral() {
 
 fn GlobalRule(Name:&str, Literal:&str) -> Define::Rule {
 	Define::Rule {
-		Source:String::new(),
-
 		Export:String::new(),
+
+		Global:Name.to_string(),
+
+		Literal:Literal.to_string(),
 
 		Member:String::new(),
 
 		Object:String::new(),
 
-		Global:Name.to_string(),
-
-		Literal:Literal.to_string(),
+		Source:String::new(),
 	}
 }
 
@@ -482,21 +482,21 @@ fn RulesReadsGlobalDefineFreezes() {
 	let _ = std::fs::remove_file(&At);
 
 	let mut Row = Store::Freeze::Type {
+		Derivation:"test".to_string(),
+
+		Digest:String::new(),
+
 		Id:"macos-arm64-desktop/Define/global/__DEV__".to_string(),
 
-		Variant:"macos-arm64-desktop".to_string(),
+		Key:"__DEV__".to_string(),
 
 		Kind:"Define".to_string(),
 
 		Target:"global".to_string(),
 
-		Key:"__DEV__".to_string(),
-
 		Value:"true".to_string(),
 
-		Digest:String::new(),
-
-		Derivation:"test".to_string(),
+		Variant:"macos-arm64-desktop".to_string(),
 	};
 
 	Row.Digest = Store::Freeze::Digest_For(&Row);
@@ -522,41 +522,41 @@ fn RulesAreScopedToTheRequestedVariant() {
 	let _ = std::fs::remove_file(&At);
 
 	let mut First = Store::Freeze::Type {
+		Derivation:"test".to_string(),
+
+		Digest:String::new(),
+
 		Id:"v1/Define/global/__DEV__".to_string(),
 
-		Variant:"v1".to_string(),
+		Key:"__DEV__".to_string(),
 
 		Kind:"Define".to_string(),
 
 		Target:"global".to_string(),
 
-		Key:"__DEV__".to_string(),
-
 		Value:"true".to_string(),
 
-		Digest:String::new(),
-
-		Derivation:"test".to_string(),
+		Variant:"v1".to_string(),
 	};
 
 	First.Digest = Store::Freeze::Digest_For(&First);
 
 	let mut Second = Store::Freeze::Type {
+		Derivation:"test".to_string(),
+
+		Digest:String::new(),
+
 		Id:"v2/Define/global/__DEV__".to_string(),
 
-		Variant:"v2".to_string(),
+		Key:"__DEV__".to_string(),
 
 		Kind:"Define".to_string(),
 
 		Target:"global".to_string(),
 
-		Key:"__DEV__".to_string(),
-
 		Value:"false".to_string(),
 
-		Digest:String::new(),
-
-		Derivation:"test".to_string(),
+		Variant:"v2".to_string(),
 	};
 
 	Second.Digest = Store::Freeze::Digest_For(&Second);

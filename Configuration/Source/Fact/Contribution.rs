@@ -50,27 +50,27 @@ pub fn From(
 			let Key = format!("{Extension}:{Section}:{Entry}");
 
 			Out.push(Store::Surface::Type {
+				Derivation:String::from("manifest:contributes"),
+
 				Id:Store::Surface::Id_Of(&Plane, &Mechanism, &Key, ""),
-
-				Plane:Plane.clone(),
-
-				Mechanism:Mechanism.clone(),
 
 				Key,
 
-				Method:String::new(),
+				Mechanism:Mechanism.clone(),
 
-				Signature:String::new(),
+				Method:String::new(),
 
 				Owner:String::from(Extension),
 
+				Plane:Plane.clone(),
+
 				Provider:String::from("Upstream"),
+
+				Signature:String::new(),
 
 				Source:Relative.to_string(),
 
 				Status:String::from("Derived"),
-
-				Derivation:String::from("manifest:contributes"),
 			});
 		};
 

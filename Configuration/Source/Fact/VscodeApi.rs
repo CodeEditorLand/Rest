@@ -29,7 +29,7 @@ pub fn From(
 
 	Relative:&str,
 ) -> Vec<Store::Surface::Type> {
-	let mut Collector = Collector { Text, Relative, Out:Vec::new() };
+	let mut Collector = Collector { Out:Vec::new(), Relative, Text };
 
 	Collector.visit_program(Program);
 
@@ -69,27 +69,27 @@ impl<'a> Visit<'a> for Collector<'a> {
 					);
 
 					self.Out.push(Store::Surface::Type {
+						Derivation:String::from("oxc:vscode-api"),
+
 						Id:Store::Surface::Id_Of(&Plane, &Mechanism, &Key, ""),
-
-						Plane,
-
-						Mechanism,
 
 						Key,
 
-						Method:String::new(),
+						Mechanism,
 
-						Signature:String::new(),
+						Method:String::new(),
 
 						Owner:String::new(),
 
+						Plane,
+
 						Provider:String::from("Unknown"),
+
+						Signature:String::new(),
 
 						Source:format!("{}:{Line}", self.Relative),
 
 						Status:String::from("Derived"),
-
-						Derivation:String::from("oxc:vscode-api"),
 					});
 				}
 			}

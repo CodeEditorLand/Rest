@@ -105,7 +105,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 			match Seen.insert(ID.clone()) {
 				true => {
-					All.push(Found { ID, Path, Manifest, Builtin });
+					All.push(Found { Builtin, ID, Manifest, Path });
 				},
 
 				false => {},
@@ -134,18 +134,18 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 			};
 
 			json!({
-				"id": Each.ID,
-				"path": Recorded,
 				"builtin": Each.Builtin,
+				"id": Each.ID,
 				"manifest": Each.Manifest,
+				"path": Recorded,
 			})
 		})
 		.collect();
 
 	let Blob = json!({
-		"version": 1,
 		"count": Extensions.len(),
 		"extensions": Extensions,
+		"version": 1,
 	});
 
 	let Destination = Path::new(Paths.Target).join("extensions.manifest.json");
@@ -236,13 +236,13 @@ fn Scan(Base:&Path) -> Vec<Found> {
 			};
 
 			Some(Found {
-				ID:format!("{}.{}", Publisher, Name),
+				Builtin:false,
 
-				Path:R!(Directory |> Lossy),
+				ID:format!("{}.{}", Publisher, Name),
 
 				Manifest,
 
-				Builtin:false,
+				Path:R!(Directory |> Lossy),
 			})
 		})
 		.collect()

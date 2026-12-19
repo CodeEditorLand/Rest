@@ -306,11 +306,11 @@ fn comments_follow_the_compiler_option() {
 #[test]
 fn generator_options_follow_the_compiler_options() {
 	let Config = Configuration::Compiler::Struct {
-		SourceMap:true,
-
 		Comments:true,
 
 		Minify:true,
+
+		SourceMap:true,
 
 		..Configuration::Compiler::Struct::default()
 	};

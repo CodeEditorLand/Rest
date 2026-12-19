@@ -317,19 +317,19 @@ fn Substitute(
 	}
 
 	let mut Replacer = Replacer {
-		Symbols:&Symbols,
+		Edits:Vec::new(),
+
+		Globals:&Globals,
 
 		Members:&Members,
 
 		Receivers:&Receivers,
 
-		Globals:&Globals,
-
 		Scoping,
 
-		Text,
+		Symbols:&Symbols,
 
-		Edits:Vec::new(),
+		Text,
 
 		Unhandled:false,
 	};
@@ -366,13 +366,13 @@ fn Substitute(
 /// the text, so a drifted span is refused by `Patch::Fn` rather than applied.
 fn Edit(Text:&str, Start:usize, End:usize, Replacement:String) -> Patch::Edit {
 	Patch::Edit {
-		Start,
-
 		End,
 
 		Expected:Text[Start..End].to_string(),
 
 		Replacement,
+
+		Start,
 	}
 }
 
@@ -737,7 +737,7 @@ fn Fold_Once(Text:&str, Path:&str) -> Result<Option<String>, Vec<String>> {
 		},
 	}
 
-	let mut Folder = Folder { Text, Edits:Vec::new() };
+	let mut Folder = Folder { Edits:Vec::new(), Text };
 
 	Folder.visit_program(&Return.program);
 
@@ -1192,17 +1192,17 @@ pub fn Rules(
 				// identifier (`__DEV__`) rather than a module export.
 				if Each.Kind == "Define" && Each.Target == "global" {
 					Out.push(Rule {
-						Source:String::new(),
-
 						Export:String::new(),
+
+						Global:Each.Key.clone(),
+
+						Literal:Each.Value.clone(),
 
 						Member:String::new(),
 
 						Object:String::new(),
 
-						Global:Each.Key.clone(),
-
-						Literal:Each.Value.clone(),
+						Source:String::new(),
 					});
 				} else {
 					let Source = match Each.Target.ends_with(".js") {
@@ -1214,66 +1214,66 @@ pub fn Rules(
 					let Source = Source.trim_start_matches("vs/").to_string();
 
 					Out.push(Rule {
-						Source,
-
 						Export:Each.Key.clone(),
+
+						Global:String::new(),
+
+						Literal:Each.Value.clone(),
 
 						Member:String::new(),
 
 						Object:String::new(),
 
-						Global:String::new(),
-
-						Literal:Each.Value.clone(),
+						Source,
 					});
 				}
 			},
 
 			"Product" | "Folder" => {
 				Out.push(Rule {
-					Source:String::from("product/common/product.js"),
-
 					Export:String::from("default"),
+
+					Global:String::new(),
+
+					Literal:Each.Value.clone(),
 
 					Member:Each.Key.clone(),
 
 					Object:String::new(),
 
-					Global:String::new(),
-
-					Literal:Each.Value.clone(),
+					Source:String::from("product/common/product.js"),
 				});
 
 				// The DI-injected service read: `this.productService.<Key>`.
 				Out.push(Rule {
-					Source:String::new(),
-
 					Export:String::new(),
+
+					Global:String::new(),
+
+					Literal:Each.Value.clone(),
 
 					Member:Each.Key.clone(),
 
 					Object:String::from("this.productService"),
 
-					Global:String::new(),
-
-					Literal:Each.Value.clone(),
+					Source:String::new(),
 				});
 
 				// The parameter/local holding the same service: every
 				// `productService` declaration in the tree is either a DI
 				// parameter or `{ ...product }`, so the field is the same.
 				Out.push(Rule {
-					Source:String::new(),
-
 					Export:String::new(),
+
+					Global:String::new(),
+
+					Literal:Each.Value.clone(),
 
 					Member:Each.Key.clone(),
 
 					Object:String::from("productService"),
 
-					Global:String::new(),
-
-					Literal:Each.Value.clone(),
+					Source:String::new(),
 				});
 			},
 

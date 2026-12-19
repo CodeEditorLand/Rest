@@ -88,9 +88,9 @@ pub fn Fn(
 	};
 
 	let Options = CodegenOptions {
-		minify:Config.Minify,
-
 		comments:Comments,
+
+		minify:Config.Minify,
 
 		source_map_path:MapPath,
 		..Default::default()

@@ -393,11 +393,11 @@ pub mod Explore {
 		}
 
 		Ok(Graph {
-			Files,
-			Index,
-			Edges,
-			Holes,
 			Closed,
+			Edges,
+			Files,
+			Holes,
+			Index,
 			Open_Inside,
 			Open_Node,
 			Open_Pkg,

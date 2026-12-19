@@ -60,21 +60,21 @@ pub struct Struct {
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
-			Target:"esnext".to_string(),
-
-			ModuleFormat:crate::Configuration::ModuleFormat::Enum::None,
-
-			// Matches the compiler default: TypeScript emits no decorator
-			// metadata unless asked, and VS Code does not ask.
 			EmitDecoratorsMetadata:false,
 
 			ExperimentalDecorators:true,
 
-			UseDefineForClassFields:false,
-
+			// Matches the compiler default: TypeScript emits no decorator
+			// metadata unless asked, and VS Code does not ask.
 			JSX:false,
 
 			Minify:false,
+
+			ModuleFormat:crate::Configuration::ModuleFormat::Enum::None,
+
+			Target:"esnext".to_string(),
+
+			UseDefineForClassFields:false,
 		}
 	}
 }
@@ -83,24 +83,24 @@ impl Struct {
 	/// Derive the transformer options from the compiler options.
 	pub fn Fn(Config:&Compiler::Struct) -> Self {
 		Self {
-			Target:Config.Target.clone(),
-
-			ModuleFormat:Config.ModuleFormat,
-
 			EmitDecoratorsMetadata:Config.EmitDecoratorsMetadata,
+
+			ExperimentalDecorators:Config.ExperimentalDecorators,
+
+			JSX:Config.JSX(),
 
 			// Carried from the compiler options: VS Code's pinned tsconfig
 			// enables `experimentalDecorators`; without it a parameter
 			// decorator reaches the output verbatim.
-			ExperimentalDecorators:Config.ExperimentalDecorators,
+			Minify:Config.Minify,
 
 			// Carried from the compiler options: VS Code compatibility is the
 			// assignment form (`useDefineForClassFields: false`).
+			ModuleFormat:Config.ModuleFormat,
+
+			Target:Config.Target.clone(),
+
 			UseDefineForClassFields:Config.UseDefineForClassFields,
-
-			JSX:Config.JSX(),
-
-			Minify:Config.Minify,
 		}
 	}
 }

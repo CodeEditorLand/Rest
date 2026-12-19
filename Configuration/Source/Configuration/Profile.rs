@@ -53,7 +53,7 @@ pub fn Fn(Root:&str, SourceMaps:bool) -> Struct {
 
 	Config.SourceMap = SourceMaps;
 
-	Struct { Root:Root.to_string(), Config, Declared }
+	Struct { Config, Declared, Root:Root.to_string() }
 }
 
 /// Render the `profile` receipt line: each setting with its origin.

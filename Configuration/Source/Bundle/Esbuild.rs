@@ -162,6 +162,10 @@ impl Struct {
 		}
 
 		Ok(Outcome::Struct {
+			BundledFiles:Bundled,
+
+			Hash:String::new(),
+
 			OutputPath:Config.OutputDir.clone(),
 
 			SourceMapPath:match Config.SourceMap {
@@ -169,10 +173,6 @@ impl Struct {
 
 				false => None,
 			},
-
-			BundledFiles:Bundled,
-
-			Hash:String::new(),
 		})
 	}
 

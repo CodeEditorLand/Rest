@@ -67,15 +67,15 @@ fn File(
 	Force:bool,
 ) -> Artifact::Candidate {
 	Artifact::Candidate {
-		From:From.to_string_lossy().to_string(),
-
-		To:To.to_string_lossy().to_string(),
-
-		Recursive,
+		Exclude:vec![],
 
 		Force,
 
-		Exclude:vec![],
+		From:From.to_string_lossy().to_string(),
+
+		Recursive,
+
+		To:To.to_string_lossy().to_string(),
 	}
 }
 
@@ -119,15 +119,15 @@ fn InlineBodyIsWritten() {
 	let Destination = Root.join("nested/deeper/Module.js");
 
 	let Outcome = Artifact::Fn(&[Artifact::Candidate {
-		From:"data:text/javascript,export const A = 1;\n".to_string(),
-
-		To:Destination.to_string_lossy().to_string(),
-
-		Recursive:false,
+		Exclude:vec![],
 
 		Force:true,
 
-		Exclude:vec![],
+		From:"data:text/javascript,export const A = 1;\n".to_string(),
+
+		Recursive:false,
+
+		To:Destination.to_string_lossy().to_string(),
 	}]);
 
 	Published(Outcome);
@@ -145,15 +145,15 @@ fn InlineBodyAlreadyPresentIsUnchanged() {
 	let Destination = Root.join("Module.js");
 
 	let Candidate = Artifact::Candidate {
-		From:"data:text/javascript,export const A = 1;\n".to_string(),
-
-		To:Destination.to_string_lossy().to_string(),
-
-		Recursive:false,
+		Exclude:vec![],
 
 		Force:true,
 
-		Exclude:vec![],
+		From:"data:text/javascript,export const A = 1;\n".to_string(),
+
+		Recursive:false,
+
+		To:Destination.to_string_lossy().to_string(),
 	};
 
 	Artifact::Fn(&[Candidate.clone()]);

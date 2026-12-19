@@ -40,7 +40,7 @@ pub fn From<'a>(
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Command::Type> {
 	let mut Collector =
-		Collector { Text, Out:Vec::new(), Consts:BBTreeMap::new() };
+		Collector { Consts:BBTreeMap::new(), Out:Vec::new(), Text };
 
 	Collector.visit_program(Program);
 
@@ -79,17 +79,17 @@ impl<'a> Collector<'a> {
 			+ 1;
 
 		self.Out.push(Store::Command::Type {
-			Id:Id.to_string(),
+			Derivation:String::from("oxc:registerCommand"),
 
-			Module:String::new(),
+			Id:Id.to_string(),
 
 			Line:Some(Line),
 
-			SourceSha256:None,
+			Module:String::new(),
 
 			Side:String::new(),
 
-			Derivation:String::from("oxc:registerCommand"),
+			SourceSha256:None,
 		});
 	}
 }

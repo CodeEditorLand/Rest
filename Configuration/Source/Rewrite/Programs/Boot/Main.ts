@@ -57,9 +57,9 @@ try {
 		{
 			folderUri: configuration?.folderUri ?? null,
 
-			workspace: configuration?.workspace ?? null,
-
 			windowId: configuration?.windowId ?? null,
+
+			workspace: configuration?.workspace ?? null,
 		},
 	);
 

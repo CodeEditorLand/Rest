@@ -41,11 +41,11 @@ pub struct Struct {
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
-			Target:"esnext".to_string(),
+			Decorators:true,
 
 			JSX:false,
 
-			Decorators:true,
+			Target:"esnext".to_string(),
 
 			TypeScript:true,
 		}
@@ -56,11 +56,11 @@ impl Struct {
 	/// Derive the parser options from the compiler options.
 	pub fn Fn(Config:&Compiler::Struct) -> Self {
 		Self {
-			Target:Config.Target.clone(),
+			Decorators:true,
 
 			JSX:Config.JSX(),
 
-			Decorators:true,
+			Target:Config.Target.clone(),
 
 			TypeScript:true,
 		}

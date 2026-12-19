@@ -51,13 +51,13 @@ fn Replace(
 	Replacement:&str,
 ) -> Patch::Edit {
 	Patch::Edit {
-		Start,
-
 		End,
 
 		Expected:Expected.to_string(),
 
 		Replacement:Replacement.to_string(),
+
+		Start,
 	}
 }
 

@@ -107,13 +107,13 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 		Declarations.push(Source.clone());
 
 		Edits.push(Patch::Edit {
-			Start,
-
 			End,
 
 			Expected:Source,
 
 			Replacement:String::new(),
+
+			Start,
 		});
 	}
 

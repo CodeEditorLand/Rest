@@ -50,17 +50,17 @@ fn Fn(Module:&str, Text:&str) -> Realize::Outcome {
 		Module,
 		Text,
 		&Realize::Context {
-			Contracts:&Contracts(),
-
-			MapExists:false,
-
 			Bundled:false,
-
-			Disable:&Rest::Disable::Witness(),
 
 			Configure:&Rest::Configure::Witness(),
 
+			Contracts:&Contracts(),
+
 			Defines:&[],
+
+			Disable:&Rest::Disable::Witness(),
+
+			MapExists:false,
 
 			Sequential:&Rest::Sequential::Witness(),
 
@@ -233,17 +233,17 @@ fn BundledProductKeepsItsStaticCssImports() {
 		"vs/editor/common/theme.js",
 		"import './theme.css';\n",
 		&Realize::Context {
-			Contracts:&Contracts(),
-
-			MapExists:false,
-
 			Bundled:true,
-
-			Disable:&Rest::Disable::Witness(),
 
 			Configure:&Rest::Configure::Witness(),
 
+			Contracts:&Contracts(),
+
 			Defines:&[],
+
+			Disable:&Rest::Disable::Witness(),
+
+			MapExists:false,
 
 			Sequential:&Rest::Sequential::Witness(),
 
@@ -285,17 +285,17 @@ fn BundledBarrelIsUnchanged() {
 		"vs/workbench/workbench.desktop.main.js",
 		"import './a.js';\n",
 		&Realize::Context {
-			Contracts:&Contracts(),
-
-			MapExists:false,
-
 			Bundled:true,
-
-			Disable:&Rest::Disable::Witness(),
 
 			Configure:&Rest::Configure::Witness(),
 
+			Contracts:&Contracts(),
+
 			Defines:&[],
+
+			Disable:&Rest::Disable::Witness(),
+
+			MapExists:false,
 
 			Sequential:&Rest::Sequential::Witness(),
 
@@ -317,17 +317,17 @@ fn OnlyTheSelectedServiceIsSubstituted() {
 		Module,
 		"export class ElectronIPCMainProcessService {}\n",
 		&Realize::Context {
-			Contracts:&Contracts,
-
-			MapExists:false,
-
 			Bundled:false,
-
-			Disable:&Rest::Disable::Witness(),
 
 			Configure:&Rest::Configure::Witness(),
 
+			Contracts:&Contracts,
+
 			Defines:&[],
+
+			Disable:&Rest::Disable::Witness(),
+
+			MapExists:false,
 
 			Sequential:&Rest::Sequential::Witness(),
 
@@ -345,17 +345,17 @@ fn OnlyTheSelectedServiceIsSubstituted() {
 		Module,
 		"export class ElectronIPCMainProcessService {}\n",
 		&Realize::Context {
-			Contracts:&Contracts,
-
-			MapExists:false,
-
 			Bundled:false,
-
-			Disable:&Rest::Disable::Witness(),
 
 			Configure:&Rest::Configure::Witness(),
 
+			Contracts:&Contracts,
+
 			Defines:&[],
+
+			Disable:&Rest::Disable::Witness(),
+
+			MapExists:false,
 
 			Sequential:&Rest::Sequential::Witness(),
 

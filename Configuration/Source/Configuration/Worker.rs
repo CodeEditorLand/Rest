@@ -43,15 +43,15 @@ pub struct Struct {
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
-			Enabled:false,
+			BootstrapScripts:Vec::new(),
 
-			OutputDir:"out/workers".to_string(),
+			Enabled:false,
 
 			InlineDependencies:true,
 
 			Kind:Kind::Enum::Module,
 
-			BootstrapScripts:Vec::new(),
+			OutputDir:"out/workers".to_string(),
 		}
 	}
 }

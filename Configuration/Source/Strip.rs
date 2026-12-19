@@ -105,8 +105,6 @@ pub fn CSS(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 		};
 
 		Edits.push(Patch::Edit {
-			Start,
-
 			End,
 
 			Expected,
@@ -116,6 +114,8 @@ pub fn CSS(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 				 URL(\"{}\",import.meta.url).pathname);",
 				Source
 			),
+
+			Start,
 		});
 	}
 
@@ -258,7 +258,7 @@ pub fn CSSInline(
 			},
 		};
 
-		Edits.push(Patch::Edit { Start, End, Expected, Replacement });
+		Edits.push(Patch::Edit { End, Expected, Replacement, Start });
 	}
 
 	match Edits.is_empty() {

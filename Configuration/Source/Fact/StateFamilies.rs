@@ -28,7 +28,7 @@ pub(crate) fn From<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::StateFamily::Type> {
-	let mut Collector = Collector { Text, Out:Vec::new() };
+	let mut Collector = Collector { Out:Vec::new(), Text };
 
 	Collector.visit_program(Program);
 
@@ -88,13 +88,13 @@ impl<'a> Visit<'a> for Collector<'a> {
 				.collect();
 
 			self.Out.push(Store::StateFamily::Type {
-				Name:Name.to_string(),
-
-				Module:String::new(),
-
 				Line:self.Line(It.span.start),
 
 				Members,
+
+				Module:String::new(),
+
+				Name:Name.to_string(),
 			});
 		}
 

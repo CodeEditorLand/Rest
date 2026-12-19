@@ -73,6 +73,18 @@ pub struct Struct {
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
+			Declarations:false,
+
+			Entries:Vec::new(),
+
+			Externals:Vec::new(),
+
+			Format:"esmodule".to_string(),
+
+			InlineSourceMap:false,
+
+			Minify:false,
+
 			Mode:Mode::Enum::SingleFile,
 
 			OutputDir:"out".to_string(),
@@ -81,25 +93,13 @@ impl Default for Struct {
 
 			SourceMap:true,
 
-			InlineSourceMap:false,
-
-			Minify:false,
-
-			TreeShaking:true,
+			SplitChunks:false,
 
 			Target:"esnext".to_string(),
 
-			Format:"esmodule".to_string(),
-
-			Declarations:false,
+			TreeShaking:true,
 
 			Watch:false,
-
-			Externals:Vec::new(),
-
-			Entries:Vec::new(),
-
-			SplitChunks:false,
 		}
 	}
 }
@@ -131,17 +131,15 @@ impl Struct {
 	/// The compiler options a bundled file is compiled under.
 	pub fn Compiler(&self) -> Compiler::Struct {
 		Compiler::Struct {
-			Target:self.Target.clone(),
-
-			Module:self.Format.clone(),
+			Comments:false,
 
 			EmitDecoratorsMetadata:true,
 
 			ExperimentalDecorators:true,
 
-			UseDefineForClassFields:false,
-
 			Minify:self.Minify,
+
+			Module:self.Format.clone(),
 
 			ModuleFormat:crate::Configuration::ModuleFormat::Enum::Parse(
 				&self.Format,
@@ -149,7 +147,9 @@ impl Struct {
 
 			SourceMap:self.SourceMap,
 
-			Comments:false,
+			Target:self.Target.clone(),
+
+			UseDefineForClassFields:false,
 		}
 	}
 }

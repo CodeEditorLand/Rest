@@ -35,19 +35,19 @@ pub fn From<'a>(
 		.filter(|Hit| Hit.ID == "Proxies")
 		.map(|Hit| {
 			Store::Proxy::Type {
+				Derivation:String::from("oxc:createProxyIdentifier"),
+
 				Id:Hit.Key,
 
 				Interface:Hit.Interface,
 
-				Module:String::new(),
-
 				Line:Some(Hit.Line),
 
-				SourceSha256:None,
+				Module:String::new(),
 
 				Side:String::new(),
 
-				Derivation:String::from("oxc:createProxyIdentifier"),
+				SourceSha256:None,
 			}
 		})
 		.collect()

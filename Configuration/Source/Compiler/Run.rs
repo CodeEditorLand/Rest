@@ -140,32 +140,32 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 
 			Elapsed:Outlook.Elapsed,
 
-			Waiting:Outlook.Waiting,
-
 			Error:Outlook.Error,
+
+			Waiting:Outlook.Waiting,
 		}
 	};
 
 	Summary::Fn(&Summary::Struct {
+		Compiled,
+
 		Count,
 
 		Failed:Failed.len(),
 
-		Totals,
-
-		Walked,
-
-		Compiled,
-
-		Started,
-
-		Parallel,
-
 		#[cfg(feature = "Console")]
 		FileCount,
 
+		Parallel,
+
+		Started,
+
 		#[cfg(feature = "Console")]
 		Telemetry_Start,
+
+		Totals,
+
+		Walked,
 	});
 
 	match Failed.is_empty() {

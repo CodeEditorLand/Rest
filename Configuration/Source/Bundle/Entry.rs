@@ -33,12 +33,12 @@ pub struct Struct {
 impl Struct {
 	/// A dependency of the bundle.
 	pub fn Fn(Source:impl Into<String>) -> Self {
-		Self { Source:Source.into(), ModuleName:None, IsEntry:false }
+		Self { IsEntry:false, ModuleName:None, Source:Source.into() }
 	}
 
 	/// An entry point of the bundle.
 	pub fn Root(Source:impl Into<String>) -> Self {
-		Self { Source:Source.into(), ModuleName:None, IsEntry:true }
+		Self { IsEntry:true, ModuleName:None, Source:Source.into() }
 	}
 
 	/// Set the module name this file exports under.

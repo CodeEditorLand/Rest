@@ -133,13 +133,13 @@ impl Struct {
 		}
 
 		Ok(Outcome::Struct {
-			OutputPath:self.Config.OutputDir.clone(),
-
-			SourceMapPath:Map,
-
 			BundledFiles:Bundled,
 
 			Hash:self.Digest(),
+
+			OutputPath:self.Config.OutputDir.clone(),
+
+			SourceMapPath:Map,
 		})
 	}
 
@@ -192,13 +192,13 @@ impl Struct {
 		// produced here, so none is claimed. Per-module maps are written by
 		// `Single` (through `Compiler::Write`) and by the esbuild fallback.
 		Ok(Outcome::Struct {
-			OutputPath:R!(Destination |> Lossy),
-
-			SourceMapPath:None,
-
 			BundledFiles:Bundled,
 
 			Hash:self.Digest(),
+
+			OutputPath:R!(Destination |> Lossy),
+
+			SourceMapPath:None,
 		})
 	}
 

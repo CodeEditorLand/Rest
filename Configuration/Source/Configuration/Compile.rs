@@ -78,24 +78,24 @@ impl Struct {
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
-			Entry:vec![],
+			Config:Compiler::Struct::default(),
 
 			// The host's separator, not `/`: the roots are composed with
 			// `Path::join`, so splitting them on `/` splits in the wrong place
 			// wherever the host's separator is not `/`.
-			Separator:std::path::MAIN_SEPARATOR,
+			Entry:vec![],
 
 			// A suffix, not a glob: the walker tests `path.ends_with(Pattern)`.
 			// The glob spelling that stood here matched no path at all, so a
 			// caller taking these defaults compiled nothing and was told it
 			// succeeded.
-			Pattern:".ts".to_string(),
-
 			Exclude:vec![],
 
-			Config:Compiler::Struct::default(),
-
 			Output:"out".to_string(),
+
+			Pattern:".ts".to_string(),
+
+			Separator:std::path::MAIN_SEPARATOR,
 		}
 	}
 }

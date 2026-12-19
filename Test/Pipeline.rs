@@ -144,15 +144,15 @@ fn EveryFamilyIsReachedInOnePass() {
 	Tree(&Root);
 
 	let Policy = Rest::Apply::Policy {
-		Contracts:&Selected(),
-
 		Bundled:false,
-
-		Disable:&Rest::Disable::Witness(),
 
 		Configure:&Rest::Configure::Witness(),
 
+		Contracts:&Selected(),
+
 		Defines:&[],
+
+		Disable:&Rest::Disable::Witness(),
 
 		Sequential:&Rest::Sequential::Witness(),
 
@@ -234,15 +234,15 @@ fn SecondRunWritesNothing() {
 	Tree(&Root);
 
 	let Policy = Rest::Apply::Policy {
-		Contracts:&Selected(),
-
 		Bundled:false,
-
-		Disable:&Rest::Disable::Witness(),
 
 		Configure:&Rest::Configure::Witness(),
 
+		Contracts:&Selected(),
+
 		Defines:&[],
+
+		Disable:&Rest::Disable::Witness(),
 
 		Sequential:&Rest::Sequential::Witness(),
 

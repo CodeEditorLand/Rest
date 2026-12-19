@@ -41,15 +41,15 @@ pub struct Struct {
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
-			SourceLang:"en".to_string(),
-
-			OutputDir:"out/nls".to_string(),
-
 			Inline:false,
 
 			KeyPattern:"*.nls.*".to_string(),
 
 			Languages:vec!["en".to_string()],
+
+			OutputDir:"out/nls".to_string(),
+
+			SourceLang:"en".to_string(),
 		}
 	}
 }

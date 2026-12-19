@@ -230,7 +230,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 		},
 	}
 
-	let mut Workers = Workers { Text, File:FilePath, Found:Vec::new() };
+	let mut Workers = Workers { File:FilePath, Found:Vec::new(), Text };
 
 	Workers.visit_program(&Return.program);
 
@@ -257,13 +257,13 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 		};
 
 		Edits.push(Patch::Edit {
-			Start:*Start,
-
 			End:*End,
 
 			Expected,
 
 			Replacement:Replaced.clone(),
+
+			Start:*Start,
 		});
 	}
 

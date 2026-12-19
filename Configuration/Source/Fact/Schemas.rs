@@ -38,7 +38,7 @@ pub(crate) fn From<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Schema::Type> {
-	let mut Collector = Collector { Text, Out:Vec::new() };
+	let mut Collector = Collector { Out:Vec::new(), Text };
 
 	Collector.visit_program(Program);
 
@@ -77,27 +77,27 @@ impl<'a> Collector<'a> {
 		Span:oxc_span::Span,
 	) -> Store::Schema::Type {
 		Store::Schema::Type {
+			Derivation:String::from("oxc:declaration"),
+
+			Extends:Vec::new(),
+
+			Holes:Vec::new(),
+
 			Id:String::new(),
 
 			Kind:Kind.to_string(),
 
-			Name,
-
-			Module:String::new(),
-
 			Line:Some(self.Line(Span.start)),
-
-			SourceSha256:None,
-
-			Side:String::new(),
-
-			Extends:Vec::new(),
 
 			Members:Vec::new(),
 
-			Holes:Vec::new(),
+			Module:String::new(),
 
-			Derivation:String::from("oxc:declaration"),
+			Name,
+
+			Side:String::new(),
+
+			SourceSha256:None,
 		}
 	}
 
@@ -194,9 +194,9 @@ impl<'a> Collector<'a> {
 		);
 
 		One.Members.push(Store::Schema::Member {
-			Name:It.id.name.to_string(),
-
 			Kind:String::from("alias"),
+
+			Name:It.id.name.to_string(),
 
 			Signature:Text.clone(),
 		});
@@ -249,9 +249,9 @@ impl<'a> Collector<'a> {
 			let Name = Text.split('=').next().unwrap_or("").trim().to_string();
 
 			One.Members.push(Store::Schema::Member {
-				Name,
-
 				Kind:String::from("enum"),
+
+				Name,
 
 				Signature:Text,
 			});
@@ -274,9 +274,9 @@ impl<'a> Collector<'a> {
 		}
 
 		One.Members.push(Store::Schema::Member {
-			Name:Member_Name(&Text),
-
 			Kind:Member_Kind(&Text).to_string(),
+
+			Name:Member_Name(&Text),
 
 			Signature:Text.clone(),
 		});

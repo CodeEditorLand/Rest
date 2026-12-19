@@ -155,23 +155,23 @@ fn SameNameIsForwardedBare() {
 #[test]
 fn EmptyModuleIsRefused() {
 	let Mutated = Substitute::Type::Substitution {
-		Identity:"Test.Empty".to_string(),
-
-		OriginalModule:String::new(),
-
-		ProviderModule:"vs/a.js".to_string(),
-
 		Exports:vec![Substitute::Type::ExportBinding {
 			Original:"A".to_string(),
 
 			Replacement:"A".to_string(),
 		}],
 
+		Identity:"Test.Empty".to_string(),
+
+		IncludeDefault:false,
+
+		OriginalModule:String::new(),
+
+		ProviderModule:"vs/a.js".to_string(),
+
 		Service:"testService",
 
 		Surface:Substitute::Type::Surface::Export,
-
-		IncludeDefault:false,
 	};
 
 	match Substitute::Materialize::Fn(&Mutated) {
@@ -191,19 +191,19 @@ fn EmptyModuleIsRefused() {
 #[test]
 fn EmptyExportsIsRefused() {
 	let Mutated = Substitute::Type::Substitution {
+		Exports:Vec::new(),
+
 		Identity:"Test.EmptyExports".to_string(),
+
+		IncludeDefault:false,
 
 		OriginalModule:"vs/a.js".to_string(),
 
 		ProviderModule:"vs/b.js".to_string(),
 
-		Exports:Vec::new(),
-
 		Service:"testService",
 
 		Surface:Substitute::Type::Surface::Export,
-
-		IncludeDefault:false,
 	};
 
 	match Substitute::Materialize::Fn(&Mutated) {
@@ -304,23 +304,23 @@ fn EveryMovedContractKeepsItsPlacement() {
 /// A contract with one binding between two module identities.
 fn Contract(Original:&str, Provider:&str) -> Substitute::Type::Substitution {
 	Substitute::Type::Substitution {
-		Identity:"Test".to_string(),
-
-		OriginalModule:Original.to_string(),
-
-		ProviderModule:Provider.to_string(),
-
 		Exports:vec![Substitute::Type::ExportBinding {
 			Original:"A".to_string(),
 
 			Replacement:"A".to_string(),
 		}],
 
+		Identity:"Test".to_string(),
+
+		IncludeDefault:false,
+
+		OriginalModule:Original.to_string(),
+
+		ProviderModule:Provider.to_string(),
+
 		Service:"testService",
 
 		Surface:Substitute::Type::Surface::Export,
-
-		IncludeDefault:false,
 	}
 }
 
@@ -373,12 +373,6 @@ fn SelfSubstitutionIsRefused() {
 #[test]
 fn DuplicateExportIsRefused() {
 	let Mutated = Substitute::Type::Substitution {
-		Identity:"Test.Duplicate".to_string(),
-
-		OriginalModule:"vs/platform/service.js".to_string(),
-
-		ProviderModule:"vs/platform/Other.js".to_string(),
-
 		Exports:vec![
 			Substitute::Type::ExportBinding {
 				Original:"A".to_string(),
@@ -392,11 +386,17 @@ fn DuplicateExportIsRefused() {
 			},
 		],
 
+		Identity:"Test.Duplicate".to_string(),
+
+		IncludeDefault:false,
+
+		OriginalModule:"vs/platform/service.js".to_string(),
+
+		ProviderModule:"vs/platform/Other.js".to_string(),
+
 		Service:"testService",
 
 		Surface:Substitute::Type::Surface::Export,
-
-		IncludeDefault:false,
 	};
 
 	assert_eq!(

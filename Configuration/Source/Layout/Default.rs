@@ -49,12 +49,12 @@ pub fn Fn() -> Struct {
 	Struct {
 		Dependency:"../../Dependency/Microsoft/Dependency/Editor",
 
-		Target:"../Rest/Target/Microsoft/VSCode",
-
-		Source:"src",
+		Extension:"extensions",
 
 		Out:"out",
 
-		Extension:"extensions",
+		Source:"src",
+
+		Target:"../Rest/Target/Microsoft/VSCode",
 	}
 }

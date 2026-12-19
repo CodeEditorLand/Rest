@@ -145,7 +145,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 		},
 	}
 
-	let mut Collector = Collector { Text, Found:None };
+	let mut Collector = Collector { Found:None, Text };
 
 	Collector.visit_program(&Return.program);
 
@@ -167,7 +167,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	// own text, and the statement's `;` is outside the node's span.
 	match Patch::Fn(
 		Text,
-		&[Patch::Edit { Start, End, Expected, Replacement:Replacement() }],
+		&[Patch::Edit { End, Expected, Replacement:Replacement(), Start }],
 	) {
 		Ok(Each) => Ok(Outcome::Rewritten(format!("{}\n{}", Marker, Each))),
 

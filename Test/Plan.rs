@@ -54,9 +54,9 @@ fn Pass(
 	Writes:&[&str],
 ) -> Plan::Pass {
 	Plan::Pass {
-		Identity:Identity.to_string(),
-
 		After:After.iter().map(|Each| Each.to_string()).collect(),
+
+		Identity:Identity.to_string(),
 
 		Reads:Reads.iter().map(|Each| Each.to_string()).collect(),
 

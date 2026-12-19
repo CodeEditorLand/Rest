@@ -175,13 +175,13 @@ pub fn Fn(
 
 					Key,
 
-					When:Prop("when"),
-
-					Platform:Prop("platform"),
+					Line:Some(Hit.Call_Line),
 
 					Module:Relative.to_string(),
 
-					Line:Some(Hit.Call_Line),
+					Platform:Prop("platform"),
+
+					When:Prop("when"),
 				});
 			},
 
@@ -189,11 +189,11 @@ pub fn Fn(
 				Out.ExtensionPoints.push(Store::ExtensionPoint::Type {
 					Id:Hit.Key.clone(),
 
-					Owner:Relative.to_string(),
+					Line:Some(Hit.Line),
 
 					Module:Relative.to_string(),
 
-					Line:Some(Hit.Line),
+					Owner:Relative.to_string(),
 				});
 			},
 
@@ -203,11 +203,11 @@ pub fn Fn(
 
 					Group:Prop("group"),
 
-					When:Prop("when"),
+					Line:Some(Hit.Call_Line),
 
 					Module:Relative.to_string(),
 
-					Line:Some(Hit.Call_Line),
+					When:Prop("when"),
 				});
 			},
 
@@ -217,27 +217,27 @@ pub fn Fn(
 				let Mechanism = String::from("getChannel");
 
 				Out.Surfaces.push(Store::Surface::Type {
+					Derivation:String::from("oxc:getChannel"),
+
 					Id:Store::Surface::Id_Of(&Plane, &Mechanism, &Hit.Key, ""),
-
-					Plane,
-
-					Mechanism,
 
 					Key:Hit.Key.clone(),
 
-					Method:String::new(),
+					Mechanism,
 
-					Signature:String::new(),
+					Method:String::new(),
 
 					Owner:String::new(),
 
+					Plane,
+
 					Provider:String::from("Unknown"),
+
+					Signature:String::new(),
 
 					Source:format!("{Relative}:{}", Hit.Call_Line),
 
 					Status:String::from("Derived"),
-
-					Derivation:String::from("oxc:getChannel"),
 				});
 			},
 
@@ -259,27 +259,27 @@ pub fn Fn(
 				};
 
 				Out.Surfaces.push(Store::Surface::Type {
+					Derivation:format!("oxc:{}", Hit.ID),
+
 					Id:Store::Surface::Id_Of(&Plane, &Mechanism, &Hit.Key, ""),
-
-					Plane,
-
-					Mechanism,
 
 					Key:Hit.Key.clone(),
 
-					Method:String::new(),
+					Mechanism,
 
-					Signature:String::new(),
+					Method:String::new(),
 
 					Owner:String::new(),
 
+					Plane,
+
 					Provider:String::from("Unknown"),
+
+					Signature:String::new(),
 
 					Source:format!("{Relative}:{}", Hit.Call_Line),
 
 					Status:String::from("Derived"),
-
-					Derivation:format!("oxc:{}", Hit.ID),
 				});
 			},
 

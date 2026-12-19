@@ -95,9 +95,9 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 
 		Import:None,
 
-		Startup:None,
-
 		Ready:None,
+
+		Startup:None,
 	};
 
 	Finder.visit_program(&Parsed.program);

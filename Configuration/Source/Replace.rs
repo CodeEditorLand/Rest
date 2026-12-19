@@ -101,7 +101,7 @@ pub fn Fn(Text:&str, Rules:&[Rule], Marker:Option<&str>) -> Outcome {
 				None => Next,
 			};
 
-			Outcome::Changed { Text, Absent }
+			Outcome::Changed { Absent, Text }
 		},
 
 		false => Outcome::Absent(Absent),

@@ -123,7 +123,7 @@ impl<'a> Collector<'a> {
 			},
 		};
 
-		self.Found.push(Edit { Start, End, Expected });
+		self.Found.push(Edit { End, Expected, Start });
 	}
 }
 
@@ -168,7 +168,7 @@ pub fn Flip(
 		},
 	}
 
-	let mut Collector = Collector { Text, Property:Name, Found:Vec::new() };
+	let mut Collector = Collector { Found:Vec::new(), Property:Name, Text };
 
 	Collector.visit_program(&Return.program);
 

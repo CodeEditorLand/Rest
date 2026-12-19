@@ -34,7 +34,7 @@ pub fn From(
 
 	Enums:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Vec<Store::Surface::Type> {
-	let mut Collector = Collector { Text, Relative, Enums, Out:Vec::new() };
+	let mut Collector = Collector { Enums, Out:Vec::new(), Relative, Text };
 
 	Collector.visit_program(Program);
 
@@ -84,29 +84,29 @@ impl<'a> Visit<'a> for Collector<'a> {
 								);
 
 								self.Out.push(Store::Surface::Type {
+									Derivation:String::from("oxc:channel-call"),
+
 									Id:Store::Surface::Id_Of(
 										&Plane, &Mechanism, &Key, "",
 									),
 
-									Plane,
+									Key,
 
 									Mechanism,
 
-									Key,
-
 									Method:String::new(),
-
-									Signature:String::from(Receiver),
 
 									Owner:String::new(),
 
+									Plane,
+
 									Provider:String::from("Unknown"),
+
+									Signature:String::from(Receiver),
 
 									Source:format!("{}:{Line}", self.Relative),
 
 									Status:String::from("Derived"),
-
-									Derivation:String::from("oxc:channel-call"),
 								});
 							}
 						}

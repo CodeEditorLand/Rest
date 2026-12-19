@@ -79,9 +79,9 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 								.await
 								.unwrap_or_else(|Cause| {
 									Err(Diagnostic::Struct {
-										File:"<worker>".to_string(),
-
 										Cause:Cause.to_string(),
+
+										File:"<worker>".to_string(),
 
 										Read:true,
 									})

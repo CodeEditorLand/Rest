@@ -160,15 +160,15 @@ pub fn Fn(
 			});
 
 			Store::Mined::Type {
-				Motif,
+				Claimed,
 
 				Count,
 
 				Modules:Modules.len() as u64,
 
-				Sample,
+				Motif,
 
-				Claimed,
+				Sample,
 			}
 		})
 		.collect();
@@ -190,38 +190,38 @@ pub fn Fn(
 	let Consumers = Store::Consumer::Derive(&Services, &ReferenceMap);
 
 	Outcome {
-		Services,
-
-		Consumers,
-
 		Channels,
-
-		Schemas,
-
-		Proxies,
-
-		Conditions,
 
 		Commands,
 
-		Keybindings,
+		Conditions,
 
-		ExtensionPoints,
-
-		Menus,
-
-		StateFamilies,
+		Consumers,
 
 		Events,
 
-		Surfaces,
+		ExtensionPoints,
 
-		Mined,
+		Keybindings,
 
 		Matched:Matched.into_iter().collect(),
 
+		Menus,
+
+		Mined,
+
+		Proxies,
+
 		Scanned,
 
+		Schemas,
+
+		Services,
+
 		Skipped,
+
+		StateFamilies,
+
+		Surfaces,
 	}
 }

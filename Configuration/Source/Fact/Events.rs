@@ -38,7 +38,7 @@ pub(crate) fn From<'a>(
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Event::Type> {
 	let mut Collector =
-		Collector { Text, Out:Vec::new(), Service:String::new() };
+		Collector { Out:Vec::new(), Service:String::new(), Text };
 
 	Collector.visit_program(Program);
 
@@ -76,17 +76,17 @@ impl<'a> Collector<'a> {
 		}
 
 		self.Out.push(Store::Event::Type {
-			Service:self.Service.clone(),
-
-			Name:Name.to_string(),
-
-			Signature:self.Slice(At.start, At.end).to_string(),
+			Line:self.Line(Name_At),
 
 			Module:String::new(),
 
+			Name:Name.to_string(),
+
+			Service:self.Service.clone(),
+
 			// The member's own line: a decorator on the line above belongs
 			// to the member's span, not to its declaration line.
-			Line:self.Line(Name_At),
+			Signature:self.Slice(At.start, At.end).to_string(),
 		});
 	}
 

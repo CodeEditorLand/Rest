@@ -97,15 +97,15 @@ pub mod Candidate {
 		Exclude:Vec<String>,
 	) -> Candidate {
 		Candidate {
-			From:Join!(Paths.Dependency, Relative),
-
-			To:Join!(Paths.Target, Relative),
-
-			Recursive,
+			Exclude,
 
 			Force:true,
 
-			Exclude,
+			From:Join!(Paths.Dependency, Relative),
+
+			Recursive,
+
+			To:Join!(Paths.Target, Relative),
 		}
 	}
 

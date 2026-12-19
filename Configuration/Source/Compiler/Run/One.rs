@@ -68,9 +68,9 @@ pub fn Fn(
 
 	Compiler.Compile(File, Source, &Destination).map(|_| ()).map_err(|Cause| {
 		Diagnostic::Struct {
-			File:File.to_string(),
-
 			Cause:Cause.to_string(),
+
+			File:File.to_string(),
 
 			Read:false,
 		}

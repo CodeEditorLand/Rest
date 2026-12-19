@@ -50,11 +50,11 @@ pub fn Fn(Subject:&str, Payload:&str, Output:&str) -> Option<Receipt> {
 
 		false => {
 			Some(Receipt {
-				Subject:Subject.to_string(),
+				Output:Fingerprint(Output),
 
 				Payload:Fingerprint(Payload),
 
-				Output:Fingerprint(Output),
+				Subject:Subject.to_string(),
 			})
 		},
 	}

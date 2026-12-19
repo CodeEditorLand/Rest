@@ -263,8 +263,8 @@ pub fn Fn(Each:&Type::Substitution) -> Type::Materialization {
 	));
 
 	Type::Materialization::Ok {
-		Specifier:Relative.clone(),
-
 		Source:Source(Each, &Relative),
+
+		Specifier:Relative.clone(),
 	}
 }

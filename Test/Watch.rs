@@ -117,9 +117,9 @@ async fn a_watched_rebuild_writes_under_the_output_directory() {
 	let Options = Configuration::Compile::Struct {
 		Entry:vec![vec![Source.to_string_lossy().to_string()]],
 
-		Pattern:".ts".to_string(),
-
 		Output:Output.to_string_lossy().to_string(),
+
+		Pattern:".ts".to_string(),
 
 		..Configuration::Compile::Struct::default()
 	};

@@ -98,7 +98,7 @@ pub fn From_With<'a>(
 		Consts.insert(Key.clone(), Value.clone());
 	}
 
-	let mut Collector = Collector { Text, Kinds, Out:Vec::new(), Consts };
+	let mut Collector = Collector { Consts, Kinds, Out:Vec::new(), Text };
 
 	Collector.visit_program(Program);
 
@@ -199,18 +199,18 @@ impl<'a> Visit<'a> for Collector<'a> {
 									Extract::Props_Of(self.Text, It, Index);
 
 								self.Out.push(Hit {
-									ID:Id,
-									Key,
-									Line:Extract::Line_Of(self.Text, Start),
-									Target,
-									Service,
-									Interface,
-									Props,
 									Call_Line:Extract::Line_Of(
 										self.Text,
 										It.span.start,
 									),
+									ID:Id,
+									Interface,
+									Key,
+									Line:Extract::Line_Of(self.Text, Start),
+									Props,
+									Service,
 									Symbol:String::new(),
+									Target,
 								});
 							},
 
@@ -327,23 +327,23 @@ impl<'a> Visit<'a> for Collector<'a> {
 										};
 
 										self.Out.push(Hit {
+											Call_Line:Extract::Line_Of(
+												self.Text,
+												It.span.start,
+											),
 											ID:Id,
+											Interface:Target::Interface_Of(
+												self.Text, Call,
+											),
 											Key,
 											Line:Extract::Line_Of(
 												self.Text,
 												It.span.start,
 											),
-											Target:String::new(),
-											Service:String::new(),
-											Interface:Target::Interface_Of(
-												self.Text, Call,
-											),
 											Props:Vec::new(),
-											Call_Line:Extract::Line_Of(
-												self.Text,
-												It.span.start,
-											),
+											Service:String::new(),
 											Symbol,
+											Target:String::new(),
 										});
 									},
 

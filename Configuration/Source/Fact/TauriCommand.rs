@@ -57,27 +57,27 @@ pub fn From(Text:&str, Relative:&str) -> Vec<Store::Surface::Type> {
 		let Mechanism = String::from("tauri-command");
 
 		Out.push(Store::Surface::Type {
+			Derivation:String::from("rust:tauri-command"),
+
 			Id:Store::Surface::Id_Of(&Plane, &Mechanism, &Name, ""),
-
-			Plane,
-
-			Mechanism,
 
 			Key:Name,
 
-			Method:String::new(),
+			Mechanism,
 
-			Signature:String::new(),
+			Method:String::new(),
 
 			Owner:String::from("Mountain"),
 
+			Plane,
+
 			Provider:String::from("Native"),
+
+			Signature:String::new(),
 
 			Source:format!("{Relative}:{}", Index + 1),
 
 			Status:String::from("Derived"),
-
-			Derivation:String::from("rust:tauri-command"),
 		});
 
 		Pending = false;

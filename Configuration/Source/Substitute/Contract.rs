@@ -28,9 +28,15 @@ use super::Type;
 /// `ElectronIPCMainProcessService` replaced by the Tauri-backed provider.
 pub fn ElectronIPCMainProcessService() -> Type::Substitution {
 	Type::Substitution {
+		Exports:vec![Type::ExportBinding {
+			Original:"ElectronIPCMainProcessService".to_string(),
+
+			Replacement:"TauriMainProcessService".to_string(),
+		}],
+
 		Identity:"Rest.ElectronIPCMainProcessService".to_string(),
 
-		Service:"mainProcessService",
+		IncludeDefault:false,
 
 		OriginalModule:"vs/platform/ipc/electron-browser/mainProcessService.js"
 			.to_string(),
@@ -39,24 +45,24 @@ pub fn ElectronIPCMainProcessService() -> Type::Substitution {
 		                TauriMainProcessService.js"
 			.to_string(),
 
-		Exports:vec![Type::ExportBinding {
-			Original:"ElectronIPCMainProcessService".to_string(),
-
-			Replacement:"TauriMainProcessService".to_string(),
-		}],
+		Service:"mainProcessService",
 
 		Surface:Type::Surface::Export,
-
-		IncludeDefault:false,
 	}
 }
 
 /// `SharedProcessService` replaced by the Tauri-backed shim.
 pub fn SharedProcessService() -> Type::Substitution {
 	Type::Substitution {
+		Exports:vec![Type::ExportBinding {
+			Original:"SharedProcessService".to_string(),
+
+			Replacement:"SharedProcessService".to_string(),
+		}],
+
 		Identity:"Rest.SharedProcessService".to_string(),
 
-		Service:"sharedProcessService",
+		IncludeDefault:true,
 
 		OriginalModule:"vs/workbench/services/sharedProcess/electron-browser/\
 		                sharedProcessService.js"
@@ -66,32 +72,15 @@ pub fn SharedProcessService() -> Type::Substitution {
 		                CELSharedProcessService.js"
 			.to_string(),
 
-		Exports:vec![Type::ExportBinding {
-			Original:"SharedProcessService".to_string(),
-
-			Replacement:"SharedProcessService".to_string(),
-		}],
+		Service:"sharedProcessService",
 
 		Surface:Type::Surface::Export,
-
-		IncludeDefault:true,
 	}
 }
 
 /// `TelemetryService` replaced by the no-op stub.
 pub fn TelemetryService() -> Type::Substitution {
 	Type::Substitution {
-		Identity:"Rest.TelemetryService".to_string(),
-
-		Service:"telemetryService",
-
-		OriginalModule:"vs/platform/telemetry/common/telemetryService.js"
-			.to_string(),
-
-		ProviderModule:"vs/platform/telemetry/common/CELNullTelemetryService.\
-		                js"
-		.to_string(),
-
 		Exports:vec![
 			Type::ExportBinding {
 				Original:"TelemetryService".to_string(),
@@ -105,29 +94,40 @@ pub fn TelemetryService() -> Type::Substitution {
 			},
 		],
 
-		Surface:Type::Surface::Export,
+		Identity:"Rest.TelemetryService".to_string(),
 
 		IncludeDefault:true,
+
+		OriginalModule:"vs/platform/telemetry/common/telemetryService.js"
+			.to_string(),
+
+		ProviderModule:"vs/platform/telemetry/common/CELNullTelemetryService.\
+		                js"
+		.to_string(),
+
+		Service:"telemetryService",
+
+		Surface:Type::Surface::Export,
 	}
 }
 
 /// `UpdateService` replaced by the never-update stub.
 pub fn UpdateService() -> Type::Substitution {
 	Type::Substitution {
+		Exports:UpdateBindings(),
+
 		Identity:"Rest.UpdateService".to_string(),
 
-		Service:"updateService",
+		IncludeDefault:true,
 
 		OriginalModule:"vs/platform/update/common/updateService.js".to_string(),
 
 		ProviderModule:"vs/platform/update/common/CELNullUpdateService.js"
 			.to_string(),
 
-		Exports:UpdateBindings(),
+		Service:"updateService",
 
 		Surface:Type::Surface::Export,
-
-		IncludeDefault:true,
 	}
 }
 
@@ -135,9 +135,11 @@ pub fn UpdateService() -> Type::Substitution {
 /// replaced by the same stub.
 pub fn AbstractUpdateService() -> Type::Substitution {
 	Type::Substitution {
+		Exports:UpdateBindings(),
+
 		Identity:"Rest.AbstractUpdateService".to_string(),
 
-		Service:"abstractUpdateService",
+		IncludeDefault:true,
 
 		OriginalModule:"vs/platform/update/common/abstractUpdateService.js"
 			.to_string(),
@@ -145,11 +147,9 @@ pub fn AbstractUpdateService() -> Type::Substitution {
 		ProviderModule:"vs/platform/update/common/CELNullUpdateService.js"
 			.to_string(),
 
-		Exports:UpdateBindings(),
+		Service:"abstractUpdateService",
 
 		Surface:Type::Surface::Export,
-
-		IncludeDefault:true,
 	}
 }
 
@@ -157,18 +157,6 @@ pub fn AbstractUpdateService() -> Type::Substitution {
 /// the marketplace.
 pub fn ExtensionGalleryService() -> Type::Substitution {
 	Type::Substitution {
-		Identity:"Rest.ExtensionGalleryService".to_string(),
-
-		Service:"extensionGalleryService",
-
-		OriginalModule:"vs/platform/extensionManagement/common/\
-		                extensionGalleryService.js"
-			.to_string(),
-
-		ProviderModule:"vs/platform/extensionManagement/common/\
-		                CELNullExtensionGalleryService.js"
-			.to_string(),
-
 		Exports:vec![
 			Type::ExportBinding {
 				Original:"ExtensionGalleryService".to_string(),
@@ -187,9 +175,21 @@ pub fn ExtensionGalleryService() -> Type::Substitution {
 			},
 		],
 
-		Surface:Type::Surface::Export,
+		Identity:"Rest.ExtensionGalleryService".to_string(),
 
 		IncludeDefault:true,
+
+		OriginalModule:"vs/platform/extensionManagement/common/\
+		                extensionGalleryService.js"
+			.to_string(),
+
+		ProviderModule:"vs/platform/extensionManagement/common/\
+		                CELNullExtensionGalleryService.js"
+			.to_string(),
+
+		Service:"extensionGalleryService",
+
+		Surface:Type::Surface::Export,
 	}
 }
 
@@ -197,9 +197,11 @@ pub fn ExtensionGalleryService() -> Type::Substitution {
 /// Mountain-backed provider.
 pub fn SearchService() -> Type::Substitution {
 	Type::Substitution {
+		Exports:SearchBindings(),
+
 		Identity:"Rest.SearchService".to_string(),
 
-		Service:"searchService",
+		IncludeDefault:false,
 
 		OriginalModule:"vs/workbench/services/search/electron-browser/\
 		                searchService.js"
@@ -209,20 +211,20 @@ pub fn SearchService() -> Type::Substitution {
 		                js"
 		.to_string(),
 
-		Exports:SearchBindings(),
+		Service:"searchService",
 
 		Surface:Type::Surface::Registration,
-
-		IncludeDefault:false,
 	}
 }
 
 /// The browser `RemoteSearchService`, replaced by the same provider.
 pub fn BrowserSearchService() -> Type::Substitution {
 	Type::Substitution {
+		Exports:SearchBindings(),
+
 		Identity:"Rest.BrowserSearchService".to_string(),
 
-		Service:"searchService",
+		IncludeDefault:false,
 
 		OriginalModule:"vs/workbench/services/search/browser/searchService.js"
 			.to_string(),
@@ -231,11 +233,9 @@ pub fn BrowserSearchService() -> Type::Substitution {
 		                js"
 		.to_string(),
 
-		Exports:SearchBindings(),
+		Service:"searchService",
 
 		Surface:Type::Surface::Export,
-
-		IncludeDefault:false,
 	}
 }
 
@@ -280,9 +280,11 @@ fn SearchBindings() -> Vec<Type::ExportBinding> {
 /// Mountain-backed provider.
 pub fn ExtensionScannerService() -> Type::Substitution {
 	Type::Substitution {
+		Exports:ScannerBindings(),
+
 		Identity:"Rest.ExtensionScannerService".to_string(),
 
-		Service:"IExtensionsScannerService",
+		IncludeDefault:false,
 
 		OriginalModule:"vs/workbench/services/extensions/electron-browser/\
 		                extensionsScannerService.js"
@@ -292,20 +294,20 @@ pub fn ExtensionScannerService() -> Type::Substitution {
 		                CELExtensionsScannerService.js"
 			.to_string(),
 
-		Exports:ScannerBindings(),
+		Service:"IExtensionsScannerService",
 
 		Surface:Type::Surface::Export,
-
-		IncludeDefault:false,
 	}
 }
 
 /// The browser extension scanner, replaced by the same provider.
 pub fn BrowserExtensionScannerService() -> Type::Substitution {
 	Type::Substitution {
+		Exports:ScannerBindings(),
+
 		Identity:"Rest.BrowserExtensionScannerService".to_string(),
 
-		Service:"IExtensionsScannerService",
+		IncludeDefault:false,
 
 		OriginalModule:"vs/workbench/services/extensions/browser/\
 		                extensionsScannerService.js"
@@ -315,11 +317,9 @@ pub fn BrowserExtensionScannerService() -> Type::Substitution {
 		                CELExtensionsScannerService.js"
 			.to_string(),
 
-		Exports:ScannerBindings(),
+		Service:"IExtensionsScannerService",
 
 		Surface:Type::Surface::Export,
-
-		IncludeDefault:false,
 	}
 }
 

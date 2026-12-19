@@ -128,21 +128,21 @@ pub fn From_With<'a>(
 			};
 
 			Store::Channel::Type {
+				Derivation:String::from("oxc:registerChannel"),
+
 				Id:Hit.Key,
-
-				Target,
-
-				Service,
-
-				Module:String::new(),
 
 				Line:Some(Hit.Line),
 
-				SourceSha256:None,
+				Module:String::new(),
+
+				Service,
 
 				Side:String::new(),
 
-				Derivation:String::from("oxc:registerChannel"),
+				SourceSha256:None,
+
+				Target,
 			}
 		})
 		.collect()

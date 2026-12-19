@@ -59,4 +59,4 @@ export function getVersion(): string {
 	}
 }
 
-export default { run, getVersion };
+export default { getVersion, run };

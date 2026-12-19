@@ -65,38 +65,38 @@ pub struct Struct {
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
-			Target:"esnext".to_string(),
+			Comments:false,
 
-			Module:"commonjs".to_string(),
+			EmitDecoratorsMetadata:false,
 
 			// TypeScript's default, and VS Code's: its pinned
 			// `tsconfig.base.json` sets `experimentalDecorators` but never
 			// `emitDecoratorMetadata`. Emitting metadata adds a helper import
 			// per decorated file - 3,173 of 12,389 in this tree - for a value
 			// nothing reads.
-			EmitDecoratorsMetadata:false,
+			ExperimentalDecorators:true,
 
 			// VS Code's pinned `tsconfig.base.json` enables it; without it a
 			// parameter decorator such as `@ILogService` reaches the output
 			// verbatim and the emitted file is not JavaScript.
-			ExperimentalDecorators:true,
+			Minify:false,
 
 			// VS Code compatibility: the assignment form, which its pinned
 			// tsconfig declares as `useDefineForClassFields: false`.
-			UseDefineForClassFields:false,
+			Module:"commonjs".to_string(),
 
-			Minify:false,
+			ModuleFormat:ModuleFormat::Enum::None,
 
 			// Derived from `Module` by `From` and the CLI; the standalone
 			// default preserves what each file already wrote.
-			ModuleFormat:ModuleFormat::Enum::None,
+			SourceMap:false,
 
 			// VS Code's pinned `src/tsconfig.json` declares `sourceMap: false`.
-			SourceMap:false,
+			Target:"esnext".to_string(),
 
 			// Off keeps the bytes Rest emits today (comment-free modules);
 			// upstream declares `removeComments: false`, which `From` inherits.
-			Comments:false,
+			UseDefineForClassFields:false,
 		}
 	}
 }

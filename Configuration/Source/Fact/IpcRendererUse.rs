@@ -33,7 +33,7 @@ pub fn From(
 
 	Enums:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Vec<Store::Surface::Type> {
-	let mut Collector = Collector { Text, Relative, Enums, Out:Vec::new() };
+	let mut Collector = Collector { Enums, Out:Vec::new(), Relative, Text };
 
 	Collector.visit_program(Program);
 
@@ -77,29 +77,29 @@ impl<'a> Visit<'a> for Collector<'a> {
 							);
 
 							self.Out.push(Store::Surface::Type {
+								Derivation:String::from("oxc:ipcRenderer"),
+
 								Id:Store::Surface::Id_Of(
 									&Plane, &Mechanism, &Key, Method,
 								),
 
-								Plane,
+								Key,
 
 								Mechanism,
 
-								Key,
-
 								Method:String::from(Method),
-
-								Signature:String::new(),
 
 								Owner:String::new(),
 
+								Plane,
+
 								Provider:String::from("Unknown"),
+
+								Signature:String::new(),
 
 								Source:format!("{}:{Line}", self.Relative),
 
 								Status:String::from("Derived"),
-
-								Derivation:String::from("oxc:ipcRenderer"),
 							});
 						}
 					}

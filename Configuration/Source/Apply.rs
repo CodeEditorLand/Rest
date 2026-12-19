@@ -60,15 +60,15 @@ pub fn Fn(Root:&Path, Contracts:&[Type::Substitution]) -> Report {
 	Configured(
 		Root,
 		&Policy {
-			Contracts,
-
 			Bundled:false,
-
-			Disable:&[],
 
 			Configure:&[],
 
+			Contracts,
+
 			Defines:&[],
+
+			Disable:&[],
 
 			Sequential:&[],
 
@@ -112,15 +112,15 @@ impl<'a> Policy<'a> {
 	/// No product policy: the additive set only, no contracts.
 	pub fn Empty() -> Self {
 		Self {
-			Contracts:&[],
-
 			Bundled:false,
-
-			Disable:&[],
 
 			Configure:&[],
 
+			Contracts:&[],
+
 			Defines:&[],
+
+			Disable:&[],
 
 			Sequential:&[],
 
@@ -210,15 +210,15 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 					return File_Result {
 						Matched:None,
 
-						Written:None,
-
-						Unchanged:false,
-
 						Refused:Some(Refusal {
 							Module,
 
 							Reason:Cause.to_string(),
 						}),
+
+						Unchanged:false,
+
+						Written:None,
 					};
 				},
 			};
@@ -230,17 +230,17 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 				&Module,
 				&Current,
 				&crate::Realize::Context {
-					Contracts,
-
-					MapExists,
-
 					Bundled,
-
-					Disable,
 
 					Configure,
 
+					Contracts,
+
 					Defines,
+
+					Disable,
+
+					MapExists,
 
 					Sequential,
 
@@ -264,11 +264,11 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 					return File_Result {
 						Matched:Matched_Here,
 
-						Written:None,
+						Refused:None,
 
 						Unchanged:true,
 
-						Refused:None,
+						Written:None,
 					};
 				},
 
@@ -276,11 +276,11 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 					return File_Result {
 						Matched:Matched_Here,
 
-						Written:None,
+						Refused:None,
 
 						Unchanged:false,
 
-						Refused:None,
+						Written:None,
 					};
 				},
 
@@ -288,11 +288,11 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 					return File_Result {
 						Matched:Matched_Here,
 
-						Written:None,
+						Refused:Some(Refusal { Module, Reason }),
 
 						Unchanged:false,
 
-						Refused:Some(Refusal { Module, Reason }),
+						Written:None,
 					};
 				},
 			};
@@ -302,11 +302,11 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 					File_Result {
 						Matched:Matched_Here,
 
-						Written:None,
+						Refused:None,
 
 						Unchanged:true,
 
-						Refused:None,
+						Written:None,
 					}
 				},
 
@@ -316,11 +316,11 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 							File_Result {
 								Matched:Matched_Here,
 
-								Written:Some(Path.to_path_buf()),
+								Refused:None,
 
 								Unchanged:false,
 
-								Refused:None,
+								Written:Some(Path.to_path_buf()),
 							}
 						},
 
@@ -328,15 +328,15 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 							File_Result {
 								Matched:Matched_Here,
 
-								Written:None,
-
-								Unchanged:false,
-
 								Refused:Some(Refusal {
 									Module,
 
 									Reason:Cause.to_string(),
 								}),
+
+								Unchanged:false,
+
+								Written:None,
 							}
 						},
 					}

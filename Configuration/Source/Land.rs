@@ -45,11 +45,13 @@ pub async fn Fn() -> anyhow::Result<()> {
 	);
 
 	let Options = Configuration::Compile::Struct {
-		Entry:vec![vec![Root]],
+		Config:Profile.Config,
 
 		// Generated trees, vendored dependencies and test harnesses are not
 		// Land's product source; the fragment match is the compile walk's
 		// own rule.
+		Entry:vec![vec![Root]],
+
 		Exclude:vec![
 			String::from("node_modules"),
 			String::from("/Target/"),
@@ -57,8 +59,6 @@ pub async fn Fn() -> anyhow::Result<()> {
 			String::from("/Documentation/"),
 			String::from("/Test/"),
 		],
-
-		Config:Profile.Config,
 
 		Output:Output.clone(),
 

@@ -43,22 +43,22 @@ impl Struct {
 	/// A bundle for the given language.
 	pub fn Fn(Language:&str) -> Self {
 		Self {
-			Language:Language.to_string(),
+			Entries:Vec::new(),
 
 			Hash:String::new(),
 
-			Entries:Vec::new(),
+			Language:Language.to_string(),
 		}
 	}
 
 	/// Add one entry.
 	pub fn Add(&mut self, Key:impl Into<String>, Value:impl Into<String>) {
 		self.Entries.push(Entry::Struct {
+			Comment:None,
+
 			Key:Key.into(),
 
 			Value:Value.into(),
-
-			Comment:None,
 		});
 	}
 

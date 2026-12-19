@@ -55,17 +55,17 @@ impl Struct {
 			.to_string();
 
 		Self {
-			OutputPath:SourcePath.clone(),
-
-			SourcePath,
-
-			Name,
+			Dependencies:Vec::new(),
 
 			Kind,
 
-			Dependencies:Vec::new(),
+			Name,
+
+			OutputPath:SourcePath.clone(),
 
 			Shared:false,
+
+			SourcePath,
 		}
 	}
 }

@@ -40,6 +40,8 @@ pub async fn Fn(Compile:&ArgMatches) -> anyhow::Result<()> {
 
 	Compiler::Run::Fn(
 		Configuration::Compile::Struct {
+			Config:Options::Fn(Compile),
+
 			Entry:vec![vec![Input]],
 
 			Exclude:R!(Compile
@@ -51,8 +53,6 @@ pub async fn Fn(Compile:&ArgMatches) -> anyhow::Result<()> {
 						.collect()
 				})
 				|> Default),
-
-			Config:Options::Fn(Compile),
 
 			Output:Output.clone(),
 

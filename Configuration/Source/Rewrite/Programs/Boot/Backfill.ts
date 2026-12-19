@@ -15,29 +15,29 @@ if (configuration.profiles) {
 
 		if (!Profile.location) {
 			Profile.location = {
-				scheme: Scheme,
-
 				path: "/User/profiles/" + (Profile.id || "default"),
+
+				scheme: Scheme,
 			};
 		}
 
 		if (!Profile.promptsHome) {
-			Profile.promptsHome = { scheme: Scheme, path: "/User/prompts" };
+			Profile.promptsHome = { path: "/User/prompts", scheme: Scheme };
 		}
 
 		if (!Profile.extensionsResource) {
 			Profile.extensionsResource = {
-				scheme: Scheme,
-
 				path: "/User/extensions.json",
+
+				scheme: Scheme,
 			};
 		}
 
 		if (!Profile.mcpResource) {
 			Profile.mcpResource = {
-				scheme: Scheme,
-
 				path: "/User/mcp.json",
+
+				scheme: Scheme,
 			};
 		}
 	};
@@ -61,7 +61,7 @@ if (!Array.isArray(configuration.detectedProfiles)) {
 
 if (!configuration.externalTerminal) {
 
-	configuration.externalTerminal = { windows: {}, osx: {}, linux: {} };
+	configuration.externalTerminal = { linux: {}, osx: {}, windows: {} };
 }
 
 if (!Array.isArray(configuration.perfMarks)) {

@@ -70,7 +70,7 @@ pub fn Default(
 		},
 	}
 
-	let mut Finder = Finder { Property:Name, From, Inside:false, Hit:None };
+	let mut Finder = Finder { From, Hit:None, Inside:false, Property:Name };
 
 	Finder.visit_program(&Parsed.program);
 
@@ -83,13 +83,13 @@ pub fn Default(
 	match Patch::Fn(
 		Text,
 		&[Patch::Edit {
-			Start:Start as usize,
-
 			End:End as usize,
 
 			Expected:Text[Start as usize..End as usize].to_string(),
 
 			Replacement,
+
+			Start:Start as usize,
 		}],
 	) {
 		Ok(Each) => Ok(Some(format!("{}\n{}", Stamp, Each))),

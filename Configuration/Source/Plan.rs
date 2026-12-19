@@ -194,9 +194,9 @@ pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<ID>>, Refusal> {
 					return Err(Refusal::UnorderedConflict {
 						Left:Left.Identity.clone(),
 
-						Right:Right.Identity.clone(),
-
 						Resources,
+
+						Right:Right.Identity.clone(),
 					});
 				},
 			}

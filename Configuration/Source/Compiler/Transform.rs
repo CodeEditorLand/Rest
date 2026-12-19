@@ -122,9 +122,9 @@ pub fn Fn<'a>(
 	// `@ILogService` reaches the output verbatim and the emitted file is not
 	// JavaScript: 31 of the 12,389 modules in `src/vs` did exactly that.
 	let Decorator = DecoratorOptions {
-		legacy:Config.ExperimentalDecorators,
-
 		emit_decorator_metadata:Config.EmitDecoratorsMetadata,
+
+		legacy:Config.ExperimentalDecorators,
 
 		..DecoratorOptions::default()
 	};
@@ -163,15 +163,15 @@ pub fn Fn<'a>(
 	};
 
 	let Options = TransformOptions {
-		typescript:TypeScript,
-
-		jsx:JSX,
-
-		env:Environment,
+		assumptions:Assumptions,
 
 		decorator:Decorator,
 
-		assumptions:Assumptions,
+		env:Environment,
+
+		jsx:JSX,
+
+		typescript:TypeScript,
 		..TransformOptions::default()
 	};
 

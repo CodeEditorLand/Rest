@@ -40,13 +40,13 @@ pub async fn Fn(Watch:&ArgMatches) -> anyhow::Result<()> {
 	Compiler::Watch::Fn(
 		PathBuf::from(&Input),
 		Configuration::Compile::Struct {
-			Entry:vec![vec![Input]],
+			Config:Options::Fn(Watch),
 
 			// A watched rebuild carries no exclusion flag: it rebuilds
 			// the file that changed, not a selected set.
-			Exclude:vec![],
+			Entry:vec![vec![Input]],
 
-			Config:Options::Fn(Watch),
+			Exclude:vec![],
 
 			Output,
 
