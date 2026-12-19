@@ -1,16 +1,31 @@
-//! # Rest::Test::SurfaceFact: the surface collectors over synthetic TS
+//! # Test::SurfaceFact: the surface collectors over synthetic TS
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Parses one small TypeScript program with OXC and runs the surface
-//! collectors over the same AST: `IPCRendererUse`, `ChannelCall`, `VSCodeAPI`
-//! and the generic `Match` rows `ChannelUse` / `RemoteServiceMain`. Each
-//! collector must emit the expected `Store::Surface` row.
+//! - `The_Surface_Collectors_Find_Every_Kind_In_One_Program`: one OXC parse
+//!   of `<Text>` feeds `Fact::IPCRendererUse::From`, `Fact::ChannelCall::From`,
+//!   `Fact::VSCodeAPI::From` and `Fact::Match::From_With` with
+//!   `Fact::Kinds::Defaults`, asserting the exact ids
+//!   `RendererMain/ipcRenderer/vscode:message/invoke`,
+//!   `RendererMain/channel-call/statusbar:set`,
+//!   `RendererExtHost/vscode-api/workspace.openTextDocument`, plus `Match`
+//!   hits `ChannelUse`/`statusbar` and `RemoteServiceMain`/`mainService`.
+//! - `Contribution_Collector_Reads_Manifest_Contributions`:
+//!   `Fact::Contribution::From(&<Manifest>, "publisher.demo",
+//!   "extensions/demo/package.json")` emits `publisher.demo:commands:land.hello`
+//!   and `publisher.demo:configuration:land.enabled`, all with
+//!   `Owner == "publisher.demo"` and `Provider == "Upstream"`.
+//! - `MUST` compare each collector's id exactly, so a missed call or an
+//!   invented row fails (mechanism: exact `==` assertions).
+//! - Refuses a parse diagnostic in the fixture: the parse must be clean
+//!   (mechanism: `assert!(Parsed.diagnostics.is_empty())`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A collector that misses a call or invents a row: the id is compared
-//!   exactly.
+//! - Exercises collectors on in-memory text and a JSON manifest only; the full
+//!   `Fact::Scan` walk, file selection and merge are not covered.
+//! - Covers one fixture per collector; other key forms and refusal paths are
+//!   not exercised here.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -35,6 +50,8 @@ use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 
+/// A synthetic TypeScript program with one IPC call, channel call, API read and
+/// remote-service registration.
 const Text:&str = r#"
 const channel = getChannel("statusbar");
 
@@ -47,6 +64,7 @@ vscode.workspace.openTextDocument("a");
 registerMainProcessRemoteService("mainService", proxy);
 "#;
 
+/// Every surface collector emits its expected row id from one parsed program.
 #[test]
 fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 	let Allocator = Allocator::default();
@@ -122,6 +140,8 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 	);
 }
 
+/// A manifest's command and configuration contributions become surface rows
+/// with the extension owner and `Upstream` provider.
 #[test]
 fn Contribution_Collector_Reads_Manifest_Contributions() {
 	let Manifest:serde_json::Value = serde_json::from_str(

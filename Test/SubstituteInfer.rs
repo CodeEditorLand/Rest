@@ -1,23 +1,28 @@
 //! # Test::SubstituteInfer: the contract is checked against the modules
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The export surface `Substitute::Infer::Fn` reads from real TypeScript, and
-//! the four ways `Verify` refuses a contract whose names are not there.
+//! - `Substitute::Infer::Fn(<Text>, <FilePath>) -> Result<Surface, Vec<String>>`:
+//!   a named function, const and class export appear in `Names`; an
+//!   `export type` lands in `Types` with `Names` empty; re-export specifiers
+//!   appear under their exported names; `export *` sets `Opaque`; `export
+//!   default` sets `Default`; a parse error returns `Err`.
+//! - `Substitute::Infer::Verify(<Contract>, <Original>, <Provider>) -> Vec<Gap>`:
+//!   a contract whose names exist on both sides verifies with no gaps; an
+//!   absent provider export, original export or required default yields a
+//!   `Gap` with `Resolution::Absent`.
+//! - Refuses to call an open surface absent: with `export *` a missing name
+//!   yields `Resolution::Unresolved`, while a missing required default stays
+//!   `Absent` (mechanism: `Resolution` match).
+//! - `MUST` compare the whole name set, so an extra export is as visible as a
+//!   missing one (mechanism: `assert_eq!` against `Set`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The failure this replaces is silent: a re-export naming a symbol the
-//! provider no longer exports is valid JavaScript, resolves to `undefined`,
-//! and is discovered at run time. Each test below is one shape of that
-//! failure made loud at compile time.
-//!
-//! ## What it refuses
-//!
-//! - A surface assertion on one name: the whole set is compared, so an extra
-//!   export is as visible as a missing one.
-//! - A type export counted as a value: `export type` lands in `Types` and the
-//!   value set stays empty.
+//! - Fixtures are single synthetic modules; conditional exports,
+//!   `module.exports` and cross-file re-export resolution are not exercised.
+//! - Does not check contracts against the pinned upstream tree; the
+//!   `Substitute` suite owns that witness.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -55,6 +60,8 @@ fn Electron() -> Substitute::Type::Substitution {
 	Substitute::Contract::ElectronIPCMainProcessService()
 }
 
+/// A named function export appears in `Names` and leaves `Types`, `Default`
+/// and `Opaque` empty.
 #[test]
 fn NamedFunctionIsVisible() {
 	let Each = Surface("export function A() {}\n");
@@ -68,6 +75,7 @@ fn NamedFunctionIsVisible() {
 	assert!(!Each.Opaque);
 }
 
+/// Const and class exports appear in `Names`.
 #[test]
 fn ConstAndClassAreVisible() {
 	let Each = Surface("export const B = 1;\nexport class C {}\n");
@@ -75,6 +83,7 @@ fn ConstAndClassAreVisible() {
 	assert_eq!(Each.Names, Set(&["B", "C"]));
 }
 
+/// A type alias lands in `Types` and not in `Names`.
 #[test]
 fn TypeAliasIsNotAValue() {
 	let Each = Surface("export type T = string;\n");
@@ -84,6 +93,7 @@ fn TypeAliasIsNotAValue() {
 	assert_eq!(Each.Types, Set(&["T"]));
 }
 
+/// Re-export specifiers appear under their exported names, including aliases.
 #[test]
 fn ReExportSpecifiersAreVisible() {
 	let Each = Surface("export { X, Y as Z } from \"./m.js\";\n");
@@ -91,6 +101,7 @@ fn ReExportSpecifiersAreVisible() {
 	assert_eq!(Each.Names, Set(&["X", "Z"]));
 }
 
+/// `export *` marks the surface `Opaque`.
 #[test]
 fn ExportStarIsOpaque() {
 	let Each = Surface("export * from \"./m.js\";\n");
@@ -98,6 +109,7 @@ fn ExportStarIsOpaque() {
 	assert!(Each.Opaque);
 }
 
+/// An anonymous default export sets `Default`.
 #[test]
 fn DefaultIsRecorded() {
 	let Each = Surface("export default class {}\n");
@@ -105,6 +117,7 @@ fn DefaultIsRecorded() {
 	assert!(Each.Default);
 }
 
+/// A module that does not parse returns `Err`.
 #[test]
 fn ParseErrorIsRefused() {
 	let Outcome = Substitute::Infer::Fn("export {", "Module.ts");
@@ -112,6 +125,7 @@ fn ParseErrorIsRefused() {
 	assert!(Outcome.is_err());
 }
 
+/// A contract whose names exist on both sides yields no gaps.
 #[test]
 fn MatchingContractVerifies() {
 	let Original = Surface("export class ElectronIPCMainProcessService {}\n");
@@ -124,6 +138,7 @@ fn MatchingContractVerifies() {
 	);
 }
 
+/// A provider missing the required name yields an `Absent` gap on `Provider`.
 #[test]
 fn AbsentProviderExportIsRefused() {
 	let Original = Surface("export class ElectronIPCMainProcessService {}\n");
@@ -142,6 +157,8 @@ fn AbsentProviderExportIsRefused() {
 	);
 }
 
+/// An original module missing the required name yields an `Absent` gap on
+/// `Original`.
 #[test]
 fn AbsentOriginalExportIsRefused() {
 	let Original = Surface("export class Renamed {}\n");
@@ -160,6 +177,7 @@ fn AbsentOriginalExportIsRefused() {
 	);
 }
 
+/// A provider missing the required default yields an `Absent` `default` gap.
 #[test]
 fn AbsentDefaultIsRefused() {
 	let Original = Surface("export class SharedProcessService {}\n");
@@ -182,6 +200,7 @@ fn AbsentDefaultIsRefused() {
 	);
 }
 
+/// An open provider surface leaves a missing name `Unresolved`.
 #[test]
 fn OpaqueProviderLeavesTheNameUnresolved() {
 	let Original = Surface("export class ElectronIPCMainProcessService {}\n");
@@ -202,6 +221,8 @@ fn OpaqueProviderLeavesTheNameUnresolved() {
 	);
 }
 
+/// An open provider surface reports the required name `Unresolved` and the
+/// default `Absent`.
 #[test]
 fn OpaqueProviderDoesNotForwardDefault() {
 	let Original = Surface("export class SharedProcessService {}\n");

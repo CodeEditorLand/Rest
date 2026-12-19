@@ -1,24 +1,25 @@
 //! # Test::SubstituteSelect: a contract owns one module, by name
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The module matching of `Substitute::Select`: exact identity, a path that
-//! ends with the contract's module, backslashes, and the three answers.
+//! - `Substitute::Select::Fn(<Contracts>, <Module>) -> Selection`: an exact
+//!   module identity, an emitted path ending in the contract's module, a
+//!   backslash path and a leading `./` each select `Selection::One` with the
+//!   expected identity.
+//! - Refuses a substring match: `otherMainProcessService.js` and an unrelated
+//!   module select `Selection::None` (mechanism: segment-boundary match).
+//! - Refuses an ambiguity resolved by order: two contracts naming one module
+//!   select `Selection::Ambiguous { Identities }` listing both identities
+//!   (mechanism: `match` on the match count).
+//! - `MUST` normalise backslashes and a leading `./` before comparison
+//!   (mechanism: `Selection::One` assertions).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The regex this replaces could match a path it was never meant to: a
-//! suffix test on `mainProcessService.js` also matches
-//! `notTheMainProcessService.js` only if the separator is not part of the
-//! pattern, and the retired pattern had no leading separator. The tests below
-//! pin the boundary to a path segment.
-//!
-//! ## What it refuses
-//!
-//! - A match by substring: `.../otherMainProcessService.js` must not select the
-//!   contract for `.../mainProcessService.js`.
-//! - An ambiguity resolved by order: two contracts naming one module report
-//!   both identities.
+//! - Tests selection against the declared registry plus one synthetic second
+//!   contract; `Select::ForServices` is not exercised here.
+//! - Does not test a contract whose `OriginalModule` is absent from the
+//!   registry.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -41,11 +42,12 @@
 
 use Rest::Substitute;
 
-/// The two contracts already declared.
+/// The contracts the registry declares.
 fn Contracts() -> Vec<Substitute::Type::Substitution> {
 	Substitute::Contract::Registry()
 }
 
+/// An exact module identity selects its contract.
 #[test]
 fn ExactIdentityIsSelected() {
 	let Registry = Contracts();
@@ -64,6 +66,7 @@ fn ExactIdentityIsSelected() {
 	}
 }
 
+/// An emitted path ending in the contract's module selects it.
 #[test]
 fn EmittedPathIsSelectedByItsTail() {
 	let Registry = Contracts();
@@ -83,6 +86,7 @@ fn EmittedPathIsSelectedByItsTail() {
 	}
 }
 
+/// A backslash path selects the contract after normalisation.
 #[test]
 fn BackslashPathIsSelected() {
 	let Registry = Contracts();
@@ -101,6 +105,7 @@ fn BackslashPathIsSelected() {
 	}
 }
 
+/// A leading `./` is ignored before matching.
 #[test]
 fn LeadingDotSlashIsIgnored() {
 	let Registry = Contracts();
@@ -120,6 +125,7 @@ fn LeadingDotSlashIsIgnored() {
 	}
 }
 
+/// A path ending in a longer name is not selected.
 #[test]
 fn SimilarSuffixIsNotASelection() {
 	let Registry = Contracts();
@@ -132,6 +138,7 @@ fn SimilarSuffixIsNotASelection() {
 	assert_eq!(Outcome, Substitute::Select::Selection::None);
 }
 
+/// An unrelated module selects nothing.
 #[test]
 fn UnrelatedModuleIsNotASelection() {
 	let Registry = Contracts();
@@ -142,6 +149,7 @@ fn UnrelatedModuleIsNotASelection() {
 	assert_eq!(Outcome, Substitute::Select::Selection::None);
 }
 
+/// Two contracts naming one module report both identities as ambiguous.
 #[test]
 fn TwoContractsForOneModuleAreAmbiguous() {
 	let Mutated = vec![

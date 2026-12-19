@@ -1,23 +1,25 @@
 //! # Test::StyleBundle: imports are followed and deduplicated
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Writes three stylesheets to a temporary directory - an entry that imports
-//! two parts, one of which is imported twice - bundles them, and asserts the
-//! result contains each part exactly once.
+//! - `FollowsImportsAndEmitsEachPartOnce`: `Bundle::Fn(<Entry>, false,
+//!   <Targets>)` over a fixture tree with a shared sheet imported directly and
+//!   through a part yields `Ok` code containing `.Shared` exactly once and both
+//!   `.Part` and `.Entry`.
+//! - `MUST` count occurrences rather than check presence, so a duplicated
+//!   shared sheet fails the assertion (mechanism: `matches(".Shared").count()`).
+//! - Refuses a fixture in the working tree: the fixtures are written under
+//!   `temp_dir()/rest-style-bundle-<pid>` and removed at the end (mechanism:
+//!   `std::env::temp_dir` and `remove_dir_all`).
+//! - Refuses a silent bundle failure: a `Bundle::Fn` error fails the test with
+//!   its message (mechanism: `expect`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A bundler that only concatenated would duplicate the shared part, and one
-//! that dropped imports would produce a sheet with fewer rules than the source.
-//! Both are invisible to a test that merely checks for output, so the assertion
-//! counts occurrences rather than looking for presence.
-//!
-//! ## What it refuses
-//!
-//! - A guessed path: the fixtures are written to a fresh temporary directory
-//!   and removed afterwards, so the test does not depend on the working tree.
-//! - A silent failure: a bundle or print error fails the test with its message.
+//! - Removes the fixture directory only on the success path; a panicking
+//!   assertion leaves it under the system temporary directory.
+//! - Tests one `@import` graph with `Minify` false and `Targets::default()`;
+//!   missing imports, minification and target options are not exercised.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -43,7 +45,7 @@ use std::path::PathBuf;
 use lightningcss::targets::Targets;
 use Rest::Style::Bundle;
 
-/// Write the fixtures and return the entry path.
+/// Write the fixtures and return the entry path and the fixture root.
 fn Fixtures() -> (PathBuf, PathBuf) {
 	let Root = std::env::temp_dir()
 		.join(format!("rest-style-bundle-{}", std::process::id()));
@@ -71,6 +73,7 @@ fn Fixtures() -> (PathBuf, PathBuf) {
 	(Entry, Root)
 }
 
+/// The shared sheet is emitted once and every part is present.
 #[test]
 fn FollowsImportsAndEmitsEachPartOnce() {
 	let (Entry, Root) = Fixtures();

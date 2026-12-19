@@ -1,23 +1,28 @@
-//! # Watch: the verb that reaches the watcher
+//! # Test::Watch: the verb that reaches the watcher
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The three probes a user-facing mode owes: the parser names the verb, the
-//! dispatcher hands it to the watcher instead of stopping at the parse, and the
-//! rebuild it runs lands in the output directory.
+//! - `watch_is_listed_in_help`: `Command::Surface::Fn()` lists `watch` and
+//!   `compile` as subcommands.
+//! - `watch_verb_dispatches_to_the_watcher`: the parsed `watch` verb handed to
+//!   `Dispatch::Match::Fn` does not return within 500 ms (mechanism:
+//!   `tokio::time::timeout`), proving the arm entered `Compiler::Watch::Fn`
+//!   and parked on its event channel.
+//! - `a_watched_rebuild_writes_under_the_output_directory`:
+//!   `Compiler::Run::Attempt(<Compile::Struct>, false, |_| {})` on a single
+//!   `.ts` entry writes `watched.js` under `<Output>`.
+//! - `MUST` exercise the real parser and dispatcher, not a mock: a renamed
+//!   verb or a dropped arm fails the probe (mechanism: `Command::Surface::Fn`
+//!   and `Dispatch::Match::Fn`).
+//! - `MUST NOT` leave the watcher running: the dispatched loop is cancelled
+//!   when the timeout expires (mechanism: `tokio::time::timeout`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Compiler::Watch::Fn` was reachable from no verb, so the loop, its event
-//! channel and its stop signal could not run in production. A verb in `--help`
-//! that never reaches the loop is the same failure with better manners.
-//!
-//! ## What it refuses
-//!
-//! - A watcher left running: the dispatched loop is cancelled by the timeout
-//!   that proves it parked, so the probe cannot hang a test run.
-//! - A mocked dispatch: the probe parses the real surface and calls the real
-//!   dispatcher, so a renamed verb or a dropped arm fails here.
+//! - The dispatch probe proves the watcher parked, not that it rebuilds on a
+//!   write; no file event is sent.
+//! - Does not test the watch loop's rebuild-on-write path; the rebuild probe
+//!   compiles one file through `Compiler::Run::Attempt` only.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -101,9 +106,9 @@ async fn watch_verb_dispatches_to_the_watcher() {
 	);
 }
 
-/// A watched rebuild names the changed file as its root, so the file must keep
-/// its own name under the output directory. A build that writes beside the
-/// directory instead of into it is a mode that loses its own output.
+/// A rebuild of one changed file names it as its root, so the file keeps its
+/// own name under the output directory. A build that writes beside the
+/// directory instead of into it loses its own output.
 #[tokio::test]
 async fn a_watched_rebuild_writes_under_the_output_directory() {
 	let Directory = tempfile::tempdir().expect("temp dir");

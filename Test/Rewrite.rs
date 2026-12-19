@@ -1,22 +1,46 @@
 //! # Test::Rewrite: the loader base URL is selected by its shape
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Rewrite::Loader::Fn` over the loader's `new URL(\`.../out/\`)`
-//! construction: the rewrite, the marker, the second run, a different URL and a
-//! missing one.
+//! - `BaseUrlIsRewritten`: `Rewrite::Loader::Fn(<Source>, <Module>)` returns
+//!   `Rewritten` text that starts with `Loader::Marker`, contains
+//!   `new URL(location.origin + "/Static/Application/")` and no longer
+//!   mentions `vscode-file`.
+//! - `SecondRunIsAlreadyPresent`: re-running `Loader::Fn` on rewritten output
+//!   returns `AlreadyPresent`.
+//! - Refuses a construction whose last template chunk does not end in `/out/`
+//!   and a missing construction as `Absent`, and a parse error as `Err`
+//!   (mechanism: `Outcome`/`Result` assertions).
+//! - `WorkerEntryBecomesAnAbsoluteUrl`, `NonWorkerUrlIsAbsent` and
+//!   `SecondWorkerRunIsAlreadyPresent`: `Rewrite::Worker::Fn(<Text>, <Module>)`
+//!   resolves a worker entry to `/Static/Application/<module path>/<entry>.js`
+//!   on `location.origin`, leaves a non-worker URL alone, and returns
+//!   `AlreadyPresent` on a second run.
+//! - `StylesheetChainFollowsTheJoin`, `IconThemeChainFollowsItsJoin` and
+//!   `UnrelatedModuleIsAbsent`: `Rewrite::Icon::Fn` appends the marker and
+//!   chain to the `iconsStyleSheet.js` and `fileIconThemeData.js` joins, and
+//!   returns `Absent` for an unowned module.
+//! - `ChainFollowsThePlacement` and `BaseUrlFollowsThePlacement`:
+//!   `Icon::ChainFor` and `Loader::ReplacementFor` follow the supplied
+//!   `Placement`, and `Witness()` equals `Chain()`.
+//! - `OutputFolderRejectionIsCaught` and its siblings:
+//!   `Rewrite::OutputFolder::Fn` appends `.catch(() => undefined)` with the
+//!   marker, returns `AlreadyPresent` on a second run and `Absent` for another
+//!   `.then` anchor.
+//! - `CheckpointMarksWrapEveryAnchorOnce`, `BootMarksAndBackfillAreInserted`
+//!   and `EnablementProgramsLandInBothMethods`: `Rewrite::Programs::Fn` places
+//!   each program set, returns `AlreadyPresent` on a second run, and reports
+//!   `Absent(<shape>)` or `Ambiguous(<shape>, <Count>)` for a missing or
+//!   repeated anchor.
+//! - `MUST` compare the whole rewritten URL expression, not a shape
+//!   (mechanism: exact `contains`/`starts_with` assertions).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The transform this replaces matched the emitted text of a template literal
-//! containing a call, so a reformat skipped it and the loader kept resolving
-//! through a scheme the product does not serve. `DifferentUrlIsAbsent` is the
-//! boundary: only a construction whose last chunk ends in `/out/` is the one.
-//!
-//! ## What it refuses
-//!
-//! - A shape-only assertion: the rewritten statement is compared whole.
-//! - A missing construction that is silently left alone: it must be `Absent`.
+//! - Tests only the fixture shapes in this file; other upstream modules and
+//!   other `Rewrite` paths are not exercised.
+//! - The icon and output-folder rewrites match exact emitted text, so the
+//!   suite proves the anchor text, not a general parser.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -47,6 +71,7 @@ const Source:&str = concat!(
 	");\n",
 );
 
+/// The loader base URL is rewritten to the application origin with the marker.
 #[test]
 fn BaseUrlIsRewritten() {
 	let Outcome = Rewrite::Loader::Fn(Source, Rewrite::Loader::Module)
@@ -69,6 +94,7 @@ fn BaseUrlIsRewritten() {
 	assert!(!Text.contains("vscode-file"));
 }
 
+/// A second rewrite of the loader reports `AlreadyPresent`.
 #[test]
 fn SecondRunIsAlreadyPresent() {
 	let First = match Rewrite::Loader::Fn(Source, Rewrite::Loader::Module)
@@ -88,6 +114,7 @@ fn SecondRunIsAlreadyPresent() {
 	);
 }
 
+/// A loader URL whose last template chunk ends in `/dist/` is `Absent`.
 #[test]
 fn DifferentUrlIsAbsent() {
 	let Other = Source.replace("/out/", "/dist/");
@@ -99,6 +126,7 @@ fn DifferentUrlIsAbsent() {
 	);
 }
 
+/// A module with no loader construction is `Absent`.
 #[test]
 fn MissingConstructionIsAbsent() {
 	assert_eq!(
@@ -108,6 +136,7 @@ fn MissingConstructionIsAbsent() {
 	);
 }
 
+/// A module that does not parse is refused as `Err`.
 #[test]
 fn ParseErrorIsRefused() {
 	assert!(
@@ -126,6 +155,7 @@ const Worker:&str = concat!(
 const WorkerModule:&str =
 	"vs/workbench/services/extensions/browser/extensionHostService.js";
 
+/// A worker entry becomes an absolute URL under `/Static/Application/`.
 #[test]
 fn WorkerEntryBecomesAnAbsoluteUrl() {
 	let Outcome =
@@ -148,6 +178,7 @@ fn WorkerEntryBecomesAnAbsoluteUrl() {
 	)));
 }
 
+/// A relative URL that names no worker entry is `Absent`.
 #[test]
 fn NonWorkerUrlIsAbsent() {
 	let Other =
@@ -159,6 +190,7 @@ fn NonWorkerUrlIsAbsent() {
 	);
 }
 
+/// A second worker rewrite reports `AlreadyPresent`.
 #[test]
 fn SecondWorkerRunIsAlreadyPresent() {
 	let First = match Rewrite::Worker::Fn(Worker, WorkerModule)
@@ -177,6 +209,7 @@ fn SecondWorkerRunIsAlreadyPresent() {
 	);
 }
 
+/// The stylesheet join expression receives the marker and URL chain.
 #[test]
 fn StylesheetChainFollowsTheJoin() {
 	let Outcome = Rewrite::Icon::Fn(
@@ -200,6 +233,7 @@ fn StylesheetChainFollowsTheJoin() {
 	));
 }
 
+/// The file-icon-theme join expression receives the marker and keeps its join.
 #[test]
 fn IconThemeChainFollowsItsJoin() {
 	let Outcome = Rewrite::Icon::Fn(
@@ -220,6 +254,7 @@ fn IconThemeChainFollowsItsJoin() {
 	}
 }
 
+/// An unowned module is `Absent`.
 #[test]
 fn UnrelatedModuleIsAbsent() {
 	assert_eq!(
@@ -228,6 +263,8 @@ fn UnrelatedModuleIsAbsent() {
 	);
 }
 
+/// The output-folder promise chain gains `.catch(() => undefined)` and the
+/// marker.
 #[test]
 fn OutputFolderRejectionIsCaught() {
 	let Code = concat!(
@@ -249,6 +286,7 @@ fn OutputFolderRejectionIsCaught() {
 	}
 }
 
+/// A second output-folder rewrite reports `AlreadyPresent`.
 #[test]
 fn OutputFolderSecondRunIsAlreadyPresent() {
 	let First = match Rewrite::OutputFolder::Fn(".then(() => undefined);\n") {
@@ -265,6 +303,7 @@ fn OutputFolderSecondRunIsAlreadyPresent() {
 	);
 }
 
+/// A promise chain with another `.then` anchor is `Absent`.
 #[test]
 fn OutputFolderAnchorAbsentIsReported() {
 	assert_eq!(
@@ -273,7 +312,7 @@ fn OutputFolderAnchorAbsentIsReported() {
 	);
 }
 
-/// A different placement produces a different chain, with no code edit.
+/// The chain follows a supplied placement and `Witness()` matches `Chain()`.
 #[test]
 fn ChainFollowsThePlacement() {
 	let Chain = Rewrite::Icon::ChainFor(&Rewrite::Placement {
@@ -299,7 +338,7 @@ fn ChainFollowsThePlacement() {
 	);
 }
 
-/// The base URL follows the placement too.
+/// The loader replacement follows the supplied placement's application path.
 #[test]
 fn BaseUrlFollowsThePlacement() {
 	assert_eq!(
@@ -316,6 +355,8 @@ fn BaseUrlFollowsThePlacement() {
 	);
 }
 
+/// Each checkpoint anchor receives its marker once and a second run is
+/// `AlreadyPresent`.
 #[test]
 fn CheckpointMarksWrapEveryAnchorOnce() {
 	let Text = concat!(
@@ -357,6 +398,7 @@ fn CheckpointMarksWrapEveryAnchorOnce() {
 	);
 }
 
+/// A missing checkpoint anchor is reported as `Absent` with its shape.
 #[test]
 fn CheckpointAnchorAbsentIsReported() {
 	let Text = "const a = new \
@@ -374,6 +416,8 @@ fn CheckpointAnchorAbsentIsReported() {
 	);
 }
 
+/// A repeated checkpoint anchor is reported as `Ambiguous` with its shape and
+/// count.
 #[test]
 fn CheckpointAmbiguousAnchorIsReported() {
 	let Text = concat!(
@@ -403,6 +447,8 @@ fn CheckpointAmbiguousAnchorIsReported() {
 	);
 }
 
+/// The boot marks and configuration backfill are inserted and a second run is
+/// `AlreadyPresent`.
 #[test]
 fn BootMarksAndBackfillAreInserted() {
 	let Text = concat!(
@@ -446,6 +492,7 @@ fn BootMarksAndBackfillAreInserted() {
 	);
 }
 
+/// A missing boot anchor is reported as `Absent` with its shape.
 #[test]
 fn BootAnchorAbsentIsReported() {
 	assert_eq!(
@@ -461,6 +508,8 @@ fn BootAnchorAbsentIsReported() {
 	);
 }
 
+/// The enablement program lands in both `store` and `remove` methods and a
+/// second run is `AlreadyPresent`.
 #[test]
 fn EnablementProgramsLandInBothMethods() {
 	let Text = concat!(
@@ -498,6 +547,7 @@ fn EnablementProgramsLandInBothMethods() {
 	);
 }
 
+/// A missing enablement method is reported as `Absent` with its shape.
 #[test]
 fn EnablementMethodAbsentIsReported() {
 	let Text = "export class A {\n	store(key, value) {\n	}\n}\n";

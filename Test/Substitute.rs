@@ -1,28 +1,40 @@
 //! # Test::Substitute: one contract, one deterministic module
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The specifier arithmetic and the materialised text of the two substitution
-//! contracts, asserted byte for byte.
+//! - `Specifier(<OriginalModule>, <ProviderModule>) -> Option<String>`:
+//!   `Substitute::Materialize::Specifier` returns the relative specifier for a
+//!   sibling provider (`./TauriMainProcessService.js`), climbs out for a
+//!   cross-tree provider, normalises backslashes, and returns `None` for a
+//!   module with no directory or a provider outside the root.
+//! - `Materialize::Fn(<Substitution>) -> Materialization`: a renamed binding
+//!   is forwarded as an alias, a same-name binding is forwarded bare, and
+//!   `IncludeDefault` adds a `default` re-export.
+//! - Refuses an empty original module, no exports, an absolute or volume
+//!   module identity, a parent traversal, a self-substitution and a duplicate
+//!   original export name, each matched to its exact reason (mechanism:
+//!   `Materialization::Refused { Reason }`).
+//! - `SameInputSameBytes`: materialising the ten-contract registry twice
+//!   produces identical results; nine export-surface contracts materialise and
+//!   one registration-surface contract refuses (mechanism: `assert_eq!`).
+//! - `EveryMovedContractKeepsItsPlacement`: six moved contracts keep their
+//!   expected specifier.
+//! - `ContractsAreCheckedAgainstThePinnedSource`: `Contract::Witness` over the
+//!   pinned Editor reports the two update contracts absent and finds at least
+//!   one contract present.
+//! - `ContractsAreSelectableByServiceToken`: `Contract::ForService` returns
+//!   both `searchService` contracts, one per `Surface`, and an unknown token
+//!   returns an empty vector.
+//! - `MUST` compare each specifier and re-export byte for byte and match each
+//!   refusal to its reason (mechanism: exact string and `Reason` assertions).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The re-export text is what the running editor loads instead of the
-//! upstream module, so an off-by-one in the relative path is a module that
-//! resolves to nothing at run time and compiles perfectly. The expected
-//! strings below are the ones the replaced TypeScript
-//! `Substitute/Materialize.ts` produced for the same contracts, so this test is
-//! a differential check against the implementation being replaced, not a
-//! restatement of the Rust code.
-//!
-//! ## What it refuses
-//!
-//! - A path assertion by shape: every specifier is compared as a whole string,
-//!   so `./x.js` cannot pass as `../x.js`.
-//! - A refusal by `is_err`: each refusal is matched to its reason, because two
-//!   different mistakes must not look alike.
-//! - A determinism claim without a second call: `SameInputSameBytes`
-//!   materialises the registry twice and compares.
+//! - The expected re-export strings are fixed literals in this file, not
+//!   recomputed from `Substitute`; they are not a live differential against
+//!   another implementation.
+//! - Tests the declared registry and the mutation cases constructed here; it
+//!   does not exercise `Apply` writing a module or `Infer` reading one.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -55,6 +67,7 @@ fn Shared() -> Substitute::Type::Substitution {
 	Substitute::Contract::SharedProcessService()
 }
 
+/// A sibling provider yields a `./` specifier.
 #[test]
 fn SiblingProviderIsOneStepAway() {
 	let Specifier = Substitute::Materialize::Specifier(
@@ -65,6 +78,7 @@ fn SiblingProviderIsOneStepAway() {
 	assert_eq!(Specifier, Some("./TauriMainProcessService.js".to_string()));
 }
 
+/// A provider in another tree yields a parent-relative specifier.
 #[test]
 fn CrossTreeProviderClimbsOut() {
 	let Specifier = Substitute::Materialize::Specifier(
@@ -81,6 +95,8 @@ fn CrossTreeProviderClimbsOut() {
 	);
 }
 
+/// Backslashes in the original module are normalised before computing the
+/// specifier.
 #[test]
 fn BackslashIdentityIsNormalised() {
 	let Specifier = Substitute::Materialize::Specifier(
@@ -91,6 +107,7 @@ fn BackslashIdentityIsNormalised() {
 	assert_eq!(Specifier, Some("./Tauri.js".to_string()));
 }
 
+/// An original module with no directory yields `None`.
 #[test]
 fn NoDirectoryIsRefused() {
 	let Specifier = Substitute::Materialize::Specifier(
@@ -101,6 +118,7 @@ fn NoDirectoryIsRefused() {
 	assert_eq!(Specifier, None);
 }
 
+/// A provider outside the module root yields `None`.
 #[test]
 fn ProviderOutsideRootIsRefused() {
 	let Specifier = Substitute::Materialize::Specifier("vs/a.js", "other/b.js");
@@ -108,6 +126,7 @@ fn ProviderOutsideRootIsRefused() {
 	assert_eq!(Specifier, None);
 }
 
+/// A renamed export is re-exported as `Provider as Original`.
 #[test]
 fn RenameIsForwardedAsAlias() {
 	let Each = Substitute::Materialize::Fn(&Electron());
@@ -127,6 +146,7 @@ fn RenameIsForwardedAsAlias() {
 	);
 }
 
+/// A same-name export is re-exported bare and the default is forwarded.
 #[test]
 fn SameNameIsForwardedBare() {
 	let Each = Substitute::Materialize::Fn(&Shared());
@@ -152,6 +172,7 @@ fn SameNameIsForwardedBare() {
 	);
 }
 
+/// An empty original module is refused with its reason.
 #[test]
 fn EmptyModuleIsRefused() {
 	let Mutated = Substitute::Type::Substitution {
@@ -188,6 +209,7 @@ fn EmptyModuleIsRefused() {
 	}
 }
 
+/// A substitution with no exports is refused with its reason.
 #[test]
 fn EmptyExportsIsRefused() {
 	let Mutated = Substitute::Type::Substitution {
@@ -220,6 +242,8 @@ fn EmptyExportsIsRefused() {
 	}
 }
 
+/// Two registry materialisations are equal: nine export contracts materialise
+/// and one registration contract refuses.
 #[test]
 fn SameInputSameBytes() {
 	let First:Vec<Substitute::Type::Materialization> =
@@ -264,6 +288,7 @@ fn SameInputSameBytes() {
 	assert_eq!(Registration, 1, "one registration-surface contract refuses");
 }
 
+/// Each moved contract materialises with its expected relative specifier.
 #[test]
 fn EveryMovedContractKeepsItsPlacement() {
 	let Expected:Vec<(&str, &str)> = vec![
@@ -324,7 +349,11 @@ fn Contract(Original:&str, Provider:&str) -> Substitute::Type::Substitution {
 	}
 }
 
-/// The reason a contract was refused.
+/// The refusal reason of a contract.
+///
+/// # Panics
+///
+/// Panics when the contract materialises instead of being refused.
 fn Reason(Each:&Substitute::Type::Substitution) -> String {
 	match Substitute::Materialize::Fn(Each) {
 		Substitute::Type::Materialization::Refused { Reason } => Reason,
@@ -335,6 +364,7 @@ fn Reason(Each:&Substitute::Type::Substitution) -> String {
 	}
 }
 
+/// An absolute module identity is refused.
 #[test]
 fn AbsoluteModuleIsRefused() {
 	assert_eq!(
@@ -343,6 +373,7 @@ fn AbsoluteModuleIsRefused() {
 	);
 }
 
+/// A module identity naming a filesystem volume is refused.
 #[test]
 fn VolumeModuleIsRefused() {
 	assert_eq!(
@@ -354,6 +385,7 @@ fn VolumeModuleIsRefused() {
 	);
 }
 
+/// A module identity traversing above the root is refused.
 #[test]
 fn ParentTraversalIsRefused() {
 	assert_eq!(
@@ -362,6 +394,7 @@ fn ParentTraversalIsRefused() {
 	);
 }
 
+/// Replacing a module with itself is refused.
 #[test]
 fn SelfSubstitutionIsRefused() {
 	assert_eq!(
@@ -370,6 +403,7 @@ fn SelfSubstitutionIsRefused() {
 	);
 }
 
+/// Forwarding the same original export name twice is refused.
 #[test]
 fn DuplicateExportIsRefused() {
 	let Mutated = Substitute::Type::Substitution {
@@ -442,10 +476,11 @@ fn ContractsAreCheckedAgainstThePinnedSource() {
 	);
 }
 
-/// The desktop search module registers a service and exports nothing.
+/// The desktop search module's contract is a registration surface.
 ///
-/// A re-export module would preserve nothing that mattered, so the contract is
-/// refused rather than realised. This is the audit's finding D made executable.
+/// `Materialize::Fn` refuses a re-export for `Surface::Registration` even
+/// though the contract declares bindings, and reports the registration effect
+/// as its reason.
 #[test]
 fn RegistrationSurfaceIsNotRealisedAsAReExport() {
 	let Each = Substitute::Contract::SearchService();
@@ -463,7 +498,7 @@ fn RegistrationSurfaceIsNotRealisedAsAReExport() {
 	}
 }
 
-/// The browser module is consumed through exports, so it still materialises.
+/// The browser search contract has `Surface::Export` and materialises.
 #[test]
 fn ExportSurfaceStillMaterialises() {
 	let Each = Substitute::Contract::BrowserSearchService();
@@ -476,7 +511,8 @@ fn ExportSurfaceStillMaterialises() {
 	));
 }
 
-/// Selection is by service token, so a moved module keeps its contract.
+/// `ForService("searchService")` returns both surfaces and an unknown token
+/// returns none.
 #[test]
 fn ContractsAreSelectableByServiceToken() {
 	let Search = Rest::Substitute::Contract::ForService("searchService");
@@ -496,7 +532,7 @@ fn ContractsAreSelectableByServiceToken() {
 	assert!(Rest::Substitute::Contract::ForService("nothing").is_empty());
 }
 
-/// Every contract names the service it is about.
+/// Every registry contract has a non-empty `Service` token.
 #[test]
 fn EveryContractNamesAService() {
 	for Each in Substitute::Contract::Registry() {
