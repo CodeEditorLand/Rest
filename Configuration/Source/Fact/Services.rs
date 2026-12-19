@@ -33,7 +33,6 @@
 //! the referenced identifier names (the dependents measure).
 
 use bbtree::unsync::BBTreeSet;
-
 use oxc_ast::ast::IdentifierReference;
 use oxc_ast_visit::{Visit, walk};
 

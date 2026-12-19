@@ -19,7 +19,6 @@
 //!   at.
 
 use bbtree::unsync::BBTreeMap;
-
 use oxc_ast::ast::{
 	Argument,
 	BindingPattern,

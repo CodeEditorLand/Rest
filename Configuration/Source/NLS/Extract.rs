@@ -29,7 +29,6 @@
 //! `Extract` declares the operation and its one relation, the key map.
 
 use bbtree::unsync::BBTreeMap;
-
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{Argument, CallExpression, Expression};
 use oxc_ast_visit::{Visit, walk};

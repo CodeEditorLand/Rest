@@ -60,10 +60,8 @@ pub fn Fn(
 
 	let mut References:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
-	let mut Mined_Counts:BBTreeMap<
-		String,
-		(u64, BBTreeSet<String>, String),
-	> = BBTreeMap::new();
+	let mut Mined_Counts:BBTreeMap<String, (u64, BBTreeSet<String>, String)> =
+		BBTreeMap::new();
 
 	let mut Matched:BBTreeMap<String, usize> = BBTreeMap::new();
 
@@ -102,11 +100,7 @@ pub fn Fn(
 
 		for Hit in Each.Mined {
 			let Entry = Mined_Counts.entry(Hit.Motif).or_insert_with(|| {
-				(
-					0,
-					BBTreeSet::new(),
-					format!("{}:{}", Each.Module, Hit.Line),
-				)
+				(0, BBTreeSet::new(), format!("{}:{}", Each.Module, Hit.Line))
 			});
 
 			Entry.0 += 1;
@@ -185,7 +179,10 @@ pub fn Fn(
 		B.Count.cmp(&A.Count).then_with(|| A.Motif.cmp(&B.Motif))
 	});
 
-	let ReferenceMap:std::collections::HashMap<String, std::collections::HashSet<String>> = References
+	let ReferenceMap:std::collections::HashMap<
+		String,
+		std::collections::HashSet<String>,
+	> = References
 		.iter()
 		.map(|(Name, Files)| (Name.clone(), Files.iter().cloned().collect()))
 		.collect();

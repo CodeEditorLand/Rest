@@ -34,7 +34,6 @@
 //! module using them reports `Opaque` only when it says so with `export *`.
 
 use bbtree::unsync::BBTreeSet;
-
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
 	Declaration,

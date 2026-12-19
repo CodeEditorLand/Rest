@@ -20,7 +20,6 @@
 //!   generator's job, and this pass runs on text that already parsed.
 
 use bbtree::unsync::BBTreeMap;
-
 use regex::Regex;
 
 /// Replace every known localization call with its translated value.
