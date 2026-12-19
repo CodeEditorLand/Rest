@@ -7,9 +7,9 @@
 //!   `CARGO_PKG_VERSION` from the manifest's version, declares the
 //!   `../../Target/Knowledge.redb` rerun trigger, compiles the runtime and
 //!   rewrite-program TypeScript, and emits the directives.
-//! - `Compile(&mut Build, &Path, &Path) -> Result<(), Box<dyn Error>>`:
-//!   compiles one TypeScript file to `Out` with `esbuild` as ESM targeting
-//!   `esnext` and watches the source.
+//! - `Compile(&mut Build, &Path, &Path, Option<&str>) -> Result<(), Box<dyn
+//!   Error>>`: compiles one TypeScript file to `Out` with `esbuild` targeting
+//!   `esnext`, optionally forcing an output format, and watches the source.
 //! - `Runtime(&mut Build) -> Result<(), Box<dyn Error>>`: compiles the four
 //!   runtime sources into `OUT_DIR/Inline/Runtime`.
 //! - `Programs(&mut Build) -> Result<(), Box<dyn Error>>`: compiles every `.ts`
@@ -79,14 +79,25 @@ fn Compile(
 	File:&std::path::Path,
 
 	Out:&std::path::Path,
+
+	Format:Option<&str>,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	use std::process::Command;
 
 	Directives.Watch(&File.display().to_string());
 
-	let Status = Command::new("esbuild")
-		.arg(File)
-		.arg("--format=esm")
+	let mut Command = Command::new("esbuild");
+
+	Command.arg(File);
+
+	// A program is included verbatim and its re-export shape must survive:
+	// forcing ESM makes esbuild lower `export { ... } from` into a separate
+	// import and export. Runtime sources still compile as ESM.
+	if let Some(Format) = Format {
+		Command.arg(format!("--format={Format}"));
+	}
+
+	let Status = Command
 		.arg("--target=esnext")
 		.arg(format!("--outfile={}", Out.display()))
 		.status();
@@ -141,7 +152,7 @@ fn Runtime(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
 
 		let Out = Target.join(format!("{}.js", Each));
 
-		Compile(Directives, &File, &Out)?;
+		Compile(Directives, &File, &Out, Some("esm"))?;
 	}
 
 	Ok(())
@@ -201,7 +212,7 @@ fn Walk(
 			std::fs::create_dir_all(Parent)?;
 		}
 
-		Compile(Directives, &Path, &Out)?;
+		Compile(Directives, &Path, &Out, None)?;
 	}
 
 	Ok(())
