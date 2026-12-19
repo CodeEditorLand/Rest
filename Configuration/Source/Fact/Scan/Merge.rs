@@ -185,7 +185,12 @@ pub fn Fn(
 		B.Count.cmp(&A.Count).then_with(|| A.Motif.cmp(&B.Motif))
 	});
 
-	let Consumers = Store::Consumer::Derive(&Services, &References);
+	let ReferenceMap:std::collections::HashMap<String, std::collections::HashSet<String>> = References
+		.iter()
+		.map(|(Name, Files)| (Name.clone(), Files.iter().cloned().collect()))
+		.collect();
+
+	let Consumers = Store::Consumer::Derive(&Services, &ReferenceMap);
 
 	Outcome {
 		Services,
