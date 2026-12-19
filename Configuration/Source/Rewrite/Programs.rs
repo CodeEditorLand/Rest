@@ -182,9 +182,9 @@ const Enablement_Store:&str = Program!("Enablement/Store");
 
 const Enablement_Remove:&str = Program!("Enablement/Remove");
 
-const Loader_Base_Url:&str = Program!("Loader/BaseUrl");
+const Loader_Base_Url:&str = Program!("Loader/BaseURL");
 
-const Worker_Url:&str = Program!("Worker/Url");
+const Worker_Url:&str = Program!("Worker/URL");
 
 const Icon_Chain:&str = Program!("Icon/Chain");
 
@@ -653,13 +653,13 @@ pub fn Substitute_Re_Export_Default(Specifier:&str) -> String {
 	)
 }
 
-/// The loader base URL for one application path (from `Loader/BaseUrl.ts`).
+/// The loader base URL for one application path (from `Loader/BaseURL.ts`).
 pub fn Loader_Base_Url_For(Application:&str) -> String {
 	Render(Loader_Base_Url, "", &[("__LAND_APPLICATION__", Application)])
 }
 
 /// One worker entry URL for one application path and resolved entry (from
-/// `Worker/Url.ts`).
+/// `Worker/URL.ts`).
 pub fn Worker_Url_For(Application:&str, Entry:&str) -> String {
 	Render(
 		Worker_Url,

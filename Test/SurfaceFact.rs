@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Parses one small TypeScript program with OXC and runs the surface
-//! collectors over the same AST: `IpcRendererUse`, `ChannelCall`, `VscodeApi`
+//! collectors over the same AST: `IPCRendererUse`, `ChannelCall`, `VSCodeAPI`
 //! and the generic `Match` rows `ChannelUse` / `RemoteServiceMain`. Each
 //! collector must emit the expected `Store::Surface` row.
 //!
@@ -62,7 +62,7 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 	let Enums:bbtree::unsync::BBTreeMap<String, String> =
 		bbtree::unsync::BBTreeMap::new();
 
-	let Ipc = Rest::Fact::IpcRendererUse::From(
+	let Ipc = Rest::Fact::IPCRendererUse::From(
 		Text,
 		&Parsed.program,
 		"fixture.ts",
@@ -91,7 +91,7 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 		Call.iter().map(|Each| &Each.Id).collect::<Vec<_>>()
 	);
 
-	let Api = Rest::Fact::VscodeApi::From(Text, &Parsed.program, "fixture.ts");
+	let Api = Rest::Fact::VSCodeAPI::From(Text, &Parsed.program, "fixture.ts");
 
 	assert!(
 		Api.iter().any(|Each| {

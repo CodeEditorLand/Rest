@@ -287,7 +287,7 @@ pub fn Fn(
 		}
 	}
 
-	Out.Surfaces.extend(crate::Fact::IpcRendererUse::From(
+	Out.Surfaces.extend(crate::Fact::IPCRendererUse::From(
 		&Text,
 		&Parsed.program,
 		Relative,
@@ -301,7 +301,7 @@ pub fn Fn(
 		Enums,
 	));
 
-	Out.Surfaces.extend(crate::Fact::VscodeApi::From(
+	Out.Surfaces.extend(crate::Fact::VSCodeAPI::From(
 		&Text,
 		&Parsed.program,
 		Relative,

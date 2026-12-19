@@ -55,11 +55,11 @@ pub mod Events;
 /// Unclaimed AST motifs counted in the same pass.
 pub mod Mine;
 
-pub mod IpcRendererUse;
+pub mod IPCRendererUse;
 
 pub mod ChannelCall;
 
-pub mod VscodeApi;
+pub mod VSCodeAPI;
 
 pub mod TauriCommand;
 

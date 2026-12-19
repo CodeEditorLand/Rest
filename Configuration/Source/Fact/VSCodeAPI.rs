@@ -1,4 +1,4 @@
-//! # Fact::VscodeApi: `vscode.<namespace>.<member>` reads as surfaces
+//! # Fact::VSCodeAPI: `vscode.<namespace>.<member>` reads as surfaces
 //!
 //! ## What this is
 //!

@@ -1,4 +1,4 @@
-//! # Fact::IpcRendererUse: `ipcRenderer.invoke/send/on` callers
+//! # Fact::IPCRendererUse: `ipcRenderer.invoke/send/on` callers
 //!
 //! ## What this is
 //!
