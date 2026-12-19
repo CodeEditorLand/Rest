@@ -40,30 +40,27 @@ const Names:[&str; 4] =
 
 /// The module name OXC emits, per helper.
 fn Emitted(Name:&str) -> String {
-	format!("@oxc-project/runtime/helpers/{}", Name)
+	let mut Out = Hosted::Text::Builder::New();
+
+	Out.Text("@oxc-project/runtime/helpers/").Text(Name);
+
+	Out.Finish()
 }
 
 /// Replace every runtime import with the definition it names.
 pub fn Fn(Code:String) -> String {
-	let mut Out = String::with_capacity(Code.len() + 2048);
+	let Lines:Vec<String> = Code
+		.lines()
+		.map(|Line| {
+			match Imported(Line) {
+				Some((Name, Local)) => Definition(Name, Local),
 
-	for Line in Code.lines() {
-		match Imported(Line) {
-			Some((Name, Local)) => {
-				Out.push_str(&Definition(Name, Local));
+				None => Line.to_string(),
+			}
+		})
+		.collect();
 
-				Out.push('\n');
-			},
-
-			None => {
-				Out.push_str(Line);
-
-				Out.push('\n');
-			},
-		}
-	}
-
-	Out
+	Hosted::Line::Block(&Lines)
 }
 
 /// The helper and local name an import line names, when it names one.
@@ -75,7 +72,11 @@ fn Imported(Line:&str) -> Option<(&'static str, String)> {
 	}
 
 	for Name in Names {
-		if Line.contains(&format!("\"{}\"", Emitted(Name))) {
+		let mut Quoted = Hosted::Text::Builder::New();
+
+		Quoted.Char('"').Text(&Emitted(Name)).Char('"');
+
+		if Line.contains(&Quoted.Finish()) {
 			// `import <Local> from "<module>";`
 			let Local = Line
 				.trim_start_matches("import ")
@@ -115,12 +116,22 @@ fn Definition(Name:&str, Local:String) -> String {
 
 	// The emitter names the local after the helper, but the definition is
 	// renamed to whatever the import asked for rather than assuming it.
-	let Canonical = format!("function _{}", Name);
+	let mut Canonical = Hosted::Text::Builder::New();
+
+	Canonical.Text("function _").Text(Name);
+
+	let Canonical = Canonical.Finish();
 
 	// `Canonical` ends at the name; the rest of the body starts at the
 	// parameter list, so the slice begins exactly there.
 	match Body.starts_with(&Canonical) {
-		true => format!("function {}{}", Local, &Body[Canonical.len()..]),
+		true => {
+			let mut Out = Hosted::Text::Builder::New();
+
+			Out.Text("function ").Text(&Local).Text(&Body[Canonical.len()..]);
+
+			Out.Finish()
+		},
 
 		false => Body.to_string(),
 	}

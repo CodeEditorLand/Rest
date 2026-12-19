@@ -70,7 +70,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
 	// Path order, so the bundle is a function of the tree and not of the walk.
 	Sheets.sort();
 
-	let mut Bundle = String::new();
+	let mut Bundle = Hosted::Text::Builder::New();
 
 	let Home = std::path::Path::new(&Out).join("vs/code/browser/workbench");
 
@@ -79,12 +79,18 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
 
 		let Directory = Each.parent().unwrap_or(std::path::Path::new("."));
 
-		Bundle.push_str(&format!("\n/* {} */\n", Each.display()));
+		let mut Comment = Hosted::Text::Builder::New();
 
-		Bundle.push_str(&Rewrite(&Text, &Prefix(&Home, Directory))?);
+		Comment.Text("/* ").Text(&Each.display().to_string()).Text(" */");
+
+		Bundle.Line("");
+
+		Bundle.Text(&Hosted::Line::End(&Comment.Finish()));
+
+		Bundle.Text(&Rewrite(&Text, &Prefix(&Home, Directory))?);
 	}
 
-	Write!(BundlePath(&Out), Bundle);
+	Write!(BundlePath(&Out), Bundle.Finish());
 
 	Ok(Sheets.len())
 }
@@ -129,9 +135,11 @@ impl<'i> Visitor<'i> for Prefixer {
 			|| Text.starts_with('/');
 
 		if !Absolute {
-			URL.url =
-				format!("{}{}", self.Prefix, Text.trim_start_matches("./"))
-					.into();
+			let mut Joined = Hosted::Text::Builder::New();
+
+			Joined.Text(&self.Prefix).Text(Text.trim_start_matches("./"));
+
+			URL.url = Joined.Finish().into();
 		}
 
 		Ok(())
@@ -146,17 +154,19 @@ fn Prefix(From:&std::path::Path, To:&std::path::Path) -> String {
 
 	let Shared = A.iter().zip(B.iter()).take_while(|(X, Y)| X == Y).count();
 
-	let mut Out = String::new();
+	let mut Out = Hosted::Text::Builder::New();
 
 	for _ in Shared..A.len() {
-		Out.push_str("../");
+		Out.Text("../");
 	}
 
 	for Each in &B[Shared..] {
-		Out.push_str(&Each.as_os_str().to_string_lossy());
+		Out.Text(&Each.as_os_str().to_string_lossy());
 
-		Out.push('/');
+		Out.Char('/');
 	}
+
+	let Out = Out.Finish();
 
 	match Out.is_empty() {
 		true => "./".to_string(),

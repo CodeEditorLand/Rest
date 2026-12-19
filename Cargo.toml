@@ -12,6 +12,7 @@ Lexeme = { workspace = true }
 
 Connective = { workspace = true }
 Composite = { workspace = true }
+Hosted = { workspace = true }
 
 anyhow = { workspace = true }
 walkdir = { workspace = true }
