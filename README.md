@@ -66,7 +66,7 @@ path."_
 
 ---
 
-## Overview 📋
+## Overview 📋
 
 **Rest** is the `TypeScript`/`JavaScript` compiler and server build pipeline for
 the **Land** Code Editor. It compiles the pinned `VS Code` source tree
@@ -114,7 +114,7 @@ The crate is a bounded set of modules rather than one pipeline function:
 
 ---
 
-## Key Features ⛱️
+## Key Features ⛱️
 
 **OXC Compiler** - `Compiler::Struct::Compile` takes a file's text to its output
 path through parse, transform and generate in one block, so the allocator and
@@ -230,7 +230,7 @@ gulp/tsc build and writes `Target/benchmark-out/benchmark_results.csv`.
 
 ---
 
-## Core Architecture Principles 🏗️
+## Core Architecture Principles 🏗️
 
 | Principle                    | Description                                                                                                                                                              | Key Components                                            |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
@@ -245,7 +245,7 @@ gulp/tsc build and writes `Target/benchmark-out/benchmark_results.csv`.
 
 ---
 
-## System Architecture 🏗️
+## System Architecture 🏗️
 
 ```mermaid
 graph LR
@@ -345,7 +345,7 @@ graph LR
 
 ---
 
-## Key Components 🧩
+## Key Components 🧩
 
 | Component         | Path                                     | Description                                                                                                                                                                                      |
 | ----------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -396,7 +396,7 @@ graph LR
 
 ---
 
-## Project Structure 🗺️
+## Project Structure 🗺️
 
 ```text
 Element/Rest/
@@ -462,7 +462,7 @@ Element/Rest/
 
 ---
 
-## In the Land Project 🔌
+## In the Land Project 🔌
 
 **Rest** is the build-time compiler and server builder of the **Land** Code
 Editor. It reads the vendored `VS Code` tree, compiles the modules **Cocoon**
@@ -471,7 +471,7 @@ loads and the server tree **SideCarServe** launches, and hands **Sky** the
 orchestrates the build; **Water** uses Rest as a library to compile probe
 `TypeScript` at build time.
 
-### Integration 🔗
+### Integration 🔗
 
 | Consumer        | How Rest Is Used                                                                                                           |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -485,9 +485,9 @@ orchestrates the build; **Water** uses Rest as a library to compile probe
 
 ---
 
-## Getting Started 🚀
+## Getting Started 🚀
 
-### Prerequisites 📦
+### Prerequisites 📦
 
 - **`Rust`** 1.95.0 or later (edition 2024)
 - **`esbuild`** on `PATH` (the build script compiles `Inline/Runtime` and
@@ -496,7 +496,7 @@ orchestrates the build; **Water** uses Rest as a library to compile probe
 - A `VS Code` checkout at `Dependency/Microsoft/Dependency/Editor` for `server`,
   `facts`, `model`, `reach` and `explore`
 
-### Build 📦
+### Build 📦
 
 ```bash
 cd Element/Rest
@@ -506,7 +506,7 @@ cargo build --release
 cargo build
 ```
 
-### Test 🧪
+### Test 🧪
 
 ```bash
 # Integration suites under Test/
@@ -519,7 +519,7 @@ sh run_tests.sh
 sh Bench.sh
 ```
 
-### CLI 📟
+### CLI 📟
 
 ```sh
 # No verb: walk the tree with the default options
@@ -553,7 +553,7 @@ Rest artifact --config placement.json
 `Product` selects the flavour: `Server` (default), `Static`, `ExtensionHost`,
 `ExtensionHostWorker`, `Desktop` or `IPC`.
 
-### NPM Package 📦
+### NPM Package 📦
 
 ```bash
 # Install the package (resolves the platform binary as an optional dependency)
@@ -572,7 +572,7 @@ with Rest itself (`REST_BINARY_PATH`, the workspace target directory, then
 `Rest` on `PATH`); `prepublishOnly.sh` builds the release binary for the
 detected target triple and copies it to `bin/`.
 
-### As a Library 📦
+### As a Library 📦
 
 ```toml
 [dependencies]
@@ -587,7 +587,7 @@ let Compiler = Compiler::Struct::Fn(Configuration::Compiler::Struct::default());
 let Output = Compiler.Compile("src/entry.ts", Source, Path::new("out/entry.js"))?;
 ```
 
-### Key Dependencies 🧩
+### Key Dependencies 🧩
 
 | Crate                                                                           | Purpose                                                                |
 | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -608,7 +608,7 @@ let Output = Compiler.Compile("src/entry.ts", Source, Path::new("out/entry.js"))
 
 ---
 
-## Security 🔒
+## Security 🔒
 
 `Rest` enforces security at multiple layers:
 
@@ -624,7 +624,7 @@ let Output = Compiler.Compile("src/entry.ts", Source, Path::new("out/entry.js"))
 
 ---
 
-## Compatibility 🔌
+## Compatibility 🔌
 
 `Rest` is designed to be compatible with:
 
@@ -641,7 +641,7 @@ let Output = Compiler.Compile("src/entry.ts", Source, Path::new("out/entry.js"))
 
 ---
 
-## API Reference 📖
+## API Reference 📖
 
 - **[`Rust` API Documentation](https://rust.documentation.rest.editor.land/)**
 - **[`@codeeditorland/rest`](https://www.npmjs.com/package/@codeeditorland/rest)** -
@@ -654,7 +654,7 @@ let Output = Compiler.Compile("src/entry.ts", Source, Path::new("out/entry.js"))
 
 ---
 
-## Related Documentation 📖
+## Related Documentation 📖
 
 - [Architecture Overview](https://Editor.Land/Doc/architecture) - Land system
   architecture
@@ -681,7 +681,7 @@ let Output = Compiler.Compile("src/entry.ts", Source, Path::new("out/entry.js"))
 
 ---
 
-## License ⚖️
+## License ⚖️
 
 This project is released into the public domain under the **Creative Commons CC0
 Universal** license. You are free to use, modify, distribute, and build upon
@@ -691,7 +691,7 @@ file.
 
 ---
 
-## Changelog 📜
+## Changelog 📜
 
 Stay updated with our progress! See
 [`CHANGELOG.md`](https://github.com/CodeEditorLand/Rest/tree/Current/CHANGELOG.md)
