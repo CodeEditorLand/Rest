@@ -18,7 +18,9 @@
 //!   passes; their failures are printed to stderr and do not fail the verb.
 //! - It reads promoted `FactKind` rows from the store; it does not write them.
 
-use super::{FactTable, Record};
+use super::Record;
+
+pub mod FactTable;
 
 /// Run `facts`: one scan of the pinned source, writing the fact tables.
 pub fn Fn() -> anyhow::Result<()> {

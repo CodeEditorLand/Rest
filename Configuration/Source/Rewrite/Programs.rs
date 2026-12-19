@@ -507,12 +507,12 @@ pub const Host_Invoke_Token:&str = "__LAND_HOST_INVOKE__";
 /// The `Invoke` binding expression of the active host template (or the Tauri
 /// probe when no active template or no `Invoke` binding exists).
 pub fn Host_Invoke_Expression() -> String {
-	let Template = Store::HostTemplate::Defaults()
+	let Template = Store::Host::Template::Defaults()
 		.into_iter()
 		.find(|Each| Each.State == "Active");
 
 	match Template.and_then(|Each| {
-		Store::HostTemplate::Binding_For(&Each, "Invoke").map(String::from)
+		Store::Host::Template::Binding_For(&Each, "Invoke").map(String::from)
 	}) {
 		Some(Expr) => format!("({Expr})"),
 

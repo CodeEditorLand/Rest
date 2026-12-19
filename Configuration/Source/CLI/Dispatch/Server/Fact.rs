@@ -17,7 +17,7 @@
 //! - The tables are written by `FactTable::Product`; this file reports no
 //!   per-table outcome itself.
 
-use crate::CLI::Dispatch::FactTable;
+use crate::CLI::Dispatch::Fact::FactTable;
 
 /// Scan the layout's source once, forget the retired `Services` projection,
 /// and write the fact tables.
