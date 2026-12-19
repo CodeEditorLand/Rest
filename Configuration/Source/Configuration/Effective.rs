@@ -150,11 +150,11 @@ pub fn Resolve(
 
 		(None, Some(Upstream)) => {
 			Effective {
-				Declared:Some(Upstream),
+				Declared:Some(Upstream.clone()),
 
 				Origin:Origin::Inherited,
 
-				Value:Upstream.clone(),
+				Value:Upstream,
 			}
 		},
 
