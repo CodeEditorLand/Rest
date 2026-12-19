@@ -1,32 +1,29 @@
 //! # Substitute::Materialize: one substitution as an ESM re-export
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Turns one selected substitution into the module that replaces the upstream
-//! file: the relative specifier, computed from the two module identities, and
-//! the export list that forwards the provider's names under the original
-//! module's names.
+//! - `Specifier(<OriginalModule>, <ProviderModule>) -> Option<String>`: the
+//!   relative ESM specifier from the original module's directory to the
+//!   provider, or `None` when the provider is not reachable from the module
+//!   root.
+//! - `Source(<Substitution>, <Specifier>) -> String`: the ESM text that
+//!   re-exports each provider name under the original name, plus `default`
+//!   when `IncludeDefault` is set.
+//! - `Fn(<Substitution>) -> Type::Materialization`: materialises one
+//!   substitution or returns `Refused` with the reason.
+//! - Refuses a `Registration` surface, an empty original or provider module,
+//!   no exports and no default, an invalid module identity, the same module on
+//!   both sides, a duplicate original export name, and an unreachable provider
+//!   (mechanism: `Materialization::Refused`).
+//! - `MUST` produce deterministic text: the same substitution yields the same
+//!   bytes (no timestamp, environment or directory listing).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The re-export is the whole module. Writing it by hand per service is the
-//! duplication the retired pipeline carried: a contract, a path, and a copy
-//! step that had to agree. Here the path is a function of the placement, so it
-//! cannot drift, and the same substitution produces the same bytes - no
-//! timestamp, no environment, no directory listing.
-//!
-//! ## What it refuses
-//!
-//! - A substitution missing either module: refused, because there is no
-//!   re-export to compute.
-//! - A substitution with no exports: refused, because an empty re-export erases
-//!   the module rather than replacing it.
-//! - A provider outside the original module's root: refused, because the
-//!   relative path would have to leave the module tree, which is a placement
-//!   error and not a path to render.
-//!
-//! Implementation detail: `Segments` normalises separators once, and
-//! `Specifier` and `Source` are the two halves `Fn` composes.
+//! - Does not write the module or verify that the exports exist; `Apply` writes
+//!   it and `Infer` verifies the names.
+//! - `Specifier` requires the original module to have a directory and the
+//!   provider to share at least one leading segment with it.
 
 use bbtree::unsync::BBTreeSet;
 
@@ -187,6 +184,9 @@ pub fn Source(Each:&Type::Substitution, Specifier:&str) -> String {
 }
 
 /// Materialise one substitution, or refuse it with the reason.
+///
+/// Returns `Refused` with a reason rather than an error; the reason names the
+/// rule the contract breaks.
 pub fn Fn(Each:&Type::Substitution) -> Type::Materialization {
 	match Each.Surface {
 		crate::Substitute::Type::Surface::Registration => {

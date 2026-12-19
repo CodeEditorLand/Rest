@@ -1,26 +1,30 @@
 //! # Worker::Detect: find the workers below a root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The worker scan: every file whose name matches a worker convention or
-//! whose text carries a worker marker, described as a `Info::Struct` with
-//! its dependencies.
+//! - `Fn(<Root>, <Config>) -> Vec<Info::Struct>`: walks files below `<Root>`
+//!   and describes each file whose name matches a worker convention or whose
+//!   text carries a worker marker.
+//! - `Named(<Path>) -> bool`: whether the file name ends with one of the
+//!   worker conventions.
+//! - `Marker(<Path>) -> bool`: whether the file text contains one of the
+//!   worker markers.
+//! - Refuses a disabled build: `Config.Enabled == false` returns an empty list
+//!   (mechanism: early `match`).
+//! - Refuses a directory as a worker: only `is_file` entries are collected
+//!   (mechanism: `filter`).
+//! - `MUST NOT` guess a dependency from a non-import: only `import ... from
+//!   "..."` and `importScripts("...")` lines contribute (mechanism: line
+//!   prefix match in `Imports`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A worker is recognised by convention, not by a manifest. The scan is the
-//! one place that knows the conventions, so the compile pass takes a list
-//! instead of re-deciding what a worker is.
-//!
-//! ## What it refuses
-//!
-//! - A disabled build: `Enabled` false returns nothing.
-//! - A directory as a worker: only files are considered.
-//! - A dependency guessed from a non-import: only `import ... from "..."` and
-//!   `importScripts("...")` lines contribute.
-//!
-//! Implementation detail: `Named`, `Marker` and `Imports` are the three
-//! tests of one scan, used by `Fn` alone.
+//! - Does not parse JavaScript; a multi-line import, a re-export or a dynamic
+//!   `import()` is not recorded as a dependency.
+//! - A file that cannot be read is treated as having no marker and no
+//!   dependencies rather than failing the scan.
+//! - The convention and marker lists are literal; a new convention is a code
+//!   change here.
 
 use std::path::{Path, PathBuf};
 

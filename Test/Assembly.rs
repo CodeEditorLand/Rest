@@ -1,16 +1,17 @@
-//! # Rest::Test::Assembly: Element assembly declaration test
+//! # Test::Assembly: Element assembly declaration test
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tests for `Rest::Assembly` (the Rest Element's `Composite::Assembly`
-//! declaration) via `Connective::Element_Assembly_Test!`: `Assembly::Graph`
-//! must fold and validate, and the declaration must pass `Check` with every
-//! material carrying an address.
+//! - `Connective::Element_Assembly_Test!(Rest, "Rest")`: expands the test that
+//!   `Rest::Assembly::Graph` folds and validates, and that `Check` passes with
+//!   every material carrying an address.
+//! - Refuses a graph that fails to fold or a material without an address
+//!   (mechanism: the macro-generated assertions).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A graph that fails to fold or a declaration with an unaddressed material:
-//!   the macro-generated test fails.
+//! - Declaration-only test: covers the assembly declaration, not Rest's
+//!   compiler behaviour; other suites own the runtime paths.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

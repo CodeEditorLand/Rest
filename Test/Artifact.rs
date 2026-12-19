@@ -1,25 +1,24 @@
 //! # Test::Artifact: a provider lands where the contract names it
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The placement mechanism of `Artifact::Fn`: inline bodies, ordered
-//! candidates, incremental trees, and the five outcomes it can report.
+//! - Suite over `Artifact::Fn(&[Candidate]) -> Outcome`: an inline data-URI
+//!   body is written, an identical inline body leaves the destination mtime
+//!   unchanged, the first existing candidate wins, missing sources report
+//!   `Missing`, a fresh destination is `Unchanged`, changed bytes are
+//!   `Published`, a recursive tree is copied, and a differing destination with
+//!   `Force` false reports `Conflict` and keeps its bytes.
+//! - `MUST NOT` share a fixture directory: each test owns and clears
+//!   `CARGO_TARGET_TMPDIR/Artifact/<Name>` (mechanism: `Root`).
+//! - `MUST NOT` assert on the outcome alone: the bytes on disk and the mtime
+//!   are read back (mechanism: `std::fs::read_to_string` and `metadata`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A copy that rewrites every file on every build is invisible in a test that
-//! only checks the destination exists - it is a build that takes minutes and
-//! an FSEvents storm. `FreshDestinationIsNotRewritten` asserts the mtime did
-//! not move, which is the only observable difference between "published" and
-//! "unchanged". `ForceFalseIsAConflict` asserts that a destination left with
-//! the wrong bytes is reported as a conflict rather than as a realisation.
-//!
-//! ## What it refuses
-//!
-//! - A shared fixture directory: each test owns a directory under
-//!   `CARGO_TARGET_TMPDIR` and clears it first, so a stale file from an earlier
-//!   run cannot make a freshness test pass.
-//! - An assertion on the outcome alone: the bytes on disk are read back.
+//! - Does not exercise `Outcome::Refused` or non-empty `Candidate::Exclude`
+//!   patterns; `Exclude` owns pattern matching.
+//! - Freshness is observed through the destination mtime, not through a
+//!   filesystem watch.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -112,6 +111,7 @@ fn Conflict(Each:Artifact::Outcome) {
 	}
 }
 
+/// An inline `data:` body is written to the destination path.
 #[test]
 fn InlineBodyIsWritten() {
 	let Root = Root("Inline");
@@ -138,6 +138,8 @@ fn InlineBodyIsWritten() {
 	);
 }
 
+/// A second identical inline body reports `Unchanged` and does not move the
+/// destination mtime.
 #[test]
 fn InlineBodyAlreadyPresentIsUnchanged() {
 	let Root = Root("InlineSame");
@@ -175,6 +177,7 @@ fn InlineBodyAlreadyPresentIsUnchanged() {
 	assert_eq!(Before, After, "an identical inline body must not be rewritten");
 }
 
+/// The first candidate whose source exists is the one published.
 #[test]
 fn FirstExistingCandidateWins() {
 	let Root = Root("First");
@@ -211,6 +214,7 @@ fn FirstExistingCandidateWins() {
 	);
 }
 
+/// A candidate whose source does not exist reports `Missing`.
 #[test]
 fn MissingSourcesAreMissing() {
 	let Root = Root("Missing");
@@ -225,6 +229,8 @@ fn MissingSourcesAreMissing() {
 	assert_eq!(Outcome, Artifact::Outcome::Missing);
 }
 
+/// Re-publishing identical bytes reports `Unchanged` and leaves the mtime
+/// alone.
 #[test]
 fn FreshDestinationIsUnchanged() {
 	let Root = Root("Fresh");
@@ -256,6 +262,7 @@ fn FreshDestinationIsUnchanged() {
 	assert_eq!(Before, After, "a fresh destination must not be rewritten");
 }
 
+/// A source whose bytes changed is published over the destination.
 #[test]
 fn ChangedSizeIsPublished() {
 	let Root = Root("Changed");
@@ -280,6 +287,7 @@ fn ChangedSizeIsPublished() {
 	);
 }
 
+/// A recursive candidate copies nested files to the destination tree.
 #[test]
 fn RecursiveTreeIsCopied() {
 	let Root = Root("Tree");
@@ -312,6 +320,8 @@ fn RecursiveTreeIsCopied() {
 	);
 }
 
+/// A differing destination with `Force` false reports `Conflict` and keeps
+/// its bytes.
 #[test]
 fn ForceFalseIsAConflict() {
 	let Root = Root("Force");

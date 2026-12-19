@@ -1,21 +1,27 @@
 //! # Test::Define: a rule folds an import to a literal and prunes the branch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Define::Fn` asserted on the exact emitted text: the import binding is
-//! replaced by the rule's literal, the import is removed, and `if (true/false)`
-//! and boolean ternaries are folded to the taken branch.
+//! - Suite over `Define::Fn(<Text>, <Module>, &[Rule]) -> Result<Option<String>, _>`:
+//!   an imported export or a member/global rule is replaced by its literal,
+//!   the dead branch is dropped, an object shorthand becomes a keyed property,
+//!   a false `if` without `else` becomes `;`, and a shadowed local or a module
+//!   no rule names is left alone.
+//! - Suite over `Define::Rules(<Path>, <Variant>)`: reads freeze rows from a
+//!   redb store into rules scoped to the requested variant.
+//! - `MUST NOT` rewrite a shadowed local or an export specifier (mechanism:
+//!   scope-aware AST walk and the kept-import rule).
+//! - Refuses a second run as `Ok(None)` (mechanism: `Option`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The fold is the build-time lock-down for `platform.ts`, `product.json` and
-//! folder constants. The tests pin the boundaries: a shadowed local is not
-//! rewritten, a module no rule names is untouched, and a second run is a no-op.
+//! - Fixtures are synthetic freeze rows written to temporary redb files named
+//!   by process id and removed at the end.
+//! - Most assertions compare emitted fragments with `contains`, not the whole
+//!   output text.
 //!
-//! ## What it refuses
-//!
-//! - A shape-only assertion: the whole emitted text is compared.
-//! - A name-matched rewrite: the shadowing witness must stay as written.
+//! Because: the fold locks build-time platform, product and folder constants
+//! into the emitted module.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -38,6 +44,7 @@
 
 use Rest::Define;
 
+/// A rule folding `isMacintosh` from `./platform.js` to `true`.
 fn Rule() -> Define::Rule {
 	Define::Rule {
 		Export:"isMacintosh".to_string(),
@@ -54,6 +61,8 @@ fn Rule() -> Define::Rule {
 	}
 }
 
+/// An imported export becomes its literal, its import is removed and the dead
+/// branch is dropped.
 #[test]
 fn AnImportedExportBecomesItsLiteralAndTheDeadBranchIsDropped() {
 	let Text = "import { isMacintosh } from \"./platform.js\";\nif \
@@ -72,6 +81,7 @@ fn AnImportedExportBecomesItsLiteralAndTheDeadBranchIsDropped() {
 	assert!(!Out.contains("Other();"), "the dead branch is dropped: {Out}");
 }
 
+/// A local binding that shadows a rule name is not rewritten.
 #[test]
 fn AShadowedLocalIsNotRewritten() {
 	let Text = "import { isMacintosh } from \"./platform.js\";\nfunction F() \
@@ -86,6 +96,7 @@ fn AShadowedLocalIsNotRewritten() {
 	assert!(Out.contains("if (isMacintosh) { Local(); }"), "{Out}");
 }
 
+/// A module no rule names returns `Ok(None)`.
 #[test]
 fn AModuleNoRuleNamesIsUntouched() {
 	let Text = "export const X = 1;\n";
@@ -96,6 +107,7 @@ fn AModuleNoRuleNamesIsUntouched() {
 	);
 }
 
+/// Applying the same rule to already folded text returns `Ok(None)`.
 #[test]
 fn ASecondRunIsANoOp() {
 	let Text = "import { isMacintosh } from \"./platform.js\";\nif \
@@ -113,6 +125,8 @@ fn ASecondRunIsANoOp() {
 	);
 }
 
+/// `Define::Rules` reads a platform freeze row and `Define::Fn` folds a
+/// relative import to its literal.
 #[test]
 fn RulesReadsPlatformFreezesAndFoldsARelativeImport() {
 	let At = std::env::temp_dir()
@@ -170,6 +184,8 @@ fn RulesReadsPlatformFreezesAndFoldsARelativeImport() {
 	let _ = std::fs::remove_file(&At);
 }
 
+/// `Define::Rules` reads a product freeze row into default, receiver and
+/// parameter rules and `Define::Fn` folds a member read.
 #[test]
 fn RulesReadsProductFreezesAndFoldsAMemberRead() {
 	let At = std::env::temp_dir()
@@ -245,6 +261,7 @@ fn RulesReadsProductFreezesAndFoldsAMemberRead() {
 	let _ = std::fs::remove_file(&At);
 }
 
+/// A folded object shorthand becomes an explicit keyed property.
 #[test]
 fn AnObjectShorthandBecomesAKeyedProperty() {
 	let Text = "import { isWeb, isMobile } from \"./platform.js\";\nconst \
@@ -289,6 +306,7 @@ fn AnObjectShorthandBecomesAKeyedProperty() {
 	assert!(!Out.contains("platform.js"), "{Out}");
 }
 
+/// A false `else if` without an `else` becomes an empty statement.
 #[test]
 fn AFalseIfWithoutElseBecomesAnEmptyStatement() {
 	let Text = "import { isWeb } from \"./platform.js\";\nif (a) { A(); } \
@@ -321,6 +339,8 @@ fn AFalseIfWithoutElseBecomesAnEmptyStatement() {
 	assert!(!Out.contains("B();"), "{Out}");
 }
 
+/// An export specifier of a folded binding keeps the import and returns
+/// `Ok(None)`.
 #[test]
 fn AnExportSpecifierKeepsTheImport() {
 	let Text = "import { isWeb } from \"./platform.js\";\nexport { isWeb };\n";
@@ -346,6 +366,7 @@ fn AnExportSpecifierKeepsTheImport() {
 	);
 }
 
+/// A receiver rule folds `this.productService.<Member>` to its literal.
 #[test]
 fn AThisProductServiceReadBecomesItsLiteral() {
 	let Text =
@@ -378,6 +399,8 @@ fn AThisProductServiceReadBecomesItsLiteral() {
 	assert!(!Out.contains("this.productService.dataFolderName"), "{Out}");
 }
 
+/// A parameter rule folds a bare `productService.<Member>` read to its
+/// literal.
 #[test]
 fn ABareProductServiceReadBecomesItsLiteral() {
 	let Text = "class C { constructor(productService) { this.dir = \
@@ -410,6 +433,7 @@ fn ABareProductServiceReadBecomesItsLiteral() {
 	assert!(!Out.contains("productService.dataFolderName"), "{Out}");
 }
 
+/// A global rule folding `<Name>` to `<Literal>`.
 fn GlobalRule(Name:&str, Literal:&str) -> Define::Rule {
 	Define::Rule {
 		Export:String::new(),
@@ -426,6 +450,8 @@ fn GlobalRule(Name:&str, Literal:&str) -> Define::Rule {
 	}
 }
 
+/// A global rule folds a negated branch and leaves a shadowed local and its
+/// branch unchanged.
 #[test]
 fn AGlobalRuleFoldsANegatedBranchAndAShadowedLocalStays() {
 	let Text = "if (!__DEV__) { Debug(); }\nfunction F() { const __DEV__ = \
@@ -450,6 +476,8 @@ fn AGlobalRuleFoldsANegatedBranchAndAShadowedLocalStays() {
 	);
 }
 
+/// A global `||` condition and a string equality fold to their taken
+/// branches.
 #[test]
 fn AGlobalOrAndAStringEqualityFoldTheirBranches() {
 	let Text = "function F() { if (!__PostHogEnabled__ || !__DEV__) { return; \
@@ -474,6 +502,7 @@ fn AGlobalOrAndAStringEqualityFoldTheirBranches() {
 	assert!(!Out.contains("Mountain();"), "dead branch dropped: {Out}");
 }
 
+/// `Define::Rules` reads a global define freeze row into a global rule.
 #[test]
 fn RulesReadsGlobalDefineFreezes() {
 	let At = std::env::temp_dir()
@@ -514,6 +543,8 @@ fn RulesReadsGlobalDefineFreezes() {
 	let _ = std::fs::remove_file(&At);
 }
 
+/// `Define::Rules` with a variant returns only that variant's rows; without
+/// one it returns all rows.
 #[test]
 fn RulesAreScopedToTheRequestedVariant() {
 	let At = std::env::temp_dir()

@@ -1,21 +1,24 @@
 //! # Test::Sequential: a barrel becomes a loader, and only when unbundled
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Sequential::Fn` over a barrel of side-effect imports: the generated loader,
-//! the bundled skip, a module with no side-effect imports, and a bound import
-//! that must not be treated as one.
+//! - Suite over
+//!   `Sequential::Fn(<Text>, <Bundled>) -> Result<Outcome, Vec<String>>`: a
+//!   barrel of two side-effect imports becomes the generated loader with its
+//!   marker, the `await import` calls, the `main` re-export and the progress
+//!   message; a bundled barrel and a module with no side-effect imports are
+//!   `Unchanged`; a bound import is not a side effect; a parse error is `Err`.
+//! - `MUST` rewrite only side-effect imports: a bound import stays untouched
+//!   (mechanism: `Imports` collection).
+//! - `MUST` return parse diagnostics as `Err` (mechanism:
+//!   `Result<_, Vec<String>>`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Rewriting the barrel in a bundled profile breaks the bundler's static graph
-//! and ships a fraction of the stylesheet, which is a regression that looks
-//! like a performance win. `BundledIsSkipped` is that guard asserted.
-//!
-//! ## What it refuses
-//!
-//! - A rewrite that drops an import: every specifier is asserted present.
-//! - A bound import counted as a side effect.
+//! - Uses a two-import barrel and one bound-import fixture; other module shapes
+//!   are not exercised.
+//! - Does not test `Sequential::Selected`, `Witness` or a module matched by
+//!   suffix.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -41,6 +44,8 @@ use Rest::Sequential;
 /// A barrel of two side-effect imports.
 const Barrel:&str = concat!("import './a.js';\n", "import './b.js';\n",);
 
+/// A side-effect barrel becomes the marked loader with each import awaited and
+/// the `main` re-export.
 #[test]
 fn BarrelBecomesALoader() {
 	let Outcome = Sequential::Fn(Barrel, false).expect("the module parses");
@@ -66,6 +71,7 @@ fn BarrelBecomesALoader() {
 	assert!(Text.contains("Loading 2 modules sequentially"));
 }
 
+/// A bundled barrel is left `Unchanged`.
 #[test]
 fn BundledIsSkipped() {
 	assert_eq!(
@@ -74,6 +80,7 @@ fn BundledIsSkipped() {
 	);
 }
 
+/// A module with no side-effect imports is `Unchanged`.
 #[test]
 fn NoSideEffectImportsIsUnchanged() {
 	assert_eq!(
@@ -82,6 +89,7 @@ fn NoSideEffectImportsIsUnchanged() {
 	);
 }
 
+/// A bound import is not rewritten; only the side-effect import is awaited.
 #[test]
 fn BoundImportIsNotASideEffect() {
 	let Bound = concat!("import { A } from './a.js';\n", "import './b.js';\n",);
@@ -101,6 +109,7 @@ fn BoundImportIsNotASideEffect() {
 	}
 }
 
+/// A parse error is returned as `Err`.
 #[test]
 fn ParseErrorIsRefused() {
 	assert!(Sequential::Fn("import ", false).is_err());

@@ -1,21 +1,24 @@
-//! # Compile: the end-to-end probes of the Rest pipeline
+//! # Test::Compile: the end-to-end probes of the Rest pipeline
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One test target that exercises the public paths of the crate: the
-//! compiler from source text to a written `.js`, the NLS passes, the
-//! private-field rewrite, the worker scan and wrap, and the bundle.
+//! - Probes the public leaves: `Compiler::Struct::Compile` writes JavaScript
+//!   (with source maps and comments following the options), `ModuleFormat`
+//!   parses its spellings, the NLS passes round-trip, `Worker::Detect` finds a
+//!   worker and `Worker::Fn` wraps it, `Bundle::Fn` writes an artifact, and
+//!   `Build::Fn` returns empty.
+//! - `MUST` run OXC on real source text, not a mocked compiler (mechanism: each
+//!   probe writes a real file and compiles it).
+//! - `MUST NOT` share a fixture: each probe owns its temporary directory
+//!   (mechanism: `tempfile::tempdir`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The tree is only as good as the paths it exposes. These probes call
-//! the same leaves a consumer calls, so a renamed or mis-declared module
-//! fails here rather than in a downstream Element.
-//!
-//! ## What it refuses
-//!
-//! - A mocked compiler: every probe runs OXC on real source text.
-//! - A shared fixture: each probe owns its temporary directory.
+//! - `private_field_rewrites_only_identifiers` is an empty placeholder: the
+//!   private-field lowering pass was removed, so the test asserts nothing.
+//! - `build_records_nothing_yet` records the current empty `Build::Fn` result,
+//!   not a finished build.
+//! - Does not cover every public path; other suites own the focused units.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -38,6 +41,8 @@
 
 use Rest::{Build, Bundle, Compiler, Configuration, NLS, Worker};
 
+/// `Compiler::Struct::Compile` writes a `.js` file containing the module's
+/// export.
 #[test]
 fn compile_writes_javascript() {
 	let Directory = tempfile::tempdir().expect("temp dir");
@@ -64,6 +69,8 @@ fn compile_writes_javascript() {
 	assert!(Produced.contains("Answer"));
 }
 
+/// `ModuleFormat::Enum::Parse` maps the pinned spellings and `As_str` renders
+/// `EsModule` as `"esmodule"`.
 #[test]
 fn module_format_parses_its_spellings() {
 	assert_eq!(
@@ -93,6 +100,8 @@ fn module_format_parses_its_spellings() {
 	);
 }
 
+/// NLS extraction, replacement, bundle generation and metadata round-trip one
+/// localized string.
 #[test]
 fn nls_round_trip() {
 	let Source = "const A = nls.localize('hello', 'Hello World');\n";
@@ -118,6 +127,8 @@ fn nls_round_trip() {
 	assert_eq!(Metadata["hello"]["value"], "Hello World");
 }
 
+/// Asserts nothing: the private-field lowering pass was removed, and this
+/// placeholder records why.
 #[test]
 fn private_field_rewrites_only_identifiers() {
 	// The private-field lowering pass was removed with the rest of the
@@ -127,6 +138,8 @@ fn private_field_rewrites_only_identifiers() {
 	// the capability returns, AST-based.
 }
 
+/// `Worker::Detect::Fn` finds a `*.worker.ts` file and derives its name and
+/// default kind.
 #[test]
 fn worker_scan_finds_a_worker() {
 	let Directory = tempfile::tempdir().expect("temp dir");
@@ -148,6 +161,7 @@ fn worker_scan_finds_a_worker() {
 	assert_eq!(Found[0].Kind, Worker::Kind::Enum::Module);
 }
 
+/// `Worker::Fn` prepends the module bootstrap and the worker-source marker.
 #[test]
 fn worker_wrap_prepends_a_bootstrap() {
 	let Directory = tempfile::tempdir().expect("temp dir");
@@ -167,6 +181,7 @@ fn worker_wrap_prepends_a_bootstrap() {
 	assert!(Text.contains("// Worker source"));
 }
 
+/// `Bundle::Fn` in single-file mode writes one bundled file.
 #[test]
 fn bundle_single_file_writes_an_artefact() {
 	let Directory = tempfile::tempdir().expect("temp dir");
@@ -189,6 +204,7 @@ fn bundle_single_file_writes_an_artefact() {
 	assert!(std::path::Path::new(&Outcome.BundledFiles[0]).exists());
 }
 
+/// `Build::Fn` currently returns an empty result.
 #[tokio::test]
 async fn build_records_nothing_yet() {
 	let Built = Build::Fn("entry").await.expect("build");
@@ -196,6 +212,8 @@ async fn build_records_nothing_yet() {
 	assert!(Built.is_empty());
 }
 
+/// `Compiler::Struct` with `SourceMap` true writes the map beside the module
+/// and appends the `sourceMappingURL` comment.
 #[test]
 fn source_maps_are_written_when_requested() {
 	let Directory = tempfile::tempdir().expect("temp dir");
@@ -233,6 +251,8 @@ fn source_maps_are_written_when_requested() {
 	assert!(Map.contains("\"mappings\""), "the map carries mappings");
 }
 
+/// With `SourceMap` default false, no map is written and no
+/// `sourceMappingURL` comment appears.
 #[test]
 fn source_maps_are_absent_by_default() {
 	let Directory = tempfile::tempdir().expect("temp dir");
@@ -262,6 +282,7 @@ fn source_maps_are_absent_by_default() {
 	);
 }
 
+/// The default compiler strips comments and `Comments: true` keeps them.
 #[test]
 fn comments_follow_the_compiler_option() {
 	let Directory = tempfile::tempdir().expect("temp dir");
@@ -303,6 +324,8 @@ fn comments_follow_the_compiler_option() {
 	assert!(With.contains("keep me"), "Comments keeps the comment: {With}");
 }
 
+/// `Configuration::Generate::Struct::Fn` copies `Comments`, `Minify` and
+/// `SourceMap` from the compiler config.
 #[test]
 fn generator_options_follow_the_compiler_options() {
 	let Config = Configuration::Compiler::Struct {

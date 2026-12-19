@@ -1,20 +1,23 @@
 //! # Test::Replace: a literal rewrite reports its own absence
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Replace::Fn` over the four `network.js` resource paths: the rewrite, the
-//! marker, the second run, and a rule whose literal is gone.
+//! - Suite over `Replace::Fn(<Text>, <Rules>, <Marker>)`: the four `network.js`
+//!   resource paths are shortened by one segment, the marker is prepended, a
+//!   second run is `Unchanged`, and a partially absent rule set reports the
+//!   absent literal.
+//! - `MUST` report every absent literal in `Absent(<Find>)` or `Changed.Absent`,
+//!   never as applied (mechanism: `Outcome`).
+//! - `MUST` derive the four rules from `Replace::PackageRoot` through
+//!   `Replace::Rules`, so another layout produces another rule set (mechanism:
+//!   `Replace::Rules`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `String.replace` returns the original text when the literal is missing, so a
-//! transform built on it reports success while changing nothing - the failure
-//! class this module replaces. `AbsentRuleIsReported` is that case made loud.
-//!
-//! ## What it refuses
-//!
-//! - An assertion on the marker alone: the rewritten paths are read back.
-//! - A second run that is merely "not an error": it must be `Unchanged`.
+//! - Uses synthetic text shaped like `network.js`; the real module is not
+//!   rewritten.
+//! - Does not test a rule that matches more than once, because `Replace::Fn`
+//!   replaces only the first occurrence.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -51,6 +54,7 @@ const Source:&str = concat!(
 	 'vs/../../node_modules.asar.unpacked';\n",
 );
 
+/// Every rule applies, the marker is prepended and no `vs/../../` path remains.
 #[test]
 fn TheFourPathsAreOneSegmentShorter() {
 	let Outcome = Replace::Fn(
@@ -84,6 +88,7 @@ fn TheFourPathsAreOneSegmentShorter() {
 	assert!(!Text.contains("'vs/../../"));
 }
 
+/// A second run over the marker-carrying text is `Unchanged`.
 #[test]
 fn SecondRunIsUnchanged() {
 	let First = match Replace::Fn(
@@ -107,6 +112,8 @@ fn SecondRunIsUnchanged() {
 	assert_eq!(Second, Replace::Outcome::Unchanged);
 }
 
+/// One applied rule and one absent rule produce `Changed` with the absent
+/// literal listed.
 #[test]
 fn PartiallyAbsentRuleIsReported() {
 	let Text = "const other = 'vs/../../extensions';\n";
@@ -136,6 +143,7 @@ fn PartiallyAbsentRuleIsReported() {
 	}
 }
 
+/// With every literal absent the outcome is `Absent` with all four finds.
 #[test]
 fn EveryLiteralAbsentIsAbsent() {
 	let Outcome = Replace::Fn(
@@ -152,6 +160,7 @@ fn EveryLiteralAbsentIsAbsent() {
 	);
 }
 
+/// A rule that does not match its literal leaves the other paths intact.
 #[test]
 fn UnrelatedTextIsPreserved() {
 	let Outcome = Replace::Fn(

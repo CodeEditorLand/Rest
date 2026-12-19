@@ -1,22 +1,28 @@
 //! # Test::Strip: the import is a node, the edit is its bytes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The CSS import rewrite and the dangling source-map removal, asserted on the
-//! exact text they produce.
+//! - Suite over
+//!   `Strip::CSS(<Text>, <FilePath>) -> Result<Option<String>, Vec<String>>`:
+//!   every side-effect `.css` import becomes the loader call, a JavaScript
+//!   import, a bound CSS import and a `.css` string in a call are left `None`,
+//!   and a parse error is `Err`.
+//! - Suite over `Strip::SourceMap(<Text>, <MapExists>) -> Option<String>`: a
+//!   dangling source-map comment is removed, a comment whose map exists is
+//!   kept, a module without a comment is `None`, and a comment-only module
+//!   becomes one newline.
+//! - Suite over `Strip::CSSInline(<Text>, <FilePath>, <Read>)`: a found
+//!   stylesheet is embedded as a `style` element with its quotes escaped, a
+//!   missing stylesheet falls back to the loader call, and no CSS import is
+//!   `None`.
+//! - `MUST NOT` rewrite an import with bindings or a `.css` string outside an
+//!   import (mechanism: the import declaration's `specifiers` match).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The regex these replace matched a quoted `.css` string anywhere, including
-//! inside a call, and could not tell a side-effect import from one with
-//! bindings. The tests below pin that boundary: only the side-effect form is
-//! rewritten, and everything else is returned as `None` rather than edited.
-//!
-//! ## What it refuses
-//!
-//! - A shape-only assertion: the whole emitted text is compared.
-//! - A source-map removal with a live sibling: `MapExists` must keep the
-//!   comment.
+//! - Uses synthetic module text; no real stylesheet or module is read.
+//! - Does not test a `.css` import inside a block, nor the `//@` source-map
+//!   spelling.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -39,6 +45,7 @@
 
 use Rest::Strip;
 
+/// A side-effect CSS import becomes the loader call.
 #[test]
 fn SideEffectCssImportBecomesALoaderCall() {
 	let Outcome = Strip::CSS("import './a.css';\n", "Module.js")
@@ -54,6 +61,7 @@ fn SideEffectCssImportBecomesALoaderCall() {
 	);
 }
 
+/// Every side-effect CSS import is rewritten, leaving other statements.
 #[test]
 fn EveryCssImportIsRewritten() {
 	let Outcome = Strip::CSS(
@@ -73,6 +81,7 @@ fn EveryCssImportIsRewritten() {
 	assert_eq!(Outcome, Some(Expected.to_string()));
 }
 
+/// A JavaScript import is left `None`.
 #[test]
 fn JavaScriptImportIsLeftAlone() {
 	assert_eq!(
@@ -82,6 +91,7 @@ fn JavaScriptImportIsLeftAlone() {
 	);
 }
 
+/// A CSS import with bindings is left `None`.
 #[test]
 fn ImportWithBindingsIsLeftAlone() {
 	assert_eq!(
@@ -91,6 +101,7 @@ fn ImportWithBindingsIsLeftAlone() {
 	);
 }
 
+/// A `.css` string inside a call is left `None`.
 #[test]
 fn CssStringInACallIsLeftAlone() {
 	assert_eq!(
@@ -100,11 +111,13 @@ fn CssStringInACallIsLeftAlone() {
 	);
 }
 
+/// A parse error is returned as `Err`.
 #[test]
 fn ParseErrorIsRefused() {
 	assert!(Strip::CSS("import {", "Module.js").is_err());
 }
 
+/// A dangling source-map comment is removed with its line.
 #[test]
 fn DanglingSourceMapCommentIsRemoved() {
 	assert_eq!(
@@ -113,6 +126,7 @@ fn DanglingSourceMapCommentIsRemoved() {
 	);
 }
 
+/// A source-map comment whose map exists is kept.
 #[test]
 fn SourceMapCommentStaysWhenTheMapExists() {
 	assert_eq!(
@@ -121,11 +135,13 @@ fn SourceMapCommentStaysWhenTheMapExists() {
 	);
 }
 
+/// A module with no source-map comment is `None`.
 #[test]
 fn ModuleWithoutACommentIsLeftAlone() {
 	assert_eq!(Strip::SourceMap("code();\n", false), None);
 }
 
+/// A comment-only module becomes a single newline.
 #[test]
 fn CommentOnlyModuleBecomesOneNewline() {
 	assert_eq!(
@@ -142,6 +158,7 @@ fn Found(_Specifier:&str) -> Option<String> {
 /// A reader that finds nothing.
 fn Missing(_Specifier:&str) -> Option<String> { None }
 
+/// A found stylesheet is embedded in a `style` element instead of the loader.
 #[test]
 fn InlineCssEmbedsTheStylesheet() {
 	let Outcome = Strip::CSSInline("import './a.css';\n", "Module.js", &Found)
@@ -155,6 +172,7 @@ fn InlineCssEmbedsTheStylesheet() {
 	assert!(!Outcome.contains("_LOAD_CSS_WORKER"));
 }
 
+/// A missing stylesheet falls back to the loader call.
 #[test]
 fn MissingStylesheetFallsBackToTheLoader() {
 	let Outcome =
@@ -168,6 +186,7 @@ fn MissingStylesheetFallsBackToTheLoader() {
 	));
 }
 
+/// A module with no CSS import is `None`.
 #[test]
 fn NoCssImportIsUnchanged() {
 	assert_eq!(
@@ -177,6 +196,7 @@ fn NoCssImportIsUnchanged() {
 	);
 }
 
+/// Quotes in the embedded stylesheet are escaped in the emitted string.
 #[test]
 fn QuotesInTheStylesheetAreEscaped() {
 	let Quotes = |_:&str| Some("a::after { content: \"x\"; }".to_string());

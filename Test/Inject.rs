@@ -1,22 +1,23 @@
 //! # Test::Inject: the payload is explicit and the marker is the evidence
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Inject::Fn` over the workbench startup module: the exact prepended shape,
-//! the second run, an empty payload, and the module selector.
+//! - Suite over `Inject::Fn(<Text>, <Marker>, <Payload>) -> Outcome`: the exact
+//!   prepended text `\n/* <Marker> */\n(<Payload>)();\n`, a second injection
+//!   answers `AlreadyPresent`, and a whitespace payload answers `Refused`.
+//! - `MUST` expose twelve unique `__LAND_`-prefixed workbench markers, each
+//!   idempotent (mechanism: `Inject::Markers`).
+//! - `MUST` select only the workbench module path: `IsWorkbench` accepts both
+//!   separator spellings of `vs/code/electron-browser/workbench/workbench.js`
+//!   and rejects `vs/workbench/workbench.desktop.main.js` (mechanism:
+//!   `ends_with` on the normalised path).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Output built this text with `Function.prototype.toString()`, which drops the
-//! closure - an injected program that read a module binding was emitted
-//! incomplete and nothing reported it. The payload here is a string the caller
-//! supplies, so the defect becomes a capture obligation instead of a silent
-//! truncation.
-//!
-//! ## What it refuses
-//!
-//! - A shape-only assertion: the whole prepended text is compared.
-//! - A second injection: it must be `AlreadyPresent`, not a duplicate program.
+//! - Uses one synthetic payload and one synthetic module; the real workbench
+//!   module is not compiled.
+//! - Does not test a marker containing `*/`, nor a payload whose free variables
+//!   do not resolve.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -42,6 +43,7 @@ use Rest::Inject;
 /// A payload with no free variables.
 const Payload:&str = "() => { document.body.style.paddingTop = '28px'; }";
 
+/// The whole prepended text matches the marked program shape.
 #[test]
 fn ProgramIsPrependedUnderItsMarker() {
 	let Outcome = Inject::Fn(
@@ -68,6 +70,7 @@ fn ProgramIsPrependedUnderItsMarker() {
 	);
 }
 
+/// A second injection of the same marker reports `AlreadyPresent`.
 #[test]
 fn SecondInjectionIsAlreadyPresent() {
 	let First = match Inject::Fn(
@@ -88,6 +91,7 @@ fn SecondInjectionIsAlreadyPresent() {
 	);
 }
 
+/// A whitespace-only payload is refused.
 #[test]
 fn EmptyPayloadIsRefused() {
 	assert_eq!(
@@ -100,6 +104,7 @@ fn EmptyPayloadIsRefused() {
 	);
 }
 
+/// Every workbench marker is unique, `__LAND_`-prefixed and idempotent.
 #[test]
 fn EveryWorkbenchMarkerIsUniqueAndIdempotent() {
 	let Markers = Inject::Markers();
@@ -130,6 +135,8 @@ fn EveryWorkbenchMarkerIsUniqueAndIdempotent() {
 	}
 }
 
+/// `IsWorkbench` accepts both separator spellings of the workbench module
+/// and rejects the desktop main barrel.
 #[test]
 fn WorkbenchModuleIsSelected() {
 	assert!(Inject::IsWorkbench(

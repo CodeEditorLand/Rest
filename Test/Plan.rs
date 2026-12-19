@@ -1,24 +1,26 @@
 //! # Test::Plan: order is a consequence of declared effects
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The wave arithmetic of `Plan::Fn`: independent passes share a wave,
-//! declared edges split waves, and the four refusals are each reached.
+//! - Suite over `Plan::Fn(<Passes>) -> Result<Vec<Vec<String>>, Refusal>`:
+//!   independent passes share a wave, a declared `After` edge splits waves, a
+//!   declared order resolves a write conflict, and the same input plans the
+//!   same waves.
+//! - `MUST` refuse a duplicate identity as `Duplicate(<Identity>)`, a missing
+//!   predecessor as `MissingPredecessor { Pass, Predecessor }`, a cycle as
+//!   `Cycle(<Identities>)` and an unordered write conflict as
+//!   `UnorderedConflict { Left, Right, Resources }` (mechanism:
+//!   `Result`/`match`).
+//! - `MUST` compare waves as sets of identities, so a deterministic reorder
+//!   inside a wave still passes and a dropped pass fails (mechanism: `Wave` /
+//!   `Names`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A planner that silently serialises everything passes every ordering test
-//! while removing the reason the planner exists; a planner that returns a
-//! conflict-free order for conflicting input passes the conflict test only if
-//! the test constructs the conflict. Both directions are asserted here.
-//!
-//! ## What it refuses
-//!
-//! - An order assertion by length: waves are compared as sets of identities, so
-//!   a scheduler that reorders a wave deterministically still passes and one
-//!   that drops a pass does not.
-//! - A conflict assertion by refusal kind only: the overlapping resource is
-//!   matched, because "some conflict" is not the diagnostic a caller needs.
+//! - Uses synthetic pass sets with resource names only; no real module or
+//!   resource is touched.
+//! - Does not assert the order of identities inside a wave, only set
+//!   membership.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -71,6 +73,7 @@ fn Wave(Each:&[impl AsRef<str>]) -> BBTreeSet<String> {
 /// A planned wave, as the same set.
 fn Names(Each:&[String]) -> BBTreeSet<String> { Each.iter().cloned().collect() }
 
+/// Two passes with disjoint resources share one wave.
 #[test]
 fn IndependentPassesShareOneWave() {
 	let Waves = Plan::Fn(&[
@@ -82,6 +85,7 @@ fn IndependentPassesShareOneWave() {
 	assert_eq!(Waves, vec![vec!["A".to_string(), "B".to_string()]]);
 }
 
+/// A declared `After` edge puts the predecessor in an earlier wave.
 #[test]
 fn DeclaredEdgeSplitsWaves() {
 	let Waves = Plan::Fn(&[
@@ -97,6 +101,7 @@ fn DeclaredEdgeSplitsWaves() {
 	assert_eq!(Names(&Waves[1]), Wave(&["B"]));
 }
 
+/// Two passes with the same identity are refused as `Duplicate`.
 #[test]
 fn DuplicateIsRefused() {
 	let Outcome =
@@ -105,6 +110,7 @@ fn DuplicateIsRefused() {
 	assert_eq!(Outcome, Err(Plan::Refusal::Duplicate("A".to_string())));
 }
 
+/// A pass naming an undeclared predecessor is refused with both identities.
 #[test]
 fn MissingPredecessorIsRefused() {
 	let Outcome = Plan::Fn(&[Pass("A", &["Ghost"], &[], &[])]);
@@ -119,6 +125,8 @@ fn MissingPredecessorIsRefused() {
 	);
 }
 
+/// Two passes that order each other are refused as `Cycle` with both
+/// identities.
 #[test]
 fn CycleIsRefused() {
 	let Outcome =
@@ -137,6 +145,8 @@ fn CycleIsRefused() {
 	}
 }
 
+/// Two unordered writers of one resource are refused with the overlapping
+/// resource named.
 #[test]
 fn UnorderedWriteConflictIsRefused() {
 	let Outcome =
@@ -157,6 +167,7 @@ fn UnorderedWriteConflictIsRefused() {
 	}
 }
 
+/// A declared order resolves a write conflict into two waves.
 #[test]
 fn OrderedWriteConflictIsAllowed() {
 	let Waves = Plan::Fn(&[
@@ -168,6 +179,7 @@ fn OrderedWriteConflictIsAllowed() {
 	assert_eq!(Waves.len(), 2);
 }
 
+/// The same pass set plans the same waves.
 #[test]
 fn SameInputSameWaves() {
 	let Input = [

@@ -1,28 +1,24 @@
 //! # Substitute::Type: the shape one module substitution has
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The original module identity, the provider that replaces it, the export
-//! bindings between them, and whether the default export is forwarded.
+//! - `ExportBinding`: one exported name before (`Original`) and after
+//!   (`Replacement`) substitution.
+//! - `Substitution`: the identity, original module, provider module, export
+//!   bindings, `IncludeDefault`, `Service` token and `Surface` of one
+//!   replacement.
+//! - `Surface`: `Export` when the module is consumed through its exports, or
+//!   `Registration` when its effect is a registration or initialisation.
+//! - `Materialization`: `Ok { Specifier, Source }` or `Refused { Reason }`.
+//! - `MUST NOT` declare a relative specifier: placement computes it from the
+//!   two module identities (mechanism: no such field).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The retired pipeline declared this contract in TypeScript and then
-//! materialised it with a function that computed the relative specifier from
-//! the two module identities. The declaration was already data; only the
-//! language of the consumer was not. This is the same contract as typed data,
-//! so the compiler - not a plugin callback - decides what replaces what.
-//!
-//! The relative specifier is deliberately absent. It is a consequence of the
-//! two module locations, and declaring it here as well would be the
-//! duplication this contract exists to remove.
-//!
-//! ## What it refuses
-//!
-//! - A specifier field: the placement computes it, and a second spelling would
-//!   drift from the first.
-//! - A boolean kind: one struct is a substitution, and whether it is realisable
-//!   is the answer `Materialize` returns.
+//! - Does not validate module paths, exports or defaults; `Materialize` and
+//!   `Infer` own those checks.
+//! - Is not a boolean kind: whether a substitution is realisable is the
+//!   `Materialization` `Materialize::Fn` returns.
 
 /// One exported name, before and after the substitution.
 #[derive(Debug, Clone, PartialEq, Eq)]

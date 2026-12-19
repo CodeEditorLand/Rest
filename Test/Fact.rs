@@ -1,14 +1,19 @@
-//! # Rest::Test::Fact: `Fact` macro expanded against the real store
+//! # Test::Fact: `Fact` macro expanded against the real store
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Expands `Fact::Services!` (the redb Service table, >700 entries, `Known`
-//! membership) in a real crate against `Target/Knowledge.redb`.
+//! - `Fact::Services! { "../../Target/Knowledge.redb" }`: expands the `Services`
+//!   table and `Known` membership from the redb Service table.
+//! - Suite asserts `Services.len() > 700`, `Known("fileService")` and
+//!   `Known("telemetryService")` are true, and `Known("notARealService")` is
+//!   false.
+//! - Refuses an undeclared service id as `Known == false` (mechanism:
+//!   `assert!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An undeclared service id is `Known == false`: a mismatch fails the
-//!   assertions.
+//! - Depends on the generated `Target/Knowledge.redb` store.
+//! - Asserts membership only, not the service metadata or table order.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -32,6 +37,7 @@
 // Services: expanded from the redb Service table.
 Fact::Services! { "../../Target/Knowledge.redb" }
 
+/// The macro expands the derived table with the expected membership.
 #[test]
 fn services_macro_expands_the_derived_table() {
 	assert!(

@@ -1,37 +1,30 @@
 //! # Substitute::Infer: the exports a module actually has
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Parses one module with OXC and records the names it exports at run time:
-//! declarations, specifier lists, re-exports, whether it forwards `default`,
-//! and whether an `export *` makes the surface open. Type-only exports are
-//! recorded separately, because a type cannot be forwarded by a value
-//! re-export.
+//! - `Fn(<Text>, <FilePath>) -> Result<Surface, Vec<String>>`: parses one
+//!   module with OXC and records the names exported as values (`Names`), names
+//!   exported as types only (`Types`), whether `default` is forwarded, and
+//!   whether `export *` makes the surface open (`Opaque`).
+//! - `Verify(<Contract>, <Original>, <Provider>) -> Vec<Gap>`: reports every
+//!   required export a module does not establish, including a required
+//!   `default` the provider lacks.
+//! - Refuses a parse with errors: the diagnostics are returned, never a
+//!   partial surface (mechanism: `Result`).
+//! - Refuses a type export counted as a value: `export type { X }` is recorded
+//!   in `Types` and never in `Names` (mechanism: `ImportOrExportKind::Type`
+//!   match).
+//! - Refuses to call an open surface absent: with `export *` a missing name is
+//!   `Unresolved`, while a missing required `default` stays `Absent` because
+//!   `export *` never forwards `default` (mechanism: `match` on `Opaque`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A substitution names an original export and a provider export. Output
-//! declared those names by hand, so a provider that renamed or dropped a
-//! symbol produced a re-export that resolves to `undefined` at run time and
-//! compiles cleanly. The names are already in the source; the contract should
-//! be checked against the module, not trusted.
-//!
-//! This is compiler-local analysis, not architectural derivation: it reads the
-//! two modules the contract already names and answers one question about them.
-//!
-//! ## What it refuses
-//!
-//! - A parse with errors: the diagnostics are returned, never a partial
-//!   surface.
-//! - A type export counted as a value: `export type { X }` is recorded in
-//!   `Types`, and a value binding naming it is missing.
-//! - A claim about an open surface: with `export *` the name cannot be refuted,
-//!   so the gap is `Unresolved` rather than absent - and an open surface still
-//!   does not forward `default`, which stays `Absent`.
-//!
-//! Implementation detail: `Fn` reads the top-level statement list only.
-//! Conditional exports and `module.exports` are not visible to it, and a
-//! module using them reports `Opaque` only when it says so with `export *`.
+//! - Reads the top-level statement list only; conditional exports and
+//!   `module.exports` are invisible, and such a module reports `Opaque` only
+//!   when it declares `export *`.
+//! - `Verify` compares names only; an empty result is not a claim that the two
+//!   modules behave alike.
 
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
@@ -177,6 +170,10 @@ fn Specifiers(
 }
 
 /// Infer the runtime export surface of one module.
+///
+/// # Errors
+///
+/// Returns the parser diagnostics when `<Text>` cannot be parsed.
 pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface, Vec<String>> {
 	let Allocator = Allocator::default();
 

@@ -1,22 +1,21 @@
 //! # Test::Coordinate: UTF-16 and UTF-8 disagree exactly where it matters
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Coordinate::Utf16ToByte` and `ByteToUtf16` over ASCII, a BMP character, a
-//! non-BMP character (two UTF-16 units, four UTF-8 bytes) and a position that
-//! falls inside the surrogate pair.
+//! - Suite over `Coordinate::Utf16ToByte` and `Coordinate::ByteToUtf16`:
+//!   ASCII offsets coincide, a BMP character is two UTF-8 bytes and one UTF-16
+//!   unit, a non-BMP character is four bytes and two units, and the end of the
+//!   text converts to its length.
+//! - Refuses a position inside a surrogate pair: `Utf16ToByte` returns `None`
+//!   (mechanism: `Option`).
+//! - Refuses a position past the end in either direction with `None`
+//!   (mechanism: `Option`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! On ASCII the two units coincide, so a converter that simply returns its
-//! input passes every naive test. The non-BMP cases are the ones that catch it,
-//! and `InsideASurrogatePairIsRefused` is the case that must not silently
-//! round down.
-//!
-//! ## What it refuses
-//!
-//! - A round-trip on ASCII only: the interesting cases are non-BMP.
-//! - An assertion that a bad position converts to something: it must be `None`.
+//! - Tests one short fixture per case; it does not cover malformed UTF-8,
+//!   line endings or every Unicode scalar value.
+//! - Asserts only the conversion results; `Coordinate` owns the scanning.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -39,6 +38,7 @@
 
 use Rest::Coordinate;
 
+/// ASCII offsets convert to the same number in both directions.
 #[test]
 fn AsciiIsTheSameNumber() {
 	assert_eq!(
@@ -52,6 +52,7 @@ fn AsciiIsTheSameNumber() {
 	);
 }
 
+/// A BMP character counts as two UTF-8 bytes and one UTF-16 unit.
 #[test]
 fn BmpCharacterIsTwoBytesAndOneUnit() {
 	// "é" is two UTF-8 bytes and one UTF-16 unit.
@@ -66,6 +67,7 @@ fn BmpCharacterIsTwoBytesAndOneUnit() {
 	);
 }
 
+/// A non-BMP character counts as four UTF-8 bytes and two UTF-16 units.
 #[test]
 fn NonBmpCharacterIsFourBytesAndTwoUnits() {
 	// "😀" is four UTF-8 bytes and two UTF-16 units.
@@ -80,6 +82,7 @@ fn NonBmpCharacterIsFourBytesAndTwoUnits() {
 	);
 }
 
+/// A UTF-16 offset inside a surrogate pair converts to `None`.
 #[test]
 fn InsideASurrogatePairIsRefused() {
 	assert_eq!(
@@ -88,6 +91,7 @@ fn InsideASurrogatePairIsRefused() {
 	);
 }
 
+/// An offset past the end of the text converts to `None` in both directions.
 #[test]
 fn PastTheEndIsRefused() {
 	assert_eq!(
@@ -101,6 +105,7 @@ fn PastTheEndIsRefused() {
 	);
 }
 
+/// An offset equal to the end of the text converts to the text length.
 #[test]
 fn EndOfTextIsTheLength() {
 	assert_eq!(

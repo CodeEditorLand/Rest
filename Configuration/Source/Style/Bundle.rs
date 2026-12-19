@@ -1,23 +1,27 @@
 //! # Style::Bundle: many stylesheets in, one out
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Follows `@import` from one entry file, parses every reachable stylesheet in
-//! parallel, deduplicates the ones imported twice, and prints a single sheet.
+//! - `Fn(<Entry>, <Minify>, <Targets>) -> Result<Compile::Struct,
+//!   Vec<String>>`: bundles `<Entry>` and every stylesheet reachable through
+//!   `@import` with `lightningcss`'s `Bundler` and `FileProvider`, deduplicates
+//!   a sheet imported more than once, optionally minifies, and prints one sheet
+//!   with `Map: None`.
+//! - `MUST` resolve `@import` through the bundler's filesystem provider
+//!   (mechanism: `Bundler::new(&FileProvider::new(), ...)`).
+//! - Refuses a missing or unreadable `@import`, a minify error and a print
+//!   error as `Err` (mechanism: `Result<_, Vec<String>>`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Compiling one file at a time costs a parse per file and a process per file
-//! when the caller is a build step. `lightningcss`'s bundler does the first
-//! properly - its own documentation calls the load-and-parse phase parallel -
-//! and gives the caller one artifact instead of N, which is what removes the
-//! per-file overhead rather than hiding it.
+//! - `Map` is always `None`: this module never asks the printer for a source
+//!   map.
+//! - `Targets` affects the printer only; it does not choose the parser's
+//!   options.
+//! - A missing `@import` file is an error rather than a dropped rule.
 //!
-//! ## What it refuses
-//!
-//! - A guessed resolution: `@import` is resolved by the bundler's filesystem
-//!   provider, and a missing file is an error rather than a dropped rule.
-//! - A silent failure: parse, bundle and print errors are returned as strings.
+//! Because: one artifact per entry removes the per-file parse and process
+//! overhead of compiling one stylesheet at a time.
 
 use std::path::Path;
 
@@ -30,6 +34,10 @@ use lightningcss::{
 use super::Compile;
 
 /// Compile one entry stylesheet and everything it imports.
+///
+/// # Errors
+///
+/// Returns one message when the bundle, minify or print step fails.
 pub fn Fn(
 	Entry:&Path,
 

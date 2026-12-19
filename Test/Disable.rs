@@ -1,22 +1,22 @@
 //! # Test::Disable: a selected subject owns a module, not a filename list
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Disable::Fn` over the witness selections and over a caller-supplied one:
-//! the inert body, the marker, the segment boundary, and a module a derived
-//! selection owns but the witness does not.
+//! - Suite over `Disable::Fn(&[Selection], <Module>, <Text>) -> Outcome`:
+//!   every witness module is disabled to `Disable::Body`, every witness
+//!   selection names a non-empty subject, a caller-supplied selection owns only
+//!   its module, backslash paths are normalised, and an already-disabled body
+//!   reports `AlreadyDisabled`.
+//! - Refuses a suffix match without a segment boundary: `vendor/update.contribution.js`
+//!   is `NotOwned` (mechanism: segment-boundary match).
+//! - Refuses a second disable: an already-disabled body is not rewritten
+//!   (mechanism: `Outcome::AlreadyDisabled`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The point of the change is that the compiler no longer decides *what* to
-//! disable. `SelectionOwnsItsModuleOnly` drives the mechanism with a selection
-//! a caller assembled, which is the shape a Maintain projection has.
-//!
-//! ## What it refuses
-//!
-//! - A suffix match without a segment boundary: `vendor/update.contribution.js`
-//!   is not the upstream contribution.
-//! - A second disable that rewrites the body again.
+//! - Uses string fixtures only; it does not write or read files.
+//! - Exercises the witness selections and one synthetic caller selection, not
+//!   every possible subject or module.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -42,6 +42,7 @@ use Rest::Disable;
 /// The witness selections, as the migration compares against.
 fn Witness() -> Vec<Disable::Selection> { Disable::Witness() }
 
+/// Every module named by the witness selections is disabled to the inert body.
 #[test]
 fn EveryWitnessModuleIsDisabled() {
 	for Each in Witness() {
@@ -56,6 +57,8 @@ fn EveryWitnessModuleIsDisabled() {
 	}
 }
 
+/// Every witness selection carries a non-empty capability or contribution
+/// subject name.
 #[test]
 fn EveryWitnessSelectionNamesASubject() {
 	for Each in Witness() {
@@ -71,6 +74,8 @@ fn EveryWitnessSelectionNamesASubject() {
 	}
 }
 
+/// A caller-supplied selection disables its own module and leaves another
+/// module `NotOwned`.
 #[test]
 fn SelectionOwnsItsModuleOnly() {
 	let Selections = vec![Disable::Selection {
@@ -99,6 +104,8 @@ fn SelectionOwnsItsModuleOnly() {
 	);
 }
 
+/// A path ending in the same file name without a segment boundary is
+/// `NotOwned`.
 #[test]
 fn TailWithoutSegmentIsNotOwned() {
 	assert_eq!(
@@ -111,6 +118,7 @@ fn TailWithoutSegmentIsNotOwned() {
 	);
 }
 
+/// A module no selection names is `NotOwned`.
 #[test]
 fn UnrelatedModuleIsNotOwned() {
 	assert_eq!(
@@ -123,6 +131,7 @@ fn UnrelatedModuleIsNotOwned() {
 	);
 }
 
+/// A module already holding the inert body reports `AlreadyDisabled`.
 #[test]
 fn AlreadyDisabledIsNotRewritten() {
 	assert_eq!(
@@ -135,6 +144,7 @@ fn AlreadyDisabledIsNotRewritten() {
 	);
 }
 
+/// A backslash-separated module path is normalised and owned.
 #[test]
 fn BackslashPathIsNormalised() {
 	assert_eq!(

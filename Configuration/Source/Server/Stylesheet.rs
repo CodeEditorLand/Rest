@@ -1,27 +1,36 @@
 //! # Server::Stylesheet: the one stylesheet bundle the workbench page links
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Concatenates the tree's stylesheets in path order into
-//! `vs/code/browser/workbench/workbench.css`, rewriting each relative
-//! `url(...)` so it still resolves from the bundle's location.
+//! - `BundlePath(<Out>) -> PathBuf`: the bundle's own path,
+//!   `<Out>/vs/code/browser/workbench/workbench.css`.
+//! - `Fn(&Layout::Struct) -> anyhow::Result<usize>`: collects every `.css` file
+//!   under `<Target>/<Out>/vs` through `Server::File::Fn`, excludes the bundle
+//!   itself, sorts by path, concatenates each sheet under a `/* <path> */`
+//!   comment, and rewrites every relative `url(...)` so it resolves from the
+//!   bundle's directory; returns the number of sheets.
+//! - `MUST` sort the sheets, so the bundle is a function of the tree rather
+//!   than of the walk order (mechanism: `Sheets.sort()`).
+//! - `MUST` exclude the bundle from its own input (mechanism: the `Each !=
+//!   &BundlePath(&Out)` filter).
+//! - `MUST NOT` rewrite a `url(...)` that starts with `data:`, `http` or `/`
+//!   (mechanism: the `Absolute` match in `Prefixer::visit_url`).
+//! - Refuses a CSS parse, visit or print error as `Err`, and a sheet read or
+//!   write failure as `Err` (mechanism: `anyhow::Result` and `?`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Upstream's gulp build produces the bundle the page links; the compile
-//! cannot. A sheet at `vs/base/browser/ui/codicons/codicon/codicon.css` says
-//! `url("./codicon.ttf")`, meaning its own directory. Concatenated into
-//! `vs/code/browser/workbench/workbench.css`, that same text means a font in
-//! the workbench directory - so every icon in the product points at a file
-//! that is not there.
+//! - Rewrites `url(...)` through lightningcss's visitor rather than scanning
+//!   the text; a comment or string containing `url(` is not a value.
+//! - The rewritten sheets are re-printed by lightningcss, so their formatting
+//!   is the printer's, not the source's.
+//! - Does not resolve or copy the files a `url(...)` names.
 //!
-//! ## What it refuses
+//! Cohesive mechanism: `BundlePath` and `Fn` share one bundle location - the
+//! path `Fn` writes is the path it must exclude from its own input.
 //!
-//! - A character scan for `url(`: only the parser knows which `url()` is a
-//!   value, which is inside a comment or a string, and how a quoted or escaped
-//!   url is delimited. The rewriting is a lightningcss visitor.
-//! - A rewritten absolute or data URL: left alone.
-//! - A walk order: the bundle is a function of the tree, so sheets are sorted.
+//! Implementation detail: `Rewrite`, `Prefixer` and `Prefix` are private
+//! helpers used only by `Fn`.
 
 use lightningcss::{
 	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
@@ -39,6 +48,11 @@ pub fn BundlePath(Out:&str) -> std::path::PathBuf {
 }
 
 /// Write the stylesheet bundle the workbench page links.
+///
+/// # Errors
+///
+/// Returns an error when a sheet cannot be read, the bundle cannot be written,
+/// or a sheet cannot be parsed, visited or printed.
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
 	let Out = Join!(Paths.Target, Paths.Out);
 
@@ -77,6 +91,10 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
 
 /// Rewrite the relative `url(...)` references in a stylesheet so they still
 /// resolve from the bundle's location.
+///
+/// # Errors
+///
+/// Returns an error when lightningcss cannot parse, visit or print the sheet.
 fn Rewrite(Body:&str, Prefix:&str) -> anyhow::Result<String> {
 	let mut Sheet = StyleSheet::parse(Body, ParserOptions::default())
 		.map_err(|Cause| anyhow::anyhow!("CSS parse error: {}", Cause))?;
@@ -94,6 +112,7 @@ fn Rewrite(Body:&str, Prefix:&str) -> anyhow::Result<String> {
 
 /// Prefixes every relative `url()` with the bundle-relative path.
 struct Prefixer {
+	/// The bundle-relative prefix for the sheet being rewritten.
 	Prefix:String,
 }
 

@@ -1,25 +1,20 @@
 //! # Worker::Bootstrap: the wrapper a worker needs
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The code prepended to a worker: the polyfills for its context, the
-//! scripts the caller asked for, the entry point, and - for a shared worker
-//! - the port handshake. The programs live in `Rewrite/Programs/Worker/*.ts`.
+//! - `Fn(<Kind>, <Entry>, <Scripts>) -> String`: returns the module or classic
+//!   worker bootstrap program for `<Kind>`, importing `<Entry>` and running
+//!   `<Scripts>`.
+//! - `Shared(<Entry>) -> String`: returns the shared-worker handshake program
+//!   for `<Entry>`.
+//! - `MUST` choose the program by kind with one arm per `Kind::Enum` variant
+//!   (mechanism: exhaustive `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A worker file cannot rely on `globalThis`, `MessageChannel` or
-//! `MessagePort` in every host, and VS Code's workers expect the classic
-//! globals. The wrapper is generated text, so it is one function of the
-//! kind, the entry and the scripts.
-//!
-//! ## What it refuses
-//!
-//! - A second polyfill set: `Module` and `Classic` each have one, and the
-//!   shared handshake reuses the classic set.
-//! - An entry outside the worker: the entry is imported or `importScripts`ed by
-//!   name, never inlined.
-//! - A silent kind: the match has one arm per kind.
+//! - Returns generated text only; does not read `<Entry>` or `<Scripts>`.
+//! - The program text lives in `Rewrite/Programs/Worker/*.ts`; this module
+//!   delegates to `Rewrite::Programs` and does not inline the entry.
 
 use crate::Worker::Kind;
 

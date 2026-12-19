@@ -1,16 +1,23 @@
-//! # Rest::Test::Server: what the build's swap must preserve
+//! # Test::Server: what the build's swap must preserve
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Assertions that a successful build replaces the tree on disk while an
-//! interrupted one leaves the previous tree recoverable rather than
-//! half-written, keeping the store's record honest about the last complete
-//! build.
+//! - Suite over `Rest::Server::Staging::Swap(<Final>, <Staging>, <Previous>)`,
+//!   `Staging::Recover(<Final>, <Previous>)` and `Rest::Server::Map::Fn`: a
+//!   successful swap replaces the tree and removes the previous one, a first
+//!   swap into an absent tree succeeds, an interrupted swap keeps the previous
+//!   tree and recovers, and a rewritten module loses its map and comment.
+//! - `MUST` make `Recover` a no-op when the final tree exists, so a live tree
+//!   is never overwritten by an old one (mechanism: `Staging::Recover`).
+//! - `MUST` leave no staging or previous directory after a swap (mechanism:
+//!   `assert!` on `exists()`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A half-written or lost tree after an interrupted swap: the assertion fails
-//!   the test.
+//! - Does not exercise the store record or `Build::Fn`; only the staging
+//!   renames and the map removal.
+//! - Uses a per-process directory under `std::env::temp_dir()`, not
+//!   `CARGO_TARGET_TMPDIR`.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -35,10 +42,12 @@ use std::path::{Path, PathBuf};
 
 /// A scratch directory removed when the test ends.
 struct Fixture {
+	/// The scratch directory this fixture owns.
 	Root:PathBuf,
 }
 
 impl Fixture {
+	/// Create an empty scratch directory for one test.
 	fn New(Name:&str) -> Self {
 		let Root = std::env::temp_dir()
 			.join(format!("rest-server-{Name}-{}", std::process::id()));
@@ -50,6 +59,7 @@ impl Fixture {
 		Self { Root }
 	}
 
+	/// A path inside the scratch directory, as a display string.
 	fn At(&self, Name:&str) -> String {
 		self.Root.join(Name).display().to_string()
 	}
@@ -72,6 +82,8 @@ fn Write(At:&Path, Body:&str) {
 	std::fs::write(At, Body).expect("write");
 }
 
+/// A swap moves the staging tree into the final path and removes the previous
+/// one.
 #[test]
 fn a_successful_swap_replaces_the_tree_and_removes_the_previous_one() {
 	let Fixture = Fixture::New("swap");
@@ -97,6 +109,7 @@ fn a_successful_swap_replaces_the_tree_and_removes_the_previous_one() {
 	assert!(!Path::new(&Previous).exists());
 }
 
+/// A swap into an absent final tree succeeds.
 #[test]
 fn a_first_swap_into_an_absent_tree_succeeds() {
 	let Fixture = Fixture::New("first");
@@ -116,6 +129,8 @@ fn a_first_swap_into_an_absent_tree_succeeds() {
 	assert!(!Path::new(&Staging).exists());
 }
 
+/// `Recover` restores the previous tree when the final tree is absent, and is
+/// a no-op when it exists.
 #[test]
 fn an_interrupted_swap_keeps_the_previous_tree_and_recovers() {
 	let Fixture = Fixture::New("recover");
@@ -143,6 +158,8 @@ fn an_interrupted_swap_keeps_the_previous_tree_and_recovers() {
 	assert!(Path::new(&Final).join("live.txt").exists());
 }
 
+/// `Map::Fn` removes the sibling map and the source-map comment, returning the
+/// number of maps removed.
 #[test]
 fn a_rewritten_module_loses_its_map_and_comment() {
 	let Fixture = Fixture::New("maps");

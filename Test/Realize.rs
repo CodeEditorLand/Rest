@@ -1,22 +1,27 @@
 //! # Test::Realize: one module, one owner, one answer
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Realize::Fn` over one module per family: disabled, substituted, CSS import,
-//! source-map comment, package paths, the workbench, and an unowned module.
+//! - Suite over `Realize::Fn(<Module>, <Text>, <Context>) -> Outcome`: a
+//!   disabled module becomes inert, a substituted module becomes a re-export, a
+//!   CSS import becomes a loader call, a dangling source map is removed,
+//!   package paths are rewritten, the desktop barrel becomes a loader, a static
+//!   block self-reference becomes `this`, compatible operations compose on one
+//!   module, and an unowned module is `NotOwned`.
+//! - `MUST` refuse a workbench module without its loader construction as
+//!   `Refused(<Reason>)` naming the base URL (mechanism: `Outcome::Refused`).
+//! - `MUST` keep a bundled product's static CSS imports `NotOwned` and its
+//!   barrel `Unchanged` (mechanism: `Context::Bundled`).
+//! - `MUST` let the selected service list decide substitution, not the
+//!   contract's module path (mechanism: `Context::Services`).
+//! - `MUST` continue past an already-satisfied operation to a later one
+//!   (mechanism: `Outcome::Realized`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A dispatcher is only worth having if its order is asserted. Disabling before
-//! substitution and substitution before the text passes are the two orders that
-//! matter, and a module claimed by no family must say so rather than return its
-//! own text as if it had been realised.
-//!
-//! ## What it refuses
-//!
-//! - An assertion that only checks "something changed": each case compares the
-//!   text a specific family produces.
-//! - A fabricated map sibling: `MapExists` is stated per case.
+//! - Uses synthetic module text and `Configure::Witness`, `Disable::Witness`
+//!   and `Sequential::Witness`; no real upstream module is realised.
+//! - `MapExists` is false in every context this suite builds.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -69,6 +74,7 @@ fn Fn(Module:&str, Text:&str) -> Realize::Outcome {
 	)
 }
 
+/// A disabled contribution becomes the inert `Disable::Body`.
 #[test]
 fn DisabledModuleBecomesInert() {
 	assert_eq!(
@@ -80,6 +86,7 @@ fn DisabledModuleBecomesInert() {
 	);
 }
 
+/// A substituted service module becomes the re-export text.
 #[test]
 fn SubstitutedModuleBecomesAReExport() {
 	assert_eq!(
@@ -98,6 +105,7 @@ fn SubstitutedModuleBecomesAReExport() {
 	);
 }
 
+/// A side-effect CSS import becomes the loader call.
 #[test]
 fn CssImportBecomesALoaderCall() {
 	assert_eq!(
@@ -110,6 +118,7 @@ fn CssImportBecomesALoaderCall() {
 	);
 }
 
+/// A dangling source-map comment is removed.
 #[test]
 fn DanglingSourceMapIsRemoved() {
 	assert_eq!(
@@ -121,6 +130,7 @@ fn DanglingSourceMapIsRemoved() {
 	);
 }
 
+/// Package paths are shortened and the marker prepended.
 #[test]
 fn PackagePathsAreRewritten() {
 	assert_eq!(
@@ -135,6 +145,8 @@ fn PackagePathsAreRewritten() {
 	);
 }
 
+/// A workbench module without the loader construction is refused with a reason
+/// naming the base URL.
 #[test]
 fn WorkbenchStartupWithoutTheLoaderConstructionIsRefused() {
 	match Fn(
@@ -151,6 +163,7 @@ fn WorkbenchStartupWithoutTheLoaderConstructionIsRefused() {
 	}
 }
 
+/// A module no family owns is `NotOwned`.
 #[test]
 fn UnownedModuleIsNotOwned() {
 	assert_eq!(
@@ -159,6 +172,7 @@ fn UnownedModuleIsNotOwned() {
 	);
 }
 
+/// The desktop main barrel becomes a sequential loader.
 #[test]
 fn DesktopMainBarrelBecomesALoader() {
 	match Fn(
@@ -177,6 +191,7 @@ fn DesktopMainBarrelBecomesALoader() {
 	}
 }
 
+/// A static block self-reference becomes `this`.
 #[test]
 fn StaticBlockSelfReferenceBecomesThis() {
 	match Fn(
@@ -195,6 +210,7 @@ fn StaticBlockSelfReferenceBecomesThis() {
 	}
 }
 
+/// CSS, package-path and source-map operations compose on one module.
 #[test]
 fn CompatibleOperationsComposeOnOneModule() {
 	let Code = concat!(
@@ -227,6 +243,7 @@ fn CompatibleOperationsComposeOnOneModule() {
 	}
 }
 
+/// A bundled product keeps its static CSS import as `NotOwned`.
 #[test]
 fn BundledProductKeepsItsStaticCssImports() {
 	let Outcome = Realize::Fn(
@@ -258,6 +275,7 @@ fn BundledProductKeepsItsStaticCssImports() {
 	);
 }
 
+/// An already-satisfied package-path operation does not stop the CSS rewrite.
 #[test]
 fn AnAlreadySatisfiedOperationDoesNotStopALaterOne() {
 	let Code = concat!(
@@ -279,6 +297,7 @@ fn AnAlreadySatisfiedOperationDoesNotStopALaterOne() {
 	}
 }
 
+/// A bundled barrel is `Unchanged`.
 #[test]
 fn BundledBarrelIsUnchanged() {
 	let Outcome = Realize::Fn(

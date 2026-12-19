@@ -1,23 +1,22 @@
 //! # Test::Exclude: fifteen families, three matcher kinds
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Exclude::Family::Fn`, `Path` and `Content` over real patterns from
-//! the retired `ESBuild/Exclude` tree: a telemetry module, a subtree, an entry
-//! name, and a content pattern that is not a path at all.
+//! - Suite over `Exclude::Family::Fn`, `Exclude::Path`, `Exclude::Content` and
+//!   `Exclude::Pattern::Matches`: fifteen uniquely named families each carry at
+//!   least one pattern; telemetry paths and subtrees, the `main.js` entry name
+//!   and `ipcRenderer` content are owned; unrelated paths and plain modules
+//!   are not; `**`, `*` and literal patterns match on segment boundaries.
+//! - `MUST NOT` let `Exclude::Path` answer for a `Kind::Content` family
+//!   (mechanism: `ContentFamilyNeedsText` asserts the returned kinds).
+//! - `MUST NOT` match a suffix without a segment boundary (mechanism:
+//!   `LiteralPatternKeepsItsBoundary`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The content families are the trap: `Chromium/IPC` lists `ipcRenderer`, not a
-//! path, so a matcher that only sees a module path would report "not excluded"
-//! for a file that plainly uses Electron IPC. `ContentFamilyNeedsText` asserts
-//! that the path query refuses to answer for those families.
-//!
-//! ## What it refuses
-//!
-//! - A count without content: every family must carry at least one pattern.
-//! - A suffix match without a segment boundary: `telemetry.js` under an
-//!   unrelated directory must not be owned.
+//! - Asserts the built-in families and representative patterns, not every
+//!   pattern of every family.
+//! - Uses fixed fixture strings; it does not read the retired exclude tree.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -40,6 +39,7 @@
 
 use Rest::Exclude;
 
+/// The registry has fifteen unique families and each carries a pattern.
 #[test]
 fn FifteenFamilies() {
 	let Families = Exclude::Family::Fn();
@@ -56,6 +56,7 @@ fn FifteenFamilies() {
 	assert_eq!(Names.len(), 15);
 }
 
+/// A telemetry module path is owned by the `Telemetry` family.
 #[test]
 fn TelemetryPathIsOwned() {
 	let Owned = Exclude::Path("vs/platform/telemetry/common/telemetry.js");
@@ -63,6 +64,7 @@ fn TelemetryPathIsOwned() {
 	assert!(Owned.iter().any(|Each| Each.Identity == "Telemetry"));
 }
 
+/// A path deeper in the telemetry subtree is owned by `Telemetry`.
 #[test]
 fn SubtreePrefixIsOwned() {
 	let Owned = Exclude::Path("vs/platform/telemetry/browser/deep/module.js");
@@ -70,11 +72,13 @@ fn SubtreePrefixIsOwned() {
 	assert!(Owned.iter().any(|Each| Each.Identity == "Telemetry"));
 }
 
+/// An editor model path is owned by no family.
 #[test]
 fn UnrelatedPathIsNotOwned() {
 	assert!(Exclude::Path("vs/editor/common/model.js").is_empty());
 }
 
+/// The `main.js` entry name is owned by the `Bootstrap` family.
 #[test]
 fn EntryNameIsOwned() {
 	let Owned = Exclude::Path("out/main.js");
@@ -82,6 +86,8 @@ fn EntryNameIsOwned() {
 	assert!(Owned.iter().any(|Each| Each.Identity == "Bootstrap"));
 }
 
+/// A path query does not answer for a content family, while a content query
+/// finds `ChromiumIPC` from `ipcRenderer`.
 #[test]
 fn ContentFamilyNeedsText() {
 	assert!(
@@ -96,6 +102,7 @@ fn ContentFamilyNeedsText() {
 	assert!(Content.iter().any(|Each| Each.Identity == "ChromiumIPC"));
 }
 
+/// A plain module with no matching content text is owned by no content family.
 #[test]
 fn PlainModuleHasNoContentFamily() {
 	assert!(Exclude::Content("export const A = 1;").is_empty());

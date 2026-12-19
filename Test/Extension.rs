@@ -1,18 +1,25 @@
 //! # Test::Extension: the derived catalogue and the package manifest agree
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Two gates over the built-in extension catalogue: every shipped extension
-//! with a node entry has a source root the compiler can read, and the Rest
-//! package manifest declares every runtime package those extensions import.
+//! - Suite over `Extension::Catalog::Fn(&Layout::Default::Fn())`: more than
+//!   fifty rows are derived, and every non-excluded row with a `Main` entry and
+//!   a non-`dist/` root resolves to an existing source directory.
+//! - `Enablement_Rewrite_Is_Idempotent`: the enablement rewrite injects both
+//!   `extensions:setDisabled` bridges and a second run reports
+//!   `AlreadyPresent`.
+//! - `Manifest_Declares_Every_Extension_Dependency`: every dependency name
+//!   derived by `Catalog::Dependency_Names` appears in Rest's `package.json`
+//!   `dependencies`.
+//! - Refuses a missing source root or an undeclared package by failing the
+//!   assertion with the offending names (mechanism: `assert`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The catalogue is derived from the pinned manifests, so a new upstream
-//! extension or a bumped dependency reaches the store without anyone editing a
-//! list. These gates keep the two consumers honest: the compile step only
-//! succeeds when the source root exists, and the package manifest gate fails
-//! by name when a derived dependency is not declared.
+//! - Depends on the pinned Editor tree and `package.json`; an upstream
+//!   extension or dependency change fails until the manifest is updated.
+//! - Skips `dist/` bundles and excluded directories; does not compile an
+//!   extension.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

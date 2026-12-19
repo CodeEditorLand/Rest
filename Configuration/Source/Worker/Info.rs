@@ -1,23 +1,23 @@
 //! # Worker::Info: one detected worker
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Where a worker came from, where its output goes, its name, its kind, the
-//! dependencies it named and whether it is shared.
+//! - `Struct`: the source path, output path, name, kind, named dependencies
+//!   and shared flag of one detected worker.
+//! - `Struct::Fn(<SourcePath>, <Kind>) -> Struct`: derives `Name` from the
+//!   source file stem, falls back to `"worker"`, and starts with
+//!   `OutputPath == SourcePath`, no dependencies and `Shared == false`.
+//! - `MUST` fall back to `"worker"` when the file has no stem (mechanism:
+//!   `unwrap_or("worker")`).
+//! - `MUST` own every field (mechanism: `String`, `Kind::Enum`, `Vec<String>`,
+//!   `bool`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Detection answers with these facts and the compile pass consumes them.
-//! Naming the shape means detection never has to return a tuple and a
-//! caller never has to re-derive the name from the path.
-//!
-//! ## What it refuses
-//!
-//! - A missing name: it is derived from the file stem, and `worker` is the
-//!   stated fallback.
-//! - A shared flag without a kind: `Shared` is a fact about the file, and the
-//!   kind stays what the caller asked for.
-//! - A borrowed path: every field is owned.
+//! - Does not detect dependencies or the shared flag: `Detect` fills those
+//!   after construction.
+//! - Does not validate that `<SourcePath>` exists or that `<OutputPath>` is
+//!   writable.
 
 use crate::Worker::Kind;
 

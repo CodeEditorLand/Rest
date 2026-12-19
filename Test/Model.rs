@@ -1,14 +1,24 @@
-//! # Rest::Test::Model: Rest's model projections equal the derivation
+//! # Test::Model: Rest's model projections equal the derivation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Renders `Rest::Model::Plan::Services` from `Target/Knowledge.redb` and
-//! runs `Store::Model::Gate` against the committed `Services.md`; skipped when
-//! no store exists.
+//! - Suite over `Rest::Model::Plan` and `Rest::Model::Receipt::Fn`: renders the
+//!   `Services`, `Channels`, `Schemas`, `Proxies`, `Conditions`, `Commands`,
+//!   `Extensions`, `Workarounds` and `Requirement` projections from
+//!   `Target/Knowledge.redb` and gates each against its committed
+//!   `Model/<Name>.md`.
+//! - `MUST` leave every declared workaround's `Cause` resolved, keep no open
+//!   workaround whose cause is closed, and make the workaround census agree
+//!   with the rows (mechanism: `Store::Workaround` checks).
+//! - `MUST` satisfy every `Store::Model::Check` requirement for the eight
+//!   projections (mechanism: `assert_eq!` on `Status`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A stale committed projection: the gate fails the test.
+//! - Returns early without asserting when `Target/Knowledge.redb` is absent.
+//! - Rewrites `Model/*.md` only when `LAND_MODEL_WRITE` is set; the gate is
+//!   the assertion.
+//! - Reads the store as `"working-tree"`; no other revision is checked.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -44,6 +54,8 @@ fn Projected(ElementDir:&Path, File:&str, Text:&str) {
 		.expect("the committed projection is current");
 }
 
+/// Every committed projection is current, the workaround tables agree with
+/// the census, and every requirement is satisfied.
 #[test]
 fn the_committed_services_projection_is_current() {
 	let ElementDir = Path::new(env!("CARGO_MANIFEST_DIR"));

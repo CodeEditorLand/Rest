@@ -1,23 +1,22 @@
 //! # Test::Apply: selection precedes reading, refusal is a record
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The runner over a real directory: an owned module is replaced, a second run
-//! writes nothing, an unowned module is untouched, and both refusals are
-//! reported rather than swallowed.
+//! - Suite over `Apply::Fn(<Root>, <Selected>) -> Report`: an owned module is
+//!   replaced by its re-export, a second run writes nothing, an unrelated
+//!   module is untouched, a binary artifact is not read as a module, and an
+//!   ambiguous or unmaterialisable contract is refused with its reason.
+//! - `MUST NOT` share a fixture directory: each test owns and clears
+//!   `CARGO_TARGET_TMPDIR/Apply/<Name>` (mechanism: `Root`).
+//! - `MUST NOT` assert on the report alone: every outcome reads the bytes on
+//!   disk back (mechanism: `std::fs::read_to_string`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The failure this replaces is a build that reports success while a required
-//! re-export was never applied. `SecondRunWritesNothing` is the other half:
-//! a runner that rewrites every owned module on every build is correct and
-//! unusable.
-//!
-//! ## What it refuses
-//!
-//! - A shared directory: each test owns one under `CARGO_TARGET_TMPDIR` and
-//!   clears it first.
-//! - An assertion on the report alone: the bytes on disk are read back.
+//! - Tests only the `ElectronIPCMainProcessService` contract and the two
+//!   refusal paths it constructs; other contracts are not exercised here.
+//! - Does not test the full compiler pipeline; `Compile` owns the end-to-end
+//!   probes.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -73,6 +72,7 @@ fn Write(Root:&Path, Text:&str) -> PathBuf {
 	Path
 }
 
+/// An owned module is replaced with the re-export of the selected contract.
 #[test]
 fn OwnedModuleIsRewritten() {
 	let Root = Root("Rewrite");
@@ -97,6 +97,7 @@ fn OwnedModuleIsRewritten() {
 	);
 }
 
+/// A non-JavaScript artifact under the root is not read as a module.
 #[test]
 fn BinaryArtifactIsNotReadAsAModule() {
 	let Root = Root("Binary");
@@ -118,6 +119,8 @@ fn BinaryArtifactIsNotReadAsAModule() {
 	assert!(Report.Refused.is_empty(), "{:?}", Report.Refused);
 }
 
+/// A second application over the same tree writes nothing and reports one
+/// unchanged module.
 #[test]
 fn SecondRunWritesNothing() {
 	let Root = Root("Second");
@@ -135,6 +138,7 @@ fn SecondRunWritesNothing() {
 	assert!(Report.Refused.is_empty());
 }
 
+/// A module no contract owns keeps its bytes and is not counted.
 #[test]
 fn UnrelatedModuleIsLeftAlone() {
 	let Root = Root("Unrelated");
@@ -161,6 +165,7 @@ fn UnrelatedModuleIsLeftAlone() {
 	);
 }
 
+/// Two contracts owning one module are refused and the module is left alone.
 #[test]
 fn AmbiguousContractIsRefused() {
 	let Root = Root("Ambiguous");
@@ -214,6 +219,8 @@ fn AmbiguousContractIsRefused() {
 	);
 }
 
+/// A contract missing its provider is refused with its reason and leaves the
+/// module alone.
 #[test]
 fn UnmaterialisableContractIsRefused() {
 	let Root = Root("Unmaterialisable");

@@ -1,27 +1,24 @@
 //! # Substitute::Select: which contract owns this module
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The module identity a contract names, matched against the path of a
-//! candidate module, with ambiguity reported rather than resolved.
+//! - `Fn(<Contracts>, <Module>) -> Selection`: selects the contract whose
+//!   normalised `OriginalModule` equals the normalised `<Module>` or is a
+//!   segment-boundary suffix of it.
+//! - `ForServices(<Contracts>, <Services>) -> Vec<Type::Substitution>`: an
+//!   empty `<Services>` returns every contract; a non-empty one filters by
+//!   `Service` token.
+//! - `MUST` normalise backslashes and a leading `./` before comparison
+//!   (mechanism: `Normalise`).
+//! - Refuses a first-match-wins ambiguity: more than one matching contract is
+//!   reported as `Selection::Ambiguous` with all matching identities
+//!   (mechanism: `match` on the match count).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The retired pipeline matched a module by testing a regular expression
-//! against the whole emitted path, once per transform, for every file. The
-//! contract already names its module, so the match is an equality on that name
-//! - and the caller can index by it instead of asking every contract about
-//! every file.
-//!
-//! ## What it refuses
-//!
-//! - A regex match: a suffix test on a normalised path is the whole rule.
-//! - A first-match-wins ambiguity: two contracts naming one module is a
-//!   specification error, and the answer says so.
-//! - A platform spelling: backslashes are normalised before comparison.
-//!
-//! Implementation detail: `Normalise` is the only place a separator is
-//! rewritten, so `Fn` and the caller's index agree on one spelling.
+//! - Does not resolve an ambiguity; the caller must refuse or narrow the
+//!   contract set.
+//! - Matches module paths only; it does not inspect `Surface` or exports.
 
 use super::Type;
 

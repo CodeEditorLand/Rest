@@ -1,23 +1,22 @@
 //! # Test::Prerequisite: the generated registry matches the committed one
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Regenerates `extensionsApiProposals.ts` from the vendored editor's
-//! declarations and compares it with the file Microsoft committed.
+//! - Suite over `Prerequisite::Proposal::Fn(<Directory>, "\n")`: regenerates
+//!   `extensionsApiProposals.ts` from the vendored editor's proposal
+//!   declarations and compares it with the committed file.
+//! - `MUST` normalise CRLF in the committed file before comparing, so a
+//!   line-ending difference is not a content difference (mechanism:
+//!   `replace("\r\n", "\n")`).
+//! - `MUST` fail when the declarations directory is absent rather than read it
+//!   as an empty registry (mechanism: `assert!` on `Directory.is_dir()`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A generator that only "produces something" proves nothing. Upstream commits
-//! the output of its own generator, so that file is ground truth: if Rest's
-//! bytes match it, Rest reproduces the prerequisite; if they differ, the
-//! difference names exactly what is wrong.
-//!
-//! ## What it refuses
-//!
-//! - A line-ending difference mistaken for a content difference: the committed
-//!   file may carry CRLF, so both sides are normalised before comparing.
-//! - A missing input read as an empty registry: a missing directory fails the
-//!   test rather than producing an empty file.
+//! - Depends on the vendored tree at
+//!   `../../Dependency/Microsoft/Dependency/Editor`.
+//! - Compares one generated file only; other prerequisite outputs are not
+//!   checked.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -48,6 +47,8 @@ fn Upstream() -> PathBuf {
 		.join("../../Dependency/Microsoft/Dependency/Editor")
 }
 
+/// The regenerated registry matches the committed file byte for byte after
+/// line-ending normalisation.
 #[test]
 fn RegeneratesTheCommittedRegistry() {
 	let Root = Upstream();

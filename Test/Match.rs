@@ -1,14 +1,29 @@
-//! # Rest::Test::Match: generic matcher against the hand collector
+//! # Test::Match: generic matcher against the hand collector
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Pins `Fact::Match` against the hand-written `Commands` collector on parsed
-//! TypeScript fixtures, so the generic matcher and the specific collector
-//! agree.
+//! - Suite over `Fact::Match::From` and `From_With` against the specific
+//!   collectors (`Commands`, `Channels`, `Proxies`, `Services`) and the generic
+//!   `Match` rows (`ExtensionPoints`, `Menus`, `Keybindings`) on parsed
+//!   TypeScript fixtures.
+//! - `MUST` make the generic matcher and the hand collector agree on the same
+//!   fixture: the same key, id or service (mechanism: `assert_eq!` on both
+//!   results).
+//! - `MUST` resolve a channel id through a file-local const, a local object
+//!   const, a string-valued enum member and an external enum table (mechanism:
+//!   `Channels::From` / `From_With`).
+//! - `MUST NOT` emit a hit with an empty key for a malformed, template,
+//!   numeric or unicode argument (mechanism: `Hit.Key` assertion).
+//! - `MUST` keep only declaration shapes in `Fact::Mine`: a callee with a
+//!   string or object argument and a name that is not noise (mechanism:
+//!   `Mine::From`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A disagreement between the two matchers: the assertion fails the test.
+//! - Fixtures are synthetic TypeScript snippets parsed with OXC; no upstream
+//!   module is scanned.
+//! - The collectors are compared on one fixture each; the suite does not
+//!   enumerate every `FactKind`.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -29,6 +44,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+/// Rest's local lexeme, included so the `R!` macro is in scope.
 #[macro_use]
 #[path = "../Configuration/Source/Template.rs"]
 mod Template;
@@ -38,6 +54,7 @@ use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 
+/// The generic matcher and the `Commands` collector find the same command key.
 #[test]
 fn generic_matcher_agrees_with_the_commands_collector() {
 	let Source = "registerCommand('workbench.action.foo', () => {});";
@@ -69,6 +86,8 @@ fn generic_matcher_agrees_with_the_commands_collector() {
 	);
 }
 
+/// The `Channels` collector reads the channel id, the service heuristic and
+/// the target text.
 #[test]
 fn channels_collector_is_the_generic_matcher() {
 	let Source = "server.registerChannel('mainThreadFiles', (ctx) => new \
@@ -91,6 +110,8 @@ fn channels_collector_is_the_generic_matcher() {
 	assert!(Rows[0].Target.contains("FileChannel"), "target text survives");
 }
 
+/// A bare identifier handler resolves to its initializer for target text and
+/// service interface.
 #[test]
 fn channels_collector_resolves_a_handler_identifier_to_its_initializer() {
 	let Source = "const encryptionChannel = \
@@ -123,6 +144,7 @@ fn channels_collector_resolves_a_handler_identifier_to_its_initializer() {
 	);
 }
 
+/// A channel id held in a file-local const resolves to its string value.
 #[test]
 fn channels_collector_resolves_a_file_local_const_channel_id() {
 	let Source = "const CHANNEL_ID = \
@@ -145,6 +167,7 @@ fn channels_collector_resolves_a_file_local_const_channel_id() {
 	);
 }
 
+/// A member of a local string-literal object const resolves to its value.
 #[test]
 fn channels_collector_resolves_a_local_object_const_channel_id() {
 	let Source = "const ChannelIds = { AgentHost: 'agentHost', Logger: \
@@ -167,6 +190,8 @@ fn channels_collector_resolves_a_local_object_const_channel_id() {
 	);
 }
 
+/// String-valued enum members become `Enum.Member` pairs and numeric members
+/// are skipped.
 #[test]
 fn enum_collector_reads_string_valued_const_enum_members() {
 	let Source = "export const enum AgentHostIpcChannels { Logger = 'logger', \
@@ -197,6 +222,7 @@ fn enum_collector_reads_string_valued_const_enum_members() {
 	);
 }
 
+/// A cross-file enum member channel id resolves through the enum table.
 #[test]
 fn channels_collector_resolves_an_enum_member_channel_id_through_the_table() {
 	let Source =
@@ -226,6 +252,7 @@ fn channels_collector_resolves_an_enum_member_channel_id_through_the_table() {
 	);
 }
 
+/// The `Proxies` collector reads the proxy id and its type argument.
 #[test]
 fn proxies_collector_is_the_generic_matcher() {
 	let Source = "const MainContext = \
@@ -246,6 +273,7 @@ fn proxies_collector_is_the_generic_matcher() {
 	assert_eq!(Rows[0].Interface, "MainContextShape", "type argument survives");
 }
 
+/// The generic matcher reports an extension point under `ExtensionPoints`.
 #[test]
 fn extension_points_collector_is_the_generic_matcher() {
 	let Source = "registry.registerExtensionPoint({ extensionPoint: \
@@ -269,6 +297,8 @@ fn extension_points_collector_is_the_generic_matcher() {
 	assert_eq!(Hits[0].Key, "configuration");
 }
 
+/// The generic matcher reports a menu item with its `command`, `group` and
+/// `when` properties.
 #[test]
 fn menus_collector_is_the_generic_matcher() {
 	let Source = "MenuRegistry.appendMenuItem(MenuId.EditorContext, { \
@@ -306,6 +336,7 @@ fn menus_collector_is_the_generic_matcher() {
 	assert_eq!(Prop("when"), "editorHasSelection");
 }
 
+/// The generic matcher resolves a const keybinding id and keeps its key text.
 #[test]
 fn keybindings_collector_is_the_generic_matcher() {
 	let Source = "const OPEN = \
@@ -340,6 +371,7 @@ fn keybindings_collector_is_the_generic_matcher() {
 	assert!(Primary.contains("CtrlCmd"), "key text survives");
 }
 
+/// The `Services` collector reads the service id, symbol and referenced names.
 #[test]
 fn services_collector_is_the_generic_matcher() {
 	let Source =
@@ -362,6 +394,8 @@ fn services_collector_is_the_generic_matcher() {
 	assert!(Names.contains("IFileService"), "referenced names survive");
 }
 
+/// Malformed, template, numeric and unicode arguments yield no hit with an
+/// empty key; a literal and a unicode command still match.
 #[test]
 fn the_matcher_survives_odd_inputs() {
 	let Kinds = Rest::Fact::Kinds::Defaults();
@@ -441,6 +475,8 @@ fn the_matcher_survives_odd_inputs() {
 	assert_eq!(Hits[0].Key, "\u{00e9}\u{4e2d}");
 }
 
+/// `Mine::From` keeps callees with a string or object argument and drops noise
+/// names.
 #[test]
 fn the_miner_keeps_only_declaration_shapes() {
 	let Source = "registerFoo('id'); localize('key', []); add('x'); \

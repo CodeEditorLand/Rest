@@ -1,22 +1,21 @@
-//! # Test::Identity: handles are stable, local and unforgeable
+//! # Test::Identity: handles are deterministic, space-local and four bytes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Identity::Snapshot` over the four spaces: deterministic minting, name
-//! round-trip, space isolation, and the fact that a handle is four bytes.
+//! - Suite over `Identity::Snapshot`: two snapshots minted from the same name
+//!   sequence compare handle by handle, the same name returns the same handle,
+//!   `Module.Name(handle)` round-trips, and each ID type is four bytes.
+//! - `MUST` mint the module and resource spaces from separate sequences: the
+//!   same name gets the same index in both and the handles are distinct types
+//!   (mechanism: `ModuleID`/`ResourceID` newtypes).
+//! - `MUST` resolve an index beyond a space's length to `None` (mechanism:
+//!   `Option`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A handle that is minted in map-iteration order is not deterministic, and a
-//! handle that resolves in the wrong space turns a resource into a module
-//! without any error. Both are silent; the tests below are not.
-//!
-//! ## What it refuses
-//!
-//! - A determinism claim without a second snapshot: two snapshots are built
-//!   from the same name sequence and compared handle by handle.
-//! - A cross-space lookup that "works": a module handle must not name a
-//!   resource.
+//! - Does not test `OperationID` or `SymbolID` minting, only their size.
+//! - Does not exercise a cross-space lookup: the two handle types do not
+//!   unify, so only `Space::Name` with a raw index is tested.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -39,6 +38,7 @@
 
 use Rest::Identity;
 
+/// Two snapshots minted from the same name sequence compare equal.
 #[test]
 fn MintingIsDeterministic() {
 	let Names = ["a.js", "b.js", "c.js"];
@@ -54,6 +54,7 @@ fn MintingIsDeterministic() {
 	assert_eq!(First, Second);
 }
 
+/// The same name returns the same handle and adds one name to the space.
 #[test]
 fn TheSameNameIsTheSameHandle() {
 	let mut Snapshot = Identity::Snapshot::New();
@@ -67,6 +68,7 @@ fn TheSameNameIsTheSameHandle() {
 	assert_eq!(Snapshot.Module.Len(), 1);
 }
 
+/// A handle resolves back to the name it was minted for.
 #[test]
 fn NameRoundTrips() {
 	let mut Snapshot = Identity::Snapshot::New();
@@ -76,6 +78,8 @@ fn NameRoundTrips() {
 	assert_eq!(Snapshot.Module.Name(Handle.0), Some("vs/a.js"));
 }
 
+/// Module and resource spaces mint from separate sequences, and an index
+/// past a space is not resolved.
 #[test]
 fn SpacesAreSeparateSequences() {
 	let mut Snapshot = Identity::Snapshot::New();
@@ -94,6 +98,7 @@ fn SpacesAreSeparateSequences() {
 	assert_eq!(Snapshot.Resource.Name(9), None);
 }
 
+/// Every handle type is four bytes wide.
 #[test]
 fn AHandleIsFourBytes() {
 	assert_eq!(std::mem::size_of::<Identity::ModuleID>(), 4);

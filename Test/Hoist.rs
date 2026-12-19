@@ -1,20 +1,23 @@
 //! # Test::Hoist: declarations move, their bytes do not change
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Hoist::Fn` over a module with a declaration after a call, two declarations,
-//! a nested declaration that must stay put, and a module with none.
+//! - Suite over `Hoist::Fn(<Text>) -> Result<Outcome, _>`: a top-level function
+//!   declaration moves ahead of a call with the marker prepended, its text is
+//!   preserved byte for byte, two declarations keep their order, a nested
+//!   declaration stays in place, a module without a declaration reports
+//!   `Absent`, a second hoist reports `AlreadyPresent`, and a parse error is
+//!   returned as `Err`.
+//! - Refuses to move a nested declaration to the top level (mechanism:
+//!   `NestedDeclarationStaysPut`).
+//! - Refuses a second hoist that duplicates declarations (mechanism:
+//!   `Outcome::AlreadyPresent`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A hoist that rewrites the declaration text would be a second parser. This
-//! one moves the bytes it read, so `DeclarationTextIsPreserved` compares the
-//! moved text exactly.
-//!
-//! ## What it refuses
-//!
-//! - A nested declaration moved to the top level: that would change its scope.
-//! - A second hoist that duplicates the declarations.
+//! - Tests function declarations only; other declaration kinds are not
+//!   exercised here.
+//! - Compares declaration text and ordering, not the full output formatting.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -37,6 +40,7 @@
 
 use Rest::Hoist;
 
+/// A top-level declaration moves before the call with the marker prepended.
 #[test]
 fn DeclarationMovesToTheFront() {
 	let Outcome = Hoist::Fn("console.log(1);\nfunction f() { return 1; }\n")
@@ -60,6 +64,7 @@ fn DeclarationMovesToTheFront() {
 	);
 }
 
+/// The moved declaration's bytes are preserved exactly.
 #[test]
 fn DeclarationTextIsPreserved() {
 	match Hoist::Fn(
@@ -77,6 +82,7 @@ fn DeclarationTextIsPreserved() {
 	}
 }
 
+/// Two hoisted declarations keep their relative order.
 #[test]
 fn TwoDeclarationsKeepTheirOrder() {
 	match Hoist::Fn("function a() {}\nfunction b() {}\nconst c = 1;\n")
@@ -95,6 +101,7 @@ fn TwoDeclarationsKeepTheirOrder() {
 	}
 }
 
+/// A nested declaration stays inside its enclosing function.
 #[test]
 fn NestedDeclarationStaysPut() {
 	match Hoist::Fn("function outer() {\n    function inner() {}\n}\n")
@@ -110,6 +117,7 @@ fn NestedDeclarationStaysPut() {
 	}
 }
 
+/// A module with no declaration reports `Absent`.
 #[test]
 fn ModuleWithoutDeclarationIsAbsent() {
 	assert_eq!(
@@ -118,6 +126,7 @@ fn ModuleWithoutDeclarationIsAbsent() {
 	);
 }
 
+/// Hoisting already hoisted text reports `AlreadyPresent`.
 #[test]
 fn SecondHoistIsAlreadyPresent() {
 	let First = match Hoist::Fn("function f() {}\nconst a = 1;\n")
@@ -136,6 +145,7 @@ fn SecondHoistIsAlreadyPresent() {
 	);
 }
 
+/// Text that does not parse returns an error.
 #[test]
 fn ParseErrorIsRefused() {
 	assert!(Hoist::Fn("function (").is_err());

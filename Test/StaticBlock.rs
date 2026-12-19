@@ -1,22 +1,19 @@
 //! # Test::StaticBlock: `this` inside the block, the name inside a function
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `StaticBlock::Fn` over a class whose static block refers to itself, a
-//! reference inside a nested function, an arrow function, and a class with no
-//! static block.
+//! - Suite over `StaticBlock::Fn(<Text>) -> Result<Outcome, Vec<String>>`: a
+//!   class-name reference at the block level becomes `this` under the marker, a
+//!   reference inside a nested function keeps its receiver, an arrow function
+//!   inherits `this`, a class with no static block is `Absent`, a second run is
+//!   `AlreadyPresent`, and a parse error is `Err`.
+//! - `MUST` leave a reference shadowed by a block-local binding untouched
+//!   (mechanism: symbol resolution; the outcome is `Absent`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The hand-written analysis this replaces tracked scopes to answer one
-//! question: does `this` mean the class here? The tests pin both answers -
-//! rewritten at the block level, left alone inside a nested function, and
-//! still rewritten inside an arrow, which inherits `this`.
-//!
-//! ## What it refuses
-//!
-//! - A rewrite that changes a nested function's receiver: the body is compared.
-//! - An arrow function treated as a receiver boundary.
+//! - Uses small synthetic classes only; no real module is rewritten.
+//! - Does not test a class expression, a nested class or `super`.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -39,6 +36,7 @@
 
 use Rest::StaticBlock;
 
+/// The class name inside its static block becomes `this` under the marker.
 #[test]
 fn ClassNameBecomesThisInTheBlock() {
 	let Outcome = StaticBlock::Fn(
@@ -61,6 +59,8 @@ fn ClassNameBecomesThisInTheBlock() {
 	assert!(!Text.contains("        A.start();"));
 }
 
+/// A nested function keeps the class name while the block-level reference
+/// becomes `this`.
 #[test]
 fn NestedFunctionKeepsItsReceiver() {
 	let Code = concat!(
@@ -87,6 +87,7 @@ fn NestedFunctionKeepsItsReceiver() {
 	}
 }
 
+/// An arrow function inside the block gets `this`, because it inherits it.
 #[test]
 fn ArrowFunctionInheritsThis() {
 	let Code = concat!(
@@ -110,6 +111,7 @@ fn ArrowFunctionInheritsThis() {
 	}
 }
 
+/// A class with no static block is `Absent`.
 #[test]
 fn ClassWithoutStaticBlockIsAbsent() {
 	assert_eq!(
@@ -119,6 +121,7 @@ fn ClassWithoutStaticBlockIsAbsent() {
 	);
 }
 
+/// A second run over the marked text is `AlreadyPresent`.
 #[test]
 fn SecondRunIsAlreadyPresent() {
 	let First = match StaticBlock::Fn(
@@ -139,6 +142,7 @@ fn SecondRunIsAlreadyPresent() {
 	);
 }
 
+/// A parse error is returned as `Err`.
 #[test]
 fn ParseErrorIsRefused() {
 	assert!(StaticBlock::Fn("class A { static {").is_err());

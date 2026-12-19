@@ -1,22 +1,23 @@
 //! # Test::Configure: the option is selected by name, not by position
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Configure::EditContext::Fn` over a synthetic registration: the flip, the
-//! marker, the second run, a different option name, an already-false default
-//! and a non-boolean default.
+//! - Suite over `Configure::EditContext::Fn` on a synthetic `editorOptions.js`
+//!   registration: flips `editContext` from `true` to `false`, prepends the
+//!   marker, leaves a second run, another option name and an already-false
+//!   default unchanged, and refuses a non-boolean default and a parse error.
+//! - Suite over `Configure::Terminal::Default` on a synthetic schema: flips
+//!   the `terminal.integrated.gpuAcceleration` default from `'auto'` to
+//!   `'off'`, and leaves a second run, an unknown property and a missing
+//!   default unchanged.
+//! - `MUST NOT` overwrite a non-boolean default: `EditContext::Fn` returns an
+//!   error (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The transform this replaces matched the emitted text around the
-//! registration, so an id renumbering or a reformat silently skipped it.
-//! `OtherOptionIsNotFlipped` is the boundary that a text match cannot state.
-//!
-//! ## What it refuses
-//!
-//! - A shape-only assertion: the flipped argument and the marker are both
-//!   compared in the output text.
-//! - A non-boolean default that gets overwritten: it must be an error.
+//! - Uses synthetic registration and schema text, not real upstream files.
+//! - Does not test other option names or other schema properties beyond the
+//!   fixtures it replaces in place.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -49,6 +50,7 @@ const Source:&str = concat!(
 	"));\n",
 );
 
+/// `EditContext::Fn` prepends its marker and flips `editContext` to false.
 #[test]
 fn DefaultIsFlipped() {
 	let Outcome = Configure::EditContext::Fn(Source, "editorOptions.js")
@@ -62,6 +64,7 @@ fn DefaultIsFlipped() {
 	assert!(!Outcome.contains("    true,"));
 }
 
+/// A second `EditContext::Fn` run returns `Ok(None)`.
 #[test]
 fn SecondRunIsUnchanged() {
 	let First = Configure::EditContext::Fn(Source, "editorOptions.js")
@@ -74,6 +77,7 @@ fn SecondRunIsUnchanged() {
 	);
 }
 
+/// A registration for another option id is not changed.
 #[test]
 fn OtherOptionIsNotFlipped() {
 	let Other = Source.replace("'editContext'", "'otherOption'");
@@ -84,6 +88,7 @@ fn OtherOptionIsNotFlipped() {
 	);
 }
 
+/// A registration whose default is already false is left unchanged.
 #[test]
 fn AlreadyFalseIsUnchanged() {
 	let Already = Source.replace("    true,", "    false,");
@@ -94,6 +99,7 @@ fn AlreadyFalseIsUnchanged() {
 	);
 }
 
+/// A non-boolean default is refused with an error rather than overwritten.
 #[test]
 fn NonBooleanDefaultIsRefused() {
 	let Odd = Source.replace("    true,", "    maybe,");
@@ -103,6 +109,7 @@ fn NonBooleanDefaultIsRefused() {
 	assert!(Outcome.is_err(), "a non-boolean default is not overwritten");
 }
 
+/// A source that does not parse is refused with an error.
 #[test]
 fn ParseErrorIsRefused() {
 	assert!(
@@ -124,6 +131,7 @@ const Schema:&str = concat!(
 	"};\n",
 );
 
+/// `Terminal::Default` prepends its marker and rewrites the string default.
 #[test]
 fn SchemaDefaultIsFlipped() {
 	let Outcome = Configure::Terminal::Default(
@@ -141,6 +149,7 @@ fn SchemaDefaultIsFlipped() {
 	assert!(Outcome.contains("default: 'off'"));
 }
 
+/// A second `Terminal::Default` run returns `Ok(None)`.
 #[test]
 fn SchemaDefaultSecondRunIsUnchanged() {
 	let First = Configure::Terminal::Default(
@@ -166,6 +175,7 @@ fn SchemaDefaultSecondRunIsUnchanged() {
 	);
 }
 
+/// A schema without the configured property returns `Ok(None)`.
 #[test]
 fn UnknownPropertyIsUnchanged() {
 	assert_eq!(
@@ -181,6 +191,7 @@ fn UnknownPropertyIsUnchanged() {
 	);
 }
 
+/// A matching property with no `default` member returns `Ok(None)`.
 #[test]
 fn MissingDefaultIsUnchanged() {
 	assert_eq!(

@@ -1,20 +1,22 @@
 //! # Test::Effective: the upstream value, and the origin of the one in force
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Configuration::Effective` against the pinned Editor tree: the declared
-//! target and module, and the three ways a value can be in force.
+//! - Suite over `Configuration::Effective::Fn(<Editor>)` and `Resolve`: the
+//!   pinned `tsconfig` declares `ES2024`, `nodenext`, `useDefineForClassFields:
+//!   false`, `sourceMap: false` and `removeComments: false`; an explicit
+//!   `ESNext` is recorded as `Origin::Override`, inheriting upstream is
+//!   `Origin::Inherited`, and `Compiler::Struct::From` inherits the pinned
+//!   profile while the standalone default remains `esnext`.
+//! - Refuses a missing tree as an empty configuration: `Fn` returns `None`
+//!   (mechanism: `Option`).
+//! - `MUST NOT` guess a setting the file does not declare from a default.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Rest's standalone default is `ESNext`; pinned upstream declares `ES2024`.
-//! Both may be right, but only one of them is a decision. The test asserts the
-//! difference is recorded as an override, not silently equal.
-//!
-//! ## What it refuses
-//!
-//! - A missing tree treated as an empty configuration: `Fn` answers `None`.
-//! - A setting the file does not declare guessed from a default.
+//! - Depends on the pinned Editor tree at `../../Dependency/Microsoft/Dependency/Editor`
+//!   and asserts its current values; an upstream change fails the suite.
+//! - Covers only the fields asserted here, not the whole `tsconfig` surface.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -43,6 +45,8 @@ fn Editor() -> std::path::PathBuf {
 		.join("../../Dependency/Microsoft/Dependency/Editor")
 }
 
+/// The pinned upstream `tsconfig` declares `ES2024`, `nodenext` and the
+/// expected boolean options.
 #[test]
 fn PinnedUpstreamDeclaresES2024() {
 	let Declared = Effective::Fn(&Editor()).expect("the pinned tsconfig reads");
@@ -62,6 +66,8 @@ fn PinnedUpstreamDeclaresES2024() {
 	assert_eq!(Declared.RemoveComments, Some(false));
 }
 
+/// An explicit `ESNext` is recorded as `Origin::Override` against the declared
+/// `ES2024`.
 #[test]
 fn RestDefaultIsRecordedAsAnOverride() {
 	let Declared = Effective::Fn(&Editor()).expect("the pinned tsconfig reads");
@@ -79,6 +85,7 @@ fn RestDefaultIsRecordedAsAnOverride() {
 	assert_eq!(Resolved.Declared.as_deref(), Some("ES2024"));
 }
 
+/// Passing no override inherits `ES2024` with `Origin::Inherited`.
 #[test]
 fn InheritingTheUpstreamValueIsNotAnOverride() {
 	let Declared = Effective::Fn(&Editor()).expect("the pinned tsconfig reads");
@@ -90,6 +97,7 @@ fn InheritingTheUpstreamValueIsNotAnOverride() {
 	assert_eq!(Resolved.Origin, Effective::Origin::Inherited);
 }
 
+/// A nonexistent editor root returns `None` rather than an empty config.
 #[test]
 fn AbsentTreeIsNotAnEmptyConfiguration() {
 	assert_eq!(

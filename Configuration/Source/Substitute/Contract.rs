@@ -1,27 +1,27 @@
 //! # Substitute::Contract: the substitution contracts as typed data
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The substitution contracts already present in the TypeScript pipeline, as
-//! typed data:
-//! `Replace/Electron/IPC/Service.ts` and `Replace/Shared/Process.ts`.
+//! - `ElectronIPCMainProcessService() -> Type::Substitution` and sibling
+//!   constructors: one contract per replaced upstream service, each naming its
+//!   original module, provider module, exports, `Service` token and `Surface`.
+//! - `Registry() -> Vec<Type::Substitution>`: every contract in this module, in
+//!   the order they are listed.
+//! - `Witness(<EditorRoot>) -> Vec<(String, bool)>`: whether each contract's
+//!   original module exists under `src/vs/` as `.ts` or `.js`.
+//! - `ForService(<Token>) -> Vec<Type::Substitution>`: the contracts whose
+//!   `Service` token equals `<Token>`.
+//! - `MUST NOT` guess a provider or a default export: every module path and
+//!   `IncludeDefault` is the value the contract declares.
+//! - `MUST NOT` order the contracts: `Registry` is a list and the caller
+//!   chooses which contracts a product enables.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! These two plugins declared a `Substitution` constant and then called
-//! `Materialize` on it. The constant is the architecture; the plugin wrapper
-//! was only the way esbuild was told about it. Moving the constants here lets
-//! Rest materialise them without a per-service TypeScript file, and gives the
-//! remaining replacements one place to land.
-//!
-//! ## What it refuses
-//!
-//! - A guessed provider: every module path below is the one the contract
-//!   declared.
-//! - A default export that was not declared: `IncludeDefault` is per contract,
-//!   not a default of the registry.
-//! - A silent ordering claim: `Registry` is a list, and the caller decides
-//!   which contracts a product enables.
+//! - Does not select or materialise a contract: `Select` and `Materialize` own
+//!   those operations.
+//! - `Witness` checks file existence only, not module content; an absent
+//!   original module is not evidence about the upstream revision.
 
 use super::Type;
 
@@ -339,7 +339,7 @@ fn ScannerBindings() -> Vec<Type::ExportBinding> {
 	]
 }
 
-/// Every contract moved so far.
+/// Every contract in this module, in the order they are listed.
 pub fn Registry() -> Vec<Type::Substitution> {
 	vec![
 		ElectronIPCMainProcessService(),
@@ -361,7 +361,7 @@ pub fn Registry() -> Vec<Type::Substitution> {
 /// TypeScript sources, so `vs/x/y.js` is looked for as `src/vs/x/y.ts` and then
 /// as `src/vs/x/y.js`. A contract whose original module is absent is not
 /// evidence about the current upstream revision, and retargeting it by basename
-/// would be a guess: the audit records the two update contracts as that case.
+/// would be a guess.
 pub fn Witness(EditorRoot:&std::path::Path) -> Vec<(String, bool)> {
 	let mut Verdict:Vec<(String, bool)> = Vec::new();
 

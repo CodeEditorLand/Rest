@@ -1,15 +1,21 @@
-//! # Rest::Test::Static: every declared `FactKind` matches its fixture
+//! # Test::Static: every declared `FactKind` matches its fixture
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The Rest environment test: the kinds are declarations
-//! (`Fact::Kinds::Defaults`) and the generic matcher interprets them against
-//! fixture sources.
+//! - Suite over `Fact::Kinds::Defaults` and `Fact::Match::From`: the seven
+//!   declared kinds carry an id, a node, a callee and `Claimed`, each kind
+//!   matches its fixture, and every hit has a non-empty key and a positive
+//!   line.
+//! - `MUST` make `Commands`, `Services`, `Keybindings` and `Menus` each match
+//!   exactly one fixture with the expected key (mechanism: `assert_eq!`).
+//! - `MUST` leave an unknown callee unmatched (mechanism: `Hits.is_empty()`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A kind that matches nothing or a hit with an empty key: the test fails by
-//!   name.
+//! - One synthetic TypeScript source covers all seven kinds; no upstream file
+//!   is scanned.
+//! - Asserts the four keys named above, not the keys of `Channels`, `Proxies`
+//!   or `ExtensionPoints`.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -35,6 +41,7 @@ use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 
+/// Each declared kind matches its fixture and the four named keys are exact.
 #[test]
 fn every_declared_kind_matches_its_fixture() {
 	let Source = r#"
@@ -116,6 +123,7 @@ MenuRegistry.appendMenuItem(MenuId.X, { command: 'menu', group: 'g' });
 	assert_eq!(Menus[0].Key, "menu");
 }
 
+/// An unknown callee matches no declared kind.
 #[test]
 fn an_unknown_kind_is_inert() {
 	let Source = "registerUnknown('x');";

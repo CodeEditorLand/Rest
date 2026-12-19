@@ -1,30 +1,38 @@
 //! # StaticBlock: the class's own name, inside its static block
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Inside a class's static initialisation block, a reference to the class by
-//! name is replaced with `this`. References inside a nested non-arrow function
-//! are left alone, because there `this` is that function's receiver.
+//! - `Marker: &str`: the comment `/* __LAND_STATIC_BLOCK_SELF_REF__ */`
+//!   prepended to a rewritten module.
+//! - `Outcome`: what one rewrite did - `Rewritten(<Text>)`, `AlreadyPresent` or
+//!   `Absent`.
+//! - `Fn(<Text>) -> Result<Outcome, Vec<String>>`: parses `<Text>` with OXC,
+//!   resolves each identifier inside a class's static block to the class's own
+//!   symbol, and replaces a reference to the class with `this`.
+//! - `MUST NOT` rewrite a reference inside a nested non-arrow function: there
+//!   `this` is that function's receiver (mechanism: `Refs::visit_function` does
+//!   not descend).
+//! - `MUST` rewrite a reference inside an arrow function: an arrow inherits the
+//!   enclosing `this` (mechanism: only `Function` nodes stop descent).
+//! - `MUST NOT` rewrite a second time: a text already carrying `Marker` answers
+//!   `AlreadyPresent` (mechanism: `Text.contains(Marker)`).
+//! - Refuses a parse error as `Err`, and a reference span outside the source as
+//!   `Err` (mechanism: `Result<_, Vec<String>>`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The transform this replaces reimplemented the whole analysis by hand -
-//! skipping comments and strings, finding class bodies, matching braces,
-//! tracking nested scopes - to do what the parser already knows. The class
-//! name, the static block and the reference are AST facts; only the receiver
-//! rule is a decision, and it is one line here.
+//! - Scans top-level `ClassDeclaration` statements only; a class expression or
+//!   a nested class is not visited.
+//! - A reference is matched by resolved symbol, so a binding that shadows the
+//!   class name is not the class.
+//! - Does not rewrite `super` or `new.target`; only the class name becomes
+//!   `this`.
 //!
-//! ## What it refuses
+//! Cohesive mechanism: `Marker`, `Outcome` and `Fn` are one rewrite - the
+//! marker is the idempotence evidence `Fn` tests, and `Outcome` is its result.
 //!
-//! - A reference inside a nested function: left alone, because replacing it
-//!   would change the receiver.
-//! - A class without a static block: `Absent`.
-//! - A second rewrite: the marker is the evidence.
-//! - A parse with errors: the diagnostics are returned.
-//!
-//! Implementation detail: arrow functions are *not* skipped - they inherit the
-//! enclosing `this`, so a reference inside one is still the class's. Only
-//! `Function` nodes introduce a new receiver.
+//! Implementation detail: `Refs` collects the reference spans, and `Shadowed`
+//! is a lexical shadowing check that `Fn` does not consult.
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{ClassElement, Expression, Statement};
@@ -34,7 +42,7 @@ use oxc_span::{GetSpan, SourceType};
 
 use crate::Patch;
 
-/// The marker the rewritten module carries.
+/// The marker the rewritten module carries at its head.
 pub const Marker:&str = "/* __LAND_STATIC_BLOCK_SELF_REF__ */";
 
 /// What one rewrite did.
@@ -52,12 +60,16 @@ pub enum Outcome {
 
 /// Collects the spans of class-name references inside one static block.
 struct Refs<'a> {
+	/// The class name a reference must spell.
 	Name:&'a str,
 
+	/// The class's resolved symbol, when the class has one.
 	Symbol:Option<oxc_semantic::SymbolId>,
 
+	/// The semantic scoping that resolves each reference id.
 	Scoping:&'a oxc_semantic::Scoping,
 
+	/// The byte spans of the references found so far.
 	Found:Vec<(usize, usize)>,
 }
 
@@ -110,7 +122,8 @@ impl<'a, 'ast> Visit<'ast> for Refs<'a> {
 /// so a reference spelled like the class is not the class. This is a lexical
 /// check, not resolved identity: it covers the block's own statement list, and
 /// a name introduced by a destructuring pattern or a `catch` parameter is not
-/// yet seen.
+/// yet seen. `Fn` does not consult it: references are matched by resolved
+/// symbol through `Scoping`.
 fn Shadowed(Body:&[Statement]) -> bbtree::unsync::BBTreeSet<String> {
 	let mut Names:bbtree::unsync::BBTreeSet<String> =
 		bbtree::unsync::BBTreeSet::new();
@@ -159,6 +172,12 @@ fn Shadowed(Body:&[Statement]) -> bbtree::unsync::BBTreeSet<String> {
 }
 
 /// Rewrite the class's self-references inside its static blocks.
+///
+/// # Errors
+///
+/// Returns the parser diagnostics when `<Text>` does not parse, and one
+/// message when a found span lies outside the source or `Patch::Fn` refuses
+/// the edit.
 pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 	match Text.contains(Marker) {
 		true => {

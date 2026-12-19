@@ -1,23 +1,23 @@
 //! # Worker: one worker file wrapped for its context
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The worker entry answer and its relations: the bootstrap that wraps a
-//! worker, the detection that finds one, the kind it is, and the facts a
-//! detected worker carries.
+//! - `Fn(<Source>, <Output>, <Kind>) -> anyhow::Result<()>`: reads the worker
+//!   source, prepends `Bootstrap::Fn(<Kind>, <Source>, &[])` and a
+//!   `// Worker source` line, creates the output directory and writes the
+//!   result to `<Output>`.
+//! - `MUST NOT` compile the worker's TypeScript: the caller compiles it with
+//!   `Compiler::Struct::Compile` first; this function only wraps the text it
+//!   reads.
+//! - Refuses an unreadable source or a failed write with `anyhow::Result`
+//!   (mechanism: `Read!` / `Write!` propagate the error).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A worker is a JavaScript file with a context around it. Compiling one is
-//! reading it, prepending the bootstrap its kind needs, and writing the
-//! result - one function, with the three pieces as relations.
-//!
-//! ## What it refuses
-//!
-//! - A second compilation: the worker's own TypeScript is compiled by
-//!   `Compiler::Struct::Compile` first; this pass wraps the result.
-//! - A silent missing source: a source that cannot be read is an error.
-//! - A bootstrap without a kind: the kind decides the wrapper.
+//! - Does not parse, transform or choose the kind; `<Kind>` decides the
+//!   bootstrap.
+//! - Does not write a source map or create a `Bootstrap::Shared` wrapper; only
+//!   `Bootstrap::Fn` is prepended.
 
 pub mod Bootstrap;
 
@@ -30,6 +30,11 @@ pub mod Kind;
 use std::path::Path;
 
 /// Wrap one worker source for its context and write the output.
+///
+/// # Errors
+///
+/// Returns an error when `<Source>` cannot be read or `<Output>` cannot be
+/// written, with the failing path in the message.
 pub fn Fn(Source:&Path, Output:&Path, Kind:&Kind::Enum) -> anyhow::Result<()> {
 	let Text = Read!(Source);
 

@@ -1,20 +1,22 @@
 //! # Test::Insert: the anchor is named, and its absence is reported
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Insert::Fn` over the two shapes Output inserts: an import at the top of a
-//! module and a call after a statement.
+//! - Suite over `Insert::Fn(<Text>, <Anchor>, <Payload>, <Marker>) -> Outcome`:
+//!   the payload lands on its own line after the anchor under a marker stamped
+//!   with the payload fingerprint, a second insertion is `AlreadyPresent`, a
+//!   missing anchor is `Absent(<Anchor>)`, and two occurrences are
+//!   `Ambiguous(2)`.
+//! - `MUST` refuse a marker for a different payload as `Stale`, while the
+//!   same payload answers `AlreadyPresent` (mechanism: `Outcome::Stale` /
+//!   `AlreadyPresent`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The transform this replaces matched a regex and returned `Unchanged` when
-//! the anchor had moved, so an upstream rename removed the insertion with no
-//! diagnostic. `AbsentAnchorIsReported` is that case made loud.
-//!
-//! ## What it refuses
-//!
-//! - A shape-only assertion: the whole result is compared.
-//! - A second insertion that duplicates the payload.
+//! - Exercises two literal anchors and a synthetic marker; no real module is
+//!   compiled.
+//! - Does not test an anchor that is the final text of the module, nor a
+//!   marker without the `*/` suffix.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -37,6 +39,8 @@
 
 use Rest::Insert;
 
+/// The payload lands after the anchor under a marker that names the
+/// operation and stamps the payload fingerprint.
 #[test]
 fn PayloadFollowsTheAnchor() {
 	match Insert::Fn(
@@ -77,6 +81,7 @@ fn PayloadFollowsTheAnchor() {
 	}
 }
 
+/// A second insertion of the same payload reports `AlreadyPresent`.
 #[test]
 fn SecondInsertionIsAlreadyPresent() {
 	let First = match Insert::Fn(
@@ -98,6 +103,7 @@ fn SecondInsertionIsAlreadyPresent() {
 	);
 }
 
+/// A missing anchor is reported with the anchor text.
 #[test]
 fn AbsentAnchorIsReported() {
 	assert_eq!(
@@ -111,6 +117,8 @@ fn AbsentAnchorIsReported() {
 	);
 }
 
+/// An import anchor at the start of the module keeps the payload on its own
+/// line after it.
 #[test]
 fn ImportAtTheTopOfAModule() {
 	let Outcome = Insert::Fn(

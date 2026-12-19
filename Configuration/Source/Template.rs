@@ -1,14 +1,14 @@
-//! # Rest::Template: Rest's local lexeme
+//! # Template: Rest's local lexeme
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Rest has no crate-specific shapes; its local `T!` inherits the shared
-//! Factory lexicon through `L! { local R }`.
+//! - `L! { local R }`: declares Rest's local `T!` lexeme inheriting the shared
+//!   Factory lexicon; no crate-specific shapes are declared.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Crate-specific shapes: none are declared here; unknown lexemes fall back
-//!   to the shared Factory lexicon.
+//! - Does not add or override a lexeme: an unknown lexeme falls back to the
+//!   shared Factory lexicon.
 
 use Lexeme::L;
 

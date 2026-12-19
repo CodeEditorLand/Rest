@@ -1,23 +1,23 @@
 //! # Test::Pipeline: one tree, every moved family, one run
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! An end-to-end run of `Apply::Fn` over a fixture tree that holds one module
-//! per moved family: a disabled contribution, a substituted service, a CSS
-//! import, a dangling source map, the package-path module and an unowned file.
+//! - Suite over `Apply::Configured(<Root>, <Policy>)`: one fixture tree with a
+//!   disabled contribution, a substituted service, a CSS import, a dangling
+//!   source map, a package-path module, a composed module, a bundled module,
+//!   the desktop barrel, the icons stylesheet, the output-folder anchor and an
+//!   unowned file is realised in one pass.
+//! - `MUST` report ten written modules and leave each written module with the
+//!   bytes its family produces (mechanism: `assert_eq!` on the read-back
+//!   text).
+//! - `MUST` make a second run write nothing and report eight unchanged
+//!   (mechanism: `Report::Written` / `Report::Unchanged`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every other test proves one family in isolation. This one proves the
-//! dispatcher reaches them in one pass, that the report counts what it wrote,
-//! and that a second run is a no-op - which is the property a build relies on
-//! and no per-family test can show.
-//!
-//! ## What it refuses
-//!
-//! - A count without bytes: each written module is read back and compared.
-//! - A second run that "does not fail": it must write nothing and leave the
-//!   tree byte-identical.
+//! - Uses one synthetic tree and one selected contract; other contracts and
+//!   real upstream modules are not exercised.
+//! - Does not assert which eight modules the second run counts as unchanged.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -137,6 +137,8 @@ fn Tree(Root:&Path) {
 	Write(Root, "vs/editor/common/model.js", "export const Model = 1;\n");
 }
 
+/// One pass reaches every family, writes ten modules and leaves each with the
+/// bytes its family produces.
 #[test]
 fn EveryFamilyIsReachedInOnePass() {
 	let Root = Root("Pass");
@@ -227,6 +229,7 @@ fn EveryFamilyIsReachedInOnePass() {
 	);
 }
 
+/// A second run writes nothing, refuses nothing and reports eight unchanged.
 #[test]
 fn SecondRunWritesNothing() {
 	let Root = Root("Second");

@@ -1,25 +1,30 @@
-//! # File::Write: write a text file, naming it when the write fails
+//! # Write: write a text file, naming it when the write fails
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Write!(Path, Text)` is `std::fs::write` with the path in the error.
+//! - `Write!(<Path>, <Text>) -> ()`: writes `<Text>` to `<Path>` and maps an
+//!   `io::Error` to an `anyhow::Error` that names the path.
+//! - `MUST` bind `<Path>` once and name the same path in the error (mechanism:
+//!   `let Value = $Path` and `AsRef::<Path>`).
+//! - Refuses a swallowed cause: the `io::Error` is kept in the message
+//!   (mechanism: `map_err`).
+//! - Refuses a caller needing `anyhow::Context` in scope: it builds its own
+//!   error with `::anyhow::anyhow!`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The same reason as `File::Read`: a write that fails inside a tree of eight
-//! thousand files reported `io::Error` and nothing about where. A build that
-//! cannot name the file it failed to write is a build that cannot be fixed from
-//! its own log.
+//! - Expands to `?`, so the enclosing function must return a compatible
+//!   `Result`.
+//! - Does not create directories or normalise the path.
 //!
-//! ## What it refuses
-//!
-//! - A swallowed cause: the `io::Error` is kept.
-//! - A partial write reported as success: the result is the `io::Result`, so a
-//!   caller that ignores it still sees `()` and a caller that checks sees the
-//!   error.
-//! - A trait import: it builds its own error.
+//! Because: the `?` on `write` otherwise loses which of many paths failed.
 
 /// Write a text file, naming it in the error.
+///
+/// # Errors
+///
+/// Returns an `anyhow::Error` naming `<Path>` and the underlying `io::Error`
+/// when the file cannot be written.
 #[macro_export]
 macro_rules! Write {
 	($Path:expr, $Text:expr $(,)?) => {{

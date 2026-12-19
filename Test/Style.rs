@@ -1,24 +1,22 @@
 //! # Test::Style: the CSS provider compiles what it claims to
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Compiles one stylesheet twice: against a target set that supports nesting
-//! natively, and against one that does not. The first must keep the nesting,
-//! the second must lower it.
+//! - Suite over `Style::Compile::Fn(<Text>, <Minify>, <Targets>)`: the same
+//!   nested stylesheet compiles three ways - a modern target keeps the nesting,
+//!   a target including `Features::Nesting` lowers it to `.Outer .Inner`, and
+//!   minification on the older target emits no newline and fewer bytes.
+//! - `MUST` honour `Targets`: the modern and older outputs differ on the same
+//!   input (mechanism: `Targets::include`).
+//! - `MUST` keep minification a separate axis from target lowering (mechanism:
+//!   `Compile::Fn` third argument).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A provider that returned its input unchanged would pass any test that only
-//! checks for output, and a provider that ignored `Targets` would pass a test
-//! that only checks one target set. Compiling the same source against both is
-//! what proves the option is honoured - and it is the option, not the code,
-//! that decides whether nesting is transformed at all.
-//!
-//! ## What it refuses
-//!
-//! - A copied result: the lowered output contains a selector the input does
-//!   not.
-//! - A silent error: parse and print failures are returned, never swallowed.
+//! - Compiles one nested stylesheet; no other CSS feature or syntax is
+//!   exercised.
+//! - Does not assert the source map, which `Style::Compile` always reports as
+//!   `None`.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -57,6 +55,8 @@ fn Older() -> Targets {
 	}
 }
 
+/// A modern target keeps nesting, an older target lowers it, and minification
+/// removes newlines and shrinks the output.
 #[test]
 fn LowersNestingForATargetThatNeedsIt() {
 	let Text =

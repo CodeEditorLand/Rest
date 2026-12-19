@@ -1,22 +1,22 @@
 //! # Test::ExtensionPoint: the extracted names match the committed registry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Walks the vendored editor's `src/vs` for `registerExtensionPoint` calls and
-//! compares the names with the file Microsoft commits.
+//! - Suite over `Prerequisite::ExtensionPoint::Fn(<Root>/src/vs)`: the
+//!   extracted names equal the committed `extensionPoints.json` names and
+//!   `Unresolved` is zero.
+//! - `MUST NOT` compare against a list this code produced: the expectation is
+//!   read from the committed file (mechanism: `read_to_string` of the
+//!   repository file).
+//! - Refuses a silent partial pass: the unresolved count is reported in the
+//!   failure message and asserted separately (mechanism: `assert_eq`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The committed `extensionPoints.json` is the output of upstream's own
-//! generator, so it is ground truth: a missing name is a real gap, and an extra
-//! name is a real false positive. Neither can hide behind "it produced a list".
-//!
-//! ## What it refuses
-//!
-//! - A comparison against a list this code produced: the expectation is read
-//!   from the repository, never from the pass under test.
-//! - A silent partial pass: the unresolved count is reported in the failure
-//!   message, so a gap names its cause.
+//! - Depends on the pinned Editor tree and the committed
+//!   `extensionPoints.json`.
+//! - Parses the committed file by splitting on quotes, so its shape is assumed
+//!   to be a JSON array of strings.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -47,6 +47,8 @@ fn Upstream() -> PathBuf {
 		.join("../../Dependency/Microsoft/Dependency/Editor")
 }
 
+/// The extracted extension-point names equal the committed registry and
+/// resolve every descriptor.
 #[test]
 fn ExtractsTheCommittedNames() {
 	let Root = Upstream();

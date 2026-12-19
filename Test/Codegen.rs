@@ -1,26 +1,24 @@
 //! # Test::Codegen: OXC alone, without Rest's pipeline
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Parses one upstream module and generates it with OXC directly - no
-//! transform, no `Parsed::Struct`, no lifetime extension.
+//! - `GeneratesExtHostTypesWithoutTheTransform`: parses
+//!   `extHostTypes.ts` with OXC and generates it directly, asserting the parse
+//!   has no errors and the generated code exceeds 1,000 bytes.
+//! - `GeneratesExtHostTypesWithTheTransform`: runs the same parse through
+//!   `Rest::Compiler::Transform::Fn` with the default compiler config while
+//!   keeping the program borrowed, then generates it with OXC.
+//! - Refuses a silent skip: a missing input file fails the test (mechanism:
+//!   `expect`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `extHostTypes.ts` and `actions.ts` both abort inside `oxc_codegen` on values
-//! that cannot come from the source: a template literal whose `quasis` length
-//! reads as 1,038,358,760, and a member expression whose property contains a
-//! byte the file does not contain. Both look like corrupted AST memory.
-//!
-//! There are two candidates: an OXC defect, or Rest's own
-//! `Program<'_>` -> `Program<'static>` transmute in `Compiler::Parse`. This
-//! test removes Rest's pipeline from the question. If it aborts, the fault is
-//! OXC's and the transmute is innocent; if it passes, the transmute is the
-//! suspect.
-//!
-//! ## What it refuses
-//!
-//! - A silent skip: a missing input file fails the test rather than passing it.
+//! - Runs only on `extHostTypes.ts`; it does not run `actions.ts` or any other
+//!   upstream module.
+//! - Asserts only that the module parses, transforms and generates more than
+//!   1,000 bytes; it does not compare the generated text.
+//! - The two probes narrow a corrupted-AST report to OXC, the transform or the
+//!   `Program<'_>` -> `Program<'static>` transmute; they do not fix it.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -54,6 +52,7 @@ fn Upstream() -> PathBuf {
 		.join("../../Dependency/Microsoft/Dependency/Editor/src")
 }
 
+/// `extHostTypes.ts` parses and generates through OXC alone.
 #[test]
 fn GeneratesExtHostTypesWithoutTheTransform() {
 	let Path = Upstream().join("vs/workbench/api/common/extHostTypes.ts");
@@ -83,15 +82,8 @@ fn GeneratesExtHostTypesWithoutTheTransform() {
 	);
 }
 
-/// The same module through the transform, still without the transmute.
-///
-/// ## Why it exists
-///
-/// The first test proves OXC alone is innocent. Two candidates remain for the
-/// corrupted AST: Rest's `Program<'static>` transmute, or the transform step
-/// that mutates the program. This test adds the transform and keeps the
-/// program borrowed, so a pass here indicts the transmute and a failure
-/// indicts the transformer.
+/// `extHostTypes.ts` parses, transforms and generates with the program kept
+/// borrowed, isolating the transformer from the transmute.
 #[test]
 fn GeneratesExtHostTypesWithTheTransform() {
 	use Rest::Configuration;

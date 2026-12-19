@@ -1,36 +1,28 @@
 //! # Test::Helper: the decorator helpers are inlined, not imported
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Compiles `Test/Helper/Service.ts` - a real TypeScript file, read from disk -
-//! and asserts what the emitted JavaScript contains: no import of the helper
-//! package, the helper definitions present under the names the emitter calls,
-//! and no export left behind.
+//! - Suite over `Compiler::Struct::Compile` of the real fixture
+//!   `Test/Helper/Service.ts`: the emitted JavaScript equals the golden
+//!   `Test/Helper/Service.js`, contains no `oxc-project` import, leaves no
+//!   `as default` export, defines `_decorate` and `_decorateParam` with their
+//!   parameter lists, and calls `_decorate([`.
+//! - `MUST NOT` check presence by name alone: the assertions match full
+//!   signatures so `_decoratee` cannot pass as `_decorate` (mechanism:
+//!   `Code.contains` with parameter text).
+//! - `MUST NOT` use a fixture that exists only as a string: the source is a
+//!   `.ts` file and the emitted `.js` is written under
+//!   `CARGO_TARGET_TMPDIR/Helper/Service.js` so it can be read afterwards.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! OXC emits `import _decorate from "@oxc-project/runtime/helpers/decorate"`,
-//! and that package exists in no `node_modules` here. Rest replaces each import
-//! with the helper's own definition, so the emitted module carries what it
-//! uses.
+//! - Covers only the `Service.ts` fixture and the two decorator helpers it
+//!   uses; other OXC helpers are not exercised.
+//! - The golden file is the whole expectation: any change in emitter output for
+//!   the fixture fails the comparison.
 //!
-//! Every property below has failed at least once while being built, and each
-//! failure was invisible to `cargo check`:
-//!
-//! - the file-based variant emitted a **bare** specifier (`_oxc_helpers/...`),
-//!   which ESM resolves as a package name and cannot find;
-//! - the inlined variant left esbuild's trailing `export { _name as default }`
-//!   in place, which is a duplicate `default` the moment two helpers land in
-//!   one module;
-//! - the rename arithmetic was off by one, emitting `function _decoratee(`.
-//!
-//! ## What it refuses
-//!
-//! - A presence check that a wrong name would satisfy: the assertions match the
-//!   full signature, so `_decoratee` cannot pass as `_decorate`.
-//! - A fixture that only exists as a string: the source is a `.ts` file in this
-//!   directory, and the emitted `.js` is written under `CARGO_TARGET_TMPDIR` so
-//!   it can be read afterwards.
+//! Because: OXC emits imports of `@oxc-project/runtime/helpers/...`, which
+//! exists in no `node_modules` here, so Rest inlines each helper definition.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -68,6 +60,8 @@ fn Emitted() -> PathBuf {
 	Path::new(env!("CARGO_TARGET_TMPDIR")).join("Helper").join("Service.js")
 }
 
+/// Compiling `Service.ts` inlines the decorator helpers and matches the
+/// golden emitted module.
 #[test]
 fn InlinesTheDecoratorHelpers() {
 	let Source = Fixture();

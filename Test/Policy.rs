@@ -1,24 +1,22 @@
 //! # Test::Policy: a trust boundary needs a grant, not a string
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Policy::Review` and `Policy::Permit` over the five sensitive operations, an
-//! ordinary one, an unclassified one, and grants that do and do not match.
+//! - Suite over `Policy::Review` and `Policy::Permit`: the five sensitive
+//!   operations are refused by `Review`, an ordinary operation is allowed, an
+//!   unknown operation is `Unknown` and `Permit` refuses it, and an ordinary
+//!   operation needs no grant.
+//! - `MUST` allow a sensitive operation only with a grant whose `Operation`
+//!   matches and whose `Target` and `Scope` are non-empty (mechanism:
+//!   `Policy::Permit` `match`).
+//! - `MUST NOT` let a grant for another operation, a blank target or an empty
+//!   grant list authorise anything (mechanism: `Decision::Refuse`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The failure this prevents is a migration: porting every transform uniformly
-//! would carry a sandbox removal or a CSP relaxation forward as though it were
-//! a compatibility fix. The previous guard accepted any non-empty string as a
-//! policy, so a typo authorised a boundary change;
-//! `AMismatchedGrantAuthorisesNothing` is that hole closed.
-//!
-//! ## What it refuses
-//!
-//! - A blanket refusal that also blocks ordinary work: an ordinary operation is
-//!   asserted to be allowed.
-//! - An unknown operation acquiring authority by being unknown.
-//! - A grant for another operation, or one with an empty target or scope.
+//! - Uses the five declared sensitive names and one ordinary name; other
+//!   operation spellings are not exercised.
+//! - Does not test a blank `Scope`, only a blank `Target`.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -41,6 +39,7 @@
 
 use Rest::Policy;
 
+/// Every operation `Policy::Sensitive` names is refused by `Review`.
 #[test]
 fn EverySensitiveOperationIsRefused() {
 	let Names = Policy::Sensitive();
@@ -52,11 +51,13 @@ fn EverySensitiveOperationIsRefused() {
 	}
 }
 
+/// An ordinary operation is allowed by `Review`.
 #[test]
 fn OrdinaryOperationIsAllowed() {
 	assert_eq!(Policy::Review("Replace"), Policy::Decision::Allow);
 }
 
+/// An unclassified operation is `Unknown` to `Review` and refused by `Permit`.
 #[test]
 fn UnknownOperationIsNotClassified() {
 	assert_eq!(
@@ -71,6 +72,7 @@ fn UnknownOperationIsNotClassified() {
 	);
 }
 
+/// A grant naming the operation with a non-empty target and scope permits it.
 #[test]
 fn AMatchingGrantPermitsASensitiveOperation() {
 	assert_eq!(
@@ -88,6 +90,7 @@ fn AMatchingGrantPermitsASensitiveOperation() {
 	);
 }
 
+/// A grant for another operation authorises nothing.
 #[test]
 fn AMismatchedGrantAuthorisesNothing() {
 	assert_eq!(
@@ -105,6 +108,7 @@ fn AMismatchedGrantAuthorisesNothing() {
 	);
 }
 
+/// A grant with a blank target authorises nothing.
 #[test]
 fn AGrantWithoutTargetOrScopeAuthorisesNothing() {
 	assert_eq!(
@@ -122,6 +126,7 @@ fn AGrantWithoutTargetOrScopeAuthorisesNothing() {
 	);
 }
 
+/// A sensitive operation with no grants is refused.
 #[test]
 fn NoGrantDoesNotPermit() {
 	assert_eq!(
@@ -130,6 +135,7 @@ fn NoGrantDoesNotPermit() {
 	);
 }
 
+/// An ordinary operation is allowed with no grants.
 #[test]
 fn OrdinaryOperationNeedsNoGrant() {
 	assert_eq!(Policy::Permit("Replace", &[]), Policy::Decision::Allow);

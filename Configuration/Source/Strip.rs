@@ -1,31 +1,43 @@
 //! # Strip: two removals that must not damage the surrounding source
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `CSS` rewrites a side-effect CSS import into a runtime loader call, computed
-//! from the import declaration's own span. `SourceMap` removes a trailing
-//! `//# sourceMappingURL=` comment when the sibling map is absent.
+//! - `CSS(<Text>, <FilePath>) -> Result<Option<String>, Vec<String>>`: rewrites
+//!   every side-effect `.css` import into a runtime `window._LOAD_CSS_WORKER`
+//!   call, computed from the import declaration's span; `Ok(None)` when there
+//!   is no such import.
+//! - `CSSInline(<Text>, <FilePath>, <Read>) -> Result<Option<String>,
+//!   Vec<String>>`: the same rewrite, but inserts the stylesheet text inline as
+//!   a `<style>` element when `<Read>` returns it, and falls back to the loader
+//!   call when it returns `None`.
+//! - `SourceMap(<Text>, <MapExists>) -> Option<String>`: removes a trailing
+//!   `//# sourceMappingURL=` or `//@ sourceMappingURL=` line when `<MapExists>`
+//!   is false; `None` when the comment is absent or the map exists.
+//! - `MUST` leave an import with bindings alone (mechanism: the empty
+//!   `specifiers` match).
+//! - `MUST` return the parse diagnostics when the text has errors (mechanism:
+//!   `Result<_, Vec<String>>`).
+//! - `MUST NOT` re-read its own output: the edit is computed from the source it
+//!   was parsed from and applied by `Patch::Fn`, which verifies the bytes at
+//!   the span (mechanism: `Patch::Edit::Expected`).
+//! - Refuses a span outside the source as `Err`, and a refused patch as `Err`
+//!   (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Both were regular expressions over emitted JavaScript. The CSS one had to
-//! guess that a quoted `.css` string was an import and not a string in a call;
-//! the source-map one could only look at the end of the file. The import is a
-//! node with a span, so the edit is computed from the node and applied to the
-//! bytes it was read from - which is also why a changed upstream import is a
-//! drift refusal instead of a silent miss.
+//! - `SourceMap` is line-based: a comment is not a node, so only a trailing
+//!   line beginning with the two spellings is recognised.
+//! - `CSS` and `CSSInline` inspect top-level import declarations only; an
+//!   import inside a block is not seen.
+//! - `CSSInline` escapes the stylesheet into a single-quoted JavaScript string
+//!   literal with `JSON`, which handles `"`, `\`, newline, carriage return and
+//!   tab only.
 //!
-//! ## What it refuses
+//! Implementation detail: `JSON` is the private string-literal escaper used
+//! only by `CSSInline`.
 //!
-//! - An import with bindings: `import * as x from "./a.css"` is not the
-//!   side-effect form the loader call replaces, and is left alone.
-//! - A source map comment whose sibling exists: the browser can fetch it, so
-//!   removing the comment would only cost debuggability.
-//! - A parse with errors: the diagnostics are returned.
-//!
-//! Implementation detail: `CSS` selects with OXC and realises with
-//! `Patch::Fn`, so the replacement never re-reads its own output. `SourceMap`
-//! is line-based because a comment is not a node.
+//! Because: both were regular expressions over emitted JavaScript, which had to
+//! guess that a quoted `.css` string was an import and not a string in a call.
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Statement;
@@ -36,6 +48,12 @@ use crate::Patch;
 /// Rewrite every side-effect CSS import into a runtime loader call.
 ///
 /// Returns `None` when the module has no such import.
+///
+/// # Errors
+///
+/// Returns the parser diagnostics when the text does not parse, one message
+/// when an import span lies outside the source, and the patch refusal when
+/// `Patch::Fn` refuses the edit.
 pub fn CSS(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 	// Most modules have no stylesheet import; skip the parser entirely when
 	// the text cannot contain one.
@@ -165,6 +183,12 @@ pub fn SourceMap(Text:&str, MapExists:bool) -> Option<String> {
 /// `Read` resolves a module-relative specifier to the stylesheet's text. When
 /// it returns `None` the import falls back to the runtime loader call, so a
 /// partial copy does not break the build.
+///
+/// # Errors
+///
+/// Returns the parser diagnostics when the text does not parse, one message
+/// when an import span lies outside the source, and the patch refusal when
+/// `Patch::Fn` refuses the edit.
 pub fn CSSInline(
 	Text:&str,
 

@@ -1,28 +1,24 @@
 //! # Substitute: one upstream module replaced by a provider module
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The typed substitution contract, the materialisation that turns it into a
-//! re-export module, and the contracts already moved out of the retired
-//! TypeScript pipeline.
+//! - Declares the substitution modules: `Contract` (the contracts as typed
+//!   data), `Infer` (a module's runtime export surface), `Materialize` (one
+//!   contract as an ESM re-export), `Select` (which contract owns a module) and
+//!   `Type` (the substitution shape).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The service replacements are seven plugins with one shape: an
-//! original module, a provider module, the exports that must survive, and a
-//! companion copy that places the provider. The shape is data, so Rest holds
-//! it as data and materialises it in Rust; the plugin becomes a registry
-//! entry, not an implementation.
-//!
-//! ## What it refuses
-//!
-//! - A hand-written specifier: the placement computes it.
-//! - A copy step beside the contract: provider placement is a consequence of
-//!   the two identities, not a second declaration.
-//! - A silent no-op: a contract that cannot be realised returns `Refused` with
-//!   its reason.
+//! - Nothing at this level: schema index; the child modules own the contracts,
+//!   the selection, the verification and the materialisation.
+//! - Does not write a module or copy a provider: `Apply` runs the selected
+//!   contracts over a tree.
 //!
 //! Schema index: `Substitute` declares its child modules.
+//!
+//! Because: the service replacements are data with one shape, so Rest holds the
+//! contract as data and materialises it in Rust rather than in a per-service
+//! plugin.
 
 pub mod Contract;
 

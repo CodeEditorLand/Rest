@@ -1,25 +1,27 @@
-//! # Style: CSS compiled by a Rust provider
+//! # Style::Compile: CSS compiled by a Rust provider
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One stylesheet in, one stylesheet out: `lightningcss` parses, transforms and
-//! (when asked) minifies, and the result is returned as text with an optional
-//! source map.
+//! - `Struct`: one compiled stylesheet - `Code` (the emitted CSS) and `Map`
+//!   (always `None` today).
+//! - `Fn(<Text>, <Minify>, <Targets>) -> Result<Struct, Vec<String>>`: parses
+//!   one stylesheet with lightningcss, optionally minifies it, and prints it
+//!   with `Targets`; `Minify` sets both the minify pass and the printer's
+//!   `minify` flag.
+//! - `MUST` return the printer's code, never an empty sheet on failure
+//!   (mechanism: `Result<_, Vec<String>>`).
+//! - Refuses a parse, minify or print error as `Err` with the cause (mechanism:
+//!   `Result<_, Vec<String>>`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! OXC has no CSS support - it is a JavaScript and TypeScript toolchain - so a
-//! Rust compilation route for styles needs a different crate, and
-//! `lightningcss` is the one that does parsing, vendor prefixing, nesting
-//! lowering, minification and source maps in one pass.
+//! - `Map` is always `None`: lightningcss exposes a source map only with its
+//!   `sourcemap` feature enabled, and this build does not enable it.
+//! - `Targets` affects the printer only; parsing uses
+//!   `ParserOptions::default()`.
 //!
-//! ## What it refuses
-//!
-//! - A guessed output: the printer's text and map are returned together, so a
-//!   map cannot be silently dropped the way Rest's JavaScript codegen once
-//!   dropped its own.
-//! - A silent failure: a parse or print error is returned as a string, never an
-//!   empty stylesheet.
+//! Because: OXC has no CSS support, and lightningcss parses, transforms and
+//! prints a stylesheet in one crate.
 
 use lightningcss::{
 	stylesheet::{MinifyOptions, ParserOptions, PrinterOptions, StyleSheet},
@@ -31,7 +33,7 @@ pub struct Struct {
 	/// The emitted CSS.
 	pub Code:String,
 
-	/// The source map, when the printer produced one.
+	/// The source map; always `None` until the `sourcemap` feature is enabled.
 	pub Map:Option<String>,
 }
 
@@ -41,6 +43,11 @@ pub struct Struct {
 /// assumes modern engines and leaves nesting intact, and with an older set it
 /// flattens it. That is a property of the output, not of the parse, which is
 /// why it lives on the printer's options.
+///
+/// # Errors
+///
+/// Returns one message when the stylesheet cannot be parsed, minified or
+/// printed.
 pub fn Fn(
 	Text:&str,
 
