@@ -2,6 +2,8 @@
 /**
  * # Rest/Configuration/Source/Rewrite/Programs/Icon/JoinShape.ts: the expression that joins the CSS rules in the icon modules.
  *
+ * @module Icon/JoinShape
+ *
  * ## Contract
  *
  * - Produces `__LAND_ANCHOR__.join("\n")` for `Insert::Fn` to anchor on in `iconsStyleSheet.js` and `fileIconThemeData.js` (mechanism: `Rewrite::Icon::Fn`).

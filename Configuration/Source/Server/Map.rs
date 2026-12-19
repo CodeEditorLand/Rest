@@ -1,31 +1,38 @@
 //! # Server::Map: a map is a fact about the bytes it ships beside
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Drops the source map and the `sourceMappingURL` comment of every module the
-//! transform pass rewrote after the compile.
+//! - `Fn(&[PathBuf]) -> anyhow::Result<usize>`: for each rewritten module,
+//!   removes the sibling `<module>.map` when present and strips a trailing `//#
+//!   sourceMappingURL=` or `//@ sourceMappingURL=` line through
+//!   `Strip::SourceMap`, returning the number of maps removed.
+//! - `MUST` treat a missing map as the normal off state, not a defect
+//!   (mechanism: the `ErrorKind::NotFound` match).
+//! - `MUST` remove the comment once the map is gone, so the module does not
+//!   point at a missing file (mechanism: `Strip::SourceMap(&Text, false)` and
+//!   `Write!`).
+//! - Refuses a map that cannot be removed, or a module that cannot be read or
+//!   rewritten, as `Err` (mechanism: `anyhow::Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The compile writes a map that describes the text it produced. The transform
-//! pass (`Apply::Configured`) then rewrites some of those modules in place -
-//! the CSS import strip alone touches 594 of them - and the map no longer
-//! describes the bytes on disk: positions drift and a debugger lands on the
-//! wrong line while looking authoritative. A stale map is worse than no map.
+//! - Only the map beside each given module is considered; a map named by
+//!   another path is not removed.
+//! - Counts removed maps only: a module whose comment was stripped without a
+//!   map is not counted.
 //!
-//! ## What it refuses
-//!
-//! - A silent failure: a map that cannot be removed or a module that cannot be
-//!   rewritten is an error, not a skip.
-//! - A missing map treated as a defect: a module compiled without maps has no
-//!   sibling `.map`, and that is the normal off state.
-//! - A comment left behind: `Strip::SourceMap` removes the trailing `//#
-//!   sourceMappingURL=` line once the map is gone, so the module points at
-//!   nothing instead of pointing at a lie.
+//! Because: the compile writes a map that describes the text it produced, and
+//! the transform pass (`Apply::Configured`) rewrites some of those modules in
+//! place, so the map no longer describes the bytes on disk.
 
 use std::path::PathBuf;
 
 /// Drop the maps and the map comments of the rewritten modules.
+///
+/// # Errors
+///
+/// Returns an error when a map exists and cannot be removed, or when a module
+/// cannot be read or written.
 pub fn Fn(Written:&[PathBuf]) -> anyhow::Result<usize> {
 	let mut Dropped = 0usize;
 

@@ -2,6 +2,8 @@
 /**
  * # Rest/Configuration/Source/Rewrite/Programs/Worker/SharedBootstrap.ts: the wrapper prepended to a shared worker.
  *
+ * @module Worker/SharedBootstrap
+ *
  * ## Contract
  *
  * - Sets `self.onconnect` to take `event.ports[0]`, forward its messages to `self` as `MessageEvent`s, and call `port.start()`.

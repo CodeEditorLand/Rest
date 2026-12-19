@@ -2,9 +2,11 @@
 /**
  * # Rest/Configuration/Source/Rewrite/Programs/Boot/ImportDone.ts: performance mark after the workbench module import.
  *
+ * @module Boot/ImportDone
+ *
  * ## Contract
  *
- * - Inserted after `const result = await import(workbenchUrl);` in `code/electron-browser/workbench/workbench.js` (mechanism: `Programs.rs` `Boot_Steps` `Find::Variable_Await_Import("result")`, `Place::After`).
+ * - Inserted after `const result = await import(workbenchUrl);` in `vs/code/electron-browser/workbench/workbench.js` (mechanism: `Programs.rs` `Boot_Steps` `Find::Variable_Await_Import("result")`, `Place::After`).
  * - Records `performance.mark("land:wb:importDone")`.
  *
  * ## Limits

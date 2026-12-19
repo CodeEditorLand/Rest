@@ -2,6 +2,8 @@
 /**
  * # Rest/Configuration/Source/Rewrite/Programs/Enablement/Remove.ts: forwards a cleared disabled-extensions list to Mountain.
  *
+ * @module Enablement/Remove
+ *
  * ## Contract
  *
  * - Inserted at the start of `AbstractStorageService.remove` in `platform/storage/common/storage.js` (mechanism: `Programs.rs` `Enablement_Steps` `Find::Method("remove")`, `Place::Before`).

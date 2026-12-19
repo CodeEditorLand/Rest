@@ -2,6 +2,8 @@
 /**
  * # Rest/Configuration/Source/Rewrite/Programs/Worker/ClassicBootstrap.ts: the wrapper prepended to a classic worker.
  *
+ * @module Worker/ClassicBootstrap
+ *
  * ## Contract
  *
  * - Installs `self.globalThis = self` when `globalThis` is undefined (mechanism: `typeof globalThis === 'undefined'` guard).

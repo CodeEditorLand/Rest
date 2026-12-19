@@ -2,6 +2,8 @@
 /**
  * # Rest/Configuration/Source/Rewrite/Programs/Worker/URL.ts: a worker entry resolved against the served origin.
  *
+ * @module Worker/URL
+ *
  * ## Contract
  *
  * - Produces `new URL("__LAND_APPLICATION____LAND_ENTRY__", location.origin)`, replacing `__LAND_APPLICATION__` with the placement's application path and `__LAND_ENTRY__` with the entry resolved relative to the naming module (mechanism: `Programs.rs` `Worker_Url_For`).

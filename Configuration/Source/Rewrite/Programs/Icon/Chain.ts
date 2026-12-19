@@ -2,6 +2,8 @@
 /**
  * # Rest/Configuration/Source/Rewrite/Programs/Icon/Chain.ts: rewrites the scheme URLs an icon stylesheet bakes into its CSS.
  *
+ * @module Icon/Chain
+ *
  * ## Contract
  *
  * - Inserted after the join expression in `iconsStyleSheet.js` and `fileIconThemeData.js` (mechanism: `Rewrite::Icon::Fn` `Insert::Fn` with the join expression as anchor).

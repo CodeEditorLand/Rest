@@ -2,10 +2,12 @@
 /**
  * # Rest/Configuration/Source/Rewrite/Programs/Sequential/Loader.ts: the sequential workbench loader for one import list.
  *
+ * @module Sequential/Loader
+ *
  * ## Contract
  *
  * - `__LAND_IMPORTS__` is replaced with the import list as a JSON array of module specifiers and `__LAND_COUNT__` with its length (mechanism: `Programs.rs` `Sequential_Loader_For`).
- * - Awaits each `import(specifier)` in order, counting successes in `_n` and logging a progress line every tenth module; a failed import is logged with its index and specifier and does not abort the loop (mechanism: `try`/`catch`).
+ * - Awaits each `import(specifier)` in order, counting successes in `_n` and logging a progress line at index 0 and every tenth index; a failed import is logged with its index and specifier and does not abort the loop (mechanism: `try`/`catch`).
  * - Registers `IUserDataInitializationService` as a singleton `SyncDescriptor(UserDataInitializationService, [], true)` and re-exports `main` from `./electron-browser/desktop.main.js`.
  *
  * ## Limits

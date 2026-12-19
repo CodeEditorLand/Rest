@@ -1,25 +1,37 @@
 //! # Server::Staging: the swap lifecycle of the tree Rest hands on
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The three operations that keep the served tree atomic: seed a staging
-//! root, put a previous tree back after an interrupted swap, and swap a
-//! finished staging tree into place.
+//! - `Copy_Tree(&Path, &Path) -> anyhow::Result<()>`: copies one tree to
+//!   another with `walkdir`, creating directories as it goes; used to seed the
+//!   staging root for an additive (`Clean=false`) build.
+//! - `Recover(<Final>, <Previous>) -> anyhow::Result<()>`: renames `Previous`
+//!   back to `Final` when `Final` is absent and `Previous` exists, and is a
+//!   no-op otherwise.
+//! - `Swap(<Final>, <Staging>, <Previous>) -> anyhow::Result<()>`: moves
+//!   `Final` aside, renames `Staging` into `Final`, and removes `Previous` only
+//!   after the swap succeeds.
+//! - `MUST` use rename as the only atomic step (mechanism: `std::fs::rename`).
+//! - `MUST NOT` overwrite a non-empty directory in one call: the previous tree
+//!   moves aside first (mechanism: the rename sequence in `Swap`).
+//! - Refuses a failed copy, a failed removal of a stale `Previous`, or a failed
+//!   rename as `Err`; after the swap succeeds, a `Previous` that cannot be
+//!   removed is a printed warning, not an error (mechanism: `anyhow::Result`
+//!   and the `Err` arm that prints).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The tree on disk is what the other Elements run. A build that writes in
-//! place can be killed half-way and leave a tree that is neither the old one
-//! nor the new one; rename is the only atomic operation the filesystem
-//! offers, and these are the only three places it is used.
+//! - Does not verify that the staging tree is complete; a caller swaps only
+//!   after its phases succeeded.
+//! - A kill between the two renames in `Swap` leaves the tree under `Previous`
+//!   until `Recover` runs at the start of the next build.
+//! - `Copy_Tree` copies directories and regular files only; another entry type
+//!   is skipped.
 //!
-//! ## What it refuses
-//!
-//! - A partial replace: a non-empty directory is never overwritten in one call,
-//!   so the previous tree moves aside first and is removed only after the
-//!   staging tree has taken its place.
-//! - A lost tree: an interrupted swap is recovered by `Recover` at the start of
-//!   the next build.
+//! Cohesive mechanism: `Copy_Tree`, `Recover` and `Swap` are the one swap
+//! protocol - seeding, recovery and replacement share the same
+//! `Final`/`Staging`/`Previous` names, and splitting them would let the three
+//! disagree about the protocol.
 
 use std::path::Path;
 
@@ -28,6 +40,11 @@ use anyhow::Context as _;
 /// Copy one tree to another, creating directories as it goes.
 ///
 /// Used only to seed the staging root for an additive (`Clean=false`) build.
+///
+/// # Errors
+///
+/// Returns an error when a walk entry cannot be read, or when a directory or
+/// file cannot be created or copied.
 pub fn Copy_Tree(From:&Path, To:&Path) -> anyhow::Result<()> {
 	for Each in walkdir::WalkDir::new(From) {
 		let Entry = Each?;
@@ -59,6 +76,10 @@ pub fn Copy_Tree(From:&Path, To:&Path) -> anyhow::Result<()> {
 ///
 /// A no-op when `Final` exists or `Previous` does not, so it is safe to call at
 /// the start of every build.
+///
+/// # Errors
+///
+/// Returns an error when the rename fails.
 pub fn Recover(Final:&str, Previous:&str) -> anyhow::Result<()> {
 	if !Path::new(Final).exists() && Path::new(Previous).exists() {
 		std::fs::rename(Previous, Final)?;
@@ -75,6 +96,12 @@ pub fn Recover(Final:&str, Previous:&str) -> anyhow::Result<()> {
 /// staging tree takes its place, and the previous tree is removed only after
 /// that succeeds. A kill between the two renames is recovered at the start of
 /// the next build (see `Recover`).
+///
+/// # Errors
+///
+/// Returns an error when a stale `Previous` cannot be removed, `Final` cannot
+/// be moved aside, or `Staging` cannot be renamed into `Final`. When the last
+/// rename fails and `Final` was moved aside, it is renamed back.
 pub fn Swap(Final:&str, Staging:&str, Previous:&str) -> anyhow::Result<()> {
 	if Path::new(Previous).exists() {
 		std::fs::remove_dir_all(Previous)

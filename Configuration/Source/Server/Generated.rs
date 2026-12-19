@@ -1,22 +1,35 @@
-//! # Rest::Server::Generated: the two artefacts upstream's gulp build produces
+//! # Server::Generated: the two artefacts upstream's gulp build produces
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Writes the NLS message bundle the workbench page loads as a module script
-//! and the JSON array the server loader reads (`nls.messages.json`), and
-//! delegates the stylesheet bundle the page links to `Stylesheet`; both are
-//! derivable from the tree and rewritten every run so they stay a fixed point.
+//! - `Fn(&Layout::Struct) -> anyhow::Result<()>`: writes
+//!   `<Target>/<Out>/nls.messages.js` (an empty message array assigned to
+//!   `globalThis._VSCODE_NLS_MESSAGES`) and `<Target>/<Out>/nls.messages.json`
+//!   (`[]`), then delegates the stylesheet bundle to `Stylesheet::Fn` and
+//!   prints the sheet count.
+//! - `MUST` overwrite both files on every run, so the bytes are a function of
+//!   the tree rather than of what a previous run left (mechanism: `Write!`
+//!   calls `std::fs::write`).
+//! - `MUST NOT` write the stylesheet bundle itself (mechanism: `Stylesheet::Fn`
+//!   is the one owner).
+//! - Refuses an I/O or stylesheet error as `Err` (mechanism: `anyhow::Result`
+//!   and `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing artefact: the page loads and the workbench never mounts; a
-//!   second stylesheet owner: the bundle is written by `Stylesheet::Fn`.
+//! - Writes fixed empty content; it does not extract or translate messages.
+//! - Does not create the output directory; the compile has already created it.
 
 use super::Stylesheet;
 use crate::Layout;
 
 /// Write the two artefacts upstream's gulp build produces and the compile
 /// cannot.
+///
+/// # Errors
+///
+/// Returns an error when either file cannot be written or `Stylesheet::Fn`
+/// fails.
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 	let Out = Join!(Paths.Target, Paths.Out);
 

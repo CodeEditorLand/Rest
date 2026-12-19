@@ -2,6 +2,8 @@
 /**
  * # Rest/Configuration/Source/Rewrite/Programs/Enablement/Store.ts: forwards a disabled-extensions write to Mountain.
  *
+ * @module Enablement/Store
+ *
  * ## Contract
  *
  * - Inserted at the start of `AbstractStorageService.store` in `platform/storage/common/storage.js`, where `key` and `value` are in scope (mechanism: `Programs.rs` `Enablement_Steps` `Find::Method("store")`, `Place::Before`).

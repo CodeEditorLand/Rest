@@ -2,6 +2,8 @@
 /**
  * # Rest/Configuration/Source/Rewrite/Programs/OutputFolder/Catch.ts: the rejection handler appended after the output-folder promise shape.
  *
+ * @module OutputFolder/Catch
+ *
  * ## Contract
  *
  * - Produces `__LAND_ANCHOR__.catch(() => __LAND_UNDEFINED__)`; `__LAND_ANCHOR__` is replaced with the empty string and `__LAND_UNDEFINED__` with `undefined`, yielding `.catch(() => undefined)` (mechanism: `Programs.rs` `OutputFolder_Catch_Handler`).

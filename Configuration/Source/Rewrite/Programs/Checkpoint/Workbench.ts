@@ -2,6 +2,8 @@
 /**
  * # Rest/Configuration/Source/Rewrite/Programs/Checkpoint/Workbench.ts: CP6, the mark before the desktop `Workbench` construction.
  *
+ * @module Checkpoint/Workbench
+ *
  * ## Contract
  *
  * - Records `performance.mark("land:desktop:CP6:Workbench")` before `const workbench = new Workbench(...)` in `workbench/electron-browser/desktop.main.js` (mechanism: `Programs.rs` `Checkpoint_Steps` `Find::Variable_New("workbench", "Workbench")`, `Place::Before`).

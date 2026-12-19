@@ -2,9 +2,11 @@
 /**
  * # Rest/Configuration/Source/Rewrite/Programs/Boot/Listeners.ts: the workbench's two global error listeners.
  *
+ * @module Boot/Listeners
+ *
  * ## Contract
  *
- * - Prepended to the module `code/electron-browser/workbench/workbench.js` (mechanism: `Programs.rs` `Boot_Steps` `Find::Module`, `Place::Prepend`).
+ * - Prepended to the module `vs/code/electron-browser/workbench/workbench.js` (mechanism: `Programs.rs` `Boot_Steps` `Find::Module`, `Place::Prepend`).
  * - `unhandledrejection`: records `performance.mark("land:error:rejection:" + Message.slice(0, 100))` for a truthy `e.reason`; ignores reasons whose message contains `Canceled`, `FileNotFound`, `No such file or directory`, or `Script error`, or whose `code` is `FileNotFound` (mechanism: early `return`).
  * - `error`: records `performance.mark("land:error:global:" + e.message.slice(0, 100))`; ignores an empty `e.message` or the exact string `"Script error."` (mechanism: early `return`).
  *
