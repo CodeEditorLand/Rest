@@ -40,7 +40,6 @@
 )]
 
 use bbtree::unsync::BBTreeSet;
-
 use Rest::Plan;
 
 /// A pass with one resource read and one written.
