@@ -39,446 +39,659 @@
 	</tr>
 </table>
 
-The JS Bundler Configuration for Land
+The `TypeScript` Compiler and Server Build Pipeline for `Land` ⛱️
 
-> **Why a dedicated compilation pipeline matters:**
->
-> - The Land editor needs to compile the `Dependency/Editor` VS Code source tree
->   into self-contained `JavaScript` bundles.
-> - `Cocoon` loads those bundles at runtime.
-> - Without a dedicated compilation pipeline, every consumer would reinvent
->   parsing, transformation, and codegen, leading to:
->     - Inconsistent output
->     - Duplicated work
->     - Poor iteration times
+> **`VS Code` ships a `TypeScript` source tree and expects a build toolchain to
+> turn it into the modules the editor runs. Without one native pipeline, every
+> consumer would reinvent parsing, transformation, module resolution,
+> localization, stylesheet compilation and provider placement - and each
+> reinvention would drift from the tree the others load. `Rest` is that
+> pipeline: one compiler on `OXC`, one typed option surface, one staged product
+> tree.**
 
-> **Design goal:**
->
-> - One compilation pipeline
-> - `OXC` at native speed
-> - Zero `Node.js` processes in the hot path
+_"One parse per file, one process per build, and no `Node.js` process in the hot
+path."_
 
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://github.com/CodeEditorLand/Rest/tree/Current/LICENSE)
 [<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
 [![Rust Version](https://img.shields.io/badge/Rust-1.95+-orange.svg)](https://www.rust-lang.org/)
-[<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
-Edition 2024
+[![Edition](https://img.shields.io/badge/Edition-2024-blue.svg)](https://doc.rust-lang.org/edition-guide/rust-2024/index.html)
+[![NPM Version](https://img.shields.io/npm/v/@codeeditorland/rest.svg)](https://www.npmjs.com/package/@codeeditorland/rest)
+[![Node.js](https://img.shields.io/badge/Node.js-24+-339933.svg)](https://nodejs.org/)
 
-**[`Rust` API Documentation](https://rust.documentation.rest.editor.land/)**
+**[`Rust` API Documentation](https://rust.documentation.rest.editor.land/)** 📖
+
+**[`@codeeditorland/rest`](https://www.npmjs.com/package/@codeeditorland/rest)**
+📦
 
 ---
 
-## Overview 📋
+## Overview 📋
 
-- `Rest` is the JS bundler configuration for the Land Code Editor.
-- It contains the build scripts and `Rust` compilation pipeline used to bundle
-  the VS Code platform code from the `Dependency/Editor` submodule (workbench,
-  services, platform layers).
-- The result is self-contained `JavaScript` modules that `Cocoon` can
-  `require()` at runtime.
-- `Rest` is invoked as a CLI binary or build step, not a network service, during
-  the Land build.
+**Rest** is the `TypeScript`/`JavaScript` compiler and server build pipeline for
+the **Land** Code Editor. It compiles the pinned `VS Code` source tree
+(`Dependency/Microsoft/Dependency/Editor`) into the modules **Cocoon** and
+**Sky** load at run time - parsing, transforming and generating with **OXC** in
+one `Rust` process, with no `Node.js` process in the hot path. The same crate
+compiles the `VS Code` server tree into `Target/Microsoft/VSCode` and places the
+provider modules, rewrites, stylesheets and generated artefacts the tree runs
+with.
+
+The crate is a bounded set of modules rather than one pipeline function:
+
+- **`Compiler`** - one file from source text to `JavaScript`: parse, transform
+  and generate under one allocator, so the AST never outlives the arena it was
+  parsed into.
+- **`Configuration`** - the typed options every pass reads, one shape per
+  question, with defaults beside the struct that owns the field.
+- **`Server`** - the staged server build and its ordered phases (`Staging`,
+  `File`, `Dependency`, `Carry`, `Stylesheet`, `Generated`, `Map`).
+- **`Style`, `NLS`, `Worker`, `Rewrite`, `Substitute`, `Artifact`, `Configure`,
+  `Expose`, `Apply`, `Realize`** - the surface operations that make upstream's
+  modules resolve and run under `Land`.
+- **`Fact`, `Model`, `Plan`, `Receipt`, `Policy`** - the derived data, the
+  Element's `Model/*.md` projections, deterministic wave ordering, and the
+  digest proof that a realisation is the payload that was applied.
+- **`CLI`** - one clap surface, one dispatcher, and the walk the default path
+  runs.
+
+**Rest is engineered to:**
+
+1. **Compile at Native Speed** - Expose the `OXC` pipeline as a `Rust` library
+   and CLI: one parse per file, `rayon` across cores, no `Node.js` fallback.
+2. **Build the Product Tree** - Compile the `VS Code` server tree into
+   `Target/Microsoft/VSCode`, swap it in atomically, and carry the extensions,
+   product metadata, stylesheets and generated artefacts beside `out/`.
+3. **Keep Options Typed** - Every configuration and CLI-argument type lives in
+   `Configuration/` and `CLI/`, so malformed input is rejected before it reaches
+   build logic.
+4. **Place What the Tree Runs With** - Substitute provider modules, rewrite
+   upstream URLs, wrap workers, extract and replace NLS strings, and copy or
+   inline artefacts by declared contract rather than by shell script.
+5. **Derive Facts and Projections** - Read the pinned source once with `OXC` and
+   write the fact tables and `Model/*.md` projections other Elements consume as
+   data.
+
+---
+
+## Key Features ⛱️
+
+**OXC Compiler** - `Compiler::Struct::Compile` takes a file's text to its output
+path through parse, transform and generate in one block, so the allocator and
+the AST it owns are dropped together before the next file is read. A parse,
+transform or codegen failure becomes an `anyhow` error naming the stage.
+
+**Typed Configuration** - `Configuration` declares one option shape per question
+(`Compiler`, `Compile`, `Parse`, `Transform`, `Generate`, `Bundle`, `NLS`,
+`Worker`, `Profile`, `ModuleFormat`, `Effective`). The pipeline derives a
+stage's options from the compiler's options in one place (`Parse::Fn`,
+`Transform::Fn`, `Generate::Fn`), so an option cannot be defaulted in one pass
+and patched in another.
+
+**Compile and Watch** - `Rest compile` builds a selected root with `--input`,
+`--output`, `--target`, `--module`, `--source-maps`,
+`--use-define-for-class-fields`, `--Parallel` and `--Exclude`. `Rest watch`
+recompiles one changed file on every write using the same options value, with no
+exclusion flag because a watched rebuild rebuilds the file that changed.
+
+**Server Build** - `Rest server` compiles the `VS Code` server tree, swaps it
+into place from a staging sibling (an interrupted swap restores the previous
+tree), and runs the phases that carry extensions, scan dependencies, bundle
+stylesheets, write generated artefacts and map the tree. The layout is one value
+(`Layout::Struct`): `src` in, `Target/Microsoft/VSCode` out, `out/` and
+`extensions/` beside it.
+
+**Product Flavours** - `Flavor::Enum` is the closed set of products Rest can
+build: `Server` (the node server, which serves the tree itself), `Static` (the
+static tree), `ExtensionHost`, `ExtensionHostWorker`, `Desktop` (legacy, kept
+for measurement) and `IPC` (declared, not yet implemented). An unknown spelling
+is reported and the run ends - never defaulted.
+
+**Stylesheet Provider** - `Style` is the half of the compilation surface `OXC`
+cannot cover: `lightningcss` parses, transforms and prints CSS, so stylesheet
+compilation lives beside the `JavaScript` provider rather than inside it
+(`Style::Compile`, `Style::Bundle`).
+
+**Localization Passes** - `NLS` extracts localizable entries from source,
+replaces `localize(...)` calls with their values, bundles one language, and
+writes the metadata `VS Code`'s loader reads (`Entry`, `Extract`, `Replace`,
+`Bundle`, `Generate`, `Metadata`). Extraction is lexical, so a key in a comment
+is not a key.
+
+**Worker Wrapping** - `Worker` wraps one worker file for its context: `Detect`
+finds a worker, `Kind` names its kind, `Bootstrap` prepends the bootstrap that
+kind needs, and `Info` carries the facts a detected worker exposes.
+
+**Bundling** - `Bundle::Mode::Enum` names the four builds: `SingleFile` (the
+default), `Bundle` (concatenate entries), `Watch` (rebuild on change) and
+`Esbuild` (an explicitly selected fallback, never a rescue). The builder runs
+the mode; the configuration shape is shared with single-file compilation.
+
+**Upstream Rewrites** - `Rewrite` keeps compiled upstream modules resolving
+under `Land`: `Loader` (the workbench loader's base URL), `Worker` (worker-entry
+URLs), `Icon` (stylesheet and file-icon URL chains) and `OutputFolder` (the lazy
+output-folder rejection). `Loader` and `Worker` find their constructions by AST
+shape; `Icon` and `OutputFolder` anchor on exact emitted text. Each records
+`Absent` rather than a silent miss.
+
+**Typed Substitutions** - `Substitute` holds the replacement contracts as data:
+an original module, a provider module, the exports that must survive, and a
+companion copy that places the provider. `Materialize` turns a contract into a
+re-export module; `Select` finds the contract that owns a module; `Apply` walks
+a root and writes a module only when its bytes differ.
+
+**Artifact Placement** - `Artifact` puts a provider module where the contract
+expects it: `Place` realises a declared candidate set, `Copy` copies one file or
+tree (skipping entries already matching by size and time), `Inline` writes a
+`data:text/javascript,` body, `Realise` turns a chosen candidate into an
+outcome, and `Server` derives the server tree's placements from `Layout`.
+
+**Extension Manifest Derivation** - `Extension` produces one document describing
+every extension the product can see: id, directory and manifest with NLS
+placeholders resolved, read from the extension roots (`Catalog`, `Packages`).
+
+**Source Facts** - `Fact` derives what the pinned source declares by `OXC`:
+services, consumers, channels, commands, keybindings, state families, events,
+conditions, proxies and schemas, plus the mine tables. One scan writes every
+table; a review claim survives re-mining.
+
+**Model Projections** - `Model::Emit` renders each `Plan` to text, writes
+`Model/*.md` beside Rest's source, records the requirements the plans generated
+and journals the run as a `Receipt` and `Receipts.md`. The store is working
+state; git holds text a reviewer can diff.
+
+**Policy and Receipts** - `Policy` classifies operations that weaken a trust
+boundary and requires a grant before one is realised (`Review`, `Permit`).
+`Receipt` binds a subject, the payload applied and the resulting bytes, and
+answers whether the text in hand **is** that realisation by digest rather than
+by a marker comment.
+
+**Reach and Explore** - `Reach` walks the compiled tree from a declared entry
+set and reports how much of it is reachable in files and bytes. `Explore`
+measures the source tree instead: contexts, typed holes, entry reach, source
+SCCs and the stepwise generative sequence.
+
+**Build-Time TypeScript** - `Configuration/Build.rs` compiles the crate's own
+typed sources (`Inline/Runtime/*.ts` and `Rewrite/Programs/**/*.ts`) to
+`JavaScript` in `OUT_DIR` with `esbuild` and includes the result, so what the
+emitter uses is compiled code, not a hand-written string.
+
+**Self-Hosted NPM Package** - `@codeeditorland/rest` ships the compiled binary
+and a thin CLI wrapper. `Configuration/Source/prepublishOnly.sh` compiles the
+package's own `TypeScript` (`NPM/Index.ts`, `Bin/Rest.ts`) with Rest itself into
+`Target/NPM` and `Target/Bin`; `postinstall.js` detects platform and
+architecture and resolves the matching optional dependency.
+
+**Test and Benchmark Harnesses** - `Test/` holds one integration suite per
+concern (compile, watch, server, facts, substitute, rewrite, style, NLS, worker,
+policy, plan, receipt, reach and more). `run_tests.sh` is a smoke pass against
+`Target/release/Rest`; `Bench.sh` compares Rest's output with `VS Code`'s
+gulp/tsc build and writes `Target/benchmark-out/benchmark_results.csv`.
+
+---
+
+## Core Architecture Principles 🏗️
+
+| Principle                    | Description                                                                                                                                                              | Key Components                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| **OXC Is the Compiler**      | Parsing, transformation and code generation are native `OXC` calls. `Esbuild` is an explicitly selected mode, never a fallback.                                          | `Compiler`, `Bundle::Mode`, `Configuration`               |
+| **One Parse Per File**       | The allocator and the AST it owns are dropped together at the end of one compile block. Nothing re-parses a file to check it.                                            | `Compiler::Struct::Compile`, `Compiler::Parse`            |
+| **Typed Options Everywhere** | Every configuration and CLI shape lives in `Configuration/` or `CLI/`; a stage derives its options from the compiler's options in one place.                             | `Configuration`, `CLI::Options`, `Configuration::Profile` |
+| **One Layout, One Value**    | The two trees and three directory names a run rests on are one `Layout::Struct`; a run cannot take the target tree from one place and `out` from another.                | `Layout`, `Layout::Default`, `Server`                     |
+| **Staged Atomic Product**    | A build writes to `Target/Microsoft/VSCode.staging`, swaps the previous tree aside, and only then replaces it - an interrupted build leaves the previous tree untouched. | `Server::Staging`, `Layout::Default`                      |
+| **Refusal Over Guess**       | A rewrite construction that is absent is `Absent`; an unknown product spelling ends the run; a trust-boundary operation without a grant is refused.                      | `Rewrite::Outcome`, `Flavor`, `Policy`                    |
+| **Bytes Are the Proof**      | `Apply` writes only when the bytes differ; `Receipt` answers by digest, not by a marker comment; facts are written as artefacts a consumer reads rather than greps.      | `Apply`, `Receipt`, `Fact`                                |
+| **Deterministic Order**      | A pass declares the passes it must follow and the resources it reads and writes; `Plan` orders the set into waves instead of relying on array positions or comments.     | `Plan`, `Model`                                           |
+
+---
+
+## System Architecture 🏗️
 
 ```mermaid
 graph LR
-    SRC["Dependency/Editor<br/>VS Code source"] --> REST["Rest<br/>CLI + library"]
-    REST --> OXC["OXC pipeline"]
-    OXC --> OUT["Compiled JS<br/>bundles"]
-    OUT --> COCOON["Cocoon<br/>require at runtime"]
-    MAINTAIN["Maintain"] --> REST
-```
-
-- `Rest`'s compilation backend is `OXC` (the Oxidation Compiler): a
-  `Rust`-native `TypeScript` 5.x parser, AST transformer, and code generator.
-    - It runs at native speed with no `Node.js` process in the hot path.
-- An optional `ESBuild` wrapper (`Source/Fn/Bundle/ESBuild.rs`) shells out to
-  the `esbuild` CLI, if present on the system.
-    - It covers bundling scenarios `OXC` alone does not cover: AMD output and
-      complex multi-file bundling.
-- The build or CLI surface is organized into modules under `Fn/`:
-    - One for builds
-    - One for bundling
-    - One for the native language service
-    - One for each compiler pipeline
-- Every configuration and CLI-argument type lives in `Struct/`, giving the
-  entire pipeline compile-time type checking through `Rust`'s type system.
-
-`Rest` is engineered to:
-
-1. **Provide a Unified Compilation Pipeline** - Expose the `OXC`-backed
-   compilation pipeline as a `Rust` library and CLI with structured
-   configuration and result types.
-2. **Enable Fast `TypeScript` Transformation** - Leverage `OXC`'s parser,
-   transformer, and codegen for `TypeScript` 5.x with decorator and JSX support
-   at native speed.
-3. **Support Build Workflows** - Handle directory compilation, optional
-   `ESBuild` bundling, NLS (Native Language Service) extraction and replacement,
-   and compilation worker management.
-4. **Integrate with Land Architecture** - Serve as the build-time compilation
-   step that produces the bundles `Cocoon` loads, orchestrated by `Maintain`.
-
----
-
-## Key Features 🔐
-
-```mermaid
-graph TB
-    REST["Rest features"] --> OXC["OXC-backed compilation"]
-    REST --> TYPES["Type-safe configuration"]
-    REST --> MOD["Modular Fn/ architecture"]
-    REST --> ESB["ESBuild bundling"]
-    REST --> NLS["Native language service"]
-    REST --> WORKER["Compilation workers"]
-    REST --> WATCH["Watch mode"]
-```
-
-| Feature                           | Description                                                                                                                                                                                                                          | Source                                                      |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| **`OXC`-Backed Compilation**      | `OXC` (`Source/Fn/OXC/`) is the compiler that does the parsing, transformation, and code generation.                                                                                                                                 | `Source/Fn/OXC/`                                            |
-| **Type-Safe Configuration Layer** | Configuration and CLI-argument types defined in `Struct/` provide compile-time validation of the entire pipeline surface. Every entry point is schema-checked before it reaches production through `Rust`'s type system.             | `Struct/`                                                   |
-| **Modular Function Architecture** | Build logic is decomposed into `Fn/` modules (`Build`, `Bundle`, `NLS`, `Worker`, `OXC`, `Transform`, `Binary`), each responsible for a single compilation domain. Modules are composable, testable, and independently maintainable. | `Fn/`                                                       |
-| **`ESBuild` Bundling**            | Integration with `ESBuild` for fast production bundling with configurable build profiles.                                                                                                                                            | `Source/Fn/Bundle/ESBuild.rs`, `Source/Fn/Bundle/Config.rs` |
-| **Native Language Service**       | NLS endpoints provide extraction, replacement, and bundling of native language strings for internationalization workflows.                                                                                                           | `Source/Fn/NLS/`                                            |
-| **Compilation Workers**           | Dedicated worker lifecycle management with bootstrap, compilation, and capability detection for parallel compilation across multiple cores.                                                                                          | `Source/Fn/Worker/`                                         |
-| **Watch Mode**                    | `rest watch` recompiles each `.ts` file as it is written, using exactly the same options as `compile`.                                                                                                                               | `Source/Compiler/Watch.rs`                                  |
-
----
-
-## Core Architecture Principles 🏗️
-
-```mermaid
-graph TB
-    P["Core principles"] --> M["Function modularity"]
-    P --> T["Type safety"]
-    P --> O["OXC-backed pipeline"]
-    P --> F["Performance first"]
-```
-
-| Principle                 | Description                                                                                                                                                  | Key Components                                                                        |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| **Function Modularity**   | Build logic is decomposed into focused `Fn/` modules, each responsible for a single compilation domain. Modules are composable and independently testable.   | `Fn/Build`, `Fn/Bundle`, `Fn/NLS`, `Fn/Worker`, `Fn/OXC`, `Fn/Transform`, `Fn/Binary` |
-| **Type Safety**           | Configuration and CLI-argument schemas live in `Struct/` for compile-time validation. Every entry point is schema-checked through `Rust`'s type system.      | `Struct/CompilerConfig`, `Struct/Binary`                                              |
-| **`OXC`-Backed Pipeline** | A single `OXC`-based compiler backs the whole pipeline; there is no second compilation engine.                                                               | `Fn/OXC/Compiler`                                                                     |
-| **Performance First**     | Native `Rust` compilation with zero-cost abstractions and parallel compilation via `rayon` for multi-core throughput - no `Node.js` process in the hot path. | `Source/Library.rs`, `Source/Main.rs`, `Fn/Binary/Command/Parallel`                   |
-
----
-
-## System Architecture 🗺️
-
-```mermaid
-graph LR
-    classDef rest fill:#ffe0cc,stroke:#e67e22,stroke-width:2px,color:#4a1500;
-    classDef handler fill:#d0d8ff,stroke:#4a6fa5,stroke-width:2px,color:#001050;
-    classDef struct fill:#d4f5d4,stroke:#27ae60,stroke-width:2px,color:#0a3a0a;
+    classDef input    fill:#ebebeb,stroke:#888,stroke-width:1px,stroke-dasharray:5 5,color:#333;
+    classDef compile  fill:#ffe0cc,stroke:#e67e22,stroke-width:2px,color:#4a1500;
+    classDef surface  fill:#d0d8ff,stroke:#4a6fa5,stroke-width:1px,color:#001050;
+    classDef server   fill:#d4f5d4,stroke:#27ae60,stroke-width:1px,color:#0a3a0a;
+    classDef data     fill:#fff3c0,stroke:#f39c12,stroke-width:1px,color:#5a3e00;
     classDef external fill:#f0d0ff,stroke:#9b59b6,stroke-width:1px,stroke-dasharray:5 5,color:#2c0050;
 
-    subgraph REST["Rest - JS bundler / compilation pipeline (CLI + library)"]
-        direction TB
-        HANDLERS["Fn/ - Build/Bundle/NLS/Worker/OXC/Transform/Binary"]:::handler
-        STRUCTS["Struct/ - CompilerConfig/Binary"]:::struct
-        Entry["Library.rs - library entry"]:::rest
-        BinaryEntry["Main.rs - binary entry"]:::rest
-        Entry --> HANDLERS
-        Entry --> STRUCTS
-        BinaryEntry --> HANDLERS
+    subgraph INPUT["Input"]
+        Editor["Dependency/Microsoft/Dependency/Editor<br/>VS Code src/ + extensions/"]:::input
     end
 
-    subgraph ECO["Land ecosystem"]
-        Editor["Dependency/Editor - VS Code source"]:::external
-        MaintainN["Maintain - build orchestration"]:::external
+    subgraph COMPILE["Compile - OXC in one Rust process"]
+        CLI["CLI::Dispatch<br/>compile / watch / server / land"]:::compile
+        Config["Configuration - typed options"]:::compile
+        Compiler["Compiler - parse → transform → generate"]:::compile
+        Bundle["Bundle - SingleFile / Bundle / Watch / Esbuild"]:::compile
+        CLI --> Config
+        Config --> Compiler
+        Config --> Bundle
+    end
+
+    subgraph SURFACE["Surface Operations"]
+        Style["Style - lightningcss"]:::surface
+        NLS["NLS - extract / replace / bundle"]:::surface
+        Worker["Worker - detect / wrap"]:::surface
+        Rewrite["Rewrite - Loader / Worker / Icon / OutputFolder"]:::surface
+        Substitute["Substitute - contracts / materialise"]:::surface
+        Artifact["Artifact - place / copy / inline"]:::surface
+        Configure["Configure - EditContext / Terminal"]:::surface
+        Expose["Expose - workbench accessor"]:::surface
+    end
+
+    subgraph SERVER["Server - staged product"]
+        Staging["Staging - build then atomic swap"]:::server
+        Carry["Carry / Dependency / Stylesheet"]:::server
+        Generated["Generated / Map / File"]:::server
+        Staging --> Carry --> Generated
+    end
+
+    subgraph DATA["Derived Data"]
+        Fact["Fact - source facts"]:::data
+        Model["Model - Model/*.md"]:::data
+        Plan["Plan - effect-ordered waves"]:::data
+        Receipt["Receipt - digest proof"]:::data
+        Policy["Policy - trust-boundary grants"]:::data
+        Reach["Reach / Explore - tree measurement"]:::data
+        Plan --> Model
+        Fact --> Model
+    end
+
+    subgraph OUTPUT["Product"]
+        Target["Target/Microsoft/VSCode<br/>out/ + extensions/ + product.json"]:::server
+        Store["Target/Store<br/>facts + projections"]:::data
+    end
+
+    subgraph CONSUMERS["Consumers"]
         Cocoon["Cocoon - extension host"]:::external
+        Sky["Sky - workbench UI"]:::external
+        Mountain["Mountain - server + desktop shell"]:::external
+        SideCar["SideCarServe - launches serve.js"]:::external
+        Water["Water - Compile::Probe! (Rest as library)"]:::external
+        Maintain["Maintain - build orchestration"]:::external
     end
 
-    Editor --> REST
-    REST --> Cocoon
-    MaintainN --> REST
+    Editor --> CLI
+    Compiler --> SURFACE
+    SURFACE --> SERVER
+    SURFACE --> DATA
+    SERVER --> Target
+    DATA --> Store
+    Target --> Cocoon
+    Target --> Sky
+    Target --> Mountain
+    Target --> SideCar
+    Target --> Water
+    Maintain --> CLI
+    CLI --> Store
 ```
 
-Connection paths:
+**Connection paths:**
 
-| Path                          | Protocol              | Use Case                                              |
-| ----------------------------- | --------------------- | ----------------------------------------------------- |
-| `Maintain` 💪🏻 -> `Rest`       | CLI invocation        | Triggers compilation as part of the Land build        |
-| `Dependency/Editor` -> `Rest` | File-system read      | Source input - VS Code `TypeScript`/`JavaScript` tree |
-| `Rest` -> `Cocoon` 🦋         | File-system write     | Writes the compiled `JavaScript` tree `Cocoon` loads  |
-| `Rest` -> `OXC` Compiler      | Direct call           | `TypeScript` 5.x parsing, transformation, codegen     |
-| `Rest` -> `ESBuild`           | Subprocess (optional) | Fallback bundling for AMD output / complex bundles    |
+| Path                       | Protocol / Mechanism                     | Use Case                                                             |
+| -------------------------- | ---------------------------------------- | -------------------------------------------------------------------- |
+| `Maintain` 💪🏻 → `Rest` ⛱️  | CLI invocation                           | Build orchestration; profiles set `Product` / `Variant` / `Pack`     |
+| `Editor` 📄 → `Rest` ⛱️    | File-system read                         | Source input - VS Code `TypeScript`/`JavaScript` tree and extensions |
+| `Rest` ⛱️ → `Cocoon` 🦋    | File-system write                        | Writes the compiled tree `Cocoon` loads                              |
+| `Rest` ⛱️ → `Sky` 🌌       | Package tree (`Target/Microsoft/VSCode`) | `@codeeditorland/rest` resolves the tree `Sky` bundles from          |
+| `Rest` ⛱️ → `SideCar` 🚃   | `serve.js` + tree on disk                | `SideCarServe` runs the server tree `Rest server` produced           |
+| `Rest` ⛱️ → `Water` 💧     | In-process library call                  | `Compile::Probe!` compiles probe `.ts` with Rest as a library        |
+| `Rest` ⛱️ → `Store` 🗃️     | `Knowledge.redb` + `Model/*.md`          | Published artefact digest, fact tables and projections               |
+| `Rest` ⛱️ → `OXC`          | Direct call                              | `TypeScript` 5.x parsing, transformation and code generation         |
+| `Rest` ⛱️ → `esbuild`      | Subprocess (explicit mode)               | `Bundle::Mode::Esbuild` and the build-time `Runtime`/`Programs` pass |
+| `Rest` ⛱️ → `lightningcss` | Direct call                              | Stylesheet parse, transform and print                                |
 
 ---
 
-## Key Components 🧩
+## Key Components 🧩
 
-```mermaid
-graph TB
-    ROOT["Source/"] --> LIB["Library.rs"]
-    ROOT --> MAIN["Main.rs"]
-    ROOT --> BINARY["Binary.rs"]
-    ROOT --> FN["Fn/ modules"]
-    ROOT --> STRUCT["Struct/ types"]
-    FN --> OXC["OXC/"]
-    FN --> BUNDLE["Bundle/"]
-    FN --> NLS["NLS/"]
-    FN --> WORKER["Worker/"]
-    FN --> TRANSFORM["Transform/"]
-    FN --> BIN["Binary/"]
-```
-
-| Component              | Path                                  | Description                                              |
-| ---------------------- | ------------------------------------- | -------------------------------------------------------- |
-| Library (Entry)        | `Source/Library.rs`                   | Library root - `rlib`, `cdylib`, and `staticlib` targets |
-| Binary Entry           | `Source/Main.rs`                      | CLI binary entry point                                   |
-| OXC Compiler           | `Source/Fn/OXC/Compiler.rs`           | Main `OXC`-based compiler orchestration                  |
-| OXC Parser             | `Source/Fn/OXC/Parser.rs`             | `OXC` parser wrapper for `TypeScript` 5.x                |
-| OXC Transformer        | `Source/Fn/OXC/Transformer.rs`        | AST transformation (decorators, class fields, JSX)       |
-| OXC Codegen            | `Source/Fn/OXC/Codegen.rs`            | Code generation from transformed AST                     |
-| OXC Compile            | `Source/Fn/OXC/Compile.rs`            | Full `OXC` compilation pipeline                          |
-| OXC Watch              | `Source/Compiler/Watch.rs`            | Watch mode for `OXC` compilation                         |
-| Build Mode             | `Source/Fn/Build.rs`                  | Directory compilation handler                            |
-| Bundle Builder         | `Source/Fn/Bundle/Builder.rs`         | Bundle builder orchestration                             |
-| Bundle Config          | `Source/Fn/Bundle/Config.rs`          | Bundle configuration profiles                            |
-| ESBuild                | `Source/Fn/Bundle/ESBuild.rs`         | `ESBuild` integration for fast bundling                  |
-| NLS Extract            | `Source/Fn/NLS/Extract.rs`            | NLS string extraction                                    |
-| NLS Replace            | `Source/Fn/NLS/Replace.rs`            | NLS string replacement                                   |
-| NLS Bundle             | `Source/Fn/NLS/Bundle.rs`             | NLS bundling                                             |
-| Worker Bootstrap       | `Source/Fn/Worker/Bootstrap.rs`       | Worker initialization                                    |
-| Worker Compile         | `Source/Fn/Worker/Compile.rs`         | Worker compilation                                       |
-| Worker Detect          | `Source/Fn/Worker/Detect.rs`          | Worker capability detection                              |
-| Transform PrivateField | `Source/Fn/Transform/PrivateField.rs` | Private field AST transforms                             |
-| Binary Commands        | `Source/Fn/Binary/Command/`           | CLI command handlers (Sequential, Parallel, Entry)       |
-| Compiler Config        | `Source/Struct/CompilerConfig.rs`     | Compiler configuration types                             |
-| Binary Command Types   | `Source/Struct/Binary/Command/`       | CLI argument and option types                            |
+| Component         | Path                                     | Description                                                                                                                                                                                      |
+| ----------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Library Entry     | `Configuration/Source/Library.rs`        | Declares the crate's bounded contexts and re-exports them under `Rest::*` names.                                                                                                                 |
+| Binary Entry      | `Configuration/Source/Main.rs`           | The only executable target: registers reducers, brings up telemetry and hands the process to `CLI::Dispatch`.                                                                                    |
+| CLI Surface       | `Configuration/Source/CLI/Command.rs`    | The one clap surface: `compile`, `watch`, `land`, `reach`, `explore`, `model`, `facts`, `server`, `artifact` and walk flags.                                                                     |
+| CLI Dispatch      | `Configuration/Source/CLI/Dispatch.rs`   | The one branch over the verbs; each verb is its own module (`Compile`, `Watch`, `Server`, `Artifact`, `Fact`, `Model`, ...).                                                                     |
+| CLI Options       | `Configuration/Source/CLI/Options.rs`    | The walk options (`Exclude`, `Parallel`, `Pattern`, `Root`, `Separator`) turned into owned values once.                                                                                          |
+| OXC Compiler      | `Configuration/Source/Compiler.rs`       | Options, running totals and the one `Compile` method: parse, transform and generate under one allocator.                                                                                         |
+| Compiler Run      | `Configuration/Source/Compiler/Run.rs`   | Walks entries, compiles each file, reports diagnostics, summary and failure.                                                                                                                     |
+| Compiler Watch    | `Configuration/Source/Compiler/Watch.rs` | Rebuilds the changed file on every write under the watched root.                                                                                                                                 |
+| Configuration     | `Configuration/Source/Configuration.rs`  | The typed option shapes every pass reads, plus `ModuleFormat`.                                                                                                                                   |
+| Bundle            | `Configuration/Source/Bundle.rs`         | The bundler entry answer and its relations: `Builder`, `Entry`, `Mode`, `Outcome`, `Esbuild`.                                                                                                    |
+| Server            | `Configuration/Source/Server.rs`         | The `server` verb's orchestration: gates, staging, compile and the ordered phases.                                                                                                               |
+| Server Phases     | `Configuration/Source/Server/`           | `Staging`, `File`, `Dependency`, `Carry`, `Stylesheet`, `Generated`, `Map`.                                                                                                                      |
+| Style             | `Configuration/Source/Style.rs`          | CSS compilation provider over `lightningcss` (`Compile`, `Bundle`).                                                                                                                              |
+| NLS               | `Configuration/Source/NLS.rs`            | Localization passes: `Entry`, `Extract`, `Replace`, `Bundle`, `Generate`, `Metadata`.                                                                                                            |
+| Worker            | `Configuration/Source/Worker.rs`         | Worker detection, kind, bootstrap and facts.                                                                                                                                                     |
+| Rewrite           | `Configuration/Source/Rewrite.rs`        | `Loader`, `Worker`, `Icon`, `OutputFolder` rewrites, shared `Outcome` and `Placement`/`Witness`.                                                                                                 |
+| Substitute        | `Configuration/Source/Substitute.rs`     | Typed substitution contract, materialisation and moved contracts (`Contract`, `Select`, `Infer`, `Type`, `Materialize`).                                                                         |
+| Apply             | `Configuration/Source/Apply.rs`          | Walks a root, asks `Substitute::Select` which contract owns each module and writes only when the bytes differ.                                                                                   |
+| Realize           | `Configuration/Source/Realize.rs`        | The dispatcher: wholesale replacements first, additive operations composed in order.                                                                                                             |
+| Artifact          | `Configuration/Source/Artifact.rs`       | Placement: `Place`, `Copy`, `Inline`, `Realise`, `Server`.                                                                                                                                       |
+| Configure         | `Configuration/Source/Configure.rs`      | Flips a registered option's default by name (`EditContext`) or schema id (`Terminal`).                                                                                                           |
+| Expose            | `Configuration/Source/Expose.rs`         | Adds the import and call that hand `IInstantiationService` and `IWorkbench` to the shell.                                                                                                        |
+| Patch             | `Configuration/Source/Patch.rs`          | Validated, ordered, non-overlapping byte-range edits on one source revision.                                                                                                                     |
+| Extension         | `Configuration/Source/Extension.rs`      | Derives the extension manifest document from the extension roots (`Catalog`, `Packages`).                                                                                                        |
+| Fact              | `Configuration/Source/Fact.rs`           | Source facts derived by `OXC`: services, channels, commands, keybindings, state families, events, conditions, proxies, schemas.                                                                  |
+| Model             | `Configuration/Source/Model.rs`          | Renders plans to `Model/*.md`, records requirements, journals the run as a receipt.                                                                                                              |
+| Plan              | `Configuration/Source/Plan.rs`           | Deterministic waves from declared effects: identity, dependencies, resources read and written.                                                                                                   |
+| Policy            | `Configuration/Source/Policy.rs`         | Closed list of operations, the smaller trust-boundary set, and the grant a caller must present.                                                                                                  |
+| Receipt           | `Configuration/Source/Receipt.rs`        | Binds subject, payload and resulting bytes; answers `Satisfied` by digest.                                                                                                                       |
+| Reach             | `Configuration/Source/Reach.rs`          | Walks the compiled tree from an entry set and reports reachable files and bytes.                                                                                                                 |
+| Layout            | `Configuration/Source/Layout.rs`         | The five path facts one run rests on (`Dependency`, `Target`, `Source`, `Out`, `Extension`).                                                                                                     |
+| Flavor            | `Configuration/Source/Flavor.rs`         | The closed set of products Rest can build and its declared spellings.                                                                                                                            |
+| Build (walk)      | `Configuration/Source/Build.rs`          | The per-entry operation the default walk calls (placeholder today).                                                                                                                              |
+| Land              | `Configuration/Source/Land.rs`           | The `land` verb: compiles Land's own Element `TypeScript` into `Target/Land`.                                                                                                                    |
+| Build Script      | `Configuration/Build.rs`                 | Bakes `CARGO_PKG_VERSION`, compiles `Inline/Runtime` and `Rewrite/Programs` to `JavaScript` with `esbuild`.                                                                                      |
+| NPM Module        | `Configuration/Source/NPM/Index.ts`      | The package's `main`: `run()` and `getVersion()` over the platform binary.                                                                                                                       |
+| NPM CLI           | `Configuration/Source/Bin/Rest.ts`       | The `Rest` command wrapper: locates the binary beside itself and passes the exit status through.                                                                                                 |
+| Package Script    | `Configuration/Source/prepublishOnly.sh` | Compiles `NPM` and `Bin` with Rest itself into `Target/NPM` and `Target/Bin`.                                                                                                                    |
+| Release Script    | `prepublishOnly.sh`                      | Builds the release binary for the detected target triple and copies it to `bin/`.                                                                                                                |
+| Postinstall       | `postinstall.js`                         | Detects platform/architecture and resolves `@codeeditorland/rest-<platform>-<arch>`.                                                                                                             |
+| Model Projections | `Model/*.md`                             | `Changes`, `Channels`, `Commands`, `Conditions`, `Explore`, `ExtensionPoints`, `Extensions`, `Keybindings`, `Menus`, `Proxies`, `Receipts`, `Requirement`, `Schemas`, `Services`, `Workarounds`. |
+| Test Suites       | `Test/*.rs`                              | One integration suite per concern (compile, watch, server, facts, substitute, rewrite, style, NLS, worker, policy, plan, receipt, ...).                                                          |
+| Smoke Harness     | `run_tests.sh`                           | Builds and runs a smoke pass against `Target/release/Rest`.                                                                                                                                      |
+| Benchmark         | `Bench.sh`                               | Compares Rest output with `VS Code`'s gulp/tsc build; writes `Target/benchmark-out/benchmark_results.csv`.                                                                                       |
 
 ---
 
-## Project Structure 🗺️
-
-```mermaid
-graph TB
-    ROOT["Element/Rest/"] --> SRC["Source/"]
-    ROOT --> DOC["Documentation/Rust/doc/"]
-    SRC --> LIB["Library.rs / Main.rs / Binary.rs"]
-    SRC --> FN["Fn/"]
-    SRC --> STRUCT["Struct/"]
-    FN --> SUB["Build / Bundle / NLS / Worker / OXC / Transform / Binary"]
-```
+## Project Structure 🗺️
 
 ```text
 Element/Rest/
-|-- Source/
-|   |-- Library.rs              # Library root (rlib + cdylib + staticlib)
-|   |-- Main.rs                 # Binary entry point (CLI)
-|   |-- Binary.rs               # Binary initialization
-|   |-- Fn/                     # API handler modules
-|   |   |-- mod.rs              # Module re-exports
-|   |   |-- Build.rs            # Directory compilation endpoint
-|   |   |-- Bundle/             # Bundling API
-|   |   |   |-- mod.rs
-|   |   |   |-- Builder.rs      # Bundle builder
-|   |   |   |-- Config.rs       # Bundle configuration
-|   |   |   |-- ESBuild.rs      # ESBuild integration
-|   |   |-- NLS/                # Native Language Service endpoints
-|   |   |   |-- mod.rs
-|   |   |   |-- Bundle.rs       # NLS bundling
-|   |   |   |-- Extract.rs      # NLS extraction
-|   |   |   |-- Replace.rs      # NLS replacement
-|   |   |-- Worker/             # Compilation worker API
-|   |   |   |-- mod.rs
-|   |   |   |-- Bootstrap.rs    # Worker initialization
-|   |   |   |-- Compile.rs      # Worker compilation
-|   |   |   |-- Detect.rs       # Worker capability detection
-|   |   |-- OXC/                # OXC compiler endpoints
-|   |   |   |-- mod.rs
-|   |   |   |-- Codegen.rs      # Code generation
-|   |   |   |-- Compile.rs      # Compilation pipeline
-|   |   |   |-- Compiler.rs     # Compiler orchestration
-|   |   |   |-- Parser.rs       # OXC parser wrapper
-|   |   |   |-- Transformer.rs  # AST transformation
-|   |   |   |-- Watch.rs        # Watch mode
-|   |   |-- Transform/          # AST transformation endpoints
-|   |   |   |-- mod.rs
-|   |   |   |-- PrivateField.rs # Private field transforms
-|   |   |-- Binary/             # Binary command handlers
-|   |   |   |-- mod.rs
-|   |   |   |-- Command.rs      # Command dispatcher
-|   |   |   |-- Command/        # Command implementations
-|   |   |   |   |-- Entry.rs    # Entry command
-|   |   |   |   |-- Parallel.rs # Parallel execution
-|   |   |   |   |-- Sequential.rs # Sequential execution
-|   |-- Struct/                 # Data type definitions
-|   |   |-- mod.rs
-|   |   |-- CompilerConfig.rs   # Compiler configuration schema
-|   |   |-- Binary/             # Binary command types
-|   |   |   |-- mod.rs
-|   |   |   |-- Command.rs      # Command argument types
-|   |   |   |-- Command/        # Command option types
-|   |   |   |   |-- Entry.rs
-|   |   |   |   |-- Option.rs
-|-- Documentation/
-|   |-- Rust/
-|   |   |-- doc/                # Cargo doc output
+├── Configuration/
+│   ├── Build.rs                 # Version bake + build-time TS compile (Inline/Runtime, Rewrite/Programs)
+│   └── Source/                  # Crate root, model, operations and CLI
+│       ├── Library.rs           # Module index and Rest::* re-exports
+│       ├── Main.rs              # Binary entry point
+│       ├── Template.rs          # Local R lexeme
+│       ├── CLI.rs               # CLI surface and dispatch
+│       │   ├── Command.rs       # The one clap surface
+│       │   ├── Dispatch.rs      # The branch over the verbs
+│       │   ├── Options.rs       # Walk options
+│       │   ├── Entry.rs / Walk.rs / Sequential.rs / Parallel.rs
+│       │   ├── Summary.rs
+│       │   └── Dispatch/        # Per-verb modules (Compile, Watch, Server, Artifact, Fact, Model, Reach, Explore, ...)
+│       ├── Compiler.rs          # OXC compiler: parse → transform → generate
+│       │   ├── Parse.rs / Transform.rs / Generate.rs / Emit.rs
+│       │   ├── Run.rs / Run/    # Walk, driver, one, summary, failure, diagnostic
+│       │   ├── Watch.rs / Watch/ # Actual, delivery, loop, rebuild
+│       │   ├── Metric.rs / Write.rs
+│       ├── Configuration.rs     # Typed option shapes
+│       │   └── Compile / Compiler / Parse / Transform / Generate / Bundle / NLS / Worker / Profile / Effective / ModuleFormat
+│       ├── Bundle.rs            # Builder, Entry, Mode, Outcome, Esbuild
+│       ├── Server.rs            # Staged server build and ordered phases
+│       │   └── Staging / File / Dependency / Carry / Stylesheet / Generated / Map
+│       ├── Style.rs             # lightningcss provider (Compile, Bundle)
+│       ├── NLS.rs               # Entry, Extract, Replace, Bundle, Generate, Metadata
+│       ├── Worker.rs            # Bootstrap, Detect, Info, Kind
+│       ├── Rewrite.rs           # Loader, Worker, Icon, OutputFolder
+│       │   └── Programs/        # Boot and Checkpoint TS sources (build-time compiled)
+│       ├── Substitute.rs        # Contract, Select, Infer, Type, Materialize
+│       ├── Apply.rs / Realize.rs
+│       ├── Artifact.rs          # Place, Copy, Inline, Realise, Server
+│       ├── Configure.rs         # EditContext, Terminal
+│       ├── Expose.rs / Patch.rs / Inject.rs / Insert.rs / Replace.rs / Strip.rs
+│       ├── Extension.rs         # Catalog, Packages
+│       ├── Fact.rs              # Scan, Kinds, Channels, Commands, Services, Events, ...
+│       ├── Model.rs             # Projection emit
+│       ├── Plan.rs / Policy.rs / Receipt.rs
+│       ├── Reach.rs / Explore.rs
+│       ├── Layout.rs            # Default, Land
+│       ├── Flavor.rs / Build.rs / Land.rs
+│       ├── Inline/Runtime.rs    # decorate, decorateParam, decorateMetadata, usingCtx (build-time compiled)
+│       ├── NPM/Index.ts         # Package main (compiled by Rest)
+│       ├── Bin/Rest.ts          # CLI wrapper (compiled by Rest)
+│       └── prepublishOnly.sh    # Compiles NPM and Bin into Target/
+├── Model/                       # Generated projections (Changes, Channels, Commands, ...)
+├── Test/                        # One integration suite per concern
+├── Documentation/
+│   ├── GitHub/                  # Architecture, DeepDive
+│   └── Rust/                    # Cargo doc output
+├── bin/                         # Release binary + Rest.js wrapper
+├── index.js                     # Legacy package entry (Target/NPM/Index.js is the main)
+├── postinstall.js               # Platform/arch detection and binary resolution
+├── prepublishOnly.sh            # Release build for the target triple
+├── Bench.sh                     # Rest vs VS Code output comparison
+├── run_tests.sh                 # Smoke test suite
+├── package.json                 # @codeeditorland/rest
+├── Cargo.toml
+└── README.md
 ```
 
 ---
 
-## In the Land Project 🔌
+## In the Land Project 🔌
 
-```mermaid
-graph LR
-    MAINTAIN["Maintain"] --> REST["Rest"]
-    EDITOR["Dependency/Editor"] --> REST
-    REST --> COCOON["Cocoon"]
-    COMMON["Common"] --> REST
-```
+**Rest** is the build-time compiler and server builder of the **Land** Code
+Editor. It reads the vendored `VS Code` tree, compiles the modules **Cocoon**
+loads and the server tree **SideCarServe** launches, and hands **Sky** the
+`workbench.js` bundle it mounts in the `Tauri` WebView. **Maintain**
+orchestrates the build; **Water** uses Rest as a library to compile probe
+`TypeScript` at build time.
 
-- `Rest` serves as the build-time JS bundler for the Land ecosystem.
-    - It compiles the `Dependency/Editor` VS Code source tree into the
-      `JavaScript` bundles that `Cocoon` loads at runtime.
-    - It runs as a CLI or library invoked during the Land build (orchestrated by
-      `Maintain`).
-    - It executes through `Fn/` build modules backed by the `OXC` compiler
-      pipeline.
-    - It configures itself through `Struct/` type-safe data definitions.
-- `Rest` is the compilation step for the broader Land toolchain.
+### Integration 🔗
 
-| Consumer                   | Role           | Integration                                                           |
-| -------------------------- | -------------- | --------------------------------------------------------------------- |
-| **`Maintain`** 💪🏻          | Build system   | Invokes the `Rest` CLI/binary as part of the Land build orchestration |
-| **`Dependency/Editor`** 💻 | VS Code source | Input tree `Rest` reads and compiles                                  |
-| **`Cocoon`** 🦋            | Extension host | Loads (`require()`s) the compiled tree `Rest` produced                |
-
-`Rest` depends on `Common` 🧑🏻‍🏭 for shared type definitions and utility functions
-used across the Land `Rust` infrastructure.
+| Consumer        | How Rest Is Used                                                                                                           |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **Maintain** 💪🏻 | Invokes the `Rest` CLI/binary as part of the Land build; profiles set `Product`, `Variant`, `Pack` and `Boot`.             |
+| **Cocoon** 🦋   | Loads (`require()`s) the compiled `JavaScript` tree Rest produced.                                                         |
+| **Sky** 🌌      | Depends on `@codeeditorland/rest` and bundles `workbench.js` / `workbench.web.main.js` from `Target/Microsoft/VSCode`.     |
+| **Mountain** ⛰️ | Runs the compiled server tree and desktop shell; consumes the published tree digest from `Target/Store`.                   |
+| **SideCar** 🚃  | `SideCarServe` resolves the vendored `Node.js` and runs `serve.js` from the tree `Rest server` produced.                   |
+| **Water** 💧    | Compiles probe and script `.ts` with Rest as a library (`Compile::Probe!`) and builds or reuses the server in the harness. |
+| **Common** 🧩   | Shared type definitions, telemetry and utility functions used across the Land `Rust` infrastructure.                       |
 
 ---
 
-## Getting Started 🚀
+## Getting Started 🚀
 
-```mermaid
-graph LR
-    PREREQ["Rust 1.95.0+, edition 2024"] --> BUILD["cargo build --release"]
-    BUILD --> LIB["library usage: Rest git dependency"]
-    BUILD --> CLI["CLI binary"]
-```
-
-### Prerequisites 📦
+### Prerequisites 📦
 
 - **`Rust`** 1.95.0 or later (edition 2024)
+- **`esbuild`** on `PATH` (the build script compiles `Inline/Runtime` and
+  `Rewrite/Programs` `TypeScript` with it)
+- **`Node.js`** 24 or later and **npm** for the `@codeeditorland/rest` package
+- A `VS Code` checkout at `Dependency/Microsoft/Dependency/Editor` for `server`,
+  `facts`, `model`, `reach` and `explore`
 
-### Build 📦
+### Build 📦
 
 ```bash
 cd Element/Rest
 cargo build --release
+
+# Debug binary used by Bench.sh and Maintain's debug profiles
+cargo build
 ```
 
-### Key Dependencies 🧩
+### Test 🧪
 
-| Dependency        | Purpose                                            |
-| ----------------- | -------------------------------------------------- |
-| `oxc_parser`      | `TypeScript`/`JavaScript` parsing                  |
-| `oxc_transformer` | AST transformation (decorators, JSX, class fields) |
-| `oxc_codegen`     | Code generation from transformed AST               |
-| `oxc_minifier`    | Code minification                                  |
-| `oxc_semantic`    | Semantic analysis and type checking                |
-| `oxc_ast`         | AST type definitions                               |
-| `rayon`           | Parallel compilation across CPU cores              |
-| `tokio`           | Async runtime for the CLI/build pipeline           |
-| `clap`            | CLI argument parsing                               |
-| `notify`          | File-system watch notifications                    |
-| `walkdir`         | Recursive directory traversal for source discovery |
-| `globset`         | Glob-pattern matching for include/exclude filters  |
-| `Common`          | Shared Land type definitions and utilities         |
+```bash
+# Integration suites under Test/
+cargo test
 
-### As a Library 🔌
+# Smoke pass against Target/release/Rest
+sh run_tests.sh
+
+# Compare Rest output with VS Code's gulp/tsc build
+sh Bench.sh
+```
+
+### CLI 📟
+
+```sh
+# No verb: walk the tree with the default options
+Rest --Root . --Pattern .ts --Exclude node_modules --Parallel
+
+# compile: one build over a selected root
+Rest compile --input src --output out --target esnext --module esmodule --Parallel
+
+# watch: rebuild the changed file on every write
+Rest watch --input src --output out --module esmodule
+
+# server: compile the VS Code server tree, publish the artefact, derive facts, refresh the model
+Product=Server Rest server
+
+# land: compile Land's own Element TypeScript with this compiler
+Rest land
+
+# reach / explore: measure the compiled tree or the source tree
+Rest reach
+Rest explore
+
+# facts / model: refresh fact tables or the Element's Model/*.md projections
+Rest facts
+Rest model
+
+# artifact: place the server tree, or a candidate set from a JSON config
+Rest artifact
+Rest artifact --config placement.json
+```
+
+`Product` selects the flavour: `Server` (default), `Static`, `ExtensionHost`,
+`ExtensionHostWorker`, `Desktop` or `IPC`.
+
+### NPM Package 📦
+
+```bash
+# Install the package (resolves the platform binary as an optional dependency)
+npm install @codeeditorland/rest
+
+# Run the CLI wrapper
+npx Rest --help
+```
+
+`postinstall.js` reads `process.platform` and `process.arch` and resolves
+`@codeeditorland/rest-darwin-arm64`, `@codeeditorland/rest-darwin-x64`,
+`@codeeditorland/rest-linux-x64` or `@codeeditorland/rest-win32-x64`. Set
+`REST_SKIP_INSTALL=true` to skip the lookup.
+`Configuration/Source/prepublishOnly.sh` compiles the package's own `TypeScript`
+with Rest itself (`REST_BINARY_PATH`, the workspace target directory, then
+`Rest` on `PATH`); `prepublishOnly.sh` builds the release binary for the
+detected target triple and copies it to `bin/`.
+
+### As a Library 📦
 
 ```toml
 [dependencies]
 Rest = { git = "https://github.com/CodeEditorLand/Rest.git", branch = "Current" }
 ```
 
+```rust
+use Rest::{Compiler, Configuration};
+
+// One file from source text to JavaScript, through parse, transform and generate.
+let Compiler = Compiler::Struct::Fn(Configuration::Compiler::Struct::default());
+let Output = Compiler.Compile("src/entry.ts", Source, Path::new("out/entry.js"))?;
+```
+
+### Key Dependencies 🧩
+
+| Crate                                                                           | Purpose                                                                |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `oxc_allocator`, `oxc_parser`, `oxc_transformer`, `oxc_codegen`, `oxc_semantic` | The `TypeScript`/`JavaScript` compiler pipeline                        |
+| `oxc_ast`, `oxc_ast_visit`, `oxc_span`, `oxc_syntax`                            | AST types, visitors and spans                                          |
+| `lightningcss`                                                                  | Stylesheet parse, transform and print                                  |
+| `rayon`                                                                         | Parallel compilation across CPU cores                                  |
+| `tokio`                                                                         | Async runtime for the CLI and the server build                         |
+| `clap`                                                                          | CLI argument parsing                                                   |
+| `notify`                                                                        | File-system watch notifications                                        |
+| `walkdir`, `globset`, `regex`                                                   | Source discovery and include/exclude matching                          |
+| `dashmap`, `futures`                                                            | Concurrent maps and async streams                                      |
+| `serde`, `serde_json`, `toml`                                                   | Option, manifest and fact serialization                                |
+| `anyhow`, `tracing`, `tracing-subscriber`, `chrono`                             | Error reporting, diagnostics and timing                                |
+| `bbtree`, `Store`                                                               | Workspace store for facts, projections and receipts                    |
+| `Connective`, `Composite`, `Lexeme`, `Common`                                   | Workspace substrates, assembly, lexemes and shared types               |
+| `Console` (optional, `Console` feature)                                         | Internal development/research console; never enabled by product builds |
+
 ---
 
-## Security 🛡️
-
-```mermaid
-graph TB
-    SEC["Security layers"] --> T["Type safety via Struct/"]
-    SEC --> M["Memory safety via Rust ownership semantics"]
-    SEC --> I["Input validation via serde and clap"]
-    SEC --> C["Compiler sandboxing via in-memory ASTs"]
-```
+## Security 🔒
 
 `Rest` enforces security at multiple layers:
 
-| Layer                   | Mechanism                                                                                                                                                                     |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Type safety**         | `Rust`'s compile-time type system validates all configuration and CLI-argument schemas through `Struct/` data types - malformed input is rejected before reaching build logic |
-| **Memory safety**       | `Rust`'s ownership semantics eliminate buffer overflows, use-after-free, and data races without a garbage collector                                                           |
-| **Input validation**    | Structured deserialization via `serde` and `clap` ensures all configuration inputs and CLI arguments are validated at the boundary                                            |
-| **Compiler sandboxing** | The `OXC`-backed compiler pipeline operates on in-memory ASTs - no file-system access beyond the explicitly configured input/output directories                               |
+| Layer                     | Mechanism                                                                                                                                                                                                |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Type safety**           | `Rust`'s compile-time type system validates all configuration and CLI-argument schemas through `Configuration/` and `CLI/` - malformed input is rejected before reaching build logic                     |
+| **Memory safety**         | `Rust`'s ownership semantics eliminate buffer overflows, use-after-free, and data races without a garbage collector                                                                                      |
+| **Input validation**      | Structured deserialization via `serde` and `clap` validates all configuration inputs and CLI arguments at the boundary                                                                                   |
+| **Trust-boundary policy** | `Policy::Review` classifies operations that weaken a trust boundary and `Policy::Permit` requires a grant before one is realised - a migration cannot carry a downgrade forward as an ordinary transform |
+| **Digest proof**          | `Receipt::Satisfied` answers whether the text in hand is the realisation of a payload by digest, not by a marker comment someone can copy                                                                |
+| **Atomic product swap**   | The server build writes to a staging sibling and swaps the previous tree aside, so an interrupted build cannot leave a half-written product in place                                                     |
+| **Compiler sandboxing**   | The `OXC`-backed pipeline operates on in-memory ASTs - no file-system access beyond the explicitly configured input/output roots                                                                         |
 
 ---
 
-## Compatibility 🔌
-
-```mermaid
-graph LR
-    REST["Rest"] --> MAINTAIN["Maintain"]
-    REST --> EDITOR["Dependency/Editor"]
-    REST --> COCOON["Cocoon"]
-    REST --> COMMON["Common"]
-```
+## Compatibility 🔌
 
 `Rest` is designed to be compatible with:
 
-| Target                     | Integration                                                      |
-| -------------------------- | ---------------------------------------------------------------- |
-| **`Maintain`** 💪🏻          | Invoked as a CLI/build step for compilation and build operations |
-| **`Dependency/Editor`** 💻 | Reads VS Code `TypeScript`/`JavaScript` source as build input    |
-| **`Cocoon`** 🦋            | Loads the compiled `JavaScript` tree `Rest` produced             |
-| **`Common`** 🧑🏻‍🏭            | Shared trait implementations and type definitions                |
+| Target                     | Integration                                                                  |
+| -------------------------- | ---------------------------------------------------------------------------- |
+| **`Maintain`** 💪🏻          | Invoked as a CLI/build step for compilation and build operations             |
+| **`Dependency/Editor`** 💻 | Reads VS Code `TypeScript`/`JavaScript` source and extensions as build input |
+| **`Cocoon`** 🦋            | Loads the compiled `JavaScript` tree Rest produced                           |
+| **`Sky`** 🌌               | Resolves the product tree through the `@codeeditorland/rest` package         |
+| **`Mountain`** ⛰️          | Runs the server tree and consumes the published digest and facts             |
+| **`SideCar`** 🚃           | `SideCarServe` launches `serve.js` from the server tree Rest produced        |
+| **`Water`** 💧             | Compiles probe `TypeScript` with Rest as a library (`Compile::Probe!`)       |
+| **`Common`** 🧩            | Shared trait implementations, telemetry and type definitions                 |
 
 ---
 
-## API Reference 📖
-
-```mermaid
-graph LR
-    DOC["API documentation"] --> RUSTDOC["rust.documentation.rest.editor.land"]
-```
+## API Reference 📖
 
 - **[`Rust` API Documentation](https://rust.documentation.rest.editor.land/)**
+- **[`@codeeditorland/rest`](https://www.npmjs.com/package/@codeeditorland/rest)** -
+  package entry (`run`, `getVersion`) and the `Rest` CLI wrapper
+- [Model Projections](https://github.com/CodeEditorLand/Rest/tree/Current/Model/) -
+  `Commands.md`, `Channels.md`, `Services.md`, `Schemas.md`, `Receipts.md` and
+  the rest of the Element's generated projections
+- [Documentation/GitHub](https://github.com/CodeEditorLand/Rest/tree/Current/Documentation/GitHub/) -
+  architecture and deep-dive notes
 
 ---
 
-## License 📖
+## Related Documentation 📖
 
-```mermaid
-graph LR
-    LICENSE["Creative Commons CC0 Universal"] --> FILE["LICENSE file"]
-```
+- [Architecture Overview](https://Editor.Land/Doc/architecture) - Land system
+  architecture
+- [Why `Rust`](https://Editor.Land/Doc/why-rust) - Why `Rust` for Land
+  infrastructure
+- [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) -
+  complete documentation index
+- [CHANGELOG](https://github.com/CodeEditorLand/Rest/tree/Current/CHANGELOG.md) -
+  version history
+- **Water** 💧 - Splash repository and probe -
+  [GitHub](https://github.com/CodeEditorLand/Water)
+- **Maintain** 💪🏻 - build system and development runner -
+  [GitHub](https://github.com/CodeEditorLand/Maintain)
+- **Mountain** ⛰️ - main application process -
+  [GitHub](https://github.com/CodeEditorLand/Mountain)
+- **Cocoon** 🦋 - extension host -
+  [GitHub](https://github.com/CodeEditorLand/Cocoon)
+- **Sky** 🌌 - workbench UI layer -
+  [GitHub](https://github.com/CodeEditorLand/Sky)
+- **SideCar** 🚃 - prebuilt Node sidecar -
+  [GitHub](https://github.com/CodeEditorLand/SideCar)
+- **Common** 🧩 - shared abstract foundation -
+  [GitHub](https://github.com/CodeEditorLand/Common)
+
+---
+
+## License ⚖️
 
 This project is released into the public domain under the **Creative Commons CC0
-Universal** license. You are free to:
-
-- Use this work for any purpose
-- Modify this work
-- Distribute this work
-- Build upon this work
-
-For the full legal text, see the
-[`LICENSE`](https://github.com/CodeEditorLand/Rest/tree/Current/LICENSE) file.
-
-[Security Policy](https://github.com/CodeEditorLand/Rest/security/policy)
+Universal** license. You are free to use, modify, distribute, and build upon
+this work for any purpose, without any restrictions. For the full legal text,
+see the [`LICENSE`](https://github.com/CodeEditorLand/Rest/tree/Current/LICENSE)
+file.
 
 ---
 
-## Changelog 📖
-
-```mermaid
-graph LR
-    CHANGELOG["CHANGELOG.md"] --> HISTORY["History of changes"]
-```
+## Changelog 📜
 
 Stay updated with our progress! See
 [`CHANGELOG.md`](https://github.com/CodeEditorLand/Rest/tree/Current/CHANGELOG.md)
@@ -486,24 +699,17 @@ for a history of changes.
 
 ---
 
-## Funding & Acknowledgements 📖
+## Funding & Acknowledgements 🙏🏻
 
-```mermaid
-graph LR
-    LAND["Land"] --> FUND["NGI0 Commons Fund"]
-    FUND --> NLNET["NLnet"]
-    NLNET --> EC["European Commission Next Generation Internet program"]
-    FUND --> PARTNERS["Land / PlayForm / NLnet / NGI0 Commons Fund"]
-```
+**Land** 🏞️ is proud to be an open-source endeavor. Our journey is significantly
+supported by the organizations and projects that believe in the future of
+open-source software.
 
-- **Land** is proud to be an open-source endeavor.
-- Our journey is significantly supported by the organizations and projects that
-  believe in the future of open-source software.
-- This project is funded through
-  [NGI0 Commons Fund](https://NLnet.NL/commonsfund), a fund established by
-  [NLnet](https://NLnet.NL) with financial support from the European
-  Commission's [Next Generation Internet](https://ngi.eu) program.
-- Learn more at the [NLnet project page](https://NLnet.NL/project/Land).
+This project is funded through
+[NGI0 Commons Fund](https://NLnet.NL/commonsfund), a fund established by
+[NLnet](https://NLnet.NL) with financial support from the European Commission's
+[Next Generation Internet](https://ngi.eu) program. Learn more at the
+[NLnet project page](https://NLnet.NL/project/Land).
 
 <table>
 	<thead>
@@ -558,23 +764,8 @@ graph LR
 
 ---
 
-## Related Documentation 📖
-
-- [Architecture Overview](https://Editor.Land/Doc/architecture) - Land system
-  architecture
-- [Why `Rust`](https://Editor.Land/Doc/why-rust) - Why `Rust` for Land
-  infrastructure
-- [`Maintain`](https://github.com/CodeEditorLand/Maintain) - Build system and
-  development runner
-- [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) - `Node.js`/`Effect-TS`
-  extension host
-- [`Common`](https://github.com/CodeEditorLand/Common) - Shared abstract
-  foundation
-- [Land Documentation Index](https://Editor.Land/Doc) - Full documentation index
-
----
-
-**Project Maintainers:** Source Open
-([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
+**Project Maintainers**: Source Open
+([Source/Open@editor.land](mailto:Source/Open@editor.land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Rest) |
-[Report an Issue](https://github.com/CodeEditorLand/Rest/issues)
+[Report an Issue](https://github.com/CodeEditorLand/Rest/issues) |
+[Security Policy](https://github.com/CodeEditorLand/Rest/security/policy)
