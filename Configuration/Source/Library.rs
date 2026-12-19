@@ -1,28 +1,27 @@
 //! # Rest: the JavaScript compiler on OXC
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Rest` compiles VS Code's TypeScript and JavaScript source into the
-//! modules Cocoon loads at run time. Parsing, transformation and code
-//! generation are native OXC calls; no Node process sits in the pipeline.
+//! - Declares the crate's module tree and crate-level attributes: non-snake and
+//!   non-camel case allowed, dead code allowed, `clippy::single_match` and
+//!   sibling lints allowed.
+//! - `MUST` expose every bounded context as a module path; no re-export
+//!   (mechanism: no `pub use` in this file).
+//! - `Template`, `Flag`, `Join`, `Read` and `Write` are `#[macro_use]` modules;
+//!   `Classify` and `Inline` are declared inline because they have no
+//!   `Classify.rs`/`Inline.rs` root.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The Element chain hands Rest a selected compilation root and a set of
-//! typed options, and Rest answers with compiled JavaScript plus the
-//! observations it made on the way. Keeping the pipeline in Rust means one
-//! process per build and one parse per file.
-//!
-//! ## What it refuses
-//!
-//! - A Node fallback: the default compiler is OXC. `Bundle::Esbuild` is an
-//!   explicit, separately selected escape hatch, never the path.
-//! - A second parse per file: `Compiler::Struct::Compile` parses once and
-//!   borrows the AST through transform and codegen.
-//! - A re-export: the path is the name, so a caller writes
-//!   `Configuration::Parse::Fn` instead of importing a facade.
+//! - Nothing at this level: declaration file; the declared modules own all
+//!   behaviour.
+//! - Does not run a Node fallback or define the compiler pipeline; those live
+//!   in the modules it declares.
 //!
 //! Schema index: `Library` declares the bounded contexts of the crate.
+//!
+//! Because: the path is the name, so a caller writes `Configuration::Parse::Fn`
+//! instead of importing a facade.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -100,10 +99,9 @@ pub mod Identity;
 
 pub mod Hoist;
 
-/// The crate's one classification question. Declared inline because it owns a
-/// single child, so a `Classify.rs` beside it would be a facade with no content
-/// of its own; the directory still exists on disk and `Classify::SourceType`
-/// resolves from it.
+/// The classification questions: extension, module format and source type.
+/// Declared inline because there is no `Classify.rs` root beside the
+/// `Classify/` directory.
 pub mod Classify {
 	pub mod Extension;
 
@@ -155,7 +153,7 @@ pub mod Strip;
 pub mod Substitute;
 
 /// The one inlining operation, declared inline because it owns a single child:
-/// a `Inline.rs` beside it would be a facade with no content of its own. The
+/// an `Inline.rs` beside it would be a facade with no content of its own. The
 /// directory still exists on disk and `Inline::Runtime` resolves from it.
 pub mod Inline {
 	pub mod Runtime;

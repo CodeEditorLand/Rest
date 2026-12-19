@@ -1,43 +1,24 @@
 //! # Layout: the path facts one run of this compiler reads and writes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The five paths a run rests on, as one value: the two trees it reads from and
-//! writes to, and the three directory names it reaches inside them.
+//! - `Struct`: the five path facts a run rests on - `Dependency`, `Target`,
+//!   `Source`, `Out`, `Extension`.
+//! - Declares `Default` (Rest's own product layout) and `Land` (the `land`
+//!   verb's layout); this file owns no layout value itself.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! They were five separate constants, and before that they were private
-//! constants copied into `Extension`, `Server` and `Artifact::Server` -
-//! `../Rest/Target/Microsoft/VSCode` spelled four times, the dependency path
-//! twice, `extensions` a bare literal in four places across two layouts.
-//! `Reach` held a fifth spelling of the target tree with `/out` already
-//! appended.
+//! - Nothing at this level: schema index; `Default` and `Land` own the layouts.
+//! - Does not derive or validate a path: the fields are the facts, not the
+//!   compositions, and every field is relative to the run's working directory.
 //!
-//! One value rather than five constants, because a layout is one fact: a run
-//! that took the target tree from one place and `out` from another would be
-//! describing a tree that does not exist. A struct cannot be half-supplied.
+//! Schema index: `Layout` holds the `Struct` value and declares the `Default`
+//! and `Land` layouts.
 //!
-//! It is a value and not a constant so that the compiler is reusable: another
-//! Element compiles a different tree, and `Layout::Default::Fn` is only Rest's
-//! own answer. A caller constructs its own and passes it down.
-//!
-//! ## What it refuses
-//!
-//! - A derived path: the fields are the facts, not the compositions. A caller
-//!   that needs `out/vs` joins `Out` onto `Target` itself, so no module can
-//!   invent a position that `Layout` does not name.
-//! - An absolute path: every field stays relative to the run's working
-//!   directory, so nothing here outlives the run that resolved it. `Test/` runs
-//!   from the crate root and a build runs from `Element/Rest`; a caller that
-//!   needs an absolute path resolves one at the point it knows the directory.
-//! - A second spelling: there is one value per run, threaded, so no module can
-//!   invent a tree the caller did not supply.
-//!
-//! ## Schema index
-//!
-//! `Layout` holds the value and declares one child, `Default`, which supplies
-//! Rest's own product paths.
+//! Because: a layout is one fact; a run that took the target tree from one
+//! place and `out` from another would describe a tree that does not exist,
+//! and a struct cannot be half-supplied.
 
 pub mod Default;
 

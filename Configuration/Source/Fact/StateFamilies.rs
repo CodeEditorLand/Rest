@@ -1,22 +1,24 @@
 //! # Fact::StateFamilies: the VSCode state enums, as families
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every `const enum` in the pinned upstream source whose name ends with
-//! `State`, `Phase`, `Kind`, `Reason`, `Mode` or `Constants`: its name, module
-//! (repo-relative path), declaration line and member names.
+//! - `From(<Text>, <Program>) -> Vec<Store::StateFamily::Type>`: every `const
+//!   enum` whose name ends with `State`, `Phase`, `Kind`, `Reason`, `Mode` or
+//!   `Constants`, with member names, line and name.
+//! - `MUST` record members as the text before `=` trimmed of whitespace and a
+//!   trailing comma, dropping empty names (mechanism: `Slice` + filter).
+//! - Refuses a non-const enum or a name with no state suffix by emitting no row
+//!   (mechanism: condition guard `It.r#const && Wanted`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The state families are the vocabulary the machine model speaks; deriving
-//! them from source lets `Every_State_Enum_Is_Modelled` compare the
-//! `StateFamily` table against the source instead of trusting a hand list.
+//! - Does not filter test fixtures.
+//! - Leaves `Module` empty for the scan to fill.
+//! - Parse failures are the caller's (`Fact::Scan`) responsibility.
 //!
-//! ## What it refuses
-//!
-//! - A non-const enum: not a state family.
-//! - A file that does not parse: counted as skipped by the Scan, never guessed
-//!   at.
+//! Because: the state families are the vocabulary the machine model speaks;
+//! deriving them from source lets `Every_State_Enum_Is_Modelled` compare the
+//! table against the source instead of trusting a hand list.
 
 use oxc_ast::ast::TSEnumDeclaration;
 use oxc_ast_visit::{Visit, walk};
@@ -35,9 +37,12 @@ pub(crate) fn From<'a>(
 	Collector.Out
 }
 
+/// Collects const state enums whose names carry a state suffix.
 struct Collector<'a> {
+	/// The full source text.
 	Text:&'a str,
 
+	/// The state families collected so far.
 	Out:Vec<Store::StateFamily::Type>,
 }
 
@@ -49,6 +54,7 @@ fn Wanted(Name:&str) -> bool {
 }
 
 impl<'a> Collector<'a> {
+	/// The source slice `Start..End`, clamped to the text length.
 	fn Slice(&self, Start:u32, End:u32) -> &'a str {
 		let From = (Start as usize).min(self.Text.len());
 
@@ -57,6 +63,7 @@ impl<'a> Collector<'a> {
 		&self.Text[From..To]
 	}
 
+	/// The 1-based line at `Offset`.
 	fn Line(&self, Offset:u32) -> u32 {
 		let At = (Offset as usize).min(self.Text.len());
 
@@ -65,6 +72,7 @@ impl<'a> Collector<'a> {
 }
 
 impl<'a> Visit<'a> for Collector<'a> {
+	/// Record a const enum whose name has a state suffix.
 	fn visit_ts_enum_declaration(&mut self, It:&TSEnumDeclaration<'a>) {
 		let Name = It.id.name.as_str();
 

@@ -1,37 +1,36 @@
 //! # Identity: snapshot-local handles, separate from durable digests
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Compact integer identities for the things a single compilation talks about -
-//! a module, an operation, a resource, a symbol - and one interner that maps a
-//! name to its handle deterministically within a snapshot.
+//! - `ModuleID`, `OperationID`, `ResourceID`, `SymbolID`: `u32` handles valid
+//!   only inside one snapshot.
+//! - `Space`: one name space mapping names to handles and back.
+//! - `Space::ID(&mut self, <Name>) -> u32`: mints a handle in first-seen order
+//!   on first sight.
+//! - `Space::Name(&self, <Handle>) -> Option<&str>`: the name behind a handle,
+//!   or `None` when the handle is not from this space (mechanism: `Vec::get`).
+//! - `Snapshot`: the four name spaces (`Module`, `Operation`, `Resource`,
+//!   `Symbol`) and typed accessors that mint handles.
+//! - `MUST` assign handles in first-seen order so the same sequence of names
+//!   yields the same handles (mechanism: `BBTreeMap` lookup + `ByID.len()`).
+//! - Refuses a handle beyond a space's length: `Space::Name` returns `None`
+//!   (mechanism: `Option`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The planner, the selector and the dispatcher all compare strings today. That
-//! is correct and slow: every comparison allocates nothing but reads a path,
-//! and every index is a tree of strings. A handle is four bytes, orders the
-//! same way on every run, and cannot be confused with a durable canonical
-//! digest because it is a different type.
-//!
-//! The distinction is the point: a `ModuleID` is meaningful only inside the
-//! snapshot that minted it. It is never written to redb, never compared across
-//! processes and never used as evidence. Durable identity stays the canonical
-//! digest.
-//!
-//! ## What it refuses
-//!
-//! - A handle beyond a space's length: `Space::Name` returns `None` rather than
-//!   a plausible name.
-//! - A non-deterministic mint: handles are assigned in first-seen order from a
-//!   `BBTreeMap`, so the same sequence of names yields the same handles.
-//! - A durable claim: nothing here hashes, and a handle's `u32` is not a
-//!   digest.
+//! - Does not hash or produce durable identity: a handle's `u32` is not a
+//!   digest and must never be written to redb or compared across processes.
+//! - Does not check that a raw index belongs to the space that minted it;
+//!   `Space` resolves by index.
 //!
 //! Implementation detail: the four handle types are distinct at compile time,
 //! but a `Space` resolves by index and cannot tell which type minted an index.
 //! Pass the typed handle through `Snapshot`'s accessors and keep one space per
 //! kind; do not hand a raw index from one space to another.
+//!
+//! Because: the planner, selector and dispatcher compare strings; a handle is
+//! four bytes, orders the same way on every run, and is a different type from
+//! a durable canonical digest.
 
 use bbtree::unsync::BBTreeMap;
 
@@ -58,8 +57,10 @@ pub struct SymbolID(u32);
 /// One name space: names in, handles out, names back.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Space {
+	/// Names mapped to their handles.
 	ByName:BBTreeMap<String, u32>,
 
+	/// Handles in first-seen order, indexed by handle.
 	ByID:Vec<String>,
 }
 

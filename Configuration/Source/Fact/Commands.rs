@@ -1,22 +1,31 @@
 //! # Fact::Commands: the commands the source registers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every `registerCommand('id', ...)` call in the pinned upstream source: the
-//! command id, module, line, file digest and side.
+//! - `From(<Text>, &Program) -> Vec<Store::Command::Type>`: collects command
+//!   ids from `registerCommand('id', ...)` calls (bare or member),
+//!   `*COMMAND_ID`/`*_ID` string constants, object `id` properties, class `ID`
+//!   fields and `new ApiCommand(...)` first two string arguments, each with its
+//!   line.
+//! - `MUST` resolve a file-local string constant used as a call argument, an
+//!   object `id` value or a `registerCommand` first argument (mechanism:
+//!   `Consts` map).
+//! - `MUST` record a `registerCommand` first argument verbatim, and filter
+//!   constant, `id`-property, `ID`-field and `ApiCommand` ids through `Looks`
+//!   (contains `.` and no space), except `ApiCommand` ids starting with `_` or
+//!   equal to `setContext` (mechanism: `Looks`).
+//! - Refuses a non-string or unresolved id (mechanism: `Option`/`match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Commands are part of the capability surface an Element must keep, route or
-//! decide. Deriving them from source replaces hand-written lists (e.g.
-//! Mountain's command bootstrap) and lets a coverage check compare the command
-//! table against the source.
+//! - `Module`, `Side` and `SourceSha256` are left empty; only `Id`, `Line` and
+//!   `Derivation` are filled.
+//! - Constants are collected only from `const`/`let` string literal or `TSAs`
+//!   string initializers in the same file.
+//! - Parse failures are the caller's (`Fact::Scan`) responsibility.
 //!
-//! ## What it refuses
-//!
-//! - A command without a string-literal id: not a declared command.
-//! - A file that does not parse: counted as skipped by the Scan, never guessed
-//!   at.
+//! Because: commands are part of the capability surface an Element must keep,
+//! route or decide, so deriving them from source replaces hand-written lists.
 
 use bbtree::unsync::BBTreeMap;
 use oxc_ast::ast::{
@@ -57,6 +66,7 @@ struct Collector<'a> {
 }
 
 impl<'a> Collector<'a> {
+	/// Whether a callee is `registerCommand` (bare or member).
 	fn Is_Register(&self, Callee:&Expression<'a>) -> bool {
 		match Callee {
 			Expression::Identifier(One) => One.name == "registerCommand",
@@ -69,8 +79,10 @@ impl<'a> Collector<'a> {
 		}
 	}
 
+	/// Whether an id looks like a dotted command id with no spaces.
 	fn Looks(&self, Id:&str) -> bool { Id.contains('.') && !Id.contains(' ') }
 
+	/// Record one command row at the 1-based line of `Start`.
 	fn Push(&mut self, Id:&str, Start:u32) {
 		let At = (Start as usize).min(self.Text.len());
 

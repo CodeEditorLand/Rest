@@ -1,26 +1,25 @@
 //! # Fact::Proxies: the extension-host RPC proxies VSCode declares
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every `createProxyIdentifier<Shape>('Name')` declaration in the pinned
-//! upstream source: the proxy name, the shape interface it names, the module,
-//! line, file digest and side.
+//! - `From(<Text>, &Program) -> Vec<Store::Proxy::Type>`: every
+//!   `createProxyIdentifier<Shape>('Name')` hit from `Fact::Match` with the
+//!   `Proxies` row, with `Id`, `Interface` (type arguments), `Line` and
+//!   derivation `oxc:createProxyIdentifier`.
+//! - `MUST` keep the `Proxies` pattern in `Fact::Kinds::Defaults()` as the
+//!   source of the match; this module only maps its hits (mechanism:
+//!   `Fact::Match`).
+//! - Refuses a hit whose `ID` is not `Proxies` and a proxy without a constant
+//!   key by emitting no row (mechanism: filter/`Option`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The extension-host RPC surface (ext host <-> main thread) is what the IPC
-//! component mirrors. Deriving the proxy identifiers from source replaces
-//! hand-written lists and lets a coverage check compare `Vine.proto` against
-//! the source.
+//! - `Module`, `Side` and `SourceSha256` are left empty; only `Id`,
+//!   `Interface`, `Line` and `Derivation` are filled.
+//! - Parse failures are the caller's (`Fact::Scan`) responsibility.
 //!
-//! ## What it refuses
-//!
-//! - A file that does not parse: counted as skipped by the Scan, never guessed
-//!   at.
-//! - A proxy without a string-literal name: not a declared proxy id.
-//!
-//! The pattern is the `Proxies` row in `crate::Fact::Kinds::Defaults()`; the
-//! generic `Fact::Match` matcher does the walk and the type-argument text.
+//! Because: the extension-host RPC surface is what the IPC component mirrors,
+//! so deriving proxy identifiers from source replaces hand-written lists.
 
 /// Collect the proxy identifiers from one parsed program.
 pub fn From<'a>(

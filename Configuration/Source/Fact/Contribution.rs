@@ -1,25 +1,27 @@
 //! # Fact::Contribution: extension manifest `contributes` entries as surfaces
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One `Store::Surface` per contribution a built-in extension manifest
-//! declares under `contributes`: commands, menus, keybindings, views,
-//! configuration, languages, grammars, debuggers, tasks, notebooks, chat,
-//! language-model tools and the rest. The key is
-//! `<extension>:<section>:<entry>`; the owner is the extension id; the
-//! provider is `Upstream` (the extension supplies it).
+//! - `From(&Value, <Extension>, <Relative>) -> Vec<Store::Surface::Type>`: one
+//!   surface per entry under the manifest's `contributes` sections, sorted by
+//!   id; plane `Contribution`, mechanism `contributes`, key
+//!   `<Extension>:<Section>:<Entry>`, owner `<Extension>`, provider `Upstream`,
+//!   source `<Relative>`.
+//! - `MUST` take the entry identifier from the first non-empty string among
+//!   `command`, `id`, `title`, `path`, `language`, `view`, `name` for an array
+//!   entry, and from the object key for a map section (mechanism: `Entry_Of`).
+//! - Refuses a manifest without a `contributes` object with an empty vector,
+//!   and an array entry without a known string identifier with no row
+//!   (mechanism: `Option`/`match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The manifest contribution plane was not inventoried: `Extension` records
-//! id/version/deps only, and the extension points came from source. As
-//! surfaces, every contribution joins the same table as channels and commands
-//! and is counted by the census.
+//! - A scalar `contributes` section is ignored; only arrays and objects
+//!   produce rows.
+//! - Contribution rows carry no method or signature, and status is `Derived`.
 //!
-//! ## What it refuses
-//!
-//! - A manifest without a `contributes` object: no rows.
-//! - An entry with no string identifier in any known key: no row.
+//! Because: the manifest contribution plane was not inventoried, so as surfaces
+//! every contribution joins the same table as channels and commands.
 
 use serde_json::Value;
 

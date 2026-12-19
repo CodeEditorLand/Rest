@@ -1,31 +1,43 @@
 //! # Modules: place the node packages a derived set names
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Resolves the dependency closure of a derived package-name set from the
-//! workspace `node_modules` (walking up from the working directory) and copies
-//! each package into a destination `node_modules` directory, honouring an
-//! optional `(package, placed name)` alias list.
+//! - `Resolves(<Name>) -> bool`: whether `<Name>/package.json` exists in a
+//!   `node_modules` directory on the path from the working directory to the
+//!   filesystem root.
+//! - `Place(<Names>, <Destination>, <Aliases>) -> anyhow::Result<()>`: resolves
+//!   the dependency closure of `<Names>` from the workspace `node_modules`,
+//!   copies each package into `<Destination>/<name>` (or its alias) and prints
+//!   the placed, missing and failed counts.
+//! - `MUST` follow each package's `dependencies` keys into the closure
+//!   (mechanism: queue of package names).
+//! - `MUST` honour an alias `(package, placed name)` for the destination name
+//!   (mechanism: `Aliases` lookup).
+//! - Refuses a package that resolves to no installed directory as a silent
+//!   drop: it is recorded in `Missing` and reported by name (mechanism:
+//!   `Let_Some` fallback + warning loop).
+//! - Refuses a failed copy as silent: the package is counted in `Failed` and
+//!   warned (mechanism: `match` on `Artifact::Outcome`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Two placements need the same closure walk: the built-in extensions' runtime
-//! packages (`extensions/node_modules`) and the node server's runtime packages
-//! (`node_modules` beside `out/`). One implementation means one resolution
-//! rule, one missing-package report and one copy path.
+//! - Does not fail the call on a missing package: it records and reports it,
+//!   then returns `Ok(())`.
+//! - Does not read a lockfile or resolve versions; it copies whatever directory
+//!   exists at the first matching `node_modules` root.
+//! - Does not verify a copied package's integrity.
 //!
-//! ## What it refuses
-//!
-//! - A package that resolves to no installed directory: reported by name and
-//!   counted, never silently dropped.
-//! - A transitive dependency that is missing: reported the same way.
+//! Because: two placements need the same closure walk; one implementation
+//! means one resolution rule, one missing-package report and one copy path.
 
 use std::path::{Path, PathBuf};
 
 /// One resolved package: its name and the directory it was found in.
 struct Package {
+	/// The package name as resolved from `node_modules`.
 	Name:String,
 
+	/// The installed package directory.
 	Directory:PathBuf,
 }
 

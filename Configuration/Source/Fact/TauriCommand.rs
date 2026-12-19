@@ -1,22 +1,28 @@
 //! # Fact::TauriCommand: `#[tauri::command]` functions as Tauri surfaces
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every `#[tauri::command]` function in a Rust source file, as a
-//! `Store::Surface` row: plane `Tauri`, mechanism `tauri-command`, key the
-//! function name, owner `Mountain`, provider `Native`, source `module:line`.
+//! - `From(<Text>, <Relative>) -> Vec<Store::Surface::Type>`: every
+//!   `#[tauri::command]` function as a `Store::Surface` row with plane `Tauri`,
+//!   mechanism `tauri-command`, key the function name, owner `Mountain`,
+//!   provider `Native` and source `<Relative>:<line>`.
+//! - `MUST` record the line of the `fn ` declaration (mechanism: line index +
+//!   1).
+//! - Refuses a `fn` without a preceding `#[tauri::command]` attribute as a row
+//!   (mechanism: `Pending` guard + `continue`).
+//! - Refuses an attribute whose following `fn ` line yields no identifier
+//!   characters as a row (mechanism: `Name.is_empty()` + `continue`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The Tauri command side of the IPC surface was a hand table
-//! (`DispatchMatch`). Scanning the attribute gives the declared command list
-//! directly, so the inventory joins the command name to its route and
-//! provider row.
+//! - Line-based, not an AST: an attribute arms a pending match until the next
+//!   line containing `fn `, so an unrelated function line between the attribute
+//!   and its own function would be claimed.
+//! - Does not filter test fixtures.
+//! - Does not parse visibility, generics or parameters; `Signature` is empty.
 //!
-//! ## What it refuses
-//!
-//! - A `#[tauri::command]` not followed by a `fn <name>`: no row.
-//! - A `fn` without the attribute: no row.
+//! Because: the Tauri command side of the IPC surface was a hand table;
+//! scanning the attribute gives the declared command list directly.
 
 /// Collect the `#[tauri::command]` functions from one Rust source string.
 pub fn From(Text:&str, Relative:&str) -> Vec<Store::Surface::Type> {

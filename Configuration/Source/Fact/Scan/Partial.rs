@@ -1,60 +1,79 @@
 //! # Fact::Scan::Partial: what one file contributed to the pass
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The per-file result of the scan: every record each collector produced from
-//! one parsed file, the service references it made, the mined motif hits, the
-//! matcher counts, and whether the file was scanned or skipped.
+//! - `Struct`: every record each collector produced from one parsed file, the
+//!   service references, mined motif hits, matcher counts, module name and the
+//!   `Scanned`/`Skipped` flags.
+//! - `MUST` set `Module` to the root-relative path before any collector runs,
+//!   so an early skip still names its file (mechanism: `Collect::Fn`
+//!   assignment).
+//! - Refuses a second coverage counter: `Scanned` and `Skipped` are one flag
+//!   per file (1 or 0), summed by `Merge::Fn` (mechanism: field shape).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The scan is parallel per file and merged in walk order; one value per file
-//! is what lets the merge stay a plain fold and keeps the record lists in the
-//! order a sequential pass produced.
+//! - Declaration of the per-file value only; `Collect` populates it and `Merge`
+//!   folds it.
+//! - `References` stores `(name, module)` pairs, not deduplicated.
 //!
-//! ## What it refuses
-//!
-//! - A second coverage counter: `Scanned` and `Skipped` are one flag per file
-//!   (1 or 0), summed by the merge.
-//! - A lost module name: `Module` is the root-relative path, set before any
-//!   collector runs so an early skip still names its file.
+//! Because: the scan is parallel per file and merged in walk order; one value
+//! per file keeps the merge a plain fold and preserves sequential order.
 
 /// What one file contributed to the pass.
 #[derive(Default)]
 pub struct Struct {
+	/// Service declarations found in the file.
 	pub Services:Vec<Store::Service::Type>,
 
+	/// Channel declarations found in the file.
 	pub Channels:Vec<Store::Channel::Type>,
 
+	/// Declaration schemas found in the file.
 	pub Schemas:Vec<Store::Schema::Type>,
 
+	/// Proxy interfaces found in the file.
 	pub Proxies:Vec<Store::Proxy::Type>,
 
+	/// Condition expressions found in the file.
 	pub Conditions:Vec<Store::Condition::Type>,
 
+	/// Command ids found in the file.
 	pub Commands:Vec<Store::Command::Type>,
 
+	/// Keybinding rows found in the file.
 	pub Keybindings:Vec<Store::Keybinding::Type>,
 
+	/// Extension point ids found in the file.
 	pub ExtensionPoints:Vec<Store::ExtensionPoint::Type>,
 
+	/// Menu rows found in the file.
 	pub Menus:Vec<Store::Menu::Type>,
 
+	/// State family enums found in the file.
 	pub StateFamilies:Vec<Store::StateFamily::Type>,
 
+	/// Event members found in the file.
 	pub Events:Vec<Store::Event::Type>,
 
+	/// Surface rows derived from the file.
 	pub Surfaces:Vec<Store::Surface::Type>,
 
+	/// Mined call motif hits from the file.
 	pub Mined:Vec<crate::Fact::Mine::Hit>,
 
+	/// Hit counts per `FactKind` id.
 	pub Matched:bbtree::unsync::BBTreeMap<String, usize>,
 
+	/// The root-relative path of the file.
 	pub Module:String,
 
+	/// Service symbol references as `(name, module)` pairs.
 	pub References:Vec<(String, String)>,
 
+	/// 1 when the file was read and parsed, else 0.
 	pub Scanned:usize,
 
+	/// 1 when the file was skipped, else 0.
 	pub Skipped:usize,
 }

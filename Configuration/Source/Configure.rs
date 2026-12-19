@@ -1,31 +1,29 @@
 //! # Configure: flipping a registered option's default, by its name
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The two configuration flips, each its own module: `EditContext` (a
-//! `new EditorBooleanOption(<id>, '<name>', <default>, ...)` default, selected
-//! by its name string) and `Terminal` (one schema `default:` inside the
-//! property whose id matches). Shared here: `Selection`/`Witness`/`Selected`,
-//! the product policy that says which property a module registers.
+//! - `Selection`: one selected configuration property (`Property`) and the
+//!   module path that registers it (`Module`).
+//! - `Witness() -> Vec<Selection>`: the one historic selection for
+//!   `editContext`, kept as a differential witness.
+//! - `Selected(&[Selection], <Module>, <Text>) -> Result<Option<String>, Vec<String>>`:
+//!   finds the selection whose `Module` equals `<Module>` or is a path suffix
+//!   of it, then delegates to `EditContext::Flip`.
+//! - `MUST` select by property name, never by a line of source text
+//!   (mechanism: `EditContext::Flip` matches the registration's name argument).
+//! - Refuses an unselected module with `Ok(None)`, and returns parse or patch
+//!   diagnostics as `Err` (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A product should be able to flip a default without editing upstream source:
-//! the option is selected by its name or id string, never by a line of text, so
+//! - Only `EditorBooleanOption` registrations are flipped; the `Terminal`
+//!   child is declared here but `Selected` never dispatches to it.
+//! - The module comparison normalises `\` to `/` and accepts a path suffix on
+//!   a segment boundary, not an arbitrary substring.
+//!
+//! Because: a product can flip a default without editing upstream source, and
 //! an upstream renumbering or reformat is reported as absent rather than left
 //! unpatched.
-//!
-//! ## What it refuses
-//!
-//! - A registration whose name is absent: `None`, so the caller can report it.
-//! - A default that is already the target value: `None`, because the mutation
-//!   is done.
-//! - A parse with errors: the diagnostics are returned.
-//!
-//! ## Schema index
-//!
-//! `Configure` declares the product selection and two children: `EditContext`,
-//! `Terminal`.
 
 pub mod EditContext;
 
@@ -51,6 +49,11 @@ pub fn Witness() -> Vec<Selection> {
 }
 
 /// Flip the default of the property a selection names, if it owns this module.
+///
+/// # Errors
+///
+/// Returns the parser or patch diagnostics when the selected module's text
+/// cannot be parsed or patched.
 pub fn Selected(
 	Selections:&[Selection],
 

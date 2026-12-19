@@ -1,23 +1,27 @@
 //! # NLS::Bundle: every string one language receives
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A language, the digest of its entries, and the entries themselves, with
-//! the two operations a caller needs: add one, and seal the digest.
+//! - `Struct`: a language code, the digest of its entries and the entries.
+//! - `Struct::Fn(<Language>) -> Self`: a bundle for `<Language>` with no
+//!   entries and an empty digest.
+//! - `Add(&mut self, <Key>, <Value>)`: appends one entry with no comment.
+//! - `Compute(&mut self)`: seals `Hash` as the lowercase hex `DefaultHasher`
+//!   digest of the entry keys and values in order.
+//! - `MUST` compute the digest from entries, not from a clock (mechanism:
+//!   `DefaultHasher` over keys and values).
+//! - Refuses an implicit language: `Fn` requires one (mechanism: parameter).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A language's strings are written as one file and read as one file. The
-//! digest lets a consumer skip a bundle whose source has not changed, and
-//! it is computed from the entries rather than from a clock, so the same
-//! input always seals to the same value.
+//! - Allows an empty bundle; it seals to the empty digest.
+//! - The digest is a 64-bit `DefaultHasher` value, not cryptographic and not
+//!   guaranteed stable across Rust releases.
+//! - Does not sort entries before hashing; insertion order affects `Hash`.
 //!
-//! ## What it refuses
-//!
-//! - A timestamp as identity: the digest is a hash of the keys and values.
-//! - An implicit language: `Fn` requires one.
-//! - A silent empty bundle: an empty entry list is allowed, and seals to the
-//!   empty digest.
+//! Because: a language's strings are written as one file and read as one
+//! file; the digest lets a consumer skip a bundle whose source has not
+//! changed.
 
 use std::{
 	collections::hash_map::DefaultHasher,

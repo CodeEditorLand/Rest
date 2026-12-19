@@ -1,21 +1,26 @@
 //! # Fact::VSCodeAPI: `vscode.<namespace>.<member>` reads as surfaces
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every `vscode.<namespace>.<member>` member read in the pinned source (the
-//! extension API plane), as `Store::Surface` rows: plane `RendererExtHost`,
-//! mechanism `vscode-api`, key `<namespace>.<member>`, source `module:line`.
+//! - `From(<Text>, <Program>, <Relative>) -> Vec<Store::Surface::Type>`: every
+//!   `vscode.<namespace>.<member>` member read as a `Store::Surface` row with
+//!   plane `RendererExtHost`, mechanism `vscode-api`, key
+//!   `<namespace>.<member>` and source `<Relative>:<line>`.
+//! - `MUST` record the line of the member expression (mechanism:
+//!   `Match::Extract::Line_Of`).
+//! - Refuses a member read whose receiver is not `vscode.<namespace>` as a row
+//!   (mechanism: nested match on static member expressions).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The extension API is the declared universe of what extensions can call.
-//! As rows, the API surface is one inventory that joins to the schema and to
-//! the provider state; a namespace the host does not provide becomes a named
-//! hole instead of an undefined at runtime.
+//! - Does not filter test fixtures.
+//! - Only static member expressions of depth two below the `vscode` identifier
+//!   are recorded; a deeper chain records its inner two-level member.
+//! - Leaves `Owner` empty and `Provider` `Unknown`; `Method` and `Signature`
+//!   are empty.
 //!
-//! ## What it refuses
-//!
-//! - A member read whose receiver is not `vscode.<namespace>`: no row.
+//! Because: the extension API is the declared universe of what extensions can
+//! call; as rows it joins to the schema and provider state.
 
 use oxc_ast::ast::{Expression, StaticMemberExpression};
 use oxc_ast_visit::{Visit, walk};
@@ -36,15 +41,20 @@ pub fn From(
 	Collector.Out
 }
 
+/// Collects `vscode.<namespace>.<member>` reads as surface rows.
 struct Collector<'a> {
+	/// The full source text.
 	Text:&'a str,
 
+	/// The module path recorded in each row's `Source`.
 	Relative:&'a str,
 
+	/// The surfaces collected so far.
 	Out:Vec<Store::Surface::Type>,
 }
 
 impl<'a> Visit<'a> for Collector<'a> {
+	/// Record a `vscode.<namespace>.<member>` read as a surface row.
 	fn visit_static_member_expression(
 		&mut self,
 

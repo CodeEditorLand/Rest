@@ -1,26 +1,26 @@
 //! # Configuration::Bundle: the bundler options
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The mode, the output directory and file pattern, source maps,
-//! minification, tree shaking, target, format, declarations, watch,
-//! externals, entries and chunk splitting.
+//! - `Struct`: the build mode, output directory and file pattern, source maps,
+//!   minification, tree shaking, target, format, declarations, watch,
+//!   externals, entries and chunk splitting.
+//! - `Struct::Requires(&self) -> bool`: whether the mode needs actual
+//!   bundling; forwards to `Bundle::Mode::Enum::Requires`.
+//! - `Struct::Compiler(&self) -> Compiler::Struct`: the compiler options a
+//!   bundled file is compiled under, with `Module` and `ModuleFormat` derived
+//!   from `Format`.
+//! - `MUST` treat `Entries` as the only entry list and `OutputFile` as the only
+//!   output pattern: an empty `Entries` builds nothing.
+//! - Refuses an implicit esbuild fallback: esbuild is
+//!   `Bundle::Mode::Enum::Esbuild`, selected explicitly (mechanism: enum).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Bundle::Builder` reads one value and nothing else, so a bundle is
-//! reproducible from the struct that was passed. The mode decides which
-//! build runs, and `Requires` is the one predicate the rest of the crate
-//! asks about it.
-//!
-//! ## What it refuses
-//!
-//! - An implicit entry list: `Entries` is filled by the caller, and an empty
-//!   list builds nothing.
-//! - A second output pattern: `OutputFile` is the only pattern, and `{name}` is
-//!   its only placeholder.
-//! - A silent fallback to esbuild: that is `Bundle::Mode::Enum::Esbuild`,
-//!   selected explicitly.
+//! - `Struct::Compiler` fixes `Comments: false`, `EmitDecoratorsMetadata: true`,
+//!   `ExperimentalDecorators: true` and `UseDefineForClassFields: false`
+//!   regardless of the fields on this struct.
+//! - `Format` is a free string; an unknown spelling parses to CommonJS.
 
 use crate::{Bundle::Mode, Configuration::Compiler};
 

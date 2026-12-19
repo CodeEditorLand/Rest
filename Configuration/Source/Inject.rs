@@ -1,37 +1,35 @@
 //! # Inject: one marked program prepended to a module
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Prepends a payload to a module as a self-invoking program under a marker:
-//! `\n/* marker */\n(payload)();\n`. A module that already carries the marker
-//! is returned as `AlreadyPresent`.
+//! - `Fn(<Text>, <Marker>, <Payload>) -> Outcome`: prepends `\n/* <Marker>
+//!   */\n(<Payload>)();\n` to `<Text>`.
+//! - `Outcome::Prepended(<Text>)`: the rewritten module; `AlreadyPresent` when
+//!   `<Marker>` is already in `<Text>`; `Refused` when `<Payload>` is empty or
+//!   whitespace.
+//! - `Markers() -> Vec<&'static str>`: the markers of the programs Output
+//!   prepends to the workbench module.
+//! - `IsWorkbench(<Module>) -> bool`: whether `<Module>` ends with
+//!   `WorkbenchModule` after normalising separators.
+//! - Refuses an empty payload as a mutation (mechanism: `trim().is_empty()` +
+//!   `Outcome::Refused`).
+//! - Refuses a second injection when the marker is present: returns
+//!   `AlreadyPresent` with the text unchanged (mechanism: `contains`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The `Inject/*` family in Output all share one shape: a small program that
-//! must run before the workbench's own body, identified by a marker so a second
-//! build is a no-op. What differed per transform was the payload, and Output
-//! obtained it with `Function.prototype.toString()`, which serialises a
-//! function's source and not its closure - so an injected function that read a
-//! module binding was emitted incomplete.
-//!
-//! Here the payload is an explicit string. The caller decides where it comes
-//! from: authored source, a generated fragment, or a future capture that
-//! proves the program is closed. Nothing is inferred from a function value.
-//!
-//! ## What it refuses
-//!
-//! - An empty payload: refused, because a marker with no program is evidence of
-//!   a mutation that did nothing.
-//! - A second injection: the marker is the evidence, and the text is returned
-//!   unchanged.
-//! - A closure claim: this module cannot check that the payload's free
-//!   variables resolve in the destination realm. That is a capture obligation,
-//!   and it belongs to the caller.
+//! - Does not check that the payload's free variables resolve in the
+//!   destination realm; that capture obligation belongs to the caller.
+//! - Does not rewrite a payload that is already an expression or IIFE.
+//! - Does not escape `Marker`; a marker containing `*/` would break the comment
+//!   wrapper.
 //!
 //! Implementation detail: the payload is wrapped in parentheses and invoked.
 //! A payload that is already an expression or an IIFE is the caller's shape;
 //! this function does not rewrite it.
+//!
+//! Because: `Function.prototype.toString()` serialises a function's source
+//! and not its closure; an explicit string payload is the caller's obligation.
 
 /// What one injection did.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -1,26 +1,22 @@
 //! # Configuration::Generate: the code generator options
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! What the OXC code generator is told: minification, whether a source map
-//! is produced, the map's name, and whether comments survive.
+//! - `Struct`: what the OXC code generator is told: `Minify`, `SourceMap`,
+//!   `SourceMapName` and `Comments`.
+//! - `Struct::Fn(&Compiler::Struct) -> Self`: copies `Minify`, `SourceMap` and
+//!   `Comments` from the compiler options and leaves `SourceMapName` empty.
+//! - `MUST` copy the three flags from the compiler options rather than fix
+//!   them here (mechanism: field assignment in `Fn`).
+//! - Refuses a comment mode derived from the target: `Comments` is an explicit
+//!   field (mechanism: struct field).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The generator's options are the only ones a caller could reasonably
-//! want per build, and deriving them from the compiler options keeps the
-//! mapping in one place. Every field is copied from the compiler options:
-//! a hardcoded `false` here is what made `SourceMap` and `Comments`
-//! unreachable from a flag.
-//!
-//! ## What it refuses
-//!
-//! - A hardcoded default: `Minify`, `SourceMap` and `Comments` are copied from
-//!   the compiler options, never read from the environment and never fixed
-//!   here.
-//! - A map without a name: `SourceMapName` is the file the map is written
-//!   beside, and an empty name means the default.
-//! - A comment mode derived from the target: `Comments` is explicit.
+//! - `SourceMapName` is never derived here; an empty name means the generator
+//!   derives the map path from the output file name.
+//! - `Default` sets `Minify`, `SourceMap` and `Comments` to `false`; only
+//!   `Struct::Fn` copies them from the compiler options.
 
 use crate::Configuration::Compiler;
 

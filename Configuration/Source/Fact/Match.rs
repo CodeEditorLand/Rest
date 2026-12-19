@@ -1,32 +1,29 @@
 //! # Fact::Match: one generic matcher over the declared fact kinds
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Interprets `FactKind` patterns over an already-parsed OXC program: a node
-//! kind (`CallExpression` or `VariableDeclarator`), the callee or member name,
-//! the callee form (`Any`, `Member`, `Bare`), and the argument position that
-//! carries the string literal key. One matcher serves every declared kind;
-//! adding a kind is a row, not a visitor. A call hit also carries the second
-//! argument's source text (`Target`) and the first service-shaped identifier in
-//! it (`Service`), so the channel collector is a row too.
+//! - `Hit`: one matched fact: `ID` (fact kind), `Key`, `Line`, `Target`,
+//!   `Service`, `Interface`, `Props`, `Call_Line` and `Symbol`.
+//! - `From(<Text>, &Program, &[Store::FactKind::Type]) -> Vec<Hit>`: runs every
+//!   declared kind over one parsed program with an empty enum table.
+//! - `From_With(<Text>, &Program, &[Store::FactKind::Type], &BBTreeMap) -> Vec<Hit>`:
+//!   the same with an external key table (`Enum.Member -> value`) preloaded
+//!   into the constant map.
+//! - `MUST` match only rows whose `Claimed` is true, whose `Node` matches, whose
+//!   `Callee` list contains the callee name, and whose `Form` matches the callee
+//!   form (mechanism: `Find`/`Form_Ok`).
+//! - Refuses a kind whose node or callee does not match with no hit (mechanism:
+//!   `Option`/`match`); a non-numeric argument position falls back to index 0
+//!   rather than refusing the row.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Key extraction and target text are the two text-reading halves of a match;
-//! they live in `Extract` and `Target` so this module is only the selection
-//! (`Find`) and the visitor that emits `Hit`s.
+//! - Only `CallExpression` and `VariableDeclarator` nodes are matched.
+//! - A hit with an empty key is dropped; object-literal properties are read from
+//!   the argument at the numeric index.
 //!
-//! ## What it refuses
-//!
-//! - A kind whose node or callee does not match: no hits, never a guess. A
-//!   non-numeric argument position falls back to index 0 (`unwrap_or(0)`) in
-//!   `Extract::Key_Of` / `Collector::visit_variable_declarator` rather than
-//!   refusing the row.
-//! - A callee form the declaration does not name: no hit.
-//!
-//! ## Schema index
-//!
-//! `Match` declares `Hit`/`From` and two children: `Extract`, `Target`.
+//! Because: key extraction and target text live in `Extract` and `Target`, so
+//! this module is only the selection and the visitor that emits hits.
 
 pub mod Extract;
 
@@ -44,16 +41,22 @@ use oxc_ast_visit::{Visit, walk};
 /// One matched fact: the kind, the literal key, the line, and for calls the
 /// second argument text and the first service-shaped identifier in it.
 pub struct Hit {
+	/// The fact kind id that matched (`Commands`, `Channels`, ...).
 	pub ID:String,
 
+	/// The literal or resolved key at the declared argument position.
 	pub Key:String,
 
+	/// The 1-based line of the key.
 	pub Line:u32,
 
+	/// The second argument's source text, normalised and capped at 160 chars.
 	pub Target:String,
 
+	/// The first service-shaped identifier in `Target`, or empty.
 	pub Service:String,
 
+	/// The call's generic type arguments without angle brackets, or empty.
 	pub Interface:String,
 
 	/// The object-argument properties `(name, text)` when the argument is an
@@ -105,6 +108,7 @@ pub fn From_With<'a>(
 	Collector.Out
 }
 
+/// The callee name for an identifier or static member call.
 fn Callee_Name(Callee:&Expression<'_>) -> Option<String> {
 	match Callee {
 		Expression::Identifier(One) => Some(One.name.to_string()),
@@ -117,6 +121,7 @@ fn Callee_Name(Callee:&Expression<'_>) -> Option<String> {
 	}
 }
 
+/// Whether the callee matches the declared form (`Member`, `Bare` or any).
 fn Form_Ok(Form:&str, Callee:&Expression<'_>) -> bool {
 	match Form {
 		"Member" => matches!(Callee, Expression::StaticMemberExpression(_)),
@@ -127,17 +132,23 @@ fn Form_Ok(Form:&str, Callee:&Expression<'_>) -> bool {
 	}
 }
 
+/// Collects fact hits from one program.
 struct Collector<'a> {
+	/// The full source text.
 	Text:&'a str,
 
+	/// The fact kind rows to interpret.
 	Kinds:&'a [Store::FactKind::Type],
 
+	/// The hits collected so far.
 	Out:Vec<Hit>,
 
+	/// The file-local and enum constant table.
 	Consts:bbtree::unsync::BBTreeMap<String, String>,
 }
 
 impl<'a> Collector<'a> {
+	/// The first claimed kind matching the node kind, callee name and form.
 	fn Find(
 		&self,
 

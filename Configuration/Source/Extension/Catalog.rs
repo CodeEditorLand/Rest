@@ -1,25 +1,36 @@
 //! # Extension::Catalog: derive the built-in extension rows from the pinned manifests
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One pass over the pinned upstream `extensions/*/package.json` files
-//! producing `Store::Extension` rows: identifier, directory, version, declared
-//! entry points and runtime dependencies.
+//! - `Outcome`: the derived extension `Rows`, contribution `Surfaces`,
+//!   `Scanned` directory count and `Skipped` manifest count.
+//! - `Fn(&Layout::Struct) -> Outcome`: scans `extensions/*/package.json` under
+//!   the pinned dependency root and produces one extension row per manifest
+//!   plus its contribution surfaces; returns an empty `Outcome` when the root
+//!   cannot be read.
+//! - `Write(&Path, &Outcome) -> Result<usize, String>`: writes the rows into
+//!   the store's `extensions` projection with the scanned and skipped counts.
+//! - `Shared(&Layout::Struct) -> Vec<(String, String)>`: reads the pinned
+//!   `package.json` `npm:` aliases as `(package, placed name)`, keeping only
+//!   the leaf of an alias chain, sorted.
+//! - `Dependency_Names(&[Store::Extension::Type], &[String]) -> Vec<String>`:
+//!   the distinct package names the non-excluded rows depend on, sorted.
+//! - Refuses a directory without a readable or parseable `package.json` by
+//!   counting it as skipped, never guessing (mechanism: `Option`/`Skipped`).
+//! - Refuses a store write error with the store's message (mechanism:
+//!   `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The list of built-in extensions and the packages they need are knowledge
-//! about the pinned source. Deriving them once into the store means the
-//! compile step, the runtime-package placement, the package manifest gate and
-//! the projection all read one answer instead of each re-scanning the tree or
-//! carrying a hand-written list.
+//! - A missing or unreadable dependency root yields an empty `Outcome` rather
+//!   than an error.
+//! - `Shared` yields no aliases when the pinned `package.json` is missing or
+//!   unparseable.
+//! - `Fn` skips hidden directories and `node_modules`.
 //!
-//! ## What it refuses
-//!
-//! - A directory without a readable `package.json`: counted as skipped, never
-//!   guessed at.
-//! - A silent empty catalogue: the scanned and skipped counters travel with the
-//!   rows into the projection metadata.
+//! Because: the built-in extension list and its packages are knowledge about
+//! the pinned source, so deriving them once lets the compile, placement and
+//! gate steps read one answer.
 
 use std::path::Path;
 
@@ -175,6 +186,10 @@ fn Dependencies_Of(Parsed:&Value) -> Vec<String> {
 }
 
 /// Write the derived rows into the store under the `extensions` projection.
+///
+/// # Errors
+///
+/// Returns the store's error message when the rows cannot be written.
 pub fn Write(Store:&Path, Outcome:&Outcome) -> Result<usize, String> {
 	Store::Extension::Write_With(
 		Store,

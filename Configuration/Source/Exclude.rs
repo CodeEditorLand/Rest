@@ -1,32 +1,26 @@
 //! # Exclude: the modules a product does not ship, as families of patterns
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The families of exclusion patterns (`Exclusion`), the matcher that reads
-//! them (`Pattern`), and the two questions over them: which family owns a
-//! module path (`Path`), and which family a module's content names (`Content`).
-//! A product names the families it does not ship; nothing is deleted by
-//! pattern.
+//! - `Kind`: how a family matches: `Path` (path glob), `Entry` (file name) or
+//!   `Content` (text in the module).
+//! - `Exclusion`: one family with its `Identity`, `Kind` and `Patterns`.
+//! - `Path(<Module>) -> Vec<Exclusion>`: the families whose path or entry
+//!   patterns match `<Module>`, with `\` normalised to `/`.
+//! - `Content(<Text>) -> Vec<Exclusion>`: the content families whose patterns
+//!   appear in `<Text>`.
+//! - `MUST` keep exclusion as data: nothing is deleted by pattern (mechanism:
+//!   both functions only return family rows).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Output expressed exclusion as an esbuild glob per family and applied it
-//! while walking the build. The patterns are the decision; the walk was only
-//! how it was applied. Keeping them as data lets a product select a closure
-//! instead of a filename test, and lets a content pattern - which is not a path
-//! at all - be refused as an exclusion rather than silently treated as one.
+//! - `Path` never answers a `Content` family, and `Content` never answers a
+//!   `Path` or `Entry` family.
+//! - A trailing `*` segment is a subtree prefix, not a single-segment glob
+//!   (see `Pattern::Segments`).
 //!
-//! ## What it refuses
-//!
-//! - A content family matched against a path: `Path` answers nothing for those
-//!   families, and `Content` needs the text.
-//! - A wildcard that crosses a segment: a trailing `*` is a subtree prefix
-//!   here, not a single-segment glob (see `Pattern::Segments`).
-//!
-//! ## Schema index
-//!
-//! `Exclude` declares `Kind`/`Exclusion`/`Path`/`Content` and two children:
-//! `Family`, `Pattern`.
+//! Because: the patterns are the decision; keeping them as data lets a product
+//! select a closure instead of a filename test.
 
 pub mod Family;
 

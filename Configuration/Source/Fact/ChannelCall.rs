@@ -1,25 +1,27 @@
 //! # Fact::ChannelCall: `channel.call(method, arg)` sites as surfaces
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every `X.call("method", ...)` where the receiver is a channel-shaped
-//! identifier (`channel`, `Channel`, `…Channel`, `…channel`), as
-//! `Store::Surface` rows: plane `RendererMain`, mechanism `channel-call`, key
-//! the method argument (literal, const or expression text), source
-//! `module:line`, signature the receiver text.
+//! - `From(<Text>, &Program, <Relative>, &BBTreeMap) -> Vec<Store::Surface::Type>`:
+//!   every `X.call(<Key>, ...)` where `X` is a channel-shaped identifier
+//!   (`channel`, `Channel`, or ending in `Channel`/`channel`), as surface rows:
+//!   plane `RendererMain`, mechanism `channel-call`, key `<Key>`, source
+//!   `<Relative>:<Line>`, signature the receiver text…
+//! - `MUST` resolve `<Key>` through the literal, file-local constant or enum
+//!   table forms (`Match::Extract::Key_Of` with value form `Const`)…
+//! - Refuses a call whose receiver is not channel-shaped or whose property is
+//!   not `call`, and a call whose first argument is not a constant key
+//!   (mechanism: `match`/`Option`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `IChannel.call(command, arg)` is the method-level surface: the channel id
-//! is the caller's own state, the method is the first argument. As rows,
-//! every method call is an inventory entry that joins to the channel's
-//! registered handler and its provider state.
+//! - Only a direct identifier receiver is recognised; a member or parenthesised
+//!   receiver produces no row.
+//! - The row's method and owner are left empty, and the provider is `Unknown`.
 //!
-//! ## What it refuses
-//!
-//! - A call whose receiver is not channel-shaped, or whose property is not
-//!   `call`: no row.
-//! - A call whose first argument is not a constant key: no row.
+//! Because: `IChannel.call(command, arg)` is the method-level surface, so every
+//! method call becomes an inventory entry that joins to its handler and
+//! provider.
 
 use oxc_ast::ast::{CallExpression, Expression};
 use oxc_ast_visit::{Visit, walk};
@@ -41,6 +43,7 @@ pub fn From(
 	Collector.Out
 }
 
+/// Whether an identifier name is channel-shaped.
 fn Channel_Shaped(Name:&str) -> bool {
 	Name == "channel"
 		|| Name == "Channel"
@@ -48,13 +51,18 @@ fn Channel_Shaped(Name:&str) -> bool {
 		|| Name.ends_with("channel")
 }
 
+/// Collects channel-call surfaces from one program.
 struct Collector<'a> {
+	/// The full source text.
 	Text:&'a str,
 
+	/// The repo-relative module path recorded in each row's source.
 	Relative:&'a str,
 
+	/// The enum table used to resolve enum-member keys.
 	Enums:&'a bbtree::unsync::BBTreeMap<String, String>,
 
+	/// The surfaces collected so far.
 	Out:Vec<Store::Surface::Type>,
 }
 

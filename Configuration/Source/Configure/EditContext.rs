@@ -1,32 +1,36 @@
 //! # Configure::EditContext: flip a registered boolean option's default by name
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Finds a `new EditorBooleanOption(<id>, '<name>', <default>, ...)`
-//! construction and replaces its default argument with `false`, prepending a
-//! marker. The option is selected by its **name string**, not by the numeric id
-//! and not by a line of source text.
+//! - `Marker`: the text prepended to a rewritten module.
+//! - `Property`: `editContext`, the option this operation flips.
+//! - `Fn(<Text>, <FilePath>) -> Result<Option<String>, Vec<String>>`: flips the
+//!   `editContext` default and prefixes diagnostics with `<FilePath>`.
+//! - `Flip(<Text>, <Name>) -> Result<Option<String>, Vec<String>>`: finds the
+//!   first `new EditorBooleanOption(<id>, '<Name>', <default>, ...)` and
+//!   replaces the default argument with `false`, prepending `Marker`.
+//! - `MUST NOT` rewrite twice: a module already containing `Marker` answers
+//!   `Ok(None)` (mechanism: `Text.contains`).
+//! - Refuses a registration whose name is absent or a default already `false`
+//!   with `Ok(None)`, a non-boolean-literal default with `Err`, and parse or
+//!   patch errors with `Err` (mechanism: `Result`/`match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The transform this replaces flipped `editor.editContext`'s default by
-//! matching the emitted text around the registration. The name is the stable
-//! part of that registration; the id, the formatting and the surrounding
-//! arguments are not. Selecting on the name means an upstream id renumbering is
-//! not a silent miss, and a registration that has moved is reported as absent
-//! rather than left unpatched.
+//! - Only the first matching registration is flipped; later matches in the
+//!   same text are left unchanged.
+//! - Only a `new EditorBooleanOption(...)` whose second argument is a string
+//!   literal is recognised.
+//! - `Flip` has no path and parses the text as TypeScript
+//!   (`SourceType::ts()`).
 //!
-//! ## What it refuses
+//! Because: the option name is the stable part of the registration; selecting
+//! on it survives an upstream id renumbering and reports a moved registration
+//! as absent.
 //!
-//! - A registration whose name is absent: `None`, so the caller can report it.
-//! - A default that is already `false`: `None`, because the mutation is done.
-//! - A non-boolean default: refused rather than overwritten, because the shape
-//!   is not the one this operation understands.
-//! - A parse with errors: the diagnostics are returned.
-//!
-//! Implementation detail: the visitor collects every `NewExpression`, so the
-//! registration is found wherever it sits - object literal, call argument or
-//! module top level. Only the default argument's span is replaced.
+//! Implementation detail: `Collector` and its `Visit` impl are used only by
+//! `Flip`; they collect every `EditorBooleanOption` construction wherever it
+//! sits and record the default argument's span.
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{Argument, Expression, NewExpression};
@@ -128,6 +132,11 @@ impl<'a> Collector<'a> {
 }
 
 /// Flip the option's default, or report that there is nothing to flip.
+///
+/// # Errors
+///
+/// Returns the parser or patch diagnostics, each prefixed with `FilePath`,
+/// when the text cannot be parsed or patched.
 pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 	Flip(Text, Property).map_err(|Each| {
 		Each.into_iter()
@@ -137,6 +146,11 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 }
 
 /// Flip the default of one named property.
+///
+/// # Errors
+///
+/// Returns the parser or patch diagnostics when the text cannot be parsed or
+/// patched, or one message when the default is not a boolean literal.
 pub fn Flip(
 	Text:&str,
 

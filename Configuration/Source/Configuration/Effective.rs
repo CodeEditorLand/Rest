@@ -1,35 +1,29 @@
 //! # Effective: the compiler profile, with where each value came from
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads the pinned upstream `src/tsconfig.base.json` and `src/tsconfig.json`,
-//! and answers one setting at a time with its **origin**: declared upstream,
-//! inherited through `extends`, or overridden by the product.
+//! - `Fn(EditorRoot) -> Option<Declared>`: reads `src/tsconfig.base.json` and,
+//!   when readable, `src/tsconfig.json`, merges the second over the first, and
+//!   returns the declared settings; `ExtendsResolved` is true only when the
+//!   second file was read.
+//! - `Resolve(Declared, Product, Fallback) -> Effective`: answers one setting
+//!   with its origin - `Declared` when the product choice equals the declared
+//!   value ignoring ASCII case, `Inherited` when only the declaration states
+//!   it, `Override` otherwise.
+//! - Refuses a missing or malformed base document: `None` (mechanism: `Option`
+//!   from `Read`).
+//! - `MUST NOT` guess a setting the document does not declare: `None`
+//!   (mechanism: `Option` fields on `Declared`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Rest currently declares its own defaults - `ESNext`, its own module format,
-//! its own class-field and source-map policy - with no record of whether that
-//! differs from what the source was written for. Pinned upstream declares
-//! `ES2024`, `NodeNext`, `useDefineForClassFields: false`, and no source maps.
+//! - Only the two files are read; an `extends` key is not parsed, and
+//!   `ExtendsResolved` records only whether `src/tsconfig.json` was read.
+//! - Only the string and boolean options listed on `Declared` are read.
 //!
-//! A difference is not automatically a defect: Land may deploy a different
-//! representation. The defect is that the difference is not represented as an
-//! explicit override of an ingested value. Without the origin, a default and a
-//! decision are indistinguishable, and a projection from one stage to the next
-//! can silently reintroduce a value nobody chose.
-//!
-//! ## What it refuses
-//!
-//! - A missing file or a malformed document: `None`, because an absent
-//!   configuration is not an empty one.
-//! - A setting the file does not declare: `None`, never a guessed default.
-//! - `extends` beyond the two files this reads: the chain is followed one level
-//!   and any further base is reported as unresolved rather than assumed.
-//!
-//! Implementation detail: only string-valued compiler options are read. A
-//! numeric or boolean option needs a different accessor, and pretending a
-//! boolean is a string would be the same class of mistake as guessing.
+//! Because: without the origin, a default and a decision are
+//! indistinguishable, and a later stage can silently reintroduce a value
+//! nobody chose.
 
 use std::path::Path;
 
@@ -39,10 +33,11 @@ pub enum Origin {
 	/// The file declares it directly.
 	Declared,
 
-	/// The file inherits it through `extends`.
+	/// Only the declaration states it; the product inherits that value.
 	Inherited,
 
-	/// The product selected it, and it differs from the declared value.
+	/// The product selected it: either it differs from the declared value, or
+	/// nothing was declared and `Fallback` supplied it.
 	Override,
 }
 
@@ -111,7 +106,8 @@ pub fn Fn(EditorRoot:&Path) -> Option<Declared> {
 	Some(Settings)
 }
 
-/// Resolve one setting against the declared value and a product choice.
+/// Resolve one setting against the declared value, a product choice and a
+/// fallback when neither exists.
 pub fn Resolve(
 	Declared:Option<String>,
 

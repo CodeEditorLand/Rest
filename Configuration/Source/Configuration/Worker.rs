@@ -1,23 +1,27 @@
 //! # Configuration::Worker: the worker options
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Whether worker compilation is enabled, the output directory, dependency
-//! inlining, the worker kind and the bootstrap scripts.
+//! - `Struct`: the worker options: `Enabled`, `OutputDir`, `InlineDependencies`,
+//!   `Kind` and `BootstrapScripts`.
+//! - `Struct::default() -> Self`: `Enabled` is `false`, `OutputDir` is
+//!   `out/workers`, `InlineDependencies` is `true`, `Kind` is `Module` and
+//!   `BootstrapScripts` is empty.
+//! - `Struct::Fn() -> Self`: the defaults with `Enabled` set to `true`.
+//! - `MUST` read `Enabled`, `Kind` and `OutputDir` from this struct in
+//!   `Worker::Detect`: a disabled build yields no workers (mechanism:
+//!   `match Config.Enabled`) and a shared worker file name forces `Kind` to
+//!   `Classic`.
+//! - `MUST` keep `OutputDir` the only destination: worker output paths join
+//!   `OutputDir` (mechanism: `Path::join`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Worker::Detect` and `Worker::Bootstrap` both read the kind and the
-//! output directory. One struct means a detected worker and the bootstrap
-//! that wraps it cannot disagree about either.
+//! - This file only holds the options; `Worker::Detect` and `Worker::Bootstrap`
+//!   decide how `Kind`, `OutputDir` and the bootstrap fields are applied.
 //!
-//! ## What it refuses
-//!
-//! - A detected-but-disabled worker: `Enabled` is read by `Detect`, which
-//!   returns nothing when it is false.
-//! - A per-file kind: the kind is one value for the build; a shared worker is
-//!   recognised from its file name and reported per file.
-//! - An implicit output directory: `OutputDir` is the only destination.
+//! Because: one struct means a detected worker and the bootstrap that wraps it
+//! cannot disagree about the kind or the output directory.
 
 use crate::Worker::Kind;
 

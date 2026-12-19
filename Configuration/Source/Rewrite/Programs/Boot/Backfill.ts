@@ -1,15 +1,26 @@
 // @ts-nocheck
 /**
- * Backfill - the init-data fields the workbench assumes are non-null.
+ * # Rest/Configuration/Source/Rewrite/Programs/Boot/Backfill.ts: fills the init-data fields the workbench assumes are non-null.
  *
- * Inserted before `setupNLS(configuration);`, where the resolved
- * `configuration` binding is in scope.
+ * ## Contract
+ *
+ * - Inserted before `setupNLS(configuration);` in `code/electron-browser/workbench/workbench.js`, where the resolved `configuration` binding is in scope (mechanism: `Programs.rs` `Boot_Steps` `Find::Call_Statement("setupNLS")`, `Place::Before`).
+ * - `Fix(Profile)`: fills a missing `location` (`/User/profiles/<id or "default">`), `promptsHome` (`/User/prompts`), `extensionsResource` (`/User/extensions.json`), and `mcpResource` (`/User/mcp.json`), each with scheme `vscode-userdata`.
+ * - `MUST` leave existing truthy fields untouched (mechanism: `if (!field)` guards); defaults `colorScheme` to `{ dark: false, highContrast: false }`, `detectedProfiles`/`perfMarks` to `[]`, `externalTerminal` to `{ linux: {}, osx: {}, windows: {} }`, and `backupPath` to `""`.
+ *
+ * ## Limits
+ *
+ * - Mutates `configuration` in place; it is a fragment, not a module, and depends on the free `configuration` binding and on `// @ts-nocheck`.
+ * - `Fix` skips a falsy profile and does not validate existing field shapes.
+ * - Only applies profile defaults when `configuration.profiles` is truthy.
  */
 
 if (configuration.profiles) {
 
+	/** URI scheme used for every default profile resource path. */
 	const Scheme = "vscode-userdata";
 
+	/** Fills missing resource fields on one profile object in place. */
 	const Fix = (Profile: any) => {
 		if (!Profile) return;
 

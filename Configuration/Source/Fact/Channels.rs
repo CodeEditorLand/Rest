@@ -1,29 +1,28 @@
 //! # Fact::Channels: the IPC channels VSCode registers, read from its source
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every `registerChannel('id', handler)` call in the pinned upstream source:
-//! the channel id, the handler expression (evidence) - a bare identifier
-//! handler resolved to its `const`/`let` initializer in the same file - the
-//! service interface the handler is built from when the text names one, the
-//! module, line, file digest and side.
+//! - `From(<Text>, &Program) -> Vec<Store::Channel::Type>`: collects
+//!   `registerChannel(<Key>, <handler>)` rows from one parsed program.
+//! - `From_With(<Text>, &Program, &BBTreeMap) -> Vec<Store::Channel::Type>`:
+//!   the same with an external enum table so an enum-member channel id
+//!   resolves to its string value.
+//! - `MUST` resolve a bare identifier handler to its `const`/`let` initializer
+//!   in the same file (whitespace-normalised, capped at 160 chars) and take the
+//!   service from the hit or the first service-shaped identifier in the
+//!   handler text (mechanism: `Initializer`/`Match::Target::First_Service`).
+//! - Refuses a hit whose `ID` is not `Channels` and a `registerChannel` call
+//!   whose first argument is not a constant key (mechanism: filter/`Option`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The IPC component needs the map of channels VSCode registers. Today that map
-//! is hand-written in the bridge; this derivation reads it from the source
-//! through OXC and writes it into redb.
+//! - `Module`, `Side` and `SourceSha256` are left empty and the provider is not
+//!   recorded here; only `Id`, `Line`, `Target` and `Service` are filled.
+//! - Parse failures and test-fixture filtering belong to the caller
+//!   (`Fact::Scan`), not this module.
 //!
-//! ## What it refuses
-//!
-//! - A file that does not parse: counted as skipped, never guessed at.
-//! - A test fixture: channels registered only in tests are not part of the
-//!   product.
-//! - A `registerChannel` call whose first argument is not a string literal: not
-//!   a declared channel id.
-//!
-//! The pattern is the `Channels` row in `crate::Fact::Kinds::Defaults()`; the
-//! generic `Fact::Match` matcher does the walk, this module maps its hits to
+//! Because: the pattern is the `Channels` row in `Fact::Kinds::Defaults()`; the
+//! generic `Fact::Match` matcher does the walk and this module maps its hits to
 //! `Store::Channel` rows.
 
 /// Resolve a bare identifier handler (`encryptionChannel`) to its `const` or

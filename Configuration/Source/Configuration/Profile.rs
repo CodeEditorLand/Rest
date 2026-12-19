@@ -1,31 +1,27 @@
 //! # Configuration::Profile: the compiler options one tree is compiled under
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Resolves `Compiler::Struct` for a tree: reads the pinned tsconfig the tree
-//! carries (`Effective::Fn`), inherits its values (`Compiler::Struct::From`,
-//! or the standalone default when the tree declares none), and applies the
-//! `SourceMaps` gate as the one explicit override. `Line` renders the receipt
-//! line for the declared settings: target and module with their origin
-//! (`Declared`/`Override`), sourceMap and comments beside the value the
-//! declaration named.
+//! - `Fn(Root, SourceMaps) -> Struct`: reads the pinned tsconfig the tree
+//!   carries (`Effective::Fn`), inherits its values (`Compiler::Struct::From`,
+//!   or `Compiler::Struct::default()` when none is declared), and sets
+//!   `Config.SourceMap` to `SourceMaps` as the one explicit override.
+//! - `Line(&Struct) -> String`: renders the `profile` receipt line - target and
+//!   module with their origin, module format, and sourceMap and comments beside
+//!   the declared value (or `undeclared`).
+//! - `MUST` apply `SourceMaps` after the inheritance (mechanism: assignment in
+//!   `Fn`).
+//! - `MUST NOT` dress a default as a declaration: an undeclared setting prints
+//!   `undeclared` (mechanism: `match` on `Option`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Server` and `Land` compiled two trees and carried the same resolution
-//! block twice - the same `Effective::Fn` call, the same match over
-//! `Declared`, the same origin rendering. One owner means a second consumer
-//! cannot resolve the options differently, and no stage re-derives a value the
-//! profile already answered.
+//! - `Root` is a string path; a tree with no readable `src/tsconfig.base.json`
+//!   gets the standalone default and `Declared: None`.
+//! - `Line` renders text; it does not validate the settings.
 //!
-//! ## What it refuses
-//!
-//! - A second default: the fallback is `Compiler::Struct::default()`, stated
-//!   once there.
-//! - A hidden override: the gate is applied here, after the inheritance, and
-//!   `Line` prints the declared value beside the one in force.
-//! - A guessed origin: an undeclared setting prints `undeclared`, never a
-//!   default dressed as a declaration.
+//! Because: one owner for the resolution means a second consumer cannot
+//! resolve the options differently.
 
 use crate::Configuration;
 

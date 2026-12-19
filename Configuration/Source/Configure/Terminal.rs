@@ -1,26 +1,27 @@
 //! # Configure::Terminal: flip one schema default, selected by its id string
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Finds the `default: '<from>'` member inside the object property whose id is
-//! `Property` (the terminal's `gpuAcceleration` setting) and replaces it with
-//! `'<to>'`, prepending the marker.
+//! - `Marker`: the marker a rewritten terminal-configuration module carries.
+//! - `Property`: `terminal.integrated.gpuAcceleration`, the setting this
+//!   operation flips.
+//! - `Default(<Text>, <Name>, <From>, <To>, <Stamp>) -> Result<Option<String>, Vec<String>>`:
+//!   finds the `default: '<From>'` member inside the object property whose key
+//!   is `<Name>` and replaces it with `'<To>'`, prepending `<Stamp>`.
+//! - `MUST NOT` rewrite twice: a text already containing `<Stamp>` answers
+//!   `Ok(None)` (mechanism: `Text.contains`).
+//! - Refuses a missing property or default with `Ok(None)`, and parse or patch
+//!   errors with `Err` (mechanism: `Result`/`Option`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The default is looked for **inside** the property whose id matches, found by
-//! walking the syntax tree: the property is an object key, its `default` is a
-//! sibling member of the same object, and the value is a string literal. The
-//! previous implementation searched the source text for `'<id>'` and then for
-//! `default: '<from>'` after it, which patches nothing - and reports success -
-//! the moment the formatting differs, and can match the id inside a comment.
+//! - The default must be a string literal equal to `<From>`; any other value
+//!   answers `Ok(None)`.
+//! - Only a static string literal key for `<Name>` and a static `default`
+//!   identifier are recognised.
 //!
-//! ## What it refuses
-//!
-//! - A property or default that is not there: `None` (`Absent`), because a
-//!   registration that moved is a fact, not a silent skip.
-//! - A second rewrite: the marker is the evidence.
-//! - A parse with errors: the diagnostics are returned.
+//! Because: the default is found by walking the property's syntax tree, so a
+//! reformatted schema or the id inside a comment cannot cause a false patch.
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{Expression, ObjectProperty, PropertyKey};
@@ -37,6 +38,11 @@ pub const Marker:&str = "/* [Land] gpuAcceleration default */";
 pub const Property:&str = "terminal.integrated.gpuAcceleration";
 
 /// Flip one schema default, selecting the property by its id string.
+///
+/// # Errors
+///
+/// Returns the parser or patch diagnostics when the text cannot be parsed or
+/// patched.
 pub fn Default(
 	Text:&str,
 

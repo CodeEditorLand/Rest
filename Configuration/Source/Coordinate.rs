@@ -1,32 +1,29 @@
 //! # Coordinate: the two offsets that are not the same number
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `SourceByteOffset` (a UTF-8 byte position in a source text) and
-//! `Utf16Offset` (a UTF-16 code-unit position, which is what TypeScript and
-//! JavaScript strings count in). `Utf16ToByte` converts one to the other
-//! against the text it belongs to, and refuses when the position is not a code
-//! point boundary.
+//! - `SourceByteOffset`: a UTF-8 byte position in one source text.
+//! - `Utf16Offset`: a UTF-16 code-unit position in one source text.
+//! - `Utf16ToByte(&str, Utf16Offset) -> Option<SourceByteOffset>`: converts a
+//!   UTF-16 position to the byte position of the same code point.
+//! - `ByteToUtf16(&str, SourceByteOffset) -> Option<Utf16Offset>`: converts a
+//!   byte position to the UTF-16 position of the same code point.
+//! - `MUST NOT` convert implicitly between the two types: there is no `From`
+//!   impl, and conversion needs the text (mechanism: type).
+//! - Refuses a position past the end of the text, a byte position that is not
+//!   a character boundary, and a UTF-16 position inside a surrogate pair with
+//!   `None` (mechanism: `Option`/`match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! OXC reports byte spans; the TypeScript compiler and
-//! `String.prototype.length` report UTF-16 code units. For ASCII they coincide,
-//! which is why the mistake survives review: the first non-BMP character in a
-//! file makes every later offset wrong by one per surrogate pair. Two `u32`s
-//! cannot tell each other apart, so the types do.
+//! - Each conversion walks the text; callers converting many offsets in one
+//!   text should build a line index instead.
+//! - `Utf16ToByte` treats a position between the two units of a surrogate pair
+//!   as inside the pair and returns `None`.
 //!
-//! ## What it refuses
-//!
-//! - A conversion past the end of the text: `None`.
-//! - A conversion that lands inside a surrogate pair: `None`, because that
-//!   position has no byte offset.
-//! - An implicit conversion: there is no `From<Utf16Offset> for
-//!   SourceByteOffset`, only a function that needs the text.
-//!
-//! Implementation detail: the conversion walks the text once. Callers that
-//! convert many offsets in one text should build a line index; this function is
-//! the correctness reference that index is checked against.
+//! Because: OXC reports byte spans while TypeScript and JavaScript strings
+//! count UTF-16 code units, and two bare `u32` offsets are indistinguishable
+//! without distinct types.
 
 /// A UTF-8 byte position in one source text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

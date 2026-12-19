@@ -1,27 +1,25 @@
 //! # Model::Plan: Rest's projection declarations and their renders
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Rest's Model projections, each declared once with `Store::Projection!`:
-//! `Services`, `Schemas`, `Commands`, `Conditions`, `Proxies`, `Channels`,
-//! `Extensions` and `Workarounds`. The macro emits the plan (columns and
-//! `{Field}` templates) and the render function over the store's rows.
+//! - `Store::Projection!` declarations for `Services`, `Schemas`, `Commands`,
+//!   `Conditions`, `Proxies`, `Channels`, `Extensions` and `Workarounds`; each
+//!   emits a plan (columns and `{Field}` templates) and a render function over
+//!   the store's rows.
+//! - `MUST` select only `Element == "Rest"` rows for `Workarounds` (mechanism:
+//!   `Selection` closure).
+//! - Refuses a hand-mapped row: every row goes through the macro's serializer
+//!   (mechanism: `Store::Projection!`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The projection mechanism (render, digest, write, gate) is shared; the domain
-//! knowledge (which columns, which fields) belongs to Rest and is declared here
-//! as a plan, not hand-mapped row by row. The store is working state; git holds
-//! text a reviewer can diff.
+//! - Does not handle an absent or unreadable store here; the store read returns
+//!   an error the caller propagates.
+//! - A missing or null field renders as `-` via `Store::Model::Fill` rather
+//!   than failing the render (see `Substrate/Store/Source/Model.rs`).
 //!
-//! ## What it refuses
-//!
-//! - An absent or unreadable store: reported by name, never projected as an
-//!   empty table.
-//! - A row mapped by hand: every row goes through the macro's serializer, and
-//!   the shared `Store::Model::Fill` renders a missing or null field as `-`
-//!   rather than failing the render (verified in
-//!   `Substrate/Store/Source/Model.rs`).
+//! Because: the projection mechanism is shared; the domain knowledge (which
+//! columns, which fields) belongs to Rest and is declared here as a plan.
 
 Store::Projection! {
 	Services,

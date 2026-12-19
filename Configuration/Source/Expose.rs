@@ -1,38 +1,37 @@
 //! # Expose: hand the workbench's services to the shell
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Adds the two lines that let the shell reach the workbench's
-//! `IInstantiationService` and `IWorkbench` once they exist: one import and one
-//! call in each of the three modules that create them.
+//! - `Outcome`: `Rewritten(String)` when a module was patched, `Unchanged`
+//!   when it was already injected, unanchored or unparseable.
+//! - `Marker`: the text marker the injection adds (`CELExposeAccessor`), used
+//!   to detect a module already patched.
+//! - `Fn(<Text>, <Path>) -> Outcome`: patches one of the three
+//!   workbench-creating modules (`web.main.js`, `web.factory.js`,
+//!   `desktop.main.js`) by inserting the accessor import and call after the
+//!   anchor nodes.
+//! - `MUST NOT` patch twice: a text containing `Marker` is `Unchanged`
+//!   (mechanism: `Text.contains`).
+//! - `MUST NOT` guess an anchor: a module without the expected import or
+//!   startup/complete node is returned `Unchanged` (mechanism: `Option`/`match`).
+//! - `MUST` insert edits back to front so earlier offsets stay valid
+//!   (mechanism: descending sort).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Stock VS Code keeps the instantiation service inside `BrowserMain.open()`
-//! and completes `workbenchPromise` with the `IWorkbench` facade, which omits
-//! direct service access. There is no public API to reach either from outside,
-//! so the compiled modules are patched - narrowly, additively, and
-//! idempotently.
+//! - Modules whose path does not end in one of the three names, and texts that
+//!   fail to parse, are returned `Unchanged` without diagnostics.
+//! - Anchors are AST nodes: an import of `/nls.js` or `../../nls.js` for
+//!   desktop, an import ending `performance.js` for web, a declarator named
+//!   `instantiationService` initialised by a `startup()` call, and a call to
+//!   `complete` with a `workbench` argument; a renamed anchor is not followed.
+//! - The injected import binds only `ExposeAccessor as __CEL_ExposeAccessor`;
+//!   the factory branch calls `__CEL_OnWorkbenchReady`, which this injection
+//!   does not define or import.
 //!
-//! Ported from Output's `Plugin/Transform/Expose/Workbench/Accessor.ts`, which
-//! found its anchors by string markers (`const instantiationService =
-//! workbench.startup();`, `workbenchPromise.complete(workbench);`). That is the
-//! anti-pattern this port removes: a marker matches inside a comment or a
-//! string, breaks when the emitter reformats, and cannot tell a call statement
-//! from a mention of one. Here the anchors are AST nodes - an import whose
-//! source is the module's own anchor import, a declarator whose name is
-//! `instantiationService` initialised by `workbench.startup()`, and a call
-//! whose callee property is `complete` with `workbench` as its argument.
-//!
-//! ## What it refuses
-//!
-//! - A second application: the presence of the injected symbol short-circuits.
-//! - A guessed anchor: a module whose anchor node is absent is returned
-//!   unchanged rather than patched at a nearby string.
-//!
-//! ## Schema index
-//!
-//! `Expose` declares the operation and its one relation, the anchor list.
+//! Because: stock VS Code keeps the instantiation service inside
+//! `BrowserMain.open()` and completes `workbenchPromise` with the `IWorkbench`
+//! facade, so the compiled modules are patched narrowly and idempotently.
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -56,7 +55,8 @@ pub enum Outcome {
 	Unchanged,
 }
 
-/// The symbol the injection introduces, used as the idempotence marker.
+/// The text marker the injection adds (`CELExposeAccessor`), used to detect a
+/// module already patched.
 pub const Marker:&str = "CELExposeAccessor";
 
 /// Patch one module, if it is one of the three that create a workbench.
@@ -158,8 +158,10 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 
 /// Finds the three anchors in one module.
 struct Anchors {
+	/// Whether the module is `desktop.main.js`.
 	Desktop:bool,
 
+	/// Whether the module is `web.factory.js`.
 	Factory:bool,
 
 	/// End of the import the injected import follows.

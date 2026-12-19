@@ -1,23 +1,26 @@
 //! # Configuration::Compile: what the `compile` verb asks for
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The selected compilation root, the suffix a file must carry, the output
-//! directory, the compiler options and the one VS Code compatibility flag.
+//! - `Struct`: the selected compilation roots (`Entry`, split on `Separator`),
+//!   the suffix a file must carry (`Pattern`), the path fragments the walk
+//!   skips (`Exclude`), the typed compiler options (`Config`) and the output
+//!   directory (`Output`).
+//! - `Struct::Fn(Entry, Exclude, Output) -> Self`: Rest's own request - the
+//!   host's separator and the `.ts` suffix, with only roots, exclusions and
+//!   output taken from the caller.
+//! - `MUST` carry the compiler options whole: `Config` is a
+//!   `Compiler::Struct` field, not a second set of flags (mechanism: field
+//!   type).
+//! - `MUST` use the host's separator: `Default` sets `Separator` to
+//!   `std::path::MAIN_SEPARATOR`, because the roots were composed with
+//!   `Path::join`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Compiler::Run::Fn` and `Compiler::Watch::Fn` take the same value, so a
-//! one-shot build and a watched rebuild cannot disagree about the root, the
-//! pattern or the output directory.
-//!
-//! ## What it refuses
-//!
-//! - An implicit root: `Entry` is the selected root, passed in, never
-//!   discovered here.
-//! - A defaulted target: the compiler options are owned by
-//!   `Configuration::Compiler::Struct`, and this struct carries them whole.
-//! - A second output field: `Output` is the only destination.
+//! - The struct does not discover a root; `Entry` is passed in by the caller.
+//! - `Exclude` fragments are matched as substrings of the full path, the same
+//!   rule `CLI::Walk` uses.
 
 use crate::Configuration::Compiler;
 
@@ -80,21 +83,21 @@ impl Default for Struct {
 		Self {
 			Config:Compiler::Struct::default(),
 
-			// The host's separator, not `/`: the roots are composed with
-			// `Path::join`, so splitting them on `/` splits in the wrong place
-			// wherever the host's separator is not `/`.
 			Entry:vec![],
+
+			Exclude:vec![],
+
+			Output:"out".to_string(),
 
 			// A suffix, not a glob: the walker tests `path.ends_with(Pattern)`.
 			// The glob spelling that stood here matched no path at all, so a
 			// caller taking these defaults compiled nothing and was told it
 			// succeeded.
-			Exclude:vec![],
-
-			Output:"out".to_string(),
-
 			Pattern:".ts".to_string(),
 
+			// The host's separator, not `/`: the roots are composed with
+			// `Path::join`, so splitting them on `/` splits in the wrong place
+			// wherever the host's separator is not `/`.
 			Separator:std::path::MAIN_SEPARATOR,
 		}
 	}

@@ -1,23 +1,26 @@
 //! # Fact::Scan::File: the candidate files one pass reads
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Walks the pinned source root and returns every `.ts` / `.tsx` file as a
-//! `(path, relative)` pair, in walk order.
+//! - `Fn(<Root>) -> Vec<(PathBuf, String)>`: every `.ts` or `.tsx` file under
+//!   `<Root>` as a `(path, relative)` pair, in walk order.
+//! - `MUST` normalise path separators in the relative name to `/` (mechanism:
+//!   `replace`).
+//! - Refuses a non-TypeScript entry: only `ts` and `tsx` extensions are
+//!   candidates (mechanism: `match`/`continue`).
+//! - Refuses a walk entry error as a panic: a failed entry is skipped
+//!   (mechanism: `Take_Ok_Or` + `continue`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The candidate list is collected before the parallel read/parse so the merge
-//! can restore walk order and the coverage counts describe one selection.
+//! - Does not exclude test fixtures: the whole source tree is selected, tests
+//!   included.
+//! - A path that cannot be stripped of `<Root>` yields an empty relative name
+//!   rather than a panic (mechanism: `|> Default`).
 //!
-//! ## What it refuses
-//!
-//! - A non-TypeScript file: only `ts` and `tsx` extensions are candidates.
-//! - A path outside the root: the relative name defaults to empty (`|>
-//!   Default`), never a panic; separators are normalised to `/`.
-//! - A test fixture exclusion: the whole source is mined, tests included - a
-//!   test fixture calls the same declaration surfaces and the review ranks what
-//!   matters.
+//! Because: the candidate list is collected before the parallel read/parse so
+//! the merge can restore walk order and the coverage counts describe one
+//! selection.
 
 use std::path::{Path, PathBuf};
 

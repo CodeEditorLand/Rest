@@ -1,27 +1,32 @@
 //! # Compiler::Write: the emitted module and its map on disk
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The I/O half of the compile: create the destination's parent directory,
-//! write the module, write the map beside it under the same base name.
+//! - `Fn(Output, Code, Map) -> anyhow::Result<()>`: creates `Output`'s parent
+//!   directory when it has one, writes `Code` to `Output`, and writes `Map`
+//!   to `<Output>.map` when one is present.
+//! - `MUST` keep the map beside its module: the map is written under the
+//!   module's own path with `.map` appended, the name the `sourceMappingURL`
+//!   comment in the code points at (mechanism: shared base name).
+//! - Refuses a missing parent directory: it is created before the write
+//!   (mechanism: `std::fs::create_dir_all`).
+//! - Refuses a silent write failure: `Write!` names the file in the error
+//!   (mechanism: `anyhow::Result`/`?`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Compiler::Struct::Compile` mixed the OXC pipeline with the filesystem. The
-//! write is the only part that can fail for a reason the compiler did not
-//! cause (a missing directory, a full disk, a read-only tree), so it is one
-//! function that does nothing else.
-//!
-//! ## What it refuses
-//!
-//! - A map written away from its module: the map is written under the same base
-//!   name, which is what the `sourceMappingURL` comment in the code points at.
-//! - A missing parent directory: created before the write, never assumed.
-//! - A silent write failure: `Write!` names the file in the error.
+//! - The code is written as given; `Write` neither appends nor checks the
+//!   `sourceMappingURL` comment.
+//! - A module written before the map write fails is left in place.
 
 use std::path::Path;
 
 /// Write the module, and the map beside it when one was produced.
+///
+/// # Errors
+///
+/// Returns an error when the parent directory cannot be created or when either
+/// file cannot be written; `Write!` names the file in the message.
 pub fn Fn(Output:&Path, Code:&str, Map:&Option<String>) -> anyhow::Result<()> {
 	match Output.parent() {
 		Some(Parent) => {

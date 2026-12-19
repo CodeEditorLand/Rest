@@ -1,25 +1,29 @@
 //! # Fact::Schemas: the declarations VSCode's source makes, as typed contracts
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every top-level TypeScript declaration (interface, type alias, class, enum)
-//! in the pinned upstream source: name, kind, module, line, file digest, side,
-//! members (name + signature text as evidence), heritage names and holes (types
-//! the derivation cannot resolve yet, named with what is expected).
+//! - `From(<Text>, <Program>) -> Vec<Store::Schema::Type>`: every top-level
+//!   interface, type alias, class or enum declaration with name, kind, line,
+//!   members, heritage names and holes.
+//! - `MUST` record a member's `Kind` as `method` when its signature has a `(`
+//!   before any `:` and `property` otherwise (mechanism: `Member_Kind`).
+//! - `MUST` flag a type text containing `extends `, `infer `, `keyof `, `typeof
+//!   `, `: any` or ` any,` as a `Hole` with expected `Type` (mechanism:
+//!   `Holes_Of`).
+//! - Refuses a declaration kind other than interface, type, class or enum by
+//!   emitting no schema (mechanism: `match` in `visit_declaration`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Boundaries, traits and typed holes need the declaration surface, not just
-//! service ids. The record is evidence and model together; a hole is explicit
-//! and blocking.
+//! - Does not filter test fixtures: every parsed declaration is collected.
+//! - Does not resolve conditional, infer, keyof, typeof or `any` types; it
+//!   records a hole instead.
+//! - Leaves `Id`, `Module`, `Side` and `SourceSha256` empty or `None` for the
+//!   scan to fill.
+//! - `_Member_Spans` is kept only so the `TSSignature` import is used.
 //!
-//! ## What it refuses
-//!
-//! - A file that does not parse: counted as skipped, never guessed at.
-//! - A test fixture: declarations under `/test/` are not part of the product
-//!   surface.
-//! - A member whose type text is conditional/infer/any: recorded as a hole, not
-//!   as a concrete type.
+//! Because: boundaries, traits and typed holes need the declaration surface,
+//! not just service ids; a hole is explicit evidence.
 
 use oxc_ast::ast::{
 	Class,
@@ -47,12 +51,15 @@ pub(crate) fn From<'a>(
 
 /// Collects top-level declarations and their members.
 struct Collector<'a> {
+	/// The full source text.
 	Text:&'a str,
 
+	/// The declarations collected so far.
 	Out:Vec<Store::Schema::Type>,
 }
 
 impl<'a> Collector<'a> {
+	/// Slice `Start..End` clamped to the source and collapse whitespace.
 	fn Slice(&self, Start:u32, End:u32) -> String {
 		let From = (Start as usize).min(self.Text.len());
 
@@ -61,12 +68,14 @@ impl<'a> Collector<'a> {
 		self.Text[From..To].split_whitespace().collect::<Vec<_>>().join(" ")
 	}
 
+	/// The 1-based line at `Start`.
 	fn Line(&self, Start:u32) -> u32 {
 		let At = (Start as usize).min(self.Text.len());
 
 		self.Text[..At].bytes().filter(|Each| *Each == b'\n').count() as u32 + 1
 	}
 
+	/// Build a schema row with the common defaults.
 	fn Base(
 		&mut self,
 
@@ -101,6 +110,7 @@ impl<'a> Collector<'a> {
 		}
 	}
 
+	/// Holes for a type text that cannot be resolved to a concrete type.
 	fn Holes_Of(&self, Text:&str) -> Vec<Store::Schema::Hole> {
 		let Conditional = Text.contains("extends ")
 			|| Text.contains("infer ")
@@ -146,6 +156,7 @@ fn Member_Kind(Text:&str) -> &'static str {
 }
 
 impl<'a> Visit<'a> for Collector<'a> {
+	/// Collect one declaration by kind, then walk into it.
 	fn visit_declaration(&mut self, It:&Declaration<'a>) {
 		match It {
 			Declaration::TSInterfaceDeclaration(One) => self.Interface(One),
@@ -164,6 +175,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 }
 
 impl<'a> Collector<'a> {
+	/// Collect an interface declaration and its members.
 	fn Interface(&mut self, It:&TSInterfaceDeclaration<'a>) {
 		let mut One = self.Base("interface", It.id.name.to_string(), It.span());
 
@@ -185,6 +197,7 @@ impl<'a> Collector<'a> {
 		self.Out.push(One);
 	}
 
+	/// Collect a type alias as a one-member schema.
 	fn Alias(&mut self, It:&TSTypeAliasDeclaration<'a>) {
 		let mut One = self.Base("type", It.id.name.to_string(), It.span());
 
@@ -206,6 +219,7 @@ impl<'a> Collector<'a> {
 		self.Out.push(One);
 	}
 
+	/// Collect a class declaration, its heritage and members.
 	fn Class(&mut self, It:&Class<'a>) {
 		let Name = R!(It
 			.id
@@ -240,6 +254,7 @@ impl<'a> Collector<'a> {
 		self.Out.push(One);
 	}
 
+	/// Collect an enum declaration and its members.
 	fn Enum(&mut self, It:&TSEnumDeclaration<'a>) {
 		let mut One = self.Base("enum", It.id.name.to_string(), It.span());
 
@@ -260,6 +275,7 @@ impl<'a> Collector<'a> {
 		self.Out.push(One);
 	}
 
+	/// Append one member from its span and extend holes with its type text.
 	fn Push_Member(
 		&mut self,
 
@@ -285,7 +301,7 @@ impl<'a> Collector<'a> {
 	}
 }
 
-/// Keep the TSSignature import used (the member walk reads spans from it).
+/// Keeps the `TSSignature` import used; not called by the collector.
 #[allow(dead_code)]
 fn _Member_Spans(Body:&[TSSignature<'_>]) -> Vec<oxc_span::Span> {
 	Body.iter().map(|Each| Each.span()).collect()

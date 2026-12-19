@@ -1,23 +1,24 @@
 //! # Fact::Conditions: the host conditions the source asks about
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every `isWindows`, `isMacintosh`, `isLinux`, `isWeb`, `isNative` and
-//! `process.platform` site in the pinned upstream source: kind, expression,
-//! module, line, file digest and side.
+//! - `From(<Text>, &Program) -> Vec<Store::Condition::Type>`: records every
+//!   `isWindows`, `isMacintosh`, `isLinux`, `isWeb`, `isNative` identifier
+//!   reference and `process.platform` member read, with `Kind`, `Expression`
+//!   and `Line`.
+//! - `MUST` record the condition kind as both `Kind` and `Expression`
+//!   (mechanism: `Push`).
+//! - Refuses a condition on a computed or dynamic platform lookup: it is not
+//!   recorded as a known kind (mechanism: `match`/`StaticMemberExpression`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A variant build may only keep what its host can reach; the condition sites
-//! are the evidence for what is reachable and what is pruned, and a dynamic
-//! condition becomes a refusal, never a guess.
+//! - `Module`, `Side` and `SourceSha256` are left empty; only `Kind`,
+//!   `Expression`, `Line` and `Derivation` are filled.
+//! - Parse failures are the caller's (`Fact::Scan`) responsibility.
 //!
-//! ## What it refuses
-//!
-//! - A file that does not parse: counted as skipped by the Scan, never guessed
-//!   at.
-//! - A condition on a computed/dynamic platform lookup: not recorded as a known
-//!   kind.
+//! Because: a variant build may only keep what its host can reach, so the
+//! condition sites are the evidence for what is reachable and what is pruned.
 
 use oxc_ast::ast::{Expression, IdentifierReference, StaticMemberExpression};
 use oxc_ast_visit::{Visit, walk};
@@ -47,6 +48,7 @@ struct Collector<'a> {
 }
 
 impl<'a> Collector<'a> {
+	/// Record one condition row at the 1-based line of `Start`.
 	fn Push(&mut self, Kind:&str, Start:u32) {
 		let At = (Start as usize).min(self.Text.len());
 

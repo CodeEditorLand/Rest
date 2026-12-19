@@ -1,30 +1,29 @@
 //! # Fact: what VSCode's source declares, derived by OXC
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Derived facts about the pinned upstream source that other Elements need as
-//! data: today the service identifiers `createDecorator('...')` declares.
+//! - `MUST` expose each fact family as its own child module; `Scan` owns the
+//!   single pass over the upstream source and feeds every collector from the
+//!   same AST.
+//! - `MUST NOT` hand-write facts a consumer could read from the pinned source:
+//!   each child derives its rows with OXC (mechanism: child collectors).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A consumer that hand-writes VSCode's service ids, command names or method
-//! tables is maintaining a second declaration of something Rest can read from
-//! source. OXC gives Rest the semantic answer; the fact is written down as an
-//! artefact so a consumer reads it rather than greps or guesses.
-//!
-//! ## What it refuses
-//!
-//! - A file that does not parse: skipped, never guessed at - a partial service
-//!   list would look complete.
-//! - A `createDecorator` call whose argument is not a string literal: not a
-//!   declared service id.
+//! - Nothing at this level: declaration file; each child owns its derivation,
+//!   refusals and limits.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
+//!
+//! Because: a consumer that hand-writes VSCode's service ids, command names or
+//! method tables is maintaining a second declaration of something Rest can read
+//! from source.
 
 /// The IPC channels registered in the upstream source.
 pub mod Channels;
 
+/// The string-valued enum members the source declares, for resolving enum keys.
 pub mod Enums;
 
 /// One pass over the upstream source feeding every fact collector.
@@ -55,14 +54,19 @@ pub mod Events;
 /// Unclaimed AST motifs counted in the same pass.
 pub mod Mine;
 
+/// The `ipcRenderer.invoke/send/on` callers as surfaces.
 pub mod IPCRendererUse;
 
+/// The `channel.call(method, arg)` sites as surfaces.
 pub mod ChannelCall;
 
+/// The `vscode.<namespace>.<member>` reads as surfaces.
 pub mod VSCodeAPI;
 
+/// The `#[tauri::command]` functions as Tauri surfaces.
 pub mod TauriCommand;
 
+/// The extension manifest `contributes` entries as surfaces.
 pub mod Contribution;
 
 /// One generic matcher over the declared `FactKind` patterns.

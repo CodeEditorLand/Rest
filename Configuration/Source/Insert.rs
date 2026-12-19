@@ -1,29 +1,38 @@
 //! # Insert: one statement after a named anchor
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Finds the first occurrence of an exact anchor and inserts a payload
-//! immediately after it, under a marker. `Absent` when the anchor is gone,
-//! `AlreadyPresent` when the marker is there.
+//! - `Fn(<Text>, <Anchor>, <Payload>, <Marker>) -> Outcome`: finds the single
+//!   occurrence of the literal `<Anchor>` and inserts `<Payload>` on its own
+//!   line after it, under a marker stamped with the payload fingerprint.
+//! - `Outcome::Inserted(<Text>)`: the rewritten module; `AlreadyPresent` when
+//!   the stamped marker is present; `Stale(<Head>)` when the marker head is
+//!   present with a different payload fingerprint; `Absent(<Anchor>)` when the
+//!   anchor is missing; `Ambiguous(<Count>)` when it occurs more than once.
+//! - `MUST` put the fingerprint inside the marker comment, not after `*/`
+//!   (mechanism: `Marker::strip_suffix("*/")`).
+//! - Refuses a missing anchor as a silent skip: returns `Absent` with the
+//!   anchor text (mechanism: `Outcome`).
+//! - Refuses an ambiguous anchor: returns `Ambiguous` with the occurrence count
+//!   (mechanism: `Text::matches(...).count()` + `match`).
+//! - Refuses a stale marker for a different payload: returns `Stale`
+//!   (mechanism: marker-head `contains` + `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Several Output transforms add one statement at a known point - an import at
-//! the top of a module, a call right after the service container is created.
-//! They did it with a regular expression over emitted text, so a rename or a
-//! reformat silently skipped the insertion. Naming the anchor exactly and
-//! reporting its absence turns that silence into a fact the build can refuse.
-//!
-//! ## What it refuses
-//!
-//! - A missing anchor: `Absent`, with the anchor's text, never a silent skip.
-//! - A second insertion: the marker is the evidence.
-//! - A regex anchor: this module matches literal text. An anchor that has to
-//!   recognise a structure belongs in `Patch`, computed from an AST node.
+//! - Matches literal text, not a structure; an anchor that has to recognise a
+//!   structure belongs in `Patch`, computed from an AST node.
+//! - Does not re-indent the payload; the anchor must be a whole statement or
+//!   line prefix the caller has verified.
+//! - The fingerprint is a 64-bit FNV-1a hash, not cryptographic.
 //!
 //! Implementation detail: the payload is inserted on its own line after the
 //! anchor, which must therefore be a whole statement or line prefix the caller
 //! has verified. Nothing is re-indented.
+//!
+//! Because: regex-based insertion silently skipped on a rename or reformat;
+//! naming the anchor exactly turns that silence into a fact the build can
+//! refuse.
 
 /// What one insertion did.
 #[derive(Debug, Clone, PartialEq, Eq)]

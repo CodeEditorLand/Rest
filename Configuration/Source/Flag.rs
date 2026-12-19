@@ -1,32 +1,22 @@
 //! # Flag: a boolean build gate, read the one way
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Flag!("Clean")` answers whether a build was told to do something, from the
-//! environment variable of that name.
+//! - `Flag!(<Name>) -> bool`: true only when the environment variable named
+//!   `<Name>` is set to the literal `true`.
+//! - `MUST` read the environment variable once per expansion (mechanism: single
+//!   `env::var` call in the macro).
+//! - Refuses any other spelling as true: `1`, `yes`, `TRUE` and an unset
+//!   variable are false (mechanism: equality against `Ok("true")`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The gates were read five times in two files under three conventions:
-//! `std::env::var("Clean").as_deref() == Ok("true")` for two booleans, a
-//! three-value `match` for `Product`, and `var_os` for `HOME`. A boolean
-//! spelled out at each site is a convention with no owner, so the day one site
-//! starts accepting `1` the others keep rejecting it and the build behaves
-//! differently depending on which gate it asked about.
+//! - Does not parse non-boolean gates: `Product` is a closed set read by
+//!   `Server::Product` through `Flavor::Enum::Parse`, not here.
+//! - Does not distinguish unset from any other non-`true` value.
 //!
-//! `Clean` was also read twice in one function - once to print the gate state,
-//! once to act on it. Two reads of one fact is the shape where a log and a
-//! behaviour disagree; the caller now reads it once and uses the value twice.
-//!
-//! ## What it refuses
-//!
-//! - A truthy set: only the literal `true` enables a gate. `1`, `yes` and
-//!   `TRUE` are off, so a typo disables a gate instead of silently enabling a
-//!   destructive one.
-//! - An absent-as-true reading: an unset variable is off, never a default.
-//! - A non-boolean gate: `Product` is a closed set of three values and is read
-//!   by `Server::Product`, not here - a boolean macro cannot refuse an unknown
-//!   spelling.
+//! Because: a boolean spelled out at each site is a convention with no owner,
+//! and two reads of one gate are how a log and a behaviour drift.
 
 /// Whether the named build gate is set to `true`.
 #[macro_export]

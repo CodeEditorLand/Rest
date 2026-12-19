@@ -1,32 +1,43 @@
 //! # Define: an imported export becomes a literal at every read
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Fn` takes a caller-supplied table of fold rules (`Source`, `Export`,
-//! `Literal`), substitutes every identifier reference that resolves to a
-//! matching import binding with the literal, removes an import whose every
-//! specifier was substituted, and folds `if (true/false)` and
-//! `cond ? a : b` over the boolean literals the substitution produced.
+//! - `Rule`: one fold rule (`Source`, `Export`, `Member`, `Object`, `Global`,
+//!   `Literal`); an empty selector field means the rule does not apply to that
+//!   form.
+//! - `Fn(<Text>, <Path>, &[Rule]) -> Result<Option<String>, Vec<String>>`:
+//!   substitutes matching import, member and global reads with their literals,
+//!   then folds constant-tested branches and expressions; `Ok(None)` when the
+//!   rule list is empty or no rule owns the module.
+//! - `Rules(&Path, Option<&str>) -> Result<Vec<Rule>, String>`: builds fold
+//!   rules from the store's `Freeze` rows (`Platform`, `Define`, `Product`,
+//!   `Folder`), scoped to one variant when given, normalised to the import
+//!   tail and sorted/deduplicated.
+//! - `Variant() -> Option<String>`: reads `ProductFlavor` from the
+//!   environment, treating an empty value as absent.
+//! - `MUST` substitute a reference only when `oxc_semantic` resolves it to the
+//!   rule-bound symbol, or it is an unresolved global a rule names; a shadowed
+//!   local of the same spelling stays as written.
+//! - `MUST` remove an import only when every specifier matched a rule and no
+//!   bound name is used where a literal cannot stand (export specifier or
+//!   assignment target) (mechanism: `Replacer.Unhandled`).
+//! - Refuses parse, semantic or patch failures as `Err` diagnostics, never a
+//!   half edit (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! VS Code decides platform, product and folder facts at module load from
-//! `platform.ts`, `product.json` and environment variables. A build variant
-//! already knows those facts, so the reads can be replaced with constants and
-//! the dead branches dropped - the same `(module, export) -> literal` shape a
-//! bundler calls `define`. The table is the caller's product policy (a
-//! `Freeze` row set); the compiler holds no values of its own.
+//! - `Literal` is inserted verbatim and is not validated; an empty literal
+//!   substitutes the empty string.
+//! - Folding runs at most four passes, so a chain needing more stays partly
+//!   folded.
+//! - Receiver rules match exact source text and property name; global rules
+//!   apply only to unresolved references.
+//! - `Rules` returns no rules when the store file is absent and ignores row
+//!   kinds other than `Platform`, `Define`, `Product` and `Folder`.
 //!
-//! ## What it refuses
-//!
-//! - A rule with an empty source, export or literal: ignored rather than
-//!   substituted with nothing.
-//! - A name-matched rewrite: a reference is replaced only when `oxc_semantic`
-//!   resolves it to the imported binding, so a shadowed local of the same
-//!   spelling stays as written.
-//! - A partial import: an import is removed only when every specifier matched a
-//!   rule; a default or namespace specifier keeps it.
-//! - A parse or patch failure: returned as diagnostics, never a half edit.
+//! Because: a build variant already knows platform, product and folder facts,
+//! so the `(module, export) -> literal` table is the caller's product policy
+//! and the compiler holds no values of its own.
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -80,6 +91,11 @@ pub struct Rule {
 /// Substitute the matching imports, then fold the boolean branches.
 ///
 /// Returns `None` when no rule owns the module.
+///
+/// # Errors
+///
+/// Returns the parse, semantic or patch diagnostics when substitution or
+/// folding fails.
 pub fn Fn(
 	Text:&str,
 
@@ -1168,6 +1184,10 @@ pub fn Variant() -> Option<String> {
 ///
 /// The source is normalised to the import tail (`vs/base/common/platform` ->
 /// `base/common/platform.js`) so a compiled relative import matches it.
+///
+/// # Errors
+///
+/// Returns the store's error message when the `Freeze` rows cannot be read.
 pub fn Rules(
 	Store:&std::path::Path,
 

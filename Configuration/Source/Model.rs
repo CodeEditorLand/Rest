@@ -1,28 +1,30 @@
 //! # Model: Rest's own projections, assembled from plans
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The emit run: renders each plan in `Plan` to text, writes `Model/*.md`
-//! beside Rest's source, records the requirements the plans generated, and
-//! journals the run as a `Receipt` and `Receipts.md`.
+//! - `Emit(<Store>, <ElementDir>, <Revision>) -> Result<Vec<PathBuf>, String>`:
+//!   renders the eight projections (`Services`, `Channels`, `Schemas`,
+//!   `Proxies`, `Conditions`, `Commands`, `Extensions`, `Workarounds`), writes
+//!   each `Model/<File>.md`, writes `Model/Requirement.md` and
+//!   `Model/Receipts.md`, records the requirement rows and journals a receipt.
+//! - `MUST` render each plan once and use its text for the file, the
+//!   requirement check and the journal digest (mechanism: one `Rendered`
+//!   table).
+//! - `MUST` write outputs through `Store::Model::Write` and record receipts
+//!   under `rest:model`/`receipts` (mechanism: `Store::Receipt::Write_With`).
+//! - Refuses an unreadable store or plan error as a partial write: `?`
+//!   propagates `Err(String)` (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The projection mechanism (render, digest, write, gate) is shared; the domain
-//! knowledge (which columns, which fields) belongs to Rest and is declared as a
-//! plan, not hand-mapped row by row. The store is working state; git holds
-//! text a reviewer can diff.
+//! - Does not itself call `Model::Gate`; staleness checking is owned by
+//!   `Store::Model`.
+//! - Does not guarantee atomic writes across files; each write is one
+//!   `Store::Model::Write` call.
 //!
-//! ## What it refuses
-//!
-//! - An absent or unreadable store: reported by name, never projected as an
-//!   empty table.
-//! - A stale projection: `Model::Gate` refuses a committed file that no longer
-//!   matches what the derivation renders.
-//! - A plan rendered twice: `Emit` calls each `Plan` render once and keeps its
-//!   text for both the file and the requirement check.
-//! - A projection written in one place and checked in another: the write, the
-//!   requirement and the journal digest all read one `Rendered` table.
+//! Because: the projection mechanism (render, digest, write, gate) is shared;
+//! the domain knowledge (which columns, which fields) belongs to Rest and is
+//! declared as a plan.
 
 pub mod Plan;
 
@@ -30,9 +32,9 @@ pub mod Receipt;
 
 use std::path::{Path, PathBuf};
 
-/// Render and write `Model/Services.md`, `Model/Channels.md`,
-/// `Model/Requirement.md` beside Rest's source, and record the requirements
-/// the plans generated.
+/// Render and write the eight `Model/*.md` projections plus
+/// `Model/Requirement.md` and `Model/Receipts.md` beside Rest's source, record
+/// the requirements the plans generated and journal the run.
 pub fn Emit(
 	Store:&Path,
 

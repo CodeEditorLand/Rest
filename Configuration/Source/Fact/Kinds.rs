@@ -1,16 +1,24 @@
 //! # Fact::Kinds: the fact families declared as patterns over the source AST
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Store::FactKind` rows: the source patterns the generic `Fact::Match`
-//! matcher interprets (node kind, callee or member name, argument position or
-//! `index.property`, the callee form). The declarations live here, in the
-//! Element that holds OXC and reads the source; the store keeps the record and
-//! the table.
+//! - `Defaults() -> Vec<Store::FactKind::Type>`: the ten declared fact families
+//!   (`Commands`, `Services`, `Channels`, `ChannelUse`, `RemoteServiceMain`,
+//!   `RemoteServiceShared`, `Proxies`, `Keybindings`, `ExtensionPoints`,
+//!   `Menus`) as `Store::FactKind` rows: node kind, callee or member name,
+//!   argument position or `index.property`, callee form, value form, fields and
+//!   key.
+//! - `MUST` mark every returned row `Claimed: true` and `Side: "both"`
+//!   (mechanism: `Row` closure).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A kind without an id, node or derivation: refused at write.
+//! - This module only supplies the table; `Fact::Match` interprets it and
+//!   `Store::FactKind` validates and writes rows.
+//! - The row list is fixed at ten; adding a family means adding a row here.
+//!
+//! Because: the declarations live in the Element that holds OXC and reads the
+//! source, while the store keeps the record and the table.
 
 /// The fact families declared as patterns over the source AST.
 pub fn Defaults() -> Vec<Store::FactKind::Type> {

@@ -1,9 +1,20 @@
 // @ts-nocheck
 /**
- * Main - the workbench boot call: marks, diagnostics and phase advances.
+ * # Rest/Configuration/Source/Rewrite/Programs/Boot/Main.ts: workbench boot call with marks, diagnostics, and phase advances.
  *
- * Replaces `result.main(configuration);`. `__LAND_ANCHOR__` is the statement
- * the compiler substitutes with the matched call.
+ * ## Contract
+ *
+ * - Replaces `result.main(configuration);` in `code/electron-browser/workbench/workbench.js` (mechanism: `Programs.rs` `Boot_Steps` `Find::Member_Call_Statement("result", "main")`, `Place::Replace`); `__LAND_ANCHOR__` is the matched call.
+ * - Boot sequence: `performance.mark("land:wb:main")`, log `wb:boot` pre-main context, `Advance(3)`, `await __LAND_ANCHOR__`, `performance.mark("land:wb:mainDone")`, log `wb:boot` post-main with the navigation-entry count, then `setTimeout(() => Advance(4), 1500)`.
+ * - `Log(Tag, Message, ...Extras)`: sends `MountainIPCInvoke` `diagnostic:log` through the host invoke; swallows failures.
+ * - `Advance(Phase)`: sends `MountainIPCInvoke` `lifecycle:advancePhase` and marks `land:wb:phase:<Phase>:sent`, `:error` on rejection, or `:threw` on throw.
+ * - On any throw in the boot body: marks `land:wb:mainError` and sends one `diagnostic:log` with the error message and a 400-character stack slice.
+ *
+ * ## Limits
+ *
+ * - Fragment, not a module: depends on the free `configuration`, `location`, `performance`, `setTimeout`, `__LAND_ANCHOR__`, and `__LAND_HOST_INVOKE__`, and on `// @ts-nocheck`.
+ * - Invoke failures are swallowed by empty `catch` blocks or `.catch`; nothing is logged when `__LAND_HOST_INVOKE__` is not a function.
+ * - `Advance` marks `:sent` even when `Invoke` is not a function; `:error` only fires when the invoke result's `.catch` runs.
  */
 
 performance.mark("land:wb:main");
@@ -13,6 +24,7 @@ const HostInvoke = () => __LAND_HOST_INVOKE__;
 
 try {
 
+	/** Sends one `diagnostic:log` call to the host; failures are swallowed. */
 	const Log = (Tag: string, Message: string, ...Extras: unknown[]) => {
 		try {
 			const Invoke = HostInvoke();
@@ -27,6 +39,7 @@ try {
 		} catch {}
 	};
 
+	/** Sends one `lifecycle:advancePhase` call to the host and marks the outcome. */
 	const Advance = (Phase: number) => {
 		try {
 			const Invoke = HostInvoke();

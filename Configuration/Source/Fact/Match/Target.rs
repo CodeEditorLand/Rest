@@ -1,24 +1,28 @@
 //! # Fact::Match::Target: the call's type arguments and handler text
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! What a call hit carries beyond its key: the generic type arguments as
-//! written (`Interface_Of`), the second argument's source text normalised and
-//! capped at 160 chars (`Target_Of`), and the first `I[A-Z]...` identifier in
-//! that text (`First_Service`).
+//! - `Interface_Of(&str, &CallExpression) -> String`: the generic type
+//!   arguments as written without angle brackets, or empty.
+//! - `Target_Of(&str, &CallExpression) -> String`: the second argument's
+//!   source text, whitespace-normalised and capped at 160 chars, or empty.
+//! - `First_Service(<Target>) -> String`: the first `I[A-Z]...` identifier in
+//!   the handler text, or empty.
+//! - `MUST` clamp spans to the text length and never panic on a span past the
+//!   source (mechanism: `.min(Text.len())`).
+//! - Refuses a missing type argument or second argument with an empty string,
+//!   and a service-shaped identifier inside another identifier by requiring a
+//!   word boundary (mechanism: `Option`/boundary check).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The channel collector and the proxy collector read these three fields; they
-//! are derived from one call the same way for every kind, so they live beside
-//! the matcher and not in the collectors.
+//! - `Interface_Of` only strips outer angle brackets; it does not parse the
+//!   type argument list.
+//! - `First_Service` matches only `I` followed by an ASCII uppercase letter and
+//!   word characters.
 //!
-//! ## What it refuses
-//!
-//! - A span past the source: clamped to the text length, never a panic.
-//! - A missing type argument or second argument: empty string.
-//! - A service-shaped identifier inside another identifier: `First_Service`
-//!   only starts at a word boundary.
+//! Because: the channel and proxy collectors read these three fields, and they
+//! are derived the same way for every kind, so they live beside the matcher.
 
 use oxc_ast::ast::CallExpression;
 use oxc_span::GetSpan;

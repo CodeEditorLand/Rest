@@ -1,30 +1,28 @@
 //! # Exclude::Pattern: the glob matcher over module paths and entry names
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Matches` (one module path against one glob), `PathMatch` (segment split +
-//! `Anchored`), `Anchored` (a pattern may begin at any segment of the module
-//! path), `Segments` (segment-wise matching with `**` and trailing `*`),
-//! `Segment` (one segment with `*` inside it) and `EntryMatch` (the file name
-//! against an entry pattern).
+//! - `Matches(<Module>, <Pattern>) -> bool`: normalises `\` to `/` and calls
+//!   `PathMatch`.
+//! - `PathMatch(<Module>, <Pattern>) -> bool`: splits both on `/` and matches
+//!   with `Anchored`, so a pattern may start at any segment.
+//! - `EntryMatch(<Module>, <Pattern>) -> bool`: compares the last path segment
+//!   with the pattern's leading `/` trimmed.
+//! - `MUST` support `*` within a segment, `**` across segments and a trailing
+//!   `*` segment as a subtree (mechanism: `Segments`/`Segment`).
+//! - `MUST NOT` panic on an empty pattern: `Anchored` answers `true` for it
+//!   (mechanism: `Pattern.is_empty` guard).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The patterns are globs, not suffixes: `*` matches within a segment, `**`
-//! matches any number of segments, and a pattern is anchored to the module root
-//! only loosely - it may start at any segment, because the tree the pattern is
-//! written against is not always the tree it is applied to. Keeping the matcher
-//! apart from the declared families means the family list can change without
-//! touching how a pattern is read.
+//! - A trailing `*` segment matches a whole subtree (`dir/*` means everything
+//!   under `dir`), broader than esbuild's single-segment `*`.
+//! - Pattern syntax is not validated; every character other than `*` is
+//!   literal.
 //!
-//! ## What it refuses
-//!
-//! - A wildcard that crosses a segment at the pattern level: a trailing `*`
-//!   segment is a subtree (`dir/*` means everything under `dir`), which is
-//!   broader than esbuild's single-segment `*` and matches the intent of the
-//!   declared lists.
-//! - An empty pattern: `Anchored` answers true for it (it matches everything),
-//!   never a panic.
+//! Because: the declared patterns are globs applied to trees they were not
+//! always written against, so matching may start at any segment and stays
+//! apart from the family list.
 
 /// Whether one module path matches one pattern, as a glob.
 pub fn Matches(Module:&str, Pattern:&str) -> bool {
@@ -33,12 +31,10 @@ pub fn Matches(Module:&str, Pattern:&str) -> bool {
 
 /// Whether one path matches one pattern.
 ///
-/// The previous matcher understood only a trailing `/*` and treated every other
-/// wildcard literally, so `**/test/**` and `electron-*` were inert: they
-/// matched nothing while appearing to exclude something. Matching more is only
-/// a change of evidence here - `Exclude::Path` reports families, it never
-/// deletes - but an inert pattern is worse than a broad one, because it reads
-/// as a decision.
+/// `*` matches within a segment, `**` matches any number of segments, and a
+/// trailing `*` segment matches a whole subtree; the pattern may start at any
+/// segment of the path. `Exclude::Path` reports families and never deletes, so
+/// a match is evidence rather than an action.
 pub fn PathMatch(Module:&str, Pattern:&str) -> bool {
 	let Segments:Vec<&str> =
 		Module.split('/').filter(|Each| !Each.is_empty()).collect();

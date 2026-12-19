@@ -1,24 +1,22 @@
 //! # Configuration::ModuleFormat: the one module-format spelling
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The closed set of module formats the generator can emit, and the two
-//! conversions between a format and its lowercase spelling.
+//! - `Enum`: the closed set of module formats the generator can emit -
+//!   `CommonJS` (default), `EsModule`, `Amd`, `Umd` and `None`.
+//! - `Enum::Parse(&str) -> Self`: reads a format from its spelling,
+//!   case-insensitively; `esm`, `esnext`, `es`, `nodenext` and
+//!   `node16`/`node18`/`node20` resolve to `EsModule`, and an unknown spelling
+//!   resolves to `CommonJS`.
+//! - `Enum::As_str(&self) -> &'static str`: the lowercase spelling the format
+//!   serialises as.
+//! - Refuses a fallible parse: `Parse` returns a value, never an error
+//!   (mechanism: `match` with a `_` arm).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The CLI takes a string and the generator takes a type. One enum in the
-//! middle means an unknown spelling is resolved once, visibly, instead of
-//! being carried as a string into a `match` that quietly defaults.
-//!
-//! ## What it refuses
-//!
-//! - A sixth format: the set is the five spellings the compiler's vocabulary
-//!   declares (AMD and UMD are parsed here and refused by the transformer).
-//! - A case-sensitive parse: `ESModule`, `esm` and `esnext` all resolve to the
-//!   same variant.
-//! - A `FromStr` implementation: `Parse` is the house verb, and the conversion
-//!   never fails, so an `Err` type would be a lie.
+//! - `Amd` and `Umd` are parsed here and refused later by the transformer.
+//! - No `FromStr` implementation: an `Err` type would never be produced.
 
 /// The module format the generator emits.
 #[derive(

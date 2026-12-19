@@ -1,22 +1,26 @@
 //! # Model::Receipt: the journal entry one model run records
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The receipt for one Rest model run: `Output` is the canonical
-//! `file=sha256` list of every projection the run wrote, and the receipt
-//! stores its digest under a short id.
+//! - `Fn(<Revision>, <Output>) -> Store::Receipt::Type`: the receipt for one
+//!   Rest model run; `Output` is hashed with `Store::Model::Digest_Of`, the
+//!   first 12 hex characters form the id suffix, and the receipt carries
+//!   `Element = "Rest"`, `Gate = "Rest/Test/Model"`, `Rule = "rest:model:emit"`
+//!   and `Verdict = "projected"`.
+//! - `MUST` derive the id from the revision and the digest of `Output`
+//!   (mechanism: `format!("{Revision}:{Short}")`).
+//! - Refuses a second gate name: the gate is stated once in this function
+//!   (mechanism: single literal).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A projection run is a derivation like any other: what ran, on which
-//! revision, with every output digest, recorded as a `Receipt` row and
-//! projected to `Model/Receipts.md`.
+//! - Does not reject an empty `Output`: an empty string still hashes to a
+//!   digest and yields a receipt.
+//! - Does not hash the individual projection files; the caller supplies the
+//!   canonical `file=sha256` list.
 //!
-//! ## What it refuses
-//!
-//! - A receipt without an output: the digest is the identity, and the id is
-//!   derived from it.
-//! - A second gate name: the gate that decides the receipt is stated once.
+//! Because: a projection run is a derivation like any other; the receipt
+//! records what ran, on which revision, with every output digest.
 
 /// The receipt for one Rest model run.
 pub fn Fn(Revision:&str, Output:&str) -> Store::Receipt::Type {

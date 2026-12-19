@@ -1,28 +1,31 @@
 //! # Fact::Scan::Collect: one file, read once, every collector fed
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads one candidate file, digests it once, parses it once with OXC, and
-//! runs every collector over the same AST: services, channels, schemas,
-//! proxies, conditions, commands, the generic `FactKind` matcher (keybindings,
-//! extension points, menus), state families, events and mined motifs.
+//! - `Fn(<Path>, <Relative>, <Kinds>, <Enums>) -> Partial::Struct`: reads one
+//!   candidate file, digests it once, parses it once with OXC and runs every
+//!   collector over the same AST.
+//! - `MUST` set `Module` to `<Relative>` before the read, so a skipped file
+//!   still names its file (mechanism: assignment before `read_to_string`).
+//! - `MUST` set `SourceSha256` and `Side` on Services, Channels, Schemas,
+//!   Proxies, Conditions and Commands (mechanism: row assignment).
+//! - Refuses a read failure or parse diagnostic as a scan: `Skipped` is 1 and
+//!   `Scanned` stays 0 (mechanism: `match`/early return).
+//! - Refuses a record without its module: every row gets `Module` (mechanism:
+//!   per-row assignment).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Each fact used to have its own walk, read, hash and parse of all 8,823
-//! files. One function per file is where that is made true: the parse happens
-//! here and nowhere else in the scan.
+//! - Keybindings, ExtensionPoints, Menus, StateFamilies and Events carry
+//!   `Module` (and a line) only; their row shapes have no digest or side.
+//! - Keybindings and menus are interpreted from generic matcher hits; a
+//!   `FactKind` row other than `Keybindings`, `ExtensionPoints`, `Menus`,
+//!   `ChannelUse`, `RemoteServiceMain` or `RemoteServiceShared` contributes
+//!   only to `Matched`.
+//! - Does not filter test fixtures; the caller's file list decides selection.
 //!
-//! ## What it refuses
-//!
-//! - A file that does not parse: counted as skipped (`Skipped = 1`), never
-//!   guessed at.
-//! - A read failure counted as scanned: `Scanned` stays 0 when the read fails.
-//! - A record without its module: every row carries `Module`; the families
-//!   whose row type has `SourceSha256`/`Side` (Services, Channels, Schemas,
-//!   Proxies, Conditions, Commands) carry those too - Keybindings,
-//!   ExtensionPoints, Menus, StateFamilies and Events carry `Module` (and a
-//!   line) only, by their record shape.
+//! Because: each fact once had its own walk, read, hash and parse of the whole
+//! tree; the parse happens here and nowhere else in the scan.
 
 use std::path::Path;
 

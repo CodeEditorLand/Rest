@@ -1,31 +1,42 @@
 //! # Extension::Packages: place the runtime packages the built-ins import
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Resolves the dependency closure of the shipped built-in extensions from the
-//! store's derived `Extension` rows (or the same derivation when the store file
-//! is absent) and places it into `<Target>/extensions/node_modules`, the
-//! directory a node extension resolves bare imports against.
+//! - `Fn(&Layout::Struct) -> anyhow::Result<()>`: resolves the dependency
+//!   closure of the shipped built-ins from the store's `Extension` rows (or the
+//!   live `Extension::Catalog::Fn` derivation when the store is absent or
+//!   empty) and places it into `<Target>/<Extension>/node_modules`, adding the
+//!   pinned alias packages.
+//! - `MUST` exclude packages of excluded built-ins: `Dependency_Names` filters
+//!   rows whose directory is in `Artifact::Server::Candidate::Excluded()`
+//!   (mechanism: `Excluded` list).
+//! - `MUST` honour pinned alias chains: a placed alias distribution wins over
+//!   its alias target, otherwise the target is placed under the alias name
+//!   (mechanism: `Modules::Resolves`).
+//! - Refuses an unreadable store or a package that cannot be placed with an
+//!   error (mechanism: `anyhow::Result`/`Modules::Place`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A built-in node extension is compiled per file: its relative imports become
-//! sibling modules and its bare imports stay as written. Upstream ships the
-//! packages they name in `extensions/node_modules`; without that directory the
-//! extension throws `ERR_MODULE_NOT_FOUND` the moment it activates. The names
-//! are not listed here: they come from the derived rows, so the package
-//! manifest gate and this placement cannot disagree.
+//! - A missing store file falls back to a live catalogue derivation; a store
+//!   file that exists but cannot be read is an error.
+//! - Package contents and versions are not verified here; placement delegates
+//!   to `Modules::Place`.
 //!
-//! ## What it refuses
-//!
-//! - A dependency that resolves to no installed package: reported by name by
-//!   `Modules::Place`, never silently dropped.
+//! Because: compiled node extensions keep bare imports, and the names come from
+//! the derived rows so the package manifest gate and this placement cannot
+//! disagree.
 
 use std::path::Path;
 
 use crate::Layout;
 
 /// Place every runtime package the shipped built-ins depend on.
+///
+/// # Errors
+///
+/// Returns an error when the store cannot be read or `Modules::Place` cannot
+/// place a dependency.
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 	// The store path is the build's declared one
 	// (`CLI::Dispatch::Store::Path`); a failed read is an error, never an empty

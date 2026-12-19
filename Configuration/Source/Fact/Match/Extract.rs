@@ -1,26 +1,30 @@
 //! # Fact::Match::Extract: the key, its line and its object properties
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The text half of one call match: the string literal at an argument index
-//! (`Arg_String`), the key and source start of `index` or `index.property`
-//! (`Key_Of`, including the `Const`/`Text` value forms), the object-literal
-//! properties `(name, text)` (`Props_Of`), and the 1-based line of a byte
-//! offset (`Line_Of`).
+//! - `Line_Of(&str, <Start>) -> u32`: the 1-based line of a byte offset,
+//!   clamped to the text length.
+//! - `Arg_String(&CallExpression, <Index>) -> Option<String>`: the string
+//!   literal at one argument index.
+//! - `Props_Of(&str, &CallExpression, <Index>) -> Vec<(String, String)>`: the
+//!   object-literal properties at one argument as `(name, text)`, using the
+//!   string value or the expression source text.
+//! - `Key_Of(&str, &CallExpression, <Arg>, <Value>, &BBTreeMap) -> Option<(String, u32)>`:
+//!   the key and its source start for an index or `index.property` argument,
+//!   with the `Const` and `Text` value forms.
+//! - Refuses a missing argument or unresolvable key with `None` (mechanism:
+//!   `Option`/`match`), and skips a property without a static identifier key
+//!   (mechanism: `continue`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! One matcher serves every declared `FactKind`; what differs between kinds is
-//! where the key sits and how its value is spelled. Keeping the extraction
-//! beside the matcher, in its own module, means a new `Arg`/`Value` form is
-//! one arm here rather than another visitor.
+//! - Only static identifier property keys are recognised; computed keys are
+//!   skipped.
+//! - No general constant evaluation: keys resolve only from string literals,
+//!   the supplied `Consts` table and, in the `Text` form, raw source text.
 //!
-//! ## What it refuses
-//!
-//! - A missing or non-string argument: `None`, never a guess.
-//! - An offset past the source: clamped to the text length (`Line_Of`), never a
-//!   panic.
-//! - A property without a static identifier key: skipped.
+//! Because: one matcher serves every declared `FactKind`, so the differing key
+//! spellings live here as arms rather than as more visitors.
 
 use oxc_ast::ast::{
 	Argument,
@@ -49,9 +53,11 @@ pub fn Arg_String(Call:&CallExpression<'_>, Index:usize) -> Option<String> {
 	}
 }
 
-/// The key and its source start for one call argument. `Arg` is either an
-/// index (`0`) or `index.property` (`0.extensionPoint`): the string literal of
-/// that object property, at the property's span.
+/// The object-literal properties of one call argument as `(name, text)`.
+///
+/// A string literal value is used as its string text; any other value uses the
+/// trimmed source text of its span. Non-object arguments and non-static keys
+/// are skipped.
 pub fn Props_Of(
 	Text:&str,
 

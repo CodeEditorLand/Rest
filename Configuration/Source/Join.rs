@@ -1,34 +1,23 @@
 //! # Join: two path parts as one path
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Join!(A, B)` answers the path `A` names, with `B` beneath it, as text.
+//! - `Join!(<Base>, <Below>) -> String`: joins `<Below>` onto `<Base>` with
+//!   `Path::join` and renders the result with `to_string_lossy`.
+//! - `MUST` accept a literal, `String` or `&Path` for either part (mechanism:
+//!   `AsRef<Path>`).
+//! - Refuses a third part: the macro pattern accepts exactly two parts
+//!   (mechanism: macro match).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Nineteen places composed a path by writing `format!("{}/{}", A, B)`. That is
-//! string concatenation wearing a path's clothes: it cannot know that `A`
-//! already ends with a separator, so `format!("{}/{}", "a/", "b")` is `a//b`,
-//! and it cannot know that `B` is absolute, so it silently produces a path that
-//! means something else. `Path::join` knows both.
+//! - The result is lossy: a non-UTF-8 path is replaced by `to_string_lossy`; a
+//!   caller with bytes it must not lose passes a `Path` elsewhere.
+//! - Does not consult `MAIN_SEPARATOR`; the result is whatever `Path` produces.
+//! - Does not accept a longer chain; that composition deserves its own address.
 //!
-//! The composition is also a fact with more than one reader - the compile
-//! output, the dependency scan, the asset carry, the strip root and the bundle
-//! directory all name `Target` + `Out` - and nineteen copies of one rule is
-//! nineteen chances to spell it differently.
-//!
-//! ## What it refuses
-//!
-//! - A separator guess: `MAIN_SEPARATOR` is never consulted here. The parts are
-//!   joined as paths and rendered back to text, so the result is whatever
-//!   `Path` produces, not a slash glued between two strings.
-//! - A silent lossy path: `to_string_lossy` replaces an unpaired surrogate, and
-//!   every part in this crate is a literal or a path that was already text, so
-//!   the replacement cannot fire. A caller with bytes it must not lose passes a
-//!   `Path` and stays out of this macro.
-//! - A third part: two is the whole shape of every site. A longer chain is a
-//!   composition with its own meaning and deserves its own address, not a
-//!   variadic macro that hides it.
+//! Because: `format!("{}/{}", A, B)` cannot know that `A` ends with a
+//! separator or that `B` is absolute, while `Path::join` knows both.
 
 /// Two path parts as one path, as text.
 #[macro_export]

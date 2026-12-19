@@ -1,40 +1,38 @@
 //! # Inline::Runtime: the OXC runtime helpers, inlined where they are imported
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The four modules OXC emits runtime imports for - `decorate`,
-//! `decorateParam`, `decorateMetadata`, `usingCtx` - carried as compiled
-//! JavaScript and substituted for the import that names them.
+//! - `Fn(<Code>) -> String`: replaces every import of one of the four OXC
+//!   runtime helpers (`decorate`, `decorateParam`, `decorateMetadata`,
+//!   `usingCtx`) with that helper's definition under the imported local name.
+//! - `MUST` leave an import of anything else exactly as emitted (mechanism:
+//!   `Imported` returns `None`).
+//! - `MUST` rename the helper definition to the local name the emitter chose
+//!   (mechanism: `Canonical` prefix match in `Definition`).
+//! - `MUST` cut the trailing `export { ... }` from the compiled helper so two
+//!   inlined helpers do not declare `default` twice (mechanism: `find("\nexport
+//!   {")`).
+//! - Refuses a partial substitution: only the exact helper module specifier is
+//!   matched (mechanism: `contains` on the quoted
+//!   `@oxc-project/runtime/helpers/...` path).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! OXC compiles legacy decorators by calling helper functions and importing
-//! them from `@oxc-project/runtime`; its inline mode is `unreachable!` in every
-//! available version, and that package exists in no `node_modules` here. So a
-//! quarter of the emitted tree imported a module nobody provides.
-//!
-//! Inlining is what `tsc` does, and it removes the whole dependency: no helper
-//! directory in the output, no specifier to rewrite, no relative depth to
-//! compute, and nothing for a consumer to resolve.
-//!
-//! The call convention is not guessed - it is read off the emitter's own
-//! output:
-//!
-//! ```js
-//! Service = _decorate([sealed, _decorateParam(0, Inject())], Service);
-//! ```
-//!
-//! ## What it refuses
-//!
-//! - A partial substitution: an import of a helper is replaced by that helper's
-//!   definition, and an import of anything else is left exactly as emitted.
-//! - A source that is not JavaScript: the definitions are compiled at build
-//!   time from the typed sources beside this module, so no annotation can reach
-//!   a runtime.
+//! - Does not parse JavaScript: it matches single-line default imports by text,
+//!   so a multi-line or aliased import is left as emitted.
+//! - Assumes the input is JavaScript; annotations cannot reach the runtime
+//!   because the helper definitions are compiled at build time from the typed
+//!   sources beside this module.
+//! - Does not preserve a missing trailing newline: every input line is emitted
+//!   with a newline.
 //!
 //! Implementation detail: `Emitted`, `Imported`, `Definition`, `Names` and
 //! `Sources` are read only by `Fn`, so they are private here rather than at
 //! their own addresses - one operation over one table of four names.
+//!
+//! Because: OXC's inline mode is `unreachable!` in every available version and
+//! `@oxc-project/runtime` exists in no `node_modules` here; inlining removes
+//! the dependency and matches what `tsc` does.
 
 /// The helpers the emitter can import.
 const Names:[&str; 4] =

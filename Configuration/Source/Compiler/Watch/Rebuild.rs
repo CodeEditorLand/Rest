@@ -1,34 +1,33 @@
 //! # Compiler::Watch::Rebuild: what a rebuild must do
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The seam the watch loop is generic over: one method that rebuilds one
-//! changed file and says what happened.
+//! - `Trait: Sync`: the seam the watch loop is generic over.
+//! - `Fn(&self, Options) -> impl Future<Output = Result<(), Failure::Enum>> + Send`:
+//!   rebuilds one changed file and says what happened.
+//! - `MUST NOT` block the runtime: the method returns a `Send` future the loop
+//!   awaits (mechanism: return type).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The loop's only external dependency is the build itself. Naming it as a
-//! trait lets a probe hand the loop a scripted outcome - a compile error, a
-//! build that cannot run - so the loop's handling of each is measured without a
-//! compiler, a source tree or a real watcher.
+//! - The trait fixes no timeout, cancellation or concurrency limit on a
+//!   rebuild.
 //!
-//! ## What it refuses
-//!
-//! - A blocking build: the method returns a `Send` future, so the loop awaits
-//!   it rather than blocking the runtime.
+//! Because: naming the build as a trait lets a probe hand the loop a scripted
+//! outcome - a compile error, a build that cannot run - without a compiler, a
+//! source tree or a real watcher.
 
 use crate::{Compiler::Run::Failure, Configuration};
 
 /// One rebuild of one changed file.
 ///
-/// ## Why it exists
-///
-/// The loop's only external dependency is the build itself. Naming it as a
-/// trait lets a probe hand the loop a scripted outcome - a compile error, a
-/// build that cannot run - so the loop's handling of each is measured without
-/// a compiler, a source tree or a real watcher.
+/// Implementations return a `Send` future so the watch loop can await a
+/// rebuild without blocking the runtime.
 pub trait Trait: Sync {
 	/// Rebuild one changed file and say what happened.
+	///
+	/// Returns `Ok(())` on a successful rebuild and a `Failure::Enum` for a
+	/// compile diagnostic or a pipeline that cannot run.
 	fn Fn(
 		&self,
 

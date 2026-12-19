@@ -1,39 +1,35 @@
 //! # Extension: derive the extension manifest from the trees
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One document describing every extension the product can see: its id, its
-//! directory, and its manifest with NLS placeholders resolved.
+//! - `Fn(&Layout::Struct) -> Result<()>`: scans the built-in extension root
+//!   and the user roots (`~/.land`, `~/.fiddee`, `~/.vscode`), resolves
+//!   `package.nls.json` placeholders, keeps the first extension for each id,
+//!   and writes `<Target>/extensions.manifest.json` with a printed count.
+//! - `Roots(&Path, <Entry>) -> Option<(PathBuf, PathBuf)>`: maps an `out/...`
+//!   or `<Prefix>/out/...` entry to its `src/` and `out/` roots; any other
+//!   entry (such as a `dist/` bundle) answers `None`.
+//! - `Compile(&Layout::Struct) -> Result<()>`: compiles every built-in
+//!   extension whose manifest declares a per-file `out/` entry from its `src/`
+//!   tree, counting already-built, missing and bundled extensions.
+//! - `MUST` keep the first root's id: a later root cannot displace an id
+//!   already seen (mechanism: `HashSet::insert`).
+//! - Refuses read, JSON or compile failures with an error (mechanism:
+//!   `anyhow::Result`/`?`); an unreadable extension root contributes no
+//!   extensions.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! This derivation used to run in the consumer's build hook (Sky's
-//! `BakeExtensionManifest`, 332 lines of Node), reading four roots with an
-//! async `readFile` per extension, per build. Two things were wrong with that:
+//! - Built-in extensions whose directory is in
+//!   `Artifact::Server::Candidate::Excluded()` are skipped in the manifest.
+//! - A built-in extension's recorded path is `<Extension>/<dir>` relative to
+//!   the app root, not the staging path.
+//! - An extension directory without a readable or parseable `package.json`, or
+//!   without an `id`/`name`, is skipped by `Scan` without a diagnostic.
 //!
-//! - **It read a path nothing produces.** Its first root was
-//!   `<Sky/Target>/Static/Application/extensions`, which the Sky pipeline has
-//!   never created, so it reported "No extensions found" and shipped an empty
-//!   stub while the derived tree held 100 extensions one directory away.
-//! - **It left file handling to Node.** Every manifest is a small JSON read;
-//!   doing them one at a time through the async FS is the slowest available
-//!   way, and the answer is the same on every build.
-//!
-//! Reading them here means one process opens the files once, holds the parsed
-//! documents in memory, resolves the placeholders there, and writes a single
-//! document - and the roots are the ones the build actually made, not a path
-//! supplied by a consumer.
-//!
-//! ## What it refuses
-//!
-//! - A silent empty manifest: the count is printed, so "0 extensions" is
-//!   visible in the build log rather than discovered in a packaged app.
-//! - A second id: the first root that declares an id wins, and later roots
-//!   cannot displace it.
-//!
-//! ## Schema index
-//!
-//! `Extension` declares the operation and its one relation, the manifest list.
+//! Because: the manifest is derived from the roots the build actually produced,
+//! in one process, rather than from a consumer-supplied path read one file at a
+//! time.
 
 use std::{
 	collections::HashSet,
@@ -46,16 +42,21 @@ use serde_json::{Map, Value, json};
 
 use crate::Layout;
 
+/// The built-in extension rows derived from the pinned manifests.
 pub mod Catalog;
 
+/// Placement of the runtime packages the built-ins import.
 pub mod Packages;
 
 /// One extension as the manifest records it.
 struct Found {
+	/// The extension id (`<publisher>.<name>`).
 	ID:String,
 
+	/// The extension directory path.
 	Path:String,
 
+	/// The parsed `package.json` with NLS placeholders resolved.
 	Manifest:Value,
 
 	/// True when the extension came from the built-in tree (the placed
@@ -64,12 +65,16 @@ struct Found {
 }
 
 /// Derive and write the extension manifest for the tree this build produced.
+///
+/// # Errors
+///
+/// Returns an error when the manifest cannot be serialised or written.
 pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 	let mut Roots:Vec<PathBuf> =
 		vec![Path::new(Paths.Target).join(Paths.Extension)];
 
-	// The user's own extension roots, in the order the consumer used: a
-	// built-in id wins over a user-installed one of the same id.
+	// User roots follow the built-in root: a built-in id wins over a
+	// user-installed one of the same id.
 	match std::env::var_os("HOME") {
 		Some(Home) => {
 			for Each in [".land", ".fiddee", ".vscode"] {
@@ -248,7 +253,8 @@ fn Scan(Base:&Path) -> Vec<Found> {
 		.collect()
 }
 
-/// Flatten `package.nls.json` into `key -> message`.
+/// Flatten `package.nls.json` into `key -> message`, accepting a string or a
+/// `{ "message": ... }` entry.
 fn Messages(Source:&Value) -> Map<String, Value> {
 	let mut Out = Map::new();
 
@@ -281,7 +287,7 @@ fn Messages(Source:&Value) -> Map<String, Value> {
 	Out
 }
 
-/// Replace `%key%` placeholders anywhere in the manifest.
+/// Replace `%key%` string values anywhere in the manifest tree.
 fn Resolve(Value:&mut Value, NLS:&Map<String, Value>) {
 	match Value {
 		Value::String(Each) => {
@@ -352,22 +358,19 @@ pub fn Roots(Directory:&Path, Entry:&str) -> Option<(PathBuf, PathBuf)> {
 /// Compile every built-in extension whose manifest declares a per-file `out/`
 /// entry point, from its own `src/` tree.
 ///
-/// ## What this is
-///
 /// A built-in extension declares a node `main` either under `out/`
 /// (`./out/main`, `./out/extension`) or under a nested client tree
 /// (`./client/out/node/htmlClientMain`). The source root is the directory
 /// before `out/` with `src` in place of `out`: `out/` reads `src/`,
 /// `client/out/` reads `client/src/`. Each root compiles with the same compiler
-/// the editor tree uses; a `dist/` entry is a bundle and is counted, not
-/// guessed at.
+/// the editor tree uses; an entry outside `out/` (a `dist/` bundle) is counted,
+/// not guessed at. An entry that already exists is counted without
+/// recompiling.
 ///
-/// ## Why it exists
+/// # Errors
 ///
-/// Measured on the built tree: twelve built-ins had no entry at all, so the
-/// workbench rendered and those extensions could never activate. The manifest
-/// is derived before this pass, and an entry that already exists is counted
-/// without recompiling.
+/// Returns an error when the extension root cannot be read or the compiler
+/// fails on an extension source tree.
 pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 	let Base = std::path::Path::new(Paths.Target).join(Paths.Extension);
 

@@ -1,23 +1,31 @@
 //! # Fact::Scan: one OXC pass over the upstream source for every fact
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The pass: `File` names the candidates, `Collect` reads, digests and parses
-//! each file once and feeds every collector from the same AST, and `Merge`
-//! folds the per-file results into the outcome. This file owns the order.
+//! - `Fn(<Paths>) -> anyhow::Result<Outcome>`: derives every fact from one walk
+//!   of the upstream source with the default fact kinds.
+//! - `With(<Paths>, <Kinds>) -> anyhow::Result<Outcome>`: the same walk with
+//!   the given declared kinds plus any promoted from the store.
+//! - `Outcome`: every derived record family plus `Matched`, `Scanned` and
+//!   `Skipped` coverage counts.
+//! - `MUST` parse each candidate file once; the enum pre-pass and the per-file
+//!   collectors share the same AST and enum table (mechanism: `Collect::Fn`).
+//! - Refuses a file that does not parse as a guess: it is counted in `Skipped`,
+//!   not scanned (mechanism: `Partial::Struct` flag).
+//! - `MUST` merge per-file results in walk order, so record lists keep the
+//!   order a sequential pass produced (mechanism: ordered `Vec` fold in
+//!   `Merge::Fn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Each fact had its own derivation that walked, read, hashed and parsed all
-//! 8,823 files - three passes of the same work. One pass does the I/O and parse
-//! once; the collectors are AST walks over an already-parsed program.
+//! - Does not exclude test fixtures: `File::Fn` selects every `.ts`/`.tsx` file
+//!   under the source root, tests included.
+//! - Does not validate or repair a parse error; a skipped file contributes no
+//!   records.
 //!
-//! ## What it refuses
-//!
-//! - A file that does not parse: counted as skipped, never guessed at.
-//! - A test fixture: paths under `/test/` are not part of the product surface.
-//! - An order that depends on timing: the per-file results are merged in walk
-//!   order, so the record lists keep the order a sequential pass produced.
+//! Because: each fact once had its own walk, read, hash and parse of the whole
+//! tree; one pass does the I/O and parse once and every collector is an AST
+//! walk over an already-parsed program.
 
 pub mod Collect;
 
@@ -35,40 +43,56 @@ use crate::Layout;
 
 /// Every derived record and the coverage of the pass.
 pub struct Outcome {
+	/// Declared service ids with side and dependents.
 	pub Services:Vec<Store::Service::Type>,
 
+	/// Consumers derived from the service and reference maps.
 	pub Consumers:Vec<Store::Consumer::Type>,
 
+	/// Channel ids declared by services.
 	pub Channels:Vec<Store::Channel::Type>,
 
+	/// Top-level TypeScript declaration schemas.
 	pub Schemas:Vec<Store::Schema::Type>,
 
+	/// Proxy interfaces.
 	pub Proxies:Vec<Store::Proxy::Type>,
 
+	/// Condition expressions (`when` clauses).
 	pub Conditions:Vec<Store::Condition::Type>,
 
+	/// Command ids.
 	pub Commands:Vec<Store::Command::Type>,
 
+	/// Keybinding rows matched by the generic matcher.
 	pub Keybindings:Vec<Store::Keybinding::Type>,
 
+	/// Extension point ids.
 	pub ExtensionPoints:Vec<Store::ExtensionPoint::Type>,
 
+	/// Menu command rows.
 	pub Menus:Vec<Store::Menu::Type>,
 
+	/// Const state enums as families.
 	pub StateFamilies:Vec<Store::StateFamily::Type>,
 
+	/// `onDid*` and `onWill*` event members.
 	pub Events:Vec<Store::Event::Type>,
 
+	/// IPC, extension-API, Tauri and channel surface rows.
 	pub Surfaces:Vec<Store::Surface::Type>,
 
+	/// Mined call motifs with counts and samples.
 	pub Mined:Vec<Store::Mined::Type>,
 
 	/// Hits per `FactKind` id (including promoted kinds): the matcher's
 	/// coverage of the declared patterns.
 	pub Matched:Vec<(String, usize)>,
 
+	/// Files read, parsed and collected.
 	pub Scanned:usize,
 
+	/// Files skipped because the read or parse failed.
 	pub Skipped:usize,
 }
 

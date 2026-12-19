@@ -1,38 +1,31 @@
 //! # Disable: a selected capability, realised as an inert contribution
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A selection names a **subject** - a capability or a contribution - and the
-//! module that currently realises it. `Fn` answers, for one module, whether a
-//! selection owns it and what its body becomes.
+//! - `Subject`: what a selection is about: `Capability(<Id>)` or
+//!   `Contribution(<Id>)`.
+//! - `Selection`: one selected `Subject` and the `Module` that realises it.
+//! - `Marker`: the text every disabled module contains.
+//! - `Body`: the inert module body that replaces a disabled module.
+//! - `Witness() -> Vec<Selection>`: the six historic module paths, kept as a
+//!   differential witness rather than production policy.
+//! - `Fn(&[Selection], <Module>, <Text>) -> Outcome`: disables `<Module>` when
+//!   a selection names it, and answers `NotOwned` otherwise.
+//! - `MUST` match a module on whole path segments, never on the tail of a
+//!   longer name (mechanism: equality or `/{Module}` suffix).
+//! - Refuses a second disable with `AlreadyDisabled` and an unselected module
+//!   with `NotOwned` (mechanism: `Outcome`/`match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The previous shape had the six module paths as this module's own policy and
-//! said "the list is the architecture". It is not: the architecture is the set
-//! of registered contributions and the capabilities they require. The paths are
-//! a physical projection of that, and they drift - one of the six no longer
-//! exists at the pinned upstream revision.
+//! - Whole-module disabling is blunt: a contribution module that also
+//!   registers commands the product uses must be narrowed to a registration
+//!   removal, not selected here.
+//! - `Witness` is a differential witness, not the production selection input.
 //!
-//! The policy therefore moved out. A caller supplies selections derived from
-//! the graph; this module only knows how to turn one selection into an inert
-//! body. It knows nothing about updates, issues, settings sync or the process
-//! explorer.
-//!
-//! `Witness` keeps the six historic paths as a **differential witness**, not as
-//! production policy: behaviour is compared against it until a derived
-//! selection is qualified.
-//!
-//! ## What it refuses
-//!
-//! - A selection whose module locator is not a whole path segment: matching is
-//!   on segments, never on the tail of a longer name.
-//! - A second disable: the marker in the body is the evidence.
-//! - An unselected module: `NotOwned`, so the caller leaves it alone.
-//!
-//! Implementation detail: whole-module disabling is blunt. A contribution
-//! module that also registers commands the product uses must be narrowed to a
-//! registration removal, not selected here.
+//! Because: the architecture is the set of registered contributions and the
+//! capabilities they require, and the module paths are a drifting projection of
+//! it.
 
 /// What a selection is about, in the architecture rather than in the tree.
 #[derive(Debug, Clone, PartialEq, Eq)]

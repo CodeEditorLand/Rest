@@ -1,28 +1,28 @@
 //! # Fact::Scan::Merge: the per-file results folded into one outcome
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Folds the per-file `Partial` list into the pass's `Outcome` in walk order:
-//! concatenates each family, sums the coverage, computes every service's
-//! dependents from the collected references, keys each family
-//! (`Store::Reduce::By_Key`) and aggregates the mined motifs (count, module
-//! count, one sample, claimed flag, sorted by count then motif).
+//! - `Fn(<Parts>, <Kinds>) -> Outcome`: folds per-file results into the pass
+//!   outcome in walk order, concatenates each family, sums coverage, keys each
+//!   family (`Store::Reduce::By_Key`) and aggregates mined motifs.
+//! - `MUST` compute every service's `Dependents` from the collected references
+//!   (mechanism: `Store::Reduce::Referrers`).
+//! - `MUST` mark a mined motif `Claimed` when a declared `FactKind` callee list
+//!   names it (mechanism: comma-split callee match).
+//! - `MUST` sort mined motifs by count descending then motif ascending
+//!   (mechanism: `sort_by`).
+//! - Refuses an order that depends on completion time: `Parts` is folded
+//!   sequentially in walk order (mechanism: ordered fold).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The parallel collect finishes in any order; the record lists must not. The
-//! fold is the one place order is restored and derived values (dependents,
-//! keys, motif counts) are computed.
+//! - Does not drop a rare motif: every motif is kept; the review frontier ranks
+//!   by declaration shape, not here.
+//! - Does not deduplicate `Parts`; the caller supplies them in walk order.
 //!
-//! ## What it refuses
-//!
-//! - A record list ordered by completion time: `Parts` arrives in walk order
-//!   and is folded sequentially.
-//! - A motif dropped for being rare: every motif is kept - the store is the
-//!   catalogue of the whole source, not a top-200 sample; the review frontier
-//!   ranks by declaration shape.
-//! - A claimed motif unclaimed by the pass: a motif named by a declared
-//!   `FactKind`'s callee list is marked `Claimed`.
+//! Because: the parallel collect finishes in any order; the fold is the one
+//! place order is restored and derived values (dependents, keys, motif counts)
+//! are computed.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 

@@ -1,36 +1,31 @@
 //! # Fact::Services: the service identifiers VSCode declares, read from its source
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every `createDecorator<T>('id')` binding in the pinned upstream source: the
-//! id the instantiation service resolves by, the symbol that declares it, the
-//! module, the line and the file digest - plus the two model fields that make
-//! it more than a parse result: the side the module belongs to and how many
-//! modules reference the symbol.
+//! - `From(<Text>, <Program>) -> (Vec<Store::Service::Type>,
+//!   BBTreeSet<String>)`: every `createDecorator<T>('id')` binding with id,
+//!   symbol, type, line and resolution evidence, plus the referenced identifier
+//!   names.
+//! - `Side_Of(<Module>) -> String`: `browser` for `/browser/`, `node` for
+//!   `/node/`, `both` for `/common/`, else `unknown`.
+//! - `MUST` take service rows from the generic `Fact::Match` walk filtered to
+//!   `ID == "Services"` (mechanism: `Kinds::Defaults` + filter).
+//! - Refuses a `createDecorator` call whose first argument is not a string
+//!   literal as a service id (mechanism: `Fact::Match` key extraction).
+//! - Refuses a module path outside the three directory conventions as a guessed
+//!   side: it returns `unknown` (mechanism: `match`/else).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Mountain and Maintain need VSCode's service ids as data. Hand-written lists
-//! are a second declaration of something the source already states, and a text
-//! scan cannot tell a real declaration from a comment or a string. OXC answers
-//! from the AST, and the answer goes into redb - not into a JSON file that is
-//! one `rm` away from gone.
+//! - Does not filter test fixtures: a `createDecorator('A')` in a test file is
+//!   collected like any other.
+//! - Leaves `Module`, `Side` and `SourceSha256` empty or `None` for the scan to
+//!   fill; `Dependents` starts at 0.
+//! - `Side_Of` is a directory convention, not a proof of runtime side.
 //!
-//! The record carries evidence (module, line, file digest) and model (side,
-//! dependents) together; `Scanned` and `Skipped` are the coverage of the
-//! derivation, so a reader knows how much of the tree the claim rests on.
-//!
-//! ## What it refuses
-//!
-//! - A file that does not parse: counted as skipped, never guessed at.
-//! - A test fixture: `createDecorator('A')` in a test is not part of the
-//!   product's service surface.
-//! - A `createDecorator` call whose first argument is not a string literal: not
-//!   a declared service id.
-//!
-//! The pattern is the `Services` row in `Fact::Kinds::Defaults()`; the generic
-//! `Fact::Match` matcher does the walk, this module maps its hits and collects
-//! the referenced identifier names (the dependents measure).
+//! Because: hand-written service lists duplicate what the source states, and a
+//! text scan cannot tell a declaration from a comment or string; OXC answers
+//! from the AST.
 
 use bbtree::unsync::BBTreeSet;
 use oxc_ast::ast::IdentifierReference;
@@ -109,10 +104,12 @@ pub(crate) fn Side_Of(Module:&str) -> String {
 
 /// Collects the referenced identifier names in one walk.
 struct Names_Collector {
+	/// The referenced identifier names seen so far.
 	Names:BBTreeSet<String>,
 }
 
 impl<'a> Visit<'a> for Names_Collector {
+	/// Record every identifier reference name in the program.
 	fn visit_identifier_reference(&mut self, It:&IdentifierReference<'a>) {
 		self.Names.insert(It.name.to_string());
 

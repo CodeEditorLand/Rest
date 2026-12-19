@@ -1,21 +1,22 @@
 //! # Exclude::Family: the declared exclusion families, as data
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Fifteen families, each a name, a matcher kind and the patterns that family
-//! declares, transcribed from Output's `ESBuild/Exclude/*.ts`.
+//! - `Fn() -> Vec<Exclusion>`: the fifteen declared exclusion families
+//!   (`Electron`, `Node`, `NLS`, `Potential`, `Server`, `Standalone`,
+//!   `Telemetry`, `Test`, `Workbench`, `BuiltIn`, `WebWorker`, `Bootstrap`,
+//!   `Types`, `ChromiumIPC`, `Network`), each with its matcher `Kind` and
+//!   `Patterns`, transcribed from Output's `ESBuild/Exclude/*.ts`.
+//! - `MUST` keep the family list as the single source: `Exclude::Path` and
+//!   `Exclude::Content` read only this list (mechanism: `Family::Fn`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The patterns are the decision; the walk was only how it was applied. Keeping
-//! them as data in their own module lets a product select a closure instead of
-//! a filename test, and lets the matcher in `Exclude` stay free of the list it
-//! matches against.
+//! - This module only supplies data; it does not match paths or content.
+//! - The `BuiltIn` set is a product choice, not a mechanical rule.
 //!
-//! ## What it refuses
-//!
-//! - A family without a kind or patterns: `Exclusion` requires both.
-//! - A second list: `Exclude::Path` and `Exclude::Content` read this one.
+//! Because: the patterns are the decision; keeping them as data lets a product
+//! select a closure and keeps the matcher free of the list it matches against.
 
 use super::{Exclusion, Kind};
 
@@ -301,11 +302,6 @@ pub fn Fn() -> Vec<Exclusion> {
 		// works on tree paths; the decision they encode is functional, and
 		// once a feature registry exists each line becomes a feature id whose
 		// files are computed instead of listed.
-		//
-		// `copilot` and `vscode-colorize-perf-tests` were dropped by the
-		// placement's own list but never named here - the two declarations
-		// disagreed, which is what prompted the port. Whoever owns the product
-		// should confirm this set rather than inherit it.
 		Exclusion {
 			Identity:"BuiltIn",
 

@@ -1,24 +1,22 @@
 //! # Configuration::Parse: the parser options
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! What the parser is told before it reads a file: the target, whether JSX
-//! and decorators are accepted, and whether the file is TypeScript.
+//! - `Struct`: what the parser is told before it reads a file: `Target`, `JSX`,
+//!   `Decorators` and `TypeScript`.
+//! - `Struct::Fn(&Compiler::Struct) -> Self`: copies `Target` and `JSX` (from
+//!   `Compiler::Struct::JSX`) from the compiler options and sets `Decorators`
+//!   and `TypeScript` true.
+//! - `MUST` derive the options from the compiler options, never assemble them
+//!   by hand (mechanism: `Struct::Fn`).
+//! - Refuses an inferred language: the file extension decides the `SourceType`;
+//!   these flags only say what the grammar accepts (mechanism:
+//!   `Classify::SourceType`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The parser is one call in `Compiler::Parse::Fn`; its options are derived
-//! here from the compiler options, so a caller never assembles them by
-//! hand and a new option is one field plus one line.
-//!
-//! ## What it refuses
-//!
-//! - A per-file option: the options are one value per compiler, not one per
-//!   file.
-//! - A default target: `Fn` copies the compiler's target, and `Default` states
-//!   the fallback once.
-//! - An inferred language: the extension decides the `SourceType`; these flags
-//!   only say what the grammar accepts.
+//! - `JSX` is always `false` because `Compiler::Struct::JSX` returns false.
+//! - The options are one value per compiler, not one per file.
 
 use crate::Configuration::Compiler;
 

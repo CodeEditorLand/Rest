@@ -1,27 +1,30 @@
 //! # Land: compile Land's own Element TypeScript with this compiler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `land` verb: one walk over Land's own `Element/` tree, compiled by
-//! Rest with the same options and the same `SourceMaps` gate as the tree Rest
-//! compiles for the other Elements.
+//! - `Fn() -> anyhow::Result<()>`: walks Land's own `Element/` tree, compiles
+//!   it into `Element/Rest/Target/Land` with `Configuration::Profile` options
+//!   and applies the store's `Freeze` defines to the emitted JavaScript.
+//! - `MUST` use `Layout::Land` for the paths and `Flag!("SourceMaps")` for the
+//!   source-map gate (mechanism: single call each).
+//! - `MUST` exclude `node_modules`, `/Target/`, `/Dependency/`,
+//!   `/Documentation/` and `/Test/` fragments from the walk (mechanism:
+//!   `Exclude` list).
+//! - Refuses a failed compile as success: `Compiler::Run::Fn` returns an error
+//!   when any file fails (mechanism: `Result` + `?`).
+//! - `MUST` report refused define folds by module and reason and print the
+//!   folded module count (mechanism: `Apply::Defines` outcome loop).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The compiler that compiles the pinned editor never compiles the editor's
-//! own source: Land's TypeScript Elements (Sky, Wind, Cocoon, Worker)
-//! are built by their own toolchains. `Rest land` is the self-consumption
-//! probe - the same parse, transform and codegen over Land's own files, into
-//! `Element/Rest/Target/Land`, with the same switch for source maps - so a
-//! defect in Rest shows up on the code that owns Rest, not only downstream.
+//! - Does not report a per-file failure beyond `Compiler::Run`'s error; the
+//!   verb returns the error rather than continuing.
+//! - Does not replace the other Elements' own toolchains; it is the
+//!   self-consumption probe.
 //!
-//! ## What it refuses
-//!
-//! - A partial walk reported as a whole: files that fail are counted and
-//!   reported by `Compiler::Run`, never skipped silently.
-//! - A second layout: the paths come from `Layout::Land`, one value.
-//! - A second profile: the options come from `Configuration::Profile`, the same
-//!   owner `Server` reads.
+//! Because: the compiler that compiles the pinned editor never compiles the
+//! editor's own source; running the same parse, transform and codegen over
+//! Land's own files exposes a Rest defect on the code that owns Rest.
 
 use crate::{Compiler, Configuration, Layout};
 

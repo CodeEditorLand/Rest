@@ -1,23 +1,25 @@
 //! # Fact::Events: the `onDid*` members of the upstream source
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every `onDid*` or `onWill*` property or method declared on an interface or
-//! class in the pinned upstream source: the owning service (interface/class
-//! name), the event name, its signature text, the module (repo-relative path)
-//! and the line.
+//! - `From(<Text>, &Program) -> Vec<Store::Event::Type>`: every `onDid*` or
+//!   `onWill*` property or method declared on a named interface or class, with
+//!   the owning `Service`, `Name`, `Signature` slice and `Line`.
+//! - `MUST` record the member's line from its name position and its signature
+//!   from the member's full span (mechanism: `Key_Name`/`Slice`).
+//! - Refuses a member whose name starts with neither `onDid` nor `onWill`, and
+//!   a member outside a named interface or class, by emitting no row (mechanism:
+//!   `Push` guard).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `onDid*` events are the state-change surface a machine transition listens
-//! to. Deriving them from source lets `Every_State_Event_Is_Modelled` compare
-//! the `Event` table against the source.
+//! - `Module` is left empty; only `Line`, `Name`, `Service` and `Signature`
+//!   are filled.
+//! - Parse failures are the caller's (`Fact::Scan`) responsibility.
 //!
-//! ## What it refuses
-//!
-//! - A member that does not start with `onDid`: not an event.
-//! - A file that does not parse: counted as skipped by the Scan, never guessed
-//!   at.
+//! Because: `onDid*` events are the state-change surface a machine transition
+//! listens to, so deriving them from source lets the `Event` table be compared
+//! against it.
 
 use oxc_ast::ast::{
 	Class,
@@ -45,15 +47,20 @@ pub(crate) fn From<'a>(
 	Collector.Out
 }
 
+/// Collects event members from one parsed program.
 struct Collector<'a> {
+	/// The full source text.
 	Text:&'a str,
 
+	/// The events collected so far.
 	Out:Vec<Store::Event::Type>,
 
+	/// The interface or class whose members are being visited.
 	Service:String,
 }
 
 impl<'a> Collector<'a> {
+	/// The source slice for a span, clamped to the text length.
 	fn Slice(&self, Start:u32, End:u32) -> &'a str {
 		let From = (Start as usize).min(self.Text.len());
 
@@ -62,12 +69,14 @@ impl<'a> Collector<'a> {
 		&self.Text[From..To]
 	}
 
+	/// The 1-based line of a byte offset, clamped to the text length.
 	fn Line(&self, Offset:u32) -> u32 {
 		let At = (Offset as usize).min(self.Text.len());
 
 		self.Text[..At].bytes().filter(|Each| *Each == b'\n').count() as u32 + 1
 	}
 
+	/// Record one event row when the name is an event and a service is open.
 	fn Push(&mut self, Name:&str, At:Span, Name_At:u32) {
 		if !(Name.starts_with("onDid") || Name.starts_with("onWill"))
 			|| self.Service.is_empty()
@@ -76,6 +85,8 @@ impl<'a> Collector<'a> {
 		}
 
 		self.Out.push(Store::Event::Type {
+			// The member's own line: a decorator on the line above belongs to
+			// the member's span, not to its declaration line.
 			Line:self.Line(Name_At),
 
 			Module:String::new(),
@@ -84,12 +95,11 @@ impl<'a> Collector<'a> {
 
 			Service:self.Service.clone(),
 
-			// The member's own line: a decorator on the line above belongs
-			// to the member's span, not to its declaration line.
 			Signature:self.Slice(At.start, At.end).to_string(),
 		});
 	}
 
+	/// The member name and its start offset when the key is static.
 	fn Key_Name(Key:&PropertyKey) -> Option<(String, u32)> {
 		match Key {
 			PropertyKey::StaticIdentifier(One) => {

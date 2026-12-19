@@ -1,27 +1,28 @@
 //! # Fact::Enums: the string-valued enum members the source declares
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `From(Program) -> Vec<(String, String)>`: every `TSEnumDeclaration` member
-//! whose initializer is a string literal, as `(Enum.Member, value)` pairs
-//! (`AgentHostIpcChannels.Logger` -> `logger`). Numeric and computed members
-//! are skipped.
+//! - `From(&Program) -> Vec<(String, String)>`: every `TSEnumDeclaration`
+//!   member whose initializer is a string literal, as `(Enum.Member, value)`
+//!   pairs in declaration order; numeric and computed members are skipped.
+//! - `Scan(&[(PathBuf, String)]) -> BBTreeMap<String, String>`: builds the
+//!   cross-file enum table over candidate files, parsing only files whose text
+//!   mentions `enum ` and merging pairs with a later file winning on the same
+//!   key.
+//! - Refuses a member whose initializer is not a string literal, or whose name
+//!   is neither an identifier nor a string literal, by skipping it (mechanism:
+//!   `match`/`continue`).
+//! - Refuses an unreadable or unparseable file in `Scan` by contributing
+//!   nothing (mechanism: `let Ok`/diagnostics check).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Channel ids and other keys are often written as enum members
-//! (`registerChannel(AgentHostIpcChannels.Logger, ...)`), not string literals.
-//! The per-file matcher cannot resolve a cross-file enum on its own; this
-//! collector builds the enum table (`Scan`, a pre-pass over the candidate
-//! files that parses only files mentioning `enum `) and the scan hands it to
-//! the matcher (`Match::From_With`) so references resolve.
+//! - `Scan` reads the candidate paths itself and ignores the second tuple
+//!   element.
+//! - Only string literal initializers are collected; no constant evaluation.
 //!
-//! ## What it refuses
-//!
-//! - A member whose initializer is not a string literal: skipped, never
-//!   guessed.
-//! - A member name that is neither an identifier nor a string literal (computed
-//!   member): skipped.
+//! Because: channel ids and other keys are often written as enum members, and
+//! the per-file matcher cannot resolve a cross-file enum on its own.
 
 use oxc_ast::ast::{Expression, Program, TSEnumDeclaration, TSEnumMemberName};
 use oxc_ast_visit::Visit;

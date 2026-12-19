@@ -1,30 +1,28 @@
 //! # Flavor: which build this run is producing
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The closed set of products Rest can build, the spelling each is declared
-//! with, and the two questions a caller asks of one: what is it called, and
-//! does it serve the tree itself.
+//! - `Enum`: the closed set of products Rest can build (`Server`, `Static`,
+//!   `ExtensionHost`, `ExtensionHostWorker`, `Desktop`, `IPC`).
+//! - `Parse(<Value>) -> Enum`: maps the declared spellings and the aliases
+//!   `Web`, `Extension`, `Worker` and `Electron`; empty `<Value>` means
+//!   `Server`.
+//! - `As_str(&self) -> &'static str`: the declared spelling of the flavour.
+//! - `Entries(&self) -> Option<&'static [&'static str]>`: the compiled entry
+//!   modules, or `None` for `IPC`.
+//! - `Serves(&self) -> bool`: true only for `Server`.
+//! - Refuses an unknown spelling by printing `refused` and ending the process
+//!   with status 1 (mechanism: `match` + `process::exit`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The set existed as text. `Server::Product` returned `&'static str` and two
-//! call sites compared it against the literal `"Server"`, so a flavour that
-//! also serves would have needed every comparison found and edited, and a typo
-//! in one of them would compare unequal forever without failing anything. A
-//! closed set carried as a string is a set with no membership rule.
+//! - Does not implement `IPC`: its entry set is `None`.
+//! - `Desktop` is a legacy Electron workbench kept for measurement, not a
+//!   current product.
+//! - `Parse` has no `Result`; a bad spelling terminates the run.
 //!
-//! ## What it refuses
-//!
-//! - A default: an unknown spelling is reported and the run ends. Defaulting
-//!   would let `Product=Staitc` build a server tree and report success, which
-//!   is a wrong tree that looks like a right one.
-//! - An undeclared flavour: the set is the six this deriver names. `IPC` is
-//!   declared and not yet implemented, and `Desktop` is the retired Electron
-//!   workbench kept for legacy measurement, which is why both are named here
-//!   rather than left to be discovered.
-//! - An empty spelling as a flavour: `Product=""` is unset, and unset means the
-//!   default product, not a flavour called nothing.
+//! Because: a closed set carried as a string has no membership rule; a typo
+//! would compare unequal forever without failing anything.
 
 /// The product one run builds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -50,6 +48,9 @@ pub enum Enum {
 
 impl Enum {
 	/// Read a flavour from its declared spelling.
+	///
+	/// An unknown spelling prints a refusal and exits the process with status
+	/// 1.
 	pub fn Parse(Value:&str) -> Self {
 		match Value {
 			"Static" | "Web" => Enum::Static,

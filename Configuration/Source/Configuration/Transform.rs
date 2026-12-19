@@ -1,25 +1,27 @@
 //! # Configuration::Transform: the transformer options
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! What the OXC transformer is told: the target, the module format, whether
-//! decorator metadata is emitted, the decorator form, the class-field form,
-//! JSX and minification.
+//! - `Struct`: the OXC transformer options: `Target`, `ModuleFormat`,
+//!   `EmitDecoratorsMetadata`, `ExperimentalDecorators`,
+//!   `UseDefineForClassFields`, `JSX` and `Minify`.
+//! - `Struct::default() -> Self`: `Target` is `esnext`, `ModuleFormat` is
+//!   `None`, `ExperimentalDecorators` is `true`, and the remaining fields are
+//!   `false`.
+//! - `Struct::Fn(&Compiler::Struct) -> Self`: derives every transformer option
+//!   from the compiler options; `JSX` comes from `Compiler::Struct::JSX()`.
+//! - `MUST` keep the class-field form as the compiler's value: `Struct::Fn`
+//!   copies `UseDefineForClassFields` verbatim (mechanism: field copy).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The transformer reads the target and the class-field form, and both are
-//! also compiler options. Deriving them here means the one place that
-//! knows the mapping is beside the struct, and `Compile` only overrides the
-//! class-field form when the caller asked for the other one.
+//! - `JSX` is copied from `Compiler::Struct::JSX()`, which always answers
+//!   `false`; JSX detection is not implemented here.
+//! - `Target` is a free string and is not validated here;
+//!   `EnvironmentOptions::from_target` decides whether it resolves.
 //!
-//! ## What it refuses
-//!
-//! - A second default: every field is copied from the compiler options.
-//! - An unknown target: `EnvironmentOptions::from_target` decides whether the
-//!   target resolves, and the transformer reports one it cannot.
-//! - A hidden override: the class-field form is overridden in
-//!   `Compiler::Struct::Compile`, visibly, per call.
+//! Because: deriving the stage options beside the struct keeps one place that
+//! knows the mapping from compiler options to transformer options.
 
 use crate::Configuration::Compiler;
 
@@ -64,8 +66,6 @@ impl Default for Struct {
 
 			ExperimentalDecorators:true,
 
-			// Matches the compiler default: TypeScript emits no decorator
-			// metadata unless asked, and VS Code does not ask.
 			JSX:false,
 
 			Minify:false,
@@ -89,13 +89,8 @@ impl Struct {
 
 			JSX:Config.JSX(),
 
-			// Carried from the compiler options: VS Code's pinned tsconfig
-			// enables `experimentalDecorators`; without it a parameter
-			// decorator reaches the output verbatim.
 			Minify:Config.Minify,
 
-			// Carried from the compiler options: VS Code compatibility is the
-			// assignment form (`useDefineForClassFields: false`).
 			ModuleFormat:Config.ModuleFormat,
 
 			Target:Config.Target.clone(),

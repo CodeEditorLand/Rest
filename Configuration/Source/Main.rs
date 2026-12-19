@@ -1,21 +1,22 @@
 //! # Rest: the binary entry point
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The only executable target. It brings up the shared telemetry pipe and
-//! hands the process to `CLI::Dispatch`, which is the one dispatcher.
+//! - `main() -> ()`: registers Rest's reducer ids, brings up the shared
+//!   telemetry pipe for `Tier::Enum::Rest`, and hands the process to
+//!   `CLI::Dispatch::Fn`.
+//! - `MUST` print a dispatch error to standard error and exit with status 1
+//!   (mechanism: `match` + `process::exit`).
+//! - `MUST` exit zero when dispatch succeeds (mechanism: `Ok(())` arm).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The binary holds no table of its own: parsing and dispatch live beside
-//! the verbs they name, so this file cannot drift from the command surface.
+//! - Holds no command table of its own; parsing and dispatch live in
+//!   `CLI::Dispatch`.
+//! - Telemetry initialization is owned by `Common::Telemetry::Initialize`.
 //!
-//! ## What it refuses
-//!
-//! - A second dispatcher: every verb is matched in `CLI::Dispatch::Fn`.
-//! - A silent failure: an error is printed to standard error and the process
-//!   exits non-zero.
-//! - A swallowed exit code: the dispatch result decides the status.
+//! Because: the binary cannot drift from the command surface if every verb is
+//! matched beside the module that names it.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -38,6 +39,8 @@
 
 use Rest::CLI;
 
+/// Bring up telemetry, register reducer ids and dispatch the CLI; exit 1 on
+/// error.
 #[tokio::main]
 async fn main() {
 	// Bind Rest's own reducer ids so `Store::Reducer::Run` can dispatch them.

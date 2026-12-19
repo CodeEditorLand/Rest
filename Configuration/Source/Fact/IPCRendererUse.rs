@@ -1,24 +1,25 @@
 //! # Fact::IPCRendererUse: `ipcRenderer.invoke/send/on` callers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every `ipcRenderer.invoke/send/sendSync/on(channel, ...)` call in the
-//! pinned upstream source, as `Store::Surface` rows: plane `RendererMain`,
-//! mechanism `ipcRenderer`, key the channel argument (literal, const or
-//! expression text), method the call name, source `module:line`.
+//! - `From(<Text>, &Program, <Relative>, &BBTreeMap) -> Vec<Store::Surface::Type>`:
+//!   every `ipcRenderer.invoke/send/sendSync/on(<Key>, ...)` call as surface
+//!   rows: plane `RendererMain`, mechanism `ipcRenderer`, key `<Key>`, method
+//!   the call name, source `<Relative>:<Line>`.
+//! - `MUST` resolve `<Key>` through the literal, file-local constant or enum
+//!   table forms (`Match::Extract::Key_Of` with value form `Const`).
+//! - Refuses a call whose receiver is not the identifier `ipcRenderer`, a
+//!   method outside `invoke`/`send`/`sendSync`/`on`, and a first argument that
+//!   is not a constant key (mechanism: `match`/`Option`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The renderer's Electron IPC calls are the caller side of the channel
-//! inventory; `registerChannel` only records the handler side. As surface
-//! rows, `Every_GetChannel_Has_A_Provider` can join callers to providers and
-//! the unhandled channels become named holes.
+//! - The row's owner and signature are left empty, and the provider is
+//!   `Unknown`.
+//! - Only a direct `ipcRenderer` identifier receiver is recognised.
 //!
-//! ## What it refuses
-//!
-//! - A call whose receiver is not the identifier `ipcRenderer`: no row.
-//! - A call whose first argument is not a constant key: no row (the generic
-//!   matcher records it as a mined motif instead).
+//! Because: the renderer's Electron IPC calls are the caller side of the
+//! channel inventory; `registerChannel` records only the handler side.
 
 use oxc_ast::ast::{CallExpression, Expression};
 use oxc_ast_visit::{Visit, walk};
@@ -40,13 +41,18 @@ pub fn From(
 	Collector.Out
 }
 
+/// Collects `ipcRenderer` caller surfaces from one program.
 struct Collector<'a> {
+	/// The full source text.
 	Text:&'a str,
 
+	/// The repo-relative module path recorded in each row's source.
 	Relative:&'a str,
 
+	/// The enum table used to resolve enum-member keys.
 	Enums:&'a bbtree::unsync::BBTreeMap<String, String>,
 
+	/// The surfaces collected so far.
 	Out:Vec<Store::Surface::Type>,
 }
 
