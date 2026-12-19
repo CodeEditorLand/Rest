@@ -94,8 +94,7 @@ pub fn Emit(
 	)?);
 
 	// The journal entry for this run: what ran, on which revision, with every
-	// output. Same order and spelling as before the table, so the receipt
-	// digest is unchanged.
+	// output.
 	let Output = format!(
 		"{};Requirement.md={}",
 		Rendered
