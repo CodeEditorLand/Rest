@@ -1,30 +1,32 @@
-//! # File::Read: read a text file, naming it when the read fails
+//! # Read: read a text file, naming it when the read fails
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Read!(Path)` is `std::fs::read_to_string` with the path in the error.
+//! - `Read!(<Path>) -> String`: reads the text file at `<Path>` and returns its
+//!   contents, mapping an `io::Error` to an `anyhow::Error` that names the
+//!   path.
+//! - `MUST` bind `<Path>` once and name the same path in the error (mechanism:
+//!   `let Value = $Path` and `AsRef::<Path>`).
+//! - Refuses a swallowed cause: the `io::Error` is kept in the message
+//!   (mechanism: `map_err`).
+//! - Refuses a caller needing `anyhow::Context` in scope: it builds its own
+//!   error with `::anyhow::anyhow!`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every text read in the crate was `std::fs::read_to_string(Path)?`, and the
-//! `?` threw away the one fact a failing build needs: which file. `anyhow`
-//! carried the `io::Error` - "No such file or directory" - and the caller could
-//! not say which of eight thousand paths produced it.
+//! - Expands to `?`, so the enclosing function must return a compatible
+//!   `Result`.
+//! - Does not create directories or normalise the path.
 //!
-//! A macro rather than a function because the argument is a path expression and
-//! the result is used as an expression in the middle of a pipeline; a function
-//! would add a call layer and a lifetime for no benefit, and the call site
-//! would still spell the path twice.
-//!
-//! ## What it refuses
-//!
-//! - A swallowed cause: the `io::Error` is kept, not replaced.
-//! - A path rebuilt for the message: the path is bound once, so the bytes read
-//!   and the name reported cannot disagree.
-//! - A trait import: it builds its own error, so a call site does not have to
-//!   have `anyhow::Context` in scope to use it.
+//! Because: the `?` on `read_to_string` otherwise loses which of many paths
+//! failed.
 
 /// Read a text file, naming it in the error.
+///
+/// # Errors
+///
+/// Returns an `anyhow::Error` naming `<Path>` and the underlying `io::Error`
+/// when the file cannot be read.
 #[macro_export]
 macro_rules! Read {
 	($Path:expr $(,)?) => {{

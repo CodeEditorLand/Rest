@@ -1,41 +1,37 @@
 //! # Server: compile the VS Code server tree, then place what it runs with
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `server` verb's orchestration: the ambient gates, the staging root,
-//! the compile, and the ordered phases that carry, transform, generate, place
-//! and manifest the tree. Each phase is its own module; this file owns only
-//! the order and the gates.
+//! - `Product() -> crate::Flavor::Enum`: reads the `Product` environment gate
+//!   and parses it as a `Flavor`.
+//! - `Fn() -> anyhow::Result<()>`: recovers/clears staging, compiles the
+//!   dependency `src` tree into `out/`, then runs carry, transform, generate,
+//!   place, manifest and extension phases in order and swaps the staged tree
+//!   into the final target.
+//! - `MUST` refuse a failed compile before any placement (mechanism: `?` on
+//!   `Compiler::Run::Fn`).
+//! - `MUST` write every phase to the staging root and touch the final target
+//!   only at the swap (mechanism: `Layout::Struct { Target: StagingRoot, .. }`
+//!   and `Staging::Swap`).
+//! - Refuses an I/O or phase error as `Err` (mechanism: `anyhow::Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The same facts used to be spread across a shell script, a JSON config and a
-//! set of CLI flags: the input root here, the output root there, the exclusion
-//! list in a quoted argument, the placements in a document parsed back in. A
-//! mutation keeps them together, so the paths a server build requires are
-//! readable in one place, checked by the compiler, and cannot drift from each
-//! other - the layout is a fact about this product, not about the build that
-//! happens to invoke it.
+//! - Reads the `Product`, `ProductFlavor`, `Clean`, `Disable` and `SourceMaps`
+//!   environment flags; a caller cannot supply the layout as a value yet.
+//! - Producer records are written only when `../../Target/Knowledge.redb`
+//!   exists; a failed record prints and does not fail the build.
+//! - Does not roll back a failed phase; the final target is untouched until
+//!   `Staging::Swap`.
 //!
-//! The layout is upstream's `resources/app`: the code lives in `out/`, so
-//! `_VSCODE_FILE_ROOT` is `<root>/out`, and `extensions/`, `product.json` and
-//! `package.json` sit beside it - which is where the server's
-//! `/oss-dev/static/out/` mount and its `../extensions` scan both look.
+//! Implementation detail: `Exclude` is the compile exclusion list used only by
+//! `Fn`.
 //!
-//! ## What it refuses
+//! Cohesive mechanism: `Fn` owns the ordered phase sequence and the `Product`
+//! gate shared with `Product`.
 //!
-//! - A compile that does not fail the run: the placements are not attempted
-//!   when the compile errors.
-//! - A second layout: both trees are named once, in `Layout`, and
-//!   `Artifact::Server` derives its destinations from the same `Target`.
-//! - A phase inlined here: the tree swap, the walk, the dependency scan, the
-//!   asset carry, the stylesheet bundle and the generated artefacts each have
-//!   one owner in a child module.
-//!
-//! ## Schema index
-//!
-//! `Server` declares the operation and its phase children: `Staging`, `File`,
-//! `Dependency`, `Carry`, `Stylesheet`, `Generated`, `Map`.
+//! Because: the layout, gates and phase order are one mutation's facts, not
+//! values spread across a shell script, JSON config and CLI flags.
 
 pub mod Carry;
 
@@ -55,19 +51,25 @@ use crate::{Artifact, Compiler, Configuration, Extension, Layout};
 
 /// The capability this build realises, read from the `Product` gate.
 ///
-/// The set and its refusal live in `Flavor`, so a comparison against a spelling
-/// is no longer how a caller asks what it is building.
+/// The set and its refusal live in `Flavor`; callers compare the enum rather
+/// than a spelling.
 pub fn Product() -> crate::Flavor::Enum {
 	crate::Flavor::Enum::Parse(&R!(std::env::var("Product") |> Default))
 }
 
 /// The fragments the compile skips.
-/// `/test/` rather than `test`: the matcher is a substring of the full path, so
-/// a bare `test` would also swallow `latest/`. The test corpus is half of the
-/// code tree - 100 MB of 210 - and none of it belongs in a served product.
+///
+/// `/test/` rather than `test`: the matcher is a substring of the full path,
+/// so a bare `test` would also swallow `latest/`. The test corpus does not
+/// belong in a served product.
 const Exclude:&[&str] = &["node_modules", ".d.ts", "/test/"];
 
 /// Compile the server, then realise the tree it runs with.
+///
+/// # Errors
+///
+/// Returns an error when staging recovery, the compile, a phase, the tree swap
+/// or the extension compile fails.
 pub async fn Fn() -> anyhow::Result<()> {
 	// `Clean` makes the tree a function of this run. Additive-only builds keep
 	// files the source dropped, and then a placement that stopped happening is
@@ -185,12 +187,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let StripStarted = std::time::Instant::now();
 
-	// The transform family runs here, live: the additive set that used to be
-	// Output's plugin pipeline. Substitutions stay empty until their provider
-	// modules ship in the tree (`Substitute::Contract::Registry` declares the
-	// set and `Witness` checks the upstream shapes), so what runs is the CSS
-	// import strip the workbench needs to mount (594 modules carry
-	// `import "./x.css"`, which a browser refuses as a module script), the
+	// The transform family runs here live: the CSS import strip the workbench
+	// needs to mount (a browser refuses a CSS import as a module script), the
 	// node_modules replacement, the static-block and worker-URL rewrites, the
 	// icons and output-folder rewrites, and the dangling source-map comment
 	// guard. A refused module is left as compiled and reported by name.
@@ -265,8 +263,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let ManifestSpan = ManifestStarted.elapsed();
 
-	// Then their entry points: 8 of 21 are per-file `out/` targets this
-	// compiler produces; the 13 bundled ones are counted, not guessed at.
+	// Then their entry points: per-file `out/` targets this compiler produces;
+	// the bundled ones are counted, not guessed at.
 	let ExtensionStarted = std::time::Instant::now();
 
 	let ExtensionOutcome = Extension::Compile(&Paths).await;

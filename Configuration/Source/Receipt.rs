@@ -1,31 +1,30 @@
 //! # Receipt: what was realised, not that a comment exists
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A receipt binds a subject, the payload that was applied and the bytes that
-//! resulted. `Satisfied` answers whether the text in hand **is** that
-//! realisation, by digest, rather than whether it carries a marker.
+//! - `Fn(Subject: &str, Payload: &str, Output: &str) -> Option<Receipt>`:
+//!   builds a receipt with the subject and the fingerprints of the payload and
+//!   output.
+//! - `Satisfied(Receipt: &Receipt, Text: &str) -> bool`: whether `<Text>`'s
+//!   fingerprint equals the receipt's `Output`.
+//! - `SatisfiedFor(Receipt: &Receipt, Payload: &str, Text: &str) -> bool`:
+//!   whether `<Text>` matches the receipt's `Output` and `<Payload>` matches
+//!   its `Payload` fingerprint.
+//! - `Fingerprint(Value: &str) -> String`: the stable 64-bit FNV-1a fingerprint
+//!   of `<Value>` as 16 lowercase hex digits.
+//! - Refuses an empty or whitespace-only subject, or an empty payload: `Fn`
+//!   returns `None` (mechanism: `match` on `trim().is_empty()`/`is_empty`).
+//! - Refuses a text whose digest differs: `Satisfied` is false, so a stale
+//!   module is re-realised rather than trusted.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Markers are text: a module can carry one because an older payload ran,
-//! because a different product selected the same operation, or because someone
-//! copied the comment. The marker now names its payload, which closes the
-//! second case, but the authority is still the module's own text.
-//!
-//! A receipt makes the question answerable from evidence: is the output digest
-//! of this text the one this operation produced for this payload?
-//!
-//! ## What it refuses
-//!
-//! - A receipt with an empty subject or payload: it identifies nothing.
-//! - A text whose digest differs: `Satisfied` is false, so a stale module is
-//!   re-realised rather than trusted.
+//! - The fingerprint is FNV-1a, a value identity for comparison, not a
+//!   cryptographic digest or a security boundary.
+//! - `Payload` is checked for emptiness without trimming; `Subject` is trimmed.
 //!
 //! Implementation detail: the digest is the same FNV-1a the marker uses, so a
-//! marker and a receipt can never disagree about a payload's identity. A
-//! cryptographic digest belongs here when the store is qualified; this is a
-//! value identity for comparison, not a security boundary.
+//! marker and a receipt can never disagree about a payload's identity.
 
 /// One realisation, as evidence.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -42,8 +41,8 @@ pub struct Receipt {
 
 /// Build a receipt for one realisation.
 ///
-/// `None` when the subject or the payload is empty: a receipt that names
-/// nothing cannot be evidence of anything.
+/// `None` when the subject is empty or whitespace-only, or the payload is
+/// empty: a receipt that names nothing cannot be evidence of anything.
 pub fn Fn(Subject:&str, Payload:&str, Output:&str) -> Option<Receipt> {
 	match Subject.trim().is_empty() || Payload.is_empty() {
 		true => None,

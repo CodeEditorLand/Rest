@@ -1,21 +1,23 @@
 //! # Rewrite::OutputFolder: swallow the lazy output-folder rejection
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Appends `.catch(() => undefined)` after the exact promise shape
-//! `.then(() => undefined)` in the output-services module.
+//! - `Fn(Text: &str) -> Outcome`: appends `.catch(() => undefined)` after the
+//!   exact promise shape `.then(() => undefined)` via `Insert::Fn`.
+//! - `MUST` use the module marker as evidence of a prior rewrite (mechanism:
+//!   `Insert::Fn` stamp check returning `AlreadyPresent`).
+//! - Refuses an absent, ambiguous or stale anchor as `Absent` (mechanism:
+//!   `match` mapping `Insert::Outcome`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The folder is created lazily on first channel write, so the rejection has no
-//! functional effect; what it does have is an unhandled-rejection report on
-//! every window. The anchor is the exact promise shape the build emits, so an
-//! upstream change is `Absent` rather than a silent miss.
+//! - Does not check the module path or parse the text; the caller selects the
+//!   module and the anchor is exact emitted text.
+//! - `Absent` does not distinguish a missing anchor from an ambiguous anchor
+//!   or a stale marker.
 //!
-//! ## What it refuses
-//!
-//! - A second rewrite: the marker is the evidence.
-//! - An ambiguous or stale anchor: `Absent` (the dispatcher refuses it).
+//! Because: the folder is created lazily, so the rejection has no functional
+//! effect but reports as an unhandled rejection on every window.
 
 use super::Outcome;
 

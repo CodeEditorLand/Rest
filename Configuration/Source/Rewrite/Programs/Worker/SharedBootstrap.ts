@@ -1,10 +1,17 @@
-/*! Shared worker bootstrap */
 // @ts-nocheck
 /**
- * SharedBootstrap - the wrapper prepended to a shared worker.
+ * # Rest/Configuration/Source/Rewrite/Programs/Worker/SharedBootstrap.ts: the wrapper prepended to a shared worker.
  *
- * The classic polyfill plus the port handshake; `__LAND_SCRIPTS__` is replaced
- * by the `importScripts` lines for the entry point.
+ * ## Contract
+ *
+ * - Sets `self.onconnect` to take `event.ports[0]`, forward its messages to `self` as `MessageEvent`s, and call `port.start()`.
+ * - Installs `self.globalThis = self` when `globalThis` is undefined (mechanism: `typeof globalThis === 'undefined'` guard).
+ * - `__LAND_SCRIPTS__` is replaced with the single `importScripts('<Entry>')` line for the entry point (mechanism: `Programs.rs` `Worker_Shared_Bootstrap` / `Fill_Scripts`).
+ *
+ * ## Limits
+ *
+ * - Fragment, not a module: depends on the shared-worker `self` global and on `// @ts-nocheck`.
+ * - Handles only `event.ports[0]` and loads no caller scripts.
  */
 
 self.onconnect = function (event) {

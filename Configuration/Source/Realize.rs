@@ -1,33 +1,37 @@
 //! # Realize: every selected operation that applies to one module
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The dispatcher. It first asks the operations that **replace** a module
-//! wholesale - disabling, substitution, the sequential loader, the loader base
-//! URL - and returns their answer, because nothing of the original body remains
-//! to edit. Everything else is **additive**, and additive operations compose:
-//! each one receives the text the previous one produced, and the module is
-//! realised once at the end.
+//! - `Fn(Module: &str, Text: &str, Context: &Context) -> Outcome`: runs the
+//!   replacing operations first (`Disable`, `Substitute`, `Sequential`,
+//!   `Rewrite::Loader`) and otherwise composes the additive operations in
+//!   fixed order over one text.
+//! - `Context`: the product selections and facts the text does not carry.
+//! - `Outcome`: `Realized(Text)`, `Unchanged`, `NotOwned` or `Refused(Reason)`.
+//! - `MUST` refuse the whole module if any additive operation refuses
+//!   (mechanism: `Refused` `Option` matched before `Applied`/`Satisfied`).
+//! - `MUST NOT` let two replacing operations both own a module: ambiguous
+//!   contract sets are refused rather than resolved by order (mechanism:
+//!   `Substitute::Select::Selection::Ambiguous` -> `Refused`).
+//! - Refuses a missing anchor in an owned additive rewrite as `Refused`
+//!   (mechanism: `State` with a refusal text), except the worker URL rewrite
+//!   where absence is a silent no-op.
+//! - `MUST` distinguish `NotOwned` (no operation applies) from `Unchanged` (at
+//!   least one owned the module and the text is already correct).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The previous shape returned after the first successful transformation, so a
-//! module carrying a CSS import, a package path and a dangling source map got
-//! only the first rewrite. The fixture tree hid it by putting each family in
-//! its own file.
+//! - Does not check that the resulting text parses; each operation parses what
+//!   it needs.
+//! - The additive sequence is fixed, so the same input always produces the
+//!   same bytes; operations cannot be reordered by the caller.
 //!
-//! ## What it refuses
+//! Cohesive mechanism: `Fn`, `Replacing` and `Compose` share `Context` and
+//! `Outcome` and dispatch one module through the fixed operation sequence.
 //!
-//! - A refusal from any additive operation: the whole module is refused, so a
-//!   half-realised file is never published.
-//! - A second owner: the replacing operations are mutually exclusive, and an
-//!   ambiguous contract set is refused rather than resolved by order.
-//! - A silent skip: `NotOwned` means no operation applies; `Unchanged` means at
-//!   least one owned the module and its text is already correct.
-//!
-//! Implementation detail: replacing operations run first, because a replaced
-//! module has no body left to edit; the additive sequence is fixed, so the same
-//! input always produces the same bytes.
+//! Because: additive operations must compose so a module carrying several
+//! shapes gets every applicable rewrite, while replacing operations leave no
+//! body to edit.
 
 use crate::{
 	Disable,
@@ -248,8 +252,8 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		},
 	}
 
-	// Fold the caller's `(source, export) -> literal` rules and prune the
-	// boolean branches the substitution produced. A module no rule names is
+	// Apply the caller's `(source, export) -> literal` rules: substitute matching
+	// reads and fold the constant-tested branches. A module no rule names is
 	// left untouched (`Ok(None)`).
 	match crate::Define::Fn(&Current, Module, Context.Defines) {
 		Ok(Some(Each)) => {

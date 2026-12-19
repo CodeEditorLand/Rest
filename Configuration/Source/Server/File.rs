@@ -1,25 +1,22 @@
 //! # Server::File: the files under `<tree>/vs` whose extension is asked for
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One walk over the compiled tree's `vs/` directory, filtered to a single
-//! extension.
+//! - `Fn(Out: &str, Extension: &'static str)
+//!   -> impl Iterator<Item = walkdir::DirEntry>`: walks `<Out>/vs` and yields
+//!   every file whose extension equals `<Extension>`.
+//! - `MUST` yield files only, never directory entries (mechanism:
+//!   `file_type().is_file()` filter).
+//! - Refuses a walk entry that fails to read: it is skipped (mechanism:
+//!   `filter_map(|Each| Each.ok())`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Three walks read this tree - the dependency scan, the CSS-import strip and
-//! the stylesheet bundle - and each carried its own copy of the walk, the
-//! error skip and the extension test. The extension test is the one that can
-//! disagree: two of the three spelled `!= Some("js")` and the third
-//! `== Some("css")`, which is the same predicate with the answer inverted, and
-//! a fourth walk written from scratch would have had a fourth chance to get
-//! it wrong.
+//! - Does not leave `<Out>/vs`; `extensions/` and generated bundles have their
+//!   own owners.
+//! - Uses `Classify::Extension::Fn` for the extension test.
 //!
-//! ## What it refuses
-//!
-//! - A walk that leaves `vs/`: the product's modules live there; `extensions/`
-//!   and the generated bundles have their own owners.
-//! - A directory entry: only files are yielded.
+//! Because: three walks read this tree and the extension test must agree.
 
 /// The files under `<tree>/vs` whose extension is `Extension`.
 pub fn Fn(

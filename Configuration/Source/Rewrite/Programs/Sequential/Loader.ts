@@ -1,12 +1,17 @@
-/*! Sequential dynamic import loader */
 // @ts-nocheck
 /**
- * Loader - the sequential workbench loader for one import list.
+ * # Rest/Configuration/Source/Rewrite/Programs/Sequential/Loader.ts: the sequential workbench loader for one import list.
  *
- * `__LAND_IMPORTS__` is the import list as a JSON array of module specifiers;
- * `__LAND_COUNT__` is its length. Each import is awaited in turn, a failure is
- * reported with its index and specifier, and the entry the barrel exported is
- * re-exported.
+ * ## Contract
+ *
+ * - `__LAND_IMPORTS__` is replaced with the import list as a JSON array of module specifiers and `__LAND_COUNT__` with its length (mechanism: `Programs.rs` `Sequential_Loader_For`).
+ * - Awaits each `import(specifier)` in order, counting successes in `_n` and logging a progress line every tenth module; a failed import is logged with its index and specifier and does not abort the loop (mechanism: `try`/`catch`).
+ * - Registers `IUserDataInitializationService` as a singleton `SyncDescriptor(UserDataInitializationService, [], true)` and re-exports `main` from `./electron-browser/desktop.main.js`.
+ *
+ * ## Limits
+ *
+ * - Relies on the surrounding workbench module tree for its three relative imports.
+ * - A failed import is skipped, not retried; the final log still reports the successful count.
  */
 
 import { registerSingleton } from '../platform/instantiation/common/extensions.js';
@@ -15,12 +20,15 @@ import { IUserDataInitializationService, UserDataInitializationService } from '.
 
 import { SyncDescriptor } from '../platform/instantiation/common/descriptors.js';
 
+/** The import list, rendered from `__LAND_IMPORTS__` as a JSON array. */
 const _Imports = __LAND_IMPORTS__;
 
 console.log("[workbench.desktop.main] Loading " + __LAND_COUNT__ + " modules sequentially...");
 
+/** Performance timestamp at the start of the load loop. */
 const _t0 = performance.now();
 
+/** Number of modules imported successfully so far. */
 let _n = 0;
 
 for (let _i = 0; _i < _Imports.length; _i++) {

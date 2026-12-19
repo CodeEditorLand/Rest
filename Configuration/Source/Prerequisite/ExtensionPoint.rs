@@ -1,30 +1,38 @@
 //! # Prerequisite::ExtensionPoint: the extension point registry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Walks a source tree for `...registerExtensionPoint(...)` and collects the
-//! names into the list upstream commits as
-//! `src/vs/workbench/services/extensions/common/extensionPoints.json`.
+//! - `Fn(Root: &Path) -> Result<Found, Vec<String>>`: walks `.ts` files below
+//!   `<Root>` (excluding `.d.ts`), collects extension point names from
+//!   `registerExtensionPoint` calls and resolves constant and parameter
+//!   descriptors across the tree; returns names and the unresolved count.
+//! - `JSON(Names: &BTreeSet<String>, Eol: &str) -> String`: renders the names
+//!   as the JSON array upstream commits, using `<Eol>`.
+//! - `MUST` collect from the syntax tree, not a text scan (mechanism: OXC
+//!   `Visit` over each file).
+//! - `MUST` count an unresolved descriptor or non-literal registration in
+//!   `Found.Unresolved` rather than dropping it (mechanism: `Unresolved += 1`).
+//! - Refuses a tree with no TypeScript sources as `Err(Vec<String>)`
+//!   (mechanism: `Result`/`match`).
+//! - Refuses a descriptor name that is not a string literal, a constant object
+//!   literal, or a parameter whose call sites supply a literal or member name:
+//!   it yields no name and increments `Unresolved` (mechanism: `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The registry is a generated prerequisite the workbench imports. Upstream
-//! generates it with the TypeScript compiler API; this does the same walk over
-//! OXC's AST, which is why it uses a visitor rather than a text scan: a regular
-//! expression cannot tell a registration from a comment, a string, or a
-//! differently-named member.
+//! - Does not compare against the committed `extensionPoints.json`; the caller
+//!   does that.
+//! - A file that fails to parse is skipped; a read failure in the second pass
+//!   returns an empty per-file collector.
+//! - `Fn` does not validate that call-site resolution found every registration;
+//!   unresolved cases are only counted.
 //!
-//! ## What it refuses
+//! Cohesive mechanism: `Found`, `Fn`, `JSON`, `Collector` and the private
+//! helpers share the two-pass constant and call-site resolution; splitting
+//! would separate a registration from its descriptor.
 //!
-//! - A guessed name: only a string-literal `extensionPoint`, a constant that
-//!   holds one, or a parameter whose call sites pass one, yields a name.
-//! - A silently short list: the caller compares against the committed file, so
-//!   a missing name is a test failure rather than a smaller registry.
-//! - A single-file assumption: a descriptor is declared in one module,
-//!   registered in a second and supplied by call sites in a third, so one
-//!   collector spans the whole tree.
-//! - An unresolved reference: a descriptor imported from outside the walked
-//!   tree, or built at runtime, is counted and reported rather than dropped.
+//! Because: a descriptor is declared in one module, registered in a second and
+//! supplied by call sites in a third, so one collector spans the tree.
 
 use std::{
 	collections::{BTreeSet, HashMap},
@@ -56,6 +64,11 @@ pub struct Found {
 }
 
 /// Collect every extension point name registered below `Root`.
+///
+/// # Errors
+///
+/// Returns one message when no TypeScript sources are found, and one message
+/// per unreadable file in the first pass.
 pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 	let mut Files:Vec<std::path::PathBuf> = Vec::new();
 

@@ -1,30 +1,34 @@
 //! # Rewrite::Loader: the workbench loader's base URL, selected by its shape
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Finds the `new URL(\`.../out/\`)` construction that the workbench loader
-//! uses to resolve its own modules and replaces it with an origin-relative
-//! base. `Absent` when the construction is not there; `AlreadyPresent` when the
-//! marker is.
+//! - `Fn(Text: &str, FilePath: &str) -> Result<Outcome, Vec<String>>`: parses
+//!   `<Text>` as `FilePath`'s source type, finds the first `new URL(...)`
+//!   whose first argument is a template literal with `/out/` in its last
+//!   quasi, and replaces it with `Replacement()`; prepends `Marker`.
+//! - `ReplacementFor(Placement: &Placement) -> String`: the loader base URL
+//!   expression for one placement (`new URL(location.origin + <application>)`).
+//! - `Replacement() -> String`: the base URL for `Witness()`.
+//! - `MUST` replace only the first matching construction (mechanism:
+//!   `Collector.Found` stops after one match).
+//! - Refuses parse errors as `Err(Vec<String>)` diagnostics (mechanism:
+//!   `Result`/`match`), and a construction span outside the source as `Err`.
+//! - Refuses a missing construction as `Ok(Outcome::Absent)` and a present
+//!   marker as `Ok(Outcome::AlreadyPresent)` (mechanism: `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The transform this replaces matched the emitted text of a template literal
-//! containing a call, so any change to the argument's formatting skipped the
-//! rewrite and the loader kept resolving through a scheme the product does not
-//! serve. The construction is a `NewExpression` with one template-literal
-//! argument whose last chunk ends in `/out/`; that shape is checkable.
-//!
-//! ## What it refuses
-//!
-//! - A construction that is absent: `Absent`, so the caller can refuse the
-//!   build rather than ship a loader that resolves nowhere.
-//! - A second rewrite: the marker is the evidence.
-//! - A parse with errors: the diagnostics are returned.
+//! - The shape test is syntactic: any `new URL(<template with /out/>)` matches,
+//!   not only the loader's.
+//! - Does not validate the replacement expression; it comes from `Programs`.
 //!
 //! Implementation detail: only the first matching `new URL` is replaced. The
 //! loader has one, and replacing several would silently rewrite unrelated
 //! resolutions of the same shape.
+//!
+//! Because: matching the emitted text of a template literal skipped the rewrite
+//! whenever the argument's formatting changed; the `NewExpression` shape is
+//! checkable.
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{Argument, Expression, NewExpression};
@@ -38,7 +42,6 @@ use crate::Patch;
 /// The marker the rewritten module carries.
 pub const Marker:&str = Store::Vocabulary::Marker::Loader;
 
-/// The replacement expression.
 /// The loader base URL, for one placement.
 pub fn ReplacementFor(Placement:&Placement) -> String {
 	crate::Rewrite::Programs::Loader_Base_Url_For(Placement.Application)
@@ -117,6 +120,11 @@ impl<'a> Collector<'a> {
 }
 
 /// Rewrite the loader's base URL, or report that it is not there.
+///
+/// # Errors
+///
+/// Returns the parse diagnostics, a message when the construction span is
+/// outside the source, or the `Patch` refusal formatted with `Debug`.
 pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	match Text.contains(Marker) {
 		true => {

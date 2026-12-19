@@ -1,27 +1,19 @@
 //! # Prerequisite: the artifacts upstream generates before it compiles
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The inputs a TypeScript compile of the editor depends on but does not
-//! produce itself: today, the API proposal registry.
+//! - Declaration-only module: exposes `Proposal` and `ExtensionPoint` as its
+//!   children.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `compile-client` in Microsoft's build runs several generators before it
-//! transpiles anything - API proposal names, extension points, standalone
-//! enums, codicons. A compiler that walks `src/**/*.ts` and emits JavaScript
-//! cannot replace that task, because the task produces files the sources
-//! import.
-//!
-//! ## What it refuses
-//!
-//! - A silent empty result: a declarations directory with no proposals is an
-//!   error, not an empty registry, so a wrong path cannot look like a project
-//!   with no proposals.
-//! - A guessed name: only `vscode.proposed.<name>.d.ts` yields a proposal; the
-//!   pattern is the identity, not a substring search.
+//! - Nothing at this level: declaration file; `Proposal` owns the API proposal
+//!   registry and `ExtensionPoint` owns the extension point registry.
 //!
 //! Schema index: `Prerequisite` declares its child modules.
+//!
+//! Because: `compile-client` in Microsoft's build runs generators before it
+//! transpiles, and the sources import their outputs.
 
 pub mod Proposal;
 

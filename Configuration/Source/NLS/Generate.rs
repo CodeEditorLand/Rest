@@ -1,21 +1,21 @@
 //! # NLS::Generate: one language's bundle from a key map
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The generation step: a key-to-value map becomes a sealed bundle for the
-//! named language.
+//! - `Fn(Entries: &BBTreeMap<String, String>, Language: &str)
+//!   -> Bundle::Struct`: creates a bundle for `<Language>`, adds every entry,
+//!   and seals its digest with `Bundle::Struct::Compute`.
+//! - `MUST` carry every entry of `<Entries>` into the bundle (mechanism: loop
+//!   over the map).
+//! - `MUST` seal the digest once, here (mechanism: one `Compute` call).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Extraction returns a map, the writer needs a bundle, and the metadata
-//! writer needs the same bundle. One function turns the first into the
-//! second, so the digest is sealed in exactly one place.
+//! - Adds entries with no comment (`Bundle::Struct::Add` sets `Comment: None`).
+//! - Does not infer `<Language>`; the caller must supply it.
+//! - Entry and digest order follow the map's iteration order.
 //!
-//! ## What it refuses
-//!
-//! - A second digest: `Bundle::Struct::Compute` seals it, here.
-//! - A language inferred from the map: the language is an argument.
-//! - A partial bundle: every entry of the map is carried.
+//! Because: the digest is sealed in exactly one place.
 
 use bbtree::unsync::BBTreeMap;
 

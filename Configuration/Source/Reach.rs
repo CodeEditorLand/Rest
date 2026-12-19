@@ -1,40 +1,39 @@
 //! # Reach: what the tree actually reaches from an entry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Walks the compiled tree from one entry module, following static `import` /
-//! `export ... from` specifiers, and reports how much of the tree is reachable
-//! - in files and in bytes.
-//!
-//! ## Why it exists
-//!
-//! The tree ships every module the compiler emitted (8,612 files, 133 MB) and
-//! the consumer copies all of it. Some fraction of that is never imported by
-//! anything the product loads. Nothing measured that fraction, so every
-//! "lean out" argument was a guess: pruning `*.md` saves kilobytes, excluding
-//! a directory risks breaking a feature, and bundling needs a bundler.
-//!
-//! Reachability is the cheap, sound question underneath all three: a module
-//! that no entry reaches cannot affect behaviour, and Rest already parses
-//! every file, so it can answer without a bundler, without a package manager,
-//! and without touching the emitted bytes.
-//!
-//! ## What it refuses
-//!
-//! - A guess: the numbers are counted from the files, not estimated.
-//! - A silent miss: an unresolvable relative specifier is counted and reported,
-//!   because that is a graph hole rather than a leaf.
+//! - `Reachable(Base: &Path, Roots: &[&str]) -> (BTreeSet<PathBuf>, usize)`:
+//!   walks compiled modules from `<Roots>` under `<Base>` through relative
+//!   import/export specifiers and returns the reachable paths and the count of
+//!   relative specifiers that resolved nowhere.
+//! - `Fn(Paths: &Layout::Struct, Entries: &[&str]) -> Result<()>`: prints the
+//!   reachable module and byte totals under `Paths.Target/Paths.Out`.
+//! - `Cost(Feature: &[&str], Paths: &Layout::Struct, Entries: &[&str]) ->
+//!   Result<()>`: prints the modules and MB lost when `<Feature>` entries are
+//!   removed from `<Entries>`.
+//! - `Specifiers(Text: &str, File: &Path) -> Vec<String>`: collects static
+//!   `import`, `export ... from`, dynamic `import()` and `require`/
+//!   `importAMDNodeModule` specifiers from the OXC AST.
+//! - `MUST` count only relative specifiers as unresolved graph holes; bare
+//!   specifiers are packages, not holes (mechanism: `starts_with('.')`).
+//! - `MUST NOT` estimate counts; they are measured from the files.
 //!
 //! ## Limits
 //!
-//! Dynamic `import()` is not followed yet, so the reachable set is a lower
-//! bound - it can under-count what a lazy path loads at runtime, and therefore
-//! over-count what is prunable. Pruning must wait until dynamic imports are
-//! followed.
+//! - Dynamic `import()` is followed only for a string-literal argument;
+//!   computed specifiers are not seen.
+//! - An unreadable file is treated as having no imports, and its metadata
+//!   length is counted as zero.
+//! - Bare specifiers are not resolved into packages or `node_modules`.
+//! - `Fn` and `Cost` always return `Ok(())`; failures are not reported as
+//!   errors.
 //!
-//! ## Schema index
+//! Cohesive mechanism: `Reachable`, `Cost`, `Fn`, `Specifiers`, `Resolve`,
+//! `Normalise` and `Collector` share one AST specifier walk and resolver; the
+//! inline `Explore` module owns the source-tree exploration report.
 //!
-//! `Reach` declares the operation and its one relation, the entry list.
+//! Because: reachability answers how much of the compiled tree the entries
+//! reach without a bundler, package manager or change to the emitted bytes.
 
 use std::{
 	collections::BTreeSet,
@@ -61,34 +60,40 @@ use crate::Layout;
 pub mod Explore {
 	//! # Reach::Explore: the generative exploration over the pinned source
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! Builds the import graph of the pinned `src/vs` TypeScript tree (prod
-	//! files only: `.test.ts` and `/test/` excluded) with `Reach::Specifiers`
-	//! and a `.ts` resolver, then reports the context map, the typed holes
-	//! (closed edges, open inside, open outside node builtins and packages),
-	//! the reach of the product's declared entries, the source SCCs, and the
-	//! stepwise generative typed-hole sequence that closes every inside hole.
+	//! - `Render(Paths: &Layout::Struct, Entries: &[&str]) -> Result<String>`:
+	//!   builds the import graph of the pinned `Paths.Dependency/src/vs`
+	//!   TypeScript tree (prod files only) and renders the report with header,
+	//!   digest and body.
+	//! - `Fn(Paths: &Layout::Struct, Entries: &[&str]) -> Result<()>`: prints
+	//!   the report lines and writes `Model/Explore.md` through
+	//!   `Store::Model::Write`.
+	//! - `MUST` exclude `.test.ts`, `/test/` and `test/` paths (mechanism:
+	//!   suffix/contains/prefix checks in `Build`).
+	//! - `MUST` classify a specifier as inside, Node builtin or package hole
+	//!   and count each in `Open_Inside`/`Open_Node`/`Open_Pkg` (mechanism:
+	//!   `match` in `Build`).
+	//! - Refuses a missing source base: returns `Err` naming the path
+	//!   (mechanism: `anyhow::bail!` in `Build`).
 	//!
-	//! The classification arms (Node builtins, contexts, research topics) are
-	//! generated by macros from one list each, so the arms cannot drift from
-	//! the list.
+	//! ## Limits
 	//!
-	//! ## Why it exists
+	//! - Does not validate `<Entries>`: an entry that resolves to no file is
+	//!   ignored (`filter_map`), not refused.
+	//! - A file that fails to read is treated as empty; non-literal dynamic
+	//!   imports are not followed.
+	//! - A failed `Store::Model::Write` prints to stderr and `Fn` still returns
+	//!   `Ok(())`.
+	//! - The classification lists (builtins, contexts, topics) are fixed in the
+	//!   macro invocations; they are not loaded from the store.
 	//!
-	//! `Reach` answers how much of the *compiled* tree the entries reach. The
-	//! same question over the *source* tree - which modules exist, which
-	//! contexts they belong to, which holes are open inside or outside, and
-	//! which seeds close them - is what an exploration plan needs. Deriving it
-	//! from the source with the same OXC walk keeps the answer measured rather
-	//! than estimated.
+	//! Cohesive mechanism: `Render`, `Fn`, the macro-generated classifiers and
+	//! the graph/report helpers share one graph build and one report; splitting
+	//! would break the single exploration pass.
 	//!
-	//! ## What it refuses
-	//!
-	//! - A missing source base: refused, naming the path.
-	//! - An undeclared entry set: the caller refuses before calling.
-	//!
-	//! ## Schema index: `Explore` declares the exploration of the source tree.
+	//! Because: deriving the source-tree exploration from the same OXC walk
+	//! keeps the answer measured rather than estimated.
 
 	use std::{
 		collections::{BTreeMap, HashMap, VecDeque},
@@ -99,6 +104,7 @@ pub mod Explore {
 
 	use crate::Layout;
 
+	/// Define `Is_Builtin` from the Node builtin list.
 	macro_rules! builtin_match {
 		($($Name:literal),* $(,)?) => {
 			/// True when the module name is a Node builtin.
@@ -152,6 +158,7 @@ pub mod Explore {
 		"zlib",
 	);
 
+	/// Define `Context_Of` from the context list.
 	macro_rules! context_match {
 		($($Name:literal),* $(,)?) => {
 			/// The context a source file belongs to, by its first matching path
@@ -177,6 +184,7 @@ pub mod Explore {
 		"worker"
 	);
 
+	/// Define `Topics` and `Topic_Seed` from the topic list.
 	macro_rules! topic_match {
 		($($Topic:literal => $Seed:literal),* $(,)?) => {
 			/// The process topics from the research notes and their seed module.
@@ -235,6 +243,7 @@ pub mod Explore {
 		Open_Pkg:BTreeMap<String, usize>,
 	}
 
+	/// Collapse `..` and `.` in a slash path without touching the filesystem.
 	fn Normalise(Path:&str) -> String {
 		let mut Out:Vec<&str> = Vec::new();
 
@@ -253,6 +262,7 @@ pub mod Explore {
 		Out.join("/")
 	}
 
+	/// Resolve a TypeScript specifier against the graph index.
 	fn Resolve_Ts(
 		From:&str,
 
@@ -293,6 +303,7 @@ pub mod Explore {
 		None
 	}
 
+	/// Build the import graph under `Base`, excluding test files.
 	fn Build(Base:&Path) -> Result<Graph> {
 		if !Base.is_dir() {
 			anyhow::bail!("explore: source base absent: {}", Base.display());
@@ -404,6 +415,7 @@ pub mod Explore {
 		})
 	}
 
+	/// Mark every node reachable from `Seeds` in `Edges`.
 	fn Reach(Edges:&[Vec<usize>], Seeds:&[usize]) -> Vec<bool> {
 		let mut Seen = vec![false; Edges.len()];
 
@@ -430,6 +442,7 @@ pub mod Explore {
 		Seen
 	}
 
+	/// Count the true entries in a reachability vector.
 	fn Count_Seen(Seen:&[bool]) -> usize {
 		Seen.iter().filter(|Each| **Each).count()
 	}
@@ -858,12 +871,20 @@ pub mod Explore {
 	/// Render the exploration report text (header, digest and body) without
 	/// writing or printing: the gate compares the committed `Explore.md` with
 	/// it.
+	///
+	/// # Errors
+	///
+	/// Returns the error from `Build` when the source base is missing.
 	pub fn Render(Paths:&Layout::Struct, Entries:&[&str]) -> Result<String> {
 		Ok(Report(Paths, Entries)?.0)
 	}
 
 	/// Report the generative exploration: print the lines and write the
 	/// `Model/Explore.md` projection through `Store::Model::Write`.
+	///
+	/// # Errors
+	///
+	/// Returns the error from `Report` when the source base is missing.
 	pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 		let (Text, Out) = Report(Paths, Entries)?;
 
@@ -1072,7 +1093,8 @@ pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 /// expression and can sit anywhere (inside a function, a conditional, an
 /// object literal), so only a real walk sees all of them. Reading the source
 /// text for `import(` would also match the same characters inside a string or
-/// a comment.
+/// a comment. Also records the first string argument of `require` and
+/// `importAMDNodeModule` calls, which name packages placed beside the tree.
 pub(crate) fn Specifiers(Text:&str, File:&Path) -> Vec<String> {
 	let Allocator = Allocator::default();
 

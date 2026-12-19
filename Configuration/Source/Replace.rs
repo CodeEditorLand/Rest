@@ -1,32 +1,28 @@
 //! # Replace: exact literal rewrites with an idempotence marker
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A rule is a literal string and its replacement. `Fn` applies each rule at
-//! most once, records the rules whose literal was absent, and prepends a marker
-//! so a second run reports `Unchanged` instead of rewriting again.
+//! - `Fn(Text: &str, Rules: &[Rule], Marker: Option<&str>) -> Outcome`: applies
+//!   each rule at most once, replaces the first occurrence of its `Find`, and
+//!   prepends `<Marker>` when the text changed.
+//! - `MUST` return `Unchanged` when a supplied marker is already present
+//!   (mechanism: `Text.contains` + early `return`).
+//! - Refuses an absent literal: reported in `Outcome::Absent` or
+//!   `Outcome::Changed.Absent`, never counted as applied (mechanism:
+//!   `contains`/`match`).
+//! - Refuses a second application: the marker is the evidence and the text is
+//!   returned unchanged.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Several retired transforms were literal replacements wearing a regex: a
-//! quoted path constant, a marker comment, a fixed identifier. A regex is the
-//! wrong tool for those - it can match text the transform never meant to own -
-//! and a bare `String.replace` silently succeeds when the literal is gone.
-//! Naming the literal, refusing when it is absent, and marking the result keeps
-//! the rewrite exact and makes its disappearance a reported fact.
+//! - Owns literal text only; a rewrite that must recognise a structure belongs
+//!   in `Patch`, computed from an AST node.
+//! - Replaces the first occurrence of each literal, not every occurrence.
+//! - The marker check is a plain substring test, not a parsed comment.
 //!
-//! ## What it refuses
-//!
-//! - A rule whose literal is absent: returned in `Absent`, never counted as
-//!   applied.
-//! - A second application: the marker is the evidence, and the text is returned
-//!   unchanged.
-//! - A regex: this module owns literal text only. A rewrite that needs to
-//!   recognise a structure belongs in `Patch`, computed from an AST node.
-//!
-//! Implementation detail: the first occurrence of each literal is replaced,
-//! matching the transforms this replaces. A rule that must apply everywhere is
-//! a different operation and is not spelled here.
+//! Implementation detail: the first occurrence of each literal is replaced; a
+//! rule that must apply everywhere is a different operation and is not spelled
+//! here.
 
 /// One literal rewrite.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -50,10 +46,10 @@ pub enum Outcome {
 		Absent:Vec<String>,
 	},
 
-	/// The marker was already present, or no literal matched.
+	/// The marker was already present, so nothing was rewritten.
 	Unchanged,
 
-	/// No literal matched.
+	/// No literal matched; carries the literals that were absent.
 	Absent(Vec<String>),
 }
 
@@ -108,8 +104,6 @@ pub fn Fn(Text:&str, Rules:&[Rule], Marker:Option<&str>) -> Outcome {
 	}
 }
 
-/// The four resource paths `vs/base/common/network.js` hard-codes one segment
-/// too deep for the product's tree.
 /// The two package-root layouts this product differs between.
 ///
 /// Upstream resolves its package dependencies one directory above the compiled
@@ -153,8 +147,8 @@ pub fn Rules(Root:&PackageRoot) -> Vec<Rule> {
 	Each
 }
 
-/// The witness rules: the four corrections the retired pipeline wrote by hand.
+/// The witness rules: the four corrections for the witness layout.
 pub fn NodeModules() -> Vec<Rule> { Rules(&Witness()) }
 
-/// The marker `NodeModules` prepends.
+/// The marker the node-modules rewrite carries.
 pub const NodeModulesMarker:&str = "/* __LAND_NODE_MODULES_PATH_PATCHED__ */";

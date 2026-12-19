@@ -1,22 +1,23 @@
 //! # NLS::Metadata: the `nls.metadata.json` shape
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One bundle rendered as the object VS Code's localization loader reads:
-//! a key mapped to `{ "value": ..., "comment": ... }`.
+//! - `Fn(Bundle: &Bundle::Struct) -> serde_json::Value`: renders each entry's
+//!   key as `{ "value": ..., "comment": ... }` in one JSON object.
+//! - `MUST` omit `comment` when the entry's `Comment` is `None` (mechanism:
+//!   `match` on `Comment`).
+//! - Refuses an entry without a value: `Entry::Struct::Value` is a `String`
+//!   (mechanism: type).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The loader's format is an external contract. Keeping the rendering in
-//! one function means the bundle stays a domain value and the wire shape
-//! is a projection, not a second set of fields.
+//! - Key order follows `serde_json::Map` (sorted unless the `preserve_order`
+//!   feature is enabled); insertion order is not guaranteed.
+//! - Does not include the bundle's `Language` or `Hash`.
+//! - Does not validate keys or values.
 //!
-//! ## What it refuses
-//!
-//! - A comment when there is none: the key is omitted, not written empty.
-//! - An entry without a value: every entry has one.
-//! - A different key order: the object preserves insertion order, which is the
-//!   bundle's order.
+//! Because: the loader's format is an external contract, so the wire shape is
+//! a projection of the bundle rather than a second set of fields.
 
 use crate::NLS::Bundle;
 

@@ -1,34 +1,44 @@
 //! # Rewrite::Programs: typed programs placed by AST shape
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The rewrite programs are TypeScript files under `Programs/Boot` and
-//! `Programs/Checkpoint` (beside this module, like `Inline/Runtime`). The build
-//! compiles each `.ts` with esbuild into `OUT_DIR/Rewrite/Programs`, the crate
-//! includes the compiled JavaScript, and `Fn` places each program by the AST
-//! shape it matches:
+//! - `Fn(Text: &str, Marker: &str, Steps: &[Step]) -> Outcome`: parses
+//!   `<Text>` as a module, locates each step's `Find` shape and applies its
+//!   `Place` edit through `Patch::Fn`.
+//! - `Apply(Module: &str, Text: &str) -> Option<Effect>`: applies the
+//!   `Checkpoint` or `Enablement` set whose module suffix matches `<Module>`;
+//!   `None` when no set owns it.
+//! - `Apply_Boot(Text: &str) -> Effect`: applies the `Boot` program set.
+//! - `Boot()`, `Checkpoint()`, `Enablement() -> &'static [Step]`: the program
+//!   tables.
+//! - `MUST` match each step's shape exactly once: zero hits is `Absent`, more
+//!   than one is `Ambiguous` (mechanism: `Hits.len()` match).
+//! - Refuses a module that does not parse, or a `Patch::Fn` refusal, as
+//!   `Outcome::Refused` (mechanism: `Result`/`match`).
+//! - Refuses a second application with `Outcome::AlreadyPresent` when a
+//!   non-empty marker is already present (mechanism: `Text.contains`).
+//! - Render helpers (`Render`, `Render_Program`, `Worker_*_Bootstrap`,
+//!   `Sequential_Loader_For`, `Icon_*`, `OutputFolder_*`,
+//!   `Substitute_Re_Export_*`, `Loader_Base_Url_For`, `Worker_Url_For`)
+//!   substitute placeholders in the included `.ts` programs.
 //!
-//! - `Prepend` inserts the program at the top of the module.
-//! - `Before` / `After` insert it before or after the matched statement.
-//! - `Wrap` replaces the matched expression, with `__LAND_ANCHOR__` in the
-//!   program standing for the matched source text.
-//! - `Replace` replaces the matched statement the same way.
+//! ## Limits
 //!
-//! ## Why it exists
+//! - A step's shape is matched by the node kinds in `Find` only; it does not
+//!   check surrounding context beyond the shape.
+//! - `Apply` matches a module by suffix only; it does not verify the module's
+//!   directory.
+//! - The marker text is part of the inserted program; `Fn` only checks for it
+//!   and does not prepend it.
+//! - Render helpers do plain string substitution and do not escape values.
 //!
-//! The workbench and desktop-main patches are JavaScript programs and emitted
-//! shapes. A program belongs in a `.ts` file the editor and the type checker
-//! read as code, and a match belongs to the AST the compiler already has - not
-//! to a code string in a Rust file or a string-replace list over emitted text.
-//! A shape that matches zero or several nodes is refused rather than skipped.
+//! Cohesive mechanism: the program tables, `Find`/`Place`/`Step`, `Fn` and the
+//! render helpers share one compiled-program include table and one AST
+//! matcher; splitting would separate a program from the shape that places it.
 //!
-//! ## What it refuses
-//!
-//! - A match of zero nodes: `Absent(shape)`.
-//! - A match of more than one node: `Ambiguous(shape, count)`.
-//! - A module that does not parse, or an edit set `Patch::Fn` refuses:
-//!   `Refused`.
-//! - A second application: the marker is the evidence.
+//! Because: the workbench patches are JavaScript programs and emitted shapes;
+//! a program belongs in a `.ts` file and a match belongs to the AST the
+//! compiler already has.
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -105,10 +115,13 @@ pub enum Place {
 /// One program and where it goes.
 #[derive(Debug, Clone, Copy)]
 pub struct Step {
+	/// The shape to match.
 	pub Find:Find,
 
+	/// Where the program goes relative to the match.
 	pub Place:Place,
 
+	/// The program source to place.
 	pub Program:&'static str,
 }
 
@@ -492,7 +505,7 @@ pub fn Fn(Text:&str, Marker:&str, Steps:&[Step]) -> Outcome {
 pub const Host_Invoke_Token:&str = "__LAND_HOST_INVOKE__";
 
 /// The `Invoke` binding expression of the active host template (or the Tauri
-/// probe when the store has no template).
+/// probe when no active template or no `Invoke` binding exists).
 pub fn Host_Invoke_Expression() -> String {
 	let Template = Store::HostTemplate::Defaults()
 		.into_iter()
@@ -781,8 +794,10 @@ fn Locate(
 
 /// The visitor that collects the spans of the nodes matching one shape.
 struct Matcher {
+	/// The shape to match.
 	Find:Find,
 
+	/// The byte spans recorded so far.
 	Hits:Vec<(usize, usize)>,
 }
 
@@ -1070,6 +1085,6 @@ fn Object_Names(Object:&ObjectPattern<'_>, Property:&str) -> bool {
 	false
 }
 
-/// Keep the `MemberExpression` import used by the matcher's type paths.
+/// Keep the otherwise unused `MemberExpression` import referenced.
 #[allow(dead_code)]
 fn _Member_Guard(_Each:&MemberExpression<'_>) {}

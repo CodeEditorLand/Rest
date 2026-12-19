@@ -1,22 +1,21 @@
 //! # NLS::Entry: one localizable string
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A key, its value in one language, and the optional note a translator
-//! reads.
+//! - `Struct`: a key, its value in one language, and an optional translator
+//!   comment.
+//! - `MUST` carry a non-optional `Key` and `Value`; the type has no language
+//!   field, so the language belongs to the owning bundle.
+//! - Refuses a nested structure: the entry is three flat fields (mechanism:
+//!   type).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A bundle is a list of these, and the metadata format is a map of them.
-//! One shape means extraction, generation and metadata all speak the same
-//! three fields.
+//! - Does not validate that `Key` or `Value` is non-empty.
+//! - `Comment` is optional; the metadata writer omits it when it is `None`.
 //!
-//! ## What it refuses
-//!
-//! - A missing key or value: both are mandatory.
-//! - A language: the language belongs to the bundle that owns the entry, so one
-//!   entry cannot claim a different one.
-//! - A nested structure: the metadata writer flattens; the entry does not.
+//! Because: extraction, generation and metadata all speak the same three
+//! fields.
 
 /// One localizable string.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]

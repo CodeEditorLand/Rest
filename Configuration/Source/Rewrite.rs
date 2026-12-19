@@ -1,34 +1,29 @@
 //! # Rewrite: the text rewrites that keep upstream modules resolving under Land
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Four shape-checked rewrites of compiled upstream modules, each its own
-//! module: `Loader` (the workbench loader's base URL), `Worker` (every
-//! worker-entry URL), `Icon` (the stylesheet and file-icon URL chains) and
-//! `OutputFolder` (the lazy output-folder rejection). Shared here: `Outcome`,
-//! and the deployment facts `Placement`/`Witness` the rewrites read.
+//! - `Witness() -> Placement`: the placement this product currently realises.
+//! - `Outcome`: `Rewritten(Text)`, `AlreadyPresent`, or `Absent`.
+//! - `Placement`: the application and extension paths, scheme and file-scheme
+//!   facts the rewrites read.
+//! - `MUST NOT` repeat deployment facts per rewrite: `Placement` is one value
+//!   and `Witness` is the one product that realises it (mechanism: shared
+//!   `Placement` value).
+//! - Refuses a construction that is absent as `Absent`, so the caller can
+//!   refuse the build rather than ship a module that resolves nowhere.
+//! - Refuses a second rewrite: each family's marker is the evidence.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Upstream resolves its resources through `vscode-file://vscode-app/` and a
-//! loader base URL built from the module's own location; Land serves them from
-//! an origin under `/Static/Application/`. `Loader` and `Worker` find their
-//! constructions by AST shape; `Icon` and `OutputFolder` anchor on the exact
-//! emitted text (`Insert::Fn`) - each records `Absent` rather than a silent
-//! miss.
+//! - Applies no rewrite itself; `Loader`, `Worker`, `Icon` and `OutputFolder`
+//!   own the four rewrites and `Programs` owns the emitted shapes and program
+//!   tables.
 //!
-//! ## What it refuses
+//! Cohesive mechanism: `Outcome`, `Placement` and `Witness` are shared by the
+//! four rewrite modules declared here; `Programs` owns the emitted shapes.
 //!
-//! - A construction that is absent: `Absent`, so the caller can refuse the
-//!   build rather than ship a module that resolves nowhere.
-//! - A second rewrite: each family's marker is the evidence.
-//! - A repeated placement: `Placement` is one value, and `Witness` is the one
-//!   product that realises it.
-//!
-//! ## Schema index
-//!
-//! `Rewrite` declares the shared outcome and placement and four children:
-//! `Loader`, `Worker`, `Icon`, `OutputFolder`.
+//! Because: upstream resolves its resources through a scheme and loader base
+//! URL that Land serves from an origin under `/Static/Application/`.
 
 pub mod Programs;
 
@@ -49,15 +44,15 @@ pub enum Outcome {
 	/// The marker was already present.
 	AlreadyPresent,
 
-	/// The construction was not found.
+	/// The rewrite did not apply: construction absent, anchor ambiguous or
+	/// stale, or module not owned.
 	Absent,
 }
 
 /// Where the realized product puts its resources, and under which schemes.
 ///
-/// These are deployment facts, not compiler facts. They were previously
-/// repeated inside three separate functions, so a change of layout had to be
-/// found in each of them.
+/// These are deployment facts, not compiler facts; one value keeps a layout
+/// change from being applied in only one rewrite.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Placement {
 	/// Where application resources are served from.

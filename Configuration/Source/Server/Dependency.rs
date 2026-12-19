@@ -1,24 +1,31 @@
 //! # Server::Dependency: the runtime packages the compiled tree references
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The intersection of what the dependency's own `package.json` declares and
-//! what the compiled modules mention as a specifier.
+//! - `Fn(Paths: &Layout::Struct, Out: &str)
+//!   -> anyhow::Result<Vec<(String, String)>>`: reads
+//!   `Paths.Dependency/package.json`, scans every `.js` file under `<Out>/vs`
+//!   via `Server::File::Fn`, and returns each referenced bare package with its
+//!   declared version range or an empty string when undeclared, sorted by
+//!   package name.
+//! - `MUST` take specifiers from the AST via `Reach::Specifiers`, not from a
+//!   text scan (mechanism: OXC `Visit`).
+//! - `MUST` skip relative or absolute paths, Node builtins (`node:` stripped)
+//!   and `electron` (mechanism: `Package` returning `None` and `Is_Builtin`
+//!   check).
+//! - Refuses an unreadable or unparsable manifest, or a manifest with no
+//!   `dependencies` object, as `Err` (mechanism: `Result`/`ok_or_else`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The set is derived, not maintained. The hand-list this replaces
-//! (`DefaultPackages` in `Plugin/Copy/Copy/Node/Modules.ts`) was eleven names
-//! kept in step by hand, which is why the build failed the moment one of them
-//! was not installed.
+//! - Includes undeclared packages with an empty value; the set is not an
+//!   intersection with the manifest.
+//! - Reads only `dependencies`, not `devDependencies` or
+//!   `optionalDependencies`.
+//! - Does not check that a package is installed or resolve its subpath.
 //!
-//! ## What it refuses
-//!
-//! - A text match for a package name: the specifiers come from the AST, not
-//!   from a scan of the file's text - a name in a comment or a string is not a
-//!   dependency.
-//! - A relative or absolute path: only a bare specifier names a package.
-//! - A package the dependency does not declare: not reported.
+//! Because: the package set is derived from the tree and the manifest rather
+//! than kept as a hand-maintained list.
 
 use bbtree::unsync::BBTreeMap;
 
@@ -26,6 +33,11 @@ use super::File;
 use crate::Layout;
 
 /// The runtime packages the compiled tree actually references.
+///
+/// # Errors
+///
+/// Returns an error when the manifest cannot be read or parsed, or has no
+/// `dependencies` object.
 pub fn Fn(
 	Paths:&Layout::Struct,
 

@@ -1,12 +1,17 @@
 //! # Prerequisite::Proposal::Source: where the declarations live
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The declarations directory, relative to the upstream repository root.
+//! - `Const: &str`: the declarations directory relative to the upstream
+//!   repository root.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A guessed location: the path is stated once here, so the registry cannot
-//!   be built from a directory nobody named.
+//! - Does not create, resolve or validate the directory; callers join it to
+//!   their own dependency root.
+//!
+//! Because: one constant keeps the registry from being built from an unnamed
+//! directory.
 
+/// The declarations directory relative to the upstream repository root.
 pub const Const:&str = "src/vscode-dts";

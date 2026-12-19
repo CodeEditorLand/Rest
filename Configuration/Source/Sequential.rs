@@ -1,30 +1,40 @@
 //! # Sequential: side-effect imports as a sequential loader
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Replaces a module whose whole body is side-effect imports with a loader
-//! that awaits each one in turn, logs progress, and re-exports the entry the
-//! barrel used to export. `Bundled` skips the rewrite.
+//! - `Fn(Text: &str, Bundled: bool) -> Result<Outcome, Vec<String>>`: returns
+//!   `Unchanged` when `<Bundled>` is true or `<Text>` declares no side-effect
+//!   imports; otherwise returns `Rewritten` with the loader from
+//!   `Programs::Sequential_Loader_For` over the side-effect import specifiers.
+//! - `Selected(Selections: &[Selection], Module: &str, Text: &str,
+//!   Bundled: bool) -> Option<Result<Outcome, Vec<String>>>`: `None` when
+//!   `<Module>` matches no selection exactly or by a `/<Module>` suffix;
+//!   otherwise `Some(Fn(...))`.
+//! - `Witness() -> Vec<Selection>`: the one selection kept as a differential
+//!   witness.
+//! - `MUST` parse with `SourceType::unambiguous()` and return parse
+//!   diagnostics as `Err(Vec<String>)` (mechanism: `Result`/`match`).
+//! - Refuses a bundled product: `Unchanged`, because the rewrite would defeat
+//!   the bundler's static analysis (mechanism: `match` on `Bundled`).
+//! - Refuses a module with no side-effect imports: `Unchanged`, because there
+//!   is no loader to build (mechanism: `Imports.is_empty()` match).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A webview module loader serialises static imports on the main thread and
-//! throttles hard past roughly a thousand of them. Sequential dynamic imports
-//! keep each module on its own microtask and surface a per-module failure
-//! instead of one opaque load error. The bundled profile must not be rewritten:
-//! a bundler has to see the static graph to extract CSS and deduplicate chunks.
-//!
-//! ## What it refuses
-//!
-//! - A module with no side-effect imports: `Unchanged`, because there is no
-//!   loader to build.
-//! - A bundled product: `Unchanged`, because the rewrite would defeat the
-//!   bundler's static analysis.
-//! - A parse with errors: the diagnostics are returned.
+//! - `Fn` collects only side-effect import declarations and ignores other
+//!   statements; it does not require the whole body to be imports.
+//! - The generated loader comes from `Sequential/Loader.ts`; it awaits each
+//!   import in turn, logs progress, registers `UserDataInitializationService`
+//!   and re-exports `main` from `./electron-browser/desktop.main.js`.
+//! - `Fn` never returns `Outcome::Refused`; parse failures are `Err`
+//!   diagnostics.
 //!
 //! Implementation detail: the generated program is derived from the import
-//! list, not copied from a hand-written file. The re-export names the entry the
-//! barrel exposed, which the caller states rather than this module guessing.
+//! list, not copied from a hand-written file. `Selection.Entry` is metadata
+//! for callers; `Fn` does not read it.
+//!
+//! Because: static imports serialise on the main thread and throttle hard past
+//! roughly a thousand; sequential dynamic imports surface per-module failures.
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Statement;
@@ -43,14 +53,15 @@ pub enum Outcome {
 	/// Nothing to do: bundled, or no side-effect imports.
 	Unchanged,
 
-	/// The module could not be read as a module.
+	/// The module could not be rewritten.
 	Refused(String),
 }
 
 /// One selected entry module, named by what it is rather than by its path.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Selection {
-	/// The entry the loader stands in for.
+	/// The entry the loader stands in for; metadata for callers, not read by
+	/// `Fn`.
 	pub Entry:&'static str,
 
 	/// Where that entry is realised today, as a path inside the module root.
@@ -67,6 +78,11 @@ pub fn Witness() -> Vec<Selection> {
 }
 
 /// Replace the loader for the entry a selection names, if it owns this module.
+///
+/// # Errors
+///
+/// Returns the parse diagnostics from `Fn` when the selected module fails to
+/// parse.
 pub fn Selected(
 	Selections:&[Selection],
 
@@ -91,6 +107,10 @@ pub fn Selected(
 }
 
 /// Replace the side-effect imports with a sequential loader.
+///
+/// # Errors
+///
+/// Returns the parse diagnostics when `<Text>` fails to parse.
 pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
 	match Bundled {
 		true => {

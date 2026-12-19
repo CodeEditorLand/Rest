@@ -1,25 +1,30 @@
 //! # Rest::Reducer: Rest's own reducers behind `Store::Reducer::Run`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The two reducers whose derivation lives in Rest rather than in the shared
-//! Store crate: `Scan` (one OXC pass over the pinned source, writing the fact
-//! tables) and `Model` (the `Model/*.md` projections from the store). Both
-//! wrap the CLI verbs that already own the work and answer the reducer output
-//! string.
+//! - `Scan(_Store: &Path) -> Result<String, String>`: runs the `Fact` dispatch
+//!   and returns the `Rest/Scan` reducer output or an error string.
+//! - `Model(_Store: &Path) -> Result<String, String>`: runs the `Model`
+//!   dispatch and returns the `Rest/Model` reducer output or an error string.
+//! - `Register()`: binds `Rest/Scan` and `Rest/Model` to `Scan` and `Model` in
+//!   `Store::Reducer`.
+//! - Refuses a verb failure as a successful derivation: returns
+//!   `Err(format!("<id> failed: <error>"))` (mechanism: `Result`/`map_err`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Store::Reducer` lists `Rest/Scan` and `Rest/Model` in its table, but the
-//! shared crate cannot depend on Rest; `Store::Reducer::Run` therefore refused
-//! them by name. `Register` binds the ids to these handlers at Rest's startup.
+//! - Ignores the passed store path; both handlers delegate to the CLI
+//!   dispatch.
+//! - `Register` binds into the shared reducer registry and has no unregister.
 //!
-//! ## What it refuses
-//!
-//! - A verb failure: returned as the reducer's error string, never reported as
-//!   a successful derivation.
+//! Because: `Store::Reducer` lists `Rest/Scan` and `Rest/Model` in its table,
+//! but the shared crate cannot depend on Rest.
 
 /// `Rest/Scan`: refresh the fact tables from the pinned source.
+///
+/// # Errors
+///
+/// Returns the `Fact` dispatch error as a string prefixed with `Rest/Scan`.
 pub fn Scan(_Store:&std::path::Path) -> Result<String, String> {
 	crate::CLI::Dispatch::Fact::Fn()
 		.map(|_| String::from("derive Rest/Scan -> fact tables refreshed"))
@@ -27,6 +32,10 @@ pub fn Scan(_Store:&std::path::Path) -> Result<String, String> {
 }
 
 /// `Rest/Model`: re-emit Rest's projections from the store.
+///
+/// # Errors
+///
+/// Returns the `Model` dispatch error as a string prefixed with `Rest/Model`.
 pub fn Model(_Store:&std::path::Path) -> Result<String, String> {
 	crate::CLI::Dispatch::Model::Fn()
 		.map(|_| String::from("derive Rest/Model -> projections refreshed"))

@@ -1,33 +1,30 @@
 //! # Plan: deterministic waves from declared effects
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A pass is an identity, the passes it must follow, the resources it reads
-//! and the resources it writes. `Fn` orders the set into waves: every pass in
-//! a wave may run beside its neighbours, and a wave boundary is a dependency
-//! the caller declared.
+//! - `Fn(Passes: &[Pass]) -> Result<Vec<Vec<ID>>, Refusal>`: orders the passes
+//!   into deterministic waves; every pass in a wave has all declared `After`
+//!   predecessors in earlier waves.
+//! - `MUST NOT` infer an order from resource disjointness; only declared
+//!   `After` edges order passes (mechanism: `Ancestors` check).
+//! - Refuses a duplicate identity as `Duplicate`, a missing predecessor as
+//!   `MissingPredecessor`, a cycle as `Cycle`, and a write that overlaps
+//!   another pass's read or write without a declared order as
+//!   `UnorderedConflict` (mechanism: `Result`/`match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The retired pipeline order lived in array positions and comments - "this
-//! transform must run after that one" was prose beside the registration. An
-//! order that is a consequence of effects can be checked instead of
-//! remembered, and a write conflict that nobody ordered is refused rather
-//! than resolved by whichever file was read first.
-//!
-//! ## What it refuses
-//!
-//! - A duplicate identity: two passes with one name cannot both be scheduled.
-//! - A missing predecessor: an edge to a pass that is not in the set is a typo,
-//!   not an external dependency.
-//! - A cycle: there is no first wave.
-//! - An unordered conflict: a write that overlaps another pass's read or write,
-//!   with no declared order between them, is a refusal. Read/write disjointness
-//!   is necessary and not sufficient for semantic commutation, so the planner
-//!   does not infer order from it.
+//! - A wave is not permission to mutate one arena concurrently: resource
+//!   identities must alias conservatively, so two passes that write the same
+//!   module are never in one wave.
+//! - Read/write disjointness is necessary and not sufficient for semantic
+//!   commutation; the planner does not prove commutation.
 //!
 //! Implementation detail: `Conflicts` names the overlapping resources, and
-//! `Ancestors` decides whether an edge already orders a pair.
+//! the `Ancestors` map decides whether an edge already orders a pair.
+//!
+//! Because: an order that is a consequence of effects can be checked instead
+//! of remembered from array positions and comments.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
@@ -91,9 +88,10 @@ fn Conflicts(A:&Pass, B:&Pass) -> Set {
 
 /// Plan the passes into deterministic parallelisable waves.
 ///
-/// A wave is not permission to mutate one arena concurrently: resource
-/// identities must alias conservatively, so two passes that write the same
-/// module are never in one wave.
+/// # Errors
+///
+/// Returns `Refusal` for a duplicate identity, a missing predecessor, a cycle
+/// or an unordered write conflict.
 pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<ID>>, Refusal> {
 	let mut ByID:BBTreeMap<ID, &Pass> = BBTreeMap::new();
 

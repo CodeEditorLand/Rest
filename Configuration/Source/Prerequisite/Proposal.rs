@@ -1,25 +1,26 @@
 //! # Prerequisite::Proposal: the API proposal registry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads `src/vscode-dts/vscode.proposed.*.d.ts` and emits
-//! `src/vs/platform/extensions/common/extensionsApiProposals.ts` - the file
-//! upstream calls `compile-api-proposal-names` for.
+//! - `Fn(Directory: &Path, Eol: &str) -> Result<String, Vec<String>>`: reads
+//!   `vscode.proposed.<name>.d.ts` entries from `<Directory>` and renders
+//!   `extensionsApiProposals.ts` using `<Eol>` as line separator.
+//! - `MUST` sort and deduplicate names so two runs of the same tree produce
+//!   the same bytes (mechanism: `sort`/`dedup`).
+//! - Refuses an unreadable directory or entry, or no proposal declarations, as
+//!   `Err(Vec<String>)` (mechanism: `Result`/`match`).
+//! - Refuses a file name that does not match `vscode.proposed.<name>.d.ts`
+//!   with an alphanumeric `<name>`: it is ignored (mechanism: `Proposal`
+//!   returning `None`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The registry is a generated prerequisite: the workbench imports it, so a
-//! compilation of upstream source cannot succeed without it, and upstream's own
-//! build generates it before transpiling. Producing it here is the first step
-//! of Rest replacing that build rather than reading its output.
+//! - Does not read declaration contents; names come from file names only.
+//! - Reproduces the base URL verbatim from `Base`; it does not validate the
+//!   URL or the emitted TypeScript.
 //!
-//! ## What it refuses
-//!
-//! - A silent empty registry: no proposal declarations is an error.
-//! - An unstable order: names are sorted once, so two runs of the same tree
-//!   produce the same bytes.
-//! - A different URL shape: the address is part of the emitted file, and it is
-//!   reproduced exactly rather than paraphrased.
+//! Implementation detail: `Base` and `Proposal` are private helpers used only
+//! by `Fn`.
 
 use std::path::Path;
 
@@ -35,6 +36,11 @@ const Base:&str =
 ///
 /// `Eol` is the line separator the emitted file uses; the caller decides,
 /// because a checked-in file's separators are part of matching it.
+///
+/// # Errors
+///
+/// Returns one message per unreadable directory or entry, or one message when
+/// no proposal declarations are found.
 pub fn Fn(Directory:&Path, Eol:&str) -> Result<String, Vec<String>> {
 	let Entries = R!(Take_Ok(std::fs::read_dir(Directory), Each, Cause, {
 		return Err(vec![format!(

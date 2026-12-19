@@ -1,27 +1,32 @@
 //! # Server::Carry: the asset half of the compile
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Copies every non-code file from the source tree into the output tree.
+//! - `Fn(From: &str, To: &str, Exclusions: &[&str]) -> anyhow::Result<usize>`:
+//!   copies every file below `<From>` whose relative path contains no
+//!   non-empty exclusion substring and that is not classified as TypeScript
+//!   into `<To>`, creating parent directories, and returns the count.
+//! - `MUST` skip every file `Classify::SourceType::Fn` classifies as
+//!   TypeScript (`.ts`, `.tsx`, `.mts`), so source never lands in the compiled
+//!   tree (mechanism: `is_typescript()` check).
+//! - Refuses an I/O error from `create_dir_all` or `copy` as `Err`
+//!   (mechanism: `?`/`anyhow::Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The compile writes `.ts` and nothing else, so without this the tree ships no
-//! stylesheets, no `codicon.ttf`, no images and no `.html` - the workbench
-//! loads and shows no icons, because the font its CSS points at does not exist.
-//! This is the asset half of the build, and it belongs to the same mutation as
-//! the compile that produces the half it complements.
+//! - Exclusion matching is substring on the relative path, not a glob.
+//! - Unreadable walk entries and failed `strip_prefix` calls are skipped, not
+//!   reported.
+//! - Does not delete files already present under `<To>`.
 //!
-//! ## What it refuses
-//!
-//! - A second exclusion list: the compile's own exclusions are passed in, so
-//!   the halves describe one set of inputs - a test fixture is not shipped just
-//!   because it is a `.png`.
-//! - Code carried as an asset: `.tsx` and `.mts` are TypeScript the compiler
-//!   does not compile yet; carrying them would put source in a tree whose whole
-//!   point is that it is the compiled half.
+//! Because: the compile writes `.ts` output only, so assets must be copied
+//! alongside it.
 
 /// Copy every non-code file from the source tree into the output tree.
+///
+/// # Errors
+///
+/// Returns the `create_dir_all` or `copy` I/O error.
 pub fn Fn(From:&str, To:&str, Exclusions:&[&str]) -> anyhow::Result<usize> {
 	let mut Carried = 0usize;
 

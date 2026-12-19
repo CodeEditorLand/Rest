@@ -1,32 +1,30 @@
 //! # NLS::Extract: read the keys a source declares
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The extraction of localization keys: `localize('key', 'value')` and
-//! `localize2('key', 'value', 'detail')`, with or without the `nls.` receiver.
+//! - `Fn(Source: &str) -> BBTreeMap<String, String>`: parses `<Source>` as
+//!   TypeScript and collects every `localize`/`localize2` call's first two
+//!   string-literal arguments into a key-to-default map; a call may use a bare
+//!   identifier or the `nls.` receiver.
+//! - `MUST` keep the first default for a duplicate key (mechanism:
+//!   `entry(...).or_insert(...)`).
+//! - Refuses a key or value that is not a string literal: the call is ignored
+//!   (mechanism: `match` on `Argument::StringLiteral`).
+//! - Refuses a receiver other than bare `localize`/`localize2` or
+//!   `nls.<those>` (mechanism: `Callee` match returning `None`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Extraction runs before compilation and must not fail on source that does not
-//! compile yet - a key-to-default map is all the bundle needs, and it can be
-//! read from the syntax tree without type information.
+//! - Does not type-check or require `<Source>` to compile; it parses with
+//!   `SourceType::ts()` and ignores parse diagnostics.
+//! - Does not resolve keys built at run time or calls whose first or second
+//!   argument is not a string literal.
 //!
-//! ## What it refuses
+//! Implementation detail: `Keys`, `Callee` and `Literal` are private helpers
+//! used only by `Fn`.
 //!
-//! - A key built at run time: only a string literal is a key.
-//! - A duplicate key with a second value: the first default wins, so the map is
-//!   stable across a reordered source.
-//! - **Pattern matching as a substitute for parsing.** This module used two
-//!   regular expressions over the source text. That is an antipattern: a regex
-//!   matches the characters `localize(` inside a comment or a string, cannot
-//!   tell which argument is the key once a call is reformatted or gains an
-//!   argument, and silently returns an empty map when the shape shifts. The
-//!   syntax tree has none of those failure modes - a call is a call, an
-//!   argument is an argument.
-//!
-//! ## Schema index
-//!
-//! `Extract` declares the operation and its one relation, the key map.
+//! Because: extraction runs before compilation and needs only the syntax tree,
+//! not type information.
 
 use bbtree::unsync::BBTreeMap;
 use oxc_allocator::Allocator;

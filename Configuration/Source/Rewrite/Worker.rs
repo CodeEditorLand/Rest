@@ -1,24 +1,31 @@
 //! # Rewrite::Worker: every worker-entry URL to an origin-based URL
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Collects every `new URL("<worker entry>", import.meta.url)` construction
-//! (a `WorkerMain.ts`/`.tsx`/`.js` or `Iframe.html` target) and rewrites it to
-//! `new URL("<application>/<resolved entry>", location.origin)`.
+//! - `Fn(Text: &str, FilePath: &str) -> Result<Outcome, Vec<String>>`: parses
+//!   `<Text>` as `FilePath`'s source type and replaces every
+//!   `new URL("<worker entry>", import.meta.url)` whose first argument names a
+//!   `WorkerMain.ts`/`.tsx`/`.js` or `Iframe.html` target with
+//!   `new URL("<application><resolved entry>", location.origin)`; prepends
+//!   `Marker`.
+//! - `MUST` resolve each entry relative to the module that names it and
+//!   convert `.ts`/`.tsx` to `.js` (mechanism: `Resolve`).
+//! - `MUST` leave a relative URL that names no worker entry alone (mechanism:
+//!   `IsWorkerEntry`).
+//! - Refuses parse errors and out-of-source spans as `Err(Vec<String>)`
+//!   (mechanism: `Result`/`match`).
+//! - Refuses a missing construction as `Ok(Outcome::Absent)` and a present
+//!   marker as `Ok(Outcome::AlreadyPresent)` (mechanism: `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A worker entry resolved against `import.meta.url` resolves against the
-//! module's own location - the wrong origin for the served product. The entry
-//! is resolved relative to the module that names it and rebased on
-//! `location.origin` under the application path.
+//! - Only a string-literal first argument and the literal `import.meta.url`
+//!   second argument are matched; computed URLs are ignored.
+//! - Strips a leading path up to `Target/Microsoft/VSCode/` when present; it
+//!   does not verify the file exists.
 //!
-//! ## What it refuses
-//!
-//! - A second rewrite: the marker is the evidence.
-//! - A parse with errors: the diagnostics are returned.
-//! - A construction whose span is outside the source: refused by name.
-//! - A relative URL that names no worker entry: left alone.
+//! Because: a worker entry resolved against `import.meta.url` uses the
+//! module's location, the wrong origin for the served product.
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{Argument, Expression, NewExpression};
@@ -202,6 +209,11 @@ fn Resolve(File:&str, Relative:&str) -> Option<String> {
 }
 
 /// Rewrite every worker-entry URL to an absolute origin-based URL.
+///
+/// # Errors
+///
+/// Returns the parse diagnostics, a message when a construction span is
+/// outside the source, or the `Patch` refusal formatted with `Debug`.
 pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	match Text.contains(Marker) {
 		true => {

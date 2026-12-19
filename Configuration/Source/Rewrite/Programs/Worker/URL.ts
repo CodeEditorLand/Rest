@@ -1,10 +1,16 @@
 // @ts-nocheck
 /**
- * Url - a worker entry resolved against the served origin.
+ * # Rest/Configuration/Source/Rewrite/Programs/Worker/URL.ts: a worker entry resolved against the served origin.
  *
- * Replaces `new URL("<entry>", import.meta.url)` in worker callers.
- * `__LAND_APPLICATION__` is the placement's application path; `__LAND_ENTRY__`
- * is the entry resolved relative to the module that names it.
+ * ## Contract
+ *
+ * - Produces `new URL("__LAND_APPLICATION____LAND_ENTRY__", location.origin)`, replacing `__LAND_APPLICATION__` with the placement's application path and `__LAND_ENTRY__` with the entry resolved relative to the naming module (mechanism: `Programs.rs` `Worker_Url_For`).
+ * - Replaces a `new URL("<entry>", import.meta.url)` construction in a worker caller (mechanism: `Rewrite::Worker::Fn`, matches only `WorkerMain.{ts,tsx,js}` and `Iframe.html` targets).
+ *
+ * ## Limits
+ *
+ * - Fragment, not a module: depends on the `location` global and on `// @ts-nocheck`.
+ * - Does not resolve the entry itself; the caller passes the already resolved path.
  */
 
 new URL("__LAND_APPLICATION____LAND_ENTRY__", location.origin)

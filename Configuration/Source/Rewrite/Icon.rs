@@ -1,24 +1,29 @@
 //! # Rewrite::Icon: the URL chains the stylesheet and file-icon modules bake in
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Appends a chain of `.replace(/vscode-file://vscode-app/.../g, location.origin
-//! + ...)` calls to the expression that joins the CSS rules in
-//! `iconsStyleSheet.js` and `fileIconThemeData.js`, so the scheme URLs become
-//! origin URLs as the CSS is produced rather than after it is written.
+//! - `ChainFor(Placement: &Placement) -> String`: the replacement chain for
+//!   one placement.
+//! - `Chain() -> String`: the chain for `Witness()`.
+//! - `Fn(Text: &str, FilePath: &str) -> Outcome`: for `iconsStyleSheet.js` or
+//!   `fileIconThemeData.js`, appends the chain to the `rules` or `cssRules`
+//!   join expression via `Insert::Fn`.
+//! - `MUST` own only the two icon modules; another path returns `Absent`
+//!   (mechanism: `ends_with` check + `match`).
+//! - Refuses a second rewrite with `AlreadyPresent` when the module's marker
+//!   is present (mechanism: `Insert::Fn` stamp check).
+//! - Refuses an absent, ambiguous or stale anchor as `Absent` (mechanism:
+//!   `match` mapping `Insert::Outcome`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Upstream's icon stylesheets reference `vscode-file://vscode-app/...` paths;
-//! the served product lives under `/Static/Application/` on its own origin.
-//! The chain is inserted at an exact anchor (`Insert::Fn`), so a changed join
-//! expression is `Absent` rather than a silent miss.
+//! - Does not parse the module; the anchor is exact emitted text from
+//!   `Programs::Icon_Join_Shape`.
+//! - `Absent` does not distinguish an unowned module, a missing anchor, an
+//!   ambiguous anchor or a stale marker.
 //!
-//! ## What it refuses
-//!
-//! - A module this operation does not own: `Absent`.
-//! - A second rewrite: the module's own stamp (`SheetMarker`/`ThemeMarker`).
-//! - An ambiguous or stale anchor: `Absent` (the dispatcher refuses it).
+//! Because: upstream's icon stylesheets reference scheme URLs; the served
+//! product lives under the application path on its own origin.
 
 use super::{Outcome, Placement, Witness};
 

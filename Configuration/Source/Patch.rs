@@ -1,31 +1,30 @@
 //! # Patch: validated range edits on one source revision
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! An edit is a byte span, the bytes expected there, and the bytes that
-//! replace them. `Fn` applies an ordered, non-overlapping set in one pass and
-//! returns the new text, or refuses the whole set.
+//! - `Fn(Source: &str, Edits: &[Edit]) -> Result<String, Refusal>`: applies an
+//!   ordered, non-overlapping set of byte-span edits to `<Source>` and returns
+//!   the new text, or refuses the whole set.
+//! - `Edit`: `Start`, `End`, `Expected` and `Replacement` for one span.
+//! - `MUST` verify `Expected` matches the bytes at each span before replacing
+//!   them (mechanism: `Source[Start..End] == Expected`).
+//! - `MUST NOT` re-read an edit's own replacement as source (mechanism: output
+//!   built from the original source between spans).
+//! - Refuses a span outside the source or reversed as `Range`, a span that
+//!   splits a UTF-8 code point as `Boundary`, overlapping spans as `Overlap`,
+//!   two insertions at one point or an insertion touching a replacement as
+//!   `AmbiguousInsertion`, bytes that differ from `Expected` as `Drift`, and a
+//!   realised length that overflows as `Capacity` (mechanism:
+//!   `Result`/`match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Most of Output's mutations change one declaration in a large file that the
-//! upstream build already produced. Regenerating that file from an AST would
-//! discard formatting, comments and every byte the mutation does not own, so
-//! the alternative is to prove the edit landed on the bytes it was computed
-//! from. `Expected` is that proof: a span that no longer holds the observed
-//! text is drift, not an edit.
+//! - Does not write to disk; the call is all-or-nothing and returns text only.
+//! - Does not convert spans between OXC byte offsets and UTF-16 code units;
+//!   the caller supplies byte spans.
 //!
-//! ## What it refuses
-//!
-//! - A span outside the source or reversed: `Range`.
-//! - A span that splits a UTF-8 code point: `Boundary`. OXC reports byte spans;
-//!   a TypeScript oracle reports UTF-16 code units; converting between them is
-//!   the caller's job, and this check is where a bad conversion stops.
-//! - Overlapping spans: `Overlap`.
-//! - Two insertions at one point, or an insertion touching a replacement:
-//!   `AmbiguousInsertion`, because their order would be the sort's, not the
-//!   specification's.
-//! - Bytes that differ from `Expected`: `Drift`.
+//! Because: most mutations change one declaration in a large emitted file;
+//! `Expected` proves the edit landed on the bytes it was computed from.
 //!
 //! Implementation detail: the edits are sorted once, and the result is built
 //! from the source between them, so an edit's own replacement is never
@@ -70,6 +69,11 @@ pub enum Refusal {
 }
 
 /// Apply the edits to one source text, or refuse all of them.
+///
+/// # Errors
+///
+/// Returns `Refusal` when a span is out of range, split, overlapping,
+/// ambiguous, drifted from `Expected`, or the realised length overflows.
 pub fn Fn(Source:&str, Edits:&[Edit]) -> Result<String, Refusal> {
 	let mut Sorted:Vec<&Edit> = Edits.iter().collect();
 
