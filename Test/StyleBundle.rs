@@ -19,6 +19,7 @@
 //!   and removed afterwards, so the test does not depend on the working tree.
 //! - A silent failure: a bundle or print error fails the test with its message.
 
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
@@ -27,11 +28,14 @@
 	unused_imports,
 	unused_variables,
 	unused_assignments,
+	unused_mut,
 	clippy::single_match,
 	clippy::collapsible_match,
 	clippy::match_like_matches_macro,
 	clippy::needless_match,
-	clippy::question_mark
+	clippy::question_mark,
+	clippy::tabs_in_doc_comments,
+	clippy::unnecessary_lazy_evaluations
 )]
 
 use std::path::PathBuf;

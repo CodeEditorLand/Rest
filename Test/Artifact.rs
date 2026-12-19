@@ -21,6 +21,7 @@
 //!   run cannot make a freshness test pass.
 //! - An assertion on the outcome alone: the bytes on disk are read back.
 
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
@@ -29,11 +30,14 @@
 	unused_imports,
 	unused_variables,
 	unused_assignments,
+	unused_mut,
 	clippy::single_match,
 	clippy::collapsible_match,
 	clippy::match_like_matches_macro,
 	clippy::needless_match,
-	clippy::question_mark
+	clippy::question_mark,
+	clippy::tabs_in_doc_comments,
+	clippy::unnecessary_lazy_evaluations
 )]
 
 use std::path::{Path, PathBuf};
