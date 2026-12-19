@@ -1,4 +1,5 @@
 // @ts-nocheck
+/*! Sequential dynamic import loader */
 /**
  * # Rest/Configuration/Source/Rewrite/Programs/Sequential/Loader.ts: the sequential workbench loader for one import list.
  *
