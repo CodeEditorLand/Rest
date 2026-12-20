@@ -8,7 +8,7 @@
 # lifecycle script.
 #
 # Usage:
-#   sh prepublishOnly.sh
+#   bash prepublishOnly.sh
 #
 # Environment Variables:
 #   REST_BUILD_TARGET - Override the build target (default: auto-detect)
