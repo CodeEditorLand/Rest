@@ -242,7 +242,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	let GenerateSpan = GenerateStarted.elapsed();
 
 	println!(
-		"carried	{} asset(s) \ stripped {} module(s) \ {} map(s) dropped \ \
+		"carried	{} asset(s) \\ stripped {} module(s) \\ {} map(s) dropped \\ \
 		 bundle written",
 		Assets, Stripped, Dropped
 	);
@@ -268,8 +268,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// the bundled ones are counted, not guessed at.
 
 	println!(
-		"phases\tcarry {:?} \ strip {:?} \ generate {:?} \ place {:?} \ \
-		 manifest {:?} \ extensions {:?}",
+		"phases\tcarry {:?} \\ strip {:?} \\ generate {:?} \\ place {:?} \\ \
+		 manifest {:?} \\ extensions {:?}",
 		CarrySpan,
 		StripSpan,
 		GenerateSpan,
