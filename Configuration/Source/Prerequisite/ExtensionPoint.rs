@@ -6,7 +6,7 @@
 //!   `<Root>` (excluding `.d.ts`), collects extension point names from
 //!   `registerExtensionPoint` calls and resolves constant and parameter
 //!   descriptors across the tree; returns names and the unresolved count.
-//! - `JSON(Names: &BTreeSet<String>, Eol: &str) -> String`: renders the names
+//! - `JSON(Names: &BBTreeSet<String>, Eol: &str) -> String`: renders the names
 //!   as the JSON array upstream commits, using `<Eol>`.
 //! - `MUST` collect from the syntax tree, not a text scan (mechanism: OXC
 //!   `Visit` over each file).
@@ -35,10 +35,12 @@
 //! supplied by call sites in a third, so one collector spans the tree.
 
 use std::{
-	collections::{BTreeSet, HashMap},
+	collections::HashMap,
 	path::Path,
 	sync::Arc,
 };
+
+use bbtree::unsync::BBTreeSet;
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast;
@@ -57,7 +59,7 @@ const MethodName:&str = "registerExtensionPoint";
 /// What one pass found.
 pub struct Found {
 	/// The names it read.
-	pub Names:BTreeSet<String>,
+	pub Names:BBTreeSet<String>,
 
 	/// Descriptors it saw but could not resolve.
 	pub Unresolved:usize,
@@ -186,7 +188,7 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 }
 
 /// The names as the JSON array upstream commits.
-pub fn JSON(Names:&BTreeSet<String>, Eol:&str) -> String {
+pub fn JSON(Names:&BBTreeSet<String>, Eol:&str) -> String {
 	let Body = Names
 		.iter()
 		.map(|Each| format!("\t\"{}\"", Each))
@@ -335,7 +337,7 @@ fn Argument(Value:&ast::Argument<'_>) -> String {
 /// one file can only be resolved against declarations and call sites in others.
 #[derive(Default)]
 struct Collector {
-	Names:BTreeSet<String>,
+	Names:BBTreeSet<String>,
 
 	Unresolved:usize,
 

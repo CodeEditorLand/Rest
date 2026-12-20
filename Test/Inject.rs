@@ -109,7 +109,7 @@ fn EveryWorkbenchMarkerIsUniqueAndIdempotent() {
 
 	assert_eq!(Markers.len(), 12);
 
-	let Unique:std::collections::BTreeSet<&&str> = Markers.iter().collect();
+	let Unique:bbtree::unsync::BBTreeSet<&&str> = Markers.iter().collect();
 
 	assert_eq!(Unique.len(), Markers.len());
 

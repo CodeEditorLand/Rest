@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Reachable(Base: &Path, Roots: &[&str]) -> (BTreeSet<PathBuf>, usize)`:
+//! - `Reachable(Base: &Path, Roots: &[&str]) -> (BBTreeSet<PathBuf>, usize)`:
 //!   walks compiled modules from `<Roots>` under `<Base>` through relative
 //!   import/export specifiers and returns the reachable paths and the count of
 //!   relative specifiers that resolved nowhere.
@@ -35,10 +35,9 @@
 //! Because: reachability answers how much of the compiled tree the entries
 //! reach without a bundler, package manager or change to the emitted bytes.
 
-use std::{
-	collections::BTreeSet,
-	path::{Component, Path, PathBuf},
-};
+use std::path::{Component, Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
 
 use anyhow::Result;
 use oxc_allocator::Allocator;
@@ -95,10 +94,10 @@ pub mod Explore {
 	//! Because: deriving the source-tree exploration from the same OXC walk
 	//! keeps the answer measured rather than estimated.
 
-	use std::{
-		collections::{BTreeMap, VecDeque},
-		path::Path,
-	};
+	use std::collections::VecDeque;
+	use std::path::Path;
+
+	use bbtree::unsync::BBTreeMap;
 
 	use anyhow::Result;
 
@@ -228,7 +227,7 @@ pub mod Explore {
 	struct Graph {
 		Files:Vec<String>,
 
-		Index:BTreeMap<String, usize>,
+		Index:BBTreeMap<String, usize>,
 
 		Edges:Vec<Vec<usize>>,
 
@@ -236,11 +235,11 @@ pub mod Explore {
 
 		Closed:usize,
 
-		Open_Inside:BTreeMap<String, usize>,
+		Open_Inside:BBTreeMap<String, usize>,
 
-		Open_Node:BTreeMap<String, usize>,
+		Open_Node:BBTreeMap<String, usize>,
 
-		Open_Pkg:BTreeMap<String, usize>,
+		Open_Pkg:BBTreeMap<String, usize>,
 	}
 
 	/// Collapse `..` and `.` in a slash path without touching the filesystem.
@@ -268,7 +267,7 @@ pub mod Explore {
 
 		Spec:&str,
 
-		Index:&BTreeMap<String, usize>,
+		Index:&BBTreeMap<String, usize>,
 	) -> Option<usize> {
 		let Cand = match Spec.strip_prefix("vs/") {
 			Some(Rest) => Normalise(Rest),
@@ -344,7 +343,7 @@ pub mod Explore {
 
 		Files.sort();
 
-		let Index:BTreeMap<String, usize> = Files
+		let Index:BBTreeMap<String, usize> = Files
 			.iter()
 			.enumerate()
 			.map(|(Each, Rel)| (Rel.clone(), Each))
@@ -358,11 +357,11 @@ pub mod Explore {
 
 		let mut Closed = 0usize;
 
-		let mut Open_Inside:BTreeMap<String, usize> = BTreeMap::new();
+		let mut Open_Inside:BBTreeMap<String, usize> = BBTreeMap::new();
 
-		let mut Open_Node:BTreeMap<String, usize> = BTreeMap::new();
+		let mut Open_Node:BBTreeMap<String, usize> = BBTreeMap::new();
 
-		let mut Open_Pkg:BTreeMap<String, usize> = BTreeMap::new();
+		let mut Open_Pkg:BBTreeMap<String, usize> = BBTreeMap::new();
 
 		for (Each, Rel) in Files.iter().enumerate() {
 			let Path = Base.join(Rel);
@@ -455,7 +454,7 @@ pub mod Explore {
 	}
 
 	/// The top entries of a count map, as `key=value` joined by spaces.
-	fn Top(Map:&BTreeMap<String, usize>, Limit:usize) -> String {
+	fn Top(Map:&BBTreeMap<String, usize>, Limit:usize) -> String {
 		let mut Item:Vec<(&String, &usize)> = Map.iter().collect();
 
 		Item.sort_by(|A, B| B.1.cmp(A.1).then(A.0.cmp(B.0)));
@@ -592,7 +591,7 @@ pub mod Explore {
 
 		let mut Steps = 0usize;
 
-		let mut Cache:BTreeMap<usize, Vec<bool>> = BTreeMap::new();
+		let mut Cache:BBTreeMap<usize, Vec<bool>> = BBTreeMap::new();
 
 		loop {
 			let Remaining:Vec<usize> =
@@ -686,7 +685,7 @@ pub mod Explore {
 
 		let Count = Graph.Files.len();
 
-		let mut Contexts:BTreeMap<&str, usize> = BTreeMap::new();
+		let mut Contexts:BBTreeMap<&str, usize> = BBTreeMap::new();
 
 		for Rel in &Graph.Files {
 			*Contexts.entry(Context_Of(Rel)).or_default() += 1;
@@ -722,7 +721,7 @@ pub mod Explore {
 			Graph.Open_Pkg.values().sum::<usize>()
 		));
 
-		let mut Node_Dirs:BTreeMap<String, usize> = BTreeMap::new();
+		let mut Node_Dirs:BBTreeMap<String, usize> = BBTreeMap::new();
 
 		for Rel in &Graph.Files {
 			let Parts:Vec<&str> = Rel.split('/').collect();
@@ -749,7 +748,7 @@ pub mod Explore {
 
 		Out.push(format!("hole_node	{}", Top(&Graph.Open_Node, 12)));
 
-		let mut Context_Node:BTreeMap<String, usize> = BTreeMap::new();
+		let mut Context_Node:BBTreeMap<String, usize> = BBTreeMap::new();
 
 		for (Each, Rel) in Graph.Files.iter().enumerate() {
 			if Graph.Holes[Each][1] > 0 {
@@ -837,7 +836,7 @@ pub mod Explore {
 			));
 		}
 
-		let mut Unreached_Areas:BTreeMap<String, usize> = BTreeMap::new();
+		let mut Unreached_Areas:BBTreeMap<String, usize> = BBTreeMap::new();
 
 		let mut Unreached = 0usize;
 
@@ -935,8 +934,8 @@ pub mod Explore {
 
 /// The modules reachable from a set of entry paths, and how many relative
 /// specifiers resolved nowhere.
-pub fn Reachable(Base:&Path, Roots:&[&str]) -> (BTreeSet<PathBuf>, usize) {
-	let mut Seen:BTreeSet<PathBuf> = BTreeSet::new();
+pub fn Reachable(Base:&Path, Roots:&[&str]) -> (BBTreeSet<PathBuf>, usize) {
+	let mut Seen:BBTreeSet<PathBuf> = BBTreeSet::new();
 
 	let mut Frontier:Vec<PathBuf> = Vec::new();
 

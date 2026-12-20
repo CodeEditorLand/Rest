@@ -37,7 +37,9 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::{collections::BTreeSet, path::PathBuf};
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeSet;
 
 use Rest::Prerequisite::ExtensionPoint;
 
@@ -63,7 +65,7 @@ fn ExtractsTheCommittedNames() {
 
 	// The committed file is a JSON array of strings; its members are the
 	// expectation, and nothing else in it carries a quoted identifier.
-	let Expected:BTreeSet<String> = Committed
+	let Expected:BBTreeSet<String> = Committed
 		.split('"')
 		.skip(1)
 		.step_by(2)
