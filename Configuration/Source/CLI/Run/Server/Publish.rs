@@ -25,7 +25,18 @@ pub fn Fn(Store:&str) {
 	// A repo-relative guess resolved against this process's working directory
 	// (`Element/Rest`) and named a path that does not exist - which the
 	// refusal caught rather than recording a phantom artefact.
-	let At = crate::Layout::Default::Fn().Target;
+	//
+	// `Layout::Default::Fn().Target` is relative to the run's working directory
+	// (`Element/Rest`), while `Store::Publish` resolves relative addresses
+	// against the Land root; join the working directory first so the publish
+	// names `Element/Rest/Target/...` instead of `../Rest/...` outside the root.
+	let At = match std::env::current_dir() {
+		Ok(Cwd) => Cwd.join(crate::Layout::Default::Fn().Target),
+
+		Err(_) => std::path::PathBuf::from(crate::Layout::Default::Fn().Target),
+	};
+
+	let At = At.to_string_lossy().into_owned();
 
 	match Store::Publish::Fn(
 		std::path::Path::new(Store),
