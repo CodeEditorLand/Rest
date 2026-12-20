@@ -82,11 +82,11 @@ fn the_generated_match_arms_classify_builtins_contexts_and_topics() {
 	assert_eq!(Explore::Topics.len(), 11);
 }
 
-/// `Explore::Fn` runs over the default layout and the product's entry set
-/// without refusing, and leaves the committed projection unchanged.
+/// `Explore::Render` runs over the default layout and the product's entry set
+/// without refusing and without rewriting the committed projection.
 #[test]
 fn the_exploration_runs_over_the_default_layout() {
-	Explore::Fn(
+	Explore::Render(
 		&Rest::Layout::Default::Fn(),
 		Rest::Server::Product()
 			.Entries()
