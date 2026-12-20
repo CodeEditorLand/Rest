@@ -27,12 +27,17 @@
 //! module's location, the wrong origin for the served product.
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{Argument, Expression, NewExpression};
+
 use oxc_ast_visit::{Visit, walk::walk_new_expression};
+
 use oxc_parser::Parser;
+
 use oxc_span::GetSpan;
 
 use super::{Outcome, Witness};
+
 use crate::Patch;
 
 /// The marker the worker-URL rewrite leaves behind.
@@ -40,6 +45,7 @@ pub const Marker:&str = Store::Vocabulary::Marker::Worker;
 
 /// Collects every `new URL("<worker entry>", import.meta.url)` construction.
 struct Workers<'a> {
+
 	Text:&'a str,
 
 	File:&'a str,
@@ -48,6 +54,7 @@ struct Workers<'a> {
 }
 
 impl<'a, 'ast> Visit<'ast> for Workers<'a> {
+
 	fn visit_new_expression(&mut self, Node:&NewExpression<'ast>) {
 		self.Match(Node);
 
@@ -56,6 +63,7 @@ impl<'a, 'ast> Visit<'ast> for Workers<'a> {
 }
 
 impl<'a> Workers<'a> {
+
 	/// Record one construction when it names a worker entry.
 	fn Match(&mut self, Node:&NewExpression) {
 		match match &Node.callee {
@@ -122,9 +130,12 @@ impl<'a> Workers<'a> {
 			Some(Each) => {
 				self.Found.push((
 					Span.start as usize,
+
 					Span.end as usize,
+
 					crate::Rewrite::Programs::Worker_Url_For(
 						Witness().Application,
+
 						&Each,
 					),
 				))
@@ -137,16 +148,21 @@ impl<'a> Workers<'a> {
 
 /// Whether a relative URL names a worker entry.
 fn IsWorkerEntry(Relative:&str) -> bool {
+
 	let Path = Relative.split('?').next().unwrap_or("");
 
 	Path.ends_with("WorkerMain.ts")
+
 		|| Path.ends_with("WorkerMain.tsx")
+
 		|| Path.ends_with("WorkerMain.js")
+
 		|| Path.ends_with("Iframe.html")
 }
 
 /// Resolve a relative worker entry against the module that names it.
 fn Resolve(File:&str, Relative:&str) -> Option<String> {
+
 	let Path = Relative.split('?').next().unwrap_or("");
 
 	let Path = match Path.strip_suffix(".ts") {
@@ -209,6 +225,7 @@ fn Resolve(File:&str, Relative:&str) -> Option<String> {
 /// Returns the parse diagnostics, a message when a construction span is
 /// outside the source, or the `Patch` refusal formatted with `Debug`.
 pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
+
 	match Text.contains(Marker) {
 		true => {
 			return Ok(Outcome::AlreadyPresent);
@@ -221,7 +238,9 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 
 	let Return = Parser::new(
 		&Allocator,
+
 		Text,
+
 		crate::Classify::SourceType::Fn(FilePath),
 	)
 	.parse();
@@ -257,6 +276,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 			None => {
 				return Err(vec![format!(
 					"{}: a construction span is outside the source",
+
 					FilePath
 				)]);
 			},

@@ -30,6 +30,7 @@ use lightningcss::{
 
 /// One compiled stylesheet.
 pub struct Struct {
+
 	/// The emitted CSS.
 	pub Code:String,
 
@@ -55,6 +56,7 @@ pub fn Fn(
 
 	Targets:Targets,
 ) -> Result<Struct, Vec<String>> {
+
 	let mut Sheet = StyleSheet::parse(Text, ParserOptions::default())
 		.map_err(|Cause| vec![format!("CSS parse error: {}", Cause)])?;
 

@@ -18,6 +18,7 @@
 
 /// Publish the `Tree` artefact.
 pub fn Fn(Store:&str) {
+
 	// The variant this build produced; empty means "any" to a consumer.
 	let Variant = R!(std::env::var("Product") |> Default);
 
@@ -41,14 +42,19 @@ pub fn Fn(Store:&str) {
 
 	match Store::Publish::Fn(
 		std::path::Path::new(Store),
+
 		"Rest",
+
 		"Tree",
+
 		&At,
+
 		&Variant,
 	) {
 		Ok(Published) => {
 			println!(
 				"published {} {} digest {}",
+
 				Published.Element, Published.Kind, Published.Digest
 			)
 		},

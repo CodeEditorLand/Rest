@@ -47,6 +47,7 @@ pub mod Write;
 
 /// The OXC compiler: options, totals, and the compile run.
 pub struct Struct {
+
 	/// The typed options every file is compiled under.
 	pub Config:Configuration::Compiler::Struct,
 
@@ -55,6 +56,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Create a compiler with the given options.
 	pub fn Fn(Config:Configuration::Compiler::Struct) -> Self {
 		Self { Config, Metric:Arc::new(Mutex::new(Metric::Struct::default())) }

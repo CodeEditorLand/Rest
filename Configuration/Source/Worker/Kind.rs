@@ -18,6 +18,7 @@
 /// The context a worker runs in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Enum {
+
 	/// A classic worker (`importScripts`).
 	Classic,
 
@@ -27,6 +28,7 @@ pub enum Enum {
 }
 
 impl Enum {
+
 	/// The lowercase identifier this kind serialises as.
 	pub fn As_str(&self) -> &'static str {
 		match self {

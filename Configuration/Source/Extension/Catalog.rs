@@ -40,6 +40,7 @@ use crate::Layout;
 
 /// The rows one derivation produced and the coverage of the pass.
 pub struct Outcome {
+
 	/// One row per pinned extension directory with a manifest.
 	pub Rows:Vec<Store::Extension::Type>,
 
@@ -55,6 +56,7 @@ pub struct Outcome {
 
 /// Derive the extension rows from the pinned upstream tree.
 pub fn Fn(Paths:&Layout::Struct) -> Outcome {
+
 	let Root = Path::new(Paths.Dependency).join(Paths.Extension);
 
 	let mut Rows:Vec<Store::Extension::Type> = Vec::new();
@@ -67,8 +69,11 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 
 	let Entries = R!(Take_Ok_Or(
 		std::fs::read_dir(&Root),
+
 		Each,
+
 		_,
+
 		return Outcome { Rows, Surfaces, Scanned, Skipped }
 	));
 
@@ -84,7 +89,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 				.file_name()
 				.and_then(|Each| Each.to_str())
 				.map(str::to_string),
+
 			Name,
+
 			{
 				continue;
 			}
@@ -134,7 +141,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 
 		Surfaces.extend(crate::Fact::Contribution::From(
 			&Parsed,
+
 			&Id,
+
 			&format!("extensions/{Name}/package.json"),
 		));
 
@@ -168,10 +177,12 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 
 /// The declared runtime dependencies of one manifest as sorted `name@range`.
 fn Dependencies_Of(Parsed:&Value) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	if let Some(Map) =
 		Parsed.get("dependencies").and_then(|Each| Each.as_object())
+
 	{
 		for (Name, Range) in Map {
 			let Range = Range.as_str().unwrap_or("*");
@@ -191,12 +202,18 @@ fn Dependencies_Of(Parsed:&Value) -> Vec<String> {
 ///
 /// Returns the store's error message when the rows cannot be written.
 pub fn Write(Store:&Path, Outcome:&Outcome) -> Result<usize, String> {
+
 	Store::Extension::Write_With(
 		Store,
+
 		&Outcome.Rows,
+
 		Outcome.Scanned,
+
 		Outcome.Skipped,
+
 		"rest:extension-catalog",
+
 		"extensions",
 	)
 }
@@ -209,12 +226,16 @@ pub fn Write(Store:&Path, Outcome:&Outcome) -> Result<usize, String> {
 /// another directory name; the extension resolves the placed name, so the
 /// placement has to honour the alias instead of a hardcoded pair.
 pub fn Shared(Paths:&Layout::Struct) -> Vec<(String, String)> {
+
 	let Manifest = Path::new(Paths.Dependency).join("package.json");
 
 	let Raw = R!(Take_Ok_Or(
 		std::fs::read_to_string(&Manifest),
+
 		Each,
+
 		_,
+
 		return Vec::new()
 	));
 
@@ -226,7 +247,9 @@ pub fn Shared(Paths:&Layout::Struct) -> Vec<(String, String)> {
 	for Section in ["dependencies", "devDependencies"] {
 		let Map = R!(Let_Some(
 			Parsed.get(Section).and_then(|Each| Each.as_object()),
+
 			Map,
+
 			{
 				continue;
 			}
@@ -235,7 +258,9 @@ pub fn Shared(Paths:&Layout::Struct) -> Vec<(String, String)> {
 		for (Name, Value) in Map {
 			let Alias = R!(Let_Some(
 				Value.as_str().and_then(|Each| Each.strip_prefix("npm:")),
+
 				Alias,
+
 				{
 					continue;
 				}
@@ -281,6 +306,7 @@ pub fn Dependency_Names(
 
 	Excluded:&[String],
 ) -> Vec<String> {
+
 	let mut Names:Vec<String> = Vec::new();
 
 	for Row in Rows {

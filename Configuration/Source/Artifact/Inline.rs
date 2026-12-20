@@ -20,6 +20,7 @@ use super::{Candidate, DataPrefix, Outcome};
 
 /// Write an inline body to the destination.
 pub fn Fn(Each:&Candidate) -> Outcome {
+
 	let Body = &Each.From[DataPrefix.len()..];
 
 	let Destination = std::path::Path::new(&Each.To);
@@ -51,6 +52,7 @@ pub fn Fn(Each:&Candidate) -> Outcome {
 		.map(|Parent| std::fs::create_dir_all(Parent))
 		.unwrap_or(Ok(()))
 		.and_then(|_| std::fs::write(Destination, Body))
+
 	{
 		Ok(_) => Outcome::Published(Each.clone()),
 

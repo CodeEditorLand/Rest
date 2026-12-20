@@ -29,8 +29,11 @@
 //! declarations until the body is copied into another scope.
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::Statement;
+
 use oxc_parser::Parser;
+
 use oxc_span::{GetSpan, SourceType};
 
 use crate::Patch;
@@ -41,6 +44,7 @@ pub const Marker:&str = "/* __LAND_FUNCTIONS_HOISTED__ */";
 /// What one hoist did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {
+
 	/// The module with its declarations moved to the front.
 	Hoisted(String),
 
@@ -58,6 +62,7 @@ pub enum Outcome {
 /// Returns the parser diagnostics when the source does not parse, or an error
 /// string when a declaration span is outside the source or a patch conflicts.
 pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
+
 	match Text.contains(Marker) {
 		true => {
 			return Ok(Outcome::AlreadyPresent);
@@ -106,6 +111,7 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 			None => {
 				return Err(vec![format!(
 					"a declaration span {}..{} is outside the source",
+
 					Start, End
 				)]);
 			},

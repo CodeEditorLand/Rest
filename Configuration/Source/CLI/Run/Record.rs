@@ -16,6 +16,7 @@
 
 /// Report a table write that carries no coverage figures.
 pub fn Plain(Name:&str, Outcome:Result<usize, String>) {
+
 	match Outcome {
 		Ok(Count) => {
 			println!("{Name}\t{Count} record(s) written")
@@ -35,6 +36,7 @@ pub fn Scoped(
 
 	Skipped:usize,
 ) {
+
 	match Outcome {
 		Ok(Count) => {
 			println!(

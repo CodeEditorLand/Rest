@@ -321,6 +321,7 @@ fn EveryMovedContractKeepsItsPlacement() {
 
 /// A contract with one binding between two module identities.
 fn Contract(Original:&str, Provider:&str) -> Substitute::Type::Substitution {
+
 	Substitute::Type::Substitution {
 		Exports:vec![Substitute::Type::ExportBinding {
 			Original:"A".to_string(),
@@ -348,6 +349,7 @@ fn Contract(Original:&str, Provider:&str) -> Substitute::Type::Substitution {
 ///
 /// Panics when the contract materialises instead of being refused.
 fn Reason(Each:&Substitute::Type::Substitution) -> String {
+
 	match Substitute::Materialize::Fn(Each) {
 		Substitute::Type::Materialization::Refused { Reason } => Reason,
 
@@ -360,8 +362,10 @@ fn Reason(Each:&Substitute::Type::Substitution) -> String {
 /// An absolute module identity is refused.
 #[test]
 fn AbsoluteModuleIsRefused() {
+
 	assert_eq!(
 		Reason(&Contract("/vs/platform/service.js", "vs/platform/Other.js")),
+
 		"a module identity must be relative to its root"
 	);
 }
@@ -369,11 +373,14 @@ fn AbsoluteModuleIsRefused() {
 /// A module identity naming a filesystem volume is refused.
 #[test]
 fn VolumeModuleIsRefused() {
+
 	assert_eq!(
 		Reason(&Contract(
 			"C:\\vs\\platform\\service.js",
+
 			"vs/platform/Other.js"
 		)),
+
 		"a module identity must not name a filesystem volume"
 	);
 }
@@ -381,8 +388,10 @@ fn VolumeModuleIsRefused() {
 /// A module identity traversing above the root is refused.
 #[test]
 fn ParentTraversalIsRefused() {
+
 	assert_eq!(
 		Reason(&Contract("vs/../../outside.js", "vs/platform/Other.js")),
+
 		"a module identity must not traverse above its root"
 	);
 }
@@ -390,8 +399,10 @@ fn ParentTraversalIsRefused() {
 /// Replacing a module with itself is refused.
 #[test]
 fn SelfSubstitutionIsRefused() {
+
 	assert_eq!(
 		Reason(&Contract("vs/platform/service.js", "vs/platform/service.js")),
+
 		"a substitution must replace one module with another"
 	);
 }
@@ -399,6 +410,7 @@ fn SelfSubstitutionIsRefused() {
 /// Forwarding the same original export name twice is refused.
 #[test]
 fn DuplicateExportIsRefused() {
+
 	assert_eq!(
 		Reason(&Substitute::Type::Substitution {
 			Exports:vec![
@@ -426,6 +438,7 @@ fn DuplicateExportIsRefused() {
 
 			Surface:Substitute::Type::Surface::Export,
 		}),
+
 		"a substitution must not forward one export name twice"
 	);
 }
@@ -439,6 +452,7 @@ fn DuplicateExportIsRefused() {
 /// silently retargets by basename without re-deriving the registration.
 #[test]
 fn ContractsAreCheckedAgainstThePinnedSource() {
+
 	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Dependency/Microsoft/Dependency/Editor");
 
@@ -456,13 +470,16 @@ fn ContractsAreCheckedAgainstThePinnedSource() {
 	for (Identity, Present) in Update {
 		assert!(
 			!Present,
+
 			"{} resolved against the pinned tree; the audit says it must not",
+
 			Identity
 		);
 	}
 
 	assert!(
 		Verdict.iter().any(|(_, Present)| *Present),
+
 		"the witness found no contract at all, which means the root is wrong"
 	);
 }
@@ -474,6 +491,7 @@ fn ContractsAreCheckedAgainstThePinnedSource() {
 /// as its reason.
 #[test]
 fn RegistrationSurfaceIsNotRealisedAsAReExport() {
+
 	let Each = Substitute::Contract::SearchService();
 
 	assert_eq!(Each.Surface, Substitute::Type::Surface::Registration);
@@ -492,12 +510,14 @@ fn RegistrationSurfaceIsNotRealisedAsAReExport() {
 /// The browser search contract has `Surface::Export` and materialises.
 #[test]
 fn ExportSurfaceStillMaterialises() {
+
 	let Each = Substitute::Contract::BrowserSearchService();
 
 	assert_eq!(Each.Surface, Substitute::Type::Surface::Export);
 
 	assert!(matches!(
 		Substitute::Materialize::Fn(&Each),
+
 		Substitute::Type::Materialization::Ok { .. }
 	));
 }
@@ -506,6 +526,7 @@ fn ExportSurfaceStillMaterialises() {
 /// returns none.
 #[test]
 fn ContractsAreSelectableByServiceToken() {
+
 	let Search = Rest::Substitute::Contract::ForService("searchService");
 
 	assert_eq!(Search.len(), 2, "desktop and browser both realise the token");
@@ -526,6 +547,7 @@ fn ContractsAreSelectableByServiceToken() {
 /// Every registry contract has a non-empty `Service` token.
 #[test]
 fn EveryContractNamesAService() {
+
 	for Each in Substitute::Contract::Registry() {
 		assert!(!Each.Service.is_empty(), "{}", Each.Identity);
 	}

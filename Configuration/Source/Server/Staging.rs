@@ -46,6 +46,7 @@ use anyhow::Context as _;
 /// Returns an error when a walk entry cannot be read, or when a directory or
 /// file cannot be created or copied.
 pub fn Copy_Tree(From:&Path, To:&Path) -> anyhow::Result<()> {
+
 	for Each in walkdir::WalkDir::new(From) {
 		let Entry = Each?;
 
@@ -79,6 +80,7 @@ pub fn Copy_Tree(From:&Path, To:&Path) -> anyhow::Result<()> {
 ///
 /// Returns an error when the rename fails.
 pub fn Recover(Final:&str, Previous:&str) -> anyhow::Result<()> {
+
 	if !Path::new(Final).exists() && Path::new(Previous).exists() {
 		std::fs::rename(Previous, Final)?;
 	}
@@ -101,6 +103,7 @@ pub fn Recover(Final:&str, Previous:&str) -> anyhow::Result<()> {
 /// be moved aside, or `Staging` cannot be renamed into `Final`. When the last
 /// rename fails and `Final` was moved aside, it is renamed back.
 pub fn Swap(Final:&str, Staging:&str, Previous:&str) -> anyhow::Result<()> {
+
 	if Path::new(Previous).exists() {
 		std::fs::remove_dir_all(Previous)
 			.with_context(|| format!("remove previous tree {Previous}"))?;

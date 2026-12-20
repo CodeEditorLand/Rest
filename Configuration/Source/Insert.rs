@@ -37,6 +37,7 @@
 /// What one insertion did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {
+
 	/// The text with the payload inserted.
 	Inserted(String),
 
@@ -63,6 +64,7 @@ pub enum Outcome {
 
 /// Insert a payload after the first occurrence of an anchor.
 pub fn Fn(Text:&str, Anchor:&str, Payload:&str, Marker:&str) -> Outcome {
+
 	// The fingerprint lives inside the comment: a bare hex digest after `*/`
 	// starts with a digit often enough to be parsed as a number.
 	let Head = match Marker.strip_suffix("*/") {
@@ -137,6 +139,7 @@ pub fn Fn(Text:&str, Anchor:&str, Payload:&str, Marker:&str) -> Outcome {
 
 /// A stable fingerprint of one payload, so a marker can name what it marks.
 fn Fingerprint(Payload:&str) -> String {
+
 	let mut Hash:u64 = 0xCBF2_9CE4_8422_2325;
 
 	for Each in Payload.as_bytes() {

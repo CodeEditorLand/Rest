@@ -16,6 +16,7 @@
 /// The walk options: what to exclude, where to start, and what to match.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Path fragments a walk skips.
 	pub Exclude:Vec<String>,
 
@@ -33,6 +34,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Build the walk options from the parsed `Walk` arguments.
 	pub fn Fn(
 		Root:&str,

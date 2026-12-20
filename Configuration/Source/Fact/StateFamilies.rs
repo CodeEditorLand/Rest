@@ -21,7 +21,9 @@
 //! table against the source instead of trusting a hand list.
 
 use oxc_ast::ast::TSEnumDeclaration;
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::GetSpan;
 
 /// Collect the state enums from one parsed program.
@@ -30,6 +32,7 @@ pub(crate) fn From<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::StateFamily::Type> {
+
 	let mut Collector = Collector { Out:Vec::new(), Text };
 
 	Collector.visit_program(Program);
@@ -39,6 +42,7 @@ pub(crate) fn From<'a>(
 
 /// Collects const state enums whose names carry a state suffix.
 struct Collector<'a> {
+
 	/// The full source text.
 	Text:&'a str,
 
@@ -48,12 +52,14 @@ struct Collector<'a> {
 
 /// A family name ends with one of the state-vocabulary suffixes.
 fn Wanted(Name:&str) -> bool {
+
 	["State", "Phase", "Kind", "Reason", "Mode", "Constants"]
 		.iter()
 		.any(|Suffix| Name.ends_with(Suffix))
 }
 
 impl<'a> Collector<'a> {
+
 	/// The source slice `Start..End`, clamped to the text length.
 	fn Slice(&self, Start:u32, End:u32) -> &'a str {
 		let From = (Start as usize).min(self.Text.len());
@@ -72,6 +78,7 @@ impl<'a> Collector<'a> {
 }
 
 impl<'a> Visit<'a> for Collector<'a> {
+
 	/// Record a const enum whose name has a state suffix.
 	fn visit_ts_enum_declaration(&mut self, It:&TSEnumDeclaration<'a>) {
 		let Name = It.id.name.as_str();

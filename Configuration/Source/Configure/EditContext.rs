@@ -32,9 +32,13 @@
 //! sits and record the default argument's span.
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{Argument, Expression, NewExpression};
+
 use oxc_ast_visit::{Visit, walk::walk_new_expression};
+
 use oxc_parser::Parser;
+
 use oxc_span::GetSpan;
 
 use crate::Patch;
@@ -47,6 +51,7 @@ pub const Property:&str = "editContext";
 
 /// One replacement of a boolean default.
 struct Edit {
+
 	Start:usize,
 
 	End:usize,
@@ -56,6 +61,7 @@ struct Edit {
 
 /// Collects the default argument of the named option registration.
 struct Collector<'a> {
+
 	Text:&'a str,
 
 	Property:&'a str,
@@ -64,6 +70,7 @@ struct Collector<'a> {
 }
 
 impl<'a, 'ast> Visit<'ast> for Collector<'a> {
+
 	fn visit_new_expression(&mut self, Node:&NewExpression<'ast>) {
 		let Named = match &Node.callee {
 			Expression::Identifier(Each) => Each.name == "EditorBooleanOption",
@@ -82,6 +89,7 @@ impl<'a, 'ast> Visit<'ast> for Collector<'a> {
 }
 
 impl<'a> Collector<'a> {
+
 	/// Record the default argument when the option name matches.
 	fn Argument(&mut self, Node:&NewExpression) {
 		let Arguments = &Node.arguments;
@@ -135,6 +143,7 @@ impl<'a> Collector<'a> {
 /// Returns the parser or patch diagnostics, each prefixed with `FilePath`,
 /// when the text cannot be parsed or patched.
 pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
+
 	Flip(Text, Property).map_err(|Each| {
 		Each.into_iter()
 			.map(|Message| format!("{}: {}", FilePath, Message))
@@ -153,6 +162,7 @@ pub fn Flip(
 
 	Name:&'static str,
 ) -> Result<Option<String>, Vec<String>> {
+
 	match Text.contains(Marker) {
 		true => {
 			return Ok(None);
@@ -197,6 +207,7 @@ pub fn Flip(
 		_ => {
 			return Err(vec![format!(
 				"{}: the default is `{}`, not a boolean literal",
+
 				Name, Edit.Expected
 			)]);
 		},

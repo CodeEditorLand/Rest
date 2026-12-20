@@ -26,6 +26,7 @@
 
 /// Whether one module path matches one pattern, as a glob.
 pub fn Matches(Module:&str, Pattern:&str) -> bool {
+
 	PathMatch(&Module.replace('\\', "/"), Pattern)
 }
 
@@ -36,6 +37,7 @@ pub fn Matches(Module:&str, Pattern:&str) -> bool {
 /// segment of the path. `Exclude::Path` reports families and never deletes, so
 /// a match is evidence rather than an action.
 pub fn PathMatch(Module:&str, Pattern:&str) -> bool {
+
 	let Segments:Vec<&str> =
 		Module.split('/').filter(|Each| !Each.is_empty()).collect();
 
@@ -47,6 +49,7 @@ pub fn PathMatch(Module:&str, Pattern:&str) -> bool {
 
 /// A pattern may begin at any segment of the module path.
 fn Anchored(Module:&[&str], Pattern:&[&str]) -> bool {
+
 	match Pattern.is_empty() {
 		true => {
 			return true;
@@ -70,6 +73,7 @@ fn Anchored(Module:&[&str], Pattern:&[&str]) -> bool {
 
 /// Segment-wise glob matching.
 fn Segments(Module:&[&str], Pattern:&[&str]) -> bool {
+
 	// A trailing `*` is a subtree in this data set: the historic patterns use
 	// it to mean "everything under this directory", and reading it as one
 	// segment would silently drop matches that were intended.
@@ -110,6 +114,7 @@ fn Segments(Module:&[&str], Pattern:&[&str]) -> bool {
 
 /// Whether one segment matches one pattern segment, with `*` inside it.
 fn Segment(Name:&str, Pattern:&str) -> bool {
+
 	let Name:Vec<char> = Name.chars().collect();
 
 	let Pattern:Vec<char> = Pattern.chars().collect();
@@ -185,5 +190,6 @@ fn Segment(Name:&str, Pattern:&str) -> bool {
 
 /// Whether one file name matches one entry pattern.
 pub fn EntryMatch(Module:&str, Pattern:&str) -> bool {
+
 	Module.rsplit('/').next().unwrap_or("") == Pattern.trim_start_matches('/')
 }

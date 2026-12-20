@@ -38,8 +38,11 @@
 use std::path::{Component, Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
+
 use anyhow::Result;
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	Argument,
 	CallExpression,
@@ -49,8 +52,11 @@ use oxc_ast::ast::{
 	ImportDeclaration,
 	ImportExpression,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_parser::Parser;
+
 use rayon::prelude::*;
 
 use crate::Layout;
@@ -96,6 +102,7 @@ pub mod Explore {
 	use std::{collections::VecDeque, path::Path};
 
 	use bbtree::unsync::BBTreeMap;
+
 	use anyhow::Result;
 
 	use crate::Layout;
@@ -118,42 +125,79 @@ pub mod Explore {
 
 	builtin_match!(
 		"assert",
+
 		"async_hooks",
+
 		"buffer",
+
 		"child_process",
+
 		"cluster",
+
 		"console",
+
 		"constants",
+
 		"crypto",
+
 		"dgram",
+
 		"dns",
+
 		"domain",
+
 		"events",
+
 		"fs",
+
 		"http",
+
 		"https",
+
 		"inspector",
+
 		"module",
+
 		"net",
+
 		"os",
+
 		"path",
+
 		"perf_hooks",
+
 		"process",
+
 		"punycode",
+
 		"querystring",
+
 		"readline",
+
 		"repl",
+
 		"stream",
+
 		"string_decoder",
+
 		"timers",
+
 		"tls",
+
 		"tty",
+
 		"url",
+
 		"util",
+
 		"v8",
+
 		"vm",
+
 		"wasi",
+
 		"worker_threads",
+
 		"zlib",
 	);
 
@@ -177,9 +221,13 @@ pub mod Explore {
 
 	context_match!(
 		"node",
+
 		"electron-main",
+
 		"electron-utility",
+
 		"electron-browser",
+
 		"worker"
 	);
 
@@ -314,6 +362,7 @@ pub mod Explore {
 			.sort_by_file_name()
 			.into_iter()
 			.filter_map(|Each| Each.ok())
+
 		{
 			if !Entry.file_type().is_file() {
 				continue;
@@ -332,8 +381,11 @@ pub mod Explore {
 				.replace('\\', "/");
 
 			if Rel.ends_with(".test.ts")
+
 				|| Rel.contains("/test/")
+
 				|| Rel.starts_with("test/")
+
 			{
 				continue;
 			}
@@ -386,6 +438,7 @@ pub mod Explore {
 								Spec.strip_prefix("node:").unwrap_or(&Spec);
 
 							if Is_Builtin(Bare.split('/').next().unwrap_or(""))
+
 							{
 								Holes[Each][1] += 1;
 
@@ -716,8 +769,11 @@ pub mod Explore {
 			"explore	files={Count}	closed={}	open_inside={}	open_node={}	\
 			 open_pkg={}",
 			Graph.Closed,
+
 			Graph.Open_Inside.values().sum::<usize>(),
+
 			Graph.Open_Node.values().sum::<usize>(),
+
 			Graph.Open_Pkg.values().sum::<usize>()
 		));
 
@@ -737,6 +793,7 @@ pub mod Explore {
 
 		Out.push(format!(
 			"contexts	{}",
+
 			Contexts
 				.iter()
 				.map(|(Each, At)| format!("{Each}={At}"))
@@ -766,6 +823,7 @@ pub mod Explore {
 
 		Out.push(format!(
 			"entry reach	{Entry_Count}/{Count} ({:.1}%)",
+
 			100.0 * Entry_Count as f64 / Count as f64
 		));
 
@@ -782,6 +840,7 @@ pub mod Explore {
 
 			Out.push(format!(
 				"topic	{Topic}	{Reached}/{Count}	({:.1}%)",
+
 				100.0 * Reached as f64 / Count as f64
 			));
 
@@ -852,6 +911,7 @@ pub mod Explore {
 
 		Out.push(format!(
 			"unreached	{Unreached}	{}",
+
 			Top(&Unreached_Areas, 10)
 		));
 
@@ -879,6 +939,7 @@ pub mod Explore {
 			format!(
 				"{Banner}\n\n# Rest - Explore\n\ndigest: `{Digest}`\n\n{Body}\n"
 			),
+
 			Out,
 		))
 	}
@@ -923,6 +984,7 @@ pub mod Explore {
 /// The modules reachable from a set of entry paths, and how many relative
 /// specifiers resolved nowhere.
 pub fn Reachable(Base:&Path, Roots:&[&str]) -> (BBTreeSet<PathBuf>, usize) {
+
 	let mut Seen:BBTreeSet<PathBuf> = BBTreeSet::new();
 
 	let mut Frontier:Vec<PathBuf> = Vec::new();
@@ -951,8 +1013,11 @@ pub fn Reachable(Base:&Path, Roots:&[&str]) -> (BBTreeSet<PathBuf>, usize) {
 
 				let Text = R!(Take_Ok_Or(
 					std::fs::read_to_string(File),
+
 					Each,
+
 					_,
+
 					return (Next, Missing)
 				));
 
@@ -1012,6 +1077,7 @@ pub fn Cost(
 
 	Entries:&[&str],
 ) -> Result<()> {
+
 	let Base = Path::new(Paths.Target).join(Paths.Out);
 
 	let (All, _) = Reachable(&Base, Entries);
@@ -1034,8 +1100,11 @@ pub fn Cost(
 
 	println!(
 		"feature	{} entr(ies) own {} module(s), {:.1} MB",
+
 		Feature.len(),
+
 		Lost.len(),
+
 		Bytes as f64 / 1_048_576.0
 	);
 
@@ -1044,6 +1113,7 @@ pub fn Cost(
 
 /// Report how much of the tree the entries reach.
 pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
+
 	let Base = Path::new(Paths.Target).join(Paths.Out);
 
 	let (Seen, Unresolved) = Reachable(&Base, Entries);
@@ -1061,6 +1131,7 @@ pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 		.filter_map(|Each| Each.ok())
 		.filter(|Entry| {
 			Entry.file_type().is_file()
+
 				&& crate::Classify::Extension::Fn(Entry.path()) == Some("js")
 		})
 		.map(|Entry| Entry.path().to_path_buf())
@@ -1094,9 +1165,13 @@ pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 		"reach\t{}/{} modules, {:.1}/{:.1} MB reachable, {} relative \
 		 specifier(s) unresolved",
 		Reached,
+
 		Total,
+
 		ReachedBytes as f64 / 1_048_576.0,
+
 		TotalBytes as f64 / 1_048_576.0,
+
 		Unresolved
 	);
 
@@ -1112,11 +1187,14 @@ pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 /// a comment. Also records the first string argument of `require` and
 /// `importAMDNodeModule` calls, which name packages placed beside the tree.
 pub(crate) fn Specifiers(Text:&str, File:&Path) -> Vec<String> {
+
 	let Allocator = Allocator::default();
 
 	let Parsed = Parser::new(
 		&Allocator,
+
 		Text,
+
 		crate::Classify::SourceType::Fn(&File.to_string_lossy()),
 	)
 	.parse();
@@ -1130,10 +1208,12 @@ pub(crate) fn Specifiers(Text:&str, File:&Path) -> Vec<String> {
 
 /// Collects import specifiers from anywhere in a module.
 struct Collector {
+
 	Out:Vec<String>,
 }
 
 impl<'a> Visit<'a> for Collector {
+
 	fn visit_import_declaration(&mut self, It:&ImportDeclaration<'a>) {
 		match It.source.value.as_str() {
 			Some(Each) => {
@@ -1222,6 +1302,7 @@ impl<'a> Visit<'a> for Collector {
 
 /// Resolve a relative specifier against the importing file.
 fn Resolve(From:&Path, Specifier:&str) -> Option<PathBuf> {
+
 	if !Specifier.starts_with('.') {
 		return None;
 	}
@@ -1251,6 +1332,7 @@ fn Resolve(From:&Path, Specifier:&str) -> Option<PathBuf> {
 
 /// Collapse `..` and `.` without touching the filesystem.
 fn Normalise(Path:&Path) -> Option<PathBuf> {
+
 	let mut Out:Vec<Component> = Vec::new();
 
 	for Each in Path.components() {

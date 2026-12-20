@@ -32,6 +32,7 @@ pub mod Terminal;
 /// One selected configuration property and the module that registers it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Selection {
+
 	/// The property name the registration declares.
 	pub Property:&'static str,
 
@@ -41,6 +42,7 @@ pub struct Selection {
 
 /// The one historic selection, kept as a differential witness.
 pub fn Witness() -> Vec<Selection> {
+
 	vec![Selection {
 		Property:EditContext::Property,
 
@@ -61,6 +63,7 @@ pub fn Selected(
 
 	Text:&str,
 ) -> Result<Option<String>, Vec<String>> {
+
 	let Normalised = Module.replace('\\', "/");
 
 	let Chosen = Selections.iter().find(|Each| {

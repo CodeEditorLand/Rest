@@ -310,6 +310,7 @@ fn AnObjectShorthandBecomesAKeyedProperty() {
 		"import { isWeb, isMobile } from \"./platform.js\";\nconst Flags = { \
 		 isWeb, isMobile };\n",
 		"vs/sessions/browser/workbenchFactory.js",
+
 		&Rules,
 	)
 	.expect("parses")
@@ -323,6 +324,7 @@ fn AnObjectShorthandBecomesAKeyedProperty() {
 /// A false `else if` without an `else` becomes an empty statement.
 #[test]
 fn AFalseIfWithoutElseBecomesAnEmptyStatement() {
+
 	let Rules = [Define::Rule {
 		Export:"isWeb".to_string(),
 
@@ -341,6 +343,7 @@ fn AFalseIfWithoutElseBecomesAnEmptyStatement() {
 		"import { isWeb } from \"./platform.js\";\nif (a) { A(); } else if \
 		 (isWeb) { B(); }\n",
 		"vs/workbench/browser/parts/titlebar/titlebarPart.js",
+
 		&Rules,
 	)
 	.expect("parses")
@@ -355,10 +358,13 @@ fn AFalseIfWithoutElseBecomesAnEmptyStatement() {
 /// `Ok(None)`.
 #[test]
 fn AnExportSpecifierKeepsTheImport() {
+
 	assert_eq!(
 		Define::Fn(
 			"import { isWeb } from \"./platform.js\";\nexport { isWeb };\n",
+
 			"vs/base/common/other.js",
+
 			&[Define::Rule {
 				Export:"isWeb".to_string(),
 
@@ -374,7 +380,9 @@ fn AnExportSpecifierKeepsTheImport() {
 			}]
 		)
 		.expect("parses"),
+
 		None,
+
 		"the import and the export stay as written"
 	);
 }
@@ -382,6 +390,7 @@ fn AnExportSpecifierKeepsTheImport() {
 /// A receiver rule folds `this.productService.<Member>` to its literal.
 #[test]
 fn AThisProductServiceReadBecomesItsLiteral() {
+
 	let Rules = [Define::Rule {
 		Export:String::new(),
 
@@ -398,7 +407,9 @@ fn AThisProductServiceReadBecomesItsLiteral() {
 
 	let Out = Define::Fn(
 		"class C { m() { return this.productService.dataFolderName; } }\n",
+
 		"vs/platform/environment/common/environmentService.js",
+
 		&Rules,
 	)
 	.expect("parses")
@@ -413,6 +424,7 @@ fn AThisProductServiceReadBecomesItsLiteral() {
 /// literal.
 #[test]
 fn ABareProductServiceReadBecomesItsLiteral() {
+
 	let Rules = [Define::Rule {
 		Export:String::new(),
 
@@ -431,6 +443,7 @@ fn ABareProductServiceReadBecomesItsLiteral() {
 		"class C { constructor(productService) { this.dir = \
 		 productService.dataFolderName; } }\n",
 		"vs/platform/environment/common/environmentService.js",
+
 		&Rules,
 	)
 	.expect("parses")
@@ -443,6 +456,7 @@ fn ABareProductServiceReadBecomesItsLiteral() {
 
 /// A global rule folding `<Name>` to `<Literal>`.
 fn GlobalRule(Name:&str, Literal:&str) -> Define::Rule {
+
 	Define::Rule {
 		Export:String::new(),
 
@@ -462,12 +476,14 @@ fn GlobalRule(Name:&str, Literal:&str) -> Define::Rule {
 /// branch unchanged.
 #[test]
 fn AGlobalRuleFoldsANegatedBranchAndAShadowedLocalStays() {
+
 	let Rules = [GlobalRule("__DEV__", "true")];
 
 	let Out = Define::Fn(
 		"if (!__DEV__) { Debug(); }\nfunction F() { const __DEV__ = false; if \
 		 (!__DEV__) { Local(); } }\n",
 		"vs/base/common/foo.js",
+
 		&Rules,
 	)
 	.expect("parses")
@@ -477,11 +493,13 @@ fn AGlobalRuleFoldsANegatedBranchAndAShadowedLocalStays() {
 
 	assert!(
 		Out.contains("const __DEV__ = false;"),
+
 		"shadowed local kept: {Out}"
 	);
 
 	assert!(
 		Out.contains("if (!__DEV__) { Local(); }"),
+
 		"shadowed branch kept: {Out}"
 	);
 }
@@ -490,9 +508,12 @@ fn AGlobalRuleFoldsANegatedBranchAndAShadowedLocalStays() {
 /// branches.
 #[test]
 fn AGlobalOrAndAStringEqualityFoldTheirBranches() {
+
 	let Rules = [
 		GlobalRule("__OTLPEnabled__", "true"),
+
 		GlobalRule("__DEV__", "false"),
+
 		GlobalRule("Tier", "\"Node\""),
 	];
 
@@ -500,6 +521,7 @@ fn AGlobalOrAndAStringEqualityFoldTheirBranches() {
 		"function F() { if (!__OTLPEnabled__ || !__DEV__) { return; } \
 		 }\nif (Tier === \"Node\") { Node(); } else { Mountain(); }\n",
 		"vs/base/common/foo.js",
+
 		&Rules,
 	)
 	.expect("parses")
@@ -517,6 +539,7 @@ fn AGlobalOrAndAStringEqualityFoldTheirBranches() {
 /// `Define::Rules` reads a global define freeze row into a global rule.
 #[test]
 fn RulesReadsGlobalDefineFreezes() {
+
 	let At = std::env::temp_dir()
 		.join(format!("rest-define-global-{}.redb", std::process::id()));
 
@@ -559,6 +582,7 @@ fn RulesReadsGlobalDefineFreezes() {
 /// one it returns all rows.
 #[test]
 fn RulesAreScopedToTheRequestedVariant() {
+
 	let At = std::env::temp_dir()
 		.join(format!("rest-define-variant-{}.redb", std::process::id()));
 

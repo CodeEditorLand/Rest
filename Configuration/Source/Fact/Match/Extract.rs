@@ -33,10 +33,12 @@ use oxc_ast::ast::{
 	ObjectPropertyKind,
 	PropertyKey,
 };
+
 use oxc_span::GetSpan;
 
 /// The 1-based line of a byte offset in `Text`.
 pub fn Line_Of(Text:&str, Start:u32) -> u32 {
+
 	let At = (Start as usize).min(Text.len());
 
 	Text[..At].bytes().filter(|Each| *Each == b'\n').count() as u32 + 1
@@ -44,6 +46,7 @@ pub fn Line_Of(Text:&str, Start:u32) -> u32 {
 
 /// The string literal at one argument index of a call.
 pub fn Arg_String(Call:&CallExpression<'_>, Index:usize) -> Option<String> {
+
 	match Call.arguments.get(Index) {
 		Some(Argument::StringLiteral(One)) => {
 			One.value.as_str().map(str::to_string)
@@ -65,9 +68,11 @@ pub fn Props_Of(
 
 	Index:usize,
 ) -> Vec<(String, String)> {
+
 	let mut Out:Vec<(String, String)> = Vec::new();
 
 	let Some(Argument::ObjectExpression(Object)) = Call.arguments.get(Index)
+
 	else {
 		return Out;
 	};
@@ -84,6 +89,7 @@ pub fn Props_Of(
 				_ => continue,
 			})
 			.to_string(),
+
 			match &Prop_One.value {
 				Expression::StringLiteral(Lit) => {
 					R!(Lit.value.as_str() |> Map(str::to_string) |> Default)
@@ -118,6 +124,7 @@ pub fn Key_Of(
 
 	Consts:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Option<(String, u32)> {
+
 	let (Index, Prop) = match Arg.split_once('.') {
 		Some((Index, Prop)) => {
 			(Index.parse::<usize>().unwrap_or(0), Some(Prop))
@@ -151,6 +158,7 @@ pub fn Key_Of(
 							Consts
 								.get(&format!(
 									"{Object}.{}",
+
 									Member.property.name.as_str()
 								))
 								.map(|Key| (Key.clone(), Call.span.start))
@@ -165,6 +173,7 @@ pub fn Key_Of(
 		Some(Wanted) => {
 			let Some(Argument::ObjectExpression(Object)) =
 				Call.arguments.get(Index)
+
 			else {
 				return None;
 			};
@@ -189,6 +198,7 @@ pub fn Key_Of(
 							Some(Key) => {
 								return Some((
 									Key.to_string(),
+
 									Prop_One.span.start,
 								));
 							},
@@ -202,6 +212,7 @@ pub fn Key_Of(
 							Some(Key) => {
 								return Some((
 									Key.clone(),
+
 									Prop_One.span.start,
 								));
 							},
@@ -220,6 +231,7 @@ pub fn Key_Of(
 
 						return Some((
 							Text[Start..End].trim().to_string(),
+
 							Prop_One.span.start,
 						));
 					},

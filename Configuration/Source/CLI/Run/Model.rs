@@ -13,6 +13,7 @@
 
 /// Run `model`: re-emit the Element's projections from the store.
 pub fn Fn() -> anyhow::Result<()> {
+
 	let Store = super::Store::Path();
 
 	let ElementDir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -22,7 +23,9 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	match crate::Model::Emit(
 		std::path::Path::new(&Store),
+
 		ElementDir,
+
 		&Revision,
 	) {
 		Ok(Paths) => {

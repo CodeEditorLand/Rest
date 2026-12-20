@@ -37,8 +37,11 @@
 //! roughly a thousand; sequential dynamic imports surface per-module failures.
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::Statement;
+
 use oxc_parser::Parser;
+
 use oxc_span::SourceType;
 
 /// The first line of the generated loader.
@@ -47,6 +50,7 @@ pub const Marker:&str = Store::Vocabulary::Marker::Sequential_Loader;
 /// What one rewrite did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {
+
 	/// The module replaced by a sequential loader.
 	Rewritten(String),
 
@@ -60,6 +64,7 @@ pub enum Outcome {
 /// One selected entry module, named by what it is rather than by its path.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Selection {
+
 	/// The entry the loader stands in for; metadata for callers, not read by
 	/// `Fn`.
 	pub Entry:&'static str,
@@ -70,6 +75,7 @@ pub struct Selection {
 
 /// The one historic selection, kept as a differential witness.
 pub fn Witness() -> Vec<Selection> {
+
 	vec![Selection {
 		Entry:"workbench.desktop.main",
 
@@ -92,6 +98,7 @@ pub fn Selected(
 
 	Bundled:bool,
 ) -> Option<Result<Outcome, Vec<String>>> {
+
 	let Normalised = Module.replace('\\', "/");
 
 	match Selections.iter().any(|Each| {
@@ -110,6 +117,7 @@ pub fn Selected(
 ///
 /// Returns the parse diagnostics when `<Text>` fails to parse.
 pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
+
 	match Bundled {
 		true => {
 			return Ok(Outcome::Unchanged);
@@ -149,6 +157,7 @@ pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
 			.as_ref()
 			.map(|Each| Each.is_empty())
 			.unwrap_or(true)
+
 		{
 			true => {},
 
@@ -177,5 +186,6 @@ pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
 
 /// The loader program for one import list.
 fn Loader(Imports:&[String]) -> String {
+
 	crate::Rewrite::Programs::Sequential_Loader_For(Imports)
 }

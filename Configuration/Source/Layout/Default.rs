@@ -49,6 +49,7 @@ pub const Previous:&str = "../Rest/Target/Microsoft/VSCode.previous";
 
 /// The layout Rest's own product is built with.
 pub fn Fn() -> Struct {
+
 	Struct {
 		Dependency:"../../Dependency/Microsoft/Dependency/Editor",
 

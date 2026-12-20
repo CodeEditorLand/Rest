@@ -19,8 +19,11 @@
 //! - `_Allocator` is accepted for the pipeline signature and unused.
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::Program;
+
 use oxc_codegen::{Codegen, CodegenOptions, CodegenReturn, CommentOptions};
+
 use oxc_span::SourceType;
 
 use crate::Configuration;
@@ -28,6 +31,7 @@ use crate::Configuration;
 /// What one code generation produced: the JavaScript text and the optional
 /// source map.
 pub struct Struct {
+
 	/// The emitted JavaScript.
 	pub Code:String,
 
@@ -52,12 +56,15 @@ pub fn Fn(
 
 	Config:&Configuration::Generate::Struct,
 ) -> Result<Struct, String> {
+
 	if Config.SourceMap
 		&& !Config.SourceMapName.is_empty()
+
 		&& (Config.SourceMapName.contains('/')
 			|| Config.SourceMapName.contains('\\')
 			|| Config.SourceMapName.contains("..")
 			|| Config.SourceMapName.contains('\0'))
+
 	{
 		return Err(format!(
 			"SourceMapName '{}' must be a plain file name without path \
@@ -80,6 +87,7 @@ pub fn Fn(
 				true => {
 					std::path::PathBuf::from(format!(
 						"{}.map",
+
 						Output.display()
 					))
 				},

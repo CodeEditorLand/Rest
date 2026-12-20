@@ -16,6 +16,7 @@
 /// The result of a bundling operation.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The bundle's output path, or its directory for a multi-file build.
 	pub OutputPath:String,
 

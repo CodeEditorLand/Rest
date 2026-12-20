@@ -20,6 +20,7 @@
 /// One localizable string.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
+
 	/// The key that identifies this string.
 	pub Key:String,
 

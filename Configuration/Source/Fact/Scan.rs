@@ -43,6 +43,7 @@ use crate::Layout;
 
 /// Every derived record and the coverage of the pass.
 pub struct Outcome {
+
 	/// Declared service ids with side and dependents.
 	pub Services:Vec<Store::Service::Type>,
 
@@ -99,6 +100,7 @@ pub struct Outcome {
 /// Derive all facts from one walk of the upstream source with the declared
 /// fact kinds.
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
+
 	With(Paths, &crate::Fact::Kinds::Defaults())
 }
 
@@ -109,6 +111,7 @@ pub fn With(
 
 	Kinds:&[Store::FactKind::Type],
 ) -> anyhow::Result<Outcome> {
+
 	let Root = Path::new(Paths.Dependency).join(Paths.Source);
 
 	// Collect the candidate files first, in walk order; the read, digest,

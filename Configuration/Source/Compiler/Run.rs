@@ -57,6 +57,7 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 
 	mut Report:Report,
 ) -> Result<(), Failure::Enum> {
+
 	let _ = tracing_subscriber::fmt::try_init();
 
 	#[cfg(feature = "Console")]
@@ -166,6 +167,7 @@ pub async fn Fn(
 
 	Parallel:bool,
 ) -> anyhow::Result<()> {
+
 	match Attempt(Options, Parallel, |Each| eprintln!("{}", Each)).await {
 		Ok(()) => Ok(()),
 

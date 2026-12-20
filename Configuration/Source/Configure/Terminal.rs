@@ -25,9 +25,13 @@
 //! reformatted schema or the id inside a comment cannot cause a false patch.
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{Expression, ObjectProperty, PropertyKey};
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_parser::Parser;
+
 use oxc_span::SourceType;
 
 use crate::Patch;
@@ -55,6 +59,7 @@ pub fn Default(
 
 	Stamp:&str,
 ) -> Result<Option<String>, Vec<String>> {
+
 	match Text.contains(Stamp) {
 		true => {
 			return Ok(None);
@@ -89,6 +94,7 @@ pub fn Default(
 
 	match Patch::Fn(
 		Text,
+
 		&[Patch::Edit {
 			End:End as usize,
 
@@ -107,6 +113,7 @@ pub fn Default(
 
 /// Finds the `default` literal inside the property whose id matches.
 struct Finder<'a> {
+
 	Property:&'a str,
 
 	From:&'a str,
@@ -117,6 +124,7 @@ struct Finder<'a> {
 }
 
 impl<'a> Visit<'a> for Finder<'_> {
+
 	fn visit_object_property(&mut self, It:&ObjectProperty<'a>) {
 		if !self.Inside {
 			let Matches = match &It.key {

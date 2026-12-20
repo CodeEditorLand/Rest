@@ -17,6 +17,7 @@ use crate::CLI::{Options, Walk};
 /// Every walked path, component by component, and how to build it.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Each walked path, component by component.
 	pub Entry:Vec<Vec<String>>,
 
@@ -31,6 +32,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Turn the walk options into the list the builders consume.
 	pub fn Fn(Options:&Options::Struct) -> Self {
 		Self {

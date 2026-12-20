@@ -102,6 +102,7 @@ async fn watch_verb_dispatches_to_the_watcher() {
 
 	assert!(
 		Outcome.is_err(),
+
 		"the Watch verb returned instead of watching: {Outcome:?}"
 	);
 }
@@ -111,6 +112,7 @@ async fn watch_verb_dispatches_to_the_watcher() {
 /// directory instead of into it loses its own output.
 #[tokio::test]
 async fn a_watched_rebuild_writes_under_the_output_directory() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Source = Directory.path().join("watched.ts");
@@ -129,7 +131,9 @@ async fn a_watched_rebuild_writes_under_the_output_directory() {
 
 			..Configuration::Compile::Struct::default()
 		},
+
 		false,
+
 		|_| {},
 	)
 	.await
@@ -143,6 +147,7 @@ async fn a_watched_rebuild_writes_under_the_output_directory() {
 
 	assert!(
 		Output.join("watched.js").exists(),
+
 		"the rebuild did not write under the output directory: {Written:?}"
 	);
 }

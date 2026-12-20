@@ -34,6 +34,7 @@ use std::sync::Arc;
 use tokio::sync::{Notify, mpsc};
 
 use crate::{Compiler::Run::Failure, Configuration};
+
 use super::{Delivery, Rebuild};
 
 /// The watch loop: one rebuild per write, until the consumer is gone or the
@@ -55,6 +56,7 @@ pub(crate) async fn Fn<Build:Rebuild::Trait>(
 
 	Builder:&Build,
 ) -> anyhow::Result<()> {
+
 	loop {
 		let Maybe = tokio::select! {
 			biased;
@@ -118,6 +120,7 @@ pub(crate) async fn Fn<Build:Rebuild::Trait>(
 											for Each in All {
 												tracing::error!(
 													"Watch: {}",
+
 													Each
 												);
 											}

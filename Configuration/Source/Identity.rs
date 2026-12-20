@@ -57,6 +57,7 @@ pub struct SymbolID(u32);
 /// One name space: names in, handles out, names back.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Space {
+
 	/// Names mapped to their handles.
 	ByName:BBTreeMap<String, u32>,
 
@@ -65,6 +66,7 @@ pub struct Space {
 }
 
 impl Space {
+
 	/// An empty space.
 	pub fn New() -> Space { Space::default() }
 
@@ -97,6 +99,7 @@ impl Space {
 /// The four name spaces one compilation uses.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Snapshot {
+
 	/// Module identities.
 	pub Module:Space,
 
@@ -111,6 +114,7 @@ pub struct Snapshot {
 }
 
 impl Snapshot {
+
 	/// An empty snapshot.
 	pub fn New() -> Snapshot { Snapshot::default() }
 

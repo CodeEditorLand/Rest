@@ -30,7 +30,9 @@ use oxc_ast::ast::{
 	TSMethodSignature,
 	TSPropertySignature,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::Span;
 
 /// Collect the `onDid*` events from one parsed program.
@@ -39,6 +41,7 @@ pub(crate) fn From<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Event::Type> {
+
 	let mut Collector =
 		Collector { Out:Vec::new(), Service:String::new(), Text };
 
@@ -49,6 +52,7 @@ pub(crate) fn From<'a>(
 
 /// Collects event members from one parsed program.
 struct Collector<'a> {
+
 	/// The full source text.
 	Text:&'a str,
 
@@ -60,6 +64,7 @@ struct Collector<'a> {
 }
 
 impl<'a> Collector<'a> {
+
 	/// The source slice for a span, clamped to the text length.
 	fn Slice(&self, Start:u32, End:u32) -> &'a str {
 		let From = (Start as usize).min(self.Text.len());
@@ -79,7 +84,9 @@ impl<'a> Collector<'a> {
 	/// Record one event row when the name is an event and a service is open.
 	fn Push(&mut self, Name:&str, At:Span, Name_At:u32) {
 		if !(Name.starts_with("onDid") || Name.starts_with("onWill"))
+
 			|| self.Service.is_empty()
+
 		{
 			return;
 		}
@@ -118,6 +125,7 @@ impl<'a> Collector<'a> {
 }
 
 impl<'a> Visit<'a> for Collector<'a> {
+
 	fn visit_ts_interface_declaration(
 		&mut self,
 
@@ -133,6 +141,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_class(&mut self, It:&Class<'a>) {
 		let Prev = std::mem::replace(
 			&mut self.Service,
+
 			R!(It
 			.id
 			.as_ref()

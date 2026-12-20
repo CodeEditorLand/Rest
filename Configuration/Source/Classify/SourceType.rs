@@ -19,6 +19,7 @@ use oxc_span::SourceType;
 
 /// The source type the file's extension names.
 pub fn Fn(FilePath:&str) -> SourceType {
+
 	match super::Extension::Fn(std::path::Path::new(FilePath)).unwrap_or("") {
 		"ts" | "mts" => SourceType::ts(),
 

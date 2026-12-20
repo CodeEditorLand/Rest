@@ -20,10 +20,12 @@
 use std::path::PathBuf;
 
 use crate::{Compiler, Configuration};
+
 use super::Options;
 
 /// The arguments of one `Watch` run.
 pub struct Struct {
+
 	/// Directory to watch for TypeScript files.
 	pub Input:String,
 
@@ -45,15 +47,20 @@ pub struct Struct {
 
 /// Run `Watch`: rebuild the changed file on every write under the input root.
 pub async fn Fn(Watch:&Struct) -> anyhow::Result<()> {
+
 	// The watched root is the input directory: every write under it is a
 	// candidate for a rebuild.
 	Compiler::Watch::Fn(
 		PathBuf::from(&Watch.Input),
+
 		Configuration::Compile::Struct {
 			Config:Options::Fn(
 				&Watch.Target,
+
 				&Watch.Module,
+
 				Watch.SourceMaps,
+
 				Watch.UseDefineForClassFields,
 			),
 

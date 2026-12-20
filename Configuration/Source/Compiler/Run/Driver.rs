@@ -36,6 +36,7 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 
 	Report:&mut Report,
 ) -> (usize, Vec<Diagnostic::Struct>) {
+
 	let mut Count = 0usize;
 
 	let mut Failed:Vec<Diagnostic::Struct> = Vec::new();
@@ -70,6 +71,7 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 						async move {
 							(
 								Index,
+
 								tokio::task::spawn_blocking(move || {
 									One::Fn(&Compiler, &File, &Root, &Output)
 								})

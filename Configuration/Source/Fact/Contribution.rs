@@ -33,9 +33,12 @@ pub fn From(
 
 	Relative:&str,
 ) -> Vec<Store::Surface::Type> {
+
 	let Contributes = R!(Let_Some(
 		Manifest.get("contributes").and_then(|Each| Each.as_object()),
+
 		Contributes,
+
 		{
 			return Vec::new();
 		}
@@ -104,6 +107,7 @@ pub fn From(
 /// The identifier of one contribution entry: the first string field among the
 /// known identifier keys.
 fn Entry_Of(Item:&Value) -> Option<String> {
+
 	for Key in ["command", "id", "title", "path", "language", "view", "name"] {
 		if let Some(Text) = Item.get(Key).and_then(|Each| Each.as_str()) {
 			if !Text.is_empty() {

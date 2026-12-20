@@ -58,6 +58,7 @@ pub(crate) const Capacity:usize = 64;
 /// One slot is enough: triggers merge by path into a single `Modify(Data)`
 /// event, so the loop rebuilds each distinct changed file once.
 pub(crate) struct Pending {
+
 	/// The coalesced trigger, if any.
 	Slot:Mutex<Option<notify::Result<notify::Event>>>,
 
@@ -66,6 +67,7 @@ pub(crate) struct Pending {
 }
 
 impl Pending {
+
 	/// Create an empty slot.
 	pub(crate) fn Fn() -> Arc<Self> {
 		Arc::new(Self { Slot:Mutex::new(None), Wake:Notify::new() })
@@ -79,6 +81,7 @@ impl Pending {
 			// Two triggers become one event carrying both paths: nothing a
 			// rebuild depends on is dropped.
 			(Some(Ok(mut Existing)), Ok(New))
+
 				if Trigger(&Existing) && Trigger(&New) =>
 			{
 				for Path in New.paths {
@@ -118,8 +121,10 @@ impl Pending {
 /// Whether the loop would rebuild for this event: a `Modify(Data)` whose
 /// paths include a TypeScript file (`.ts`, `.tsx`, `.mts` or `.cts`).
 fn Trigger(Event:&notify::Event) -> bool {
+
 	matches!(
 		Event.kind,
+
 		notify::EventKind::Modify(notify::event::ModifyKind::Data(_))
 	) && Event.paths.iter().any(|Path| {
 		Path.extension()
@@ -131,6 +136,7 @@ fn Trigger(Event:&notify::Event) -> bool {
 /// The watcher's half of the event channel: the one thing the notify callback
 /// runs.
 pub struct Struct {
+
 	/// The bounded event channel's sending half.
 	Send:mpsc::Sender<notify::Result<notify::Event>>,
 
@@ -146,6 +152,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Build the delivery half around a bounded event channel, its coalescing
 	/// slot and its stop signal.
 	pub(crate) fn Fn(

@@ -30,6 +30,7 @@
 use std::path::Path;
 
 use oxc_allocator::Allocator;
+
 use oxc_parser::Parser;
 
 use super::Partial;
@@ -44,6 +45,7 @@ pub fn Fn(
 
 	Enums:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Partial::Struct {
+
 	let mut Out = Partial::Struct::default();
 
 	Out.Module = Relative.to_string();
@@ -60,7 +62,9 @@ pub fn Fn(
 
 	let Parsed = Parser::new(
 		&Allocator,
+
 		&Text,
+
 		crate::Classify::SourceType::Fn(&Path.to_string_lossy()),
 	)
 	.parse();
@@ -93,6 +97,7 @@ pub fn Fn(
 
 	for mut One in
 		crate::Fact::Channels::From_With(&Text, &Parsed.program, Enums)
+
 	{
 		One.Module = Relative.to_string();
 
@@ -149,6 +154,7 @@ pub fn Fn(
 	// interpreted by the one generic matcher: no bespoke visitor per family.
 	for Hit in
 		crate::Fact::Match::From_With(&Text, &Parsed.program, Kinds, Enums)
+
 	{
 		*Out.Matched.entry(Hit.ID.clone()).or_insert(0) += 1;
 
@@ -252,6 +258,7 @@ pub fn Fn(
 					"RemoteServiceMain" => {
 						(
 							String::from("RendererMain"),
+
 							String::from("registerMainProcessRemoteService"),
 						)
 					},
@@ -259,6 +266,7 @@ pub fn Fn(
 					_ => {
 						(
 							String::from("SharedProcess"),
+
 							String::from("registerSharedProcessRemoteService"),
 						)
 					},
@@ -295,21 +303,29 @@ pub fn Fn(
 
 	Out.Surfaces.extend(crate::Fact::IPCRendererUse::From(
 		&Text,
+
 		&Parsed.program,
+
 		Relative,
+
 		Enums,
 	));
 
 	Out.Surfaces.extend(crate::Fact::ChannelCall::From(
 		&Text,
+
 		&Parsed.program,
+
 		Relative,
+
 		Enums,
 	));
 
 	Out.Surfaces.extend(crate::Fact::VSCodeAPI::From(
 		&Text,
+
 		&Parsed.program,
+
 		Relative,
 	));
 

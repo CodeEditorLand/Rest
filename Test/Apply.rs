@@ -208,13 +208,17 @@ fn AmbiguousContractIsRefused() {
 			.Refused
 			.iter()
 			.any(|Each| Each.Reason.contains("more than one contract")),
+
 		"{:?}",
+
 		Report.Refused
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(&Path).expect("the module is readable"),
+
 		Before,
+
 		"an ambiguous contract must leave the module alone"
 	);
 }
@@ -223,6 +227,7 @@ fn AmbiguousContractIsRefused() {
 /// module alone.
 #[test]
 fn UnmaterialisableContractIsRefused() {
+
 	let Root = Root("Unmaterialisable");
 
 	let Path = Write(&Root, "export class A {}\n");
@@ -255,11 +260,13 @@ fn UnmaterialisableContractIsRefused() {
 
 	assert_eq!(
 		Report.Refused[0].Reason,
+
 		"a substitution needs both an original module and a provider"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(&Path).expect("the module is readable"),
+
 		"export class A {}\n"
 	);
 }

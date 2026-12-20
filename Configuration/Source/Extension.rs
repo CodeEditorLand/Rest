@@ -37,7 +37,9 @@ use std::{
 };
 
 use anyhow::Result;
+
 use rayon::prelude::*;
+
 use serde_json::{Map, Value, json};
 
 use crate::Layout;
@@ -50,6 +52,7 @@ pub mod Packages;
 
 /// One extension as the manifest records it.
 struct Found {
+
 	/// The extension id (`<publisher>.<name>`).
 	ID:String,
 
@@ -70,6 +73,7 @@ struct Found {
 ///
 /// Returns an error when the manifest cannot be serialised or written.
 pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
+
 	let mut Roots:Vec<PathBuf> =
 		vec![Path::new(Paths.Target).join(Paths.Extension)];
 
@@ -159,7 +163,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 	println!(
 		"extensions\t{} manifest(s) -> {}",
+
 		All.len(),
+
 		Destination.display()
 	);
 
@@ -168,6 +174,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 /// Read every extension directory under one root.
 fn Scan(Base:&Path) -> Vec<Found> {
+
 	// Every extension directory is its own pair of small JSON reads, so the
 	// scan runs on rayon's pool and the results keep the directory order.
 	{
@@ -239,7 +246,9 @@ fn Scan(Base:&Path) -> Vec<Found> {
 
 			ID:format!(
 				"{}.{}",
+
 				Publisher,
+
 				(match Name.is_empty() {
 					true => Entry.clone(),
 
@@ -258,6 +267,7 @@ fn Scan(Base:&Path) -> Vec<Found> {
 /// Flatten `package.nls.json` into `key -> message`, accepting a string or a
 /// `{ "message": ... }` entry.
 fn Messages(Source:&Value) -> Map<String, Value> {
+
 	let mut Out = Map::new();
 
 	match Source.as_object() {
@@ -291,9 +301,11 @@ fn Messages(Source:&Value) -> Map<String, Value> {
 
 /// Replace `%key%` string values anywhere in the manifest tree.
 fn Resolve(Value:&mut Value, NLS:&Map<String, Value>) {
+
 	match Value {
 		Value::String(Each) => {
 			match Each.strip_prefix('%').and_then(|Each| Each.strip_suffix('%'))
+
 			{
 				Some(Key) => {
 					match NLS.get(Key).and_then(|Each| Each.as_str()) {
@@ -332,6 +344,7 @@ fn Resolve(Value:&mut Value, NLS:&Map<String, Value>) {
 /// compile pass and the catalogue gate both call this, so the two cannot
 /// disagree about where an extension's source lives.
 pub fn Roots(Directory:&Path, Entry:&str) -> Option<(PathBuf, PathBuf)> {
+
 	let Relative = Entry.trim_start_matches("./");
 
 	let Prefix = match Relative.strip_prefix("out/") {
@@ -372,6 +385,7 @@ pub fn Roots(Directory:&Path, Entry:&str) -> Option<(PathBuf, PathBuf)> {
 /// Returns an error when the extension root cannot be read or the compiler
 /// fails on an extension source tree.
 pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
+
 	let Base = std::path::Path::new(Paths.Target).join(Paths.Extension);
 
 	let mut Built = 0usize;
@@ -397,8 +411,11 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 
 		let Parsed:Value = R!(Take_Ok_Or(
 			serde_json::from_str(&Read!(&Manifest)),
+
 			Each,
+
 			_,
+
 			continue
 		));
 
@@ -418,7 +435,9 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 
 		// Already built (incremental run): the entry or its `.js` is there.
 		if Directory.join(&Relative).exists()
+
 			|| Directory.join(format!("{}.js", Relative)).exists()
+
 		{
 			Ready += 1;
 
@@ -437,8 +456,11 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 
 			println!(
 				"extensions	warn: {} declares main {} but has no {}",
+
 				DirectoryName,
+
 				Relative,
+
 				Source.display()
 			);
 
@@ -448,13 +470,18 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 		crate::Compiler::Run::Fn(
 			crate::Configuration::Compile::Struct::Fn(
 				vec![vec![R!(Source |> Lossy)]],
+
 				vec![
 					"node_modules".to_string(),
+
 					".d.ts".to_string(),
+
 					"/test/".to_string(),
 				],
+
 				R!(Output |> Lossy),
 			),
+
 			false,
 		)
 		.await?;

@@ -58,6 +58,7 @@ async fn Walk(
 
 	Parallel:bool,
 ) -> anyhow::Result<()> {
+
 	let Options =
 		crate::CLI::Options::Struct::Fn(Root, Pattern, Exclude, Parallel);
 
@@ -85,6 +86,7 @@ async fn Walk(
 /// Returns `anyhow::Error` from the selected verb, or the walk's parallel
 /// builder failure.
 pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
+
 	match Verb {
 		Some(Enum::Walk { Root, Pattern, Exclude, Parallel }) => {
 			Walk(&Root, &Pattern, &Exclude, Parallel).await
@@ -149,8 +151,11 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 		None => {
 			Walk(
 				crate::CLI::Verb::DefaultRoot,
+
 				crate::CLI::Verb::DefaultPattern,
+
 				&[String::from(crate::CLI::Verb::DefaultExclude)],
+
 				false,
 			)
 			.await

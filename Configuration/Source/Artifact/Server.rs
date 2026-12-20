@@ -105,6 +105,7 @@ pub mod Candidate {
 		// wins instead of a path that only holds for one of them.
 		let Fonts = [
 			"node_modules/@vscode/codicons/dist/codicon.ttf",
+
 			"../../node_modules/@vscode/codicons/dist/codicon.ttf",
 		];
 
@@ -134,18 +135,22 @@ pub mod Candidate {
 			// after placement (from `src/` / `client/src/`); `dist/` bundles
 			// are carried as-is and counted, not guessed at.
 			Mirror(Paths, Paths.Extension, true, Excluded()),
+
 			// The bootstraps require these: `bootstrap-meta.js` does
 			// `require("../product.json")` and `require("../package.json")`
 			// because the compile leaves the
 			// `BUILD_INSERT_PRODUCT_CONFIGURATION` placeholders unsubstituted,
 			// so the fallback branch is the one that runs.
 			Mirror(Paths, "product.json", false, vec![]),
+
 			Mirror(Paths, "package.json", false, vec![]),
+
 			// The server's own resources: the manifest, icons and favicon its
 			// HTML references at `/static/resources/server/...`. They live at
 			// the dependency's root, not in `src`, so no compile produces
 			// them.
 			Mirror(Paths, "resources/server", true, vec![]),
+
 			// The icon font. It is the one binary the dependency's source does
 			// not contain: `codicon.css` declares `@font-face { src:
 			// url("./codicon.ttf") }` and the glyphs ship only in the
@@ -162,6 +167,7 @@ pub mod Candidate {
 
 				To:format!(
 					"{}/{}/vs/base/browser/ui/codicons/codicon/codicon.ttf",
+
 					Paths.Target, Paths.Out
 				),
 
@@ -171,6 +177,7 @@ pub mod Candidate {
 
 				Exclude:vec![],
 			},
+
 			// xterm under `node_modules.asar/`: the path the desktop
 			// workbench's `importAMDNodeModule` resolves against the served
 			// root. Placed from the hoisted package; see `Xterm` above.
@@ -189,6 +196,7 @@ pub mod Candidate {
 
 				Exclude:vec![],
 			},
+
 			// The entry. `server-main.js` needs `globalThis._VSCODE_FILE_ROOT`
 			// before anything loads: `vs/base/common/network.js` throws
 			// `Cannot determine URI for module id!` without it, and
@@ -213,6 +221,7 @@ pub mod Candidate {
 			},
 		]
 		.into_iter()
+
 		// `serve.js` is the node server's entry, so it belongs to the Server
 		// product only. A static tree is served by the webview with the shell
 		// owning IPC; placing an entry nothing starts would be a file that
@@ -234,6 +243,7 @@ use crate::{
 
 /// Realise the server tree's placements, in order.
 pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
+
 	let List = Candidate::Fn(Paths);
 
 	let mut Placed = 0usize;
@@ -278,6 +288,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 	println!(
 		"\nArtifact: {} published, {} unchanged, {} failed",
+
 		Placed, Unchanged, Failed
 	);
 

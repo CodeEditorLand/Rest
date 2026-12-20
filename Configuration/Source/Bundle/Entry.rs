@@ -19,6 +19,7 @@
 /// One file in a bundle.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The path to the source file.
 	pub Source:String,
 
@@ -30,6 +31,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// A dependency of the bundle.
 	pub fn Fn(Source:impl Into<String>) -> Self {
 		Self { IsEntry:false, ModuleName:None, Source:Source.into() }

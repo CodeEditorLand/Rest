@@ -18,6 +18,7 @@ use crate::Compiler::Run::Diagnostic;
 /// Why a build did not succeed: per-file diagnostics or a pipeline failure.
 #[derive(Debug)]
 pub enum Enum {
+
 	/// Files did not build, one diagnostic each; the run continued.
 	Diagnostic(Vec<Diagnostic::Struct>),
 
@@ -26,6 +27,7 @@ pub enum Enum {
 }
 
 impl std::fmt::Display for Enum {
+
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
 			Enum::Diagnostic(All) => {

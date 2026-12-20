@@ -23,5 +23,6 @@ use bbtree::BBTreeMap;
 pub async fn Fn(
 	_Entry:&str,
 ) -> Result<BBTreeMap<u64, (String, String)>, Box<dyn std::error::Error>> {
+
 	Ok(BBTreeMap::new())
 }

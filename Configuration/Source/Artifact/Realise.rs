@@ -17,12 +17,16 @@ use super::{Candidate, Copy, Outcome};
 
 /// Copy one file, or one tree, to the destination.
 pub fn Fn(Each:&Candidate) -> Outcome {
+
 	match match Each.Recursive {
 		true => {
 			Copy::Tree(
 				std::path::Path::new(&Each.From),
+
 				std::path::Path::new(&Each.To),
+
 				Each.Force,
+
 				&Each.Exclude,
 			)
 		},
@@ -30,7 +34,9 @@ pub fn Fn(Each:&Candidate) -> Outcome {
 		false => {
 			Copy::One(
 				std::path::Path::new(&Each.From),
+
 				std::path::Path::new(&Each.To),
+
 				Each.Force,
 			)
 		},

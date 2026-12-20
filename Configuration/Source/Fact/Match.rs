@@ -36,11 +36,13 @@ use oxc_ast::ast::{
 	ObjectPropertyKind,
 	PropertyKey,
 };
+
 use oxc_ast_visit::{Visit, walk};
 
 /// One matched fact: the kind, the literal key, the line, and for calls the
 /// second argument text and the first service-shaped identifier in it.
 pub struct Hit {
+
 	/// The fact kind id that matched (`Commands`, `Channels`, ...).
 	pub ID:String,
 
@@ -80,6 +82,7 @@ pub fn From<'a>(
 
 	Kinds:&[Store::FactKind::Type],
 ) -> Vec<Hit> {
+
 	From_With(Text, Program, Kinds, &bbtree::unsync::BBTreeMap::new())
 }
 
@@ -95,6 +98,7 @@ pub fn From_With<'a>(
 
 	Enums:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Vec<Hit> {
+
 	let mut Consts = bbtree::unsync::BBTreeMap::new();
 
 	for (Key, Value) in Enums.iter() {
@@ -110,6 +114,7 @@ pub fn From_With<'a>(
 
 /// The callee name for an identifier or static member call.
 fn Callee_Name(Callee:&Expression<'_>) -> Option<String> {
+
 	match Callee {
 		Expression::Identifier(One) => Some(One.name.to_string()),
 
@@ -123,6 +128,7 @@ fn Callee_Name(Callee:&Expression<'_>) -> Option<String> {
 
 /// Whether the callee matches the declared form (`Member`, `Bare` or any).
 fn Form_Ok(Form:&str, Callee:&Expression<'_>) -> bool {
+
 	match Form {
 		"Member" => matches!(Callee, Expression::StaticMemberExpression(_)),
 
@@ -134,6 +140,7 @@ fn Form_Ok(Form:&str, Callee:&Expression<'_>) -> bool {
 
 /// Collects fact hits from one program.
 struct Collector<'a> {
+
 	/// The full source text.
 	Text:&'a str,
 
@@ -148,6 +155,7 @@ struct Collector<'a> {
 }
 
 impl<'a> Collector<'a> {
+
 	/// The first claimed kind matching the node kind, callee name and form.
 	fn Find(
 		&self,
@@ -162,12 +170,14 @@ impl<'a> Collector<'a> {
 			Each.Claimed
 				&& Each.Node == Node
 				&& Each.Callee.split(',').any(|Name| Name.trim() == Callee)
+
 				&& Form_Ok(&Each.Form, Form)
 		})
 	}
 }
 
 impl<'a> Visit<'a> for Collector<'a> {
+
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		match Callee_Name(&It.callee) {
 			Some(Callee) => {
@@ -187,9 +197,13 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 						match Extract::Key_Of(
 							self.Text,
+
 							It,
+
 							&Arg,
+
 							&Value,
+
 							&self.Consts,
 						) {
 							Some((Key, Start)) => {
@@ -212,6 +226,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 								self.Out.push(Hit {
 									Call_Line:Extract::Line_Of(
 										self.Text,
+
 										It.span.start,
 									),
 									ID:Id,
@@ -252,6 +267,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 							Some(Value) => {
 								self.Consts.insert(
 									Ident.name.to_string(),
+
 									Value.to_string(),
 								);
 							},
@@ -288,6 +304,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 								Some(Value) => {
 									self.Consts.insert(
 										format!("{}.{}", Ident.name, Name),
+
 										Value.to_string(),
 									);
 								},
@@ -310,7 +327,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 					Some(Callee) => {
 						match self.Find(
 							"VariableDeclarator",
+
 							&Callee,
+
 							&Call.callee,
 						) {
 							Some(Kind) => {
@@ -318,6 +337,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 								match Extract::Arg_String(
 									Call,
+
 									Kind.Arg.parse::<usize>().unwrap_or(0),
 								) {
 									Some(Key) => {
@@ -340,6 +360,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 										self.Out.push(Hit {
 											Call_Line:Extract::Line_Of(
 												self.Text,
+
 												It.span.start,
 											),
 											ID:Id,
@@ -349,6 +370,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 											Key,
 											Line:Extract::Line_Of(
 												self.Text,
+
 												It.span.start,
 											),
 											Props:Vec::new(),

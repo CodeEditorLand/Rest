@@ -25,6 +25,7 @@
 //! provider.
 
 use oxc_ast::ast::{CallExpression, Expression};
+
 use oxc_ast_visit::{Visit, walk};
 
 /// Collect the channel-call sites from one parsed program.
@@ -37,6 +38,7 @@ pub fn From(
 
 	Enums:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Vec<Store::Surface::Type> {
+
 	let mut Collector = Collector { Enums, Out:Vec::new(), Relative, Text };
 
 	Collector.visit_program(Program);
@@ -46,14 +48,17 @@ pub fn From(
 
 /// Whether an identifier name is channel-shaped.
 fn Channel_Shaped(Name:&str) -> bool {
+
 	Name == "channel"
 		|| Name == "Channel"
 		|| Name.ends_with("Channel")
+
 		|| Name.ends_with("channel")
 }
 
 /// Collects channel-call surfaces from one program.
 struct Collector<'a> {
+
 	/// The full source text.
 	Text:&'a str,
 
@@ -68,6 +73,7 @@ struct Collector<'a> {
 }
 
 impl<'a> Visit<'a> for Collector<'a> {
+
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if let Expression::StaticMemberExpression(Member) = &It.callee {
 			if Member.property.name.as_str() == "call" {

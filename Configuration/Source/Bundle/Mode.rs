@@ -16,6 +16,7 @@
 /// The build a bundle runs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Enum {
+
 	/// Compile each entry on its own; the default.
 	#[default]
 	SingleFile,
@@ -31,6 +32,7 @@ pub enum Enum {
 }
 
 impl Enum {
+
 	/// Whether this mode requires actual bundling.
 	pub fn Requires(&self) -> bool {
 		match self {

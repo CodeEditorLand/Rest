@@ -30,6 +30,7 @@ use crate::{Compiler, Configuration, Layout};
 
 /// Compile Land's own Element TypeScript into `Element/Rest/Target/Land`.
 pub async fn Fn() -> anyhow::Result<()> {
+
 	let Paths = Layout::Land::Fn();
 
 	let SourceMaps = Flag!("SourceMaps");
@@ -44,6 +45,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	println!(
 		"land\troot={Root}\toutput={Output}\tsourceMap={}",
+
 		Profile.Config.SourceMap
 	);
 
@@ -68,6 +70,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 			..Configuration::Compile::Struct::default()
 		},
+
 		true,
 	)
 	.await?;

@@ -29,6 +29,7 @@
 /// One realisation, as evidence.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Receipt {
+
 	/// What was realised: a module identity or a contract identity.
 	pub Subject:String,
 
@@ -44,6 +45,7 @@ pub struct Receipt {
 /// `None` when the subject is empty or whitespace-only, or the payload is
 /// empty: a receipt that names nothing cannot be evidence of anything.
 pub fn Fn(Subject:&str, Payload:&str, Output:&str) -> Option<Receipt> {
+
 	match Subject.trim().is_empty() || Payload.is_empty() {
 		true => None,
 
@@ -61,16 +63,19 @@ pub fn Fn(Subject:&str, Payload:&str, Output:&str) -> Option<Receipt> {
 
 /// Whether this text is the realisation the receipt describes.
 pub fn Satisfied(Receipt:&Receipt, Text:&str) -> bool {
+
 	Receipt.Output == Fingerprint(Text)
 }
 
 /// Whether this text is the realisation for this payload.
 pub fn SatisfiedFor(Receipt:&Receipt, Payload:&str, Text:&str) -> bool {
+
 	Receipt.Payload == Fingerprint(Payload) && Satisfied(Receipt, Text)
 }
 
 /// A stable fingerprint of one value.
 pub fn Fingerprint(Value:&str) -> String {
+
 	let mut Hash:u64 = 0xCBF2_9CE4_8422_2325;
 
 	for Each in Value.as_bytes() {

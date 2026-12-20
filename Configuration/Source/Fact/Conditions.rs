@@ -21,6 +21,7 @@
 //! condition sites are the evidence for what is reachable and what is pruned.
 
 use oxc_ast::ast::{Expression, IdentifierReference, StaticMemberExpression};
+
 use oxc_ast_visit::{Visit, walk};
 
 /// The condition identifiers that name a host question.
@@ -33,6 +34,7 @@ pub(crate) fn From<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Condition::Type> {
+
 	let mut Collector = Collector { Out:Vec::new(), Text };
 
 	Collector.visit_program(Program);
@@ -42,17 +44,20 @@ pub(crate) fn From<'a>(
 
 /// Collects condition sites from anywhere in a module.
 struct Collector<'a> {
+
 	Text:&'a str,
 
 	Out:Vec<Store::Condition::Type>,
 }
 
 impl<'a> Collector<'a> {
+
 	/// Record one condition row at the 1-based line of `Start`.
 	fn Push(&mut self, Kind:&str, Start:u32) {
 		let At = (Start as usize).min(self.Text.len());
 
 		let Line = self.Text[..At].bytes().filter(|Each| *Each == b'\n').count()
+
 			as u32
 			+ 1;
 
@@ -75,6 +80,7 @@ impl<'a> Collector<'a> {
 }
 
 impl<'a> Visit<'a> for Collector<'a> {
+
 	fn visit_identifier_reference(&mut self, It:&IdentifierReference<'a>) {
 		if Kinds.contains(&It.name.as_str()) {
 			let Name = It.name.to_string();

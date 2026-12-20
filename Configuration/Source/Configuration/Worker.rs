@@ -27,6 +27,7 @@ use crate::Worker::Kind;
 /// The worker options.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Enable worker compilation.
 	pub Enabled:bool,
 
@@ -44,6 +45,7 @@ pub struct Struct {
 }
 
 impl Default for Struct {
+
 	fn default() -> Self {
 		Self {
 			BootstrapScripts:Vec::new(),
@@ -60,6 +62,7 @@ impl Default for Struct {
 }
 
 impl Struct {
+
 	/// The options a worker build starts from.
 	pub fn Fn() -> Self { Self { Enabled:true, ..Default::default() } }
 }

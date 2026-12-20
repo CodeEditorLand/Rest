@@ -54,6 +54,7 @@ use crate::{Artifact, Compiler, Configuration, Extension, Layout};
 /// The set and its refusal live in `Flavor`; callers compare the enum rather
 /// than a spelling.
 pub fn Product() -> crate::Flavor::Enum {
+
 	crate::Flavor::Enum::Parse(&R!(std::env::var("Product") |> Default))
 }
 
@@ -71,6 +72,7 @@ const Exclude:&[&str] = &["node_modules", ".d.ts", "/test/"];
 /// Returns an error when staging recovery, the compile, a phase, the tree swap
 /// or the extension compile fails.
 pub async fn Fn() -> anyhow::Result<()> {
+
 	// `Clean` makes the tree a function of this run. Additive-only builds keep
 	// files the source dropped, and then a placement that stopped happening is
 	// indistinguishable from one that just ran.
@@ -90,10 +92,15 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	println!(
 		"gates\tProduct={}\tClean={}\tDisable={}\tSourceMaps={}{}",
+
 		Product().As_str(),
+
 		Clean,
+
 		Disable,
+
 		SourceMaps,
+
 		match Disable {
 			true => " (ambient: downstream transforms skipped - vanilla tree)",
 
@@ -126,6 +133,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	if !Clean && std::path::Path::new(Final).exists() {
 		Staging::Copy_Tree(
 			std::path::Path::new(Final),
+
 			std::path::Path::new(StagingRoot),
 		)?;
 	}
@@ -136,7 +144,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let mut Options = Configuration::Compile::Struct::Fn(
 		vec![vec![Join!(Paths.Dependency, Paths.Source)]],
+
 		R!(Texted_List(Exclude)),
+
 		Join!(Paths.Target, Paths.Out),
 	);
 
@@ -166,12 +176,15 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 			Eliminated
 		},
+
 		&std::path::Path::new(Paths.Target).join("node_modules"),
+
 		&[],
 	)?;
 
 	println!(
 		"dependencies\t{} runtime package(s) referenced by the tree",
+
 		Packages.len()
 	);
 
@@ -202,6 +215,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let Defines = match crate::Define::Rules(
 		std::path::Path::new(&crate::CLI::Run::Store::Path()),
+
 		Variant.as_deref(),
 	) {
 		Ok(Each) => Each,
@@ -217,6 +231,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let Realised = crate::Apply::Configured(
 		std::path::Path::new(&Out),
+
 		&crate::Apply::Policy {
 			Defines:&Defines,
 			..crate::Apply::Policy::Empty()
@@ -271,10 +286,15 @@ pub async fn Fn() -> anyhow::Result<()> {
 		"phases\tcarry {:?} \\ strip {:?} \\ generate {:?} \\ place {:?} \\ \
 		 manifest {:?} \\ extensions {:?}",
 		CarrySpan,
+
 		StripSpan,
+
 		GenerateSpan,
+
 		PlaceSpan,
+
 		ManifestStarted.elapsed(),
+
 		std::time::Instant::now().elapsed()
 	);
 
@@ -303,15 +323,22 @@ pub async fn Fn() -> anyhow::Result<()> {
 			Ok(Binary) => {
 				for Artifact in [
 					"Element/Rest/Target/Microsoft/VSCode/out/vs",
+
 					"Element/Rest/Target/Microsoft/VSCode/extensions",
+
 					"Element/Rest/Target/Microsoft/VSCode/node_modules.asar",
 				] {
 					match Store::ProducedBy::Record(
 						Store,
+
 						Artifact,
+
 						"Rest server",
+
 						Profile,
+
 						&Binary,
+
 						&Lock,
 					) {
 						Ok(_) => {},

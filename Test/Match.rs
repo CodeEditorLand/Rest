@@ -218,6 +218,7 @@ fn enum_collector_reads_string_valued_const_enum_members() {
 				String::from("agentHost"),
 			),
 		],
+
 		"string-valued enum members become Enum.Member pairs; numeric ones \
 		 are skipped"
 	);
@@ -226,6 +227,7 @@ fn enum_collector_reads_string_valued_const_enum_members() {
 /// A cross-file enum member channel id resolves through the enum table.
 #[test]
 fn channels_collector_resolves_an_enum_member_channel_id_through_the_table() {
+
 	let Source =
 		"server.registerChannel(AgentHostIpcChannels.Logger, loggerChannel);";
 
@@ -240,6 +242,7 @@ fn channels_collector_resolves_an_enum_member_channel_id_through_the_table() {
 
 	Enums.insert(
 		String::from("AgentHostIpcChannels.Logger"),
+
 		String::from("logger"),
 	);
 
@@ -249,6 +252,7 @@ fn channels_collector_resolves_an_enum_member_channel_id_through_the_table() {
 
 	assert_eq!(
 		Rows[0].Id, "logger",
+
 		"a cross-file enum member channel id resolves through the enum table"
 	);
 }
@@ -256,6 +260,7 @@ fn channels_collector_resolves_an_enum_member_channel_id_through_the_table() {
 /// The `Proxies` collector reads the proxy id and its type argument.
 #[test]
 fn proxies_collector_is_the_generic_matcher() {
+
 	let Source = "const MainContext = \
 	              createProxyIdentifier<MainContextShape>('MainContext');";
 
@@ -277,6 +282,7 @@ fn proxies_collector_is_the_generic_matcher() {
 /// The generic matcher reports an extension point under `ExtensionPoints`.
 #[test]
 fn extension_points_collector_is_the_generic_matcher() {
+
 	let Source = "registry.registerExtensionPoint({ extensionPoint: \
 	              'configuration', jsonSchema: {} });";
 
@@ -302,6 +308,7 @@ fn extension_points_collector_is_the_generic_matcher() {
 /// `when` properties.
 #[test]
 fn menus_collector_is_the_generic_matcher() {
+
 	let Source = "MenuRegistry.appendMenuItem(MenuId.EditorContext, { \
 	              command: 'my.command', group: '1_modification', when: \
 	              'editorHasSelection' });";
@@ -340,6 +347,7 @@ fn menus_collector_is_the_generic_matcher() {
 /// The generic matcher resolves a const keybinding id and keeps its key text.
 #[test]
 fn keybindings_collector_is_the_generic_matcher() {
+
 	let Source = "const OPEN = \
 	              'workbench.action.open';\nKeybindingsRegistry.\
 	              registerKeybindingRule({ id: OPEN, primary: KeyMod.CtrlCmd \
@@ -370,6 +378,7 @@ fn keybindings_collector_is_the_generic_matcher() {
 		.map(|(_, Value)| Value.clone())
 		|> Default)
 		.contains("CtrlCmd"),
+
 		"key text survives"
 	);
 }
@@ -377,6 +386,7 @@ fn keybindings_collector_is_the_generic_matcher() {
 /// The `Services` collector reads the service id, symbol and referenced names.
 #[test]
 fn services_collector_is_the_generic_matcher() {
+
 	let Source =
 		"const IFileService = createDecorator<IFileService>('fileService');";
 
@@ -401,23 +411,36 @@ fn services_collector_is_the_generic_matcher() {
 /// empty key; a literal and a unicode command still match.
 #[test]
 fn the_matcher_survives_odd_inputs() {
+
 	let Kinds = Rest::Fact::Kinds::Defaults();
 
 	let Snippets = [
 		"registerCommand();",
+
 		"registerCommand('', () => {});",
+
 		"registerCommand(`tpl`, () => {});",
+
 		"registerCommand(123, () => {});",
+
 		"const I = createDecorator();",
+
 		"const I = createDecorator<A>();",
+
 		"server.registerChannel('x');",
+
 		"createProxyIdentifier<>('p');",
+
 		"KeybindingsRegistry.registerKeybindingRule({});",
+
 		"KeybindingsRegistry.registerKeybindingRule({ ['id']: 'x', primary: 1 \
 		 });",
 		"MenuRegistry.appendMenuItem(MenuId.X, { ['command']: 'c' });",
+
 		"MenuRegistry.appendMenuItem(MenuId.X, null);",
+
 		"registry.registerExtensionPoint({ extensionPoint: `tpl` });",
+
 		"const C = 'c'; registry.registerKeybindingRule({ id: C, primary: \
 		 undefined });",
 		"registerCommand('\u{00e9}\u{4e2d}', () => {});",
@@ -439,14 +462,18 @@ fn the_matcher_survives_odd_inputs() {
 
 	let Parsed = Parser::new(
 		&Allocator,
+
 		"registerCommand('a.b', () => {});",
+
 		SourceType::ts(),
 	)
 	.parse();
 
 	let Hits:Vec<_> = Match::From(
 		"registerCommand('a.b', () => {});",
+
 		&Parsed.program,
+
 		&Kinds,
 	)
 	.into_iter()
@@ -459,14 +486,18 @@ fn the_matcher_survives_odd_inputs() {
 
 	let Parsed = Parser::new(
 		&Allocator,
+
 		"registerCommand('\u{00e9}\u{4e2d}', () => {});",
+
 		SourceType::ts(),
 	)
 	.parse();
 
 	let Hits:Vec<_> = Match::From(
 		"registerCommand('\u{00e9}\u{4e2d}', () => {});",
+
 		&Parsed.program,
+
 		&Kinds,
 	)
 	.into_iter()
@@ -482,6 +513,7 @@ fn the_matcher_survives_odd_inputs() {
 /// names.
 #[test]
 fn the_miner_keeps_only_declaration_shapes() {
+
 	let Source = "registerFoo('id'); localize('key', []); add('x'); \
 	              registerBar({}); registerBaz(123); registerQux(SomeConst); \
 	              _register('x'); tiny('x'); createThing('x');";
@@ -500,6 +532,7 @@ fn the_miner_keeps_only_declaration_shapes() {
 
 	assert!(
 		Mut.contains(&"registerBar"),
+
 		"object argument is a declaration shape"
 	);
 

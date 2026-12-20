@@ -18,6 +18,7 @@ use std::time::Duration;
 /// The running totals one build reports.
 #[derive(Debug, Default)]
 pub struct Struct {
+
 	/// Files compiled.
 	pub Count:usize,
 

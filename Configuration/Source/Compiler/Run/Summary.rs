@@ -20,6 +20,7 @@ use crate::Compiler::Metric;
 
 /// The numbers one build reports.
 pub struct Struct {
+
 	/// Files compiled without a diagnostic.
 	pub Count:usize,
 
@@ -53,6 +54,7 @@ pub struct Struct {
 /// Print the compilation summary and, under `Console`, record the telemetry
 /// span and log entry.
 pub fn Fn(Each:&Struct) {
+
 	println!("\n=== Compilation Summary ===");
 
 	println!("Total files processed: {}", Each.Totals.Count);
@@ -102,14 +104,21 @@ pub fn Fn(Each:&Struct) {
 
 		Console::Telemetry::Span(
 			"rest.compile",
+
 			"rest",
+
 			Each.Telemetry_Start,
+
 			Console::Telemetry::Timestamp(),
+
 			&[
 				("rest.files", FilesAttr.as_str()),
+
 				("rest.failed", FailedAttr.as_str()),
+
 				(
 					"rest.parallel",
+
 					match Each.Parallel {
 						true => "true",
 
@@ -117,19 +126,24 @@ pub fn Fn(Each:&Struct) {
 					},
 				),
 			],
+
 			ErrorText.as_deref(),
 		);
 
 		Console::Telemetry::Log(
 			&Summary,
+
 			"rest",
+
 			match FailedCount {
 				0 => "info",
 
 				_ => "error",
 			},
+
 			&[
 				("rest.files", FilesAttr.as_str()),
+
 				("rest.failed", FailedAttr.as_str()),
 			],
 		);

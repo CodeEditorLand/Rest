@@ -41,6 +41,7 @@
 //! compiler already has.
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -52,8 +53,11 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_parser::Parser;
+
 use oxc_span::SourceType;
 
 use crate::Patch;
@@ -64,6 +68,7 @@ pub const Placeholder:&str = Store::Vocabulary::Marker::Program_Anchor;
 /// What the compiler looks for: one AST shape named by identifiers.
 #[derive(Debug, Clone, Copy)]
 pub enum Find {
+
 	/// The whole module (for `Prepend`).
 	Module,
 
@@ -96,6 +101,7 @@ pub enum Find {
 /// Where the program goes relative to the match.
 #[derive(Debug, Clone, Copy)]
 pub enum Place {
+
 	/// At the top of the module.
 	Prepend,
 
@@ -115,6 +121,7 @@ pub enum Place {
 /// One program and where it goes.
 #[derive(Debug, Clone, Copy)]
 pub struct Step {
+
 	/// The shape to match.
 	pub Find:Find,
 
@@ -128,6 +135,7 @@ pub struct Step {
 /// What one application did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {
+
 	/// The programs were placed.
 	Rewritten(String),
 
@@ -155,11 +163,15 @@ pub const Enablement_Marker:&str = Store::Vocabulary::Marker::Enablement;
 
 /// Include one compiled program module from `OUT_DIR/Rewrite/Programs`.
 macro_rules! Program {
+
 	($Path:literal) => {
 		include_str!(concat!(
 			env!("OUT_DIR"),
+
 			"/Rewrite/Programs/",
+
 			$Path,
+
 			".js"
 		))
 	};
@@ -232,9 +244,12 @@ const Substitute_Re_Export_Default_Program:&str =
 /// The programs and shapes for `code/electron-browser/workbench/workbench.js`.
 const Boot_Steps:[Step; 6] = [
 	Step { Find:Find::Module, Place:Place::Prepend, Program:Boot_Listeners },
+
 	Step {
+
 		Find:Find::Variable_Await_Call(
 			"configuration",
+
 			"resolveWindowConfiguration",
 		),
 
@@ -242,28 +257,36 @@ const Boot_Steps:[Step; 6] = [
 
 		Program:Boot_ResolveConfig,
 	},
+
 	Step {
+
 		Find:Find::Call_Statement("setupNLS"),
 
 		Place:Place::Before,
 
 		Program:Boot_Backfill,
 	},
+
 	Step {
+
 		Find:Find::Variable_Await_Import("result"),
 
 		Place:Place::Before,
 
 		Program:Boot_ImportModule,
 	},
+
 	Step {
+
 		Find:Find::Variable_Await_Import("result"),
 
 		Place:Place::After,
 
 		Program:Boot_ImportDone,
 	},
+
 	Step {
+
 		Find:Find::Member_Call_Statement("result", "main"),
 
 		Place:Place::Replace,
@@ -279,41 +302,52 @@ pub fn Boot() -> &'static [Step] { &Boot_Steps }
 /// `workbench/electron-browser/desktop.main.js`.
 const Checkpoint_Steps:[Step; 6] = [
 	Step {
+
 		Find:Find::New_Expression("ElectronIPCMainProcessService"),
 
 		Place:Place::Wrap,
 
 		Program:Checkpoint_CP1,
 	},
+
 	Step {
+
 		Find:Find::New_Expression("NativeWorkbenchEnvironmentService"),
 
 		Place:Place::Wrap,
 
 		Program:Checkpoint_CP2,
 	},
+
 	Step {
+
 		Find:Find::New_Expression("SharedProcessService"),
 
 		Place:Place::Wrap,
 
 		Program:Checkpoint_CP3,
 	},
+
 	Step {
+
 		Find:Find::New_Expression("FileService"),
 
 		Place:Place::Wrap,
 
 		Program:Checkpoint_CP4,
 	},
+
 	Step {
+
 		Find:Find::Variable_Promise("agentsModeService"),
 
 		Place:Place::Before,
 
 		Program:Checkpoint_PromiseAll,
 	},
+
 	Step {
+
 		Find:Find::Variable_New("workbench", "Workbench"),
 
 		Place:Place::Before,
@@ -328,13 +362,16 @@ pub fn Checkpoint() -> &'static [Step] { &Checkpoint_Steps }
 /// The programs and shapes for `platform/storage/common/storage.js`.
 const Enablement_Steps:[Step; 2] = [
 	Step {
+
 		Find:Find::Method("store"),
 
 		Place:Place::Before,
 
 		Program:Enablement_Store,
 	},
+
 	Step {
+
 		Find:Find::Method("remove"),
 
 		Place:Place::Before,
@@ -349,6 +386,7 @@ pub fn Enablement() -> &'static [Step] { &Enablement_Steps }
 /// What a program set asks its caller to do.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Effect {
+
 	/// The programs were placed; the module's new text.
 	Rewritten(String),
 
@@ -360,6 +398,7 @@ pub enum Effect {
 }
 
 impl Effect {
+
 	/// Map one outcome to the effect its caller acts on.
 	fn Of(Name:&str, Outcome:Outcome) -> Self {
 		match Outcome {
@@ -390,20 +429,28 @@ impl Effect {
 const Sets:[(&str, &str, &str, fn() -> &'static [Step]); 2] = [
 	(
 		"workbench/electron-browser/desktop.main.js",
+
 		"checkpoint",
+
 		Checkpoint_Marker,
+
 		Checkpoint,
 	),
+
 	(
 		"platform/storage/common/storage.js",
+
 		"enablement",
+
 		Enablement_Marker,
+
 		Enablement,
 	),
 ];
 
 /// Apply the program set that owns `Module`, if one does.
 pub fn Apply(Module:&str, Text:&str) -> Option<Effect> {
+
 	let Entry = Sets.iter().find(|(Suffix, ..)| Module.ends_with(Suffix))?;
 
 	let (_, Name, Marker, Steps) = *Entry;
@@ -413,11 +460,13 @@ pub fn Apply(Module:&str, Text:&str) -> Option<Effect> {
 
 /// Apply the `Boot` programs to the loader's module, after the loader rewrite.
 pub fn Apply_Boot(Text:&str) -> Effect {
+
 	Effect::Of("boot", Fn(Text, Boot_Marker, Boot()))
 }
 
 /// Apply one program set to a module.
 pub fn Fn(Text:&str, Marker:&str, Steps:&[Step]) -> Outcome {
+
 	if !Marker.is_empty() && Text.contains(Marker) {
 		return Outcome::AlreadyPresent;
 	}
@@ -461,7 +510,9 @@ pub fn Fn(Text:&str, Marker:&str, Steps:&[Step]) -> Outcome {
 
 				(
 					Start,
+
 					End,
+
 					Template(Step.Program, Anchor)
 						.trim_end()
 						.trim_end_matches(';')
@@ -474,7 +525,9 @@ pub fn Fn(Text:&str, Marker:&str, Steps:&[Step]) -> Outcome {
 
 				(
 					Start,
+
 					End,
+
 					Template(Step.Program, Anchor).trim_end().to_string(),
 				)
 			},
@@ -507,6 +560,7 @@ pub const Host_Invoke_Token:&str = "__LAND_HOST_INVOKE__";
 /// The `Invoke` binding expression of the active host template (or the Tauri
 /// probe when no active template or no `Invoke` binding exists).
 pub fn Host_Invoke_Expression() -> String {
+
 	let Template = Store::Host::Template::Defaults()
 		.into_iter()
 		.find(|Each| Each.State == "Active");
@@ -528,6 +582,7 @@ pub fn Host_Invoke_Expression() -> String {
 /// Substitute the matched source text for the template placeholder, and the
 /// host invoke token for the active host template's `Invoke` binding.
 fn Template(Program:&str, Anchor:&str) -> String {
+
 	Program
 		.replace(Placeholder, Anchor)
 		.replace(Host_Invoke_Token, &Host_Invoke_Expression())
@@ -537,6 +592,7 @@ fn Template(Program:&str, Anchor:&str) -> String {
 /// drop the trailing `;` a statement program carries so it can stand in an
 /// expression position.
 pub fn Render(Program:&str, Anchor:&str, Values:&[(&str, &str)]) -> String {
+
 	Render_Program(Program, Anchor, Values)
 		.trim_end()
 		.trim_end_matches(';')
@@ -552,6 +608,7 @@ pub fn Render_Program(
 
 	Values:&[(&str, &str)],
 ) -> String {
+
 	let mut Out = Template(Program, Anchor);
 
 	for (Token, Value) in Values {
@@ -564,6 +621,7 @@ pub fn Render_Program(
 /// The sequential loader module for one import list (from
 /// `Sequential/Loader.ts`).
 pub fn Sequential_Loader_For(Imports:&[String]) -> String {
+
 	let List =
 		serde_json::to_string(Imports).unwrap_or_else(|_| String::from("[]"));
 
@@ -571,7 +629,9 @@ pub fn Sequential_Loader_For(Imports:&[String]) -> String {
 
 	Render_Program(
 		Sequential_Loader_Program,
+
 		"",
+
 		&[("__LAND_IMPORTS__", &List), ("__LAND_COUNT__", &Count)],
 	)
 }
@@ -579,6 +639,7 @@ pub fn Sequential_Loader_For(Imports:&[String]) -> String {
 /// The module-worker bootstrap for one entry and script list (from
 /// `Worker/ModuleBootstrap.ts`).
 pub fn Worker_Module_Bootstrap(Entry:&str, Scripts:&[String]) -> String {
+
 	let Lines = Script_Lines(Worker_Module_Import_Program, Entry, Scripts);
 
 	Fill_Scripts(Worker_Module_Bootstrap_Program, &Lines)
@@ -587,6 +648,7 @@ pub fn Worker_Module_Bootstrap(Entry:&str, Scripts:&[String]) -> String {
 /// The classic-worker bootstrap for one entry and script list (from
 /// `Worker/ClassicBootstrap.ts`).
 pub fn Worker_Classic_Bootstrap(Entry:&str, Scripts:&[String]) -> String {
+
 	let Lines = Script_Lines(Worker_Classic_Import_Program, Entry, Scripts);
 
 	Fill_Scripts(Worker_Classic_Bootstrap_Program, &Lines)
@@ -595,6 +657,7 @@ pub fn Worker_Classic_Bootstrap(Entry:&str, Scripts:&[String]) -> String {
 /// The shared-worker bootstrap for one entry (from
 /// `Worker/SharedBootstrap.ts`).
 pub fn Worker_Shared_Bootstrap(Entry:&str) -> String {
+
 	let Lines = Script_Lines(Worker_Classic_Import_Program, Entry, &[]);
 
 	Fill_Scripts(Worker_Shared_Bootstrap_Program, &Lines)
@@ -602,6 +665,7 @@ pub fn Worker_Shared_Bootstrap(Entry:&str) -> String {
 
 /// One line per script, then the entry, rendered from an import program.
 fn Script_Lines(Program:&str, Entry:&str, Scripts:&[String]) -> String {
+
 	let mut Lines:Vec<String> = Vec::new();
 
 	for Each in Scripts {
@@ -624,6 +688,7 @@ fn Script_Lines(Program:&str, Entry:&str, Scripts:&[String]) -> String {
 /// Substitute the script lines for the bootstrap's `__LAND_SCRIPTS__`
 /// placeholder.
 fn Fill_Scripts(Program:&str, Lines:&str) -> String {
+
 	let Text = Program.trim_end();
 
 	Text.replace("__LAND_SCRIPTS__;", Lines).replace("__LAND_SCRIPTS__", Lines)
@@ -631,9 +696,12 @@ fn Fill_Scripts(Program:&str, Lines:&str) -> String {
 
 /// One bare re-export statement (from `Substitute/ReExportBare.ts`).
 pub fn Substitute_Re_Export_Bare(Original:&str, Specifier:&str) -> String {
+
 	Render_Program(
 		Substitute_Re_Export_Bare_Program,
+
 		"",
+
 		&[("__LAND_ORIGINAL__", Original), ("__LAND_SPECIFIER__", Specifier)],
 	)
 }
@@ -646,12 +714,17 @@ pub fn Substitute_Re_Export_Alias(
 
 	Specifier:&str,
 ) -> String {
+
 	Render_Program(
 		Substitute_Re_Export_Alias_Program,
+
 		"",
+
 		&[
 			("__LAND_REPLACEMENT__", Replacement),
+
 			("__LAND_ORIGINAL__", Original),
+
 			("__LAND_SPECIFIER__", Specifier),
 		],
 	)
@@ -659,24 +732,31 @@ pub fn Substitute_Re_Export_Alias(
 
 /// The default re-export statement (from `Substitute/ReExportDefault.ts`).
 pub fn Substitute_Re_Export_Default(Specifier:&str) -> String {
+
 	Render_Program(
 		Substitute_Re_Export_Default_Program,
+
 		"",
+
 		&[("__LAND_SPECIFIER__", Specifier)],
 	)
 }
 
 /// The loader base URL for one application path (from `Loader/BaseURL.ts`).
 pub fn Loader_Base_Url_For(Application:&str) -> String {
+
 	Render(Loader_Base_Url, "", &[("__LAND_APPLICATION__", Application)])
 }
 
 /// One worker entry URL for one application path and resolved entry (from
 /// `Worker/URL.ts`).
 pub fn Worker_Url_For(Application:&str, Entry:&str) -> String {
+
 	Render(
 		Worker_Url,
+
 		"",
+
 		&[("__LAND_APPLICATION__", Application), ("__LAND_ENTRY__", Entry)],
 	)
 }
@@ -691,6 +771,7 @@ pub fn Icon_Chain_For(
 
 	File_Scheme:&str,
 ) -> String {
+
 	let Escape = |Each:&str| Each.replace('/', "\\/");
 
 	let App_Escaped = Escape(Application.trim_start_matches('/'));
@@ -701,12 +782,18 @@ pub fn Icon_Chain_For(
 
 	Render(
 		Icon_Chain,
+
 		"",
+
 		&[
 			("__LAND_SCHEME__", Scheme_Escaped.as_str()),
+
 			("__LAND_APP_ESCAPED__", App_Escaped.as_str()),
+
 			("__LAND_APPLICATION__", Application),
+
 			("__LAND_EXTENSION__", Extension),
+
 			("__LAND_FILE_SCHEME__", File_Escaped.as_str()),
 		],
 	)
@@ -714,18 +801,24 @@ pub fn Icon_Chain_For(
 
 /// The output-folder promise shape (from `OutputFolder/Shape.ts`).
 pub fn OutputFolder_Shape() -> String {
+
 	Render(
 		OutputFolder_Shape_Program,
+
 		"",
+
 		&[("__LAND_UNDEFINED__", "undefined")],
 	)
 }
 
 /// The output-folder rejection handler (from `OutputFolder/Catch.ts`).
 pub fn OutputFolder_Catch_Handler() -> String {
+
 	Render(
 		OutputFolder_Catch_Program,
+
 		"",
+
 		&[("__LAND_UNDEFINED__", "undefined")],
 	)
 }
@@ -733,11 +826,13 @@ pub fn OutputFolder_Catch_Handler() -> String {
 /// The icon rules join expression for one collection name (from
 /// `Icon/JoinShape.ts`).
 pub fn Icon_Join_Shape(Subject:&str) -> String {
+
 	Render(Icon_Join_Shape_Program, Subject, &[])
 }
 
 /// A readable name for the shape, used in the refusal message.
 fn Describe(Find:&Find) -> String {
+
 	match Find {
 		Find::Module => String::from("the module"),
 
@@ -777,6 +872,7 @@ fn Locate(
 
 	Find:&Find,
 ) -> Vec<(usize, usize)> {
+
 	match Find {
 		Find::Module => {
 			return vec![(0, Text.len())];
@@ -794,6 +890,7 @@ fn Locate(
 
 /// The visitor that collects the spans of the nodes matching one shape.
 struct Matcher {
+
 	/// The shape to match.
 	Find:Find,
 
@@ -802,6 +899,7 @@ struct Matcher {
 }
 
 impl<'a> Visit<'a> for Matcher {
+
 	fn visit_expression_statement(&mut self, It:&ExpressionStatement<'a>) {
 		if let Expression::CallExpression(Call) = &It.expression {
 			match self.Find {
@@ -810,6 +908,7 @@ impl<'a> Visit<'a> for Matcher {
 						if Ident.name.as_str() == Callee {
 							self.Hits.push((
 								It.span.start as usize,
+
 								It.span.end as usize,
 							));
 						}
@@ -823,10 +922,12 @@ impl<'a> Visit<'a> for Matcher {
 								Expression::Identifier(Ident) => {
 									if Ident.name.as_str() == Object
 										&& Member.property.name.as_str()
+
 											== Property
 									{
 										self.Hits.push((
 											It.span.start as usize,
+
 											It.span.end as usize,
 										));
 									}
@@ -908,6 +1009,7 @@ fn Matches_Declaration(
 
 	Init:&Expression<'_>,
 ) -> bool {
+
 	match Find {
 		Find::Variable_Await_Call(Name, Callee) => {
 			match Binding_Name(Pattern) {
@@ -988,6 +1090,7 @@ fn Matches_Declaration(
 								Expression::Identifier(Ident) => {
 									Ident.name.as_str() == "Promise"
 										&& Member.property.name.as_str()
+
 											== "all"
 								},
 
@@ -1009,6 +1112,7 @@ fn Matches_Declaration(
 
 /// The binding identifier of a simple declarator.
 fn Binding_Name<'s>(Pattern:&'s BindingPattern<'_>) -> Option<&'s str> {
+
 	match Pattern {
 		BindingPattern::BindingIdentifier(Ident) => Some(Ident.name.as_str()),
 
@@ -1020,6 +1124,7 @@ fn Binding_Name<'s>(Pattern:&'s BindingPattern<'_>) -> Option<&'s str> {
 fn Await_Call<'a, 'b>(
 	Init:&'b Expression<'a>,
 ) -> Option<&'b CallExpression<'a>> {
+
 	match Init {
 		Expression::AwaitExpression(Await) => {
 			match &Await.argument {
@@ -1035,6 +1140,7 @@ fn Await_Call<'a, 'b>(
 
 /// Whether a destructuring pattern names the property at any depth.
 fn Pattern_Names(Pattern:&BindingPattern<'_>, Property:&str) -> bool {
+
 	match Pattern {
 		BindingPattern::ObjectPattern(Object) => Object_Names(Object, Property),
 
@@ -1062,6 +1168,7 @@ fn Pattern_Names(Pattern:&BindingPattern<'_>, Property:&str) -> bool {
 
 /// Whether an object pattern's keys name the property.
 fn Object_Names(Object:&ObjectPattern<'_>, Property:&str) -> bool {
+
 	for Each in &Object.properties {
 		match &Each.key {
 			oxc_ast::ast::PropertyKey::StaticIdentifier(Ident) => {

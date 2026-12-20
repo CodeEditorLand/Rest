@@ -28,6 +28,7 @@
 //! route or decide, so deriving them from source replaces hand-written lists.
 
 use bbtree::unsync::BBTreeMap;
+
 use oxc_ast::ast::{
 	Argument,
 	BindingPattern,
@@ -39,7 +40,9 @@ use oxc_ast::ast::{
 	PropertyKey,
 	VariableDeclarator,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::GetSpan;
 
 /// Collect the registered commands from one parsed program.
@@ -48,6 +51,7 @@ pub fn From<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Command::Type> {
+
 	let mut Collector =
 		Collector { Consts:BBTreeMap::new(), Out:Vec::new(), Text };
 
@@ -58,6 +62,7 @@ pub fn From<'a>(
 
 /// Collects `registerCommand('id')` calls (bare or via a registry member).
 struct Collector<'a> {
+
 	Text:&'a str,
 
 	Out:Vec<Store::Command::Type>,
@@ -66,6 +71,7 @@ struct Collector<'a> {
 }
 
 impl<'a> Collector<'a> {
+
 	/// Whether a callee is `registerCommand` (bare or member).
 	fn Is_Register(&self, Callee:&Expression<'a>) -> bool {
 		match Callee {
@@ -87,6 +93,7 @@ impl<'a> Collector<'a> {
 		let At = (Start as usize).min(self.Text.len());
 
 		let Line = self.Text[..At].bytes().filter(|Each| *Each == b'\n').count()
+
 			as u32
 			+ 1;
 
@@ -107,6 +114,7 @@ impl<'a> Collector<'a> {
 }
 
 impl<'a> Visit<'a> for Collector<'a> {
+
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
 		match &It.id {
 			BindingPattern::BindingIdentifier(Ident) => {
@@ -136,6 +144,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 							Some(Text) => {
 								self.Consts.insert(
 									Ident.name.to_string(),
+
 									Text.clone(),
 								);
 
@@ -143,7 +152,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 								if (Name.contains("COMMAND_ID")
 									|| Name.ends_with("_ID"))
+
 									&& self.Looks(&Text)
+
 								{
 									self.Push(&Text, It.span.start);
 								}
@@ -243,7 +254,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 								match One.value.as_str() {
 									Some(Text) => {
 										if self.Looks(Text)
+
 											|| Text.starts_with('_')
+
 											|| Text == "setContext"
 										{
 											self.Push(Text, It.span.start);

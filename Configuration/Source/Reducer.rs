@@ -25,6 +25,7 @@
 ///
 /// Returns the `Fact` dispatch error as a string prefixed with `Rest/Scan`.
 pub fn Scan(_Store:&std::path::Path) -> Result<String, String> {
+
 	crate::CLI::Run::Fact::Fn()
 		.map(|_| String::from("derive Rest/Scan -> fact tables refreshed"))
 		.map_err(|Error| format!("Rest/Scan failed: {Error}"))
@@ -36,6 +37,7 @@ pub fn Scan(_Store:&std::path::Path) -> Result<String, String> {
 ///
 /// Returns the `Model` dispatch error as a string prefixed with `Rest/Model`.
 pub fn Model(_Store:&std::path::Path) -> Result<String, String> {
+
 	crate::CLI::Run::Model::Fn()
 		.map(|_| String::from("derive Rest/Model -> projections refreshed"))
 		.map_err(|Error| format!("Rest/Model failed: {Error}"))
@@ -43,6 +45,7 @@ pub fn Model(_Store:&std::path::Path) -> Result<String, String> {
 
 /// Bind both ids to this Element's handlers.
 pub fn Register() {
+
 	Store::Reducer::Register("Rest/Scan", Scan);
 
 	Store::Reducer::Register("Rest/Model", Model);

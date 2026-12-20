@@ -33,6 +33,7 @@ use crate::NLS::Entry;
 /// Every string one language receives.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
+
 	/// The language code (for example `en`, `de`, `fr`).
 	pub Language:String,
 
@@ -44,6 +45,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// A bundle for the given language.
 	pub fn Fn(Language:&str) -> Self {
 		Self {

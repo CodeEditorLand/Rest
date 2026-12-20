@@ -22,6 +22,7 @@
 //!   parallelism (default 4, minimum 1).
 
 use futures::stream::StreamExt;
+
 use rayon::iter::{IntoParallelIterator, ParallelIterator};
 
 use crate::{
@@ -32,6 +33,7 @@ use crate::{
 /// How many builds may run at once: `REST_WORKERS` when positive, otherwise
 /// the machine's parallelism.
 fn Workers() -> usize {
+
 	match std::env::var("REST_WORKERS") {
 		Ok(Value) => {
 			match Value.trim().parse::<usize>() {
@@ -53,6 +55,7 @@ fn Workers() -> usize {
 
 /// How many cores the machine reports.
 fn Machine() -> usize {
+
 	std::thread::available_parallelism()
 		.map(|Each| Each.get())
 		.unwrap_or(4)
@@ -65,6 +68,7 @@ fn Machine() -> usize {
 ///
 /// Returns an error string when `Entry.Pattern` is not a valid glob.
 pub async fn Fn(Entry:Entry::Struct) -> Result<(), String> {
+
 	let Glob = (globset::Glob::new(&Entry.Pattern))
 		.map_err(|Problem| {
 			format!("invalid pattern `{}`: {}", Entry.Pattern, Problem)

@@ -37,12 +37,19 @@
 use std::{collections::HashMap, path::Path, sync::Arc};
 
 use bbtree::unsync::BBTreeSet;
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast;
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_parser::Parser;
+
 use oxc_span::SourceType;
+
 use oxc_syntax::scope::ScopeFlags;
+
 use rayon::prelude::*;
 
 /// The property a descriptor names the extension point with.
@@ -53,6 +60,7 @@ const MethodName:&str = "registerExtensionPoint";
 
 /// What one pass found.
 pub struct Found {
+
 	/// The names it read.
 	pub Names:BBTreeSet<String>,
 
@@ -67,6 +75,7 @@ pub struct Found {
 /// Returns one message when no TypeScript sources are found, and one message
 /// per unreadable file in the first pass.
 pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
+
 	let mut Files:Vec<std::path::PathBuf> = Vec::new();
 
 	Collect(Root, &mut Files);
@@ -74,6 +83,7 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 	if Files.is_empty() {
 		return Err(vec![format!(
 			"No TypeScript sources found in {}.",
+
 			Root.display()
 		)]);
 	}
@@ -94,7 +104,9 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 				R!(Take_Ok(std::fs::read_to_string(Each), Text, Cause, {
 					return Err(vec![format!(
 						"Cannot read {}: {}",
+
 						Each.display(),
+
 						Cause
 					)]);
 				}));
@@ -142,8 +154,11 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 
 			let Text = R!(Take_Ok_Or(
 				std::fs::read_to_string(Each),
+
 				Text,
+
 				_,
+
 				return Local
 			));
 
@@ -184,6 +199,7 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 
 /// The names as the JSON array upstream commits.
 pub fn JSON(Names:&BBTreeSet<String>, Eol:&str) -> String {
+
 	let Body = Names
 		.iter()
 		.map(|Each| format!("\t\"{}\"", Each))
@@ -195,6 +211,7 @@ pub fn JSON(Names:&BBTreeSet<String>, Eol:&str) -> String {
 
 /// Collect the TypeScript files below a directory.
 fn Collect(Directory:&Path, Files:&mut Vec<std::path::PathBuf>) {
+
 	let Entries = R!(Take_Ok_Or(std::fs::read_dir(Directory), Each, _, return));
 
 	for Each in Entries.flatten() {
@@ -216,6 +233,7 @@ fn Collect(Directory:&Path, Files:&mut Vec<std::path::PathBuf>) {
 
 /// Record every constant whose object literal names an extension point.
 fn Index(Program:&ast::Program<'_>, Constants:&mut Vec<(String, String)>) {
+
 	for Each in &Program.body {
 		let Declaration = match Each {
 			ast::Statement::VariableDeclaration(Decl) => Some(&**Decl),
@@ -267,6 +285,7 @@ fn Index(Program:&ast::Program<'_>, Constants:&mut Vec<(String, String)>) {
 
 /// The `extensionPoint` a descriptor object literal names, when it does.
 fn Literal(Object:&ast::ObjectExpression<'_>) -> Option<String> {
+
 	for Each in &Object.properties {
 		let Property = match Each {
 			ast::ObjectPropertyKind::ObjectProperty(Value) => Value,
@@ -311,6 +330,7 @@ fn Literal(Object:&ast::ObjectExpression<'_>) -> Option<String> {
 
 /// The name an argument would supply, if it is a literal or a member name.
 fn Argument(Value:&ast::Argument<'_>) -> String {
+
 	match Value {
 		ast::Argument::StringLiteral(Text) => {
 			R!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)
@@ -332,6 +352,7 @@ fn Argument(Value:&ast::Argument<'_>) -> String {
 /// one file can only be resolved against declarations and call sites in others.
 #[derive(Default)]
 struct Collector {
+
 	Names:BBTreeSet<String>,
 
 	Unresolved:usize,
@@ -350,6 +371,7 @@ struct Collector {
 }
 
 impl Collector {
+
 	/// Resolve the parameter-indirected registrations through their call sites.
 	fn Resolve(&mut self) {
 		for (Function, Index) in std::mem::take(&mut self.Pending) {
@@ -446,6 +468,7 @@ impl Collector {
 }
 
 impl<'a> Visit<'a> for Collector {
+
 	fn visit_function(&mut self, It:&ast::Function<'a>, Flags:ScopeFlags) {
 		self.Stack.push((It.id.as_ref().map(|Each| Each.name.to_string()), {
 			let Eliminated:Vec<String> = It

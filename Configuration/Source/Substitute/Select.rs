@@ -25,6 +25,7 @@ use super::Type;
 /// The answer to "which contract owns this module".
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Selection<'a> {
+
 	/// One contract owns the module.
 	One(&'a Type::Substitution),
 
@@ -40,6 +41,7 @@ pub enum Selection<'a> {
 
 /// One spelling of a module path: forward slashes, no leading `./`.
 fn Normalise(Module:&str) -> std::borrow::Cow<'_, str> {
+
 	use std::borrow::Cow;
 
 	let Replaced = if Module.contains('\\') {
@@ -61,6 +63,7 @@ pub fn Fn<'a>(
 
 	Module:&str,
 ) -> Selection<'a> {
+
 	let Candidate = Normalise(Module);
 
 	let Matches:Vec<&Type::Substitution> = Contracts
@@ -110,6 +113,7 @@ pub fn ForServices(
 
 	Services:&[&str],
 ) -> Vec<crate::Substitute::Type::Substitution> {
+
 	match Services.is_empty() {
 		true => Contracts.to_vec(),
 

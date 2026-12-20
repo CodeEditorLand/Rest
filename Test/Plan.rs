@@ -82,6 +82,7 @@ fn IndependentPassesShareOneWave() {
 			Pass("B", &[], &["Z"], &["W"]),
 		])
 		.expect("disjoint passes plan"),
+
 		vec![vec!["A".to_string(), "B".to_string()]]
 	);
 }
@@ -89,8 +90,10 @@ fn IndependentPassesShareOneWave() {
 /// A declared `After` edge puts the predecessor in an earlier wave.
 #[test]
 fn DeclaredEdgeSplitsWaves() {
+
 	let Waves = Plan::Fn(&[
 		Pass("A", &[], &["X"], &["Y"]),
+
 		Pass("B", &["A"], &["Y"], &["Z"]),
 	])
 	.expect("an ordered pair plans");
@@ -105,8 +108,10 @@ fn DeclaredEdgeSplitsWaves() {
 /// Two passes with the same identity are refused as `Duplicate`.
 #[test]
 fn DuplicateIsRefused() {
+
 	assert_eq!(
 		Plan::Fn(&[Pass("A", &[], &[], &[]), Pass("A", &[], &[], &[])]),
+
 		Err(Plan::Refusal::Duplicate("A".to_string()))
 	);
 }
@@ -114,8 +119,10 @@ fn DuplicateIsRefused() {
 /// A pass naming an undeclared predecessor is refused with both identities.
 #[test]
 fn MissingPredecessorIsRefused() {
+
 	assert_eq!(
 		Plan::Fn(&[Pass("A", &["Ghost"], &[], &[])]),
+
 		Err(Plan::Refusal::MissingPredecessor {
 			Pass:"A".to_string(),
 
@@ -128,7 +135,9 @@ fn MissingPredecessorIsRefused() {
 /// identities.
 #[test]
 fn CycleIsRefused() {
+
 	match Plan::Fn(&[Pass("A", &["B"], &[], &[]), Pass("B", &["A"], &[], &[])])
+
 	{
 		Err(Plan::Refusal::Cycle(Each)) => {
 			let Names:BBTreeSet<String> = Each.into_iter().collect();
@@ -146,7 +155,9 @@ fn CycleIsRefused() {
 /// resource named.
 #[test]
 fn UnorderedWriteConflictIsRefused() {
+
 	match Plan::Fn(&[Pass("A", &[], &[], &["Y"]), Pass("B", &[], &[], &["Y"])])
+
 	{
 		Err(Plan::Refusal::UnorderedConflict { Left, Right, Resources }) => {
 			assert_eq!(Left, "A");
@@ -165,13 +176,16 @@ fn UnorderedWriteConflictIsRefused() {
 /// A declared order resolves a write conflict into two waves.
 #[test]
 fn OrderedWriteConflictIsAllowed() {
+
 	assert_eq!(
 		Plan::Fn(&[
 			Pass("A", &[], &[], &["Y"]),
+
 			Pass("B", &["A"], &[], &["Y"]),
 		])
 		.expect("a declared order resolves the conflict")
 		.len(),
+
 		2
 	);
 }
@@ -179,9 +193,12 @@ fn OrderedWriteConflictIsAllowed() {
 /// The same pass set plans the same waves.
 #[test]
 fn SameInputSameWaves() {
+
 	let Input = [
 		Pass("A", &[], &["X"], &["Y"]),
+
 		Pass("B", &["A"], &["Y"], &["Z"]),
+
 		Pass("C", &[], &["Q"], &["R"]),
 	];
 

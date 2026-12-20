@@ -19,6 +19,7 @@
 /// failed.
 #[derive(Clone, Debug)]
 pub struct Struct {
+
 	/// The file that failed.
 	pub File:String,
 
@@ -30,12 +31,15 @@ pub struct Struct {
 }
 
 impl std::fmt::Display for Struct {
+
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self.Read {
 			true => {
 				write!(
 					Formatter,
+
 					"Failed to read {}: {}",
+
 					self.File, self.Cause
 				)
 			},

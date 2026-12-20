@@ -27,14 +27,20 @@
 //! not type information.
 
 use bbtree::unsync::BBTreeMap;
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{Argument, CallExpression, Expression};
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_parser::Parser;
+
 use oxc_span::SourceType;
 
 /// Extract every localization key and its default value.
 pub fn Fn(Source:&str) -> BBTreeMap<String, String> {
+
 	let Allocator = Allocator::default();
 
 	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
@@ -48,10 +54,12 @@ pub fn Fn(Source:&str) -> BBTreeMap<String, String> {
 
 /// Collects `localize` / `localize2` calls from anywhere in a module.
 struct Keys {
+
 	Entries:BBTreeMap<String, String>,
 }
 
 impl<'a> Visit<'a> for Keys {
+
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		match Callee(&It.callee) {
 			Some(Name) => {
@@ -79,6 +87,7 @@ impl<'a> Visit<'a> for Keys {
 
 /// The called name, when it is `localize`, `localize2` or `nls.<those>`.
 fn Callee(Callee:&Expression) -> Option<String> {
+
 	match Callee {
 		Expression::Identifier(Each) => Some(Each.name.as_str().to_string()),
 
@@ -105,6 +114,7 @@ fn Callee(Callee:&Expression) -> Option<String> {
 
 /// The value of a string-literal argument.
 fn Literal(Argument:&Argument) -> Option<String> {
+
 	match Argument {
 		Argument::StringLiteral(Each) => {
 			Each.value.as_str().map(|Each| Each.to_string())

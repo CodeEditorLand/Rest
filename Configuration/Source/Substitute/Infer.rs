@@ -27,13 +27,16 @@
 //!   modules behave alike.
 
 use bbtree::unsync::BBTreeSet;
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	Declaration,
 	ImportOrExportKind,
 	ModuleExportName,
 	Statement,
 };
+
 use oxc_parser::Parser;
 
 use super::Type;
@@ -41,6 +44,7 @@ use super::Type;
 /// The runtime export surface of one module.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Surface {
+
 	/// Names exported as values.
 	pub Names:BBTreeSet<String>,
 
@@ -57,6 +61,7 @@ pub struct Surface {
 /// What one name's presence could be established as.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Resolution {
+
 	/// The module exports the name.
 	Present,
 
@@ -70,6 +75,7 @@ pub enum Resolution {
 /// One name a contract requires and a module does not establish.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Gap {
+
 	/// `Original` or `Provider`.
 	pub Side:&'static str,
 
@@ -82,6 +88,7 @@ pub struct Gap {
 
 /// The text of one export name.
 fn Name(Each:&ModuleExportName) -> String {
+
 	match Each {
 		ModuleExportName::IdentifierName(Each) => Each.name.to_string(),
 
@@ -95,6 +102,7 @@ fn Name(Each:&ModuleExportName) -> String {
 
 /// Record the names one declaration binds.
 fn Declare(Each:&Declaration, Surface:&mut Surface) {
+
 	match Each {
 		Declaration::VariableDeclaration(Each) => {
 			for Declarator in &Each.declarations {
@@ -152,6 +160,7 @@ fn Specifiers(
 
 	Surface:&mut Surface,
 ) {
+
 	for Specifier in Each {
 		let Name = Name(&Specifier.exported);
 
@@ -175,11 +184,14 @@ fn Specifiers(
 ///
 /// Returns the parser diagnostics when `<Text>` cannot be parsed.
 pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface, Vec<String>> {
+
 	let Allocator = Allocator::default();
 
 	let Return = Parser::new(
 		&Allocator,
+
 		Text,
+
 		crate::Classify::SourceType::Fn(FilePath),
 	)
 	.parse();
@@ -237,6 +249,7 @@ pub fn Verify(
 
 	Provider:&Surface,
 ) -> Vec<Gap> {
+
 	let mut Gaps:Vec<Gap> = Vec::new();
 
 	for Binding in &Each.Exports {
@@ -266,6 +279,7 @@ pub fn Verify(
 
 /// Record one name's resolution, when it is not present.
 fn Match(Surface:&Surface, Side:&'static str, Name:&str, Gaps:&mut Vec<Gap>) {
+
 	match Surface.Names.contains(Name) {
 		true => {},
 

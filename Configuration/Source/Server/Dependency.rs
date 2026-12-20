@@ -29,6 +29,7 @@
 use bbtree::unsync::BBTreeMap;
 
 use super::File;
+
 use crate::Layout;
 
 /// The runtime packages the compiled tree actually references.
@@ -42,6 +43,7 @@ pub fn Fn(
 
 	Out:&str,
 ) -> anyhow::Result<Vec<(String, String)>> {
+
 	let Manifest = Read!(Join!(Paths.Dependency, "package.json"));
 
 	let Parsed:serde_json::Value = serde_json::from_str(&Manifest)?;
@@ -50,6 +52,7 @@ pub fn Fn(
 		R!(Parsed |> Key("dependencies") |> Objected).ok_or_else(|| {
 			anyhow::anyhow!(
 				"no `dependencies` in {}/package.json",
+
 				Paths.Dependency
 			)
 		})?;
@@ -101,6 +104,7 @@ pub fn Fn(
 
 /// The package a specifier names, or `None` for a relative or absolute path.
 fn Package(Specifier:&str) -> Option<String> {
+
 	if Specifier.starts_with('.') || Specifier.starts_with('/') {
 		return None;
 	}

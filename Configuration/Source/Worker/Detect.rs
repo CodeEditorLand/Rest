@@ -29,6 +29,7 @@
 use std::path::{Path, PathBuf};
 
 use rayon::prelude::*;
+
 use walkdir::WalkDir;
 
 use crate::{Configuration, Worker::Info};
@@ -39,6 +40,7 @@ pub fn Fn(
 
 	Config:&Configuration::Worker::Struct,
 ) -> Vec<Info::Struct> {
+
 	match Config.Enabled {
 		false => {
 			return Vec::new();
@@ -75,18 +77,28 @@ pub fn Fn(
 
 /// Whether a file name matches a worker convention.
 fn Named(Path:&Path) -> bool {
+
 	let Name = R!(Path |> Name |> Or(""));
 
 	let Conventions = [
 		".worker.ts",
+
 		".worker.js",
+
 		".worker.tsx",
+
 		".worker.jsx",
+
 		"-worker.ts",
+
 		"-worker.js",
+
 		"worker.ts",
+
 		"worker.js",
+
 		"SharedWorker.ts",
+
 		"SharedWorker.js",
 	];
 
@@ -105,16 +117,23 @@ fn Named(Path:&Path) -> bool {
 
 /// Whether a file's text carries a worker marker.
 fn Marker(Path:&Path) -> bool {
+
 	let Text =
 		R!(Take_Ok_Or(std::fs::read_to_string(Path), Text, _, return false));
 
 	let Markers = [
 		"new Worker(",
+
 		"new SharedWorker(",
+
 		"self.onmessage",
+
 		"self.postMessage",
+
 		"importScripts(",
+
 		"// @worker",
+
 		"//worker",
 	];
 
@@ -133,6 +152,7 @@ fn Marker(Path:&Path) -> bool {
 
 /// The facts one worker file carries.
 fn Describe(Path:&Path, Config:&Configuration::Worker::Struct) -> Info::Struct {
+
 	let Name = R!(Path |> Name |> Or(""));
 
 	let Shared = Name.contains("SharedWorker") || Name.contains("shared");
@@ -160,10 +180,14 @@ fn Describe(Path:&Path, Config:&Configuration::Worker::Struct) -> Info::Struct {
 
 /// The dependencies one worker names.
 fn Imports(Path:&Path) -> Vec<String> {
+
 	let Text = R!(Take_Ok_Or(
 		std::fs::read_to_string(Path),
+
 		Text,
+
 		_,
+
 		return Vec::new()
 	));
 
@@ -211,6 +235,7 @@ fn Imports(Path:&Path) -> Vec<String> {
 							Some(Close) => {
 								for Each in Trimmed[Open + 1..Open + 1 + Close]
 									.split(',')
+
 								{
 									let Each = Each
 										.trim()

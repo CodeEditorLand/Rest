@@ -38,6 +38,7 @@ pub mod Worker;
 /// What one rewrite did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {
+
 	/// The module with the rewrite applied.
 	Rewritten(String),
 
@@ -55,6 +56,7 @@ pub enum Outcome {
 /// change from being applied in only one rewrite.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Placement {
+
 	/// Where application resources are served from.
 	pub Application:&'static str,
 
@@ -70,6 +72,7 @@ pub struct Placement {
 
 /// The placement this product currently realises.
 pub fn Witness() -> Placement {
+
 	Placement {
 		Application:"/Static/Application/",
 

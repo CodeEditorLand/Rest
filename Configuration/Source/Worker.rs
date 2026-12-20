@@ -36,6 +36,7 @@ use std::path::Path;
 /// Returns an error when `<Source>` cannot be read or `<Output>` cannot be
 /// written, with the failing path in the message.
 pub fn Fn(Source:&Path, Output:&Path, Kind:&Kind::Enum) -> anyhow::Result<()> {
+
 	let Text = Read!(Source);
 
 	let mut Result = Bootstrap::Fn(Kind, &Source.to_string_lossy(), &[]);

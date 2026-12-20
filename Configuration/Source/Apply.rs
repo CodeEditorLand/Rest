@@ -37,11 +37,13 @@
 use std::path::{Path, PathBuf};
 
 use super::Substitute;
+
 use crate::Substitute::Type;
 
 /// One contract that could not be realised.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Refusal {
+
 	/// The module the contract named, as the walk saw it.
 	pub Module:String,
 
@@ -52,6 +54,7 @@ pub struct Refusal {
 /// What one run realised.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Report {
+
 	/// Modules whose bytes were replaced.
 	pub Written:Vec<PathBuf>,
 
@@ -64,8 +67,10 @@ pub struct Report {
 
 /// Apply every moved family to every source module under `Root`, unbundled.
 pub fn Fn(Root:&Path, Contracts:&[Type::Substitution]) -> Report {
+
 	Configured(
 		Root,
+
 		&Policy {
 			Bundled:false,
 
@@ -89,6 +94,7 @@ pub fn Fn(Root:&Path, Contracts:&[Type::Substitution]) -> Report {
 /// The named fields keep the axes from being reordered at a call site and make
 /// a new axis one field rather than one more positional parameter.
 pub struct Policy<'a> {
+
 	/// The substitution contracts this product selected.
 	pub Contracts:&'a [Type::Substitution],
 
@@ -115,6 +121,7 @@ pub struct Policy<'a> {
 }
 
 impl<'a> Policy<'a> {
+
 	/// No product policy: the additive set only, no contracts.
 	pub fn Empty() -> Self {
 		Self {
@@ -137,6 +144,7 @@ impl<'a> Policy<'a> {
 
 /// Apply every moved family with an explicit representation policy.
 pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
+
 	let Contracts = Policy.Contracts;
 
 	let Bundled = Policy.Bundled;
@@ -239,7 +247,9 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 
 			let Realised = crate::Realize::Fn(
 				&Module,
+
 				&Current,
+
 				&crate::Realize::Context {
 					Bundled,
 
@@ -260,6 +270,7 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 			);
 
 			let Matched_Here = match Substitute::Select::Fn(Contracts, &Module)
+
 			{
 				Substitute::Select::Selection::One(Each) => {
 					Some(Each.Identity.clone())
@@ -395,6 +406,7 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 
 /// Whether a file is a source module rather than a binary artifact.
 fn Source(Path:&Path) -> bool {
+
 	match R!(Extension(Path)) {
 		Some(Each) => {
 			match Each {
@@ -414,6 +426,7 @@ fn Source(Path:&Path) -> bool {
 /// `Freeze` rules (`Define::Rules`) apply there the same way they do to the
 /// server tree, without the server-only transforms `Configured` carries.
 pub fn Fold(Root:&Path, Defines:&[crate::Define::Rule]) -> Report {
+
 	let mut Report = Report::default();
 
 	if Defines.is_empty() {
@@ -474,10 +487,12 @@ pub fn Fold(Root:&Path, Defines:&[crate::Define::Rule]) -> Report {
 /// Resolve the store's fold rules for the active variant and fold every
 /// module under `Root`.
 pub fn Defines(Root:&Path) -> Report {
+
 	let Variant = crate::Define::Variant();
 
 	let Rules = match crate::Define::Rules(
 		std::path::Path::new(&crate::CLI::Run::Store::Path()),
+
 		Variant.as_deref(),
 	) {
 		Ok(Each) => Each,

@@ -23,6 +23,7 @@ use crate::NLS::Bundle;
 
 /// Build and seal one language's bundle.
 pub fn Fn(Entries:&BBTreeMap<String, String>, Language:&str) -> Bundle::Struct {
+
 	let mut Result = Bundle::Struct::Fn(Language);
 
 	for (Key, Value) in Entries {

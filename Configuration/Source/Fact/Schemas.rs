@@ -33,7 +33,9 @@ use oxc_ast::ast::{
 	TSSignature,
 	TSTypeAliasDeclaration,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::GetSpan;
 
 /// Collect the declaration schemas from one parsed program.
@@ -42,6 +44,7 @@ pub(crate) fn From<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Schema::Type> {
+
 	let mut Collector = Collector { Out:Vec::new(), Text };
 
 	Collector.visit_program(Program);
@@ -51,6 +54,7 @@ pub(crate) fn From<'a>(
 
 /// Collects top-level declarations and their members.
 struct Collector<'a> {
+
 	/// The full source text.
 	Text:&'a str,
 
@@ -59,6 +63,7 @@ struct Collector<'a> {
 }
 
 impl<'a> Collector<'a> {
+
 	/// Slice `Start..End` clamped to the source and collapse whitespace.
 	fn Slice(&self, Start:u32, End:u32) -> String {
 		let From = (Start as usize).min(self.Text.len());
@@ -118,6 +123,7 @@ impl<'a> Collector<'a> {
 			|| Text.contains("infer ")
 			|| Text.contains("keyof ")
 			|| Text.contains("typeof "))
+
 			|| Any
 		{
 			vec![Store::Schema::Hole {
@@ -133,6 +139,7 @@ impl<'a> Collector<'a> {
 
 /// The member name: the leading identifier before `(`, `:`, `?`, `<` or space.
 fn Member_Name(Text:&str) -> String {
+
 	Text.chars()
 		.take_while(|Each| {
 			Each.is_alphanumeric() || *Each == '_' || *Each == '$'
@@ -142,6 +149,7 @@ fn Member_Name(Text:&str) -> String {
 
 /// The member kind from its signature text.
 fn Member_Kind(Text:&str) -> &'static str {
+
 	match (Text.find('('), Text.find(':')) {
 		(Some(P), Some(C)) if P < C => "method",
 
@@ -152,6 +160,7 @@ fn Member_Kind(Text:&str) -> &'static str {
 }
 
 impl<'a> Visit<'a> for Collector<'a> {
+
 	/// Collect one declaration by kind, then walk into it.
 	fn visit_declaration(&mut self, It:&Declaration<'a>) {
 		match It {
@@ -171,6 +180,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 }
 
 impl<'a> Collector<'a> {
+
 	/// Collect an interface declaration and its members.
 	fn Interface(&mut self, It:&TSInterfaceDeclaration<'a>) {
 		let mut One = self.Base("interface", It.id.name.to_string(), It.span());
@@ -181,6 +191,7 @@ impl<'a> Collector<'a> {
 			.map(|Each| {
 				self.Slice(
 					Each.type_name.span().start,
+
 					Each.type_name.span().end,
 				)
 			})
@@ -199,6 +210,7 @@ impl<'a> Collector<'a> {
 
 		let Text = self.Slice(
 			It.type_annotation.span().start,
+
 			It.type_annotation.span().end,
 		);
 
@@ -219,11 +231,13 @@ impl<'a> Collector<'a> {
 	fn Class(&mut self, It:&Class<'a>) {
 		let mut One = self.Base(
 			"class",
+
 			R!(It
 			.id
 			.as_ref()
 			.map(|Each| Each.name.to_string())
 			|> Default),
+
 			It.span(),
 		);
 
@@ -231,6 +245,7 @@ impl<'a> Collector<'a> {
 			Some(Heritage) => {
 				One.Extends.push(self.Slice(
 					Heritage.expression.span().start,
+
 					Heritage.expression.span().end,
 				));
 			},
@@ -241,6 +256,7 @@ impl<'a> Collector<'a> {
 		for Each in &It.implements {
 			One.Extends.push(self.Slice(
 				Each.expression.span().start,
+
 				Each.expression.span().end,
 			));
 		}
@@ -302,5 +318,6 @@ impl<'a> Collector<'a> {
 /// Keeps the `TSSignature` import used; not called by the collector.
 #[allow(dead_code)]
 fn _Member_Spans(Body:&[TSSignature<'_>]) -> Vec<oxc_span::Span> {
+
 	Body.iter().map(|Each| Each.span()).collect()
 }

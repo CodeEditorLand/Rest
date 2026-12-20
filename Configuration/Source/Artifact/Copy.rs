@@ -31,6 +31,7 @@ use rayon::prelude::*;
 /// What one copy step did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Step {
+
 	Published,
 
 	Unchanged,
@@ -44,6 +45,7 @@ pub enum Step {
 ///
 /// Directories always need it, so a walk descends into them.
 pub fn NeedsCopy(Source:&Path, Destination:&Path) -> bool {
+
 	let SourceStat =
 		R!(Take_Ok_Or(std::fs::metadata(Source), Each, _, return true));
 
@@ -75,6 +77,7 @@ pub fn NeedsCopy(Source:&Path, Destination:&Path) -> bool {
 
 /// Copy one file.
 pub fn One(Source:&Path, Destination:&Path, Force:bool) -> Step {
+
 	match Destination.parent() {
 		Some(Parent) => {
 			match std::fs::create_dir_all(Parent) {
@@ -114,6 +117,7 @@ pub fn One(Source:&Path, Destination:&Path, Force:bool) -> Step {
 
 /// Whether a relative path carries a declared exclusion.
 fn Excluded(Relative:&Path, Patterns:&[String]) -> bool {
+
 	let Text = Relative.to_string_lossy();
 
 	Patterns.iter().any(|Each| !Each.is_empty() && Text.contains(Each.as_str()))
@@ -129,6 +133,7 @@ pub fn Tree(
 
 	Exclude:&[String],
 ) -> Step {
+
 	let mut Dirs:Vec<(std::path::PathBuf, std::path::PathBuf)> = Vec::new();
 
 	let mut Files:Vec<(std::path::PathBuf, std::path::PathBuf)> = Vec::new();

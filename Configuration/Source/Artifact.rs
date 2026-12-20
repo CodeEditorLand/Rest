@@ -44,6 +44,7 @@ pub const DataPrefix:&str = "data:text/javascript,";
 /// One source for one destination.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct Candidate {
+
 	/// A filesystem path, or a `data:text/javascript,` body.
 	pub From:String,
 
@@ -69,6 +70,7 @@ pub struct Candidate {
 /// What one candidate set realised.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {
+
 	/// The destination now holds the source bytes.
 	Published(Candidate),
 
@@ -87,6 +89,7 @@ pub enum Outcome {
 
 /// Realise the first candidate whose source exists.
 pub fn Fn(Candidates:&[Candidate]) -> Outcome {
+
 	for Each in Candidates {
 		match Each.From.starts_with(DataPrefix) {
 			true => {
