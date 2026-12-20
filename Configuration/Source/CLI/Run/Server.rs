@@ -4,8 +4,9 @@
 //!
 //! - `Fn() -> anyhow::Result<()>`: compiles the VS Code server tree
 //!   (`Server::Fn`) and, only when that succeeds, runs `Publish` (the `Tree`
-//!   artefact), `Fact` (one OXC pass writing every fact table) and `Model` (the
-//!   Element's projection).
+//!   artefact), `Fact` (one OXC pass writing every fact table), `Model` (the
+//!   Element's projection), and `Publish` again so the recorded `Tree` digest
+//!   is closed over the projected `Model/*.md` files.
 //! - `MUST NOT` run the three follow-up steps when the compile failed
 //!   (mechanism: `Outcome.is_ok()` match).
 //! - Refuses a compile error by returning it (mechanism: `anyhow::Result`).
@@ -39,6 +40,11 @@ pub async fn Fn() -> anyhow::Result<()> {
 		Fact::Fn(&Store);
 
 		Model::Fn(&Store);
+
+		// Close the published Tree digest over the projected Model files; the
+		// earlier Publish ran before Model wrote them, so the record would be
+		// stale for consumers that require Rest/Tree to be closed.
+		Publish::Fn(&Store);
 	}
 
 	Outcome
