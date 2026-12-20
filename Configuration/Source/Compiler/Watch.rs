@@ -207,7 +207,8 @@ mod Test {
 
 		let Stop = Arc::new(Notify::new());
 
-		let Delivery = Delivery::Struct::Fn(Send, Pending.clone(), Stop.clone());
+		let Delivery =
+			Delivery::Struct::Fn(Send, Pending.clone(), Stop.clone());
 
 		// The consumer goes away while the watcher is still running.
 		drop(Receive);
@@ -253,7 +254,8 @@ mod Test {
 
 		let Stop = Arc::new(Notify::new());
 
-		let Delivery = Delivery::Struct::Fn(Send, Pending.clone(), Stop.clone());
+		let Delivery =
+			Delivery::Struct::Fn(Send, Pending.clone(), Stop.clone());
 
 		// One event is delivered to a live consumer: not a failure.
 		Delivery.Deliver(Event());
@@ -435,7 +437,8 @@ mod Test {
 			"an overflow was reported as a lost consumer"
 		);
 
-		let Recorder = Arc::new(Recorded { Seen:Arc::new(Mutex::new(Vec::new())) });
+		let Recorder =
+			Arc::new(Recorded { Seen:Arc::new(Mutex::new(Vec::new())) });
 
 		let Seen = Recorder.Seen.clone();
 

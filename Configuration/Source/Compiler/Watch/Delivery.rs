@@ -37,7 +37,8 @@
 //! rebuilding every distinct changed file.
 
 use std::sync::{
-	Arc, Mutex,
+	Arc,
+	Mutex,
 	atomic::{AtomicBool, Ordering},
 };
 
