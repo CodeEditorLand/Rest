@@ -16,7 +16,9 @@
 //!
 //! ## Limits
 //!
-//! - `_SourceType` is accepted for the pipeline signature and unused.
+//! - `SourceType` is written onto `Program.source_type` before the semantic
+//!   pass and enables the automatic JSX runtime when `SourceType.is_jsx()`
+//!   even if `Config.JSX` is false.
 //! - The semantic pass enables enum evaluation; without it the transformer
 //!   panics on an enum.
 
@@ -53,10 +55,15 @@ pub fn Fn<'a>(
 
 	SourcePath:&str,
 
-	_SourceType:SourceType,
+	SourceType:SourceType,
 
 	Config:&Configuration::Transform::Struct,
 ) -> Result<(), Vec<String>> {
+	// OXC's transformer reads `Program.source_type` for the TS gating, the
+	// JSX pragma scan and the JSX emitter, so the caller's type is written
+	// onto the program here.
+	Program.source_type = SourceType;
+
 	// An enum is transformed by evaluating its members, which OXC only does
 	// when the semantic pass was asked to. Without `with_enum_eval` the
 	// transformer panics on the first `enum` it meets - and a panic in one
@@ -94,7 +101,7 @@ pub fn Fn<'a>(
 	// so the elision is the compatible behaviour.
 	TypeScript.only_remove_type_imports = false;
 
-	let JSX = match Config.JSX {
+	let JSX = match Config.JSX || SourceType.is_jsx() {
 		true => {
 			JsxOptions {
 				runtime:JsxRuntime::Automatic,

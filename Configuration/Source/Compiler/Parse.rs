@@ -3,8 +3,10 @@
 //! ## Contract
 //!
 //! - `Compile(<Inputs>) -> Result<Generate::Struct, anyhow::Error>`: creates an
-//!   allocator, parses `Text` with `Classify::SourceType::Fn`, transforms the
-//!   program in place and generates the output in one scope.
+//!   allocator, parses `Text` with `Classify::SourceType::Fn`, applies
+//!   `Config.TypeScript` (false disables TypeScript parsing) and `Config.JSX`
+//!   (true accepts JSX in any file) to the source type, transforms the program
+//!   in place and generates the output in one scope.
 //! - Refuses parse diagnostics: returns `Parse errors: ...` and no AST
 //!   (mechanism: `Result` after the `diagnostics` check).
 //! - Refuses transform or codegen errors: returns an `anyhow` error naming the
@@ -14,7 +16,9 @@
 //!
 //! ## Limits
 //!
-//! - `_Config` is accepted for the pipeline signature and unused.
+//! - `Config.Target` and `Config.Decorators` are not consulted here: OXC
+//!   parses decorators unconditionally and the target is applied by the
+//!   transform pass.
 //!
 //! Because the allocator must outlive the AST it owns; keeping all three stages
 //! in one scope removes any lifetime extension.
@@ -36,7 +40,7 @@ pub fn Compile(
 
 	FilePath:&str,
 
-	_Config:&Configuration::Parse::Struct,
+	Config:&Configuration::Parse::Struct,
 
 	Transform:&Configuration::Transform::Struct,
 
@@ -46,7 +50,11 @@ pub fn Compile(
 ) -> Result<Generate::Struct, anyhow::Error> {
 	let Allocator = Allocator::default();
 
-	let Kind = crate::Classify::SourceType::Fn(FilePath);
+	let Base = crate::Classify::SourceType::Fn(FilePath);
+
+	let Kind = Base
+		.with_typescript(Base.is_typescript() && Config.TypeScript)
+		.with_jsx(Base.is_jsx() || Config.JSX);
 
 	let Return:ParserReturn = Parser::new(&Allocator, Text, Kind).parse();
 

@@ -5,8 +5,8 @@
 //! - `Fn(<Root>, <Options>) -> anyhow::Result<()>`: creates a bounded event
 //!   channel with a coalescing overflow and a recursive `notify` watcher over
 //!   `Root`, then runs `Loop::Fn` with `Actual::Struct`.
-//! - `MUST` rebuild only on a `Modify(Data)` event whose path ends in `.ts`
-//!   (mechanism: `Loop` event match).
+//! - `MUST` rebuild only on a `Modify(Data)` event whose path is a TypeScript
+//!   file (`.ts`, `.tsx`, `.mts`, `.cts`) (mechanism: `Loop` event match).
 //! - Refuses a rebuild that stops the loop: a compile diagnostic is reported
 //!   through `tracing::error!` and the watcher keeps listening (mechanism:
 //!   `Loop` keeps iterating).
@@ -18,7 +18,8 @@
 //!
 //! ## Limits
 //!
-//! - A non-`.ts` change, or a change event of another kind, is ignored.
+//! - A non-TypeScript change (`.ts`/`.tsx`/`.mts`/`.cts` accepted), or a
+//!   change event of another kind, is ignored.
 //! - Watcher creation and watch errors are returned directly (mechanism:
 //!   `anyhow::Result`).
 

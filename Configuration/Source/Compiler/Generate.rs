@@ -14,9 +14,9 @@
 //!
 //! ## Limits
 //!
-//! - It currently always returns `Ok`; no error branch exists.
-//! - `_Allocator` and `_SourceType` are accepted for the pipeline signature and
-//!   unused.
+//! - The only error branch is a refused `SourceMapName`: it must be a plain
+//!   file name (no path separator, `..` or NUL), otherwise `Err` is returned.
+//! - `_Allocator` is accepted for the pipeline signature and unused.
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Program;
@@ -39,18 +39,33 @@ pub struct Struct {
 ///
 /// # Errors
 ///
-/// Never returns `Err`; every path returns `Ok`.
+/// Returns `Err` when `SourceMap` is enabled and `SourceMapName` is not a
+/// plain file name (it contains a path separator, `..` or a NUL byte).
 pub fn Fn(
 	_Allocator:&Allocator,
 
 	Program:&Program<'_>,
 
-	_SourceType:SourceType,
+	SourceType:SourceType,
 
 	Output:&std::path::Path,
 
 	Config:&Configuration::Generate::Struct,
 ) -> Result<Struct, String> {
+	if Config.SourceMap
+		&& !Config.SourceMapName.is_empty()
+		&& (Config.SourceMapName.contains('/')
+			|| Config.SourceMapName.contains('\\')
+			|| Config.SourceMapName.contains("..")
+			|| Config.SourceMapName.contains('\0'))
+	{
+		return Err(format!(
+			"SourceMapName '{}' must be a plain file name without path \
+			 components",
+			Config.SourceMapName
+		));
+	}
+
 	let Comments = match Config.Comments {
 		true => CommentOptions::default(),
 
@@ -88,8 +103,10 @@ pub fn Fn(
 		..Default::default()
 	};
 
-	let CodegenReturn { code, map, .. } =
-		Codegen::new().with_options(Options).build(Program);
+	let CodegenReturn { code, map, .. } = Codegen::new()
+		.with_options(Options)
+		.with_source_type(SourceType)
+		.build(Program);
 
 	Ok(Struct { Code:code, Map:map.map(|Each| Each.to_json_string()) })
 }

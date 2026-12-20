@@ -27,10 +27,11 @@
 //!
 //! - `Stop` is notified on every failed send, not only the first.
 //! - A non-trigger event (or a watcher error) is dropped when the queue is
-//!   full: the loop ignores every event kind except `Modify(Data)` on a `.ts`
-//!   path, so dropping one loses no rebuild.
-//! - `Pending` grows with the number of distinct changed `.ts` paths in one
-//!   burst, not with the number of events: every distinct path is kept.
+//!   full: the loop ignores every event kind except `Modify(Data)` on a
+//!   TypeScript file (`.ts`, `.tsx`, `.mts`, `.cts`), so dropping one loses
+//!   no rebuild.
+//! - `Pending` grows with the number of distinct changed TypeScript paths in
+//!   one burst, not with the number of events: every distinct path is kept.
 //!
 //! Because the notify callback cannot await or end the loop; a bounded queue
 //! with a coalescing overflow keeps memory flat under a burst while still
@@ -115,15 +116,17 @@ impl Pending {
 }
 
 /// Whether the loop would rebuild for this event: a `Modify(Data)` whose
-/// paths include a `.ts` file.
+/// paths include a TypeScript file (`.ts`, `.tsx`, `.mts` or `.cts`).
 fn Trigger(Event:&notify::Event) -> bool {
 	matches!(
 		Event.kind,
 		notify::EventKind::Modify(notify::event::ModifyKind::Data(_))
-	) && Event
-		.paths
-		.iter()
-		.any(|Path| Path.extension().is_some_and(|Each| Each == "ts"))
+	) && Event.paths.iter().any(|Path| {
+		Path
+			.extension()
+			.and_then(|Each| Each.to_str())
+			.is_some_and(|Each| matches!(Each, "ts" | "tsx" | "mts" | "cts"))
+	})
 }
 
 /// The watcher's half of the event channel: the one thing the notify callback

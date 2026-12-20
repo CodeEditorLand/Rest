@@ -20,8 +20,9 @@
 //!
 //! ## Limits
 //!
-//! - Only `notify::EventKind::Modify(ModifyKind::Data(_))` on a `.ts` path
-//!   triggers a rebuild; other event kinds and extensions are ignored.
+//! - Only `notify::EventKind::Modify(ModifyKind::Data(_))` on a TypeScript path
+//!   (`.ts`, `.tsx`, `.mts`, `.cts`) triggers a rebuild; other event kinds and
+//!   extensions are ignored.
 //! - A watcher error (`Err` from the channel) is logged and does not end the
 //!   loop.
 //! - A coalesced overflow event carries the merged paths of the triggers that
@@ -95,10 +96,9 @@ pub(crate) async fn Fn<Build:Rebuild::Trait>(
 						notify::event::ModifyKind::Data(_),
 					) => {
 						for Path in Event.paths {
-							match Path
-								.extension()
-								.is_some_and(|Each| Each == "ts")
-							{
+							match Path.extension().and_then(|Each| Each.to_str()).is_some_and(|Each| {
+								matches!(Each, "ts" | "tsx" | "mts" | "cts")
+							}) {
 								true => {
 									let Options =
 										Configuration::Compile::Struct {
