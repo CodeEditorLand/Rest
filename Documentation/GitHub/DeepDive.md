@@ -18,7 +18,7 @@ concurrently across CPU cores.
 graph TB
     subgraph "Rest - TypeScript Compiler"
         Binary["Library.rs - Binary Entry Point"]
-        CLI["CLI Argument Parsing\n--Input · --Output · --Parallel"]
+        CLI["CLI Argument Parsing\n--Input \ --Output \ --Parallel"]
         Compiler["Fn/OXC/Compiler.rs\nOrchestration"]
         Parser["Fn/OXC/Parser.rs\nOXC Parser"]
         Transformer["Fn/OXC/Transformer.rs\nAST Transformation"]
@@ -28,7 +28,7 @@ graph TB
 
     subgraph "OXC Toolchain"
         OXCParser["oxc_parser\nTypeScript / JSX"]
-        OXCTransform["oxc_transformer\nDecorators · Class Fields"]
+        OXCTransform["oxc_transformer\nDecorators \ Class Fields"]
         OXCCodegen["oxc_codegen\nJS Output"]
         OXCSemantic["oxc_semantic\nSymbol Table"]
     end
