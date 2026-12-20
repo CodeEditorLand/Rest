@@ -83,8 +83,8 @@ pub mod Explore {
 	//!   ignored (`filter_map`), not refused.
 	//! - A file that fails to read is treated as empty; non-literal dynamic
 	//!   imports are not followed.
-	//! - A failed `Projective::File::Write` prints to stderr and `Fn` still returns
-	//!   `Ok(())`.
+	//! - A failed `Projective::File::Write` prints to stderr and `Fn` still
+	//!   returns `Ok(())`.
 	//! - The classification lists (builtins, contexts, topics) are fixed in the
 	//!   macro invocations; they are not loaded from the store.
 	//!

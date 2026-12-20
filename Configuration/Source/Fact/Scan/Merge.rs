@@ -124,25 +124,30 @@ pub fn Fn(
 		);
 	}
 
-	let Services =
-		Operational::Reduce::By_Key(Services, |A| (A.Id.clone(), A.Module.clone()));
+	let Services = Operational::Reduce::By_Key(Services, |A| {
+		(A.Id.clone(), A.Module.clone())
+	});
 
-	let Channels =
-		Operational::Reduce::By_Key(Channels, |A| (A.Id.clone(), A.Module.clone()));
+	let Channels = Operational::Reduce::By_Key(Channels, |A| {
+		(A.Id.clone(), A.Module.clone())
+	});
 
 	let Schemas = Operational::Reduce::By_Key(Schemas, |A| A.Id.clone());
 
-	let Proxies =
-		Operational::Reduce::By_Key(Proxies, |A| (A.Id.clone(), A.Module.clone()));
+	let Proxies = Operational::Reduce::By_Key(Proxies, |A| {
+		(A.Id.clone(), A.Module.clone())
+	});
 
 	let Conditions = Operational::Reduce::By_Key(Conditions, |A| A.Key());
 
-	let Commands =
-		Operational::Reduce::By_Key(Commands, |A| (A.Id.clone(), A.Module.clone()));
+	let Commands = Operational::Reduce::By_Key(Commands, |A| {
+		(A.Id.clone(), A.Module.clone())
+	});
 
 	let Keybindings = Operational::Reduce::By_Key(Keybindings, |A| A.Key());
 
-	let ExtensionPoints = Operational::Reduce::By_Key(ExtensionPoints, |A| A.Key());
+	let ExtensionPoints =
+		Operational::Reduce::By_Key(ExtensionPoints, |A| A.Key());
 
 	let Menus = Operational::Reduce::By_Key(Menus, |A| A.Key());
 
