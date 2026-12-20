@@ -2,14 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Build, Receive, Stop, Options, Builder) -> anyhow::Result<()>`:
-//!   selects on the stop signal and the watcher channel and rebuilds once per
-//!   `Modify(Data)` event whose path ends in `.ts`, until `Stop` fires or the
-//!   channel closes.
+//! - `Fn(Build, Receive, Pending, Stop, Options, Builder) -> anyhow::Result<()>`:
+//!   selects on the stop signal, the bounded watcher channel and the
+//!   coalescing overflow slot, and rebuilds once per `Modify(Data)` event
+//!   whose path ends in `.ts`, until `Stop` fires or the channel closes.
 //! - `MUST` keep listening after a compile error: `Failure::Enum::Diagnostic`
 //!   is logged per diagnostic and the loop continues (mechanism: `match`).
-//! - `MUST` end on a closed channel: `Receive.recv()` returning `None` breaks
-//!   the loop rather than parking on a queue nobody reads (mechanism: `match`).
+//! - `MUST` end on a closed channel: `Receive.recv()` returning `None` drains
+//!   a coalesced overflow and then breaks the loop rather than parking on a
+//!   queue nobody reads (mechanism: `match`).
+//! - `MUST` drain the bounded queue before the overflow slot so a saturated
+//!   queue cannot starve the events already queued (mechanism: `biased`
+//!   select order).
 //! - Refuses a build that cannot run: `Failure::Enum::Pipeline` is logged once
 //!   and returned as `Err` (mechanism: `match`/`Result`).
 //!
@@ -19,13 +23,16 @@
 //!   triggers a rebuild; other event kinds and extensions are ignored.
 //! - A watcher error (`Err` from the channel) is logged and does not end the
 //!   loop.
+//! - A coalesced overflow event carries the merged paths of the triggers that
+//!   arrived while the queue was full; rebuild order between those paths is
+//!   the merge order, not the write order.
 
 use std::sync::Arc;
 
 use tokio::sync::{Notify, mpsc};
 
 use crate::{Compiler::Run::Failure, Configuration};
-use super::Rebuild;
+use super::{Delivery, Rebuild};
 
 /// The watch loop: one rebuild per write, until the consumer is gone or the
 /// build itself cannot run.
@@ -36,7 +43,9 @@ use super::Rebuild;
 /// `Failure::Enum::Pipeline`; compile diagnostics are logged and do not end
 /// the loop.
 pub(crate) async fn Fn<Build:Rebuild::Trait>(
-	mut Receive:mpsc::UnboundedReceiver<notify::Result<notify::Event>>,
+	mut Receive:mpsc::Receiver<notify::Result<notify::Event>>,
+
+	Pending:Arc<Delivery::Pending>,
 
 	Stop:Arc<Notify>,
 
@@ -46,90 +55,106 @@ pub(crate) async fn Fn<Build:Rebuild::Trait>(
 ) -> anyhow::Result<()> {
 	loop {
 		let Maybe = tokio::select! {
+			biased;
+
 			// The consumer asked the loop to end.
 			_ = Stop.notified() => break,
 
+			// The bounded queue first: a full queue means the coalesced
+			// overflow waits until the queue has drained.
 			Maybe = Receive.recv() => Maybe,
+
+			// The queue is empty and the sender coalesced a trigger into
+			// `Pending` while it was full.
+			_ = Pending.Wait() => match Pending.Take() {
+				Some(Result) => Some(Result),
+
+				None => continue,
+			},
 		};
 
-		match Maybe {
-			Some(Result) => {
-				match Result {
-					Ok(Event) => {
-						match Event.kind {
-							notify::EventKind::Modify(
-								notify::event::ModifyKind::Data(_),
-							) => {
-								for Path in Event.paths {
-									match Path
-										.extension()
-										.is_some_and(|Each| Each == "ts")
-									{
-										true => {
-											let Options =
+		let Result = match Maybe {
+			Some(Result) => Result,
+
+			// Channel closed: still deliver a coalesced overflow, if any,
+			// before ending.
+			None => match Pending.Take() {
+				Some(Result) => Result,
+
+				None => break,
+			},
+		};
+
+		match Result {
+			Ok(Event) => {
+				match Event.kind {
+					notify::EventKind::Modify(
+						notify::event::ModifyKind::Data(_),
+					) => {
+						for Path in Event.paths {
+							match Path
+								.extension()
+								.is_some_and(|Each| Each == "ts")
+							{
+								true => {
+									let Options =
 										Configuration::Compile::Struct {
-											Entry:vec![vec![R!(Path |> Lossy)]],
-											..Options.clone()
-										};
+										Entry:vec![vec![R!(Path |> Lossy)]],
+										..Options.clone()
+									};
 
-											match Builder.Fn(Options).await {
-												// The source did not compile:
-												// the user is waiting for this
-												// answer, so it is reported and
-												// the loop keeps listening.
-												Err(
-													Failure::Enum::Diagnostic(
-														All,
-													),
-												) => {
-													for Each in All {
-														tracing::error!(
-															"Watch: {}",
-															Each
-														);
-													}
-												},
-
-												// The build itself cannot run.
-												// Every later write would fail
-												// the same way, so it is
-												// reported once and the loop
-												// ends instead of repeating it.
-												Err(
-													Failure::Enum::Pipeline(
-														Cause,
-													),
-												) => {
-													tracing::error!(
-														"Watch: rebuild could \
-														 not run, stopping \
-														 the watcher: {Cause}"
-													);
-
-													return Err(Cause);
-												},
-
-												Ok(()) => {},
+									match Builder.Fn(Options).await {
+										// The source did not compile:
+										// the user is waiting for this
+										// answer, so it is reported and
+										// the loop keeps listening.
+										Err(
+											Failure::Enum::Diagnostic(
+												All,
+											),
+										) => {
+											for Each in All {
+												tracing::error!(
+													"Watch: {}",
+													Each
+												);
 											}
 										},
 
-										false => {},
-									}
-								}
-							},
+										// The build itself cannot run.
+										// Every later write would fail
+										// the same way, so it is
+										// reported once and the loop
+										// ends instead of repeating it.
+										Err(
+											Failure::Enum::Pipeline(
+												Cause,
+											),
+										) => {
+											tracing::error!(
+												"Watch: rebuild could \
+												 not run, stopping \
+												 the watcher: {Cause}"
+											);
 
-							_ => {},
+											return Err(Cause);
+										},
+
+										Ok(()) => {},
+									}
+								},
+
+								false => {},
+							}
 						}
 					},
 
-					Err(Cause) => {
-						tracing::error!("Watch error: {:?}", Cause);
-					},
+					_ => {},
 				}
 			},
 
-			None => {
-				break;
+			Err(Cause) => {
+				tracing::error!("Watch error: {:?}", Cause);
 			},
 		}
 	}

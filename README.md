@@ -69,13 +69,13 @@ path."_
 ## Overview 📋
 
 **Rest** is the `TypeScript`/`JavaScript` compiler and server build pipeline for
-the **Land** Code Editor. It compiles the pinned `VS Code` source tree
-(`Dependency/Microsoft/Dependency/Editor`) into the modules **Cocoon** and
-**Sky** load at run time - parsing, transforming and generating with **OXC** in
-one `Rust` process, with no `Node.js` process in the hot path. The same crate
-compiles the `VS Code` server tree into `Target/Microsoft/VSCode` and places the
-provider modules, rewrites, stylesheets and generated artefacts the tree runs
-with.
+the **Land** Code Editor. It owns the compiled `VS Code` tree: it compiles the
+pinned `VS Code` source tree (`Dependency/Microsoft/Dependency/Editor`) into the
+modules **Cocoon** (which hosts the vanilla extension host) and **Sky** load at
+run time - parsing, transforming and generating with **OXC** in one `Rust`
+process, with no `Node.js` process in the hot path. The same crate compiles the
+`VS Code` server tree into `Target/Microsoft/VSCode` and places the provider
+modules, rewrites, stylesheets and generated artefacts the tree runs with.
 
 The crate is a bounded set of modules rather than one pipeline function:
 
@@ -99,9 +99,10 @@ The crate is a bounded set of modules rather than one pipeline function:
 
 1. **Compile at Native Speed** - Expose the `OXC` pipeline as a `Rust` library
    and CLI: one parse per file, `rayon` across cores, no `Node.js` fallback.
-2. **Build the Product Tree** - Compile the `VS Code` server tree into
+2. **Own the Compiled Tree** - Compile the `VS Code` server tree into
    `Target/Microsoft/VSCode`, swap it in atomically, and carry the extensions,
-   product metadata, stylesheets and generated artefacts beside `out/`.
+   product metadata, stylesheets and generated artefacts beside `out/` for
+   Cocoon's vanilla extension host and Sky's workbench.
 3. **Keep Options Typed** - Every configuration and CLI-argument type lives in
    `Configuration/` and `CLI/`, so malformed input is rejected before it reaches
    build logic.

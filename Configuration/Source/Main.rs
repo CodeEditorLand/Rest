@@ -48,7 +48,7 @@ async fn main() {
 	// Bind Rest's own reducer ids so `Store::Reducer::Run` can dispatch them.
 	Rest::Reducer::Register();
 
-	// [Boot] [Telemetry] Bring up the shared dual-pipe (PostHog + OTLP).
+	// [Boot] [Telemetry] Bring up the shared OTLP telemetry pipe.
 	// A no-op in release builds and when `Capture=false`.
 	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::Enum::Rest)
 		.await;

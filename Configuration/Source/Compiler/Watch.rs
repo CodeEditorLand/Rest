@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Root>, <Options>) -> anyhow::Result<()>`: creates an unbounded event
-//!   channel and a recursive `notify` watcher over `Root`, then runs `Loop::Fn`
-//!   with `Actual::Struct`.
+//! - `Fn(<Root>, <Options>) -> anyhow::Result<()>`: creates a bounded event
+//!   channel with a coalescing overflow and a recursive `notify` watcher over
+//!   `Root`, then runs `Loop::Fn` with `Actual::Struct`.
 //! - `MUST` rebuild only on a `Modify(Data)` event whose path ends in `.ts`
 //!   (mechanism: `Loop` event match).
 //! - Refuses a rebuild that stops the loop: a compile diagnostic is reported
@@ -57,11 +57,13 @@ pub async fn Fn(
 
 	Options:Configuration::Compile::Struct,
 ) -> anyhow::Result<()> {
-	let (Send, Receive) = mpsc::unbounded_channel();
+	let (Send, Receive) = mpsc::channel(Delivery::Capacity);
+
+	let Pending = Delivery::Pending::Fn();
 
 	let Stop = Arc::new(Notify::new());
 
-	let Delivery = Delivery::Struct::Fn(Send, Stop.clone());
+	let Delivery = Delivery::Struct::Fn(Send, Pending.clone(), Stop.clone());
 
 	let mut Watcher = notify::RecommendedWatcher::new(
 		move |Result| {
@@ -74,7 +76,7 @@ pub async fn Fn(
 
 	Watcher.watch(Root.as_ref(), notify::RecursiveMode::Recursive)?;
 
-	Loop::Fn(Receive, Stop, Options, &Actual::Struct).await
+	Loop::Fn(Receive, Pending, Stop, Options, &Actual::Struct).await
 }
 
 #[cfg(test)]
@@ -154,6 +156,32 @@ mod Test {
 		}
 	}
 
+	/// A rebuild that succeeds, remembering every file it was asked to rebuild
+	/// so a probe can tell a coalesced burst was fully drained.
+	struct Recorded {
+		/// The files the loop asked this rebuild to compile.
+		Seen:Arc<Mutex<Vec<String>>>,
+	}
+
+	impl Rebuild::Trait for Recorded {
+		async fn Fn(
+			&self,
+
+			Options:crate::Configuration::Compile::Struct,
+		) -> Result<(), Failure::Enum> {
+			let File = R!(Options
+				.Entry
+				.first()
+				.and_then(|Each| Each.first())
+				.cloned()
+				|> Default);
+
+			self.Seen.lock().unwrap().push(File);
+
+			Ok(())
+		}
+	}
+
 	/// A rebuild that cannot run at all: there is nothing to compile against.
 	struct Unrunnable;
 
@@ -173,11 +201,13 @@ mod Test {
 	/// continuing to watch a channel nobody reads is a hang that looks healthy.
 	#[tokio::test]
 	async fn watch_stops_when_consumer_is_gone() {
-		let (Send, Receive) = tokio::sync::mpsc::unbounded_channel();
+		let (Send, Receive) = tokio::sync::mpsc::channel(Delivery::Capacity);
+
+		let Pending = Delivery::Pending::Fn();
 
 		let Stop = Arc::new(Notify::new());
 
-		let Delivery = Delivery::Struct::Fn(Send, Stop.clone());
+		let Delivery = Delivery::Struct::Fn(Send, Pending.clone(), Stop.clone());
 
 		// The consumer goes away while the watcher is still running.
 		drop(Receive);
@@ -193,13 +223,14 @@ mod Test {
 		// The loop must end on that report. Its channel stays open below, so
 		// only the stop signal can end it: a closed channel would end it for
 		// the wrong reason.
-		let (_Sender, Receive) = tokio::sync::mpsc::unbounded_channel();
+		let (_Sender, Receive) = tokio::sync::mpsc::channel(Delivery::Capacity);
 
 		assert!(
 			timeout(
 				Duration::from_secs(5),
 				Loop::Fn(
 					Receive,
+					Pending,
 					Stop.clone(),
 					crate::Configuration::Compile::Struct::default(),
 					&Actual::Struct,
@@ -216,11 +247,13 @@ mod Test {
 	/// probe above only means something if the loop does not always end.
 	#[tokio::test]
 	async fn watch_keeps_running_while_consumer_is_present() {
-		let (Send, Receive) = tokio::sync::mpsc::unbounded_channel();
+		let (Send, Receive) = tokio::sync::mpsc::channel(Delivery::Capacity);
+
+		let Pending = Delivery::Pending::Fn();
 
 		let Stop = Arc::new(Notify::new());
 
-		let Delivery = Delivery::Struct::Fn(Send, Stop.clone());
+		let Delivery = Delivery::Struct::Fn(Send, Pending.clone(), Stop.clone());
 
 		// One event is delivered to a live consumer: not a failure.
 		Delivery.Deliver(Event());
@@ -229,6 +262,7 @@ mod Test {
 
 		let Running = tokio::spawn(Loop::Fn(
 			Receive,
+			Pending,
 			Stop.clone(),
 			crate::Configuration::Compile::Struct::default(),
 			&Actual::Struct,
@@ -258,7 +292,9 @@ mod Test {
 				.finish(),
 		);
 
-		let (Send, Receive) = tokio::sync::mpsc::unbounded_channel();
+		let (Send, Receive) = tokio::sync::mpsc::channel(Delivery::Capacity);
+
+		let Pending = Delivery::Pending::Fn();
 
 		let Stop = Arc::new(Notify::new());
 
@@ -269,11 +305,11 @@ mod Test {
 		// Two writes, then the stop signal: the second write only happens if
 		// the first failure left the loop listening.
 		let Driver = async {
-			Send.send(Write("First.ts")).unwrap();
+			Send.send(Write("First.ts")).await.unwrap();
 
 			tokio::time::sleep(Duration::from_millis(50)).await;
 
-			Send.send(Write("Second.ts")).unwrap();
+			Send.send(Write("Second.ts")).await.unwrap();
 
 			tokio::time::sleep(Duration::from_millis(50)).await;
 
@@ -284,6 +320,7 @@ mod Test {
 			tokio::join!(
 				Loop::Fn(
 					Receive,
+					Pending,
 					Stop.clone(),
 					crate::Configuration::Compile::Struct::default(),
 					&Broken,
@@ -332,18 +369,21 @@ mod Test {
 				.finish(),
 		);
 
-		let (Send, Receive) = tokio::sync::mpsc::unbounded_channel();
+		let (Send, Receive) = tokio::sync::mpsc::channel(Delivery::Capacity);
+
+		let Pending = Delivery::Pending::Fn();
 
 		let Stop = Arc::new(Notify::new());
 
 		// No stop signal is ever sent: only the loop itself can end it here.
-		Send.send(Write("First.ts")).unwrap();
+		Send.send(Write("First.ts")).await.unwrap();
 
 		assert!(
 			timeout(
 				Duration::from_secs(5),
 				Loop::Fn(
 					Receive,
+					Pending,
 					Stop.clone(),
 					crate::Configuration::Compile::Struct::default(),
 					&Unrunnable,
@@ -362,5 +402,97 @@ mod Test {
 			Reported.contains("stopping the watcher"),
 			"the failed build was not reported: {Reported:?}"
 		);
+	}
+
+	/// A burst larger than the bounded queue must not lose a rebuild: the
+	/// overflow coalesces into one trigger carrying every distinct `.ts` path.
+	#[tokio::test]
+	async fn watch_coalesces_a_burst_without_losing_a_file() {
+		let (Send, Receive) = tokio::sync::mpsc::channel(Delivery::Capacity);
+
+		let Pending = Delivery::Pending::Fn();
+
+		let Stop = Arc::new(Notify::new());
+
+		let Delivery =
+			Delivery::Struct::Fn(Send.clone(), Pending.clone(), Stop.clone());
+
+		// Fill the bounded queue so the next triggers cannot be queued.
+		for Index in 0..Delivery::Capacity {
+			Send.send(Write(&format!("Fill{Index}.ts"))).await.unwrap();
+		}
+
+		// These arrive while the queue is full: they coalesce into Pending,
+		// and the repeated path merges into the same event.
+		Delivery.Deliver(Write("First.ts"));
+
+		Delivery.Deliver(Write("Second.ts"));
+
+		Delivery.Deliver(Write("First.ts"));
+
+		assert!(
+			!Delivery.Lost(),
+			"an overflow was reported as a lost consumer"
+		);
+
+		let Recorder = Arc::new(Recorded { Seen:Arc::new(Mutex::new(Vec::new())) });
+
+		let Seen = Recorder.Seen.clone();
+
+		// The task owns its builder and stop handle so the spawned future is
+		// `'static`.
+		let Builder = Recorder.clone();
+
+		let TaskStop = Stop.clone();
+
+		let Running = tokio::spawn(async move {
+			Loop::Fn(
+				Receive,
+				Pending,
+				TaskStop,
+				crate::Configuration::Compile::Struct::default(),
+				Builder.as_ref(),
+			)
+			.await
+		});
+
+		// Every queued and coalesced path must be rebuilt exactly once.
+		let Expected = Delivery::Capacity + 2;
+
+		let Waited = timeout(Duration::from_secs(5), async {
+			loop {
+				if Seen.lock().unwrap().len() >= Expected {
+					break;
+				}
+
+				tokio::time::sleep(Duration::from_millis(5)).await;
+			}
+		})
+		.await;
+
+		Stop.notify_one();
+
+		assert!(
+			Waited.is_ok(),
+			"the coalesced burst did not rebuild every file: {:?}",
+			Seen.lock().unwrap()
+		);
+
+		Running
+			.await
+			.expect("the loop task panicked")
+			.expect("the watcher reported a failure");
+
+		let Seen = Seen.lock().unwrap().clone();
+
+		assert_eq!(
+			Seen.len(),
+			Expected,
+			"a file was rebuilt twice or lost: {Seen:?}"
+		);
+
+		assert!(Seen.contains(&"First.ts".to_string()));
+
+		assert!(Seen.contains(&"Second.ts".to_string()));
 	}
 }
