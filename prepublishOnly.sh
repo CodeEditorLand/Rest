@@ -1,4 +1,4 @@
-#!/usr/bin/env sh
+#!/usr/bin/env bash
 #===============================================================================
 # prepublishOnly.sh - Build script for @codeeditorland/Rest NPM publishing
 #===============================================================================
