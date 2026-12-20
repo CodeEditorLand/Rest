@@ -40,7 +40,6 @@
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeSet;
-
 use Rest::Prerequisite::ExtensionPoint;
 
 /// The vendored upstream repository this crate compiles.

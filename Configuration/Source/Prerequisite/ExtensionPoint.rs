@@ -34,14 +34,9 @@
 //! Because: a descriptor is declared in one module, registered in a second and
 //! supplied by call sites in a third, so one collector spans the tree.
 
-use std::{
-	collections::HashMap,
-	path::Path,
-	sync::Arc,
-};
+use std::{collections::HashMap, path::Path, sync::Arc};
 
 use bbtree::unsync::BBTreeSet;
-
 use oxc_allocator::Allocator;
 use oxc_ast::ast;
 use oxc_ast_visit::{Visit, walk};
