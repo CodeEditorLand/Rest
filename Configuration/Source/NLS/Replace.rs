@@ -7,6 +7,8 @@
 //!   with `'value'`; an unknown key keeps its original call text.
 //! - `MUST` perform the replacement in one `replace_all` pass over one pattern
 //!   (mechanism: `Regex::replace_all`).
+//! - `MUST` escape backslashes, single quotes and line terminators in a stored
+//!   value so the emitted single-quoted literal parses (mechanism: `Escape`).
 //! - Refuses a missing key as an empty string: returns the original match
 //!   (mechanism: `match` on `Bundle.get`).
 //!
@@ -14,8 +16,6 @@
 //!
 //! - Matches text with a regular expression, not the syntax tree; it can match
 //!   inside a comment or string and only understands the pattern's call shape.
-//! - Does not escape quotes or backslashes in stored values; it always emits a
-//!   single-quoted literal.
 //!
 //! Because: an inlined build ships the strings instead of the loader, and an
 //! unknown key must stay exactly as written.
@@ -37,10 +37,53 @@ pub fn Fn(Source:&str, Bundle:&BBTreeMap<String, String>) -> String {
 	Pattern
 		.replace_all(Source, |Capture:&regex::Captures| {
 			match Bundle.get(&Capture[1]) {
-				Some(Value) => format!("'{}'", Value),
+				Some(Value) => format!("'{}'", Escape(Value)),
 
 				None => Capture[0].to_string(),
 			}
 		})
 		.into_owned()
+}
+
+/// Escape a value for a single-quoted JavaScript string literal.
+fn Escape(Value:&str) -> String {
+	let mut Out = Hosted::Text::Builder::New();
+
+	for Each in Value.chars() {
+		match Each {
+			'\\' => {
+				Out.Text("\\\\");
+			},
+
+			'\'' => {
+				Out.Text("\\'");
+			},
+
+			'\n' => {
+				Out.Text("\\n");
+			},
+
+			'\r' => {
+				Out.Text("\\r");
+			},
+
+			'\t' => {
+				Out.Text("\\t");
+			},
+
+			'\u{2028}' => {
+				Out.Text("\\u2028");
+			},
+
+			'\u{2029}' => {
+				Out.Text("\\u2029");
+			},
+
+			_ => {
+				Out.Char(Each);
+			},
+		}
+	}
+
+	Out.Finish()
 }

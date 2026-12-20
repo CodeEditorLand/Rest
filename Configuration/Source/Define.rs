@@ -28,8 +28,6 @@
 //!
 //! - `Literal` is inserted verbatim and is not validated; an empty literal
 //!   substitutes the empty string.
-//! - Folding runs at most four passes, so a chain needing more stays partly
-//!   folded.
 //! - Receiver rules match exact source text and property name; global rules
 //!   apply only to unresolved references.
 //! - `Rules` returns no rules when the store file is absent and ignores row
@@ -721,7 +719,7 @@ fn Fold(Text:&str, Path:&str) -> Result<Option<String>, Vec<String>> {
 
 	let mut Changed = false;
 
-	for _ in 0..4 {
+	loop {
 		match Fold_Once(&Current, Path)? {
 			Some(Each) => {
 				Current = Each;
