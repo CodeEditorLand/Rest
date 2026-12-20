@@ -1,4 +1,4 @@
-//! # CLI::Dispatch::Fact: the `facts` verb
+//! # CLI::Run::Fact: the `Facts` verb
 //!
 //! ## Contract
 //!

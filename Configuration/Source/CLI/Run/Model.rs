@@ -1,4 +1,4 @@
-//! # CLI::Dispatch::Model: the `model` verb
+//! # CLI::Run::Model: the `Model` verb
 //!
 //! ## Contract
 //!

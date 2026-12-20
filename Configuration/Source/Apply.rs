@@ -477,7 +477,7 @@ pub fn Defines(Root:&Path) -> Report {
 	let Variant = crate::Define::Variant();
 
 	let Rules = match crate::Define::Rules(
-		std::path::Path::new(&crate::CLI::Dispatch::Store::Path()),
+		std::path::Path::new(&crate::CLI::Run::Store::Path()),
 		Variant.as_deref(),
 	) {
 		Ok(Each) => Each,

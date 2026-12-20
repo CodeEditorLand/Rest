@@ -1,4 +1,4 @@
-//! # CLI::Dispatch::Store: where the store is, read the one way
+//! # CLI::Run::Store: where the store is, read the one way
 //!
 //! ## Contract
 //!

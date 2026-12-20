@@ -68,7 +68,7 @@ pub mod Explore {
 	//!   digest and body.
 	//! - `Fn(Paths: &Layout::Struct, Entries: &[&str]) -> Result<()>`: prints
 	//!   the report lines and writes `Model/Explore.md` through
-	//!   `Store::Model::Write`.
+	//!   `Store::Model::Write` when the bytes differ.
 	//! - `MUST` exclude `.test.ts`, `/test/` and `test/` paths (mechanism:
 	//!   suffix/contains/prefix checks in `Build`).
 	//! - `MUST` classify a specifier as inside, Node builtin or package hole
@@ -96,7 +96,7 @@ pub mod Explore {
 	//! keeps the answer measured rather than estimated.
 
 	use std::{
-		collections::{BTreeMap, HashMap, VecDeque},
+		collections::{BTreeMap, VecDeque},
 		path::Path,
 	};
 
@@ -228,7 +228,7 @@ pub mod Explore {
 	struct Graph {
 		Files:Vec<String>,
 
-		Index:HashMap<String, usize>,
+		Index:BTreeMap<String, usize>,
 
 		Edges:Vec<Vec<usize>>,
 
@@ -268,7 +268,7 @@ pub mod Explore {
 
 		Spec:&str,
 
-		Index:&HashMap<String, usize>,
+		Index:&BTreeMap<String, usize>,
 	) -> Option<usize> {
 		let Cand = match Spec.strip_prefix("vs/") {
 			Some(Rest) => Normalise(Rest),
@@ -311,8 +311,10 @@ pub mod Explore {
 
 		let mut Files:Vec<String> = Vec::new();
 
-		for Entry in
-			walkdir::WalkDir::new(Base).into_iter().filter_map(|Each| Each.ok())
+		for Entry in walkdir::WalkDir::new(Base)
+			.sort_by_file_name()
+			.into_iter()
+			.filter_map(|Each| Each.ok())
 		{
 			if !Entry.file_type().is_file() {
 				continue;
@@ -342,7 +344,7 @@ pub mod Explore {
 
 		Files.sort();
 
-		let Index:HashMap<String, usize> = Files
+		let Index:BTreeMap<String, usize> = Files
 			.iter()
 			.enumerate()
 			.map(|(Each, Rel)| (Rel.clone(), Each))
@@ -401,6 +403,12 @@ pub mod Explore {
 					},
 				}
 			}
+		}
+
+		for To in &mut Edges {
+			To.sort_unstable();
+
+			To.dedup();
 		}
 
 		Ok(Graph {
@@ -551,12 +559,20 @@ pub mod Explore {
 
 		let Scc_Count = Components.len();
 
-		let Sources:Vec<Vec<usize>> = Components
+		let mut Sources:Vec<Vec<usize>> = Components
 			.into_iter()
 			.enumerate()
 			.filter(|(Id, _)| Incoming[*Id] == 0)
 			.map(|(_, Members)| Members)
 			.collect();
+
+		for Members in &mut Sources {
+			Members.sort_unstable();
+		}
+
+		Sources.sort_by_key(|Members| {
+			Members.first().copied().unwrap_or(usize::MAX)
+		});
 
 		(Scc_Count, Sources)
 	}
@@ -577,7 +593,7 @@ pub mod Explore {
 
 		let mut Steps = 0usize;
 
-		let mut Cache:HashMap<usize, Vec<bool>> = HashMap::new();
+		let mut Cache:BTreeMap<usize, Vec<bool>> = BTreeMap::new();
 
 		loop {
 			let Remaining:Vec<usize> =
@@ -880,7 +896,8 @@ pub mod Explore {
 	}
 
 	/// Report the generative exploration: print the lines and write the
-	/// `Model/Explore.md` projection through `Store::Model::Write`.
+	/// `Model/Explore.md` projection through `Store::Model::Write` when the
+	/// bytes differ.
 	///
 	/// # Errors
 	///
@@ -890,10 +907,24 @@ pub mod Explore {
 
 		let ElementDir = Path::new(env!("CARGO_MANIFEST_DIR"));
 
-		match Store::Model::Write(ElementDir, "Explore.md", &Text) {
-			Ok(_) => {},
+		let At = ElementDir.join("Model").join("Explore.md");
 
-			Err(Why) => eprintln!("explore: model not written: {Why}"),
+		let Current = match std::fs::read_to_string(&At) {
+			Ok(Existing) => Existing == Text,
+
+			Err(_) => false,
+		};
+
+		match Current {
+			true => {},
+
+			false => {
+				match Store::Model::Write(ElementDir, "Explore.md", &Text) {
+					Ok(_) => {},
+
+					Err(Why) => eprintln!("explore: model not written: {Why}"),
+				}
+			},
 		}
 
 		for Line in &Out {

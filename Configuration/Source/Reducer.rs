@@ -25,7 +25,7 @@
 ///
 /// Returns the `Fact` dispatch error as a string prefixed with `Rest/Scan`.
 pub fn Scan(_Store:&std::path::Path) -> Result<String, String> {
-	crate::CLI::Dispatch::Fact::Fn()
+	crate::CLI::Run::Fact::Fn()
 		.map(|_| String::from("derive Rest/Scan -> fact tables refreshed"))
 		.map_err(|Error| format!("Rest/Scan failed: {Error}"))
 }
@@ -36,7 +36,7 @@ pub fn Scan(_Store:&std::path::Path) -> Result<String, String> {
 ///
 /// Returns the `Model` dispatch error as a string prefixed with `Rest/Model`.
 pub fn Model(_Store:&std::path::Path) -> Result<String, String> {
-	crate::CLI::Dispatch::Model::Fn()
+	crate::CLI::Run::Model::Fn()
 		.map(|_| String::from("derive Rest/Model -> projections refreshed"))
 		.map_err(|Error| format!("Rest/Model failed: {Error}"))
 }

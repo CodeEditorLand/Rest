@@ -1,4 +1,4 @@
-//! # CLI::Dispatch::Explore: the `explore` verb
+//! # CLI::Run::Explore: the `Explore` verb
 //!
 //! ## Contract
 //!

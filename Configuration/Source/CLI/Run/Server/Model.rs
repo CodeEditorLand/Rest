@@ -1,4 +1,4 @@
-//! # CLI::Dispatch::Server::Model: the projection a server build refreshes
+//! # CLI::Run::Server::Model: the projection a server build refreshes
 //!
 //! ## Contract
 //!

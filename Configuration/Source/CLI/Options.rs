@@ -4,19 +4,14 @@
 //!
 //! - `Struct`: the walk options: excluded fragments, parallel flag, suffix
 //!   pattern, root directory and path separator.
-//! - `Struct::Fn(&ArgMatches) -> Struct`: reads `Exclude` (comma-separated,
-//!   trimmed, empty fragments dropped), `Parallel`, `Pattern` (default `.ts`)
-//!   and `Root` (default `.`), and takes `Separator` from
+//! - `Struct::Fn(Root: &str, Pattern: &str, Exclude: &[String], Parallel: bool)
+//!   -> Struct`: copies the parsed `Walk` arguments and takes `Separator` from
 //!   `std::path::MAIN_SEPARATOR`.
-//! - Refuses a space-separated exclude list: the flag is split on commas only
-//!   (mechanism: `split(',')`).
 //! - `MUST` return owned values (mechanism: `String`/`bool`/`char` fields).
 //!
 //! ## Limits
 //!
-//! - It reads only the passed `ArgMatches`; it never parses process arguments.
-
-use clap::ArgMatches;
+//! - It reads only the values it is given; it never parses process arguments.
 
 /// The walk options: what to exclude, where to start, and what to match.
 #[derive(Debug, Clone)]
@@ -38,30 +33,28 @@ pub struct Struct {
 }
 
 impl Struct {
-	/// Read the walk options from the parsed surface.
-	pub fn Fn(Matches:&ArgMatches) -> Self {
+	/// Build the walk options from the parsed `Walk` arguments.
+	pub fn Fn(
+		Root:&str,
+
+		Pattern:&str,
+
+		Exclude:&[String],
+
+		Parallel:bool,
+	) -> Self {
 		Self {
-			Exclude:R!(Matches
-				.get_one::<String>("Exclude")
-				.map(|Each| {
-					Each.split(',')
-						.map(|One| One.trim().to_string())
-						.filter(|One| !One.is_empty())
-						.collect()
-				})
-				|> Default),
+			Exclude:Exclude
+				.iter()
+				.map(|Each| Each.trim().to_string())
+				.filter(|Each| !Each.is_empty())
+				.collect(),
 
-			Parallel:Matches.get_flag("Parallel"),
+			Parallel,
 
-			Pattern:R!(Matches
-				.get_one::<String>("Pattern")
-				.cloned()
-				|> Or(".ts".to_string())),
+			Pattern:Pattern.to_string(),
 
-			Root:R!(Matches
-				.get_one::<String>("Root")
-				.cloned()
-				|> Or(".".to_string())),
+			Root:Root.to_string(),
 
 			Separator:std::path::MAIN_SEPARATOR,
 		}

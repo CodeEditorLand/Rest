@@ -1,4 +1,4 @@
-//! # CLI::Dispatch::FactTable: which fact tables a scan writes, and where
+//! # CLI::Run::FactTable: which fact tables a scan writes, and where
 //!
 //! ## Contract
 //!

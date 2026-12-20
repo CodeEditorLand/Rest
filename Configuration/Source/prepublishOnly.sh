@@ -38,14 +38,14 @@ fi
 
 printf '[Rest] Compiling Source/NPM with %s\n' "$Rest"
 
-"$Rest" compile \
-	--input Configuration/Source/NPM \
-	--output Target/NPM \
+"$Rest" Compile \
+	--Input Configuration/Source/NPM \
+	--Output Target/NPM \
 	--Parallel
 
-"$Rest" compile \
-	--input Configuration/Source/Bin \
-	--output Target/Bin \
+"$Rest" Compile \
+	--Input Configuration/Source/Bin \
+	--Output Target/Bin \
 	--Parallel
 
 # A compiler emits content, not permissions. The CLI wrapper is a program, so the

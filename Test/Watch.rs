@@ -2,18 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `watch_is_listed_in_help`: `Command::Surface::Fn()` lists `watch` and
-//!   `compile` as subcommands.
-//! - `watch_verb_dispatches_to_the_watcher`: the parsed `watch` verb handed to
-//!   `Dispatch::Match::Fn` does not return within 500 ms (mechanism:
+//! - `watch_is_listed_in_help`: `Root::Struct::command()` lists `Watch` and
+//!   `Compile` as subcommands.
+//! - `watch_verb_dispatches_to_the_watcher`: the parsed `Watch` verb handed to
+//!   `Run::Fn` does not return within 500 ms (mechanism:
 //!   `tokio::time::timeout`), proving the arm entered `Compiler::Watch::Fn` and
 //!   parked on its event channel.
 //! - `a_watched_rebuild_writes_under_the_output_directory`:
 //!   `Compiler::Run::Attempt(<Compile::Struct>, false, |_| {})` on a single
 //!   `.ts` entry writes `watched.js` under `<Output>`.
 //! - `MUST` exercise the real parser and dispatcher, not a mock: a renamed verb
-//!   or a dropped arm fails the probe (mechanism: `Command::Surface::Fn` and
-//!   `Dispatch::Match::Fn`).
+//!   or a dropped arm fails the probe (mechanism: `Root::Struct::command` and
+//!   `Run::Fn`).
 //! - `MUST NOT` leave the watcher running: the dispatched loop is cancelled
 //!   when the timeout expires (mechanism: `tokio::time::timeout`).
 //!
@@ -45,8 +45,9 @@
 
 use std::time::Duration;
 
+use clap::{CommandFactory, Parser};
 use Rest::{
-	CLI::{Command, Dispatch},
+	CLI::{Root, Run},
 	Compiler,
 	Configuration,
 };
@@ -55,26 +56,28 @@ use Rest::{
 /// contract for what a person may ask for.
 #[test]
 fn watch_is_listed_in_help() {
-	let Surface = Command::Surface::Fn();
+	let Surface = Root::Struct::command();
 
-	let Listed:Vec<&str> =
-		Surface.get_subcommands().map(|Each| Each.get_name()).collect();
+	let Listed:Vec<String> = Surface
+		.get_subcommands()
+		.map(|Each| Each.get_name().to_string())
+		.collect();
 
 	assert!(
-		Listed.contains(&"watch"),
-		"`watch` is missing from --help: {Listed:?}"
+		Listed.contains(&String::from("Watch")),
+		"`Watch` is missing from --help: {Listed:?}"
 	);
 
 	assert!(
-		Listed.contains(&"compile"),
-		"`compile` is missing from --help: {Listed:?}"
+		Listed.contains(&String::from("Compile")),
+		"`Compile` is missing from --help: {Listed:?}"
 	);
 }
 
 /// The verb must reach the watcher, not stop at the parser. A dispatched
 /// watcher parks on its event channel until a write or a stop arrives, so it
 /// cannot return on its own: the timeout expiring is the proof that the
-/// `watch` arm ran and entered `Compiler::Watch::Fn`. A rejected verb would
+/// `Watch` arm ran and entered `Compiler::Watch::Fn`. A rejected verb would
 /// have failed the parse above; a verb with no arm would have returned `Ok`
 /// immediately.
 #[tokio::test]
@@ -83,26 +86,23 @@ async fn watch_verb_dispatches_to_the_watcher() {
 
 	let Output = Directory.path().join("out");
 
-	let Matches = Command::Surface::Fn()
-		.try_get_matches_from([
-			"Rest",
-			"watch",
-			"--input",
-			Directory.path().to_str().expect("path"),
-			"--output",
-			Output.to_str().expect("path"),
-		])
-		.expect("`watch` must parse");
+	let Parsed = Root::Struct::try_parse_from([
+		"Rest",
+		"Watch",
+		"--Input",
+		Directory.path().to_str().expect("path"),
+		"--Output",
+		Output.to_str().expect("path"),
+	])
+	.expect("`Watch` must parse");
 
-	let Outcome = tokio::time::timeout(
-		Duration::from_millis(500),
-		Dispatch::Match::Fn(Matches),
-	)
-	.await;
+	let Outcome =
+		tokio::time::timeout(Duration::from_millis(500), Run::Fn(Parsed.Verb))
+			.await;
 
 	assert!(
 		Outcome.is_err(),
-		"the watch verb returned instead of watching: {Outcome:?}"
+		"the Watch verb returned instead of watching: {Outcome:?}"
 	);
 }
 

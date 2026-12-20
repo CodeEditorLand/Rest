@@ -128,13 +128,13 @@ stage's options from the compiler's options in one place (`Parse::Fn`,
 `Transform::Fn`, `Generate::Fn`), so an option cannot be defaulted in one pass
 and patched in another.
 
-**Compile and Watch** - `Rest compile` builds a selected root with `--input`,
-`--output`, `--target`, `--module`, `--source-maps`,
-`--use-define-for-class-fields`, `--Parallel` and `--Exclude`. `Rest watch`
+**Compile and Watch** - `Rest Compile` builds a selected root with `--Input`,
+`--Output`, `--Target`, `--Module`, `--SourceMaps`,
+`--UseDefineForClassFields`, `--Parallel` and `--Exclude`. `Rest Watch`
 recompiles one changed file on every write using the same options value, with no
 exclusion flag because a watched rebuild rebuilds the file that changed.
 
-**Server Build** - `Rest server` compiles the `VS Code` server tree, swaps it
+**Server Build** - `Rest Server` compiles the `VS Code` server tree, swaps it
 into place from a staging sibling (an interrupted swap restores the previous
 tree), and runs the phases that carry extensions, scan dependencies, bundle
 stylesheets, write generated artefacts and map the tree. The layout is one value
@@ -222,11 +222,9 @@ package's own `TypeScript` (`NPM/Index.ts`, `Bin/Rest.ts`) with Rest itself into
 `Target/NPM` and `Target/Bin`; `postinstall.js` detects platform and
 architecture and resolves the matching optional dependency.
 
-**Test and Benchmark Harnesses** - `Test/` holds one integration suite per
-concern (compile, watch, server, facts, substitute, rewrite, style, NLS, worker,
-policy, plan, receipt, reach and more). `run_tests.sh` is a smoke pass against
-`Target/release/Rest`; `Bench.sh` compares Rest's output with `VS Code`'s
-gulp/tsc build and writes `Target/benchmark-out/benchmark_results.csv`.
+**Test Harnesses** - `Test/` holds one integration suite per concern (compile,
+watch, server, facts, substitute, rewrite, style, NLS, worker, policy, plan,
+receipt, reach and more), run with `cargo test`.
 
 ---
 
@@ -336,7 +334,7 @@ graph LR
 | `Editor` 📄 → `Rest` ⛱️    | File-system read                         | Source input - VS Code `TypeScript`/`JavaScript` tree and extensions |
 | `Rest` ⛱️ → `Cocoon` 🦋    | File-system write                        | Writes the compiled tree `Cocoon` loads                              |
 | `Rest` ⛱️ → `Sky` 🌌       | Package tree (`Target/Microsoft/VSCode`) | `@codeeditorland/rest` resolves the tree `Sky` bundles from          |
-| `Rest` ⛱️ → `SideCar` 🚃   | `serve.js` + tree on disk                | `SideCarServe` runs the server tree `Rest server` produced           |
+| `Rest` ⛱️ → `SideCar` 🚃   | `serve.js` + tree on disk                | `SideCarServe` runs the server tree `Rest Server` produced           |
 | `Rest` ⛱️ → `Water` 💧     | In-process library call                  | `Compile::Probe!` compiles probe `.ts` with Rest as a library        |
 | `Rest` ⛱️ → `Store` 🗃️     | `Knowledge.redb` + `Model/*.md`          | Published artefact digest, fact tables and projections               |
 | `Rest` ⛱️ → `OXC`          | Direct call                              | `TypeScript` 5.x parsing, transformation and code generation         |
@@ -391,8 +389,6 @@ graph LR
 | Postinstall       | `postinstall.js`                         | Detects platform/architecture and resolves `@codeeditorland/rest-<platform>-<arch>`.                                                                                                             |
 | Model Projections | `Model/*.md`                             | `Changes`, `Channels`, `Commands`, `Conditions`, `Explore`, `ExtensionPoints`, `Extensions`, `Keybindings`, `Menus`, `Proxies`, `Receipts`, `Requirement`, `Schemas`, `Services`, `Workarounds`. |
 | Test Suites       | `Test/*.rs`                              | One integration suite per concern (compile, watch, server, facts, substitute, rewrite, style, NLS, worker, policy, plan, receipt, ...).                                                          |
-| Smoke Harness     | `run_tests.sh`                           | Builds and runs a smoke pass against `Target/release/Rest`.                                                                                                                                      |
-| Benchmark         | `Bench.sh`                               | Compares Rest output with `VS Code`'s gulp/tsc build; writes `Target/benchmark-out/benchmark_results.csv`.                                                                                       |
 
 ---
 
@@ -453,8 +449,6 @@ Element/Rest/
 ├── index.js                     # Legacy package entry (Target/NPM/Index.js is the main)
 ├── postinstall.js               # Platform/arch detection and binary resolution
 ├── prepublishOnly.sh            # Release build for the target triple
-├── Bench.sh                     # Rest vs VS Code output comparison
-├── run_tests.sh                 # Smoke test suite
 ├── package.json                 # @codeeditorland/rest
 ├── Cargo.toml
 └── README.md
@@ -479,7 +473,7 @@ orchestrates the build; **Water** uses Rest as a library to compile probe
 | **Cocoon** 🦋   | Loads (`require()`s) the compiled `JavaScript` tree Rest produced.                                                         |
 | **Sky** 🌌      | Depends on `@codeeditorland/rest` and bundles `workbench.js` / `workbench.web.main.js` from `Target/Microsoft/VSCode`.     |
 | **Mountain** ⛰️ | Runs the compiled server tree and desktop shell; consumes the published tree digest from `Target/Store`.                   |
-| **SideCar** 🚃  | `SideCarServe` resolves the vendored `Node.js` and runs `serve.js` from the tree `Rest server` produced.                   |
+| **SideCar** 🚃  | `SideCarServe` resolves the vendored `Node.js` and runs `serve.js` from the tree `Rest Server` produced.                   |
 | **Water** 💧    | Compiles probe and script `.ts` with Rest as a library (`Compile::Probe!`) and builds or reuses the server in the harness. |
 | **Common** 🧩   | Shared type definitions, telemetry and utility functions used across the Land `Rust` infrastructure.                       |
 
@@ -502,7 +496,7 @@ orchestrates the build; **Water** uses Rest as a library to compile probe
 cd Element/Rest
 cargo build --release
 
-# Debug binary used by Bench.sh and Maintain's debug profiles
+# Debug binary used by Maintain's debug profiles
 cargo build
 ```
 
@@ -511,47 +505,46 @@ cargo build
 ```bash
 # Integration suites under Test/
 cargo test
-
-# Smoke pass against Target/release/Rest
-sh run_tests.sh
-
-# Compare Rest output with VS Code's gulp/tsc build
-sh Bench.sh
 ```
 
 ### CLI 📟
 
 ```sh
-# No verb: walk the tree with the default options
-Rest --Root . --Pattern .ts --Exclude node_modules --Parallel
+# walk: walk the tree and compile every matching TypeScript source
+Rest Walk --Root . --Pattern .ts --Exclude node_modules --Parallel
 
 # compile: one build over a selected root
-Rest compile --input src --output out --target esnext --module esmodule --Parallel
+Rest Compile --Input src --Output out --Target esnext --Module esmodule --Parallel
 
 # watch: rebuild the changed file on every write
-Rest watch --input src --output out --module esmodule
-
-# server: compile the VS Code server tree, publish the artefact, derive facts, refresh the model
-Product=Server Rest server
+Rest Watch --Input src --Output out --Module esmodule
 
 # land: compile Land's own Element TypeScript with this compiler
-Rest land
+Rest Land
 
-# reach / explore: measure the compiled tree or the source tree
-Rest reach
-Rest explore
+# reach: report how much of the tree the entries reach
+Rest Reach
 
-# facts / model: refresh fact tables or the Element's Model/*.md projections
-Rest facts
-Rest model
+# explore: generative exploration of the pinned source
+Rest Explore
+
+# model: re-emit the Element's Model projections from the store
+Rest Model
+
+# facts: derive the source facts into the store
+Rest Facts
+
+# server: compile the VS Code server tree, publish the artefact, derive facts, refresh the model
+Product=Server Rest Server
 
 # artifact: place the server tree, or a candidate set from a JSON config
-Rest artifact
-Rest artifact --config placement.json
+Rest Artifact
+Rest Artifact --Config placement.json
 ```
 
-`Product` selects the flavour: `Server` (default), `Static`, `ExtensionHost`,
-`ExtensionHostWorker`, `Desktop` or `IPC`.
+A bare `Rest` runs `Walk` with its defaults (`.`, `.ts`, `node_modules`,
+sequential). `Product` selects the flavour: `Server` (default), `Static`,
+`ExtensionHost`, `ExtensionHostWorker`, `Desktop` or `IPC`.
 
 ### NPM Package 📦
 

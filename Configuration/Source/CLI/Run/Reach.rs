@@ -1,4 +1,4 @@
-//! # CLI::Dispatch::Reach: the `reach` verb
+//! # CLI::Run::Reach: the `Reach` verb
 //!
 //! ## Contract
 //!

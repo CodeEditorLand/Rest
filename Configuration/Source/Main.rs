@@ -3,16 +3,17 @@
 //! ## Contract
 //!
 //! - `main() -> ()`: registers Rest's reducer ids, brings up the shared
-//!   telemetry pipe for `Tier::Enum::Rest`, and hands the process to
-//!   `CLI::Dispatch::Fn`.
+//!   telemetry pipe for `Tier::Enum::Rest`, parses the verb surface with
+//!   `CLI::Root::Struct::parse` and dispatches through `CLI::Run::Fn`.
 //! - `MUST` print a dispatch error to standard error and exit with status 1
 //!   (mechanism: `match` + `process::exit`).
 //! - `MUST` exit zero when dispatch succeeds (mechanism: `Ok(())` arm).
+//! - `MUST NOT` keep a second verb table, mode detection or dispatcher.
 //!
 //! ## Limits
 //!
-//! - Holds no command table of its own; parsing and dispatch live in
-//!   `CLI::Dispatch`.
+//! - Holds no command table of its own; parsing lives in `CLI::Root` and
+//!   `CLI::Verb`, dispatch in `CLI::Run`.
 //! - Telemetry initialization is owned by `Common::Telemetry::Initialize`.
 //!
 //! Because: the binary cannot drift from the command surface if every verb is
@@ -37,6 +38,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+use clap::Parser;
 use Rest::CLI;
 
 /// Bring up telemetry, register reducer ids and dispatch the CLI; exit 1 on
@@ -51,7 +53,9 @@ async fn main() {
 	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::Enum::Rest)
 		.await;
 
-	match CLI::Dispatch::Fn().await {
+	let Parsed = CLI::Root::Struct::parse();
+
+	match CLI::Run::Fn(Parsed.Verb).await {
 		Ok(()) => {},
 
 		Err(Cause) => {

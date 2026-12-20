@@ -1,4 +1,4 @@
-//! # CLI::Dispatch::Server: the `server` verb
+//! # CLI::Run::Server: the `Server` verb
 //!
 //! ## Contract
 //!

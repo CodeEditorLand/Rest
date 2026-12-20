@@ -198,7 +198,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	let Variant = crate::Define::Variant();
 
 	let Defines = match crate::Define::Rules(
-		std::path::Path::new(&crate::CLI::Dispatch::Store::Path()),
+		std::path::Path::new(&crate::CLI::Run::Store::Path()),
 		Variant.as_deref(),
 	) {
 		Ok(Each) => Each,

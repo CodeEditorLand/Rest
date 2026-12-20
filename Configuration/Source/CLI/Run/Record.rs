@@ -1,4 +1,4 @@
-//! # CLI::Dispatch::Record: one way a store table write is reported
+//! # CLI::Run::Record: one way a store table write is reported
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # CLI::Dispatch::Server::Fact: the fact tables a server build derives
+//! # CLI::Run::Server::Fact: the fact tables a server build derives
 //!
 //! ## Contract
 //!
@@ -17,7 +17,7 @@
 //! - The tables are written by `FactTable::Product`; this file reports no
 //!   per-table outcome itself.
 
-use crate::CLI::Dispatch::Fact::FactTable;
+use crate::CLI::Run::Fact::FactTable;
 
 /// Scan the layout's source once, forget the retired `Services` projection,
 /// and write the fact tables.

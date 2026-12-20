@@ -1,4 +1,4 @@
-//! # CLI::Dispatch::Server::Publish: what a server build publishes
+//! # CLI::Run::Server::Publish: what a server build publishes
 //!
 //! ## Contract
 //!

@@ -1,0 +1,171 @@
+//! # CLI::Verb: every verb the binary understands
+//!
+//! ## Contract
+//!
+//! - `Enum`: the closed set of Rest verbs, one variant per command spelling
+//!   (`Walk`, `Compile`, `Watch`, `Land`, `Reach`, `Explore`, `Model`, `Facts`,
+//!   `Server`, `Artifact`).
+//! - `MUST` write out every command spelling with `#[command(name = "...")]`
+//!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit
+//!   attributes; no `rename_all`).
+//! - `MUST` match this enum exhaustively in `CLI::Run::Fn` (mechanism: `match`
+//!   without a wildcard).
+//! - Refuses a lowercase or derived command spelling when clap parses the
+//!   command line (mechanism: explicit `#[command(name = "...")]`).
+//!
+//! ## Limits
+//!
+//! - Does not dispatch or implement a verb; `CLI::Run::Fn` matches this enum
+//!   and the `CLI::Run` modules own the work.
+//! - `Watch` carries no `--Parallel` and no `--Exclude`: a watched rebuild
+//!   rebuilds the changed file, not a selected set.
+//!
+//! Because: one enum means a verb cannot be added to the parser and
+//! forgotten by the dispatcher.
+
+use clap::Subcommand;
+
+/// The default directory the walk starts from.
+pub const DefaultRoot:&str = ".";
+
+/// The default suffix an entry must carry.
+pub const DefaultPattern:&str = ".ts";
+
+/// The default path fragments the walk skips.
+pub const DefaultExclude:&str = "node_modules";
+
+/// The default exclude list a `Compile` run skips.
+pub const CompileExclude:&str = "node_modules,.d.ts";
+
+/// The Rest verbs, one command seam at a time.
+#[derive(Subcommand, Debug, Clone)]
+pub enum Enum {
+	/// Walk the tree and compile every matching TypeScript source
+	#[command(name = "Walk")]
+	Walk {
+		/// The directory the walk starts from
+		#[arg(long = "Root", short = 'R', default_value = crate::CLI::Verb::DefaultRoot)]
+		Root:String,
+
+		/// The suffix an entry must carry
+		#[arg(long = "Pattern", default_value = crate::CLI::Verb::DefaultPattern)]
+		Pattern:String,
+
+		/// Path fragments the walk skips (comma-separated)
+		#[arg(
+			long = "Exclude",
+			short = 'E',
+			value_delimiter = ',',
+			default_value = crate::CLI::Verb::DefaultExclude
+		)]
+		Exclude:Vec<String>,
+
+		/// Build the entries in parallel
+		#[arg(long = "Parallel", short = 'P')]
+		Parallel:bool,
+	},
+
+	/// Compile one selected root
+	#[command(name = "Compile")]
+	Compile {
+		/// Input directory containing TypeScript files
+		#[arg(long = "Input", short = 'i')]
+		Input:String,
+
+		/// Output directory for compiled JavaScript files
+		#[arg(long = "Output", short = 'o')]
+		Output:String,
+
+		/// ECMAScript target (for example esnext)
+		#[arg(long = "Target", default_value = "esnext")]
+		Target:String,
+
+		/// Module system (commonjs, esmodule)
+		#[arg(long = "Module", default_value = "esmodule")]
+		Module:String,
+
+		/// Enable source maps
+		#[arg(long = "SourceMaps")]
+		SourceMaps:bool,
+
+		/// Use defineForClassFields (VS Code: false)
+		#[arg(long = "UseDefineForClassFields")]
+		UseDefineForClassFields:bool,
+
+		/// Compile in parallel
+		#[arg(long = "Parallel", short = 'P')]
+		Parallel:bool,
+
+		/// Exclude patterns (comma-separated)
+		#[arg(
+			long = "Exclude",
+			short = 'E',
+			value_delimiter = ',',
+			default_value = crate::CLI::Verb::CompileExclude
+		)]
+		Exclude:Vec<String>,
+	},
+
+	/// Recompile TypeScript sources as they are written
+	#[command(name = "Watch")]
+	Watch {
+		/// Directory to watch for TypeScript files
+		#[arg(long = "Input", short = 'i')]
+		Input:String,
+
+		/// Output directory for compiled JavaScript files
+		#[arg(long = "Output", short = 'o')]
+		Output:String,
+
+		/// ECMAScript target (for example esnext)
+		#[arg(long = "Target", default_value = "esnext")]
+		Target:String,
+
+		/// Module system (commonjs, esmodule)
+		#[arg(long = "Module", default_value = "esmodule")]
+		Module:String,
+
+		/// Enable source maps
+		#[arg(long = "SourceMaps")]
+		SourceMaps:bool,
+
+		/// Use defineForClassFields (VS Code: false)
+		#[arg(long = "UseDefineForClassFields")]
+		UseDefineForClassFields:bool,
+	},
+
+	/// Compile Land's own Element TypeScript with this compiler
+	#[command(name = "Land")]
+	Land,
+
+	/// Report how much of the tree the entries reach
+	#[command(name = "Reach")]
+	Reach,
+
+	/// Generative exploration of the pinned source: contexts, typed holes,
+	/// reach, sequences
+	#[command(name = "Explore")]
+	Explore,
+
+	/// Re-emit the Element's Model projections from the store (no tree
+	/// rebuild)
+	#[command(name = "Model")]
+	Model,
+
+	/// Derive the source facts (state families, events) into the store (no
+	/// tree rebuild)
+	#[command(name = "Facts")]
+	Facts,
+
+	/// Compile the VS Code server tree and place what it runs with
+	#[command(name = "Server")]
+	Server,
+
+	/// Realise a declared candidate set (tree copies) from a JSON config
+	#[command(name = "Artifact")]
+	Artifact {
+		/// JSON list of candidate objects (omit for the server tree)
+		#[arg(long = "Config", short = 'c')]
+		Config:Option<String>,
+	},
+}

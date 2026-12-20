@@ -2,7 +2,7 @@
 
 # Rest - Explore
 
-digest: `2e9c7b48be3c2cc9229d5e50ac2712eed71c0a13e91efbf4e6062f7a84dd66cc`
+digest: `fc3676dc652596b2c0f67f3bb63d81457db94f537c5b5822dee448e5136f4131`
 
 explore	files=7747	closed=100590	open_inside=726	open_node=473	open_pkg=546
 contexts	browser/common=6490 electron-browser=324 electron-main=110 electron-utility=12 node=797 worker=14
@@ -11,7 +11,7 @@ hole_node	fs=95 os=73 crypto=56 child_process=54 fs/promises=44 http=39 net=25 m
 hole_node_by_context	node=435 electron-main=34 electron-utility=4
 hole_pkg	vscode=113 @microsoft/copilot-sdk=76 @xterm/xterm=61 electron=57 @anthropic-ai/claude-agent-sdk=21 vscode-textmate=15 @vscode/tree-sitter-wasm=14 ws=12 @vscode/sqlite3=11 @xterm/headless=10 @vscode/proxy-agent=8 @modelcontextprotocol/sdk/types.js=7
 hole_inside	../../../../base/common/marked/marked.js=10 ../../../../../base/common/marked/marked.js=8 ../../../base/common/semver/semver.js=8 ../colorPicker.css=7 ./media/scm.css=7 ../../../../base/common/semver/semver.js=5 ./hover.css=5 ./media/aiCustomizationManagement.css=5
-entry reach	5650/7747 (72.9%)
+entry reach	5900/7747 (76.2%)
 topic	electron main	762/7747	(9.8%)
 topic	shared process	784/7747	(10.1%)
 topic	CLI process	349/7747	(4.5%)
@@ -23,61 +23,59 @@ topic	agent host	1407/7747	(18.2%)
 topic	web workbench	1329/7747	(17.2%)
 topic	desktop workbench	5904/7747	(76.2%)
 topic	sessions	3245/7747	(41.9%)
-topic_greedy	1	agent host	+664	6314/7747	(81.5%)
-topic_greedy	2	desktop workbench	+351	6665/7747	(86.0%)
-topic_greedy	3	electron main	+155	6820/7747	(88.0%)
-topic_greedy	4	extension host	+149	6969/7747	(90.0%)
-topic_greedy	5	shared process	+65	7034/7747	(90.8%)
-topic_greedy	6	server (web/remote)	+27	7061/7747	(91.1%)
-topic_greedy	7	sessions	+13	7074/7747	(91.3%)
-topic_greedy	8	pty host	+8	7082/7747	(91.4%)
-topic_greedy	9	file watcher	+4	7086/7747	(91.5%)
-topic_greedy	10	CLI process	+3	7089/7747	(91.5%)
-unreached	658	sessions/contrib=341 workbench/contrib=69 sessions/browser=57 workbench/services=54 platform/agentHost=32 editor/standalone=26 sessions/services=12 workbench/browser=9 sessions/electron-browser=5 workbench/api=5
+topic_greedy	1	agent host	+625	6525/7747	(84.2%)
+topic_greedy	2	desktop workbench	+350	6875/7747	(88.7%)
+topic_greedy	3	electron main	+135	7010/7747	(90.5%)
+topic_greedy	4	shared process	+54	7064/7747	(91.2%)
+topic_greedy	5	sessions	+13	7077/7747	(91.4%)
+topic_greedy	6	pty host	+8	7085/7747	(91.5%)
+topic_greedy	7	file watcher	+4	7089/7747	(91.5%)
+topic_greedy	8	CLI process	+3	7092/7747	(91.5%)
+unreached	655	sessions/contrib=341 workbench/contrib=69 sessions/browser=57 workbench/services=54 platform/agentHost=32 editor/standalone=26 sessions/services=12 workbench/browser=8 sessions/electron-browser=5 workbench/api=5
 scc	6960 scc(s)	76 source(s)
-step	1	seed=sessions/sessions.desktop.main.ts	closed=773	total=6423\
-					 tremaining=1324	open_inside=696	open_node=0\
-					 topen_pkg=163	pct=82.9
-step	2	seed=platform/agentHost/node/agentHostMain.ts	closed=657	total=7080\
-					 tremaining=667	open_inside=696	open_node=255\
-					 topen_pkg=317	pct=91.4
-step	3	seed=code/electron-main/main.ts	closed=155	total=7235\
-					 tremaining=512	open_inside=696	open_node=315\
-					 topen_pkg=391	pct=93.4
-step	4	seed=workbench/api/node/extensionHostProcess.ts	closed=149	total=7384\
-					 tremaining=363	open_inside=696	open_node=368\
-					 topen_pkg=497	pct=95.3
-step	5	seed=code/electron-utility/sharedProcess/sharedProcessMain.ts	closed=62	total=7446\
-					 tremaining=301	open_inside=698	open_node=413\
-					 topen_pkg=516	pct=96.1
-step	6	seed=sessions/agents.web.mobile.main.internal.ts	closed=55	total=7501\
-					 tremaining=246	open_inside=712	open_node=413\
-					 topen_pkg=518	pct=96.8
-step	7	seed=workbench/workbench.desktop.main.ts	closed=33	total=7534\
-					 tremaining=213	open_inside=714	open_node=413\
-					 topen_pkg=518	pct=97.3
-step	8	seed=editor/editor.main.ts	closed=29	total=7563\
-					 tremaining=184	open_inside=718	open_node=413\
-					 topen_pkg=519	pct=97.6
-step	9	seed=server/node/server.main.ts	closed=27	total=7590\
-					 tremaining=157	open_inside=718	open_node=437\
+step	1	seed=sessions/sessions.desktop.main.ts	closed=771	total=6671\
+					 tremaining=1076	open_inside=698	open_node=147\
+					 topen_pkg=292	pct=86.1
+step	2	seed=platform/agentHost/node/agentHostMain.ts	closed=619	total=7290\
+					 tremaining=457	open_inside=698	open_node=349\
+					 topen_pkg=429	pct=94.1
+step	3	seed=code/electron-main/main.ts	closed=135	total=7425\
+					 tremaining=322	open_inside=698	open_node=396\
+					 topen_pkg=502	pct=95.8
+step	4	seed=sessions/agents.web.mobile.main.internal.ts	closed=59	total=7484\
+					 tremaining=263	open_inside=712	open_node=396\
+					 topen_pkg=504	pct=96.6
+step	5	seed=code/electron-utility/sharedProcess/sharedProcessMain.ts	closed=47	total=7531\
+					 tremaining=216	open_inside=712	open_node=437\
+					 topen_pkg=523	pct=97.2
+step	6	seed=workbench/workbench.desktop.main.ts	closed=33	total=7564\
+					 tremaining=183	open_inside=714	open_node=437\
+					 topen_pkg=523	pct=97.6
+step	7	seed=editor/editor.main.ts	closed=29	total=7593\
+					 tremaining=154	open_inside=718	open_node=437\
 					 topen_pkg=524	pct=98.0
-step	10	seed=workbench/services/keybinding/browser/keyboardLayouts/layout.contribution.win.ts	closed=22	total=7612\
-					 tremaining=135	open_inside=718	open_node=437\
+step	8	seed=workbench/services/keybinding/browser/keyboardLayouts/layout.contribution.win.ts	closed=22	total=7615\
+					 tremaining=132	open_inside=718	open_node=437\
 					 topen_pkg=524	pct=98.3
-step	11	seed=workbench/services/keybinding/browser/keyboardLayouts/layout.contribution.darwin.ts	closed=16	total=7628\
-					 tremaining=119	open_inside=718	open_node=437\
+step	9	seed=workbench/services/keybinding/browser/keyboardLayouts/layout.contribution.darwin.ts	closed=16	total=7631\
+					 tremaining=116	open_inside=718	open_node=437\
 					 topen_pkg=524	pct=98.5
-step	12	seed=sessions/sessions.web.main.internal.ts	closed=10	total=7638\
-					 tremaining=109	open_inside=720	open_node=437\
+step	10	seed=sessions/sessions.web.main.internal.ts	closed=10	total=7641\
+					 tremaining=106	open_inside=720	open_node=437\
 					 topen_pkg=524	pct=98.6
-step	13	seed=platform/terminal/node/ptyHostMain.ts	closed=8	total=7646\
-					 tremaining=101	open_inside=720	open_node=440\
+step	11	seed=platform/terminal/node/ptyHostMain.ts	closed=8	total=7649\
+					 tremaining=98	open_inside=720	open_node=440\
 					 topen_pkg=532	pct=98.7
-step	14	seed=platform/agentHost/node/containerWrapper/containerWrapperMain.ts	closed=7	total=7653\
-					 tremaining=94	open_inside=723	open_node=441\
+step	12	seed=platform/agentHost/node/containerWrapper/containerWrapperMain.ts	closed=7	total=7656\
+					 tremaining=91	open_inside=723	open_node=441\
 					 topen_pkg=532	pct=98.8
-step	15	seed=workbench/api/worker/extensionHostWorkerMain.ts	closed=7	total=7660\
-					 tremaining=87	open_inside=723	open_node=441\
+step	13	seed=workbench/api/worker/extensionHostWorkerMain.ts	closed=7	total=7663\
+					 tremaining=84	open_inside=723	open_node=441\
 					 topen_pkg=532	pct=98.9
-steps	76 generative step(s) to close every inside hole
+step	14	seed=workbench/services/keybinding/browser/keyboardLayouts/layout.contribution.linux.ts	closed=5	total=7668\
+					 tremaining=79	open_inside=723	open_node=441\
+					 topen_pkg=532	pct=99.0
+step	15	seed=code/node/cli.ts	closed=4	total=7672\
+					 tremaining=75	open_inside=723	open_node=447\
+					 topen_pkg=533	pct=99.0
+steps	73 generative step(s) to close every inside hole

@@ -5,8 +5,9 @@
 //! - Suite over `Reach::Explore::Is_Builtin`, `Context_Of` and `Topic_Seed`:
 //!   the macro-generated arms classify the named builtins, contexts and topics,
 //!   and `Topics` holds eleven entries.
-//! - Suite over `Reach::Explore::Fn(&Layout::Default::Fn(), &[<Entry>])`: the
-//!   exploration runs over the pinned source and returns `Ok`.
+//! - Suite over `Reach::Explore::Fn(&Layout::Default::Fn(), <Entries>)`: the
+//!   exploration runs over the pinned source with the product's entry set and
+//!   returns `Ok` without rewriting the committed projection.
 //! - Suite over `Reach::Explore::Render`: the rendered exploration equals the
 //!   committed `Explore.md` (mechanism: `Store::Model::Gate`).
 //! - Refuses a guess: every assertion is a named classification or the `Ok` of
@@ -81,13 +82,17 @@ fn the_generated_match_arms_classify_builtins_contexts_and_topics() {
 	assert_eq!(Explore::Topics.len(), 11);
 }
 
-/// `Explore::Fn` runs over the default layout and one product entry without
-/// refusing.
+/// `Explore::Fn` runs over the default layout and the product's entry set
+/// without refusing, and leaves the committed projection unchanged.
 #[test]
 fn the_exploration_runs_over_the_default_layout() {
 	let Layout = Rest::Layout::Default::Fn();
 
-	Explore::Fn(&Layout, &["vs/workbench/workbench.web.main.js"])
+	let Entries = Rest::Server::Product()
+		.Entries()
+		.expect("the product declares an entry set");
+
+	Explore::Fn(&Layout, Entries)
 		.expect("the exploration runs over the pinned source");
 }
 
