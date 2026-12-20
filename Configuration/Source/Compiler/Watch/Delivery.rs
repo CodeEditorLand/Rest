@@ -28,8 +28,8 @@
 //! - `Stop` is notified on every failed send, not only the first.
 //! - A non-trigger event (or a watcher error) is dropped when the queue is
 //!   full: the loop ignores every event kind except `Modify(Data)` on a
-//!   TypeScript file (`.ts`, `.tsx`, `.mts`, `.cts`), so dropping one loses
-//!   no rebuild.
+//!   TypeScript file (`.ts`, `.tsx`, `.mts`, `.cts`), so dropping one loses no
+//!   rebuild.
 //! - `Pending` grows with the number of distinct changed TypeScript paths in
 //!   one burst, not with the number of events: every distinct path is kept.
 //!
@@ -122,8 +122,7 @@ fn Trigger(Event:&notify::Event) -> bool {
 		Event.kind,
 		notify::EventKind::Modify(notify::event::ModifyKind::Data(_))
 	) && Event.paths.iter().any(|Path| {
-		Path
-			.extension()
+		Path.extension()
 			.and_then(|Each| Each.to_str())
 			.is_some_and(|Each| matches!(Each, "ts" | "tsx" | "mts" | "cts"))
 	})

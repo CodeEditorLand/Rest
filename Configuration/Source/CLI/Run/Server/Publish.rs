@@ -29,7 +29,8 @@ pub fn Fn(Store:&str) {
 	// `Layout::Default::Fn().Target` is relative to the run's working directory
 	// (`Element/Rest`), while `Store::Publish` resolves relative addresses
 	// against the Land root; join the working directory first so the publish
-	// names `Element/Rest/Target/...` instead of `../Rest/...` outside the root.
+	// names `Element/Rest/Target/...` instead of `../Rest/...` outside the
+	// root.
 	let At = match std::env::current_dir() {
 		Ok(Cwd) => Cwd.join(crate::Layout::Default::Fn().Target),
 

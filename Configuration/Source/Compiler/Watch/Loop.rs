@@ -96,9 +96,12 @@ pub(crate) async fn Fn<Build:Rebuild::Trait>(
 						notify::event::ModifyKind::Data(_),
 					) => {
 						for Path in Event.paths {
-							match Path.extension().and_then(|Each| Each.to_str()).is_some_and(|Each| {
-								matches!(Each, "ts" | "tsx" | "mts" | "cts")
-							}) {
+							match Path
+								.extension()
+								.and_then(|Each| Each.to_str())
+								.is_some_and(|Each| {
+									matches!(Each, "ts" | "tsx" | "mts" | "cts")
+								}) {
 								true => {
 									let Options =
 										Configuration::Compile::Struct {

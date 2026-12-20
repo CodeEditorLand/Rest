@@ -18,8 +18,8 @@
 //!
 //! ## Limits
 //!
-//! - A non-TypeScript change (`.ts`/`.tsx`/`.mts`/`.cts` accepted), or a
-//!   change event of another kind, is ignored.
+//! - A non-TypeScript change (`.ts`/`.tsx`/`.mts`/`.cts` accepted), or a change
+//!   event of another kind, is ignored.
 //! - Watcher creation and watch errors are returned directly (mechanism:
 //!   `anyhow::Result`).
 

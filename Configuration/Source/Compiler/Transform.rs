@@ -17,8 +17,8 @@
 //! ## Limits
 //!
 //! - `SourceType` is written onto `Program.source_type` before the semantic
-//!   pass and enables the automatic JSX runtime when `SourceType.is_jsx()`
-//!   even if `Config.JSX` is false.
+//!   pass and enables the automatic JSX runtime when `SourceType.is_jsx()` even
+//!   if `Config.JSX` is false.
 //! - The semantic pass enables enum evaluation; without it the transformer
 //!   panics on an enum.
 

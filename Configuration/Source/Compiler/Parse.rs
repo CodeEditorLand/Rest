@@ -16,9 +16,9 @@
 //!
 //! ## Limits
 //!
-//! - `Config.Target` and `Config.Decorators` are not consulted here: OXC
-//!   parses decorators unconditionally and the target is applied by the
-//!   transform pass.
+//! - `Config.Target` and `Config.Decorators` are not consulted here: OXC parses
+//!   decorators unconditionally and the target is applied by the transform
+//!   pass.
 //!
 //! Because the allocator must outlive the AST it owns; keeping all three stages
 //! in one scope removes any lifetime extension.
