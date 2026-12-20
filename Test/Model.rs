@@ -49,7 +49,7 @@ fn Projected(ElementDir:&Path, File:&str, Text:&str) {
 			.expect("writes the projection");
 	}
 
-	Store::Model::Gate(ElementDir, File, Text)
+	Projective::File::Gate(ElementDir, File, Text)
 		.expect("the committed projection is current");
 }
 
@@ -237,15 +237,15 @@ fn the_committed_services_projection_is_current() {
 					"Services.md={};Channels.md={};Schemas.md={};Proxies.\
 					 md={};Conditions.md={};Commands.md={};Extensions.md={};\
 					 Workarounds.md={};Requirement.md={}",
-					Store::Model::Digest_Of(&Services),
-					Store::Model::Digest_Of(&Channels),
-					Store::Model::Digest_Of(&Schemas),
-					Store::Model::Digest_Of(&Proxies),
-					Store::Model::Digest_Of(&Conditions),
-					Store::Model::Digest_Of(&Commands),
-					Store::Model::Digest_Of(&Extensions),
-					Store::Model::Digest_Of(&Workarounds),
-					Store::Model::Digest_Of(&Requirement_Text),
+					Projective::File::Digest_Of(&Services),
+					Projective::File::Digest_Of(&Channels),
+					Projective::File::Digest_Of(&Schemas),
+					Projective::File::Digest_Of(&Proxies),
+					Projective::File::Digest_Of(&Conditions),
+					Projective::File::Digest_Of(&Commands),
+					Projective::File::Digest_Of(&Extensions),
+					Projective::File::Digest_Of(&Workarounds),
+					Projective::File::Digest_Of(&Requirement_Text),
 				),
 			)],
 		),

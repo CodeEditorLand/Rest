@@ -9,7 +9,7 @@
 //!   exploration runs over the pinned source with the product's entry set and
 //!   returns `Ok` without rewriting the committed projection.
 //! - Suite over `Reach::Explore::Render`: the rendered exploration equals the
-//!   committed `Explore.md` (mechanism: `Store::Model::Gate`).
+//!   committed `Explore.md` (mechanism: `Projective::File::Gate`).
 //! - Refuses a guess: every assertion is a named classification or the `Ok` of
 //!   the real walk (mechanism: `assert` / `expect`).
 //!
@@ -108,7 +108,7 @@ fn the_committed_explore_projection_is_current() {
 	)
 	.expect("renders the exploration");
 
-	Store::Model::Gate(
+	Projective::File::Gate(
 		std::path::Path::new(env!("CARGO_MANIFEST_DIR")),
 		"Explore.md",
 		&Text,

@@ -171,7 +171,7 @@ fn Scan(Base:&Path) -> Vec<Found> {
 	// Every extension directory is its own pair of small JSON reads, so the
 	// scan runs on rayon's pool and the results keep the directory order.
 	{
-		let Eliminated:Vec<PathBuf> = Connective::Recover! {
+		let Eliminated:Vec<PathBuf> = Compositional::Recover! {
 			Result: std::fs::read_dir(Base),
 
 			Miss: return vec![],
@@ -191,12 +191,12 @@ fn Scan(Base:&Path) -> Vec<Found> {
 			_ => return None,
 		};
 
-		let Raw = Connective::Recover! {
+		let Raw = Compositional::Recover! {
 			Result: std::fs::read_to_string(Directory.join("package.json")),
 			Miss: return None,
 		};
 
-		let mut Manifest:Value = Connective::Recover! {
+		let mut Manifest:Value = Compositional::Recover! {
 			Result: serde_json::from_str(&Raw),
 			Miss: return None,
 		};

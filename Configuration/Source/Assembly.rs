@@ -2,19 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `Connective::Element_Assembly!`: declares Rest's materials, requires
+//! - `Compositional::Element_Assembly!`: declares Rest's materials, requires
 //!   `filesystem` and provides `transform`.
 //! - `MUST` keep every material's Operation inside its Division and every
 //!   material name unique.
 //! - Refuses an unnamed material, a duplicate key, or an operation outside its
-//!   division (mechanism: `Connective::Element_Assembly!` macro).
+//!   division (mechanism: `Compositional::Element_Assembly!` macro).
 //!
 //! ## Limits
 //!
 //! - It declares the assembly only; it does not implement the materials'
 //!   operations.
 
-Connective::Element_Assembly! {
+Compositional::Element_Assembly! {
 	Name: "Rest",
 
 	Materials: [

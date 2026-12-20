@@ -80,7 +80,7 @@ fn BaseUrlIsRewritten() {
 		Rewrite::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			Connective::Panicked!("expected a rewrite, got {:?}", Other);
+			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 
@@ -104,7 +104,7 @@ fn SecondRunIsAlreadyPresent() {
 				Rewrite::Outcome::Rewritten(Each) => Each,
 
 				Other => {
-					Connective::Panicked!(
+					Compositional::Panicked!(
 						"expected a rewrite, got {:?}",
 						Other
 					);
@@ -168,7 +168,7 @@ fn WorkerEntryBecomesAnAbsoluteUrl() {
 		Rewrite::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			Connective::Panicked!("expected a rewrite, got {:?}", Other);
+			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 
@@ -202,7 +202,7 @@ fn SecondWorkerRunIsAlreadyPresent() {
 		Rewrite::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			Connective::Panicked!("expected a rewrite, got {:?}", Other);
+			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 
@@ -222,7 +222,7 @@ fn StylesheetChainFollowsTheJoin() {
 		Rewrite::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			Connective::Panicked!("expected a rewrite, got {:?}", Other);
+			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 
@@ -248,7 +248,7 @@ fn IconThemeChainFollowsItsJoin() {
 		},
 
 		Other => {
-			Connective::Panicked!("expected a rewrite, got {:?}", Other);
+			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	}
 }
@@ -278,7 +278,7 @@ fn OutputFolderRejectionIsCaught() {
 		},
 
 		Other => {
-			Connective::Panicked!("expected a rewrite, got {:?}", Other);
+			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	}
 }
@@ -292,7 +292,7 @@ fn OutputFolderSecondRunIsAlreadyPresent() {
 				Rewrite::Outcome::Rewritten(Each) => Each,
 
 				Other => {
-					Connective::Panicked!(
+					Compositional::Panicked!(
 						"expected a rewrite, got {:?}",
 						Other
 					);
@@ -379,7 +379,7 @@ fn CheckpointMarksWrapEveryAnchorOnce() {
 		Rewrite::Programs::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			Connective::Panicked!("expected a rewrite, got {:?}", Other);
+			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 
@@ -463,7 +463,7 @@ fn BootMarksAndBackfillAreInserted() {
 		Rewrite::Programs::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			Connective::Panicked!("expected a rewrite, got {:?}", Other);
+			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 
@@ -524,7 +524,7 @@ fn EnablementProgramsLandInBothMethods() {
 		Rewrite::Programs::Outcome::Rewritten(Each) => Each,
 
 		Other => {
-			Connective::Panicked!("expected a rewrite, got {:?}", Other);
+			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
 		},
 	};
 

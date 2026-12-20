@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `main() -> Result<(), Box<dyn std::error::Error>>`: reads `Cargo.toml`
-//!   through `Connective::Environment::Package_Boilerplate`, emits
+//!   through `Compositional::Environment::Package_Boilerplate`, emits
 //!   `CARGO_PKG_VERSION` from the manifest's version, declares the
 //!   `../../Target/Knowledge.redb` rerun trigger, compiles the runtime and
 //!   rewrite-program TypeScript, and emits the directives.
@@ -23,7 +23,7 @@
 //! ## Limits
 //!
 //! - The manifest read and version extraction are delegated to
-//!   `Connective::Environment::Package_Boilerplate`; this file adds no manifest
+//!   `Compositional::Environment::Package_Boilerplate`; this file adds no manifest
 //!   parsing of its own.
 //! - It compiles only the runtime and rewrite programs; `extensions/*/src` is
 //!   not built here.
@@ -47,14 +47,14 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Connective::Build::Build;
+use Compositional::Build::Build;
 
 /// Bake the crate version and compile the runtime and rewrite-program
 /// TypeScript into `OUT_DIR`.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
 
-	Connective::Environment::Package_Boilerplate(&mut Directives)?;
+	Compositional::Environment::Package_Boilerplate(&mut Directives)?;
 
 	// A `Fact::*!` expansion reads the store at compile time; without this
 	// trigger a re-derived fact would leave a stale expansion cached.

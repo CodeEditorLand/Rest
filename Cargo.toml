@@ -3,19 +3,20 @@ name = "Rest"
 path = "Configuration/Source/Main.rs"
 
 [build-dependencies]
-Connective = { workspace = true }
+Compositional = { workspace = true }
+
 serde = { workspace = true, features = ["derive"] }
 toml = { workspace = true }
 
 [dependencies]
-Lexeme = { workspace = true }
-Connective = { workspace = true }
 Composite = { workspace = true }
-Hosted = { workspace = true }
-Store = { workspace = true }
-Projective = { workspace = true }
-Operational = { workspace = true }
+Compositional = { workspace = true }
 Console = { workspace = true, optional = true }
+Hosted = { workspace = true }
+Lexeme = { workspace = true }
+Operational = { workspace = true }
+Projective = { workspace = true }
+Store = { workspace = true }
 
 anyhow = { workspace = true }
 walkdir = { workspace = true }
