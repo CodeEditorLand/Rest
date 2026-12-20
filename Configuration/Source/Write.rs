@@ -27,7 +27,6 @@
 /// when the file cannot be written.
 #[macro_export]
 macro_rules! Write {
-
 	($Path:expr, $Text:expr $(,)?) => {{
 		// `AsRef` rather than `Path::new` so a caller can pass `&str`,
 		// `String`, `&Path` or `PathBuf` without picking the right reference

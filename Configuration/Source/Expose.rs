@@ -35,7 +35,6 @@
 //! facade, so the compiled modules are patched narrowly and idempotently.
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	Argument,
 	CallExpression,
@@ -44,16 +43,12 @@ use oxc_ast::ast::{
 	Statement,
 	VariableDeclaration,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_parser::Parser;
-
 use oxc_span::GetSpan;
 
 /// What happened to one module.
 pub enum Outcome {
-
 	/// The module was patched.
 	Rewritten(String),
 
@@ -67,7 +62,6 @@ pub const Marker:&str = "CELExposeAccessor";
 
 /// Patch one module, if it is one of the three that create a workbench.
 pub fn Fn(Text:&str, Path:&str) -> Outcome {
-
 	match Text.contains(Marker) {
 		true => {
 			return Outcome::Unchanged;
@@ -79,7 +73,6 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 	let Desktop = Path.ends_with("/desktop.main.js");
 
 	if !(Path.ends_with("/web.main.js") || Path.ends_with("/web.factory.js"))
-
 		&& !Desktop
 	{
 		return Outcome::Unchanged;
@@ -113,7 +106,6 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 		Some(At) => {
 			(
 				At,
-
 				match Finder.Desktop {
 					true => {
 						"\nimport { ExposeAccessor as __CEL_ExposeAccessor } \
@@ -144,7 +136,6 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 		(false, _, Some(At)) => {
 			Edits.push((
 				At,
-
 				"\n        __CEL_ExposeAccessor(instantiationService);",
 			));
 		},
@@ -167,7 +158,6 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 
 /// Finds the three anchors in one module.
 struct Anchors {
-
 	/// Whether the module is `desktop.main.js`.
 	Desktop:bool,
 
@@ -185,7 +175,6 @@ struct Anchors {
 }
 
 impl<'a> Visit<'a> for Anchors {
-
 	fn visit_import_declaration(&mut self, It:&ImportDeclaration<'a>) {
 		let Source = R!(It.source.value.as_str() |> Default);
 
@@ -209,7 +198,6 @@ impl<'a> Visit<'a> for Anchors {
 					.get_identifier_name()
 					.map(|Each| Each.as_str() == "instantiationService")
 					.unwrap_or(false)
-
 					&& (match &Each.init {
 						Some(Expression::CallExpression(Each)) => {
 							Property(&Each.callee).as_deref() == Some("startup")
@@ -254,7 +242,6 @@ impl<'a> Visit<'a> for Anchors {
 
 /// The property name of a member-call callee, when it has one.
 fn Property(Callee:&Expression) -> Option<String> {
-
 	match Callee {
 		Expression::StaticMemberExpression(Each) => {
 			Some(Each.property.name.as_str().to_string())

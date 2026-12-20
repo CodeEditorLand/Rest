@@ -25,17 +25,14 @@
 //! the per-file matcher cannot resolve a cross-file enum on its own.
 
 use oxc_ast::ast::{Expression, Program, TSEnumDeclaration, TSEnumMemberName};
-
 use oxc_ast_visit::Visit;
 
 /// Collects `(Enum.Member, value)` pairs from one parsed program.
 struct Collector {
-
 	Out:Vec<(String, String)>,
 }
 
 impl<'a> Visit<'a> for Collector {
-
 	fn visit_ts_enum_declaration(&mut self, It:&TSEnumDeclaration<'a>) {
 		let Enum_Name = It.id.name.as_str();
 
@@ -67,7 +64,6 @@ impl<'a> Visit<'a> for Collector {
 /// Collect the string-valued enum members of one parsed program as
 /// `(Enum.Member, value)` pairs, in declaration order.
 pub fn From<'a>(Program:&Program<'a>) -> Vec<(String, String)> {
-
 	let mut Collector = Collector { Out:Vec::new() };
 
 	Collector.visit_program(Program);
@@ -82,7 +78,6 @@ pub fn From<'a>(Program:&Program<'a>) -> Vec<(String, String)> {
 pub fn Scan(
 	Paths:&[(std::path::PathBuf, String)],
 ) -> bbtree::unsync::BBTreeMap<String, String> {
-
 	let mut Out:bbtree::unsync::BBTreeMap<String, String> =
 		bbtree::unsync::BBTreeMap::new();
 
@@ -99,9 +94,7 @@ pub fn Scan(
 
 		let Parsed = oxc_parser::Parser::new(
 			&Allocator,
-
 			&Text,
-
 			crate::Classify::SourceType::Fn(&Path.to_string_lossy()),
 		)
 		.parse();

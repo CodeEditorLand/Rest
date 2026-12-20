@@ -40,12 +40,10 @@ use lightningcss::{
 };
 
 use super::File;
-
 use crate::Layout;
 
 /// The stylesheet bundle's own path, so the walk can exclude it.
 pub fn BundlePath(Out:&str) -> std::path::PathBuf {
-
 	std::path::Path::new(Out).join("vs/code/browser/workbench/workbench.css")
 }
 
@@ -56,12 +54,10 @@ pub fn BundlePath(Out:&str) -> std::path::PathBuf {
 /// Returns an error when a sheet cannot be read, the bundle cannot be written,
 /// or a sheet cannot be parsed, visited or printed.
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
-
 	let Out = Join!(Paths.Target, Paths.Out);
 
 	let mut Sheets:Vec<std::path::PathBuf> = File::Fn(&Out, "css")
 		.map(|Each| Each.path().to_path_buf())
-
 		// The bundle is one of the tree's stylesheets by the time this runs
 		// again, so without this it is concatenated into itself and every
 		// run grows the file and duplicates its `@font-face` blocks - the
@@ -106,7 +102,6 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
 ///
 /// Returns an error when lightningcss cannot parse, visit or print the sheet.
 fn Rewrite(Body:&str, Prefix:&str) -> anyhow::Result<String> {
-
 	let mut Sheet = StyleSheet::parse(Body, ParserOptions::default())
 		.map_err(|Cause| anyhow::anyhow!("CSS parse error: {}", Cause))?;
 
@@ -123,13 +118,11 @@ fn Rewrite(Body:&str, Prefix:&str) -> anyhow::Result<String> {
 
 /// Prefixes every relative `url()` with the bundle-relative path.
 struct Prefixer {
-
 	/// The bundle-relative prefix for the sheet being rewritten.
 	Prefix:String,
 }
 
 impl<'i> Visitor<'i> for Prefixer {
-
 	type Error = std::convert::Infallible;
 
 	fn visit_types(&self) -> VisitTypes { visit_types!(URLS) }
@@ -140,7 +133,6 @@ impl<'i> Visitor<'i> for Prefixer {
 		if !(Text.starts_with("data:")
 			|| Text.starts_with("http")
 			|| Text.starts_with('/'))
-
 		{
 			let mut Joined = Hosted::Text::Builder::New();
 
@@ -155,7 +147,6 @@ impl<'i> Visitor<'i> for Prefixer {
 
 /// The relative path from one directory to another, with a trailing slash.
 fn Prefix(From:&std::path::Path, To:&std::path::Path) -> String {
-
 	let A:Vec<_> = From.components().collect();
 
 	let B:Vec<_> = To.components().collect();

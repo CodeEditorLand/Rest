@@ -199,7 +199,6 @@ fn FirstExistingCandidateWins() {
 		Other => {
 			panic!(
 				"the second candidate exists and must be realised: {:?}",
-
 				Other
 			);
 		},
@@ -207,7 +206,6 @@ fn FirstExistingCandidateWins() {
 
 	assert_eq!(
 		std::fs::read_to_string(&Destination).expect("the provider is placed"),
-
 		"provider"
 	);
 }
@@ -215,16 +213,12 @@ fn FirstExistingCandidateWins() {
 /// A candidate whose source does not exist reports `Missing`.
 #[test]
 fn MissingSourcesAreMissing() {
-
 	let Root = Root("Missing");
 
 	let Outcome = Artifact::Fn(&[File(
 		&Root.join("absent.js"),
-
 		&Root.join("out/Module.js"),
-
 		false,
-
 		true,
 	)]);
 
@@ -235,7 +229,6 @@ fn MissingSourcesAreMissing() {
 /// alone.
 #[test]
 fn FreshDestinationIsUnchanged() {
-
 	let Root = Root("Fresh");
 
 	let Source = Root.join("source.js");
@@ -255,12 +248,10 @@ fn FreshDestinationIsUnchanged() {
 
 	assert_eq!(
 		Before,
-
 		std::fs::metadata(&Destination)
 			.expect("the destination exists")
 			.modified()
 			.expect("the destination has a time"),
-
 		"a fresh destination must not be rewritten"
 	);
 }
@@ -268,7 +259,6 @@ fn FreshDestinationIsUnchanged() {
 /// A source whose bytes changed is published over the destination.
 #[test]
 fn ChangedSizeIsPublished() {
-
 	let Root = Root("Changed");
 
 	let Source = Root.join("source.js");
@@ -285,7 +275,6 @@ fn ChangedSizeIsPublished() {
 
 	assert_eq!(
 		std::fs::read_to_string(&Destination).expect("the destination is read"),
-
 		"body and more"
 	);
 }
@@ -293,7 +282,6 @@ fn ChangedSizeIsPublished() {
 /// A recursive candidate copies nested files to the destination tree.
 #[test]
 fn RecursiveTreeIsCopied() {
-
 	let Root = Root("Tree");
 
 	let Source = Root.join("source");
@@ -312,14 +300,12 @@ fn RecursiveTreeIsCopied() {
 	assert_eq!(
 		std::fs::read_to_string(Destination.join("Top.js"))
 			.expect("top is copied"),
-
 		"top"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Destination.join("inner/Deep.js"))
 			.expect("deep is copied"),
-
 		"deep"
 	);
 }
@@ -328,7 +314,6 @@ fn RecursiveTreeIsCopied() {
 /// its bytes.
 #[test]
 fn ForceFalseIsAConflict() {
-
 	let Root = Root("Force");
 
 	let Source = Root.join("source.js");
@@ -347,7 +332,6 @@ fn ForceFalseIsAConflict() {
 
 	assert_eq!(
 		std::fs::read_to_string(&Destination).expect("the destination is read"),
-
 		"already here"
 	);
 }

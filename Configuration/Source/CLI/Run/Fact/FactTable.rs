@@ -24,7 +24,6 @@ use super::super::Record;
 /// commands, keybindings, state families, events, conditions, proxies,
 /// schemas).
 pub fn Product(Store:&str, Outcome:&crate::Fact::Scan::Outcome) {
-
 	let Path = std::path::Path::new(Store);
 
 	let Scanned = Outcome.Scanned;
@@ -33,117 +32,76 @@ pub fn Product(Store:&str, Outcome:&crate::Fact::Scan::Outcome) {
 
 	Record::Scoped(
 		"services",
-
 		Store::Service::Write_With(
 			Path,
-
 			&Outcome.Services,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:createDecorator",
-
 			"services",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped(
 		"consumers",
-
 		Store::Consumer::Write_With(
 			Path,
-
 			&Outcome.Consumers,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:createDecorator",
-
 			"consumers",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped(
 		"channels",
-
 		Store::Channel::Write_With(
 			Path,
-
 			&Outcome.Channels,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:registerChannel",
-
 			"channels",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped(
 		"commands",
-
 		Store::Command::Write_With(
 			Path,
-
 			&Outcome.Commands,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:registerCommand",
-
 			"commands",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped(
 		"keybindings",
-
 		Store::Keybinding::Write_With(
 			Path,
-
 			&Outcome.Keybindings,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:registerKeybinding",
-
 			"keybindings",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Plain(
 		"statefamilies",
-
 		Store::StateFamily::Write(Path, &Outcome.StateFamilies),
 	);
 
@@ -151,67 +109,43 @@ pub fn Product(Store:&str, Outcome:&crate::Fact::Scan::Outcome) {
 
 	Record::Scoped(
 		"conditions",
-
 		Store::Condition::Write_With(
 			Path,
-
 			&Outcome.Conditions,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:condition",
-
 			"conditions",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped(
 		"proxies",
-
 		Store::Proxy::Write_With(
 			Path,
-
 			&Outcome.Proxies,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:createProxyIdentifier",
-
 			"proxies",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped(
 		"schemas",
-
 		Store::Schema::Write_With(
 			Path,
-
 			&Outcome.Schemas,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:declaration",
-
 			"schemas",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
@@ -272,7 +206,6 @@ pub fn Product(Store:&str, Outcome:&crate::Fact::Scan::Outcome) {
 
 	Record::Plain(
 		"s2_invocations",
-
 		Store::S2::Invocation::Write(Path, &Invocations),
 	);
 
@@ -302,7 +235,6 @@ pub fn Product(Store:&str, Outcome:&crate::Fact::Scan::Outcome) {
 
 /// Write the five mined tables the `facts` verb owns.
 pub fn Mine(Store:&str, Outcome:&crate::Fact::Scan::Outcome) {
-
 	let Path = std::path::Path::new(Store);
 
 	let Scanned = Outcome.Scanned;
@@ -311,11 +243,8 @@ pub fn Mine(Store:&str, Outcome:&crate::Fact::Scan::Outcome) {
 
 	Record::Scoped(
 		"statefamilies",
-
 		Store::StateFamily::Write(Path, &Outcome.StateFamilies),
-
 		Scanned,
-
 		Skipped,
 	);
 
@@ -323,67 +252,43 @@ pub fn Mine(Store:&str, Outcome:&crate::Fact::Scan::Outcome) {
 
 	Record::Scoped(
 		"keybindings",
-
 		Store::Keybinding::Write_With(
 			Path,
-
 			&Outcome.Keybindings,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:registerKeybinding",
-
 			"keybindings",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped(
 		"extensionpoints",
-
 		Store::ExtensionPoint::Write_With(
 			Path,
-
 			&Outcome.ExtensionPoints,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:registerExtensionPoint",
-
 			"extensionpoints",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped(
 		"menus",
-
 		Store::Menu::Write_With(
 			Path,
-
 			&Outcome.Menus,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:appendMenuItem",
-
 			"menus",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 }

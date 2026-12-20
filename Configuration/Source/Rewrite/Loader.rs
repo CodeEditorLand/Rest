@@ -31,17 +31,12 @@
 //! checkable.
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{Argument, Expression, NewExpression};
-
 use oxc_ast_visit::{Visit, walk::walk_new_expression};
-
 use oxc_parser::Parser;
-
 use oxc_span::GetSpan;
 
 use super::{Outcome, Placement, Witness};
-
 use crate::Patch;
 
 /// The marker the rewritten module carries.
@@ -49,7 +44,6 @@ pub const Marker:&str = Store::Vocabulary::Marker::Loader;
 
 /// The loader base URL, for one placement.
 pub fn ReplacementFor(Placement:&Placement) -> String {
-
 	crate::Rewrite::Programs::Loader_Base_Url_For(Placement.Application)
 }
 
@@ -61,14 +55,12 @@ pub const Module:&str = "vs/code/electron-browser/workbench/workbench.js";
 
 /// Collects the span of the first matching `new URL` argument.
 struct Collector<'a> {
-
 	Text:&'a str,
 
 	Found:Option<(usize, usize)>,
 }
 
 impl<'a, 'ast> Visit<'ast> for Collector<'a> {
-
 	fn visit_new_expression(&mut self, Node:&NewExpression<'ast>) {
 		match self.Found {
 			Some(_) => {},
@@ -81,7 +73,6 @@ impl<'a, 'ast> Visit<'ast> for Collector<'a> {
 }
 
 impl<'a> Collector<'a> {
-
 	/// Record the span when the node is the loader's base URL.
 	fn Match(&mut self, Node:&NewExpression) {
 		match match &Node.callee {
@@ -129,7 +120,6 @@ impl<'a> Collector<'a> {
 /// Returns the parse diagnostics, a message when the construction span is
 /// outside the source, or the `Patch` refusal formatted with `Debug`.
 pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
-
 	match Text.contains(Marker) {
 		true => {
 			return Ok(Outcome::AlreadyPresent);
@@ -142,9 +132,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 
 	let Return = Parser::new(
 		&Allocator,
-
 		Text,
-
 		crate::Classify::SourceType::Fn(FilePath),
 	)
 	.parse();
@@ -172,7 +160,6 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 		None => {
 			return Err(vec![format!(
 				"{}: the construction span is outside the source",
-
 				FilePath
 			)]);
 		},
@@ -182,7 +169,6 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	// own text, and the statement's `;` is outside the node's span.
 	match Patch::Fn(
 		Text,
-
 		&[Patch::Edit { End, Expected, Replacement:Replacement(), Start }],
 	) {
 		Ok(Each) => Ok(Outcome::Rewritten(format!("{}\n{}", Marker, Each))),

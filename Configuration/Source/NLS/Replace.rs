@@ -21,7 +21,6 @@
 //! unknown key must stay exactly as written.
 
 use bbtree::unsync::BBTreeMap;
-
 use regex::Regex;
 
 /// Replace every known localization call with its translated value.
@@ -30,7 +29,6 @@ use regex::Regex;
 ///
 /// Panics if the built-in `localize` pattern fails to compile.
 pub fn Fn(Source:&str, Bundle:&BBTreeMap<String, String>) -> String {
-
 	let Pattern = Regex::new(
 		r#"(?:nls\.)?localize2?\s*\(\s*['"]([^'"]+)['"](?:\s*,\s*['"][^'"]*['"])*\s*\)"#,
 	)
@@ -49,7 +47,6 @@ pub fn Fn(Source:&str, Bundle:&BBTreeMap<String, String>) -> String {
 
 /// Escape a value for a single-quoted JavaScript string literal.
 fn Escape(Value:&str) -> String {
-
 	let mut Out = Hosted::Text::Builder::New();
 
 	for Each in Value.chars() {

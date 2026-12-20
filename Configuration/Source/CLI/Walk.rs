@@ -24,7 +24,6 @@ use crate::CLI::Options;
 /// Every path below the root whose displayed path carries no excluded
 /// fragment, split into its components.
 pub fn Fn(Options:&Options::Struct) -> Vec<Vec<String>> {
-
 	WalkDir::new(&Options.Root)
 		.follow_links(true)
 		.into_iter()
@@ -35,7 +34,6 @@ pub fn Fn(Options:&Options::Struct) -> Vec<Vec<String>> {
 				.Exclude
 				.iter()
 				.any(|Exclude| !Exclude.is_empty() && Path.contains(Exclude))
-
 			{
 				true => None,
 

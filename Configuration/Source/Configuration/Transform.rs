@@ -28,7 +28,6 @@ use crate::Configuration::Compiler;
 /// The transformer options.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Target ECMAScript version.
 	pub Target:String,
 
@@ -61,7 +60,6 @@ pub struct Struct {
 }
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			EmitDecoratorsMetadata:false,
@@ -82,7 +80,6 @@ impl Default for Struct {
 }
 
 impl Struct {
-
 	/// Derive the transformer options from the compiler options.
 	pub fn Fn(Config:&Compiler::Struct) -> Self {
 		Self {

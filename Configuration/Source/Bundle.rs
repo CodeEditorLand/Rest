@@ -30,6 +30,5 @@ use crate::Configuration;
 pub fn Fn(
 	Config:Configuration::Bundle::Struct,
 ) -> anyhow::Result<Outcome::Struct> {
-
 	Builder::Struct::Fn(Config).Build()
 }

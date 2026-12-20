@@ -38,7 +38,6 @@ use crate::{
 
 /// Builds bundles from the configured entries.
 pub struct Struct {
-
 	/// The bundler options.
 	Config:Configuration::Bundle::Struct,
 
@@ -50,7 +49,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Create a builder with the given options.
 	pub fn Fn(Config:Configuration::Bundle::Struct) -> Self {
 		Self { Config, ModuleGraph:HashMap::new(), Processed:Vec::new() }
@@ -232,15 +230,10 @@ impl Struct {
 
 		let Generated = Compiler::Parse::Compile(
 			&Text,
-
 			&Source.to_string_lossy(),
-
 			&Parser,
-
 			&Options,
-
 			&Destination,
-
 			&Generator,
 		)?;
 

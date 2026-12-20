@@ -42,26 +42,18 @@ pub fn Emit(
 
 	Revision:&str,
 ) -> Result<Vec<PathBuf>, String> {
-
 	let mut Out = Vec::new();
 
 	// One row per projection: the title the requirement names, the file it is
 	// written to, and its rendered text. Adding a projection is one row.
 	let Rendered:Vec<(&str, &str, String)> = vec![
 		("Services", "Services.md", Plan::Services(Store, Revision)?),
-
 		("Channels", "Channels.md", Plan::Channels(Store, Revision)?),
-
 		("Schemas", "Schemas.md", Plan::Schemas(Store, Revision)?),
-
 		("Proxies", "Proxies.md", Plan::Proxies(Store, Revision)?),
-
 		("Conditions", "Conditions.md", Plan::Conditions(Store, Revision)?),
-
 		("Commands", "Commands.md", Plan::Commands(Store, Revision)?),
-
 		("Extensions", "Extensions.md", Plan::Extensions(Store, Revision)?),
-
 		("Workarounds", "Workarounds.md", Plan::Workarounds(Store, Revision)?),
 	];
 
@@ -76,13 +68,10 @@ pub fn Emit(
 		.map(|(Title, File, Text)| {
 			Store::Model::Check(
 				"Rest",
-
 				*Title,
 				*File,
 				ElementDir,
-
 				Revision,
-
 				Text.as_str(),
 			)
 		})
@@ -90,11 +79,8 @@ pub fn Emit(
 
 	Store::Requirement::Write_With(
 		Store,
-
 		&Requirement,
-
 		"rest:model",
-
 		"requirements",
 	)?;
 
@@ -103,9 +89,7 @@ pub fn Emit(
 
 	Out.push(Projective::File::Write(
 		ElementDir,
-
 		"Requirement.md",
-
 		&Requirement_Text,
 	)?);
 
@@ -113,7 +97,6 @@ pub fn Emit(
 	// output.
 	let Output = format!(
 		"{};Requirement.md={}",
-
 		Rendered
 			.iter()
 			.map(|(_, File, Text)| {
@@ -121,7 +104,6 @@ pub fn Emit(
 			})
 			.collect::<Vec<_>>()
 			.join(";"),
-
 		Projective::File::Digest_Of(&Requirement_Text),
 	);
 
@@ -129,19 +111,14 @@ pub fn Emit(
 
 	Store::Receipt::Write_With(
 		Store,
-
 		&[Run.clone()],
-
 		"rest:model",
-
 		"receipts",
 	)?;
 
 	Out.push(Projective::File::Write(
 		ElementDir,
-
 		"Receipts.md",
-
 		&Store::Model::Receipts("Rest", Revision, &[Run]),
 	)?);
 

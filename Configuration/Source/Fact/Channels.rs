@@ -29,7 +29,6 @@
 /// `let` initializer in the same file, whitespace-normalised and capped at
 /// 160 chars.
 fn Initializer(Text:&str, Name:&str) -> Option<String> {
-
 	if Name.is_empty() {
 		return None;
 	}
@@ -37,7 +36,6 @@ fn Initializer(Text:&str, Name:&str) -> Option<String> {
 	if !Name
 		.chars()
 		.all(|Each| Each.is_ascii_alphanumeric() || Each == '_' || Each == '$')
-
 	{
 		return None;
 	}
@@ -96,7 +94,6 @@ pub fn From<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Channel::Type> {
-
 	From_With(Text, Program, &bbtree::unsync::BBTreeMap::new())
 }
 
@@ -110,14 +107,10 @@ pub fn From_With<'a>(
 
 	Enums:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Vec<Store::Channel::Type> {
-
 	crate::Fact::Match::From_With(
 		Text,
-
 		Program,
-
 		&crate::Fact::Kinds::Defaults(),
-
 		Enums,
 	)
 	.into_iter()
@@ -125,9 +118,7 @@ pub fn From_With<'a>(
 	.map(|Hit| {
 		let Target = R!(Take_Some_Or(
 			Initializer(Text, &Hit.Target),
-
 			Resolved,
-
 			Hit.Target
 		));
 

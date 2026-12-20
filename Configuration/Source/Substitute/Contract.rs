@@ -27,7 +27,6 @@ use super::Type;
 
 /// `ElectronIPCMainProcessService` replaced by the Tauri-backed provider.
 pub fn ElectronIPCMainProcessService() -> Type::Substitution {
-
 	Type::Substitution {
 		Exports:vec![Type::ExportBinding {
 			Original:"ElectronIPCMainProcessService".to_string(),
@@ -54,7 +53,6 @@ pub fn ElectronIPCMainProcessService() -> Type::Substitution {
 
 /// `SharedProcessService` replaced by the Tauri-backed shim.
 pub fn SharedProcessService() -> Type::Substitution {
-
 	Type::Substitution {
 		Exports:vec![Type::ExportBinding {
 			Original:"SharedProcessService".to_string(),
@@ -82,7 +80,6 @@ pub fn SharedProcessService() -> Type::Substitution {
 
 /// `TelemetryService` replaced by the no-op stub.
 pub fn TelemetryService() -> Type::Substitution {
-
 	Type::Substitution {
 		Exports:vec![
 			Type::ExportBinding {
@@ -90,7 +87,6 @@ pub fn TelemetryService() -> Type::Substitution {
 
 				Replacement:"TelemetryService".to_string(),
 			},
-
 			Type::ExportBinding {
 				Original:"TelemetryService_default".to_string(),
 
@@ -117,7 +113,6 @@ pub fn TelemetryService() -> Type::Substitution {
 
 /// `UpdateService` replaced by the never-update stub.
 pub fn UpdateService() -> Type::Substitution {
-
 	Type::Substitution {
 		Exports:UpdateBindings(),
 
@@ -139,7 +134,6 @@ pub fn UpdateService() -> Type::Substitution {
 /// `AbstractUpdateService`, the base class the update service extends,
 /// replaced by the same stub.
 pub fn AbstractUpdateService() -> Type::Substitution {
-
 	Type::Substitution {
 		Exports:UpdateBindings(),
 
@@ -162,7 +156,6 @@ pub fn AbstractUpdateService() -> Type::Substitution {
 /// `ExtensionGalleryService` replaced by the no-op stub; Land does not talk to
 /// the marketplace.
 pub fn ExtensionGalleryService() -> Type::Substitution {
-
 	Type::Substitution {
 		Exports:vec![
 			Type::ExportBinding {
@@ -170,13 +163,11 @@ pub fn ExtensionGalleryService() -> Type::Substitution {
 
 				Replacement:"ExtensionGalleryService".to_string(),
 			},
-
 			Type::ExportBinding {
 				Original:"AbstractExtensionGalleryService".to_string(),
 
 				Replacement:"AbstractExtensionGalleryService".to_string(),
 			},
-
 			Type::ExportBinding {
 				Original:"ExtensionGalleryService_default".to_string(),
 
@@ -205,7 +196,6 @@ pub fn ExtensionGalleryService() -> Type::Substitution {
 /// The electron-browser `RemoteSearchService`, replaced by the
 /// Mountain-backed provider.
 pub fn SearchService() -> Type::Substitution {
-
 	Type::Substitution {
 		Exports:SearchBindings(),
 
@@ -229,7 +219,6 @@ pub fn SearchService() -> Type::Substitution {
 
 /// The browser `RemoteSearchService`, replaced by the same provider.
 pub fn BrowserSearchService() -> Type::Substitution {
-
 	Type::Substitution {
 		Exports:SearchBindings(),
 
@@ -252,20 +241,17 @@ pub fn BrowserSearchService() -> Type::Substitution {
 
 /// The names the update stub forwards, shared by both update contracts.
 fn UpdateBindings() -> Vec<Type::ExportBinding> {
-
 	vec![
 		Type::ExportBinding {
 			Original:"UpdateService".to_string(),
 
 			Replacement:"UpdateService".to_string(),
 		},
-
 		Type::ExportBinding {
 			Original:"AbstractUpdateService".to_string(),
 
 			Replacement:"AbstractUpdateService".to_string(),
 		},
-
 		Type::ExportBinding {
 			Original:"UpdateService_default".to_string(),
 
@@ -276,14 +262,12 @@ fn UpdateBindings() -> Vec<Type::ExportBinding> {
 
 /// The names the search provider forwards, shared by both variants.
 fn SearchBindings() -> Vec<Type::ExportBinding> {
-
 	vec![
 		Type::ExportBinding {
 			Original:"RemoteSearchService".to_string(),
 
 			Replacement:"RemoteSearchService".to_string(),
 		},
-
 		Type::ExportBinding {
 			Original:"LocalFileSearchWorkerClient".to_string(),
 
@@ -295,7 +279,6 @@ fn SearchBindings() -> Vec<Type::ExportBinding> {
 /// The electron-browser extension scanner, replaced by the common
 /// Mountain-backed provider.
 pub fn ExtensionScannerService() -> Type::Substitution {
-
 	Type::Substitution {
 		Exports:ScannerBindings(),
 
@@ -319,7 +302,6 @@ pub fn ExtensionScannerService() -> Type::Substitution {
 
 /// The browser extension scanner, replaced by the same provider.
 pub fn BrowserExtensionScannerService() -> Type::Substitution {
-
 	Type::Substitution {
 		Exports:ScannerBindings(),
 
@@ -343,14 +325,12 @@ pub fn BrowserExtensionScannerService() -> Type::Substitution {
 
 /// The names the scanner provider forwards, shared by both variants.
 fn ScannerBindings() -> Vec<Type::ExportBinding> {
-
 	vec![
 		Type::ExportBinding {
 			Original:"ExtensionsScannerService".to_string(),
 
 			Replacement:"ExtensionsScannerService".to_string(),
 		},
-
 		Type::ExportBinding {
 			Original:"IExtensionsScannerService".to_string(),
 
@@ -361,26 +341,16 @@ fn ScannerBindings() -> Vec<Type::ExportBinding> {
 
 /// Every contract in this module, in the order they are listed.
 pub fn Registry() -> Vec<Type::Substitution> {
-
 	vec![
 		ElectronIPCMainProcessService(),
-
 		SharedProcessService(),
-
 		TelemetryService(),
-
 		UpdateService(),
-
 		AbstractUpdateService(),
-
 		ExtensionGalleryService(),
-
 		SearchService(),
-
 		BrowserSearchService(),
-
 		ExtensionScannerService(),
-
 		BrowserExtensionScannerService(),
 	]
 }
@@ -393,13 +363,11 @@ pub fn Registry() -> Vec<Type::Substitution> {
 /// evidence about the current upstream revision, and retargeting it by basename
 /// would be a guess.
 pub fn Witness(EditorRoot:&std::path::Path) -> Vec<(String, bool)> {
-
 	let mut Verdict:Vec<(String, bool)> = Vec::new();
 
 	for Each in Registry() {
 		let TypeScript = EditorRoot.join("src").join("vs").join(format!(
 			"{}.ts",
-
 			Each.OriginalModule
 				.trim_start_matches("vs/")
 				.trim_end_matches(".js")
@@ -409,7 +377,6 @@ pub fn Witness(EditorRoot:&std::path::Path) -> Vec<(String, bool)> {
 
 		Verdict.push((
 			Each.Identity.clone(),
-
 			TypeScript.exists() || JavaScript.exists(),
 		));
 	}
@@ -423,6 +390,5 @@ pub fn Witness(EditorRoot:&std::path::Path) -> Vec<(String, bool)> {
 /// contexts (desktop and browser search) returns both, and a caller chooses
 /// between them by surface rather than by filename.
 pub fn ForService(Token:&str) -> Vec<Type::Substitution> {
-
 	Registry().into_iter().filter(|Each| Each.Service == Token).collect()
 }

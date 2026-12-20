@@ -24,11 +24,9 @@
 //! in one scope removes any lifetime extension.
 
 use oxc_allocator::Allocator;
-
 use oxc_parser::{Parser, ParserReturn};
 
 use super::Generate;
-
 use crate::Configuration;
 
 /// Parse, transform and generate one source text.
@@ -50,7 +48,6 @@ pub fn Compile(
 
 	Generator:&Configuration::Generate::Struct,
 ) -> Result<Generate::Struct, anyhow::Error> {
-
 	let Allocator = Allocator::default();
 
 	let Base = crate::Classify::SourceType::Fn(FilePath);

@@ -23,7 +23,6 @@ use crate::Configuration::Compiler;
 /// The parser options.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Target ECMAScript version.
 	pub Target:String,
 
@@ -38,7 +37,6 @@ pub struct Struct {
 }
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			Decorators:true,
@@ -53,7 +51,6 @@ impl Default for Struct {
 }
 
 impl Struct {
-
 	/// Derive the parser options from the compiler options.
 	pub fn Fn(Config:&Compiler::Struct) -> Self {
 		Self {

@@ -30,7 +30,6 @@ pub(crate) fn Fn(
 
 	UseDefineForClassFields:bool,
 ) -> Configuration::Compiler::Struct {
-
 	// One authority: start from the default and override only what a flag
 	// decides. Building the whole struct here meant a change to
 	// `Configuration::Compiler::Struct::default` reached nothing a real

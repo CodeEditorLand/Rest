@@ -33,7 +33,6 @@
 /// One validated range edit.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Edit {
-
 	/// The first byte of the span.
 	pub Start:usize,
 
@@ -50,7 +49,6 @@ pub struct Edit {
 /// Why a set of edits could not be applied.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Refusal {
-
 	/// A span is reversed or outside the source.
 	Range,
 
@@ -77,7 +75,6 @@ pub enum Refusal {
 /// Returns `Refusal` when a span is out of range, split, overlapping,
 /// ambiguous, drifted from `Expected`, or the realised length overflows.
 pub fn Fn(Source:&str, Edits:&[Edit]) -> Result<String, Refusal> {
-
 	let mut Sorted:Vec<&Edit> = Edits.iter().collect();
 
 	Sorted.sort_by_key(|Each| (Each.Start, Each.End));
@@ -104,7 +101,6 @@ pub fn Fn(Source:&str, Edits:&[Edit]) -> Result<String, Refusal> {
 		Length = match Length
 			.checked_sub(Original)
 			.and_then(|Remaining| Remaining.checked_add(Each.Replacement.len()))
-
 		{
 			Some(Each) => Each,
 
@@ -130,9 +126,7 @@ pub fn Fn(Source:&str, Edits:&[Edit]) -> Result<String, Refusal> {
 		}
 
 		match Source.is_char_boundary(Each.Start)
-
 			&& Source.is_char_boundary(Each.End)
-
 		{
 			true => {},
 
@@ -152,9 +146,7 @@ pub fn Fn(Source:&str, Edits:&[Edit]) -> Result<String, Refusal> {
 		match Previous {
 			Some(Before) => {
 				match (Before.End == Each.Start)
-
 					&& (Before.Start == Before.End || Each.Start == Each.End)
-
 				{
 					true => {
 						return Err(Refusal::AmbiguousInsertion);

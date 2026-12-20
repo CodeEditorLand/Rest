@@ -20,7 +20,6 @@ use crate::Worker::Kind;
 
 /// Generate the bootstrap for one worker.
 pub fn Fn(Kind:&Kind::Enum, Entry:&str, Scripts:&[String]) -> String {
-
 	match Kind {
 		Kind::Enum::Module => {
 			crate::Rewrite::Programs::Worker_Module_Bootstrap(Entry, Scripts)
@@ -34,6 +33,5 @@ pub fn Fn(Kind:&Kind::Enum, Entry:&str, Scripts:&[String]) -> String {
 
 /// The shared-worker handshake, over the classic wrapper.
 pub fn Shared(Entry:&str) -> String {
-
 	crate::Rewrite::Programs::Worker_Shared_Bootstrap(Entry)
 }

@@ -19,7 +19,6 @@
 //! - It follows symlinks and matches `Pattern` by suffix, not as a glob.
 
 use rayon::prelude::*;
-
 use walkdir::WalkDir;
 
 /// Collect the files the compile will process: `(path, root)` pairs in root
@@ -31,7 +30,6 @@ pub fn Fn(
 
 	Pattern:&str,
 ) -> Vec<(String, String)> {
-
 	// Every configured root is its own walk, so the roots are walked on
 	// rayon's pool and their file lists are merged in root order. The merge
 	// keeps the global de-duplication and the order a sequential walk
@@ -61,11 +59,8 @@ pub fn Fn(
 				}
 
 				if !Path.is_file()
-
 					|| !Text.ends_with(Pattern)
-
 					|| Text.ends_with(".d.ts")
-
 				{
 					continue;
 				}

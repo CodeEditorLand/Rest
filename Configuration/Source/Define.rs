@@ -38,7 +38,6 @@
 //! and the compiler holds no values of its own.
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	BinaryExpression,
 	ConditionalExpression,
@@ -50,15 +49,10 @@ use oxc_ast::ast::{
 	Statement,
 	UnaryExpression,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_parser::Parser;
-
 use oxc_semantic::{Scoping, SemanticBuilder};
-
 use oxc_span::GetSpan;
-
 use oxc_syntax::{
 	operator::{BinaryOperator, LogicalOperator, UnaryOperator},
 	symbol::SymbolId,
@@ -69,7 +63,6 @@ use crate::Patch;
 /// One fold rule: an export of one module becomes a literal at every read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Rule {
-
 	/// The module specifier the import names (`./platform.js` or its tail).
 	pub Source:String,
 
@@ -108,7 +101,6 @@ pub fn Fn(
 
 	Rules:&[Rule],
 ) -> Result<Option<String>, Vec<String>> {
-
 	if Rules.is_empty() {
 		return Ok(None);
 	}
@@ -124,7 +116,6 @@ pub fn Fn(
 
 /// Whether a module specifier names a rule's source.
 fn Matches(Source:&str, Rule:&str) -> bool {
-
 	if Rule.is_empty() {
 		return false;
 	}
@@ -136,7 +127,6 @@ fn Matches(Source:&str, Rule:&str) -> bool {
 
 /// The imported name of a module-export name.
 fn Imported(It:&ModuleExportName) -> String {
-
 	match It {
 		ModuleExportName::IdentifierName(Each) => {
 			Each.name.as_str().to_string()
@@ -160,7 +150,6 @@ fn Substitute(
 
 	Rules:&[Rule],
 ) -> Result<Option<String>, Vec<String>> {
-
 	// A module that mentions none of the rule sources cannot import one of
 	// them; skip the parse for the common case. Receiver and global rules do
 	// not name a module, so their presence keeps the parse.
@@ -168,7 +157,6 @@ fn Substitute(
 	if !Rules
 		.iter()
 		.any(|Rule| !Rule.Object.is_empty() || !Rule.Global.is_empty())
-
 		&& !Rules.iter().any(|Rule| {
 			let Tail = Rule.Source.trim_start_matches("./");
 
@@ -266,7 +254,6 @@ fn Substitute(
 
 							continue;
 						})),
-
 						Rule.Literal.clone(),
 					));
 				},
@@ -296,9 +283,7 @@ fn Substitute(
 							for Rule in Chosen {
 								Members.push((
 									Symbol,
-
 									Rule.Member.clone(),
-
 									Rule.Literal.clone(),
 								));
 							}
@@ -319,11 +304,8 @@ fn Substitute(
 
 				Edits.push(Edit(
 					Text,
-
 					Start,
-
 					Import.span.end as usize,
-
 					String::new(),
 				));
 			},
@@ -347,13 +329,9 @@ fn Substitute(
 		.collect();
 
 	match Symbols.is_empty()
-
 		&& Members.is_empty()
-
 		&& Receivers.is_empty()
-
 		&& Globals.is_empty()
-
 	{
 		true => {
 			return Ok(None);
@@ -411,7 +389,6 @@ fn Substitute(
 /// One validated edit over a span of `Text`: the expected bytes are read from
 /// the text, so a drifted span is refused by `Patch::Fn` rather than applied.
 fn Edit(Text:&str, Start:usize, End:usize, Replacement:String) -> Patch::Edit {
-
 	Patch::Edit {
 		End,
 
@@ -425,7 +402,6 @@ fn Edit(Text:&str, Start:usize, End:usize, Replacement:String) -> Patch::Edit {
 
 /// The visitor that replaces references resolving to a rule-bound symbol.
 struct Replacer<'s> {
-
 	Symbols:&'s [(SymbolId, String)],
 
 	Members:&'s [(SymbolId, String, String)],
@@ -446,7 +422,6 @@ struct Replacer<'s> {
 }
 
 impl<'a> Visit<'a> for Replacer<'_> {
-
 	fn visit_object_property(&mut self, It:&oxc_ast::ast::ObjectProperty<'a>) {
 		match It.shorthand {
 			true => {
@@ -480,11 +455,8 @@ impl<'a> Visit<'a> for Replacer<'_> {
 
 							self.Edits.push(Edit(
 								self.Text,
-
 								Start,
-
 								End,
-
 								format!("{Key}: {Literal}"),
 							));
 
@@ -501,7 +473,6 @@ impl<'a> Visit<'a> for Replacer<'_> {
 					.Symbols
 					.iter()
 					.find(|(Symbol, _)| *Symbol == Resolved)
-
 				{
 					Some((_, Each)) => Each.clone(),
 
@@ -519,11 +490,8 @@ impl<'a> Visit<'a> for Replacer<'_> {
 
 				self.Edits.push(Edit(
 					self.Text,
-
 					Start,
-
 					It.span.end as usize,
-
 					format!("{Key}: {Literal}"),
 				));
 			},
@@ -557,7 +525,6 @@ impl<'a> Visit<'a> for Replacer<'_> {
 		match Resolved {
 			Some(Resolved) => {
 				match self.Symbols.iter().any(|(Symbol, _)| *Symbol == Resolved)
-
 				{
 					true => {
 						self.Unhandled = true;
@@ -585,7 +552,6 @@ impl<'a> Visit<'a> for Replacer<'_> {
 		match Resolved {
 			Some(Resolved) => {
 				match self.Symbols.iter().any(|(Symbol, _)| *Symbol == Resolved)
-
 				{
 					true => {
 						self.Unhandled = true;
@@ -622,11 +588,8 @@ impl<'a> Visit<'a> for Replacer<'_> {
 
 				self.Edits.push(Edit(
 					self.Text,
-
 					Start,
-
 					It.span.end as usize,
-
 					Literal.clone(),
 				));
 
@@ -663,7 +626,6 @@ impl<'a> Visit<'a> for Replacer<'_> {
 			.Members
 			.iter()
 			.find(|(Symbol, Field, _)| *Symbol == Resolved && Field == Member)
-
 		{
 			Some((_, _, Each)) => Each.clone(),
 
@@ -702,7 +664,6 @@ impl<'a> Visit<'a> for Replacer<'_> {
 					.Globals
 					.iter()
 					.find(|(Name, _)| Name.as_str() == It.name.as_str())
-
 				{
 					let Start = It.span.start as usize;
 
@@ -710,11 +671,8 @@ impl<'a> Visit<'a> for Replacer<'_> {
 
 					self.Edits.push(Edit(
 						self.Text,
-
 						Start,
-
 						End,
-
 						Literal.clone(),
 					));
 
@@ -731,7 +689,6 @@ impl<'a> Visit<'a> for Replacer<'_> {
 			.Symbols
 			.iter()
 			.find(|(Symbol, _)| *Symbol == Resolved)
-
 		{
 			Some((_, Each)) => Each.clone(),
 
@@ -758,7 +715,6 @@ impl<'a> Visit<'a> for Replacer<'_> {
 
 /// Fold constant-tested branches and constant expressions to a fixed point.
 fn Fold(Text:&str, Path:&str) -> Result<Option<String>, Vec<String>> {
-
 	let mut Current = Text.to_string();
 
 	let mut Changed = false;
@@ -786,7 +742,6 @@ fn Fold(Text:&str, Path:&str) -> Result<Option<String>, Vec<String>> {
 
 /// One fold pass over one text.
 fn Fold_Once(Text:&str, Path:&str) -> Result<Option<String>, Vec<String>> {
-
 	let Allocator = Allocator::default();
 
 	let Return =
@@ -825,7 +780,6 @@ fn Fold_Once(Text:&str, Path:&str) -> Result<Option<String>, Vec<String>> {
 /// A constant value the folder can reason about.
 #[derive(Clone, Debug, PartialEq)]
 enum Const {
-
 	Bool(bool),
 
 	Number(f64),
@@ -838,7 +792,6 @@ enum Const {
 }
 
 impl Const {
-
 	/// JavaScript truthiness of the value.
 	fn Truthy(&self) -> bool {
 		match self {
@@ -893,7 +846,6 @@ impl Const {
 
 /// Evaluate an expression to a constant, when every operand is one.
 fn Constant(Expr:&Expression<'_>) -> Option<Const> {
-
 	match Expr {
 		Expression::BooleanLiteral(Each) => Some(Const::Bool(Each.value)),
 
@@ -908,7 +860,6 @@ fn Constant(Expr:&Expression<'_>) -> Option<Const> {
 		Expression::Identifier(Each) => {
 			match Each.name.as_str() == "undefined"
 				&& Each.reference_id.get().is_some()
-
 			{
 				true => Some(Const::Undefined),
 
@@ -1032,14 +983,12 @@ fn Constant(Expr:&Expression<'_>) -> Option<Const> {
 /// The visitor that replaces a constant-tested branch or constant expression
 /// by its value.
 struct Folder<'s> {
-
 	Text:&'s str,
 
 	Edits:Vec<Patch::Edit>,
 }
 
 impl<'a> Visit<'a> for Folder<'_> {
-
 	fn visit_if_statement(&mut self, It:&IfStatement<'a>) {
 		if let Some(Value) = Constant(&It.test) {
 			let Replacement = match match Value.Truthy() {
@@ -1064,11 +1013,8 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 			self.Edits.push(Edit(
 				self.Text,
-
 				Start,
-
 				It.span.end as usize,
-
 				Replacement,
 			));
 
@@ -1095,11 +1041,8 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 			self.Edits.push(Edit(
 				self.Text,
-
 				Start,
-
 				It.span.end as usize,
-
 				Replacement,
 			));
 
@@ -1148,11 +1091,8 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 				self.Edits.push(Edit(
 					self.Text,
-
 					Start,
-
 					It.span.end as usize,
-
 					Replacement,
 				));
 
@@ -1170,11 +1110,8 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 				self.Edits.push(Edit(
 					self.Text,
-
 					Start,
-
 					It.span.end as usize,
-
 					Const::Bool(!Value.Truthy()).Text(),
 				));
 
@@ -1188,7 +1125,6 @@ impl<'a> Visit<'a> for Folder<'_> {
 	fn visit_binary_expression(&mut self, It:&BinaryExpression<'a>) {
 		if let (Some(Left), Some(Right)) =
 			(Constant(&It.left), Constant(&It.right))
-
 		{
 			let Folded = match It.operator {
 				BinaryOperator::StrictEquality | BinaryOperator::Equality => {
@@ -1230,11 +1166,8 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 				self.Edits.push(Edit(
 					self.Text,
-
 					Start,
-
 					It.span.end as usize,
-
 					Value.Text(),
 				));
 
@@ -1248,7 +1181,6 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 /// The variant the build is for: `ProductFlavor` when set, else `None`.
 pub fn Variant() -> Option<String> {
-
 	std::env::var("ProductFlavor").ok().filter(|Each| !Each.is_empty())
 }
 
@@ -1274,7 +1206,6 @@ pub fn Rules(
 
 	Variant:Option<&str>,
 ) -> Result<Vec<Rule>, String> {
-
 	if !Store.is_file() {
 		return Ok(Vec::new());
 	}
@@ -1389,7 +1320,6 @@ pub fn Rules(
 		(&A.Source, &A.Export, &A.Member, &A.Object, &A.Global, &A.Literal).cmp(
 			&(
 				&B.Source, &B.Export, &B.Member, &B.Object, &B.Global,
-
 				&B.Literal,
 			),
 		)

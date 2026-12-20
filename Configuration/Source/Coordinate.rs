@@ -40,7 +40,6 @@ pub struct Utf16Offset(pub u32);
 /// Returns `None` when the position is past the end of the text or falls
 /// between the two units of a surrogate pair.
 pub fn Utf16ToByte(Text:&str, At:Utf16Offset) -> Option<SourceByteOffset> {
-
 	let mut Units:u32 = 0;
 
 	for (Byte, Character) in Text.char_indices() {
@@ -76,7 +75,6 @@ pub fn Utf16ToByte(Text:&str, At:Utf16Offset) -> Option<SourceByteOffset> {
 /// Returns `None` when the position is past the end of the text or is not a
 /// character boundary.
 pub fn ByteToUtf16(Text:&str, At:SourceByteOffset) -> Option<Utf16Offset> {
-
 	let Index = At.0 as usize;
 
 	match Text.is_char_boundary(Index) {

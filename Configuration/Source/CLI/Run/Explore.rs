@@ -13,7 +13,6 @@
 
 /// Run `explore`: the generative exploration of the pinned source.
 pub fn Fn() -> anyhow::Result<()> {
-
 	let Flavor = crate::Server::Product();
 
 	crate::Reach::Explore::Fn(&crate::Layout::Default::Fn(), Flavor.Entries())

@@ -30,13 +30,11 @@ use crate::{Bundle::Outcome, Configuration};
 
 /// A wrapper around the esbuild command line.
 pub struct Struct {
-
 	/// The esbuild binary, when one was named explicitly.
 	Path:Option<String>,
 }
 
 impl Struct {
-
 	/// A wrapper with no explicit binary.
 	pub fn Fn() -> Self { Self { Path:None } }
 
@@ -140,7 +138,6 @@ impl Struct {
 			false => {
 				return Err(anyhow::anyhow!(
 					"esbuild failed: {}",
-
 					String::from_utf8_lossy(&Output.stderr)
 				));
 			},
@@ -197,11 +194,8 @@ impl Struct {
 
 		let Candidates = [
 			"./node_modules/.bin/esbuild",
-
 			"./node_modules/esbuild/bin/esbuild",
-
 			"../node_modules/.bin/esbuild",
-
 			"../../node_modules/.bin/esbuild",
 		];
 

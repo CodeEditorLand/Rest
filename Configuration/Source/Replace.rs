@@ -27,7 +27,6 @@
 /// One literal rewrite.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Rule {
-
 	/// The exact text to find.
 	pub Find:String,
 
@@ -38,7 +37,6 @@ pub struct Rule {
 /// What one replacement pass did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {
-
 	/// The text changed; these literals were absent and were not applied.
 	Changed {
 		/// The new text.
@@ -57,7 +55,6 @@ pub enum Outcome {
 
 /// Apply the rules once, or report the literals that were absent.
 pub fn Fn(Text:&str, Rules:&[Rule], Marker:Option<&str>) -> Outcome {
-
 	match Marker {
 		Some(Each) => {
 			match Text.contains(Each) {
@@ -117,7 +114,6 @@ pub fn Fn(Text:&str, Rules:&[Rule], Marker:Option<&str>) -> Outcome {
 /// difference between two layouts, applied to four names.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PackageRoot {
-
 	/// The layout the source was written for.
 	pub Original:&'static str,
 
@@ -128,23 +124,18 @@ pub struct PackageRoot {
 /// The package names that hang off the root.
 pub const Packages:&[&str] = &[
 	"extensions",
-
 	"node_modules",
-
 	"node_modules.asar",
-
 	"node_modules.asar.unpacked",
 ];
 
 /// The witness layout: upstream against the current deployment.
 pub fn Witness() -> PackageRoot {
-
 	PackageRoot { Original:"vs/../../", Selected:"vs/../" }
 }
 
 /// The rules implied by one difference of layout.
 pub fn Rules(Root:&PackageRoot) -> Vec<Rule> {
-
 	let mut Each:Vec<Rule> = Vec::new();
 
 	for Package in Packages {

@@ -23,9 +23,7 @@
 //! call; as rows it joins to the schema and provider state.
 
 use oxc_ast::ast::{Expression, StaticMemberExpression};
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::GetSpan;
 
 /// Collect the `vscode.<namespace>.<member>` reads from one parsed program.
@@ -36,7 +34,6 @@ pub fn From(
 
 	Relative:&str,
 ) -> Vec<Store::Surface::Type> {
-
 	let mut Collector = Collector { Out:Vec::new(), Relative, Text };
 
 	Collector.visit_program(Program);
@@ -46,7 +43,6 @@ pub fn From(
 
 /// Collects `vscode.<namespace>.<member>` reads as surface rows.
 struct Collector<'a> {
-
 	/// The full source text.
 	Text:&'a str,
 
@@ -58,7 +54,6 @@ struct Collector<'a> {
 }
 
 impl<'a> Visit<'a> for Collector<'a> {
-
 	/// Record a `vscode.<namespace>.<member>` read as a surface row.
 	fn visit_static_member_expression(
 		&mut self,
@@ -70,9 +65,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 				if Root.name.as_str() == "vscode" {
 					let Key = format!(
 						"{}.{}",
-
 						Namespace.property.name.as_str(),
-
 						It.property.name.as_str()
 					);
 
@@ -82,7 +75,6 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 					let Line = crate::Fact::Match::Extract::Line_Of(
 						self.Text,
-
 						It.span().start,
 					);
 

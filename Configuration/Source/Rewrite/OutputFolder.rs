@@ -26,7 +26,6 @@ pub const Marker:&str = Store::Vocabulary::Marker::Output_Folder_Catch;
 
 /// Swallow the one rejection the output folder creation can raise.
 pub fn Fn(Text:&str) -> Outcome {
-
 	let Anchor = crate::Rewrite::Programs::OutputFolder_Shape();
 
 	let Payload = crate::Rewrite::Programs::OutputFolder_Catch_Handler();
@@ -39,9 +38,7 @@ pub fn Fn(Text:&str) -> Outcome {
 		// An ambiguous anchor is refused at the dispatcher: `Absent` is the
 		// conservative answer here, and `Realize` turns it into a refusal.
 		crate::Insert::Outcome::Absent(_)
-
 		| crate::Insert::Outcome::Ambiguous(_)
-
 		| crate::Insert::Outcome::Stale(_) => Outcome::Absent,
 	}
 }

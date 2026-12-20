@@ -121,7 +121,6 @@ fn PartiallyAbsentRuleIsReported() {
 			Rule("'vs/../../extensions'", "'vs/../extensions'"),
 			Rule("'vs/../../node_modules'", "'vs/../node_modules'"),
 		],
-
 		None,
 	) {
 		Replace::Outcome::Changed { Text, Absent } => {
@@ -133,7 +132,6 @@ fn PartiallyAbsentRuleIsReported() {
 		Other => {
 			panic!(
 				"one rule applies, so the pass changes the text: {:?}",
-
 				Other
 			);
 		},
@@ -143,18 +141,14 @@ fn PartiallyAbsentRuleIsReported() {
 /// With every literal absent the outcome is `Absent` with all four finds.
 #[test]
 fn EveryLiteralAbsentIsAbsent() {
-
 	let Outcome = Replace::Fn(
 		"const unrelated = 1;\n",
-
 		&Replace::NodeModules(),
-
 		Some(Replace::NodeModulesMarker),
 	);
 
 	assert_eq!(
 		Outcome,
-
 		Replace::Outcome::Absent(
 			Replace::NodeModules().into_iter().map(|Each| Each.Find).collect()
 		)
@@ -164,12 +158,9 @@ fn EveryLiteralAbsentIsAbsent() {
 /// A rule that does not match its literal leaves the other paths intact.
 #[test]
 fn UnrelatedTextIsPreserved() {
-
 	match Replace::Fn(
 		Source,
-
 		&[Rule("'vs/../../extensions'", "'vs/../extensions'")],
-
 		None,
 	) {
 		Replace::Outcome::Changed { Text, .. } => {
@@ -189,7 +180,6 @@ fn UnrelatedTextIsPreserved() {
 /// The four rules are one layout difference, not four facts.
 #[test]
 fn RulesAreDerivedFromTheLayouts() {
-
 	let Root = Replace::PackageRoot { Original:"vs/../../", Selected:"vs/../" };
 
 	let Rules = Replace::Rules(&Root);
@@ -208,7 +198,6 @@ fn RulesAreDerivedFromTheLayouts() {
 /// A different deployment layout produces different rules, without code edits.
 #[test]
 fn AnotherLayoutProducesAnotherRuleSet() {
-
 	let Rules = Replace::Rules(&Replace::PackageRoot {
 		Original:"vs/../../",
 		Selected:"vs/../../../",
@@ -216,9 +205,7 @@ fn AnotherLayoutProducesAnotherRuleSet() {
 
 	assert!(
 		Rules.iter().all(|Each| Each.With.starts_with("'vs/../../../")),
-
 		"{:?}",
-
 		Rules
 	);
 }

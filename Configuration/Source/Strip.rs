@@ -40,9 +40,7 @@
 //! guess that a quoted `.css` string was an import and not a string in a call.
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::Statement;
-
 use oxc_parser::Parser;
 
 use crate::Patch;
@@ -57,7 +55,6 @@ use crate::Patch;
 /// when an import span lies outside the source, and the patch refusal when
 /// `Patch::Fn` refuses the edit.
 pub fn CSS(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
-
 	// Most modules have no stylesheet import; skip the parser only when the
 	// text can contain neither a `.css` specifier nor an import statement.
 	if !Text.contains(".css") && !Text.contains("import") {
@@ -68,9 +65,7 @@ pub fn CSS(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 
 	let Return = Parser::new(
 		&Allocator,
-
 		Text,
-
 		crate::Classify::SourceType::Fn(FilePath),
 	)
 	.parse();
@@ -103,9 +98,7 @@ pub fn CSS(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 			.as_ref()
 			.map(|Each| Each.is_empty())
 			.unwrap_or(true)
-
 			&& Source.ends_with(".css")
-
 		{
 			true => {},
 
@@ -124,7 +117,6 @@ pub fn CSS(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 			None => {
 				return Err(vec![format!(
 					"import span {}..{} is outside the source",
-
 					Start, End
 				)]);
 			},
@@ -162,7 +154,6 @@ pub fn CSS(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 ///
 /// Returns `None` when the comment is absent or the map exists.
 pub fn SourceMap(Text:&str, MapExists:bool) -> Option<String> {
-
 	match MapExists {
 		true => {
 			return None;
@@ -178,9 +169,7 @@ pub fn SourceMap(Text:&str, MapExists:bool) -> Option<String> {
 	let Line = &Trimmed[Last..];
 
 	match Line.starts_with("//# sourceMappingURL=")
-
 		|| Line.starts_with("//@ sourceMappingURL=")
-
 	{
 		true => Some(format!("{}\n", Trimmed[..Last].trim_end_matches('\n'))),
 
@@ -206,7 +195,6 @@ pub fn CSSInline(
 
 	Read:&dyn Fn(&str) -> Option<String>,
 ) -> Result<Option<String>, Vec<String>> {
-
 	// Most modules have no stylesheet import; skip the parser only when the
 	// text can contain neither a `.css` specifier nor an import statement.
 	if !Text.contains(".css") && !Text.contains("import") {
@@ -217,9 +205,7 @@ pub fn CSSInline(
 
 	let Return = Parser::new(
 		&Allocator,
-
 		Text,
-
 		crate::Classify::SourceType::Fn(FilePath),
 	)
 	.parse();
@@ -252,9 +238,7 @@ pub fn CSSInline(
 			.as_ref()
 			.map(|Each| Each.is_empty())
 			.unwrap_or(true)
-
 			&& Source.ends_with(".css")
-
 		{
 			true => {},
 
@@ -273,7 +257,6 @@ pub fn CSSInline(
 			None => {
 				return Err(vec![format!(
 					"import span {}..{} is outside the source",
-
 					Start, End
 				)]);
 			},
@@ -319,7 +302,6 @@ pub fn CSSInline(
 
 /// A JavaScript string literal for one stylesheet.
 fn JSON(Text:&str) -> String {
-
 	let mut Out = String::with_capacity(Text.len() + 2);
 
 	Out.push('"');

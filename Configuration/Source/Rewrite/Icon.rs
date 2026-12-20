@@ -29,14 +29,10 @@ use super::{Outcome, Placement, Witness};
 
 /// The chain that rewrites scheme URLs, for one placement.
 pub fn ChainFor(Placement:&Placement) -> String {
-
 	crate::Rewrite::Programs::Icon_Chain_For(
 		Placement.Scheme,
-
 		Placement.Application,
-
 		Placement.Extension,
-
 		Placement.FileScheme,
 	)
 }
@@ -55,13 +51,10 @@ pub const ThemeMarker:&str = Store::Vocabulary::Marker::Icon_Theme;
 /// The chain is appended to the expression that joins the rules, so the URLs
 /// are rewritten as the CSS is produced rather than after it is written.
 pub fn Fn(Text:&str, FilePath:&str) -> Outcome {
-
 	let Normalised = FilePath.replace('\\', "/");
 
 	match Normalised.ends_with("iconsStyleSheet.js")
-
 		|| Normalised.ends_with("fileIconThemeData.js")
-
 	{
 		true => {},
 
@@ -90,9 +83,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Outcome {
 		// An ambiguous anchor is refused at the dispatcher: `Absent` is the
 		// conservative answer here, and `Realize` turns it into a refusal.
 		crate::Insert::Outcome::Absent(_)
-
 		| crate::Insert::Outcome::Ambiguous(_)
-
 		| crate::Insert::Outcome::Stale(_) => Outcome::Absent,
 	}
 }

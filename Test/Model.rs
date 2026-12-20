@@ -215,9 +215,7 @@ fn the_committed_services_projection_is_current() {
 	for Each in &Requirement {
 		assert_eq!(
 			Each.Status, "Satisfied",
-
 			"requirement {} is {}",
-
 			Each.Id, Each.Status
 		);
 	}
@@ -229,37 +227,24 @@ fn the_committed_services_projection_is_current() {
 
 	Projected(
 		ElementDir,
-
 		"Receipts.md",
-
 		&Store::Model::Receipts(
 			"Rest",
-
 			"working-tree",
-
 			&[Rest::Model::Receipt::Fn(
 				"working-tree",
-
 				&format!(
 					"Services.md={};Channels.md={};Schemas.md={};Proxies.\
 					 md={};Conditions.md={};Commands.md={};Extensions.md={};\
 					 Workarounds.md={};Requirement.md={}",
 					Projective::File::Digest_Of(&Services),
-
 					Projective::File::Digest_Of(&Channels),
-
 					Projective::File::Digest_Of(&Schemas),
-
 					Projective::File::Digest_Of(&Proxies),
-
 					Projective::File::Digest_Of(&Conditions),
-
 					Projective::File::Digest_Of(&Commands),
-
 					Projective::File::Digest_Of(&Extensions),
-
 					Projective::File::Digest_Of(&Workarounds),
-
 					Projective::File::Digest_Of(&Requirement_Text),
 				),
 			)],

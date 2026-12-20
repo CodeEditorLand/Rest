@@ -167,16 +167,13 @@ fn TwoContractsForOneModuleAreAmbiguous() {
 				IncludeDefault:false,
 			},
 		],
-
 		"vs/platform/ipc/electron-browser/mainProcessService.js",
 	) {
 		Substitute::Select::Selection::Ambiguous { Identities } => {
 			assert_eq!(
 				Identities,
-
 				vec![
 					"Rest.ElectronIPCMainProcessService".to_string(),
-
 					"Test.Second".to_string(),
 				]
 			);

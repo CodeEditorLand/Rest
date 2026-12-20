@@ -15,14 +15,12 @@
 
 /// Re-emit the Element's projections from the store.
 pub fn Fn(Store:&str) {
-
 	let ElementDir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Revision = std::env::var("LAND_REVISION")
 		.unwrap_or_else(|_| String::from("working-tree"));
 
 	match crate::Model::Emit(std::path::Path::new(Store), ElementDir, &Revision)
-
 	{
 		Ok(Paths) => {
 			for At in Paths {

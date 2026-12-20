@@ -25,13 +25,9 @@
 use std::path::Path;
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::Program;
-
 use oxc_semantic::SemanticBuilder;
-
 use oxc_span::SourceType;
-
 use oxc_transformer::{
 	CompilerAssumptions,
 	DecoratorOptions,
@@ -63,7 +59,6 @@ pub fn Fn<'a>(
 
 	Config:&Configuration::Transform::Struct,
 ) -> Result<(), Vec<String>> {
-
 	// OXC's transformer reads `Program.source_type` for the TS gating, the
 	// JSX pragma scan and the JSX emitter, so the caller's type is written
 	// onto the program here.
@@ -150,7 +145,6 @@ pub fn Fn<'a>(
 		R!(Take_Ok(EnvOptions::from_target(&Config.Target), Each, Cause, {
 			return Err(vec![format!(
 				"Unknown compilation target {}: {}",
-
 				Config.Target, Cause
 			)]);
 		}));

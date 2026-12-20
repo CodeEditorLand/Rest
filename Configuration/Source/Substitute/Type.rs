@@ -23,7 +23,6 @@
 /// One exported name, before and after the substitution.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ExportBinding {
-
 	/// The name the upstream module exports.
 	pub Original:String,
 
@@ -34,7 +33,6 @@ pub struct ExportBinding {
 /// One selected module substitution.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Substitution {
-
 	/// The substitution's identity, for a receipt.
 	pub Identity:String,
 
@@ -68,7 +66,6 @@ pub struct Substitution {
 /// registration instead.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Surface {
-
 	/// The module is consumed through its exports.
 	Export,
 
@@ -79,7 +76,6 @@ pub enum Surface {
 /// The result of materialising one substitution.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Materialization {
-
 	/// The module was produced.
 	Ok {
 		/// The relative specifier the module imports from.

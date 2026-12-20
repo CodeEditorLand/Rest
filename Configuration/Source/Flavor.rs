@@ -27,7 +27,6 @@
 /// The product one run builds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
-
 	/// The node server, which serves the tree itself.
 	Server,
 
@@ -49,7 +48,6 @@ pub enum Enum {
 }
 
 impl Enum {
-
 	/// Read a flavour from its declared spelling.
 	///
 	/// An unknown spelling prints a refusal and exits the process with status
@@ -114,11 +112,8 @@ impl Enum {
 			Enum::Server => {
 				&[
 					"vs/workbench/workbench.web.main.js",
-
 					"vs/code/browser/workbench/workbench.js",
-
 					"vs/server/node/server.main.js",
-
 					"vs/workbench/api/node/extensionHostProcess.js",
 				]
 			},
@@ -129,7 +124,6 @@ impl Enum {
 			Enum::Static => {
 				&[
 					"vs/workbench/workbench.web.main.js",
-
 					"vs/code/browser/workbench/workbench.js",
 				]
 			},
@@ -148,7 +142,6 @@ impl Enum {
 			Enum::Desktop => {
 				&[
 					"vs/workbench/workbench.desktop.main.js",
-
 					"vs/code/electron-browser/workbench/workbench.js",
 				]
 			},
@@ -159,9 +152,7 @@ impl Enum {
 			Enum::IPC => {
 				&[
 					"vs/workbench/workbench.web.main.js",
-
 					"vs/code/browser/workbench/workbench.js",
-
 					"vs/workbench/api/node/extensionHostProcess.js",
 				]
 			},

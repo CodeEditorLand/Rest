@@ -34,7 +34,6 @@
 /// What one injection did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {
-
 	/// The program was prepended.
 	Prepended(String),
 
@@ -47,7 +46,6 @@ pub enum Outcome {
 
 /// Prepend one marked program to a module.
 pub fn Fn(Text:&str, Marker:&str, Payload:&str) -> Outcome {
-
 	match Text.contains(Marker) {
 		true => {
 			return Outcome::AlreadyPresent;
@@ -66,7 +64,6 @@ pub fn Fn(Text:&str, Marker:&str, Payload:&str) -> Outcome {
 
 	Outcome::Prepended(format!(
 		"\n/* {} */\n({})();\n{}",
-
 		Marker, Payload, Text
 	))
 }
@@ -85,36 +82,23 @@ pub const WorkbenchModule:&str =
 /// marker guards is not restated here: it stays the authoritative source its
 /// Element owns until a capture or a generated fragment replaces it.
 pub fn Markers() -> Vec<&'static str> {
-
 	vec![
 		"__LAND_DISABLE_LAZY_PAINT__",
-
 		"__LAND_EAGER_EXTENSION_ACTIVATION__",
-
 		"__LAND_EAGER_IDLE_VALUE__",
-
 		"__LAND_EAGER_LIFECYCLE_PHASE__",
-
 		"__LAND_MAC_TITLEBAR_OFFSET__",
-
 		"__LAND_PART_ZINDEX__",
-
 		"__LAND_STRIP_BACKGROUND_POLLING__",
-
 		"__LAND_TAURI_DRAG_REGION__",
-
 		"__LAND_TELEMETRY_CONSENT_OFF__",
-
 		"__LAND_WEBVIEW_POLYFILLS__",
-
 		"__LAND_WORKBENCH_INTERACTIVITY__",
-
 		"__LAND_WORKBENCH_PAINT_PRIME__",
 	]
 }
 
 /// Whether a module path is the workbench startup module.
 pub fn IsWorkbench(Module:&str) -> bool {
-
 	Module.replace('\\', "/").ends_with(WorkbenchModule)
 }

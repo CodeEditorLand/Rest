@@ -34,7 +34,6 @@ use std::path::PathBuf;
 /// Returns an error when a map exists and cannot be removed, or when a module
 /// cannot be read or written.
 pub fn Fn(Written:&[PathBuf]) -> anyhow::Result<usize> {
-
 	let mut Dropped = 0usize;
 
 	for Module in Written {
@@ -52,9 +51,7 @@ pub fn Fn(Written:&[PathBuf]) -> anyhow::Result<usize> {
 					false => {
 						return Err(anyhow::anyhow!(
 							"Cannot remove {}: {}",
-
 							Map,
-
 							Why
 						));
 					},
@@ -66,7 +63,6 @@ pub fn Fn(Written:&[PathBuf]) -> anyhow::Result<usize> {
 			&std::fs::read_to_string(Module).map_err(|Why| {
 				anyhow::anyhow!("Cannot read {}: {}", Module.display(), Why)
 			})?,
-
 			false,
 		) {
 			Some(Each) => {

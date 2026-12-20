@@ -32,7 +32,6 @@
 /// What a caller may do with one operation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Decision {
-
 	/// The operation is an ordinary mutation.
 	Allow,
 
@@ -46,7 +45,6 @@ pub enum Decision {
 /// One statement of authority: this operation, on this target, in this scope.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Grant {
-
 	/// The operation the grant is for.
 	pub Operation:&'static str,
 
@@ -59,53 +57,35 @@ pub struct Grant {
 
 /// The operations that weaken a trust boundary.
 pub fn Sensitive() -> Vec<&'static str> {
-
 	vec![
 		"StripWebviewIframeSandbox",
-
 		"PatchWebviewIframeServiceWorker",
-
 		"RewriteWebviewShellCSP",
-
 		"InjectWebviewBlobURLRewrite",
-
 		"ExposeWorkbenchAccessor",
 	]
 }
 
 /// The operations Rest realises that are not security interventions.
 pub fn Ordinary() -> Vec<&'static str> {
-
 	vec![
 		"Artifact",
-
 		"Configure",
-
 		"Disable",
-
 		"Hoist",
-
 		"Inject",
-
 		"Patch",
-
 		"Replace",
-
 		"Rewrite",
-
 		"Sequential",
-
 		"StaticBlock",
-
 		"Strip",
-
 		"Substitute",
 	]
 }
 
 /// Classify one operation.
 pub fn Review(Operation:&str) -> Decision {
-
 	match Sensitive().contains(&Operation) {
 		true => Decision::Refuse,
 
@@ -121,7 +101,6 @@ pub fn Review(Operation:&str) -> Decision {
 
 /// Whether the grants authorise one operation.
 pub fn Permit(Operation:&str, Grants:&[Grant]) -> Decision {
-
 	match Review(Operation) {
 		Decision::Allow => Decision::Allow,
 
@@ -129,7 +108,6 @@ pub fn Permit(Operation:&str, Grants:&[Grant]) -> Decision {
 			match Grants.iter().any(|Each| {
 				Each.Operation == Operation
 					&& !Each.Target.trim().is_empty()
-
 					&& !Each.Scope.trim().is_empty()
 			}) {
 				true => Decision::Allow,

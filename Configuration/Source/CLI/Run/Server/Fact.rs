@@ -22,7 +22,6 @@ use crate::CLI::Run::Fact::FactTable;
 /// Scan the layout's source once, forget the retired `Services` projection,
 /// and write the fact tables.
 pub fn Fn(Store:&str) {
-
 	match crate::Fact::Scan::Fn(&crate::Layout::Default::Fn()) {
 		Ok(Outcome) => {
 			// The earlier JSON projection named a file that no longer
@@ -30,9 +29,7 @@ pub fn Fn(Store:&str) {
 			// vanished path.
 			match Store::Publish::Forget(
 				std::path::Path::new(Store),
-
 				"Rest",
-
 				"Services",
 			) {
 				Ok(true) => {

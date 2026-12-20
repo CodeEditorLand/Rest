@@ -28,9 +28,7 @@
 //! from the AST.
 
 use bbtree::unsync::BBTreeSet;
-
 use oxc_ast::ast::IdentifierReference;
-
 use oxc_ast_visit::{Visit, walk};
 
 /// Collect the service declarations and referenced identifier names from one
@@ -40,7 +38,6 @@ pub fn From<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> (Vec<Store::Service::Type>, BBTreeSet<String>) {
-
 	let mut Names = Names_Collector { Names:BBTreeSet::new() };
 
 	Names.visit_program(Program);
@@ -85,7 +82,6 @@ pub fn From<'a>(
 				}
 			})
 			.collect(),
-
 		Names.Names,
 	)
 }
@@ -96,7 +92,6 @@ pub fn From<'a>(
 /// under `/node/` is node-side, one under `/common/` runs on both; anything
 /// else is `unknown` and is reported as such rather than defaulted.
 pub(crate) fn Side_Of(Module:&str) -> String {
-
 	if Module.contains("/browser/") {
 		String::from("browser")
 	} else if Module.contains("/node/") {
@@ -110,13 +105,11 @@ pub(crate) fn Side_Of(Module:&str) -> String {
 
 /// Collects the referenced identifier names in one walk.
 struct Names_Collector {
-
 	/// The referenced identifier names seen so far.
 	Names:BBTreeSet<String>,
 }
 
 impl<'a> Visit<'a> for Names_Collector {
-
 	/// Record every identifier reference name in the program.
 	fn visit_identifier_reference(&mut self, It:&IdentifierReference<'a>) {
 		self.Names.insert(It.name.to_string());

@@ -58,7 +58,6 @@ pub async fn Fn(
 
 	Options:Configuration::Compile::Struct,
 ) -> anyhow::Result<()> {
-
 	let (Send, Receive) = mpsc::channel(Delivery::Capacity);
 
 	let Pending = Delivery::Pending::Fn();
@@ -71,7 +70,6 @@ pub async fn Fn(
 		move |Result| {
 			Delivery.Deliver(Result);
 		},
-
 		notify::Config::default(),
 	)?;
 
@@ -94,7 +92,6 @@ mod Test {
 	use tokio::{sync::Notify, time::timeout};
 
 	use super::{Actual, Delivery, Loop, Rebuild};
-
 	use crate::Compiler::Run::{Diagnostic, Failure};
 
 	/// A change event of no particular kind: the loop ignores it, so a probe
@@ -222,7 +219,6 @@ mod Test {
 
 		assert!(
 			Delivery.Lost(),
-
 			"a delivery to a gone consumer was not reported"
 		);
 
@@ -234,23 +230,17 @@ mod Test {
 		assert!(
 			timeout(
 				Duration::from_secs(5),
-
 				Loop::Fn(
 					Receive,
-
 					Pending,
-
 					Stop.clone(),
-
 					crate::Configuration::Compile::Struct::default(),
-
 					&Actual::Struct,
 				),
 			)
 			.await
 			.expect("the watcher kept running after its consumer went away")
 			.is_ok(),
-
 			"a gone consumer was reported as a failed watcher"
 		);
 	}
@@ -275,13 +265,9 @@ mod Test {
 
 		let Running = tokio::spawn(Loop::Fn(
 			Receive,
-
 			Pending,
-
 			Stop.clone(),
-
 			crate::Configuration::Compile::Struct::default(),
-
 			&Actual::Struct,
 		));
 
@@ -337,16 +323,11 @@ mod Test {
 			tokio::join!(
 				Loop::Fn(
 					Receive,
-
 					Pending,
-
 					Stop.clone(),
-
 					crate::Configuration::Compile::Struct::default(),
-
 					&Broken,
 				),
-
 				Driver,
 			)
 		})
@@ -355,15 +336,12 @@ mod Test {
 
 		assert!(
 			Ended.is_ok(),
-
 			"the watcher ended on a compile error: {Ended:?}"
 		);
 
 		assert_eq!(
 			Seen.lock().unwrap().clone(),
-
 			vec!["First.ts".to_string(), "Second.ts".to_string()],
-
 			"the watcher stopped listening after a failed rebuild"
 		);
 
@@ -373,7 +351,6 @@ mod Test {
 		assert!(
 			Reported.contains("First.ts")
 				&& Reported.contains("Unexpected token."),
-
 			"the failed rebuild was not reported: {Reported:?}"
 		);
 	}
@@ -407,23 +384,17 @@ mod Test {
 		assert!(
 			timeout(
 				Duration::from_secs(5),
-
 				Loop::Fn(
 					Receive,
-
 					Pending,
-
 					Stop.clone(),
-
 					crate::Configuration::Compile::Struct::default(),
-
 					&Unrunnable,
 				),
 			)
 			.await
 			.expect("the watcher kept running although its build cannot run")
 			.is_err(),
-
 			"a build that cannot run was reported as a healthy stop"
 		);
 
@@ -432,7 +403,6 @@ mod Test {
 
 		assert!(
 			Reported.contains("stopping the watcher"),
-
 			"the failed build was not reported: {Reported:?}"
 		);
 	}
@@ -465,7 +435,6 @@ mod Test {
 
 		assert!(
 			!Delivery.Lost(),
-
 			"an overflow was reported as a lost consumer"
 		);
 
@@ -483,13 +452,9 @@ mod Test {
 		let Running = tokio::spawn(async move {
 			Loop::Fn(
 				Receive,
-
 				Pending,
-
 				TaskStop,
-
 				crate::Configuration::Compile::Struct::default(),
-
 				Builder.as_ref(),
 			)
 			.await
@@ -513,9 +478,7 @@ mod Test {
 
 		assert!(
 			Waited.is_ok(),
-
 			"the coalesced burst did not rebuild every file: {:?}",
-
 			Seen.lock().unwrap()
 		);
 
@@ -528,9 +491,7 @@ mod Test {
 
 		assert_eq!(
 			Seen.len(),
-
 			Expected,
-
 			"a file was rebuilt twice or lost: {Seen:?}"
 		);
 

@@ -24,7 +24,6 @@ use crate::{
 
 /// Build every entry whose last component matches the pattern, in order.
 pub async fn Fn(Entry:Entry::Struct) {
-
 	let Separator = Entry.Separator.to_string();
 
 	Summary::Fn(
@@ -64,7 +63,6 @@ pub async fn Fn(Entry:Entry::Struct) {
 							Err(Cause) => {
 								Err(format!(
 									"Error generating summary for {}: {}",
-
 									Each, Cause
 								))
 							},

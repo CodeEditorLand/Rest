@@ -239,7 +239,6 @@ fn OpaqueProviderDoesNotForwardDefault() {
 				Resolution:Substitute::Infer::Resolution::Absent,
 			},
 		],
-
 		"`export *` never forwards the default export"
 	);
 }

@@ -24,14 +24,12 @@ pub mod FactTable;
 
 /// Run `facts`: one scan of the pinned source, writing the fact tables.
 pub fn Fn() -> anyhow::Result<()> {
-
 	let Store = super::Store::Path();
 
 	let mut Kinds = crate::Fact::Kinds::Defaults();
 
 	for Row in
 		R!(Store::FactKind::Read(std::path::Path::new(&Store)) |> Default)
-
 	{
 		if Row.Claimed && !Kinds.iter().any(|Each| Each.Id == Row.Id) {
 			Kinds.push(Row);
@@ -69,7 +67,6 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	Record::Plain(
 		"mined",
-
 		Store::Mined::Write(std::path::Path::new(&Store), &Mined),
 	);
 
@@ -80,15 +77,11 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	Record::Scoped(
 		"extensions",
-
 		crate::Extension::Catalog::Write(
 			std::path::Path::new(&Store),
-
 			&Catalog,
 		),
-
 		Catalog.Scanned,
-
 		Catalog.Skipped,
 	);
 
@@ -111,7 +104,6 @@ pub fn Fn() -> anyhow::Result<()> {
 	// The facts pass rewrote the state families and events the position table
 	// derives from; derive it before the key space is refreshed.
 	match Store::Reducer::Run(std::path::Path::new(&Store), "Position::Derive")
-
 	{
 		Ok(Text) => println!("{Text}"),
 

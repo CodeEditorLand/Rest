@@ -31,13 +31,11 @@ use super::Type;
 
 /// One spelling of a module identity: forward slashes, no leading `./`.
 fn Normalised(Module:&str) -> String {
-
 	Module.replace('\\', "/").trim_start_matches("./").to_string()
 }
 
 /// Whether a logical module identity is root-relative and stays inside it.
 fn Valid(Module:&str) -> Result<(), String> {
-
 	match Module.trim().is_empty() {
 		true => {
 			return Err("a module identity is empty".to_string());
@@ -86,7 +84,6 @@ fn Valid(Module:&str) -> Result<(), String> {
 
 /// Split a module identity into path segments.
 fn Segments(Module:&str) -> Vec<String> {
-
 	Module
 		.replace('\\', "/")
 		.split('/')
@@ -100,7 +97,6 @@ fn Segments(Module:&str) -> Vec<String> {
 /// Returns `None` when the provider is not reachable from the original
 /// module without leaving the module root.
 pub fn Specifier(OriginalModule:&str, ProviderModule:&str) -> Option<String> {
-
 	let From = Segments(OriginalModule);
 
 	let To = Segments(ProviderModule);
@@ -115,9 +111,7 @@ pub fn Specifier(OriginalModule:&str, ProviderModule:&str) -> Option<String> {
 	let mut Shared = 0;
 
 	while Shared < Directory.len()
-
 		&& Shared + 1 < To.len()
-
 		&& Directory[Shared] == To[Shared]
 	{
 		Shared += 1;
@@ -153,7 +147,6 @@ pub fn Specifier(OriginalModule:&str, ProviderModule:&str) -> Option<String> {
 
 /// The ESM text that replaces one upstream module.
 pub fn Source(Each:&Type::Substitution, Specifier:&str) -> String {
-
 	let mut Text = String::new();
 
 	for Export in Each.Exports.iter() {
@@ -162,7 +155,6 @@ pub fn Source(Each:&Type::Substitution, Specifier:&str) -> String {
 				true => {
 					crate::Rewrite::Programs::Substitute_Re_Export_Bare(
 						&Export.Original,
-
 						Specifier,
 					)
 				},
@@ -170,9 +162,7 @@ pub fn Source(Each:&Type::Substitution, Specifier:&str) -> String {
 				false => {
 					crate::Rewrite::Programs::Substitute_Re_Export_Alias(
 						&Export.Replacement,
-
 						&Export.Original,
-
 						Specifier,
 					)
 				},
@@ -200,7 +190,6 @@ pub fn Source(Each:&Type::Substitution, Specifier:&str) -> String {
 /// Returns `Refused` with a reason rather than an error; the reason names the
 /// rule the contract breaks.
 pub fn Fn(Each:&Type::Substitution) -> Type::Materialization {
-
 	match Each.Surface {
 		crate::Substitute::Type::Surface::Registration => {
 			return crate::Substitute::Type::Materialization::Refused {
@@ -265,9 +254,7 @@ pub fn Fn(Each:&Type::Substitution) -> Type::Materialization {
 
 	let Relative = R!(Take_Some_Or(
 		Specifier(&Each.OriginalModule, &Each.ProviderModule),
-
 		Each,
-
 		{
 			return Type::Materialization::Refused {
 				Reason:"the provider is not reachable from the original \

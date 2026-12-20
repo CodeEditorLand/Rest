@@ -23,7 +23,6 @@
 //! channel inventory; `registerChannel` records only the handler side.
 
 use oxc_ast::ast::{CallExpression, Expression};
-
 use oxc_ast_visit::{Visit, walk};
 
 /// Collect the `ipcRenderer` callers from one parsed program.
@@ -36,7 +35,6 @@ pub fn From(
 
 	Enums:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Vec<Store::Surface::Type> {
-
 	let mut Collector = Collector { Enums, Out:Vec::new(), Relative, Text };
 
 	Collector.visit_program(Program);
@@ -46,7 +44,6 @@ pub fn From(
 
 /// Collects `ipcRenderer` caller surfaces from one program.
 struct Collector<'a> {
-
 	/// The full source text.
 	Text:&'a str,
 
@@ -61,7 +58,6 @@ struct Collector<'a> {
 }
 
 impl<'a> Visit<'a> for Collector<'a> {
-
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if let Expression::StaticMemberExpression(Member) = &It.callee {
 			if (match &Member.object {
@@ -69,7 +65,6 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 				_ => None,
 			}) == Some("ipcRenderer")
-
 			{
 				let Method = Member.property.name.as_str();
 

@@ -18,7 +18,6 @@
 /// The localization options.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// The source language (default: `en`).
 	pub SourceLang:String,
 
@@ -36,7 +35,6 @@ pub struct Struct {
 }
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			Inline:false,
@@ -53,7 +51,6 @@ impl Default for Struct {
 }
 
 impl Struct {
-
 	/// The default localization options.
 	pub fn Fn() -> Self { Self::default() }
 }

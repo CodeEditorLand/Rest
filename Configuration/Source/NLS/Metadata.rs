@@ -23,7 +23,6 @@ use crate::NLS::Bundle;
 
 /// Render one bundle as the loader's metadata object.
 pub fn Fn(Bundle:&Bundle::Struct) -> serde_json::Value {
-
 	let mut Metadata = serde_json::Map::new();
 
 	for Each in &Bundle.Entries {
@@ -31,7 +30,6 @@ pub fn Fn(Bundle:&Bundle::Struct) -> serde_json::Value {
 
 		Item.insert(
 			"value".to_string(),
-
 			serde_json::Value::String(Each.Value.clone()),
 		);
 
@@ -39,7 +37,6 @@ pub fn Fn(Bundle:&Bundle::Struct) -> serde_json::Value {
 			Some(Comment) => {
 				Item.insert(
 					"comment".to_string(),
-
 					serde_json::Value::String(Comment.clone()),
 				);
 			},

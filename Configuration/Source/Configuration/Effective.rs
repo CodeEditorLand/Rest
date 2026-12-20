@@ -30,7 +30,6 @@ use std::path::Path;
 /// Where a value came from.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Origin {
-
 	/// The file declares it directly.
 	Declared,
 
@@ -45,7 +44,6 @@ pub enum Origin {
 /// One effective setting and its provenance.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Effective {
-
 	/// The value in force.
 	pub Value:String,
 
@@ -59,7 +57,6 @@ pub struct Effective {
 /// The upstream settings this module reads.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Declared {
-
 	/// `compilerOptions.target`.
 	pub Target:Option<String>,
 
@@ -87,7 +84,6 @@ pub struct Declared {
 
 /// Read the declared settings of a pinned Editor source tree.
 pub fn Fn(EditorRoot:&Path) -> Option<Declared> {
-
 	let Base = Read(&EditorRoot.join("src/tsconfig.base.json"))?;
 
 	let Extending = Read(&EditorRoot.join("src/tsconfig.json"));
@@ -119,7 +115,6 @@ pub fn Resolve(
 
 	Fallback:&str,
 ) -> Effective {
-
 	match (Product, Declared) {
 		(Some(Chosen), Some(Upstream)) => {
 			match Chosen.eq_ignore_ascii_case(&Upstream) {
@@ -173,7 +168,6 @@ pub fn Resolve(
 
 /// Parse one document, or `None` when it cannot be read.
 fn Read(Path:&Path) -> Option<serde_json::Value> {
-
 	let Text = std::fs::read_to_string(Path).ok()?;
 
 	serde_json::from_str(&Text).ok()
@@ -181,7 +175,6 @@ fn Read(Path:&Path) -> Option<serde_json::Value> {
 
 /// Copy the string-valued options a document declares.
 fn Merge(Settings:&mut Declared, Document:&serde_json::Value) {
-
 	let Options =
 		R!(Take_Some_Or(R!(Document |> Key("compilerOptions")), Each, {
 			return;
@@ -208,12 +201,10 @@ fn Merge(Settings:&mut Declared, Document:&serde_json::Value) {
 
 /// One string option.
 fn Text(Options:&serde_json::Value, Key:&str) -> Option<String> {
-
 	R!(Options |> Key(Key) |> Texted |> Map(|Each| Each.to_string()))
 }
 
 /// One boolean option.
 fn Flag(Options:&serde_json::Value, Key:&str) -> Option<bool> {
-
 	R!(Options |> Key(Key) |> Flagged)
 }

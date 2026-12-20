@@ -37,7 +37,6 @@ pub type Set = BBTreeSet<ID>;
 /// One pass, as the planner sees it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pass {
-
 	/// The pass this is.
 	pub Identity:ID,
 
@@ -54,7 +53,6 @@ pub struct Pass {
 /// Why a set of passes could not be planned.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Refusal {
-
 	/// Two passes share an identity.
 	Duplicate(ID),
 
@@ -71,7 +69,6 @@ pub enum Refusal {
 
 /// The resources two passes touch in a conflicting way.
 fn Conflicts(A:&Pass, B:&Pass) -> Set {
-
 	let mut Out:Set = Set::new();
 
 	for Resource in A.Writes.iter() {
@@ -96,7 +93,6 @@ fn Conflicts(A:&Pass, B:&Pass) -> Set {
 /// Returns `Refusal` for a duplicate identity, a missing predecessor, a cycle
 /// or an unordered write conflict.
 pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<ID>>, Refusal> {
-
 	let mut ByID:BBTreeMap<ID, &Pass> = BBTreeMap::new();
 
 	for Each in Passes {
@@ -178,9 +174,7 @@ pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<ID>>, Refusal> {
 	for (Index, Left) in Values.iter().enumerate() {
 		for Right in &Values[Index + 1..] {
 			match Ancestors[&Left.Identity].contains(&Right.Identity)
-
 				|| Ancestors[&Right.Identity].contains(&Left.Identity)
-
 			{
 				true => {
 					continue;

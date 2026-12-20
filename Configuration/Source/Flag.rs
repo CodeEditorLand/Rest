@@ -21,7 +21,6 @@
 /// Whether the named build gate is set to `true`.
 #[macro_export]
 macro_rules! Flag {
-
 	($Name:expr) => {
 		::std::env::var($Name).as_deref() == ::std::result::Result::Ok("true")
 	};

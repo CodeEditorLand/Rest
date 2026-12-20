@@ -34,7 +34,6 @@ use std::path::{Path, PathBuf};
 
 /// One resolved package: its name and the directory it was found in.
 struct Package {
-
 	/// The package name as resolved from `node_modules`.
 	Name:String,
 
@@ -45,7 +44,6 @@ struct Package {
 /// The `node_modules` directories on the path from the working directory to
 /// the filesystem root that exist.
 fn Roots() -> Vec<PathBuf> {
-
 	let mut Roots:Vec<PathBuf> = Vec::new();
 
 	let mut Cursor = std::env::current_dir().ok();
@@ -65,7 +63,6 @@ fn Roots() -> Vec<PathBuf> {
 
 /// Whether a package resolves from the workspace `node_modules`.
 pub fn Resolves(Name:&str) -> bool {
-
 	Roots().iter().any(|Root| Root.join(Name).join("package.json").is_file())
 }
 
@@ -77,7 +74,6 @@ pub fn Place(
 
 	Aliases:&[(String, String)],
 ) -> anyhow::Result<()> {
-
 	let Roots = Roots();
 
 	let mut Resolved:Vec<Package> = Vec::new();
@@ -88,9 +84,7 @@ pub fn Place(
 
 	while let Some(Name) = Queue.pop() {
 		if Resolved.iter().any(|Each| Each.Name == Name)
-
 			|| Missing.contains(&Name)
-
 		{
 			continue;
 		}
@@ -100,9 +94,7 @@ pub fn Place(
 				.iter()
 				.map(|Root| Root.join(&Name))
 				.find(|Directory| Directory.join("package.json").is_file()),
-
 			Directory,
-
 			{
 				Missing.push(Name);
 
@@ -113,14 +105,11 @@ pub fn Place(
 		// The package's own runtime dependencies join the closure: a hoisted
 		// install keeps them as siblings, so one level of walk reaches them.
 		if let Ok(Raw) = std::fs::read_to_string(Directory.join("package.json"))
-
 		{
 			if let Ok(Parsed) = serde_json::from_str::<serde_json::Value>(&Raw)
-
 			{
 				if let Some(Map) =
 					Parsed.get("dependencies").and_then(|Each| Each.as_object())
-
 				{
 					for Child in Map.keys() {
 						if !Queue.contains(Child) {
@@ -161,22 +150,18 @@ pub fn Place(
 			},
 		)) {
 			crate::Artifact::Outcome::Published(_)
-
 			| crate::Artifact::Outcome::Unchanged(_) => {
 				Placed += 1;
 			},
 
 			crate::Artifact::Outcome::Missing
 			| crate::Artifact::Outcome::Conflict(_)
-
 			| crate::Artifact::Outcome::Refused(_) => {
 				Failed += 1;
 
 				println!(
 					"modules\twarn: package {} did not place at {}",
-
 					Each.Name,
-
 					To.display()
 				);
 			},
@@ -192,13 +177,9 @@ pub fn Place(
 
 	println!(
 		"modules\t{} package(s) placed at {}, {} missing, {} failed",
-
 		Placed,
-
 		Destination.display(),
-
 		Missing.len(),
-
 		Failed
 	);
 

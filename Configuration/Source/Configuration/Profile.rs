@@ -27,7 +27,6 @@ use crate::Configuration;
 
 /// The compiler options for one tree, with the declaration they came from.
 pub struct Struct {
-
 	/// The tree the profile was resolved for.
 	pub Root:String,
 
@@ -40,7 +39,6 @@ pub struct Struct {
 
 /// Resolve the options for the tree at `Root`; `SourceMaps` is the gate.
 pub fn Fn(Root:&str, SourceMaps:bool) -> Struct {
-
 	let Declared = Configuration::Effective::Fn(std::path::Path::new(Root));
 
 	let mut Config = match &Declared {
@@ -56,22 +54,17 @@ pub fn Fn(Root:&str, SourceMaps:bool) -> Struct {
 
 /// Render the `profile` receipt line: each setting with its origin.
 pub fn Line(Profile:&Struct) -> String {
-
 	match &Profile.Declared {
 		Some(Each) => {
 			let Target = Configuration::Effective::Resolve(
 				Each.Target.clone(),
-
 				Some(Profile.Config.Target.clone()),
-
 				&Profile.Config.Target,
 			);
 
 			let Module = Configuration::Effective::Resolve(
 				Each.Module.clone(),
-
 				Some(Profile.Config.Module.clone()),
-
 				&Profile.Config.Module,
 			);
 
@@ -80,25 +73,17 @@ pub fn Line(Profile:&Struct) -> String {
 				 ({:?})\tmoduleFormat={}\tsourceMap={} (declared \
 				 {})\tcomments={} (declared removeComments {})",
 				Target.Value,
-
 				Target.Origin,
-
 				Module.Value,
-
 				Module.Origin,
-
 				Profile.Config.ModuleFormat.As_str(),
-
 				Profile.Config.SourceMap,
-
 				match Each.SourceMap {
 					Some(Value) => Value.to_string(),
 
 					None => String::from("undeclared"),
 				},
-
 				Profile.Config.Comments,
-
 				match Each.RemoveComments {
 					Some(Value) => Value.to_string(),
 

@@ -21,12 +21,10 @@
 //! - Fold refusals do not change the returned `Ok`.
 
 use crate::{Compiler, Configuration};
-
 use super::Options;
 
 /// The arguments of one `Compile` run.
 pub struct Struct {
-
 	/// Input directory containing TypeScript files.
 	pub Input:String,
 
@@ -54,16 +52,12 @@ pub struct Struct {
 
 /// Run `Compile`: one build over the selected root.
 pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
-
 	Compiler::Run::Fn(
 		Configuration::Compile::Struct {
 			Config:Options::Fn(
 				&Compile.Target,
-
 				&Compile.Module,
-
 				Compile.SourceMaps,
-
 				Compile.UseDefineForClassFields,
 			),
 
@@ -78,7 +72,6 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 			// walker would not match.
 			..Configuration::Compile::Struct::default()
 		},
-
 		Compile.Parallel,
 	)
 	.await?;

@@ -26,7 +26,6 @@ use crate::Configuration::Compiler;
 /// The compilation request: roots, pattern, options and output.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// The selected compilation roots, component by component.
 	pub Entry:Vec<Vec<String>>,
 
@@ -53,7 +52,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// The request Rest itself makes when it compiles a tree's TypeScript.
 	///
 	/// Two facts are identical at every call site and were written out twice:
@@ -80,7 +78,6 @@ impl Struct {
 }
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			Config:Compiler::Struct::default(),

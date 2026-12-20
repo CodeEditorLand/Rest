@@ -27,7 +27,6 @@ use crate::Configuration::ModuleFormat;
 /// The compiler's typed options.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
-
 	/// Target ECMAScript version (for example `esnext`).
 	pub Target:String,
 
@@ -58,7 +57,6 @@ pub struct Struct {
 }
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			// Off keeps the bytes Rest emits today (comment-free modules);
@@ -98,13 +96,11 @@ impl Default for Struct {
 }
 
 impl Struct {
-
 	/// Whether JSX is enabled. Always `false`: these options never enable JSX.
 	pub fn JSX(&self) -> bool { false }
 }
 
 impl Struct {
-
 	/// Build the compiler options from the pinned upstream declarations.
 	///
 	/// The standalone `Default` stays: a `Rest` invocation outside a Land

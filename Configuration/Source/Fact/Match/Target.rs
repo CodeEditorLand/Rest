@@ -25,12 +25,10 @@
 //! are derived the same way for every kind, so they live beside the matcher.
 
 use oxc_ast::ast::CallExpression;
-
 use oxc_span::GetSpan;
 
 /// The generic type arguments of a call, as written without angle brackets.
 pub fn Interface_Of(Text:&str, Call:&CallExpression<'_>) -> String {
-
 	match &Call.type_arguments {
 		Some(Params) => {
 			let Span = Params.span();
@@ -52,7 +50,6 @@ pub fn Interface_Of(Text:&str, Call:&CallExpression<'_>) -> String {
 
 /// The second argument's source text, whitespace-normalised and capped.
 pub fn Target_Of(Text:&str, Call:&CallExpression<'_>) -> String {
-
 	match Call.arguments.get(1) {
 		Some(Arg) => {
 			let Span = Arg.span();
@@ -77,7 +74,6 @@ pub fn Target_Of(Text:&str, Call:&CallExpression<'_>) -> String {
 /// The first identifier that looks like a service interface (`I[A-Z]...`) in
 /// the handler text, or empty.
 pub fn First_Service(Target:&str) -> String {
-
 	let Chars:Vec<char> = Target.chars().collect();
 
 	let mut I = 0;
@@ -86,18 +82,13 @@ pub fn First_Service(Target:&str) -> String {
 		if Chars[I] == 'I'
 			&& (I == 0
 				|| !(Chars[I - 1].is_alphanumeric() || Chars[I - 1] == '_'))
-
 			&& I + 1 < Chars.len()
-
 			&& Chars[I + 1].is_ascii_uppercase()
-
 		{
 			let mut J = I + 1;
 
 			while J < Chars.len()
-
 				&& (Chars[J].is_alphanumeric() || Chars[J] == '_')
-
 			{
 				J += 1;
 			}

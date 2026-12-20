@@ -45,7 +45,6 @@ use crate::{
 
 /// What the caller knows that the text does not carry.
 pub struct Context<'a> {
-
 	/// The substitution contracts this product selected.
 	pub Contracts:&'a [Substitute::Type::Substitution],
 
@@ -78,7 +77,6 @@ pub struct Context<'a> {
 /// What one module became.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {
-
 	/// The module's new text.
 	Realized(String),
 
@@ -94,7 +92,6 @@ pub enum Outcome {
 
 /// Realise one module through every operation that applies to it.
 pub fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
-
 	let Normalised = Module.replace('\\', "/");
 
 	match Replacing(&Normalised, Text, Context) {
@@ -110,7 +107,6 @@ pub fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 /// The operations that replace the module rather than edit it.
 fn Replacing(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
-
 	match Disable::Fn(Context.Disable, Module, Text) {
 		Disable::Outcome::Disabled(Each) => {
 			return Some(Outcome::Realized(Each));
@@ -133,7 +129,6 @@ fn Replacing(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 				} else {
 					Owned_Chosen = Substitute::Select::ForServices(
 						Context.Contracts,
-
 						Context.Services,
 					);
 
@@ -142,7 +137,6 @@ fn Replacing(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 
 			Eliminated
 		},
-
 		Module,
 	) {
 		Substitute::Select::Selection::One(Each) => {
@@ -160,7 +154,6 @@ fn Replacing(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 		Substitute::Select::Selection::Ambiguous { Identities } => {
 			return Some(Outcome::Refused(format!(
 				"more than one contract owns this module: {}",
-
 				Identities.join(", ")
 			)));
 		},
@@ -170,11 +163,8 @@ fn Replacing(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 
 	match Sequential::Selected(
 		Context.Sequential,
-
 		Module,
-
 		Text,
-
 		Context.Bundled,
 	) {
 		Some(Result) => {
@@ -236,7 +226,6 @@ fn Replacing(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 
 /// The additive operations, applied in one sequence over one text.
 fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
-
 	let mut Current:std::borrow::Cow<'_, str> =
 		std::borrow::Cow::Borrowed(Text);
 
@@ -286,21 +275,14 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	}
 
 	if Module.ends_with("iconsStyleSheet.js")
-
 		|| Module.ends_with("fileIconThemeData.js")
-
 	{
 		State(
 			Rewrite::Icon::Fn(&Current, Module),
-
 			Some("the stylesheet join expression was not found"),
-
 			&mut Current,
-
 			&mut Applied,
-
 			&mut Satisfied,
-
 			&mut Refused,
 		);
 	}
@@ -308,15 +290,10 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	if Module.ends_with("workbench/contrib/output/browser/outputServices.js") {
 		State(
 			Rewrite::OutputFolder::Fn(&Current),
-
 			Some("the output folder promise shape was not found"),
-
 			&mut Current,
-
 			&mut Applied,
-
 			&mut Satisfied,
-
 			&mut Refused,
 		);
 	}
@@ -373,9 +350,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 	match Replace::Fn(
 		&Current,
-
 		&Replace::NodeModules(),
-
 		Some(Replace::NodeModulesMarker),
 	) {
 		Replace::Outcome::Changed { Text: Each, .. } => {
@@ -416,15 +391,10 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 			Ok(Outcome) => {
 				State(
 					Outcome,
-
 					None,
-
 					&mut Current,
-
 					&mut Applied,
-
 					&mut Satisfied,
-
 					&mut Refused,
 				);
 			},
@@ -471,7 +441,6 @@ fn State(
 
 	Refused:&mut Option<String>,
 ) {
-
 	match Outcome {
 		Rewrite::Outcome::Rewritten(Each) => {
 			*Current = std::borrow::Cow::Owned(Each);

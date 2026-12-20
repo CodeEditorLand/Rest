@@ -28,7 +28,6 @@ use crate::Artifact::{self, Candidate, Outcome};
 
 /// Realise every candidate the config declares, in order.
 pub fn Fn(Path:&Path) -> Result<()> {
-
 	let Text = std::fs::read_to_string(Path).with_context(|| {
 		format!("Cannot read artifact config: {}", Path.display())
 	})?;
@@ -41,7 +40,6 @@ pub fn Fn(Path:&Path) -> Result<()> {
 	if Declared.is_empty() {
 		anyhow::bail!(
 			"Artifact config declares no candidates: {}",
-
 			Path.display()
 		);
 	}
@@ -88,7 +86,6 @@ pub fn Fn(Path:&Path) -> Result<()> {
 
 	println!(
 		"\nArtifact: {} published, {} unchanged, {} failed",
-
 		Placed, Unchanged, Failed
 	);
 

@@ -40,7 +40,6 @@ const Names:[&str; 4] =
 
 /// The module name OXC emits, per helper.
 fn Emitted(Name:&str) -> String {
-
 	let mut Out = Hosted::Text::Builder::New();
 
 	Out.Text("@oxc-project/runtime/helpers/").Text(Name);
@@ -50,7 +49,6 @@ fn Emitted(Name:&str) -> String {
 
 /// Replace every runtime import with the definition it names.
 pub fn Fn(Code:String) -> String {
-
 	let Lines:Vec<String> = Code
 		.lines()
 		.map(|Line| {
@@ -67,7 +65,6 @@ pub fn Fn(Code:String) -> String {
 
 /// The helper and local name an import line names, when it names one.
 fn Imported(Line:&str) -> Option<(&'static str, String)> {
-
 	let Line = Line.trim();
 
 	if !Line.starts_with("import ") {
@@ -84,7 +81,6 @@ fn Imported(Line:&str) -> Option<(&'static str, String)> {
 
 			return Some((
 				Name,
-
 				Line.trim_start_matches("import ")
 					.split_whitespace()
 					.next()?
@@ -98,7 +94,6 @@ fn Imported(Line:&str) -> Option<(&'static str, String)> {
 
 /// The definition of one helper, under the local name the emitter chose.
 fn Definition(Name:&str, Local:String) -> String {
-
 	let Source = match Names.iter().position(|Each| *Each == Name) {
 		Some(Index) => Sources[Index],
 
@@ -151,14 +146,10 @@ fn Definition(Name:&str, Local:String) -> String {
 /// the module's own address.
 const Sources:[&str; 4] = [
 	include_str!(concat!(env!("OUT_DIR"), "/Inline/Runtime/decorate.js")),
-
 	include_str!(concat!(env!("OUT_DIR"), "/Inline/Runtime/decorateParam.js")),
-
 	include_str!(concat!(
 		env!("OUT_DIR"),
-
 		"/Inline/Runtime/decorateMetadata.js"
 	)),
-
 	include_str!(concat!(env!("OUT_DIR"), "/Inline/Runtime/usingCtx.js")),
 ];

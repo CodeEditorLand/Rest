@@ -35,13 +35,9 @@
 //! is a lexical shadowing check that `Fn` does not consult.
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{ClassElement, Expression, Statement};
-
 use oxc_ast_visit::{Visit, walk::walk_expression};
-
 use oxc_parser::Parser;
-
 use oxc_span::{GetSpan, SourceType};
 
 use crate::Patch;
@@ -52,7 +48,6 @@ pub const Marker:&str = "/* __LAND_STATIC_BLOCK_SELF_REF__ */";
 /// What one rewrite did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {
-
 	/// The module with the references rewritten.
 	Rewritten(String),
 
@@ -65,7 +60,6 @@ pub enum Outcome {
 
 /// Collects the spans of class-name references inside one static block.
 struct Refs<'a> {
-
 	/// The class name a reference must spell.
 	Name:&'a str,
 
@@ -80,7 +74,6 @@ struct Refs<'a> {
 }
 
 impl<'a, 'ast> Visit<'ast> for Refs<'a> {
-
 	fn visit_expression(&mut self, Node:&Expression<'ast>) {
 		match Node {
 			Expression::Identifier(Each) => {
@@ -92,7 +85,6 @@ impl<'a, 'ast> Visit<'ast> for Refs<'a> {
 
 				match Name == self.Name
 					&& self.Symbol.is_some()
-
 					&& Resolved == self.Symbol
 				{
 					true => {
@@ -132,7 +124,6 @@ impl<'a, 'ast> Visit<'ast> for Refs<'a> {
 /// yet seen. `Fn` does not consult it: references are matched by resolved
 /// symbol through `Scoping`.
 fn Shadowed(Body:&[Statement]) -> bbtree::unsync::BBTreeSet<String> {
-
 	let mut Names:bbtree::unsync::BBTreeSet<String> =
 		bbtree::unsync::BBTreeSet::new();
 
@@ -187,7 +178,6 @@ fn Shadowed(Body:&[Statement]) -> bbtree::unsync::BBTreeSet<String> {
 /// message when a found span lies outside the source or `Patch::Fn` refuses
 /// the edit.
 pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
-
 	match Text.contains(Marker) {
 		true => {
 			return Ok(Outcome::AlreadyPresent);
@@ -273,7 +263,6 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 			None => {
 				return Err(vec![format!(
 					"a reference span {}..{} is outside the source",
-
 					Start, End
 				)]);
 			},

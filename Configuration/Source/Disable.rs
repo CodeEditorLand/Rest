@@ -30,7 +30,6 @@
 /// What a selection is about, in the architecture rather than in the tree.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Subject {
-
 	/// A capability the product does not provide.
 	Capability(&'static str),
 
@@ -41,7 +40,6 @@ pub enum Subject {
 /// One selected subject and the module that currently realises it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Selection {
-
 	/// What the selection is about.
 	pub Subject:Subject,
 
@@ -62,41 +60,35 @@ pub const Body:&str = "// [Land] disabled by DisableUnusedServices \
 /// evidence for comparing the old behaviour with a derived selection, and must
 /// not be the production input once the graph is qualified.
 pub fn Witness() -> Vec<Selection> {
-
 	vec![
 		Selection {
 			Subject:Subject::Capability("UpdateDelivery"),
 
 			Module:"workbench/contrib/update/browser/update.contribution.js",
 		},
-
 		Selection {
 			Subject:Subject::Capability("UpdateDelivery"),
 
 			Module:"workbench/contrib/update/electron-browser/update.\
 			        contribution.js",
 		},
-
 		Selection {
 			Subject:Subject::Capability("IssueReporter"),
 
 			Module:"workbench/contrib/issue/browser/issue.contribution.js",
 		},
-
 		Selection {
 			Subject:Subject::Capability("IssueReporter"),
 
 			Module:"workbench/contrib/issue/electron-browser/issue.\
 			        contribution.js",
 		},
-
 		Selection {
 			Subject:Subject::Capability("SettingsSync"),
 
 			Module:"workbench/contrib/userDataSync/browser/userDataSync.\
 			        contribution.js",
 		},
-
 		Selection {
 			Subject:Subject::Capability("ProcessExplorer"),
 
@@ -109,7 +101,6 @@ pub fn Witness() -> Vec<Selection> {
 /// What one module's body should become.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {
-
 	/// The module is disabled; this is its new body.
 	Disabled(String),
 
@@ -122,7 +113,6 @@ pub enum Outcome {
 
 /// Decide one module's body from the selected subjects.
 pub fn Fn(Selections:&[Selection], Module:&str, Text:&str) -> Outcome {
-
 	let Normalised = Module.replace('\\', "/");
 
 	match Selections.iter().any(|Each| {

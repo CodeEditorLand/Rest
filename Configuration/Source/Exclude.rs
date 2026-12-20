@@ -29,7 +29,6 @@ pub mod Pattern;
 /// How a family matches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
-
 	/// Patterns are paths inside the module root.
 	Path,
 
@@ -43,7 +42,6 @@ pub enum Kind {
 /// One exclusion family.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Exclusion {
-
 	/// The family's name.
 	pub Identity:&'static str,
 
@@ -56,7 +54,6 @@ pub struct Exclusion {
 
 /// The families that own a module path.
 pub fn Path(Module:&str) -> Vec<Exclusion> {
-
 	let Normalised = Module.replace('\\', "/");
 
 	Family::Fn()
@@ -83,7 +80,6 @@ pub fn Path(Module:&str) -> Vec<Exclusion> {
 
 /// The families whose content patterns appear in a module.
 pub fn Content(Text:&str) -> Vec<Exclusion> {
-
 	Family::Fn()
 		.into_iter()
 		.filter(|Each| {
