@@ -110,14 +110,14 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 		Call.iter().map(|Each| &Each.Id).collect::<Vec<_>>()
 	);
 
-	let Api = Rest::Fact::VSCodeAPI::From(Text, &Parsed.program, "fixture.ts");
+	let API = Rest::Fact::VSCodeAPI::From(Text, &Parsed.program, "fixture.ts");
 
 	assert!(
-		Api.iter().any(|Each| {
+		API.iter().any(|Each| {
 			Each.Id == "RendererExtHost/vscode-api/workspace.openTextDocument"
 		}),
 		"vscode.workspace.openTextDocument is a surface: {:?}",
-		Api.iter().map(|Each| &Each.Id).collect::<Vec<_>>()
+		API.iter().map(|Each| &Each.Id).collect::<Vec<_>>()
 	);
 
 	let Hits = Rest::Fact::Match::From_With(

@@ -41,9 +41,9 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 		 bundle.\nglobalThis._VSCODE_NLS_MESSAGES = [];\n",
 	);
 
-	let Messages_Json = Join!(&Out, "nls.messages.json");
+	let Messages_JSON = Join!(&Out, "nls.messages.json");
 
-	Write!(&Messages_Json, "[]\n");
+	Write!(&Messages_JSON, "[]\n");
 
 	println!(
 		"generated	nls.messages.js + nls.messages.json	{} stylesheet(s) \
