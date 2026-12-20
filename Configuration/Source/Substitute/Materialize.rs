@@ -167,15 +167,15 @@ pub fn Source(Each:&Type::Substitution, Specifier:&str) -> String {
 			},
 		};
 
-		Text.push_str(&Statement);
+		Text.push_str(Statement.trim_end());
 
 		Text.push('\n');
 	}
 
 	if Each.IncludeDefault {
-		Text.push_str(&crate::Rewrite::Programs::Substitute_Re_Export_Default(
-			Specifier,
-		));
+		Text.push_str(
+			crate::Rewrite::Programs::Substitute_Re_Export_Default(Specifier).trim_end(),
+		);
 
 		Text.push('\n');
 	}
