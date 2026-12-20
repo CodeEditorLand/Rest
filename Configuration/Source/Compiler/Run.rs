@@ -111,24 +111,8 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 	let (Count, Failed) =
 		Driver::Fn(&Compiler, Files, &Output, Workers, &mut Report).await;
 
-	let Compiled = CompileStarted.elapsed();
-
-	let Totals:Metric::Struct = {
-		let Outlook = Compiler.Metric.lock().unwrap();
-
-		Metric::Struct {
-			Count:Outlook.Count,
-
-			Elapsed:Outlook.Elapsed,
-
-			Error:Outlook.Error,
-
-			Waiting:Outlook.Waiting,
-		}
-	};
-
 	Summary::Fn(&Summary::Struct {
-		Compiled,
+		Compiled:CompileStarted.elapsed(),
 
 		Count,
 
@@ -144,7 +128,22 @@ pub async fn Attempt<Report:FnMut(Diagnostic::Struct) + Send>(
 		#[cfg(feature = "Console")]
 		Telemetry_Start,
 
-		Totals,
+		Totals:{
+			let Eliminated:Metric::Struct = {
+				let Outlook = Compiler.Metric.lock().unwrap();
+
+				Metric::Struct {
+					Count:Outlook.Count,
+
+					Elapsed:Outlook.Elapsed,
+
+					Error:Outlook.Error,
+
+					Waiting:Outlook.Waiting,
+				}
+			};
+			Eliminated
+		},
 
 		Walked,
 	});

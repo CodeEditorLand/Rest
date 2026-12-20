@@ -118,7 +118,7 @@ fn InlineBodyIsWritten() {
 
 	let Destination = Root.join("nested/deeper/Module.js");
 
-	let Outcome = Artifact::Fn(&[Artifact::Candidate {
+	Published(Artifact::Fn(&[Artifact::Candidate {
 		Exclude:vec![],
 
 		Force:true,
@@ -128,9 +128,7 @@ fn InlineBodyIsWritten() {
 		Recursive:false,
 
 		To:Destination.to_string_lossy().to_string(),
-	}]);
-
-	Published(Outcome);
+	}]));
 
 	assert_eq!(
 		std::fs::read_to_string(&Destination).expect("the body is written"),
@@ -165,16 +163,16 @@ fn InlineBodyAlreadyPresentIsUnchanged() {
 		.modified()
 		.expect("the destination has a time");
 
-	let Second = Artifact::Fn(&[Candidate]);
+	Unchanged(Artifact::Fn(&[Candidate]));
 
-	Unchanged(Second);
-
-	let After = std::fs::metadata(&Destination)
-		.expect("the destination exists")
-		.modified()
-		.expect("the destination has a time");
-
-	assert_eq!(Before, After, "an identical inline body must not be rewritten");
+	assert_eq!(
+		Before,
+		std::fs::metadata(&Destination)
+			.expect("the destination exists")
+			.modified()
+			.expect("the destination has a time"),
+		"an identical inline body must not be rewritten"
+	);
 }
 
 /// The first candidate whose source exists is the one published.
@@ -190,12 +188,10 @@ fn FirstExistingCandidateWins() {
 
 	let Destination = Root.join("out/Provider.js");
 
-	let Outcome = Artifact::Fn(&[
+	match Artifact::Fn(&[
 		File(&Missing, &Destination, false, true),
 		File(&Present, &Destination, false, true),
-	]);
-
-	match Outcome {
+	]) {
 		Artifact::Outcome::Published(Each) => {
 			assert_eq!(Each.From, Present.to_string_lossy());
 		},
@@ -241,25 +237,23 @@ fn FreshDestinationIsUnchanged() {
 
 	std::fs::write(&Source, "body").expect("the source is written");
 
-	let First = Artifact::Fn(&[File(&Source, &Destination, false, true)]);
-
-	Published(First);
+	Published(Artifact::Fn(&[File(&Source, &Destination, false, true)]));
 
 	let Before = std::fs::metadata(&Destination)
 		.expect("the destination exists")
 		.modified()
 		.expect("the destination has a time");
 
-	let Second = Artifact::Fn(&[File(&Source, &Destination, false, true)]);
+	Unchanged(Artifact::Fn(&[File(&Source, &Destination, false, true)]));
 
-	Unchanged(Second);
-
-	let After = std::fs::metadata(&Destination)
-		.expect("the destination exists")
-		.modified()
-		.expect("the destination has a time");
-
-	assert_eq!(Before, After, "a fresh destination must not be rewritten");
+	assert_eq!(
+		Before,
+		std::fs::metadata(&Destination)
+			.expect("the destination exists")
+			.modified()
+			.expect("the destination has a time"),
+		"a fresh destination must not be rewritten"
+	);
 }
 
 /// A source whose bytes changed is published over the destination.
@@ -277,9 +271,7 @@ fn ChangedSizeIsPublished() {
 
 	std::fs::write(&Source, "body and more").expect("the source is rewritten");
 
-	let Outcome = Artifact::Fn(&[File(&Source, &Destination, false, true)]);
-
-	Published(Outcome);
+	Published(Artifact::Fn(&[File(&Source, &Destination, false, true)]));
 
 	assert_eq!(
 		std::fs::read_to_string(&Destination).expect("the destination is read"),
@@ -303,9 +295,7 @@ fn RecursiveTreeIsCopied() {
 	std::fs::write(Source.join("inner/Deep.js"), "deep")
 		.expect("the nested file is written");
 
-	let Outcome = Artifact::Fn(&[File(&Source, &Destination, true, true)]);
-
-	Published(Outcome);
+	Published(Artifact::Fn(&[File(&Source, &Destination, true, true)]));
 
 	assert_eq!(
 		std::fs::read_to_string(Destination.join("Top.js"))
@@ -338,9 +328,7 @@ fn ForceFalseIsAConflict() {
 	std::fs::write(&Destination, "already here")
 		.expect("the destination is written");
 
-	let Outcome = Artifact::Fn(&[File(&Source, &Destination, false, false)]);
-
-	Conflict(Outcome);
+	Conflict(Artifact::Fn(&[File(&Source, &Destination, false, false)]));
 
 	assert_eq!(
 		std::fs::read_to_string(&Destination).expect("the destination is read"),

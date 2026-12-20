@@ -138,7 +138,8 @@ fn CompilerOptionsInheritThePinnedProfile() {
 /// A standalone invocation keeps its own default, deliberately.
 #[test]
 fn StandaloneDefaultIsUnchanged() {
-	let Standalone = Rest::Configuration::Compiler::Struct::default();
-
-	assert_eq!(Standalone.Target, "esnext");
+	assert_eq!(
+		Rest::Configuration::Compiler::Struct::default().Target,
+		"esnext"
+	);
 }

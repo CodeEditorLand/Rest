@@ -65,12 +65,14 @@ fn Rule() -> Define::Rule {
 /// branch is dropped.
 #[test]
 fn AnImportedExportBecomesItsLiteralAndTheDeadBranchIsDropped() {
-	let Text = "import { isMacintosh } from \"./platform.js\";\nif \
-	            (isMacintosh) { Mac(); } else { Other(); }\n";
-
-	let Out = Define::Fn(Text, "vs/base/common/window.js", &[Rule()])
-		.expect("the module parses")
-		.expect("a rule owns the module");
+	let Out = Define::Fn(
+		"import { isMacintosh } from \"./platform.js\";\nif (isMacintosh) { \
+		 Mac(); } else { Other(); }\n",
+		"vs/base/common/window.js",
+		&[Rule()],
+	)
+	.expect("the module parses")
+	.expect("a rule owns the module");
 
 	assert!(!Out.contains("platform.js"), "the import is removed: {Out}");
 
@@ -84,12 +86,14 @@ fn AnImportedExportBecomesItsLiteralAndTheDeadBranchIsDropped() {
 /// A local binding that shadows a rule name is not rewritten.
 #[test]
 fn AShadowedLocalIsNotRewritten() {
-	let Text = "import { isMacintosh } from \"./platform.js\";\nfunction F() \
-	            { const isMacintosh = false; if (isMacintosh) { Local(); } }\n";
-
-	let Out = Define::Fn(Text, "vs/base/common/window.js", &[Rule()])
-		.expect("the module parses")
-		.expect("a rule owns the module");
+	let Out = Define::Fn(
+		"import { isMacintosh } from \"./platform.js\";\nfunction F() { const \
+		 isMacintosh = false; if (isMacintosh) { Local(); } }\n",
+		"vs/base/common/window.js",
+		&[Rule()],
+	)
+	.expect("the module parses")
+	.expect("a rule owns the module");
 
 	assert!(Out.contains("const isMacintosh = false;"), "{Out}");
 
@@ -99,10 +103,13 @@ fn AShadowedLocalIsNotRewritten() {
 /// A module no rule names returns `Ok(None)`.
 #[test]
 fn AModuleNoRuleNamesIsUntouched() {
-	let Text = "export const X = 1;\n";
-
 	assert_eq!(
-		Define::Fn(Text, "vs/base/common/other.js", &[Rule()]).expect("parses"),
+		Define::Fn(
+			"export const X = 1;\n",
+			"vs/base/common/other.js",
+			&[Rule()]
+		)
+		.expect("parses"),
 		None
 	);
 }
@@ -110,16 +117,20 @@ fn AModuleNoRuleNamesIsUntouched() {
 /// Applying the same rule to already folded text returns `Ok(None)`.
 #[test]
 fn ASecondRunIsANoOp() {
-	let Text = "import { isMacintosh } from \"./platform.js\";\nif \
-	            (isMacintosh) { Mac(); }\n";
-
-	let First = Define::Fn(Text, "vs/base/common/window.js", &[Rule()])
-		.expect("parses")
-		.expect("rewritten");
-
 	assert_eq!(
-		Define::Fn(&First, "vs/base/common/window.js", &[Rule()])
-			.expect("parses"),
+		Define::Fn(
+			&Define::Fn(
+				"import { isMacintosh } from \"./platform.js\";\nif \
+				 (isMacintosh) { Mac(); }\n",
+				"vs/base/common/window.js",
+				&[Rule()]
+			)
+			.expect("parses")
+			.expect("rewritten"),
+			"vs/base/common/window.js",
+			&[Rule()]
+		)
+		.expect("parses"),
 		None,
 		"a second run finds nothing to fold"
 	);
@@ -167,13 +178,14 @@ fn RulesReadsPlatformFreezesAndFoldsARelativeImport() {
 
 	assert_eq!(Rules[0].Literal, "true");
 
-	let Text = "import { isMacintosh } from \
-	            \"../../base/common/platform.js\";\nif (isMacintosh) { Mac(); \
-	            } else { Other(); }\n";
-
-	let Out = Define::Fn(Text, "vs/code/browser/window.js", &Rules)
-		.expect("parses")
-		.expect("the freeze rule owns the module");
+	let Out = Define::Fn(
+		"import { isMacintosh } from \"../../base/common/platform.js\";\nif \
+		 (isMacintosh) { Mac(); } else { Other(); }\n",
+		"vs/code/browser/window.js",
+		&Rules,
+	)
+	.expect("parses")
+	.expect("the freeze rule owns the module");
 
 	assert!(!Out.contains("platform.js"), "{Out}");
 
@@ -226,26 +238,27 @@ fn RulesReadsProductFreezesAndFoldsAMemberRead() {
 
 	assert_eq!(Member.Member, "dataFolderName");
 
-	let Receiver = Rules
-		.iter()
-		.find(|Each| Each.Object == "this.productService")
-		.expect("receiver rule");
+	assert_eq!(
+		Rules
+			.iter()
+			.find(|Each| Each.Object == "this.productService")
+			.expect("receiver rule")
+			.Member,
+		"dataFolderName"
+	);
 
-	assert_eq!(Receiver.Member, "dataFolderName");
-
-	let Parameter = Rules
-		.iter()
-		.find(|Each| Each.Object == "productService")
-		.expect("parameter rule");
-
-	assert_eq!(Parameter.Member, "dataFolderName");
-
-	let Text = "import product from \
-	            \"../../product/common/product.js\";\nconst Dir = \
-	            product.dataFolderName;\n";
+	assert_eq!(
+		Rules
+			.iter()
+			.find(|Each| Each.Object == "productService")
+			.expect("parameter rule")
+			.Member,
+		"dataFolderName"
+	);
 
 	let Out = Define::Fn(
-		Text,
+		"import product from \"../../product/common/product.js\";\nconst Dir \
+		 = product.dataFolderName;\n",
 		"vs/platform/environment/common/environmentService.js",
 		&Rules,
 	)
@@ -264,9 +277,6 @@ fn RulesReadsProductFreezesAndFoldsAMemberRead() {
 /// A folded object shorthand becomes an explicit keyed property.
 #[test]
 fn AnObjectShorthandBecomesAKeyedProperty() {
-	let Text = "import { isWeb, isMobile } from \"./platform.js\";\nconst \
-	            Flags = { isWeb, isMobile };\n";
-
 	let Rules = [
 		Define::Rule {
 			Export:"isWeb".to_string(),
@@ -296,10 +306,14 @@ fn AnObjectShorthandBecomesAKeyedProperty() {
 		},
 	];
 
-	let Out =
-		Define::Fn(Text, "vs/sessions/browser/workbenchFactory.js", &Rules)
-			.expect("parses")
-			.expect("the rules own the module");
+	let Out = Define::Fn(
+		"import { isWeb, isMobile } from \"./platform.js\";\nconst Flags = { \
+		 isWeb, isMobile };\n",
+		"vs/sessions/browser/workbenchFactory.js",
+		&Rules,
+	)
+	.expect("parses")
+	.expect("the rules own the module");
 
 	assert!(Out.contains("{ isWeb: false, isMobile: false }"), "{Out}");
 
@@ -309,9 +323,6 @@ fn AnObjectShorthandBecomesAKeyedProperty() {
 /// A false `else if` without an `else` becomes an empty statement.
 #[test]
 fn AFalseIfWithoutElseBecomesAnEmptyStatement() {
-	let Text = "import { isWeb } from \"./platform.js\";\nif (a) { A(); } \
-	            else if (isWeb) { B(); }\n";
-
 	let Rules = [Define::Rule {
 		Export:"isWeb".to_string(),
 
@@ -327,7 +338,8 @@ fn AFalseIfWithoutElseBecomesAnEmptyStatement() {
 	}];
 
 	let Out = Define::Fn(
-		Text,
+		"import { isWeb } from \"./platform.js\";\nif (a) { A(); } else if \
+		 (isWeb) { B(); }\n",
 		"vs/workbench/browser/parts/titlebar/titlebarPart.js",
 		&Rules,
 	)
@@ -343,24 +355,25 @@ fn AFalseIfWithoutElseBecomesAnEmptyStatement() {
 /// `Ok(None)`.
 #[test]
 fn AnExportSpecifierKeepsTheImport() {
-	let Text = "import { isWeb } from \"./platform.js\";\nexport { isWeb };\n";
-
-	let Rules = [Define::Rule {
-		Export:"isWeb".to_string(),
-
-		Global:String::new(),
-
-		Literal:"false".to_string(),
-
-		Member:String::new(),
-
-		Object:String::new(),
-
-		Source:"./platform.js".to_string(),
-	}];
-
 	assert_eq!(
-		Define::Fn(Text, "vs/base/common/other.js", &Rules).expect("parses"),
+		Define::Fn(
+			"import { isWeb } from \"./platform.js\";\nexport { isWeb };\n",
+			"vs/base/common/other.js",
+			&[Define::Rule {
+				Export:"isWeb".to_string(),
+
+				Global:String::new(),
+
+				Literal:"false".to_string(),
+
+				Member:String::new(),
+
+				Object:String::new(),
+
+				Source:"./platform.js".to_string(),
+			}]
+		)
+		.expect("parses"),
 		None,
 		"the import and the export stay as written"
 	);
@@ -369,9 +382,6 @@ fn AnExportSpecifierKeepsTheImport() {
 /// A receiver rule folds `this.productService.<Member>` to its literal.
 #[test]
 fn AThisProductServiceReadBecomesItsLiteral() {
-	let Text =
-		"class C { m() { return this.productService.dataFolderName; } }\n";
-
 	let Rules = [Define::Rule {
 		Export:String::new(),
 
@@ -387,7 +397,7 @@ fn AThisProductServiceReadBecomesItsLiteral() {
 	}];
 
 	let Out = Define::Fn(
-		Text,
+		"class C { m() { return this.productService.dataFolderName; } }\n",
 		"vs/platform/environment/common/environmentService.js",
 		&Rules,
 	)
@@ -403,9 +413,6 @@ fn AThisProductServiceReadBecomesItsLiteral() {
 /// literal.
 #[test]
 fn ABareProductServiceReadBecomesItsLiteral() {
-	let Text = "class C { constructor(productService) { this.dir = \
-	            productService.dataFolderName; } }\n";
-
 	let Rules = [Define::Rule {
 		Export:String::new(),
 
@@ -421,7 +428,8 @@ fn ABareProductServiceReadBecomesItsLiteral() {
 	}];
 
 	let Out = Define::Fn(
-		Text,
+		"class C { constructor(productService) { this.dir = \
+		 productService.dataFolderName; } }\n",
 		"vs/platform/environment/common/environmentService.js",
 		&Rules,
 	)
@@ -454,14 +462,16 @@ fn GlobalRule(Name:&str, Literal:&str) -> Define::Rule {
 /// branch unchanged.
 #[test]
 fn AGlobalRuleFoldsANegatedBranchAndAShadowedLocalStays() {
-	let Text = "if (!__DEV__) { Debug(); }\nfunction F() { const __DEV__ = \
-	            false; if (!__DEV__) { Local(); } }\n";
-
 	let Rules = [GlobalRule("__DEV__", "true")];
 
-	let Out = Define::Fn(Text, "vs/base/common/foo.js", &Rules)
-		.expect("parses")
-		.expect("the global rule owns the module");
+	let Out = Define::Fn(
+		"if (!__DEV__) { Debug(); }\nfunction F() { const __DEV__ = false; if \
+		 (!__DEV__) { Local(); } }\n",
+		"vs/base/common/foo.js",
+		&Rules,
+	)
+	.expect("parses")
+	.expect("the global rule owns the module");
 
 	assert!(!Out.contains("Debug();"), "dead branch dropped: {Out}");
 
@@ -480,18 +490,20 @@ fn AGlobalRuleFoldsANegatedBranchAndAShadowedLocalStays() {
 /// branches.
 #[test]
 fn AGlobalOrAndAStringEqualityFoldTheirBranches() {
-	let Text = "function F() { if (!__PostHogEnabled__ || !__DEV__) { return; \
-	            } }\nif (Tier === \"Node\") { Node(); } else { Mountain(); }\n";
-
 	let Rules = [
 		GlobalRule("__PostHogEnabled__", "true"),
 		GlobalRule("__DEV__", "false"),
 		GlobalRule("Tier", "\"Node\""),
 	];
 
-	let Out = Define::Fn(Text, "vs/base/common/foo.js", &Rules)
-		.expect("parses")
-		.expect("the global rules own the module");
+	let Out = Define::Fn(
+		"function F() { if (!__PostHogEnabled__ || !__DEV__) { return; } \
+		 }\nif (Tier === \"Node\") { Node(); } else { Mountain(); }\n",
+		"vs/base/common/foo.js",
+		&Rules,
+	)
+	.expect("parses")
+	.expect("the global rules own the module");
 
 	assert!(Out.contains("return;"), "taken branch kept: {Out}");
 
@@ -600,9 +612,7 @@ fn RulesAreScopedToTheRequestedVariant() {
 
 	assert_eq!(Scoped[0].Literal, "true");
 
-	let All = Define::Rules(&At, None).expect("all rules");
-
-	assert_eq!(All.len(), 2);
+	assert_eq!(Define::Rules(&At, None).expect("all rules").len(), 2);
 
 	let _ = std::fs::remove_file(&At);
 }

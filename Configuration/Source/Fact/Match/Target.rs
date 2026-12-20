@@ -79,13 +79,9 @@ pub fn First_Service(Target:&str) -> String {
 	let mut I = 0;
 
 	while I < Chars.len() {
-		let C = Chars[I];
-
-		let Boundary =
-			I == 0 || !(Chars[I - 1].is_alphanumeric() || Chars[I - 1] == '_');
-
-		if C == 'I'
-			&& Boundary
+		if Chars[I] == 'I'
+			&& (I == 0
+				|| !(Chars[I - 1].is_alphanumeric() || Chars[I - 1] == '_'))
 			&& I + 1 < Chars.len()
 			&& Chars[I + 1].is_ascii_uppercase()
 		{

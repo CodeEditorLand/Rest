@@ -68,7 +68,8 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 						let Output = Output.to_string();
 
 						async move {
-							let Outcome =
+							(
+								Index,
 								tokio::task::spawn_blocking(move || {
 									One::Fn(&Compiler, &File, &Root, &Output)
 								})
@@ -81,9 +82,8 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 
 										Read:true,
 									})
-								});
-
-							(Index, Outcome)
+								}),
+							)
 						}
 					})
 					.buffer_unordered(Workers)

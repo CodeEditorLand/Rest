@@ -92,9 +92,12 @@ pub fn Scan(
 
 		let Allocator = oxc_allocator::Allocator::default();
 
-		let Kind = crate::Classify::SourceType::Fn(&Path.to_string_lossy());
-
-		let Parsed = oxc_parser::Parser::new(&Allocator, &Text, Kind).parse();
+		let Parsed = oxc_parser::Parser::new(
+			&Allocator,
+			&Text,
+			crate::Classify::SourceType::Fn(&Path.to_string_lossy()),
+		)
+		.parse();
 
 		if !Parsed.diagnostics.is_empty() {
 			continue;

@@ -982,7 +982,7 @@ fn Matches_Declaration(
 		Find::Variable_Promise(Property) => {
 			match Await_Call(Init) {
 				Some(Call) => {
-					let Is_Promise_All = match &Call.callee {
+					(match &Call.callee {
 						Expression::StaticMemberExpression(Member) => {
 							match &Member.object {
 								Expression::Identifier(Ident) => {
@@ -996,9 +996,7 @@ fn Matches_Declaration(
 						},
 
 						_ => false,
-					};
-
-					Is_Promise_All && Pattern_Names(Pattern, Property)
+					}) && Pattern_Names(Pattern, Property)
 				},
 
 				None => false,

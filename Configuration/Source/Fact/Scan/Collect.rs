@@ -58,9 +58,12 @@ pub fn Fn(
 
 	let Allocator = Allocator::default();
 
-	let Kind = crate::Classify::SourceType::Fn(&Path.to_string_lossy());
-
-	let Parsed = Parser::new(&Allocator, &Text, Kind).parse();
+	let Parsed = Parser::new(
+		&Allocator,
+		&Text,
+		crate::Classify::SourceType::Fn(&Path.to_string_lossy()),
+	)
+	.parse();
 
 	if !Parsed.diagnostics.is_empty() {
 		Out.Skipped = 1;

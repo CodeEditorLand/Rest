@@ -47,11 +47,9 @@ use Rest::Strip;
 /// A side-effect CSS import becomes the loader call.
 #[test]
 fn SideEffectCssImportBecomesALoaderCall() {
-	let Outcome = Strip::CSS("import './a.css';\n", "Module.js")
-		.expect("the module parses");
-
 	assert_eq!(
-		Outcome,
+		Strip::CSS("import './a.css';\n", "Module.js")
+			.expect("the module parses"),
 		Some(
 			"window._LOAD_CSS_WORKER?.(new \
 			 URL(\"./a.css\",import.meta.url).pathname);\n"
@@ -63,21 +61,23 @@ fn SideEffectCssImportBecomesALoaderCall() {
 /// Every side-effect CSS import is rewritten, leaving other statements.
 #[test]
 fn EveryCssImportIsRewritten() {
-	let Outcome = Strip::CSS(
-		"import './a.css';\nimport './b.css';\nconst X = 1;\n",
-		"Module.js",
-	)
-	.expect("the module parses");
-
-	let Expected = concat!(
-		"window._LOAD_CSS_WORKER?.(new \
-		 URL(\"./a.css\",import.meta.url).pathname);\n",
-		"window._LOAD_CSS_WORKER?.(new \
-		 URL(\"./b.css\",import.meta.url).pathname);\n",
-		"const X = 1;\n",
+	assert_eq!(
+		Strip::CSS(
+			"import './a.css';\nimport './b.css';\nconst X = 1;\n",
+			"Module.js",
+		)
+		.expect("the module parses"),
+		Some(
+			concat!(
+				"window._LOAD_CSS_WORKER?.(new \
+				 URL(\"./a.css\",import.meta.url).pathname);\n",
+				"window._LOAD_CSS_WORKER?.(new \
+				 URL(\"./b.css\",import.meta.url).pathname);\n",
+				"const X = 1;\n",
+			)
+			.to_string()
+		)
 	);
-
-	assert_eq!(Outcome, Some(Expected.to_string()));
 }
 
 /// A JavaScript import is left `None`.
@@ -174,15 +174,15 @@ fn InlineCssEmbedsTheStylesheet() {
 /// A missing stylesheet falls back to the loader call.
 #[test]
 fn MissingStylesheetFallsBackToTheLoader() {
-	let Outcome =
+	assert!(
 		Strip::CSSInline("import './a.css';\n", "Module.js", &Missing)
 			.expect("the module parses")
-			.expect("the import is present");
-
-	assert!(Outcome.contains(
-		"window._LOAD_CSS_WORKER?.(new \
-		 URL(\"./a.css\",import.meta.url).pathname);"
-	));
+			.expect("the import is present")
+			.contains(
+				"window._LOAD_CSS_WORKER?.(new \
+				 URL(\"./a.css\",import.meta.url).pathname);"
+			)
+	);
 }
 
 /// A module with no CSS import is `None`.
@@ -198,11 +198,14 @@ fn NoCssImportIsUnchanged() {
 /// Quotes in the embedded stylesheet are escaped in the emitted string.
 #[test]
 fn QuotesInTheStylesheetAreEscaped() {
-	let Quotes = |_:&str| Some("a::after { content: \"x\"; }".to_string());
-
-	let Outcome = Strip::CSSInline("import './a.css';\n", "Module.js", &Quotes)
+	assert!(
+		Strip::CSSInline(
+			"import './a.css';\n",
+			"Module.js",
+			&(|_:&str| Some("a::after { content: \"x\"; }".to_string()))
+		)
 		.expect("the module parses")
-		.expect("the import is present");
-
-	assert!(Outcome.contains("\\\"x\\\""));
+		.expect("the import is present")
+		.contains("\\\"x\\\"")
+	);
 }

@@ -45,12 +45,10 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 
 	Write!(&Messages_Json, "[]\n");
 
-	let Sheets = Stylesheet::Fn(Paths)?;
-
 	println!(
 		"generated	nls.messages.js + nls.messages.json	{} stylesheet(s) \
 		 bundled",
-		Sheets
+		Stylesheet::Fn(Paths)?
 	);
 
 	Ok(())

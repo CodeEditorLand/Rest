@@ -58,15 +58,16 @@ fn compile_writes_javascript() {
 
 	let Text = std::fs::read_to_string(&Source).expect("read");
 
-	let Written = Compiler
-		.Compile(Source.to_str().expect("path"), Text, &Output)
-		.expect("compile");
+	assert_eq!(
+		Compiler
+			.Compile(Source.to_str().expect("path"), Text, &Output)
+			.expect("compile"),
+		Output.to_string_lossy()
+	);
 
-	assert_eq!(Written, Output.to_string_lossy());
-
-	let Produced = std::fs::read_to_string(&Output).expect("output");
-
-	assert!(Produced.contains("Answer"));
+	assert!(
+		std::fs::read_to_string(&Output).expect("output").contains("Answer")
+	);
 }
 
 /// `ModuleFormat::Enum::Parse` maps the pinned spellings and `As_str` renders
@@ -110,9 +111,7 @@ fn nls_round_trip() {
 
 	assert_eq!(Entries.get("hello").map(String::as_str), Some("Hello World"));
 
-	let Replaced = NLS::Replace::Fn(Source, &Entries);
-
-	assert!(Replaced.contains("'Hello World'"));
+	assert!(NLS::Replace::Fn(Source, &Entries).contains("'Hello World'"));
 
 	let Bundle = NLS::Generate::Fn(&Entries, "en");
 
@@ -122,9 +121,7 @@ fn nls_round_trip() {
 
 	assert!(!Bundle.Hash.is_empty());
 
-	let Metadata = NLS::Metadata::Fn(&Bundle);
-
-	assert_eq!(Metadata["hello"]["value"], "Hello World");
+	assert_eq!(NLS::Metadata::Fn(&Bundle)["hello"]["value"], "Hello World");
 }
 
 /// Asserts nothing: the private-field lowering pass was removed, and this
@@ -207,9 +204,7 @@ fn bundle_single_file_writes_an_artefact() {
 /// `Build::Fn` currently returns an empty result.
 #[tokio::test]
 async fn build_records_nothing_yet() {
-	let Built = Build::Fn("entry").await.expect("build");
-
-	assert!(Built.is_empty());
+	assert!(Build::Fn("entry").await.expect("build").is_empty());
 }
 
 /// `Compiler::Struct` with `SourceMap` true writes the map beside the module
@@ -224,13 +219,11 @@ fn source_maps_are_written_when_requested() {
 
 	std::fs::write(&Source, "export const Answer = 42;\n").expect("write");
 
-	let Config = Configuration::Compiler::Struct {
+	let Compiler = Compiler::Struct::Fn(Configuration::Compiler::Struct {
 		SourceMap:true,
 
 		..Configuration::Compiler::Struct::default()
-	};
-
-	let Compiler = Compiler::Struct::Fn(Config);
+	});
 
 	let Text = std::fs::read_to_string(&Source).expect("read");
 
@@ -245,10 +238,12 @@ fn source_maps_are_written_when_requested() {
 		"the comment points at the map: {Produced}"
 	);
 
-	let Map = std::fs::read_to_string(format!("{}.map", Output.display()))
-		.expect("the map is written beside the module");
-
-	assert!(Map.contains("\"mappings\""), "the map carries mappings");
+	assert!(
+		std::fs::read_to_string(format!("{}.map", Output.display()))
+			.expect("the map is written beside the module")
+			.contains("\"mappings\""),
+		"the map carries mappings"
+	);
 }
 
 /// With `SourceMap` default false, no map is written and no
@@ -272,9 +267,11 @@ fn source_maps_are_absent_by_default() {
 		.Compile(Source.to_str().expect("path"), Text, &Output)
 		.expect("compile");
 
-	let Produced = std::fs::read_to_string(&Output).expect("output");
-
-	assert!(!Produced.contains("sourceMappingURL"));
+	assert!(
+		!std::fs::read_to_string(&Output)
+			.expect("output")
+			.contains("sourceMappingURL")
+	);
 
 	assert!(
 		!std::path::Path::new(&format!("{}.map", Output.display())).exists(),
@@ -296,10 +293,7 @@ fn comments_follow_the_compiler_option() {
 
 	let Text = std::fs::read_to_string(&Source).expect("read");
 
-	let Stripped =
-		Compiler::Struct::Fn(Configuration::Compiler::Struct::default());
-
-	Stripped
+	Compiler::Struct::Fn(Configuration::Compiler::Struct::default())
 		.Compile(Source.to_str().expect("path"), Text.clone(), &Output)
 		.expect("compile");
 
@@ -310,14 +304,13 @@ fn comments_follow_the_compiler_option() {
 		"the default keeps the comment-free bytes: {Without}"
 	);
 
-	let Kept = Compiler::Struct::Fn(Configuration::Compiler::Struct {
+	Compiler::Struct::Fn(Configuration::Compiler::Struct {
 		Comments:true,
 
 		..Configuration::Compiler::Struct::default()
-	});
-
-	Kept.Compile(Source.to_str().expect("path"), Text, &Output)
-		.expect("compile");
+	})
+	.Compile(Source.to_str().expect("path"), Text, &Output)
+	.expect("compile");
 
 	let With = std::fs::read_to_string(&Output).expect("output");
 

@@ -50,10 +50,8 @@ fn Contracts() -> Vec<Substitute::Type::Substitution> {
 /// An exact module identity selects its contract.
 #[test]
 fn ExactIdentityIsSelected() {
-	let Registry = Contracts();
-
 	match Substitute::Select::Fn(
-		&Registry,
+		&Contracts(),
 		"vs/platform/ipc/electron-browser/mainProcessService.js",
 	) {
 		Substitute::Select::Selection::One(Each) => {
@@ -69,10 +67,8 @@ fn ExactIdentityIsSelected() {
 /// An emitted path ending in the contract's module selects it.
 #[test]
 fn EmittedPathIsSelectedByItsTail() {
-	let Registry = Contracts();
-
 	match Substitute::Select::Fn(
-		&Registry,
+		&Contracts(),
 		"Target/Static/Application/vs/platform/ipc/electron-browser/\
 		 mainProcessService.js",
 	) {
@@ -89,10 +85,8 @@ fn EmittedPathIsSelectedByItsTail() {
 /// A backslash path selects the contract after normalisation.
 #[test]
 fn BackslashPathIsSelected() {
-	let Registry = Contracts();
-
 	match Substitute::Select::Fn(
-		&Registry,
+		&Contracts(),
 		"vs\\platform\\ipc\\electron-browser\\mainProcessService.js",
 	) {
 		Substitute::Select::Selection::One(Each) => {
@@ -108,10 +102,8 @@ fn BackslashPathIsSelected() {
 /// A leading `./` is ignored before matching.
 #[test]
 fn LeadingDotSlashIsIgnored() {
-	let Registry = Contracts();
-
 	match Substitute::Select::Fn(
-		&Registry,
+		&Contracts(),
 		"./vs/workbench/services/sharedProcess/electron-browser/\
 		 sharedProcessService.js",
 	) {
@@ -128,58 +120,53 @@ fn LeadingDotSlashIsIgnored() {
 /// A path ending in a longer name is not selected.
 #[test]
 fn SimilarSuffixIsNotASelection() {
-	let Registry = Contracts();
-
-	let Outcome = Substitute::Select::Fn(
-		&Registry,
-		"vs/platform/ipc/electron-browser/otherMainProcessService.js",
+	assert_eq!(
+		Substitute::Select::Fn(
+			&Contracts(),
+			"vs/platform/ipc/electron-browser/otherMainProcessService.js",
+		),
+		Substitute::Select::Selection::None
 	);
-
-	assert_eq!(Outcome, Substitute::Select::Selection::None);
 }
 
 /// An unrelated module selects nothing.
 #[test]
 fn UnrelatedModuleIsNotASelection() {
-	let Registry = Contracts();
-
-	let Outcome =
-		Substitute::Select::Fn(&Registry, "vs/editor/common/model.js");
-
-	assert_eq!(Outcome, Substitute::Select::Selection::None);
+	assert_eq!(
+		Substitute::Select::Fn(&Contracts(), "vs/editor/common/model.js"),
+		Substitute::Select::Selection::None
+	);
 }
 
 /// Two contracts naming one module report both identities as ambiguous.
 #[test]
 fn TwoContractsForOneModuleAreAmbiguous() {
-	let Mutated = vec![
-		Substitute::Contract::ElectronIPCMainProcessService(),
-		Substitute::Type::Substitution {
-			Identity:"Test.Second".to_string(),
-
-			OriginalModule:"vs/platform/ipc/electron-browser/\
-			                mainProcessService.js"
-				.to_string(),
-
-			ProviderModule:"vs/platform/ipc/electron-browser/Other.js"
-				.to_string(),
-
-			Exports:vec![Substitute::Type::ExportBinding {
-				Original:"A".to_string(),
-
-				Replacement:"A".to_string(),
-			}],
-
-			Service:"testService",
-
-			Surface:Substitute::Type::Surface::Export,
-
-			IncludeDefault:false,
-		},
-	];
-
 	match Substitute::Select::Fn(
-		&Mutated,
+		&vec![
+			Substitute::Contract::ElectronIPCMainProcessService(),
+			Substitute::Type::Substitution {
+				Identity:"Test.Second".to_string(),
+
+				OriginalModule:"vs/platform/ipc/electron-browser/\
+				                mainProcessService.js"
+					.to_string(),
+
+				ProviderModule:"vs/platform/ipc/electron-browser/Other.js"
+					.to_string(),
+
+				Exports:vec![Substitute::Type::ExportBinding {
+					Original:"A".to_string(),
+
+					Replacement:"A".to_string(),
+				}],
+
+				Service:"testService",
+
+				Surface:Substitute::Type::Surface::Export,
+
+				IncludeDefault:false,
+			},
+		],
 		"vs/platform/ipc/electron-browser/mainProcessService.js",
 	) {
 		Substitute::Select::Selection::Ambiguous { Identities } => {

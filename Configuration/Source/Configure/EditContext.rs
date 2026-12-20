@@ -86,13 +86,11 @@ impl<'a> Collector<'a> {
 	fn Argument(&mut self, Node:&NewExpression) {
 		let Arguments = &Node.arguments;
 
-		let Name = match Arguments.get(1) {
+		match match Arguments.get(1) {
 			Some(Argument::StringLiteral(Each)) => Each.value.as_str(),
 
 			_ => None,
-		};
-
-		match Name {
+		} {
 			Some(Each) => {
 				match Each == self.Property {
 					true => {},

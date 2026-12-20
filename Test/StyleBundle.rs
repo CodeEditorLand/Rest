@@ -82,10 +82,9 @@ fn FollowsImportsAndEmitsEachPartOnce() {
 	let Compiled = Bundle::Fn(&Entry, false, Targets::default())
 		.expect("the bundle compiles");
 
-	let Count = Compiled.Code.matches(".Shared").count();
-
 	assert_eq!(
-		Count, 1,
+		Compiled.Code.matches(".Shared").count(),
+		1,
 		"the shared part is emitted once, not twice: {}",
 		Compiled.Code
 	);

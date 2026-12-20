@@ -61,16 +61,11 @@ fn RegeneratesTheCommittedRegistry() {
 		Directory.display()
 	);
 
-	let Generated =
-		Proposal::Fn(&Directory, "\n").expect("the registry is generated");
-
-	let Committed =
-		std::fs::read_to_string(Root.join(Proposal::Destination::Const))
-			.expect("the committed registry is readable");
-
 	assert_eq!(
-		Committed.replace("\r\n", "\n"),
-		Generated,
+		std::fs::read_to_string(Root.join(Proposal::Destination::Const))
+			.expect("the committed registry is readable")
+			.replace("\r\n", "\n"),
+		Proposal::Fn(&Directory, "\n").expect("the registry is generated"),
 		"the regenerated registry matches the committed one byte for byte"
 	);
 }

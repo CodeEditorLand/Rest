@@ -121,19 +121,23 @@ fn Replacing(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 
 	let Owned_Chosen;
 
-	let Chosen:&[Substitute::Type::Substitution] =
-		if Context.Services.is_empty() {
-			Context.Contracts
-		} else {
-			Owned_Chosen = Substitute::Select::ForServices(
-				Context.Contracts,
-				Context.Services,
-			);
+	match Substitute::Select::Fn(
+		{
+			let Eliminated:&[Substitute::Type::Substitution] =
+				if Context.Services.is_empty() {
+					Context.Contracts
+				} else {
+					Owned_Chosen = Substitute::Select::ForServices(
+						Context.Contracts,
+						Context.Services,
+					);
 
-			&Owned_Chosen
-		};
-
-	match Substitute::Select::Fn(Chosen, Module) {
+					&Owned_Chosen
+				};
+			Eliminated
+		},
+		Module,
+	) {
 		Substitute::Select::Selection::One(Each) => {
 			return Some(match Substitute::Materialize::Fn(Each) {
 				Substitute::Type::Materialization::Ok { Source, .. } => {

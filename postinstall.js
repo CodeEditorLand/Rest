@@ -31,15 +31,13 @@ if (process.env.REST_SKIP_INSTALL === "true") {
  * Platform and architecture detection
  */
 function getPlatform() {
-	const platforms = {
+	const platform = {
 		"darwin": "darwin",
 
 		"linux": "linux",
 
 		"win32": "win32",
-	};
-
-	const platform = platforms[process.platform];
+	}[process.platform];
 
 	if (!platform) {
 		throw new Error(
@@ -54,13 +52,11 @@ function getPlatform() {
 function getArchitecture() {
 	const arch = process.arch;
 
-	const archs = {
+	const architecture = {
 		"x64": "x64",
 
 		"arm64": "arm64",
-	};
-
-	const architecture = archs[arch];
+	}[arch];
 
 	if (!architecture) {
 		throw new Error(

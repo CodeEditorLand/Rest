@@ -119,17 +119,21 @@ async fn a_watched_rebuild_writes_under_the_output_directory() {
 
 	let Output = Directory.path().join("out");
 
-	let Options = Configuration::Compile::Struct {
-		Entry:vec![vec![Source.to_string_lossy().to_string()]],
+	Compiler::Run::Attempt(
+		Configuration::Compile::Struct {
+			Entry:vec![vec![Source.to_string_lossy().to_string()]],
 
-		Output:Output.to_string_lossy().to_string(),
+			Output:Output.to_string_lossy().to_string(),
 
-		Pattern:".ts".to_string(),
+			Pattern:".ts".to_string(),
 
-		..Configuration::Compile::Struct::default()
-	};
-
-	Compiler::Run::Attempt(Options, false, |_| {}).await.expect("rebuild");
+			..Configuration::Compile::Struct::default()
+		},
+		false,
+		|_| {},
+	)
+	.await
+	.expect("rebuild");
 
 	let Written:Vec<String> = std::fs::read_dir(Directory.path())
 		.expect("read")

@@ -280,7 +280,8 @@ fn Literal(Object:&ast::ObjectExpression<'_>) -> Option<String> {
 		// 0.162 made the two key arms different types - an identifier name is
 		// `&str`, a string literal's value is a fallible `JSStr` - so both are
 		// normalised to `String` before comparing.
-		let Key = match &Property.key {
+
+		if (match &Property.key {
 			ast::PropertyKey::StaticIdentifier(Ident) => Ident.name.to_string(),
 
 			ast::PropertyKey::StringLiteral(Text) => {
@@ -294,9 +295,8 @@ fn Literal(Object:&ast::ObjectExpression<'_>) -> Option<String> {
 			},
 
 			_ => continue,
-		};
-
-		if Key != PropertyName {
+		}) != PropertyName
+		{
 			continue;
 		}
 
@@ -394,9 +394,7 @@ impl Collector {
 
 		let Function = Function.clone()?;
 
-		let Index = Parameters.iter().position(|Each| Each == Name)?;
-
-		Some((Function, Index))
+		Some((Function, Parameters.iter().position(|Each| Each == Name)?))
 	}
 
 	/// Record a descriptor whose `extensionPoint` is a parameter reference.
@@ -408,7 +406,7 @@ impl Collector {
 				_ => continue,
 			};
 
-			let Key = match &Property.key {
+			if (match &Property.key {
 				ast::PropertyKey::StaticIdentifier(Ident) => {
 					Ident.name.to_string()
 				},
@@ -422,9 +420,8 @@ impl Collector {
 				},
 
 				_ => continue,
-			};
-
-			if Key != PropertyName {
+			}) != PropertyName
+			{
 				continue;
 			}
 
@@ -453,24 +450,23 @@ impl Collector {
 
 impl<'a> Visit<'a> for Collector {
 	fn visit_function(&mut self, It:&ast::Function<'a>, Flags:ScopeFlags) {
-		let Name = It.id.as_ref().map(|Each| Each.name.to_string());
+		self.Stack.push((It.id.as_ref().map(|Each| Each.name.to_string()), {
+			let Eliminated:Vec<String> = It
+				.params
+				.items
+				.iter()
+				.filter_map(|Each| {
+					match &Each.pattern {
+						ast::BindingPattern::BindingIdentifier(Ident) => {
+							Some(Ident.name.to_string())
+						},
 
-		let Parameters:Vec<String> = It
-			.params
-			.items
-			.iter()
-			.filter_map(|Each| {
-				match &Each.pattern {
-					ast::BindingPattern::BindingIdentifier(Ident) => {
-						Some(Ident.name.to_string())
-					},
-
-					_ => None,
-				}
-			})
-			.collect();
-
-		self.Stack.push((Name, Parameters));
+						_ => None,
+					}
+				})
+				.collect();
+			Eliminated
+		}));
 
 		walk::walk_function(self, It, Flags);
 
@@ -494,15 +490,13 @@ impl<'a> Visit<'a> for Collector {
 			_ => {},
 		}
 
-		let Registers = match &It.callee {
+		if match &It.callee {
 			ast::Expression::StaticMemberExpression(Member) => {
 				Member.property.name == MethodName
 			},
 
 			_ => false,
-		};
-
-		if Registers {
+		} {
 			match It.arguments.first() {
 				Some(ast::Argument::ObjectExpression(Object)) => {
 					match Literal(Object) {
@@ -520,9 +514,7 @@ impl<'a> Visit<'a> for Collector {
 
 				// A descriptor declared as a constant anywhere in the tree.
 				Some(ast::Argument::Identifier(Ident)) => {
-					let Name = Ident.name.to_string();
-
-					match self.Constants.get(&Name) {
+					match self.Constants.get(&Ident.name.to_string()) {
 						Some(Each) => {
 							self.Names.insert(Each.clone());
 						},

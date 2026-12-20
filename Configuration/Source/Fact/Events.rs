@@ -131,13 +131,14 @@ impl<'a> Visit<'a> for Collector<'a> {
 	}
 
 	fn visit_class(&mut self, It:&Class<'a>) {
-		let Name = R!(It
+		let Prev = std::mem::replace(
+			&mut self.Service,
+			R!(It
 			.id
 			.as_ref()
 			.map(|Each| Each.name.to_string())
-			|> Default);
-
-		let Prev = std::mem::replace(&mut self.Service, Name);
+			|> Default),
+		);
 
 		walk::walk_class(self, It);
 

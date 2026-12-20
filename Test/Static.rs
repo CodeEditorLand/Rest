@@ -91,9 +91,11 @@ MenuRegistry.appendMenuItem(MenuId.X, { command: 'menu', group: 'g' });
 	let Hits = Match::From(Source, &Parsed.program, &Kinds);
 
 	for Kind in &Kinds {
-		let Found = Hits.iter().any(|Each| Each.ID == Kind.Id);
-
-		assert!(Found, "declared kind `{}` matched nothing", Kind.Id);
+		assert!(
+			Hits.iter().any(|Each| Each.ID == Kind.Id),
+			"declared kind `{}` matched nothing",
+			Kind.Id
+		);
 	}
 
 	for Hit in &Hits {
@@ -139,9 +141,8 @@ fn an_unknown_kind_is_inert() {
 
 	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
 
-	let Kinds = Kinds::Defaults();
-
-	let Hits = Match::From(Source, &Parsed.program, &Kinds);
-
-	assert!(Hits.is_empty(), "no declared kind matches an unknown callee");
+	assert!(
+		Match::From(Source, &Parsed.program, &Kinds::Defaults()).is_empty(),
+		"no declared kind matches an unknown callee"
+	);
 }

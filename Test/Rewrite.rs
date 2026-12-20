@@ -74,10 +74,9 @@ const Source:&str = concat!(
 /// The loader base URL is rewritten to the application origin with the marker.
 #[test]
 fn BaseUrlIsRewritten() {
-	let Outcome = Rewrite::Loader::Fn(Source, Rewrite::Loader::Module)
-		.expect("the module parses");
-
-	let Text = match Outcome {
+	let Text = match Rewrite::Loader::Fn(Source, Rewrite::Loader::Module)
+		.expect("the module parses")
+	{
 		Rewrite::Outcome::Rewritten(Each) => Each,
 
 		Other => {
@@ -97,19 +96,23 @@ fn BaseUrlIsRewritten() {
 /// A second rewrite of the loader reports `AlreadyPresent`.
 #[test]
 fn SecondRunIsAlreadyPresent() {
-	let First = match Rewrite::Loader::Fn(Source, Rewrite::Loader::Module)
-		.expect("the module parses")
-	{
-		Rewrite::Outcome::Rewritten(Each) => Each,
-
-		Other => {
-			Connective::Panicked!("expected a rewrite, got {:?}", Other);
-		},
-	};
-
 	assert_eq!(
-		Rewrite::Loader::Fn(&First, Rewrite::Loader::Module)
-			.expect("the module parses"),
+		Rewrite::Loader::Fn(
+			&(match Rewrite::Loader::Fn(Source, Rewrite::Loader::Module)
+				.expect("the module parses")
+			{
+				Rewrite::Outcome::Rewritten(Each) => Each,
+
+				Other => {
+					Connective::Panicked!(
+						"expected a rewrite, got {:?}",
+						Other
+					);
+				},
+			}),
+			Rewrite::Loader::Module
+		)
+		.expect("the module parses"),
 		Rewrite::Outcome::AlreadyPresent
 	);
 }
@@ -117,11 +120,12 @@ fn SecondRunIsAlreadyPresent() {
 /// A loader URL whose last template chunk ends in `/dist/` is `Absent`.
 #[test]
 fn DifferentUrlIsAbsent() {
-	let Other = Source.replace("/out/", "/dist/");
-
 	assert_eq!(
-		Rewrite::Loader::Fn(&Other, Rewrite::Loader::Module)
-			.expect("the module parses"),
+		Rewrite::Loader::Fn(
+			&Source.replace("/out/", "/dist/"),
+			Rewrite::Loader::Module
+		)
+		.expect("the module parses"),
 		Rewrite::Outcome::Absent
 	);
 }
@@ -158,10 +162,9 @@ const WorkerModule:&str =
 /// A worker entry becomes an absolute URL under `/Static/Application/`.
 #[test]
 fn WorkerEntryBecomesAnAbsoluteUrl() {
-	let Outcome =
-		Rewrite::Worker::Fn(Worker, WorkerModule).expect("the module parses");
-
-	let Text = match Outcome {
+	let Text = match Rewrite::Worker::Fn(Worker, WorkerModule)
+		.expect("the module parses")
+	{
 		Rewrite::Outcome::Rewritten(Each) => Each,
 
 		Other => {
@@ -212,12 +215,10 @@ fn SecondWorkerRunIsAlreadyPresent() {
 /// The stylesheet join expression receives the marker and URL chain.
 #[test]
 fn StylesheetChainFollowsTheJoin() {
-	let Outcome = Rewrite::Icon::Fn(
+	let Text = match Rewrite::Icon::Fn(
 		"function getCSS() {\n    return rules.join(\"\\n\");\n}\n",
 		"vs/platform/theme/browser/iconsStyleSheet.js",
-	);
-
-	let Text = match Outcome {
+	) {
 		Rewrite::Outcome::Rewritten(Each) => Each,
 
 		Other => {
@@ -236,12 +237,10 @@ fn StylesheetChainFollowsTheJoin() {
 /// The file-icon-theme join expression receives the marker and keeps its join.
 #[test]
 fn IconThemeChainFollowsItsJoin() {
-	let Outcome = Rewrite::Icon::Fn(
+	match Rewrite::Icon::Fn(
 		"result.content = cssRules.join(\"\\n\");\n",
 		"vs/workbench/services/themes/browser/fileIconThemeData.js",
-	);
-
-	match Outcome {
+	) {
 		Rewrite::Outcome::Rewritten(Each) => {
 			assert!(Each.contains("__LAND_FILE_ICON_THEME_URL_REWRITE_V2__"));
 
@@ -267,13 +266,11 @@ fn UnrelatedModuleIsAbsent() {
 /// marker.
 #[test]
 fn OutputFolderRejectionIsCaught() {
-	let Code = concat!(
+	match Rewrite::OutputFolder::Fn(concat!(
 		"this.outputFolderCreationPromise = this.fileService.createFolder(\n",
 		"    this.outputLocation,\n",
 		").then(() => undefined);\n",
-	);
-
-	match Rewrite::OutputFolder::Fn(Code) {
+	)) {
 		Rewrite::Outcome::Rewritten(Each) => {
 			assert!(Each.contains("__LAND_OUTPUT_FOLDER_CATCH__"));
 
@@ -289,16 +286,19 @@ fn OutputFolderRejectionIsCaught() {
 /// A second output-folder rewrite reports `AlreadyPresent`.
 #[test]
 fn OutputFolderSecondRunIsAlreadyPresent() {
-	let First = match Rewrite::OutputFolder::Fn(".then(() => undefined);\n") {
-		Rewrite::Outcome::Rewritten(Each) => Each,
-
-		Other => {
-			Connective::Panicked!("expected a rewrite, got {:?}", Other);
-		},
-	};
-
 	assert_eq!(
-		Rewrite::OutputFolder::Fn(&First),
+		Rewrite::OutputFolder::Fn(
+			&(match Rewrite::OutputFolder::Fn(".then(() => undefined);\n") {
+				Rewrite::Outcome::Rewritten(Each) => Each,
+
+				Other => {
+					Connective::Panicked!(
+						"expected a rewrite, got {:?}",
+						Other
+					);
+				},
+			})
+		),
 		Rewrite::Outcome::AlreadyPresent
 	);
 }
@@ -359,21 +359,20 @@ fn BaseUrlFollowsThePlacement() {
 /// `AlreadyPresent`.
 #[test]
 fn CheckpointMarksWrapEveryAnchorOnce() {
-	let Text = concat!(
-		"const a = new \
-		 ElectronIPCMainProcessService(this.configuration.windowId);\n",
-		"const b = new NativeWorkbenchEnvironmentService(this.configuration, \
-		 productService);\n",
-		"const c = new SharedProcessService(this.configuration.windowId, \
-		 logService);\n",
-		"const d = new FileService(logService);\n",
-		"const [{ configurationService, agentsModeService }, storageService] \
-		 = await Promise.all([]);\n",
-		"const workbench = new Workbench();\n",
-	);
-
 	let Out = match Rewrite::Programs::Fn(
-		Text,
+		concat!(
+			"const a = new \
+			 ElectronIPCMainProcessService(this.configuration.windowId);\n",
+			"const b = new \
+			 NativeWorkbenchEnvironmentService(this.configuration, \
+			 productService);\n",
+			"const c = new SharedProcessService(this.configuration.windowId, \
+			 logService);\n",
+			"const d = new FileService(logService);\n",
+			"const [{ configurationService, agentsModeService }, \
+			 storageService] = await Promise.all([]);\n",
+			"const workbench = new Workbench();\n",
+		),
 		Rewrite::Programs::Checkpoint_Marker,
 		Rewrite::Programs::Checkpoint(),
 	) {
@@ -401,12 +400,10 @@ fn CheckpointMarksWrapEveryAnchorOnce() {
 /// A missing checkpoint anchor is reported as `Absent` with its shape.
 #[test]
 fn CheckpointAnchorAbsentIsReported() {
-	let Text = "const a = new \
-	            ElectronIPCMainProcessService(this.configuration.windowId);\n";
-
 	assert_eq!(
 		Rewrite::Programs::Fn(
-			Text,
+			"const a = new \
+			 ElectronIPCMainProcessService(this.configuration.windowId);\n",
 			Rewrite::Programs::Checkpoint_Marker,
 			Rewrite::Programs::Checkpoint()
 		),
@@ -420,23 +417,23 @@ fn CheckpointAnchorAbsentIsReported() {
 /// count.
 #[test]
 fn CheckpointAmbiguousAnchorIsReported() {
-	let Text = concat!(
-		"const a = new \
-		 ElectronIPCMainProcessService(this.configuration.windowId);\n",
-		"const b = new NativeWorkbenchEnvironmentService(this.configuration, \
-		 productService);\n",
-		"const c = new SharedProcessService(this.configuration.windowId, \
-		 logService);\n",
-		"const d = new FileService(logService);\n",
-		"const e = new FileService(logService);\n",
-		"const [{ configurationService, agentsModeService }, storageService] \
-		 = await Promise.all([]);\n",
-		"const workbench = new Workbench();\n",
-	);
-
 	assert_eq!(
 		Rewrite::Programs::Fn(
-			Text,
+			concat!(
+				"const a = new \
+				 ElectronIPCMainProcessService(this.configuration.windowId);\n",
+				"const b = new \
+				 NativeWorkbenchEnvironmentService(this.configuration, \
+				 productService);\n",
+				"const c = new \
+				 SharedProcessService(this.configuration.windowId, \
+				 logService);\n",
+				"const d = new FileService(logService);\n",
+				"const e = new FileService(logService);\n",
+				"const [{ configurationService, agentsModeService }, \
+				 storageService] = await Promise.all([]);\n",
+				"const workbench = new Workbench();\n",
+			),
 			Rewrite::Programs::Checkpoint_Marker,
 			Rewrite::Programs::Checkpoint()
 		),
@@ -451,17 +448,15 @@ fn CheckpointAmbiguousAnchorIsReported() {
 /// `AlreadyPresent`.
 #[test]
 fn BootMarksAndBackfillAreInserted() {
-	let Text = concat!(
-		"async function load() {\n",
-		"const configuration = await resolveWindowConfiguration();\n",
-		"setupNLS(configuration);\n",
-		"const result = await import(workbenchUrl);\n",
-		"result.main(configuration);\n",
-		"}\n",
-	);
-
 	let Out = match Rewrite::Programs::Fn(
-		Text,
+		concat!(
+			"async function load() {\n",
+			"const configuration = await resolveWindowConfiguration();\n",
+			"setupNLS(configuration);\n",
+			"const result = await import(workbenchUrl);\n",
+			"result.main(configuration);\n",
+			"}\n",
+		),
 		Rewrite::Programs::Boot_Marker,
 		Rewrite::Programs::Boot(),
 	) {
@@ -512,19 +507,17 @@ fn BootAnchorAbsentIsReported() {
 /// second run is `AlreadyPresent`.
 #[test]
 fn EnablementProgramsLandInBothMethods() {
-	let Text = concat!(
-		"export class AbstractStorageService extends Disposable {\n",
-		"	store(key, value, scope, target, external = false) {\n",
-		"		return Promise.resolve();\n",
-		"	}\n",
-		"	remove(key, scope, external = false) {\n",
-		"		return Promise.resolve();\n",
-		"	}\n",
-		"}\n",
-	);
-
 	let Out = match Rewrite::Programs::Fn(
-		Text,
+		concat!(
+			"export class AbstractStorageService extends Disposable {\n",
+			"	store(key, value, scope, target, external = false) {\n",
+			"		return Promise.resolve();\n",
+			"	}\n",
+			"	remove(key, scope, external = false) {\n",
+			"		return Promise.resolve();\n",
+			"	}\n",
+			"}\n",
+		),
 		Rewrite::Programs::Enablement_Marker,
 		Rewrite::Programs::Enablement(),
 	) {
@@ -550,11 +543,9 @@ fn EnablementProgramsLandInBothMethods() {
 /// A missing enablement method is reported as `Absent` with its shape.
 #[test]
 fn EnablementMethodAbsentIsReported() {
-	let Text = "export class A {\n	store(key, value) {\n	}\n}\n";
-
 	assert_eq!(
 		Rewrite::Programs::Fn(
-			Text,
+			"export class A {\n	store(key, value) {\n	}\n}\n",
 			Rewrite::Programs::Enablement_Marker,
 			Rewrite::Programs::Enablement()
 		),

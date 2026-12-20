@@ -67,13 +67,14 @@ pub fn Fn<'a>(
 		false => {},
 
 		true => {
-			let Errors:Vec<String> = Semantic
-				.diagnostics
-				.iter()
-				.map(|Each| Each.to_string())
-				.collect();
-
-			return Err(Errors);
+			return Err({
+				let Eliminated:Vec<String> = Semantic
+					.diagnostics
+					.iter()
+					.map(|Each| Each.to_string())
+					.collect();
+				Eliminated
+			});
 		},
 	}
 
@@ -184,9 +185,10 @@ pub fn Fn<'a>(
 		false => Ok(()),
 
 		true => {
-			let Errors:Vec<String> = R!(Texted_List(Built.diagnostics));
-
-			Err(Errors)
+			Err({
+				let Eliminated:Vec<String> = R!(Texted_List(Built.diagnostics));
+				Eliminated
+			})
 		},
 	}
 }

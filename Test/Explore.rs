@@ -86,14 +86,13 @@ fn the_generated_match_arms_classify_builtins_contexts_and_topics() {
 /// without refusing, and leaves the committed projection unchanged.
 #[test]
 fn the_exploration_runs_over_the_default_layout() {
-	let Layout = Rest::Layout::Default::Fn();
-
-	let Entries = Rest::Server::Product()
-		.Entries()
-		.expect("the product declares an entry set");
-
-	Explore::Fn(&Layout, Entries)
-		.expect("the exploration runs over the pinned source");
+	Explore::Fn(
+		&Rest::Layout::Default::Fn(),
+		Rest::Server::Product()
+			.Entries()
+			.expect("the product declares an entry set"),
+	)
+	.expect("the exploration runs over the pinned source");
 }
 
 /// The rendered exploration matches the committed `Explore.md`.
@@ -101,15 +100,18 @@ fn the_exploration_runs_over_the_default_layout() {
 fn the_committed_explore_projection_is_current() {
 	let Layout = Rest::Layout::Default::Fn();
 
-	let Entries = Rest::Server::Product()
-		.Entries()
-		.expect("the product declares an entry set");
+	let Text = Explore::Render(
+		&Layout,
+		Rest::Server::Product()
+			.Entries()
+			.expect("the product declares an entry set"),
+	)
+	.expect("renders the exploration");
 
-	let Text =
-		Explore::Render(&Layout, Entries).expect("renders the exploration");
-
-	let ElementDir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-
-	Store::Model::Gate(ElementDir, "Explore.md", &Text)
-		.expect("the committed projection is current");
+	Store::Model::Gate(
+		std::path::Path::new(env!("CARGO_MANIFEST_DIR")),
+		"Explore.md",
+		&Text,
+	)
+	.expect("the committed projection is current");
 }

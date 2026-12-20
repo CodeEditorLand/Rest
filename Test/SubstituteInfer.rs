@@ -78,9 +78,10 @@ fn NamedFunctionIsVisible() {
 /// Const and class exports appear in `Names`.
 #[test]
 fn ConstAndClassAreVisible() {
-	let Each = Surface("export const B = 1;\nexport class C {}\n");
-
-	assert_eq!(Each.Names, Set(&["B", "C"]));
+	assert_eq!(
+		Surface("export const B = 1;\nexport class C {}\n").Names,
+		Set(&["B", "C"])
+	);
 }
 
 /// A type alias lands in `Types` and not in `Names`.
@@ -96,44 +97,39 @@ fn TypeAliasIsNotAValue() {
 /// Re-export specifiers appear under their exported names, including aliases.
 #[test]
 fn ReExportSpecifiersAreVisible() {
-	let Each = Surface("export { X, Y as Z } from \"./m.js\";\n");
-
-	assert_eq!(Each.Names, Set(&["X", "Z"]));
+	assert_eq!(
+		Surface("export { X, Y as Z } from \"./m.js\";\n").Names,
+		Set(&["X", "Z"])
+	);
 }
 
 /// `export *` marks the surface `Opaque`.
 #[test]
 fn ExportStarIsOpaque() {
-	let Each = Surface("export * from \"./m.js\";\n");
-
-	assert!(Each.Opaque);
+	assert!(Surface("export * from \"./m.js\";\n").Opaque);
 }
 
 /// An anonymous default export sets `Default`.
 #[test]
 fn DefaultIsRecorded() {
-	let Each = Surface("export default class {}\n");
-
-	assert!(Each.Default);
+	assert!(Surface("export default class {}\n").Default);
 }
 
 /// A module that does not parse returns `Err`.
 #[test]
 fn ParseErrorIsRefused() {
-	let Outcome = Substitute::Infer::Fn("export {", "Module.ts");
-
-	assert!(Outcome.is_err());
+	assert!(Substitute::Infer::Fn("export {", "Module.ts").is_err());
 }
 
 /// A contract whose names exist on both sides yields no gaps.
 #[test]
 fn MatchingContractVerifies() {
-	let Original = Surface("export class ElectronIPCMainProcessService {}\n");
-
-	let Provider = Surface("export class TauriMainProcessService {}\n");
-
 	assert_eq!(
-		Substitute::Infer::Verify(&Electron(), &Original, &Provider),
+		Substitute::Infer::Verify(
+			&Electron(),
+			&Surface("export class ElectronIPCMainProcessService {}\n"),
+			&Surface("export class TauriMainProcessService {}\n")
+		),
 		Vec::new()
 	);
 }
@@ -141,12 +137,12 @@ fn MatchingContractVerifies() {
 /// A provider missing the required name yields an `Absent` gap on `Provider`.
 #[test]
 fn AbsentProviderExportIsRefused() {
-	let Original = Surface("export class ElectronIPCMainProcessService {}\n");
-
-	let Provider = Surface("export class SomethingElse {}\n");
-
 	assert_eq!(
-		Substitute::Infer::Verify(&Electron(), &Original, &Provider),
+		Substitute::Infer::Verify(
+			&Electron(),
+			&Surface("export class ElectronIPCMainProcessService {}\n"),
+			&Surface("export class SomethingElse {}\n")
+		),
 		vec![Substitute::Infer::Gap {
 			Side:"Provider",
 
@@ -161,12 +157,12 @@ fn AbsentProviderExportIsRefused() {
 /// `Original`.
 #[test]
 fn AbsentOriginalExportIsRefused() {
-	let Original = Surface("export class Renamed {}\n");
-
-	let Provider = Surface("export class TauriMainProcessService {}\n");
-
 	assert_eq!(
-		Substitute::Infer::Verify(&Electron(), &Original, &Provider),
+		Substitute::Infer::Verify(
+			&Electron(),
+			&Surface("export class Renamed {}\n"),
+			&Surface("export class TauriMainProcessService {}\n")
+		),
 		vec![Substitute::Infer::Gap {
 			Side:"Original",
 
@@ -180,15 +176,11 @@ fn AbsentOriginalExportIsRefused() {
 /// A provider missing the required default yields an `Absent` `default` gap.
 #[test]
 fn AbsentDefaultIsRefused() {
-	let Original = Surface("export class SharedProcessService {}\n");
-
-	let Provider = Surface("export class SharedProcessService {}\n");
-
 	assert_eq!(
 		Substitute::Infer::Verify(
 			&Substitute::Contract::SharedProcessService(),
-			&Original,
-			&Provider,
+			&Surface("export class SharedProcessService {}\n"),
+			&Surface("export class SharedProcessService {}\n"),
 		),
 		vec![Substitute::Infer::Gap {
 			Side:"Provider",
@@ -203,12 +195,12 @@ fn AbsentDefaultIsRefused() {
 /// An open provider surface leaves a missing name `Unresolved`.
 #[test]
 fn OpaqueProviderLeavesTheNameUnresolved() {
-	let Original = Surface("export class ElectronIPCMainProcessService {}\n");
-
-	let Provider = Surface("export * from \"./m.js\";\n");
-
 	assert_eq!(
-		Substitute::Infer::Verify(&Electron(), &Original, &Provider),
+		Substitute::Infer::Verify(
+			&Electron(),
+			&Surface("export class ElectronIPCMainProcessService {}\n"),
+			&Surface("export * from \"./m.js\";\n")
+		),
 		vec![Substitute::Infer::Gap {
 			Side:"Provider",
 
@@ -225,15 +217,11 @@ fn OpaqueProviderLeavesTheNameUnresolved() {
 /// default `Absent`.
 #[test]
 fn OpaqueProviderDoesNotForwardDefault() {
-	let Original = Surface("export class SharedProcessService {}\n");
-
-	let Provider = Surface("export * from \"./m.js\";\n");
-
 	assert_eq!(
 		Substitute::Infer::Verify(
 			&Substitute::Contract::SharedProcessService(),
-			&Original,
-			&Provider,
+			&Surface("export class SharedProcessService {}\n"),
+			&Surface("export * from \"./m.js\";\n"),
 		),
 		vec![
 			Substitute::Infer::Gap {

@@ -76,13 +76,14 @@ fn Names(Each:&[String]) -> BBTreeSet<String> { Each.iter().cloned().collect() }
 /// Two passes with disjoint resources share one wave.
 #[test]
 fn IndependentPassesShareOneWave() {
-	let Waves = Plan::Fn(&[
-		Pass("A", &[], &["X"], &["Y"]),
-		Pass("B", &[], &["Z"], &["W"]),
-	])
-	.expect("disjoint passes plan");
-
-	assert_eq!(Waves, vec![vec!["A".to_string(), "B".to_string()]]);
+	assert_eq!(
+		Plan::Fn(&[
+			Pass("A", &[], &["X"], &["Y"]),
+			Pass("B", &[], &["Z"], &["W"]),
+		])
+		.expect("disjoint passes plan"),
+		vec![vec!["A".to_string(), "B".to_string()]]
+	);
 }
 
 /// A declared `After` edge puts the predecessor in an earlier wave.
@@ -104,19 +105,17 @@ fn DeclaredEdgeSplitsWaves() {
 /// Two passes with the same identity are refused as `Duplicate`.
 #[test]
 fn DuplicateIsRefused() {
-	let Outcome =
-		Plan::Fn(&[Pass("A", &[], &[], &[]), Pass("A", &[], &[], &[])]);
-
-	assert_eq!(Outcome, Err(Plan::Refusal::Duplicate("A".to_string())));
+	assert_eq!(
+		Plan::Fn(&[Pass("A", &[], &[], &[]), Pass("A", &[], &[], &[])]),
+		Err(Plan::Refusal::Duplicate("A".to_string()))
+	);
 }
 
 /// A pass naming an undeclared predecessor is refused with both identities.
 #[test]
 fn MissingPredecessorIsRefused() {
-	let Outcome = Plan::Fn(&[Pass("A", &["Ghost"], &[], &[])]);
-
 	assert_eq!(
-		Outcome,
+		Plan::Fn(&[Pass("A", &["Ghost"], &[], &[])]),
 		Err(Plan::Refusal::MissingPredecessor {
 			Pass:"A".to_string(),
 
@@ -129,10 +128,8 @@ fn MissingPredecessorIsRefused() {
 /// identities.
 #[test]
 fn CycleIsRefused() {
-	let Outcome =
-		Plan::Fn(&[Pass("A", &["B"], &[], &[]), Pass("B", &["A"], &[], &[])]);
-
-	match Outcome {
+	match Plan::Fn(&[Pass("A", &["B"], &[], &[]), Pass("B", &["A"], &[], &[])])
+	{
 		Err(Plan::Refusal::Cycle(Each)) => {
 			let Names:BBTreeSet<String> = Each.into_iter().collect();
 
@@ -149,10 +146,8 @@ fn CycleIsRefused() {
 /// resource named.
 #[test]
 fn UnorderedWriteConflictIsRefused() {
-	let Outcome =
-		Plan::Fn(&[Pass("A", &[], &[], &["Y"]), Pass("B", &[], &[], &["Y"])]);
-
-	match Outcome {
+	match Plan::Fn(&[Pass("A", &[], &[], &["Y"]), Pass("B", &[], &[], &["Y"])])
+	{
 		Err(Plan::Refusal::UnorderedConflict { Left, Right, Resources }) => {
 			assert_eq!(Left, "A");
 
@@ -170,13 +165,15 @@ fn UnorderedWriteConflictIsRefused() {
 /// A declared order resolves a write conflict into two waves.
 #[test]
 fn OrderedWriteConflictIsAllowed() {
-	let Waves = Plan::Fn(&[
-		Pass("A", &[], &[], &["Y"]),
-		Pass("B", &["A"], &[], &["Y"]),
-	])
-	.expect("a declared order resolves the conflict");
-
-	assert_eq!(Waves.len(), 2);
+	assert_eq!(
+		Plan::Fn(&[
+			Pass("A", &[], &[], &["Y"]),
+			Pass("B", &["A"], &[], &["Y"]),
+		])
+		.expect("a declared order resolves the conflict")
+		.len(),
+		2
+	);
 }
 
 /// The same pass set plans the same waves.

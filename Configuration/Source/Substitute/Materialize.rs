@@ -150,31 +150,33 @@ pub fn Source(Each:&Type::Substitution, Specifier:&str) -> String {
 	let mut Text = String::new();
 
 	for Export in Each.Exports.iter() {
-		let Statement = match Export.Replacement == Export.Original {
-			true => {
-				crate::Rewrite::Programs::Substitute_Re_Export_Bare(
-					&Export.Original,
-					Specifier,
-				)
-			},
+		Text.push_str(
+			(match Export.Replacement == Export.Original {
+				true => {
+					crate::Rewrite::Programs::Substitute_Re_Export_Bare(
+						&Export.Original,
+						Specifier,
+					)
+				},
 
-			false => {
-				crate::Rewrite::Programs::Substitute_Re_Export_Alias(
-					&Export.Replacement,
-					&Export.Original,
-					Specifier,
-				)
-			},
-		};
-
-		Text.push_str(Statement.trim_end());
+				false => {
+					crate::Rewrite::Programs::Substitute_Re_Export_Alias(
+						&Export.Replacement,
+						&Export.Original,
+						Specifier,
+					)
+				},
+			})
+			.trim_end(),
+		);
 
 		Text.push('\n');
 	}
 
 	if Each.IncludeDefault {
 		Text.push_str(
-			crate::Rewrite::Programs::Substitute_Re_Export_Default(Specifier).trim_end(),
+			crate::Rewrite::Programs::Substitute_Re_Export_Default(Specifier)
+				.trim_end(),
 		);
 
 		Text.push('\n');

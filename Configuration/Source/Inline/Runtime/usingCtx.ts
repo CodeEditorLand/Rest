@@ -57,9 +57,7 @@ export default function _usingCtx(): UsingScope {
 			throw new TypeError("Object expected.");
 		}
 
-		const Release = value[Dispose];
-
-		if (typeof Release !== "function") {
+		if (typeof value[Dispose] !== "function") {
 			throw new TypeError("Object not disposable.");
 		}
 

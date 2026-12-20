@@ -78,13 +78,14 @@ fn Imported(Line:&str) -> Option<(&'static str, String)> {
 
 		if Line.contains(&Quoted.Finish()) {
 			// `import <Local> from "<module>";`
-			let Local = Line
-				.trim_start_matches("import ")
-				.split_whitespace()
-				.next()?
-				.to_string();
 
-			return Some((Name, Local));
+			return Some((
+				Name,
+				Line.trim_start_matches("import ")
+					.split_whitespace()
+					.next()?
+					.to_string(),
+			));
 		}
 	}
 

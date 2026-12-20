@@ -77,29 +77,29 @@ pub fn Props_Of(
 			continue;
 		};
 
-		let Name = match &Prop_One.key {
-			PropertyKey::StaticIdentifier(Ident) => Ident.name.as_str(),
+		Out.push((
+			(match &Prop_One.key {
+				PropertyKey::StaticIdentifier(Ident) => Ident.name.as_str(),
 
-			_ => continue,
-		};
+				_ => continue,
+			})
+			.to_string(),
+			match &Prop_One.value {
+				Expression::StringLiteral(Lit) => {
+					R!(Lit.value.as_str() |> Map(str::to_string) |> Default)
+				},
 
-		let Value = match &Prop_One.value {
-			Expression::StringLiteral(Lit) => {
-				R!(Lit.value.as_str() |> Map(str::to_string) |> Default)
+				Other => {
+					let Span = Other.span();
+
+					let Start = (Span.start as usize).min(Text.len());
+
+					let End = (Span.end as usize).min(Text.len()).max(Start);
+
+					Text[Start..End].trim().to_string()
+				},
 			},
-
-			Other => {
-				let Span = Other.span();
-
-				let Start = (Span.start as usize).min(Text.len());
-
-				let End = (Span.end as usize).min(Text.len()).max(Start);
-
-				Text[Start..End].trim().to_string()
-			},
-		};
-
-		Out.push((Name.to_string(), Value));
+		));
 	}
 
 	Out
@@ -174,13 +174,12 @@ pub fn Key_Of(
 					continue;
 				};
 
-				let Name = match &Prop_One.key {
+				if (match &Prop_One.key {
 					PropertyKey::StaticIdentifier(Ident) => Ident.name.as_str(),
 
 					_ => continue,
-				};
-
-				if Name != Wanted {
+				}) != Wanted
+				{
 					continue;
 				}
 

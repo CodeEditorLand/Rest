@@ -50,15 +50,14 @@ fn PayloadFollowsTheAnchor() {
 		"/* __LAND_EXPOSE_ACCESSOR__ */",
 	) {
 		Insert::Outcome::Inserted(Each) => {
-			let Anchor = Each
-				.find("workbench.startup();")
-				.expect("the anchor is present");
-
-			let Payload = Each
-				.find("ExposeAccessor(instantiationService);")
-				.expect("the payload is present");
-
-			assert!(Anchor < Payload, "the payload follows the anchor");
+			assert!(
+				Each.find("workbench.startup();")
+					.expect("the anchor is present")
+					< Each
+						.find("ExposeAccessor(instantiationService);")
+						.expect("the payload is present"),
+				"the payload follows the anchor"
+			);
 
 			assert!(
 				Each.contains("/* __LAND_EXPOSE_ACCESSOR__ payload:"),
@@ -84,21 +83,24 @@ fn PayloadFollowsTheAnchor() {
 /// A second insertion of the same payload reports `AlreadyPresent`.
 #[test]
 fn SecondInsertionIsAlreadyPresent() {
-	let First = match Insert::Fn(
-		"const a = 1;\n",
-		"const a = 1;",
-		"call();",
-		"/* __LAND_MARK__ */",
-	) {
-		Insert::Outcome::Inserted(Each) => Each,
-
-		Other => {
-			panic!("expected an insertion, got {:?}", Other);
-		},
-	};
-
 	assert_eq!(
-		Insert::Fn(&First, "const a = 1;", "call();", "/* __LAND_MARK__ */"),
+		Insert::Fn(
+			&(match Insert::Fn(
+				"const a = 1;\n",
+				"const a = 1;",
+				"call();",
+				"/* __LAND_MARK__ */",
+			) {
+				Insert::Outcome::Inserted(Each) => Each,
+
+				Other => {
+					panic!("expected an insertion, got {:?}", Other);
+				},
+			}),
+			"const a = 1;",
+			"call();",
+			"/* __LAND_MARK__ */"
+		),
 		Insert::Outcome::AlreadyPresent
 	);
 }
@@ -121,14 +123,12 @@ fn AbsentAnchorIsReported() {
 /// line after it.
 #[test]
 fn ImportAtTheTopOfAModule() {
-	let Outcome = Insert::Fn(
+	match Insert::Fn(
 		"import { A } from './a.js';\nconst b = 2;\n",
 		"import { A } from './a.js';",
 		"import { B } from './b.js';",
 		"/* __LAND_IMPORT__ */",
-	);
-
-	match Outcome {
+	) {
 		Insert::Outcome::Inserted(Each) => {
 			assert!(Each.contains("import { B } from './b.js';"));
 

@@ -62,13 +62,11 @@ fn Replace(
 /// One declaration is replaced at its byte span.
 #[test]
 fn OneDeclarationIsRewritten() {
-	let Outcome = Patch::Fn(
-		&"registerSingleton(Service, Old, Delayed);\n",
-		&[Replace(27, 30, "Old", "New")],
-	);
-
 	assert_eq!(
-		Outcome,
+		Patch::Fn(
+			&"registerSingleton(Service, Old, Delayed);\n",
+			&[Replace(27, 30, "Old", "New")],
+		),
 		Ok("registerSingleton(Service, New, Delayed);\n".to_string())
 	);
 }
@@ -76,13 +74,11 @@ fn OneDeclarationIsRewritten() {
 /// CRLF line endings and neighbouring lines survive an edit.
 #[test]
 fn UnrelatedBytesArePreserved() {
-	let Outcome = Patch::Fn(
-		&"// keep\r\nconst A = 1;\r\nconst B = 2;\r\n",
-		&[Replace(33, 34, "2", "3")],
-	);
-
 	assert_eq!(
-		Outcome,
+		Patch::Fn(
+			&"// keep\r\nconst A = 1;\r\nconst B = 2;\r\n",
+			&[Replace(33, 34, "2", "3")],
+		),
 		Ok("// keep\r\nconst A = 1;\r\nconst B = 3;\r\n".to_string())
 	);
 }
@@ -90,65 +86,72 @@ fn UnrelatedBytesArePreserved() {
 /// Two empty spans insert at the start and the end of the text.
 #[test]
 fn InsertionAtBothEnds() {
-	let Outcome = Patch::Fn(
-		&"body",
-		&[Replace(0, 0, "", "head;"), Replace(4, 4, "", ";tail")],
+	assert_eq!(
+		Patch::Fn(
+			&"body",
+			&[Replace(0, 0, "", "head;"), Replace(4, 4, "", ";tail")],
+		),
+		Ok("head;body;tail".to_string())
 	);
-
-	assert_eq!(Outcome, Ok("head;body;tail".to_string()));
 }
 
 /// A span whose end precedes its start is refused as `Range`.
 #[test]
 fn ReversedSpanIsRefused() {
-	let Outcome = Patch::Fn("abc", &[Replace(2, 1, "", "")]);
-
-	assert_eq!(Outcome, Err(Patch::Refusal::Range));
+	assert_eq!(
+		Patch::Fn("abc", &[Replace(2, 1, "", "")]),
+		Err(Patch::Refusal::Range)
+	);
 }
 
 /// A span past the end of the source is refused as `Range`.
 #[test]
 fn SpanPastTheEndIsRefused() {
-	let Outcome = Patch::Fn("abc", &[Replace(0, 4, "abc", "")]);
-
-	assert_eq!(Outcome, Err(Patch::Refusal::Range));
+	assert_eq!(
+		Patch::Fn("abc", &[Replace(0, 4, "abc", "")]),
+		Err(Patch::Refusal::Range)
+	);
 }
 
 /// A span that splits a multi-byte code point is refused as `Boundary`.
 #[test]
 fn SplitCodePointIsRefused() {
 	// `é` is two bytes; offset 1 is inside the code point.
-	let Outcome = Patch::Fn(&"é", &[Replace(0, 1, "é", "e")]);
 
-	assert_eq!(Outcome, Err(Patch::Refusal::Boundary));
+	assert_eq!(
+		Patch::Fn(&"é", &[Replace(0, 1, "é", "e")]),
+		Err(Patch::Refusal::Boundary)
+	);
 }
 
 /// Two overlapping spans are refused as `Overlap`.
 #[test]
 fn OverlapIsRefused() {
-	let Outcome = Patch::Fn(
-		"abcdef",
-		&[Replace(0, 3, "abc", "x"), Replace(2, 4, "cd", "y")],
+	assert_eq!(
+		Patch::Fn(
+			"abcdef",
+			&[Replace(0, 3, "abc", "x"), Replace(2, 4, "cd", "y")],
+		),
+		Err(Patch::Refusal::Overlap)
 	);
-
-	assert_eq!(Outcome, Err(Patch::Refusal::Overlap));
 }
 
 /// Two insertions at the same point are refused as `AmbiguousInsertion`.
 #[test]
 fn TwoInsertionsAtOnePointAreRefused() {
-	let Outcome =
-		Patch::Fn("body", &[Replace(2, 2, "", "A"), Replace(2, 2, "", "B")]);
-
-	assert_eq!(Outcome, Err(Patch::Refusal::AmbiguousInsertion));
+	assert_eq!(
+		Patch::Fn("body", &[Replace(2, 2, "", "A"), Replace(2, 2, "", "B")]),
+		Err(Patch::Refusal::AmbiguousInsertion)
+	);
 }
 
 /// A span whose bytes differ from `Expected` is refused as `Drift`.
 #[test]
 fn DriftedBytesAreRefused() {
-	let Outcome = Patch::Fn("const A = 1;", &[Replace(10, 11, "2", "3")]);
-
-	assert_eq!(Outcome, Err(Patch::Refusal::Drift));
+	assert_eq!(
+		Patch::Fn("const A = 1;", &[Replace(10, 11, "2", "3")]),
+		Err(Patch::Refusal::Drift)
+	);
 }
 
 /// An empty edit set returns the source unchanged.

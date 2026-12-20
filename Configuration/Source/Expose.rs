@@ -70,12 +70,11 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 		false => {},
 	}
 
-	let Web =
-		Path.ends_with("/web.main.js") || Path.ends_with("/web.factory.js");
-
 	let Desktop = Path.ends_with("/desktop.main.js");
 
-	if !Web && !Desktop {
+	if !(Path.ends_with("/web.main.js") || Path.ends_with("/web.factory.js"))
+		&& !Desktop
+	{
 		return Outcome::Unchanged;
 	}
 
@@ -195,21 +194,17 @@ impl<'a> Visit<'a> for Anchors {
 	fn visit_variable_declaration(&mut self, It:&VariableDeclaration<'a>) {
 		if self.Startup.is_none() {
 			let Matches = It.declarations.iter().any(|Each| {
-				let Named = Each
-					.id
+				Each.id
 					.get_identifier_name()
 					.map(|Each| Each.as_str() == "instantiationService")
-					.unwrap_or(false);
+					.unwrap_or(false)
+					&& (match &Each.init {
+						Some(Expression::CallExpression(Each)) => {
+							Property(&Each.callee).as_deref() == Some("startup")
+						},
 
-				let Startup = match &Each.init {
-					Some(Expression::CallExpression(Each)) => {
-						Property(&Each.callee).as_deref() == Some("startup")
-					},
-
-					_ => false,
-				};
-
-				Named && Startup
+						_ => false,
+					})
 			});
 
 			if Matches {
@@ -228,14 +223,11 @@ impl<'a> Visit<'a> for Anchors {
 		if self.Ready.is_none() {
 			match &It.expression {
 				Expression::CallExpression(Each) => {
-					let Completes =
-						Property(&Each.callee).as_deref() == Some("complete");
 
-					let Argument = Each.arguments.iter().any(|Each| {
+
+					if (Property(&Each.callee).as_deref() == Some("complete")) && Each.arguments.iter().any(|Each| {
 						matches!(Each, Argument::Identifier(Each) if Each.name.as_str() == "workbench")
-					});
-
-					if Completes && Argument {
+					}) {
 						self.Ready = Some(It.span.end as usize);
 					}
 				},

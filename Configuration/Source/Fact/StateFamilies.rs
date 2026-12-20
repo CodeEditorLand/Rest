@@ -82,9 +82,8 @@ impl<'a> Visit<'a> for Collector<'a> {
 				.members
 				.iter()
 				.map(|Each| {
-					let Text = self.Slice(Each.span().start, Each.span().end);
-
-					Text.split('=')
+					self.Slice(Each.span().start, Each.span().end)
+						.split('=')
 						.next()
 						.unwrap_or("")
 						.trim()

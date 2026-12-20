@@ -91,13 +91,14 @@ pub fn Fn(Text:&str, Rules:&[Rule], Marker:Option<&str>) -> Outcome {
 
 	match Applied {
 		true => {
-			let Text = match Marker {
-				Some(Each) => format!("{}\n{}", Each, Next),
+			Outcome::Changed {
+				Absent,
+				Text:match Marker {
+					Some(Each) => format!("{}\n{}", Each, Next),
 
-				None => Next,
-			};
-
-			Outcome::Changed { Absent, Text }
+					None => Next,
+				},
+			}
 		},
 
 		false => Outcome::Absent(Absent),

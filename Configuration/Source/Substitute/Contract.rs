@@ -366,18 +366,19 @@ pub fn Witness(EditorRoot:&std::path::Path) -> Vec<(String, bool)> {
 	let mut Verdict:Vec<(String, bool)> = Vec::new();
 
 	for Each in Registry() {
-		let Relative = Each.OriginalModule.trim_start_matches("vs/");
-
-		let TypeScript = EditorRoot
-			.join("src")
-			.join("vs")
-			.join(format!("{}.ts", Relative.trim_end_matches(".js")));
+		let TypeScript = EditorRoot.join("src").join("vs").join(format!(
+			"{}.ts",
+			Each.OriginalModule
+				.trim_start_matches("vs/")
+				.trim_end_matches(".js")
+		));
 
 		let JavaScript = EditorRoot.join("src").join(&Each.OriginalModule);
 
-		let Present = TypeScript.exists() || JavaScript.exists();
-
-		Verdict.push((Each.Identity.clone(), Present));
+		Verdict.push((
+			Each.Identity.clone(),
+			TypeScript.exists() || JavaScript.exists(),
+		));
 	}
 
 	Verdict

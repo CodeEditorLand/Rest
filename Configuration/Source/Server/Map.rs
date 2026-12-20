@@ -59,11 +59,12 @@ pub fn Fn(Written:&[PathBuf]) -> anyhow::Result<usize> {
 			},
 		}
 
-		let Text = std::fs::read_to_string(Module).map_err(|Why| {
-			anyhow::anyhow!("Cannot read {}: {}", Module.display(), Why)
-		})?;
-
-		match crate::Strip::SourceMap(&Text, false) {
+		match crate::Strip::SourceMap(
+			&std::fs::read_to_string(Module).map_err(|Why| {
+				anyhow::anyhow!("Cannot read {}: {}", Module.display(), Why)
+			})?,
+			false,
+		) {
 			Some(Each) => {
 				Write!(Module, Each);
 			},

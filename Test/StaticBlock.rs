@@ -39,12 +39,11 @@ use Rest::StaticBlock;
 /// The class name inside its static block becomes `this` under the marker.
 #[test]
 fn ClassNameBecomesThisInTheBlock() {
-	let Outcome = StaticBlock::Fn(
+	let Text = match StaticBlock::Fn(
 		"class A {\n    static {\n        A.start();\n    }\n}\n",
 	)
-	.expect("the module parses");
-
-	let Text = match Outcome {
+	.expect("the module parses")
+	{
 		StaticBlock::Outcome::Rewritten(Each) => Each,
 
 		Other => {
@@ -63,18 +62,16 @@ fn ClassNameBecomesThisInTheBlock() {
 /// becomes `this`.
 #[test]
 fn NestedFunctionKeepsItsReceiver() {
-	let Code = concat!(
+	match StaticBlock::Fn(concat!(
 		"class A {\n",
 		"    static {\n",
 		"        function inner() { return A.x; }\n",
 		"        A.y();\n",
 		"    }\n",
 		"}\n",
-	);
-
-	let Outcome = StaticBlock::Fn(Code).expect("the module parses");
-
-	match Outcome {
+	))
+	.expect("the module parses")
+	{
 		StaticBlock::Outcome::Rewritten(Each) => {
 			assert!(Each.contains("function inner() { return A.x; }"));
 
@@ -90,17 +87,15 @@ fn NestedFunctionKeepsItsReceiver() {
 /// An arrow function inside the block gets `this`, because it inherits it.
 #[test]
 fn ArrowFunctionInheritsThis() {
-	let Code = concat!(
+	match StaticBlock::Fn(concat!(
 		"class A {\n",
 		"    static {\n",
 		"        const read = () => A.value;\n",
 		"    }\n",
 		"}\n",
-	);
-
-	let Outcome = StaticBlock::Fn(Code).expect("the module parses");
-
-	match Outcome {
+	))
+	.expect("the module parses")
+	{
 		StaticBlock::Outcome::Rewritten(Each) => {
 			assert!(Each.contains("() => this.value"));
 		},
@@ -124,20 +119,21 @@ fn ClassWithoutStaticBlockIsAbsent() {
 /// A second run over the marked text is `AlreadyPresent`.
 #[test]
 fn SecondRunIsAlreadyPresent() {
-	let First = match StaticBlock::Fn(
-		"class A {\n    static {\n        A.start();\n    }\n}\n",
-	)
-	.expect("the module parses")
-	{
-		StaticBlock::Outcome::Rewritten(Each) => Each,
-
-		Other => {
-			panic!("expected a rewrite, got {:?}", Other);
-		},
-	};
-
 	assert_eq!(
-		StaticBlock::Fn(&First).expect("the module parses"),
+		StaticBlock::Fn(
+			&(match StaticBlock::Fn(
+				"class A {\n    static {\n        A.start();\n    }\n}\n",
+			)
+			.expect("the module parses")
+			{
+				StaticBlock::Outcome::Rewritten(Each) => Each,
+
+				Other => {
+					panic!("expected a rewrite, got {:?}", Other);
+				},
+			})
+		)
+		.expect("the module parses"),
 		StaticBlock::Outcome::AlreadyPresent
 	);
 }
@@ -151,16 +147,16 @@ fn ParseErrorIsRefused() {
 /// A binding the block declares shadows the class name.
 #[test]
 fn LocalBindingShadowsTheClassName() {
-	let Code = concat!(
+	match StaticBlock::Fn(concat!(
 		"class Example {\n",
 		"    static {\n",
 		"        const Example = 7;\n",
 		"        consume(Example);\n",
 		"    }\n",
 		"}\n",
-	);
-
-	match StaticBlock::Fn(Code).expect("the module parses") {
+	))
+	.expect("the module parses")
+	{
 		StaticBlock::Outcome::Absent => {},
 
 		StaticBlock::Outcome::Rewritten(Each) => {

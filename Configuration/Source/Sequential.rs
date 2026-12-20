@@ -94,12 +94,10 @@ pub fn Selected(
 ) -> Option<Result<Outcome, Vec<String>>> {
 	let Normalised = Module.replace('\\', "/");
 
-	let Owned = Selections.iter().any(|Each| {
+	match Selections.iter().any(|Each| {
 		Normalised == Each.Module
 			|| Normalised.ends_with(&format!("/{}", Each.Module))
-	});
-
-	match Owned {
+	}) {
 		true => Some(Fn(Text, Bundled)),
 
 		false => None,
@@ -146,13 +144,12 @@ pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
 			},
 		};
 
-		let SideEffect = Declaration
+		match Declaration
 			.specifiers
 			.as_ref()
 			.map(|Each| Each.is_empty())
-			.unwrap_or(true);
-
-		match SideEffect {
+			.unwrap_or(true)
+		{
 			true => {},
 
 			false => {

@@ -76,9 +76,11 @@ pub fn Fn(
 			// A Node builtin or a host-provided module (`electron` is replaced
 			// by the product's service layer) is not an npm package to place.
 			// `node:`-prefixed specifiers name the same builtins.
-			let Bare = Name.strip_prefix("node:").unwrap_or(&Name);
 
-			if crate::Reach::Explore::Is_Builtin(Bare) || Name == "electron" {
+			if crate::Reach::Explore::Is_Builtin(
+				Name.strip_prefix("node:").unwrap_or(&Name),
+			) || Name == "electron"
+			{
 				continue;
 			}
 

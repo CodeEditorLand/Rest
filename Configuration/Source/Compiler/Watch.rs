@@ -195,20 +195,19 @@ mod Test {
 		// the wrong reason.
 		let (_Sender, Receive) = tokio::sync::mpsc::unbounded_channel();
 
-		let Ended = timeout(
-			Duration::from_secs(5),
-			Loop::Fn(
-				Receive,
-				Stop.clone(),
-				crate::Configuration::Compile::Struct::default(),
-				&Actual::Struct,
-			),
-		)
-		.await
-		.expect("the watcher kept running after its consumer went away");
-
 		assert!(
-			Ended.is_ok(),
+			timeout(
+				Duration::from_secs(5),
+				Loop::Fn(
+					Receive,
+					Stop.clone(),
+					crate::Configuration::Compile::Struct::default(),
+					&Actual::Struct,
+				),
+			)
+			.await
+			.expect("the watcher kept running after its consumer went away")
+			.is_ok(),
 			"a gone consumer was reported as a failed watcher"
 		);
 	}
@@ -248,16 +247,16 @@ mod Test {
 	async fn watch_reports_a_compile_error_and_keeps_listening() {
 		let Output = Arc::new(Mutex::new(Vec::<u8>::new()));
 
-		let Subscriber = tracing_subscriber::fmt()
-			.with_ansi(false)
-			.with_writer({
-				let Output = Output.clone();
+		let _Guard = tracing::subscriber::set_default(
+			tracing_subscriber::fmt()
+				.with_ansi(false)
+				.with_writer({
+					let Output = Output.clone();
 
-				move || Capture(Output.clone())
-			})
-			.finish();
-
-		let _Guard = tracing::subscriber::set_default(Subscriber);
+					move || Capture(Output.clone())
+				})
+				.finish(),
+		);
 
 		let (Send, Receive) = tokio::sync::mpsc::unbounded_channel();
 
@@ -300,10 +299,8 @@ mod Test {
 			"the watcher ended on a compile error: {Ended:?}"
 		);
 
-		let Seen = Seen.lock().unwrap().clone();
-
 		assert_eq!(
-			Seen,
+			Seen.lock().unwrap().clone(),
 			vec!["First.ts".to_string(), "Second.ts".to_string()],
 			"the watcher stopped listening after a failed rebuild"
 		);
@@ -324,16 +321,16 @@ mod Test {
 	async fn watch_reports_a_pipeline_failure_and_stops() {
 		let Output = Arc::new(Mutex::new(Vec::<u8>::new()));
 
-		let Subscriber = tracing_subscriber::fmt()
-			.with_ansi(false)
-			.with_writer({
-				let Output = Output.clone();
+		let _Guard = tracing::subscriber::set_default(
+			tracing_subscriber::fmt()
+				.with_ansi(false)
+				.with_writer({
+					let Output = Output.clone();
 
-				move || Capture(Output.clone())
-			})
-			.finish();
-
-		let _Guard = tracing::subscriber::set_default(Subscriber);
+					move || Capture(Output.clone())
+				})
+				.finish(),
+		);
 
 		let (Send, Receive) = tokio::sync::mpsc::unbounded_channel();
 
@@ -342,20 +339,19 @@ mod Test {
 		// No stop signal is ever sent: only the loop itself can end it here.
 		Send.send(Write("First.ts")).unwrap();
 
-		let Outcome = timeout(
-			Duration::from_secs(5),
-			Loop::Fn(
-				Receive,
-				Stop.clone(),
-				crate::Configuration::Compile::Struct::default(),
-				&Unrunnable,
-			),
-		)
-		.await
-		.expect("the watcher kept running although its build cannot run");
-
 		assert!(
-			Outcome.is_err(),
+			timeout(
+				Duration::from_secs(5),
+				Loop::Fn(
+					Receive,
+					Stop.clone(),
+					crate::Configuration::Compile::Struct::default(),
+					&Unrunnable,
+				),
+			)
+			.await
+			.expect("the watcher kept running although its build cannot run")
+			.is_err(),
 			"a build that cannot run was reported as a healthy stop"
 		);
 

@@ -44,45 +44,46 @@ pub fn From<'a>(
 
 	let Kinds = crate::Fact::Kinds::Defaults();
 
-	let Services = crate::Fact::Match::From(Text, Program, &Kinds)
-		.into_iter()
-		.filter(|Hit| Hit.ID == "Services")
-		.map(|Hit| {
-			Store::Service::Type {
-				Dependents:0,
+	(
+		crate::Fact::Match::From(Text, Program, &Kinds)
+			.into_iter()
+			.filter(|Hit| Hit.ID == "Services")
+			.map(|Hit| {
+				Store::Service::Type {
+					Dependents:0,
 
-				Derivation:String::from("oxc:createDecorator"),
+					Derivation:String::from("oxc:createDecorator"),
 
-				Id:Hit.Key,
+					Id:Hit.Key,
 
-				Line:Some(Hit.Line),
+					Line:Some(Hit.Line),
 
-				Module:String::new(),
+					Module:String::new(),
 
-				Resolution:Store::Service::Resolution {
-					Evidence:String::from("createDecorator('...')"),
+					Resolution:Store::Service::Resolution {
+						Evidence:String::from("createDecorator('...')"),
 
-					Key:String::from("Id"),
+						Key:String::from("Id"),
 
-					Mechanism:String::from("createDecorator"),
+						Mechanism:String::from("createDecorator"),
 
-					Module:String::from(
-						"vs/platform/instantiation/common/instantiation.ts",
-					),
-				},
+						Module:String::from(
+							"vs/platform/instantiation/common/instantiation.ts",
+						),
+					},
 
-				Side:String::new(),
+					Side:String::new(),
 
-				SourceSha256:None,
+					SourceSha256:None,
 
-				Symbol:Hit.Symbol,
+					Symbol:Hit.Symbol,
 
-				Type:Hit.Interface,
-			}
-		})
-		.collect();
-
-	(Services, Names.Names)
+					Type:Hit.Interface,
+				}
+			})
+			.collect(),
+		Names.Names,
+	)
 }
 
 /// Which side a module belongs to, by VSCode's own directory convention.

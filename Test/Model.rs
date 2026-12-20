@@ -45,9 +45,8 @@ use std::path::Path;
 /// `LAND_MODEL_WRITE` is set in the environment (the regeneration switch).
 fn Projected(ElementDir:&Path, File:&str, Text:&str) {
 	if std::env::var("LAND_MODEL_WRITE").is_ok() {
-		let At = ElementDir.join("Model").join(File);
-
-		std::fs::write(&At, Text).expect("writes the projection");
+		std::fs::write(&ElementDir.join("Model").join(File), Text)
+			.expect("writes the projection");
 	}
 
 	Store::Model::Gate(ElementDir, File, Text)
@@ -226,26 +225,29 @@ fn the_committed_services_projection_is_current() {
 
 	Projected(ElementDir, "Requirement.md", &Requirement_Text);
 
-	let Output = format!(
-		"Services.md={};Channels.md={};Schemas.md={};Proxies.md={};Conditions.\
-		 md={};Commands.md={};Extensions.md={};Workarounds.md={};Requirement.\
-		 md={}",
-		Store::Model::Digest_Of(&Services),
-		Store::Model::Digest_Of(&Channels),
-		Store::Model::Digest_Of(&Schemas),
-		Store::Model::Digest_Of(&Proxies),
-		Store::Model::Digest_Of(&Conditions),
-		Store::Model::Digest_Of(&Commands),
-		Store::Model::Digest_Of(&Extensions),
-		Store::Model::Digest_Of(&Workarounds),
-		Store::Model::Digest_Of(&Requirement_Text),
-	);
-
-	let Run = Rest::Model::Receipt::Fn("working-tree", &Output);
-
 	Projected(
 		ElementDir,
 		"Receipts.md",
-		&Store::Model::Receipts("Rest", "working-tree", &[Run]),
+		&Store::Model::Receipts(
+			"Rest",
+			"working-tree",
+			&[Rest::Model::Receipt::Fn(
+				"working-tree",
+				&format!(
+					"Services.md={};Channels.md={};Schemas.md={};Proxies.\
+					 md={};Conditions.md={};Commands.md={};Extensions.md={};\
+					 Workarounds.md={};Requirement.md={}",
+					Store::Model::Digest_Of(&Services),
+					Store::Model::Digest_Of(&Channels),
+					Store::Model::Digest_Of(&Schemas),
+					Store::Model::Digest_Of(&Proxies),
+					Store::Model::Digest_Of(&Conditions),
+					Store::Model::Digest_Of(&Commands),
+					Store::Model::Digest_Of(&Extensions),
+					Store::Model::Digest_Of(&Workarounds),
+					Store::Model::Digest_Of(&Requirement_Text),
+				),
+			)],
+		),
 	);
 }

@@ -168,53 +168,52 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 /// Read every extension directory under one root.
 fn Scan(Base:&Path) -> Vec<Found> {
-	let Entries = Connective::Recover! {
-		Result: std::fs::read_dir(Base),
+	// Every extension directory is its own pair of small JSON reads, so the
+	// scan runs on rayon's pool and the results keep the directory order.
+	{
+		let Eliminated:Vec<PathBuf> = Connective::Recover! {
+			Result: std::fs::read_dir(Base),
 
-		Miss: return vec![],
-	};
-
-	let Directories:Vec<PathBuf> = Entries
+			Miss: return vec![],
+		}
 		.flatten()
 		.map(|Each| Each.path())
 		.filter(|Directory| Directory.is_dir())
 		.collect();
+		Eliminated
+	}
+	.par_iter()
+	.filter_map(|Directory:&PathBuf| -> Option<Found> {
+		let Entry = match R!(Name(Directory)) {
+			Some(Each) if !Each.starts_with('.') => Each.to_string(),
 
-	// Every extension directory is its own pair of small JSON reads, so the
-	// scan runs on rayon's pool and the results keep the directory order.
-	Directories
-		.par_iter()
-		.filter_map(|Directory:&PathBuf| -> Option<Found> {
-			let Entry = match R!(Name(Directory)) {
-				Some(Each) if !Each.starts_with('.') => Each.to_string(),
+			_ => return None,
+		};
 
-				_ => return None,
-			};
+		let Raw = Connective::Recover! {
+			Result: std::fs::read_to_string(Directory.join("package.json")),
+			Miss: return None,
+		};
 
-			let Raw = Connective::Recover! {
-				Result: std::fs::read_to_string(Directory.join("package.json")),
-				Miss: return None,
-			};
+		let mut Manifest:Value = Connective::Recover! {
+			Result: serde_json::from_str(&Raw),
+			Miss: return None,
+		};
 
-			let mut Manifest:Value = Connective::Recover! {
-				Result: serde_json::from_str(&Raw),
-				Miss: return None,
-			};
-
-			// `package.nls.json` holds the strings a manifest refers to as
-			// `%key%`. Resolved here rather than at read time by the consumer,
-			// so every consumer gets the same text.
-			let NLS = R!(std::fs::read_to_string(Directory.join("package.nls.json"))
+		// `package.nls.json` holds the strings a manifest refers to as
+		// `%key%`. Resolved here rather than at read time by the consumer,
+		// so every consumer gets the same text.
+		let NLS = R!(std::fs::read_to_string(Directory.join("package.nls.json"))
 					.ok()
 					.and_then(|Each| serde_json::from_str::<Value>(&Each).ok())
 					.map(|Each| Messages(&Each))
 					|> Default);
 
-			if !NLS.is_empty() {
-				Resolve(&mut Manifest, &NLS);
-			}
+		if !NLS.is_empty() {
+			Resolve(&mut Manifest, &NLS);
+		}
 
-			let Publisher = R!(Manifest
+		let Publisher = R!(Manifest
 				|> Key("publisher")
 				|> Texted
 				|> Map(|Each| Each.to_string())
@@ -224,7 +223,7 @@ fn Scan(Base:&Path) -> Vec<Found> {
 					.unwrap_or("unknown")
 					.to_string()));
 
-			let Name = R!(Manifest
+		let Name = R!(Manifest
 				|> Key("name")
 				|> Texted
 				|> Map(|Each| Each.to_string())
@@ -234,23 +233,25 @@ fn Scan(Base:&Path) -> Vec<Found> {
 					.collect::<Vec<_>>()
 					.join(".")));
 
-			let Name = match Name.is_empty() {
-				true => Entry.clone(),
+		Some(Found {
+			Builtin:false,
 
-				false => Name,
-			};
+			ID:format!(
+				"{}.{}",
+				Publisher,
+				(match Name.is_empty() {
+					true => Entry.clone(),
 
-			Some(Found {
-				Builtin:false,
+					false => Name,
+				})
+			),
 
-				ID:format!("{}.{}", Publisher, Name),
+			Manifest,
 
-				Manifest,
-
-				Path:R!(Directory |> Lossy),
-			})
+			Path:R!(Directory |> Lossy),
 		})
-		.collect()
+	})
+	.collect()
 }
 
 /// Flatten `package.nls.json` into `key -> message`, accepting a string or a
@@ -291,10 +292,8 @@ fn Messages(Source:&Value) -> Map<String, Value> {
 fn Resolve(Value:&mut Value, NLS:&Map<String, Value>) {
 	match Value {
 		Value::String(Each) => {
-			let Trimmed =
-				Each.strip_prefix('%').and_then(|Each| Each.strip_suffix('%'));
-
-			match Trimmed {
+			match Each.strip_prefix('%').and_then(|Each| Each.strip_suffix('%'))
+			{
 				Some(Key) => {
 					match NLS.get(Key).and_then(|Each| Each.as_str()) {
 						Some(Message) => {
@@ -445,17 +444,19 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 			continue;
 		}
 
-		let Options = crate::Configuration::Compile::Struct::Fn(
-			vec![vec![R!(Source |> Lossy)]],
-			vec![
-				"node_modules".to_string(),
-				".d.ts".to_string(),
-				"/test/".to_string(),
-			],
-			R!(Output |> Lossy),
-		);
-
-		crate::Compiler::Run::Fn(Options, false).await?;
+		crate::Compiler::Run::Fn(
+			crate::Configuration::Compile::Struct::Fn(
+				vec![vec![R!(Source |> Lossy)]],
+				vec![
+					"node_modules".to_string(),
+					".d.ts".to_string(),
+					"/test/".to_string(),
+				],
+				R!(Output |> Lossy),
+			),
+			false,
+		)
+		.await?;
 
 		Built += 1;
 	}

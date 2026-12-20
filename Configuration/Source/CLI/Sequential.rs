@@ -26,51 +26,53 @@ use crate::{
 pub async fn Fn(Entry:Entry::Struct) {
 	let Separator = Entry.Separator.to_string();
 
-	let Queue = futures::future::join_all(
-		Entry
-			.Entry
-			.into_iter()
-			.filter_map(|One| {
-				match One.last() {
-					Some(Last) => {
-						match *Last == Entry.Pattern {
-							true => {
-								match One.len() {
-									0 => None,
-
-									Length => {
-										Some(
-											One[0..Length - 1].join(&Separator),
-										)
-									},
-								}
-							},
-
-							false => None,
-						}
-					},
-
-					None => None,
-				}
-			})
-			.map(|Each| {
-				async move {
-					match Build::Fn(&Each).await {
-						Ok(Built) => Ok((Each, format!("{:?}", Built))),
-
-						Err(Cause) => {
-							Err(format!(
-								"Error generating summary for {}: {}",
-								Each, Cause
-							))
-						},
-					}
-				}
-			}),
-	)
-	.await;
-
 	Summary::Fn(
-		Queue.into_iter().filter_map(|Each| Each.ok()).collect::<Vec<_>>(),
+		futures::future::join_all(
+			Entry
+				.Entry
+				.into_iter()
+				.filter_map(|One| {
+					match One.last() {
+						Some(Last) => {
+							match *Last == Entry.Pattern {
+								true => {
+									match One.len() {
+										0 => None,
+
+										Length => {
+											Some(
+												One[0..Length - 1]
+													.join(&Separator),
+											)
+										},
+									}
+								},
+
+								false => None,
+							}
+						},
+
+						None => None,
+					}
+				})
+				.map(|Each| {
+					async move {
+						match Build::Fn(&Each).await {
+							Ok(Built) => Ok((Each, format!("{:?}", Built))),
+
+							Err(Cause) => {
+								Err(format!(
+									"Error generating summary for {}: {}",
+									Each, Cause
+								))
+							},
+						}
+					}
+				}),
+		)
+		.await
+		.into_iter()
+		.filter_map(|Each| Each.ok())
+		.collect::<Vec<_>>(),
 	);
 }

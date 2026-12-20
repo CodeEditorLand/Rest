@@ -93,13 +93,13 @@ pub fn CSS(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 
 		let Source = Declaration.source.value.as_str().unwrap_or("");
 
-		let SideEffect = Declaration
+		match Declaration
 			.specifiers
 			.as_ref()
 			.map(|Each| Each.is_empty())
-			.unwrap_or(true);
-
-		match SideEffect && Source.ends_with(".css") {
+			.unwrap_or(true)
+			&& Source.ends_with(".css")
+		{
 			true => {},
 
 			false => {
@@ -168,10 +168,9 @@ pub fn SourceMap(Text:&str, MapExists:bool) -> Option<String> {
 
 	let Line = &Trimmed[Last..];
 
-	let Comment = Line.starts_with("//# sourceMappingURL=")
-		|| Line.starts_with("//@ sourceMappingURL=");
-
-	match Comment {
+	match Line.starts_with("//# sourceMappingURL=")
+		|| Line.starts_with("//@ sourceMappingURL=")
+	{
 		true => Some(format!("{}\n", Trimmed[..Last].trim_end_matches('\n'))),
 
 		false => None,
@@ -234,13 +233,13 @@ pub fn CSSInline(
 
 		let Source = Declaration.source.value.as_str().unwrap_or("");
 
-		let SideEffect = Declaration
+		match Declaration
 			.specifiers
 			.as_ref()
 			.map(|Each| Each.is_empty())
-			.unwrap_or(true);
-
-		match SideEffect && Source.ends_with(".css") {
+			.unwrap_or(true)
+			&& Source.ends_with(".css")
+		{
 			true => {},
 
 			false => {
@@ -263,26 +262,29 @@ pub fn CSSInline(
 			},
 		};
 
-		let Replacement = match Read(Source) {
-			Some(Stylesheet) => {
-				format!(
-					"(function(){{const \
-					 s=document.createElement('style');s.textContent={};\
-					 document.head.appendChild(s);}})();",
-					JSON(&Stylesheet)
-				)
-			},
+		Edits.push(Patch::Edit {
+			End,
+			Expected,
+			Replacement:match Read(Source) {
+				Some(Stylesheet) => {
+					format!(
+						"(function(){{const \
+						 s=document.createElement('style');s.textContent={};\
+						 document.head.appendChild(s);}})();",
+						JSON(&Stylesheet)
+					)
+				},
 
-			None => {
-				format!(
-					"window._LOAD_CSS_WORKER?.(new \
-					 URL(\"{}\",import.meta.url).pathname);",
-					Source
-				)
+				None => {
+					format!(
+						"window._LOAD_CSS_WORKER?.(new \
+						 URL(\"{}\",import.meta.url).pathname);",
+						Source
+					)
+				},
 			},
-		};
-
-		Edits.push(Patch::Edit { End, Expected, Replacement, Start });
+			Start,
+		});
 	}
 
 	match Edits.is_empty() {

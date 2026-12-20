@@ -33,11 +33,10 @@ fn Initializer(Text:&str, Name:&str) -> Option<String> {
 		return None;
 	}
 
-	let Bare = Name
+	if !Name
 		.chars()
-		.all(|Each| Each.is_ascii_alphanumeric() || Each == '_' || Each == '$');
-
-	if !Bare {
+		.all(|Each| Each.is_ascii_alphanumeric() || Each == '_' || Each == '$')
+	{
 		return None;
 	}
 
@@ -108,41 +107,44 @@ pub fn From_With<'a>(
 
 	Enums:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Vec<Store::Channel::Type> {
-	let Kinds = crate::Fact::Kinds::Defaults();
+	crate::Fact::Match::From_With(
+		Text,
+		Program,
+		&crate::Fact::Kinds::Defaults(),
+		Enums,
+	)
+	.into_iter()
+	.filter(|Hit| Hit.ID == "Channels")
+	.map(|Hit| {
+		let Target = R!(Take_Some_Or(
+			Initializer(Text, &Hit.Target),
+			Resolved,
+			Hit.Target
+		));
 
-	crate::Fact::Match::From_With(Text, Program, &Kinds, Enums)
-		.into_iter()
-		.filter(|Hit| Hit.ID == "Channels")
-		.map(|Hit| {
-			let Target = R!(Take_Some_Or(
-				Initializer(Text, &Hit.Target),
-				Resolved,
-				Hit.Target
-			));
+		let Service = match Hit.Service.is_empty() {
+			true => crate::Fact::Match::Target::First_Service(&Target),
 
-			let Service = match Hit.Service.is_empty() {
-				true => crate::Fact::Match::Target::First_Service(&Target),
+			false => Hit.Service,
+		};
 
-				false => Hit.Service,
-			};
+		Store::Channel::Type {
+			Derivation:String::from("oxc:registerChannel"),
 
-			Store::Channel::Type {
-				Derivation:String::from("oxc:registerChannel"),
+			Id:Hit.Key,
 
-				Id:Hit.Key,
+			Line:Some(Hit.Line),
 
-				Line:Some(Hit.Line),
+			Module:String::new(),
 
-				Module:String::new(),
+			Service,
 
-				Service,
+			Side:String::new(),
 
-				Side:String::new(),
+			SourceSha256:None,
 
-				SourceSha256:None,
-
-				Target,
-			}
-		})
-		.collect()
+			Target,
+		}
+	})
+	.collect()
 }

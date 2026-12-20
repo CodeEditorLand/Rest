@@ -17,7 +17,7 @@ use super::{Candidate, Copy, Outcome};
 
 /// Copy one file, or one tree, to the destination.
 pub fn Fn(Each:&Candidate) -> Outcome {
-	let Result = match Each.Recursive {
+	match match Each.Recursive {
 		true => {
 			Copy::Tree(
 				std::path::Path::new(&Each.From),
@@ -34,9 +34,7 @@ pub fn Fn(Each:&Candidate) -> Outcome {
 				Each.Force,
 			)
 		},
-	};
-
-	match Result {
+	} {
 		Copy::Step::Published => Outcome::Published(Each.clone()),
 
 		Copy::Step::Unchanged => Outcome::Unchanged(Each.clone()),

@@ -155,17 +155,15 @@ fn Substitute(
 	// A module that mentions none of the rule sources cannot import one of
 	// them; skip the parse for the common case. Receiver and global rules do
 	// not name a module, so their presence keeps the parse.
-	let Direct = Rules
+
+	if !Rules
 		.iter()
-		.any(|Rule| !Rule.Object.is_empty() || !Rule.Global.is_empty());
+		.any(|Rule| !Rule.Object.is_empty() || !Rule.Global.is_empty())
+		&& !Rules.iter().any(|Rule| {
+			let Tail = Rule.Source.trim_start_matches("./");
 
-	let Mentioned = Rules.iter().any(|Rule| {
-		let Tail = Rule.Source.trim_start_matches("./");
-
-		!Tail.is_empty() && Text.contains(Tail)
-	});
-
-	if !Direct && !Mentioned {
+			!Tail.is_empty() && Text.contains(Tail)
+		}) {
 		return Ok(None);
 	}
 
@@ -191,9 +189,10 @@ fn Substitute(
 		false => {},
 
 		true => {
-			let Errors:Vec<String> = R!(Texted_List(Built.diagnostics));
-
-			return Err(Errors);
+			return Err({
+				let Eliminated:Vec<String> = R!(Texted_List(Built.diagnostics));
+				Eliminated
+			});
 		},
 	}
 
@@ -250,14 +249,14 @@ fn Substitute(
 						},
 					};
 
-					let Symbol =
+					Symbols.push((
 						R!(Take_Some_Or(Named.local.symbol_id.get(), Each, {
 							Owned = false;
 
 							continue;
-						}));
-
-					Symbols.push((Symbol, Rule.Literal.clone()));
+						})),
+						Rule.Literal.clone(),
+					));
 				},
 
 				ImportDeclarationSpecifier::ImportDefaultSpecifier(Named) => {
@@ -304,9 +303,12 @@ fn Substitute(
 			true => {
 				let Start = Import.span.start as usize;
 
-				let End = Import.span.end as usize;
-
-				Edits.push(Edit(Text, Start, End, String::new()));
+				Edits.push(Edit(
+					Text,
+					Start,
+					Import.span.end as usize,
+					String::new(),
+				));
 			},
 
 			false => {},
@@ -485,14 +487,12 @@ impl<'a> Visit<'a> for Replacer<'_> {
 				// `{ isWeb }` becomes `{ isWeb: false }`, not `{ false }`.
 				let Start = It.span.start as usize;
 
-				let End = It.span.end as usize;
-
 				let Key = Value.name.as_str();
 
 				self.Edits.push(Edit(
 					self.Text,
 					Start,
-					End,
+					It.span.end as usize,
 					format!("{Key}: {Literal}"),
 				));
 			},
@@ -587,9 +587,12 @@ impl<'a> Visit<'a> for Replacer<'_> {
 			Some((_, _, Literal)) => {
 				let Start = It.span.start as usize;
 
-				let End = It.span.end as usize;
-
-				self.Edits.push(Edit(self.Text, Start, End, Literal.clone()));
+				self.Edits.push(Edit(
+					self.Text,
+					Start,
+					It.span.end as usize,
+					Literal.clone(),
+				));
 
 				return;
 			},
@@ -642,9 +645,7 @@ impl<'a> Visit<'a> for Replacer<'_> {
 
 		let Start = It.span.start as usize;
 
-		let End = It.span.end as usize;
-
-		self.Edits.push(Edit(self.Text, Start, End, Literal));
+		self.Edits.push(Edit(self.Text, Start, It.span.end as usize, Literal));
 	}
 
 	fn visit_identifier_reference(
@@ -707,9 +708,7 @@ impl<'a> Visit<'a> for Replacer<'_> {
 
 		let Start = It.span.start as usize;
 
-		let End = It.span.end as usize;
-
-		self.Edits.push(Edit(self.Text, Start, End, Literal));
+		self.Edits.push(Edit(self.Text, Start, It.span.end as usize, Literal));
 
 		walk::walk_identifier_reference(self, It);
 	}
@@ -993,13 +992,11 @@ struct Folder<'s> {
 impl<'a> Visit<'a> for Folder<'_> {
 	fn visit_if_statement(&mut self, It:&IfStatement<'a>) {
 		if let Some(Value) = Constant(&It.test) {
-			let Chosen = match Value.Truthy() {
+			let Replacement = match match Value.Truthy() {
 				true => Some(&It.consequent),
 
 				false => It.alternate.as_ref(),
-			};
-
-			let Replacement = match Chosen {
+			} {
 				Some(Stmt) => {
 					let Span = Stmt.span();
 
@@ -1015,9 +1012,12 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 			let Start = It.span.start as usize;
 
-			let End = It.span.end as usize;
-
-			self.Edits.push(Edit(self.Text, Start, End, Replacement));
+			self.Edits.push(Edit(
+				self.Text,
+				Start,
+				It.span.end as usize,
+				Replacement,
+			));
 
 			return;
 		}
@@ -1040,9 +1040,12 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 			let Start = It.span.start as usize;
 
-			let End = It.span.end as usize;
-
-			self.Edits.push(Edit(self.Text, Start, End, Replacement));
+			self.Edits.push(Edit(
+				self.Text,
+				Start,
+				It.span.end as usize,
+				Replacement,
+			));
 
 			return;
 		}
@@ -1087,9 +1090,12 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 				let Start = It.span.start as usize;
 
-				let End = It.span.end as usize;
-
-				self.Edits.push(Edit(self.Text, Start, End, Replacement));
+				self.Edits.push(Edit(
+					self.Text,
+					Start,
+					It.span.end as usize,
+					Replacement,
+				));
 
 				return;
 			}
@@ -1103,12 +1109,10 @@ impl<'a> Visit<'a> for Folder<'_> {
 			if let Some(Value) = Constant(&It.argument) {
 				let Start = It.span.start as usize;
 
-				let End = It.span.end as usize;
-
 				self.Edits.push(Edit(
 					self.Text,
 					Start,
-					End,
+					It.span.end as usize,
 					Const::Bool(!Value.Truthy()).Text(),
 				));
 
@@ -1161,9 +1165,12 @@ impl<'a> Visit<'a> for Folder<'_> {
 			if let Some(Value) = Folded {
 				let Start = It.span.start as usize;
 
-				let End = It.span.end as usize;
-
-				self.Edits.push(Edit(self.Text, Start, End, Value.Text()));
+				self.Edits.push(Edit(
+					self.Text,
+					Start,
+					It.span.end as usize,
+					Value.Text(),
+				));
 
 				return;
 			}

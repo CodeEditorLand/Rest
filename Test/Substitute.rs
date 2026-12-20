@@ -70,24 +70,23 @@ fn Shared() -> Substitute::Type::Substitution {
 /// A sibling provider yields a `./` specifier.
 #[test]
 fn SiblingProviderIsOneStepAway() {
-	let Specifier = Substitute::Materialize::Specifier(
-		"vs/platform/ipc/electron-browser/mainProcessService.js",
-		"vs/platform/ipc/electron-browser/TauriMainProcessService.js",
+	assert_eq!(
+		Substitute::Materialize::Specifier(
+			"vs/platform/ipc/electron-browser/mainProcessService.js",
+			"vs/platform/ipc/electron-browser/TauriMainProcessService.js",
+		),
+		Some("./TauriMainProcessService.js".to_string())
 	);
-
-	assert_eq!(Specifier, Some("./TauriMainProcessService.js".to_string()));
 }
 
 /// A provider in another tree yields a parent-relative specifier.
 #[test]
 fn CrossTreeProviderClimbsOut() {
-	let Specifier = Substitute::Materialize::Specifier(
-		"vs/platform/ipc/electron-browser/mainProcessService.js",
-		"vs/workbench/services/ipc/TauriMainProcessService.js",
-	);
-
 	assert_eq!(
-		Specifier,
+		Substitute::Materialize::Specifier(
+			"vs/platform/ipc/electron-browser/mainProcessService.js",
+			"vs/workbench/services/ipc/TauriMainProcessService.js",
+		),
 		Some(
 			"../../../workbench/services/ipc/TauriMainProcessService.js"
 				.to_string()
@@ -99,49 +98,50 @@ fn CrossTreeProviderClimbsOut() {
 /// specifier.
 #[test]
 fn BackslashIdentityIsNormalised() {
-	let Specifier = Substitute::Materialize::Specifier(
-		"vs\\platform\\ipc\\mainProcessService.js",
-		"vs/platform/ipc/Tauri.js",
+	assert_eq!(
+		Substitute::Materialize::Specifier(
+			"vs\\platform\\ipc\\mainProcessService.js",
+			"vs/platform/ipc/Tauri.js",
+		),
+		Some("./Tauri.js".to_string())
 	);
-
-	assert_eq!(Specifier, Some("./Tauri.js".to_string()));
 }
 
 /// An original module with no directory yields `None`.
 #[test]
 fn NoDirectoryIsRefused() {
-	let Specifier = Substitute::Materialize::Specifier(
-		"mainProcessService.js",
-		"vs/platform/ipc/TauriMainProcessService.js",
+	assert_eq!(
+		Substitute::Materialize::Specifier(
+			"mainProcessService.js",
+			"vs/platform/ipc/TauriMainProcessService.js",
+		),
+		None
 	);
-
-	assert_eq!(Specifier, None);
 }
 
 /// A provider outside the module root yields `None`.
 #[test]
 fn ProviderOutsideRootIsRefused() {
-	let Specifier = Substitute::Materialize::Specifier("vs/a.js", "other/b.js");
-
-	assert_eq!(Specifier, None);
+	assert_eq!(
+		Substitute::Materialize::Specifier("vs/a.js", "other/b.js"),
+		None
+	);
 }
 
 /// A renamed export is re-exported as `Provider as Original`.
 #[test]
 fn RenameIsForwardedAsAlias() {
-	let Each = Substitute::Materialize::Fn(&Electron());
-
-	let Expected = concat!(
-		"export { TauriMainProcessService as ElectronIPCMainProcessService } ",
-		"from \"./TauriMainProcessService.js\";\n",
-	);
-
 	assert_eq!(
-		Each,
+		Substitute::Materialize::Fn(&Electron()),
 		Substitute::Type::Materialization::Ok {
 			Specifier:"./TauriMainProcessService.js".to_string(),
 
-			Source:Expected.to_string(),
+			Source:concat!(
+				"export { TauriMainProcessService as \
+				 ElectronIPCMainProcessService } ",
+				"from \"./TauriMainProcessService.js\";\n",
+			)
+			.to_string(),
 		}
 	);
 }
@@ -149,25 +149,22 @@ fn RenameIsForwardedAsAlias() {
 /// A same-name export is re-exported bare and the default is forwarded.
 #[test]
 fn SameNameIsForwardedBare() {
-	let Each = Substitute::Materialize::Fn(&Shared());
-
-	let Expected = concat!(
-		"export { SharedProcessService } from \
-		 \"../../../../platform/ipc/electron-browser/CELSharedProcessService.\
-		 js\";\n",
-		"export { default } from \
-		 \"../../../../platform/ipc/electron-browser/CELSharedProcessService.\
-		 js\";\n",
-	);
-
 	assert_eq!(
-		Each,
+		Substitute::Materialize::Fn(&Shared()),
 		Substitute::Type::Materialization::Ok {
 			Specifier:"../../../../platform/ipc/electron-browser/\
 			           CELSharedProcessService.js"
 				.to_string(),
 
-			Source:Expected.to_string(),
+			Source:concat!(
+				"export { SharedProcessService } from \
+				 \"../../../../platform/ipc/electron-browser/\
+				 CELSharedProcessService.js\";\n",
+				"export { default } from \
+				 \"../../../../platform/ipc/electron-browser/\
+				 CELSharedProcessService.js\";\n",
+			)
+			.to_string(),
 		}
 	);
 }
@@ -175,7 +172,7 @@ fn SameNameIsForwardedBare() {
 /// An empty original module is refused with its reason.
 #[test]
 fn EmptyModuleIsRefused() {
-	let Mutated = Substitute::Type::Substitution {
+	match Substitute::Materialize::Fn(&Substitute::Type::Substitution {
 		Exports:vec![Substitute::Type::ExportBinding {
 			Original:"A".to_string(),
 
@@ -193,9 +190,7 @@ fn EmptyModuleIsRefused() {
 		Service:"testService",
 
 		Surface:Substitute::Type::Surface::Export,
-	};
-
-	match Substitute::Materialize::Fn(&Mutated) {
+	}) {
 		Substitute::Type::Materialization::Refused { Reason } => {
 			assert_eq!(
 				Reason,
@@ -212,7 +207,7 @@ fn EmptyModuleIsRefused() {
 /// A substitution with no exports is refused with its reason.
 #[test]
 fn EmptyExportsIsRefused() {
-	let Mutated = Substitute::Type::Substitution {
+	match Substitute::Materialize::Fn(&Substitute::Type::Substitution {
 		Exports:Vec::new(),
 
 		Identity:"Test.EmptyExports".to_string(),
@@ -226,9 +221,7 @@ fn EmptyExportsIsRefused() {
 		Service:"testService",
 
 		Surface:Substitute::Type::Surface::Export,
-	};
-
-	match Substitute::Materialize::Fn(&Mutated) {
+	}) {
 		Substitute::Type::Materialization::Refused { Reason } => {
 			assert_eq!(
 				Reason,
@@ -307,12 +300,12 @@ fn EveryMovedContractKeepsItsPlacement() {
 	];
 
 	for (Identity, Specifier) in Expected {
-		let Each = Substitute::Contract::Registry()
-			.into_iter()
-			.find(|Each| Each.Identity == Identity)
-			.expect("the contract is in the registry");
-
-		match Substitute::Materialize::Fn(&Each) {
+		match Substitute::Materialize::Fn(
+			&Substitute::Contract::Registry()
+				.into_iter()
+				.find(|Each| Each.Identity == Identity)
+				.expect("the contract is in the registry"),
+		) {
 			Substitute::Type::Materialization::Ok {
 				Specifier: Actual, ..
 			} => {
@@ -406,35 +399,33 @@ fn SelfSubstitutionIsRefused() {
 /// Forwarding the same original export name twice is refused.
 #[test]
 fn DuplicateExportIsRefused() {
-	let Mutated = Substitute::Type::Substitution {
-		Exports:vec![
-			Substitute::Type::ExportBinding {
-				Original:"A".to_string(),
-
-				Replacement:"A".to_string(),
-			},
-			Substitute::Type::ExportBinding {
-				Original:"A".to_string(),
-
-				Replacement:"B".to_string(),
-			},
-		],
-
-		Identity:"Test.Duplicate".to_string(),
-
-		IncludeDefault:false,
-
-		OriginalModule:"vs/platform/service.js".to_string(),
-
-		ProviderModule:"vs/platform/Other.js".to_string(),
-
-		Service:"testService",
-
-		Surface:Substitute::Type::Surface::Export,
-	};
-
 	assert_eq!(
-		Reason(&Mutated),
+		Reason(&Substitute::Type::Substitution {
+			Exports:vec![
+				Substitute::Type::ExportBinding {
+					Original:"A".to_string(),
+
+					Replacement:"A".to_string(),
+				},
+				Substitute::Type::ExportBinding {
+					Original:"A".to_string(),
+
+					Replacement:"B".to_string(),
+				},
+			],
+
+			Identity:"Test.Duplicate".to_string(),
+
+			IncludeDefault:false,
+
+			OriginalModule:"vs/platform/service.js".to_string(),
+
+			ProviderModule:"vs/platform/Other.js".to_string(),
+
+			Service:"testService",
+
+			Surface:Substitute::Type::Surface::Export,
+		}),
 		"a substitution must not forward one export name twice"
 	);
 }

@@ -173,10 +173,10 @@ fn a_rewritten_module_loses_its_map_and_comment() {
 
 	Write(&Path::new(&format!("{}.map", Module)), "{\"version\":3}");
 
-	let Dropped =
-		Rest::Server::Map::Fn(&[PathBuf::from(&Module)]).expect("maps dropped");
-
-	assert_eq!(Dropped, 1);
+	assert_eq!(
+		Rest::Server::Map::Fn(&[PathBuf::from(&Module)]).expect("maps dropped"),
+		1
+	);
 
 	assert!(!Path::new(&format!("{}.map", Module)).exists());
 

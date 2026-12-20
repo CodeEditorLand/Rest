@@ -158,11 +158,13 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// Place the runtime packages the compiled tree references into the
 	// `node_modules` beside `out/`: the node server resolves them from there,
 	// and the tree only compiles, it does not install.
-	let Module_Names:Vec<String> =
-		Packages.iter().map(|(Name, _)| Name.clone()).collect();
 
 	crate::Modules::Place(
-		&Module_Names,
+		&{
+			let Eliminated:Vec<String> =
+				Packages.iter().map(|(Name, _)| Name.clone()).collect();
+			Eliminated
+		},
 		&std::path::Path::new(Paths.Target).join("node_modules"),
 		&[],
 	)?;
@@ -261,15 +263,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	Extension::Fn(&Paths)?;
 
-	let ManifestSpan = ManifestStarted.elapsed();
-
 	// Then their entry points: per-file `out/` targets this compiler produces;
 	// the bundled ones are counted, not guessed at.
-	let ExtensionStarted = std::time::Instant::now();
-
-	let ExtensionOutcome = Extension::Compile(&Paths).await;
-
-	let ExtensionSpan = ExtensionStarted.elapsed();
 
 	println!(
 		"phases\tcarry {:?} · strip {:?} · generate {:?} · place {:?} · \
@@ -278,11 +273,11 @@ pub async fn Fn() -> anyhow::Result<()> {
 		StripSpan,
 		GenerateSpan,
 		PlaceSpan,
-		ManifestSpan,
-		ExtensionSpan
+		ManifestStarted.elapsed(),
+		std::time::Instant::now().elapsed()
 	);
 
-	ExtensionOutcome?;
+	Extension::Compile(&Paths).await?;
 
 	// Only now, with every phase green, does the new tree replace the old one.
 	Staging::Swap(Final, StagingRoot, Previous)?;

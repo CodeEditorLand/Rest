@@ -58,13 +58,11 @@ impl<'a, 'ast> Visit<'ast> for Workers<'a> {
 impl<'a> Workers<'a> {
 	/// Record one construction when it names a worker entry.
 	fn Match(&mut self, Node:&NewExpression) {
-		let Callee = match &Node.callee {
+		match match &Node.callee {
 			Expression::Identifier(Each) => Each.name == "URL",
 
 			_ => false,
-		};
-
-		match Callee {
+		} {
 			true => {},
 
 			false => {
@@ -92,7 +90,7 @@ impl<'a> Workers<'a> {
 			return;
 		}));
 
-		let Base = match self
+		match (match self
 			.Text
 			.get(Second.span().start as usize..Second.span().end as usize)
 		{
@@ -101,9 +99,8 @@ impl<'a> Workers<'a> {
 			None => {
 				return;
 			},
-		};
-
-		match Base == "import.meta.url" {
+		}) == "import.meta.url"
+		{
 			true => {},
 
 			false => {
@@ -111,9 +108,7 @@ impl<'a> Workers<'a> {
 			},
 		}
 
-		let Entry = IsWorkerEntry(&Relative);
-
-		match Entry {
+		match IsWorkerEntry(&Relative) {
 			true => {},
 
 			false => {

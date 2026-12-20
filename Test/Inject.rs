@@ -46,22 +46,18 @@ const Payload:&str = "() => { document.body.style.paddingTop = '28px'; }";
 /// The whole prepended text matches the marked program shape.
 #[test]
 fn ProgramIsPrependedUnderItsMarker() {
-	let Outcome = Inject::Fn(
-		"const workbench = 1;\n",
-		Inject::MacTitlebarOffsetMarker,
-		Payload,
-	);
-
-	let Text = match Outcome {
-		Inject::Outcome::Prepended(Each) => Each,
-
-		Other => {
-			panic!("expected a prepend, got {:?}", Other);
-		},
-	};
-
 	assert_eq!(
-		Text,
+		(match Inject::Fn(
+			"const workbench = 1;\n",
+			Inject::MacTitlebarOffsetMarker,
+			Payload,
+		) {
+			Inject::Outcome::Prepended(Each) => Each,
+
+			Other => {
+				panic!("expected a prepend, got {:?}", Other);
+			},
+		}),
 		format!(
 			"\n/* {} */\n({})();\nconst workbench = 1;\n",
 			Inject::MacTitlebarOffsetMarker,
@@ -73,20 +69,22 @@ fn ProgramIsPrependedUnderItsMarker() {
 /// A second injection of the same marker reports `AlreadyPresent`.
 #[test]
 fn SecondInjectionIsAlreadyPresent() {
-	let First = match Inject::Fn(
-		"const workbench = 1;\n",
-		Inject::MacTitlebarOffsetMarker,
-		Payload,
-	) {
-		Inject::Outcome::Prepended(Each) => Each,
-
-		Other => {
-			panic!("expected a prepend, got {:?}", Other);
-		},
-	};
-
 	assert_eq!(
-		Inject::Fn(&First, Inject::MacTitlebarOffsetMarker, Payload),
+		Inject::Fn(
+			&(match Inject::Fn(
+				"const workbench = 1;\n",
+				Inject::MacTitlebarOffsetMarker,
+				Payload,
+			) {
+				Inject::Outcome::Prepended(Each) => Each,
+
+				Other => {
+					panic!("expected a prepend, got {:?}", Other);
+				},
+			}),
+			Inject::MacTitlebarOffsetMarker,
+			Payload
+		),
 		Inject::Outcome::AlreadyPresent
 	);
 }
@@ -118,16 +116,18 @@ fn EveryWorkbenchMarkerIsUniqueAndIdempotent() {
 	for Each in &Markers {
 		assert!(Each.starts_with("__LAND_"), "{}", Each);
 
-		let First = match Inject::Fn("const a = 1;\n", Each, "() => {}") {
-			Inject::Outcome::Prepended(Text) => Text,
-
-			Other => {
-				panic!("{} must prepend: {:?}", Each, Other);
-			},
-		};
-
 		assert_eq!(
-			Inject::Fn(&First, Each, "() => {}"),
+			Inject::Fn(
+				&(match Inject::Fn("const a = 1;\n", Each, "() => {}") {
+					Inject::Outcome::Prepended(Text) => Text,
+
+					Other => {
+						panic!("{} must prepend: {:?}", Each, Other);
+					},
+				}),
+				Each,
+				"() => {}"
+			),
 			Inject::Outcome::AlreadyPresent,
 			"{}",
 			Each

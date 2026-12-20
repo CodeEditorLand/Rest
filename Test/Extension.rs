@@ -101,17 +101,13 @@ fn Every_Main_Entry_Has_A_Source_Root() {
 /// The enablement programs inject both bridges and are idempotent.
 #[test]
 fn Enablement_Rewrite_Is_Idempotent() {
-	let Source = "class A {\n	store(key, value, scope, target, external = \
-	              false) {\n		return 1;\n	}\n	remove(key, scope, external = \
-	              false) {\n		return 2;\n	}\n}\n";
-
-	let First = Rest::Rewrite::Programs::Fn(
-		Source,
+	let Text = match Rest::Rewrite::Programs::Fn(
+		"class A {\n	store(key, value, scope, target, external = false) {\n		\
+		 return 1;\n	}\n	remove(key, scope, external = false) {\n		return \
+		 2;\n	}\n}\n",
 		Rest::Rewrite::Programs::Enablement_Marker,
 		Rest::Rewrite::Programs::Enablement(),
-	);
-
-	let Text = match First {
+	) {
 		Rest::Rewrite::Programs::Outcome::Rewritten(Each) => Each,
 
 		_ => panic!("expected the rewrite to apply"),

@@ -115,12 +115,10 @@ pub enum Outcome {
 pub fn Fn(Selections:&[Selection], Module:&str, Text:&str) -> Outcome {
 	let Normalised = Module.replace('\\', "/");
 
-	let Owned = Selections.iter().any(|Each| {
+	match Selections.iter().any(|Each| {
 		Normalised == Each.Module
 			|| Normalised.ends_with(&format!("/{}", Each.Module))
-	});
-
-	match Owned {
+	}) {
 		false => {
 			return Outcome::NotOwned;
 		},

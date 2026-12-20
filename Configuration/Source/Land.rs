@@ -47,28 +47,30 @@ pub async fn Fn() -> anyhow::Result<()> {
 		Profile.Config.SourceMap
 	);
 
-	let Options = Configuration::Compile::Struct {
-		Config:Profile.Config,
+	Compiler::Run::Fn(
+		Configuration::Compile::Struct {
+			Config:Profile.Config,
 
-		// Generated trees, vendored dependencies and test harnesses are not
-		// Land's product source; the fragment match is the compile walk's
-		// own rule.
-		Entry:vec![vec![Root]],
+			// Generated trees, vendored dependencies and test harnesses are not
+			// Land's product source; the fragment match is the compile walk's
+			// own rule.
+			Entry:vec![vec![Root]],
 
-		Exclude:vec![
-			String::from("node_modules"),
-			String::from("/Target/"),
-			String::from("/Dependency/"),
-			String::from("/Documentation/"),
-			String::from("/Test/"),
-		],
+			Exclude:vec![
+				String::from("node_modules"),
+				String::from("/Target/"),
+				String::from("/Dependency/"),
+				String::from("/Documentation/"),
+				String::from("/Test/"),
+			],
 
-		Output:Output.clone(),
+			Output:Output.clone(),
 
-		..Configuration::Compile::Struct::default()
-	};
-
-	Compiler::Run::Fn(Options, true).await?;
+			..Configuration::Compile::Struct::default()
+		},
+		true,
+	)
+	.await?;
 
 	// The store's fold rules (`Freeze` rows for the active variant) apply to
 	// the emitted JavaScript, the same pass `server` runs on its tree.

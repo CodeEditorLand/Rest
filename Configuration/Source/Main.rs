@@ -53,9 +53,7 @@ async fn main() {
 	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::Enum::Rest)
 		.await;
 
-	let Parsed = CLI::Root::Struct::parse();
-
-	match CLI::Run::Fn(Parsed.Verb).await {
+	match CLI::Run::Fn(CLI::Root::Struct::parse().Verb).await {
 		Ok(()) => {},
 
 		Err(Cause) => {

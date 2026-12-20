@@ -112,14 +112,14 @@ impl<'a> Collector<'a> {
 
 	/// Holes for a type text that cannot be resolved to a concrete type.
 	fn Holes_Of(&self, Text:&str) -> Vec<Store::Schema::Hole> {
-		let Conditional = Text.contains("extends ")
-			|| Text.contains("infer ")
-			|| Text.contains("keyof ")
-			|| Text.contains("typeof ");
-
 		let Any = Text.contains(": any") || Text.contains(" any,");
 
-		if Conditional || Any {
+		if (Text.contains("extends ")
+			|| Text.contains("infer ")
+			|| Text.contains("keyof ")
+			|| Text.contains("typeof "))
+			|| Any
+		{
 			vec![Store::Schema::Hole {
 				Expected:String::from("Type"),
 
@@ -142,11 +142,7 @@ fn Member_Name(Text:&str) -> String {
 
 /// The member kind from its signature text.
 fn Member_Kind(Text:&str) -> &'static str {
-	let Before_Paren = Text.find('(');
-
-	let Before_Colon = Text.find(':');
-
-	match (Before_Paren, Before_Colon) {
+	match (Text.find('('), Text.find(':')) {
 		(Some(P), Some(C)) if P < C => "method",
 
 		(Some(_), None) => "method",
@@ -221,13 +217,15 @@ impl<'a> Collector<'a> {
 
 	/// Collect a class declaration, its heritage and members.
 	fn Class(&mut self, It:&Class<'a>) {
-		let Name = R!(It
+		let mut One = self.Base(
+			"class",
+			R!(It
 			.id
 			.as_ref()
 			.map(|Each| Each.name.to_string())
-			|> Default);
-
-		let mut One = self.Base("class", Name, It.span());
+			|> Default),
+			It.span(),
+		);
 
 		match &It.heritage {
 			Some(Heritage) => {

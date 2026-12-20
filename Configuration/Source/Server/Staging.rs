@@ -49,9 +49,7 @@ pub fn Copy_Tree(From:&Path, To:&Path) -> anyhow::Result<()> {
 	for Each in walkdir::WalkDir::new(From) {
 		let Entry = Each?;
 
-		let Relative = Entry.path().strip_prefix(From)?;
-
-		let Target = To.join(Relative);
+		let Target = To.join(Entry.path().strip_prefix(From)?);
 
 		if Entry.file_type().is_dir() {
 			std::fs::create_dir_all(&Target)?;

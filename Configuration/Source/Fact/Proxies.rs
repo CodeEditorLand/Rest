@@ -27,9 +27,7 @@ pub fn From<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Proxy::Type> {
-	let Kinds = crate::Fact::Kinds::Defaults();
-
-	crate::Fact::Match::From(Text, Program, &Kinds)
+	crate::Fact::Match::From(Text, Program, &crate::Fact::Kinds::Defaults())
 		.into_iter()
 		.filter(|Hit| Hit.ID == "Proxies")
 		.map(|Hit| {

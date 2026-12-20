@@ -83,11 +83,10 @@ impl<'a, 'ast> Visit<'ast> for Refs<'a> {
 					self.Scoping.get_reference(Each).symbol_id()
 				});
 
-				let Matches = Name == self.Name
+				match Name == self.Name
 					&& self.Symbol.is_some()
-					&& Resolved == self.Symbol;
-
-				match Matches {
+					&& Resolved == self.Symbol
+				{
 					true => {
 						let Span = Each.span();
 

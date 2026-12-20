@@ -194,19 +194,20 @@ fn channels_collector_resolves_a_local_object_const_channel_id() {
 /// are skipped.
 #[test]
 fn enum_collector_reads_string_valued_const_enum_members() {
-	let Source = "export const enum AgentHostIpcChannels { Logger = 'logger', \
-	              AgentHost = 'agentHost', Numeric = 1 }";
-
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+	let Parsed = Parser::new(
+		&Allocator,
+		"export const enum AgentHostIpcChannels { Logger = 'logger', \
+		 AgentHost = 'agentHost', Numeric = 1 }",
+		SourceType::ts(),
+	)
+	.parse();
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
-	let Pairs = Rest::Fact::Enums::From(&Parsed.program);
-
 	assert_eq!(
-		Pairs,
+		Rest::Fact::Enums::From(&Parsed.program),
 		vec![
 			(
 				String::from("AgentHostIpcChannels.Logger"),
@@ -361,14 +362,16 @@ fn keybindings_collector_is_the_generic_matcher() {
 
 	assert_eq!(Hits[0].Key, "workbench.action.open");
 
-	let Primary = R!(Hits[0]
+	assert!(
+		R!(Hits[0]
 		.Props
 		.iter()
 		.find(|(Name, _)| Name == "primary")
 		.map(|(_, Value)| Value.clone())
-		|> Default);
-
-	assert!(Primary.contains("CtrlCmd"), "key text survives");
+		|> Default)
+		.contains("CtrlCmd"),
+		"key text survives"
+	);
 }
 
 /// The `Services` collector reads the service id, symbol and referenced names.

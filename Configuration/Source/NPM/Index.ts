@@ -34,9 +34,7 @@ const Here = dirname(fileURLToPath(import.meta.url));
  */
 function Binary(): string {
 
-	const Name = process.platform === "win32" ? "Rest.exe" : "Rest";
-
-	return join(Here, "..", "..", "bin", Name);
+	return join(Here, "..", "..", "bin", process.platform === "win32" ? "Rest.exe" : "Rest");
 }
 
 /**

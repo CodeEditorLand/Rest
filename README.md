@@ -129,10 +129,10 @@ stage's options from the compiler's options in one place (`Parse::Fn`,
 and patched in another.
 
 **Compile and Watch** - `Rest Compile` builds a selected root with `--Input`,
-`--Output`, `--Target`, `--Module`, `--SourceMaps`,
-`--UseDefineForClassFields`, `--Parallel` and `--Exclude`. `Rest Watch`
-recompiles one changed file on every write using the same options value, with no
-exclusion flag because a watched rebuild rebuilds the file that changed.
+`--Output`, `--Target`, `--Module`, `--SourceMaps`, `--UseDefineForClassFields`,
+`--Parallel` and `--Exclude`. `Rest Watch` recompiles one changed file on every
+write using the same options value, with no exclusion flag because a watched
+rebuild rebuilds the file that changed.
 
 **Server Build** - `Rest Server` compiles the `VS Code` server tree, swaps it
 into place from a staging sibling (an interrupted swap restores the previous

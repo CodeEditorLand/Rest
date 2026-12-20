@@ -59,17 +59,21 @@ fn FifteenFamilies() {
 /// A telemetry module path is owned by the `Telemetry` family.
 #[test]
 fn TelemetryPathIsOwned() {
-	let Owned = Exclude::Path("vs/platform/telemetry/common/telemetry.js");
-
-	assert!(Owned.iter().any(|Each| Each.Identity == "Telemetry"));
+	assert!(
+		Exclude::Path("vs/platform/telemetry/common/telemetry.js")
+			.iter()
+			.any(|Each| Each.Identity == "Telemetry")
+	);
 }
 
 /// A path deeper in the telemetry subtree is owned by `Telemetry`.
 #[test]
 fn SubtreePrefixIsOwned() {
-	let Owned = Exclude::Path("vs/platform/telemetry/browser/deep/module.js");
-
-	assert!(Owned.iter().any(|Each| Each.Identity == "Telemetry"));
+	assert!(
+		Exclude::Path("vs/platform/telemetry/browser/deep/module.js")
+			.iter()
+			.any(|Each| Each.Identity == "Telemetry")
+	);
 }
 
 /// An editor model path is owned by no family.
@@ -81,9 +85,11 @@ fn UnrelatedPathIsNotOwned() {
 /// The `main.js` entry name is owned by the `Bootstrap` family.
 #[test]
 fn EntryNameIsOwned() {
-	let Owned = Exclude::Path("out/main.js");
-
-	assert!(Owned.iter().any(|Each| Each.Identity == "Bootstrap"));
+	assert!(
+		Exclude::Path("out/main.js")
+			.iter()
+			.any(|Each| Each.Identity == "Bootstrap")
+	);
 }
 
 /// A path query does not answer for a content family, while a content query
@@ -97,9 +103,11 @@ fn ContentFamilyNeedsText() {
 		"a path query must not answer for a content family"
 	);
 
-	let Content = Exclude::Content("const renderer = ipcRenderer;");
-
-	assert!(Content.iter().any(|Each| Each.Identity == "ChromiumIPC"));
+	assert!(
+		Exclude::Content("const renderer = ipcRenderer;")
+			.iter()
+			.any(|Each| Each.Identity == "ChromiumIPC")
+	);
 }
 
 /// A plain module with no matching content text is owned by no content family.

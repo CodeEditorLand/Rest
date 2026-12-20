@@ -67,12 +67,13 @@ fn DefaultIsFlipped() {
 /// A second `EditContext::Fn` run returns `Ok(None)`.
 #[test]
 fn SecondRunIsUnchanged() {
-	let First = Configure::EditContext::Fn(Source, "editorOptions.js")
-		.expect("the module parses")
-		.expect("the option is present");
-
 	assert_eq!(
-		Configure::EditContext::Fn(&First, "editorOptions.js"),
+		Configure::EditContext::Fn(
+			&Configure::EditContext::Fn(Source, "editorOptions.js")
+				.expect("the module parses")
+				.expect("the option is present"),
+			"editorOptions.js"
+		),
 		Ok(None)
 	);
 }
@@ -80,10 +81,11 @@ fn SecondRunIsUnchanged() {
 /// A registration for another option id is not changed.
 #[test]
 fn OtherOptionIsNotFlipped() {
-	let Other = Source.replace("'editContext'", "'otherOption'");
-
 	assert_eq!(
-		Configure::EditContext::Fn(&Other, "editorOptions.js"),
+		Configure::EditContext::Fn(
+			&Source.replace("'editContext'", "'otherOption'"),
+			"editorOptions.js"
+		),
 		Ok(None)
 	);
 }
@@ -91,10 +93,11 @@ fn OtherOptionIsNotFlipped() {
 /// A registration whose default is already false is left unchanged.
 #[test]
 fn AlreadyFalseIsUnchanged() {
-	let Already = Source.replace("    true,", "    false,");
-
 	assert_eq!(
-		Configure::EditContext::Fn(&Already, "editorOptions.js"),
+		Configure::EditContext::Fn(
+			&Source.replace("    true,", "    false,"),
+			"editorOptions.js"
+		),
 		Ok(None)
 	);
 }
@@ -102,11 +105,14 @@ fn AlreadyFalseIsUnchanged() {
 /// A non-boolean default is refused with an error rather than overwritten.
 #[test]
 fn NonBooleanDefaultIsRefused() {
-	let Odd = Source.replace("    true,", "    maybe,");
-
-	let Outcome = Configure::EditContext::Fn(&Odd, "editorOptions.js");
-
-	assert!(Outcome.is_err(), "a non-boolean default is not overwritten");
+	assert!(
+		Configure::EditContext::Fn(
+			&Source.replace("    true,", "    maybe,"),
+			"editorOptions.js"
+		)
+		.is_err(),
+		"a non-boolean default is not overwritten"
+	);
 }
 
 /// A source that does not parse is refused with an error.
@@ -152,19 +158,17 @@ fn SchemaDefaultIsFlipped() {
 /// A second `Terminal::Default` run returns `Ok(None)`.
 #[test]
 fn SchemaDefaultSecondRunIsUnchanged() {
-	let First = Configure::Terminal::Default(
-		Schema,
-		Configure::Terminal::Property,
-		"auto",
-		"off",
-		Configure::Terminal::Marker,
-	)
-	.expect("the module parses")
-	.expect("the property is present");
-
 	assert_eq!(
 		Configure::Terminal::Default(
-			&First,
+			&Configure::Terminal::Default(
+				Schema,
+				Configure::Terminal::Property,
+				"auto",
+				"off",
+				Configure::Terminal::Marker,
+			)
+			.expect("the module parses")
+			.expect("the property is present"),
 			Configure::Terminal::Property,
 			"auto",
 			"off",

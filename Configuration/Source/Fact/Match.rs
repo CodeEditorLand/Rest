@@ -314,12 +314,12 @@ impl<'a> Visit<'a> for Collector<'a> {
 							&Call.callee,
 						) {
 							Some(Kind) => {
-								let Index =
-									Kind.Arg.parse::<usize>().unwrap_or(0);
-
 								let Id = Kind.Id.clone();
 
-								match Extract::Arg_String(Call, Index) {
+								match Extract::Arg_String(
+									Call,
+									Kind.Arg.parse::<usize>().unwrap_or(0),
+								) {
 									Some(Key) => {
 										if Key.is_empty() {
 											walk::walk_variable_declarator(

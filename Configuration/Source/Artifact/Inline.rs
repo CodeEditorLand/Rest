@@ -46,13 +46,12 @@ pub fn Fn(Each:&Candidate) -> Outcome {
 		},
 	}
 
-	let Result = Destination
+	match Destination
 		.parent()
 		.map(|Parent| std::fs::create_dir_all(Parent))
 		.unwrap_or(Ok(()))
-		.and_then(|_| std::fs::write(Destination, Body));
-
-	match Result {
+		.and_then(|_| std::fs::write(Destination, Body))
+	{
 		Ok(_) => Outcome::Published(Each.clone()),
 
 		Err(Cause) => Outcome::Refused(Cause.to_string()),

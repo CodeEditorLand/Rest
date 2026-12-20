@@ -25,13 +25,11 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** Directory of this module; compiled output lives in `Target/Bin`. */
-const Here = dirname(fileURLToPath(import.meta.url));
-
 /** Platform binary name: `Rest.exe` on `win32`, `Rest` elsewhere. */
 const Name = process.platform === "win32" ? "Rest.exe" : "Rest";
 
 /** Compiled output lives in `Target/Bin`, so the package root is two levels up. */
-const Binary = join(Here, "..", "..", "bin", Name);
+const Binary = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "bin", Name);
 
 if (!existsSync(Binary)) {
 

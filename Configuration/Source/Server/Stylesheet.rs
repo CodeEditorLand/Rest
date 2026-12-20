@@ -130,11 +130,10 @@ impl<'i> Visitor<'i> for Prefixer {
 	fn visit_url(&mut self, URL:&mut CssUrl<'i>) -> Result<(), Self::Error> {
 		let Text = URL.url.as_ref();
 
-		let Absolute = Text.starts_with("data:")
+		if !(Text.starts_with("data:")
 			|| Text.starts_with("http")
-			|| Text.starts_with('/');
-
-		if !Absolute {
+			|| Text.starts_with('/'))
+		{
 			let mut Joined = Hosted::Text::Builder::New();
 
 			Joined.Text(&self.Prefix).Text(Text.trim_start_matches("./"));

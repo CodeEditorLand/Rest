@@ -159,9 +159,7 @@ impl Struct {
 
 			self.Collect(Source)?;
 
-			let Emitted = self.Compile(Source)?;
-
-			All.push_str(&Emitted.Code);
+			All.push_str(&self.Compile(Source)?.Code);
 
 			All.push('\n');
 

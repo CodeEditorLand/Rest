@@ -50,24 +50,26 @@ pub fn Fn(
 	// Collect the file list first, then test and describe each file on the
 	// pool: a worker marker and its imports are one file read each, and the
 	// answer keeps the walk order.
-	let Files:Vec<PathBuf> = WalkDir::new(Root)
-		.follow_links(true)
-		.into_iter()
-		.filter_map(|Each| Each.ok())
-		.filter(|Each| Each.path().is_file())
-		.map(|Each| Each.path().to_path_buf())
-		.collect();
 
-	Files
-		.par_iter()
-		.filter_map(|Path:&PathBuf| {
-			match Named(Path) || Marker(Path) {
-				true => Some(Describe(Path, Config)),
+	{
+		let Eliminated:Vec<PathBuf> = WalkDir::new(Root)
+			.follow_links(true)
+			.into_iter()
+			.filter_map(|Each| Each.ok())
+			.filter(|Each| Each.path().is_file())
+			.map(|Each| Each.path().to_path_buf())
+			.collect();
+		Eliminated
+	}
+	.par_iter()
+	.filter_map(|Path:&PathBuf| {
+		match Named(Path) || Marker(Path) {
+			true => Some(Describe(Path, Config)),
 
-				false => None,
-			}
-		})
-		.collect()
+			false => None,
+		}
+	})
+	.collect()
 }
 
 /// Whether a file name matches a worker convention.

@@ -213,13 +213,14 @@ fn StaticBlockSelfReferenceBecomesThis() {
 /// CSS, package-path and source-map operations compose on one module.
 #[test]
 fn CompatibleOperationsComposeOnOneModule() {
-	let Code = concat!(
-		"import './composed.css';\n",
-		"const nodeModulesPath = 'vs/../../node_modules';\n",
-		"//# sourceMappingURL=composed.js.map\n",
-	);
-
-	match Fn("vs/editor/common/composed.js", Code) {
+	match Fn(
+		"vs/editor/common/composed.js",
+		concat!(
+			"import './composed.css';\n",
+			"const nodeModulesPath = 'vs/../../node_modules';\n",
+			"//# sourceMappingURL=composed.js.map\n",
+		),
+	) {
 		Realize::Outcome::Realized(Each) => {
 			assert!(
 				Each.contains("_LOAD_CSS_WORKER"),
@@ -278,12 +279,13 @@ fn BundledProductKeepsItsStaticCssImports() {
 /// An already-satisfied package-path operation does not stop the CSS rewrite.
 #[test]
 fn AnAlreadySatisfiedOperationDoesNotStopALaterOne() {
-	let Code = concat!(
-		"/* __LAND_NODE_MODULES_PATH_PATCHED__ */\n",
-		"import './theme.css';\n",
-	);
-
-	match Fn("vs/editor/common/theme.js", Code) {
+	match Fn(
+		"vs/editor/common/theme.js",
+		concat!(
+			"/* __LAND_NODE_MODULES_PATH_PATCHED__ */\n",
+			"import './theme.css';\n",
+		),
+	) {
 		Realize::Outcome::Realized(Each) => {
 			assert!(
 				Each.contains("_LOAD_CSS_WORKER"),
@@ -332,30 +334,28 @@ fn OnlyTheSelectedServiceIsSubstituted() {
 
 	let Module = "vs/platform/ipc/electron-browser/mainProcessService.js";
 
-	let Chosen = Realize::Fn(
-		Module,
-		"export class ElectronIPCMainProcessService {}\n",
-		&Realize::Context {
-			Bundled:false,
-
-			Configure:&Rest::Configure::Witness(),
-
-			Contracts:&Contracts,
-
-			Defines:&[],
-
-			Disable:&Rest::Disable::Witness(),
-
-			MapExists:false,
-
-			Sequential:&Rest::Sequential::Witness(),
-
-			Services:&["telemetryService"],
-		},
-	);
-
 	assert_eq!(
-		Chosen,
+		Realize::Fn(
+			Module,
+			"export class ElectronIPCMainProcessService {}\n",
+			&Realize::Context {
+				Bundled:false,
+
+				Configure:&Rest::Configure::Witness(),
+
+				Contracts:&Contracts,
+
+				Defines:&[],
+
+				Disable:&Rest::Disable::Witness(),
+
+				MapExists:false,
+
+				Sequential:&Rest::Sequential::Witness(),
+
+				Services:&["telemetryService"],
+			},
+		),
 		Realize::Outcome::NotOwned,
 		"the module belongs to a service this product did not select"
 	);

@@ -53,10 +53,9 @@ pub const ThemeMarker:&str = Store::Vocabulary::Marker::Icon_Theme;
 pub fn Fn(Text:&str, FilePath:&str) -> Outcome {
 	let Normalised = FilePath.replace('\\', "/");
 
-	let Owned = Normalised.ends_with("iconsStyleSheet.js")
-		|| Normalised.ends_with("fileIconThemeData.js");
-
-	match Owned {
+	match Normalised.ends_with("iconsStyleSheet.js")
+		|| Normalised.ends_with("fileIconThemeData.js")
+	{
 		true => {},
 
 		false => return Outcome::Absent,

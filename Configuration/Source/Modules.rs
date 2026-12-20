@@ -136,19 +136,19 @@ pub fn Place(
 
 		let To = Destination.join(&Alias);
 
-		let Candidate = crate::Artifact::Candidate {
-			Exclude:Vec::new(),
+		match crate::Artifact::Fn(std::slice::from_ref(
+			&crate::Artifact::Candidate {
+				Exclude:Vec::new(),
 
-			Force:true,
+				Force:true,
 
-			From:R!(Each.Directory |> Lossy),
+				From:R!(Each.Directory |> Lossy),
 
-			Recursive:true,
+				Recursive:true,
 
-			To:R!(To |> Lossy),
-		};
-
-		match crate::Artifact::Fn(std::slice::from_ref(&Candidate)) {
+				To:R!(To |> Lossy),
+			},
+		)) {
 			crate::Artifact::Outcome::Published(_)
 			| crate::Artifact::Outcome::Unchanged(_) => {
 				Placed += 1;

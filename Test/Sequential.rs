@@ -48,9 +48,7 @@ const Barrel:&str = concat!("import './a.js';\n", "import './b.js';\n",);
 /// the `main` re-export.
 #[test]
 fn BarrelBecomesALoader() {
-	let Outcome = Sequential::Fn(Barrel, false).expect("the module parses");
-
-	let Text = match Outcome {
+	let Text = match Sequential::Fn(Barrel, false).expect("the module parses") {
 		Sequential::Outcome::Rewritten(Each) => Each,
 
 		Other => {
@@ -92,11 +90,12 @@ fn NoSideEffectImportsIsUnchanged() {
 /// A bound import is not rewritten; only the side-effect import is awaited.
 #[test]
 fn BoundImportIsNotASideEffect() {
-	let Bound = concat!("import { A } from './a.js';\n", "import './b.js';\n",);
-
-	let Outcome = Sequential::Fn(Bound, false).expect("the module parses");
-
-	match Outcome {
+	match Sequential::Fn(
+		concat!("import { A } from './a.js';\n", "import './b.js';\n",),
+		false,
+	)
+	.expect("the module parses")
+	{
 		Sequential::Outcome::Rewritten(Each) => {
 			assert!(Each.contains("const _Imports = [\"./b.js\"];"));
 

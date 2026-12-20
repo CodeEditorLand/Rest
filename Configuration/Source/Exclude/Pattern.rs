@@ -185,7 +185,5 @@ fn Segment(Name:&str, Pattern:&str) -> bool {
 
 /// Whether one file name matches one entry pattern.
 pub fn EntryMatch(Module:&str, Pattern:&str) -> bool {
-	let Name = Module.rsplit('/').next().unwrap_or("");
-
-	Name == Pattern.trim_start_matches('/')
+	Module.rsplit('/').next().unwrap_or("") == Pattern.trim_start_matches('/')
 }

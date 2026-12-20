@@ -18,11 +18,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
  * @returns {Buffer} The output from the Rest compiler
  */
 export function run(...args) {
-	const platform = process.platform;
-
-	const binaryName = platform === "win32" ? "Rest.exe" : "Rest";
-
-	const binaryPath = join(__dirname, "bin", binaryName);
+	const binaryPath = join(__dirname, "bin", process.platform === "win32" ? "Rest.exe" : "Rest");
 
 	if (!existsSync(binaryPath)) {
 		throw new Error(
@@ -31,9 +27,7 @@ export function run(...args) {
 		);
 	}
 
-	const command = `"${binaryPath}" ${args.map((a) => `"${a}"`).join(" ")}`;
-
-	return execSync(command, { encoding: "utf8" });
+	return execSync(`"${binaryPath}" ${args.map((a) => `"${a}"`).join(" ")}`, { encoding: "utf8" });
 }
 
 /**
@@ -42,9 +36,7 @@ export function run(...args) {
  */
 export function getVersion() {
 	try {
-		const output = run("--version");
-
-		return output.match(/v?\d+\.\d+\.\d+/)?.[0] || "unknown";
+		return run("--version").match(/v?\d+\.\d+\.\d+/)?.[0] || "unknown";
 	} catch (_error) {
 		return "unknown";
 	}

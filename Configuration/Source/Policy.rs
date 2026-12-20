@@ -105,13 +105,11 @@ pub fn Permit(Operation:&str, Grants:&[Grant]) -> Decision {
 		Decision::Allow => Decision::Allow,
 
 		Decision::Refuse => {
-			let Authorised = Grants.iter().any(|Each| {
+			match Grants.iter().any(|Each| {
 				Each.Operation == Operation
 					&& !Each.Target.trim().is_empty()
 					&& !Each.Scope.trim().is_empty()
-			});
-
-			match Authorised {
+			}) {
 				true => Decision::Allow,
 
 				false => Decision::Refuse,

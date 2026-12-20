@@ -43,10 +43,9 @@ use Rest::Hoist;
 /// A top-level declaration moves before the call with the marker prepended.
 #[test]
 fn DeclarationMovesToTheFront() {
-	let Outcome = Hoist::Fn("console.log(1);\nfunction f() { return 1; }\n")
-		.expect("the module parses");
-
-	let Text = match Outcome {
+	let Text = match Hoist::Fn("console.log(1);\nfunction f() { return 1; }\n")
+		.expect("the module parses")
+	{
 		Hoist::Outcome::Hoisted(Each) => Each,
 
 		Other => {
@@ -129,18 +128,19 @@ fn ModuleWithoutDeclarationIsAbsent() {
 /// Hoisting already hoisted text reports `AlreadyPresent`.
 #[test]
 fn SecondHoistIsAlreadyPresent() {
-	let First = match Hoist::Fn("function f() {}\nconst a = 1;\n")
-		.expect("the module parses")
-	{
-		Hoist::Outcome::Hoisted(Each) => Each,
-
-		Other => {
-			panic!("expected a hoist, got {:?}", Other);
-		},
-	};
-
 	assert_eq!(
-		Hoist::Fn(&First).expect("the module parses"),
+		Hoist::Fn(
+			&(match Hoist::Fn("function f() {}\nconst a = 1;\n")
+				.expect("the module parses")
+			{
+				Hoist::Outcome::Hoisted(Each) => Each,
+
+				Other => {
+					panic!("expected a hoist, got {:?}", Other);
+				},
+			})
+		)
+		.expect("the module parses"),
 		Hoist::Outcome::AlreadyPresent
 	);
 }

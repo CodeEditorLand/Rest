@@ -57,9 +57,7 @@ pub fn Fn(Directory:&Path, Eol:&str) -> Result<String, Vec<String>> {
 			return Err(vec![format!("Cannot read an entry: {}", Cause)]);
 		}));
 
-		let Name = R!(Entry.file_name() |> Lossy);
-
-		match Proposal(&Name) {
+		match Proposal(&R!(Entry.file_name() |> Lossy)) {
 			Some(Each) => {
 				Names.push(Each);
 			},
@@ -92,7 +90,7 @@ pub fn Fn(Directory:&Path, Eol:&str) -> Result<String, Vec<String>> {
 		.collect::<Vec<String>>()
 		.join(&format!(",{Eol}"));
 
-	let Text = [
+	Ok([
 		"/*---------------------------------------------------------------------------------------------".to_string(),
 
 		" *  Copyright (c) Microsoft Corporation. All rights reserved.".to_string(),
@@ -119,9 +117,7 @@ pub fn Fn(Directory:&Path, Eol:&str) -> Result<String, Vec<String>> {
 
 		String::new(),
 	]
-	.join(Eol);
-
-	Ok(Text)
+	.join(Eol))
 }
 
 /// The proposal a file name declares, when it declares one.

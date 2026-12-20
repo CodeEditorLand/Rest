@@ -75,13 +75,11 @@ impl<'a, 'ast> Visit<'ast> for Collector<'a> {
 impl<'a> Collector<'a> {
 	/// Record the span when the node is the loader's base URL.
 	fn Match(&mut self, Node:&NewExpression) {
-		let Callee = match &Node.callee {
+		match match &Node.callee {
 			Expression::Identifier(Each) => Each.name == "URL",
 
 			_ => false,
-		};
-
-		match Callee {
+		} {
 			true => {},
 
 			false => {
@@ -89,11 +87,9 @@ impl<'a> Collector<'a> {
 			},
 		}
 
-		let Argument = R!(Take_Some_Or(Node.arguments.first(), Each, {
+		match match R!(Take_Some_Or(Node.arguments.first(), Each, {
 			return;
-		}));
-
-		let Out = match Argument {
+		})) {
 			Argument::TemplateLiteral(Each) => {
 				match Each.quasis.last() {
 					Some(Each) => Each.value.raw.as_str().contains("/out/"),
@@ -103,9 +99,7 @@ impl<'a> Collector<'a> {
 			},
 
 			_ => false,
-		};
-
-		match Out {
+		} {
 			true => {},
 
 			false => {

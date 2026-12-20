@@ -57,13 +57,11 @@ const Source:&str = concat!(
 /// Every rule applies, the marker is prepended and no `vs/../../` path remains.
 #[test]
 fn TheFourPathsAreOneSegmentShorter() {
-	let Outcome = Replace::Fn(
+	let Text = match Replace::Fn(
 		Source,
 		&Replace::NodeModules(),
 		Some(Replace::NodeModulesMarker),
-	);
-
-	let Text = match Outcome {
+	) {
 		Replace::Outcome::Changed { Text, Absent } => {
 			assert!(Absent.is_empty(), "every rule applied");
 
@@ -91,25 +89,24 @@ fn TheFourPathsAreOneSegmentShorter() {
 /// A second run over the marker-carrying text is `Unchanged`.
 #[test]
 fn SecondRunIsUnchanged() {
-	let First = match Replace::Fn(
-		Source,
-		&Replace::NodeModules(),
-		Some(Replace::NodeModulesMarker),
-	) {
-		Replace::Outcome::Changed { Text, .. } => Text,
+	assert_eq!(
+		Replace::Fn(
+			&(match Replace::Fn(
+				Source,
+				&Replace::NodeModules(),
+				Some(Replace::NodeModulesMarker),
+			) {
+				Replace::Outcome::Changed { Text, .. } => Text,
 
-		Other => {
-			panic!("expected a change, got {:?}", Other);
-		},
-	};
-
-	let Second = Replace::Fn(
-		&First,
-		&Replace::NodeModules(),
-		Some(Replace::NodeModulesMarker),
+				Other => {
+					panic!("expected a change, got {:?}", Other);
+				},
+			}),
+			&Replace::NodeModules(),
+			Some(Replace::NodeModulesMarker),
+		),
+		Replace::Outcome::Unchanged
 	);
-
-	assert_eq!(Second, Replace::Outcome::Unchanged);
 }
 
 /// One applied rule and one absent rule produce `Changed` with the absent
@@ -118,16 +115,14 @@ fn SecondRunIsUnchanged() {
 fn PartiallyAbsentRuleIsReported() {
 	let Text = "const other = 'vs/../../extensions';\n";
 
-	let Outcome = Replace::Fn(
+	match Replace::Fn(
 		Text,
 		&[
 			Rule("'vs/../../extensions'", "'vs/../extensions'"),
 			Rule("'vs/../../node_modules'", "'vs/../node_modules'"),
 		],
 		None,
-	);
-
-	match Outcome {
+	) {
 		Replace::Outcome::Changed { Text, Absent } => {
 			assert!(Text.contains("'vs/../extensions'"));
 
@@ -163,13 +158,11 @@ fn EveryLiteralAbsentIsAbsent() {
 /// A rule that does not match its literal leaves the other paths intact.
 #[test]
 fn UnrelatedTextIsPreserved() {
-	let Outcome = Replace::Fn(
+	match Replace::Fn(
 		Source,
 		&[Rule("'vs/../../extensions'", "'vs/../extensions'")],
 		None,
-	);
-
-	match Outcome {
+	) {
 		Replace::Outcome::Changed { Text, .. } => {
 			assert!(
 				Text.contains(

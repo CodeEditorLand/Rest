@@ -74,10 +74,7 @@ fn InlinesTheDecoratorHelpers() {
 	std::fs::create_dir_all(Output.parent().expect("the output has a parent"))
 		.expect("the output directory is created");
 
-	let Compiler =
-		Compiler::Struct::Fn(Configuration::Compiler::Struct::default());
-
-	Compiler
+	Compiler::Struct::Fn(Configuration::Compiler::Struct::default())
 		.Compile("Service.ts", Text, &Output)
 		.expect("the decorated module compiles");
 
@@ -87,17 +84,16 @@ fn InlinesTheDecoratorHelpers() {
 	// The golden file is the whole expectation: any change in what the emitter
 	// produces for this fixture shows up here, not only the three properties
 	// that have failed before.
-	let Golden = std::fs::read_to_string(
-		Path::new(env!("CARGO_MANIFEST_DIR"))
-			.join("Test")
-			.join("Helper")
-			.join("Service.js"),
-	)
-	.expect("the golden module is readable");
 
 	assert_eq!(
 		Code,
-		Golden,
+		std::fs::read_to_string(
+			Path::new(env!("CARGO_MANIFEST_DIR"))
+				.join("Test")
+				.join("Helper")
+				.join("Service.js"),
+		)
+		.expect("the golden module is readable"),
 		"the emitted module matches the golden, see {} and \
 		 Test/Helper/Service.js",
 		Output.display()

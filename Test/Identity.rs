@@ -59,11 +59,7 @@ fn MintingIsDeterministic() {
 fn TheSameNameIsTheSameHandle() {
 	let mut Snapshot = Identity::Snapshot::New();
 
-	let A = Snapshot.Module("vs/a.js");
-
-	let B = Snapshot.Module("vs/a.js");
-
-	assert_eq!(A, B);
+	assert_eq!(Snapshot.Module("vs/a.js"), Snapshot.Module("vs/a.js"));
 
 	assert_eq!(Snapshot.Module.Len(), 1);
 }

@@ -60,13 +60,12 @@ struct Collector<'a> {
 impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if let Expression::StaticMemberExpression(Member) = &It.callee {
-			let Object = match &Member.object {
+			if (match &Member.object {
 				Expression::Identifier(One) => Some(One.name.as_str()),
 
 				_ => None,
-			};
-
-			if Object == Some("ipcRenderer") {
+			}) == Some("ipcRenderer")
+			{
 				let Method = Member.property.name.as_str();
 
 				if matches!(Method, "invoke" | "send" | "sendSync" | "on") {

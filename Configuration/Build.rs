@@ -148,11 +148,14 @@ fn Runtime(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
 	std::fs::create_dir_all(&Target)?;
 
 	for Each in ["decorate", "decorateParam", "decorateMetadata", "usingCtx"] {
-		let File = Source.join(format!("{}.ts", Each));
-
 		let Out = Target.join(format!("{}.js", Each));
 
-		Compile(Directives, &File, &Out, Some("esm"))?;
+		Compile(
+			Directives,
+			&Source.join(format!("{}.ts", Each)),
+			&Out,
+			Some("esm"),
+		)?;
 	}
 
 	Ok(())
@@ -170,11 +173,14 @@ fn Programs(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
 	let Source =
 		PathBuf::from("Configuration/Source").join("Rewrite").join("Programs");
 
-	let Target = PathBuf::from(std::env::var("OUT_DIR")?)
-		.join("Rewrite")
-		.join("Programs");
-
-	Walk(Directives, &Source, &Source, &Target)?;
+	Walk(
+		Directives,
+		&Source,
+		&Source,
+		&PathBuf::from(std::env::var("OUT_DIR")?)
+			.join("Rewrite")
+			.join("Programs"),
+	)?;
 
 	Ok(())
 }
@@ -204,9 +210,7 @@ fn Walk(
 			continue;
 		}
 
-		let Relative = Path.strip_prefix(Root)?;
-
-		let Out = Target.join(Relative).with_extension("js");
+		let Out = Target.join(Path.strip_prefix(Root)?).with_extension("js");
 
 		if let Some(Parent) = Out.parent() {
 			std::fs::create_dir_all(Parent)?;
