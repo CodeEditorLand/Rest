@@ -47,6 +47,9 @@ pub mod Template;
 
 pub mod Assembly;
 
+/// The product-plane boundary gate.
+pub mod Boundary;
+
 #[macro_use]
 pub mod Flag;
 

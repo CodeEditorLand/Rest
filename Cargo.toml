@@ -268,5 +268,9 @@ name = "Assembly"
 path = "Test/Assembly.rs"
 
 [[test]]
+name = "Boundary"
+path = "Test/Boundary.rs"
+
+[[test]]
 name = "Define"
 path = "Test/Define.rs"
