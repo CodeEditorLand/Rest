@@ -661,8 +661,11 @@ pub mod Explore {
 
 				Lines.push(format!(
 					"step	{Steps}	seed={}	closed={Closed}	total={Total}	remaining={}	open_inside={Inside}	open_node={Node}	open_pkg={Pkg}	pct={:.1}",
+
 					Graph.Files[Best],
+
 					Count - Total,
+
 					100.0 * Total as f64 / Count as f64
 				));
 			}

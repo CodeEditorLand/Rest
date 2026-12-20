@@ -73,6 +73,7 @@ pub fn Fn<'a>(
 					.iter()
 					.map(|Each| Each.to_string())
 					.collect();
+
 				Eliminated
 			});
 		},
@@ -187,6 +188,7 @@ pub fn Fn<'a>(
 		true => {
 			Err({
 				let Eliminated:Vec<String> = R!(Texted_List(Built.diagnostics));
+
 				Eliminated
 			})
 		},

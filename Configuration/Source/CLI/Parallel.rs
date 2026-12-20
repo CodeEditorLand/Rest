@@ -112,6 +112,7 @@ pub async fn Fn(Entry:Entry::Struct) -> Result<(), String> {
 			.filter_map(|Each| async move { Each })
 			.collect()
 			.await;
+
 		Eliminated
 	});
 

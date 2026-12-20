@@ -191,6 +191,7 @@ fn Substitute(
 		true => {
 			return Err({
 				let Eliminated:Vec<String> = R!(Texted_List(Built.diagnostics));
+
 				Eliminated
 			});
 		},

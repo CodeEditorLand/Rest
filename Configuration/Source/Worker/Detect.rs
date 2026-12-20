@@ -59,6 +59,7 @@ pub fn Fn(
 			.filter(|Each| Each.path().is_file())
 			.map(|Each| Each.path().to_path_buf())
 			.collect();
+
 		Eliminated
 	}
 	.par_iter()

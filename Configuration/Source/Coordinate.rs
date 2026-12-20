@@ -88,6 +88,7 @@ pub fn ByteToUtf16(Text:&str, At:SourceByteOffset) -> Option<Utf16Offset> {
 	Some(Utf16Offset({
 		let Eliminated:usize =
 			Text[..Index].chars().map(|Each| Each.len_utf16()).sum();
+
 		Eliminated
 	} as u32))
 }

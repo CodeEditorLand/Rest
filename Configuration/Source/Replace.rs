@@ -93,6 +93,7 @@ pub fn Fn(Text:&str, Rules:&[Rule], Marker:Option<&str>) -> Outcome {
 		true => {
 			Outcome::Changed {
 				Absent,
+
 				Text:match Marker {
 					Some(Each) => format!("{}\n{}", Each, Next),
 

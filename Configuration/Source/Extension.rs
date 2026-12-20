@@ -180,6 +180,7 @@ fn Scan(Base:&Path) -> Vec<Found> {
 		.map(|Each| Each.path())
 		.filter(|Directory| Directory.is_dir())
 		.collect();
+
 		Eliminated
 	}
 	.par_iter()
