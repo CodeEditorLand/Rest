@@ -129,11 +129,10 @@ pub mod Candidate {
 			// product and is gitignored, so it does not exist on a clean
 			// clone.
 			//
-			// KNOWN GAP: after a clean, none of the extension directories
-			// carries a built `dist/`; 33 have `src/` that upstream compiles
-			// into one. Those arrive as source, so their language features do
-			// not activate. Compiling `extensions/*/src` is Rest's job - they
-			// are TypeScript - and it is not implemented.
+			// The built-in extensions arrive as source on a clean tree. The
+			// per-file `out/` entries are compiled by `Extension::Compile`
+			// after placement (from `src/` / `client/src/`); `dist/` bundles
+			// are carried as-is and counted, not guessed at.
 			Mirror(Paths, Paths.Extension, true, Excluded()),
 			// The bootstraps require these: `bootstrap-meta.js` does
 			// `require("../product.json")` and `require("../package.json")`

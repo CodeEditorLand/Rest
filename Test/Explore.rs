@@ -88,9 +88,7 @@ fn the_generated_match_arms_classify_builtins_contexts_and_topics() {
 fn the_exploration_runs_over_the_default_layout() {
 	Explore::Render(
 		&Rest::Layout::Default::Fn(),
-		Rest::Server::Product()
-			.Entries()
-			.expect("the product declares an entry set"),
+		Rest::Server::Product().Entries(),
 	)
 	.expect("the exploration runs over the pinned source");
 }
@@ -102,9 +100,7 @@ fn the_committed_explore_projection_is_current() {
 
 	let Text = Explore::Render(
 		&Layout,
-		Rest::Server::Product()
-			.Entries()
-			.expect("the product declares an entry set"),
+		Rest::Server::Product().Entries(),
 	)
 	.expect("renders the exploration");
 

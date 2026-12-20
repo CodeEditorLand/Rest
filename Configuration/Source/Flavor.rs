@@ -8,15 +8,15 @@
 //!   `Web`, `Extension`, `Worker` and `Electron`; empty `<Value>` means
 //!   `Server`.
 //! - `As_str(&self) -> &'static str`: the declared spelling of the flavour.
-//! - `Entries(&self) -> Option<&'static [&'static str]>`: the compiled entry
-//!   modules, or `None` for `IPC`.
+//! - `Entries(&self) -> &'static [&'static str]`: the compiled entry modules;
+//!   `IPC` carries the static workbench entries plus the node extension host
+//!   (no `server.main.js`, since the shell serves the tree over Tauri IPC).
 //! - `Serves(&self) -> bool`: true only for `Server`.
 //! - Refuses an unknown spelling by printing `refused` and ending the process
 //!   with status 1 (mechanism: `match` + `process::exit`).
 //!
 //! ## Limits
 //!
-//! - Does not implement `IPC`: its entry set is `None`.
 //! - `Desktop` is a legacy Electron workbench kept for measurement, not a
 //!   current product.
 //! - `Parse` has no `Result`; a bad spelling terminates the run.
@@ -42,7 +42,8 @@ pub enum Enum {
 	/// The Electron desktop workbench (legacy, kept for measurement).
 	Desktop,
 
-	/// The IPC transport, declared and not yet implemented.
+	/// The IPC transport: the static workbench served over Tauri IPC with the
+	/// node extension host.
 	IPC,
 }
 
@@ -94,8 +95,7 @@ impl Enum {
 		}
 	}
 
-	/// The compiled modules this flavour starts from, or `None` when it has no
-	/// entry set yet.
+	/// The compiled modules this flavour starts from.
 	///
 	/// Every path here is the `.js` a `.ts` of that name compiles to, and all
 	/// sources exist in the pinned dependency: `workbench.web.main.ts`,
@@ -105,50 +105,57 @@ impl Enum {
 	/// `server/node/server.main.ts`,
 	/// `api/node/extensionHostProcess.ts` and
 	/// `api/worker/extensionHostWorker.ts`.
-	pub fn Entries(&self) -> Option<&'static [&'static str]> {
+	pub fn Entries(&self) -> &'static [&'static str] {
 		match self {
 			// The node server serves the web workbench and runs the extension
 			// host; `server.main.js` is its own entry.
 			Enum::Server => {
-				Some(&[
+				&[
 					"vs/workbench/workbench.web.main.js",
 					"vs/code/browser/workbench/workbench.js",
 					"vs/server/node/server.main.js",
 					"vs/workbench/api/node/extensionHostProcess.js",
-				])
+				]
 			},
 
 			// The shell serves the same workbench and starts no node process,
 			// so neither `server.main.js` nor the extension host is an entry
 			// here.
 			Enum::Static => {
-				Some(&[
+				&[
 					"vs/workbench/workbench.web.main.js",
 					"vs/code/browser/workbench/workbench.js",
-				])
+				]
 			},
 
 			// The extension host alone, for a managed Node sidecar (Cocoon).
 			Enum::ExtensionHost => {
-				Some(&["vs/workbench/api/node/extensionHostProcess.js"])
+				&["vs/workbench/api/node/extensionHostProcess.js"]
 			},
 
 			// The web-worker extension host alone, for browser hosts.
 			Enum::ExtensionHostWorker => {
-				Some(&["vs/workbench/api/worker/extensionHostWorker.js"])
+				&["vs/workbench/api/worker/extensionHostWorker.js"]
 			},
 
 			// The Electron desktop workbench, kept for legacy measurement.
 			Enum::Desktop => {
-				Some(&[
+				&[
 					"vs/workbench/workbench.desktop.main.js",
 					"vs/code/electron-browser/workbench/workbench.js",
-				])
+				]
 			},
 
-			// Declared and not implemented: an entry set invented now would be
-			// a reachability answer about a product that does not exist.
-			Enum::IPC => None,
+			// The IPC product: the static workbench served by the shell over
+			// Tauri IPC, with the node extension host spawned by Cocoon. No
+			// `server.main.js` - the shell, not a node server, serves the tree.
+			Enum::IPC => {
+				&[
+					"vs/workbench/workbench.web.main.js",
+					"vs/code/browser/workbench/workbench.js",
+					"vs/workbench/api/node/extensionHostProcess.js",
+				]
+			},
 		}
 	}
 
