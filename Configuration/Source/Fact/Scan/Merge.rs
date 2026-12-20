@@ -4,9 +4,9 @@
 //!
 //! - `Fn(<Parts>, <Kinds>) -> Outcome`: folds per-file results into the pass
 //!   outcome in walk order, concatenates each family, sums coverage, keys each
-//!   family (`Store::Reduce::By_Key`) and aggregates mined motifs.
+//!   family (`Operational::Reduce::By_Key`) and aggregates mined motifs.
 //! - `MUST` compute every service's `Dependents` from the collected references
-//!   (mechanism: `Store::Reduce::Referrers`).
+//!   (mechanism: `Operational::Reduce::Referrers`).
 //! - `MUST` mark a mined motif `Claimed` when a declared `FactKind` callee list
 //!   names it (mechanism: comma-split callee match).
 //! - `MUST` sort mined motifs by count descending then motif ascending
@@ -118,39 +118,39 @@ pub fn Fn(
 	}
 
 	for One in &mut Services {
-		One.Dependents = Store::Reduce::Referrers(
+		One.Dependents = Operational::Reduce::Referrers(
 			References.get(One.Symbol.as_str()).into_iter().flatten(),
 			&One.Module,
 		);
 	}
 
 	let Services =
-		Store::Reduce::By_Key(Services, |A| (A.Id.clone(), A.Module.clone()));
+		Operational::Reduce::By_Key(Services, |A| (A.Id.clone(), A.Module.clone()));
 
 	let Channels =
-		Store::Reduce::By_Key(Channels, |A| (A.Id.clone(), A.Module.clone()));
+		Operational::Reduce::By_Key(Channels, |A| (A.Id.clone(), A.Module.clone()));
 
-	let Schemas = Store::Reduce::By_Key(Schemas, |A| A.Id.clone());
+	let Schemas = Operational::Reduce::By_Key(Schemas, |A| A.Id.clone());
 
 	let Proxies =
-		Store::Reduce::By_Key(Proxies, |A| (A.Id.clone(), A.Module.clone()));
+		Operational::Reduce::By_Key(Proxies, |A| (A.Id.clone(), A.Module.clone()));
 
-	let Conditions = Store::Reduce::By_Key(Conditions, |A| A.Key());
+	let Conditions = Operational::Reduce::By_Key(Conditions, |A| A.Key());
 
 	let Commands =
-		Store::Reduce::By_Key(Commands, |A| (A.Id.clone(), A.Module.clone()));
+		Operational::Reduce::By_Key(Commands, |A| (A.Id.clone(), A.Module.clone()));
 
-	let Keybindings = Store::Reduce::By_Key(Keybindings, |A| A.Key());
+	let Keybindings = Operational::Reduce::By_Key(Keybindings, |A| A.Key());
 
-	let ExtensionPoints = Store::Reduce::By_Key(ExtensionPoints, |A| A.Key());
+	let ExtensionPoints = Operational::Reduce::By_Key(ExtensionPoints, |A| A.Key());
 
-	let Menus = Store::Reduce::By_Key(Menus, |A| A.Key());
+	let Menus = Operational::Reduce::By_Key(Menus, |A| A.Key());
 
-	let StateFamilies = Store::Reduce::By_Key(StateFamilies, |A| A.Key());
+	let StateFamilies = Operational::Reduce::By_Key(StateFamilies, |A| A.Key());
 
-	let Events = Store::Reduce::By_Key(Events, |A| A.Key());
+	let Events = Operational::Reduce::By_Key(Events, |A| A.Key());
 
-	let Surfaces = Store::Reduce::By_Key(Surfaces, |A| A.Id.clone());
+	let Surfaces = Operational::Reduce::By_Key(Surfaces, |A| A.Id.clone());
 
 	let mut Mined:Vec<Store::Mined::Type> = Mined_Counts
 		.into_iter()

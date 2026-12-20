@@ -10,7 +10,7 @@
 //! - `MUST` render each plan once and use its text for the file, the
 //!   requirement check and the journal digest (mechanism: one `Rendered`
 //!   table).
-//! - `MUST` write outputs through `Store::Model::Write` and record receipts
+//! - `MUST` write outputs through `Projective::File::Write` and record receipts
 //!   under `rest:model`/`receipts` (mechanism: `Store::Receipt::Write_With`).
 //! - Refuses an unreadable store or plan error as a partial write: `?`
 //!   propagates `Err(String)` (mechanism: `Result`).
@@ -20,7 +20,7 @@
 //! - Does not itself call `Model::Gate`; staleness checking is owned by
 //!   `Store::Model`.
 //! - Does not guarantee atomic writes across files; each write is one
-//!   `Store::Model::Write` call.
+//!   `Projective::File::Write` call.
 //!
 //! Because: the projection mechanism (render, digest, write, gate) is shared;
 //! the domain knowledge (which columns, which fields) belongs to Rest and is
@@ -58,7 +58,7 @@ pub fn Emit(
 	];
 
 	for (_, File, Text) in &Rendered {
-		Out.push(Store::Model::Write(ElementDir, File, Text)?);
+		Out.push(Projective::File::Write(ElementDir, File, Text)?);
 	}
 
 	// The plans generated these factors; they also generate what must hold of
@@ -87,7 +87,7 @@ pub fn Emit(
 	let Requirement_Text =
 		Store::Model::Requirement("Rest", Revision, &Requirement);
 
-	Out.push(Store::Model::Write(
+	Out.push(Projective::File::Write(
 		ElementDir,
 		"Requirement.md",
 		&Requirement_Text,
@@ -100,11 +100,11 @@ pub fn Emit(
 		Rendered
 			.iter()
 			.map(|(_, File, Text)| {
-				format!("{File}={}", Store::Model::Digest_Of(Text))
+				format!("{File}={}", Projective::File::Digest_Of(Text))
 			})
 			.collect::<Vec<_>>()
 			.join(";"),
-		Store::Model::Digest_Of(&Requirement_Text),
+		Projective::File::Digest_Of(&Requirement_Text),
 	);
 
 	let Run = Receipt::Fn(Revision, &Output);
@@ -116,7 +116,7 @@ pub fn Emit(
 		"receipts",
 	)?;
 
-	Out.push(Store::Model::Write(
+	Out.push(Projective::File::Write(
 		ElementDir,
 		"Receipts.md",
 		&Store::Model::Receipts("Rest", Revision, &[Run]),

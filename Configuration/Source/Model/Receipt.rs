@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Revision>, <Output>) -> Store::Receipt::Type`: the receipt for one
-//!   Rest model run; `Output` is hashed with `Store::Model::Digest_Of`, the
+//!   Rest model run; `Output` is hashed with `Projective::File::Digest_Of`, the
 //!   first 12 hex characters form the id suffix, and the receipt carries
 //!   `Element = "Rest"`, `Gate = "Rest/Test/Model"`, `Rule = "rest:model:emit"`
 //!   and `Verdict = "projected"`.
@@ -24,7 +24,7 @@
 
 /// The receipt for one Rest model run.
 pub fn Fn(Revision:&str, Output:&str) -> Store::Receipt::Type {
-	let Digest = Store::Model::Digest_Of(Output);
+	let Digest = Projective::File::Digest_Of(Output);
 
 	let Short:String = Digest.chars().take(12).collect();
 

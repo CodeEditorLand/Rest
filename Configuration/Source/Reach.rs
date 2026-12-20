@@ -68,7 +68,7 @@ pub mod Explore {
 	//!   digest and body.
 	//! - `Fn(Paths: &Layout::Struct, Entries: &[&str]) -> Result<()>`: prints
 	//!   the report lines and writes `Model/Explore.md` through
-	//!   `Store::Model::Write` when the bytes differ.
+	//!   `Projective::File::Write` when the bytes differ.
 	//! - `MUST` exclude `.test.ts`, `/test/` and `test/` paths (mechanism:
 	//!   suffix/contains/prefix checks in `Build`).
 	//! - `MUST` classify a specifier as inside, Node builtin or package hole
@@ -83,7 +83,7 @@ pub mod Explore {
 	//!   ignored (`filter_map`), not refused.
 	//! - A file that fails to read is treated as empty; non-literal dynamic
 	//!   imports are not followed.
-	//! - A failed `Store::Model::Write` prints to stderr and `Fn` still returns
+	//! - A failed `Projective::File::Write` prints to stderr and `Fn` still returns
 	//!   `Ok(())`.
 	//! - The classification lists (builtins, contexts, topics) are fixed in the
 	//!   macro invocations; they are not loaded from the store.
@@ -872,7 +872,7 @@ pub mod Explore {
 
 		let Body = Out.join("\n");
 
-		let Digest = Store::Model::Digest_Of(&Body);
+		let Digest = Projective::File::Digest_Of(&Body);
 
 		Ok((
 			format!(
@@ -896,7 +896,7 @@ pub mod Explore {
 	}
 
 	/// Report the generative exploration: print the lines and write the
-	/// `Model/Explore.md` projection through `Store::Model::Write` when the
+	/// `Model/Explore.md` projection through `Projective::File::Write` when the
 	/// bytes differ.
 	///
 	/// # Errors
@@ -917,7 +917,7 @@ pub mod Explore {
 			true => {},
 
 			false => {
-				match Store::Model::Write(ElementDir, "Explore.md", &Text) {
+				match Projective::File::Write(ElementDir, "Explore.md", &Text) {
 					Ok(_) => {},
 
 					Err(Why) => eprintln!("explore: model not written: {Why}"),

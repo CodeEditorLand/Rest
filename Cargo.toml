@@ -9,10 +9,13 @@ toml = { workspace = true }
 
 [dependencies]
 Lexeme = { workspace = true }
-
 Connective = { workspace = true }
 Composite = { workspace = true }
 Hosted = { workspace = true }
+Store = { workspace = true }
+Projective = { workspace = true }
+Operational = { workspace = true }
+Console = { workspace = true, optional = true }
 
 anyhow = { workspace = true }
 walkdir = { workspace = true }
@@ -26,10 +29,7 @@ rayon = { workspace = true }
 regex = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-
-Store = { workspace = true }
 bbtree = { workspace = true }
-Console = { workspace = true, optional = true }
 
 oxc_allocator = { workspace = true }
 oxc_parser = { workspace = true }
@@ -49,9 +49,9 @@ tracing-subscriber = { workspace = true }
 Common = { workspace = true }
 
 [dev-dependencies]
-tempfile = { workspace = true }
-
 Fact = { workspace = true }
+
+tempfile = { workspace = true }
 
 [features]
 default = []

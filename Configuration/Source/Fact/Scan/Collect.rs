@@ -54,7 +54,7 @@ pub fn Fn(
 		return Out;
 	}));
 
-	let SHA = Store::Model::Digest_Of(&Text);
+	let SHA = Projective::File::Digest_Of(&Text);
 
 	let Allocator = Allocator::default();
 
