@@ -16,46 +16,65 @@
 //! - A failed forget is silent; only a `true` return prints the notice.
 //! - The tables are written by `FactTable::Product`; this file reports no
 //!   per-table outcome itself.
-//! - R17: when the store file is absent the function is an explicit no-op with
-//!   a note (`facts\tstore absent ...; fact tables not written`) and creates
-//!   nothing, so a build without `Knowledge.redb` stays without it.
+//! - R17: the scanned fact tables are also written to the generated tree
+//!   `Generated/Facts/*.json` (no store needed); when the store file is absent
+//!   only the tree is written and the function prints
+//!   `facts	store absent ...; store fact tables not written (generated tree
+//!   written)`, creating no store.
 
 use crate::CLI::Run::Fact::FactTable;
 
-/// Scan the layout's source once, forget the retired `Services` projection,
-/// and write the fact tables.
+/// Scan the layout's source once, write the generated fact tree, forget the
+/// retired `Services` projection, and write the store fact tables.
 pub fn Fn(Store:&str) {
-	// R17: the build must work without `Knowledge.redb`; when the store file
-	// is absent the fact tables are not written (the scan still runs nowhere
-	// and nothing is created) - an explicit no-op with a note.
+	let Outcome = match crate::Fact::Scan::Fn(&crate::Layout::Default::Fn()) {
+		Ok(Outcome) => Outcome,
+
+		Err(Why) => {
+			eprintln!("not written: {Why}");
+
+			return;
+		},
+	};
+
+	// R17: the facts exist as a generated tree so consumers can read them
+	// without `Knowledge.redb`.
+	let Tree = std::path::Path::new("Generated/Facts");
+
+	match FactTable::Tree(Tree, &Outcome) {
+		Ok(Count) => {
+			println!(
+				"facts	tree	{Count} table(s) written to {}",
+				Tree.display()
+			);
+		},
+
+		Err(Why) => eprintln!("facts	tree	not written: {Why}"),
+	}
+
+	// R17: without a store only the tree is written - nothing is created.
 	if !std::path::Path::new(Store).is_file() {
-		println!("facts	store absent ({Store}); fact tables not written");
+		println!(
+			"facts	store absent ({Store}); store fact tables not written \
+			 (generated tree written)"
+		);
 
 		return;
 	}
 
-	match crate::Fact::Scan::Fn(&crate::Layout::Default::Fn()) {
-		Ok(Outcome) => {
-			// The earlier JSON projection named a file that no longer
-			// exists; remove the artefact so `Poll` does not verify a
-			// vanished path.
-			match Store::Publish::Forget(
-				std::path::Path::new(Store),
-				"Rest",
-				"Services",
-			) {
-				Ok(true) => {
-					println!(
-						"forgot Rest Services (moved to the Service table)"
-					);
-				},
-
-				_ => {},
-			}
-
-			FactTable::Product(Store, &Outcome);
+	// The earlier JSON projection named a file that no longer exists; remove
+	// the artefact so `Poll` does not verify a vanished path.
+	match Store::Publish::Forget(
+		std::path::Path::new(Store),
+		"Rest",
+		"Services",
+	) {
+		Ok(true) => {
+			println!("forgot Rest Services (moved to the Service table)");
 		},
 
-		Err(Why) => eprintln!("not written: {Why}"),
+		_ => {},
 	}
+
+	FactTable::Product(Store, &Outcome);
 }

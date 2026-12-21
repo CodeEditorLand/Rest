@@ -292,3 +292,65 @@ pub fn Mine(Store:&str, Outcome:&crate::Fact::Scan::Outcome) {
 		Skipped,
 	);
 }
+
+/// Write every scanned fact table to a generated tree as one JSON file per
+/// table (R17): the facts exist as checked-in generated output so consumers
+/// can read them without `Knowledge.redb`.
+///
+/// # Errors
+///
+/// Returns a message when the directory or a table file cannot be written.
+pub fn Tree(
+	Dir:&std::path::Path,
+	Outcome:&crate::Fact::Scan::Outcome,
+) -> Result<usize, String> {
+	std::fs::create_dir_all(Dir)
+		.map_err(|Cause| format!("fact tree dir {}: {Cause}", Dir.display()))?;
+
+	let mut Count = 0usize;
+
+	macro_rules! Table {
+		($Name:expr, $Rows:expr) => {{
+			let Text = serde_json::to_string_pretty(&$Rows).map_err(|Cause| {
+				format!("fact tree {}: {Cause}", $Name)
+			})?;
+
+			std::fs::write(Dir.join(format!("{}.json", $Name)), Text)
+				.map_err(|Cause| {
+					format!("fact tree write {}: {Cause}", $Name)
+				})?;
+
+			Count += 1;
+		}};
+	}
+
+	Table!("services", Outcome.Services);
+	Table!("consumers", Outcome.Consumers);
+	Table!("channels", Outcome.Channels);
+	Table!("schemas", Outcome.Schemas);
+	Table!("proxies", Outcome.Proxies);
+	Table!("conditions", Outcome.Conditions);
+	Table!("commands", Outcome.Commands);
+	Table!("keybindings", Outcome.Keybindings);
+	Table!("extensionpoints", Outcome.ExtensionPoints);
+	Table!("menus", Outcome.Menus);
+	Table!("statefamilies", Outcome.StateFamilies);
+	Table!("events", Outcome.Events);
+	Table!("surfaces", Outcome.Surfaces);
+	Table!("mined", Outcome.Mined);
+
+	let Meta = serde_json::json!({
+		"scanned": Outcome.Scanned,
+		"skipped": Outcome.Skipped,
+		"matched": Outcome.Matched,
+	});
+
+	std::fs::write(
+		Dir.join("meta.json"),
+		serde_json::to_string_pretty(&Meta)
+			.map_err(|Cause| format!("fact tree meta: {Cause}"))?,
+	)
+	.map_err(|Cause| format!("fact tree write meta: {Cause}"))?;
+
+	Ok(Count)
+}
