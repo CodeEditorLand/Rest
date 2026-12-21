@@ -53,9 +53,9 @@ function getArchitecture() {
 	const arch = process.arch;
 
 	const architecture = {
-		"x64": "x64",
-
 		"arm64": "arm64",
+
+		"x64": "x64",
 	}[arch];
 
 	if (!architecture) {

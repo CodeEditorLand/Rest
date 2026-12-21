@@ -566,9 +566,7 @@ fn EnablementMethodAbsentIsReported() {
 			Rewrite::Program::Enablement_Marker,
 			Rewrite::Program::Enablement()
 		),
-		Rewrite::Program::Outcome::Absent(
-			"the method remove(...)".to_string()
-		)
+		Rewrite::Program::Outcome::Absent("the method remove(...)".to_string())
 	);
 }
 

@@ -344,7 +344,7 @@ graph LR
 | `Rest` ⛱️ → `Water` 💧     | In-process library call                  | `Compile::Probe!` compiles probe `.ts` with Rest as a library        |
 | `Rest` ⛱️ → `Store` 🗃️     | `Knowledge.redb` + `Model/*.md`          | Published artefact digest, fact tables and projections               |
 | `Rest` ⛱️ → `OXC`          | Direct call                              | `TypeScript` 5.x parsing, transformation and code generation         |
-| `Rest` ⛱️ → `esbuild`      | Subprocess (explicit mode)               | `Bundle::Mode::Esbuild` and the build-time `Runtime`/`Program` pass |
+| `Rest` ⛱️ → `esbuild`      | Subprocess (explicit mode)               | `Bundle::Mode::Esbuild` and the build-time `Runtime`/`Program` pass  |
 | `Rest` ⛱️ → `lightningcss` | Direct call                              | Stylesheet parse, transform and print                                |
 
 ---
@@ -387,7 +387,7 @@ graph LR
 | Flavor            | `Configuration/Source/Flavor.rs`         | The closed set of products Rest can build and its declared spellings.                                                                                                                            |
 | Build (walk)      | `Configuration/Source/Build.rs`          | The per-entry operation the default walk calls (placeholder today).                                                                                                                              |
 | Land              | `Configuration/Source/Land.rs`           | The `land` verb: compiles Land's own Element `TypeScript` into `Target/Land`.                                                                                                                    |
-| Build Script      | `Configuration/Build.rs`                 | Bakes `CARGO_PKG_VERSION`, compiles `Inline/Runtime` and `Rewrite/Program` to `JavaScript` with `esbuild`.                                                                                      |
+| Build Script      | `Configuration/Build.rs`                 | Bakes `CARGO_PKG_VERSION`, compiles `Inline/Runtime` and `Rewrite/Program` to `JavaScript` with `esbuild`.                                                                                       |
 | NPM Module        | `Configuration/Source/NPM/Index.ts`      | The package's `main`: `run()` and `getVersion()` over the platform binary.                                                                                                                       |
 | NPM CLI           | `Configuration/Source/Bin/Rest.ts`       | The `Rest` command wrapper: locates the binary beside itself and passes the exit status through.                                                                                                 |
 | Package Script    | `Configuration/Source/prepublishOnly.sh` | Compiles `NPM` and `Bin` with Rest itself into `Target/NPM` and `Target/Bin`.                                                                                                                    |

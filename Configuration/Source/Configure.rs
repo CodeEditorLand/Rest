@@ -11,8 +11,8 @@
 //!   `editContext`, kept as a differential witness.
 //! - `Selected(&[Selection], <Module>, <Text>) -> Result<Option<String>,
 //!   Vec<String>>`: finds the selection whose `Module` equals `<Module>` or is
-//!   a path suffix of it, then dispatches by `Subject` to
-//!   `EditContext::Flip` (`Boolean`) or `Terminal::Default` (`Schema`).
+//!   a path suffix of it, then dispatches by `Subject` to `EditContext::Flip`
+//!   (`Boolean`) or `Terminal::Default` (`Schema`).
 //! - `MUST` select by property name, never by a line of source text (mechanism:
 //!   `EditContext::Flip` matches the registration's name argument, and
 //!   `Terminal::Default` matches the schema property key).
@@ -96,12 +96,14 @@ pub fn Selected(
 	match Selection.Subject {
 		Subject::Boolean => EditContext::Flip(Text, Selection.Property),
 
-		Subject::Schema => Terminal::Default(
-			Text,
-			Selection.Property,
-			Terminal::Default_From,
-			Terminal::Default_To,
-			Terminal::Marker,
-		),
+		Subject::Schema => {
+			Terminal::Default(
+				Text,
+				Selection.Property,
+				Terminal::Default_From,
+				Terminal::Default_To,
+				Terminal::Marker,
+			)
+		},
 	}
 }

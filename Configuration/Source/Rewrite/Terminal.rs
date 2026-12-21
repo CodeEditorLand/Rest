@@ -4,9 +4,9 @@
 //!
 //! - `Apply(Module, Text) -> Option<Effect>`: owns
 //!   `workbench/contrib/terminal/electron-browser/localTerminalBackend.js`;
-//!   replaces the whole `async _connectToDirectProxy()` method with the
-//!   method extracted from the compiled `Program/Terminal/Body.ts` program
-//!   (mechanism: brace-matched span replace).
+//!   replaces the whole `async _connectToDirectProxy()` method with the method
+//!   extracted from the compiled `Program/Terminal/Body.ts` program (mechanism:
+//!   brace-matched span replace).
 //! - `Effect::Rewritten` when the method was replaced, `Satisfied` when the
 //!   `[Land] Bypass acquirePort` marker is already present, `Refused` when the
 //!   method or its closing brace cannot be found, `None` for any other module.
@@ -167,7 +167,8 @@ mod Test {
 	/// The compiled program carries the method with its marker.
 	#[test]
 	fn Body_Comes_From_The_Compiled_Program() {
-		let Body = Land_Body().expect("the compiled program carries the method");
+		let Body =
+			Land_Body().expect("the compiled program carries the method");
 
 		assert!(Body.starts_with(Signature));
 

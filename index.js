@@ -18,7 +18,11 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
  * @returns {Buffer} The output from the Rest compiler
  */
 export function run(...args) {
-	const binaryPath = join(__dirname, "bin", process.platform === "win32" ? "Rest.exe" : "Rest");
+	const binaryPath = join(
+		__dirname,
+		"bin",
+		process.platform === "win32" ? "Rest.exe" : "Rest",
+	);
 
 	if (!existsSync(binaryPath)) {
 		throw new Error(
@@ -27,7 +31,9 @@ export function run(...args) {
 		);
 	}
 
-	return execSync(`"${binaryPath}" ${args.map((a) => `"${a}"`).join(" ")}`, { encoding: "utf8" });
+	return execSync(`"${binaryPath}" ${args.map((a) => `"${a}"`).join(" ")}`, {
+		encoding: "utf8",
+	});
 }
 
 /**
@@ -44,7 +50,7 @@ export function getVersion() {
 
 // Export CLI functionality for programmatic use
 export default {
-	run,
-
 	getVersion,
+
+	run,
 };
