@@ -27,6 +27,7 @@
 //! than kept as a hand-maintained list.
 
 use bbtree::unsync::BBTreeMap;
+use bbtree::unsync::BBTreeSet;
 
 use super::File;
 use crate::Layout;
@@ -37,11 +38,53 @@ use crate::Layout;
 ///
 /// Returns an error when the manifest cannot be read or parsed, or has no
 /// `dependencies` object.
+/// One runtime package the compiled tree references.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Package {
+	/// The package name (`@scope/name` for a scoped package).
+	pub Name:String,
+
+	/// The declared range from the dependency manifest, or empty.
+	pub Version:String,
+
+	/// The sides whose modules reference it (`Node`, `Webview`, `Desktop`,
+	/// `Worker`, `Shared` for a `common`/`base` module).
+	pub Sides:BBTreeSet<String>,
+}
+
+/// The sides a compiled module belongs to, from its path in the tree.
+///
+/// VS Code's layout names the runtime a module targets: `node`/`electron-main`
+/// are node-side, `browser` is the web workbench, `electron-browser` is the
+/// desktop workbench, `worker` is a worker entry; `common`/`base` modules are
+/// shared by every side.
+fn Sides(File:&std::path::Path) -> &'static [&'static str] {
+	let Text = File.to_string_lossy();
+
+	if Text.contains("/node/") || Text.contains("/electron-main/") {
+		return &["Node"];
+	}
+
+	if Text.contains("/electron-browser/") {
+		return &["Desktop"];
+	}
+
+	if Text.contains("/browser/") {
+		return &["Webview"];
+	}
+
+	if Text.contains("/worker/") {
+		return &["Worker"];
+	}
+
+	&["Shared"]
+}
+
 pub fn Fn(
 	Paths:&Layout::Struct,
 
 	Out:&str,
-) -> anyhow::Result<Vec<(String, String)>> {
+) -> anyhow::Result<Vec<Package>> {
 	let Manifest = Read!(Join!(Paths.Dependency, "package.json"));
 
 	let Parsed:serde_json::Value = serde_json::from_str(&Manifest)?;
@@ -54,7 +97,7 @@ pub fn Fn(
 			)
 		})?;
 
-	let mut Referenced:BBTreeMap<String, String> = Default::default();
+	let mut Referenced:BBTreeMap<String, Package> = Default::default();
 
 	for Entry in File::Fn(Out, "js") {
 		let Text = Read!(Entry.path());
@@ -92,7 +135,26 @@ pub fn Fn(
 				None => String::new(),
 			};
 
-			Referenced.insert(Name, Version);
+			match Referenced.get_mut(&Name) {
+				Some(Found) => {
+					for Side in Sides(Entry.path()) {
+						Found.Sides.insert(Side.to_string());
+					}
+				},
+
+				None => {
+					let mut Set = BBTreeSet::new();
+
+					for Side in Sides(Entry.path()) {
+						Set.insert(Side.to_string());
+					}
+
+					let _ = Referenced.insert(
+						Name.clone(),
+						Package { Name, Version, Sides:Set },
+					);
+				},
+			}
 		}
 	}
 

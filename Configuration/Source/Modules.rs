@@ -94,36 +94,46 @@ fn Host_Platform() -> String {
 	format!("{Os}-{Arch}")
 }
 
-/// What a placed package never needs at runtime: source maps, type
-/// declarations, nested `node_modules` (the closure places dependencies flat
-/// at the destination), native build intermediates, and prebuild directories
-/// for other platforms.
-fn Exclusions() -> Vec<String> {
+/// Path patterns a placed package never needs at runtime, with the reason.
+pub const Prune:&[(&str, &str)] = &[
+	("*.map", "source maps are not runtime code"),
+
+	("*.d.ts", "type declarations are compile-time only"),
+
+	("node_modules/", "the closure places every dependency flat"),
+
+	("obj/", "native build intermediates"),
+
+	("obj.target/", "native build intermediates"),
+];
+
+/// Platform directory names a prebuilt package can ship (`prebuilds/<name>`,
+/// `bin/<name>`).
+pub const Platforms:&[&str] = &[
+	"darwin-arm64",
+	"darwin-x64",
+	"linux-arm",
+	"linux-arm64",
+	"linux-ia32",
+	"linux-ppc64",
+	"linux-riscv64",
+	"linux-s390x",
+	"linux-x64",
+	"win32-arm64",
+	"win32-ia32",
+	"win32-x64",
+];
+
+/// What a placed package never needs at runtime: the declared `Prune`
+/// patterns plus the prebuild directories of every platform but the host's.
+pub fn Exclusions() -> Vec<String> {
 	let Host = Host_Platform();
 
-	let mut Patterns:Vec<String> = vec![
-		"*.map".to_string(),
-		"*.d.ts".to_string(),
-		"node_modules/".to_string(),
-		"obj/".to_string(),
-		"obj.target/".to_string(),
-	];
+	let mut Patterns:Vec<String> =
+		Prune.iter().map(|(Pattern, _)| Pattern.to_string()).collect();
 
-	for Platform in [
-		"darwin-arm64",
-		"darwin-x64",
-		"linux-arm",
-		"linux-arm64",
-		"linux-ia32",
-		"linux-ppc64",
-		"linux-riscv64",
-		"linux-s390x",
-		"linux-x64",
-		"win32-arm64",
-		"win32-ia32",
-		"win32-x64",
-	] {
-		if Platform != Host {
+	for Platform in Platforms {
+		if *Platform != Host.as_str() {
 			Patterns.push(format!("{Platform}/"));
 		}
 	}

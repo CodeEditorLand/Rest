@@ -52,6 +52,48 @@ pub fn Fn(Store:&str) {
 		Err(Why) => eprintln!("facts	tree	not written: {Why}"),
 	}
 
+	// The packages each side reaches from the compiled tree's own entries:
+	// the curation record for the dispersion (which side needs which
+	// package). A package reached by no side is dead weight in the tree.
+	let Paths = crate::Layout::Default::Fn();
+
+	let Base = std::path::Path::new(Paths.Target).join(Paths.Out);
+
+	let Sides = [
+		("Server", "server-main.js"),
+		("Webview", "vs/code/browser/workbench/workbench.js"),
+		("Desktop", "vs/code/electron-browser/workbench/workbench.js"),
+		("ExtHost", "vs/workbench/api/node/extensionHostProcess.js"),
+	];
+
+	let Packages = crate::Reach::Packages(&Base, &Sides);
+
+	let Rows:Vec<serde_json::Value> = Packages
+		.iter()
+		.map(|(Name, Set)| {
+			serde_json::json!({
+				"package": Name,
+				"sides": Set.iter().cloned().collect::<Vec<_>>(),
+			})
+		})
+		.collect();
+
+	match serde_json::to_string_pretty(&Rows) {
+		Ok(Text) => {
+			match std::fs::write(Tree.join("packages.json"), Text) {
+				Ok(_) => println!(
+					"facts	packages	{} package(s) with sides -> {}/packages.json",
+					Rows.len(),
+					Tree.display()
+				),
+
+				Err(Why) => eprintln!("facts	packages	not written: {Why}"),
+			}
+		},
+
+		Err(Why) => eprintln!("facts	packages	not written: {Why}"),
+	}
+
 	// R17: the generated tree is the default; the store rows are written only
 	// when the legacy store path is enabled (`LAND_STORE_LEGACY=1`) and the
 	// store exists - nothing is created otherwise.
