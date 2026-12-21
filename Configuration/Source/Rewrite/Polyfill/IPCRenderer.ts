@@ -28,6 +28,7 @@
 import { ChannelEventBridge } from "@codeeditorland/wind/Target/IPC/ChannelEvent.js";
 
 import { ResolveRoute } from "@codeeditorland/wind/Target/IPC/ChannelRoute.js";
+import { MarkFileSystemError } from "@codeeditorland/wind/Target/IPC/FileSystemError.js";
 
 import { StubChannels } from "@codeeditorland/wind/Target/IPC/ChannelStub.js";
 
@@ -645,7 +646,17 @@ class IPCRendererImpl implements IPCRenderer {
 
 							this.emitMessage(Response);
 						})
-						.catch((Cause) => {
+						.catch((RawCause) => {
+							// Filesystem channel errors must carry the VS Code
+							// `FileSystemProviderError` token name so `mkdirp`
+							// / `validateWriteFile` recognise a missing path;
+							// one classifier owns the mapping.
+							const Cause =
+								TauriCommand.startsWith("file:") ||
+								ChannelName === "localFilesystem"
+									? MarkFileSystemError(RawCause)
+									: RawCause;
+
 							const Message =
 								Cause instanceof Error
 									? Cause.message
