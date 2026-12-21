@@ -58,7 +58,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	let Package = std::env::current_dir()?;
 
-	Maintain::Identity::Emit::Fn(&mut Directives, &Package)?;
+	Identity::Emit::Fn(&mut Directives, &Package)?;
 
 	// A `Fact::*!` expansion reads the store at compile time; without this
 	// trigger a re-derived fact would leave a stale expansion cached.

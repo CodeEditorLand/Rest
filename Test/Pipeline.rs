@@ -155,6 +155,8 @@ fn EveryFamilyIsReachedInOnePass() {
 
 		Disable:&Rest::Disable::Witness(),
 
+		Drag:None,
+
 		Sequential:&Rest::Sequential::Witness(),
 
 		Services:&[],
@@ -249,6 +251,8 @@ fn SecondRunWritesNothing() {
 		Defines:&[],
 
 		Disable:&Rest::Disable::Witness(),
+
+		Drag:None,
 
 		Sequential:&Rest::Sequential::Witness(),
 

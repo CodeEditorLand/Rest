@@ -308,10 +308,20 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	println!("freezes	{} fold rule(s)", Defines.len());
 
+	let Drag = crate::Rewrite::Drag::Extract(std::path::Path::new(&Out));
+
+	println!(
+		"drag	{} drag + {} no-drag selector(s)",
+		Drag.Drag.len(),
+		Drag.NoDrag.len()
+	);
+
 	let Realised = crate::Apply::Configured(
 		std::path::Path::new(&Out),
 		&crate::Apply::Policy {
 			Defines:&Defines,
+
+			Drag:Some(&Drag),
 
 			Skip:Disable,
 

@@ -619,7 +619,7 @@ fn DragSetOwnsBothTitlebarParts() {
 		"vs/workbench/browser/parts/titlebar/titlebarPart.js",
 		"vs/sessions/browser/parts/titlebarPart.js",
 	] {
-		let Effect = Rewrite::Program::Apply(Path, Module)
+		let Effect = Rewrite::Program::Apply(Path, Module, None)
 			.expect("the titlebar part is owned");
 
 		match Effect {
@@ -639,8 +639,44 @@ fn DragSetOwnsBothTitlebarParts() {
 	assert_eq!(
 		Rewrite::Program::Apply(
 			"vs/workbench/browser/parts/editor/editorPart.js",
-			Module
+			Module,
+			None
 		),
 		None
 	);
+}
+
+/// The drag set renders the extracted selector lists into the payload.
+#[test]
+fn DragPayloadRendersTheExtractedSelectors() {
+	let Selectors = Rewrite::Drag::Selectors {
+		Drag:vec![".part.titlebar > .titlebar-drag-region".to_string()],
+
+		NoDrag:vec![".menubar-menu-button".to_string()],
+	};
+
+	let Module = "export class TitlebarPart {\n}\n";
+
+	let Effect = Rewrite::Program::Apply(
+		"vs/workbench/browser/parts/titlebar/titlebarPart.js",
+		Module,
+		Some(&Selectors),
+	)
+	.expect("the titlebar part is owned");
+
+	match Effect {
+		Rewrite::Program::Effect::Rewritten(Each) => {
+			assert!(Each.contains(".part.titlebar > .titlebar-drag-region"));
+
+			assert!(Each.contains(".menubar-menu-button"));
+
+			assert!(!Each.contains("__LAND_DRAG_SELECTORS__"));
+
+			assert!(!Each.contains("__LAND_NO_DRAG_SELECTORS__"));
+		},
+
+		Other => {
+			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
+		},
+	}
 }

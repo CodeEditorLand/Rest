@@ -77,6 +77,8 @@ pub fn Fn(Root:&Path, Contracts:&[Type::Substitution]) -> Report {
 
 			Disable:&[],
 
+			Drag:None,
+
 			Sequential:&[],
 
 			Services:&[],
@@ -122,6 +124,10 @@ pub struct Policy<'a> {
 
 	/// The `DisableUIFixes` gate: true skips the UI/rendering payloads.
 	pub SkipUI:bool,
+
+	/// The drag/no-drag selectors extracted from the tree's CSS; `None` renders
+	/// the `Drag` payload with empty lists.
+	pub Drag:Option<&'a crate::Rewrite::Drag::Selectors>,
 }
 
 impl<'a> Policy<'a> {
@@ -137,6 +143,8 @@ impl<'a> Policy<'a> {
 			Defines:&[],
 
 			Disable:&[],
+
+			Drag:None,
 
 			Sequential:&[],
 
@@ -160,6 +168,8 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 	let Configure = Policy.Configure;
 
 	let Defines = Policy.Defines;
+
+	let Drag = Policy.Drag;
 
 	let Sequential = Policy.Sequential;
 
@@ -264,6 +274,8 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 					Defines,
 
 					Disable,
+
+					Drag,
 
 					MapExists,
 

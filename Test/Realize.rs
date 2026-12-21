@@ -65,6 +65,8 @@ fn Fn(Module:&str, Text:&str) -> Realize::Outcome {
 
 			Disable:&Rest::Disable::Witness(),
 
+			Drag:None,
+
 			MapExists:false,
 
 			Sequential:&Rest::Sequential::Witness(),
@@ -265,6 +267,8 @@ fn BundledProductKeepsItsStaticCssImports() {
 
 			Disable:&Rest::Disable::Witness(),
 
+			Drag:None,
+
 			MapExists:false,
 
 			Sequential:&Rest::Sequential::Witness(),
@@ -324,6 +328,8 @@ fn BundledBarrelIsUnchanged() {
 
 			Disable:&Rest::Disable::Witness(),
 
+			Drag:None,
+
 			MapExists:false,
 
 			Sequential:&Rest::Sequential::Witness(),
@@ -361,6 +367,8 @@ fn OnlyTheSelectedServiceIsSubstituted() {
 
 				Disable:&Rest::Disable::Witness(),
 
+				Drag:None,
+
 				MapExists:false,
 
 				Sequential:&Rest::Sequential::Witness(),
@@ -389,6 +397,8 @@ fn OnlyTheSelectedServiceIsSubstituted() {
 			Defines:&[],
 
 			Disable:&Rest::Disable::Witness(),
+
+			Drag:None,
 
 			MapExists:false,
 

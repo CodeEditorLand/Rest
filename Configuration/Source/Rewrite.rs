@@ -25,6 +25,8 @@
 //! Because: upstream resolves its resources through a scheme and loader base
 //! URL that Land serves from an origin under `/Static/Application/`.
 
+pub mod Drag;
+
 pub mod Program;
 
 pub mod Payload;

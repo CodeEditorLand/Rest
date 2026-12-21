@@ -58,7 +58,9 @@ pub struct Package {
 /// desktop workbench, `worker` is a worker entry; `common`/`base` modules are
 /// shared by every side.
 fn Sides(File:&std::path::Path) -> &'static [&'static str] {
-	let Text = File.to_string_lossy();
+	// Normalise the separator: the tree is walked with the host's path
+	// separator, and the side rules are written with `/`.
+	let Text = File.to_string_lossy().replace('\\', "/");
 
 	if Text.contains("/node/") || Text.contains("/electron-main/") {
 		return &["Node"];

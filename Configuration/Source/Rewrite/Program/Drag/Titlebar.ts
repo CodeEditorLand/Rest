@@ -9,10 +9,14 @@
  * - Prepended to `vs/workbench/browser/parts/titlebar/titlebarPart.js` and
  *   `vs/sessions/browser/parts/titlebarPart.js` (mechanism: `Program.rs`
  *   `Drag_Steps` `Find::Module`, `Place::Prepend`).
+ * - `__LAND_DRAG_SELECTORS__` and `__LAND_NO_DRAG_SELECTORS__` are rendered by
+ *   `Rewrite::Program::Apply` from `Rewrite::Drag::Extract`: the selectors of
+ *   the tree's `-webkit-app-region: drag` and `no-drag` rules.
  * - Marks `performance.mark("land:titlebar:drag")` once per document and
  *   stamps `data-tauri-drag-region` on every `.titlebar-drag-region` element
- *   present at start or added later (mechanism: `MutationObserver` on
- *   `document`).
+ *   and every drag selector match, and `data-tauri-drag-region="false"` on
+ *   every no-drag selector match, at start and as nodes are added (mechanism:
+ *   `MutationObserver` on `document`).
  * - Stamps only in a DOM document with `MutationObserver`; the program is a
  *   no-op elsewhere.
  *
@@ -20,17 +24,16 @@
  *
  * - Fragment, not a module: depends on the `document`, `performance`,
  *   `MutationObserver` and `globalThis` globals and on `// @ts-nocheck`.
- * - The attribute is stamped only on `.titlebar-drag-region` elements; the
- *   workbench keeps the rest of the titlebar (menubar, command center,
- *   toolbars) above the drag region in paint order, so only empty titlebar
- *   space drags the window.
+ * - A selector the engine rejects is skipped, not fatal; the remaining
+ *   selectors still stamp.
  * - Tauri's window plugin owns the drag itself (`plugin:window|start_dragging`
  *   and macOS double-click maximize) and the capability must allow
- *   `core:window:allow-start-dragging`; this program only marks the region.
+ *   `core:window:allow-start-dragging`; this program only marks the regions.
  *
  * Because: WKWebView ignores Electron's `-webkit-app-region: drag` CSS the
  * workbench titlebar relies on, and Tauri drags from
- * `data-tauri-drag-region` instead.
+ * `data-tauri-drag-region` instead; the classification is captured at build
+ * time because WKWebView drops the declaration at parse time.
  */
 
 if (!(globalThis as any).__LAND_TITLEBAR_DRAG_REGION__) {
@@ -49,22 +52,53 @@ if (!(globalThis as any).__LAND_TITLEBAR_DRAG_REGION__) {
 
 		const Selector = ".titlebar-drag-region";
 
-		/** Stamps one element and its `.titlebar-drag-region` descendants. */
+		const DragSelectors: string[] = __LAND_DRAG_SELECTORS__;
+
+		const NoDragSelectors: string[] = __LAND_NO_DRAG_SELECTORS__;
+
+		/** Sets the attribute when the element does not carry the value yet. */
+		const Stamp_One = (Element: any, Value: string) => {
+			try {
+				if (
+					Element.getAttribute &&
+					Element.getAttribute(Attribute) !== Value
+				) {
+					Element.setAttribute(Attribute, Value);
+				}
+			} catch {}
+		};
+
+		/** Stamps every match of one selector list under `Root`. */
+		const Stamp_Selectors = (
+			Root: any,
+			Selectors: string[],
+			Value: string,
+		) => {
+			for (const Each of Selectors) {
+				try {
+					if (!Root.querySelectorAll) return;
+
+					const Found = Root.querySelectorAll(Each);
+
+					for (let Index = 0; Index < Found.length; Index++) {
+						Stamp_One(Found[Index], Value);
+					}
+				} catch {}
+			}
+		};
+
+		/** Stamps one element and its descendants. */
 		const Stamp = (Root: any) => {
 			try {
 				if (!Root || Root.nodeType !== 1) return;
 
 				if (Root.matches && Root.matches(Selector)) {
-					Root.setAttribute(Attribute, "");
+					Stamp_One(Root, "");
 				}
 
-				if (Root.querySelectorAll) {
-					const Found = Root.querySelectorAll(Selector);
+				Stamp_Selectors(Root, DragSelectors, "");
 
-					for (let Index = 0; Index < Found.length; Index++) {
-						Found[Index].setAttribute(Attribute, "");
-					}
-				}
+				Stamp_Selectors(Root, NoDragSelectors, "false");
 			} catch {}
 		};
 

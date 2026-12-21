@@ -5,12 +5,17 @@
 //! - `Fn(Text: &str, Marker: &str, Steps: &[Step]) -> Outcome`: parses `<Text>`
 //!   as a module, locates each step's `Find` shape and applies its `Place` edit
 //!   through `Patch::Fn`.
-//! - `Apply(Module: &str, Text: &str) -> Option<Effect>`: applies the
-//!   `Checkpoint`, `Enablement` or `Drag` set whose module suffix matches
-//!   `<Module>`; `None` when no set owns it.
+//! - `Apply(Module: &str, Text: &str, Drag: Option<&Drag::Selectors>) ->
+//!   Option<Effect>`: applies the `Checkpoint`, `Enablement`, `Configuration`
+//!   or `Drag` set whose module suffix matches `<Module>`; `None` when no set
+//!   owns it. The `Drag` set is rendered with the selector lists `Drag`
+//!   supplies (empty when `None`).
 //! - `Apply_Boot(Text: &str) -> Effect`: applies the `Boot` program set.
 //! - `Boot()`, `Checkpoint()`, `Enablement()`, `Drag() -> &'static [Step]`: the
 //!   program tables.
+//! - `Fn(Text, Marker, Steps) -> Outcome`: applies a program set verbatim;
+//!   `Fn_Values(Text, Marker, Steps, Values) -> Outcome` renders `Values` into
+//!   each step's program first.
 //! - `MUST` match each step's shape exactly once: zero hits is `Absent`, more
 //!   than one is `Ambiguous` (mechanism: `Hits.len()` match).
 //! - Refuses a module that does not parse, or a `Patch::Fn` refusal, as
@@ -497,12 +502,40 @@ const Sets:[(&str, &str, &str, fn() -> &'static [Step]); 6] = [
 ];
 
 /// Apply the program set that owns `Module`, if one does.
-pub fn Apply(Module:&str, Text:&str) -> Option<Effect> {
+pub fn Apply(
+	Module:&str,
+
+	Text:&str,
+
+	Drag:Option<&crate::Rewrite::Drag::Selectors>,
+) -> Option<Effect> {
 	let Entry = Sets.iter().find(|(Suffix, ..)| Module.ends_with(Suffix))?;
 
 	let (_, Name, Marker, Steps) = *Entry;
 
-	Some(Effect::Of(Name, Fn(Text, Marker, Steps())))
+	match Name {
+		"drag" => {
+			let Empty = crate::Rewrite::Drag::Selectors::default();
+
+			let Selectors = match Drag {
+				Some(Each) => Each,
+
+				None => &Empty,
+			};
+
+			let Values = crate::Rewrite::Drag::Values(Selectors);
+
+			let Pairs:[(&str, &str); 2] = [
+				(Values[0].0, Values[0].1.as_str()),
+
+				(Values[1].0, Values[1].1.as_str()),
+			];
+
+			Some(Effect::Of(Name, Fn_Values(Text, Marker, Steps(), &Pairs)))
+		},
+
+		_ => Some(Effect::Of(Name, Fn(Text, Marker, Steps()))),
+	}
 }
 
 /// Apply the `Boot` programs to the loader's module, after the loader rewrite.
@@ -512,6 +545,20 @@ pub fn Apply_Boot(Text:&str) -> Effect {
 
 /// Apply one program set to a module.
 pub fn Fn(Text:&str, Marker:&str, Steps:&[Step]) -> Outcome {
+	Fn_Values(Text, Marker, Steps, &[])
+}
+
+/// Apply one program set to a module, rendering `Values` into every step's
+/// program before it is placed.
+pub fn Fn_Values(
+	Text:&str,
+
+	Marker:&str,
+
+	Steps:&[Step],
+
+	Values:&[(&str, &str)],
+) -> Outcome {
 	if !Marker.is_empty() && Text.contains(Marker) {
 		return Outcome::AlreadyPresent;
 	}
@@ -543,35 +590,28 @@ pub fn Fn(Text:&str, Marker:&str, Steps:&[Step]) -> Outcome {
 
 		let (Start, End) = Hits[0];
 
+		let Anchor = match Step.Place {
+			Place::Wrap => &Text[Start..End],
+
+			Place::Replace => Text[Start..End].trim_end().trim_end_matches(';'),
+
+			_ => "",
+		};
+
+		let Program = Render_Program(Step.Program, Anchor, Values);
+
 		let (Start, End, Replacement) = match Step.Place {
-			Place::Prepend => (0usize, 0usize, format!("{}\n", Step.Program)),
+			Place::Prepend => (0usize, 0usize, format!("{}\n", Program)),
 
-			Place::Before => (Start, Start, format!("{}\n", Step.Program)),
+			Place::Before => (Start, Start, format!("{}\n", Program)),
 
-			Place::After => (End, End, format!("\n{}", Step.Program)),
+			Place::After => (End, End, format!("\n{}", Program)),
 
 			Place::Wrap => {
-				let Anchor = &Text[Start..End];
-
-				(
-					Start,
-					End,
-					Template(Step.Program, Anchor)
-						.trim_end()
-						.trim_end_matches(';')
-						.to_string(),
-				)
+				(Start, End, Program.trim_end().trim_end_matches(';').to_string())
 			},
 
-			Place::Replace => {
-				let Anchor = Text[Start..End].trim_end().trim_end_matches(';');
-
-				(
-					Start,
-					End,
-					Template(Step.Program, Anchor).trim_end().to_string(),
-				)
-			},
+			Place::Replace => (Start, End, Program.trim_end().to_string()),
 		};
 
 		Edits.push(Patch::Edit {
