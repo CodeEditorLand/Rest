@@ -5,9 +5,9 @@
 //! - Suite over `Extension::Catalog::Fn(&Layout::Default::Fn())`: more than
 //!   fifty rows are derived, and every non-excluded row with a `Main` entry and
 //!   a non-`dist/` root resolves to an existing source directory.
-//! - `Enablement_Rewrite_Is_Idempotent`: the enablement rewrite injects both
-//!   `extensions:setDisabled` bridges and a second run reports
-//!   `AlreadyPresent`.
+//! - `Enablement_Rewrite_Is_Idempotent`: the storage program set injects both
+//!   `extensions:setDisabled` bridges and all four overlay reads, and a second
+//!   run reports `AlreadyPresent`.
 //! - `Manifest_Declares_Every_Extension_Dependency`: every dependency name
 //!   derived by `Catalog::Dependency_Names` appears in Rest's `package.json`
 //!   `dependencies`.
@@ -104,7 +104,11 @@ fn Enablement_Rewrite_Is_Idempotent() {
 	let Text = match Rest::Rewrite::Programs::Fn(
 		"class A {\n	store(key, value, scope, target, external = false) {\n		\
 		 return 1;\n	}\n	remove(key, scope, external = false) {\n		return \
-		 2;\n	}\n}\n",
+		 2;\n	}\n	get(key, scope, fallbackValue) {\n		return fallbackValue;\n	\
+		 }\n	getBoolean(key, scope, fallbackValue) {\n		return fallbackValue;\n	\
+		 }\n	getNumber(key, scope, fallbackValue) {\n		return fallbackValue;\n	\
+		 }\n	getObject(key, scope, fallbackValue) {\n		return fallbackValue;\n	\
+		 }\n}\n",
 		Rest::Rewrite::Programs::Enablement_Marker,
 		Rest::Rewrite::Programs::Enablement(),
 	) {
