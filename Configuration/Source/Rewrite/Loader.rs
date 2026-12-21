@@ -20,7 +20,7 @@
 //!
 //! - The shape test is syntactic: any `new URL(<template with /out/>)` matches,
 //!   not only the loader's.
-//! - Does not validate the replacement expression; it comes from `Programs`.
+//! - Does not validate the replacement expression; it comes from `Program`.
 //!
 //! Implementation detail: only the first matching `new URL` is replaced. The
 //! loader has one, and replacing several would silently rewrite unrelated
@@ -44,7 +44,7 @@ pub const Marker:&str = Store::Vocabulary::Marker::Loader;
 
 /// The loader base URL, for one placement.
 pub fn ReplacementFor(Placement:&Placement) -> String {
-	crate::Rewrite::Programs::Loader_Base_Url_For(Placement.Application)
+	crate::Rewrite::Program::Loader_Base_Url_For(Placement.Application)
 }
 
 /// The base URL the current placement produces.

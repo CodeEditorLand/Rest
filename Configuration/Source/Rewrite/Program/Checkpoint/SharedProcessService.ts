@@ -1,12 +1,12 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Checkpoint/SharedProcessService.ts: CP3, the desktop shared-process-service checkpoint.
+ * # Rest/Configuration/Source/Rewrite/Program/Checkpoint/SharedProcessService.ts: CP3, the desktop shared-process-service checkpoint.
  *
  * @module Checkpoint/SharedProcessService
  *
  * ## Contract
  *
- * - Wraps the `new SharedProcessService(...)` expression in `workbench/electron-browser/desktop.main.js` with an IIFE that records `performance.mark("land:desktop:CP3:SharedProcessService")` and returns `__LAND_ANCHOR__` (mechanism: `Programs.rs` `Checkpoint_Steps` `Find::New_Expression("SharedProcessService")`, `Place::Wrap`).
+ * - Wraps the `new SharedProcessService(...)` expression in `workbench/electron-browser/desktop.main.js` with an IIFE that records `performance.mark("land:desktop:CP3:SharedProcessService")` and returns `__LAND_ANCHOR__` (mechanism: `Program.rs` `Checkpoint_Steps` `Find::New_Expression("SharedProcessService")`, `Place::Wrap`).
  * - `__LAND_ANCHOR__` is the matched expression the compiler substitutes.
  *
  * ## Limits

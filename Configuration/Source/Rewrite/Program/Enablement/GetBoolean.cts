@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Enablement/GetBoolean.ts: `AbstractStorageService.getBoolean` overlay read.
+ * # Rest/Configuration/Source/Rewrite/Program/Enablement/GetBoolean.ts: `AbstractStorageService.getBoolean` overlay read.
  *
  * @module Enablement/GetBoolean
  *
  * ## Contract
  *
  * - Inserted at the start of `AbstractStorageService.getBoolean` in
- *   `platform/storage/common/storage.js` by `Programs.rs` `Enablement_Steps`
+ *   `platform/storage/common/storage.js` by `Program.rs` `Enablement_Steps`
  *   (`Find::Method("getBoolean")`, `Place::Before`), where `key` and `scope`
  *   are in scope.
  * - When `globalThis.__CEL_OVERRIDE_STORAGE__` holds `<scope>:<key>`, returns

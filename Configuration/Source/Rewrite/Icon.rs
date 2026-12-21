@@ -18,7 +18,7 @@
 //! ## Limits
 //!
 //! - Does not parse the module; the anchor is exact emitted text from
-//!   `Programs::Icon_Join_Shape`.
+//!   `Program::Icon_Join_Shape`.
 //! - `Absent` does not distinguish an unowned module, a missing anchor, an
 //!   ambiguous anchor or a stale marker.
 //!
@@ -29,7 +29,7 @@ use super::{Outcome, Placement, Witness};
 
 /// The chain that rewrites scheme URLs, for one placement.
 pub fn ChainFor(Placement:&Placement) -> String {
-	crate::Rewrite::Programs::Icon_Chain_For(
+	crate::Rewrite::Program::Icon_Chain_For(
 		Placement.Scheme,
 		Placement.Application,
 		Placement.Extension,
@@ -62,9 +62,9 @@ pub fn Fn(Text:&str, FilePath:&str) -> Outcome {
 	}
 
 	let Anchor = match Normalised.ends_with("iconsStyleSheet.js") {
-		true => crate::Rewrite::Programs::Icon_Join_Shape("rules"),
+		true => crate::Rewrite::Program::Icon_Join_Shape("rules"),
 
-		false => crate::Rewrite::Programs::Icon_Join_Shape("cssRules"),
+		false => crate::Rewrite::Program::Icon_Join_Shape("cssRules"),
 	};
 
 	let Stamp = match Normalised.ends_with("iconsStyleSheet.js") {

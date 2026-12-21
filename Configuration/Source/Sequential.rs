@@ -5,7 +5,7 @@
 //! - `Fn(Text: &str, Bundled: bool) -> Result<Outcome, Vec<String>>`: returns
 //!   `Unchanged` when `<Bundled>` is true or `<Text>` declares no side-effect
 //!   imports; otherwise returns `Rewritten` with the loader from
-//!   `Programs::Sequential_Loader_For` over the side-effect import specifiers.
+//!   `Program::Sequential_Loader_For` over the side-effect import specifiers.
 //! - `Selected(Selections: &[Selection], Module: &str, Text: &str, Bundled:
 //!   bool) -> Option<Result<Outcome, Vec<String>>>`: `None` when `<Module>`
 //!   matches no selection exactly or by a `/<Module>` suffix; otherwise
@@ -177,5 +177,5 @@ pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
 
 /// The loader program for one import list.
 fn Loader(Imports:&[String]) -> String {
-	crate::Rewrite::Programs::Sequential_Loader_For(Imports)
+	crate::Rewrite::Program::Sequential_Loader_For(Imports)
 }

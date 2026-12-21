@@ -1,14 +1,14 @@
 // @ts-nocheck
 /*! Classic worker bootstrap */
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Worker/ClassicBootstrap.ts: the wrapper prepended to a classic worker.
+ * # Rest/Configuration/Source/Rewrite/Program/Worker/ClassicBootstrap.ts: the wrapper prepended to a classic worker.
  *
  * @module Worker/ClassicBootstrap
  *
  * ## Contract
  *
  * - Installs `self.globalThis = self` when `globalThis` is undefined (mechanism: `typeof globalThis === 'undefined'` guard).
- * - `__LAND_SCRIPTS__` is replaced with one `importScripts('<Specifier>')` line per caller script followed by the entry point (mechanism: `Programs.rs` `Worker_Classic_Bootstrap` / `Fill_Scripts`).
+ * - `__LAND_SCRIPTS__` is replaced with one `importScripts('<Specifier>')` line per caller script followed by the entry point (mechanism: `Program.rs` `Worker_Classic_Bootstrap` / `Fill_Scripts`).
  *
  * ## Limits
  *

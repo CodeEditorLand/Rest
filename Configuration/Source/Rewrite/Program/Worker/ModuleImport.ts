@@ -1,12 +1,12 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Worker/ModuleImport.ts: one module-worker script line.
+ * # Rest/Configuration/Source/Rewrite/Program/Worker/ModuleImport.ts: one module-worker script line.
  *
  * @module Worker/ModuleImport
  *
  * ## Contract
  *
- * - Produces `import '__LAND_ENTRY__';` with `__LAND_ENTRY__` replaced by the script or entry specifier (mechanism: `Programs.rs` `Script_Lines`).
+ * - Produces `import '__LAND_ENTRY__';` with `__LAND_ENTRY__` replaced by the script or entry specifier (mechanism: `Program.rs` `Script_Lines`).
  *
  * ## Limits
  *

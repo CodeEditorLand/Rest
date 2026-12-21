@@ -1,12 +1,12 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Boot/ImportModule.ts: performance mark before the workbench module import.
+ * # Rest/Configuration/Source/Rewrite/Program/Boot/ImportModule.ts: performance mark before the workbench module import.
  *
  * @module Boot/ImportModule
  *
  * ## Contract
  *
- * - Inserted before `const result = await import(workbenchUrl);` in `vs/code/electron-browser/workbench/workbench.js` (mechanism: `Programs.rs` `Boot_Steps` `Find::Variable_Await_Import("result")`, `Place::Before`).
+ * - Inserted before `const result = await import(workbenchUrl);` in `vs/code/electron-browser/workbench/workbench.js` (mechanism: `Program.rs` `Boot_Steps` `Find::Variable_Await_Import("result")`, `Place::Before`).
  * - Records `performance.mark("land:wb:importModule")`.
  *
  * ## Limits

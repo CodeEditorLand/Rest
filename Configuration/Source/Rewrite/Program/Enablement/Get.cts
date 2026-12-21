@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Enablement/Get.ts: `AbstractStorageService.get` overlay read.
+ * # Rest/Configuration/Source/Rewrite/Program/Enablement/Get.ts: `AbstractStorageService.get` overlay read.
  *
  * @module Enablement/Get
  *
  * ## Contract
  *
  * - Inserted at the start of `AbstractStorageService.get` in
- *   `platform/storage/common/storage.js` by `Programs.rs` `Enablement_Steps`
+ *   `platform/storage/common/storage.js` by `Program.rs` `Enablement_Steps`
  *   (`Find::Method("get")`, `Place::Before`), where `key` and `scope` are in
  *   scope.
  * - When `globalThis.__CEL_OVERRIDE_STORAGE__` holds `<scope>:<key>`, returns

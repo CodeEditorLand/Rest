@@ -26,9 +26,9 @@ pub const Marker:&str = Store::Vocabulary::Marker::Output_Folder_Catch;
 
 /// Swallow the one rejection the output folder creation can raise.
 pub fn Fn(Text:&str) -> Outcome {
-	let Anchor = crate::Rewrite::Programs::OutputFolder_Shape();
+	let Anchor = crate::Rewrite::Program::OutputFolder_Shape();
 
-	let Payload = crate::Rewrite::Programs::OutputFolder_Catch_Handler();
+	let Payload = crate::Rewrite::Program::OutputFolder_Catch_Handler();
 
 	match crate::Insert::Fn(Text, &Anchor, &Payload, Marker) {
 		crate::Insert::Outcome::Inserted(Each) => Outcome::Rewritten(Each),

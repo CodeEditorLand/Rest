@@ -1,12 +1,12 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Substitute/ReExportBare.ts: one re-exported name under its original name.
+ * # Rest/Configuration/Source/Rewrite/Program/Substitute/ReExportBare.ts: one re-exported name under its original name.
  *
  * @module Substitute/ReExportBare
  *
  * ## Contract
  *
- * - Produces `export { __LAND_ORIGINAL__ } from "__LAND_SPECIFIER__"`; `__LAND_ORIGINAL__` is the export name and `__LAND_SPECIFIER__` the provider module specifier (mechanism: `Programs.rs` `Substitute_Re_Export_Bare`).
+ * - Produces `export { __LAND_ORIGINAL__ } from "__LAND_SPECIFIER__"`; `__LAND_ORIGINAL__` is the export name and `__LAND_SPECIFIER__` the provider module specifier (mechanism: `Program.rs` `Substitute_Re_Export_Bare`).
  *
  * ## Limits
  *

@@ -1,12 +1,12 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Enablement/Store.ts: forwards a disabled-extensions write to Mountain.
+ * # Rest/Configuration/Source/Rewrite/Program/Enablement/Store.ts: forwards a disabled-extensions write to Mountain.
  *
  * @module Enablement/Store
  *
  * ## Contract
  *
- * - Inserted at the start of `AbstractStorageService.store` in `platform/storage/common/storage.js`, where `key` and `value` are in scope (mechanism: `Programs.rs` `Enablement_Steps` `Find::Method("store")`, `Place::Before`).
+ * - Inserted at the start of `AbstractStorageService.store` in `platform/storage/common/storage.js`, where `key` and `value` are in scope (mechanism: `Program.rs` `Enablement_Steps` `Find::Method("store")`, `Place::Before`).
  * - When `key === "extensionsIdentifiers/disabled"`, calls `MountainIPCInvoke` `extensions:setDisabled` with params `[value]` through `__LAND_HOST_INVOKE__` when it is a function.
  *
  * ## Limits

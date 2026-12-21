@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Payload/EagerLifecyclePhase.ts: drives `ILifecycleService.phase` to Eventually.
+ * # Rest/Configuration/Source/Rewrite/Program/Payload/EagerLifecyclePhase.ts: drives `ILifecycleService.phase` to Eventually.
  *
  * @module Payload/EagerLifecyclePhase
  *
  * ## Contract
  *
  * - Prepended to both workbench entry modules (`vs/code/browser/workbench/workbench.js`
- *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payloads`
+ *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payload`
  *   with marker `__LAND_EAGER_LIFECYCLE_PHASE__`.
  * - Drives `ILifecycleService.phase` to Eventually (4) at DOM ready through `__CEL_SERVICES__` / `__CEL_BRANDS__` and retries every 200 ms up to 3 s.
  * - Idempotent at runtime through its own window flag; the build-time marker

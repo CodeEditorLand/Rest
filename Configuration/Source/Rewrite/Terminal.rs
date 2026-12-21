@@ -5,8 +5,8 @@
 //! - `Apply(Module, Text) -> Option<Effect>`: owns
 //!   `workbench/contrib/terminal/electron-browser/localTerminalBackend.js`;
 //!   replaces the whole `async _connectToDirectProxy()` method with the
-//!   `_localPtyService` body from `TerminalBody.js` (mechanism: brace-matched
-//!   span replace).
+//!   method extracted from the compiled `Program/Terminal/Body.ts` program
+//!   (mechanism: brace-matched span replace).
 //! - `Effect::Rewritten` when the method was replaced, `Satisfied` when the
 //!   `[Land] Bypass acquirePort` marker is already present, `Refused` when the
 //!   method or its closing brace cannot be found, `None` for any other module.
@@ -29,12 +29,16 @@
 /// The marker the patched method carries.
 pub const Marker:&str = "[Land] Bypass acquirePort";
 
+/// The method signature the rewrite looks for and splices.
+const Signature:&str = "async _connectToDirectProxy()";
+
 /// The one module this rewrite owns.
 const Module_Suffix:&str =
 	"workbench/contrib/terminal/electron-browser/localTerminalBackend.js";
 
-/// The replacement method text.
-const Land_Body:&str = include_str!("TerminalBody.js");
+/// The compiled `Program/Terminal/Body.ts` program: a class wrapper around
+/// the method so esbuild parses it; only the method text is spliced.
+const Land_Program:&str = crate::Rewrite::Program::Program!("Terminal/Body");
 
 /// What one terminal rewrite did.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -61,19 +65,49 @@ pub fn Apply(Module:&str, Text:&str) -> Option<Effect> {
 		return Some(Effect::Satisfied);
 	}
 
-	let Some(Start) = Text.find("async _connectToDirectProxy()") else {
+	let Some(Start) = Text.find(Signature) else {
+		return Some(Effect::Refused(format!(
+			"the `{Signature}` method was not found"
+		)));
+	};
+
+	let Some(End) = Block_End(Text, Start) else {
 		return Some(Effect::Refused(
-			"the `async _connectToDirectProxy()` method was not found"
+			"the `_connectToDirectProxy` body closing brace was not found"
 				.to_string(),
 		));
 	};
 
-	let Some(Open_Rel) = Text[Start..].find('{') else {
-		return Some(Effect::Refused(
-			"the `_connectToDirectProxy` body opening brace was not found"
-				.to_string(),
-		));
+	let Body = match Land_Body() {
+		Some(Each) => Each,
+
+		None => {
+			return Some(Effect::Refused(format!(
+				"the Terminal/Body program does not carry `{Signature}`"
+			)));
+		},
 	};
+
+	Some(Effect::Rewritten(format!(
+		"{}{}{}",
+		&Text[..Start],
+		Body.trim_end(),
+		&Text[End..]
+	)))
+}
+
+/// The method text from the compiled `Terminal/Body` program.
+fn Land_Body() -> Option<String> {
+	let Start = Land_Program.find(Signature)?;
+
+	let End = Block_End(Land_Program, Start)?;
+
+	Some(Land_Program[Start..End].to_string())
+}
+
+/// The exclusive end of the first braced block at or after `Start`.
+fn Block_End(Text:&str, Start:usize) -> Option<usize> {
+	let Open_Rel = Text[Start..].find('{')?;
 
 	let Open = Start + Open_Rel;
 
@@ -99,19 +133,7 @@ pub fn Apply(Module:&str, Text:&str) -> Option<Effect> {
 		}
 	}
 
-	let Some(End) = End else {
-		return Some(Effect::Refused(
-			"the `_connectToDirectProxy` body closing brace was not found"
-				.to_string(),
-		));
-	};
-
-	Some(Effect::Rewritten(format!(
-		"{}{}{}",
-		&Text[..Start],
-		Land_Body.trim_end(),
-		&Text[End..]
-	)))
+	End
 }
 
 #[cfg(test)]
@@ -140,6 +162,18 @@ mod Test {
 		assert!(Out.contains("other() {}"));
 
 		assert_eq!(Apply(Module, &Out), Some(Effect::Satisfied));
+	}
+
+	/// The compiled program carries the method with its marker.
+	#[test]
+	fn Body_Comes_From_The_Compiled_Program() {
+		let Body = Land_Body().expect("the compiled program carries the method");
+
+		assert!(Body.starts_with(Signature));
+
+		assert!(Body.contains(Marker));
+
+		assert!(Body.contains("_localPtyService"));
 	}
 
 	/// A missing method is refused; another module is not owned.

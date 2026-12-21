@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Payload/MacTitlebarOffset.ts: injects the macOS titlebar offset CSS.
+ * # Rest/Configuration/Source/Rewrite/Program/Payload/MacTitlebarOffset.ts: injects the macOS titlebar offset CSS.
  *
  * @module Payload/MacTitlebarOffset
  *
  * ## Contract
  *
  * - Prepended to both workbench entry modules (`vs/code/browser/workbench/workbench.js`
- *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payloads`
+ *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payload`
  *   with marker `__LAND_MAC_TITLEBAR_OFFSET__`.
  * - Injects the macOS titlebar offset CSS (80px left reservation for the traffic lights, `flex-direction: row`, fullscreen reclaim) and toggles `body.land-fullscreen` on fullscreen changes.
  * - Idempotent at runtime through its own window flag; the build-time marker

@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Payload/DisableLazyPaint.ts: replaces `requestAnimationFrame` with a coalesced `setTimeout(0)` queue, `IntersectionObserver` with a fire-on-observe stub, and injects CSS that strips `content-visibility`/`contain` from workbench parts.
+ * # Rest/Configuration/Source/Rewrite/Program/Payload/DisableLazyPaint.ts: replaces `requestAnimationFrame` with a coalesced `setTimeout(0)` queue, `IntersectionObserver` with a fire-on-observe stub, and injects CSS that strips `content-visibility`/`contain` from workbench parts.
  *
  * @module Payload/DisableLazyPaint
  *
  * ## Contract
  *
  * - Prepended to both workbench entry modules (`vs/code/browser/workbench/workbench.js`
- *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payloads`
+ *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payload`
  *   with marker `__LAND_DISABLE_LAZY_PAINT__`.
  * - Replaces `requestAnimationFrame` with a coalesced `setTimeout(0)` queue, `IntersectionObserver` with a fire-on-observe stub, and injects CSS that strips `content-visibility`/`contain` from workbench parts.
  * - Idempotent at runtime through its own window flag; the build-time marker

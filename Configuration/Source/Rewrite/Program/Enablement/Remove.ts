@@ -1,12 +1,12 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Enablement/Remove.ts: forwards a cleared disabled-extensions list to Mountain.
+ * # Rest/Configuration/Source/Rewrite/Program/Enablement/Remove.ts: forwards a cleared disabled-extensions list to Mountain.
  *
  * @module Enablement/Remove
  *
  * ## Contract
  *
- * - Inserted at the start of `AbstractStorageService.remove` in `platform/storage/common/storage.js` (mechanism: `Programs.rs` `Enablement_Steps` `Find::Method("remove")`, `Place::Before`).
+ * - Inserted at the start of `AbstractStorageService.remove` in `platform/storage/common/storage.js` (mechanism: `Program.rs` `Enablement_Steps` `Find::Method("remove")`, `Place::Before`).
  * - When `key === "extensionsIdentifiers/disabled"`, calls `MountainIPCInvoke` `extensions:setDisabled` with params `[[]]` through `__LAND_HOST_INVOKE__` when it is a function.
  *
  * ## Limits

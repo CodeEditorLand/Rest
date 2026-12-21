@@ -1,12 +1,12 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Worker/ClassicImport.ts: one classic-worker script line.
+ * # Rest/Configuration/Source/Rewrite/Program/Worker/ClassicImport.ts: one classic-worker script line.
  *
  * @module Worker/ClassicImport
  *
  * ## Contract
  *
- * - Produces `importScripts('__LAND_ENTRY__');` with `__LAND_ENTRY__` replaced by the script or entry specifier (mechanism: `Programs.rs` `Script_Lines`).
+ * - Produces `importScripts('__LAND_ENTRY__');` with `__LAND_ENTRY__` replaced by the script or entry specifier (mechanism: `Program.rs` `Script_Lines`).
  *
  * ## Limits
  *

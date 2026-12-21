@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Payload/EagerIdleValue.ts: replaces `requestIdleCallback` with a `setTimeout(0)` shim returning a synthetic deadline.
+ * # Rest/Configuration/Source/Rewrite/Program/Payload/EagerIdleValue.ts: replaces `requestIdleCallback` with a `setTimeout(0)` shim returning a synthetic deadline.
  *
  * @module Payload/EagerIdleValue
  *
  * ## Contract
  *
  * - Prepended to both workbench entry modules (`vs/code/browser/workbench/workbench.js`
- *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payloads`
+ *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payload`
  *   with marker `__LAND_EAGER_IDLE_VALUE__`.
  * - Replaces `requestIdleCallback` with a `setTimeout(0)` shim returning a synthetic deadline (`timeRemaining: 50`) so `IdleValue` executors run eagerly.
  * - Idempotent at runtime through its own window flag; the build-time marker

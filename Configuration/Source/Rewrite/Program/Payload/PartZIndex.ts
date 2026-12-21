@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Payload/PartZIndex.ts: injects the deterministic workbench z-index ladder.
+ * # Rest/Configuration/Source/Rewrite/Program/Payload/PartZIndex.ts: injects the deterministic workbench z-index ladder.
  *
  * @module Payload/PartZIndex
  *
  * ## Contract
  *
  * - Prepended to both workbench entry modules (`vs/code/browser/workbench/workbench.js`
- *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payloads`
+ *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payload`
  *   with marker `__LAND_PART_ZINDEX__`.
  * - Injects the deterministic workbench z-index ladder (parts, quick-pick, notifications, context-view, hover widgets).
  * - Idempotent at runtime through its own window flag; the build-time marker

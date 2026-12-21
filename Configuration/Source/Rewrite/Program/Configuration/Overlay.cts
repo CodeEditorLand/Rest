@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Configuration/Overlay.ts: `IConfigurationService.getValue` overlay read.
+ * # Rest/Configuration/Source/Rewrite/Program/Configuration/Overlay.ts: `IConfigurationService.getValue` overlay read.
  *
  * @module Configuration/Overlay
  *
@@ -9,7 +9,7 @@
  * - Inserted at the start of `getValue(arg1, arg2)` in
  *   `platform/configuration/common/configurationService.js` and
  *   `workbench/services/configuration/browser/configurationService.js` by
- *   `Programs.rs` `Configuration_Steps` (`Find::Method("getValue")`,
+ *   `Program.rs` `Configuration_Steps` (`Find::Method("getValue")`,
  *   `Place::Before`), where `arg1` is in scope.
  * - When `globalThis.__CEL_OVERRIDE_CONFIG__` holds a string key `arg1`,
  *   returns that value instead of consulting the configuration layers.

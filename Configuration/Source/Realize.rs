@@ -211,12 +211,12 @@ fn Replacing(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 				},
 			};
 
-			let Booted = match Rewrite::Programs::Apply_Boot(&Loaded) {
-				Rewrite::Programs::Effect::Rewritten(Each) => Some(Each),
+			let Booted = match Rewrite::Program::Apply_Boot(&Loaded) {
+				Rewrite::Program::Effect::Rewritten(Each) => Some(Each),
 
-				Rewrite::Programs::Effect::Satisfied => None,
+				Rewrite::Program::Effect::Satisfied => None,
 
-				Rewrite::Programs::Effect::Refused(Reason) => {
+				Rewrite::Program::Effect::Refused(Reason) => {
 					return Some(Outcome::Refused(Reason));
 				},
 			};
@@ -224,17 +224,17 @@ fn Replacing(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 			let After_Boot = Booted.as_deref().unwrap_or(&Loaded);
 
 			return Some(
-				match Rewrite::Payloads::Apply(
+				match Rewrite::Payload::Apply(
 					Module,
 					After_Boot,
 					Context.Skip,
 					Context.SkipUI,
 				) {
-					Some(Rewrite::Programs::Effect::Rewritten(Each)) => {
+					Some(Rewrite::Program::Effect::Rewritten(Each)) => {
 						Outcome::Realized(Each)
 					},
 
-					Some(Rewrite::Programs::Effect::Satisfied) => {
+					Some(Rewrite::Program::Effect::Satisfied) => {
 						match Booted {
 							Some(Each) => Outcome::Realized(Each),
 
@@ -242,7 +242,7 @@ fn Replacing(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 						}
 					},
 
-					Some(Rewrite::Programs::Effect::Refused(Reason)) => {
+					Some(Rewrite::Program::Effect::Refused(Reason)) => {
 						Outcome::Refused(Reason)
 					},
 
@@ -337,39 +337,39 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		);
 	}
 
-	if let Some(Effect) = Rewrite::Programs::Apply(Module, &Current) {
+	if let Some(Effect) = Rewrite::Program::Apply(Module, &Current) {
 		match Effect {
-			Rewrite::Programs::Effect::Rewritten(Each) => {
+			Rewrite::Program::Effect::Rewritten(Each) => {
 				Current = std::borrow::Cow::Owned(Each);
 
 				Applied = true;
 			},
 
-			Rewrite::Programs::Effect::Satisfied => {
+			Rewrite::Program::Effect::Satisfied => {
 				Satisfied = true;
 			},
 
-			Rewrite::Programs::Effect::Refused(Reason) => {
+			Rewrite::Program::Effect::Refused(Reason) => {
 				Refused = Some(Reason);
 			},
 		}
 	}
 
 	if let Some(Effect) =
-		Rewrite::Payloads::Apply(Module, &Current, Context.Skip, Context.SkipUI)
+		Rewrite::Payload::Apply(Module, &Current, Context.Skip, Context.SkipUI)
 	{
 		match Effect {
-			Rewrite::Programs::Effect::Rewritten(Each) => {
+			Rewrite::Program::Effect::Rewritten(Each) => {
 				Current = std::borrow::Cow::Owned(Each);
 
 				Applied = true;
 			},
 
-			Rewrite::Programs::Effect::Satisfied => {
+			Rewrite::Program::Effect::Satisfied => {
 				Satisfied = true;
 			},
 
-			Rewrite::Programs::Effect::Refused(Reason) => {
+			Rewrite::Program::Effect::Refused(Reason) => {
 				Refused = Some(Reason);
 			},
 		}

@@ -1,14 +1,14 @@
 // @ts-nocheck
 /*! Module worker bootstrap */
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Worker/ModuleBootstrap.ts: the wrapper prepended to a module worker.
+ * # Rest/Configuration/Source/Rewrite/Program/Worker/ModuleBootstrap.ts: the wrapper prepended to a module worker.
  *
  * @module Worker/ModuleBootstrap
  *
  * ## Contract
  *
  * - Installs `self.globalThis = self` when `globalThis` is undefined, a minimal `MessageChannel` class (two `MessagePort`s) when `MessageChannel` is undefined, and a no-op `MessagePort` class (with `onmessage`, `onmessageerror`, `postMessage`, `start`, `close`) when `MessagePort` is undefined.
- * - `__LAND_SCRIPTS__` is replaced with one `import '<Specifier>';` line per caller script followed by the entry point (mechanism: `Programs.rs` `Worker_Module_Bootstrap` / `Fill_Scripts`).
+ * - `__LAND_SCRIPTS__` is replaced with one `import '<Specifier>';` line per caller script followed by the entry point (mechanism: `Program.rs` `Worker_Module_Bootstrap` / `Fill_Scripts`).
  *
  * ## Limits
  *

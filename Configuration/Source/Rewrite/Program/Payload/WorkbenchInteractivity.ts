@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Payload/WorkbenchInteractivity.ts: injects a stylesheet forcing `pointer-events: auto` on the workbench part shells and Monaco's input textarea, hiding `.hidden` parts and zeroing shell transition durations.
+ * # Rest/Configuration/Source/Rewrite/Program/Payload/WorkbenchInteractivity.ts: injects a stylesheet forcing `pointer-events: auto` on the workbench part shells and Monaco's input textarea, hiding `.hidden` parts and zeroing shell transition durations.
  *
  * @module Payload/WorkbenchInteractivity
  *
  * ## Contract
  *
  * - Prepended to both workbench entry modules (`vs/code/browser/workbench/workbench.js`
- *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payloads`
+ *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payload`
  *   with marker `__LAND_WORKBENCH_INTERACTIVITY_CSS_V2__`.
  * - Injects a stylesheet forcing `pointer-events: auto` on the workbench part shells and Monaco's input textarea, hiding `.hidden` parts and zeroing shell transition durations.
  * - Idempotent at runtime through its own window flag; the build-time marker

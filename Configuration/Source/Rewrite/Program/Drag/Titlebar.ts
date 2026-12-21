@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Drag/Titlebar.ts: stamps the Tauri drag region on the workbench titlebar.
+ * # Rest/Configuration/Source/Rewrite/Program/Drag/Titlebar.ts: stamps the Tauri drag region on the workbench titlebar.
  *
  * @module Drag/Titlebar
  *
  * ## Contract
  *
  * - Prepended to `vs/workbench/browser/parts/titlebar/titlebarPart.js` and
- *   `vs/sessions/browser/parts/titlebarPart.js` (mechanism: `Programs.rs`
+ *   `vs/sessions/browser/parts/titlebarPart.js` (mechanism: `Program.rs`
  *   `Drag_Steps` `Find::Module`, `Place::Prepend`).
  * - Marks `performance.mark("land:titlebar:drag")` once per document and
  *   stamps `data-tauri-drag-region` on every `.titlebar-drag-region` element

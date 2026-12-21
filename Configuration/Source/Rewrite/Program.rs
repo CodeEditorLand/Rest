@@ -1,4 +1,4 @@
-//! # Rewrite::Programs: typed programs placed by AST shape
+//! # Rewrite::Program: typed programs placed by AST shape
 //!
 //! ## Contract
 //!
@@ -160,17 +160,21 @@ pub const Configuration_Marker:&str =
 /// The `Drag` marker; its presence means the program already ran.
 pub const Drag_Marker:&str = Store::Vocabulary::Marker::Titlebar_Drag;
 
-/// Include one compiled program module from `OUT_DIR/Rewrite/Programs`.
+/// Include one compiled program module from `OUT_DIR/Rewrite/Program`.
 macro_rules! Program {
 	($Path:literal) => {
 		include_str!(concat!(
 			env!("OUT_DIR"),
-			"/Rewrite/Programs/",
+			"/Rewrite/Program/",
 			$Path,
 			".js"
 		))
 	};
 }
+
+/// Sibling modules (`Rewrite::Terminal`) include their compiled programs
+/// through the same macro, so the include path has one spelling.
+pub(crate) use Program;
 
 const Boot_Listeners:&str = Program!("Boot/Listeners");
 

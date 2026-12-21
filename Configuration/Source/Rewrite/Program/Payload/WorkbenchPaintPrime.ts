@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Payload/WorkbenchPaintPrime.ts: reads `offsetHeight` on every workbench part at boot and on the first pointerdown inside each part to commit the layer to WKWebView's compositor.
+ * # Rest/Configuration/Source/Rewrite/Program/Payload/WorkbenchPaintPrime.ts: reads `offsetHeight` on every workbench part at boot and on the first pointerdown inside each part to commit the layer to WKWebView's compositor.
  *
  * @module Payload/WorkbenchPaintPrime
  *
  * ## Contract
  *
  * - Prepended to both workbench entry modules (`vs/code/browser/workbench/workbench.js`
- *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payloads`
+ *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payload`
  *   with marker `__LAND_WORKBENCH_PAINT_PRIME_V2__`.
  * - Reads `offsetHeight` on every workbench part at boot and on the first pointerdown inside each part to commit the layer to WKWebView's compositor.
  * - Idempotent at runtime through its own window flag; the build-time marker

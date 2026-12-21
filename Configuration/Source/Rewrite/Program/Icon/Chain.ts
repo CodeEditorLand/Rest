@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Icon/Chain.ts: rewrites the scheme URLs an icon stylesheet bakes into its CSS.
+ * # Rest/Configuration/Source/Rewrite/Program/Icon/Chain.ts: rewrites the scheme URLs an icon stylesheet bakes into its CSS.
  *
  * @module Icon/Chain
  *
@@ -8,7 +8,7 @@
  *
  * - Inserted after the join expression in `iconsStyleSheet.js` and `fileIconThemeData.js` (mechanism: `Rewrite::Icon::Fn` `Insert::Fn` with the join expression as anchor).
  * - Replaces `__LAND_SCHEME____LAND_APP_ESCAPED__out\/` with `location.origin + <Application>`, then `__LAND_SCHEME__` and `__LAND_FILE_SCHEME__` with `location.origin + <Extension>`.
- * - `__LAND_ANCHOR__` is replaced with the empty string; the placement fills `__LAND_SCHEME__` and `__LAND_FILE_SCHEME__` slash-escaped, `__LAND_APP_ESCAPED__` with the application path stripped of its leading `/` and slash-escaped, and `__LAND_APPLICATION__`/`__LAND_EXTENSION__` raw (mechanism: `Programs.rs` `Icon_Chain_For`).
+ * - `__LAND_ANCHOR__` is replaced with the empty string; the placement fills `__LAND_SCHEME__` and `__LAND_FILE_SCHEME__` slash-escaped, `__LAND_APP_ESCAPED__` with the application path stripped of its leading `/` and slash-escaped, and `__LAND_APPLICATION__`/`__LAND_EXTENSION__` raw (mechanism: `Program.rs` `Icon_Chain_For`).
  *
  * ## Limits
  *

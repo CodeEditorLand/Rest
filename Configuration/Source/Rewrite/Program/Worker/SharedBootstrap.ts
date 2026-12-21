@@ -1,7 +1,7 @@
 // @ts-nocheck
 /*! Shared worker bootstrap */
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Worker/SharedBootstrap.ts: the wrapper prepended to a shared worker.
+ * # Rest/Configuration/Source/Rewrite/Program/Worker/SharedBootstrap.ts: the wrapper prepended to a shared worker.
  *
  * @module Worker/SharedBootstrap
  *
@@ -9,7 +9,7 @@
  *
  * - Sets `self.onconnect` to take `event.ports[0]`, forward its messages to `self` as `MessageEvent`s, and call `port.start()`.
  * - Installs `self.globalThis = self` when `globalThis` is undefined (mechanism: `typeof globalThis === 'undefined'` guard).
- * - `__LAND_SCRIPTS__` is replaced with the single `importScripts('<Entry>')` line for the entry point (mechanism: `Programs.rs` `Worker_Shared_Bootstrap` / `Fill_Scripts`).
+ * - `__LAND_SCRIPTS__` is replaced with the single `importScripts('<Entry>')` line for the entry point (mechanism: `Program.rs` `Worker_Shared_Bootstrap` / `Fill_Scripts`).
  *
  * ## Limits
  *

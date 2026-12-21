@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Payload/TelemetryConsentOff.ts: pre-bakes `telemetry.telemetryLevel: off` and ~28 related settings into `localStorage` and `__LAND_PREBAKED_CONFIG__` so TelemetryService starts disabled.
+ * # Rest/Configuration/Source/Rewrite/Program/Payload/TelemetryConsentOff.ts: pre-bakes `telemetry.telemetryLevel: off` and ~28 related settings into `localStorage` and `__LAND_PREBAKED_CONFIG__` so TelemetryService starts disabled.
  *
  * @module Payload/TelemetryConsentOff
  *
  * ## Contract
  *
  * - Prepended to both workbench entry modules (`vs/code/browser/workbench/workbench.js`
- *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payloads`
+ *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payload`
  *   with marker `__LAND_TELEMETRY_CONSENT_OFF__`.
  * - Pre-bakes `telemetry.telemetryLevel: off` and ~28 related settings into `localStorage` and `__LAND_PREBAKED_CONFIG__` so TelemetryService starts disabled.
  * - Idempotent at runtime through its own window flag; the build-time marker

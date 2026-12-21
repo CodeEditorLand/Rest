@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Payload/WebViewPolyfills.ts: installs WKWebView polyfills.
+ * # Rest/Configuration/Source/Rewrite/Program/Payload/WebViewPolyfills.ts: installs WKWebView polyfills.
  *
  * @module Payload/WebViewPolyfills
  *
  * ## Contract
  *
  * - Prepended to both workbench entry modules (`vs/code/browser/workbench/workbench.js`
- *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payloads`
+ *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payload`
  *   with marker `__LAND_WEBVIEW_POLYFILLS__`.
  * - Installs WKWebView polyfills (`requestIdleCallback`, `cancelIdleCallback`, `queryLocalFonts`, `__name`) and wraps `Blob` to rewrite `vscode-file://vscode-app/` URLs to the page origin and prepend a `__name` shim in JS blobs.
  * - Idempotent at runtime through its own window flag; the build-time marker

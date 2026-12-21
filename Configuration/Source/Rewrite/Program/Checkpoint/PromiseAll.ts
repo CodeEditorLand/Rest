@@ -1,12 +1,12 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Checkpoint/PromiseAll.ts: CP5, the mark before the desktop `agentsModeService` promise.
+ * # Rest/Configuration/Source/Rewrite/Program/Checkpoint/PromiseAll.ts: CP5, the mark before the desktop `agentsModeService` promise.
  *
  * @module Checkpoint/PromiseAll
  *
  * ## Contract
  *
- * - Records `performance.mark("land:desktop:CP5:PromiseAll")` before the `const agentsModeService = await Promise.all(...)` destructuring in `workbench/electron-browser/desktop.main.js` (mechanism: `Programs.rs` `Checkpoint_Steps` `Find::Variable_Promise("agentsModeService")`, `Place::Before`).
+ * - Records `performance.mark("land:desktop:CP5:PromiseAll")` before the `const agentsModeService = await Promise.all(...)` destructuring in `workbench/electron-browser/desktop.main.js` (mechanism: `Program.rs` `Checkpoint_Steps` `Find::Variable_Promise("agentsModeService")`, `Place::Before`).
  *
  * ## Limits
  *

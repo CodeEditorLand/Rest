@@ -218,7 +218,7 @@ measures the source tree instead: contexts, typed holes, entry reach, source
 SCCs and the stepwise generative sequence.
 
 **Build-Time TypeScript** - `Configuration/Build.rs` compiles the crate's own
-typed sources (`Inline/Runtime/*.ts` and `Rewrite/Programs/**/*.ts`) to
+typed sources (`Inline/Runtime/*.ts` and `Rewrite/Program/**/*.ts`) to
 `JavaScript` in `OUT_DIR` with `esbuild` and includes the result, so what the
 emitter uses is compiled code, not a hand-written string.
 
@@ -344,7 +344,7 @@ graph LR
 | `Rest` ⛱️ → `Water` 💧     | In-process library call                  | `Compile::Probe!` compiles probe `.ts` with Rest as a library        |
 | `Rest` ⛱️ → `Store` 🗃️     | `Knowledge.redb` + `Model/*.md`          | Published artefact digest, fact tables and projections               |
 | `Rest` ⛱️ → `OXC`          | Direct call                              | `TypeScript` 5.x parsing, transformation and code generation         |
-| `Rest` ⛱️ → `esbuild`      | Subprocess (explicit mode)               | `Bundle::Mode::Esbuild` and the build-time `Runtime`/`Programs` pass |
+| `Rest` ⛱️ → `esbuild`      | Subprocess (explicit mode)               | `Bundle::Mode::Esbuild` and the build-time `Runtime`/`Program` pass |
 | `Rest` ⛱️ → `lightningcss` | Direct call                              | Stylesheet parse, transform and print                                |
 
 ---
@@ -387,7 +387,7 @@ graph LR
 | Flavor            | `Configuration/Source/Flavor.rs`         | The closed set of products Rest can build and its declared spellings.                                                                                                                            |
 | Build (walk)      | `Configuration/Source/Build.rs`          | The per-entry operation the default walk calls (placeholder today).                                                                                                                              |
 | Land              | `Configuration/Source/Land.rs`           | The `land` verb: compiles Land's own Element `TypeScript` into `Target/Land`.                                                                                                                    |
-| Build Script      | `Configuration/Build.rs`                 | Bakes `CARGO_PKG_VERSION`, compiles `Inline/Runtime` and `Rewrite/Programs` to `JavaScript` with `esbuild`.                                                                                      |
+| Build Script      | `Configuration/Build.rs`                 | Bakes `CARGO_PKG_VERSION`, compiles `Inline/Runtime` and `Rewrite/Program` to `JavaScript` with `esbuild`.                                                                                      |
 | NPM Module        | `Configuration/Source/NPM/Index.ts`      | The package's `main`: `run()` and `getVersion()` over the platform binary.                                                                                                                       |
 | NPM CLI           | `Configuration/Source/Bin/Rest.ts`       | The `Rest` command wrapper: locates the binary beside itself and passes the exit status through.                                                                                                 |
 | Package Script    | `Configuration/Source/prepublishOnly.sh` | Compiles `NPM` and `Bin` with Rest itself into `Target/NPM` and `Target/Bin`.                                                                                                                    |
@@ -403,7 +403,7 @@ graph LR
 ```text
 Element/Rest/
 ├── Configuration/
-│   ├── Build.rs                 # Version bake + build-time TS compile (Inline/Runtime, Rewrite/Programs)
+│   ├── Build.rs                 # Version bake + build-time TS compile (Inline/Runtime, Rewrite/Program)
 │   └── Source/                  # Crate root, model, operations and CLI
 │       ├── Library.rs           # Module index and Rest::* re-exports
 │       ├── Main.rs              # Binary entry point
@@ -429,7 +429,7 @@ Element/Rest/
 │       ├── NLS.rs               # Entry, Extract, Replace, Bundle, Generate, Metadata
 │       ├── Worker.rs            # Bootstrap, Detect, Info, Kind
 │       ├── Rewrite.rs           # Loader, Worker, Icon, OutputFolder
-│       │   └── Programs/        # Boot and Checkpoint TS sources (build-time compiled)
+│       │   └── Program/        # Boot and Checkpoint TS sources (build-time compiled)
 │       ├── Substitute.rs        # Contract, Select, Infer, Type, Materialize
 │       ├── Apply.rs / Realize.rs
 │       ├── Artifact.rs          # Place, Copy, Inline, Realise, Server
@@ -491,7 +491,7 @@ orchestrates the build; **Water** uses Rest as a library to compile probe
 
 - **`Rust`** 1.95.0 or later (edition 2024)
 - **`esbuild`** on `PATH` (the build script compiles `Inline/Runtime` and
-  `Rewrite/Programs` `TypeScript` with it)
+  `Rewrite/Program` `TypeScript` with it)
 - **`Node.js`** 24 or later and **npm** for the `@codeeditorland/rest` package
 - A `VS Code` checkout at `Dependency/Microsoft/Dependency/Editor` for `server`,
   `facts`, `model`, `reach` and `explore`

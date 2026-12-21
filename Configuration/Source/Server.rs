@@ -126,7 +126,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 			true =>
 				" (ambient: payloads and downstream transforms skipped - vanilla tree)",
 
-			false => " (ambient: Rest acts on this in Rewrite::Payloads)",
+			false => " (ambient: Rest acts on this in Rewrite::Payload)",
 		},
 	);
 
@@ -237,7 +237,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	if !Omitted.is_empty() {
 		println!(
-			"lean	dropped {} package(s) (product={Product_Name}): {}",
+			"filter	dropped {} package(s) (product={Product_Name}): {}",
 			Omitted.len(),
 			Omitted.join(", ")
 		);
@@ -329,7 +329,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	// The stylesheet payloads are not modules the module pass walks: append
 	// the owned sheets (editor/terminal GPU layers) once, marker guarded.
-	let Sheets = crate::Rewrite::Payloads::Files(
+	let Sheets = crate::Rewrite::Payload::Files(
 		std::path::Path::new(&Out),
 		Disable,
 		DisableUIFixes,

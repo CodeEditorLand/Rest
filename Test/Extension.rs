@@ -101,7 +101,7 @@ fn Every_Main_Entry_Has_A_Source_Root() {
 /// The enablement programs inject both bridges and are idempotent.
 #[test]
 fn Enablement_Rewrite_Is_Idempotent() {
-	let Text = match Rest::Rewrite::Programs::Fn(
+	let Text = match Rest::Rewrite::Program::Fn(
 		"class A {\n	store(key, value, scope, target, external = false) {\n		\
 		 return 1;\n	}\n	remove(key, scope, external = false) {\n		return \
 		 2;\n	}\n	get(key, scope, fallbackValue) {\n		return fallbackValue;\n	\
@@ -109,22 +109,22 @@ fn Enablement_Rewrite_Is_Idempotent() {
 		 }\n	getNumber(key, scope, fallbackValue) {\n		return fallbackValue;\n	\
 		 }\n	getObject(key, scope, fallbackValue) {\n		return fallbackValue;\n	\
 		 }\n}\n",
-		Rest::Rewrite::Programs::Enablement_Marker,
-		Rest::Rewrite::Programs::Enablement(),
+		Rest::Rewrite::Program::Enablement_Marker,
+		Rest::Rewrite::Program::Enablement(),
 	) {
-		Rest::Rewrite::Programs::Outcome::Rewritten(Each) => Each,
+		Rest::Rewrite::Program::Outcome::Rewritten(Each) => Each,
 
 		_ => panic!("expected the rewrite to apply"),
 	};
 
 	assert_eq!(Text.matches("extensions:setDisabled").count(), 2);
 
-	match Rest::Rewrite::Programs::Fn(
+	match Rest::Rewrite::Program::Fn(
 		&Text,
-		Rest::Rewrite::Programs::Enablement_Marker,
-		Rest::Rewrite::Programs::Enablement(),
+		Rest::Rewrite::Program::Enablement_Marker,
+		Rest::Rewrite::Program::Enablement(),
 	) {
-		Rest::Rewrite::Programs::Outcome::AlreadyPresent => {},
+		Rest::Rewrite::Program::Outcome::AlreadyPresent => {},
 
 		_ => panic!("expected the second run to be already present"),
 	}

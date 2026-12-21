@@ -13,8 +13,8 @@
 //! ## Limits
 //!
 //! - Returns generated text only; does not read `<Entry>` or `<Scripts>`.
-//! - The program text lives in `Rewrite/Programs/Worker/*.ts`; this module
-//!   delegates to `Rewrite::Programs` and does not inline the entry.
+//! - The program text lives in `Rewrite/Program/Worker/*.ts`; this module
+//!   delegates to `Rewrite::Program` and does not inline the entry.
 
 use crate::Worker::Kind;
 
@@ -22,16 +22,16 @@ use crate::Worker::Kind;
 pub fn Fn(Kind:&Kind::Enum, Entry:&str, Scripts:&[String]) -> String {
 	match Kind {
 		Kind::Enum::Module => {
-			crate::Rewrite::Programs::Worker_Module_Bootstrap(Entry, Scripts)
+			crate::Rewrite::Program::Worker_Module_Bootstrap(Entry, Scripts)
 		},
 
 		Kind::Enum::Classic => {
-			crate::Rewrite::Programs::Worker_Classic_Bootstrap(Entry, Scripts)
+			crate::Rewrite::Program::Worker_Classic_Bootstrap(Entry, Scripts)
 		},
 	}
 }
 
 /// The shared-worker handshake, over the classic wrapper.
 pub fn Shared(Entry:&str) -> String {
-	crate::Rewrite::Programs::Worker_Shared_Bootstrap(Entry)
+	crate::Rewrite::Program::Worker_Shared_Bootstrap(Entry)
 }

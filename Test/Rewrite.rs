@@ -28,14 +28,14 @@
 //!   marker, returns `AlreadyPresent` on a second run and `Absent` for another
 //!   `.then` anchor.
 //! - `CheckpointMarksWrapEveryAnchorOnce`, `BootMarksAndBackfillAreInserted`
-//!   and `EnablementProgramsLandInBothMethods`: `Rewrite::Programs::Fn` places
+//!   and `EnablementProgramLandsInBothMethods`: `Rewrite::Program::Fn` places
 //!   each program set, returns `AlreadyPresent` on a second run, and reports
 //!   `Absent(<shape>)` or `Ambiguous(<shape>, <Count>)` for a missing or
 //!   repeated anchor.
 //! - `DragProgramStampsTitlebarOnce` and `DragSetOwnsBothTitlebarParts`:
-//!   `Rewrite::Programs::Drag` prepends the Tauri drag-region stamp to a
+//!   `Rewrite::Program::Drag` prepends the Tauri drag-region stamp to a
 //!   titlebar module, returns `AlreadyPresent` on a second run, and
-//!   `Rewrite::Programs::Apply` owns both titlebar-part module suffixes and no
+//!   `Rewrite::Program::Apply` owns both titlebar-part module suffixes and no
 //!   other module.
 //! - `MUST` compare the whole rewritten URL expression, not a shape (mechanism:
 //!   exact `contains`/`starts_with` assertions).
@@ -364,7 +364,7 @@ fn BaseUrlFollowsThePlacement() {
 /// `AlreadyPresent`.
 #[test]
 fn CheckpointMarksWrapEveryAnchorOnce() {
-	let Out = match Rewrite::Programs::Fn(
+	let Out = match Rewrite::Program::Fn(
 		concat!(
 			"const a = new \
 			 ElectronIPCMainProcessService(this.configuration.windowId);\n",
@@ -378,10 +378,10 @@ fn CheckpointMarksWrapEveryAnchorOnce() {
 			 storageService] = await Promise.all([]);\n",
 			"const workbench = new Workbench();\n",
 		),
-		Rewrite::Programs::Checkpoint_Marker,
-		Rewrite::Programs::Checkpoint(),
+		Rewrite::Program::Checkpoint_Marker,
+		Rewrite::Program::Checkpoint(),
 	) {
-		Rewrite::Programs::Outcome::Rewritten(Each) => Each,
+		Rewrite::Program::Outcome::Rewritten(Each) => Each,
 
 		Other => {
 			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
@@ -393,12 +393,12 @@ fn CheckpointMarksWrapEveryAnchorOnce() {
 	assert!(Out.contains("land:desktop:CP6:Workbench"));
 
 	assert_eq!(
-		Rewrite::Programs::Fn(
+		Rewrite::Program::Fn(
 			&Out,
-			Rewrite::Programs::Checkpoint_Marker,
-			Rewrite::Programs::Checkpoint()
+			Rewrite::Program::Checkpoint_Marker,
+			Rewrite::Program::Checkpoint()
 		),
-		Rewrite::Programs::Outcome::AlreadyPresent
+		Rewrite::Program::Outcome::AlreadyPresent
 	);
 }
 
@@ -406,13 +406,13 @@ fn CheckpointMarksWrapEveryAnchorOnce() {
 #[test]
 fn CheckpointAnchorAbsentIsReported() {
 	assert_eq!(
-		Rewrite::Programs::Fn(
+		Rewrite::Program::Fn(
 			"const a = new \
 			 ElectronIPCMainProcessService(this.configuration.windowId);\n",
-			Rewrite::Programs::Checkpoint_Marker,
-			Rewrite::Programs::Checkpoint()
+			Rewrite::Program::Checkpoint_Marker,
+			Rewrite::Program::Checkpoint()
 		),
-		Rewrite::Programs::Outcome::Absent(
+		Rewrite::Program::Outcome::Absent(
 			"new NativeWorkbenchEnvironmentService(...)".to_string()
 		)
 	);
@@ -423,7 +423,7 @@ fn CheckpointAnchorAbsentIsReported() {
 #[test]
 fn CheckpointAmbiguousAnchorIsReported() {
 	assert_eq!(
-		Rewrite::Programs::Fn(
+		Rewrite::Program::Fn(
 			concat!(
 				"const a = new \
 				 ElectronIPCMainProcessService(this.configuration.windowId);\n",
@@ -439,10 +439,10 @@ fn CheckpointAmbiguousAnchorIsReported() {
 				 storageService] = await Promise.all([]);\n",
 				"const workbench = new Workbench();\n",
 			),
-			Rewrite::Programs::Checkpoint_Marker,
-			Rewrite::Programs::Checkpoint()
+			Rewrite::Program::Checkpoint_Marker,
+			Rewrite::Program::Checkpoint()
 		),
-		Rewrite::Programs::Outcome::Ambiguous(
+		Rewrite::Program::Outcome::Ambiguous(
 			"new FileService(...)".to_string(),
 			2
 		)
@@ -453,7 +453,7 @@ fn CheckpointAmbiguousAnchorIsReported() {
 /// `AlreadyPresent`.
 #[test]
 fn BootMarksAndBackfillAreInserted() {
-	let Out = match Rewrite::Programs::Fn(
+	let Out = match Rewrite::Program::Fn(
 		concat!(
 			"async function load() {\n",
 			"const configuration = await resolveWindowConfiguration();\n",
@@ -462,10 +462,10 @@ fn BootMarksAndBackfillAreInserted() {
 			"result.main(configuration);\n",
 			"}\n",
 		),
-		Rewrite::Programs::Boot_Marker,
-		Rewrite::Programs::Boot(),
+		Rewrite::Program::Boot_Marker,
+		Rewrite::Program::Boot(),
 	) {
-		Rewrite::Programs::Outcome::Rewritten(Each) => Each,
+		Rewrite::Program::Outcome::Rewritten(Each) => Each,
 
 		Other => {
 			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
@@ -483,12 +483,12 @@ fn BootMarksAndBackfillAreInserted() {
 	assert!(Out.contains("land:wb:main"));
 
 	assert_eq!(
-		Rewrite::Programs::Fn(
+		Rewrite::Program::Fn(
 			&Out,
-			Rewrite::Programs::Boot_Marker,
-			Rewrite::Programs::Boot()
+			Rewrite::Program::Boot_Marker,
+			Rewrite::Program::Boot()
 		),
-		Rewrite::Programs::Outcome::AlreadyPresent
+		Rewrite::Program::Outcome::AlreadyPresent
 	);
 }
 
@@ -496,12 +496,12 @@ fn BootMarksAndBackfillAreInserted() {
 #[test]
 fn BootAnchorAbsentIsReported() {
 	assert_eq!(
-		Rewrite::Programs::Fn(
+		Rewrite::Program::Fn(
 			"result.main(configuration);\n",
-			Rewrite::Programs::Boot_Marker,
-			Rewrite::Programs::Boot()
+			Rewrite::Program::Boot_Marker,
+			Rewrite::Program::Boot()
 		),
-		Rewrite::Programs::Outcome::Absent(
+		Rewrite::Program::Outcome::Absent(
 			"const configuration = await resolveWindowConfiguration(...)"
 				.to_string()
 		)
@@ -511,8 +511,8 @@ fn BootAnchorAbsentIsReported() {
 /// The enablement program lands in both `store` and `remove` methods and a
 /// second run is `AlreadyPresent`.
 #[test]
-fn EnablementProgramsLandInBothMethods() {
-	let Out = match Rewrite::Programs::Fn(
+fn EnablementProgramLandsInBothMethods() {
+	let Out = match Rewrite::Program::Fn(
 		concat!(
 			"export class AbstractStorageService extends Disposable {\n",
 			"	store(key, value, scope, target, external = false) {\n",
@@ -535,10 +535,10 @@ fn EnablementProgramsLandInBothMethods() {
 			"	}\n",
 			"}\n",
 		),
-		Rewrite::Programs::Enablement_Marker,
-		Rewrite::Programs::Enablement(),
+		Rewrite::Program::Enablement_Marker,
+		Rewrite::Program::Enablement(),
 	) {
-		Rewrite::Programs::Outcome::Rewritten(Each) => Each,
+		Rewrite::Program::Outcome::Rewritten(Each) => Each,
 
 		Other => {
 			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
@@ -548,12 +548,12 @@ fn EnablementProgramsLandInBothMethods() {
 	assert_eq!(Out.matches("extensions:setDisabled").count(), 2);
 
 	assert_eq!(
-		Rewrite::Programs::Fn(
+		Rewrite::Program::Fn(
 			&Out,
-			Rewrite::Programs::Enablement_Marker,
-			Rewrite::Programs::Enablement()
+			Rewrite::Program::Enablement_Marker,
+			Rewrite::Program::Enablement()
 		),
-		Rewrite::Programs::Outcome::AlreadyPresent
+		Rewrite::Program::Outcome::AlreadyPresent
 	);
 }
 
@@ -561,12 +561,12 @@ fn EnablementProgramsLandInBothMethods() {
 #[test]
 fn EnablementMethodAbsentIsReported() {
 	assert_eq!(
-		Rewrite::Programs::Fn(
+		Rewrite::Program::Fn(
 			"export class A {\n	store(key, value) {\n	}\n}\n",
-			Rewrite::Programs::Enablement_Marker,
-			Rewrite::Programs::Enablement()
+			Rewrite::Program::Enablement_Marker,
+			Rewrite::Program::Enablement()
 		),
-		Rewrite::Programs::Outcome::Absent(
+		Rewrite::Program::Outcome::Absent(
 			"the method remove(...)".to_string()
 		)
 	);
@@ -584,12 +584,12 @@ fn DragProgramStampsTitlebarOnce() {
 		"}\n",
 	);
 
-	let Out = match Rewrite::Programs::Fn(
+	let Out = match Rewrite::Program::Fn(
 		Module,
-		Rewrite::Programs::Drag_Marker,
-		Rewrite::Programs::Drag(),
+		Rewrite::Program::Drag_Marker,
+		Rewrite::Program::Drag(),
 	) {
-		Rewrite::Programs::Outcome::Rewritten(Each) => Each,
+		Rewrite::Program::Outcome::Rewritten(Each) => Each,
 
 		Other => {
 			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
@@ -603,12 +603,12 @@ fn DragProgramStampsTitlebarOnce() {
 	assert!(Out.contains("export class TitlebarPart"));
 
 	assert_eq!(
-		Rewrite::Programs::Fn(
+		Rewrite::Program::Fn(
 			&Out,
-			Rewrite::Programs::Drag_Marker,
-			Rewrite::Programs::Drag()
+			Rewrite::Program::Drag_Marker,
+			Rewrite::Program::Drag()
 		),
-		Rewrite::Programs::Outcome::AlreadyPresent
+		Rewrite::Program::Outcome::AlreadyPresent
 	);
 }
 
@@ -621,11 +621,11 @@ fn DragSetOwnsBothTitlebarParts() {
 		"vs/workbench/browser/parts/titlebar/titlebarPart.js",
 		"vs/sessions/browser/parts/titlebarPart.js",
 	] {
-		let Effect = Rewrite::Programs::Apply(Path, Module)
+		let Effect = Rewrite::Program::Apply(Path, Module)
 			.expect("the titlebar part is owned");
 
 		match Effect {
-			Rewrite::Programs::Effect::Rewritten(Each) => {
+			Rewrite::Program::Effect::Rewritten(Each) => {
 				assert!(Each.contains("data-tauri-drag-region"));
 			},
 
@@ -639,7 +639,7 @@ fn DragSetOwnsBothTitlebarParts() {
 	}
 
 	assert_eq!(
-		Rewrite::Programs::Apply(
+		Rewrite::Program::Apply(
 			"vs/workbench/browser/parts/editor/editorPart.js",
 			Module
 		),

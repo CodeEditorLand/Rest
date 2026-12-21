@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Payload/StripBackgroundPolling.ts: wraps `setInterval` and long `setTimeout`.
+ * # Rest/Configuration/Source/Rewrite/Program/Payload/StripBackgroundPolling.ts: wraps `setInterval` and long `setTimeout`.
  *
  * @module Payload/StripBackgroundPolling
  *
  * ## Contract
  *
  * - Prepended to both workbench entry modules (`vs/code/browser/workbench/workbench.js`
- *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payloads`
+ *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payload`
  *   with marker `__LAND_STRIP_BACKGROUND_POLLING__`.
  * - Wraps `setInterval` and long `setTimeout` (>= 30 s) to suppress timers whose stack names a dead-poll module (telemetry, sync, update, gallery, recommendations, tunnels).
  * - Idempotent at runtime through its own window flag; the build-time marker

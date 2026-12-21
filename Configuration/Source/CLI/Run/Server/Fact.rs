@@ -68,15 +68,41 @@ pub fn Fn(Store:&str) {
 
 	let Packages = crate::Reach::Packages(&Base, &Sides);
 
-	let Rows:Vec<serde_json::Value> = Packages
+	// The placement superset (`Dependency::Fn` scans every compiled module)
+	// knows the lazy packages the static reachability walk cannot see; mark
+	// those `dynamic: true` so the facts record covers both.
+	let Superset = crate::Server::Dependency::Fn(&Paths, &Base.to_string_lossy())
+		.unwrap_or_default();
+
+	let mut Rows:Vec<serde_json::Value> = Packages
 		.iter()
 		.map(|(Name, Set)| {
 			serde_json::json!({
 				"package": Name,
 				"sides": Set.iter().cloned().collect::<Vec<_>>(),
+				"reachable": true,
 			})
 		})
 		.collect();
+
+	for Each in &Superset {
+		if Packages.contains_key(&Each.Name) {
+			continue;
+		}
+
+		Rows.push(serde_json::json!({
+			"package": Each.Name,
+			"sides": Each.Sides.iter().cloned().collect::<Vec<_>>(),
+			"reachable": false,
+			"dynamic": true,
+		}));
+	}
+
+	Rows.sort_by(|Left, Right| {
+		let A = Left["package"].as_str().unwrap_or("");
+		let B = Right["package"].as_str().unwrap_or("");
+		A.cmp(B)
+	});
 
 	match serde_json::to_string_pretty(&Rows) {
 		Ok(Text) => {

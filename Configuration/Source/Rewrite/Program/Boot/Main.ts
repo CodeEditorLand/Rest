@@ -1,12 +1,12 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Boot/Main.ts: workbench boot call with marks, diagnostics, and phase advances.
+ * # Rest/Configuration/Source/Rewrite/Program/Boot/Main.ts: workbench boot call with marks, diagnostics, and phase advances.
  *
  * @module Boot/Main
  *
  * ## Contract
  *
- * - Replaces `result.main(configuration);` in `vs/code/electron-browser/workbench/workbench.js` (mechanism: `Programs.rs` `Boot_Steps` `Find::Member_Call_Statement("result", "main")`, `Place::Replace`); `__LAND_ANCHOR__` is the matched call.
+ * - Replaces `result.main(configuration);` in `vs/code/electron-browser/workbench/workbench.js` (mechanism: `Program.rs` `Boot_Steps` `Find::Member_Call_Statement("result", "main")`, `Place::Replace`); `__LAND_ANCHOR__` is the matched call.
  * - Boot sequence: `performance.mark("land:wb:main")`, log `wb:boot` pre-main context, `Advance(3)`, `await __LAND_ANCHOR__`, `performance.mark("land:wb:mainDone")`, log `wb:boot` post-main with the navigation-entry count, then `setTimeout(() => Advance(4), 1500)`.
  * - `Log(Tag, Message, ...Extras)`: sends `MountainIPCInvoke` `diagnostic:log` through the host invoke; swallows failures.
  * - `Advance(Phase)`: sends `MountainIPCInvoke` `lifecycle:advancePhase` and marks `land:wb:phase:<Phase>:sent`, `:error` on rejection, or `:threw` on throw.

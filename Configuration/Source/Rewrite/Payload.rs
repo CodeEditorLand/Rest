@@ -1,4 +1,4 @@
-//! # Rewrite::Payloads: the shell-reality payloads Rest prepends to the workbench
+//! # Rewrite::Payload: the shell-reality payloads Rest prepends to the workbench
 //!
 //! ## Contract
 //!
@@ -43,7 +43,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::Rewrite::Programs::Effect;
+use crate::Rewrite::Program::Effect;
 
 /// One payload Rest prepends to a workbench entry module.
 pub struct Entry {
@@ -71,12 +71,12 @@ const Workbench_Entries:&[&str] = &[
 ];
 
 /// Include one compiled payload program from
-/// `OUT_DIR/Rewrite/Programs/Payload`.
+/// `OUT_DIR/Rewrite/Program/Payload`.
 macro_rules! Payload {
 	($Path:literal) => {
 		include_str!(concat!(
 			env!("OUT_DIR"),
-			"/Rewrite/Programs/Payload/",
+			"/Rewrite/Program/Payload/",
 			$Path,
 			".js"
 		))
@@ -454,7 +454,7 @@ mod Test {
 	/// `Apply` prepends every payload in order to a workbench entry and a
 	/// second run is `Satisfied`.
 	#[test]
-	fn Apply_Prepends_All_Entry_Payloads_Once() {
+	fn Apply_Prepends_All_Entry_Payload_Once() {
 		let Module = "vs/code/browser/workbench/workbench.js";
 
 		let Text = "export const workbench = 1;\n";
@@ -490,7 +490,7 @@ mod Test {
 
 	/// `Disable` skips every payload; `DisableUIFixes` skips only the UI ones.
 	#[test]
-	fn Gates_Skip_The_Right_Payloads() {
+	fn Gates_Skip_The_Right_Payload() {
 		let Module = "vs/code/electron-browser/workbench/workbench.js";
 
 		assert_eq!(Apply(Module, "x", true, false), None);

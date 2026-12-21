@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Payload/EagerExtensionActivation.ts: calls `IExtensionService.activateByEvent` for `onStartupFinished` and `*` once `__CEL_SERVICES__` is ready.
+ * # Rest/Configuration/Source/Rewrite/Program/Payload/EagerExtensionActivation.ts: calls `IExtensionService.activateByEvent` for `onStartupFinished` and `*` once `__CEL_SERVICES__` is ready.
  *
  * @module Payload/EagerExtensionActivation
  *
  * ## Contract
  *
  * - Prepended to both workbench entry modules (`vs/code/browser/workbench/workbench.js`
- *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payloads`
+ *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payload`
  *   with marker `__LAND_EAGER_EXTENSION_ACTIVATION__`.
  * - Calls `IExtensionService.activateByEvent` for `onStartupFinished` and `*` once `__CEL_SERVICES__` is ready (`cel:services-ready` or immediate).
  * - Idempotent at runtime through its own window flag; the build-time marker

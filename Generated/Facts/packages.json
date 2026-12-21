@@ -1,6 +1,23 @@
 [
   {
+    "dynamic": true,
+    "package": "@anthropic-ai/claude-agent-sdk",
+    "reachable": false,
+    "sides": [
+      "Node"
+    ]
+  },
+  {
+    "dynamic": true,
+    "package": "@hpke/core",
+    "reachable": false,
+    "sides": [
+      "Node"
+    ]
+  },
+  {
     "package": "@microsoft/1ds-core-js",
+    "reachable": true,
     "sides": [
       "Server",
       "Webview"
@@ -8,6 +25,7 @@
   },
   {
     "package": "@microsoft/1ds-post-js",
+    "reachable": true,
     "sides": [
       "Server",
       "Webview"
@@ -15,18 +33,61 @@
   },
   {
     "package": "@microsoft/copilot-sdk",
+    "reachable": true,
     "sides": [
       "Server"
+    ]
+  },
+  {
+    "dynamic": true,
+    "package": "@microsoft/dev-tunnels-connections",
+    "reachable": false,
+    "sides": [
+      "Node"
+    ]
+  },
+  {
+    "dynamic": true,
+    "package": "@microsoft/dev-tunnels-management",
+    "reachable": false,
+    "sides": [
+      "Node"
+    ]
+  },
+  {
+    "dynamic": true,
+    "package": "@parcel/watcher",
+    "reachable": false,
+    "sides": [
+      "Node"
+    ]
+  },
+  {
+    "dynamic": true,
+    "package": "@vscode/copilot-api",
+    "reachable": false,
+    "sides": [
+      "Node"
     ]
   },
   {
     "package": "@vscode/deviceid",
+    "reachable": true,
     "sides": [
       "Server"
     ]
   },
   {
+    "dynamic": true,
+    "package": "@vscode/fs-copyfile",
+    "reachable": false,
+    "sides": [
+      "Node"
+    ]
+  },
+  {
     "package": "@vscode/iconv-lite-umd",
+    "reachable": true,
     "sides": [
       "ExtHost",
       "Webview"
@@ -34,12 +95,30 @@
   },
   {
     "package": "@vscode/native-watchdog",
+    "reachable": true,
     "sides": [
       "ExtHost"
     ]
   },
   {
+    "dynamic": true,
+    "package": "@vscode/os-proxy-resolver",
+    "reachable": false,
+    "sides": [
+      "Node"
+    ]
+  },
+  {
+    "dynamic": true,
+    "package": "@vscode/policy-watcher",
+    "reachable": false,
+    "sides": [
+      "Node"
+    ]
+  },
+  {
     "package": "@vscode/proxy-agent",
+    "reachable": true,
     "sides": [
       "ExtHost",
       "Server"
@@ -47,6 +126,7 @@
   },
   {
     "package": "@vscode/ripgrep-universal",
+    "reachable": true,
     "sides": [
       "ExtHost",
       "Server"
@@ -54,19 +134,46 @@
   },
   {
     "package": "@vscode/spdlog",
+    "reachable": true,
     "sides": [
       "ExtHost",
       "Server"
     ]
   },
   {
+    "dynamic": true,
+    "package": "@vscode/sqlite3",
+    "reachable": false,
+    "sides": [
+      "Node"
+    ]
+  },
+  {
+    "dynamic": true,
+    "package": "@vscode/sudo-prompt",
+    "reachable": false,
+    "sides": [
+      "Node"
+    ]
+  },
+  {
     "package": "@vscode/tree-sitter-wasm",
+    "reachable": true,
     "sides": [
       "Webview"
     ]
   },
   {
+    "dynamic": true,
+    "package": "@vscode/windows-mutex",
+    "reachable": false,
+    "sides": [
+      "Node"
+    ]
+  },
+  {
     "package": "@vscode/windows-process-tree",
+    "reachable": true,
     "sides": [
       "ExtHost",
       "Server"
@@ -74,72 +181,116 @@
   },
   {
     "package": "@vscode/windows-registry",
+    "reachable": true,
     "sides": [
       "Server"
     ]
   },
   {
     "package": "@xterm/addon-clipboard",
+    "reachable": true,
     "sides": [
       "Webview"
     ]
   },
   {
     "package": "@xterm/addon-image",
+    "reachable": true,
     "sides": [
       "Webview"
     ]
   },
   {
     "package": "@xterm/addon-ligatures",
+    "reachable": true,
     "sides": [
       "Webview"
     ]
   },
   {
     "package": "@xterm/addon-progress",
+    "reachable": true,
     "sides": [
       "Webview"
     ]
   },
   {
     "package": "@xterm/addon-search",
+    "reachable": true,
     "sides": [
       "Webview"
     ]
   },
   {
     "package": "@xterm/addon-serialize",
+    "reachable": true,
     "sides": [
       "Webview"
     ]
   },
   {
     "package": "@xterm/addon-unicode11",
+    "reachable": true,
     "sides": [
       "Webview"
     ]
   },
   {
     "package": "@xterm/addon-webgl",
+    "reachable": true,
     "sides": [
       "Webview"
+    ]
+  },
+  {
+    "dynamic": true,
+    "package": "@xterm/headless",
+    "reachable": false,
+    "sides": [
+      "Node"
     ]
   },
   {
     "package": "@xterm/xterm",
+    "reachable": true,
     "sides": [
       "Webview"
     ]
   },
   {
+    "dynamic": true,
+    "package": "chrome-remote-interface",
+    "reachable": false,
+    "sides": [
+      "Node"
+    ]
+  },
+  {
     "package": "cookie",
+    "reachable": true,
     "sides": [
       "Server"
     ]
   },
   {
+    "dynamic": true,
+    "package": "detect-libc",
+    "reachable": false,
+    "sides": [
+      "Node"
+    ]
+  },
+  {
+    "dynamic": true,
+    "package": "foundry-local-sdk",
+    "reachable": false,
+    "sides": [
+      "Node"
+    ]
+  },
+  {
     "package": "http-proxy-agent",
+    "reachable": true,
     "sides": [
       "ExtHost",
       "Server"
@@ -147,6 +298,7 @@
   },
   {
     "package": "https-proxy-agent",
+    "reachable": true,
     "sides": [
       "ExtHost",
       "Server"
@@ -154,6 +306,7 @@
   },
   {
     "package": "jschardet",
+    "reachable": true,
     "sides": [
       "ExtHost",
       "Webview"
@@ -161,71 +314,154 @@
   },
   {
     "package": "katex",
+    "reachable": true,
     "sides": [
       "Webview"
     ]
   },
   {
     "package": "kerberos",
+    "reachable": true,
     "sides": [
       "ExtHost",
       "Server"
+    ]
+  },
+  {
+    "dynamic": true,
+    "package": "libsodium-wrappers",
+    "reachable": false,
+    "sides": [
+      "Node"
     ]
   },
   {
     "package": "minimist",
+    "reachable": true,
     "sides": [
       "ExtHost",
       "Server"
     ]
   },
   {
+    "dynamic": true,
+    "package": "native-is-elevated",
+    "reachable": false,
+    "sides": [
+      "Node"
+    ]
+  },
+  {
+    "dynamic": true,
+    "package": "native-keymap",
+    "reachable": false,
+    "sides": [
+      "Node"
+    ]
+  },
+  {
+    "dynamic": true,
+    "package": "node-pty",
+    "reachable": false,
+    "sides": [
+      "Node"
+    ]
+  },
+  {
+    "dynamic": true,
+    "package": "open",
+    "reachable": false,
+    "sides": [
+      "Node"
+    ]
+  },
+  {
+    "dynamic": true,
+    "package": "playwright-core",
+    "reachable": false,
+    "sides": [
+      "Node"
+    ]
+  },
+  {
+    "dynamic": true,
+    "package": "tar",
+    "reachable": false,
+    "sides": [
+      "Node"
+    ]
+  },
+  {
     "package": "undici",
+    "reachable": true,
     "sides": [
       "ExtHost"
     ]
   },
   {
     "package": "vscode-oniguruma",
+    "reachable": true,
     "sides": [
       "Webview"
     ]
   },
   {
     "package": "vscode-regexpp",
+    "reachable": true,
     "sides": [
       "ExtHost"
     ]
   },
   {
     "package": "vscode-textmate",
+    "reachable": true,
     "sides": [
       "Webview"
     ]
   },
   {
     "package": "vsda",
+    "reachable": true,
     "sides": [
       "Server",
       "Webview"
     ]
   },
   {
+    "dynamic": true,
+    "package": "windows-foreground-love",
+    "reachable": false,
+    "sides": [
+      "Node"
+    ]
+  },
+  {
     "package": "ws",
+    "reachable": true,
     "sides": [
       "Server"
     ]
   },
   {
     "package": "yauzl",
+    "reachable": true,
     "sides": [
       "Server"
     ]
   },
   {
     "package": "yazl",
+    "reachable": true,
     "sides": [
       "Server"
+    ]
+  },
+  {
+    "dynamic": true,
+    "package": "zod",
+    "reachable": false,
+    "sides": [
+      "Node"
     ]
   }
 ]

@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Programs/Enablement/GetNumber.ts: `AbstractStorageService.getNumber` overlay read.
+ * # Rest/Configuration/Source/Rewrite/Program/Enablement/GetNumber.ts: `AbstractStorageService.getNumber` overlay read.
  *
  * @module Enablement/GetNumber
  *
  * ## Contract
  *
  * - Inserted at the start of `AbstractStorageService.getNumber` in
- *   `platform/storage/common/storage.js` by `Programs.rs` `Enablement_Steps`
+ *   `platform/storage/common/storage.js` by `Program.rs` `Enablement_Steps`
  *   (`Find::Method("getNumber")`, `Place::Before`), where `key` and `scope`
  *   are in scope.
  * - When `globalThis.__CEL_OVERRIDE_STORAGE__` holds `<scope>:<key>`, returns

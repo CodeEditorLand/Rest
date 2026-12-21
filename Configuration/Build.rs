@@ -12,9 +12,9 @@
 //!   `esnext`, optionally forcing an output format, and watches the source.
 //! - `Runtime(&mut Build) -> Result<(), Box<dyn Error>>`: compiles the four
 //!   runtime sources into `OUT_DIR/Inline/Runtime`.
-//! - `Programs(&mut Build) -> Result<(), Box<dyn Error>>`: compiles every `.ts`
-//!   under `Configuration/Source/Rewrite/Programs` into
-//!   `OUT_DIR/Rewrite/Programs`.
+//! - `Program(&mut Build) -> Result<(), Box<dyn Error>>`: compiles every `.ts`
+//!   under `Configuration/Source/Rewrite/Program` into
+//!   `OUT_DIR/Rewrite/Program`.
 //! - `MUST` write runtime output under `OUT_DIR/Inline/Runtime` so the
 //!   `include_str!` paths in `Inline::Runtime` resolve.
 //! - Refuses an unreadable manifest, a missing `esbuild`, a failed esbuild
@@ -56,13 +56,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	Compositional::Environment::Package_Boilerplate(&mut Directives)?;
 
+	let Package = std::env::current_dir()?;
+
+	Maintain::Identity::Emit::Fn(&mut Directives, &Package)?;
+
 	// A `Fact::*!` expansion reads the store at compile time; without this
 	// trigger a re-derived fact would leave a stale expansion cached.
 	Directives.Watch("../../Target/Knowledge.redb");
 
 	Runtime(&mut Directives)?;
 
-	Programs(&mut Directives)?;
+	Program(&mut Directives)?;
 
 	Directives.Emit()?;
 
@@ -161,17 +165,17 @@ fn Runtime(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
 	Ok(())
 }
 
-/// Compile every rewrite program source into `OUT_DIR/Rewrite/Programs`.
+/// Compile every rewrite program source into `OUT_DIR/Rewrite/Program`.
 ///
-/// A program is a TypeScript file beside `Source/Rewrite/Programs.rs` (under
-/// `Programs/Boot` and `Programs/Checkpoint`): real code, compiled by esbuild
+/// A program is a TypeScript file beside `Source/Rewrite/Program.rs` (under
+/// `Program/Boot` and `Program/Checkpoint`): real code, compiled by esbuild
 /// to the JavaScript the crate includes. The directory tree is walked, so
 /// adding a program needs no change here.
-fn Programs(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
+fn Program(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
 	use std::path::PathBuf;
 
 	let Source =
-		PathBuf::from("Configuration/Source").join("Rewrite").join("Programs");
+		PathBuf::from("Configuration/Source").join("Rewrite").join("Program");
 
 	Walk(
 		Directives,
@@ -179,7 +183,7 @@ fn Programs(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
 		&Source,
 		&PathBuf::from(std::env::var("OUT_DIR")?)
 			.join("Rewrite")
-			.join("Programs"),
+			.join("Program"),
 	)?;
 
 	Ok(())

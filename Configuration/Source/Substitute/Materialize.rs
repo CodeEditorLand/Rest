@@ -153,14 +153,14 @@ pub fn Source(Each:&Type::Substitution, Specifier:&str) -> String {
 		Text.push_str(
 			(match Export.Replacement == Export.Original {
 				true => {
-					crate::Rewrite::Programs::Substitute_Re_Export_Bare(
+					crate::Rewrite::Program::Substitute_Re_Export_Bare(
 						&Export.Original,
 						Specifier,
 					)
 				},
 
 				false => {
-					crate::Rewrite::Programs::Substitute_Re_Export_Alias(
+					crate::Rewrite::Program::Substitute_Re_Export_Alias(
 						&Export.Replacement,
 						&Export.Original,
 						Specifier,
@@ -175,7 +175,7 @@ pub fn Source(Each:&Type::Substitution, Specifier:&str) -> String {
 
 	if Each.IncludeDefault {
 		Text.push_str(
-			crate::Rewrite::Programs::Substitute_Re_Export_Default(Specifier)
+			crate::Rewrite::Program::Substitute_Re_Export_Default(Specifier)
 				.trim_end(),
 		);
 
