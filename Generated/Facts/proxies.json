@@ -1,0 +1,1532 @@
+[
+  {
+    "Id": "ExtHostAiEmbeddingVector",
+    "Interface": "ExtHostAiEmbeddingVectorShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4406,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostAiRelatedInformation",
+    "Interface": "ExtHostAiRelatedInformationShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4405,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostAiSettingsSearch",
+    "Interface": "ExtHostAiSettingsSearchShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4407,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostAuthentication",
+    "Interface": "ExtHostAuthenticationShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4412,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostBrowserTunnelProxy",
+    "Interface": "ExtHostBrowserTunnelProxyShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4411,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostBrowsers",
+    "Interface": "ExtHostBrowsersShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4423,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostChatAgents",
+    "Interface": "ExtHostChatAgentsShape2",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4398,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostChatArtifactIntegrations",
+    "Interface": "ExtHostChatArtifactIntegrationsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4414,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostChatContext",
+    "Interface": "ExtHostChatContextShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4401,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostChatDebug",
+    "Interface": "ExtHostChatDebugShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4402,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostChatOutputRenderer",
+    "Interface": "ExtHostChatOutputRendererShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4387,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostChatProvider",
+    "Interface": "ExtHostLanguageModelsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4400,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostChatQuota",
+    "Interface": "ExtHostChatQuotaShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4422,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostChatSessions",
+    "Interface": "ExtHostChatSessionsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4421,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostChatSkills",
+    "Interface": "ExtHostLanguageModelToolsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4399,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostCodeMapper",
+    "Interface": "ExtHostCodeMapperShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4343,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostCommands",
+    "Interface": "ExtHostCommandsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4344,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostCommentThreadsView",
+    "Interface": "ExtHostCommentThreadsViewShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4362,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostComments",
+    "Interface": "ExtHostCommentsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4382,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostConfiguration",
+    "Interface": "ExtHostConfigurationShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4345,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostCustomEditors",
+    "Interface": "ExtHostCustomEditorsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4377,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostDataChannels",
+    "Interface": "ExtHostDataChannelsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4420,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostDebugService",
+    "Interface": "ExtHostDebugServiceShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4347,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostDecorations",
+    "Interface": "ExtHostDecorationsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4348,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostDiagnostics",
+    "Interface": "ExtHostDiagnosticsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4346,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostDocumentContentProviders",
+    "Interface": "ExtHostDocumentContentProvidersShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4351,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostDocumentSaveParticipant",
+    "Interface": "ExtHostDocumentSaveParticipantShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4352,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostDocuments",
+    "Interface": "ExtHostDocumentsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4350,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostDocumentsAndEditors",
+    "Interface": "ExtHostDocumentsAndEditorsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4349,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostEditorInsets",
+    "Interface": "ExtHostEditorInsetsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4379,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostEditorTabs",
+    "Interface": "IExtHostEditorTabsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4380,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostEditors",
+    "Interface": "ExtHostEditorsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4353,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostEmbeddings",
+    "Interface": "ExtHostEmbeddingsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4404,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostExtensionService",
+    "Interface": "ExtHostExtensionServiceShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4365,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostFileSystem",
+    "Interface": "ExtHostFileSystemShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4355,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostFileSystemEventService",
+    "Interface": "ExtHostFileSystemEventServiceShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4357,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostFileSystemInfo",
+    "Interface": "ExtHostFileSystemInfoShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4356,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostInteractive",
+    "Interface": "ExtHostInteractiveShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4397,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostLabelService",
+    "Interface": "ExtHostLabelServiceShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4390,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostLanguageFeatures",
+    "Interface": "ExtHostLanguageFeaturesShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4359,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostLanguages",
+    "Interface": "ExtHostLanguagesShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4358,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostLocalization",
+    "Interface": "ExtHostLocalizationShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4418,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostLogLevelServiceShape",
+    "Interface": "ExtHostLogLevelServiceShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4366,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostManagedSockets",
+    "Interface": "ExtHostManagedSocketsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4410,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostMcp",
+    "Interface": "ExtHostMcpShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4419,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostMeteredConnection",
+    "Interface": "ExtHostMeteredConnectionShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4417,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostNotebook",
+    "Interface": "ExtHostNotebookShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4391,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostNotebookDocumentSaveParticipant",
+    "Interface": "ExtHostNotebookDocumentSaveParticipantShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4396,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostNotebookDocuments",
+    "Interface": "ExtHostNotebookDocumentsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4392,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostNotebookEditors",
+    "Interface": "ExtHostNotebookEditorsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4393,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostNotebookKernels",
+    "Interface": "ExtHostNotebookKernelsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4394,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostNotebookRenderers",
+    "Interface": "ExtHostNotebookRenderersShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4395,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostOutputService",
+    "Interface": "ExtHostOutputServiceShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4389,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostPower",
+    "Interface": "ExtHostPowerShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4374,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostProfileContentHandlers",
+    "Interface": "ExtHostProfileContentHandlersShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4388,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostProgress",
+    "Interface": "ExtHostProgressShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4381,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostQuickDiff",
+    "Interface": "ExtHostQuickDiffShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4361,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostQuickOpen",
+    "Interface": "ExtHostQuickOpenShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4360,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostSCM",
+    "Interface": "ExtHostSCMShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4369,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostSearch",
+    "Interface": "ExtHostSearchShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4370,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostSecretState",
+    "Interface": "ExtHostSecretStateShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4383,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostShare",
+    "Interface": "ExtHostShareShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4364,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostSpeech",
+    "Interface": "ExtHostSpeechShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4403,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostStatusBar",
+    "Interface": "ExtHostStatusBarShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4363,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostStorage",
+    "Interface": "ExtHostStorageShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4384,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostTask",
+    "Interface": "ExtHostTaskShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4371,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostTelemetry",
+    "Interface": "ExtHostTelemetryShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4416,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostTerminalService",
+    "Interface": "ExtHostTerminalServiceShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4367,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostTerminalShellIntegration",
+    "Interface": "ExtHostTerminalShellIntegrationShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4368,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostTesting",
+    "Interface": "ExtHostTestingShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4415,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostTheming",
+    "Interface": "ExtHostThemingShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4408,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostTimeline",
+    "Interface": "ExtHostTimelineShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4413,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostTreeViews",
+    "Interface": "ExtHostTreeViewsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4354,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostTunnelService",
+    "Interface": "ExtHostTunnelServiceShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4409,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostUriOpeners",
+    "Interface": "ExtHostUriOpenersShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4386,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostUrls",
+    "Interface": "ExtHostUrlsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4385,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostWebviewPanels",
+    "Interface": "ExtHostWebviewPanelsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4376,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostWebviewViews",
+    "Interface": "ExtHostWebviewViewsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4378,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostWebviews",
+    "Interface": "ExtHostWebviewsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4375,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostWindow",
+    "Interface": "ExtHostWindowShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4373,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "ExtHostWorkspace",
+    "Interface": "ExtHostWorkspaceShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4372,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadAiEmbeddingVector",
+    "Interface": "MainThreadAiEmbeddingVectorShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4328,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadAiRelatedInformation",
+    "Interface": "MainThreadAiRelatedInformationShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4327,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadAiSettingsSearch",
+    "Interface": "MainThreadAiSettingsSearchShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4332,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadAuthentication",
+    "Interface": "MainThreadAuthenticationShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4251,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadBrowserTunnelProxy",
+    "Interface": "MainThreadBrowserTunnelProxyShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4321,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadBrowsers",
+    "Interface": "MainThreadBrowsersShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4338,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadBulkEdits",
+    "Interface": "MainThreadBulkEditsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4252,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadChatAgents2",
+    "Interface": "MainThreadChatAgentsShape2",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4255,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadChatArtifactIntegrations",
+    "Interface": "MainThreadChatArtifactIntegrationsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4323,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadChatContext",
+    "Interface": "MainThreadChatContextShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4336,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadChatDebug",
+    "Interface": "MainThreadChatDebugShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4337,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadChatInputNotification",
+    "Interface": "MainThreadChatInputNotificationShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4331,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadChatOutputRenderer",
+    "Interface": "MainThreadChatOutputRendererShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4335,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadChatQuota",
+    "Interface": "MainThreadChatQuotaShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4330,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadChatSessions",
+    "Interface": "MainThreadChatSessionsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4334,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadChatSkills",
+    "Interface": "MainThreadLanguageModelToolsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4257,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadChatStatus",
+    "Interface": "MainThreadChatStatusShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4329,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadClipboard",
+    "Interface": "MainThreadClipboardShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4258,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadCodeMapper",
+    "Interface": "MainThreadCodeMapperShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4256,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadCommands",
+    "Interface": "MainThreadCommandsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4259,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadCommentThreadsView",
+    "Interface": "MainThreadCommentThreadsViewShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4282,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadComments",
+    "Interface": "MainThreadCommentsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4260,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadConfiguration",
+    "Interface": "MainThreadConfigurationShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4261,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadConsole",
+    "Interface": "MainThreadConsoleShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4262,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadCustomEditors",
+    "Interface": "MainThreadCustomEditorsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4296,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadDataChannels",
+    "Interface": "MainThreadDataChannelsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4333,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadDebugService",
+    "Interface": "MainThreadDebugServiceShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4263,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadDecorations",
+    "Interface": "MainThreadDecorationsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4264,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadDiaglogs",
+    "Interface": "MainThreadDiaglogsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4266,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadDiagnostics",
+    "Interface": "MainThreadDiagnosticsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4265,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadDocumentContentProviders",
+    "Interface": "MainThreadDocumentContentProvidersShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4268,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadDocumentDiff",
+    "Interface": "MainThreadDocumentDiffShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4283,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadDocuments",
+    "Interface": "MainThreadDocumentsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4267,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadDownloadService",
+    "Interface": "MainThreadDownloadServiceShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4274,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadEditorInsets",
+    "Interface": "MainThreadEditorInsetsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4270,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadEditorTabs",
+    "Interface": "MainThreadEditorTabsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4271,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadEmbeddings",
+    "Interface": "MainThreadEmbeddingsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4254,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadErrors",
+    "Interface": "MainThreadErrorsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4272,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadExtensionService",
+    "Interface": "MainThreadExtensionServiceShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4303,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadFileSystem",
+    "Interface": "MainThreadFileSystemShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4301,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadFileSystemEventService",
+    "Interface": "MainThreadFileSystemEventServiceShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4302,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadGitHub",
+    "Interface": "MainThreadGitHubShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4310,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadInteractive",
+    "Interface": "MainThreadInteractiveShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4317,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadLabelService",
+    "Interface": "MainThreadLabelServiceShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4311,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadLanguageFeatures",
+    "Interface": "MainThreadLanguageFeaturesShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4275,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadLanguageModels",
+    "Interface": "MainThreadLanguageModelsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4253,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadLanguages",
+    "Interface": "MainThreadLanguagesShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4276,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadLocalizationShape",
+    "Interface": "MainThreadLocalizationShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4325,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadLogger",
+    "Interface": "MainThreadLoggerShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4277,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadManagedSockets",
+    "Interface": "MainThreadManagedSocketsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4320,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadMcpShape",
+    "Interface": "MainThreadMcpShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4326,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadMessageService",
+    "Interface": "MainThreadMessageServiceShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4278,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadMeteredConnection",
+    "Interface": "MainThreadMeteredConnectionShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4290,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadNotebook",
+    "Interface": "MainThreadNotebookShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4312,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadNotebookDocumentsShape",
+    "Interface": "MainThreadNotebookDocumentsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4313,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadNotebookEditorsShape",
+    "Interface": "MainThreadNotebookEditorsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4314,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadNotebookKernels",
+    "Interface": "MainThreadNotebookKernelsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4315,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadNotebookRenderers",
+    "Interface": "MainThreadNotebookRenderersShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4316,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadOutputService",
+    "Interface": "MainThreadOutputServiceShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4279,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadPower",
+    "Interface": "MainThreadPowerShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4309,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadProfileContentHandlers",
+    "Interface": "MainThreadProfileContentHandlersShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4299,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadProgress",
+    "Interface": "MainThreadProgressShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4280,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadQuickDiff",
+    "Interface": "MainThreadQuickDiffShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4281,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadQuickOpen",
+    "Interface": "MainThreadQuickOpenShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4284,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadRemoteAgentHosts",
+    "Interface": "MainThreadRemoteAgentHostsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4339,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadSCM",
+    "Interface": "MainThreadSCMShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4304,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadSearch",
+    "Interface": "MainThreadSearchShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4305,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadSecretState",
+    "Interface": "MainThreadSecretStateShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4286,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadShare",
+    "Interface": "MainThreadShareShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4306,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadSpeechProvider",
+    "Interface": "MainThreadSpeechShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4288,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadStatusBar",
+    "Interface": "MainThreadStatusBarShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4285,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadStorage",
+    "Interface": "MainThreadStorageShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4287,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadTask",
+    "Interface": "MainThreadTaskShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4307,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadTelemetry",
+    "Interface": "MainThreadTelemetryShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4289,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadTerminalService",
+    "Interface": "MainThreadTerminalServiceShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4291,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadTerminalShellIntegration",
+    "Interface": "MainThreadTerminalShellIntegrationShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4292,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadTesting",
+    "Interface": "MainThreadTestingShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4324,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadTextEditors",
+    "Interface": "MainThreadTextEditorsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4269,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadTheming",
+    "Interface": "MainThreadThemingShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4318,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadTimeline",
+    "Interface": "MainThreadTimelineShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4322,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadTreeViews",
+    "Interface": "MainThreadTreeViewsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4273,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadTunnelService",
+    "Interface": "MainThreadTunnelServiceShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4319,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadUriOpeners",
+    "Interface": "MainThreadUriOpenersShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4298,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadUrls",
+    "Interface": "MainThreadUrlsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4297,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadWebviewPanels",
+    "Interface": "MainThreadWebviewPanelsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4294,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadWebviewViews",
+    "Interface": "MainThreadWebviewViewsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4295,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadWebviews",
+    "Interface": "MainThreadWebviewsShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4293,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadWindow",
+    "Interface": "MainThreadWindowShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4308,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  },
+  {
+    "Id": "MainThreadWorkspace",
+    "Interface": "MainThreadWorkspaceShape",
+    "Module": "vs/workbench/api/common/extHost.protocol.ts",
+    "Line": 4300,
+    "SourceSha256": "23ba0119a5e77c05389fb4c5046cd4c3ebf00139f2898a059b1ca48d18da0ae6",
+    "Side": "both",
+    "Derivation": "oxc:createProxyIdentifier"
+  }
+]

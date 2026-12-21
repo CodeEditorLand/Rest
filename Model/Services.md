@@ -4,7 +4,7 @@
 
 revision: `working-tree`
 
-digest: `7c3899d0a33196ed9fc6417547431021096656e694715aca257b967241160df8`
+digest: `3d53aa9311c3f4935b9cc75aaba7db366b63d7e5db71e8d8603efd71ceffe117`
 
 | Id                                              | Symbol                                           | Side      | Dependents | Module:Line                                                                                                         |
 | ----------------------------------------------- | ------------------------------------------------ | --------- | ---------: | ------------------------------------------------------------------------------------------------------------------- |
@@ -661,8 +661,8 @@ digest: `7c3899d0a33196ed9fc6417547431021096656e694715aca257b967241160df8`
 | `serverAgentHostManager`                        | `IServerAgentHostManager`                        | `node`    | 0          | `vs/server/node/serverAgentHostManager.ts:26`                                                                       |
 | `serverLifetimeService`                         | `IServerLifetimeService`                         | `node`    | 4          | `vs/server/node/serverLifetimeService.ts:11`                                                                        |
 | `service1`                                      | `IService1`                                      | `both`    | 0          | `vs/platform/instantiation/test/common/instantiationService.test.ts:16`                                             |
-| `service21`                                     | `Service21`                                      | `both`    | 0          | `vs/platform/instantiation/test/common/instantiationService.test.ts:419`                                            |
 | `service2`                                      | `IService2`                                      | `both`    | 0          | `vs/platform/instantiation/test/common/instantiationService.test.ts:28`                                             |
+| `service21`                                     | `Service21`                                      | `both`    | 0          | `vs/platform/instantiation/test/common/instantiationService.test.ts:419`                                            |
 | `service3`                                      | `IService3`                                      | `both`    | 0          | `vs/platform/instantiation/test/common/instantiationService.test.ts:40`                                             |
 | `sessionActivityBarActivityService`             | `ISessionActivityBarActivityService`             | `both`    | 11         | `vs/workbench/contrib/sessions/common/sessionActivityBarActivityService.ts:11`                                      |
 | `sessionAgentMergeService`                      | `ISessionAgentMergeService`                      | `browser` | 27         | `vs/workbench/contrib/sessions/browser/sessionAgentMerge.ts:31`                                                     |

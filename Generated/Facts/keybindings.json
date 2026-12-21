@@ -1,0 +1,1426 @@
+[
+  {
+    "Command": "breadcrumbs.focusNext",
+    "Key": "KeyCode.RightArrow",
+    "When": "ContextKeyExpr.and(BreadcrumbsControl.CK_BreadcrumbsVisible, BreadcrumbsControl.CK_BreadcrumbsActive)",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/breadcrumbsControl.ts",
+    "Line": 993
+  },
+  {
+    "Command": "breadcrumbs.focusNextWithPicker",
+    "Key": "KeyMod.CtrlCmd | KeyCode.RightArrow",
+    "When": "ContextKeyExpr.and(BreadcrumbsControl.CK_BreadcrumbsVisible, BreadcrumbsControl.CK_BreadcrumbsActive, WorkbenchListFocusContextKey)",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/breadcrumbsControl.ts",
+    "Line": 1033
+  },
+  {
+    "Command": "breadcrumbs.focusPrevious",
+    "Key": "KeyCode.LeftArrow",
+    "When": "ContextKeyExpr.and(BreadcrumbsControl.CK_BreadcrumbsVisible, BreadcrumbsControl.CK_BreadcrumbsActive)",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/breadcrumbsControl.ts",
+    "Line": 1013
+  },
+  {
+    "Command": "breadcrumbs.focusPreviousWithPicker",
+    "Key": "KeyMod.CtrlCmd | KeyCode.LeftArrow",
+    "When": "ContextKeyExpr.and(BreadcrumbsControl.CK_BreadcrumbsVisible, BreadcrumbsControl.CK_BreadcrumbsActive, WorkbenchListFocusContextKey)",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/breadcrumbsControl.ts",
+    "Line": 1051
+  },
+  {
+    "Command": "breadcrumbs.revealFocused",
+    "Key": "KeyCode.Space",
+    "When": "ContextKeyExpr.and(BreadcrumbsControl.CK_BreadcrumbsVisible, BreadcrumbsControl.CK_BreadcrumbsActive)",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/breadcrumbsControl.ts",
+    "Line": 1085
+  },
+  {
+    "Command": "breadcrumbs.revealFocusedFromTreeAside",
+    "Key": "KeyMod.CtrlCmd | KeyCode.Enter",
+    "When": "ContextKeyExpr.and(BreadcrumbsControl.CK_BreadcrumbsVisible, BreadcrumbsControl.CK_BreadcrumbsActive, WorkbenchListFocusContextKey)",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/breadcrumbsControl.ts",
+    "Line": 1118
+  },
+  {
+    "Command": "breadcrumbs.selectEditor",
+    "Key": "KeyCode.Escape",
+    "When": "ContextKeyExpr.and(BreadcrumbsControl.CK_BreadcrumbsVisible, BreadcrumbsControl.CK_BreadcrumbsActive)",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/breadcrumbsControl.ts",
+    "Line": 1101
+  },
+  {
+    "Command": "breadcrumbs.selectFocused",
+    "Key": "KeyCode.Enter",
+    "When": "ContextKeyExpr.and(BreadcrumbsControl.CK_BreadcrumbsVisible, BreadcrumbsControl.CK_BreadcrumbsActive)",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/breadcrumbsControl.ts",
+    "Line": 1069
+  },
+  {
+    "Command": "breadcrumbs.toggleToOn",
+    "Key": "KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Period",
+    "When": "ContextKeyExpr.not('config.breadcrumbs.enabled')",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/breadcrumbsControl.ts",
+    "Line": 973
+  },
+  {
+    "Command": "closeQuickDiff",
+    "Key": "KeyCode.Escape",
+    "When": "ContextKeyExpr.and(isQuickDiffVisible)",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/scm/browser/quickDiffWidget.ts",
+    "Line": 941
+  },
+  {
+    "Command": "closeReferenceSearch",
+    "Key": "KeyCode.Escape",
+    "When": "ContextKeyExpr.and(PeekContext.inPeekEditor, ContextKeyExpr.not('config.editor.stablePeek'))",
+    "Platform": "",
+    "Module": "vs/editor/contrib/gotoSymbol/browser/peek/referencesController.ts",
+    "Line": 366
+  },
+  {
+    "Command": "copyActiveEditor",
+    "Key": "0",
+    "When": "EditorContextKeys.editorTextFocus",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/editorCommands.ts",
+    "Line": 214
+  },
+  {
+    "Command": "cursorWordAccessibilityLeft",
+    "Key": "KeyMod.CtrlCmd | KeyCode.LeftArrow",
+    "When": "ContextKeyExpr.and(EditorContextKeys.textInputFocus, CONTEXT_ACCESSIBILITY_MODE_ENABLED, IsWindowsContext, ContextKeyExpr.equals(FocusedViewContext.key, OUTPUT_VIEW_ID))",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/output/browser/output.contribution.ts",
+    "Line": 855
+  },
+  {
+    "Command": "cursorWordAccessibilityLeftSelect",
+    "Key": "KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.LeftArrow",
+    "When": "ContextKeyExpr.and(EditorContextKeys.textInputFocus, CONTEXT_ACCESSIBILITY_MODE_ENABLED, IsWindowsContext, ContextKeyExpr.equals(FocusedViewContext.key, OUTPUT_VIEW_ID))",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/output/browser/output.contribution.ts",
+    "Line": 861
+  },
+  {
+    "Command": "cursorWordAccessibilityRight",
+    "Key": "KeyMod.CtrlCmd | KeyCode.RightArrow",
+    "When": "ContextKeyExpr.and(EditorContextKeys.textInputFocus, CONTEXT_ACCESSIBILITY_MODE_ENABLED, IsWindowsContext, ContextKeyExpr.equals(FocusedViewContext.key, OUTPUT_VIEW_ID))",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/output/browser/output.contribution.ts",
+    "Line": 867
+  },
+  {
+    "Command": "cursorWordAccessibilityRightSelect",
+    "Key": "KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.RightArrow",
+    "When": "ContextKeyExpr.and(EditorContextKeys.textInputFocus, CONTEXT_ACCESSIBILITY_MODE_ENABLED, IsWindowsContext, ContextKeyExpr.equals(FocusedViewContext.key, OUTPUT_VIEW_ID))",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/output/browser/output.contribution.ts",
+    "Line": 873
+  },
+  {
+    "Command": "debug.enableOrDisableBreakpoint",
+    "Key": "undefined",
+    "When": "EditorContextKeys.editorTextFocus",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 848
+  },
+  {
+    "Command": "debug.installAdditionalDebuggers",
+    "Key": "undefined",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 968
+  },
+  {
+    "Command": "debug.openBreakpointToSide",
+    "Key": "KeyMod.CtrlCmd | KeyCode.Enter",
+    "When": "CONTEXT_BREAKPOINTS_FOCUSED",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 1058
+  },
+  {
+    "Command": "debug.openView",
+    "Key": "KeyCode.F5",
+    "When": "CONTEXT_DEBUGGERS_AVAILABLE.toNegated()",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 1163
+  },
+  {
+    "Command": "debug.removeWatchExpression",
+    "Key": "KeyCode.Delete",
+    "When": "ContextKeyExpr.and(CONTEXT_WATCH_EXPRESSIONS_FOCUSED, CONTEXT_EXPRESSION_SELECTED.toNegated())",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 909
+  },
+  {
+    "Command": "debug.renameWatchExpression",
+    "Key": "KeyCode.F2",
+    "When": "CONTEXT_WATCH_EXPRESSIONS_FOCUSED",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 872
+  },
+  {
+    "Command": "debug.toggleBreakpoint",
+    "Key": "KeyCode.Space",
+    "When": "ContextKeyExpr.and(CONTEXT_BREAKPOINTS_FOCUSED, InputFocusedContext.toNegated())",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 830
+  },
+  {
+    "Command": "deleteFile",
+    "Key": "KeyCode.Delete",
+    "When": "ContextKeyExpr.and(FilesExplorerFocusCondition, ExplorerResourceMoveableToTrash.toNegated())",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 91
+  },
+  {
+    "Command": "deleteFile",
+    "Key": "KeyMod.Shift | KeyCode.Delete",
+    "When": "FilesExplorerFocusCondition",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 80
+  },
+  {
+    "Command": "diffEditor.viewMode.inlineTemporary",
+    "Key": "undefined",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/diffEditorCommands.ts",
+    "Line": 98
+  },
+  {
+    "Command": "editor.action.hideEmptyEditorHint",
+    "Key": "KeyCode.Escape",
+    "When": "ContextKeyExpr.and(EmptyEditorHintVisible, EditorContextKeys.editorTextFocus, EditorContextKeys.hasNonEmptySelection.toNegated(), EditorContextKeys.hasMultipleSelections.toNegated())",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/codeEditor/browser/emptyTextEditorHint/emptyTextEditorHint.ts",
+    "Line": 16
+  },
+  {
+    "Command": "editor.action.pasteAsText",
+    "Key": "KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyV",
+    "When": "ChatContextKeys.inputHasFocus",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/chat/browser/actions/chatCopyActions.ts",
+    "Line": 219
+  },
+  {
+    "Command": "editor.debug.action.toggleInlineBreakpoint",
+    "Key": "KeyMod.Shift | KeyCode.F9",
+    "When": "EditorContextKeys.editorTextFocus",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 1034
+  },
+  {
+    "Command": "editor.gotoNextSymbolFromResult.cancel",
+    "Key": "KeyCode.Escape",
+    "When": "ctxHasSymbols",
+    "Platform": "",
+    "Module": "vs/editor/contrib/gotoSymbol/browser/symbolNavigation.ts",
+    "Line": 172
+  },
+  {
+    "Command": "execCopy",
+    "Key": "KeyMod.CtrlCmd | KeyCode.KeyC",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/codeEditor/electron-browser/inputClipboardActions.ts",
+    "Line": 24
+  },
+  {
+    "Command": "execCut",
+    "Key": "KeyMod.CtrlCmd | KeyCode.KeyX",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/codeEditor/electron-browser/inputClipboardActions.ts",
+    "Line": 17
+  },
+  {
+    "Command": "execPaste",
+    "Key": "KeyMod.CtrlCmd | KeyCode.KeyV",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/codeEditor/electron-browser/inputClipboardActions.ts",
+    "Line": 31
+  },
+  {
+    "Command": "explorer.openAndPassFocus",
+    "Key": "KeyCode.Enter",
+    "When": "ContextKeyExpr.and(FilesExplorerFocusCondition, ExplorerFolderContext.toNegated())",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/files/browser/fileCommands.ts",
+    "Line": 122
+  },
+  {
+    "Command": "filesExplorer.cancelCut",
+    "Key": "KeyCode.Escape",
+    "When": "ContextKeyExpr.and(FilesExplorerFocusCondition, ExplorerResourceCut)",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 131
+  },
+  {
+    "Command": "filesExplorer.copy",
+    "Key": "KeyMod.CtrlCmd | KeyCode.KeyC",
+    "When": "ContextKeyExpr.and(FilesExplorerFocusCondition, ExplorerRootContext.toNegated())",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 112
+  },
+  {
+    "Command": "filesExplorer.cut",
+    "Key": "KeyMod.CtrlCmd | KeyCode.KeyX",
+    "When": "ContextKeyExpr.and(FilesExplorerFocusCondition, ExplorerRootContext.toNegated(), ExplorerResourceWritableContext)",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 103
+  },
+  {
+    "Command": "filesExplorer.openFilePreserveFocus",
+    "Key": "KeyCode.Space",
+    "When": "ContextKeyExpr.and(FilesExplorerFocusCondition, ExplorerFolderContext.toNegated())",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 142
+  },
+  {
+    "Command": "goToNextReference",
+    "Key": "KeyCode.F4",
+    "When": "ContextKeyExpr.or(ctxReferenceSearchVisible, PeekContext.inPeekEditor)",
+    "Platform": "",
+    "Module": "vs/editor/contrib/gotoSymbol/browser/peek/referencesController.ts",
+    "Line": 330
+  },
+  {
+    "Command": "goToPreviousReference",
+    "Key": "KeyMod.Shift | KeyCode.F4",
+    "When": "ContextKeyExpr.or(ctxReferenceSearchVisible, PeekContext.inPeekEditor)",
+    "Platform": "",
+    "Module": "vs/editor/contrib/gotoSymbol/browser/peek/referencesController.ts",
+    "Line": 343
+  },
+  {
+    "Command": "history.showNext",
+    "Key": "KeyCode.DownArrow",
+    "When": "ContextKeyExpr.and(\r\n\t\tContextKeyExpr.has(HistoryNavigationWidgetFocusContext),\r\n\t\tContextKeyExpr.equals(HistoryNavigationForwardsEnablementContext, true),\r\n\t\thistoryNavigationVisible.isEqualTo(false),\r\n\t)",
+    "Platform": "",
+    "Module": "vs/platform/history/browser/contextScopedHistoryWidget.ts",
+    "Line": 126
+  },
+  {
+    "Command": "history.showPrevious",
+    "Key": "KeyCode.UpArrow",
+    "When": "ContextKeyExpr.and(\r\n\t\tContextKeyExpr.has(HistoryNavigationWidgetFocusContext),\r\n\t\tContextKeyExpr.equals(HistoryNavigationBackwardsEnablementContext, true),\r\n\t\thistoryNavigationVisible.isEqualTo(false),\r\n\t)",
+    "Platform": "",
+    "Module": "vs/platform/history/browser/contextScopedHistoryWidget.ts",
+    "Line": 111
+  },
+  {
+    "Command": "jumpToPrevSnippetPlaceholder",
+    "Key": "KeyMod.Shift | KeyCode.Tab",
+    "When": "ContextKeyExpr.and(SnippetController2.InSnippetMode, SnippetController2.HasPrevTabstop, SnippetController2.InSnippetChoice, EditorContextKeys.textInputFocus)",
+    "Platform": "",
+    "Module": "vs/editor/contrib/snippet/browser/snippetController2.ts",
+    "Line": 373
+  },
+  {
+    "Command": "list.clear",
+    "Key": "KeyCode.Escape",
+    "When": "ContextKeyExpr.and(WorkbenchListFocusContextKey, WorkbenchListHasSelectionOrFocus)",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 805
+  },
+  {
+    "Command": "list.closeFind",
+    "Key": "KeyCode.Escape",
+    "When": "ContextKeyExpr.and(RawWorkbenchListFocusContextKey, WorkbenchTreeFindOpen)",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 895
+  },
+  {
+    "Command": "list.collapse",
+    "Key": "KeyCode.LeftArrow",
+    "When": "ContextKeyExpr.and(WorkbenchListFocusContextKey, ContextKeyExpr.or(WorkbenchTreeElementCanCollapse, WorkbenchTreeElementHasParent))",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 348
+  },
+  {
+    "Command": "list.collapseAll",
+    "Key": "KeyMod.CtrlCmd | KeyCode.LeftArrow",
+    "When": "WorkbenchListFocusContextKey",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 406
+  },
+  {
+    "Command": "list.expand",
+    "Key": "KeyCode.RightArrow",
+    "When": "ContextKeyExpr.and(WorkbenchListFocusContextKey, ContextKeyExpr.or(WorkbenchTreeElementCanExpand, WorkbenchTreeElementHasChild))",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 473
+  },
+  {
+    "Command": "list.expandSelectionDown",
+    "Key": "KeyMod.Shift | KeyCode.DownArrow",
+    "When": "ContextKeyExpr.and(WorkbenchListFocusContextKey, WorkbenchListSupportsMultiSelectContextKey)",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 288
+  },
+  {
+    "Command": "list.expandSelectionUp",
+    "Key": "KeyMod.Shift | KeyCode.UpArrow",
+    "When": "ContextKeyExpr.and(WorkbenchListFocusContextKey, WorkbenchListSupportsMultiSelectContextKey)",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 318
+  },
+  {
+    "Command": "list.find.replInputFocus",
+    "Key": "KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyF",
+    "When": "ContextKeyExpr.equals('view', REPL_VIEW_ID)",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/replNotebook/browser/repl.contribution.ts",
+    "Line": 488
+  },
+  {
+    "Command": "list.find",
+    "Key": "KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyF",
+    "When": "ContextKeyExpr.and(RawWorkbenchListFocusContextKey, WorkbenchListSupportsFind)",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 873
+  },
+  {
+    "Command": "list.focusAnyDown",
+    "Key": "KeyMod.Alt | KeyCode.DownArrow",
+    "When": "WorkbenchListFocusContextKey",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 109
+  },
+  {
+    "Command": "list.focusAnyFirst",
+    "Key": "KeyMod.Alt | KeyCode.Home",
+    "When": "WorkbenchListFocusContextKey",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 195
+  },
+  {
+    "Command": "list.focusAnyLast",
+    "Key": "KeyMod.Alt | KeyCode.End",
+    "When": "WorkbenchListFocusContextKey",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 208
+  },
+  {
+    "Command": "list.focusAnyUp",
+    "Key": "KeyMod.Alt | KeyCode.UpArrow",
+    "When": "WorkbenchListFocusContextKey",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 126
+  },
+  {
+    "Command": "list.focusDown",
+    "Key": "KeyCode.DownArrow",
+    "When": "WorkbenchListFocusContextKey",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 75
+  },
+  {
+    "Command": "list.focusFirst",
+    "Key": "KeyCode.Home",
+    "When": "WorkbenchListFocusContextKey",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 169
+  },
+  {
+    "Command": "list.focusLast",
+    "Key": "KeyCode.End",
+    "When": "WorkbenchListFocusContextKey",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 182
+  },
+  {
+    "Command": "list.focusPageDown",
+    "Key": "KeyCode.PageDown",
+    "When": "WorkbenchListFocusContextKey",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 143
+  },
+  {
+    "Command": "list.focusPageUp",
+    "Key": "KeyCode.PageUp",
+    "When": "WorkbenchListFocusContextKey",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 156
+  },
+  {
+    "Command": "list.focusUp",
+    "Key": "KeyCode.UpArrow",
+    "When": "WorkbenchListFocusContextKey",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 92
+  },
+  {
+    "Command": "list.scrollDown",
+    "Key": "KeyMod.CtrlCmd | KeyCode.DownArrow",
+    "When": "ContextKeyExpr.and(\n\t\tWorkbenchListFocusContextKey,\n\t\tWorkbenchListScrollAtBottomContextKey?.negate())",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 931
+  },
+  {
+    "Command": "list.scrollUp",
+    "Key": "KeyMod.CtrlCmd | KeyCode.UpArrow",
+    "When": "ContextKeyExpr.and(\n\t\tWorkbenchListFocusContextKey,\n\t\tWorkbenchListScrollAtTopContextKey?.negate())",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 910
+  },
+  {
+    "Command": "list.select",
+    "Key": "KeyCode.Enter",
+    "When": "WorkbenchListFocusContextKey",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 571
+  },
+  {
+    "Command": "list.selectAll",
+    "Key": "KeyMod.CtrlCmd | KeyCode.KeyA",
+    "When": "ContextKeyExpr.and(WorkbenchListFocusContextKey, WorkbenchListSupportsMultiSelectContextKey)",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 614
+  },
+  {
+    "Command": "list.showHover",
+    "Key": "KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyI)",
+    "When": "WorkbenchListFocusContextKey",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 711
+  },
+  {
+    "Command": "list.stickyScroll.collapse",
+    "Key": "KeyCode.LeftArrow",
+    "When": "WorkbenchTreeStickyScrollFocused",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 386
+  },
+  {
+    "Command": "list.stickyScrollselect",
+    "Key": "KeyCode.Enter",
+    "When": "WorkbenchTreeStickyScrollFocused",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 585
+  },
+  {
+    "Command": "list.stickyScrolltoggleExpand",
+    "Key": "KeyCode.Space",
+    "When": "WorkbenchTreeStickyScrollFocused",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 789
+  },
+  {
+    "Command": "list.toggleExpand",
+    "Key": "KeyCode.Space",
+    "When": "WorkbenchListFocusContextKey",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 766
+  },
+  {
+    "Command": "list.toggleSelection",
+    "Key": "KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Enter",
+    "When": "WorkbenchListFocusContextKey",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/listCommands.ts",
+    "Line": 682
+  },
+  {
+    "Command": "moveActiveEditor",
+    "Key": "0",
+    "When": "EditorContextKeys.editorTextFocus",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/editorCommands.ts",
+    "Line": 195
+  },
+  {
+    "Command": "moveFileToTrash",
+    "Key": "KeyCode.Delete",
+    "When": "ContextKeyExpr.and(FilesExplorerFocusCondition, ExplorerResourceMoveableToTrash)",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 67
+  },
+  {
+    "Command": "noop",
+    "Key": "KeyCode.F5",
+    "When": "CONTEXT_IN_DEBUG_MODE",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 789
+  },
+  {
+    "Command": "notification.acceptPrimaryAction",
+    "Key": "KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyA",
+    "When": "ContextKeyExpr.and(CONTEXT_ACCESSIBILITY_MODE_ENABLED, ContextKeyExpr.or(NotificationFocusedContext, NotificationsToastsVisibleContext))",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+    "Line": 181
+  },
+  {
+    "Command": "notification.clear",
+    "Key": "KeyCode.Delete",
+    "When": "NotificationFocusedContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+    "Line": 146
+  },
+  {
+    "Command": "notification.collapse",
+    "Key": "KeyCode.LeftArrow",
+    "When": "NotificationFocusedContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+    "Line": 203
+  },
+  {
+    "Command": "notification.expand",
+    "Key": "KeyCode.RightArrow",
+    "When": "NotificationFocusedContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+    "Line": 166
+  },
+  {
+    "Command": "notification.toggle",
+    "Key": "KeyCode.Space",
+    "When": "NotificationFocusedContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+    "Line": 218
+  },
+  {
+    "Command": "notifications.focusFirstToast",
+    "Key": "KeyCode.PageUp",
+    "When": "ContextKeyExpr.and(NotificationFocusedContext, NotificationsToastsVisibleContext)",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+    "Line": 278
+  },
+  {
+    "Command": "notifications.focusLastToast",
+    "Key": "KeyCode.PageDown",
+    "When": "ContextKeyExpr.and(NotificationFocusedContext, NotificationsToastsVisibleContext)",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+    "Line": 290
+  },
+  {
+    "Command": "notifications.focusNextToast",
+    "Key": "KeyCode.DownArrow",
+    "When": "ContextKeyExpr.and(NotificationFocusedContext, NotificationsToastsVisibleContext)",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+    "Line": 256
+  },
+  {
+    "Command": "notifications.focusPreviousToast",
+    "Key": "KeyCode.UpArrow",
+    "When": "ContextKeyExpr.and(NotificationFocusedContext, NotificationsToastsVisibleContext)",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+    "Line": 267
+  },
+  {
+    "Command": "notifications.hideList",
+    "Key": "KeyCode.Escape",
+    "When": "NotificationsCenterVisibleContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+    "Line": 127
+  },
+  {
+    "Command": "notifications.hideToasts",
+    "Key": "KeyCode.Escape",
+    "When": "NotificationsToastsVisibleContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+    "Line": 238
+  },
+  {
+    "Command": "notifications.showList",
+    "Key": "KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyN)",
+    "When": "",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+    "Line": 116
+  },
+  {
+    "Command": "openReferenceToSide",
+    "Key": "KeyMod.CtrlCmd | KeyCode.Enter",
+    "When": "ContextKeyExpr.and(ctxReferenceSearchVisible, WorkbenchListFocusContextKey, WorkbenchTreeElementCanCollapse.negate(), WorkbenchTreeElementCanExpand.negate())",
+    "Platform": "",
+    "Module": "vs/editor/contrib/gotoSymbol/browser/peek/referencesController.ts",
+    "Line": 407
+  },
+  {
+    "Command": "quickInput.accept",
+    "Key": "KeyCode.Enter",
+    "When": "ContextKeyExpr.and(\r\n\t\t// All other kinds of Quick things handle Accept, except Widget. In other words, Accepting is a detail on the things\r\n\t\t// that extend IQuickInput\r\n\t\tContextKeyExpr.notEquals(quickInputTypeContextKeyValue, QuickInputType.QuickWidget),\r\n\t\tinQuickInputContext\r\n\t)",
+    "Platform": "",
+    "Module": "vs/platform/quickinput/browser/quickInputActions.ts",
+    "Line": 212
+  },
+  {
+    "Command": "renameFile",
+    "Key": "KeyCode.F2",
+    "When": "ContextKeyExpr.and(FilesExplorerFocusCondition, ExplorerRootContext.toNegated(), ExplorerResourceWritableContext)",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 55
+  },
+  {
+    "Command": "reopenActiveEditorWith",
+    "Key": "undefined",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/editorCommands.ts",
+    "Line": 960
+  },
+  {
+    "Command": "revealFileInOS",
+    "Key": "KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyR",
+    "When": "EditorContextKeys.focus.toNegated()",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/files/electron-browser/fileActions.contribution.ts",
+    "Line": 31
+  },
+  {
+    "Command": "revealReference",
+    "Key": "KeyCode.Enter",
+    "When": "ContextKeyExpr.and(ctxReferenceSearchVisible, WorkbenchListFocusContextKey, WorkbenchTreeElementCanCollapse.negate(), WorkbenchTreeElementCanExpand.negate())",
+    "Platform": "",
+    "Module": "vs/editor/contrib/gotoSymbol/browser/peek/referencesController.ts",
+    "Line": 389
+  },
+  {
+    "Command": "scm.acceptInput",
+    "Key": "KeyMod.CtrlCmd | KeyCode.Enter",
+    "When": "ContextKeyExpr.has('scmRepository')",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/scm/browser/scm.contribution.ts",
+    "Line": 423
+  },
+  {
+    "Command": "scm.clearInput",
+    "Key": "KeyCode.Escape",
+    "When": "ContextKeyExpr.and(\r\n\t\tContextKeyExpr.has('scmRepository'),\r\n\t\tSuggestContext.Visible.toNegated(),\r\n\t\tInlineCompletionContextKeys.inlineSuggestionVisible.toNegated(),\r\n\t\tSCMInputContextKeys.SCMInputHasValidationMessage.toNegated(),\r\n\t\tEditorContextKeys.hasNonEmptySelection.toNegated())",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/scm/browser/scm.contribution.ts",
+    "Line": 466
+  },
+  {
+    "Command": "scm.clearValidation",
+    "Key": "KeyCode.Escape",
+    "When": "ContextKeyExpr.and(\r\n\t\tContextKeyExpr.has('scmRepository'),\r\n\t\tSCMInputContextKeys.SCMInputHasValidationMessage)",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/scm/browser/scm.contribution.ts",
+    "Line": 453
+  },
+  {
+    "Command": "scm.forceViewNextCommit",
+    "Key": "KeyMod.Alt | KeyCode.DownArrow",
+    "When": "ContextKeyExpr.has('scmRepository')",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/scm/browser/scm.contribution.ts",
+    "Line": 527
+  },
+  {
+    "Command": "scm.forceViewPreviousCommit",
+    "Key": "KeyMod.Alt | KeyCode.UpArrow",
+    "When": "ContextKeyExpr.has('scmRepository')",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/scm/browser/scm.contribution.ts",
+    "Line": 534
+  },
+  {
+    "Command": "scm.viewNextCommit",
+    "Key": "KeyCode.DownArrow",
+    "When": "ContextKeyExpr.and(ContextKeyExpr.has('scmRepository'), ContextKeyExpr.has('scmInputIsInLastPosition'), SuggestContext.Visible.toNegated())",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/scm/browser/scm.contribution.ts",
+    "Line": 513
+  },
+  {
+    "Command": "scm.viewPreviousCommit",
+    "Key": "KeyCode.UpArrow",
+    "When": "ContextKeyExpr.and(ContextKeyExpr.has('scmRepository'), ContextKeyExpr.has('scmInputIsInFirstPosition'), SuggestContext.Visible.toNegated())",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/scm/browser/scm.contribution.ts",
+    "Line": 520
+  },
+  {
+    "Command": "sessions.agentHost.openAgentPicker",
+    "Key": "KeyMod.CtrlCmd | KeyCode.Period",
+    "When": "ContextKeyExpr.and(ChatContextKeys.enabled, AgentHostAgentPickerKeybindingContext)",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/sessions/providers/agentHost/browser/agentHostAgentPicker.ts",
+    "Line": 499
+  },
+  {
+    "Command": "sessions.chat.replacePromptTemplatePlaceholder",
+    "Key": "KeyCode.Enter",
+    "When": "PromptTemplatePlaceholderFocused",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/sessions/browser/chat/promptTemplatePlaceholder.ts",
+    "Line": 30
+  },
+  {
+    "Command": "sessions.chatsPicker.quickNavigateNext",
+    "Key": "KeyMod.CtrlCmd | KeyCode.Tab",
+    "When": "SessionChatsPickerVisibleContext",
+    "Platform": "",
+    "Module": "vs/sessions/contrib/sessions/browser/sessionsActions.ts",
+    "Line": 1670
+  },
+  {
+    "Command": "sessions.chatsPicker.quickNavigatePrevious",
+    "Key": "KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Tab",
+    "When": "SessionChatsPickerVisibleContext",
+    "Platform": "",
+    "Module": "vs/sessions/contrib/sessions/browser/sessionsActions.ts",
+    "Line": 1678
+  },
+  {
+    "Command": "sessions.commandCenter.hideSessions",
+    "Key": "KeyCode.Escape",
+    "When": "SessionsCommandCenterDropdownVisibleContext",
+    "Platform": "",
+    "Module": "vs/sessions/contrib/sessions/browser/sessionsTitleBarWidget.ts",
+    "Line": 1044
+  },
+  {
+    "Command": "sessions.showSessionsPicker.navigateNext",
+    "Key": "KeyMod.CtrlCmd | KeyCode.KeyR",
+    "When": "SessionsPickerVisibleContext",
+    "Platform": "",
+    "Module": "vs/sessions/contrib/sessions/browser/sessionsActions.ts",
+    "Line": 352
+  },
+  {
+    "Command": "sessions.showSessionsPicker.navigatePrevious",
+    "Key": "KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyR",
+    "When": "SessionsPickerVisibleContext",
+    "Platform": "",
+    "Module": "vs/sessions/contrib/sessions/browser/sessionsActions.ts",
+    "Line": 362
+  },
+  {
+    "Command": "sessions.workspaceEditor.hideColors",
+    "Key": "KeyCode.Escape",
+    "When": "SessionWorkspaceEditorColorsVisibleContext",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditor.contribution.ts",
+    "Line": 73
+  },
+  {
+    "Command": "sessionsViewPane.closeFind",
+    "Key": "KeyCode.Escape",
+    "When": "ContextKeyExpr.and(SessionsViewFocusedContext, WorkbenchListFocusContextKey, SessionsListSearchOpenContext)",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts",
+    "Line": 1643
+  },
+  {
+    "Command": "toggle.diff.ignoreTrimWhitespace",
+    "Key": "undefined",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/diffEditorCommands.ts",
+    "Line": 130
+  },
+  {
+    "Command": "toggle.diff.renderSideBySide",
+    "Key": "undefined",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/diffEditorCommands.ts",
+    "Line": 76
+  },
+  {
+    "Command": "togglePeekWidgetFocus",
+    "Key": "KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyCode.F2)",
+    "When": "ContextKeyExpr.or(ctxReferenceSearchVisible, PeekContext.inPeekEditor)",
+    "Platform": "",
+    "Module": "vs/editor/contrib/gotoSymbol/browser/peek/referencesController.ts",
+    "Line": 318
+  },
+  {
+    "Command": "toggleQuickDiffWidgetFocus",
+    "Key": "KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyCode.F2)",
+    "When": "isQuickDiffVisible",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/scm/browser/quickDiffWidget.ts",
+    "Line": 964
+  },
+  {
+    "Command": "widgetNavigation.focusNext",
+    "Key": "KeyMod.CtrlCmd | KeyCode.DownArrow",
+    "When": "ContextKeyExpr.and(\n\t\tNavigableContainerFocusedContextKey,\n\t\tContextKeyExpr.or(\n\t\t\tWorkbenchListFocusContextKey?.negate(),\n\t\t\tWorkbenchListScrollAtBottomContextKey,\n\t\t)\n\t)",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/widgetNavigationCommands.ts",
+    "Line": 160
+  },
+  {
+    "Command": "widgetNavigation.focusPrevious",
+    "Key": "KeyMod.CtrlCmd | KeyCode.UpArrow",
+    "When": "ContextKeyExpr.and(\n\t\tNavigableContainerFocusedContextKey,\n\t\tContextKeyExpr.or(\n\t\t\tWorkbenchListFocusContextKey?.negate(),\n\t\t\tWorkbenchListScrollAtTopContextKey,\n\t\t)\n\t)",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/widgetNavigationCommands.ts",
+    "Line": 143
+  },
+  {
+    "Command": "workbench.action.acceptSelectedQuickOpenItem",
+    "Key": "0",
+    "When": "inQuickPickContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/quickAccessActions.ts",
+    "Line": 42
+  },
+  {
+    "Command": "workbench.action.agentSessions.runScriptPrimary",
+    "Key": "KeyCode.F5",
+    "When": "ContextKeyExpr.or(IsAuxiliaryWindowContext.toNegated(), LayoutModeContext)",
+    "Platform": "",
+    "Module": "vs/sessions/contrib/chat/browser/runScriptAction.ts",
+    "Line": 889
+  },
+  {
+    "Command": "workbench.action.alternativeAcceptSelectedQuickOpenItem",
+    "Key": "0",
+    "When": "inQuickPickContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/quickAccessActions.ts",
+    "Line": 53
+  },
+  {
+    "Command": "workbench.action.chat.automationsDialog.insertNewline",
+    "Key": "KeyCode.Enter",
+    "When": "ContextKeyExpr.and(\n\t\tEditorContextKeys.textInputFocus,\n\t\tChatContextKeys.inAutomationsDialog,\n\t\tSuggestContext.Visible.toNegated(),\n\t)",
+    "Platform": "",
+    "Module": "vs/sessions/contrib/automations/browser/automationDialog.ts",
+    "Line": 3262
+  },
+  {
+    "Command": "workbench.action.chat.hideInputSuggestion",
+    "Key": "KeyCode.Escape",
+    "When": "ContextKeyExpr.and(ChatContextKeys.inChatInput, ContextKeyExpr.or(InlineCompletionContextKeys.inlineSuggestionVisible, InlineCompletionContextKeys.inlineEditVisible))",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/chat/browser/sessionObserver/chatInputSuggestionService.ts",
+    "Line": 41
+  },
+  {
+    "Command": "workbench.action.closeActiveEditor",
+    "Key": "KeyMod.CtrlCmd | KeyCode.KeyW",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/editorCommands.ts",
+    "Line": 852
+  },
+  {
+    "Command": "workbench.action.closeEditorsInGroup",
+    "Key": "KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyCode.KeyW)",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/editorCommands.ts",
+    "Line": 867
+  },
+  {
+    "Command": "workbench.action.closeEditorsToTheRight",
+    "Key": "undefined",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/editorCommands.ts",
+    "Line": 932
+  },
+  {
+    "Command": "workbench.action.closeGroup",
+    "Key": "KeyMod.CtrlCmd | KeyCode.KeyW",
+    "When": "ContextKeyExpr.and(ActiveEditorGroupEmptyContext, MultipleEditorGroupsContext)",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/editorCommands.ts",
+    "Line": 880
+  },
+  {
+    "Command": "workbench.action.closeOtherEditors",
+    "Key": "undefined",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/editorCommands.ts",
+    "Line": 909
+  },
+  {
+    "Command": "workbench.action.closeQuickOpen",
+    "Key": "KeyCode.Escape",
+    "When": "inQuickPickContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/quickAccessActions.ts",
+    "Line": 31
+  },
+  {
+    "Command": "workbench.action.closeUnmodifiedEditors",
+    "Key": "KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyCode.KeyU)",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/editorCommands.ts",
+    "Line": 896
+  },
+  {
+    "Command": "workbench.action.compareEditor.focusOtherSide",
+    "Key": "undefined",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/diffEditorCommands.ts",
+    "Line": 122
+  },
+  {
+    "Command": "workbench.action.compareEditor.focusPrimarySide",
+    "Key": "undefined",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/diffEditorCommands.ts",
+    "Line": 106
+  },
+  {
+    "Command": "workbench.action.compareEditor.focusSecondarySide",
+    "Key": "undefined",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/diffEditorCommands.ts",
+    "Line": 114
+  },
+  {
+    "Command": "workbench.action.compareEditor.nextChange",
+    "Key": "KeyMod.Alt | KeyCode.F5",
+    "When": "TextCompareEditorVisibleContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/diffEditorCommands.ts",
+    "Line": 46
+  },
+  {
+    "Command": "workbench.action.compareEditor.openSide",
+    "Key": "KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.Shift | KeyCode.KeyO)",
+    "When": "EditorContextKeys.inDiffEditor",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/diffEditorCommands.ts",
+    "Line": 31
+  },
+  {
+    "Command": "workbench.action.compareEditor.previousChange",
+    "Key": "KeyMod.Alt | KeyMod.Shift | KeyCode.F5",
+    "When": "TextCompareEditorVisibleContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/diffEditorCommands.ts",
+    "Line": 61
+  },
+  {
+    "Command": "workbench.action.compareEditor.swapSides",
+    "Key": "undefined",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/diffEditorCommands.ts",
+    "Line": 138
+  },
+  {
+    "Command": "workbench.action.debug.continue",
+    "Key": "KeyCode.F5",
+    "When": "CONTEXT_DEBUG_STATE.isEqualTo('stopped')",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 693
+  },
+  {
+    "Command": "workbench.action.debug.disconnect",
+    "Key": "KeyMod.Shift | KeyCode.F5",
+    "When": "ContextKeyExpr.and(CONTEXT_FOCUSED_SESSION_IS_ATTACH, CONTEXT_IN_DEBUG_MODE)",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 651
+  },
+  {
+    "Command": "workbench.action.debug.nextConsole",
+    "Key": "KeyMod.CtrlCmd | KeyCode.PageDown",
+    "When": "CONTEXT_IN_DEBUG_REPL",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 453
+  },
+  {
+    "Command": "workbench.action.debug.pause",
+    "Key": "KeyCode.F6",
+    "When": "CONTEXT_DEBUG_STATE.isEqualTo('running')",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 554
+  },
+  {
+    "Command": "workbench.action.debug.prevConsole",
+    "Key": "KeyMod.CtrlCmd | KeyCode.PageUp",
+    "When": "CONTEXT_IN_DEBUG_REPL",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 464
+  },
+  {
+    "Command": "workbench.action.debug.restart",
+    "Key": "KeyMod.Shift | KeyMod.CtrlCmd | KeyCode.F5",
+    "When": "CONTEXT_IN_DEBUG_MODE",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 475
+  },
+  {
+    "Command": "workbench.action.debug.start",
+    "Key": "KeyCode.F5",
+    "When": "ContextKeyExpr.and(CONTEXT_DEBUGGERS_AVAILABLE, CONTEXT_DEBUG_STATE.isEqualTo('inactive'))",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 773
+  },
+  {
+    "Command": "workbench.action.debug.stepInto",
+    "Key": "STEP_INTO_KEYBINDING",
+    "When": "ContextKeyExpr.and(CONTEXT_DEBUG_STATE, CONTEXT_DEBUG_STATE.notEqualsTo('inactive'))",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 523
+  },
+  {
+    "Command": "workbench.action.debug.stepIntoTarget",
+    "Key": "STEP_INTO_KEYBINDING | KeyMod.CtrlCmd",
+    "When": "ContextKeyExpr.and(CONTEXT_STEP_INTO_TARGETS_SUPPORTED, CONTEXT_IN_DEBUG_MODE, CONTEXT_DEBUG_STATE.isEqualTo('stopped'))",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 565
+  },
+  {
+    "Command": "workbench.action.debug.stepOut",
+    "Key": "KeyMod.Shift | KeyCode.F11",
+    "When": "ContextKeyExpr.and(CONTEXT_DEBUG_STATE.isEqualTo('stopped'), CONTEXT_THREAD_HAS_MULTIPLE_STACK_FRAMES)",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 539
+  },
+  {
+    "Command": "workbench.action.debug.stepOver",
+    "Key": "KeyCode.F10",
+    "When": "CONTEXT_DEBUG_STATE.isEqualTo('stopped')",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 505
+  },
+  {
+    "Command": "workbench.action.debug.stop",
+    "Key": "KeyMod.Shift | KeyCode.F5",
+    "When": "ContextKeyExpr.and(CONTEXT_FOCUSED_SESSION_IS_ATTACH.toNegated(), CONTEXT_IN_DEBUG_MODE)",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 669
+  },
+  {
+    "Command": "workbench.action.exitZenMode",
+    "Key": "KeyChord(KeyCode.Escape, KeyCode.Escape)",
+    "When": "InEditorZenModeContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/workbench.zenMode.contribution.ts",
+    "Line": 131
+  },
+  {
+    "Command": "workbench.action.files.copyPathOfActiveFile",
+    "Key": "KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyCode.KeyP)",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/files/browser/fileCommands.ts",
+    "Line": 303
+  },
+  {
+    "Command": "workbench.action.files.revealActiveFileInWindows",
+    "Key": "KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyCode.KeyR)",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/files/electron-browser/fileActions.contribution.ts",
+    "Line": 47
+  },
+  {
+    "Command": "workbench.action.focusQuickOpen",
+    "Key": "0",
+    "When": "inQuickPickContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/quickAccessActions.ts",
+    "Line": 64
+  },
+  {
+    "Command": "workbench.action.issueReporter.captureScreenshot",
+    "Key": "KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyS",
+    "When": "IssueReporterOpenContext",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/issue/electron-browser/issueReporterKeybindings.ts",
+    "Line": 83
+  },
+  {
+    "Command": "workbench.action.issueReporter.toggleRecording",
+    "Key": "KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyR",
+    "When": "IssueReporterOpenContext",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/issue/electron-browser/issueReporterKeybindings.ts",
+    "Line": 91
+  },
+  {
+    "Command": "workbench.action.keepEditor",
+    "Key": "KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyCode.Enter)",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/editorCommands.ts",
+    "Line": 1370
+  },
+  {
+    "Command": "workbench.action.pinEditor",
+    "Key": "KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.Shift | KeyCode.Enter)",
+    "When": "ActiveEditorStickyContext.toNegated()",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/editorCommands.ts",
+    "Line": 1446
+  },
+  {
+    "Command": "workbench.action.quickInputBack",
+    "Key": "0",
+    "When": "inQuickPickContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/quickAccessActions.ts",
+    "Line": 111
+  },
+  {
+    "Command": "workbench.action.quickOpenNavigateNextInEditorPicker",
+    "Key": "KeyMod.CtrlCmd | KeyCode.Tab",
+    "When": "editorPickerContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 339
+  },
+  {
+    "Command": "workbench.action.quickOpenNavigateNextInFilePicker",
+    "Key": "globalQuickAccessKeybinding.primary",
+    "When": "defaultQuickAccessContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/quickAccessActions.ts",
+    "Line": 76
+  },
+  {
+    "Command": "workbench.action.quickOpenNavigateNextInRecentFilesPicker",
+    "Key": "KeyMod.CtrlCmd | KeyCode.KeyR",
+    "When": "recentFilesPickerContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/windowActions.ts",
+    "Line": 484
+  },
+  {
+    "Command": "workbench.action.quickOpenNavigateNextInViewPicker",
+    "Key": "viewPickerKeybinding.primary",
+    "When": "inViewsPickerContext",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/quickaccess/browser/quickAccess.contribution.ts",
+    "Line": 125
+  },
+  {
+    "Command": "workbench.action.quickOpenNavigatePreviousInEditorPicker",
+    "Key": "KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Tab",
+    "When": "editorPickerContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 349
+  },
+  {
+    "Command": "workbench.action.quickOpenNavigatePreviousInFilePicker",
+    "Key": "globalQuickAccessKeybinding.primary | KeyMod.Shift",
+    "When": "defaultQuickAccessContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/quickAccessActions.ts",
+    "Line": 87
+  },
+  {
+    "Command": "workbench.action.quickOpenNavigatePreviousInRecentFilesPicker",
+    "Key": "KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyR",
+    "When": "recentFilesPickerContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/windowActions.ts",
+    "Line": 494
+  },
+  {
+    "Command": "workbench.action.quickOpenNavigatePreviousInViewPicker",
+    "Key": "viewPickerKeybinding.primary | KeyMod.Shift",
+    "When": "inViewsPickerContext",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/quickaccess/browser/quickAccess.contribution.ts",
+    "Line": 136
+  },
+  {
+    "Command": "workbench.action.quickPickManyToggle",
+    "Key": "0",
+    "When": "inQuickPickContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/actions/quickAccessActions.ts",
+    "Line": 100
+  },
+  {
+    "Command": "workbench.action.reopenWithEditor",
+    "Key": "undefined",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/editorCommands.ts",
+    "Line": 950
+  },
+  {
+    "Command": "workbench.action.showEditorsInGroup",
+    "Key": "undefined",
+    "When": "undefined",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/editorCommands.ts",
+    "Line": 1476
+  },
+  {
+    "Command": "workbench.action.showHover",
+    "Key": "KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyI)",
+    "When": "",
+    "Platform": "",
+    "Module": "vs/platform/hover/browser/hoverService.ts",
+    "Line": 116
+  },
+  {
+    "Command": "workbench.action.tasks.build",
+    "Key": "KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyB",
+    "When": "TaskCommandsRegistered",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 392
+  },
+  {
+    "Command": "workbench.action.terminal.openNativeConsole",
+    "Key": "KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyC",
+    "When": "ContextKeyExpr.and(TerminalContextKeys.notFocus, IsSessionsWindowContext.negate())",
+    "Platform": "",
+    "Module": "vs/workbench/contrib/externalTerminal/electron-browser/externalTerminal.contribution.ts",
+    "Line": 29
+  },
+  {
+    "Command": "workbench.action.unpinEditor",
+    "Key": "KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.Shift | KeyCode.Enter)",
+    "When": "ActiveEditorStickyContext",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/editor/editorCommands.ts",
+    "Line": 1461
+  },
+  {
+    "Command": "workbench.banner.focusBanner",
+    "Key": "KeyCode.Escape",
+    "When": "BannerFocused",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/banner/bannerPart.ts",
+    "Line": 268
+  },
+  {
+    "Command": "workbench.banner.focusNextAction",
+    "Key": "KeyCode.RightArrow",
+    "When": "BannerFocused",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/banner/bannerPart.ts",
+    "Line": 279
+  },
+  {
+    "Command": "workbench.banner.focusPreviousAction",
+    "Key": "KeyCode.LeftArrow",
+    "When": "BannerFocused",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/banner/bannerPart.ts",
+    "Line": 291
+  },
+  {
+    "Command": "workbench.statusBar.clearFocus",
+    "Key": "KeyCode.Escape",
+    "When": "StatusBarFocused",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/statusbar/statusbarActions.ts",
+    "Line": 112
+  },
+  {
+    "Command": "workbench.statusBar.focusFirst",
+    "Key": "KeyCode.Home",
+    "When": "StatusBarFocused",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/statusbar/statusbarActions.ts",
+    "Line": 88
+  },
+  {
+    "Command": "workbench.statusBar.focusLast",
+    "Key": "KeyCode.End",
+    "When": "StatusBarFocused",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/statusbar/statusbarActions.ts",
+    "Line": 100
+  },
+  {
+    "Command": "workbench.statusBar.focusNext",
+    "Key": "KeyCode.RightArrow",
+    "When": "StatusBarFocused",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/statusbar/statusbarActions.ts",
+    "Line": 76
+  },
+  {
+    "Command": "workbench.statusBar.focusPrevious",
+    "Key": "KeyCode.LeftArrow",
+    "When": "StatusBarFocused",
+    "Platform": "",
+    "Module": "vs/workbench/browser/parts/statusbar/statusbarActions.ts",
+    "Line": 64
+  }
+]
