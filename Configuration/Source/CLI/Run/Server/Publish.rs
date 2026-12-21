@@ -18,6 +18,15 @@
 
 /// Publish the `Tree` artefact.
 pub fn Fn(Store:&str) {
+	// R17: the build must work without `Knowledge.redb`; when the store file
+	// is absent the digest is not recorded and nothing is created - an
+	// explicit no-op with a note.
+	if !std::path::Path::new(Store).is_file() {
+		println!("published	store absent ({Store}); Rest Tree digest not recorded");
+
+		return;
+	}
+
 	// The variant this build produced; empty means "any" to a consumer.
 	let Variant = R!(std::env::var("Product") |> Default);
 
