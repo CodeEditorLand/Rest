@@ -56,23 +56,23 @@ async function installBinary() {
 	const platform = getPlatform();
 
 	const architecture = (() => {
-	const arch = process.arch;
+		const arch = process.arch;
 
-	const architecture = {
-		"arm64": "arm64",
+		const architecture = {
+			"arm64": "arm64",
 
-		"x64": "x64",
-	}[arch];
+			"x64": "x64",
+		}[arch];
 
-	if (!architecture) {
-		throw new Error(
-			`Unsupported architecture: ${arch}. ` +
-				`Supported architectures: x64, arm64`,
-		);
-	}
+		if (!architecture) {
+			throw new Error(
+				`Unsupported architecture: ${arch}. ` +
+					`Supported architectures: x64, arm64`,
+			);
+		}
 
-	return architecture;
-})();
+		return architecture;
+	})();
 
 	const packageName = `@codeeditorland/rest-${platform}-${architecture}`;
 

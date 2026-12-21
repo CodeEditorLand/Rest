@@ -675,6 +675,7 @@ pub fn Sequential_Loader_For(Imports:&[String]) -> String {
 	Render_Program(
 		{
 			let Eliminated:&str = Program!("Sequential/Loader");
+
 			Eliminated
 		},
 		"",
@@ -688,6 +689,7 @@ pub fn Worker_Module_Bootstrap(Entry:&str, Scripts:&[String]) -> String {
 	let Lines = Script_Lines(
 		{
 			let Eliminated:&str = Program!("Worker/ModuleImport");
+
 			Eliminated
 		},
 		Entry,
@@ -697,6 +699,7 @@ pub fn Worker_Module_Bootstrap(Entry:&str, Scripts:&[String]) -> String {
 	Fill_Scripts(
 		{
 			let Eliminated:&str = Program!("Worker/ModuleBootstrap");
+
 			Eliminated
 		},
 		&Lines,
@@ -711,6 +714,7 @@ pub fn Worker_Classic_Bootstrap(Entry:&str, Scripts:&[String]) -> String {
 	Fill_Scripts(
 		{
 			let Eliminated:&str = Program!("Worker/ClassicBootstrap");
+
 			Eliminated
 		},
 		&Lines,
@@ -725,6 +729,7 @@ pub fn Worker_Shared_Bootstrap(Entry:&str) -> String {
 	Fill_Scripts(
 		{
 			let Eliminated:&str = Program!("Worker/SharedBootstrap");
+
 			Eliminated
 		},
 		&Lines,
@@ -765,6 +770,7 @@ pub fn Substitute_Re_Export_Bare(Original:&str, Specifier:&str) -> String {
 	Render_Program(
 		{
 			let Eliminated:&str = Program!("Substitute/ReExportBare");
+
 			Eliminated
 		},
 		"",
@@ -783,6 +789,7 @@ pub fn Substitute_Re_Export_Alias(
 	Render_Program(
 		{
 			let Eliminated:&str = Program!("Substitute/ReExportAlias");
+
 			Eliminated
 		},
 		"",
@@ -799,6 +806,7 @@ pub fn Substitute_Re_Export_Default(Specifier:&str) -> String {
 	Render_Program(
 		{
 			let Eliminated:&str = Program!("Substitute/ReExportDefault");
+
 			Eliminated
 		},
 		"",
@@ -811,6 +819,7 @@ pub fn Loader_Base_Url_For(Application:&str) -> String {
 	Render(
 		{
 			let Eliminated:&str = Program!("Loader/BaseURL");
+
 			Eliminated
 		},
 		"",
@@ -824,6 +833,7 @@ pub fn Worker_Url_For(Application:&str, Entry:&str) -> String {
 	Render(
 		{
 			let Eliminated:&str = Program!("Worker/URL");
+
 			Eliminated
 		},
 		"",
@@ -852,6 +862,7 @@ pub fn Icon_Chain_For(
 	Render(
 		{
 			let Eliminated:&str = Program!("Icon/Chain");
+
 			Eliminated
 		},
 		"",
@@ -870,6 +881,7 @@ pub fn OutputFolder_Shape() -> String {
 	Render(
 		{
 			let Eliminated:&str = Program!("OutputFolder/Shape");
+
 			Eliminated
 		},
 		"",
@@ -882,6 +894,7 @@ pub fn OutputFolder_Catch_Handler() -> String {
 	Render(
 		{
 			let Eliminated:&str = Program!("OutputFolder/Catch");
+
 			Eliminated
 		},
 		"",
@@ -895,6 +908,7 @@ pub fn Icon_Join_Shape(Subject:&str) -> String {
 	Render(
 		{
 			let Eliminated:&str = Program!("Icon/JoinShape");
+
 			Eliminated
 		},
 		Subject,

@@ -537,6 +537,108 @@ async function InvokeMountainRaw<T>(
 }
 
 // ============================================================================
+// Shared-process MessagePort loopback
+// ============================================================================
+
+/** Nonces whose shared-process MessagePort the polyfill already served. */
+const ServedSharedProcessNonces:Set<string> = new Set();
+
+/** Response channel of Electron's shared-process channel-connection handshake. */
+const SharedProcessResponseChannel =
+	"vscode:createSharedProcessChannelConnectionResult";
+
+/**
+ * Serve one MessagePort end as a VS Code binary-IPC channel server: decode each
+ * frame (`ParseIPCMessage`), route `<channel>:<method>` to `MountainIPCInvoke`
+ * and post back a PromiseSuccess (201) or PromiseError (202) frame.
+ *
+ * The Electron workbench reaches the shared process through a MessagePort
+ * (`SharedProcessService.getChannel('extensions')`); in Tauri there is no
+ * shared process, so the polyfill answers the port itself and forwards the
+ * channel methods to Mountain's handlers.
+ */
+function ServeSharedProcessPort(Port: MessagePort): void {
+
+	Port.onmessage = (Event: MessageEvent) => {
+		try {
+			const Data = Event.data;
+
+			if (!(Data instanceof ArrayBuffer)) return;
+
+			const { Header, Body } = ParseIPCMessage(Data);
+
+			const HeaderArr = Header as number[];
+
+			if (!Array.isArray(HeaderArr)) return;
+
+			// RequestType.Promise = 100
+			if (HeaderArr[0] !== 100) return;
+
+			const RequestID = Number(HeaderArr[1] ?? 0);
+
+			const ChannelName = String(HeaderArr[2] ?? "");
+
+			const MethodName = String(HeaderArr[3] ?? "");
+
+			const Respond = (Result: unknown): void => {
+				const Frame = BuildIPCMessage(
+					[201, RequestID],
+
+					ShapeBinaryResult(MethodName, Result),
+				);
+
+				Port.postMessage(Frame.buffer);
+			};
+
+			const Fail = (RawCause: unknown): void => {
+				const Cause =
+					RawCause instanceof Error ? RawCause : String(RawCause);
+
+				const Frame = BuildIPCMessage(
+					[202, RequestID],
+
+					{
+						message: Cause instanceof Error ? Cause.message : Cause,
+
+						name: Cause instanceof Error ? Cause.name : "Error",
+					},
+				);
+
+				Port.postMessage(Frame.buffer);
+			};
+
+			const TauriCommand = MapChannelMethodToTauri(
+				ChannelName,
+
+				MethodName,
+			);
+
+			// No route: answer null so the channel client resolves instead of
+			// hanging (stubs carry no shared-process methods).
+			if (TauriCommand === null) {
+				Respond(null);
+
+				return;
+			}
+
+			const TauriParameters = CoerceTauriParameters(
+				ChannelName,
+
+				MethodName,
+
+				Body,
+			);
+
+			InvokeMountainRaw(TauriCommand, TauriParameters)
+				.then(Respond)
+				.catch(Fail);
+		} catch {}
+	};
+
+	Port.start();
+}
+
+// ============================================================================
 // IPC Renderer Implementation
 // ============================================================================
 
@@ -603,7 +705,9 @@ class IPCRendererImpl implements IPCRenderer {
 	 * - `Promise` (100): routable channel → `MountainIPCInvoke`; otherwise the
 	 *   sync stub table. Response is `PromiseSuccess` (201) / `PromiseError`
 	 *   (202).
-	 * - `EventListen` (102): subscribe to the channel event's Tauri wire
+	 * - `EventListen` (102): `localFilesystem.readFileStream` is answered by
+	 *   reading once via `file:readFile` and emitting the data frame + `"end"`
+	 *   (`streamFileRead`); other channel events subscribe to the Tauri wire
 	 *   (`ChannelEventBridge`) and emit `EventFire` (204) per payload.
 	 * - `EventDispose` (103): release the subscription.
 	 * - `PromiseCancel` (101): the client drops its handler; nothing to cancel.
@@ -728,7 +832,29 @@ class IPCRendererImpl implements IPCRenderer {
 
 			// RequestType.EventListen = 102
 			else if (Type === 102) {
-				this.subscribeBinaryEvent(Number(HeaderArr[1] ?? 0), String(HeaderArr[2] ?? ""), String(HeaderArr[3] ?? ""));
+				const RequestID = Number(HeaderArr[1] ?? 0);
+
+				const ChannelName = String(HeaderArr[2] ?? "");
+
+				const EventName = String(HeaderArr[3] ?? "");
+
+				// `DiskFileSystemProviderClient.readFileStream` listens on
+				// `localFilesystem.readFileStream` (a pull stream delivered as
+				// EventFire 204 data frames ending in "end"). There is no
+				// ChannelEventBridge entry for it, so answer it by reading the
+				// file once via `file:readFile` and emitting data + "end";
+				// without this the editor stays in infinite progress (no read
+				// IPC is ever issued).
+				if (
+					ChannelName === LocalFileSystemChannel &&
+					EventName === "readFileStream"
+				) {
+					this.streamFileRead(RequestID, ChannelName, Body);
+
+					return;
+				}
+
+				this.subscribeBinaryEvent(RequestID, ChannelName, EventName);
 			}
 
 			// RequestType.EventDispose = 103
@@ -748,6 +874,49 @@ class IPCRendererImpl implements IPCRenderer {
 			// and ignores the late response; the loopback keeps no in-flight
 			// table to cancel.
 		} catch (Error) {}
+	}
+
+	/**
+	 * Answer a binary-IPC `EventListen` on `localFilesystem.readFileStream`:
+	 * read the file through `file:readFile`, emit one EventFire (204) data
+	 * frame shaped as a VSBuffer, then emit `"end"`; on failure emit an error
+	 * object so the stream errors instead of hanging.
+	 */
+	private streamFileRead(
+		RequestID: number,
+
+		ChannelName: string,
+
+		Body: unknown,
+	): void {
+		const Emit = (Payload: unknown): void => {
+			this.emitMessage(BuildIPCMessage([204, RequestID], Payload));
+		};
+
+		const Command = MapChannelMethodToTauri(ChannelName, "readFile");
+
+		if (Command === null) {
+			Emit({ message: "readFileStream has no route", name: "Error" });
+
+			return;
+		}
+
+		const Parameters = CoerceTauriParameters(ChannelName, "readFile", Body);
+
+		InvokeMountainRaw(Command, Parameters)
+			.then((Result) => {
+				Emit(ShapeBinaryResult("readFile", Result));
+
+				Emit("end");
+			})
+			.catch((RawCause) => {
+				const Cause = MarkFileSystemError(RawCause);
+
+				const Message =
+					Cause instanceof Error ? Cause.message : String(Cause);
+
+				Emit({ message: Message, name: "Error" });
+			});
 	}
 
 	/**
@@ -872,6 +1041,25 @@ class IPCRendererImpl implements IPCRenderer {
 		// Handle VS Code binary IPC protocol
 		// No generated owner yet: `vscode:*` control channels are Electron /
 		// VS Code binary-IPC protocol names, absent from Wind's Channel registry.
+		// Shared-process MessagePort handshake (acquirePort): `acquire` ran
+		// first (wrapped in `installIPCRendererShim`) and already posted the
+		// port for this nonce; if not, create and serve it here.
+		if (channel === "vscode:createSharedProcessChannelConnection") {
+			const Nonce = String(args[0] ?? "");
+
+			if (!ServedSharedProcessNonces.has(Nonce)) {
+				ServedSharedProcessNonces.add(Nonce);
+
+				const { port1, port2 } = new MessageChannel();
+
+				ServeSharedProcessPort(port1);
+
+				window.postMessage(Nonce, "*", [port2]);
+			}
+
+			return;
+		}
+
 		if (channel === "vscode:hello") {
 			// The ChannelClient waits for Initialize (type 200) response.
 			// Send it asynchronously so the listener is registered first.
@@ -1140,6 +1328,44 @@ export function installIPCRendererShim(): void {
 	// Also make available globally for easier access
 	(window as unknown as { __IPC_RENDERER__?: IPCRenderer }).__IPC_RENDERER__ =
 		ipcRenderer;
+
+	// Serve the shared-process MessagePort handshake in the preload's
+	// `ipcMessagePort.acquire`: Wind's acquire posts a port for every response
+	// channel but only serves the extension-host one, leaving the shared
+	// process port dead (built-in extensions never load). For the shared
+	// process response channel, serve the port end ourselves and post the
+	// other end with the nonce.
+	const VscodeGlobal = (
+		window as unknown as {
+			vscode?: {
+				ipcMessagePort?: {
+					acquire?: (ResponseChannel: string, Nonce: string) => void;
+				};
+			};
+		}
+	).vscode;
+
+	const MessagePortApi = VscodeGlobal?.ipcMessagePort;
+
+	if (MessagePortApi && typeof MessagePortApi.acquire === "function") {
+		const OriginalAcquire = MessagePortApi.acquire.bind(MessagePortApi);
+
+		MessagePortApi.acquire = (ResponseChannel: string, Nonce: string) => {
+			if (ResponseChannel === SharedProcessResponseChannel) {
+				ServedSharedProcessNonces.add(Nonce);
+
+				const { port1, port2 } = new MessageChannel();
+
+				ServeSharedProcessPort(port1);
+
+				window.postMessage(Nonce, "*", [port2]);
+
+				return;
+			}
+
+			return OriginalAcquire(ResponseChannel, Nonce);
+		};
+	}
 }
 
 // ============================================================================
