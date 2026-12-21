@@ -1,22 +1,54 @@
-/Target/*
+# =============================================================================
+# Git Ignore Configuration for Rest
+# =============================================================================
 
+# Build output
+/Target/
+Cargo.lock
+.turbo/
+
+# Rust formatter backup files
+*.rs.bk
+
+# Backup files
+*.backup
+
+# Documentation build output (Documentation/Rust cargo target directory)
 Documentation/Rust/debug
 Documentation/Rust/release
 Documentation/Rust/.rustc_info.json
 Documentation/Rust/.rustdoc_fingerprint.json
 Documentation/Rust/CACHEDIR.TAG
 
-/build/
-/out/
-*.js
-*.d.ts
+# Node.js / TypeScript
+node_modules/
+tsconfig.tsbuildinfo
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE
 .vscode/
 .idea/
 *.iml
+*.swp
+*.swo
+*~
 
-/bin/Rest
-/bin/Rest.js
+# OS
+.DS_Store
+Thumbs.db
 
 # 107 MB generated schema dump: exceeds GitHub's 100 MB blob limit and the
 # account's LFS budget. Regenerate locally with the fact scan.
 /Generated/Facts/schemas.json
+
+# Built binaries and launcher
+/bin/Rest
+/bin/Rest.js
