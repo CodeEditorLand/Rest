@@ -88,7 +88,7 @@
 		"@xterm/addon-search": "0.17.0-beta.334",
 		"@xterm/addon-serialize": "0.15.0-beta.334",
 		"@xterm/addon-unicode11": "0.10.0-beta.334",
-		"@xterm/addon-webgl": "0.20.0-beta.330",
+		"@xterm/addon-webgl": "0.20.0-beta.333",
 		"@xterm/headless": "6.1.0-beta.338",
 		"byline": "5.0.0",
 		"chrome-remote-interface": "0.34.0",
