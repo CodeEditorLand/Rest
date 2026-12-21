@@ -50,16 +50,6 @@
     "Derivation": "oxc:registerChannel"
   },
   {
-    "ID": "agentHostManagement",
-    "Target": "ProxyChannel.fromService({ configureMissionControl: async () => ({ error: getConnectionDiagnosticError(failure.error) }), }, disposables.add(new DisposableStore",
-    "Service": "",
-    "Module": "vs/platform/agentHost/test/electron-browser/localAgentHostService.test.ts",
-    "Line": 365,
-    "SourceSha256": "7a151acf4167758fb00def99ea4572ce8f62d0b64f138a122eca26072701b03d",
-    "Side": "unknown",
-    "Derivation": "oxc:registerChannel"
-  },
-  {
     "ID": "agentHostProtocol",
     "Target": "localDataPlaneDisposables.add(new MessagePortProtocolServer<string>())",
     "Service": "",
@@ -80,26 +70,6 @@
     "Derivation": "oxc:registerChannel"
   },
   {
-    "ID": "browserView",
-    "Target": "ProxyChannel.fromService(source, store.add(new DisposableStore()))",
-    "Service": "",
-    "Module": "vs/platform/browserView/test/common/browserViewIpc.test.ts",
-    "Line": 68,
-    "SourceSha256": "0570d6e2b8eec6e77d0c19837ce27adea3d9692a9f6608a85b641e583993cee4",
-    "Side": "both",
-    "Derivation": "oxc:registerChannel"
-  },
-  {
-    "ID": "channel",
-    "Target": "getDelayedChannel<IChannel>(Promise.reject(error))",
-    "Service": "IChannel",
-    "Module": "vs/base/parts/ipc/test/common/ipc.test.ts",
-    "Line": 697,
-    "SourceSha256": "dca5b23868a87edcd6640e29ded3d22d34e4261b7de0a7658d969d25ed850b8d",
-    "Side": "both",
-    "Derivation": "oxc:registerChannel"
-  },
-  {
     "ID": "checksum",
     "Target": "ProxyChannel.fromService(accessor.get(IChecksumService), this._store)",
     "Service": "IChecksumService",
@@ -107,26 +77,6 @@
     "Line": 490,
     "SourceSha256": "92f0a552b09c37ba1461d0be3913aa3f1350cec1d1345ec8f98a763bd77f0b14",
     "Side": "unknown",
-    "Derivation": "oxc:registerChannel"
-  },
-  {
-    "ID": "client1",
-    "Target": "{ call(_: unknown, command: string, arg: any, cancellationToken: CancellationToken): Promise<any> { switch (command) { case 'testMethodClient1': return Promise.",
-    "Service": "",
-    "Module": "vs/base/parts/ipc/test/browser/ipc.mp.test.ts",
-    "Line": 20,
-    "SourceSha256": "3394ea40564e6a403c7e6ab46e6d3e8124e0fcb245c746ccf963c02fed0385a3",
-    "Side": "browser",
-    "Derivation": "oxc:registerChannel"
-  },
-  {
-    "ID": "client2",
-    "Target": "{ call(_: unknown, command: string, arg: any, cancellationToken: CancellationToken): Promise<any> { switch (command) { case 'testMethodClient2': return Promise.",
-    "Service": "",
-    "Module": "vs/base/parts/ipc/test/browser/ipc.mp.test.ts",
-    "Line": 35,
-    "SourceSha256": "3394ea40564e6a403c7e6ab46e6d3e8124e0fcb245c746ccf963c02fed0385a3",
-    "Side": "browser",
     "Derivation": "oxc:registerChannel"
   },
   {
@@ -400,16 +350,6 @@
     "Derivation": "oxc:registerChannel"
   },
   {
-    "ID": "nativeHost",
-    "Target": "ProxyChannel.fromService({ onDidChangeGPUCompositing: compositing.onDidChange, isGPUCompositingEnabled: async () => compositing.enabled, }, store, { unbufferedE",
-    "Service": "",
-    "Module": "vs/platform/gpu/test/electron-main/fixtures/gpuProcessIntegrationMain.ts",
-    "Line": 84,
-    "SourceSha256": "fd6055e2ace429204cb8518ca3cac471543a116867b302b31ead5be2a9d454c4",
-    "Side": "unknown",
-    "Derivation": "oxc:registerChannel"
-  },
-  {
     "ID": "nativeManagedSettings",
     "Target": "disposables.add(new NativeManagedSettingsChannel(accessor.get(INativeManagedSettingsService)))",
     "Service": "INativeManagedSettingsService",
@@ -477,16 +417,6 @@
     "Line": 93,
     "SourceSha256": "904216aadba7ffff970afd16059ea17a7e15138d260911e44c57855ec6144a9c",
     "Side": "node",
-    "Derivation": "oxc:registerChannel"
-  },
-  {
-    "ID": "ptyHostWindow",
-    "Target": "ProxyChannel.fromService(hostService, store.add(new DisposableStore()))",
-    "Service": "",
-    "Module": "vs/workbench/contrib/terminal/test/electron-browser/localPty.test.ts",
-    "Line": 63,
-    "SourceSha256": "aeff2bcb5562b7ea9aeba5b8bd6f28d44ffac085733b30a5953ee79f56d33033",
-    "Side": "unknown",
     "Derivation": "oxc:registerChannel"
   },
   {
@@ -560,26 +490,6 @@
     "Derivation": "oxc:registerChannel"
   },
   {
-    "ID": "storage",
-    "Target": "disposables.add(new StorageDatabaseChannel(new NullLogService(), storageMainService))",
-    "Service": "",
-    "Module": "vs/platform/storage/test/electron-main/storageMainService.test.ts",
-    "Line": 636,
-    "SourceSha256": "48a196ddc05f1f63804e14fcc27cb8ab57d65024056fe639bf778e05e1859afb",
-    "Side": "unknown",
-    "Derivation": "oxc:registerChannel"
-  },
-  {
-    "ID": "subscriptions",
-    "Target": "{ call: () => Promise.reject(new Error('not implemented')), listen: (_ctx, _event, arg: { recursive: boolean }) => { subscriptionArguments.push(arg); return Eve",
-    "Service": "",
-    "Module": "vs/base/parts/ipc/test/common/ipc.test.ts",
-    "Line": 307,
-    "SourceSha256": "dca5b23868a87edcd6640e29ded3d22d34e4261b7de0a7658d969d25ed850b8d",
-    "Side": "both",
-    "Derivation": "oxc:registerChannel"
-  },
-  {
     "ID": "telemetry",
     "Target": "new ServerTelemetryChannel(accessor.get(IServerTelemetryService), oneDsAppender)",
     "Service": "IServerTelemetryService",
@@ -607,26 +517,6 @@
     "Line": 15,
     "SourceSha256": "4c962343110cff4f912efb88535ee7f61cc2e8e1d2f7adeffdc6dfe8f77d057c",
     "Side": "node",
-    "Derivation": "oxc:registerChannel"
-  },
-  {
-    "ID": "test",
-    "Target": "new TestChannel(service)",
-    "Service": "",
-    "Module": "vs/base/parts/ipc/test/node/testApp.ts",
-    "Line": 35,
-    "SourceSha256": "7c3d7cb4f00c498fcab2a8763f20e782b2a516806852064e4ad0268896defe38",
-    "Side": "node",
-    "Derivation": "oxc:registerChannel"
-  },
-  {
-    "ID": "testchannel",
-    "Target": "new TestChannel(service)",
-    "Service": "",
-    "Module": "vs/base/parts/ipc/test/common/ipc.test.ts",
-    "Line": 333,
-    "SourceSha256": "dca5b23868a87edcd6640e29ded3d22d34e4261b7de0a7658d969d25ed850b8d",
-    "Side": "both",
     "Derivation": "oxc:registerChannel"
   },
   {

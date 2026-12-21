@@ -63,25 +63,11 @@
     "Line": 684
   },
   {
-    "Command": "addFileTabAction",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/sessions/contrib/editor/test/browser/editorHeader.fixture.ts",
-    "Line": 82
-  },
-  {
     "Command": "command",
     "Group": "",
     "When": "command.precondition",
     "Module": "vs/platform/actions/common/actions.ts",
     "Line": 854
-  },
-  {
-    "Command": "command",
-    "Group": "",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 612
   },
   {
     "Command": "command",
@@ -161,20 +147,6 @@
     "Line": 630
   },
   {
-    "Command": "descriptor",
-    "Group": "navigation",
-    "When": "descriptor.menu[0].when",
-    "Module": "vs/workbench/contrib/chat/test/browser/widget/input/modePickerActionItem.test.ts",
-    "Line": 96
-  },
-  {
-    "Command": "hideEditorAction",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/sessions/contrib/editor/test/browser/editorHeader.fixture.ts",
-    "Line": 77
-  },
-  {
     "Command": "hidePanelCommand",
     "Group": "SessionActivityBarGroup.Panel",
     "When": "ContextKeyExpr.and(sessionActivityBarPanelWhen, PanelVisibleContext)",
@@ -196,25 +168,11 @@
     "Line": 161
   },
   {
-    "Command": "newTabButtonAction",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/workbench/test/browser/componentFixtures/editor/tabs.fixture.ts",
-    "Line": 820
-  },
-  {
     "Command": "openToSideCommand",
     "Group": "navigation",
     "When": "isFileOrUntitledResourceContextKey",
     "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
     "Line": 316
-  },
-  {
-    "Command": "primaryAction",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/sessions/contrib/editor/test/browser/editorHeader.fixture.ts",
-    "Line": 60
   },
   {
     "Command": "reportIssue",
@@ -259,27 +217,6 @@
     "Line": 177
   },
   {
-    "Command": "secondaryAction",
-    "Group": "1_diff",
-    "When": "",
-    "Module": "vs/sessions/contrib/editor/test/browser/editorHeader.fixture.ts",
-    "Line": 64
-  },
-  {
-    "Command": "secondaryAction",
-    "Group": "secondary",
-    "When": "",
-    "Module": "vs/sessions/contrib/editor/test/browser/editorHeader.fixture.ts",
-    "Line": 87
-  },
-  {
-    "Command": "secondaryOverflowAction",
-    "Group": "secondary/2_viewMode",
-    "When": "",
-    "Module": "vs/sessions/contrib/editor/test/browser/editorHeader.fixture.ts",
-    "Line": 68
-  },
-  {
     "Command": "selectForCompareCommand",
     "Group": "3_compare",
     "When": "ContextKeyExpr.and(ResourceContextKey.HasResource, isFileOrUntitledResourceContextKey, WorkbenchListDoubleSelection.toNegated())",
@@ -299,13 +236,6 @@
     "When": "ContextKeyExpr.and(titleBarPanelWhen, PanelVisibleContext.toNegated())",
     "Module": "vs/sessions/browser/layoutActions.ts",
     "Line": 462
-  },
-  {
-    "Command": "toggleDetailsAction",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/sessions/contrib/editor/test/browser/editorHeader.fixture.ts",
-    "Line": 72
   },
   {
     "Command": "toggleSessionActivityBarCommand",
@@ -343,13 +273,6 @@
     "Line": 283
   },
   {
-    "Command": "{\n\t\t\t\t\tid: `hidden${i}`,\n\t\t\t\t\tget title() {\n\t\t\t\t\t\thiddenTitleReads++;\n\t\t\t\t\t\treturn `Hidden ${i}`;\n\t\t\t\t\t},\n\t\t\t\t}",
-    "Group": "",
-    "When": "when",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 87
-  },
-  {
     "Command": "{\n\t\t\t\tid,\n\t\t\t\ttitle,\n\t\t\t\ticon: { dark: iconUri }\n\t\t\t}",
     "Group": "9_debug",
     "When": "ContextKeyExpr.and(CONTEXT_DEBUGGERS_AVAILABLE, when)",
@@ -383,13 +306,6 @@
     "When": "internalGenerateCodeContext",
     "Module": "vs/workbench/contrib/chat/browser/chatSetup/chatSetupContributions.ts",
     "Line": 657
-  },
-  {
-    "Command": "{\n\t\t\t\tid: 'command', title: 'Command',\n\t\t\t\tprecondition: ContextKeyExpr.has('enabled'),\n\t\t\t\ttoggled: { condition: ContextKeyExpr.has('toggled'), title: 'Toggled' },\n\t\t\t}",
-    "Group": "",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 451
   },
   {
     "Command": "{\n\t\t\t\tid: 'workbench.action.toggleMenuBar',\n\t\t\t\ttitle: localize('miMenuBarNoMnemonic', \"Menu Bar\"),\n\t\t\t\ttoggled: CustomMenuBarVisibleContext\n\t\t\t}",
@@ -1379,13 +1295,6 @@
     "Line": 917
   },
   {
-    "Command": "{\r\n\t\t\t\tid: 'test.extensionContributedAction',\r\n\t\t\t\ttitle: 'Extension Action',\r\n\t\t\t}",
-    "Group": "",
-    "When": "",
-    "Module": "vs/workbench/contrib/chat/test/browser/aiCustomization/aiCustomizationManagement.contribution.test.ts",
-    "Line": 371
-  },
-  {
     "Command": "{\r\n\t\t\t\tid: 'workbench.extensions.installMissingDependencies',\r\n\t\t\t\tcategory: localize('extensions', \"Extensions\"),\r\n\t\t\t\ttitle: localize('auto install missing deps', \"Install Missing Dependencies\")\r\n\t\t\t}",
     "Group": "",
     "When": "",
@@ -1643,20 +1552,6 @@
     "When": "",
     "Module": "vs/workbench/browser/parts/editor/diffEditorCommands.ts",
     "Line": 69
-  },
-  {
-    "Command": "{\r\n\t\t\tid: NEW_UNTITLED_FILE_COMMAND_ID,\r\n\t\t\ttitle: 'New File',\r\n\t\t\ticon: Codicon.newFile,\r\n\t\t}",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/sessions/contrib/editor/test/browser/editor.contribution.test.ts",
-    "Line": 113
-  },
-  {
-    "Command": "{\r\n\t\t\tid: NEW_UNTITLED_FILE_COMMAND_ID,\r\n\t\t\ttitle: 'New File',\r\n\t\t\ticon: Codicon.newFile,\r\n\t\t}",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/sessions/contrib/editor/test/electron-browser/emptyStates.fixture.ts",
-    "Line": 111
   },
   {
     "Command": "{\r\n\t\t\tid: PasteAction.id,\r\n\t\t\ttitle: nls.localize('paste', \"Paste\"),\r\n\t\t}",
@@ -2730,13 +2625,6 @@
     "Line": 211
   },
   {
-    "Command": "{ id, title, icon }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/workbench/test/browser/parts/auxiliaryBarTestUtils.ts",
-    "Line": 55
-  },
-  {
     "Command": "{ id, title, icon, precondition }",
     "Group": "inline",
     "When": "when",
@@ -2758,20 +2646,6 @@
     "Line": 137
   },
   {
-    "Command": "{ id, title: id }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 581
-  },
-  {
-    "Command": "{ id, title: id }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/workbench/contrib/chat/test/browser/widget/input/modePickerActionItem.test.ts",
-    "Line": 98
-  },
-  {
     "Command": "{ id, title: this.nativeContextMenu ? layout.name : unmnemonicLabel(layout.name), toggled: ActiveNamedLayoutContext.isEqualTo(layout.id) }",
     "Group": "NamedLayoutsMenuGroup.Layouts",
     "When": "",
@@ -2786,235 +2660,11 @@
     "Line": 100
   },
   {
-    "Command": "{ id: 'a', title: 'A' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 99
-  },
-  {
-    "Command": "{ id: 'a', title: 'Explicit' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 788
-  },
-  {
-    "Command": "{ id: 'a', title: 'aaa' }",
-    "Group": "Hello",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 688
-  },
-  {
-    "Command": "{ id: 'a', title: 'aaa' }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 756
-  },
-  {
-    "Command": "{ id: 'b', title: 'B' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 174
-  },
-  {
-    "Command": "{ id: 'b', title: 'fff' }",
-    "Group": "Hello",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 693
-  },
-  {
-    "Command": "{ id: 'b', title: 'fff' }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 762
-  },
-  {
-    "Command": "{ id: 'c', title: 'zzz' }",
-    "Group": "Hello",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 698
-  },
-  {
-    "Command": "{ id: 'c', title: 'zzz' }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 768
-  },
-  {
-    "Command": "{ id: 'child', title: 'Child' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 233
-  },
-  {
-    "Command": "{ id: 'command', title: 'Command' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 58
-  },
-  {
-    "Command": "{ id: 'command', title: 'Long title', shortTitle: 'Short' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 482
-  },
-  {
-    "Command": "{ id: 'create', title: 'Create a Canvas' }",
-    "Group": "3_discover",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 305
-  },
-  {
-    "Command": "{ id: 'd', title: 'yyy' }",
-    "Group": "Hello",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 734
-  },
-  {
-    "Command": "{ id: 'defaultHidden', title: 'Default Hidden' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 566
-  },
-  {
     "Command": "{ id: 'editor.action.openLink', title: localize2('openLink', \"Open Link\") }",
     "Group": "",
     "When": "ChatContextKeys.enabled",
     "Module": "vs/workbench/contrib/chat/browser/widget/input/editor/chatInputSessionLinkProvider.ts",
     "Line": 209
-  },
-  {
-    "Command": "{ id: 'file', title: 'File' }",
-    "Group": "",
-    "When": "ContextKeyExpr.equals('viewItem', 'file')",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 121
-  },
-  {
-    "Command": "{ id: 'five', title: 'FOO' }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 669
-  },
-  {
-    "Command": "{ id: 'fixed', title: 'A' }",
-    "Group": "1_first",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 398
-  },
-  {
-    "Command": "{ id: 'fixed', title: 'B' }",
-    "Group": "primary",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 333
-  },
-  {
-    "Command": "{ id: 'folder', title: 'Folder' }",
-    "Group": "",
-    "When": "ContextKeyExpr.equals('viewItem', 'folder')",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 125
-  },
-  {
-    "Command": "{ id: 'four', title: 'FOO' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 664
-  },
-  {
-    "Command": "{ id: 'hiddenByDefault', title: 'Hidden By Default' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 626
-  },
-  {
-    "Command": "{ id: 'inlineChat.accept', title: 'Accept' }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/workbench/test/browser/componentFixtures/editor/inlineChatZoneWidget.fixture.ts",
-    "Line": 151
-  },
-  {
-    "Command": "{ id: 'inlineChat.discard', title: 'Discard' }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/workbench/test/browser/componentFixtures/editor/inlineChatZoneWidget.fixture.ts",
-    "Line": 155
-  },
-  {
-    "Command": "{ id: 'last', title: 'C' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 399
-  },
-  {
-    "Command": "{ id: 'managementModalFixture.browse', title: 'Browse Marketplace' }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/workbench/test/browser/componentFixtures/managementModal.fixture.ts",
-    "Line": 70
-  },
-  {
-    "Command": "{ id: 'managementModalFixture.createSkill', title: 'Create Skill' }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/workbench/test/browser/componentFixtures/managementModal.fixture.ts",
-    "Line": 71
-  },
-  {
-    "Command": "{ id: 'nested', title: 'Nested' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 204
-  },
-  {
-    "Command": "{ id: 'one', title: 'FOO' }",
-    "Group": "0_hello",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 649
-  },
-  {
-    "Command": "{ id: 'registryLeakCheck.test.command', title: 'Command' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/registryLeakCheck.test.ts",
-    "Line": 86
-  },
-  {
-    "Command": "{ id: 'sessions.test.apply', title: 'Apply' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/sessions/contrib/sessions/test/browser/sessionsViewMenu.test.ts",
-    "Line": 1237
-  },
-  {
-    "Command": "{ id: 'sessions.test.open', title: 'Open' }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/sessions/contrib/sessions/test/browser/sessionsViewMenu.test.ts",
-    "Line": 1231
   },
   {
     "Command": "{ id: 'sessionsViewPane.find', title: localize2('find', \"Find Session\"), icon: Codicon.search }",
@@ -3024,242 +2674,11 @@
     "Line": 1150
   },
   {
-    "Command": "{ id: 'test.anotherNotebookSource', title: 'Another Kernel' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/workbench/contrib/notebook/test/browser/notebookKernelSource.test.ts",
-    "Line": 111
-  },
-  {
-    "Command": "{ id: 'test.automation.agent', title: 'Agent' }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/sessions/contrib/automations/test/browser/automationDialog.test.ts",
-    "Line": 3749
-  },
-  {
-    "Command": "{ id: 'test.automation.executionMode', title: 'Interactive' }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/sessions/contrib/automations/test/browser/automationDialog.test.ts",
-    "Line": 3753
-  },
-  {
-    "Command": "{ id: 'test.browser', title: 'Browser' }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/workbench/test/browser/parts/sessions/emptyEditorGroupAddTab.test.ts",
-    "Line": 41
-  },
-  {
-    "Command": "{ id: 'test.close', title: 'Hide Secondary Side Bar', icon: Codicon.close }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/workbench/test/browser/parts/auxiliaryBarPart.test.ts",
-    "Line": 105
-  },
-  {
-    "Command": "{ id: 'test.core.editorTitleAction', title: 'Core Action' }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/sessions/test/browser/editorTitleMenuBridge.test.ts",
-    "Line": 43
-  },
-  {
-    "Command": "{ id: 'test.editorHeader.action', title: 'Header Action' }",
-    "Group": "navigation",
-    "When": "ContextKeyExpr.has('test.editorHeader.hasActions')",
-    "Module": "vs/workbench/test/browser/parts/editor/editorHeaderControl.test.ts",
-    "Line": 50
-  },
-  {
-    "Command": "{ id: 'test.ext.disabledLayout', title: 'Extension Action', source: { id: 'pub.ext', title: 'My Extension' } }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/sessions/test/browser/editorTitleMenuBridge.test.ts",
-    "Line": 106
-  },
-  {
-    "Command": "{ id: 'test.ext.dynamic', title: 'Dynamic Extension Action', source: { id: 'pub.ext', title: 'My Extension' } }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/sessions/test/browser/editorTitleMenuBridge.test.ts",
-    "Line": 69
-  },
-  {
-    "Command": "{ id: 'test.ext.editorTitleAction', title: 'Extension Action', source: { id: 'pub.ext', title: 'My Extension' } }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/sessions/test/browser/editorTitleMenuBridge.test.ts",
-    "Line": 47
-  },
-  {
-    "Command": "{ id: 'test.globalCustomization', title: 'Customizations', icon: Codicon.extensions }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/sessions/contrib/sessions/test/browser/sessionsViewPane.test.ts",
-    "Line": 87
-  },
-  {
-    "Command": "{ id: 'test.keepHunk', title: 'Keep' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/workbench/contrib/chat/test/browser/chatEditing/chatEditingCodeEditorIntegration.test.ts",
-    "Line": 67
-  },
-  {
-    "Command": "{ id: 'test.layout.debug', title: 'Debug' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/workbench/test/browser/parts/titlebar/titlebarPart.test.ts",
-    "Line": 620
-  },
-  {
-    "Command": "{ id: 'test.layout.default', title: 'Default' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/workbench/test/browser/parts/titlebar/titlebarPart.test.ts",
-    "Line": 619
-  },
-  {
-    "Command": "{ id: 'test.layout.review', title: 'Review' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/workbench/test/browser/parts/titlebar/titlebarPart.test.ts",
-    "Line": 643
-  },
-  {
-    "Command": "{ id: 'test.localViewOption', title: 'Local View Option' }",
-    "Group": "2_organize",
-    "When": "",
-    "Module": "vs/sessions/contrib/automations/test/browser/automationsTable.test.ts",
-    "Line": 846
-  },
-  {
-    "Command": "{ id: 'test.manage', title: 'Manage' }",
-    "Group": "2_manage",
-    "When": "",
-    "Module": "vs/sessions/contrib/sessions/test/browser/sessionsViewMenu.test.ts",
-    "Line": 1729
-  },
-  {
-    "Command": "{ id: 'test.modalAction', title: 'Modal Action' }",
-    "Group": "3_copy",
-    "When": "",
-    "Module": "vs/sessions/contrib/automations/test/browser/automationsTable.test.ts",
-    "Line": 766
-  },
-  {
-    "Command": "{ id: 'test.modalButton', title: 'Modal Button' }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/sessions/contrib/automations/test/browser/automationsTable.test.ts",
-    "Line": 769
-  },
-  {
-    "Command": "{ id: 'test.notebookSource', title: 'Test Kernel', precondition: ContextKeyExpr.equals('testNotebookKernelEnabled', true) }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/workbench/contrib/notebook/test/browser/notebookKernelSource.test.ts",
-    "Line": 46
-  },
-  {
-    "Command": "{ id: 'test.other', title: 'Other' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/workbench/contrib/chat/test/browser/widget/input/chatInputPart.test.ts",
-    "Line": 122
-  },
-  {
-    "Command": "{ id: 'test.rebuildNotificationsMenu', title: 'Rebuild', icon: Codicon.add }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/sessions/test/browser/sessionActivityBar.test.ts",
-    "Line": 870
-  },
-  {
-    "Command": "{ id: 'test.removeCanvasFromSidebar', title: 'Remove from Sidebar', icon: Codicon.unpin }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/sessions/contrib/sessions/test/browser/sessionsList.test.ts",
-    "Line": 3646
-  },
-  {
-    "Command": "{ id: 'test.search', title: 'Search' }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/workbench/test/browser/parts/sessions/emptyEditorGroupAddTab.test.ts",
-    "Line": 42
-  },
-  {
-    "Command": "{ id: 'test.sendLater', title: 'Send Later...', icon: Codicon.clock, precondition: ChatContextKeys.inputHasText }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/workbench/contrib/chat/test/browser/widget/input/chatInputPart.test.ts",
-    "Line": 120
-  },
-  {
-    "Command": "{ id: 'three', title: 'FOO' }",
-    "Group": "Hello",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 659
-  },
-  {
-    "Command": "{ id: 'two', title: 'FOO' }",
-    "Group": "hello",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 654
-  },
-  {
-    "Command": "{ id: 'userHidden', title: 'User Hidden' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 570
-  },
-  {
-    "Command": "{ id: 'visibleByDefault', title: 'Visible By Default' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 630
-  },
-  {
-    "Command": "{ id: 'workbench.action.chat.attachContext', title: '+', icon: Codicon.add }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/workbench/test/browser/componentFixtures/editor/inlineChatZoneWidget.fixture.ts",
-    "Line": 159
-  },
-  {
-    "Command": "{ id: 'workbench.action.chat.attachSelection', title: 'Add Selection to Chat', icon: Codicon.attach }",
-    "Group": "0_chat",
-    "When": "ChatContextKeys.enabled",
-    "Module": "vs/workbench/test/browser/componentFixtures/editor/inlineChatAffordance.fixture.ts",
-    "Line": 41
-  },
-  {
     "Command": "{ id: 'workbench.action.chat.openInSidebar', title, icon }",
     "Group": "menuId === MenuId.CompactWindowEditorTitle ? 'navigation' : undefined",
     "When": "ContextKeyExpr.and(\r\n\t\t\t\tActiveEditorContext.isEqualTo(ChatEditorInput.EditorID),\r\n\t\t\t\tlocationContextKey\r\n\t\t\t)",
     "Module": "vs/workbench/contrib/chat/browser/actions/chatMoveActions.ts",
     "Line": 95
-  },
-  {
-    "Command": "{ id: 'workbench.action.chat.openModelPicker', title: 'GPT-4.1' }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/workbench/test/browser/componentFixtures/editor/inlineChatZoneWidget.fixture.ts",
-    "Line": 163
-  },
-  {
-    "Command": "{ id: 'workbench.action.chat.submit', title: 'Send', icon: Codicon.newLine }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/workbench/test/browser/componentFixtures/editor/inlineChatZoneWidget.fixture.ts",
-    "Line": 167
   },
   {
     "Command": "{ id: 'workbench.action.localHistory.restoreViaPicker', title: localize2('localHistory.restoreViaPickerMenu', 'Local History: Find Entry to Restore...') }",
@@ -3274,13 +2693,6 @@
     "When": "",
     "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
     "Line": 695
-  },
-  {
-    "Command": "{ id: 'z', title: 'Z' }",
-    "Group": "",
-    "When": "",
-    "Module": "vs/platform/actions/test/common/menuService.test.ts",
-    "Line": 98
   },
   {
     "Command": "{ id: ACCEPT_PRIMARY_ACTION_NOTIFICATION, title: localize2('acceptNotificationPrimaryAction', 'Accept Notification Primary Action'), category }",
@@ -3710,13 +3122,6 @@
     "Line": 445
   },
   {
-    "Command": "{ id: NEW_CANVAS_SESSION_COMMAND_ID, title: 'Open Canvas', icon: Codicon.add }",
-    "Group": "navigation",
-    "When": "SessionSectionTypeContext.isEqualTo('canvases')",
-    "Module": "vs/sessions/contrib/sessions/test/browser/sessionsList.test.ts",
-    "Line": 3317
-  },
-  {
     "Command": "{ id: NEW_EMPTY_EDITOR_WINDOW_COMMAND_ID, title: localize('newWindow', \"New Window\") }",
     "Group": "3_window",
     "When": "",
@@ -4074,20 +3479,6 @@
     "Line": 410
   },
   {
-    "Command": "{ id: `test.${label}`, title: label }",
-    "Group": "navigation",
-    "When": "",
-    "Module": "vs/workbench/test/browser/managementModal/managementModal.test.ts",
-    "Line": 122
-  },
-  {
-    "Command": "{ id: actionId, title: 'Test Session Action', icon: Codicon.edit }",
-    "Group": "surface === 'toolbar' ? 'navigation' : '1_state'",
-    "When": "",
-    "Module": "vs/sessions/contrib/sessions/test/browser/sessionsListContextMenu.test.ts",
-    "Line": 306
-  },
-  {
     "Command": "{ id: command, title: localize2('newWindow', \"New Window\"), precondition }",
     "Group": "navigation",
     "When": "when",
@@ -4116,13 +3507,6 @@
     "Line": 885
   },
   {
-    "Command": "{ id: commandId, title: 'Stop', icon: Codicon.close }",
-    "Group": "",
-    "When": "ContextKeyExpr.equals('portsTableTest.closeable', true)",
-    "Module": "vs/workbench/contrib/remote/test/browser/portsTable.test.ts",
-    "Line": 29
-  },
-  {
     "Command": "{ id: commandId, title: label || posix.sep }",
     "Group": "1_file",
     "When": "",
@@ -4137,24 +3521,10 @@
     "Line": 289
   },
   {
-    "Command": "{ id: entry.id, title: entry.title }",
-    "Group": "entry.group",
-    "When": "",
-    "Module": "vs/sessions/test/browser/sessionActivityBar.test.ts",
-    "Line": 1458
-  },
-  {
     "Command": "{ id: entry.id, title: entry.title, icon: entry.icon }",
     "Group": "navigation",
     "When": "when",
     "Module": "vs/sessions/contrib/chatWindow/browser/chatWindowActions.ts",
     "Line": 341
-  },
-  {
-    "Command": "{ id: hideCanvasSession, title: 'Hide Canvas Session' }",
-    "Group": "",
-    "When": "SessionItemHasPinnedCanvasContext",
-    "Module": "vs/sessions/contrib/sessions/test/browser/sessionsList.test.ts",
-    "Line": 3713
   }
 ]

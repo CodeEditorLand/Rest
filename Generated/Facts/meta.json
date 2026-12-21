@@ -2,15 +2,15 @@
   "matched": [
     [
       "ChannelUse",
-      94
+      76
     ],
     [
       "Channels",
-      93
+      77
     ],
     [
       "Commands",
-      228
+      186
     ],
     [
       "ExtensionPoints",
@@ -22,7 +22,7 @@
     ],
     [
       "Menus",
-      633
+      531
     ],
     [
       "Proxies",
@@ -30,9 +30,9 @@
     ],
     [
       "Services",
-      836
+      809
     ]
   ],
-  "scanned": 11945,
+  "scanned": 7966,
   "skipped": 0
 }
