@@ -153,6 +153,9 @@ pub const Checkpoint_Marker:&str = Store::Vocabulary::Marker::Checkpoint;
 /// The `Enablement` marker; its presence means the programs already ran.
 pub const Enablement_Marker:&str = Store::Vocabulary::Marker::Enablement;
 
+/// The `Configuration` marker; its presence means the program already ran.
+pub const Configuration_Marker:&str = Store::Vocabulary::Marker::Override_Config;
+
 /// The `Drag` marker; its presence means the program already ran.
 pub const Drag_Marker:&str = Store::Vocabulary::Marker::Titlebar_Drag;
 
@@ -197,6 +200,16 @@ const Checkpoint_Workbench:&str = Program!("Checkpoint/Workbench");
 const Enablement_Store:&str = Program!("Enablement/Store");
 
 const Enablement_Remove:&str = Program!("Enablement/Remove");
+
+const Enablement_Get:&str = Program!("Enablement/Get");
+
+const Enablement_GetBoolean:&str = Program!("Enablement/GetBoolean");
+
+const Enablement_GetNumber:&str = Program!("Enablement/GetNumber");
+
+const Enablement_GetObject:&str = Program!("Enablement/GetObject");
+
+const Configuration_Overlay:&str = Program!("Configuration/Overlay");
 
 const Drag_Titlebar:&str = Program!("Drag/Titlebar");
 
@@ -331,7 +344,7 @@ const Checkpoint_Steps:[Step; 6] = [
 pub fn Checkpoint() -> &'static [Step] { &Checkpoint_Steps }
 
 /// The programs and shapes for `platform/storage/common/storage.js`.
-const Enablement_Steps:[Step; 2] = [
+const Enablement_Steps:[Step; 6] = [
 	Step {
 		Find:Find::Method("store"),
 
@@ -346,10 +359,50 @@ const Enablement_Steps:[Step; 2] = [
 
 		Program:Enablement_Remove,
 	},
+	Step {
+		Find:Find::Method("get"),
+
+		Place:Place::Before,
+
+		Program:Enablement_Get,
+	},
+	Step {
+		Find:Find::Method("getBoolean"),
+
+		Place:Place::Before,
+
+		Program:Enablement_GetBoolean,
+	},
+	Step {
+		Find:Find::Method("getNumber"),
+
+		Place:Place::Before,
+
+		Program:Enablement_GetNumber,
+	},
+	Step {
+		Find:Find::Method("getObject"),
+
+		Place:Place::Before,
+
+		Program:Enablement_GetObject,
+	},
 ];
 
 /// The `Enablement` programs and shapes.
 pub fn Enablement() -> &'static [Step] { &Enablement_Steps }
+
+/// The programs and shapes for the two `IConfigurationService` implementations.
+const Configuration_Steps:[Step; 1] = [Step {
+	Find:Find::Method("getValue"),
+
+	Place:Place::Before,
+
+	Program:Configuration_Overlay,
+}];
+
+/// The `Configuration` programs and shapes.
+pub fn Configuration() -> &'static [Step] { &Configuration_Steps }
 
 /// The programs and shapes for the titlebar parts: one module-level program
 /// that stamps the Tauri drag region as the workbench mounts its titlebar.
@@ -400,7 +453,7 @@ impl Effect {
 }
 
 /// The module suffixes a program set owns: suffix, name, marker, steps.
-const Sets:[(&str, &str, &str, fn() -> &'static [Step]); 4] = [
+const Sets:[(&str, &str, &str, fn() -> &'static [Step]); 6] = [
 	(
 		"workbench/electron-browser/desktop.main.js",
 		"checkpoint",
@@ -412,6 +465,18 @@ const Sets:[(&str, &str, &str, fn() -> &'static [Step]); 4] = [
 		"enablement",
 		Enablement_Marker,
 		Enablement,
+	),
+	(
+		"platform/configuration/common/configurationService.js",
+		"configuration",
+		Configuration_Marker,
+		Configuration,
+	),
+	(
+		"workbench/services/configuration/browser/configurationService.js",
+		"configuration",
+		Configuration_Marker,
+		Configuration,
 	),
 	(
 		"workbench/browser/parts/titlebar/titlebarPart.js",

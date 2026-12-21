@@ -80,6 +80,10 @@ pub fn Fn(Root:&Path, Contracts:&[Type::Substitution]) -> Report {
 			Sequential:&[],
 
 			Services:&[],
+
+			Skip:false,
+
+			SkipUI:false,
 		},
 	)
 }
@@ -112,6 +116,12 @@ pub struct Policy<'a> {
 	/// The service tokens this product replaces. Empty means every supplied
 	/// contract; non-empty is the product's decision.
 	pub Services:&'a [&'a str],
+
+	/// The master `Disable` gate: true skips every payload and transform.
+	pub Skip:bool,
+
+	/// The `DisableUIFixes` gate: true skips the UI/rendering payloads.
+	pub SkipUI:bool,
 }
 
 impl<'a> Policy<'a> {
@@ -131,6 +141,10 @@ impl<'a> Policy<'a> {
 			Sequential:&[],
 
 			Services:&[],
+
+			Skip:false,
+
+			SkipUI:false,
 		}
 	}
 }
@@ -256,6 +270,10 @@ pub fn Configured(Root:&Path, Policy:&Policy) -> Report {
 					Sequential,
 
 					Services,
+
+					Skip:Policy.Skip,
+
+					SkipUI:Policy.SkipUI,
 				},
 			);
 

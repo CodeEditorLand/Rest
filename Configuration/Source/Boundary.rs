@@ -48,5 +48,5 @@ pub fn Report(RestRoot:&Path) -> Result<Summary, String> {
 
 /// Hard boundary gate: returns the exact counts when green, refuses otherwise.
 pub fn Check(RestRoot:&Path) -> Result<String, String> {
-	Common::Boundary::Check_Named(RestRoot, "rest")
+	Common::Boundary::Check_Named(RestRoot, "rest", true)
 }

@@ -158,6 +158,10 @@ fn EveryFamilyIsReachedInOnePass() {
 		Sequential:&Rest::Sequential::Witness(),
 
 		Services:&[],
+
+		Skip:false,
+
+		SkipUI:false,
 	};
 
 	let Report = Apply::Configured(&Root, &Policy);
@@ -249,6 +253,10 @@ fn SecondRunWritesNothing() {
 		Sequential:&Rest::Sequential::Witness(),
 
 		Services:&[],
+
+		Skip:false,
+
+		SkipUI:false,
 	};
 
 	Apply::Configured(&Root, &Policy);

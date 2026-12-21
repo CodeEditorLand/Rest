@@ -27,6 +27,14 @@
 
 pub mod Programs;
 
+pub mod Payloads;
+
+pub mod Product;
+
+pub mod Terminal;
+
+pub mod Webview;
+
 pub mod Icon;
 
 pub mod Loader;

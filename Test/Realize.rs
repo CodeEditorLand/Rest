@@ -70,6 +70,10 @@ fn Fn(Module:&str, Text:&str) -> Realize::Outcome {
 			Sequential:&Rest::Sequential::Witness(),
 
 			Services:&[],
+
+			Skip:false,
+
+			SkipUI:false,
 		},
 	)
 }
@@ -266,6 +270,10 @@ fn BundledProductKeepsItsStaticCssImports() {
 			Sequential:&Rest::Sequential::Witness(),
 
 			Services:&[],
+
+			Skip:false,
+
+			SkipUI:false,
 		},
 	);
 
@@ -321,6 +329,10 @@ fn BundledBarrelIsUnchanged() {
 			Sequential:&Rest::Sequential::Witness(),
 
 			Services:&[],
+
+			Skip:false,
+
+			SkipUI:false,
 		},
 	);
 
@@ -354,6 +366,10 @@ fn OnlyTheSelectedServiceIsSubstituted() {
 				Sequential:&Rest::Sequential::Witness(),
 
 				Services:&["telemetryService"],
+
+				Skip:false,
+
+				SkipUI:false,
 			},
 		),
 		Realize::Outcome::NotOwned,
@@ -379,6 +395,10 @@ fn OnlyTheSelectedServiceIsSubstituted() {
 			Sequential:&Rest::Sequential::Witness(),
 
 			Services:&["mainProcessService"],
+
+			Skip:false,
+
+			SkipUI:false,
 		},
 	);
 

@@ -72,6 +72,12 @@ pub struct Context<'a> {
 	/// contract; non-empty is the product's decision, and the module locator
 	/// is then only how Rest finds the service.
 	pub Services:&'a [&'a str],
+
+	/// The master `Disable` gate: true skips every payload and transform.
+	pub Skip:bool,
+
+	/// The `DisableUIFixes` gate: true skips the UI/rendering payloads.
+	pub SkipUI:bool,
 }
 
 /// What one module became.
@@ -205,17 +211,50 @@ fn Replacing(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 				},
 			};
 
-			return Some(match Rewrite::Programs::Apply_Boot(&Loaded) {
-				Rewrite::Programs::Effect::Rewritten(Each) => {
-					Outcome::Realized(Each)
-				},
+			let Booted = match Rewrite::Programs::Apply_Boot(&Loaded) {
+				Rewrite::Programs::Effect::Rewritten(Each) => Some(Each),
 
-				Rewrite::Programs::Effect::Satisfied => Outcome::Unchanged,
+				Rewrite::Programs::Effect::Satisfied => None,
 
 				Rewrite::Programs::Effect::Refused(Reason) => {
-					Outcome::Refused(Reason)
+					return Some(Outcome::Refused(Reason));
 				},
-			});
+			};
+
+			let After_Boot = Booted.as_deref().unwrap_or(&Loaded);
+
+			return Some(
+				match Rewrite::Payloads::Apply(
+					Module,
+					After_Boot,
+					Context.Skip,
+					Context.SkipUI,
+				) {
+					Some(Rewrite::Programs::Effect::Rewritten(Each)) => {
+						Outcome::Realized(Each)
+					},
+
+					Some(Rewrite::Programs::Effect::Satisfied) => {
+						match Booted {
+							Some(Each) => Outcome::Realized(Each),
+
+							None => Outcome::Unchanged,
+						}
+					},
+
+					Some(Rewrite::Programs::Effect::Refused(Reason)) => {
+						Outcome::Refused(Reason)
+					},
+
+					None => {
+						match Booted {
+							Some(Each) => Outcome::Realized(Each),
+
+							None => Outcome::Unchanged,
+						}
+					},
+				},
+			);
 		},
 
 		false => {},
@@ -313,6 +352,73 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 			Rewrite::Programs::Effect::Refused(Reason) => {
 				Refused = Some(Reason);
 			},
+		}
+	}
+
+	if let Some(Effect) = Rewrite::Payloads::Apply(
+		Module,
+		&Current,
+		Context.Skip,
+		Context.SkipUI,
+	) {
+		match Effect {
+			Rewrite::Programs::Effect::Rewritten(Each) => {
+				Current = std::borrow::Cow::Owned(Each);
+
+				Applied = true;
+			},
+
+			Rewrite::Programs::Effect::Satisfied => {
+				Satisfied = true;
+			},
+
+			Rewrite::Programs::Effect::Refused(Reason) => {
+				Refused = Some(Reason);
+			},
+		}
+	}
+
+	if !Context.Skip {
+		if let Some(Effect) = Rewrite::Webview::Apply(Module, &Current) {
+			match Effect {
+				Rewrite::Webview::Effect::Rewritten(Each) => {
+					Current = std::borrow::Cow::Owned(Each);
+
+					Applied = true;
+				},
+
+				Rewrite::Webview::Effect::Satisfied => {
+					Satisfied = true;
+				},
+
+				Rewrite::Webview::Effect::Refused(Reason) => {
+					Refused = Some(Reason);
+				},
+			}
+		}
+
+		if let Some(Next) = Rewrite::Product::Apply(&Current) {
+			Current = std::borrow::Cow::Owned(Next);
+
+			Applied = true;
+		}
+
+		if let Some(Effect) = Rewrite::Terminal::Apply(Module, &Current) {
+			match Effect {
+				Rewrite::Terminal::Effect::Rewritten(Each) => {
+					Current = std::borrow::Cow::Owned(Each);
+
+					Applied = true;
+				},
+
+				Rewrite::Terminal::Effect::Satisfied => {
+					Satisfied = true;
+				},
+
+				Rewrite::Terminal::Effect::Refused(Reason) => {
+					Refused = Some(Reason);
+				},
+			}
 		}
 	}
 

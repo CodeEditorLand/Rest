@@ -83,22 +83,27 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let Disable = Flag!("Disable");
 
+	// The UI/rendering gate: skips only the CSS/compositor/eager payloads; the
+	// wire payloads (polyfills, telemetry off, polling, lifecycle) still run.
+	let DisableUIFixes = Flag!("DisableUIFixes");
+
 	// The one switch for source maps in the tree Rest hands on: on writes a
 	// `.map` beside each module and the comment that points at it; off writes
 	// neither.
 	let SourceMaps = Flag!("SourceMaps");
 
 	println!(
-		"gates\tProduct={}\tClean={}\tDisable={}\tSourceMaps={}{}",
+		"gates	Product={}	Clean={}	Disable={}	DisableUIFixes={}	SourceMaps={}{}",
 		Product().As_str(),
 		Clean,
 		Disable,
+		DisableUIFixes,
 		SourceMaps,
 		match Disable {
-			true => " (ambient: downstream transforms skipped - vanilla tree)",
+			true => " (ambient: payloads and downstream transforms skipped - vanilla tree)",
 
-			false => " (ambient: Rest does not act on this)",
-		}
+			false => " (ambient: Rest acts on this in Rewrite::Payloads)",
+		},
 	);
 
 	let Paths = Layout::Default::Fn();
@@ -228,6 +233,11 @@ pub async fn Fn() -> anyhow::Result<()> {
 		std::path::Path::new(&Out),
 		&crate::Apply::Policy {
 			Defines:&Defines,
+
+			Skip:Disable,
+
+			SkipUI:DisableUIFixes,
+
 			..crate::Apply::Policy::Empty()
 		},
 	);
@@ -237,6 +247,20 @@ pub async fn Fn() -> anyhow::Result<()> {
 	for Each in &Realised.Refused {
 		println!("refused	{}: {}", Each.Module, Each.Reason);
 	}
+
+	// The stylesheet payloads are not modules the module pass walks: append
+	// the owned sheets (editor/terminal GPU layers) once, marker guarded.
+	let Sheets = crate::Rewrite::Payloads::Files(
+		std::path::Path::new(&Out),
+		Disable,
+		DisableUIFixes,
+	);
+
+	println!(
+		"payloads	{} stylesheet(s) written \\ {} already present",
+		Sheets.Written.len(),
+		Sheets.Unchanged
+	);
 
 	// A map describes the text the compile produced; the transform pass
 	// rewrote some of those modules, so their maps and map comments go.

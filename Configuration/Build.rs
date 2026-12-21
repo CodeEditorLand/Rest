@@ -206,7 +206,12 @@ fn Walk(
 			continue;
 		}
 
-		if Path.extension().and_then(|Each| Each.to_str()) != Some("ts") {
+		let Extension = Path.extension().and_then(|Each| Each.to_str());
+
+		// `.ts` is a module program; `.cts` is a fragment placed inside a method
+		// body, where a top-level `return` is valid in CommonJS but rejected in
+		// an ECMAScript module.
+		if Extension != Some("ts") && Extension != Some("cts") {
 			continue;
 		}
 
