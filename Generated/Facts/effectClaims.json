@@ -63,13 +63,13 @@
     "Domain": "Configuration",
     "Method": "Configuration.Inspect",
     "Kind": "Exact",
-    "Known": false
+    "Known": true
   },
   {
     "Domain": "Configuration",
     "Method": "Configuration.Update",
     "Kind": "Exact",
-    "Known": false
+    "Known": true
   },
   {
     "Domain": "Debug",
@@ -235,21 +235,15 @@
   },
   {
     "Domain": "LanguageFeatures",
-    "Method": "register_",
-    "Kind": "Prefix",
-    "Known": false
-  },
-  {
-    "Domain": "LanguageFeatures",
-    "Method": "_provider",
-    "Kind": "Suffix",
+    "Method": "*",
+    "Kind": "Gate",
     "Known": false
   },
   {
     "Domain": "Languages",
     "Method": "Languages.GetAll",
     "Kind": "Exact",
-    "Known": false
+    "Known": true
   },
   {
     "Domain": "NativeHost",
@@ -339,19 +333,19 @@
     "Domain": "Storage",
     "Method": "Storage.Get",
     "Kind": "Exact",
-    "Known": false
+    "Known": true
   },
   {
     "Domain": "Storage",
     "Method": "Storage.Set",
     "Kind": "Exact",
-    "Known": false
+    "Known": true
   },
   {
     "Domain": "Storage",
     "Method": "Storage.GetItems",
     "Kind": "Exact",
-    "Known": false
+    "Known": true
   },
   {
     "Domain": "Task",

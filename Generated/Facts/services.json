@@ -7412,6 +7412,40 @@
     "Derivation": "oxc:createDecorator"
   },
   {
+    "ID": "diagnosticsMainService",
+    "Symbol": "IDiagnosticsMainService",
+    "Type": "IDiagnosticsMainService",
+    "Module": "vs/platform/diagnostics/electron-main/diagnosticsMainService.ts",
+    "Line": 21,
+    "SourceSha256": "6a7e33d385ae98feaabcee44b3251441659a08a3b09eb8f6f6212f06bfd3a72f",
+    "Side": "unknown",
+    "Dependents": 3,
+    "Resolution": {
+      "Mechanism": "createDecorator",
+      "Module": "vs/platform/instantiation/common/instantiation.ts",
+      "Key": "Id",
+      "Evidence": "createDecorator('...')"
+    },
+    "Derivation": "oxc:createDecorator"
+  },
+  {
+    "ID": "diagnosticsService",
+    "Symbol": "IDiagnosticsService",
+    "Type": "IDiagnosticsService",
+    "Module": "vs/platform/diagnostics/common/diagnostics.ts",
+    "Line": 13,
+    "SourceSha256": "c1a0e2df8f934266a61bf03c2197a5a9ece543fd775e7d77799f4309f8229688",
+    "Side": "both",
+    "Dependents": 10,
+    "Resolution": {
+      "Mechanism": "createDecorator",
+      "Module": "vs/platform/instantiation/common/instantiation.ts",
+      "Key": "Id",
+      "Evidence": "createDecorator('...')"
+    },
+    "Derivation": "oxc:createDecorator"
+  },
+  {
     "ID": "dialogMainService",
     "Symbol": "IDialogMainService",
     "Type": "IDialogMainService",
@@ -8908,6 +8942,23 @@
     "Derivation": "oxc:createDecorator"
   },
   {
+    "ID": "launchMainService",
+    "Symbol": "ILaunchMainService",
+    "Type": "ILaunchMainService",
+    "Module": "vs/platform/launch/electron-main/launchMainService.ts",
+    "Line": 24,
+    "SourceSha256": "1423912b9433ab524ed1b993dfa89ca685a802351a9c80e22a210a27ca20fed6",
+    "Side": "unknown",
+    "Dependents": 2,
+    "Resolution": {
+      "Mechanism": "createDecorator",
+      "Module": "vs/platform/instantiation/common/instantiation.ts",
+      "Key": "Id",
+      "Evidence": "createDecorator('...')"
+    },
+    "Derivation": "oxc:createDecorator"
+  },
+  {
     "ID": "layoutService",
     "Symbol": "ILayoutService",
     "Type": "ILayoutService",
@@ -9732,6 +9783,23 @@
     "SourceSha256": "ab9a6ef191207f4ae3eb5cd848ca33a6d3564c80a8dcf3217e058903263edcdc",
     "Side": "both",
     "Dependents": 4,
+    "Resolution": {
+      "Mechanism": "createDecorator",
+      "Module": "vs/platform/instantiation/common/instantiation.ts",
+      "Key": "Id",
+      "Evidence": "createDecorator('...')"
+    },
+    "Derivation": "oxc:createDecorator"
+  },
+  {
+    "ID": "notebookEditorWorkerService",
+    "Symbol": "INotebookEditorWorkerService",
+    "Type": "INotebookEditorWorkerService",
+    "Module": "vs/workbench/contrib/notebook/common/services/notebookWorkerService.ts",
+    "Line": 11,
+    "SourceSha256": "b27e01c22d3285cc8fa0b8d47c0dfa96f866593b3264d78172dd47d3c9fa3f68",
+    "Side": "both",
+    "Dependents": 8,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -11883,6 +11951,23 @@
     "Derivation": "oxc:createDecorator"
   },
   {
+    "ID": "signService",
+    "Symbol": "ISignService",
+    "Type": "ISignService",
+    "Module": "vs/platform/sign/common/sign.ts",
+    "Line": 9,
+    "SourceSha256": "c5a699305687e7d00cc4cfc725ca7dc15018676785f5a12153c1d7961a1cf753",
+    "Side": "both",
+    "Dependents": 20,
+    "Resolution": {
+      "Mechanism": "createDecorator",
+      "Module": "vs/platform/instantiation/common/instantiation.ts",
+      "Key": "Id",
+      "Evidence": "createDecorator('...')"
+    },
+    "Derivation": "oxc:createDecorator"
+  },
+  {
     "ID": "sizeService",
     "Symbol": "ISizeService",
     "Type": "ISizeService",
@@ -12690,6 +12775,23 @@
     "SourceSha256": "fac7339d067afee8be6364c29f22bd27c23b4a7be9b5be26f64947c86b621b4c",
     "Side": "both",
     "Dependents": 338,
+    "Resolution": {
+      "Mechanism": "createDecorator",
+      "Module": "vs/platform/instantiation/common/instantiation.ts",
+      "Key": "Id",
+      "Evidence": "createDecorator('...')"
+    },
+    "Derivation": "oxc:createDecorator"
+  },
+  {
+    "ID": "timeline",
+    "Symbol": "ITimelineService",
+    "Type": "ITimelineService",
+    "Module": "vs/workbench/contrib/timeline/common/timeline.ts",
+    "Line": 272,
+    "SourceSha256": "21beb489dfe59cc6142b4fe32a395bbd5014be8409ffcb18bda9181c195ed518",
+    "Side": "both",
+    "Dependents": 7,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",

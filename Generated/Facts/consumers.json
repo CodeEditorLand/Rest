@@ -54822,6 +54822,84 @@
     "Context": "browser/common"
   },
   {
+    "Service": "diagnosticsMainService@vs/platform/diagnostics/electron-main/diagnosticsMainService.ts",
+    "Symbol": "IDiagnosticsMainService",
+    "Module": "vs/code/electron-main/app.ts",
+    "Context": "electron-main"
+  },
+  {
+    "Service": "diagnosticsMainService@vs/platform/diagnostics/electron-main/diagnosticsMainService.ts",
+    "Symbol": "IDiagnosticsMainService",
+    "Module": "vs/code/electron-main/main.ts",
+    "Context": "electron-main"
+  },
+  {
+    "Service": "diagnosticsMainService@vs/platform/diagnostics/electron-main/diagnosticsMainService.ts",
+    "Symbol": "IDiagnosticsMainService",
+    "Module": "vs/platform/process/electron-main/processMainService.ts",
+    "Context": "electron-main"
+  },
+  {
+    "Service": "diagnosticsService@vs/platform/diagnostics/common/diagnostics.ts",
+    "Symbol": "IDiagnosticsService",
+    "Module": "vs/code/electron-main/app.ts",
+    "Context": "electron-main"
+  },
+  {
+    "Service": "diagnosticsService@vs/platform/diagnostics/common/diagnostics.ts",
+    "Symbol": "IDiagnosticsService",
+    "Module": "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts",
+    "Context": "electron-utility"
+  },
+  {
+    "Service": "diagnosticsService@vs/platform/diagnostics/common/diagnostics.ts",
+    "Symbol": "IDiagnosticsService",
+    "Module": "vs/platform/diagnostics/electron-browser/diagnosticsService.ts",
+    "Context": "electron-browser"
+  },
+  {
+    "Service": "diagnosticsService@vs/platform/diagnostics/common/diagnostics.ts",
+    "Symbol": "IDiagnosticsService",
+    "Module": "vs/platform/diagnostics/node/diagnosticsService.ts",
+    "Context": "node"
+  },
+  {
+    "Service": "diagnosticsService@vs/platform/diagnostics/common/diagnostics.ts",
+    "Symbol": "IDiagnosticsService",
+    "Module": "vs/platform/process/electron-main/processMainService.ts",
+    "Context": "electron-main"
+  },
+  {
+    "Service": "diagnosticsService@vs/platform/diagnostics/common/diagnostics.ts",
+    "Symbol": "IDiagnosticsService",
+    "Module": "vs/sessions/sessions.core.web.main.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "diagnosticsService@vs/platform/diagnostics/common/diagnostics.ts",
+    "Symbol": "IDiagnosticsService",
+    "Module": "vs/sessions/sessions.web.main.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "diagnosticsService@vs/platform/diagnostics/common/diagnostics.ts",
+    "Symbol": "IDiagnosticsService",
+    "Module": "vs/workbench/contrib/tags/electron-browser/workspaceTags.ts",
+    "Context": "electron-browser"
+  },
+  {
+    "Service": "diagnosticsService@vs/platform/diagnostics/common/diagnostics.ts",
+    "Symbol": "IDiagnosticsService",
+    "Module": "vs/workbench/services/languageDetection/browser/languageDetectionWorkerServiceImpl.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "diagnosticsService@vs/platform/diagnostics/common/diagnostics.ts",
+    "Symbol": "IDiagnosticsService",
+    "Module": "vs/workbench/workbench.web.main.ts",
+    "Context": "browser/common"
+  },
+  {
     "Service": "dialogMainService@vs/platform/dialogs/electron-main/dialogMainService.ts",
     "Symbol": "IDialogMainService",
     "Module": "vs/code/electron-main/app.ts",
@@ -86838,6 +86916,18 @@
     "Context": "browser/common"
   },
   {
+    "Service": "launchMainService@vs/platform/launch/electron-main/launchMainService.ts",
+    "Symbol": "ILaunchMainService",
+    "Module": "vs/code/electron-main/app.ts",
+    "Context": "electron-main"
+  },
+  {
+    "Service": "launchMainService@vs/platform/launch/electron-main/launchMainService.ts",
+    "Symbol": "ILaunchMainService",
+    "Module": "vs/code/electron-main/main.ts",
+    "Context": "electron-main"
+  },
+  {
     "Service": "layoutService@vs/platform/layout/browser/layoutService.ts",
     "Symbol": "ILayoutService",
     "Module": "vs/editor/standalone/browser/standaloneLayoutService.ts",
@@ -101247,6 +101337,54 @@
     "Service": "notebookDocumentService@vs/workbench/services/notebook/common/notebookDocumentService.ts",
     "Symbol": "INotebookDocumentService",
     "Module": "vs/workbench/contrib/notebook/browser/services/notebookServiceImpl.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "notebookEditorWorkerService@vs/workbench/contrib/notebook/common/services/notebookWorkerService.ts",
+    "Symbol": "INotebookEditorWorkerService",
+    "Module": "vs/workbench/contrib/chat/browser/chatEditing/chatEditingModifiedNotebookEntry.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "notebookEditorWorkerService@vs/workbench/contrib/notebook/common/services/notebookWorkerService.ts",
+    "Symbol": "INotebookEditorWorkerService",
+    "Module": "vs/workbench/contrib/chat/browser/chatEditing/notebook/chatEditingModifiedNotebookDiff.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "notebookEditorWorkerService@vs/workbench/contrib/notebook/common/services/notebookWorkerService.ts",
+    "Symbol": "INotebookEditorWorkerService",
+    "Module": "vs/workbench/contrib/notebook/browser/diff/inlineDiff/notebookInlineDiff.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "notebookEditorWorkerService@vs/workbench/contrib/notebook/common/services/notebookWorkerService.ts",
+    "Symbol": "INotebookEditorWorkerService",
+    "Module": "vs/workbench/contrib/notebook/browser/diff/notebookDiffEditor.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "notebookEditorWorkerService@vs/workbench/contrib/notebook/common/services/notebookWorkerService.ts",
+    "Symbol": "INotebookEditorWorkerService",
+    "Module": "vs/workbench/contrib/notebook/browser/diff/notebookDiffViewModel.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "notebookEditorWorkerService@vs/workbench/contrib/notebook/common/services/notebookWorkerService.ts",
+    "Symbol": "INotebookEditorWorkerService",
+    "Module": "vs/workbench/contrib/notebook/browser/diff/notebookMultiDiffEditor.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "notebookEditorWorkerService@vs/workbench/contrib/notebook/common/services/notebookWorkerService.ts",
+    "Symbol": "INotebookEditorWorkerService",
+    "Module": "vs/workbench/contrib/notebook/browser/notebook.contribution.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "notebookEditorWorkerService@vs/workbench/contrib/notebook/common/services/notebookWorkerService.ts",
+    "Symbol": "INotebookEditorWorkerService",
+    "Module": "vs/workbench/contrib/notebook/browser/services/notebookWorkerServiceImpl.ts",
     "Context": "browser/common"
   },
   {
@@ -121116,6 +121254,126 @@
     "Context": "browser/common"
   },
   {
+    "Service": "signService@vs/platform/sign/common/sign.ts",
+    "Symbol": "ISignService",
+    "Module": "vs/code/electron-main/app.ts",
+    "Context": "electron-main"
+  },
+  {
+    "Service": "signService@vs/platform/sign/common/sign.ts",
+    "Symbol": "ISignService",
+    "Module": "vs/code/electron-main/main.ts",
+    "Context": "electron-main"
+  },
+  {
+    "Service": "signService@vs/platform/sign/common/sign.ts",
+    "Symbol": "ISignService",
+    "Module": "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts",
+    "Context": "electron-utility"
+  },
+  {
+    "Service": "signService@vs/platform/sign/common/sign.ts",
+    "Symbol": "ISignService",
+    "Module": "vs/platform/remote/common/remoteAgentConnection.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "signService@vs/platform/sign/common/sign.ts",
+    "Symbol": "ISignService",
+    "Module": "vs/platform/sign/browser/signService.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "signService@vs/platform/sign/common/sign.ts",
+    "Symbol": "ISignService",
+    "Module": "vs/platform/sign/common/abstractSignService.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "signService@vs/platform/sign/common/sign.ts",
+    "Symbol": "ISignService",
+    "Module": "vs/platform/sign/node/signService.ts",
+    "Context": "node"
+  },
+  {
+    "Service": "signService@vs/platform/sign/common/sign.ts",
+    "Symbol": "ISignService",
+    "Module": "vs/platform/tunnel/node/tunnelService.ts",
+    "Context": "node"
+  },
+  {
+    "Service": "signService@vs/platform/sign/common/sign.ts",
+    "Symbol": "ISignService",
+    "Module": "vs/sessions/electron-browser/sessions.main.ts",
+    "Context": "electron-browser"
+  },
+  {
+    "Service": "signService@vs/platform/sign/common/sign.ts",
+    "Symbol": "ISignService",
+    "Module": "vs/workbench/api/common/extHostDebugService.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "signService@vs/platform/sign/common/sign.ts",
+    "Symbol": "ISignService",
+    "Module": "vs/workbench/api/node/extHost.node.services.ts",
+    "Context": "node"
+  },
+  {
+    "Service": "signService@vs/platform/sign/common/sign.ts",
+    "Symbol": "ISignService",
+    "Module": "vs/workbench/api/node/extHostBrowserTunnelProxy.ts",
+    "Context": "node"
+  },
+  {
+    "Service": "signService@vs/platform/sign/common/sign.ts",
+    "Symbol": "ISignService",
+    "Module": "vs/workbench/api/node/extHostDebugService.ts",
+    "Context": "node"
+  },
+  {
+    "Service": "signService@vs/platform/sign/common/sign.ts",
+    "Symbol": "ISignService",
+    "Module": "vs/workbench/api/node/extHostTunnelService.ts",
+    "Context": "node"
+  },
+  {
+    "Service": "signService@vs/platform/sign/common/sign.ts",
+    "Symbol": "ISignService",
+    "Module": "vs/workbench/browser/web.main.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "signService@vs/platform/sign/common/sign.ts",
+    "Symbol": "ISignService",
+    "Module": "vs/workbench/electron-browser/desktop.main.ts",
+    "Context": "electron-browser"
+  },
+  {
+    "Service": "signService@vs/platform/sign/common/sign.ts",
+    "Symbol": "ISignService",
+    "Module": "vs/workbench/services/extensions/common/remoteExtensionHost.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "signService@vs/platform/sign/common/sign.ts",
+    "Symbol": "ISignService",
+    "Module": "vs/workbench/services/remote/browser/remoteAgentService.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "signService@vs/platform/sign/common/sign.ts",
+    "Symbol": "ISignService",
+    "Module": "vs/workbench/services/remote/common/abstractRemoteAgentService.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "signService@vs/platform/sign/common/sign.ts",
+    "Symbol": "ISignService",
+    "Module": "vs/workbench/services/remote/electron-browser/remoteAgentService.ts",
+    "Context": "electron-browser"
+  },
+  {
     "Service": "sizeService@vs/platform/theme/common/sizeService.ts",
     "Symbol": "ISizeService",
     "Module": "vs/sessions/browser/workbench.ts",
@@ -135861,6 +136119,48 @@
     "Service": "themeService@vs/platform/theme/common/themeService.ts",
     "Symbol": "IThemeService",
     "Module": "vs/workbench/services/views/browser/viewsService.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "timeline@vs/workbench/contrib/timeline/common/timeline.ts",
+    "Symbol": "ITimelineService",
+    "Module": "vs/workbench/api/browser/mainThreadTimeline.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "timeline@vs/workbench/contrib/timeline/common/timeline.ts",
+    "Symbol": "ITimelineService",
+    "Module": "vs/workbench/contrib/localHistory/browser/localHistoryCommands.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "timeline@vs/workbench/contrib/timeline/common/timeline.ts",
+    "Symbol": "ITimelineService",
+    "Module": "vs/workbench/contrib/localHistory/browser/localHistoryTimeline.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "timeline@vs/workbench/contrib/timeline/common/timeline.ts",
+    "Symbol": "ITimelineService",
+    "Module": "vs/workbench/contrib/timeline/browser/timeline.contribution.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "timeline@vs/workbench/contrib/timeline/common/timeline.ts",
+    "Symbol": "ITimelineService",
+    "Module": "vs/workbench/contrib/timeline/browser/timeline.service.contribution.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "timeline@vs/workbench/contrib/timeline/common/timeline.ts",
+    "Symbol": "ITimelineService",
+    "Module": "vs/workbench/contrib/timeline/browser/timelinePane.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "timeline@vs/workbench/contrib/timeline/common/timeline.ts",
+    "Symbol": "ITimelineService",
+    "Module": "vs/workbench/contrib/timeline/common/timelineService.ts",
     "Context": "browser/common"
   },
   {
