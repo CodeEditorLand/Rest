@@ -355,12 +355,9 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		}
 	}
 
-	if let Some(Effect) = Rewrite::Payloads::Apply(
-		Module,
-		&Current,
-		Context.Skip,
-		Context.SkipUI,
-	) {
+	if let Some(Effect) =
+		Rewrite::Payloads::Apply(Module, &Current, Context.Skip, Context.SkipUI)
+	{
 		match Effect {
 			Rewrite::Programs::Effect::Rewritten(Each) => {
 				Current = std::borrow::Cow::Owned(Each);

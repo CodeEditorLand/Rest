@@ -114,7 +114,7 @@
 			): number => {
 				const Identifier = ++RAFCounter;
 
-				RAFQueue.push({ Id: Identifier, Callback });
+				RAFQueue.push({ Callback, Id: Identifier });
 
 				if (!RAFFlushScheduled) {
 					RAFFlushScheduled = true;
@@ -179,13 +179,13 @@
 						}
 
 						const Entry: FastIntersectionEntry = {
-							target: Target,
-							isIntersecting: true,
-							intersectionRatio: 1,
-							time: performance.now(),
 							boundingClientRect: Rectangle,
+							intersectionRatio: 1,
 							intersectionRect: Rectangle,
+							isIntersecting: true,
 							rootBounds: null,
+							target: Target,
+							time: performance.now(),
 						};
 
 						try {

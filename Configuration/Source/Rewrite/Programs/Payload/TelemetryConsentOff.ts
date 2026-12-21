@@ -64,63 +64,63 @@
 		Land[Marker] = true;
 
 		const Prebake: Record<PrebakeKey, string | boolean> = {
-			"telemetry.telemetryLevel": "off",
+			"chat.experimental.detectParticipant.enabled": false,
 
-			"telemetry.feedback.enabled": false,
-
-			"workbench.enableExperiments": false,
-
-			"workbench.settings.enableNaturalLanguageSearch": false,
-
-			"workbench.welcomePage.walkthroughs.openOnInstall": false,
-
-			"workbench.startupEditor": "none",
-
-			"workbench.enableSearchEditorPreview": false,
-
-			"workbench.tips.enabled": false,
-
-			"workbench.welcomeBanner.enabled": false,
-
-			"update.mode": "none",
-
-			"update.showReleaseNotes": false,
-
-			"update.enableWindowsBackgroundUpdates": false,
-
-			"extensions.autoUpdate": false,
+			"chat.experimental.offerSetup": false,
 
 			"extensions.autoCheckUpdates": false,
 
-			"extensions.ignoreRecommendations": true,
-
-			"extensions.showRecommendationsOnlyOnDemand": true,
+			"extensions.autoUpdate": false,
 
 			"extensions.closeExtensionDetailsOnViewChange": true,
 
 			"extensions.experimental.deferredStartupFinishedActivation": false,
 
+			"extensions.ignoreRecommendations": true,
+
+			"extensions.showRecommendationsOnlyOnDemand": true,
+
 			"redhat.telemetry.enabled": false,
 
-			"chat.experimental.detectParticipant.enabled": false,
-
-			"chat.experimental.offerSetup": false,
-
 			"security.workspace.trust.banner": "never",
+
+			"security.workspace.trust.enabled": false,
 
 			"security.workspace.trust.startupPrompt": "never",
 
 			"security.workspace.trust.untrustedFiles": "open",
 
-			"security.workspace.trust.enabled": false,
+			"settingsSync.keybindingsPerPlatform": false,
+
+			"telemetry.feedback.enabled": false,
+
+			"telemetry.telemetryLevel": "off",
+
+			"update.enableWindowsBackgroundUpdates": false,
+
+			"update.mode": "none",
+
+			"update.showReleaseNotes": false,
 
 			"workbench.cloudChanges.autoStore": "off",
 
 			"workbench.cloudChanges.continueOn": "off",
 
-			"settingsSync.keybindingsPerPlatform": false,
+			"workbench.enableExperiments": false,
+
+			"workbench.enableSearchEditorPreview": false,
 
 			"workbench.experimental.share.enabled": false,
+
+			"workbench.settings.enableNaturalLanguageSearch": false,
+
+			"workbench.startupEditor": "none",
+
+			"workbench.tips.enabled": false,
+
+			"workbench.welcomeBanner.enabled": false,
+
+			"workbench.welcomePage.walkthroughs.openOnInstall": false,
 		};
 
 		Land["__LAND_PREBAKED_CONFIG__"] = Prebake;

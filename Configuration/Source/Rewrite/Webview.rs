@@ -62,10 +62,12 @@ pub const Marker_Blob:&str = "<!-- __LAND_WEBVIEW_BLOB_URL_REWRITE__ -->";
 pub const Marker_Csp:&str = "<!-- __LAND_WEBVIEW_SHELL_CSP__ -->";
 
 /// The inner webview shell that hosts extension HTML.
-const Pre_Index_Suffix:&str = "vs/workbench/contrib/webview/browser/pre/index.html";
+const Pre_Index_Suffix:&str =
+	"vs/workbench/contrib/webview/browser/pre/index.html";
 
 /// The outer workbench module that creates the iframe element.
-const Element_Suffix:&str = "vs/workbench/contrib/webview/browser/webviewElement.js";
+const Element_Suffix:&str =
+	"vs/workbench/contrib/webview/browser/webviewElement.js";
 
 /// One step of a patch pipeline.
 enum Step {
@@ -86,10 +88,12 @@ pub fn Apply(Module:&str, Text:&str) -> Option<Effect> {
 	match Normal.ends_with(Pre_Index_Suffix) {
 		true => Some(Apply_Pre_Index(Text)),
 
-		false => match Normal.ends_with(Element_Suffix) {
-			true => Some(Apply_Element(Text)),
+		false => {
+			match Normal.ends_with(Element_Suffix) {
+				true => Some(Apply_Element(Text)),
 
-			false => None,
+				false => None,
+			}
 		},
 	}
 }
@@ -276,7 +280,8 @@ fn Patch_Sandbox(Text:&str, Pattern:&str, Label:&str) -> Step {
 
 	match Compiled.find(Text) {
 		Some(Found) => {
-			let mut Next = String::with_capacity(Text.len() + Sandbox_Replacement.len());
+			let mut Next =
+				String::with_capacity(Text.len() + Sandbox_Replacement.len());
 
 			Next.push_str(&Text[..Found.start()]);
 
@@ -287,10 +292,12 @@ fn Patch_Sandbox(Text:&str, Pattern:&str, Label:&str) -> Step {
 			Step::Applied(Next)
 		},
 
-		None => Step::Refused(format!(
-			"webview sandbox strip ({}): sandbox call anchor is absent",
-			Label
-		)),
+		None => {
+			Step::Refused(format!(
+				"webview sandbox strip ({}): sandbox call anchor is absent",
+				Label
+			))
+		},
 	}
 }
 
@@ -309,7 +316,8 @@ fn Patch_Blob(Text:&str) -> Step {
 
 		None => {
 			return Step::Refused(
-				"webview blob URL rewrite: closing </body> anchor is absent".to_string(),
+				"webview blob URL rewrite: closing </body> anchor is absent"
+					.to_string(),
 			);
 		},
 	};
@@ -330,8 +338,7 @@ fn Patch_Blob(Text:&str) -> Step {
 }
 
 /// The CSP `<meta>` anchor, as in the retired transform.
-const Csp_Pattern:&str =
-	r##"<meta\s+http-equiv="Content-Security-Policy"\s+content="[^"]*"\s*/?\s*>"##;
+const Csp_Pattern:&str = r##"<meta\s+http-equiv="Content-Security-Policy"\s+content="[^"]*"\s*/?\s*>"##;
 
 /// The loosened CSP meta tag, carrying the marker.
 const Csp_Replacement:&str = r##"<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' 'self' vscode-file: vscode-webview-resource: blob:; frame-src 'self' vscode-webview:; style-src 'unsafe-inline' 'self' vscode-file: vscode-webview-resource: blob:; img-src 'self' data: blob: https:; font-src 'self' data: blob:; connect-src 'self' vscode-file: vscode-webview-resource: https: blob: data:;"><!-- __LAND_WEBVIEW_SHELL_CSP__ -->"##;
@@ -359,7 +366,8 @@ fn Patch_Csp(Text:&str) -> Step {
 
 	match Compiled.find(Text) {
 		Some(Found) => {
-			let mut Next = String::with_capacity(Text.len() + Csp_Replacement.len());
+			let mut Next =
+				String::with_capacity(Text.len() + Csp_Replacement.len());
 
 			Next.push_str(&Text[..Found.start()]);
 
@@ -370,7 +378,11 @@ fn Patch_Csp(Text:&str) -> Step {
 			Step::Applied(Next)
 		},
 
-		None => Step::Refused("webview CSP rewrite: CSP meta anchor is absent".to_string()),
+		None => {
+			Step::Refused(
+				"webview CSP rewrite: CSP meta anchor is absent".to_string(),
+			)
+		},
 	}
 }
 
@@ -630,11 +642,9 @@ const Blob_Script:&str = r##"<!-- __LAND_WEBVIEW_BLOB_URL_REWRITE__ -->
 mod Test {
 	use super::*;
 
-	const Pre_Index_Module:&str =
-		"Target/Microsoft/VSCode/vs/workbench/contrib/webview/browser/pre/index.html";
+	const Pre_Index_Module:&str = "Target/Microsoft/VSCode/vs/workbench/contrib/webview/browser/pre/index.html";
 
-	const Element_Module:&str =
-		"Target/Microsoft/VSCode/vs/workbench/contrib/webview/browser/webviewElement.js";
+	const Element_Module:&str = "Target/Microsoft/VSCode/vs/workbench/contrib/webview/browser/webviewElement.js";
 
 	const Pre_Index:&str = r##"<!DOCTYPE html>
 <html><head>
@@ -672,25 +682,53 @@ newFrame.setAttribute('sandbox', Array.from(sandboxRules).join(' '));
 		};
 
 		assert!(First.contains(Marker_Service_Worker));
-		assert!(First.contains("const disableServiceWorker = true; void searchParams;"));
+
+		assert!(
+			First.contains(
+				"const disableServiceWorker = true; void searchParams;"
+			)
+		);
+
 		assert!(First.contains("hash-soft"));
+
 		assert!(First.contains("crypto-soft"));
-		assert!(First.contains("/* __LAND_DISABLE_WEBVIEW_SW__ dcl-poll */ if (isSafari) {"));
-		assert!(First.contains("if (contentDocument.readyState !== 'loading') {"));
+
+		assert!(First.contains(
+			"/* __LAND_DISABLE_WEBVIEW_SW__ dcl-poll */ if (isSafari) {"
+		));
+
+		assert!(
+			First.contains("if (contentDocument.readyState !== 'loading') {")
+		);
+
 		assert!(!First.contains("if (!options.allowScripts && isSafari) {"));
+
 		assert!(!First.contains("pathname.endsWith('/fake.html')"));
 
 		assert!(First.contains(Marker_Sandbox));
+
 		assert!(!First.contains("newFrame.setAttribute('sandbox'"));
 
 		assert!(First.contains(Marker_Blob));
+
 		assert!(First.contains("__LAND_WEBVIEW_BLOB_URL_REWRITE_SCRIPT__"));
-		assert!(First.contains("Document.prototype.write = function landBlobRewriteWrite()"));
+
+		assert!(First.contains(
+			"Document.prototype.write = function landBlobRewriteWrite()"
+		));
+
 		assert!(First.contains("vscode-webview-resource:\\/\\/[^\"'\\s)]+"));
 
 		assert!(First.contains(Marker_Csp));
-		assert!(First.contains("'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'"));
-		assert!(!First.contains("content=\"default-src 'none'; script-src 'self';\""));
+
+		assert!(
+			First.contains("'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'")
+		);
+
+		assert!(
+			!First
+				.contains("content=\"default-src 'none'; script-src 'self';\"")
+		);
 
 		// The script lands immediately before the closing body tag.
 		let BlobAt = match First.find(Marker_Blob) {
@@ -698,11 +736,13 @@ newFrame.setAttribute('sandbox', Array.from(sandboxRules).join(' '));
 
 			None => panic!("blob marker missing"),
 		};
+
 		let BodyAt = match First.rfind("</body>") {
 			Some(Each) => Each,
 
 			None => panic!("closing body missing"),
 		};
+
 		assert!(BlobAt < BodyAt);
 
 		assert_eq!(Apply(Pre_Index_Module, &First), Some(Effect::Satisfied));
@@ -712,10 +752,7 @@ newFrame.setAttribute('sandbox', Array.from(sandboxRules).join(' '));
 	fn Backslash_Module_Path_Is_Normalised() {
 		let Module = r"Target\Microsoft\VSCode\vs\workbench\contrib\webview\browser\pre\index.html";
 
-		assert!(matches!(
-			Apply(Module, Pre_Index),
-			Some(Effect::Rewritten(_))
-		));
+		assert!(matches!(Apply(Module, Pre_Index), Some(Effect::Rewritten(_))));
 	}
 
 	#[test]
@@ -727,6 +764,7 @@ newFrame.setAttribute('sandbox', Array.from(sandboxRules).join(' '));
 		};
 
 		assert!(First.contains(Marker_Sandbox));
+
 		assert!(!First.contains("element.sandbox.add"));
 
 		assert_eq!(Apply(Element_Module, &First), Some(Effect::Satisfied));
@@ -734,8 +772,18 @@ newFrame.setAttribute('sandbox', Array.from(sandboxRules).join(' '));
 
 	#[test]
 	fn Unowned_Module_Returns_None() {
-		assert_eq!(Apply("vs/workbench/contrib/other/file.js", Pre_Index), None);
-		assert_eq!(Apply("vs/workbench/contrib/webview/browser/pre/index.html.bak", Pre_Index), None);
+		assert_eq!(
+			Apply("vs/workbench/contrib/other/file.js", Pre_Index),
+			None
+		);
+
+		assert_eq!(
+			Apply(
+				"vs/workbench/contrib/webview/browser/pre/index.html.bak",
+				Pre_Index
+			),
+			None
+		);
 	}
 
 	#[test]
@@ -791,6 +839,7 @@ newFrame.setAttribute('sandbox', Array.from(sandboxRules).join(' '));
 	fn Absent_Csp_Anchor_Is_Refused() {
 		let Broken = Pre_Index.replace(
 			"<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'self';\">",
+
 			"",
 		);
 
@@ -807,6 +856,7 @@ newFrame.setAttribute('sandbox', Array.from(sandboxRules).join(' '));
 	fn Absent_Element_Sandbox_Anchor_Is_Refused() {
 		let Broken = Element.replace(
 			"element.sandbox.add('allow-scripts', 'allow-same-origin', 'allow-forms', 'allow-pointer-lock', 'allow-downloads');",
+
 			"",
 		);
 

@@ -21,9 +21,10 @@
 //!   Electron workbench route, so a non-Electron tree carries the patched file
 //!   unused.
 //!
-//! Because: Tauri has no Electron utility process or `vscode:createPtyHostMessageChannel`
-//! MessagePort; `acquirePort` never resolves and every terminal call hangs
-//! unless the method routes through `_localPtyService` instead.
+//! Because: Tauri has no Electron utility process or
+//! `vscode:createPtyHostMessageChannel` MessagePort; `acquirePort` never
+//! resolves and every terminal call hangs unless the method routes through
+//! `_localPtyService` instead.
 
 /// The marker the patched method carries.
 pub const Marker:&str = "[Land] Bypass acquirePort";
@@ -62,7 +63,8 @@ pub fn Apply(Module:&str, Text:&str) -> Option<Effect> {
 
 	let Some(Start) = Text.find("async _connectToDirectProxy()") else {
 		return Some(Effect::Refused(
-			"the `async _connectToDirectProxy()` method was not found".to_string(),
+			"the `async _connectToDirectProxy()` method was not found"
+				.to_string(),
 		));
 	};
 

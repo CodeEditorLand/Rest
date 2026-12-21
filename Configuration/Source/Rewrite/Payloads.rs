@@ -14,8 +14,8 @@
 //!     no entry names `<Module>`;
 //!   - for each matching entry in declared order: a `UI` entry is skipped when
 //!     `SkipUI` is set; an entry whose marker is already in `<Text>` is left
-//!     alone; otherwise `\n/* <Marker> */\n<Program>\n` is prepended in declared
-//!     order;
+//!     alone; otherwise `\n/* <Marker> */\n<Program>\n` is prepended in
+//!     declared order;
 //!   - `Effect::Rewritten` when at least one entry was prepended,
 //!     `Effect::Satisfied` when every matching entry's marker was already
 //!     present.
@@ -70,7 +70,8 @@ const Workbench_Entries:&[&str] = &[
 	"vs/code/electron-browser/workbench/workbench.js",
 ];
 
-/// Include one compiled payload program from `OUT_DIR/Rewrite/Programs/Payload`.
+/// Include one compiled payload program from
+/// `OUT_DIR/Rewrite/Programs/Payload`.
 macro_rules! Payload {
 	($Path:literal) => {
 		include_str!(concat!(
@@ -112,79 +113,123 @@ const Terminal_GPU:&str = include_str!("Style/TerminalGPULayer.css");
 const Payload_Table:[Entry; 11] = [
 	Entry {
 		Name:"WebViewPolyfills",
+
 		Modules:Workbench_Entries,
+
 		Marker:Store::Vocabulary::Marker::Payload_WebView,
+
 		Program:WebView,
+
 		UI:false,
 	},
 	Entry {
 		Name:"DisableLazyPaint",
+
 		Modules:Workbench_Entries,
+
 		Marker:Store::Vocabulary::Marker::Payload_Lazy_Paint,
+
 		Program:Lazy_Paint,
+
 		UI:true,
 	},
 	Entry {
 		Name:"WorkbenchInteractivity",
+
 		Modules:Workbench_Entries,
+
 		Marker:Store::Vocabulary::Marker::Payload_Interactivity,
+
 		Program:Interactivity,
+
 		UI:true,
 	},
 	Entry {
 		Name:"WorkbenchPaintPrime",
+
 		Modules:Workbench_Entries,
+
 		Marker:Store::Vocabulary::Marker::Payload_Paint_Prime,
+
 		Program:Paint_Prime,
+
 		UI:true,
 	},
 	Entry {
 		Name:"MacTitlebarOffset",
+
 		Modules:Workbench_Entries,
+
 		Marker:Store::Vocabulary::Marker::Payload_Mac_Titlebar,
+
 		Program:Mac_Titlebar,
+
 		UI:false,
 	},
 	Entry {
 		Name:"PartZIndex",
+
 		Modules:Workbench_Entries,
+
 		Marker:Store::Vocabulary::Marker::Payload_Part_Z,
+
 		Program:Part_Z,
+
 		UI:true,
 	},
 	Entry {
 		Name:"TelemetryConsentOff",
+
 		Modules:Workbench_Entries,
+
 		Marker:Store::Vocabulary::Marker::Payload_Telemetry_Off,
+
 		Program:Telemetry_Off,
+
 		UI:false,
 	},
 	Entry {
 		Name:"StripBackgroundPolling",
+
 		Modules:Workbench_Entries,
+
 		Marker:Store::Vocabulary::Marker::Payload_Polling,
+
 		Program:Polling,
+
 		UI:false,
 	},
 	Entry {
 		Name:"EagerLifecyclePhase",
+
 		Modules:Workbench_Entries,
+
 		Marker:Store::Vocabulary::Marker::Payload_Eager_Lifecycle,
+
 		Program:Eager_Lifecycle,
+
 		UI:false,
 	},
 	Entry {
 		Name:"EagerExtensionActivation",
+
 		Modules:Workbench_Entries,
+
 		Marker:Store::Vocabulary::Marker::Payload_Eager_Activation,
+
 		Program:Eager_Activation,
+
 		UI:false,
 	},
 	Entry {
 		Name:"EagerIdleValue",
+
 		Modules:Workbench_Entries,
+
 		Marker:Store::Vocabulary::Marker::Payload_Eager_Idle,
+
 		Program:Eager_Idle,
+
 		UI:true,
 	},
 ];
@@ -219,33 +264,27 @@ fn Terminal_Owns(Module:&str) -> bool {
 const Sheet_Table:[Sheet; 2] = [
 	Sheet {
 		Owns:Editor_Owns,
+
 		Marker:Store::Vocabulary::Marker::Payload_Editor_GPU,
+
 		Text:Editor_GPU,
 	},
 	Sheet {
 		Owns:Terminal_Owns,
+
 		Marker:Store::Vocabulary::Marker::Payload_Terminal_GPU,
+
 		Text:Terminal_GPU,
 	},
 ];
 
 /// Whether one payload entry targets `Module`.
 fn Targets(Entry:&Entry, Module:&str) -> bool {
-	Entry
-		.Modules
-		.iter()
-		.any(|Suffix| Module.ends_with(Suffix))
+	Entry.Modules.iter().any(|Suffix| Module.ends_with(Suffix))
 }
 
 /// Prepend every matching payload to a workbench entry module.
-pub fn Apply(
-	Module:&str,
-	Text:&str,
-
-	Skip:bool,
-
-	SkipUI:bool,
-) -> Option<Effect> {
+pub fn Apply(Module:&str, Text:&str, Skip:bool, SkipUI:bool) -> Option<Effect> {
 	if Skip {
 		return None;
 	}
@@ -313,22 +352,25 @@ pub fn Files(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 		// The webview shell is HTML, which the module pass never walks: apply
 		// the iframe shell patches here (wire-level, so `DisableUIFixes` does
 		// not gate them).
-		if Module.ends_with("vs/workbench/contrib/webview/browser/pre/index.html")
+		if Module
+			.ends_with("vs/workbench/contrib/webview/browser/pre/index.html")
 		{
 			if let Ok(Text) = std::fs::read_to_string(&Path) {
 				let mut Next = Text.clone();
 
-				let Product_Changed = match crate::Rewrite::Product::Apply(&Next) {
-					Some(Each) => {
-						Next = Each;
+				let Product_Changed =
+					match crate::Rewrite::Product::Apply(&Next) {
+						Some(Each) => {
+							Next = Each;
 
-						true
-					},
+							true
+						},
 
-					None => false,
-				};
+						None => false,
+					};
 
-				let Shell = match crate::Rewrite::Webview::Apply(&Module, &Next) {
+				let Shell = match crate::Rewrite::Webview::Apply(&Module, &Next)
+				{
 					Some(crate::Rewrite::Webview::Effect::Rewritten(Each)) => {
 						Next = Each;
 
@@ -409,8 +451,8 @@ fn Collect(Dir:&Path, Out:&mut Vec<PathBuf>) {
 mod Test {
 	use super::*;
 
-	/// `Apply` prepends every payload in order to a workbench entry and a second
-	/// run is `Satisfied`.
+	/// `Apply` prepends every payload in order to a workbench entry and a
+	/// second run is `Satisfied`.
 	#[test]
 	fn Apply_Prepends_All_Entry_Payloads_Once() {
 		let Module = "vs/code/browser/workbench/workbench.js";
@@ -435,9 +477,15 @@ mod Test {
 
 		assert!(First.ends_with(Text));
 
-		assert!(First.find(Payload_Table[0].Marker).unwrap() < First.find(Payload_Table[1].Marker).unwrap());
+		assert!(
+			First.find(Payload_Table[0].Marker).unwrap()
+				< First.find(Payload_Table[1].Marker).unwrap()
+		);
 
-		assert_eq!(Apply(Module, &First, false, false), Some(Effect::Satisfied));
+		assert_eq!(
+			Apply(Module, &First, false, false),
+			Some(Effect::Satisfied)
+		);
 	}
 
 	/// `Disable` skips every payload; `DisableUIFixes` skips only the UI ones.
@@ -465,22 +513,24 @@ mod Test {
 	/// A non-entry module is not owned.
 	#[test]
 	fn Other_Modules_Are_Not_Owned() {
-		assert_eq!(Apply("vs/workbench/workbench.desktop.main.js", "x", false, false), None);
+		assert_eq!(
+			Apply("vs/workbench/workbench.desktop.main.js", "x", false, false),
+			None
+		);
 	}
 
 	/// The stylesheet payloads append once to owned CSS files only.
 	#[test]
 	fn Files_Append_Owned_Sheets_Once() {
-		let Root = std::env::temp_dir().join(format!(
-			"rest-payload-files-{}",
-			std::process::id()
-		));
+		let Root = std::env::temp_dir()
+			.join(format!("rest-payload-files-{}", std::process::id()));
 
 		let _ = std::fs::remove_dir_all(&Root);
 
 		let Editor = Root.join("vs/editor/browser/widget/editor.css");
 
-		let Terminal = Root.join("vs/workbench/contrib/terminal/browser/media/terminal.css");
+		let Terminal = Root
+			.join("vs/workbench/contrib/terminal/browser/media/terminal.css");
 
 		let Other = Root.join("vs/workbench/browser/media/style.css");
 
@@ -496,11 +546,23 @@ mod Test {
 
 		assert_eq!(First.Unchanged, 0);
 
-		assert!(std::fs::read_to_string(&Editor).unwrap().contains(Store::Vocabulary::Marker::Payload_Editor_GPU));
+		assert!(
+			std::fs::read_to_string(&Editor)
+				.unwrap()
+				.contains(Store::Vocabulary::Marker::Payload_Editor_GPU)
+		);
 
-		assert!(std::fs::read_to_string(&Terminal).unwrap().contains(Store::Vocabulary::Marker::Payload_Terminal_GPU));
+		assert!(
+			std::fs::read_to_string(&Terminal)
+				.unwrap()
+				.contains(Store::Vocabulary::Marker::Payload_Terminal_GPU)
+		);
 
-		assert!(!std::fs::read_to_string(&Other).unwrap().contains(Store::Vocabulary::Marker::Payload_Editor_GPU));
+		assert!(
+			!std::fs::read_to_string(&Other)
+				.unwrap()
+				.contains(Store::Vocabulary::Marker::Payload_Editor_GPU)
+		);
 
 		let Second = Files(&Root, false, false);
 

@@ -154,7 +154,8 @@ pub const Checkpoint_Marker:&str = Store::Vocabulary::Marker::Checkpoint;
 pub const Enablement_Marker:&str = Store::Vocabulary::Marker::Enablement;
 
 /// The `Configuration` marker; its presence means the program already ran.
-pub const Configuration_Marker:&str = Store::Vocabulary::Marker::Override_Config;
+pub const Configuration_Marker:&str =
+	Store::Vocabulary::Marker::Override_Config;
 
 /// The `Drag` marker; its presence means the program already ran.
 pub const Drag_Marker:&str = Store::Vocabulary::Marker::Titlebar_Drag;

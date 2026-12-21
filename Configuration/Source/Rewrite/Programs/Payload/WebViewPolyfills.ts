@@ -34,6 +34,7 @@
 			window.requestIdleCallback = (
 				Callback: (Deadline: {
 					didTimeout: boolean;
+
 					timeRemaining: () => number;
 				}) => void,
 
@@ -66,8 +67,8 @@
 		if (typeof Land["__name"] !== "function") {
 			Land["__name"] = (Target: object, Value: string): object => {
 				Object.defineProperty(Target, "name", {
-					value: Value,
 					configurable: true,
+					value: Value,
 				});
 
 				return Target;

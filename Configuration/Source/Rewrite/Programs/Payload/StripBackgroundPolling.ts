@@ -182,9 +182,9 @@
 			recentlySuppressed: Array<string>;
 		} => {
 			return {
-				suppressedCount: Suppressed,
-
 				recentlySuppressed: SuppressedRingBuffer.slice(),
+
+				suppressedCount: Suppressed,
 			};
 		};
 	}

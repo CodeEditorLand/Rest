@@ -100,7 +100,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 		DisableUIFixes,
 		SourceMaps,
 		match Disable {
-			true => " (ambient: payloads and downstream transforms skipped - vanilla tree)",
+			true =>
+				" (ambient: payloads and downstream transforms skipped - vanilla tree)",
 
 			false => " (ambient: Rest acts on this in Rewrite::Payloads)",
 		},
