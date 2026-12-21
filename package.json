@@ -34,10 +34,10 @@
 		"LICENSE"
 	],
 	"scripts": {
-		"build": "bash prepublishOnly.sh",
+		"build": "sh prepublishOnly.sh",
 		"postinstall": "node postinstall.js",
-		"prepare": "bash Configuration/Source/prepublishOnly.sh",
-		"prepublishOnly": "bash Configuration/Source/prepublishOnly.sh"
+		"prepare": "sh Configuration/Source/prepublishOnly.sh",
+		"prepublishOnly": "sh Configuration/Source/prepublishOnly.sh"
 	},
 	"dependencies": {
 		"@emmetio/css-parser": "0.4.1",

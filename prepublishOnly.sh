@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/usr/bin/env sh
 #===============================================================================
 # prepublishOnly.sh - Build script for @codeeditorland/Rest NPM publishing
 #===============================================================================
@@ -8,7 +8,7 @@
 # lifecycle script.
 #
 # Usage:
-#   bash prepublishOnly.sh
+#   sh prepublishOnly.sh
 #
 # Environment Variables:
 #   REST_BUILD_TARGET - Override the build target (default: auto-detect)

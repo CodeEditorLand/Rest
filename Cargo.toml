@@ -4,7 +4,7 @@ path = "Configuration/Source/Main.rs"
 
 [build-dependencies]
 Compositional = { workspace = true }
-Maintain = { workspace = true }
+Identity = { workspace = true }
 
 serde = { workspace = true, features = ["derive"] }
 toml = { workspace = true }
@@ -271,3 +271,7 @@ path = "Test/Boundary.rs"
 [[test]]
 name = "Define"
 path = "Test/Define.rs"
+
+[[test]]
+name = "Drag"
+path = "Test/Drag.rs"

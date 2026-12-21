@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/usr/bin/env sh
 
 # Compile this package's TypeScript into Target/ with Rest.
 #
