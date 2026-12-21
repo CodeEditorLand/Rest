@@ -88,6 +88,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	.and_then(|Rows| {
 		crate::Fact::LifecyclePhase::Write(
 			std::path::Path::new("Generated/Facts"),
+
 			&Rows,
 		)
 	});

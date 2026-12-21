@@ -104,6 +104,7 @@ pub fn Write(
 /// Collect every member of the `LifecyclePhase` enum from one parsed program.
 pub fn From(
 	Text:&str,
+
 	Program:&Program<'_>,
 ) -> Vec<Common::LifecyclePhase::Row::Row> {
 	for Each in &Program.body {
