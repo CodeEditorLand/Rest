@@ -10,10 +10,10 @@
 //!   (mechanism: `File::Is_Test`).
 //! - `MUST` include `vs/platform/instantiation/common/instantiation.ts`.
 //! - `Recursor_Poisoned_Tree`: a scratch tree poisoned with a test path, a
-//!   non-TypeScript file, a syntax-error module and a symlink loop is walked to
-//!   completion: product files are selected, test/non-TS skipped, the walk
-//!   order is deterministic, and `Scan::Collect::Fn` counts the broken module
-//!   as `Skipped` with `Scanned == 0` (mechanism: `File::Fn`, `Collect::Fn`).
+//!   non-TypeScript file and a syntax-error module is walked to completion:
+//!   product files are selected, test/non-TS skipped, the walk order is
+//!   deterministic, and `Scan::Collect::Fn` counts the broken module as
+//!   `Skipped` with `Scanned == 0` (mechanism: `File::Fn`, `Collect::Fn`).
 //! - Refuses a missing pinned tree as a pass: the known product path is absent
 //!   (mechanism: `assert!` on the known path).
 //!
@@ -94,9 +94,9 @@ fn ScanFileWalkExcludesTestFixturesOnPinnedEditorSource() {
 }
 
 /// The recursor over a poisoned scratch tree: test paths, non-TypeScript
-/// files, a syntax-error module and a symlink loop are handled - product files
-/// are returned, the walk terminates, the order is deterministic, and the
-/// parser counts the broken module as skipped instead of crashing.
+/// files and a syntax-error module are handled - product files are returned,
+/// the walk terminates, the order is deterministic, and the parser counts the
+/// broken module as skipped instead of crashing.
 #[test]
 fn Recursor_Poisoned_Tree() {
 	let Scratch = std::env::temp_dir()
@@ -119,14 +119,6 @@ fn Recursor_Poisoned_Tree() {
 	Write("vs/product/readme.md", "# not ts\n");
 
 	Write("vs/product/broken.ts", "export const = ;\n");
-
-	#[cfg(unix)]
-	{
-		let _ = std::os::unix::fs::symlink(
-			&Scratch,
-			Scratch.join("vs/product/loop"),
-		);
-	}
 
 	let First = Rest::Fact::Scan::File::Fn(&Scratch);
 

@@ -5,8 +5,10 @@
 //! - `Entry`: one payload - its name, the module suffixes it targets, its
 //!   build-time marker, the compiled program it prepends, and whether it is a
 //!   UI/rendering payload (`UI`, skipped under `DisableUIFixes`).
-//! - `Entries() -> &'static [Entry]`: the declared order the payloads prepend
-//!   in. Entry payloads target both workbench entries
+//! - `Entries() -> Vec<Entry>`: the declared order the payloads prepend in,
+//!   with each program read from the live payload directory (`RestPayloadDir`,
+//!   set by `Rest Watch`) when that file exists, else the embedded string.
+//!   Entry payloads target both workbench entries
 //!   (`vs/code/browser/workbench/workbench.js` and
 //!   `vs/code/electron-browser/workbench/workbench.js`). The last four are the
 //!   shell polyfill bundles (`Polyfill/Telemetry`, `Process`, `FileProtocol`,
@@ -45,7 +47,10 @@
 //! to the product tree, not to a Sky page or a Mountain init script - the
 //! Server route serves the Rest tree directly and never loads Sky.
 
-use std::path::{Path, PathBuf};
+use std::{
+	borrow::Cow,
+	path::{Path, PathBuf},
+};
 
 use crate::Rewrite::Program::Effect;
 
@@ -60,8 +65,9 @@ pub struct Entry {
 	/// The build-time marker that proves the payload already landed.
 	pub Marker:&'static str,
 
-	/// The compiled program text prepended to the module.
-	pub Program:&'static str,
+	/// The compiled program text prepended to the module (embedded, or read
+	/// from the live payload directory in a `Rest Watch` session).
+	pub Program:Cow<'static, str>,
 
 	/// Whether this is a UI/rendering payload, skipped under `DisableUIFixes`.
 	pub UI:bool,
@@ -142,7 +148,7 @@ const Payload_Table:[Entry; 15] = [
 
 		Marker:Store::Vocabulary::Marker::Payload_WebView,
 
-		Program:WebView,
+		Program:Cow::Borrowed(WebView),
 
 		UI:false,
 	},
@@ -153,7 +159,7 @@ const Payload_Table:[Entry; 15] = [
 
 		Marker:Store::Vocabulary::Marker::Payload_Lazy_Paint,
 
-		Program:Lazy_Paint,
+		Program:Cow::Borrowed(Lazy_Paint),
 
 		UI:true,
 	},
@@ -164,7 +170,7 @@ const Payload_Table:[Entry; 15] = [
 
 		Marker:Store::Vocabulary::Marker::Payload_Interactivity,
 
-		Program:Interactivity,
+		Program:Cow::Borrowed(Interactivity),
 
 		UI:true,
 	},
@@ -175,7 +181,7 @@ const Payload_Table:[Entry; 15] = [
 
 		Marker:Store::Vocabulary::Marker::Payload_Paint_Prime,
 
-		Program:Paint_Prime,
+		Program:Cow::Borrowed(Paint_Prime),
 
 		UI:true,
 	},
@@ -186,7 +192,7 @@ const Payload_Table:[Entry; 15] = [
 
 		Marker:Store::Vocabulary::Marker::Payload_Mac_Titlebar,
 
-		Program:Mac_Titlebar,
+		Program:Cow::Borrowed(Mac_Titlebar),
 
 		UI:false,
 	},
@@ -197,7 +203,7 @@ const Payload_Table:[Entry; 15] = [
 
 		Marker:Store::Vocabulary::Marker::Payload_Part_Z,
 
-		Program:Part_Z,
+		Program:Cow::Borrowed(Part_Z),
 
 		UI:true,
 	},
@@ -208,7 +214,7 @@ const Payload_Table:[Entry; 15] = [
 
 		Marker:Store::Vocabulary::Marker::Payload_Telemetry_Off,
 
-		Program:Telemetry_Off,
+		Program:Cow::Borrowed(Telemetry_Off),
 
 		UI:false,
 	},
@@ -219,7 +225,7 @@ const Payload_Table:[Entry; 15] = [
 
 		Marker:Store::Vocabulary::Marker::Payload_Polling,
 
-		Program:Polling,
+		Program:Cow::Borrowed(Polling),
 
 		UI:false,
 	},
@@ -230,7 +236,7 @@ const Payload_Table:[Entry; 15] = [
 
 		Marker:Store::Vocabulary::Marker::Payload_Eager_Lifecycle,
 
-		Program:Eager_Lifecycle,
+		Program:Cow::Borrowed(Eager_Lifecycle),
 
 		UI:false,
 	},
@@ -241,7 +247,7 @@ const Payload_Table:[Entry; 15] = [
 
 		Marker:Store::Vocabulary::Marker::Payload_Eager_Activation,
 
-		Program:Eager_Activation,
+		Program:Cow::Borrowed(Eager_Activation),
 
 		UI:false,
 	},
@@ -252,7 +258,7 @@ const Payload_Table:[Entry; 15] = [
 
 		Marker:Store::Vocabulary::Marker::Payload_Eager_Idle,
 
-		Program:Eager_Idle,
+		Program:Cow::Borrowed(Eager_Idle),
 
 		UI:true,
 	},
@@ -263,7 +269,7 @@ const Payload_Table:[Entry; 15] = [
 
 		Marker:Store::Vocabulary::Marker::Payload_Polyfill_Telemetry,
 
-		Program:Polyfill_Telemetry,
+		Program:Cow::Borrowed(Polyfill_Telemetry),
 
 		UI:false,
 	},
@@ -274,7 +280,7 @@ const Payload_Table:[Entry; 15] = [
 
 		Marker:Store::Vocabulary::Marker::Payload_Polyfill_Process,
 
-		Program:Polyfill_Process,
+		Program:Cow::Borrowed(Polyfill_Process),
 
 		UI:false,
 	},
@@ -285,7 +291,7 @@ const Payload_Table:[Entry; 15] = [
 
 		Marker:Store::Vocabulary::Marker::Payload_Polyfill_File_Protocol,
 
-		Program:Polyfill_File_Protocol,
+		Program:Cow::Borrowed(Polyfill_File_Protocol),
 
 		UI:false,
 	},
@@ -296,17 +302,69 @@ const Payload_Table:[Entry; 15] = [
 
 		Marker:Store::Vocabulary::Marker::Payload_Polyfill_IPC,
 
-		Program:Polyfill_IPC,
+		Program:Cow::Borrowed(Polyfill_IPC),
 
 		UI:false,
 	},
 ];
 
-/// The payload table.
-pub fn Entries() -> &'static [Entry] { &Payload_Table }
+/// The live payload directory (`RestPayloadDir`), when a watch session sets
+/// it. Programs are read from disk per call so an edited polyfill or payload
+/// program takes effect on the next transform without rebuilding Rest.
+pub fn Live_Dir() -> Option<PathBuf> {
+	std::env::var("RestPayloadDir")
+		.ok()
+		.map(PathBuf::from)
+		.filter(|Each| !Each.as_os_str().is_empty())
+}
+
+/// Where one entry's live program lives inside the payload directory.
+fn Live_Path(Dir:&Path, Name:&str) -> PathBuf {
+	match Name.strip_prefix("Polyfill") {
+		Some(Rest) => Dir.join("Polyfill").join(format!("{Rest}.js")),
+
+		None => Dir.join("Program").join("Payload").join(format!("{Name}.js")),
+	}
+}
+
+/// The payload table, in declared order, with live programs overlaid when the
+/// payload directory holds them.
+pub fn Entries() -> Vec<Entry> {
+	let Live = Live_Dir();
+
+	Payload_Table
+		.iter()
+		.map(|Each| {
+			let mut Program = Each.Program.clone();
+
+			if let Some(Dir) = &Live {
+				if let Ok(Text) =
+					std::fs::read_to_string(Live_Path(Dir, Each.Name))
+				{
+					Program = Cow::Owned(Text);
+				}
+			}
+
+			Entry {
+				Name:Each.Name,
+
+				Modules:Each.Modules,
+
+				Marker:Each.Marker,
+
+				Program,
+
+				UI:Each.UI,
+			}
+		})
+		.collect()
+}
 
 /// One stylesheet payload: the path predicate, the marker and the sheet text.
 struct Sheet {
+	/// The sheet file name in the live payload directory (`Style/<Name>.css`).
+	Name:&'static str,
+
 	/// Whether the module path is owned by this sheet.
 	Owns:fn(&str) -> bool,
 
@@ -315,6 +373,20 @@ struct Sheet {
 
 	/// The sheet text appended to the owned file.
 	Text:&'static str,
+}
+
+/// The sheet text: live from `Live/Style/<Name>.css` when present, else the
+/// embedded sheet.
+fn Sheet_Text(Sheet:&Sheet, Live:Option<&Path>) -> String {
+	if let Some(Dir) = Live {
+		if let Ok(Text) =
+			std::fs::read_to_string(Dir.join("Style").join(format!("{}.css", Sheet.Name)))
+		{
+			return Text;
+		}
+	}
+
+	Sheet.Text.to_string()
 }
 
 /// Whether `Module` is an `editor/browser/**/*.css` sheet.
@@ -331,6 +403,8 @@ fn Terminal_Owns(Module:&str) -> bool {
 /// The stylesheet payload table.
 const Sheet_Table:[Sheet; 2] = [
 	Sheet {
+		Name:"EditorGPULayer",
+
 		Owns:Editor_Owns,
 
 		Marker:Store::Vocabulary::Marker::Payload_Editor_GPU,
@@ -338,6 +412,8 @@ const Sheet_Table:[Sheet; 2] = [
 		Text:Editor_GPU,
 	},
 	Sheet {
+		Name:"TerminalGPULayer",
+
 		Owns:Terminal_Owns,
 
 		Marker:Store::Vocabulary::Marker::Payload_Terminal_GPU,
@@ -359,7 +435,9 @@ pub fn Apply(Module:&str, Text:&str, Skip:bool, SkipUI:bool) -> Option<Effect> {
 
 	let Normalised = Module.replace('\\', "/");
 
-	let Matching:Vec<&Entry> = Payload_Table
+	let Table = Entries();
+
+	let Matching:Vec<&Entry> = Table
 		.iter()
 		.filter(|Entry| Targets(Entry, &Normalised))
 		.filter(|Entry| !(Entry.UI && SkipUI))
@@ -482,8 +560,15 @@ pub fn Files(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 			continue;
 		}
 
-		if std::fs::write(&Path, format!("{}\n{}", Text.trim_end(), Sheet.Text))
-			.is_ok()
+		let Live = Live_Dir();
+
+		let Sheet_Content = Sheet_Text(Sheet, Live.as_deref());
+
+		if std::fs::write(
+			&Path,
+			format!("{}\n{}", Text.trim_end(), Sheet_Content),
+		)
+		.is_ok()
 		{
 			Report.Written.push(Path);
 		}

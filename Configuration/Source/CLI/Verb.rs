@@ -110,16 +110,17 @@ pub enum Enum {
 		Define:Vec<String>,
 	},
 
-	/// Recompile TypeScript sources as they are written
+	/// Recompile TypeScript sources as they are written; `--Live` watches the
+	/// whole Land workspace and reloads the page
 	#[command(name = "Watch")]
 	Watch {
-		/// Directory to watch for TypeScript files
+		/// Directory to watch for TypeScript files (single-root watch mode)
 		#[arg(long = "Input", short = 'i')]
-		Input:String,
+		Input:Option<String>,
 
 		/// Output directory for compiled JavaScript files
 		#[arg(long = "Output", short = 'o')]
-		Output:String,
+		Output:Option<String>,
 
 		/// ECMAScript target (for example esnext)
 		#[arg(long = "Target", default_value = "esnext")]
@@ -136,6 +137,16 @@ pub enum Enum {
 		/// Use defineForClassFields (VS Code: false)
 		#[arg(long = "UseDefineForClassFields")]
 		UseDefineForClassFields:bool,
+
+		/// Watch the whole workspace (Rest, Sky, Wind, Worker, ...), re-run the
+		/// affected turbo `prepublishOnly` tasks, recompile Sky and reload the
+		/// page
+		#[arg(long = "Live")]
+		Live:bool,
+
+		/// Port of the live-reload endpoint (default LiveReloadPort or 35729)
+		#[arg(long = "Port")]
+		Port:Option<u16>,
 	},
 
 	/// Compile Land's own Element TypeScript with this compiler

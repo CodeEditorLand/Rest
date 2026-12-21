@@ -43,6 +43,8 @@ pub mod Generated;
 
 pub mod Map;
 
+pub mod Product;
+
 pub mod Staging;
 
 pub mod Stylesheet;
@@ -50,11 +52,12 @@ pub mod Stylesheet;
 use crate::{Artifact, Compiler, Configuration, Extension, Layout};
 
 /// The module sides a product's tree serves: a `Static`/`IPC` tree serves the
-/// web and desktop workbenches (no node server), an `ExtensionHost` tree only
-/// the extension host, a `Server` tree every side.
+/// web and desktop workbenches and the node extension host (the Sidecar/Cocoon
+/// lane: `@vscode/ripgrep-universal`, `node-pty`, `@vscode/spdlog`, ...), an
+/// `ExtensionHost` tree only the extension host, a `Server` tree every side.
 fn Needed_Sides(Product:&str) -> &'static [&'static str] {
 	match Product {
-		"Static" | "IPC" => &["Webview", "Desktop", "Shared", "Worker"],
+		"Static" | "IPC" => &["Node", "Webview", "Desktop", "Shared", "Worker"],
 
 		"ExtensionHost" | "ExtensionHostWorker" => &["Node", "Shared"],
 
@@ -320,45 +323,22 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// The fold rules the store froze for this build (`Platform`/`Define`
 	// rows), scoped to the active variant; a store with no rows leaves the
 	// tree vanilla.
-	let Variant = crate::Define::Variant();
+	let Product = crate::Server::Product::Fn(
+		std::path::Path::new(&Out),
+		Disable,
+		DisableUIFixes,
+	);
 
-	let Defines = match crate::Define::Rules(
-		std::path::Path::new(&crate::CLI::Run::Store::Path()),
-		Variant.as_deref(),
-	) {
-		Ok(Each) => Each,
-
-		Err(Cause) => {
-			println!("refused	freeze rules: {Cause}");
-
-			Vec::new()
-		},
-	};
-
-	println!("freezes	{} fold rule(s)", Defines.len());
-
-	let Drag = crate::Rewrite::Drag::Extract(std::path::Path::new(&Out));
+	println!("freezes	{} fold rule(s)", Product.Defines.len());
 
 	println!(
 		"drag	{} drag + {} no-drag selector(s)",
-		Drag.Drag.len(),
-		Drag.NoDrag.len()
+		Product.Drag.Drag.len(),
+		Product.Drag.NoDrag.len()
 	);
 
-	let Realised = crate::Apply::Configured(
-		std::path::Path::new(&Out),
-		&crate::Apply::Policy {
-			Defines:&Defines,
-
-			Drag:Some(&Drag),
-
-			Skip:Disable,
-
-			SkipUI:DisableUIFixes,
-
-			..crate::Apply::Policy::Empty()
-		},
-	);
+	let Realised =
+		crate::Apply::Configured(std::path::Path::new(&Out), &Product.Policy());
 
 	for Each in &Realised.Refused {
 		println!("refused	{}: {}", Each.Module, Each.Reason);
@@ -378,9 +358,24 @@ pub async fn Fn() -> anyhow::Result<()> {
 		Sheets.Unchanged
 	);
 
+	// In a built workbench `environmentService.isBuilt` yields no bundled
+	// extensions (the dev DOM path is empty); rewrite the scanner to read the
+	// shipped `extensions.manifest.json` instead, once, marker guarded.
+	let Builtins = crate::Rewrite::Builtin::Files(std::path::Path::new(&Out), Disable);
+
+	println!(
+		"builtin	{} scanner(s) rewritten \\ {} already present",
+		Builtins.Written.len(),
+		Builtins.Unchanged
+	);
+
 	// A map describes the text the compile produced; the transform pass
 	// rewrote some of those modules, so their maps and map comments go.
-	let Dropped = Map::Fn(&Realised.Written)?;
+	let mut Rewritten = Realised.Written.clone();
+
+	Rewritten.extend(Builtins.Written.iter().cloned());
+
+	let Dropped = Map::Fn(&Rewritten)?;
 
 	let StripSpan = StripStarted.elapsed();
 

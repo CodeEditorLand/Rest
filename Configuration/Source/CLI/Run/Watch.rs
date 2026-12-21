@@ -2,20 +2,32 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the parsed arguments of one `Watch` run: `Input`, `Output`,
-//!   `Target`, `Module`, `SourceMaps` and `UseDefineForClassFields`.
-//! - `Fn(&Struct) -> anyhow::Result<()>`: builds
-//!   `Configuration::Compile::Struct` with `Run::Options::Fn` and the input
-//!   root, then runs `Compiler::Watch::Fn`.
-//! - Refuses a missing `--Input` or `--Output` at parse time (mechanism:
-//!   required clap arguments).
-//! - Refuses an exclusion selection: `Exclude` is always empty because a
-//!   watched rebuild rebuilds the changed file, not a selected set (mechanism:
-//!   fixed field value).
+//! - `Struct`: the parsed arguments of one `Watch` run - the single-root mode
+//!   (`Input`, `Output`, `Target`, `Module`, `SourceMaps`,
+//!   `UseDefineForClassFields`) and the live workspace mode (`Live`, `Port`).
+//! - `Fn(&Struct) -> anyhow::Result<()>`: with `--Input` and `--Output` (and no
+//!   `--Live`) builds `Configuration::Compile::Struct` with `Run::Options::Fn`
+//!   and runs `Compiler::Watch::Fn` over that root; with `--Live` (or neither
+//!   root given) runs `Live::Fn` over the whole Land workspace.
+//! - Refuses a half-specified single-root watch (`--Input` without `--Output`
+//!   or the reverse) with an error naming the missing flag.
+//! - `MUST` select the live mode only when `--Live` is set or both roots are
+//!   absent (mechanism: the `match` on `(Input, Output, Live)`).
 //!
 //! ## Limits
 //!
-//! - The watched root is the `Input` directory; the verb passes no `Pattern`.
+//! - Single-root mode rebuilds the changed file under `Output` with `Exclude`
+//!   empty; the live workspace watch is described in `Live.rs`.
+
+pub mod Inject;
+
+pub mod Live;
+
+pub mod Pipeline;
+
+pub mod Reload;
+
+pub mod Root;
 
 use std::path::PathBuf;
 
@@ -24,11 +36,11 @@ use super::Options;
 
 /// The arguments of one `Watch` run.
 pub struct Struct {
-	/// Directory to watch for TypeScript files.
-	pub Input:String,
+	/// Directory to watch for TypeScript files (single-root mode).
+	pub Input:Option<String>,
 
-	/// Output directory for compiled JavaScript files.
-	pub Output:String,
+	/// Output directory for compiled JavaScript files (single-root mode).
+	pub Output:Option<String>,
 
 	/// ECMAScript target.
 	pub Target:String,
@@ -41,32 +53,67 @@ pub struct Struct {
 
 	/// Whether to use `defineForClassFields`.
 	pub UseDefineForClassFields:bool,
+
+	/// Watch the whole workspace and reload the page.
+	pub Live:bool,
+
+	/// Live-reload port (`LiveReloadPort` env when unset).
+	pub Port:Option<u16>,
 }
 
-/// Run `Watch`: rebuild the changed file on every write under the input root.
+/// Run `Watch`: single-root TypeScript watch, or the workspace live loop.
+///
+/// # Errors
+///
+/// Returns an error when only one of `--Input`/`--Output` is given, when the
+/// single-root watcher fails, or when the live loop cannot start.
 pub async fn Fn(Watch:&Struct) -> anyhow::Result<()> {
-	// The watched root is the input directory: every write under it is a
-	// candidate for a rebuild.
-	Compiler::Watch::Fn(
-		PathBuf::from(&Watch.Input),
-		Configuration::Compile::Struct {
-			Config:Options::Fn(
-				&Watch.Target,
-				&Watch.Module,
-				Watch.SourceMaps,
-				Watch.UseDefineForClassFields,
-			),
+	let Port = Watch.Port.unwrap_or_else(|| {
+		std::env::var("LiveReloadPort")
+			.ok()
+			.and_then(|Each| Each.trim().parse().ok())
+			.unwrap_or(35729)
+	});
 
-			// A watched rebuild carries no exclusion flag: it rebuilds
-			// the file that changed, not a selected set.
-			Entry:vec![vec![Watch.Input.clone()]],
+	match (Watch.Input.is_some(), Watch.Output.is_some(), Watch.Live) {
+		(true, true, false) => {
+			let Input = Watch.Input.clone().unwrap_or_default();
 
-			Exclude:vec![],
+			let Output = Watch.Output.clone().unwrap_or_default();
 
-			Output:Watch.Output.clone(),
+			Compiler::Watch::Fn(
+				PathBuf::from(&Input),
 
-			..Configuration::Compile::Struct::default()
+				Configuration::Compile::Struct {
+					Config:Options::Fn(
+						&Watch.Target,
+						&Watch.Module,
+						Watch.SourceMaps,
+						Watch.UseDefineForClassFields,
+					),
+
+					// A watched rebuild carries no exclusion flag: it
+					// rebuilds the file that changed, not a selected set.
+					Entry:vec![vec![Input]],
+
+					Exclude:vec![],
+
+					Output,
+
+					..Configuration::Compile::Struct::default()
+				},
+			)
+			.await
 		},
-	)
-	.await
+
+		(true, false, _) => {
+			Err(anyhow::anyhow!("Watch: --Output is required with --Input"))
+		},
+
+		(false, true, _) => {
+			Err(anyhow::anyhow!("Watch: --Input is required with --Output"))
+		},
+
+		_ => Live::Fn(&Live::Struct { Port }).await,
+	}
 }

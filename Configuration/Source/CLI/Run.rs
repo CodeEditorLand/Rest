@@ -124,6 +124,8 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			Module,
 			SourceMaps,
 			UseDefineForClassFields,
+			Live,
+			Port,
 		}) => {
 			Watch::Fn(&Watch::Struct {
 				Input,
@@ -132,6 +134,8 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 				Module,
 				SourceMaps,
 				UseDefineForClassFields,
+				Live,
+				Port,
 			})
 			.await
 		},
