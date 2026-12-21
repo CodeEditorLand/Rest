@@ -8,7 +8,11 @@
 //! - `Entries() -> &'static [Entry]`: the declared order the payloads prepend
 //!   in. Entry payloads target both workbench entries
 //!   (`vs/code/browser/workbench/workbench.js` and
-//!   `vs/code/electron-browser/workbench/workbench.js`).
+//!   `vs/code/electron-browser/workbench/workbench.js`). The last four are the
+//!   shell polyfill bundles (`Polyfill/Telemetry`, `Process`, `FileProtocol`,
+//!   `IPCRenderer`) compiled by `Build.rs` `Polyfill()` from
+//!   `Rewrite/Polyfill/*.ts`; they are wire-level (`UI` false) and skipped only
+//!   by `Disable`.
 //! - `Apply(Module, Text, Skip, SkipUI) -> Option<Effect>`:
 //!   - `None` when `Skip` is set (the master `Disable` gate: vanilla tree) or
 //!     no entry names `<Module>`;
@@ -83,6 +87,26 @@ macro_rules! Payload {
 	};
 }
 
+/// Include one bundled shell polyfill from `OUT_DIR/Rewrite/Polyfill`.
+macro_rules! Polyfill {
+	($Path:literal) => {
+		include_str!(concat!(
+			env!("OUT_DIR"),
+			"/Rewrite/Polyfill/",
+			$Path,
+			".js"
+		))
+	};
+}
+
+const Polyfill_Telemetry:&str = Polyfill!("Telemetry");
+
+const Polyfill_File_Protocol:&str = Polyfill!("FileProtocol");
+
+const Polyfill_IPC:&str = Polyfill!("IPCRenderer");
+
+const Polyfill_Process:&str = Polyfill!("Process");
+
 const WebView:&str = Payload!("WebViewPolyfills");
 
 const Lazy_Paint:&str = Payload!("DisableLazyPaint");
@@ -110,7 +134,7 @@ const Editor_GPU:&str = include_str!("Style/EditorGPULayer.css");
 const Terminal_GPU:&str = include_str!("Style/TerminalGPULayer.css");
 
 /// The payload table, in the order the programs prepend.
-const Payload_Table:[Entry; 11] = [
+const Payload_Table:[Entry; 15] = [
 	Entry {
 		Name:"WebViewPolyfills",
 
@@ -231,6 +255,50 @@ const Payload_Table:[Entry; 11] = [
 		Program:Eager_Idle,
 
 		UI:true,
+	},
+	Entry {
+		Name:"PolyfillTelemetry",
+
+		Modules:Workbench_Entries,
+
+		Marker:Store::Vocabulary::Marker::Payload_Polyfill_Telemetry,
+
+		Program:Polyfill_Telemetry,
+
+		UI:false,
+	},
+	Entry {
+		Name:"PolyfillProcess",
+
+		Modules:Workbench_Entries,
+
+		Marker:Store::Vocabulary::Marker::Payload_Polyfill_Process,
+
+		Program:Polyfill_Process,
+
+		UI:false,
+	},
+	Entry {
+		Name:"PolyfillFileProtocol",
+
+		Modules:Workbench_Entries,
+
+		Marker:Store::Vocabulary::Marker::Payload_Polyfill_File_Protocol,
+
+		Program:Polyfill_File_Protocol,
+
+		UI:false,
+	},
+	Entry {
+		Name:"PolyfillIPCRenderer",
+
+		Modules:Workbench_Entries,
+
+		Marker:Store::Vocabulary::Marker::Payload_Polyfill_IPC,
+
+		Program:Polyfill_IPC,
+
+		UI:false,
 	},
 ];
 

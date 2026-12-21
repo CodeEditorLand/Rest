@@ -1,15 +1,60 @@
+# Rest - the JavaScript compiler on OXC and the output-transform engine.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = true
+build = "Configuration/Build.rs"
+default-run = "Rest"
+description = "Rest ⛱️ - The JavaScript compiler on OXC and the output-transform engine."
+edition.workspace = true
+include = [
+	"Configuration/Source/**/*",
+	"LICENSE",
+	"README.md",
+	"CHANGELOG.md",
+	"Configuration/Build.rs",
+	"Cargo.toml",
+]
+license.workspace = true
+name = "Rest"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+cargo-args = ["-Zunstable-options", "-Zrustdoc-scrape-examples"]
+default-target = "x86_64-unknown-linux-gnu"
+targets = [
+	"x86_64-unknown-linux-gnu",
+	"x86_64-apple-darwin",
+	"aarch64-apple-darwin",
+]
+
+[lints]
+workspace = true
+
+[lib]
+crate-type = ["staticlib", "cdylib", "rlib"]
+name = "Rest"
+path = "Configuration/Source/Library.rs"
+
 [[bin]]
 name = "Rest"
 path = "Configuration/Source/Main.rs"
 
-[build-dependencies]
-Compositional = { workspace = true }
-Identity = { workspace = true }
-
-serde = { workspace = true, features = ["derive"] }
-toml = { workspace = true }
+[features]
+default = []
+# Internal development/research only; product builds never enable it.
+Console = ["dep:Console", "Store/Console"]
 
 [dependencies]
+# --- Workspace crates ---
+Common = { workspace = true }
 Composite = { workspace = true }
 Compositional = { workspace = true }
 Console = { workspace = true, optional = true }
@@ -19,246 +64,55 @@ Operational = { workspace = true }
 Projective = { workspace = true }
 Store = { workspace = true }
 
+# --- External crates ---
 anyhow = { workspace = true }
-walkdir = { workspace = true }
+bbtree = { workspace = true }
 chrono = { workspace = true }
 clap = { workspace = true, features = ["derive"] }
 dashmap = { workspace = true }
 futures = { workspace = true }
 globset = { workspace = true }
+lightningcss = { workspace = true }
 notify = { workspace = true }
+oxc_allocator = { workspace = true }
+oxc_ast = { workspace = true }
+oxc_ast_visit = { workspace = true }
+oxc_codegen = { workspace = true }
+oxc_parser = { workspace = true }
+oxc_semantic = { workspace = true }
+oxc_span = { workspace = true }
+oxc_syntax = { workspace = true }
+oxc_transformer = { workspace = true }
 rayon = { workspace = true }
 regex = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-bbtree = { workspace = true }
-
-oxc_allocator = { workspace = true }
-oxc_parser = { workspace = true }
-oxc_transformer = { workspace = true }
-oxc_codegen = { workspace = true }
-oxc_semantic = { workspace = true }
-oxc_span = { workspace = true }
-oxc_ast = { workspace = true }
-oxc_ast_visit = { workspace = true }
-oxc_syntax = { workspace = true }
-
-lightningcss = { workspace = true }
-
 tokio = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
-Common = { workspace = true }
+walkdir = { workspace = true }
+
+[build-dependencies]
+# --- Workspace crates ---
+Compositional = { workspace = true }
+Identity = { workspace = true }
+
+# --- External crates ---
+serde = { workspace = true, features = ["derive"] }
+toml = { workspace = true }
 
 [dev-dependencies]
 Fact = { workspace = true }
-
 tempfile = { workspace = true }
 
-[features]
-default = []
-# Internal development/research only; product builds never enable it.
-Console = ["dep:Console", "Store/Console"]
-
-[lib]
-crate-type = ["staticlib", "cdylib", "rlib"]
-name = "Rest"
-path = "Configuration/Source/Library.rs"
-
-[lints]
-workspace = true
-
-[package]
-build = "Configuration/Build.rs"
-autobenches = false
-autobins = false
-autoexamples = false
-autotests = true
-default-run = "Rest"
-description = "Rest ⛱️"
-edition = "2024"
-include = [
-	"Configuration/Source/**/*",
-	"LICENSE",
-	"README.md",
-	"CHANGELOG.md",
-	"Configuration/Build.rs",
-	"Cargo.toml",
-]
-license-file = "LICENSE"
-name = "Rest"
-repository = "https://github.com/CodeEditorLand/Rest.git"
-version = "0.0.1"
-
-[package.metadata.docs.rs]
-cargo-args = ["-Zunstable-options", "-Zrustdoc-scrape-examples"]
-all-features = true
-default-target = "x86_64-unknown-linux-gnu"
-targets = [
-	"x86_64-unknown-linux-gnu",
-	"x86_64-apple-darwin",
-	"aarch64-apple-darwin",
-]
-
-[[test]]
-name = "Compile"
-path = "Test/Compile.rs"
-
-[[test]]
-name = "Watch"
-path = "Test/Watch.rs"
-
-[[test]]
-name = "Prerequisite"
-path = "Test/Prerequisite.rs"
-
-[[test]]
-name = "Codegen"
-path = "Test/Codegen.rs"
-
-[[test]]
-name = "ExtensionPoint"
-path = "Test/ExtensionPoint.rs"
-
-[[test]]
-name = "Extension"
-path = "Test/Extension.rs"
-
-[[test]]
-name = "Style"
-path = "Test/Style.rs"
-
-[[test]]
-name = "StyleBundle"
-path = "Test/StyleBundle.rs"
-
-[[test]]
-name = "Helper"
-path = "Test/Helper.rs"
-
-[[test]]
-name = "Substitute"
-path = "Test/Substitute.rs"
-
-[[test]]
-name = "Plan"
-path = "Test/Plan.rs"
-
-[[test]]
-name = "Explore"
-path = "Test/Explore.rs"
-
-[[test]]
-name = "Patch"
-path = "Test/Patch.rs"
-
-[[test]]
-name = "SubstituteSelect"
-path = "Test/SubstituteSelect.rs"
-
-[[test]]
-name = "Artifact"
-path = "Test/Artifact.rs"
-
-[[test]]
-name = "SubstituteInfer"
-path = "Test/SubstituteInfer.rs"
-
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Apply"
 path = "Test/Apply.rs"
 
 [[test]]
-name = "SurfaceFact"
-path = "Test/SurfaceFact.rs"
-
-[[test]]
-name = "Strip"
-path = "Test/Strip.rs"
-
-[[test]]
-name = "Replace"
-path = "Test/Replace.rs"
-
-[[test]]
-name = "Effective"
-path = "Test/Effective.rs"
-
-[[test]]
-name = "Disable"
-path = "Test/Disable.rs"
-
-[[test]]
-name = "Identity"
-path = "Test/Identity.rs"
-
-[[test]]
-name = "Hoist"
-path = "Test/Hoist.rs"
-
-[[test]]
-name = "Insert"
-path = "Test/Insert.rs"
-
-[[test]]
-name = "Policy"
-path = "Test/Policy.rs"
-
-[[test]]
-name = "Coordinate"
-path = "Test/Coordinate.rs"
-
-[[test]]
-name = "Exclude"
-path = "Test/Exclude.rs"
-
-[[test]]
-name = "Configure"
-path = "Test/Configure.rs"
-
-[[test]]
-name = "Pipeline"
-path = "Test/Pipeline.rs"
-
-[[test]]
-name = "Rewrite"
-path = "Test/Rewrite.rs"
-
-[[test]]
-name = "Sequential"
-path = "Test/Sequential.rs"
-
-[[test]]
-name = "StaticBlock"
-path = "Test/StaticBlock.rs"
-
-[[test]]
-name = "Receipt"
-path = "Test/Receipt.rs"
-
-[[test]]
-name = "Realize"
-path = "Test/Realize.rs"
-
-[[test]]
-name = "Server"
-path = "Test/Server.rs"
-
-[[test]]
-name = "Model"
-path = "Test/Model.rs"
-
-[[test]]
-name = "Match"
-path = "Test/Match.rs"
-
-[[test]]
-name = "Static"
-path = "Test/Static.rs"
-
-[[test]]
-name = "Fact"
-path = "Test/Fact.rs"
+name = "Artifact"
+path = "Test/Artifact.rs"
 
 [[test]]
 name = "Assembly"
@@ -269,9 +123,161 @@ name = "Boundary"
 path = "Test/Boundary.rs"
 
 [[test]]
+name = "Codegen"
+path = "Test/Codegen.rs"
+
+[[test]]
+name = "Compile"
+path = "Test/Compile.rs"
+
+[[test]]
+name = "Configure"
+path = "Test/Configure.rs"
+
+[[test]]
+name = "Coordinate"
+path = "Test/Coordinate.rs"
+
+[[test]]
 name = "Define"
 path = "Test/Define.rs"
 
 [[test]]
+name = "Disable"
+path = "Test/Disable.rs"
+
+[[test]]
 name = "Drag"
 path = "Test/Drag.rs"
+
+[[test]]
+name = "Effective"
+path = "Test/Effective.rs"
+
+[[test]]
+name = "Exclude"
+path = "Test/Exclude.rs"
+
+[[test]]
+name = "Explore"
+path = "Test/Explore.rs"
+
+[[test]]
+name = "Extension"
+path = "Test/Extension.rs"
+
+[[test]]
+name = "ExtensionPoint"
+path = "Test/ExtensionPoint.rs"
+
+[[test]]
+name = "Fact"
+path = "Test/Fact.rs"
+
+[[test]]
+name = "Helper"
+path = "Test/Helper.rs"
+
+[[test]]
+name = "Hoist"
+path = "Test/Hoist.rs"
+
+[[test]]
+name = "Identity"
+path = "Test/Identity.rs"
+
+[[test]]
+name = "Insert"
+path = "Test/Insert.rs"
+
+[[test]]
+name = "Match"
+path = "Test/Match.rs"
+
+[[test]]
+name = "Model"
+path = "Test/Model.rs"
+
+[[test]]
+name = "Patch"
+path = "Test/Patch.rs"
+
+[[test]]
+name = "Pipeline"
+path = "Test/Pipeline.rs"
+
+[[test]]
+name = "Plan"
+path = "Test/Plan.rs"
+
+[[test]]
+name = "Policy"
+path = "Test/Policy.rs"
+
+[[test]]
+name = "Prerequisite"
+path = "Test/Prerequisite.rs"
+
+[[test]]
+name = "Realize"
+path = "Test/Realize.rs"
+
+[[test]]
+name = "Receipt"
+path = "Test/Receipt.rs"
+
+[[test]]
+name = "Replace"
+path = "Test/Replace.rs"
+
+[[test]]
+name = "Rewrite"
+path = "Test/Rewrite.rs"
+
+[[test]]
+name = "Sequential"
+path = "Test/Sequential.rs"
+
+[[test]]
+name = "Server"
+path = "Test/Server.rs"
+
+[[test]]
+name = "Static"
+path = "Test/Static.rs"
+
+[[test]]
+name = "StaticBlock"
+path = "Test/StaticBlock.rs"
+
+[[test]]
+name = "Strip"
+path = "Test/Strip.rs"
+
+[[test]]
+name = "Style"
+path = "Test/Style.rs"
+
+[[test]]
+name = "StyleBundle"
+path = "Test/StyleBundle.rs"
+
+[[test]]
+name = "Substitute"
+path = "Test/Substitute.rs"
+
+[[test]]
+name = "SubstituteInfer"
+path = "Test/SubstituteInfer.rs"
+
+[[test]]
+name = "SubstituteSelect"
+path = "Test/SubstituteSelect.rs"
+
+[[test]]
+name = "SurfaceFact"
+path = "Test/SurfaceFact.rs"
+
+[[test]]
+name = "Watch"
+path = "Test/Watch.rs"
