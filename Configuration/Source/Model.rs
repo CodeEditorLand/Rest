@@ -79,12 +79,21 @@ pub fn Emit(
 		})
 		.collect::<Vec<_>>();
 
-	Store::Requirement::Write_With(
-		Store,
-		&Requirement,
-		"rest:model",
-		"requirements",
-	)?;
+	// R17: with `Knowledge.redb` absent the projections are still written, but
+	// the store rows (requirements, receipt) are skipped - nothing is created.
+	if Store.is_file() {
+		Store::Requirement::Write_With(
+			Store,
+			&Requirement,
+			"rest:model",
+			"requirements",
+		)?;
+	} else {
+		println!(
+			"note: model store absent ({}); requirement rows not written",
+			Store.display()
+		);
+	}
 
 	let Requirement_Text =
 		Store::Model::Requirement("Rest", Revision, &Requirement);
@@ -111,12 +120,19 @@ pub fn Emit(
 
 	let Run = Receipt::Fn(Revision, &Output);
 
-	Store::Receipt::Write_With(
-		Store,
-		&[Run.clone()],
-		"rest:model",
-		"receipts",
-	)?;
+	if Store.is_file() {
+		Store::Receipt::Write_With(
+			Store,
+			&[Run.clone()],
+			"rest:model",
+			"receipts",
+		)?;
+	} else {
+		println!(
+			"note: model store absent ({}); receipt row not written",
+			Store.display()
+		);
+	}
 
 	Out.push(Projective::File::Write(
 		ElementDir,
