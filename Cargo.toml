@@ -127,6 +127,10 @@ name = "RouteShell"
 path = "Test/RouteShell.rs"
 
 [[test]]
+name = "LifecyclePhase"
+path = "Test/LifecyclePhase.rs"
+
+[[test]]
 name = "TauriConfig"
 path = "Test/TauriConfig.rs"
 

@@ -18,6 +18,8 @@
 //!   passes; their failures are printed to stderr and do not fail the verb.
 //! - It also reflects Sky's `ShellTable` into `Generated/Facts/routeShell.json`
 //!   because that file lies outside the pinned VS Code source scan.
+//! - It also reflects VS Code's `LifecyclePhase` enum into
+//!   `Generated/Facts/lifecyclePhase.json` as its own side pass.
 //! - It derives `Require` rows from `Require/Binaries.json` and
 //!   `Require/Packages.json` under the Land root and writes the `Require` table
 //!   so `Require_Current` compares against fresh input.
@@ -77,6 +79,20 @@ pub fn Fn() -> anyhow::Result<()> {
 	});
 
 	Record::Plain("routeShell", RouteShell);
+
+	// VS Code's `LifecyclePhase` enum is reflected through the same non-scan
+	// side pass into the generated fact tree.
+	let LifecyclePhase = crate::Fact::LifecyclePhase::Fn(std::path::Path::new(
+		"../../Dependency/Microsoft/Dependency/Editor/src/vs/workbench/services/lifecycle/common/lifecycle.ts",
+	))
+	.and_then(|Rows| {
+		crate::Fact::LifecyclePhase::Write(
+			std::path::Path::new("Generated/Facts"),
+			&Rows,
+		)
+	});
+
+	Record::Plain("lifecyclePhase", LifecyclePhase);
 
 	// Mountain's `tauri.conf.json` also lies outside the pinned VS Code source
 	// scan, so reflect it into the generated fact tree as its own side pass.

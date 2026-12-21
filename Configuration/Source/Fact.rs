@@ -81,6 +81,9 @@ pub mod PromptLocations;
 /// The Sky shell variants mapped onto Wind's route catalog.
 pub mod RouteShell;
 
+/// VS Code's lifecycle phases reflected from its `LifecyclePhase` enum.
+pub mod LifecyclePhase;
+
 /// The upstream exported constants Land mirrors, reflected with origins.
 pub mod Constants;
 
