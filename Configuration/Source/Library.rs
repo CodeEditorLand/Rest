@@ -113,8 +113,6 @@ pub mod Classify {
 	pub mod SourceType;
 }
 
-pub mod Inject;
-
 pub mod Insert;
 
 pub mod Layout;

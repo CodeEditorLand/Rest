@@ -188,10 +188,6 @@ name = "Disable"
 path = "Test/Disable.rs"
 
 [[test]]
-name = "Inject"
-path = "Test/Inject.rs"
-
-[[test]]
 name = "Identity"
 path = "Test/Identity.rs"
 

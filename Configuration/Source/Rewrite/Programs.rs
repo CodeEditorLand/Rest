@@ -344,7 +344,9 @@ const Checkpoint_Steps:[Step; 6] = [
 /// The `Checkpoint` programs and shapes.
 pub fn Checkpoint() -> &'static [Step] { &Checkpoint_Steps }
 
-/// The programs and shapes for `platform/storage/common/storage.js`.
+/// The programs and shapes for `platform/storage/common/storage.js`: the
+/// disabled-extensions bridge (`store`/`remove`) and the storage overlay reads
+/// (`get`/`getBoolean`/`getNumber`/`getObject`), one set over one module.
 const Enablement_Steps:[Step; 6] = [
 	Step {
 		Find:Find::Method("store"),
@@ -390,7 +392,9 @@ const Enablement_Steps:[Step; 6] = [
 	},
 ];
 
-/// The `Enablement` programs and shapes.
+/// The `Enablement` programs and shapes; the set is named `storage` in `Sets`
+/// because its module is the storage service and it carries the overlay reads
+/// too.
 pub fn Enablement() -> &'static [Step] { &Enablement_Steps }
 
 /// The programs and shapes for the two `IConfigurationService` implementations.
@@ -463,7 +467,7 @@ const Sets:[(&str, &str, &str, fn() -> &'static [Step]); 6] = [
 	),
 	(
 		"platform/storage/common/storage.js",
-		"enablement",
+		"storage",
 		Enablement_Marker,
 		Enablement,
 	),
