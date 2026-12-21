@@ -115,6 +115,10 @@ name = "Artifact"
 path = "Test/Artifact.rs"
 
 [[test]]
+name = "PromptLocations"
+path = "Test/PromptLocations.rs"
+
+[[test]]
 name = "Assembly"
 path = "Test/Assembly.rs"
 

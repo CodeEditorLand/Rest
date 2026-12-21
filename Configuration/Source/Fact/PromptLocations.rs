@@ -40,11 +40,13 @@ use oxc_ast::ast::{
 	ArrayExpressionElement,
 	BinaryOperator,
 	BindingPattern,
+	Declaration,
 	Expression,
 	ObjectPropertyKind,
 	Program,
 	PropertyKey,
 	Statement,
+	VariableDeclaration,
 };
 use oxc_span::GetSpan;
 
@@ -76,9 +78,10 @@ pub fn From<'a>(
 
 	let mut Out:Vec<Common::Agent::Directory::Row> = Vec::new();
 
-	// Pass 1: top-level string constants (`const NAME = '...'`).
+	// Pass 1: top-level string constants (`const NAME = '...'`, bare or
+	// exported).
 	for Each in &Program.body {
-		let Statement::VariableDeclaration(Decl) = Each else {
+		let Some(Decl) = Declarations(Each) else {
 			continue;
 		};
 
@@ -124,7 +127,7 @@ pub fn From<'a>(
 
 	// Pass 2: `{ path, source, storage }` rows of a top-level array.
 	for Each in &Program.body {
-		let Statement::VariableDeclaration(Decl) = Each else {
+		let Some(Decl) = Declarations(Each) else {
 			continue;
 		};
 
@@ -205,6 +208,26 @@ pub fn From<'a>(
 	}
 
 	Out
+}
+
+/// The variable declaration a top-level statement holds: a bare `const`/`let`
+/// or an `export const`/`export let` (`Statement::ExportDeclaration`).
+fn Declarations<'a>(
+	Statement:&'a Statement<'a>,
+) -> Option<&'a VariableDeclaration<'a>> {
+	match Statement {
+		Statement::VariableDeclaration(Decl) => Some(Decl.as_ref()),
+
+		Statement::ExportDeclaration(Export) => {
+			match &Export.declaration {
+				Declaration::VariableDeclaration(Decl) => Some(Decl.as_ref()),
+
+				_ => None,
+			}
+		},
+
+		_ => None,
+	}
 }
 
 /// The string a literal or substitution-free template holds.

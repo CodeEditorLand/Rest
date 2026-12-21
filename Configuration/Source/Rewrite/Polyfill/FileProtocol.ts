@@ -79,6 +79,12 @@ interface FileSystemResponse {
 /** One protocol's matcher and async handler. */
 interface ProtocolHandler {
 
+	/** Protocol this handler owns, without its trailing colon (`vscode-file`, `file`). */
+	protocol: string;
+
+	/** Whether fetch interception should route this protocol to the handler. */
+	intercept: boolean;
+
 	/** Whether this handler owns `req.protocol`. */
 	matches(req: FileSystemRequest): boolean;
 
@@ -95,8 +101,12 @@ interface ProtocolHandler {
  */
 const VSCodeFileHandler: ProtocolHandler = {
 
+	protocol: "vscode-file",
+
+	intercept: true,
+
 	matches(req: FileSystemRequest): boolean {
-		return req.protocol === "vscode-file";
+		return req.protocol === this.protocol;
 	},
 
 	async handle(req: FileSystemRequest): Promise<FileSystemResponse> {
@@ -253,8 +263,12 @@ function UnwrapReadResult(
  */
 const VSCodeUserDataHandler: ProtocolHandler = {
 
+	protocol: "vscode-userdata",
+
+	intercept: true,
+
 	matches(req: FileSystemRequest): boolean {
-		return req.protocol === "vscode-userdata";
+		return req.protocol === this.protocol;
 	},
 
 	async handle(req: FileSystemRequest): Promise<FileSystemResponse> {
@@ -308,8 +322,12 @@ const VSCodeUserDataHandler: ProtocolHandler = {
  */
 const VSCodeResourceHandler: ProtocolHandler = {
 
+	protocol: "vscode-resource",
+
+	intercept: true,
+
 	matches(req: FileSystemRequest): boolean {
-		return req.protocol === "vscode-resource";
+		return req.protocol === this.protocol;
 	},
 
 	async handle(req: FileSystemRequest): Promise<FileSystemResponse> {
@@ -355,8 +373,12 @@ const VSCodeResourceHandler: ProtocolHandler = {
  */
 const VSCodeRemoteHandler: ProtocolHandler = {
 
+	protocol: "vscode-remote",
+
+	intercept: true,
+
 	matches(req: FileSystemRequest): boolean {
-		return req.protocol === "vscode-remote";
+		return req.protocol === this.protocol;
 	},
 
 	async handle(req: FileSystemRequest): Promise<FileSystemResponse> {
@@ -399,8 +421,13 @@ const VSCodeRemoteHandler: ProtocolHandler = {
  */
 const FileHandler: ProtocolHandler = {
 
+	protocol: "file",
+
+	// Standard file:// is handled by Tauri's security model, not fetch interception.
+	intercept: false,
+
 	matches(req: FileSystemRequest): boolean {
-		return req.protocol === "file";
+		return req.protocol === this.protocol;
 	},
 
 	async handle(req: FileSystemRequest): Promise<FileSystemResponse> {
@@ -454,6 +481,16 @@ const PROTOCOL_HANDLERS: ProtocolHandler[] = [
 
 	FileHandler,
 ];
+
+/**
+ * Protocols routed by fetch interception, derived from the handler registry so
+ * the protocol set has a single owner.
+ */
+const INTERCEPTED_PROTOCOLS: ReadonlySet<string> = new Set(
+	PROTOCOL_HANDLERS.filter((handler) => handler.intercept).map(
+		(handler) => handler.protocol,
+	),
+);
 
 /**
  * Find matching handler for a request
@@ -511,6 +548,8 @@ function parseProtocolURL(url: string): FileSystemRequest {
 function inferMIMEType(path: string): string {
 	const extension = path.split(".").pop()?.toLowerCase();
 
+	// No shared MIME table exists elsewhere in Rest (checked Common/Sky and
+	// Configuration/Source), so this map stays local until one is introduced.
 	const mimeMap: Record<string, string> = {
 		css: "text/css",
 
@@ -622,20 +661,7 @@ function installFetchInterception(): void {
 function needsInterception(url: string): boolean {
 	const protocol = url.split(":")[0] ?? "";
 
-	const interceptedProtocols = [
-		"vscode-file",
-
-		"vscode-userdata",
-
-		"vscode-resource",
-
-		"vscode-remote",
-
-		// Note: We don't intercept standard file:// by default
-		// as it's handled by Tauri's security model
-	];
-
-	return interceptedProtocols.includes(protocol);
+	return INTERCEPTED_PROTOCOLS.has(protocol);
 }
 
 // ============================================================================
