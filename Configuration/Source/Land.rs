@@ -38,6 +38,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let StripComments = Flag!("StripComments");
 
+	let Mangle = Flag!("Mangle");
+
 	let Root = Join!(Paths.Dependency, Paths.Source);
 
 	let Output = Join!(Paths.Target, Paths.Out);
@@ -47,6 +49,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 		SourceMaps,
 		Minify,
 		StripComments,
+		Mangle,
 	);
 
 	println!("{}", Configuration::Profile::Line(&Profile));

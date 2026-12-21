@@ -122,8 +122,11 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let StripComments = Flag!("StripComments");
 
+	// Rename `#private` class members to short names after codegen.
+	let Mangle = Flag!("Mangle");
+
 	println!(
-		"gates	Product={}	Clean={}	Disable={}	DisableUIFixes={}	SourceMaps={}	Minify={}	StripComments={}{}",
+		"gates	Product={}	Clean={}	Disable={}	DisableUIFixes={}	SourceMaps={}	Minify={}	StripComments={}	Mangle={}{}",
 		Product().As_str(),
 		Clean,
 		Disable,
@@ -131,6 +134,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 		SourceMaps,
 		Minify,
 		StripComments,
+		Mangle,
 		match Disable {
 			true =>
 				" (ambient: payloads and downstream transforms skipped - vanilla tree)",
@@ -179,8 +183,13 @@ pub async fn Fn() -> anyhow::Result<()> {
 	);
 
 	// The options the tree is compiled under: declared -> carried, one owner.
-	let Profile =
-		Configuration::Profile::Fn(Paths.Dependency, SourceMaps, Minify, StripComments);
+	let Profile = Configuration::Profile::Fn(
+		Paths.Dependency,
+		SourceMaps,
+		Minify,
+		StripComments,
+		Mangle,
+	);
 
 	println!("{}", Configuration::Profile::Line(&Profile));
 

@@ -48,6 +48,63 @@ pub struct Struct {
 
 	/// Path fragments the compile skips.
 	pub Exclude:Vec<String>,
+
+	/// Compile-time global defines (`KEY=VALUE`): each becomes a `Global`
+	/// fold rule applied to the emitted JavaScript.
+	pub Define:Vec<String>,
+}
+
+/// Turn `KEY=VALUE` define arguments into fold rules: a dotted key
+/// (`import.meta.env.Render`) becomes an `Object`/`Member` rule on the
+/// receiver text before the last dot; a bare key (`__DEV__`) becomes a
+/// `Global` rule.
+fn Defines(Define:&[String]) -> Vec<crate::Define::Rule> {
+	Define
+		.iter()
+		.filter_map(|Each| {
+			let (Key, Value) = Each.split_once('=')?;
+
+			let Key = Key.trim();
+
+			if Key.is_empty() {
+				return None;
+			}
+
+			let Literal = Value.trim().to_string();
+
+			match Key.rsplit_once('.') {
+				Some((Object, Member)) if !Object.is_empty() => {
+					Some(crate::Define::Rule {
+						Source:String::new(),
+
+						Export:String::new(),
+
+						Member:Member.to_string(),
+
+						Object:Object.to_string(),
+
+						Global:String::new(),
+
+						Literal,
+					})
+				},
+
+				_ => Some(crate::Define::Rule {
+					Source:String::new(),
+
+					Export:String::new(),
+
+					Member:String::new(),
+
+					Object:String::new(),
+
+					Global:Key.to_string(),
+
+					Literal,
+				}),
+			}
+		})
+		.collect()
 }
 
 /// Run `Compile`: one build over the selected root.
@@ -81,10 +138,25 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 	let Realised = crate::Apply::Defines(std::path::Path::new(&Compile.Output));
 
 	for Each in &Realised.Refused {
-		println!("refused\t{}: {}", Each.Module, Each.Reason);
+		println!("refused	{}: {}", Each.Module, Each.Reason);
 	}
 
-	println!("folded\t{} module(s)", Realised.Written.len());
+	println!("folded	{} module(s)", Realised.Written.len());
+
+	// Explicit `--Define KEY=VALUE` globals: applied after the store rules so
+	// a build script can set the values esbuild used to carry (`__DEV__`,
+	// `__INCREMENT__`, ...).
+	let Extra = Defines(&Compile.Define);
+
+	if !Extra.is_empty() {
+		let Folded = crate::Apply::Fold(std::path::Path::new(&Compile.Output), &Extra);
+
+		for Each in &Folded.Refused {
+			println!("refused	{}: {}", Each.Module, Each.Reason);
+		}
+
+		println!("defined	{} module(s)", Folded.Written.len());
+	}
 
 	Ok(())
 }

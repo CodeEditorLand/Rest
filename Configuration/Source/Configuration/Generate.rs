@@ -26,6 +26,9 @@ pub struct Struct {
 	/// Minify the generated output.
 	pub Minify:bool,
 
+	/// Rename `#private` class members to short names after codegen.
+	pub Mangle:bool,
+
 	/// Produce a source map.
 	pub SourceMap:bool,
 
@@ -43,6 +46,8 @@ impl Default for Struct {
 
 			Minify:false,
 
+			Mangle:false,
+
 			SourceMap:false,
 
 			SourceMapName:String::new(),
@@ -57,6 +62,8 @@ impl Struct {
 			Comments:Config.Comments,
 
 			Minify:Config.Minify,
+
+			Mangle:Config.Mangle,
 
 			SourceMap:Config.SourceMap,
 

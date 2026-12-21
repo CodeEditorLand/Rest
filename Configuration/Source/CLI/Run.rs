@@ -99,6 +99,7 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			UseDefineForClassFields,
 			Parallel,
 			Exclude,
+			Define,
 		}) => {
 			Compile::Fn(&Compile::Struct {
 				Input,
@@ -109,6 +110,7 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 				UseDefineForClassFields,
 				Parallel,
 				Exclude,
+				Define,
 			})
 			.await
 		},

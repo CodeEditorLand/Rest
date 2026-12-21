@@ -346,7 +346,8 @@ function createVersions(Provided?: ProcessVersions): ProcessVersions {
  */
 function hrtime(time?: [number, number]): [number, number] {
 
-	const now = performance.now() * 1e6; // Convert to nanoseconds
+	// Convert to nanoseconds
+	const now = performance.now() * 1e6;
 
 	const seconds = Math.floor(now / 1e9);
 

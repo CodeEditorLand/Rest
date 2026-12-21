@@ -49,6 +49,8 @@ pub fn Fn(
 	Minify:bool,
 
 	StripComments:bool,
+
+	Mangle:bool,
 ) -> Struct {
 	let Declared = Configuration::Effective::Fn(std::path::Path::new(Root));
 
@@ -61,6 +63,8 @@ pub fn Fn(
 	Config.SourceMap = SourceMaps;
 
 	Config.Minify = Minify;
+
+	Config.Mangle = Mangle;
 
 	if StripComments {
 		Config.Comments = false;

@@ -45,6 +45,9 @@ pub struct Struct {
 	/// Minify the generated output.
 	pub Minify:bool,
 
+	/// Rename `#private` class members to short names.
+	pub Mangle:bool,
+
 	/// The module format the generator emits.
 	pub ModuleFormat:ModuleFormat::Enum,
 
@@ -76,6 +79,8 @@ impl Default for Struct {
 			ExperimentalDecorators:true,
 
 			Minify:false,
+
+			Mangle:false,
 
 			Module:"commonjs".to_string(),
 

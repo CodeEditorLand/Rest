@@ -108,5 +108,19 @@ pub fn Fn(
 		.with_source_type(SourceType)
 		.build(Program);
 
+	// Rename `#private` class members in the emitted text: the pass runs on
+	// the generated JavaScript, after OXC has finished with the AST.
+	let code = match Config.Mangle {
+		true => match crate::Mangle::Fn(&code) {
+			Ok(Some(Next)) => Next,
+
+			Ok(None) => code,
+
+			Err(Errors) => return Err(format!("Mangle errors: {:?}", Errors)),
+		},
+
+		false => code,
+	};
+
 	Ok(Struct { Code:code, Map:map.map(|Each| Each.to_json_string()) })
 }

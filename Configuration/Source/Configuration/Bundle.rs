@@ -139,6 +139,8 @@ impl Struct {
 
 			Minify:self.Minify,
 
+			Mangle:false,
+
 			Module:self.Format.clone(),
 
 			ModuleFormat:crate::Configuration::ModuleFormat::Enum::Parse(

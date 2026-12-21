@@ -104,6 +104,10 @@ pub enum Enum {
 			default_value = crate::CLI::Verb::CompileExclude
 		)]
 		Exclude:Vec<String>,
+
+		/// Compile-time global defines (`KEY=VALUE`, repeatable)
+		#[arg(long = "Define", value_delimiter = ',')]
+		Define:Vec<String>,
 	},
 
 	/// Recompile TypeScript sources as they are written
