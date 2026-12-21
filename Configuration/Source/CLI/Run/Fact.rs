@@ -16,6 +16,9 @@
 //!
 //! - It also derives extensions, surfaces, position and S2 reflow as side
 //!   passes; their failures are printed to stderr and do not fail the verb.
+//! - It derives `Require` rows from `Require/Binaries.json` and
+//!   `Require/Packages.json` under the Land root and writes the `Require`
+//!   table so `Require_Current` compares against fresh input.
 //! - It reads promoted `FactKind` rows from the store; it does not write them.
 
 use super::Record;
@@ -84,6 +87,23 @@ pub fn Fn() -> anyhow::Result<()> {
 		Catalog.Scanned,
 		Catalog.Skipped,
 	);
+
+	// The authored Require/*.json files stay the input; record what they say
+	// so `Require_Current` can compare the store against a fresh derivation.
+	{
+		let Path = std::path::Path::new(&Store);
+
+		let Root = Path
+			.parent()
+			.and_then(std::path::Path::parent)
+			.map(std::path::Path::to_path_buf)
+			.unwrap_or_else(|| std::path::PathBuf::from("."));
+
+		let Outcome = Store::Require::Derive(&Root)
+			.and_then(|Rows| Store::Require::Write(Path, &Rows));
+
+		Record::Plain("require", Outcome);
+	}
 
 	// The manifest contributions join the surface inventory written by the
 	// product pass: merge by id so neither table replaces the other.
