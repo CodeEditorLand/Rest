@@ -15,6 +15,14 @@
 
 /// Re-emit the Element's projections from the store.
 pub fn Fn(Store:&str) {
+	// R17: the build must work without `Knowledge.redb`; `Model::Emit` writes
+	// Requirement and Receipt rows, which would recreate an absent store.
+	if !std::path::Path::new(Store).is_file() {
+		println!("model	store absent ({Store}); projections not re-emitted");
+
+		return;
+	}
+
 	let ElementDir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Revision = std::env::var("LAND_REVISION")

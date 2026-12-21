@@ -191,6 +191,11 @@ fn Dependencies_Of(Parsed:&Value) -> Vec<String> {
 ///
 /// Returns the store's error message when the rows cannot be written.
 pub fn Write(Store:&Path, Outcome:&Outcome) -> Result<usize, String> {
+	// R17: never create the store from a facts run when it is absent.
+	if !Store.is_file() {
+		return Ok(0);
+	}
+
 	Store::Extension::Write_With(
 		Store,
 		&Outcome.Rows,
