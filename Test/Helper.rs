@@ -45,7 +45,7 @@
 
 use std::path::{Path, PathBuf};
 
-use Rest::{Compiler, Configuration};
+use Rest::{Compiler, Configuration, Inline};
 
 /// The fixture, as a real file beside this test.
 fn Fixture() -> PathBuf {
@@ -66,7 +66,7 @@ fn Emitted() -> PathBuf {
 fn InlinesRequireFormOfRuntimeHelpers() {
 	let Code = "var _decorateParam = require(\"@oxc-project/runtime/helpers/decorateParam\");\nclass Service {}\n".to_string();
 
-	let Out = Configuration::Inline::Runtime::Fn(Code);
+	let Out = Inline::Runtime::Fn(Code);
 
 	assert!(!Out.contains("oxc-project"), "no helper require remains: {Out}");
 

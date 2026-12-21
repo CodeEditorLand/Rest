@@ -102,7 +102,7 @@ mod Test {
 	#[test]
 	fn Table_Matches_Product_Json() {
 		let Path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-			.join("../../Sky/Public/product.json");
+			.join("../Sky/Public/product.json");
 
 		let Text =
 			std::fs::read_to_string(&Path).expect("product.json is readable");
