@@ -4,10 +4,10 @@
 //!
 //! - `Fn(Text: &str, FilePath: &str) -> Result<Outcome, Vec<String>>`: parses
 //!   `<Text>` as `FilePath`'s source type and replaces every `new URL("<worker
-//!   entry>", import.meta.url)` (a string literal or a static template
-//!   literal) whose first argument names a
-//!   `WorkerMain.ts`/`.tsx`/`.js` or `Iframe.html` target with `new
-//!   URL("<application><resolved entry>", location.origin)`; prepends `Marker`.
+//!   entry>", import.meta.url)` (a string literal or a static template literal)
+//!   whose first argument names a `WorkerMain.ts`/`.tsx`/`.js` or `Iframe.html`
+//!   target with `new URL("<application><resolved entry>", location.origin)`;
+//!   prepends `Marker`.
 //! - `MUST` resolve each entry relative to the module that names it and convert
 //!   `.ts`/`.tsx` to `.js` (mechanism: `Resolve`).
 //! - `MUST` leave a relative URL that names no worker entry alone (mechanism:
@@ -203,23 +203,27 @@ fn Resolve(File:&str, Relative:&str) -> Option<String> {
 	let Trimmed = match Joined.strip_prefix("out/") {
 		Some(After) => After.to_string(),
 
-		None => match Joined.find("/out/") {
-			Some(Each) => Joined[Each + "/out/".len()..].to_string(),
+		None => {
+			match Joined.find("/out/") {
+				Some(Each) => Joined[Each + "/out/".len()..].to_string(),
 
-			None => match Joined.find("Target/Microsoft/VSCode") {
-				Some(Each) => {
-					let After =
-						&Joined[Each + "Target/Microsoft/VSCode".len()..];
+				None => {
+					match Joined.find("Target/Microsoft/VSCode") {
+						Some(Each) => {
+							let After = &Joined
+								[Each + "Target/Microsoft/VSCode".len()..];
 
-					match After.find('/') {
-						Some(At) => After[At + 1..].to_string(),
+							match After.find('/') {
+								Some(At) => After[At + 1..].to_string(),
 
-						None => After.to_string(),
+								None => After.to_string(),
+							}
+						},
+
+						None => Joined,
 					}
 				},
-
-				None => Joined,
-			},
+			}
 		},
 	};
 

@@ -877,6 +877,7 @@ export async function installProcessPolyfill(): Promise<void> {
  * claiming the guard.
  */
 export function installProcessPolyfillSync(): void {
+
 	// Wind's Install owns `window.vscode.process` on the Electron route.
 	if (
 		typeof window !== "undefined" &&

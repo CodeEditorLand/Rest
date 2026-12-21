@@ -4,30 +4,30 @@
 //!
 //! - `Fn(<Text>) -> Result<Option<String>, Vec<String>>`: renames every
 //!   distinct `#private` class member name in one emitted JavaScript module to
-//!   a short name (`#a`, `#b`, ...), consistently across declarations,
-//!   reads, writes, `in` checks and accessors; `Ok(None)` when the module
-//!   declares no `#private` name.
+//!   a short name (`#a`, `#b`, ...), consistently across declarations, reads,
+//!   writes, `in` checks and accessors; `Ok(None)` when the module declares no
+//!   `#private` name.
 //! - `MUST` map distinct original names to distinct short names in the same
 //!   module (mechanism: one `HashMap<String, String>` filled once per module
 //!   and applied to every span).
-//! - `MUST` apply all edits through `Patch::Fn`, so a drifted span refuses
-//!   the whole rename instead of half-applying it (mechanism: `Patch::Edit`
-//!   with `Expected`).
+//! - `MUST` apply all edits through `Patch::Fn`, so a drifted span refuses the
+//!   whole rename instead of half-applying it (mechanism: `Patch::Edit` with
+//!   `Expected`).
 //! - `MUST` skip a candidate short name that is a reserved word (mechanism:
 //!   `Reserved` check in `Short`).
-//! - Refuses parse diagnostics and patch refusals as `Err`, never a half
-//!   edit (mechanism: `Result`).
+//! - Refuses parse diagnostics and patch refusals as `Err`, never a half edit
+//!   (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - Renames `#private` names only; TypeScript `private` members (erased by
-//!   the transformer before this pass) and ordinary `_`-prefixed properties
-//!   are not renamed yet.
+//! - Renames `#private` names only; TypeScript `private` members (erased by the
+//!   transformer before this pass) and ordinary `_`-prefixed properties are not
+//!   renamed yet.
 //! - Source maps are not rewritten for the renamed spans; a mangled module's
 //!   map points at the pre-mangle column offsets.
-//! - A mangled name's scope is the module text: the same original name in
-//!   two classes of one module gets one short name (still distinct private
-//!   scopes, so semantics hold).
+//! - A mangled name's scope is the module text: the same original name in two
+//!   classes of one module gets one short name (still distinct private scopes,
+//!   so semantics hold).
 //!
 //! Because: emitted modules carry `#private` implementation names that no
 //! consumer can see, and a release build should not ship them in readable
@@ -47,11 +47,44 @@ use crate::Patch;
 /// Names a short identifier must not take (JavaScript reserved words and
 /// strict-mode reserved words that are also valid `IdentifierName`s).
 const Reserved:&[&str] = &[
-	"await", "break", "case", "catch", "class", "const", "continue", "debugger",
-	"default", "delete", "do", "else", "enum", "export", "extends", "false",
-	"finally", "for", "function", "if", "import", "in", "instanceof", "new",
-	"null", "return", "super", "switch", "this", "throw", "true", "try",
-	"typeof", "var", "void", "while", "with", "yield",
+	"await",
+	"break",
+	"case",
+	"catch",
+	"class",
+	"const",
+	"continue",
+	"debugger",
+	"default",
+	"delete",
+	"do",
+	"else",
+	"enum",
+	"export",
+	"extends",
+	"false",
+	"finally",
+	"for",
+	"function",
+	"if",
+	"import",
+	"in",
+	"instanceof",
+	"new",
+	"null",
+	"return",
+	"super",
+	"switch",
+	"this",
+	"throw",
+	"true",
+	"try",
+	"typeof",
+	"var",
+	"void",
+	"while",
+	"with",
+	"yield",
 ];
 
 /// Collect every distinct `#private` name in declaration order.
@@ -76,7 +109,8 @@ impl<'a> Visit<'a> for Collector<'a> {
 /// One candidate short name for the index `N`: `a`..`z`, `A`..`Z`, then
 /// `a0`..`a9`, `aa`.. skipping reserved words.
 fn Short(mut N:usize) -> String {
-	const Letters:&[u8] = b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+	const Letters:&[u8] =
+		b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 	loop {
 		let Base = Letters.len();
@@ -123,17 +157,15 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 
 	let Return = Parser::new(&Allocator, Text, SourceType::mjs()).parse();
 
-	let Errors:Vec<String> = Return
-		.diagnostics
-		.iter()
-		.map(|Each| Each.to_string())
-		.collect();
+	let Errors:Vec<String> =
+		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();
 
 	if !Errors.is_empty() {
 		return Err(Errors);
 	}
 
-	let mut Collect = Collector { Names:Vec::new(), _Mark:std::marker::PhantomData };
+	let mut Collect =
+		Collector { Names:Vec::new(), _Mark:std::marker::PhantomData };
 
 	Collect.visit_program(&Return.program);
 

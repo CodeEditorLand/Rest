@@ -89,19 +89,21 @@ fn Defines(Define:&[String]) -> Vec<crate::Define::Rule> {
 					})
 				},
 
-				_ => Some(crate::Define::Rule {
-					Source:String::new(),
+				_ => {
+					Some(crate::Define::Rule {
+						Source:String::new(),
 
-					Export:String::new(),
+						Export:String::new(),
 
-					Member:String::new(),
+						Member:String::new(),
 
-					Object:String::new(),
+						Object:String::new(),
 
-					Global:Key.to_string(),
+						Global:Key.to_string(),
 
-					Literal,
-				}),
+						Literal,
+					})
+				},
 			}
 		})
 		.collect()
@@ -149,7 +151,8 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 	let Extra = Defines(&Compile.Define);
 
 	if !Extra.is_empty() {
-		let Folded = crate::Apply::Fold(std::path::Path::new(&Compile.Output), &Extra);
+		let Folded =
+			crate::Apply::Fold(std::path::Path::new(&Compile.Output), &Extra);
 
 		for Each in &Folded.Refused {
 			println!("refused	{}: {}", Each.Module, Each.Reason);

@@ -246,9 +246,8 @@ fn Walk(
 fn Polyfill(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
 	use std::path::PathBuf;
 
-	let Source = PathBuf::from("Configuration/Source")
-		.join("Rewrite")
-		.join("Polyfill");
+	let Source =
+		PathBuf::from("Configuration/Source").join("Rewrite").join("Polyfill");
 
 	let Target = PathBuf::from(std::env::var("OUT_DIR")?)
 		.join("Rewrite")

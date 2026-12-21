@@ -14,9 +14,10 @@
 //! - `WorkerEntryBecomesAnAbsoluteUrl`, `NonWorkerUrlIsAbsent` and
 //!   `SecondWorkerRunIsAlreadyPresent`: `Rewrite::Worker::Fn(<Text>, <Module>)`
 //!   rewrites a worker entry to `/Static/Application/<resolved>`, leaves a
-//!   non-worker URL alone and is idempotent; `WorkerEntryInStagingTreeGetsTreeRelativeUrl`
-//!   and `StaticTemplateWorkerEntryBecomesAnAbsoluteUrl` cover the staging
-//!   root strip and a static template literal.
+//!   non-worker URL alone and is idempotent;
+//!   `WorkerEntryInStagingTreeGetsTreeRelativeUrl` and
+//!   `StaticTemplateWorkerEntryBecomesAnAbsoluteUrl` cover the staging root
+//!   strip and a static template literal.
 //! - `StylesheetChainFollowsTheJoin`, `IconThemeChainFollowsItsJoin` and
 //!   `UnrelatedModuleIsAbsent`: `Rewrite::Icon::Fn` appends the marker and
 //!   chain to the `iconsStyleSheet.js` and `fileIconThemeData.js` joins, and
@@ -225,15 +226,14 @@ fn WorkerEntryInStagingTreeGetsTreeRelativeUrl() {
 
 	let Code = "const W = new URL(\"../../../api/worker/extensionHostWorkerMain.ts?esm\", import.meta.url);\n";
 
-	let Text = match Rewrite::Worker::Fn(Code, Staging)
-		.expect("the module parses")
-	{
-		Rewrite::Outcome::Rewritten(Each) => Each,
+	let Text =
+		match Rewrite::Worker::Fn(Code, Staging).expect("the module parses") {
+			Rewrite::Outcome::Rewritten(Each) => Each,
 
-		Other => {
-			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
-		},
-	};
+			Other => {
+				Compositional::Panicked!("expected a rewrite, got {:?}", Other);
+			},
+		};
 
 	assert!(Text.contains(
 		"\"/Static/Application/vs/workbench/api/worker/extensionHostWorkerMain.js\""
@@ -250,14 +250,14 @@ fn StaticTemplateWorkerEntryBecomesAnAbsoluteUrl() {
 
 	let Code = "const W = new URL(`../worker/webWorkerExtensionHostIframe.html`, import.meta.url);\n";
 
-	let Text = match Rewrite::Worker::Fn(Code, Module).expect("the module parses")
-	{
-		Rewrite::Outcome::Rewritten(Each) => Each,
+	let Text =
+		match Rewrite::Worker::Fn(Code, Module).expect("the module parses") {
+			Rewrite::Outcome::Rewritten(Each) => Each,
 
-		Other => {
-			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
-		},
-	};
+			Other => {
+				Compositional::Panicked!("expected a rewrite, got {:?}", Other);
+			},
+		};
 
 	assert!(Text.contains(concat!(
 		"\"/Static/Application/vs/workbench/services/extensions/worker/",

@@ -111,12 +111,16 @@ pub fn Fn(
 	// Rename `#private` class members in the emitted text: the pass runs on
 	// the generated JavaScript, after OXC has finished with the AST.
 	let code = match Config.Mangle {
-		true => match crate::Mangle::Fn(&code) {
-			Ok(Some(Next)) => Next,
+		true => {
+			match crate::Mangle::Fn(&code) {
+				Ok(Some(Next)) => Next,
 
-			Ok(None) => code,
+				Ok(None) => code,
 
-			Err(Errors) => return Err(format!("Mangle errors: {:?}", Errors)),
+				Err(Errors) => {
+					return Err(format!("Mangle errors: {:?}", Errors));
+				},
+			}
 		},
 
 		false => code,
