@@ -26,6 +26,8 @@
 //! the domain knowledge (which columns, which fields) belongs to Rest and is
 //! declared as a plan.
 
+pub mod Facts;
+
 pub mod Plan;
 
 pub mod Receipt;
