@@ -89,3 +89,6 @@ pub mod Constants;
 
 /// Mountain's Tauri configuration reflected as key rows with origins.
 pub mod TauriConfig;
+
+/// Mountain's Track/Effect domain claim table reflected from `Matches` arms.
+pub mod EffectClaims;

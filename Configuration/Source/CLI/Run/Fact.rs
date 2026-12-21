@@ -95,6 +95,23 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	Record::Plain("lifecyclePhase", LifecyclePhase);
 
+	// Mountain's Track/Effect claim table is reflected from the domain
+	// modules' `Matches` arms and resolved against the IPC wire vocabulary.
+	let EffectClaims = crate::Fact::EffectClaims::Fn(
+		std::path::Path::new(
+			"../Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
+		),
+		std::path::Path::new("../Common/Configuration/Source/IPC/Channel.rs"),
+	)
+	.and_then(|Rows| {
+		crate::Fact::EffectClaims::Write(
+			std::path::Path::new("Generated/Facts"),
+			&Rows,
+		)
+	});
+
+	Record::Plain("effectClaims", EffectClaims);
+
 	// Mountain's `tauri.conf.json` also lies outside the pinned VS Code source
 	// scan, so reflect it into the generated fact tree as its own side pass.
 	let TauriConfig = crate::Fact::TauriConfig::Fn(std::path::Path::new(
