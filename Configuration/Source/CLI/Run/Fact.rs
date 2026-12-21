@@ -78,6 +78,20 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	Record::Plain("routeShell", RouteShell);
 
+	// Mountain's `tauri.conf.json` also lies outside the pinned VS Code source
+	// scan, so reflect it into the generated fact tree as its own side pass.
+	let TauriConfig = crate::Fact::TauriConfig::Fn(std::path::Path::new(
+		"../Mountain/tauri.conf.json",
+	))
+	.and_then(|Rows| {
+		crate::Fact::TauriConfig::Write(
+			std::path::Path::new("Generated/Facts"),
+			&Rows,
+		)
+	});
+
+	Record::Plain("tauriConfig", TauriConfig);
+
 	// Keep the claims a review already made: re-mining refreshes the counts
 	// and the sample but never unclaims a motif.
 	let Existing =

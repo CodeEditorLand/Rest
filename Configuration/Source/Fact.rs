@@ -83,3 +83,6 @@ pub mod RouteShell;
 
 /// The upstream exported constants Land mirrors, reflected with origins.
 pub mod Constants;
+
+/// Mountain's Tauri configuration reflected as key rows with origins.
+pub mod TauriConfig;
