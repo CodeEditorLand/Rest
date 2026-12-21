@@ -58,7 +58,7 @@ pub fn Fn(
 
 	let mut Surfaces:Vec<Store::Surface::Type> = Vec::new();
 
-	let mut PromptLocations:Vec<crate::Fact::PromptLocations::Row> = Vec::new();
+	let mut PromptLocations:Vec<Common::Agent::Directory::Row> = Vec::new();
 
 	let mut References:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 

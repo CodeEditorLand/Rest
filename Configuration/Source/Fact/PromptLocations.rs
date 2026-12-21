@@ -6,11 +6,12 @@
 //!   (`promptSyntax/config/promptFileLocations.ts`); the scan runs this
 //!   collector only on that file (mechanism: the suffix check in
 //!   `Fact::Scan::Collect`).
-//! - `Row`: one derived path: `Family` (the declaring array name, or `Folder`
-//!   for a top-level string constant), `Name` (the constant name or
-//!   `Array[index]`), `Path` (the resolved path string), `Source` and `Storage`
-//!   (the enum member names the row declares, empty for a constant) and
-//!   `Origin` (`<file>:<line>` of the declaring expression).
+//! - `Row`: `Common::Agent::Directory::Row`, the one record type the producer
+//!   (this collector) and the consumer (Maintain's build) share: `Family` (the
+//!   declaring array name, or `Folder` for a top-level string constant), `Name`
+//!   (the constant name or `Array[index]`), `Path` (the resolved path string),
+//!   `Source` and `Storage` (the enum member names the row declares, empty for
+//!   a constant) and `Origin` (`<file>:<line>` of the declaring expression).
 //! - `From(Text, Program, Relative) -> Vec<Row>`: resolves every top-level
 //!   `const NAME = '...'` string and every top-level `const NAME = [ { path,
 //!   source, storage } ]` row; a `path` resolves through a string literal, a
@@ -46,7 +47,6 @@ use oxc_ast::ast::{
 	Statement,
 };
 use oxc_span::GetSpan;
-use serde::{Deserialize, Serialize};
 
 /// The suffix of the upstream file this collector reads.
 pub const Pointer:&str = "promptSyntax/config/promptFileLocations.ts";
@@ -64,33 +64,17 @@ const Key_Source:&str = "source";
 
 const Key_Storage:&str = "storage";
 
-/// One prompt or agent path derived from the pointer file.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Row {
-	/// The declaring family: the array name, or `Folder` for a constant.
-	pub Family:String,
-
-	/// The symbol: the constant name or `Array[index]`.
-	pub Name:String,
-
-	/// The resolved path string (e.g. `~/.claude/agents`, `.claude`).
-	pub Path:String,
-
-	/// The `PromptFileSource` member the row declares, or empty.
-	pub Source:String,
-
-	/// The `PromptsStorage` member the row declares, or empty.
-	pub Storage:String,
-
-	/// The upstream origin: `<Relative>:<line>`.
-	pub Origin:String,
-}
-
 /// Collect every prompt and agent path the pointer file declares.
-pub fn From<'a>(Text:&str, Program:&Program<'a>, Relative:&str) -> Vec<Row> {
+pub fn From<'a>(
+	Text:&str,
+
+	Program:&Program<'a>,
+
+	Relative:&str,
+) -> Vec<Common::Agent::Directory::Row> {
 	let mut Constants:BTreeMap<String, String> = BTreeMap::new();
 
-	let mut Out:Vec<Row> = Vec::new();
+	let mut Out:Vec<Common::Agent::Directory::Row> = Vec::new();
 
 	// Pass 1: top-level string constants (`const NAME = '...'`).
 	for Each in &Program.body {
@@ -122,8 +106,8 @@ pub fn From<'a>(Text:&str, Program:&Program<'a>, Relative:&str) -> Vec<Row> {
 				continue;
 			}
 
-			Out.push(Row {
-				Family:String::from("Folder"),
+			Out.push(Common::Agent::Directory::Row {
+				Family:String::from(Family_Folder),
 
 				Name,
 
@@ -203,7 +187,7 @@ pub fn From<'a>(Text:&str, Program:&Program<'a>, Relative:&str) -> Vec<Row> {
 					continue;
 				};
 
-				Out.push(Row {
+				Out.push(Common::Agent::Directory::Row {
 					Family:Family.clone(),
 
 					Name:format!("{Family}[{Index}]"),

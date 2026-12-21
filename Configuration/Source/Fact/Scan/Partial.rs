@@ -60,7 +60,7 @@ pub struct Struct {
 	pub Surfaces:Vec<Store::Surface::Type>,
 
 	/// Prompt and agent source folders declared by the pointer file.
-	pub PromptLocations:Vec<crate::Fact::PromptLocations::Row>,
+	pub PromptLocations:Vec<Common::Agent::Directory::Row>,
 
 	/// Mined call motif hits from the file.
 	pub Mined:Vec<crate::Fact::Mine::Hit>,

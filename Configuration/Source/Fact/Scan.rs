@@ -86,7 +86,7 @@ pub struct Outcome {
 	pub Mined:Vec<Store::Mined::Type>,
 
 	/// Prompt and agent source folders the pointer file declares.
-	pub PromptLocations:Vec<crate::Fact::PromptLocations::Row>,
+	pub PromptLocations:Vec<Common::Agent::Directory::Row>,
 
 	/// Hits per `FactKind` id (including promoted kinds): the matcher's
 	/// coverage of the declared patterns.
