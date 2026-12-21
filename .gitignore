@@ -48,7 +48,9 @@ Thumbs.db
 # 107 MB generated schema dump: exceeds GitHub's 100 MB blob limit and the
 # account's LFS budget. Regenerate locally with the fact scan.
 /Generated/Fact/*.json
+/Model/*.md
 
 # Built binaries and launcher
 /bin/Rest
 /bin/Rest.js
+
