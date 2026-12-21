@@ -13,16 +13,12 @@
 //!
 //! - It does not create the store or verify that the projections are fresh.
 
-/// Re-emit the Element's projections from the store.
+/// Re-emit the Element's projections from the store (or from the generated
+/// `Generated/Facts` tree when `Knowledge.redb` is absent, R17).
 pub fn Fn(Store:&str) {
-	// R17: the build must work without `Knowledge.redb`; `Model::Emit` writes
-	// Requirement and Receipt rows, which would recreate an absent store.
-	if !std::path::Path::new(Store).is_file() {
-		println!("model	store absent ({Store}); projections not re-emitted");
-
-		return;
-	}
-
+	// R17: `Model::Emit` skips its Requirement/Receipt store rows when the
+	// store file is absent and reads the projections from the generated fact
+	// tree, so the projections are still re-emitted without creating a store.
 	let ElementDir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Revision = std::env::var("LAND_REVISION")
