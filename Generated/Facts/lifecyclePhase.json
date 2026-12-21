@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "Starting",
+    "Value": 1,
+    "Origin": "vs/workbench/services/lifecycle/common/lifecycle.ts:201"
+  },
+  {
+    "Name": "Ready",
+    "Value": 2,
+    "Origin": "vs/workbench/services/lifecycle/common/lifecycle.ts:209"
+  },
+  {
+    "Name": "Restored",
+    "Value": 3,
+    "Origin": "vs/workbench/services/lifecycle/common/lifecycle.ts:215"
+  },
+  {
+    "Name": "Eventually",
+    "Value": 4,
+    "Origin": "vs/workbench/services/lifecycle/common/lifecycle.ts:221"
+  }
+]

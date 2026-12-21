@@ -1,0 +1,320 @@
+[
+  {
+    "ID": "authentication",
+    "Owner": "vs/workbench/services/authentication/browser/authenticationService.ts",
+    "Module": "vs/workbench/services/authentication/browser/authenticationService.ts",
+    "Line": 78
+  },
+  {
+    "ID": "breakpoints",
+    "Owner": "vs/workbench/contrib/debug/common/debugSchemas.ts",
+    "Module": "vs/workbench/contrib/debug/common/debugSchemas.ts",
+    "Line": 137
+  },
+  {
+    "ID": "chatContext",
+    "Owner": "vs/workbench/contrib/chat/browser/contextContrib/chatContext.contribution.ts",
+    "Module": "vs/workbench/contrib/chat/browser/contextContrib/chatContext.contribution.ts",
+    "Line": 22
+  },
+  {
+    "ID": "chatOutputRenderers",
+    "Owner": "vs/workbench/contrib/chat/browser/chatOutputItemRenderer.ts",
+    "Module": "vs/workbench/contrib/chat/browser/chatOutputItemRenderer.ts",
+    "Line": 295
+  },
+  {
+    "ID": "chatParticipants",
+    "Owner": "vs/workbench/contrib/chat/browser/chatParticipant.contribution.ts",
+    "Module": "vs/workbench/contrib/chat/browser/chatParticipant.contribution.ts",
+    "Line": 105
+  },
+  {
+    "ID": "chatPlugins",
+    "Owner": "vs/workbench/contrib/chat/common/plugins/agentPluginServiceImpl.ts",
+    "Module": "vs/workbench/contrib/chat/common/plugins/agentPluginServiceImpl.ts",
+    "Line": 1063
+  },
+  {
+    "ID": "chatResources",
+    "Owner": "vs/workbench/contrib/chat/browser/chatResources/chatResourceContributions.ts",
+    "Module": "vs/workbench/contrib/chat/browser/chatResources/chatResourceContributions.ts",
+    "Line": 101
+  },
+  {
+    "ID": "chatSessions",
+    "Owner": "vs/workbench/contrib/chat/browser/chatSessions/chatSessions.contribution.ts",
+    "Module": "vs/workbench/contrib/chat/browser/chatSessions/chatSessions.contribution.ts",
+    "Line": 66
+  },
+  {
+    "ID": "chatViewsWelcome",
+    "Owner": "vs/workbench/contrib/chat/browser/viewsWelcome/chatViewsWelcomeHandler.ts",
+    "Module": "vs/workbench/contrib/chat/browser/viewsWelcome/chatViewsWelcomeHandler.ts",
+    "Line": 46
+  },
+  {
+    "ID": "colors",
+    "Owner": "vs/workbench/services/themes/common/colorExtensionPoint.ts",
+    "Module": "vs/workbench/services/themes/common/colorExtensionPoint.ts",
+    "Line": 29
+  },
+  {
+    "ID": "commands",
+    "Owner": "vs/workbench/services/actions/common/menusExtensionPoint.ts",
+    "Module": "vs/workbench/services/actions/common/menusExtensionPoint.ts",
+    "Line": 940
+  },
+  {
+    "ID": "configuration",
+    "Owner": "vs/workbench/api/common/configurationExtensionPoint.ts",
+    "Module": "vs/workbench/api/common/configurationExtensionPoint.ts",
+    "Line": 247
+  },
+  {
+    "ID": "configurationDefaults",
+    "Owner": "vs/workbench/api/common/configurationExtensionPoint.ts",
+    "Module": "vs/workbench/api/common/configurationExtensionPoint.ts",
+    "Line": 191
+  },
+  {
+    "ID": "continueEditSession",
+    "Owner": "vs/workbench/contrib/editSessions/browser/editSessions.contribution.ts",
+    "Module": "vs/workbench/contrib/editSessions/browser/editSessions.contribution.ts",
+    "Line": 1116
+  },
+  {
+    "ID": "css",
+    "Owner": "vs/workbench/services/themes/browser/cssExtensionPoint.ts",
+    "Module": "vs/workbench/services/themes/browser/cssExtensionPoint.ts",
+    "Line": 32
+  },
+  {
+    "ID": "customEditors",
+    "Owner": "vs/workbench/contrib/customEditor/common/extensionPoint.ts",
+    "Module": "vs/workbench/contrib/customEditor/common/extensionPoint.ts",
+    "Line": 124
+  },
+  {
+    "ID": "debugVisualizers",
+    "Owner": "vs/workbench/contrib/debug/common/debugVisualizers.ts",
+    "Module": "vs/workbench/contrib/debug/common/debugVisualizers.ts",
+    "Line": 276
+  },
+  {
+    "ID": "debuggers",
+    "Owner": "vs/workbench/contrib/debug/common/debugSchemas.ts",
+    "Module": "vs/workbench/contrib/debug/common/debugSchemas.ts",
+    "Line": 20
+  },
+  {
+    "ID": "grammars",
+    "Owner": "vs/workbench/services/textMate/common/TMGrammars.ts",
+    "Module": "vs/workbench/services/textMate/common/TMGrammars.ts",
+    "Line": 30
+  },
+  {
+    "ID": "iconThemes",
+    "Owner": "vs/workbench/services/themes/common/themeExtensionPoints.ts",
+    "Module": "vs/workbench/services/themes/common/themeExtensionPoints.ts",
+    "Line": 57
+  },
+  {
+    "ID": "icons",
+    "Owner": "vs/workbench/services/themes/common/iconExtensionPoint.ts",
+    "Module": "vs/workbench/services/themes/common/iconExtensionPoint.ts",
+    "Line": 28
+  },
+  {
+    "ID": "jsonValidation",
+    "Owner": "vs/workbench/api/common/jsonValidationExtensionPoint.ts",
+    "Module": "vs/workbench/api/common/jsonValidationExtensionPoint.ts",
+    "Line": 27
+  },
+  {
+    "ID": "jsonValidationRegistry",
+    "Owner": "vs/workbench/api/common/jsonValidationExtensionPoint.ts",
+    "Module": "vs/workbench/api/common/jsonValidationExtensionPoint.ts",
+    "Line": 54
+  },
+  {
+    "ID": "keybindings",
+    "Owner": "vs/workbench/services/keybinding/browser/keybindingService.ts",
+    "Module": "vs/workbench/services/keybinding/browser/keybindingService.ts",
+    "Line": 131
+  },
+  {
+    "ID": "languageModelChatProviders",
+    "Owner": "vs/workbench/contrib/chat/common/languageModels.ts",
+    "Module": "vs/workbench/contrib/chat/common/languageModels.ts",
+    "Line": 1051
+  },
+  {
+    "ID": "languageModelToolSets",
+    "Owner": "vs/workbench/contrib/chat/common/tools/languageModelToolsContribution.ts",
+    "Module": "vs/workbench/contrib/chat/common/tools/languageModelToolsContribution.ts",
+    "Line": 153
+  },
+  {
+    "ID": "languageModelTools",
+    "Owner": "vs/workbench/contrib/chat/common/tools/languageModelToolsContribution.ts",
+    "Module": "vs/workbench/contrib/chat/common/tools/languageModelToolsContribution.ts",
+    "Line": 43
+  },
+  {
+    "ID": "languages",
+    "Owner": "vs/workbench/services/language/common/languageService.ts",
+    "Module": "vs/workbench/services/language/common/languageService.ts",
+    "Line": 41
+  },
+  {
+    "ID": "linkPresentationProviders",
+    "Owner": "vs/workbench/services/dataChannel/browser/dataChannelService.ts",
+    "Module": "vs/workbench/services/dataChannel/browser/dataChannelService.ts",
+    "Line": 77
+  },
+  {
+    "ID": "localizations",
+    "Owner": "vs/workbench/contrib/localization/common/localization.contribution.ts",
+    "Module": "vs/workbench/contrib/localization/common/localization.contribution.ts",
+    "Line": 26
+  },
+  {
+    "ID": "menus",
+    "Owner": "vs/workbench/services/actions/common/menusExtensionPoint.ts",
+    "Module": "vs/workbench/services/actions/common/menusExtensionPoint.ts",
+    "Line": 1078
+  },
+  {
+    "ID": "notebookPreload",
+    "Owner": "vs/workbench/contrib/notebook/browser/notebookExtensionPoint.ts",
+    "Module": "vs/workbench/contrib/notebook/browser/notebookExtensionPoint.ts",
+    "Line": 270
+  },
+  {
+    "ID": "notebookRenderer",
+    "Owner": "vs/workbench/contrib/notebook/browser/notebookExtensionPoint.ts",
+    "Module": "vs/workbench/contrib/notebook/browser/notebookExtensionPoint.ts",
+    "Line": 258
+  },
+  {
+    "ID": "notebooks",
+    "Owner": "vs/workbench/contrib/notebook/browser/notebookExtensionPoint.ts",
+    "Module": "vs/workbench/contrib/notebook/browser/notebookExtensionPoint.ts",
+    "Line": 246
+  },
+  {
+    "ID": "problemMatchers",
+    "Owner": "vs/workbench/contrib/tasks/common/problemMatcher.ts",
+    "Module": "vs/workbench/contrib/tasks/common/problemMatcher.ts",
+    "Line": 1864
+  },
+  {
+    "ID": "problemPatterns",
+    "Owner": "vs/workbench/contrib/tasks/common/problemMatcher.ts",
+    "Module": "vs/workbench/contrib/tasks/common/problemMatcher.ts",
+    "Line": 1431
+  },
+  {
+    "ID": "productIconThemes",
+    "Owner": "vs/workbench/services/themes/common/themeExtensionPoints.ts",
+    "Module": "vs/workbench/services/themes/common/themeExtensionPoints.ts",
+    "Line": 86
+  },
+  {
+    "ID": "remoteCodingAgents",
+    "Owner": "vs/workbench/contrib/remoteCodingAgents/browser/remoteCodingAgents.contribution.ts",
+    "Module": "vs/workbench/contrib/remoteCodingAgents/browser/remoteCodingAgents.contribution.ts",
+    "Line": 25
+  },
+  {
+    "ID": "remoteHelp",
+    "Owner": "vs/workbench/services/remote/common/remoteExplorerService.ts",
+    "Module": "vs/workbench/services/remote/common/remoteExplorerService.ts",
+    "Line": 87
+  },
+  {
+    "ID": "resourceLabelFormatters",
+    "Owner": "vs/workbench/services/label/common/labelService.ts",
+    "Module": "vs/workbench/services/label/common/labelService.ts",
+    "Line": 32
+  },
+  {
+    "ID": "semanticTokenModifiers",
+    "Owner": "vs/workbench/services/themes/common/tokenClassificationExtensionPoint.ts",
+    "Module": "vs/workbench/services/themes/common/tokenClassificationExtensionPoint.ts",
+    "Line": 58
+  },
+  {
+    "ID": "semanticTokenScopes",
+    "Owner": "vs/workbench/services/themes/common/tokenClassificationExtensionPoint.ts",
+    "Module": "vs/workbench/services/themes/common/tokenClassificationExtensionPoint.ts",
+    "Line": 80
+  },
+  {
+    "ID": "semanticTokenTypes",
+    "Owner": "vs/workbench/services/themes/common/tokenClassificationExtensionPoint.ts",
+    "Module": "vs/workbench/services/themes/common/tokenClassificationExtensionPoint.ts",
+    "Line": 29
+  },
+  {
+    "ID": "snippets",
+    "Owner": "vs/workbench/contrib/snippets/browser/snippetsService.ts",
+    "Module": "vs/workbench/contrib/snippets/browser/snippetsService.ts",
+    "Line": 115
+  },
+  {
+    "ID": "speechProviders",
+    "Owner": "vs/workbench/contrib/speech/browser/speechService.ts",
+    "Module": "vs/workbench/contrib/speech/browser/speechService.ts",
+    "Line": 27
+  },
+  {
+    "ID": "statusBarItems",
+    "Owner": "vs/workbench/api/browser/statusBarExtensionPoint.ts",
+    "Module": "vs/workbench/api/browser/statusBarExtensionPoint.ts",
+    "Line": 251
+  },
+  {
+    "ID": "submenus",
+    "Owner": "vs/workbench/services/actions/common/menusExtensionPoint.ts",
+    "Module": "vs/workbench/services/actions/common/menusExtensionPoint.ts",
+    "Line": 1019
+  },
+  {
+    "ID": "taskDefinitions",
+    "Owner": "vs/workbench/contrib/tasks/common/taskDefinitionRegistry.ts",
+    "Module": "vs/workbench/contrib/tasks/common/taskDefinitionRegistry.ts",
+    "Line": 86
+  },
+  {
+    "ID": "terminalQuickFixes",
+    "Owner": "vs/workbench/contrib/terminalContrib/quickFix/browser/terminalQuickFixService.ts",
+    "Module": "vs/workbench/contrib/terminalContrib/quickFix/browser/terminalQuickFixService.ts",
+    "Line": 95
+  },
+  {
+    "ID": "themes",
+    "Owner": "vs/workbench/services/themes/common/themeExtensionPoints.ts",
+    "Module": "vs/workbench/services/themes/common/themeExtensionPoints.ts",
+    "Line": 25
+  },
+  {
+    "ID": "views",
+    "Owner": "vs/workbench/api/browser/viewsExtensionPoint.ts",
+    "Module": "vs/workbench/api/browser/viewsExtensionPoint.ts",
+    "Line": 259
+  },
+  {
+    "ID": "viewsContainers",
+    "Owner": "vs/workbench/api/browser/viewsExtensionPoint.ts",
+    "Module": "vs/workbench/api/browser/viewsExtensionPoint.ts",
+    "Line": 253
+  },
+  {
+    "ID": "walkthroughs",
+    "Owner": "vs/workbench/contrib/welcomeGettingStarted/browser/gettingStartedExtensionPoint.ts",
+    "Module": "vs/workbench/contrib/welcomeGettingStarted/browser/gettingStartedExtensionPoint.ts",
+    "Line": 13
+  }
+]

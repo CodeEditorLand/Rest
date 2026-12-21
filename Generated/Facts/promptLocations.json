@@ -1,0 +1,250 @@
+[
+  {
+    "Family": "Folder",
+    "Name": "CLAUDE_CONFIG_FOLDER",
+    "Path": ".claude",
+    "Source": "",
+    "Storage": "",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:67"
+  },
+  {
+    "Family": "Folder",
+    "Name": "COPILOT_CONFIG_FOLDER",
+    "Path": ".copilot",
+    "Source": "",
+    "Storage": "",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:72"
+  },
+  {
+    "Family": "Folder",
+    "Name": "GITHUB_CONFIG_FOLDER",
+    "Path": ".github",
+    "Source": "",
+    "Storage": "",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:92"
+  },
+  {
+    "Family": "Folder",
+    "Name": "PROMPT_DEFAULT_SOURCE_FOLDER",
+    "Path": ".github/prompts",
+    "Source": "",
+    "Storage": "",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:97"
+  },
+  {
+    "Family": "Folder",
+    "Name": "INSTRUCTIONS_DEFAULT_SOURCE_FOLDER",
+    "Path": ".github/instructions",
+    "Source": "",
+    "Storage": "",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:102"
+  },
+  {
+    "Family": "Folder",
+    "Name": "LEGACY_MODE_DEFAULT_SOURCE_FOLDER",
+    "Path": ".github/chatmodes",
+    "Source": "",
+    "Storage": "",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:107"
+  },
+  {
+    "Family": "Folder",
+    "Name": "AGENTS_SOURCE_FOLDER",
+    "Path": ".github/agents",
+    "Source": "",
+    "Storage": "",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:112"
+  },
+  {
+    "Family": "Folder",
+    "Name": "CLAUDE_AGENTS_SOURCE_FOLDER",
+    "Path": ".claude/agents",
+    "Source": "",
+    "Storage": "",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:117"
+  },
+  {
+    "Family": "Folder",
+    "Name": "COPILOT_USER_AGENTS_SOURCE_FOLDER",
+    "Path": "~/.copilot/agents",
+    "Source": "",
+    "Storage": "",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:122"
+  },
+  {
+    "Family": "Folder",
+    "Name": "CLAUDE_RULES_SOURCE_FOLDER",
+    "Path": ".claude/rules",
+    "Source": "",
+    "Storage": "",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:127"
+  },
+  {
+    "Family": "Folder",
+    "Name": "HOOKS_SOURCE_FOLDER",
+    "Path": ".github/hooks",
+    "Source": "",
+    "Storage": "",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:132"
+  },
+  {
+    "Family": "DEFAULT_SKILL_SOURCE_FOLDERS",
+    "Name": "DEFAULT_SKILL_SOURCE_FOLDERS[0]",
+    "Path": ".agents/skills",
+    "Source": "AgentsWorkspace",
+    "Storage": "local",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:173"
+  },
+  {
+    "Family": "DEFAULT_SKILL_SOURCE_FOLDERS",
+    "Name": "DEFAULT_SKILL_SOURCE_FOLDERS[1]",
+    "Path": ".github/skills",
+    "Source": "GitHubWorkspace",
+    "Storage": "local",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:174"
+  },
+  {
+    "Family": "DEFAULT_SKILL_SOURCE_FOLDERS",
+    "Name": "DEFAULT_SKILL_SOURCE_FOLDERS[2]",
+    "Path": ".claude/skills",
+    "Source": "ClaudeWorkspace",
+    "Storage": "local",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:175"
+  },
+  {
+    "Family": "DEFAULT_SKILL_SOURCE_FOLDERS",
+    "Name": "DEFAULT_SKILL_SOURCE_FOLDERS[3]",
+    "Path": "~/.agents/skills",
+    "Source": "AgentsPersonal",
+    "Storage": "user",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:176"
+  },
+  {
+    "Family": "DEFAULT_SKILL_SOURCE_FOLDERS",
+    "Name": "DEFAULT_SKILL_SOURCE_FOLDERS[4]",
+    "Path": "~/.copilot/skills",
+    "Source": "CopilotPersonal",
+    "Storage": "user",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:177"
+  },
+  {
+    "Family": "DEFAULT_SKILL_SOURCE_FOLDERS",
+    "Name": "DEFAULT_SKILL_SOURCE_FOLDERS[5]",
+    "Path": "~/.claude/skills",
+    "Source": "ClaudePersonal",
+    "Storage": "user",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:178"
+  },
+  {
+    "Family": "DEFAULT_INSTRUCTIONS_SOURCE_FOLDERS",
+    "Name": "DEFAULT_INSTRUCTIONS_SOURCE_FOLDERS[0]",
+    "Path": ".github/instructions",
+    "Source": "GitHubWorkspace",
+    "Storage": "local",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:185"
+  },
+  {
+    "Family": "DEFAULT_INSTRUCTIONS_SOURCE_FOLDERS",
+    "Name": "DEFAULT_INSTRUCTIONS_SOURCE_FOLDERS[1]",
+    "Path": ".claude/rules",
+    "Source": "ClaudeWorkspace",
+    "Storage": "local",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:186"
+  },
+  {
+    "Family": "DEFAULT_INSTRUCTIONS_SOURCE_FOLDERS",
+    "Name": "DEFAULT_INSTRUCTIONS_SOURCE_FOLDERS[2]",
+    "Path": "~/.copilot/instructions",
+    "Source": "CopilotPersonal",
+    "Storage": "user",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:187"
+  },
+  {
+    "Family": "DEFAULT_INSTRUCTIONS_SOURCE_FOLDERS",
+    "Name": "DEFAULT_INSTRUCTIONS_SOURCE_FOLDERS[3]",
+    "Path": "~/.claude/rules",
+    "Source": "ClaudePersonal",
+    "Storage": "user",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:188"
+  },
+  {
+    "Family": "DEFAULT_PROMPT_SOURCE_FOLDERS",
+    "Name": "DEFAULT_PROMPT_SOURCE_FOLDERS[0]",
+    "Path": ".github/prompts",
+    "Source": "GitHubWorkspace",
+    "Storage": "local",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:195"
+  },
+  {
+    "Family": "DEFAULT_AGENT_SOURCE_FOLDERS",
+    "Name": "DEFAULT_AGENT_SOURCE_FOLDERS[0]",
+    "Path": ".github/agents",
+    "Source": "GitHubWorkspace",
+    "Storage": "local",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:202"
+  },
+  {
+    "Family": "DEFAULT_AGENT_SOURCE_FOLDERS",
+    "Name": "DEFAULT_AGENT_SOURCE_FOLDERS[1]",
+    "Path": ".claude/agents",
+    "Source": "ClaudeWorkspace",
+    "Storage": "local",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:203"
+  },
+  {
+    "Family": "DEFAULT_AGENT_SOURCE_FOLDERS",
+    "Name": "DEFAULT_AGENT_SOURCE_FOLDERS[2]",
+    "Path": "~/.copilot/agents",
+    "Source": "CopilotPersonal",
+    "Storage": "user",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:204"
+  },
+  {
+    "Family": "DEFAULT_AGENT_SOURCE_FOLDERS",
+    "Name": "DEFAULT_AGENT_SOURCE_FOLDERS[3]",
+    "Path": "~/.claude/agents",
+    "Source": "ClaudePersonal",
+    "Storage": "user",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:205"
+  },
+  {
+    "Family": "DEFAULT_HOOK_FILE_PATHS",
+    "Name": "DEFAULT_HOOK_FILE_PATHS[0]",
+    "Path": ".github/hooks",
+    "Source": "GitHubWorkspace",
+    "Storage": "local",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:213"
+  },
+  {
+    "Family": "DEFAULT_HOOK_FILE_PATHS",
+    "Name": "DEFAULT_HOOK_FILE_PATHS[1]",
+    "Path": ".claude/settings.local.json",
+    "Source": "ClaudeWorkspaceLocal",
+    "Storage": "local",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:214"
+  },
+  {
+    "Family": "DEFAULT_HOOK_FILE_PATHS",
+    "Name": "DEFAULT_HOOK_FILE_PATHS[2]",
+    "Path": ".claude/settings.json",
+    "Source": "ClaudeWorkspace",
+    "Storage": "local",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:215"
+  },
+  {
+    "Family": "DEFAULT_HOOK_FILE_PATHS",
+    "Name": "DEFAULT_HOOK_FILE_PATHS[3]",
+    "Path": "~/.copilot/hooks",
+    "Source": "CopilotPersonal",
+    "Storage": "user",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:216"
+  },
+  {
+    "Family": "DEFAULT_HOOK_FILE_PATHS",
+    "Name": "DEFAULT_HOOK_FILE_PATHS[4]",
+    "Path": "~/.claude/settings.json",
+    "Source": "ClaudePersonal",
+    "Storage": "user",
+    "Origin": "vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts:217"
+  }
+]

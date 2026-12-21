@@ -1,0 +1,38 @@
+{
+  "matched": [
+    [
+      "ChannelUse",
+      93
+    ],
+    [
+      "Channels",
+      99
+    ],
+    [
+      "Commands",
+      206
+    ],
+    [
+      "ExtensionPoints",
+      53
+    ],
+    [
+      "Keybindings",
+      229
+    ],
+    [
+      "Menus",
+      531
+    ],
+    [
+      "Proxies",
+      170
+    ],
+    [
+      "Services",
+      815
+    ]
+  ],
+  "scanned": 7966,
+  "skipped": 0
+}

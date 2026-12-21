@@ -1,0 +1,3530 @@
+[
+  {
+    "Command": "AutomationCommands.createManually",
+    "Group": "navigation",
+    "When": "modalEnabled",
+    "Module": "vs/sessions/contrib/automations/browser/automationsModalActions.ts",
+    "Line": 190
+  },
+  {
+    "Command": "AutomationCommands.duplicate",
+    "Group": "3_copy",
+    "When": "ContextKeyExpr.and(modalEnabled, AutomationModalRowEventContext.negate())",
+    "Module": "vs/sessions/contrib/automations/browser/automationsModalActions.ts",
+    "Line": 172
+  },
+  {
+    "Command": "AutomationCommands.export",
+    "Group": "3_copy",
+    "When": "ContextKeyExpr.and(modalEnabled, AutomationModalRowCloudContext.negate())",
+    "Module": "vs/sessions/contrib/automations/browser/automationsModalActions.ts",
+    "Line": 176
+  },
+  {
+    "Command": "AutomationCommands.openOnGitHub",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(modalEnabled, AutomationModalRowExternalContext)",
+    "Module": "vs/sessions/contrib/automations/browser/automationsModalActions.ts",
+    "Line": 168
+  },
+  {
+    "Command": "AutomationCommands.refresh",
+    "Group": "navigation",
+    "When": "cloudEnabled",
+    "Module": "vs/sessions/contrib/automations/browser/automationsModalActions.ts",
+    "Line": 204
+  },
+  {
+    "Command": "AutomationCommands.showSharedByOthers",
+    "Group": "1_state",
+    "When": "ContextKeyExpr.and(cloudEnabled, AutomationsModalHasOthersContext)",
+    "Module": "vs/sessions/contrib/automations/browser/automationsModalActions.ts",
+    "Line": 208
+  },
+  {
+    "Command": "AutomationsModalCommands.openLatestSession",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(modalEnabled, AutomationModalRowHasLatestSessionContext, AutomationModalMenuInPanelContext.negate())",
+    "Module": "vs/sessions/contrib/automations/browser/automationsModalActions.ts",
+    "Line": 156
+  },
+  {
+    "Command": "AutomationsModalCommands.run",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(modalEnabled, AutomationModalMenuInPanelContext.negate())",
+    "Module": "vs/sessions/contrib/automations/browser/automationsModalActions.ts",
+    "Line": 151
+  },
+  {
+    "Command": "action.item",
+    "Group": "4_externally_contributed",
+    "When": "",
+    "Module": "vs/workbench/contrib/chat/browser/chatSessions/chatSessions.contribution.ts",
+    "Line": 684
+  },
+  {
+    "Command": "command",
+    "Group": "",
+    "When": "command.precondition",
+    "Module": "vs/platform/actions/common/actions.ts",
+    "Line": 854
+  },
+  {
+    "Command": "command",
+    "Group": "",
+    "When": "ContextKeyExpr.equals('config.window.nativeTabs', true)",
+    "Module": "vs/workbench/electron-browser/desktop.contribution.ts",
+    "Line": 105
+  },
+  {
+    "Command": "command",
+    "Group": "SessionCanvasMenuGroup.Available",
+    "When": "when",
+    "Module": "vs/sessions/contrib/canvases/browser/windowCanvases.contribution.ts",
+    "Line": 72
+  },
+  {
+    "Command": "command",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(\r\n\t\tChatContextKeys.enabled,\r\n\t\tContextKeyExpr.equals('view', ChatViewId),\r\n\t\tIsSessionsWindowContext.negate(),\r\n\t\tChatCustomizationsInChatInputContext.negate(),\r\n\t)",
+    "Module": "vs/workbench/contrib/chat/browser/aiCustomization/chatCustomizations.contribution.ts",
+    "Line": 73
+  },
+  {
+    "Command": "command",
+    "Group": "remoteGroup",
+    "When": "command.precondition",
+    "Module": "vs/workbench/contrib/editSessions/browser/editSessions.contribution.ts",
+    "Line": 948
+  },
+  {
+    "Command": "compareResourceCommand",
+    "Group": "3_compare",
+    "When": "ContextKeyExpr.and(ResourceContextKey.HasResource, ResourceSelectedForCompareContext, isFileOrUntitledResourceContextKey, WorkbenchListDoubleSelection.toNegated())",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 422
+  },
+  {
+    "Command": "compareSelectedCommand",
+    "Group": "1_compare",
+    "When": "ContextKeyExpr.and(ResourceContextKey.HasResource, TwoEditorsSelectedInGroupContext, SelectedEditorsInGroupFileOrUntitledResourceContextKey)",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 451
+  },
+  {
+    "Command": "compareSelectedCommand",
+    "Group": "3_compare",
+    "When": "ContextKeyExpr.and(ResourceContextKey.HasResource, WorkbenchListDoubleSelection, OpenEditorsSelectedFileOrUntitledContext)",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 444
+  },
+  {
+    "Command": "copyPathCommand",
+    "Group": "1_cutcopypaste",
+    "When": "ResourceContextKey.IsFileSystemResource",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 338
+  },
+  {
+    "Command": "copyPathCommand",
+    "Group": "6_copypath",
+    "When": "ResourceContextKey.IsFileSystemResource",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 623
+  },
+  {
+    "Command": "copyRelativePathCommand",
+    "Group": "1_cutcopypaste",
+    "When": "ResourceContextKey.IsFileSystemResource",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 345
+  },
+  {
+    "Command": "copyRelativePathCommand",
+    "Group": "6_copypath",
+    "When": "ResourceContextKey.IsFileSystemResource",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 630
+  },
+  {
+    "Command": "hidePanelCommand",
+    "Group": "SessionActivityBarGroup.Panel",
+    "When": "ContextKeyExpr.and(sessionActivityBarPanelWhen, PanelVisibleContext)",
+    "Module": "vs/sessions/browser/layoutActions.ts",
+    "Line": 483
+  },
+  {
+    "Command": "hidePanelCommand",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(titleBarPanelWhen, PanelVisibleContext)",
+    "Module": "vs/sessions/browser/layoutActions.ts",
+    "Line": 469
+  },
+  {
+    "Command": "legacyAction.desc",
+    "Group": "",
+    "When": "copilotCliUnavailable",
+    "Module": "vs/workbench/contrib/terminal/electron-browser/terminalInstallActions.ts",
+    "Line": 161
+  },
+  {
+    "Command": "openToSideCommand",
+    "Group": "navigation",
+    "When": "isFileOrUntitledResourceContextKey",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 316
+  },
+  {
+    "Command": "reportIssue",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/contrib/issue/common/issue.contribution.ts",
+    "Line": 121
+  },
+  {
+    "Command": "resizeAllDiffsTogether",
+    "Group": "1_diff",
+    "When": "ContextKeyExpr.and(desktopMultiDiffEditorTitle, MainEditorAreaVisibleContext, notInlineDiffView)",
+    "Module": "vs/workbench/contrib/sessionChanges/browser/changesEditorActions.ts",
+    "Line": 254
+  },
+  {
+    "Command": "resizeAllDiffsTogether",
+    "Group": "secondary/1_diff",
+    "When": "ContextKeyExpr.and(changesEditorHeaderVisible, notInlineDiffView)",
+    "Module": "vs/workbench/contrib/sessionChanges/browser/changesEditorActions.ts",
+    "Line": 260
+  },
+  {
+    "Command": "revealInFilesViewCommand",
+    "Group": "group",
+    "When": "ContextKeyExpr.and(when, IsSessionsWindowContext)",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 178
+  },
+  {
+    "Command": "revealInOsCommand",
+    "Group": "navigation",
+    "When": "REVEAL_IN_OS_WHEN_CONTEXT",
+    "Module": "vs/workbench/contrib/files/electron-browser/fileActions.contribution.ts",
+    "Line": 69
+  },
+  {
+    "Command": "revealInSideBarCommand",
+    "Group": "group",
+    "When": "ContextKeyExpr.and(when, IsSessionsWindowContext.negate())",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 177
+  },
+  {
+    "Command": "selectForCompareCommand",
+    "Group": "3_compare",
+    "When": "ContextKeyExpr.and(ResourceContextKey.HasResource, isFileOrUntitledResourceContextKey, WorkbenchListDoubleSelection.toNegated())",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 433
+  },
+  {
+    "Command": "showPanelCommand",
+    "Group": "SessionActivityBarGroup.Panel",
+    "When": "ContextKeyExpr.and(sessionActivityBarPanelWhen, PanelVisibleContext.toNegated())",
+    "Module": "vs/sessions/browser/layoutActions.ts",
+    "Line": 476
+  },
+  {
+    "Command": "showPanelCommand",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(titleBarPanelWhen, PanelVisibleContext.toNegated())",
+    "Module": "vs/sessions/browser/layoutActions.ts",
+    "Line": 462
+  },
+  {
+    "Command": "toggleSessionActivityBarCommand",
+    "Group": "zz_view",
+    "When": "ContextKeyExpr.and(toggleSessionActivityBarWhen, ChatContextKeys.contextMenuIsBackground)",
+    "Module": "vs/sessions/contrib/chat/browser/chat.contribution.ts",
+    "Line": 326
+  },
+  {
+    "Command": "{\n\t\t\t\t\t\tid: 'sessionsViewPane.noApplicationFilters',\n\t\t\t\t\t\ttitle: emptySourcesTitle,\n\t\t\t\t\t\tprecondition: ContextKeyExpr.false(),\n\t\t\t\t\t}",
+    "Group": "3_applications",
+    "When": "",
+    "Module": "vs/workbench/contrib/sessions/browser/views/sessionsView.ts",
+    "Line": 1238
+  },
+  {
+    "Command": "{\n\t\t\t\t\t\tid: RemoteStatusIndicator.CLOSE_REMOTE_COMMAND_ID,\n\t\t\t\t\t\ttitle: nls.localize({ key: 'miCloseRemote', comment: ['&& denotes a mnemonic'] }, \"Close Re&&mote Connection\")\n\t\t\t\t\t}",
+    "Group": "6_close",
+    "When": "IsSessionsWindowContext.negate()",
+    "Module": "vs/workbench/contrib/remote/browser/remoteIndicator.ts",
+    "Line": 222
+  },
+  {
+    "Command": "{\n\t\t\t\t\t\tid: commandId,\n\t\t\t\t\t\ttitle: schema.title ?? property,\n\t\t\t\t\t}",
+    "Group": "getNewSessionRepositoryConfigGroup(order, commandId)",
+    "When": "ContextKeyExpr.and(\n\t\t\t\t\t\tChatContextKeys.enabled,\n\t\t\t\t\t\tworkspaceScoped ? IsQuickChatSessionContext.negate() : undefined,\n\t\t\t\t\t\t// Where the composer offers New Worktree itself, its isolation picker would offer it a second time\n\t\t\t\t\t\tproperty === workspace.isolation?.key ? NewSessionFolderPickerOffersNewWorktreeContext.negate() : undefined,\n\t\t\t\t\t\tSessionIdContext.isEqualTo(session.sessionId),\n\t\t\t\t\t)",
+    "Module": "vs/workbench/contrib/sessions/providers/agentHost/browser/agentHostSessionConfigPicker.ts",
+    "Line": 3019
+  },
+  {
+    "Command": "{\n\t\t\t\t\t\tid: submitActiveSessionFeedbackActionId,\n\t\t\t\t\t\ticon: Codicon.comment,\n\t\t\t\t\t\ttitle: localize('agentFeedback.submitFeedbackCount', \"Submit Feedback ({0})\", count),\n\t\t\t\t\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(IsSessionsWindowContext, hasActiveSessionAgentFeedback)",
+    "Module": "vs/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorActions.ts",
+    "Line": 283
+  },
+  {
+    "Command": "{\n\t\t\t\tid,\n\t\t\t\ttitle,\n\t\t\t\ticon: { dark: iconUri }\n\t\t\t}",
+    "Group": "9_debug",
+    "When": "ContextKeyExpr.and(CONTEXT_DEBUGGERS_AVAILABLE, when)",
+    "Module": "vs/workbench/contrib/debug/browser/debug.contribution.ts",
+    "Line": 234
+  },
+  {
+    "Command": "{\n\t\t\t\tid,\n\t\t\t\ttitle: localize('sign in badge', 'Turn on Cloud Changes... (1)'),\n\t\t\t}",
+    "Group": "2_editSessions",
+    "When": "ContextKeyExpr.and(ContextKeyExpr.equals(EDIT_SESSIONS_PENDING_KEY, true), ContextKeyExpr.equals(EDIT_SESSIONS_SIGNED_IN_KEY, false))",
+    "Module": "vs/workbench/contrib/editSessions/browser/editSessionsStorageService.ts",
+    "Line": 487
+  },
+  {
+    "Command": "{\n\t\t\t\tid: 'chat.internal.explain',\n\t\t\t\ttitle: localize('explain', \"Explain\"),\n\t\t\t}",
+    "Group": "1_chat",
+    "When": "internalGenerateCodeContext",
+    "Module": "vs/workbench/contrib/chat/browser/chatSetup/chatSetupContributions.ts",
+    "Line": 634
+  },
+  {
+    "Command": "{\n\t\t\t\tid: 'chat.internal.fix',\n\t\t\t\ttitle: localize('fix', \"Fix\"),\n\t\t\t}",
+    "Group": "1_chat",
+    "When": "ContextKeyExpr.and(\n\t\t\t\tinternalGenerateCodeContext,\n\t\t\t\tEditorContextKeys.readOnly.negate()\n\t\t\t)",
+    "Module": "vs/workbench/contrib/chat/browser/chatSetup/chatSetupContributions.ts",
+    "Line": 644
+  },
+  {
+    "Command": "{\n\t\t\t\tid: 'chat.internal.review',\n\t\t\t\ttitle: localize('review', \"Code Review\"),\n\t\t\t}",
+    "Group": "1_chat",
+    "When": "internalGenerateCodeContext",
+    "Module": "vs/workbench/contrib/chat/browser/chatSetup/chatSetupContributions.ts",
+    "Line": 657
+  },
+  {
+    "Command": "{\n\t\t\t\tid: 'workbench.action.toggleMenuBar',\n\t\t\t\ttitle: localize('miMenuBarNoMnemonic', \"Menu Bar\"),\n\t\t\t\ttoggled: CustomMenuBarVisibleContext\n\t\t\t}",
+    "Group": "2_config",
+    "When": "ContextKeyExpr.and(IsAuxiliaryWindowFocusedContext.toNegated(), ContextKeyExpr.notEquals(TitleBarStyleContext.key, TitlebarStyle.NATIVE), IsMainWindowFullscreenContext.negate())",
+    "Module": "vs/workbench/browser/actions/layoutActions.ts",
+    "Line": 817
+  },
+  {
+    "Command": "{\n\t\t\t\tid: ARCHIVE_SESSION_COMMAND_ID,\n\t\t\t\ttitle: archivePresentation.archive.title,\n\t\t\t\ticon: archivePresentation.archive.icon,\n\t\t\t\tprecondition: AutomationRunCanArchiveContext,\n\t\t\t}",
+    "Group": "menu === toolbarMenu ? 'navigation' : '1_state'",
+    "When": "SessionIsArchivedContext.negate()",
+    "Module": "vs/sessions/contrib/automations/browser/automationRunHistory.ts",
+    "Line": 1376
+  },
+  {
+    "Command": "{\n\t\t\t\tid: DELETE_AUTOMATION_HISTORY_COMMAND_ID,\n\t\t\t\ttitle: localize('deleteRetainedAutomationHistoryAction', \"Delete Run History...\"),\n\t\t\t\tprecondition: AutomationRunCanDeleteHistoryContext,\n\t\t\t}",
+    "Group": "",
+    "When": "AutomationRunHistoryStateContext.isEqualTo('retained')",
+    "Module": "vs/sessions/contrib/automations/browser/automationRunHistory.ts",
+    "Line": 1396
+  },
+  {
+    "Command": "{\n\t\t\t\tid: HIDE_COMMAND_CENTER_SESSIONS_COMMAND_ID,\n\t\t\t\ttitle: localize('closeBlockedSessions', \"Close\"),\n\t\t\t\ticon: Codicon.close,\n\t\t\t}",
+    "Group": "z_close",
+    "When": "",
+    "Module": "vs/sessions/contrib/sessions/browser/sessionsTitleBarWidget.ts",
+    "Line": 129
+  },
+  {
+    "Command": "{\n\t\t\t\tid: HIDE_COMMAND_CENTER_SESSIONS_COMMAND_ID,\n\t\t\t\ttitle: localize('closeCommandCenterSessions', \"Close\"),\n\t\t\t\ticon: Codicon.close,\n\t\t\t}",
+    "Group": "z_close",
+    "When": "",
+    "Module": "vs/sessions/contrib/sessions/browser/sessionsTitleBarWidget.ts",
+    "Line": 96
+  },
+  {
+    "Command": "{\n\t\t\t\tid: IGNORE_ALL_INPUT_NEEDED_COMMAND_ID,\n\t\t\t\ttitle: localize('ignoreAllInputNeeded', \"Ignore All Needs Attention Alerts\"),\n\t\t\t\ticon: Codicon.bellSlash,\n\t\t\t}",
+    "Group": "navigation",
+    "When": "",
+    "Module": "vs/sessions/contrib/sessions/browser/sessionsTitleBarWidget.ts",
+    "Line": 120
+  },
+  {
+    "Command": "{\n\t\t\t\tid: IGNORE_CI_FAILURE_COMMAND_ID,\n\t\t\t\ttitle: localize('ignoreCIFailure', \"Ignore CI Failure\"),\n\t\t\t\ticon: Codicon.bellSlash,\n\t\t\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.notEquals(SessionItemStatusContext.key, SessionStatus.NeedsInput)",
+    "Module": "vs/sessions/contrib/sessions/browser/blockedSessionsList.ts",
+    "Line": 58
+  },
+  {
+    "Command": "{\n\t\t\t\tid: IGNORE_INPUT_NEEDED_COMMAND_ID,\n\t\t\t\ttitle: localize('ignoreInputNeeded', \"Ignore Needs Attention Alert\"),\n\t\t\t\ticon: Codicon.bellSlash,\n\t\t\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.equals(SessionItemStatusContext.key, SessionStatus.NeedsInput)",
+    "Module": "vs/sessions/contrib/sessions/browser/blockedSessionsList.ts",
+    "Line": 48
+  },
+  {
+    "Command": "{\n\t\t\t\tid: MARK_SESSION_READ_COMMAND_ID,\n\t\t\t\ttitle: localize('markAutomationRunSessionReadAction', \"Mark as Read\"),\n\t\t\t}",
+    "Group": "1_state",
+    "When": "ContextKeyExpr.and(SessionIsReadContext.negate(), SessionIsArchivedContext.negate())",
+    "Module": "vs/sessions/contrib/automations/browser/automationRunHistory.ts",
+    "Line": 1349
+  },
+  {
+    "Command": "{\n\t\t\t\tid: MARK_SESSION_UNREAD_COMMAND_ID,\n\t\t\t\ttitle: localize('markAutomationRunSessionUnreadAction', \"Mark as Unread\"),\n\t\t\t}",
+    "Group": "1_state",
+    "When": "ContextKeyExpr.and(SessionIsReadContext, SessionIsArchivedContext.negate())",
+    "Module": "vs/sessions/contrib/automations/browser/automationRunHistory.ts",
+    "Line": 1358
+  },
+  {
+    "Command": "{\n\t\t\t\tid: OPEN_AUTOMATION_RUN_ON_GITHUB_COMMAND_ID,\n\t\t\t\ttitle: localize('automationOpenExternal', \"Open on GitHub\"),\n\t\t\t\ticon: Codicon.linkExternal,\n\t\t\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(ChatContextKeys.enabled, ChatAutomationsEnabledContext, AutomationRunHasExternalResourceContext)",
+    "Module": "vs/sessions/contrib/automations/browser/automationRunHistory.ts",
+    "Line": 1322
+  },
+  {
+    "Command": "{\n\t\t\t\tid: OPEN_CUSTOMIZATIONS_PANEL_COMMAND_ID,\n\t\t\t\ttitle: localize('mcpServersPanelEntryPoint', \"MCP Servers\"),\n\t\t\t\ticon: Codicon.tools,\n\t\t\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(ChatContextKeys.enabled, ChatCustomizationsInChatInputContext, chatInputWhen, CustomizationsPanelAvailableContext)",
+    "Module": "vs/sessions/contrib/sessions/browser/customizationsToolbar.contribution.ts",
+    "Line": 183
+  },
+  {
+    "Command": "{\n\t\t\t\tid: OpenIssueReporterActionId,\n\t\t\t\ttitle: localize({ key: 'miReportIssue', comment: ['&& denotes a mnemonic', 'Translate this to \"Report Issue in English\" in all languages please!'] }, \"Report &&Issue\")\n\t\t\t}",
+    "Group": "3_feedback",
+    "When": "",
+    "Module": "vs/workbench/contrib/issue/common/issue.contribution.ts",
+    "Line": 123
+  },
+  {
+    "Command": "{\n\t\t\t\tid: RENAME_SESSION_COMMAND_ID,\n\t\t\t\ttitle: localize('renameAutomationRunSessionAction', \"Rename...\"),\n\t\t\t}",
+    "Group": "4_manage",
+    "When": "SessionSupportsRenameContext",
+    "Module": "vs/sessions/contrib/automations/browser/automationRunHistory.ts",
+    "Line": 1367
+  },
+  {
+    "Command": "{\n\t\t\t\tid: RETRY_DELETE_AUTOMATION_HISTORY_COMMAND_ID,\n\t\t\t\ttitle: localize('retryDeleteRetainedAutomationHistoryAction', \"Retry Delete Run History...\"),\n\t\t\t\tprecondition: AutomationRunCanDeleteHistoryContext,\n\t\t\t}",
+    "Group": "",
+    "When": "AutomationRunHistoryStateContext.isEqualTo('interrupted')",
+    "Module": "vs/sessions/contrib/automations/browser/automationRunHistory.ts",
+    "Line": 1405
+  },
+  {
+    "Command": "{\n\t\t\t\tid: SEARCH_SESSIONS_FROM_COMMAND_CENTER_COMMAND_ID,\n\t\t\t\ttitle: localize('searchCommandCenterSessions', \"Search Sessions\"),\n\t\t\t\ticon: Codicon.search,\n\t\t\t}",
+    "Group": "navigation",
+    "When": "",
+    "Module": "vs/sessions/contrib/sessions/browser/sessionsTitleBarWidget.ts",
+    "Line": 87
+  },
+  {
+    "Command": "{\n\t\t\t\tid: SHOW_ALL_SESSIONS_FROM_COMMAND_CENTER_COMMAND_ID,\n\t\t\t\ttitle: localize('showAllSessions', \"Show All Sessions\"),\n\t\t\t\ticon: Codicon.listSelection,\n\t\t\t}",
+    "Group": "navigation",
+    "When": "",
+    "Module": "vs/sessions/contrib/sessions/browser/sessionsTitleBarWidget.ts",
+    "Line": 111
+  },
+  {
+    "Command": "{\n\t\t\t\tid: SHOW_SESSIONS_PICKER_COMMAND_ID,\n\t\t\t\ttitle: localize('showSessions', \"Show Sessions\"),\n\t\t\t}",
+    "Group": "a_sessions",
+    "When": "sessionsTitleBarWindowContext",
+    "Module": "vs/sessions/contrib/sessions/browser/sessionsTitleBarWidget.ts",
+    "Line": 1029
+  },
+  {
+    "Command": "{\n\t\t\t\tid: STOP_AUTOMATION_RUN_SESSION_COMMAND_ID,\n\t\t\t\ttitle: localize('stopAutomationRunSessionAction', \"Stop\"),\n\t\t\t\ticon: Codicon.stopCircle,\n\t\t\t\tprecondition: AutomationRunStoppingContext.negate(),\n\t\t\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(ChatContextKeys.enabled, ChatAutomationsEnabledContext, ContextKeyExpr.or(\n\t\t\t\tAutomationRunCanStopContext,\n\t\t\t\tmenu === toolbarMenu ? ContextKeyExpr.and(\n\t\t\t\t\tAutomationRunHasExternalResourceContext.negate(),\n\t\t\t\t\tContextKeyExpr.or(SessionItemStatusContext.isEqualTo(SessionStatus.InProgress), SessionItemStatusContext.isEqualTo(SessionStatus.NeedsInput)),\n\t\t\t\t) : undefined,\n\t\t\t))",
+    "Module": "vs/sessions/contrib/automations/browser/automationRunHistory.ts",
+    "Line": 1332
+  },
+  {
+    "Command": "{\n\t\t\t\tid: TOGGLE_NOTIFICATIONS_CENTER,\n\t\t\t\ttitle: localize('notificationsActivityBar', \"Notifications\"),\n\t\t\t\ticon: notificationsIcon,\n\t\t\t}",
+    "Group": "SessionActivityBarGroup.Notifications",
+    "When": "ContextKeyExpr.and(IsSessionsWindowContext, IsAuxiliaryWindowContext.toNegated(), SessionActivityBarFloatingContext.negate())",
+    "Module": "vs/sessions/browser/notificationsActivityBar.contribution.ts",
+    "Line": 70
+  },
+  {
+    "Command": "{\n\t\t\t\tid: TOGGLE_SHARING_FROM_AGENTS_ID,\n\t\t\t\ttitle: localize('toggleSharing', \"Allow Remote Connections\"),\n\t\t\t\ticon: Codicon.radioTower,\n\t\t\t\tprecondition: ChatContextKeys.enabled,\n\t\t\t\t// Not toggled: the view item shows whether sharing is on, and a toggled change would recreate it, closing its menu.\n\t\t\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(ChatContextKeys.enabled, IsSessionsWindowContext, IsAuxiliaryWindowContext.toNegated())",
+    "Module": "vs/sessions/contrib/tunnelHost/electron-browser/tunnelHost.contribution.ts",
+    "Line": 40
+  },
+  {
+    "Command": "{\n\t\t\t\tid: UNARCHIVE_SESSION_COMMAND_ID,\n\t\t\t\ttitle: archivePresentation.unarchive.title,\n\t\t\t}",
+    "Group": "1_state",
+    "When": "SessionIsArchivedContext",
+    "Module": "vs/sessions/contrib/automations/browser/automationRunHistory.ts",
+    "Line": 1387
+  },
+  {
+    "Command": "{\n\t\t\t\tid: openCustomizations,\n\t\t\t\ttitle: localize('customizationsEntryPoint', \"Customizations\"),\n\t\t\t\ticon: Codicon.extensions,\n\t\t\t\tprecondition: CUSTOMIZATION_TARGET_AVAILABLE,\n\t\t\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(ChatContextKeys.enabled, IsPhoneLayoutContext.negate(), ChatCustomizationsInChatInputContext, chatInputWhen, CustomizationsPanelAvailableContext.negate())",
+    "Module": "vs/sessions/contrib/sessions/browser/customizationsToolbar.contribution.ts",
+    "Line": 168
+  },
+  {
+    "Command": "{\n\t\t\t\tid: this.id,\n\t\t\t\ttitle: item.title,\n\t\t\t\ticon: item.icon,\n\t\t\t\tprecondition: this.precondition\n\t\t\t}",
+    "Group": "item.group",
+    "When": "item.when",
+    "Module": "vs/editor/browser/editorExtensions.ts",
+    "Line": 169
+  },
+  {
+    "Command": "{\n\t\t\tid,\n\t\t\ttitle,\n\t\t\tcategory,\n\t\t\tmetadata\n\t\t}",
+    "Group": "",
+    "When": "when",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 222
+  },
+  {
+    "Command": "{\n\t\t\tid,\n\t\t\ttitle,\n\t\t\tcategory: DEBUG_COMMAND_CATEGORY,\n\t\t\tprecondition\n\t\t}",
+    "Group": "debugCategory",
+    "When": "ContextKeyExpr.and(CONTEXT_DEBUGGERS_AVAILABLE, when)",
+    "Module": "vs/workbench/contrib/debug/browser/debug.contribution.ts",
+    "Line": 114
+  },
+  {
+    "Command": "{\n\t\t\tid,\n\t\t\ttitle,\n\t\t\ticon,\n\t\t\tprecondition\n\t\t}",
+    "Group": "group",
+    "When": "when",
+    "Module": "vs/workbench/contrib/debug/browser/debug.contribution.ts",
+    "Line": 159
+  },
+  {
+    "Command": "{\n\t\t\tid,\n\t\t\ttitle: shortLabel,\n\t\t\ttoggled: when.negate()\n\t\t}",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/panel/panelActions.ts",
+    "Line": 209
+  },
+  {
+    "Command": "{\n\t\t\tid: 'workbench.action.quit',\n\t\t\ttitle: localize({ key: 'miExit', comment: ['&& denotes a mnemonic'] }, \"E&&xit\")\n\t\t}",
+    "Group": "z_Exit",
+    "When": "IsMacContext.toNegated()",
+    "Module": "vs/workbench/electron-browser/desktop.contribution.ts",
+    "Line": 128
+  },
+  {
+    "Command": "{\n\t\t\tid: CLOSE_MODAL_EDITOR_COMMAND_ID,\n\t\t\ttitle: closeModalEditorTitle,\n\t\t\ticon: Codicon.closeDirty,\n\t\t\tprecondition: EditorPartModalContext\n\t\t}",
+    "Group": "navigation",
+    "When": "ActiveEditorDirtyContext",
+    "Module": "vs/workbench/browser/parts/editor/editorCommands.ts",
+    "Line": 1710
+  },
+  {
+    "Command": "{\n\t\t\tid: NEW_SESSION_ACTION_ID,\n\t\t\ttitle: localize2('sessions.newSession.label', \"New Session\"),\n\t\t\tcategory: CHAT_CATEGORY,\n\t\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(IsAuxiliaryWindowContext.toNegated(), SideBarVisibleContext.toNegated(), SessionsWelcomeVisibleContext.toNegated(), SessionsTitleBarNewSessionEnabledContext)",
+    "Module": "vs/sessions/contrib/chat/browser/newSessionTitleBarMenu.ts",
+    "Line": 22
+  },
+  {
+    "Command": "{\n\t\t\tid: TOGGLE_NOTIFICATIONS_CENTER,\n\t\t\ttitle: localize('toggleNotifications', \"Toggle Notifications\"),\n\t\t\ticon: Codicon.bell,\n\t\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(\n\t\t\tContextKeyExpr.equals(`config.${NotificationsSettings.NOTIFICATIONS_POSITION}`, NotificationsPosition.TOP_RIGHT),\n\t\t\tContextKeyExpr.equals(`config.${NotificationsSettings.NOTIFICATIONS_BUTTON}`, true)\n\t\t)",
+    "Module": "vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+    "Line": 360
+  },
+  {
+    "Command": "{\n\t\t\tid: navigationBearingFakeActionId,\n\t\t\ttitle: localize('label', \"Navigation Status\"),\n\t\t\tprecondition: ContextKeyExpr.false(),\n\t\t}",
+    "Group": "navigate",
+    "When": "ContextKeyExpr.and(ctxReviewModeEnabled, ctxHasEditorModification)",
+    "Module": "vs/workbench/contrib/chat/browser/chatEditing/chatEditingEditorActions.ts",
+    "Line": 645
+  },
+  {
+    "Command": "{\n\t\t\tid: navigationBearingFakeActionId,\n\t\t\ttitle: localize('label', 'Navigation Status'),\n\t\t\tprecondition: ContextKeyExpr.false(),\n\t\t}",
+    "Group": "navigate",
+    "When": "ContextKeyExpr.and(ChatContextKeys.enabled, hasSessionEditorComments)",
+    "Module": "vs/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorActions.ts",
+    "Line": 237
+  },
+  {
+    "Command": "{\n\t\tid: 'debug.installAdditionalDebuggers',\n\t\ttitle: nls.localize({ key: 'miInstallAdditionalDebuggers', comment: ['&& denotes a mnemonic'] }, \"&&Install Additional Debuggers...\")\n\t}",
+    "Group": "z_install",
+    "When": "",
+    "Module": "vs/workbench/contrib/debug/browser/debug.contribution.ts",
+    "Line": 417
+  },
+  {
+    "Command": "{\n\t\tid: 'editor.action.dirtydiff.next',\n\t\ttitle: nls.localize({ key: 'miGotoNextChange', comment: ['&& denotes a mnemonic'] }, \"Next &&Change\")\n\t}",
+    "Group": "7_change_nav",
+    "When": "",
+    "Module": "vs/workbench/contrib/scm/browser/quickDiffWidget.ts",
+    "Line": 923
+  },
+  {
+    "Command": "{\n\t\tid: 'editor.action.dirtydiff.previous',\n\t\ttitle: nls.localize({ key: 'miGotoPreviousChange', comment: ['&& denotes a mnemonic'] }, \"Previous &&Change\")\n\t}",
+    "Group": "7_change_nav",
+    "When": "",
+    "Module": "vs/workbench/contrib/scm/browser/quickDiffWidget.ts",
+    "Line": 932
+  },
+  {
+    "Command": "{\n\t\tid: 'editor.action.jumpToBracket',\n\t\ttitle: nls.localize({ key: 'miGoToBracket', comment: ['&& denotes a mnemonic'] }, \"Go to &&Bracket\")\n\t}",
+    "Group": "5_infile_nav",
+    "When": "",
+    "Module": "vs/editor/contrib/bracketMatching/browser/bracketMatching.ts",
+    "Line": 412
+  },
+  {
+    "Command": "{\n\t\tid: 'editor.action.toggleScreenReaderAccessibilityMode',\n\t\ttitle: localize('screenReaderOptimizedBadge', \"Screen Reader Optimized\"),\n\t\ttooltip: localize('disableScreenReaderOptimizedMode', \"Disable Screen Reader Optimized Mode\"),\n\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(CONTEXT_ACCESSIBILITY_MODE_ENABLED, IsPhoneLayoutContext.negate())",
+    "Module": "vs/sessions/browser/layoutActions.ts",
+    "Line": 427
+  },
+  {
+    "Command": "{\n\t\tid: 'notebook.cell.chat.start',\n\t\ticon: Codicon.sparkle,\n\t\ttitle: localize('notebookActions.menu.insertCode.ontoolbar', \"Generate\"),\n\t\ttooltip: localize('notebookActions.menu.insertCode.tooltip', \"Start Chat to Generate Code\")\n\t}",
+    "Group": "navigation/add",
+    "When": "ContextKeyExpr.and(\n\t\tNOTEBOOK_EDITOR_EDITABLE.isEqualTo(true),\n\t\tContextKeyExpr.notEquals('config.notebook.insertToolbarLocation', 'betweenCells'),\n\t\tContextKeyExpr.notEquals('config.notebook.insertToolbarLocation', 'hidden'),\n\t\tCTX_NOTEBOOK_CHAT_HAS_AGENT,\n\t\tContextKeyExpr.or(\n\t\t\tContextKeyExpr.equals(`config.${NotebookSetting.cellChat}`, true),\n\t\t\tContextKeyExpr.equals(`config.${NotebookSetting.cellGenerate}`, true)\n\t\t)\n\t)",
+    "Module": "vs/workbench/contrib/notebook/browser/controller/chat/cellChatActions.ts",
+    "Line": 202
+  },
+  {
+    "Command": "{\n\t\tid: 'workbench.action.closePanel',\n\t\ttitle: localize('closePanel', \"Hide Panel\"),\n\t\ticon: panelCloseIcon\n\t}",
+    "Group": "navigation",
+    "When": "",
+    "Module": "vs/sessions/browser/layoutActions.ts",
+    "Line": 490
+  },
+  {
+    "Command": "{\n\t\tid: 'workbench.action.gotoLine',\n\t\ttitle: localize({ key: 'miGotoLine', comment: ['&& denotes a mnemonic'] }, \"Go to &&Line/Column...\")\n\t}",
+    "Group": "5_infile_nav",
+    "When": "",
+    "Module": "vs/workbench/contrib/quickaccess/browser/quickAccess.contribution.ts",
+    "Line": 82
+  },
+  {
+    "Command": "{\n\t\tid: 'workbench.action.quickOpen',\n\t\ttitle: nls.localize({ key: 'miGotoFile', comment: ['&& denotes a mnemonic'] }, \"Go to &&File...\")\n\t}",
+    "Group": "3_global_nav",
+    "When": "",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 776
+  },
+  {
+    "Command": "{\n\t\tid: 'workbench.action.showInteractivePlayground',\n\t\ttitle: localize({ key: 'miPlayground', comment: ['&& denotes a mnemonic'] }, \"Editor Playgrou&&nd\")\n\t}",
+    "Group": "1_welcome",
+    "When": "",
+    "Module": "vs/workbench/contrib/welcomeWalkthrough/browser/walkThrough.contribution.ts",
+    "Line": 42
+  },
+  {
+    "Command": "{\n\t\tid: 'workbench.action.toggleWindowAlwaysOnTop',\n\t\ttitle: localize('toggleWindowAlwaysOnTop', \"Toggle Always on Top\"),\n\t\ticon: Codicon.pin,\n\t\ttoggled: {\n\t\t\tcondition: IsWindowAlwaysOnTopContext,\n\t\t\ticon: Codicon.pinned,\n\t\t},\n\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.or(\n\t\tContextKeyExpr.and(IsAuxiliaryWindowContext, LayoutModeContext.toNegated()),\n\t\tContextKeyExpr.and(IsAuxiliaryWindowContext.toNegated(), IsWindowAlwaysOnTopContext)\n\t)",
+    "Module": "vs/sessions/browser/layoutActions.ts",
+    "Line": 501
+  },
+  {
+    "Command": "{\n\t\tid: ADD_CONFIGURATION_ID,\n\t\ttitle: nls.localize({ key: 'miAddConfiguration', comment: ['&& denotes a mnemonic'] }, \"A&&dd Configuration...\")\n\t}",
+    "Group": "2_configuration",
+    "When": "CONTEXT_DEBUGGERS_AVAILABLE",
+    "Module": "vs/workbench/contrib/debug/browser/debug.contribution.ts",
+    "Line": 317
+  },
+  {
+    "Command": "{\n\t\tid: ADD_ROOT_FOLDER_COMMAND_ID,\n\t\ttitle: ADD_ROOT_FOLDER_LABEL,\n\t}",
+    "Group": "2_workspace",
+    "When": "ContextKeyExpr.and(ExplorerRootContext, ContextKeyExpr.or(EnterMultiRootWorkspaceSupportContext, WorkbenchStateContext.isEqualTo('workspace')), WorkbenchModeContext.notEqualsTo('agents'))",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 637
+  },
+  {
+    "Command": "{\n\t\tid: AskVSCodeCopilot.ID,\n\t\ttitle: localize2('askVScode', 'Ask @vscode'),\n\t}",
+    "Group": "1_welcome",
+    "When": "ContextKeyExpr.and(ContextKeyExpr.equals('chatSetupHidden', false), ContextKeyExpr.equals('chatSetupDisabledInWorkspace', false), IsSessionsWindowContext.negate())",
+    "Module": "vs/workbench/browser/actions/helpActions.ts",
+    "Line": 358
+  },
+  {
+    "Command": "{\n\t\tid: BrowserViewCommandId.NewTab,\n\t\ttitle: localize2('browser.newTabAction', \"New Tab\"),\n\t\ticon: Codicon.add\n\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(BROWSER_EDITOR_ACTIVE, IsSessionsWindowContext)",
+    "Module": "vs/workbench/contrib/browserView/electron-browser/features/browserTabManagementFeatures.ts",
+    "Line": 593
+  },
+  {
+    "Command": "{\n\t\tid: BrowserViewCommandId.OpenOrList,\n\t\ttitle: localize({ key: 'miOpenBrowser', comment: ['&& denotes a mnemonic'] }, \"&&Browser\")\n\t}",
+    "Group": "4_auxbar",
+    "When": "",
+    "Module": "vs/workbench/contrib/browserView/electron-browser/features/browserTabManagementFeatures.ts",
+    "Line": 579
+  },
+  {
+    "Command": "{\n\t\tid: CLOSE_CHAT_COMMAND_ID,\n\t\ttitle: localize('closeChatGroup', \"Close\"),\n\t\ttooltip: localize('closeChatGroupTooltip', \"Close Chat Group\"),\n\t\ticon: Codicon.closeSmall,\n\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(SessionHeaderShowsChatContext, SessionActiveChatIsClosableContext)",
+    "Module": "vs/sessions/contrib/sessions/browser/sessionsActions.ts",
+    "Line": 1269
+  },
+  {
+    "Command": "{\n\t\tid: CLOSE_EDITORS_IN_GROUP_COMMAND_ID,\n\t\ttitle: nls.localize('closeAll', \"Close All\")\n\t}",
+    "Group": "4_close",
+    "When": "",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 487
+  },
+  {
+    "Command": "{\n\t\tid: CLOSE_EDITOR_COMMAND_ID,\n\t\ttitle: nls.localize('close', \"Close\")\n\t}",
+    "Group": "4_close",
+    "When": "OpenEditorsGroupContext.toNegated()",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 458
+  },
+  {
+    "Command": "{\n\t\tid: CLOSE_EDITOR_COMMAND_ID,\n\t\ttitle: nls.localize({ key: 'miCloseEditor', comment: ['&& denotes a mnemonic'] }, \"&&Close Editor\"),\n\t\tprecondition: ContextKeyExpr.or(ActiveEditorContext, ContextKeyExpr.and(FoldersViewVisibleContext, SidebarFocusContext))\n\t}",
+    "Group": "6_close",
+    "When": "",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 764
+  },
+  {
+    "Command": "{\n\t\tid: CLOSE_OTHER_EDITORS_IN_GROUP_COMMAND_ID,\n\t\ttitle: nls.localize('closeOthers', \"Close Others\")\n\t}",
+    "Group": "4_close",
+    "When": "OpenEditorsGroupContext.toNegated()",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 468
+  },
+  {
+    "Command": "{\n\t\tid: CLOSE_SAVED_EDITORS_COMMAND_ID,\n\t\ttitle: nls.localize('closeSaved', \"Close Saved\")\n\t}",
+    "Group": "4_close",
+    "When": "",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 478
+  },
+  {
+    "Command": "{\n\t\tid: COMPARE_WITH_SAVED_COMMAND_ID,\n\t\ttitle: nls.localize('compareWithSaved', \"Compare with Saved\"),\n\t\tprecondition: OpenEditorsDirtyEditorContext\n\t}",
+    "Group": "3_compare",
+    "When": "ContextKeyExpr.and(ResourceContextKey.IsFileSystemResource, AutoSaveAfterShortDelayContext.toNegated(), WorkbenchListDoubleSelection.toNegated())",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 407
+  },
+  {
+    "Command": "{\n\t\tid: CONTINUE_ID,\n\t\ttitle: nls.localize({ key: 'miContinue', comment: ['&& denotes a mnemonic'] }, \"&&Continue\"),\n\t\tprecondition: CONTEXT_DEBUG_STATE.isEqualTo('stopped')\n\t}",
+    "Group": "3_step",
+    "When": "CONTEXT_DEBUGGERS_AVAILABLE",
+    "Module": "vs/workbench/contrib/debug/browser/debug.contribution.ts",
+    "Line": 361
+  },
+  {
+    "Command": "{\n\t\tid: COPY_ADDRESS_ID,\n\t\ttitle: COPY_ADDRESS_LABEL,\n\t}",
+    "Group": "1_edit",
+    "When": "CONTEXT_DEBUGGERS_AVAILABLE",
+    "Module": "vs/workbench/contrib/debug/browser/debug.contribution.ts",
+    "Line": 394
+  },
+  {
+    "Command": "{\n\t\tid: COPY_FILE_ID,\n\t\ttitle: COPY_FILE_LABEL,\n\t}",
+    "Group": "5_cutcopypaste",
+    "When": "ExplorerRootContext.toNegated()",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 568
+  },
+  {
+    "Command": "{\n\t\tid: CUT_FILE_ID,\n\t\ttitle: nls.localize('cut', \"Cut\"),\n\t}",
+    "Group": "5_cutcopypaste",
+    "When": "ContextKeyExpr.and(ExplorerRootContext.toNegated(), ExplorerResourceWritableContext)",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 558
+  },
+  {
+    "Command": "{\n\t\tid: DEBUG_RUN_COMMAND_ID,\n\t\ttitle: nls.localize({ key: 'miRun', comment: ['&& denotes a mnemonic'] }, \"Run &&Without Debugging\")\n\t}",
+    "Group": "1_debug",
+    "When": "CONTEXT_DEBUGGERS_AVAILABLE",
+    "Module": "vs/workbench/contrib/debug/browser/debug.contribution.ts",
+    "Line": 283
+  },
+  {
+    "Command": "{\n\t\tid: DEBUG_START_COMMAND_ID,\n\t\ttitle: nls.localize({ key: 'miStartDebugging', comment: ['&& denotes a mnemonic'] }, \"&&Start Debugging\")\n\t}",
+    "Group": "1_debug",
+    "When": "CONTEXT_DEBUGGERS_AVAILABLE",
+    "Module": "vs/workbench/contrib/debug/browser/debug.contribution.ts",
+    "Line": 273
+  },
+  {
+    "Command": "{\n\t\tid: DELETE_FILE_ID,\n\t\ttitle: nls.localize('deleteFile', \"Delete Permanently\")\n\t}",
+    "Group": "7_modification",
+    "When": "ContextKeyExpr.and(ExplorerRootContext.toNegated(), ExplorerResourceMoveableToTrash.toNegated())",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 682
+  },
+  {
+    "Command": "{\n\t\tid: INSERT_CODE_CELL_AT_TOP_COMMAND_ID,\n\t\ttitle: '$(add) ' + localize('notebookActions.menu.insertCode', \"Code\"),\n\t\ttooltip: localize('notebookActions.menu.insertCode.tooltip', \"Add Code Cell\")\n\t}",
+    "Group": "inline",
+    "When": "ContextKeyExpr.and(\n\t\tNOTEBOOK_EDITOR_EDITABLE.isEqualTo(true),\n\t\tContextKeyExpr.notEquals('config.notebook.experimental.insertToolbarAlignment', 'left')\n\t)",
+    "Module": "vs/workbench/contrib/notebook/browser/controller/insertCellActions.ts",
+    "Line": 281
+  },
+  {
+    "Command": "{\n\t\tid: INSERT_CODE_CELL_AT_TOP_COMMAND_ID,\n\t\ttitle: localize('notebookActions.menu.insertCode.minimaltoolbar', \"Add Code\"),\n\t\ticon: Codicon.add,\n\t\ttooltip: localize('notebookActions.menu.insertCode.tooltip', \"Add Code Cell\")\n\t}",
+    "Group": "inline",
+    "When": "ContextKeyExpr.and(\n\t\tNOTEBOOK_EDITOR_EDITABLE.isEqualTo(true),\n\t\tContextKeyExpr.equals('config.notebook.experimental.insertToolbarAlignment', 'left')\n\t)",
+    "Module": "vs/workbench/contrib/notebook/browser/controller/insertCellActions.ts",
+    "Line": 295
+  },
+  {
+    "Command": "{\n\t\tid: INSERT_CODE_CELL_BELOW_COMMAND_ID,\n\t\ticon: Codicon.add,\n\t\ttitle: localize('notebookActions.menu.insertCode.ontoolbar', \"Code\"),\n\t\ttooltip: localize('notebookActions.menu.insertCode.tooltip', \"Add Code Cell\")\n\t}",
+    "Group": "navigation/add",
+    "When": "ContextKeyExpr.and(\n\t\tNOTEBOOK_EDITOR_EDITABLE.isEqualTo(true),\n\t\tContextKeyExpr.notEquals('config.notebook.insertToolbarLocation', 'betweenCells'),\n\t\tContextKeyExpr.notEquals('config.notebook.insertToolbarLocation', 'hidden')\n\t)",
+    "Module": "vs/workbench/contrib/notebook/browser/controller/insertCellActions.ts",
+    "Line": 265
+  },
+  {
+    "Command": "{\n\t\tid: INSERT_CODE_CELL_BELOW_COMMAND_ID,\n\t\ttitle: '$(add) ' + localize('notebookActions.menu.insertCode', \"Code\"),\n\t\ttooltip: localize('notebookActions.menu.insertCode.tooltip', \"Add Code Cell\")\n\t}",
+    "Group": "inline",
+    "When": "ContextKeyExpr.and(\n\t\tNOTEBOOK_EDITOR_EDITABLE.isEqualTo(true),\n\t\tContextKeyExpr.notEquals('config.notebook.experimental.insertToolbarAlignment', 'left')\n\t)",
+    "Module": "vs/workbench/contrib/notebook/browser/controller/insertCellActions.ts",
+    "Line": 236
+  },
+  {
+    "Command": "{\n\t\tid: INSERT_CODE_CELL_BELOW_COMMAND_ID,\n\t\ttitle: localize('notebookActions.menu.insertCode.minimalToolbar', \"Add Code\"),\n\t\ticon: Codicon.add,\n\t\ttooltip: localize('notebookActions.menu.insertCode.tooltip', \"Add Code Cell\")\n\t}",
+    "Group": "inline",
+    "When": "ContextKeyExpr.and(\n\t\tNOTEBOOK_EDITOR_EDITABLE.isEqualTo(true),\n\t\tContextKeyExpr.equals('config.notebook.experimental.insertToolbarAlignment', 'left')\n\t)",
+    "Module": "vs/workbench/contrib/notebook/browser/controller/insertCellActions.ts",
+    "Line": 250
+  },
+  {
+    "Command": "{\n\t\tid: INSERT_MARKDOWN_CELL_AT_TOP_COMMAND_ID,\n\t\ttitle: '$(add) ' + localize('notebookActions.menu.insertMarkdown', \"Markdown\"),\n\t\ttooltip: localize('notebookActions.menu.insertMarkdown.tooltip', \"Add Markdown Cell\")\n\t}",
+    "Group": "inline",
+    "When": "ContextKeyExpr.and(\n\t\tNOTEBOOK_EDITOR_EDITABLE.isEqualTo(true),\n\t\tContextKeyExpr.notEquals('config.notebook.experimental.insertToolbarAlignment', 'left')\n\t)",
+    "Module": "vs/workbench/contrib/notebook/browser/controller/insertCellActions.ts",
+    "Line": 343
+  },
+  {
+    "Command": "{\n\t\tid: INSERT_MARKDOWN_CELL_BELOW_COMMAND_ID,\n\t\ticon: Codicon.add,\n\t\ttitle: localize('notebookActions.menu.insertMarkdown.ontoolbar', \"Markdown\"),\n\t\ttooltip: localize('notebookActions.menu.insertMarkdown.tooltip', \"Add Markdown Cell\")\n\t}",
+    "Group": "navigation/add",
+    "When": "ContextKeyExpr.and(\n\t\tNOTEBOOK_EDITOR_EDITABLE.isEqualTo(true),\n\t\tContextKeyExpr.notEquals('config.notebook.insertToolbarLocation', 'betweenCells'),\n\t\tContextKeyExpr.notEquals('config.notebook.insertToolbarLocation', 'hidden'),\n\t\tContextKeyExpr.notEquals(`config.${NotebookSetting.globalToolbarShowLabel}`, false),\n\t\tContextKeyExpr.notEquals(`config.${NotebookSetting.globalToolbarShowLabel}`, 'never')\n\t)",
+    "Module": "vs/workbench/contrib/notebook/browser/controller/insertCellActions.ts",
+    "Line": 325
+  },
+  {
+    "Command": "{\n\t\tid: INSERT_MARKDOWN_CELL_BELOW_COMMAND_ID,\n\t\ttitle: '$(add) ' + localize('notebookActions.menu.insertMarkdown', \"Markdown\"),\n\t\ttooltip: localize('notebookActions.menu.insertMarkdown.tooltip', \"Add Markdown Cell\")\n\t}",
+    "Group": "inline",
+    "When": "ContextKeyExpr.and(\n\t\tNOTEBOOK_EDITOR_EDITABLE.isEqualTo(true),\n\t\tContextKeyExpr.notEquals('config.notebook.experimental.insertToolbarAlignment', 'left')\n\t)",
+    "Module": "vs/workbench/contrib/notebook/browser/controller/insertCellActions.ts",
+    "Line": 311
+  },
+  {
+    "Command": "{\n\t\tid: JUMP_TO_CURSOR_ID,\n\t\ttitle: nls.localize('jumpToCursor', \"Jump to Cursor\"),\n\t\tcategory: DEBUG_COMMAND_CATEGORY\n\t}",
+    "Group": "debug",
+    "When": "ContextKeyExpr.and(CONTEXT_JUMP_TO_CURSOR_SUPPORTED, EditorContextKeys.editorTextFocus, CONTEXT_EDITOR_SUPPORTS_BREAKPOINTS)",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 440
+  },
+  {
+    "Command": "{\n\t\tid: MOVE_FILE_TO_TRASH_ID,\n\t\ttitle: MOVE_FILE_TO_TRASH_LABEL\n\t}",
+    "Group": "7_modification",
+    "When": "ContextKeyExpr.and(ExplorerRootContext.toNegated(), ExplorerResourceMoveableToTrash)",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 668
+  },
+  {
+    "Command": "{\n\t\tid: NEW_FILE_COMMAND_ID,\n\t\ttitle: NEW_FILE_LABEL,\n\t\tprecondition: ExplorerResourceWritableContext\n\t}",
+    "Group": "navigation",
+    "When": "ExplorerFolderContext",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 498
+  },
+  {
+    "Command": "{\n\t\tid: NEW_FOLDER_COMMAND_ID,\n\t\ttitle: NEW_FOLDER_LABEL,\n\t\tprecondition: ExplorerResourceWritableContext\n\t}",
+    "Group": "navigation",
+    "When": "ExplorerFolderContext",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 509
+  },
+  {
+    "Command": "{\n\t\tid: NEW_UNTITLED_FILE_COMMAND_ID,\n\t\ttitle: nls.localize({ key: 'miNewFile', comment: ['&& denotes a mnemonic'] }, \"&&New Text File\")\n\t}",
+    "Group": "1_new",
+    "When": "",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 700
+  },
+  {
+    "Command": "{\n\t\tid: OPEN_REMOTES_EDITOR_COMMAND_ID,\n\t\ttitle: openRemotesEditorTitle,\n\t\tprecondition: remotesEnabled,\n\t}",
+    "Group": "4_manage",
+    "When": "remotesEnabled",
+    "Module": "vs/sessions/contrib/providers/remoteAgentHost/electron-browser/remotes.contribution.ts",
+    "Line": 126
+  },
+  {
+    "Command": "{\n\t\tid: OPEN_WITH_EXPLORER_COMMAND_ID,\n\t\ttitle: nls.localize('explorerOpenWith', \"Open With...\"),\n\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(ExplorerFolderContext.toNegated(), ExplorerResourceAvailableEditorIdsContext)",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 527
+  },
+  {
+    "Command": "{\n\t\tid: OpenMultiDiffEditorLayoutDebugAction.ID,\n\t\ttitle: OpenMultiDiffEditorLayoutDebugAction.TITLE,\n\t\tcategory: Categories.Developer,\n\t}",
+    "Group": "",
+    "When": "desktopChangesEditorActive",
+    "Module": "vs/sessions/contrib/changes/browser/changesViewActions.ts",
+    "Line": 141
+  },
+  {
+    "Command": "{\n\t\tid: OpenProcessExplorer.ID,\n\t\ttitle: localize({ key: 'miOpenProcessExplorerer', comment: ['&& denotes a mnemonic'] }, \"Open &&Process Explorer\")\n\t}",
+    "Group": "5_tools",
+    "When": "supported",
+    "Module": "vs/workbench/contrib/processExplorer/browser/processExplorer.contribution.ts",
+    "Line": 163
+  },
+  {
+    "Command": "{\n\t\tid: OpenViewPickerAction.ID,\n\t\ttitle: localize({ key: 'miOpenView', comment: ['&& denotes a mnemonic'] }, \"&&Open View...\")\n\t}",
+    "Group": "1_open",
+    "When": "",
+    "Module": "vs/workbench/contrib/quickaccess/browser/quickAccess.contribution.ts",
+    "Line": 73
+  },
+  {
+    "Command": "{\n\t\tid: PASTE_FILE_ID,\n\t\ttitle: PASTE_FILE_LABEL,\n\t\tprecondition: ContextKeyExpr.and(ExplorerResourceWritableContext, FileCopiedContext)\n\t}",
+    "Group": "5_cutcopypaste",
+    "When": "ExplorerFolderContext",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 578
+  },
+  {
+    "Command": "{\n\t\tid: PickBrowserDevicePresetAction.ID,\n\t\ttitle: localize('browser.emulationToolbar.presets', \"Apply Preset...\"),\n\t\ticon: Codicon.library,\n\t}",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/contrib/browserView/electron-browser/features/browserEditorEmulationFeatures.ts",
+    "Line": 921
+  },
+  {
+    "Command": "{\n\t\tid: REMOVE_ROOT_FOLDER_COMMAND_ID,\n\t\ttitle: REMOVE_ROOT_FOLDER_LABEL,\n\t}",
+    "Group": "2_workspace",
+    "When": "ContextKeyExpr.and(ExplorerRootContext, ExplorerFolderContext, ContextKeyExpr.and(WorkspaceFolderCountContext.notEqualsTo('0'), ContextKeyExpr.or(EnterMultiRootWorkspaceSupportContext, WorkbenchStateContext.isEqualTo('workspace'))), WorkbenchModeContext.notEqualsTo('agents'))",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 647
+  },
+  {
+    "Command": "{\n\t\tid: RENAME_ID,\n\t\ttitle: TRIGGER_RENAME_LABEL,\n\t\tprecondition: ExplorerResourceWritableContext,\n\t}",
+    "Group": "7_modification",
+    "When": "ExplorerRootContext.toNegated()",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 657
+  },
+  {
+    "Command": "{\n\t\tid: REOPEN_WITH_COMMAND_ID,\n\t\ttitle: nls.localize('reopenWith', \"Reopen Editor With...\")\n\t}",
+    "Group": "1_open",
+    "When": "ContextKeyExpr.and(\n\t\t// Editors with Available Choices to Open With\n\t\tActiveEditorAvailableEditorIdsContext,\n\t\t// Not: editor groups\n\t\tOpenEditorsGroupContext.toNegated()\n\t)",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 323
+  },
+  {
+    "Command": "{\n\t\tid: RESTART_SESSION_ID,\n\t\ttitle: nls.localize({ key: 'miRestart Debugging', comment: ['&& denotes a mnemonic'] }, \"&&Restart Debugging\"),\n\t\tprecondition: CONTEXT_IN_DEBUG_MODE\n\t}",
+    "Group": "1_debug",
+    "When": "CONTEXT_DEBUGGERS_AVAILABLE",
+    "Module": "vs/workbench/contrib/debug/browser/debug.contribution.ts",
+    "Line": 304
+  },
+  {
+    "Command": "{\n\t\tid: REVERT_FILE_COMMAND_ID,\n\t\ttitle: nls.localize('revert', \"Revert File\"),\n\t\tprecondition: OpenEditorsDirtyEditorContext\n\t}",
+    "Group": "2_save",
+    "When": "ContextKeyExpr.and(\n\t\t// Not: editor groups\n\t\tOpenEditorsGroupContext.toNegated(),\n\t\t// Not: readonly editors\n\t\tOpenEditorsReadonlyEditorContext.toNegated(),\n\t\t// Not: untitled editors (revert closes them)\n\t\tResourceContextKey.Scheme.notEqualsTo(Schemas.untitled),\n\t\t// Not: auto save after short delay\n\t\tAutoSaveAfterShortDelayContext.toNegated()\n\t)",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 375
+  },
+  {
+    "Command": "{\n\t\tid: REVERT_FILE_COMMAND_ID,\n\t\ttitle: nls.localize({ key: 'miRevert', comment: ['&& denotes a mnemonic'] }, \"Re&&vert File\"),\n\t\tprecondition: ContextKeyExpr.or(\n\t\t\t// Active editor can revert\n\t\t\tContextKeyExpr.and(ActiveEditorCanRevertContext),\n\t\t\t// Explorer focused but not on untitled\n\t\t\tContextKeyExpr.and(ResourceContextKey.Scheme.notEqualsTo(Schemas.untitled), FoldersViewVisibleContext, SidebarFocusContext)\n\t\t),\n\t}",
+    "Group": "6_close",
+    "When": "",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 749
+  },
+  {
+    "Command": "{\n\t\tid: ResetBrowserEmulationAction.ID,\n\t\ttitle: localize('browser.emulationToolbar.reset', \"Reset\"),\n\t\ticon: Codicon.discard,\n\t}",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/contrib/browserView/electron-browser/features/browserEditorEmulationFeatures.ts",
+    "Line": 994
+  },
+  {
+    "Command": "{\n\t\tid: SAVE_ALL_COMMAND_ID,\n\t\ttitle: nls.localize({ key: 'miSaveAll', comment: ['&& denotes a mnemonic'] }, \"Save A&&ll\"),\n\t\tprecondition: DirtyWorkingCopiesContext\n\t}",
+    "Group": "4_save",
+    "When": "",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 729
+  },
+  {
+    "Command": "{\n\t\tid: SAVE_ALL_IN_GROUP_COMMAND_ID,\n\t\ttitle: nls.localize('saveAll', \"Save All\"),\n\t\tprecondition: DirtyWorkingCopiesContext\n\t}",
+    "Group": "2_save",
+    "When": "OpenEditorsGroupContext",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 395
+  },
+  {
+    "Command": "{\n\t\tid: SAVE_FILE_AS_COMMAND_ID,\n\t\ttitle: nls.localize({ key: 'miSaveAs', comment: ['&& denotes a mnemonic'] }, \"Save &&As...\"),\n\t\tprecondition: ContextKeyExpr.or(ActiveEditorContext, ContextKeyExpr.and(FoldersViewVisibleContext, SidebarFocusContext))\n\t}",
+    "Group": "4_save",
+    "When": "",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 719
+  },
+  {
+    "Command": "{\n\t\tid: SAVE_FILE_COMMAND_ID,\n\t\ttitle: SAVE_FILE_LABEL,\n\t\tprecondition: OpenEditorsDirtyEditorContext\n\t}",
+    "Group": "2_save",
+    "When": "ContextKeyExpr.or(\n\t\t// Untitled Editors\n\t\tResourceContextKey.Scheme.isEqualTo(Schemas.untitled),\n\t\t// Or:\n\t\tContextKeyExpr.and(\n\t\t\t// Not: editor groups\n\t\t\tOpenEditorsGroupContext.toNegated(),\n\t\t\t// Not: readonly editors\n\t\t\tOpenEditorsReadonlyEditorContext.toNegated(),\n\t\t\t// Not: auto save after short delay\n\t\t\tAutoSaveAfterShortDelayContext.toNegated()\n\t\t)\n\t)",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 352
+  },
+  {
+    "Command": "{\n\t\tid: SAVE_FILE_COMMAND_ID,\n\t\ttitle: nls.localize({ key: 'miSave', comment: ['&& denotes a mnemonic'] }, \"&&Save\"),\n\t\tprecondition: ContextKeyExpr.or(ActiveEditorContext, ContextKeyExpr.and(FoldersViewVisibleContext, SidebarFocusContext))\n\t}",
+    "Group": "4_save",
+    "When": "",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 709
+  },
+  {
+    "Command": "{\n\t\tid: SELECT_AND_START_ID,\n\t\ttitle: nls.localize('startAdditionalSession', \"Start Additional Session\"),\n\t}",
+    "Group": "",
+    "When": "ContextKeyExpr.and(\n\t\tContextKeyExpr.equals('viewContainer', VIEWLET_ID),\n\t\tCONTEXT_DEBUG_STATE.notEqualsTo('inactive'),\n\t\tContextKeyExpr.or(\n\t\t\tContextKeyExpr.equals('config.debug.toolBarLocation', 'docked'),\n\t\t\tContextKeyExpr.has('config.debug.hideLauncherWhileDebugging')\n\t\t)\n\t)",
+    "Module": "vs/workbench/contrib/debug/browser/debugViewlet.ts",
+    "Line": 283
+  },
+  {
+    "Command": "{\n\t\tid: STEP_INTO_ID,\n\t\ttitle: nls.localize({ key: 'miStepInto', comment: ['&& denotes a mnemonic'] }, \"Step &&Into\"),\n\t\tprecondition: CONTEXT_DEBUG_STATE.isEqualTo('stopped')\n\t}",
+    "Group": "3_step",
+    "When": "CONTEXT_DEBUGGERS_AVAILABLE",
+    "Module": "vs/workbench/contrib/debug/browser/debug.contribution.ts",
+    "Line": 339
+  },
+  {
+    "Command": "{\n\t\tid: STEP_OUT_ID,\n\t\ttitle: nls.localize({ key: 'miStepOut', comment: ['&& denotes a mnemonic'] }, \"Step O&&ut\"),\n\t\tprecondition: ContextKeyExpr.and(CONTEXT_DEBUG_STATE.isEqualTo('stopped'), CONTEXT_THREAD_HAS_MULTIPLE_STACK_FRAMES)\n\t}",
+    "Group": "3_step",
+    "When": "CONTEXT_DEBUGGERS_AVAILABLE",
+    "Module": "vs/workbench/contrib/debug/browser/debug.contribution.ts",
+    "Line": 350
+  },
+  {
+    "Command": "{\n\t\tid: STEP_OVER_ID,\n\t\ttitle: nls.localize({ key: 'miStepOver', comment: ['&& denotes a mnemonic'] }, \"Step &&Over\"),\n\t\tprecondition: CONTEXT_DEBUG_STATE.isEqualTo('stopped')\n\t}",
+    "Group": "3_step",
+    "When": "CONTEXT_DEBUGGERS_AVAILABLE",
+    "Module": "vs/workbench/contrib/debug/browser/debug.contribution.ts",
+    "Line": 328
+  },
+  {
+    "Command": "{\n\t\tid: STOP_ID,\n\t\ttitle: nls.localize({ key: 'miStopDebugging', comment: ['&& denotes a mnemonic'] }, \"&&Stop Debugging\"),\n\t\tprecondition: CONTEXT_IN_DEBUG_MODE\n\t}",
+    "Group": "1_debug",
+    "When": "CONTEXT_DEBUGGERS_AVAILABLE",
+    "Module": "vs/workbench/contrib/debug/browser/debug.contribution.ts",
+    "Line": 293
+  },
+  {
+    "Command": "{\n\t\tid: SelectColorThemeCommandId,\n\t\ttitle: localize('selectTheme.label', 'Color Theme')\n\t}",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/contrib/themes/browser/themes.contribution.ts",
+    "Line": 919
+  },
+  {
+    "Command": "{\n\t\tid: SelectFileIconThemeCommandId,\n\t\ttitle: localize('themes.selectIconTheme.label', \"File Icon Theme\")\n\t}",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/contrib/themes/browser/themes.contribution.ts",
+    "Line": 927
+  },
+  {
+    "Command": "{\n\t\tid: SelectProductIconThemeCommandId,\n\t\ttitle: localize('themes.selectProductIconTheme.label', \"Product Icon Theme\")\n\t}",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/contrib/themes/browser/themes.contribution.ts",
+    "Line": 935
+  },
+  {
+    "Command": "{\n\t\tid: SetBrowserColorSchemeAction.ID,\n\t\ttitle: localize('browser.emulationToolbar.colorScheme', \"Emulate Color Scheme...\"),\n\t\ticon: Codicon.colorMode,\n\t\ttoggled: CONTEXT_BROWSER_EMULATION_HAS_COLOR_SCHEME,\n\t}",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/contrib/browserView/electron-browser/features/browserEditorEmulationFeatures.ts",
+    "Line": 850
+  },
+  {
+    "Command": "{\n\t\tid: SetBrowserUserAgentAction.ID,\n\t\ttitle: localize('browser.emulationToolbar.userAgent', \"Set User Agent...\"),\n\t\ticon: Codicon.tag,\n\t\ttoggled: CONTEXT_BROWSER_EMULATION_HAS_USER_AGENT,\n\t}",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/contrib/browserView/electron-browser/features/browserEditorEmulationFeatures.ts",
+    "Line": 964
+  },
+  {
+    "Command": "{\n\t\tid: ShowAllCommandsAction.ID,\n\t\ttitle: localize('commandPalette', \"Command Palette...\")\n\t}",
+    "Group": "1_command",
+    "When": "",
+    "Module": "vs/workbench/contrib/quickaccess/browser/quickAccess.contribution.ts",
+    "Line": 91
+  },
+  {
+    "Command": "{\n\t\tid: ShowAllCommandsAction.ID,\n\t\ttitle: localize('commandPalette', \"Command Palette...\"),\n\t}",
+    "Group": "z_commands",
+    "When": "EditorContextKeys.editorSimpleInput.toNegated()",
+    "Module": "vs/workbench/contrib/quickaccess/browser/quickAccess.contribution.ts",
+    "Line": 100
+  },
+  {
+    "Command": "{\n\t\tid: ShowAllCommandsAction.ID,\n\t\ttitle: localize({ key: 'miCommandPalette', comment: ['&& denotes a mnemonic'] }, \"&&Command Palette...\")\n\t}",
+    "Group": "1_open",
+    "When": "",
+    "Module": "vs/workbench/contrib/quickaccess/browser/quickAccess.contribution.ts",
+    "Line": 55
+  },
+  {
+    "Command": "{\n\t\tid: ShowAllCommandsAction.ID,\n\t\ttitle: localize({ key: 'miShowAllCommands', comment: ['&& denotes a mnemonic'] }, \"Show All Commands\")\n\t}",
+    "Group": "1_welcome",
+    "When": "",
+    "Module": "vs/workbench/contrib/quickaccess/browser/quickAccess.contribution.ts",
+    "Line": 64
+  },
+  {
+    "Command": "{\n\t\tid: TOGGLE_BREAKPOINT_ID,\n\t\ttitle: nls.localize({ key: 'miToggleBreakpoint', comment: ['&& denotes a mnemonic'] }, \"Toggle Breakpoint\"),\n\t}",
+    "Group": "3_breakpoints",
+    "When": "CONTEXT_DEBUGGERS_AVAILABLE",
+    "Module": "vs/workbench/contrib/debug/browser/debug.contribution.ts",
+    "Line": 404
+  },
+  {
+    "Command": "{\n\t\tid: TOGGLE_INLINE_BREAKPOINT_ID,\n\t\ttitle: nls.localize('addInlineBreakpoint', \"Add Inline Breakpoint\"),\n\t\tcategory: DEBUG_COMMAND_CATEGORY\n\t}",
+    "Group": "debug",
+    "When": "ContextKeyExpr.and(\n\t\tCONTEXT_IN_DEBUG_MODE,\n\t\tPanelFocusContext.toNegated(),\n\t\tEditorContextKeys.editorTextFocus,\n\t\tCONTEXT_EDITOR_SUPPORTS_BREAKPOINTS,\n\t\tChatContextKeys.inChatSession.toNegated())",
+    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
+    "Line": 1040
+  },
+  {
+    "Command": "{\n\t\tid: TOGGLE_INLINE_BREAKPOINT_ID,\n\t\ttitle: nls.localize({ key: 'miInlineBreakpoint', comment: ['&& denotes a mnemonic'] }, \"Inline Breakp&&oint\")\n\t}",
+    "Group": "1_breakpoints",
+    "When": "CONTEXT_DEBUGGERS_AVAILABLE",
+    "Module": "vs/workbench/contrib/debug/browser/debug.contribution.ts",
+    "Line": 374
+  },
+  {
+    "Command": "{\n\t\tid: TOGGLE_SESSION_ACTIVITY_BAR_COMMAND_ID,\n\t\ttitle: localize('hideSessionActivityBarShort', \"Hide\"),\n\t}",
+    "Group": "3_visibility",
+    "When": "",
+    "Module": "vs/sessions/browser/layoutActions.ts",
+    "Line": 160
+  },
+  {
+    "Command": "{\n\t\tid: TOGGLE_SESSION_ACTIVITY_BAR_LAYOUT_ACTIONS_COMMAND_ID,\n\t\ttitle: localize('showSessionActivityBarLayoutActions', \"Show Layout Actions\"),\n\t\ttoggled: ContextKeyExpr.equals(`config.${SESSION_ACTIVITY_BAR_LAYOUT_ACTIONS_SETTING}`, true),\n\t}",
+    "Group": "1_layoutActions",
+    "When": "",
+    "Module": "vs/sessions/browser/layoutActions.ts",
+    "Line": 189
+  },
+  {
+    "Command": "{\n\t\tid: TOGGLE_SHOW_DISABLED_AUTOMATIONS_COMMAND_ID,\n\t\ttitle: localize2('showDisabledAutomations', \"Show disabled automations\"),\n\t\ttoggled: ShowDisabledAutomationsContext,\n\t\tprecondition: ContextKeyExpr.and(ChatAutomationsEnabledContext, ChatEntitlementContextKeys.Setup.hidden.negate()),\n\t}",
+    "Group": "1_state",
+    "When": "ContextKeyExpr.and(ChatAutomationsEnabledContext, ChatEntitlementContextKeys.Setup.hidden.negate())",
+    "Module": "vs/sessions/contrib/sessions/browser/views/automationsView.ts",
+    "Line": 1793
+  },
+  {
+    "Command": "{\n\t\tid: TerminalCommandId.Focus,\n\t\ttitle: localize('sessionActivityBar.terminal', \"Terminal\"),\n\t\ticon: Codicon.terminal,\n\t\tprecondition: CustomViewVisibleContext.negate(),\n\t\ttoggled: ContextKeyExpr.and(PanelVisibleContext, ActivePanelContext.isEqualTo(TERMINAL_VIEW_ID)),\n\t}",
+    "Group": "SessionActivityBarGroup.Panel",
+    "When": "ContextKeyExpr.and(\n\t\tIsAuxiliaryWindowContext.toNegated(),\n\t\tContextKeyExpr.or(TerminalContextKeys.processSupported, TerminalContextKeys.terminalHasBeenCreated),\n\t)",
+    "Module": "vs/sessions/contrib/terminal/browser/sessionsTerminalContribution.ts",
+    "Line": 1645
+  },
+  {
+    "Command": "{\n\t\tid: ToggleAutoSaveAction.ID,\n\t\ttitle: nls.localize({ key: 'miAutoSave', comment: ['&& denotes a mnemonic'] }, \"A&&uto Save\"),\n\t\ttoggled: ContextKeyExpr.notEquals('config.files.autoSave', 'off')\n\t}",
+    "Group": "5_autosave",
+    "When": "",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 739
+  },
+  {
+    "Command": "{\n\t\tid: ToggleAuxiliaryBarAction.ID,\n\t\ttitle: localize('closeSecondarySideBar', 'Hide Secondary Side Bar'),\n\t\ticon: closeIcon\n\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.equals(`config.${LayoutSettings.ACTIVITY_BAR_LOCATION}`, ActivityBarPosition.DEFAULT)",
+    "Module": "vs/workbench/browser/parts/auxiliarybar/auxiliaryBarActions.ts",
+    "Line": 77
+  },
+  {
+    "Command": "{\n\t\tid: ToggleBrowserEmulationAction.ID,\n\t\ttitle: localize('browser.emulationToolbar.close', \"Close\"),\n\t\ticon: Codicon.close,\n\t}",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/contrib/browserView/electron-browser/features/browserEditorEmulationFeatures.ts",
+    "Line": 769
+  },
+  {
+    "Command": "{\n\t\tid: ToggleBrowserMobileEmulationAction.ID,\n\t\ttitle: localize('browser.emulationToolbar.mobile', \"Mobile Emulation\"),\n\t\ticon: Codicon.deviceMobile,\n\t\ttoggled: CONTEXT_BROWSER_EMULATION_IS_MOBILE,\n\t}",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/contrib/browserView/electron-browser/features/browserEditorEmulationFeatures.ts",
+    "Line": 799
+  },
+  {
+    "Command": "{\n\t\tid: TogglePanelAction.ID,\n\t\ttitle: localize('closePanel', 'Hide Panel'),\n\t\ticon: closeIcon\n\t}",
+    "Group": "navigation",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/panel/panelActions.ts",
+    "Line": 74
+  },
+  {
+    "Command": "{\n\t\tid: ToggleSidebarPositionAction.ID,\n\t\ttitle: localize({ key: 'miMoveSidebarLeft', comment: ['&& denotes a mnemonic'] }, \"&&Move Primary Side Bar Left\")\n\t}",
+    "Group": "3_workbench_layout_move",
+    "When": "ContextKeyExpr.and(ContextKeyExpr.equals('config.workbench.sideBar.location', 'right'), IsSessionsWindowContext.negate())",
+    "Module": "vs/workbench/browser/actions/layoutActions.ts",
+    "Line": 244
+  },
+  {
+    "Command": "{\n\t\tid: ToggleSidebarPositionAction.ID,\n\t\ttitle: localize({ key: 'miMoveSidebarRight', comment: ['&& denotes a mnemonic'] }, \"&&Move Primary Side Bar Right\")\n\t}",
+    "Group": "3_workbench_layout_move",
+    "When": "ContextKeyExpr.and(ContextKeyExpr.notEquals('config.workbench.sideBar.location', 'right'), IsSessionsWindowContext.negate())",
+    "Module": "vs/workbench/browser/actions/layoutActions.ts",
+    "Line": 234
+  },
+  {
+    "Command": "{\n\t\tid: `${SESSION_PORTS_VIEW_ID}.focus`,\n\t\ttitle: localize('sessionActivityBar.ports', \"Ports\"),\n\t\ticon: portsViewIcon,\n\t\tprecondition: CustomViewVisibleContext.negate(),\n\t\ttoggled: ContextKeyExpr.and(PanelVisibleContext, ActivePanelContext.isEqualTo(SESSION_PORTS_CONTAINER_ID)),\n\t}",
+    "Group": "SessionActivityBarGroup.Panel",
+    "When": "ContextKeyExpr.and(IsAuxiliaryWindowContext.toNegated(), SessionPortsAvailable)",
+    "Module": "vs/sessions/contrib/sessionPorts/browser/sessionPorts.contribution.ts",
+    "Line": 70
+  },
+  {
+    "Command": "{\n\t\tid: toggleEditorGroupLayoutId,\n\t\ttitle: {\n\t\t\t...nls.localize2('miToggleEditorLayoutWithoutMnemonic', \"Flip Layout\"),\n\t\t\tmnemonicTitle: nls.localize({ key: 'miToggleEditorLayout', comment: ['&& denotes a mnemonic'] }, \"Flip &&Layout\")\n\t\t}\n\t}",
+    "Group": "5_flip",
+    "When": "",
+    "Module": "vs/workbench/contrib/files/browser/views/openEditorsView.ts",
+    "Line": 961
+  },
+  {
+    "Command": "{\n\t\tprecondition: CONTEXT_DEBUG_STATE.notEqualsTo(getStateLabel(State.Initializing)),\n\t\tid: DEBUG_START_COMMAND_ID,\n\t\ttitle: DEBUG_START_LABEL\n\t}",
+    "Group": "navigation",
+    "When": "DEBUG_LAUNCHER_VISIBLE",
+    "Module": "vs/workbench/contrib/debug/browser/debugViewlet.ts",
+    "Line": 171
+  },
+  {
+    "Command": "{\r\n\t\t\t\t\t\t\t\tid: SessionSyncChangesAction.ID,\r\n\t\t\t\t\t\t\t\ttitle: localize('sessions.syncChanges', \"Sync Changes\"),\r\n\t\t\t\t\t\t\t\ticon: Codicon.sync,\r\n\t\t\t\t\t\t\t\tprecondition: enabled ? undefined : ContextKeyExpr.false(),\r\n\t\t\t\t\t\t\t}",
+    "Group": "getNewSessionRepositoryConfigGroup(Number.MAX_SAFE_INTEGER, SessionSyncChangesAction.ID)",
+    "When": "ContextKeyExpr.and(IsSessionsWindowContext, ChatContextKeys.enabled, SessionIdContext.isEqualTo(session.sessionId),\r\n\t\t\t\t\t\t\t\tSessionActiveChatResourceContext.isEqualTo(pane.chat.read(reader)?.resource.toString() ?? ''))",
+    "Module": "vs/sessions/contrib/changes/browser/sessionSyncChanges.ts",
+    "Line": 220
+  },
+  {
+    "Command": "{\r\n\t\t\t\t\t\tid,\r\n\t\t\t\t\t\ttitle: mnemonicTitle,\r\n\t\t\t\t\t}",
+    "Group": "defaultLocation === ViewContainerLocation.Sidebar ? '3_sidebar' : defaultLocation === ViewContainerLocation.AuxiliaryBar ? '4_auxbar' : '5_panel'",
+    "When": "ContextKeyExpr.has(getEnabledViewContainerContextKey(viewContainer.id))",
+    "Module": "vs/workbench/services/views/browser/viewsService.ts",
+    "Line": 457
+  },
+  {
+    "Command": "{\r\n\t\t\t\t\t\tid: chatWindowLayoutButtonCommands[button],\r\n\t\t\t\t\t\ttitle: button === ChatWindowLayoutButton.Arrangement && arrangement === 'stacked' ? chatWindowLayoutArrangementSideBySideTitle : chatWindowLayoutButtonTitles[button],\r\n\t\t\t\t\t\ticon: on ? icons.on : icons.off,\r\n\t\t\t\t\t}",
+    "Group": "target.group",
+    "When": "ContextKeyExpr.and(shownIn, arrangementWhen, state ? (on ? state : state.negate()) : undefined)",
+    "Module": "vs/sessions/contrib/chatWindow/browser/chatWindowActions.ts",
+    "Line": 228
+  },
+  {
+    "Command": "{\r\n\t\t\t\t\t\tid: commandId,\r\n\t\t\t\t\t\ttitle: OPEN_USER_SETTINGS_UI_TITLE,\r\n\t\t\t\t\t\ticon: preferencesOpenSettingsIcon\r\n\t\t\t\t\t}",
+    "Group": "navigation",
+    "When": "when",
+    "Module": "vs/workbench/contrib/preferences/browser/preferences.contribution.ts",
+    "Line": 1328
+  },
+  {
+    "Command": "{\r\n\t\t\t\t\t\tid: commandId,\r\n\t\t\t\t\t\ttitle: viewDescriptor.openCommandActionDescriptor.mnemonicTitle,\r\n\t\t\t\t\t}",
+    "Group": "defaultLocation === ViewContainerLocation.Sidebar ? '3_sidebar' : defaultLocation === ViewContainerLocation.AuxiliaryBar ? '4_auxbar' : '5_panel'",
+    "When": "ContextKeyExpr.has(`${viewDescriptor.id}.active`)",
+    "Module": "vs/workbench/services/views/browser/viewsService.ts",
+    "Line": 543
+  },
+  {
+    "Command": "{\r\n\t\t\t\t\tid: 'update.showUpdateReleaseNotes',\r\n\t\t\t\t\ttitle: nls.localize('showUpdateReleaseNotes', \"Show Update Release Notes\")\r\n\t\t\t\t}",
+    "Group": "7_update",
+    "When": "ContextKeyExpr.and(CONTEXT_UPDATE_STATE.isEqualTo(StateType.Ready), MAJOR_MINOR_UPDATE_AVAILABLE)",
+    "Module": "vs/workbench/contrib/update/browser/update.ts",
+    "Line": 351
+  },
+  {
+    "Command": "{\r\n\t\t\t\t\tid: UPDATE_TITLE_BAR_ACTION_ID,\r\n\t\t\t\t\ttitle: localize('updateIndicatorTitleBarAction', 'Update'),\r\n\t\t\t\t}",
+    "Group": "",
+    "When": "getAdditionalUpdateTitleBarMenuWhen(item.when)",
+    "Module": "vs/workbench/contrib/update/browser/updateTitleBarEntry.ts",
+    "Line": 135
+  },
+  {
+    "Command": "{\r\n\t\t\t\t\tid: WorkspaceSettingsAvailabilityContribution.COMMAND_ID,\r\n\t\t\t\t\ttitle: OPEN_USER_SETTINGS_UI_TITLE,\r\n\t\t\t\t\ticon: preferencesOpenSettingsIcon\r\n\t\t\t\t}",
+    "Group": "navigation",
+    "When": "when",
+    "Module": "vs/workbench/contrib/preferences/browser/workspaceSettingsAvailability.ts",
+    "Line": 73
+  },
+  {
+    "Command": "{\r\n\t\t\t\t...legacyAction.desc,\r\n\t\t\t\ttitle: localize2('installWithCopilot', \"Install '{0}' and optionally 'copilot' commands in PATH\", product.applicationName)\r\n\t\t\t}",
+    "Group": "",
+    "When": "copilotCliAvailable",
+    "Module": "vs/workbench/contrib/terminal/electron-browser/terminalInstallActions.ts",
+    "Line": 154
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid,\r\n\t\t\t\tcategory: PROFILES_CATEGORY,\r\n\t\t\t\ttitle: localize2('open', \"Open {0} Profile\", profile.name),\r\n\t\t\t\tprecondition\r\n\t\t\t}",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/contrib/userDataProfile/browser/userDataProfile.ts",
+    "Line": 311
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid,\r\n\t\t\t\ttitle\r\n\t\t\t}",
+    "Group": "2_configuration",
+    "When": "TaskExecutionSupportedContext",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 367
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid,\r\n\t\t\t\ttitle: localize('sign in accounts', \"Sign in to Sync Settings (1)\"),\r\n\t\t\t}",
+    "Group": "1_settings",
+    "When": "when",
+    "Module": "vs/workbench/contrib/userDataSync/browser/userDataSync.ts",
+    "Line": 874
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid,\r\n\t\t\t\ttitle: localize2('export profile in share', \"Export Profile ({0})...\", that.userDataProfileService.currentProfile.name),\r\n\t\t\t}",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/contrib/userDataProfile/browser/userDataProfile.ts",
+    "Line": 426
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid,\r\n\t\t\t\ttitle: nls.localize('keyboardShortcuts', \"Keyboard Shortcuts\"),\r\n\t\t\t}",
+    "Group": "2_configuration",
+    "When": "",
+    "Module": "vs/workbench/contrib/preferences/browser/preferences.contribution.ts",
+    "Line": 917
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid: 'workbench.extensions.installMissingDependencies',\r\n\t\t\t\tcategory: localize('extensions', \"Extensions\"),\r\n\t\t\t\ttitle: localize('auto install missing deps', \"Install Missing Dependencies\")\r\n\t\t\t}",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/contrib/extensions/browser/extensionsDependencyChecker.ts",
+    "Line": 32
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid: 'workbench.profiles.actions.manageProfiles',\r\n\t\t\t\tcategory: Categories.Preferences,\r\n\t\t\t\ttitle: localize2('open profiles', \"Open Profiles (UI)\"),\r\n\t\t\t}",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/contrib/userDataProfile/browser/userDataProfile.ts",
+    "Line": 396
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid: 'workbench.userDataSync.actions.help',\r\n\t\t\t\ttitle: Categories.Help.value\r\n\t\t\t}",
+    "Group": "1_help",
+    "When": "ContextKeyExpr.equals('viewContainer', SYNC_VIEW_CONTAINER_ID)",
+    "Module": "vs/workbench/contrib/userDataSync/browser/userDataSync.ts",
+    "Line": 1140
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid: MANAGE_CHAT_COMMAND_ID,\r\n\t\t\t\ttitle: localize2('openAiManagement', \"Manage Language Models\"),\r\n\t\t\t\ticon: languageModelsOpenSettingsIcon\r\n\t\t\t}",
+    "Group": "navigation",
+    "When": "openModelsManagementEditorWhen",
+    "Module": "vs/workbench/contrib/chat/browser/chatManagement/chatManagement.contribution.ts",
+    "Line": 236
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid: NEW_CHANGES_TAB_COMMAND_ID,\r\n\t\t\t\ttitle: localize2('newChangesTab', \"Changes\"),\r\n\t\t\t\ticon: Codicon.diffMultiple,\r\n\t\t\t\tprecondition: changesTabActionWhen,\r\n\t\t\t\ttoggled: sessionActivityBarEntryToggled(SessionChangesEditorInput.EDITOR_ID),\r\n\t\t\t}",
+    "Group": "SessionActivityBarGroup.SidePanel",
+    "When": "changesTabActionWhen",
+    "Module": "vs/sessions/contrib/editor/browser/addTabActions.ts",
+    "Line": 349
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid: NEW_FILE_TAB_COMMAND_ID,\r\n\t\t\t\ttitle: localize2('newFileTab', \"Files\"),\r\n\t\t\t\ticon: EmptyFileEditorInput.ICON,\r\n\t\t\t\tprecondition: filesTabActionWhen,\r\n\t\t\t\ttoggled: ContextKeyExpr.or(\r\n\t\t\t\t\tsessionActivityBarEntryToggled(EmptyFileEditorInput.EDITOR_ID),\r\n\t\t\t\t\tContextKeyExpr.and(AuxiliaryBarVisibleContext, ActiveAuxiliaryContext.isEqualTo(SESSIONS_FILES_CONTAINER_ID)),\r\n\t\t\t\t),\r\n\t\t\t}",
+    "Group": "SessionActivityBarGroup.SidePanel",
+    "When": "filesTabActionWhen",
+    "Module": "vs/sessions/contrib/editor/browser/addTabActions.ts",
+    "Line": 362
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid: TerminalCommandId.Clear,\r\n\t\t\t\ttitle: localize('workbench.action.terminal.clearLong', \"Clear Terminal\"),\r\n\t\t\t\ticon: Codicon.clearAll\r\n\t\t\t}",
+    "Group": "navigation",
+    "When": "ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeTerminal)",
+    "Module": "vs/workbench/contrib/terminal/browser/terminalMenus.ts",
+    "Line": 768
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid: TerminalCommandId.CreateTerminalEditorSameGroup,\r\n\t\t\t\ttitle: terminalStrings.new,\r\n\t\t\t\ticon: Codicon.plus\r\n\t\t\t}",
+    "Group": "navigation",
+    "When": "ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeTerminal)",
+    "Module": "vs/workbench/contrib/terminal/browser/terminalMenus.ts",
+    "Line": 753
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid: TerminalCommandId.RunActiveFile,\r\n\t\t\t\ttitle: localize('workbench.action.terminal.runActiveFile', \"Run Active File\"),\r\n\t\t\t\ticon: Codicon.run\r\n\t\t\t}",
+    "Group": "navigation",
+    "When": "ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeTerminal)",
+    "Module": "vs/workbench/contrib/terminal/browser/terminalMenus.ts",
+    "Line": 779
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid: TerminalCommandId.RunSelectedText,\r\n\t\t\t\ttitle: localize('workbench.action.terminal.runSelectedText', \"Run Selected Text\"),\r\n\t\t\t\ticon: Codicon.selection\r\n\t\t\t}",
+    "Group": "navigation",
+    "When": "ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeTerminal)",
+    "Module": "vs/workbench/contrib/terminal/browser/terminalMenus.ts",
+    "Line": 790
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid: TerminalCommandId.StartVoice,\r\n\t\t\t\ttitle: localize('workbench.action.terminal.startVoiceEditor', \"Start Dictation\"),\r\n\t\t\t\ticon: Codicon.mic\r\n\t\t\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeTerminal), TerminalContextKeys.terminalDictationInProgress.negate())",
+    "Module": "vs/workbench/contrib/terminal/browser/terminalMenus.ts",
+    "Line": 801
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid: TerminalCommandId.StopVoice,\r\n\t\t\t\ttitle: localize('workbench.action.terminal.stopVoiceEditor', \"Stop Dictation\"),\r\n\t\t\t\ticon: Codicon.run\r\n\t\t\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeTerminal), HasSpeechProvider, TerminalContextKeys.terminalDictationInProgress)",
+    "Module": "vs/workbench/contrib/terminal/browser/terminalMenus.ts",
+    "Line": 812
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid: VIEWLET_ID,\r\n\t\t\t\ttitle: localize('showExtensions', \"Extensions\")\r\n\t\t\t}",
+    "Group": "2_configuration",
+    "When": "",
+    "Module": "vs/workbench/contrib/extensions/browser/extensions.contribution.ts",
+    "Line": 654
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid: VIEWLET_ID,\r\n\t\t\t\ttitle: localize({ key: 'miPreferencesExtensions', comment: ['&& denotes a mnemonic'] }, \"&&Extensions\")\r\n\t\t\t}",
+    "Group": "2_configuration",
+    "When": "IsSessionsWindowContext.negate()",
+    "Module": "vs/workbench/contrib/extensions/browser/extensions.contribution.ts",
+    "Line": 645
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid: `${providerId}${mcpServerId}Access`,\r\n\t\t\t\ttitle: nls.localize({\r\n\t\t\t\t\tkey: 'accessRequest',\r\n\t\t\t\t\tcomment: [`The placeholder {0} will be replaced with an authentication provider''s label. {1} will be replaced with a MCP server name. (1) is to indicate that this menu item contributes to a badge count`]\r\n\t\t\t\t},\r\n\t\t\t\t\t\"Grant access to {0} for {1}... (1)\",\r\n\t\t\t\t\tprovider.label,\r\n\t\t\t\t\tmcpServerName)\r\n\t\t\t}",
+    "Group": "3_accessRequests",
+    "When": "",
+    "Module": "vs/workbench/services/authentication/browser/authenticationMcpService.ts",
+    "Line": 454
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid: commandId,\r\n\t\t\t\ttitle: nls.localize({\r\n\t\t\t\t\tkey: 'accessRequest',\r\n\t\t\t\t\tcomment: [`The placeholder {0} will be replaced with an authentication provider''s label. {1} will be replaced with an extension name. (1) is to indicate that this menu item contributes to a badge count`]\r\n\t\t\t\t},\r\n\t\t\t\t\t\"Grant access to {0} for {1}... (1)\",\r\n\t\t\t\t\tprovider.label,\r\n\t\t\t\t\textensionName)\r\n\t\t\t}",
+    "Group": "3_accessRequests",
+    "When": "",
+    "Module": "vs/workbench/services/authentication/browser/authenticationExtensionsService.ts",
+    "Line": 486
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid: commandId,\r\n\t\t\t\ttitle: nls.localize({\r\n\t\t\t\t\tkey: 'signInRequest',\r\n\t\t\t\t\tcomment: [`The placeholder {0} will be replaced with an authentication provider's label. {1} will be replaced with a MCP server name. (1) is to indicate that this menu item contributes to a badge count.`]\r\n\t\t\t\t},\r\n\t\t\t\t\t\"Sign in with {0} to use {1} (1)\",\r\n\t\t\t\t\tprovider.label,\r\n\t\t\t\t\tmcpServerName)\r\n\t\t\t}",
+    "Group": "2_signInRequests",
+    "When": "",
+    "Module": "vs/workbench/services/authentication/browser/authenticationMcpService.ts",
+    "Line": 514
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid: commandId,\r\n\t\t\t\ttitle: nls.localize({\r\n\t\t\t\t\tkey: 'signInRequest',\r\n\t\t\t\t\tcomment: [`The placeholder {0} will be replaced with an authentication provider's label. {1} will be replaced with an extension name. (1) is to indicate that this menu item contributes to a badge count.`]\r\n\t\t\t\t},\r\n\t\t\t\t\t\"Sign in with {0} to use {1} (1)\",\r\n\t\t\t\t\tprovider.label,\r\n\t\t\t\t\textensionName)\r\n\t\t\t}",
+    "Group": "2_signInRequests",
+    "When": "",
+    "Module": "vs/workbench/services/authentication/browser/authenticationExtensionsService.ts",
+    "Line": 546
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid: this.commandId,\r\n\t\t\t\ttitle,\r\n\t\t\t\ticon: icon ? { dark: icon } : Codicon.preview,\r\n\t\t\t\tprecondition: ChatContextKeys.enabled,\r\n\t\t\t}",
+    "Group": "group",
+    "When": "ChatContextKeys.enabled",
+    "Module": "vs/workbench/contrib/canvases/browser/editorCanvasActions.ts",
+    "Line": 66
+  },
+  {
+    "Command": "{\r\n\t\t\t\tid: this.commandId,\r\n\t\t\t\ttitle: this.title!,\r\n\t\t\t\ticon: URI.isUri(this.icon) ? { dark: this.icon } : this.icon,\r\n\t\t\t}",
+    "Group": "this.group",
+    "When": "when",
+    "Module": "vs/sessions/contrib/canvases/electron-browser/sessionCanvasActions.ts",
+    "Line": 111
+  },
+  {
+    "Command": "{\r\n\t\t\tid,\r\n\t\t\ttitle,\r\n\t\t\ticon,\r\n\t\t\tprecondition\r\n\t\t}",
+    "Group": "navigation",
+    "When": "when",
+    "Module": "vs/workbench/contrib/debug/browser/debugToolBar.ts",
+    "Line": 396
+  },
+  {
+    "Command": "{\r\n\t\t\tid: 'update.cancelling',\r\n\t\t\ttitle: nls.localize('cancellingUpdateMenuEntry', \"Cancelling Update...\"),\r\n\t\t\tprecondition: ContextKeyExpr.false()\r\n\t\t}",
+    "Group": "group",
+    "When": "CONTEXT_UPDATE_STATE.isEqualTo(StateType.Cancelling)",
+    "Module": "vs/workbench/contrib/update/browser/update.ts",
+    "Line": 140
+  },
+  {
+    "Command": "{\r\n\t\t\tid: 'update.check',\r\n\t\t\ttitle: nls.localize('checkForUpdates', \"Check for Updates...\")\r\n\t\t}",
+    "Group": "group",
+    "When": "CONTEXT_UPDATE_STATE.isEqualTo(StateType.Idle)",
+    "Module": "vs/workbench/contrib/update/browser/update.ts",
+    "Line": 83
+  },
+  {
+    "Command": "{\r\n\t\t\tid: 'update.checking',\r\n\t\t\ttitle: nls.localize('checkingForUpdates2', \"Checking for Updates...\"),\r\n\t\t\tprecondition: ContextKeyExpr.false()\r\n\t\t}",
+    "Group": "group",
+    "When": "CONTEXT_UPDATE_STATE.isEqualTo(StateType.CheckingForUpdates)",
+    "Module": "vs/workbench/contrib/update/browser/update.ts",
+    "Line": 92
+  },
+  {
+    "Command": "{\r\n\t\t\tid: 'update.downloadNow',\r\n\t\t\ttitle: nls.localize('download update_1', \"Download Update (1)\")\r\n\t\t}",
+    "Group": "group",
+    "When": "CONTEXT_UPDATE_STATE.isEqualTo(StateType.AvailableForDownload)",
+    "Module": "vs/workbench/contrib/update/browser/update.ts",
+    "Line": 102
+  },
+  {
+    "Command": "{\r\n\t\t\tid: 'update.downloading',\r\n\t\t\ttitle: nls.localize('DownloadingUpdate', \"Downloading Update...\"),\r\n\t\t\tprecondition: ContextKeyExpr.false()\r\n\t\t}",
+    "Group": "group",
+    "When": "CONTEXT_UPDATE_STATE.isEqualTo(StateType.Downloading)",
+    "Module": "vs/workbench/contrib/update/browser/update.ts",
+    "Line": 111
+  },
+  {
+    "Command": "{\r\n\t\t\tid: 'update.install',\r\n\t\t\ttitle: nls.localize('installUpdate...', \"Install Update... (1)\")\r\n\t\t}",
+    "Group": "group",
+    "When": "CONTEXT_UPDATE_STATE.isEqualTo(StateType.Downloaded)",
+    "Module": "vs/workbench/contrib/update/browser/update.ts",
+    "Line": 121
+  },
+  {
+    "Command": "{\r\n\t\t\tid: 'update.restart',\r\n\t\t\ttitle: nls.localize('restartToUpdate', \"Restart to Update (1)\")\r\n\t\t}",
+    "Group": "group",
+    "When": "CONTEXT_UPDATE_STATE.isEqualTo(StateType.Ready)",
+    "Module": "vs/workbench/contrib/update/browser/update.ts",
+    "Line": 150
+  },
+  {
+    "Command": "{\r\n\t\t\tid: 'update.updating',\r\n\t\t\ttitle: nls.localize('installingUpdate', \"Installing Update...\"),\r\n\t\t\tprecondition: ContextKeyExpr.false()\r\n\t\t}",
+    "Group": "group",
+    "When": "CONTEXT_UPDATE_STATE.isEqualTo(StateType.Updating)",
+    "Module": "vs/workbench/contrib/update/browser/update.ts",
+    "Line": 130
+  },
+  {
+    "Command": "{\r\n\t\t\tid: ACTION_ID_NEW_CHAT,\r\n\t\t\ttitle: localize2('chat.goBack', \"Go Back\"),\r\n\t\t\ticon: Codicon.arrowLeft,\r\n\t\t}",
+    "Group": "navigation",
+    "When": "ChatContextKeys.agentSessionsViewerOrientation.notEqualsTo(AgentSessionsViewerOrientation.SideBySide)",
+    "Module": "vs/workbench/contrib/chat/browser/actions/chatNewActions.ts",
+    "Line": 247
+  },
+  {
+    "Command": "{\r\n\t\t\tid: ACTION_ID_NEW_CHAT,\r\n\t\t\ttitle: localize2('chat.newEdits.label', \"New Chat\"),\r\n\t\t}",
+    "Group": "b_new",
+    "When": "ChatContextKeys.enabled",
+    "Module": "vs/workbench/contrib/chat/browser/actions/chatNewActions.ts",
+    "Line": 258
+  },
+  {
+    "Command": "{\r\n\t\t\tid: CopyAction.id,\r\n\t\t\ttitle: nls.localize('copy', \"Copy\"),\r\n\t\t}",
+    "Group": "5_cutcopypaste",
+    "When": "ContextKeyExpr.not(PreventDefaultContextMenuItemsContextKeyName)",
+    "Module": "vs/workbench/contrib/webview/browser/webview.contribution.ts",
+    "Line": 68
+  },
+  {
+    "Command": "{\r\n\t\t\tid: CutAction.id,\r\n\t\t\ttitle: nls.localize('cut', \"Cut\"),\r\n\t\t}",
+    "Group": "5_cutcopypaste",
+    "When": "ContextKeyExpr.not(PreventDefaultContextMenuItemsContextKeyName)",
+    "Module": "vs/workbench/contrib/webview/browser/webview.contribution.ts",
+    "Line": 56
+  },
+  {
+    "Command": "{\r\n\t\t\tid: DIFF_OPEN_SIDE,\r\n\t\t\ttitle: localize2('compare.openSide', 'Open Active Diff Side'),\r\n\t\t}",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/diffEditorCommands.ts",
+    "Line": 39
+  },
+  {
+    "Command": "{\r\n\t\t\tid: DIFF_SWAP_SIDES,\r\n\t\t\ttitle: localize2('swapDiffSides', \"Swap Left and Right Editor Side\"),\r\n\t\t\tcategory: localize('compare', \"Compare\")\r\n\t\t}",
+    "Group": "",
+    "When": "ContextKeyExpr.and(TextCompareEditorActiveContext, ActiveCompareEditorCanSwapContext)",
+    "Module": "vs/workbench/browser/parts/editor/diffEditorCommands.ts",
+    "Line": 155
+  },
+  {
+    "Command": "{\r\n\t\t\tid: GOTO_NEXT_CHANGE,\r\n\t\t\ttitle: localize2('compare.nextChange', 'Go to Next Change'),\r\n\t\t}",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/diffEditorCommands.ts",
+    "Line": 54
+  },
+  {
+    "Command": "{\r\n\t\t\tid: GOTO_PREVIOUS_CHANGE,\r\n\t\t\ttitle: localize2('compare.previousChange', 'Go to Previous Change'),\r\n\t\t}",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/diffEditorCommands.ts",
+    "Line": 69
+  },
+  {
+    "Command": "{\r\n\t\t\tid: PasteAction.id,\r\n\t\t\ttitle: nls.localize('paste', \"Paste\"),\r\n\t\t}",
+    "Group": "5_cutcopypaste",
+    "When": "ContextKeyExpr.not(PreventDefaultContextMenuItemsContextKeyName)",
+    "Module": "vs/workbench/contrib/webview/browser/webview.contribution.ts",
+    "Line": 80
+  },
+  {
+    "Command": "{\r\n\t\t\tid: SET_DIFF_VIEW_MODE_AUTOMATIC,\r\n\t\t\ttitle,\r\n\t\t\ttoggled: ContextKeyExpr.and(\r\n\t\t\t\tContextKeyExpr.equals('config.diffEditor.renderSideBySide', true),\r\n\t\t\t\tContextKeyExpr.equals('config.diffEditor.useInlineViewWhenSpaceIsLimited', true),\r\n\t\t\t\tEditorContextKeys.diffEditorTemporaryInlineMode.toNegated(),\r\n\t\t\t),\r\n\t\t}",
+    "Group": "1_view",
+    "When": "when",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 488
+  },
+  {
+    "Command": "{\r\n\t\t\tid: SET_DIFF_VIEW_MODE_AUTOMATIC,\r\n\t\t\ttitle,\r\n\t\t\ttoggled: ContextKeyExpr.and(\r\n\t\t\t\tSessionsDiffViewModeContext.isEqualTo('automatic'),\r\n\t\t\t\tEditorContextKeys.diffEditorTemporaryInlineMode.toNegated(),\r\n\t\t\t),\r\n\t\t}",
+    "Group": "1_view",
+    "When": "when",
+    "Module": "vs/workbench/contrib/sessionChanges/browser/changesEditorActions.ts",
+    "Line": 385
+  },
+  {
+    "Command": "{\r\n\t\t\tid: TOGGLE_DIFF_SIDE_BY_SIDE,\r\n\t\t\ttitle: localize2('toggleInlineView', \"Toggle Inline View\"),\r\n\t\t\tcategory: localize('compare', \"Compare\")\r\n\t\t}",
+    "Group": "",
+    "When": "ContextKeyExpr.or(TextCompareEditorActiveContext, ActiveCustomEditorDiffCanToggleLayoutContext)",
+    "Module": "vs/workbench/browser/parts/editor/diffEditorCommands.ts",
+    "Line": 146
+  },
+  {
+    "Command": "{\r\n\t\t\tid: TerminalCommandId.ChangeColor,\r\n\t\t\ttitle: terminalStrings.changeColor\r\n\t\t}",
+    "Group": "2_files",
+    "When": "ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeTerminal)",
+    "Module": "vs/workbench/contrib/terminal/browser/terminalMenus.ts",
+    "Line": 726
+  },
+  {
+    "Command": "{\r\n\t\t\tid: TerminalCommandId.ChangeIcon,\r\n\t\t\ttitle: terminalStrings.changeIcon\r\n\t\t}",
+    "Group": "2_files",
+    "When": "ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeTerminal)",
+    "Module": "vs/workbench/contrib/terminal/browser/terminalMenus.ts",
+    "Line": 735
+  },
+  {
+    "Command": "{\r\n\t\t\tid: TerminalCommandId.CreateTerminalEditorSameGroup,\r\n\t\t\ttitle: terminalStrings.new\r\n\t\t}",
+    "Group": "1_zzz_file",
+    "When": "TerminalContextKeys.processSupported",
+    "Module": "vs/workbench/contrib/terminal/browser/terminalMenus.ts",
+    "Line": 218
+  },
+  {
+    "Command": "{\r\n\t\t\tid: TerminalCommandId.MoveToTerminalPanel,\r\n\t\t\ttitle: terminalStrings.moveToTerminalPanel\r\n\t\t}",
+    "Group": "2_files",
+    "When": "MoveTerminalEditorToPanelWhen",
+    "Module": "vs/workbench/contrib/terminal/browser/terminalMenus.ts",
+    "Line": 708
+  },
+  {
+    "Command": "{\r\n\t\t\tid: TerminalCommandId.Rename,\r\n\t\t\ttitle: terminalStrings.rename\r\n\t\t}",
+    "Group": "2_files",
+    "When": "ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeTerminal)",
+    "Module": "vs/workbench/contrib/terminal/browser/terminalMenus.ts",
+    "Line": 717
+  },
+  {
+    "Command": "{\r\n\t\t\tid: TerminalCommandId.SizeToContentWidth,\r\n\t\t\ttitle: terminalStrings.toggleSizeToContentWidth\r\n\t\t}",
+    "Group": "2_files",
+    "When": "ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeTerminal)",
+    "Module": "vs/workbench/contrib/terminal/browser/terminalMenus.ts",
+    "Line": 743
+  },
+  {
+    "Command": "{\r\n\t\t\tid: chatWindowLayoutButtonCommands[button],\r\n\t\t\ttitle: chatWindowLayoutButtonTitles[button],\r\n\t\t\ttoggled: button === ChatWindowLayoutButton.Chat ? ChatShownContext : button === ChatWindowLayoutButton.Editor ? EditorShownContext : StackedContext,\r\n\t\t\t// The part that shows alone can't be hidden, as the actions' own preconditions say.\r\n\t\t\tprecondition: button === ChatWindowLayoutButton.Chat ? LayoutModeContext.notEqualsTo(ChatWindowLayoutMode.ChatOnly) : button === ChatWindowLayoutButton.Editor ? LayoutModeContext.notEqualsTo(ChatWindowLayoutMode.EditorOnly) : undefined,\r\n\t\t}",
+    "Group": "group",
+    "When": "ChatWindowLayoutCommandsContext",
+    "Module": "vs/sessions/contrib/chatWindow/browser/chatWindowActions.ts",
+    "Line": 184
+  },
+  {
+    "Command": "{\r\n\t\t\tid: new RevertHunkOrSelection().desc.id,\r\n\t\t\ttitle: localize('revertHunk', \"Revert Block\"),\r\n\t\t\ticon: ctx.icon,\r\n\t\t}",
+    "Group": "primary",
+    "When": "ContextKeyExpr.and(EditorContextKeys.diffEditorModifiedWritable, ctx.key)",
+    "Module": "vs/editor/browser/widget/diffEditor/diffEditor.contribution.ts",
+    "Line": 38
+  },
+  {
+    "Command": "{\r\n\t\t\tid: new RevertHunkOrSelection().desc.id,\r\n\t\t\ttitle: localize('revertSelection', \"Revert Selection\"),\r\n\t\t\ticon: ctx.icon,\r\n\t\t}",
+    "Group": "primary",
+    "When": "ContextKeyExpr.and(EditorContextKeys.diffEditorModifiedWritable, ctx.key)",
+    "Module": "vs/editor/browser/widget/diffEditor/diffEditor.contribution.ts",
+    "Line": 49
+  },
+  {
+    "Command": "{\r\n\t\tid: 'scm.openInIntegratedTerminal',\r\n\t\ttitle: localize('open in integrated terminal', \"Open in Integrated Terminal\")\r\n\t}",
+    "Group": "99_terminal",
+    "When": "ContextKeyExpr.and(\r\n\t\tContextKeyExpr.equals('scmProviderHasRootUri', true),\r\n\t\tContextKeyExpr.or(\r\n\t\t\tContextKeyExpr.equals('config.terminal.sourceControlRepositoriesKind', 'integrated'),\r\n\t\t\tContextKeyExpr.equals('config.terminal.sourceControlRepositoriesKind', 'both')))",
+    "Module": "vs/workbench/contrib/scm/browser/scm.contribution.ts",
+    "Line": 611
+  },
+  {
+    "Command": "{\r\n\t\tid: 'scm.openInTerminal',\r\n\t\ttitle: localize('open in external terminal', \"Open in External Terminal\")\r\n\t}",
+    "Group": "99_terminal",
+    "When": "ContextKeyExpr.and(\r\n\t\tRemoteNameContext.isEqualTo(''),\r\n\t\tContextKeyExpr.equals('scmProviderHasRootUri', true),\r\n\t\tContextKeyExpr.or(\r\n\t\t\tContextKeyExpr.equals('config.terminal.sourceControlRepositoriesKind', 'external'),\r\n\t\t\tContextKeyExpr.equals('config.terminal.sourceControlRepositoriesKind', 'both')))",
+    "Module": "vs/workbench/contrib/scm/browser/scm.contribution.ts",
+    "Line": 597
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.chat.toggle',\r\n\t\ttitle: localize('openChat', \"Open Chat\"),\r\n\t}",
+    "Group": "a_open",
+    "When": "ChatContextKeys.enabled",
+    "Module": "vs/workbench/contrib/chat/browser/agentSessions/experiments/agentSessionsExperiments.contribution.ts",
+    "Line": 295
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.files.newUntitledFile',\r\n\t\ttitle: localize('miNewFile2', \"Text File\")\r\n\t}",
+    "Group": "file",
+    "When": "",
+    "Module": "vs/workbench/contrib/welcomeViews/common/newFile.contribution.ts",
+    "Line": 213
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.focusAboveGroup',\r\n\t\ttitle: localize({ key: 'miFocusAboveGroup', comment: ['&& denotes a mnemonic'] }, \"Group &&Above\"),\r\n\t\tprecondition: MultipleEditorGroupsContext\r\n\t}",
+    "Group": "3_directional",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1232
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.focusBelowGroup',\r\n\t\ttitle: localize({ key: 'miFocusBelowGroup', comment: ['&& denotes a mnemonic'] }, \"Group &&Below\"),\r\n\t\tprecondition: MultipleEditorGroupsContext\r\n\t}",
+    "Group": "3_directional",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1242
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.focusFifthEditorGroup',\r\n\t\ttitle: localize({ key: 'miFocusFifthGroup', comment: ['&& denotes a mnemonic'] }, \"Group &&5\"),\r\n\t\tprecondition: MultipleEditorGroupsContext\r\n\t}",
+    "Group": "1_focus_index",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1182
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.focusFirstEditorGroup',\r\n\t\ttitle: localize({ key: 'miFocusFirstGroup', comment: ['&& denotes a mnemonic'] }, \"Group &&1\")\r\n\t}",
+    "Group": "1_focus_index",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1144
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.focusFourthEditorGroup',\r\n\t\ttitle: localize({ key: 'miFocusFourthGroup', comment: ['&& denotes a mnemonic'] }, \"Group &&4\"),\r\n\t\tprecondition: MultipleEditorGroupsContext\r\n\t}",
+    "Group": "1_focus_index",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1172
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.focusLeftGroup',\r\n\t\ttitle: localize({ key: 'miFocusLeftGroup', comment: ['&& denotes a mnemonic'] }, \"Group &&Left\"),\r\n\t\tprecondition: MultipleEditorGroupsContext\r\n\t}",
+    "Group": "3_directional",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1212
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.focusNextGroup',\r\n\t\ttitle: localize({ key: 'miNextGroup', comment: ['&& denotes a mnemonic'] }, \"&&Next Group\"),\r\n\t\tprecondition: MultipleEditorGroupsContext\r\n\t}",
+    "Group": "2_next_prev",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1192
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.focusPreviousGroup',\r\n\t\ttitle: localize({ key: 'miPreviousGroup', comment: ['&& denotes a mnemonic'] }, \"&&Previous Group\"),\r\n\t\tprecondition: MultipleEditorGroupsContext\r\n\t}",
+    "Group": "2_next_prev",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1202
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.focusRightGroup',\r\n\t\ttitle: localize({ key: 'miFocusRightGroup', comment: ['&& denotes a mnemonic'] }, \"Group &&Right\"),\r\n\t\tprecondition: MultipleEditorGroupsContext\r\n\t}",
+    "Group": "3_directional",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1222
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.focusSecondEditorGroup',\r\n\t\ttitle: localize({ key: 'miFocusSecondGroup', comment: ['&& denotes a mnemonic'] }, \"Group &&2\")\r\n\t}",
+    "Group": "1_focus_index",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1153
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.focusThirdEditorGroup',\r\n\t\ttitle: localize({ key: 'miFocusThirdGroup', comment: ['&& denotes a mnemonic'] }, \"Group &&3\"),\r\n\t\tprecondition: MultipleEditorGroupsContext\r\n\t}",
+    "Group": "1_focus_index",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1162
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.navigateToLastEditLocation',\r\n\t\ttitle: localize({ key: 'miLastEditLocation', comment: ['&& denotes a mnemonic'] }, \"&&Last Edit Location\"),\r\n\t\tprecondition: ContextKeyExpr.has('canNavigateToLastEditLocation')\r\n\t}",
+    "Group": "1_history_nav",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1032
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.nextEditor',\r\n\t\ttitle: localize({ key: 'miNextEditor', comment: ['&& denotes a mnemonic'] }, \"&&Next Editor\")\r\n\t}",
+    "Group": "2_any",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1064
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.nextEditorInGroup',\r\n\t\ttitle: localize({ key: 'miNextEditorInGroup', comment: ['&& denotes a mnemonic'] }, \"&&Next Editor in Group\")\r\n\t}",
+    "Group": "4_group",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1100
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.openNextRecentlyUsedEditor',\r\n\t\ttitle: localize({ key: 'miNextRecentlyUsedEditor', comment: ['&& denotes a mnemonic'] }, \"&&Next Used Editor\")\r\n\t}",
+    "Group": "3_any_used",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1082
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.openNextRecentlyUsedEditorInGroup',\r\n\t\ttitle: localize({ key: 'miNextUsedEditorInGroup', comment: ['&& denotes a mnemonic'] }, \"&&Next Used Editor in Group\")\r\n\t}",
+    "Group": "5_group_used",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1118
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.openPreviousRecentlyUsedEditor',\r\n\t\ttitle: localize({ key: 'miPreviousRecentlyUsedEditor', comment: ['&& denotes a mnemonic'] }, \"&&Previous Used Editor\")\r\n\t}",
+    "Group": "3_any_used",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1091
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.openPreviousRecentlyUsedEditorInGroup',\r\n\t\ttitle: localize({ key: 'miPreviousUsedEditorInGroup', comment: ['&& denotes a mnemonic'] }, \"&&Previous Used Editor in Group\")\r\n\t}",
+    "Group": "5_group_used",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1127
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.openSettings',\r\n\t\ttitle: localize('settings', \"Settings\"),\r\n\t\ticon: Codicon.settingsGear,\r\n\t}",
+    "Group": "2_settings",
+    "When": "IsPhoneLayoutContext.negate()",
+    "Module": "vs/sessions/contrib/accountMenu/browser/account.contribution.ts",
+    "Line": 178
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.previousEditor',\r\n\t\ttitle: localize({ key: 'miPreviousEditor', comment: ['&& denotes a mnemonic'] }, \"&&Previous Editor\")\r\n\t}",
+    "Group": "2_any",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1073
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.previousEditorInGroup',\r\n\t\ttitle: localize({ key: 'miPreviousEditorInGroup', comment: ['&& denotes a mnemonic'] }, \"&&Previous Editor in Group\")\r\n\t}",
+    "Group": "4_group",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1109
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.tasks.build',\r\n\t\ttitle: nls.localize({ key: 'miBuildTask', comment: ['&& denotes a mnemonic'] }, \"Run &&Build Task...\")\r\n\t}",
+    "Group": "TerminalMenuBarGroup.Run",
+    "When": "TaskExecutionSupportedContext",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 177
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.tasks.build',\r\n\t\ttitle: nls.localize2('BuildAction.label', \"Run Build Task\"),\r\n\t\tcategory: TASKS_CATEGORY\r\n\t}",
+    "Group": "",
+    "When": "TaskExecutionSupportedContext",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 315
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.tasks.configureDefaultBuildTask',\r\n\t\ttitle: nls.localize({ key: 'miConfigureBuildTask', comment: ['&& denotes a mnemonic'] }, \"Configure De&&fault Build Task...\")\r\n\t}",
+    "Group": "TerminalMenuBarGroup.Configure",
+    "When": "TaskExecutionSupportedContext",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 232
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.tasks.configureDefaultBuildTask',\r\n\t\ttitle: nls.localize2('ConfigureDefaultBuildTask.label', \"Configure Default Build Task\"),\r\n\t\tcategory: TASKS_CATEGORY\r\n\t}",
+    "Group": "",
+    "When": "TaskExecutionSupportedContext",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 331
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.tasks.configureDefaultTestTask',\r\n\t\ttitle: nls.localize2('ConfigureDefaultTestTask.label', \"Configure Default Test Task\"),\r\n\t\tcategory: TASKS_CATEGORY\r\n\t}",
+    "Group": "",
+    "When": "TaskExecutionSupportedContext",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 339
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.tasks.configureTaskRunner',\r\n\t\ttitle: nls.localize({ key: 'miConfigureTask', comment: ['&& denotes a mnemonic'] }, \"&&Configure Tasks...\")\r\n\t}",
+    "Group": "TerminalMenuBarGroup.Configure",
+    "When": "TaskExecutionSupportedContext",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 222
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.tasks.openUserTasks',\r\n\t\ttitle: nls.localize2('workbench.action.tasks.openUserTasks', \"Open User Tasks\"), category: TASKS_CATEGORY\r\n\t}",
+    "Group": "",
+    "When": "TaskExecutionSupportedContext",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 347
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.tasks.openWorkspaceFileTasks',\r\n\t\ttitle: nls.localize2('workbench.action.tasks.openWorkspaceFileTasks', \"Open Workspace Tasks\"),\r\n\t\tcategory: TASKS_CATEGORY\r\n\t}",
+    "Group": "",
+    "When": "ContextKeyExpr.and(WorkbenchStateContext.isEqualTo('workspace'), TaskExecutionSupportedContext)",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 243
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.tasks.reRunTask',\r\n\t\ttitle: nls.localize2('ReRunTaskAction.label', \"Rerun Last Task\"),\r\n\t\tcategory: TASKS_CATEGORY\r\n\t}",
+    "Group": "",
+    "When": "TaskExecutionSupportedContext",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 275
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.tasks.restartTask',\r\n\t\ttitle: nls.localize2('RestartTaskAction.label', \"Restart Running Task\"),\r\n\t\tcategory: TASKS_CATEGORY\r\n\t}",
+    "Group": "",
+    "When": "TaskExecutionSupportedContext",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 283
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.tasks.runTask',\r\n\t\ttitle: nls.localize({ key: 'miRunTask', comment: ['&& denotes a mnemonic'] }, \"&&Run Task...\")\r\n\t}",
+    "Group": "TerminalMenuBarGroup.Run",
+    "When": "TaskExecutionSupportedContext",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 167
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.tasks.runTask',\r\n\t\ttitle: nls.localize2('RunTaskAction.label', \"Run Task\"),\r\n\t\tcategory: TASKS_CATEGORY\r\n\t}",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 268
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.tasks.showLog',\r\n\t\ttitle: nls.localize2('ShowLogAction.label', \"Show Task Log\"),\r\n\t\tcategory: TASKS_CATEGORY\r\n\t}",
+    "Group": "",
+    "When": "TaskExecutionSupportedContext",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 260
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.tasks.showTasks',\r\n\t\ttitle: nls.localize2('ShowTasksAction.label', \"Show Running Tasks\"),\r\n\t\tcategory: TASKS_CATEGORY\r\n\t}",
+    "Group": "",
+    "When": "TaskExecutionSupportedContext",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 299
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.tasks.terminate',\r\n\t\ttitle: nls.localize2('TerminateAction.label', \"Terminate Task\"),\r\n\t\tcategory: TASKS_CATEGORY\r\n\t}",
+    "Group": "",
+    "When": "TaskExecutionSupportedContext",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 307
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.tasks.test',\r\n\t\ttitle: nls.localize2('TestAction.label', \"Run Test Task\"),\r\n\t\tcategory: TASKS_CATEGORY\r\n\t}",
+    "Group": "",
+    "When": "TaskExecutionSupportedContext",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 323
+  },
+  {
+    "Command": "{\r\n\t\tid: 'workbench.action.toggleConfirmBeforeClose',\r\n\t\ttitle: localize('miConfirmClose', \"Confirm Before Close\"),\r\n\t\ttoggled: ContextKeyExpr.notEquals('config.window.confirmBeforeClose', 'never')\r\n\t}",
+    "Group": "z_ConfirmClose",
+    "When": "IsWebContext",
+    "Module": "vs/workbench/browser/actions/windowActions.ts",
+    "Line": 512
+  },
+  {
+    "Command": "{\r\n\t\tid: ACTION_START,\r\n\t\ttitle: localize('editCode', \"Ask for Edits\"),\r\n\t\tshortTitle: localize('editCodeShort', \"Ask for Edits\"),\r\n\t\ticon: Codicon.sparkle,\r\n\t}",
+    "Group": "0_chat",
+    "When": "ContextKeyExpr.and(EditorContextKeys.writable, EditorContextKeys.hasNonEmptySelection, ContextKeyExpr.or(CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT.negate(), CTX_ASK_IN_CHAT_ENABLED.negate()), ChatEntitlementContextKeys.Setup.hidden.negate())",
+    "Module": "vs/workbench/contrib/inlineChat/browser/inlineChatActions.ts",
+    "Line": 122
+  },
+  {
+    "Command": "{\r\n\t\tid: ADD_ROOT_FOLDER_COMMAND_ID,\r\n\t\ttitle: localize({ key: 'miAddFolderToWorkspace', comment: ['&& denotes a mnemonic'] }, \"A&&dd Folder to Workspace...\")\r\n\t}",
+    "Group": "3_workspace",
+    "When": "ContextKeyExpr.and(ContextKeyExpr.or(EnterMultiRootWorkspaceSupportContext, WorkbenchStateContext.isEqualTo('workspace')), IsSessionsWindowContext.negate(), WorkbenchModeContext.notEqualsTo('agents'))",
+    "Module": "vs/workbench/browser/actions/workspaceActions.ts",
+    "Line": 389
+  },
+  {
+    "Command": "{\r\n\t\tid: AccessibleDiffViewerNext.id,\r\n\t\ttitle: localize('Open Accessible Diff Viewer', \"Open Accessible Diff Viewer\"),\r\n\t\tprecondition: ContextKeyExpr.has('isInDiffEditor'),\r\n\t}",
+    "Group": "2_diff",
+    "When": "ContextKeyExpr.and(\r\n\t\tEditorContextKeys.accessibleDiffViewerVisible.negate(),\r\n\t\tContextKeyExpr.has('isInDiffEditor'),\r\n\t)",
+    "Module": "vs/editor/browser/widget/diffEditor/diffEditor.contribution.ts",
+    "Line": 67
+  },
+  {
+    "Command": "{\r\n\t\tid: COPY_EDITOR_INTO_NEW_WINDOW_COMMAND_ID,\r\n\t\ttitle: {\r\n\t\t\t...localize2('copyEditorToNewWindow', \"Copy Editor into New Window\"),\r\n\t\t\tmnemonicTitle: localize({ key: 'miCopyEditorToNewWindow', comment: ['&& denotes a mnemonic'] }, \"&&Copy Editor into New Window\"),\r\n\t\t}\r\n\t}",
+    "Group": "3_new_window",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 922
+  },
+  {
+    "Command": "{\r\n\t\tid: ClearRecentFilesAction.ID,\r\n\t\ttitle: localize({ key: 'miClearRecentOpen', comment: ['&& denotes a mnemonic'] }, \"&&Clear Recently Opened...\")\r\n\t}",
+    "Group": "z_clear",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 810
+  },
+  {
+    "Command": "{\r\n\t\tid: CloseWorkspaceAction.ID,\r\n\t\ttitle: localize({ key: 'miCloseFolder', comment: ['&& denotes a mnemonic'] }, \"Close &&Folder\")\r\n\t}",
+    "Group": "6_close",
+    "When": "ContextKeyExpr.and(WorkbenchStateContext.isEqualTo('folder'), EmptyWorkspaceSupportContext, IsSessionsWindowContext.negate(), WorkbenchModeContext.notEqualsTo('agents'))",
+    "Module": "vs/workbench/browser/actions/workspaceActions.ts",
+    "Line": 419
+  },
+  {
+    "Command": "{\r\n\t\tid: CloseWorkspaceAction.ID,\r\n\t\ttitle: localize({ key: 'miCloseWorkspace', comment: ['&& denotes a mnemonic'] }, \"Close &&Workspace\")\r\n\t}",
+    "Group": "6_close",
+    "When": "ContextKeyExpr.and(WorkbenchStateContext.isEqualTo('workspace'), EmptyWorkspaceSupportContext, IsSessionsWindowContext.negate(), WorkbenchModeContext.notEqualsTo('agents'))",
+    "Module": "vs/workbench/browser/actions/workspaceActions.ts",
+    "Line": 429
+  },
+  {
+    "Command": "{\r\n\t\tid: ConfigureTaskAction.ID,\r\n\t\ttitle: ConfigureTaskAction.TEXT,\r\n\t\tcategory: TASKS_CATEGORY\r\n\t}",
+    "Group": "",
+    "When": "TaskExecutionSupportedContext",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 252
+  },
+  {
+    "Command": "{\r\n\t\tid: DIFF_VIEW_MODE_INLINE_TEMPORARY,\r\n\t\ttitle: localize('diffView.inlineTemporary', \"Inline (Temporary)\"),\r\n\t\ttoggled: EditorContextKeys.diffEditorTemporaryInlineMode,\r\n\t\tprecondition: ContextKeyExpr.false(),\r\n\t}",
+    "Group": "1_view",
+    "When": "EditorContextKeys.diffEditorTemporaryInlineMode",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 503
+  },
+  {
+    "Command": "{\r\n\t\tid: DIFF_VIEW_MODE_INLINE_TEMPORARY,\r\n\t\ttitle: localize('diffView.inlineTemporary', \"Inline (Temporary)\"),\r\n\t\ttoggled: EditorContextKeys.diffEditorTemporaryInlineMode,\r\n\t\tprecondition: ContextKeyExpr.false(),\r\n\t}",
+    "Group": "1_view",
+    "When": "EditorContextKeys.diffEditorTemporaryInlineMode",
+    "Module": "vs/workbench/contrib/sessionChanges/browser/changesEditorActions.ts",
+    "Line": 399
+  },
+  {
+    "Command": "{\r\n\t\tid: DISCONNECT_AND_SUSPEND_ID,\r\n\t\ttitle: DISCONNECT_AND_SUSPEND_LABEL,\r\n\t\ticon: icons.debugDisconnect\r\n\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.or(\r\n\t\tContextKeyExpr.and(CONTEXT_FOCUSED_SESSION_IS_ATTACH.toNegated(), CONTEXT_SUSPEND_DEBUGGEE_SUPPORTED, CONTEXT_TERMINATE_DEBUGGEE_SUPPORTED),\r\n\t\tContextKeyExpr.and(CONTEXT_FOCUSED_SESSION_IS_ATTACH, CONTEXT_SUSPEND_DEBUGGEE_SUPPORTED),\r\n\t)",
+    "Module": "vs/workbench/contrib/debug/browser/debugToolBar.ts",
+    "Line": 482
+  },
+  {
+    "Command": "{\r\n\t\tid: DISCONNECT_ID,\r\n\t\ttitle: DISCONNECT_LABEL,\r\n\t\ticon: icons.debugDisconnect\r\n\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(CONTEXT_FOCUSED_SESSION_IS_ATTACH.toNegated(), CONTEXT_TERMINATE_DEBUGGEE_SUPPORTED)",
+    "Module": "vs/workbench/contrib/debug/browser/debugToolBar.ts",
+    "Line": 460
+  },
+  {
+    "Command": "{\r\n\t\tid: DuplicateWorkspaceInNewWindowAction.ID,\r\n\t\ttitle: localize('duplicateWorkspace', \"Duplicate Workspace\")\r\n\t}",
+    "Group": "3_workspace",
+    "When": "ContextKeyExpr.and(EnterMultiRootWorkspaceSupportContext, IsSessionsWindowContext.negate(), WorkbenchModeContext.notEqualsTo('agents'))",
+    "Module": "vs/workbench/browser/actions/workspaceActions.ts",
+    "Line": 409
+  },
+  {
+    "Command": "{\r\n\t\tid: EditorLayoutSingleAction.ID,\r\n\t\ttitle: {\r\n\t\t\t...localize2('miSingleColumnEditorLayoutWithoutMnemonic', \"Single\"),\r\n\t\t\tmnemonicTitle: localize({ key: 'miSingleColumnEditorLayout', comment: ['&& denotes a mnemonic'] }, \"&&Single\"),\r\n\t\t}\r\n\t}",
+    "Group": "4_layouts",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 934
+  },
+  {
+    "Command": "{\r\n\t\tid: EditorLayoutThreeColumnsAction.ID,\r\n\t\ttitle: {\r\n\t\t\t...localize2('miThreeColumnsEditorLayoutWithoutMnemonic', \"Three Columns\"),\r\n\t\t\tmnemonicTitle: localize({ key: 'miThreeColumnsEditorLayout', comment: ['&& denotes a mnemonic'] }, \"T&&hree Columns\"),\r\n\t\t}\r\n\t}",
+    "Group": "4_layouts",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 958
+  },
+  {
+    "Command": "{\r\n\t\tid: EditorLayoutThreeRowsAction.ID,\r\n\t\ttitle: {\r\n\t\t\t...localize2('miThreeRowsEditorLayoutWithoutMnemonic', \"Three Rows\"),\r\n\t\t\tmnemonicTitle: localize({ key: 'miThreeRowsEditorLayout', comment: ['&& denotes a mnemonic'] }, \"Three &&Rows\"),\r\n\t\t}\r\n\t}",
+    "Group": "4_layouts",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 982
+  },
+  {
+    "Command": "{\r\n\t\tid: EditorLayoutTwoByTwoGridAction.ID,\r\n\t\ttitle: {\r\n\t\t\t...localize2('miTwoByTwoGridEditorLayoutWithoutMnemonic', \"Grid (2x2)\"),\r\n\t\t\tmnemonicTitle: localize({ key: 'miTwoByTwoGridEditorLayout', comment: ['&& denotes a mnemonic'] }, \"&&Grid (2x2)\"),\r\n\t\t}\r\n\t}",
+    "Group": "4_layouts",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 994
+  },
+  {
+    "Command": "{\r\n\t\tid: EditorLayoutTwoColumnsAction.ID,\r\n\t\ttitle: {\r\n\t\t\t...localize2('miTwoColumnsEditorLayoutWithoutMnemonic', \"Two Columns\"),\r\n\t\t\tmnemonicTitle: localize({ key: 'miTwoColumnsEditorLayout', comment: ['&& denotes a mnemonic'] }, \"&&Two Columns\"),\r\n\t\t}\r\n\t}",
+    "Group": "4_layouts",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 946
+  },
+  {
+    "Command": "{\r\n\t\tid: EditorLayoutTwoColumnsBottomAction.ID,\r\n\t\ttitle: {\r\n\t\t\t...localize2('miTwoColumnsBottomEditorLayoutWithoutMnemonic', \"Two Columns Bottom\"),\r\n\t\t\tmnemonicTitle: localize({ key: 'miTwoColumnsBottomEditorLayout', comment: ['&& denotes a mnemonic'] }, \"Two &&Columns Bottom\"),\r\n\t\t}\r\n\t}",
+    "Group": "4_layouts",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1018
+  },
+  {
+    "Command": "{\r\n\t\tid: EditorLayoutTwoRowsAction.ID,\r\n\t\ttitle: {\r\n\t\t\t...localize2('miTwoRowsEditorLayoutWithoutMnemonic', \"Two Rows\"),\r\n\t\t\tmnemonicTitle: localize({ key: 'miTwoRowsEditorLayout', comment: ['&& denotes a mnemonic'] }, \"T&&wo Rows\"),\r\n\t\t}\r\n\t}",
+    "Group": "4_layouts",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 970
+  },
+  {
+    "Command": "{\r\n\t\tid: EditorLayoutTwoRowsRightAction.ID,\r\n\t\ttitle: {\r\n\t\t\t...localize2('miTwoRowsRightEditorLayoutWithoutMnemonic', \"Two Rows Right\"),\r\n\t\t\tmnemonicTitle: localize({ key: 'miTwoRowsRightEditorLayout', comment: ['&& denotes a mnemonic'] }, \"Two R&&ows Right\"),\r\n\t\t}\r\n\t}",
+    "Group": "4_layouts",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1006
+  },
+  {
+    "Command": "{\r\n\t\tid: FOCUS_FIRST_SIDE_EDITOR,\r\n\t\ttitle: localize({ key: 'miFirstSideEditor', comment: ['&& denotes a mnemonic'] }, \"&&First Side in Editor\")\r\n\t}",
+    "Group": "1_sideBySide",
+    "When": "ContextKeyExpr.or(SideBySideEditorActiveContext, TextCompareEditorActiveContext)",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1044
+  },
+  {
+    "Command": "{\r\n\t\tid: FOCUS_SECOND_SIDE_EDITOR,\r\n\t\ttitle: localize({ key: 'miSecondSideEditor', comment: ['&& denotes a mnemonic'] }, \"&&Second Side in Editor\")\r\n\t}",
+    "Group": "1_sideBySide",
+    "When": "ContextKeyExpr.or(SideBySideEditorActiveContext, TextCompareEditorActiveContext)",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 1054
+  },
+  {
+    "Command": "{\r\n\t\tid: HideAgentSessionsSidebar.ID,\r\n\t\ttitle: HideAgentSessionsSidebar.TITLE,\r\n\t\ticon: Codicon.layoutSidebarLeft,\r\n\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(\r\n\t\tChatContextKeys.agentSessionsViewerOrientation.isEqualTo(AgentSessionsViewerOrientation.SideBySide),\r\n\t\tChatContextKeys.agentSessionsViewerPosition.isEqualTo(AgentSessionsViewerPosition.Left)\r\n\t)",
+    "Module": "vs/workbench/contrib/chat/browser/agentSessions/agentSessions.contribution.ts",
+    "Line": 153
+  },
+  {
+    "Command": "{\r\n\t\tid: HideAgentSessionsSidebar.ID,\r\n\t\ttitle: HideAgentSessionsSidebar.TITLE,\r\n\t\ticon: Codicon.layoutSidebarRight,\r\n\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(\r\n\t\tChatContextKeys.agentSessionsViewerOrientation.isEqualTo(AgentSessionsViewerOrientation.SideBySide),\r\n\t\tChatContextKeys.agentSessionsViewerPosition.isEqualTo(AgentSessionsViewerPosition.Right)\r\n\t)",
+    "Module": "vs/workbench/contrib/chat/browser/agentSessions/agentSessions.contribution.ts",
+    "Line": 139
+  },
+  {
+    "Command": "{\r\n\t\tid: JOIN_EDITOR_IN_GROUP,\r\n\t\ttitle: {\r\n\t\t\t...localize2('miJoinEditorInGroupWithoutMnemonic', \"Join in Group\"),\r\n\t\t\tmnemonicTitle: localize({ key: 'miJoinEditorInGroup', comment: ['&& denotes a mnemonic'] }, \"Join in &&Group\"),\r\n\t\t}\r\n\t}",
+    "Group": "2_split_in_group",
+    "When": "SideBySideEditorActiveContext",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 897
+  },
+  {
+    "Command": "{\r\n\t\tid: MOVE_EDITOR_INTO_NEW_WINDOW_COMMAND_ID,\r\n\t\ttitle: {\r\n\t\t\t...localize2('moveEditorToNewWindow', \"Move Editor into New Window\"),\r\n\t\t\tmnemonicTitle: localize({ key: 'miMoveEditorToNewWindow', comment: ['&& denotes a mnemonic'] }, \"&&Move Editor into New Window\"),\r\n\t\t}\r\n\t}",
+    "Group": "3_new_window",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 910
+  },
+  {
+    "Command": "{\r\n\t\tid: ManageAutomaticTaskRunning.ID,\r\n\t\ttitle: ManageAutomaticTaskRunning.LABEL,\r\n\t\tcategory: TASKS_CATEGORY\r\n\t}",
+    "Group": "",
+    "When": "TaskExecutionSupportedContext",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 51
+  },
+  {
+    "Command": "{\r\n\t\tid: McpCommandIds.Browse,\r\n\t\ttitle: localize2('mcp.command.browse.mcp', \"Browse MCP Servers\"),\r\n\t\tcategory,\r\n\t\tprecondition: ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),\r\n\t}",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/contrib/mcp/browser/mcpCommands.ts",
+    "Line": 1523
+  },
+  {
+    "Command": "{\r\n\t\tid: NEW_UNTITLED_FILE_COMMAND_ID,\r\n\t\ttitle: localize2('emptyFileEditor.newFile', \"New File\"),\r\n\t\ticon: Codicon.newFile,\r\n\t}",
+    "Group": "navigation",
+    "When": "",
+    "Module": "vs/sessions/contrib/editor/browser/emptyFileEditor.contribution.ts",
+    "Line": 92
+  },
+  {
+    "Command": "{\r\n\t\tid: OPEN_NATIVE_CONSOLE_COMMAND_ID,\r\n\t\ttitle: nls.localize2('globalConsoleAction', \"Open New External Terminal\")\r\n\t}",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/contrib/externalTerminal/electron-browser/externalTerminal.contribution.ts",
+    "Line": 103
+  },
+  {
+    "Command": "{\r\n\t\tid: OpenEditorCommandId,\r\n\t\ttitle: localize({ key: 'miSearch', comment: ['&& denotes a mnemonic'] }, \"&&Search\"),\r\n\t}",
+    "Group": "4_auxbar",
+    "When": "",
+    "Module": "vs/sessions/contrib/search/browser/search.contribution.ts",
+    "Line": 41
+  },
+  {
+    "Command": "{\r\n\t\tid: OpenEditorCommandId,\r\n\t\ttitle: localize2('openSearch', \"Search\"),\r\n\t\ticon: Codicon.search,\r\n\t}",
+    "Group": "1_files",
+    "When": "ContextKeyExpr.equals('view', SESSIONS_FILES_VIEW_ID)",
+    "Module": "vs/sessions/contrib/search/browser/search.contribution.ts",
+    "Line": 30
+  },
+  {
+    "Command": "{\r\n\t\tid: OpenFileAction.ID,\r\n\t\ttitle: localize({ key: 'miOpenFile', comment: ['&& denotes a mnemonic'] }, \"&&Open File...\")\r\n\t}",
+    "Group": "2_open",
+    "When": "IsMacNativeContext.toNegated()",
+    "Module": "vs/workbench/browser/actions/workspaceActions.ts",
+    "Line": 339
+  },
+  {
+    "Command": "{\r\n\t\tid: OpenFileFolderAction.ID,\r\n\t\ttitle: localize({ key: 'miOpen', comment: ['&& denotes a mnemonic'] }, \"&&Open...\")\r\n\t}",
+    "Group": "2_open",
+    "When": "ContextKeyExpr.and(IsMacNativeContext, OpenFolderWorkspaceSupportContext)",
+    "Module": "vs/workbench/browser/actions/workspaceActions.ts",
+    "Line": 369
+  },
+  {
+    "Command": "{\r\n\t\tid: OpenFolderAction.ID,\r\n\t\ttitle: localize({ key: 'miOpenFolder', comment: ['&& denotes a mnemonic'] }, \"Open &&Folder...\")\r\n\t}",
+    "Group": "2_open",
+    "When": "OpenFolderWorkspaceSupportContext",
+    "Module": "vs/workbench/browser/actions/workspaceActions.ts",
+    "Line": 349
+  },
+  {
+    "Command": "{\r\n\t\tid: OpenFolderViaWorkspaceAction.ID,\r\n\t\ttitle: localize({ key: 'miOpenFolder', comment: ['&& denotes a mnemonic'] }, \"Open &&Folder...\")\r\n\t}",
+    "Group": "2_open",
+    "When": "ContextKeyExpr.and(OpenFolderWorkspaceSupportContext.toNegated(), WorkbenchStateContext.isEqualTo('workspace'))",
+    "Module": "vs/workbench/browser/actions/workspaceActions.ts",
+    "Line": 359
+  },
+  {
+    "Command": "{\r\n\t\tid: OpenWorkspaceAction.ID,\r\n\t\ttitle: localize({ key: 'miOpenWorkspace', comment: ['&& denotes a mnemonic'] }, \"Open Wor&&kspace from File...\")\r\n\t}",
+    "Group": "2_open",
+    "When": "EnterMultiRootWorkspaceSupportContext",
+    "Module": "vs/workbench/browser/actions/workspaceActions.ts",
+    "Line": 379
+  },
+  {
+    "Command": "{\r\n\t\tid: ReopenClosedEditorAction.ID,\r\n\t\ttitle: localize({ key: 'miReopenClosedEditor', comment: ['&& denotes a mnemonic'] }, \"&&Reopen Closed Editor\"),\r\n\t\tprecondition: ContextKeyExpr.has('canReopenClosedEditor')\r\n\t}",
+    "Group": "1_editor",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 800
+  },
+  {
+    "Command": "{\r\n\t\tid: RerunAllRunningTasksCommandId,\r\n\t\ttitle: nls.localize2('RerunAllRunningTasksAction.label', \"Rerun All Running Tasks\"),\r\n\t\tcategory: TASKS_CATEGORY\r\n\t}",
+    "Group": "",
+    "When": "TaskExecutionSupportedContext",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 291
+  },
+  {
+    "Command": "{\r\n\t\tid: SET_DIFF_VIEW_MODE_INLINE,\r\n\t\ttitle: localize('diffView.inline', \"Inline\"),\r\n\t\ttoggled: ContextKeyExpr.equals('config.diffEditor.renderSideBySide', false),\r\n\t}",
+    "Group": "1_view",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 463
+  },
+  {
+    "Command": "{\r\n\t\tid: SET_DIFF_VIEW_MODE_INLINE,\r\n\t\ttitle: localize('diffView.inline', \"Inline\"),\r\n\t\ttoggled: SessionsDiffViewModeContext.isEqualTo('inline'),\r\n\t}",
+    "Group": "1_view",
+    "When": "",
+    "Module": "vs/workbench/contrib/sessionChanges/browser/changesEditorActions.ts",
+    "Line": 363
+  },
+  {
+    "Command": "{\r\n\t\tid: SET_DIFF_VIEW_MODE_SIDE_BY_SIDE,\r\n\t\ttitle: localize('diffView.sideBySide', \"Side by Side\"),\r\n\t\ttoggled: ContextKeyExpr.and(\r\n\t\t\tContextKeyExpr.equals('config.diffEditor.renderSideBySide', true),\r\n\t\t\tContextKeyExpr.equals('config.diffEditor.useInlineViewWhenSpaceIsLimited', false),\r\n\t\t),\r\n\t}",
+    "Group": "1_view",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 472
+  },
+  {
+    "Command": "{\r\n\t\tid: SET_DIFF_VIEW_MODE_SIDE_BY_SIDE,\r\n\t\ttitle: localize('diffView.sideBySide', \"Side by Side\"),\r\n\t\ttoggled: SessionsDiffViewModeContext.isEqualTo('sideBySide'),\r\n\t}",
+    "Group": "1_view",
+    "When": "",
+    "Module": "vs/workbench/contrib/sessionChanges/browser/changesEditorActions.ts",
+    "Line": 372
+  },
+  {
+    "Command": "{\r\n\t\tid: SHOW_VIEW_COMMAND_ID,\r\n\t\ttitle: localize('agentsVoice.showTranscripts.menu', \"Show Voice Transcripts\"),\r\n\t}",
+    "Group": "3_show",
+    "When": "ContextKeyExpr.equals('view', 'workbench.panel.chat.view.copilot')",
+    "Module": "vs/workbench/contrib/agentsVoice/browser/transcriptsView/voiceTranscripts.contribution.ts",
+    "Line": 195
+  },
+  {
+    "Command": "{\r\n\t\tid: SPLIT_EDITOR,\r\n\t\ttitle: localize('splitEditorDown', \"Split Editor Down\"),\r\n\t\ticon: Codicon.splitVertical\r\n\t}",
+    "Group": "4_split",
+    "When": "ContextKeyExpr.and(IsSessionsWindowContext, SplitEditorsVertically)",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 603
+  },
+  {
+    "Command": "{\r\n\t\tid: SPLIT_EDITOR,\r\n\t\ttitle: localize('splitEditorRight', \"Split Editor Right\"),\r\n\t\ticon: Codicon.splitHorizontal\r\n\t}",
+    "Group": "4_split",
+    "When": "ContextKeyExpr.and(IsSessionsWindowContext, SplitEditorsVertically.negate())",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 593
+  },
+  {
+    "Command": "{\r\n\t\tid: SPLIT_EDITOR_DOWN,\r\n\t\ttitle: {\r\n\t\t\t...localize2('miSplitEditorDownWithoutMnemonic', \"Split Down\"),\r\n\t\t\tmnemonicTitle: localize({ key: 'miSplitEditorDown', comment: ['&& denotes a mnemonic'] }, \"Split &&Down\"),\r\n\t\t}\r\n\t}",
+    "Group": "1_split",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 848
+  },
+  {
+    "Command": "{\r\n\t\tid: SPLIT_EDITOR_IN_GROUP,\r\n\t\ttitle: {\r\n\t\t\t...localize2('miSplitEditorInGroupWithoutMnemonic', \"Split in Group\"),\r\n\t\t\tmnemonicTitle: localize({ key: 'miSplitEditorInGroup', comment: ['&& denotes a mnemonic'] }, \"Split in &&Group\"),\r\n\t\t}\r\n\t}",
+    "Group": "2_split_in_group",
+    "When": "ActiveEditorCanSplitInGroupContext",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 884
+  },
+  {
+    "Command": "{\r\n\t\tid: SPLIT_EDITOR_LEFT,\r\n\t\ttitle: {\r\n\t\t\t...localize2('miSplitEditorLeftWithoutMnemonic', \"Split Left\"),\r\n\t\t\tmnemonicTitle: localize({ key: 'miSplitEditorLeft', comment: ['&& denotes a mnemonic'] }, \"Split &&Left\"),\r\n\t\t}\r\n\t}",
+    "Group": "1_split",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 860
+  },
+  {
+    "Command": "{\r\n\t\tid: SPLIT_EDITOR_RIGHT,\r\n\t\ttitle: {\r\n\t\t\t...localize2('miSplitEditorRightWithoutMnemonic', \"Split Right\"),\r\n\t\t\tmnemonicTitle: localize({ key: 'miSplitEditorRight', comment: ['&& denotes a mnemonic'] }, \"Split &&Right\"),\r\n\t\t}\r\n\t}",
+    "Group": "1_split",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 872
+  },
+  {
+    "Command": "{\r\n\t\tid: SPLIT_EDITOR_UP,\r\n\t\ttitle: {\r\n\t\t\t...localize2('miSplitEditorUpWithoutMnemonic', \"Split Up\"),\r\n\t\t\tmnemonicTitle: localize({ key: 'miSplitEditorUp', comment: ['&& denotes a mnemonic'] }, \"Split &&Up\"),\r\n\t\t}\r\n\t}",
+    "Group": "1_split",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 836
+  },
+  {
+    "Command": "{\r\n\t\tid: STOP_ID,\r\n\t\ttitle: STOP_LABEL,\r\n\t\ticon: icons.debugStop\r\n\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(CONTEXT_FOCUSED_SESSION_IS_ATTACH, CONTEXT_TERMINATE_DEBUGGEE_SUPPORTED)",
+    "Module": "vs/workbench/contrib/debug/browser/debugToolBar.ts",
+    "Line": 471
+  },
+  {
+    "Command": "{\r\n\t\tid: SaveWorkspaceAsAction.ID,\r\n\t\ttitle: localize('miSaveWorkspaceAs', \"Save Workspace As...\")\r\n\t}",
+    "Group": "3_workspace",
+    "When": "ContextKeyExpr.and(EnterMultiRootWorkspaceSupportContext, IsSessionsWindowContext.negate(), WorkbenchModeContext.notEqualsTo('agents'))",
+    "Module": "vs/workbench/browser/actions/workspaceActions.ts",
+    "Line": 399
+  },
+  {
+    "Command": "{\r\n\t\tid: ShowAgentSessionsSidebar.ID,\r\n\t\ttitle: ShowAgentSessionsSidebar.TITLE,\r\n\t\ticon: Codicon.layoutSidebarLeftOff,\r\n\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(\r\n\t\tChatContextKeys.agentSessionsViewerOrientation.isEqualTo(AgentSessionsViewerOrientation.Stacked),\r\n\t\tChatContextKeys.agentSessionsViewerPosition.isEqualTo(AgentSessionsViewerPosition.Left)\r\n\t)",
+    "Module": "vs/workbench/contrib/chat/browser/agentSessions/agentSessions.contribution.ts",
+    "Line": 125
+  },
+  {
+    "Command": "{\r\n\t\tid: ShowAgentSessionsSidebar.ID,\r\n\t\ttitle: ShowAgentSessionsSidebar.TITLE,\r\n\t\ticon: Codicon.layoutSidebarRightOff,\r\n\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(\r\n\t\tChatContextKeys.agentSessionsViewerOrientation.isEqualTo(AgentSessionsViewerOrientation.Stacked),\r\n\t\tChatContextKeys.agentSessionsViewerPosition.isEqualTo(AgentSessionsViewerPosition.Right)\r\n\t)",
+    "Module": "vs/workbench/contrib/chat/browser/agentSessions/agentSessions.contribution.ts",
+    "Line": 111
+  },
+  {
+    "Command": "{\r\n\t\tid: TOGGLE_CHAT_WINDOW_TERMINAL_COMMAND_ID,\r\n\t\ttitle: localize2('chatWindowTerminal', \"Terminal\"),\r\n\t\ticon: Codicon.terminal,\r\n\t\ttoggled: TerminalsVisibleContext,\r\n\t}",
+    "Group": "SessionActivityBarGroup.Panel",
+    "When": "ChatWindowLayoutCommandsContext",
+    "Module": "vs/sessions/contrib/terminal/browser/chatWindowTerminalActions.ts",
+    "Line": 60
+  },
+  {
+    "Command": "{\r\n\t\tid: TOGGLE_DIFF_IGNORE_TRIM_WHITESPACE,\r\n\t\ttitle: localize('ignoreTrimWhitespace.label', \"Show Leading/Trailing Whitespace Differences\"),\r\n\t\ticon: toggleWhitespace,\r\n\t\tprecondition: TextCompareEditorActiveContext,\r\n\t\ttoggled: ContextKeyExpr.equals('config.diffEditor.ignoreTrimWhitespace', false),\r\n\t}",
+    "Group": "navigation",
+    "When": "TextCompareEditorActiveContext",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 773
+  },
+  {
+    "Command": "{\r\n\t\tid: TOGGLE_DIFF_SIDE_BY_SIDE,\r\n\t\ttitle: localize2('togglePreferredDiffView', \"Toggle Preferred Diff View\"),\r\n\t\tcategory: localize2('changes', \"Changes\"),\r\n\t}",
+    "Group": "",
+    "When": "ContextKeyExpr.or(agentsDiffEditorActive, editorWindowChangesEditorHeader)",
+    "Module": "vs/workbench/contrib/sessionChanges/browser/changesEditorActions.ts",
+    "Line": 454
+  },
+  {
+    "Command": "{\r\n\t\tid: TOGGLE_WORD_WRAP_ID,\r\n\t\ttitle: nls.localize('unwrapMinified', \"Disable wrapping for this file\"),\r\n\t\ticon: Codicon.wordWrap\r\n\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(\r\n\t\tContextKeyExpr.has(isDominatedByLongLinesKey),\r\n\t\tContextKeyExpr.has(isWordWrapMinifiedKey)\r\n\t)",
+    "Module": "vs/workbench/contrib/codeEditor/browser/toggleWordWrap.ts",
+    "Line": 320
+  },
+  {
+    "Command": "{\r\n\t\tid: TOGGLE_WORD_WRAP_ID,\r\n\t\ttitle: nls.localize('wrapMinified', \"Enable wrapping for this file\"),\r\n\t\ticon: Codicon.wordWrap\r\n\t}",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(\r\n\t\tEditorContextKeys.inDiffEditor.negate(),\r\n\t\tContextKeyExpr.has(isDominatedByLongLinesKey),\r\n\t\tContextKeyExpr.not(isWordWrapMinifiedKey)\r\n\t)",
+    "Module": "vs/workbench/contrib/codeEditor/browser/toggleWordWrap.ts",
+    "Line": 333
+  },
+  {
+    "Command": "{\r\n\t\tid: TOGGLE_WORD_WRAP_ID,\r\n\t\ttitle: nls.localize({ key: 'miToggleWordWrap', comment: ['&& denotes a mnemonic'] }, \"&&Word Wrap\"),\r\n\t\ttoggled: EDITOR_WORD_WRAP,\r\n\t\tprecondition: CAN_TOGGLE_WORD_WRAP\r\n\t}",
+    "Group": "6_editor",
+    "When": "",
+    "Module": "vs/workbench/contrib/codeEditor/browser/toggleWordWrap.ts",
+    "Line": 350
+  },
+  {
+    "Command": "{\r\n\t\tid: TerminalChatCommandId.FocusMostRecentChatTerminal,\r\n\t\ttitle: localize('chat.focusMostRecentTerminal', 'Chat: Focus Most Recent Terminal'),\r\n\t}",
+    "Group": "",
+    "When": "ChatContextKeys.inChatSession",
+    "Module": "vs/workbench/contrib/terminalContrib/chat/browser/terminalChatActions.ts",
+    "Line": 536
+  },
+  {
+    "Command": "{\r\n\t\tid: TerminalChatCommandId.FocusMostRecentChatTerminalOutput,\r\n\t\ttitle: localize('chat.focusMostRecentTerminalOutput', 'Chat: Focus Most Recent Terminal Output'),\r\n\t}",
+    "Group": "",
+    "When": "ChatContextKeys.inChatSession",
+    "Module": "vs/workbench/contrib/terminalContrib/chat/browser/terminalChatActions.ts",
+    "Line": 544
+  },
+  {
+    "Command": "{\r\n\t\tid: ToggleMultiCursorModifierAction.ID,\r\n\t\ttitle: (\r\n\t\t\tisMacintosh\r\n\t\t\t\t? localize('miMultiCursorCmd', \"Switch to Cmd+Click for Multi-Cursor\")\r\n\t\t\t\t: localize('miMultiCursorCtrl', \"Switch to Ctrl+Click for Multi-Cursor\")\r\n\t\t)\r\n\t}",
+    "Group": "4_config",
+    "When": "multiCursorModifier.isEqualTo('altKey')",
+    "Module": "vs/workbench/contrib/codeEditor/browser/toggleMultiCursorModifier.ts",
+    "Line": 82
+  },
+  {
+    "Command": "{\r\n\t\tid: ToggleMultiCursorModifierAction.ID,\r\n\t\ttitle: localize('miMultiCursorAlt', \"Switch to Alt+Click for Multi-Cursor\")\r\n\t}",
+    "Group": "4_config",
+    "When": "multiCursorModifier.isEqualTo('ctrlCmd')",
+    "Module": "vs/workbench/contrib/codeEditor/browser/toggleMultiCursorModifier.ts",
+    "Line": 73
+  },
+  {
+    "Command": "{\r\n\t\tid: `toggle.${ChatConfiguration.UnifiedAgentsBar}`,\r\n\t\ttitle: localize('toggleAgentQuickInput', \"Agent Quick Input (Experimental)\"),\r\n\t\ttoggled: ContextKeyExpr.has(`config.${ChatConfiguration.UnifiedAgentsBar}`),\r\n\t}",
+    "Group": "z_experimental",
+    "When": "ContextKeyExpr.and(\r\n\t\tChatContextKeys.enabled,\r\n\t\tProductQualityContext.notEqualsTo('stable')\r\n\t)",
+    "Module": "vs/workbench/contrib/chat/browser/agentSessions/experiments/agentSessionsExperiments.contribution.ts",
+    "Line": 306
+  },
+  {
+    "Command": "{\r\n\t\tid: manageTrustedDomainSettingsCommand.id,\r\n\t\ttitle: manageTrustedDomainSettingsCommand.description.description\r\n\t}",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/contrib/url/browser/url.contribution.ts",
+    "Line": 61
+  },
+  {
+    "Command": "{\r\n\t\tid: navigationBearingFakeActionId,\r\n\t\ttitle: localize('planReviewFeedback.navigationStatus', 'Navigation Status'),\r\n\t\tprecondition: ContextKeyExpr.false(),\r\n\t}",
+    "Group": "navigate",
+    "When": "ContextKeyExpr.and(ChatContextKeys.enabled, hasPlanReviewFeedback)",
+    "Module": "vs/workbench/contrib/chat/browser/planReviewFeedback/planReviewFeedbackEditorOverlay.ts",
+    "Line": 258
+  },
+  {
+    "Command": "{\r\n\t\tid: new ToggleShowMovedCodeBlocks().desc.id,\r\n\t\ttitle: localize('showMoves', \"Show Moved Code Blocks\"),\r\n\t\ticon: Codicon.move,\r\n\t\ttoggled: ContextKeyEqualsExpr.create('config.diffEditor.experimental.showMoves', true),\r\n\t\tprecondition: ContextKeyExpr.has('isInDiffEditor'),\r\n\t}",
+    "Group": "1_diff",
+    "When": "ContextKeyExpr.has('isInDiffEditor')",
+    "Module": "vs/editor/browser/widget/diffEditor/diffEditor.contribution.ts",
+    "Line": 19
+  },
+  {
+    "Command": "{\r\n\t\tprecondition: TASK_RUNNING_STATE,\r\n\t\tid: 'workbench.action.tasks.restartTask',\r\n\t\ttitle: nls.localize({ key: 'miRestartTask', comment: ['&& denotes a mnemonic'] }, \"R&&estart Running Task...\")\r\n\t}",
+    "Group": "TerminalMenuBarGroup.Manage",
+    "When": "TaskExecutionSupportedContext",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 199
+  },
+  {
+    "Command": "{\r\n\t\tprecondition: TASK_RUNNING_STATE,\r\n\t\tid: 'workbench.action.tasks.showTasks',\r\n\t\ttitle: nls.localize({ key: 'miRunningTask', comment: ['&& denotes a mnemonic'] }, \"Show Runnin&&g Tasks...\")\r\n\t}",
+    "Group": "TerminalMenuBarGroup.Manage",
+    "When": "TaskExecutionSupportedContext",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 188
+  },
+  {
+    "Command": "{\r\n\t\tprecondition: TASK_RUNNING_STATE,\r\n\t\tid: 'workbench.action.tasks.terminate',\r\n\t\ttitle: nls.localize({ key: 'miTerminateTask', comment: ['&& denotes a mnemonic'] }, \"&&Terminate Task...\")\r\n\t}",
+    "Group": "TerminalMenuBarGroup.Manage",
+    "When": "TaskExecutionSupportedContext",
+    "Module": "vs/workbench/contrib/tasks/browser/task.contribution.ts",
+    "Line": 210
+  },
+  {
+    "Command": "{ ...AutomationCommands.createManually, precondition: ChatAutomationsEnabledContext }",
+    "Group": "navigation",
+    "When": "ChatAutomationsEnabledContext",
+    "Module": "vs/sessions/contrib/sessions/browser/views/automationsView.ts",
+    "Line": 1820
+  },
+  {
+    "Command": "{ ...AutomationCommands.createWithAgent, precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ChatAutomationsEnabledContext) }",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(ChatAutomationsEnabledContext, AutomationsHasVisibleCardsContext)",
+    "Module": "vs/sessions/contrib/sessions/browser/views/automationsView.ts",
+    "Line": 1827
+  },
+  {
+    "Command": "{ ...AutomationCommands.delete, precondition: ContextKeyExpr.and(ChatAutomationsEnabledContext, AutomationCardCanDeleteContext) }",
+    "Group": "4_manage",
+    "When": "ChatAutomationsEnabledContext",
+    "Module": "vs/sessions/contrib/sessions/browser/views/automationsView.ts",
+    "Line": 1858
+  },
+  {
+    "Command": "{ ...AutomationCommands.delete, precondition: ContextKeyExpr.and(modalEnabled, AutomationModalRowCanDeleteContext) }",
+    "Group": "4_manage",
+    "When": "modalEnabled",
+    "Module": "vs/sessions/contrib/automations/browser/automationsModalActions.ts",
+    "Line": 246
+  },
+  {
+    "Command": "{ ...AutomationCommands.disable, precondition: ContextKeyExpr.and(ChatAutomationsEnabledContext, AutomationCardCanUpdateContext) }",
+    "Group": "1_state",
+    "When": "ContextKeyExpr.and(ChatAutomationsEnabledContext, AutomationCardEnabledContext)",
+    "Module": "vs/sessions/contrib/sessions/browser/views/automationsView.ts",
+    "Line": 1865
+  },
+  {
+    "Command": "{ ...AutomationCommands.disable, title: localize2('automations.modal.turnOff', \"Turn Off\"), precondition: ContextKeyExpr.and(modalEnabled, AutomationModalRowCanUpdateContext) }",
+    "Group": "1_state",
+    "When": "ContextKeyExpr.and(modalEnabled, AutomationModalRowEnabledContext)",
+    "Module": "vs/sessions/contrib/automations/browser/automationsModalActions.ts",
+    "Line": 238
+  },
+  {
+    "Command": "{ ...AutomationCommands.duplicate, precondition: ChatAutomationsEnabledContext }",
+    "Group": "3_copy",
+    "When": "ContextKeyExpr.and(ChatAutomationsEnabledContext, AutomationCardHasEventTriggerContext.negate())",
+    "Module": "vs/sessions/contrib/sessions/browser/views/automationsView.ts",
+    "Line": 1837
+  },
+  {
+    "Command": "{ ...AutomationCommands.edit, precondition: ContextKeyExpr.and(modalEnabled, AutomationModalRowCanUpdateContext) }",
+    "Group": "4_manage",
+    "When": "ContextKeyExpr.and(modalEnabled, AutomationModalMenuInPanelContext.negate())",
+    "Module": "vs/sessions/contrib/automations/browser/automationsModalActions.ts",
+    "Line": 147
+  },
+  {
+    "Command": "{ ...AutomationCommands.enable, precondition: ContextKeyExpr.and(ChatAutomationsEnabledContext, AutomationCardCanUpdateContext) }",
+    "Group": "1_state",
+    "When": "ContextKeyExpr.and(ChatAutomationsEnabledContext, AutomationCardEnabledContext.negate())",
+    "Module": "vs/sessions/contrib/sessions/browser/views/automationsView.ts",
+    "Line": 1879
+  },
+  {
+    "Command": "{ ...AutomationCommands.enable, title: localize2('automations.modal.turnOn', \"Turn On\"), precondition: ContextKeyExpr.and(modalEnabled, AutomationModalRowCanUpdateContext) }",
+    "Group": "1_state",
+    "When": "ContextKeyExpr.and(modalEnabled, AutomationModalRowEnabledContext.negate())",
+    "Module": "vs/sessions/contrib/automations/browser/automationsModalActions.ts",
+    "Line": 242
+  },
+  {
+    "Command": "{ ...AutomationCommands.export, precondition: ChatAutomationsEnabledContext }",
+    "Group": "3_copy",
+    "When": "ContextKeyExpr.and(ChatAutomationsEnabledContext, AutomationCardIsCloudContext.negate())",
+    "Module": "vs/sessions/contrib/sessions/browser/views/automationsView.ts",
+    "Line": 1844
+  },
+  {
+    "Command": "{ ...AutomationCommands.import, title: localize2('automations.modal.import', \"Import Automation...\") }",
+    "Group": "navigation",
+    "When": "modalEnabled",
+    "Module": "vs/sessions/contrib/automations/browser/automationsModalActions.ts",
+    "Line": 194
+  },
+  {
+    "Command": "{ ...AutomationCommands.openOnGitHub, precondition: ContextKeyExpr.and(ChatAutomationsEnabledContext, AutomationCardHasExternalResourceContext) }",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(ChatAutomationsEnabledContext, AutomationCardHasExternalResourceContext)",
+    "Module": "vs/sessions/contrib/sessions/browser/views/automationsView.ts",
+    "Line": 1851
+  },
+  {
+    "Command": "{ ...AutomationCommands.refresh, precondition: ChatAutomationsEnabledContext }",
+    "Group": "1_state",
+    "When": "ContextKeyExpr.and(ChatContextKeys.enabled, ChatAutomationsEnabledContext, ContextKeyExpr.equals(`config.${CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING}`, true))",
+    "Module": "vs/sessions/contrib/sessions/browser/views/automationsView.ts",
+    "Line": 1812
+  },
+  {
+    "Command": "{ ...AutomationCommands.removeEndDate, precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ChatAutomationsEnabledContext, AutomationCardCanUpdateContext, AutomationCardHasLimitsContext) }",
+    "Group": "1_state",
+    "When": "ContextKeyExpr.and(ChatContextKeys.enabled, ChatAutomationsEnabledContext, AutomationCardHasLimitsContext)",
+    "Module": "vs/sessions/contrib/sessions/browser/views/automationsView.ts",
+    "Line": 1872
+  },
+  {
+    "Command": "{ ...AutomationCommands.removeEndDate, precondition: ContextKeyExpr.and(modalEnabled, AutomationModalRowCanUpdateContext, AutomationModalRowHasLimitsContext) }",
+    "Group": "1_state",
+    "When": "ContextKeyExpr.and(modalEnabled, AutomationModalRowHasLimitsContext)",
+    "Module": "vs/sessions/contrib/automations/browser/automationsModalActions.ts",
+    "Line": 180
+  },
+  {
+    "Command": "{ ...AutomationCommands.showSharedByOthers, precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ChatAutomationsEnabledContext) }",
+    "Group": "1_state",
+    "When": "ContextKeyExpr.and(ChatContextKeys.enabled, ChatAutomationsEnabledContext, ContextKeyExpr.equals(`config.${CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING}`, true), AutomationsHasOthersContext)",
+    "Module": "vs/sessions/contrib/sessions/browser/views/automationsView.ts",
+    "Line": 1805
+  },
+  {
+    "Command": "{ ...AutomationsModalCommands.rerun, precondition: AutomationModalRunRerunContext.isEqualTo('available') }",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(modalEnabled, ContextKeyExpr.or(AutomationModalRunRerunContext.isEqualTo('available'), AutomationModalRunRerunContext.isEqualTo('starting')))",
+    "Module": "vs/sessions/contrib/automations/browser/automationsModalActions.ts",
+    "Line": 106
+  },
+  {
+    "Command": "{ ...AutomationsModalCommands.rerun, precondition: ContextKeyExpr.false(), tooltip: getAutomationRerunBlockedReason(state) }",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(modalEnabled, AutomationModalRunRerunContext.isEqualTo(state))",
+    "Module": "vs/sessions/contrib/automations/browser/automationsModalActions.ts",
+    "Line": 112
+  },
+  {
+    "Command": "{ ...assertReturnsDefined(MenuRegistry.getCommand(id)), title: menuTitle }",
+    "Group": "",
+    "When": "",
+    "Module": "vs/sessions/browser/layoutActions.ts",
+    "Line": 387
+  },
+  {
+    "Command": "{ ...command, precondition: item.precondition === null ? undefined : command.precondition }",
+    "Group": "",
+    "When": "",
+    "Module": "vs/platform/actions/common/actions.ts",
+    "Line": 847
+  },
+  {
+    "Command": "{ ...command, precondition: menu.precondition === null ? undefined : command.precondition }",
+    "Group": "",
+    "When": "",
+    "Module": "vs/platform/actions/common/actions.ts",
+    "Line": 851
+  },
+  {
+    "Command": "{ ...command, title: menuTitle }",
+    "Group": "navigation",
+    "When": "available",
+    "Module": "vs/workbench/contrib/sessions/browser/chatView/chatViewShowChatInActions.ts",
+    "Line": 67
+  },
+  {
+    "Command": "{ ...item.command, icon: item.icon }",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(inChatView, ChatContextKeys.agentSessionsViewerOrientation.isEqualTo(item.orientation), ChatContextKeys.agentSessionsViewerPosition.isEqualTo(item.position))",
+    "Module": "vs/workbench/contrib/sessions/browser/chatView/chatViewSessionsList.contribution.ts",
+    "Line": 227
+  },
+  {
+    "Command": "{ id, title, icon }",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.equals(CONFLICT_RESOLUTION_CONTEXT, true)",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 211
+  },
+  {
+    "Command": "{ id, title, icon, precondition }",
+    "Group": "inline",
+    "When": "when",
+    "Module": "vs/workbench/contrib/debug/browser/callStackView.ts",
+    "Line": 1170
+  },
+  {
+    "Command": "{ id, title, precondition }",
+    "Group": "group",
+    "When": "when",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 193
+  },
+  {
+    "Command": "{ id, title, toggled: key }",
+    "Group": "group",
+    "When": "CHAT_DEBUG_FILTER_ACTIVE",
+    "Module": "vs/workbench/contrib/chat/browser/chatDebug/chatDebugFilters.ts",
+    "Line": 137
+  },
+  {
+    "Command": "{ id, title: this.nativeContextMenu ? layout.name : unmnemonicLabel(layout.name), toggled: ActiveNamedLayoutContext.isEqualTo(layout.id) }",
+    "Group": "NamedLayoutsMenuGroup.Layouts",
+    "When": "",
+    "Module": "vs/workbench/contrib/namedLayouts/browser/namedLayouts.contribution.ts",
+    "Line": 198
+  },
+  {
+    "Command": "{ id, title: titles[index], icon: Codicon.commentDiscussion, toggled: ContextKeyExpr.and(MainEditorAreaVisibleContext, ContextKeyExpr.equals(ActiveSideChatTabContext.key, resource.toString())) }",
+    "Group": "navigation",
+    "When": "",
+    "Module": "vs/sessions/contrib/chat/browser/sideChatActivityBar.contribution.ts",
+    "Line": 100
+  },
+  {
+    "Command": "{ id: 'editor.action.openLink', title: localize2('openLink', \"Open Link\") }",
+    "Group": "",
+    "When": "ChatContextKeys.enabled",
+    "Module": "vs/workbench/contrib/chat/browser/widget/input/editor/chatInputSessionLinkProvider.ts",
+    "Line": 209
+  },
+  {
+    "Command": "{ id: 'sessionsViewPane.find', title: localize2('find', \"Find Session\"), icon: Codicon.search }",
+    "Group": "navigation",
+    "When": "titleContext",
+    "Module": "vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts",
+    "Line": 1150
+  },
+  {
+    "Command": "{ id: 'workbench.action.chat.openInSidebar', title, icon }",
+    "Group": "menuId === MenuId.CompactWindowEditorTitle ? 'navigation' : undefined",
+    "When": "ContextKeyExpr.and(\r\n\t\t\t\tActiveEditorContext.isEqualTo(ChatEditorInput.EditorID),\r\n\t\t\t\tlocationContextKey\r\n\t\t\t)",
+    "Module": "vs/workbench/contrib/chat/browser/actions/chatMoveActions.ts",
+    "Line": 95
+  },
+  {
+    "Command": "{ id: 'workbench.action.localHistory.restoreViaPicker', title: localize2('localHistory.restoreViaPickerMenu', 'Local History: Find Entry to Restore...') }",
+    "Group": "submenu",
+    "When": "CTX_LOCAL_HISTORY_ENABLED",
+    "Module": "vs/workbench/contrib/localHistory/browser/localHistoryCommands.ts",
+    "Line": 438
+  },
+  {
+    "Command": "{ id: 'workbench.action.quickOpen', title: nls.localize('openFile', \"Open File...\") }",
+    "Group": "1_file",
+    "When": "",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 695
+  },
+  {
+    "Command": "{ id: ACCEPT_PRIMARY_ACTION_NOTIFICATION, title: localize2('acceptNotificationPrimaryAction', 'Accept Notification Primary Action'), category }",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+    "Line": 354
+  },
+  {
+    "Command": "{ id: ACTION_ID_NEW_CHAT, title: localize2('agentsView.newSessionMenu', \"New Session\"), icon: Codicon.add }",
+    "Group": "1_new",
+    "When": "ContextKeyExpr.and(ChatContextKeys.enabled, IsSessionsWindowContext.negate())",
+    "Module": "vs/workbench/contrib/sessions/browser/agentsView/agentsChatPartActions.ts",
+    "Line": 221
+  },
+  {
+    "Command": "{ id: AgentsWindowMenus.SessionActivityBarCanvas.id, title, icon: Codicon.preview, toggled: SessionCanvasActivityBarToggledContext }",
+    "Group": "SessionActivityBarGroup.SidePanel",
+    "When": "when",
+    "Module": "vs/sessions/contrib/canvases/electron-browser/sessionCanvasActions.ts",
+    "Line": 328
+  },
+  {
+    "Command": "{ id: AgentsWindowMenus.SessionActivityBarSideChats.id, title: localize('sideChatActivityBar.single', \"Side Chat: {0}\", titles[0]), icon: Codicon.commentDiscussion, toggled }",
+    "Group": "SessionActivityBarGroup.SidePanel",
+    "When": "sideChatsActivityBarWhen",
+    "Module": "vs/sessions/contrib/chat/browser/sideChatActivityBar.contribution.ts",
+    "Line": 116
+  },
+  {
+    "Command": "{ id: BrowserViewCommandId.CloseAllInGroup, title: localize('browser.closeAllInGroupShort', \"Close All Browser Tabs\") }",
+    "Group": "1_close",
+    "When": "BROWSER_EDITOR_ACTIVE",
+    "Module": "vs/workbench/contrib/browserView/electron-browser/features/browserTabManagementFeatures.ts",
+    "Line": 589
+  },
+  {
+    "Command": "{ id: CHAT_ATTACH_CONTEXT_ACTION_ID, title: localize('sessionsSharedChatInput.addContext', \"Add Context...\"), icon: Codicon.addCompact }",
+    "Group": "navigation",
+    "When": "ChatContextKeys.enabled",
+    "Module": "vs/workbench/contrib/sessions/browser/chat/sharedChatInputComposerToolbar.ts",
+    "Line": 126
+  },
+  {
+    "Command": "{ id: CLEAR_ALL_NOTIFICATIONS, title: localize2('clearAllNotifications', 'Clear All Notifications'), category }",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+    "Line": 353
+  },
+  {
+    "Command": "{ id: CLOSE_EDITORS_AND_GROUP_COMMAND_ID, title: localize2('closeEditorGroup', 'Close Editor Group'), category: Categories.View }",
+    "Group": "",
+    "When": "MultipleEditorGroupsContext",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 796
+  },
+  {
+    "Command": "{ id: CLOSE_EDITORS_IN_GROUP_COMMAND_ID, title: localize('closeAll', \"Close All\") }",
+    "Group": "1_close",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 425
+  },
+  {
+    "Command": "{ id: CLOSE_EDITORS_IN_GROUP_COMMAND_ID, title: localize('closeAll', \"Close All\") }",
+    "Group": "5_close",
+    "When": "EditorPartModalContext.toNegated()",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 515
+  },
+  {
+    "Command": "{ id: CLOSE_EDITORS_IN_GROUP_COMMAND_ID, title: localize2('closeEditorsInGroup', 'Close All Editors in Group'), category: Categories.View }",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 792
+  },
+  {
+    "Command": "{ id: CLOSE_EDITORS_TO_THE_RIGHT_COMMAND_ID, title: localize('closeRight', \"Close to the Right\"), precondition: ContextKeyExpr.and(ActiveEditorLastInGroupContext.toNegated(), MultipleEditorsSelectedInGroupContext.negate()) }",
+    "Group": "1_close",
+    "When": "EditorTabsVisibleContext",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 423
+  },
+  {
+    "Command": "{ id: CLOSE_EDITORS_TO_THE_RIGHT_COMMAND_ID, title: localize2('closeRightEditors', 'Close Editors to the Right in Group'), category: Categories.View }",
+    "Group": "",
+    "When": "ActiveEditorLastInGroupContext.toNegated()",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 795
+  },
+  {
+    "Command": "{ id: CLOSE_EDITOR_COMMAND_ID, title: localize('close', \"Close\") }",
+    "Group": "1_close",
+    "When": "ActiveEditorCannotCloseContext.toNegated()",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 421
+  },
+  {
+    "Command": "{ id: CLOSE_EDITOR_COMMAND_ID, title: localize2('closeEditor', 'Close Editor'), category: Categories.View }",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 790
+  },
+  {
+    "Command": "{ id: CLOSE_EDITOR_GROUP_COMMAND_ID, title: localize('close', \"Close\") }",
+    "Group": "5_close",
+    "When": "MultipleEditorGroupsContext",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 392
+  },
+  {
+    "Command": "{ id: CLOSE_EDITOR_GROUP_COMMAND_ID, title: localize('closeGroupAction', \"Close Group\"), icon: Codicon.close }",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.or(ContextKeyExpr.and(IsAuxiliaryWindowContext, LayoutModeContext.toNegated()), EditorPartMultipleEditorGroupsContext)",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 383
+  },
+  {
+    "Command": "{ id: CLOSE_OTHER_EDITORS_IN_GROUP_COMMAND_ID, title: localize('closeOthers', \"Close Others\"), precondition: EditorGroupEditorsCountContext.notEqualsTo('1') }",
+    "Group": "1_close",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 422
+  },
+  {
+    "Command": "{ id: CLOSE_OTHER_EDITORS_IN_GROUP_COMMAND_ID, title: localize2('closeOtherEditors', 'Close Other Editors in Group'), category: Categories.View }",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 794
+  },
+  {
+    "Command": "{ id: CLOSE_PINNED_EDITOR_COMMAND_ID, title: localize2('closePinnedEditor', 'Close Pinned Editor'), category: Categories.View }",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 791
+  },
+  {
+    "Command": "{ id: CLOSE_SAVED_EDITORS_COMMAND_ID, title: localize('closeAllSaved', \"Close Saved\") }",
+    "Group": "1_close",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 424
+  },
+  {
+    "Command": "{ id: CLOSE_SAVED_EDITORS_COMMAND_ID, title: localize('closeAllSaved', \"Close Saved\") }",
+    "Group": "5_close",
+    "When": "EditorPartModalContext.toNegated()",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 516
+  },
+  {
+    "Command": "{ id: CLOSE_SAVED_EDITORS_COMMAND_ID, title: localize2('closeSavedEditors', 'Close Saved Editors in Group'), category: Categories.View }",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 793
+  },
+  {
+    "Command": "{ id: COPY_AI_CUSTOMIZATION_PATH_ID, title: localize('copyPath', \"Copy Path\") }",
+    "Group": "3_copy",
+    "When": "",
+    "Module": "vs/sessions/contrib/aiCustomizationTreeView/browser/aiCustomizationTreeView.contribution.ts",
+    "Line": 167
+  },
+  {
+    "Command": "{ id: COPY_AI_CUSTOMIZATION_PATH_ID, title: localize('copyPath', \"Copy Path\"), icon: Codicon.clippy }",
+    "Group": "inline",
+    "When": "",
+    "Module": "vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts",
+    "Line": 541
+  },
+  {
+    "Command": "{ id: COPY_EDITOR_GROUP_INTO_NEW_WINDOW_COMMAND_ID, title: localize('copyEditorGroupToNewWindow', \"Copy into New Window\") }",
+    "Group": "3_window",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 401
+  },
+  {
+    "Command": "{ id: COPY_EDITOR_INTO_NEW_WINDOW_COMMAND_ID, title: localize('copyToNewWindow', \"Copy into New Window\") }",
+    "Group": "7_new_window",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 434
+  },
+  {
+    "Command": "{ id: ChatQueueMessageAction.ID, title: localize2('chat.queueMessage', \"Add to Queue\"), icon: Codicon.add }",
+    "Group": "navigation",
+    "When": "",
+    "Module": "vs/workbench/contrib/chat/browser/actions/chatQueueActions.ts",
+    "Line": 541
+  },
+  {
+    "Command": "{ id: ChatSteerWithMessageAction.ID, title: localize2('chat.steerWithMessage', \"Steer with Message\"), icon: Codicon.newLine }",
+    "Group": "navigation",
+    "When": "",
+    "Module": "vs/workbench/contrib/chat/browser/actions/chatQueueActions.ts",
+    "Line": 546
+  },
+  {
+    "Command": "{ id: ConfigureEditorAction.ID, title: localize('configureEditors', \"Configure Editors\") }",
+    "Group": "9_configure",
+    "When": "EditorPartModalContext.toNegated()",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 521
+  },
+  {
+    "Command": "{ id: ConfigureEditorTabsAction.ID, title: localize('configureTabs', \"Configure Tabs\") }",
+    "Group": "9_configure",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 418
+  },
+  {
+    "Command": "{ id: DELETE_AI_CUSTOMIZATION_FILE_ID, title: localize('delete', \"Delete\"), icon: Codicon.trash }",
+    "Group": "inline",
+    "When": "",
+    "Module": "vs/sessions/contrib/aiCustomizationTreeView/browser/aiCustomizationTreeView.contribution.ts",
+    "Line": 147
+  },
+  {
+    "Command": "{ id: DELETE_AI_CUSTOMIZATION_FILE_ID, title: localize('deleteWithConfirmation', \"Delete...\") }",
+    "Group": "4_manage",
+    "When": "",
+    "Module": "vs/sessions/contrib/aiCustomizationTreeView/browser/aiCustomizationTreeView.contribution.ts",
+    "Line": 173
+  },
+  {
+    "Command": "{ id: DELETE_AI_CUSTOMIZATION_ID, title: localize('delete', \"Delete\") }",
+    "Group": "4_modify",
+    "When": "WHEN_ITEM_IS_DELETABLE",
+    "Module": "vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts",
+    "Line": 578
+  },
+  {
+    "Command": "{ id: DELETE_AI_CUSTOMIZATION_ID, title: localize('delete', \"Delete\"), icon: Codicon.trash }",
+    "Group": "inline",
+    "When": "WHEN_ITEM_IS_DELETABLE",
+    "Module": "vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts",
+    "Line": 547
+  },
+  {
+    "Command": "{ id: DISABLE_AI_CUSTOMIZATION_ITEM_ID, title: localize('disable', \"Disable\") }",
+    "Group": "1_state",
+    "When": "ContextKeyExpr.and(\r\n\t\tContextKeyExpr.equals(AICustomizationItemDisabledContextKey.key, false),\r\n\t\tContextKeyExpr.equals(AICustomizationItemStorageContextKey.key, PromptsStorage.builtIn),\r\n\t\tContextKeyExpr.equals(AICustomizationItemTypeContextKey.key, PromptsType.skill),\r\n\t)",
+    "Module": "vs/sessions/contrib/aiCustomizationTreeView/browser/aiCustomizationTreeView.contribution.ts",
+    "Line": 242
+  },
+  {
+    "Command": "{ id: DISABLE_AI_CUSTOMIZATION_ITEM_ID, title: localize('disable', \"Disable\"), icon: Codicon.eyeClosed }",
+    "Group": "inline",
+    "When": "ContextKeyExpr.and(\r\n\t\tContextKeyExpr.equals(AICustomizationItemDisabledContextKey.key, false),\r\n\t\tContextKeyExpr.equals(AICustomizationItemStorageContextKey.key, PromptsStorage.builtIn),\r\n\t\tContextKeyExpr.equals(AICustomizationItemTypeContextKey.key, PromptsType.skill),\r\n\t)",
+    "Module": "vs/sessions/contrib/aiCustomizationTreeView/browser/aiCustomizationTreeView.contribution.ts",
+    "Line": 266
+  },
+  {
+    "Command": "{ id: DISABLE_AI_CUSTOMIZATION_MGMT_ITEM_ID, title: localize('disable', \"Disable\") }",
+    "Group": "5_toggle",
+    "When": "ContextKeyExpr.and(\n\t\t\tContextKeyExpr.equals(AI_CUSTOMIZATION_ITEM_DISABLED_KEY, false),\n\t\t\tContextKeyExpr.equals(AI_CUSTOMIZATION_ITEM_STORAGE_KEY, AICustomizationSources.builtin),\n\t\t\tContextKeyExpr.equals(AI_CUSTOMIZATION_ITEM_TYPE_KEY, PromptsType.skill),\n\t\t)",
+    "Module": "vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts",
+    "Line": 738
+  },
+  {
+    "Command": "{ id: DISABLE_AI_CUSTOMIZATION_MGMT_ITEM_ID, title: localize('disable', \"Disable\"), icon: Codicon.eyeClosed }",
+    "Group": "inline",
+    "When": "ContextKeyExpr.and(\n\t\t\tContextKeyExpr.equals(AI_CUSTOMIZATION_ITEM_DISABLED_KEY, false),\n\t\t\tContextKeyExpr.equals(AI_CUSTOMIZATION_ITEM_STORAGE_KEY, AICustomizationSources.builtin),\n\t\t\tContextKeyExpr.equals(AI_CUSTOMIZATION_ITEM_TYPE_KEY, PromptsType.skill),\n\t\t)",
+    "Module": "vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts",
+    "Line": 762
+  },
+  {
+    "Command": "{ id: ENABLE_AI_CUSTOMIZATION_ITEM_ID, title: localize('enable', \"Enable\") }",
+    "Group": "1_state",
+    "When": "ContextKeyExpr.and(\r\n\t\tContextKeyExpr.equals(AICustomizationItemDisabledContextKey.key, true),\r\n\t\tContextKeyExpr.equals(AICustomizationItemStorageContextKey.key, PromptsStorage.builtIn),\r\n\t\tContextKeyExpr.equals(AICustomizationItemTypeContextKey.key, PromptsType.skill),\r\n\t)",
+    "Module": "vs/sessions/contrib/aiCustomizationTreeView/browser/aiCustomizationTreeView.contribution.ts",
+    "Line": 254
+  },
+  {
+    "Command": "{ id: ENABLE_AI_CUSTOMIZATION_ITEM_ID, title: localize('enable', \"Enable\"), icon: Codicon.eye }",
+    "Group": "inline",
+    "When": "ContextKeyExpr.and(\r\n\t\tContextKeyExpr.equals(AICustomizationItemDisabledContextKey.key, true),\r\n\t\tContextKeyExpr.equals(AICustomizationItemStorageContextKey.key, PromptsStorage.builtIn),\r\n\t\tContextKeyExpr.equals(AICustomizationItemTypeContextKey.key, PromptsType.skill),\r\n\t)",
+    "Module": "vs/sessions/contrib/aiCustomizationTreeView/browser/aiCustomizationTreeView.contribution.ts",
+    "Line": 278
+  },
+  {
+    "Command": "{ id: ENABLE_AI_CUSTOMIZATION_MGMT_ITEM_ID, title: localize('enable', \"Enable\") }",
+    "Group": "5_toggle",
+    "When": "ContextKeyExpr.and(\n\t\t\tContextKeyExpr.equals(AI_CUSTOMIZATION_ITEM_DISABLED_KEY, true),\n\t\t\tContextKeyExpr.equals(AI_CUSTOMIZATION_ITEM_STORAGE_KEY, AICustomizationSources.builtin),\n\t\t\tContextKeyExpr.equals(AI_CUSTOMIZATION_ITEM_TYPE_KEY, PromptsType.skill),\n\t\t)",
+    "Module": "vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts",
+    "Line": 750
+  },
+  {
+    "Command": "{ id: ENABLE_AI_CUSTOMIZATION_MGMT_ITEM_ID, title: localize('enable', \"Enable\"), icon: Codicon.eye }",
+    "Group": "inline",
+    "When": "ContextKeyExpr.and(\n\t\t\tContextKeyExpr.equals(AI_CUSTOMIZATION_ITEM_DISABLED_KEY, true),\n\t\t\tContextKeyExpr.equals(AI_CUSTOMIZATION_ITEM_STORAGE_KEY, AICustomizationSources.builtin),\n\t\t\tContextKeyExpr.equals(AI_CUSTOMIZATION_ITEM_TYPE_KEY, PromptsType.skill),\n\t\t)",
+    "Module": "vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts",
+    "Line": 774
+  },
+  {
+    "Command": "{ id: EditorActionsDefaultAction.ID, title: localize('tabBar', \"Tab Bar\"), toggled: ContextKeyExpr.equals('config.workbench.editor.editorActionsLocation', 'default') }",
+    "Group": "1_config",
+    "When": "ContextKeyExpr.equals('config.workbench.editor.showTabs', 'none').negate()",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 414
+  },
+  {
+    "Command": "{ id: EditorActionsTitleBarAction.ID, title: localize('titleBar', \"Title Bar\"), toggled: ContextKeyExpr.or(ContextKeyExpr.equals('config.workbench.editor.editorActionsLocation', 'titleBar'), ContextKeyExpr.and(ContextKeyExpr.equals('config.workbench.editor.showTabs', 'none'), ContextKeyExpr.equals('config.workbench.editor.editorActionsLocation', 'default'))) }",
+    "Group": "1_config",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 415
+  },
+  {
+    "Command": "{ id: FOCUS_NOTIFICATION_TOAST, title: localize2('focusNotificationToasts', 'Focus Notification Toast'), category }",
+    "Group": "",
+    "When": "NotificationsToastsVisibleContext",
+    "Module": "vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+    "Line": 357
+  },
+  {
+    "Command": "{ id: HIDE_AUTOMATION_SESSION_FROM_LIST_COMMAND_ID, title: localize2('automations.modal.hideSession', \"Hide from Sessions List\") }",
+    "Group": "2_organize",
+    "When": "ContextKeyExpr.and(modalEnabled, SessionItemIsAutomationContext, SessionItemIsInSessionsListContext)",
+    "Module": "vs/sessions/contrib/automations/browser/automationsModalActions.ts",
+    "Line": 65
+  },
+  {
+    "Command": "{ id: HIDE_NOTIFICATIONS_CENTER, title: localize2('hideNotifications', 'Hide Notifications'), category }",
+    "Group": "",
+    "When": "NotificationsCenterVisibleContext",
+    "Module": "vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+    "Line": 352
+  },
+  {
+    "Command": "{ id: HideEditorActionsAction.ID, title: localize('hidden', \"Hidden\"), toggled: ContextKeyExpr.equals('config.workbench.editor.editorActionsLocation', 'hidden') }",
+    "Group": "1_config",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 416
+  },
+  {
+    "Command": "{ id: HideEditorTabsAction.ID, title: localize('hideTabs', \"Hidden\"), toggled: ContextKeyExpr.equals('config.workbench.editor.showTabs', 'none') }",
+    "Group": "1_config",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 406
+  },
+  {
+    "Command": "{ id: INSTALL_CHAT_CUSTOMIZATION_EXTENSION_ID, title: localize('Install Chat Customization Extension', \"Install Chat Customization Extension\"), icon: Codicon.beaker }",
+    "Group": "inline",
+    "When": "ContextKeyExpr.and(CHAT_CUSTOMIZATION_EXTENSION_NOT_INSTALLED,\n\t\tContextKeyExpr.or(\n\t\t\tContextKeyExpr.equals(AI_CUSTOMIZATION_ITEM_TYPE_KEY, PromptsType.prompt),\n\t\t\tContextKeyExpr.equals(AI_CUSTOMIZATION_ITEM_TYPE_KEY, PromptsType.instructions),\n\t\t\tContextKeyExpr.equals(AI_CUSTOMIZATION_ITEM_TYPE_KEY, PromptsType.agent),\n\t\t\tContextKeyExpr.equals(AI_CUSTOMIZATION_ITEM_TYPE_KEY, PromptsType.skill)\n\t\t))",
+    "Module": "vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts",
+    "Line": 528
+  },
+  {
+    "Command": "{ id: JOIN_EDITOR_IN_GROUP, title: localize('joinInGroup', \"Join in Group\"), precondition: MultipleEditorsSelectedInGroupContext.negate() }",
+    "Group": "3_split_in_group",
+    "When": "SideBySideEditorActiveContext",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 447
+  },
+  {
+    "Command": "{ id: KEEP_EDITOR_COMMAND_ID, title: localize('keepOpen', \"Keep Open\"), precondition: ActiveEditorPinnedContext.toNegated() }",
+    "Group": "3_preview",
+    "When": "ContextKeyExpr.has('config.workbench.editor.enablePreview')",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 427
+  },
+  {
+    "Command": "{ id: KEEP_EDITOR_COMMAND_ID, title: localize2('keepEditor', 'Keep Editor'), category: Categories.View }",
+    "Group": "",
+    "When": "ContextKeyExpr.has('config.workbench.editor.enablePreview')",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 787
+  },
+  {
+    "Command": "{ id: LOCK_GROUP_COMMAND_ID, title: localize('lockGroupAction', \"Lock Group\"), icon: Codicon.unlock }",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(IsAuxiliaryWindowContext, LayoutModeContext.toNegated(), ActiveEditorGroupLockedContext.toNegated(), EditorGroupLockActionsHiddenContext.toNegated())",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 381
+  },
+  {
+    "Command": "{ id: MOVE_EDITOR_GROUP_INTO_NEW_WINDOW_COMMAND_ID, title: localize('moveEditorGroupToNewWindow', \"Move into New Window\") }",
+    "Group": "3_window",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 400
+  },
+  {
+    "Command": "{ id: MOVE_EDITOR_INTO_ABOVE_GROUP, title: localize('moveAbove', \"Move Above\") }",
+    "Group": "2_move",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 442
+  },
+  {
+    "Command": "{ id: MOVE_EDITOR_INTO_BELOW_GROUP, title: localize('moveBelow', \"Move Below\") }",
+    "Group": "2_move",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 443
+  },
+  {
+    "Command": "{ id: MOVE_EDITOR_INTO_LEFT_GROUP, title: localize('moveLeft', \"Move Left\") }",
+    "Group": "2_move",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 444
+  },
+  {
+    "Command": "{ id: MOVE_EDITOR_INTO_NEW_WINDOW_COMMAND_ID, title: localize('moveToNewWindow', \"Move into New Window\") }",
+    "Group": "7_new_window",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 433
+  },
+  {
+    "Command": "{ id: MOVE_EDITOR_INTO_RIGHT_GROUP, title: localize('moveRight', \"Move Right\") }",
+    "Group": "2_move",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 445
+  },
+  {
+    "Command": "{ id: NEW_EMPTY_EDITOR_WINDOW_COMMAND_ID, title: localize('newWindow', \"New Window\") }",
+    "Group": "3_window",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 390
+  },
+  {
+    "Command": "{ id: NEW_FILE_TAB_COMMAND_ID, title: localize2('searchEditor.openFiles', \"Open Files\"), icon: EmptyFileEditorInput.ICON }",
+    "Group": "navigation",
+    "When": "",
+    "Module": "vs/sessions/contrib/search/browser/searchEditorEmptyState.contribution.ts",
+    "Line": 109
+  },
+  {
+    "Command": "{ id: NEW_UNTITLED_FILE_COMMAND_ID, title: nls.localize('newFile', \"New Text File\") }",
+    "Group": "1_file",
+    "When": "",
+    "Module": "vs/workbench/contrib/files/browser/fileActions.contribution.ts",
+    "Line": 694
+  },
+  {
+    "Command": "{ id: NavigateBackwardsAction.ID, title: NavigateBackwardsAction.LABEL, icon: { dark: FileAccess.asFileUri('vs/workbench/browser/parts/editor/media/back-tb.png') } }",
+    "Group": "navigation",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 366
+  },
+  {
+    "Command": "{ id: NavigateForwardAction.ID, title: NavigateForwardAction.LABEL, icon: { dark: FileAccess.asFileUri('vs/workbench/browser/parts/editor/media/forward-tb.png') } }",
+    "Group": "navigation",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 372
+  },
+  {
+    "Command": "{ id: OPEN_AI_CUSTOMIZATION_FILE_ID, title: localize('open', \"Open\") }",
+    "Group": "navigation",
+    "When": "",
+    "Module": "vs/sessions/contrib/aiCustomizationTreeView/browser/aiCustomizationTreeView.contribution.ts",
+    "Line": 154
+  },
+  {
+    "Command": "{ id: OPEN_AI_CUSTOMIZATION_MGMT_FILE_ID, title: localize('open', \"Open\") }",
+    "Group": "1_open",
+    "When": "",
+    "Module": "vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts",
+    "Line": 555
+  },
+  {
+    "Command": "{ id: PIN_EDITOR_COMMAND_ID, title: localize('pin', \"Pin\") }",
+    "Group": "3_preview",
+    "When": "ActiveEditorStickyContext.toNegated()",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 428
+  },
+  {
+    "Command": "{ id: PIN_EDITOR_COMMAND_ID, title: localize2('pinEditor', 'Pin Editor'), category: Categories.View }",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 788
+  },
+  {
+    "Command": "{ id: RENAME_SESSION_COMMAND_ID, title: localize2('agentsView.renameSession', \"Rename...\") }",
+    "Group": "secondary/4_manage",
+    "When": "ContextKeyExpr.and(inChatPart, SessionIsCreatedContext, SessionSupportsRenameContext, SessionIsArchivedContext.negate())",
+    "Module": "vs/workbench/contrib/sessions/browser/agentsView/agentsChatPartActions.ts",
+    "Line": 147
+  },
+  {
+    "Command": "{ id: REOPEN_WITH_COMMAND_ID, title: localize('reopenWith', \"Reopen Editor With...\") }",
+    "Group": "1_open",
+    "When": "ActiveEditorAvailableEditorIdsContext",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 426
+  },
+  {
+    "Command": "{ id: REOPEN_WITH_COMMAND_ID, title: localize2('reopenWith', \"Reopen Editor With...\"), category: Categories.View }",
+    "Group": "",
+    "When": "ActiveEditorAvailableEditorIdsContext",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 797
+  },
+  {
+    "Command": "{ id: REVEAL_AI_CUSTOMIZATION_IN_OS_ID, title: REVEAL_IN_OS_LABEL.value }",
+    "Group": "3_file",
+    "When": "ContextKeyExpr.or(\n\t\tContextKeyExpr.regex(AI_CUSTOMIZATION_ITEM_URI_KEY, new RegExp(`^${Schemas.file}:`)),\n\t\tContextKeyExpr.regex(AI_CUSTOMIZATION_ITEM_URI_KEY, new RegExp(`^${Schemas.vscodeUserData}:`))\n\t)",
+    "Module": "vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts",
+    "Line": 568
+  },
+  {
+    "Command": "{ id: RUN_PROMPT_FROM_VIEW_ID, title: localize('runPrompt', \"Run Prompt\"), icon: Codicon.play }",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.equals(AICustomizationItemTypeContextKey.key, PromptsType.prompt)",
+    "Module": "vs/sessions/contrib/aiCustomizationTreeView/browser/aiCustomizationTreeView.contribution.ts",
+    "Line": 160
+  },
+  {
+    "Command": "{ id: RUN_PROMPT_MGMT_ID, title: localize('runPrompt', \"Run Prompt\"), icon: Codicon.play }",
+    "Group": "2_run",
+    "When": "ContextKeyExpr.equals(AI_CUSTOMIZATION_ITEM_TYPE_KEY, PromptsType.prompt)",
+    "Module": "vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts",
+    "Line": 561
+  },
+  {
+    "Command": "{ id: RemoteAgentHostCommandIds.connectViaMissionControl, title: localize('connectMissionControlHost', \"GitHub Environments...\"), tooltip: localize('connectMissionControlHostTooltip', \"Connect to a computer shared through GitHub Environments\"), icon: Codicon.remote }",
+    "Group": "1_add",
+    "When": "ContextKeyExpr.and(ChatContextKeys.enabled, ContextKeyExpr.not('config.chat.disableAIFeatures'), ContextKeyExpr.equals(`config.${RemoteAgentHostsEnabledSettingId}`, true), ContextKeyExpr.equals(`config.${GitHubEnvironmentsEnabledSettingId}`, true), GitHubEnvironmentsAvailableContext)",
+    "Module": "vs/sessions/contrib/providers/remoteAgentHost/browser/missionControlAgentHost.contribution.ts",
+    "Line": 19
+  },
+  {
+    "Command": "{ id: SHOW_AUTOMATION_SESSION_IN_LIST_COMMAND_ID, title: localize2('automations.modal.showSession', \"Show in Sessions List\") }",
+    "Group": "2_organize",
+    "When": "ContextKeyExpr.and(modalEnabled, SessionItemIsAutomationContext, SessionItemIsInSessionsListContext.negate(), SessionIsArchivedContext.negate())",
+    "Module": "vs/sessions/contrib/automations/browser/automationsModalActions.ts",
+    "Line": 60
+  },
+  {
+    "Command": "{ id: SHOW_EDITORS_IN_GROUP, title: localize('showOpenedEditors', \"Show Opened Editors\") }",
+    "Group": "3_open",
+    "When": "EditorPartModalContext.toNegated()",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 514
+  },
+  {
+    "Command": "{ id: SHOW_NOTIFICATIONS_CENTER, title: localize2('showNotifications', 'Show Notifications'), category }",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+    "Line": 351
+  },
+  {
+    "Command": "{ id: SHOW_PLUGIN_AI_CUSTOMIZATION_ID, title: localize('showPlugin', \"Show Plugin\") }",
+    "Group": "1_open",
+    "When": "ContextKeyExpr.and(WHEN_ITEM_IS_PLUGIN, ChatContextKeys.enabled, IsPhoneLayoutContext.negate())",
+    "Module": "vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts",
+    "Line": 681
+  },
+  {
+    "Command": "{ id: SPLIT_EDITOR, title: localize('splitDown', \"Split Down\") }",
+    "Group": "5_split",
+    "When": "SplitEditorsVertically",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 431
+  },
+  {
+    "Command": "{ id: SPLIT_EDITOR, title: localize('splitRight', \"Split Right\") }",
+    "Group": "5_split",
+    "When": "SplitEditorsVertically.negate()",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 430
+  },
+  {
+    "Command": "{ id: SPLIT_EDITOR_DOWN, title: localize('splitDown', \"Split Down\") }",
+    "Group": "1_split",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 439
+  },
+  {
+    "Command": "{ id: SPLIT_EDITOR_DOWN, title: localize('splitDown', \"Split Down\") }",
+    "Group": "2_split",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 387
+  },
+  {
+    "Command": "{ id: SPLIT_EDITOR_IN_GROUP, title: localize('splitInGroup', \"Split in Group\"), precondition: MultipleEditorsSelectedInGroupContext.negate() }",
+    "Group": "3_split_in_group",
+    "When": "ActiveEditorCanSplitInGroupContext",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 446
+  },
+  {
+    "Command": "{ id: SPLIT_EDITOR_LEFT, title: localize('splitLeft', \"Split Left\") }",
+    "Group": "1_split",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 440
+  },
+  {
+    "Command": "{ id: SPLIT_EDITOR_LEFT, title: localize('splitLeft', \"Split Left\") }",
+    "Group": "2_split",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 388
+  },
+  {
+    "Command": "{ id: SPLIT_EDITOR_RIGHT, title: localize('splitRight', \"Split Right\") }",
+    "Group": "1_split",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 441
+  },
+  {
+    "Command": "{ id: SPLIT_EDITOR_RIGHT, title: localize('splitRight', \"Split Right\") }",
+    "Group": "2_split",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 389
+  },
+  {
+    "Command": "{ id: SPLIT_EDITOR_UP, title: localize('splitUp', \"Split Up\") }",
+    "Group": "1_split",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 438
+  },
+  {
+    "Command": "{ id: SPLIT_EDITOR_UP, title: localize('splitUp', \"Split Up\") }",
+    "Group": "2_split",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 386
+  },
+  {
+    "Command": "{ id: ShowMultipleEditorTabsAction.ID, title: localize('multipleTabs', \"Multiple Tabs\"), toggled: ContextKeyExpr.equals('config.workbench.editor.showTabs', 'multiple') }",
+    "Group": "1_config",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 404
+  },
+  {
+    "Command": "{ id: ShowSingleEditorTabAction.ID, title: localize('singleTab', \"Single Tab\"), toggled: ContextKeyExpr.equals('config.workbench.editor.showTabs', 'single') }",
+    "Group": "1_config",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 405
+  },
+  {
+    "Command": "{ id: TOGGLE_DIFF_SIDE_BY_SIDE, title: localize('inlineView', \"Inline View\"), toggled: ContextKeyExpr.equals('config.diffEditor.renderSideBySide', false) }",
+    "Group": "1_diff",
+    "When": "ContextKeyExpr.and(ActiveCustomEditorDiffCanToggleLayoutContext, ContextKeyExpr.not('isInDiffEditor'))",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 457
+  },
+  {
+    "Command": "{ id: TOGGLE_DO_NOT_DISTURB_MODE, title: localize2('toggleDoNotDisturbMode', 'Toggle Do Not Disturb Mode'), category }",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+    "Line": 355
+  },
+  {
+    "Command": "{ id: TOGGLE_DO_NOT_DISTURB_MODE_BY_SOURCE, title: localize2('toggleDoNotDisturbModeBySource', 'Toggle Do Not Disturb Mode By Source...'), category }",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/notifications/notificationsCommands.ts",
+    "Line": 356
+  },
+  {
+    "Command": "{ id: TOGGLE_KEEP_EDITORS_COMMAND_ID, title: localize('togglePreviewMode', \"Enable Preview Editors\"), toggled: ContextKeyExpr.has('config.workbench.editor.enablePreview') }",
+    "Group": "7_settings",
+    "When": "EditorPartModalContext.toNegated()",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 517
+  },
+  {
+    "Command": "{ id: TOGGLE_LOCK_GROUP_COMMAND_ID, title: localize('lockGroup', \"Lock Group\"), toggled: ActiveEditorGroupLockedContext }",
+    "Group": "8_group_operations",
+    "When": "ContextKeyExpr.and(IsAuxiliaryWindowContext.toNegated(), EditorPartModalContext.toNegated())",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 520
+  },
+  {
+    "Command": "{ id: TOGGLE_LOCK_GROUP_COMMAND_ID, title: localize('toggleLockGroup', \"Lock Group\"), toggled: ActiveEditorGroupLockedContext }",
+    "Group": "4_lock",
+    "When": "IsAuxiliaryWindowContext.toNegated()",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 391
+  },
+  {
+    "Command": "{ id: TOGGLE_MAXIMIZE_EDITOR_GROUP, title: localize('maximizeGroup', \"Maximize Group\") }",
+    "Group": "8_group_operations",
+    "When": "ContextKeyExpr.and(EditorPartMaximizedEditorGroupContext.negate(), EditorPartMultipleEditorGroupsContext)",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 518
+  },
+  {
+    "Command": "{ id: TOGGLE_MAXIMIZE_EDITOR_GROUP, title: localize('unmaximizeGroup', \"Unmaximize Group\") }",
+    "Group": "8_group_operations",
+    "When": "EditorPartMaximizedEditorGroupContext",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 519
+  },
+  {
+    "Command": "{ id: UNINSTALL_PLUGIN_AI_CUSTOMIZATION_ID, title: localize('uninstallPlugin', \"Uninstall Plugin\") }",
+    "Group": "4_modify",
+    "When": "ContextKeyExpr.and(WHEN_ITEM_IS_PLUGIN, WHEN_ITEM_PLUGIN_IS_REQUIRED.negate())",
+    "Module": "vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts",
+    "Line": 630
+  },
+  {
+    "Command": "{ id: UNINSTALL_PLUGIN_AI_CUSTOMIZATION_ID, title: localize('uninstallPlugin', \"Uninstall Plugin\"), icon: Codicon.trash }",
+    "Group": "inline",
+    "When": "ContextKeyExpr.and(WHEN_ITEM_IS_PLUGIN, WHEN_ITEM_PLUGIN_IS_REQUIRED.negate())",
+    "Module": "vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts",
+    "Line": 623
+  },
+  {
+    "Command": "{ id: UNINSTALL_PLUGIN_AI_CUSTOMIZATION_ID, title: localize('uninstallPlugin', \"Uninstall Plugin\"), precondition: ContextKeyExpr.false() }",
+    "Group": "4_modify",
+    "When": "ContextKeyExpr.and(WHEN_ITEM_IS_PLUGIN, WHEN_ITEM_PLUGIN_IS_REQUIRED)",
+    "Module": "vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts",
+    "Line": 645
+  },
+  {
+    "Command": "{ id: UNINSTALL_PLUGIN_AI_CUSTOMIZATION_ID, title: localize('uninstallPlugin', \"Uninstall Plugin\"), tooltip: getPluginManagedByOrganizationMessage(), icon: Codicon.trash, precondition: ContextKeyExpr.false() }",
+    "Group": "inline",
+    "When": "ContextKeyExpr.and(WHEN_ITEM_IS_PLUGIN, WHEN_ITEM_PLUGIN_IS_REQUIRED)",
+    "Module": "vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.contribution.ts",
+    "Line": 638
+  },
+  {
+    "Command": "{ id: UNLOCK_GROUP_COMMAND_ID, title: localize('unlockGroupAction', \"Unlock Group\"), icon: Codicon.lock, toggled: ContextKeyExpr.true() }",
+    "Group": "navigation",
+    "When": "ContextKeyExpr.and(ActiveEditorGroupLockedContext, EditorGroupLockActionsHiddenContext.toNegated())",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 382
+  },
+  {
+    "Command": "{ id: UNPIN_EDITOR_COMMAND_ID, title: localize('unpin', \"Unpin\") }",
+    "Group": "3_preview",
+    "When": "ActiveEditorStickyContext",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 429
+  },
+  {
+    "Command": "{ id: UNPIN_EDITOR_COMMAND_ID, title: localize2('unpinEditor', 'Unpin Editor'), category: Categories.View }",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 789
+  },
+  {
+    "Command": "{ id: ZenHideEditorTabsAction.ID, title: localize('hideTabs', \"Hidden\"), toggled: ContextKeyExpr.equals('config.zenMode.showTabs', 'none') }",
+    "Group": "1_config",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 411
+  },
+  {
+    "Command": "{ id: ZenShowMultipleEditorTabsAction.ID, title: localize('multipleTabs', \"Multiple Tabs\"), toggled: ContextKeyExpr.equals('config.zenMode.showTabs', 'multiple') }",
+    "Group": "1_config",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 409
+  },
+  {
+    "Command": "{ id: ZenShowSingleEditorTabAction.ID, title: localize('singleTab', \"Single Tab\"), toggled: ContextKeyExpr.equals('config.zenMode.showTabs', 'single') }",
+    "Group": "1_config",
+    "When": "",
+    "Module": "vs/workbench/browser/parts/editor/editor.contribution.ts",
+    "Line": 410
+  },
+  {
+    "Command": "{ id: command, title: localize2('newWindow', \"New Window\"), precondition }",
+    "Group": "navigation",
+    "When": "when",
+    "Module": "vs/sessions/contrib/chatWindow/browser/openChatInWindow.ts",
+    "Line": 43
+  },
+  {
+    "Command": "{ id: command.id, title: command.label }",
+    "Group": "",
+    "When": "",
+    "Module": "vs/sessions/browser/web.factory.ts",
+    "Line": 32
+  },
+  {
+    "Command": "{ id: command.id, title: command.label }",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/browser/web.factory.ts",
+    "Line": 54
+  },
+  {
+    "Command": "{ id: commandId, title }",
+    "Group": "",
+    "When": "",
+    "Module": "vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts",
+    "Line": 885
+  },
+  {
+    "Command": "{ id: commandId, title: label || posix.sep }",
+    "Group": "1_file",
+    "When": "",
+    "Module": "vs/workbench/electron-browser/window.ts",
+    "Line": 704
+  },
+  {
+    "Command": "{ id: commandId, title: name }",
+    "Group": "1_filter",
+    "When": "ContextKeyExpr.equals('view', REPL_VIEW_ID)",
+    "Module": "vs/workbench/contrib/debug/browser/repl.ts",
+    "Line": 289
+  },
+  {
+    "Command": "{ id: entry.id, title: entry.title, icon: entry.icon }",
+    "Group": "navigation",
+    "When": "when",
+    "Module": "vs/sessions/contrib/chatWindow/browser/chatWindowActions.ts",
+    "Line": 341
+  }
+]

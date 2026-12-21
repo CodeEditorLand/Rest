@@ -1,0 +1,488 @@
+[
+  {
+    "Domain": "Authentication",
+    "Method": "Authentication.GetSession",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Authentication",
+    "Method": "Authentication.GetAccounts",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Authentication",
+    "Method": "Authentication.OnSessionsChange",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Clipboard",
+    "Method": "Clipboard.Read",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Clipboard",
+    "Method": "Clipboard.Write",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Commands",
+    "Method": "executeCommand",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Commands",
+    "Method": "Command.Execute",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Commands",
+    "Method": "Command.GetAll",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Configuration",
+    "Method": "config.get",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Configuration",
+    "Method": "config.update",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Configuration",
+    "Method": "Configuration.Inspect",
+    "Kind": "Exact",
+    "Known": true
+  },
+  {
+    "Domain": "Configuration",
+    "Method": "Configuration.Update",
+    "Kind": "Exact",
+    "Known": true
+  },
+  {
+    "Domain": "Debug",
+    "Method": "debug.dap-response",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Debug",
+    "Method": "Debug.Start",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Debug",
+    "Method": "Debug.RegisterConfigurationProvider",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Debug",
+    "Method": "Debug.Stop",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Diagnostics",
+    "Method": "Diagnostic.Set",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Diagnostics",
+    "Method": "Diagnostic.Clear",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Documents",
+    "Method": "Document.Save",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Documents",
+    "Method": "Document.SaveAs",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "FileSystem",
+    "Method": "FileSystem.ReadFile",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "FileSystem",
+    "Method": "FileSystem.WriteFile",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "FileSystem",
+    "Method": "FileSystem.ReadDirectory",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "FileSystem",
+    "Method": "FileSystem.Stat",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "FileSystem",
+    "Method": "FileSystem.CreateDirectory",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "FileSystem",
+    "Method": "FileSystem.Delete",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "FileSystem",
+    "Method": "FileSystem.Rename",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "FileSystem",
+    "Method": "FileSystem.Copy",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "FileSystem",
+    "Method": "openDocument",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "FileSystem",
+    "Method": "readFile",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "FileSystem",
+    "Method": "stat",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "FileWatcher",
+    "Method": "FileWatcher.Watch",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "FileWatcher",
+    "Method": "FileWatcher.Unwatch",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "FileWatcher",
+    "Method": "FileWatcher.WatchStatus",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "FileWatcher",
+    "Method": "FileWatcher.Register",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "FileWatcher",
+    "Method": "FileWatcher.Unregister",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Git",
+    "Method": "$gitExec",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Grove",
+    "Method": "grove:",
+    "Kind": "Prefix",
+    "Known": false
+  },
+  {
+    "Domain": "Keybinding",
+    "Method": "Keybinding.GetResolved",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "LanguageFeatures",
+    "Method": "register_",
+    "Kind": "Prefix",
+    "Known": false
+  },
+  {
+    "Domain": "LanguageFeatures",
+    "Method": "_provider",
+    "Kind": "Suffix",
+    "Known": false
+  },
+  {
+    "Domain": "Languages",
+    "Method": "Languages.GetAll",
+    "Kind": "Exact",
+    "Known": true
+  },
+  {
+    "Domain": "NativeHost",
+    "Method": "NativeHost.OpenExternal",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "SCM",
+    "Method": "vscode.diff",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "SCM",
+    "Method": "$scm:openDiff",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "SCM",
+    "Method": "$scm:",
+    "Kind": "Prefix",
+    "Known": false
+  },
+  {
+    "Domain": "Search",
+    "Method": "findFiles",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Search",
+    "Method": "findTextInFiles",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Search",
+    "Method": "Search.TextSearch",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Secrets",
+    "Method": "secrets.get",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Secrets",
+    "Method": "secrets.store",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Secrets",
+    "Method": "secrets.delete",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Shim",
+    "Method": "*",
+    "Kind": "Gate",
+    "Known": false
+  },
+  {
+    "Domain": "StatusBar",
+    "Method": "$statusBar:",
+    "Kind": "Prefix",
+    "Known": false
+  },
+  {
+    "Domain": "StatusBar",
+    "Method": "$setStatusBarMessage",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "StatusBar",
+    "Method": "$disposeStatusBarMessage",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Storage",
+    "Method": "Storage.Get",
+    "Kind": "Exact",
+    "Known": true
+  },
+  {
+    "Domain": "Storage",
+    "Method": "Storage.Set",
+    "Kind": "Exact",
+    "Known": true
+  },
+  {
+    "Domain": "Storage",
+    "Method": "Storage.GetItems",
+    "Kind": "Exact",
+    "Known": true
+  },
+  {
+    "Domain": "Task",
+    "Method": "Task.Fetch",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Task",
+    "Method": "Task.Execute",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Task",
+    "Method": "terminate_task",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Task",
+    "Method": "Task.Terminate",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Terminal",
+    "Method": "$terminal:",
+    "Kind": "Prefix",
+    "Known": false
+  },
+  {
+    "Domain": "Terminal",
+    "Method": "Terminal.",
+    "Kind": "Prefix",
+    "Known": false
+  },
+  {
+    "Domain": "TreeView",
+    "Method": "$tree:",
+    "Kind": "Prefix",
+    "Known": false
+  },
+  {
+    "Domain": "TreeView",
+    "Method": "tree.",
+    "Kind": "Prefix",
+    "Known": false
+  },
+  {
+    "Domain": "UserInterface",
+    "Method": "UserInterface.",
+    "Kind": "Prefix",
+    "Known": false
+  },
+  {
+    "Domain": "Webview",
+    "Method": "$resolveCustomEditor",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Webview",
+    "Method": "$webview:",
+    "Kind": "Prefix",
+    "Known": false
+  },
+  {
+    "Domain": "Webview",
+    "Method": "webview.",
+    "Kind": "Prefix",
+    "Known": false
+  },
+  {
+    "Domain": "WindowUI",
+    "Method": "Window.",
+    "Kind": "Prefix",
+    "Known": false
+  },
+  {
+    "Domain": "Workspace",
+    "Method": "applyEdit",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Workspace",
+    "Method": "showTextDocument",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Workspace",
+    "Method": "$updateWorkspaceFolders",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Workspace",
+    "Method": "Workspace.RequestResourceTrust",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Workspace",
+    "Method": "Workspace.IsResourceTrusted",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Workspace",
+    "Method": "Workspace.Save",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Workspace",
+    "Method": "Workspace.SaveAs",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Workspace",
+    "Method": "saveAll",
+    "Kind": "Exact",
+    "Known": false
+  },
+  {
+    "Domain": "Workspace",
+    "Method": "Workspace.SaveAll",
+    "Kind": "Exact",
+    "Known": false
+  }
+]

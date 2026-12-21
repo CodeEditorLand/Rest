@@ -1,0 +1,167 @@
+[
+  {
+    "Variant": "Browser",
+    "Page": "/Browser",
+    "RouteID": "R1",
+    "Routes": [
+      "R1",
+      "R15",
+      "R23",
+      "R40"
+    ],
+    "Boot": false,
+    "PackName": "",
+    "Desktop": "browser",
+    "Origin": "Element/Sky/Source/Shell/RouteShell.ts:152"
+  },
+  {
+    "Variant": "BrowserProxy",
+    "Page": "/BrowserProxy",
+    "RouteID": "R8",
+    "Routes": [
+      "R8"
+    ],
+    "Boot": false,
+    "PackName": "",
+    "Desktop": "browser",
+    "Origin": "Element/Sky/Source/Shell/RouteShell.ts:154"
+  },
+  {
+    "Variant": "Bundled/Browser",
+    "Page": "/Bundled/Browser",
+    "RouteID": "R40",
+    "Routes": [
+      "R23",
+      "R40"
+    ],
+    "Boot": true,
+    "PackName": "browser",
+    "Desktop": "browser",
+    "Origin": "Element/Sky/Source/Shell/RouteShell.ts:156"
+  },
+  {
+    "Variant": "Bundled/Electron",
+    "Page": "/Bundled/Electron",
+    "RouteID": "R7",
+    "Routes": [
+      "R7"
+    ],
+    "Boot": true,
+    "PackName": "electron",
+    "Desktop": "desktop",
+    "Origin": "Element/Sky/Source/Shell/RouteShell.ts:172"
+  },
+  {
+    "Variant": "Bundled/Sessions",
+    "Page": "/Bundled/Sessions",
+    "RouteID": "R40",
+    "Routes": [
+      "R40"
+    ],
+    "Boot": true,
+    "PackName": "sessions",
+    "Desktop": "browser",
+    "Origin": "Element/Sky/Source/Shell/RouteShell.ts:184"
+  },
+  {
+    "Variant": "Bundled/Workbench",
+    "Page": "/Bundled/Workbench",
+    "RouteID": "R30",
+    "Routes": [
+      "R5",
+      "R14",
+      "R30",
+      "R31",
+      "R32",
+      "R39"
+    ],
+    "Boot": true,
+    "PackName": "workbench",
+    "Desktop": "desktop",
+    "Origin": "Element/Sky/Source/Shell/RouteShell.ts:196"
+  },
+  {
+    "Variant": "Electron",
+    "Page": "/Electron",
+    "RouteID": "R7",
+    "Routes": [
+      "R7"
+    ],
+    "Boot": false,
+    "PackName": "",
+    "Desktop": "desktop",
+    "Origin": "Element/Sky/Source/Shell/RouteShell.ts:208"
+  },
+  {
+    "Variant": "Mountain",
+    "Page": "/Mountain",
+    "RouteID": "R3",
+    "Routes": [
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R9",
+      "R10",
+      "R11",
+      "R12",
+      "R14",
+      "R16",
+      "R17",
+      "R18",
+      "R20",
+      "R21",
+      "R22",
+      "R24",
+      "R25",
+      "R26",
+      "R27",
+      "R28",
+      "R29",
+      "R30",
+      "R31",
+      "R32",
+      "R35",
+      "R36",
+      "R37",
+      "R38",
+      "R39",
+      "R41",
+      "R42",
+      "R43"
+    ],
+    "Boot": false,
+    "PackName": "",
+    "Desktop": "desktop",
+    "Origin": "Element/Sky/Source/Shell/RouteShell.ts:210"
+  },
+  {
+    "Variant": "Mountain/WebviewHost",
+    "Page": "/Mountain/WebviewHost",
+    "RouteID": "R35",
+    "Routes": [
+      "R35",
+      "R36",
+      "R37"
+    ],
+    "Boot": false,
+    "PackName": "",
+    "Desktop": "desktop",
+    "Origin": "Element/Sky/Source/Shell/RouteShell.ts:278"
+  },
+  {
+    "Variant": "Node",
+    "Page": "/Node",
+    "RouteID": "R33",
+    "Routes": [
+      "R13",
+      "R33",
+      "R34"
+    ],
+    "Boot": false,
+    "PackName": "",
+    "Desktop": "browser",
+    "Origin": "Element/Sky/Source/Shell/RouteShell.ts:288"
+  }
+]
