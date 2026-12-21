@@ -201,6 +201,15 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let Source = Join!(Paths.Dependency, Paths.Source);
 
+	// Emit the type declarations of the compiled modules consumers import
+	// through the pnpm link (`@codeeditorland/rest/Target/.../uri.js`
+	// resolves `uri.d.ts` beside it); derived from the pinned source with
+	// `tsrs`.
+	let Declared =
+		crate::Declare::Fn(std::path::Path::new(&Out), std::path::Path::new(&Source))?;
+
+	println!("declare	{} declaration file(s) emitted", Declared);
+
 	let Packages = Dependency::Fn(&Paths, &Out)?;
 
 	// `vsda` is VS Code's signing module. The workspace copy is a stub

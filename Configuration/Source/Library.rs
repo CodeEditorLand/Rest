@@ -80,6 +80,8 @@ pub mod CLI;
 
 pub mod Compiler;
 
+pub mod Declare;
+
 pub mod Configuration;
 
 pub mod Configure;
