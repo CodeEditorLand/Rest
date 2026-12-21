@@ -21,8 +21,10 @@
 //!
 //! - Freshness by size and time (`NeedsCopy`) is a fast path, not proof of
 //!   content identity.
-//! - Exclusions match by substring of the relative path; they are not glob
-//!   patterns.
+//! - Exclusions are declared patterns, not glob expressions: a plain string
+//!   matches as a substring of the relative path, `*.ext` matches a file
+//!   suffix, and `name/` matches one path segment (a directory or file named
+//!   `name` at any depth).
 
 use std::path::Path;
 
@@ -113,10 +115,32 @@ pub fn One(Source:&Path, Destination:&Path, Force:bool) -> Step {
 }
 
 /// Whether a relative path carries a declared exclusion.
+///
+/// Three forms: `*.ext` matches a file name ending in `.ext`; `name/` matches
+/// any path segment equal to `name`; anything else is a substring of the
+/// relative path.
 fn Excluded(Relative:&Path, Patterns:&[String]) -> bool {
 	let Text = Relative.to_string_lossy();
 
-	Patterns.iter().any(|Each| !Each.is_empty() && Text.contains(Each.as_str()))
+	Patterns.iter().any(|Each| {
+		if Each.is_empty() {
+			return false;
+		}
+
+		if let Some(Extension) = Each.strip_prefix("*.") {
+			return Relative.file_name().is_some_and(|Name| {
+				Name.to_string_lossy().ends_with(&format!(".{Extension}"))
+			});
+		}
+
+		if let Some(Segment) = Each.strip_suffix('/') {
+			return Relative
+				.components()
+				.any(|Part| Part.as_os_str() == Segment);
+		}
+
+		Text.contains(Each.as_str())
+	})
 }
 
 /// Copy one tree, skipping entries the destination already matches.

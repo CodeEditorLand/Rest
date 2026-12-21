@@ -32,6 +32,11 @@
 //!   each program set, returns `AlreadyPresent` on a second run, and reports
 //!   `Absent(<shape>)` or `Ambiguous(<shape>, <Count>)` for a missing or
 //!   repeated anchor.
+//! - `DragProgramStampsTitlebarOnce` and `DragSetOwnsBothTitlebarParts`:
+//!   `Rewrite::Programs::Drag` prepends the Tauri drag-region stamp to a
+//!   titlebar module, returns `AlreadyPresent` on a second run, and
+//!   `Rewrite::Programs::Apply` owns both titlebar-part module suffixes and
+//!   no other module.
 //! - `MUST` compare the whole rewritten URL expression, not a shape (mechanism:
 //!   exact `contains`/`starts_with` assertions).
 //!
@@ -552,5 +557,80 @@ fn EnablementMethodAbsentIsReported() {
 		Rewrite::Programs::Outcome::Absent(
 			"the method remove(...)".to_string()
 		)
+	);
+}
+
+/// The drag-region program is prepended to a titlebar module once, stamps the
+/// Tauri attribute and marks the module with its marker.
+#[test]
+fn DragProgramStampsTitlebarOnce() {
+	let Module = concat!(
+		"export class TitlebarPart {\n",
+		"	createContentArea(parent) {\n",
+		"		this.dragRegion = prepend(this.rootContainer, 	$(\"div.titlebar-drag-region\"));\n",
+		"	}\n",
+		"}\n",
+	);
+
+	let Out = match Rewrite::Programs::Fn(
+		Module,
+		Rewrite::Programs::Drag_Marker,
+		Rewrite::Programs::Drag(),
+	) {
+		Rewrite::Programs::Outcome::Rewritten(Each) => Each,
+
+		Other => {
+			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
+		},
+	};
+
+	assert!(Out.starts_with("if (!globalThis"));
+	assert!(Out.contains("data-tauri-drag-region"));
+	assert!(Out.contains("land:titlebar:drag"));
+	assert!(Out.contains("MutationObserver"));
+	assert!(Out.contains("export class TitlebarPart"));
+
+	assert_eq!(
+		Rewrite::Programs::Fn(
+			&Out,
+			Rewrite::Programs::Drag_Marker,
+			Rewrite::Programs::Drag()
+		),
+		Rewrite::Programs::Outcome::AlreadyPresent
+	);
+}
+
+/// `Apply` owns both titlebar-part module suffixes and no other module.
+#[test]
+fn DragSetOwnsBothTitlebarParts() {
+	let Module = "export class TitlebarPart {\n}\n";
+
+	for Path in [
+		"vs/workbench/browser/parts/titlebar/titlebarPart.js",
+		"vs/sessions/browser/parts/titlebarPart.js",
+	] {
+		let Effect = Rewrite::Programs::Apply(Path, Module)
+			.expect("the titlebar part is owned");
+
+		match Effect {
+			Rewrite::Programs::Effect::Rewritten(Each) => {
+				assert!(Each.contains("data-tauri-drag-region"));
+			},
+
+			Other => {
+				Compositional::Panicked!(
+					"expected a rewrite for {Path}, got {:?}",
+					Other
+				);
+			},
+		}
+	}
+
+	assert_eq!(
+		Rewrite::Programs::Apply(
+			"vs/workbench/browser/parts/editor/editorPart.js",
+			Module
+		),
+		None
 	);
 }

@@ -11,6 +11,11 @@
 //!   the placed, missing and failed counts.
 //! - `MUST` follow each package's `dependencies` keys into the closure
 //!   (mechanism: queue of package names).
+//! - `MUST` skip what a placed package never needs at runtime: source maps
+//!   (`*.map`), type declarations (`*.d.ts`), nested `node_modules` (the
+//!   closure places every dependency flat), native build intermediates
+//!   (`obj/`, `obj.target/`), and platform prebuild directories for every
+//!   platform other than the build host (mechanism: `Exclusions`).
 //! - `MUST` honour an alias `(package, placed name)` for the destination name
 //!   (mechanism: `Aliases` lookup).
 //! - Refuses a package that resolves to no installed directory as a silent
@@ -64,6 +69,66 @@ fn Roots() -> Vec<PathBuf> {
 /// Whether a package resolves from the workspace `node_modules`.
 pub fn Resolves(Name:&str) -> bool {
 	Roots().iter().any(|Root| Root.join(Name).join("package.json").is_file())
+}
+
+/// The host platform directory name (`darwin-arm64`, `linux-x64`, ...).
+fn Host_Platform() -> String {
+	let Os = match std::env::consts::OS {
+		"macos" => "darwin",
+
+		"windows" => "win32",
+
+		Other => Other,
+	};
+
+	let Arch = match std::env::consts::ARCH {
+		"aarch64" => "arm64",
+
+		"x86_64" => "x64",
+
+		"x86" => "ia32",
+
+		Other => Other,
+	};
+
+	format!("{Os}-{Arch}")
+}
+
+/// What a placed package never needs at runtime: source maps, type
+/// declarations, nested `node_modules` (the closure places dependencies flat
+/// at the destination), native build intermediates, and prebuild directories
+/// for other platforms.
+fn Exclusions() -> Vec<String> {
+	let Host = Host_Platform();
+
+	let mut Patterns:Vec<String> = vec![
+		"*.map".to_string(),
+		"*.d.ts".to_string(),
+		"node_modules/".to_string(),
+		"obj/".to_string(),
+		"obj.target/".to_string(),
+	];
+
+	for Platform in [
+		"darwin-arm64",
+		"darwin-x64",
+		"linux-arm",
+		"linux-arm64",
+		"linux-ia32",
+		"linux-ppc64",
+		"linux-riscv64",
+		"linux-s390x",
+		"linux-x64",
+		"win32-arm64",
+		"win32-ia32",
+		"win32-x64",
+	] {
+		if Platform != Host {
+			Patterns.push(format!("{Platform}/"));
+		}
+	}
+
+	Patterns
 }
 
 /// Place every package in the closure of `Names` into `Destination`.
@@ -138,7 +203,7 @@ pub fn Place(
 
 		match crate::Artifact::Fn(std::slice::from_ref(
 			&crate::Artifact::Candidate {
-				Exclude:Vec::new(),
+				Exclude:Exclusions(),
 
 				Force:true,
 

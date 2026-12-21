@@ -6,11 +6,11 @@
 //!   as a module, locates each step's `Find` shape and applies its `Place` edit
 //!   through `Patch::Fn`.
 //! - `Apply(Module: &str, Text: &str) -> Option<Effect>`: applies the
-//!   `Checkpoint` or `Enablement` set whose module suffix matches `<Module>`;
-//!   `None` when no set owns it.
+//!   `Checkpoint`, `Enablement` or `Drag` set whose module suffix matches
+//!   `<Module>`; `None` when no set owns it.
 //! - `Apply_Boot(Text: &str) -> Effect`: applies the `Boot` program set.
-//! - `Boot()`, `Checkpoint()`, `Enablement() -> &'static [Step]`: the program
-//!   tables.
+//! - `Boot()`, `Checkpoint()`, `Enablement()`, `Drag() -> &'static [Step]`: the
+//!   program tables.
 //! - `MUST` match each step's shape exactly once: zero hits is `Absent`, more
 //!   than one is `Ambiguous` (mechanism: `Hits.len()` match).
 //! - Refuses a module that does not parse, or a `Patch::Fn` refusal, as
@@ -153,6 +153,9 @@ pub const Checkpoint_Marker:&str = Store::Vocabulary::Marker::Checkpoint;
 /// The `Enablement` marker; its presence means the programs already ran.
 pub const Enablement_Marker:&str = Store::Vocabulary::Marker::Enablement;
 
+/// The `Drag` marker; its presence means the program already ran.
+pub const Drag_Marker:&str = Store::Vocabulary::Marker::Titlebar_Drag;
+
 /// Include one compiled program module from `OUT_DIR/Rewrite/Programs`.
 macro_rules! Program {
 	($Path:literal) => {
@@ -194,6 +197,8 @@ const Checkpoint_Workbench:&str = Program!("Checkpoint/Workbench");
 const Enablement_Store:&str = Program!("Enablement/Store");
 
 const Enablement_Remove:&str = Program!("Enablement/Remove");
+
+const Drag_Titlebar:&str = Program!("Drag/Titlebar");
 
 const Loader_Base_Url:&str = Program!("Loader/BaseURL");
 
@@ -346,6 +351,14 @@ const Enablement_Steps:[Step; 2] = [
 /// The `Enablement` programs and shapes.
 pub fn Enablement() -> &'static [Step] { &Enablement_Steps }
 
+/// The programs and shapes for the titlebar parts: one module-level program
+/// that stamps the Tauri drag region as the workbench mounts its titlebar.
+const Drag_Steps:[Step; 1] =
+	[Step { Find:Find::Module, Place:Place::Prepend, Program:Drag_Titlebar }];
+
+/// The `Drag` programs and shapes.
+pub fn Drag() -> &'static [Step] { &Drag_Steps }
+
 /// What a program set asks its caller to do.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Effect {
@@ -387,7 +400,7 @@ impl Effect {
 }
 
 /// The module suffixes a program set owns: suffix, name, marker, steps.
-const Sets:[(&str, &str, &str, fn() -> &'static [Step]); 2] = [
+const Sets:[(&str, &str, &str, fn() -> &'static [Step]); 4] = [
 	(
 		"workbench/electron-browser/desktop.main.js",
 		"checkpoint",
@@ -400,6 +413,13 @@ const Sets:[(&str, &str, &str, fn() -> &'static [Step]); 2] = [
 		Enablement_Marker,
 		Enablement,
 	),
+	(
+		"workbench/browser/parts/titlebar/titlebarPart.js",
+		"drag",
+		Drag_Marker,
+		Drag,
+	),
+	("sessions/browser/parts/titlebarPart.js", "drag", Drag_Marker, Drag),
 ];
 
 /// Apply the program set that owns `Module`, if one does.
