@@ -10,6 +10,8 @@
 //!   `terminal.integrated.gpuAcceleration` default from `'auto'` to `'off'`,
 //!   and leaves a second run, an unknown property and a missing default
 //!   unchanged.
+//! - `SelectedSchemaDispatchesToTerminal`: a `Subject::Schema` selection
+//!   reaches `Terminal::Default` through `Configure::Selected`.
 //! - `MUST NOT` overwrite a non-boolean default: `EditContext::Fn` returns an
 //!   error (mechanism: `Result`).
 //!
@@ -146,6 +148,31 @@ fn SchemaDefaultIsFlipped() {
 		"auto",
 		"off",
 		Configure::Terminal::Marker,
+	)
+	.expect("the module parses")
+	.expect("the property is present");
+
+	assert!(Outcome.starts_with(Configure::Terminal::Marker));
+
+	assert!(Outcome.contains("default: 'off'"));
+}
+
+/// A `Subject::Schema` selection reaches `Terminal::Default` through
+/// `Configure::Selected`.
+#[test]
+fn SelectedSchemaDispatchesToTerminal() {
+	let Selections = [Configure::Selection {
+		Subject:Configure::Subject::Schema,
+
+		Property:Configure::Terminal::Property,
+
+		Module:"vs/workbench/contrib/terminal/common/terminalConfiguration.js",
+	}];
+
+	let Outcome = Configure::Selected(
+		&Selections,
+		"vs/workbench/contrib/terminal/common/terminalConfiguration.js",
+		Schema,
 	)
 	.expect("the module parses")
 	.expect("the property is present");

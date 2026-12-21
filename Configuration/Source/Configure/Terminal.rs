@@ -39,10 +39,10 @@ pub const Marker:&str = "/* [Land] gpuAcceleration default */";
 pub const Property:&str = "terminal.integrated.gpuAcceleration";
 
 /// The schema default the flip replaces.
-pub const From:&str = "auto";
+pub const Default_From:&str = "auto";
 
 /// The schema default the flip writes.
-pub const To:&str = "off";
+pub const Default_To:&str = "off";
 
 /// Flip one schema default, selecting the property by its id string.
 ///

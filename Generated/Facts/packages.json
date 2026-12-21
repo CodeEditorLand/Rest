@@ -1,0 +1,231 @@
+[
+  {
+    "package": "@microsoft/1ds-core-js",
+    "sides": [
+      "Server",
+      "Webview"
+    ]
+  },
+  {
+    "package": "@microsoft/1ds-post-js",
+    "sides": [
+      "Server",
+      "Webview"
+    ]
+  },
+  {
+    "package": "@microsoft/copilot-sdk",
+    "sides": [
+      "Server"
+    ]
+  },
+  {
+    "package": "@vscode/deviceid",
+    "sides": [
+      "Server"
+    ]
+  },
+  {
+    "package": "@vscode/iconv-lite-umd",
+    "sides": [
+      "ExtHost",
+      "Webview"
+    ]
+  },
+  {
+    "package": "@vscode/native-watchdog",
+    "sides": [
+      "ExtHost"
+    ]
+  },
+  {
+    "package": "@vscode/proxy-agent",
+    "sides": [
+      "ExtHost",
+      "Server"
+    ]
+  },
+  {
+    "package": "@vscode/ripgrep-universal",
+    "sides": [
+      "ExtHost",
+      "Server"
+    ]
+  },
+  {
+    "package": "@vscode/spdlog",
+    "sides": [
+      "ExtHost",
+      "Server"
+    ]
+  },
+  {
+    "package": "@vscode/tree-sitter-wasm",
+    "sides": [
+      "Webview"
+    ]
+  },
+  {
+    "package": "@vscode/windows-process-tree",
+    "sides": [
+      "ExtHost",
+      "Server"
+    ]
+  },
+  {
+    "package": "@vscode/windows-registry",
+    "sides": [
+      "Server"
+    ]
+  },
+  {
+    "package": "@xterm/addon-clipboard",
+    "sides": [
+      "Webview"
+    ]
+  },
+  {
+    "package": "@xterm/addon-image",
+    "sides": [
+      "Webview"
+    ]
+  },
+  {
+    "package": "@xterm/addon-ligatures",
+    "sides": [
+      "Webview"
+    ]
+  },
+  {
+    "package": "@xterm/addon-progress",
+    "sides": [
+      "Webview"
+    ]
+  },
+  {
+    "package": "@xterm/addon-search",
+    "sides": [
+      "Webview"
+    ]
+  },
+  {
+    "package": "@xterm/addon-serialize",
+    "sides": [
+      "Webview"
+    ]
+  },
+  {
+    "package": "@xterm/addon-unicode11",
+    "sides": [
+      "Webview"
+    ]
+  },
+  {
+    "package": "@xterm/addon-webgl",
+    "sides": [
+      "Webview"
+    ]
+  },
+  {
+    "package": "@xterm/xterm",
+    "sides": [
+      "Webview"
+    ]
+  },
+  {
+    "package": "cookie",
+    "sides": [
+      "Server"
+    ]
+  },
+  {
+    "package": "http-proxy-agent",
+    "sides": [
+      "ExtHost",
+      "Server"
+    ]
+  },
+  {
+    "package": "https-proxy-agent",
+    "sides": [
+      "ExtHost",
+      "Server"
+    ]
+  },
+  {
+    "package": "jschardet",
+    "sides": [
+      "ExtHost",
+      "Webview"
+    ]
+  },
+  {
+    "package": "katex",
+    "sides": [
+      "Webview"
+    ]
+  },
+  {
+    "package": "kerberos",
+    "sides": [
+      "ExtHost",
+      "Server"
+    ]
+  },
+  {
+    "package": "minimist",
+    "sides": [
+      "ExtHost",
+      "Server"
+    ]
+  },
+  {
+    "package": "undici",
+    "sides": [
+      "ExtHost"
+    ]
+  },
+  {
+    "package": "vscode-oniguruma",
+    "sides": [
+      "Webview"
+    ]
+  },
+  {
+    "package": "vscode-regexpp",
+    "sides": [
+      "ExtHost"
+    ]
+  },
+  {
+    "package": "vscode-textmate",
+    "sides": [
+      "Webview"
+    ]
+  },
+  {
+    "package": "vsda",
+    "sides": [
+      "Server",
+      "Webview"
+    ]
+  },
+  {
+    "package": "ws",
+    "sides": [
+      "Server"
+    ]
+  },
+  {
+    "package": "yauzl",
+    "sides": [
+      "Server"
+    ]
+  },
+  {
+    "package": "yazl",
+    "sides": [
+      "Server"
+    ]
+  }
+]

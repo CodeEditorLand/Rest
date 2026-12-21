@@ -99,8 +99,8 @@ pub fn Selected(
 		Subject::Schema => Terminal::Default(
 			Text,
 			Selection.Property,
-			Terminal::From,
-			Terminal::To,
+			Terminal::Default_From,
+			Terminal::Default_To,
 			Terminal::Marker,
 		),
 	}
