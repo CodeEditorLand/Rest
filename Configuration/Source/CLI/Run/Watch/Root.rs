@@ -7,8 +7,8 @@
 //!   none is found.
 //! - `Package { Name, Dir }`: one workspace package that declares a
 //!   `prepublishOnly` script.
-//! - `Packages(Land) -> Vec<Package>`: reads every `Element/*/package.json`
-//!   and keeps the ones with a `prepublishOnly` script, sorted by name.
+//! - `Packages(Land) -> Vec<Package>`: reads every `Element/*/package.json` and
+//!   keeps the ones with a `prepublishOnly` script, sorted by name.
 //! - `Watched(Package, Path) -> bool`: whether a changed path is one of the
 //!   package's turbo `prepublishOnly` inputs (`Source/**`, `Configuration/**`,
 //!   `package.json`, `tsconfig*.json`, `*.config.*`), mirroring `turbo.json`;
@@ -40,7 +40,8 @@ pub fn Land() -> anyhow::Result<PathBuf> {
 	let mut Dir = std::env::current_dir()?;
 
 	loop {
-		if Dir.join("pnpm-workspace.yaml").is_file() && Dir.join("Element").is_dir()
+		if Dir.join("pnpm-workspace.yaml").is_file()
+			&& Dir.join("Element").is_dir()
 		{
 			return Ok(Dir);
 		}
@@ -81,7 +82,8 @@ pub fn Packages(Land:&Path) -> Vec<Package> {
 			continue;
 		};
 
-		let Some(Name) = Value.get("name").and_then(|Each| Each.as_str()) else {
+		let Some(Name) = Value.get("name").and_then(|Each| Each.as_str())
+		else {
 			continue;
 		};
 
@@ -124,7 +126,8 @@ pub fn Watched(Package:&Package, Path:&Path) -> bool {
 		return true;
 	}
 
-	let Name = Relative.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
+	let Name =
+		Relative.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
 
 	Name == "package.json"
 		|| (Name.starts_with("tsconfig") && Name.ends_with(".json"))

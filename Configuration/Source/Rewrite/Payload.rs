@@ -379,9 +379,9 @@ struct Sheet {
 /// embedded sheet.
 fn Sheet_Text(Sheet:&Sheet, Live:Option<&Path>) -> String {
 	if let Some(Dir) = Live {
-		if let Ok(Text) =
-			std::fs::read_to_string(Dir.join("Style").join(format!("{}.css", Sheet.Name)))
-		{
+		if let Ok(Text) = std::fs::read_to_string(
+			Dir.join("Style").join(format!("{}.css", Sheet.Name)),
+		) {
 			return Text;
 		}
 	}

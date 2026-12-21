@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct { Port: u16 }`: the live-reload port.
-//! - `Fn(&Struct) -> anyhow::Result<()>`: discovers the Land root and its
-//!   turbo packages (`Root`), creates the live payload directory
+//! - `Fn(&Struct) -> anyhow::Result<()>`: discovers the Land root and its turbo
+//!   packages (`Root`), creates the live payload directory
 //!   (`Element/Rest/Target/Dev/Rewrite`, exported as `RestPayloadDir`), starts
 //!   the reload endpoint (`Reload`), injects the reload client into the Sky
 //!   pages and the workbench HTML (`Inject`), watches the pinned Editor `src`,
@@ -28,8 +28,7 @@
 //! - The `Package` action relies on turbo's input hashing and does not pass
 //!   `--force`.
 
-use std::path::PathBuf;
-use std::time::Duration;
+use std::{path::PathBuf, time::Duration};
 
 use notify::Watcher as _;
 use tokio::sync::mpsc;
@@ -70,10 +69,12 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 
 	let Patched = Inject::Fn(&Sky, Reload.Port);
 
-	let Tree = Land
-		.join("Element/Rest/Target/Microsoft/VSCode/out/vs/code");
+	let Tree = Land.join("Element/Rest/Target/Microsoft/VSCode/out/vs/code");
 
-	let _ = Inject::Fn_File(&Tree.join("browser/workbench/workbench.html"), Reload.Port);
+	let _ = Inject::Fn_File(
+		&Tree.join("browser/workbench/workbench.html"),
+		Reload.Port,
+	);
 
 	let _ = Inject::Fn_File(
 		&Tree.join("electron-browser/workbench/workbench.html"),
@@ -103,13 +104,16 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 	)?;
 
 	for Package in &Packages {
-		for Dir in [Package.Dir.join("Source"), Package.Dir.join("Configuration")] {
+		for Dir in
+			[Package.Dir.join("Source"), Package.Dir.join("Configuration")]
+		{
 			if Dir.is_dir() {
 				let _ = Watcher.watch(&Dir, notify::RecursiveMode::Recursive);
 			}
 		}
 
-		let _ = Watcher.watch(&Package.Dir, notify::RecursiveMode::NonRecursive);
+		let _ =
+			Watcher.watch(&Package.Dir, notify::RecursiveMode::NonRecursive);
 	}
 
 	let Vscode = Land.join("Dependency/Microsoft/Dependency/Editor/src");
@@ -150,8 +154,11 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 
 				match Event.kind {
 					notify::EventKind::Modify(_)
+
 					| notify::EventKind::Create(_)
+
 					| notify::EventKind::Remove(_)
+
 					| notify::EventKind::Any => {
 						for Path in Event.paths {
 							Pending.insert(Path.to_string_lossy().to_string());
@@ -192,7 +199,9 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 				for Path in &Batch {
 					match Pipeline::Classify(
 						&Land,
+
 						&Packages,
+
 						std::path::Path::new(Path),
 					) {
 						Some(Pipeline::Kind::Vscode(File)) => {
@@ -220,8 +229,11 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 				}
 
 				if Vscode.is_empty()
+
 					&& Rewrite.is_empty()
+
 					&& Changed_Packages.is_empty()
+
 					&& !Rust
 				{
 					continue;

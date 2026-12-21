@@ -3,13 +3,12 @@
 //! ## Contract
 //!
 //! - `Rest::Declare::Fn(Out, PinnedSource) -> Result<usize, String>` emits the
-//!   declaration closure of the pinned `vs/base/common/uri.ts` into
-//!   `<Out>/vs/` with `tsrs` (in-process) and returns the count of `.d.ts`
-//!   files written.
+//!   declaration closure of the pinned `vs/base/common/uri.ts` into `<Out>/vs/`
+//!   with `tsrs` (in-process) and returns the count of `.d.ts` files written.
 //! - The test asserts the pinned Editor source exists, the emit returns at
-//!   least one declaration, `<Out>/vs/base/common/uri.d.ts` exists and
-//!   declares the `URI` class (`export declare class URI`), and the scratch
-//!   directory is removed afterwards.
+//!   least one declaration, `<Out>/vs/base/common/uri.d.ts` exists and declares
+//!   the `URI` class (`export declare class URI`), and the scratch directory is
+//!   removed afterwards.
 //! - `MUST` fail on any violation; no silent skip.
 //!
 //! ## Limits
@@ -43,8 +42,7 @@ use std::path::PathBuf;
 fn declare_emits_uri_dts_closure() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
-	let Source =
-		Root.join("../../Dependency/Microsoft/Dependency/Editor/src");
+	let Source = Root.join("../../Dependency/Microsoft/Dependency/Editor/src");
 
 	assert!(
 		Source.join("vs/base/common/uri.ts").is_file(),

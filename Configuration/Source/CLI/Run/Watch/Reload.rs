@@ -70,9 +70,7 @@ impl Server {
 	pub fn Url(&self) -> String { format!("http://127.0.0.1:{}", self.Port) }
 
 	/// Send one reload to every connected client.
-	pub fn Broadcast(&self) {
-		let _ = self.Sender.send(());
-	}
+	pub fn Broadcast(&self) { let _ = self.Sender.send(()); }
 }
 
 /// Serve one HTTP connection: SSE stream, reload trigger or status.

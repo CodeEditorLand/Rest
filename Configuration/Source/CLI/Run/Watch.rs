@@ -83,7 +83,6 @@ pub async fn Fn(Watch:&Struct) -> anyhow::Result<()> {
 
 			Compiler::Watch::Fn(
 				PathBuf::from(&Input),
-
 				Configuration::Compile::Struct {
 					Config:Options::Fn(
 						&Watch.Target,

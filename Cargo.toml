@@ -320,3 +320,7 @@ path = "Test/SurfaceFact.rs"
 [[test]]
 name = "Watch"
 path = "Test/Watch.rs"
+
+[[test]]
+name = "WatchLive"
+path = "Test/WatchLive.rs"

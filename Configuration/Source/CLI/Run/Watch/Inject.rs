@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Marker_Begin` / `Marker_End`: the comment pair that delimits the
-//!   injected block.
+//! - `Marker_Begin` / `Marker_End`: the comment pair that delimits the injected
+//!   block.
 //! - `Fn(Target:&Path, Port:u16) -> usize`: walks `Target` for `.html` files
 //!   (skipping `Static`, `node_modules` and `_astro`), replaces an existing
 //!   marked block or inserts one before `</body>` (appends when there is no
@@ -16,8 +16,8 @@
 //! ## Limits
 //!
 //! - Only `.html` files are patched; JS modules are not touched.
-//! - The script is inline; the page's CSP must allow inline scripts (Land's
-//!   CSP does).
+//! - The script is inline; the page's CSP must allow inline scripts (Land's CSP
+//!   does).
 
 use std::path::{Path, PathBuf};
 
@@ -101,7 +101,13 @@ fn Collect(Dir:&Path, Out:&mut Vec<PathBuf>) {
 
 			if matches!(
 				Name.to_str(),
-				Some("Static" | "node_modules" | "_astro" | "Favicon" | "Isolation")
+				Some(
+					"Static"
+						| "node_modules"
+						| "_astro"
+						| "Favicon"
+						| "Isolation"
+				)
 			) {
 				continue;
 			}

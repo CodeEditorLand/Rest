@@ -3,9 +3,10 @@
 //! ## Contract
 //!
 //! - `Files(Root, Skip) -> Report`: rewrites the one owned module
-//!   `vs/workbench/services/extensionManagement/browser/builtinExtensionsScannerService.js`
-//!   under `Root` so `scanBuiltinExtensions()` loads the 80 builtin extension
-//!   rows from the shipped `extensions.manifest.json` (fetched at
+//!   `vs/workbench/services/extensionManagement/browser/
+//!   builtinExtensionsScannerService.js` under `Root` so
+//!   `scanBuiltinExtensions()` loads the 80 builtin extension rows from the
+//!   shipped `extensions.manifest.json` (fetched at
 //!   `FileAccess.asBrowserUri("vs/../../extensions.manifest.json")` or read
 //!   from `globalThis.__LAND_BUILTIN_EXTENSIONS__`) when the constructor found
 //!   none (the built workbench path, where `environmentService.isBuilt` yields
@@ -16,8 +17,8 @@
 //! - `MUST` map each manifest row `{id, manifest, path}` to the same
 //!   `IScannedBuiltinExtension` shape the dev path builds (`identifier: {id}`,
 //!   `location = joinPath(parent of builtinExtensionsPath, row.path)` since
-//!   `row.path` already includes the `extensions/` segment,
-//!   `type: ExtensionType.System`, `isBuiltin: true`, `manifest: row.manifest`,
+//!   `row.path` already includes the `extensions/` segment, `type:
+//!   ExtensionType.System`, `isBuiltin: true`, `manifest: row.manifest`,
 //!   `targetPlatform: TargetPlatform.WEB`, `validations: []`, `isValid: true`,
 //!   `preRelease: false`).
 //! - `MUST` swallow a fetch/parse error through `this.logService.error` so the
@@ -27,10 +28,11 @@
 //!
 //! ## Limits
 //!
-//! - Owns one module; other extension-scan paths (user extensions, gallery)
-//!   are untouched.
+//! - Owns one module; other extension-scan paths (user extensions, gallery) are
+//!   untouched.
 //! - The manifest must be reachable at the workbench origin
-//!   (`extensions.manifest.json`, placed by `Maintain::Build::Mountain::Tauri`).
+//!   (`extensions.manifest.json`, placed by
+//!   `Maintain::Build::Mountain::Tauri`).
 
 use std::path::{Path, PathBuf};
 
@@ -91,21 +93,13 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 	};
 
 	if Text.contains(Marker) || !Text.contains(Original) {
-		return Report {
-			Written:Vec::new(),
-
-			Unchanged:1,
-		};
+		return Report { Written:Vec::new(), Unchanged:1 };
 	}
 
 	let Next = Text.replacen(Original, Replacement, 1);
 
 	if std::fs::write(&Path, Next).is_ok() {
-		Report {
-			Written:vec![Path],
-
-			Unchanged:0,
-		}
+		Report { Written:vec![Path], Unchanged:0 }
 	} else {
 		Report::default()
 	}
@@ -118,10 +112,8 @@ mod tests {
 	/// The pass rewrites once, then reports the module unchanged.
 	#[test]
 	fn builtin_scanner_rewritten_once() {
-		let Dir = std::env::temp_dir().join(format!(
-			"rest-builtin-rewrite-{}",
-			std::process::id()
-		));
+		let Dir = std::env::temp_dir()
+			.join(format!("rest-builtin-rewrite-{}", std::process::id()));
 
 		let Path = Dir.join(
 			"vs/workbench/services/extensionManagement/browser/builtinExtensionsScannerService.js",
@@ -136,11 +128,16 @@ mod tests {
 		let First = Files(&Dir, false);
 
 		assert_eq!(First.Written.len(), 1, "first run rewrites the module");
+
 		assert_eq!(First.Unchanged, 0);
 
 		let Text = std::fs::read_to_string(&Path).unwrap();
 
-		assert!(Text.contains(Marker), "the rewritten method carries the marker");
+		assert!(
+			Text.contains(Marker),
+			"the rewritten method carries the marker"
+		);
+
 		assert!(
 			Text.contains("extensions.manifest.json"),
 			"the rewritten method fetches the manifest"
@@ -149,6 +146,7 @@ mod tests {
 		let Second = Files(&Dir, false);
 
 		assert_eq!(Second.Written.len(), 0, "second run is a no-op");
+
 		assert_eq!(Second.Unchanged, 1);
 
 		let _ = std::fs::remove_dir_all(&Dir);

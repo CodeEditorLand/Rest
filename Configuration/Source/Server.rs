@@ -208,9 +208,11 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// through the pnpm link (`@codeeditorland/rest/Target/.../uri.js`
 	// resolves `uri.d.ts` beside it); derived from the pinned source with
 	// `tsrs`.
-	let Declared =
-		crate::Declare::Fn(std::path::Path::new(&Out), std::path::Path::new(&Source))
-			.map_err(|Each| anyhow::anyhow!(Each))?;
+	let Declared = crate::Declare::Fn(
+		std::path::Path::new(&Out),
+		std::path::Path::new(&Source),
+	)
+	.map_err(|Each| anyhow::anyhow!(Each))?;
 
 	println!("declare	{} declaration file(s) emitted", Declared);
 
@@ -361,7 +363,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// In a built workbench `environmentService.isBuilt` yields no bundled
 	// extensions (the dev DOM path is empty); rewrite the scanner to read the
 	// shipped `extensions.manifest.json` instead, once, marker guarded.
-	let Builtins = crate::Rewrite::Builtin::Files(std::path::Path::new(&Out), Disable);
+	let Builtins =
+		crate::Rewrite::Builtin::Files(std::path::Path::new(&Out), Disable);
 
 	println!(
 		"builtin	{} scanner(s) rewritten \\ {} already present",

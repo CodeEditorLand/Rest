@@ -9,12 +9,12 @@
 //!   into `<Out>/vs/` with `tsrs` (`--declaration --emitDeclarationOnly
 //!   --noCheck --rootDir <Source>/vs --outDir <Out>/vs`), so consumers that
 //!   import `@codeeditorland/rest/Target/Microsoft/VSCode/out/vs/...` through
-//!   the pnpm link resolve the declaration beside the compiled module.
-//!   Returns the number of `.d.ts` files written.
+//!   the pnpm link resolve the declaration beside the compiled module. Returns
+//!   the number of `.d.ts` files written.
 //! - `MUST` run `tsrs` in-process (mechanism: `tsrs_execute::execute::
 //!   command_line`), the same compiler `Water::Typecheck` uses.
-//! - Refuses a missing pinned `uri.ts`, a non-Success exit status, or an
-//!   empty emission (mechanism: `Result`).
+//! - Refuses a missing pinned `uri.ts`, a non-Success exit status, or an empty
+//!   emission (mechanism: `Result`).
 //!
 //! ## Limits
 //!
@@ -86,10 +86,7 @@ pub fn Fn(Out:&Path, Source:&Path) -> Result<usize, String> {
 	let Count = Count_Dts(&Out.join("vs"));
 
 	if Count == 0 {
-		return Err(format!(
-			"Declare_Empty:{}",
-			Out.join("vs").display()
-		));
+		return Err(format!("Declare_Empty:{}", Out.join("vs").display()));
 	}
 
 	Ok(Count)

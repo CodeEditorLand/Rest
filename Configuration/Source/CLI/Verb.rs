@@ -138,9 +138,9 @@ pub enum Enum {
 		#[arg(long = "UseDefineForClassFields")]
 		UseDefineForClassFields:bool,
 
-		/// Watch the whole workspace (Rest, Sky, Wind, Worker, ...), re-run the
-		/// affected turbo `prepublishOnly` tasks, recompile Sky and reload the
-		/// page
+		/// Watch the whole workspace (Rest, Sky, Wind, Worker, ...), re-run
+		/// the affected turbo `prepublishOnly` tasks, recompile Sky and reload
+		/// the page
 		#[arg(long = "Live")]
 		Live:bool,
 

@@ -8,11 +8,11 @@
 //!   Mountain Rust tree).
 //! - `Classify(Land, Packages, Path) -> Option<Kind>`: maps a changed path to
 //!   its owner (`Vscode` under `Dependency/Microsoft/Dependency/Editor/src`,
-//!   `Rewrite` under `Element/Rest/Configuration/Source/Rewrite`, `Rust`
-//!   under `Element/Mountain`, else the workspace package whose turbo inputs
-//!   contain it); `None` when nothing owns it.
-//! - `Runner`: the live action set - `Land`, `Dev` (the live payload
-//!   directory exported as `RestPayloadDir`) and the product policy
+//!   `Rewrite` under `Element/Rest/Configuration/Source/Rewrite`, `Rust` under
+//!   `Element/Mountain`, else the workspace package whose turbo inputs contain
+//!   it); `None` when nothing owns it.
+//! - `Runner`: the live action set - `Land`, `Dev` (the live payload directory
+//!   exported as `RestPayloadDir`) and the product policy
 //!   (`Server::Product::Fn`).
 //! - `Runner::Apply(&self, Kind) -> Result<(), String>`:
 //!   - `Vscode`: compiles the one file into the Rest tree (`Compiler::Run::One`
@@ -24,8 +24,8 @@
 //!     their TS source and realises them so the live payload is prepended (the
 //!     markers would otherwise leave the old payload in place).
 //!   - `Package`: runs turbo's `prepublishOnly` for `@codeeditorland/sky...`
-//!     and the changed package (`--filter=<name>...`), which recompiles Sky
-//!     and its dependencies.
+//!     and the changed package (`--filter=<name>...`), which recompiles Sky and
+//!     its dependencies.
 //!   - `Rust`: runs `cargo build -p Mountain` so the debug binary is refreshed
 //!     (a Tauri dev session restarts the app).
 //! - Refuses a failed compile or command as `Err(String)`; the caller reports
@@ -39,11 +39,12 @@
 //! - `Rewrite` recompiles the two workbench entries only; a changed program
 //!   that owns another module needs that module compiled from source by hand.
 
-use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::{
+	path::{Path, PathBuf},
+	process::Command,
+};
 
 use crate::{Compiler, Configuration, Server};
-
 use super::Root;
 
 /// The owner of one changed path.
@@ -77,7 +78,9 @@ pub fn Classify(
 
 	if Path.starts_with(&Vscode) {
 		return match Path.extension().and_then(|Each| Each.to_str()) {
-			Some("ts" | "tsx" | "mts" | "cts") => Some(Kind::Vscode(Path.to_path_buf())),
+			Some("ts" | "tsx" | "mts" | "cts") => {
+				Some(Kind::Vscode(Path.to_path_buf()))
+			},
 
 			_ => None,
 		};
@@ -85,7 +88,9 @@ pub fn Classify(
 
 	if Path.starts_with(&Rewrite) {
 		return match Path.extension().and_then(|Each| Each.to_str()) {
-			Some("ts" | "cts" | "css") => Some(Kind::Rewrite(Path.to_path_buf())),
+			Some("ts" | "cts" | "css") => {
+				Some(Kind::Rewrite(Path.to_path_buf()))
+			},
 
 			_ => None,
 		};
@@ -138,7 +143,8 @@ pub struct Runner {
 }
 
 impl Runner {
-	/// Build the runner for `Land` and `Dev`, resolving the product policy once.
+	/// Build the runner for `Land` and `Dev`, resolving the product policy
+	/// once.
 	pub fn New(Land:PathBuf, Dev:PathBuf, Port:u16) -> Self {
 		let Out = Land.join("Element/Rest/Target/Microsoft/VSCode/out");
 
@@ -243,21 +249,19 @@ impl Runner {
 			return Ok(());
 		};
 
-		let Module = Relative
-			.with_extension("js")
-			.to_string_lossy()
-			.replace('\\', "/");
+		let Module =
+			Relative.with_extension("js").to_string_lossy().replace('\\', "/");
 
 		self.Realize_File(&Module)
 	}
 
 	/// Rebuild the live payload for one Rest rewrite source.
 	fn Rewrite(&self, File:&Path) -> Result<(), String> {
-		let Rewrite = self.Land.join("Element/Rest/Configuration/Source/Rewrite");
+		let Rewrite =
+			self.Land.join("Element/Rest/Configuration/Source/Rewrite");
 
-		let Relative = File
-			.strip_prefix(&Rewrite)
-			.map_err(|Each| Each.to_string())?;
+		let Relative =
+			File.strip_prefix(&Rewrite).map_err(|Each| Each.to_string())?;
 
 		let Text = Relative.to_string_lossy().replace('\\', "/");
 
@@ -292,9 +296,13 @@ impl Runner {
 		}
 
 		let Dest = match Text.strip_prefix("Polyfill/") {
-			Some(Rest) => self.Dev.join("Polyfill").join(Rest).with_extension("js"),
+			Some(Rest) => {
+				self.Dev.join("Polyfill").join(Rest).with_extension("js")
+			},
 
-			None => self.Dev.join("Program").join(Relative).with_extension("js"),
+			None => {
+				self.Dev.join("Program").join(Relative).with_extension("js")
+			},
 		};
 
 		if let Some(Parent) = Dest.parent() {
@@ -340,8 +348,7 @@ impl Runner {
 			if Source.is_file() {
 				self.Compile(&Source)?;
 
-				let Module =
-					Entry.trim_end_matches(".ts").to_string() + ".js";
+				let Module = Entry.trim_end_matches(".ts").to_string() + ".js";
 
 				self.Realize_File(&Module)?;
 			}

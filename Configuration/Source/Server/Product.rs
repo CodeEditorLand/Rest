@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the product policy one tree (or one live module) is
-//!   transformed under - `Defines` (store fold rules for the active variant),
-//!   `Drag` (selectors extracted from the tree's CSS), `Disable` and
-//!   `DisableUIFixes` (the gates the caller read once).
+//! - `Struct`: the product policy one tree (or one live module) is transformed
+//!   under - `Defines` (store fold rules for the active variant), `Drag`
+//!   (selectors extracted from the tree's CSS), `Disable` and `DisableUIFixes`
+//!   (the gates the caller read once).
 //! - `Fn(Out:&Path, Disable:bool, DisableUIFixes:bool) -> Struct`: resolves the
 //!   store's fold rules (`Define::Rules` with `Define::Variant`) and extracts
 //!   the drag selectors (`Rewrite::Drag::Extract`).
@@ -86,9 +86,7 @@ impl Struct {
 	pub fn Realize(&self, Module:&str, Text:&str) -> Realize::Outcome {
 		Realize::Fn(
 			Module,
-
 			Text,
-
 			&Realize::Context {
 				Contracts:&[],
 
