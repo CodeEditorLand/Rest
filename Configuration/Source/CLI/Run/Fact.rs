@@ -17,8 +17,8 @@
 //! - It also derives extensions, surfaces, position and S2 reflow as side
 //!   passes; their failures are printed to stderr and do not fail the verb.
 //! - It derives `Require` rows from `Require/Binaries.json` and
-//!   `Require/Packages.json` under the Land root and writes the `Require`
-//!   table so `Require_Current` compares against fresh input.
+//!   `Require/Packages.json` under the Land root and writes the `Require` table
+//!   so `Require_Current` compares against fresh input.
 //! - It reads promoted `FactKind` rows from the store; it does not write them.
 
 use super::Record;

@@ -34,6 +34,7 @@
  */
 
 if (!(globalThis as any).__LAND_TITLEBAR_DRAG_REGION__) {
+
 	(globalThis as any).__LAND_TITLEBAR_DRAG_REGION__ = true;
 
 	try {

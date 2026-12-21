@@ -302,6 +302,7 @@ pub fn Mine(Store:&str, Outcome:&crate::Fact::Scan::Outcome) {
 /// Returns a message when the directory or a table file cannot be written.
 pub fn Tree(
 	Dir:&std::path::Path,
+
 	Outcome:&crate::Fact::Scan::Outcome,
 ) -> Result<usize, String> {
 	std::fs::create_dir_all(Dir)
@@ -311,38 +312,49 @@ pub fn Tree(
 
 	macro_rules! Table {
 		($Name:expr, $Rows:expr) => {{
-			let Text = serde_json::to_string_pretty(&$Rows).map_err(|Cause| {
-				format!("fact tree {}: {Cause}", $Name)
-			})?;
+			let Text = serde_json::to_string_pretty(&$Rows)
+				.map_err(|Cause| format!("fact tree {}: {Cause}", $Name))?;
 
-			std::fs::write(Dir.join(format!("{}.json", $Name)), Text)
-				.map_err(|Cause| {
-					format!("fact tree write {}: {Cause}", $Name)
-				})?;
+			std::fs::write(Dir.join(format!("{}.json", $Name)), Text).map_err(
+				|Cause| format!("fact tree write {}: {Cause}", $Name),
+			)?;
 
 			Count += 1;
 		}};
 	}
 
 	Table!("services", Outcome.Services);
+
 	Table!("consumers", Outcome.Consumers);
+
 	Table!("channels", Outcome.Channels);
+
 	Table!("schemas", Outcome.Schemas);
+
 	Table!("proxies", Outcome.Proxies);
+
 	Table!("conditions", Outcome.Conditions);
+
 	Table!("commands", Outcome.Commands);
+
 	Table!("keybindings", Outcome.Keybindings);
+
 	Table!("extensionpoints", Outcome.ExtensionPoints);
+
 	Table!("menus", Outcome.Menus);
+
 	Table!("statefamilies", Outcome.StateFamilies);
+
 	Table!("events", Outcome.Events);
+
 	Table!("surfaces", Outcome.Surfaces);
+
 	Table!("mined", Outcome.Mined);
 
 	let Meta = serde_json::json!({
+		"matched": Outcome.Matched,
 		"scanned": Outcome.Scanned,
 		"skipped": Outcome.Skipped,
-		"matched": Outcome.Matched,
 	});
 
 	std::fs::write(

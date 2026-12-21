@@ -13,9 +13,9 @@
 //!   (mechanism: queue of package names).
 //! - `MUST` skip what a placed package never needs at runtime: source maps
 //!   (`*.map`), type declarations (`*.d.ts`), nested `node_modules` (the
-//!   closure places every dependency flat), native build intermediates
-//!   (`obj/`, `obj.target/`), and platform prebuild directories for every
-//!   platform other than the build host (mechanism: `Exclusions`).
+//!   closure places every dependency flat), native build intermediates (`obj/`,
+//!   `obj.target/`), and platform prebuild directories for every platform other
+//!   than the build host (mechanism: `Exclusions`).
 //! - `MUST` honour an alias `(package, placed name)` for the destination name
 //!   (mechanism: `Aliases` lookup).
 //! - Refuses a package that resolves to no installed directory as a silent

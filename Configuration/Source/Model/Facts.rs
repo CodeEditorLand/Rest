@@ -23,7 +23,8 @@ pub fn Legacy() -> bool {
 }
 
 /// Read a fact table from the store when the legacy store path is enabled and
-/// the store exists, else from the generated tree (`Generated/Facts/<Name>.json`).
+/// the store exists, else from the generated tree
+/// (`Generated/Facts/<Name>.json`).
 ///
 /// # Errors
 ///
@@ -31,12 +32,13 @@ pub fn Legacy() -> bool {
 /// generated file cannot be parsed.
 pub fn Read<T>(
 	Name:&str,
+
 	Store:&std::path::Path,
+
 	From_Store:fn(&std::path::Path) -> Result<Vec<T>, String>,
 ) -> Result<Vec<T>, String>
 where
-	T: serde::de::DeserializeOwned,
-{
+	T: serde::de::DeserializeOwned, {
 	if Legacy() && Store.is_file() {
 		return From_Store(Store);
 	}
@@ -45,8 +47,10 @@ where
 		std::path::Path::new("Generated/Facts").join(format!("{Name}.json"));
 
 	match std::fs::read_to_string(&Path) {
-		Ok(Text) => serde_json::from_str(&Text)
-			.map_err(|Cause| format!("fact tree {Name}: {Cause}")),
+		Ok(Text) => {
+			serde_json::from_str(&Text)
+				.map_err(|Cause| format!("fact tree {Name}: {Cause}"))
+		},
 
 		Err(_) => Ok(Vec::new()),
 	}

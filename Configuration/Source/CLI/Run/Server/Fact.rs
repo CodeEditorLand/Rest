@@ -18,9 +18,9 @@
 //!   per-table outcome itself.
 //! - R17: the scanned fact tables are also written to the generated tree
 //!   `Generated/Facts/*.json` (no store needed); when the store file is absent
-//!   only the tree is written and the function prints
-//!   `facts	store absent ...; store fact tables not written (generated tree
-//!   written)`, creating no store.
+//!   only the tree is written and the function prints `facts	store absent ...;
+//!   store fact tables not written (generated tree written)`, creating no
+//!   store.
 
 use crate::CLI::Run::Fact::FactTable;
 

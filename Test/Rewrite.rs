@@ -35,8 +35,8 @@
 //! - `DragProgramStampsTitlebarOnce` and `DragSetOwnsBothTitlebarParts`:
 //!   `Rewrite::Programs::Drag` prepends the Tauri drag-region stamp to a
 //!   titlebar module, returns `AlreadyPresent` on a second run, and
-//!   `Rewrite::Programs::Apply` owns both titlebar-part module suffixes and
-//!   no other module.
+//!   `Rewrite::Programs::Apply` owns both titlebar-part module suffixes and no
+//!   other module.
 //! - `MUST` compare the whole rewritten URL expression, not a shape (mechanism:
 //!   exact `contains`/`starts_with` assertions).
 //!

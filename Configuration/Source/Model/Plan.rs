@@ -24,35 +24,51 @@
 
 /// Store-or-generated-tree readers (R17): the store rows when
 /// `Knowledge.redb` exists, else the generated `Generated/Facts` table.
-fn Read_Services(Store:&std::path::Path) -> Result<Vec<Store::Service::Type>, String> {
+fn Read_Services(
+	Store:&std::path::Path,
+) -> Result<Vec<Store::Service::Type>, String> {
 	crate::Model::Facts::Read("services", Store, Store::Service::Read)
 }
 
-fn Read_Schemas(Store:&std::path::Path) -> Result<Vec<Store::Schema::Type>, String> {
+fn Read_Schemas(
+	Store:&std::path::Path,
+) -> Result<Vec<Store::Schema::Type>, String> {
 	crate::Model::Facts::Read("schemas", Store, Store::Schema::Read)
 }
 
-fn Read_Commands(Store:&std::path::Path) -> Result<Vec<Store::Command::Type>, String> {
+fn Read_Commands(
+	Store:&std::path::Path,
+) -> Result<Vec<Store::Command::Type>, String> {
 	crate::Model::Facts::Read("commands", Store, Store::Command::Read)
 }
 
-fn Read_Conditions(Store:&std::path::Path) -> Result<Vec<Store::Condition::Type>, String> {
+fn Read_Conditions(
+	Store:&std::path::Path,
+) -> Result<Vec<Store::Condition::Type>, String> {
 	crate::Model::Facts::Read("conditions", Store, Store::Condition::Read)
 }
 
-fn Read_Proxies(Store:&std::path::Path) -> Result<Vec<Store::Proxy::Type>, String> {
+fn Read_Proxies(
+	Store:&std::path::Path,
+) -> Result<Vec<Store::Proxy::Type>, String> {
 	crate::Model::Facts::Read("proxies", Store, Store::Proxy::Read)
 }
 
-fn Read_Channels(Store:&std::path::Path) -> Result<Vec<Store::Channel::Type>, String> {
+fn Read_Channels(
+	Store:&std::path::Path,
+) -> Result<Vec<Store::Channel::Type>, String> {
 	crate::Model::Facts::Read("channels", Store, Store::Channel::Read)
 }
 
-fn Read_Extensions(Store:&std::path::Path) -> Result<Vec<Store::Extension::Type>, String> {
+fn Read_Extensions(
+	Store:&std::path::Path,
+) -> Result<Vec<Store::Extension::Type>, String> {
 	crate::Model::Facts::Read("extensions", Store, Store::Extension::Read)
 }
 
-fn Read_Workarounds(Store:&std::path::Path) -> Result<Vec<Store::Workaround::Type>, String> {
+fn Read_Workarounds(
+	Store:&std::path::Path,
+) -> Result<Vec<Store::Workaround::Type>, String> {
 	crate::Model::Facts::Read("workarounds", Store, Store::Workaround::Read)
 }
 

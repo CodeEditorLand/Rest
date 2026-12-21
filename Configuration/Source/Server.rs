@@ -161,10 +161,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// calls `new vsda.validator()` on every WebSocket upgrade, which throws
 	// and drops the connection. With the directory absent the server skips
 	// signing (`_vsdaMod = null`) and accepts the unsigned handshake.
-	let Packages:Vec<(String, String)> = Packages
-		.into_iter()
-		.filter(|(Name, _)| Name != "vsda")
-		.collect();
+	let Packages:Vec<(String, String)> =
+		Packages.into_iter().filter(|(Name, _)| Name != "vsda").collect();
 
 	// Place the runtime packages the compiled tree references into the
 	// `node_modules` beside `out/`: the node server resolves them from there,

@@ -68,10 +68,7 @@ fn InlinesRequireFormOfRuntimeHelpers() {
 
 	let Out = Configuration::Inline::Runtime::Fn(Code);
 
-	assert!(
-		!Out.contains("oxc-project"),
-		"no helper require remains: {Out}"
-	);
+	assert!(!Out.contains("oxc-project"), "no helper require remains: {Out}");
 
 	assert!(
 		Out.contains("function _decorateParam(paramIndex"),
