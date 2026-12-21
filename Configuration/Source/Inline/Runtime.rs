@@ -4,9 +4,11 @@
 //!
 //! - `Fn(<Code>) -> String`: replaces every import of one of the four OXC
 //!   runtime helpers (`decorate`, `decorateParam`, `decorateMetadata`,
-//!   `usingCtx`) with that helper's definition under the imported local name.
-//! - `MUST` leave an import of anything else exactly as emitted (mechanism:
-//!   `Imported` returns `None`).
+//!   `usingCtx`) with that helper's definition under the imported local name,
+//!   and rewrites the CommonJS `var <Local> = require("@oxc-project/runtime/
+//!   helpers/<Name>")` form the server emitter also produces.
+//! - `MUST` leave an import or require of anything else exactly as emitted
+//!   (mechanism: `Imported` returns `None`).
 //! - `MUST` rename the helper definition to the local name the emitter chose
 //!   (mechanism: `Canonical` prefix match in `Definition`).
 //! - `MUST` cut the trailing `export { ... }` from the compiled helper so two
@@ -63,13 +65,34 @@ pub fn Fn(Code:String) -> String {
 	Hosted::Line::Block(&Lines)
 }
 
-/// The helper and local name an import line names, when it names one.
+/// The helper and local name an import or require line names, when it names
+/// one.
 fn Imported(Line:&str) -> Option<(&'static str, String)> {
 	let Line = Line.trim();
 
-	if !Line.starts_with("import ") {
+	// The emitter produces either `import <Local> from "<module>";` or the
+	// CommonJS form `var <Local> = require("<module>");` inside ESM output.
+	let Local = if let Some(Rest) = Line.strip_prefix("import ") {
+		Rest.split_whitespace().next()?.to_string()
+	} else if let Some(Rest) = Line
+		.strip_prefix("var ")
+		.or_else(|| Line.strip_prefix("const "))
+		.or_else(|| Line.strip_prefix("let "))
+	{
+		let mut Parts = Rest.splitn(2, '=');
+
+		let Local = Parts.next()?.trim();
+
+		let Expr = Parts.next()?.trim();
+
+		if !Expr.starts_with("require(") {
+			return None;
+		}
+
+		Local.to_string()
+	} else {
 		return None;
-	}
+	};
 
 	for Name in Names {
 		let mut Quoted = Hosted::Text::Builder::New();
@@ -77,15 +100,7 @@ fn Imported(Line:&str) -> Option<(&'static str, String)> {
 		Quoted.Char('"').Text(&Emitted(Name)).Char('"');
 
 		if Line.contains(&Quoted.Finish()) {
-			// `import <Local> from "<module>";`
-
-			return Some((
-				Name,
-				Line.trim_start_matches("import ")
-					.split_whitespace()
-					.next()?
-					.to_string(),
-			));
+			return Some((Name, Local));
 		}
 	}
 
