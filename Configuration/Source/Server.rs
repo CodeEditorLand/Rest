@@ -206,7 +206,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// resolves `uri.d.ts` beside it); derived from the pinned source with
 	// `tsrs`.
 	let Declared =
-		crate::Declare::Fn(std::path::Path::new(&Out), std::path::Path::new(&Source))?;
+		crate::Declare::Fn(std::path::Path::new(&Out), std::path::Path::new(&Source))
+			.map_err(|Each| anyhow::anyhow!(Each))?;
 
 	println!("declare	{} declaration file(s) emitted", Declared);
 
