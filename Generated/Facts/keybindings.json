@@ -133,7 +133,7 @@
     "When": "EditorContextKeys.editorTextFocus",
     "Platform": "",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 848
+    "Line": 846
   },
   {
     "Command": "debug.installAdditionalDebuggers",
@@ -141,7 +141,7 @@
     "When": "undefined",
     "Platform": "",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 968
+    "Line": 966
   },
   {
     "Command": "debug.openBreakpointToSide",
@@ -149,7 +149,7 @@
     "When": "CONTEXT_BREAKPOINTS_FOCUSED",
     "Platform": "",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 1058
+    "Line": 1056
   },
   {
     "Command": "debug.openView",
@@ -157,7 +157,7 @@
     "When": "CONTEXT_DEBUGGERS_AVAILABLE.toNegated()",
     "Platform": "",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 1163
+    "Line": 1161
   },
   {
     "Command": "debug.removeWatchExpression",
@@ -165,7 +165,7 @@
     "When": "ContextKeyExpr.and(CONTEXT_WATCH_EXPRESSIONS_FOCUSED, CONTEXT_EXPRESSION_SELECTED.toNegated())",
     "Platform": "",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 909
+    "Line": 907
   },
   {
     "Command": "debug.renameWatchExpression",
@@ -173,7 +173,7 @@
     "When": "CONTEXT_WATCH_EXPRESSIONS_FOCUSED",
     "Platform": "",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 872
+    "Line": 870
   },
   {
     "Command": "debug.toggleBreakpoint",
@@ -181,7 +181,7 @@
     "When": "ContextKeyExpr.and(CONTEXT_BREAKPOINTS_FOCUSED, InputFocusedContext.toNegated())",
     "Platform": "",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 830
+    "Line": 828
   },
   {
     "Command": "deleteFile",
@@ -229,7 +229,7 @@
     "When": "EditorContextKeys.editorTextFocus",
     "Platform": "",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 1034
+    "Line": 1032
   },
   {
     "Command": "editor.gotoNextSymbolFromResult.cancel",
@@ -349,7 +349,7 @@
     "When": "ContextKeyExpr.and(WorkbenchListFocusContextKey, WorkbenchListHasSelectionOrFocus)",
     "Platform": "",
     "Module": "vs/workbench/browser/actions/listCommands.ts",
-    "Line": 805
+    "Line": 811
   },
   {
     "Command": "list.closeFind",
@@ -357,7 +357,7 @@
     "When": "ContextKeyExpr.and(RawWorkbenchListFocusContextKey, WorkbenchTreeFindOpen)",
     "Platform": "",
     "Module": "vs/workbench/browser/actions/listCommands.ts",
-    "Line": 895
+    "Line": 901
   },
   {
     "Command": "list.collapse",
@@ -365,7 +365,7 @@
     "When": "ContextKeyExpr.and(WorkbenchListFocusContextKey, ContextKeyExpr.or(WorkbenchTreeElementCanCollapse, WorkbenchTreeElementHasParent))",
     "Platform": "",
     "Module": "vs/workbench/browser/actions/listCommands.ts",
-    "Line": 348
+    "Line": 354
   },
   {
     "Command": "list.collapseAll",
@@ -373,7 +373,7 @@
     "When": "WorkbenchListFocusContextKey",
     "Platform": "",
     "Module": "vs/workbench/browser/actions/listCommands.ts",
-    "Line": 406
+    "Line": 412
   },
   {
     "Command": "list.expand",
@@ -381,7 +381,7 @@
     "When": "ContextKeyExpr.and(WorkbenchListFocusContextKey, ContextKeyExpr.or(WorkbenchTreeElementCanExpand, WorkbenchTreeElementHasChild))",
     "Platform": "",
     "Module": "vs/workbench/browser/actions/listCommands.ts",
-    "Line": 473
+    "Line": 479
   },
   {
     "Command": "list.expandSelectionDown",
@@ -389,7 +389,7 @@
     "When": "ContextKeyExpr.and(WorkbenchListFocusContextKey, WorkbenchListSupportsMultiSelectContextKey)",
     "Platform": "",
     "Module": "vs/workbench/browser/actions/listCommands.ts",
-    "Line": 288
+    "Line": 294
   },
   {
     "Command": "list.expandSelectionUp",
@@ -397,7 +397,7 @@
     "When": "ContextKeyExpr.and(WorkbenchListFocusContextKey, WorkbenchListSupportsMultiSelectContextKey)",
     "Platform": "",
     "Module": "vs/workbench/browser/actions/listCommands.ts",
-    "Line": 318
+    "Line": 324
   },
   {
     "Command": "list.find.replInputFocus",
@@ -413,7 +413,7 @@
     "When": "ContextKeyExpr.and(RawWorkbenchListFocusContextKey, WorkbenchListSupportsFind)",
     "Platform": "",
     "Module": "vs/workbench/browser/actions/listCommands.ts",
-    "Line": 873
+    "Line": 879
   },
   {
     "Command": "list.focusAnyDown",
@@ -501,7 +501,7 @@
     "When": "ContextKeyExpr.and(\n\t\tWorkbenchListFocusContextKey,\n\t\tWorkbenchListScrollAtBottomContextKey?.negate())",
     "Platform": "",
     "Module": "vs/workbench/browser/actions/listCommands.ts",
-    "Line": 931
+    "Line": 937
   },
   {
     "Command": "list.scrollUp",
@@ -509,7 +509,7 @@
     "When": "ContextKeyExpr.and(\n\t\tWorkbenchListFocusContextKey,\n\t\tWorkbenchListScrollAtTopContextKey?.negate())",
     "Platform": "",
     "Module": "vs/workbench/browser/actions/listCommands.ts",
-    "Line": 910
+    "Line": 916
   },
   {
     "Command": "list.select",
@@ -517,7 +517,7 @@
     "When": "WorkbenchListFocusContextKey",
     "Platform": "",
     "Module": "vs/workbench/browser/actions/listCommands.ts",
-    "Line": 571
+    "Line": 577
   },
   {
     "Command": "list.selectAll",
@@ -525,7 +525,7 @@
     "When": "ContextKeyExpr.and(WorkbenchListFocusContextKey, WorkbenchListSupportsMultiSelectContextKey)",
     "Platform": "",
     "Module": "vs/workbench/browser/actions/listCommands.ts",
-    "Line": 614
+    "Line": 620
   },
   {
     "Command": "list.showHover",
@@ -533,7 +533,7 @@
     "When": "WorkbenchListFocusContextKey",
     "Platform": "",
     "Module": "vs/workbench/browser/actions/listCommands.ts",
-    "Line": 711
+    "Line": 717
   },
   {
     "Command": "list.stickyScroll.collapse",
@@ -541,7 +541,7 @@
     "When": "WorkbenchTreeStickyScrollFocused",
     "Platform": "",
     "Module": "vs/workbench/browser/actions/listCommands.ts",
-    "Line": 386
+    "Line": 392
   },
   {
     "Command": "list.stickyScrollselect",
@@ -549,7 +549,7 @@
     "When": "WorkbenchTreeStickyScrollFocused",
     "Platform": "",
     "Module": "vs/workbench/browser/actions/listCommands.ts",
-    "Line": 585
+    "Line": 591
   },
   {
     "Command": "list.stickyScrolltoggleExpand",
@@ -557,7 +557,7 @@
     "When": "WorkbenchTreeStickyScrollFocused",
     "Platform": "",
     "Module": "vs/workbench/browser/actions/listCommands.ts",
-    "Line": 789
+    "Line": 795
   },
   {
     "Command": "list.toggleExpand",
@@ -565,7 +565,7 @@
     "When": "WorkbenchListFocusContextKey",
     "Platform": "",
     "Module": "vs/workbench/browser/actions/listCommands.ts",
-    "Line": 766
+    "Line": 772
   },
   {
     "Command": "list.toggleSelection",
@@ -573,7 +573,7 @@
     "When": "WorkbenchListFocusContextKey",
     "Platform": "",
     "Module": "vs/workbench/browser/actions/listCommands.ts",
-    "Line": 682
+    "Line": 688
   },
   {
     "Command": "moveActiveEditor",
@@ -597,7 +597,7 @@
     "When": "CONTEXT_IN_DEBUG_MODE",
     "Platform": "",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 789
+    "Line": 787
   },
   {
     "Command": "notification.acceptPrimaryAction",
@@ -933,7 +933,7 @@
     "When": "ContextKeyExpr.or(IsAuxiliaryWindowContext.toNegated(), LayoutModeContext)",
     "Platform": "",
     "Module": "vs/sessions/contrib/chat/browser/runScriptAction.ts",
-    "Line": 889
+    "Line": 882
   },
   {
     "Command": "workbench.action.alternativeAcceptSelectedQuickOpenItem",
@@ -1077,7 +1077,7 @@
     "When": "CONTEXT_DEBUG_STATE.isEqualTo('stopped')",
     "Platform": "",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 693
+    "Line": 691
   },
   {
     "Command": "workbench.action.debug.disconnect",
@@ -1085,7 +1085,7 @@
     "When": "ContextKeyExpr.and(CONTEXT_FOCUSED_SESSION_IS_ATTACH, CONTEXT_IN_DEBUG_MODE)",
     "Platform": "",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 651
+    "Line": 649
   },
   {
     "Command": "workbench.action.debug.nextConsole",
@@ -1093,7 +1093,7 @@
     "When": "CONTEXT_IN_DEBUG_REPL",
     "Platform": "",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 453
+    "Line": 451
   },
   {
     "Command": "workbench.action.debug.pause",
@@ -1101,7 +1101,7 @@
     "When": "CONTEXT_DEBUG_STATE.isEqualTo('running')",
     "Platform": "",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 554
+    "Line": 552
   },
   {
     "Command": "workbench.action.debug.prevConsole",
@@ -1109,7 +1109,7 @@
     "When": "CONTEXT_IN_DEBUG_REPL",
     "Platform": "",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 464
+    "Line": 462
   },
   {
     "Command": "workbench.action.debug.restart",
@@ -1117,7 +1117,7 @@
     "When": "CONTEXT_IN_DEBUG_MODE",
     "Platform": "",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 475
+    "Line": 473
   },
   {
     "Command": "workbench.action.debug.start",
@@ -1125,7 +1125,7 @@
     "When": "ContextKeyExpr.and(CONTEXT_DEBUGGERS_AVAILABLE, CONTEXT_DEBUG_STATE.isEqualTo('inactive'))",
     "Platform": "",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 773
+    "Line": 771
   },
   {
     "Command": "workbench.action.debug.stepInto",
@@ -1133,7 +1133,7 @@
     "When": "ContextKeyExpr.and(CONTEXT_DEBUG_STATE, CONTEXT_DEBUG_STATE.notEqualsTo('inactive'))",
     "Platform": "",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 523
+    "Line": 521
   },
   {
     "Command": "workbench.action.debug.stepIntoTarget",
@@ -1141,7 +1141,7 @@
     "When": "ContextKeyExpr.and(CONTEXT_STEP_INTO_TARGETS_SUPPORTED, CONTEXT_IN_DEBUG_MODE, CONTEXT_DEBUG_STATE.isEqualTo('stopped'))",
     "Platform": "",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 565
+    "Line": 563
   },
   {
     "Command": "workbench.action.debug.stepOut",
@@ -1149,7 +1149,7 @@
     "When": "ContextKeyExpr.and(CONTEXT_DEBUG_STATE.isEqualTo('stopped'), CONTEXT_THREAD_HAS_MULTIPLE_STACK_FRAMES)",
     "Platform": "",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 539
+    "Line": 537
   },
   {
     "Command": "workbench.action.debug.stepOver",
@@ -1157,7 +1157,7 @@
     "When": "CONTEXT_DEBUG_STATE.isEqualTo('stopped')",
     "Platform": "",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 505
+    "Line": 503
   },
   {
     "Command": "workbench.action.debug.stop",
@@ -1165,7 +1165,7 @@
     "When": "ContextKeyExpr.and(CONTEXT_FOCUSED_SESSION_IS_ATTACH.toNegated(), CONTEXT_IN_DEBUG_MODE)",
     "Platform": "",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 669
+    "Line": 667
   },
   {
     "Command": "workbench.action.exitZenMode",
@@ -1173,7 +1173,7 @@
     "When": "InEditorZenModeContext",
     "Platform": "",
     "Module": "vs/workbench/browser/workbench.zenMode.contribution.ts",
-    "Line": 131
+    "Line": 136
   },
   {
     "Command": "workbench.action.files.copyPathOfActiveFile",
@@ -1365,7 +1365,7 @@
     "When": "BannerFocused",
     "Platform": "",
     "Module": "vs/workbench/browser/parts/banner/bannerPart.ts",
-    "Line": 268
+    "Line": 270
   },
   {
     "Command": "workbench.banner.focusNextAction",
@@ -1373,7 +1373,7 @@
     "When": "BannerFocused",
     "Platform": "",
     "Module": "vs/workbench/browser/parts/banner/bannerPart.ts",
-    "Line": 279
+    "Line": 281
   },
   {
     "Command": "workbench.banner.focusPreviousAction",
@@ -1381,7 +1381,7 @@
     "When": "BannerFocused",
     "Platform": "",
     "Module": "vs/workbench/browser/parts/banner/bannerPart.ts",
-    "Line": 291
+    "Line": 293
   },
   {
     "Command": "workbench.statusBar.clearFocus",

@@ -94,7 +94,7 @@
     "Expression": "process.platform",
     "Module": "mainImpl.ts",
     "Line": 171,
-    "SourceSha256": "37b8e9334a841a8a8cd8095dc4b667dbba906f74d04d31421bf06a2a0ae90949",
+    "SourceSha256": "1bd950ef495409402d7b353e13cb474c2c1c4d482174879f7b9da44469846c76",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -103,7 +103,7 @@
     "Expression": "process.platform",
     "Module": "mainImpl.ts",
     "Line": 269,
-    "SourceSha256": "37b8e9334a841a8a8cd8095dc4b667dbba906f74d04d31421bf06a2a0ae90949",
+    "SourceSha256": "1bd950ef495409402d7b353e13cb474c2c1c4d482174879f7b9da44469846c76",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -112,7 +112,7 @@
     "Expression": "process.platform",
     "Module": "mainImpl.ts",
     "Line": 367,
-    "SourceSha256": "37b8e9334a841a8a8cd8095dc4b667dbba906f74d04d31421bf06a2a0ae90949",
+    "SourceSha256": "1bd950ef495409402d7b353e13cb474c2c1c4d482174879f7b9da44469846c76",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -121,7 +121,7 @@
     "Expression": "process.platform",
     "Module": "mainImpl.ts",
     "Line": 517,
-    "SourceSha256": "37b8e9334a841a8a8cd8095dc4b667dbba906f74d04d31421bf06a2a0ae90949",
+    "SourceSha256": "1bd950ef495409402d7b353e13cb474c2c1c4d482174879f7b9da44469846c76",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -130,7 +130,7 @@
     "Expression": "process.platform",
     "Module": "mainImpl.ts",
     "Line": 518,
-    "SourceSha256": "37b8e9334a841a8a8cd8095dc4b667dbba906f74d04d31421bf06a2a0ae90949",
+    "SourceSha256": "1bd950ef495409402d7b353e13cb474c2c1c4d482174879f7b9da44469846c76",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -139,7 +139,7 @@
     "Expression": "process.platform",
     "Module": "mainImpl.ts",
     "Line": 519,
-    "SourceSha256": "37b8e9334a841a8a8cd8095dc4b667dbba906f74d04d31421bf06a2a0ae90949",
+    "SourceSha256": "1bd950ef495409402d7b353e13cb474c2c1c4d482174879f7b9da44469846c76",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -148,7 +148,7 @@
     "Expression": "isWindows",
     "Module": "mainImpl.ts",
     "Line": 523,
-    "SourceSha256": "37b8e9334a841a8a8cd8095dc4b667dbba906f74d04d31421bf06a2a0ae90949",
+    "SourceSha256": "1bd950ef495409402d7b353e13cb474c2c1c4d482174879f7b9da44469846c76",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -157,7 +157,16 @@
     "Expression": "isLinux",
     "Module": "mainImpl.ts",
     "Line": 545,
-    "SourceSha256": "37b8e9334a841a8a8cd8095dc4b667dbba906f74d04d31421bf06a2a0ae90949",
+    "SourceSha256": "1bd950ef495409402d7b353e13cb474c2c1c4d482174879f7b9da44469846c76",
+    "Side": "unknown",
+    "Derivation": "oxc:condition"
+  },
+  {
+    "Kind": "process.platform",
+    "Expression": "process.platform",
+    "Module": "mainImpl.ts",
+    "Line": 587,
+    "SourceSha256": "1bd950ef495409402d7b353e13cb474c2c1c4d482174879f7b9da44469846c76",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -166,7 +175,7 @@
     "Expression": "process.platform",
     "Module": "mainImpl.ts",
     "Line": 61,
-    "SourceSha256": "37b8e9334a841a8a8cd8095dc4b667dbba906f74d04d31421bf06a2a0ae90949",
+    "SourceSha256": "1bd950ef495409402d7b353e13cb474c2c1c4d482174879f7b9da44469846c76",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -175,7 +184,7 @@
     "Expression": "process.platform",
     "Module": "mainImpl.ts",
     "Line": 70,
-    "SourceSha256": "37b8e9334a841a8a8cd8095dc4b667dbba906f74d04d31421bf06a2a0ae90949",
+    "SourceSha256": "1bd950ef495409402d7b353e13cb474c2c1c4d482174879f7b9da44469846c76",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -254,9 +263,18 @@
   {
     "Kind": "isLinux",
     "Expression": "isLinux",
+    "Module": "vs/base/browser/ui/list/listView.ts",
+    "Line": 1521,
+    "SourceSha256": "788833895cdd7ba17237bf2e45428390d3e223c29b361edb0ce0f6707cb1c4dc",
+    "Side": "browser",
+    "Derivation": "oxc:condition"
+  },
+  {
+    "Kind": "isLinux",
+    "Expression": "isLinux",
     "Module": "vs/base/browser/ui/menu/menu.ts",
     "Line": 1111,
-    "SourceSha256": "9bebf9915e2fbfc86f14b1f24245e59d0f0127806cdd23b73e5f6b75c7a9485b",
+    "SourceSha256": "57dac356f6c8fd2289298cf4c52af4433c3363156973231558f4a6cacb8a2390",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -265,7 +283,7 @@
     "Expression": "isMacintosh",
     "Module": "vs/base/browser/ui/menu/menu.ts",
     "Line": 1111,
-    "SourceSha256": "9bebf9915e2fbfc86f14b1f24245e59d0f0127806cdd23b73e5f6b75c7a9485b",
+    "SourceSha256": "57dac356f6c8fd2289298cf4c52af4433c3363156973231558f4a6cacb8a2390",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -274,7 +292,7 @@
     "Expression": "isLinux",
     "Module": "vs/base/browser/ui/menu/menu.ts",
     "Line": 236,
-    "SourceSha256": "9bebf9915e2fbfc86f14b1f24245e59d0f0127806cdd23b73e5f6b75c7a9485b",
+    "SourceSha256": "57dac356f6c8fd2289298cf4c52af4433c3363156973231558f4a6cacb8a2390",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -283,7 +301,7 @@
     "Expression": "isMacintosh",
     "Module": "vs/base/browser/ui/menu/menu.ts",
     "Line": 236,
-    "SourceSha256": "9bebf9915e2fbfc86f14b1f24245e59d0f0127806cdd23b73e5f6b75c7a9485b",
+    "SourceSha256": "57dac356f6c8fd2289298cf4c52af4433c3363156973231558f4a6cacb8a2390",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -292,7 +310,7 @@
     "Expression": "isLinux",
     "Module": "vs/base/browser/ui/menu/menu.ts",
     "Line": 288,
-    "SourceSha256": "9bebf9915e2fbfc86f14b1f24245e59d0f0127806cdd23b73e5f6b75c7a9485b",
+    "SourceSha256": "57dac356f6c8fd2289298cf4c52af4433c3363156973231558f4a6cacb8a2390",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -399,8 +417,8 @@
     "Kind": "isMacintosh",
     "Expression": "isMacintosh",
     "Module": "vs/base/browser/ui/tree/abstractTree.ts",
-    "Line": 3599,
-    "SourceSha256": "95616745008f5ce10f7fb70cf7a439d5eed0a65f6ffa1b4fddb04d0b39e4c994",
+    "Line": 3604,
+    "SourceSha256": "ce7816a3fb4126bf483e8c5c37cc83cd14fe8bd411f4233252f46df2d978c2fe",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -1008,6 +1026,15 @@
     "Derivation": "oxc:condition"
   },
   {
+    "Kind": "isLinux",
+    "Expression": "isLinux",
+    "Module": "vs/base/test/browser/keyboardEvent.test.ts",
+    "Line": 27,
+    "SourceSha256": "660093e1470ae76645bcb4f13ab3b6bda8ac49964e96d169821445ca1825838d",
+    "Side": "browser",
+    "Derivation": "oxc:condition"
+  },
+  {
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/base/test/browser/markdownRenderer.test.ts",
@@ -1080,11 +1107,20 @@
     "Derivation": "oxc:condition"
   },
   {
-    "Kind": "isWindows",
-    "Expression": "isWindows",
-    "Module": "vs/base/test/browser/ui/menu/menu.test.ts",
-    "Line": 245,
-    "SourceSha256": "8959fabcf631fb9b9adc44095dedb8a5772d513c2323ecbd92eebe37fc944910",
+    "Kind": "isLinux",
+    "Expression": "isLinux",
+    "Module": "vs/base/test/browser/ui/list/listView.test.ts",
+    "Line": 1553,
+    "SourceSha256": "9725a70d598f323a254141a2863b81c9b44f819f351339dfdf17964715cf9cc7",
+    "Side": "browser",
+    "Derivation": "oxc:condition"
+  },
+  {
+    "Kind": "isLinux",
+    "Expression": "isLinux",
+    "Module": "vs/base/test/browser/ui/list/listView.test.ts",
+    "Line": 1555,
+    "SourceSha256": "9725a70d598f323a254141a2863b81c9b44f819f351339dfdf17964715cf9cc7",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -1092,8 +1128,17 @@
     "Kind": "isWindows",
     "Expression": "isWindows",
     "Module": "vs/base/test/browser/ui/menu/menu.test.ts",
-    "Line": 246,
-    "SourceSha256": "8959fabcf631fb9b9adc44095dedb8a5772d513c2323ecbd92eebe37fc944910",
+    "Line": 248,
+    "SourceSha256": "405297de2499ec7a4db51884ee4992ed865bb1f3a9f3b947a1ca4afad7b09d6b",
+    "Side": "browser",
+    "Derivation": "oxc:condition"
+  },
+  {
+    "Kind": "isWindows",
+    "Expression": "isWindows",
+    "Module": "vs/base/test/browser/ui/menu/menu.test.ts",
+    "Line": 249,
+    "SourceSha256": "405297de2499ec7a4db51884ee4992ed865bb1f3a9f3b947a1ca4afad7b09d6b",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -1101,8 +1146,8 @@
     "Kind": "isLinux",
     "Expression": "isLinux",
     "Module": "vs/base/test/browser/ui/menu/menu.test.ts",
-    "Line": 539,
-    "SourceSha256": "8959fabcf631fb9b9adc44095dedb8a5772d513c2323ecbd92eebe37fc944910",
+    "Line": 542,
+    "SourceSha256": "405297de2499ec7a4db51884ee4992ed865bb1f3a9f3b947a1ca4afad7b09d6b",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -1110,8 +1155,8 @@
     "Kind": "isWindows",
     "Expression": "isWindows",
     "Module": "vs/base/test/browser/ui/menu/menu.test.ts",
-    "Line": 539,
-    "SourceSha256": "8959fabcf631fb9b9adc44095dedb8a5772d513c2323ecbd92eebe37fc944910",
+    "Line": 542,
+    "SourceSha256": "405297de2499ec7a4db51884ee4992ed865bb1f3a9f3b947a1ca4afad7b09d6b",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -1119,8 +1164,8 @@
     "Kind": "isLinux",
     "Expression": "isLinux",
     "Module": "vs/base/test/browser/ui/menu/menu.test.ts",
-    "Line": 586,
-    "SourceSha256": "8959fabcf631fb9b9adc44095dedb8a5772d513c2323ecbd92eebe37fc944910",
+    "Line": 589,
+    "SourceSha256": "405297de2499ec7a4db51884ee4992ed865bb1f3a9f3b947a1ca4afad7b09d6b",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -1128,8 +1173,8 @@
     "Kind": "isWindows",
     "Expression": "isWindows",
     "Module": "vs/base/test/browser/ui/menu/menu.test.ts",
-    "Line": 586,
-    "SourceSha256": "8959fabcf631fb9b9adc44095dedb8a5772d513c2323ecbd92eebe37fc944910",
+    "Line": 589,
+    "SourceSha256": "405297de2499ec7a4db51884ee4992ed865bb1f3a9f3b947a1ca4afad7b09d6b",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -2974,7 +3019,7 @@
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/node/copilot/copilotAgent.ts",
     "Line": 1609,
-    "SourceSha256": "f380e57e8c116355f89a8391af556bd8133e1eca13661c8063cf6666e64ef38f",
+    "SourceSha256": "804632a02e0c73ccc550f1941dc92d962fa5a6714d2e1ec2e1c437611dc45f3d",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -2982,8 +3027,8 @@
     "Kind": "process.platform",
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/node/copilot/copilotAgent.ts",
-    "Line": 2150,
-    "SourceSha256": "f380e57e8c116355f89a8391af556bd8133e1eca13661c8063cf6666e64ef38f",
+    "Line": 2152,
+    "SourceSha256": "804632a02e0c73ccc550f1941dc92d962fa5a6714d2e1ec2e1c437611dc45f3d",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -2991,8 +3036,8 @@
     "Kind": "process.platform",
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/node/copilot/copilotAgent.ts",
-    "Line": 2488,
-    "SourceSha256": "f380e57e8c116355f89a8391af556bd8133e1eca13661c8063cf6666e64ef38f",
+    "Line": 2490,
+    "SourceSha256": "804632a02e0c73ccc550f1941dc92d962fa5a6714d2e1ec2e1c437611dc45f3d",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -3001,7 +3046,7 @@
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/node/copilot/copilotAgent.ts",
     "Line": 453,
-    "SourceSha256": "f380e57e8c116355f89a8391af556bd8133e1eca13661c8063cf6666e64ef38f",
+    "SourceSha256": "804632a02e0c73ccc550f1941dc92d962fa5a6714d2e1ec2e1c437611dc45f3d",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -3010,7 +3055,7 @@
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/node/copilot/copilotAgent.ts",
     "Line": 491,
-    "SourceSha256": "f380e57e8c116355f89a8391af556bd8133e1eca13661c8063cf6666e64ef38f",
+    "SourceSha256": "804632a02e0c73ccc550f1941dc92d962fa5a6714d2e1ec2e1c437611dc45f3d",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -3018,8 +3063,8 @@
     "Kind": "process.platform",
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/node/copilot/copilotAgent.ts",
-    "Line": 6119,
-    "SourceSha256": "f380e57e8c116355f89a8391af556bd8133e1eca13661c8063cf6666e64ef38f",
+    "Line": 6154,
+    "SourceSha256": "804632a02e0c73ccc550f1941dc92d962fa5a6714d2e1ec2e1c437611dc45f3d",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -3027,8 +3072,8 @@
     "Kind": "process.platform",
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/node/copilot/copilotAgent.ts",
-    "Line": 6694,
-    "SourceSha256": "f380e57e8c116355f89a8391af556bd8133e1eca13661c8063cf6666e64ef38f",
+    "Line": 6729,
+    "SourceSha256": "804632a02e0c73ccc550f1941dc92d962fa5a6714d2e1ec2e1c437611dc45f3d",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -3036,8 +3081,8 @@
     "Kind": "process.platform",
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/node/copilot/copilotAgentSession.ts",
-    "Line": 2842,
-    "SourceSha256": "ac675b8f203371980e09e4758c37952a0f93cf77d458e4e733b1bf4c12645d3f",
+    "Line": 2854,
+    "SourceSha256": "aaa8f00681bc3824eca305db2bd8fbc75323623eff83aefb15a26df5005acd44",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -3162,8 +3207,8 @@
     "Kind": "process.platform",
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/node/copilot/copilotSessionLauncher.ts",
-    "Line": 1770,
-    "SourceSha256": "5e80fb9c9ddad4b7b7bc566bb6516843d803dbc202d4a3e548d84e3438e200c1",
+    "Line": 1755,
+    "SourceSha256": "34bdf9418a74fa7173dfb9d33e29317880ad30163c04a625124e533e088eb795",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4197,8 +4242,8 @@
     "Kind": "process.platform",
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/copilotAgent.test.ts",
-    "Line": 18460,
-    "SourceSha256": "2dff920b23c876bf249b8a3a2c67ec2b10945cfa45a4fcd18214d5f3aa1a8f8b",
+    "Line": 18661,
+    "SourceSha256": "6d257afe87bb0ff1b38a8a635f7cf74b2ea77a6454c017b04cd39414e0a04097",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4206,8 +4251,8 @@
     "Kind": "process.platform",
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/copilotAgent.test.ts",
-    "Line": 18559,
-    "SourceSha256": "2dff920b23c876bf249b8a3a2c67ec2b10945cfa45a4fcd18214d5f3aa1a8f8b",
+    "Line": 18760,
+    "SourceSha256": "6d257afe87bb0ff1b38a8a635f7cf74b2ea77a6454c017b04cd39414e0a04097",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4215,17 +4260,8 @@
     "Kind": "process.platform",
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/copilotAgent.test.ts",
-    "Line": 18561,
-    "SourceSha256": "2dff920b23c876bf249b8a3a2c67ec2b10945cfa45a4fcd18214d5f3aa1a8f8b",
-    "Side": "node",
-    "Derivation": "oxc:condition"
-  },
-  {
-    "Kind": "process.platform",
-    "Expression": "process.platform",
-    "Module": "vs/platform/agentHost/test/node/copilotAgent.test.ts",
-    "Line": 18607,
-    "SourceSha256": "2dff920b23c876bf249b8a3a2c67ec2b10945cfa45a4fcd18214d5f3aa1a8f8b",
+    "Line": 18762,
+    "SourceSha256": "6d257afe87bb0ff1b38a8a635f7cf74b2ea77a6454c017b04cd39414e0a04097",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4234,7 +4270,7 @@
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/copilotAgent.test.ts",
     "Line": 18808,
-    "SourceSha256": "2dff920b23c876bf249b8a3a2c67ec2b10945cfa45a4fcd18214d5f3aa1a8f8b",
+    "SourceSha256": "6d257afe87bb0ff1b38a8a635f7cf74b2ea77a6454c017b04cd39414e0a04097",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4242,8 +4278,17 @@
     "Kind": "process.platform",
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/copilotAgent.test.ts",
-    "Line": 20186,
-    "SourceSha256": "2dff920b23c876bf249b8a3a2c67ec2b10945cfa45a4fcd18214d5f3aa1a8f8b",
+    "Line": 19009,
+    "SourceSha256": "6d257afe87bb0ff1b38a8a635f7cf74b2ea77a6454c017b04cd39414e0a04097",
+    "Side": "node",
+    "Derivation": "oxc:condition"
+  },
+  {
+    "Kind": "process.platform",
+    "Expression": "process.platform",
+    "Module": "vs/platform/agentHost/test/node/copilotAgent.test.ts",
+    "Line": 20387,
+    "SourceSha256": "6d257afe87bb0ff1b38a8a635f7cf74b2ea77a6454c017b04cd39414e0a04097",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4251,8 +4296,8 @@
     "Kind": "isWindows",
     "Expression": "isWindows",
     "Module": "vs/platform/agentHost/test/node/copilotAgent.test.ts",
-    "Line": 25781,
-    "SourceSha256": "2dff920b23c876bf249b8a3a2c67ec2b10945cfa45a4fcd18214d5f3aa1a8f8b",
+    "Line": 25982,
+    "SourceSha256": "6d257afe87bb0ff1b38a8a635f7cf74b2ea77a6454c017b04cd39414e0a04097",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4261,7 +4306,7 @@
     "Expression": "isLinux",
     "Module": "vs/platform/agentHost/test/node/copilotAgent.test.ts",
     "Line": 5884,
-    "SourceSha256": "2dff920b23c876bf249b8a3a2c67ec2b10945cfa45a4fcd18214d5f3aa1a8f8b",
+    "SourceSha256": "6d257afe87bb0ff1b38a8a635f7cf74b2ea77a6454c017b04cd39414e0a04097",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4270,7 +4315,7 @@
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/copilotAgent.test.ts",
     "Line": 6248,
-    "SourceSha256": "2dff920b23c876bf249b8a3a2c67ec2b10945cfa45a4fcd18214d5f3aa1a8f8b",
+    "SourceSha256": "6d257afe87bb0ff1b38a8a635f7cf74b2ea77a6454c017b04cd39414e0a04097",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4279,7 +4324,7 @@
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/copilotAgent.test.ts",
     "Line": 6272,
-    "SourceSha256": "2dff920b23c876bf249b8a3a2c67ec2b10945cfa45a4fcd18214d5f3aa1a8f8b",
+    "SourceSha256": "6d257afe87bb0ff1b38a8a635f7cf74b2ea77a6454c017b04cd39414e0a04097",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4288,7 +4333,7 @@
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/copilotAgent.test.ts",
     "Line": 7105,
-    "SourceSha256": "2dff920b23c876bf249b8a3a2c67ec2b10945cfa45a4fcd18214d5f3aa1a8f8b",
+    "SourceSha256": "6d257afe87bb0ff1b38a8a635f7cf74b2ea77a6454c017b04cd39414e0a04097",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4297,7 +4342,7 @@
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/copilotAgent.test.ts",
     "Line": 8028,
-    "SourceSha256": "2dff920b23c876bf249b8a3a2c67ec2b10945cfa45a4fcd18214d5f3aa1a8f8b",
+    "SourceSha256": "6d257afe87bb0ff1b38a8a635f7cf74b2ea77a6454c017b04cd39414e0a04097",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4306,7 +4351,7 @@
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/copilotAgent.test.ts",
     "Line": 8187,
-    "SourceSha256": "2dff920b23c876bf249b8a3a2c67ec2b10945cfa45a4fcd18214d5f3aa1a8f8b",
+    "SourceSha256": "6d257afe87bb0ff1b38a8a635f7cf74b2ea77a6454c017b04cd39414e0a04097",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4315,7 +4360,7 @@
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/copilotAgent.test.ts",
     "Line": 8189,
-    "SourceSha256": "2dff920b23c876bf249b8a3a2c67ec2b10945cfa45a4fcd18214d5f3aa1a8f8b",
+    "SourceSha256": "6d257afe87bb0ff1b38a8a635f7cf74b2ea77a6454c017b04cd39414e0a04097",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4324,7 +4369,7 @@
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/copilotAgent.test.ts",
     "Line": 8243,
-    "SourceSha256": "2dff920b23c876bf249b8a3a2c67ec2b10945cfa45a4fcd18214d5f3aa1a8f8b",
+    "SourceSha256": "6d257afe87bb0ff1b38a8a635f7cf74b2ea77a6454c017b04cd39414e0a04097",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4333,7 +4378,7 @@
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/copilotAgent.test.ts",
     "Line": 8274,
-    "SourceSha256": "2dff920b23c876bf249b8a3a2c67ec2b10945cfa45a4fcd18214d5f3aa1a8f8b",
+    "SourceSha256": "6d257afe87bb0ff1b38a8a635f7cf74b2ea77a6454c017b04cd39414e0a04097",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4342,7 +4387,7 @@
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/copilotAgent.test.ts",
     "Line": 8275,
-    "SourceSha256": "2dff920b23c876bf249b8a3a2c67ec2b10945cfa45a4fcd18214d5f3aa1a8f8b",
+    "SourceSha256": "6d257afe87bb0ff1b38a8a635f7cf74b2ea77a6454c017b04cd39414e0a04097",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4351,7 +4396,7 @@
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/copilotAgent.test.ts",
     "Line": 8280,
-    "SourceSha256": "2dff920b23c876bf249b8a3a2c67ec2b10945cfa45a4fcd18214d5f3aa1a8f8b",
+    "SourceSha256": "6d257afe87bb0ff1b38a8a635f7cf74b2ea77a6454c017b04cd39414e0a04097",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4359,8 +4404,8 @@
     "Kind": "process.platform",
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/copilotAgentSession.test.ts",
-    "Line": 9488,
-    "SourceSha256": "0bf49476031624a1cd61cd951abd9305fbd1381749e2293d37d6f8366a9fdfc3",
+    "Line": 9514,
+    "SourceSha256": "e4828750b1006ae074029fc324f0e5d889b6f9d0e1590621a101417148ec5238",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4521,8 +4566,8 @@
     "Kind": "process.platform",
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/copilotSessionLauncher.test.ts",
-    "Line": 1624,
-    "SourceSha256": "e687198e729d91a72377d3ae69dbf3b472afa70ea2e25b24b1d28f0805ecfb5a",
+    "Line": 1628,
+    "SourceSha256": "ae9bf6e3b65b415d3f947ef6fc48049dac051f01aa0f9f6c69d0795c7686a4d1",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4530,8 +4575,8 @@
     "Kind": "isWindows",
     "Expression": "isWindows",
     "Module": "vs/platform/agentHost/test/node/copilotSessionLauncher.test.ts",
-    "Line": 5839,
-    "SourceSha256": "e687198e729d91a72377d3ae69dbf3b472afa70ea2e25b24b1d28f0805ecfb5a",
+    "Line": 5842,
+    "SourceSha256": "ae9bf6e3b65b415d3f947ef6fc48049dac051f01aa0f9f6c69d0795c7686a4d1",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4539,8 +4584,8 @@
     "Kind": "isLinux",
     "Expression": "isLinux",
     "Module": "vs/platform/agentHost/test/node/copilotSessionLauncher.test.ts",
-    "Line": 5892,
-    "SourceSha256": "e687198e729d91a72377d3ae69dbf3b472afa70ea2e25b24b1d28f0805ecfb5a",
+    "Line": 5895,
+    "SourceSha256": "ae9bf6e3b65b415d3f947ef6fc48049dac051f01aa0f9f6c69d0795c7686a4d1",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -4549,7 +4594,7 @@
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/copilotSessionLauncher.test.ts",
     "Line": 822,
-    "SourceSha256": "e687198e729d91a72377d3ae69dbf3b472afa70ea2e25b24b1d28f0805ecfb5a",
+    "SourceSha256": "ae9bf6e3b65b415d3f947ef6fc48049dac051f01aa0f9f6c69d0795c7686a4d1",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -5223,8 +5268,8 @@
     "Kind": "process.platform",
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/protocolServerHandler.test.ts",
-    "Line": 6336,
-    "SourceSha256": "69c07c8e6eb8ef4b6060f4839fcfad5d57e26e32dc1e7bb598547080d9a2062c",
+    "Line": 6534,
+    "SourceSha256": "6f068b70346b5f4482033ca6489661055ad3088b4d491fe51a4af5bf459ed93e",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -5232,8 +5277,8 @@
     "Kind": "process.platform",
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/protocolServerHandler.test.ts",
-    "Line": 9221,
-    "SourceSha256": "69c07c8e6eb8ef4b6060f4839fcfad5d57e26e32dc1e7bb598547080d9a2062c",
+    "Line": 9419,
+    "SourceSha256": "6f068b70346b5f4482033ca6489661055ad3088b4d491fe51a4af5bf459ed93e",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -5241,8 +5286,8 @@
     "Kind": "process.platform",
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/protocolServerHandler.test.ts",
-    "Line": 9227,
-    "SourceSha256": "69c07c8e6eb8ef4b6060f4839fcfad5d57e26e32dc1e7bb598547080d9a2062c",
+    "Line": 9425,
+    "SourceSha256": "6f068b70346b5f4482033ca6489661055ad3088b4d491fe51a4af5bf459ed93e",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -5250,8 +5295,8 @@
     "Kind": "process.platform",
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/protocolServerHandler.test.ts",
-    "Line": 9401,
-    "SourceSha256": "69c07c8e6eb8ef4b6060f4839fcfad5d57e26e32dc1e7bb598547080d9a2062c",
+    "Line": 9599,
+    "SourceSha256": "6f068b70346b5f4482033ca6489661055ad3088b4d491fe51a4af5bf459ed93e",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -5259,8 +5304,8 @@
     "Kind": "process.platform",
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/protocolServerHandler.test.ts",
-    "Line": 9546,
-    "SourceSha256": "69c07c8e6eb8ef4b6060f4839fcfad5d57e26e32dc1e7bb598547080d9a2062c",
+    "Line": 9744,
+    "SourceSha256": "6f068b70346b5f4482033ca6489661055ad3088b4d491fe51a4af5bf459ed93e",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -5268,8 +5313,8 @@
     "Kind": "process.platform",
     "Expression": "process.platform",
     "Module": "vs/platform/agentHost/test/node/protocolServerHandler.test.ts",
-    "Line": 9547,
-    "SourceSha256": "69c07c8e6eb8ef4b6060f4839fcfad5d57e26e32dc1e7bb598547080d9a2062c",
+    "Line": 9745,
+    "SourceSha256": "6f068b70346b5f4482033ca6489661055ad3088b4d491fe51a4af5bf459ed93e",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -5718,8 +5763,8 @@
     "Kind": "isWindows",
     "Expression": "isWindows",
     "Module": "vs/platform/agentHost/test/node/sessionServerTools.test.ts",
-    "Line": 1086,
-    "SourceSha256": "11fc4890e3e86fd7d243013e9e36b65c4fdd6ab2b5f17a62ddafd848352dcf75",
+    "Line": 1090,
+    "SourceSha256": "c6d8c631e6bb6e07d577212eb731b68c4534c55d496976b93c5f3beebb61587a",
     "Side": "node",
     "Derivation": "oxc:condition"
   },
@@ -6294,8 +6339,8 @@
     "Kind": "isWindows",
     "Expression": "isWindows",
     "Module": "vs/platform/encryption/electron-main/encryptionMainService.ts",
-    "Line": 73,
-    "SourceSha256": "a132d0008fd6f1e97796476ecd9b4a64eaecd49119ea43557d38286475adddc2",
+    "Line": 102,
+    "SourceSha256": "130c77743954f66e25630b610c70302ade39cd652608138fbffc1bf560215bd8",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -6303,8 +6348,17 @@
     "Kind": "isMacintosh",
     "Expression": "isMacintosh",
     "Module": "vs/platform/encryption/electron-main/encryptionMainService.ts",
-    "Line": 76,
-    "SourceSha256": "a132d0008fd6f1e97796476ecd9b4a64eaecd49119ea43557d38286475adddc2",
+    "Line": 106,
+    "SourceSha256": "130c77743954f66e25630b610c70302ade39cd652608138fbffc1bf560215bd8",
+    "Side": "unknown",
+    "Derivation": "oxc:condition"
+  },
+  {
+    "Kind": "isLinux",
+    "Expression": "isLinux",
+    "Module": "vs/platform/encryption/electron-main/encryptionMainService.ts",
+    "Line": 66,
+    "SourceSha256": "130c77743954f66e25630b610c70302ade39cd652608138fbffc1bf560215bd8",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -6312,8 +6366,8 @@
     "Kind": "isWindows",
     "Expression": "isWindows",
     "Module": "vs/platform/encryption/electron-main/encryptionMainService.ts",
-    "Line": 93,
-    "SourceSha256": "a132d0008fd6f1e97796476ecd9b4a64eaecd49119ea43557d38286475adddc2",
+    "Line": 82,
+    "SourceSha256": "130c77743954f66e25630b610c70302ade39cd652608138fbffc1bf560215bd8",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -6321,8 +6375,8 @@
     "Kind": "isMacintosh",
     "Expression": "isMacintosh",
     "Module": "vs/platform/encryption/electron-main/encryptionMainService.ts",
-    "Line": 97,
-    "SourceSha256": "a132d0008fd6f1e97796476ecd9b4a64eaecd49119ea43557d38286475adddc2",
+    "Line": 85,
+    "SourceSha256": "130c77743954f66e25630b610c70302ade39cd652608138fbffc1bf560215bd8",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -6457,7 +6511,7 @@
     "Expression": "isWeb",
     "Module": "vs/platform/extensionManagement/common/extensionGalleryService.ts",
     "Line": 1753,
-    "SourceSha256": "ea095c0b4c2c263b76b19c46f6fcdf76e38fe5564dc7caf2fb0f9ed4e52b065b",
+    "SourceSha256": "c81fdb36c8e65509f445d76a7e7385278b5add2d1c82b23d5488a593595db4a2",
     "Side": "both",
     "Derivation": "oxc:condition"
   },
@@ -6466,7 +6520,7 @@
     "Expression": "isWeb",
     "Module": "vs/platform/extensionManagement/common/extensionGalleryService.ts",
     "Line": 35,
-    "SourceSha256": "ea095c0b4c2c263b76b19c46f6fcdf76e38fe5564dc7caf2fb0f9ed4e52b065b",
+    "SourceSha256": "c81fdb36c8e65509f445d76a7e7385278b5add2d1c82b23d5488a593595db4a2",
     "Side": "both",
     "Derivation": "oxc:condition"
   },
@@ -6501,8 +6555,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/platform/extensionManagement/test/common/extensionGalleryService.test.ts",
-    "Line": 373,
-    "SourceSha256": "091048ce2083a684eef3bd0a0f7e696b9cf0e8fd2b7e052b786692695a08c3cc",
+    "Line": 393,
+    "SourceSha256": "81f07bd73756a99102f08130a827522e6cc18e64b404f51291a59b7b56386528",
     "Side": "both",
     "Derivation": "oxc:condition"
   },
@@ -8041,7 +8095,7 @@
     "Expression": "isWindows",
     "Module": "vs/platform/secrets/common/secrets.ts",
     "Line": 123,
-    "SourceSha256": "2af847c757b46afc0833addf999b93eb73458f559b969a07c1126c069a4e62fe",
+    "SourceSha256": "53d41975ad132298654f87b365761c62e6ab9005f56bb60269642620d4b6825a",
     "Side": "both",
     "Derivation": "oxc:condition"
   },
@@ -8428,7 +8482,7 @@
     "Expression": "isLinux",
     "Module": "vs/platform/theme/electron-main/themeMainServiceImpl.ts",
     "Line": 115,
-    "SourceSha256": "2bd6510d19445188052a6f75ad352cddc4d54d673043eecb8c0edc2eda11d7ef",
+    "SourceSha256": "e552424e2ca858911f54bb149f7e8b805cf4b5129b1b47a485c62da83217ca24",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -8437,7 +8491,7 @@
     "Expression": "isWindows",
     "Module": "vs/platform/theme/electron-main/themeMainServiceImpl.ts",
     "Line": 142,
-    "SourceSha256": "2bd6510d19445188052a6f75ad352cddc4d54d673043eecb8c0edc2eda11d7ef",
+    "SourceSha256": "e552424e2ca858911f54bb149f7e8b805cf4b5129b1b47a485c62da83217ca24",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -8446,7 +8500,7 @@
     "Expression": "isMacintosh",
     "Module": "vs/platform/theme/electron-main/themeMainServiceImpl.ts",
     "Line": 151,
-    "SourceSha256": "2bd6510d19445188052a6f75ad352cddc4d54d673043eecb8c0edc2eda11d7ef",
+    "SourceSha256": "e552424e2ca858911f54bb149f7e8b805cf4b5129b1b47a485c62da83217ca24",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -8455,7 +8509,7 @@
     "Expression": "isLinux",
     "Module": "vs/platform/theme/electron-main/themeMainServiceImpl.ts",
     "Line": 158,
-    "SourceSha256": "2bd6510d19445188052a6f75ad352cddc4d54d673043eecb8c0edc2eda11d7ef",
+    "SourceSha256": "e552424e2ca858911f54bb149f7e8b805cf4b5129b1b47a485c62da83217ca24",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -8464,7 +8518,7 @@
     "Expression": "isLinux",
     "Module": "vs/platform/theme/electron-main/themeMainServiceImpl.ts",
     "Line": 85,
-    "SourceSha256": "2bd6510d19445188052a6f75ad352cddc4d54d673043eecb8c0edc2eda11d7ef",
+    "SourceSha256": "e552424e2ca858911f54bb149f7e8b805cf4b5129b1b47a485c62da83217ca24",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -9993,8 +10047,8 @@
     "Kind": "isLinux",
     "Expression": "isLinux",
     "Module": "vs/sessions/browser/workbench.ts",
-    "Line": 1103,
-    "SourceSha256": "a006a385c866519a309ab621000e4e8e361f1baab621c55ae5a6da7417523c02",
+    "Line": 1143,
+    "SourceSha256": "084310596c9aa36295ee2b1c0c0019ae9b23fb4a8700ddfff52b3cab07a0f047",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10002,8 +10056,8 @@
     "Kind": "isWindows",
     "Expression": "isWindows",
     "Module": "vs/sessions/browser/workbench.ts",
-    "Line": 1103,
-    "SourceSha256": "a006a385c866519a309ab621000e4e8e361f1baab621c55ae5a6da7417523c02",
+    "Line": 1143,
+    "SourceSha256": "084310596c9aa36295ee2b1c0c0019ae9b23fb4a8700ddfff52b3cab07a0f047",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10011,8 +10065,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/sessions/browser/workbench.ts",
-    "Line": 1111,
-    "SourceSha256": "a006a385c866519a309ab621000e4e8e361f1baab621c55ae5a6da7417523c02",
+    "Line": 1151,
+    "SourceSha256": "084310596c9aa36295ee2b1c0c0019ae9b23fb4a8700ddfff52b3cab07a0f047",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10020,8 +10074,8 @@
     "Kind": "isNative",
     "Expression": "isNative",
     "Module": "vs/sessions/browser/workbench.ts",
-    "Line": 864,
-    "SourceSha256": "a006a385c866519a309ab621000e4e8e361f1baab621c55ae5a6da7417523c02",
+    "Line": 903,
+    "SourceSha256": "084310596c9aa36295ee2b1c0c0019ae9b23fb4a8700ddfff52b3cab07a0f047",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10029,8 +10083,8 @@
     "Kind": "isMacintosh",
     "Expression": "isMacintosh",
     "Module": "vs/sessions/browser/workbench.ts",
-    "Line": 901,
-    "SourceSha256": "a006a385c866519a309ab621000e4e8e361f1baab621c55ae5a6da7417523c02",
+    "Line": 940,
+    "SourceSha256": "084310596c9aa36295ee2b1c0c0019ae9b23fb4a8700ddfff52b3cab07a0f047",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10093,7 +10147,7 @@
     "Expression": "isWeb",
     "Module": "vs/sessions/contrib/chat/browser/sessionsChatAccessibilityHelp.ts",
     "Line": 102,
-    "SourceSha256": "2cefdd77eda062f27d0bee2a0de267cca2dbdbdc8bfcf0ec812734261d1b2bc4",
+    "SourceSha256": "adba1e7c09f03092fbf3439cc404daa024f49a346195c70f7cc1b7a1dba5390c",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10102,7 +10156,7 @@
     "Expression": "isWeb",
     "Module": "vs/sessions/contrib/chat/browser/sessionsChatAccessibilityHelp.ts",
     "Line": 114,
-    "SourceSha256": "2cefdd77eda062f27d0bee2a0de267cca2dbdbdc8bfcf0ec812734261d1b2bc4",
+    "SourceSha256": "adba1e7c09f03092fbf3439cc404daa024f49a346195c70f7cc1b7a1dba5390c",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10111,7 +10165,7 @@
     "Expression": "isWeb",
     "Module": "vs/sessions/contrib/chat/browser/sessionsChatAccessibilityHelp.ts",
     "Line": 146,
-    "SourceSha256": "2cefdd77eda062f27d0bee2a0de267cca2dbdbdc8bfcf0ec812734261d1b2bc4",
+    "SourceSha256": "adba1e7c09f03092fbf3439cc404daa024f49a346195c70f7cc1b7a1dba5390c",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10120,7 +10174,7 @@
     "Expression": "isMacintosh",
     "Module": "vs/sessions/contrib/chat/browser/sessionsChatAccessibilityHelp.ts",
     "Line": 164,
-    "SourceSha256": "2cefdd77eda062f27d0bee2a0de267cca2dbdbdc8bfcf0ec812734261d1b2bc4",
+    "SourceSha256": "adba1e7c09f03092fbf3439cc404daa024f49a346195c70f7cc1b7a1dba5390c",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10129,7 +10183,7 @@
     "Expression": "isWeb",
     "Module": "vs/sessions/contrib/chat/browser/sessionsChatAccessibilityHelp.ts",
     "Line": 164,
-    "SourceSha256": "2cefdd77eda062f27d0bee2a0de267cca2dbdbdc8bfcf0ec812734261d1b2bc4",
+    "SourceSha256": "adba1e7c09f03092fbf3439cc404daa024f49a346195c70f7cc1b7a1dba5390c",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10137,8 +10191,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/sessions/contrib/chat/browser/sessionsChatAccessibilityHelp.ts",
-    "Line": 270,
-    "SourceSha256": "2cefdd77eda062f27d0bee2a0de267cca2dbdbdc8bfcf0ec812734261d1b2bc4",
+    "Line": 269,
+    "SourceSha256": "adba1e7c09f03092fbf3439cc404daa024f49a346195c70f7cc1b7a1dba5390c",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10146,8 +10200,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/sessions/contrib/chat/browser/sessionsChatAccessibilityHelp.ts",
-    "Line": 274,
-    "SourceSha256": "2cefdd77eda062f27d0bee2a0de267cca2dbdbdc8bfcf0ec812734261d1b2bc4",
+    "Line": 273,
+    "SourceSha256": "adba1e7c09f03092fbf3439cc404daa024f49a346195c70f7cc1b7a1dba5390c",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10155,8 +10209,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/sessions/contrib/chat/browser/sessionsChatAccessibilityHelp.ts",
-    "Line": 281,
-    "SourceSha256": "2cefdd77eda062f27d0bee2a0de267cca2dbdbdc8bfcf0ec812734261d1b2bc4",
+    "Line": 280,
+    "SourceSha256": "adba1e7c09f03092fbf3439cc404daa024f49a346195c70f7cc1b7a1dba5390c",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10381,7 +10435,7 @@
     "Expression": "isWeb",
     "Module": "vs/sessions/contrib/chat/test/browser/sessionsChatAccessibilityHelp.test.ts",
     "Line": 293,
-    "SourceSha256": "9d3f4ab6506ca9f4cf72d6ee06eeba11a24da982af08414b043d66b0d39171a8",
+    "SourceSha256": "378a12e3ba913344d8d1780c4688d1a2f246c4b059db5626e98fafb2eedfc8d6",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10390,7 +10444,7 @@
     "Expression": "isWeb",
     "Module": "vs/sessions/contrib/chat/test/browser/sessionsChatAccessibilityHelp.test.ts",
     "Line": 294,
-    "SourceSha256": "9d3f4ab6506ca9f4cf72d6ee06eeba11a24da982af08414b043d66b0d39171a8",
+    "SourceSha256": "378a12e3ba913344d8d1780c4688d1a2f246c4b059db5626e98fafb2eedfc8d6",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10399,7 +10453,7 @@
     "Expression": "isWeb",
     "Module": "vs/sessions/contrib/chat/test/browser/sessionsChatAccessibilityHelp.test.ts",
     "Line": 500,
-    "SourceSha256": "9d3f4ab6506ca9f4cf72d6ee06eeba11a24da982af08414b043d66b0d39171a8",
+    "SourceSha256": "378a12e3ba913344d8d1780c4688d1a2f246c4b059db5626e98fafb2eedfc8d6",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10408,7 +10462,7 @@
     "Expression": "isWeb",
     "Module": "vs/sessions/contrib/chat/test/browser/sessionsChatAccessibilityHelp.test.ts",
     "Line": 501,
-    "SourceSha256": "9d3f4ab6506ca9f4cf72d6ee06eeba11a24da982af08414b043d66b0d39171a8",
+    "SourceSha256": "378a12e3ba913344d8d1780c4688d1a2f246c4b059db5626e98fafb2eedfc8d6",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10417,7 +10471,7 @@
     "Expression": "isWeb",
     "Module": "vs/sessions/contrib/chat/test/browser/sessionsChatAccessibilityHelp.test.ts",
     "Line": 502,
-    "SourceSha256": "9d3f4ab6506ca9f4cf72d6ee06eeba11a24da982af08414b043d66b0d39171a8",
+    "SourceSha256": "378a12e3ba913344d8d1780c4688d1a2f246c4b059db5626e98fafb2eedfc8d6",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10426,7 +10480,7 @@
     "Expression": "isWeb",
     "Module": "vs/sessions/contrib/chat/test/browser/sessionsChatAccessibilityHelp.test.ts",
     "Line": 503,
-    "SourceSha256": "9d3f4ab6506ca9f4cf72d6ee06eeba11a24da982af08414b043d66b0d39171a8",
+    "SourceSha256": "378a12e3ba913344d8d1780c4688d1a2f246c4b059db5626e98fafb2eedfc8d6",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10723,7 +10777,7 @@
     "Expression": "isWeb",
     "Module": "vs/sessions/contrib/sessions/browser/sessionsActions.ts",
     "Line": 887,
-    "SourceSha256": "bf2f5d65f8ab44c5e8f6d57735fe506b847d07f17af017133d3facc4b18e4e62",
+    "SourceSha256": "4aa0781064f1d57b67c2cc27b28faae006ec4ed3536a4355e1488ce6e188ff79",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10767,8 +10821,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/sessions/contrib/sessions/test/browser/customizationsToolbar.test.ts",
-    "Line": 302,
-    "SourceSha256": "83d7dca43d74e47d22aeefcc909899f29ec38e0f98f0c8a31977b2b6577586c2",
+    "Line": 269,
+    "SourceSha256": "815c6af9daa24f43779296cdc1df0083570a046eee5577b956715220b342242c",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10776,8 +10830,8 @@
     "Kind": "isMacintosh",
     "Expression": "isMacintosh",
     "Module": "vs/sessions/contrib/sessions/test/browser/sessionsList.test.ts",
-    "Line": 10227,
-    "SourceSha256": "0bea09e5c5451030b908fa77b7f7bcb98a00296ac40348b8ac1a4c3aa8800de0",
+    "Line": 10261,
+    "SourceSha256": "9aef9ad85a6a83af1dad6d2bc3ba3d022ac919d92ec80e9027c88a82da040bb3",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -10785,8 +10839,8 @@
     "Kind": "isWindows",
     "Expression": "isWindows",
     "Module": "vs/sessions/contrib/sessions/test/browser/sessionsList.test.ts",
-    "Line": 13101,
-    "SourceSha256": "0bea09e5c5451030b908fa77b7f7bcb98a00296ac40348b8ac1a4c3aa8800de0",
+    "Line": 13195,
+    "SourceSha256": "9aef9ad85a6a83af1dad6d2bc3ba3d022ac919d92ec80e9027c88a82da040bb3",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -11137,7 +11191,7 @@
     "Expression": "isWindows",
     "Module": "vs/workbench/api/test/browser/extHostTypes.test.ts",
     "Line": 40,
-    "SourceSha256": "ee5ac7fa8d84d8a7c42cbbc0d3c473f50acf0d76af0553e84d5e40a073fcd965",
+    "SourceSha256": "b92aa12a58313c4b19980b172b8bc6eb2d468f3efbe9789bf5009dd291621538",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -11146,7 +11200,7 @@
     "Expression": "isWindows",
     "Module": "vs/workbench/api/test/browser/extHostTypes.test.ts",
     "Line": 41,
-    "SourceSha256": "ee5ac7fa8d84d8a7c42cbbc0d3c473f50acf0d76af0553e84d5e40a073fcd965",
+    "SourceSha256": "b92aa12a58313c4b19980b172b8bc6eb2d468f3efbe9789bf5009dd291621538",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -11155,7 +11209,7 @@
     "Expression": "isWindows",
     "Module": "vs/workbench/api/test/browser/extHostTypes.test.ts",
     "Line": 49,
-    "SourceSha256": "ee5ac7fa8d84d8a7c42cbbc0d3c473f50acf0d76af0553e84d5e40a073fcd965",
+    "SourceSha256": "b92aa12a58313c4b19980b172b8bc6eb2d468f3efbe9789bf5009dd291621538",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -11164,7 +11218,7 @@
     "Expression": "isWindows",
     "Module": "vs/workbench/api/test/browser/extHostTypes.test.ts",
     "Line": 50,
-    "SourceSha256": "ee5ac7fa8d84d8a7c42cbbc0d3c473f50acf0d76af0553e84d5e40a073fcd965",
+    "SourceSha256": "b92aa12a58313c4b19980b172b8bc6eb2d468f3efbe9789bf5009dd291621538",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -11172,8 +11226,8 @@
     "Kind": "isLinux",
     "Expression": "isLinux",
     "Module": "vs/workbench/api/test/browser/extHostWorkspace.test.ts",
-    "Line": 40,
-    "SourceSha256": "41db4879c68ae72d4bd0f518fee9085207d65271965b8d6c64b56853c3b18d4d",
+    "Line": 42,
+    "SourceSha256": "e6dd17c722a5f2c270c0d37643cc6837dff5606ab3ba24a7eee9f5e7bef46d50",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -11181,8 +11235,8 @@
     "Kind": "isWindows",
     "Expression": "isWindows",
     "Module": "vs/workbench/api/test/browser/extHostWorkspace.test.ts",
-    "Line": 715,
-    "SourceSha256": "41db4879c68ae72d4bd0f518fee9085207d65271965b8d6c64b56853c3b18d4d",
+    "Line": 717,
+    "SourceSha256": "e6dd17c722a5f2c270c0d37643cc6837dff5606ab3ba24a7eee9f5e7bef46d50",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -11488,7 +11542,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/browser/layout.ts",
     "Line": 1548,
-    "SourceSha256": "1e05b7c2bab56d8f6a97904c9b816725519e0742d488070ad23e68d5017fe65f",
+    "SourceSha256": "101dae49b21917715c3ded5ae64a0c1ad2602fe8b1e1c731880f3cc28f62476e",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -11496,8 +11550,8 @@
     "Kind": "isMacintosh",
     "Expression": "isMacintosh",
     "Module": "vs/workbench/browser/layout.ts",
-    "Line": 3395,
-    "SourceSha256": "1e05b7c2bab56d8f6a97904c9b816725519e0742d488070ad23e68d5017fe65f",
+    "Line": 3409,
+    "SourceSha256": "101dae49b21917715c3ded5ae64a0c1ad2602fe8b1e1c731880f3cc28f62476e",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -11505,8 +11559,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/workbench/browser/layout.ts",
-    "Line": 4137,
-    "SourceSha256": "1e05b7c2bab56d8f6a97904c9b816725519e0742d488070ad23e68d5017fe65f",
+    "Line": 4152,
+    "SourceSha256": "101dae49b21917715c3ded5ae64a0c1ad2602fe8b1e1c731880f3cc28f62476e",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -11515,7 +11569,7 @@
     "Expression": "isLinux",
     "Module": "vs/workbench/browser/layout.ts",
     "Line": 581,
-    "SourceSha256": "1e05b7c2bab56d8f6a97904c9b816725519e0742d488070ad23e68d5017fe65f",
+    "SourceSha256": "101dae49b21917715c3ded5ae64a0c1ad2602fe8b1e1c731880f3cc28f62476e",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -11524,7 +11578,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/browser/layout.ts",
     "Line": 581,
-    "SourceSha256": "1e05b7c2bab56d8f6a97904c9b816725519e0742d488070ad23e68d5017fe65f",
+    "SourceSha256": "101dae49b21917715c3ded5ae64a0c1ad2602fe8b1e1c731880f3cc28f62476e",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -11533,7 +11587,7 @@
     "Expression": "isWindows",
     "Module": "vs/workbench/browser/layout.ts",
     "Line": 581,
-    "SourceSha256": "1e05b7c2bab56d8f6a97904c9b816725519e0742d488070ad23e68d5017fe65f",
+    "SourceSha256": "101dae49b21917715c3ded5ae64a0c1ad2602fe8b1e1c731880f3cc28f62476e",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -11542,7 +11596,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/browser/layout.ts",
     "Line": 594,
-    "SourceSha256": "1e05b7c2bab56d8f6a97904c9b816725519e0742d488070ad23e68d5017fe65f",
+    "SourceSha256": "101dae49b21917715c3ded5ae64a0c1ad2602fe8b1e1c731880f3cc28f62476e",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -11551,7 +11605,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/browser/layout.ts",
     "Line": 619,
-    "SourceSha256": "1e05b7c2bab56d8f6a97904c9b816725519e0742d488070ad23e68d5017fe65f",
+    "SourceSha256": "101dae49b21917715c3ded5ae64a0c1ad2602fe8b1e1c731880f3cc28f62476e",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -11560,7 +11614,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/browser/layout.ts",
     "Line": 800,
-    "SourceSha256": "1e05b7c2bab56d8f6a97904c9b816725519e0742d488070ad23e68d5017fe65f",
+    "SourceSha256": "101dae49b21917715c3ded5ae64a0c1ad2602fe8b1e1c731880f3cc28f62476e",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -11569,7 +11623,7 @@
     "Expression": "isWindows",
     "Module": "vs/workbench/browser/layout.ts",
     "Line": 801,
-    "SourceSha256": "1e05b7c2bab56d8f6a97904c9b816725519e0742d488070ad23e68d5017fe65f",
+    "SourceSha256": "101dae49b21917715c3ded5ae64a0c1ad2602fe8b1e1c731880f3cc28f62476e",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -11578,7 +11632,7 @@
     "Expression": "isLinux",
     "Module": "vs/workbench/browser/layout.ts",
     "Line": 803,
-    "SourceSha256": "1e05b7c2bab56d8f6a97904c9b816725519e0742d488070ad23e68d5017fe65f",
+    "SourceSha256": "101dae49b21917715c3ded5ae64a0c1ad2602fe8b1e1c731880f3cc28f62476e",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -11587,7 +11641,7 @@
     "Expression": "isWindows",
     "Module": "vs/workbench/browser/layout.ts",
     "Line": 803,
-    "SourceSha256": "1e05b7c2bab56d8f6a97904c9b816725519e0742d488070ad23e68d5017fe65f",
+    "SourceSha256": "101dae49b21917715c3ded5ae64a0c1ad2602fe8b1e1c731880f3cc28f62476e",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -11596,7 +11650,7 @@
     "Expression": "isNative",
     "Module": "vs/workbench/browser/parts/editor/auxiliaryEditorPart.ts",
     "Line": 234,
-    "SourceSha256": "bd1618658c02ebf55c1f6a10f95da3ea2636307dfd0830e40b01d4cb42fadef6",
+    "SourceSha256": "33e7e3bb00bfe8c89bce2586b35c53b6f8fd40c16c31e9f615ed5c40706da719",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -11820,8 +11874,8 @@
     "Kind": "isNative",
     "Expression": "isNative",
     "Module": "vs/workbench/browser/parts/paneCompositeBar.ts",
-    "Line": 534,
-    "SourceSha256": "dc83592522fed5b5e3eab9a3ae0bb867e0c857a6f2fdcb9b6b8f7580ba640c51",
+    "Line": 542,
+    "SourceSha256": "f0c2779d70517e6f3f2ce606bec857c670e2ad7e07f5be3b9003e7143612d2f9",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -12658,7 +12712,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostChatInputPicker.ts",
     "Line": 1060,
-    "SourceSha256": "45163811c048b880383ab713000879f1eba1ed64b144b9e50221d3b89a57bb9f",
+    "SourceSha256": "8ab98661222cb123c16b6b69e33ce8b8f7c7f6f6a0cbae9aa26035987d61aaac",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -12667,7 +12721,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostChatInputPicker.ts",
     "Line": 1263,
-    "SourceSha256": "45163811c048b880383ab713000879f1eba1ed64b144b9e50221d3b89a57bb9f",
+    "SourceSha256": "8ab98661222cb123c16b6b69e33ce8b8f7c7f6f6a0cbae9aa26035987d61aaac",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -12964,7 +13018,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/chat/browser/widget/input/chatInputPart.ts",
     "Line": 1305,
-    "SourceSha256": "5f00469f733f6aa9580c0434c4f1fa63d490a95e0ea43e1cebd87a3e9464402c",
+    "SourceSha256": "5c000aa303c90d9a2b28ab2676c3ae5cd49a442a8182220e48605986db3c2d7c",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -12973,7 +13027,7 @@
     "Expression": "isMacintosh",
     "Module": "vs/workbench/contrib/chat/browser/widget/input/chatInputPart.ts",
     "Line": 3105,
-    "SourceSha256": "5f00469f733f6aa9580c0434c4f1fa63d490a95e0ea43e1cebd87a3e9464402c",
+    "SourceSha256": "5c000aa303c90d9a2b28ab2676c3ae5cd49a442a8182220e48605986db3c2d7c",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -13090,7 +13144,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/chat/test/browser/agentSessions/agentHostChatInputPicker.test.ts",
     "Line": 1005,
-    "SourceSha256": "77600d7ffcf1873e0885abcede474b90dd4b6afb5926c84f6379028722c670a9",
+    "SourceSha256": "1b6680b7213b7e59e06b6dbaff471540114c30894a5e2c4fdc7dbe9db55f052a",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -13099,7 +13153,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/chat/test/browser/agentSessions/agentHostChatInputPicker.test.ts",
     "Line": 1007,
-    "SourceSha256": "77600d7ffcf1873e0885abcede474b90dd4b6afb5926c84f6379028722c670a9",
+    "SourceSha256": "1b6680b7213b7e59e06b6dbaff471540114c30894a5e2c4fdc7dbe9db55f052a",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -13108,7 +13162,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/chat/test/browser/agentSessions/agentHostChatInputPicker.test.ts",
     "Line": 1515,
-    "SourceSha256": "77600d7ffcf1873e0885abcede474b90dd4b6afb5926c84f6379028722c670a9",
+    "SourceSha256": "1b6680b7213b7e59e06b6dbaff471540114c30894a5e2c4fdc7dbe9db55f052a",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -13620,8 +13674,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/chat/test/browser/widget/chatListRenderer.test.ts",
-    "Line": 6473,
-    "SourceSha256": "e1d32b647f761ba495d3c4821165a8d0ba1c84a53b400a0f5658411f56c3950d",
+    "Line": 6584,
+    "SourceSha256": "08a156a974abca10bb12242bc3a1f2fb852100b9b3b0fec2a85341715f3d825b",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -13629,8 +13683,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/chat/test/browser/widget/chatListRenderer.test.ts",
-    "Line": 6654,
-    "SourceSha256": "e1d32b647f761ba495d3c4821165a8d0ba1c84a53b400a0f5658411f56c3950d",
+    "Line": 6765,
+    "SourceSha256": "08a156a974abca10bb12242bc3a1f2fb852100b9b3b0fec2a85341715f3d825b",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -13648,7 +13702,7 @@
     "Expression": "isMacintosh",
     "Module": "vs/workbench/contrib/chat/test/browser/widget/chatPetWidget.test.ts",
     "Line": 293,
-    "SourceSha256": "f20d09752c81ba0c931decf3a97715b677c9353290168486a398014d63108f53",
+    "SourceSha256": "9558cd03ad328d40db403148a117ecb7257b6d584cd62defc29087a0e41d5bd5",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -13657,7 +13711,7 @@
     "Expression": "isMacintosh",
     "Module": "vs/workbench/contrib/chat/test/browser/widget/chatPetWidget.test.ts",
     "Line": 294,
-    "SourceSha256": "f20d09752c81ba0c931decf3a97715b677c9353290168486a398014d63108f53",
+    "SourceSha256": "9558cd03ad328d40db403148a117ecb7257b6d584cd62defc29087a0e41d5bd5",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -13980,8 +14034,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 521,
-    "SourceSha256": "65c52ab660c60bacbca8845323401ed1ac63d4b4e14cf6ec87b6da6c0994cb09",
+    "Line": 519,
+    "SourceSha256": "f3ced630964717ba363d2b2bace1bf5cc400d8037551f03598fe0e3bdbef161b",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -13989,8 +14043,8 @@
     "Kind": "isWindows",
     "Expression": "isWindows",
     "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Line": 521,
-    "SourceSha256": "65c52ab660c60bacbca8845323401ed1ac63d4b4e14cf6ec87b6da6c0994cb09",
+    "Line": 519,
+    "SourceSha256": "f3ced630964717ba363d2b2bace1bf5cc400d8037551f03598fe0e3bdbef161b",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -14016,8 +14070,8 @@
     "Kind": "isWindows",
     "Expression": "isWindows",
     "Module": "vs/workbench/contrib/debug/test/browser/baseDebugView.test.ts",
-    "Line": 161,
-    "SourceSha256": "94b02e2fdd6513ca38a59391c5b2c594ee1c598effaff9773bf3926dd5ba9fea",
+    "Line": 187,
+    "SourceSha256": "103a9ab8c801fb178005b0b9d310828e6ece10ac767d8a9fe8e84263eb8da191",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -14025,8 +14079,8 @@
     "Kind": "isWindows",
     "Expression": "isWindows",
     "Module": "vs/workbench/contrib/debug/test/browser/baseDebugView.test.ts",
-    "Line": 59,
-    "SourceSha256": "94b02e2fdd6513ca38a59391c5b2c594ee1c598effaff9773bf3926dd5ba9fea",
+    "Line": 61,
+    "SourceSha256": "103a9ab8c801fb178005b0b9d310828e6ece10ac767d8a9fe8e84263eb8da191",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -14548,7 +14602,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/extensions/browser/extensionsActions.ts",
     "Line": 122,
-    "SourceSha256": "ef3d3ba91b518adc5568eb48529f1594bf7086038c5008d2a8293100cba97b9e",
+    "SourceSha256": "fcbd839c636f752f4a6b6329f0115121ec92990e92551a48c3407d5fafa7987e",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -14557,7 +14611,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/extensions/browser/extensionsActions.ts",
     "Line": 131,
-    "SourceSha256": "ef3d3ba91b518adc5568eb48529f1594bf7086038c5008d2a8293100cba97b9e",
+    "SourceSha256": "fcbd839c636f752f4a6b6329f0115121ec92990e92551a48c3407d5fafa7987e",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -14565,8 +14619,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/extensions/browser/extensionsActions.ts",
-    "Line": 3088,
-    "SourceSha256": "ef3d3ba91b518adc5568eb48529f1594bf7086038c5008d2a8293100cba97b9e",
+    "Line": 3092,
+    "SourceSha256": "fcbd839c636f752f4a6b6329f0115121ec92990e92551a48c3407d5fafa7987e",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -14575,7 +14629,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/extensions/browser/extensionsWorkbenchService.ts",
     "Line": 1317,
-    "SourceSha256": "bb6e40091ff3312c245419d5e2b3f740389c0fa64a957815e797b9c77377ce29",
+    "SourceSha256": "aeff67996d728d2fa1e322542b33c5664db16a768f1fe7528eab20e9932bce0b",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -14584,7 +14638,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/extensions/browser/extensionsWorkbenchService.ts",
     "Line": 1328,
-    "SourceSha256": "bb6e40091ff3312c245419d5e2b3f740389c0fa64a957815e797b9c77377ce29",
+    "SourceSha256": "aeff67996d728d2fa1e322542b33c5664db16a768f1fe7528eab20e9932bce0b",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -14592,8 +14646,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/extensions/browser/extensionsWorkbenchService.ts",
-    "Line": 3002,
-    "SourceSha256": "bb6e40091ff3312c245419d5e2b3f740389c0fa64a957815e797b9c77377ce29",
+    "Line": 3018,
+    "SourceSha256": "aeff67996d728d2fa1e322542b33c5664db16a768f1fe7528eab20e9932bce0b",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -14646,8 +14700,8 @@
     "Kind": "isWindows",
     "Expression": "isWindows",
     "Module": "vs/workbench/contrib/files/browser/fileActions.ts",
-    "Line": 173,
-    "SourceSha256": "d5395d375bac17f84c0d7fa8c7dcbf5dc1f53fecdb49a0619b7c7715ea86c8a8",
+    "Line": 174,
+    "SourceSha256": "bd772b815933766dc2ed32dc3b0787d35bf394fd15f57e63c542c62f734437fa",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -14655,8 +14709,8 @@
     "Kind": "isWindows",
     "Expression": "isWindows",
     "Module": "vs/workbench/contrib/files/browser/fileActions.ts",
-    "Line": 227,
-    "SourceSha256": "d5395d375bac17f84c0d7fa8c7dcbf5dc1f53fecdb49a0619b7c7715ea86c8a8",
+    "Line": 228,
+    "SourceSha256": "bd772b815933766dc2ed32dc3b0787d35bf394fd15f57e63c542c62f734437fa",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -14664,8 +14718,8 @@
     "Kind": "isWindows",
     "Expression": "isWindows",
     "Module": "vs/workbench/contrib/files/browser/fileActions.ts",
-    "Line": 90,
-    "SourceSha256": "d5395d375bac17f84c0d7fa8c7dcbf5dc1f53fecdb49a0619b7c7715ea86c8a8",
+    "Line": 91,
+    "SourceSha256": "bd772b815933766dc2ed32dc3b0787d35bf394fd15f57e63c542c62f734437fa",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -14719,7 +14773,7 @@
     "Expression": "isNative",
     "Module": "vs/workbench/contrib/files/browser/files.contribution.ts",
     "Line": 139,
-    "SourceSha256": "4e1b9e21cc1c72ec70251f157efc7d7601b04ec8f71cdd86bcbf0d0e87d346fb",
+    "SourceSha256": "fb88a4f930e470cc78841a9683991cfb442cf72ed742809a74f1316cc7e7ba43",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -14728,7 +14782,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/files/browser/files.contribution.ts",
     "Line": 174,
-    "SourceSha256": "4e1b9e21cc1c72ec70251f157efc7d7601b04ec8f71cdd86bcbf0d0e87d346fb",
+    "SourceSha256": "fb88a4f930e470cc78841a9683991cfb442cf72ed742809a74f1316cc7e7ba43",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -14737,7 +14791,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/files/browser/files.contribution.ts",
     "Line": 292,
-    "SourceSha256": "4e1b9e21cc1c72ec70251f157efc7d7601b04ec8f71cdd86bcbf0d0e87d346fb",
+    "SourceSha256": "fb88a4f930e470cc78841a9683991cfb442cf72ed742809a74f1316cc7e7ba43",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -14746,7 +14800,7 @@
     "Expression": "isWindows",
     "Module": "vs/workbench/contrib/files/browser/files.contribution.ts",
     "Line": 54,
-    "SourceSha256": "4e1b9e21cc1c72ec70251f157efc7d7601b04ec8f71cdd86bcbf0d0e87d346fb",
+    "SourceSha256": "fb88a4f930e470cc78841a9683991cfb442cf72ed742809a74f1316cc7e7ba43",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -14755,7 +14809,7 @@
     "Expression": "isWindows",
     "Module": "vs/workbench/contrib/files/browser/files.contribution.ts",
     "Line": 55,
-    "SourceSha256": "4e1b9e21cc1c72ec70251f157efc7d7601b04ec8f71cdd86bcbf0d0e87d346fb",
+    "SourceSha256": "fb88a4f930e470cc78841a9683991cfb442cf72ed742809a74f1316cc7e7ba43",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -14772,8 +14826,8 @@
     "Kind": "isMacintosh",
     "Expression": "isMacintosh",
     "Module": "vs/workbench/contrib/files/browser/views/explorerViewer.ts",
-    "Line": 1677,
-    "SourceSha256": "71b9e06088ae6cb089e74bd92402d359911877ea71277626d7c8c554555506d5",
+    "Line": 1687,
+    "SourceSha256": "44a84b565bc030679c26ec88dad476fe76a90e1bdacab28a1a492da51ac44c1a",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -14781,8 +14835,8 @@
     "Kind": "isNative",
     "Expression": "isNative",
     "Module": "vs/workbench/contrib/files/browser/views/explorerViewer.ts",
-    "Line": 1679,
-    "SourceSha256": "71b9e06088ae6cb089e74bd92402d359911877ea71277626d7c8c554555506d5",
+    "Line": 1689,
+    "SourceSha256": "44a84b565bc030679c26ec88dad476fe76a90e1bdacab28a1a492da51ac44c1a",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -14790,8 +14844,8 @@
     "Kind": "isNative",
     "Expression": "isNative",
     "Module": "vs/workbench/contrib/files/browser/views/explorerViewer.ts",
-    "Line": 1683,
-    "SourceSha256": "71b9e06088ae6cb089e74bd92402d359911877ea71277626d7c8c554555506d5",
+    "Line": 1693,
+    "SourceSha256": "44a84b565bc030679c26ec88dad476fe76a90e1bdacab28a1a492da51ac44c1a",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -14799,8 +14853,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/files/browser/views/explorerViewer.ts",
-    "Line": 1851,
-    "SourceSha256": "71b9e06088ae6cb089e74bd92402d359911877ea71277626d7c8c554555506d5",
+    "Line": 1861,
+    "SourceSha256": "44a84b565bc030679c26ec88dad476fe76a90e1bdacab28a1a492da51ac44c1a",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -14808,8 +14862,8 @@
     "Kind": "isMacintosh",
     "Expression": "isMacintosh",
     "Module": "vs/workbench/contrib/files/browser/views/explorerViewer.ts",
-    "Line": 1889,
-    "SourceSha256": "71b9e06088ae6cb089e74bd92402d359911877ea71277626d7c8c554555506d5",
+    "Line": 1899,
+    "SourceSha256": "44a84b565bc030679c26ec88dad476fe76a90e1bdacab28a1a492da51ac44c1a",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -15466,7 +15520,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/notebook/browser/view/renderers/backLayerWebView.ts",
     "Line": 587,
-    "SourceSha256": "1fccfaf5c7116be315a2f535eda74d84ec216ad9f1a719f895ae066caa07484a",
+    "SourceSha256": "34fd455e564c1ffd98f5b9882b71260061ebc0dcf2f958bc057ff7f6dc14e396",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -15475,7 +15529,7 @@
     "Expression": "isMacintosh",
     "Module": "vs/workbench/contrib/notebook/browser/view/renderers/backLayerWebView.ts",
     "Line": 845,
-    "SourceSha256": "1fccfaf5c7116be315a2f535eda74d84ec216ad9f1a719f895ae066caa07484a",
+    "SourceSha256": "34fd455e564c1ffd98f5b9882b71260061ebc0dcf2f958bc057ff7f6dc14e396",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -16212,8 +16266,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/sessions/browser/views/sessionsView.ts",
-    "Line": 1011,
-    "SourceSha256": "892a0bfb5b73e5b740a15c599b930187d7b93c6f877638b326899a7cca029f72",
+    "Line": 659,
+    "SourceSha256": "69fc7914ae8cc8826ba0fd7f6dea76f97f37e0dd49efbda921e2fa30892a02c6",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -16221,8 +16275,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/sessions/browser/views/sessionsView.ts",
-    "Line": 679,
-    "SourceSha256": "892a0bfb5b73e5b740a15c599b930187d7b93c6f877638b326899a7cca029f72",
+    "Line": 811,
+    "SourceSha256": "69fc7914ae8cc8826ba0fd7f6dea76f97f37e0dd49efbda921e2fa30892a02c6",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -16230,8 +16284,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/sessions/browser/views/sessionsView.ts",
-    "Line": 832,
-    "SourceSha256": "892a0bfb5b73e5b740a15c599b930187d7b93c6f877638b326899a7cca029f72",
+    "Line": 983,
+    "SourceSha256": "69fc7914ae8cc8826ba0fd7f6dea76f97f37e0dd49efbda921e2fa30892a02c6",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -16258,7 +16312,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/sessions/providers/agentHost/browser/agentHostPermissionPickerDelegate.ts",
     "Line": 176,
-    "SourceSha256": "f642befd5a32e59b24caf2c523a8b8eabed6e576a025b1c4b45995edeb87ee56",
+    "SourceSha256": "d053bff931e945aa9effe18db5fbf9e62cb15103e31b852331682b8a37640b0e",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -16276,7 +16330,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/sessions/providers/agentHost/test/browser/agentHost/agentHostPermissionPickerDelegate.test.ts",
     "Line": 1095,
-    "SourceSha256": "cc6bdc25878627f3ccd8a4759754be8ee4fa6bd07fe5c3ceb544bb5fe01ebebd",
+    "SourceSha256": "ae6ba92a89b7ce494dc462b297b64cea20b9b097527721f1033f34fe57fe8402",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -16285,7 +16339,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/sessions/providers/agentHost/test/browser/agentHost/agentHostPermissionPickerDelegate.test.ts",
     "Line": 767,
-    "SourceSha256": "cc6bdc25878627f3ccd8a4759754be8ee4fa6bd07fe5c3ceb544bb5fe01ebebd",
+    "SourceSha256": "ae6ba92a89b7ce494dc462b297b64cea20b9b097527721f1033f34fe57fe8402",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -16294,7 +16348,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/sessions/providers/agentHost/test/browser/agentHost/agentHostPermissionPickerDelegate.test.ts",
     "Line": 769,
-    "SourceSha256": "cc6bdc25878627f3ccd8a4759754be8ee4fa6bd07fe5c3ceb544bb5fe01ebebd",
+    "SourceSha256": "ae6ba92a89b7ce494dc462b297b64cea20b9b097527721f1033f34fe57fe8402",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -16303,7 +16357,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/contrib/sessions/providers/agentHost/test/browser/agentHost/agentHostPermissionPickerDelegate.test.ts",
     "Line": 798,
-    "SourceSha256": "cc6bdc25878627f3ccd8a4759754be8ee4fa6bd07fe5c3ceb544bb5fe01ebebd",
+    "SourceSha256": "ae6ba92a89b7ce494dc462b297b64cea20b9b097527721f1033f34fe57fe8402",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -18814,7 +18868,7 @@
     "Expression": "isMacintosh",
     "Module": "vs/workbench/contrib/workspace/browser/workspaceTrustEditor.ts",
     "Line": 1156,
-    "SourceSha256": "50ed6ac6d8a9b2ec12404790e6c639189e593e92058c6f6141239b250572f99e",
+    "SourceSha256": "b46c473c341a6a4ecf65838ca69b83382f4f9713ddcb621ea1ef8c43d280d0a0",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -18823,7 +18877,7 @@
     "Expression": "isMacintosh",
     "Module": "vs/workbench/contrib/workspace/browser/workspaceTrustEditor.ts",
     "Line": 1166,
-    "SourceSha256": "50ed6ac6d8a9b2ec12404790e6c639189e593e92058c6f6141239b250572f99e",
+    "SourceSha256": "b46c473c341a6a4ecf65838ca69b83382f4f9713ddcb621ea1ef8c43d280d0a0",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -18831,8 +18885,8 @@
     "Kind": "isWindows",
     "Expression": "isWindows",
     "Module": "vs/workbench/contrib/workspace/test/browser/workspaceTrustEditor.test.ts",
-    "Line": 301,
-    "SourceSha256": "153d7673d4c06b2a8486405a840c12eb0eeaea2cf357cf845c80e5a0645359e7",
+    "Line": 304,
+    "SourceSha256": "e772fdd690c74488d6f8a2df1b3c614490b6d90e7fc6cd24b6af13516be692db",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -19174,7 +19228,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/services/accounts/browser/defaultAccount.ts",
     "Line": 450,
-    "SourceSha256": "08e6cf83629fb4670631e52d0419c896b907488cab0fa040b0123f99097511a6",
+    "SourceSha256": "dcd0c12738a7186ac0984bb9c2e6fd750c6055293cefee96969ef782237e1bdf",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -19182,8 +19236,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/workbench/services/accounts/test/browser/defaultAccount.test.ts",
-    "Line": 2088,
-    "SourceSha256": "fd783acad50874e807596e4e5886f08e362b16603e7300b3f29bc28d7f87558c",
+    "Line": 2089,
+    "SourceSha256": "46e371c04d79a4a97c3425abfb78abecc4d21a35b8344b48e4223dd2cc15b34a",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -19191,8 +19245,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/workbench/services/accounts/test/browser/defaultAccount.test.ts",
-    "Line": 2455,
-    "SourceSha256": "fd783acad50874e807596e4e5886f08e362b16603e7300b3f29bc28d7f87558c",
+    "Line": 2456,
+    "SourceSha256": "46e371c04d79a4a97c3425abfb78abecc4d21a35b8344b48e4223dd2cc15b34a",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -19227,8 +19281,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/workbench/services/chat/common/chatEntitlementService.ts",
-    "Line": 458,
-    "SourceSha256": "b520b65e9c47c3bfa232d07bb2357bf5b9c2df010baff6e06ed3ec667d64cb40",
+    "Line": 465,
+    "SourceSha256": "3148ddbe7ad5530761202683cedaacbb29704431cd1d1021412f26ad558adb4c",
     "Side": "both",
     "Derivation": "oxc:condition"
   },
@@ -19237,7 +19291,7 @@
     "Expression": "isMacintosh",
     "Module": "vs/workbench/services/clipboard/electron-browser/clipboardService.ts",
     "Line": 49,
-    "SourceSha256": "fd7a762d042c93d23b754a0fe1c48723df9de5949b64ed0c660e57a20f61765a",
+    "SourceSha256": "1269be93c5bd59b5243a5e7c0d8ee061ea0650e7554fdb38076bd29c8732da39",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -19246,7 +19300,16 @@
     "Expression": "isMacintosh",
     "Module": "vs/workbench/services/clipboard/electron-browser/clipboardService.ts",
     "Line": 57,
-    "SourceSha256": "fd7a762d042c93d23b754a0fe1c48723df9de5949b64ed0c660e57a20f61765a",
+    "SourceSha256": "1269be93c5bd59b5243a5e7c0d8ee061ea0650e7554fdb38076bd29c8732da39",
+    "Side": "unknown",
+    "Derivation": "oxc:condition"
+  },
+  {
+    "Kind": "isLinux",
+    "Expression": "isLinux",
+    "Module": "vs/workbench/services/clipboard/electron-browser/clipboardService.ts",
+    "Line": 78,
+    "SourceSha256": "1269be93c5bd59b5243a5e7c0d8ee061ea0650e7554fdb38076bd29c8732da39",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -19435,7 +19498,7 @@
     "Expression": "isMacintosh",
     "Module": "vs/workbench/services/contextmenu/electron-browser/contextmenuService.ts",
     "Line": 165,
-    "SourceSha256": "764d5b0fc82f3f70f821c3ecbf29a6fd7613d97b95d415b3770e0328d6a26c15",
+    "SourceSha256": "d48c4d8d061f5a8edc5c019743a24e65057e690a80603b2ef877758b70bc2397",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -19444,7 +19507,7 @@
     "Expression": "isWindows",
     "Module": "vs/workbench/services/contextmenu/electron-browser/contextmenuService.ts",
     "Line": 168,
-    "SourceSha256": "764d5b0fc82f3f70f821c3ecbf29a6fd7613d97b95d415b3770e0328d6a26c15",
+    "SourceSha256": "d48c4d8d061f5a8edc5c019743a24e65057e690a80603b2ef877758b70bc2397",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -19453,7 +19516,7 @@
     "Expression": "isMacintosh",
     "Module": "vs/workbench/services/contextmenu/electron-browser/contextmenuService.ts",
     "Line": 191,
-    "SourceSha256": "764d5b0fc82f3f70f821c3ecbf29a6fd7613d97b95d415b3770e0328d6a26c15",
+    "SourceSha256": "d48c4d8d061f5a8edc5c019743a24e65057e690a80603b2ef877758b70bc2397",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -19462,7 +19525,7 @@
     "Expression": "isMacintosh",
     "Module": "vs/workbench/services/contextmenu/electron-browser/contextmenuService.ts",
     "Line": 66,
-    "SourceSha256": "764d5b0fc82f3f70f821c3ecbf29a6fd7613d97b95d415b3770e0328d6a26c15",
+    "SourceSha256": "d48c4d8d061f5a8edc5c019743a24e65057e690a80603b2ef877758b70bc2397",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -19470,8 +19533,8 @@
     "Kind": "isLinux",
     "Expression": "isLinux",
     "Module": "vs/workbench/services/contextmenu/test/electron-browser/contextmenuService.test.ts",
-    "Line": 205,
-    "SourceSha256": "6b08a9b698826326badc9711485a63c9a95406d1e42c84f0111a959820f742b1",
+    "Line": 206,
+    "SourceSha256": "1d219426d6716681875f446068e6b40606276b32f3554d7eb7afcdd47cd0e388",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -19479,8 +19542,8 @@
     "Kind": "isWindows",
     "Expression": "isWindows",
     "Module": "vs/workbench/services/contextmenu/test/electron-browser/contextmenuService.test.ts",
-    "Line": 205,
-    "SourceSha256": "6b08a9b698826326badc9711485a63c9a95406d1e42c84f0111a959820f742b1",
+    "Line": 206,
+    "SourceSha256": "1d219426d6716681875f446068e6b40606276b32f3554d7eb7afcdd47cd0e388",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -19488,8 +19551,8 @@
     "Kind": "isMacintosh",
     "Expression": "isMacintosh",
     "Module": "vs/workbench/services/contextmenu/test/electron-browser/contextmenuService.test.ts",
-    "Line": 243,
-    "SourceSha256": "6b08a9b698826326badc9711485a63c9a95406d1e42c84f0111a959820f742b1",
+    "Line": 244,
+    "SourceSha256": "1d219426d6716681875f446068e6b40606276b32f3554d7eb7afcdd47cd0e388",
     "Side": "unknown",
     "Derivation": "oxc:condition"
   },
@@ -19750,7 +19813,7 @@
     "Expression": "isMacintosh",
     "Module": "vs/workbench/services/host/browser/browserHostService.ts",
     "Line": 235,
-    "SourceSha256": "8dc8dd51cd0b50b7d17452e82be74511d2a290bd09c796b09bb321dbac55f71d",
+    "SourceSha256": "6fda5bd0960dbc8998f9a765fd85958c0ebc23fc546f9c26cd6f08abf1d87c89",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -19884,8 +19947,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/workbench/services/layout/browser/layoutService.ts",
-    "Line": 843,
-    "SourceSha256": "1b0c3f85fe977210c0a26487574a45b202069b911bf9f27bb143a20b2f366623",
+    "Line": 844,
+    "SourceSha256": "9289927aca5e6b0b1070cd0ea7a003abc3effb68954e32db8c6ce58a257e86f8",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -19893,8 +19956,8 @@
     "Kind": "isMacintosh",
     "Expression": "isMacintosh",
     "Module": "vs/workbench/services/layout/browser/layoutService.ts",
-    "Line": 860,
-    "SourceSha256": "1b0c3f85fe977210c0a26487574a45b202069b911bf9f27bb143a20b2f366623",
+    "Line": 861,
+    "SourceSha256": "9289927aca5e6b0b1070cd0ea7a003abc3effb68954e32db8c6ce58a257e86f8",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -19902,8 +19965,8 @@
     "Kind": "isNative",
     "Expression": "isNative",
     "Module": "vs/workbench/services/layout/browser/layoutService.ts",
-    "Line": 860,
-    "SourceSha256": "1b0c3f85fe977210c0a26487574a45b202069b911bf9f27bb143a20b2f366623",
+    "Line": 861,
+    "SourceSha256": "9289927aca5e6b0b1070cd0ea7a003abc3effb68954e32db8c6ce58a257e86f8",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -19911,8 +19974,8 @@
     "Kind": "isNative",
     "Expression": "isNative",
     "Module": "vs/workbench/services/layout/browser/layoutService.ts",
-    "Line": 865,
-    "SourceSha256": "1b0c3f85fe977210c0a26487574a45b202069b911bf9f27bb143a20b2f366623",
+    "Line": 866,
+    "SourceSha256": "9289927aca5e6b0b1070cd0ea7a003abc3effb68954e32db8c6ce58a257e86f8",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -19920,8 +19983,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/workbench/services/layout/browser/layoutService.ts",
-    "Line": 887,
-    "SourceSha256": "1b0c3f85fe977210c0a26487574a45b202069b911bf9f27bb143a20b2f366623",
+    "Line": 888,
+    "SourceSha256": "9289927aca5e6b0b1070cd0ea7a003abc3effb68954e32db8c6ce58a257e86f8",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -19929,8 +19992,8 @@
     "Kind": "isWindows",
     "Expression": "isWindows",
     "Module": "vs/workbench/services/search/common/search.ts",
-    "Line": 514,
-    "SourceSha256": "2013b17f42cd23d50121ae96ada691822e6615fb28069226d0d41cba83c636bf",
+    "Line": 515,
+    "SourceSha256": "9f0b3efa4ea39adf73ae32464c8861bb063b3365bd57939d6b229b2399ad69df",
     "Side": "both",
     "Derivation": "oxc:condition"
   },
@@ -20488,7 +20551,7 @@
     "Expression": "isWeb",
     "Module": "vs/workbench/services/workspaces/common/workspaceTrust.ts",
     "Line": 160,
-    "SourceSha256": "bbb6045276b979043744fb6554192cfa6409d7994beb06f6da643fa810691b4d",
+    "SourceSha256": "aee1359e4450672d88d5deb6a8d68563dcd769aca64534733adc346ea146c420",
     "Side": "both",
     "Derivation": "oxc:condition"
   },
@@ -20550,8 +20613,8 @@
     "Kind": "isMacintosh",
     "Expression": "isMacintosh",
     "Module": "vs/workbench/test/browser/parts/activitybar/activitybarPart.test.ts",
-    "Line": 1057,
-    "SourceSha256": "78af3175abd4f6c59ed163a6d6cd5487bdafab90b97804b847be86633dde0606",
+    "Line": 1069,
+    "SourceSha256": "b730f200f4dd081c954cff7d0255792bf3594dd98b5a850c5b2ae0cf01b4a9c1",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },
@@ -20559,8 +20622,8 @@
     "Kind": "isWeb",
     "Expression": "isWeb",
     "Module": "vs/workbench/test/browser/parts/activitybar/activitybarPart.test.ts",
-    "Line": 1057,
-    "SourceSha256": "78af3175abd4f6c59ed163a6d6cd5487bdafab90b97804b847be86633dde0606",
+    "Line": 1069,
+    "SourceSha256": "b730f200f4dd081c954cff7d0255792bf3594dd98b5a850c5b2ae0cf01b4a9c1",
     "Side": "browser",
     "Derivation": "oxc:condition"
   },

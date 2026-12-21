@@ -63,7 +63,7 @@
     "Id": "commands",
     "Owner": "vs/workbench/services/actions/common/menusExtensionPoint.ts",
     "Module": "vs/workbench/services/actions/common/menusExtensionPoint.ts",
-    "Line": 935
+    "Line": 940
   },
   {
     "Id": "configuration",
@@ -183,7 +183,7 @@
     "Id": "menus",
     "Owner": "vs/workbench/services/actions/common/menusExtensionPoint.ts",
     "Module": "vs/workbench/services/actions/common/menusExtensionPoint.ts",
-    "Line": 1073
+    "Line": 1078
   },
   {
     "Id": "notebookPreload",
@@ -279,7 +279,7 @@
     "Id": "submenus",
     "Owner": "vs/workbench/services/actions/common/menusExtensionPoint.ts",
     "Module": "vs/workbench/services/actions/common/menusExtensionPoint.ts",
-    "Line": 1014
+    "Line": 1019
   },
   {
     "Id": "taskDefinitions",

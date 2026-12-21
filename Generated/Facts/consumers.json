@@ -290,12 +290,6 @@
   {
     "Service": "IActionViewItemService@vs/platform/actions/browser/actionViewItemService.ts",
     "Symbol": "IActionViewItemService",
-    "Module": "vs/sessions/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.fixture.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "IActionViewItemService@vs/platform/actions/browser/actionViewItemService.ts",
-    "Symbol": "IActionViewItemService",
     "Module": "vs/sessions/contrib/sessions/test/browser/automationsView.fixture.ts",
     "Context": "browser/common"
   },
@@ -1838,6 +1832,12 @@
   {
     "Service": "IAuthenticationService@vs/workbench/services/authentication/common/authentication.ts",
     "Symbol": "IAuthenticationService",
+    "Module": "vs/workbench/contrib/chat/browser/chatDailyUsage.contribution.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "IAuthenticationService@vs/workbench/services/authentication/common/authentication.ts",
+    "Symbol": "IAuthenticationService",
     "Module": "vs/workbench/contrib/chat/browser/chatSetup/chatSetupController.ts",
     "Context": "browser/common"
   },
@@ -1845,6 +1845,18 @@
     "Service": "IAuthenticationService@vs/workbench/services/authentication/common/authentication.ts",
     "Symbol": "IAuthenticationService",
     "Module": "vs/workbench/contrib/chat/browser/chatSetup/chatSetupMicrosoftProbe.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "IAuthenticationService@vs/workbench/services/authentication/common/authentication.ts",
+    "Symbol": "IAuthenticationService",
+    "Module": "vs/workbench/contrib/chat/browser/planAwareness/chatSeatRequestWelcome.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "IAuthenticationService@vs/workbench/services/authentication/common/authentication.ts",
+    "Symbol": "IAuthenticationService",
+    "Module": "vs/workbench/contrib/chat/browser/planAwareness/chatSeatRequests.ts",
     "Context": "browser/common"
   },
   {
@@ -2012,6 +2024,12 @@
   {
     "Service": "IAuthenticationService@vs/workbench/services/authentication/common/authentication.ts",
     "Symbol": "IAuthenticationService",
+    "Module": "vs/workbench/contrib/chat/test/browser/chatDailyUsage.contribution.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "IAuthenticationService@vs/workbench/services/authentication/common/authentication.ts",
+    "Symbol": "IAuthenticationService",
     "Module": "vs/workbench/contrib/chat/test/browser/chatSetup/chatSetup.test.ts",
     "Context": "browser/common"
   },
@@ -2025,6 +2043,12 @@
     "Service": "IAuthenticationService@vs/workbench/services/authentication/common/authentication.ts",
     "Symbol": "IAuthenticationService",
     "Module": "vs/workbench/contrib/chat/test/browser/chatSetupController.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "IAuthenticationService@vs/workbench/services/authentication/common/authentication.ts",
+    "Symbol": "IAuthenticationService",
+    "Module": "vs/workbench/contrib/chat/test/browser/planAwareness/chatSeatRequestWelcome.test.ts",
     "Context": "browser/common"
   },
   {
@@ -2367,6 +2391,12 @@
     "Service": "IAuthenticationService@vs/workbench/services/authentication/common/authentication.ts",
     "Symbol": "IAuthenticationService",
     "Module": "vs/workbench/services/userDataSync/browser/userDataSyncWorkbenchService.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "IAuthenticationService@vs/workbench/services/authentication/common/authentication.ts",
+    "Symbol": "IAuthenticationService",
+    "Module": "vs/workbench/test/browser/componentFixtures/chat/chatSeatRequest.fixture.ts",
     "Context": "browser/common"
   },
   {
@@ -3464,6 +3494,12 @@
   {
     "Service": "IChatService@vs/workbench/contrib/chat/common/chatService/chatService.ts",
     "Symbol": "IChatService",
+    "Module": "vs/workbench/contrib/chat/browser/planAwareness/chatSeatRequestWelcome.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "IChatService@vs/workbench/contrib/chat/common/chatService/chatService.ts",
+    "Symbol": "IChatService",
     "Module": "vs/workbench/contrib/chat/browser/promptsDebugContribution.ts",
     "Context": "browser/common"
   },
@@ -4017,6 +4053,12 @@
     "Service": "IChatService@vs/workbench/contrib/chat/common/chatService/chatService.ts",
     "Symbol": "IChatService",
     "Module": "vs/workbench/contrib/chat/test/browser/onboarding/chatOnboardingEligibility.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "IChatService@vs/workbench/contrib/chat/common/chatService/chatService.ts",
+    "Symbol": "IChatService",
+    "Module": "vs/workbench/contrib/chat/test/browser/planAwareness/chatSeatRequestWelcome.test.ts",
     "Context": "browser/common"
   },
   {
@@ -4623,6 +4665,12 @@
     "Service": "IChatService@vs/workbench/contrib/chat/common/chatService/chatService.ts",
     "Symbol": "IChatService",
     "Module": "vs/workbench/test/browser/componentFixtures/chat/chatFixtureUtils.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "IChatService@vs/workbench/contrib/chat/common/chatService/chatService.ts",
+    "Symbol": "IChatService",
+    "Module": "vs/workbench/test/browser/componentFixtures/chat/chatSeatRequest.fixture.ts",
     "Context": "browser/common"
   },
   {
@@ -7652,7 +7700,25 @@
   {
     "Service": "IExtensionIgnoredRecommendationsService@vs/workbench/services/extensionRecommendations/common/extensionRecommendations.ts",
     "Symbol": "IExtensionIgnoredRecommendationsService",
+    "Module": "vs/workbench/contrib/files/browser/editors/binaryFileEditor.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "IExtensionIgnoredRecommendationsService@vs/workbench/services/extensionRecommendations/common/extensionRecommendations.ts",
+    "Symbol": "IExtensionIgnoredRecommendationsService",
+    "Module": "vs/workbench/contrib/files/test/browser/binaryFileEditor.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "IExtensionIgnoredRecommendationsService@vs/workbench/services/extensionRecommendations/common/extensionRecommendations.ts",
+    "Symbol": "IExtensionIgnoredRecommendationsService",
     "Module": "vs/workbench/services/extensionRecommendations/common/extensionIgnoredRecommendationsService.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "IExtensionIgnoredRecommendationsService@vs/workbench/services/extensionRecommendations/common/extensionRecommendations.ts",
+    "Symbol": "IExtensionIgnoredRecommendationsService",
+    "Module": "vs/workbench/test/browser/componentFixtures/editor/binaryFileEditor.fixture.ts",
     "Context": "browser/common"
   },
   {
@@ -7732,6 +7798,24 @@
     "Symbol": "IExtensionRecommendationNotificationService",
     "Module": "vs/workbench/contrib/extensions/test/electron-browser/extensionRecommendationsService.test.ts",
     "Context": "electron-browser"
+  },
+  {
+    "Service": "IExtensionRecommendationNotificationService@vs/platform/extensionRecommendations/common/extensionRecommendations.ts",
+    "Symbol": "IExtensionRecommendationNotificationService",
+    "Module": "vs/workbench/contrib/files/browser/editors/binaryFileEditor.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "IExtensionRecommendationNotificationService@vs/platform/extensionRecommendations/common/extensionRecommendations.ts",
+    "Symbol": "IExtensionRecommendationNotificationService",
+    "Module": "vs/workbench/contrib/files/test/browser/binaryFileEditor.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "IExtensionRecommendationNotificationService@vs/platform/extensionRecommendations/common/extensionRecommendations.ts",
+    "Symbol": "IExtensionRecommendationNotificationService",
+    "Module": "vs/workbench/test/browser/componentFixtures/editor/binaryFileEditor.fixture.ts",
+    "Context": "browser/common"
   },
   {
     "Service": "IExtensionRecommendationNotificationService@vs/platform/extensionRecommendations/common/extensionRecommendations.ts",
@@ -10088,19 +10172,7 @@
   {
     "Service": "ILanguageModelToolsService@vs/workbench/contrib/chat/common/tools/languageModelToolsService.ts",
     "Symbol": "ILanguageModelToolsService",
-    "Module": "vs/sessions/contrib/sessions/browser/customizationsToolbar.contribution.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "ILanguageModelToolsService@vs/workbench/contrib/chat/common/tools/languageModelToolsService.ts",
-    "Symbol": "ILanguageModelToolsService",
     "Module": "vs/sessions/contrib/sessions/browser/sessionsListTools.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "ILanguageModelToolsService@vs/workbench/contrib/chat/common/tools/languageModelToolsService.ts",
-    "Symbol": "ILanguageModelToolsService",
-    "Module": "vs/sessions/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.fixture.ts",
     "Context": "browser/common"
   },
   {
@@ -10646,12 +10718,6 @@
   {
     "Service": "ILanguageModelToolsService@vs/workbench/contrib/chat/common/tools/languageModelToolsService.ts",
     "Symbol": "ILanguageModelToolsService",
-    "Module": "vs/workbench/contrib/sessions/browser/aiCustomizationShortcutsWidget.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "ILanguageModelToolsService@vs/workbench/contrib/chat/common/tools/languageModelToolsService.ts",
-    "Symbol": "ILanguageModelToolsService",
     "Module": "vs/workbench/contrib/sessions/browser/automations/automationTools.ts",
     "Context": "browser/common"
   },
@@ -10665,12 +10731,6 @@
     "Service": "ILanguageModelToolsService@vs/workbench/contrib/chat/common/tools/languageModelToolsService.ts",
     "Symbol": "ILanguageModelToolsService",
     "Module": "vs/workbench/contrib/sessions/browser/customizationsNavigationState.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "ILanguageModelToolsService@vs/workbench/contrib/chat/common/tools/languageModelToolsService.ts",
-    "Symbol": "ILanguageModelToolsService",
-    "Module": "vs/workbench/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.test.ts",
     "Context": "browser/common"
   },
   {
@@ -12405,12 +12465,6 @@
     "Service": "IMcpService@vs/workbench/contrib/mcp/common/mcpTypes.ts",
     "Symbol": "IMcpService",
     "Module": "vs/sessions/contrib/customizationsPanel/test/browser/customizationsPanelDataSource.test.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "IMcpService@vs/workbench/contrib/mcp/common/mcpTypes.ts",
-    "Symbol": "IMcpService",
-    "Module": "vs/sessions/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.fixture.ts",
     "Context": "browser/common"
   },
   {
@@ -15114,6 +15168,12 @@
     "Context": "browser/common"
   },
   {
+    "Service": "IQuickDiffModelService@vs/workbench/contrib/scm/browser/quickDiffModel.ts",
+    "Symbol": "IQuickDiffModelService",
+    "Module": "vs/workbench/contrib/scm/test/browser/quickDiffDecorator.test.ts",
+    "Context": "browser/common"
+  },
+  {
     "Service": "IRemoteExtensionsScannerService@vs/platform/remote/common/remoteExtensionsScanner.ts",
     "Symbol": "IRemoteExtensionsScannerService",
     "Module": "vs/server/node/remoteExtensionsScanner.ts",
@@ -15592,6 +15652,12 @@
     "Symbol": "ISplashStorageService",
     "Module": "vs/workbench/contrib/splash/electron-browser/splash.contribution.ts",
     "Context": "electron-browser"
+  },
+  {
+    "Service": "ISplashStorageService@vs/workbench/contrib/splash/browser/splash.ts",
+    "Symbol": "ISplashStorageService",
+    "Module": "vs/workbench/contrib/splash/test/browser/partsSplash.test.ts",
+    "Context": "browser/common"
   },
   {
     "Service": "ISuggestMemories@vs/editor/contrib/suggest/browser/suggestMemory.ts",
@@ -17217,6 +17283,12 @@
     "Service": "IUriIdentityService@vs/platform/uriIdentity/common/uriIdentity.ts",
     "Symbol": "IUriIdentityService",
     "Module": "vs/workbench/contrib/scm/common/scmStructuralDiff.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "IUriIdentityService@vs/platform/uriIdentity/common/uriIdentity.ts",
+    "Symbol": "IUriIdentityService",
+    "Module": "vs/workbench/contrib/scm/test/browser/quickDiffDecorator.test.ts",
     "Context": "browser/common"
   },
   {
@@ -23205,12 +23277,6 @@
     "Service": "accessibilityService@vs/platform/accessibility/common/accessibility.ts",
     "Symbol": "IAccessibilityService",
     "Module": "vs/workbench/contrib/sessions/browser/chatEditor/chatWindowComposer.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "accessibilityService@vs/platform/accessibility/common/accessibility.ts",
-    "Symbol": "IAccessibilityService",
-    "Module": "vs/workbench/contrib/sessions/browser/customizationCountWidget.ts",
     "Context": "browser/common"
   },
   {
@@ -30014,24 +30080,6 @@
   {
     "Service": "agentHostCustomizationService@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.ts",
     "Symbol": "IAgentHostCustomizationService",
-    "Module": "vs/sessions/contrib/sessions/browser/customizationsToolbar.contribution.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "agentHostCustomizationService@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.ts",
-    "Symbol": "IAgentHostCustomizationService",
-    "Module": "vs/sessions/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.fixture.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "agentHostCustomizationService@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.ts",
-    "Symbol": "IAgentHostCustomizationService",
-    "Module": "vs/sessions/contrib/sessions/test/browser/customizationsToolbar.test.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "agentHostCustomizationService@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.ts",
-    "Symbol": "IAgentHostCustomizationService",
     "Module": "vs/sessions/contrib/sessions/test/browser/sessionsListFixtureUtils.ts",
     "Context": "browser/common"
   },
@@ -30362,31 +30410,7 @@
   {
     "Service": "agentHostCustomizationService@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.ts",
     "Symbol": "IAgentHostCustomizationService",
-    "Module": "vs/workbench/contrib/sessions/browser/aiCustomizationShortcutsWidget.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "agentHostCustomizationService@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.ts",
-    "Symbol": "IAgentHostCustomizationService",
-    "Module": "vs/workbench/contrib/sessions/browser/customizationItems.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "agentHostCustomizationService@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.ts",
-    "Symbol": "IAgentHostCustomizationService",
     "Module": "vs/workbench/contrib/sessions/browser/customizationMcpServerCount.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "agentHostCustomizationService@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.ts",
-    "Symbol": "IAgentHostCustomizationService",
-    "Module": "vs/workbench/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.test.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "agentHostCustomizationService@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.ts",
-    "Symbol": "IAgentHostCustomizationService",
-    "Module": "vs/workbench/contrib/sessions/test/browser/customizationCountWidget.test.ts",
     "Context": "browser/common"
   },
   {
@@ -37706,18 +37730,6 @@
   {
     "Service": "agentHostToolSetEnablementService@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostToolSetEnablementService.ts",
     "Symbol": "IAgentHostToolSetEnablementService",
-    "Module": "vs/sessions/contrib/sessions/browser/customizationsToolbar.contribution.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "agentHostToolSetEnablementService@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostToolSetEnablementService.ts",
-    "Symbol": "IAgentHostToolSetEnablementService",
-    "Module": "vs/sessions/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.fixture.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "agentHostToolSetEnablementService@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostToolSetEnablementService.ts",
-    "Symbol": "IAgentHostToolSetEnablementService",
     "Module": "vs/sessions/contrib/sessions/test/browser/customizationsToolbar.test.ts",
     "Context": "browser/common"
   },
@@ -37748,12 +37760,6 @@
   {
     "Service": "agentHostToolSetEnablementService@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostToolSetEnablementService.ts",
     "Symbol": "IAgentHostToolSetEnablementService",
-    "Module": "vs/workbench/contrib/sessions/browser/aiCustomizationShortcutsWidget.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "agentHostToolSetEnablementService@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostToolSetEnablementService.ts",
-    "Symbol": "IAgentHostToolSetEnablementService",
     "Module": "vs/workbench/contrib/sessions/browser/customizationItems.ts",
     "Context": "browser/common"
   },
@@ -37761,12 +37767,6 @@
     "Service": "agentHostToolSetEnablementService@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostToolSetEnablementService.ts",
     "Symbol": "IAgentHostToolSetEnablementService",
     "Module": "vs/workbench/contrib/sessions/browser/customizationsNavigationState.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "agentHostToolSetEnablementService@vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostToolSetEnablementService.ts",
-    "Symbol": "IAgentHostToolSetEnablementService",
-    "Module": "vs/workbench/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.test.ts",
     "Context": "browser/common"
   },
   {
@@ -39051,12 +39051,6 @@
     "Service": "agentPluginService@vs/workbench/contrib/chat/common/plugins/agentPluginService.ts",
     "Symbol": "IAgentPluginService",
     "Module": "vs/sessions/contrib/sessions/browser/views/automationsView.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "agentPluginService@vs/workbench/contrib/chat/common/plugins/agentPluginService.ts",
-    "Symbol": "IAgentPluginService",
-    "Module": "vs/sessions/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.fixture.ts",
     "Context": "browser/common"
   },
   {
@@ -40886,12 +40880,6 @@
   {
     "Service": "agentsWindowExtensionSuggestionsService@vs/workbench/contrib/sessions/browser/agentsWindowExtensionSuggestions.ts",
     "Symbol": "IAgentsWindowExtensionSuggestionsService",
-    "Module": "vs/sessions/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.fixture.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "agentsWindowExtensionSuggestionsService@vs/workbench/contrib/sessions/browser/agentsWindowExtensionSuggestions.ts",
-    "Symbol": "IAgentsWindowExtensionSuggestionsService",
     "Module": "vs/sessions/contrib/sessions/test/browser/sessionsListFixtureUtils.ts",
     "Context": "browser/common"
   },
@@ -40911,18 +40899,6 @@
     "Service": "agentsWindowExtensionSuggestionsService@vs/workbench/contrib/sessions/browser/agentsWindowExtensionSuggestions.ts",
     "Symbol": "IAgentsWindowExtensionSuggestionsService",
     "Module": "vs/workbench/test/browser/componentFixtures/sessions/aiCustomizationManagementEditor.fixture.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "aiCustomizationItemsModel@vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationItemsModel.ts",
-    "Symbol": "IAICustomizationItemsModel",
-    "Module": "vs/sessions/contrib/sessions/browser/customizationsToolbar.contribution.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "aiCustomizationItemsModel@vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationItemsModel.ts",
-    "Symbol": "IAICustomizationItemsModel",
-    "Module": "vs/sessions/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.fixture.ts",
     "Context": "browser/common"
   },
   {
@@ -41000,12 +40976,6 @@
   {
     "Service": "aiCustomizationItemsModel@vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationItemsModel.ts",
     "Symbol": "IAICustomizationItemsModel",
-    "Module": "vs/workbench/contrib/sessions/browser/aiCustomizationShortcutsWidget.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "aiCustomizationItemsModel@vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationItemsModel.ts",
-    "Symbol": "IAICustomizationItemsModel",
     "Module": "vs/workbench/contrib/sessions/browser/customizationItems.ts",
     "Context": "browser/common"
   },
@@ -41013,18 +40983,6 @@
     "Service": "aiCustomizationItemsModel@vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationItemsModel.ts",
     "Symbol": "IAICustomizationItemsModel",
     "Module": "vs/workbench/contrib/sessions/browser/customizationsNavigationState.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "aiCustomizationItemsModel@vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationItemsModel.ts",
-    "Symbol": "IAICustomizationItemsModel",
-    "Module": "vs/workbench/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.test.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "aiCustomizationItemsModel@vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationItemsModel.ts",
-    "Symbol": "IAICustomizationItemsModel",
-    "Module": "vs/workbench/contrib/sessions/test/browser/customizationCountWidget.test.ts",
     "Context": "browser/common"
   },
   {
@@ -41060,12 +41018,6 @@
   {
     "Service": "aiCustomizationMcpServerCountService@vs/workbench/contrib/sessions/browser/customizationMcpServerCount.ts",
     "Symbol": "IAICustomizationMcpServerCountService",
-    "Module": "vs/sessions/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.fixture.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "aiCustomizationMcpServerCountService@vs/workbench/contrib/sessions/browser/customizationMcpServerCount.ts",
-    "Symbol": "IAICustomizationMcpServerCountService",
     "Module": "vs/sessions/contrib/sessions/test/browser/customizationsToolbar.test.ts",
     "Context": "browser/common"
   },
@@ -41073,12 +41025,6 @@
     "Service": "aiCustomizationMcpServerCountService@vs/workbench/contrib/sessions/browser/customizationMcpServerCount.ts",
     "Symbol": "IAICustomizationMcpServerCountService",
     "Module": "vs/sessions/contrib/sessions/test/browser/sessionsListFixtureUtils.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "aiCustomizationMcpServerCountService@vs/workbench/contrib/sessions/browser/customizationMcpServerCount.ts",
-    "Symbol": "IAICustomizationMcpServerCountService",
-    "Module": "vs/workbench/contrib/sessions/browser/aiCustomizationShortcutsWidget.ts",
     "Context": "browser/common"
   },
   {
@@ -41097,12 +41043,6 @@
     "Service": "aiCustomizationMcpServerCountService@vs/workbench/contrib/sessions/browser/customizationMcpServerCount.ts",
     "Symbol": "IAICustomizationMcpServerCountService",
     "Module": "vs/workbench/contrib/sessions/browser/editorWindow/editorWindowSessions.contribution.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "aiCustomizationMcpServerCountService@vs/workbench/contrib/sessions/browser/customizationMcpServerCount.ts",
-    "Symbol": "IAICustomizationMcpServerCountService",
-    "Module": "vs/workbench/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.test.ts",
     "Context": "browser/common"
   },
   {
@@ -41157,12 +41097,6 @@
     "Service": "aiCustomizationWorkspaceService@vs/workbench/contrib/chat/common/aiCustomizationWorkspaceService.ts",
     "Symbol": "IAICustomizationWorkspaceService",
     "Module": "vs/sessions/contrib/sessions/browser/customizationsToolbar.contribution.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "aiCustomizationWorkspaceService@vs/workbench/contrib/chat/common/aiCustomizationWorkspaceService.ts",
-    "Symbol": "IAICustomizationWorkspaceService",
-    "Module": "vs/sessions/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.fixture.ts",
     "Context": "browser/common"
   },
   {
@@ -41385,12 +41319,6 @@
     "Service": "aiCustomizationWorkspaceService@vs/workbench/contrib/chat/common/aiCustomizationWorkspaceService.ts",
     "Symbol": "IAICustomizationWorkspaceService",
     "Module": "vs/workbench/contrib/sessions/browser/customizationsNavigationState.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "aiCustomizationWorkspaceService@vs/workbench/contrib/chat/common/aiCustomizationWorkspaceService.ts",
-    "Symbol": "IAICustomizationWorkspaceService",
-    "Module": "vs/workbench/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.test.ts",
     "Context": "browser/common"
   },
   {
@@ -42237,12 +42165,6 @@
     "Service": "automationService@vs/workbench/contrib/chat/common/automations/automationService.ts",
     "Symbol": "IAutomationService",
     "Module": "vs/sessions/contrib/sessions/browser/views/sessionsViewActions.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "automationService@vs/workbench/contrib/chat/common/automations/automationService.ts",
-    "Symbol": "IAutomationService",
-    "Module": "vs/sessions/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.fixture.ts",
     "Context": "browser/common"
   },
   {
@@ -43354,6 +43276,12 @@
     "Symbol": "ICanvasContextService",
     "Module": "vs/sessions/contrib/canvases/test/electron-browser/sessionCanvasWorkingSet.test.ts",
     "Context": "electron-browser"
+  },
+  {
+    "Service": "canvasContextService@vs/workbench/contrib/canvases/common/canvas.ts",
+    "Symbol": "ICanvasContextService",
+    "Module": "vs/sessions/contrib/sessions/test/browser/sessionsList.test.ts",
+    "Context": "browser/common"
   },
   {
     "Service": "canvasContextService@vs/workbench/contrib/canvases/common/canvas.ts",
@@ -45842,6 +45770,12 @@
   {
     "Service": "chatEntitlementService@vs/workbench/services/chat/common/chatEntitlementService.ts",
     "Symbol": "IChatEntitlementService",
+    "Module": "vs/workbench/contrib/chat/browser/planAwareness/chatSeatRequestWelcome.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "chatEntitlementService@vs/workbench/services/chat/common/chatEntitlementService.ts",
+    "Symbol": "IChatEntitlementService",
     "Module": "vs/workbench/contrib/chat/browser/pluginUrlHandler.ts",
     "Context": "browser/common"
   },
@@ -46191,6 +46125,12 @@
     "Service": "chatEntitlementService@vs/workbench/services/chat/common/chatEntitlementService.ts",
     "Symbol": "IChatEntitlementService",
     "Module": "vs/workbench/contrib/chat/test/browser/exportAgentHostDebugLogs.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "chatEntitlementService@vs/workbench/services/chat/common/chatEntitlementService.ts",
+    "Symbol": "IChatEntitlementService",
+    "Module": "vs/workbench/contrib/chat/test/browser/planAwareness/chatSeatRequestWelcome.test.ts",
     "Context": "browser/common"
   },
   {
@@ -46707,6 +46647,12 @@
     "Service": "chatEntitlementService@vs/workbench/services/chat/common/chatEntitlementService.ts",
     "Symbol": "IChatEntitlementService",
     "Module": "vs/workbench/test/browser/componentFixtures/chat/chatPetAchievementsEditor.fixture.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "chatEntitlementService@vs/workbench/services/chat/common/chatEntitlementService.ts",
+    "Symbol": "IChatEntitlementService",
+    "Module": "vs/workbench/test/browser/componentFixtures/chat/chatSeatRequest.fixture.ts",
     "Context": "browser/common"
   },
   {
@@ -48627,6 +48573,24 @@
     "Service": "chatPlanAwarenessService@vs/workbench/contrib/chat/browser/planAwareness/chatPlanAwarenessService.ts",
     "Symbol": "IChatPlanAwarenessService",
     "Module": "vs/workbench/contrib/chat/browser/planAwareness/chatPlanWelcome.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "chatPlanAwarenessService@vs/workbench/contrib/chat/browser/planAwareness/chatPlanAwarenessService.ts",
+    "Symbol": "IChatPlanAwarenessService",
+    "Module": "vs/workbench/contrib/chat/browser/planAwareness/chatSeatRequestWelcome.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "chatPlanAwarenessService@vs/workbench/contrib/chat/browser/planAwareness/chatPlanAwarenessService.ts",
+    "Symbol": "IChatPlanAwarenessService",
+    "Module": "vs/workbench/contrib/chat/test/browser/planAwareness/chatSeatRequestWelcome.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "chatPlanAwarenessService@vs/workbench/contrib/chat/browser/planAwareness/chatPlanAwarenessService.ts",
+    "Symbol": "IChatPlanAwarenessService",
+    "Module": "vs/workbench/test/browser/componentFixtures/chat/chatSeatRequest.fixture.ts",
     "Context": "browser/common"
   },
   {
@@ -54998,6 +54962,12 @@
   {
     "Service": "clipboardService@vs/platform/clipboard/common/clipboardService.ts",
     "Symbol": "IClipboardService",
+    "Module": "vs/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackContextView.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "clipboardService@vs/platform/clipboard/common/clipboardService.ts",
+    "Symbol": "IClipboardService",
     "Module": "vs/workbench/contrib/sessions/browser/chat/sessionArtifacts.ts",
     "Context": "browser/common"
   },
@@ -55077,6 +55047,12 @@
     "Service": "clipboardService@vs/platform/clipboard/common/clipboardService.ts",
     "Symbol": "IClipboardService",
     "Module": "vs/workbench/contrib/sessions/providers/remoteAgentHost/test/browser/remotesWidget.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "clipboardService@vs/platform/clipboard/common/clipboardService.ts",
+    "Symbol": "IClipboardService",
+    "Module": "vs/workbench/contrib/sessions/test/browser/agentFeedback/agentFeedbackAttachment.test.ts",
     "Context": "browser/common"
   },
   {
@@ -59522,6 +59498,12 @@
   {
     "Service": "commandService@vs/platform/commands/common/commands.ts",
     "Symbol": "ICommandService",
+    "Module": "vs/workbench/contrib/chat/test/browser/planAwareness/chatSeatRequestWelcome.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "commandService@vs/platform/commands/common/commands.ts",
+    "Symbol": "ICommandService",
     "Module": "vs/workbench/contrib/chat/test/browser/plugins/agentPluginRepositoryService.test.ts",
     "Context": "browser/common"
   },
@@ -60681,12 +60663,6 @@
     "Service": "commandService@vs/platform/commands/common/commands.ts",
     "Symbol": "ICommandService",
     "Module": "vs/workbench/contrib/sessions/test/browser/agentsView/chatViewSessionsListNewButton.test.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "commandService@vs/platform/commands/common/commands.ts",
-    "Symbol": "ICommandService",
-    "Module": "vs/workbench/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.test.ts",
     "Context": "browser/common"
   },
   {
@@ -66026,6 +66002,12 @@
   {
     "Service": "configurationService@vs/platform/configuration/common/configuration.ts",
     "Symbol": "IConfigurationService",
+    "Module": "vs/workbench/contrib/chat/browser/planAwareness/chatSeatRequestWelcome.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "configurationService@vs/platform/configuration/common/configuration.ts",
+    "Symbol": "IConfigurationService",
     "Module": "vs/workbench/contrib/chat/browser/pluginInstallService.ts",
     "Context": "browser/common"
   },
@@ -67346,6 +67328,12 @@
   {
     "Service": "configurationService@vs/platform/configuration/common/configuration.ts",
     "Symbol": "IConfigurationService",
+    "Module": "vs/workbench/contrib/chat/test/browser/planAwareness/chatSeatRequestWelcome.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "configurationService@vs/platform/configuration/common/configuration.ts",
+    "Symbol": "IConfigurationService",
     "Module": "vs/workbench/contrib/chat/test/browser/plugins/pluginInstallService.test.ts",
     "Context": "browser/common"
   },
@@ -68336,6 +68324,12 @@
   {
     "Service": "configurationService@vs/platform/configuration/common/configuration.ts",
     "Symbol": "IConfigurationService",
+    "Module": "vs/workbench/contrib/files/browser/editors/binaryFileEditor.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "configurationService@vs/platform/configuration/common/configuration.ts",
+    "Symbol": "IConfigurationService",
     "Module": "vs/workbench/contrib/files/browser/editors/textFileEditor.ts",
     "Context": "browser/common"
   },
@@ -68373,6 +68367,12 @@
     "Service": "configurationService@vs/platform/configuration/common/configuration.ts",
     "Symbol": "IConfigurationService",
     "Module": "vs/workbench/contrib/files/browser/files.contribution.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "configurationService@vs/platform/configuration/common/configuration.ts",
+    "Symbol": "IConfigurationService",
+    "Module": "vs/workbench/contrib/files/browser/files.ts",
     "Context": "browser/common"
   },
   {
@@ -69615,6 +69615,12 @@
     "Service": "configurationService@vs/platform/configuration/common/configuration.ts",
     "Symbol": "IConfigurationService",
     "Module": "vs/workbench/contrib/search/browser/quickTextSearch/textSearchQuickAccess.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "configurationService@vs/platform/configuration/common/configuration.ts",
+    "Symbol": "IConfigurationService",
+    "Module": "vs/workbench/contrib/search/browser/search.common.contribution.ts",
     "Context": "browser/common"
   },
   {
@@ -72524,6 +72530,12 @@
   {
     "Service": "configurationService@vs/platform/configuration/common/configuration.ts",
     "Symbol": "IConfigurationService",
+    "Module": "vs/workbench/test/browser/actions/listCommands.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "configurationService@vs/platform/configuration/common/configuration.ts",
+    "Symbol": "IConfigurationService",
     "Module": "vs/workbench/test/browser/appearanceCustomization.test.ts",
     "Context": "browser/common"
   },
@@ -72561,6 +72573,12 @@
     "Service": "configurationService@vs/platform/configuration/common/configuration.ts",
     "Symbol": "IConfigurationService",
     "Module": "vs/workbench/test/browser/componentFixtures/chat/chatProgressContentPart.fixture.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "configurationService@vs/platform/configuration/common/configuration.ts",
+    "Symbol": "IConfigurationService",
+    "Module": "vs/workbench/test/browser/componentFixtures/chat/chatSeatRequest.fixture.ts",
     "Context": "browser/common"
   },
   {
@@ -75296,6 +75314,12 @@
   {
     "Service": "contextKeyService@vs/platform/contextkey/common/contextkey.ts",
     "Symbol": "IContextKeyService",
+    "Module": "vs/workbench/contrib/chat/browser/planAwareness/chatSeatRequestWelcome.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "contextKeyService@vs/platform/contextkey/common/contextkey.ts",
+    "Symbol": "IContextKeyService",
     "Module": "vs/workbench/contrib/chat/browser/planReviewFeedback/planReviewFeedbackEditorOverlay.ts",
     "Context": "browser/common"
   },
@@ -75939,6 +75963,12 @@
     "Service": "contextKeyService@vs/platform/contextkey/common/contextkey.ts",
     "Symbol": "IContextKeyService",
     "Module": "vs/workbench/contrib/chat/test/browser/onboarding/chatInputSpotlightTour.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "contextKeyService@vs/platform/contextkey/common/contextkey.ts",
+    "Symbol": "IContextKeyService",
+    "Module": "vs/workbench/contrib/chat/test/browser/planAwareness/chatSeatRequestWelcome.test.ts",
     "Context": "browser/common"
   },
   {
@@ -76606,6 +76636,12 @@
     "Symbol": "IContextKeyService",
     "Module": "vs/workbench/contrib/extensions/test/electron-browser/extensionsWorkbenchService.test.ts",
     "Context": "electron-browser"
+  },
+  {
+    "Service": "contextKeyService@vs/platform/contextkey/common/contextkey.ts",
+    "Symbol": "IContextKeyService",
+    "Module": "vs/workbench/contrib/files/browser/editors/binaryFileEditor.ts",
+    "Context": "browser/common"
   },
   {
     "Service": "contextKeyService@vs/platform/contextkey/common/contextkey.ts",
@@ -77481,6 +77517,12 @@
     "Service": "contextKeyService@vs/platform/contextkey/common/contextkey.ts",
     "Symbol": "IContextKeyService",
     "Module": "vs/workbench/contrib/scm/common/scmService.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "contextKeyService@vs/platform/contextkey/common/contextkey.ts",
+    "Symbol": "IContextKeyService",
+    "Module": "vs/workbench/contrib/scm/test/browser/scmViewPaneContainer.test.ts",
     "Context": "browser/common"
   },
   {
@@ -79016,6 +79058,12 @@
   {
     "Service": "contextKeyService@vs/platform/contextkey/common/contextkey.ts",
     "Symbol": "IContextKeyService",
+    "Module": "vs/workbench/test/browser/componentFixtures/chat/chatSeatRequest.fixture.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "contextKeyService@vs/platform/contextkey/common/contextkey.ts",
+    "Symbol": "IContextKeyService",
     "Module": "vs/workbench/test/browser/componentFixtures/chat/tabbedModelPicker.fixture.ts",
     "Context": "browser/common"
   },
@@ -79970,6 +80018,12 @@
   {
     "Service": "contextMenuService@vs/platform/contextview/browser/contextView.ts",
     "Symbol": "IContextMenuService",
+    "Module": "vs/workbench/contrib/chat/browser/planAwareness/chatSeatRequestWelcome.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "contextMenuService@vs/platform/contextview/browser/contextView.ts",
+    "Symbol": "IContextMenuService",
     "Module": "vs/workbench/contrib/chat/browser/speechToText/dictationActionViewItem.ts",
     "Context": "browser/common"
   },
@@ -80163,6 +80217,12 @@
     "Service": "contextMenuService@vs/platform/contextview/browser/contextView.ts",
     "Symbol": "IContextMenuService",
     "Module": "vs/workbench/contrib/chat/test/browser/chatManagement/modelRoutersWidget.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "contextMenuService@vs/platform/contextview/browser/contextView.ts",
+    "Symbol": "IContextMenuService",
+    "Module": "vs/workbench/contrib/chat/test/browser/planAwareness/chatSeatRequestWelcome.test.ts",
     "Context": "browser/common"
   },
   {
@@ -81327,6 +81387,12 @@
     "Service": "contextMenuService@vs/platform/contextview/browser/contextView.ts",
     "Symbol": "IContextMenuService",
     "Module": "vs/workbench/test/browser/actions/textInputActions.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "contextMenuService@vs/platform/contextview/browser/contextView.ts",
+    "Symbol": "IContextMenuService",
+    "Module": "vs/workbench/test/browser/componentFixtures/chat/chatSeatRequest.fixture.ts",
     "Context": "browser/common"
   },
   {
@@ -85298,6 +85364,12 @@
   {
     "Service": "contextViewService@vs/platform/contextview/browser/contextView.ts",
     "Symbol": "IContextViewService",
+    "Module": "vs/workbench/contrib/sessions/browser/views/sessionsListSearch.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "contextViewService@vs/platform/contextview/browser/contextView.ts",
+    "Symbol": "IContextViewService",
     "Module": "vs/workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditor.contribution.ts",
     "Context": "browser/common"
   },
@@ -85413,6 +85485,12 @@
     "Service": "contextViewService@vs/platform/contextview/browser/contextView.ts",
     "Symbol": "IContextViewService",
     "Module": "vs/workbench/test/browser/componentFixtures/chat/chatProgressContentPart.fixture.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "contextViewService@vs/platform/contextview/browser/contextView.ts",
+    "Symbol": "IContextViewService",
+    "Module": "vs/workbench/test/browser/componentFixtures/chat/chatSeatRequest.fixture.ts",
     "Context": "browser/common"
   },
   {
@@ -86726,12 +86804,6 @@
   {
     "Service": "customizationHarnessService@vs/workbench/contrib/chat/common/customizationHarnessService.ts",
     "Symbol": "ICustomizationHarnessService",
-    "Module": "vs/sessions/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.fixture.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "customizationHarnessService@vs/workbench/contrib/chat/common/customizationHarnessService.ts",
-    "Symbol": "ICustomizationHarnessService",
     "Module": "vs/sessions/contrib/sessions/test/browser/customizationsToolbar.test.ts",
     "Context": "browser/common"
   },
@@ -87302,12 +87374,6 @@
   {
     "Service": "customizationHarnessService@vs/workbench/contrib/chat/common/customizationHarnessService.ts",
     "Symbol": "ICustomizationHarnessService",
-    "Module": "vs/workbench/contrib/sessions/browser/aiCustomizationShortcutsWidget.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "customizationHarnessService@vs/workbench/contrib/chat/common/customizationHarnessService.ts",
-    "Symbol": "ICustomizationHarnessService",
     "Module": "vs/workbench/contrib/sessions/browser/customizationItems.ts",
     "Context": "browser/common"
   },
@@ -87321,18 +87387,6 @@
     "Service": "customizationHarnessService@vs/workbench/contrib/chat/common/customizationHarnessService.ts",
     "Symbol": "ICustomizationHarnessService",
     "Module": "vs/workbench/contrib/sessions/browser/customizationsNavigationState.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "customizationHarnessService@vs/workbench/contrib/chat/common/customizationHarnessService.ts",
-    "Symbol": "ICustomizationHarnessService",
-    "Module": "vs/workbench/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.test.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "customizationHarnessService@vs/workbench/contrib/chat/common/customizationHarnessService.ts",
-    "Symbol": "ICustomizationHarnessService",
-    "Module": "vs/workbench/contrib/sessions/test/browser/customizationCountWidget.test.ts",
     "Context": "browser/common"
   },
   {
@@ -88268,6 +88322,12 @@
   {
     "Service": "debugService@vs/workbench/contrib/debug/common/debug.ts",
     "Symbol": "IDebugService",
+    "Module": "vs/workbench/contrib/debug/test/browser/debugSession.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "debugService@vs/workbench/contrib/debug/common/debug.ts",
+    "Symbol": "IDebugService",
     "Module": "vs/workbench/contrib/debug/test/browser/debugSource.test.ts",
     "Context": "browser/common"
   },
@@ -88700,6 +88760,12 @@
   {
     "Service": "defaultAccountService@vs/platform/defaultAccount/common/defaultAccount.ts",
     "Symbol": "IDefaultAccountService",
+    "Module": "vs/workbench/contrib/chat/browser/chatDailyUsage.contribution.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "defaultAccountService@vs/platform/defaultAccount/common/defaultAccount.ts",
+    "Symbol": "IDefaultAccountService",
     "Module": "vs/workbench/contrib/chat/browser/chatManagement/chatModelsWidget.ts",
     "Context": "browser/common"
   },
@@ -88743,6 +88809,18 @@
     "Service": "defaultAccountService@vs/platform/defaultAccount/common/defaultAccount.ts",
     "Symbol": "IDefaultAccountService",
     "Module": "vs/workbench/contrib/chat/browser/planAwareness/chatPlanWelcome.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "defaultAccountService@vs/platform/defaultAccount/common/defaultAccount.ts",
+    "Symbol": "IDefaultAccountService",
+    "Module": "vs/workbench/contrib/chat/browser/planAwareness/chatSeatRequestWelcome.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "defaultAccountService@vs/platform/defaultAccount/common/defaultAccount.ts",
+    "Symbol": "IDefaultAccountService",
+    "Module": "vs/workbench/contrib/chat/browser/planAwareness/chatSeatRequests.ts",
     "Context": "browser/common"
   },
   {
@@ -88898,6 +88976,12 @@
   {
     "Service": "defaultAccountService@vs/platform/defaultAccount/common/defaultAccount.ts",
     "Symbol": "IDefaultAccountService",
+    "Module": "vs/workbench/contrib/chat/test/browser/chatDailyUsage.contribution.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "defaultAccountService@vs/platform/defaultAccount/common/defaultAccount.ts",
+    "Symbol": "IDefaultAccountService",
     "Module": "vs/workbench/contrib/chat/test/browser/chatSetup/chatSetup.test.ts",
     "Context": "browser/common"
   },
@@ -88923,6 +89007,12 @@
     "Service": "defaultAccountService@vs/platform/defaultAccount/common/defaultAccount.ts",
     "Symbol": "IDefaultAccountService",
     "Module": "vs/workbench/contrib/chat/test/browser/chatStatusDashboard.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "defaultAccountService@vs/platform/defaultAccount/common/defaultAccount.ts",
+    "Symbol": "IDefaultAccountService",
+    "Module": "vs/workbench/contrib/chat/test/browser/planAwareness/chatSeatRequestWelcome.test.ts",
     "Context": "browser/common"
   },
   {
@@ -89283,6 +89373,12 @@
     "Service": "defaultAccountService@vs/platform/defaultAccount/common/defaultAccount.ts",
     "Symbol": "IDefaultAccountService",
     "Module": "vs/workbench/services/policies/test/browser/multiplexPolicyService.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "defaultAccountService@vs/platform/defaultAccount/common/defaultAccount.ts",
+    "Symbol": "IDefaultAccountService",
+    "Module": "vs/workbench/test/browser/componentFixtures/chat/chatSeatRequest.fixture.ts",
     "Context": "browser/common"
   },
   {
@@ -92780,6 +92876,18 @@
   {
     "Service": "editorGroupsService@vs/workbench/services/editor/common/editorGroupsService.ts",
     "Symbol": "IEditorGroupsService",
+    "Module": "vs/sessions/contrib/sessions/test/browser/sessionsList.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "editorGroupsService@vs/workbench/services/editor/common/editorGroupsService.ts",
+    "Symbol": "IEditorGroupsService",
+    "Module": "vs/sessions/contrib/sessions/test/browser/sessionsListFixtureUtils.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "editorGroupsService@vs/workbench/services/editor/common/editorGroupsService.ts",
+    "Symbol": "IEditorGroupsService",
     "Module": "vs/sessions/contrib/sessions/test/browser/sessionsTitleBarWidget.test.ts",
     "Context": "browser/common"
   },
@@ -93344,6 +93452,12 @@
   {
     "Service": "editorGroupsService@vs/workbench/services/editor/common/editorGroupsService.ts",
     "Symbol": "IEditorGroupsService",
+    "Module": "vs/workbench/contrib/chat/test/browser/agentHost/agentHostEditReview.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "editorGroupsService@vs/workbench/services/editor/common/editorGroupsService.ts",
+    "Symbol": "IEditorGroupsService",
     "Module": "vs/workbench/contrib/chat/test/browser/agentSessions/agentHost/agentHostChatMoveEditors.test.ts",
     "Context": "browser/common"
   },
@@ -93531,6 +93645,12 @@
     "Service": "editorGroupsService@vs/workbench/services/editor/common/editorGroupsService.ts",
     "Symbol": "IEditorGroupsService",
     "Module": "vs/workbench/contrib/files/test/browser/newTabButtonActions.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "editorGroupsService@vs/workbench/services/editor/common/editorGroupsService.ts",
+    "Symbol": "IEditorGroupsService",
+    "Module": "vs/workbench/contrib/files/test/browser/openEditorsView.test.ts",
     "Context": "browser/common"
   },
   {
@@ -93764,6 +93884,12 @@
   {
     "Service": "editorGroupsService@vs/workbench/services/editor/common/editorGroupsService.ts",
     "Symbol": "IEditorGroupsService",
+    "Module": "vs/workbench/contrib/scm/test/browser/workingSet.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "editorGroupsService@vs/workbench/services/editor/common/editorGroupsService.ts",
+    "Symbol": "IEditorGroupsService",
     "Module": "vs/workbench/contrib/search/browser/anythingQuickAccess.ts",
     "Context": "browser/common"
   },
@@ -93884,6 +94010,12 @@
   {
     "Service": "editorGroupsService@vs/workbench/services/editor/common/editorGroupsService.ts",
     "Symbol": "IEditorGroupsService",
+    "Module": "vs/workbench/contrib/sessions/browser/views/sessionsList.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "editorGroupsService@vs/workbench/services/editor/common/editorGroupsService.ts",
+    "Symbol": "IEditorGroupsService",
     "Module": "vs/workbench/contrib/sessions/browser/windowCanvas.ts",
     "Context": "browser/common"
   },
@@ -93969,6 +94101,12 @@
     "Service": "editorGroupsService@vs/workbench/services/editor/common/editorGroupsService.ts",
     "Symbol": "IEditorGroupsService",
     "Module": "vs/workbench/contrib/splash/browser/partsSplash.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "editorGroupsService@vs/workbench/services/editor/common/editorGroupsService.ts",
+    "Symbol": "IEditorGroupsService",
+    "Module": "vs/workbench/contrib/splash/test/browser/partsSplash.test.ts",
     "Context": "browser/common"
   },
   {
@@ -94820,6 +94958,12 @@
   {
     "Service": "editorResolverService@vs/workbench/services/editor/common/editorResolverService.ts",
     "Symbol": "IEditorResolverService",
+    "Module": "vs/workbench/contrib/files/test/browser/binaryFileEditor.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "editorResolverService@vs/workbench/services/editor/common/editorResolverService.ts",
+    "Symbol": "IEditorResolverService",
     "Module": "vs/workbench/contrib/files/test/browser/explorerView.test.ts",
     "Context": "browser/common"
   },
@@ -94965,6 +95109,12 @@
     "Service": "editorResolverService@vs/workbench/services/editor/common/editorResolverService.ts",
     "Symbol": "IEditorResolverService",
     "Module": "vs/workbench/test/browser/componentFixtures/chat/chatFixtureUtils.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "editorResolverService@vs/workbench/services/editor/common/editorResolverService.ts",
+    "Symbol": "IEditorResolverService",
+    "Module": "vs/workbench/test/browser/componentFixtures/editor/binaryFileEditor.fixture.ts",
     "Context": "browser/common"
   },
   {
@@ -95421,12 +95571,6 @@
     "Service": "editorService@vs/workbench/services/editor/common/editorService.ts",
     "Symbol": "IEditorService",
     "Module": "vs/sessions/contrib/sessions/browser/sessionDetailsAction.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "editorService@vs/workbench/services/editor/common/editorService.ts",
-    "Symbol": "IEditorService",
-    "Module": "vs/sessions/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.fixture.ts",
     "Context": "browser/common"
   },
   {
@@ -97178,6 +97322,12 @@
   {
     "Service": "editorService@vs/workbench/services/editor/common/editorService.ts",
     "Symbol": "IEditorService",
+    "Module": "vs/workbench/contrib/debug/test/browser/debugConfigurationManager.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "editorService@vs/workbench/services/editor/common/editorService.ts",
+    "Symbol": "IEditorService",
     "Module": "vs/workbench/contrib/debug/test/browser/disassemblyView.test.ts",
     "Context": "browser/common"
   },
@@ -97286,6 +97436,12 @@
   {
     "Service": "editorService@vs/workbench/services/editor/common/editorService.ts",
     "Symbol": "IEditorService",
+    "Module": "vs/workbench/contrib/files/browser/editors/binaryFileEditor.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "editorService@vs/workbench/services/editor/common/editorService.ts",
+    "Symbol": "IEditorService",
     "Module": "vs/workbench/contrib/files/browser/editors/fileEditorInput.ts",
     "Context": "browser/common"
   },
@@ -97376,7 +97532,19 @@
   {
     "Service": "editorService@vs/workbench/services/editor/common/editorService.ts",
     "Symbol": "IEditorService",
+    "Module": "vs/workbench/contrib/files/test/browser/binaryFileEditor.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "editorService@vs/workbench/services/editor/common/editorService.ts",
+    "Symbol": "IEditorService",
     "Module": "vs/workbench/contrib/files/test/browser/editorAutoSave.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "editorService@vs/workbench/services/editor/common/editorService.ts",
+    "Symbol": "IEditorService",
+    "Module": "vs/workbench/contrib/files/test/browser/explorerView.test.ts",
     "Context": "browser/common"
   },
   {
@@ -98133,6 +98301,12 @@
     "Service": "editorService@vs/workbench/services/editor/common/editorService.ts",
     "Symbol": "IEditorService",
     "Module": "vs/workbench/contrib/scm/browser/scmViewService.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "editorService@vs/workbench/services/editor/common/editorService.ts",
+    "Symbol": "IEditorService",
+    "Module": "vs/workbench/contrib/scm/test/browser/quickDiffDecorator.test.ts",
     "Context": "browser/common"
   },
   {
@@ -99267,6 +99441,12 @@
     "Service": "editorService@vs/workbench/services/editor/common/editorService.ts",
     "Symbol": "IEditorService",
     "Module": "vs/workbench/test/browser/componentFixtures/chat/tabbedModelPicker.fixture.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "editorService@vs/workbench/services/editor/common/editorService.ts",
+    "Symbol": "IEditorService",
+    "Module": "vs/workbench/test/browser/componentFixtures/editor/binaryFileEditor.fixture.ts",
     "Context": "browser/common"
   },
   {
@@ -102422,6 +102602,18 @@
   {
     "Service": "extensionManagementServerService@vs/workbench/services/extensionManagement/common/extensionManagement.ts",
     "Symbol": "IExtensionManagementServerService",
+    "Module": "vs/workbench/contrib/files/browser/editors/binaryFileEditor.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "extensionManagementServerService@vs/workbench/services/extensionManagement/common/extensionManagement.ts",
+    "Symbol": "IExtensionManagementServerService",
+    "Module": "vs/workbench/contrib/files/test/browser/binaryFileEditor.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "extensionManagementServerService@vs/workbench/services/extensionManagement/common/extensionManagement.ts",
+    "Symbol": "IExtensionManagementServerService",
     "Module": "vs/workbench/contrib/notebook/browser/viewParts/notebookKernelQuickPickStrategy.ts",
     "Context": "browser/common"
   },
@@ -102477,6 +102669,12 @@
     "Service": "extensionManagementServerService@vs/workbench/services/extensionManagement/common/extensionManagement.ts",
     "Symbol": "IExtensionManagementServerService",
     "Module": "vs/workbench/services/extensionManagement/test/browser/extensionManagementService.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "extensionManagementServerService@vs/workbench/services/extensionManagement/common/extensionManagement.ts",
+    "Symbol": "IExtensionManagementServerService",
+    "Module": "vs/workbench/test/browser/componentFixtures/editor/binaryFileEditor.fixture.ts",
     "Context": "browser/common"
   },
   {
@@ -105476,6 +105674,18 @@
   {
     "Service": "extensionsWorkbenchService@vs/workbench/contrib/extensions/common/extensions.ts",
     "Symbol": "IExtensionsWorkbenchService",
+    "Module": "vs/workbench/contrib/files/browser/editors/binaryFileEditor.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "extensionsWorkbenchService@vs/workbench/contrib/extensions/common/extensions.ts",
+    "Symbol": "IExtensionsWorkbenchService",
+    "Module": "vs/workbench/contrib/files/test/browser/binaryFileEditor.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "extensionsWorkbenchService@vs/workbench/contrib/extensions/common/extensions.ts",
+    "Symbol": "IExtensionsWorkbenchService",
     "Module": "vs/workbench/contrib/format/browser/formatActionsNone.ts",
     "Context": "browser/common"
   },
@@ -105609,6 +105819,12 @@
     "Service": "extensionsWorkbenchService@vs/workbench/contrib/extensions/common/extensions.ts",
     "Symbol": "IExtensionsWorkbenchService",
     "Module": "vs/workbench/test/browser/componentFixtures/chat/chatFixtureUtils.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "extensionsWorkbenchService@vs/workbench/contrib/extensions/common/extensions.ts",
+    "Symbol": "IExtensionsWorkbenchService",
+    "Module": "vs/workbench/test/browser/componentFixtures/editor/binaryFileEditor.fixture.ts",
     "Context": "browser/common"
   },
   {
@@ -109749,6 +109965,12 @@
     "Service": "fileService@vs/platform/files/common/files.ts",
     "Symbol": "IFileService",
     "Module": "vs/workbench/contrib/debug/browser/linkDetector.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "fileService@vs/platform/files/common/files.ts",
+    "Symbol": "IFileService",
+    "Module": "vs/workbench/contrib/debug/test/browser/debugConfigurationManager.test.ts",
     "Context": "browser/common"
   },
   {
@@ -114248,6 +114470,12 @@
   {
     "Service": "hostService@vs/workbench/services/host/browser/host.ts",
     "Symbol": "IHostService",
+    "Module": "vs/workbench/contrib/chat/browser/planAwareness/chatSeatRequestWelcome.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "hostService@vs/workbench/services/host/browser/host.ts",
+    "Symbol": "IHostService",
     "Module": "vs/workbench/contrib/chat/browser/pluginUrlHandler.ts",
     "Context": "browser/common"
   },
@@ -114369,6 +114597,12 @@
     "Service": "hostService@vs/workbench/services/host/browser/host.ts",
     "Symbol": "IHostService",
     "Module": "vs/workbench/contrib/chat/test/browser/continueOnPhone/continueOnPhoneDialog.fixture.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "hostService@vs/workbench/services/host/browser/host.ts",
+    "Symbol": "IHostService",
+    "Module": "vs/workbench/contrib/chat/test/browser/planAwareness/chatSeatRequestWelcome.test.ts",
     "Context": "browser/common"
   },
   {
@@ -115184,6 +115418,12 @@
   {
     "Service": "hostService@vs/workbench/services/host/browser/host.ts",
     "Symbol": "IHostService",
+    "Module": "vs/workbench/test/browser/componentFixtures/chat/chatSeatRequest.fixture.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "hostService@vs/workbench/services/host/browser/host.ts",
+    "Symbol": "IHostService",
     "Module": "vs/workbench/test/browser/componentFixtures/migrationProgressNotification.fixture.ts",
     "Context": "browser/common"
   },
@@ -115676,12 +115916,6 @@
   {
     "Service": "hoverService@vs/platform/hover/browser/hover.ts",
     "Symbol": "IHoverService",
-    "Module": "vs/sessions/contrib/sessions/browser/customizationsToolbar.contribution.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "hoverService@vs/platform/hover/browser/hover.ts",
-    "Symbol": "IHoverService",
     "Module": "vs/sessions/contrib/sessions/browser/sessionsActions.ts",
     "Context": "browser/common"
   },
@@ -115707,12 +115941,6 @@
     "Service": "hoverService@vs/platform/hover/browser/hover.ts",
     "Symbol": "IHoverService",
     "Module": "vs/sessions/contrib/sessions/test/browser/automationsView.test.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "hoverService@vs/platform/hover/browser/hover.ts",
-    "Symbol": "IHoverService",
-    "Module": "vs/sessions/contrib/sessions/test/browser/customizationsToolbar.test.ts",
     "Context": "browser/common"
   },
   {
@@ -116684,6 +116912,12 @@
   {
     "Service": "hoverService@vs/platform/hover/browser/hover.ts",
     "Symbol": "IHoverService",
+    "Module": "vs/workbench/contrib/chat/test/browser/planAwareness/chatSeatRequestWelcome.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "hoverService@vs/platform/hover/browser/hover.ts",
+    "Symbol": "IHoverService",
     "Module": "vs/workbench/contrib/chat/test/browser/sessionObserver/sessionObserver.test.ts",
     "Context": "browser/common"
   },
@@ -117062,6 +117296,12 @@
   {
     "Service": "hoverService@vs/platform/hover/browser/hover.ts",
     "Symbol": "IHoverService",
+    "Module": "vs/workbench/contrib/files/browser/editors/binaryFileEditor.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "hoverService@vs/platform/hover/browser/hover.ts",
+    "Symbol": "IHoverService",
     "Module": "vs/workbench/contrib/files/browser/views/emptyView.ts",
     "Context": "browser/common"
   },
@@ -117321,12 +117561,6 @@
     "Service": "hoverService@vs/platform/hover/browser/hover.ts",
     "Symbol": "IHoverService",
     "Module": "vs/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorWidget.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "hoverService@vs/platform/hover/browser/hover.ts",
-    "Symbol": "IHoverService",
-    "Module": "vs/workbench/contrib/sessions/browser/aiCustomizationShortcutsWidget.ts",
     "Context": "browser/common"
   },
   {
@@ -120056,12 +120290,6 @@
   {
     "Service": "instantiationService@vs/platform/instantiation/common/instantiation.ts",
     "Symbol": "IInstantiationService",
-    "Module": "vs/sessions/contrib/sessions/test/browser/customizationsToolbar.test.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "instantiationService@vs/platform/instantiation/common/instantiation.ts",
-    "Symbol": "IInstantiationService",
     "Module": "vs/sessions/contrib/sessions/test/browser/sessionsList.test.ts",
     "Context": "browser/common"
   },
@@ -121725,6 +121953,12 @@
     "Service": "instantiationService@vs/platform/instantiation/common/instantiation.ts",
     "Symbol": "IInstantiationService",
     "Module": "vs/workbench/contrib/chat/browser/planAwareness/chatPlanWelcome.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "instantiationService@vs/platform/instantiation/common/instantiation.ts",
+    "Symbol": "IInstantiationService",
+    "Module": "vs/workbench/contrib/chat/browser/planAwareness/chatSeatRequestWelcome.ts",
     "Context": "browser/common"
   },
   {
@@ -124641,12 +124875,6 @@
     "Service": "instantiationService@vs/platform/instantiation/common/instantiation.ts",
     "Symbol": "IInstantiationService",
     "Module": "vs/workbench/contrib/sessions/browser/agentsView/editorWindowSessionsList.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "instantiationService@vs/platform/instantiation/common/instantiation.ts",
-    "Symbol": "IInstantiationService",
-    "Module": "vs/workbench/contrib/sessions/browser/aiCustomizationShortcutsWidget.ts",
     "Context": "browser/common"
   },
   {
@@ -134960,6 +135188,12 @@
   {
     "Service": "layoutService@vs/platform/layout/browser/layoutService.ts",
     "Symbol": "ILayoutService",
+    "Module": "vs/workbench/test/browser/componentFixtures/chat/chatSeatRequest.fixture.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "layoutService@vs/platform/layout/browser/layoutService.ts",
+    "Symbol": "ILayoutService",
     "Module": "vs/workbench/test/browser/componentFixtures/chat/chatWorkPresentation.fixture.ts",
     "Context": "browser/common"
   },
@@ -135945,6 +136179,12 @@
     "Service": "lifecycleService@vs/workbench/services/lifecycle/common/lifecycle.ts",
     "Symbol": "ILifecycleService",
     "Module": "vs/workbench/contrib/splash/browser/partsSplash.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "lifecycleService@vs/workbench/services/lifecycle/common/lifecycle.ts",
+    "Symbol": "ILifecycleService",
+    "Module": "vs/workbench/contrib/splash/test/browser/partsSplash.test.ts",
     "Context": "browser/common"
   },
   {
@@ -140414,6 +140654,12 @@
   {
     "Service": "logService@vs/platform/log/common/log.ts",
     "Symbol": "ILogService",
+    "Module": "vs/platform/request/node/loopbackProxies.ts",
+    "Context": "node"
+  },
+  {
+    "Service": "logService@vs/platform/log/common/log.ts",
+    "Symbol": "ILogService",
     "Module": "vs/platform/request/node/nativeProxyAuth.ts",
     "Context": "node"
   },
@@ -143042,6 +143288,12 @@
   {
     "Service": "logService@vs/platform/log/common/log.ts",
     "Symbol": "ILogService",
+    "Module": "vs/workbench/contrib/chat/browser/chatDailyUsage.contribution.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "logService@vs/platform/log/common/log.ts",
+    "Symbol": "ILogService",
     "Module": "vs/workbench/contrib/chat/browser/chatDebug/agentHostChatDebugProvider.ts",
     "Context": "browser/common"
   },
@@ -143283,6 +143535,18 @@
     "Service": "logService@vs/platform/log/common/log.ts",
     "Symbol": "ILogService",
     "Module": "vs/workbench/contrib/chat/browser/planAgentDefaultModel.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "logService@vs/platform/log/common/log.ts",
+    "Symbol": "ILogService",
+    "Module": "vs/workbench/contrib/chat/browser/planAwareness/chatSeatRequestWelcome.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "logService@vs/platform/log/common/log.ts",
+    "Symbol": "ILogService",
+    "Module": "vs/workbench/contrib/chat/browser/planAwareness/chatSeatRequests.ts",
     "Context": "browser/common"
   },
   {
@@ -144272,6 +144536,12 @@
   {
     "Service": "logService@vs/platform/log/common/log.ts",
     "Symbol": "ILogService",
+    "Module": "vs/workbench/contrib/chat/test/browser/planAwareness/chatSeatRequestWelcome.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "logService@vs/platform/log/common/log.ts",
+    "Symbol": "ILogService",
     "Module": "vs/workbench/contrib/chat/test/browser/plugins/agentPluginRepositoryService.test.ts",
     "Context": "browser/common"
   },
@@ -144854,6 +145124,12 @@
   {
     "Service": "logService@vs/platform/log/common/log.ts",
     "Symbol": "ILogService",
+    "Module": "vs/workbench/contrib/files/browser/editors/binaryFileEditor.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "logService@vs/platform/log/common/log.ts",
+    "Symbol": "ILogService",
     "Module": "vs/workbench/contrib/files/browser/explorerViewlet.ts",
     "Context": "browser/common"
   },
@@ -145419,6 +145695,12 @@
     "Service": "logService@vs/platform/log/common/log.ts",
     "Symbol": "ILogService",
     "Module": "vs/workbench/contrib/search/browser/notebookSearch/notebookSearchService.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "logService@vs/platform/log/common/log.ts",
+    "Symbol": "ILogService",
+    "Module": "vs/workbench/contrib/search/browser/search.common.contribution.ts",
     "Context": "browser/common"
   },
   {
@@ -147430,6 +147712,12 @@
     "Symbol": "ILogService",
     "Module": "vs/workbench/services/workspaces/test/electron-browser/workspaceEditingService.test.ts",
     "Context": "electron-browser"
+  },
+  {
+    "Service": "logService@vs/platform/log/common/log.ts",
+    "Symbol": "ILogService",
+    "Module": "vs/workbench/test/browser/componentFixtures/chat/chatSeatRequest.fixture.ts",
+    "Context": "browser/common"
   },
   {
     "Service": "logService@vs/platform/log/common/log.ts",
@@ -150560,12 +150848,6 @@
   {
     "Service": "menuService@vs/platform/actions/common/actions.ts",
     "Symbol": "IMenuService",
-    "Module": "vs/sessions/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.fixture.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "menuService@vs/platform/actions/common/actions.ts",
-    "Symbol": "IMenuService",
     "Module": "vs/sessions/contrib/sessions/test/browser/automationsView.fixture.ts",
     "Context": "browser/common"
   },
@@ -151485,12 +151767,6 @@
     "Service": "menuService@vs/platform/actions/common/actions.ts",
     "Symbol": "IMenuService",
     "Module": "vs/workbench/contrib/sessions/test/browser/agentFeedback/agentFeedbackEditorOverlayWidget.fixture.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "menuService@vs/platform/actions/common/actions.ts",
-    "Symbol": "IMenuService",
-    "Module": "vs/workbench/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.test.ts",
     "Context": "browser/common"
   },
   {
@@ -158408,8 +158684,20 @@
   {
     "Service": "notificationService@vs/platform/notification/common/notification.ts",
     "Symbol": "INotificationService",
+    "Module": "vs/workbench/contrib/extensions/test/electron-browser/extensionsActions.test.ts",
+    "Context": "electron-browser"
+  },
+  {
+    "Service": "notificationService@vs/platform/notification/common/notification.ts",
+    "Symbol": "INotificationService",
     "Module": "vs/workbench/contrib/extensions/test/electron-browser/extensionsWorkbenchService.test.ts",
     "Context": "electron-browser"
+  },
+  {
+    "Service": "notificationService@vs/platform/notification/common/notification.ts",
+    "Symbol": "INotificationService",
+    "Module": "vs/workbench/contrib/files/browser/editors/binaryFileEditor.ts",
+    "Context": "browser/common"
   },
   {
     "Service": "notificationService@vs/platform/notification/common/notification.ts",
@@ -158912,6 +159200,12 @@
   {
     "Service": "notificationService@vs/platform/notification/common/notification.ts",
     "Symbol": "INotificationService",
+    "Module": "vs/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackContextView.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "notificationService@vs/platform/notification/common/notification.ts",
+    "Symbol": "INotificationService",
     "Module": "vs/workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorInputContribution.ts",
     "Context": "browser/common"
   },
@@ -159280,6 +159574,12 @@
     "Symbol": "INotificationService",
     "Module": "vs/workbench/contrib/sessions/providers/remoteAgentHost/test/electron-browser/tunnelAgentHostServiceImpl.test.ts",
     "Context": "electron-browser"
+  },
+  {
+    "Service": "notificationService@vs/platform/notification/common/notification.ts",
+    "Symbol": "INotificationService",
+    "Module": "vs/workbench/contrib/sessions/test/browser/agentFeedback/agentFeedbackAttachment.test.ts",
+    "Context": "browser/common"
   },
   {
     "Service": "notificationService@vs/platform/notification/common/notification.ts",
@@ -161486,6 +161786,12 @@
   {
     "Service": "openerService@vs/platform/opener/common/opener.ts",
     "Symbol": "IOpenerService",
+    "Module": "vs/workbench/contrib/chat/test/browser/planAwareness/chatSeatRequestWelcome.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "openerService@vs/platform/opener/common/opener.ts",
+    "Symbol": "IOpenerService",
     "Module": "vs/workbench/contrib/chat/test/browser/promptSyntax/newPromptFileActions.test.ts",
     "Context": "browser/common"
   },
@@ -161858,7 +162164,19 @@
   {
     "Service": "openerService@vs/platform/opener/common/opener.ts",
     "Symbol": "IOpenerService",
+    "Module": "vs/workbench/contrib/files/test/browser/binaryFileEditor.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "openerService@vs/platform/opener/common/opener.ts",
+    "Symbol": "IOpenerService",
     "Module": "vs/workbench/contrib/files/test/browser/explorerView.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "openerService@vs/platform/opener/common/opener.ts",
+    "Symbol": "IOpenerService",
+    "Module": "vs/workbench/contrib/files/test/browser/openEditorsView.test.ts",
     "Context": "browser/common"
   },
   {
@@ -163238,19 +163556,7 @@
   {
     "Service": "paneCompositePartService@vs/workbench/services/panecomposite/browser/panecomposite.ts",
     "Symbol": "IPaneCompositePartService",
-    "Module": "vs/workbench/contrib/debug/browser/debugCommands.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "paneCompositePartService@vs/workbench/services/panecomposite/browser/panecomposite.ts",
-    "Symbol": "IPaneCompositePartService",
     "Module": "vs/workbench/contrib/debug/browser/debugService.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "paneCompositePartService@vs/workbench/services/panecomposite/browser/panecomposite.ts",
-    "Symbol": "IPaneCompositePartService",
-    "Module": "vs/workbench/contrib/debug/browser/debugSession.ts",
     "Context": "browser/common"
   },
   {
@@ -164277,6 +164583,12 @@
     "Service": "pinnedCanvasService@vs/workbench/contrib/sessions/browser/pinnedCanvases.ts",
     "Symbol": "IPinnedCanvasService",
     "Module": "vs/workbench/contrib/sessions/browser/views/sessionsListActions.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "pinnedCanvasService@vs/workbench/contrib/sessions/browser/pinnedCanvases.ts",
+    "Symbol": "IPinnedCanvasService",
+    "Module": "vs/workbench/contrib/sessions/browser/views/sessionsListDragAndDrop.ts",
     "Context": "browser/common"
   },
   {
@@ -167918,7 +168230,19 @@
   {
     "Service": "productService@vs/platform/product/common/productService.ts",
     "Symbol": "IProductService",
+    "Module": "vs/workbench/contrib/files/browser/editors/binaryFileEditor.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "productService@vs/platform/product/common/productService.ts",
+    "Symbol": "IProductService",
     "Module": "vs/workbench/contrib/files/browser/editors/textFileSaveErrorHandler.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "productService@vs/platform/product/common/productService.ts",
+    "Symbol": "IProductService",
+    "Module": "vs/workbench/contrib/files/test/browser/binaryFileEditor.test.ts",
     "Context": "browser/common"
   },
   {
@@ -169238,6 +169562,12 @@
   {
     "Service": "productService@vs/platform/product/common/productService.ts",
     "Symbol": "IProductService",
+    "Module": "vs/workbench/test/browser/componentFixtures/editor/binaryFileEditor.fixture.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "productService@vs/platform/product/common/productService.ts",
+    "Symbol": "IProductService",
     "Module": "vs/workbench/test/browser/componentFixtures/editor/inlineChatZoneWidget.fixture.ts",
     "Context": "browser/common"
   },
@@ -170481,6 +170811,12 @@
     "Service": "quickDiff@vs/workbench/contrib/scm/common/quickDiff.ts",
     "Symbol": "IQuickDiffService",
     "Module": "vs/workbench/contrib/scm/common/quickDiffService.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "quickDiff@vs/workbench/contrib/scm/common/quickDiff.ts",
+    "Symbol": "IQuickDiffService",
+    "Module": "vs/workbench/contrib/scm/test/browser/quickDiffDecorator.test.ts",
     "Context": "browser/common"
   },
   {
@@ -176378,7 +176714,19 @@
   {
     "Service": "scm@vs/workbench/contrib/scm/common/scm.ts",
     "Symbol": "ISCMService",
+    "Module": "vs/workbench/contrib/scm/test/browser/scmHistoryViewPane.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "scm@vs/workbench/contrib/scm/common/scm.ts",
+    "Symbol": "ISCMService",
     "Module": "vs/workbench/contrib/scm/test/browser/scmViewService.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "scm@vs/workbench/contrib/scm/common/scm.ts",
+    "Symbol": "ISCMService",
+    "Module": "vs/workbench/contrib/scm/test/browser/workingSet.test.ts",
     "Context": "browser/common"
   },
   {
@@ -176517,6 +176865,12 @@
     "Service": "scmView@vs/workbench/contrib/scm/common/scm.ts",
     "Symbol": "ISCMViewService",
     "Module": "vs/workbench/contrib/scm/test/browser/activity.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "scmView@vs/workbench/contrib/scm/common/scm.ts",
+    "Symbol": "ISCMViewService",
+    "Module": "vs/workbench/contrib/scm/test/browser/scmHistoryViewPane.test.ts",
     "Context": "browser/common"
   },
   {
@@ -178256,6 +178610,12 @@
   {
     "Service": "sessionComparisonService@vs/workbench/contrib/sessions/common/sessionComparison.ts",
     "Symbol": "ISessionComparisonService",
+    "Module": "vs/workbench/contrib/sessions/browser/views/sessionsListSearch.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "sessionComparisonService@vs/workbench/contrib/sessions/common/sessionComparison.ts",
+    "Symbol": "ISessionComparisonService",
     "Module": "vs/workbench/contrib/sessions/browser/views/sessionsView.ts",
     "Context": "browser/common"
   },
@@ -179199,6 +179559,12 @@
     "Service": "sessionGroupsService@vs/workbench/contrib/sessions/browser/sessionGroupsService.ts",
     "Symbol": "ISessionGroupsService",
     "Module": "vs/workbench/contrib/sessions/browser/views/sessionsListHelpers.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "sessionGroupsService@vs/workbench/contrib/sessions/browser/sessionGroupsService.ts",
+    "Symbol": "ISessionGroupsService",
+    "Module": "vs/workbench/contrib/sessions/browser/views/sessionsListSearch.ts",
     "Context": "browser/common"
   },
   {
@@ -186176,6 +186542,12 @@
   {
     "Service": "sessionsProvidersService@vs/workbench/contrib/sessions/browser/sessionsProvidersService.ts",
     "Symbol": "ISessionsProvidersService",
+    "Module": "vs/workbench/contrib/sessions/browser/views/sessionsListSearch.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "sessionsProvidersService@vs/workbench/contrib/sessions/browser/sessionsProvidersService.ts",
+    "Symbol": "ISessionsProvidersService",
     "Module": "vs/workbench/contrib/sessions/browser/views/sessionsView.ts",
     "Context": "browser/common"
   },
@@ -187580,12 +187952,6 @@
   {
     "Service": "sessionsService@vs/workbench/contrib/sessions/browser/sessionsService.ts",
     "Symbol": "ISessionsService",
-    "Module": "vs/sessions/contrib/sessions/test/browser/aiCustomizationShortcutsWidget.fixture.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "sessionsService@vs/workbench/contrib/sessions/browser/sessionsService.ts",
-    "Symbol": "ISessionsService",
     "Module": "vs/sessions/contrib/sessions/test/browser/automationsView.fixture.ts",
     "Context": "browser/common"
   },
@@ -188769,6 +189135,12 @@
     "Service": "sizeService@vs/platform/theme/common/sizeService.ts",
     "Symbol": "ISizeService",
     "Module": "vs/workbench/contrib/splash/browser/partsSplash.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "sizeService@vs/platform/theme/common/sizeService.ts",
+    "Symbol": "ISizeService",
+    "Module": "vs/workbench/contrib/splash/test/browser/partsSplash.test.ts",
     "Context": "browser/common"
   },
   {
@@ -190796,12 +191168,6 @@
   {
     "Service": "storageService@vs/platform/storage/common/storage.ts",
     "Symbol": "IStorageService",
-    "Module": "vs/sessions/contrib/sessions/test/browser/customizationsToolbar.test.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "storageService@vs/platform/storage/common/storage.ts",
-    "Symbol": "IStorageService",
     "Module": "vs/sessions/contrib/sessions/test/browser/sessionNestedStatus.test.ts",
     "Context": "browser/common"
   },
@@ -191804,6 +192170,18 @@
   {
     "Service": "storageService@vs/platform/storage/common/storage.ts",
     "Symbol": "IStorageService",
+    "Module": "vs/workbench/contrib/chat/browser/planAwareness/chatSeatRequestWelcome.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "storageService@vs/platform/storage/common/storage.ts",
+    "Symbol": "IStorageService",
+    "Module": "vs/workbench/contrib/chat/browser/planAwareness/chatSeatRequests.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "storageService@vs/platform/storage/common/storage.ts",
+    "Symbol": "IStorageService",
     "Module": "vs/workbench/contrib/chat/browser/pluginGitCommandService.ts",
     "Context": "browser/common"
   },
@@ -192254,6 +192632,12 @@
   {
     "Service": "storageService@vs/platform/storage/common/storage.ts",
     "Symbol": "IStorageService",
+    "Module": "vs/workbench/contrib/chat/test/browser/agentHost/agentHostEditReview.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "storageService@vs/platform/storage/common/storage.ts",
+    "Symbol": "IStorageService",
     "Module": "vs/workbench/contrib/chat/test/browser/agentSessions/agentHost/agentHostChatMoveEditors.test.ts",
     "Context": "browser/common"
   },
@@ -192417,6 +192801,12 @@
     "Service": "storageService@vs/platform/storage/common/storage.ts",
     "Symbol": "IStorageService",
     "Module": "vs/workbench/contrib/chat/test/browser/hasByokModelsContribution.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "storageService@vs/platform/storage/common/storage.ts",
+    "Symbol": "IStorageService",
+    "Module": "vs/workbench/contrib/chat/test/browser/planAwareness/chatSeatRequestWelcome.test.ts",
     "Context": "browser/common"
   },
   {
@@ -193454,6 +193844,12 @@
   {
     "Service": "storageService@vs/platform/storage/common/storage.ts",
     "Symbol": "IStorageService",
+    "Module": "vs/workbench/contrib/scm/test/browser/scmViewService.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "storageService@vs/platform/storage/common/storage.ts",
+    "Symbol": "IStorageService",
     "Module": "vs/workbench/contrib/screenshotTool/electron-browser/appWindowScreenshot.ts",
     "Context": "electron-browser"
   },
@@ -193545,12 +193941,6 @@
     "Service": "storageService@vs/platform/storage/common/storage.ts",
     "Symbol": "IStorageService",
     "Module": "vs/workbench/contrib/sessions/browser/agentsWindowExtensionSuggestions.ts",
-    "Context": "browser/common"
-  },
-  {
-    "Service": "storageService@vs/platform/storage/common/storage.ts",
-    "Symbol": "IStorageService",
-    "Module": "vs/workbench/contrib/sessions/browser/aiCustomizationShortcutsWidget.ts",
     "Context": "browser/common"
   },
   {
@@ -195345,6 +195735,12 @@
     "Service": "storageService@vs/platform/storage/common/storage.ts",
     "Symbol": "IStorageService",
     "Module": "vs/workbench/test/browser/appearanceCustomization.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "storageService@vs/platform/storage/common/storage.ts",
+    "Symbol": "IStorageService",
+    "Module": "vs/workbench/test/browser/componentFixtures/chat/chatSeatRequest.fixture.ts",
     "Context": "browser/common"
   },
   {
@@ -198290,6 +198686,12 @@
   {
     "Service": "telemetryService@vs/platform/telemetry/common/telemetry.ts",
     "Symbol": "ITelemetryService",
+    "Module": "vs/workbench/contrib/chat/browser/planAwareness/chatSeatRequestWelcome.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "telemetryService@vs/platform/telemetry/common/telemetry.ts",
+    "Symbol": "ITelemetryService",
     "Module": "vs/workbench/contrib/chat/browser/promptSyntax/customizationFileTelemetry.ts",
     "Context": "browser/common"
   },
@@ -198692,6 +199094,12 @@
   {
     "Service": "telemetryService@vs/platform/telemetry/common/telemetry.ts",
     "Symbol": "ITelemetryService",
+    "Module": "vs/workbench/contrib/chat/test/browser/agentHost/agentHostEditReview.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "telemetryService@vs/platform/telemetry/common/telemetry.ts",
+    "Symbol": "ITelemetryService",
     "Module": "vs/workbench/contrib/chat/test/browser/agentHost/agentHostSessionInputPills.test.ts",
     "Context": "browser/common"
   },
@@ -198909,6 +199317,12 @@
     "Service": "telemetryService@vs/platform/telemetry/common/telemetry.ts",
     "Symbol": "ITelemetryService",
     "Module": "vs/workbench/contrib/chat/test/browser/levelUp/levelUpWalkthrough.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "telemetryService@vs/platform/telemetry/common/telemetry.ts",
+    "Symbol": "ITelemetryService",
+    "Module": "vs/workbench/contrib/chat/test/browser/planAwareness/chatSeatRequestWelcome.test.ts",
     "Context": "browser/common"
   },
   {
@@ -199407,6 +199821,12 @@
     "Service": "telemetryService@vs/platform/telemetry/common/telemetry.ts",
     "Symbol": "ITelemetryService",
     "Module": "vs/workbench/contrib/files/browser/workspaceWatcher.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "telemetryService@vs/platform/telemetry/common/telemetry.ts",
+    "Symbol": "ITelemetryService",
+    "Module": "vs/workbench/contrib/files/test/browser/binaryFileEditor.test.ts",
     "Context": "browser/common"
   },
   {
@@ -204488,6 +204908,12 @@
   {
     "Service": "textFileService@vs/workbench/services/textfile/common/textfiles.ts",
     "Symbol": "ITextFileService",
+    "Module": "vs/workbench/contrib/debug/test/browser/debugConfigurationManager.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "textFileService@vs/workbench/services/textfile/common/textfiles.ts",
+    "Symbol": "ITextFileService",
     "Module": "vs/workbench/contrib/debug/test/browser/mockDebugModel.ts",
     "Context": "browser/common"
   },
@@ -207993,6 +208419,12 @@
     "Service": "themeService@vs/platform/theme/common/themeService.ts",
     "Symbol": "IThemeService",
     "Module": "vs/workbench/contrib/chat/browser/widgetHosts/viewPane/chatViewPane.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "themeService@vs/platform/theme/common/themeService.ts",
+    "Symbol": "IThemeService",
+    "Module": "vs/workbench/contrib/chat/test/browser/agentHost/agentHostEditReview.test.ts",
     "Context": "browser/common"
   },
   {
@@ -211808,6 +212240,12 @@
   {
     "Service": "viewDescriptorService@vs/workbench/common/views.ts",
     "Symbol": "IViewDescriptorService",
+    "Module": "vs/workbench/contrib/files/test/browser/openEditorsView.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "viewDescriptorService@vs/workbench/common/views.ts",
+    "Symbol": "IViewDescriptorService",
     "Module": "vs/workbench/contrib/markers/browser/markersView.ts",
     "Context": "browser/common"
   },
@@ -211923,6 +212361,18 @@
     "Service": "viewDescriptorService@vs/workbench/common/views.ts",
     "Symbol": "IViewDescriptorService",
     "Module": "vs/workbench/contrib/scm/browser/scmViewPaneContainer.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "viewDescriptorService@vs/workbench/common/views.ts",
+    "Symbol": "IViewDescriptorService",
+    "Module": "vs/workbench/contrib/scm/test/browser/scmHistoryViewPane.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "viewDescriptorService@vs/workbench/common/views.ts",
+    "Symbol": "IViewDescriptorService",
+    "Module": "vs/workbench/contrib/scm/test/browser/scmViewPaneContainer.test.ts",
     "Context": "browser/common"
   },
   {
@@ -212762,6 +213212,12 @@
   {
     "Service": "viewsService@vs/workbench/services/views/common/viewsService.ts",
     "Symbol": "IViewsService",
+    "Module": "vs/workbench/contrib/debug/browser/debugSession.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "viewsService@vs/workbench/services/views/common/viewsService.ts",
+    "Symbol": "IViewsService",
     "Module": "vs/workbench/contrib/debug/browser/debugSessionPicker.ts",
     "Context": "browser/common"
   },
@@ -213350,7 +213806,19 @@
   {
     "Service": "viewsService@vs/workbench/services/views/common/viewsService.ts",
     "Symbol": "IViewsService",
+    "Module": "vs/workbench/test/browser/parts/activitybar/activitybarPart.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "viewsService@vs/workbench/services/views/common/viewsService.ts",
+    "Symbol": "IViewsService",
     "Module": "vs/workbench/test/browser/parts/titlebar/windowTitle.test.ts",
+    "Context": "browser/common"
+  },
+  {
+    "Service": "viewsService@vs/workbench/services/views/common/viewsService.ts",
+    "Symbol": "IViewsService",
+    "Module": "vs/workbench/test/browser/parts/views/viewPaneContainer.test.ts",
     "Context": "browser/common"
   },
   {

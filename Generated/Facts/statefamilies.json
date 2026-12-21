@@ -273,7 +273,7 @@
   {
     "Name": "SymbolKind",
     "Module": "vs/editor/common/languages.ts",
-    "Line": 1595,
+    "Line": 1598,
     "Members": [
       "File",
       "Module",
@@ -1285,7 +1285,7 @@
   {
     "Name": "ChannelKind",
     "Module": "vs/platform/agentHost/node/protocolServerHandler.ts",
-    "Line": 428,
+    "Line": 429,
     "Members": [
       "State",
       "ResourceWatch",
@@ -2348,7 +2348,7 @@
   {
     "Name": "ChatRequestRemovalReason",
     "Module": "vs/workbench/contrib/chat/common/model/chatModel.ts",
-    "Line": 2748,
+    "Line": 2776,
     "Members": [
       "Removal",
       "Resend",
@@ -2530,7 +2530,7 @@
   {
     "Name": "DebugTreeItemCollapsibleState",
     "Module": "vs/workbench/contrib/debug/common/debug.ts",
-    "Line": 1439,
+    "Line": 1440,
     "Members": [
       "None",
       "Collapsed",
@@ -2965,9 +2965,19 @@
     ]
   },
   {
+    "Name": "AutomationSessionsListMode",
+    "Module": "vs/workbench/contrib/sessions/common/sessionConfig.ts",
+    "Line": 123,
+    "Members": [
+      "Always",
+      "AfterReply",
+      "Never"
+    ]
+  },
+  {
     "Name": "ExternalSessionApplicationBadgeMode",
     "Module": "vs/workbench/contrib/sessions/common/sessionConfig.ts",
-    "Line": 122,
+    "Line": 149,
     "Members": [
       "Off",
       "Title",
@@ -2977,20 +2987,10 @@
   {
     "Name": "SessionsChatTabsMode",
     "Module": "vs/workbench/contrib/sessions/common/sessionConfig.ts",
-    "Line": 150,
+    "Line": 155,
     "Members": [
       "Multiple",
       "Single"
-    ]
-  },
-  {
-    "Name": "AutomationSessionsListMode",
-    "Module": "vs/workbench/contrib/sessions/common/sessionConfig.ts",
-    "Line": 96,
-    "Members": [
-      "Always",
-      "AfterReply",
-      "Never"
     ]
   },
   {
@@ -3427,7 +3427,7 @@
   {
     "Name": "QuotaUsageKind",
     "Module": "vs/workbench/services/chat/common/chatEntitlementService.ts",
-    "Line": 851,
+    "Line": 862,
     "Members": [
       "Percentage",
       "CreditsUsed"
@@ -3540,7 +3540,7 @@
   {
     "Name": "EditorTabsMode",
     "Module": "vs/workbench/services/layout/browser/layoutService.ts",
-    "Line": 128,
+    "Line": 129,
     "Members": [
       "MULTIPLE",
       "SINGLE",

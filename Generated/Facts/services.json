@@ -41,7 +41,7 @@
     "Line": 16,
     "SourceSha256": "3826f6d996754cedf6c4613ff4f7845687b2dfb7b97cea6c8a6a17c4fbe6a848",
     "Side": "browser",
-    "Dependents": 81,
+    "Dependents": 80,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -106,8 +106,8 @@
     "Symbol": "IAllowedExtensionsService",
     "Type": "IAllowedExtensionsService",
     "Module": "vs/platform/extensionManagement/common/extensionManagement.ts",
-    "Line": 708,
-    "SourceSha256": "2a4b63b85f7061cbb351251588c8630249e0a1ec8d538acdaa214e4d784847c7",
+    "Line": 711,
+    "SourceSha256": "76584e37b4a14f1e8532845de48403cff7660b2b41982421bf72c9f8b3d7a4d5",
     "Side": "both",
     "Dependents": 33,
     "Resolution": {
@@ -245,7 +245,7 @@
     "Line": 137,
     "SourceSha256": "e648a05ead910559b32a76ac4171d7f44f71da7abb9dd30f68960cf1e486281f",
     "Side": "both",
-    "Dependents": 134,
+    "Dependents": 140,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -276,8 +276,8 @@
     "Symbol": "IBuiltinExtensionsScannerService",
     "Type": "IBuiltinExtensionsScannerService",
     "Module": "vs/platform/extensions/common/extensions.ts",
-    "Line": 630,
-    "SourceSha256": "8e7c92cfdcb1b5cec9be28b9677edef60f619150404a1305d51186fce4645ad7",
+    "Line": 631,
+    "SourceSha256": "40b28d7b5bac74ca832bfeaf20cd770a010b6f1c72ff3317c1212a32cb64d03d",
     "Side": "both",
     "Dependents": 2,
     "Resolution": {
@@ -347,7 +347,7 @@
     "Line": 2292,
     "SourceSha256": "4195adf9aed410f6f2b17f146f08c6e13f1cc08e6eea15eda070ecbdeb736291",
     "Side": "both",
-    "Dependents": 329,
+    "Dependents": 332,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -583,7 +583,7 @@
     "Type": "IExtHostAuthentication",
     "Module": "vs/workbench/api/common/extHostAuthentication.ts",
     "Line": 38,
-    "SourceSha256": "cf6e472b3b6c181635876efd6823aa50982d1a9bb9775284f0e577c0a236bbca",
+    "SourceSha256": "a9cdedd7af2f96f9915592dfb2a7d9308d0b12183201163ffee6b78ae52ecc62",
     "Side": "both",
     "Dependents": 8,
     "Resolution": {
@@ -1194,8 +1194,8 @@
     "Symbol": "IExtHostWorkspace",
     "Type": "IExtHostWorkspace",
     "Module": "vs/workbench/api/common/extHostWorkspace.ts",
-    "Line": 1224,
-    "SourceSha256": "1ff3ae1b9a7e924e08e5698bc32e246ffb764df27dcf2ae144344a34ede90341",
+    "Line": 1234,
+    "SourceSha256": "7e3b308ef5d80b5ddbd1f3df4644c304ce3e7e31f8e826dbb41e671e6b2ae43c",
     "Side": "both",
     "Dependents": 21,
     "Resolution": {
@@ -1265,7 +1265,7 @@
     "Line": 50,
     "SourceSha256": "3adcff0f3bd8b265d3e46ac26af8ad716ce5acdbdfd5b1ea9bd6f6553239d903",
     "Side": "both",
-    "Dependents": 9,
+    "Dependents": 12,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -1282,7 +1282,7 @@
     "Line": 38,
     "SourceSha256": "a191dcc13c3897372f0b58866a364a0a73b194646d6f738356026ff95657fbea",
     "Side": "both",
-    "Dependents": 14,
+    "Dependents": 17,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -1364,8 +1364,8 @@
     "Symbol": "IExtensionTipsService",
     "Type": "IExtensionTipsService",
     "Module": "vs/platform/extensionManagement/common/extensionManagement.ts",
-    "Line": 697,
-    "SourceSha256": "2a4b63b85f7061cbb351251588c8630249e0a1ec8d538acdaa214e4d784847c7",
+    "Line": 700,
+    "SourceSha256": "76584e37b4a14f1e8532845de48403cff7660b2b41982421bf72c9f8b3d7a4d5",
     "Side": "both",
     "Dependents": 12,
     "Resolution": {
@@ -1432,8 +1432,8 @@
     "Symbol": "IGlobalExtensionEnablementService",
     "Type": "IGlobalExtensionEnablementService",
     "Module": "vs/platform/extensionManagement/common/extensionManagement.ts",
-    "Line": 666,
-    "SourceSha256": "2a4b63b85f7061cbb351251588c8630249e0a1ec8d538acdaa214e4d784847c7",
+    "Line": 669,
+    "SourceSha256": "76584e37b4a14f1e8532845de48403cff7660b2b41982421bf72c9f8b3d7a4d5",
     "Side": "both",
     "Dependents": 14,
     "Resolution": {
@@ -1656,7 +1656,7 @@
     "Line": 694,
     "SourceSha256": "a93f60e94469119c9d8301a40dac7c181032cc808e6925426b4ebd206edb268a",
     "Side": "both",
-    "Dependents": 128,
+    "Dependents": 124,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -1843,7 +1843,7 @@
     "Line": 438,
     "SourceSha256": "3f9f3e6975018ad7841376dbeef4cad7f33c5f6249d72d841331baeaee3f14ed",
     "Side": "both",
-    "Dependents": 62,
+    "Dependents": 61,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -2183,7 +2183,7 @@
     "Line": 34,
     "SourceSha256": "5f1696cdc8ecfaa7129d7bfb082239319d463b0847aa3829ad30060c2144ec12",
     "Side": "browser",
-    "Dependents": 8,
+    "Dependents": 9,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -2268,7 +2268,7 @@
     "Line": 9,
     "SourceSha256": "2ee6e3297af64d740a294095a1498846a7b7c7bd0ebd02f14e26a76965dc2cdf",
     "Side": "browser",
-    "Dependents": 3,
+    "Dependents": 4,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -2404,7 +2404,7 @@
     "Line": 11,
     "SourceSha256": "902c9d9e9a4b2cbba3311c27b32c75f0d36aff819b8cea96f83a39edcd2efe4e",
     "Side": "both",
-    "Dependents": 428,
+    "Dependents": 429,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -2863,7 +2863,7 @@
     "Line": 10,
     "SourceSha256": "a3e5899930b78e9679d42c958c65d67a5b4696642279c94e0e1aa6e7eb78defd",
     "Side": "both",
-    "Dependents": 241,
+    "Dependents": 240,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -3526,7 +3526,7 @@
     "Line": 63,
     "SourceSha256": "62ee38466c4c6639bb5b6db7a5cf5b0c85dde0425cc784edaaabde78050ee2b8",
     "Side": "browser",
-    "Dependents": 70,
+    "Dependents": 63,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -4033,8 +4033,8 @@
     "Symbol": "IAgentHostProxyResolver",
     "Type": "IAgentHostProxyResolver",
     "Module": "vs/platform/agentHost/node/agentHostProxyResolver.ts",
-    "Line": 24,
-    "SourceSha256": "28204662cdac68e28957497a402b48559f3ae73ec65141b19d3f218bb577162b",
+    "Line": 25,
+    "SourceSha256": "625ae194c981c8611ad041bd145ebf9808759bc165ef84b0e7954dcca59ca3ee",
     "Side": "node",
     "Dependents": 24,
     "Resolution": {
@@ -4546,7 +4546,7 @@
     "Line": 15,
     "SourceSha256": "faa64301cf52c3e5bb6ccb05d65b56d89d543ffc40c76107e05ec5ba4c7ab296",
     "Side": "browser",
-    "Dependents": 12,
+    "Dependents": 8,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -4818,7 +4818,7 @@
     "Line": 20,
     "SourceSha256": "ea166c64ccd882cdff7e6ff95376502b129884b4fc431d6b9cc0e23963d18b51",
     "Side": "both",
-    "Dependents": 53,
+    "Dependents": 52,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -4968,8 +4968,8 @@
     "Symbol": "IFixtureAgentSessionsService",
     "Type": "object",
     "Module": "vs/sessions/contrib/sessions/test/browser/sessionsListFixtureUtils.ts",
-    "Line": 309,
-    "SourceSha256": "4afc697caef8e1f49aeeff976ae4d0b9cb35bd62f2f57bed4b4438f9bae84b17",
+    "Line": 310,
+    "SourceSha256": "515411cfb7adbeaa7e6fff285d5c196b17f8180f8905ad63665cb589da458caf",
     "Side": "browser",
     "Dependents": 0,
     "Resolution": {
@@ -5141,7 +5141,7 @@
     "Line": 61,
     "SourceSha256": "36c76c4ac2049cbb474c857f2a5d7f144b507894fbd484abf480e707a5bf374d",
     "Side": "browser",
-    "Dependents": 10,
+    "Dependents": 9,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -5158,7 +5158,7 @@
     "Line": 56,
     "SourceSha256": "de4252493098125e263285cf08bae0820ee9bcd544498ce966d08fed967372f4",
     "Side": "browser",
-    "Dependents": 23,
+    "Dependents": 18,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -5175,7 +5175,7 @@
     "Line": 14,
     "SourceSha256": "80aa030865461aaf763348dbe046a45c2afdc9e3fadf16f0a6bf5b74b5dfb0f8",
     "Side": "browser",
-    "Dependents": 10,
+    "Dependents": 7,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -5192,7 +5192,7 @@
     "Line": 13,
     "SourceSha256": "74411557400b324ffe502a514f94aa934726f815b5b1d6696ac112452f20ebc2",
     "Side": "both",
-    "Dependents": 53,
+    "Dependents": 51,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -5379,7 +5379,7 @@
     "Line": 18,
     "SourceSha256": "c35e44a47cfb41f16d435feb1f31b42cdbdd80d930e1d3e5dbb6d60abd4f8598",
     "Side": "both",
-    "Dependents": 43,
+    "Dependents": 42,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -5651,7 +5651,7 @@
     "Line": 123,
     "SourceSha256": "fc92af7d127f74a87ce00d0279462b9f46f32166d214174c7cabd08b3686359f",
     "Side": "both",
-    "Dependents": 17,
+    "Dependents": 18,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -5903,10 +5903,10 @@
     "Symbol": "IChatEntitlementService",
     "Type": "IChatEntitlementService",
     "Module": "vs/workbench/services/chat/common/chatEntitlementService.ts",
-    "Line": 78,
-    "SourceSha256": "b520b65e9c47c3bfa232d07bb2357bf5b9c2df010baff6e06ed3ec667d64cb40",
+    "Line": 79,
+    "SourceSha256": "3148ddbe7ad5530761202683cedaacbb29704431cd1d1021412f26ad558adb4c",
     "Side": "both",
-    "Dependents": 259,
+    "Dependents": 262,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -6246,7 +6246,7 @@
     "Line": 108,
     "SourceSha256": "e033b2b83f5d36c712ab866953d59381f79f8751c79b3de10f1e6235da024863",
     "Side": "browser",
-    "Dependents": 6,
+    "Dependents": 9,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -6771,9 +6771,9 @@
     "Type": "IClipboardService",
     "Module": "vs/platform/clipboard/common/clipboardService.ts",
     "Line": 9,
-    "SourceSha256": "83057f71c7c009f9d5ec2340327f9c20ba393327b4e6ff16b8e557dc18d33578",
+    "SourceSha256": "cc8a732f77f207a5a33939711852dde618706cab4328de30ab73d9d9347993c2",
     "Side": "both",
-    "Dependents": 164,
+    "Dependents": 166,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -7062,7 +7062,7 @@
     "Line": 15,
     "SourceSha256": "f08a83e7399457c6d17cda163fbae25abbf8d6865eb2e70437991b8fabcd05eb",
     "Side": "both",
-    "Dependents": 1817,
+    "Dependents": 1824,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -7113,7 +7113,7 @@
     "Line": 2071,
     "SourceSha256": "dedfce79eb9fa2662d0a71e2b87e3514043844a68b24d6cf6e1d5396037d035c",
     "Side": "both",
-    "Dependents": 1048,
+    "Dependents": 1053,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -7130,7 +7130,7 @@
     "Line": 68,
     "SourceSha256": "1618f788e29e0706948371454dc218584a7f60bebe75035655f95d7477f9dc03",
     "Side": "browser",
-    "Dependents": 380,
+    "Dependents": 383,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -7164,7 +7164,7 @@
     "Line": 17,
     "SourceSha256": "1618f788e29e0706948371454dc218584a7f60bebe75035655f95d7477f9dc03",
     "Side": "browser",
-    "Dependents": 176,
+    "Dependents": 178,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -7368,7 +7368,7 @@
     "Line": 36,
     "SourceSha256": "f2bf772b1e5bb3752cc94d9d2ef78e62b49e1b2e6fe3e94a7c710652b9efa036",
     "Side": "both",
-    "Dependents": 112,
+    "Dependents": 108,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -7501,10 +7501,10 @@
     "Symbol": "IDebugService",
     "Type": "IDebugService",
     "Module": "vs/workbench/contrib/debug/common/debug.ts",
-    "Line": 1169,
-    "SourceSha256": "e60a69e3350973fda3cafdc3ec8845aae404b1d4091bcc544b3ba84e1683766c",
+    "Line": 1170,
+    "SourceSha256": "fc60ac54d391ac6e423857528cdd9767a2829bbca420864a901ecbdf723bac11",
     "Side": "both",
-    "Dependents": 69,
+    "Dependents": 70,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -7538,7 +7538,7 @@
     "Line": 94,
     "SourceSha256": "b4be5f438ff7192799fc8f6e0c143747db927b5f91d11226b29cd528d502f093",
     "Side": "both",
-    "Dependents": 149,
+    "Dependents": 155,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -7620,8 +7620,8 @@
     "Symbol": "IDialogService",
     "Type": "IDialogService",
     "Module": "vs/platform/dialogs/common/dialogs.ts",
-    "Line": 290,
-    "SourceSha256": "09a0cda80f010aec6186145e9d4dcbc60edaa262e11955481014eaa45de53d25",
+    "Line": 296,
+    "SourceSha256": "683309d3cdd4bffdcfc3edefa11dea545ee5caad68e8660578cda49f07943ffb",
     "Side": "both",
     "Dependents": 387,
     "Resolution": {
@@ -7808,9 +7808,9 @@
     "Type": "IEditorGroupsService",
     "Module": "vs/workbench/services/editor/common/editorGroupsService.ts",
     "Line": 22,
-    "SourceSha256": "fc43f684817f4f9f526ea16fcad10d9ec16f7103f7bbd006969e13b70b95a1e3",
+    "SourceSha256": "66d24ff557e731636c43ce14444022b5c5b1fed45c8c640b99f2881fdc3edb05",
     "Side": "both",
-    "Dependents": 320,
+    "Dependents": 327,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -7861,7 +7861,7 @@
     "Line": 26,
     "SourceSha256": "7a96ce4475f6cda3da3421950494586d1d584d35d9750a532e63233de811a748",
     "Side": "both",
-    "Dependents": 56,
+    "Dependents": 58,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -7878,7 +7878,7 @@
     "Line": 17,
     "SourceSha256": "7c10e22f0c39ffbfd1bdd765bb5f009e4ed22eecbf7b060b918cd88706d81a86",
     "Side": "both",
-    "Dependents": 737,
+    "Dependents": 742,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -8046,7 +8046,7 @@
     "Type": "IEncryptionMainService",
     "Module": "vs/platform/encryption/common/encryptionService.ts",
     "Line": 14,
-    "SourceSha256": "798e509416d1c4f50aaace24263bb48429376d6b560d9fc60540d7a49edc53c9",
+    "SourceSha256": "0c96948c3e1cc68cdc5ef131054ef8eed58366ced96139b5d54e0dbbf7bdd928",
     "Side": "both",
     "Dependents": 3,
     "Resolution": {
@@ -8063,7 +8063,7 @@
     "Type": "IEncryptionService",
     "Module": "vs/platform/encryption/common/encryptionService.ts",
     "Line": 8,
-    "SourceSha256": "798e509416d1c4f50aaace24263bb48429376d6b560d9fc60540d7a49edc53c9",
+    "SourceSha256": "0c96948c3e1cc68cdc5ef131054ef8eed58366ced96139b5d54e0dbbf7bdd928",
     "Side": "both",
     "Dependents": 8,
     "Resolution": {
@@ -8130,8 +8130,8 @@
     "Symbol": "IExplorerService",
     "Type": "IExplorerService",
     "Module": "vs/workbench/contrib/files/browser/files.ts",
-    "Line": 60,
-    "SourceSha256": "806b75aa0fed9f817b7911bfeff936c81f39701efb8d8f94610e128b4ecaf948",
+    "Line": 61,
+    "SourceSha256": "99e9d69d6b83a58def3a1c731f3c0e7bec629803882b9585638ad3371bccb9be",
     "Side": "browser",
     "Dependents": 23,
     "Resolution": {
@@ -8181,8 +8181,8 @@
     "Symbol": "IExtensionGalleryService",
     "Type": "IExtensionGalleryService",
     "Module": "vs/platform/extensionManagement/common/extensionManagement.ts",
-    "Line": 425,
-    "SourceSha256": "2a4b63b85f7061cbb351251588c8630249e0a1ec8d538acdaa214e4d784847c7",
+    "Line": 428,
+    "SourceSha256": "76584e37b4a14f1e8532845de48403cff7660b2b41982421bf72c9f8b3d7a4d5",
     "Side": "both",
     "Dependents": 57,
     "Resolution": {
@@ -8303,7 +8303,7 @@
     "Line": 35,
     "SourceSha256": "bfe999892fca97e716dddf4bc006d78e03d7a981c30f8b2d8dfac29fcb046ba9",
     "Side": "both",
-    "Dependents": 25,
+    "Dependents": 28,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -8317,8 +8317,8 @@
     "Symbol": "IExtensionManagementService",
     "Type": "IExtensionManagementService",
     "Module": "vs/platform/extensionManagement/common/extensionManagement.ts",
-    "Line": 627,
-    "SourceSha256": "2a4b63b85f7061cbb351251588c8630249e0a1ec8d538acdaa214e4d784847c7",
+    "Line": 630,
+    "SourceSha256": "76584e37b4a14f1e8532845de48403cff7660b2b41982421bf72c9f8b3d7a4d5",
     "Side": "both",
     "Dependents": 58,
     "Resolution": {
@@ -8437,9 +8437,9 @@
     "Type": "IExtensionsWorkbenchService",
     "Module": "vs/workbench/contrib/extensions/common/extensions.ts",
     "Line": 116,
-    "SourceSha256": "711645b3a9cd8c3c573a75ea42b0e873f01c5b23898ae36cd17b83eae90c4a05",
+    "SourceSha256": "36360bf727b361d0b758fb44a3e66c3a93819ec6deabb949e8293c1ede2ec223",
     "Side": "both",
-    "Dependents": 95,
+    "Dependents": 98,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -8521,8 +8521,8 @@
     "Symbol": "IFileDialogService",
     "Type": "IFileDialogService",
     "Module": "vs/platform/dialogs/common/dialogs.ts",
-    "Line": 539,
-    "SourceSha256": "09a0cda80f010aec6186145e9d4dcbc60edaa262e11955481014eaa45de53d25",
+    "Line": 545,
+    "SourceSha256": "683309d3cdd4bffdcfc3edefa11dea545ee5caad68e8660578cda49f07943ffb",
     "Side": "both",
     "Dependents": 126,
     "Resolution": {
@@ -8558,7 +8558,7 @@
     "Line": 26,
     "SourceSha256": "3de90f58b2e78bd579060d0ce31bfac8cdbb3a56d90842c4f4e7f30a71044a67",
     "Side": "both",
-    "Dependents": 877,
+    "Dependents": 878,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -8796,7 +8796,7 @@
     "Line": 13,
     "SourceSha256": "fbbd9b17bd4ea9a7585975fe418fd110c1285c6d0c95824859a2be2422371b30",
     "Side": "browser",
-    "Dependents": 242,
+    "Dependents": 245,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -8813,7 +8813,7 @@
     "Line": 14,
     "SourceSha256": "cb0a64e38e2d55467ab246c54a7ccf145570c0415c100ed5d75ae721485f0342",
     "Side": "browser",
-    "Dependents": 465,
+    "Dependents": 464,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -8881,7 +8881,7 @@
     "Line": 41,
     "SourceSha256": "87247ec79a014320fd3d3d7a4a763308b94219c95a9cf58b53c3e3a1e3aa89a6",
     "Side": "both",
-    "Dependents": 1467,
+    "Dependents": 1466,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -9102,7 +9102,7 @@
     "Line": 11,
     "SourceSha256": "58155dd8cd86cb1e020f6f11ba39d2d3c356f3cc3a5435167ec5975744b16ef7",
     "Side": "browser",
-    "Dependents": 132,
+    "Dependents": 133,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -9136,7 +9136,7 @@
     "Line": 10,
     "SourceSha256": "7455f3556b49bd8f525fe007c961629103309fd1a56b8ae307d5f7bf30821cb5",
     "Side": "both",
-    "Dependents": 190,
+    "Dependents": 191,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -9168,7 +9168,7 @@
     "Type": "IListService",
     "Module": "vs/platform/list/browser/listService.ts",
     "Line": 36,
-    "SourceSha256": "aaea6b88a6dcba2ad6ee381a5598b34a895baf6fa5cef3e08f058d0a061a26a3",
+    "SourceSha256": "eb3f4a611460fd55f517402833bc9e75e3962fe3e7d4c85637ca5c596523ab66",
     "Side": "browser",
     "Dependents": 92,
     "Resolution": {
@@ -9306,7 +9306,7 @@
     "Line": 21,
     "SourceSha256": "bd46d4f4e4bb4c6283299dbcaffc137ad831c861940276ad214575d359369b4b",
     "Side": "both",
-    "Dependents": 1654,
+    "Dependents": 1662,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -9544,7 +9544,7 @@
     "Line": 436,
     "SourceSha256": "6b86a36e65712da2303edaae3ceff36798bd0024c80ba8bfcc33c5df1bd623e7",
     "Side": "both",
-    "Dependents": 268,
+    "Dependents": 266,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -9986,7 +9986,7 @@
     "Line": 17,
     "SourceSha256": "fd3e8400e55df3c5c1f5d741cf2694dcaa96393dd1758ab66fef91f2a21d63c8",
     "Side": "both",
-    "Dependents": 680,
+    "Dependents": 684,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -10071,7 +10071,7 @@
     "Line": 12,
     "SourceSha256": "702b3478a67396df0488f80d094597f9ed8d4d4634827745a0c3c4c5256bfc4c",
     "Side": "both",
-    "Dependents": 414,
+    "Dependents": 417,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -10122,7 +10122,7 @@
     "Line": 14,
     "SourceSha256": "ca944bfa83cb01e5c1551e9f76431128de0b92d270ad3fe74d36469de4357d30",
     "Side": "browser",
-    "Dependents": 48,
+    "Dependents": 46,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -10154,9 +10154,9 @@
     "Type": "IPinnedCanvasService",
     "Module": "vs/workbench/contrib/sessions/browser/pinnedCanvases.ts",
     "Line": 90,
-    "SourceSha256": "289d36b69e9d99d3d332d069cc33f3a16a88a904ff28e24e1b7664b1b17940df",
+    "SourceSha256": "17c6461a314c4120ab71dc54092f18201de21aa84c8ae34668a06b0b4c292d7f",
     "Side": "browser",
-    "Dependents": 24,
+    "Dependents": 25,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -10411,7 +10411,7 @@
     "Line": 9,
     "SourceSha256": "d36a87c35aebc25a305ae782f74657119177cab8129b360bb2e0945a0f12de6e",
     "Side": "both",
-    "Dependents": 580,
+    "Dependents": 583,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -10530,7 +10530,7 @@
     "Line": 23,
     "SourceSha256": "b92a6ed13959d391fe4cecf2181eca978881cae50ea8c3c38e3749fe48c0d9f8",
     "Side": "both",
-    "Dependents": 10,
+    "Dependents": 11,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -10921,7 +10921,7 @@
     "Line": 35,
     "SourceSha256": "67498123371d51b49b7dcbab3e0486fd3189184520b6fa78a2594a54d02bada8",
     "Side": "both",
-    "Dependents": 43,
+    "Dependents": 45,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -10938,7 +10938,7 @@
     "Line": 250,
     "SourceSha256": "67498123371d51b49b7dcbab3e0486fd3189184520b6fa78a2594a54d02bada8",
     "Side": "both",
-    "Dependents": 24,
+    "Dependents": 25,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -10987,7 +10987,7 @@
     "Type": "ISearchService",
     "Module": "vs/workbench/services/search/common/search.ts",
     "Line": 45,
-    "SourceSha256": "2013b17f42cd23d50121ae96ada691822e6615fb28069226d0d41cba83c636bf",
+    "SourceSha256": "9f0b3efa4ea39adf73ae32464c8861bb063b3365bd57939d6b229b2399ad69df",
     "Side": "both",
     "Dependents": 39,
     "Resolution": {
@@ -11021,7 +11021,7 @@
     "Type": "ISecretStorageService",
     "Module": "vs/platform/secrets/common/secrets.ts",
     "Line": 86,
-    "SourceSha256": "2af847c757b46afc0833addf999b93eb73458f559b969a07c1126c069a4e62fe",
+    "SourceSha256": "53d41975ad132298654f87b365761c62e6ab9005f56bb60269642620d4b6825a",
     "Side": "both",
     "Dependents": 28,
     "Resolution": {
@@ -11346,7 +11346,7 @@
     "Line": 203,
     "SourceSha256": "1433079062ade893ad28d25812d5f7e054da3340d84796281e67912873e83af7",
     "Side": "both",
-    "Dependents": 30,
+    "Dependents": 31,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -11431,7 +11431,7 @@
     "Line": 336,
     "SourceSha256": "ac9a85d990c8c1402c09452ef5e30d3817e192fed000fdddd102f2cd1918782b",
     "Side": "browser",
-    "Dependents": 42,
+    "Dependents": 43,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -11633,7 +11633,7 @@
     "Type": "ISessionTaskRunnerRegistry",
     "Module": "vs/sessions/contrib/chat/browser/sessionTaskRunner.ts",
     "Line": 66,
-    "SourceSha256": "a8b97c1e1dfdcd550bc09fe1e3f5da1aba5e7fcf699816bb8460db9b52575bb5",
+    "SourceSha256": "808dca8667387dca4ef31a594fe4b4d36f89aa23fbaed9c79d879d94d4662914",
     "Side": "browser",
     "Dependents": 5,
     "Resolution": {
@@ -11907,7 +11907,7 @@
     "Line": 16,
     "SourceSha256": "3973ad8a59ebc3582b3be2dff1fb7ae99802b136c728cb9c0c7080186e259f08",
     "Side": "browser",
-    "Dependents": 233,
+    "Dependents": 234,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -11941,7 +11941,7 @@
     "Line": 558,
     "SourceSha256": "e7099c0ae8b41b09601d415f3905ce52459873d4cc7f9e36c34486156b83c18c",
     "Side": "browser",
-    "Dependents": 215,
+    "Dependents": 214,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -11972,8 +11972,8 @@
     "Symbol": "ISessionsTasksService",
     "Type": "ISessionsTasksService",
     "Module": "vs/sessions/contrib/chat/browser/sessionsTasksService.ts",
-    "Line": 188,
-    "SourceSha256": "86e81a01879fcc9c263791241f837aad26a368b357efef0d0c1c86b469584e35",
+    "Line": 195,
+    "SourceSha256": "67fc515b6094ffecdfef0b486da40f1ff39a74b84701135d5b334072a2c5c0bc",
     "Side": "browser",
     "Dependents": 9,
     "Resolution": {
@@ -11989,8 +11989,8 @@
     "Symbol": "ISessionsViewLocator",
     "Type": "ISessionsViewLocator",
     "Module": "vs/workbench/contrib/sessions/browser/views/sessionsView.ts",
-    "Line": 282,
-    "SourceSha256": "892a0bfb5b73e5b740a15c599b930187d7b93c6f877638b326899a7cca029f72",
+    "Line": 269,
+    "SourceSha256": "69fc7914ae8cc8826ba0fd7f6dea76f97f37e0dd49efbda921e2fa30892a02c6",
     "Side": "browser",
     "Dependents": 10,
     "Resolution": {
@@ -12162,7 +12162,7 @@
     "Line": 11,
     "SourceSha256": "858b2d9fb5389536e4c7b14f0b8283b2c811a2edd286f1166a8ddf9d2833ffe5",
     "Side": "both",
-    "Dependents": 20,
+    "Dependents": 21,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -12349,7 +12349,7 @@
     "Line": 19,
     "SourceSha256": "b38cad3a0765e29f544f046650bb9f44143e430b7882182e2835bced75644612",
     "Side": "both",
-    "Dependents": 964,
+    "Dependents": 968,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -12400,7 +12400,7 @@
     "Line": 9,
     "SourceSha256": "9fde87a4602f7af9d27bc62ef390ebb8d8a82cade5c324ec3e5e6773e0fcfc5d",
     "Side": "both",
-    "Dependents": 922,
+    "Dependents": 926,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -12859,7 +12859,7 @@
     "Line": 23,
     "SourceSha256": "9c23fbd414a2666f742ee0c6706627eae46145065bce197e973646bd967fd0fc",
     "Side": "both",
-    "Dependents": 121,
+    "Dependents": 122,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -12976,9 +12976,9 @@
     "Type": "IThemeService",
     "Module": "vs/platform/theme/common/themeService.ts",
     "Line": 17,
-    "SourceSha256": "6bf14c811f70660b3d0555230518056b65615ac0428cf2ae09310c96419dabf7",
+    "SourceSha256": "fac7339d067afee8be6364c29f22bd27c23b4a7be9b5be26f64947c86b621b4c",
     "Side": "both",
-    "Dependents": 418,
+    "Dependents": 419,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -13335,7 +13335,7 @@
     "Line": 612,
     "SourceSha256": "86b17ee8bcef7f001d98d4d6fa12a1c517927950d6a219535a1f67b66baa8427",
     "Side": "both",
-    "Dependents": 147,
+    "Dependents": 150,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -13352,7 +13352,7 @@
     "Line": 12,
     "SourceSha256": "689865800be7acb407e266c7690138d123aaa5d0fea07c283ab56b340211baa0",
     "Side": "both",
-    "Dependents": 190,
+    "Dependents": 193,
     "Resolution": {
       "Mechanism": "createDecorator",
       "Module": "vs/platform/instantiation/common/instantiation.ts",
@@ -13469,7 +13469,7 @@
     "Type": "IVoiceSessionController",
     "Module": "vs/workbench/contrib/chat/browser/voiceClient/voiceSessionController.ts",
     "Line": 316,
-    "SourceSha256": "96742944f2cb5c94443efe9560898e787a2dde7130545c5663625fae3ea6c2f8",
+    "SourceSha256": "c77868fe94cf7952dd16affdfc6d9f087e8aed015d1b9430671db82fd1dd9244",
     "Side": "browser",
     "Dependents": 22,
     "Resolution": {
@@ -13859,8 +13859,8 @@
     "Symbol": "IWorkspaceTrustEnablementService",
     "Type": "IWorkspaceTrustEnablementService",
     "Module": "vs/platform/workspace/common/workspaceTrust.ts",
-    "Line": 45,
-    "SourceSha256": "e065c4071634f5ac65a7932c825d7360899907a58ac7fd55fec88d1ba90d7fc8",
+    "Line": 40,
+    "SourceSha256": "ba89f2776fa4ff4768be636b9eac9861e163339b5b33b5af24699de59b825f5f",
     "Side": "both",
     "Dependents": 31,
     "Resolution": {
@@ -13876,8 +13876,8 @@
     "Symbol": "IWorkspaceTrustManagementService",
     "Type": "IWorkspaceTrustManagementService",
     "Module": "vs/platform/workspace/common/workspaceTrust.ts",
-    "Line": 67,
-    "SourceSha256": "e065c4071634f5ac65a7932c825d7360899907a58ac7fd55fec88d1ba90d7fc8",
+    "Line": 62,
+    "SourceSha256": "ba89f2776fa4ff4768be636b9eac9861e163339b5b33b5af24699de59b825f5f",
     "Side": "both",
     "Dependents": 154,
     "Resolution": {
@@ -13893,8 +13893,8 @@
     "Symbol": "IWorkspaceTrustRequestService",
     "Type": "IWorkspaceTrustRequestService",
     "Module": "vs/platform/workspace/common/workspaceTrust.ts",
-    "Line": 119,
-    "SourceSha256": "e065c4071634f5ac65a7932c825d7360899907a58ac7fd55fec88d1ba90d7fc8",
+    "Line": 114,
+    "SourceSha256": "ba89f2776fa4ff4768be636b9eac9861e163339b5b33b5af24699de59b825f5f",
     "Side": "both",
     "Dependents": 74,
     "Resolution": {
