@@ -71,7 +71,9 @@ if (!(globalThis as any).__LAND_TITLEBAR_DRAG_REGION__) {
 		/** Stamps every match of one selector list under `Root`. */
 		const Stamp_Selectors = (
 			Root: any,
+
 			Selectors: string[],
+
 			Value: string,
 		) => {
 			for (const Each of Selectors) {

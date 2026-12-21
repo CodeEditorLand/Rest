@@ -20,7 +20,9 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 export function run(...args) {
 	const binaryPath = join(
 		__dirname,
+
 		"bin",
+
 		process.platform === "win32" ? "Rest.exe" : "Rest",
 	);
 

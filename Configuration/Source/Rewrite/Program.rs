@@ -527,7 +527,6 @@ pub fn Apply(
 
 			let Pairs:[(&str, &str); 2] = [
 				(Values[0].0, Values[0].1.as_str()),
-
 				(Values[1].0, Values[1].1.as_str()),
 			];
 
@@ -608,7 +607,11 @@ pub fn Fn_Values(
 			Place::After => (End, End, format!("\n{}", Program)),
 
 			Place::Wrap => {
-				(Start, End, Program.trim_end().trim_end_matches(';').to_string())
+				(
+					Start,
+					End,
+					Program.trim_end().trim_end_matches(';').to_string(),
+				)
 			},
 
 			Place::Replace => (Start, End, Program.trim_end().to_string()),

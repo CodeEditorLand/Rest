@@ -79,8 +79,8 @@ pub struct Context<'a> {
 	/// The `DisableUIFixes` gate: true skips the UI/rendering payloads.
 	pub SkipUI:bool,
 
-	/// The drag/no-drag selectors extracted from the tree's CSS; `None` renders
-	/// the `Drag` payload with empty lists.
+	/// The drag/no-drag selectors extracted from the tree's CSS; `None`
+	/// renders the `Drag` payload with empty lists.
 	pub Drag:Option<&'a crate::Rewrite::Drag::Selectors>,
 }
 
@@ -341,7 +341,9 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		);
 	}
 
-	if let Some(Effect) = Rewrite::Program::Apply(Module, &Current, Context.Drag) {
+	if let Some(Effect) =
+		Rewrite::Program::Apply(Module, &Current, Context.Drag)
+	{
 		match Effect {
 			Rewrite::Program::Effect::Rewritten(Each) => {
 				Current = std::borrow::Cow::Owned(Each);

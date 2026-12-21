@@ -7,14 +7,13 @@
 //! - `Extract(Root: &Path) -> Selectors`: walks `<Root>` for `.css` files,
 //!   parses each with `lightningcss`, and collects the selector text of every
 //!   style rule whose declarations carry `-webkit-app-region: drag` or
-//!   `no-drag`, including rules nested in at-rules, deduplicated in walk
-//!   order.
+//!   `no-drag`, including rules nested in at-rules, deduplicated in walk order.
 //! - `Values(&Selectors) -> [(&'static str, String); 2]`: the two placeholder
 //!   names `Rewrite::Program` renders the `Drag` payload with
 //!   (`__LAND_DRAG_SELECTORS__`, `__LAND_NO_DRAG_SELECTORS__`) and their JSON
 //!   arrays.
-//! - `MUST NOT` invent selectors: every selector comes from a stylesheet in
-//!   the tree.
+//! - `MUST NOT` invent selectors: every selector comes from a stylesheet in the
+//!   tree.
 //! - Refuses nothing as a whole: a stylesheet that does not parse is skipped,
 //!   and an empty result is two empty lists.
 //!
@@ -33,8 +32,8 @@
 use std::path::{Path, PathBuf};
 
 use lightningcss::{
-	properties::{custom::CustomPropertyName, Property},
-	rules::{style::StyleRule, CssRule, CssRuleList},
+	properties::{Property, custom::CustomPropertyName},
+	rules::{CssRule, CssRuleList, style::StyleRule},
 	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
 	traits::ToCss,
 };
@@ -115,7 +114,6 @@ pub fn Extract(Root:&Path) -> Selectors {
 pub fn Values(Selectors:&Selectors) -> [(&'static str, String); 2] {
 	[
 		(Drag_Token, Json(&Selectors.Drag)),
-
 		(No_Drag_Token, Json(&Selectors.NoDrag)),
 	]
 }
