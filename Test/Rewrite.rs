@@ -13,9 +13,10 @@
 //!   (mechanism: `Outcome`/`Result` assertions).
 //! - `WorkerEntryBecomesAnAbsoluteUrl`, `NonWorkerUrlIsAbsent` and
 //!   `SecondWorkerRunIsAlreadyPresent`: `Rewrite::Worker::Fn(<Text>, <Module>)`
-//!   resolves a worker entry to `/Static/Application/<module path>/<entry>.js`
-//!   on `location.origin`, leaves a non-worker URL alone, and returns
-//!   `AlreadyPresent` on a second run.
+//!   rewrites a worker entry to `/Static/Application/<resolved>`, leaves a
+//!   non-worker URL alone and is idempotent; `WorkerEntryInStagingTreeGetsTreeRelativeUrl`
+//!   and `StaticTemplateWorkerEntryBecomesAnAbsoluteUrl` cover the staging
+//!   root strip and a static template literal.
 //! - `StylesheetChainFollowsTheJoin`, `IconThemeChainFollowsItsJoin` and
 //!   `UnrelatedModuleIsAbsent`: `Rewrite::Icon::Fn` appends the marker and
 //!   chain to the `iconsStyleSheet.js` and `fileIconThemeData.js` joins, and
@@ -215,6 +216,55 @@ fn SecondWorkerRunIsAlreadyPresent() {
 		Rewrite::Worker::Fn(&First, WorkerModule).expect("the module parses"),
 		Rewrite::Outcome::AlreadyPresent
 	);
+}
+
+/// A staging-tree path is stripped at the tree root, not left in the URL.
+#[test]
+fn WorkerEntryInStagingTreeGetsTreeRelativeUrl() {
+	let Staging = "/Volumes/Land/Element/Rest/Target/Microsoft/VSCode.staging/out/vs/workbench/services/extensions/browser/webWorkerExtensionHost.js";
+
+	let Code = "const W = new URL(\"../../../api/worker/extensionHostWorkerMain.ts?esm\", import.meta.url);\n";
+
+	let Text = match Rewrite::Worker::Fn(Code, Staging)
+		.expect("the module parses")
+	{
+		Rewrite::Outcome::Rewritten(Each) => Each,
+
+		Other => {
+			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
+		},
+	};
+
+	assert!(Text.contains(
+		"\"/Static/Application/vs/workbench/api/worker/extensionHostWorkerMain.js\""
+	));
+
+	assert!(!Text.contains("VSCode.staging"));
+}
+
+/// A static template-literal URL naming a worker entry is rewritten too.
+#[test]
+fn StaticTemplateWorkerEntryBecomesAnAbsoluteUrl() {
+	let Module =
+		"vs/workbench/services/extensions/browser/webWorkerExtensionHost.js";
+
+	let Code = "const W = new URL(`../worker/webWorkerExtensionHostIframe.html`, import.meta.url);\n";
+
+	let Text = match Rewrite::Worker::Fn(Code, Module).expect("the module parses")
+	{
+		Rewrite::Outcome::Rewritten(Each) => Each,
+
+		Other => {
+			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
+		},
+	};
+
+	assert!(Text.contains(concat!(
+		"\"/Static/Application/vs/workbench/services/extensions/worker/",
+		"webWorkerExtensionHostIframe.html\""
+	)));
+
+	assert!(Text.contains("location.origin"));
 }
 
 /// The stylesheet join expression receives the marker and URL chain.

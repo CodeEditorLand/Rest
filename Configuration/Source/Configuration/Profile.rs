@@ -2,10 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root, SourceMaps) -> Struct`: reads the pinned tsconfig the tree
-//!   carries (`Effective::Fn`), inherits its values (`Compiler::Struct::From`,
-//!   or `Compiler::Struct::default()` when none is declared), and sets
-//!   `Config.SourceMap` to `SourceMaps` as the one explicit override.
+//! - `Fn(Root, SourceMaps, Minify, StripComments) -> Struct`: reads the pinned
+//!   tsconfig the tree carries (`Effective::Fn`), inherits its values
+//!   (`Compiler::Struct::From`, or `Compiler::Struct::default()` when none is
+//!   declared), and applies the explicit gates: `Config.SourceMap` to
+//!   `SourceMaps`, `Config.Minify` to `Minify`, and `Config.Comments` off when
+//!   `StripComments` is set.
 //! - `Line(&Struct) -> String`: renders the `profile` receipt line - target and
 //!   module with their origin, module format, and sourceMap and comments beside
 //!   the declared value (or `undeclared`).
@@ -37,8 +39,17 @@ pub struct Struct {
 	pub Declared:Option<Configuration::Effective::Declared>,
 }
 
-/// Resolve the options for the tree at `Root`; `SourceMaps` is the gate.
-pub fn Fn(Root:&str, SourceMaps:bool) -> Struct {
+/// Resolve the options for the tree at `Root`; `SourceMaps`, `Minify` and
+/// `StripComments` are the gates.
+pub fn Fn(
+	Root:&str,
+
+	SourceMaps:bool,
+
+	Minify:bool,
+
+	StripComments:bool,
+) -> Struct {
 	let Declared = Configuration::Effective::Fn(std::path::Path::new(Root));
 
 	let mut Config = match &Declared {
@@ -48,6 +59,12 @@ pub fn Fn(Root:&str, SourceMaps:bool) -> Struct {
 	};
 
 	Config.SourceMap = SourceMaps;
+
+	Config.Minify = Minify;
+
+	if StripComments {
+		Config.Comments = false;
+	}
 
 	Struct { Config, Declared, Root:Root.to_string() }
 }

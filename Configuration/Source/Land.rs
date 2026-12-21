@@ -34,11 +34,20 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let SourceMaps = Flag!("SourceMaps");
 
+	let Minify = Flag!("Minify");
+
+	let StripComments = Flag!("StripComments");
+
 	let Root = Join!(Paths.Dependency, Paths.Source);
 
 	let Output = Join!(Paths.Target, Paths.Out);
 
-	let Profile = Configuration::Profile::Fn(Paths.Dependency, SourceMaps);
+	let Profile = Configuration::Profile::Fn(
+		Paths.Dependency,
+		SourceMaps,
+		Minify,
+		StripComments,
+	);
 
 	println!("{}", Configuration::Profile::Line(&Profile));
 

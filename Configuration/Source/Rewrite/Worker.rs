@@ -4,7 +4,8 @@
 //!
 //! - `Fn(Text: &str, FilePath: &str) -> Result<Outcome, Vec<String>>`: parses
 //!   `<Text>` as `FilePath`'s source type and replaces every `new URL("<worker
-//!   entry>", import.meta.url)` whose first argument names a
+//!   entry>", import.meta.url)` (a string literal or a static template
+//!   literal) whose first argument names a
 //!   `WorkerMain.ts`/`.tsx`/`.js` or `Iframe.html` target with `new
 //!   URL("<application><resolved entry>", location.origin)`; prepends `Marker`.
 //! - `MUST` resolve each entry relative to the module that names it and convert
@@ -18,10 +19,12 @@
 //!
 //! ## Limits
 //!
-//! - Only a string-literal first argument and the literal `import.meta.url`
-//!   second argument are matched; computed URLs are ignored.
-//! - Strips a leading path up to `Target/Microsoft/VSCode/` when present; it
-//!   does not verify the file exists.
+//! - Only a string-literal or static template-literal first argument and the
+//!   literal `import.meta.url` second argument are matched; computed URLs are
+//!   ignored.
+//! - Strips a leading path up to the tree root (`Target/Microsoft/VSCode`,
+//!   including the `.staging` sibling) and its `out/` directory when present;
+//!   it does not verify the file exists.
 //!
 //! Because: a worker entry resolved against `import.meta.url` uses the
 //! module's location, the wrong origin for the served product.
@@ -76,6 +79,16 @@ impl<'a> Workers<'a> {
 					Some(Each) => Each.to_string(),
 
 					None => {
+						return;
+					},
+				}
+			},
+
+			Some(Argument::TemplateLiteral(Each)) => {
+				match (Each.expressions.is_empty(), Each.quasis.len()) {
+					(true, 1) => Each.quasis[0].value.raw.as_str().to_string(),
+
+					_ => {
 						return;
 					},
 				}
@@ -187,12 +200,27 @@ fn Resolve(File:&str, Relative:&str) -> Option<String> {
 
 	let Joined = Segments.join("/");
 
-	let Trimmed = match Joined.find("Target/Microsoft/VSCode/") {
-		Some(Each) => {
-			Joined[Each + "Target/Microsoft/VSCode/".len()..].to_string()
-		},
+	let Trimmed = match Joined.strip_prefix("out/") {
+		Some(After) => After.to_string(),
 
-		None => Joined,
+		None => match Joined.find("/out/") {
+			Some(Each) => Joined[Each + "/out/".len()..].to_string(),
+
+			None => match Joined.find("Target/Microsoft/VSCode") {
+				Some(Each) => {
+					let After =
+						&Joined[Each + "Target/Microsoft/VSCode".len()..];
+
+					match After.find('/') {
+						Some(At) => After[At + 1..].to_string(),
+
+						None => After.to_string(),
+					}
+				},
+
+				None => Joined,
+			},
+		},
 	};
 
 	match Trimmed.is_empty() {

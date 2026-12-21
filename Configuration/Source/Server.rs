@@ -115,13 +115,22 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// neither.
 	let SourceMaps = Flag!("SourceMaps");
 
+	// Output-shape gates: `Minify` trims whitespace in the emitted JS;
+	// `StripComments` drops the preserved comments (the pinned tsconfig keeps
+	// them by default, `removeComments: false`).
+	let Minify = Flag!("Minify");
+
+	let StripComments = Flag!("StripComments");
+
 	println!(
-		"gates	Product={}	Clean={}	Disable={}	DisableUIFixes={}	SourceMaps={}{}",
+		"gates	Product={}	Clean={}	Disable={}	DisableUIFixes={}	SourceMaps={}	Minify={}	StripComments={}{}",
 		Product().As_str(),
 		Clean,
 		Disable,
 		DisableUIFixes,
 		SourceMaps,
+		Minify,
+		StripComments,
 		match Disable {
 			true =>
 				" (ambient: payloads and downstream transforms skipped - vanilla tree)",
@@ -170,7 +179,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 	);
 
 	// The options the tree is compiled under: declared -> carried, one owner.
-	let Profile = Configuration::Profile::Fn(Paths.Dependency, SourceMaps);
+	let Profile =
+		Configuration::Profile::Fn(Paths.Dependency, SourceMaps, Minify, StripComments);
 
 	println!("{}", Configuration::Profile::Line(&Profile));
 
