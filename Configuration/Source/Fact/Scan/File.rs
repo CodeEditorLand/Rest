@@ -2,8 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Root>) -> Vec<(PathBuf, String)>`: every `.ts` or `.tsx` file under
-//!   `<Root>` as a `(path, relative)` pair, in walk order.
+//! - `Fn(<Root>) -> Vec<(PathBuf, String)>`: every `.ts` or `.tsx` product
+//!   file under `<Root>` as a `(path, relative)` pair, in walk order; a test
+//!   path (`test`, `tests` or `__tests__` segment, or a `*.test.ts` /
+//!   `*.test.tsx` / `*.test.mts` name) is skipped because test fixtures are not
+//!   product facts.
 //! - `MUST` normalise path separators in the relative name to `/` (mechanism:
 //!   `replace`).
 //! - Refuses a non-TypeScript entry: only `ts` and `tsx` extensions are
@@ -13,8 +16,9 @@
 //!
 //! ## Limits
 //!
-//! - Does not exclude test fixtures: the whole source tree is selected, tests
-//!   included.
+//! - Excludes test fixtures by path segment and file name; a test helper that
+//!   does not live under a test directory or carry a `.test.` name is still
+//!   selected.
 //! - A path that cannot be stripped of `<Root>` yields an empty relative name
 //!   rather than a panic (mechanism: `|> Default`).
 //!
@@ -24,8 +28,8 @@
 
 use std::path::{Path, PathBuf};
 
-/// Every `.ts` / `.tsx` file under `Root`, as `(path, relative)` in walk
-/// order.
+/// Every `.ts` / `.tsx` product file under `Root`, as `(path, relative)` in
+/// walk order.
 pub fn Fn(Root:&Path) -> Vec<(PathBuf, String)> {
 	let mut Paths:Vec<(PathBuf, String)> = Vec::new();
 
@@ -49,8 +53,30 @@ pub fn Fn(Root:&Path) -> Vec<(PathBuf, String)> {
 			.map(|Each| Each.to_string_lossy().replace('\\', "/"))
 			|> Default);
 
+		if Is_Test(&Relative) {
+			continue;
+		}
+
 		Paths.push((Path.to_path_buf(), Relative));
 	}
 
 	Paths
+}
+
+/// Whether a relative path names a test fixture rather than product source.
+fn Is_Test(Relative:&str) -> bool {
+	let Segments:Vec<&str> = Relative.split('/').collect();
+
+	if Segments
+		.iter()
+		.any(|Each| matches!(*Each, "test" | "tests" | "__tests__"))
+	{
+		return true;
+	}
+
+	let Name = Segments.last().copied().unwrap_or("");
+
+	Name.ends_with(".test.ts")
+		|| Name.ends_with(".test.tsx")
+		|| Name.ends_with(".test.mts")
 }
