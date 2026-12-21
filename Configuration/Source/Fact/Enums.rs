@@ -5,20 +5,25 @@
 //! - `From(&Program) -> Vec<(String, String)>`: every `TSEnumDeclaration`
 //!   member whose initializer is a string literal, as `(Enum.Member, value)`
 //!   pairs in declaration order; numeric and computed members are skipped.
-//! - `Scan(&[(PathBuf, String)]) -> BBTreeMap<String, String>`: builds the
-//!   cross-file enum table over candidate files, parsing only files whose text
-//!   mentions `enum ` and merging pairs with a later file winning on the same
-//!   key.
+//! - `Scan(&[(&Path, &str)]) -> BBTreeMap<String, String>`: builds the
+//!   cross-file enum table over candidate files' already-read text, parsing
+//!   only text that mentions `enum ` and merging pairs with a later file
+//!   winning on the same key.
 //! - Refuses a member whose initializer is not a string literal, or whose name
 //!   is neither an identifier nor a string literal, by skipping it (mechanism:
 //!   `match`/`continue`).
-//! - Refuses an unreadable or unparseable file in `Scan` by contributing
-//!   nothing (mechanism: `let Ok`/diagnostics check).
+//! - Refuses an unparseable file in `Scan` by contributing nothing (mechanism:
+//!   diagnostics check); an unreadable file never reaches `Scan`, because the
+//!   caller passes text only for files it read.
 //!
 //! ## Limits
 //!
-//! - `Scan` reads the candidate paths itself and ignores the second tuple
-//!   element.
+//! - `Scan` parses the supplied text itself and never touches the filesystem;
+//!   the caller owns the single read.
+//! - A file that mentions `enum ` is parsed here and again by `Collect::Fn`,
+//!   because the cross-file table must be complete before any per-file
+//!   collector runs and an OXC `Program` borrows its allocator, so the AST
+//!   cannot cross that barrier without a larger refactor.
 //! - Only string literal initializers are collected; no constant evaluation.
 //!
 //! Because: channel ids and other keys are often written as enum members, and
@@ -71,21 +76,17 @@ pub fn From<'a>(Program:&Program<'a>) -> Vec<(String, String)> {
 	Collector.Out
 }
 
-/// Build the enum table over the candidate files: reads each file, parses it
-/// only when the text mentions `enum `, and merges every `Enum.Member ->
-/// value` pair (a later file wins on the same key). A file that does not
-/// parse or read contributes nothing.
+/// Build the enum table over the candidate files' already-read text: parses
+/// only text that mentions `enum `, and merges every `Enum.Member -> value`
+/// pair (a later file wins on the same key). Text that does not parse
+/// contributes nothing.
 pub fn Scan(
-	Paths:&[(std::path::PathBuf, String)],
+	Sources:&[(&std::path::Path, &str)],
 ) -> bbtree::unsync::BBTreeMap<String, String> {
 	let mut Out:bbtree::unsync::BBTreeMap<String, String> =
 		bbtree::unsync::BBTreeMap::new();
 
-	for (Path, _) in Paths {
-		let Ok(Text) = std::fs::read_to_string(Path) else {
-			continue;
-		};
-
+	for &(Path, Text) in Sources {
 		if !Text.contains("enum ") {
 			continue;
 		}
@@ -94,7 +95,7 @@ pub fn Scan(
 
 		let Parsed = oxc_parser::Parser::new(
 			&Allocator,
-			&Text,
+			Text,
 			crate::Classify::SourceType::Fn(&Path.to_string_lossy()),
 		)
 		.parse();

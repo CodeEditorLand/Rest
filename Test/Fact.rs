@@ -12,12 +12,16 @@
 //! - `scan_file_walk_excludes_test_fixtures`: `Rest::Fact::Scan::File::Fn`
 //!   selects product `.ts`/`.tsx` and skips `test`/`tests`/`__tests__` segments
 //!   and `*.test.ts` names (mechanism: `Is_Test`).
+//! - `cosmetic_poison_leaves_commands_unchanged`: appending a comment line to a
+//!   pinned module does not change the commands `Fact::Commands::From` extracts
+//!   (the cosmetic-poison direction of the environment test).
 //!
 //! ## Limits
 //!
 //! - Depends on the generated `Target/Knowledge.redb` store.
 //! - Asserts membership only, not the service metadata or table order.
-//! - The walk test uses a scratch tree of empty modules; it does not parse them.
+//! - The walk test uses a scratch tree of empty modules; it does not parse
+//!   them.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -93,8 +97,7 @@ fn scan_file_walk_excludes_test_fixtures() {
 		Found.iter().map(|(_, Relative)| Relative.as_str()).collect();
 
 	assert!(
-		Names
-			.contains(&"vs/platform/instantiation/common/instantiation.ts"),
+		Names.contains(&"vs/platform/instantiation/common/instantiation.ts"),
 		"product source is selected: {Names:?}"
 	);
 
@@ -110,4 +113,48 @@ fn scan_file_walk_excludes_test_fixtures() {
 	}
 
 	let _ = std::fs::remove_dir_all(&Scratch);
+}
+
+/// Cosmetic poison (an appended comment) leaves the extracted commands equal.
+#[test]
+fn cosmetic_poison_leaves_commands_unchanged() {
+	let At = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+		"../../Dependency/Microsoft/Dependency/Editor/src/vs/workbench/\
+		 browser/actions/windowActions.ts",
+	);
+
+	let Text = std::fs::read_to_string(&At).expect("pinned module reads");
+
+	let Extract = |Source:&str| -> Vec<(String, Option<u32>)> {
+		let Allocator = oxc_allocator::Allocator::default();
+
+		let Parsed = oxc_parser::Parser::new(
+			&Allocator,
+			Source,
+			oxc_span::SourceType::ts(),
+		)
+		.parse();
+
+		let mut Rows:Vec<(String, Option<u32>)> =
+			Rest::Fact::Commands::From(Source, &Parsed.program)
+				.into_iter()
+				.map(|Each| (Each.ID, Each.Line))
+				.collect();
+
+		Rows.sort();
+
+		Rows
+	};
+
+	let Baseline = Extract(&Text);
+
+	assert!(!Baseline.is_empty(), "the pinned module registers commands");
+
+	let Poisoned = format!("{Text}\n// cosmetic poison: comment only\n");
+
+	assert_eq!(
+		Baseline,
+		Extract(&Poisoned),
+		"an appended comment must not change the extracted commands"
+	);
 }

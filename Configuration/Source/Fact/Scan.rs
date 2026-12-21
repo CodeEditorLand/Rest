@@ -8,8 +8,9 @@
 //!   the given declared kinds plus any promoted from the store.
 //! - `Outcome`: every derived record family plus `Matched`, `Scanned` and
 //!   `Skipped` coverage counts.
-//! - `MUST` parse each candidate file once; the enum pre-pass and the per-file
-//!   collectors share the same AST and enum table (mechanism: `Collect::Fn`).
+//! - `MUST` read each candidate file once and share that text between the enum
+//!   pre-pass and the per-file collectors, so every collector sees the same
+//!   enum table (mechanism: `Source` read in `With`, `Enums::Scan`).
 //! - Refuses a file that does not parse as a guess: it is counted in `Skipped`,
 //!   not scanned (mechanism: `Partial::Struct` flag).
 //! - `MUST` merge per-file results in walk order, so record lists keep the
@@ -18,14 +19,21 @@
 //!
 //! ## Limits
 //!
-//! - Does not exclude test fixtures: `File::Fn` selects every `.ts`/`.tsx` file
-//!   under the source root, tests included.
+//! - A file whose text mentions `enum ` is parsed twice: once in the enum
+//!   pre-pass and once in `Collect::Fn`, because the cross-file table must be
+//!   complete before any per-file collector runs and an OXC `Program` borrows
+//!   its allocator, so the AST cannot cross that barrier without a larger
+//!   refactor. Every candidate file is read from disk once, and every file
+//!   without `enum ` is parsed once.
+//! - Test fixtures are excluded by `File::Fn` by path segment and file name; a
+//!   test helper outside a test directory or without a `.test.` name is still
+//!   selected.
 //! - Does not validate or repair a parse error; a skipped file contributes no
 //!   records.
 //!
 //! Because: each fact once had its own walk, read, hash and parse of the whole
-//! tree; one pass does the I/O and parse once and every collector is an AST
-//! walk over an already-parsed program.
+//! tree; one read per file feeds both the enum pre-pass and every collector's
+//! AST walk.
 
 pub mod Collect;
 
@@ -102,6 +110,16 @@ pub struct Outcome {
 	pub Skipped:usize,
 }
 
+/// One candidate file: its path, walk-relative name and the text read once
+/// for both the enum pre-pass and the per-file collector.
+struct Source {
+	Path:std::path::PathBuf,
+
+	Relative:String,
+
+	Text:Option<String>,
+}
+
 /// Derive all facts from one walk of the upstream source with the declared
 /// fact kinds.
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
@@ -117,22 +135,50 @@ pub fn With(
 ) -> anyhow::Result<Outcome> {
 	let Root = Path::new(Paths.Dependency).join(Paths.Source);
 
-	// Collect the candidate files first, in walk order; the read, digest,
-	// parse and collectors of each file are then independent and run on
-	// rayon's work-stealing pool. The per-file results are merged below in
+	// Collect the candidate files first, in walk order; each file is then
+	// read once and the read, digest, parse and collectors of each file run
+	// on rayon's work-stealing pool. The per-file results are merged below in
 	// walk order, so the record lists keep the order a sequential pass
 	// produced.
 	let Paths = File::Fn(&Root);
 
-	// The enum table (`Enum.Member -> value`) is a cheap pre-pass: only files
-	// whose text mentions `enum ` are parsed, and every per-file collector
-	// sees the same table, so a cross-file enum member channel id resolves.
-	let Enums = crate::Fact::Enums::Scan(&Paths);
+	// Read every candidate file once, in walk order, so the enum pre-pass and
+	// the per-file collector share the same text. A read failure stays as
+	// `None` and is counted as `Skipped` by the collector.
+	let Sources:Vec<Source> = Paths
+		.into_par_iter()
+		.map(|(Path, Relative):(std::path::PathBuf, String)| {
+			let Text = std::fs::read_to_string(&Path).ok();
 
-	let Parts:Vec<Partial::Struct> = Paths
-		.par_iter()
-		.map(|(Path, Relative):&(std::path::PathBuf, String)| {
-			Collect::Fn(Path, Relative, Kinds, &Enums)
+			Source { Path, Relative, Text }
+		})
+		.collect();
+
+	// The enum table (`Enum.Member -> value`) is a cheap pre-pass over the
+	// already-read text: only files whose text mentions `enum ` are parsed,
+	// and every per-file collector sees the same table, so a cross-file enum
+	// member channel id resolves.
+	let Enums = {
+		let Enum_Texts:Vec<(&std::path::Path, &str)> = Sources
+			.iter()
+			.filter_map(|Each| {
+				Each.Text.as_deref().map(|Text| (Each.Path.as_path(), Text))
+			})
+			.collect();
+
+		crate::Fact::Enums::Scan(&Enum_Texts)
+	};
+
+	let Parts:Vec<Partial::Struct> = Sources
+		.into_par_iter()
+		.map(|Each| {
+			Collect::Fn(
+				&Each.Path,
+				&Each.Relative,
+				Each.Text.as_deref(),
+				Kinds,
+				&Enums,
+			)
 		})
 		.collect();
 

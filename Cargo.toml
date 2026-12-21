@@ -199,6 +199,10 @@ name = "Fact"
 path = "Test/Fact.rs"
 
 [[test]]
+name = "FactScanEnvironment"
+path = "Test/FactScanEnvironment.rs"
+
+[[test]]
 name = "Helper"
 path = "Test/Helper.rs"
 

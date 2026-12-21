@@ -2,11 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Root>) -> Vec<(PathBuf, String)>`: every `.ts` or `.tsx` product
-//!   file under `<Root>` as a `(path, relative)` pair, in walk order; a test
-//!   path (`test`, `tests` or `__tests__` segment, or a `*.test.ts` /
-//!   `*.test.tsx` / `*.test.mts` name) is skipped because test fixtures are not
-//!   product facts.
+//! - `Fn(<Root>) -> Vec<(PathBuf, String)>`: every `.ts` or `.tsx` product file
+//!   under `<Root>` as a `(path, relative)` pair, in walk order; a test path
+//!   (`test`, `tests` or `__tests__` segment, or a `*.test.ts` / `*.test.tsx` /
+//!   `*.test.mts` name) is skipped because test fixtures are not product facts.
 //! - `MUST` normalise path separators in the relative name to `/` (mechanism:
 //!   `replace`).
 //! - Refuses a non-TypeScript entry: only `ts` and `tsx` extensions are

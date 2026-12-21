@@ -2,15 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Path>, <Relative>, <Kinds>, <Enums>) -> Partial::Struct`: reads one
-//!   candidate file, digests it once, parses it once with OXC and runs every
-//!   collector over the same AST.
-//! - `MUST` set `Module` to `<Relative>` before the read, so a skipped file
-//!   still names its file (mechanism: assignment before `read_to_string`).
+//! - `Fn(<Path>, <Relative>, <Text>, <Kinds>, <Enums>) -> Partial::Struct`:
+//!   receives one candidate file's already-read text (the caller reads once),
+//!   digests it once, parses it once with OXC and runs every collector over the
+//!   same AST.
+//! - `MUST` set `Module` to `<Relative>` before inspecting the text, so a
+//!   skipped file still names its file (mechanism: assignment before the
+//!   `Option` match).
 //! - `MUST` set `SourceSha256` and `Side` on Services, Channels, Schemas,
 //!   Proxies, Conditions and Commands (mechanism: row assignment).
-//! - Refuses a read failure or parse diagnostic as a scan: `Skipped` is 1 and
-//!   `Scanned` stays 0 (mechanism: `match`/early return).
+//! - Refuses a missing read (`None`) or parse diagnostic as a scan: `Skipped`
+//!   is 1 and `Scanned` stays 0 (mechanism: `let Some`/early return).
 //! - Refuses a record without its module: every row gets `Module` (mechanism:
 //!   per-row assignment).
 //!
@@ -25,7 +27,8 @@
 //! - Does not filter test fixtures; the caller's file list decides selection.
 //!
 //! Because: each fact once had its own walk, read, hash and parse of the whole
-//! tree; the parse happens here and nowhere else in the scan.
+//! tree; the caller reads each file once, and the parse happens here and, for
+//! `enum `-bearing text only, in the enum pre-pass.
 
 use std::path::Path;
 
@@ -40,6 +43,8 @@ pub fn Fn(
 
 	Relative:&str,
 
+	Text:Option<&str>,
+
 	Kinds:&[Store::FactKind::Type],
 
 	Enums:&bbtree::unsync::BBTreeMap<String, String>,
@@ -48,19 +53,19 @@ pub fn Fn(
 
 	Out.Module = Relative.to_string();
 
-	let Text = R!(Take_Ok_Or(std::fs::read_to_string(Path), Each, _, {
+	let Some(Text) = Text else {
 		Out.Skipped = 1;
 
 		return Out;
-	}));
+	};
 
-	let SHA = Projective::File::Digest_Of(&Text);
+	let SHA = Projective::File::Digest_Of(Text);
 
 	let Allocator = Allocator::default();
 
 	let Parsed = Parser::new(
 		&Allocator,
-		&Text,
+		Text,
 		crate::Classify::SourceType::Fn(&Path.to_string_lossy()),
 	)
 	.parse();
@@ -75,7 +80,7 @@ pub fn Fn(
 
 	let Side = crate::Fact::Services::Side_Of(Relative);
 
-	let (Found, Names) = crate::Fact::Services::From(&Text, &Parsed.program);
+	let (Found, Names) = crate::Fact::Services::From(Text, &Parsed.program);
 
 	for mut One in Found {
 		One.Module = Relative.to_string();
@@ -92,7 +97,7 @@ pub fn Fn(
 	}
 
 	for mut One in
-		crate::Fact::Channels::From_With(&Text, &Parsed.program, Enums)
+		crate::Fact::Channels::From_With(Text, &Parsed.program, Enums)
 	{
 		One.Module = Relative.to_string();
 
@@ -103,7 +108,7 @@ pub fn Fn(
 		Out.Channels.push(One);
 	}
 
-	for mut One in crate::Fact::Schemas::From(&Text, &Parsed.program) {
+	for mut One in crate::Fact::Schemas::From(Text, &Parsed.program) {
 		One.ID = format!("{}#{}", Relative, One.Name);
 
 		One.Module = Relative.to_string();
@@ -115,7 +120,7 @@ pub fn Fn(
 		Out.Schemas.push(One);
 	}
 
-	for mut One in crate::Fact::Proxies::From(&Text, &Parsed.program) {
+	for mut One in crate::Fact::Proxies::From(Text, &Parsed.program) {
 		One.Module = Relative.to_string();
 
 		One.SourceSha256 = Some(SHA.clone());
@@ -125,7 +130,7 @@ pub fn Fn(
 		Out.Proxies.push(One);
 	}
 
-	for mut One in crate::Fact::Conditions::From(&Text, &Parsed.program) {
+	for mut One in crate::Fact::Conditions::From(Text, &Parsed.program) {
 		One.Module = Relative.to_string();
 
 		One.SourceSha256 = Some(SHA.clone());
@@ -135,7 +140,7 @@ pub fn Fn(
 		Out.Conditions.push(One);
 	}
 
-	for mut One in crate::Fact::Commands::From(&Text, &Parsed.program) {
+	for mut One in crate::Fact::Commands::From(Text, &Parsed.program) {
 		One.Module = Relative.to_string();
 
 		One.SourceSha256 = Some(SHA.clone());
@@ -149,7 +154,7 @@ pub fn Fn(
 	// only on the one pointer file and resolves its own constants and arrays.
 	if Relative.ends_with(crate::Fact::PromptLocations::Pointer) {
 		Out.PromptLocations.extend(crate::Fact::PromptLocations::From(
-			&Text,
+			Text,
 			&Parsed.program,
 			Relative,
 		));
@@ -160,7 +165,7 @@ pub fn Fn(
 	// symbol through the file's own constant table.
 	if crate::Fact::Constants::Matches(Relative) {
 		Out.Constants.extend(crate::Fact::Constants::From(
-			&Text,
+			Text,
 			&Parsed.program,
 			Relative,
 		));
@@ -169,7 +174,7 @@ pub fn Fn(
 	// Keybindings, extension points and menus are rows of `FactKind`,
 	// interpreted by the one generic matcher: no bespoke visitor per family.
 	for Hit in
-		crate::Fact::Match::From_With(&Text, &Parsed.program, Kinds, Enums)
+		crate::Fact::Match::From_With(Text, &Parsed.program, Kinds, Enums)
 	{
 		*Out.Matched.entry(Hit.ID.clone()).or_insert(0) += 1;
 
@@ -315,38 +320,38 @@ pub fn Fn(
 	}
 
 	Out.Surfaces.extend(crate::Fact::IPCRendererUse::From(
-		&Text,
+		Text,
 		&Parsed.program,
 		Relative,
 		Enums,
 	));
 
 	Out.Surfaces.extend(crate::Fact::ChannelCall::From(
-		&Text,
+		Text,
 		&Parsed.program,
 		Relative,
 		Enums,
 	));
 
 	Out.Surfaces.extend(crate::Fact::VSCodeAPI::From(
-		&Text,
+		Text,
 		&Parsed.program,
 		Relative,
 	));
 
-	for mut One in crate::Fact::StateFamilies::From(&Text, &Parsed.program) {
+	for mut One in crate::Fact::StateFamilies::From(Text, &Parsed.program) {
 		One.Module = Relative.to_string();
 
 		Out.StateFamilies.push(One);
 	}
 
-	for mut One in crate::Fact::Events::From(&Text, &Parsed.program) {
+	for mut One in crate::Fact::Events::From(Text, &Parsed.program) {
 		One.Module = Relative.to_string();
 
 		Out.Events.push(One);
 	}
 
-	Out.Mined.extend(crate::Fact::Mine::From(&Text, &Parsed.program));
+	Out.Mined.extend(crate::Fact::Mine::From(Text, &Parsed.program));
 
 	Out
 }
