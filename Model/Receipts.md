@@ -4,8 +4,8 @@
 
 revision: `working-tree`
 
-digest: `022ec20e0106040da6fbf5814c7a1547a222f27cf206c18b94c733854f6404b2`
+digest: `c51af24044cf1f0d04aa9004faffce7897e3a4c920f0faa4f8ffd9f61af7625f`
 
 | Id                          | Rule              | Revision       | Output                                                             | Gate              | Verdict     |
 | --------------------------- | ----------------- | -------------- | ------------------------------------------------------------------ | ----------------- | ----------- |
-| `working-tree:e335e6c8f75e` | `rest:model:emit` | `working-tree` | `e335e6c8f75e364b2d3ade7d02a2287d74bcd078053ea1e49e0ae758633f57c9` | `Rest/Test/Model` | `projected` |
+| `working-tree:c019000333c8` | `rest:model:emit` | `working-tree` | `c019000333c818f3c36977e8c04c251ea40b355bd05de503071c03da06e41136` | `Rest/Test/Model` | `projected` |
