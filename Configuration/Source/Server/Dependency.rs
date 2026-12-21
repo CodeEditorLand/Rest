@@ -153,7 +153,7 @@ pub fn Fn(Paths:&Layout::Struct, Out:&str) -> anyhow::Result<Vec<Package>> {
 		}
 	}
 
-	Ok(Referenced.into_iter().collect())
+	Ok(Referenced.into_iter().map(|(_, Each)| Each).collect())
 }
 
 /// The package a specifier names, or `None` for a relative or absolute path.
