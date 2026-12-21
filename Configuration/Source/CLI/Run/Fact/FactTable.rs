@@ -353,6 +353,8 @@ pub fn Tree(
 
 	Table!("promptLocations", Outcome.PromptLocations);
 
+	Table!("constants", Outcome.Constants);
+
 	let Meta = serde_json::json!({
 		"matched": Outcome.Matched,
 		"scanned": Outcome.Scanned,

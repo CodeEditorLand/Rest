@@ -60,6 +60,8 @@ pub fn Fn(
 
 	let mut PromptLocations:Vec<Common::Agent::Directory::Row> = Vec::new();
 
+	let mut Constants:Vec<crate::Fact::Constants::Row> = Vec::new();
+
 	let mut References:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	let mut Mined_Counts:BBTreeMap<String, (u64, BBTreeSet<String>, String)> =
@@ -101,6 +103,8 @@ pub fn Fn(
 		Surfaces.extend(Each.Surfaces);
 
 		PromptLocations.extend(Each.PromptLocations);
+
+		Constants.extend(Each.Constants);
 
 		for Hit in Each.Mined {
 			let Entry = Mined_Counts.entry(Hit.Motif).or_insert_with(|| {
@@ -202,6 +206,8 @@ pub fn Fn(
 		Channels,
 
 		Commands,
+
+		Constants,
 
 		Conditions,
 

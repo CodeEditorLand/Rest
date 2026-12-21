@@ -77,3 +77,9 @@ pub mod Kinds;
 
 /// The prompt and agent source folders the upstream source declares.
 pub mod PromptLocations;
+
+/// The Sky shell variants mapped onto Wind's route catalog.
+pub mod RouteShell;
+
+/// The upstream exported constants Land mirrors, reflected with origins.
+pub mod Constants;

@@ -33,9 +33,17 @@ import { MarkFileSystemError } from "@codeeditorland/wind/Target/IPC/FileSystemE
 
 import { StubChannels } from "@codeeditorland/wind/Target/IPC/ChannelStub.js";
 
+import {
+	LocalFileSystemChannel,
+	LocalFileSystemRoute,
+} from "@codeeditorland/wind/Target/Service/Generated/IPCStat.js";
+
 import { Claim } from "./Claim.js";
 
 import { InvokeMountain } from "./Tauri.js";
+
+/** Filesystem wire prefix (`file:`), derived from Wind's generated route. */
+const FileSystemWirePrefix = `${LocalFileSystemRoute[LocalFileSystemChannel]}:`;
 
 /** The event object an `ipcRenderer` listener receives. */
 interface IPCRendererEvent {
@@ -579,6 +587,8 @@ class IPCRendererImpl implements IPCRenderer {
 			senderIsMainFrame: true,
 		};
 
+		// No generated owner yet: `vscode:*` control channels are Electron /
+		// VS Code binary-IPC protocol names, absent from Wind's Channel registry.
 		const Listeners = this.listeners.get("vscode:message");
 
 		if (Listeners) {
@@ -653,8 +663,8 @@ class IPCRendererImpl implements IPCRenderer {
 							// / `validateWriteFile` recognise a missing path;
 							// one classifier owns the mapping.
 							const Cause =
-								TauriCommand.startsWith("file:") ||
-								ChannelName === "localFilesystem"
+								TauriCommand.startsWith(FileSystemWirePrefix) ||
+								ChannelName === LocalFileSystemChannel
 									? MarkFileSystemError(RawCause)
 
 									: RawCause;
@@ -877,6 +887,8 @@ class IPCRendererImpl implements IPCRenderer {
 	 */
 	send(channel: string, ...args: unknown[]): void {
 		// Handle VS Code binary IPC protocol
+		// No generated owner yet: `vscode:*` control channels are Electron /
+		// VS Code binary-IPC protocol names, absent from Wind's Channel registry.
 		if (channel === "vscode:hello") {
 			// The ChannelClient waits for Initialize (type 200) response.
 			// Send it asynchronously so the listener is registered first.

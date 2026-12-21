@@ -155,6 +155,17 @@ pub fn Fn(
 		));
 	}
 
+	// The managed-settings and workspace paths are upstream constants: the
+	// collector runs only on the pointer files and resolves each requested
+	// symbol through the file's own constant table.
+	if crate::Fact::Constants::Matches(Relative) {
+		Out.Constants.extend(crate::Fact::Constants::From(
+			&Text,
+			&Parsed.program,
+			Relative,
+		));
+	}
+
 	// Keybindings, extension points and menus are rows of `FactKind`,
 	// interpreted by the one generic matcher: no bespoke visitor per family.
 	for Hit in

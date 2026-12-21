@@ -119,6 +119,14 @@ name = "PromptLocations"
 path = "Test/PromptLocations.rs"
 
 [[test]]
+name = "Constants"
+path = "Test/Constants.rs"
+
+[[test]]
+name = "RouteShell"
+path = "Test/RouteShell.rs"
+
+[[test]]
 name = "Assembly"
 path = "Test/Assembly.rs"
 

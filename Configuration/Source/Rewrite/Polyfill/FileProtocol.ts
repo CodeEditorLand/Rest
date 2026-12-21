@@ -20,6 +20,8 @@
  * - MIME types are inferred from the path extension only, with `application/octet-stream` as the fallback.
  */
 
+import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
+
 import { Claim } from "./Claim.js";
 
 import { Invoke as invokeTauri } from "./Tauri.js";
@@ -147,7 +149,7 @@ const VSCodeFileHandler: ProtocolHandler = {
 					| string
 					| null
 					| undefined
-				>("file:read", [decodedPath]);
+				>(Channel.FileRead, [decodedPath]);
 
 				const Bytes = UnwrapReadResult(Raw);
 
@@ -274,6 +276,8 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 	async handle(req: FileSystemRequest): Promise<FileSystemResponse> {
 		try {
 			// Get user data path from Mountain
+			// No generated owner yet: `file:user_data_path` is absent from
+			// the Common IPC channel registry / Wind `Channel.ts` mirror.
 			const userDataPath = await invokeTauri<string>(
 				"file:user_data_path",
 
@@ -294,7 +298,7 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 				| string
 				| null
 				| undefined
-			>("file:read", [fullPath]);
+			>(Channel.FileRead, [fullPath]);
 
 			return {
 				content: UnwrapReadResult(Raw),
@@ -340,6 +344,8 @@ const VSCodeResourceHandler: ProtocolHandler = {
 			const resourcePath = pathParts.join("/");
 
 			// Request the resource from Cocoon through the Tauri command
+			// No generated owner yet: `cocoon:get_extension_resource` is
+			// absent from the Common IPC channel registry / Wind mirror.
 			const content = await invokeTauri<string>(
 				"cocoon:get_extension_resource",
 
@@ -389,6 +395,8 @@ const VSCodeRemoteHandler: ProtocolHandler = {
 			const remotePath = pathParts.join("/");
 
 			// Request the file from Cocoon through the Tauri command
+			// No generated owner yet: `cocoon:read_remote_file` is absent
+			// from the Common IPC channel registry / Wind mirror.
 			const content = await invokeTauri<string>(
 				"cocoon:read_remote_file",
 
@@ -443,7 +451,7 @@ const FileHandler: ProtocolHandler = {
 				| string
 				| null
 				| undefined
-			>("file:read", [decodedPath]);
+			>(Channel.FileRead, [decodedPath]);
 
 			return {
 				content: UnwrapReadResult(Raw),

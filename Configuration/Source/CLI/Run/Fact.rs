@@ -16,6 +16,8 @@
 //!
 //! - It also derives extensions, surfaces, position and S2 reflow as side
 //!   passes; their failures are printed to stderr and do not fail the verb.
+//! - It also reflects Sky's `ShellTable` into `Generated/Facts/routeShell.json`
+//!   because that file lies outside the pinned VS Code source scan.
 //! - It derives `Require` rows from `Require/Binaries.json` and
 //!   `Require/Packages.json` under the Land root and writes the `Require` table
 //!   so `Require_Current` compares against fresh input.
@@ -61,6 +63,20 @@ pub fn Fn() -> anyhow::Result<()> {
 		"facts-tree",
 		FactTable::Tree(std::path::Path::new("Generated/Facts"), &Outcome),
 	);
+
+	// Sky's `ShellTable` lives outside the pinned VS Code source scan, so
+	// reflect it as its own side pass into the generated fact tree.
+	let RouteShell = crate::Fact::RouteShell::Fn(std::path::Path::new(
+		"../Sky/Source/Shell/RouteShell.ts",
+	))
+	.and_then(|Rows| {
+		crate::Fact::RouteShell::Write(
+			std::path::Path::new("Generated/Facts"),
+			&Rows,
+		)
+	});
+
+	Record::Plain("routeShell", RouteShell);
 
 	// Keep the claims a review already made: re-mining refreshes the counts
 	// and the sample but never unclaims a motif.

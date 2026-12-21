@@ -62,6 +62,9 @@ pub struct Struct {
 	/// Prompt and agent source folders declared by the pointer file.
 	pub PromptLocations:Vec<Common::Agent::Directory::Row>,
 
+	/// Upstream exported constants reflected from the pointer files.
+	pub Constants:Vec<crate::Fact::Constants::Row>,
+
 	/// Mined call motif hits from the file.
 	pub Mined:Vec<crate::Fact::Mine::Hit>,
 

@@ -88,6 +88,9 @@ pub struct Outcome {
 	/// Prompt and agent source folders the pointer file declares.
 	pub PromptLocations:Vec<Common::Agent::Directory::Row>,
 
+	/// Upstream exported constants reflected from the pointer files.
+	pub Constants:Vec<crate::Fact::Constants::Row>,
+
 	/// Hits per `FactKind` id (including promoted kinds): the matcher's
 	/// coverage of the declared patterns.
 	pub Matched:Vec<(String, usize)>,
