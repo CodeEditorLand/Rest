@@ -33,7 +33,7 @@ pub fn Fn(Revision:&str, Output:&str) -> Store::Receipt::Type {
 
 		Gate:String::from("Rest/Test/Model"),
 
-		Id:format!("{Revision}:{Short}"),
+		ID:format!("{Revision}:{Short}"),
 
 		Output:Digest,
 
