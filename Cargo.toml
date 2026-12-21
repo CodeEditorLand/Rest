@@ -91,6 +91,8 @@ syn = { workspace = true }
 tokio = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
+tsrs_core = { workspace = true }
+tsrs_execute = { workspace = true }
 walkdir = { workspace = true }
 
 [build-dependencies]
@@ -202,6 +204,10 @@ path = "Test/Fact.rs"
 [[test]]
 name = "FactHistory"
 path = "Test/FactHistory.rs"
+
+[[test]]
+name = "Declare"
+path = "Test/Declare.rs"
 
 [[test]]
 name = "FactScanEnvironment"
