@@ -51,6 +51,19 @@ use serde::{Deserialize, Serialize};
 /// The suffix of the upstream file this collector reads.
 pub const Pointer:&str = "promptSyntax/config/promptFileLocations.ts";
 
+/// The family name of a top-level folder constant row.
+pub const Family_Folder:&str = "Folder";
+
+/// The marker a constant name carries when it names a folder.
+const Folder_Marker:&str = "_FOLDER";
+
+/// The object keys of a `{ path, source, storage }` row.
+const Key_Path:&str = "path";
+
+const Key_Source:&str = "source";
+
+const Key_Storage:&str = "storage";
+
 /// One prompt or agent path derived from the pointer file.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Row {
@@ -102,6 +115,12 @@ pub fn From<'a>(Text:&str, Program:&Program<'a>, Relative:&str) -> Vec<Row> {
 			let Name = Ident.name.as_str().to_string();
 
 			Constants.insert(Name.clone(), Value.clone());
+
+			// Only folder constants are path rows; file names, extensions and
+			// other constants stay in the table for resolution.
+			if !Name.contains("_FOLDER") {
+				continue;
+			}
 
 			Out.push(Row {
 				Family:String::from("Folder"),
@@ -217,8 +236,9 @@ fn Literal(Expression:&Expression<'_>) -> Option<String> {
 			Template
 				.quasis
 				.first()
-				.and_then(|Each| Each.value.cooked.as_ref())
-				.map(|Each| Each.as_str().to_string())
+				.and_then(|Each| Each.value.cooked)
+				.and_then(|Each| Each.as_str())
+				.map(str::to_string)
 		},
 
 		_ => None,
