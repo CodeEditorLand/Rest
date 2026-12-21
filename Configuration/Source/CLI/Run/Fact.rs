@@ -55,6 +55,13 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	FactTable::Product(&Store, &Outcome);
 
+	// The store-less consumers read the generated fact tree, so the `facts`
+	// verb writes it beside the store tables.
+	Record::Plain(
+		"facts-tree",
+		FactTable::Tree(std::path::Path::new("Generated/Facts"), &Outcome),
+	);
+
 	// Keep the claims a review already made: re-mining refreshes the counts
 	// and the sample but never unclaims a motif.
 	let Existing =

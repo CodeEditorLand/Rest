@@ -145,6 +145,16 @@ pub fn Fn(
 		Out.Commands.push(One);
 	}
 
+	// The prompt and agent folders are upstream knowledge: the collector runs
+	// only on the one pointer file and resolves its own constants and arrays.
+	if Relative.ends_with(crate::Fact::PromptLocations::Pointer) {
+		Out.PromptLocations.extend(crate::Fact::PromptLocations::From(
+			&Text,
+			&Parsed.program,
+			Relative,
+		));
+	}
+
 	// Keybindings, extension points and menus are rows of `FactKind`,
 	// interpreted by the one generic matcher: no bespoke visitor per family.
 	for Hit in

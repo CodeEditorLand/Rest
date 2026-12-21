@@ -58,6 +58,8 @@ pub fn Fn(
 
 	let mut Surfaces:Vec<Store::Surface::Type> = Vec::new();
 
+	let mut PromptLocations:Vec<crate::Fact::PromptLocations::Row> = Vec::new();
+
 	let mut References:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	let mut Mined_Counts:BBTreeMap<String, (u64, BBTreeSet<String>, String)> =
@@ -97,6 +99,8 @@ pub fn Fn(
 		Events.extend(Each.Events);
 
 		Surfaces.extend(Each.Surfaces);
+
+		PromptLocations.extend(Each.PromptLocations);
 
 		for Hit in Each.Mined {
 			let Entry = Mined_Counts.entry(Hit.Motif).or_insert_with(|| {
@@ -216,6 +220,8 @@ pub fn Fn(
 		Mined,
 
 		Proxies,
+
+		PromptLocations,
 
 		Scanned,
 

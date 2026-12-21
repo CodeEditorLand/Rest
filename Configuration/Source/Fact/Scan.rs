@@ -85,6 +85,9 @@ pub struct Outcome {
 	/// Mined call motifs with counts and samples.
 	pub Mined:Vec<Store::Mined::Type>,
 
+	/// Prompt and agent source folders the pointer file declares.
+	pub PromptLocations:Vec<crate::Fact::PromptLocations::Row>,
+
 	/// Hits per `FactKind` id (including promoted kinds): the matcher's
 	/// coverage of the declared patterns.
 	pub Matched:Vec<(String, usize)>,

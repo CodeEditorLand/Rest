@@ -1,6 +1,6 @@
 [
   {
-    "Id": "RendererExtHost/vscode-api/properties.autoApprove",
+    "ID": "RendererExtHost/vscode-api/properties.autoApprove",
     "Plane": "RendererExtHost",
     "Mechanism": "vscode-api",
     "Key": "properties.autoApprove",
@@ -13,7 +13,7 @@
     "Derivation": "oxc:vscode-api"
   },
   {
-    "Id": "RendererExtHost/vscode-api/properties.find",
+    "ID": "RendererExtHost/vscode-api/properties.find",
     "Plane": "RendererExtHost",
     "Mechanism": "vscode-api",
     "Key": "properties.find",
@@ -26,7 +26,7 @@
     "Derivation": "oxc:vscode-api"
   },
   {
-    "Id": "RendererMain/channel-call/IsConnectionMetered",
+    "ID": "RendererMain/channel-call/IsConnectionMetered",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "IsConnectionMetered",
@@ -39,7 +39,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/__initialize",
+    "ID": "RendererMain/channel-call/__initialize",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "__initialize",
@@ -52,7 +52,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/a",
+    "ID": "RendererMain/channel-call/a",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "a",
@@ -65,7 +65,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/agents",
+    "ID": "RendererMain/channel-call/agents",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "agents",
@@ -78,7 +78,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/b",
+    "ID": "RendererMain/channel-call/b",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "b",
@@ -91,7 +91,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/chat",
+    "ID": "RendererMain/channel-call/chat",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "chat",
@@ -104,7 +104,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/command",
+    "ID": "RendererMain/channel-call/command",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "command",
@@ -117,7 +117,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/editor",
+    "ID": "RendererMain/channel-call/editor",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "editor",
@@ -130,7 +130,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/execute",
+    "ID": "RendererMain/channel-call/execute",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "execute",
@@ -143,7 +143,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/first",
+    "ID": "RendererMain/channel-call/first",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "first",
@@ -156,7 +156,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/flushTelemetry",
+    "ID": "RendererMain/channel-call/flushTelemetry",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "flushTelemetry",
@@ -169,7 +169,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/getDiagnosticInfo",
+    "ID": "RendererMain/channel-call/getDiagnosticInfo",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "getDiagnosticInfo",
@@ -182,7 +182,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/getEnvironmentData",
+    "ID": "RendererMain/channel-call/getEnvironmentData",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "getEnvironmentData",
@@ -195,7 +195,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/getExtensionHostExitInfo",
+    "ID": "RendererMain/channel-call/getExtensionHostExitInfo",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "getExtensionHostExitInfo",
@@ -208,7 +208,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/getManagedSettings",
+    "ID": "RendererMain/channel-call/getManagedSettings",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "getManagedSettings",
@@ -221,7 +221,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/getRawManagedSettings",
+    "ID": "RendererMain/channel-call/getRawManagedSettings",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "getRawManagedSettings",
@@ -234,7 +234,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/getRegisteredLoggers",
+    "ID": "RendererMain/channel-call/getRegisteredLoggers",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "getRegisteredLoggers",
@@ -247,7 +247,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/isGPUCompositingEnabled",
+    "ID": "RendererMain/channel-call/isGPUCompositingEnabled",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "isGPUCompositingEnabled",
@@ -260,7 +260,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/list",
+    "ID": "RendererMain/channel-call/list",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "list",
@@ -273,7 +273,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/logTelemetry",
+    "ID": "RendererMain/channel-call/logTelemetry",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "logTelemetry",
@@ -286,7 +286,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/lookupAuthorization",
+    "ID": "RendererMain/channel-call/lookupAuthorization",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "lookupAuthorization",
@@ -299,7 +299,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/ping",
+    "ID": "RendererMain/channel-call/ping",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "ping",
@@ -312,7 +312,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/renderer",
+    "ID": "RendererMain/channel-call/renderer",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "renderer",
@@ -325,7 +325,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/renderer1",
+    "ID": "RendererMain/channel-call/renderer1",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "renderer1",
@@ -338,7 +338,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/resolveProxy",
+    "ID": "RendererMain/channel-call/resolveProxy",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "resolveProxy",
@@ -351,7 +351,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/scanExtensions",
+    "ID": "RendererMain/channel-call/scanExtensions",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "scanExtensions",
@@ -364,7 +364,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/second",
+    "ID": "RendererMain/channel-call/second",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "second",
@@ -377,7 +377,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/setExtensionGalleryManifest",
+    "ID": "RendererMain/channel-call/setExtensionGalleryManifest",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "setExtensionGalleryManifest",
@@ -390,7 +390,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/setLogLevel",
+    "ID": "RendererMain/channel-call/setLogLevel",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "setLogLevel",
@@ -403,7 +403,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/setMcpGalleryManifest",
+    "ID": "RendererMain/channel-call/setMcpGalleryManifest",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "setMcpGalleryManifest",
@@ -416,7 +416,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/start",
+    "ID": "RendererMain/channel-call/start",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "start",
@@ -429,7 +429,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/third",
+    "ID": "RendererMain/channel-call/third",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "third",
@@ -442,7 +442,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/unknown",
+    "ID": "RendererMain/channel-call/unknown",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "unknown",
@@ -455,7 +455,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/updateTelemetryLevel",
+    "ID": "RendererMain/channel-call/updateTelemetryLevel",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "updateTelemetryLevel",
@@ -468,7 +468,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/whenExtensionsReady",
+    "ID": "RendererMain/channel-call/whenExtensionsReady",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "whenExtensionsReady",
@@ -481,7 +481,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/window A",
+    "ID": "RendererMain/channel-call/window A",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "window A",
@@ -494,7 +494,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/channel-call/window B",
+    "ID": "RendererMain/channel-call/window B",
     "Plane": "RendererMain",
     "Mechanism": "channel-call",
     "Key": "window B",
@@ -507,7 +507,7 @@
     "Derivation": "oxc:channel-call"
   },
   {
-    "Id": "RendererMain/getChannel/agentHost",
+    "ID": "RendererMain/getChannel/agentHost",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "agentHost",
@@ -520,7 +520,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/agentHostConnectionTracker",
+    "ID": "RendererMain/getChannel/agentHostConnectionTracker",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "agentHostConnectionTracker",
@@ -533,7 +533,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/agentHostLogger",
+    "ID": "RendererMain/getChannel/agentHostLogger",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "agentHostLogger",
@@ -546,7 +546,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/agentHostManagement",
+    "ID": "RendererMain/getChannel/agentHostManagement",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "agentHostManagement",
@@ -559,7 +559,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/agentHostProtocol",
+    "ID": "RendererMain/getChannel/agentHostProtocol",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "agentHostProtocol",
@@ -572,7 +572,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/agentHostProxy",
+    "ID": "RendererMain/getChannel/agentHostProxy",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "agentHostProxy",
@@ -585,7 +585,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/agentSessionsOutput",
+    "ID": "RendererMain/getChannel/agentSessionsOutput",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "agentSessionsOutput",
@@ -598,7 +598,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/browserView",
+    "ID": "RendererMain/getChannel/browserView",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "browserView",
@@ -611,7 +611,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/channel",
+    "ID": "RendererMain/getChannel/channel",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "channel",
@@ -624,7 +624,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/client1",
+    "ID": "RendererMain/getChannel/client1",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "client1",
@@ -637,7 +637,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/client2",
+    "ID": "RendererMain/getChannel/client2",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "client2",
@@ -650,7 +650,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/diagnostics",
+    "ID": "RendererMain/getChannel/diagnostics",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "diagnostics",
@@ -663,7 +663,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/download",
+    "ID": "RendererMain/getChannel/download",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "download",
@@ -676,7 +676,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/extensionGalleryManifest",
+    "ID": "RendererMain/getChannel/extensionGalleryManifest",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "extensionGalleryManifest",
@@ -689,7 +689,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/extensionRecommendationNotification",
+    "ID": "RendererMain/getChannel/extensionRecommendationNotification",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "extensionRecommendationNotification",
@@ -702,7 +702,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/extensionTipsService",
+    "ID": "RendererMain/getChannel/extensionTipsService",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "extensionTipsService",
@@ -715,7 +715,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/extensions",
+    "ID": "RendererMain/getChannel/extensions",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "extensions",
@@ -728,7 +728,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/fileManagedSettings",
+    "ID": "RendererMain/getChannel/fileManagedSettings",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "fileManagedSettings",
@@ -741,7 +741,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/heartbeat",
+    "ID": "RendererMain/getChannel/heartbeat",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "heartbeat",
@@ -754,7 +754,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/keyboardLayout",
+    "ID": "RendererMain/getChannel/keyboardLayout",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "keyboardLayout",
@@ -767,7 +767,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/launch",
+    "ID": "RendererMain/getChannel/launch",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "launch",
@@ -780,7 +780,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/logger",
+    "ID": "RendererMain/getChannel/logger",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "logger",
@@ -793,7 +793,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/mcpGalleryManifest",
+    "ID": "RendererMain/getChannel/mcpGalleryManifest",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "mcpGalleryManifest",
@@ -806,7 +806,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/mcpManagement",
+    "ID": "RendererMain/getChannel/mcpManagement",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "mcpManagement",
@@ -819,7 +819,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/nativeHost",
+    "ID": "RendererMain/getChannel/nativeHost",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "nativeHost",
@@ -832,7 +832,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/nativeManagedSettings",
+    "ID": "RendererMain/getChannel/nativeManagedSettings",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "nativeManagedSettings",
@@ -845,7 +845,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/policy",
+    "ID": "RendererMain/getChannel/policy",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "policy",
@@ -858,7 +858,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/profileStorageListener",
+    "ID": "RendererMain/getChannel/profileStorageListener",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "profileStorageListener",
@@ -871,7 +871,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/ptyHost",
+    "ID": "RendererMain/getChannel/ptyHost",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "ptyHost",
@@ -884,7 +884,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/ptyHostWindow",
+    "ID": "RendererMain/getChannel/ptyHostWindow",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "ptyHostWindow",
@@ -897,7 +897,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/remoteFilesystem",
+    "ID": "RendererMain/getChannel/remoteFilesystem",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "remoteFilesystem",
@@ -910,7 +910,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/sign",
+    "ID": "RendererMain/getChannel/sign",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "sign",
@@ -923,7 +923,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/storage",
+    "ID": "RendererMain/getChannel/storage",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "storage",
@@ -936,7 +936,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/subscriptions",
+    "ID": "RendererMain/getChannel/subscriptions",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "subscriptions",
@@ -949,7 +949,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/telemetryAppender",
+    "ID": "RendererMain/getChannel/telemetryAppender",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "telemetryAppender",
@@ -962,7 +962,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/test",
+    "ID": "RendererMain/getChannel/test",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "test",
@@ -975,7 +975,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/testchannel",
+    "ID": "RendererMain/getChannel/testchannel",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "testchannel",
@@ -988,7 +988,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/url",
+    "ID": "RendererMain/getChannel/url",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "url",
@@ -1001,7 +1001,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/urlHandler",
+    "ID": "RendererMain/getChannel/urlHandler",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "urlHandler",
@@ -1014,7 +1014,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/userDataAutoSync",
+    "ID": "RendererMain/getChannel/userDataAutoSync",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "userDataAutoSync",
@@ -1027,7 +1027,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/userDataProfiles",
+    "ID": "RendererMain/getChannel/userDataProfiles",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "userDataProfiles",
@@ -1040,7 +1040,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/userDataSyncUtil",
+    "ID": "RendererMain/getChannel/userDataSyncUtil",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "userDataSyncUtil",
@@ -1053,7 +1053,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/watcher",
+    "ID": "RendererMain/getChannel/watcher",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "watcher",
@@ -1066,7 +1066,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/webview",
+    "ID": "RendererMain/getChannel/webview",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "webview",
@@ -1079,7 +1079,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/workerTextModelSync",
+    "ID": "RendererMain/getChannel/workerTextModelSync",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "workerTextModelSync",
@@ -1092,7 +1092,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/getChannel/workspaces",
+    "ID": "RendererMain/getChannel/workspaces",
     "Plane": "RendererMain",
     "Mechanism": "getChannel",
     "Key": "workspaces",
@@ -1105,7 +1105,7 @@
     "Derivation": "oxc:getChannel"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:accessibilitySupportChanged/on",
+    "ID": "RendererMain/ipcRenderer/vscode:accessibilitySupportChanged/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:accessibilitySupportChanged",
@@ -1118,7 +1118,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:addRemoveFolders/on",
+    "ID": "RendererMain/ipcRenderer/vscode:addRemoveFolders/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:addRemoveFolders",
@@ -1131,7 +1131,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:browserView:areaPickStopped/send",
+    "ID": "RendererMain/ipcRenderer/vscode:browserView:areaPickStopped/send",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:browserView:areaPickStopped",
@@ -1144,7 +1144,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:browserView:areaPicked/send",
+    "ID": "RendererMain/ipcRenderer/vscode:browserView:areaPicked/send",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:browserView:areaPicked",
@@ -1157,7 +1157,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:browserView:dialogProbe/sendSync",
+    "ID": "RendererMain/ipcRenderer/vscode:browserView:dialogProbe/sendSync",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:browserView:dialogProbe",
@@ -1170,7 +1170,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:browserView:elementCommentRemoved/send",
+    "ID": "RendererMain/ipcRenderer/vscode:browserView:elementCommentRemoved/send",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:browserView:elementCommentRemoved",
@@ -1183,7 +1183,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:browserView:elementPickStopped/send",
+    "ID": "RendererMain/ipcRenderer/vscode:browserView:elementPickStopped/send",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:browserView:elementPickStopped",
@@ -1196,7 +1196,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:browserView:elementPicked/send",
+    "ID": "RendererMain/ipcRenderer/vscode:browserView:elementPicked/send",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:browserView:elementPicked",
@@ -1209,7 +1209,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:browserView:hideHighlight/on",
+    "ID": "RendererMain/ipcRenderer/vscode:browserView:hideHighlight/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:browserView:hideHighlight",
@@ -1222,7 +1222,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:browserView:highlightElement/on",
+    "ID": "RendererMain/ipcRenderer/vscode:browserView:highlightElement/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:browserView:highlightElement",
@@ -1235,7 +1235,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:browserView:keydown/send",
+    "ID": "RendererMain/ipcRenderer/vscode:browserView:keydown/send",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:browserView:keydown",
@@ -1248,7 +1248,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:browserView:preloadReady/send",
+    "ID": "RendererMain/ipcRenderer/vscode:browserView:preloadReady/send",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:browserView:preloadReady",
@@ -1261,7 +1261,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:browserView:prompt/sendSync",
+    "ID": "RendererMain/ipcRenderer/vscode:browserView:prompt/sendSync",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:browserView:prompt",
@@ -1274,7 +1274,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:browserView:setElementComments/on",
+    "ID": "RendererMain/ipcRenderer/vscode:browserView:setElementComments/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:browserView:setElementComments",
@@ -1287,7 +1287,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:browserView:setLocalizedStrings/on",
+    "ID": "RendererMain/ipcRenderer/vscode:browserView:setLocalizedStrings/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:browserView:setLocalizedStrings",
@@ -1300,7 +1300,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:browserView:setTheme/on",
+    "ID": "RendererMain/ipcRenderer/vscode:browserView:setTheme/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:browserView:setTheme",
@@ -1313,7 +1313,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:browserView:showElementComment/on",
+    "ID": "RendererMain/ipcRenderer/vscode:browserView:showElementComment/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:browserView:showElementComment",
@@ -1326,7 +1326,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:browserView:startAreaPicker/on",
+    "ID": "RendererMain/ipcRenderer/vscode:browserView:startAreaPicker/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:browserView:startAreaPicker",
@@ -1339,7 +1339,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:browserView:startElementPicker/on",
+    "ID": "RendererMain/ipcRenderer/vscode:browserView:startElementPicker/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:browserView:startElementPicker",
@@ -1352,7 +1352,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:browserView:stopAreaPicker/on",
+    "ID": "RendererMain/ipcRenderer/vscode:browserView:stopAreaPicker/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:browserView:stopAreaPicker",
@@ -1365,7 +1365,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:browserView:stopElementPicker/on",
+    "ID": "RendererMain/ipcRenderer/vscode:browserView:stopElementPicker/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:browserView:stopElementPicker",
@@ -1378,7 +1378,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:configureAllowedUNCHost/on",
+    "ID": "RendererMain/ipcRenderer/vscode:configureAllowedUNCHost/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:configureAllowedUNCHost",
@@ -1391,7 +1391,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:disablePromptForProtocolHandling/on",
+    "ID": "RendererMain/ipcRenderer/vscode:disablePromptForProtocolHandling/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:disablePromptForProtocolHandling",
@@ -1404,7 +1404,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:enterFullScreen/on",
+    "ID": "RendererMain/ipcRenderer/vscode:enterFullScreen/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:enterFullScreen",
@@ -1417,7 +1417,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:fetchShellEnv/invoke",
+    "ID": "RendererMain/ipcRenderer/vscode:fetchShellEnv/invoke",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:fetchShellEnv",
@@ -1430,7 +1430,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:getDiagnosticInfo/on",
+    "ID": "RendererMain/ipcRenderer/vscode:getDiagnosticInfo/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:getDiagnosticInfo",
@@ -1443,7 +1443,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:gpu-test-ready/send",
+    "ID": "RendererMain/ipcRenderer/vscode:gpu-test-ready/send",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:gpu-test-ready",
@@ -1456,7 +1456,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:handleChatRequest/on",
+    "ID": "RendererMain/ipcRenderer/vscode:handleChatRequest/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:handleChatRequest",
@@ -1469,7 +1469,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:hello/send",
+    "ID": "RendererMain/ipcRenderer/vscode:hello/send",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:hello",
@@ -1482,7 +1482,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:leaveFullScreen/on",
+    "ID": "RendererMain/ipcRenderer/vscode:leaveFullScreen/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:leaveFullScreen",
@@ -1495,7 +1495,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:notifyZoomLevel/invoke",
+    "ID": "RendererMain/ipcRenderer/vscode:notifyZoomLevel/invoke",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:notifyZoomLevel",
@@ -1508,7 +1508,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:onBeforeUnload/on",
+    "ID": "RendererMain/ipcRenderer/vscode:onBeforeUnload/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:onBeforeUnload",
@@ -1521,7 +1521,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:onWillUnload/on",
+    "ID": "RendererMain/ipcRenderer/vscode:onWillUnload/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:onWillUnload",
@@ -1534,7 +1534,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:openChatSession/on",
+    "ID": "RendererMain/ipcRenderer/vscode:openChatSession/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:openChatSession",
@@ -1547,7 +1547,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:openCopilotCliSession/on",
+    "ID": "RendererMain/ipcRenderer/vscode:openCopilotCliSession/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:openCopilotCliSession",
@@ -1560,7 +1560,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:openDevTools/send",
+    "ID": "RendererMain/ipcRenderer/vscode:openDevTools/send",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:openDevTools",
@@ -1573,7 +1573,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:openFiles/on",
+    "ID": "RendererMain/ipcRenderer/vscode:openFiles/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:openFiles",
@@ -1586,7 +1586,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:openProxyAuthenticationDialog/on",
+    "ID": "RendererMain/ipcRenderer/vscode:openProxyAuthenticationDialog/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:openProxyAuthenticationDialog",
@@ -1599,7 +1599,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:readFile/invoke",
+    "ID": "RendererMain/ipcRenderer/vscode:readFile/invoke",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:readFile",
@@ -1612,7 +1612,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:reloadWindow/send",
+    "ID": "RendererMain/ipcRenderer/vscode:reloadWindow/send",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:reloadWindow",
@@ -1625,7 +1625,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:reportSharedProcessCrash/on",
+    "ID": "RendererMain/ipcRenderer/vscode:reportSharedProcessCrash/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:reportSharedProcessCrash",
@@ -1638,7 +1638,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:runAction/on",
+    "ID": "RendererMain/ipcRenderer/vscode:runAction/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:runAction",
@@ -1651,7 +1651,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:runKeybinding/on",
+    "ID": "RendererMain/ipcRenderer/vscode:runKeybinding/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:runKeybinding",
@@ -1664,7 +1664,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:selectAgentsFolder/on",
+    "ID": "RendererMain/ipcRenderer/vscode:selectAgentsFolder/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:selectAgentsFolder",
@@ -1677,7 +1677,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:showArgvParseWarning/on",
+    "ID": "RendererMain/ipcRenderer/vscode:showArgvParseWarning/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:showArgvParseWarning",
@@ -1690,7 +1690,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:showCredentialsError/on",
+    "ID": "RendererMain/ipcRenderer/vscode:showCredentialsError/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:showCredentialsError",
@@ -1703,7 +1703,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:showInfoMessage/on",
+    "ID": "RendererMain/ipcRenderer/vscode:showInfoMessage/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:showInfoMessage",
@@ -1716,7 +1716,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:showResolveShellEnvError/on",
+    "ID": "RendererMain/ipcRenderer/vscode:showResolveShellEnvError/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:showResolveShellEnvError",
@@ -1729,7 +1729,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:showTranslatedBuildWarning/on",
+    "ID": "RendererMain/ipcRenderer/vscode:showTranslatedBuildWarning/on",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:showTranslatedBuildWarning",
@@ -1742,7 +1742,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:statFile/invoke",
+    "ID": "RendererMain/ipcRenderer/vscode:statFile/invoke",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:statFile",
@@ -1755,7 +1755,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:test-browser-view-frame-capture/invoke",
+    "ID": "RendererMain/ipcRenderer/vscode:test-browser-view-frame-capture/invoke",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:test-browser-view-frame-capture",
@@ -1768,7 +1768,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:test-file-resource/invoke",
+    "ID": "RendererMain/ipcRenderer/vscode:test-file-resource/invoke",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:test-file-resource",
@@ -1781,7 +1781,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:test-platform-request/invoke",
+    "ID": "RendererMain/ipcRenderer/vscode:test-platform-request/invoke",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:test-platform-request",
@@ -1794,7 +1794,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:test-pointer-leave/invoke",
+    "ID": "RendererMain/ipcRenderer/vscode:test-pointer-leave/invoke",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:test-pointer-leave",
@@ -1807,7 +1807,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:test-remote-resource/invoke",
+    "ID": "RendererMain/ipcRenderer/vscode:test-remote-resource/invoke",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:test-remote-resource",
@@ -1820,7 +1820,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:test-set-web-contents-focus/invoke",
+    "ID": "RendererMain/ipcRenderer/vscode:test-set-web-contents-focus/invoke",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:test-set-web-contents-focus",
@@ -1833,7 +1833,7 @@
     "Derivation": "oxc:ipcRenderer"
   },
   {
-    "Id": "RendererMain/ipcRenderer/vscode:toggleDevTools/send",
+    "ID": "RendererMain/ipcRenderer/vscode:toggleDevTools/send",
     "Plane": "RendererMain",
     "Mechanism": "ipcRenderer",
     "Key": "vscode:toggleDevTools",

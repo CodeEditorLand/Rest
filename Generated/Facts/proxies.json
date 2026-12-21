@@ -1,6 +1,6 @@
 [
   {
-    "Id": "ExtHostAiEmbeddingVector",
+    "ID": "ExtHostAiEmbeddingVector",
     "Interface": "ExtHostAiEmbeddingVectorShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4406,
@@ -9,7 +9,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostAiRelatedInformation",
+    "ID": "ExtHostAiRelatedInformation",
     "Interface": "ExtHostAiRelatedInformationShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4405,
@@ -18,7 +18,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostAiSettingsSearch",
+    "ID": "ExtHostAiSettingsSearch",
     "Interface": "ExtHostAiSettingsSearchShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4407,
@@ -27,7 +27,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostAuthentication",
+    "ID": "ExtHostAuthentication",
     "Interface": "ExtHostAuthenticationShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4412,
@@ -36,7 +36,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostBrowserTunnelProxy",
+    "ID": "ExtHostBrowserTunnelProxy",
     "Interface": "ExtHostBrowserTunnelProxyShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4411,
@@ -45,7 +45,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostBrowsers",
+    "ID": "ExtHostBrowsers",
     "Interface": "ExtHostBrowsersShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4423,
@@ -54,7 +54,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostChatAgents",
+    "ID": "ExtHostChatAgents",
     "Interface": "ExtHostChatAgentsShape2",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4398,
@@ -63,7 +63,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostChatArtifactIntegrations",
+    "ID": "ExtHostChatArtifactIntegrations",
     "Interface": "ExtHostChatArtifactIntegrationsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4414,
@@ -72,7 +72,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostChatContext",
+    "ID": "ExtHostChatContext",
     "Interface": "ExtHostChatContextShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4401,
@@ -81,7 +81,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostChatDebug",
+    "ID": "ExtHostChatDebug",
     "Interface": "ExtHostChatDebugShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4402,
@@ -90,7 +90,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostChatOutputRenderer",
+    "ID": "ExtHostChatOutputRenderer",
     "Interface": "ExtHostChatOutputRendererShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4387,
@@ -99,7 +99,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostChatProvider",
+    "ID": "ExtHostChatProvider",
     "Interface": "ExtHostLanguageModelsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4400,
@@ -108,7 +108,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostChatQuota",
+    "ID": "ExtHostChatQuota",
     "Interface": "ExtHostChatQuotaShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4422,
@@ -117,7 +117,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostChatSessions",
+    "ID": "ExtHostChatSessions",
     "Interface": "ExtHostChatSessionsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4421,
@@ -126,7 +126,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostChatSkills",
+    "ID": "ExtHostChatSkills",
     "Interface": "ExtHostLanguageModelToolsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4399,
@@ -135,7 +135,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostCodeMapper",
+    "ID": "ExtHostCodeMapper",
     "Interface": "ExtHostCodeMapperShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4343,
@@ -144,7 +144,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostCommands",
+    "ID": "ExtHostCommands",
     "Interface": "ExtHostCommandsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4344,
@@ -153,7 +153,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostCommentThreadsView",
+    "ID": "ExtHostCommentThreadsView",
     "Interface": "ExtHostCommentThreadsViewShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4362,
@@ -162,7 +162,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostComments",
+    "ID": "ExtHostComments",
     "Interface": "ExtHostCommentsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4382,
@@ -171,7 +171,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostConfiguration",
+    "ID": "ExtHostConfiguration",
     "Interface": "ExtHostConfigurationShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4345,
@@ -180,7 +180,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostCustomEditors",
+    "ID": "ExtHostCustomEditors",
     "Interface": "ExtHostCustomEditorsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4377,
@@ -189,7 +189,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostDataChannels",
+    "ID": "ExtHostDataChannels",
     "Interface": "ExtHostDataChannelsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4420,
@@ -198,7 +198,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostDebugService",
+    "ID": "ExtHostDebugService",
     "Interface": "ExtHostDebugServiceShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4347,
@@ -207,7 +207,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostDecorations",
+    "ID": "ExtHostDecorations",
     "Interface": "ExtHostDecorationsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4348,
@@ -216,7 +216,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostDiagnostics",
+    "ID": "ExtHostDiagnostics",
     "Interface": "ExtHostDiagnosticsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4346,
@@ -225,7 +225,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostDocumentContentProviders",
+    "ID": "ExtHostDocumentContentProviders",
     "Interface": "ExtHostDocumentContentProvidersShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4351,
@@ -234,7 +234,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostDocumentSaveParticipant",
+    "ID": "ExtHostDocumentSaveParticipant",
     "Interface": "ExtHostDocumentSaveParticipantShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4352,
@@ -243,7 +243,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostDocuments",
+    "ID": "ExtHostDocuments",
     "Interface": "ExtHostDocumentsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4350,
@@ -252,7 +252,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostDocumentsAndEditors",
+    "ID": "ExtHostDocumentsAndEditors",
     "Interface": "ExtHostDocumentsAndEditorsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4349,
@@ -261,7 +261,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostEditorInsets",
+    "ID": "ExtHostEditorInsets",
     "Interface": "ExtHostEditorInsetsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4379,
@@ -270,7 +270,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostEditorTabs",
+    "ID": "ExtHostEditorTabs",
     "Interface": "IExtHostEditorTabsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4380,
@@ -279,7 +279,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostEditors",
+    "ID": "ExtHostEditors",
     "Interface": "ExtHostEditorsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4353,
@@ -288,7 +288,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostEmbeddings",
+    "ID": "ExtHostEmbeddings",
     "Interface": "ExtHostEmbeddingsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4404,
@@ -297,7 +297,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostExtensionService",
+    "ID": "ExtHostExtensionService",
     "Interface": "ExtHostExtensionServiceShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4365,
@@ -306,7 +306,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostFileSystem",
+    "ID": "ExtHostFileSystem",
     "Interface": "ExtHostFileSystemShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4355,
@@ -315,7 +315,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostFileSystemEventService",
+    "ID": "ExtHostFileSystemEventService",
     "Interface": "ExtHostFileSystemEventServiceShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4357,
@@ -324,7 +324,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostFileSystemInfo",
+    "ID": "ExtHostFileSystemInfo",
     "Interface": "ExtHostFileSystemInfoShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4356,
@@ -333,7 +333,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostInteractive",
+    "ID": "ExtHostInteractive",
     "Interface": "ExtHostInteractiveShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4397,
@@ -342,7 +342,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostLabelService",
+    "ID": "ExtHostLabelService",
     "Interface": "ExtHostLabelServiceShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4390,
@@ -351,7 +351,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostLanguageFeatures",
+    "ID": "ExtHostLanguageFeatures",
     "Interface": "ExtHostLanguageFeaturesShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4359,
@@ -360,7 +360,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostLanguages",
+    "ID": "ExtHostLanguages",
     "Interface": "ExtHostLanguagesShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4358,
@@ -369,7 +369,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostLocalization",
+    "ID": "ExtHostLocalization",
     "Interface": "ExtHostLocalizationShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4418,
@@ -378,7 +378,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostLogLevelServiceShape",
+    "ID": "ExtHostLogLevelServiceShape",
     "Interface": "ExtHostLogLevelServiceShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4366,
@@ -387,7 +387,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostManagedSockets",
+    "ID": "ExtHostManagedSockets",
     "Interface": "ExtHostManagedSocketsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4410,
@@ -396,7 +396,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostMcp",
+    "ID": "ExtHostMcp",
     "Interface": "ExtHostMcpShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4419,
@@ -405,7 +405,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostMeteredConnection",
+    "ID": "ExtHostMeteredConnection",
     "Interface": "ExtHostMeteredConnectionShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4417,
@@ -414,7 +414,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostNotebook",
+    "ID": "ExtHostNotebook",
     "Interface": "ExtHostNotebookShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4391,
@@ -423,7 +423,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostNotebookDocumentSaveParticipant",
+    "ID": "ExtHostNotebookDocumentSaveParticipant",
     "Interface": "ExtHostNotebookDocumentSaveParticipantShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4396,
@@ -432,7 +432,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostNotebookDocuments",
+    "ID": "ExtHostNotebookDocuments",
     "Interface": "ExtHostNotebookDocumentsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4392,
@@ -441,7 +441,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostNotebookEditors",
+    "ID": "ExtHostNotebookEditors",
     "Interface": "ExtHostNotebookEditorsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4393,
@@ -450,7 +450,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostNotebookKernels",
+    "ID": "ExtHostNotebookKernels",
     "Interface": "ExtHostNotebookKernelsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4394,
@@ -459,7 +459,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostNotebookRenderers",
+    "ID": "ExtHostNotebookRenderers",
     "Interface": "ExtHostNotebookRenderersShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4395,
@@ -468,7 +468,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostOutputService",
+    "ID": "ExtHostOutputService",
     "Interface": "ExtHostOutputServiceShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4389,
@@ -477,7 +477,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostPower",
+    "ID": "ExtHostPower",
     "Interface": "ExtHostPowerShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4374,
@@ -486,7 +486,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostProfileContentHandlers",
+    "ID": "ExtHostProfileContentHandlers",
     "Interface": "ExtHostProfileContentHandlersShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4388,
@@ -495,7 +495,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostProgress",
+    "ID": "ExtHostProgress",
     "Interface": "ExtHostProgressShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4381,
@@ -504,7 +504,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostQuickDiff",
+    "ID": "ExtHostQuickDiff",
     "Interface": "ExtHostQuickDiffShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4361,
@@ -513,7 +513,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostQuickOpen",
+    "ID": "ExtHostQuickOpen",
     "Interface": "ExtHostQuickOpenShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4360,
@@ -522,7 +522,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostSCM",
+    "ID": "ExtHostSCM",
     "Interface": "ExtHostSCMShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4369,
@@ -531,7 +531,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostSearch",
+    "ID": "ExtHostSearch",
     "Interface": "ExtHostSearchShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4370,
@@ -540,7 +540,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostSecretState",
+    "ID": "ExtHostSecretState",
     "Interface": "ExtHostSecretStateShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4383,
@@ -549,7 +549,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostShare",
+    "ID": "ExtHostShare",
     "Interface": "ExtHostShareShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4364,
@@ -558,7 +558,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostSpeech",
+    "ID": "ExtHostSpeech",
     "Interface": "ExtHostSpeechShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4403,
@@ -567,7 +567,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostStatusBar",
+    "ID": "ExtHostStatusBar",
     "Interface": "ExtHostStatusBarShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4363,
@@ -576,7 +576,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostStorage",
+    "ID": "ExtHostStorage",
     "Interface": "ExtHostStorageShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4384,
@@ -585,7 +585,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostTask",
+    "ID": "ExtHostTask",
     "Interface": "ExtHostTaskShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4371,
@@ -594,7 +594,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostTelemetry",
+    "ID": "ExtHostTelemetry",
     "Interface": "ExtHostTelemetryShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4416,
@@ -603,7 +603,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostTerminalService",
+    "ID": "ExtHostTerminalService",
     "Interface": "ExtHostTerminalServiceShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4367,
@@ -612,7 +612,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostTerminalShellIntegration",
+    "ID": "ExtHostTerminalShellIntegration",
     "Interface": "ExtHostTerminalShellIntegrationShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4368,
@@ -621,7 +621,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostTesting",
+    "ID": "ExtHostTesting",
     "Interface": "ExtHostTestingShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4415,
@@ -630,7 +630,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostTheming",
+    "ID": "ExtHostTheming",
     "Interface": "ExtHostThemingShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4408,
@@ -639,7 +639,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostTimeline",
+    "ID": "ExtHostTimeline",
     "Interface": "ExtHostTimelineShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4413,
@@ -648,7 +648,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostTreeViews",
+    "ID": "ExtHostTreeViews",
     "Interface": "ExtHostTreeViewsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4354,
@@ -657,7 +657,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostTunnelService",
+    "ID": "ExtHostTunnelService",
     "Interface": "ExtHostTunnelServiceShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4409,
@@ -666,7 +666,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostUriOpeners",
+    "ID": "ExtHostUriOpeners",
     "Interface": "ExtHostUriOpenersShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4386,
@@ -675,7 +675,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostUrls",
+    "ID": "ExtHostUrls",
     "Interface": "ExtHostUrlsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4385,
@@ -684,7 +684,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostWebviewPanels",
+    "ID": "ExtHostWebviewPanels",
     "Interface": "ExtHostWebviewPanelsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4376,
@@ -693,7 +693,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostWebviewViews",
+    "ID": "ExtHostWebviewViews",
     "Interface": "ExtHostWebviewViewsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4378,
@@ -702,7 +702,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostWebviews",
+    "ID": "ExtHostWebviews",
     "Interface": "ExtHostWebviewsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4375,
@@ -711,7 +711,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostWindow",
+    "ID": "ExtHostWindow",
     "Interface": "ExtHostWindowShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4373,
@@ -720,7 +720,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "ExtHostWorkspace",
+    "ID": "ExtHostWorkspace",
     "Interface": "ExtHostWorkspaceShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4372,
@@ -729,7 +729,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadAiEmbeddingVector",
+    "ID": "MainThreadAiEmbeddingVector",
     "Interface": "MainThreadAiEmbeddingVectorShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4328,
@@ -738,7 +738,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadAiRelatedInformation",
+    "ID": "MainThreadAiRelatedInformation",
     "Interface": "MainThreadAiRelatedInformationShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4327,
@@ -747,7 +747,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadAiSettingsSearch",
+    "ID": "MainThreadAiSettingsSearch",
     "Interface": "MainThreadAiSettingsSearchShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4332,
@@ -756,7 +756,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadAuthentication",
+    "ID": "MainThreadAuthentication",
     "Interface": "MainThreadAuthenticationShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4251,
@@ -765,7 +765,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadBrowserTunnelProxy",
+    "ID": "MainThreadBrowserTunnelProxy",
     "Interface": "MainThreadBrowserTunnelProxyShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4321,
@@ -774,7 +774,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadBrowsers",
+    "ID": "MainThreadBrowsers",
     "Interface": "MainThreadBrowsersShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4338,
@@ -783,7 +783,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadBulkEdits",
+    "ID": "MainThreadBulkEdits",
     "Interface": "MainThreadBulkEditsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4252,
@@ -792,7 +792,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadChatAgents2",
+    "ID": "MainThreadChatAgents2",
     "Interface": "MainThreadChatAgentsShape2",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4255,
@@ -801,7 +801,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadChatArtifactIntegrations",
+    "ID": "MainThreadChatArtifactIntegrations",
     "Interface": "MainThreadChatArtifactIntegrationsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4323,
@@ -810,7 +810,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadChatContext",
+    "ID": "MainThreadChatContext",
     "Interface": "MainThreadChatContextShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4336,
@@ -819,7 +819,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadChatDebug",
+    "ID": "MainThreadChatDebug",
     "Interface": "MainThreadChatDebugShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4337,
@@ -828,7 +828,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadChatInputNotification",
+    "ID": "MainThreadChatInputNotification",
     "Interface": "MainThreadChatInputNotificationShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4331,
@@ -837,7 +837,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadChatOutputRenderer",
+    "ID": "MainThreadChatOutputRenderer",
     "Interface": "MainThreadChatOutputRendererShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4335,
@@ -846,7 +846,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadChatQuota",
+    "ID": "MainThreadChatQuota",
     "Interface": "MainThreadChatQuotaShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4330,
@@ -855,7 +855,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadChatSessions",
+    "ID": "MainThreadChatSessions",
     "Interface": "MainThreadChatSessionsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4334,
@@ -864,7 +864,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadChatSkills",
+    "ID": "MainThreadChatSkills",
     "Interface": "MainThreadLanguageModelToolsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4257,
@@ -873,7 +873,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadChatStatus",
+    "ID": "MainThreadChatStatus",
     "Interface": "MainThreadChatStatusShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4329,
@@ -882,7 +882,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadClipboard",
+    "ID": "MainThreadClipboard",
     "Interface": "MainThreadClipboardShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4258,
@@ -891,7 +891,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadCodeMapper",
+    "ID": "MainThreadCodeMapper",
     "Interface": "MainThreadCodeMapperShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4256,
@@ -900,7 +900,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadCommands",
+    "ID": "MainThreadCommands",
     "Interface": "MainThreadCommandsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4259,
@@ -909,7 +909,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadCommentThreadsView",
+    "ID": "MainThreadCommentThreadsView",
     "Interface": "MainThreadCommentThreadsViewShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4282,
@@ -918,7 +918,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadComments",
+    "ID": "MainThreadComments",
     "Interface": "MainThreadCommentsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4260,
@@ -927,7 +927,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadConfiguration",
+    "ID": "MainThreadConfiguration",
     "Interface": "MainThreadConfigurationShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4261,
@@ -936,7 +936,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadConsole",
+    "ID": "MainThreadConsole",
     "Interface": "MainThreadConsoleShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4262,
@@ -945,7 +945,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadCustomEditors",
+    "ID": "MainThreadCustomEditors",
     "Interface": "MainThreadCustomEditorsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4296,
@@ -954,7 +954,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadDataChannels",
+    "ID": "MainThreadDataChannels",
     "Interface": "MainThreadDataChannelsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4333,
@@ -963,7 +963,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadDebugService",
+    "ID": "MainThreadDebugService",
     "Interface": "MainThreadDebugServiceShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4263,
@@ -972,7 +972,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadDecorations",
+    "ID": "MainThreadDecorations",
     "Interface": "MainThreadDecorationsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4264,
@@ -981,7 +981,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadDiaglogs",
+    "ID": "MainThreadDiaglogs",
     "Interface": "MainThreadDiaglogsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4266,
@@ -990,7 +990,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadDiagnostics",
+    "ID": "MainThreadDiagnostics",
     "Interface": "MainThreadDiagnosticsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4265,
@@ -999,7 +999,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadDocumentContentProviders",
+    "ID": "MainThreadDocumentContentProviders",
     "Interface": "MainThreadDocumentContentProvidersShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4268,
@@ -1008,7 +1008,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadDocumentDiff",
+    "ID": "MainThreadDocumentDiff",
     "Interface": "MainThreadDocumentDiffShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4283,
@@ -1017,7 +1017,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadDocuments",
+    "ID": "MainThreadDocuments",
     "Interface": "MainThreadDocumentsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4267,
@@ -1026,7 +1026,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadDownloadService",
+    "ID": "MainThreadDownloadService",
     "Interface": "MainThreadDownloadServiceShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4274,
@@ -1035,7 +1035,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadEditorInsets",
+    "ID": "MainThreadEditorInsets",
     "Interface": "MainThreadEditorInsetsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4270,
@@ -1044,7 +1044,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadEditorTabs",
+    "ID": "MainThreadEditorTabs",
     "Interface": "MainThreadEditorTabsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4271,
@@ -1053,7 +1053,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadEmbeddings",
+    "ID": "MainThreadEmbeddings",
     "Interface": "MainThreadEmbeddingsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4254,
@@ -1062,7 +1062,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadErrors",
+    "ID": "MainThreadErrors",
     "Interface": "MainThreadErrorsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4272,
@@ -1071,7 +1071,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadExtensionService",
+    "ID": "MainThreadExtensionService",
     "Interface": "MainThreadExtensionServiceShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4303,
@@ -1080,7 +1080,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadFileSystem",
+    "ID": "MainThreadFileSystem",
     "Interface": "MainThreadFileSystemShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4301,
@@ -1089,7 +1089,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadFileSystemEventService",
+    "ID": "MainThreadFileSystemEventService",
     "Interface": "MainThreadFileSystemEventServiceShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4302,
@@ -1098,7 +1098,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadGitHub",
+    "ID": "MainThreadGitHub",
     "Interface": "MainThreadGitHubShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4310,
@@ -1107,7 +1107,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadInteractive",
+    "ID": "MainThreadInteractive",
     "Interface": "MainThreadInteractiveShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4317,
@@ -1116,7 +1116,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadLabelService",
+    "ID": "MainThreadLabelService",
     "Interface": "MainThreadLabelServiceShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4311,
@@ -1125,7 +1125,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadLanguageFeatures",
+    "ID": "MainThreadLanguageFeatures",
     "Interface": "MainThreadLanguageFeaturesShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4275,
@@ -1134,7 +1134,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadLanguageModels",
+    "ID": "MainThreadLanguageModels",
     "Interface": "MainThreadLanguageModelsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4253,
@@ -1143,7 +1143,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadLanguages",
+    "ID": "MainThreadLanguages",
     "Interface": "MainThreadLanguagesShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4276,
@@ -1152,7 +1152,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadLocalizationShape",
+    "ID": "MainThreadLocalizationShape",
     "Interface": "MainThreadLocalizationShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4325,
@@ -1161,7 +1161,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadLogger",
+    "ID": "MainThreadLogger",
     "Interface": "MainThreadLoggerShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4277,
@@ -1170,7 +1170,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadManagedSockets",
+    "ID": "MainThreadManagedSockets",
     "Interface": "MainThreadManagedSocketsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4320,
@@ -1179,7 +1179,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadMcpShape",
+    "ID": "MainThreadMcpShape",
     "Interface": "MainThreadMcpShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4326,
@@ -1188,7 +1188,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadMessageService",
+    "ID": "MainThreadMessageService",
     "Interface": "MainThreadMessageServiceShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4278,
@@ -1197,7 +1197,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadMeteredConnection",
+    "ID": "MainThreadMeteredConnection",
     "Interface": "MainThreadMeteredConnectionShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4290,
@@ -1206,7 +1206,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadNotebook",
+    "ID": "MainThreadNotebook",
     "Interface": "MainThreadNotebookShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4312,
@@ -1215,7 +1215,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadNotebookDocumentsShape",
+    "ID": "MainThreadNotebookDocumentsShape",
     "Interface": "MainThreadNotebookDocumentsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4313,
@@ -1224,7 +1224,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadNotebookEditorsShape",
+    "ID": "MainThreadNotebookEditorsShape",
     "Interface": "MainThreadNotebookEditorsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4314,
@@ -1233,7 +1233,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadNotebookKernels",
+    "ID": "MainThreadNotebookKernels",
     "Interface": "MainThreadNotebookKernelsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4315,
@@ -1242,7 +1242,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadNotebookRenderers",
+    "ID": "MainThreadNotebookRenderers",
     "Interface": "MainThreadNotebookRenderersShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4316,
@@ -1251,7 +1251,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadOutputService",
+    "ID": "MainThreadOutputService",
     "Interface": "MainThreadOutputServiceShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4279,
@@ -1260,7 +1260,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadPower",
+    "ID": "MainThreadPower",
     "Interface": "MainThreadPowerShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4309,
@@ -1269,7 +1269,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadProfileContentHandlers",
+    "ID": "MainThreadProfileContentHandlers",
     "Interface": "MainThreadProfileContentHandlersShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4299,
@@ -1278,7 +1278,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadProgress",
+    "ID": "MainThreadProgress",
     "Interface": "MainThreadProgressShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4280,
@@ -1287,7 +1287,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadQuickDiff",
+    "ID": "MainThreadQuickDiff",
     "Interface": "MainThreadQuickDiffShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4281,
@@ -1296,7 +1296,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadQuickOpen",
+    "ID": "MainThreadQuickOpen",
     "Interface": "MainThreadQuickOpenShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4284,
@@ -1305,7 +1305,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadRemoteAgentHosts",
+    "ID": "MainThreadRemoteAgentHosts",
     "Interface": "MainThreadRemoteAgentHostsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4339,
@@ -1314,7 +1314,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadSCM",
+    "ID": "MainThreadSCM",
     "Interface": "MainThreadSCMShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4304,
@@ -1323,7 +1323,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadSearch",
+    "ID": "MainThreadSearch",
     "Interface": "MainThreadSearchShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4305,
@@ -1332,7 +1332,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadSecretState",
+    "ID": "MainThreadSecretState",
     "Interface": "MainThreadSecretStateShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4286,
@@ -1341,7 +1341,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadShare",
+    "ID": "MainThreadShare",
     "Interface": "MainThreadShareShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4306,
@@ -1350,7 +1350,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadSpeechProvider",
+    "ID": "MainThreadSpeechProvider",
     "Interface": "MainThreadSpeechShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4288,
@@ -1359,7 +1359,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadStatusBar",
+    "ID": "MainThreadStatusBar",
     "Interface": "MainThreadStatusBarShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4285,
@@ -1368,7 +1368,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadStorage",
+    "ID": "MainThreadStorage",
     "Interface": "MainThreadStorageShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4287,
@@ -1377,7 +1377,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadTask",
+    "ID": "MainThreadTask",
     "Interface": "MainThreadTaskShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4307,
@@ -1386,7 +1386,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadTelemetry",
+    "ID": "MainThreadTelemetry",
     "Interface": "MainThreadTelemetryShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4289,
@@ -1395,7 +1395,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadTerminalService",
+    "ID": "MainThreadTerminalService",
     "Interface": "MainThreadTerminalServiceShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4291,
@@ -1404,7 +1404,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadTerminalShellIntegration",
+    "ID": "MainThreadTerminalShellIntegration",
     "Interface": "MainThreadTerminalShellIntegrationShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4292,
@@ -1413,7 +1413,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadTesting",
+    "ID": "MainThreadTesting",
     "Interface": "MainThreadTestingShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4324,
@@ -1422,7 +1422,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadTextEditors",
+    "ID": "MainThreadTextEditors",
     "Interface": "MainThreadTextEditorsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4269,
@@ -1431,7 +1431,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadTheming",
+    "ID": "MainThreadTheming",
     "Interface": "MainThreadThemingShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4318,
@@ -1440,7 +1440,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadTimeline",
+    "ID": "MainThreadTimeline",
     "Interface": "MainThreadTimelineShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4322,
@@ -1449,7 +1449,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadTreeViews",
+    "ID": "MainThreadTreeViews",
     "Interface": "MainThreadTreeViewsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4273,
@@ -1458,7 +1458,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadTunnelService",
+    "ID": "MainThreadTunnelService",
     "Interface": "MainThreadTunnelServiceShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4319,
@@ -1467,7 +1467,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadUriOpeners",
+    "ID": "MainThreadUriOpeners",
     "Interface": "MainThreadUriOpenersShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4298,
@@ -1476,7 +1476,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadUrls",
+    "ID": "MainThreadUrls",
     "Interface": "MainThreadUrlsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4297,
@@ -1485,7 +1485,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadWebviewPanels",
+    "ID": "MainThreadWebviewPanels",
     "Interface": "MainThreadWebviewPanelsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4294,
@@ -1494,7 +1494,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadWebviewViews",
+    "ID": "MainThreadWebviewViews",
     "Interface": "MainThreadWebviewViewsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4295,
@@ -1503,7 +1503,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadWebviews",
+    "ID": "MainThreadWebviews",
     "Interface": "MainThreadWebviewsShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4293,
@@ -1512,7 +1512,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadWindow",
+    "ID": "MainThreadWindow",
     "Interface": "MainThreadWindowShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4308,
@@ -1521,7 +1521,7 @@
     "Derivation": "oxc:createProxyIdentifier"
   },
   {
-    "Id": "MainThreadWorkspace",
+    "ID": "MainThreadWorkspace",
     "Interface": "MainThreadWorkspaceShape",
     "Module": "vs/workbench/api/common/extHost.protocol.ts",
     "Line": 4300,

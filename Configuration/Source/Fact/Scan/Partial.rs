@@ -59,6 +59,9 @@ pub struct Struct {
 	/// Surface rows derived from the file.
 	pub Surfaces:Vec<Store::Surface::Type>,
 
+	/// Prompt and agent source folders declared by the pointer file.
+	pub PromptLocations:Vec<crate::Fact::PromptLocations::Row>,
+
 	/// Mined call motif hits from the file.
 	pub Mined:Vec<crate::Fact::Mine::Hit>,
 

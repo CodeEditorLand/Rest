@@ -1,0 +1,277 @@
+//! # Fact::PromptLocations: the prompt and agent source folders VSCode declares
+//!
+//! ## Contract
+//!
+//! - `Pointer`: the suffix of the one upstream file this collector reads
+//!   (`promptSyntax/config/promptFileLocations.ts`); the scan runs this
+//!   collector only on that file (mechanism: the suffix check in
+//!   `Fact::Scan::Collect`).
+//! - `Row`: one derived path: `Family` (the declaring array name, or `Folder`
+//!   for a top-level string constant), `Name` (the constant name or
+//!   `Array[index]`), `Path` (the resolved path string), `Source` and `Storage`
+//!   (the enum member names the row declares, empty for a constant) and
+//!   `Origin` (`<file>:<line>` of the declaring expression).
+//! - `From(Text, Program, Relative) -> Vec<Row>`: resolves every top-level
+//!   `const NAME = '...'` string and every top-level `const NAME = [ { path,
+//!   source, storage } ]` row; a `path` resolves through a string literal, a
+//!   substitution-free template, a constant identifier, `a + b` or parentheses
+//!   around one of those.
+//! - `MUST` carry the origin of every row so a consumer can point back to the
+//!   upstream declaration (mechanism: `Origin`).
+//! - `MUST` keep declaration order: constants first, then array rows in array
+//!   order (mechanism: two passes over `Program.body`).
+//! - Refuses a row whose `path` cannot be resolved by skipping it (mechanism:
+//!   `Option`/`continue`), never by guessing.
+//!
+//! ## Limits
+//!
+//! - Reads only top-level declarations of the one file; an imported constant or
+//!   a spread into an array is not followed.
+//! - Does not evaluate arbitrary expressions: only literals, plain templates,
+//!   identifiers and `+` concatenation.
+//!
+//! Because: the paths are upstream knowledge; a few lines (the pointer) let
+//! the build re-derive them whenever VSCode updates the file.
+
+use std::collections::BTreeMap;
+
+use oxc_ast::ast::{
+	ArrayExpressionElement,
+	BinaryOperator,
+	BindingPattern,
+	Expression,
+	ObjectPropertyKind,
+	Program,
+	PropertyKey,
+	Statement,
+};
+use oxc_span::GetSpan;
+use serde::{Deserialize, Serialize};
+
+/// The suffix of the upstream file this collector reads.
+pub const Pointer:&str = "promptSyntax/config/promptFileLocations.ts";
+
+/// One prompt or agent path derived from the pointer file.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Row {
+	/// The declaring family: the array name, or `Folder` for a constant.
+	pub Family:String,
+
+	/// The symbol: the constant name or `Array[index]`.
+	pub Name:String,
+
+	/// The resolved path string (e.g. `~/.claude/agents`, `.claude`).
+	pub Path:String,
+
+	/// The `PromptFileSource` member the row declares, or empty.
+	pub Source:String,
+
+	/// The `PromptsStorage` member the row declares, or empty.
+	pub Storage:String,
+
+	/// The upstream origin: `<Relative>:<line>`.
+	pub Origin:String,
+}
+
+/// Collect every prompt and agent path the pointer file declares.
+pub fn From<'a>(Text:&str, Program:&Program<'a>, Relative:&str) -> Vec<Row> {
+	let mut Constants:BTreeMap<String, String> = BTreeMap::new();
+
+	let mut Out:Vec<Row> = Vec::new();
+
+	// Pass 1: top-level string constants (`const NAME = '...'`).
+	for Each in &Program.body {
+		let Statement::VariableDeclaration(Decl) = Each else {
+			continue;
+		};
+
+		for Declarator in &Decl.declarations {
+			let BindingPattern::BindingIdentifier(Ident) = &Declarator.id
+			else {
+				continue;
+			};
+
+			let Some(Init) = &Declarator.init else {
+				continue;
+			};
+
+			let Some(Value) = Literal(Init) else {
+				continue;
+			};
+
+			let Name = Ident.name.as_str().to_string();
+
+			Constants.insert(Name.clone(), Value.clone());
+
+			Out.push(Row {
+				Family:String::from("Folder"),
+
+				Name,
+
+				Path:Value,
+
+				Source:String::new(),
+
+				Storage:String::new(),
+
+				Origin:Origin(Text, Relative, Init.span().start),
+			});
+		}
+	}
+
+	// Pass 2: `{ path, source, storage }` rows of a top-level array.
+	for Each in &Program.body {
+		let Statement::VariableDeclaration(Decl) = Each else {
+			continue;
+		};
+
+		for Declarator in &Decl.declarations {
+			let BindingPattern::BindingIdentifier(Ident) = &Declarator.id
+			else {
+				continue;
+			};
+
+			let Some(Expression::ArrayExpression(Array)) = &Declarator.init
+			else {
+				continue;
+			};
+
+			let Family = Ident.name.as_str().to_string();
+
+			for (Index, Element) in Array.elements.iter().enumerate() {
+				let ArrayExpressionElement::ObjectExpression(Object) = Element
+				else {
+					continue;
+				};
+
+				let mut Path:Option<String> = None;
+
+				let mut Source = String::new();
+
+				let mut Storage = String::new();
+
+				let mut Offset = Element.span().start;
+
+				for Prop in &Object.properties {
+					let ObjectPropertyKind::ObjectProperty(Prop) = Prop else {
+						continue;
+					};
+
+					let PropertyKey::StaticIdentifier(Key) = &Prop.key else {
+						continue;
+					};
+
+					match Key.name.as_str() {
+						"path" => {
+							Path = Resolve(&Prop.value, &Constants);
+
+							Offset = Prop.value.span().start;
+						},
+
+						"source" => {
+							Source = Member(&Prop.value).unwrap_or_default();
+						},
+
+						"storage" => {
+							Storage = Member(&Prop.value).unwrap_or_default();
+						},
+
+						_ => {},
+					}
+				}
+
+				let Some(Path) = Path else {
+					continue;
+				};
+
+				Out.push(Row {
+					Family:Family.clone(),
+
+					Name:format!("{Family}[{Index}]"),
+
+					Path,
+
+					Source,
+
+					Storage,
+
+					Origin:Origin(Text, Relative, Offset),
+				});
+			}
+		}
+	}
+
+	Out
+}
+
+/// The string a literal or substitution-free template holds.
+fn Literal(Expression:&Expression<'_>) -> Option<String> {
+	match Expression {
+		Expression::StringLiteral(Lit) => {
+			Lit.value.as_str().map(|Each| Each.to_string())
+		},
+
+		Expression::TemplateLiteral(Template)
+			if Template.expressions.is_empty() =>
+		{
+			Template
+				.quasis
+				.first()
+				.and_then(|Each| Each.value.cooked.as_ref())
+				.map(|Each| Each.as_str().to_string())
+		},
+
+		_ => None,
+	}
+}
+
+/// Resolve one path expression through the constant table.
+fn Resolve(
+	Expression:&Expression<'_>,
+
+	Constants:&BTreeMap<String, String>,
+) -> Option<String> {
+	match Expression {
+		Expression::Identifier(Ident) => {
+			Constants.get(Ident.name.as_str()).cloned()
+		},
+
+		Expression::BinaryExpression(Bin)
+			if matches!(Bin.operator, BinaryOperator::Addition) =>
+		{
+			let Left = Resolve(&Bin.left, Constants)?;
+
+			let Right = Resolve(&Bin.right, Constants)?;
+
+			Some(format!("{Left}{Right}"))
+		},
+
+		Expression::ParenthesizedExpression(Paren) => {
+			Resolve(&Paren.expression, Constants)
+		},
+
+		Other => Literal(Other),
+	}
+}
+
+/// The member name a `source` or `storage` expression names.
+fn Member(Expression:&Expression<'_>) -> Option<String> {
+	match Expression {
+		Expression::StaticMemberExpression(Each) => {
+			Some(Each.property.name.as_str().to_string())
+		},
+
+		Expression::Identifier(Each) => Some(Each.name.as_str().to_string()),
+
+		_ => None,
+	}
+}
+
+/// The `<file>:<line>` origin of one byte offset.
+fn Origin(Text:&str, Relative:&str, Offset:u32) -> String {
+	let End = (Offset as usize).min(Text.len());
+
+	let Line = Text[..End].bytes().filter(|Each| *Each == b'\n').count() + 1;
+
+	format!("{Relative}:{Line}")
+}

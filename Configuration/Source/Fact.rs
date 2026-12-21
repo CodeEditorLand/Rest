@@ -74,3 +74,6 @@ pub mod Match;
 
 /// The fact families declared as patterns over the source AST.
 pub mod Kinds;
+
+/// The prompt and agent source folders the upstream source declares.
+pub mod PromptLocations;
