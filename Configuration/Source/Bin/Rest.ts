@@ -6,9 +6,20 @@
  *
  * ## Contract
  *
- * - `Rest` CLI: resolves the binary as `join(Here, "..", "..", "bin", Name)` where `Name` is `Rest.exe` on `win32` and `Rest` elsewhere, then runs it with `process.argv.slice(2)` unchanged via `execFileSync` and `stdio: "inherit"`.
- * - `MUST` pass the child's exit status through: a non-zero exit throws and `process.exit(status ?? 1)` reports it (mechanism: `try/catch` + `process.exit`).
- * - Refuses a missing binary: prints the expected path and the `npm install`/`npm rebuild` hint to stderr and exits `1` (mechanism: `existsSync` guard + `process.exit(1)`).
+ * - `Rest` CLI: resolves the binary in order - `REST_BINARY_PATH` when set,
+ *   the workspace target builds (`Land/Target/release/Rest[.exe]`,
+ *   `Land/Target/debug/Rest[.exe]`), then the published copy at
+ *   `Element/Rest/bin/Rest[.exe]` - and runs the first that exists with
+ *   `process.argv.slice(2)` unchanged via `execFileSync` and
+ *   `stdio: "inherit"`.
+ * - `MUST` prefer the workspace target over the published copy so a pnpm-linked
+ *   `Rest` on PATH runs the binary the developer just built (mechanism: the two
+ *   workspace candidates precede `bin/<Name>`).
+ * - `MUST` pass the child's exit status through: a non-zero exit throws and
+ *   `process.exit(status ?? 1)` reports it (mechanism: `try/catch` + `process.exit`).
+ * - Refuses a missing binary: prints the paths it looked in and the
+ *   `cargo build`/`npm install` hint to stderr and exits `1` (mechanism:
+ *   `existsSync` guard + `process.exit(1)`).
  *
  * ## Limits
  *
@@ -25,17 +36,37 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** Directory of this module; compiled output lives in `Target/Bin`. */
+const Here = dirname(fileURLToPath(import.meta.url));
+
 /** Platform binary name: `Rest.exe` on `win32`, `Rest` elsewhere. */
 const Name = process.platform === "win32" ? "Rest.exe" : "Rest";
 
-/** Compiled output lives in `Target/Bin`, so the package root is two levels up. */
-const Binary = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "bin", Name);
+/**
+ * Resolution order: explicit override, the workspace target builds (the shim
+ * sits in `Element/Rest/Target/Bin`, so the Land root is four levels up), then
+ * the published copy beside the package (`Element/Rest/bin`).
+ */
+const Candidates = [
+	process.env["REST_BINARY_PATH"],
 
-if (!existsSync(Binary)) {
+	join(Here, "..", "..", "..", "..", "Target", "release", Name),
 
-	console.error(`[Rest] Binary not found at: ${Binary}`);
+	join(Here, "..", "..", "..", "..", "Target", "debug", Name),
 
-	console.error("[Rest] Run: npm install or npm rebuild");
+	join(Here, "..", "..", "bin", Name),
+].filter((Each): Each is string => Boolean(Each));
+
+const Binary = Candidates.find((Each) => existsSync(Each));
+
+if (!Binary) {
+
+	console.error(
+		`[Rest] Binary not found. Looked in:\n${Candidates.map((Each) => `  ${Each}`).join("\n")}`,
+	);
+
+	console.error(
+		"[Rest] Run: cargo build -p Rest (workspace) or npm install / npm rebuild (published)",
+	);
 
 	process.exit(1);
 }
