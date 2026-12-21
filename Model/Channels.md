@@ -4,7 +4,7 @@
 
 revision: `working-tree`
 
-digest: `b14b1dbc753af46a81fba6461d1a4544888efd3421bb371bf42048cd72617887`
+digest: `90a8ae903ca941704f7955137306e6284f7a9684f2d06b11d59cdc7088a14d1a`
 
 | Id  | Service                                | Side      | Module:Line                                                                                     |
 | --- | -------------------------------------- | --------- | ----------------------------------------------------------------------------------------------- |
@@ -13,14 +13,9 @@ digest: `b14b1dbc753af46a81fba6461d1a4544888efd3421bb371bf42048cd72617887`
 | -   | -                                      | `node`    | `vs/platform/agentHost/node/agentHostMain.ts:483`                                               |
 | -   | -                                      | `node`    | `vs/platform/agentHost/node/agentHostMain.ts:159`                                               |
 | -   | -                                      | `node`    | `vs/platform/agentHost/node/agentHostMain.ts:480`                                               |
-| -   | -                                      | `unknown` | `vs/platform/agentHost/test/electron-browser/localAgentHostService.test.ts:365`                 |
 | -   | -                                      | `node`    | `vs/platform/agentHost/node/agentHostMain.ts:563`                                               |
 | -   | -                                      | `node`    | `vs/server/node/serverServices.ts:325`                                                          |
-| -   | -                                      | `both`    | `vs/platform/browserView/test/common/browserViewIpc.test.ts:68`                                 |
-| -   | `IChannel`                             | `both`    | `vs/base/parts/ipc/test/common/ipc.test.ts:697`                                                 |
 | -   | `IChecksumService`                     | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:490`                               |
-| -   | -                                      | `browser` | `vs/base/parts/ipc/test/browser/ipc.mp.test.ts:20`                                              |
-| -   | -                                      | `browser` | `vs/base/parts/ipc/test/browser/ipc.mp.test.ts:35`                                              |
 | -   | `ICustomEndpointTelemetryService`      | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:502`                               |
 | -   | `IDiagnosticsMainService`              | `unknown` | `vs/code/electron-main/app.ts:1425`                                                             |
 | -   | `IDiagnosticsService`                  | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:482`                               |
@@ -48,7 +43,6 @@ digest: `b14b1dbc753af46a81fba6461d1a4544888efd3421bb371bf42048cd72617887`
 | -   | -                                      | `node`    | `vs/server/node/serverServices.ts:426`                                                          |
 | -   | `IMenubarMainService`                  | `unknown` | `vs/code/electron-main/app.ts:1516`                                                             |
 | -   | `IPC`                                  | `unknown` | `vs/code/electron-main/app.ts:1500`                                                             |
-| -   | -                                      | `unknown` | `vs/platform/gpu/test/electron-main/fixtures/gpuProcessIntegrationMain.ts:84`                   |
 | -   | `INativeManagedSettingsService`        | `unknown` | `vs/code/electron-main/app.ts:1433`                                                             |
 | -   | `IMainProcessService`                  | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:533`                               |
 | -   | `IPolicyService`                       | `unknown` | `vs/code/electron-main/app.ts:1429`                                                             |
@@ -56,7 +50,6 @@ digest: `b14b1dbc753af46a81fba6461d1a4544888efd3421bb371bf42048cd72617887`
 | -   | `IStorageMainService`                  | `unknown` | `vs/code/electron-main/app.ts:1533`                                                             |
 | -   | -                                      | `node`    | `vs/platform/terminal/node/ptyHostMain.ts:89`                                                   |
 | -   | -                                      | `node`    | `vs/platform/terminal/node/ptyHostMain.ts:93`                                                   |
-| -   | -                                      | `unknown` | `vs/workbench/contrib/terminal/test/electron-browser/localPty.test.ts:63`                       |
 | -   | `IRemoteTunnelService`                 | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:524`                               |
 | -   | -                                      | `node`    | `vs/server/node/serverServices.ts:404`                                                          |
 | -   | `IRequestService`                      | `node`    | `vs/server/node/serverServices.ts:421`                                                          |
@@ -64,13 +57,9 @@ digest: `b14b1dbc753af46a81fba6461d1a4544888efd3421bb371bf42048cd72617887`
 | -   | `ISharedWebContentExtractorService`    | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:528`                               |
 | -   | `ISignService`                         | `unknown` | `vs/code/electron-main/app.ts:1483`                                                             |
 | -   | `IStorageMainService`                  | `unknown` | `vs/code/electron-main/app.ts:1528`                                                             |
-| -   | -                                      | `unknown` | `vs/platform/storage/test/electron-main/storageMainService.test.ts:636`                         |
-| -   | -                                      | `both`    | `vs/base/parts/ipc/test/common/ipc.test.ts:307`                                                 |
 | -   | `IServerTelemetryService`              | `node`    | `vs/server/node/serverServices.ts:407`                                                          |
 | -   | -                                      | `unknown` | `vs/code/electron-utility/sharedProcess/sharedProcessMain.ts:367`                               |
 | -   | -                                      | `node`    | `vs/workbench/contrib/debug/node/telemetryApp.ts:15`                                            |
-| -   | -                                      | `node`    | `vs/base/parts/ipc/test/node/testApp.ts:35`                                                     |
-| -   | -                                      | `both`    | `vs/base/parts/ipc/test/common/ipc.test.ts:333`                                                 |
 | -   | -                                      | `unknown` | `vs/code/electron-main/app.ts:1453`                                                             |
 | -   | `IURLService`                          | `unknown` | `vs/code/electron-main/app.ts:1520`                                                             |
 | -   | -                                      | `unknown` | `vs/workbench/services/url/electron-browser/urlService.ts:39`                                   |
