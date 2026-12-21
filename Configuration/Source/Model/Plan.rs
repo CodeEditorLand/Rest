@@ -14,7 +14,7 @@
 //! ## Limits
 //!
 //! - R17: the readers (`Read_*`) read the store rows when `Knowledge.redb`
-//!   exists and fall back to the generated `Generated/Facts/<table>.json` tree
+//!   exists and fall back to the generated `Generated/Fact/<table>.json` tree
 //!   when the store is absent; a missing tree reads as an empty row set.
 //! - A missing or null field renders as `-` via `Store::Model::Fill` rather
 //!   than failing the render (see `Substrate/Store/Source/Model.rs`).
@@ -23,53 +23,53 @@
 //! columns, which fields) belongs to Rest and is declared here as a plan.
 
 /// Store-or-generated-tree readers (R17): the store rows when
-/// `Knowledge.redb` exists, else the generated `Generated/Facts` table.
+/// `Knowledge.redb` exists, else the generated `Generated/Fact` table.
 fn Read_Services(
 	Store:&std::path::Path,
 ) -> Result<Vec<Store::Service::Type>, String> {
-	crate::Model::Facts::Read("services", Store, Store::Service::Read)
+	crate::Model::Fact::Read("services", Store, Store::Service::Read)
 }
 
 fn Read_Schemas(
 	Store:&std::path::Path,
 ) -> Result<Vec<Store::Schema::Type>, String> {
-	crate::Model::Facts::Read("schemas", Store, Store::Schema::Read)
+	crate::Model::Fact::Read("schemas", Store, Store::Schema::Read)
 }
 
 fn Read_Commands(
 	Store:&std::path::Path,
 ) -> Result<Vec<Store::Command::Type>, String> {
-	crate::Model::Facts::Read("commands", Store, Store::Command::Read)
+	crate::Model::Fact::Read("commands", Store, Store::Command::Read)
 }
 
 fn Read_Conditions(
 	Store:&std::path::Path,
 ) -> Result<Vec<Store::Condition::Type>, String> {
-	crate::Model::Facts::Read("conditions", Store, Store::Condition::Read)
+	crate::Model::Fact::Read("conditions", Store, Store::Condition::Read)
 }
 
 fn Read_Proxies(
 	Store:&std::path::Path,
 ) -> Result<Vec<Store::Proxy::Type>, String> {
-	crate::Model::Facts::Read("proxies", Store, Store::Proxy::Read)
+	crate::Model::Fact::Read("proxies", Store, Store::Proxy::Read)
 }
 
 fn Read_Channels(
 	Store:&std::path::Path,
 ) -> Result<Vec<Store::Channel::Type>, String> {
-	crate::Model::Facts::Read("channels", Store, Store::Channel::Read)
+	crate::Model::Fact::Read("channels", Store, Store::Channel::Read)
 }
 
 fn Read_Extensions(
 	Store:&std::path::Path,
 ) -> Result<Vec<Store::Extension::Type>, String> {
-	crate::Model::Facts::Read("extensions", Store, Store::Extension::Read)
+	crate::Model::Fact::Read("extensions", Store, Store::Extension::Read)
 }
 
 fn Read_Workarounds(
 	Store:&std::path::Path,
 ) -> Result<Vec<Store::Workaround::Type>, String> {
-	crate::Model::Facts::Read("workarounds", Store, Store::Workaround::Read)
+	crate::Model::Fact::Read("workarounds", Store, Store::Workaround::Read)
 }
 
 Store::Projection! {

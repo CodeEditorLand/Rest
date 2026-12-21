@@ -1,4 +1,4 @@
-//! # CLI::Run::Fact: the `Facts` verb
+//! # CLI::Run::Fact: the `Fact` verb
 //!
 //! ## Contract
 //!
@@ -16,10 +16,10 @@
 //!
 //! - It also derives extensions, surfaces, position and S2 reflow as side
 //!   passes; their failures are printed to stderr and do not fail the verb.
-//! - It also reflects Sky's `ShellTable` into `Generated/Facts/routeShell.json`
+//! - It also reflects Sky's `ShellTable` into `Generated/Fact/routeShell.json`
 //!   because that file lies outside the pinned VS Code source scan.
 //! - It also reflects VS Code's `LifecyclePhase` enum into
-//!   `Generated/Facts/lifecyclePhase.json` as its own side pass.
+//!   `Generated/Fact/lifecyclePhase.json` as its own side pass.
 //! - It derives `Require` rows from `Require/Binaries.json` and
 //!   `Require/Packages.json` under the Land root and writes the `Require` table
 //!   so `Require_Current` compares against fresh input.
@@ -63,7 +63,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	// verb writes it beside the store tables.
 	Record::Plain(
 		"facts-tree",
-		FactTable::Tree(std::path::Path::new("Generated/Facts"), &Outcome),
+		FactTable::Tree(std::path::Path::new("Generated/Fact"), &Outcome),
 	);
 
 	// Sky's `ShellTable` lives outside the pinned VS Code source scan, so
@@ -73,7 +73,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	))
 	.and_then(|Rows| {
 		crate::Fact::RouteShell::Write(
-			std::path::Path::new("Generated/Facts"),
+			std::path::Path::new("Generated/Fact"),
 			&Rows,
 		)
 	});
@@ -87,7 +87,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	))
 	.and_then(|Rows| {
 		crate::Fact::LifecyclePhase::Write(
-			std::path::Path::new("Generated/Facts"),
+			std::path::Path::new("Generated/Fact"),
 
 			&Rows,
 		)
@@ -105,7 +105,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	)
 	.and_then(|Rows| {
 		crate::Fact::EffectClaims::Write(
-			std::path::Path::new("Generated/Facts"),
+			std::path::Path::new("Generated/Fact"),
 			&Rows,
 		)
 	});
@@ -119,7 +119,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	))
 	.and_then(|Rows| {
 		crate::Fact::TauriConfig::Write(
-			std::path::Path::new("Generated/Facts"),
+			std::path::Path::new("Generated/Fact"),
 			&Rows,
 		)
 	});

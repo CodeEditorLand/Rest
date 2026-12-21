@@ -142,7 +142,7 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 
 		Some(Enum::Model) => Model::Fn(),
 
-		Some(Enum::Facts) => Fact::Fn(),
+		Some(Enum::Fact) => Fact::Fn(),
 
 		Some(Enum::Server) => Server::Fn().await,
 

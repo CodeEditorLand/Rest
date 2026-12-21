@@ -24,6 +24,8 @@
 pub mod Channels;
 
 /// The string-valued enum members the source declares, for resolving enum keys.
+pub mod Consts;
+
 pub mod Enums;
 
 /// One pass over the upstream source feeding every fact collector.

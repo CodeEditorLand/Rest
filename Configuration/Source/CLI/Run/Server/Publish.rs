@@ -21,7 +21,7 @@ pub fn Fn(Store:&str) {
 	// R17: the digest is recorded only when the legacy store path is enabled
 	// (`LAND_STORE_LEGACY=1`) and the store exists - nothing is created
 	// otherwise.
-	if !(crate::Model::Facts::Legacy() && std::path::Path::new(Store).is_file())
+	if !(crate::Model::Fact::Legacy() && std::path::Path::new(Store).is_file())
 	{
 		println!(
 			"published	store legacy disabled or absent ({Store}); Rest Tree \

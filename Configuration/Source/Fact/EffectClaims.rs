@@ -2,38 +2,53 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<domains dir>, <channel file>) -> Result<Vec<Row>, String>`: reads
-//!   every domain module under Mountain's
-//!   `Track/Effect/CreateEffectForRequest`, extracts the method strings its
-//!   `Matches` function accepts, and resolves each exact string against the
-//!   wire vocabulary owned by `Common::IPC::Channel`.
+//! - `Fn(<domains dir>, <channel file>) -> Result<Vec<Row>, String>`: parses
+//!   every domain module under Mountain's `Track/Effect/CreateEffectForRequest`
+//!   with `syn`, extracts the method strings its `Matches` function accepts and
+//!   the literal arms its `CreateEffect` match dispatches, and resolves each
+//!   exact string against the wire vocabulary owned by `Common::IPC::Channel`.
 //! - `Row`: `{ Domain, Method, Kind, Known }` where `Kind` is `Exact` (match
 //!   arm or `==`), `Prefix` (`starts_with`), `Suffix` (`ends_with`) or `Gate`
 //!   (a domain whose predicate carries no literal, e.g. the shim). `Known` is
-//!   true when an `Exact` method is a wire in the channel table.
+//!   true when an `Exact` method matches a channel wire after normalising
+//!   dots/colons and case (`Authentication.GetSession` is compared as
+//!   `authentication:getsession`).
+//! - `CreateEffect` match arms are the claim source for a domain whose
+//!   `Matches` carries no literal (the generated `Claims` shape), so such a
+//!   domain can switch to `Claims` without circularity; a domain whose
+//!   `Matches` has a literal keeps that predicate as its authority.
+//! - A domain whose `Matches` delegates to `crate::EffectClaims::Matches` or
+//!   `Claims` keeps its reflected kind (`Exact`/`Prefix`/`Suffix`/`Gate`) from
+//!   the committed generated `Rows` table (`Generated/EffectClaims.rs` beside
+//!   the domains' `Source` ancestor), so switching a prefix domain does not
+//!   lose its prefix claim on the next fact scan.
 //! - `Write(<dir>, <rows>) -> Result<usize, String>`: writes
 //!   `<dir>/effectClaims.json`.
-//! - `MUST` derive every claim from the module text; no wire name is listed
-//!   here (mechanism: scan of the `Matches` body).
-//! - Refuses an unreadable domain directory or channel file with `Err`
-//!   (mechanism: `Result`); a module without a `Matches` function is skipped,
-//!   never guessed.
+//! - `MUST` derive every claim from the parsed module AST (`syn::File`), never
+//!   by byte or line scanning (mechanism: `syn` items, `ExprMatch` arms, `Pat`
+//!   literals); no wire name is listed here.
+//! - Refuses an unreadable domain directory, an unparseable module or channel
+//!   file with `Err` (mechanism: `Result`); a module without a `Matches`
+//!   function is skipped, never guessed.
 //!
 //! ## Limits
 //!
-//! - Reads only the `Matches` predicate, not the `CreateEffect` match arms; the
-//!   two are kept in agreement by the consumer's own tests.
-//! - Vocabulary resolution is exact string equality against `Channel.rs` wire
-//!   literals; legacy dotted aliases are reported with `Known == false`.
+//! - `CreateEffect` arm scanning reads only literal patterns at the outer
+//!   `match MethodName`; a guard or binding arm is not a claim.
+//! - Vocabulary resolution is a normalised comparison (case, `.` and `:` folded
+//!   to `:`); a domain alias whose prefix differs (`Authentication` vs `auth`)
+//!   still reports `Known == false`.
 //!
 //! Because: the claim table was hand-listed in every domain's `Matches` and
 //! duplicated the IPC vocabulary; reflecting it makes the build the single
 //! author of the routing facts.
 
 use std::{
-	collections::BTreeSet,
+	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
 };
+
+use syn::{Expr, File, Item, Lit, Pat, Stmt, parse::Parser as _};
 
 /// One claimed method, with its domain and how the domain matches it.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -47,18 +62,22 @@ pub struct Row {
 	/// `Exact`, `Prefix`, `Suffix` or `Gate`.
 	pub Kind:String,
 
-	/// Whether an `Exact` method is a wire in `Common::IPC::Channel`.
+	/// Whether an `Exact` method resolves to a wire in `Common::IPC::Channel`.
 	pub Known:bool,
 }
 
-/// Reflect every domain's `Matches` predicate into claim rows.
+/// Reflect every domain's `Matches` predicate and `CreateEffect` arms into
+/// claim rows.
 ///
 /// # Errors
 ///
 /// Returns a message when the domain directory or channel file cannot be
-/// read.
+/// read, or when a module or the channel file does not parse.
 pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row>, String> {
-	let Wires = Wires_Of(Channel)?;
+	let Wires:BTreeSet<String> =
+		Wires_Of(Channel)?.into_iter().map(|Each| Normalise(&Each)).collect();
+
+	let Generated = Generated_Rows(Domains);
 
 	let Entries = std::fs::read_dir(Domains).map_err(|Cause| {
 		format!("effect claims {}: {Cause}", Domains.display())
@@ -100,17 +119,36 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row>, String> {
 			format!("effect claims {}: {Cause}", File.display())
 		})?;
 
-		let Some(Body) = Matches_Body(&Text) else {
+		let Source = syn::parse_file(&Text)
+			.map_err(|Cause| format!("{}: {Cause}", File.display()))?;
+
+		let Some(Matches) = Function(&Source, "Matches") else {
 			continue;
 		};
 
-		let Claims = Claims_Of(&Body);
+		let mut Claims:Vec<(String, &'static str)> =
+			match Delegates(&Matches.block) {
+				true => Generated.get(&Domain).cloned().unwrap_or_default(),
+
+				false => Forms(&Matches.block.stmts),
+			};
+
+		if Claims.is_empty() {
+			if let Some(Effect) = Function(&Source, "CreateEffect") {
+				for Arm in Arms(&Effect.block.stmts) {
+					Claims.push((Arm, "Exact"));
+				}
+			}
+		}
 
 		if Claims.is_empty() {
 			Out.push(Row {
 				Domain,
+
 				Method:String::from("*"),
+
 				Kind:String::from("Gate"),
+
 				Known:false,
 			});
 
@@ -118,12 +156,15 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row>, String> {
 		}
 
 		for (Method, Kind) in Claims {
-			let Known = Kind == "Exact" && Wires.contains(&Method);
+			let Known = Kind == "Exact" && Wires.contains(&Normalise(&Method));
 
 			Out.push(Row {
 				Domain:Domain.clone(),
+
 				Method,
+
 				Kind:String::from(Kind),
+
 				Known,
 			});
 		}
@@ -151,61 +192,204 @@ pub fn Write(Dir:&Path, Rows:&[Row]) -> Result<usize, String> {
 	Ok(Rows.len())
 }
 
-/// The wire strings declared in `Common::IPC::Channel`'s `Variant => "wire"`
-/// table.
+/// Fold a claim or wire into one comparison spelling: lowercase, with `.`
+/// and `:` both treated as the wire separator.
+fn Normalise(Wire:&str) -> String {
+	Wire.chars()
+		.map(|Each| {
+			match Each {
+				'.' | ':' => ':',
+
+				Other => Other.to_ascii_lowercase(),
+			}
+		})
+		.collect()
+}
+
+/// One `Variant => "wire"` row of the `DefineChannels!` table.
+struct WireRow {
+	/// The wire string literal.
+	Wire:syn::LitStr,
+}
+
+impl syn::parse::Parse for WireRow {
+	/// Parse `Variant => "wire"`.
+	fn parse(Input:syn::parse::ParseStream) -> syn::Result<Self> {
+		let _Variant:syn::Ident = Input.parse()?;
+
+		Input.parse::<syn::Token![=>]>()?;
+
+		let Wire:syn::LitStr = Input.parse()?;
+
+		Ok(WireRow { Wire })
+	}
+}
+
+/// The wire strings declared in `Common::IPC::Channel`'s `DefineChannels!`
+/// `Variant => "wire"` table.
 fn Wires_Of(Channel:&Path) -> Result<BTreeSet<String>, String> {
 	let Text = std::fs::read_to_string(Channel).map_err(|Cause| {
 		format!("effect claims {}: {Cause}", Channel.display())
 	})?;
 
+	let Source = syn::parse_file(&Text)
+		.map_err(|Cause| format!("{}: {Cause}", Channel.display()))?;
+
 	let mut Wires:BTreeSet<String> = BTreeSet::new();
 
-	for Line in Text.lines() {
-		let Line = Line.trim();
-
-		let Some((_, Rest)) = Line.split_once("=>") else {
+	for Item in &Source.items {
+		let Item::Macro(Each) = Item else {
 			continue;
 		};
 
-		let Rest = Rest.trim();
-
-		let Some(Rest) = Rest.strip_prefix('"') else {
+		if !Each.mac.path.is_ident("DefineChannels") {
 			continue;
-		};
+		}
 
-		let Some(End) = Rest.find('"') else {
-			continue;
-		};
+		let Rows = syn::punctuated::Punctuated::<WireRow, syn::Token![,]>::parse_terminated
+			.parse2(Each.mac.tokens.clone())
+			.map_err(|Cause| {
+				format!("{}: DefineChannels!: {Cause}", Channel.display())
+			})?;
 
-		Wires.insert(Rest[..End].to_owned());
+		for Row in Rows {
+			Wires.insert(Row.Wire.value());
+		}
 	}
 
 	Ok(Wires)
 }
 
-/// The brace-balanced body of `pub fn Matches` in one module.
-fn Matches_Body(Text:&str) -> Option<String> {
-	let Start = Text.find("pub fn Matches")?;
+/// The `(domain -> [(method, kind)])` rows of the committed generated module
+/// beside the domains' `Source` ancestor, when it exists.
+fn Generated_Rows(
+	Domains:&Path,
+) -> BTreeMap<String, Vec<(String, &'static str)>> {
+	let mut Out:BTreeMap<String, Vec<(String, &'static str)>> = BTreeMap::new();
 
-	let Rest = &Text[Start..];
+	let Some(Source) =
+		Domains.parent().and_then(Path::parent).and_then(Path::parent)
+	else {
+		return Out;
+	};
 
-	let Open = Rest.find('{')?;
+	let Ok(Text) =
+		std::fs::read_to_string(Source.join("Generated/EffectClaims.rs"))
+	else {
+		return Out;
+	};
 
-	let mut Depth = 0usize;
+	let Ok(Parsed) = syn::parse_file(&Text) else {
+		return Out;
+	};
 
-	for (Index, Char) in Rest[Open..].char_indices() {
-		match Char {
-			'{' => Depth += 1,
+	for Item in &Parsed.items {
+		let Item::Const(Constant) = Item else {
+			continue;
+		};
 
-			'}' => {
-				Depth -= 1;
+		if Constant.ident != "Rows" {
+			continue;
+		}
 
-				if Depth == 0 {
-					return Some(Rest[Open..=Open + Index].to_owned());
-				}
-			},
+		let Some(Array) = Array_Of(&Constant.expr) else {
+			continue;
+		};
 
-			_ => {},
+		for Element in &Array.elems {
+			let Expr::Tuple(Tuple) = Element else {
+				continue;
+			};
+
+			let Parts:Vec<String> =
+				Tuple.elems.iter().filter_map(Literal).collect();
+
+			if Parts.len() != 3 {
+				continue;
+			}
+
+			let Kind:&'static str = match Parts[2].as_str() {
+				"Exact" => "Exact",
+
+				"Prefix" => "Prefix",
+
+				"Suffix" => "Suffix",
+
+				"Gate" => "Gate",
+
+				_ => continue,
+			};
+
+			Out.entry(Parts[0].clone())
+				.or_insert_with(Vec::new)
+				.push((Parts[1].clone(), Kind));
+		}
+	}
+
+	Out
+}
+
+/// The array behind an `&[...]` or `[...]` expression.
+fn Array_Of(Expression:&Expr) -> Option<&syn::ExprArray> {
+	match Expression {
+		Expr::Reference(Each) => Array_Of(&Each.expr),
+
+		Expr::Array(Each) => Some(Each),
+
+		_ => None,
+	}
+}
+
+/// Whether a block calls into the generated `EffectClaims` module.
+fn Delegates(Block:&syn::Block) -> bool {
+	struct Seek {
+		/// True once a path naming `EffectClaims` is seen.
+		Found:bool,
+	}
+
+	impl<'ast> syn::visit::Visit<'ast> for Seek {
+		/// Mark a path that names the generated module.
+		fn visit_expr_path(&mut self, Node:&'ast syn::ExprPath) {
+			if Node
+				.path
+				.segments
+				.iter()
+				.any(|Each| Each.ident == "EffectClaims")
+			{
+				self.Found = true;
+			}
+
+			syn::visit::visit_expr_path(self, Node);
+		}
+	}
+
+	let mut Visitor = Seek { Found:false };
+
+	syn::visit::Visit::visit_block(&mut Visitor, Block);
+
+	Visitor.Found
+}
+
+/// One named function in a file.
+fn Function<'a>(Source:&'a File, Name:&str) -> Option<&'a syn::ItemFn> {
+	for Each in &Source.items {
+		if let Item::Fn(Value) = Each {
+			if Value.sig.ident == Name {
+				return Some(Value);
+			}
+		}
+	}
+
+	None
+}
+
+/// The outer `match MethodName` of one block.
+fn Find<'a>(Statements:&'a [Stmt]) -> Option<&'a syn::ExprMatch> {
+	for Each in Statements {
+		if let Stmt::Expr(Expr::Match(Value), _) = Each {
+			if IsMethod(&Value.expr, "MethodName") {
+				return Some(Value);
+			}
 		}
 	}
 
@@ -213,50 +397,202 @@ fn Matches_Body(Text:&str) -> Option<String> {
 }
 
 /// The `(method, kind)` pairs one `Matches` body claims, in source order.
-fn Claims_Of(Body:&str) -> Vec<(String, &'static str)> {
-	let mut Out:Vec<(String, &'static str)> = Vec::new();
+fn Forms(Statements:&[Stmt]) -> Vec<(String, &'static str)> {
+	match Find(Statements) {
+		Some(Value) => {
+			let mut Out:Vec<(String, &'static str)> = Vec::new();
 
-	let Bytes = Body.as_bytes();
+			for Arm in &Value.arms {
+				let Expr::Lit(Literal) = &*Arm.body else {
+					continue;
+				};
 
-	let mut Index = 0usize;
+				let Lit::Bool(Bool) = &Literal.lit else {
+					continue;
+				};
 
-	while Index < Bytes.len() {
-		if Bytes[Index] != b'"' {
-			Index += 1;
+				if !Bool.value {
+					continue;
+				}
 
-			continue;
+				for Text in Patterns(&Arm.pat) {
+					if !Out.iter().any(|(Each, _)| *Each == Text) {
+						Out.push((Text, "Exact"));
+					}
+				}
+			}
+
+			Out
+		},
+
+		None => {
+			match Statements.last() {
+				Some(Stmt::Expr(Value, _)) => ExprForms(Value),
+
+				_ => Vec::new(),
+			}
+		},
+	}
+}
+
+/// The predicate forms one expression states, when the predicate is not a
+/// match.
+fn ExprForms(Expression:&Expr) -> Vec<(String, &'static str)> {
+	match Expression {
+		Expr::Paren(Each) => ExprForms(&Each.expr),
+
+		Expr::Binary(Each) => {
+			match Each.op {
+				syn::BinOp::Or(_) | syn::BinOp::And(_) => {
+					let mut Forms = ExprForms(&Each.left);
+
+					Forms.extend(ExprForms(&Each.right));
+
+					Forms
+				},
+
+				syn::BinOp::Eq(_) => {
+					match (
+						IsMethod(&Each.left, "MethodName"),
+						Literal(&Each.right),
+					) {
+						(true, Some(Text)) => vec![(Text, "Exact")],
+
+						_ => {
+							match (
+								IsMethod(&Each.right, "MethodName"),
+								Literal(&Each.left),
+							) {
+								(true, Some(Text)) => {
+									vec![(Text, "Exact")]
+								},
+
+								_ => Vec::new(),
+							}
+						},
+					}
+				},
+
+				_ => Vec::new(),
+			}
+		},
+
+		Expr::MethodCall(Each) => {
+			match (Each.method.to_string().as_str(), Each.args.first()) {
+				("starts_with", Some(Value)) => {
+					match Literal(Value) {
+						Some(Text) => vec![(Text, "Prefix")],
+
+						None => Vec::new(),
+					}
+				},
+
+				("ends_with", Some(Value)) => {
+					match Literal(Value) {
+						Some(Text) => vec![(Text, "Suffix")],
+
+						None => Vec::new(),
+					}
+				},
+
+				_ => Vec::new(),
+			}
+		},
+
+		Expr::Match(Value) => {
+			let mut Out:Vec<(String, &'static str)> = Vec::new();
+
+			for Arm in &Value.arms {
+				let Expr::Lit(Literal) = &*Arm.body else {
+					continue;
+				};
+
+				let Lit::Bool(Bool) = &Literal.lit else {
+					continue;
+				};
+
+				if !Bool.value {
+					continue;
+				}
+
+				for Text in Patterns(&Arm.pat) {
+					if !Out.iter().any(|(Each, _)| *Each == Text) {
+						Out.push((Text, "Exact"));
+					}
+				}
+			}
+
+			Out
+		},
+
+		_ => Vec::new(),
+	}
+}
+
+/// The operation literals one `CreateEffect` body implements.
+fn Arms(Statements:&[Stmt]) -> Vec<String> {
+	let Some(Value) = Find(Statements) else {
+		return Vec::new();
+	};
+
+	let mut Operations:Vec<String> = Vec::new();
+
+	for Arm in &Value.arms {
+		for Text in Patterns(&Arm.pat) {
+			if !Operations.contains(&Text) {
+				Operations.push(Text);
+			}
 		}
-
-		let Start = Index + 1;
-
-		let mut End = Start;
-
-		while End < Bytes.len() && Bytes[End] != b'"' {
-			End += 1;
-		}
-
-		if End >= Bytes.len() {
-			break;
-		}
-
-		let Method = Body[Start..End].to_owned();
-
-		let Before = Body[..Index].trim_end();
-
-		let Kind = if Before.ends_with("starts_with(") {
-			"Prefix"
-		} else if Before.ends_with("ends_with(") {
-			"Suffix"
-		} else {
-			"Exact"
-		};
-
-		if !Out.iter().any(|(Each, _)| *Each == Method) {
-			Out.push((Method, Kind));
-		}
-
-		Index = End + 1;
 	}
 
-	Out
+	Operations
+}
+
+/// The string literals one pattern names.
+fn Patterns(Pattern:&Pat) -> Vec<String> {
+	match Pattern {
+		Pat::Lit(Each) => {
+			match &Each.lit {
+				Lit::Str(Value) => vec![Value.value()],
+
+				_ => Vec::new(),
+			}
+		},
+
+		Pat::Or(Each) => Each.cases.iter().flat_map(Patterns).collect(),
+
+		Pat::Paren(Each) => Patterns(&Each.pat),
+
+		_ => Vec::new(),
+	}
+}
+
+/// Whether an expression is the named binding.
+fn IsMethod(Expression:&Expr, Name:&str) -> bool {
+	match Expression {
+		Expr::Path(Each) => {
+			match Each.path.segments.last() {
+				Some(Value) => Value.ident == Name,
+
+				None => false,
+			}
+		},
+
+		_ => false,
+	}
+}
+
+/// The string literal an expression is, when it is one.
+fn Literal(Expression:&Expr) -> Option<String> {
+	match Expression {
+		Expr::Lit(Each) => {
+			match &Each.lit {
+				Lit::Str(Value) => Some(Value.value()),
+
+				_ => None,
+			}
+		},
+
+		_ => None,
+	}
 }

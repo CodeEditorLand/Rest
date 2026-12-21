@@ -429,7 +429,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// each dependency. A store that is absent is left absent.
 	let Store = std::path::Path::new("../../Target/Knowledge.redb");
 
-	if crate::Model::Facts::Legacy() && Store.is_file() {
+	if crate::Model::Fact::Legacy() && Store.is_file() {
 		let Variant = R!(std::env::var("ProductFlavor") |> Default);
 
 		let Lock = Store::ProducedBy::Lock_Digest(Store, &Variant);

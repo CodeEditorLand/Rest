@@ -14,7 +14,7 @@
 //! - It does not create the store or verify that the projections are fresh.
 
 /// Re-emit the Element's projections from the store (or from the generated
-/// `Generated/Facts` tree when `Knowledge.redb` is absent, R17).
+/// `Generated/Fact` tree when `Knowledge.redb` is absent, R17).
 pub fn Fn(Store:&str) {
 	// R17: `Model::Emit` skips its Requirement/Receipt store rows when the
 	// store file is absent and reads the projections from the generated fact

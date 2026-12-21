@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Enum`: the closed set of Rest verbs, one variant per command spelling
-//!   (`Walk`, `Compile`, `Watch`, `Land`, `Reach`, `Explore`, `Model`, `Facts`,
+//!   (`Walk`, `Compile`, `Watch`, `Land`, `Reach`, `Explore`, `Model`, `Fact`,
 //!   `Server`, `Artifact`).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit
@@ -158,8 +158,8 @@ pub enum Enum {
 
 	/// Derive the source facts (state families, events) into the store (no
 	/// tree rebuild)
-	#[command(name = "Facts")]
-	Facts,
+	#[command(name = "Fact")]
+	Fact,
 
 	/// Compile the VS Code server tree and place what it runs with
 	#[command(name = "Server")]

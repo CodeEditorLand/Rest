@@ -39,6 +39,8 @@ pub mod Collect;
 
 pub mod File;
 
+pub mod History;
+
 pub mod Merge;
 
 pub mod Partial;
@@ -154,10 +156,11 @@ pub fn With(
 		})
 		.collect();
 
-	// The enum table (`Enum.Member -> value`) is a cheap pre-pass over the
-	// already-read text: only files whose text mentions `enum ` are parsed,
-	// and every per-file collector sees the same table, so a cross-file enum
-	// member channel id resolves.
+	// The cross-file key table (`Enum.Member -> value` plus the all-caps
+	// string constants `NAME -> value`) is a cheap pre-pass over the
+	// already-read text: only files whose text mentions `enum ` or
+	// `const ` are parsed, and every per-file collector sees the same table,
+	// so a cross-file enum member or imported `const` channel id resolves.
 	let Enums = {
 		let Enum_Texts:Vec<(&std::path::Path, &str)> = Sources
 			.iter()
@@ -166,7 +169,13 @@ pub fn With(
 			})
 			.collect();
 
-		crate::Fact::Enums::Scan(&Enum_Texts)
+		let mut Table = crate::Fact::Enums::Scan(&Enum_Texts);
+
+		for (Key, Value) in crate::Fact::Consts::Scan(&Enum_Texts) {
+			Table.insert(Key, Value);
+		}
+
+		Table
 	};
 
 	let Parts:Vec<Partial::Struct> = Sources

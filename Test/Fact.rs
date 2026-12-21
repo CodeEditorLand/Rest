@@ -12,9 +12,10 @@
 //! - `scan_file_walk_excludes_test_fixtures`: `Rest::Fact::Scan::File::Fn`
 //!   selects product `.ts`/`.tsx` and skips `test`/`tests`/`__tests__` segments
 //!   and `*.test.ts` names (mechanism: `Is_Test`).
-//! - `cosmetic_poison_leaves_commands_unchanged`: appending a comment line to a
-//!   pinned module does not change the commands `Fact::Commands::From` extracts
-//!   (the cosmetic-poison direction of the environment test).
+//! - `cosmetic_poison_leaves_commands_unchanged`: appending a comment line or
+//!   whitespace to a pinned module does not change the commands
+//!   `Fact::Commands::From` extracts (the cosmetic-poison direction of the
+//!   environment test).
 //!
 //! ## Limits
 //!
@@ -115,6 +116,102 @@ fn scan_file_walk_excludes_test_fixtures() {
 	let _ = std::fs::remove_dir_all(&Scratch);
 }
 
+/// The pinned VS Code modules: a const-resolved `registerCommand` records the
+/// call-site line (not the const declaration), and `registerCommandAlias` is
+/// read with its own derivation.
+#[test]
+fn const_resolved_command_line_is_call_site_and_alias_read() {
+	let Editor = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+		"../../Dependency/Microsoft/Dependency/Editor/src/vs/workbench/\
+		 browser/parts/editor/editorCommands.ts",
+	);
+
+	let Text = std::fs::read_to_string(&Editor).expect("pinned module reads");
+
+	let Allocator = oxc_allocator::Allocator::default();
+
+	let Parsed = oxc_parser::Parser::new(
+		&Allocator,
+		&Text,
+		oxc_span::SourceType::ts(),
+	)
+	.parse();
+
+	let Rows = Rest::Fact::Commands::From(&Text, &Parsed.program);
+
+	let Found:Vec<u32> = Rows
+		.iter()
+		.filter(|Each| Each.ID == "_workbench.open")
+		.filter_map(|Each| Each.Line)
+		.collect();
+
+	assert!(
+		Found.contains(&473),
+		"the fact line is the call site (got {Found:?})"
+	);
+
+	assert!(
+		!Found.contains(&137),
+		"the const declaration is not a row (got {Found:?})"
+	);
+
+	let Alias_At = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+		"../../Dependency/Microsoft/Dependency/Editor/src/vs/editor/\
+		 browser/widget/diffEditor/diffEditor.contribution.ts",
+	);
+
+	let Alias_Text =
+		std::fs::read_to_string(&Alias_At).expect("pinned module reads");
+
+	let Alias_Allocator = oxc_allocator::Allocator::default();
+
+	let Alias_Parsed = oxc_parser::Parser::new(
+		&Alias_Allocator,
+		&Alias_Text,
+		oxc_span::SourceType::ts(),
+	)
+	.parse();
+
+	let Alias_Rows =
+		Rest::Fact::Commands::From(&Alias_Text, &Alias_Parsed.program);
+
+	assert!(
+		Alias_Rows.iter().any(|Each| {
+			Each.ID == "editor.action.diffReview.next"
+				&& Each.Derivation == "oxc:registerCommandAlias"
+		}),
+		"the alias call is read"
+	);
+}
+
+/// The cross-file constant table resolves an imported channel-name constant.
+#[test]
+fn consts_scan_resolves_imported_channel_name() {
+	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+		"../../Dependency/Microsoft/Dependency/Editor/src",
+	);
+
+	let Decl = Root.join("vs/platform/files/common/diskFileSystemProviderClient.ts");
+
+	let Use = Root.join("vs/code/electron-main/app.ts");
+
+	let Decl_Text =
+		std::fs::read_to_string(&Decl).expect("the declaration module reads");
+
+	let Use_Text =
+		std::fs::read_to_string(&Use).expect("the use module reads");
+
+	let Table = Rest::Fact::Consts::Scan(&[(&Decl, &Decl_Text), (&Use, &Use_Text)]);
+
+	assert_eq!(
+		Table
+			.get("LOCAL_FILE_SYSTEM_CHANNEL_NAME")
+			.map(|Each| Each.as_str()),
+		Some("localFilesystem"),
+		"the imported channel-name constant resolves"
+	);
+}
+
 /// Cosmetic poison (an appended comment) leaves the extracted commands equal.
 #[test]
 fn cosmetic_poison_leaves_commands_unchanged() {
@@ -150,11 +247,16 @@ fn cosmetic_poison_leaves_commands_unchanged() {
 
 	assert!(!Baseline.is_empty(), "the pinned module registers commands");
 
-	let Poisoned = format!("{Text}\n// cosmetic poison: comment only\n");
+	let Poisons = [
+		("comment", format!("{Text}\n// cosmetic poison: comment only\n")),
+		("whitespace", format!("{Text}\n   \n	\n")),
+	];
 
-	assert_eq!(
-		Baseline,
-		Extract(&Poisoned),
-		"an appended comment must not change the extracted commands"
-	);
+	for (Kind, Poisoned) in &Poisons {
+		assert_eq!(
+			Baseline,
+			Extract(Poisoned),
+			"{Kind} cosmetic poison must not change the extracted commands"
+		);
+	}
 }

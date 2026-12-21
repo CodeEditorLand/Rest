@@ -17,7 +17,7 @@
 //! - The tables are written by `FactTable::Product`; this file reports no
 //!   per-table outcome itself.
 //! - R17: the scanned fact tables are also written to the generated tree
-//!   `Generated/Facts/*.json` (no store needed); when the store file is absent
+//!   `Generated/Fact/*.json` (no store needed); when the store file is absent
 //!   only the tree is written and the function prints `facts	store absent ...;
 //!   store fact tables not written (generated tree written)`, creating no
 //!   store.
@@ -39,7 +39,7 @@ pub fn Fn(Store:&str) {
 
 	// R17: the facts exist as a generated tree so consumers can read them
 	// without `Knowledge.redb`.
-	let Tree = std::path::Path::new("Generated/Facts");
+	let Tree = std::path::Path::new("Generated/Fact");
 
 	match FactTable::Tree(Tree, &Outcome) {
 		Ok(Count) => {
@@ -126,7 +126,7 @@ pub fn Fn(Store:&str) {
 	// R17: the generated tree is the default; the store rows are written only
 	// when the legacy store path is enabled (`LAND_STORE_LEGACY=1`) and the
 	// store exists - nothing is created otherwise.
-	if !(crate::Model::Facts::Legacy() && std::path::Path::new(Store).is_file())
+	if !(crate::Model::Fact::Legacy() && std::path::Path::new(Store).is_file())
 	{
 		println!(
 			"facts	store legacy disabled or absent ({Store}); store fact \

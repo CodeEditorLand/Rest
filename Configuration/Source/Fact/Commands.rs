@@ -3,13 +3,16 @@
 //! ## Contract
 //!
 //! - `From(<Text>, &Program) -> Vec<Store::Command::Type>`: collects command
-//!   ids from `registerCommand('id', ...)` calls (bare or member),
-//!   `*COMMAND_ID`/`*_ID` string constants, object `id` properties, class `ID`
-//!   fields and `new ApiCommand(...)` first two string arguments, each with its
-//!   line.
+//!   ids from `registerCommand('id', ...)` and `registerCommandAlias('alias',
+//!   ...)` calls (bare or member), object `id` properties, class `ID` fields
+//!   and `new ApiCommand(...)` first two string arguments, each with the line
+//!   of the call/property/field. A file-local string constant used as an
+//!   argument resolves to its value but the constant declaration itself is
+//!   not a row (the call site is the evidence; the store key `ID@Module`
+//!   would collapse the two).
 //! - `MUST` resolve a file-local string constant used as a call argument, an
-//!   object `id` value or a `registerCommand` first argument (mechanism:
-//!   `Consts` map).
+//!   object `id` value or a `registerCommand`/`registerCommandAlias` first
+//!   argument (mechanism: `Consts` map).
 //! - `MUST` record a `registerCommand` first argument verbatim, and filter
 //!   constant, `id`-property, `ID`-field and `ApiCommand` ids through `Looks`
 //!   (contains `.` and no space), except `ApiCommand` ids starting with `_` or
@@ -66,13 +69,31 @@ struct Collector<'a> {
 }
 
 impl<'a> Collector<'a> {
-	/// Whether a callee is `registerCommand` (bare or member).
+	/// Whether a callee is `registerCommand` or `registerCommandAlias` (bare or
+	/// via a registry member).
 	fn Is_Register(&self, Callee:&Expression<'a>) -> bool {
 		match Callee {
-			Expression::Identifier(One) => One.name == "registerCommand",
+			Expression::Identifier(One) => {
+				One.name == "registerCommand"
+					|| One.name == "registerCommandAlias"
+			},
 
 			Expression::StaticMemberExpression(One) => {
 				One.property.name == "registerCommand"
+					|| One.property.name == "registerCommandAlias"
+			},
+
+			_ => false,
+		}
+	}
+
+	/// Whether a callee is `registerCommandAlias`.
+	fn Is_Alias(&self, Callee:&Expression<'a>) -> bool {
+		match Callee {
+			Expression::Identifier(One) => One.name == "registerCommandAlias",
+
+			Expression::StaticMemberExpression(One) => {
+				One.property.name == "registerCommandAlias"
 			},
 
 			_ => false,
@@ -84,6 +105,12 @@ impl<'a> Collector<'a> {
 
 	/// Record one command row at the 1-based line of `Start`.
 	fn Push(&mut self, ID:&str, Start:u32) {
+		self.Push_With(ID, Start, "oxc:registerCommand");
+	}
+
+	/// Record one command row with an explicit derivation at the 1-based line
+	/// of `Start`.
+	fn Push_With(&mut self, ID:&str, Start:u32, Derivation:&str) {
 		let At = (Start as usize).min(self.Text.len());
 
 		let Line = self.Text[..At].bytes().filter(|Each| *Each == b'\n').count()
@@ -91,7 +118,7 @@ impl<'a> Collector<'a> {
 			+ 1;
 
 		self.Out.push(Store::Command::Type {
-			Derivation:String::from("oxc:registerCommand"),
+			Derivation:String::from(Derivation),
 
 			ID:ID.to_string(),
 
@@ -134,19 +161,15 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 						match Text {
 							Some(Text) => {
+								// The const table resolves identifier arguments at
+								// the call site; the const declaration itself is
+								// not a registration (the call site is the
+								// evidence, and the store key collapses both to
+								// the same `ID@Module` row).
 								self.Consts.insert(
 									Ident.name.to_string(),
 									Text.clone(),
 								);
-
-								let Name = Ident.name.as_str();
-
-								if (Name.contains("COMMAND_ID")
-									|| Name.ends_with("_ID"))
-									&& self.Looks(&Text)
-								{
-									self.Push(&Text, It.span.start);
-								}
 							},
 
 							None => {},
@@ -268,6 +291,12 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if self.Is_Register(&It.callee) {
+			let Derivation = match self.Is_Alias(&It.callee) {
+				true => "oxc:registerCommandAlias",
+
+				false => "oxc:registerCommand",
+			};
+
 			match It.arguments.first() {
 				Some(First) => {
 					let ID = match First {
@@ -284,7 +313,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 					match ID {
 						Some(ID) => {
-							self.Push(&ID, It.span.start);
+							self.Push_With(&ID, It.span.start, Derivation);
 						},
 
 						None => {},

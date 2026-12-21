@@ -1,10 +1,10 @@
-//! # Model::Facts: read one fact table from the store or the generated tree
+//! # Model::Fact: read one fact table from the store or the generated tree
 //!
 //! ## Contract
 //!
 //! - `Read<T>(Name, Store, From_Store)`: when `Store` (`Knowledge.redb`)
 //!   exists, reads the rows through `From_Store` (the store reader); when the
-//!   store file is absent, reads `Generated/Facts/<Name>.json` (written by
+//!   store file is absent, reads `Generated/Fact/<Name>.json` (written by
 //!   `Server::Fact` via `FactTable::Tree`, R17) into `Vec<T>`.
 //! - `MUST` return an empty row set when the generated file is missing.
 //!
@@ -24,7 +24,7 @@ pub fn Legacy() -> bool {
 
 /// Read a fact table from the store when the legacy store path is enabled and
 /// the store exists, else from the generated tree
-/// (`Generated/Facts/<Name>.json`).
+/// (`Generated/Fact/<Name>.json`).
 ///
 /// # Errors
 ///
@@ -44,7 +44,7 @@ where
 	}
 
 	let Path =
-		std::path::Path::new("Generated/Facts").join(format!("{Name}.json"));
+		std::path::Path::new("Generated/Fact").join(format!("{Name}.json"));
 
 	match std::fs::read_to_string(&Path) {
 		Ok(Text) => {

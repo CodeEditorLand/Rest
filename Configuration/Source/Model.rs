@@ -26,7 +26,7 @@
 //! the domain knowledge (which columns, which fields) belongs to Rest and is
 //! declared as a plan.
 
-pub mod Facts;
+pub mod Fact;
 
 pub mod Plan;
 
@@ -82,7 +82,7 @@ pub fn Emit(
 	// R17: the projections are written from the generated tree; the store rows
 	// (requirements, receipt) are written only when the legacy store path is
 	// enabled - nothing is created otherwise.
-	if crate::Model::Facts::Legacy() && Store.is_file() {
+	if crate::Model::Fact::Legacy() && Store.is_file() {
 		Store::Requirement::Write_With(
 			Store,
 			&Requirement,
@@ -121,7 +121,7 @@ pub fn Emit(
 
 	let Run = Receipt::Fn(Revision, &Output);
 
-	if crate::Model::Facts::Legacy() && Store.is_file() {
+	if crate::Model::Fact::Legacy() && Store.is_file() {
 		Store::Receipt::Write_With(
 			Store,
 			&[Run.clone()],

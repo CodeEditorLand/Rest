@@ -10,8 +10,13 @@
 //!   `/node/`, `both` for `/common/`, else `unknown`.
 //! - `MUST` take service rows from the generic `Fact::Match` walk filtered to
 //!   `ID == "Services"` (mechanism: `Kinds::Defaults` + filter).
-//! - Refuses a `createDecorator` call whose first argument is not a string
-//!   literal as a service id (mechanism: `Fact::Match` key extraction).
+//! - `MUST` resolve a file-local string constant passed as the first
+//!   `createDecorator` argument (`const ID = 'diagnosticsService'; const
+//!   IDiagnosticsService = createDecorator<IDiagnosticsService>(ID);`) through
+//!   the `Consts` table (mechanism: `Fact::Match::Extract::Key_Of`).
+//! - Refuses a `createDecorator` call whose first argument is neither a string
+//!   literal nor a file-local string constant as a service id (mechanism:
+//!   `Fact::Match` key extraction).
 //! - Refuses a module path outside the three directory conventions as a guessed
 //!   side: it returns `unknown` (mechanism: `match`/else).
 //!
