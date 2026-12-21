@@ -10,8 +10,8 @@
 //!   (mechanism: `File::Is_Test`).
 //! - `MUST` include `vs/platform/instantiation/common/instantiation.ts`.
 //! - `Recursor_Poisoned_Tree`: a scratch tree poisoned with a test path, a
-//!   non-TypeScript file, a syntax-error module and a symlink loop is walked
-//!   to completion: product files are selected, test/non-TS skipped, the walk
+//!   non-TypeScript file, a syntax-error module and a symlink loop is walked to
+//!   completion: product files are selected, test/non-TS skipped, the walk
 //!   order is deterministic, and `Scan::Collect::Fn` counts the broken module
 //!   as `Skipped` with `Scanned == 0` (mechanism: `File::Fn`, `Collect::Fn`).
 //! - Refuses a missing pinned tree as a pass: the known product path is absent

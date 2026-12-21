@@ -5,12 +5,11 @@
 //! - `Fn(Path, Out, Cursor, GitRoot, Json) -> anyhow::Result<()>`: resolves the
 //!   defaults, runs `Fact::Scan::History::Run` over the pinned Editor's history
 //!   for the repo-relative `Path`, and prints one line per replayed receipt
-//!   plus a summary, or with `Json` the receipts, timeline and changes as
-//!   JSON.
+//!   plus a summary, or with `Json` the receipts, timeline and changes as JSON.
 //! - `MUST` default `GitRoot` to `Layout::Default::Fn().Dependency` (the pinned
 //!   Editor tree), `Out` to `Target/History/<slug>.jsonl` and `Cursor` to
-//!   `<Out>.cursor`, where `<slug>` is `Path` with `/` -> `_` and its
-//!   extension stripped (mechanism: explicit resolution before the call).
+//!   `<Out>.cursor`, where `<slug>` is `Path` with `/` -> `_` and its extension
+//!   stripped (mechanism: explicit resolution before the call).
 //! - `MUST` read every receipt already in `Out` when building the timeline and
 //!   change points, so a resumed run reports the full history while the
 //!   replayed count stays this run's (mechanism: JSONL read after `Run`).
@@ -43,14 +42,15 @@ fn Slug(Path:&str) -> String {
 }
 
 /// The first `Count` bytes of a hex string, or the whole string when shorter.
-fn Short(Text:&str, Count:usize) -> &str {
-	Text.get(..Count).unwrap_or(Text)
-}
+fn Short(Text:&str, Count:usize) -> &str { Text.get(..Count).unwrap_or(Text) }
 
 /// Read every JSONL receipt already written to `Out`.
-fn Read(Out:&FsPath) -> anyhow::Result<Vec<crate::Fact::Scan::History::Receipt>> {
-	let Text = std::fs::read_to_string(Out)
-		.map_err(|Each| anyhow::anyhow!("receipt read {}: {Each}", Out.display()))?;
+fn Read(
+	Out:&FsPath,
+) -> anyhow::Result<Vec<crate::Fact::Scan::History::Receipt>> {
+	let Text = std::fs::read_to_string(Out).map_err(|Each| {
+		anyhow::anyhow!("receipt read {}: {Each}", Out.display())
+	})?;
 
 	let mut Rows = Vec::new();
 
@@ -126,9 +126,9 @@ pub fn Fn(
 
 	if Json {
 		let Value = serde_json::json!({
+			"Changes": &Changes,
 			"Receipts": &All,
 			"Timeline": &Timeline,
-			"Changes": &Changes,
 		});
 
 		println!(

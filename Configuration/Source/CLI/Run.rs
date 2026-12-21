@@ -147,7 +147,13 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 		Some(Enum::Fact) => Fact::Fn(),
 
 		Some(Enum::History { Path, Out, Cursor, GitRoot, Json }) => {
-			History::Fn(&Path, Out.as_deref(), Cursor.as_deref(), GitRoot.as_deref(), Json)
+			History::Fn(
+				&Path,
+				Out.as_deref(),
+				Cursor.as_deref(),
+				GitRoot.as_deref(),
+				Json,
+			)
 		},
 
 		Some(Enum::Server) => Server::Fn().await,

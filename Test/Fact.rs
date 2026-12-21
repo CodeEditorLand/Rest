@@ -148,12 +148,9 @@ fn const_resolved_command_line_is_call_site_and_alias_read() {
 
 	let Allocator = oxc_allocator::Allocator::default();
 
-	let Parsed = oxc_parser::Parser::new(
-		&Allocator,
-		&Text,
-		oxc_span::SourceType::ts(),
-	)
-	.parse();
+	let Parsed =
+		oxc_parser::Parser::new(&Allocator, &Text, oxc_span::SourceType::ts())
+			.parse();
 
 	let Rows = Rest::Fact::Commands::From(&Text, &Parsed.program);
 
@@ -205,26 +202,24 @@ fn const_resolved_command_line_is_call_site_and_alias_read() {
 /// The cross-file constant table resolves an imported channel-name constant.
 #[test]
 fn consts_scan_resolves_imported_channel_name() {
-	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
-		"../../Dependency/Microsoft/Dependency/Editor/src",
-	);
+	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+		.join("../../Dependency/Microsoft/Dependency/Editor/src");
 
-	let Decl = Root.join("vs/platform/files/common/diskFileSystemProviderClient.ts");
+	let Decl =
+		Root.join("vs/platform/files/common/diskFileSystemProviderClient.ts");
 
 	let Use = Root.join("vs/code/electron-main/app.ts");
 
 	let Decl_Text =
 		std::fs::read_to_string(&Decl).expect("the declaration module reads");
 
-	let Use_Text =
-		std::fs::read_to_string(&Use).expect("the use module reads");
+	let Use_Text = std::fs::read_to_string(&Use).expect("the use module reads");
 
-	let Table = Rest::Fact::Consts::Scan(&[(&Decl, &Decl_Text), (&Use, &Use_Text)]);
+	let Table =
+		Rest::Fact::Consts::Scan(&[(&Decl, &Decl_Text), (&Use, &Use_Text)]);
 
 	assert_eq!(
-		Table
-			.get("LOCAL_FILE_SYSTEM_CHANNEL_NAME")
-			.map(|Each| Each.as_str()),
+		Table.get("LOCAL_FILE_SYSTEM_CHANNEL_NAME").map(|Each| Each.as_str()),
 		Some("localFilesystem"),
 		"the imported channel-name constant resolves"
 	);
@@ -283,24 +278,19 @@ fn cosmetic_poison_leaves_commands_unchanged() {
 /// the helper's call sites: the 4 `ChatContributionPoint` extension points.
 #[test]
 fn helper_parameter_extension_points_resolve_from_call_sites() {
-	let Relative =
-		"vs/workbench/contrib/chat/common/promptSyntax/chatPromptFilesContribution.ts";
+	let Relative = "vs/workbench/contrib/chat/common/promptSyntax/chatPromptFilesContribution.ts";
 
-	let At = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
-		"../../Dependency/Microsoft/Dependency/Editor/src",
-	)
-	.join(Relative);
+	let At = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+		.join("../../Dependency/Microsoft/Dependency/Editor/src")
+		.join(Relative);
 
 	let Text = std::fs::read_to_string(&At).expect("pinned module reads");
 
 	let Allocator = oxc_allocator::Allocator::default();
 
-	let Parsed = oxc_parser::Parser::new(
-		&Allocator,
-		&Text,
-		oxc_span::SourceType::ts(),
-	)
-	.parse();
+	let Parsed =
+		oxc_parser::Parser::new(&Allocator, &Text, oxc_span::SourceType::ts())
+			.parse();
 
 	assert!(
 		Parsed.diagnostics.is_empty(),
@@ -312,23 +302,16 @@ fn helper_parameter_extension_points_resolve_from_call_sites() {
 
 	let Kinds = Rest::Fact::Kinds::Defaults();
 
-	let Keys:Vec<String> = Rest::Fact::Match::From_With(
-		&Text,
-		&Parsed.program,
-		&Kinds,
-		&Table,
-	)
-	.into_iter()
-	.filter(|Each| Each.ID == "ExtensionPoints")
-	.map(|Each| Each.Key)
-	.collect();
+	let Keys:Vec<String> =
+		Rest::Fact::Match::From_With(&Text, &Parsed.program, &Kinds, &Table)
+			.into_iter()
+			.filter(|Each| Each.ID == "ExtensionPoints")
+			.map(|Each| Each.Key)
+			.collect();
 
-	for Wanted in [
-		"chatPromptFiles",
-		"chatInstructions",
-		"chatAgents",
-		"chatSkills",
-	] {
+	for Wanted in
+		["chatPromptFiles", "chatInstructions", "chatAgents", "chatSkills"]
+	{
 		assert!(
 			Keys.iter().any(|Each| Each == Wanted),
 			"expected {Wanted} in {Keys:?}"
@@ -343,11 +326,8 @@ fn helper_parameter_extension_points_resolve_from_call_sites() {
 		&Table,
 	);
 
-	let Ids:Vec<&str> = Partial
-		.ExtensionPoints
-		.iter()
-		.map(|Each| Each.ID.as_str())
-		.collect();
+	let Ids:Vec<&str> =
+		Partial.ExtensionPoints.iter().map(|Each| Each.ID.as_str()).collect();
 
 	assert_eq!(
 		Partial.ExtensionPoints.len(),
@@ -355,16 +335,10 @@ fn helper_parameter_extension_points_resolve_from_call_sites() {
 		"the helper's four call sites yield four extension points: {Ids:?}"
 	);
 
-	for Wanted in [
-		"chatPromptFiles",
-		"chatInstructions",
-		"chatAgents",
-		"chatSkills",
-	] {
-		assert!(
-			Ids.contains(&Wanted),
-			"expected {Wanted} in {Ids:?}"
-		);
+	for Wanted in
+		["chatPromptFiles", "chatInstructions", "chatAgents", "chatSkills"]
+	{
+		assert!(Ids.contains(&Wanted), "expected {Wanted} in {Ids:?}");
 	}
 }
 
@@ -372,9 +346,8 @@ fn helper_parameter_extension_points_resolve_from_call_sites() {
 /// two same-command appends in one module keep distinct keys (line included).
 #[test]
 fn menu_array_items_extract_and_same_command_rows_keep_distinct_keys() {
-	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
-		"../../Dependency/Microsoft/Dependency/Editor/src",
-	);
+	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+		.join("../../Dependency/Microsoft/Dependency/Editor/src");
 
 	let Array_Relative =
 		"vs/workbench/browser/parts/auxiliarybar/auxiliaryBarActions.ts";
@@ -403,13 +376,14 @@ fn menu_array_items_extract_and_same_command_rows_keep_distinct_keys() {
 		Table
 	};
 
-	let Array_Rows =
-		Rest::Fact::Menus::From(&Array_Text, &Array_Parsed.program, &Array_Consts);
+	let Array_Rows = Rest::Fact::Menus::From(
+		&Array_Text,
+		&Array_Parsed.program,
+		&Array_Consts,
+	);
 
-	let At_Call:Vec<&Store::Menu::Type> = Array_Rows
-		.iter()
-		.filter(|Each| Each.Line == Some(132))
-		.collect();
+	let At_Call:Vec<&Store::Menu::Type> =
+		Array_Rows.iter().filter(|Each| Each.Line == Some(132)).collect();
 
 	assert!(
 		At_Call.len() >= 3,
@@ -448,8 +422,7 @@ fn menu_array_items_extract_and_same_command_rows_keep_distinct_keys() {
 	let Collapse_Consts = {
 		let mut Table = bbtree::unsync::BBTreeMap::new();
 
-		for (Key, Value) in Rest::Fact::Enums::From(&Collapse_Parsed.program)
-		{
+		for (Key, Value) in Rest::Fact::Enums::From(&Collapse_Parsed.program) {
 			Table.insert(Key, Value);
 		}
 
@@ -499,9 +472,8 @@ fn menu_array_items_extract_and_same_command_rows_keep_distinct_keys() {
 /// preserved.
 #[test]
 fn menu_rows_all_extract_distinct_keys_and_preserve_old_rows() {
-	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
-		"../../Dependency/Microsoft/Dependency/Editor/src",
-	);
+	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+		.join("../../Dependency/Microsoft/Dependency/Editor/src");
 
 	let Mut_Paths = Rest::Fact::Scan::File::Fn(&Root);
 
@@ -531,9 +503,7 @@ fn menu_rows_all_extract_distinct_keys_and_preserve_old_rows() {
 			continue;
 		}
 
-		for mut One in
-			Rest::Fact::Menus::From(&Text, &Parsed.program, &Table)
-		{
+		for mut One in Rest::Fact::Menus::From(&Text, &Parsed.program, &Table) {
 			One.Module = Relative.clone();
 
 			Rows.push(One);
@@ -552,18 +522,24 @@ fn menu_rows_all_extract_distinct_keys_and_preserve_old_rows() {
 	let Old:Vec<serde_json::Value> =
 		serde_json::from_str(&Old_Text).expect("old menus json parses");
 
-	let New_Tuples:std::collections::HashSet<(String, String, String, String, Option<u32>)> =
-		Rows.iter()
-			.map(|Each| {
-				(
-					Each.Command.clone(),
-					Each.Group.clone(),
-					Each.When.clone(),
-					Each.Module.clone(),
-					Each.Line,
-				)
-			})
-			.collect();
+	let New_Tuples:std::collections::HashSet<(
+		String,
+		String,
+		String,
+		String,
+		Option<u32>,
+	)> = Rows
+		.iter()
+		.map(|Each| {
+			(
+				Each.Command.clone(),
+				Each.Group.clone(),
+				Each.When.clone(),
+				Each.Module.clone(),
+				Each.Line,
+			)
+		})
+		.collect();
 
 	let mut Missing = 0usize;
 
@@ -578,6 +554,7 @@ fn menu_rows_all_extract_distinct_keys_and_preserve_old_rows() {
 
 		if !New_Tuples.contains(&Tuple) {
 			Missing += 1;
+
 			if Missing <= 5 {
 				eprintln!("MISSING {Tuple:?}");
 			}
@@ -593,7 +570,9 @@ fn menu_rows_all_extract_distinct_keys_and_preserve_old_rows() {
 	);
 
 	assert_eq!(Rows.len(), 608);
+
 	assert_eq!(Keys.len(), 608);
+
 	assert_eq!(Missing, 0);
 }
 
@@ -602,24 +581,20 @@ fn menu_rows_all_extract_distinct_keys_and_preserve_old_rows() {
 /// the enclosing class (Prime-assist events oracle, the 30 facts-only rows).
 #[test]
 fn events_nested_type_literal_is_not_attributed_to_enclosing_service() {
-	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
-		"../../Dependency/Microsoft/Dependency/Editor/src",
-	);
+	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+		.join("../../Dependency/Microsoft/Dependency/Editor/src");
 
 	let Path = Root
 		.join("vs/platform/extensionManagement/common/extensionTipsService.ts");
 
-	let Text = std::fs::read_to_string(&Path)
-		.expect("extensionTipsService.ts reads");
+	let Text =
+		std::fs::read_to_string(&Path).expect("extensionTipsService.ts reads");
 
 	let Allocator = oxc_allocator::Allocator::default();
 
-	let Parsed = oxc_parser::Parser::new(
-		&Allocator,
-		&Text,
-		oxc_span::SourceType::ts(),
-	)
-	.parse();
+	let Parsed =
+		oxc_parser::Parser::new(&Allocator, &Text, oxc_span::SourceType::ts())
+			.parse();
 
 	assert!(Parsed.diagnostics.is_empty(), "the pinned module parses");
 

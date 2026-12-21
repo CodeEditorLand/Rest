@@ -16,8 +16,8 @@
 //!   one argument resolved as a string literal, an identifier through `Consts`
 //!   or a static member `Object.Property` through `Consts`.
 //! - `Key_Ident(&CallExpression, <Arg>) -> Option<String>`: the identifier
-//!   written at the key position (for a `index.property` argument, the
-//!   property value), so the matcher can recognise a helper parameter.
+//!   written at the key position (for a `index.property` argument, the property
+//!   value), so the matcher can recognise a helper parameter.
 //! - Refuses a missing argument or unresolvable key with `None` (mechanism:
 //!   `Option`/`match`), and skips a property without a static identifier key
 //!   (mechanism: `continue`).
@@ -144,10 +144,7 @@ pub fn Arg_Value(
 			let Object = Text[Start..End].trim();
 
 			Consts
-				.get(&format!(
-					"{Object}.{}",
-					Member.property.name.as_str()
-				))
+				.get(&format!("{Object}.{}", Member.property.name.as_str()))
 				.cloned()
 		},
 
@@ -157,11 +154,7 @@ pub fn Arg_Value(
 
 /// The identifier written at the key position for one `Arg` spelling, so the
 /// matcher can recognise a parameter of an enclosing helper function.
-pub fn Key_Ident(
-	Call:&CallExpression<'_>,
-
-	Arg:&str,
-) -> Option<String> {
+pub fn Key_Ident(Call:&CallExpression<'_>, Arg:&str) -> Option<String> {
 	let (Index, Prop) = match Arg.split_once('.') {
 		Some((Index, Prop)) => {
 			(Index.parse::<usize>().unwrap_or(0), Some(Prop))
@@ -171,12 +164,14 @@ pub fn Key_Ident(
 	};
 
 	match Prop {
-		None => match Call.arguments.get(Index) {
-			Some(Argument::Identifier(Ident)) => {
-				Some(Ident.name.to_string())
-			},
+		None => {
+			match Call.arguments.get(Index) {
+				Some(Argument::Identifier(Ident)) => {
+					Some(Ident.name.to_string())
+				},
 
-			_ => None,
+				_ => None,
+			}
 		},
 
 		Some(Wanted) => {
@@ -236,8 +231,10 @@ pub fn Key_Of(
 	};
 
 	match Prop {
-		None => Arg_Value(Text, Call, Index, Consts)
-			.map(|Key| (Key, Call.span.start)),
+		None => {
+			Arg_Value(Text, Call, Index, Consts)
+				.map(|Key| (Key, Call.span.start))
+		},
 
 		Some(Wanted) => {
 			let Some(Argument::ObjectExpression(Object)) =

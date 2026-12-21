@@ -25,8 +25,8 @@
 //! - Array arguments that are not array literals (a variable, a call such as
 //!   `.map(...)`) yield no rows; submenu-only elements have no `command` and
 //!   are skipped.
-//! - Only static identifier object keys are read; computed keys and spreads
-//!   are skipped.
+//! - Only static identifier object keys are read; computed keys and spreads are
+//!   skipped.
 //! - Parse failures are the caller's (`Fact::Scan`) responsibility.
 //!
 //! Because: the menu item array form passes an array at argument 0 rather than
@@ -123,9 +123,10 @@ fn Source_Text(Text:&str, Expr:&Expression<'_>) -> String {
 fn Text_Value(Text:&str, Expr:&Expression<'_>) -> String {
 	match Expr {
 		Expression::StringLiteral(Lit) => {
-			Lit.value.as_str().map(str::to_string).unwrap_or_else(|| {
-				Source_Text(Text, Expr)
-			})
+			Lit.value
+				.as_str()
+				.map(str::to_string)
+				.unwrap_or_else(|| Source_Text(Text, Expr))
 		},
 
 		_ => Source_Text(Text, Expr),
@@ -143,15 +144,18 @@ fn Command_Value(
 ) -> String {
 	match Expr {
 		Expression::StringLiteral(Lit) => {
-			Lit.value.as_str().map(str::to_string).unwrap_or_else(|| {
-				Source_Text(Text, Expr)
-			})
+			Lit.value
+				.as_str()
+				.map(str::to_string)
+				.unwrap_or_else(|| Source_Text(Text, Expr))
 		},
 
-		Expression::Identifier(Ident) => Consts
-			.get(Ident.name.as_str())
-			.cloned()
-			.unwrap_or_else(|| Source_Text(Text, Expr)),
+		Expression::Identifier(Ident) => {
+			Consts
+				.get(Ident.name.as_str())
+				.cloned()
+				.unwrap_or_else(|| Source_Text(Text, Expr))
+		},
 
 		Expression::StaticMemberExpression(Member) => {
 			let Span = Member.object.span();
@@ -163,10 +167,7 @@ fn Command_Value(
 			let Object = Text[Start..End].trim();
 
 			Consts
-				.get(&format!(
-					"{Object}.{}",
-					Member.property.name.as_str()
-				))
+				.get(&format!("{Object}.{}", Member.property.name.as_str()))
 				.cloned()
 				.unwrap_or_else(|| Source_Text(Text, Expr))
 		},
@@ -260,10 +261,12 @@ impl<'a, 'c> Collector<'a, 'c> {
 		let Array = match Call.arguments.get(1) {
 			Some(Argument::ArrayExpression(One)) => Some(One),
 
-			_ => match Call.arguments.get(0) {
-				Some(Argument::ArrayExpression(One)) => Some(One),
+			_ => {
+				match Call.arguments.get(0) {
+					Some(Argument::ArrayExpression(One)) => Some(One),
 
-				_ => None,
+					_ => None,
+				}
 			},
 		};
 
@@ -290,8 +293,7 @@ impl<'a, 'c> Collector<'a, 'c> {
 				continue;
 			};
 
-			let Some(Fields) = Fields_Of(self.Text, Item, self.Consts)
-			else {
+			let Some(Fields) = Fields_Of(self.Text, Item, self.Consts) else {
 				continue;
 			};
 

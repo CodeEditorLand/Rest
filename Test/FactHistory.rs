@@ -67,12 +67,18 @@ fn history_replays_app_ts() {
 	let Newest = &Revisions[0];
 
 	let A = Rest::Fact::Scan::History::Replay(
-		&Root, Path, &Newest.Rev, &Newest.Date,
+		&Root,
+		Path,
+		&Newest.Rev,
+		&Newest.Date,
 	)
 	.expect("the newest revision replays");
 
 	let B = Rest::Fact::Scan::History::Replay(
-		&Root, Path, &Newest.Rev, &Newest.Date,
+		&Root,
+		Path,
+		&Newest.Rev,
+		&Newest.Date,
 	)
 	.expect("the newest revision replays again");
 
@@ -87,16 +93,16 @@ fn history_replays_app_ts() {
 	let Oldest = Revisions.last().expect("at least one revision");
 
 	let C = Rest::Fact::Scan::History::Replay(
-		&Root, Path, &Oldest.Rev, &Oldest.Date,
+		&Root,
+		Path,
+		&Oldest.Rev,
+		&Oldest.Date,
 	)
 	.expect("the oldest revision replays");
 
 	let Timeline = Rest::Fact::Scan::History::Timeline(&[A.clone(), C.clone()]);
 
-	assert!(
-		!Timeline.is_empty(),
-		"the timeline has rows for the replayed ids"
-	);
+	assert!(!Timeline.is_empty(), "the timeline has rows for the replayed ids");
 
 	let Changes = Rest::Fact::Scan::History::Changes(&[A.clone(), C.clone()]);
 
@@ -118,7 +124,8 @@ fn cli_history_resumes_and_emits_json() {
 
 	let Binary = env!("CARGO_BIN_EXE_Rest");
 
-	let Scratch = tempfile::tempdir().expect("the scratch directory is created");
+	let Scratch =
+		tempfile::tempdir().expect("the scratch directory is created");
 
 	let Out = Scratch.path().join("app.jsonl");
 
@@ -175,10 +182,7 @@ fn cli_history_resumes_and_emits_json() {
 		.lines()
 		.count();
 
-	assert_eq!(
-		Second_Lines, First_Lines,
-		"the second run appends 0 new lines"
-	);
+	assert_eq!(Second_Lines, First_Lines, "the second run appends 0 new lines");
 
 	assert!(
 		String::from_utf8_lossy(&Second.stdout).contains("replayed=0"),
@@ -187,38 +191,26 @@ fn cli_history_resumes_and_emits_json() {
 
 	let Json = Run(&["--Json"]);
 
-	let Value: serde_json::Value =
+	let Value:serde_json::Value =
 		serde_json::from_slice(&Json.stdout).expect("the Json output parses");
 
 	assert!(
-		Value
-			.get("Receipts")
-			.expect("the Receipts key is present")
-			.is_array(),
+		Value.get("Receipts").expect("the Receipts key is present").is_array(),
 		"Receipts is an array"
 	);
 
 	assert!(
-		Value
-			.get("Timeline")
-			.expect("the Timeline key is present")
-			.is_array(),
+		Value.get("Timeline").expect("the Timeline key is present").is_array(),
 		"Timeline is an array"
 	);
 
 	assert!(
-		Value
-			.get("Changes")
-			.expect("the Changes key is present")
-			.is_array(),
+		Value.get("Changes").expect("the Changes key is present").is_array(),
 		"Changes is an array"
 	);
 
 	assert!(
-		!Value["Receipts"]
-			.as_array()
-			.expect("Receipts is an array")
-			.is_empty(),
+		!Value["Receipts"].as_array().expect("Receipts is an array").is_empty(),
 		"the Json receipts carry the history"
 	);
 }

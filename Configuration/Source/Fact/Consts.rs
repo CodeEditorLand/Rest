@@ -3,38 +3,33 @@
 //! ## Contract
 //!
 //! - `From(&Program) -> Vec<(String, String)>`: every `const NAME = 'literal'`
-//!   declarator whose name is all-caps (`A-Z`, `0-9`, `_`) or shaped
-//!   (`ipc*`, `*Channel`, `*ChannelName`, `*Id`) and whose initializer is a
-//!   string literal (or a `TSAs` string literal), as `(NAME, value)` pairs in
+//!   declarator whose name is all-caps (`A-Z`, `0-9`, `_`) or shaped (`ipc*`,
+//!   `*Channel`, `*ChannelName`, `*Id`) and whose initializer is a string
+//!   literal (or a `TSAs` string literal), as `(NAME, value)` pairs in
 //!   declaration order.
 //! - `Scan(&[(&Path, &str)]) -> BBTreeMap<String, String>`: builds the
-//!   cross-file constant table over candidate files' already-read text,
-//!   parsing only text that mentions `const ` and a quoted string; a later
-//!   file wins on the same key.
+//!   cross-file constant table over candidate files' already-read text, parsing
+//!   only text that mentions `const ` and a quoted string; a later file wins on
+//!   the same key.
 //! - Refuses a non-string initializer or an unshaped name by skipping it
 //!   (mechanism: `match`/`continue`).
 //! - Refuses an unparseable file in `Scan` by contributing nothing.
 //!
 //! ## Limits
 //!
-//! - Only shaped names are collected: a camelCase string constant shared
-//!   across files that is neither all-caps nor channel-shaped is not in the
-//!   table (a generic name like `ID` would collide across files).
+//! - Only shaped names are collected: a camelCase string constant shared across
+//!   files that is neither all-caps nor channel-shaped is not in the table (a
+//!   generic name like `ID` would collide across files).
 //! - No constant evaluation (template literals, concatenation, imports).
-//! - A file that qualifies is parsed here and again by `Collect::Fn` (the
-//!   same barrier as `Fact::Enums`).
+//! - A file that qualifies is parsed here and again by `Collect::Fn` (the same
+//!   barrier as `Fact::Enums`).
 //!
 //! Because: channel ids and other keys are often declared as an exported
 //! `const FOO_CHANNEL_NAME = 'foo'` in one module and used as a bare
 //! identifier in another; the per-file matcher cannot resolve an imported
 //! constant on its own.
 
-use oxc_ast::ast::{
-	BindingPattern,
-	Expression,
-	Program,
-	VariableDeclarator,
-};
+use oxc_ast::ast::{BindingPattern, Expression, Program, VariableDeclarator};
 use oxc_ast_visit::{Visit, walk};
 
 /// Collects `(NAME, value)` pairs from one parsed program.
@@ -53,9 +48,11 @@ impl<'a> Visit<'a> for Collector {
 		let Name = Ident.name.as_str();
 
 		let Caps = !Name.is_empty()
-			&& Name
-				.chars()
-				.all(|Each| Each.is_ascii_uppercase() || Each.is_ascii_digit() || Each == '_');
+			&& Name.chars().all(|Each| {
+				Each.is_ascii_uppercase()
+					|| Each.is_ascii_digit()
+					|| Each == '_'
+			});
 
 		let Shaped = Caps
 			|| Name.starts_with("ipc")
@@ -111,7 +108,8 @@ pub fn Scan(
 		bbtree::unsync::BBTreeMap::new();
 
 	for &(Path, Text) in Sources {
-		if !Text.contains("const ") || (!Text.contains("'") && !Text.contains("\""))
+		if !Text.contains("const ")
+			|| (!Text.contains("'") && !Text.contains("\""))
 		{
 			continue;
 		}

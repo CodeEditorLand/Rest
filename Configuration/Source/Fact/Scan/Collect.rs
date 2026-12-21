@@ -22,8 +22,8 @@
 //!   `Module` (and a line) only; their row shapes have no digest or side.
 //! - Keybindings and extension points are interpreted from generic matcher
 //!   hits; menus are read by `Fact::Menus::From` because the `appendMenuItems`
-//!   array form carries no `1.command` (the `Menus` `FactKind` row still
-//!   counts in `Matched`); a `FactKind` row other than `Keybindings`,
+//!   array form carries no `1.command` (the `Menus` `FactKind` row still counts
+//!   in `Matched`); a `FactKind` row other than `Keybindings`,
 //!   `ExtensionPoints`, `Menus`, `ChannelUse`, `RemoteServiceMain` or
 //!   `RemoteServiceShared` contributes only to `Matched`.
 //! - Does not filter test fixtures; the caller's file list decides selection.

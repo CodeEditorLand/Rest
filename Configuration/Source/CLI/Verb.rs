@@ -164,7 +164,8 @@ pub enum Enum {
 	/// Replay one file's revisions over the pinned Editor's git history
 	#[command(name = "History")]
 	History {
-		/// Repo-relative path to replay (for example src/vs/code/electron-main/app.ts)
+		/// Repo-relative path to replay (for example
+		/// src/vs/code/electron-main/app.ts)
 		#[arg(value_name = "Path")]
 		Path:String,
 

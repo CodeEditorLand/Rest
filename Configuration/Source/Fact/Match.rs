@@ -20,8 +20,8 @@
 //!   yields `None` and `Extract::Key_Ident` names a parameter of the enclosing
 //!   top-level function, one hit is emitted per call site with `Key` resolved
 //!   from the call's argument at the parameter's index and `Line`/`Call_Line`
-//!   set to the call site line (mechanism: `Helpers_Of` pre-pass, `Site`
-//!   table and `Collector::visit_function`).
+//!   set to the call site line (mechanism: `Helpers_Of` pre-pass, `Site` table
+//!   and `Collector::visit_function`).
 //!
 //! ## Limits
 //!
@@ -122,11 +122,17 @@ pub fn From_With<'a>(
 
 	let mut Collector = Collector {
 		Consts,
+
 		Current:None,
+
 		Depth:0,
+
 		Helpers,
+
 		Kinds,
+
 		Out:Vec::new(),
+
 		Text,
 	};
 
@@ -233,12 +239,8 @@ fn Helpers_Of<'a>(
 
 	let mut Sites:Vec<(String, Site)> = Vec::new();
 
-	let mut Collector = Site_Collector {
-		Consts,
-		Params:&Params,
-		Sites:&mut Sites,
-		Text,
-	};
+	let mut Collector =
+		Site_Collector { Consts, Params:&Params, Sites:&mut Sites, Text };
 
 	Collector.visit_program(Program);
 
@@ -323,11 +325,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 		if Was_Top {
 			if let Some(ID) = &It.id {
-				if let Some(Params) =
-					self.Helpers.Params.get(ID.name.as_str())
+				if let Some(Params) = self.Helpers.Params.get(ID.name.as_str())
 				{
-					self.Current =
-						Some((ID.name.to_string(), Params.clone()));
+					self.Current = Some((ID.name.to_string(), Params.clone()));
 				}
 			}
 		}
@@ -397,54 +397,39 @@ impl<'a> Visit<'a> for Collector<'a> {
 							None => {
 								let Current = self.Current.clone();
 
-								if let Some((Enclosing, Params)) =
-									Current
-								{
+								if let Some((Enclosing, Params)) = Current {
 									if let Some(Param) =
 										Extract::Key_Ident(It, &Arg)
 									{
 										if let Some(Position) = Params
 											.iter()
-											.position(|Each| {
-												*Each == Param
-											})
+											.position(|Each| *Each == Param)
 										{
 											let Target = Target::Target_Of(
-												self.Text,
-												It,
+												self.Text, It,
 											);
 
 											let Service =
-												Target::First_Service(
-													&Target,
-												);
+												Target::First_Service(&Target);
 
 											let Interface =
 												Target::Interface_Of(
-													self.Text,
-													It,
+													self.Text, It,
 												);
 
-											let Props =
-												Extract::Props_Of(
-													self.Text,
-													It,
-													Index,
-												);
+											let Props = Extract::Props_Of(
+												self.Text, It, Index,
+											);
 
 											for (Callee, Site) in
 												&self.Helpers.Sites
 											{
-												if *Callee
-													!= Enclosing
-												{
+												if *Callee != Enclosing {
 													continue;
 												}
 
 												let Some(Some(Key)) =
-													Site.Args.get(
-														Position,
-													)
+													Site.Args.get(Position)
 												else {
 													continue;
 												};
@@ -456,17 +441,13 @@ impl<'a> Visit<'a> for Collector<'a> {
 												self.Out.push(Hit {
 													Call_Line:Site.Line,
 													ID:ID.clone(),
-													Interface:Interface
-														.clone(),
+													Interface:Interface.clone(),
 													Key:Key.clone(),
 													Line:Site.Line,
-													Props:Props
-														.clone(),
-													Service:Service
-														.clone(),
+													Props:Props.clone(),
+													Service:Service.clone(),
 													Symbol:String::new(),
-													Target:Target
-														.clone(),
+													Target:Target.clone(),
 												});
 											}
 										}

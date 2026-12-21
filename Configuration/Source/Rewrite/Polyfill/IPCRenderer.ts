@@ -567,10 +567,11 @@ function ServeSharedProcessPort(Port: MessagePort): void {
 				window as unknown as {
 					__LAND_SHARED_PROCESS__?: {
 						Frames: number;
+
 						Calls: string[];
 					};
 				}
-			).__LAND_SHARED_PROCESS__ ??= { Frames: 0, Calls: [] });
+			).__LAND_SHARED_PROCESS__ ??= { Calls: [], Frames: 0 });
 
 			Probe.Frames += 1;
 

@@ -31,7 +31,11 @@
 
 use bbtree::unsync::BBTreeMap;
 use oxc_ast::ast::{
-	Argument, BindingPattern, CallExpression, Expression, VariableDeclarator,
+	Argument,
+	BindingPattern,
+	CallExpression,
+	Expression,
+	VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::GetSpan;
@@ -144,9 +148,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 						match Text {
 							Some(Text) => {
-								// The const table resolves identifier arguments at
-								// the call site; the const declaration itself is
-								// not a registration.
+								// The const table resolves identifier arguments
+								// at the call site; the const declaration
+								// itself is not a registration.
 								self.Consts.insert(
 									Ident.name.to_string(),
 									Text.clone(),

@@ -8,18 +8,17 @@
 //!   <Rev>:<Path>` → blob text and its SHA-256.
 //! - `Replay(GitRoot, Path, Rev, Date) -> Result<Receipt, String>`: replays one
 //!   revision through the same `Scan::Collect::Fn` the current-tree pass uses
-//!   (default kinds, empty enum table) and returns the receipt
-//!   `{ Rev, Date, Blob, Digest, Scanned, Skipped, Services, Channels,
-//!   Commands, Schemas, Ids }`; `Digest` is the SHA-256 of the sorted
-//!   `kind|id` list.
+//!   (default kinds, empty enum table) and returns the receipt `{ Rev, Date,
+//!   Blob, Digest, Scanned, Skipped, Services, Channels, Commands, Schemas, Ids
+//!   }`; `Digest` is the SHA-256 of the sorted `kind|id` list.
 //! - `Run(GitRoot, Path, Out, Cursor) -> Result<Vec<Receipt>, String>`: replays
 //!   every revision (resuming after the cursor's last `Rev`), memoises by blob
 //!   SHA-256 so an unchanged blob is not re-collected, appends one JSON line
 //!   per revision to `Out` and writes the cursor after each revision.
 //! - `Timeline(Receipts) -> Vec<Timeline_Row>`: per `kind|id` first/last seen
 //!   revision and date, oldest-first.
-//! - `Changes(Receipts) -> Vec<Change>`: per revision the ids added and
-//!   removed relative to the previous revision (oldest-first).
+//! - `Changes(Receipts) -> Vec<Change>`: per revision the ids added and removed
+//!   relative to the previous revision (oldest-first).
 //! - Refuses a git failure with the command's stderr.
 //!
 //! ## Limits
@@ -33,9 +32,7 @@
 //! same collector over every revision so additions and removals are measured
 //! instead of assumed.
 
-use std::io::Write as _;
-use std::path::Path;
-use std::process::Command;
+use std::{io::Write as _, path::Path, process::Command};
 
 use bbtree::unsync::BBTreeMap;
 
@@ -125,11 +122,7 @@ pub struct Change {
 }
 
 /// Revisions of `Path` in `GitRoot`, newest first.
-pub fn Revisions(
-	GitRoot:&Path,
-
-	Path:&str,
-) -> Result<Vec<Revision>, String> {
+pub fn Revisions(GitRoot:&Path, Path:&str) -> Result<Vec<Revision>, String> {
 	let Out = Command::new("git")
 		.args(["log", "--format=%H|%aI", "--", Path])
 		.current_dir(GitRoot)
@@ -149,11 +142,7 @@ pub fn Revisions(
 		.filter_map(|Line| {
 			let (Rev, Date) = Line.split_once('|')?;
 
-			Some(Revision {
-				Rev:Rev.to_string(),
-
-				Date:Date.to_string(),
-			})
+			Some(Revision { Rev:Rev.to_string(), Date:Date.to_string() })
 		})
 		.collect())
 }
@@ -292,10 +281,7 @@ pub fn Run(
 		.ok()
 		.and_then(|Text| serde_json::from_str::<serde_json::Value>(&Text).ok())
 		.and_then(|Value| {
-			Value
-				.get("Rev")
-				.and_then(|Each| Each.as_str())
-				.map(str::to_string)
+			Value.get("Rev").and_then(|Each| Each.as_str()).map(str::to_string)
 		});
 
 	let mut Memo:BBTreeMap<String, Receipt> = BBTreeMap::new();
@@ -335,8 +321,7 @@ pub fn Run(
 			},
 
 			None => {
-				let R =
-					Replay_Text(Path, &Each.Rev, &Each.Date, &Text, &Blob);
+				let R = Replay_Text(Path, &Each.Rev, &Each.Date, &Text, &Blob);
 
 				Memo.insert(Blob.clone(), R.clone());
 
@@ -360,9 +345,9 @@ pub fn Run(
 		std::fs::write(
 			Cursor,
 			serde_json::json!({
-				"Rev":Each.Rev,
-				"Date":Each.Date,
 				"Blob":Blob,
+				"Date":Each.Date,
+				"Rev":Each.Rev,
 			})
 			.to_string(),
 		)
@@ -392,18 +377,20 @@ pub fn Timeline(Receipts:&[Receipt]) -> Vec<Timeline_Row> {
 
 					Row.Last_Date = Each.Date.clone();
 				})
-				.or_insert_with(|| Timeline_Row {
-					Kind,
+				.or_insert_with(|| {
+					Timeline_Row {
+						Kind,
 
-					ID:Id.clone(),
+						ID:Id.clone(),
 
-					First_Rev:Each.Rev.clone(),
+						First_Rev:Each.Rev.clone(),
 
-					First_Date:Each.Date.clone(),
+						First_Date:Each.Date.clone(),
 
-					Last_Rev:Each.Rev.clone(),
+						Last_Rev:Each.Rev.clone(),
 
-					Last_Date:Each.Date.clone(),
+						Last_Date:Each.Date.clone(),
+					}
 				});
 		}
 	}
