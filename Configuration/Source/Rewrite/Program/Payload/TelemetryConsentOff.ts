@@ -52,7 +52,7 @@
 		| "settingsSync.keybindingsPerPlatform"
 		| "workbench.experimental.share.enabled";
 
-	function TelemetryConsentOff(): void {
+	((): void => {
 		if (typeof window === "undefined") return;
 
 		const Marker = "__LAND_TELEMETRY_CONSENT_OFF__";
@@ -125,7 +125,7 @@
 
 		Land["__LAND_PREBAKED_CONFIG__"] = Prebake;
 
-		function SeedLocalStorage(): void {
+		((): void => {
 			try {
 				for (const Key of Object.keys(Prebake) as Array<PrebakeKey>) {
 					const Value = JSON.stringify(Prebake[Key]);
@@ -149,9 +149,7 @@
 			} catch {
 				/* ignore */
 			}
-		}
-
-		SeedLocalStorage();
+		})();
 
 		Land["__LAND_TELEMETRY_ENABLED__"] = false;
 
@@ -170,7 +168,5 @@
 				}).catch(() => {});
 			}
 		} catch {}
-	}
-
-	TelemetryConsentOff();
+	})();
 })();

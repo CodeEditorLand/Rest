@@ -402,9 +402,7 @@ function ParseIPCMessage(Buffer: ArrayBuffer): {
 	}
 
 	function Read(): unknown {
-		const Type = View[Position++];
-
-		switch (Type) {
+		switch (View[Position++]) {
 			case 0:
 				return undefined;
 
@@ -520,9 +518,7 @@ function CoerceTauriParameters(
 		return [];
 	}
 
-	const Args = Array.isArray(Body) ? Body : [Body];
-
-	return Args.map(ToTauriValue);
+	return (Array.isArray(Body) ? Body : [Body]).map(ToTauriValue);
 }
 
 /**
@@ -649,13 +645,11 @@ class IPCRendererImpl implements IPCRenderer {
 
 					InvokeMountainRaw(TauriCommand, TauriParameters)
 						.then((Result) => {
-							const Response = BuildIPCMessage(
+							this.emitMessage(BuildIPCMessage(
 								[201, RequestID],
 
 								ShapeBinaryResult(MethodName, Result),
-							);
-
-							this.emitMessage(Response);
+							));
 						})
 						.catch((RawCause) => {
 							// Filesystem channel errors must carry the VS Code
@@ -669,11 +663,6 @@ class IPCRendererImpl implements IPCRenderer {
 
 									: RawCause;
 
-							const Message =
-								Cause instanceof Error
-									? Cause.message
-									: String(Cause);
-
 							// `ChannelClient` reads `data.message` / `data.name` /
 							// `data.stack` off a PromiseError response; a bare
 							// string yields `Error("undefined")`.
@@ -681,7 +670,9 @@ class IPCRendererImpl implements IPCRenderer {
 								[202, RequestID],
 
 								{
-									message: Message,
+									message: Cause instanceof Error
+									? Cause.message
+									: String(Cause),
 
 									name:
 										Cause instanceof Error
@@ -715,13 +706,11 @@ class IPCRendererImpl implements IPCRenderer {
 					typeof StubResponse === "string" &&
 					StubResponse.startsWith("__IPC_ERROR__")
 				) {
-					const ErrorMessage = StubResponse.slice(13);
-
 					// PromiseError format: [202, requestId], { message, name }
 					const Response = BuildIPCMessage(
 						[202, RequestID],
 
-						{ message: ErrorMessage, name: "Error" },
+						{ message: StubResponse.slice(13), name: "Error" },
 					);
 
 					setTimeout(() => this.emitMessage(Response), 0);
@@ -739,13 +728,7 @@ class IPCRendererImpl implements IPCRenderer {
 
 			// RequestType.EventListen = 102
 			else if (Type === 102) {
-				const RequestID = Number(HeaderArr[1] ?? 0);
-
-				const ChannelName = String(HeaderArr[2] ?? "");
-
-				const EventName = String(HeaderArr[3] ?? "");
-
-				this.subscribeBinaryEvent(RequestID, ChannelName, EventName);
+				this.subscribeBinaryEvent(Number(HeaderArr[1] ?? 0), String(HeaderArr[2] ?? ""), String(HeaderArr[3] ?? ""));
 			}
 
 			// RequestType.EventDispose = 103
@@ -893,9 +876,7 @@ class IPCRendererImpl implements IPCRenderer {
 			// The ChannelClient waits for Initialize (type 200) response.
 			// Send it asynchronously so the listener is registered first.
 			setTimeout(() => {
-				const InitMessage = BuildIPCMessage([200], undefined);
-
-				this.emitMessage(InitMessage);
+				this.emitMessage(BuildIPCMessage([200], undefined));
 			}, 0);
 
 			return;
@@ -906,12 +887,9 @@ class IPCRendererImpl implements IPCRenderer {
 			const Buffer = args[0];
 
 			if (Buffer instanceof ArrayBuffer || ArrayBuffer.isView(Buffer)) {
-				const AB =
-					Buffer instanceof ArrayBuffer
+				this.handleBinaryIPC(Buffer instanceof ArrayBuffer
 						? Buffer
-						: ((Buffer as Uint8Array).buffer as ArrayBuffer);
-
-				this.handleBinaryIPC(AB);
+						: ((Buffer as Uint8Array).buffer as ArrayBuffer));
 			}
 
 			return;
@@ -1047,7 +1025,7 @@ class IPCRendererImpl implements IPCRenderer {
 	sendTo(channel: string, args: unknown[], callback: ReplyHandler): void {
 		const requestID = ++this.replyCounter;
 
-		const request: SendToRequest = {
+		this.replyHandlers.set(requestID, ({
 			args,
 
 			callback,
@@ -1055,9 +1033,7 @@ class IPCRendererImpl implements IPCRenderer {
 			channel,
 
 			timestamp: Date.now(),
-		};
-
-		this.replyHandlers.set(requestID, request);
+		} satisfies SendToRequest));
 
 		this.invoke(channel, ...args)
 			.then((response) => {

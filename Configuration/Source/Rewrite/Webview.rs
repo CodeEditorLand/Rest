@@ -737,22 +737,27 @@ newFrame.setAttribute('sandbox', Array.from(sandboxRules).join(' '));
 			None => panic!("blob marker missing"),
 		};
 
-		let BodyAt = match First.rfind("</body>") {
-			Some(Each) => Each,
+		assert!(
+			BlobAt
+				< (match First.rfind("</body>") {
+					Some(Each) => Each,
 
-			None => panic!("closing body missing"),
-		};
-
-		assert!(BlobAt < BodyAt);
+					None => panic!("closing body missing"),
+				})
+		);
 
 		assert_eq!(Apply(Pre_Index_Module, &First), Some(Effect::Satisfied));
 	}
 
 	#[test]
 	fn Backslash_Module_Path_Is_Normalised() {
-		let Module = r"Target\Microsoft\VSCode\vs\workbench\contrib\webview\browser\pre\index.html";
-
-		assert!(matches!(Apply(Module, Pre_Index), Some(Effect::Rewritten(_))));
+		assert!(matches!(
+			Apply(
+				r"Target\Microsoft\VSCode\vs\workbench\contrib\webview\browser\pre\index.html",
+				Pre_Index
+			),
+			Some(Effect::Rewritten(_))
+		));
 	}
 
 	#[test]

@@ -76,9 +76,7 @@ mod Test {
 	/// Identity strings are replaced once and a second pass is `None`.
 	#[test]
 	fn Identity_Strings_Are_Replaced_Once() {
-		let Text = "const a = \"Code - OSS\"; const b = \"code-oss\"; const c = \".vscode-oss\";";
-
-		let Out = Apply(Text).expect("changed");
+		let Out = Apply("const a = \"Code - OSS\"; const b = \"code-oss\"; const c = \".vscode-oss\";").expect("changed");
 
 		assert!(Out.contains("FIDDEE"));
 
@@ -129,10 +127,11 @@ mod Test {
 		];
 
 		for (From, To) in Expect {
-			let Found = Replacements.iter().find(|(Each, _)| *Each == From);
-
 			assert_eq!(
-				Found.map(|(_, Each)| *Each),
+				Replacements
+					.iter()
+					.find(|(Each, _)| *Each == From)
+					.map(|(_, Each)| *Each),
 				Some(To.as_str()),
 				"the table maps `{From}` to product.json's value"
 			);

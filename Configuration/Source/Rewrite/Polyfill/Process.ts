@@ -211,16 +211,10 @@ function versionsFromConfiguration(
 
 	const Node = typeof Raw["node"] === "string" ? Raw["node"] : "unknown";
 
-	const Chrome =
-		typeof Raw["chrome"] === "string" ? Raw["chrome"] : "unknown";
-
-	const Electron =
-		typeof Raw["electron"] === "string" ? Raw["electron"] : "unknown";
-
 	return {
-		chrome: Chrome,
+		chrome: typeof Raw["chrome"] === "string" ? Raw["chrome"] : "unknown",
 
-		electron: Electron,
+		electron: typeof Raw["electron"] === "string" ? Raw["electron"] : "unknown",
 
 		node: Node,
 	};
@@ -309,9 +303,7 @@ async function getProcessConfiguration(): Promise<ProcessConfig> {
 /** Detect the Chrome version from `navigator.userAgent`, or `"0.0.0.0"`. */
 function detectChromeVersion(): string {
 
-	const match = navigator.userAgent.match(/Chrome\/(\d+\.\d+\.\d+\.\d+)/);
-
-	return match?.[1] ?? "0.0.0.0";
+	return navigator.userAgent.match(/Chrome\/(\d+\.\d+\.\d+\.\d+)/)?.[1] ?? "0.0.0.0";
 }
 
 /** Build a versions object, detecting `chrome` from the user agent when missing or `"unknown"`. */
@@ -806,9 +798,7 @@ export async function getProcess(): Promise<ProcessPolyfill> {
 			processConfigPromise = getProcessConfiguration();
 		}
 
-		const config = await processConfigPromise;
-
-		processInstance = new ProcessPolyfill(config);
+		processInstance = new ProcessPolyfill(await processConfigPromise);
 	}
 
 	return processInstance;

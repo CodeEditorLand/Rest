@@ -84,7 +84,7 @@ fn Rows(Relative:&str) -> Vec<Constants::Row> {
 fn CopilotManagedSettingsConstantsAreReflected() {
 	let Rows = Rows("platform/policy/common/copilotManagedSettings.ts");
 
-	let Expected = [
+	for (Name, Value) in [
 		(
 			"MANAGED_SETTINGS_MACOS_FILE_PATH",
 			"/Library/Application Support/GitHubCopilot/managed-settings.json",
@@ -94,9 +94,7 @@ fn CopilotManagedSettingsConstantsAreReflected() {
 			"/etc/github-copilot/managed-settings.json",
 		),
 		("MANAGED_SETTINGS_WINDOWS_DIR", "GitHubCopilot"),
-	];
-
-	for (Name, Value) in Expected {
+	] {
 		let One = Rows
 			.iter()
 			.find(|Each| Each.Name == Name)
@@ -118,15 +116,13 @@ fn CopilotManagedSettingsConstantsAreReflected() {
 fn FolderConfigurationConstantsAreReflected() {
 	let Rows = Rows("workbench/services/configuration/common/configuration.ts");
 
-	let Expected = [
+	for (Name, Value) in [
 		("FOLDER_CONFIG_FOLDER_NAME", ".vscode"),
 		("FOLDER_SETTINGS_NAME", "settings"),
 		("FOLDER_SETTINGS_PATH", ".vscode/settings.json"),
 		("TASKS_CONFIGURATION_KEY", "tasks"),
 		("LAUNCH_CONFIGURATION_KEY", "launch"),
-	];
-
-	for (Name, Value) in Expected {
+	] {
 		let One = Rows
 			.iter()
 			.find(|Each| Each.Name == Name)
@@ -199,12 +195,10 @@ fn ExtensionStorageConstantsAreReflected() {
 	let Rows =
 		Rows("platform/extensionManagement/common/extensionManagement.ts");
 
-	let Expected = [
+	for (Name, Value) in [
 		("DISABLED_EXTENSIONS_STORAGE_PATH", "extensionsIdentifiers/disabled"),
 		("ENABLED_EXTENSIONS_STORAGE_PATH", "extensionsIdentifiers/enabled"),
-	];
-
-	for (Name, Value) in Expected {
+	] {
 		let One = Rows
 			.iter()
 			.find(|Each| Each.Name == Name)

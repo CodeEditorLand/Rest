@@ -85,12 +85,13 @@ fn UpstreamShellTableIsReflected() {
 
 	assert_eq!(Mountain.Desktop, "desktop");
 
-	let Node = Rows
-		.iter()
-		.find(|Each| Each.Variant == "Node")
-		.expect("the Node row is reflected");
-
-	assert_eq!(Node.RouteID, "R33");
+	assert_eq!(
+		Rows.iter()
+			.find(|Each| Each.Variant == "Node")
+			.expect("the Node row is reflected")
+			.RouteID,
+		"R33"
+	);
 
 	let Bundled = Rows
 		.iter()

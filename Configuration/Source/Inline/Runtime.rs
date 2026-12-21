@@ -83,9 +83,7 @@ fn Imported(Line:&str) -> Option<(&'static str, String)> {
 
 		let Local = Parts.next()?.trim();
 
-		let Expr = Parts.next()?.trim();
-
-		if !Expr.starts_with("require(") {
+		if !Parts.next()?.trim().starts_with("require(") {
 			return None;
 		}
 

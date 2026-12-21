@@ -21,7 +21,7 @@
  */
 
 (() => {
-	function PartZIndexCSS(): void {
+	((): void => {
 		if (typeof window === "undefined") return;
 
 		const Marker = "__LAND_PART_ZINDEX__";
@@ -209,7 +209,5 @@
 		} else {
 			InstallStylesheet();
 		}
-	}
-
-	PartZIndexCSS();
+	})();
 })();

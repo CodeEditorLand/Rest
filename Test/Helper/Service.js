@@ -1,9 +1,3 @@
-function _decorateParam(paramIndex, decorator) {
-	return function (target, key) {
-		decorator(target, key, paramIndex);
-	};
-}
-
 function _decorate(decorators, target, key, desc) {
 	const Count = arguments.length;
 
@@ -68,12 +62,6 @@ function sealed(target) {
 	return target;
 }
 
-function Inject() {
-	return function (target, key, index) {
-		return target;
-	};
-}
-
 let Service = class Service {
 	constructor(value) {
 		this.value = value;
@@ -84,6 +72,14 @@ let Service = class Service {
 	}
 };
 
-Service = _decorate([sealed, _decorateParam(0, Inject())], Service);
+Service = _decorate([sealed, ((paramIndex, decorator) => {
+	return function (target, key) {
+		decorator(target, key, paramIndex);
+	};
+})(0, (() => {
+	return function (target, key, index) {
+		return target;
+	};
+})())], Service);
 
 export const Instance = new Service(1);

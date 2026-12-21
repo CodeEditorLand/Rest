@@ -102,9 +102,7 @@ pub fn Fn(Store:&str) {
 	Rows.sort_by(|Left, Right| {
 		let A = Left["package"].as_str().unwrap_or("");
 
-		let B = Right["package"].as_str().unwrap_or("");
-
-		A.cmp(B)
+		A.cmp(Right["package"].as_str().unwrap_or(""))
 	});
 
 	match serde_json::to_string_pretty(&Rows) {

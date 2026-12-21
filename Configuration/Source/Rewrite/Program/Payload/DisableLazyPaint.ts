@@ -85,7 +85,17 @@
 
 			const RAFCancelled = new Set<number>();
 
-			function FlushRAF(): void {
+			window.requestAnimationFrame = (
+				Callback: FrameRequestCallback,
+			): number => {
+				const Identifier = ++RAFCounter;
+
+				RAFQueue.push({ Callback, ID: Identifier });
+
+				if (!RAFFlushScheduled) {
+					RAFFlushScheduled = true;
+
+					setTimeout(((): void => {
 				RAFFlushScheduled = false;
 
 				const Drain = RAFQueue;
@@ -107,19 +117,7 @@
 						/* swallow - polyfill callback errors are non-fatal */
 					}
 				}
-			}
-
-			window.requestAnimationFrame = (
-				Callback: FrameRequestCallback,
-			): number => {
-				const Identifier = ++RAFCounter;
-
-				RAFQueue.push({ Callback, ID: Identifier });
-
-				if (!RAFFlushScheduled) {
-					RAFFlushScheduled = true;
-
-					setTimeout(FlushRAF, 0);
+			}), 0);
 				}
 
 				return Identifier;
@@ -178,7 +176,9 @@
 							} as DOMRectReadOnly;
 						}
 
-						const Entry: FastIntersectionEntry = {
+						try {
+							Self.Callback(
+								[({
 							boundingClientRect: Rectangle,
 							intersectionRatio: 1,
 							intersectionRect: Rectangle,
@@ -186,11 +186,7 @@
 							rootBounds: null,
 							target: Target,
 							time: performance.now(),
-						};
-
-						try {
-							Self.Callback(
-								[Entry as unknown as IntersectionObserverEntry],
+						} satisfies FastIntersectionEntry) as unknown as IntersectionObserverEntry],
 
 								Self as unknown as IntersectionObserver,
 							);

@@ -192,14 +192,12 @@ impl Struct {
 			None => {},
 		}
 
-		let Candidates = [
+		for Each in [
 			"./node_modules/.bin/esbuild",
 			"./node_modules/esbuild/bin/esbuild",
 			"../node_modules/.bin/esbuild",
 			"../../node_modules/.bin/esbuild",
-		];
-
-		for Each in Candidates {
+		] {
 			match Path::new(Each).exists() {
 				true => {
 					return Some(Each.to_string());

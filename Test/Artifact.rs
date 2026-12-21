@@ -180,8 +180,6 @@ fn InlineBodyAlreadyPresentIsUnchanged() {
 fn FirstExistingCandidateWins() {
 	let Root = Root("First");
 
-	let Missing = Root.join("missing.js");
-
 	let Present = Root.join("present.js");
 
 	std::fs::write(&Present, "provider").expect("the source is written");
@@ -189,7 +187,7 @@ fn FirstExistingCandidateWins() {
 	let Destination = Root.join("out/Provider.js");
 
 	match Artifact::Fn(&[
-		File(&Missing, &Destination, false, true),
+		File(&Root.join("missing.js"), &Destination, false, true),
 		File(&Present, &Destination, false, true),
 	]) {
 		Artifact::Outcome::Published(Each) => {

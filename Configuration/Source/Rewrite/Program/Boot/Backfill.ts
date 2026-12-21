@@ -8,7 +8,7 @@
  *
  * - Inserted before `setupNLS(configuration);` in `vs/code/electron-browser/workbench/workbench.js`, where the resolved `configuration` binding is in scope (mechanism: `Program.rs` `Boot_Steps` `Find::Call_Statement("setupNLS")`, `Place::Before`).
  * - `Fix(Profile)`: fills a missing `location` (`/User/profiles/<id or "default">`), `promptsHome` (`/User/prompts`), `extensionsResource` (`/User/extensions.json`), and `mcpResource` (`/User/mcp.json`), each with scheme `vscode-userdata`.
- * - `MUST` leave an existing truthy `colorScheme`/`externalTerminal`, an existing array `detectedProfiles`/`perfMarks`, and an existing string `backupPath` untouched (mechanism: `!field`, `Array.isArray` and `typeof` guards); defaults `colorScheme` to `{ dark: false, highContrast: false }`, `detectedProfiles`/`perfMarks` to `[]`, `externalTerminal` to `{ linux: {}, osx: {}, windows: {} }`, and `backupPath` to `""`.
+ * - `MUST` leave an existing truthy `colorScheme`/`externalTerminal`, an existing array `detectedProfiles`/`perfMarks`, and an existing string `backupPath` untouched (mechanism: `!field`, `Array.isArray` and `typeof` guards); defaults `colorScheme` to `{ dark: false, highContrast: false }`, `detectedProfiles`/`perfMarks` to `[]`, `externalTerminal` to `{ linux: {}, osx: {}, windows: {} }`, and coerces a non-undefined non-string `backupPath` to `""` while leaving `undefined` untouched so the workbench derives the `empty-window` workspace id (mechanism: `backupPath !== undefined` guard).
  *
  * ## Limits
  *
@@ -82,7 +82,10 @@ if (!Array.isArray(configuration.perfMarks)) {
 	configuration.perfMarks = [];
 }
 
-if (typeof configuration.backupPath !== "string") {
+if (
+	configuration.backupPath !== undefined &&
+	typeof configuration.backupPath !== "string"
+) {
 
 	configuration.backupPath = "";
 }

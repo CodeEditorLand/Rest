@@ -233,9 +233,7 @@ fn Template_Value(
 	let mut Out = String::new();
 
 	for (Index, Quasi) in Template.quasis.iter().enumerate() {
-		let Cooked = Quasi.value.cooked.as_ref()?.as_str()?;
-
-		Out.push_str(Cooked);
+		Out.push_str(Quasi.value.cooked.as_ref()?.as_str()?);
 
 		if let Some(Sub) = Template.expressions.get(Index) {
 			Out.push_str(&Resolve(Sub, Constants)?);

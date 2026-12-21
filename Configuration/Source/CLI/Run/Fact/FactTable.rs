@@ -355,16 +355,14 @@ pub fn Tree(
 
 	Table!("constants", Outcome.Constants);
 
-	let Meta = serde_json::json!({
-		"matched": Outcome.Matched,
-		"scanned": Outcome.Scanned,
-		"skipped": Outcome.Skipped,
-	});
-
 	std::fs::write(
 		Dir.join("meta.json"),
-		serde_json::to_string_pretty(&Meta)
-			.map_err(|Cause| format!("fact tree meta: {Cause}"))?,
+		serde_json::to_string_pretty(&serde_json::json!({
+			"matched": Outcome.Matched,
+			"scanned": Outcome.Scanned,
+			"skipped": Outcome.Skipped,
+		}))
+		.map_err(|Cause| format!("fact tree meta: {Cause}"))?,
 	)
 	.map_err(|Cause| format!("fact tree write meta: {Cause}"))?;
 

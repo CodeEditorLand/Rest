@@ -482,9 +482,9 @@ pub fn Files(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 			continue;
 		}
 
-		let Next = format!("{}\n{}", Text.trim_end(), Sheet.Text);
-
-		if std::fs::write(&Path, Next).is_ok() {
+		if std::fs::write(&Path, format!("{}\n{}", Text.trim_end(), Sheet.Text))
+			.is_ok()
+		{
 			Report.Written.push(Path);
 		}
 	}

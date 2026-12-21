@@ -55,9 +55,7 @@ pub enum Effect {
 
 /// Replace `_connectToDirectProxy` with the `_localPtyService` body.
 pub fn Apply(Module:&str, Text:&str) -> Option<Effect> {
-	let Normalised = Module.replace('\\', "/");
-
-	if !Normalised.ends_with(Module_Suffix) {
+	if !Module.replace('\\', "/").ends_with(Module_Suffix) {
 		return None;
 	}
 
@@ -78,20 +76,19 @@ pub fn Apply(Module:&str, Text:&str) -> Option<Effect> {
 		));
 	};
 
-	let Body = match Land_Body() {
-		Some(Each) => Each,
-
-		None => {
-			return Some(Effect::Refused(format!(
-				"the Terminal/Body program does not carry `{Signature}`"
-			)));
-		},
-	};
-
 	Some(Effect::Rewritten(format!(
 		"{}{}{}",
 		&Text[..Start],
-		Body.trim_end(),
+		(match Land_Body() {
+			Some(Each) => Each,
+
+			None => {
+				return Some(Effect::Refused(format!(
+					"the Terminal/Body program does not carry `{Signature}`"
+				)));
+			},
+		})
+		.trim_end(),
 		&Text[End..]
 	)))
 }
@@ -107,9 +104,7 @@ fn Land_Body() -> Option<String> {
 
 /// The exclusive end of the first braced block at or after `Start`.
 fn Block_End(Text:&str, Start:usize) -> Option<usize> {
-	let Open_Rel = Text[Start..].find('{')?;
-
-	let Open = Start + Open_Rel;
+	let Open = Start + Text[Start..].find('{')?;
 
 	let mut Depth = 0usize;
 
@@ -145,9 +140,10 @@ mod Test {
 	fn Method_Is_Replaced_Once() {
 		let Module = "vs/workbench/contrib/terminal/electron-browser/localTerminalBackend.js";
 
-		let Text = "class LocalTerminalBackend {\n\tasync _connectToDirectProxy() {\n\t\tawait acquirePort();\n\t}\n\tother() {}\n}\n";
-
-		let Out = match Apply(Module, Text) {
+		let Out = match Apply(
+			Module,
+			"class LocalTerminalBackend {\n\tasync _connectToDirectProxy() {\n\t\tawait acquirePort();\n\t}\n\tother() {}\n}\n",
+		) {
 			Some(Effect::Rewritten(Each)) => Each,
 
 			Other => {
@@ -180,10 +176,11 @@ mod Test {
 	/// A missing method is refused; another module is not owned.
 	#[test]
 	fn Absent_Method_Is_Refused_And_Other_Modules_Are_Not_Owned() {
-		let Module = "vs/workbench/contrib/terminal/electron-browser/localTerminalBackend.js";
-
 		assert!(matches!(
-			Apply(Module, "class A {}\n"),
+			Apply(
+				"vs/workbench/contrib/terminal/electron-browser/localTerminalBackend.js",
+				"class A {}\n"
+			),
 			Some(Effect::Refused(_))
 		));
 

@@ -120,14 +120,10 @@
 
 				if (SuppressedRingBuffer.length < 32) {
 					try {
-						const Stack = new Error().stack ?? "";
-
-						const FirstNonAnonymous = Stack.split("\n").find(
+						SuppressedRingBuffer.push((new Error().stack ?? "").split("\n").find(
 							(Line) =>
 								Line.indexOf("anonymous") < 0 && Line.length > 0,
-						);
-
-						SuppressedRingBuffer.push(FirstNonAnonymous ?? "(unknown)");
+						) ?? "(unknown)");
 					} catch {
 						/* ignore */
 					}

@@ -153,10 +153,11 @@ pub fn Fn() -> anyhow::Result<()> {
 			.map(std::path::Path::to_path_buf)
 			.unwrap_or_else(|| std::path::PathBuf::from("."));
 
-		let Outcome = Store::Require::Derive(&Root)
-			.and_then(|Rows| Store::Require::Write(Path, &Rows));
-
-		Record::Plain("require", Outcome);
+		Record::Plain(
+			"require",
+			Store::Require::Derive(&Root)
+				.and_then(|Rows| Store::Require::Write(Path, &Rows)),
+		);
 	}
 
 	// The manifest contributions join the surface inventory written by the

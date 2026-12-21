@@ -77,7 +77,7 @@ pub fn Fn(
 fn Named(Path:&Path) -> bool {
 	let Name = R!(Path |> Name |> Or(""));
 
-	let Conventions = [
+	for Each in [
 		".worker.ts",
 		".worker.js",
 		".worker.tsx",
@@ -88,9 +88,7 @@ fn Named(Path:&Path) -> bool {
 		"worker.js",
 		"SharedWorker.ts",
 		"SharedWorker.js",
-	];
-
-	for Each in Conventions {
+	] {
 		match Name.ends_with(Each) {
 			true => {
 				return true;
@@ -108,7 +106,7 @@ fn Marker(Path:&Path) -> bool {
 	let Text =
 		R!(Take_Ok_Or(std::fs::read_to_string(Path), Text, _, return false));
 
-	let Markers = [
+	for Each in [
 		"new Worker(",
 		"new SharedWorker(",
 		"self.onmessage",
@@ -116,9 +114,7 @@ fn Marker(Path:&Path) -> bool {
 		"importScripts(",
 		"// @worker",
 		"//worker",
-	];
-
-	for Each in Markers {
+	] {
 		match Text.contains(Each) {
 			true => {
 				return true;

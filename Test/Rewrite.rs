@@ -222,12 +222,8 @@ fn SecondWorkerRunIsAlreadyPresent() {
 /// A staging-tree path is stripped at the tree root, not left in the URL.
 #[test]
 fn WorkerEntryInStagingTreeGetsTreeRelativeURL() {
-	let Staging = "/Volumes/Land/Element/Rest/Target/Microsoft/VSCode.staging/out/vs/workbench/services/extensions/browser/webWorkerExtensionHost.js";
-
-	let Code = "const W = new URL(\"../../../api/worker/extensionHostWorkerMain.ts?esm\", import.meta.url);\n";
-
 	let Text =
-		match Rewrite::Worker::Fn(Code, Staging).expect("the module parses") {
+		match Rewrite::Worker::Fn("const W = new URL(\"../../../api/worker/extensionHostWorkerMain.ts?esm\", import.meta.url);\n", "/Volumes/Land/Element/Rest/Target/Microsoft/VSCode.staging/out/vs/workbench/services/extensions/browser/webWorkerExtensionHost.js").expect("the module parses") {
 			Rewrite::Outcome::Rewritten(Each) => Each,
 
 			Other => {
@@ -245,13 +241,8 @@ fn WorkerEntryInStagingTreeGetsTreeRelativeURL() {
 /// A static template-literal URL naming a worker entry is rewritten too.
 #[test]
 fn StaticTemplateWorkerEntryBecomesAnAbsoluteURL() {
-	let Module =
-		"vs/workbench/services/extensions/browser/webWorkerExtensionHost.js";
-
-	let Code = "const W = new URL(`../worker/webWorkerExtensionHostIframe.html`, import.meta.url);\n";
-
 	let Text =
-		match Rewrite::Worker::Fn(Code, Module).expect("the module parses") {
+		match Rewrite::Worker::Fn("const W = new URL(`../worker/webWorkerExtensionHostIframe.html`, import.meta.url);\n", "vs/workbench/services/extensions/browser/webWorkerExtensionHost.js").expect("the module parses") {
 			Rewrite::Outcome::Rewritten(Each) => Each,
 
 			Other => {
@@ -528,6 +519,12 @@ fn BootMarksAndBackfillAreInserted() {
 
 	assert!(Out.contains("configuration.backupPath"));
 
+	assert!(
+		Out.contains("configuration.backupPath !== void 0")
+			|| Out.contains("configuration.backupPath !== undefined"),
+		"backupPath backfill must leave undefined untouched (esbuild lowers `!== undefined` to `!== void 0`)"
+	);
+
 	assert!(Out.contains("await result.main(configuration);"));
 
 	assert!(Out.contains("land:wb:main"));
@@ -624,16 +621,14 @@ fn EnablementMethodAbsentIsReported() {
 /// Tauri attribute and marks the module with its marker.
 #[test]
 fn DragProgramStampsTitlebarOnce() {
-	let Module = concat!(
-		"export class TitlebarPart {\n",
-		"	createContentArea(parent) {\n",
-		"		this.dragRegion = prepend(this.rootContainer, 	$(\"div.titlebar-drag-region\"));\n",
-		"	}\n",
-		"}\n",
-	);
-
 	let Out = match Rewrite::Program::Fn(
-		Module,
+		concat!(
+			"export class TitlebarPart {\n",
+			"	createContentArea(parent) {\n",
+			"		this.dragRegion = prepend(this.rootContainer, 	$(\"div.titlebar-drag-region\"));\n",
+			"	}\n",
+			"}\n",
+		),
 		Rewrite::Program::Drag_Marker,
 		Rewrite::Program::Drag(),
 	) {
@@ -669,10 +664,9 @@ fn DragSetOwnsBothTitlebarParts() {
 		"vs/workbench/browser/parts/titlebar/titlebarPart.js",
 		"vs/sessions/browser/parts/titlebarPart.js",
 	] {
-		let Effect = Rewrite::Program::Apply(Path, Module, None)
-			.expect("the titlebar part is owned");
-
-		match Effect {
+		match Rewrite::Program::Apply(Path, Module, None)
+			.expect("the titlebar part is owned")
+		{
 			Rewrite::Program::Effect::Rewritten(Each) => {
 				assert!(Each.contains("data-tauri-drag-region"));
 			},
@@ -699,22 +693,17 @@ fn DragSetOwnsBothTitlebarParts() {
 /// The drag set renders the extracted selector lists into the payload.
 #[test]
 fn DragPayloadRendersTheExtractedSelectors() {
-	let Selectors = Rewrite::Drag::Selectors {
-		Drag:vec![".part.titlebar > .titlebar-drag-region".to_string()],
-
-		NoDrag:vec![".menubar-menu-button".to_string()],
-	};
-
-	let Module = "export class TitlebarPart {\n}\n";
-
-	let Effect = Rewrite::Program::Apply(
+	match Rewrite::Program::Apply(
 		"vs/workbench/browser/parts/titlebar/titlebarPart.js",
-		Module,
-		Some(&Selectors),
-	)
-	.expect("the titlebar part is owned");
+		"export class TitlebarPart {\n}\n",
+		Some(&Rewrite::Drag::Selectors {
+			Drag:vec![".part.titlebar > .titlebar-drag-region".to_string()],
 
-	match Effect {
+			NoDrag:vec![".menubar-menu-button".to_string()],
+		}),
+	)
+	.expect("the titlebar part is owned")
+	{
 		Rewrite::Program::Effect::Rewritten(Each) => {
 			assert!(Each.contains(".part.titlebar > .titlebar-drag-region"));
 

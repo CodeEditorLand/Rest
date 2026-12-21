@@ -151,10 +151,8 @@ const VSCodeFileHandler: ProtocolHandler = {
 					| undefined
 				>(Channel.FileRead, [decodedPath]);
 
-				const Bytes = UnwrapReadResult(Raw);
-
 				return {
-					content: Bytes,
+					content: UnwrapReadResult(Raw),
 
 					metadata: {
 						lastModified: new Date().toISOString(),
@@ -284,8 +282,6 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 				{},
 			);
 
-			const fullPath = `${userDataPath}/${req.path.replace(/^\//, "")}`;
-
 			// Positional-array args + binary-safe unwrap - see the
 			// `VSCodeFileHandler` comment for the reasoning. The
 			// user-data tier serves JSON/plain-text more often than
@@ -298,7 +294,7 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 				| string
 				| null
 				| undefined
-			>(Channel.FileRead, [fullPath]);
+			>(Channel.FileRead, [`${userDataPath}/${req.path.replace(/^\//, "")}`]);
 
 			return {
 				content: UnwrapReadResult(Raw),
@@ -667,9 +663,7 @@ function installFetchInterception(): void {
  * Check if URL needs protocol interception
  */
 function needsInterception(url: string): boolean {
-	const protocol = url.split(":")[0] ?? "";
-
-	return INTERCEPTED_PROTOCOLS.has(protocol);
+	return INTERCEPTED_PROTOCOLS.has(url.split(":")[0] ?? "");
 }
 
 // ============================================================================

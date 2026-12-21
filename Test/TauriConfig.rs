@@ -102,12 +102,13 @@ fn UpstreamTauriConfigIsReflected() {
 
 	assert_eq!(ProductName.Kind, "string");
 
-	let Version = Rows
-		.iter()
-		.find(|Each| Each.Key == "version")
-		.expect("the version row is reflected");
-
-	assert_eq!(Version.Value, "0.0.1");
+	assert_eq!(
+		Rows.iter()
+			.find(|Each| Each.Key == "version")
+			.expect("the version row is reflected")
+			.Value,
+		"0.0.1"
+	);
 
 	let Icon = Rows
 		.iter()
@@ -127,12 +128,13 @@ fn UpstreamTauriConfigIsReflected() {
 
 	assert_eq!(IconItem.Kind, "string");
 
-	let External = Rows
-		.iter()
-		.find(|Each| Each.Key == "bundle.externalBin[0]")
-		.expect("the first external binary is reflected");
-
-	assert_eq!(External.Value, "Binary/node");
+	assert_eq!(
+		Rows.iter()
+			.find(|Each| Each.Key == "bundle.externalBin[0]")
+			.expect("the first external binary is reflected")
+			.Value,
+		"Binary/node"
+	);
 
 	let Nested = Rows
 		.iter()
@@ -154,10 +156,10 @@ fn TauriConfigTableIsWritten() {
 
 	let Dir = tempfile::tempdir().expect("a temporary output directory");
 
-	let Written =
-		TauriConfig::Write(Dir.path(), &Rows).expect("the table is written");
-
-	assert_eq!(Written, Rows.len());
+	assert_eq!(
+		TauriConfig::Write(Dir.path(), &Rows).expect("the table is written"),
+		Rows.len()
+	);
 
 	let Text = std::fs::read_to_string(Dir.path().join("tauriConfig.json"))
 		.expect("the generated table is readable");

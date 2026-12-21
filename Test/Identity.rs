@@ -41,13 +41,11 @@ use Rest::Identity;
 /// Two snapshots minted from the same name sequence compare equal.
 #[test]
 fn MintingIsDeterministic() {
-	let Names = ["a.js", "b.js", "c.js"];
-
 	let mut First = Identity::Snapshot::New();
 
 	let mut Second = Identity::Snapshot::New();
 
-	for Each in Names {
+	for Each in ["a.js", "b.js", "c.js"] {
 		assert_eq!(First.Module(Each), Second.Module(Each));
 	}
 

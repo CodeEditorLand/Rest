@@ -87,37 +87,6 @@
 			}
 		}
 
-		function FindPartAncestor(Target: EventTarget | null): Element | null {
-			let Cursor = Target as Element | null;
-
-			while (Cursor && Cursor !== document.body) {
-				if (Cursor.classList) {
-					if (
-						Cursor.classList.contains("part") ||
-						Cursor.classList.contains("composite") ||
-						Cursor.classList.contains("activitybar") ||
-						Cursor.classList.contains("sidebar") ||
-						Cursor.classList.contains("auxiliarybar") ||
-						Cursor.classList.contains("panel") ||
-						Cursor.classList.contains("pane") ||
-						Cursor.classList.contains("editor")
-					) {
-						return Cursor;
-					}
-				}
-
-				Cursor = Cursor.parentElement;
-			}
-
-			return null;
-		}
-
-		function HandleEvent(Event: Event): void {
-			const Part = FindPartAncestor(Event.target);
-
-			if (Part) PrimeElement(Part);
-		}
-
 		function Install(): void {
 			PrimeAllParts();
 
@@ -140,7 +109,34 @@
 			// listeners lets keystrokes reach Monaco unimpeded; the
 			// pointer-only handler below still primes paint on first
 			// click for every part, which was the original goal.
-			document.addEventListener("pointerdown", HandleEvent, {
+			document.addEventListener("pointerdown", ((Event: Event): void => {
+			const Part = ((Target: EventTarget | null): Element | null => {
+			let Cursor = Target as Element | null;
+
+			while (Cursor && Cursor !== document.body) {
+				if (Cursor.classList) {
+					if (
+						Cursor.classList.contains("part") ||
+						Cursor.classList.contains("composite") ||
+						Cursor.classList.contains("activitybar") ||
+						Cursor.classList.contains("sidebar") ||
+						Cursor.classList.contains("auxiliarybar") ||
+						Cursor.classList.contains("panel") ||
+						Cursor.classList.contains("pane") ||
+						Cursor.classList.contains("editor")
+					) {
+						return Cursor;
+					}
+				}
+
+				Cursor = Cursor.parentElement;
+			}
+
+			return null;
+		})(Event.target);
+
+			if (Part) PrimeElement(Part);
+		}), {
 				capture: true,
 				once: false,
 				passive: true,

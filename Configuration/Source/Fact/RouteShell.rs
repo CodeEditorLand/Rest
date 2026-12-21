@@ -103,11 +103,12 @@ pub fn Write(
 	std::fs::create_dir_all(Dir)
 		.map_err(|Cause| format!("fact tree dir {}: {Cause}", Dir.display()))?;
 
-	let Text = serde_json::to_string_pretty(Rows)
-		.map_err(|Cause| format!("fact tree routeShell: {Cause}"))?;
-
-	std::fs::write(Dir.join("routeShell.json"), Text)
-		.map_err(|Cause| format!("fact tree write routeShell: {Cause}"))?;
+	std::fs::write(
+		Dir.join("routeShell.json"),
+		serde_json::to_string_pretty(Rows)
+			.map_err(|Cause| format!("fact tree routeShell: {Cause}"))?,
+	)
+	.map_err(|Cause| format!("fact tree write routeShell: {Cause}"))?;
 
 	Ok(Rows.len())
 }

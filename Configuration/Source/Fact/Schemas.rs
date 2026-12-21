@@ -112,13 +112,11 @@ impl<'a> Collector<'a> {
 
 	/// Holes for a type text that cannot be resolved to a concrete type.
 	fn Holes_Of(&self, Text:&str) -> Vec<Store::Schema::Hole> {
-		let Any = Text.contains(": any") || Text.contains(" any,");
-
 		if (Text.contains("extends ")
 			|| Text.contains("infer ")
 			|| Text.contains("keyof ")
 			|| Text.contains("typeof "))
-			|| Any
+			|| (Text.contains(": any") || Text.contains(" any,"))
 		{
 			vec![Store::Schema::Hole {
 				Expected:String::from("Type"),

@@ -55,7 +55,7 @@
 	// how the immediate check and the `cel:services-ready` listener race.
 	let Fired = false;
 
-	function EagerExtensionActivation(): void {
+	((): void => {
 		if (typeof window === "undefined") return;
 
 		const Marker = "__LAND_EAGER_EXTENSION_ACTIVATION__";
@@ -66,7 +66,10 @@
 
 		Land[Marker] = true;
 
-		function FireActivationEvents(): boolean {
+		function FireOnce(): void {
+			if (Fired) return;
+
+			if (((): boolean => {
 			try {
 				const Services = Land["__CEL_SERVICES__"] as
 					CelServices | undefined;
@@ -145,12 +148,7 @@
 
 				return false;
 			}
-		}
-
-		function FireOnce(): void {
-			if (Fired) return;
-
-			if (FireActivationEvents()) {
+		})()) {
 				Fired = true;
 			}
 		}
@@ -174,7 +172,5 @@
 				{ once: true },
 			);
 		}
-	}
-
-	EagerExtensionActivation();
+	})();
 })();

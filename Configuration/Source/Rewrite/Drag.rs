@@ -96,15 +96,17 @@ pub fn Extract(Root:&Path) -> Selectors {
 			continue;
 		}
 
-		let Sheet = match StyleSheet::parse(&Text, ParserOptions::default()) {
-			Ok(Each) => Each,
+		Visit_Rules(
+			&(match StyleSheet::parse(&Text, ParserOptions::default()) {
+				Ok(Each) => Each,
 
-			Err(_) => {
-				continue;
-			},
-		};
-
-		Visit_Rules(&Sheet.rules, &mut Out);
+				Err(_) => {
+					continue;
+				},
+			})
+			.rules,
+			&mut Out,
+		);
 	}
 
 	Out
@@ -220,19 +222,19 @@ fn Region_Value(Style:&StyleRule<'_>) -> Option<&'static str> {
 			},
 		};
 
-		let Name = match &Custom.name {
+		if !(match &Custom.name {
 			CustomPropertyName::Unknown(Ident) => Ident.0.as_ref(),
 
 			_ => {
 				continue;
 			},
-		};
-
-		if !Name.eq_ignore_ascii_case("-webkit-app-region") {
+		})
+		.eq_ignore_ascii_case("-webkit-app-region")
+		{
 			continue;
 		}
 
-		let Text = match Property::Custom(Custom.clone())
+		match (match Property::Custom(Custom.clone())
 			.value_to_css_string(PrinterOptions::default())
 		{
 			Ok(Each) => Each,
@@ -240,9 +242,11 @@ fn Region_Value(Style:&StyleRule<'_>) -> Option<&'static str> {
 			Err(_) => {
 				continue;
 			},
-		};
-
-		match Text.trim().to_ascii_lowercase().as_str() {
+		})
+		.trim()
+		.to_ascii_lowercase()
+		.as_str()
+		{
 			"drag" => {
 				return Some("drag");
 			},

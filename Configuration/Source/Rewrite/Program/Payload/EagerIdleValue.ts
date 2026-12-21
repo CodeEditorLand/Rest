@@ -45,7 +45,7 @@
 		timeRemaining(): number;
 	}
 
-	function EagerIdleValue(): void {
+	((): void => {
 		if (typeof window === "undefined") return;
 
 		const Marker = "__LAND_EAGER_IDLE_VALUE__";
@@ -114,7 +114,5 @@
 		_CELLog(
 			"[LandFix:EagerIdleValue] requestIdleCallback collapsed to setTimeout(0); IdleValue executors run eagerly",
 		);
-	}
-
-	EagerIdleValue();
+	})();
 })();

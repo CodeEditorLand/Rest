@@ -51,7 +51,7 @@
 		invokeFunction: (Callback: (Accessor: ServicesAccessor) => void) => void;
 	}
 
-	function EagerLifecyclePhase(): void {
+	((): void => {
 		if (typeof window === "undefined") return;
 
 		const Marker = "__LAND_EAGER_LIFECYCLE_PHASE__";
@@ -142,7 +142,5 @@
 		} else {
 			ScheduleAdvance();
 		}
-	}
-
-	EagerLifecyclePhase();
+	})();
 })();

@@ -223,39 +223,7 @@ const Configuration_Overlay:&str = Program!("Configuration/Overlay");
 
 const Drag_Titlebar:&str = Program!("Drag/Titlebar");
 
-const Loader_Base_Url:&str = Program!("Loader/BaseURL");
-
-const Worker_Url:&str = Program!("Worker/URL");
-
-const Icon_Chain:&str = Program!("Icon/Chain");
-
-const OutputFolder_Shape_Program:&str = Program!("OutputFolder/Shape");
-
-const OutputFolder_Catch_Program:&str = Program!("OutputFolder/Catch");
-
-const Icon_Join_Shape_Program:&str = Program!("Icon/JoinShape");
-
-const Sequential_Loader_Program:&str = Program!("Sequential/Loader");
-
-const Worker_Module_Bootstrap_Program:&str = Program!("Worker/ModuleBootstrap");
-
-const Worker_Classic_Bootstrap_Program:&str =
-	Program!("Worker/ClassicBootstrap");
-
-const Worker_Shared_Bootstrap_Program:&str = Program!("Worker/SharedBootstrap");
-
-const Worker_Module_Import_Program:&str = Program!("Worker/ModuleImport");
-
 const Worker_Classic_Import_Program:&str = Program!("Worker/ClassicImport");
-
-const Substitute_Re_Export_Bare_Program:&str =
-	Program!("Substitute/ReExportBare");
-
-const Substitute_Re_Export_Alias_Program:&str =
-	Program!("Substitute/ReExportAlias");
-
-const Substitute_Re_Export_Default_Program:&str =
-	Program!("Substitute/ReExportDefault");
 
 /// The programs and shapes for `code/electron-browser/workbench/workbench.js`.
 const Boot_Steps:[Step; 6] = [
@@ -517,13 +485,11 @@ pub fn Apply(
 		"drag" => {
 			let Empty = crate::Rewrite::Drag::Selectors::default();
 
-			let Selectors = match Drag {
+			let Values = crate::Rewrite::Drag::Values(match Drag {
 				Some(Each) => Each,
 
 				None => &Empty,
-			};
-
-			let Values = crate::Rewrite::Drag::Values(Selectors);
+			});
 
 			let Pairs:[(&str, &str); 2] = [
 				(Values[0].0, Values[0].1.as_str()),
@@ -707,7 +673,10 @@ pub fn Sequential_Loader_For(Imports:&[String]) -> String {
 	let Count = Imports.len().to_string();
 
 	Render_Program(
-		Sequential_Loader_Program,
+		{
+			let Eliminated:&str = Program!("Sequential/Loader");
+			Eliminated
+		},
 		"",
 		&[("__LAND_IMPORTS__", &List), ("__LAND_COUNT__", &Count)],
 	)
@@ -716,9 +685,22 @@ pub fn Sequential_Loader_For(Imports:&[String]) -> String {
 /// The module-worker bootstrap for one entry and script list (from
 /// `Worker/ModuleBootstrap.ts`).
 pub fn Worker_Module_Bootstrap(Entry:&str, Scripts:&[String]) -> String {
-	let Lines = Script_Lines(Worker_Module_Import_Program, Entry, Scripts);
+	let Lines = Script_Lines(
+		{
+			let Eliminated:&str = Program!("Worker/ModuleImport");
+			Eliminated
+		},
+		Entry,
+		Scripts,
+	);
 
-	Fill_Scripts(Worker_Module_Bootstrap_Program, &Lines)
+	Fill_Scripts(
+		{
+			let Eliminated:&str = Program!("Worker/ModuleBootstrap");
+			Eliminated
+		},
+		&Lines,
+	)
 }
 
 /// The classic-worker bootstrap for one entry and script list (from
@@ -726,7 +708,13 @@ pub fn Worker_Module_Bootstrap(Entry:&str, Scripts:&[String]) -> String {
 pub fn Worker_Classic_Bootstrap(Entry:&str, Scripts:&[String]) -> String {
 	let Lines = Script_Lines(Worker_Classic_Import_Program, Entry, Scripts);
 
-	Fill_Scripts(Worker_Classic_Bootstrap_Program, &Lines)
+	Fill_Scripts(
+		{
+			let Eliminated:&str = Program!("Worker/ClassicBootstrap");
+			Eliminated
+		},
+		&Lines,
+	)
 }
 
 /// The shared-worker bootstrap for one entry (from
@@ -734,7 +722,13 @@ pub fn Worker_Classic_Bootstrap(Entry:&str, Scripts:&[String]) -> String {
 pub fn Worker_Shared_Bootstrap(Entry:&str) -> String {
 	let Lines = Script_Lines(Worker_Classic_Import_Program, Entry, &[]);
 
-	Fill_Scripts(Worker_Shared_Bootstrap_Program, &Lines)
+	Fill_Scripts(
+		{
+			let Eliminated:&str = Program!("Worker/SharedBootstrap");
+			Eliminated
+		},
+		&Lines,
+	)
 }
 
 /// One line per script, then the entry, rendered from an import program.
@@ -769,7 +763,10 @@ fn Fill_Scripts(Program:&str, Lines:&str) -> String {
 /// One bare re-export statement (from `Substitute/ReExportBare.ts`).
 pub fn Substitute_Re_Export_Bare(Original:&str, Specifier:&str) -> String {
 	Render_Program(
-		Substitute_Re_Export_Bare_Program,
+		{
+			let Eliminated:&str = Program!("Substitute/ReExportBare");
+			Eliminated
+		},
 		"",
 		&[("__LAND_ORIGINAL__", Original), ("__LAND_SPECIFIER__", Specifier)],
 	)
@@ -784,7 +781,10 @@ pub fn Substitute_Re_Export_Alias(
 	Specifier:&str,
 ) -> String {
 	Render_Program(
-		Substitute_Re_Export_Alias_Program,
+		{
+			let Eliminated:&str = Program!("Substitute/ReExportAlias");
+			Eliminated
+		},
 		"",
 		&[
 			("__LAND_REPLACEMENT__", Replacement),
@@ -797,7 +797,10 @@ pub fn Substitute_Re_Export_Alias(
 /// The default re-export statement (from `Substitute/ReExportDefault.ts`).
 pub fn Substitute_Re_Export_Default(Specifier:&str) -> String {
 	Render_Program(
-		Substitute_Re_Export_Default_Program,
+		{
+			let Eliminated:&str = Program!("Substitute/ReExportDefault");
+			Eliminated
+		},
 		"",
 		&[("__LAND_SPECIFIER__", Specifier)],
 	)
@@ -805,14 +808,24 @@ pub fn Substitute_Re_Export_Default(Specifier:&str) -> String {
 
 /// The loader base URL for one application path (from `Loader/BaseURL.ts`).
 pub fn Loader_Base_Url_For(Application:&str) -> String {
-	Render(Loader_Base_Url, "", &[("__LAND_APPLICATION__", Application)])
+	Render(
+		{
+			let Eliminated:&str = Program!("Loader/BaseURL");
+			Eliminated
+		},
+		"",
+		&[("__LAND_APPLICATION__", Application)],
+	)
 }
 
 /// One worker entry URL for one application path and resolved entry (from
 /// `Worker/URL.ts`).
 pub fn Worker_Url_For(Application:&str, Entry:&str) -> String {
 	Render(
-		Worker_Url,
+		{
+			let Eliminated:&str = Program!("Worker/URL");
+			Eliminated
+		},
 		"",
 		&[("__LAND_APPLICATION__", Application), ("__LAND_ENTRY__", Entry)],
 	)
@@ -837,7 +850,10 @@ pub fn Icon_Chain_For(
 	let File_Escaped = Escape(File_Scheme);
 
 	Render(
-		Icon_Chain,
+		{
+			let Eliminated:&str = Program!("Icon/Chain");
+			Eliminated
+		},
 		"",
 		&[
 			("__LAND_SCHEME__", Scheme_Escaped.as_str()),
@@ -852,7 +868,10 @@ pub fn Icon_Chain_For(
 /// The output-folder promise shape (from `OutputFolder/Shape.ts`).
 pub fn OutputFolder_Shape() -> String {
 	Render(
-		OutputFolder_Shape_Program,
+		{
+			let Eliminated:&str = Program!("OutputFolder/Shape");
+			Eliminated
+		},
 		"",
 		&[("__LAND_UNDEFINED__", "undefined")],
 	)
@@ -861,7 +880,10 @@ pub fn OutputFolder_Shape() -> String {
 /// The output-folder rejection handler (from `OutputFolder/Catch.ts`).
 pub fn OutputFolder_Catch_Handler() -> String {
 	Render(
-		OutputFolder_Catch_Program,
+		{
+			let Eliminated:&str = Program!("OutputFolder/Catch");
+			Eliminated
+		},
 		"",
 		&[("__LAND_UNDEFINED__", "undefined")],
 	)
@@ -870,7 +892,14 @@ pub fn OutputFolder_Catch_Handler() -> String {
 /// The icon rules join expression for one collection name (from
 /// `Icon/JoinShape.ts`).
 pub fn Icon_Join_Shape(Subject:&str) -> String {
-	Render(Icon_Join_Shape_Program, Subject, &[])
+	Render(
+		{
+			let Eliminated:&str = Program!("Icon/JoinShape");
+			Eliminated
+		},
+		Subject,
+		&[],
+	)
 }
 
 /// A readable name for the shape, used in the refusal message.

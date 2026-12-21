@@ -908,9 +908,11 @@ pub mod Explore {
 	pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 		let (Text, Out) = Report(Paths, Entries)?;
 
-		let ElementDir = Path::new(env!("CARGO_MANIFEST_DIR"));
-
-		match Projective::File::Write(ElementDir, "Explore.md", &Text) {
+		match Projective::File::Write(
+			Path::new(env!("CARGO_MANIFEST_DIR")),
+			"Explore.md",
+			&Text,
+		) {
 			Ok(_) => {},
 
 			Err(Why) => eprintln!("explore: model not written: {Why}"),

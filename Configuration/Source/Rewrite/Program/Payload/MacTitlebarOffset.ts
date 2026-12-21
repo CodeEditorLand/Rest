@@ -21,7 +21,7 @@
  */
 
 (() => {
-	function MacTitlebarOffsetCSS(): void {
+	((): void => {
 		if (typeof window === "undefined") return;
 
 		const Marker = "__LAND_MAC_TITLEBAR_OFFSET__";
@@ -32,7 +32,8 @@
 
 		Land[Marker] = true;
 
-		function InstallStylesheet(): void {
+		function Initialise(): void {
+			((): void => {
 			const Style = document.createElement("style");
 
 			Style.setAttribute("data-land-mac-titlebar-offset", "1");
@@ -106,9 +107,9 @@
 			].join("\n");
 
 			(document.head ?? document.documentElement).appendChild(Style);
-		}
+		})();
 
-		function InstallFullscreenDetector(): void {
+			((): void => {
 			// True when the window is in any flavour of fullscreen:
 			//   - HTML5 fullscreen API (Element.requestFullscreen).
 			//   - CSS display-mode media query (browser-level chromeless).
@@ -142,9 +143,7 @@
 			};
 
 			const Apply = (): void => {
-				const Active = IsFullscreen();
-
-				document.body?.classList.toggle("land-fullscreen", Active);
+				document.body?.classList.toggle("land-fullscreen", IsFullscreen());
 			};
 
 			// Initial pass once `<body>` is mountable.
@@ -183,12 +182,7 @@
 				// matchMedia listener attach can throw on very old WebViews -
 				// initial Apply() plus resize listener are sufficient.
 			}
-		}
-
-		function Initialise(): void {
-			InstallStylesheet();
-
-			InstallFullscreenDetector();
+		})();
 		}
 
 		if (document.readyState === "loading") {
@@ -198,7 +192,5 @@
 		} else {
 			Initialise();
 		}
-	}
-
-	MacTitlebarOffsetCSS();
+	})();
 })();

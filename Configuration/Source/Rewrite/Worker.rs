@@ -283,21 +283,19 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	let mut Edits:Vec<Patch::Edit> = Vec::new();
 
 	for (Start, End, Replaced) in &Workers.Found {
-		let Expected = match Text.get(*Start..*End) {
-			Some(Each) => Each.to_string(),
-
-			None => {
-				return Err(vec![format!(
-					"{}: a construction span is outside the source",
-					FilePath
-				)]);
-			},
-		};
-
 		Edits.push(Patch::Edit {
 			End:*End,
 
-			Expected,
+			Expected:match Text.get(*Start..*End) {
+				Some(Each) => Each.to_string(),
+
+				None => {
+					return Err(vec![format!(
+						"{}: a construction span is outside the source",
+						FilePath
+					)]);
+				},
+			},
 
 			Replacement:Replaced.clone(),
 

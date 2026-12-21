@@ -92,11 +92,12 @@ pub fn Write(
 	std::fs::create_dir_all(Dir)
 		.map_err(|Cause| format!("fact tree dir {}: {Cause}", Dir.display()))?;
 
-	let Text = serde_json::to_string_pretty(Rows)
-		.map_err(|Cause| format!("fact tree lifecyclePhase: {Cause}"))?;
-
-	std::fs::write(Dir.join("lifecyclePhase.json"), Text)
-		.map_err(|Cause| format!("fact tree write lifecyclePhase: {Cause}"))?;
+	std::fs::write(
+		Dir.join("lifecyclePhase.json"),
+		serde_json::to_string_pretty(Rows)
+			.map_err(|Cause| format!("fact tree lifecyclePhase: {Cause}"))?,
+	)
+	.map_err(|Cause| format!("fact tree write lifecyclePhase: {Cause}"))?;
 
 	Ok(Rows.len())
 }

@@ -21,7 +21,7 @@
  */
 
 (() => {
-	function WebViewPolyfills(): void {
+	((): void => {
 		if (typeof window === "undefined") return;
 
 		const Land = window as unknown as Record<string, unknown>;
@@ -77,9 +77,6 @@
 
 		const OriginalBlob = globalThis.Blob;
 
-		const NameShim =
-			"var __defProp=Object.defineProperty;var __name=(t,v)=>__defProp(t,'name',{value:v,configurable:true});\n";
-
 		const Origin = window.location.origin;
 
 		const PatchedBlob = function PatchedBlob(
@@ -106,7 +103,7 @@
 					).replace(/vscode-file:\/\/vscode-app\//g, Origin + "/");
 				});
 
-				RewrittenParts = [NameShim, ...RewrittenParts];
+				RewrittenParts = ["var __defProp=Object.defineProperty;var __name=(t,v)=>__defProp(t,'name',{value:v,configurable:true});\n", ...RewrittenParts];
 			}
 
 			return new OriginalBlob(RewrittenParts, Options);
@@ -116,7 +113,5 @@
 			OriginalBlob.prototype;
 
 		globalThis.Blob = PatchedBlob;
-	}
-
-	WebViewPolyfills();
+	})();
 })();

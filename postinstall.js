@@ -49,7 +49,13 @@ function getPlatform() {
 	return platform;
 }
 
-function getArchitecture() {
+/**
+ * Install the platform-specific binary
+ */
+async function installBinary() {
+	const platform = getPlatform();
+
+	const architecture = (() => {
 	const arch = process.arch;
 
 	const architecture = {
@@ -66,15 +72,7 @@ function getArchitecture() {
 	}
 
 	return architecture;
-}
-
-/**
- * Install the platform-specific binary
- */
-async function installBinary() {
-	const platform = getPlatform();
-
-	const architecture = getArchitecture();
+})();
 
 	const packageName = `@codeeditorland/rest-${platform}-${architecture}`;
 

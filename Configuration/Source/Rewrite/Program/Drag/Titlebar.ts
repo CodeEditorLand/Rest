@@ -50,8 +50,6 @@ if (!(globalThis as any).__LAND_TITLEBAR_DRAG_REGION__) {
 	) {
 		const Attribute = "data-tauri-drag-region";
 
-		const Selector = ".titlebar-drag-region";
-
 		const DragSelectors: string[] = __LAND_DRAG_SELECTORS__;
 
 		const NoDragSelectors: string[] = __LAND_NO_DRAG_SELECTORS__;
@@ -94,7 +92,7 @@ if (!(globalThis as any).__LAND_TITLEBAR_DRAG_REGION__) {
 			try {
 				if (!Root || Root.nodeType !== 1) return;
 
-				if (Root.matches && Root.matches(Selector)) {
+				if (Root.matches && Root.matches(".titlebar-drag-region")) {
 					Stamp_One(Root, "");
 				}
 

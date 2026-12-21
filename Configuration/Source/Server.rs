@@ -239,12 +239,12 @@ pub async fn Fn() -> anyhow::Result<()> {
 	let Packages:Vec<Dependency::Package> = Packages
 		.into_iter()
 		.filter(|Each| {
-			let Side_Ok =
-				Each.Sides.iter().any(|Side| Needed.contains(&Side.as_str()));
-
-			let Lean_Ok = !Lean_Dropped.contains(&Each.Name);
-
-			let Keep = Each.Name != "vsda" && Side_Ok && Lean_Ok;
+			let Keep = Each.Name != "vsda"
+				&& Each
+					.Sides
+					.iter()
+					.any(|Side| Needed.contains(&Side.as_str()))
+				&& (!Lean_Dropped.contains(&Each.Name));
 
 			if !Keep && Each.Name != "vsda" {
 				Omitted.push(Each.Name.clone());
@@ -350,8 +350,6 @@ pub async fn Fn() -> anyhow::Result<()> {
 		},
 	);
 
-	let Stripped = Realised.Written.len();
-
 	for Each in &Realised.Refused {
 		println!("refused	{}: {}", Each.Module, Each.Reason);
 	}
@@ -385,7 +383,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 	println!(
 		"carried	{} asset(s) \\ stripped {} module(s) \\ {} map(s) dropped \\ \
 		 bundle written",
-		Assets, Stripped, Dropped
+		Assets,
+		Realised.Written.len(),
+		Dropped
 	);
 
 	let PlaceStarted = std::time::Instant::now();

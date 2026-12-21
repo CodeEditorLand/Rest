@@ -175,8 +175,6 @@ impl<'a> Visit<'a> for Collector<'a> {
 					Some(Kind) => {
 						let Arg = Kind.Arg.clone();
 
-						let Value = Kind.Value.clone();
-
 						let ID = Kind.ID.clone();
 
 						let Index = Arg
@@ -189,7 +187,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 							self.Text,
 							It,
 							&Arg,
-							&Value,
+							&Kind.Value.clone(),
 							&self.Consts,
 						) {
 							Some((Key, Start)) => {

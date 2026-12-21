@@ -128,7 +128,8 @@ fn nls_round_trip() {
 /// unrelated receivers, and keeps the first default for duplicate keys.
 #[test]
 fn nls_extract_refuses_non_string_literals() {
-	let Source = r#"
+	let Entries = NLS::Extract::Fn(
+		r#"
 const A = localize('key.a', 'Default A');
 const B = localize(KEY_CONSTANT, 'Ignored key');
 const C = localize('key.c', someValue);
@@ -137,9 +138,8 @@ const E = localize('key.e', 42);
 const F = other.localize('key.f', 'Ignored receiver');
 const G = nls.localize('key.a', 'Second default');
 const H = nls.localize2('key.h', 'Default H');
-"#;
-
-	let Entries = NLS::Extract::Fn(Source);
+"#,
+	);
 
 	assert_eq!(Entries.len(), 2);
 

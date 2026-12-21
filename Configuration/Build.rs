@@ -60,9 +60,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	Compositional::Environment::Package_Boilerplate(&mut Directives)?;
 
-	let Package = std::env::current_dir()?;
-
-	Identity::Emit::Fn(&mut Directives, &Package)?;
+	Identity::Emit::Fn(&mut Directives, &std::env::current_dir()?)?;
 
 	// A `Fact::*!` expansion reads the store at compile time; without this
 	// trigger a re-derived fact would leave a stale expansion cached.

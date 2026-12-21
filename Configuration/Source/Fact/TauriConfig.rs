@@ -69,11 +69,12 @@ pub fn Write(
 	std::fs::create_dir_all(Dir)
 		.map_err(|Cause| format!("fact tree dir {}: {Cause}", Dir.display()))?;
 
-	let Text = serde_json::to_string_pretty(Rows)
-		.map_err(|Cause| format!("fact tree tauriConfig: {Cause}"))?;
-
-	std::fs::write(Dir.join("tauriConfig.json"), Text)
-		.map_err(|Cause| format!("fact tree write tauriConfig: {Cause}"))?;
+	std::fs::write(
+		Dir.join("tauriConfig.json"),
+		serde_json::to_string_pretty(Rows)
+			.map_err(|Cause| format!("fact tree tauriConfig: {Cause}"))?,
+	)
+	.map_err(|Cause| format!("fact tree write tauriConfig: {Cause}"))?;
 
 	Ok(Rows.len())
 }

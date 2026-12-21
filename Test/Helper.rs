@@ -64,9 +64,7 @@ fn Emitted() -> PathBuf {
 /// rather than left as a `require` call inside ESM output.
 #[test]
 fn InlinesRequireFormOfRuntimeHelpers() {
-	let Code = "var _decorateParam = require(\"@oxc-project/runtime/helpers/decorateParam\");\nclass Service {}\n".to_string();
-
-	let Out = Inline::Runtime::Fn(Code);
+	let Out = Inline::Runtime::Fn("var _decorateParam = require(\"@oxc-project/runtime/helpers/decorateParam\");\nclass Service {}\n".to_string());
 
 	assert!(!Out.contains("oxc-project"), "no helper require remains: {Out}");
 

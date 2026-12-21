@@ -403,7 +403,7 @@ fn services_collector_is_the_generic_matcher() {
 fn the_matcher_survives_odd_inputs() {
 	let Kinds = Rest::Fact::Kinds::Defaults();
 
-	let Snippets = [
+	for Source in [
 		"registerCommand();",
 		"registerCommand('', () => {});",
 		"registerCommand(`tpl`, () => {});",
@@ -421,9 +421,7 @@ fn the_matcher_survives_odd_inputs() {
 		"const C = 'c'; registry.registerKeybindingRule({ id: C, primary: \
 		 undefined });",
 		"registerCommand('\u{00e9}\u{4e2d}', () => {});",
-	];
-
-	for Source in Snippets {
+	] {
 		let Allocator = Allocator::default();
 
 		let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
