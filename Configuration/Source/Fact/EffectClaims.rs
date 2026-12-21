@@ -156,7 +156,8 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row>, String> {
 		}
 
 		for (Method, Kind) in Claims {
-			let Known = Kind == "Exact" && Wires.contains(&Normalise(&Method));
+			let Known =
+				Kind == "Exact" && Resolves(&Wires, &Normalise(&Method));
 
 			Out.push(Row {
 				Domain:Domain.clone(),
@@ -190,6 +191,35 @@ pub fn Write(Dir:&Path, Rows:&[Row]) -> Result<usize, String> {
 	.map_err(|Cause| format!("fact tree write effectClaims: {Cause}"))?;
 
 	Ok(Rows.len())
+}
+
+/// Domain-prefix → wire-prefix aliases: upstream declares the dotted claim
+/// spelling, not the channel wire prefix, so the few prefixes that differ are
+/// named here and used only for `Known` resolution.
+const Alias:&[(&str, &str)] = &[
+	("authentication:", "auth:"),
+	("command:", "commands:"),
+	("filesystem:", "file:"),
+	("task:", "tasks:"),
+	("workspace:", "workspaces:"),
+];
+
+/// Whether a normalised exact claim names a channel wire, directly or through
+/// the authored domain-prefix alias map.
+fn Resolves(Wires:&BTreeSet<String>, Claim:&str) -> bool {
+	if Wires.contains(Claim) {
+		return true;
+	}
+
+	for (From, To) in Alias {
+		if let Some(Rest) = Claim.strip_prefix(From) {
+			if Wires.contains(&format!("{To}{Rest}")) {
+				return true;
+			}
+		}
+	}
+
+	false
 }
 
 /// Fold a claim or wire into one comparison spelling: lowercase, with `.`

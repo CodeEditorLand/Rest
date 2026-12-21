@@ -15,12 +15,25 @@
 //! - Refuses a kind whose node or callee does not match with no hit (mechanism:
 //!   `Option`/`match`); a non-numeric argument position falls back to index 0
 //!   rather than refusing the row.
+//! - `MUST` resolve a key that is a parameter of a same-file top-level helper
+//!   function through that function's same-file call sites: when `Key_Of`
+//!   yields `None` and `Extract::Key_Ident` names a parameter of the enclosing
+//!   top-level function, one hit is emitted per call site with `Key` resolved
+//!   from the call's argument at the parameter's index and `Line`/`Call_Line`
+//!   set to the call site line (mechanism: `Helpers_Of` pre-pass, `Site`
+//!   table and `Collector::visit_function`).
 //!
 //! ## Limits
 //!
 //! - Only `CallExpression` and `VariableDeclarator` nodes are matched.
 //! - A hit with an empty key is dropped; object-literal properties are read
 //!   from the argument at the numeric index.
+//! - Helper-parameter resolution covers same-file top-level
+//!   `FunctionDeclaration`s only: no cross-file helper calls, no nested
+//!   functions, no forwarding of a parameter through another call or object
+//!   field, and one level only. Helper call arguments resolve from string
+//!   literals and the supplied enum table (`Enums`), not from file-local
+//!   variables.
 //!
 //! Because: key extraction and target text live in `Extract` and `Target`, so
 //! this module is only the selection and the visitor that emits hits.
@@ -33,10 +46,14 @@ use oxc_ast::ast::{
 	BindingPattern,
 	CallExpression,
 	Expression,
+	Function,
 	ObjectPropertyKind,
+	Program,
 	PropertyKey,
+	Statement,
 };
 use oxc_ast_visit::{Visit, walk};
+use oxc_syntax::scope::ScopeFlags;
 
 /// One matched fact: the kind, the literal key, the line, and for calls the
 /// second argument text and the first service-shaped identifier in it.
@@ -101,11 +118,131 @@ pub fn From_With<'a>(
 		Consts.insert(Key.clone(), Value.clone());
 	}
 
-	let mut Collector = Collector { Consts, Kinds, Out:Vec::new(), Text };
+	let Helpers = Helpers_Of(Text, Program, &Consts);
+
+	let mut Collector = Collector {
+		Consts,
+		Current:None,
+		Depth:0,
+		Helpers,
+		Kinds,
+		Out:Vec::new(),
+		Text,
+	};
 
 	Collector.visit_program(Program);
 
 	Collector.Out
+}
+
+/// One same-file call site of a helper function: its line and each argument
+/// resolved to a string key.
+struct Site {
+	Line:u32,
+
+	Args:Vec<Option<String>>,
+}
+
+/// Same-file top-level helper functions: each parameter name list and the
+/// call sites that pass a key into it.
+struct Helpers {
+	Params:bbtree::unsync::BBTreeMap<String, Vec<String>>,
+
+	Sites:Vec<(String, Site)>,
+}
+
+/// The call-site visitor for the helper pre-pass.
+struct Site_Collector<'a> {
+	Text:&'a str,
+
+	Params:&'a bbtree::unsync::BBTreeMap<String, Vec<String>>,
+
+	Consts:&'a bbtree::unsync::BBTreeMap<String, String>,
+
+	Sites:&'a mut Vec<(String, Site)>,
+}
+
+impl<'a> Visit<'a> for Site_Collector<'_> {
+	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
+		match Callee_Name(&It.callee) {
+			Some(Callee) => {
+				if self.Params.contains_key(&Callee) {
+					let Args:Vec<Option<String>> = (0..It.arguments.len())
+						.map(|Index| {
+							Extract::Arg_Value(
+								self.Text,
+								It,
+								Index,
+								self.Consts,
+							)
+						})
+						.collect();
+
+					let Line = Extract::Line_Of(self.Text, It.span.start);
+
+					self.Sites.push((Callee, Site { Args, Line }));
+				}
+			},
+
+			None => {},
+		}
+
+		walk::walk_call_expression(self, It);
+	}
+}
+
+/// Collect the same-file top-level `FunctionDeclaration` parameter names and
+/// the same-file call sites per helper callee, each argument resolved through
+/// `Extract::Arg_Value`.
+fn Helpers_Of<'a>(
+	Text:&'a str,
+
+	Program:&Program<'a>,
+
+	Consts:&bbtree::unsync::BBTreeMap<String, String>,
+) -> Helpers {
+	let mut Params:bbtree::unsync::BBTreeMap<String, Vec<String>> =
+		bbtree::unsync::BBTreeMap::new();
+
+	for One in &Program.body {
+		let Statement::FunctionDeclaration(Fn_Decl) = One else {
+			continue;
+		};
+
+		let Some(ID) = &Fn_Decl.id else {
+			continue;
+		};
+
+		let Names:Vec<String> = Fn_Decl
+			.params
+			.items
+			.iter()
+			.filter_map(|Param| {
+				match &Param.pattern {
+					BindingPattern::BindingIdentifier(Ident) => {
+						Some(Ident.name.to_string())
+					},
+
+					_ => None,
+				}
+			})
+			.collect();
+
+		Params.insert(ID.name.to_string(), Names);
+	}
+
+	let mut Sites:Vec<(String, Site)> = Vec::new();
+
+	let mut Collector = Site_Collector {
+		Consts,
+		Params:&Params,
+		Sites:&mut Sites,
+		Text,
+	};
+
+	Collector.visit_program(Program);
+
+	Helpers { Params, Sites }
 }
 
 /// The callee name for an identifier or static member call.
@@ -145,6 +282,15 @@ struct Collector<'a> {
 
 	/// The file-local and enum constant table.
 	Consts:bbtree::unsync::BBTreeMap<String, String>,
+
+	/// The same-file helper functions and their call sites.
+	Helpers:Helpers,
+
+	/// The enclosing top-level function name and parameter names, if any.
+	Current:Option<(String, Vec<String>)>,
+
+	/// The function nesting depth, so only top-level functions qualify.
+	Depth:usize,
 }
 
 impl<'a> Collector<'a> {
@@ -168,6 +314,31 @@ impl<'a> Collector<'a> {
 }
 
 impl<'a> Visit<'a> for Collector<'a> {
+	fn visit_function(&mut self, It:&Function<'a>, Flags:ScopeFlags) {
+		let Previous = self.Current.take();
+
+		let Was_Top = self.Depth == 0;
+
+		self.Depth += 1;
+
+		if Was_Top {
+			if let Some(ID) = &It.id {
+				if let Some(Params) =
+					self.Helpers.Params.get(ID.name.as_str())
+				{
+					self.Current =
+						Some((ID.name.to_string(), Params.clone()));
+				}
+			}
+		}
+
+		walk::walk_function(self, It, Flags);
+
+		self.Depth -= 1;
+
+		self.Current = Previous;
+	}
+
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		match Callee_Name(&It.callee) {
 			Some(Callee) => {
@@ -223,7 +394,85 @@ impl<'a> Visit<'a> for Collector<'a> {
 								});
 							},
 
-							None => {},
+							None => {
+								let Current = self.Current.clone();
+
+								if let Some((Enclosing, Params)) =
+									Current
+								{
+									if let Some(Param) =
+										Extract::Key_Ident(It, &Arg)
+									{
+										if let Some(Position) = Params
+											.iter()
+											.position(|Each| {
+												*Each == Param
+											})
+										{
+											let Target = Target::Target_Of(
+												self.Text,
+												It,
+											);
+
+											let Service =
+												Target::First_Service(
+													&Target,
+												);
+
+											let Interface =
+												Target::Interface_Of(
+													self.Text,
+													It,
+												);
+
+											let Props =
+												Extract::Props_Of(
+													self.Text,
+													It,
+													Index,
+												);
+
+											for (Callee, Site) in
+												&self.Helpers.Sites
+											{
+												if *Callee
+													!= Enclosing
+												{
+													continue;
+												}
+
+												let Some(Some(Key)) =
+													Site.Args.get(
+														Position,
+													)
+												else {
+													continue;
+												};
+
+												if Key.is_empty() {
+													continue;
+												}
+
+												self.Out.push(Hit {
+													Call_Line:Site.Line,
+													ID:ID.clone(),
+													Interface:Interface
+														.clone(),
+													Key:Key.clone(),
+													Line:Site.Line,
+													Props:Props
+														.clone(),
+													Service:Service
+														.clone(),
+													Symbol:String::new(),
+													Target:Target
+														.clone(),
+												});
+											}
+										}
+									}
+								}
+							},
 						}
 					},
 

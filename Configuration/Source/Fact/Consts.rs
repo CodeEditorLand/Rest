@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `From(&Program) -> Vec<(String, String)>`: every `const NAME = 'literal'`
-//!   declarator whose name is all-caps (`A-Z`, `0-9`, `_`) or channel-shaped
-//!   (`ipc*`, `*Channel`, `*ChannelName`) and whose initializer is a string
-//!   literal (or a `TSAs` string literal), as `(NAME, value)` pairs in
+//!   declarator whose name is all-caps (`A-Z`, `0-9`, `_`) or shaped
+//!   (`ipc*`, `*Channel`, `*ChannelName`, `*Id`) and whose initializer is a
+//!   string literal (or a `TSAs` string literal), as `(NAME, value)` pairs in
 //!   declaration order.
 //! - `Scan(&[(&Path, &str)]) -> BBTreeMap<String, String>`: builds the
 //!   cross-file constant table over candidate files' already-read text,
@@ -60,7 +60,8 @@ impl<'a> Visit<'a> for Collector {
 		let Shaped = Caps
 			|| Name.starts_with("ipc")
 			|| Name.ends_with("Channel")
-			|| Name.ends_with("ChannelName");
+			|| Name.ends_with("ChannelName")
+			|| Name.ends_with("Id");
 
 		if Shaped {
 			let Value = match &It.init {

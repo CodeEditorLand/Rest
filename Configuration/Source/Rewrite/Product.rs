@@ -12,7 +12,7 @@
 //! - `MUST` be idempotent: a replaced string no longer contains its `From`
 //!   form, so a second pass returns `None` (mechanism: `Text.contains`).
 //! - `MUST` map the upstream OSS identity to the values
-//!   `Element/Sky/Public/product.json` declares; `Table_Matches_Product_Json`
+//!   `Element/Sky/Public/product.json` declares; `Table_Matches_Product_JSON`
 //!   fails when either side changes alone.
 //!
 //! ## Limits
@@ -98,7 +98,7 @@ mod Test {
 	/// Every product.json identity the table carries maps to the value
 	/// `Element/Sky/Public/product.json` declares today.
 	#[test]
-	fn Table_Matches_Product_Json() {
+	fn Table_Matches_Product_JSON() {
 		let Path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
 			.join("../Sky/Public/product.json");
 

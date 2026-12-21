@@ -20,10 +20,12 @@
 //!
 //! - Keybindings, ExtensionPoints, Menus, StateFamilies and Events carry
 //!   `Module` (and a line) only; their row shapes have no digest or side.
-//! - Keybindings and menus are interpreted from generic matcher hits; a
-//!   `FactKind` row other than `Keybindings`, `ExtensionPoints`, `Menus`,
-//!   `ChannelUse`, `RemoteServiceMain` or `RemoteServiceShared` contributes
-//!   only to `Matched`.
+//! - Keybindings and extension points are interpreted from generic matcher
+//!   hits; menus are read by `Fact::Menus::From` because the `appendMenuItems`
+//!   array form carries no `1.command` (the `Menus` `FactKind` row still
+//!   counts in `Matched`); a `FactKind` row other than `Keybindings`,
+//!   `ExtensionPoints`, `Menus`, `ChannelUse`, `RemoteServiceMain` or
+//!   `RemoteServiceShared` contributes only to `Matched`.
 //! - Does not filter test fixtures; the caller's file list decides selection.
 //!
 //! Because: each fact once had its own walk, read, hash and parse of the whole
@@ -171,8 +173,9 @@ pub fn Fn(
 		));
 	}
 
-	// Keybindings, extension points and menus are rows of `FactKind`,
-	// interpreted by the one generic matcher: no bespoke visitor per family.
+	// Keybindings and extension points are rows of `FactKind`, interpreted by
+	// the one generic matcher: no bespoke visitor per family. Menus are read
+	// by their own collector because the array form carries no `1.command`.
 	for Hit in
 		crate::Fact::Match::From_With(Text, &Parsed.program, Kinds, Enums)
 	{
@@ -229,19 +232,7 @@ pub fn Fn(
 				});
 			},
 
-			"Menus" => {
-				Out.Menus.push(Store::Menu::Type {
-					Command:Hit.Key.clone(),
-
-					Group:Prop("group"),
-
-					Line:Some(Hit.Call_Line),
-
-					Module:Relative.to_string(),
-
-					When:Prop("when"),
-				});
-			},
+			"Menus" => {},
 
 			"ChannelUse" => {
 				let Plane = String::from("RendererMain");
@@ -317,6 +308,12 @@ pub fn Fn(
 
 			_ => {},
 		}
+	}
+
+	for mut One in crate::Fact::Menus::From(Text, &Parsed.program, Enums) {
+		One.Module = Relative.to_string();
+
+		Out.Menus.push(One);
 	}
 
 	Out.Surfaces.extend(crate::Fact::IPCRendererUse::From(

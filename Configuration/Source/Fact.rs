@@ -74,6 +74,9 @@ pub mod Contribution;
 /// One generic matcher over the declared `FactKind` patterns.
 pub mod Match;
 
+/// The menu items the source appends, in both call shapes.
+pub mod Menus;
+
 /// The fact families declared as patterns over the source AST.
 pub mod Kinds;
 

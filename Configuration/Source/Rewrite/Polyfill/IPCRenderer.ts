@@ -561,6 +561,19 @@ function ServeSharedProcessPort(Port: MessagePort): void {
 
 	Port.onmessage = (Event: MessageEvent) => {
 		try {
+			// Probe counters for diagnostics: how many frames reached this port
+			// and which channel:method pairs they carried.
+			const Probe: { Frames: number; Calls: string[] } = ((
+				window as unknown as {
+					__LAND_SHARED_PROCESS__?: {
+						Frames: number;
+						Calls: string[];
+					};
+				}
+			).__LAND_SHARED_PROCESS__ ??= { Frames: 0, Calls: [] });
+
+			Probe.Frames += 1;
+
 			// VS Code's MessagePort protocol posts the VSBuffer's `Uint8Array`
 			// (`message.buffer`), not a bare ArrayBuffer; accept both.
 			const Raw = Event.data;
@@ -595,6 +608,12 @@ function ServeSharedProcessPort(Port: MessagePort): void {
 
 			const MethodName = String(HeaderArr[3] ?? "");
 
+			Probe.Calls.push(`${ChannelName}:${MethodName}`);
+
+			if (Probe.Calls.length > 50) {
+				Probe.Calls.shift();
+			}
+
 			const Respond = (Result: unknown): void => {
 				const Frame = BuildIPCMessage(
 					[201, RequestID],
@@ -602,7 +621,7 @@ function ServeSharedProcessPort(Port: MessagePort): void {
 					ShapeBinaryResult(MethodName, Result),
 				);
 
-				Port.postMessage(Frame.buffer);
+				Port.postMessage(Frame);
 			};
 
 			const Fail = (RawCause: unknown): void => {
@@ -619,7 +638,7 @@ function ServeSharedProcessPort(Port: MessagePort): void {
 					},
 				);
 
-				Port.postMessage(Frame.buffer);
+				Port.postMessage(Frame);
 			};
 
 			const TauriCommand = MapChannelMethodToTauri(
@@ -649,6 +668,11 @@ function ServeSharedProcessPort(Port: MessagePort): void {
 				.catch(Fail);
 		} catch {}
 	};
+
+	// Announce the channel server: VS Code's `ChannelClient` stays
+	// `Uninitialized` and queues every request until it receives the
+	// `ResponseType.Initialize` (200) frame from the server side of the port.
+	Port.postMessage(BuildIPCMessage([200], undefined));
 
 	Port.start();
 }

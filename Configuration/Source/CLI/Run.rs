@@ -34,6 +34,8 @@ pub mod Explore;
 
 pub mod Fact;
 
+pub mod History;
+
 pub mod Model;
 
 pub mod Options;
@@ -143,6 +145,10 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 		Some(Enum::Model) => Model::Fn(),
 
 		Some(Enum::Fact) => Fact::Fn(),
+
+		Some(Enum::History { Path, Out, Cursor, GitRoot, Json }) => {
+			History::Fn(&Path, Out.as_deref(), Cursor.as_deref(), GitRoot.as_deref(), Json)
+		},
 
 		Some(Enum::Server) => Server::Fn().await,
 

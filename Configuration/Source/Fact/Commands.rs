@@ -3,20 +3,16 @@
 //! ## Contract
 //!
 //! - `From(<Text>, &Program) -> Vec<Store::Command::Type>`: collects command
-//!   ids from `registerCommand('id', ...)` and `registerCommandAlias('alias',
-//!   ...)` calls (bare or member), object `id` properties, class `ID` fields
-//!   and `new ApiCommand(...)` first two string arguments, each with the line
-//!   of the call/property/field. A file-local string constant used as an
-//!   argument resolves to its value but the constant declaration itself is
-//!   not a row (the call site is the evidence; the store key `ID@Module`
-//!   would collapse the two).
-//! - `MUST` resolve a file-local string constant used as a call argument, an
-//!   object `id` value or a `registerCommand`/`registerCommandAlias` first
-//!   argument (mechanism: `Consts` map).
-//! - `MUST` record a `registerCommand` first argument verbatim, and filter
-//!   constant, `id`-property, `ID`-field and `ApiCommand` ids through `Looks`
-//!   (contains `.` and no space), except `ApiCommand` ids starting with `_` or
-//!   equal to `setContext` (mechanism: `Looks`).
+//!   ids only from `registerCommand('id', ...)` and
+//!   `registerCommandAlias('alias', ...)` calls (bare or member), each with the
+//!   line of the call. A file-local string constant used as the first argument
+//!   resolves to its value; the constant declaration itself is not a row (the
+//!   call site is the evidence).
+//! - `MUST` resolve a file-local string constant used as a
+//!   `registerCommand`/`registerCommandAlias` first argument (mechanism:
+//!   `Consts` map).
+//! - `MUST` record a `registerCommand` first argument verbatim (mechanism:
+//!   `Push_With`).
 //! - Refuses a non-string or unresolved id (mechanism: `Option`/`match`).
 //!
 //! ## Limits
@@ -25,6 +21,9 @@
 //!   `Derivation` are filled.
 //! - Constants are collected only from `const`/`let` string literal or `TSAs`
 //!   string initializers in the same file.
+//! - Object `id` properties, class `ID` fields and `new ApiCommand(...)` are
+//!   not registration sites and emit no rows; the oracle counts only
+//!   `registerCommand`/`registerCommandAlias` calls.
 //! - Parse failures are the caller's (`Fact::Scan`) responsibility.
 //!
 //! Because: commands are part of the capability surface an Element must keep,
@@ -32,15 +31,7 @@
 
 use bbtree::unsync::BBTreeMap;
 use oxc_ast::ast::{
-	Argument,
-	BindingPattern,
-	CallExpression,
-	Expression,
-	NewExpression,
-	ObjectProperty,
-	PropertyDefinition,
-	PropertyKey,
-	VariableDeclarator,
+	Argument, BindingPattern, CallExpression, Expression, VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::GetSpan;
@@ -100,14 +91,6 @@ impl<'a> Collector<'a> {
 		}
 	}
 
-	/// Whether an id looks like a dotted command id with no spaces.
-	fn Looks(&self, ID:&str) -> bool { ID.contains('.') && !ID.contains(' ') }
-
-	/// Record one command row at the 1-based line of `Start`.
-	fn Push(&mut self, ID:&str, Start:u32) {
-		self.Push_With(ID, Start, "oxc:registerCommand");
-	}
-
 	/// Record one command row with an explicit derivation at the 1-based line
 	/// of `Start`.
 	fn Push_With(&mut self, ID:&str, Start:u32, Derivation:&str) {
@@ -163,9 +146,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 							Some(Text) => {
 								// The const table resolves identifier arguments at
 								// the call site; the const declaration itself is
-								// not a registration (the call site is the
-								// evidence, and the store key collapses both to
-								// the same `ID@Module` row).
+								// not a registration.
 								self.Consts.insert(
 									Ident.name.to_string(),
 									Text.clone(),
@@ -184,109 +165,6 @@ impl<'a> Visit<'a> for Collector<'a> {
 		}
 
 		walk::walk_variable_declarator(self, It);
-	}
-
-	fn visit_object_property(&mut self, It:&ObjectProperty<'a>) {
-		let Key = match &It.key {
-			PropertyKey::StaticIdentifier(One) => Some(One.name.as_str()),
-
-			_ => None,
-		};
-
-		if Key == Some("id") {
-			let Text = match &It.value {
-				Expression::StringLiteral(One) => {
-					One.value.as_str().map(|Each| Each.to_string())
-				},
-
-				Expression::Identifier(One) => {
-					self.Consts.get(One.name.as_str()).cloned()
-				},
-
-				_ => None,
-			};
-
-			match Text {
-				Some(Text) => {
-					if self.Looks(&Text) {
-						self.Push(&Text, It.span.start);
-					}
-				},
-
-				None => {},
-			}
-		}
-
-		walk::walk_object_property(self, It);
-	}
-
-	fn visit_property_definition(&mut self, It:&PropertyDefinition<'a>) {
-		let Key = match &It.key {
-			PropertyKey::StaticIdentifier(One) => Some(One.name.as_str()),
-
-			_ => None,
-		};
-
-		if Key == Some("ID") {
-			match &It.value {
-				Some(Value) => {
-					let Text = match Value {
-						Expression::StringLiteral(One) => {
-							One.value.as_str().map(|Each| Each.to_string())
-						},
-
-						_ => None,
-					};
-
-					match Text {
-						Some(Text) => {
-							if self.Looks(&Text) {
-								self.Push(&Text, It.span.start);
-							}
-						},
-
-						None => {},
-					}
-				},
-
-				None => {},
-			}
-		}
-
-		walk::walk_property_definition(self, It);
-	}
-
-	fn visit_new_expression(&mut self, It:&NewExpression<'a>) {
-		match &It.callee {
-			Expression::Identifier(Callee) => {
-				if Callee.name == "ApiCommand" {
-					for Each in It.arguments.iter().take(2) {
-						match Each {
-							Argument::StringLiteral(One) => {
-								match One.value.as_str() {
-									Some(Text) => {
-										if self.Looks(Text)
-											|| Text.starts_with('_')
-											|| Text == "setContext"
-										{
-											self.Push(Text, It.span.start);
-										}
-									},
-
-									None => {},
-								}
-							},
-
-							_ => {},
-						}
-					}
-				}
-			},
-
-			_ => {},
-		}
-
-		walk::walk_new_expression(self, It);
 	}
 
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {

@@ -24,7 +24,7 @@
 //!   non-empty marker is already present (mechanism: `Text.contains`).
 //! - Render helpers (`Render`, `Render_Program`, `Worker_*_Bootstrap`,
 //!   `Sequential_Loader_For`, `Icon_*`, `OutputFolder_*`,
-//!   `Substitute_Re_Export_*`, `Loader_Base_Url_For`, `Worker_Url_For`)
+//!   `Substitute_Re_Export_*`, `Loader_Base_URL_For`, `Worker_URL_For`)
 //!   substitute placeholders in the included `.ts` programs.
 //!
 //! ## Limits
@@ -815,7 +815,7 @@ pub fn Substitute_Re_Export_Default(Specifier:&str) -> String {
 }
 
 /// The loader base URL for one application path (from `Loader/BaseURL.ts`).
-pub fn Loader_Base_Url_For(Application:&str) -> String {
+pub fn Loader_Base_URL_For(Application:&str) -> String {
 	Render(
 		{
 			let Eliminated:&str = Program!("Loader/BaseURL");
@@ -829,7 +829,7 @@ pub fn Loader_Base_Url_For(Application:&str) -> String {
 
 /// One worker entry URL for one application path and resolved entry (from
 /// `Worker/URL.ts`).
-pub fn Worker_Url_For(Application:&str, Entry:&str) -> String {
+pub fn Worker_URL_For(Application:&str, Entry:&str) -> String {
 	Render(
 		{
 			let Eliminated:&str = Program!("Worker/URL");

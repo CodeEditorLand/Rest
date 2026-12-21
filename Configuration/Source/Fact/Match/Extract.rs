@@ -12,6 +12,12 @@
 //! - `Key_Of(&str, &CallExpression, <Arg>, <Value>, &BBTreeMap) ->
 //!   Option<(String, u32)>`: the key and its source start for an index or
 //!   `index.property` argument, with the `Const` and `Text` value forms.
+//! - `Arg_Value(&str, &CallExpression, <Index>, &BBTreeMap) -> Option<String>`:
+//!   one argument resolved as a string literal, an identifier through `Consts`
+//!   or a static member `Object.Property` through `Consts`.
+//! - `Key_Ident(&CallExpression, <Arg>) -> Option<String>`: the identifier
+//!   written at the key position (for a `index.property` argument, the
+//!   property value), so the matcher can recognise a helper parameter.
 //! - Refuses a missing argument or unresolvable key with `None` (mechanism:
 //!   `Option`/`match`), and skips a property without a static identifier key
 //!   (mechanism: `continue`).
@@ -22,6 +28,9 @@
 //!   skipped.
 //! - No general constant evaluation: keys resolve only from string literals,
 //!   the supplied `Consts` table and, in the `Text` form, raw source text.
+//! - `Key_Ident` reads only an `Identifier` at the key position; a parameter
+//!   forwarded through an expression, destructuring or a call is not
+//!   recognised.
 //!
 //! Because: one matcher serves every declared `FactKind`, so the differing key
 //! spellings live here as arms rather than as more visitors.
@@ -105,6 +114,106 @@ pub fn Props_Of(
 	Out
 }
 
+/// One call argument resolved to a string key: a string literal, an identifier
+/// through `Consts`, or a static member `Object.Property` through `Consts`.
+pub fn Arg_Value(
+	Text:&str,
+
+	Call:&CallExpression<'_>,
+
+	Index:usize,
+
+	Consts:&bbtree::unsync::BBTreeMap<String, String>,
+) -> Option<String> {
+	match Call.arguments.get(Index) {
+		Some(Argument::StringLiteral(One)) => {
+			One.value.as_str().map(str::to_string)
+		},
+
+		Some(Argument::Identifier(Ident)) => {
+			Consts.get(Ident.name.as_str()).cloned()
+		},
+
+		Some(Argument::StaticMemberExpression(Member)) => {
+			let Span = Member.object.span();
+
+			let Start = (Span.start as usize).min(Text.len());
+
+			let End = (Span.end as usize).min(Text.len());
+
+			let Object = Text[Start..End].trim();
+
+			Consts
+				.get(&format!(
+					"{Object}.{}",
+					Member.property.name.as_str()
+				))
+				.cloned()
+		},
+
+		_ => None,
+	}
+}
+
+/// The identifier written at the key position for one `Arg` spelling, so the
+/// matcher can recognise a parameter of an enclosing helper function.
+pub fn Key_Ident(
+	Call:&CallExpression<'_>,
+
+	Arg:&str,
+) -> Option<String> {
+	let (Index, Prop) = match Arg.split_once('.') {
+		Some((Index, Prop)) => {
+			(Index.parse::<usize>().unwrap_or(0), Some(Prop))
+		},
+
+		None => (Arg.parse::<usize>().unwrap_or(0), None),
+	};
+
+	match Prop {
+		None => match Call.arguments.get(Index) {
+			Some(Argument::Identifier(Ident)) => {
+				Some(Ident.name.to_string())
+			},
+
+			_ => None,
+		},
+
+		Some(Wanted) => {
+			let Some(Argument::ObjectExpression(Object)) =
+				Call.arguments.get(Index)
+			else {
+				return None;
+			};
+
+			for One in &Object.properties {
+				let ObjectPropertyKind::ObjectProperty(Prop_One) = One else {
+					continue;
+				};
+
+				if (match &Prop_One.key {
+					PropertyKey::StaticIdentifier(Ident) => Ident.name.as_str(),
+
+					_ => continue,
+				}) != Wanted
+				{
+					continue;
+				}
+
+				return match &Prop_One.value {
+					Expression::Identifier(Ident) => {
+						Some(Ident.name.to_string())
+					},
+
+					_ => None,
+				};
+			}
+
+			None
+		},
+	}
+}
+
 /// The key and its start offset for one `Arg` spelling, with the `Const` and
 /// `Text` value forms.
 pub fn Key_Of(
@@ -127,40 +236,8 @@ pub fn Key_Of(
 	};
 
 	match Prop {
-		None => {
-			match Arg_String(Call, Index) {
-				Some(Key) => Some((Key, Call.span.start)),
-
-				None => {
-					match Call.arguments.get(Index) {
-						Some(Argument::Identifier(Ident)) => {
-							Consts
-								.get(Ident.name.as_str())
-								.map(|Key| (Key.clone(), Call.span.start))
-						},
-
-						Some(Argument::StaticMemberExpression(Member)) => {
-							let Span = Member.object.span();
-
-							let Start = (Span.start as usize).min(Text.len());
-
-							let End = (Span.end as usize).min(Text.len());
-
-							let Object = Text[Start..End].trim();
-
-							Consts
-								.get(&format!(
-									"{Object}.{}",
-									Member.property.name.as_str()
-								))
-								.map(|Key| (Key.clone(), Call.span.start))
-						},
-
-						_ => None,
-					}
-				},
-			}
-		},
+		None => Arg_Value(Text, Call, Index, Consts)
+			.map(|Key| (Key, Call.span.start)),
 
 		Some(Wanted) => {
 			let Some(Argument::ObjectExpression(Object)) =

@@ -117,6 +117,24 @@ fn DomainClaimsAreReflected() {
 
 	assert!(
 		Rows.iter().any(|Each| {
+			Each.Domain == "Commands"
+				&& Each.Method == "Command.Execute"
+				&& Each.Known
+		}),
+		"Command.Execute resolves through the command -> commands alias: {Rows:?}"
+	);
+
+	assert!(
+		Rows.iter().any(|Each| {
+			Each.Domain == "FileSystem"
+				&& Each.Method == "FileSystem.ReadFile"
+				&& Each.Known
+		}),
+		"FileSystem.ReadFile resolves through the filesystem -> file alias: {Rows:?}"
+	);
+
+	assert!(
+		Rows.iter().any(|Each| {
 			Each.Domain == "Clipboard"
 				&& Each.Method == "Clipboard.Read"
 				&& !Each.Known

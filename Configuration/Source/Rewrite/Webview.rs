@@ -441,7 +441,7 @@ const Blob_Script:&str = r##"<!-- __LAND_WEBVIEW_BLOB_URL_REWRITE__ -->
 	 * @param {string} url
 	 * @returns {Promise<string>}
 	 */
-	async function toBlobUrl(url) {
+	async function toBlobURL(url) {
 		if (_cache.has(url)) { return _cache.get(url); }
 		try {
 			var resp = await fetch(url, { credentials: 'include' });
@@ -450,12 +450,12 @@ const Blob_Script:&str = r##"<!-- __LAND_WEBVIEW_BLOB_URL_REWRITE__ -->
 				return url;
 			}
 			var blob = await resp.blob();
-			var blobUrl = URL.createObjectURL(blob);
-			_cache.set(url, blobUrl);
+			var blobURL = URL.createObjectURL(blob);
+			_cache.set(url, blobURL);
 			if (typeof DEBUG_WV === 'function') {
-				DEBUG_WV('BLOB_REWRITE_OK', { url: url.slice(0, 120), blobUrl: blobUrl.slice(0, 60) });
+				DEBUG_WV('BLOB_REWRITE_OK', { url: url.slice(0, 120), blobURL: blobURL.slice(0, 60) });
 			}
-			return blobUrl;
+			return blobURL;
 		} catch (err) {
 			warnFetchFailure(url, { url: url.slice(0, 120), err: String(err) });
 			return url;
@@ -471,7 +471,7 @@ const Blob_Script:&str = r##"<!-- __LAND_WEBVIEW_BLOB_URL_REWRITE__ -->
 	 * @param {string[]} pendingOut
 	 * @returns {string}
 	 */
-	function rewriteCachedUrls(html, pendingOut) {
+	function rewriteCachedURLs(html, pendingOut) {
 		var pattern = /(?:src|href)\s*=\s*("|')([^"']+)\1/g;
 		var seen = {};
 		var urls = [];
@@ -497,18 +497,18 @@ const Blob_Script:&str = r##"<!-- __LAND_WEBVIEW_BLOB_URL_REWRITE__ -->
 
 	/**
 	 * Patch every element in doc whose src/href still points at
-	 * url to blobUrl. <link> reloads on a live href swap;
+	 * url to blobURL. <link> reloads on a live href swap;
 	 * <script> must be replaced with a clone for the blob to execute
 	 * (a src swap on an already-parsed script never re-runs it).
 	 * @param {Document} doc
 	 * @param {string} url
-	 * @param {string} blobUrl
+	 * @param {string} blobURL
 	 */
-	function applyBlobUrl(doc, url, blobUrl) {
+	function applyBlobUrl(doc, url, blobURL) {
 		var links = doc.querySelectorAll('link[href]');
 		for (var i = 0; i < links.length; i++) {
 			if (links[i].getAttribute('href') === url) {
-				links[i].setAttribute('href', blobUrl);
+				links[i].setAttribute('href', blobURL);
 			}
 		}
 		var scripts = doc.querySelectorAll('script[src]');
@@ -519,7 +519,7 @@ const Blob_Script:&str = r##"<!-- __LAND_WEBVIEW_BLOB_URL_REWRITE__ -->
 			for (var a = 0; a < el.attributes.length; a++) {
 				clone.setAttribute(el.attributes[a].name, el.attributes[a].value);
 			}
-			clone.setAttribute('src', blobUrl);
+			clone.setAttribute('src', blobURL);
 			if (el.parentNode) { el.parentNode.replaceChild(clone, el); }
 		}
 	}
@@ -530,19 +530,19 @@ const Blob_Script:&str = r##"<!-- __LAND_WEBVIEW_BLOB_URL_REWRITE__ -->
 	 * after the synchronous write so the write itself is never
 	 * deferred and multi-write callers keep a single document-open.
 	 * @param {Document} doc
-	 * @param {string[]} pendingUrls
+	 * @param {string[]} pendingURLs
 	 */
-	function patchWrittenDocument(doc, pendingUrls) {
-		for (var i = 0; i < pendingUrls.length; i++) {
+	function patchWrittenDocument(doc, pendingURLs) {
+		for (var i = 0; i < pendingURLs.length; i++) {
 			(function(url) {
-				toBlobUrl(url).then(function(blobUrl) {
-					if (blobUrl === url) { return; }
-					applyBlobUrl(doc, url, blobUrl);
+				toBlobURL(url).then(function(blobURL) {
+					if (blobURL === url) { return; }
+					applyBlobUrl(doc, url, blobURL);
 					if (typeof DEBUG_WV === 'function') {
 						DEBUG_WV('BLOB_REWRITE_PATCHED', { url: url.slice(0, 120) });
 					}
 				});
-			})(pendingUrls[i]);
+			})(pendingURLs[i]);
 		}
 	}
 
@@ -616,7 +616,7 @@ const Blob_Script:&str = r##"<!-- __LAND_WEBVIEW_BLOB_URL_REWRITE__ -->
 				// 2. Sync substitute cached blob: URLs for
 				//    vscode-file:// assets (the async fetch path).
 				if (chunk.indexOf('vscode-file://') !== -1) {
-					chunk = rewriteCachedUrls(chunk, pending);
+					chunk = rewriteCachedURLs(chunk, pending);
 					rewrote = true;
 				}
 			}

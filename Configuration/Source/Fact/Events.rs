@@ -3,8 +3,10 @@
 //! ## Contract
 //!
 //! - `From(<Text>, &Program) -> Vec<Store::Event::Type>`: every `onDid*` or
-//!   `onWill*` property or method declared on a named interface or class, with
-//!   the owning `Service`, `Name`, `Signature` slice and `Line`.
+//!   `onWill*` property or method declared directly on a named interface or
+//!   class body (not a nested object type literal inside a parameter, return
+//!   type or property annotation), with the owning `Service`, `Name`,
+//!   `Signature` slice and `Line`.
 //! - `MUST` record the member's line from its name position and its signature
 //!   from the member's full span (mechanism: `Key_Name`/`Slice`).
 //! - Refuses a member whose name starts with neither `onDid` nor `onWill`, and
@@ -34,13 +36,13 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_span::Span;
 
 /// Collect the `onDid*` events from one parsed program.
-pub(crate) fn From<'a>(
+pub fn From<'a>(
 	Text:&'a str,
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Event::Type> {
 	let mut Collector =
-		Collector { Out:Vec::new(), Service:String::new(), Text };
+		Collector { Out:Vec::new(), Service:String::new(), Text, Depth:0 };
 
 	Collector.visit_program(Program);
 
@@ -57,6 +59,11 @@ struct Collector<'a> {
 
 	/// The interface or class whose members are being visited.
 	Service:String,
+
+	/// Member nesting depth: `0` is a direct interface/class member; a type
+	/// literal inside a parameter, return type or property annotation is
+	/// deeper and is not attributed to the enclosing service.
+	Depth:u32,
 }
 
 impl<'a> Collector<'a> {
@@ -76,10 +83,12 @@ impl<'a> Collector<'a> {
 		self.Text[..At].bytes().filter(|Each| *Each == b'\n').count() as u32 + 1
 	}
 
-	/// Record one event row when the name is an event and a service is open.
+	/// Record one event row when the name is an event, a service is open and
+	/// the member is a direct interface/class member (`Depth == 0`).
 	fn Push(&mut self, Name:&str, At:Span, Name_At:u32) {
 		if !(Name.starts_with("onDid") || Name.starts_with("onWill"))
 			|| self.Service.is_empty()
+			|| self.Depth > 0
 		{
 			return;
 		}
@@ -154,7 +163,11 @@ impl<'a> Visit<'a> for Collector<'a> {
 			None => {},
 		}
 
+		self.Depth += 1;
+
 		walk::walk_ts_property_signature(self, It);
+
+		self.Depth -= 1;
 	}
 
 	fn visit_ts_method_signature(&mut self, It:&TSMethodSignature<'a>) {
@@ -166,7 +179,11 @@ impl<'a> Visit<'a> for Collector<'a> {
 			None => {},
 		}
 
+		self.Depth += 1;
+
 		walk::walk_ts_method_signature(self, It);
+
+		self.Depth -= 1;
 	}
 
 	fn visit_property_definition(&mut self, It:&PropertyDefinition<'a>) {
@@ -178,7 +195,11 @@ impl<'a> Visit<'a> for Collector<'a> {
 			None => {},
 		}
 
+		self.Depth += 1;
+
 		walk::walk_property_definition(self, It);
+
+		self.Depth -= 1;
 	}
 
 	fn visit_method_definition(&mut self, It:&MethodDefinition<'a>) {
@@ -190,6 +211,10 @@ impl<'a> Visit<'a> for Collector<'a> {
 			None => {},
 		}
 
+		self.Depth += 1;
+
 		walk::walk_method_definition(self, It);
+
+		self.Depth -= 1;
 	}
 }

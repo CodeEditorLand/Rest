@@ -198,7 +198,7 @@ fn enum_collector_reads_string_valued_const_enum_members() {
 
 	let Parsed = Parser::new(
 		&Allocator,
-		"export const enum AgentHostIpcChannels { Logger = 'logger', \
+		"export const enum AgentHostIPCChannels { Logger = 'logger', \
 		 AgentHost = 'agentHost', Numeric = 1 }",
 		SourceType::ts(),
 	)
@@ -210,11 +210,11 @@ fn enum_collector_reads_string_valued_const_enum_members() {
 		Rest::Fact::Enums::From(&Parsed.program),
 		vec![
 			(
-				String::from("AgentHostIpcChannels.Logger"),
+				String::from("AgentHostIPCChannels.Logger"),
 				String::from("logger"),
 			),
 			(
-				String::from("AgentHostIpcChannels.AgentHost"),
+				String::from("AgentHostIPCChannels.AgentHost"),
 				String::from("agentHost"),
 			),
 		],
@@ -227,7 +227,7 @@ fn enum_collector_reads_string_valued_const_enum_members() {
 #[test]
 fn channels_collector_resolves_an_enum_member_channel_id_through_the_table() {
 	let Source =
-		"server.registerChannel(AgentHostIpcChannels.Logger, loggerChannel);";
+		"server.registerChannel(AgentHostIPCChannels.Logger, loggerChannel);";
 
 	let Allocator = Allocator::default();
 
@@ -239,7 +239,7 @@ fn channels_collector_resolves_an_enum_member_channel_id_through_the_table() {
 		bbtree::unsync::BBTreeMap::new();
 
 	Enums.insert(
-		String::from("AgentHostIpcChannels.Logger"),
+		String::from("AgentHostIPCChannels.Logger"),
 		String::from("logger"),
 	);
 

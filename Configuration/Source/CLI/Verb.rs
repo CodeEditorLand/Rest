@@ -4,7 +4,7 @@
 //!
 //! - `Enum`: the closed set of Rest verbs, one variant per command spelling
 //!   (`Walk`, `Compile`, `Watch`, `Land`, `Reach`, `Explore`, `Model`, `Fact`,
-//!   `Server`, `Artifact`).
+//!   `History`, `Server`, `Artifact`).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit
 //!   attributes; no `rename_all`).
@@ -160,6 +160,30 @@ pub enum Enum {
 	/// tree rebuild)
 	#[command(name = "Fact")]
 	Fact,
+
+	/// Replay one file's revisions over the pinned Editor's git history
+	#[command(name = "History")]
+	History {
+		/// Repo-relative path to replay (for example src/vs/code/electron-main/app.ts)
+		#[arg(value_name = "Path")]
+		Path:String,
+
+		/// JSONL receipt output file (default Target/History/<slug>.jsonl)
+		#[arg(long = "Out")]
+		Out:Option<String>,
+
+		/// Resumable cursor file (default <Out>.cursor)
+		#[arg(long = "Cursor")]
+		Cursor:Option<String>,
+
+		/// Editor git checkout (default the pinned Editor layout)
+		#[arg(long = "GitRoot")]
+		GitRoot:Option<String>,
+
+		/// Print the receipts, timeline and changes as JSON
+		#[arg(long = "Json")]
+		Json:bool,
+	},
 
 	/// Compile the VS Code server tree and place what it runs with
 	#[command(name = "Server")]

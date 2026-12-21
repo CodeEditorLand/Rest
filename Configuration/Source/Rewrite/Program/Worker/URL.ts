@@ -6,7 +6,7 @@
  *
  * ## Contract
  *
- * - Produces `new URL("__LAND_APPLICATION____LAND_ENTRY__", location.origin)`, replacing `__LAND_APPLICATION__` with the placement's application path and `__LAND_ENTRY__` with the entry resolved relative to the naming module (mechanism: `Program.rs` `Worker_Url_For`).
+ * - Produces `new URL("__LAND_APPLICATION____LAND_ENTRY__", location.origin)`, replacing `__LAND_APPLICATION__` with the placement's application path and `__LAND_ENTRY__` with the entry resolved relative to the naming module (mechanism: `Program.rs` `Worker_URL_For`).
  * - Replaces a `new URL("<entry>", import.meta.url)` construction in a worker caller (mechanism: `Rewrite::Worker::Fn`, matches only `WorkerMain.{ts,tsx,js}` and `Iframe.html` targets).
  *
  * ## Limits
