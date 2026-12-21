@@ -569,11 +569,13 @@ function ServeSharedProcessPort(Port: MessagePort): void {
 				Raw instanceof ArrayBuffer
 					? Raw
 					: ArrayBuffer.isView(Raw)
+
 						? (Raw.buffer.slice(
 								Raw.byteOffset,
 
 								Raw.byteOffset + Raw.byteLength,
 							) as ArrayBuffer)
+
 						: null;
 
 			if (!Buffer) return;

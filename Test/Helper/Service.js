@@ -75,12 +75,14 @@ let Service = class Service {
 Service = _decorate(
 	[
 		sealed,
+
 		((paramIndex, decorator) => {
 			return function (target, key) {
 				decorator(target, key, paramIndex);
 			};
 		})(
 			0,
+
 			(() => {
 				return function (target, key, index) {
 					return target;
@@ -88,6 +90,7 @@ Service = _decorate(
 			})(),
 		),
 	],
+
 	Service,
 );
 
