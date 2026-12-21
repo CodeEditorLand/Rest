@@ -18,11 +18,15 @@
 
 /// Publish the `Tree` artefact.
 pub fn Fn(Store:&str) {
-	// R17: the build must work without `Knowledge.redb`; when the store file
-	// is absent the digest is not recorded and nothing is created - an
-	// explicit no-op with a note.
-	if !std::path::Path::new(Store).is_file() {
-		println!("published	store absent ({Store}); Rest Tree digest not recorded");
+	// R17: the digest is recorded only when the legacy store path is enabled
+	// (`LAND_STORE_LEGACY=1`) and the store exists - nothing is created
+	// otherwise.
+	if !(crate::Model::Facts::Legacy() && std::path::Path::new(Store).is_file())
+	{
+		println!(
+			"published	store legacy disabled or absent ({Store}); Rest Tree \
+			 digest not recorded"
+		);
 
 		return;
 	}

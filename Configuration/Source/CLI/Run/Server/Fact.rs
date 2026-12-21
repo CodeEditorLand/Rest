@@ -52,11 +52,14 @@ pub fn Fn(Store:&str) {
 		Err(Why) => eprintln!("facts	tree	not written: {Why}"),
 	}
 
-	// R17: without a store only the tree is written - nothing is created.
-	if !std::path::Path::new(Store).is_file() {
+	// R17: the generated tree is the default; the store rows are written only
+	// when the legacy store path is enabled (`LAND_STORE_LEGACY=1`) and the
+	// store exists - nothing is created otherwise.
+	if !(crate::Model::Facts::Legacy() && std::path::Path::new(Store).is_file())
+	{
 		println!(
-			"facts	store absent ({Store}); store fact tables not written \
-			 (generated tree written)"
+			"facts	store legacy disabled or absent ({Store}); store fact \
+			 tables not written (generated tree written)"
 		);
 
 		return;

@@ -79,9 +79,10 @@ pub fn Emit(
 		})
 		.collect::<Vec<_>>();
 
-	// R17: with `Knowledge.redb` absent the projections are still written, but
-	// the store rows (requirements, receipt) are skipped - nothing is created.
-	if Store.is_file() {
+	// R17: the projections are written from the generated tree; the store rows
+	// (requirements, receipt) are written only when the legacy store path is
+	// enabled - nothing is created otherwise.
+	if crate::Model::Facts::Legacy() && Store.is_file() {
 		Store::Requirement::Write_With(
 			Store,
 			&Requirement,
@@ -120,7 +121,7 @@ pub fn Emit(
 
 	let Run = Receipt::Fn(Revision, &Output);
 
-	if Store.is_file() {
+	if crate::Model::Facts::Legacy() && Store.is_file() {
 		Store::Receipt::Write_With(
 			Store,
 			&[Run.clone()],
