@@ -49,6 +49,29 @@ pub mod Stylesheet;
 
 use crate::{Artifact, Compiler, Configuration, Extension, Layout};
 
+/// The module sides a product's tree serves: a `Static`/`IPC` tree serves the
+/// web and desktop workbenches (no node server), an `ExtensionHost` tree only
+/// the extension host, a `Server` tree every side.
+fn Needed_Sides(Product:&str) -> &'static [&'static str] {
+	match Product {
+		"Static" | "IPC" => &["Webview", "Desktop", "Shared", "Worker"],
+
+		"ExtensionHost" | "ExtensionHostWorker" => &["Node", "Shared"],
+
+		"Desktop" => &["Webview", "Desktop", "Shared"],
+
+		_ => &["Node", "Webview", "Desktop", "Worker", "Shared"],
+	}
+}
+
+/// Named lean deltas: optional packages a variant may drop by feature name
+/// (`Lean=LocalTranscription,Playwright`). Nothing is dropped unless the
+/// variant asks for it by name.
+const Lean:&[(&str, &[&str])] = &[
+	("LocalTranscription", &["foundry-local-sdk"]),
+	("Playwright", &["playwright-core"]),
+];
+
 /// The capability this build realises, read from the `Product` gate.
 ///
 /// The set and its refusal live in `Flavor`; callers compare the enum rather
@@ -167,8 +190,58 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// calls `new vsda.validator()` on every WebSocket upgrade, which throws
 	// and drops the connection. With the directory absent the server skips
 	// signing (`_vsdaMod = null`) and accepts the unsigned handshake.
-	let Packages:Vec<(String, String)> =
-		Packages.into_iter().filter(|(Name, _)| Name != "vsda").collect();
+	//
+	// The package set is filtered by the sides the product's tree serves and
+	// by the named `Lean` deltas (`Lean=LocalTranscription,...`); everything
+	// else the compiled tree references is placed - full by default.
+	let Product_Name = Product().As_str();
+
+	let Needed = Needed_Sides(Product_Name);
+
+	let Lean_Requested:Vec<String> = std::env::var("Lean")
+		.unwrap_or_default()
+		.split(',')
+		.map(|Each| Each.trim().to_string())
+		.filter(|Each| !Each.is_empty())
+		.collect();
+
+	let mut Lean_Dropped:Vec<String> = Vec::new();
+
+	for (Feature, Names) in Lean {
+		if Lean_Requested.iter().any(|Each| Each == Feature) {
+			for Name in *Names {
+				Lean_Dropped.push(Name.to_string());
+			}
+		}
+	}
+
+	let mut Omitted:Vec<String> = Vec::new();
+
+	let Packages:Vec<Dependency::Package> = Packages
+		.into_iter()
+		.filter(|Each| {
+			let Side_Ok =
+				Each.Sides.iter().any(|Side| Needed.contains(&Side.as_str()));
+
+			let Lean_Ok = !Lean_Dropped.contains(&Each.Name);
+
+			let Keep = Each.Name != "vsda" && Side_Ok && Lean_Ok;
+
+			if !Keep && Each.Name != "vsda" {
+				Omitted.push(Each.Name.clone());
+			}
+
+			Keep
+		})
+		.collect();
+
+	if !Omitted.is_empty() {
+		println!(
+			"lean	dropped {} package(s) (product={Product_Name}): {}",
+			Omitted.len(),
+			Omitted.join(", ")
+		);
+	}
 
 	// Place the runtime packages the compiled tree references into the
 	// `node_modules` beside `out/`: the node server resolves them from there,
@@ -177,7 +250,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	crate::Modules::Place(
 		&{
 			let Eliminated:Vec<String> =
-				Packages.iter().map(|(Name, _)| Name.clone()).collect();
+				Packages.iter().map(|Each| Each.Name.clone()).collect();
 
 			Eliminated
 		},
@@ -186,12 +259,17 @@ pub async fn Fn() -> anyhow::Result<()> {
 	)?;
 
 	println!(
-		"dependencies\t{} runtime package(s) referenced by the tree",
+		"dependencies	{} runtime package(s) referenced by the tree",
 		Packages.len()
 	);
 
-	for (Name, Version) in &Packages {
-		println!("\t{}@{}", Name, Version);
+	for Each in &Packages {
+		println!(
+			"	{}@{}	[{}]",
+			Each.Name,
+			Each.Version,
+			Each.Sides.iter().cloned().collect::<Vec<_>>().join(",")
+		);
 	}
 
 	// Each phase is timed where it runs. These run one after another on one

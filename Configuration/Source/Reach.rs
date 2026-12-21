@@ -41,8 +41,7 @@
 
 use std::path::{Component, Path, PathBuf};
 
-use bbtree::unsync::BBTreeSet;
-use bbtree::unsync::BBTreeMap;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use anyhow::Result;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{

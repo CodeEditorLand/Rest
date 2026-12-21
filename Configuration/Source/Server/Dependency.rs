@@ -26,8 +26,7 @@
 //! Because: the package set is derived from the tree and the manifest rather
 //! than kept as a hand-maintained list.
 
-use bbtree::unsync::BBTreeMap;
-use bbtree::unsync::BBTreeSet;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::File;
 use crate::Layout;
@@ -80,11 +79,7 @@ fn Sides(File:&std::path::Path) -> &'static [&'static str] {
 	&["Shared"]
 }
 
-pub fn Fn(
-	Paths:&Layout::Struct,
-
-	Out:&str,
-) -> anyhow::Result<Vec<Package>> {
+pub fn Fn(Paths:&Layout::Struct, Out:&str) -> anyhow::Result<Vec<Package>> {
 	let Manifest = Read!(Join!(Paths.Dependency, "package.json"));
 
 	let Parsed:serde_json::Value = serde_json::from_str(&Manifest)?;

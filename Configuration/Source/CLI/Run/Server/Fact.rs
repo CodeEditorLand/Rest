@@ -81,11 +81,13 @@ pub fn Fn(Store:&str) {
 	match serde_json::to_string_pretty(&Rows) {
 		Ok(Text) => {
 			match std::fs::write(Tree.join("packages.json"), Text) {
-				Ok(_) => println!(
-					"facts	packages	{} package(s) with sides -> {}/packages.json",
-					Rows.len(),
-					Tree.display()
-				),
+				Ok(_) => {
+					println!(
+						"facts	packages	{} package(s) with sides -> {}/packages.json",
+						Rows.len(),
+						Tree.display()
+					)
+				},
 
 				Err(Why) => eprintln!("facts	packages	not written: {Why}"),
 			}
