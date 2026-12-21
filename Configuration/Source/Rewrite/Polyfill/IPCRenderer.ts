@@ -28,6 +28,7 @@
 import { ChannelEventBridge } from "@codeeditorland/wind/Target/IPC/ChannelEvent.js";
 
 import { ResolveRoute } from "@codeeditorland/wind/Target/IPC/ChannelRoute.js";
+
 import { MarkFileSystemError } from "@codeeditorland/wind/Target/IPC/FileSystemError.js";
 
 import { StubChannels } from "@codeeditorland/wind/Target/IPC/ChannelStub.js";
@@ -655,6 +656,7 @@ class IPCRendererImpl implements IPCRenderer {
 								TauriCommand.startsWith("file:") ||
 								ChannelName === "localFilesystem"
 									? MarkFileSystemError(RawCause)
+
 									: RawCause;
 
 							const Message =
