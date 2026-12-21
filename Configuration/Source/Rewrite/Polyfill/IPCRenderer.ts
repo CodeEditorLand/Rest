@@ -561,11 +561,24 @@ function ServeSharedProcessPort(Port: MessagePort): void {
 
 	Port.onmessage = (Event: MessageEvent) => {
 		try {
-			const Data = Event.data;
+			// VS Code's MessagePort protocol posts the VSBuffer's `Uint8Array`
+			// (`message.buffer`), not a bare ArrayBuffer; accept both.
+			const Raw = Event.data;
 
-			if (!(Data instanceof ArrayBuffer)) return;
+			const Buffer =
+				Raw instanceof ArrayBuffer
+					? Raw
+					: ArrayBuffer.isView(Raw)
+						? (Raw.buffer.slice(
+								Raw.byteOffset,
 
-			const { Header, Body } = ParseIPCMessage(Data);
+								Raw.byteOffset + Raw.byteLength,
+							) as ArrayBuffer)
+						: null;
+
+			if (!Buffer) return;
+
+			const { Header, Body } = ParseIPCMessage(Buffer);
 
 			const HeaderArr = Header as number[];
 
