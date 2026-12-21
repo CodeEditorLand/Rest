@@ -60,6 +60,25 @@ fn Emitted() -> PathBuf {
 	Path::new(env!("CARGO_TARGET_TMPDIR")).join("Helper").join("Service.js")
 }
 
+/// The CommonJS require form the server emitter also produces is inlined
+/// rather than left as a `require` call inside ESM output.
+#[test]
+fn InlinesRequireFormOfRuntimeHelpers() {
+	let Code = "var _decorateParam = require(\"@oxc-project/runtime/helpers/decorateParam\");\nclass Service {}\n".to_string();
+
+	let Out = Configuration::Inline::Runtime::Fn(Code);
+
+	assert!(
+		!Out.contains("oxc-project"),
+		"no helper require remains: {Out}"
+	);
+
+	assert!(
+		Out.contains("function _decorateParam(paramIndex"),
+		"the parameter-decorator helper is defined: {Out}"
+	);
+}
+
 /// Compiling `Service.ts` inlines the decorator helpers and matches the
 /// golden emitted module.
 #[test]
