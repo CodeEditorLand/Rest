@@ -81,7 +81,7 @@ fn generic_matcher_agrees_with_the_commands_collector() {
 	assert_eq!(Rows.len(), 1, "one command row");
 
 	assert_eq!(
-		Rows[0].Id, Generic[0].Key,
+		Rows[0].ID, Generic[0].Key,
 		"the matcher and the collector agree"
 	);
 }
@@ -103,7 +103,7 @@ fn channels_collector_is_the_generic_matcher() {
 
 	assert_eq!(Rows.len(), 1, "one channel row");
 
-	assert_eq!(Rows[0].Id, "mainThreadFiles");
+	assert_eq!(Rows[0].ID, "mainThreadFiles");
 
 	assert_eq!(Rows[0].Service, "IFileService", "service heuristic survives");
 
@@ -130,7 +130,7 @@ fn channels_collector_resolves_a_handler_identifier_to_its_initializer() {
 
 	assert_eq!(Rows.len(), 1, "one channel row");
 
-	assert_eq!(Rows[0].Id, "encryption");
+	assert_eq!(Rows[0].ID, "encryption");
 
 	assert!(
 		Rows[0].Target.contains("ProxyChannel.fromService"),
@@ -162,7 +162,7 @@ fn channels_collector_resolves_a_file_local_const_channel_id() {
 	assert_eq!(Rows.len(), 1, "one channel row");
 
 	assert_eq!(
-		Rows[0].Id, "myChannel",
+		Rows[0].ID, "myChannel",
 		"the identifier channel id resolves through the file-local const"
 	);
 }
@@ -185,7 +185,7 @@ fn channels_collector_resolves_a_local_object_const_channel_id() {
 	assert_eq!(Rows.len(), 1, "one channel row");
 
 	assert_eq!(
-		Rows[0].Id, "agentHost",
+		Rows[0].ID, "agentHost",
 		"a member of a local string-literal object const resolves to its value"
 	);
 }
@@ -248,7 +248,7 @@ fn channels_collector_resolves_an_enum_member_channel_id_through_the_table() {
 	assert_eq!(Rows.len(), 1, "one channel row");
 
 	assert_eq!(
-		Rows[0].Id, "logger",
+		Rows[0].ID, "logger",
 		"a cross-file enum member channel id resolves through the enum table"
 	);
 }
@@ -269,7 +269,7 @@ fn proxies_collector_is_the_generic_matcher() {
 
 	assert_eq!(Rows.len(), 1, "one proxy row");
 
-	assert_eq!(Rows[0].Id, "MainContext");
+	assert_eq!(Rows[0].ID, "MainContext");
 
 	assert_eq!(Rows[0].Interface, "MainContextShape", "type argument survives");
 }
@@ -390,7 +390,7 @@ fn services_collector_is_the_generic_matcher() {
 
 	assert_eq!(Rows.len(), 1, "one service row");
 
-	assert_eq!(Rows[0].Id, "fileService");
+	assert_eq!(Rows[0].ID, "fileService");
 
 	assert_eq!(Rows[0].Symbol, "IFileService");
 

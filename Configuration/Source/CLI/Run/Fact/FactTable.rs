@@ -157,9 +157,9 @@ pub fn Product(Store:&str, Outcome:&crate::Fact::Scan::Outcome) {
 		&R!(Store::Schema::Read(Path) |> Default),
 	));
 
-	Shapes.sort_by(|A, B| A.Id.cmp(&B.Id));
+	Shapes.sort_by(|A, B| A.ID.cmp(&B.ID));
 
-	Shapes.dedup_by(|A, B| A.Id == B.Id);
+	Shapes.dedup_by(|A, B| A.ID == B.ID);
 
 	Record::Plain("s2_shapes", Store::S2::Shape::Write(Path, &Shapes));
 
@@ -186,9 +186,9 @@ pub fn Product(Store:&str, Outcome:&crate::Fact::Scan::Outcome) {
 
 	Surfaces.extend(Store::Join::Service_Boundaries(&Boundaries, &Services));
 
-	Surfaces.sort_by(|A, B| A.Id.cmp(&B.Id));
+	Surfaces.sort_by(|A, B| A.ID.cmp(&B.ID));
 
-	Surfaces.dedup_by(|A, B| A.Id == B.Id);
+	Surfaces.dedup_by(|A, B| A.ID == B.ID);
 
 	Record::Plain("surfaces", Store::Surface::Write(Path, &Surfaces));
 
@@ -200,9 +200,9 @@ pub fn Product(Store:&str, Outcome:&crate::Fact::Scan::Outcome) {
 
 	Invocations.extend(Derived_S2.Invocations);
 
-	Invocations.sort_by(|A, B| A.Id.cmp(&B.Id));
+	Invocations.sort_by(|A, B| A.ID.cmp(&B.ID));
 
-	Invocations.dedup_by(|A, B| A.Id == B.Id);
+	Invocations.dedup_by(|A, B| A.ID == B.ID);
 
 	Record::Plain(
 		"s2_invocations",
@@ -213,9 +213,9 @@ pub fn Product(Store:&str, Outcome:&crate::Fact::Scan::Outcome) {
 
 	Sequences.extend(Derived_S2.Sequences);
 
-	Sequences.sort_by(|A, B| A.Id.cmp(&B.Id));
+	Sequences.sort_by(|A, B| A.ID.cmp(&B.ID));
 
-	Sequences.dedup_by(|A, B| A.Id == B.Id);
+	Sequences.dedup_by(|A, B| A.ID == B.ID);
 
 	Record::Plain("s2_sequences", Store::S2::Sequence::Write(Path, &Sequences));
 
@@ -226,9 +226,9 @@ pub fn Product(Store:&str, Outcome:&crate::Fact::Scan::Outcome) {
 
 	Flows.extend(Derived_Flows);
 
-	Flows.sort_by(|A, B| A.Id.cmp(&B.Id));
+	Flows.sort_by(|A, B| A.ID.cmp(&B.ID));
 
-	Flows.dedup_by(|A, B| A.Id == B.Id);
+	Flows.dedup_by(|A, B| A.ID == B.ID);
 
 	Record::Plain("s2_flows", Store::S2::Flow::Write(Path, &Flows));
 }

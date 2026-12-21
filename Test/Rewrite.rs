@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `BaseUrlIsRewritten`: `Rewrite::Loader::Fn(<Source>, <Module>)` returns
+//! - `BaseURLIsRewritten`: `Rewrite::Loader::Fn(<Source>, <Module>)` returns
 //!   `Rewritten` text that starts with `Loader::Marker`, contains `new
 //!   URL(location.origin + "/Static/Application/")` and no longer mentions
 //!   `vscode-file`.
@@ -11,18 +11,18 @@
 //! - Refuses a construction whose last template chunk does not end in `/out/`
 //!   and a missing construction as `Absent`, and a parse error as `Err`
 //!   (mechanism: `Outcome`/`Result` assertions).
-//! - `WorkerEntryBecomesAnAbsoluteUrl`, `NonWorkerUrlIsAbsent` and
+//! - `WorkerEntryBecomesAnAbsoluteURL`, `NonWorkerURLIsAbsent` and
 //!   `SecondWorkerRunIsAlreadyPresent`: `Rewrite::Worker::Fn(<Text>, <Module>)`
 //!   rewrites a worker entry to `/Static/Application/<resolved>`, leaves a
 //!   non-worker URL alone and is idempotent;
-//!   `WorkerEntryInStagingTreeGetsTreeRelativeUrl` and
-//!   `StaticTemplateWorkerEntryBecomesAnAbsoluteUrl` cover the staging root
+//!   `WorkerEntryInStagingTreeGetsTreeRelativeURL` and
+//!   `StaticTemplateWorkerEntryBecomesAnAbsoluteURL` cover the staging root
 //!   strip and a static template literal.
 //! - `StylesheetChainFollowsTheJoin`, `IconThemeChainFollowsItsJoin` and
 //!   `UnrelatedModuleIsAbsent`: `Rewrite::Icon::Fn` appends the marker and
 //!   chain to the `iconsStyleSheet.js` and `fileIconThemeData.js` joins, and
 //!   returns `Absent` for an unowned module.
-//! - `ChainFollowsThePlacement` and `BaseUrlFollowsThePlacement`:
+//! - `ChainFollowsThePlacement` and `BaseURLFollowsThePlacement`:
 //!   `Icon::ChainFor` and `Loader::ReplacementFor` follow the supplied
 //!   `Placement`, and `Witness()` equals `Chain()`.
 //! - `OutputFolderRejectionIsCaught` and its siblings:
@@ -80,7 +80,7 @@ const Source:&str = concat!(
 
 /// The loader base URL is rewritten to the application origin with the marker.
 #[test]
-fn BaseUrlIsRewritten() {
+fn BaseURLIsRewritten() {
 	let Text = match Rewrite::Loader::Fn(Source, Rewrite::Loader::Module)
 		.expect("the module parses")
 	{
@@ -126,7 +126,7 @@ fn SecondRunIsAlreadyPresent() {
 
 /// A loader URL whose last template chunk ends in `/dist/` is `Absent`.
 #[test]
-fn DifferentUrlIsAbsent() {
+fn DifferentURLIsAbsent() {
 	assert_eq!(
 		Rewrite::Loader::Fn(
 			&Source.replace("/out/", "/dist/"),
@@ -168,7 +168,7 @@ const WorkerModule:&str =
 
 /// A worker entry becomes an absolute URL under `/Static/Application/`.
 #[test]
-fn WorkerEntryBecomesAnAbsoluteUrl() {
+fn WorkerEntryBecomesAnAbsoluteURL() {
 	let Text = match Rewrite::Worker::Fn(Worker, WorkerModule)
 		.expect("the module parses")
 	{
@@ -190,7 +190,7 @@ fn WorkerEntryBecomesAnAbsoluteUrl() {
 
 /// A relative URL that names no worker entry is `Absent`.
 #[test]
-fn NonWorkerUrlIsAbsent() {
+fn NonWorkerURLIsAbsent() {
 	let Other =
 		Worker.replace("extensionHostWorkerMain.ts?esm", "someModule.js");
 
@@ -221,7 +221,7 @@ fn SecondWorkerRunIsAlreadyPresent() {
 
 /// A staging-tree path is stripped at the tree root, not left in the URL.
 #[test]
-fn WorkerEntryInStagingTreeGetsTreeRelativeUrl() {
+fn WorkerEntryInStagingTreeGetsTreeRelativeURL() {
 	let Staging = "/Volumes/Land/Element/Rest/Target/Microsoft/VSCode.staging/out/vs/workbench/services/extensions/browser/webWorkerExtensionHost.js";
 
 	let Code = "const W = new URL(\"../../../api/worker/extensionHostWorkerMain.ts?esm\", import.meta.url);\n";
@@ -244,7 +244,7 @@ fn WorkerEntryInStagingTreeGetsTreeRelativeUrl() {
 
 /// A static template-literal URL naming a worker entry is rewritten too.
 #[test]
-fn StaticTemplateWorkerEntryBecomesAnAbsoluteUrl() {
+fn StaticTemplateWorkerEntryBecomesAnAbsoluteURL() {
 	let Module =
 		"vs/workbench/services/extensions/browser/webWorkerExtensionHost.js";
 
@@ -395,7 +395,7 @@ fn ChainFollowsThePlacement() {
 
 /// The loader replacement follows the supplied placement's application path.
 #[test]
-fn BaseUrlFollowsThePlacement() {
+fn BaseURLFollowsThePlacement() {
 	assert_eq!(
 		Rewrite::Loader::ReplacementFor(&Rewrite::Placement {
 			Application:"/App/",

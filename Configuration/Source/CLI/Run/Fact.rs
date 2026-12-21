@@ -34,7 +34,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	for Row in
 		R!(Store::FactKind::Read(std::path::Path::new(&Store)) |> Default)
 	{
-		if Row.Claimed && !Kinds.iter().any(|Each| Each.Id == Row.Id) {
+		if Row.Claimed && !Kinds.iter().any(|Each| Each.ID == Row.ID) {
 			Kinds.push(Row);
 		}
 	}
@@ -45,7 +45,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	let Matched = Outcome
 		.Matched
 		.iter()
-		.map(|(Id, Count)| format!("{Id}={Count}"))
+		.map(|(ID, Count)| format!("{ID}={Count}"))
 		.collect::<Vec<_>>()
 		.join(" ");
 
@@ -114,9 +114,9 @@ pub fn Fn() -> anyhow::Result<()> {
 
 		All.extend(Catalog.Surfaces.clone());
 
-		All.sort_by(|A, B| A.Id.cmp(&B.Id));
+		All.sort_by(|A, B| A.ID.cmp(&B.ID));
 
-		All.dedup_by(|A, B| A.Id == B.Id);
+		All.dedup_by(|A, B| A.ID == B.ID);
 
 		Record::Plain("surfaces", Store::Surface::Write(Path, &All));
 	}

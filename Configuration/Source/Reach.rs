@@ -526,20 +526,20 @@ pub mod Explore {
 				continue;
 			}
 
-			let Id = Components.len();
+			let ID = Components.len();
 
 			let mut Members:Vec<usize> = Vec::new();
 
 			let mut Stack:Vec<usize> = vec![Start];
 
-			Component[Start] = Id;
+			Component[Start] = ID;
 
 			while let Some(Each) = Stack.pop() {
 				Members.push(Each);
 
 				for &From in &Reverse[Each] {
 					if Component[From] == usize::MAX {
-						Component[From] = Id;
+						Component[From] = ID;
 
 						Stack.push(From);
 					}
@@ -564,7 +564,7 @@ pub mod Explore {
 		let mut Sources:Vec<Vec<usize>> = Components
 			.into_iter()
 			.enumerate()
-			.filter(|(Id, _)| Incoming[*Id] == 0)
+			.filter(|(ID, _)| Incoming[*ID] == 0)
 			.map(|(_, Members)| Members)
 			.collect();
 
@@ -1309,10 +1309,10 @@ fn Resolve(From:&Path, Specifier:&str) -> Option<PathBuf> {
 		true => Normalised.is_file().then_some(Normalised),
 
 		false => {
-			let WithJs = Normalised.with_extension("js");
+			let WithJS = Normalised.with_extension("js");
 
-			match WithJs.is_file() {
-				true => Some(WithJs),
+			match WithJS.is_file() {
+				true => Some(WithJS),
 
 				false => {
 					let Index = Normalised.join("index.js");

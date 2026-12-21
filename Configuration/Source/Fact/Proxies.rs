@@ -4,7 +4,7 @@
 //!
 //! - `From(<Text>, &Program) -> Vec<Store::Proxy::Type>`: every
 //!   `createProxyIdentifier<Shape>('Name')` hit from `Fact::Match` with the
-//!   `Proxies` row, with `Id`, `Interface` (type arguments), `Line` and
+//!   `Proxies` row, with `ID`, `Interface` (type arguments), `Line` and
 //!   derivation `oxc:createProxyIdentifier`.
 //! - `MUST` keep the `Proxies` pattern in `Fact::Kinds::Defaults()` as the
 //!   source of the match; this module only maps its hits (mechanism:
@@ -14,7 +14,7 @@
 //!
 //! ## Limits
 //!
-//! - `Module`, `Side` and `SourceSha256` are left empty; only `Id`,
+//! - `Module`, `Side` and `SourceSha256` are left empty; only `ID`,
 //!   `Interface`, `Line` and `Derivation` are filled.
 //! - Parse failures are the caller's (`Fact::Scan`) responsibility.
 //!
@@ -34,7 +34,7 @@ pub fn From<'a>(
 			Store::Proxy::Type {
 				Derivation:String::from("oxc:createProxyIdentifier"),
 
-				Id:Hit.Key,
+				ID:Hit.Key,
 
 				Interface:Hit.Interface,
 

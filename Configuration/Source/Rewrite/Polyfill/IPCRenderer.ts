@@ -5,7 +5,7 @@
  *
  * ## Contract
  *
- * - `getIPCRenderer() -> IpcRenderer`: returns the single `IPCRendererImpl` instance, creating it on first call.
+ * - `getIPCRenderer() -> IPCRenderer`: returns the single `IPCRendererImpl` instance, creating it on first call.
  * - `installIPCRendererShim()`: claims `__IPC_RENDERER_SHIM_INSTALLED__`, sets `window.vscode.ipcRenderer` when `window.vscode` exists, and always sets `window.__IPC_RENDERER__`; a second call is a no-op.
  * - `send(<Channel>, ...<Args>)`: `vscode:hello` answers with Initialize (200); `vscode:message` parses an `ArrayBuffer` or view as binary IPC; any other `vscode:*` channel is dropped; a `prefix:method` channel is forwarded fire-and-forget to `MountainIPCInvoke`.
  * - `invoke(<Channel>, ...<Args>) -> Promise<T>`: calls `MountainIPCInvoke` for a `prefix:method` channel; any other channel resolves `undefined`.
@@ -52,7 +52,7 @@ interface IPCRendererEvent {
 }
 
 /** The subset of Electron's `ipcRenderer` this shim provides. */
-interface IpcRenderer {
+interface IPCRenderer {
 
 	/** Send a message on `<Channel>`. */
 	send(Channel: string, ...Args: unknown[]): void;
@@ -538,7 +538,7 @@ async function InvokeMountainRaw<T>(
  * IPC Renderer class that implements Electron's ipcRenderer API
  * with a built-in binary IPC loopback that speaks VS Code's ChannelClient protocol.
  */
-class IPCRendererImpl implements IpcRenderer {
+class IPCRendererImpl implements IPCRenderer {
 
 	/** Event listeners by channel. */
 	listeners = new Map<
@@ -1100,7 +1100,7 @@ let ipcRendererInstance: IPCRendererImpl | null = null;
 /**
  * Get or create the IPC renderer singleton
  */
-export function getIPCRenderer(): IpcRenderer {
+export function getIPCRenderer(): IPCRenderer {
 
 	if (!ipcRendererInstance) {
 		ipcRendererInstance = new IPCRendererImpl();
@@ -1132,12 +1132,12 @@ export function installIPCRendererShim(): void {
 			.vscode !== "undefined"
 	) {
 		(
-			window as unknown as { vscode?: { ipcRenderer?: IpcRenderer } }
+			window as unknown as { vscode?: { ipcRenderer?: IPCRenderer } }
 		).vscode!.ipcRenderer = ipcRenderer;
 	}
 
 	// Also make available globally for easier access
-	(window as unknown as { __IPC_RENDERER__?: IpcRenderer }).__IPC_RENDERER__ =
+	(window as unknown as { __IPC_RENDERER__?: IPCRenderer }).__IPC_RENDERER__ =
 		ipcRenderer;
 }
 

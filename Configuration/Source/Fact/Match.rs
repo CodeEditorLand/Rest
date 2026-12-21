@@ -177,7 +177,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 						let Value = Kind.Value.clone();
 
-						let Id = Kind.Id.clone();
+						let ID = Kind.ID.clone();
 
 						let Index = Arg
 							.split('.')
@@ -214,7 +214,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 										self.Text,
 										It.span.start,
 									),
-									ID:Id,
+									ID,
 									Interface,
 									Key,
 									Line:Extract::Line_Of(self.Text, Start),
@@ -314,7 +314,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 							&Call.callee,
 						) {
 							Some(Kind) => {
-								let Id = Kind.Id.clone();
+								let ID = Kind.ID.clone();
 
 								match Extract::Arg_String(
 									Call,
@@ -342,7 +342,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 												self.Text,
 												It.span.start,
 											),
-											ID:Id,
+											ID,
 											Interface:Target::Interface_Of(
 												self.Text, Call,
 											),

@@ -70,8 +70,8 @@ pub fn Fn(
 	let mut Skipped = 0usize;
 
 	for Each in Parts {
-		for (Id, Count) in Each.Matched {
-			*Matched.entry(Id).or_insert(0) += Count;
+		for (ID, Count) in Each.Matched {
+			*Matched.entry(ID).or_insert(0) += Count;
 		}
 
 		Services.extend(Each.Services);
@@ -125,23 +125,23 @@ pub fn Fn(
 	}
 
 	let Services = Operational::Reduce::By_Key(Services, |A| {
-		(A.Id.clone(), A.Module.clone())
+		(A.ID.clone(), A.Module.clone())
 	});
 
 	let Channels = Operational::Reduce::By_Key(Channels, |A| {
-		(A.Id.clone(), A.Module.clone())
+		(A.ID.clone(), A.Module.clone())
 	});
 
-	let Schemas = Operational::Reduce::By_Key(Schemas, |A| A.Id.clone());
+	let Schemas = Operational::Reduce::By_Key(Schemas, |A| A.ID.clone());
 
 	let Proxies = Operational::Reduce::By_Key(Proxies, |A| {
-		(A.Id.clone(), A.Module.clone())
+		(A.ID.clone(), A.Module.clone())
 	});
 
 	let Conditions = Operational::Reduce::By_Key(Conditions, |A| A.Key());
 
 	let Commands = Operational::Reduce::By_Key(Commands, |A| {
-		(A.Id.clone(), A.Module.clone())
+		(A.ID.clone(), A.Module.clone())
 	});
 
 	let Keybindings = Operational::Reduce::By_Key(Keybindings, |A| A.Key());
@@ -155,7 +155,7 @@ pub fn Fn(
 
 	let Events = Operational::Reduce::By_Key(Events, |A| A.Key());
 
-	let Surfaces = Operational::Reduce::By_Key(Surfaces, |A| A.Id.clone());
+	let Surfaces = Operational::Reduce::By_Key(Surfaces, |A| A.ID.clone());
 
 	let mut Mined:Vec<Store::Mined::Type> = Mined_Counts
 		.into_iter()

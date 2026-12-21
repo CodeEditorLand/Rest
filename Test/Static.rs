@@ -79,22 +79,22 @@ MenuRegistry.appendMenuItem(MenuId.X, { command: 'menu', group: 'g' });
 	assert_eq!(Kinds.len(), 10, "ten declared fact kinds");
 
 	for Kind in &Kinds {
-		assert!(!Kind.Id.is_empty(), "kind id");
+		assert!(!Kind.ID.is_empty(), "kind id");
 
-		assert!(!Kind.Node.is_empty(), "{} node", Kind.Id);
+		assert!(!Kind.Node.is_empty(), "{} node", Kind.ID);
 
-		assert!(!Kind.Callee.is_empty(), "{} callee", Kind.Id);
+		assert!(!Kind.Callee.is_empty(), "{} callee", Kind.ID);
 
-		assert!(Kind.Claimed, "{} is claimed", Kind.Id);
+		assert!(Kind.Claimed, "{} is claimed", Kind.ID);
 	}
 
 	let Hits = Match::From(Source, &Parsed.program, &Kinds);
 
 	for Kind in &Kinds {
 		assert!(
-			Hits.iter().any(|Each| Each.ID == Kind.Id),
+			Hits.iter().any(|Each| Each.ID == Kind.ID),
 			"declared kind `{}` matched nothing",
-			Kind.Id
+			Kind.ID
 		);
 	}
 

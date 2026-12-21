@@ -81,7 +81,7 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 	let Enums:bbtree::unsync::BBTreeMap<String, String> =
 		bbtree::unsync::BBTreeMap::new();
 
-	let Ipc = Rest::Fact::IPCRendererUse::From(
+	let IPC = Rest::Fact::IPCRendererUse::From(
 		Text,
 		&Parsed.program,
 		"fixture.ts",
@@ -89,11 +89,11 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 	);
 
 	assert!(
-		Ipc.iter().any(|Each| {
-			Each.Id == "RendererMain/ipcRenderer/vscode:message/invoke"
+		IPC.iter().any(|Each| {
+			Each.ID == "RendererMain/ipcRenderer/vscode:message/invoke"
 		}),
 		"ipcRenderer.invoke is a surface: {:?}",
-		Ipc.iter().map(|Each| &Each.Id).collect::<Vec<_>>()
+		IPC.iter().map(|Each| &Each.ID).collect::<Vec<_>>()
 	);
 
 	let Call = Rest::Fact::ChannelCall::From(
@@ -105,19 +105,19 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 
 	assert!(
 		Call.iter()
-			.any(|Each| Each.Id == "RendererMain/channel-call/statusbar:set"),
+			.any(|Each| Each.ID == "RendererMain/channel-call/statusbar:set"),
 		"channel.call is a surface: {:?}",
-		Call.iter().map(|Each| &Each.Id).collect::<Vec<_>>()
+		Call.iter().map(|Each| &Each.ID).collect::<Vec<_>>()
 	);
 
 	let API = Rest::Fact::VSCodeAPI::From(Text, &Parsed.program, "fixture.ts");
 
 	assert!(
 		API.iter().any(|Each| {
-			Each.Id == "RendererExtHost/vscode-api/workspace.openTextDocument"
+			Each.ID == "RendererExtHost/vscode-api/workspace.openTextDocument"
 		}),
 		"vscode.workspace.openTextDocument is a surface: {:?}",
-		API.iter().map(|Each| &Each.Id).collect::<Vec<_>>()
+		API.iter().map(|Each| &Each.ID).collect::<Vec<_>>()
 	);
 
 	let Hits = Rest::Fact::Match::From_With(

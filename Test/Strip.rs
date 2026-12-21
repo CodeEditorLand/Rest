@@ -46,7 +46,7 @@ use Rest::Strip;
 
 /// A side-effect CSS import becomes the loader call.
 #[test]
-fn SideEffectCssImportBecomesALoaderCall() {
+fn SideEffectCSSImportBecomesALoaderCall() {
 	assert_eq!(
 		Strip::CSS("import './a.css';\n", "Module.js")
 			.expect("the module parses"),
@@ -60,7 +60,7 @@ fn SideEffectCssImportBecomesALoaderCall() {
 
 /// Every side-effect CSS import is rewritten, leaving other statements.
 #[test]
-fn EveryCssImportIsRewritten() {
+fn EveryCSSImportIsRewritten() {
 	assert_eq!(
 		Strip::CSS(
 			"import './a.css';\nimport './b.css';\nconst X = 1;\n",
@@ -102,7 +102,7 @@ fn ImportWithBindingsIsLeftAlone() {
 
 /// A `.css` string inside a call is left `None`.
 #[test]
-fn CssStringInACallIsLeftAlone() {
+fn CSSStringInACallIsLeftAlone() {
 	assert_eq!(
 		Strip::CSS("load('./a.css');\n", "Module.js")
 			.expect("the module parses"),
@@ -159,7 +159,7 @@ fn Missing(_Specifier:&str) -> Option<String> { None }
 
 /// A found stylesheet is embedded in a `style` element instead of the loader.
 #[test]
-fn InlineCssEmbedsTheStylesheet() {
+fn InlineCSSEmbedsTheStylesheet() {
 	let Outcome = Strip::CSSInline("import './a.css';\n", "Module.js", &Found)
 		.expect("the module parses")
 		.expect("the import is present");
@@ -187,7 +187,7 @@ fn MissingStylesheetFallsBackToTheLoader() {
 
 /// A module with no CSS import is `None`.
 #[test]
-fn NoCssImportIsUnchanged() {
+fn NoCSSImportIsUnchanged() {
 	assert_eq!(
 		Strip::CSSInline("const a = 1;\n", "Module.js", &Found)
 			.expect("the module parses"),

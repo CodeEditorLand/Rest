@@ -18,7 +18,7 @@
 //!
 //! ## Limits
 //!
-//! - `Module`, `Side` and `SourceSha256` are left empty; only `Id`, `Line` and
+//! - `Module`, `Side` and `SourceSha256` are left empty; only `ID`, `Line` and
 //!   `Derivation` are filled.
 //! - Constants are collected only from `const`/`let` string literal or `TSAs`
 //!   string initializers in the same file.
@@ -80,10 +80,10 @@ impl<'a> Collector<'a> {
 	}
 
 	/// Whether an id looks like a dotted command id with no spaces.
-	fn Looks(&self, Id:&str) -> bool { Id.contains('.') && !Id.contains(' ') }
+	fn Looks(&self, ID:&str) -> bool { ID.contains('.') && !ID.contains(' ') }
 
 	/// Record one command row at the 1-based line of `Start`.
-	fn Push(&mut self, Id:&str, Start:u32) {
+	fn Push(&mut self, ID:&str, Start:u32) {
 		let At = (Start as usize).min(self.Text.len());
 
 		let Line = self.Text[..At].bytes().filter(|Each| *Each == b'\n').count()
@@ -93,7 +93,7 @@ impl<'a> Collector<'a> {
 		self.Out.push(Store::Command::Type {
 			Derivation:String::from("oxc:registerCommand"),
 
-			Id:Id.to_string(),
+			ID:ID.to_string(),
 
 			Line:Some(Line),
 
@@ -270,7 +270,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 		if self.Is_Register(&It.callee) {
 			match It.arguments.first() {
 				Some(First) => {
-					let Id = match First {
+					let ID = match First {
 						Argument::StringLiteral(One) => {
 							One.value.as_str().map(|Each| Each.to_string())
 						},
@@ -282,9 +282,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 						_ => None,
 					};
 
-					match Id {
-						Some(Id) => {
-							self.Push(&Id, It.span.start);
+					match ID {
+						Some(ID) => {
+							self.Push(&ID, It.span.start);
 						},
 
 						None => {},

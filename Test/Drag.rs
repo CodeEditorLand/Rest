@@ -37,7 +37,7 @@ use Rest::Rewrite::Drag;
 
 /// A synthetic tree with one drag rule, one no-drag rule, a nested drag rule
 /// and an unrelated rule.
-const Css:&str = concat!(
+const CSS:&str = concat!(
 	".titlebar-drag-region { -webkit-app-region: drag; }\n",
 	".menubar-menu-button { -webkit-app-region: no-drag; }\n",
 	"@media (min-width: 1px) { .nested-drag { -webkit-app-region: drag; } }\n",
@@ -49,7 +49,7 @@ const Css:&str = concat!(
 fn ExtractCollectsDragAndNoDragSelectors() {
 	let Dir = tempfile::tempdir().expect("the temp directory is created");
 
-	std::fs::write(Dir.path().join("Titlebar.css"), Css)
+	std::fs::write(Dir.path().join("Titlebar.css"), CSS)
 		.expect("the fixture is written");
 
 	std::fs::write(Dir.path().join("Plain.css"), ".plain { color: blue; }\n")
@@ -82,7 +82,7 @@ fn ExtractIgnoresASheetWithoutTheDeclaration() {
 
 /// `Values` renders both lists as JSON under the two placeholder names.
 #[test]
-fn ValuesRenderBothListsAsJson() {
+fn ValuesRenderBothListsAsJSON() {
 	let Selectors = Drag::Selectors {
 		Drag:vec![".a".to_string()],
 

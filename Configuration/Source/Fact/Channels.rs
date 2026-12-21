@@ -17,7 +17,7 @@
 //! ## Limits
 //!
 //! - `Module`, `Side` and `SourceSha256` are left empty and the provider is not
-//!   recorded here; only `Id`, `Line`, `Target` and `Service` are filled.
+//!   recorded here; only `ID`, `Line`, `Target` and `Service` are filled.
 //! - Parse failures and test-fixture filtering belong to the caller
 //!   (`Fact::Scan`), not this module.
 //!
@@ -131,7 +131,7 @@ pub fn From_With<'a>(
 		Store::Channel::Type {
 			Derivation:String::from("oxc:registerChannel"),
 
-			Id:Hit.Key,
+			ID:Hit.Key,
 
 			Line:Some(Hit.Line),
 

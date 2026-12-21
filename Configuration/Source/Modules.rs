@@ -73,7 +73,7 @@ pub fn Resolves(Name:&str) -> bool {
 
 /// The host platform directory name (`darwin-arm64`, `linux-x64`, ...).
 fn Host_Platform() -> String {
-	let Os = match std::env::consts::OS {
+	let OS = match std::env::consts::OS {
 		"macos" => "darwin",
 
 		"windows" => "win32",
@@ -91,7 +91,7 @@ fn Host_Platform() -> String {
 		Other => Other,
 	};
 
-	format!("{Os}-{Arch}")
+	format!("{OS}-{Arch}")
 }
 
 /// Path patterns a placed package never needs at runtime, with the reason.

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Subject`: what a selection is about: `Capability(<Id>)` or
-//!   `Contribution(<Id>)`.
+//! - `Subject`: what a selection is about: `Capability(<ID>)` or
+//!   `Contribution(<ID>)`.
 //! - `Selection`: one selected `Subject` and the `Module` that realises it.
 //! - `Marker`: the text every disabled module contains.
 //! - `Body`: the inert module body that replaces a disabled module.

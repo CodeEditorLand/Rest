@@ -22,7 +22,7 @@
 
 (() => {
 	interface RAFEntry {
-		Id: number;
+		ID: number;
 
 		Callback: FrameRequestCallback;
 	}
@@ -95,8 +95,8 @@
 				const Timestamp = performance.now();
 
 				for (const Entry of Drain) {
-					if (RAFCancelled.has(Entry.Id)) {
-						RAFCancelled.delete(Entry.Id);
+					if (RAFCancelled.has(Entry.ID)) {
+						RAFCancelled.delete(Entry.ID);
 
 						continue;
 					}
@@ -114,7 +114,7 @@
 			): number => {
 				const Identifier = ++RAFCounter;
 
-				RAFQueue.push({ Callback, Id: Identifier });
+				RAFQueue.push({ Callback, ID: Identifier });
 
 				if (!RAFFlushScheduled) {
 					RAFFlushScheduled = true;

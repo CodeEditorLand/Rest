@@ -113,7 +113,7 @@ fn SubstitutedModuleBecomesAReExport() {
 
 /// A side-effect CSS import becomes the loader call.
 #[test]
-fn CssImportBecomesALoaderCall() {
+fn CSSImportBecomesALoaderCall() {
 	assert_eq!(
 		Fn("vs/editor/common/module.js", "import './a.css';\n"),
 		Realize::Outcome::Realized(
@@ -252,7 +252,7 @@ fn CompatibleOperationsComposeOnOneModule() {
 
 /// A bundled product keeps its static CSS import as `NotOwned`.
 #[test]
-fn BundledProductKeepsItsStaticCssImports() {
+fn BundledProductKeepsItsStaticCSSImports() {
 	let Outcome = Realize::Fn(
 		"vs/editor/common/theme.js",
 		"import './theme.css';\n",

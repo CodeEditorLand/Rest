@@ -22,7 +22,7 @@
 
 /// The fact families declared as patterns over the source AST.
 pub fn Defaults() -> Vec<Store::FactKind::Type> {
-	let Row = |Id:&str,
+	let Row = |ID:&str,
 
 	           Node:&str,
 
@@ -52,7 +52,7 @@ pub fn Defaults() -> Vec<Store::FactKind::Type> {
 
 			Form:String::from(Form),
 
-			Id:String::from(Id),
+			ID:String::from(ID),
 
 			Key:String::from(Key),
 

@@ -55,8 +55,8 @@
 		}
 
 		if (typeof window.cancelIdleCallback !== "function") {
-			window.cancelIdleCallback = (Id: number): void => {
-				clearTimeout(Id);
+			window.cancelIdleCallback = (ID: number): void => {
+				clearTimeout(ID);
 			};
 		}
 

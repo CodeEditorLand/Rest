@@ -216,7 +216,7 @@ fn the_committed_services_projection_is_current() {
 		assert_eq!(
 			Each.Status, "Satisfied",
 			"requirement {} is {}",
-			Each.Id, Each.Status
+			Each.ID, Each.Status
 		);
 	}
 

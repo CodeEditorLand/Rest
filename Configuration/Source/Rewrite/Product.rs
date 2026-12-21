@@ -107,11 +107,11 @@ mod Test {
 		let Text =
 			std::fs::read_to_string(&Path).expect("product.json is readable");
 
-		let Json:serde_json::Value =
+		let JSON:serde_json::Value =
 			serde_json::from_str(&Text).expect("product.json parses");
 
 		let Field = |Name:&str| -> String {
-			Json.get(Name)
+			JSON.get(Name)
 				.and_then(|Each| Each.as_str())
 				.unwrap_or_else(|| panic!("product.json has {Name}"))
 				.to_string()

@@ -18,7 +18,7 @@
 //! - Does not filter test fixtures: every parsed declaration is collected.
 //! - Does not resolve conditional, infer, keyof, typeof or `any` types; it
 //!   records a hole instead.
-//! - Leaves `Id`, `Module`, `Side` and `SourceSha256` empty or `None` for the
+//! - Leaves `ID`, `Module`, `Side` and `SourceSha256` empty or `None` for the
 //!   scan to fill.
 //! - `_Member_Spans` is kept only so the `TSSignature` import is used.
 //!
@@ -92,7 +92,7 @@ impl<'a> Collector<'a> {
 
 			Holes:Vec::new(),
 
-			Id:String::new(),
+			ID:String::new(),
 
 			Kind:Kind.to_string(),
 

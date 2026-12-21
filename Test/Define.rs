@@ -150,7 +150,7 @@ fn RulesReadsPlatformFreezesAndFoldsARelativeImport() {
 
 		Digest:String::new(),
 
-		Id:"macos-arm64-desktop/Platform/vs/base/common/platform/isMacintosh"
+		ID:"macos-arm64-desktop/Platform/vs/base/common/platform/isMacintosh"
 			.to_string(),
 
 		Key:"isMacintosh".to_string(),
@@ -210,7 +210,7 @@ fn RulesReadsProductFreezesAndFoldsAMemberRead() {
 
 		Digest:String::new(),
 
-		Id:"macos-arm64-desktop/Product/product/dataFolderName".to_string(),
+		ID:"macos-arm64-desktop/Product/product/dataFolderName".to_string(),
 
 		Key:"dataFolderName".to_string(),
 
@@ -527,7 +527,7 @@ fn RulesReadsGlobalDefineFreezes() {
 
 		Digest:String::new(),
 
-		Id:"macos-arm64-desktop/Define/global/__DEV__".to_string(),
+		ID:"macos-arm64-desktop/Define/global/__DEV__".to_string(),
 
 		Key:"__DEV__".to_string(),
 
@@ -569,7 +569,7 @@ fn RulesAreScopedToTheRequestedVariant() {
 
 		Digest:String::new(),
 
-		Id:"v1/Define/global/__DEV__".to_string(),
+		ID:"v1/Define/global/__DEV__".to_string(),
 
 		Key:"__DEV__".to_string(),
 
@@ -589,7 +589,7 @@ fn RulesAreScopedToTheRequestedVariant() {
 
 		Digest:String::new(),
 
-		Id:"v2/Define/global/__DEV__".to_string(),
+		ID:"v2/Define/global/__DEV__".to_string(),
 
 		Key:"__DEV__".to_string(),
 

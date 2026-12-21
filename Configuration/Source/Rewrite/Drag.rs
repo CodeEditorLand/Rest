@@ -113,13 +113,13 @@ pub fn Extract(Root:&Path) -> Selectors {
 /// The placeholder values `Rewrite::Program` renders the `Drag` payload with.
 pub fn Values(Selectors:&Selectors) -> [(&'static str, String); 2] {
 	[
-		(Drag_Token, Json(&Selectors.Drag)),
-		(No_Drag_Token, Json(&Selectors.NoDrag)),
+		(Drag_Token, JSON(&Selectors.Drag)),
+		(No_Drag_Token, JSON(&Selectors.NoDrag)),
 	]
 }
 
 /// One selector list as a JSON array of strings.
-fn Json(List:&[String]) -> String {
+fn JSON(List:&[String]) -> String {
 	serde_json::to_string(List).unwrap_or_else(|_| String::from("[]"))
 }
 
