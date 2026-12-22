@@ -9,9 +9,13 @@
 //!   Mountain's `search:findFiles` / `search:findInFiles` through
 //!   `MountainIPCInvoke` (this route has no extension host, so nothing else
 //!   registers a provider and Search returns nothing).
-//! - `MUST` be marker-guarded (`/* LAND_SEARCH_PROVIDER */`) and idempotent: a
-//!   module that already carries the marker, or does not carry the exact
-//!   original registration text, is reported `Unchanged`.
+//! - `MUST` be marker-guarded (`/*! LAND_SEARCH_PROVIDER */`, the legal comment
+//!   the compiled `Search/Service.ts` carries; the bare marker text also
+//!   recognises the plain-comment marker an earlier build wrote) and
+//!   idempotent: a module that already carries the marker is rewritten only
+//!   when it differs from the compiled replacement, and a module that does not
+//!   carry the compiled `Search/Registration.ts` anchor is reported
+//!   `Unchanged`.
 //! - `MUST` map Mountain's `FileMatch` rows (`resource`, `matches[].preview`,
 //!   `lineNumber`, 0-based `columns`) to VS Code's `FileMatch` /
 //!   `TextSearchMatch` (`rangeLocations` with 1-based columns), returning `{
@@ -41,158 +45,18 @@ pub struct Report {
 	pub Unchanged:usize,
 }
 
-/// The marker the rewritten module carries.
-const Marker:&str = "/* LAND_SEARCH_PROVIDER */";
+/// The marker the rewritten module carries (`/*! LAND_SEARCH_PROVIDER */`);
+/// the bare text also recognises the plain-comment marker an earlier build
+/// wrote, so a live tree is repaired, not skipped.
+const Marker:&str = "LAND_SEARCH_PROVIDER";
 
-/// The original registration text the rewrite replaces.
-const Original:&str = r#"import { InstantiationType, registerSingleton } from "../../../../platform/instantiation/common/extensions.js";
-import { ISearchService } from "../common/search.js";
-import { SearchService } from "../common/searchService.js";
-registerSingleton(ISearchService, SearchService, InstantiationType.Delayed);"#;
+/// The compiled `Search/Registration.ts` anchor: the upstream registration
+/// text the rewrite replaces.
+const Original:&str = crate::Rewrite::Compiled!("Search", "Registration");
 
-/// The replacement module text: a `SearchService` subclass registering the
-/// Mountain-backed file and text providers.
-const Replacement:&str = r#"/* LAND_SEARCH_PROVIDER */
-import { InstantiationType, registerSingleton } from "../../../../platform/instantiation/common/extensions.js";
-import { IModelService } from "../../../../editor/common/services/model.js";
-import { IEditorService } from "../../editor/common/editorService.js";
-import { ITelemetryService } from "../../../../platform/telemetry/common/telemetry.js";
-import { ILogService } from "../../../../platform/log/common/log.js";
-import { IExtensionService } from "../../extensions/common/extensions.js";
-import { IFileService } from "../../../../platform/files/common/files.js";
-import { IUriIdentityService } from "../../../../platform/uriIdentity/common/uriIdentity.js";
-import { FileMatch, ISearchService, SearchProviderType, TextSearchMatch } from "../common/search.js";
-import { SearchService } from "../common/searchService.js";
-import { Schemas } from "../../../../base/common/network.js";
-import { URI } from "../../../../base/common/uri.js";
-function _decorateParam(paramIndex, decorator) {
-  return function(target, key) {
-    decorator(target, key, paramIndex);
-  };
-}
-function _decorate(decorators, target, key, desc) {
-  const Count = arguments.length;
-  let Result = Count < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(
-    target,
-    key
-  ) : desc;
-  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") {
-    Result = Reflect.decorate(
-      decorators,
-      target,
-      key,
-      desc
-    );
-  } else {
-    let Applied;
-    for (let Index = decorators.length - 1; Index >= 0; Index--) {
-      const Each = decorators[Index];
-      if (Each) {
-        Applied = (Count < 3 ? Each(Result) : Count > 3 ? Each(target, key, Result) : Each(
-          target,
-          key
-        )) || Result;
-      }
-    }
-    Result = Applied;
-  }
-  if (Count > 3 && Result) {
-    Object.defineProperty(
-      target,
-      key,
-      Result
-    );
-  }
-  return Result;
-}
-const LandInvoke = (Method, Params) => {
-  const Invoke = window.__TAURI__?.core?.invoke ?? window.__TAURI__?.invoke;
-  if (typeof Invoke !== "function") {
-    return Promise.reject(new Error("Mountain IPC unavailable"));
-  }
-  return Invoke("MountainIPCInvoke", { method: Method, params: Params });
-};
-const LandTextQuery = (Query) => {
-  const Pattern = typeof Query.contentPattern === "string" ? { pattern: Query.contentPattern } : (Query.contentPattern || {});
-  return {
-    pattern: Pattern.pattern ?? Query.content ?? Query.pattern ?? "",
-    isCaseSensitive: !!(Pattern.isCaseSensitive ?? Query.isCaseSensitive),
-    isRegExp: !!(Pattern.isRegExp ?? Query.isRegExp),
-    isWordMatch: !!(Pattern.isWordMatch ?? Query.isWordMatch),
-    isMultiline: !!(Pattern.isMultiline ?? Query.isMultiline)
-  };
-};
-const LandTextOptions = (Query) => {
-  const Options = {};
-  if (Query.includePattern) {
-    Options.include = [Query.includePattern];
-  }
-  if (Query.excludePattern) {
-    Options.exclude = Object.keys(Query.excludePattern);
-  }
-  if (typeof Query.maxResults === "number") {
-    Options.maxResults = Query.maxResults;
-  }
-  if (Array.isArray(Query.folderQueries) && Query.folderQueries.length) {
-    Options.folders = Query.folderQueries.map((Entry) => Entry && Entry.folder && (Entry.folder.toString ? Entry.folder.toString() : Entry.folder)).filter(Boolean);
-  }
-  return Options;
-};
-const LandFileMatch = (Row) => {
-  const Match = new FileMatch(URI.parse(Row.resource));
-  for (const Entry of Row.matches ?? []) {
-    const Preview = Entry.preview ?? "";
-    const Columns = Entry.columns && Entry.columns.length ? Entry.columns : [{ start: 0, end: Preview.length }];
-    const Ranges = Columns.map((Column) => ({
-      startLineNumber: Entry.lineNumber,
-      startColumn: Column.start + 1,
-      endLineNumber: Entry.lineNumber,
-      endColumn: Column.end + 1
-    }));
-    Match.results.push(new TextSearchMatch(Preview, Ranges.length === 1 ? Ranges[0] : Ranges));
-  }
-  return Match;
-};
-const LandSearchProvider = {
-  async textSearch(Query, OnProgress) {
-    const Rows = await LandInvoke("search:findInFiles", [LandTextQuery(Query), LandTextOptions(Query)]);
-    const Results = (Array.isArray(Rows) ? Rows : []).map(LandFileMatch);
-    for (const Each of Results) {
-      if (OnProgress) {
-        OnProgress(Each);
-      }
-    }
-    return { limitHit: false, results: Results, messages: [] };
-  },
-  async fileSearch(Query) {
-    const Include = Query.filePattern || "**/*";
-    const Exclude = Query.excludePattern ? Object.keys(Query.excludePattern) : undefined;
-    const Rows = await LandInvoke("search:findFiles", [Include, Exclude, Query.maxResults, true, false]);
-    const Results = (Array.isArray(Rows) ? Rows : []).map((Entry) => URI.parse(typeof Entry === "string" ? Entry : Entry.path || Entry.resource));
-    return { limitHit: false, results: Results };
-  },
-  async clearCache() {},
-  async getAIName() {
-    return undefined;
-  }
-};
-let MountainSearchService = class MountainSearchService extends SearchService {
-  constructor(modelService, editorService, telemetryService, logService, extensionService, fileService, uriIdentityService) {
-    super(modelService, editorService, telemetryService, logService, extensionService, fileService, uriIdentityService);
-    this.registerSearchResultProvider(Schemas.file, SearchProviderType.text, LandSearchProvider);
-    this.registerSearchResultProvider(Schemas.file, SearchProviderType.file, LandSearchProvider);
-  }
-};
-MountainSearchService = _decorate([
-  _decorateParam(0, IModelService),
-  _decorateParam(1, IEditorService),
-  _decorateParam(2, ITelemetryService),
-  _decorateParam(3, ILogService),
-  _decorateParam(4, IExtensionService),
-  _decorateParam(5, IFileService),
-  _decorateParam(6, IUriIdentityService)
-], MountainSearchService);
-registerSingleton(ISearchService, MountainSearchService, InstantiationType.Delayed);"#;
+/// The compiled `Search/Service.ts` replacement module: a `SearchService`
+/// subclass registering the Mountain-backed file and text providers.
+const Replacement:&str = crate::Rewrite::Compiled!("Search", "Service");
 
 /// Rewrite the search service module under `Root` to register the Mountain
 /// provider.
@@ -226,11 +90,11 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 		}
 	}
 
-	if !Text.contains(Original) {
+	if !Text.contains(Original.trim_end()) {
 		return Report { Written:Vec::new(), Unchanged:1 };
 	}
 
-	let Next = Text.replacen(Original, Replacement, 1);
+	let Next = Text.replacen(Original.trim_end(), Replacement, 1);
 
 	if std::fs::write(&Path, Next).is_ok() {
 		Report { Written:vec![Path], Unchanged:0 }

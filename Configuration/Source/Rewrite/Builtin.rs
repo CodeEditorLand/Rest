@@ -5,9 +5,11 @@
 //! - `Files(Root, Skip) -> Report`: rewrites the two owned modules under
 //!   `Root`:
 //!   - `vs/workbench/services/extensionManagement/browser/
-//!     builtinExtensionsScannerService.js` so `scanBuiltinExtensions()` loads
-//!     the 80 builtin extension rows from the shipped
-//!     `extensions.manifest.json` (fetched at
+//!     builtinExtensionsScannerService.js` so its `async
+//!     scanBuiltinExtensions()` method is replaced with the method from the
+//!     compiled `Builtin/Scanner.ts` program (marker `/*!
+//!     LAND_BUILTIN_EXTENSIONS_MANIFEST */`), which loads the 80 builtin
+//!     extension rows from the shipped `extensions.manifest.json` (fetched at
 //!     `FileAccess.asBrowserUri("vs/../../extensions.manifest.json")` or read
 //!     from `globalThis.__LAND_BUILTIN_EXTENSIONS__`) when the constructor
 //!     found none (the built workbench path, where `environmentService.isBuilt`
@@ -16,16 +18,22 @@
 //!     extensionsScannerService.js` so the Electron-type workbench (the
 //!     `debug-mountain` bundle) falls back to the same manifest rows when its
 //!     `IFileService` scan of `URI.file(builtinExtensionsPath)` yields nothing
-//!     (the embedded web context has no `file://` file system).
-//! - `MUST` be marker-guarded (`/* LAND_BUILTIN_EXTENSIONS_MANIFEST */` for the
-//!   browser scanner, `/* LAND_BUILTIN_EXTENSIONS_MANIFEST_ELECTRON */` for the
-//!   electron scanner) and idempotent: a module that already carries its
-//!   marker, or does not carry the exact original text, is reported
-//!   `Unchanged`. The electron wrapper is appended after the module body (after
-//!   `let ExtensionsScannerService = class`), because it touches
+//!     (the embedded web context has no `file://` file system). The compiled
+//!     `Builtin/Electron.ts` program supplies both the two imports (inserted
+//!     after the module's `URI` import anchor) and the wrapper appended after
+//!     the module body.
+//! - `MUST` be marker-guarded (`/*! LAND_BUILTIN_EXTENSIONS_MANIFEST */` for
+//!   the browser scanner, `/*! LAND_BUILTIN_EXTENSIONS_MANIFEST_ELECTRON */`
+//!   for the electron scanner) and idempotent: a module that already carries
+//!   its marker, or does not carry the `async scanBuiltinExtensions()` method
+//!   (mechanism: brace-matched span replace), is reported `Unchanged`. The
+//!   electron wrapper is appended after the module body (after `let
+//!   ExtensionsScannerService = class`), because it touches
 //!   `ExtensionsScannerService.prototype` and a top-level `let` is in its
 //!   temporal dead zone before the class declaration runs; a marker found
 //!   before the class declaration is repaired by stripping and re-appending.
+//!   The plain-comment electron marker an earlier build wrote is still located,
+//!   so a live tree carrying the old wrapper is repaired, not doubled.
 //! - `MUST` map each manifest row `{id, manifest, path}` to the same
 //!   `IScannedBuiltinExtension` shape the dev path builds (`identifier: {id}`,
 //!   `location = joinPath(parent of builtinExtensionsPath, row.path)` since
@@ -36,7 +44,7 @@
 //! - `MUST` swallow a fetch/parse error through `this.logService.error` so the
 //!   scanner still resolves with the promises it has.
 //! - Refuses a missing module or a skip by returning `Report::default()`
-//!   (mechanism: `let Ok(Text) = ... else`).
+//!   (mechanism: `if let Ok(Text) = ...`).
 //!
 //! ## Limits
 //!
@@ -58,11 +66,19 @@ pub struct Report {
 	pub Unchanged:usize,
 }
 
-/// The marker the rewritten method carries.
-const Marker:&str = "/* LAND_BUILTIN_EXTENSIONS_MANIFEST */";
+/// The marker the rewritten browser scanner method carries.
+const Marker:&str = "/*! LAND_BUILTIN_EXTENSIONS_MANIFEST */";
 
 /// The marker the electron scanner patch carries.
-const ElectronMarker:&str = "/* LAND_BUILTIN_EXTENSIONS_MANIFEST_ELECTRON */";
+const ElectronMarker:&str = "/*! LAND_BUILTIN_EXTENSIONS_MANIFEST_ELECTRON */";
+
+/// The plain-comment electron marker an earlier build wrote; still located so
+/// a live tree carrying the old wrapper is repaired, not doubled.
+const ElectronMarker_Legacy:&str =
+	"/* LAND_BUILTIN_EXTENSIONS_MANIFEST_ELECTRON */";
+
+/// The signature of the method the browser scanner rewrite replaces.
+const Signature:&str = "async scanBuiltinExtensions()";
 
 /// The import anchor in the electron scanner module.
 const ElectronImportAnchor:&str =
@@ -71,92 +87,61 @@ const ElectronImportAnchor:&str =
 /// The export anchor in the electron scanner module.
 const ElectronExportAnchor:&str = "export { ExtensionsScannerService };\n";
 
-/// The electron scanner patch imports (inserted at the URI import anchor).
-const ElectronImports:&str = r#"import { builtinExtensionsPath, FileAccess } from "../../../../base/common/network.js";
-import { ExtensionType, TargetPlatform } from "../../../../platform/extensions/common/extensions.js";
-"#;
+/// The compiled `Builtin/Electron.ts` program: the imports and wrapper.
+const Electron_Program:&str = crate::Rewrite::Compiled!("Builtin", "Electron");
 
-/// The electron scanner patch body: a manifest fallback for
-/// `scanSystemExtensions` when the file-system scan yields nothing. Appended
-/// after the module body: the wrapper touches
-/// `ExtensionsScannerService.prototype` and a top-level `let` binding is in
-/// the temporal dead zone until its declaration runs, so prepending this
-/// before the class definition throws at module evaluation and the scanner
-/// singleton never registers.
-///
-/// The fallback rows carry a `file:` location built from the on-disk builtin
-/// extensions root Mountain reports in `configuration.builtinExtensionsPath`
-/// (read through `environmentService.configuration`; `environmentService`
-/// `builtinExtensionsPath` is a virtual `/Static/extensions` path in the
-/// webview). VS Code's
-/// `ExtensionManagementServerService.getExtensionManagementServer` accepts
-/// only `file:`/`vscodeRemote:` schemes and throws `Invalid Extension` for an
-/// `http:` location, which aborts `_resolveAndProcessExtensions` before any
-/// language/grammar extension point is handled.
-const ElectronWrapper:&str = r#"/* LAND_BUILTIN_EXTENSIONS_MANIFEST_ELECTRON */
-const __LandScanSystemExtensions = ExtensionsScannerService.prototype.scanSystemExtensions;
-ExtensionsScannerService.prototype.scanSystemExtensions = async function(scanOptions) {
-	let scanned = [];
-	try {
-		scanned = await __LandScanSystemExtensions.call(this, scanOptions);
-	} catch (error) {
-		this.logService.error(error);
-	}
-	if (scanned && scanned.length) {
-		return scanned;
-	}
-	try {
-		const data = globalThis.__LAND_BUILTIN_EXTENSIONS__ ?? await (await fetch(FileAccess.asBrowserUri("vs/../../extensions.manifest.json").toString(true))).json();
-		const rows = data && data.extensions ? data.extensions : [];
-		const Config = this.environmentService && this.environmentService.configuration;
-		const ExtensionsPath = Config && typeof Config.builtinExtensionsPath === "string" ? Config.builtinExtensionsPath : "";
-		const diskRoot = ExtensionsPath && ExtensionsPath.charAt(0) === "/" && ExtensionsPath.indexOf("/Static/") !== 0 ? URI.joinPath(URI.file(ExtensionsPath), "..") : URI.joinPath(this.systemExtensionsLocation || FileAccess.asBrowserUri(builtinExtensionsPath), "..");
-		return rows.map((row) => ({
-			identifier: { id: row.id },
-			location: URI.joinPath(diskRoot, row.path),
-			type: ExtensionType.System,
-			isBuiltin: true,
-			manifest: row.manifest,
-			targetPlatform: TargetPlatform.WEB,
-			validations: [],
-			isValid: true,
-			preRelease: false
-		}));
-	} catch (error) {
-		this.logService.error(error);
-		return scanned || [];
-	}
-};
-"#;
+/// The compiled `Builtin/Scanner.ts` program: a class wrapper around the
+/// method so esbuild parses it; only the method text is spliced.
+const Scanner_Program:&str = crate::Rewrite::Compiled!("Builtin", "Scanner");
 
-/// The compiled method text the rewrite replaces.
-const Original:&str = "\tasync scanBuiltinExtensions() {\n\t\treturn [...await Promise.all(this.builtinExtensionsPromises)];\n\t}";
+/// The method text from the compiled `Builtin/Scanner` program.
+fn Replacement() -> Option<String> {
+	let Start = Scanner_Program.find(Signature)?;
 
-/// The replacement method text.
-const Replacement:&str = r#"	async scanBuiltinExtensions() {
-		/* LAND_BUILTIN_EXTENSIONS_MANIFEST */
-		if (this.builtinExtensionsPromises.length === 0) {
-			try {
-				const data = globalThis.__LAND_BUILTIN_EXTENSIONS__ ?? await (await fetch(FileAccess.asBrowserUri("vs/../../extensions.manifest.json").toString(true))).json();
-				const rows = data && data.extensions ? data.extensions : [];
-				const appRoot = URI.joinPath(FileAccess.asBrowserUri(builtinExtensionsPath), "..");
-				this.builtinExtensionsPromises = rows.map(async (row) => ({
-					identifier: { id: row.id },
-					location: URI.joinPath(appRoot, row.path),
-					type: ExtensionType.System,
-					isBuiltin: true,
-					manifest: row.manifest,
-					targetPlatform: TargetPlatform.WEB,
-					validations: [],
-					isValid: true,
-					preRelease: false
-				}));
-			} catch (error) {
-				this.logService.error(error);
-			}
+	let End = Block_End(Scanner_Program, Start)?;
+
+	Some(Scanner_Program[Start..End].to_string())
+}
+
+/// The imports and wrapper of the compiled `Builtin/Electron` program, split
+/// at its marker: the import lines inserted after the `URI` import anchor and
+/// the wrapper appended at the module tail.
+fn Electron_Parts() -> (&'static str, &'static str) {
+	match Electron_Program.find(ElectronMarker) {
+		Some(At) => (&Electron_Program[..At], &Electron_Program[At..]),
+
+		None => ("", Electron_Program),
+	}
+}
+
+/// The exclusive end of the first braced block at or after `Start`.
+fn Block_End(Text:&str, Start:usize) -> Option<usize> {
+	let Open = Start + Text[Start..].find('{')?;
+
+	let mut Depth = 0usize;
+
+	let mut End = None;
+
+	for (Offset, Char) in Text[Open..].char_indices() {
+		match Char {
+			'{' => Depth += 1,
+
+			'}' => {
+				Depth = Depth.saturating_sub(1);
+
+				if Depth == 0 {
+					End = Some(Open + Offset + 1);
+
+					break;
+				}
+			},
+
+			_ => {},
 		}
-		return [...await Promise.all(this.builtinExtensionsPromises)];
-	}"#;
+	}
+
+	End
+}
 
 /// Rewrite the builtin extensions scanners under `Root` to read the manifest.
 pub fn Files(Root:&Path, Skip:bool) -> Report {
@@ -171,14 +156,31 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 	);
 
 	if let Ok(Text) = std::fs::read_to_string(&Path) {
-		if Text.contains(Marker) || !Text.contains(Original) {
+		if Text.contains(Marker) {
 			Report.Unchanged += 1;
-		} else {
-			let Next = Text.replacen(Original, Replacement, 1);
+		} else if let (Some(Start), Some(Body)) =
+			(Text.find(Signature), Replacement())
+		{
+			match Block_End(&Text, Start) {
+				Some(End) => {
+					let Next =
+						format!("{}{}{}", &Text[..Start], Body, &Text[End..]);
 
-			if std::fs::write(&Path, Next).is_ok() {
-				Report.Written.push(Path);
+					if Next == Text {
+						Report.Unchanged += 1;
+					} else if std::fs::write(&Path, Next).is_ok() {
+						Report.Written.push(Path);
+					} else {
+						Report.Unchanged += 1;
+					}
+				},
+
+				None => {
+					Report.Unchanged += 1;
+				},
 			}
+		} else {
+			Report.Unchanged += 1;
 		}
 	}
 
@@ -187,7 +189,11 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 	);
 
 	if let Ok(Text) = std::fs::read_to_string(&Electron) {
-		let MarkerAt = Text.find(ElectronMarker);
+		let (ElectronImports, ElectronWrapper) = Electron_Parts();
+
+		let MarkerAt = Text
+			.find(ElectronMarker)
+			.or_else(|| Text.find(ElectronMarker_Legacy));
 
 		let ClassAt = Text.find("let ExtensionsScannerService = class");
 
@@ -279,7 +285,11 @@ mod tests {
 
 		std::fs::create_dir_all(Path.parent().unwrap()).unwrap();
 
-		std::fs::write(&Path, format!("class X {{\n{Original}\n}}\n")).unwrap();
+		std::fs::write(
+			&Path,
+			"class X {\n\tasync scanBuiltinExtensions() {\n\t\treturn [...await Promise.all(this.builtinExtensionsPromises)];\n\t}\n}\n",
+		)
+		.unwrap();
 
 		let First = Files(&Dir, false);
 
@@ -308,7 +318,40 @@ mod tests {
 		let _ = std::fs::remove_dir_all(&Dir);
 	}
 
-	/// The electron scanner gets the manifest fallback once, before its export.
+	/// A module without the method is left unchanged.
+	#[test]
+	fn builtin_scanner_without_method_is_unchanged() {
+		let Dir = std::env::temp_dir().join(format!(
+			"rest-builtin-rewrite-absent-{}",
+			std::process::id()
+		));
+
+		let Path = Dir.join(
+			"vs/workbench/services/extensionManagement/browser/builtinExtensionsScannerService.js",
+		);
+
+		let _ = std::fs::remove_dir_all(&Dir);
+
+		std::fs::create_dir_all(Path.parent().unwrap()).unwrap();
+
+		std::fs::write(&Path, "class X {}\n").unwrap();
+
+		let Report = Files(&Dir, false);
+
+		assert_eq!(Report.Written.len(), 0);
+
+		assert_eq!(Report.Unchanged, 1);
+
+		assert_eq!(
+			std::fs::read_to_string(&Path).unwrap(),
+			"class X {}\n",
+			"the module is untouched"
+		);
+
+		let _ = std::fs::remove_dir_all(&Dir);
+	}
+
+	/// The electron scanner gets the manifest fallback once, after its class.
 	#[test]
 	fn electron_scanner_rewritten_once() {
 		let Dir = std::env::temp_dir().join(format!(
@@ -328,7 +371,7 @@ mod tests {
 			&Path,
 
 			format!(
-				"{ElectronImportAnchor}class X {{}}\n{ElectronExportAnchor}registerSingleton();\n"
+				"{ElectronImportAnchor}let ExtensionsScannerService = class {{}};\n{ElectronExportAnchor}registerSingleton();\n"
 			),
 		)
 		.unwrap();
@@ -349,9 +392,55 @@ mod tests {
 
 		assert!(
 			Text.find(ElectronMarker).unwrap()
-				< Text.find(ElectronExportAnchor).unwrap(),
-			"the patch lands before the export"
+				> Text.find("let ExtensionsScannerService = class").unwrap(),
+			"the patch lands after the class binding"
 		);
+
+		let Second = Files(&Dir, false);
+
+		assert_eq!(Second.Written.len(), 0, "second run is a no-op");
+
+		assert_eq!(Second.Unchanged, 1);
+
+		let _ = std::fs::remove_dir_all(&Dir);
+	}
+
+	/// An electron scanner carrying the plain-comment marker is repaired, not
+	/// doubled.
+	#[test]
+	fn electron_scanner_legacy_marker_is_repaired() {
+		let Dir = std::env::temp_dir().join(format!(
+			"rest-builtin-rewrite-electron-legacy-{}",
+			std::process::id()
+		));
+
+		let Path = Dir.join(
+			"vs/workbench/services/extensions/electron-browser/extensionsScannerService.js",
+		);
+
+		let _ = std::fs::remove_dir_all(&Dir);
+
+		std::fs::create_dir_all(Path.parent().unwrap()).unwrap();
+
+		std::fs::write(
+			&Path,
+			format!(
+				"{ElectronImportAnchor}let ExtensionsScannerService = class {{}};\n{ElectronExportAnchor}\n{ElectronMarker_Legacy}\nconst stale = true;\n"
+			),
+		)
+		.unwrap();
+
+		let First = Files(&Dir, false);
+
+		assert_eq!(First.Written.len(), 1, "first run repairs the wrapper");
+
+		let Text = std::fs::read_to_string(&Path).unwrap();
+
+		assert!(Text.contains(ElectronMarker));
+
+		assert!(!Text.contains(ElectronMarker_Legacy));
+
+		assert!(!Text.contains("const stale = true;"));
 
 		let Second = Files(&Dir, false);
 

@@ -51,6 +51,23 @@ pub mod OutputFolder;
 
 pub mod Worker;
 
+/// Include one compiled rewrite source from
+/// `OUT_DIR/Rewrite/<Module>/<Path>.js`.
+macro_rules! Compiled {
+	($Module:literal, $Path:literal) => {
+		include_str!(concat!(
+			env!("OUT_DIR"),
+			"/Rewrite/",
+			$Module,
+			"/",
+			$Path,
+			".js"
+		))
+	};
+}
+
+pub(crate) use Compiled;
+
 /// What one rewrite did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {

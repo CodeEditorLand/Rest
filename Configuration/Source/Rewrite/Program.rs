@@ -168,12 +168,7 @@ pub const Drag_Marker:&str = Store::Vocabulary::Marker::Titlebar_Drag;
 /// Include one compiled program module from `OUT_DIR/Rewrite/Program`.
 macro_rules! Program {
 	($Path:literal) => {
-		include_str!(concat!(
-			env!("OUT_DIR"),
-			"/Rewrite/Program/",
-			$Path,
-			".js"
-		))
+		crate::Rewrite::Compiled!("Program", $Path)
 	};
 }
 

@@ -12,9 +12,9 @@
 //!   `esnext`, optionally forcing an output format, and watches the source.
 //! - `Runtime(&mut Build) -> Result<(), Box<dyn Error>>`: compiles the four
 //!   runtime sources into `OUT_DIR/Inline/Runtime`.
-//! - `Program(&mut Build) -> Result<(), Box<dyn Error>>`: compiles every `.ts`
-//!   under `Configuration/Source/Rewrite/Program` into
-//!   `OUT_DIR/Rewrite/Program`.
+//! - `Rewrite(&mut Build) -> Result<(), Box<dyn Error>>`: compiles every `.ts`
+//!   under each `Configuration/Source/Rewrite/<Name>` subdirectory (except
+//!   `Polyfill`) into `OUT_DIR/Rewrite/<Name>`.
 //! - Shell polyfill bundles are not compiled here: `Server::Polyfill` bundles
 //!   `Configuration/Source/Rewrite/Polyfill/*.ts` into the tree's
 //!   `rewrite/Polyfill/` at tree-build time, so `cargo build -p Rest` does not
@@ -68,7 +68,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	Runtime(&mut Directives)?;
 
-	Program(&mut Directives)?;
+	Rewrite(&mut Directives)?;
 
 	Directives.Emit()?;
 
@@ -167,26 +167,35 @@ fn Runtime(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
 	Ok(())
 }
 
-/// Compile every rewrite program source into `OUT_DIR/Rewrite/Program`.
+/// Compile every rewrite source into `OUT_DIR/Rewrite/<Name>`.
 ///
-/// A program is a TypeScript file beside `Source/Rewrite/Program.rs` (under
-/// `Program/Boot` and `Program/Checkpoint`): real code, compiled by esbuild
-/// to the JavaScript the crate includes. The directory tree is walked, so
-/// adding a program needs no change here.
-fn Program(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
+/// A rewrite source is a TypeScript file beside its owning module
+/// (`Source/Rewrite/Program.rs` under `Program/`, `Source/Rewrite/Builtin.rs`
+/// under `Builtin/`, `Source/Rewrite/Search.rs` under `Search/`): real code,
+/// compiled by esbuild to the JavaScript the crate includes. Every
+/// subdirectory of `Source/Rewrite` is walked except `Polyfill`, which
+/// `Server::Polyfill` bundles at tree-build time.
+fn Rewrite(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
 	use std::path::PathBuf;
 
-	let Source =
-		PathBuf::from("Configuration/Source").join("Rewrite").join("Program");
+	let Source = PathBuf::from("Configuration/Source").join("Rewrite");
 
-	Walk(
-		Directives,
-		&Source,
-		&Source,
-		&PathBuf::from(std::env::var("OUT_DIR")?)
-			.join("Rewrite")
-			.join("Program"),
-	)?;
+	let Target = PathBuf::from(std::env::var("OUT_DIR")?).join("Rewrite");
+
+	let mut Names:Vec<String> = std::fs::read_dir(&Source)?
+		.filter_map(|Each| Each.ok())
+		.filter(|Each| Each.path().is_dir())
+		.filter_map(|Each| Each.file_name().into_string().ok())
+		.filter(|Each| Each != "Polyfill")
+		.collect();
+
+	Names.sort();
+
+	for Each in Names {
+		let Dir = Source.join(&Each);
+
+		Walk(Directives, &Dir, &Dir, &Target.join(&Each))?;
+	}
 
 	Ok(())
 }
