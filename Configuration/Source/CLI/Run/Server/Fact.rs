@@ -4,7 +4,7 @@
 //!
 //! - `Fn(Store: &str)`: scans the layout's source once through
 //!   `Fact::Scan::Fn`, forgets the retired JSON `Services` projection, and
-//!   writes every product fact table through `FactTable::Product`.
+//!   writes every product fact table through `FactTable::Product::Fn`.
 //! - `MUST` print `not written: {why}` on standard error and write nothing when
 //!   the scan fails (mechanism: `Result` match).
 //! - Refuses a kept `Services` artefact: the old projection is forgotten after
@@ -14,7 +14,7 @@
 //! ## Limits
 //!
 //! - A failed forget is silent; only a `true` return prints the notice.
-//! - The tables are written by `FactTable::Product`; this file reports no
+//! - The tables are written by `FactTable::Product::Fn`; this file reports no
 //!   per-table outcome itself.
 //! - R17: the scanned fact tables are also written to the generated tree
 //!   `Generated/Fact/*.json` (no store needed); when the store file is absent
@@ -41,7 +41,7 @@ pub fn Fn(Store:&str) {
 	// without `Knowledge.redb`.
 	let Tree = std::path::Path::new("Generated/Fact");
 
-	match FactTable::Tree(Tree, &Outcome) {
+	match FactTable::Tree::Fn(Tree, &Outcome) {
 		Ok(Count) => {
 			println!(
 				"facts	tree	{Count} table(s) written to {}",
@@ -150,5 +150,5 @@ pub fn Fn(Store:&str) {
 		_ => {},
 	}
 
-	FactTable::Product(Store, &Outcome);
+	FactTable::Product::Fn(Store, &Outcome);
 }
