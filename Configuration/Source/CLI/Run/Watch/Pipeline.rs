@@ -9,10 +9,14 @@
 //! - `Classify(Land, Packages, Path) -> Option<Kind>`: maps a changed path to
 //!   its owner (`Vscode` under `Dependency/Microsoft/Dependency/Editor/src`,
 //!   `Rewrite` under `Element/Rest/Configuration/Source/Rewrite`, `Rust` under
-//!   `Element/Mountain` with the `Target`, `node_modules`, `Documentation` and
-//!   `Configuration/Generated` subtrees ignored by slash-normalised path, else
+//!   `Element/Mountain` with the `Target`, `node_modules`, `Documentation`,
+//!   `Configuration/Generated` and `Configuration/Source/Generated` subtrees
+//!   ignored by slash-normalised path, else
 //!   the workspace package whose turbo inputs contain it); `None` when nothing
 //!   owns it.
+//! - When `TauriDev` is set to a true value, Mountain Rust paths classify as
+//!   `None`: Tauri's own dev watcher rebuilds and restarts the app, so Rest's
+//!   live loop must not hold the Cargo build lock or race that rebuild.
 //! - `Runner`: the live action set - `Land`, `Dev` (the live payload directory
 //!   exported as `RestPayloadDir`) and the product policy
 //!   (`Server::Product::Fn`, behind a lock so a stylesheet change can refresh
@@ -117,12 +121,25 @@ pub fn Classify(
 	}
 
 	if Path.starts_with(&Land.join("Element/Mountain")) {
+		if matches!(
+			std::env::var("TauriDev")
+				.ok()
+				.as_deref()
+				.map(str::trim)
+				.map(str::to_ascii_lowercase)
+				.as_deref(),
+			Some("1" | "true" | "on" | "yes")
+		) {
+			return None;
+		}
+
 		let Text = Path.to_string_lossy().replace('\\', "/");
 
 		if Text.contains("/Target/")
 			|| Text.contains("/node_modules/")
 			|| Text.contains("/Documentation/")
 			|| Text.contains("/Configuration/Generated/")
+			|| Text.contains("/Configuration/Source/Generated/")
 		{
 			return None;
 		}
@@ -594,7 +611,7 @@ impl Runner {
 		};
 
 		tokio::task::spawn_blocking(move || {
-			let mut Command = Command::new("pnpm");
+			let mut Command = Command::new(Program("pnpm"));
 
 			Command
 				.current_dir(&Land)
@@ -672,4 +689,40 @@ impl Runner {
 			Kind::Rust => self.Rust().await,
 		}
 	}
+}
+
+/// Resolve a bare command name through `PATH` and `PATHEXT` so Windows finds
+/// `pnpm.cmd`; `std::process::Command` cannot launch a bare `.cmd` name.
+fn Program(Name:&str) -> String {
+	if cfg!(not(windows)) {
+		return Name.to_string();
+	}
+
+	let Some(Search) = std::env::var_os("PATH") else {
+		return Name.to_string();
+	};
+
+	let Extensions = std::env::var("PATHEXT")
+		.unwrap_or_else(|_| String::from(".COM;.EXE;.BAT;.CMD"));
+
+	for Directory in std::env::split_paths(&Search) {
+		for Extension in Extensions.split(';') {
+			let Extension = Extension.trim();
+
+			if Extension.is_empty() {
+				continue;
+			}
+
+			let Candidate = Directory.join(format!(
+				"{Name}{}",
+				Extension.to_ascii_lowercase()
+			));
+
+			if Candidate.is_file() {
+				return Candidate.to_string_lossy().into_owned();
+			}
+		}
+	}
+
+	Name.to_string()
 }
