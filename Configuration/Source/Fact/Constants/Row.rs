@@ -1,0 +1,29 @@
+//! # Fact::Constants::Row: one upstream constant reflected
+//!
+//! ## Contract
+//!
+//! - `Struct`: `{ Name, Value, Family, Origin }` where `Family` is the
+//!   pointer's file suffix, `Value` is the resolved string constant and
+//!   `Origin` is the `<file>:<line>` of the declaring initializer.
+//! - `MUST` carry the origin of every row (mechanism: the `Origin` field).
+//!
+//! ## Limits
+//!
+//! - Holds strings only: a numeric or boolean upstream constant is not a row.
+//! - `Family` is a suffix, not a full path.
+
+/// One upstream constant reflected with its declaring family and origin.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Struct {
+	/// The constant name (e.g. `FOLDER_SETTINGS_PATH`).
+	pub Name:String,
+
+	/// The resolved string value.
+	pub Value:String,
+
+	/// The pointer's file suffix the constant comes from.
+	pub Family:String,
+
+	/// The upstream origin: `<Relative>:<line>`.
+	pub Origin:String,
+}
