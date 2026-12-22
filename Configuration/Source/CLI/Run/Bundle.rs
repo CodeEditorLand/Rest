@@ -161,6 +161,8 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 		Banner:Options.Banner.clone(),
 
 		KeepNames:Options.KeepNames,
+
+		CodeSplitting:None,
 	})
 	.map_err(anyhow::Error::msg)
 }
