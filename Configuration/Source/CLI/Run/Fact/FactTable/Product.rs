@@ -21,7 +21,6 @@ use crate::CLI::Run::Record;
 /// commands, keybindings, state families, events, conditions, proxies,
 /// schemas).
 pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
-
 	let Path = std::path::Path::new(Store);
 
 	let Scanned = Outcome.Scanned;
@@ -30,117 +29,76 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 
 	Record::Scoped(
 		"services",
-
 		Store::Service::Write_With(
 			Path,
-
 			&Outcome.Services,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:createDecorator",
-
 			"services",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped(
 		"consumers",
-
 		Store::Consumer::Write_With(
 			Path,
-
 			&Outcome.Consumers,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:createDecorator",
-
 			"consumers",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped(
 		"channels",
-
 		Store::Channel::Write_With(
 			Path,
-
 			&Outcome.Channels,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:registerChannel",
-
 			"channels",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped(
 		"commands",
-
 		Store::Command::Write_With(
 			Path,
-
 			&Outcome.Commands,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:registerCommand",
-
 			"commands",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped(
 		"keybindings",
-
 		Store::Keybinding::Write_With(
 			Path,
-
 			&Outcome.Keybindings,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:registerKeybinding",
-
 			"keybindings",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Plain(
 		"statefamilies",
-
 		Store::StateFamily::Write(Path, &Outcome.StateFamilies),
 	);
 
@@ -148,67 +106,43 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 
 	Record::Scoped(
 		"conditions",
-
 		Store::Condition::Write_With(
 			Path,
-
 			&Outcome.Conditions,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:condition",
-
 			"conditions",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped(
 		"proxies",
-
 		Store::Proxy::Write_With(
 			Path,
-
 			&Outcome.Proxies,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:createProxyIdentifier",
-
 			"proxies",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped(
 		"schemas",
-
 		Store::Schema::Write_With(
 			Path,
-
 			&Outcome.Schemas,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:declaration",
-
 			"schemas",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
@@ -269,7 +203,6 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 
 	Record::Plain(
 		"s2_invocations",
-
 		Store::S2::Invocation::Write(Path, &Invocations),
 	);
 
