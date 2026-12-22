@@ -556,8 +556,8 @@ impl Runner {
 	/// The raw build identity the turbo packages receive as `Increment`: the
 	/// digest of the Rest tree's compiled modules, so every rebuilt script set
 	/// gets a new service worker cache name. The canonical `__INCREMENT__`
-	/// shape is resolved by Wind's `Configuration/Increment.js`; `None` leaves
-	/// the helper's fallback in charge.
+	/// shape is resolved by `Common::Build::Increment`; `None` leaves the
+	/// provider's fallback in charge.
 	fn Increment(&self) -> Option<String> {
 		Store::Publish::Digest(&self.Out())
 			.ok()
@@ -574,6 +574,17 @@ impl Runner {
 
 		let Increment = self.Increment();
 
+		let Final = {
+			let mut Env:std::collections::HashMap<String, String> =
+				std::env::vars().collect();
+
+			if let Some(Increment) = Increment.as_deref() {
+				Env.insert("Increment".to_string(), Increment.to_string());
+			}
+
+			Common::Build::Increment::Resolve(&Env)
+		};
+
 		tokio::task::spawn_blocking(move || {
 			let mut Command = Command::new("pnpm");
 
@@ -588,6 +599,8 @@ impl Runner {
 			if let Some(Increment) = Increment.as_deref() {
 				Command.env("Increment", Increment);
 			}
+
+			Command.env("__INCREMENT__", &Final);
 
 			if let Some(Variant) = Variant.as_deref() {
 				Command.env("Variant", Variant);
