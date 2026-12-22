@@ -6,7 +6,7 @@
 //!   builds the configured bundle through
 //!   `Builder::Struct::Fn(Config).Build()`.
 //! - `MUST NOT` default to a Node build: the default mode is single-file
-//!   compilation, and esbuild is `Mode::Enum::Esbuild`, selected by name.
+//!   compilation, and Rolldown is `Mode::Enum::Rolldown`, selected by name.
 //! - Refuses a build error from the builder (mechanism: `anyhow::Result`).
 //!
 //! ## Limits
@@ -18,11 +18,11 @@ pub mod Builder;
 
 pub mod Entry;
 
-pub mod Esbuild;
-
 pub mod Mode;
 
 pub mod Outcome;
+
+pub mod Rolldown;
 
 use crate::Configuration;
 

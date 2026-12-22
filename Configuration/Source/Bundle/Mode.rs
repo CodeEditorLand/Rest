@@ -26,8 +26,8 @@ pub enum Enum {
 	/// Rebuild on change.
 	Watch,
 
-	/// Build through esbuild.
-	Esbuild,
+	/// Build through Rolldown.
+	Rolldown,
 }
 
 impl Enum {
@@ -36,7 +36,7 @@ impl Enum {
 		match self {
 			Enum::SingleFile => false,
 
-			Enum::Bundle | Enum::Watch | Enum::Esbuild => true,
+			Enum::Bundle | Enum::Watch | Enum::Rolldown => true,
 		}
 	}
 }

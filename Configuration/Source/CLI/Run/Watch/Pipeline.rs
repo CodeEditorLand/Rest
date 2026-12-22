@@ -232,7 +232,7 @@ impl Runner {
 		let mut Count = 0;
 
 		for Name in crate::Server::Polyfill::Names {
-			crate::Esbuild::Build(
+			crate::Bundler::Build(
 				&self.Land,
 				&Source.join(format!("{Name}.ts")),
 				&Out.join(format!("{Name}.js")),
@@ -409,7 +409,7 @@ impl Runner {
 					.map_err(|Each| Each.to_string())?;
 			}
 
-			crate::Esbuild::Build(&self.Land, File, &Dest, false, None)?;
+			crate::Bundler::Build(&self.Land, File, &Dest, false, None)?;
 		}
 
 		// Recompile every module a rewrite family owns from source so the live
@@ -502,20 +502,9 @@ impl Runner {
 		let Land = self.Land.clone();
 
 		tokio::task::spawn_blocking(move || {
-			// Rest's build script shells to esbuild; the workspace binary must
-			// be on PATH because the pnpm global shim can be a dangling link.
-			let Esbuild = Land.join("node_modules/esbuild/bin");
-
-			let Path = match std::env::var("PATH") {
-				Ok(Current) => format!("{}:{Current}", Esbuild.display()),
-
-				Err(_) => Esbuild.display().to_string(),
-			};
-
 			let Status = Command::new("cargo")
 				.current_dir(&Land)
 				.args(["build", "-p", "Mountain"])
-				.env("PATH", Path)
 				.status()
 				.map_err(|Each| format!("cargo: {Each}"))?;
 

@@ -12,8 +12,8 @@
 //!   from `Format`.
 //! - `MUST` treat `Entries` as the only entry list and `OutputFile` as the only
 //!   output pattern: an empty `Entries` builds nothing.
-//! - Refuses an implicit esbuild fallback: esbuild is
-//!   `Bundle::Mode::Enum::Esbuild`, selected explicitly (mechanism: enum).
+//! - Refuses an implicit bundler fallback: Rolldown is
+//!   `Bundle::Mode::Enum::Rolldown`, selected explicitly (mechanism: enum).
 //!
 //! ## Limits
 //!
@@ -115,9 +115,9 @@ impl Struct {
 		Self { Mode:Mode::Enum::Bundle, ..Default::default() }
 	}
 
-	/// An esbuild build, selected explicitly.
-	pub fn Esbuild() -> Self {
-		Self { Mode:Mode::Enum::Esbuild, ..Default::default() }
+	/// A Rolldown build, selected explicitly.
+	pub fn Rolldown() -> Self {
+		Self { Mode:Mode::Enum::Rolldown, ..Default::default() }
 	}
 
 	/// A watched build.

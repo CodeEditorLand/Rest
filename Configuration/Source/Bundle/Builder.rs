@@ -9,18 +9,18 @@
 //!   is an entry point and not already listed.
 //! - `Struct::Build(&mut self) -> anyhow::Result<Outcome::Struct>`: creates
 //!   `OutputDir` and dispatches on `Config.Mode` (`SingleFile` -> `Single`,
-//!   `Bundle`/`Watch` -> `Whole`, `Esbuild` -> `Fallback`).
+//!   `Bundle`/`Watch` -> `Whole`, `Rolldown` -> `Fallback`).
 //! - `Struct::Graph(&self) -> &HashMap<String, Vec<String>>`: the module graph
 //!   collected so far.
 //! - `Struct::Processed(&self) -> &[String]`: the files the build processed.
 //! - `MUST` list only files actually written in the returned outcome.
-//! - Refuses a missing `OutputDir` by creating it, and an esbuild absence by
+//! - Refuses a missing `OutputDir` by creating it, and a Rolldown failure by
 //!   returning an error from `Fallback` (mechanism: `anyhow::Result`).
 //!
 //! ## Limits
 //!
 //! - `Whole` produces no concatenated source map (`SourceMapPath` is `None`);
-//!   per-module maps are written by `Single` and the esbuild fallback.
+//!   per-module maps are written by `Single` and the Rolldown fallback.
 //! - `Collect` extracts import specifiers by scanning lines, not by parsing.
 //! - `Shake` drops comment and empty lines only; it is not a real tree shaker.
 
@@ -31,7 +31,7 @@ use std::{
 };
 
 use crate::{
-	Bundle::{Entry, Esbuild, Mode, Outcome},
+	Bundle::{Entry, Mode, Outcome, Rolldown},
 	Compiler,
 	Configuration,
 };
@@ -76,7 +76,7 @@ impl Struct {
 
 			Mode::Enum::Watch => self.Whole(),
 
-			Mode::Enum::Esbuild => self.Fallback(),
+			Mode::Enum::Rolldown => self.Fallback(),
 		}
 	}
 
@@ -197,9 +197,9 @@ impl Struct {
 		})
 	}
 
-	/// Build through the explicitly selected esbuild fallback.
+	/// Build through the explicitly selected Rolldown fallback.
 	fn Fallback(&mut self) -> anyhow::Result<Outcome::Struct> {
-		Esbuild::Struct::Fn().Build(&self.Config)
+		Rolldown::Struct::Fn().Build(&self.Config)
 	}
 
 	/// The output path one entry is compiled for: its own name under the output

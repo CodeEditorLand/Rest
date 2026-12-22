@@ -53,7 +53,7 @@ pub fn Fn(Target:&Path) -> Result<usize, String> {
 	let mut Count = 0;
 
 	for Name in Names {
-		crate::Esbuild::Build(
+		crate::Bundler::Build(
 			&Land,
 			&Source.join(format!("{Name}.ts")),
 			&Out.join(format!("{Name}.js")),

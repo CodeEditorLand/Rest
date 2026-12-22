@@ -94,7 +94,7 @@ pub mod Disable;
 
 pub mod Exclude;
 
-pub mod Esbuild;
+pub mod Bundler;
 
 pub mod Fact;
 
@@ -105,6 +105,8 @@ pub mod Expose;
 pub mod Identity;
 
 pub mod Hoist;
+
+pub mod Transpile;
 
 /// The classification questions: extension, module format and source type.
 /// Declared inline because there is no `Classify.rs` root beside the
