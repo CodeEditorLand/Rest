@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Roots>, <Exclude>, <Pattern>) -> Vec<(String, String)>`: walks every
-//!   root, keeps files whose path ends with `Pattern` and is not `.d.ts`, skips
-//!   excluded paths, and returns `(path, root)` pairs in root order,
-//!   de-duplicated globally.
+//!   root, keeps files whose slash-normalised path ends with `Pattern` and is
+//!   not `.d.ts`, skips excluded paths, and returns `(path, root)` pairs in
+//!   root order, de-duplicated globally.
 //! - Refuses a declaration file: `.d.ts` paths are skipped (mechanism:
 //!   `ends_with` check).
 //! - Refuses an excluded path: non-empty `Exclude` fragments are substring
@@ -63,7 +63,7 @@ pub fn Fn(
 				}
 
 				if !Path.is_file()
-					|| !Text.ends_with(Pattern)
+					|| !Normalised.ends_with(Pattern)
 					|| Text.ends_with(".d.ts")
 				{
 					continue;

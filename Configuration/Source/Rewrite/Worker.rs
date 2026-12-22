@@ -193,7 +193,11 @@ fn Resolve(File:&str, Relative:&str) -> Option<String> {
 
 	let mut Segments:Vec<&str> = Vec::new();
 
+	// `Join!` renders the host separator; the segments below are split on
+	// `/`, so normalise the joined text before splitting.
 	let Joined = Join!(Directory, Path);
+
+	let Joined = Joined.replace('\\', "/");
 
 	for Each in Joined.split('/') {
 		match Each {

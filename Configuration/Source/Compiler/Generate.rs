@@ -6,7 +6,8 @@
 //!   map JSON.
 //! - `Fn(<Inputs>) -> Result<Struct, String>`: runs OXC codegen with the
 //!   comment and minify options and, when `SourceMap` is set, a source-map path
-//!   derived from `SourceMapName` or the output file name.
+//!   derived from `SourceMapName` or the output file name, with the path
+//!   rendered with `/` separators in the map.
 //! - `MUST` emit the generator's own text: no textual class-field rewrite is
 //!   applied (mechanism: direct `Codegen::build`).
 //! - `MUST` map `Comments` to `CommentOptions::default()` or `disabled()`
@@ -74,19 +75,29 @@ pub fn Fn(
 
 	// The generator only produces a map when it is told where the map will
 	// live; the name is part of the map's contents.
+	// The generator records this path as the map's `sources[0]`, so it is
+	// generated text: render it with `/` separators on every host. The
+	// `PathBuf` is only read back by OXC as text, never opened.
 	let MapPath = match Config.SourceMap {
 		true => {
+			let Normalised = Output.to_string_lossy().replace('\\', "/");
+
 			Some(match Config.SourceMapName.is_empty() {
 				true => {
-					std::path::PathBuf::from(format!(
-						"{}.map",
-						Output.display()
-					))
+					std::path::PathBuf::from(format!("{Normalised}.map"))
 				},
 
 				false => {
-					Output
-						.with_file_name(format!("{}.map", Config.SourceMapName))
+					let Directory = match Normalised.rsplit_once('/') {
+						Some((Each, _)) => format!("{Each}/"),
+
+						None => String::new(),
+					};
+
+					std::path::PathBuf::from(format!(
+						"{Directory}{}.map",
+						Config.SourceMapName
+					))
 				},
 			})
 		},

@@ -19,7 +19,9 @@
 //!   returns.
 //! - `classify_maps_each_owner`: `Classify` maps a pinned Editor `.ts` to
 //!   `Vscode`, a Rewrite `.ts` to `Rewrite`, a Mountain `.rs` to `Rust` and a
-//!   package `Source` file to `Package`.
+//!   package `Source` file to `Package`, while Mountain files under `Target`,
+//!   `node_modules`, `Documentation` or `Configuration/Generated` are ignored
+//!   regardless of the host's path separator.
 //! - `watch_parses_live_and_single_root_forms`: `Watch --Live --Port 0` and a
 //!   bare `Watch` parse with no `Input`/`Output`; `--Input`/`--Output` still
 //!   parse the single-root form.
@@ -353,6 +355,16 @@ fn classify_maps_each_owner() {
 	let Rust =
 		Write("Element/Mountain/Configuration/Source/a.rs", "fn main() {}\n");
 
+	let Ignored = [
+		Write("Element/Mountain/Target/generated.rs", "fn main() {}\n"),
+		Write("Element/Mountain/node_modules/pkg/a.rs", "fn main() {}\n"),
+		Write("Element/Mountain/Documentation/a.rs", "fn main() {}\n"),
+		Write(
+			"Element/Mountain/Configuration/Generated/a.rs",
+			"fn main() {}\n",
+		),
+	];
+
 	let Packages = WatchRoot::Packages(Land);
 
 	assert_eq!(Packages.len(), 1, "one package with prepublishOnly");
@@ -380,6 +392,14 @@ fn classify_maps_each_owner() {
 		),
 		"Mountain .rs is Rust"
 	);
+
+	for Path in &Ignored {
+		assert!(
+			Pipeline::Classify(Land, &Packages, Path).is_none(),
+			"ignored Mountain subtree: {}",
+			Path.display()
+		);
+	}
 
 	assert!(
 		matches!(

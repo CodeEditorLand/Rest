@@ -9,8 +9,10 @@
 //! - `Classify(Land, Packages, Path) -> Option<Kind>`: maps a changed path to
 //!   its owner (`Vscode` under `Dependency/Microsoft/Dependency/Editor/src`,
 //!   `Rewrite` under `Element/Rest/Configuration/Source/Rewrite`, `Rust` under
-//!   `Element/Mountain`, else the workspace package whose turbo inputs contain
-//!   it); `None` when nothing owns it.
+//!   `Element/Mountain` with the `Target`, `node_modules`, `Documentation` and
+//!   `Configuration/Generated` subtrees ignored by slash-normalised path, else
+//!   the workspace package whose turbo inputs contain it); `None` when nothing
+//!   owns it.
 //! - `Runner`: the live action set - `Land`, `Dev` (the live payload directory
 //!   exported as `RestPayloadDir`) and the product policy
 //!   (`Server::Product::Fn`, behind a lock so a stylesheet change can refresh
@@ -115,7 +117,7 @@ pub fn Classify(
 	}
 
 	if Path.starts_with(&Land.join("Element/Mountain")) {
-		let Text = Path.to_string_lossy();
+		let Text = Path.to_string_lossy().replace('\\', "/");
 
 		if Text.contains("/Target/")
 			|| Text.contains("/node_modules/")

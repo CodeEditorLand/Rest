@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Source>, <Output>, <Kind>) -> anyhow::Result<()>`: reads the worker
-//!   source, prepends `Bootstrap::Fn(<Kind>, <Source>, &[])` and a `// Worker
-//!   source` line, creates the output directory and writes the result to
-//!   `<Output>`.
+//!   source, prepends `Bootstrap::Fn(<Kind>, <Source>, &[])` with the source
+//!   path rendered with `/` separators and a `// Worker source` line, creates
+//!   the output directory and writes the result to `<Output>`.
 //! - `MUST NOT` compile the worker's TypeScript: the caller compiles it with
 //!   `Compiler::Struct::Compile` first; this function only wraps the text it
 //!   reads.
@@ -38,7 +38,11 @@ use std::path::Path;
 pub fn Fn(Source:&Path, Output:&Path, Kind:&Kind::Enum) -> anyhow::Result<()> {
 	let Text = Read!(Source);
 
-	let mut Result = Bootstrap::Fn(Kind, &Source.to_string_lossy(), &[]);
+	// The source path becomes the bootstrap's import specifier, which is
+	// generated JavaScript text and therefore uses `/` on every host.
+	let Entry = Source.to_string_lossy().replace('\\', "/");
+
+	let mut Result = Bootstrap::Fn(Kind, &Entry, &[]);
 
 	Result.push_str("\n// Worker source\n");
 

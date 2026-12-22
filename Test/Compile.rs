@@ -208,6 +208,13 @@ fn worker_wrap_prepends_a_bootstrap() {
 	assert!(Text.contains("Module worker bootstrap"));
 
 	assert!(Text.contains("// Worker source"));
+
+	let Expected = Source.to_string_lossy().replace('\\', "/");
+
+	assert!(
+		Text.contains(Expected.as_str()),
+		"the bootstrap imports the source with `/` separators: {Text}"
+	);
 }
 
 /// `Bundle::Fn` in single-file mode writes one bundled file.
@@ -270,11 +277,20 @@ fn source_maps_are_written_when_requested() {
 		"the comment points at the map: {Produced}"
 	);
 
+	let Map = std::fs::read_to_string(format!("{}.map", Output.display()))
+		.expect("the map is written beside the module");
+
+	assert!(Map.contains("\"mappings\""), "the map carries mappings");
+
+	let Parsed:serde_json::Value =
+		serde_json::from_str(&Map).expect("the map is JSON");
+
+	let SourcePath = Parsed["sources"][0].as_str().unwrap_or("");
+
 	assert!(
-		std::fs::read_to_string(format!("{}.map", Output.display()))
-			.expect("the map is written beside the module")
-			.contains("\"mappings\""),
-		"the map carries mappings"
+		SourcePath.ends_with("out/sample.js.map")
+			&& !SourcePath.contains('\\'),
+		"the map's source path uses `/` separators: {SourcePath}"
 	);
 }
 

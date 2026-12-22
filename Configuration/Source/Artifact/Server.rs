@@ -219,7 +219,8 @@ pub mod Candidate {
 		// exists to mislead. One difference, expressed where the difference
 		// lives.
 		.filter(|Each| {
-			!Each.To.ends_with("/serve.js") || crate::Server::Product().Serves()
+			!Each.To.replace('\\', "/").ends_with("/serve.js")
+				|| crate::Server::Product().Serves()
 		})
 		.collect()
 	}

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Root>) -> Vec<(PathBuf, String)>`: every `.ts` or `.tsx` product file
-//!   under `<Root>` as a `(path, relative)` pair, in walk order; a test path
+//!   under `<Root>` as a `(path, relative)` pair, in sorted walk order; a test
 //!   (`test`, `tests` or `__tests__` segment, or a `*.test.ts` / `*.test.tsx` /
 //!   `*.test.mts` name) is skipped because test fixtures are not product facts.
 //! - `MUST` normalise path separators in the relative name to `/` (mechanism:
@@ -32,7 +32,7 @@ use std::path::{Path, PathBuf};
 pub fn Fn(Root:&Path) -> Vec<(PathBuf, String)> {
 	let mut Paths:Vec<(PathBuf, String)> = Vec::new();
 
-	for Each in walkdir::WalkDir::new(Root) {
+	for Each in walkdir::WalkDir::new(Root).sort_by_file_name() {
 		let Entry = R!(Take_Ok_Or(Each, Each, _, continue));
 
 		if !Entry.file_type().is_file() {

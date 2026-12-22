@@ -5,7 +5,8 @@
 //! - `Fn(&Layout::Struct) -> Result<()>`: scans the built-in extension root and
 //!   the user roots (`~/.land`, `~/.fiddee`, `~/.vscode`), resolves
 //!   `package.nls.json` placeholders, keeps the first extension for each id,
-//!   and writes `<Target>/extensions.manifest.json` with a printed count.
+//!   and writes `<Target>/extensions.manifest.json` with the extensions sorted
+//!   by id and paths slash-normalised, with a printed count.
 //! - `Roots(&Path, <Entry>) -> Option<(PathBuf, PathBuf)>`: maps an `out/...`
 //!   or `<Prefix>/out/...` entry to its `src/` and `out/` roots; any other
 //!   entry (such as a `dist/` bundle) answers `None`.
@@ -118,6 +119,11 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 		}
 	}
 
+	// The manifest is a generated file: directory order differs between
+	// filesystems, so the rows are sorted by id to make the bytes a function
+	// of the tree.
+	All.sort_by(|A, B| A.ID.cmp(&B.ID));
+
 	let Extensions:Vec<Value> = All
 		.iter()
 		.map(|Each| {
@@ -169,9 +175,10 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 /// Read every extension directory under one root.
 fn Scan(Base:&Path) -> Vec<Found> {
 	// Every extension directory is its own pair of small JSON reads, so the
-	// scan runs on rayon's pool and the results keep the directory order.
+	// scan runs on rayon's pool and the results keep the sorted directory
+	// order, so a duplicate id resolves the same way on every filesystem.
 	{
-		let Eliminated:Vec<PathBuf> = Compositional::Recover! {
+		let mut Eliminated:Vec<PathBuf> = Compositional::Recover! {
 			Result: std::fs::read_dir(Base),
 
 			Miss: return vec![],
@@ -180,6 +187,8 @@ fn Scan(Base:&Path) -> Vec<Found> {
 		.map(|Each| Each.path())
 		.filter(|Directory| Directory.is_dir())
 		.collect();
+
+		Eliminated.sort();
 
 		Eliminated
 	}
@@ -249,7 +258,7 @@ fn Scan(Base:&Path) -> Vec<Found> {
 
 			Manifest,
 
-			Path:R!(Directory |> Lossy),
+			Path:R!(Directory |> Lossy).replace('\\', "/"),
 		})
 	})
 	.collect()

@@ -4,9 +4,9 @@
 //!
 //! - `Fn(Path, Out, Cursor, GitRoot, Json) -> anyhow::Result<()>`: resolves the
 //!   defaults, runs `Fact::Scan::History::Run::Fn` over the pinned Editor's
-//!   history for the repo-relative `Path`, and prints one line per replayed
-//!   receipt plus a summary, or with `Json` the receipts, timeline and changes
-//!   as JSON.
+//!   history for the repo-relative `Path` (normalised to `/` separators), and
+//!   prints one line per replayed receipt plus a summary, or with `Json` the
+//!   receipts, timeline and changes as JSON.
 //! - `MUST` default `GitRoot` to `Layout::Default::Fn().Dependency` (the pinned
 //!   Editor tree), `Out` to `Target/History/<slug>.jsonl` and `Cursor` to
 //!   `<Out>.cursor`, where `<slug>` is `Path` with `/` -> `_` and its extension
@@ -83,11 +83,16 @@ pub fn Fn(
 
 	Json:bool,
 ) -> anyhow::Result<()> {
+	// A repository-relative path names git entries and the receipt slug, both
+	// of which are `/`-separated; a Windows shell may hand the path over with
+	// `\` separators.
+	let Path = Path.replace('\\', "/");
+
 	let Layout = crate::Layout::Default::Fn();
 
 	let GitRootPath = FsPath::new(GitRoot.unwrap_or(Layout.Dependency));
 
-	let SlugValue = Slug(Path);
+	let SlugValue = Slug(&Path);
 
 	let OutPath = match Out {
 		Some(Value) => PathBuf::from(Value),
@@ -109,13 +114,13 @@ pub fn Fn(
 
 	let Receipts = crate::Fact::Scan::History::Run::Fn(
 		GitRootPath,
-		Path,
+		&Path,
 		&OutPath,
 		&CursorPath,
 	)
 	.map_err(|Each| anyhow::anyhow!("{Each}"))?;
 
-	let Total = crate::Fact::Scan::History::Revisions::Fn(GitRootPath, Path)
+	let Total = crate::Fact::Scan::History::Revisions::Fn(GitRootPath, &Path)
 		.map_err(|Each| anyhow::anyhow!("{Each}"))?
 		.len();
 
