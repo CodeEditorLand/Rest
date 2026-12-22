@@ -80,9 +80,12 @@ fn EveryWitnessSelectionNamesASubject() {
 #[test]
 fn SelectionOwnsItsModuleOnly() {
 	let Selections = vec![Disable::Selection {
-		Subject:Disable::Subject::Contribution("workbench.contrib.example".to_string()),
+		Subject:Disable::Subject::Contribution(
+			"workbench.contrib.example".to_string(),
+		),
 
-		Module:"workbench/contrib/example/browser/example.contribution.js".to_string(),
+		Module:"workbench/contrib/example/browser/example.contribution.js"
+			.to_string(),
 	}];
 
 	assert_eq!(

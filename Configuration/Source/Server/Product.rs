@@ -35,18 +35,18 @@
 //!   and `Sequential_Selections` resolve empty until the store carries a row
 //!   kind for them.
 //! - A `Configure` row fills `Selection` only as far as its fields go: `Key`
-//!   names the property, `Target` names the module (`.js` appended when
-//!   absent, `vs/` kept), and `Value`'s JSON literal type supplies the
-//!   registration shape (`true`/`false` -> `Boolean`, a JSON string ->
-//!   `Schema`); any other JSON type is skipped with a printed note. The row's
-//!   value is shape evidence only: `Configure` flips to fixed constants, so a
-//!   selection carries no desired value.
+//!   names the property, `Target` names the module (`.js` appended when absent,
+//!   `vs/` kept), and `Value`'s JSON literal type supplies the registration
+//!   shape (`true`/`false` -> `Boolean`, a JSON string -> `Schema`); any other
+//!   JSON type is skipped with a printed note. The row's value is shape
+//!   evidence only: `Configure` flips to fixed constants, so a selection
+//!   carries no desired value.
 //! - A `Substitute` row cannot fill `Substitute::Type::Substitution`:
 //!   `Identity`, `OriginalModule`, `ProviderModule`, `Exports`,
 //!   `IncludeDefault`, `Service` (still `&'static str`) and `Surface` have no
 //!   `Freeze` fields and no row encoding is defined; `Freeze::Derive` never
-//!   emits `Configure` or `Substitute` rows either. Such rows are skipped
-//!   with a printed note and `Contracts` resolves empty.
+//!   emits `Configure` or `Substitute` rows either. Such rows are skipped with
+//!   a printed note and `Contracts` resolves empty.
 //! - `Services` is always empty: no store reader exists for service tokens.
 
 use std::path::Path;
@@ -186,25 +186,26 @@ fn Resolve(Store:&Path, Variant:Option<&str>) -> Resolved {
 	for Each in Rows {
 		match Each.Kind.as_str() {
 			"Configure" => {
-				let Subject =
-					match serde_json::from_str::<serde_json::Value>(&Each.Value) {
-						Ok(serde_json::Value::Bool(_)) => {
-							Configure::Subject::Boolean
-						},
+				let Subject = match serde_json::from_str::<serde_json::Value>(
+					&Each.Value,
+				) {
+					Ok(serde_json::Value::Bool(_)) => {
+						Configure::Subject::Boolean
+					},
 
-						Ok(serde_json::Value::String(_)) => {
-							Configure::Subject::Schema
-						},
+					Ok(serde_json::Value::String(_)) => {
+						Configure::Subject::Schema
+					},
 
-						_ => {
-							println!(
-								"skipped\tconfigure freeze {}: value `{}` is neither a boolean nor a string literal",
-								Each.ID, Each.Value
-							);
+					_ => {
+						println!(
+							"skipped\tconfigure freeze {}: value `{}` is neither a boolean nor a string literal",
+							Each.ID, Each.Value
+						);
 
-							continue;
-						},
-					};
+						continue;
+					},
+				};
 
 				let Module = match Each.Target.ends_with(".js") {
 					true => Each.Target.clone(),
@@ -213,11 +214,11 @@ fn Resolve(Store:&Path, Variant:Option<&str>) -> Resolved {
 				};
 
 				Out.Configure.push(Configure::Selection {
-					Subject:Subject,
+					Subject,
 
 					Property:Each.Key.clone(),
 
-					Module:Module,
+					Module,
 				});
 			},
 

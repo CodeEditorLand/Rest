@@ -25,8 +25,8 @@
 //!   selected here.
 //! - `Witness` is a differential witness, not the production selection input.
 //! - `Subject` and `Module` are owned `String`s so a resolver can build them,
-//!   but the `Freeze` schema has no `Disable` kind: no store row resolves
-//!   these selections yet.
+//!   but the `Freeze` schema has no `Disable` kind: no store row resolves these
+//!   selections yet.
 //!
 //! Because: the architecture is the set of registered contributions and the
 //! capabilities they require, and the module paths are a drifting projection of
@@ -69,7 +69,8 @@ pub fn Witness() -> Vec<Selection> {
 		Selection {
 			Subject:Subject::Capability("UpdateDelivery".to_string()),
 
-			Module:"workbench/contrib/update/browser/update.contribution.js".to_string(),
+			Module:"workbench/contrib/update/browser/update.contribution.js"
+				.to_string(),
 		},
 		Selection {
 			Subject:Subject::Capability("UpdateDelivery".to_string()),
@@ -81,7 +82,8 @@ pub fn Witness() -> Vec<Selection> {
 		Selection {
 			Subject:Subject::Capability("IssueReporter".to_string()),
 
-			Module:"workbench/contrib/issue/browser/issue.contribution.js".to_string(),
+			Module:"workbench/contrib/issue/browser/issue.contribution.js"
+				.to_string(),
 		},
 		Selection {
 			Subject:Subject::Capability("IssueReporter".to_string()),

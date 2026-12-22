@@ -29,9 +29,9 @@
 //!   and re-exports `main` from `./electron-browser/desktop.main.js`.
 //! - `Fn` never returns `Outcome::Refused`; parse failures are `Err`
 //!   diagnostics.
-//! - `Entry` and `Module` are owned `String`s so a resolver can build them,
-//!   but the `Freeze` schema has no `Sequential` kind: no store row resolves
-//!   these selections yet.
+//! - `Entry` and `Module` are owned `String`s so a resolver can build them, but
+//!   the `Freeze` schema has no `Sequential` kind: no store row resolves these
+//!   selections yet.
 //!
 //! Implementation detail: the generated program is derived from the import
 //! list, not copied from a hand-written file. `Selection.Entry` is metadata
