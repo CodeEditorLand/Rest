@@ -17,9 +17,12 @@
  * - Overrides the network-facing methods with Mountain's `extensions:*`
  *   handlers: `query` uses `extensions:search` and forwards one options object
  *   (`text`, `pageSize`, `offset`, `sortBy`, `sortOrder`, `category`,
- *   `targetPlatform`); `getExtensions` uses `extensions:query` and forwards
- *   `{ targetPlatform }` in argument 2;
- *   `download` uses `extensions:download` with `[id, version, targetPlatform]`
+ *   `targetPlatform`, `productVersion`, `compatible`, `preRelease`);
+ *   `getExtensions` uses `extensions:query` and forwards
+ *   `{ targetPlatform, productVersion, compatible, preRelease, version }` in
+ *   argument 2; `download` uses `extensions:download` with
+ *   `[id, version, targetPlatform]` plus a trailing options object when no
+ *   version is pinned;
  *   and copies the returned VSIX to the caller's location through
  *   `IFileService.copy`; `getManifest` downloads the VSIX and calls
  *   `extensions:getManifest`; `getExtensionsControlManifest` uses
@@ -43,14 +46,13 @@
  *
  * - Mountain's `extensions:query` returns the full version history for a
  *   single identifier and only the primary version per row for multiple
- *   identifiers; a requested `version` in `getExtensions` is not forwarded
- *   (Mountain's router always queries the latest/primary entry), and
- *   `productVersion`, `preRelease`, `compatible`, `queryAllVersions` and
- *   `source` are not accepted by `extensions:query`.
- * - `query` forwards text, page size, offset and the `sortBy`/`sortOrder`/
- *   `category`/`targetPlatform` options only: `exclude`, `includePreRelease`,
- *   `compatible`, `productVersion`, `source` and `tag:`/`featured` filters are
- *   not accepted by Mountain's `extensions:search`. `sortBy` aliases are
+ *   identifiers; `version` is forwarded only when a single identifier is
+ *   requested, and `queryAllVersions`/`source` are not accepted by
+ *   `extensions:query`.
+ * - `query` forwards text, page size, offset, `sortBy`/`sortOrder`/`category`/
+ *   `targetPlatform` and the `productVersion`/`compatible`/`preRelease`
+ *   options; `exclude`, `source` and `tag:`/`featured` filters are not
+ *   accepted by Mountain's `extensions:search`. `sortBy` aliases are
  *   normalised to VS Code `SortBy` spellings (`InstallCount`,
  *   `AverageRating`, `WeightedRating`, `PublisherName`, `Title`,
  *   `LastUpdatedDate`, `PublishedDate`, `NoneOrRelevance`) and `sortOrder` to
@@ -96,6 +98,8 @@ import {
 } from "./extensionManagement.js";
 
 import { IExtensionGalleryManifestService } from "./extensionGalleryManifest.js";
+
+import { isEngineValid } from "../../extensions/common/extensionValidator.js";
 
 import {
 	AbstractExtensionGalleryService as NativeExtensionGalleryService,
@@ -314,6 +318,14 @@ const TargetPlatformOf = (Extension) => {
 	return typeof Value === "string" ? Value : "";
 };
 
+/** Whether a version string carries a semver pre-release suffix. */
+const VersionIsPreRelease = (Version) => {
+
+	if (typeof Version !== "string" || Version.length === 0) return false;
+
+	return Version.split("+")[0].includes("-");
+};
+
 /** The download-cache key for one identifier, version and target platform. */
 const DownloadKey = (Identifier, Version, TargetPlatform) =>
 	`${Identifier}@${Version || "latest"}#${TargetPlatform || "host"}`;
@@ -357,6 +369,31 @@ const ToGalleryExtension = (Raw, ProductService) => {
 
 	const Version =
 		typeof Latest.version === "string" ? Latest.version : "";
+
+	const IsPreRelease =
+		VersionIsPreRelease(Version) ||
+		Raw.preRelease === true ||
+		Raw.properties?.isPreReleaseVersion === true;
+
+	const HasPreReleaseVersion =
+		Raw.hasPreReleaseVersion === true ||
+		Versions.some((Each) => VersionIsPreRelease(Each?.version));
+
+	const HasReleaseVersion =
+		Versions.length === 0 ||
+		Versions.some(
+			(Each) =>
+				typeof Each?.version === "string" &&
+				Each.version.length > 0 &&
+				!VersionIsPreRelease(Each.version),
+		);
+
+	const Engine =
+		typeof Raw.engine === "string"
+			? Raw.engine
+			: typeof Raw.engines?.vscode === "string"
+				? Raw.engines.vscode
+				: undefined;
 
 	const Platform = toTargetPlatform(
 		typeof Latest.targetPlatform === "string"
@@ -422,9 +459,9 @@ const ToGalleryExtension = (Raw, ProductService) => {
 
 		displayName: Raw.displayName || Name,
 
-		hasPreReleaseVersion: false,
+		hasPreReleaseVersion: HasPreReleaseVersion,
 
-		hasReleaseVersion: true,
+		hasReleaseVersion: HasReleaseVersion,
 
 		identifier: {
 			id: ID,
@@ -445,7 +482,9 @@ const ToGalleryExtension = (Raw, ProductService) => {
 		private: false,
 
 		properties: {
-			isPreReleaseVersion: false,
+			engine: Engine,
+
+			isPreReleaseVersion: IsPreRelease,
 
 			targetPlatform: Platform,
 		},
@@ -568,6 +607,10 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 				? options.targetPlatform
 				: "";
 
+		const ProductVersion = options?.productVersion;
+
+		const IncludePreRelease = options?.includePreRelease === true;
+
 		const Search = async (Offset) => {
 			try {
 				const Result = await MountainInvoke("extensions:search", [
@@ -585,6 +628,14 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 						category: Category,
 
 						targetPlatform: TargetPlatform,
+
+						productVersion: ProductVersion,
+
+						compatible:
+							options?.compatible === true ||
+							!!ProductVersion,
+
+						preRelease: IncludePreRelease,
 					},
 				]);
 
@@ -647,11 +698,33 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 				? Options.targetPlatform
 				: "";
 
+		const RequestedVersion =
+			Infos.length === 1 &&
+			typeof Infos[0]?.version === "string"
+				? Infos[0].version
+				: "";
+
+		const IncludePreRelease = Infos.some(
+			(Each) => Each?.preRelease === true,
+		);
+
 		try {
 			const Result = await MountainInvoke("extensions:query", [
 				IDs,
 
-				{ targetPlatform: TargetPlatform },
+				{
+					targetPlatform: TargetPlatform,
+
+					productVersion: Options.productVersion,
+
+					compatible:
+						Options.compatible === true ||
+						!!Options.productVersion,
+
+					preRelease: IncludePreRelease,
+
+					version: RequestedVersion,
+				},
 			]);
 
 			return (Array.isArray(Result) ? Result : [])
@@ -682,7 +755,29 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 			extension?.properties?.targetPlatform ??
 			TargetPlatform.UNIVERSAL;
 
-		return isTargetPlatformCompatible(Target, Platforms, targetPlatform);
+		if (!isTargetPlatformCompatible(Target, Platforms, targetPlatform)) {
+			return false;
+		}
+
+		const Engine =
+			extension?.properties?.engine ?? extension?.engine ?? undefined;
+
+		const ProductVersion = productVersion?.version;
+
+		if (
+			typeof Engine === "string" &&
+			Engine.length > 0 &&
+			typeof ProductVersion === "string" &&
+			ProductVersion.length > 0
+		) {
+			return isEngineValid(
+				Engine,
+				ProductVersion,
+				productVersion?.date,
+			);
+		}
+
+		return true;
 	}
 
 	async getCompatibleExtension(
@@ -707,13 +802,28 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		return Compatible ? extension : null;
 	}
 
-	async getAllVersions(extensionIdentifier) {
+	async getAllVersions(
+		extensionIdentifier,
+		includePreRelease,
+		targetPlatform,
+	) {
 		const ID = IdentifierOf(extensionIdentifier);
 
 		if (!ID) return [];
 
 		try {
-			const Result = await MountainInvoke("extensions:query", [[ID]]);
+			const Result = await MountainInvoke("extensions:query", [
+				[ID],
+
+				{
+					targetPlatform:
+						typeof targetPlatform === "string"
+							? targetPlatform
+							: "",
+
+					preRelease: !!includePreRelease,
+				},
+			]);
 
 			const Entries = Array.isArray(Result) ? Result : [];
 
@@ -726,7 +836,9 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 							Number(Entry.lastUpdated) || 0,
 						).toISOString(),
 
-						isPreReleaseVersion: false,
+						isPreReleaseVersion: VersionIsPreRelease(
+							Each.version,
+						),
 
 						targetPlatforms: [
 							toTargetPlatform(
@@ -753,7 +865,13 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 		targetPlatform,
 	) {
-		const All = await this.getAllVersions(extensionIdentifier);
+		const All = await this.getAllVersions(
+			extensionIdentifier,
+
+			includePreRelease,
+
+			targetPlatform,
+		);
 
 		return All.filter((Each) =>
 			Each.targetPlatforms.some((Platform) =>
@@ -768,7 +886,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		);
 	}
 
-	async EnsureDownloaded(Identifier, Version, TargetPlatform) {
+	async EnsureDownloaded(Identifier, Version, TargetPlatform, Options) {
 		const Key = DownloadKey(Identifier, Version, TargetPlatform);
 
 		if (this.landDownloads.has(Key)) {
@@ -779,6 +897,10 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 		if (TargetPlatform) {
 			Params.push(TargetPlatform);
+		}
+
+		if (Options && typeof Options === "object") {
+			Params.push(Options);
 		}
 
 		const Downloaded = await MountainInvoke(
@@ -810,6 +932,20 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 		const TargetPlatform = TargetPlatformOf(extension);
 
+		const PreRelease =
+			extension?.properties?.isPreReleaseVersion === true ||
+			VersionIsPreRelease(Version);
+
+		const Options = Version
+			? undefined
+			: {
+					compatible: true,
+
+					preRelease: PreRelease,
+
+					productVersion: this.landProductService?.version ?? "",
+				};
+
 		if (!this.landFileService) {
 			throw new Error("extensionGallery: file service unavailable");
 		}
@@ -820,6 +956,8 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 			Version,
 
 			TargetPlatform,
+
+			Options,
 		);
 
 		try {
@@ -840,6 +978,8 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 				Version,
 
 				TargetPlatform,
+
+				Options,
 			);
 
 			await this.landFileService.copy(
