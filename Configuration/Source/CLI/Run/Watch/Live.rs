@@ -2,22 +2,25 @@
 //!
 //! ## Contract
 //!
-//! - `Struct { Port: u16 }`: the live-reload port.
+//! - `Struct { Port: u16 }`: the dev-server port.
 //! - `Fn(&Struct) -> anyhow::Result<()>`: discovers the Land root and its turbo
 //!   packages (`Root`), creates the live payload directory
 //!   (`Element/Rest/Target/Dev/Rewrite`, exported as `RestPayloadDir`), starts
-//!   the reload endpoint (`Reload`), injects the reload client into the Sky
-//!   pages and the workbench HTML (`Inject`), watches the pinned Editor `src`,
-//!   the Rest rewrite sources, every package's turbo inputs and the Mountain
-//!   Rust tree, then coalesces writes (150 ms) and runs one `Pipeline::Apply`
-//!   per distinct owner, re-injecting the reload client and broadcasting a
-//!   reload after a successful batch.
-//! - `MUST` keep listening after a failed action: the error is printed and the
-//!   loop continues (mechanism: `match` on the action result).
+//!   the dev server (`Reload::Fn_Mounted` over `Mount::Table`: the app and its
+//!   assets served from the working tree, `/_dev/state`, `/events`, `/reload`),
+//!   injects the reload client into the Sky pages and the workbench HTML
+//!   (`Inject`), watches the pinned Editor `src`, the Rest rewrite sources,
+//!   every package's turbo inputs and the Mountain Rust tree, then coalesces
+//!   writes (150 ms) and runs one `Pipeline::Apply` per distinct owner,
+//!   recording the outcome in the server state and broadcasting a reload after
+//!   a clean batch.
+//! - `MUST` keep listening after a failed action: the error is printed,
+//!   recorded in `/_dev/state` and the loop continues (mechanism: `match` on
+//!   the action result).
 //! - `MUST` set `RestPayloadDir` before any watcher thread can run a transform
 //!   (mechanism: `set_var` before the watcher is created).
-//! - Refuses a missing Land root or an unbindable reload port as `Err`
-//!   (mechanism: `?`).
+//! - Refuses a missing Land root or an unbindable port as `Err` (mechanism:
+//!   `?`).
 //!
 //! ## Limits
 //!
@@ -28,26 +31,34 @@
 //! - The `Package` action relies on turbo's input hashing and does not pass
 //!   `--force`.
 
-use std::{path::PathBuf, time::Duration};
+use std::{
+	path::PathBuf,
+	sync::{Arc, Mutex},
+	time::Duration,
+};
 
 use notify::Watcher as _;
 use tokio::sync::mpsc;
 
-use super::{Inject, Pipeline, Reload, Root};
+use super::{Inject, Mount, Pipeline, Reload, Root};
 
 /// The live loop's arguments.
 pub struct Struct {
-	/// The live-reload port.
+	/// The dev-server port.
 	pub Port:u16,
+
+	/// Sky shell variant the turbo `prepublishOnly` env carries.
+	pub Variant:Option<String>,
 }
 
-/// Watch the workspace and reload the page after every successful rebuild.
+/// Watch the workspace, serve it from the working tree and reload after every
+/// successful rebuild.
 ///
 /// # Errors
 ///
 /// Returns an error when the Land root cannot be found, the payload directory
-/// cannot be created, the reload endpoint cannot bind, or the watcher cannot
-/// be created.
+/// cannot be created, the dev server cannot bind, or the watcher cannot be
+/// created.
 pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 	let Land = Root::Land()?;
 
@@ -63,7 +74,26 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 		std::env::set_var("RestPayloadDir", &Dev);
 	}
 
-	let Reload = Reload::Fn(Options.Port).await?;
+	let State = Arc::new(Mutex::new(Reload::State {
+		Root:Land.to_string_lossy().to_string(),
+
+		Payload:Dev.to_string_lossy().to_string(),
+
+		Packages:Packages.len(),
+
+		..Reload::State::default()
+	}));
+
+	let Reload =
+		Reload::Fn_Mounted(Options.Port, Mount::Table(&Land), State).await?;
+
+	let Url_File = Land.join("Target/dev/URL");
+
+	if let Some(Parent) = Url_File.parent() {
+		let _ = std::fs::create_dir_all(Parent);
+	}
+
+	let _ = std::fs::write(&Url_File, format!("{}\n", Reload.Url()));
 
 	let Sky = Land.join("Element/Sky/Target");
 
@@ -80,6 +110,8 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 		&Tree.join("electron-browser/workbench/workbench.html"),
 		Reload.Port,
 	);
+
+	println!("[watch] app {}", Reload.Url());
 
 	println!("[watch] live reload {}", Reload.Url());
 
@@ -128,17 +160,47 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 
 	let Mountain = Land.join("Element/Mountain");
 
-	for Dir in [Mountain.join("Configuration"), Mountain.join("Source")] {
+	for Dir in [
+		Mountain.join("Configuration/Source"),
+		Mountain.join("Source"),
+	] {
 		if Dir.is_dir() {
 			let _ = Watcher.watch(&Dir, notify::RecursiveMode::Recursive);
 		}
+	}
+
+	let Mountain_Build = Mountain.join("Configuration/Build.rs");
+
+	if Mountain_Build.is_file() {
+		let _ = Watcher.watch(&Mountain_Build, notify::RecursiveMode::NonRecursive);
 	}
 
 	if Mountain.is_dir() {
 		let _ = Watcher.watch(&Mountain, notify::RecursiveMode::NonRecursive);
 	}
 
-	let Runner = Pipeline::Runner::New(Land.clone(), Dev.clone(), Reload.Port);
+	let Runner = Pipeline::Runner::New(
+		Land.clone(),
+		Dev.clone(),
+		Reload.Port,
+		Options.Variant.clone(),
+	);
+
+	let Rewrites = Runner.Apply_Tree_Rewrites().unwrap_or(0);
+
+	if Rewrites > 0 {
+		println!("[watch] tree rewrites {Rewrites} module(s)");
+	}
+
+	let Seeded = Runner.Seed_Polyfills().unwrap_or_else(|Cause| {
+		println!("[watch] polyfill seed failed: {Cause}");
+
+		0
+	});
+
+	if Seeded > 0 {
+		println!("[watch] seeded {Seeded} polyfill bundle(s)");
+	}
 
 	let mut Pending:bbtree::unsync::BBTreeSet<String> =
 		bbtree::unsync::BBTreeSet::new();
@@ -241,15 +303,25 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 
 				let mut Clean = true;
 
+				let mut Last = String::new();
+
+				let mut Error:Option<String> = None;
+
 				for File in Vscode {
 					match Runner
 						.Apply(&Pipeline::Kind::Vscode(File.clone()))
 						.await
 					{
-						Ok(()) => println!("[watch] compiled {}", File.display()),
+						Ok(()) => {
+							println!("[watch] compiled {}", File.display());
+
+							Last = format!("compiled {}", File.display());
+						},
 
 						Err(Cause) => {
 							println!("[watch] error {Cause}");
+
+							Error = Some(Cause);
 
 							Clean = false;
 						},
@@ -261,10 +333,16 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 						.Apply(&Pipeline::Kind::Rewrite(File.clone()))
 						.await
 					{
-						Ok(()) => println!("[watch] payload {}", File.display()),
+						Ok(()) => {
+							println!("[watch] payload {}", File.display());
+
+							Last = format!("payload {}", File.display());
+						},
 
 						Err(Cause) => {
 							println!("[watch] error {Cause}");
+
+							Error = Some(Cause);
 
 							Clean = false;
 						},
@@ -279,11 +357,15 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 						Ok(()) => {
 							println!("[watch] rebuilt {Name}");
 
+							Last = format!("rebuilt {Name}");
+
 							let _ = Inject::Fn(&Sky, Reload.Port);
 						},
 
 						Err(Cause) => {
 							println!("[watch] error {Cause}");
+
+							Error = Some(Cause);
 
 							Clean = false;
 						},
@@ -296,15 +378,21 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 							println!(
 								"[watch] Mountain rebuilt (Tauri dev restarts the app)"
 							);
+
+							Last = String::from("Mountain rebuilt");
 						},
 
 						Err(Cause) => {
 							println!("[watch] error {Cause}");
 
+							Error = Some(Cause);
+
 							Clean = false;
 						},
 					}
 				}
+
+				Reload.Record(&Last, Error);
 
 				if Clean {
 					Reload.Broadcast();

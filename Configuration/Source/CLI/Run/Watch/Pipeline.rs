@@ -20,9 +20,11 @@
 //!     policy and writes the realised bytes when they differ.
 //!   - `Rewrite`: compiles the changed TS with esbuild into the live payload
 //!     directory (`Polyfill/` bundled with the Wind alias, `Program/` plain) or
-//!     copies a changed stylesheet, then recompiles both workbench entries from
-//!     their TS source and realises them so the live payload is prepended (the
-//!     markers would otherwise leave the old payload in place).
+//!     copies a changed stylesheet, then recompiles every module a rewrite
+//!     family owns (`Owned_Modules`: both workbench entries, the program-set
+//!     modules, icon, output-folder and terminal) from source and realises
+//!     them so the live payload/program is applied to a clean base (the
+//!     markers would otherwise keep the old bytes).
 //!   - `Package`: runs turbo's `prepublishOnly` for `@codeeditorland/sky...`
 //!     and the changed package (`--filter=<name>...`), which recompiles Sky and
 //!     its dependencies.
@@ -36,8 +38,9 @@
 //! - `Vscode` compiles only the changed module; importers are served as
 //!   compiled and resolve the new file at reload.
 //! - `Package` relies on turbo's own input hashing; it passes no `--force`.
-//! - `Rewrite` recompiles the two workbench entries only; a changed program
-//!   that owns another module needs that module compiled from source by hand.
+//! - `Rewrite` recompiles the modules the rewrite families declare; a program
+//!   that owns a module outside that list needs it compiled from source by
+//!   hand.
 
 use std::{
 	path::{Path, PathBuf},
@@ -102,6 +105,7 @@ pub fn Classify(
 		if Text.contains("/Target/")
 			|| Text.contains("/node_modules/")
 			|| Text.contains("/Documentation/")
+			|| Text.contains("/Configuration/Generated/")
 		{
 			return None;
 		}
@@ -127,6 +131,34 @@ pub fn Classify(
 	None
 }
 
+/// The tree-relative modules the rewrite families own: both workbench entries,
+/// the program-set modules (`Rewrite::Program::Owned_Modules`), the icon,
+/// output-folder and terminal modules. One list so a live program change
+/// recompiles every module a family could have rewritten from a clean base.
+fn Owned_Modules() -> Vec<String> {
+	let mut Out:Vec<String> = vec![
+		String::from("vs/code/electron-browser/workbench/workbench.js"),
+
+		String::from("vs/code/browser/workbench/workbench.js"),
+	];
+
+	Out.extend(crate::Rewrite::Program::Owned_Modules());
+
+	Out.extend(
+		crate::Rewrite::Icon::Modules.iter().map(|Each| Each.to_string()),
+	);
+
+	Out.push(String::from(crate::Rewrite::OutputFolder::Owned));
+
+	Out.push(String::from(crate::Rewrite::Terminal::Owned));
+
+	Out.sort();
+
+	Out.dedup();
+
+	Out
+}
+
 /// The live action set for one workspace.
 pub struct Runner {
 	/// The Land root.
@@ -140,12 +172,20 @@ pub struct Runner {
 
 	/// The product policy (`Defines`, `Drag`, `Disable`, `DisableUIFixes`).
 	pub Product:Server::Product::Struct,
+
+	/// The Sky shell variant the turbo `prepublishOnly` env carries.
+	pub Variant:Option<String>,
 }
 
 impl Runner {
 	/// Build the runner for `Land` and `Dev`, resolving the product policy
 	/// once.
-	pub fn New(Land:PathBuf, Dev:PathBuf, Port:u16) -> Self {
+	pub fn New(
+		Land:PathBuf,
+		Dev:PathBuf,
+		Port:u16,
+		Variant:Option<String>,
+	) -> Self {
 		let Out = Land.join("Element/Rest/Target/Microsoft/VSCode/out");
 
 		let Product = Server::Product::Fn(
@@ -154,7 +194,7 @@ impl Runner {
 			Flag!("DisableUIFixes"),
 		);
 
-		Self { Land, Dev, Port, Product }
+		Self { Land, Dev, Port, Product, Variant }
 	}
 
 	/// The pinned Editor source root.
@@ -172,15 +212,34 @@ impl Runner {
 		self.Land.join("Dependency/Microsoft/Dependency/Editor")
 	}
 
-	/// The esbuild binary: the workspace one when present, else PATH.
-	fn Esbuild(&self) -> PathBuf {
-		let Local = self.Land.join("node_modules/esbuild/bin/esbuild");
+	/// Bundle the shell polyfills into the live payload directory so the
+	/// transform has them before the first polyfill edit (they are no longer
+	/// embedded in the Rest binary; `Server::Polyfill` bundles them into the
+	/// tree at tree-build time).
+	pub fn Seed_Polyfills(&self) -> Result<usize, String> {
+		let Source = self
+			.Land
+			.join("Element/Rest/Configuration/Source/Rewrite/Polyfill");
 
-		match Local.is_file() {
-			true => Local,
+		let Wind = self.Land.join("Element/Wind");
 
-			false => PathBuf::from("esbuild"),
+		let Out = self.Dev.join("Polyfill");
+
+		let mut Count = 0;
+
+		for Name in crate::Server::Polyfill::Names {
+			crate::Esbuild::Build(
+				&self.Land,
+				&Source.join(format!("{Name}.ts")),
+				&Out.join(format!("{Name}.js")),
+				true,
+				Some(&Wind),
+			)?;
+
+			Count += 1;
 		}
+
+		Ok(Count)
 	}
 
 	/// The compiler the tree is built with (same profile as `Server::Fn`).
@@ -239,6 +298,22 @@ impl Runner {
 		Ok(())
 	}
 
+	/// Apply the file-level rewrites that own one module each (`Builtin`,
+	/// `Search`, `Telemetry`) to the tree; returns how many modules changed.
+	pub fn Apply_Tree_Rewrites(&self) -> Result<usize, String> {
+		let Out = self.Out();
+
+		let Disable = Flag!("Disable");
+
+		let Builtins = crate::Rewrite::Builtin::Files(&Out, Disable);
+
+		let Searches = crate::Rewrite::Search::Files(&Out, Disable);
+
+		let Telemetry = crate::Rewrite::Telemetry::Files(&Out, Disable);
+
+		Ok(Builtins.Written.len() + Searches.Written.len() + Telemetry.Written.len())
+	}
+
 	/// Compile one pinned Editor module and realise it.
 	fn Vscode(&self, File:&Path) -> Result<(), String> {
 		self.Compile(File)?;
@@ -252,7 +327,14 @@ impl Runner {
 		let Module =
 			Relative.with_extension("js").to_string_lossy().replace('\\', "/");
 
-		self.Realize_File(&Module)
+		self.Realize_File(&Module)?;
+
+		// The one-module rewrites (`Builtin`, `Search`, `Telemetry`) are
+		// marker-guarded file passes; re-run them so a recompiled module gets
+		// its patch back.
+		self.Apply_Tree_Rewrites()?;
+
+		Ok(())
 	}
 
 	/// Rebuild the live payload for one Rest rewrite source.
@@ -301,7 +383,15 @@ impl Runner {
 			},
 
 			None => {
-				self.Dev.join("Program").join(Relative).with_extension("js")
+				match Text.strip_prefix("Program/") {
+					Some(Rest) => {
+						self.Dev.join("Program").join(Rest).with_extension("js")
+					},
+
+					None => {
+						self.Dev.join("Program").join(Relative).with_extension("js")
+					},
+				}
 			},
 		};
 
@@ -309,49 +399,34 @@ impl Runner {
 			std::fs::create_dir_all(Parent).map_err(|Each| Each.to_string())?;
 		}
 
-		let Esbuild = self.Esbuild();
+		let Bundle = Text.starts_with("Polyfill/");
 
-		let File_Text = File.to_string_lossy().to_string();
+		let Wind = self.Land.join("Element/Wind");
 
-		let Dest_Text = Dest.to_string_lossy().to_string();
+		crate::Esbuild::Build(
+			&self.Land,
+			File,
+			&Dest,
+			Bundle,
+			match Bundle {
+				true => Some(Wind.as_path()),
 
-		let mut Command = Command::new(&Esbuild);
+				false => None,
+			},
+		)?;
 
-		if Text.starts_with("Polyfill/") {
-			let Alias = format!(
-				"--alias:@codeeditorland/wind={}",
-				self.Land.join("Element/Wind").to_string_lossy()
-			);
+		// Recompile every module a rewrite family owns from source so the live
+		// payload/program applies to a base without the previous markers.
+		for Module in Owned_Modules() {
+			let Source = self.Src().join(&Module).with_extension("ts");
 
-			Command.arg("--bundle").arg(Alias);
-		}
-
-		let Status = Command
-			.arg(&File_Text)
-			.arg("--target=esnext")
-			.arg(format!("--outfile={Dest_Text}"))
-			.status()
-			.map_err(|Each| format!("esbuild: {Each}"))?;
-
-		if !Status.success() {
-			return Err(format!("esbuild failed for {Text}"));
-		}
-
-		// Recompile the workbench entries from source so the live payload
-		// applies to a base without the previous payload markers.
-		for Entry in [
-			"vs/code/electron-browser/workbench/workbench.ts",
-			"vs/code/browser/workbench/workbench.ts",
-		] {
-			let Source = self.Src().join(Entry);
-
-			if Source.is_file() {
-				self.Compile(&Source)?;
-
-				let Module = Entry.trim_end_matches(".ts").to_string() + ".js";
-
-				self.Realize_File(&Module)?;
+			if !Source.is_file() {
+				continue;
 			}
+
+			self.Compile(&Source)?;
+
+			self.Realize_File(&Module)?;
 		}
 
 		Ok(())
@@ -363,14 +438,24 @@ impl Runner {
 
 		let Name = Name.to_string();
 
+		let Variant = self.Variant.clone();
+
 		tokio::task::spawn_blocking(move || {
-			let Status = Command::new("pnpm")
+			let mut Command = Command::new("pnpm");
+
+			Command
 				.current_dir(&Land)
 				.args(["exec", "turbo", "run", "prepublishOnly"])
 				.arg("--framework-inference=false")
 				.arg("--filter=@codeeditorland/sky...")
 				.arg(format!("--filter={Name}..."))
-				.env("NODE_OPTIONS", "--max-old-space-size=16384")
+				.env("NODE_OPTIONS", "--max-old-space-size=16384");
+
+			if let Some(Variant) = Variant.as_deref() {
+				Command.env("Variant", Variant);
+			}
+
+			let Status = Command
 				.status()
 				.map_err(|Each| format!("turbo: {Each}"))?;
 
@@ -393,9 +478,20 @@ impl Runner {
 		let Land = self.Land.clone();
 
 		tokio::task::spawn_blocking(move || {
+			// Rest's build script shells to esbuild; the workspace binary must
+			// be on PATH because the pnpm global shim can be a dangling link.
+			let Esbuild = Land.join("node_modules/esbuild/bin");
+
+			let Path = match std::env::var("PATH") {
+				Ok(Current) => format!("{}:{Current}", Esbuild.display()),
+
+				Err(_) => Esbuild.display().to_string(),
+			};
+
 			let Status = Command::new("cargo")
 				.current_dir(&Land)
 				.args(["build", "-p", "Mountain"])
+				.env("PATH", Path)
 				.status()
 				.map_err(|Each| format!("cargo: {Each}"))?;
 

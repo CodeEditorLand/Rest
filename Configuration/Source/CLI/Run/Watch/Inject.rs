@@ -34,15 +34,12 @@ fn Block(Port:u16) -> String {
 	)
 }
 
-/// Patch one HTML file; returns true when its bytes changed.
-pub fn Fn_File(File:&Path, Port:u16) -> bool {
-	let Ok(Text) = std::fs::read_to_string(File) else {
-		return false;
-	};
-
+/// Patch one HTML text: replace the marked block or insert one before
+/// `</body>` (append when there is no body).
+pub fn Patch_Text(Text:&str, Port:u16) -> String {
 	let Block = Block(Port);
 
-	let Next = match (Text.find(Marker_Begin), Text.find(Marker_End)) {
+	match (Text.find(Marker_Begin), Text.find(Marker_End)) {
 		(Some(Begin), Some(End)) if End > Begin => {
 			format!(
 				"{}{}{}",
@@ -54,14 +51,21 @@ pub fn Fn_File(File:&Path, Port:u16) -> bool {
 
 		_ => {
 			match Text.rfind("</body>") {
-				Some(At) => {
-					format!("{}{}{}", &Text[..At], Block, &Text[At..])
-				},
+				Some(At) => format!("{}{}{}", &Text[..At], Block, &Text[At..]),
 
 				None => format!("{Text}{Block}"),
 			}
 		},
+	}
+}
+
+/// Patch one HTML file; returns true when its bytes changed.
+pub fn Fn_File(File:&Path, Port:u16) -> bool {
+	let Ok(Text) = std::fs::read_to_string(File) else {
+		return false;
 	};
+
+	let Next = Patch_Text(&Text, Port);
 
 	if Next == Text {
 		return false;
