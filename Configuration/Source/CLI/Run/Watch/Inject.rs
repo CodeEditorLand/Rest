@@ -27,11 +27,18 @@ pub const Marker_Begin:&str = "<!-- __LAND_LIVE_RELOAD_BEGIN__ -->";
 /// Closing marker of the injected block.
 pub const Marker_End:&str = "<!-- __LAND_LIVE_RELOAD_END__ -->";
 
+/// The compiled `Inject/LiveReload.ts` program: the live-reload EventSource
+/// client.
+const Live_Reload_Program:&str =
+	crate::Rewrite::Script!("CLI/Run/Watch/Inject/LiveReload");
+
 /// The block text for `Port`.
 fn Block(Port:u16) -> String {
-	format!(
-		"{Marker_Begin}<script>(function(){{try{{var E=new EventSource(\"http://127.0.0.1:{Port}/events\");E.onmessage=function(){{window.location.reload();}};}}catch(_){{}}}})();</script>{Marker_End}"
-	)
+	let Script = Live_Reload_Program
+		.trim_end()
+		.replace("__LAND_PORT__", &Port.to_string());
+
+	format!("{Marker_Begin}<script>{Script}</script>{Marker_End}")
 }
 
 /// Patch one HTML text: replace the marked block or insert one before

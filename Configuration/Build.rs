@@ -12,9 +12,10 @@
 //!   `esnext`, optionally forcing an output format, and watches the source.
 //! - `Runtime(&mut Build) -> Result<(), Box<dyn Error>>`: compiles the four
 //!   runtime sources into `OUT_DIR/Inline/Runtime`.
-//! - `Rewrite(&mut Build) -> Result<(), Box<dyn Error>>`: compiles every `.ts`
-//!   under each `Configuration/Source/Rewrite/<Name>` subdirectory (except
-//!   `Polyfill`) into `OUT_DIR/Rewrite/<Name>`.
+//! - `Scripts(&mut Build) -> Result<(), Box<dyn Error>>`: compiles every
+//!   `.ts`/`.cts` under `Configuration/Source` (except `Inline/`, compiled by
+//!   `Runtime`, and `Rewrite/Polyfill/`, bundled by `Server::Polyfill`) into
+//!   `OUT_DIR/<relative>.js`.
 //! - Shell polyfill bundles are not compiled here: `Server::Polyfill` bundles
 //!   `Configuration/Source/Rewrite/Polyfill/*.ts` into the tree's
 //!   `rewrite/Polyfill/` at tree-build time, so `cargo build -p Rest` does not
@@ -68,11 +69,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	Runtime(&mut Directives)?;
 
-	Rewrite(&mut Directives)?;
+	Scripts(&mut Directives)?;
 
 	Directives.Emit()?;
 
 	Ok(())
+}
+
+/// The esbuild binary to run: the workspace binary when present, else `esbuild`
+/// from `PATH` (the same preference as `Esbuild::Path`; the pnpm global shim
+/// can be a dangling link).
+fn Esbuild() -> std::path::PathBuf {
+	let Local = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+		.join("../..")
+		.join("node_modules/esbuild/bin/esbuild");
+
+	match Local.is_file() {
+		true => Local,
+
+		false => std::path::PathBuf::from("esbuild"),
+	}
 }
 
 /// Compile one typed source into JavaScript, watching the source.
@@ -92,7 +108,7 @@ fn Compile(
 
 	Directives.Watch(&File.display().to_string());
 
-	let mut Command = Command::new("esbuild");
+	let mut Command = Command::new(Esbuild());
 
 	Command.arg(File);
 
@@ -167,40 +183,30 @@ fn Runtime(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
 	Ok(())
 }
 
-/// Compile every rewrite source into `OUT_DIR/Rewrite/<Name>`.
+/// Compile every source script into `OUT_DIR/<relative>.js`.
 ///
-/// A rewrite source is a TypeScript file beside its owning module
-/// (`Source/Rewrite/Program.rs` under `Program/`, `Source/Rewrite/Builtin.rs`
-/// under `Builtin/`, `Source/Rewrite/Search.rs` under `Search/`): real code,
-/// compiled by esbuild to the JavaScript the crate includes. Every
-/// subdirectory of `Source/Rewrite` is walked except `Polyfill`, which
-/// `Server::Polyfill` bundles at tree-build time.
-fn Rewrite(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
+/// A source script is a TypeScript file beside its owning module
+/// (`Source/Rewrite/Program.rs` under `Rewrite/Program/`,
+/// `Source/Rewrite/Builtin.rs` under `Rewrite/Builtin/`,
+/// `Source/Rewrite/Search.rs` under `Rewrite/Search/`,
+/// `Source/Strip.rs` under `Strip/`, ...): real code, compiled by esbuild to
+/// the JavaScript the crate includes. `Inline/` is compiled by `Runtime` with
+/// an explicit format, and `Rewrite/Polyfill/` is bundled by
+/// `Server::Polyfill` at tree-build time.
+fn Scripts(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
 	use std::path::PathBuf;
 
-	let Source = PathBuf::from("Configuration/Source").join("Rewrite");
+	let Source = PathBuf::from("Configuration/Source");
 
-	let Target = PathBuf::from(std::env::var("OUT_DIR")?).join("Rewrite");
+	let Target = PathBuf::from(std::env::var("OUT_DIR")?);
 
-	let mut Names:Vec<String> = std::fs::read_dir(&Source)?
-		.filter_map(|Each| Each.ok())
-		.filter(|Each| Each.path().is_dir())
-		.filter_map(|Each| Each.file_name().into_string().ok())
-		.filter(|Each| Each != "Polyfill")
-		.collect();
-
-	Names.sort();
-
-	for Each in Names {
-		let Dir = Source.join(&Each);
-
-		Walk(Directives, &Dir, &Dir, &Target.join(&Each))?;
-	}
+	Walk(Directives, &Source, &Source, &Target)?;
 
 	Ok(())
 }
 
-/// Compile every `.ts` under one directory, descending into subdirectories.
+/// Compile every `.ts`/`.cts` under one directory, descending into
+/// subdirectories.
 fn Walk(
 	Directives:&mut Build,
 
@@ -216,6 +222,14 @@ fn Walk(
 		let Path = Each.path();
 
 		if Path.is_dir() {
+			let Relative = Path.strip_prefix(Root)?;
+
+			if Relative == std::path::Path::new("Inline")
+				|| Relative == std::path::Path::new("Rewrite/Polyfill")
+			{
+				continue;
+			}
+
 			Walk(Directives, Root, &Path, Target)?;
 
 			continue;

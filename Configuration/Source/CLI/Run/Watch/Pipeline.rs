@@ -27,7 +27,9 @@
 //!     would otherwise keep the old bytes).
 //!   - `Package`: runs turbo's `prepublishOnly` for `@codeeditorland/sky...`
 //!     and the changed package (`--filter=<name>...`), which recompiles Sky and
-//!     its dependencies.
+//!     its dependencies. Passes `Increment` as the digest of the Rest tree
+//!     (`Store::Publish::Digest`) so `__INCREMENT__` - the service worker
+//!     cache name - changes with the scripts and a new worker installs them.
 //!   - `Rust`: runs `cargo build -p Mountain` so the debug binary is refreshed
 //!     (a Tauri dev session restarts the app).
 //! - Refuses a failed compile or command as `Err(String)`; the caller reports
@@ -313,9 +315,12 @@ impl Runner {
 
 		let Telemetry = crate::Rewrite::Telemetry::Files(&Out, Disable);
 
+		let ExtHostShim = crate::Rewrite::ExtHostShim::Files(&Out, Disable);
+
 		Ok(Builtins.Written.len()
 			+ Searches.Written.len()
-			+ Telemetry.Written.len())
+			+ Telemetry.Written.len()
+			+ ExtHostShim.Written.len())
 	}
 
 	/// Compile one pinned Editor module and realise it.
@@ -439,6 +444,16 @@ impl Runner {
 		Ok(())
 	}
 
+	/// The build identity the turbo packages bake into `__INCREMENT__`: the
+	/// digest of the Rest tree's compiled modules, so every rebuilt script
+	/// set gets a new service worker cache name.
+	fn Increment(&self) -> String {
+		Store::Publish::Digest(&self.Out())
+			.ok()
+			.filter(|Digest| !Digest.is_empty())
+			.unwrap_or_else(|| String::from("Unversioned"))
+	}
+
 	/// Re-run turbo's `prepublishOnly` for Sky and the changed package.
 	async fn Package(&self, Name:&str) -> Result<(), String> {
 		let Land = self.Land.clone();
@@ -446,6 +461,8 @@ impl Runner {
 		let Name = Name.to_string();
 
 		let Variant = self.Variant.clone();
+
+		let Increment = self.Increment();
 
 		tokio::task::spawn_blocking(move || {
 			let mut Command = Command::new("pnpm");
@@ -456,7 +473,8 @@ impl Runner {
 				.arg("--framework-inference=false")
 				.arg("--filter=@codeeditorland/sky...")
 				.arg(format!("--filter={Name}..."))
-				.env("NODE_OPTIONS", "--max-old-space-size=16384");
+				.env("NODE_OPTIONS", "--max-old-space-size=16384")
+				.env("Increment", &Increment);
 
 			if let Some(Variant) = Variant.as_deref() {
 				Command.env("Variant", Variant);

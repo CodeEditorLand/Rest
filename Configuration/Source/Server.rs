@@ -418,6 +418,18 @@ pub async fn Fn() -> anyhow::Result<()> {
 		Telemetry.Unchanged
 	);
 
+	// The Wind extension-host shim fakes the handshake and cannot answer
+	// `$participateInSave`; skip the ext-host save participant when the shim
+	// is active so saves do not burn the 1750 ms upstream timeout.
+	let ExtHostShim =
+		crate::Rewrite::ExtHostShim::Files(std::path::Path::new(&Out), Disable);
+
+	println!(
+		"exthost-shim	{} save-participant module(s) rewritten \\ {} already present",
+		ExtHostShim.Written.len(),
+		ExtHostShim.Unchanged
+	);
+
 	// A map describes the text the compile produced; the transform pass
 	// rewrote some of those modules, so their maps and map comments go.
 	let mut Rewritten = Realised.Written.clone();

@@ -198,7 +198,7 @@ fn EveryFamilyIsReachedInOnePass() {
 		std::fs::read_to_string(Root.join("vs/editor/common/theme.js"))
 			.expect("the theme module is readable"),
 		"window._LOAD_CSS_WORKER?.(new \
-		 URL(\"./theme.css\",import.meta.url).pathname);\n"
+		 URL(\"./theme.css\", import.meta.url).pathname);\n"
 	);
 
 	assert_eq!(

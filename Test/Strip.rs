@@ -52,7 +52,7 @@ fn SideEffectCSSImportBecomesALoaderCall() {
 			.expect("the module parses"),
 		Some(
 			"window._LOAD_CSS_WORKER?.(new \
-			 URL(\"./a.css\",import.meta.url).pathname);\n"
+			 URL(\"./a.css\", import.meta.url).pathname);\n"
 				.to_string()
 		)
 	);
@@ -70,9 +70,9 @@ fn EveryCSSImportIsRewritten() {
 		Some(
 			concat!(
 				"window._LOAD_CSS_WORKER?.(new \
-				 URL(\"./a.css\",import.meta.url).pathname);\n",
+				 URL(\"./a.css\", import.meta.url).pathname);\n",
 				"window._LOAD_CSS_WORKER?.(new \
-				 URL(\"./b.css\",import.meta.url).pathname);\n",
+				 URL(\"./b.css\", import.meta.url).pathname);\n",
 				"const X = 1;\n",
 			)
 			.to_string()
@@ -164,7 +164,7 @@ fn InlineCSSEmbedsTheStylesheet() {
 		.expect("the module parses")
 		.expect("the import is present");
 
-	assert!(Outcome.contains("document.createElement('style')"));
+	assert!(Outcome.contains("document.createElement(\"style\")"));
 
 	assert!(Outcome.contains("\"body { color: red; }\\n\""));
 
@@ -180,7 +180,7 @@ fn MissingStylesheetFallsBackToTheLoader() {
 			.expect("the import is present")
 			.contains(
 				"window._LOAD_CSS_WORKER?.(new \
-				 URL(\"./a.css\",import.meta.url).pathname);"
+				 URL(\"./a.css\", import.meta.url).pathname);"
 			)
 	);
 }

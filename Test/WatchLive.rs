@@ -9,6 +9,10 @@
 //! - `reload_broadcasts_one_event_to_an_sse_client`: `Reload::Fn(0)` binds a
 //!   free port; a `GET /events` client receives the SSE headers and one `data:
 //!   reload` line after `Broadcast()`.
+//! - `mounted_tls_serves_https_and_persists_certificate`: `Reload::Fn_Mounted_Tls`
+//!   writes `dev-server.pem`/`dev-server-key.pem` into its TLS directory,
+//!   reports an `https://` URL, and answers a TLS client that trusts the
+//!   written certificate.
 //! - `live_payload_dir_overrides_the_embedded_program`: with `RestPayloadDir`
 //!   holding `Program/Payload/WebViewPolyfills.js`, `Payload::Entries()`
 //!   carries that text; after the variable is cleared the embedded program
@@ -96,6 +100,91 @@ fn inject_patches_html_once_and_replaces_the_port() {
 		1,
 		"exactly one marked block remains"
 	);
+}
+
+/// `Fn_Mounted_Tls` serves HTTPS with the persisted loopback certificate.
+#[tokio::test]
+async fn mounted_tls_serves_https_and_persists_certificate() {
+	let Dir = tempfile::tempdir().expect("temp dir");
+
+	let Server = Reload::Fn_Mounted_Tls(
+		0,
+		Vec::new(),
+		std::sync::Arc::new(std::sync::Mutex::new(Reload::State::default())),
+		Dir.path(),
+	)
+	.await
+	.expect("bind tls");
+
+	assert!(
+		Server.Url().starts_with("https://127.0.0.1:"),
+		"url is https: {}",
+		Server.Url()
+	);
+
+	let Cert_Path = Dir.path().join("dev-server.pem");
+
+	let Key_Path = Dir.path().join("dev-server-key.pem");
+
+	assert!(
+		Cert_Path.is_file() && Key_Path.is_file(),
+		"certificate and key are written"
+	);
+
+	let Cert_Pem = std::fs::read_to_string(&Cert_Path).expect("read cert");
+
+	let Cert_Block = pem::parse(&Cert_Pem).expect("parse cert");
+
+	let mut Roots = rustls::RootCertStore::empty();
+
+	Roots
+		.add(rustls_pki_types::CertificateDer::from(
+			Cert_Block.contents().to_vec(),
+		))
+		.expect("trust generated cert");
+
+	let Config = rustls::ClientConfig::builder_with_provider(
+		std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider()),
+	)
+	.with_safe_default_protocol_versions()
+	.expect("protocol versions")
+	.with_root_certificates(Roots)
+	.with_no_client_auth();
+
+	let Connector = tokio_rustls::TlsConnector::from(std::sync::Arc::new(Config));
+
+	let Stream = tokio::net::TcpStream::connect(("127.0.0.1", Server.Port))
+		.await
+		.expect("connect");
+
+	let Name = rustls_pki_types::ServerName::try_from("localhost")
+		.expect("server name")
+		.to_owned();
+
+	let mut Tls = Connector
+		.connect(Name, Stream)
+		.await
+		.expect("tls handshake");
+
+	use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+	Tls.write_all(b"GET /reload HTTP/1.1\r\nHost: localhost\r\n\r\n")
+		.await
+		.expect("write request");
+
+	let mut Buffer = vec![0u8; 512];
+
+	let Read = tokio::time::timeout(
+		Duration::from_secs(2),
+		Tls.read(&mut Buffer),
+	)
+	.await
+	.expect("response arrives")
+	.expect("read response");
+
+	let Text = String::from_utf8_lossy(&Buffer[..Read]);
+
+	assert!(Text.contains("200 OK"), "https response: {Text}");
 }
 
 /// One broadcast reaches a connected SSE client as one `data: reload` line.

@@ -45,6 +45,13 @@ use oxc_parser::Parser;
 
 use crate::Patch;
 
+/// The compiled `Strip/Loader.ts` program: the runtime CSS loader call.
+const Loader_Program:&str = crate::Rewrite::Script!("Strip/Loader");
+
+/// The compiled `Strip/InlineStyle.ts` program: the inline `<style>`
+/// insertion.
+const Inline_Style_Program:&str = crate::Rewrite::Script!("Strip/InlineStyle");
+
 /// Rewrite every side-effect CSS import into a runtime loader call.
 ///
 /// Returns `None` when the module has no such import.
@@ -127,11 +134,9 @@ pub fn CSS(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 
 			Expected,
 
-			Replacement:format!(
-				"window._LOAD_CSS_WORKER?.(new \
-				 URL(\"{}\",import.meta.url).pathname);",
-				Source
-			),
+			Replacement:Loader_Program
+				.trim_end()
+				.replace("__LAND_SOURCE__", &JSON(Source)),
 
 			Start,
 		});
@@ -267,20 +272,15 @@ pub fn CSSInline(
 			Expected,
 			Replacement:match Read(Source) {
 				Some(Stylesheet) => {
-					format!(
-						"(function(){{const \
-						 s=document.createElement('style');s.textContent={};\
-						 document.head.appendChild(s);}})();",
-						JSON(&Stylesheet)
-					)
+					Inline_Style_Program
+						.trim_end()
+						.replace("__LAND_STYLESHEET__", &JSON(&Stylesheet))
 				},
 
 				None => {
-					format!(
-						"window._LOAD_CSS_WORKER?.(new \
-						 URL(\"{}\",import.meta.url).pathname);",
-						Source
-					)
+					Loader_Program
+						.trim_end()
+						.replace("__LAND_SOURCE__", &JSON(Source))
 				},
 			},
 			Start,

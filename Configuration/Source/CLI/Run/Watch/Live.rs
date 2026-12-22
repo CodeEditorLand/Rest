@@ -6,14 +6,17 @@
 //! - `Fn(&Struct) -> anyhow::Result<()>`: discovers the Land root and its turbo
 //!   packages (`Root`), creates the live payload directory
 //!   (`Element/Rest/Target/Dev/Rewrite`, exported as `RestPayloadDir`), starts
-//!   the dev server (`Reload::Fn_Mounted` over `Mount::Table`: the app and its
-//!   assets served from the working tree, `/_dev/state`, `/events`, `/reload`),
-//!   injects the reload client into the Sky pages and the workbench HTML
-//!   (`Inject`), watches the pinned Editor `src`, the Rest rewrite sources,
-//!   every package's turbo inputs and the Mountain Rust tree, then coalesces
-//!   writes (150 ms) and runs one `Pipeline::Apply` per distinct owner,
-//!   recording the outcome in the server state and broadcasting a reload after
-//!   a clean batch.
+//!   the HTTPS dev server (`Reload::Fn_Mounted_Tls` over `Mount::Table`: the
+//!   app and its assets served from the working tree, `/_dev/state`, `/events`,
+//!   `/reload`), reuses the Sky loopback certificate
+//!   (`Element/Sky/dev-server.pem` + `dev-server-key.pem`, generated there when
+//!   absent) and copies the certificate to `Target/dev/cert.pem` beside
+//!   `Target/dev/URL` for staging, injects the reload client into the Sky pages
+//!   and the workbench HTML (`Inject`), watches the pinned Editor `src`, the
+//!   Rest rewrite sources, every package's turbo inputs and the Mountain Rust
+//!   tree, then coalesces writes (150 ms) and runs one `Pipeline::Apply` per
+//!   distinct owner, recording the outcome in the server state and broadcasting
+//!   a reload after a clean batch.
 //! - `MUST` keep listening after a failed action: the error is printed,
 //!   recorded in `/_dev/state` and the loop continues (mechanism: `match` on
 //!   the action result).
@@ -84,13 +87,30 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 		..Reload::State::default()
 	}));
 
-	let Reload =
-		Reload::Fn_Mounted(Options.Port, Mount::Table(&Land), State).await?;
+	let Tls = Land.join("Element/Sky");
+
+	let Reload = Reload::Fn_Mounted_Tls(
+		Options.Port,
+		Mount::Table(&Land),
+		State,
+		&Tls,
+	)
+	.await?;
 
 	let Url_File = Land.join("Target/dev/URL");
 
 	if let Some(Parent) = Url_File.parent() {
 		let _ = std::fs::create_dir_all(Parent);
+
+		// Stage the loopback certificate beside the URL so Mountain/Sky can
+		// read it without knowing the Sky layout.
+		let Cert = match Tls.join("dev-server.pem").is_file() {
+			true => Tls.join("dev-server.pem"),
+
+			false => Tls.join("cert.pem"),
+		};
+
+		let _ = std::fs::copy(Cert, Parent.join("cert.pem"));
 	}
 
 	let _ = std::fs::write(&Url_File, format!("{}\n", Reload.Url()));
@@ -118,6 +138,11 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 	println!("[watch] root {}", Land.display());
 
 	println!("[watch] payload dir {}", Dev.display());
+
+	println!(
+		"[watch] tls cert {}",
+		Tls.join("dev-server.pem").display()
+	);
 
 	println!(
 		"[watch] watching {} package(s), Editor src, Rewrite, Mountain; patched {Patched} Sky page(s)",

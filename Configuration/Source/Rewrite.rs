@@ -33,6 +33,8 @@ pub mod Search;
 
 pub mod Telemetry;
 
+pub mod ExtHostShim;
+
 pub mod Program;
 
 pub mod Payload;
@@ -67,6 +69,15 @@ macro_rules! Compiled {
 }
 
 pub(crate) use Compiled;
+
+/// Include one compiled source script from `OUT_DIR/<Path>.js`.
+macro_rules! Script {
+	($Path:literal) => {
+		include_str!(concat!(env!("OUT_DIR"), "/", $Path, ".js"))
+	};
+}
+
+pub(crate) use Script;
 
 /// What one rewrite did.
 #[derive(Debug, Clone, PartialEq, Eq)]

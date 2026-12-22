@@ -4,13 +4,20 @@
 //!
 //! - `State`: the shared dev-session record (`Root`, `Payload`, `Packages`,
 //!   `Last`, `Error`, `Reloads`) served at `/_dev/state`.
-//! - `Server { Port, Sender, Mounts, State }`: the bound loopback endpoint.
+//! - `Server { Port, Sender, Mounts, State, Tls }`: the bound loopback
+//!   endpoint; `Tls` records whether it speaks HTTPS.
 //! - `Fn(Port) -> anyhow::Result<Server>`: binds `127.0.0.1:Port` (port `0`
 //!   picks a free port; `Server.Port` carries the bound one) with an empty
-//!   mount table - the SSE + reload endpoint alone.
+//!   mount table - the SSE + reload endpoint alone (plain HTTP, tests).
 //! - `Fn_Mounted(Port, Mounts, State) -> anyhow::Result<Server>`: the same with
 //!   the working-tree mount table (`Mount::Table`) - serves the app and its
-//!   assets from disk.
+//!   assets from disk over plain HTTP.
+//! - `Fn_Mounted_Tls(Port, Mounts, State, TlsDir) -> anyhow::Result<Server>`:
+//!   the same over HTTPS. A loopback certificate (`localhost`, `127.0.0.1`) is
+//!   loaded from `TlsDir/dev-server.pem` + `dev-server-key.pem` (or
+//!   `TlsDir/cert.pem` + `key.pem`) when present, else generated with `rcgen`
+//!   and written to `TlsDir/dev-server.pem` + `dev-server-key.pem` so it
+//!   persists and can be staged/trusted once.
 //! - Requests:
 //!   - `GET /events`: `text/event-stream`, one `data: reload` line per
 //!     `Broadcast` (and one after a lagged receiver);
@@ -22,7 +29,8 @@
 //!     `Cross-Origin-Resource-Policy: cross-origin`; a miss is a `404` JSON
 //!     (never an HTML fallback).
 //! - Refuses a bind failure as `Err`; refuses a non-GET/HEAD method with `405`.
-//! - `Server::Url(&self) -> String`: `http://127.0.0.1:<Port>`.
+//! - `Server::Url(&self) -> String`: `https://127.0.0.1:<Port>` for the TLS
+//!   server, `http://127.0.0.1:<Port>` otherwise.
 //! - `Server::Broadcast(&self)`: sends one reload to every connected client and
 //!   counts it in `State.Reloads`.
 //! - `Server::Record(&self, Last, Error)`: updates the session record.
@@ -31,17 +39,22 @@
 //!
 //! - No range requests, no compression, no directory listing.
 //! - Loopback only, no authentication.
+//! - The certificate is self-signed: a webview must accept the loopback trust
+//!   (Wry's navigation delegate does for `localhost`/`127.0.0.1`).
 
 use std::{
-	path::Path,
+	path::{Path, PathBuf},
 	sync::{Arc, Mutex},
 };
 
+use rustls::ServerConfig;
+use rustls_pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
 use tokio::{
-	io::{AsyncReadExt, AsyncWriteExt},
-	net::{TcpListener, TcpStream},
+	io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt},
+	net::TcpListener,
 	sync::broadcast,
 };
+use tokio_rustls::TlsAcceptor;
 
 use super::{Inject, Mount};
 
@@ -92,6 +105,9 @@ pub struct Server {
 	Mounts:Arc<Vec<Mount::Entry>>,
 
 	State:Arc<Mutex<State>>,
+
+	/// Whether the listener speaks HTTPS.
+	pub Tls:bool,
 }
 
 /// Bind the endpoint with no mounted tree (SSE + reload only).
@@ -103,7 +119,7 @@ pub async fn Fn(Port:u16) -> anyhow::Result<Server> {
 	Fn_Mounted(Port, Vec::new(), Arc::new(Mutex::new(State::default()))).await
 }
 
-/// Bind the endpoint and serve `Mounts` from disk.
+/// Bind the endpoint and serve `Mounts` from disk over plain HTTP.
 ///
 /// # Errors
 ///
@@ -114,6 +130,120 @@ pub async fn Fn_Mounted(
 	Mounts:Vec<Mount::Entry>,
 
 	State:Arc<Mutex<State>>,
+) -> anyhow::Result<Server> {
+	Bind(Port, Mounts, State, None).await
+}
+
+/// Bind the endpoint and serve `Mounts` from disk over HTTPS with the
+/// loopback certificate persisted in `TlsDir`.
+///
+/// # Errors
+///
+/// Returns an error when `127.0.0.1:Port` cannot be bound, the certificate
+/// cannot be generated/read, or the TLS config cannot be built.
+pub async fn Fn_Mounted_Tls(
+	Port:u16,
+
+	Mounts:Vec<Mount::Entry>,
+
+	State:Arc<Mutex<State>>,
+
+	TlsDir:&Path,
+) -> anyhow::Result<Server> {
+	let Acceptor = Tls_Acceptor(TlsDir)?;
+
+	Bind(Port, Mounts, State, Some(Acceptor)).await
+}
+
+/// The certificate and key files inside `TlsDir`: the Sky dev-server pair
+/// when present, else the generic names.
+fn Tls_Paths(TlsDir:&Path) -> (PathBuf, PathBuf) {
+	let Dev = (TlsDir.join("dev-server.pem"), TlsDir.join("dev-server-key.pem"));
+
+	if Dev.0.is_file() && Dev.1.is_file() {
+		return Dev;
+	}
+
+	let Generic = (TlsDir.join("cert.pem"), TlsDir.join("key.pem"));
+
+	if Generic.0.is_file() && Generic.1.is_file() {
+		return Generic;
+	}
+
+	Dev
+}
+
+/// Build the TLS acceptor from `TlsDir`, generating and saving a self-signed
+/// loopback certificate on first use.
+fn Tls_Acceptor(TlsDir:&Path) -> anyhow::Result<TlsAcceptor> {
+	let (Cert_Path, Key_Path) = Tls_Paths(TlsDir);
+
+	let (Cert_Pem, Key_Pem) = match (
+		Cert_Path.is_file(),
+		Key_Path.is_file(),
+	) {
+		(true, true) => (
+			std::fs::read_to_string(&Cert_Path)?,
+			std::fs::read_to_string(&Key_Path)?,
+		),
+
+		_ => {
+			let Key = rcgen::KeyPair::generate()?;
+
+			let Params = rcgen::CertificateParams::new(vec![
+				String::from("localhost"),
+				String::from("127.0.0.1"),
+			])?;
+
+			let Cert = Params.self_signed(&Key)?;
+
+			let Cert_Pem = Cert.pem();
+
+			let Key_Pem = Key.serialize_pem();
+
+			std::fs::create_dir_all(TlsDir)?;
+
+			std::fs::write(&Cert_Path, &Cert_Pem)?;
+
+			std::fs::write(&Key_Path, &Key_Pem)?;
+
+			(Cert_Pem, Key_Pem)
+		},
+	};
+
+	let Cert_Block = pem::parse(&Cert_Pem)
+		.map_err(|Each| anyhow::anyhow!("cert.pem: {Each}"))?;
+
+	let Key_Block =
+		pem::parse(&Key_Pem).map_err(|Each| anyhow::anyhow!("key.pem: {Each}"))?;
+
+	let Cert_Der = CertificateDer::from(Cert_Block.contents().to_vec());
+
+	let Key_Der =
+		PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(Key_Block.contents().to_vec()));
+
+	let mut Config = ServerConfig::builder_with_provider(Arc::new(
+		rustls::crypto::aws_lc_rs::default_provider(),
+	))
+	.with_safe_default_protocol_versions()?
+	.with_no_client_auth()
+	.with_single_cert(vec![Cert_Der], Key_Der)?;
+
+	Config.alpn_protocols = vec![b"http/1.1".to_vec()];
+
+	Ok(TlsAcceptor::from(Arc::new(Config)))
+}
+
+/// Bind the loopback listener and serve connections, TLS when an acceptor is
+/// given.
+async fn Bind(
+	Port:u16,
+
+	Mounts:Vec<Mount::Entry>,
+
+	State:Arc<Mutex<State>>,
+
+	Acceptor:Option<TlsAcceptor>,
 ) -> anyhow::Result<Server> {
 	let Listener = TcpListener::bind(("127.0.0.1", Port)).await?;
 
@@ -129,6 +259,8 @@ pub async fn Fn_Mounted(
 
 	let Serve_State = State.clone();
 
+	let Tls = Acceptor.is_some();
+
 	tokio::spawn(async move {
 		loop {
 			let Ok((mut Stream, _)) = Listener.accept().await else {
@@ -141,19 +273,49 @@ pub async fn Fn_Mounted(
 
 			let State = Serve_State.clone();
 
+			let Acceptor = Acceptor.clone();
+
 			tokio::spawn(async move {
-				let _ =
-					Serve(&mut Stream, Bound, Sender, &Mounts, &State).await;
+				match Acceptor {
+					Some(Acceptor) => {
+						let Ok(mut Tls_Stream) = Acceptor.accept(Stream).await
+						else {
+							return;
+						};
+
+						let _ = Serve(
+							&mut Tls_Stream,
+							Bound,
+							Sender,
+							&Mounts,
+							&State,
+						)
+						.await;
+					},
+
+					None => {
+						let _ = Serve(&mut Stream, Bound, Sender, &Mounts, &State)
+							.await;
+					},
+				}
 			});
 		}
 	});
 
-	Ok(Server { Port:Bound, Sender, Mounts:Mounted, State })
+	Ok(Server { Port:Bound, Sender, Mounts:Mounted, State, Tls })
 }
 
 impl Server {
 	/// The endpoint URL a page's EventSource and the app load from.
-	pub fn Url(&self) -> String { format!("http://127.0.0.1:{}", self.Port) }
+	pub fn Url(&self) -> String {
+		let Scheme = match self.Tls {
+			true => "https",
+
+			false => "http",
+		};
+
+		format!("{Scheme}://127.0.0.1:{}", self.Port)
+	}
 
 	/// Send one reload to every connected client and count it.
 	pub fn Broadcast(&self) {
@@ -225,8 +387,8 @@ fn Mime(Path:&Path) -> &'static str {
 }
 
 /// Write one HTTP response.
-async fn Respond(
-	Stream:&mut TcpStream,
+async fn Respond<S:AsyncRead + AsyncWrite + Unpin>(
+	Stream:&mut S,
 
 	Status:u16,
 
@@ -264,8 +426,8 @@ async fn Respond(
 
 /// Serve one HTTP connection: SSE stream, reload trigger, state or a mounted
 /// file.
-async fn Serve(
-	Stream:&mut TcpStream,
+async fn Serve<S:AsyncRead + AsyncWrite + Unpin>(
+	Stream:&mut S,
 
 	Port:u16,
 

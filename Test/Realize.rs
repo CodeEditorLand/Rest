@@ -118,7 +118,7 @@ fn CSSImportBecomesALoaderCall() {
 		Fn("vs/editor/common/module.js", "import './a.css';\n"),
 		Realize::Outcome::Realized(
 			"window._LOAD_CSS_WORKER?.(new \
-			 URL(\"./a.css\",import.meta.url).pathname);\n"
+			 URL(\"./a.css\", import.meta.url).pathname);\n"
 				.to_string()
 		)
 	);
