@@ -51,7 +51,7 @@ use clap::Parser;
 use Rest::{
 	CLI::{
 		Root as CliRoot,
-		Run::Watch::{Inject, Pipeline, Reload, Root as WatchRoot},
+		Run::Watch::{Inject, Mount, Pipeline, Reload, Root as WatchRoot},
 	},
 	Rewrite,
 };
@@ -163,6 +163,15 @@ fn live_payload_dir_overrides_the_embedded_program() {
 
 	std::fs::write(&Payload, "console.log('live payload');\n").expect("write");
 
+	let Polyfill = Directory
+		.path()
+		.join("Polyfill")
+		.join("Telemetry.js");
+
+	std::fs::create_dir_all(Polyfill.parent().expect("parent")).expect("mkdir");
+
+	std::fs::write(&Polyfill, "console.log('live polyfill');\n").expect("write");
+
 	let Previous = std::env::var("RestPayloadDir").ok();
 
 	// SAFETY: this test is the only writer of the variable in its process.
@@ -183,6 +192,17 @@ fn live_payload_dir_overrides_the_embedded_program() {
 		"the live file is used"
 	);
 
+	let Polyfill_Entry = Entries
+		.iter()
+		.find(|Each| Each.Name == "PolyfillTelemetry")
+		.expect("polyfill entry exists");
+
+	assert_eq!(
+		Polyfill_Entry.Program.as_ref(),
+		"console.log('live polyfill');\n",
+		"the live polyfill bundle is read from the payload dir"
+	);
+
 	match &Previous {
 		Some(Value) => unsafe { std::env::set_var("RestPayloadDir", Value) },
 
@@ -199,6 +219,17 @@ fn live_payload_dir_overrides_the_embedded_program() {
 	assert!(
 		Back.Program.as_ref() != "console.log('live payload');\n",
 		"the embedded program returns when the live dir is unset"
+	);
+
+	let Polyfill_Back = Embedded
+		.iter()
+		.find(|Each| Each.Name == "PolyfillTelemetry")
+		.expect("polyfill entry exists");
+
+	assert_eq!(
+		Polyfill_Back.Program.as_ref(),
+		"",
+		"polyfills are not embedded; a missing payload dir leaves them empty"
 	);
 }
 
@@ -280,7 +311,13 @@ fn classify_maps_each_owner() {
 #[test]
 fn watch_parses_live_and_single_root_forms() {
 	let Live = CliRoot::Struct::try_parse_from([
-		"Rest", "Watch", "--Live", "--Port", "0",
+		"Rest",
+		"Watch",
+		"--Live",
+		"--Port",
+		"0",
+		"--Variant",
+		"Mountain",
 	])
 	.expect("`Watch --Live` parses");
 
@@ -290,6 +327,7 @@ fn watch_parses_live_and_single_root_forms() {
 			Output,
 			Live,
 			Port,
+			Variant,
 			..
 		}) => {
 			assert!(
@@ -300,6 +338,8 @@ fn watch_parses_live_and_single_root_forms() {
 			assert!(Live, "live flag set");
 
 			assert_eq!(Port, Some(0));
+
+			assert_eq!(Variant.as_deref(), Some("Mountain"));
 		},
 
 		_ => panic!("expected Watch verb"),
@@ -321,4 +361,197 @@ fn watch_parses_live_and_single_root_forms() {
 
 		_ => panic!("expected Watch verb"),
 	}
+}
+
+/// The mount table comes from `Store::Host_Entry` and maps URLs to the
+/// working tree, refusing misses and traversal.
+#[test]
+fn mount_resolves_urls_from_host_entry() {
+	let Directory = tempfile::tempdir().expect("temp dir");
+
+	let Land = Directory.path();
+
+	let Write = |Relative:&str, Text:&str| {
+		let At = Land.join(Relative);
+
+		std::fs::create_dir_all(At.parent().expect("parent")).expect("mkdir");
+
+		std::fs::write(&At, Text).expect("write");
+	};
+
+	Write("Element/Sky/Target/index.html", "<html><body></body></html>");
+
+	Write(
+		"Element/Rest/Target/Microsoft/VSCode/out/vs/x.js",
+		"export const X = 1;\n",
+	);
+
+	Write(
+		"Element/Rest/Target/Microsoft/VSCode/extensions.manifest.json",
+		"{\"count\":0,\"extensions\":[]}",
+	);
+
+	Write(
+		"Element/Rest/Target/Microsoft/VSCode/node_modules/pkg/index.js",
+		"export {};\n",
+	);
+
+	let Mounts = Mount::Table(Land);
+
+	let Root = Mount::Resolve(&Mounts, "/").expect("/ resolves to index.html");
+
+	assert!(
+		Root.ends_with("Element/Sky/Target/index.html"),
+		"root path: {}",
+		Root.display()
+	);
+
+	let Module = Mount::Resolve(&Mounts, "/Static/Application/vs/x.js?cache=1")
+		.expect("asset resolves");
+
+	assert!(
+		Module.ends_with("Element/Rest/Target/Microsoft/VSCode/out/vs/x.js"),
+		"asset path: {}",
+		Module.display()
+	);
+
+	let Manifest = Mount::Resolve(&Mounts, "/Static/extensions.manifest.json")
+		.expect("builtin manifest resolves");
+
+	assert!(
+		Manifest.ends_with("Element/Rest/Target/Microsoft/VSCode/extensions.manifest.json"),
+		"manifest path: {}",
+		Manifest.display()
+	);
+
+	let Addon = Mount::Resolve(&Mounts, "/Static/node_modules/pkg/index.js")
+		.expect("node_modules alias resolves");
+
+	assert!(
+		Addon.ends_with("Element/Rest/Target/Microsoft/VSCode/node_modules/pkg/index.js"),
+		"node_modules path: {}",
+		Addon.display()
+	);
+
+	let Out = Mount::Resolve(&Mounts, "/Static/Application/out/vs/x.js")
+		.expect("out/ prefix resolves");
+
+	assert!(
+		Out.ends_with("Element/Rest/Target/Microsoft/VSCode/out/vs/x.js"),
+		"out path: {}",
+		Out.display()
+	);
+
+	assert!(
+		Mount::Resolve(&Mounts, "/nope.js").is_none(),
+		"a miss is None (no HTML fallback)"
+	);
+
+	assert!(
+		Mount::Resolve(&Mounts, "/Static/Application/vs/../../x.js").is_none(),
+		"traversal is refused"
+	);
+}
+
+/// The mounted server serves the app and its assets, injects the reload
+/// client into HTML, answers `/_dev/state` and 404s a miss as JSON.
+#[tokio::test]
+async fn dev_server_serves_app_assets_state_and_404() {
+	let Directory = tempfile::tempdir().expect("temp dir");
+
+	let Land = Directory.path();
+
+	let Write = |Relative:&str, Text:&str| {
+		let At = Land.join(Relative);
+
+		std::fs::create_dir_all(At.parent().expect("parent")).expect("mkdir");
+
+		std::fs::write(&At, Text).expect("write");
+	};
+
+	Write("Element/Sky/Target/index.html", "<html><body>hi</body></html>");
+
+	Write(
+		"Element/Rest/Target/Microsoft/VSCode/out/vs/x.js",
+		"export const X = 1;\n",
+	);
+
+	let State = std::sync::Arc::new(std::sync::Mutex::new(Reload::State {
+		Root:String::from("fixture"),
+
+		Packages:1,
+
+		..Reload::State::default()
+	}));
+
+	let Server = Reload::Fn_Mounted(0, Mount::Table(Land), State)
+		.await
+		.expect("bind");
+
+	let Get = |Path:&'static str| {
+		let Port = Server.Port;
+
+		async move {
+			use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+			let mut Stream =
+				tokio::net::TcpStream::connect(("127.0.0.1", Port))
+					.await
+					.expect("connect");
+
+			Stream
+				.write_all(
+					format!(
+						"GET {Path} HTTP/1.1\r\nHost: localhost\r\n\r\n"
+					)
+					.as_bytes(),
+				)
+				.await
+				.expect("write");
+
+			let mut Response = String::new();
+
+			tokio::time::timeout(
+				Duration::from_secs(2),
+				Stream.read_to_string(&mut Response),
+			)
+			.await
+			.expect("response arrives")
+			.expect("read response");
+
+			Response
+		}
+	};
+
+	let Root = Get("/").await;
+
+	assert!(Root.starts_with("HTTP/1.1 200 OK"), "root: {Root}");
+
+	assert!(Root.contains("__LAND_LIVE_RELOAD_BEGIN__"), "reload injected");
+
+	assert!(Root.contains("Cache-Control: no-store"), "no-store");
+
+	let Asset = Get("/Static/Application/vs/x.js").await;
+
+	assert!(
+		Asset.starts_with("HTTP/1.1 200 OK")
+			&& Asset.contains("application/javascript")
+			&& Asset.contains("export const X = 1;"),
+		"asset: {Asset}"
+	);
+
+	let State = Get("/_dev/state").await;
+
+	assert!(
+		State.starts_with("HTTP/1.1 200 OK") && State.contains("\"packages\":1"),
+		"state: {State}"
+	);
+
+	let Miss = Get("/nope.js").await;
+
+	assert!(
+		Miss.starts_with("HTTP/1.1 404 Not Found")
+			&& Miss.contains("\"error\":\"not found\""),
+		"miss: {Miss}"
+	);
 }

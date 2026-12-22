@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fact::Constants::From(<Text>, <Program>, <Relative>)` over the pinned
+//! - `Fact::Constants::Fn(<Text>, <Program>, <Relative>)` over the pinned
 //!   upstream files returns the requested symbols with exact values and an
 //!   `Origin` (`<file>:<line>`) ending in the declaring file name.
 //! - `MUST` resolve `export const` declarations, constant identifiers and
@@ -41,7 +41,7 @@ use std::path::PathBuf;
 use Rest::Fact::Constants;
 
 /// Reflect one pinned upstream file and return its rows.
-fn Rows(Relative:&str) -> Vec<Constants::Row> {
+fn Rows(Relative:&str) -> Vec<Constants::Row::Struct> {
 	let Path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Dependency/Microsoft/Dependency/Editor/src/vs")
 		.join(Relative);
@@ -62,7 +62,7 @@ fn Rows(Relative:&str) -> Vec<Constants::Row> {
 	);
 
 	let Rows =
-		Constants::From(&Text, &Parsed.program, &format!("vs/{Relative}"));
+		Constants::Fn(&Text, &Parsed.program, &format!("vs/{Relative}"));
 
 	assert!(!Rows.is_empty(), "the file's constants are reflected: {Relative}");
 

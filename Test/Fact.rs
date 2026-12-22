@@ -23,7 +23,7 @@
 //!   sites, and `Fact::Scan::Collect::Fn` on that file yields 4 extension
 //!   points.
 //! - `menu_array_items_extract_and_same_command_rows_keep_distinct_keys`:
-//!   `appendMenuItems` array items extract via `Fact::Menus::From`; two
+//!   `appendMenuItems` array items extract via `Fact::Menus::Fn`; two
 //!   same-command appends in one module keep distinct `Command@Group@Module@
 //!   Line` keys.
 //! - `menu_rows_all_extract_distinct_keys_and_preserve_old_rows`: the whole
@@ -376,7 +376,7 @@ fn menu_array_items_extract_and_same_command_rows_keep_distinct_keys() {
 		Table
 	};
 
-	let Array_Rows = Rest::Fact::Menus::From(
+	let Array_Rows = Rest::Fact::Menus::Fn(
 		&Array_Text,
 		&Array_Parsed.program,
 		&Array_Consts,
@@ -429,7 +429,7 @@ fn menu_array_items_extract_and_same_command_rows_keep_distinct_keys() {
 		Table
 	};
 
-	let mut Collapse_Rows = Rest::Fact::Menus::From(
+	let mut Collapse_Rows = Rest::Fact::Menus::Fn(
 		&Collapse_Text,
 		&Collapse_Parsed.program,
 		&Collapse_Consts,
@@ -503,7 +503,7 @@ fn menu_rows_all_extract_distinct_keys_and_preserve_old_rows() {
 			continue;
 		}
 
-		for mut One in Rest::Fact::Menus::From(&Text, &Parsed.program, &Table) {
+		for mut One in Rest::Fact::Menus::Fn(&Text, &Parsed.program, &Table) {
 			One.Module = Relative.clone();
 
 			Rows.push(One);

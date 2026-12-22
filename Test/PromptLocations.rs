@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fact::PromptLocations::From(<Text>, <Program>, <Relative>)` over the
+//! - `Fact::PromptLocations::Fn(<Text>, <Program>, <Relative>)` over the
 //!   pinned `promptFileLocations.ts` returns the folder constants and the
 //!   `DEFAULT_*` array rows, each with its `Origin` (`<file>:<line>`).
 //! - `MUST` resolve `export const` declarations (not only bare `const`),
@@ -57,7 +57,7 @@ fn UpstreamPromptFoldersAreReflected() {
 
 	assert!(Parsed.diagnostics.is_empty(), "the upstream file parses");
 
-	let Rows = PromptLocations::From(
+	let Rows = PromptLocations::Fn(
 		&Text,
 		&Parsed.program,
 		"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts",
