@@ -45,9 +45,14 @@
 //!   workbench already reaches Mountain through the IPCRenderer polyfill,
 //!   `Rewrite::Search` and `Rewrite::Builtin`.
 //!
-//! Because: the product policy resolves no `Substitute` rows from the store, so
-//! the contracts with a real Rest provider are placed and applied here instead
-//! of leaving the compiled workbench on the upstream stubs or no-ops.
+//! Because: the product policy resolves the store's `Substitute` rows when it
+//! has them, or the contracts Rest ships a provider for otherwise, and its
+//! whole-tree `Apply` pass is restricted to `telemetryService` by default (the
+//! update contracts are registration surfaces and the gallery provider is
+//! installed beside a copied upstream module). The contracts with a real Rest
+//! provider are therefore placed here instead of leaving the compiled
+//! workbench on the upstream stubs or no-ops; `Install` remains the owner of
+//! the update and gallery provider placement.
 
 use std::path::{Path, PathBuf};
 

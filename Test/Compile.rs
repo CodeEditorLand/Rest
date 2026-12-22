@@ -4,10 +4,13 @@
 //!
 //! - Probes the public leaves: `Compiler::Struct::Compile` writes JavaScript
 //!   (with source maps and comments following the options), `ModuleFormat`
-//!   parses its spellings, the NLS passes round-trip, `Mangle::Fn` renames a
-//!   `#private` member, `Worker::Detect` finds a worker and `Worker::Fn` wraps
-//!   it, `Bundle::Fn` writes an artifact, and `Build::Fn` compiles one entry
-//!   into its output directory.
+//!   parses its spellings, the NLS passes round-trip (including `localize2`'s
+//!   `{ value, original }` shape, object-key extraction, `Messages` and
+//!   `Tree`), `Mangle::Fn` renames a `#private` member, `Worker::Detect` finds
+//!   a worker and `Worker::Fn` wraps it, `Bundle::Fn` writes an artifact, the
+//!   bundle configuration defaults and `Bundle::Rolldown` platform/split-chunk
+//!   mapping hold, and `Build::Fn` compiles one entry into its output
+//!   directory.
 //! - `MUST` run OXC on real source text, not a mocked compiler (mechanism: each
 //!   probe writes a real file and compiles it).
 //! - `MUST NOT` share a fixture: each probe owns its temporary directory
@@ -250,7 +253,7 @@ fn nls_localize2_replacement_keeps_value_and_original() {
 		"{Replaced}"
 	);
 
-	let mut Translated = Entries.clone();
+	let mut Translated = NLS::Extract::Fn(Source);
 
 	Translated.insert("key.a".to_string(), "Translated A".to_string());
 
@@ -576,7 +579,10 @@ fn rolldown_bundle_maps_platform_and_split_chunks() {
 		walkdir::WalkDir::new(Root)
 			.into_iter()
 			.filter_map(Result::ok)
-			.filter(|Each| Each.path().extension().is_some_and(|Ext| Ext == "js"))
+			.filter(|Each| {
+				Each.path().extension().and_then(|Ext| Ext.to_str())
+					== Some("js")
+			})
 			.count()
 	};
 

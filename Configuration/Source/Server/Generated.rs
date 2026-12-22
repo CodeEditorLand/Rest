@@ -1,21 +1,25 @@
-//! # Server::Generated: the two artefacts upstream's gulp build produces
+//! # Server::Generated: the artefacts upstream's gulp build produces
 //!
 //! ## Contract
 //!
 //! - `Fn(&Layout::Struct) -> anyhow::Result<()>`: extracts every
-//!   `localize`/`localize2` default message from the compiled JavaScript (and
-//!   any TypeScript source) tree under `<Target>/<Out>`
-//!   (`NLS::Extract::Tree`), writes
+//!   `localize`/`localize2` key and default message per module from the
+//!   compiled JavaScript (and any TypeScript source) tree under
+//!   `<Target>/<Out>` (`NLS::Extract::Modules`), writes
 //!   `<Target>/<Out>/nls.messages.js` (the message array assigned to
 //!   `globalThis._VSCODE_NLS_MESSAGES`, ASCII-escaped the way upstream's
-//!   `serializeNlsData` writes it) and `<Target>/<Out>/nls.messages.json` (the
-//!   same array as JSON), then delegates the stylesheet bundle to
-//!   `Stylesheet::Fn` and prints the message and sheet counts.
-//! - `MUST` overwrite both files on every run, so the bytes are a function of
-//!   the tree rather than of what a previous run left (mechanism: `Write!`
+//!   `serializeNlsData` writes it), `<Target>/<Out>/nls.messages.json` (the
+//!   same array as JSON), `<Target>/<Out>/nls.metadata.json` (VS Code's core
+//!   `{ keys, messages }` document, tab-indented) and
+//!   `<Target>/<Out>/nls.keys.json` (`[[moduleId, [key, ...]], ...]`), then
+//!   delegates the stylesheet bundle to `Stylesheet::Fn` and prints the
+//!   message, module, key and sheet counts.
+//! - `MUST` overwrite all four files on every run, so the bytes are a function
+//!   of the tree rather than of what a previous run left (mechanism: `Write!`
 //!   calls `std::fs::write`).
 //! - `MUST` keep the message order deterministic: `NLS::Extract::Tree` sorts
-//!   files by path and visits calls in source order (mechanism:
+//!   files by path and visits calls in source order, and `Modules` uses the
+//!   same walk (mechanism:
 //!   `WalkDir::sort_by_file_name` and `Visit` order).
 //! - `MUST NOT` write the stylesheet bundle itself (mechanism: `Stylesheet::Fn`
 //!   is the one owner).
@@ -28,7 +32,11 @@
 //!   `.cts`/`.jsx`) bytes on disk, not from the source map; a call whose key or
 //!   message is not a literal is skipped.
 //! - Does not translate: the one bundle is the English defaults, and there is
-//!   no `nls.metadata.json`/`nls.keys.json` projection here.
+//!   no language-pack projection here.
+//! - `nls.metadata.json`'s `keys` and `messages` objects follow
+//!   `serde_json::Map` key order (sorted), while `nls.keys.json` keeps the
+//!   module walk order; both JSON files end with a newline, like
+//!   `nls.messages.json`.
 //! - Does not create the output directory; the compile has already created it.
 //!
 //! Because: the loader looks messages up by index in the array
@@ -39,17 +47,25 @@ use std::path::Path;
 
 use crate::{Layout, NLS};
 
-/// Write the two artefacts upstream's gulp build produces and the compile
+/// Write the four NLS artefacts upstream's gulp build produces and the compile
 /// cannot.
 ///
 /// # Errors
 ///
-/// Returns an error when either file cannot be written, the message array
-/// cannot be serialised, or `Stylesheet::Fn` fails.
+/// Returns an error when a file cannot be written, the message array or a
+/// metadata document cannot be serialised, or `Stylesheet::Fn` fails.
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 	let Out = Join!(Paths.Target, Paths.Out);
 
-	let Messages = NLS::Extract::Tree(Path::new(&Out));
+	let Modules = NLS::Extract::Modules(Path::new(&Out));
+
+	let Messages:Vec<String> = Modules
+		.iter()
+		.flat_map(|Each| Each.Messages.iter().cloned())
+		.collect();
+
+	let Keys_Count:usize =
+		Modules.iter().map(|Each| Each.Keys.len()).sum();
 
 	let Json = serde_json::to_string(&Messages)?;
 
@@ -69,14 +85,48 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 
 	Write!(&Messages_JSON, format!("{Json}\n"));
 
+	let Metadata = NLS::Metadata::Document(&Modules);
+
+	let Metadata_JSON = Tabbed(&Metadata)?;
+
+	let Metadata_File = Join!(&Out, "nls.metadata.json");
+
+	Write!(&Metadata_File, format!("{Metadata_JSON}\n"));
+
+	let Keys = NLS::Metadata::Keys(&Modules);
+
+	let Keys_JSON = serde_json::to_string(&Keys)?;
+
+	let Keys_File = Join!(&Out, "nls.keys.json");
+
+	Write!(&Keys_File, format!("{Keys_JSON}\n"));
+
 	println!(
-		"generated	nls.messages.js + nls.messages.json	{} message(s), {} \
+		"generated	nls.messages.js + nls.messages.json + nls.metadata.json + \
+		 nls.keys.json	{} message(s), {} module(s), {} key(s), {} \
 		 stylesheet(s) bundled",
 		Messages.len(),
+		Modules.len(),
+		Keys_Count,
 		Stylesheet::Fn(Paths)?
 	);
 
 	Ok(())
+}
+
+/// Serialise a JSON value with tab indentation, the way upstream's
+/// `JSON.stringify(value, null, '\t')` writes `nls.metadata.json`.
+fn Tabbed(Value:&serde_json::Value) -> anyhow::Result<String> {
+	let mut Bytes = Vec::new();
+
+	let Formatter = serde_json::ser::PrettyFormatter::with_indent(b"\t");
+
+	let mut Serializer =
+		serde_json::Serializer::with_formatter(&mut Bytes, Formatter);
+
+	serde::Serialize::serialize(Value, &mut Serializer)?;
+
+	Ok(String::from_utf8(Bytes)?)
 }
 
 /// Serialise a JSON text as ASCII: every non-ASCII scalar is written as its

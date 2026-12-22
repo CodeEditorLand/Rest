@@ -368,11 +368,15 @@ pub async fn Fn() -> anyhow::Result<()> {
 		Product.Drag.NoDrag.len()
 	);
 
-	// The store's `Freeze` rows have no `Substitute` encoding, so the product
-	// policy resolves no contracts. Place the providers Rest actually ships
+	// `Product` resolves the store's `Substitute` rows, or the contracts Rest
+	// ships a provider for when the store carries none; its whole-tree `Apply`
+	// pass is restricted to `telemetryService` by default because the update
+	// contracts are registration surfaces and the gallery provider is installed
+	// beside a copied upstream module. Place the providers Rest actually ships
 	// (telemetry, both workbench update variants and the extension gallery)
-	// and replace their upstream modules before the contract pass walks the
-	// tree; the rest of the registry has no Rest provider and is left alone.
+	// and replace their upstream modules here; the rest of the registry has no
+	// Rest provider and is left alone. An explicit `Substitute` row lifts the
+	// default restriction (see `Server::Product`).
 	let Substitutes =
 		crate::Substitute::Install::Fn(std::path::Path::new(&Out), Disable);
 

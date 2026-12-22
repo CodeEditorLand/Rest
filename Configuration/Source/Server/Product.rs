@@ -13,8 +13,9 @@
 //!   drag selectors (`Rewrite::Drag::Extract`), and resolves the selection
 //!   families (`Resolve`): `Configure` from `Configure` rows, `Contracts` from
 //!   `Substitute` rows, and the product's declared disabled and sequential
-//!   selections (`Disable::Witness`, `Sequential::Witness`). When the store
-//!   carries no `Substitute` row, `Contracts` is
+//!   selections (`Disable::Witness`, `Sequential::Witness`) when no `Disable`
+//!   or `Sequential` row is present. When the store carries no `Substitute`
+//!   row, `Contracts` is
 //!   `Substitute::Contract::Realised()` (the contracts Rest ships a provider
 //!   for). A missing store still resolves the declared selections and prints a
 //!   note; it never falls back to `Witness` for `Contracts`.
@@ -35,10 +36,14 @@
 //!
 //! - Extracts drag selectors from `Out` on every call; it does not cache them.
 //! - `Realize` does not consult a `.map` sibling (`MapExists: false`).
-//! - The `Freeze` schema has no `Disable` or `Sequential` kind, so `Disabled`
-//!   and `Sequential_Selections` are the product's declared selections
-//!   (`Disable::Witness`/`Sequential::Witness`) rather than store rows; a
-//!   future row kind would supersede them.
+//! - A `Disable` row names the module in `Target`, the subject in `Key` and
+//!   the subject kind (`Capability` or `Contribution`) in `Value`; a
+//!   `Disable` row may also swap `Key` and `Value`. A `Sequential` row names
+//!   the module in `Target`, the entry in `Key` and any
+//!   JSON literal in `Value` as the selection marker. A row of either kind
+//!   supersedes the corresponding declared witness. The Store `Freeze` schema
+//!   (outside this element) must admit both kinds before such rows can be
+//!   written; until then the families resolve from the declared witnesses.
 //! - A `Configure` row fills `Selection` only as far as its fields go: `Key`
 //!   names the property, `Target` names the module (`.js` appended when absent,
 //!   `vs/` kept), and `Value`'s JSON literal type supplies the registration
@@ -187,6 +192,14 @@ fn Resolve(Store:&Path, Variant:Option<&str>) -> Resolved {
 		Sequential:Sequential::Witness(),
 	};
 
+	let mut Disable_Rows:Vec<Disable::Selection> = Vec::new();
+
+	let mut Sequential_Rows:Vec<Sequential::Selection> = Vec::new();
+
+	let mut Saw_Disable = false;
+
+	let mut Saw_Sequential = false;
+
 	if !Store.is_file() {
 		println!(
 			"note\tproduct selections: store {} is absent; Configure resolves \
@@ -272,6 +285,36 @@ fn Resolve(Store:&Path, Variant:Option<&str>) -> Resolved {
 				}
 			},
 
+			"Disable" => {
+				Saw_Disable = true;
+
+				match Disable_Row(&Each) {
+					Some(Selection) => Disable_Rows.push(Selection),
+
+					None => {
+						println!(
+							"skipped\tdisable freeze {}: target `{}`, key `{}` and value `{}` name no disable selection (expected a `Capability` or `Contribution` value)",
+							Each.ID, Each.Target, Each.Key, Each.Value
+						);
+					},
+				}
+			},
+
+			"Sequential" => {
+				Saw_Sequential = true;
+
+				match Sequential_Row(&Each) {
+					Some(Selection) => Sequential_Rows.push(Selection),
+
+					None => {
+						println!(
+							"skipped\tsequential freeze {}: value `{}` is not a JSON literal",
+							Each.ID, Each.Value
+						);
+					},
+				}
+			},
+
 			_ => {},
 		}
 	}
@@ -280,7 +323,67 @@ fn Resolve(Store:&Path, Variant:Option<&str>) -> Resolved {
 		Out.Contracts = Freeze_Contracts;
 	}
 
+	if Saw_Disable {
+		Out.Disabled = Disable_Rows;
+	}
+
+	if Saw_Sequential {
+		Out.Sequential = Sequential_Rows;
+	}
+
 	Out
+}
+
+/// One `Disable` Freeze row as a disable selection: `Target` is the module,
+/// `Key` the subject name and `Value` the JSON string `Capability` or
+/// `Contribution` (the kind and name may be swapped).
+fn Disable_Row(Row:&Store::Freeze::Type) -> Option<Disable::Selection> {
+	let Kind = match serde_json::from_str::<serde_json::Value>(&Row.Value) {
+		Ok(serde_json::Value::String(Text)) => Text,
+
+		_ => return None,
+	};
+
+	// The declared convention is `Key` = subject name and `Value` = subject
+	// kind; also accept the two swapped, so a row that puts the kind in `Key`
+	// still resolves.
+	let (Kind, Name) = match Kind.as_str() {
+		"Capability" | "Contribution" => (Kind, Row.Key.clone()),
+
+		_ => match Row.Key.as_str() {
+			"Capability" | "Contribution" => (Row.Key.clone(), Kind),
+
+			_ => return None,
+		},
+	};
+
+	let Subject = match Kind.as_str() {
+		"Capability" => Disable::Subject::Capability(Name),
+
+		"Contribution" => Disable::Subject::Contribution(Name),
+
+		_ => return None,
+	};
+
+	Some(Disable::Selection {
+		Subject,
+
+		Module:Row.Target.clone(),
+	})
+}
+
+/// One `Sequential` Freeze row as a sequential selection: `Target` is the
+/// module and `Key` the entry; `Value` is the selection marker.
+fn Sequential_Row(
+	Row:&Store::Freeze::Type,
+) -> Option<Sequential::Selection> {
+	serde_json::from_str::<serde_json::Value>(&Row.Value).ok()?;
+
+	Some(Sequential::Selection {
+		Entry:Row.Key.clone(),
+
+		Module:Row.Target.clone(),
+	})
 }
 
 /// One `Substitute` Freeze row as a substitution contract.

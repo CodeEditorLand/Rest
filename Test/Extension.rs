@@ -5,6 +5,8 @@
 //! - Suite over `Extension::Catalog::Fn(&Layout::Default::Fn())`: more than
 //!   fifty rows are derived, and every non-excluded row with a `Main` entry and
 //!   a non-`dist/` root resolves to an existing source directory.
+//! - `Extension::Compile` compiles a declared `browser` entry from `src/` into
+//!   `out/`.
 //! - `Enablement_Rewrite_Is_Idempotent`: the storage program set injects both
 //!   `extensions:setDisabled` bridges and all four overlay reads, and a second
 //!   run reports `AlreadyPresent`.

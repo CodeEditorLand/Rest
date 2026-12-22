@@ -389,11 +389,13 @@ const ToGalleryExtension = (Raw, ProductService) => {
 		);
 
 	const Engine =
-		typeof Raw.engine === "string"
-			? Raw.engine
-			: typeof Raw.engines?.vscode === "string"
-				? Raw.engines.vscode
-				: undefined;
+		typeof Latest.engine === "string" && Latest.engine.length > 0
+			? Latest.engine
+			: typeof Raw.engine === "string" && Raw.engine.length > 0
+				? Raw.engine
+				: typeof Raw.engines?.vscode === "string"
+					? Raw.engines.vscode
+					: undefined;
 
 	const Platform = toTargetPlatform(
 		typeof Latest.targetPlatform === "string"
@@ -607,7 +609,11 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 				? options.targetPlatform
 				: "";
 
-		const ProductVersion = options?.productVersion;
+		const ProductVersion =
+			options?.productVersion ??
+			(typeof this.landProductService?.version === "string"
+				? { version: this.landProductService.version }
+				: undefined);
 
 		const IncludePreRelease = options?.includePreRelease === true;
 
@@ -714,7 +720,11 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 				{
 					targetPlatform: TargetPlatform,
 
-					productVersion: Options.productVersion,
+					productVersion:
+						Options.productVersion ??
+						(typeof this.landProductService?.version === "string"
+							? { version: this.landProductService.version }
+							: undefined),
 
 					compatible:
 						Options.compatible === true,

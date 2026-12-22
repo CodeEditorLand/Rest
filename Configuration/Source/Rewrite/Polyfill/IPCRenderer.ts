@@ -11,9 +11,9 @@
  * - `invoke(<Channel>, ...<Args>) -> Promise<T>`: `vscode:fetchShellEnv` resolves through the direct `process_get_shell_env` command; any other `vscode:*` channel and any channel without `:` resolves `undefined`; a `prefix:method` channel calls `MountainIPCInvoke`.
  * - `sendSync(<Channel>, ...<Args>) -> undefined`: not synchronous; always returns `undefined`.
  * - Binary IPC loopback: a `(channel, method)` pair is routed through `ResolveRoute` to `<prefix>:<method>` and invoked with positional params, answering PromiseSuccess (201) / PromiseError (202); a pair with no route falls back to `StubChannels`, and with the stub table now empty (`StubRows = []`) an absent stub answers PromiseError (202) naming the channel and method instead of a synthetic success; EventListen (102) subscribes to `ChannelEventBridge` plus the local extra event rows (`localFilesystem.fileChange` → `sky://vfs/fileChange` and `localPty.onDidChangeProperty` → `sky://terminal/property-changed`) and emits EventFire (204); EventDispose (103) releases the subscription; PromiseCancel (101) is ignored.
- * - File-system channel adaptation: `localFilesystem`/`file` `watch` calls are translated from VS Code's `[sessionId, requestId, resource, options]` to Mountain's `[resource, options]` and the returned watcher handle is remembered per `requestId`; `unwatch([sessionId, requestId])` sends the remembered handle, and `unwatch([handle])` passes the handle through.
+ * - File-system channel adaptation: `localFilesystem`/`file` `watch` calls pass VS Code's `[sessionId, requestId, resource, options]` through to Mountain's `file:watch` (which returns a session-scoped `<sessionId>:<requestId>` handle for that shape), and the returned watcher handle is remembered per `requestId`; `unwatch([sessionId, requestId])` sends the remembered handle, and `unwatch([handle])` passes the handle through.
  * - `sharedProcessTunnel` has no registry prefix; its `createTunnel`/`startTunnel`/`setAddress`/`setTunnelInUse`/`destroyTunnel` methods map to Mountain's `process:*` tunnel handlers.
- * - `localFilesystem.fileChange` payloads `{ handle, kind, path }` are reshaped to `IFileChange[]` (`{ resource: { scheme: "file", path }, type }`); `localPty.onDidChangeProperty` payloads `{ id, property, value }` are reshaped to `{ id, property: { type, value } }`.
+ * - `localFilesystem.fileChange` payloads `{ handle, kind, path }` are reshaped to `IFileChange[]` (`{ resource: { scheme: "file", path }, type }`) and filtered by the `EventListen` argument (a sessionId or handle: payload `sessionId` must equal it, payload `handle` must equal it or start with `<token>:`); `localPty.onDidChangeProperty` payloads `{ id, property, value }` are reshaped to `{ id, property: { type, value } }`.
  * - Extension events are reshaped to the workbench's channel shapes: `extensions.onDidInstallExtensions`/`onInstallExtension` read `sky://extensions/installed` and answer `InstallExtensionResult[]`/`InstallExtensionEvent`, while `extensions.onDidUninstallExtension`/`onUninstallExtension` read `sky://extensions/uninstalled` and answer `DidUninstallExtensionEvent`/`UninstallExtensionEvent`.
  * - Refuses to route a channel with no prefix: returns `undefined` or a stub instead of calling an unknown Mountain command (mechanism: the `ResolveRoute` `null` result and the `channel.includes(":")` test).
  * - MUST serialize a Mountain `readFile`/`read` result as a VSBuffer (protocol type 3), and an fd `read` result as `[VSBuffer, bytesRead]`.
@@ -557,12 +557,77 @@ function RecordWatchHandle(Body: unknown, Result: unknown): void {
 	}
 }
 
+/** Extract the watcher filter token from a channel `listen` argument. */
+function WatchFilterToken(Argument: unknown): string | undefined {
+
+	if (typeof Argument === "string" && Argument) return Argument;
+
+	if (typeof Argument === "number") return String(Argument);
+
+	if (Array.isArray(Argument)) {
+		return WatchFilterToken(Argument[0]);
+	}
+
+	if (Argument && typeof Argument === "object") {
+		const Obj = Argument as { handle?: unknown; sessionId?: unknown };
+
+		if (typeof Obj.handle === "string" && Obj.handle) return Obj.handle;
+
+		if (typeof Obj.handle === "number") return String(Obj.handle);
+
+		if (typeof Obj.sessionId === "string" && Obj.sessionId)
+			return Obj.sessionId;
+	}
+
+	return undefined;
+}
+
+/** Whether a file-change payload belongs to the watcher/session `Argument` names. */
+function MatchesWatchFilter(
+	Payload: { handle?: unknown; sessionId?: unknown },
+
+	Argument: unknown,
+): boolean {
+
+	const Token = WatchFilterToken(Argument);
+
+	if (!Token) return true;
+
+	if (
+		typeof Payload.sessionId === "string" ||
+		typeof Payload.sessionId === "number"
+	) {
+		return String(Payload.sessionId) === Token;
+	}
+
+	const Handle =
+		typeof Payload.handle === "string"
+			? Payload.handle
+			: typeof Payload.handle === "number"
+				? String(Payload.handle)
+				: undefined;
+
+	if (Handle === undefined) return true;
+
+	return Handle === Token || Handle.startsWith(`${Token}:`);
+}
+
 /** Map a `sky://vfs/fileChange` payload to VS Code's `IFileChange[]`. */
-function MapFileChanges(Payload: unknown): unknown {
+function MapFileChanges(Payload: unknown, Argument?: unknown): unknown {
 
 	if (!Payload || typeof Payload !== "object") return undefined;
 
-	const Obj = Payload as { kind?: unknown; path?: unknown };
+	const Obj = Payload as {
+		changes?: unknown;
+		handle?: unknown;
+		kind?: unknown;
+		path?: unknown;
+		sessionId?: unknown;
+	};
+
+	if (!MatchesWatchFilter(Obj, Argument)) return undefined;
+
+	if (Array.isArray(Obj.changes)) return Obj.changes;
 
 	if (typeof Obj.path !== "string") return undefined;
 
@@ -716,7 +781,7 @@ interface ChannelEventWire {
 	Channel: string;
 
 	/** Optional payload reshaper; `undefined` means the payload is dropped. */
-	Map?: (Payload: unknown) => unknown;
+	Map?: (Payload: unknown, Argument?: unknown) => unknown;
 }
 
 /**
@@ -795,6 +860,8 @@ function SubscribeWire(
 	Wire: ChannelEventWire,
 
 	OnFire: (Payload: unknown) => void,
+
+	Argument?: unknown,
 ): () => void {
 	let Disposed = false;
 
@@ -803,7 +870,7 @@ function SubscribeWire(
 	void TauriEventListen(Wire.Channel, (Payload) => {
 		if (Disposed) return;
 
-		const Mapped = Wire.Map ? Wire.Map(Payload) : Payload;
+		const Mapped = Wire.Map ? Wire.Map(Payload, Argument) : Payload;
 
 		if (Mapped === undefined) return;
 
@@ -838,12 +905,14 @@ function SubscribeChannelEvent(
 	Event: string,
 
 	OnFire: (Payload: unknown) => void,
+
+	Argument?: unknown,
 ): () => void {
 	const Wire = ResolveChannelEvent(Channel, Event);
 
 	if (!Wire) return () => {};
 
-	return SubscribeWire(Wire, OnFire);
+	return SubscribeWire(Wire, OnFire, Argument);
 }
 
 /**
@@ -853,11 +922,13 @@ function SubscribeChannelEvent(
  * handler receives the argument at index 0. Methods whose handler
  * takes no arguments collapse to `[]`.
  *
- * The file-system `watch`/`unwatch` methods are the one shape mismatch:
+ * The file-system `watch`/`unwatch` methods need one adaptation:
  * `DiskFileSystemProviderClient` sends `[sessionId, requestId, resource,
- * options]` and `[sessionId, requestId]`, while Mountain's `file:watch`
- * reads `[resource, options]` and `file:unwatch` reads `[handle]`. Adapt
- * those two methods here so every other channel keeps the generic shape.
+ * options]` and `[sessionId, requestId]`. Mountain's `file:watch` accepts that
+ * four-argument shape (returning a session-scoped `<sessionId>:<requestId>`
+ * handle) and `file:unwatch` reads `[handle]`; `unwatch` resolves the
+ * remembered handle for the request id here so every other channel keeps the
+ * generic shape.
  */
 function CoerceTauriParameters(
 	Channel: string,
@@ -875,10 +946,9 @@ function CoerceTauriParameters(
 	if (Prefix === "file" && Method === "watch") {
 		const Args = Array.isArray(Body) ? Body : [Body];
 
-		if (Args.length >= 4 && typeof Args[1] === "string") {
-			return [Args[2], Args[3]].map(ToTauriValue);
-		}
-
+		// Pass VS Code's `[sessionId, requestId, resource, options]` through so
+		// Mountain's `file:watch` can return a session-scoped handle
+		// (`<sessionId>:<requestId>`) that file-change filtering can match.
 		return Args.map(ToTauriValue);
 	}
 
@@ -1076,6 +1146,8 @@ function ServeSharedProcessPort(Port: MessagePort): void {
 							BuildIPCMessage([204, RequestID], Payload),
 						);
 					},
+
+					Body,
 				);
 
 				Subscriptions.set(RequestID, Release);
@@ -1420,7 +1492,12 @@ class IPCRendererImpl implements IPCRenderer {
 					return;
 				}
 
-				this.subscribeBinaryEvent(RequestID, ChannelName, EventName);
+				this.subscribeBinaryEvent(
+					RequestID,
+					ChannelName,
+					EventName,
+					Body,
+				);
 			}
 
 			// RequestType.EventDispose = 103
@@ -1502,6 +1579,8 @@ class IPCRendererImpl implements IPCRenderer {
 		ChannelName: string,
 
 		EventName: string,
+
+		Argument?: unknown,
 	): void {
 		if (!ResolveChannelEvent(ChannelName, EventName)) return;
 
@@ -1513,6 +1592,8 @@ class IPCRendererImpl implements IPCRenderer {
 			(Payload) => {
 				this.emitMessage(BuildIPCMessage([204, RequestID], Payload));
 			},
+
+			Argument,
 		);
 
 		this.eventSubscriptions.set(RequestID, Release);

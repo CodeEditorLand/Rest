@@ -12,6 +12,10 @@
 //! ## Limits
 //!
 //! - It classifies modes only; `Builder::Build` owns what each mode runs.
+//! - `Watch` is a request that requires bundling; `Builder::Build` currently
+//!   runs it once (`Whole`) and drives no watcher loop, because the vendored
+//!   `rolldown` crate exposes no watcher API and Rest's live watching is
+//!   `CLI::Run::Watch`.
 
 /// The build a bundle runs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -23,7 +27,7 @@ pub enum Enum {
 	/// Concatenate the entries into one file.
 	Bundle,
 
-	/// Rebuild on change.
+	/// Watch mode request; currently one build (see `Builder::Build`).
 	Watch,
 
 	/// Build through Rolldown.

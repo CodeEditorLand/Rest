@@ -24,6 +24,10 @@
 //! - `Format` is a free string; an unknown spelling parses to CommonJS.
 //! - `Platform` is a free string; `Bundle::Rolldown` refuses an unknown
 //!   spelling rather than guessing a platform.
+//! - `Watch` is a request flag, not a watcher: `Mode::Watch` builds once
+//!   through `Bundle::Builder` (`Watch` runs `Whole` once), because the
+//!   vendored `rolldown` crate exposes no watcher API; live watching is
+//!   `CLI::Run::Watch`.
 
 use crate::{Bundle::Mode, Configuration::Compiler};
 
@@ -63,7 +67,8 @@ pub struct Struct {
 	/// Emit declaration files.
 	pub Declarations:bool,
 
-	/// Rebuild on change.
+	/// Request a watched build; the current builder runs one build and Rest's
+	/// `CLI::Run::Watch` owns the live loop.
 	pub Watch:bool,
 
 	/// Modules that are never bundled.
