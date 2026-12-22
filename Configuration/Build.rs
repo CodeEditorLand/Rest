@@ -8,8 +8,8 @@
 //!   `../../Target/Knowledge.redb` rerun trigger, compiles the runtime and
 //!   rewrite-program TypeScript, and emits the directives.
 //! - `Compile(&mut Build, &Path, &Path, Option<&str>) -> Result<(), Box<dyn
-//!   Error>>`: compiles one TypeScript file to `Out` with `esbuild` targeting
-//!   `esnext`, optionally forcing an output format, and watches the source.
+//!   Error>>`: compiles one TypeScript file to `Out` with the OXC pipeline
+//!   (parse, transform, codegen), and watches the source.
 //! - `Runtime(&mut Build) -> Result<(), Box<dyn Error>>`: compiles the four
 //!   runtime sources into `OUT_DIR/Inline/Runtime`.
 //! - `Scripts(&mut Build) -> Result<(), Box<dyn Error>>`: compiles every
@@ -22,8 +22,8 @@
 //!   depend on `Wind/Target`.
 //! - `MUST` write runtime output under `OUT_DIR/Inline/Runtime` so the
 //!   `include_str!` paths in `Inline::Runtime` resolve.
-//! - Refuses an unreadable manifest, a missing `esbuild`, a failed esbuild
-//!   exit, or an I/O failure (mechanism: `Result` returned from `main`).
+//! - Refuses an unreadable manifest, a parse/transform/codegen failure, or an
+//!   I/O failure (mechanism: `Result` returned from `main`).
 //!
 //! ## Limits
 //!
@@ -76,25 +76,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	Ok(())
 }
 
-/// The esbuild binary to run: the workspace binary when present, else `esbuild`
-/// from `PATH` (the same preference as `Esbuild::Path`; the pnpm global shim
-/// can be a dangling link).
-fn Esbuild() -> std::path::PathBuf {
-	let Local = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-		.join("../..")
-		.join("node_modules/esbuild/bin/esbuild");
-
-	match Local.is_file() {
-		true => Local,
-
-		false => std::path::PathBuf::from("esbuild"),
-	}
-}
-
-/// Compile one typed source into JavaScript, watching the source.
-///
-/// `esbuild` is required: a source that fails to compile fails the build
-/// rather than shipping annotations a runtime would choke on.
+/// Compile one TypeScript source to JavaScript with the OXC pipeline, watching
+/// the source.
 fn Compile(
 	Directives:&mut Build,
 
@@ -102,50 +85,120 @@ fn Compile(
 
 	Out:&std::path::Path,
 
-	Format:Option<&str>,
+	_Format:Option<&str>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-	use std::process::Command;
+	use oxc_allocator::Allocator;
+	use oxc_codegen::{Codegen, CodegenOptions, CommentOptions};
+	use oxc_parser::Parser;
+	use oxc_semantic::SemanticBuilder;
+	use oxc_span::SourceType;
+	use oxc_transformer::{
+		EnvOptions,
+		Module as OxcModule,
+		TransformOptions,
+		Transformer,
+		TypeScriptOptions,
+	};
 
 	Directives.Watch(&File.display().to_string());
 
-	let mut Command = Command::new(Esbuild());
+	let Source = std::fs::read_to_string(File)?;
 
-	Command.arg(File);
+	let FilePath = File.display().to_string();
 
-	// A program is included verbatim and its re-export shape must survive:
-	// forcing ESM makes esbuild lower `export { ... } from` into a separate
-	// import and export. Runtime sources still compile as ESM.
-	if let Some(Format) = Format {
-		Command.arg(format!("--format={Format}"));
+	let Allocator = Allocator::default();
+
+	let Kind =
+		SourceType::from_path(File).unwrap_or_else(|_| SourceType::mjs());
+
+	let Return = Parser::new(&Allocator, &Source, Kind).parse();
+
+	if !Return.diagnostics.is_empty() {
+		let Messages:Vec<String> =
+			Return.diagnostics.iter().map(|Each| Each.to_string()).collect();
+
+		return Err(format!(
+			"Cannot compile {}: parse errors: {}",
+			FilePath,
+			Messages.join("; ")
+		)
+		.into());
 	}
 
-	let Status = Command
-		.arg("--target=esnext")
-		.arg(format!("--outfile={}", Out.display()))
-		.status();
+	let mut Program = Return.program;
 
-	match Status {
-		Ok(Status) if Status.success() => Ok(()),
+	Program.source_type = Kind;
 
-		Ok(Status) => {
-			Err(format!(
-				"Cannot compile {}: esbuild exited with {}.",
-				File.display(),
-				Status
-			)
-			.into())
-		},
+	let Semantic = SemanticBuilder::new().with_enum_eval(true).build(&Program);
 
-		Err(Cause) => {
-			Err(format!(
-				"Cannot compile {}: esbuild is required and could not run \
-				 ({}).",
-				File.display(),
-				Cause
-			)
-			.into())
-		},
+	if Semantic.diagnostics.has_errors() {
+		let Messages:Vec<String> =
+			Semantic.diagnostics.iter().map(|Each| Each.to_string()).collect();
+
+		return Err(format!(
+			"Cannot compile {}: semantic errors: {}",
+			FilePath,
+			Messages.join("; ")
+		)
+		.into());
 	}
+
+	let Scoping = Semantic.semantic.into_scoping();
+
+	let mut Environment =
+		EnvOptions::from_target("esnext").map_err(|Cause| {
+			format!(
+				"Cannot compile {}: unknown target esnext: {Cause}",
+				FilePath
+			)
+		})?;
+
+	Environment.module = OxcModule::Esm;
+
+	let mut TypeScript = TypeScriptOptions::default();
+
+	TypeScript.only_remove_type_imports = false;
+
+	let Options = TransformOptions {
+		env:Environment,
+
+		typescript:TypeScript,
+
+		..TransformOptions::default()
+	};
+
+	let Built = Transformer::new(&Allocator, File, &Options)
+		.build_with_scoping(Scoping, &mut Program);
+
+	if Built.diagnostics.has_errors() {
+		let Messages:Vec<String> =
+			Built.diagnostics.iter().map(|Each| Each.to_string()).collect();
+
+		return Err(format!(
+			"Cannot compile {}: transform errors: {}",
+			FilePath,
+			Messages.join("; ")
+		)
+		.into());
+	}
+
+	let Code = Codegen::new()
+		.with_options(CodegenOptions {
+			comments:CommentOptions::default(),
+
+			..CodegenOptions::default()
+		})
+		.with_source_type(Kind)
+		.build(&Program)
+		.code;
+
+	if let Some(Parent) = Out.parent() {
+		std::fs::create_dir_all(Parent)?;
+	}
+
+	std::fs::write(Out, Code)?;
+
+	Ok(())
 }
 
 /// Compile the runtime sources into `OUT_DIR` as JavaScript.

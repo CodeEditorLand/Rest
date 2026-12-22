@@ -1,0 +1,1 @@
+if (contentDocument.readyState !== 'loading') {

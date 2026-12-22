@@ -192,28 +192,28 @@ fn Apply_Element(Text:&str) -> Effect {
 const Service_Worker_Edits:&[(&str, &str, &str)] = &[
 	(
 		"disableServiceWorker default",
-		"const disableServiceWorker = searchParams.has('disableServiceWorker');",
-		"/* __LAND_DISABLE_WEBVIEW_SW__ */ const disableServiceWorker = true; void searchParams;",
+		include_str!("Webview/ServiceWorker/DisableDefault.anchor.md"),
+		include_str!("Webview/ServiceWorker/DisableDefault.replacement.md"),
 	),
 	(
 		"parentOrigin hash throw",
-		"throw new Error(`Expected '${parentOriginHash}' as hostname or subdomain!`);",
-		"/* __LAND_DISABLE_WEBVIEW_SW__ hash-soft */ console.warn(`[Land] Webview parentOrigin hash mismatch (${hostname} vs ${parentOriginHash}); proceeding anyway under Tauri`); return start(parentOrigin);",
+		include_str!("Webview/ServiceWorker/ParentOrigin.anchor.md"),
+		include_str!("Webview/ServiceWorker/ParentOrigin.replacement.md"),
 	),
 	(
 		"crypto.subtle check",
-		"throw new Error(`'crypto.subtle' is not available so webviews will not work. This is likely because the editor is not running in a secure context (https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts).`);",
-		"/* __LAND_DISABLE_WEBVIEW_SW__ crypto-soft */ console.warn(`[Land] crypto.subtle unavailable; skipping parentOrigin hash check`); return start(parentOrigin);",
+		include_str!("Webview/ServiceWorker/CryptoSubtle.anchor.md"),
+		include_str!("Webview/ServiceWorker/CryptoSubtle.replacement.md"),
 	),
 	(
 		"DCL polling guard",
-		"if (!options.allowScripts && isSafari) {",
-		"/* __LAND_DISABLE_WEBVIEW_SW__ dcl-poll */ if (isSafari) {",
+		include_str!("Webview/ServiceWorker/DclPoll.anchor.md"),
+		include_str!("Webview/ServiceWorker/DclPoll.replacement.md"),
 	),
 	(
 		"fake.html pathname gate",
-		"if (contentDocument.location.pathname.endsWith('/fake.html') && contentDocument.readyState !== 'loading') {",
-		"if (contentDocument.readyState !== 'loading') {",
+		include_str!("Webview/ServiceWorker/FakeHtmlGate.anchor.md"),
+		include_str!("Webview/ServiceWorker/FakeHtmlGate.replacement.md"),
 	),
 ];
 
@@ -255,7 +255,7 @@ const Sandbox_Element_Pattern:&str =
 	r##"element\.sandbox\.add\([^)]*['\"]allow-scripts['\"][^)]*\);"##;
 
 /// The comment that replaces the sandbox call.
-const Sandbox_Replacement:&str = "/* Land: sandbox attribute stripped - WKWebView blocks custom-protocol main-resource loads from sandboxed iframes. */";
+const Sandbox_Replacement:&str = include_str!("Webview/SandboxComment.js");
 
 /// Replace the sandbox call with the explanatory comment.
 fn Patch_Sandbox(Text:&str, Pattern:&str, Label:&str) -> Step {
@@ -411,32 +411,9 @@ mod Test {
 
 	const Element_Module:&str = "Target/Microsoft/VSCode/vs/workbench/contrib/webview/browser/webviewElement.js";
 
-	const Pre_Index:&str = r##"<!DOCTYPE html>
-<html><head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self';">
-</head><body>
-<script>
-const disableServiceWorker = searchParams.has('disableServiceWorker');
-function signalReady(parentOrigin) {
-	if (hostname === parentOriginHash || hostname.startsWith(parentOriginHash + '.')) { return start(parentOrigin); }
-	throw new Error(`Expected '${parentOriginHash}' as hostname or subdomain!`);
-}
-if (typeof crypto.subtle === 'undefined') {
-	throw new Error(`'crypto.subtle' is not available so webviews will not work. This is likely because the editor is not running in a secure context (https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts).`);
-}
-if (!options.allowScripts && isSafari) {
-	setInterval(function() {
-		if (contentDocument.location.pathname.endsWith('/fake.html') && contentDocument.readyState !== 'loading') {}
-	}, 50);
-}
-newFrame.setAttribute('sandbox', Array.from(sandboxRules).join(' '));
-</script>
-</body></html>"##;
+	const Pre_Index:&str = include_str!("Webview/Test/PreIndex.html");
 
-	const Element:&str = r##"function _createElement(element) {
-	element.sandbox.add('allow-scripts', 'allow-same-origin', 'allow-forms', 'allow-pointer-lock', 'allow-downloads');
-	return element;
-}"##;
+	const Element:&str = include_str!("Webview/Test/Element.js");
 
 	#[test]
 	fn Pre_Index_Rewrites_Every_Patch_And_Second_Run_Is_Satisfied() {

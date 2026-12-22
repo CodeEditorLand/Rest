@@ -175,8 +175,7 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 	);
 
 	if let Ok(Text) = std::fs::read_to_string(&Path) {
-		if let (Some(Start), Some(Body)) =
-			(Text.find(Signature), Replacement())
+		if let (Some(Start), Some(Body)) = (Text.find(Signature), Replacement())
 		{
 			match Block_End(&Text, Start) {
 				Some(End) => {

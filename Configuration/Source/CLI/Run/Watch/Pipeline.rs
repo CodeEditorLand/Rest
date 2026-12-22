@@ -400,15 +400,13 @@ impl Runner {
 				},
 
 				None => {
-					self.Dev
-						.join("Program")
-						.join(Relative)
-						.with_extension("js")
+					self.Dev.join("Program").join(Relative).with_extension("js")
 				},
 			};
 
 			if let Some(Parent) = Dest.parent() {
-				std::fs::create_dir_all(Parent).map_err(|Each| Each.to_string())?;
+				std::fs::create_dir_all(Parent)
+					.map_err(|Each| Each.to_string())?;
 			}
 
 			crate::Esbuild::Build(&self.Land, File, &Dest, false, None)?;

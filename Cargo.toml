@@ -106,6 +106,12 @@ Compositional = { workspace = true }
 Identity = { workspace = true }
 
 # --- External crates ---
+oxc_allocator = { workspace = true }
+oxc_codegen = { workspace = true }
+oxc_parser = { workspace = true }
+oxc_semantic = { workspace = true }
+oxc_span = { workspace = true }
+oxc_transformer = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 toml = { workspace = true }
 
