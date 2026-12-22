@@ -1,4 +1,4 @@
-//! # Rest::Boundary: the product-plane boundary gate
+//! # LibraryRest::Boundary: the product-plane boundary gate
 //!
 //! ## Contract
 //!

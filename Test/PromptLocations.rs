@@ -37,7 +37,7 @@
 
 use std::path::PathBuf;
 
-use Rest::Fact::PromptLocations;
+use LibraryRest::Fact::PromptLocations;
 
 /// Reflect the pinned upstream file and assert its agent and hook rows.
 #[test]

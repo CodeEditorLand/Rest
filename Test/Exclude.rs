@@ -37,7 +37,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::Exclude;
+use LibraryRest::Exclude;
 
 /// The registry has fifteen unique families and each carries a pattern.
 #[test]

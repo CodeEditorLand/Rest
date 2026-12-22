@@ -39,14 +39,14 @@
 )]
 
 use clap::Parser;
-use Rest::CLI;
+use LibraryRest::CLI;
 
 /// Bring up telemetry, register reducer ids and dispatch the CLI; exit 1 on
 /// error.
 #[tokio::main]
 async fn main() {
 	// Bind Rest's own reducer ids so `Store::Reducer::Run` can dispatch them.
-	Rest::Reducer::Register();
+	LibraryRest::Reducer::Register();
 
 	// [Boot] [Telemetry] Bring up the shared OTLP telemetry pipe.
 	// A no-op in release builds and when `Capture=false`.

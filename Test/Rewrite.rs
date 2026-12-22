@@ -68,7 +68,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::Rewrite;
+use LibraryRest::Rewrite;
 
 /// The construction as `workbench.js` emits it.
 const Source:&str = concat!(

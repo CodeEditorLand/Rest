@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Rest::Declare::Fn(Out, PinnedSource) -> Result<usize, String>` emits the
+//! - `LibraryRest::Declare::Fn(Out, PinnedSource) -> Result<usize, String>` emits the
 //!   declaration closure of the pinned `vs/base/common/uri.ts` into `<Out>/vs/`
 //!   with `tsrs` (in-process) and returns the count of `.d.ts` files written.
 //! - The test asserts the pinned Editor source exists, the emit returns at
@@ -55,7 +55,7 @@ fn declare_emits_uri_dts_closure() {
 	let _ = std::fs::remove_dir_all(&Out);
 
 	assert!(
-		Rest::Declare::Fn(&Out, &Source).expect("declares") >= 1,
+		LibraryRest::Declare::Fn(&Out, &Source).expect("declares") >= 1,
 		"at least one declaration file is emitted"
 	);
 

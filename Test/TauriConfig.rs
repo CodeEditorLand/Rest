@@ -39,7 +39,7 @@
 
 use std::path::PathBuf;
 
-use Rest::Fact::TauriConfig;
+use LibraryRest::Fact::TauriConfig;
 
 /// Reflect Mountain's `tauri.conf.json` and assert its representative rows.
 #[test]

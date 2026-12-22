@@ -38,7 +38,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::Reach::Explore;
+use LibraryRest::Reach::Explore;
 
 /// The generated arms classify builtins, contexts and topics, and `Topics`
 /// has eleven entries.
@@ -87,8 +87,8 @@ fn the_generated_match_arms_classify_builtins_contexts_and_topics() {
 #[test]
 fn the_exploration_runs_over_the_default_layout() {
 	Explore::Render(
-		&Rest::Layout::Default::Fn(),
-		Rest::Server::Product().Entries(),
+		&LibraryRest::Layout::Default::Fn(),
+		LibraryRest::Server::Product().Entries(),
 	)
 	.expect("the exploration runs over the pinned source");
 }
@@ -96,9 +96,9 @@ fn the_exploration_runs_over_the_default_layout() {
 /// The rendered exploration matches the committed `Explore.md`.
 #[test]
 fn the_committed_explore_projection_is_current() {
-	let Layout = Rest::Layout::Default::Fn();
+	let Layout = LibraryRest::Layout::Default::Fn();
 
-	let Text = Explore::Render(&Layout, Rest::Server::Product().Entries())
+	let Text = Explore::Render(&Layout, LibraryRest::Server::Product().Entries())
 		.expect("renders the exploration");
 
 	Projective::File::Gate(

@@ -243,6 +243,8 @@ fn Scan(Base:&Path) -> Vec<Found> {
 					.collect::<Vec<_>>()
 					.join(".")));
 
+		let Path = R!(Directory |> Lossy).replace('\\', "/");
+
 		Some(Found {
 			Builtin:false,
 
@@ -258,7 +260,7 @@ fn Scan(Base:&Path) -> Vec<Found> {
 
 			Manifest,
 
-			Path:R!(Directory |> Lossy).replace('\\', "/"),
+			Path,
 		})
 	})
 	.collect()

@@ -46,7 +46,7 @@
 use std::time::Duration;
 
 use clap::{CommandFactory, Parser};
-use Rest::{
+use LibraryRest::{
 	CLI::{Root, Run},
 	Compiler,
 	Configuration,

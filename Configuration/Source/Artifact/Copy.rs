@@ -162,6 +162,16 @@ pub fn Tree(
 			return Step::Refused(Cause.to_string());
 		}));
 
+		// The root names the tree, not an entry to copy. A pnpm package
+		// directory is a symlink to the content-addressable store, and
+		// `symlink_metadata` reports that root as a file even though WalkDir
+		// descends through it. Copying the root as a file would try to copy a
+		// directory onto the destination directory (access denied on Windows);
+		// the child entries below already carry every directory and file.
+		if Entry.depth() == 0 {
+			continue;
+		}
+
 		let Relative =
 			R!(Take_Ok(Entry.path().strip_prefix(Source), Each, Cause, {
 				return Step::Refused(Cause.to_string());

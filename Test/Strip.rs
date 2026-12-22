@@ -42,7 +42,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::Strip;
+use LibraryRest::Strip;
 
 /// A side-effect CSS import becomes the loader call.
 #[test]

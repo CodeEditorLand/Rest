@@ -10,7 +10,8 @@
 //!   whose source does not exist yet are kept (a request answers 404 until the
 //!   producer writes it).
 //! - `Resolve(Table, Request_Path) -> Option<PathBuf>`: strips the query and
-//!   fragment, rejects `..` segments, normalizes the workbench spellings
+//!   fragment, rejects `..` segments (on `/` and the host separator) and
+//!   rooted or prefixed relative paths, normalizes the workbench spellings
 //!   (`Static/Application/out/`, `Static/node_modules/`,
 //!   `Static/node_modules.asar/`, `Static/extensions.manifest.json`), maps `/`
 //!   and `/index.html` to the `index.html` row, and matches the longest mounted
@@ -22,7 +23,7 @@
 //!
 //! - No directory index other than the explicit `/` -> `index.html` row.
 //! - Does not verify that a resolved path stays inside the mounted directory
-//!   beyond rejecting `..` segments.
+//!   beyond rejecting traversal and rooted or prefixed paths.
 
 use std::path::{Path, PathBuf};
 
@@ -104,8 +105,12 @@ pub fn Resolve(Mounts:&[Entry], Request_Path:&str) -> Option<PathBuf> {
 		return None;
 	}
 
-	// Reject traversal before any join.
-	if Without_Query.split('/').any(|Each| Each == "..") {
+	// Reject traversal before any join. On Windows `\` is a path separator
+	// too, so a `..` segment hidden behind `\` must not reach `Path::join`.
+	if Without_Query
+		.split(|Each: char| Each == '/' || Each == std::path::MAIN_SEPARATOR)
+		.any(|Each| Each == "..")
+	{
 		return None;
 	}
 
@@ -149,6 +154,23 @@ pub fn Resolve(Mounts:&[Entry], Request_Path:&str) -> Option<PathBuf> {
 	}
 
 	let (Entry, Rest) = Best?;
+
+	// A rooted path or a Windows drive prefix would make `Path::join`
+	// discard the mount root; refuse it so a request cannot escape the
+	// mounted tree.
+	let Rooted = std::path::Path::new(Rest).components().next().is_some_and(
+		|Each| {
+			matches!(
+				Each,
+				std::path::Component::Prefix(_)
+					| std::path::Component::RootDir
+			)
+		},
+	);
+
+	if Rooted {
+		return None;
+	}
 
 	let Resolved = match Rest.is_empty() {
 		true => Entry.Path.clone(),

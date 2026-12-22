@@ -38,7 +38,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::Disable;
+use LibraryRest::Disable;
 
 /// The witness selections, as the migration compares against.
 fn Witness() -> Vec<Disable::Selection> { Disable::Witness() }

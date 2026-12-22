@@ -1,4 +1,4 @@
-//! # Rest::Assembly: the Rest Element's Composite assembly
+//! # LibraryRest::Assembly: the Rest Element's Composite assembly
 //!
 //! ## Contract
 //!

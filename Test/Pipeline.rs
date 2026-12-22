@@ -39,7 +39,7 @@
 
 use std::path::{Path, PathBuf};
 
-use Rest::{Apply, Substitute};
+use LibraryRest::{Apply, Substitute};
 
 /// The one contract this fixture tree selects.
 fn Selected() -> Vec<Substitute::Type::Substitution> {
@@ -144,20 +144,20 @@ fn EveryFamilyIsReachedInOnePass() {
 
 	Tree(&Root);
 
-	let Policy = Rest::Apply::Policy {
+	let Policy = LibraryRest::Apply::Policy {
 		Bundled:false,
 
-		Configure:&Rest::Configure::Witness(),
+		Configure:&LibraryRest::Configure::Witness(),
 
 		Contracts:&Selected(),
 
 		Defines:&[],
 
-		Disable:&Rest::Disable::Witness(),
+		Disable:&LibraryRest::Disable::Witness(),
 
 		Drag:None,
 
-		Sequential:&Rest::Sequential::Witness(),
+		Sequential:&LibraryRest::Sequential::Witness(),
 
 		Services:&[],
 
@@ -179,7 +179,7 @@ fn EveryFamilyIsReachedInOnePass() {
 			"vs/workbench/contrib/update/browser/update.contribution.js"
 		))
 		.expect("the disabled module is readable"),
-		Rest::Disable::Body
+		LibraryRest::Disable::Body
 	);
 
 	assert_eq!(
@@ -210,7 +210,7 @@ fn EveryFamilyIsReachedInOnePass() {
 	assert!(
 		std::fs::read_to_string(Root.join("vs/base/common/network.js"))
 			.expect("the network module is readable")
-			.contains(Rest::Replace::NodeModulesMarker)
+			.contains(LibraryRest::Replace::NodeModulesMarker)
 	);
 
 	assert!(
@@ -241,20 +241,20 @@ fn SecondRunWritesNothing() {
 
 	Tree(&Root);
 
-	let Policy = Rest::Apply::Policy {
+	let Policy = LibraryRest::Apply::Policy {
 		Bundled:false,
 
-		Configure:&Rest::Configure::Witness(),
+		Configure:&LibraryRest::Configure::Witness(),
 
 		Contracts:&Selected(),
 
 		Defines:&[],
 
-		Disable:&Rest::Disable::Witness(),
+		Disable:&LibraryRest::Disable::Witness(),
 
 		Drag:None,
 
-		Sequential:&Rest::Sequential::Witness(),
+		Sequential:&LibraryRest::Sequential::Witness(),
 
 		Services:&[],
 

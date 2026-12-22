@@ -34,7 +34,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::StaticBlock;
+use LibraryRest::StaticBlock;
 
 /// The class name inside its static block becomes `this` under the marker.
 #[test]

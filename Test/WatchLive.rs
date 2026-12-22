@@ -54,7 +54,7 @@
 use std::time::Duration;
 
 use clap::Parser;
-use Rest::{
+use LibraryRest::{
 	CLI::{
 		Root as CliRoot,
 		Run::Watch::{Inject, Mount, Pipeline, Reload, Root as WatchRoot},
@@ -425,7 +425,7 @@ fn watch_parses_live_and_single_root_forms() {
 	.expect("`Watch --Live` parses");
 
 	match Live.Verb {
-		Some(Rest::CLI::Verb::Enum::Watch {
+		Some(LibraryRest::CLI::Verb::Enum::Watch {
 			Input,
 			Output,
 			Live,
@@ -454,7 +454,7 @@ fn watch_parses_live_and_single_root_forms() {
 	.expect("single-root `Watch` parses");
 
 	match Single.Verb {
-		Some(Rest::CLI::Verb::Enum::Watch { Input, Output, Live, .. }) => {
+		Some(LibraryRest::CLI::Verb::Enum::Watch { Input, Output, Live, .. }) => {
 			assert_eq!(Input.as_deref(), Some("in"));
 
 			assert_eq!(Output.as_deref(), Some("out"));
@@ -498,6 +498,12 @@ fn mount_resolves_urls_from_host_entry() {
 		"Element/Rest/Target/Microsoft/VSCode/node_modules/pkg/index.js",
 		"export {};\n",
 	);
+
+	Write("Element/Rest/Target/Microsoft/VSCode/x.js", "outside\n");
+
+	let Outside = Land.join("outside.js");
+
+	std::fs::write(&Outside, "outside\n").expect("write");
 
 	let Mounts = Mount::Table(Land);
 
@@ -557,6 +563,21 @@ fn mount_resolves_urls_from_host_entry() {
 	assert!(
 		Mount::Resolve(&Mounts, "/Static/Application/vs/../../x.js").is_none(),
 		"traversal is refused"
+	);
+
+	assert!(
+		Mount::Resolve(&Mounts, "/Static/Application/vs/..\\..\\x.js").is_none(),
+		"backslash traversal is refused"
+	);
+
+	let Escaping = format!(
+		"/Static/Application/vs//{}",
+		Outside.to_string_lossy().replace('\\', "/")
+	);
+
+	assert!(
+		Mount::Resolve(&Mounts, &Escaping).is_none(),
+		"a rooted path after the mount is refused"
 	);
 }
 

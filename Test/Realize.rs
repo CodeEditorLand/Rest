@@ -42,7 +42,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::{Realize, Substitute};
+use LibraryRest::{Realize, Substitute};
 
 /// The contracts this test product selected.
 fn Contracts() -> Vec<Substitute::Type::Substitution> {
@@ -57,19 +57,19 @@ fn Fn(Module:&str, Text:&str) -> Realize::Outcome {
 		&Realize::Context {
 			Bundled:false,
 
-			Configure:&Rest::Configure::Witness(),
+			Configure:&LibraryRest::Configure::Witness(),
 
 			Contracts:&Contracts(),
 
 			Defines:&[],
 
-			Disable:&Rest::Disable::Witness(),
+			Disable:&LibraryRest::Disable::Witness(),
 
 			Drag:None,
 
 			MapExists:false,
 
-			Sequential:&Rest::Sequential::Witness(),
+			Sequential:&LibraryRest::Sequential::Witness(),
 
 			Services:&[],
 
@@ -88,7 +88,7 @@ fn DisabledModuleBecomesInert() {
 			"vs/workbench/contrib/update/browser/update.contribution.js",
 			"export function register() {}\n",
 		),
-		Realize::Outcome::Realized(Rest::Disable::Body.to_string())
+		Realize::Outcome::Realized(LibraryRest::Disable::Body.to_string())
 	);
 }
 
@@ -146,7 +146,7 @@ fn PackagePathsAreRewritten() {
 		),
 		Realize::Outcome::Realized(format!(
 			"{}\nconst nodeModulesPath = 'vs/../node_modules';\n",
-			Rest::Replace::NodeModulesMarker
+			LibraryRest::Replace::NodeModulesMarker
 		))
 	);
 }
@@ -188,7 +188,7 @@ fn DesktopMainBarrelBecomesALoader() {
 		Realize::Outcome::Realized(Each) => {
 			assert!(Each.contains("await import(_Imports[_i])"));
 
-			assert!(Each.contains(Rest::Sequential::Marker));
+			assert!(Each.contains(LibraryRest::Sequential::Marker));
 		},
 
 		Other => {
@@ -207,7 +207,7 @@ fn StaticBlockSelfReferenceBecomesThis() {
 		Realize::Outcome::Realized(Each) => {
 			assert!(Each.contains("this.start();"));
 
-			assert!(Each.contains(Rest::StaticBlock::Marker));
+			assert!(Each.contains(LibraryRest::StaticBlock::Marker));
 		},
 
 		Other => {
@@ -259,19 +259,19 @@ fn BundledProductKeepsItsStaticCSSImports() {
 		&Realize::Context {
 			Bundled:true,
 
-			Configure:&Rest::Configure::Witness(),
+			Configure:&LibraryRest::Configure::Witness(),
 
 			Contracts:&Contracts(),
 
 			Defines:&[],
 
-			Disable:&Rest::Disable::Witness(),
+			Disable:&LibraryRest::Disable::Witness(),
 
 			Drag:None,
 
 			MapExists:false,
 
-			Sequential:&Rest::Sequential::Witness(),
+			Sequential:&LibraryRest::Sequential::Witness(),
 
 			Services:&[],
 
@@ -320,19 +320,19 @@ fn BundledBarrelIsUnchanged() {
 		&Realize::Context {
 			Bundled:true,
 
-			Configure:&Rest::Configure::Witness(),
+			Configure:&LibraryRest::Configure::Witness(),
 
 			Contracts:&Contracts(),
 
 			Defines:&[],
 
-			Disable:&Rest::Disable::Witness(),
+			Disable:&LibraryRest::Disable::Witness(),
 
 			Drag:None,
 
 			MapExists:false,
 
-			Sequential:&Rest::Sequential::Witness(),
+			Sequential:&LibraryRest::Sequential::Witness(),
 
 			Services:&[],
 
@@ -348,7 +348,7 @@ fn BundledBarrelIsUnchanged() {
 /// A selected service decides, not the contract's module path.
 #[test]
 fn OnlyTheSelectedServiceIsSubstituted() {
-	let Contracts = Rest::Substitute::Contract::Registry();
+	let Contracts = LibraryRest::Substitute::Contract::Registry();
 
 	let Module = "vs/platform/ipc/electron-browser/mainProcessService.js";
 
@@ -359,19 +359,19 @@ fn OnlyTheSelectedServiceIsSubstituted() {
 			&Realize::Context {
 				Bundled:false,
 
-				Configure:&Rest::Configure::Witness(),
+				Configure:&LibraryRest::Configure::Witness(),
 
 				Contracts:&Contracts,
 
 				Defines:&[],
 
-				Disable:&Rest::Disable::Witness(),
+				Disable:&LibraryRest::Disable::Witness(),
 
 				Drag:None,
 
 				MapExists:false,
 
-				Sequential:&Rest::Sequential::Witness(),
+				Sequential:&LibraryRest::Sequential::Witness(),
 
 				Services:&["telemetryService"],
 
@@ -390,19 +390,19 @@ fn OnlyTheSelectedServiceIsSubstituted() {
 		&Realize::Context {
 			Bundled:false,
 
-			Configure:&Rest::Configure::Witness(),
+			Configure:&LibraryRest::Configure::Witness(),
 
 			Contracts:&Contracts,
 
 			Defines:&[],
 
-			Disable:&Rest::Disable::Witness(),
+			Disable:&LibraryRest::Disable::Witness(),
 
 			Drag:None,
 
 			MapExists:false,
 
-			Sequential:&Rest::Sequential::Witness(),
+			Sequential:&LibraryRest::Sequential::Witness(),
 
 			Services:&["mainProcessService"],
 

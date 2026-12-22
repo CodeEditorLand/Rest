@@ -41,7 +41,7 @@
 
 use std::path::{Path, PathBuf};
 
-use Rest::Artifact;
+use LibraryRest::Artifact;
 
 /// A directory this test owns, empty on entry.
 fn Root(Name:&str) -> PathBuf {

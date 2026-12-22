@@ -42,7 +42,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::Define;
+use LibraryRest::Define;
 
 /// A rule folding `isMacintosh` from `./platform.js` to `true`.
 fn Rule() -> Define::Rule {

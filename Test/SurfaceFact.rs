@@ -81,7 +81,7 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 	let Enums:bbtree::unsync::BBTreeMap<String, String> =
 		bbtree::unsync::BBTreeMap::new();
 
-	let IPC = Rest::Fact::IPCRendererUse::From(
+	let IPC = LibraryRest::Fact::IPCRendererUse::From(
 		Text,
 		&Parsed.program,
 		"fixture.ts",
@@ -96,7 +96,7 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 		IPC.iter().map(|Each| &Each.ID).collect::<Vec<_>>()
 	);
 
-	let Call = Rest::Fact::ChannelCall::From(
+	let Call = LibraryRest::Fact::ChannelCall::From(
 		Text,
 		&Parsed.program,
 		"fixture.ts",
@@ -110,7 +110,7 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 		Call.iter().map(|Each| &Each.ID).collect::<Vec<_>>()
 	);
 
-	let API = Rest::Fact::VSCodeAPI::From(Text, &Parsed.program, "fixture.ts");
+	let API = LibraryRest::Fact::VSCodeAPI::From(Text, &Parsed.program, "fixture.ts");
 
 	assert!(
 		API.iter().any(|Each| {
@@ -120,10 +120,10 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 		API.iter().map(|Each| &Each.ID).collect::<Vec<_>>()
 	);
 
-	let Hits = Rest::Fact::Match::From_With(
+	let Hits = LibraryRest::Fact::Match::From_With(
 		Text,
 		&Parsed.program,
-		&Rest::Fact::Kinds::Defaults(),
+		&LibraryRest::Fact::Kinds::Defaults(),
 		&Enums,
 	);
 
@@ -159,7 +159,7 @@ fn Contribution_Collector_Reads_Manifest_Contributions() {
 	)
 	.expect("manifest parses");
 
-	let Rows = Rest::Fact::Contribution::From(
+	let Rows = LibraryRest::Fact::Contribution::From(
 		&Manifest,
 		"publisher.demo",
 		"extensions/demo/package.json",

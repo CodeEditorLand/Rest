@@ -37,7 +37,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::Policy;
+use LibraryRest::Policy;
 
 /// Every operation `Policy::Sensitive` names is refused by `Review`.
 #[test]

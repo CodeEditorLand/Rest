@@ -36,7 +36,8 @@ pub mod Candidate {
 	//!   builds a placement whose destination mirrors its source under the
 	//!   target tree, with `Force` fixed at true.
 	//! - `Fn(&Layout::Struct) -> Vec<Candidate>`: the declared placements, in
-	//!   order.
+	//!   order, with `serve.js` filtered out when the product does not serve
+	//!   (the destination is compared with `/` separators).
 	//! - `MUST` derive every destination from the one `Layout` and read the
 	//!   `BuiltIn` exclusion family rather than a local copy.
 	//! - Refuses a differently-named destination: `Mirror` takes one relative
@@ -98,11 +99,11 @@ pub mod Candidate {
 
 	/// The declared placements, in order.
 	pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
-		// The font's location depends on how the workspace is hoisted: pnpm
-		// with `hoist=true` (this repo's `.npmrc`) puts a package at the
-		// workspace root, while an unhoisted install puts it in Rest's own
-		// `node_modules`. Both are legitimate layouts, so the first that exists
-		// wins instead of a path that only holds for one of them.
+		// Rest declares `@vscode/codicons` and `@xterm/xterm` directly, so a
+		// standard pnpm/npm install places them in Rest's own `node_modules`
+		// (the first candidate, resolved from the Element/Rest working
+		// directory). The workspace-root candidate remains for hoisted
+		// installs; both are legitimate layouts, so the first that exists wins.
 		let Fonts = [
 			"node_modules/@vscode/codicons/dist/codicon.ttf",
 			"../../node_modules/@vscode/codicons/dist/codicon.ttf",
@@ -116,10 +117,10 @@ pub mod Candidate {
 		// under `node_modules.asar/` relative to the served root. Rest declares
 		// the xterm addons (`@xterm/addon-serialize`,
 		// `@xterm/addon-unicode11`), whose peer is `@xterm/xterm`, so pnpm
-		// hoists the package to the workspace root. Placing it in the tree
-		// makes the served root self-contained - what upstream's
-		// `installvscodemodules` did for the same reason. Same hoisting caveat
-		// as the font: either layout wins.
+		// places it in Rest's own `node_modules` when declared directly. Placing
+		// it in the tree makes the served root self-contained - what upstream's
+		// `installvscodemodules` did for the same reason. Same layout rule as
+		// the font: Rest-local first, then workspace root.
 		let Xterms =
 			["node_modules/@xterm/xterm", "../../node_modules/@xterm/xterm"];
 

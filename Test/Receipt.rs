@@ -38,7 +38,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::Receipt;
+use LibraryRest::Receipt;
 
 /// A receipt is satisfied by the output it was built from, with or without a
 /// payload check.

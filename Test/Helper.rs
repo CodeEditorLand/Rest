@@ -45,7 +45,7 @@
 
 use std::path::{Path, PathBuf};
 
-use Rest::{Compiler, Configuration, Inline};
+use LibraryRest::{Compiler, Configuration, Inline};
 
 /// The fixture, as a real file beside this test.
 fn Fixture() -> PathBuf {

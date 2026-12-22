@@ -38,7 +38,7 @@
 
 use std::path::PathBuf;
 
-use Rest::Fact::LifecyclePhase;
+use LibraryRest::Fact::LifecyclePhase;
 
 /// Reflect VS Code's `LifecyclePhase` and assert its members and values.
 #[test]

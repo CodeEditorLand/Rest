@@ -40,7 +40,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::Substitute;
+use LibraryRest::Substitute;
 
 /// The contracts the registry declares.
 fn Contracts() -> Vec<Substitute::Type::Substitution> {

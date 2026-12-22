@@ -39,7 +39,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::Sequential;
+use LibraryRest::Sequential;
 
 /// A barrel of two side-effect imports.
 const Barrel:&str = concat!("import './a.js';\n", "import './b.js';\n",);

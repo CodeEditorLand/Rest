@@ -36,7 +36,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::Coordinate;
+use LibraryRest::Coordinate;
 
 /// ASCII offsets convert to the same number in both directions.
 #[test]

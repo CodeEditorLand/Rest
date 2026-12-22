@@ -38,7 +38,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::Hoist;
+use LibraryRest::Hoist;
 
 /// A top-level declaration moves before the call with the marker prepended.
 #[test]

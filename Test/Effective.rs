@@ -38,7 +38,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::Configuration::Effective;
+use LibraryRest::Configuration::Effective;
 
 /// The pinned Editor tree, relative to this crate.
 fn Editor() -> std::path::PathBuf {
@@ -112,7 +112,7 @@ fn AbsentTreeIsNotAnEmptyConfiguration() {
 fn CompilerOptionsInheritThePinnedProfile() {
 	let Declared = Effective::Fn(&Editor()).expect("the pinned tsconfig reads");
 
-	let Compiler = Rest::Configuration::Compiler::Struct::From(&Declared);
+	let Compiler = LibraryRest::Configuration::Compiler::Struct::From(&Declared);
 
 	assert_eq!(
 		Compiler.Target, "es2024",
@@ -129,7 +129,7 @@ fn CompilerOptionsInheritThePinnedProfile() {
 
 	assert_eq!(
 		Compiler.ModuleFormat,
-		Rest::Configuration::ModuleFormat::Enum::EsModule
+		LibraryRest::Configuration::ModuleFormat::Enum::EsModule
 	);
 
 	assert!(Compiler.Comments, "upstream declares removeComments: false");
@@ -139,7 +139,7 @@ fn CompilerOptionsInheritThePinnedProfile() {
 #[test]
 fn StandaloneDefaultIsUnchanged() {
 	assert_eq!(
-		Rest::Configuration::Compiler::Struct::default().Target,
+		LibraryRest::Configuration::Compiler::Struct::default().Target,
 		"esnext"
 	);
 }

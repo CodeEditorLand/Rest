@@ -55,7 +55,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::Substitute;
+use LibraryRest::Substitute;
 
 /// The Electron IPC contract as declared.
 fn Electron() -> Substitute::Type::Substitution {
@@ -442,9 +442,9 @@ fn ContractsAreCheckedAgainstThePinnedSource() {
 	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Dependency/Microsoft/Dependency/Editor");
 
-	let Verdict = Rest::Substitute::Contract::Witness(&Root);
+	let Verdict = LibraryRest::Substitute::Contract::Witness(&Root);
 
-	assert_eq!(Verdict.len(), Rest::Substitute::Contract::Registry().len());
+	assert_eq!(Verdict.len(), LibraryRest::Substitute::Contract::Registry().len());
 
 	let Update:Vec<&(String, bool)> = Verdict
 		.iter()
@@ -506,7 +506,7 @@ fn ExportSurfaceStillMaterialises() {
 /// returns none.
 #[test]
 fn ContractsAreSelectableByServiceToken() {
-	let Search = Rest::Substitute::Contract::ForService("searchService");
+	let Search = LibraryRest::Substitute::Contract::ForService("searchService");
 
 	assert_eq!(Search.len(), 2, "desktop and browser both realise the token");
 
@@ -520,7 +520,7 @@ fn ContractsAreSelectableByServiceToken() {
 			.any(|Each| Each.Surface == Substitute::Type::Surface::Export)
 	);
 
-	assert!(Rest::Substitute::Contract::ForService("nothing").is_empty());
+	assert!(LibraryRest::Substitute::Contract::ForService("nothing").is_empty());
 }
 
 /// Every registry contract has a non-empty `Service` token.

@@ -1,4 +1,4 @@
-//! # Rest::Build: bake the crate version and compile runtime sources
+//! # LibraryRest::Build: bake the crate version and compile runtime sources
 //!
 //! ## Contract
 //!

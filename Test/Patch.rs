@@ -36,7 +36,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::Patch;
+use LibraryRest::Patch;
 
 /// A replacement edit.
 fn Replace(

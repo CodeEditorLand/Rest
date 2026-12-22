@@ -39,7 +39,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::{Build, Bundle, Compiler, Configuration, NLS, Worker};
+use LibraryRest::{Build, Bundle, Compiler, Configuration, NLS, Worker};
 
 /// `Compiler::Struct::Compile` writes a `.js` file containing the module's
 /// export.

@@ -39,7 +39,7 @@
 
 use std::path::PathBuf;
 
-use Rest::Fact::RouteShell;
+use LibraryRest::Fact::RouteShell;
 
 /// Reflect Sky's `ShellTable` and assert its representative rows.
 #[test]

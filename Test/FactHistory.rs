@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Rest::Fact::Scan::History::Revisions::Fn(Editor,
+//! - `LibraryRest::Fact::Scan::History::Revisions::Fn(Editor,
 //!   "src/vs/code/electron-main/ app.ts")` returns at least two `(Rev, Date)`
 //!   rows, newest first.
 //! - `Replay` of the newest revision returns a receipt with a 64-hex blob
@@ -56,7 +56,7 @@ fn history_replays_app_ts() {
 
 	let Path = "src/vs/code/electron-main/app.ts";
 
-	let Revisions = Rest::Fact::Scan::History::Revisions::Fn(&Root, Path)
+	let Revisions = LibraryRest::Fact::Scan::History::Revisions::Fn(&Root, Path)
 		.expect("the history reads");
 
 	assert!(
@@ -67,7 +67,7 @@ fn history_replays_app_ts() {
 
 	let Newest = &Revisions[0];
 
-	let A = Rest::Fact::Scan::History::Replay::Fn(
+	let A = LibraryRest::Fact::Scan::History::Replay::Fn(
 		&Root,
 		Path,
 		&Newest.Rev,
@@ -77,7 +77,7 @@ fn history_replays_app_ts() {
 
 	assert_eq!(
 		A,
-		Rest::Fact::Scan::History::Replay::Fn(
+		LibraryRest::Fact::Scan::History::Replay::Fn(
 			&Root,
 			Path,
 			&Newest.Rev,
@@ -95,7 +95,7 @@ fn history_replays_app_ts() {
 
 	let Oldest = Revisions.last().expect("at least one revision");
 
-	let C = Rest::Fact::Scan::History::Replay::Fn(
+	let C = LibraryRest::Fact::Scan::History::Replay::Fn(
 		&Root,
 		Path,
 		&Oldest.Rev,
@@ -104,13 +104,13 @@ fn history_replays_app_ts() {
 	.expect("the oldest revision replays");
 
 	assert!(
-		!Rest::Fact::Scan::History::Timeline::Fn(&[A.clone(), C.clone()])
+		!LibraryRest::Fact::Scan::History::Timeline::Fn(&[A.clone(), C.clone()])
 			.is_empty(),
 		"the timeline has rows for the replayed ids"
 	);
 
 	let Changes =
-		Rest::Fact::Scan::History::Changes::Fn(&[A.clone(), C.clone()]);
+		LibraryRest::Fact::Scan::History::Changes::Fn(&[A.clone(), C.clone()]);
 
 	assert_eq!(Changes.len(), 2, "one change row per revision");
 

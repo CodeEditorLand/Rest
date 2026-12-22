@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Suite over `Rest::Server::Staging::Swap(<Final>, <Staging>, <Previous>)`,
-//!   `Staging::Recover(<Final>, <Previous>)` and `Rest::Server::Map::Fn`: a
+//! - Suite over `LibraryRest::Server::Staging::Swap(<Final>, <Staging>, <Previous>)`,
+//!   `Staging::Recover(<Final>, <Previous>)` and `LibraryRest::Server::Map::Fn`: a
 //!   successful swap replaces the tree and removes the previous one, a first
 //!   swap into an absent tree succeeds, an interrupted swap keeps the previous
 //!   tree and recovers, and a rewritten module loses its map and comment.
@@ -98,7 +98,7 @@ fn a_successful_swap_replaces_the_tree_and_removes_the_previous_one() {
 
 	Write(&Path::new(&Staging).join("new.txt"), "new");
 
-	Rest::Server::Staging::Swap(&Final, &Staging, &Previous).expect("swaps");
+	LibraryRest::Server::Staging::Swap(&Final, &Staging, &Previous).expect("swaps");
 
 	assert!(Path::new(&Final).join("new.txt").exists());
 
@@ -122,7 +122,7 @@ fn a_first_swap_into_an_absent_tree_succeeds() {
 
 	Write(&Path::new(&Staging).join("new.txt"), "new");
 
-	Rest::Server::Staging::Swap(&Final, &Staging, &Previous).expect("swaps");
+	LibraryRest::Server::Staging::Swap(&Final, &Staging, &Previous).expect("swaps");
 
 	assert!(Path::new(&Final).join("new.txt").exists());
 
@@ -143,7 +143,7 @@ fn an_interrupted_swap_keeps_the_previous_tree_and_recovers() {
 	// under `Previous` and `Final` does not exist.
 	Write(&Path::new(&Previous).join("prev.txt"), "prev");
 
-	Rest::Server::Staging::Recover(&Final, &Previous).expect("recovers");
+	LibraryRest::Server::Staging::Recover(&Final, &Previous).expect("recovers");
 
 	assert!(Path::new(&Final).join("prev.txt").exists());
 
@@ -153,7 +153,7 @@ fn an_interrupted_swap_keeps_the_previous_tree_and_recovers() {
 	// one.
 	Write(&Path::new(&Final).join("live.txt"), "live");
 
-	Rest::Server::Staging::Recover(&Final, &Previous).expect("no-op");
+	LibraryRest::Server::Staging::Recover(&Final, &Previous).expect("no-op");
 
 	assert!(Path::new(&Final).join("live.txt").exists());
 }
@@ -174,7 +174,7 @@ fn a_rewritten_module_loses_its_map_and_comment() {
 	Write(&Path::new(&format!("{}.map", Module)), "{\"version\":3}");
 
 	assert_eq!(
-		Rest::Server::Map::Fn(&[PathBuf::from(&Module)]).expect("maps dropped"),
+		LibraryRest::Server::Map::Fn(&[PathBuf::from(&Module)]).expect("maps dropped"),
 		1
 	);
 

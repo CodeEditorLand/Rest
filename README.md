@@ -82,6 +82,13 @@ process, with no `Node.js` process in the hot path. The same crate compiles the
 `VS Code` server tree into `Target/Microsoft/VSCode` and places the provider
 modules, rewrites, stylesheets and generated artefacts the tree runs with.
 
+Rest is what brings the `VS Code` workbench to Land. The compiled tree carries
+the editor UI, the workbench services and the extension host. That is what lets
+Land run `VS Code` extensions, language features, themes and keybindings.
+
+The same crate builds the `VS Code` server tree for browser and remote workbench
+variants. It also derives the facts and models the other Elements read as data.
+
 The crate is a bounded set of modules rather than one pipeline function:
 
 - **`Compiler`** - one file from source text to `JavaScript`: parse, transform
@@ -122,115 +129,155 @@ The crate is a bounded set of modules rather than one pipeline function:
 
 ## Key Features ⛱️
 
-**OXC Compiler** - `Compiler::Struct::Compile` takes a file's text to its output
-path through parse, transform and generate in one block, so the allocator and
-the AST it owns are dropped together before the next file is read. A parse,
-transform or codegen failure becomes an `anyhow` error naming the stage.
+- **OXC Compiler.**
 
-**Typed Configuration** - `Configuration` declares one option shape per question
-(`Compiler`, `Compile`, `Parse`, `Transform`, `Generate`, `Bundle`, `NLS`,
-`Worker`, `Profile`, `ModuleFormat`, `Effective`). The pipeline derives a
-stage's options from the compiler's options in one place (`Parse::Fn`,
-`Transform::Fn`, `Generate::Fn`), so an option cannot be defaulted in one pass
-and patched in another.
+    `Compiler::Struct::Compile` takes a file's text to its output path through
+    parse, transform and generate in one block. The allocator and the AST it
+    owns are dropped together before the next file is read. A parse, transform
+    or codegen failure becomes an `anyhow` error naming the stage.
 
-**Compile and Watch** - `Rest Compile` builds a selected root with `--Input`,
-`--Output`, `--Target`, `--Module`, `--SourceMaps`, `--UseDefineForClassFields`,
-`--Parallel` and `--Exclude`. `Rest Watch` recompiles one changed file on every
-write using the same options value, with no exclusion flag because a watched
-rebuild rebuilds the file that changed.
+- **Typed Configuration.**
 
-**Server Build** - `Rest Server` compiles the `VS Code` server tree, swaps it
-into place from a staging sibling (an interrupted swap restores the previous
-tree), and runs the phases that carry extensions, scan dependencies, bundle
-stylesheets, write generated artefacts and map the tree. The layout is one value
-(`Layout::Struct`): `src` in, `Target/Microsoft/VSCode` out, `out/` and
-`extensions/` beside it.
+    `Configuration` declares one option shape per question (`Compiler`,
+    `Compile`, `Parse`, `Transform`, `Generate`, `Bundle`, `NLS`, `Worker`,
+    `Profile`, `ModuleFormat`, `Effective`). The pipeline derives a stage's
+    options from the compiler's options in one place (`Parse::Fn`,
+    `Transform::Fn`, `Generate::Fn`), so an option cannot be defaulted in one
+    pass and patched in another.
 
-**Product Flavours** - `Flavor::Enum` is the closed set of products Rest can
-build: `Server` (the node server, which serves the tree itself), `Static` (the
-static tree), `ExtensionHost`, `ExtensionHostWorker`, `Desktop` (legacy, kept
-for measurement) and `IPC` (declared, not yet implemented). An unknown spelling
-is reported and the run ends - never defaulted.
+- **Compile and Watch.**
 
-**Stylesheet Provider** - `Style` is the half of the compilation surface `OXC`
-cannot cover: `lightningcss` parses, transforms and prints CSS, so stylesheet
-compilation lives beside the `JavaScript` provider rather than inside it
-(`Style::Compile`, `Style::Bundle`).
+    `Rest Compile` builds a selected root with `--Input`, `--Output`,
+    `--Target`, `--Module`, `--SourceMaps`, `--UseDefineForClassFields`,
+    `--Parallel` and `--Exclude`. `Rest Watch` recompiles one changed file on
+    every write using the same options value. There is no exclusion flag,
+    because a watched rebuild rebuilds the file that changed.
 
-**Localization Passes** - `NLS` extracts localizable entries from source,
-replaces `localize(...)` calls with their values, bundles one language, and
-writes the metadata `VS Code`'s loader reads (`Entry`, `Extract`, `Replace`,
-`Bundle`, `Generate`, `Metadata`). Extraction is lexical, so a key in a comment
-is not a key.
+- **Server Build.**
 
-**Worker Wrapping** - `Worker` wraps one worker file for its context: `Detect`
-finds a worker, `Kind` names its kind, `Bootstrap` prepends the bootstrap that
-kind needs, and `Info` carries the facts a detected worker exposes.
+    `Rest Server` compiles the `VS Code` server tree and swaps it into place
+    from a staging sibling. An interrupted swap restores the previous tree. It
+    runs the phases that carry extensions, scan dependencies, bundle
+    stylesheets, write generated artefacts and map the tree. The layout is one
+    value (`Layout::Struct`): `src` in, `Target/Microsoft/VSCode` out, `out/`
+    and `extensions/` beside it.
 
-**Bundling** - `Bundle::Mode::Enum` names the four builds: `SingleFile` (the
-default), `Bundle` (concatenate entries), `Watch` (rebuild on change) and
-`Esbuild` (an explicitly selected fallback, never a rescue). The builder runs
-the mode; the configuration shape is shared with single-file compilation.
+- **Product Flavours.**
 
-**Upstream Rewrites** - `Rewrite` keeps compiled upstream modules resolving
-under `Land`: `Loader` (the workbench loader's base URL), `Worker` (worker-entry
-URLs), `Icon` (stylesheet and file-icon URL chains) and `OutputFolder` (the lazy
-output-folder rejection). `Loader` and `Worker` find their constructions by AST
-shape; `Icon` and `OutputFolder` anchor on exact emitted text. Each records
-`Absent` rather than a silent miss.
+    `Flavor::Enum` is the closed set of products Rest can build: `Server` (the
+    node server, which serves the tree itself), `Static` (the static tree),
+    `ExtensionHost`, `ExtensionHostWorker`, `Desktop` (legacy, kept for
+    measurement) and `IPC` (declared, not yet implemented). An unknown spelling
+    is reported and the run ends - never defaulted.
 
-**Typed Substitutions** - `Substitute` holds the replacement contracts as data:
-an original module, a provider module, the exports that must survive, and a
-companion copy that places the provider. `Materialize` turns a contract into a
-re-export module; `Select` finds the contract that owns a module; `Apply` walks
-a root and writes a module only when its bytes differ.
+- **Stylesheet Provider.**
 
-**Artifact Placement** - `Artifact` puts a provider module where the contract
-expects it: `Place` realises a declared candidate set, `Copy` copies one file or
-tree (skipping entries already matching by size and time), `Inline` writes a
-`data:text/javascript,` body, `Realise` turns a chosen candidate into an
-outcome, and `Server` derives the server tree's placements from `Layout`.
+    `Style` is the half of the compilation surface `OXC` cannot cover.
+    `lightningcss` parses, transforms and prints CSS, so stylesheet compilation
+    lives beside the `JavaScript` provider rather than inside it
+    (`Style::Compile`, `Style::Bundle`).
 
-**Extension Manifest Derivation** - `Extension` produces one document describing
-every extension the product can see: id, directory and manifest with NLS
-placeholders resolved, read from the extension roots (`Catalog`, `Packages`).
+- **Localization Passes.**
 
-**Source Facts** - `Fact` derives what the pinned source declares by `OXC`:
-services, consumers, channels, commands, keybindings, state families, events,
-conditions, proxies and schemas, plus the mine tables. One scan writes every
-table; a review claim survives re-mining.
+    `NLS` extracts localizable entries from source, replaces `localize(...)`
+    calls with their values, bundles one language and writes the metadata
+    `VS Code`'s loader reads (`Entry`, `Extract`, `Replace`, `Bundle`,
+    `Generate`, `Metadata`). Extraction is lexical, so a key in a comment is not
+    a key.
 
-**Model Projections** - `Model::Emit` renders each `Plan` to text, writes
-`Model/*.md` beside Rest's source, records the requirements the plans generated
-and journals the run as a `Receipt` and `Receipts.md`. The store is working
-state; git holds text a reviewer can diff.
+- **Worker Wrapping.**
 
-**Policy and Receipts** - `Policy` classifies operations that weaken a trust
-boundary and requires a grant before one is realised (`Review`, `Permit`).
-`Receipt` binds a subject, the payload applied and the resulting bytes, and
-answers whether the text in hand **is** that realisation by digest rather than
-by a marker comment.
+    `Worker` wraps one worker file for its context. `Detect` finds a worker,
+    `Kind` names its kind, `Bootstrap` prepends the bootstrap that kind needs,
+    and `Info` carries the facts a detected worker exposes.
 
-**Reach and Explore** - `Reach` walks the compiled tree from a declared entry
-set and reports how much of it is reachable in files and bytes. `Explore`
-measures the source tree instead: contexts, typed holes, entry reach, source
-SCCs and the stepwise generative sequence.
+- **Bundling.**
 
-**Build-Time TypeScript** - `Configuration/Build.rs` compiles the crate's own
-typed sources (`Inline/Runtime/*.ts` and `Rewrite/Program/**/*.ts`) to
-`JavaScript` in `OUT_DIR` with `esbuild` and includes the result, so what the
-emitter uses is compiled code, not a hand-written string.
+    `Bundle::Mode::Enum` names the four builds: `SingleFile` (the default),
+    `Bundle` (concatenate entries), `Watch` (rebuild on change) and `Esbuild`
+    (an explicitly selected fallback, never a rescue). The builder runs the
+    mode; the configuration shape is shared with single-file compilation.
 
-**Self-Hosted NPM Package** - `@codeeditorland/rest` ships the compiled binary
-and a thin CLI wrapper. `Configuration/Source/prepublishOnly.sh` compiles the
-package's own `TypeScript` (`NPM/Index.ts`, `Bin/Rest.ts`) with Rest itself into
-`Target/NPM` and `Target/Bin`; `postinstall.js` detects platform and
-architecture and resolves the matching optional dependency.
+- **Upstream Rewrites.**
 
-**Test Harnesses** - `Test/` holds one integration suite per concern (compile,
-watch, server, facts, substitute, rewrite, style, NLS, worker, policy, plan,
-receipt, reach and more), run with `cargo test`.
+    `Rewrite` keeps compiled upstream modules resolving under `Land`: `Loader`
+    (the workbench loader's base URL), `Worker` (worker-entry URLs), `Icon`
+    (stylesheet and file-icon URL chains) and `OutputFolder` (the lazy
+    output-folder rejection). `Loader` and `Worker` find their constructions by
+    AST shape. `Icon` and `OutputFolder` anchor on exact emitted text. Each
+    records `Absent` rather than a silent miss.
+
+- **Typed Substitutions.**
+
+    `Substitute` holds the replacement contracts as data: an original module, a
+    provider module, the exports that must survive, and a companion copy that
+    places the provider. `Materialize` turns a contract into a re-export module.
+    `Select` finds the contract that owns a module. `Apply` walks a root and
+    writes a module only when its bytes differ.
+
+- **Artifact Placement.**
+
+    `Artifact` puts a provider module where the contract expects it. `Place`
+    realises a declared candidate set. `Copy` copies one file or tree, skipping
+    entries already matching by size and time. `Inline` writes a
+    `data:text/javascript,` body. `Realise` turns a chosen candidate into an
+    outcome. `Server` derives the server tree's placements from `Layout`.
+
+- **Extension Manifest Derivation.**
+
+    `Extension` produces one document describing every extension the product can
+    see: id, directory and manifest with NLS placeholders resolved, read from
+    the extension roots (`Catalog`, `Packages`).
+
+- **Source Facts.**
+
+    `Fact` derives what the pinned source declares by `OXC`: services,
+    consumers, channels, commands, keybindings, state families, events,
+    conditions, proxies and schemas, plus the mine tables. One scan writes every
+    table; a review claim survives re-mining.
+
+- **Model Projections.**
+
+    `Model::Emit` renders each `Plan` to text, writes `Model/*.md` beside Rest's
+    source, records the requirements the plans generated and journals the run as
+    a `Receipt` and `Receipts.md`. The store is working state; git holds text a
+    reviewer can diff.
+
+- **Policy and Receipts.**
+
+    `Policy` classifies operations that weaken a trust boundary and requires a
+    grant before one is realised (`Review`, `Permit`). `Receipt` binds a
+    subject, the payload applied and the resulting bytes. It answers whether the
+    text in hand **is** that realisation by digest rather than by a marker
+    comment.
+
+- **Reach and Explore.**
+
+    `Reach` walks the compiled tree from a declared entry set and reports how
+    much of it is reachable in files and bytes. `Explore` measures the source
+    tree instead: contexts, typed holes, entry reach, source SCCs and the
+    stepwise generative sequence.
+
+- **Build-Time TypeScript.**
+
+    `Configuration/Build.rs` compiles the crate's own typed sources
+    (`Inline/Runtime/*.ts` and `Rewrite/Program/**/*.ts`) to `JavaScript` in
+    `OUT_DIR` with `esbuild` and includes the result. What the emitter uses is
+    compiled code, not a hand-written string.
+
+- **Self-Hosted NPM Package.**
+
+    `@codeeditorland/rest` ships the compiled binary and a thin CLI wrapper.
+    `Configuration/Source/prepublishOnly.sh` compiles the package's own
+    `TypeScript` (`NPM/Index.ts`, `Bin/Rest.ts`) with Rest itself into
+    `Target/NPM` and `Target/Bin`. `postinstall.js` detects platform and
+    architecture and resolves the matching optional dependency.
+
+- **Test Harnesses.**
+
+    `Test/` holds one integration suite per concern (compile, watch, server,
+    facts, substitute, rewrite, style, NLS, worker, policy, plan, receipt, reach
+    and more), run with `cargo test`.
 
 ---
 

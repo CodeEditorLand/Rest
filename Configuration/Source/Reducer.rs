@@ -1,4 +1,4 @@
-//! # Rest::Reducer: Rest's own reducers behind `Store::Reducer::Run`
+//! # LibraryRest::Reducer: Rest's own reducers behind `Store::Reducer::Run`
 //!
 //! ## Contract
 //!

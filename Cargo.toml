@@ -40,7 +40,7 @@ workspace = true
 
 [lib]
 crate-type = ["staticlib", "cdylib", "rlib"]
-name = "Rest"
+name = "LibraryRest"
 path = "Configuration/Source/Library.rs"
 
 [[bin]]

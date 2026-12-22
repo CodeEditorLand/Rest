@@ -38,7 +38,7 @@
 )]
 
 use lightningcss::targets::{Features, Targets};
-use Rest::Style::Compile;
+use LibraryRest::Style::Compile;
 
 /// A target set that has to lower nesting.
 ///

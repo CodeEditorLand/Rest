@@ -1,4 +1,4 @@
-//! # Rest::Test::Boundary: product-plane boundary gate tests
+//! # LibraryRest::Test::Boundary: product-plane boundary gate tests
 //!
 //! ## Contract
 //!

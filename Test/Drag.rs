@@ -33,7 +33,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::Rewrite::Drag;
+use LibraryRest::Rewrite::Drag;
 
 /// A synthetic tree with one drag rule, one no-drag rule, a nested drag rule
 /// and an unrelated rule.

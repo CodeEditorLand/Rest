@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Compositional::Element_Assembly_Test!(Rest, "Rest")`: expands the test
-//!   that `Rest::Assembly::Graph` folds and validates, and that `Check` passes
+//!   that `LibraryRest::Assembly::Graph` folds and validates, and that `Check` passes
 //!   with every material carrying an address.
 //! - Refuses a graph that fails to fold or a material without an address
 //!   (mechanism: the macro-generated assertions).

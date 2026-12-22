@@ -38,7 +38,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::Replace;
+use LibraryRest::Replace;
 
 /// One rule.
 fn Rule(Find:&str, With:&str) -> Replace::Rule {

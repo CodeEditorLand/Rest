@@ -36,7 +36,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::Identity;
+use LibraryRest::Identity;
 
 /// Two snapshots minted from the same name sequence compare equal.
 #[test]

@@ -9,7 +9,7 @@
 //!   false.
 //! - Refuses an undeclared service id as `Known == false` (mechanism:
 //!   `assert!`).
-//! - `scan_file_walk_excludes_test_fixtures`: `Rest::Fact::Scan::File::Fn`
+//! - `scan_file_walk_excludes_test_fixtures`: `LibraryRest::Fact::Scan::File::Fn`
 //!   selects product `.ts`/`.tsx` and skips `test`/`tests`/`__tests__` segments
 //!   and `*.test.ts` names (mechanism: `Is_Test`).
 //! - `cosmetic_poison_leaves_commands_unchanged`: appending a comment line or
@@ -110,7 +110,7 @@ fn scan_file_walk_excludes_test_fixtures() {
 		std::fs::write(&At, "export {};\n").expect("write");
 	}
 
-	let Found = Rest::Fact::Scan::File::Fn(&Scratch);
+	let Found = LibraryRest::Fact::Scan::File::Fn(&Scratch);
 
 	let Names:Vec<&str> =
 		Found.iter().map(|(_, Relative)| Relative.as_str()).collect();
@@ -152,7 +152,7 @@ fn const_resolved_command_line_is_call_site_and_alias_read() {
 		oxc_parser::Parser::new(&Allocator, &Text, oxc_span::SourceType::ts())
 			.parse();
 
-	let Rows = Rest::Fact::Commands::From(&Text, &Parsed.program);
+	let Rows = LibraryRest::Fact::Commands::From(&Text, &Parsed.program);
 
 	let Found:Vec<u32> = Rows
 		.iter()
@@ -188,7 +188,7 @@ fn const_resolved_command_line_is_call_site_and_alias_read() {
 	.parse();
 
 	assert!(
-		Rest::Fact::Commands::From(&Alias_Text, &Alias_Parsed.program)
+		LibraryRest::Fact::Commands::From(&Alias_Text, &Alias_Parsed.program)
 			.iter()
 			.any(|Each| {
 				Each.ID == "editor.action.diffReview.next"
@@ -215,7 +215,7 @@ fn consts_scan_resolves_imported_channel_name() {
 	let Use_Text = std::fs::read_to_string(&Use).expect("the use module reads");
 
 	assert_eq!(
-		Rest::Fact::Consts::Scan(&[(&Decl, &Decl_Text), (&Use, &Use_Text)])
+		LibraryRest::Fact::Consts::Scan(&[(&Decl, &Decl_Text), (&Use, &Use_Text)])
 			.get("LOCAL_FILE_SYSTEM_CHANNEL_NAME")
 			.map(|Each| Each.as_str()),
 		Some("localFilesystem"),
@@ -244,7 +244,7 @@ fn cosmetic_poison_leaves_commands_unchanged() {
 		.parse();
 
 		let mut Rows:Vec<(String, Option<u32>)> =
-			Rest::Fact::Commands::From(Source, &Parsed.program)
+			LibraryRest::Fact::Commands::From(Source, &Parsed.program)
 				.into_iter()
 				.map(|Each| (Each.ID, Each.Line))
 				.collect();
@@ -296,12 +296,12 @@ fn helper_parameter_extension_points_resolve_from_call_sites() {
 		Parsed.diagnostics
 	);
 
-	let Table = Rest::Fact::Enums::Scan(&[(&At, &Text)]);
+	let Table = LibraryRest::Fact::Enums::Scan(&[(&At, &Text)]);
 
-	let Kinds = Rest::Fact::Kinds::Defaults();
+	let Kinds = LibraryRest::Fact::Kinds::Defaults();
 
 	let Keys:Vec<String> =
-		Rest::Fact::Match::From_With(&Text, &Parsed.program, &Kinds, &Table)
+		LibraryRest::Fact::Match::From_With(&Text, &Parsed.program, &Kinds, &Table)
 			.into_iter()
 			.filter(|Each| Each.ID == "ExtensionPoints")
 			.map(|Each| Each.Key)
@@ -316,7 +316,7 @@ fn helper_parameter_extension_points_resolve_from_call_sites() {
 		);
 	}
 
-	let Partial = Rest::Fact::Scan::Collect::Fn(
+	let Partial = LibraryRest::Fact::Scan::Collect::Fn(
 		&At,
 		Relative,
 		Some(&Text),
@@ -365,14 +365,14 @@ fn menu_array_items_extract_and_same_command_rows_keep_distinct_keys() {
 	let Array_Consts = {
 		let mut Table = bbtree::unsync::BBTreeMap::new();
 
-		for (Key, Value) in Rest::Fact::Enums::From(&Array_Parsed.program) {
+		for (Key, Value) in LibraryRest::Fact::Enums::From(&Array_Parsed.program) {
 			Table.insert(Key, Value);
 		}
 
 		Table
 	};
 
-	let Array_Rows = Rest::Fact::Menus::Fn(
+	let Array_Rows = LibraryRest::Fact::Menus::Fn(
 		&Array_Text,
 		&Array_Parsed.program,
 		&Array_Consts,
@@ -418,14 +418,14 @@ fn menu_array_items_extract_and_same_command_rows_keep_distinct_keys() {
 	let Collapse_Consts = {
 		let mut Table = bbtree::unsync::BBTreeMap::new();
 
-		for (Key, Value) in Rest::Fact::Enums::From(&Collapse_Parsed.program) {
+		for (Key, Value) in LibraryRest::Fact::Enums::From(&Collapse_Parsed.program) {
 			Table.insert(Key, Value);
 		}
 
 		Table
 	};
 
-	let mut Collapse_Rows = Rest::Fact::Menus::Fn(
+	let mut Collapse_Rows = LibraryRest::Fact::Menus::Fn(
 		&Collapse_Text,
 		&Collapse_Parsed.program,
 		&Collapse_Consts,
@@ -471,7 +471,7 @@ fn menu_rows_all_extract_distinct_keys_and_preserve_old_rows() {
 	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Dependency/Microsoft/Dependency/Editor/src");
 
-	let Mut_Paths = Rest::Fact::Scan::File::Fn(&Root);
+	let Mut_Paths = LibraryRest::Fact::Scan::File::Fn(&Root);
 
 	let Table = bbtree::unsync::BBTreeMap::new();
 
@@ -499,7 +499,7 @@ fn menu_rows_all_extract_distinct_keys_and_preserve_old_rows() {
 			continue;
 		}
 
-		for mut One in Rest::Fact::Menus::Fn(&Text, &Parsed.program, &Table) {
+		for mut One in LibraryRest::Fact::Menus::Fn(&Text, &Parsed.program, &Table) {
 			One.Module = Relative.clone();
 
 			Rows.push(One);
@@ -595,7 +595,7 @@ fn events_nested_type_literal_is_not_attributed_to_enclosing_service() {
 	assert!(Parsed.diagnostics.is_empty(), "the pinned module parses");
 
 	assert!(
-		!Rest::Fact::Events::From(&Text, &Parsed.program).iter().any(|Each| {
+		!LibraryRest::Fact::Events::From(&Text, &Parsed.program).iter().any(|Each| {
 			Each.Service == "AbstractNativeExtensionTipsService"
 				&& (Each.Name == "onDidOpenMainWindow"
 					|| Each.Name == "onDidFocusMainWindow")

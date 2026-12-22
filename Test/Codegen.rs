@@ -6,7 +6,7 @@
 //!   OXC and generates it directly, asserting the parse has no errors and the
 //!   generated code exceeds 1,000 bytes.
 //! - `GeneratesExtHostTypesWithTheTransform`: runs the same parse through
-//!   `Rest::Compiler::Transform::Fn` with the default compiler config while
+//!   `LibraryRest::Compiler::Transform::Fn` with the default compiler config while
 //!   keeping the program borrowed, then generates it with OXC.
 //! - Refuses a silent skip: a missing input file fails the test (mechanism:
 //!   `expect`).
@@ -86,7 +86,7 @@ fn GeneratesExtHostTypesWithoutTheTransform() {
 /// borrowed, isolating the transformer from the transmute.
 #[test]
 fn GeneratesExtHostTypesWithTheTransform() {
-	use Rest::Configuration;
+	use LibraryRest::Configuration;
 
 	let Path = Upstream().join("vs/workbench/api/common/extHostTypes.ts");
 
@@ -110,7 +110,7 @@ fn GeneratesExtHostTypesWithTheTransform() {
 
 	let Transform = Configuration::Transform::Struct::Fn(&Config);
 
-	Rest::Compiler::Transform::Fn(
+	LibraryRest::Compiler::Transform::Fn(
 		&Allocator,
 		&mut Parsed.program,
 		"extHostTypes.ts",

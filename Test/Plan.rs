@@ -42,7 +42,7 @@
 )]
 
 use bbtree::unsync::BBTreeSet;
-use Rest::Plan;
+use LibraryRest::Plan;
 
 /// A pass with one resource read and one written.
 fn Pass(

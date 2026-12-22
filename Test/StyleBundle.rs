@@ -44,7 +44,7 @@
 use std::path::PathBuf;
 
 use lightningcss::targets::Targets;
-use Rest::Style::Bundle;
+use LibraryRest::Style::Bundle;
 
 /// Write the fixtures and return the entry path and the fixture root.
 fn Fixtures() -> (PathBuf, PathBuf) {

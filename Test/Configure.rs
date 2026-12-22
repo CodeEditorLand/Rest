@@ -40,7 +40,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::Configure;
+use LibraryRest::Configure;
 
 /// A registration shaped like `editorOptions.js`.
 const Source:&str = concat!(

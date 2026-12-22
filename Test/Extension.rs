@@ -42,7 +42,7 @@
 
 use std::path::{Path, PathBuf};
 
-use Rest::{Artifact::Server::Candidate::Excluded, Extension::Catalog, Layout};
+use LibraryRest::{Artifact::Server::Candidate::Excluded, Extension::Catalog, Layout};
 
 /// Every shipped extension that declares a node entry has a source root.
 #[test]
@@ -76,7 +76,7 @@ fn Every_Main_Entry_Has_A_Source_Root() {
 
 		let Directory = Root.join(&Row.Directory);
 
-		let Some((Source, _)) = Rest::Extension::Roots(&Directory, Entry)
+		let Some((Source, _)) = LibraryRest::Extension::Roots(&Directory, Entry)
 		else {
 			// A `dist/` bundle is not a per-file compile.
 			continue;
@@ -101,7 +101,7 @@ fn Every_Main_Entry_Has_A_Source_Root() {
 /// The enablement programs inject both bridges and are idempotent.
 #[test]
 fn Enablement_Rewrite_Is_Idempotent() {
-	let Text = match Rest::Rewrite::Program::Fn(
+	let Text = match LibraryRest::Rewrite::Program::Fn(
 		"class A {\n	store(key, value, scope, target, external = false) {\n		\
 		 return 1;\n	}\n	remove(key, scope, external = false) {\n		return \
 		 2;\n	}\n	get(key, scope, fallbackValue) {\n		return fallbackValue;\n	\
@@ -109,22 +109,22 @@ fn Enablement_Rewrite_Is_Idempotent() {
 		 }\n	getNumber(key, scope, fallbackValue) {\n		return fallbackValue;\n	\
 		 }\n	getObject(key, scope, fallbackValue) {\n		return fallbackValue;\n	\
 		 }\n}\n",
-		Rest::Rewrite::Program::Enablement_Marker,
-		Rest::Rewrite::Program::Enablement(),
+		LibraryRest::Rewrite::Program::Enablement_Marker,
+		LibraryRest::Rewrite::Program::Enablement(),
 	) {
-		Rest::Rewrite::Program::Outcome::Rewritten(Each) => Each,
+		LibraryRest::Rewrite::Program::Outcome::Rewritten(Each) => Each,
 
 		_ => panic!("expected the rewrite to apply"),
 	};
 
 	assert_eq!(Text.matches("extensions:setDisabled").count(), 2);
 
-	match Rest::Rewrite::Program::Fn(
+	match LibraryRest::Rewrite::Program::Fn(
 		&Text,
-		Rest::Rewrite::Program::Enablement_Marker,
-		Rest::Rewrite::Program::Enablement(),
+		LibraryRest::Rewrite::Program::Enablement_Marker,
+		LibraryRest::Rewrite::Program::Enablement(),
 	) {
-		Rest::Rewrite::Program::Outcome::AlreadyPresent => {},
+		LibraryRest::Rewrite::Program::Outcome::AlreadyPresent => {},
 
 		_ => panic!("expected the second run to be already present"),
 	}

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Rest::Fact::Scan::File::Fn(<Editor src root>)` returns product
+//! - `LibraryRest::Fact::Scan::File::Fn(<Editor src root>)` returns product
 //!   `.ts`/`.tsx` files from the pinned upstream checkout at
 //!   `Dependency/Microsoft/Dependency/Editor/src`.
 //! - `MUST` exclude every returned relative path with a `test`, `tests` or
@@ -61,7 +61,7 @@ fn ScanFileWalkExcludesTestFixturesOnPinnedEditorSource() {
 
 	assert!(Root.is_dir(), "pinned Editor source exists: {}", Root.display());
 
-	let Found = Rest::Fact::Scan::File::Fn(&Root);
+	let Found = LibraryRest::Fact::Scan::File::Fn(&Root);
 
 	let Names:Vec<&str> =
 		Found.iter().map(|(_, Relative)| Relative.as_str()).collect();
@@ -120,7 +120,7 @@ fn Recursor_Poisoned_Tree() {
 
 	Write("vs/product/broken.ts", "export const = ;\n");
 
-	let First = Rest::Fact::Scan::File::Fn(&Scratch);
+	let First = LibraryRest::Fact::Scan::File::Fn(&Scratch);
 
 	let Names:Vec<&str> =
 		First.iter().map(|(_, Relative)| Relative.as_str()).collect();
@@ -147,21 +147,21 @@ fn Recursor_Poisoned_Tree() {
 
 	assert_eq!(
 		Names,
-		Rest::Fact::Scan::File::Fn(&Scratch)
+		LibraryRest::Fact::Scan::File::Fn(&Scratch)
 			.iter()
 			.map(|(_, Relative)| Relative.as_str())
 			.collect::<Vec<&str>>(),
 		"the walk order is deterministic"
 	);
 
-	let Kinds = Rest::Fact::Kinds::Defaults();
+	let Kinds = LibraryRest::Fact::Kinds::Defaults();
 
 	let Enums = bbtree::unsync::BBTreeMap::new();
 
 	let Broken = std::fs::read_to_string(Scratch.join("vs/product/broken.ts"))
 		.expect("the broken module reads");
 
-	let Part = Rest::Fact::Scan::Collect::Fn(
+	let Part = LibraryRest::Fact::Scan::Collect::Fn(
 		&Scratch.join("vs/product/broken.ts"),
 		"vs/product/broken.ts",
 		Some(&Broken),
@@ -173,7 +173,7 @@ fn Recursor_Poisoned_Tree() {
 
 	assert_eq!(Part.Scanned, 0, "a syntax-error module contributes no facts");
 
-	let Unreadable = Rest::Fact::Scan::Collect::Fn(
+	let Unreadable = LibraryRest::Fact::Scan::Collect::Fn(
 		&Scratch.join("vs/product/absent.ts"),
 		"vs/product/absent.ts",
 		None,

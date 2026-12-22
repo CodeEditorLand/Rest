@@ -42,7 +42,7 @@
 
 use std::path::PathBuf;
 
-use Rest::Fact::EffectClaims;
+use LibraryRest::Fact::EffectClaims;
 
 /// Reflect the real domain modules and assert the claim table shape.
 #[test]

@@ -37,7 +37,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::Insert;
+use LibraryRest::Insert;
 
 /// The payload lands after the anchor under a marker that names the
 /// operation and stamps the payload fingerprint.

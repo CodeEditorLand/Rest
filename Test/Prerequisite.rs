@@ -39,7 +39,7 @@
 
 use std::path::PathBuf;
 
-use Rest::Prerequisite::Proposal;
+use LibraryRest::Prerequisite::Proposal;
 
 /// The vendored upstream repository this crate compiles.
 fn Upstream() -> PathBuf {

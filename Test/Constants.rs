@@ -38,7 +38,7 @@
 
 use std::path::PathBuf;
 
-use Rest::Fact::Constants;
+use LibraryRest::Fact::Constants;
 
 /// Reflect one pinned upstream file and return its rows.
 fn Rows(Relative:&str) -> Vec<Constants::Row::Struct> {

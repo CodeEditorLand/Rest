@@ -43,7 +43,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Rest::Substitute;
+use LibraryRest::Substitute;
 
 /// A surface from a TypeScript module.
 fn Surface(Text:&str) -> Substitute::Infer::Surface {

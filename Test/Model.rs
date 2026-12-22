@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Suite over `Rest::Model::Plan` and `Rest::Model::Receipt::Fn`: renders the
+//! - Suite over `LibraryRest::Model::Plan` and `LibraryRest::Model::Receipt::Fn`: renders the
 //!   `Services`, `Channels`, `Schemas`, `Proxies`, `Conditions`, `Commands`,
 //!   `Extensions`, `Workarounds` and `Requirement` projections from
 //!   `Target/Knowledge.redb` and gates each against its committed
@@ -67,41 +67,41 @@ fn the_committed_services_projection_is_current() {
 	}
 
 	let Services =
-		Rest::Model::Plan::Services(&Store, "working-tree").expect("renders");
+		LibraryRest::Model::Plan::Services(&Store, "working-tree").expect("renders");
 
 	Projected(ElementDir, "Services.md", &Services);
 
 	let Channels =
-		Rest::Model::Plan::Channels(&Store, "working-tree").expect("renders");
+		LibraryRest::Model::Plan::Channels(&Store, "working-tree").expect("renders");
 
 	Projected(ElementDir, "Channels.md", &Channels);
 
 	let Schemas =
-		Rest::Model::Plan::Schemas(&Store, "working-tree").expect("renders");
+		LibraryRest::Model::Plan::Schemas(&Store, "working-tree").expect("renders");
 
 	Projected(ElementDir, "Schemas.md", &Schemas);
 
 	let Proxies =
-		Rest::Model::Plan::Proxies(&Store, "working-tree").expect("renders");
+		LibraryRest::Model::Plan::Proxies(&Store, "working-tree").expect("renders");
 
 	Projected(ElementDir, "Proxies.md", &Proxies);
 
 	let Conditions =
-		Rest::Model::Plan::Conditions(&Store, "working-tree").expect("renders");
+		LibraryRest::Model::Plan::Conditions(&Store, "working-tree").expect("renders");
 
 	Projected(ElementDir, "Conditions.md", &Conditions);
 
 	let Commands =
-		Rest::Model::Plan::Commands(&Store, "working-tree").expect("renders");
+		LibraryRest::Model::Plan::Commands(&Store, "working-tree").expect("renders");
 
 	Projected(ElementDir, "Commands.md", &Commands);
 
 	let Extensions =
-		Rest::Model::Plan::Extensions(&Store, "working-tree").expect("renders");
+		LibraryRest::Model::Plan::Extensions(&Store, "working-tree").expect("renders");
 
 	Projected(ElementDir, "Extensions.md", &Extensions);
 
-	let Workarounds = Rest::Model::Plan::Workarounds(&Store, "working-tree")
+	let Workarounds = LibraryRest::Model::Plan::Workarounds(&Store, "working-tree")
 		.expect("renders");
 
 	Projected(ElementDir, "Workarounds.md", &Workarounds);
@@ -231,7 +231,7 @@ fn the_committed_services_projection_is_current() {
 		&Store::Model::Receipts(
 			"Rest",
 			"working-tree",
-			&[Rest::Model::Receipt::Fn(
+			&[LibraryRest::Model::Receipt::Fn(
 				"working-tree",
 				&format!(
 					"Services.md={};Channels.md={};Schemas.md={};Proxies.\
