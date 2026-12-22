@@ -17,11 +17,12 @@
 //!   contract sets are refused rather than resolved by order (mechanism:
 //!   `Substitute::Select::Selection::Ambiguous` -> `Refused`).
 //! - Records a missing anchor in an owned additive rewrite as a refusal
-//!   (mechanism: `State` with a refusal text), reported as `Refused` only
-//!   when no other additive operation applied; the worker URL rewrite treats
-//!   absence as a silent no-op.
+//!   (mechanism: `State` with a refusal text), reported as `Refused` only when
+//!   no other additive operation applied; the worker URL rewrite treats absence
+//!   as a silent no-op.
 //! - `Expose::Fn` runs for the three modules `Expose::Owns` accepts
-//!   (`vs/workbench/browser/web.main.js`, `vs/workbench/browser/web.factory.js`,
+//!   (`vs/workbench/browser/web.main.js`,
+//!   `vs/workbench/browser/web.factory.js`,
 //!   `vs/workbench/electron-browser/desktop.main.js`) only when `Context.Skip`
 //!   is false; its `Rewritten`/`Unchanged` map to applied/satisfied like the
 //!   other additive passes and it never refuses.

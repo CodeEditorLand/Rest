@@ -23,9 +23,11 @@ __LAND_ANCHOR__
 	)
 	.replace(
 		/__LAND_SCHEME__/g,
+
 		globalThis.location.origin + "__LAND_EXTENSION__",
 	)
 	.replace(
 		/__LAND_FILE_SCHEME__/g,
+
 		globalThis.location.origin + "__LAND_EXTENSION__",
 	);

@@ -151,21 +151,21 @@ const SnapshotViewRegistry = () => {
 		}
 
 		return {
-			containers: ContainerIds.length,
-
-			views: ViewIds.length,
-
 			containerSample: ContainerIds,
 
+			containers: ContainerIds.length,
+
 			viewSample: ViewIds,
+
+			views: ViewIds.length,
 		};
 	} catch (Error) {
 		return {
 			containers: -1,
 
-			views: -1,
-
 			error: String(Error?.message ?? Error),
+
+			views: -1,
 		};
 	}
 };
@@ -183,138 +183,7 @@ export const ExposeAccessor = (InstantiationService) => {
 
 	try {
 		globalThis.__CEL_SERVICES__ = {
-			Statusbar: Resolve(InstantiationService, IStatusbarService),
-
-			Commands: Resolve(InstantiationService, ICommandService),
-
-			CommandRegistry: CommandsRegistry,
-
-			Search: Resolve(InstantiationService, ISearchService),
-
-			Views: Resolve(InstantiationService, IViewsService),
-
-			EditorResolver: Resolve(
-				InstantiationService,
-
-				IEditorResolverService,
-			),
-
-			RegisteredEditorPriority,
-
-			URI: URI,
-
-			// The workbench's OWN VSBuffer class. Channel shims that emit
-			// `ReadableStreamEventPayload<VSBuffer>` (Wind's
-			// `readFileStream` listen bridge) MUST wrap with this exact
-			// class: `DiskFileSystemProviderClient` discriminates data vs
-			// error via `instanceof VSBuffer`, so a duplicate module copy
-			// makes every data chunk register as an error
-			// ("Unknown (FileSystemError)") and every editor open fail.
-			VSBuffer: VSBuffer,
-
-			TreeViewByViewId: (ViewId) => {
-				try {
-					const Reg = Registry.as(ViewsRegistryID);
-
-					const Descriptor = Reg?.getView?.(ViewId);
-
-					return Descriptor?.treeView ?? null;
-				} catch {
-					return null;
-				}
-			},
-
-			ViewRegistrySnapshot: SnapshotViewRegistry,
-
-			SCM: Resolve(InstantiationService, ISCMService),
-
-			Debug: Resolve(InstantiationService, IDebugService),
-
-			TestService: Resolve(InstantiationService, ITestService),
-
-			CustomEditor: Resolve(InstantiationService, ICustomEditorService),
-
-			Emitter: Emitter,
-
-			Disposable: Disposable,
-
-			ToDisposable: toDisposable,
-
-			Models: Resolve(InstantiationService, IModelService),
-
-			Languages: Resolve(InstantiationService, ILanguageService),
-
-			LanguageFeatures: Resolve(
-				InstantiationService,
-
-				ILanguageFeaturesService,
-			),
-
-			ResourceTree: ResourceTree,
-
-			UriIdentity: Resolve(InstantiationService, IUriIdentityService),
-
-			WebviewViews: Resolve(InstantiationService, IWebviewViewService),
-
-			WebviewPanels: Resolve(
-				InstantiationService,
-
-				IWebviewWorkbenchService,
-			),
-
-			Markers: Resolve(InstantiationService, IMarkerService),
-
-			Configuration: Resolve(InstantiationService, IConfigurationService),
-
-			Storage: Resolve(InstantiationService, IStorageService),
-
-			Lifecycle: Resolve(InstantiationService, ILifecycleService),
-
-			Theme: Resolve(InstantiationService, IThemeService),
-
-			WorkbenchTheme: Resolve(
-				InstantiationService,
-
-				IWorkbenchThemeService,
-			),
-
-			Keybinding: Resolve(InstantiationService, IKeybindingService),
-
-			QuickInput: Resolve(InstantiationService, IQuickInputService),
-
-			Notification: Resolve(InstantiationService, INotificationService),
-
-			// `IOutputService.getChannel(id).append(text)` is the only
-			// path that actually paints into the Output panel. Sky's
-			// `sky://output/append` previously routed through the
-			// workbench *logger* (a diagnostic console sink) which never
-			// surfaced in the panel - exposing the real service lets
-			// the bridge call `Output?.getChannel(id)?.append(text)`.
-			Output: Resolve(InstantiationService, IOutputService),
-
-			File: Resolve(InstantiationService, IFileService),
-
-			Dialog: Resolve(InstantiationService, IDialogService),
-
-			FileDialog: Resolve(InstantiationService, IFileDialogService),
-
-			Clipboard: Resolve(InstantiationService, IClipboardService),
-
-			ContextKey: Resolve(InstantiationService, IContextKeyService),
-
-			Host: Resolve(InstantiationService, IHostService),
-
-			Extension: Resolve(InstantiationService, IExtensionService),
-
-			Workspace: Resolve(InstantiationService, IWorkspaceContextService),
-
-			Product: Resolve(InstantiationService, IProductService),
-
-			Progress: Resolve(InstantiationService, IProgressService),
-
-			Editor: Resolve(InstantiationService, IEditorService),
-
-			EditorGroups: Resolve(InstantiationService, IEditorGroupsService),
+			Activity: Resolve(InstantiationService, IActivityService),
 
 			// `IBulkEditService.apply(resourceEdits)` is the workbench's
 			// transactional edit applier - it handles text edits AND file
@@ -323,27 +192,7 @@ export const ExposeAccessor = (InstantiationService) => {
 			// over the per-model fallback path.
 			BulkEdit: Resolve(InstantiationService, IBulkEditService),
 
-			TextFile: Resolve(InstantiationService, ITextFileService),
-
-			Activity: Resolve(InstantiationService, IActivityService),
-
-			Title: Resolve(InstantiationService, ITitleService),
-
-			PaneComposite: Resolve(
-				InstantiationService,
-
-				IPaneCompositePartService,
-			),
-
-			ViewDescriptor: Resolve(
-				InstantiationService,
-
-				IViewDescriptorService,
-			),
-
-			Layout: Resolve(InstantiationService, IWorkbenchLayoutService),
-
-			Terminal: Resolve(InstantiationService, ITerminalService),
+			Clipboard: Resolve(InstantiationService, IClipboardService),
 
 			// Monaco editor service - needed for ICodeEditorService.
 			// registerDecorationType + setDecorationsByType so extensions'
@@ -362,6 +211,157 @@ export const ExposeAccessor = (InstantiationService) => {
 
 				ICodeEditorService,
 			),
+
+			CommandRegistry: CommandsRegistry,
+
+			Commands: Resolve(InstantiationService, ICommandService),
+
+			Configuration: Resolve(InstantiationService, IConfigurationService),
+
+			ContextKey: Resolve(InstantiationService, IContextKeyService),
+
+			CustomEditor: Resolve(InstantiationService, ICustomEditorService),
+
+			Debug: Resolve(InstantiationService, IDebugService),
+
+			Dialog: Resolve(InstantiationService, IDialogService),
+
+			Disposable: Disposable,
+
+			Editor: Resolve(InstantiationService, IEditorService),
+
+			EditorGroups: Resolve(InstantiationService, IEditorGroupsService),
+
+			EditorResolver: Resolve(
+				InstantiationService,
+
+				IEditorResolverService,
+			),
+
+			Emitter: Emitter,
+
+			Extension: Resolve(InstantiationService, IExtensionService),
+
+			File: Resolve(InstantiationService, IFileService),
+
+			FileDialog: Resolve(InstantiationService, IFileDialogService),
+
+			Host: Resolve(InstantiationService, IHostService),
+
+			Keybinding: Resolve(InstantiationService, IKeybindingService),
+
+			LanguageFeatures: Resolve(
+				InstantiationService,
+
+				ILanguageFeaturesService,
+			),
+
+			Languages: Resolve(InstantiationService, ILanguageService),
+
+			Layout: Resolve(InstantiationService, IWorkbenchLayoutService),
+
+			Lifecycle: Resolve(InstantiationService, ILifecycleService),
+
+			Markers: Resolve(InstantiationService, IMarkerService),
+
+			Models: Resolve(InstantiationService, IModelService),
+
+			Notification: Resolve(InstantiationService, INotificationService),
+
+			// `IOutputService.getChannel(id).append(text)` is the only
+			// path that actually paints into the Output panel. Sky's
+			// `sky://output/append` previously routed through the
+			// workbench *logger* (a diagnostic console sink) which never
+			// surfaced in the panel - exposing the real service lets
+			// the bridge call `Output?.getChannel(id)?.append(text)`.
+			Output: Resolve(InstantiationService, IOutputService),
+
+			PaneComposite: Resolve(
+				InstantiationService,
+
+				IPaneCompositePartService,
+			),
+
+			Product: Resolve(InstantiationService, IProductService),
+
+			Progress: Resolve(InstantiationService, IProgressService),
+
+			QuickInput: Resolve(InstantiationService, IQuickInputService),
+
+			RegisteredEditorPriority,
+
+			ResourceTree: ResourceTree,
+
+			SCM: Resolve(InstantiationService, ISCMService),
+
+			Search: Resolve(InstantiationService, ISearchService),
+
+			Statusbar: Resolve(InstantiationService, IStatusbarService),
+
+			Storage: Resolve(InstantiationService, IStorageService),
+
+			Terminal: Resolve(InstantiationService, ITerminalService),
+
+			TestService: Resolve(InstantiationService, ITestService),
+
+			TextFile: Resolve(InstantiationService, ITextFileService),
+
+			Theme: Resolve(InstantiationService, IThemeService),
+
+			Title: Resolve(InstantiationService, ITitleService),
+
+			ToDisposable: toDisposable,
+
+			TreeViewByViewId: (ViewId) => {
+				try {
+					const Reg = Registry.as(ViewsRegistryID);
+
+					const Descriptor = Reg?.getView?.(ViewId);
+
+					return Descriptor?.treeView ?? null;
+				} catch {
+					return null;
+				}
+			},
+
+			URI: URI,
+
+			UriIdentity: Resolve(InstantiationService, IUriIdentityService),
+
+			// The workbench's OWN VSBuffer class. Channel shims that emit
+			// `ReadableStreamEventPayload<VSBuffer>` (Wind's
+			// `readFileStream` listen bridge) MUST wrap with this exact
+			// class: `DiskFileSystemProviderClient` discriminates data vs
+			// error via `instanceof VSBuffer`, so a duplicate module copy
+			// makes every data chunk register as an error
+			// ("Unknown (FileSystemError)") and every editor open fail.
+			VSBuffer: VSBuffer,
+
+			ViewDescriptor: Resolve(
+				InstantiationService,
+
+				IViewDescriptorService,
+			),
+
+			ViewRegistrySnapshot: SnapshotViewRegistry,
+
+			Views: Resolve(InstantiationService, IViewsService),
+
+			WebviewPanels: Resolve(
+				InstantiationService,
+
+				IWebviewWorkbenchService,
+			),
+
+			WebviewViews: Resolve(InstantiationService, IWebviewViewService),
+
+			WorkbenchTheme: Resolve(
+				InstantiationService,
+
+				IWorkbenchThemeService,
+			),
+
+			Workspace: Resolve(InstantiationService, IWorkspaceContextService),
 		};
 
 		// Defensive monkey-patch: short-circuit `IExtensionService.activateByEvent`

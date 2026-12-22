@@ -598,9 +598,9 @@ let Output = Compiler.Compile("src/entry.ts", Source, Path::new("out/entry.js"))
 | `clap`                                                                          | CLI argument parsing                                                   |
 | `notify`                                                                        | File-system watch notifications                                        |
 | `walkdir`, `globset`, `regex`                                                   | Source discovery and include/exclude matching                          |
-| `dashmap`, `futures`                                                            | Concurrent maps and async streams                                      |
+| `futures`                                                                       | Async streams                                                          |
 | `serde`, `serde_json`, `toml`                                                   | Option, manifest and fact serialization                                |
-| `anyhow`, `tracing`, `tracing-subscriber`, `chrono`                             | Error reporting, diagnostics and timing                                |
+| `anyhow`, `tracing`, `tracing-subscriber`                                       | Error reporting and diagnostics                                        |
 | `bbtree`, `Store`                                                               | Workspace store for facts, projections and receipts                    |
 | `Connective`, `Composite`, `Lexeme`, `Common`                                   | Workspace substrates, assembly, lexemes and shared types               |
 | `Console` (optional, `Console` feature)                                         | Internal development/research console; never enabled by product builds |

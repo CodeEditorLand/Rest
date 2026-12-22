@@ -17,8 +17,8 @@
 //!   empty); they are wire-level (`UI` false) and skipped only by `Disable`.
 //! - `Accessor_Text() -> String`: the standalone `CELExposeAccessor` module
 //!   (embedded from `Payload/CELExposeAccessor.ts`, live when the watch
-//!   compiled it), written to the tree by `Expose::Files` rather than
-//!   prepended to a workbench entry.
+//!   compiled it), written to the tree by `Expose::Files` rather than prepended
+//!   to a workbench entry.
 //! - `Apply(Module, Text, Skip, SkipUI) -> Option<Effect>`:
 //!   - `None` when `Skip` is set (the master `Disable` gate: vanilla tree) or
 //!     no entry names `<Module>`;
@@ -556,11 +556,7 @@ pub fn Files(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 				let Refused_Here = Shell_Refused.is_some();
 
 				if let Some(Reason) = Shell_Refused {
-					Report.Refused.push(Refusal {
-						Path:Path.clone(),
-
-						Reason,
-					});
+					Report.Refused.push(Refusal { Path:Path.clone(), Reason });
 				}
 
 				if Product_Changed || Shell {

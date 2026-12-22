@@ -151,20 +151,18 @@ pub fn Run(Options:Options) -> Result<(), String> {
 		false => {
 			Some(IsExternal::Fn(Some(std::sync::Arc::new(
 				move |Specifier:&str,
+
 				      _Importer:Option<&str>,
+
 				      _Resolved:bool| {
 					let Patterns = External_List.clone();
 
 					let Specifier = Specifier.to_string();
 
 					Box::pin(async move {
-						Ok(Patterns.iter().any(|Pattern| {
-							match Pattern.strip_suffix('*') {
-								Some(Prefix) => Specifier.starts_with(Prefix),
-
-								None => Specifier == *Pattern,
-							}
-						}))
+						Ok(Patterns
+							.iter()
+							.any(|Pattern| Match_Pattern(Pattern, &Specifier)))
 					})
 						as std::pin::Pin<
 							Box<
@@ -253,6 +251,71 @@ pub fn Run(Options:Options) -> Result<(), String> {
 		.map_err(|Each| format!("rolldown write: {Each:?}"))?;
 
 	Ok(())
+}
+
+/// Match an external pattern against a module specifier: `*` matches any run
+/// of characters anywhere in the pattern; a pattern without `*` matches the
+/// specifier itself and its package subpaths (`vscode` matches `vscode/foo`).
+fn Match_Pattern(Pattern:&str, Specifier:&str) -> bool {
+	if Pattern.contains('*') {
+		let Pattern:Vec<char> = Pattern.chars().collect();
+
+		let Specifier:Vec<char> = Specifier.chars().collect();
+
+		let (mut P, mut S) = (0usize, 0usize);
+
+		let (mut Star, mut Mark) = (None::<usize>, 0usize);
+
+		while S < Specifier.len() {
+			match P < Pattern.len()
+				&& (Pattern[P] == '?' || Pattern[P] == Specifier[S])
+			{
+				true => {
+					P += 1;
+
+					S += 1;
+				},
+
+				false => {
+					match P < Pattern.len() && Pattern[P] == '*' {
+						true => {
+							Star = Some(P);
+
+							Mark = S;
+
+							P += 1;
+						},
+
+						false => {
+							match Star {
+								Some(At) => {
+									P = At + 1;
+
+									Mark += 1;
+
+									S = Mark;
+								},
+
+								None => return false,
+							}
+						},
+					}
+				},
+			}
+		}
+
+		while P < Pattern.len() && Pattern[P] == '*' {
+			P += 1;
+		}
+
+		P == Pattern.len()
+	} else {
+		Specifier == Pattern
+			|| Specifier
+				.strip_prefix(Pattern)
+				.map(|Rest| Rest.starts_with('/'))
+				.unwrap_or(false)
+	}
 }
 
 /// Compile or bundle one entry: bundle with Rolldown when `Bundle`, else

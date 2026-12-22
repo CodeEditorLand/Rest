@@ -32,9 +32,13 @@ const Here = dirname(fileURLToPath(import.meta.url));
 function Binary(): string {
 	return join(
 		Here,
+
 		"..",
+
 		"..",
+
 		"bin",
+
 		process.platform === "win32" ? "Rest.exe" : "Rest",
 	);
 }

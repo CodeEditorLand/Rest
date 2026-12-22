@@ -61,8 +61,11 @@ pub fn Fn(Out:&Path, Disable:bool, DisableUIFixes:bool) -> Struct {
 				Vec::new()
 			},
 		},
+
 		Drag:crate::Rewrite::Drag::Extract(Out),
+
 		Disable,
+
 		DisableUIFixes,
 	}
 }

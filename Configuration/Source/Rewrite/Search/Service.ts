@@ -245,6 +245,7 @@ const LandSearchProvider = {
 
 		return {
 			limitHit: false,
+
 			results: (Array.isArray(Rows) ? Rows : []).map((Entry) =>
 				URI.parse(
 					typeof Entry === "string"

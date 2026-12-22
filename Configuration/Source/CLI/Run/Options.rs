@@ -29,6 +29,8 @@ pub(crate) fn Fn(
 	SourceMaps:bool,
 
 	UseDefineForClassFields:bool,
+
+	Minify:bool,
 ) -> Configuration::Compiler::Struct {
 	// One authority: start from the default and override only what a flag
 	// decides. Building the whole struct here meant a change to
@@ -48,6 +50,8 @@ pub(crate) fn Fn(
 	Config.SourceMap = SourceMaps;
 
 	Config.UseDefineForClassFields = UseDefineForClassFields;
+
+	Config.Minify = Minify;
 
 	Config
 }

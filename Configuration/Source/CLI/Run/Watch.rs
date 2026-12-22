@@ -101,6 +101,7 @@ pub async fn Fn(Watch:&Struct) -> anyhow::Result<()> {
 						&Watch.Module,
 						Watch.SourceMaps,
 						Watch.UseDefineForClassFields,
+						false,
 					),
 
 					// A watched rebuild carries no exclusion flag: it

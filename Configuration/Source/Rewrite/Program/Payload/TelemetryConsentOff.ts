@@ -133,6 +133,7 @@
 					try {
 						localStorage.setItem(
 							`settings.application.${Key}`,
+
 							Value,
 						);
 					} catch {
@@ -142,6 +143,7 @@
 					try {
 						localStorage.setItem(
 							`workbench.settings.${Key}`,
+
 							Value,
 						);
 					} catch {

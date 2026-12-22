@@ -58,6 +58,7 @@ for (let _i = 0; _i < _Imports.length; _i++) {
 	} catch (_e) {
 		console.error(
 			"[workbench.desktop.main] FAILED #" + _i + ": " + _Imports[_i],
+
 			_e,
 		);
 	}
@@ -75,6 +76,7 @@ console.log(
 
 registerSingleton(
 	IUserDataInitializationService,
+
 	new SyncDescriptor(UserDataInitializationService, [], true),
 );
 

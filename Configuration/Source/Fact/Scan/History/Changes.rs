@@ -37,6 +37,7 @@ pub fn Fn(Receipts:&[super::Receipt::Struct]) -> Vec<super::Change::Struct> {
 							.filter(|Id| !Before.Ids.contains(Id))
 							.cloned()
 							.collect();
+
 						Eliminated
 					},
 					{
@@ -46,6 +47,7 @@ pub fn Fn(Receipts:&[super::Receipt::Struct]) -> Vec<super::Change::Struct> {
 							.filter(|Id| !Each.Ids.contains(Id))
 							.cloned()
 							.collect();
+
 						Eliminated
 					},
 				)

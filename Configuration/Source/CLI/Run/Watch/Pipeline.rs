@@ -43,8 +43,8 @@
 //!   rewrites (`Builtin`, `Search`, `Telemetry`, `ExtHostShim`, `Asset`), the
 //!   payload pass (`Payload::Files`: stylesheet payloads and the
 //!   `pre/index.html` webview shell) and the accessor pass (`Expose::Files`:
-//!   writes `vs/workbench/browser/CELExposeAccessor.js`) over the tree;
-//!   returns how many files changed.
+//!   writes `vs/workbench/browser/CELExposeAccessor.js`) over the tree; returns
+//!   how many files changed.
 //! - Refuses a failed compile or command as `Err(String)`; the caller reports
 //!   it and keeps watching.
 //!
@@ -56,8 +56,8 @@
 //! - `Rewrite` recompiles the modules the rewrite families declare; a program
 //!   that owns a module outside that list needs it compiled from source by
 //!   hand.
-//! - A stylesheet change re-extracts the drag selectors from the compiled
-//!   tree `Out`; the live `Dev/Style` sheet reaches that tree only through
+//! - A stylesheet change re-extracts the drag selectors from the compiled tree
+//!   `Out`; the live `Dev/Style` sheet reaches that tree only through
 //!   `Payload::Files`.
 
 use std::{
@@ -132,8 +132,9 @@ pub fn Classify(
 		if Extension == Some("rs")
 			|| Name == Some("Cargo.toml")
 			|| Path.ends_with("Configuration/Build.rs")
-			|| (Path.starts_with(Land.join("Element/Mountain/Configuration/Source"))
-				&& matches!(Extension, Some("ts" | "tsx" | "mts" | "cts")))
+			|| (Path.starts_with(
+				Land.join("Element/Mountain/Configuration/Source"),
+			) && matches!(Extension, Some("ts" | "tsx" | "mts" | "cts")))
 		{
 			return Some(Kind::Rust);
 		}
@@ -229,13 +230,17 @@ impl Runner {
 
 		Self {
 			Land,
+
 			Dev,
+
 			Port,
+
 			Product:std::sync::RwLock::new(Server::Product::Fn(
 				&Out,
 				Flag!("Disable"),
 				Flag!("DisableUIFixes"),
 			)),
+
 			Variant,
 		}
 	}

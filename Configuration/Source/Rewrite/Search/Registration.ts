@@ -17,7 +17,7 @@
  *
  * - Anchor only: it is never emitted into the tree; it names the exact
  *   compiled text the upstream module must still carry.
- * - Depends on esbuild keeping every import, so each binding is used by the
+ * - Depends on the bundler keeping every import, so each binding is used by the
  *   `registerSingleton` call; an unused import would be elided and the
  *   compiled anchor would no longer match.
  */

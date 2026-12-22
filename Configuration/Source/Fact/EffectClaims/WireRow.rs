@@ -30,6 +30,7 @@ impl syn::parse::Parse for Struct {
 		Ok(Struct {
 			Wire:{
 				let Eliminated:syn::LitStr = Input.parse()?;
+
 				Eliminated
 			},
 		})

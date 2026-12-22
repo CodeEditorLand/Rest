@@ -20,9 +20,7 @@
 use std::path::Path;
 
 use oxc_allocator::Allocator;
-use oxc_codegen::{
-	Codegen, CodegenOptions, CommentOptions, LegalComment,
-};
+use oxc_codegen::{Codegen, CodegenOptions, CommentOptions, LegalComment};
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
@@ -37,7 +35,9 @@ use oxc_transformer::{
 /// Transpile one TypeScript source into JavaScript.
 pub fn Fn(
 	Source:&str,
+
 	FilePath:&str,
+
 	Format:Option<&str>,
 ) -> Result<String, String> {
 	let Allocator = Allocator::default();

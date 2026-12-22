@@ -92,6 +92,10 @@ pub enum Enum {
 		#[arg(long = "UseDefineForClassFields")]
 		UseDefineForClassFields:bool,
 
+		/// Minify the generated JavaScript
+		#[arg(long = "Minify")]
+		Minify:bool,
+
 		/// Compile in parallel
 		#[arg(long = "Parallel", short = 'P')]
 		Parallel:bool,

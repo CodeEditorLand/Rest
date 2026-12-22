@@ -21,8 +21,8 @@
  *
  * ## Limits
  *
- * - Fragment, not a module: the class wrapper exists only so esbuild parses a
- *   method declaration; only the method text is spliced, never the class.
+ * - Fragment, not a module: the class wrapper exists only so a parser accepts
+ *   a method declaration; only the method text is spliced, never the class.
  * - Depends on the target module's `this`, `URI`, `FileAccess`,
  *   `builtinExtensionsPath`, `ExtensionType` and `TargetPlatform` bindings,
  *   hence `// @ts-nocheck`.

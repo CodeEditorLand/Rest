@@ -43,6 +43,9 @@ pub struct Struct {
 	/// Whether to use `defineForClassFields`.
 	pub UseDefineForClassFields:bool,
 
+	/// Whether to minify the generated JavaScript.
+	pub Minify:bool,
+
 	/// Whether to compile in parallel.
 	pub Parallel:bool,
 
@@ -121,6 +124,7 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 				&Compile.Module,
 				Compile.SourceMaps,
 				Compile.UseDefineForClassFields,
+				Compile.Minify,
 			),
 
 			Entry:vec![vec![Compile.Input.clone()]],

@@ -17,8 +17,9 @@
 //! - The file-level passes write their one-file modules into the staged tree:
 //!   `Rewrite::Payload::Files` (stylesheet payloads and the webview shell),
 //!   `Expose::Files` (`vs/workbench/browser/CELExposeAccessor.js`, the module
-//!   `Expose::Fn` imports), and the `Builtin`/`Search`/`Telemetry`/`ExtHostShim`/
-//!   `Asset` passes; each is marker- or content-guarded and skipped by `Disable`.
+//!   `Expose::Fn` imports), and the
+//!   `Builtin`/`Search`/`Telemetry`/`ExtHostShim`/ `Asset` passes; each is
+//!   marker- or content-guarded and skipped by `Disable`.
 //!
 //! ## Limits
 //!
@@ -382,11 +383,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	);
 
 	for Each in &Sheets.Refused {
-		println!(
-			"payloads	refused {}: {}",
-			Each.Path.display(),
-			Each.Reason
-		);
+		println!("payloads	refused {}: {}", Each.Path.display(), Each.Reason);
 	}
 
 	println!(
@@ -398,8 +395,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	// The workbench services accessor the three workbench-creating modules
 	// import: write the compiled module into the tree once.
-	let Accessor =
-		crate::Expose::Files(std::path::Path::new(&Out), Disable);
+	let Accessor = crate::Expose::Files(std::path::Path::new(&Out), Disable);
 
 	println!(
 		"expose	{} accessor module(s) written \\ {} already present",

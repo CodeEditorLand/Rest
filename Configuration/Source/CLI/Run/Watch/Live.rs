@@ -154,25 +154,30 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 		notify::Config::default(),
 	)?;
 
+	let mut Watch = |Path:&std::path::Path, Mode:notify::RecursiveMode| {
+		if let Err(Cause) = Watcher.watch(Path, Mode) {
+			println!("[watch] cannot watch {}: {Cause}", Path.display());
+		}
+	};
+
 	for Package in &Packages {
 		let Source = Package.Dir.join("Source");
 
 		if Source.is_dir() {
-			let _ = Watcher.watch(&Source, notify::RecursiveMode::Recursive);
+			Watch(&Source, notify::RecursiveMode::Recursive);
 		}
 
-		let _ =
-			Watcher.watch(&Package.Dir, notify::RecursiveMode::NonRecursive);
+		Watch(&Package.Dir, notify::RecursiveMode::NonRecursive);
 	}
 
 	let Vscode = Land.join("Dependency/Microsoft/Dependency/Editor/src");
 
-	let _ = Watcher.watch(&Vscode, notify::RecursiveMode::Recursive);
+	Watch(&Vscode, notify::RecursiveMode::Recursive);
 
 	let Rewrite = Land.join("Element/Rest/Configuration/Source/Rewrite");
 
 	if Rewrite.is_dir() {
-		let _ = Watcher.watch(&Rewrite, notify::RecursiveMode::Recursive);
+		Watch(&Rewrite, notify::RecursiveMode::Recursive);
 	}
 
 	let Mountain = Land.join("Element/Mountain");
@@ -180,20 +185,21 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 	for Dir in [Mountain.join("Configuration/Source"), Mountain.join("Source")]
 	{
 		if Dir.is_dir() {
-			let _ = Watcher.watch(&Dir, notify::RecursiveMode::Recursive);
+			Watch(&Dir, notify::RecursiveMode::Recursive);
 		}
 	}
 
 	let Mountain_Build = Mountain.join("Configuration/Build.rs");
 
 	if Mountain_Build.is_file() {
-		let _ =
-			Watcher.watch(&Mountain_Build, notify::RecursiveMode::NonRecursive);
+		Watch(&Mountain_Build, notify::RecursiveMode::NonRecursive);
 	}
 
 	if Mountain.is_dir() {
-		let _ = Watcher.watch(&Mountain, notify::RecursiveMode::NonRecursive);
+		Watch(&Mountain, notify::RecursiveMode::NonRecursive);
 	}
+
+	drop(Watch);
 
 	let Runner = Pipeline::Runner::New(
 		Land.clone(),

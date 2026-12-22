@@ -111,6 +111,7 @@
 			// click for every part, which was the original goal.
 			document.addEventListener(
 				"pointerdown",
+
 				(Event: Event): void => {
 					const Part = ((
 						Target: EventTarget | null,
@@ -141,6 +142,7 @@
 
 					if (Part) PrimeElement(Part);
 				},
+
 				{
 					capture: true,
 					once: false,

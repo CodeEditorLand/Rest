@@ -9,17 +9,17 @@
 //! - `Owns(<Path>) -> bool`: whether the path is one of the three
 //!   workbench-creating modules (`vs/workbench/browser/web.main.js`,
 //!   `vs/workbench/browser/web.factory.js`,
-//!   `vs/workbench/electron-browser/desktop.main.js`); the `vs/sessions/browser`
-//!   copies are NOT owned.
+//!   `vs/workbench/electron-browser/desktop.main.js`); the
+//!   `vs/sessions/browser` copies are NOT owned.
 //! - `Fn(<Text>, <Path>) -> Outcome`: patches one of the three
-//!   workbench-creating modules by inserting the accessor import and call
-//!   after the anchor nodes. `web.main.js` and `desktop.main.js` import and
-//!   call `ExposeAccessor(instantiationService)`; `web.factory.js` imports and
-//!   calls `OnWorkbenchReady(workbench)`.
-//! - `Files(<Root>, <Skip>) -> Report`: writes the compiled
-//!   `CELExposeAccessor` module (`Rewrite::Payload::Accessor_Text`) to
-//!   `<Root>/vs/workbench/browser/CELExposeAccessor.js`, rewriting it when
-//!   the compiled text changed; `Skip` returns `Report::default()`.
+//!   workbench-creating modules by inserting the accessor import and call after
+//!   the anchor nodes. `web.main.js` and `desktop.main.js` import and call
+//!   `ExposeAccessor(instantiationService)`; `web.factory.js` imports and calls
+//!   `OnWorkbenchReady(workbench)`.
+//! - `Files(<Root>, <Skip>) -> Report`: writes the compiled `CELExposeAccessor`
+//!   module (`Rewrite::Payload::Accessor_Text`) to
+//!   `<Root>/vs/workbench/browser/CELExposeAccessor.js`, rewriting it when the
+//!   compiled text changed; `Skip` returns `Report::default()`.
 //! - `MUST NOT` patch twice: a text containing `Marker` is `Unchanged`
 //!   (mechanism: `Text.contains`).
 //! - `MUST NOT` guess an anchor: a module without the expected import or
@@ -98,11 +98,10 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 
 	let Normalised = Path.replace('\\', "/");
 
-	let Desktop = Normalised
-		.ends_with("vs/workbench/electron-browser/desktop.main.js");
+	let Desktop =
+		Normalised.ends_with("vs/workbench/electron-browser/desktop.main.js");
 
-	let Factory = Normalised
-		.ends_with("vs/workbench/browser/web.factory.js");
+	let Factory = Normalised.ends_with("vs/workbench/browser/web.factory.js");
 
 	let Allocator = Allocator::default();
 
@@ -114,17 +113,8 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 		return Outcome::Unchanged;
 	}
 
-	let mut Finder = Anchors {
-		Desktop,
-
-		Factory,
-
-		Import:None,
-
-		Ready:None,
-
-		Startup:None,
-	};
+	let mut Finder =
+		Anchors { Desktop, Factory, Import:None, Ready:None, Startup:None };
 
 	Finder.visit_program(&Parsed.program);
 
@@ -309,11 +299,7 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 
 	if let Ok(Existing) = std::fs::read_to_string(&Path) {
 		if Existing.trim_end() == Text.trim_end() {
-			return Report {
-				Written:Vec::new(),
-
-				Unchanged:1,
-			};
+			return Report { Written:Vec::new(), Unchanged:1 };
 		}
 	}
 
@@ -324,13 +310,7 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 	}
 
 	match std::fs::write(&Path, &Text) {
-		Ok(_) => {
-			Report {
-				Written:vec![Path],
-
-				Unchanged:0,
-			}
-		},
+		Ok(_) => Report { Written:vec![Path], Unchanged:0 },
 
 		Err(_) => Report::default(),
 	}

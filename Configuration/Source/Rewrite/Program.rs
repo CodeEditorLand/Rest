@@ -695,10 +695,42 @@ pub fn Host_Invoke_Expression() -> String {
 
 /// Substitute the matched source text for the template placeholder, and the
 /// host invoke token for the active host template's `Invoke` binding.
+///
+/// The compiled program keeps its leading comment header (`// @ts-nocheck`
+/// and the JSDoc block); that header is dropped first so an expression-shaped
+/// program (`Icon/JoinShape`) splices as its bare expression and the anchor
+/// matches the compiled module.
 fn Template(Program:&str, Anchor:&str) -> String {
+	let Program = Strip_Header(Program);
+
 	Program
 		.replace(Placeholder, Anchor)
 		.replace(Host_Invoke_Token, &Host_Invoke_Expression())
+}
+
+/// Drop the leading comment header of a compiled program.
+fn Strip_Header(Program:&str) -> &str {
+	let mut Rest = Program.trim_start();
+
+	loop {
+		if Rest.starts_with("//") {
+			Rest = match Rest.find('\n') {
+				Some(At) => Rest[At + 1..].trim_start(),
+
+				None => "",
+			};
+		} else if Rest.starts_with("/*") {
+			Rest = match Rest.find("*/") {
+				Some(At) => Rest[At + 2..].trim_start(),
+
+				None => Rest,
+			};
+		} else {
+			break;
+		}
+	}
+
+	Rest
 }
 
 /// Render one program expression: substitute the anchor and named values, then

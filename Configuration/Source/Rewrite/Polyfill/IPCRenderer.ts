@@ -635,6 +635,7 @@ function ServeSharedProcessPort(Port: MessagePort): void {
 
 			InvokeMountainRaw(
 				TauriCommand,
+
 				CoerceTauriParameters(
 					ChannelName,
 
@@ -919,6 +920,7 @@ class IPCRendererImpl implements IPCRenderer {
 
 		InvokeMountainRaw(
 			Command,
+
 			CoerceTauriParameters(ChannelName, "readFile", Body),
 		)
 			.then((Result) => {

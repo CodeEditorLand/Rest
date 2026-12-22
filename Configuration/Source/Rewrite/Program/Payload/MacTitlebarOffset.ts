@@ -146,6 +146,7 @@
 				const Apply = (): void => {
 					document.body?.classList.toggle(
 						"land-fullscreen",
+
 						IsFullscreen(),
 					);
 				};

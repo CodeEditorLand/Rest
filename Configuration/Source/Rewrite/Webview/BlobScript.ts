@@ -138,8 +138,11 @@
 	 */
 	function rewriteCachedURLs(html, pendingOut) {
 		var seen = {};
+
 		var urls = [];
+
 		var match;
+
 		while (
 			(match = /(?:src|href)\s*=\s*("|')([^"']+)\1/g.exec(html)) !== null
 		) {

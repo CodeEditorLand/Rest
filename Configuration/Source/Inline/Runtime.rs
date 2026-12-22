@@ -115,10 +115,10 @@ fn Definition(Name:&str, Local:String) -> String {
 		None => return String::new(),
 	};
 
-	// esbuild emits the function and then a trailing
-	// `export { _name as default };`, so the export is cut where it starts
-	// rather than assumed to be a prefix. Inlining two helpers into one module
-	// would otherwise declare `default` twice.
+	// The compiled helper may end with a trailing `export { _name as default
+	// };` (esbuild shape), so the export is cut where it starts rather than
+	// assumed to be a prefix. Inlining two helpers into one module would
+	// otherwise declare `default` twice.
 	let Body = match Source.find("\nexport {") {
 		Some(Index) => Source[..Index].to_string(),
 
