@@ -5,7 +5,7 @@
  *
  * ## Contract
  *
- * - `installFileProtocolShim()`: claims `__FILE_PROTOCOL_SHIM_INSTALLED__` and replaces `window.fetch` with an interceptor that routes matching URLs to a protocol handler; a second call is a no-op.
+ * - `installFileProtocolShim()`: claims `__FILE_PROTOCOL_SHIM_INSTALLED__` and replaces `window.fetch` with an interceptor that routes matching URLs to a protocol handler; a second call is a no-op. This module is the sole owner of `vscode-file://` fetch interception (Wind's `Shim/NetworkProxy.ts` is a no-op).
  * - `vscode-file://`: `GET` reads through `file:read` with the decoded path as the first positional argument and returns the bytes as a `Uint8Array`; `PUT`/`POST` and any other method fail and the handler returns the error in the response.
  * - `vscode-userdata://`: reads `file:user_data_path`, then `file:read` with `<userData>/<path>`; any failure returns empty content with no error.
  * - `vscode-resource://`: calls `cocoon:get_extension_resource` with `{ extension_id, resource_path }`.
