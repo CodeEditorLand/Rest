@@ -48,12 +48,15 @@ use std::{
 };
 
 use rustls::ServerConfig;
+
 use rustls_pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
+
 use tokio::{
 	io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt},
 	net::TcpListener,
 	sync::broadcast,
 };
+
 use tokio_rustls::TlsAcceptor;
 
 use super::{Inject, Mount};
@@ -61,6 +64,7 @@ use super::{Inject, Mount};
 /// The dev-session record served at `/_dev/state`.
 #[derive(Clone, Default)]
 pub struct State {
+
 	/// The Land root the session watches.
 	pub Root:String,
 
@@ -81,6 +85,7 @@ pub struct State {
 }
 
 impl State {
+
 	/// The JSON document `/_dev/state` returns.
 	pub fn Json(&self) -> String {
 		serde_json::json!({
@@ -97,6 +102,7 @@ impl State {
 
 /// The live dev server.
 pub struct Server {
+
 	/// The bound port (the requested port, or the OS-chosen one for `0`).
 	pub Port:u16,
 
@@ -116,6 +122,7 @@ pub struct Server {
 ///
 /// Returns an error when `127.0.0.1:Port` cannot be bound.
 pub async fn Fn(Port:u16) -> anyhow::Result<Server> {
+
 	Fn_Mounted(Port, Vec::new(), Arc::new(Mutex::new(State::default()))).await
 }
 
@@ -131,6 +138,7 @@ pub async fn Fn_Mounted(
 
 	State:Arc<Mutex<State>>,
 ) -> anyhow::Result<Server> {
+
 	Bind(Port, Mounts, State, None).await
 }
 
@@ -150,12 +158,14 @@ pub async fn Fn_Mounted_Tls(
 
 	TlsDir:&Path,
 ) -> anyhow::Result<Server> {
+
 	Bind(Port, Mounts, State, Some(Tls_Acceptor(TlsDir)?)).await
 }
 
 /// The certificate and key files inside `TlsDir`: the Sky dev-server pair
 /// when present, else the generic names.
 fn Tls_Paths(TlsDir:&Path) -> (PathBuf, PathBuf) {
+
 	let Dev =
 		(TlsDir.join("dev-server.pem"), TlsDir.join("dev-server-key.pem"));
 
@@ -175,12 +185,14 @@ fn Tls_Paths(TlsDir:&Path) -> (PathBuf, PathBuf) {
 /// Build the TLS acceptor from `TlsDir`, generating and saving a self-signed
 /// loopback certificate on first use.
 fn Tls_Acceptor(TlsDir:&Path) -> anyhow::Result<TlsAcceptor> {
+
 	let (Cert_Path, Key_Path) = Tls_Paths(TlsDir);
 
 	let (Cert_Pem, Key_Pem) = match (Cert_Path.is_file(), Key_Path.is_file()) {
 		(true, true) => {
 			(
 				std::fs::read_to_string(&Cert_Path)?,
+
 				std::fs::read_to_string(&Key_Path)?,
 			)
 		},
@@ -190,6 +202,7 @@ fn Tls_Acceptor(TlsDir:&Path) -> anyhow::Result<TlsAcceptor> {
 
 			let Params = rcgen::CertificateParams::new(vec![
 				String::from("localhost"),
+
 				String::from("127.0.0.1"),
 			])?;
 
@@ -244,6 +257,7 @@ async fn Bind(
 
 	Acceptor:Option<TlsAcceptor>,
 ) -> anyhow::Result<Server> {
+
 	let Listener = TcpListener::bind(("127.0.0.1", Port)).await?;
 
 	let Bound = Listener.local_addr()?.port();
@@ -284,9 +298,13 @@ async fn Bind(
 
 						let _ = Serve(
 							&mut Tls_Stream,
+
 							Bound,
+
 							Sender,
+
 							&Mounts,
+
 							&State,
 						)
 						.await;
@@ -306,6 +324,7 @@ async fn Bind(
 }
 
 impl Server {
+
 	/// The endpoint URL a page's EventSource and the app load from.
 	pub fn Url(&self) -> String {
 		let Scheme = match self.Tls {
@@ -341,6 +360,7 @@ impl Server {
 
 /// Content type by file extension.
 fn Mime(Path:&Path) -> &'static str {
+
 	let Extension = Path
 		.extension()
 		.and_then(|Each| Each.to_str())
@@ -396,6 +416,7 @@ async fn Respond<S:AsyncRead + AsyncWrite + Unpin>(
 
 	Body:&[u8],
 ) -> std::io::Result<()> {
+
 	let Reason = match Status {
 		200 => "OK",
 
@@ -440,6 +461,7 @@ async fn Serve<S:AsyncRead + AsyncWrite + Unpin>(
 
 	State:&Arc<Mutex<State>>,
 ) -> std::io::Result<()> {
+
 	let mut Buffer = [0u8; 4096];
 
 	let Read = Stream.read(&mut Buffer).await?;
@@ -502,8 +524,11 @@ async fn Serve<S:AsyncRead + AsyncWrite + Unpin>(
 
 		return Respond(
 			Stream,
+
 			200,
+
 			"application/json; charset=utf-8",
+
 			Body.as_bytes(),
 		)
 		.await;
@@ -512,8 +537,11 @@ async fn Serve<S:AsyncRead + AsyncWrite + Unpin>(
 	if Method != "GET" && Method != "HEAD" {
 		return Respond(
 			Stream,
+
 			405,
+
 			"application/json; charset=utf-8",
+
 			b"{\"error\":\"method not allowed\"}",
 		)
 		.await;
@@ -522,8 +550,11 @@ async fn Serve<S:AsyncRead + AsyncWrite + Unpin>(
 	let Some(File) = Mount::Resolve(Mounts, Path) else {
 		return Respond(
 			Stream,
+
 			404,
+
 			"application/json; charset=utf-8",
+
 			serde_json::json!({"error":"not found","path":Path})
 				.to_string()
 				.as_bytes(),
@@ -538,8 +569,11 @@ async fn Serve<S:AsyncRead + AsyncWrite + Unpin>(
 			let Ok(Text) = std::fs::read_to_string(&File) else {
 				return Respond(
 					Stream,
+
 					404,
+
 					"application/json",
+
 					b"{\"error\":\"unreadable\"}",
 				)
 				.await;
@@ -552,8 +586,11 @@ async fn Serve<S:AsyncRead + AsyncWrite + Unpin>(
 			let Ok(Bytes) = std::fs::read(&File) else {
 				return Respond(
 					Stream,
+
 					404,
+
 					"application/json",
+
 					b"{\"error\":\"unreadable\"}",
 				)
 				.await;

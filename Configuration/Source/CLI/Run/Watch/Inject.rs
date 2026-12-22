@@ -34,6 +34,7 @@ const Live_Reload_Program:&str =
 
 /// The block text for `Port`.
 fn Block(Port:u16) -> String {
+
 	let Script = Live_Reload_Program
 		.trim_end()
 		.replace("__LAND_PORT__", &Port.to_string());
@@ -44,14 +45,18 @@ fn Block(Port:u16) -> String {
 /// Patch one HTML text: replace the marked block or insert one before
 /// `</body>` (append when there is no body).
 pub fn Patch_Text(Text:&str, Port:u16) -> String {
+
 	let Block = Block(Port);
 
 	match (Text.find(Marker_Begin), Text.find(Marker_End)) {
 		(Some(Begin), Some(End)) if End > Begin => {
 			format!(
 				"{}{}{}",
+
 				&Text[..Begin],
+
 				Block,
+
 				&Text[End + Marker_End.len()..]
 			)
 		},
@@ -68,6 +73,7 @@ pub fn Patch_Text(Text:&str, Port:u16) -> String {
 
 /// Patch one HTML file; returns true when its bytes changed.
 pub fn Fn_File(File:&Path, Port:u16) -> bool {
+
 	let Ok(Text) = std::fs::read_to_string(File) else {
 		return false;
 	};
@@ -83,6 +89,7 @@ pub fn Fn_File(File:&Path, Port:u16) -> bool {
 
 /// Patch every HTML file under `Target`; returns the number changed.
 pub fn Fn(Target:&Path, Port:u16) -> usize {
+
 	let mut Files:Vec<PathBuf> = Vec::new();
 
 	Collect(Target, &mut Files);
@@ -100,6 +107,7 @@ pub fn Fn(Target:&Path, Port:u16) -> usize {
 
 /// Walk `Dir` for HTML files, skipping build-owned asset directories.
 fn Collect(Dir:&Path, Out:&mut Vec<PathBuf>) {
+
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};
@@ -110,6 +118,7 @@ fn Collect(Dir:&Path, Out:&mut Vec<PathBuf>) {
 		if Path.is_dir() {
 			if matches!(
 				Each.file_name().to_str(),
+
 				Some(
 					"Static"
 						| "node_modules"
