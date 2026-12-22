@@ -18,6 +18,7 @@
  */
 
 if (configuration.profiles) {
+
 	/** URI scheme used for every default profile resource path. */
 	const Scheme = "vscode-userdata";
 
@@ -62,18 +63,22 @@ if (configuration.profiles) {
 }
 
 if (!configuration.colorScheme) {
+
 	configuration.colorScheme = { dark: false, highContrast: false };
 }
 
 if (!Array.isArray(configuration.detectedProfiles)) {
+
 	configuration.detectedProfiles = [];
 }
 
 if (!configuration.externalTerminal) {
+
 	configuration.externalTerminal = { linux: {}, osx: {}, windows: {} };
 }
 
 if (!Array.isArray(configuration.perfMarks)) {
+
 	configuration.perfMarks = [];
 }
 
@@ -81,5 +86,6 @@ if (
 	configuration.backupPath !== undefined &&
 	typeof configuration.backupPath !== "string"
 ) {
+
 	configuration.backupPath = "";
 }

@@ -25,6 +25,7 @@ performance.mark("land:wb:main");
 const HostInvoke = () => __LAND_HOST_INVOKE__;
 
 try {
+
 	/** Sends one `diagnostic:log` call to the host; failures are swallowed. */
 	const Log = (Tag: string, Message: string, ...Extras: unknown[]) => {
 		try {
@@ -94,6 +95,7 @@ try {
 
 	setTimeout(() => Advance(4), 1500);
 } catch (_e: any) {
+
 	performance.mark("land:wb:mainError");
 
 	try {
