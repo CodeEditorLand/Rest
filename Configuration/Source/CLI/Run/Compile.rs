@@ -9,9 +9,10 @@
 //!   `Configuration::Compile::Struct` from the arguments - `Input`, `Output`,
 //!   `Parallel`, `Exclude`, and `Run::Options::Fn` - runs `Compiler::Run::Fn`,
 //!   then applies the store's fold rules to the output through `Apply::Defines`
-//!   and prints the folded and refused counts. The implicit `__INCREMENT__`
-//!   global comes from `Common::Build::Increment::Value()` unless the caller
-//!   explicitly supplied one.
+//!   and prints the folded and refused counts. The implicit `__DEV__`,
+//!   `__TRACK_DISPOSABLES__` and `__INCREMENT__` globals come from
+//!   `Common::Build::Dev` and `Common::Build::Increment` unless the caller
+//!   explicitly supplied them.
 //! - Refuses a missing `--Input` or `--Output` at parse time (mechanism:
 //!   required clap arguments) and a compiler error (mechanism:
 //!   `anyhow::Result`); fold refusals are printed, not returned.
@@ -186,18 +187,30 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 		}
 	}
 
-	// The increment provider: every Rest compile consumes the canonical value
-	// unless the caller explicitly supplied `__INCREMENT__` (for example a
-	// test). This keeps Worker/Wind/Common output informed without shell or
-	// Node helpers deciding the prefix or fallback.
-	if !Raw
-		.iter()
-		.any(|Each| Each.trim_start().starts_with("__INCREMENT__="))
-	{
-		Raw.push(format!(
-			"__INCREMENT__={:?}",
-			Common::Build::Increment::Value()
-		));
+	// The provider-owned globals: every Rest compile consumes the canonical
+	// values unless the caller explicitly supplied them (for example a test).
+	// This keeps Worker/Wind/Common output informed without shell or Node
+	// helpers deciding the derivations.
+	let Implicit:[(&str, String); 3] = [
+		("__DEV__", Common::Build::Dev::Value().to_string()),
+
+		(
+			"__TRACK_DISPOSABLES__",
+			Common::Build::Dev::Track_Value().to_string(),
+		),
+
+		("__INCREMENT__", format!("{:?}", Common::Build::Increment::Value())),
+	];
+
+	for (Key, Value) in Implicit {
+		let Prefix = format!("{Key}=");
+
+		if !Raw
+			.iter()
+			.any(|Each| Each.trim_start().starts_with(&Prefix))
+		{
+			Raw.push(format!("{Key}={Value}"));
+		}
 	}
 
 	let Extra = Defines(&Raw);

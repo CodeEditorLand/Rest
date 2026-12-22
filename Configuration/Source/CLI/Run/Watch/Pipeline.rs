@@ -574,7 +574,7 @@ impl Runner {
 
 		let Increment = self.Increment();
 
-		let Final = {
+		let (Final, Dev, Track) = {
 			let mut Env:std::collections::HashMap<String, String> =
 				std::env::vars().collect();
 
@@ -582,7 +582,13 @@ impl Runner {
 				Env.insert("Increment".to_string(), Increment.to_string());
 			}
 
-			Common::Build::Increment::Resolve(&Env)
+			(
+				Common::Build::Increment::Resolve(&Env),
+
+				Common::Build::Dev::Resolve(&Env),
+
+				Common::Build::Dev::Track(&Env),
+			)
 		};
 
 		tokio::task::spawn_blocking(move || {
@@ -601,6 +607,10 @@ impl Runner {
 			}
 
 			Command.env("__INCREMENT__", &Final);
+
+			Command.env("__DEV__", Dev.to_string());
+
+			Command.env("__TRACK_DISPOSABLES__", Track.to_string());
 
 			if let Some(Variant) = Variant.as_deref() {
 				Command.env("Variant", Variant);
