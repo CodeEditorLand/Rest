@@ -18,6 +18,7 @@ use bbtree::unsync::BBTreeMap;
 pub fn Fn(
 	Receipts:&[super::Receipt::Struct],
 ) -> Vec<super::TimelineRow::Struct> {
+
 	let mut Order:Vec<&super::Receipt::Struct> = Receipts.iter().collect();
 
 	Order.sort_by(|Left, Right| Left.Date.cmp(&Right.Date));

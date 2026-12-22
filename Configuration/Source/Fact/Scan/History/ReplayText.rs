@@ -31,15 +31,20 @@ pub fn Fn(
 
 	Blob:&str,
 ) -> super::Receipt::Struct {
+
 	let Kinds = crate::Fact::Kinds::Static();
 
 	let Enums = BBTreeMap::new();
 
 	let Part = crate::Fact::Scan::Collect::Fn(
 		Path::new(Path),
+
 		Path,
+
 		Some(Text),
+
 		Kinds,
+
 		&Enums,
 	);
 

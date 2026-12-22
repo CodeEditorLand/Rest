@@ -16,6 +16,7 @@
 /// Per revision the ids added and removed relative to the previous (older)
 /// revision, oldest-first.
 pub fn Fn(Receipts:&[super::Receipt::Struct]) -> Vec<super::Change::Struct> {
+
 	let mut Order:Vec<&super::Receipt::Struct> = Receipts.iter().collect();
 
 	Order.sort_by(|Left, Right| Left.Date.cmp(&Right.Date));
@@ -40,6 +41,7 @@ pub fn Fn(Receipts:&[super::Receipt::Struct]) -> Vec<super::Change::Struct> {
 
 						Eliminated
 					},
+
 					{
 						let Eliminated:Vec<String> = Before
 							.Ids
