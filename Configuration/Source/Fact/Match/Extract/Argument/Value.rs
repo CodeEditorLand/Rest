@@ -17,7 +17,6 @@
 //!   source span.
 
 use oxc_ast::ast::{Argument, CallExpression};
-
 use oxc_span::GetSpan;
 
 /// One call argument resolved to a string key.
@@ -30,7 +29,6 @@ pub fn Fn(
 
 	Consts:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Option<String> {
-
 	match Call.arguments.get(Index) {
 		Some(Argument::StringLiteral(One)) => {
 			One.value.as_str().map(str::to_string)
