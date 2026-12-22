@@ -164,9 +164,9 @@ fn SelectedSchemaDispatchesToTerminal() {
 	let Selections = [Configure::Selection {
 		Subject:Configure::Subject::Schema,
 
-		Property:Configure::Terminal::Property,
+		Property:Configure::Terminal::Property.to_string(),
 
-		Module:"vs/workbench/contrib/terminal/common/terminalConfiguration.js",
+		Module:"vs/workbench/contrib/terminal/common/terminalConfiguration.js".to_string(),
 	}];
 
 	let Outcome = Configure::Selected(
