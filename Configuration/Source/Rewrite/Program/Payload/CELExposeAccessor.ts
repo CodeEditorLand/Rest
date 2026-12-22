@@ -22,7 +22,10 @@
  *   existing workbench services, plus the canonical alias keys
  *   `ViewsService`, `QuickInputService`, `ProgressService`, `EditorService`,
  *   `CommandService`, `SCMService`, `Tests`, `DecorationsService` and
- *   `OutputService` (same instances as their short keys).
+ *   `OutputService` (same instances as their short keys). `QuickDiff` and
+ *   `QuickDiffService` expose `IQuickDiffService` from
+ *   `vs/workbench/contrib/scm/common/quickDiff.js` so Sky's SCM shim can
+ *   register its primary quick-diff provider.
  * - `OnWorkbenchReady(Workbench)`: stashes `__CEL_WORKBENCH__` and dispatches
  *   `cel:workbench-ready` on `window`.
  * - Imported by the three workbench-creating modules (`web.main.js` and
@@ -106,6 +109,8 @@ import { IViewDescriptorService } from "../common/views.js";
 import { ICustomEditorService } from "../contrib/customEditor/common/customEditor.js";
 
 import { IDebugService } from "../contrib/debug/common/debug.js";
+
+import { IQuickDiffService } from "../contrib/scm/common/quickDiff.js";
 
 import { ISCMService } from "../contrib/scm/common/scm.js";
 
@@ -406,6 +411,19 @@ export const ExposeAccessor = (InstantiationService) => {
 				InstantiationService,
 
 				IQuickInputService,
+			),
+
+			// `IQuickDiffService` - Sky's SCM shim registers its primary
+			// quick-diff provider here (`addQuickDiffProvider`) so the
+			// workbench gutter/editor invokes the extension's
+			// `provideOriginalResource` through Cocoon's reverse route.
+			// `QuickDiffService` is the canonical alias for the same instance.
+			QuickDiff: Resolve(InstantiationService, IQuickDiffService),
+
+			QuickDiffService: Resolve(
+				InstantiationService,
+
+				IQuickDiffService,
 			),
 
 			RegisteredEditorPriority,

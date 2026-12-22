@@ -134,7 +134,10 @@ The crate is a bounded set of modules rather than one pipeline function:
     `Compiler::Struct::Compile` takes a file's text to its output path through
     parse, transform and generate in one block. The allocator and the AST it
     owns are dropped together before the next file is read. A parse, transform
-    or codegen failure becomes an `anyhow` error naming the stage.
+    or codegen failure becomes an `anyhow` error naming the stage. `Build::Fn`
+    performs a real compile (not a stub); `Walk` fixes cover the walk edge
+    cases; `Mangle`, `StripComments` and `Minify` are first-class flags; and
+    extension user roots are included when compiling extension trees.
 
 - **Typed Configuration.**
 
@@ -149,9 +152,11 @@ The crate is a bounded set of modules rather than one pipeline function:
 
     `Rest Compile` builds a selected root with `--Input`, `--Output`,
     `--Target`, `--Module`, `--SourceMaps`, `--UseDefineForClassFields`,
-    `--Parallel` and `--Exclude`. `Rest Watch` recompiles one changed file on
-    every write using the same options value. There is no exclusion flag,
-    because a watched rebuild rebuilds the file that changed.
+    `--Parallel`, `--Exclude`, `--Minify`, `--Mangle` and `--StripComments`.
+    `Rest Watch` recompiles one changed file on every write using the same
+    options value. There is no exclusion flag, because a watched rebuild
+    rebuilds the file that changed. The live watch `Pipeline` runs
+    `Substitute::Install` as part of its rewrite pass.
 
 - **Server Build.**
 
@@ -160,7 +165,9 @@ The crate is a bounded set of modules rather than one pipeline function:
     runs the phases that carry extensions, scan dependencies, bundle
     stylesheets, write generated artefacts and map the tree. The layout is one
     value (`Layout::Struct`): `src` in, `Target/Microsoft/VSCode` out, `out/`
-    and `extensions/` beside it.
+    and `extensions/` beside it. The rewritten output includes
+    `ExtHostShim.Written` alongside the builtin, search, telemetry and asset
+    rewrite outputs.
 
 - **Product Flavours.**
 
@@ -205,7 +212,12 @@ The crate is a bounded set of modules rather than one pipeline function:
     (stylesheet and file-icon URL chains) and `OutputFolder` (the lazy
     output-folder rejection). `Loader` and `Worker` find their constructions by
     AST shape. `Icon` and `OutputFolder` anchor on exact emitted text. Each
-    records `Absent` rather than a silent miss.
+    records `Absent` rather than a silent miss. The polyfill rewrites cover
+    `FileProtocol` (routes to `extensions:get` / `file:read`), `IPCRenderer`
+    (real Tauri listeners and event mapping), `Process` (nativeHost commands),
+    `Search` (`clearCache`), host-aware `Webview` (`BlobScript` and CSP),
+    `CELExposeAccessor` (exposes `OutputChannelRegistry` and `Decorations` plus
+    aliases) and `ModuleBootstrap` (the MessagePort pair).
 
 - **Typed Substitutions.**
 
@@ -214,13 +226,15 @@ The crate is a bounded set of modules rather than one pipeline function:
     places the provider. `Materialize` turns a contract into a re-export module.
     `Select` finds the contract that owns a module. `Apply` walks a root and
     writes a module only when its bytes differ. `Substitute::Install` places the
-    real providers the compiled tree runs with: the telemetry service
+    real providers the compiled tree runs with - 4 realised contracts across 3
+    providers: the telemetry service
     (`CELTelemetryService.js`, forwarding to Mountain's
     `customEndpointTelemetry:publicLog*` handlers), both workbench update
     variants (`CELUpdateService.js`, calling Mountain's `update:*` handlers),
     and the extension gallery (`CELGalleryService.js`, extending the copied
     `CELNativeExtensionGalleryService.js` and calling Mountain's `extensions:*`
-    handlers). `Rewrite::Telemetry` rewrites the upstream 1DS endpoint modules.
+    handlers). It also runs in the live watch `Pipeline`.
+    `Rewrite::Telemetry` rewrites the upstream 1DS endpoint modules.
 
 - **Artifact Placement.**
 
