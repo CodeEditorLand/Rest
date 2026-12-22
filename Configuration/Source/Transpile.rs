@@ -1,0 +1,114 @@
+//! # Transpile: one TypeScript source to JavaScript with OXC
+//!
+//! ## Contract
+//!
+//! - `Fn(Source: &str, FilePath: &str, Format: Option<&str>) -> Result<String, String>`:
+//!   parses `Source` as the `SourceType` derived from `FilePath`, runs OXC's
+//!   semantic pass with enum evaluation, transforms TypeScript away, and
+//!   generates JavaScript with comments preserved.
+//! - `Format` selects the module transform: `Some("esm")` -> ESM,
+//!   `Some("cjs")` -> CommonJS, anything else -> preserve the module syntax
+//!   as written.
+//! - Refuses a parse, semantic, transform or codegen error as `Err` naming the
+//!   file and the stage (mechanism: `Result`).
+//!
+//! ## Limits
+//!
+//! - Single-file only: no module resolution, alias, or bundling (see
+//!   `Bundler`).
+//! - Uses OXC's `esnext` target; no downlevel target is accepted here.
+
+use std::path::Path;
+
+use oxc_allocator::Allocator;
+use oxc_codegen::{Codegen, CodegenOptions, CommentOptions};
+use oxc_parser::Parser;
+use oxc_semantic::SemanticBuilder;
+use oxc_span::SourceType;
+use oxc_transformer::{
+	EnvOptions, Module as OxcModule, TransformOptions, Transformer, TypeScriptOptions,
+};
+
+/// Transpile one TypeScript source into JavaScript.
+pub fn Fn(Source:&str, FilePath:&str, Format:Option<&str>) -> Result<String, String> {
+	let Allocator = Allocator::default();
+
+	let Kind = SourceType::from_path(Path::new(FilePath))
+		.unwrap_or_else(|_| SourceType::mjs());
+
+	let Return = Parser::new(&Allocator, Source, Kind).parse();
+
+	if !Return.diagnostics.is_empty() {
+		let Messages:Vec<String> =
+			Return.diagnostics.iter().map(|Each| Each.to_string()).collect();
+
+		return Err(format!(
+			"Cannot compile {FilePath}: parse errors: {}",
+			Messages.join("; ")
+		));
+	}
+
+	let mut Program = Return.program;
+
+	Program.source_type = Kind;
+
+	let Semantic = SemanticBuilder::new().with_enum_eval(true).build(&Program);
+
+	if Semantic.diagnostics.has_errors() {
+		let Messages:Vec<String> =
+			Semantic.diagnostics.iter().map(|Each| Each.to_string()).collect();
+
+		return Err(format!(
+			"Cannot compile {FilePath}: semantic errors: {}",
+			Messages.join("; ")
+		));
+	}
+
+	let Scoping = Semantic.semantic.into_scoping();
+
+	let mut Environment = EnvOptions::from_target("esnext")
+		.map_err(|Cause| format!("Cannot compile {FilePath}: {Cause}"))?;
+
+	Environment.module = match Format {
+		Some("esm") => OxcModule::Esm,
+
+		Some("cjs") => OxcModule::CommonJS,
+
+		_ => OxcModule::Preserve,
+	};
+
+	let mut TypeScript = TypeScriptOptions::default();
+
+	TypeScript.only_remove_type_imports = false;
+
+	let Options = TransformOptions {
+		env:Environment,
+
+		typescript:TypeScript,
+
+		..TransformOptions::default()
+	};
+
+	let Built = Transformer::new(&Allocator, Path::new(FilePath), &Options)
+		.build_with_scoping(Scoping, &mut Program);
+
+	if Built.diagnostics.has_errors() {
+		let Messages:Vec<String> =
+			Built.diagnostics.iter().map(|Each| Each.to_string()).collect();
+
+		return Err(format!(
+			"Cannot compile {FilePath}: transform errors: {}",
+			Messages.join("; ")
+		));
+	}
+
+	Ok(Codegen::new()
+		.with_options(CodegenOptions {
+			comments:CommentOptions::default(),
+
+			..CodegenOptions::default()
+		})
+		.with_source_type(Kind)
+		.build(&Program)
+		.code)
+}

@@ -87,6 +87,7 @@ pem = { workspace = true }
 rayon = { workspace = true }
 rcgen = { workspace = true }
 regex = { workspace = true }
+rolldown = { workspace = true }
 rustls = { workspace = true }
 rustls-pki-types = { workspace = true }
 serde = { workspace = true }

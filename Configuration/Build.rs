@@ -85,7 +85,7 @@ fn Compile(
 
 	Out:&std::path::Path,
 
-	_Format:Option<&str>,
+	Format:Option<&str>,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	use oxc_allocator::Allocator;
 	use oxc_codegen::{Codegen, CodegenOptions, CommentOptions};
@@ -153,7 +153,13 @@ fn Compile(
 			)
 		})?;
 
-	Environment.module = OxcModule::Esm;
+	Environment.module = match Format {
+		Some("esm") => OxcModule::Esm,
+
+		Some("cjs") => OxcModule::CommonJS,
+
+		_ => OxcModule::Preserve,
+	};
 
 	let mut TypeScript = TypeScriptOptions::default();
 

@@ -189,6 +189,10 @@ fn Apply_Element(Text:&str) -> Effect {
 }
 
 /// The five literal rewrites of the service-worker patch, in upstream order.
+///
+/// Each anchor and replacement is a fenced `ts` asset under
+/// `Webview/ServiceWorker/`; `Hosted::Markdown::FenceBody::Fn` strips the
+/// fence before matching or splicing.
 const Service_Worker_Edits:&[(&str, &str, &str)] = &[
 	(
 		"disableServiceWorker default",
@@ -230,6 +234,14 @@ fn Patch_Service_Worker(Text:&str) -> Step {
 	let mut Current = Text.to_string();
 
 	for &(Name, Anchor, Replacement) in Service_Worker_Edits {
+		let Anchor = Hosted::Markdown::FenceBody::Fn(Anchor);
+
+		let Anchor = Anchor.trim_end();
+
+		let Replacement = Hosted::Markdown::FenceBody::Fn(Replacement);
+
+		let Replacement = Replacement.trim_end();
+
 		match Current.find(Anchor) {
 			Some(At) => {
 				Current.replace_range(At..At + Anchor.len(), Replacement);
@@ -255,7 +267,7 @@ const Sandbox_Element_Pattern:&str =
 	r##"element\.sandbox\.add\([^)]*['\"]allow-scripts['\"][^)]*\);"##;
 
 /// The comment that replaces the sandbox call.
-const Sandbox_Replacement:&str = include_str!("Webview/SandboxComment.js");
+const Sandbox_Replacement:&str = include_str!("Webview/SandboxComment.md");
 
 /// Replace the sandbox call with the explanatory comment.
 fn Patch_Sandbox(Text:&str, Pattern:&str, Label:&str) -> Step {
@@ -266,6 +278,10 @@ fn Patch_Sandbox(Text:&str, Pattern:&str, Label:&str) -> Step {
 
 		false => {},
 	}
+
+	let Sandbox_Replacement = Hosted::Markdown::FenceBody::Fn(Sandbox_Replacement);
+
+	let Sandbox_Replacement = Sandbox_Replacement.trim_end();
 
 	let Compiled = match Regex::new(Pattern) {
 		Ok(Each) => Each,
