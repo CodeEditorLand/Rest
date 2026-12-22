@@ -147,6 +147,11 @@ pub enum Enum {
 		/// Port of the live-reload endpoint (default LiveReloadPort or 35729)
 		#[arg(long = "Port")]
 		Port:Option<u16>,
+
+		/// Sky shell variant the live loop builds (e.g. `Mountain` for the
+		/// Tauri app; passed to the turbo `prepublishOnly` env)
+		#[arg(long = "Variant")]
+		Variant:Option<String>,
 	},
 
 	/// Compile Land's own Element TypeScript with this compiler

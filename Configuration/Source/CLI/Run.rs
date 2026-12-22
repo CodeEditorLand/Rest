@@ -126,6 +126,7 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			UseDefineForClassFields,
 			Live,
 			Port,
+			Variant,
 		}) => {
 			Watch::Fn(&Watch::Struct {
 				Input,
@@ -136,6 +137,7 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 				UseDefineForClassFields,
 				Live,
 				Port,
+				Variant,
 			})
 			.await
 		},
