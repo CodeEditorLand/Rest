@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: the bundle request - entry, output file, format, platform,
-//!   minify, source maps, externals, defines, banner and keep-names.
+//!   minify, source maps, externals, defines and define file, aliases, banner
+//!   and keep-names.
 //! - `Fn(&Struct) -> anyhow::Result<()>`: maps the request to
 //!   `Bundler::Options` and runs Rolldown; refuses an unknown format or
 //!   platform, a malformed define, or a Rolldown failure (mechanism:
