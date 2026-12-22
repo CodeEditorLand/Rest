@@ -25,9 +25,16 @@
  *   method declaration; only the method text is spliced, never the class.
  * - Depends on the target module's `this`, `DeferredPromise` and
  *   `DisposableStore` bindings, hence `// @ts-nocheck`.
+ * - `onProcessData`, `onProcessExit`, `onProcessReady` and `onDidChangeProperty`
+ *   are fed by Mountain's `sky://terminal/*` events (the last through the
+ *   `localPty.onDidChangeProperty` row in the Rest IPC bridge);
+ *   `onProcessReplay`, `onProcessOrphanQuestion` and `onDidRequestDetach`
+ *   subscribe to the same proxy but Mountain emits no matching events today,
+ *   so those callbacks stay silent until the host gains them.
  */
 
 class TerminalBody {
+
 	async _connectToDirectProxy() {
 		/*! [Land] Bypass acquirePort('vscode:createPtyHostMessageChannel'); */
 		// Tauri has no Electron utility-process MessagePort. Route every
