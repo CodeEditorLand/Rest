@@ -3,8 +3,10 @@
 //! ## Contract
 //!
 //! - `Subject`: what a selection is about: `Capability(<ID>)` or
-//!   `Contribution(<ID>)`.
-//! - `Selection`: one selected `Subject` and the `Module` that realises it.
+//!   `Contribution(<ID>)`; the name is owned text so a store resolver can build
+//!   it.
+//! - `Selection`: one selected `Subject` and the owned `Module` path that
+//!   realises it.
 //! - `Marker`: the text every disabled module contains.
 //! - `Body`: the inert module body that replaces a disabled module.
 //! - `Witness() -> Vec<Selection>`: the six historic module paths, kept as a
@@ -22,6 +24,9 @@
 //!   commands the product uses must be narrowed to a registration removal, not
 //!   selected here.
 //! - `Witness` is a differential witness, not the production selection input.
+//! - `Subject` and `Module` are owned `String`s so a resolver can build them,
+//!   but the `Freeze` schema has no `Disable` kind: no store row resolves
+//!   these selections yet.
 //!
 //! Because: the architecture is the set of registered contributions and the
 //! capabilities they require, and the module paths are a drifting projection of
@@ -31,10 +36,10 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Subject {
 	/// A capability the product does not provide.
-	Capability(&'static str),
+	Capability(String),
 
 	/// A contribution, named by the identity VS Code itself declares.
-	Contribution(&'static str),
+	Contribution(String),
 }
 
 /// One selected subject and the module that currently realises it.
@@ -44,7 +49,7 @@ pub struct Selection {
 	pub Subject:Subject,
 
 	/// Where the subject is realised today, as a path inside the module root.
-	pub Module:&'static str,
+	pub Module:String,
 }
 
 /// The text every disabled module contains.
@@ -62,38 +67,42 @@ pub const Body:&str = "// [Land] disabled by DisableUnusedServices \
 pub fn Witness() -> Vec<Selection> {
 	vec![
 		Selection {
-			Subject:Subject::Capability("UpdateDelivery"),
+			Subject:Subject::Capability("UpdateDelivery".to_string()),
 
-			Module:"workbench/contrib/update/browser/update.contribution.js",
+			Module:"workbench/contrib/update/browser/update.contribution.js".to_string(),
 		},
 		Selection {
-			Subject:Subject::Capability("UpdateDelivery"),
+			Subject:Subject::Capability("UpdateDelivery".to_string()),
 
 			Module:"workbench/contrib/update/electron-browser/update.\
-			        contribution.js",
+			        contribution.js"
+				.to_string(),
 		},
 		Selection {
-			Subject:Subject::Capability("IssueReporter"),
+			Subject:Subject::Capability("IssueReporter".to_string()),
 
-			Module:"workbench/contrib/issue/browser/issue.contribution.js",
+			Module:"workbench/contrib/issue/browser/issue.contribution.js".to_string(),
 		},
 		Selection {
-			Subject:Subject::Capability("IssueReporter"),
+			Subject:Subject::Capability("IssueReporter".to_string()),
 
 			Module:"workbench/contrib/issue/electron-browser/issue.\
-			        contribution.js",
+			        contribution.js"
+				.to_string(),
 		},
 		Selection {
-			Subject:Subject::Capability("SettingsSync"),
+			Subject:Subject::Capability("SettingsSync".to_string()),
 
 			Module:"workbench/contrib/userDataSync/browser/userDataSync.\
-			        contribution.js",
+			        contribution.js"
+				.to_string(),
 		},
 		Selection {
-			Subject:Subject::Capability("ProcessExplorer"),
+			Subject:Subject::Capability("ProcessExplorer".to_string()),
 
 			Module:"workbench/contrib/processExplorer/electron-browser/\
-			        processExplorer.contribution.js",
+			        processExplorer.contribution.js"
+				.to_string(),
 		},
 	]
 }

@@ -69,6 +69,7 @@ import { IViewDescriptorService } from "../common/views.js";
 import { ICustomEditorService } from "../contrib/customEditor/common/customEditor.js";
 import { IDebugService } from "../contrib/debug/common/debug.js";
 import { ISCMService } from "../contrib/scm/common/scm.js";
+import { ITaskService } from "../contrib/tasks/common/taskService.js";
 import { ITerminalService } from "../contrib/terminal/browser/terminal.js";
 import { ITestService } from "../contrib/testing/common/testService.js";
 import { IWebviewWorkbenchService } from "../contrib/webviewPanel/browser/webviewWorkbenchService.js";
@@ -299,6 +300,17 @@ export const ExposeAccessor = (InstantiationService) => {
 			Statusbar: Resolve(InstantiationService, IStatusbarService),
 
 			Storage: Resolve(InstantiationService, IStorageService),
+
+			TaskService: Resolve(InstantiationService, ITaskService),
+
+			// `ITaskService` - Sky's `sky://task/execute` and `sky://task/terminate`
+			// bridges start and stop workbench tasks through this service
+			// (`run(task)` / `terminate(task)` over live `Task` instances,
+			// enumerated with `getActiveTasks()` / `tasks()`). `TaskService` is an
+			// alias so either key resolves to the same instance. Without this,
+			// Mountain's `RPC/CocoonService/Task/ExecuteTask.rs` emit had no
+			// consumer and Run Task never started a task.
+			Tasks: Resolve(InstantiationService, ITaskService),
 
 			Terminal: Resolve(InstantiationService, ITerminalService),
 

@@ -40,7 +40,3 @@
 	isolation: isolate;
 }
 
-/* TEMPORARY */
-.monaco-workbench.modern-ui-tabs.modern-ui-connected-editor-tabs.modern-ui {
-	background: red;
-}

@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Selection`: one selected configuration property (`Subject`, `Property`)
-//!   and the module path that registers it (`Module`).
+//!   and the module path that registers it (`Module`); `Property` and
+//!   `Module` are owned text so a store resolver can build them.
 //! - `Subject`: the registration shape the selection names - `Boolean` for a
 //!   `new EditorBooleanOption(...)` default, `Schema` for a schema property's
 //!   string `default`.
@@ -24,6 +25,10 @@
 //! - Only `EditorBooleanOption` registrations (`Boolean`) and schema string
 //!   defaults (`Schema`) are flipped; other registration shapes are refused as
 //!   unselected.
+//! - `Property` and `Module` are owned `String`s so a resolver can build them;
+//!   the flip target is fixed by `EditContext::Flip` / `Terminal::Default`, so
+//!   a selection carries no desired value, only the property, module and
+//!   registration shape.
 //! - The module comparison normalises `\` to `/` and accepts a path suffix on a
 //!   segment boundary, not an arbitrary substring.
 //!
@@ -52,10 +57,10 @@ pub struct Selection {
 	pub Subject:Subject,
 
 	/// The property name the registration declares.
-	pub Property:&'static str,
+	pub Property:String,
 
 	/// Where the registration lives today, as a path inside the module root.
-	pub Module:&'static str,
+	pub Module:String,
 }
 
 /// The one historic selection, kept as a differential witness.
@@ -63,9 +68,9 @@ pub fn Witness() -> Vec<Selection> {
 	vec![Selection {
 		Subject:Subject::Boolean,
 
-		Property:EditContext::Property,
+		Property:EditContext::Property.to_string(),
 
-		Module:"vs/editor/common/config/editorOptions.js",
+		Module:"vs/editor/common/config/editorOptions.js".to_string(),
 	}]
 }
 

@@ -67,9 +67,7 @@ Store = { workspace = true }
 # --- External crates ---
 anyhow = { workspace = true }
 bbtree = { workspace = true }
-chrono = { workspace = true }
 clap = { workspace = true, features = ["derive"] }
-dashmap = { workspace = true }
 futures = { workspace = true }
 globset = { workspace = true }
 lightningcss = { workspace = true }

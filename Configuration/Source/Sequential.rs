@@ -9,7 +9,8 @@
 //! - `Selected(Selections: &[Selection], Module: &str, Text: &str, Bundled:
 //!   bool) -> Option<Result<Outcome, Vec<String>>>`: `None` when `<Module>`
 //!   matches no selection exactly or by a `/<Module>` suffix; otherwise
-//!   `Some(Fn(...))`.
+//!   `Some(Fn(...))`. `Selection.Entry` and `Selection.Module` are owned text
+//!   so a store resolver can build them.
 //! - `Witness() -> Vec<Selection>`: the one selection kept as a differential
 //!   witness.
 //! - `MUST` parse with `SourceType::unambiguous()` and return parse diagnostics
@@ -28,6 +29,9 @@
 //!   and re-exports `main` from `./electron-browser/desktop.main.js`.
 //! - `Fn` never returns `Outcome::Refused`; parse failures are `Err`
 //!   diagnostics.
+//! - `Entry` and `Module` are owned `String`s so a resolver can build them,
+//!   but the `Freeze` schema has no `Sequential` kind: no store row resolves
+//!   these selections yet.
 //!
 //! Implementation detail: the generated program is derived from the import
 //! list, not copied from a hand-written file. `Selection.Entry` is metadata
@@ -62,18 +66,18 @@ pub enum Outcome {
 pub struct Selection {
 	/// The entry the loader stands in for; metadata for callers, not read by
 	/// `Fn`.
-	pub Entry:&'static str,
+	pub Entry:String,
 
 	/// Where that entry is realised today, as a path inside the module root.
-	pub Module:&'static str,
+	pub Module:String,
 }
 
 /// The one historic selection, kept as a differential witness.
 pub fn Witness() -> Vec<Selection> {
 	vec![Selection {
-		Entry:"workbench.desktop.main",
+		Entry:"workbench.desktop.main".to_string(),
 
-		Module:"workbench/workbench.desktop.main.js",
+		Module:"workbench/workbench.desktop.main.js".to_string(),
 	}]
 }
 
