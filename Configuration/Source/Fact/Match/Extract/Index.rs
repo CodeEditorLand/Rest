@@ -17,11 +17,13 @@
 /// The byte offset of every line start in one source text.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Offset of each line start, ascending; entry 0 is line 1 at offset 0.
 	Starts:Vec<u32>,
 }
 
 impl Struct {
+
 	/// Build the line index for `Text`.
 	pub fn New(Text:&str) -> Self {
 		let mut Starts:Vec<u32> = Vec::with_capacity(Text.len() / 32 + 1);
