@@ -9,7 +9,9 @@
 //! - Refuses a declaration file: `.d.ts` paths are skipped (mechanism:
 //!   `ends_with` check).
 //! - Refuses an excluded path: non-empty `Exclude` fragments are substring
-//!   matched against the lossy full path (mechanism: `continue` in the walk).
+//!   matched against the slash-normalised lossy full path, so `/test/` and
+//!   `node_modules` behave the same on Windows and POSIX hosts (mechanism:
+//!   `continue` in the walk).
 //! - `MUST` preserve root order and keep each file's originating root
 //!   (mechanism: ordered `par_iter().collect()` and sequential merge).
 //!
@@ -49,11 +51,13 @@ pub fn Fn(
 
 				let Text = Path.to_string_lossy();
 
+				let Normalised = Text.replace('\\', "/");
+
 				// The declared exclusions, applied where the files are
-				// chosen. Substring match on the full path, the same rule
-				// the default walk uses.
+				// chosen. Substring match on the slash-normalised full path,
+				// the same rule the default walk uses.
 				if Exclude.iter().any(|Each| {
-					!Each.is_empty() && Text.contains(Each.as_str())
+					!Each.is_empty() && Normalised.contains(Each.as_str())
 				}) {
 					continue;
 				}

@@ -118,9 +118,9 @@ pub fn One(Source:&Path, Destination:&Path, Force:bool) -> Step {
 ///
 /// Three forms: `*.ext` matches a file name ending in `.ext`; `name/` matches
 /// any path segment equal to `name`; anything else is a substring of the
-/// relative path.
+/// slash-normalised relative path.
 fn Excluded(Relative:&Path, Patterns:&[String]) -> bool {
-	let Text = Relative.to_string_lossy();
+	let Text = Relative.to_string_lossy().replace('\\', "/");
 
 	Patterns.iter().any(|Each| {
 		if Each.is_empty() {

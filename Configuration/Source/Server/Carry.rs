@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(From: &str, To: &str, Exclusions: &[&str]) -> anyhow::Result<usize>`:
-//!   copies every file below `<From>` whose relative path contains no non-empty
-//!   exclusion substring and that is not classified as TypeScript into `<To>`,
-//!   creating parent directories, and returns the count.
+//!   copies every file below `<From>` whose slash-normalised relative path
+//!   contains no non-empty exclusion substring and that is not classified as
+//!   TypeScript into `<To>`, creating parent directories, and returns the count.
 //! - `MUST` skip every file `Classify::SourceType::Fn` classifies as TypeScript
 //!   (`.ts`, `.tsx`, `.mts`), so source never lands in the compiled tree
 //!   (mechanism: `is_typescript()` check).
@@ -14,7 +14,8 @@
 //!
 //! ## Limits
 //!
-//! - Exclusion matching is substring on the relative path, not a glob.
+//! - Exclusion matching is substring on the slash-normalised relative path,
+//!   not a glob, so the same exclusions hold on every operating system.
 //! - Unreadable walk entries and failed `strip_prefix` calls are skipped, not
 //!   reported.
 //! - Does not delete files already present under `<To>`.
@@ -40,7 +41,7 @@ pub fn Fn(From:&str, To:&str, Exclusions:&[&str]) -> anyhow::Result<usize> {
 		let Relative =
 			R!(Take_Ok_Or(Entry.path().strip_prefix(From), Each, _, continue));
 
-		let Text = Relative.to_string_lossy();
+		let Text = Relative.to_string_lossy().replace('\\', "/");
 
 		if Exclusions.iter().any(|Each| !Each.is_empty() && Text.contains(Each))
 			|| crate::Classify::SourceType::Fn(&Text).is_typescript()

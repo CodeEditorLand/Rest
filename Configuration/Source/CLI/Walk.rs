@@ -3,13 +3,13 @@
 //! ## Contract
 //!
 //! - `Fn(&Options::Struct) -> Vec<Vec<String>>`: walks `Root` recursively
-//!   following links, skips unreadable entries and paths containing any
-//!   non-empty `Exclude` fragment, and splits each remaining path on
-//!   `Separator` into owned components.
+//!   following links, skips unreadable entries whose slash-normalised path
+//!   contains any non-empty `Exclude` fragment, and splits each remaining path
+//!   on `Separator` into owned components.
 //! - Refuses an unreadable entry: a walk error is skipped rather than aborting
 //!   the walk (mechanism: `Each.ok()?`).
 //! - Refuses an excluded path: a fragment is a plain substring test on the
-//!   displayed path (mechanism: `Path.contains(Exclude)`).
+//!   slash-normalised displayed path (mechanism: `Normalised.contains(Exclude)`).
 //!
 //! ## Limits
 //!
@@ -30,10 +30,12 @@ pub fn Fn(Options:&Options::Struct) -> Vec<Vec<String>> {
 		.filter_map(|Each| {
 			let Path = Each.ok()?.path().display().to_string();
 
+			let Normalised = Path.replace('\\', "/");
+
 			match Options
 				.Exclude
 				.iter()
-				.any(|Exclude| !Exclude.is_empty() && Path.contains(Exclude))
+				.any(|Exclude| !Exclude.is_empty() && Normalised.contains(Exclude))
 			{
 				true => None,
 
