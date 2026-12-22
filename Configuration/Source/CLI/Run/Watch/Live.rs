@@ -13,11 +13,12 @@
 //!   absent) and copies the certificate to `Target/dev/cert.pem` beside
 //!   `Target/dev/URL` for staging, injects the reload client into the Sky pages
 //!   and the workbench HTML (`Inject`), watches the pinned Editor `src`, the
-//!   Rest rewrite sources, every package's `Source` tree and root manifests
-//!   (not the generated `Configuration` output, so a build cannot retrigger
-//!   itself), and the Mountain Rust tree, then coalesces writes (150 ms) and
-//!   runs one `Pipeline::Apply` per distinct owner, recording the outcome in
-//!   the server state and broadcasting a reload after a clean batch.
+//!   Rest compiler sources (`Configuration/Source`, including the rewrite
+//!   programs), every package's `Source` tree and root manifests (not the
+//!   generated `Configuration` output, so a build cannot retrigger itself),
+//!   and the Mountain Rust tree, then coalesces writes (150 ms) and runs one
+//!   `Pipeline::Apply` per distinct owner, recording the outcome in the server
+//!   state and broadcasting a reload after a clean batch.
 //! - `MUST` keep listening after a failed action: the error is printed,
 //!   recorded in `/_dev/state` and the loop continues (mechanism: `match` on
 //!   the action result).
@@ -30,8 +31,11 @@
 //!
 //! - One action per owner per batch; a write during an action is picked up by
 //!   the next batch.
-//! - Does not rebuild Rest itself (`cargo build -p Rest`): a change to Rest's
-//!   Rust source needs the watcher restarted.
+//! - A change to Rest's own Rust/TypeScript compiler source triggers
+//!   `cargo build -p Rest`, but the running watcher keeps the old binary; the
+//!   new compiler code takes effect after the watcher is restarted. On Windows
+//!   the link fails while the running binary holds its file, which is printed
+//!   as an error and the loop continues.
 //! - The `Package` action relies on turbo's input hashing and does not pass
 //!   `--force`.
 
@@ -139,7 +143,8 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 	println!("[watch] tls cert {}", Tls.join("dev-server.pem").display());
 
 	println!(
-		"[watch] watching {} package(s), Editor src, Rewrite, Mountain; patched {Patched} Sky page(s)",
+		"[watch] watching {} package(s), Editor src, Rest sources, Mountain; \
+		 patched {Patched} Sky page(s)",
 		Packages.len()
 	);
 
@@ -174,10 +179,22 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 
 	Watch(&Vscode, notify::RecursiveMode::Recursive);
 
-	let Rewrite = Land.join("Element/Rest/Configuration/Source/Rewrite");
+	let Rest_Source = Land.join("Element/Rest/Configuration/Source");
 
-	if Rewrite.is_dir() {
-		Watch(&Rewrite, notify::RecursiveMode::Recursive);
+	if Rest_Source.is_dir() {
+		Watch(&Rest_Source, notify::RecursiveMode::Recursive);
+	}
+
+	let Rest_Manifest = Land.join("Element/Rest/Cargo.toml");
+
+	if Rest_Manifest.is_file() {
+		Watch(&Rest_Manifest, notify::RecursiveMode::NonRecursive);
+	}
+
+	let Rest_Build = Land.join("Element/Rest/Configuration/Build.rs");
+
+	if Rest_Build.is_file() {
+		Watch(&Rest_Build, notify::RecursiveMode::NonRecursive);
 	}
 
 	let Mountain = Land.join("Element/Mountain");
@@ -280,6 +297,8 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 
 				let mut Rust = false;
 
+				let mut Rest_File:Option<PathBuf> = None;
+
 				for Path in &Batch {
 					match Pipeline::Classify(
 						&Land,
@@ -300,6 +319,10 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 							}
 						},
 
+						Some(Pipeline::Kind::Rest(File)) => {
+							Rest_File = Some(File);
+						},
+
 						Some(Pipeline::Kind::Package(Name)) => {
 							if !Changed_Packages.contains(&Name) {
 								Changed_Packages.push(Name);
@@ -317,6 +340,8 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 					&& Rewrite.is_empty()
 
 					&& Changed_Packages.is_empty()
+
+					&& Rest_File.is_none()
 
 					&& !Rust
 				{
@@ -402,6 +427,30 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 							);
 
 							Last = String::from("Mountain rebuilt");
+						},
+
+						Err(Cause) => {
+							println!("[watch] error {Cause}");
+
+							Error = Some(Cause);
+
+							Clean = false;
+						},
+					}
+				}
+
+				if let Some(File) = Rest_File {
+					match Runner
+						.Apply(&Pipeline::Kind::Rest(File.clone()))
+						.await
+					{
+						Ok(()) => {
+							println!(
+								"[watch] Rest rebuilt (restart the watcher to \
+								 use the new binary)"
+							);
+
+							Last = format!("Rest rebuilt ({})", File.display());
 						},
 
 						Err(Cause) => {

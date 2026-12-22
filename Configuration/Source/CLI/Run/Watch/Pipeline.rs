@@ -4,11 +4,15 @@
 //!
 //! - `Kind`: the owner of a changed path - `Vscode(File)` (a pinned Editor
 //!   TypeScript module), `Rewrite(File)` (a Rest rewrite program, polyfill or
-//!   stylesheet), `Package(Name)` (a turbo workspace package) or `Rust` (the
-//!   Mountain Rust tree).
+//!   stylesheet), `Rest(File)` (a non-Rewrite Rest compiler source),
+//!   `Package(Name)` (a turbo workspace package) or `Rust` (the Mountain Rust
+//!   tree).
 //! - `Classify(Land, Packages, Path) -> Option<Kind>`: maps a changed path to
 //!   its owner (`Vscode` under `Dependency/Microsoft/Dependency/Editor/src`,
 //!   `Rewrite` under `Element/Rest/Configuration/Source/Rewrite`, `Rust` under
+//!   `Rest` for any other `.ts`/`.tsx`/`.mts`/`.cts`/`.jsx`/`.rs` under
+//!   `Element/Rest/Configuration/Source` and for `Element/Rest/Cargo.toml` or
+//!   `Element/Rest/Configuration/Build.rs`, `Rust` under
 //!   `Element/Mountain` with the `Target`, `node_modules`, `Documentation`,
 //!   `Configuration/Generated` and `Configuration/Source/Generated` subtrees
 //!   ignored by slash-normalised path, else the workspace package whose turbo
@@ -44,6 +48,10 @@
 //!     name - changes with the scripts and a new worker installs them.
 //!   - `Rust`: runs `cargo build -p Mountain` so the debug binary is refreshed
 //!     (a Tauri dev session restarts the app).
+//!   - `Rest`: runs `cargo build -p Rest` so the compiler binary is refreshed;
+//!     the running watcher keeps the old binary until it is restarted (and on
+//!     Windows the link fails while that binary is running, which is reported
+//!     and keeps the loop alive).
 //! - `Apply_Tree_Rewrites(&self) -> Result<usize, String>`: runs the file-level
 //!   rewrites (`Builtin`, `Search`, `Telemetry`, `ExtHostShim`, `Asset`), the
 //!   payload pass (`Payload::Files`: stylesheet payloads and the
@@ -67,6 +75,8 @@
 //! - A stylesheet change re-extracts the drag selectors from the compiled tree
 //!   `Out`; the live `Dev/Style` sheet reaches that tree only through
 //!   `Payload::Files`.
+//! - A `Rest` rebuild refreshes the binary on disk but does not restart the
+//!   running watcher, so the new compiler code takes effect on the next start.
 
 use std::{
 	path::{Path, PathBuf},
@@ -83,6 +93,9 @@ pub enum Kind {
 
 	/// A Rest rewrite program, polyfill or stylesheet.
 	Rewrite(PathBuf),
+
+	/// A non-Rewrite Rest compiler source (Rust, TypeScript or manifest).
+	Rest(PathBuf),
 
 	/// A turbo workspace package.
 	Package(String),
@@ -120,6 +133,23 @@ pub fn Classify(
 
 			_ => None,
 		};
+	}
+
+	if Path.starts_with(&Land.join("Element/Rest/Configuration/Source"))
+	{
+		return match Path.extension().and_then(|Each| Each.to_str()) {
+			Some("ts" | "tsx" | "mts" | "cts" | "jsx" | "rs") => {
+				Some(Kind::Rest(Path.to_path_buf()))
+			},
+
+			_ => None,
+		};
+	}
+
+	if Path == Land.join("Element/Rest/Cargo.toml").as_path()
+		|| Path == Land.join("Element/Rest/Configuration/Build.rs").as_path()
+	{
+		return Some(Kind::Rest(Path.to_path_buf()));
 	}
 
 	if Path.starts_with(&Land.join("Element/Mountain")) {
@@ -688,12 +718,37 @@ impl Runner {
 		.map_err(|Each| format!("cargo task: {Each}"))?
 	}
 
+	/// Rebuild the Rest compiler binary.
+	async fn Rest(&self) -> Result<(), String> {
+		let Land = self.Land.clone();
+
+		tokio::task::spawn_blocking(move || {
+			let Status = Command::new("cargo")
+				.current_dir(&Land)
+				.args(["build", "-p", "Rest"])
+				.status()
+				.map_err(|Each| format!("cargo: {Each}"))?;
+
+			match Status.success() {
+				true => Ok(()),
+
+				false => {
+					Err(format!("cargo build -p Rest failed ({Status})"))
+				},
+			}
+		})
+		.await
+		.map_err(|Each| format!("cargo task: {Each}"))?
+	}
+
 	/// Run the action for one changed owner.
 	pub async fn Apply(&self, Kind:&Kind) -> Result<(), String> {
 		match Kind {
 			Kind::Vscode(File) => self.Vscode(File),
 
 			Kind::Rewrite(File) => self.Rewrite(File),
+
+			Kind::Rest(_) => self.Rest().await,
 
 			Kind::Package(Name) => self.Package(Name).await,
 
