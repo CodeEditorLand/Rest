@@ -15,11 +15,15 @@
  *   `WorkbenchExtensionGalleryService` subclass, the compatibility helpers and
  *   the asset/version helpers keep their upstream behaviour.
  * - Overrides the network-facing methods with Mountain's `extensions:*`
- *   handlers: `query` uses `extensions:search`; `getExtensions` uses
- *   `extensions:query`; `download` uses `extensions:download` and copies the
- *   returned VSIX to the caller's location through `IFileService.copy`;
- *   `getManifest` downloads the VSIX and calls `extensions:getManifest`;
- *   `getExtensionsControlManifest` uses `extensions:getExtensionsControlManifest`.
+ *   handlers: `query` uses `extensions:search` and forwards one options object
+ *   (`text`, `pageSize`, `offset`, `sortBy`, `sortOrder`, `category`,
+ *   `targetPlatform`); `getExtensions` uses `extensions:query` and forwards
+ *   `{ targetPlatform }` in argument 2;
+ *   `download` uses `extensions:download` with `[id, version, targetPlatform]`
+ *   and copies the returned VSIX to the caller's location through
+ *   `IFileService.copy`; `getManifest` downloads the VSIX and calls
+ *   `extensions:getManifest`; `getExtensionsControlManifest` uses
+ *   `extensions:getExtensionsControlManifest`.
  * - `MUST` fall back gracefully when the host invoke is absent or a handler
  *   fails: `query` returns an empty pager, `getExtensions` returns `[]`,
  *   `getManifest` returns `null`, and `isEnabled` reports `false` only when no
@@ -37,17 +41,27 @@
  *
  * ## Limits
  *
- * - Mountain's `extensions:query` returns the registry's latest version per
- *   identifier; version-pinned queries and the full version history are not
- *   available, so `getAllVersions` reports the latest entry only and a
- *   requested `version` in `getExtensions` resolves to that latest entry.
- * - `query` forwards only the search text, page size and offset: Mountain's
- *   `extensions:search` has no sort, filter or target-platform parameters.
+ * - Mountain's `extensions:query` returns the full version history for a
+ *   single identifier and only the primary version per row for multiple
+ *   identifiers; a requested `version` in `getExtensions` is not forwarded
+ *   (Mountain's router always queries the latest/primary entry), and
+ *   `productVersion`, `preRelease`, `compatible`, `queryAllVersions` and
+ *   `source` are not accepted by `extensions:query`.
+ * - `query` forwards text, page size, offset and the `sortBy`/`sortOrder`/
+ *   `category`/`targetPlatform` options only: `exclude`, `includePreRelease`,
+ *   `compatible`, `productVersion`, `source` and `tag:`/`featured` filters are
+ *   not accepted by Mountain's `extensions:search`. `sortBy` aliases are
+ *   normalised to VS Code `SortBy` spellings (`InstallCount`,
+ *   `AverageRating`, `WeightedRating`, `PublisherName`, `Title`,
+ *   `LastUpdatedDate`, `PublishedDate`, `NoneOrRelevance`) and `sortOrder` to
+ *   `Ascending`/`Descending`; a `category:<value>` term is extracted from the
+ *   text and also sent as `category`.
  * - `downloadSignatureArchive` and `reportStatistic` are no-ops: Mountain has
  *   no signature-archive or statistics handler.
  * - `getCoreTranslation` returns `null` (no language-pack asset handler).
- * - `getManifest` caches per `id@version` for the service's lifetime; a cleaned
- *   download cache is re-fetched by `download` but not by `getManifest`.
+ * - `getManifest` caches per `id@version#targetPlatform` for the service's
+ *   lifetime; a cleaned download cache is re-fetched by `download` but not by
+ *   `getManifest`.
  * - In a process without the Land host invoke (the Node CLI/server consumers
  *   of `ExtensionGalleryServiceWithNoStorageService`), `isEnabled` falls back
  *   to the manifest check while the Mountain-backed methods return empty
@@ -204,6 +218,105 @@ const DetailsLink = (ProductService, Identifier, Publisher, Name) => {
 
 	return `${Template}?itemName=${encodeURIComponent(Identifier)}`;
 };
+
+/** The canonical VS Code `SortBy` spelling for one requested sort, or "". */
+const NormalizeSortBy = (SortBy) => {
+
+	if (typeof SortBy !== "string") return "";
+
+	const Key = SortBy.trim().toLowerCase().replace(/[\s_-]/g, "");
+
+	switch (Key) {
+		case "installcount":
+		case "installs":
+		case "downloadcount":
+			return "InstallCount";
+
+		case "averagerating":
+		case "rating":
+			return "AverageRating";
+
+		case "weightedrating":
+			return "WeightedRating";
+
+		case "publishername":
+		case "publisher":
+			return "PublisherName";
+
+		case "lastupdated":
+		case "lastupdateddate":
+		case "updatedate":
+		case "timestamp":
+			return "LastUpdatedDate";
+
+		case "extensionname":
+		case "title":
+		case "name":
+			return "Title";
+
+		case "publisheddate":
+		case "published":
+			return "PublishedDate";
+
+		case "noneorrelevance":
+		case "relevance":
+			return "NoneOrRelevance";
+
+		default:
+			return SortBy.trim();
+	}
+};
+
+/** The `Ascending`/`Descending` spelling of one requested sort order, or "". */
+const NormalizeSortOrder = (SortOrder) => {
+
+	if (typeof SortOrder === "number") {
+		if (SortOrder === 1) return "Ascending";
+
+		if (SortOrder === 2) return "Descending";
+
+		return "";
+	}
+
+	if (typeof SortOrder === "string") {
+		const Key = SortOrder.trim().toLowerCase();
+
+		if (Key === "ascending" || Key === "asc" || Key === "1") {
+			return "Ascending";
+		}
+
+		if (Key === "descending" || Key === "desc" || Key === "2") {
+			return "Descending";
+		}
+	}
+
+	return "";
+};
+
+/** The category named by a `category:<value>` term in search text, or "". */
+const CategoryOf = (Text) => {
+
+	if (typeof Text !== "string") return "";
+
+	const Match = Text.match(/\bcategory:("([^"]*)"|([^"]\S*))(\s+|\b|$)/i);
+
+	if (!Match) return "";
+
+	return Match[3] || Match[2] || Match[1] || "";
+};
+
+/** The target platform named by one gallery extension envelope, or "". */
+const TargetPlatformOf = (Extension) => {
+
+	const Value =
+		Extension?.properties?.targetPlatform ?? Extension?.targetPlatform;
+
+	return typeof Value === "string" ? Value : "";
+};
+
+/** The download-cache key for one identifier, version and target platform. */
+const DownloadKey = (Identifier, Version, TargetPlatform) =>
+	`${Identifier}@${Version || "latest"}#${TargetPlatform || "host"}`;
 
 /**
  * Map one Mountain gallery row (the shape `ExtensionManagement::Gallery`
@@ -444,14 +557,35 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 				? options.pageSize
 				: 50;
 
+		const SortBy = NormalizeSortBy(options?.sortBy);
+
+		const SortOrder = NormalizeSortOrder(options?.sortOrder);
+
+		const Category = CategoryOf(Text);
+
+		const TargetPlatform =
+			typeof options?.targetPlatform === "string"
+				? options.targetPlatform
+				: "";
+
 		const Search = async (Offset) => {
 			try {
 				const Result = await MountainInvoke("extensions:search", [
-					Text,
+					{
+						text: Text,
 
-					PageSize,
+						pageSize: PageSize,
 
-					Offset,
+						offset: Offset,
+
+						sortBy: SortBy,
+
+						sortOrder: SortOrder,
+
+						category: Category,
+
+						targetPlatform: TargetPlatform,
+					},
 				]);
 
 				const Rows = Array.isArray(Result?.galleryExtensions)
@@ -499,8 +633,26 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 			return [];
 		}
 
+		// `arg1` is either the cancellation token or `IExtensionQueryOptions`;
+		// a token is the only shape with a boolean `isCancellationRequested`.
+		const Options =
+			arg1 &&
+			typeof arg1 === "object" &&
+			typeof arg1.isCancellationRequested !== "boolean"
+				? arg1
+				: {};
+
+		const TargetPlatform =
+			typeof Options.targetPlatform === "string"
+				? Options.targetPlatform
+				: "";
+
 		try {
-			const Result = await MountainInvoke("extensions:query", [IDs]);
+			const Result = await MountainInvoke("extensions:query", [
+				IDs,
+
+				{ targetPlatform: TargetPlatform },
+			]);
 
 			return (Array.isArray(Result) ? Result : [])
 				.map((Each) =>
@@ -616,18 +768,24 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		);
 	}
 
-	async EnsureDownloaded(Identifier, Version) {
-		const Key = `${Identifier}@${Version || "latest"}`;
+	async EnsureDownloaded(Identifier, Version, TargetPlatform) {
+		const Key = DownloadKey(Identifier, Version, TargetPlatform);
 
 		if (this.landDownloads.has(Key)) {
 			return this.landDownloads.get(Key);
 		}
 
-		const Downloaded = await MountainInvoke("extensions:download", [
-			Identifier,
+		const Params = [Identifier, Version];
 
-			Version,
-		]);
+		if (TargetPlatform) {
+			Params.push(TargetPlatform);
+		}
+
+		const Downloaded = await MountainInvoke(
+			"extensions:download",
+
+			Params,
+		);
 
 		if (!Downloaded) {
 			throw new Error(
@@ -650,11 +808,19 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		const Version =
 			typeof extension?.version === "string" ? extension.version : "";
 
+		const TargetPlatform = TargetPlatformOf(extension);
+
 		if (!this.landFileService) {
 			throw new Error("extensionGallery: file service unavailable");
 		}
 
-		const Source = await this.EnsureDownloaded(ID, Version);
+		const Source = await this.EnsureDownloaded(
+			ID,
+
+			Version,
+
+			TargetPlatform,
+		);
 
 		try {
 			await this.landFileService.copy(
@@ -666,9 +832,15 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 			);
 		} catch (First) {
 			// The cache may have been cleaned since the download; fetch once more.
-			this.landDownloads.delete(`${ID}@${Version || "latest"}`);
+			this.landDownloads.delete(DownloadKey(ID, Version, TargetPlatform));
 
-			const Retry = await this.EnsureDownloaded(ID, Version);
+			const Retry = await this.EnsureDownloaded(
+				ID,
+
+				Version,
+
+				TargetPlatform,
+			);
 
 			await this.landFileService.copy(
 				URI.revive(Retry),
@@ -701,14 +873,22 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		const Version =
 			typeof extension?.version === "string" ? extension.version : "";
 
-		const Key = `${ID}@${Version}`;
+		const TargetPlatform = TargetPlatformOf(extension);
+
+		const Key = DownloadKey(ID, Version, TargetPlatform);
 
 		if (this.landManifests.has(Key)) {
 			return this.landManifests.get(Key);
 		}
 
 		try {
-			const Source = await this.EnsureDownloaded(ID, Version);
+			const Source = await this.EnsureDownloaded(
+				ID,
+
+				Version,
+
+				TargetPlatform,
+			);
 
 			const Manifest = await MountainInvoke(
 				"extensions:getManifest",
