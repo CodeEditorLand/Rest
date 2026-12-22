@@ -17,9 +17,9 @@
  */
 
 (function () {
-	if (typeof globalThis === 'undefined') {
+	if (typeof globalThis === "undefined") {
 		self.globalThis = self;
 	}
 })();
 
-__LAND_SCRIPTS__
+__LAND_SCRIPTS__;

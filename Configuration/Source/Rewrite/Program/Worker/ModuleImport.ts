@@ -14,4 +14,4 @@
  * - Loads one specifier per rendered line and performs no resolution or error handling.
  */
 
-import '__LAND_ENTRY__';
+import "__LAND_ENTRY__";

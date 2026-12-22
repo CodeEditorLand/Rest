@@ -42,8 +42,9 @@ pub fn Fn(Target:&Path) -> Result<usize, String> {
 	// one more is the Element directory. Rolldown resolves its entries against
 	// the Land root (`Bundler::Build` sets `Cwd` to it), so every path is made
 	// absolute here before the bundle request.
-	let Target = std::path::absolute(Target)
-		.map_err(|Each| format!("polyfill target {}: {Each}", Target.display()))?;
+	let Target = std::path::absolute(Target).map_err(|Each| {
+		format!("polyfill target {}: {Each}", Target.display())
+	})?;
 
 	let Rest = Target.join("../../..");
 

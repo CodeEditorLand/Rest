@@ -4,10 +4,10 @@
 //!
 //! - `Struct::Fn() -> Self`: a Rolldown bundler wrapper.
 //! - `Struct::Build(&self, &Configuration::Bundle::Struct) ->
-//!   anyhow::Result<Outcome::Struct>`: maps the bundle configuration
-//!   (entries, output directory, file pattern, format, minification, tree
-//!   shaking, source maps, externals) to `Bundler::Options`, runs Rolldown,
-//!   and returns the bundled file list and output directory.
+//!   anyhow::Result<Outcome::Struct>`: maps the bundle configuration (entries,
+//!   output directory, file pattern, format, minification, tree shaking, source
+//!   maps, externals) to `Bundler::Options`, runs Rolldown, and returns the
+//!   bundled file list and output directory.
 //! - Refuses a Rolldown build or write failure as `anyhow::Error` naming the
 //!   entries (mechanism: `Result`).
 //!
@@ -22,24 +22,19 @@ use std::path::{Path, PathBuf};
 
 use rolldown::{OutputFormat, SourceMapType};
 
-use crate::{
-	Bundle::Outcome,
-	Bundler,
-	Configuration,
-};
+use crate::{Bundle::Outcome, Bundler, Configuration};
 
 /// The Rolldown bundler wrapper.
 pub struct Struct;
 
 impl Struct {
 	/// Create the bundler.
-	pub fn Fn() -> Self {
-		Self
-	}
+	pub fn Fn() -> Self { Self }
 
 	/// Bundle one configuration.
 	pub fn Build(
 		&self,
+
 		Config:&Configuration::Bundle::Struct,
 	) -> anyhow::Result<Outcome::Struct> {
 		if Config.Entries.is_empty() {
@@ -132,10 +127,8 @@ impl Struct {
 				_ => "js",
 			};
 
-			Bundled.push(format!(
-				"{}/{}.{}",
-				Config.OutputDir, Name, Extension
-			));
+			Bundled
+				.push(format!("{}/{}.{}", Config.OutputDir, Name, Extension));
 		}
 
 		Ok(Outcome::Struct {

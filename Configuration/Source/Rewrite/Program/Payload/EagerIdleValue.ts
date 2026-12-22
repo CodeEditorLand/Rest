@@ -37,8 +37,6 @@
 		} catch {}
 	};
 
-
-
 	interface SyntheticIdleDeadline {
 		didTimeout: boolean;
 
@@ -104,8 +102,9 @@
 			typeof self !== "undefined" &&
 			(self as unknown) !== (window as unknown)
 		) {
-			(self as unknown as Record<string, unknown>)["requestIdleCallback"] =
-				EagerRequestIdleCallback;
+			(self as unknown as Record<string, unknown>)[
+				"requestIdleCallback"
+			] = EagerRequestIdleCallback;
 
 			(self as unknown as Record<string, unknown>)["cancelIdleCallback"] =
 				EagerCancelIdleCallback;

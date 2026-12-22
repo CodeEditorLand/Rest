@@ -17,16 +17,21 @@
  * - A failed import is skipped, not retried; the final log still reports the successful count.
  */
 
-import { registerSingleton } from '../platform/instantiation/common/extensions.js';
-
-import { IUserDataInitializationService, UserDataInitializationService } from './services/userData/browser/userDataInit.js';
-
-import { SyncDescriptor } from '../platform/instantiation/common/descriptors.js';
+import { SyncDescriptor } from "../platform/instantiation/common/descriptors.js";
+import { registerSingleton } from "../platform/instantiation/common/extensions.js";
+import {
+	IUserDataInitializationService,
+	UserDataInitializationService,
+} from "./services/userData/browser/userDataInit.js";
 
 /** The import list, rendered from `__LAND_IMPORTS__` as a JSON array. */
 const _Imports = __LAND_IMPORTS__;
 
-console.log("[workbench.desktop.main] Loading " + __LAND_COUNT__ + " modules sequentially...");
+console.log(
+	"[workbench.desktop.main] Loading " +
+		__LAND_COUNT__ +
+		" modules sequentially...",
+);
 
 /** Performance timestamp at the start of the load loop. */
 const _t0 = performance.now();
@@ -35,9 +40,15 @@ const _t0 = performance.now();
 let _n = 0;
 
 for (let _i = 0; _i < _Imports.length; _i++) {
-
 	if (_i % 10 === 0) {
-		console.log("[workbench.desktop.main] " + _n + "/" + __LAND_COUNT__ + ": " + _Imports[_i]);
+		console.log(
+			"[workbench.desktop.main] " +
+				_n +
+				"/" +
+				__LAND_COUNT__ +
+				": " +
+				_Imports[_i],
+		);
 	}
 
 	try {
@@ -45,12 +56,26 @@ for (let _i = 0; _i < _Imports.length; _i++) {
 
 		_n++;
 	} catch (_e) {
-		console.error("[workbench.desktop.main] FAILED #" + _i + ": " + _Imports[_i], _e);
+		console.error(
+			"[workbench.desktop.main] FAILED #" + _i + ": " + _Imports[_i],
+			_e,
+		);
 	}
 }
 
-console.log("[workbench.desktop.main] Done: " + _n + "/" + __LAND_COUNT__ + " in " + (performance.now() - _t0).toFixed(0) + "ms");
+console.log(
+	"[workbench.desktop.main] Done: " +
+		_n +
+		"/" +
+		__LAND_COUNT__ +
+		" in " +
+		(performance.now() - _t0).toFixed(0) +
+		"ms",
+);
 
-registerSingleton(IUserDataInitializationService, new SyncDescriptor(UserDataInitializationService, [], true));
+registerSingleton(
+	IUserDataInitializationService,
+	new SyncDescriptor(UserDataInitializationService, [], true),
+);
 
-export { main } from './electron-browser/desktop.main.js';
+export { main } from "./electron-browser/desktop.main.js";

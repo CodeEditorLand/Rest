@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Options`: one bundle request - entries, output file or directory,
-//!   format, platform, minification, tree shaking, externals, source maps,
-//!   aliases and entry file names.
+//! - `Options`: one bundle request - entries, output file or directory, format,
+//!   platform, minification, tree shaking, externals, source maps, aliases and
+//!   entry file names.
 //! - `Run(Options) -> Result<(), String>`: builds a `rolldown::Bundler` from
-//!   the options and writes the bundle; refuses a Rolldown build or write
-//!   error as `Err` (mechanism: `Result`).
+//!   the options and writes the bundle; refuses a Rolldown build or write error
+//!   as `Err` (mechanism: `Result`).
 //! - `Build(Land, Entry, Out, Bundle, Wind) -> Result<(), String>`: the live
-//!   and tree-build entry point - `Bundle = true` bundles `Entry` into `Out`
-//!   as an IIFE with `@codeeditorland/wind` aliased to `Wind`; `Bundle = false`
+//!   and tree-build entry point - `Bundle = true` bundles `Entry` into `Out` as
+//!   an IIFE with `@codeeditorland/wind` aliased to `Wind`; `Bundle = false`
 //!   transpiles the single file with OXC (`Transpile::Fn`).
 //! - `MUST` resolve `@codeeditorland/wind` to the Wind root when bundling a
 //!   shell polyfill (mechanism: `ResolveOptions.alias`).
@@ -24,8 +24,16 @@
 use std::path::{Path, PathBuf};
 
 use rolldown::{
-	Bundler, BundlerOptions, InputItem, IsExternal, OutputFormat, Platform,
-	RawMinifyOptions, ResolveOptions, SourceMapType, TreeshakeOptions,
+	Bundler,
+	BundlerOptions,
+	InputItem,
+	IsExternal,
+	OutputFormat,
+	Platform,
+	RawMinifyOptions,
+	ResolveOptions,
+	SourceMapType,
+	TreeshakeOptions,
 };
 
 /// One Rolldown bundle request.
@@ -118,17 +126,21 @@ pub fn Run(Options:Options) -> Result<(), String> {
 	let Resolve = match Options.Alias.is_empty() {
 		true => None,
 
-		false => Some(ResolveOptions {
-			alias:Some(
-				Options
-					.Alias
-					.iter()
-					.map(|(Key, Value)| (Key.clone(), vec![Some(Value.clone())]))
-					.collect(),
-			),
+		false => {
+			Some(ResolveOptions {
+				alias:Some(
+					Options
+						.Alias
+						.iter()
+						.map(|(Key, Value)| {
+							(Key.clone(), vec![Some(Value.clone())])
+						})
+						.collect(),
+				),
 
-			..ResolveOptions::default()
-		}),
+				..ResolveOptions::default()
+			})
+		},
 	};
 
 	let External_List = Options.External.clone();
@@ -136,49 +148,55 @@ pub fn Run(Options:Options) -> Result<(), String> {
 	let External = match External_List.is_empty() {
 		true => None,
 
-		false => Some(IsExternal::Fn(Some(std::sync::Arc::new(
-			move |Specifier:&str, _Importer:Option<&str>, _Resolved:bool| {
-				let Patterns = External_List.clone();
+		false => {
+			Some(IsExternal::Fn(Some(std::sync::Arc::new(
+				move |Specifier:&str,
+				      _Importer:Option<&str>,
+				      _Resolved:bool| {
+					let Patterns = External_List.clone();
 
-				let Specifier = Specifier.to_string();
+					let Specifier = Specifier.to_string();
 
-				Box::pin(async move {
-					Ok(Patterns.iter().any(|Pattern| {
-						match Pattern.strip_suffix('*') {
-							Some(Prefix) => Specifier.starts_with(Prefix),
+					Box::pin(async move {
+						Ok(Patterns.iter().any(|Pattern| {
+							match Pattern.strip_suffix('*') {
+								Some(Prefix) => Specifier.starts_with(Prefix),
 
-							None => Specifier == *Pattern,
-						}
-					}))
-				}) as std::pin::Pin<
-					Box<
-						dyn std::future::Future<Output = anyhow::Result<bool>>
-							+ Send
-							+ 'static,
-					>,
-				>
-			},
-		)))),
-
+								None => Specifier == *Pattern,
+							}
+						}))
+					})
+						as std::pin::Pin<
+							Box<
+								dyn std::future::Future<
+										Output = anyhow::Result<bool>,
+									> + Send
+									+ 'static,
+							>,
+						>
+				},
+			))))
+		},
 	};
 
-	let Define:Option<
-		std::collections::HashMap<String, String>,
-	> = match Options.Define.is_empty() {
-		true => None,
+	let Define:Option<std::collections::HashMap<String, String>> =
+		match Options.Define.is_empty() {
+			true => None,
 
-		false => Some(Options.Define.iter().cloned().collect()),
-	};
+			false => Some(Options.Define.iter().cloned().collect()),
+		};
 
 	let BundlerOptions = BundlerOptions {
 		input:Some(
 			Options
 				.Entries
 				.iter()
-				.map(|Each| InputItem {
-					name:None,
+				.map(|Each| {
+					InputItem {
+						name:None,
 
-					import:Each.to_string_lossy().to_string(),
+						import:Each.to_string_lossy().to_string(),
+					}
 				})
 				.collect(),
 		),
@@ -189,9 +207,15 @@ pub fn Run(Options:Options) -> Result<(), String> {
 
 		platform:Options.Platform,
 
-		dir:Options.OutDir.as_ref().map(|Each| Each.to_string_lossy().to_string()),
+		dir:Options
+			.OutDir
+			.as_ref()
+			.map(|Each| Each.to_string_lossy().to_string()),
 
-		file:Options.OutFile.as_ref().map(|Each| Each.to_string_lossy().to_string()),
+		file:Options
+			.OutFile
+			.as_ref()
+			.map(|Each| Each.to_string_lossy().to_string()),
 
 		format:Options.Format,
 
@@ -250,11 +274,8 @@ pub fn Build(
 		let Source = std::fs::read_to_string(Entry)
 			.map_err(|Each| format!("read {}: {Each}", Entry.display()))?;
 
-		let Code = crate::Transpile::Fn(
-			&Source,
-			&Entry.to_string_lossy(),
-			None,
-		)?;
+		let Code =
+			crate::Transpile::Fn(&Source, &Entry.to_string_lossy(), None)?;
 
 		if let Some(Parent) = Out.parent() {
 			std::fs::create_dir_all(Parent)

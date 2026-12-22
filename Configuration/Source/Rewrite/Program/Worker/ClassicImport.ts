@@ -14,4 +14,4 @@
  * - Loads one specifier per rendered line and performs no resolution or error handling.
  */
 
-importScripts('__LAND_ENTRY__');
+importScripts("__LAND_ENTRY__");

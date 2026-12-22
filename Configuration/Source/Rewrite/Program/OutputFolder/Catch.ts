@@ -15,4 +15,4 @@
  * - Swallows only the rejection attached to the matched promise; a changed promise shape is `Absent`.
  */
 
-__LAND_ANCHOR__.catch(() => __LAND_UNDEFINED__)
+__LAND_ANCHOR__.catch(() => __LAND_UNDEFINED__);

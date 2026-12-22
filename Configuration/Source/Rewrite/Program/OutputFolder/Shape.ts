@@ -15,4 +15,4 @@
  * - Matches only the exact emitted `.then(() => undefined)` shape; an upstream change is `Absent`.
  */
 
-__LAND_ANCHOR__.then(() => __LAND_UNDEFINED__)
+__LAND_ANCHOR__.then(() => __LAND_UNDEFINED__);

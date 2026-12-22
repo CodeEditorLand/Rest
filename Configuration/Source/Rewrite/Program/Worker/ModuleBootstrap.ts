@@ -18,11 +18,11 @@
  */
 
 (function () {
-	if (typeof globalThis === 'undefined') {
+	if (typeof globalThis === "undefined") {
 		self.globalThis = self;
 	}
 
-	if (typeof MessageChannel === 'undefined') {
+	if (typeof MessageChannel === "undefined") {
 		/** Minimal `MessageChannel` stand-in with two `MessagePort`s. */
 		self.MessageChannel = class MessageChannel {
 			constructor() {
@@ -33,7 +33,7 @@
 		};
 	}
 
-	if (typeof MessagePort === 'undefined') {
+	if (typeof MessagePort === "undefined") {
 		/** Minimal `MessagePort` stand-in whose methods do nothing. */
 		self.MessagePort = class MessagePort {
 			constructor() {
@@ -51,4 +51,4 @@
 	}
 })();
 
-__LAND_SCRIPTS__
+__LAND_SCRIPTS__;

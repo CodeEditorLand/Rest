@@ -61,7 +61,8 @@
 		}
 
 		if (typeof window.queryLocalFonts !== "function") {
-			window.queryLocalFonts = (): Promise<unknown[]> => Promise.resolve([]);
+			window.queryLocalFonts = (): Promise<unknown[]> =>
+				Promise.resolve([]);
 		}
 
 		if (typeof Land["__name"] !== "function") {
@@ -103,7 +104,10 @@
 					).replace(/vscode-file:\/\/vscode-app\//g, Origin + "/");
 				});
 
-				RewrittenParts = ["var __defProp=Object.defineProperty;var __name=(t,v)=>__defProp(t,'name',{value:v,configurable:true});\n", ...RewrittenParts];
+				RewrittenParts = [
+					"var __defProp=Object.defineProperty;var __name=(t,v)=>__defProp(t,'name',{value:v,configurable:true});\n",
+					...RewrittenParts,
+				];
 			}
 
 			return new OriginalBlob(RewrittenParts, Options);

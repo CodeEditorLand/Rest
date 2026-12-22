@@ -95,29 +95,29 @@
 				if (!RAFFlushScheduled) {
 					RAFFlushScheduled = true;
 
-					setTimeout(((): void => {
-				RAFFlushScheduled = false;
+					setTimeout((): void => {
+						RAFFlushScheduled = false;
 
-				const Drain = RAFQueue;
+						const Drain = RAFQueue;
 
-				RAFQueue = [];
+						RAFQueue = [];
 
-				const Timestamp = performance.now();
+						const Timestamp = performance.now();
 
-				for (const Entry of Drain) {
-					if (RAFCancelled.has(Entry.ID)) {
-						RAFCancelled.delete(Entry.ID);
+						for (const Entry of Drain) {
+							if (RAFCancelled.has(Entry.ID)) {
+								RAFCancelled.delete(Entry.ID);
 
-						continue;
-					}
+								continue;
+							}
 
-					try {
-						Entry.Callback(Timestamp);
-					} catch (Error) {
-						/* swallow - polyfill callback errors are non-fatal */
-					}
-				}
-			}), 0);
+							try {
+								Entry.Callback(Timestamp);
+							} catch (Error) {
+								/* swallow - polyfill callback errors are non-fatal */
+							}
+						}
+					}, 0);
 				}
 
 				return Identifier;
@@ -154,7 +154,8 @@
 					const Self = this;
 
 					queueMicrotask(() => {
-						if (Self.Disconnected || !Self.Observed.has(Target)) return;
+						if (Self.Disconnected || !Self.Observed.has(Target))
+							return;
 
 						let Rectangle: DOMRectReadOnly;
 
@@ -178,15 +179,17 @@
 
 						try {
 							Self.Callback(
-								[({
-							boundingClientRect: Rectangle,
-							intersectionRatio: 1,
-							intersectionRect: Rectangle,
-							isIntersecting: true,
-							rootBounds: null,
-							target: Target,
-							time: performance.now(),
-						} satisfies FastIntersectionEntry) as unknown as IntersectionObserverEntry],
+								[
+									{
+										boundingClientRect: Rectangle,
+										intersectionRatio: 1,
+										intersectionRect: Rectangle,
+										isIntersecting: true,
+										rootBounds: null,
+										target: Target,
+										time: performance.now(),
+									} satisfies FastIntersectionEntry as unknown as IntersectionObserverEntry,
+								],
 
 								Self as unknown as IntersectionObserver,
 							);
@@ -215,8 +218,9 @@
 				Land["__OriginalIntersectionObserver__"] = OriginalIO;
 			}
 
-			(window as unknown as Record<string, unknown>)["IntersectionObserver"] =
-				FastIntersectionObserver;
+			(window as unknown as Record<string, unknown>)[
+				"IntersectionObserver"
+			] = FastIntersectionObserver;
 		}
 
 		// ----- CSS lazy-paint kill -----

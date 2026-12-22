@@ -15,4 +15,4 @@
  * - Does not resolve the entry itself; the caller passes the already resolved path.
  */
 
-new URL("__LAND_APPLICATION____LAND_ENTRY__", location.origin)
+new URL("__LAND_APPLICATION____LAND_ENTRY__", location.origin);

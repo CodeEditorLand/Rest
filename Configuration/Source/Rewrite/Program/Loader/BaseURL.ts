@@ -15,4 +15,4 @@
  * - Does not inspect the second `new URL` argument and replaces only the first matching construction.
  */
 
-new URL(location.origin + "__LAND_APPLICATION__")
+new URL(location.origin + "__LAND_APPLICATION__");

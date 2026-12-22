@@ -78,7 +78,9 @@
 		} else if (typeof console !== "undefined" && console.warn) {
 			console.warn(
 				"[LandBlobUrlRewrite] fetch failed, falling back to original URL",
+
 				url,
+
 				detail,
 			);
 		}
@@ -253,6 +255,7 @@
 				return true;
 			}
 		}
+
 		return false;
 	}
 
@@ -278,34 +281,46 @@
 
 	Document.prototype.write = function landBlobRewriteWrite() {
 		var pending = [];
+
 		var args = new Array(arguments.length);
+
 		var rewrote = false;
+
 		for (var i = 0; i < arguments.length; i++) {
 			var chunk = arguments[i];
+
 			if (typeof chunk === "string") {
 				// 1. Sync rewrite vscode-webview-resource:// → localhost.
 				//    Must run FIRST - this scheme is not registered by
 				//    Mountain and will fail on fetch/cache lookup.
 				if (chunk.indexOf("vscode-webview-resource://") !== -1) {
 					chunk = rewriteToLocalhost(chunk);
+
 					rewrote = true;
 				}
+
 				// 2. Sync substitute cached blob: URLs for
 				//    vscode-file:// assets (the async fetch path).
 				if (chunk.indexOf("vscode-file://") !== -1) {
 					chunk = rewriteCachedURLs(chunk, pending);
+
 					rewrote = true;
 				}
 			}
+
 			args[i] = chunk;
 		}
+
 		var result = _origWrite.apply(this, args);
+
 		if (rewrote && typeof DEBUG_WV === "function") {
 			DEBUG_WV("INNER_WRITE_BLOB_SYNC", { pending: pending.length });
 		}
+
 		if (pending.length > 0) {
 			patchWrittenDocument(this, pending);
 		}
+
 		return result;
 	};
 

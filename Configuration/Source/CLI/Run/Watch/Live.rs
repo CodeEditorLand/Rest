@@ -13,10 +13,11 @@
 //!   absent) and copies the certificate to `Target/dev/cert.pem` beside
 //!   `Target/dev/URL` for staging, injects the reload client into the Sky pages
 //!   and the workbench HTML (`Inject`), watches the pinned Editor `src`, the
-//!   Rest rewrite sources, every package's turbo inputs and the Mountain Rust
-//!   tree, then coalesces writes (150 ms) and runs one `Pipeline::Apply` per
-//!   distinct owner, recording the outcome in the server state and broadcasting
-//!   a reload after a clean batch.
+//!   Rest rewrite sources, every package's `Source` tree and root manifests
+//!   (not the generated `Configuration` output, so a build cannot retrigger
+//!   itself), and the Mountain Rust tree, then coalesces writes (150 ms) and
+//!   runs one `Pipeline::Apply` per distinct owner, recording the outcome in
+//!   the server state and broadcasting a reload after a clean batch.
 //! - `MUST` keep listening after a failed action: the error is printed,
 //!   recorded in `/_dev/state` and the loop continues (mechanism: `match` on
 //!   the action result).
@@ -154,12 +155,10 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 	)?;
 
 	for Package in &Packages {
-		for Dir in
-			[Package.Dir.join("Source"), Package.Dir.join("Configuration")]
-		{
-			if Dir.is_dir() {
-				let _ = Watcher.watch(&Dir, notify::RecursiveMode::Recursive);
-			}
+		let Source = Package.Dir.join("Source");
+
+		if Source.is_dir() {
+			let _ = Watcher.watch(&Source, notify::RecursiveMode::Recursive);
 		}
 
 		let _ =

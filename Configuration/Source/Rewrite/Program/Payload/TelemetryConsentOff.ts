@@ -131,13 +131,19 @@
 					const Value = JSON.stringify(Prebake[Key]);
 
 					try {
-						localStorage.setItem(`settings.application.${Key}`, Value);
+						localStorage.setItem(
+							`settings.application.${Key}`,
+							Value,
+						);
 					} catch {
 						/* ignore quota / private mode */
 					}
 
 					try {
-						localStorage.setItem(`workbench.settings.${Key}`, Value);
+						localStorage.setItem(
+							`workbench.settings.${Key}`,
+							Value,
+						);
 					} catch {
 						/* ignore quota / private mode */
 					}

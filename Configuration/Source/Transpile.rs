@@ -2,13 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Source: &str, FilePath: &str, Format: Option<&str>) -> Result<String, String>`:
-//!   parses `Source` as the `SourceType` derived from `FilePath`, runs OXC's
-//!   semantic pass with enum evaluation, transforms TypeScript away, and
-//!   generates JavaScript with comments preserved.
-//! - `Format` selects the module transform: `Some("esm")` -> ESM,
-//!   `Some("cjs")` -> CommonJS, anything else -> preserve the module syntax
-//!   as written.
+//! - `Fn(Source: &str, FilePath: &str, Format: Option<&str>) -> Result<String,
+//!   String>`: parses `Source` as the `SourceType` derived from `FilePath`,
+//!   runs OXC's semantic pass with enum evaluation, transforms TypeScript away,
+//!   and generates JavaScript with comments preserved.
+//! - `Format` selects the module transform: `Some("esm")` -> ESM, `Some("cjs")`
+//!   -> CommonJS, anything else -> preserve the module syntax as written.
 //! - Refuses a parse, semantic, transform or codegen error as `Err` naming the
 //!   file and the stage (mechanism: `Result`).
 //!
@@ -26,11 +25,19 @@ use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 use oxc_transformer::{
-	EnvOptions, Module as OxcModule, TransformOptions, Transformer, TypeScriptOptions,
+	EnvOptions,
+	Module as OxcModule,
+	TransformOptions,
+	Transformer,
+	TypeScriptOptions,
 };
 
 /// Transpile one TypeScript source into JavaScript.
-pub fn Fn(Source:&str, FilePath:&str, Format:Option<&str>) -> Result<String, String> {
+pub fn Fn(
+	Source:&str,
+	FilePath:&str,
+	Format:Option<&str>,
+) -> Result<String, String> {
 	let Allocator = Allocator::default();
 
 	let Kind = SourceType::from_path(Path::new(FilePath))

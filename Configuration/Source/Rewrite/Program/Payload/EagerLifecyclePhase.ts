@@ -37,8 +37,6 @@
 		} catch {}
 	};
 
-
-
 	interface ServicesAccessor {
 		get<T = unknown>(Identifier: unknown): T;
 	}
@@ -48,7 +46,9 @@
 	}
 
 	interface CelServices {
-		invokeFunction: (Callback: (Accessor: ServicesAccessor) => void) => void;
+		invokeFunction: (
+			Callback: (Accessor: ServicesAccessor) => void,
+		) => void;
 	}
 
 	((): void => {
@@ -67,7 +67,10 @@
 				const Services = Land["__CEL_SERVICES__"] as
 					CelServices | undefined;
 
-				if (!Services || typeof Services.invokeFunction !== "function") {
+				if (
+					!Services ||
+					typeof Services.invokeFunction !== "function"
+				) {
 					return false;
 				}
 

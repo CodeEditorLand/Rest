@@ -37,8 +37,6 @@
 		} catch {}
 	};
 
-
-
 	interface ServicesAccessor {
 		get<T = unknown>(Identifier: unknown): T;
 	}
@@ -48,7 +46,9 @@
 	}
 
 	interface CelServices {
-		invokeFunction: (Callback: (Accessor: ServicesAccessor) => void) => void;
+		invokeFunction: (
+			Callback: (Accessor: ServicesAccessor) => void,
+		) => void;
 	}
 
 	// Module-level so the activation events fire exactly once regardless of
@@ -69,86 +69,94 @@
 		function FireOnce(): void {
 			if (Fired) return;
 
-			if (((): boolean => {
-			try {
-				const Services = Land["__CEL_SERVICES__"] as
-					CelServices | undefined;
-
-				if (!Services || typeof Services.invokeFunction !== "function") {
-					return false;
-				}
-
-				let ExtSvc: ExtensionService | null = null;
-
-				Services.invokeFunction((Accessor: ServicesAccessor) => {
+			if (
+				((): boolean => {
 					try {
-						const Brands = Land["__CEL_BRANDS__"] as
-							Record<string, unknown> | undefined;
+						const Services = Land["__CEL_SERVICES__"] as
+							CelServices | undefined;
 
-						if (Brands && Brands["IExtensionService"]) {
-							ExtSvc = Accessor.get<ExtensionService>(
-								Brands["IExtensionService"],
-							);
+						if (
+							!Services ||
+							typeof Services.invokeFunction !== "function"
+						) {
+							return false;
 						}
-					} catch {
-						/* ignore */
-					}
-				});
 
-				if (
-					!ExtSvc ||
-					typeof (ExtSvc as ExtensionService).activateByEvent !==
-						"function"
-				) {
-					return false;
-				}
+						let ExtSvc: ExtensionService | null = null;
 
-				let FireCount = 0;
+						Services.invokeFunction(
+							(Accessor: ServicesAccessor) => {
+								try {
+									const Brands = Land["__CEL_BRANDS__"] as
+										Record<string, unknown> | undefined;
 
-				for (const EventName of ["onStartupFinished", "*"]) {
-					try {
-						const Result = (ExtSvc as ExtensionService).activateByEvent(
-							EventName,
+									if (Brands && Brands["IExtensionService"]) {
+										ExtSvc = Accessor.get<ExtensionService>(
+											Brands["IExtensionService"],
+										);
+									}
+								} catch {
+									/* ignore */
+								}
+							},
 						);
 
 						if (
-							Result &&
-							typeof (Result as Promise<unknown>).then === "function"
+							!ExtSvc ||
+							typeof (ExtSvc as ExtensionService)
+								.activateByEvent !== "function"
 						) {
-							(Result as Promise<unknown>).catch(
-								(_Error: unknown) => {
-									_CELLog(
-										"[LandFix:EagerActivation] activateByEvent ${EventName} rejected: ${String(_Error)}",
-									);
-								},
-							);
+							return false;
 						}
 
-						FireCount++;
+						let FireCount = 0;
+
+						for (const EventName of ["onStartupFinished", "*"]) {
+							try {
+								const Result = (
+									ExtSvc as ExtensionService
+								).activateByEvent(EventName);
+
+								if (
+									Result &&
+									typeof (Result as Promise<unknown>).then ===
+										"function"
+								) {
+									(Result as Promise<unknown>).catch(
+										(_Error: unknown) => {
+											_CELLog(
+												"[LandFix:EagerActivation] activateByEvent ${EventName} rejected: ${String(_Error)}",
+											);
+										},
+									);
+								}
+
+								FireCount++;
+							} catch (Error) {
+								_CELLog(
+									"[LandFix:EagerActivation] activateByEvent ${EventName} threw: ${String(Error)}",
+								);
+							}
+						}
+
+						if (FireCount > 0) {
+							_CELLog(
+								"[LandFix:EagerActivation] fired ${FireCount} activation event(s) eagerly",
+							);
+
+							return true;
+						}
+
+						return false;
 					} catch (Error) {
 						_CELLog(
-							"[LandFix:EagerActivation] activateByEvent ${EventName} threw: ${String(Error)}",
+							"[LandFix:EagerActivation] FireActivationEvents failed: ${String(Error)}",
 						);
+
+						return false;
 					}
-				}
-
-				if (FireCount > 0) {
-					_CELLog(
-						"[LandFix:EagerActivation] fired ${FireCount} activation event(s) eagerly",
-					);
-
-					return true;
-				}
-
-				return false;
-			} catch (Error) {
-				_CELLog(
-					"[LandFix:EagerActivation] FireActivationEvents failed: ${String(Error)}",
-				);
-
-				return false;
-			}
-		})()) {
+				})()
+			) {
 				Fired = true;
 			}
 		}

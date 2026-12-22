@@ -37,7 +37,6 @@
  */
 
 if (!(globalThis as any).__LAND_TITLEBAR_DRAG_REGION__) {
-
 	(globalThis as any).__LAND_TITLEBAR_DRAG_REGION__ = true;
 
 	try {
@@ -117,7 +116,9 @@ if (!(globalThis as any).__LAND_TITLEBAR_DRAG_REGION__) {
 		};
 
 		if (document.readyState === "loading") {
-			document.addEventListener("DOMContentLoaded", Start, { once: true });
+			document.addEventListener("DOMContentLoaded", Start, {
+				once: true,
+			});
 		} else {
 			Start();
 		}

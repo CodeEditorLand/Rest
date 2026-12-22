@@ -94,8 +94,9 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 	let mut Raw:Vec<String> = Options.Define.clone();
 
 	if let Some(File) = &Options.DefineFile {
-		let Text = std::fs::read_to_string(File)
-			.map_err(|Each| anyhow::anyhow!("read define file {File}: {Each}"))?;
+		let Text = std::fs::read_to_string(File).map_err(|Each| {
+			anyhow::anyhow!("read define file {File}: {Each}")
+		})?;
 
 		for Line in Text.lines() {
 			let Line = Line.trim();
@@ -108,9 +109,7 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 
 	for Each in &Raw {
 		let Some((Key, Value)) = Each.split_once('=') else {
-			return Err(anyhow::anyhow!(
-				"define `{Each}` is not KEY=VALUE"
-			));
+			return Err(anyhow::anyhow!("define `{Each}` is not KEY=VALUE"));
 		};
 
 		Define.push((Key.to_string(), Value.to_string()));

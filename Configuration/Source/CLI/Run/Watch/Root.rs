@@ -70,25 +70,32 @@ pub fn Land() -> anyhow::Result<PathBuf> {
 pub fn Packages(Land:&Path) -> Vec<Package> {
 	let mut Out:Vec<Package> = Vec::new();
 
-	let Inputs:Vec<String> = match std::fs::read_to_string(Land.join("turbo.json")) {
-		Ok(Text) => match serde_json::from_str::<serde_json::Value>(&Text) {
-			Ok(Value) => Value
-				.get("tasks")
-				.and_then(|Each| Each.get("prepublishOnly"))
-				.and_then(|Each| Each.get("inputs"))
-				.and_then(|Each| Each.as_array())
-				.map(|Each| {
-					Each.iter()
-						.filter_map(|Each| Each.as_str().map(str::to_string))
-						.collect()
-				})
-				.unwrap_or_default(),
+	let Inputs:Vec<String> =
+		match std::fs::read_to_string(Land.join("turbo.json")) {
+			Ok(Text) => {
+				match serde_json::from_str::<serde_json::Value>(&Text) {
+					Ok(Value) => {
+						Value
+							.get("tasks")
+							.and_then(|Each| Each.get("prepublishOnly"))
+							.and_then(|Each| Each.get("inputs"))
+							.and_then(|Each| Each.as_array())
+							.map(|Each| {
+								Each.iter()
+									.filter_map(|Each| {
+										Each.as_str().map(str::to_string)
+									})
+									.collect()
+							})
+							.unwrap_or_default()
+					},
+
+					Err(_) => Vec::new(),
+				}
+			},
 
 			Err(_) => Vec::new(),
-		},
-
-		Err(_) => Vec::new(),
-	};
+		};
 
 	let Ok(Entries) = std::fs::read_dir(Land.join("Element")) else {
 		return Out;

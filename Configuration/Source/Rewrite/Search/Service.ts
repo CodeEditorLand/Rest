@@ -201,6 +201,7 @@ const LandFileMatch = (Row) => {
 		Match.results.push(
 			new TextSearchMatch(
 				Preview,
+
 				Ranges.length === 1 ? Ranges[0] : Ranges,
 			),
 		);
@@ -213,6 +214,7 @@ const LandSearchProvider = {
 	async textSearch(Query, OnProgress) {
 		const Rows = await LandInvoke("search:findInFiles", [
 			LandTextQuery(Query),
+
 			LandTextOptions(Query),
 		]);
 
@@ -236,9 +238,13 @@ const LandSearchProvider = {
 
 		const Rows = await LandInvoke("search:findFiles", [
 			Include,
+
 			Exclude,
+
 			Query.maxResults,
+
 			true,
+
 			false,
 		]);
 
@@ -263,32 +269,48 @@ const LandSearchProvider = {
 let MountainSearchService = class MountainSearchService extends SearchService {
 	constructor(
 		modelService,
+
 		editorService,
+
 		telemetryService,
+
 		logService,
+
 		extensionService,
+
 		fileService,
+
 		uriIdentityService,
 	) {
 		super(
 			modelService,
+
 			editorService,
+
 			telemetryService,
+
 			logService,
+
 			extensionService,
+
 			fileService,
+
 			uriIdentityService,
 		);
 
 		this.registerSearchResultProvider(
 			Schemas.file,
+
 			SearchProviderType.text,
+
 			LandSearchProvider,
 		);
 
 		this.registerSearchResultProvider(
 			Schemas.file,
+
 			SearchProviderType.file,
+
 			LandSearchProvider,
 		);
 	}
@@ -310,11 +332,14 @@ MountainSearchService = _decorate(
 
 		_decorateParam(6, IUriIdentityService),
 	],
+
 	MountainSearchService,
 );
 
 registerSingleton(
 	ISearchService,
+
 	MountainSearchService,
+
 	InstantiationType.Delayed,
 );

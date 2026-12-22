@@ -17,6 +17,15 @@
  */
 
 __LAND_ANCHOR__
-	.replace(/__LAND_SCHEME____LAND_APP_ESCAPED__out\//g, (globalThis).location.origin + '__LAND_APPLICATION__')
-	.replace(/__LAND_SCHEME__/g, (globalThis).location.origin + '__LAND_EXTENSION__')
-	.replace(/__LAND_FILE_SCHEME__/g, (globalThis).location.origin + '__LAND_EXTENSION__');
+	.replace(
+		/__LAND_SCHEME____LAND_APP_ESCAPED__out\//g,
+		globalThis.location.origin + "__LAND_APPLICATION__",
+	)
+	.replace(
+		/__LAND_SCHEME__/g,
+		globalThis.location.origin + "__LAND_EXTENSION__",
+	)
+	.replace(
+		/__LAND_FILE_SCHEME__/g,
+		globalThis.location.origin + "__LAND_EXTENSION__",
+	);

@@ -120,10 +120,15 @@
 
 				if (SuppressedRingBuffer.length < 32) {
 					try {
-						SuppressedRingBuffer.push((new Error().stack ?? "").split("\n").find(
-							(Line) =>
-								Line.indexOf("anonymous") < 0 && Line.length > 0,
-						) ?? "(unknown)");
+						SuppressedRingBuffer.push(
+							(new Error().stack ?? "")
+								.split("\n")
+								.find(
+									(Line) =>
+										Line.indexOf("anonymous") < 0 &&
+										Line.length > 0,
+								) ?? "(unknown)",
+						);
 					} catch {
 						/* ignore */
 					}
@@ -132,7 +137,9 @@
 				return 0;
 			}
 
-			const Args = Array.prototype.slice.call(arguments) as Array<unknown>;
+			const Args = Array.prototype.slice.call(
+				arguments,
+			) as Array<unknown>;
 
 			return (
 				OriginalSetInterval as unknown as (
@@ -162,15 +169,20 @@
 				return 0;
 			}
 
-			const Args = Array.prototype.slice.call(arguments) as Array<unknown>;
+			const Args = Array.prototype.slice.call(
+				arguments,
+			) as Array<unknown>;
 
 			return (
-				OriginalSetTimeout as unknown as (...Argv: Array<unknown>) => number
+				OriginalSetTimeout as unknown as (
+					...Argv: Array<unknown>
+				) => number
 			).apply(window, Args);
 		};
 
-		(window as unknown as { setTimeout: typeof PatchedSetTimeout }).setTimeout =
-			PatchedSetTimeout;
+		(
+			window as unknown as { setTimeout: typeof PatchedSetTimeout }
+		).setTimeout = PatchedSetTimeout;
 
 		Land["__LAND_BACKGROUND_POLL_STATS__"] = (): {
 			suppressedCount: number;

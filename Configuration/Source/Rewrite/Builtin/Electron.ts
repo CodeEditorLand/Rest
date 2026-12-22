@@ -108,6 +108,7 @@ ExtensionsScannerService.prototype.scanSystemExtensions = async function (
 				: URI.joinPath(
 						this.systemExtensionsLocation ||
 							FileAccess.asBrowserUri(builtinExtensionsPath),
+
 						"..",
 					);
 

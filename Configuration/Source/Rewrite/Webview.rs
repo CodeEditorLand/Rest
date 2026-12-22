@@ -380,8 +380,7 @@ fn Patch_Sandbox(Text:&str, Pattern:&str, Label:&str) -> Step {
 
 	match Compiled.find(Text) {
 		Some(Found) => {
-			let mut Next =
-				String::with_capacity(Text.len() + Comment.len());
+			let mut Next = String::with_capacity(Text.len() + Comment.len());
 
 			Next.push_str(&Text[..Found.start()]);
 

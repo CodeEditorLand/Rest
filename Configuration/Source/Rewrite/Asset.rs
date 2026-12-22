@@ -91,15 +91,10 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 		}}
 {Original}"#,
 		Marker = Marker,
-
 		Tree = Tree,
-
 		Mount = Mount,
-
 		User = User,
-
 		UserMount = UserMount,
-
 		Original = Original,
 	);
 
@@ -130,7 +125,6 @@ mod tests {
 
 		std::fs::write(
 			&Path,
-
 			format!(
 				"{Original}platform.isNative) {{\n\t\t\treturn uri;\n\t\t}}\n",
 				Original = Original,

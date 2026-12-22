@@ -11,9 +11,11 @@
 //!   (mechanism: `Imported` returns `None`).
 //! - `MUST` rename the helper definition to the local name the emitter chose
 //!   (mechanism: `Canonical` prefix match in `Definition`).
-//! - `MUST` cut the trailing `export { ... }` from the compiled helper so two
-//!   inlined helpers do not declare `default` twice (mechanism: `find("\nexport
-//!   {")`).
+//! - `MUST` cut the helper's export so two inlined helpers do not declare
+//!   `default` twice: the trailing `export { ... }` block esbuild emits
+//!   (mechanism: `find("\nexport {")`) and the `export default ` keyword OXC's
+//!   transpile emits after the doc comment (mechanism: `find("export default
+//!   ")`).
 //! - Refuses a partial substitution: only the exact helper module specifier is
 //!   matched (mechanism: `contains` on the quoted
 //!   `@oxc-project/runtime/helpers/...` path).
@@ -118,14 +120,25 @@ fn Definition(Name:&str, Local:String) -> String {
 	// rather than assumed to be a prefix. Inlining two helpers into one module
 	// would otherwise declare `default` twice.
 	let Body = match Source.find("\nexport {") {
-		Some(Index) => &Source[..Index],
+		Some(Index) => Source[..Index].to_string(),
 
-		None => {
-			Source
-				.trim_start()
-				.strip_prefix("export default ")
-				.unwrap_or(Source)
+		None => Source.to_string(),
+	};
+
+	// OXC's transpile keeps the helper's doc comment and writes
+	// `export default function _<Name>` (no trailing export block), so the
+	// export keyword is dropped wherever it sits, not only at the start.
+	let Body = match Body.find("export default ") {
+		Some(Index) => {
+			let mut Out = Hosted::Text::Builder::New();
+
+			Out.Text(&Body[..Index])
+				.Text(&Body[Index + "export default ".len()..]);
+
+			Out.Finish()
 		},
+
+		None => Body,
 	};
 
 	// The emitter names the local after the helper, but the definition is
@@ -138,16 +151,19 @@ fn Definition(Name:&str, Local:String) -> String {
 
 	// `Canonical` ends at the name; the rest of the body starts at the
 	// parameter list, so the slice begins exactly there.
-	match Body.starts_with(&Canonical) {
-		true => {
+	match Body.find(&Canonical) {
+		Some(Index) => {
 			let mut Out = Hosted::Text::Builder::New();
 
-			Out.Text("function ").Text(&Local).Text(&Body[Canonical.len()..]);
+			Out.Text(&Body[..Index])
+				.Text("function ")
+				.Text(&Local)
+				.Text(&Body[Index + Canonical.len()..]);
 
 			Out.Finish()
 		},
 
-		false => Body.to_string(),
+		None => Body,
 	}
 }
 

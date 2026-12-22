@@ -47,6 +47,7 @@ class BuiltinScanner {
 
 				const appRoot = URI.joinPath(
 					FileAccess.asBrowserUri(builtinExtensionsPath),
+
 					"..",
 				);
 
