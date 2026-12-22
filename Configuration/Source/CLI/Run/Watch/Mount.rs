@@ -47,6 +47,17 @@ pub fn Table(Land:&Path) -> Vec<Entry> {
 		Out.push(Entry { Url:Row.To.clone(), Path:Land.join(&Row.From) });
 	}
 
+	// The user extensions root (`$HOME/.fcd/extensions`) is served under
+	// `/Local/extensions/` so an https dev page can load user-extension assets
+	// (icons, themes) without a `vscode-file://` mixed-content block.
+	if let Ok(Home) = std::env::var("HOME") {
+		let User = std::path::PathBuf::from(Home).join(".fcd/extensions");
+
+		if User.is_dir() {
+			Out.push(Entry { Url:String::from("Local/extensions"), Path:User });
+		}
+	}
+
 	Out
 }
 

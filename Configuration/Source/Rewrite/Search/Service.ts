@@ -33,221 +33,288 @@
  */
 
 /*! LAND_SEARCH_PROVIDER */
-import { InstantiationType, registerSingleton } from "../../../../platform/instantiation/common/extensions.js";
-
+import { Schemas } from "../../../../base/common/network.js";
+import { URI } from "../../../../base/common/uri.js";
 import { IModelService } from "../../../../editor/common/services/model.js";
-
-import { IEditorService } from "../../editor/common/editorService.js";
-
-import { ITelemetryService } from "../../../../platform/telemetry/common/telemetry.js";
-
-import { ILogService } from "../../../../platform/log/common/log.js";
-
-import { IExtensionService } from "../../extensions/common/extensions.js";
-
 import { IFileService } from "../../../../platform/files/common/files.js";
-
+import {
+	InstantiationType,
+	registerSingleton,
+} from "../../../../platform/instantiation/common/extensions.js";
+import { ILogService } from "../../../../platform/log/common/log.js";
+import { ITelemetryService } from "../../../../platform/telemetry/common/telemetry.js";
 import { IUriIdentityService } from "../../../../platform/uriIdentity/common/uriIdentity.js";
-
-import { FileMatch, ISearchService, SearchProviderType, TextSearchMatch } from "../common/search.js";
-
+import { IEditorService } from "../../editor/common/editorService.js";
+import { IExtensionService } from "../../extensions/common/extensions.js";
+import {
+	FileMatch,
+	ISearchService,
+	SearchProviderType,
+	TextSearchMatch,
+} from "../common/search.js";
 import { SearchService } from "../common/searchService.js";
 
-import { Schemas } from "../../../../base/common/network.js";
-
-import { URI } from "../../../../base/common/uri.js";
-
 function _decorateParam(paramIndex, decorator) {
-
-  return function(target, key) {
-    decorator(target, key, paramIndex);
-  };
+	return function (target, key) {
+		decorator(target, key, paramIndex);
+	};
 }
 
 function _decorate(decorators, target, key, desc) {
+	const Count = arguments.length;
 
-  const Count = arguments.length;
+	let Result =
+		Count < 3
+			? target
+			: desc === null
+				? (desc = Object.getOwnPropertyDescriptor(
+						target,
 
-  let Result = Count < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(
-    target,
+						key,
+					))
+				: desc;
 
-    key
-  ) : desc;
+	if (typeof Reflect === "object" && typeof Reflect.decorate === "function") {
+		Result = Reflect.decorate(
+			decorators,
 
-  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") {
-    Result = Reflect.decorate(
-      decorators,
+			target,
 
-      target,
+			key,
 
-      key,
+			desc,
+		);
+	} else {
+		let Applied;
 
-      desc
-    );
-  } else {
-    let Applied;
+		for (let Index = decorators.length - 1; Index >= 0; Index--) {
+			const Each = decorators[Index];
 
-    for (let Index = decorators.length - 1; Index >= 0; Index--) {
-      const Each = decorators[Index];
+			if (Each) {
+				Applied =
+					(Count < 3
+						? Each(Result)
+						: Count > 3
+							? Each(target, key, Result)
+							: Each(
+									target,
 
-      if (Each) {
-        Applied = (Count < 3 ? Each(Result) : Count > 3 ? Each(target, key, Result) : Each(
-          target,
+									key,
+								)) || Result;
+			}
+		}
 
-          key
-        )) || Result;
-      }
-    }
+		Result = Applied;
+	}
 
-    Result = Applied;
-  }
+	if (Count > 3 && Result) {
+		Object.defineProperty(
+			target,
 
-  if (Count > 3 && Result) {
-    Object.defineProperty(
-      target,
+			key,
 
-      key,
+			Result,
+		);
+	}
 
-      Result
-    );
-  }
-
-  return Result;
+	return Result;
 }
 
 const LandInvoke = (Method, Params) => {
+	const Invoke = window.__TAURI__?.core?.invoke ?? window.__TAURI__?.invoke;
 
-  const Invoke = window.__TAURI__?.core?.invoke ?? window.__TAURI__?.invoke;
+	if (typeof Invoke !== "function") {
+		return Promise.reject(new Error("Mountain IPC unavailable"));
+	}
 
-  if (typeof Invoke !== "function") {
-    return Promise.reject(new Error("Mountain IPC unavailable"));
-  }
-
-  return Invoke("MountainIPCInvoke", { method: Method, params: Params });
+	return Invoke("MountainIPCInvoke", { method: Method, params: Params });
 };
 
 const LandTextQuery = (Query) => {
+	const Pattern =
+		typeof Query.contentPattern === "string"
+			? { pattern: Query.contentPattern }
+			: Query.contentPattern || {};
 
-  const Pattern = typeof Query.contentPattern === "string" ? { pattern: Query.contentPattern } : (Query.contentPattern || {});
+	return {
+		isCaseSensitive: !!(Pattern.isCaseSensitive ?? Query.isCaseSensitive),
 
-  return {
-    isCaseSensitive: !!(Pattern.isCaseSensitive ?? Query.isCaseSensitive),
+		isMultiline: !!(Pattern.isMultiline ?? Query.isMultiline),
 
-    isMultiline: !!(Pattern.isMultiline ?? Query.isMultiline),
+		isRegExp: !!(Pattern.isRegExp ?? Query.isRegExp),
 
-    isRegExp: !!(Pattern.isRegExp ?? Query.isRegExp),
+		isWordMatch: !!(Pattern.isWordMatch ?? Query.isWordMatch),
 
-    isWordMatch: !!(Pattern.isWordMatch ?? Query.isWordMatch),
-
-    pattern: Pattern.pattern ?? Query.content ?? Query.pattern ?? ""
-  };
+		pattern: Pattern.pattern ?? Query.content ?? Query.pattern ?? "",
+	};
 };
 
 const LandTextOptions = (Query) => {
+	const Options = {};
 
-  const Options = {};
+	if (Query.includePattern) {
+		Options.include = [Query.includePattern];
+	}
 
-  if (Query.includePattern) {
-    Options.include = [Query.includePattern];
-  }
+	if (Query.excludePattern) {
+		Options.exclude = Object.keys(Query.excludePattern);
+	}
 
-  if (Query.excludePattern) {
-    Options.exclude = Object.keys(Query.excludePattern);
-  }
+	if (typeof Query.maxResults === "number") {
+		Options.maxResults = Query.maxResults;
+	}
 
-  if (typeof Query.maxResults === "number") {
-    Options.maxResults = Query.maxResults;
-  }
+	if (Array.isArray(Query.folderQueries) && Query.folderQueries.length) {
+		Options.folders = Query.folderQueries
+			.map(
+				(Entry) =>
+					Entry &&
+					Entry.folder &&
+					(Entry.folder.toString
+						? Entry.folder.toString()
+						: Entry.folder),
+			)
+			.filter(Boolean);
+	}
 
-  if (Array.isArray(Query.folderQueries) && Query.folderQueries.length) {
-    Options.folders = Query.folderQueries.map((Entry) => Entry && Entry.folder && (Entry.folder.toString ? Entry.folder.toString() : Entry.folder)).filter(Boolean);
-  }
-
-  return Options;
+	return Options;
 };
 
 const LandFileMatch = (Row) => {
+	const Match = new FileMatch(URI.parse(Row.resource));
 
-  const Match = new FileMatch(URI.parse(Row.resource));
+	for (const Entry of Row.matches ?? []) {
+		const Preview = Entry.preview ?? "";
 
-  for (const Entry of Row.matches ?? []) {
-    const Preview = Entry.preview ?? "";
+		const Columns =
+			Entry.columns && Entry.columns.length
+				? Entry.columns
+				: [{ end: Preview.length, start: 0 }];
 
-    const Columns = Entry.columns && Entry.columns.length ? Entry.columns : [{ end: Preview.length, start: 0 }];
+		const Ranges = Columns.map((Column) => ({
+			endColumn: Column.end + 1,
+			endLineNumber: Entry.lineNumber,
+			startColumn: Column.start + 1,
+			startLineNumber: Entry.lineNumber,
+		}));
 
-    const Ranges = Columns.map((Column) => ({
-      endColumn: Column.end + 1,
-      endLineNumber: Entry.lineNumber,
-      startColumn: Column.start + 1,
-      startLineNumber: Entry.lineNumber
-    }));
+		Match.results.push(
+			new TextSearchMatch(
+				Preview,
+				Ranges.length === 1 ? Ranges[0] : Ranges,
+			),
+		);
+	}
 
-    Match.results.push(new TextSearchMatch(Preview, Ranges.length === 1 ? Ranges[0] : Ranges));
-  }
-
-  return Match;
+	return Match;
 };
 
 const LandSearchProvider = {
+	async textSearch(Query, OnProgress) {
+		const Rows = await LandInvoke("search:findInFiles", [
+			LandTextQuery(Query),
+			LandTextOptions(Query),
+		]);
 
-  async textSearch(Query, OnProgress) {
-    const Rows = await LandInvoke("search:findInFiles", [LandTextQuery(Query), LandTextOptions(Query)]);
+		const Results = (Array.isArray(Rows) ? Rows : []).map(LandFileMatch);
 
-    const Results = (Array.isArray(Rows) ? Rows : []).map(LandFileMatch);
+		for (const Each of Results) {
+			if (OnProgress) {
+				OnProgress(Each);
+			}
+		}
 
-    for (const Each of Results) {
-      if (OnProgress) {
-        OnProgress(Each);
-      }
-    }
+		return { limitHit: false, messages: [], results: Results };
+	},
 
-    return { limitHit: false, messages: [], results: Results };
-  },
+	async fileSearch(Query) {
+		const Include = Query.filePattern || "**/*";
 
-  async fileSearch(Query) {
-    const Include = Query.filePattern || "**/*";
+		const Exclude = Query.excludePattern
+			? Object.keys(Query.excludePattern)
+			: undefined;
 
-    const Exclude = Query.excludePattern ? Object.keys(Query.excludePattern) : undefined;
+		const Rows = await LandInvoke("search:findFiles", [
+			Include,
+			Exclude,
+			Query.maxResults,
+			true,
+			false,
+		]);
 
-    const Rows = await LandInvoke("search:findFiles", [Include, Exclude, Query.maxResults, true, false]);
+		const Results = (Array.isArray(Rows) ? Rows : []).map((Entry) =>
+			URI.parse(
+				typeof Entry === "string"
+					? Entry
+					: Entry.path || Entry.resource,
+			),
+		);
 
-    const Results = (Array.isArray(Rows) ? Rows : []).map((Entry) => URI.parse(typeof Entry === "string" ? Entry : Entry.path || Entry.resource));
+		return { limitHit: false, results: Results };
+	},
 
-    return { limitHit: false, results: Results };
-  },
+	async clearCache() {},
 
-  async clearCache() {},
-
-  async getAIName() {
-    return undefined;
-  }
+	async getAIName() {
+		return undefined;
+	},
 };
 
 let MountainSearchService = class MountainSearchService extends SearchService {
+	constructor(
+		modelService,
+		editorService,
+		telemetryService,
+		logService,
+		extensionService,
+		fileService,
+		uriIdentityService,
+	) {
+		super(
+			modelService,
+			editorService,
+			telemetryService,
+			logService,
+			extensionService,
+			fileService,
+			uriIdentityService,
+		);
 
-  constructor(modelService, editorService, telemetryService, logService, extensionService, fileService, uriIdentityService) {
-    super(modelService, editorService, telemetryService, logService, extensionService, fileService, uriIdentityService);
+		this.registerSearchResultProvider(
+			Schemas.file,
+			SearchProviderType.text,
+			LandSearchProvider,
+		);
 
-    this.registerSearchResultProvider(Schemas.file, SearchProviderType.text, LandSearchProvider);
-
-    this.registerSearchResultProvider(Schemas.file, SearchProviderType.file, LandSearchProvider);
-  }
+		this.registerSearchResultProvider(
+			Schemas.file,
+			SearchProviderType.file,
+			LandSearchProvider,
+		);
+	}
 };
 
-MountainSearchService = _decorate([
-  _decorateParam(0, IModelService),
+MountainSearchService = _decorate(
+	[
+		_decorateParam(0, IModelService),
 
-  _decorateParam(1, IEditorService),
+		_decorateParam(1, IEditorService),
 
-  _decorateParam(2, ITelemetryService),
+		_decorateParam(2, ITelemetryService),
 
-  _decorateParam(3, ILogService),
+		_decorateParam(3, ILogService),
 
-  _decorateParam(4, IExtensionService),
+		_decorateParam(4, IExtensionService),
 
-  _decorateParam(5, IFileService),
+		_decorateParam(5, IFileService),
 
-  _decorateParam(6, IUriIdentityService)
-], MountainSearchService);
+		_decorateParam(6, IUriIdentityService),
+	],
+	MountainSearchService,
+);
 
-registerSingleton(ISearchService, MountainSearchService, InstantiationType.Delayed);
+registerSingleton(
+	ISearchService,
+	MountainSearchService,
+	InstantiationType.Delayed,
+);

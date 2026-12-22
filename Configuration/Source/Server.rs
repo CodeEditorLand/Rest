@@ -430,6 +430,18 @@ pub async fn Fn() -> anyhow::Result<()> {
 		ExtHostShim.Unchanged
 	);
 
+	// Extension assets (the Seti icon font, extension icons and styles) must
+	// load from the https dev origin on an https page; WebKit blocks
+	// `vscode-file://` subresources as mixed content.
+	let Asset =
+		crate::Rewrite::Asset::Files(std::path::Path::new(&Out), Disable);
+
+	println!(
+		"asset	{} network module(s) rewritten \\ {} already present",
+		Asset.Written.len(),
+		Asset.Unchanged
+	);
+
 	// A map describes the text the compile produced; the transform pass
 	// rewrote some of those modules, so their maps and map comments go.
 	let mut Rewritten = Realised.Written.clone();
@@ -439,6 +451,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 	Rewritten.extend(Searches.Written.iter().cloned());
 
 	Rewritten.extend(Telemetry.Written.iter().cloned());
+
+	Rewritten.extend(Asset.Written.iter().cloned());
 
 	let Dropped = Map::Fn(&Rewritten)?;
 

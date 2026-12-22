@@ -44,15 +44,22 @@
  *   to the manifest rows (which carry on-disk `file:` locations).
  */
 
-import { builtinExtensionsPath, FileAccess } from "../../../../base/common/network.js";
-
-import { ExtensionType, TargetPlatform } from "../../../../platform/extensions/common/extensions.js";
+import {
+	builtinExtensionsPath,
+	FileAccess,
+} from "../../../../base/common/network.js";
+import {
+	ExtensionType,
+	TargetPlatform,
+} from "../../../../platform/extensions/common/extensions.js";
 
 /*! LAND_BUILTIN_EXTENSIONS_MANIFEST_ELECTRON */
-const __LandScanSystemExtensions = ExtensionsScannerService.prototype.scanSystemExtensions;
+const __LandScanSystemExtensions =
+	ExtensionsScannerService.prototype.scanSystemExtensions;
 
-ExtensionsScannerService.prototype.scanSystemExtensions = async function(scanOptions) {
-
+ExtensionsScannerService.prototype.scanSystemExtensions = async function (
+	scanOptions,
+) {
 	let scanned = [];
 
 	try {
@@ -61,20 +68,48 @@ ExtensionsScannerService.prototype.scanSystemExtensions = async function(scanOpt
 		this.logService.error(error);
 	}
 
-	if (scanned && scanned.length && scanned.every((entry) => entry && entry.location && entry.location.scheme === "file")) {
+	if (
+		scanned &&
+		scanned.length &&
+		scanned.every(
+			(entry) =>
+				entry && entry.location && entry.location.scheme === "file",
+		)
+	) {
 		return scanned;
 	}
 
 	try {
-		const data = globalThis.__LAND_BUILTIN_EXTENSIONS__ ?? await (await fetch(FileAccess.asBrowserUri("vs/../../extensions.manifest.json").toString(true))).json();
+		const data =
+			globalThis.__LAND_BUILTIN_EXTENSIONS__ ??
+			(await (
+				await fetch(
+					FileAccess.asBrowserUri(
+						"vs/../../extensions.manifest.json",
+					).toString(true),
+				)
+			).json());
 
 		const rows = data && data.extensions ? data.extensions : [];
 
-		const Config = this.environmentService && this.environmentService.configuration;
+		const Config =
+			this.environmentService && this.environmentService.configuration;
 
-		const ExtensionsPath = Config && typeof Config.builtinExtensionsPath === "string" ? Config.builtinExtensionsPath : "";
+		const ExtensionsPath =
+			Config && typeof Config.builtinExtensionsPath === "string"
+				? Config.builtinExtensionsPath
+				: "";
 
-		const diskRoot = ExtensionsPath && ExtensionsPath.charAt(0) === "/" && ExtensionsPath.indexOf("/Static/") !== 0 ? URI.joinPath(URI.file(ExtensionsPath), "..") : URI.joinPath(this.systemExtensionsLocation || FileAccess.asBrowserUri(builtinExtensionsPath), "..");
+		const diskRoot =
+			ExtensionsPath &&
+			ExtensionsPath.charAt(0) === "/" &&
+			ExtensionsPath.indexOf("/Static/") !== 0
+				? URI.joinPath(URI.file(ExtensionsPath), "..")
+				: URI.joinPath(
+						this.systemExtensionsLocation ||
+							FileAccess.asBrowserUri(builtinExtensionsPath),
+						"..",
+					);
 
 		return rows.map((row) => ({
 			identifier: { id: row.id },
@@ -85,7 +120,7 @@ ExtensionsScannerService.prototype.scanSystemExtensions = async function(scanOpt
 			preRelease: false,
 			targetPlatform: TargetPlatform.WEB,
 			type: ExtensionType.System,
-			validations: []
+			validations: [],
 		}));
 	} catch (error) {
 		this.logService.error(error);

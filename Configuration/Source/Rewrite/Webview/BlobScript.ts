@@ -29,7 +29,9 @@
 
 /*! __LAND_WEBVIEW_BLOB_URL_REWRITE_SCRIPT__ */
 (function installLandBlobUrlRewrite() {
-	if (window.__LAND_BLOB_REWRITE_INSTALLED__) { return; }
+	if (window.__LAND_BLOB_REWRITE_INSTALLED__) {
+		return;
+	}
 
 	window.__LAND_BLOB_REWRITE_INSTALLED__ = true;
 
@@ -41,7 +43,7 @@
 	// silently, so do not include it in the async blob-fetch path.
 	// vscode-webview-resource:// URLs are instead handled by the sync
 	// regex rewriting pass (see rewriteToLocalhost below).
-	var VSCODE_SCHEMES = ['vscode-file://'];
+	var VSCODE_SCHEMES = ["vscode-file://"];
 
 	/**
 	 * Returns true when the URL needs to be rewritten to a blob: URL.
@@ -49,10 +51,14 @@
 	 * @returns {boolean}
 	 */
 	function needsRewrite(url) {
-		if (!url) { return false; }
+		if (!url) {
+			return false;
+		}
 
 		for (var i = 0; i < VSCODE_SCHEMES.length; i++) {
-			if (url.indexOf(VSCODE_SCHEMES[i]) === 0) { return true; }
+			if (url.indexOf(VSCODE_SCHEMES[i]) === 0) {
+				return true;
+			}
 		}
 
 		return false;
@@ -67,10 +73,14 @@
 	 * @param {Object} detail
 	 */
 	function warnFetchFailure(url, detail) {
-		if (typeof DEBUG_WV === 'function') {
-			DEBUG_WV('BLOB_REWRITE_FETCH_FAIL', detail);
-		} else if (typeof console !== 'undefined' && console.warn) {
-			console.warn('[LandBlobUrlRewrite] fetch failed, falling back to original URL', url, detail);
+		if (typeof DEBUG_WV === "function") {
+			DEBUG_WV("BLOB_REWRITE_FETCH_FAIL", detail);
+		} else if (typeof console !== "undefined" && console.warn) {
+			console.warn(
+				"[LandBlobUrlRewrite] fetch failed, falling back to original URL",
+				url,
+				detail,
+			);
 		}
 	}
 
@@ -83,10 +93,12 @@
 	 * @returns {Promise<string>}
 	 */
 	async function toBlobURL(url) {
-		if (_cache.has(url)) { return _cache.get(url); }
+		if (_cache.has(url)) {
+			return _cache.get(url);
+		}
 
 		try {
-			var resp = await fetch(url, { credentials: 'include' });
+			var resp = await fetch(url, { credentials: "include" });
 
 			if (!resp.ok) {
 				warnFetchFailure(url, { status: resp.status, url: url });
@@ -100,8 +112,11 @@
 
 			_cache.set(url, blobURL);
 
-			if (typeof DEBUG_WV === 'function') {
-				DEBUG_WV('BLOB_REWRITE_OK', { blobURL: blobURL.slice(0, 60), url: url.slice(0, 120) });
+			if (typeof DEBUG_WV === "function") {
+				DEBUG_WV("BLOB_REWRITE_OK", {
+					blobURL: blobURL.slice(0, 60),
+					url: url.slice(0, 120),
+				});
 			}
 
 			return blobURL;
@@ -155,22 +170,29 @@
 	 * @param {string} blobURL
 	 */
 	function applyBlobUrl(doc, url, blobURL) {
-		var links = doc.querySelectorAll('link[href]');
+		var links = doc.querySelectorAll("link[href]");
 		for (var i = 0; i < links.length; i++) {
-			if (links[i].getAttribute('href') === url) {
-				links[i].setAttribute('href', blobURL);
+			if (links[i].getAttribute("href") === url) {
+				links[i].setAttribute("href", blobURL);
 			}
 		}
-		var scripts = doc.querySelectorAll('script[src]');
+		var scripts = doc.querySelectorAll("script[src]");
 		for (var j = 0; j < scripts.length; j++) {
 			var el = scripts[j];
-			if (el.getAttribute('src') !== url) { continue; }
-			var clone = doc.createElement('script');
-			for (var a = 0; a < el.attributes.length; a++) {
-				clone.setAttribute(el.attributes[a].name, el.attributes[a].value);
+			if (el.getAttribute("src") !== url) {
+				continue;
 			}
-			clone.setAttribute('src', blobURL);
-			if (el.parentNode) { el.parentNode.replaceChild(clone, el); }
+			var clone = doc.createElement("script");
+			for (var a = 0; a < el.attributes.length; a++) {
+				clone.setAttribute(
+					el.attributes[a].name,
+					el.attributes[a].value,
+				);
+			}
+			clone.setAttribute("src", blobURL);
+			if (el.parentNode) {
+				el.parentNode.replaceChild(clone, el);
+			}
 		}
 	}
 
@@ -184,12 +206,16 @@
 	 */
 	function patchWrittenDocument(doc, pendingURLs) {
 		for (var i = 0; i < pendingURLs.length; i++) {
-			(function(url) {
-				toBlobURL(url).then(function(blobURL) {
-					if (blobURL === url) { return; }
+			(function (url) {
+				toBlobURL(url).then(function (blobURL) {
+					if (blobURL === url) {
+						return;
+					}
 					applyBlobUrl(doc, url, blobURL);
-					if (typeof DEBUG_WV === 'function') {
-						DEBUG_WV('BLOB_REWRITE_PATCHED', { url: url.slice(0, 120) });
+					if (typeof DEBUG_WV === "function") {
+						DEBUG_WV("BLOB_REWRITE_PATCHED", {
+							url: url.slice(0, 120),
+						});
 					}
 				});
 			})(pendingURLs[i]);
@@ -207,11 +233,10 @@
 	 * @returns {string}
 	 */
 	function rewriteToLocalhost(html) {
-
 		var pattern = /vscode-webview-resource:\/\/[^"'\s)]+/g;
-		return html.replace(pattern, function(match) {
-			var path = match.replace('vscode-webview-resource://', '');
-			return 'http://localhost:18992/' + path;
+		return html.replace(pattern, function (match) {
+			var path = match.replace("vscode-webview-resource://", "");
+			return "http://localhost:18992/" + path;
 		});
 	}
 
@@ -224,7 +249,9 @@
 	 */
 	function needsRewriteHtml(html) {
 		for (var i = 0; i < VSCODE_SCHEMES.length; i++) {
-			if (html.indexOf(VSCODE_SCHEMES[i]) !== -1) { return true; }
+			if (html.indexOf(VSCODE_SCHEMES[i]) !== -1) {
+				return true;
+			}
 		}
 		return false;
 	}
@@ -255,17 +282,17 @@
 		var rewrote = false;
 		for (var i = 0; i < arguments.length; i++) {
 			var chunk = arguments[i];
-			if (typeof chunk === 'string') {
+			if (typeof chunk === "string") {
 				// 1. Sync rewrite vscode-webview-resource:// → localhost.
 				//    Must run FIRST - this scheme is not registered by
 				//    Mountain and will fail on fetch/cache lookup.
-				if (chunk.indexOf('vscode-webview-resource://') !== -1) {
+				if (chunk.indexOf("vscode-webview-resource://") !== -1) {
 					chunk = rewriteToLocalhost(chunk);
 					rewrote = true;
 				}
 				// 2. Sync substitute cached blob: URLs for
 				//    vscode-file:// assets (the async fetch path).
-				if (chunk.indexOf('vscode-file://') !== -1) {
+				if (chunk.indexOf("vscode-file://") !== -1) {
 					chunk = rewriteCachedURLs(chunk, pending);
 					rewrote = true;
 				}
@@ -273,8 +300,8 @@
 			args[i] = chunk;
 		}
 		var result = _origWrite.apply(this, args);
-		if (rewrote && typeof DEBUG_WV === 'function') {
-			DEBUG_WV('INNER_WRITE_BLOB_SYNC', { pending: pending.length });
+		if (rewrote && typeof DEBUG_WV === "function") {
+			DEBUG_WV("INNER_WRITE_BLOB_SYNC", { pending: pending.length });
 		}
 		if (pending.length > 0) {
 			patchWrittenDocument(this, pending);
@@ -282,7 +309,7 @@
 		return result;
 	};
 
-	if (typeof DEBUG_WV === 'function') {
-		DEBUG_WV('BLOB_REWRITE_INSTALLED', { schemes: VSCODE_SCHEMES });
+	if (typeof DEBUG_WV === "function") {
+		DEBUG_WV("BLOB_REWRITE_INSTALLED", { schemes: VSCODE_SCHEMES });
 	}
 })();

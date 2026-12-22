@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Enum`: the build a bundle runs (`SingleFile`, `Bundle`, `Watch`,
-//!   `Esbuild`); `SingleFile` is the default.
+//!   `Rolldown`); `SingleFile` is the default.
 //! - `Enum::Requires(&self) -> bool`: whether the mode requires actual bundling
 //!   - false for `SingleFile`, true for the other three.
 //! - `MUST` answer `Requires` for every variant so a new mode cannot be added

@@ -5,21 +5,25 @@
 //! - `Land() -> anyhow::Result<PathBuf>`: walks up from the current directory
 //!   to the directory holding `pnpm-workspace.yaml` and `Element`; refuses when
 //!   none is found.
-//! - `Package { Name, Dir }`: one workspace package that declares a
-//!   `prepublishOnly` script.
+//! - `Package { Name, Dir, Inputs }`: one workspace package that declares a
+//!   `prepublishOnly` script, carrying the `prepublishOnly` input globs read
+//!   from `turbo.json`.
 //! - `Packages(Land) -> Vec<Package>`: reads every `Element/*/package.json` and
-//!   keeps the ones with a `prepublishOnly` script, sorted by name.
-//! - `Watched(Package, Path) -> bool`: whether a changed path is one of the
-//!   package's turbo `prepublishOnly` inputs (`Source/**`, `Configuration/**`,
-//!   `package.json`, `tsconfig*.json`, `*.config.*`), mirroring `turbo.json`;
-//!   `Target`, `node_modules`, `Documentation`, `Test` and `tests` are ignored.
+//!   keeps the ones with a `prepublishOnly` script, sorted by name; attaches
+//!   the `tasks.prepublishOnly.inputs` list from `turbo.json`.
+//! - `Watched(Package, Path) -> bool`: whether a changed path matches the
+//!   package's `prepublishOnly` input globs (`!` negations win; matching uses
+//!   `Exclude::Pattern::Matches`).
 //!
 //! ## Limits
 //!
 //! - Reads `package.json` as JSON; a malformed manifest is skipped, not fatal.
-//! - Mirrors the turbo input list instead of parsing `turbo.json`.
+//! - Reads `turbo.json` once per `Packages` call; a missing or malformed file
+//!   yields no inputs (nothing watched).
 
 use std::path::{Path, PathBuf};
+
+use crate::Exclude::Pattern;
 
 /// One workspace package that turbo's `prepublishOnly` task owns.
 pub struct Package {
@@ -28,6 +32,9 @@ pub struct Package {
 
 	/// The package directory.
 	pub Dir:PathBuf,
+
+	/// The `tasks.prepublishOnly.inputs` globs from `turbo.json`.
+	pub Inputs:Vec<String>,
 }
 
 /// The Land root: the nearest ancestor holding `pnpm-workspace.yaml` and
@@ -63,6 +70,26 @@ pub fn Land() -> anyhow::Result<PathBuf> {
 pub fn Packages(Land:&Path) -> Vec<Package> {
 	let mut Out:Vec<Package> = Vec::new();
 
+	let Inputs:Vec<String> = match std::fs::read_to_string(Land.join("turbo.json")) {
+		Ok(Text) => match serde_json::from_str::<serde_json::Value>(&Text) {
+			Ok(Value) => Value
+				.get("tasks")
+				.and_then(|Each| Each.get("prepublishOnly"))
+				.and_then(|Each| Each.get("inputs"))
+				.and_then(|Each| Each.as_array())
+				.map(|Each| {
+					Each.iter()
+						.filter_map(|Each| Each.as_str().map(str::to_string))
+						.collect()
+				})
+				.unwrap_or_default(),
+
+			Err(_) => Vec::new(),
+		},
+
+		Err(_) => Vec::new(),
+	};
+
 	let Ok(Entries) = std::fs::read_dir(Land.join("Element")) else {
 		return Out;
 	};
@@ -94,7 +121,13 @@ pub fn Packages(Land:&Path) -> Vec<Package> {
 			.is_some();
 
 		if Has {
-			Out.push(Package { Name:Name.to_string(), Dir });
+			Out.push(Package {
+				Name:Name.to_string(),
+
+				Dir,
+
+				Inputs:Inputs.clone(),
+			});
 		}
 	}
 
@@ -103,7 +136,7 @@ pub fn Packages(Land:&Path) -> Vec<Package> {
 	Out
 }
 
-/// Whether `Path` is one of `Package`'s turbo `prepublishOnly` inputs.
+/// Whether `Path` matches `Package`'s turbo `prepublishOnly` inputs.
 pub fn Watched(Package:&Package, Path:&Path) -> bool {
 	let Ok(Relative) = Path.strip_prefix(&Package.Dir) else {
 		return false;
@@ -111,25 +144,20 @@ pub fn Watched(Package:&Package, Path:&Path) -> bool {
 
 	let Text = Relative.to_string_lossy().replace('\\', "/");
 
-	if Text.split('/').any(|Each| {
-		matches!(
-			Each,
-			"Target" | "node_modules" | "Documentation" | "Test" | "tests"
-		)
-	}) {
+	let Matches = |Pattern_Text:&str| Pattern::Matches(&Text, Pattern_Text);
+
+	if Package
+		.Inputs
+		.iter()
+		.filter_map(|Each| Each.strip_prefix('!'))
+		.any(|Each| Matches(Each))
+	{
 		return false;
 	}
 
-	let First = Text.split('/').next().unwrap_or("");
-
-	if matches!(First, "Source" | "Configuration") {
-		return true;
-	}
-
-	let Name =
-		Relative.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
-
-	Name == "package.json"
-		|| (Name.starts_with("tsconfig") && Name.ends_with(".json"))
-		|| Name.contains(".config.")
+	Package
+		.Inputs
+		.iter()
+		.filter(|Each| !Each.starts_with('!'))
+		.any(|Each| Matches(Each))
 }

@@ -221,6 +221,90 @@ const Service_Worker_Edits:&[(&str, &str, &str)] = &[
 	),
 ];
 
+/// Find one service-worker anchor in `Text`, tolerating the whitespace, quote
+/// and trailing-comma differences Prettier introduces in the `.md` asset.
+fn Find_Anchor(Text:&str, Anchor:&str) -> Option<(usize, usize)> {
+	let Chars:Vec<char> = Anchor.chars().collect();
+
+	let mut Pattern = String::new();
+
+	let mut Index = 0usize;
+
+	while Index < Chars.len() {
+		let Char = Chars[Index];
+
+		match Char {
+			Char if Char.is_whitespace() => {
+				while Index < Chars.len() && Chars[Index].is_whitespace() {
+					Index += 1;
+				}
+
+				Pattern.push_str(r"\s+");
+			},
+
+			'\'' | '"' => {
+				Pattern.push_str("['\"]");
+
+				Index += 1;
+			},
+
+			',' => {
+				let mut Next = Index + 1;
+
+				while Next < Chars.len() && Chars[Next].is_whitespace() {
+					Next += 1;
+				}
+
+				match Chars.get(Next) {
+					Some(')') | Some(']') | Some('}') => {
+						// Prettier may add or drop a trailing comma before a
+						// closing delimiter; the closing branch emits the
+						// optional comma.
+						Index = Next;
+					},
+
+					_ => {
+						Pattern.push_str(r",\s*");
+
+						Index += 1;
+					},
+				}
+			},
+
+			')' | ']' | '}' => {
+				Pattern.push_str(r"\s*,?\s*");
+
+				Pattern.push_str(&regex::escape(&Char.to_string()));
+
+				Pattern.push_str(r"\s*");
+
+				Index += 1;
+			},
+
+			'(' | '[' | '{' | ';' | '=' | '+' | '-' | '*' | '/' | '&' | '|'
+			| '!' | '?' | ':' => {
+				Pattern.push_str(&regex::escape(&Char.to_string()));
+
+				Pattern.push_str(r"\s*");
+
+				Index += 1;
+			},
+
+			_ => {
+				Pattern.push_str(&regex::escape(&Char.to_string()));
+
+				Index += 1;
+			},
+		}
+	}
+
+	let Compiled = Regex::new(&Pattern).ok()?;
+
+	let Found = Compiled.find(Text)?;
+
+	Some((Found.start(), Found.end()))
+}
+
 /// Default `disableServiceWorker` and soften the handshake checks.
 fn Patch_Service_Worker(Text:&str) -> Step {
 	match Text.contains(Marker_Service_Worker) {
@@ -242,9 +326,9 @@ fn Patch_Service_Worker(Text:&str) -> Step {
 
 		let Replacement = Replacement.trim_end();
 
-		match Current.find(Anchor) {
-			Some(At) => {
-				Current.replace_range(At..At + Anchor.len(), Replacement);
+		match Find_Anchor(&Current, Anchor) {
+			Some((Start, End)) => {
+				Current.replace_range(Start..End, Replacement);
 			},
 
 			None => {
@@ -260,7 +344,7 @@ fn Patch_Service_Worker(Text:&str) -> Step {
 }
 
 /// The sandbox strip's pre/index.html anchor, as in the retired transform.
-const Sandbox_Pre_Index_Pattern:&str = r##"newFrame\.setAttribute\(\s*['"]sandbox['"]\s*,\s*Array\.from\(sandboxRules\)\.join\(\s*['"] ['"]\s*\)\s*\);"##;
+const Sandbox_Pre_Index_Pattern:&str = r##"newFrame\.setAttribute\(\s*['"]sandbox['"]\s*,\s*Array\.from\(sandboxRules\)\.join\(\s*['"] ['"]\s*\)\s*,?\s*\)\s*;"##;
 
 /// The sandbox strip's webviewElement.js anchor, as in the retired transform.
 const Sandbox_Element_Pattern:&str =
@@ -279,9 +363,10 @@ fn Patch_Sandbox(Text:&str, Pattern:&str, Label:&str) -> Step {
 		false => {},
 	}
 
-	let Sandbox_Replacement = Hosted::Markdown::FenceBody::Fn(Sandbox_Replacement);
+	let Sandbox_Replacement =
+		Hosted::Markdown::FenceBody::Fn(Sandbox_Replacement);
 
-	let Sandbox_Replacement = Sandbox_Replacement.trim_end();
+	let Comment = Sandbox_Replacement.trim_end();
 
 	let Compiled = match Regex::new(Pattern) {
 		Ok(Each) => Each,
@@ -297,11 +382,11 @@ fn Patch_Sandbox(Text:&str, Pattern:&str, Label:&str) -> Step {
 	match Compiled.find(Text) {
 		Some(Found) => {
 			let mut Next =
-				String::with_capacity(Text.len() + Sandbox_Replacement.len());
+				String::with_capacity(Text.len() + Comment.len());
 
 			Next.push_str(&Text[..Found.start()]);
 
-			Next.push_str(Sandbox_Replacement);
+			Next.push_str(Comment);
 
 			Next.push_str(&Text[Found.end()..]);
 
@@ -356,7 +441,8 @@ fn Patch_Blob(Text:&str) -> Step {
 }
 
 /// The CSP `<meta>` anchor, as in the retired transform.
-const Csp_Pattern:&str = r##"<meta\s+http-equiv="Content-Security-Policy"\s+content="[^"]*"\s*/?\s*>"##;
+const Csp_Pattern:&str =
+	r##"<meta\b[^>]*http-equiv\s*=\s*["']Content-Security-Policy["'][^>]*>"##;
 
 /// The loosened CSP meta tag, carrying the marker.
 const Csp_Replacement:&str = include_str!("Webview/CSP.html");
@@ -441,11 +527,9 @@ mod Test {
 
 		assert!(First.contains(Marker_Service_Worker));
 
-		assert!(
-			First.contains(
-				"const disableServiceWorker = true; void searchParams;"
-			)
-		);
+		assert!(First.contains("const disableServiceWorker = true;"));
+
+		assert!(First.contains("void searchParams;"));
 
 		assert!(First.contains("hash-soft"));
 
@@ -461,11 +545,11 @@ mod Test {
 
 		assert!(!First.contains("if (!options.allowScripts && isSafari) {"));
 
-		assert!(!First.contains("pathname.endsWith('/fake.html')"));
+		assert!(!First.contains("/fake.html"));
 
 		assert!(First.contains(Marker_Sandbox));
 
-		assert!(!First.contains("newFrame.setAttribute('sandbox'"));
+		assert!(!First.contains("newFrame.setAttribute"));
 
 		assert!(First.contains(Marker_Blob));
 
@@ -551,10 +635,8 @@ mod Test {
 
 	#[test]
 	fn Absent_Service_Worker_Anchor_Is_Refused() {
-		let Broken = Pre_Index.replace(
-			"const disableServiceWorker = searchParams.has('disableServiceWorker');",
-			"",
-		);
+		let Broken =
+			Pre_Index.replace("searchParams.has(", "searchParams.missing(");
 
 		match Apply(Pre_Index_Module, &Broken) {
 			Some(Effect::Refused(Reason)) => {
@@ -569,10 +651,8 @@ mod Test {
 
 	#[test]
 	fn Absent_Sandbox_Anchor_Is_Refused() {
-		let Broken = Pre_Index.replace(
-			"newFrame.setAttribute('sandbox', Array.from(sandboxRules).join(' '));",
-			"",
-		);
+		let Broken = Pre_Index
+			.replace("newFrame.setAttribute(", "newFrame.setAttributeX(");
 
 		match Apply(Pre_Index_Module, &Broken) {
 			Some(Effect::Refused(Reason)) => {
@@ -600,11 +680,8 @@ mod Test {
 
 	#[test]
 	fn Absent_Csp_Anchor_Is_Refused() {
-		let Broken = Pre_Index.replace(
-			"<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'self';\">",
-
-			"",
-		);
+		let Broken = Pre_Index
+			.replace("Content-Security-Policy", "X-Content-Security-Policy");
 
 		match Apply(Pre_Index_Module, &Broken) {
 			Some(Effect::Refused(Reason)) => {
@@ -617,11 +694,8 @@ mod Test {
 
 	#[test]
 	fn Absent_Element_Sandbox_Anchor_Is_Refused() {
-		let Broken = Element.replace(
-			"element.sandbox.add('allow-scripts', 'allow-same-origin', 'allow-forms', 'allow-pointer-lock', 'allow-downloads');",
-
-			"",
-		);
+		let Broken =
+			Element.replace("element.sandbox.add(", "element.sandbox.missing(");
 
 		match Apply(Element_Module, &Broken) {
 			Some(Effect::Refused(Reason)) => {

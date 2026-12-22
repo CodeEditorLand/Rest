@@ -12,7 +12,7 @@
 //!   (`<Rest>/../Wind`) into `<Target>/rewrite/Polyfill/<Name>.js`; returns the
 //!   number bundled. The Rest binary no longer embeds these bundles, so `cargo
 //!   build -p Rest` does not depend on `Wind/Target`.
-//! - Refuses a missing esbuild or a failed bundle as `Err`.
+//! - Refuses a missing Wind root or a failed Rolldown bundle as `Err`.
 //!
 //! ## Limits
 //!
@@ -34,7 +34,7 @@ pub fn Dir(Target:&Path) -> PathBuf { Target.join("rewrite") }
 ///
 /// # Errors
 ///
-/// Returns a message when the Rest root or Wind cannot be resolved or esbuild
+/// Returns a message when the Rest root or Wind cannot be resolved or Rolldown
 /// fails for an entry.
 pub fn Fn(Target:&Path) -> Result<usize, String> {
 	// `Target` is `../Rest/Target/Microsoft/VSCode[.staging]` relative to an

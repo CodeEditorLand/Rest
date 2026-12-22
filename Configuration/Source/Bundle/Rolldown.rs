@@ -108,6 +108,12 @@ impl Struct {
 			Alias:Vec::new(),
 
 			EntryFileNames:Some(EntryFileNames),
+
+			Define:Vec::new(),
+
+			Banner:None,
+
+			KeepNames:false,
 		};
 
 		Bundler::Run(Options).map_err(|Cause| anyhow::anyhow!(Cause))?;

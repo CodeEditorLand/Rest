@@ -110,6 +110,54 @@ pub enum Enum {
 		Define:Vec<String>,
 	},
 
+	/// Bundle TypeScript/JavaScript entries with Rolldown
+	#[command(name = "Bundle")]
+	Bundle {
+		/// Entry module to bundle
+		#[arg(long = "Entry", short = 'e')]
+		Entry:String,
+
+		/// Output file
+		#[arg(long = "Out", short = 'o')]
+		Out:String,
+
+		/// Output format (esm, cjs, iife, umd)
+		#[arg(long = "Format", default_value = "esm")]
+		Format:String,
+
+		/// Target platform (node, browser, neutral)
+		#[arg(long = "Platform", default_value = "node")]
+		Platform:String,
+
+		/// Minify the output
+		#[arg(long = "Minify")]
+		Minify:bool,
+
+		/// Emit a source map
+		#[arg(long = "SourceMaps")]
+		SourceMaps:bool,
+
+		/// Modules never bundled (`pattern`; `prefix*` wildcard; repeatable)
+		#[arg(long = "External")]
+		External:Vec<String>,
+
+		/// Compile-time defines (`KEY=VALUE`, repeatable)
+		#[arg(long = "Define")]
+		Define:Vec<String>,
+
+		/// File of compile-time defines, one `KEY=VALUE` per line
+		#[arg(long = "DefineFile")]
+		DefineFile:Option<String>,
+
+		/// Banner text prepended to the bundle
+		#[arg(long = "Banner")]
+		Banner:Option<String>,
+
+		/// Keep function names when minifying
+		#[arg(long = "KeepNames")]
+		KeepNames:bool,
+	},
+
 	/// Recompile TypeScript sources as they are written; `--Live` watches the
 	/// whole Land workspace and reloads the page
 	#[command(name = "Watch")]

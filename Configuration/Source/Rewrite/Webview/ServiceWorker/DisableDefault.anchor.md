@@ -1,4 +1,3 @@
 ```ts
-const disableServiceWorker = searchParams.has('disableServiceWorker');
+const disableServiceWorker = searchParams.has("disableServiceWorker");
 ```
-

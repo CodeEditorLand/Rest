@@ -185,7 +185,7 @@ impl Struct {
 		// `Whole` concatenates compiled modules into one file; a concatenated
 		// map (with every source offset by the preceding modules) is not
 		// produced here, so none is claimed. Per-module maps are written by
-		// `Single` (through `Compiler::Write`) and by the esbuild fallback.
+		// `Single` (through `Compiler::Write`) and by the Rolldown fallback.
 		Ok(Outcome::Struct {
 			BundledFiles:Bundled,
 

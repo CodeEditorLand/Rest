@@ -17,4 +17,11 @@
  * - The page's CSP must allow inline scripts (Land's CSP does).
  */
 
-(function(){try{var E=new EventSource("https://127.0.0.1:__LAND_PORT__/events");E.onmessage=function(){window.location.reload();};}catch(_){}})();
+(function () {
+	try {
+		var E = new EventSource("https://127.0.0.1:__LAND_PORT__/events");
+		E.onmessage = function () {
+			window.location.reload();
+		};
+	} catch (_) {}
+})();

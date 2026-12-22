@@ -20,4 +20,4 @@
  *   through optional chaining.
  */
 
-window._LOAD_CSS_WORKER?.(new URL(__LAND_SOURCE__,import.meta.url).pathname);
+window._LOAD_CSS_WORKER?.(new URL(__LAND_SOURCE__, import.meta.url).pathname);

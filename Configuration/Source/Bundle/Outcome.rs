@@ -10,7 +10,7 @@
 //! ## Limits
 //!
 //! - `Hash` is a digest of the entry list for cache invalidation, not a
-//!   timestamp or a content digest of the output; the esbuild fallback leaves
+//!   timestamp or a content digest of the output; the Rolldown fallback leaves
 //!   it empty.
 
 /// The result of a bundling operation.

@@ -27,6 +27,8 @@
 
 pub mod Drag;
 
+pub mod Asset;
+
 pub mod Builtin;
 
 pub mod Search;

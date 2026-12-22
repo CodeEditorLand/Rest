@@ -18,4 +18,8 @@
  *   be available when the module runs.
  */
 
-(function(){const s=document.createElement('style');s.textContent=__LAND_STYLESHEET__; document.head.appendChild(s);})();
+(function () {
+	const s = document.createElement("style");
+	s.textContent = __LAND_STYLESHEET__;
+	document.head.appendChild(s);
+})();

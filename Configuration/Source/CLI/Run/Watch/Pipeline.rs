@@ -18,13 +18,14 @@
 //!   - `Vscode`: compiles the one file into the Rest tree (`Compiler::Run::One`
 //!     under the tree profile), then realises the module with the product
 //!     policy and writes the realised bytes when they differ.
-//!   - `Rewrite`: compiles the changed TS with esbuild into the live payload
-//!     directory (`Polyfill/` bundled with the Wind alias, `Program/` plain) or
-//!     copies a changed stylesheet, then recompiles every module a rewrite
-//!     family owns (`Owned_Modules`: both workbench entries, the program-set
-//!     modules, icon, output-folder and terminal) from source and realises them
-//!     so the live payload/program is applied to a clean base (the markers
-//!     would otherwise keep the old bytes).
+//!   - `Rewrite`: compiles the changed TS with OXC (`Transpile::Fn`) into the
+//!     live payload directory (a `Polyfill/` helper re-bundles every polyfill
+//!     entry through Rolldown with the Wind alias, `Program/` plain) or copies
+//!     a changed stylesheet, then recompiles every module a rewrite family owns
+//!     (`Owned_Modules`: both workbench entries, the program-set modules, icon,
+//!     output-folder and terminal) from source and realises them so the live
+//!     payload/program is applied to a clean base (the markers would otherwise
+//!     keep the old bytes).
 //!   - `Package`: runs turbo's `prepublishOnly` for `@codeeditorland/sky...`
 //!     and the changed package (`--filter=<name>...`), which recompiles Sky and
 //!     its dependencies. Passes `Increment` as the digest of the Rest tree
@@ -317,10 +318,13 @@ impl Runner {
 
 		let ExtHostShim = crate::Rewrite::ExtHostShim::Files(&Out, Disable);
 
+		let Asset = crate::Rewrite::Asset::Files(&Out, Disable);
+
 		Ok(Builtins.Written.len()
 			+ Searches.Written.len()
 			+ Telemetry.Written.len()
-			+ ExtHostShim.Written.len())
+			+ ExtHostShim.Written.len()
+			+ Asset.Written.len())
 	}
 
 	/// Compile one pinned Editor module and realise it.

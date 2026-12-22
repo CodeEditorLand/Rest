@@ -248,10 +248,10 @@ fn Runtime(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
 /// (`Source/Rewrite/Program.rs` under `Rewrite/Program/`,
 /// `Source/Rewrite/Builtin.rs` under `Rewrite/Builtin/`,
 /// `Source/Rewrite/Search.rs` under `Rewrite/Search/`,
-/// `Source/Strip.rs` under `Strip/`, ...): real code, compiled by esbuild to
+/// `Source/Strip.rs` under `Strip/`, ...): real code, compiled by OXC to
 /// the JavaScript the crate includes. `Inline/` is compiled by `Runtime` with
 /// an explicit format, and `Rewrite/Polyfill/` is bundled by
-/// `Server::Polyfill` at tree-build time.
+/// `Server::Polyfill` at tree-build time with Rolldown.
 fn Scripts(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
 	use std::path::PathBuf;
 

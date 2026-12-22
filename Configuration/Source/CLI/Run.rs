@@ -28,6 +28,8 @@ use crate::CLI::Verb::Enum;
 
 pub mod Artifact;
 
+pub mod Bundle;
+
 pub mod Compile;
 
 pub mod Explore;
@@ -115,6 +117,34 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 				Define,
 			})
 			.await
+		},
+
+		Some(Enum::Bundle {
+			Entry,
+			Out,
+			Format,
+			Platform,
+			Minify,
+			SourceMaps,
+			External,
+			Define,
+			DefineFile,
+			Banner,
+			KeepNames,
+		}) => {
+			Bundle::Fn(&Bundle::Struct {
+				Entry,
+				Out,
+				Format,
+				Platform,
+				Minify,
+				SourceMaps,
+				External,
+				Define,
+				DefineFile,
+				Banner,
+				KeepNames,
+			})
 		},
 
 		Some(Enum::Watch {

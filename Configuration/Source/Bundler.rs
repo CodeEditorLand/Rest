@@ -65,6 +65,15 @@ pub struct Options {
 
 	/// Entry file name template (for example `[name].js`).
 	pub EntryFileNames:Option<String>,
+
+	/// Compile-time defines (`name`, replacement expression text).
+	pub Define:Vec<(String, String)>,
+
+	/// Banner text prepended to the bundle.
+	pub Banner:Option<String>,
+
+	/// Keep function names when minifying.
+	pub KeepNames:bool,
 }
 
 impl Options {
@@ -94,6 +103,12 @@ impl Options {
 			Alias:Vec::new(),
 
 			EntryFileNames:None,
+
+			Define:Vec::new(),
+
+			Banner:None,
+
+			KeepNames:false,
 		}
 	}
 }
@@ -116,6 +131,45 @@ pub fn Run(Options:Options) -> Result<(), String> {
 		}),
 	};
 
+	let External_List = Options.External.clone();
+
+	let External = match External_List.is_empty() {
+		true => None,
+
+		false => Some(IsExternal::Fn(Some(std::sync::Arc::new(
+			move |Specifier:&str, _Importer:Option<&str>, _Resolved:bool| {
+				let Patterns = External_List.clone();
+
+				let Specifier = Specifier.to_string();
+
+				Box::pin(async move {
+					Ok(Patterns.iter().any(|Pattern| {
+						match Pattern.strip_suffix('*') {
+							Some(Prefix) => Specifier.starts_with(Prefix),
+
+							None => Specifier == *Pattern,
+						}
+					}))
+				}) as std::pin::Pin<
+					Box<
+						dyn std::future::Future<Output = anyhow::Result<bool>>
+							+ Send
+							+ 'static,
+					>,
+				>
+			},
+		)))),
+
+	};
+
+	let Define:Option<
+		std::collections::HashMap<String, String>,
+	> = match Options.Define.is_empty() {
+		true => None,
+
+		false => Some(Options.Define.iter().cloned().collect()),
+	};
+
 	let BundlerOptions = BundlerOptions {
 		input:Some(
 			Options
@@ -131,11 +185,7 @@ pub fn Run(Options:Options) -> Result<(), String> {
 
 		cwd:Options.Cwd.clone(),
 
-		external:match Options.External.is_empty() {
-			true => None,
-
-			false => Some(IsExternal::from(Options.External.clone())),
-		},
+		external:External,
 
 		platform:Options.Platform,
 
@@ -158,6 +208,18 @@ pub fn Run(Options:Options) -> Result<(), String> {
 		resolve:Resolve,
 
 		treeshake:TreeshakeOptions::Boolean(Options.TreeShaking),
+
+		define:Define.map(|Each| Each.into_iter().collect()),
+
+		banner:Options
+			.Banner
+			.map(|Each| rolldown::AddonOutputOption::String(Some(Each))),
+
+		keep_names:match Options.KeepNames {
+			true => Some(true),
+
+			false => None,
+		},
 
 		..BundlerOptions::default()
 	};
