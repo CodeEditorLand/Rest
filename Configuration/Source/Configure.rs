@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Selection`: one selected configuration property (`Subject`, `Property`)
-//!   and the module path that registers it (`Module`); `Property` and
-//!   `Module` are owned text so a store resolver can build them.
+//!   and the module path that registers it (`Module`); `Property` and `Module`
+//!   are owned text so a store resolver can build them.
 //! - `Subject`: the registration shape the selection names - `Boolean` for a
 //!   `new EditorBooleanOption(...)` default, `Schema` for a schema property's
 //!   string `default`.
@@ -99,12 +99,12 @@ pub fn Selected(
 	}));
 
 	match Selection.Subject {
-		Subject::Boolean => EditContext::Flip(Text, Selection.Property),
+		Subject::Boolean => EditContext::Flip(Text, &Selection.Property),
 
 		Subject::Schema => {
 			Terminal::Default(
 				Text,
-				Selection.Property,
+				&Selection.Property,
 				Terminal::Default_From,
 				Terminal::Default_To,
 				Terminal::Marker,

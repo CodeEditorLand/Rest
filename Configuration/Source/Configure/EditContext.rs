@@ -148,11 +148,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 ///
 /// Returns the parser or patch diagnostics when the text cannot be parsed or
 /// patched, or one message when the default is not a boolean literal.
-pub fn Flip(
-	Text:&str,
-
-	Name:&'static str,
-) -> Result<Option<String>, Vec<String>> {
+pub fn Flip(Text:&str, Name:&str) -> Result<Option<String>, Vec<String>> {
 	match Text.contains(Marker) {
 		true => {
 			return Ok(None);
