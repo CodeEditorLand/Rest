@@ -498,6 +498,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	Rewritten.extend(Asset.Written.iter().cloned());
 
+	Rewritten.extend(ExtHostShim.Written.iter().cloned());
+
 	let Dropped = Map::Fn(&Rewritten)?;
 
 	let StripSpan = StripStarted.elapsed();

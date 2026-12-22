@@ -22,11 +22,12 @@
 //! - `ContractsAreCheckedAgainstThePinnedSource`: `Contract::Witness` over the
 //!   pinned Editor finds every contract's original module, including both
 //!   retargeted workbench update modules.
-//! - `RealisedContractsAreTheMountainBackedThree`: `Contract::Realised` returns
+//! - `RealisedContractsAreTheMountainBackedFour`: `Contract::Realised` returns
 //!   the telemetry, both update and gallery contracts.
 //! - `InstallWritesProvidersAndReplacesOnce`: `Substitute::Install` places the
-//!   three providers, copies the upstream gallery module beside its provider,
-//!   writes the re-exports and is idempotent on a second run.
+//!   three provider modules over the four realised contracts, copies the
+//!   upstream gallery module beside its provider, writes the re-exports and is
+//!   idempotent on a second run.
 //! - `ContractsAreSelectableByServiceToken`: `Contract::ForService` returns
 //!   both `searchService` contracts, one per `Surface`, and an unknown token
 //!   returns an empty vector.
@@ -538,7 +539,7 @@ fn EveryContractNamesAService() {
 
 /// `Realised` is exactly the services Rest ships a real provider for.
 #[test]
-fn RealisedContractsAreTheMountainBackedThree() {
+fn RealisedContractsAreTheMountainBackedFour() {
 	let Realised = Substitute::Contract::Realised();
 
 	assert_eq!(Realised.len(), 4);

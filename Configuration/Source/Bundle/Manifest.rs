@@ -215,7 +215,7 @@ pub fn Hash_Bytes(Bytes:&[u8]) -> String {
 
 	let Digest = sha2::Sha256::digest(Bytes);
 
-	hex::encode(Digest)
+	hex::encode(&Digest)
 }
 
 /// The byte length and lowercase SHA-256 hex digest of one file.

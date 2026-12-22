@@ -176,7 +176,15 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 		anyhow!("staging create {}: {Each}", Staging.display())
 	})?;
 
-	let (Bundle_Entry, Temp_Entry) = Prepare_Entry(&Entry_Path, &Variant)?;
+	let (Bundle_Entry, Temp_Entry) = match Prepare_Entry(&Entry_Path, &Variant) {
+		Ok(Value) => Value,
+
+		Err(Cause) => {
+			let _ = Remove_Path(&Staging);
+
+			return Err(Cause);
+		},
+	};
 
 	let Outcome = (|| -> Result<Manifest> {
 		let Define:Vec<(String, String)> = Request
@@ -227,7 +235,7 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 
 		let Files = Collect_Files(&Staging, Entry_File)?;
 
-		let Manifest = Manifest {
+		let Bundle_Manifest = Manifest {
 			Schema:Manifest_Schema.to_string(),
 
 			BuildId:BuildId.clone(),
@@ -275,11 +283,11 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 			},
 		};
 
-		Manifest::Write(&Staging.join("manifest.json"), &Manifest)?;
+		Manifest::Write(&Staging.join("manifest.json"), &Bundle_Manifest)?;
 
 		Publish(&Staging, &Out)?;
 
-		Ok(Manifest)
+		Ok(Bundle_Manifest)
 	})();
 
 	if let Some(Temp) = Temp_Entry {
@@ -290,18 +298,18 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 		let _ = Remove_Path(&Staging);
 	}
 
-	let Manifest = Outcome?;
+	let Published = Outcome?;
 
 	println!(
 		"workbench-bundle\t{} {}\t{}\t{} file(s)\tentry {}",
-		Manifest.Variant,
-		Manifest.Mode,
+		Published.Variant,
+		Published.Mode,
 		Out.display(),
-		Manifest.Files.len(),
-		Manifest.Entry
+		Published.Files.len(),
+		Published.Entry
 	);
 
-	Ok(Manifest)
+	Ok(Published)
 }
 
 /// The public base URL, defaulting to `/RestBundle/<variant>/`.
@@ -382,9 +390,11 @@ fn Prepare_Entry(
 		std::process::id()
 	));
 
-	std::fs::write(&Temp, Rewritten).map_err(|Each| {
-		anyhow!("entry temp write {}: {Each}", Temp.display())
-	})?;
+	if let Err(Cause) = std::fs::write(&Temp, Rewritten) {
+		let _ = std::fs::remove_file(&Temp);
+
+		return Err(anyhow!("entry temp write {}: {Cause}", Temp.display()));
+	}
 
 	Ok((Temp.clone(), Some(Temp)))
 }
@@ -449,12 +459,14 @@ fn Tree_Digest(Root:&Path) -> Result<String> {
 
 		Hasher.update([0u8]);
 
-		Hasher.update(&Bytes);
+		Hasher.update(Bytes.as_slice());
 
 		Hasher.update([0u8]);
 	}
 
-	Ok(hex::encode(Hasher.finalize()))
+	let Digest = Hasher.finalize();
+
+	Ok(hex::encode(&Digest))
 }
 
 /// The cache key of one request over its source digest and bundle options.
