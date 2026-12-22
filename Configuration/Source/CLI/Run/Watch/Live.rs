@@ -89,13 +89,9 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 
 	let Tls = Land.join("Element/Sky");
 
-	let Reload = Reload::Fn_Mounted_Tls(
-		Options.Port,
-		Mount::Table(&Land),
-		State,
-		&Tls,
-	)
-	.await?;
+	let Reload =
+		Reload::Fn_Mounted_Tls(Options.Port, Mount::Table(&Land), State, &Tls)
+			.await?;
 
 	let Url_File = Land.join("Target/dev/URL");
 
@@ -139,10 +135,7 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 
 	println!("[watch] payload dir {}", Dev.display());
 
-	println!(
-		"[watch] tls cert {}",
-		Tls.join("dev-server.pem").display()
-	);
+	println!("[watch] tls cert {}", Tls.join("dev-server.pem").display());
 
 	println!(
 		"[watch] watching {} package(s), Editor src, Rewrite, Mountain; patched {Patched} Sky page(s)",

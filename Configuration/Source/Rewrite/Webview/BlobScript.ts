@@ -30,6 +30,7 @@
 /*! __LAND_WEBVIEW_BLOB_URL_REWRITE_SCRIPT__ */
 (function installLandBlobUrlRewrite() {
 	if (window.__LAND_BLOB_REWRITE_INSTALLED__) { return; }
+
 	window.__LAND_BLOB_REWRITE_INSTALLED__ = true;
 
 	/** @type {Map<string, string>} */
@@ -49,9 +50,11 @@
 	 */
 	function needsRewrite(url) {
 		if (!url) { return false; }
+
 		for (var i = 0; i < VSCODE_SCHEMES.length; i++) {
 			if (url.indexOf(VSCODE_SCHEMES[i]) === 0) { return true; }
 		}
+
 		return false;
 	}
 
@@ -81,21 +84,30 @@
 	 */
 	async function toBlobURL(url) {
 		if (_cache.has(url)) { return _cache.get(url); }
+
 		try {
 			var resp = await fetch(url, { credentials: 'include' });
+
 			if (!resp.ok) {
-				warnFetchFailure(url, { url: url, status: resp.status });
+				warnFetchFailure(url, { status: resp.status, url: url });
+
 				return url;
 			}
+
 			var blob = await resp.blob();
+
 			var blobURL = URL.createObjectURL(blob);
+
 			_cache.set(url, blobURL);
+
 			if (typeof DEBUG_WV === 'function') {
-				DEBUG_WV('BLOB_REWRITE_OK', { url: url.slice(0, 120), blobURL: blobURL.slice(0, 60) });
+				DEBUG_WV('BLOB_REWRITE_OK', { blobURL: blobURL.slice(0, 60), url: url.slice(0, 120) });
 			}
+
 			return blobURL;
 		} catch (err) {
-			warnFetchFailure(url, { url: url.slice(0, 120), err: String(err) });
+			warnFetchFailure(url, { err: String(err), url: url.slice(0, 120) });
+
 			return url;
 		}
 	}

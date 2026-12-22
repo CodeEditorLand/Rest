@@ -29,8 +29,8 @@
 //!     `Cross-Origin-Resource-Policy: cross-origin`; a miss is a `404` JSON
 //!     (never an HTML fallback).
 //! - Refuses a bind failure as `Err`; refuses a non-GET/HEAD method with `405`.
-//! - `Server::Url(&self) -> String`: `https://127.0.0.1:<Port>` for the TLS
-//!   server, `http://127.0.0.1:<Port>` otherwise.
+//! - `Server::Url(&self) -> String`: `https://127.0.0.1:<Port>` for the TLS server,
+//!   `http://127.0.0.1:<Port>` otherwise.
 //! - `Server::Broadcast(&self)`: sends one reload to every connected client and
 //!   counts it in `State.Reloads`.
 //! - `Server::Record(&self, Last, Error)`: updates the session record.
@@ -158,7 +158,8 @@ pub async fn Fn_Mounted_Tls(
 /// The certificate and key files inside `TlsDir`: the Sky dev-server pair
 /// when present, else the generic names.
 fn Tls_Paths(TlsDir:&Path) -> (PathBuf, PathBuf) {
-	let Dev = (TlsDir.join("dev-server.pem"), TlsDir.join("dev-server-key.pem"));
+	let Dev =
+		(TlsDir.join("dev-server.pem"), TlsDir.join("dev-server-key.pem"));
 
 	if Dev.0.is_file() && Dev.1.is_file() {
 		return Dev;
@@ -178,14 +179,13 @@ fn Tls_Paths(TlsDir:&Path) -> (PathBuf, PathBuf) {
 fn Tls_Acceptor(TlsDir:&Path) -> anyhow::Result<TlsAcceptor> {
 	let (Cert_Path, Key_Path) = Tls_Paths(TlsDir);
 
-	let (Cert_Pem, Key_Pem) = match (
-		Cert_Path.is_file(),
-		Key_Path.is_file(),
-	) {
-		(true, true) => (
-			std::fs::read_to_string(&Cert_Path)?,
-			std::fs::read_to_string(&Key_Path)?,
-		),
+	let (Cert_Pem, Key_Pem) = match (Cert_Path.is_file(), Key_Path.is_file()) {
+		(true, true) => {
+			(
+				std::fs::read_to_string(&Cert_Path)?,
+				std::fs::read_to_string(&Key_Path)?,
+			)
+		},
 
 		_ => {
 			let Key = rcgen::KeyPair::generate()?;
@@ -214,13 +214,14 @@ fn Tls_Acceptor(TlsDir:&Path) -> anyhow::Result<TlsAcceptor> {
 	let Cert_Block = pem::parse(&Cert_Pem)
 		.map_err(|Each| anyhow::anyhow!("cert.pem: {Each}"))?;
 
-	let Key_Block =
-		pem::parse(&Key_Pem).map_err(|Each| anyhow::anyhow!("key.pem: {Each}"))?;
+	let Key_Block = pem::parse(&Key_Pem)
+		.map_err(|Each| anyhow::anyhow!("key.pem: {Each}"))?;
 
 	let Cert_Der = CertificateDer::from(Cert_Block.contents().to_vec());
 
-	let Key_Der =
-		PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(Key_Block.contents().to_vec()));
+	let Key_Der = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(
+		Key_Block.contents().to_vec(),
+	));
 
 	let mut Config = ServerConfig::builder_with_provider(Arc::new(
 		rustls::crypto::aws_lc_rs::default_provider(),
@@ -294,8 +295,9 @@ async fn Bind(
 					},
 
 					None => {
-						let _ = Serve(&mut Stream, Bound, Sender, &Mounts, &State)
-							.await;
+						let _ =
+							Serve(&mut Stream, Bound, Sender, &Mounts, &State)
+								.await;
 					},
 				}
 			});

@@ -29,28 +29,33 @@
  */
 
 class BuiltinScanner {
+
 	async scanBuiltinExtensions() {
 		/*! LAND_BUILTIN_EXTENSIONS_MANIFEST */
 		if (this.builtinExtensionsPromises.length === 0) {
 			try {
 				const data = globalThis.__LAND_BUILTIN_EXTENSIONS__ ?? await (await fetch(FileAccess.asBrowserUri("vs/../../extensions.manifest.json").toString(true))).json();
+
 				const rows = data && data.extensions ? data.extensions : [];
+
 				const appRoot = URI.joinPath(FileAccess.asBrowserUri(builtinExtensionsPath), "..");
+
 				this.builtinExtensionsPromises = rows.map(async (row) => ({
 					identifier: { id: row.id },
-					location: URI.joinPath(appRoot, row.path),
-					type: ExtensionType.System,
 					isBuiltin: true,
-					manifest: row.manifest,
-					targetPlatform: TargetPlatform.WEB,
-					validations: [],
 					isValid: true,
-					preRelease: false
+					location: URI.joinPath(appRoot, row.path),
+					manifest: row.manifest,
+					preRelease: false,
+					targetPlatform: TargetPlatform.WEB,
+					type: ExtensionType.System,
+					validations: []
 				}));
 			} catch (error) {
 				this.logService.error(error);
 			}
 		}
+
 		return [...await Promise.all(this.builtinExtensionsPromises)];
 	}
 }

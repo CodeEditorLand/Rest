@@ -287,6 +287,7 @@ mod tests {
 
 		std::fs::write(
 			&Path,
+
 			"class X {\n\tasync scanBuiltinExtensions() {\n\t\treturn [...await Promise.all(this.builtinExtensionsPromises)];\n\t}\n}\n",
 		)
 		.unwrap();
@@ -424,6 +425,7 @@ mod tests {
 
 		std::fs::write(
 			&Path,
+
 			format!(
 				"{ElectronImportAnchor}let ExtensionsScannerService = class {{}};\n{ElectronExportAnchor}\n{ElectronMarker_Legacy}\nconst stale = true;\n"
 			),

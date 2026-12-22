@@ -151,7 +151,8 @@ async fn mounted_tls_serves_https_and_persists_certificate() {
 	.with_root_certificates(Roots)
 	.with_no_client_auth();
 
-	let Connector = tokio_rustls::TlsConnector::from(std::sync::Arc::new(Config));
+	let Connector =
+		tokio_rustls::TlsConnector::from(std::sync::Arc::new(Config));
 
 	let Stream = tokio::net::TcpStream::connect(("127.0.0.1", Server.Port))
 		.await
@@ -161,10 +162,7 @@ async fn mounted_tls_serves_https_and_persists_certificate() {
 		.expect("server name")
 		.to_owned();
 
-	let mut Tls = Connector
-		.connect(Name, Stream)
-		.await
-		.expect("tls handshake");
+	let mut Tls = Connector.connect(Name, Stream).await.expect("tls handshake");
 
 	use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
@@ -174,13 +172,11 @@ async fn mounted_tls_serves_https_and_persists_certificate() {
 
 	let mut Buffer = vec![0u8; 512];
 
-	let Read = tokio::time::timeout(
-		Duration::from_secs(2),
-		Tls.read(&mut Buffer),
-	)
-	.await
-	.expect("response arrives")
-	.expect("read response");
+	let Read =
+		tokio::time::timeout(Duration::from_secs(2), Tls.read(&mut Buffer))
+			.await
+			.expect("response arrives")
+			.expect("read response");
 
 	let Text = String::from_utf8_lossy(&Buffer[..Read]);
 

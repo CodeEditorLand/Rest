@@ -5,10 +5,10 @@
 //! - `Files(Root, Skip) -> Report`: rewrites the one owned module
 //!   `vs/workbench/api/browser/mainThreadSaveParticipant.js` under `Root` so
 //!   `ExtHostSaveParticipant.participate` returns `undefined` immediately when
-//!   the Wind extension-host shim is active (`globalThis.__LAND_EXTHOST_SHIM__`).
-//!   The shim fakes the Ready/Initialized handshake and cannot answer
-//!   `$participateInSave`, so every save otherwise waits the upstream 1750 ms
-//!   timeout.
+//!   the Wind extension-host shim is active
+//!   (`globalThis.__LAND_EXTHOST_SHIM__`). The shim fakes the Ready/Initialized
+//!   handshake and cannot answer `$participateInSave`, so every save otherwise
+//!   waits the upstream 1750 ms timeout.
 //! - `MUST` be marker-guarded (`/* LAND_EXTHOST_SHIM_SAVE */`) and idempotent:
 //!   a module that already carries the marker is reported `Unchanged`, and a
 //!   module that does not carry the compiled `participate` anchor is reported
@@ -49,7 +49,8 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 		return Report::default();
 	}
 
-	let Path = Root.join("vs/workbench/api/browser/mainThreadSaveParticipant.js");
+	let Path =
+		Root.join("vs/workbench/api/browser/mainThreadSaveParticipant.js");
 
 	let Ok(Text) = std::fs::read_to_string(&Path) else {
 		return Report::default();
@@ -82,7 +83,8 @@ mod tests {
 		let Dir = std::env::temp_dir()
 			.join(format!("rest-exthost-shim-rewrite-{}", std::process::id()));
 
-		let Path = Dir.join("vs/workbench/api/browser/mainThreadSaveParticipant.js");
+		let Path =
+			Dir.join("vs/workbench/api/browser/mainThreadSaveParticipant.js");
 
 		std::fs::create_dir_all(Path.parent().expect("parent")).expect("mkdir");
 

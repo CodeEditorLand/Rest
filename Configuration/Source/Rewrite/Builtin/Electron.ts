@@ -45,38 +45,51 @@
  */
 
 import { builtinExtensionsPath, FileAccess } from "../../../../base/common/network.js";
+
 import { ExtensionType, TargetPlatform } from "../../../../platform/extensions/common/extensions.js";
+
 /*! LAND_BUILTIN_EXTENSIONS_MANIFEST_ELECTRON */
 const __LandScanSystemExtensions = ExtensionsScannerService.prototype.scanSystemExtensions;
+
 ExtensionsScannerService.prototype.scanSystemExtensions = async function(scanOptions) {
+
 	let scanned = [];
+
 	try {
 		scanned = await __LandScanSystemExtensions.call(this, scanOptions);
 	} catch (error) {
 		this.logService.error(error);
 	}
+
 	if (scanned && scanned.length && scanned.every((entry) => entry && entry.location && entry.location.scheme === "file")) {
 		return scanned;
 	}
+
 	try {
 		const data = globalThis.__LAND_BUILTIN_EXTENSIONS__ ?? await (await fetch(FileAccess.asBrowserUri("vs/../../extensions.manifest.json").toString(true))).json();
+
 		const rows = data && data.extensions ? data.extensions : [];
+
 		const Config = this.environmentService && this.environmentService.configuration;
+
 		const ExtensionsPath = Config && typeof Config.builtinExtensionsPath === "string" ? Config.builtinExtensionsPath : "";
+
 		const diskRoot = ExtensionsPath && ExtensionsPath.charAt(0) === "/" && ExtensionsPath.indexOf("/Static/") !== 0 ? URI.joinPath(URI.file(ExtensionsPath), "..") : URI.joinPath(this.systemExtensionsLocation || FileAccess.asBrowserUri(builtinExtensionsPath), "..");
+
 		return rows.map((row) => ({
 			identifier: { id: row.id },
-			location: URI.joinPath(diskRoot, row.path),
-			type: ExtensionType.System,
 			isBuiltin: true,
-			manifest: row.manifest,
-			targetPlatform: TargetPlatform.WEB,
-			validations: [],
 			isValid: true,
-			preRelease: false
+			location: URI.joinPath(diskRoot, row.path),
+			manifest: row.manifest,
+			preRelease: false,
+			targetPlatform: TargetPlatform.WEB,
+			type: ExtensionType.System,
+			validations: []
 		}));
 	} catch (error) {
 		this.logService.error(error);
+
 		return scanned || [];
 	}
 };

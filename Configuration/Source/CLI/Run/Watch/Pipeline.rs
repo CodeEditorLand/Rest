@@ -28,8 +28,8 @@
 //!   - `Package`: runs turbo's `prepublishOnly` for `@codeeditorland/sky...`
 //!     and the changed package (`--filter=<name>...`), which recompiles Sky and
 //!     its dependencies. Passes `Increment` as the digest of the Rest tree
-//!     (`Store::Publish::Digest`) so `__INCREMENT__` - the service worker
-//!     cache name - changes with the scripts and a new worker installs them.
+//!     (`Store::Publish::Digest`) so `__INCREMENT__` - the service worker cache
+//!     name - changes with the scripts and a new worker installs them.
 //!   - `Rust`: runs `cargo build -p Mountain` so the debug binary is refreshed
 //!     (a Tauri dev session restarts the app).
 //! - Refuses a failed compile or command as `Err(String)`; the caller reports
