@@ -188,28 +188,40 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 	}
 
 	// The provider-owned globals: every Rest compile consumes the canonical
-	// values unless the caller explicitly supplied them (for example a test).
-	// This keeps Worker/Wind/Common output informed without shell or Node
-	// helpers deciding the derivations.
-	let Implicit:[(&str, String); 3] = [
-		("__DEV__", Common::Build::Dev::Value().to_string()),
+	// values of the shared define table unless the caller explicitly supplied
+	// them (for example a test). This keeps Worker/Wind/Common output informed
+	// without shell or Node helpers deciding the derivations.
+	for (Define, Env, Default, Kind) in Common::Build::Define::Table {
+		let Value = match *Kind {
+			"Dev" => match *Define {
+				"__DEV__" => Common::Build::Dev::Value().to_string(),
 
-		(
-			"__TRACK_DISPOSABLES__",
-			Common::Build::Dev::Track_Value().to_string(),
-		),
+				"__TRACK_DISPOSABLES__" => {
+					Common::Build::Dev::Track_Value().to_string()
+				},
 
-		("__INCREMENT__", format!("{:?}", Common::Build::Increment::Value())),
-	];
+				_ => continue,
+			},
 
-	for (Key, Value) in Implicit {
-		let Prefix = format!("{Key}=");
+			"Build" => format!("{:?}", Common::Build::Increment::Value()),
+
+			"Env" => format!(
+				"{:?}",
+				std::env::var(Env)
+					.ok()
+					.unwrap_or_else(|| (*Default).to_string())
+			),
+
+			_ => continue,
+		};
+
+		let Prefix = format!("{Define}=");
 
 		if !Raw
 			.iter()
 			.any(|Each| Each.trim_start().starts_with(&Prefix))
 		{
-			Raw.push(format!("{Key}={Value}"));
+			Raw.push(format!("{Define}={Value}"));
 		}
 	}
 
