@@ -18,8 +18,9 @@
 //!   carries that text; after the variable is cleared the embedded program
 //!   returns.
 //! - `classify_maps_each_owner`: `Classify` maps a pinned Editor `.ts` to
-//!   `Vscode`, a Rewrite `.ts` to `Rewrite`, a Mountain `.rs` to `Rust` and a
-//!   package `Source` file to `Package`, while Mountain files under `Target`,
+//!   `Vscode`, a Rewrite `.ts` to `Rewrite`, a Rest compiler source to `Rest`,
+//!   a Mountain `.rs` to `Rust` and a package `Source` file to `Package`,
+//!   while Mountain files under `Target`,
 //!   `node_modules`, `Documentation` or `Configuration/Generated` are ignored
 //!   regardless of the host's path separator.
 //! - `watch_parses_live_and_single_root_forms`: `Watch --Live --Port 0` and a
@@ -352,6 +353,11 @@ fn classify_maps_each_owner() {
 		"export {};\n",
 	);
 
+	let Rest_File = Write(
+		"Element/Rest/Configuration/Source/Compiler/Run.rs",
+		"fn main() {}\n",
+	);
+
 	let Rust =
 		Write("Element/Mountain/Configuration/Source/a.rs", "fn main() {}\n");
 
@@ -383,6 +389,14 @@ fn classify_maps_each_owner() {
 			Some(Pipeline::Kind::Rewrite(_))
 		),
 		"Rewrite .ts is Rewrite"
+	);
+
+	assert!(
+		matches!(
+			Pipeline::Classify(Land, &Packages, &Rest_File),
+			Some(Pipeline::Kind::Rest(_))
+		),
+		"Rest compiler source is Rest"
 	);
 
 	assert!(

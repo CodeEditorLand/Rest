@@ -22,8 +22,8 @@
  *   `{ targetPlatform, productVersion, compatible, preRelease, version }` in
  *   argument 2; `download` uses `extensions:download` with
  *   `[id, version, targetPlatform]` plus a trailing options object when no
- *   version is pinned;
- *   and copies the returned VSIX to the caller's location through
+ *   version is pinned; it copies the returned VSIX to the caller's location
+ *   through
  *   `IFileService.copy`; `getManifest` downloads the VSIX and calls
  *   `extensions:getManifest`; `getExtensionsControlManifest` uses
  *   `extensions:getExtensionsControlManifest`.
@@ -632,8 +632,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 						productVersion: ProductVersion,
 
 						compatible:
-							options?.compatible === true ||
-							!!ProductVersion,
+							options?.compatible === true,
 
 						preRelease: IncludePreRelease,
 					},
@@ -718,8 +717,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 					productVersion: Options.productVersion,
 
 					compatible:
-						Options.compatible === true ||
-						!!Options.productVersion,
+						Options.compatible === true,
 
 					preRelease: IncludePreRelease,
 
@@ -762,7 +760,10 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		const Engine =
 			extension?.properties?.engine ?? extension?.engine ?? undefined;
 
-		const ProductVersion = productVersion?.version;
+		const ProductVersion =
+			typeof productVersion === "string"
+				? productVersion
+				: productVersion?.version;
 
 		if (
 			typeof Engine === "string" &&

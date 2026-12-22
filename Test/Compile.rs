@@ -231,6 +231,110 @@ const H = nls.localize2('key.h', 'Default H');
 	assert!(!Entries.contains_key("key.f"));
 }
 
+/// `localize2` keeps the `{ value, original }` shape and the original message
+/// even when the bundle carries a different translation.
+#[test]
+fn nls_localize2_replacement_keeps_value_and_original() {
+	let Source = "const A = nls.localize2('key.a', 'Original A');\n";
+
+	let Entries = NLS::Extract::Fn(Source);
+
+	assert_eq!(Entries.get("key.a").map(String::as_str), Some("Original A"));
+
+	let Replaced = NLS::Replace::Fn(Source, &Entries);
+
+	assert!(
+		Replaced.contains(
+			"{ value: 'Original A', original: 'Original A' }"
+		),
+		"{Replaced}"
+	);
+
+	let mut Translated = Entries.clone();
+
+	Translated.insert("key.a".to_string(), "Translated A".to_string());
+
+	let Replaced = NLS::Replace::Fn(Source, &Translated);
+
+	assert!(
+		Replaced.contains(
+			"{ value: 'Translated A', original: 'Original A' }"
+		),
+		"{Replaced}"
+	);
+
+	let Plain = "const B = localize('key.b', 'B');\n";
+
+	let PlainEntries = NLS::Extract::Fn(Plain);
+
+	assert!(NLS::Replace::Fn(Plain, &PlainEntries).contains("'B'"));
+}
+
+/// `NLS::Extract::Fn` reads the `{ key, comment }` object form the compiler
+/// emits for both `localize` and `localize2`.
+#[test]
+fn nls_extract_reads_object_key_form() {
+	let Entries = NLS::Extract::Fn(
+		r#"
+const A = nls.localize({ key: 'obj.key', comment: ['note'] }, 'Object Default');
+const B = localize2({ key: 'obj.two' }, 'Two Default');
+"#,
+	);
+
+	assert_eq!(
+		Entries.get("obj.key").map(String::as_str),
+		Some("Object Default")
+	);
+
+	assert_eq!(
+		Entries.get("obj.two").map(String::as_str),
+		Some("Two Default")
+	);
+}
+
+/// `NLS::Messages` keeps every default in source order (repeats included) and
+/// `NLS::Tree` walks a compiled tree while skipping generated message files and
+/// declaration files.
+#[test]
+fn nls_messages_and_tree_keep_source_order() {
+	let Source =
+		"localize('a', 'First');\nlocalize2('b', 'Second');\nlocalize('a', \
+		 'Again');\n";
+
+	assert_eq!(
+		NLS::Extract::Messages(Source),
+		vec!["First", "Second", "Again"]
+	);
+
+	let Directory = tempfile::tempdir().expect("temp dir");
+
+	std::fs::write(
+		Directory.path().join("a.js"),
+		"localize('a', 'A'); localize('b', 'B');\n",
+	)
+	.expect("write a.js");
+
+	std::fs::write(
+		Directory.path().join("b.ts"),
+		"localize2('c', 'C');\n",
+	)
+	.expect("write b.ts");
+
+	std::fs::write(
+		Directory.path().join("nls.messages.js"),
+		"localize('x', 'Skip');\n",
+	)
+	.expect("write generated message file");
+
+	std::fs::write(
+		Directory.path().join("d.d.ts"),
+		"declare const X: string;\n",
+	)
+	.expect("write declaration");
+
+	assert_eq!(NLS::Extract::Tree(Directory.path()), vec!["A", "B", "C"]);
+}
+
 /// The AST-based `#private` rename renames declarations and reads but not a
 /// same-spelled string literal.
 #[test]
@@ -327,6 +431,165 @@ fn bundle_single_file_writes_an_artefact() {
 	assert_eq!(Outcome.BundledFiles.len(), 1);
 
 	assert!(std::path::Path::new(&Outcome.BundledFiles[0]).exists());
+}
+
+/// `Configuration::Bundle::Struct` defaults and constructors keep every option
+/// explicit, and only `SingleFile` skips bundling.
+#[test]
+fn bundle_configuration_defaults_and_modes() {
+	let Config = Configuration::Bundle::Struct::default();
+
+	assert_eq!(Config.Mode, Bundle::Mode::Enum::SingleFile);
+
+	assert_eq!(Config.OutputDir, "out");
+
+	assert_eq!(Config.OutputFile, "{name}.js");
+
+	assert!(Config.SourceMap);
+
+	assert!(!Config.InlineSourceMap);
+
+	assert!(!Config.Minify);
+
+	assert!(Config.TreeShaking);
+
+	assert_eq!(Config.Target, "esnext");
+
+	assert_eq!(Config.Format, "esmodule");
+
+	assert_eq!(Config.Platform, "browser");
+
+	assert!(!Config.Declarations);
+
+	assert!(!Config.Watch);
+
+	assert!(Config.Externals.is_empty());
+
+	assert!(Config.Entries.is_empty());
+
+	assert!(!Config.SplitChunks);
+
+	assert!(Config.Alias.is_empty());
+
+	assert!(Config.Define.is_empty());
+
+	assert!(Config.Banner.is_none());
+
+	assert!(!Config.KeepNames);
+
+	assert!(!Config.Requires());
+
+	assert!(Configuration::Bundle::Struct::Bundle().Requires());
+
+	assert!(Configuration::Bundle::Struct::Rolldown().Requires());
+
+	assert!(Configuration::Bundle::Struct::Watch().Requires());
+}
+
+/// `Bundle::Rolldown` maps the platform spelling and the split-chunks gate.
+#[test]
+fn rolldown_bundle_maps_platform_and_split_chunks() {
+	let Directory = tempfile::tempdir().expect("temp dir");
+
+	let Entry = Directory.path().join("entry.ts");
+
+	let Shared = Directory.path().join("shared.ts");
+
+	std::fs::write(&Shared, "export const Shared = 1;\n").expect("write shared");
+
+	std::fs::write(
+		&Entry,
+		"export async function Load() { return (await import(\"./shared\")).Shared; }\n",
+	)
+	.expect("write entry");
+
+	let Out_False = Directory.path().join("out-false");
+
+	let Out_True = Directory.path().join("out-true");
+
+	let mut Config = Configuration::Bundle::Struct::Rolldown();
+
+	Config.Entries = vec![Entry.to_string_lossy().to_string()];
+
+	Config.OutputFile = "{name}.js".to_string();
+
+	Config.Format = "esmodule".to_string();
+
+	Config.Platform = "browser".to_string();
+
+	Config.SourceMap = false;
+
+	Config.OutputDir = Out_False.to_string_lossy().to_string();
+
+	Config.SplitChunks = false;
+
+	let Outcome = Bundle::Rolldown::Struct::Fn()
+		.Build(&Config)
+		.expect("browser bundle");
+
+	assert_eq!(Outcome.BundledFiles.len(), 1);
+
+	assert!(std::path::Path::new(&Outcome.BundledFiles[0]).is_file());
+
+	assert!(Outcome.SourceMapPath.is_none());
+
+	for Platform in ["node", "neutral"] {
+		Config.Platform = Platform.to_string();
+
+		assert!(
+			Bundle::Rolldown::Struct::Fn().Build(&Config).is_ok(),
+			"platform {Platform}"
+		);
+	}
+
+	let mut Bad_Platform = Config.clone();
+
+	Bad_Platform.Platform = "unknown".to_string();
+
+	assert!(
+		Bundle::Rolldown::Struct::Fn().Build(&Bad_Platform).is_err(),
+		"unknown platform must refuse"
+	);
+
+	let mut Bad_Format = Config.clone();
+
+	Bad_Format.Format = "unknown".to_string();
+
+	assert!(
+		Bundle::Rolldown::Struct::Fn().Build(&Bad_Format).is_err(),
+		"unknown format must refuse"
+	);
+
+	Config.Platform = "browser".to_string();
+
+	Config.OutputDir = Out_True.to_string_lossy().to_string();
+
+	Config.SplitChunks = true;
+
+	let Outcome = Bundle::Rolldown::Struct::Fn()
+		.Build(&Config)
+		.expect("split-chunks bundle");
+
+	assert_eq!(Outcome.BundledFiles.len(), 1);
+
+	let Count_JS = |Root:&std::path::Path| -> usize {
+		walkdir::WalkDir::new(Root)
+			.into_iter()
+			.filter_map(Result::ok)
+			.filter(|Each| Each.path().extension().is_some_and(|Ext| Ext == "js"))
+			.count()
+	};
+
+	let Without_Split = Count_JS(&Out_False);
+
+	let With_Split = Count_JS(&Out_True);
+
+	assert_eq!(Without_Split, 1, "no split inlines the dynamic import");
+
+	assert!(
+		With_Split > Without_Split,
+		"split chunks emits a shared chunk: {With_Split} vs {Without_Split}"
+	);
 }
 
 /// `Build::Fn` compiles one entry into the requested output directory and

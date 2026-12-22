@@ -135,6 +135,61 @@ fn Enablement_Rewrite_Is_Idempotent() {
 	}
 }
 
+/// `Extension::Compile` compiles a declared `browser` entry from its `src/`
+/// tree into `out/`.
+#[tokio::test]
+async fn browser_entry_compiles_from_src() {
+	let Temp = tempfile::tempdir().expect("tempdir");
+
+	let Target:&'static str =
+		Box::leak(Temp.path().to_string_lossy().into_owned().into_boxed_str());
+
+	let Paths = LibraryRest::Layout::Struct {
+		Dependency:"",
+
+		Extension:"extensions",
+
+		Out:"out",
+
+		Source:"",
+
+		Target,
+	};
+
+	let Extension = Path::new(Target).join("extensions").join("demo");
+
+	let Source = Extension.join("src");
+
+	std::fs::create_dir_all(&Source).expect("extension src");
+
+	std::fs::write(
+		Extension.join("package.json"),
+		r#"{"name":"demo","browser":"./out/web.js"}"#,
+	)
+	.expect("package.json");
+
+	std::fs::write(
+		Source.join("web.ts"),
+		"export const BrowserEntry = 1;\n",
+	)
+	.expect("write source");
+
+	LibraryRest::Extension::Compile(&Paths)
+		.await
+		.expect("browser entry compiles");
+
+	let Built = Extension.join("out").join("web.js");
+
+	assert!(Built.is_file(), "browser entry was not written at {}", Built.display());
+
+	assert!(
+		std::fs::read_to_string(&Built)
+			.expect("read built browser entry")
+			.contains("BrowserEntry"),
+		"the browser entry keeps its export"
+	);
+}
+
 /// The Rest package manifest declares every runtime package the shipped
 /// extensions depend on.
 #[test]
