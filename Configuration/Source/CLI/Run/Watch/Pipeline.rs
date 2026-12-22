@@ -553,14 +553,15 @@ impl Runner {
 		Ok(())
 	}
 
-	/// The build identity the turbo packages bake into `__INCREMENT__`: the
-	/// digest of the Rest tree's compiled modules, so every rebuilt script
-	/// set gets a new service worker cache name.
-	fn Increment(&self) -> String {
+	/// The raw build identity the turbo packages receive as `Increment`: the
+	/// digest of the Rest tree's compiled modules, so every rebuilt script set
+	/// gets a new service worker cache name. The canonical `__INCREMENT__`
+	/// shape is resolved by Wind's `Configuration/Increment.js`; `None` leaves
+	/// the helper's fallback in charge.
+	fn Increment(&self) -> Option<String> {
 		Store::Publish::Digest(&self.Out())
 			.ok()
 			.filter(|Digest| !Digest.is_empty())
-			.unwrap_or_else(|| String::from("Unversioned"))
 	}
 
 	/// Re-run turbo's `prepublishOnly` for Sky and the changed package.
@@ -582,8 +583,11 @@ impl Runner {
 				.arg("--framework-inference=false")
 				.arg("--filter=@codeeditorland/sky...")
 				.arg(format!("--filter={Name}..."))
-				.env("NODE_OPTIONS", "--max-old-space-size=16384")
-				.env("Increment", &Increment);
+				.env("NODE_OPTIONS", "--max-old-space-size=16384");
+
+			if let Some(Increment) = Increment.as_deref() {
+				Command.env("Increment", Increment);
+			}
 
 			if let Some(Variant) = Variant.as_deref() {
 				Command.env("Variant", Variant);
