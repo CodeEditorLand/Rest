@@ -6,7 +6,8 @@
 //!   default path runs (`Entry`, `Options`, `Parallel`, `Sequential`,
 //!   `Summary`, `Walk`). `Verb::Enum` lists the verb surface (`Walk`,
 //!   `Compile`, `Watch`, `Land`, `Reach`, `Explore`, `Model`, `Fact`,
-//!   `History`, `Server`, `Artifact`), which clap prints in `Rest --help`.
+//!   `History`, `Server`, `Artifact`, `Provider`), which clap prints in
+//!   `Rest --help`.
 //! - `MUST` write out every command, long flag and value spelling explicitly;
 //!   the parser is the single definition of the command surface.
 //! - `MUST NOT` re-export a child: a caller names the leaf (`CLI::Walk::Fn`)

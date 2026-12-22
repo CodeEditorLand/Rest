@@ -574,7 +574,7 @@ impl Runner {
 
 		let Increment = self.Increment();
 
-		let (Final, Dev, Track) = {
+		let (Final, Dev, Track, Defines) = {
 			let mut Env:std::collections::HashMap<String, String> =
 				std::env::vars().collect();
 
@@ -588,6 +588,8 @@ impl Runner {
 				Common::Build::Dev::Resolve(&Env),
 
 				Common::Build::Dev::Track(&Env),
+
+				Common::Build::Define::Json(&Env),
 			)
 		};
 
@@ -611,6 +613,8 @@ impl Runner {
 			Command.env("__DEV__", Dev.to_string());
 
 			Command.env("__TRACK_DISPOSABLES__", Track.to_string());
+
+			Command.env("__LAND_DEFINES__", &Defines);
 
 			if let Some(Variant) = Variant.as_deref() {
 				Command.env("Variant", Variant);

@@ -42,6 +42,8 @@ pub mod Model;
 
 pub mod Options;
 
+pub mod Provider;
+
 pub mod Reach;
 
 pub mod Record;
@@ -211,6 +213,8 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 		Some(Enum::Server) => Server::Fn().await,
 
 		Some(Enum::Artifact { Config }) => Artifact::Fn(Config.as_deref()),
+
+		Some(Enum::Provider) => Provider::Fn(),
 
 		None => {
 			Walk(

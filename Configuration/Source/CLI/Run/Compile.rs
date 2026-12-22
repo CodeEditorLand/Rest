@@ -191,30 +191,10 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 	// values of the shared define table unless the caller explicitly supplied
 	// them (for example a test). This keeps Worker/Wind/Common output informed
 	// without shell or Node helpers deciding the derivations.
-	for (Define, Env, Default, Kind) in Common::Build::Define::Table {
-		let Value = match *Kind {
-			"Dev" => match *Define {
-				"__DEV__" => Common::Build::Dev::Value().to_string(),
+	let Provider:std::collections::HashMap<String, String> =
+		std::env::vars().collect();
 
-				"__TRACK_DISPOSABLES__" => {
-					Common::Build::Dev::Track_Value().to_string()
-				},
-
-				_ => continue,
-			},
-
-			"Build" => format!("{:?}", Common::Build::Increment::Value()),
-
-			"Env" => format!(
-				"{:?}",
-				std::env::var(Env)
-					.ok()
-					.unwrap_or_else(|| (*Default).to_string())
-			),
-
-			_ => continue,
-		};
-
+	for (Define, Value) in Common::Build::Define::Resolve(&Provider) {
 		let Prefix = format!("{Define}=");
 
 		if !Raw

@@ -4,7 +4,7 @@
 //!
 //! - `Enum`: the closed set of Rest verbs, one variant per command spelling
 //!   (`Walk`, `Compile`, `Watch`, `Land`, `Reach`, `Explore`, `Model`, `Fact`,
-//!   `History`, `Server`, `Artifact`).
+//!   `History`, `Server`, `Artifact`, `Provider`).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit
 //!   attributes; no `rename_all`).
@@ -282,4 +282,8 @@ pub enum Enum {
 		#[arg(long = "Config", short = 'c')]
 		Config:Option<String>,
 	},
+
+	/// Print the provider-owned build defines as shell exports
+	#[command(name = "Provider")]
+	Provider,
 }
