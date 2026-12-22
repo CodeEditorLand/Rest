@@ -23,6 +23,8 @@ pub mod Inject;
 
 pub mod Live;
 
+pub mod Mount;
+
 pub mod Pipeline;
 
 pub mod Reload;
@@ -59,6 +61,9 @@ pub struct Struct {
 
 	/// Live-reload port (`LiveReloadPort` env when unset).
 	pub Port:Option<u16>,
+
+	/// Sky shell variant the live loop builds (`Mountain` for the Tauri app).
+	pub Variant:Option<String>,
 }
 
 /// Run `Watch`: single-root TypeScript watch, or the workspace live loop.
@@ -73,6 +78,13 @@ pub async fn Fn(Watch:&Struct) -> anyhow::Result<()> {
 			.ok()
 			.and_then(|Each| Each.trim().parse().ok())
 			.unwrap_or(35729)
+	});
+
+	let Variant = Watch.Variant.clone().or_else(|| {
+		std::env::var("Variant")
+			.ok()
+			.map(|Each| Each.trim().to_string())
+			.filter(|Each| !Each.is_empty())
 	});
 
 	match (Watch.Input.is_some(), Watch.Output.is_some(), Watch.Live) {
@@ -113,6 +125,13 @@ pub async fn Fn(Watch:&Struct) -> anyhow::Result<()> {
 			Err(anyhow::anyhow!("Watch: --Input is required with --Output"))
 		},
 
-		_ => Live::Fn(&Live::Struct { Port }).await,
+		_ => {
+			Live::Fn(&Live::Struct {
+				Port,
+
+				Variant,
+			})
+			.await
+		},
 	}
 }

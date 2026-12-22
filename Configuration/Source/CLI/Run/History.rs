@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Path, Out, Cursor, GitRoot, Json) -> anyhow::Result<()>`: resolves the
-//!   defaults, runs `Fact::Scan::History::Run` over the pinned Editor's history
+//!   defaults, runs `Fact::Scan::History::Run::Fn` over the pinned Editor's history
 //!   for the repo-relative `Path`, and prints one line per replayed receipt
 //!   plus a summary, or with `Json` the receipts, timeline and changes as JSON.
 //! - `MUST` default `GitRoot` to `Layout::Default::Fn().Dependency` (the pinned
@@ -47,7 +47,7 @@ fn Short(Text:&str, Count:usize) -> &str { Text.get(..Count).unwrap_or(Text) }
 /// Read every JSONL receipt already written to `Out`.
 fn Read(
 	Out:&FsPath,
-) -> anyhow::Result<Vec<crate::Fact::Scan::History::Receipt>> {
+) -> anyhow::Result<Vec<crate::Fact::Scan::History::Receipt::Struct>> {
 	let Text = std::fs::read_to_string(Out).map_err(|Each| {
 		anyhow::anyhow!("receipt read {}: {Each}", Out.display())
 	})?;
@@ -62,7 +62,7 @@ fn Read(
 		}
 
 		Rows.push(
-			serde_json::from_str::<crate::Fact::Scan::History::Receipt>(Line)
+			serde_json::from_str::<crate::Fact::Scan::History::Receipt::Struct>(Line)
 				.map_err(|Each| anyhow::anyhow!("receipt parse: {Each}"))?,
 		);
 	}
@@ -106,7 +106,7 @@ pub fn Fn(
 		},
 	};
 
-	let Receipts = crate::Fact::Scan::History::Run(
+	let Receipts = crate::Fact::Scan::History::Run::Fn(
 		GitRootPath,
 		Path,
 		&OutPath,
@@ -114,15 +114,15 @@ pub fn Fn(
 	)
 	.map_err(|Each| anyhow::anyhow!("{Each}"))?;
 
-	let Total = crate::Fact::Scan::History::Revisions(GitRootPath, Path)
+	let Total = crate::Fact::Scan::History::Revisions::Fn(GitRootPath, Path)
 		.map_err(|Each| anyhow::anyhow!("{Each}"))?
 		.len();
 
 	let All = Read(&OutPath)?;
 
-	let Timeline = crate::Fact::Scan::History::Timeline(&All);
+	let Timeline = crate::Fact::Scan::History::Timeline::Fn(&All);
 
-	let Changes = crate::Fact::Scan::History::Changes(&All);
+	let Changes = crate::Fact::Scan::History::Changes::Fn(&All);
 
 	if Json {
 		let Value = serde_json::json!({

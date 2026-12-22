@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn() -> anyhow::Result<()>`: one OXC walk over the pinned source, writing
-//!   the product tables (`FactTable::Product`) and the mine tables
-//!   (`FactTable::Mine`) - no tree rebuild.
+//!   the product tables (`FactTable::Product::Fn`) and the mine tables
+//!   (`FactTable::Mine::Fn`) - no tree rebuild.
 //! - `MUST` carry the `Claimed` flag of an existing mined row onto the fresh
 //!   scan.
 //! - `MUST` refresh the derived key space (`Key::Collect`) after the writes.
@@ -55,15 +55,15 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	println!("matched\t{Matched}");
 
-	FactTable::Mine(&Store, &Outcome);
+	FactTable::Mine::Fn(&Store, &Outcome);
 
-	FactTable::Product(&Store, &Outcome);
+	FactTable::Product::Fn(&Store, &Outcome);
 
 	// The store-less consumers read the generated fact tree, so the `facts`
 	// verb writes it beside the store tables.
 	Record::Plain(
 		"facts-tree",
-		FactTable::Tree(std::path::Path::new("Generated/Fact"), &Outcome),
+		FactTable::Tree::Fn(std::path::Path::new("Generated/Fact"), &Outcome),
 	);
 
 	// Sky's `ShellTable` lives outside the pinned VS Code source scan, so
@@ -72,7 +72,7 @@ pub fn Fn() -> anyhow::Result<()> {
 		"../Sky/Source/Shell/RouteShell.ts",
 	))
 	.and_then(|Rows| {
-		crate::Fact::RouteShell::Write(
+		crate::Fact::RouteShell::Write::Fn(
 			std::path::Path::new("Generated/Fact"),
 			&Rows,
 		)
@@ -86,7 +86,7 @@ pub fn Fn() -> anyhow::Result<()> {
 		"../../Dependency/Microsoft/Dependency/Editor/src/vs/workbench/services/lifecycle/common/lifecycle.ts",
 	))
 	.and_then(|Rows| {
-		crate::Fact::LifecyclePhase::Write(
+		crate::Fact::LifecyclePhase::Write::Fn(
 			std::path::Path::new("Generated/Fact"),
 
 			&Rows,
@@ -104,7 +104,7 @@ pub fn Fn() -> anyhow::Result<()> {
 		std::path::Path::new("../Common/Configuration/Source/IPC/Channel.rs"),
 	)
 	.and_then(|Rows| {
-		crate::Fact::EffectClaims::Write(
+		crate::Fact::EffectClaims::Write::Fn(
 			std::path::Path::new("Generated/Fact"),
 			&Rows,
 		)
@@ -118,7 +118,7 @@ pub fn Fn() -> anyhow::Result<()> {
 		"../Mountain/tauri.conf.json",
 	))
 	.and_then(|Rows| {
-		crate::Fact::TauriConfig::Write(
+		crate::Fact::TauriConfig::Write::Fn(
 			std::path::Path::new("Generated/Fact"),
 			&Rows,
 		)
