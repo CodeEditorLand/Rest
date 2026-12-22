@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Store>, &Fact::Scan::Outcome::Struct)`: writes the tables the
-//!   server product owns (services, consumers, channels, commands,
-//!   keybindings, state families, events, conditions, proxies, schemas), then
-//!   merges S2 shapes, surfaces, invocations, sequences and flows by id.
+//! - `Fn(<Store>, &Fact::Scan::Outcome::Struct)`: writes the tables the server
+//!   product owns (services, consumers, channels, commands, keybindings, state
+//!   families, events, conditions, proxies, schemas), then merges S2 shapes,
+//!   surfaces, invocations, sequences and flows by id.
 //! - `MUST` report every write through `Record`, which prints `not written:
 //!   {why}` on failure.
 //! - `MUST` dedup merged rows by id (mechanism: `sort_by` + `dedup_by`).

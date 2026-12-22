@@ -80,7 +80,8 @@ pub fn Fn<'a>(
 	// Pass 1: top-level string constants (`const NAME = '...'`, bare or
 	// exported).
 	for Each in &Program.body {
-		let Some(Decl) = crate::Fact::Match::Extract::Declaration::Fn(Each) else {
+		let Some(Decl) = crate::Fact::Match::Extract::Declaration::Fn(Each)
+		else {
 			continue;
 		};
 
@@ -130,7 +131,8 @@ pub fn Fn<'a>(
 
 	// Pass 2: `{ path, source, storage }` rows of a top-level array.
 	for Each in &Program.body {
-		let Some(Decl) = crate::Fact::Match::Extract::Declaration::Fn(Each) else {
+		let Some(Decl) = crate::Fact::Match::Extract::Declaration::Fn(Each)
+		else {
 			continue;
 		};
 

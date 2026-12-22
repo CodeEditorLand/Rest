@@ -6,8 +6,8 @@
 //!   symbols)` pairs; each entry names one upstream file (matched by suffix
 //!   against the scan's root-relative path) and the exported constants Land
 //!   reads from it.
-//! - `MUST` name a real upstream file and only constants it exports
-//!   (mechanism: `Fn` resolves each symbol and skips a missing one).
+//! - `MUST` name a real upstream file and only constants it exports (mechanism:
+//!   `Fn` resolves each symbol and skips a missing one).
 //!
 //! ## Limits
 //!

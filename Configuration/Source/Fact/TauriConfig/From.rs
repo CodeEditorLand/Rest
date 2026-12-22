@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Text>, <Root>) -> Vec<Row>`: reflects every entry of the root
-//!   object in parent-before-children order; the root object itself has no
-//!   row.
+//! - `Fn(<Text>, <Root>) -> Vec<Row>`: reflects every entry of the root object
+//!   in parent-before-children order; the root object itself has no row.
 //! - `MUST` keep the origin of every row through one per-call line cache
 //!   (mechanism: `Walk::Fn` with `Origin::Fn`).
 //! - Refuses a non-object root with an empty list (mechanism: `match`).

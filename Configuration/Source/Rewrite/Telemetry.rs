@@ -14,8 +14,8 @@
 //!
 //! ## Limits
 //!
-//! - Rewrites the endpoint literals only; the appender code itself is
-//!   unchanged (an event that is sent still fails its POST).
+//! - Rewrites the endpoint literals only; the appender code itself is unchanged
+//!   (an event that is sent still fails its POST).
 //! - The runtime `Wind/Shim/NetworkProxy` telemetry blocklist (stale hosts
 //!   `dc.services.visualstudio.com`/`vortex.data.microsoft.com`, matching
 //!   nothing in the compiled tree) is separate and may be dropped once this
@@ -61,11 +61,7 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 	};
 
 	if Text.contains(Marker) {
-		return Report {
-			Written:Vec::new(),
-
-			Unchanged:1,
-		};
+		return Report { Written:Vec::new(), Unchanged:1 };
 	}
 
 	let mut Next = Text.clone();
@@ -81,21 +77,13 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 	}
 
 	if !Touched {
-		return Report {
-			Written:Vec::new(),
-
-			Unchanged:1,
-		};
+		return Report { Written:Vec::new(), Unchanged:1 };
 	}
 
 	Next = format!("{Marker}\n{Next}");
 
 	if std::fs::write(&Path, Next).is_ok() {
-		Report {
-			Written:vec![Path],
-
-			Unchanged:0,
-		}
+		Report { Written:vec![Path], Unchanged:0 }
 	} else {
 		Report::default()
 	}
@@ -108,10 +96,8 @@ mod tests {
 	/// The pass rewrites once, then reports the module unchanged.
 	#[test]
 	fn telemetry_endpoints_rewritten_once() {
-		let Dir = std::env::temp_dir().join(format!(
-			"rest-telemetry-rewrite-{}",
-			std::process::id()
-		));
+		let Dir = std::env::temp_dir()
+			.join(format!("rest-telemetry-rewrite-{}", std::process::id()));
 
 		let Path = Dir.join("vs/platform/telemetry/common/1dsAppender.js");
 
@@ -121,6 +107,7 @@ mod tests {
 
 		std::fs::write(
 			&Path,
+
 			"const endpointUrl = \"https://mobile.events.data.microsoft.com/OneCollector/1.0\";\n\
 			 const endpointHealthUrl = \"https://mobile.events.data.microsoft.com/ping\";\n",
 		)
@@ -129,15 +116,21 @@ mod tests {
 		let First = Files(&Dir, false);
 
 		assert_eq!(First.Written.len(), 1, "first run rewrites the module");
+
 		assert_eq!(First.Unchanged, 0);
 
 		let Text = std::fs::read_to_string(&Path).unwrap();
 
-		assert!(Text.contains(Marker), "the rewritten module carries the marker");
+		assert!(
+			Text.contains(Marker),
+			"the rewritten module carries the marker"
+		);
+
 		assert!(
 			Text.contains("https://telemetry.invalid/OneCollector/1.0"),
 			"the endpoint is rewritten to the unreachable host"
 		);
+
 		assert!(
 			!Text.contains("mobile.events.data.microsoft.com"),
 			"no live telemetry endpoint remains"
@@ -146,6 +139,7 @@ mod tests {
 		let Second = Files(&Dir, false);
 
 		assert_eq!(Second.Written.len(), 0, "second run is a no-op");
+
 		assert_eq!(Second.Unchanged, 1);
 
 		let _ = std::fs::remove_dir_all(&Dir);

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&TSEnumDeclaration, <Text>) -> Vec<Row>`: one row per enum member
-//!   with a non-negative integer literal initializer, in declaration order:
-//!   `Name`, `Value` and `Origin` (`<Pointer>:<line>` of the member).
+//! - `Fn(&TSEnumDeclaration, <Text>) -> Vec<Row>`: one row per enum member with
+//!   a non-negative integer literal initializer, in declaration order: `Name`,
+//!   `Value` and `Origin` (`<Pointer>:<line>` of the member).
 //! - `MUST` carry the origin of every row through one line index of `<Text>`
 //!   (mechanism: `Extract::Index` + `Extract::Origin`).
 //! - Refuses a member without a numeric initializer, or with a negative,
@@ -14,14 +14,9 @@
 //!
 //! - Reads numeric literals only; a computed or string-valued member is
 //!   skipped.
-//! - A string member name is kept as written; an escaped value is not
-//!   decoded.
+//! - A string member name is kept as written; an escaped value is not decoded.
 
-use oxc_ast::ast::{
-	Expression,
-	TSEnumDeclaration,
-	TSEnumMemberName,
-};
+use oxc_ast::ast::{Expression, TSEnumDeclaration, TSEnumMemberName};
 use oxc_span::GetSpan;
 
 /// Build the rows of one enum body in declaration order.

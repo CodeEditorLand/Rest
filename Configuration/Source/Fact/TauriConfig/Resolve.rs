@@ -11,10 +11,7 @@
 //!
 //! - Does not canonicalise the path or check that the file exists.
 
-use std::path::{
-	Path,
-	PathBuf,
-};
+use std::path::{Path, PathBuf};
 
 /// Resolve a relative config path against the current directory.
 pub fn Fn(Config:&Path) -> Result<PathBuf, String> {

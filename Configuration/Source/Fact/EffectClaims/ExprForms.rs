@@ -16,11 +16,7 @@
 //!   is not evaluated.
 //! - Does not deduplicate an arm's pattern literals beyond the `Out` check.
 
-use syn::{
-	BinOp,
-	Expr,
-	Lit,
-};
+use syn::{BinOp, Expr, Lit};
 
 /// The predicate forms one expression states, when the predicate is not a
 /// match.

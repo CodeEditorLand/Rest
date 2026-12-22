@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Statement) -> Option<&TSEnumDeclaration>`: the enum declaration of
-//!   a bare `enum` (`Statement::TSEnumDeclaration`) or an exported one
+//! - `Fn(&Statement) -> Option<&TSEnumDeclaration>`: the enum declaration of a
+//!   bare `enum` (`Statement::TSEnumDeclaration`) or an exported one
 //!   (`Statement::ExportDeclaration` wrapping an enum declaration).
 //! - Refuses any other statement kind with `None` (mechanism: `match`).
 //!
@@ -13,11 +13,7 @@
 //!   declaration answers `None`.
 //! - Does not look inside a block or a nested statement list.
 
-use oxc_ast::ast::{
-	Declaration,
-	Statement,
-	TSEnumDeclaration,
-};
+use oxc_ast::ast::{Declaration, Statement, TSEnumDeclaration};
 
 /// The enum declaration a top-level statement holds.
 pub fn Fn<'a>(

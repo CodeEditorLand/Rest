@@ -4,8 +4,8 @@
 //!
 //! - Declares the leaves: `Pointer` (the upstream path), `Resolve` (a relative
 //!   path against the current directory), `Enum` (the enum declaration a
-//!   statement holds), `Rows` (one enum body as rows), `From` (a parsed
-//!   program as rows) and `Write` (the JSON table).
+//!   statement holds), `Rows` (one enum body as rows), `From` (a parsed program
+//!   as rows) and `Write` (the JSON table).
 //! - `Fn(<source path>) -> Result<Vec<Row>, String>`: reads the upstream file,
 //!   parses it with OXC and reflects every member of the `LifecyclePhase` enum
 //!   into `Common::LifecyclePhase::Row::Row`: `Name` (the enum member name),

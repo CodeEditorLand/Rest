@@ -3,11 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Paths>) -> anyhow::Result<Outcome::Struct>`: derives every fact from
-//!   one walk
-//!   of the upstream source with the default fact kinds.
+//!   one walk of the upstream source with the default fact kinds.
 //! - `With(<Paths>, <Kinds>) -> anyhow::Result<Outcome::Struct>`: the same walk
-//!   with
-//!   the given declared kinds plus any promoted from the store.
+//!   with the given declared kinds plus any promoted from the store.
 //! - `Outcome`: every derived record family plus `Matched`, `Scanned` and
 //!   `Skipped` coverage counts.
 //! - `MUST` read each candidate file once and share that text between the enum

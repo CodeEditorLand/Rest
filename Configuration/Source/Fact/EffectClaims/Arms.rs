@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&[Stmt]) -> Vec<String>`: the string literals the outer
-//!   `match MethodName` of a `CreateEffect` body names, in source order, each
-//!   once.
-//! - Refuses a body without such a match with an empty list (mechanism: `Find`).
+//! - `Fn(&[Stmt]) -> Vec<String>`: the string literals the outer `match
+//!   MethodName` of a `CreateEffect` body names, in source order, each once.
+//! - Refuses a body without such a match with an empty list (mechanism:
+//!   `Find`).
 //!
 //! ## Limits
 //!

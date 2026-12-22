@@ -16,10 +16,7 @@
 //! - Does not trim or resolve the object part of a static member beyond its
 //!   source span.
 
-use oxc_ast::ast::{
-	Argument,
-	CallExpression,
-};
+use oxc_ast::ast::{Argument, CallExpression};
 use oxc_span::GetSpan;
 
 /// One call argument resolved to a string key.

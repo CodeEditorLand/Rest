@@ -49,7 +49,9 @@ pub(crate) fn From<'a>(
 ) -> Vec<Store::Schema::Type> {
 	let mut Collector = Collector {
 		Lines:crate::Fact::Match::Extract::Index::Struct::New(Text),
+
 		Out:Vec::new(),
+
 		Text,
 	};
 

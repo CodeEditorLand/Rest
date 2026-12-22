@@ -44,7 +44,6 @@ pub fn Chain() -> String { ChainFor(&Witness()) }
 /// from source before realising.
 pub const Modules:&[&str] = &[
 	"vs/platform/theme/browser/iconsStyleSheet.js",
-
 	"vs/workbench/services/themes/browser/fileIconThemeData.js",
 ];
 

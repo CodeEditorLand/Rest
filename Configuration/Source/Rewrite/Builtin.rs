@@ -6,11 +6,12 @@
 //!   `Root`:
 //!   - `vs/workbench/services/extensionManagement/browser/
 //!     builtinExtensionsScannerService.js` so `scanBuiltinExtensions()` loads
-//!     the 80 builtin extension rows from the shipped `extensions.manifest.json`
-//!     (fetched at `FileAccess.asBrowserUri("vs/../../extensions.manifest.json")`
-//!     or read from `globalThis.__LAND_BUILTIN_EXTENSIONS__`) when the
-//!     constructor found none (the built workbench path, where
-//!     `environmentService.isBuilt` yields `bundledExtensions = []`);
+//!     the 80 builtin extension rows from the shipped
+//!     `extensions.manifest.json` (fetched at
+//!     `FileAccess.asBrowserUri("vs/../../extensions.manifest.json")` or read
+//!     from `globalThis.__LAND_BUILTIN_EXTENSIONS__`) when the constructor
+//!     found none (the built workbench path, where `environmentService.isBuilt`
+//!     yields `bundledExtensions = []`);
 //!   - `vs/workbench/services/extensions/electron-browser/
 //!     extensionsScannerService.js` so the Electron-type workbench (the
 //!     `debug-mountain` bundle) falls back to the same manifest rows when its
@@ -20,8 +21,8 @@
 //!   browser scanner, `/* LAND_BUILTIN_EXTENSIONS_MANIFEST_ELECTRON */` for the
 //!   electron scanner) and idempotent: a module that already carries its
 //!   marker, or does not carry the exact original text, is reported
-//!   `Unchanged`. The electron wrapper is appended after the module body
-//!   (after `let ExtensionsScannerService = class`), because it touches
+//!   `Unchanged`. The electron wrapper is appended after the module body (after
+//!   `let ExtensionsScannerService = class`), because it touches
 //!   `ExtensionsScannerService.prototype` and a top-level `let` is in its
 //!   temporal dead zone before the class declaration runs; a marker found
 //!   before the class declaration is repaired by stripping and re-appending.
@@ -39,8 +40,8 @@
 //!
 //! ## Limits
 //!
-//! - Owns two modules; other extension-scan paths (user extensions, gallery) are
-//!   untouched.
+//! - Owns two modules; other extension-scan paths (user extensions, gallery)
+//!   are untouched.
 //! - The manifest must be reachable at the workbench origin
 //!   (`extensions.manifest.json`, placed by
 //!   `Maintain::Build::Mountain::Tauri`).
@@ -64,7 +65,8 @@ const Marker:&str = "/* LAND_BUILTIN_EXTENSIONS_MANIFEST */";
 const ElectronMarker:&str = "/* LAND_BUILTIN_EXTENSIONS_MANIFEST_ELECTRON */";
 
 /// The import anchor in the electron scanner module.
-const ElectronImportAnchor:&str = "import { URI } from \"../../../../base/common/uri.js\";\n";
+const ElectronImportAnchor:&str =
+	"import { URI } from \"../../../../base/common/uri.js\";\n";
 
 /// The export anchor in the electron scanner module.
 const ElectronExportAnchor:&str = "export { ExtensionsScannerService };\n";
@@ -214,10 +216,9 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 			} else {
 				Report.Unchanged += 1;
 			}
-		} else if let (Some(Import), Some(_Export)) = (
-			Text.find(ElectronImportAnchor),
-			Text.find(ElectronExportAnchor),
-		) {
+		} else if let (Some(Import), Some(_Export)) =
+			(Text.find(ElectronImportAnchor), Text.find(ElectronExportAnchor))
+		{
 			let Base = match MarkerAt {
 				Some(At) => {
 					let Tail = &Text[At..];
@@ -325,6 +326,7 @@ mod tests {
 
 		std::fs::write(
 			&Path,
+
 			format!(
 				"{ElectronImportAnchor}class X {{}}\n{ElectronExportAnchor}registerSingleton();\n"
 			),
@@ -333,7 +335,11 @@ mod tests {
 
 		let First = Files(&Dir, false);
 
-		assert_eq!(First.Written.len(), 1, "first run rewrites the electron scanner");
+		assert_eq!(
+			First.Written.len(),
+			1,
+			"first run rewrites the electron scanner"
+		);
 
 		let Text = std::fs::read_to_string(&Path).unwrap();
 
@@ -342,7 +348,8 @@ mod tests {
 		assert!(Text.contains("scanSystemExtensions"));
 
 		assert!(
-			Text.find(ElectronMarker).unwrap() < Text.find(ElectronExportAnchor).unwrap(),
+			Text.find(ElectronMarker).unwrap()
+				< Text.find(ElectronExportAnchor).unwrap(),
 			"the patch lands before the export"
 		);
 

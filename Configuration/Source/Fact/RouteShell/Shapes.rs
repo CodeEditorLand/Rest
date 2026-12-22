@@ -15,19 +15,15 @@
 
 use std::collections::BTreeMap;
 
-use oxc_ast::ast::{
-	BindingPattern,
-	Expression,
-	ObjectPropertyKind,
-	Program,
-};
+use oxc_ast::ast::{BindingPattern, Expression, ObjectPropertyKind, Program};
 
 /// The `RouteID -> Shape.Shell` map from a parsed `RouteCatalog.ts` program.
 pub fn Fn(Program:&Program<'_>) -> BTreeMap<String, String> {
 	let mut Out:BTreeMap<String, String> = BTreeMap::new();
 
 	for Each in &Program.body {
-		let Some(Decl) = crate::Fact::Match::Extract::Declaration::Fn(Each) else {
+		let Some(Decl) = crate::Fact::Match::Extract::Declaration::Fn(Each)
+		else {
 			continue;
 		};
 
@@ -92,9 +88,7 @@ pub fn Fn(Program:&Program<'_>) -> BTreeMap<String, String> {
 							continue;
 						}
 
-						if let Some(Shell) =
-							super::Text::Fn(&ShapeProp.value)
-						{
+						if let Some(Shell) = super::Text::Fn(&ShapeProp.value) {
 							Out.insert(ID.clone(), Shell);
 						}
 					}

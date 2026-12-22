@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Channel>) -> Result<BTreeSet<String>, String>`: parses the channel
-//!   source with `syn` and collects the wire strings of every
-//!   `DefineChannels!` `Variant => "wire"` row.
+//!   source with `syn` and collects the wire strings of every `DefineChannels!`
+//!   `Variant => "wire"` row.
 //! - Refuses an unreadable or unparseable file, and a `DefineChannels!` token
 //!   stream that is not a punctuated row list, as `Err` (mechanism: `Result`).
 //!
@@ -14,8 +14,7 @@
 //!   not collected.
 //! - Returns a set, so duplicate wires collapse.
 
-use std::collections::BTreeSet;
-use std::path::Path;
+use std::{collections::BTreeSet, path::Path};
 
 use syn::parse::Parser as _;
 

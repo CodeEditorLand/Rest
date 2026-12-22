@@ -163,14 +163,12 @@ fn live_payload_dir_overrides_the_embedded_program() {
 
 	std::fs::write(&Payload, "console.log('live payload');\n").expect("write");
 
-	let Polyfill = Directory
-		.path()
-		.join("Polyfill")
-		.join("Telemetry.js");
+	let Polyfill = Directory.path().join("Polyfill").join("Telemetry.js");
 
 	std::fs::create_dir_all(Polyfill.parent().expect("parent")).expect("mkdir");
 
-	std::fs::write(&Polyfill, "console.log('live polyfill');\n").expect("write");
+	std::fs::write(&Polyfill, "console.log('live polyfill');\n")
+		.expect("write");
 
 	let Previous = std::env::var("RestPayloadDir").ok();
 
@@ -419,7 +417,9 @@ fn mount_resolves_urls_from_host_entry() {
 		.expect("builtin manifest resolves");
 
 	assert!(
-		Manifest.ends_with("Element/Rest/Target/Microsoft/VSCode/extensions.manifest.json"),
+		Manifest.ends_with(
+			"Element/Rest/Target/Microsoft/VSCode/extensions.manifest.json"
+		),
 		"manifest path: {}",
 		Manifest.display()
 	);
@@ -428,7 +428,9 @@ fn mount_resolves_urls_from_host_entry() {
 		.expect("node_modules alias resolves");
 
 	assert!(
-		Addon.ends_with("Element/Rest/Target/Microsoft/VSCode/node_modules/pkg/index.js"),
+		Addon.ends_with(
+			"Element/Rest/Target/Microsoft/VSCode/node_modules/pkg/index.js"
+		),
 		"node_modules path: {}",
 		Addon.display()
 	);
@@ -484,9 +486,8 @@ async fn dev_server_serves_app_assets_state_and_404() {
 		..Reload::State::default()
 	}));
 
-	let Server = Reload::Fn_Mounted(0, Mount::Table(Land), State)
-		.await
-		.expect("bind");
+	let Server =
+		Reload::Fn_Mounted(0, Mount::Table(Land), State).await.expect("bind");
 
 	let Get = |Path:&'static str| {
 		let Port = Server.Port;
@@ -501,10 +502,8 @@ async fn dev_server_serves_app_assets_state_and_404() {
 
 			Stream
 				.write_all(
-					format!(
-						"GET {Path} HTTP/1.1\r\nHost: localhost\r\n\r\n"
-					)
-					.as_bytes(),
+					format!("GET {Path} HTTP/1.1\r\nHost: localhost\r\n\r\n")
+						.as_bytes(),
 				)
 				.await
 				.expect("write");
@@ -543,7 +542,8 @@ async fn dev_server_serves_app_assets_state_and_404() {
 	let State = Get("/_dev/state").await;
 
 	assert!(
-		State.starts_with("HTTP/1.1 200 OK") && State.contains("\"packages\":1"),
+		State.starts_with("HTTP/1.1 200 OK")
+			&& State.contains("\"packages\":1"),
 		"state: {State}"
 	);
 

@@ -22,9 +22,9 @@
 //!     directory (`Polyfill/` bundled with the Wind alias, `Program/` plain) or
 //!     copies a changed stylesheet, then recompiles every module a rewrite
 //!     family owns (`Owned_Modules`: both workbench entries, the program-set
-//!     modules, icon, output-folder and terminal) from source and realises
-//!     them so the live payload/program is applied to a clean base (the
-//!     markers would otherwise keep the old bytes).
+//!     modules, icon, output-folder and terminal) from source and realises them
+//!     so the live payload/program is applied to a clean base (the markers
+//!     would otherwise keep the old bytes).
 //!   - `Package`: runs turbo's `prepublishOnly` for `@codeeditorland/sky...`
 //!     and the changed package (`--filter=<name>...`), which recompiles Sky and
 //!     its dependencies.
@@ -138,7 +138,6 @@ pub fn Classify(
 fn Owned_Modules() -> Vec<String> {
 	let mut Out:Vec<String> = vec![
 		String::from("vs/code/electron-browser/workbench/workbench.js"),
-
 		String::from("vs/code/browser/workbench/workbench.js"),
 	];
 
@@ -182,8 +181,11 @@ impl Runner {
 	/// once.
 	pub fn New(
 		Land:PathBuf,
+
 		Dev:PathBuf,
+
 		Port:u16,
+
 		Variant:Option<String>,
 	) -> Self {
 		let Out = Land.join("Element/Rest/Target/Microsoft/VSCode/out");
@@ -311,7 +313,9 @@ impl Runner {
 
 		let Telemetry = crate::Rewrite::Telemetry::Files(&Out, Disable);
 
-		Ok(Builtins.Written.len() + Searches.Written.len() + Telemetry.Written.len())
+		Ok(Builtins.Written.len()
+			+ Searches.Written.len()
+			+ Telemetry.Written.len())
 	}
 
 	/// Compile one pinned Editor module and realise it.
@@ -389,7 +393,10 @@ impl Runner {
 					},
 
 					None => {
-						self.Dev.join("Program").join(Relative).with_extension("js")
+						self.Dev
+							.join("Program")
+							.join(Relative)
+							.with_extension("js")
 					},
 				}
 			},
@@ -455,9 +462,8 @@ impl Runner {
 				Command.env("Variant", Variant);
 			}
 
-			let Status = Command
-				.status()
-				.map_err(|Each| format!("turbo: {Each}"))?;
+			let Status =
+				Command.status().map_err(|Each| format!("turbo: {Each}"))?;
 
 			match Status.success() {
 				true => Ok(()),

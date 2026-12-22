@@ -9,8 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - Reads only the `Shape.Shell` string; a missing or unknown shell falls
-//!   back to `browser`.
+//! - Reads only the `Shape.Shell` string; a missing or unknown shell falls back
+//!   to `browser`.
 //! - The two identifiers are the row's column values, not shell names.
 //!
 //! Implementation detail: `Desktop` and `Browser` are the two column values,

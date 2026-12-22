@@ -13,11 +13,7 @@
 //!   declaration answers `None`.
 //! - Does not look inside a block or a nested statement list.
 
-use oxc_ast::ast::{
-	Declaration,
-	Statement,
-	VariableDeclaration,
-};
+use oxc_ast::ast::{Declaration, Statement, VariableDeclaration};
 
 /// The variable declaration a top-level statement holds.
 pub fn Fn<'a>(

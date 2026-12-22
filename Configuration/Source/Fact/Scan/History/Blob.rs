@@ -13,8 +13,7 @@
 //! - The blob is decoded as UTF-8 with lossy replacement.
 //! - Reads one file at one revision; a tree or directory answers `Err`.
 
-use std::path::Path;
-use std::process::Command;
+use std::{path::Path, process::Command};
 
 /// The blob text of `Path` at `Rev` and its SHA-256.
 pub fn Fn(

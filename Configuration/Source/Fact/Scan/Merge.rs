@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Parts>, <Kinds>) -> Outcome::Struct`: folds per-file results into the pass
-//!   outcome in walk order, concatenates each family, sums coverage, keys each
-//!   family (`Operational::Reduce::By_Key`) and aggregates mined motifs.
+//! - `Fn(<Parts>, <Kinds>) -> Outcome::Struct`: folds per-file results into the
+//!   pass outcome in walk order, concatenates each family, sums coverage, keys
+//!   each family (`Operational::Reduce::By_Key`) and aggregates mined motifs.
 //! - `MUST` compute every service's `Dependents` from the collected references
 //!   (mechanism: `Operational::Reduce::Referrers`).
 //! - `MUST` mark a mined motif `Claimed` when a declared `FactKind` callee list

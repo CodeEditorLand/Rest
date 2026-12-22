@@ -8,8 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - Reads one level only: a call chain (`a.b().c`) yields the last property
-//!   of the outer static member.
+//! - Reads one level only: a call chain (`a.b().c`) yields the last property of
+//!   the outer static member.
 //! - A computed member or parenthesised callee answers `None`.
 
 use oxc_ast::ast::Expression;

@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - Declares the leaves: `Pointer` (the Sky file), `CatalogPointer` (Wind's
-//!   route catalog), `Resolve` (a relative path), `Catalog` (the catalog
-//!   read), `Shapes` (its id-to-shell map), `Embedder` (the `Desktop` column),
-//!   `Key` (a property key name), `Argument` (`Literal` and `Routes`),
-//!   `Text` and `Boolean` (expression cells), `From` (a parsed program),
-//!   `Rows` (a `ShellTable` object), `Row` (one `Row(...)` call) and `Write`
-//!   (the JSON table).
+//!   route catalog), `Resolve` (a relative path), `Catalog` (the catalog read),
+//!   `Shapes` (its id-to-shell map), `Embedder` (the `Desktop` column), `Key`
+//!   (a property key name), `Argument` (`Literal` and `Routes`), `Text` and
+//!   `Boolean` (expression cells), `From` (a parsed program), `Rows` (a
+//!   `ShellTable` object), `Row` (one `Row(...)` call) and `Write` (the JSON
+//!   table).
 //! - `Fn(<Sky path>) -> Result<Vec<Row>, String>`: reads the two upstream
 //!   files, parses them with OXC and reflects every `ShellTable` row into
 //!   `Common::RouteShell::Row::Row`: `Variant`, `Page`, `RouteID`, `Routes`,

@@ -16,15 +16,15 @@
 //!     `Broadcast` (and one after a lagged receiver);
 //!   - `GET /reload`: sends one reload and answers `ok`;
 //!   - `GET /_dev/state`: the session record as JSON;
-//!   - anything else: resolved through `Mount::Resolve`; `.html` is served
-//!     with the reload client injected on the fly (`Inject::Patch_Text`), every
-//!     file with `Cache-Control: no-store`, `Access-Control-Allow-Origin: *`
-//!     and `Cross-Origin-Resource-Policy: cross-origin`; a miss is a `404`
-//!     JSON (never an HTML fallback).
+//!   - anything else: resolved through `Mount::Resolve`; `.html` is served with
+//!     the reload client injected on the fly (`Inject::Patch_Text`), every file
+//!     with `Cache-Control: no-store`, `Access-Control-Allow-Origin: *` and
+//!     `Cross-Origin-Resource-Policy: cross-origin`; a miss is a `404` JSON
+//!     (never an HTML fallback).
 //! - Refuses a bind failure as `Err`; refuses a non-GET/HEAD method with `405`.
 //! - `Server::Url(&self) -> String`: `http://127.0.0.1:<Port>`.
-//! - `Server::Broadcast(&self)`: sends one reload to every connected client
-//!   and counts it in `State.Reloads`.
+//! - `Server::Broadcast(&self)`: sends one reload to every connected client and
+//!   counts it in `State.Reloads`.
 //! - `Server::Record(&self, Last, Error)`: updates the session record.
 //!
 //! ## Limits
@@ -71,12 +71,12 @@ impl State {
 	/// The JSON document `/_dev/state` returns.
 	pub fn Json(&self) -> String {
 		serde_json::json!({
-			"root": self.Root,
-			"payload": self.Payload,
-			"packages": self.Packages,
-			"last": self.Last,
 			"error": self.Error,
+			"last": self.Last,
+			"packages": self.Packages,
+			"payload": self.Payload,
 			"reloads": self.Reloads,
+			"root": self.Root,
 		})
 		.to_string()
 	}
@@ -142,7 +142,8 @@ pub async fn Fn_Mounted(
 			let State = Serve_State.clone();
 
 			tokio::spawn(async move {
-				let _ = Serve(&mut Stream, Bound, Sender, &Mounts, &State).await;
+				let _ =
+					Serve(&mut Stream, Bound, Sender, &Mounts, &State).await;
 			});
 		}
 	});
@@ -354,7 +355,8 @@ async fn Serve(
 	}
 
 	let Some(File) = Mount::Resolve(Mounts, Path) else {
-		let Body = serde_json::json!({"error":"not found","path":Path}).to_string();
+		let Body =
+			serde_json::json!({"error":"not found","path":Path}).to_string();
 
 		return Respond(
 			Stream,

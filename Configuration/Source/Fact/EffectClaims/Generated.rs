@@ -6,9 +6,9 @@
 //!   the `Generated/EffectClaims.rs` module beside the domains' `Source`
 //!   ancestor and returns the `Rows` table as `domain -> [(method, kind)]`.
 //! - Refuses a missing or unparseable generated module by returning an empty
-//!   map (mechanism: `let ... else` early returns), and skips a row whose
-//!   tuple is not three literals or whose kind is not one of the four
-//!   spellings (mechanism: `continue`).
+//!   map (mechanism: `let ... else` early returns), and skips a row whose tuple
+//!   is not three literals or whose kind is not one of the four spellings
+//!   (mechanism: `continue`).
 //!
 //! ## Limits
 //!
@@ -16,19 +16,13 @@
 //!   table is ignored.
 //! - The generated module is optional: an absent one yields no rows.
 
-use std::collections::BTreeMap;
-use std::path::Path;
+use std::{collections::BTreeMap, path::Path};
 
-use syn::{
-	Expr,
-	Item,
-};
+use syn::{Expr, Item};
 
 /// The `(domain -> [(method, kind)])` rows of the committed generated module
 /// beside the domains' `Source` ancestor, when it exists.
-pub fn Fn(
-	Domains:&Path,
-) -> BTreeMap<String, Vec<(String, &'static str)>> {
+pub fn Fn(Domains:&Path) -> BTreeMap<String, Vec<(String, &'static str)>> {
 	let mut Out:BTreeMap<String, Vec<(String, &'static str)>> = BTreeMap::new();
 
 	let Some(Source) =
@@ -65,11 +59,8 @@ pub fn Fn(
 				continue;
 			};
 
-			let Parts:Vec<String> = Tuple
-				.elems
-				.iter()
-				.filter_map(super::Literal::Fn)
-				.collect();
+			let Parts:Vec<String> =
+				Tuple.elems.iter().filter_map(super::Literal::Fn).collect();
 
 			if Parts.len() != 3 {
 				continue;

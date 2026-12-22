@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&[Stmt]) -> Vec<(String, &'static str)>`: when the body holds an
-//!   outer `match MethodName` whose arm bodies are `true`, the string literals
-//!   its patterns name, in source order, as `Exact`; otherwise the predicate
-//!   forms the last expression states through `ExprForms::Fn`.
+//! - `Fn(&[Stmt]) -> Vec<(String, &'static str)>`: when the body holds an outer
+//!   `match MethodName` whose arm bodies are `true`, the string literals its
+//!   patterns name, in source order, as `Exact`; otherwise the predicate forms
+//!   the last expression states through `ExprForms::Fn`.
 //! - `MUST` keep each method once, in source order (mechanism: the `Out`
 //!   duplicate check).
 //! - Refuses an arm whose body is not the boolean `true` (mechanism:
@@ -16,11 +16,7 @@
 //! - Reads literal patterns only; a guard or binding arm is not a claim.
 //! - A non-match body is read from its last statement only.
 
-use syn::{
-	Expr,
-	Lit,
-	Stmt,
-};
+use syn::{Expr, Lit, Stmt};
 
 /// The `(method, kind)` pairs one `Matches` body claims, in source order.
 pub fn Fn(Statements:&[Stmt]) -> Vec<(String, &'static str)> {

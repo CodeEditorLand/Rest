@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: the `(domain prefix, wire prefix)` pairs upstream declares with
-//!   a different prefix from the channel wire (`authentication:` -> `auth:`,
+//! - `Const`: the `(domain prefix, wire prefix)` pairs upstream declares with a
+//!   different prefix from the channel wire (`authentication:` -> `auth:`,
 //!   `command:` -> `commands:`, `filesystem:` -> `file:`, `task:` -> `tasks:`,
 //!   `workspace:` -> `workspaces:`).
 //! - `MUST` be consulted only for `Known` resolution, never to rewrite a

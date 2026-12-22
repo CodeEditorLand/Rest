@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Expr) -> Option<&ExprArray>`: the array of an `&[...]` reference or
-//!   a bare `[...]` expression.
+//! - `Fn(&Expr) -> Option<&ExprArray>`: the array of an `&[...]` reference or a
+//!   bare `[...]` expression.
 //! - Refuses any other expression with `None` (mechanism: `match`).
 //!
 //! ## Limits

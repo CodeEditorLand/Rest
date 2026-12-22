@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Text>, &Expression, &BBTreeMap) -> String`: a string literal's
-//!   value; an identifier or static member resolved through `Consts` when
-//!   known; else the expression's trimmed source text (`Source::Fn`).
+//! - `Fn(<Text>, &Expression, &BBTreeMap) -> String`: a string literal's value;
+//!   an identifier or static member resolved through `Consts` when known; else
+//!   the expression's trimmed source text (`Source::Fn`).
 //! - Refuses an unknown identifier or member by answering its source text
 //!   (mechanism: `unwrap_or_else`).
 //!

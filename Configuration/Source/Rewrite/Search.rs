@@ -9,16 +9,16 @@
 //!   Mountain's `search:findFiles` / `search:findInFiles` through
 //!   `MountainIPCInvoke` (this route has no extension host, so nothing else
 //!   registers a provider and Search returns nothing).
-//! - `MUST` be marker-guarded (`/* LAND_SEARCH_PROVIDER */`) and idempotent:
-//!   a module that already carries the marker, or does not carry the exact
+//! - `MUST` be marker-guarded (`/* LAND_SEARCH_PROVIDER */`) and idempotent: a
+//!   module that already carries the marker, or does not carry the exact
 //!   original registration text, is reported `Unchanged`.
 //! - `MUST` map Mountain's `FileMatch` rows (`resource`, `matches[].preview`,
 //!   `lineNumber`, 0-based `columns`) to VS Code's `FileMatch` /
-//!   `TextSearchMatch` (`rangeLocations` with 1-based columns), returning
-//!   `{ limitHit, results, messages }` from `textSearch` and
-//!   `{ limitHit, results }` from `fileSearch`. `textSearch` reads the pattern
-//!   from `ITextQuery.contentPattern` (`.pattern` plus its flags) and passes
-//!   the query's `folderQueries` as `options.folders` so Mountain searches the
+//!   `TextSearchMatch` (`rangeLocations` with 1-based columns), returning `{
+//!   limitHit, results, messages }` from `textSearch` and `{ limitHit, results
+//!   }` from `fileSearch`. `textSearch` reads the pattern from
+//!   `ITextQuery.contentPattern` (`.pattern` plus its flags) and passes the
+//!   query's `folderQueries` as `options.folders` so Mountain searches the
 //!   workspace the renderer opened (`?folder=`) even when its own workspace
 //!   folders were not synced.
 //! - Refuses a missing module or a skip by returning `Report::default()`.
@@ -201,9 +201,8 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 		return Report::default();
 	}
 
-	let Path = Root.join(
-		"vs/workbench/services/search/electron-browser/searchService.js",
-	);
+	let Path = Root
+		.join("vs/workbench/services/search/electron-browser/searchService.js");
 
 	let Ok(Text) = std::fs::read_to_string(&Path) else {
 		return Report::default();

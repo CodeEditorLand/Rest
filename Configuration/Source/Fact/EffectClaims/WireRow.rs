@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Struct`: the wire string literal of one `DefineChannels!` row.
-//! - `Parse::parse`: parses `Variant => "wire"` from a parse stream
-//!   (mechanism: `syn::parse::Parse`).
-//! - Refuses a row without an identifier, the `=>` token or a string literal
-//!   as a parse error (mechanism: `Result`).
+//! - `Parse::parse`: parses `Variant => "wire"` from a parse stream (mechanism:
+//!   `syn::parse::Parse`).
+//! - Refuses a row without an identifier, the `=>` token or a string literal as
+//!   a parse error (mechanism: `Result`).
 //!
 //! ## Limits
 //!

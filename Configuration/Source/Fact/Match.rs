@@ -5,11 +5,10 @@
 //! - `Hit`: one matched fact: `ID` (fact kind), `Key`, `Line`, `Target`,
 //!   `Service`, `Interface`, `Props`, `Call_Line` and `Symbol`.
 //! - `From(<Text>, &Program, &[Store::FactKind::Type]) -> Vec<Hit::Struct>`:
-//!   runs every
-//!   declared kind over one parsed program with an empty enum table.
+//!   runs every declared kind over one parsed program with an empty enum table.
 //! - `From_With(<Text>, &Program, &[Store::FactKind::Type], &BBTreeMap) ->
-//!   Vec<Hit::Struct>`: the same with an external key table (`Enum.Member -> value`)
-//!   preloaded into the constant map.
+//!   Vec<Hit::Struct>`: the same with an external key table (`Enum.Member ->
+//!   value`) preloaded into the constant map.
 //! - `MUST` match only rows whose `Claimed` is true, whose `Node` matches,
 //!   whose `Callee` list contains the callee name, and whose `Form` matches the
 //!   callee form (mechanism: `Find`/`Form::Fn`).
@@ -36,9 +35,9 @@
 //!   literals and the supplied enum table (`Enums`), not from file-local
 //!   variables.
 //!
-//! Cohesive mechanism: `From`, `From_With`, `Site`, `Helpers`, `Site_Collector`,
-//! `Helpers_Of` and `Collector` are one matcher: the visitor owns the helper
-//! pre-pass and the constant table it resolves keys through.
+//! Cohesive mechanism: `From`, `From_With`, `Site`, `Helpers`,
+//! `Site_Collector`, `Helpers_Of` and `Collector` are one matcher: the visitor
+//! owns the helper pre-pass and the constant table it resolves keys through.
 //!
 //! Because: key extraction and target text live in `Extract` and `Target`, so
 //! this module is only the selection and the visitor that emits hits.
@@ -226,9 +225,13 @@ fn Helpers_Of<'a>(
 
 	let mut Collector = Site_Collector {
 		Consts,
+
 		Lines,
+
 		Params:&Params,
+
 		Sites:&mut Sites,
+
 		Text,
 	};
 
@@ -344,8 +347,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 								let Interface =
 									Target::Interface::Fn(self.Text, It);
 
-								let Props =
-									Extract::Properties::Fn(self.Text, It, Index);
+								let Props = Extract::Properties::Fn(
+									self.Text, It, Index,
+								);
 
 								self.Out.push(Hit::Struct {
 									Call_Line:self.Lines.Line(It.span.start),
@@ -371,9 +375,8 @@ impl<'a> Visit<'a> for Collector<'a> {
 											.iter()
 											.position(|Each| *Each == Param)
 										{
-											let Target = Target::Fn(
-												self.Text, It,
-											);
+											let Target =
+												Target::Fn(self.Text, It);
 
 											let Service =
 												Target::Service::Fn(&Target);
@@ -535,7 +538,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 										};
 
 										self.Out.push(Hit::Struct {
-											Call_Line:self.Lines.Line(It.span.start),
+											Call_Line:self
+												.Lines
+												.Line(It.span.start),
 											ID,
 											Interface:Target::Interface::Fn(
 												self.Text, Call,

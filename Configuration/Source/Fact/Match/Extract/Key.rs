@@ -11,8 +11,8 @@
 //! - `MUST` resolve an `index` spelling through `Argument::Value`, answering
 //!   the call's own span start (mechanism: `Argument::Value::Fn`).
 //! - Refuses a missing property or an unresolvable value with `None`
-//!   (mechanism: `Option`/`match`), and tries every property named `Wanted`
-//!   in declaration order (mechanism: `Property::Fn`).
+//!   (mechanism: `Option`/`match`), and tries every property named `Wanted` in
+//!   declaration order (mechanism: `Property::Fn`).
 //!
 //! ## Limits
 //!
@@ -27,10 +27,7 @@ pub mod Property;
 
 pub mod Spelling;
 
-use oxc_ast::ast::{
-	CallExpression,
-	Expression,
-};
+use oxc_ast::ast::{CallExpression, Expression};
 use oxc_span::GetSpan;
 
 /// The key and its start offset for one `Arg` spelling, with the `Const` and

@@ -9,14 +9,11 @@
 //!
 //! ## Limits
 //!
-//! - Reads statement-level matches only; a match nested in an expression is
-//!   not found.
+//! - Reads statement-level matches only; a match nested in an expression is not
+//!   found.
 //! - The first match wins.
 
-use syn::{
-	Expr,
-	Stmt,
-};
+use syn::{Expr, Stmt};
 
 /// The outer `match MethodName` of one block.
 pub fn Fn<'a>(Statements:&'a [Stmt]) -> Option<&'a syn::ExprMatch> {

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Relative>) -> bool`: `true` when the root-relative path ends with
-//!   one of the `Pointers::Const` suffixes.
+//! - `Fn(<Relative>) -> bool`: `true` when the root-relative path ends with one
+//!   of the `Pointers::Const` suffixes.
 //! - `MUST` match by suffix against the same list `Fn` reads (mechanism:
 //!   `Pointers::Const`).
 //!
@@ -15,7 +15,5 @@
 
 /// Whether the root-relative path matches one of the pointer files.
 pub fn Fn(Relative:&str) -> bool {
-	super::Pointers::Const
-		.iter()
-		.any(|(Suffix, _)| Relative.ends_with(Suffix))
+	super::Pointers::Const.iter().any(|(Suffix, _)| Relative.ends_with(Suffix))
 }

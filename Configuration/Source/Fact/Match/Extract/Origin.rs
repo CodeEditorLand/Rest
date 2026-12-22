@@ -14,12 +14,6 @@
 //! - Does not read the file or resolve the path.
 
 /// The `<file>:<line>` origin of one byte offset.
-pub fn Fn(
-	Lines:&super::Index::Struct,
-
-	Relative:&str,
-
-	Offset:u32,
-) -> String {
+pub fn Fn(Lines:&super::Index::Struct, Relative:&str, Offset:u32) -> String {
 	format!("{Relative}:{}", Lines.Line(Offset))
 }

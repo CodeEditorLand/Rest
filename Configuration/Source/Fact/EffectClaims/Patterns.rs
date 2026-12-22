@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Pat) -> Vec<String>`: every string literal a pattern names, in
-//!   source order; an or-pattern flattens its cases and a parenthesised
-//!   pattern is unwrapped.
+//! - `Fn(&Pat) -> Vec<String>`: every string literal a pattern names, in source
+//!   order; an or-pattern flattens its cases and a parenthesised pattern is
+//!   unwrapped.
 //! - Refuses any other pattern with an empty list (mechanism: `match`).
 //!
 //! ## Limits
@@ -13,10 +13,7 @@
 //!   nothing.
 //! - Does not deduplicate.
 
-use syn::{
-	Lit,
-	Pat,
-};
+use syn::{Lit, Pat};
 
 /// The string literals one pattern names.
 pub fn Fn(Pattern:&Pat) -> Vec<String> {

@@ -8,8 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not resolve constants or fold expressions: an identifier answers
-//!   its own name.
+//! - Does not resolve constants or fold expressions: an identifier answers its
+//!   own name.
 //! - A string literal with an invalid escape answers its source text.
 
 use oxc_ast::ast::Expression;

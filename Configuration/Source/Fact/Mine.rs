@@ -5,9 +5,9 @@
 //! - `Hit`: one motif occurrence in one module: `Motif` (callee name) and
 //!   `Line`.
 //! - `From(<Text>, &Program) -> Vec<Hit::Struct>`: every call expression whose
-//!   callee
-//!   is an identifier or member property, whose name is not noise and whose
-//!   first argument is a string literal or object expression, with its line.
+//!   callee is an identifier or member property, whose name is not noise and
+//!   whose first argument is a string literal or object expression, with its
+//!   line.
 //! - `MUST` drop noise names (shorter than 5 chars, `_`/`$`-prefixed or listed
 //!   in `Noise`) and calls that do not declare a string or object argument
 //!   (mechanism: `Is_Noise`/`Declares`).
@@ -273,11 +273,14 @@ fn Is_Noise(Name:&str) -> bool {
 /// Collect the callee motifs of one parsed program.
 pub fn From<'a>(
 	Text:&'a str,
+
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Hit::Struct> {
 	let mut Collector = Collector {
 		Lines:crate::Fact::Match::Extract::Index::Struct::New(Text),
+
 		Out:Vec::new(),
+
 		Text,
 	};
 

@@ -80,14 +80,8 @@ pub mod Wires;
 pub mod Write;
 
 use std::{
-	collections::{
-		BTreeMap,
-		BTreeSet,
-	},
-	path::{
-		Path,
-		PathBuf,
-	},
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
 };
 
 /// Reflect every domain's `Matches` predicate and `CreateEffect` arms into

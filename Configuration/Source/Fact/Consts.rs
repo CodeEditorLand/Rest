@@ -24,8 +24,8 @@
 //! - A file that qualifies is parsed here and again by `Collect::Fn` (the same
 //!   barrier as `Fact::Enums`).
 //!
-//! Cohesive mechanism: `Collector`, `From` and `Scan` are one constant visitor -
-//! `From` reads one program through the visitor and `Scan` builds the
+//! Cohesive mechanism: `Collector`, `From` and `Scan` are one constant visitor
+//! - `From` reads one program through the visitor and `Scan` builds the
 //! cross-file table from it.
 //!
 //! Because: channel ids and other keys are often declared as an exported

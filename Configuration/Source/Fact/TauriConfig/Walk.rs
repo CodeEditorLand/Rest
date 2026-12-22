@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Text>, <Path>, <LineKey>, <Value>, <Cache>, <Out>)`: pushes one row
-//!   for `<Value>` at `<Path>` (origin attributed to `<LineKey>`), then one
-//!   row per nested object property (`<Path>.<Key>`) or array element
+//!   for `<Value>` at `<Path>` (origin attributed to `<LineKey>`), then one row
+//!   per nested object property (`<Path>.<Key>`) or array element
 //!   (`<Path>[<Index>]`), parent before children.
 //! - `MUST` carry the origin of every row through the shared cache (mechanism:
 //!   `Origin::Fn`).

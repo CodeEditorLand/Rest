@@ -22,7 +22,8 @@ pub fn Fn(
 
 	Order.sort_by(|Left, Right| Left.Date.cmp(&Right.Date));
 
-	let mut Seen:BBTreeMap<String, super::TimelineRow::Struct> = BBTreeMap::new();
+	let mut Seen:BBTreeMap<String, super::TimelineRow::Struct> =
+		BBTreeMap::new();
 
 	for Each in &Order {
 		for Id in &Each.Ids {

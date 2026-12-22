@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<Value>) -> String`: the kind name of one JSON value: `string`,
 //!   `number`, `bool`, `null`, `array` or `object`.
-//! - `MUST` answer for every `serde_json::Value` variant (mechanism:
-//!   exhaustive `match`).
+//! - `MUST` answer for every `serde_json::Value` variant (mechanism: exhaustive
+//!   `match`).
 //!
 //! ## Limits
 //!

@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(<Key>, &CallExpression, &BTreeMap) -> Option<Row>`: builds one row
-//!   from a `Row(Variant, Page, RouteID, Routes, Extra?)` call: the first
-//!   three string arguments, the route-id array, the optional `Extra` object's
-//!   `Boot` and `PackName`, and the embedder derived from the route's
-//!   `Shape.Shell` (`desktop` for `Electron`/`Tauri`, else `browser`); `Origin`
-//!   is left empty for the caller to fill.
+//!   from a `Row(Variant, Page, RouteID, Routes, Extra?)` call: the first three
+//!   string arguments, the route-id array, the optional `Extra` object's `Boot`
+//!   and `PackName`, and the embedder derived from the route's `Shape.Shell`
+//!   (`desktop` for `Electron`/`Tauri`, else `browser`); `Origin` is left empty
+//!   for the caller to fill.
 //! - Refuses a call that is not the `Row` helper, or whose required arguments
 //!   are missing or not strings, with `None` (mechanism: `Option`/`?`).
 //!
@@ -23,12 +23,7 @@
 
 use std::collections::BTreeMap;
 
-use oxc_ast::ast::{
-	Argument,
-	CallExpression,
-	Expression,
-	ObjectPropertyKind,
-};
+use oxc_ast::ast::{Argument, CallExpression, Expression, ObjectPropertyKind};
 
 /// Build one row from a `Row(Variant, Page, RouteID, Routes, Extra?)` call.
 pub fn Fn(
@@ -72,8 +67,7 @@ pub fn Fn(
 
 			match Key.as_str() {
 				"Boot" => {
-					Boot = super::Boolean::Fn(&ExtraProp.value)
-						.unwrap_or(false)
+					Boot = super::Boolean::Fn(&ExtraProp.value).unwrap_or(false)
 				},
 
 				"PackName" => {
@@ -86,7 +80,8 @@ pub fn Fn(
 		}
 	}
 
-	let Desktop = super::Embedder::Fn(Catalog.get(&RouteID).map(String::as_str));
+	let Desktop =
+		super::Embedder::Fn(Catalog.get(&RouteID).map(String::as_str));
 
 	Some(Common::RouteShell::Row::Row {
 		Variant,

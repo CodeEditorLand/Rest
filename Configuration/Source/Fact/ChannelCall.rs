@@ -39,9 +39,13 @@ pub fn From(
 ) -> Vec<Store::Surface::Type> {
 	let mut Collector = Collector {
 		Enums,
+
 		Lines:crate::Fact::Match::Extract::Index::Struct::New(Text),
+
 		Out:Vec::new(),
+
 		Relative,
+
 		Text,
 	};
 

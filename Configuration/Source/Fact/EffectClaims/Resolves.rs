@@ -10,8 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - Compares whole strings only; a claim that differs beyond its prefix
-//!   alias reports `false`.
+//! - Compares whole strings only; a claim that differs beyond its prefix alias
+//!   reports `false`.
 //! - Reads the first matching alias only; prefixes are matched in order.
 
 use std::collections::BTreeSet;

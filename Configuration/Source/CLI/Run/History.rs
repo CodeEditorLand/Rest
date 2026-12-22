@@ -3,9 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(Path, Out, Cursor, GitRoot, Json) -> anyhow::Result<()>`: resolves the
-//!   defaults, runs `Fact::Scan::History::Run::Fn` over the pinned Editor's history
-//!   for the repo-relative `Path`, and prints one line per replayed receipt
-//!   plus a summary, or with `Json` the receipts, timeline and changes as JSON.
+//!   defaults, runs `Fact::Scan::History::Run::Fn` over the pinned Editor's
+//!   history for the repo-relative `Path`, and prints one line per replayed
+//!   receipt plus a summary, or with `Json` the receipts, timeline and changes
+//!   as JSON.
 //! - `MUST` default `GitRoot` to `Layout::Default::Fn().Dependency` (the pinned
 //!   Editor tree), `Out` to `Target/History/<slug>.jsonl` and `Cursor` to
 //!   `<Out>.cursor`, where `<slug>` is `Path` with `/` -> `_` and its extension

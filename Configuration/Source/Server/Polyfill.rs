@@ -10,21 +10,22 @@
 //!   `Configuration/Source/Rewrite/Polyfill/<Name>.ts` (resolved from the Rest
 //!   root derived from `Target`: `<Target>/../../..`) with the Wind alias
 //!   (`<Rest>/../Wind`) into `<Target>/rewrite/Polyfill/<Name>.js`; returns the
-//!   number bundled. The Rest binary no longer embeds these bundles, so
-//!   `cargo build -p Rest` does not depend on `Wind/Target`.
+//!   number bundled. The Rest binary no longer embeds these bundles, so `cargo
+//!   build -p Rest` does not depend on `Wind/Target`.
 //! - Refuses a missing esbuild or a failed bundle as `Err`.
 //!
 //! ## Limits
 //!
 //! - Does not compile `Rewrite/Program` payloads; those stay embedded
 //!   (`Configuration/Build.rs::Program`).
-//! - Needs `Wind/Target/IPC` built: the turbo chain orders Wind before the
-//!   tree build.
+//! - Needs `Wind/Target/IPC` built: the turbo chain orders Wind before the tree
+//!   build.
 
 use std::path::{Path, PathBuf};
 
 /// The four shell polyfill entries, by file stem.
-pub const Names:[&str; 4] = ["Telemetry", "FileProtocol", "IPCRenderer", "Process"];
+pub const Names:[&str; 4] =
+	["Telemetry", "FileProtocol", "IPCRenderer", "Process"];
 
 /// The payload directory the tree carries: `<Target>/rewrite`.
 pub fn Dir(Target:&Path) -> PathBuf { Target.join("rewrite") }

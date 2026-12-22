@@ -16,8 +16,7 @@
 //! - A memo hit still rewrites the receipt line and the cursor for the new
 //!   revision.
 
-use std::io::Write as _;
-use std::path::Path;
+use std::{io::Write as _, path::Path};
 
 use bbtree::unsync::BBTreeMap;
 
@@ -80,11 +79,7 @@ pub fn Fn(
 
 			None => {
 				let R = super::ReplayText::Fn(
-					Path,
-					&Each.Rev,
-					&Each.Date,
-					&Text,
-					&Blob,
+					Path, &Each.Rev, &Each.Date, &Text, &Blob,
 				);
 
 				Memo.insert(Blob.clone(), R.clone());

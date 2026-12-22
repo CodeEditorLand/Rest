@@ -14,11 +14,13 @@
 //!   commits.
 //! - A line without a `|` is skipped rather than refused.
 
-use std::path::Path;
-use std::process::Command;
+use std::{path::Path, process::Command};
 
 /// Revisions of `Path` in `GitRoot`, newest first.
-pub fn Fn(GitRoot:&Path, Path:&str) -> Result<Vec<super::Revision::Struct>, String> {
+pub fn Fn(
+	GitRoot:&Path,
+	Path:&str,
+) -> Result<Vec<super::Revision::Struct>, String> {
 	let Out = Command::new("git")
 		.args(["log", "--format=%H|%aI", "--", Path])
 		.current_dir(GitRoot)

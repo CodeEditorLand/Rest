@@ -61,8 +61,7 @@ fn Rows(Relative:&str) -> Vec<Constants::Row::Struct> {
 		"the upstream file parses: {Relative}"
 	);
 
-	let Rows =
-		Constants::Fn(&Text, &Parsed.program, &format!("vs/{Relative}"));
+	let Rows = Constants::Fn(&Text, &Parsed.program, &format!("vs/{Relative}"));
 
 	assert!(!Rows.is_empty(), "the file's constants are reflected: {Relative}");
 

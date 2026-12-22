@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Rest::Fact::Scan::History::Revisions::Fn(Editor, "src/vs/code/electron-main/
-//!   app.ts")` returns at least two `(Rev, Date)` rows, newest first.
+//! - `Rest::Fact::Scan::History::Revisions::Fn(Editor,
+//!   "src/vs/code/electron-main/ app.ts")` returns at least two `(Rev, Date)`
+//!   rows, newest first.
 //! - `Replay` of the newest revision returns a receipt with a 64-hex blob
 //!   SHA-256, a non-empty digest, `Scanned == 1` and the id list; replaying the
 //!   same revision twice yields an identical receipt (determinism).
@@ -100,11 +101,13 @@ fn history_replays_app_ts() {
 	)
 	.expect("the oldest revision replays");
 
-	let Timeline = Rest::Fact::Scan::History::Timeline::Fn(&[A.clone(), C.clone()]);
+	let Timeline =
+		Rest::Fact::Scan::History::Timeline::Fn(&[A.clone(), C.clone()]);
 
 	assert!(!Timeline.is_empty(), "the timeline has rows for the replayed ids");
 
-	let Changes = Rest::Fact::Scan::History::Changes::Fn(&[A.clone(), C.clone()]);
+	let Changes =
+		Rest::Fact::Scan::History::Changes::Fn(&[A.clone(), C.clone()]);
 
 	assert_eq!(Changes.len(), 2, "one change row per revision");
 

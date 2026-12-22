@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const: &str`: `Folder`, the `Family` value of a top-level folder
-//!   constant row.
+//! - `Const: &str`: `Folder`, the `Family` value of a top-level folder constant
+//!   row.
 //! - `MUST` match the consumer's expected family name for folder rows
 //!   (mechanism: `Common::Agent::Directory::Row::Family`).
 //!

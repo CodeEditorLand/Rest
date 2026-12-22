@@ -5,8 +5,8 @@
 //! - `Fn(&Argument) -> Option<Vec<String>>`: the string elements of the array
 //!   literal an argument is, in source order; `Some` with an empty list for an
 //!   empty array.
-//! - Refuses a non-array argument with `None` (mechanism: `match`), and skips
-//!   a non-string element (mechanism: `continue`).
+//! - Refuses a non-array argument with `None` (mechanism: `match`), and skips a
+//!   non-string element (mechanism: `continue`).
 //!
 //! ## Limits
 //!
@@ -14,10 +14,7 @@
 //!   `None`.
 //! - Does not resolve constants inside the array.
 
-use oxc_ast::ast::{
-	Argument,
-	ArrayExpressionElement,
-};
+use oxc_ast::ast::{Argument, ArrayExpressionElement};
 
 /// The route id array a call argument holds.
 pub fn Fn(Arg:&Argument<'_>) -> Option<Vec<String>> {

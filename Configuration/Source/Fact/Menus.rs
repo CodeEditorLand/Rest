@@ -6,10 +6,10 @@
 //!   `Source` (an expression's trimmed source text), `Text` (a string literal
 //!   or its source text) and `Command` (a command value resolved through the
 //!   constant table).
-//! - `Fn(<Text>, &Program, &BBTreeMap) -> Vec<Store::Menu::Type>`: walks
-//!   every call whose callee's last name is `appendMenuItem` or
-//!   `appendMenuItems` and records one row per appended item in source order,
-//!   with `Command`, `Group`, `When` and the call's 1-based `Line`.
+//! - `Fn(<Text>, &Program, &BBTreeMap) -> Vec<Store::Menu::Type>`: walks every
+//!   call whose callee's last name is `appendMenuItem` or `appendMenuItems` and
+//!   records one row per appended item in source order, with `Command`,
+//!   `Group`, `When` and the call's 1-based `Line`.
 //! - `appendMenuItem(menuId, item)` reads the object at argument 1: `command`
 //!   (string literal, or identifier/member through `Consts` when known, else
 //!   the trimmed source text), `group` and `when` (string literal value, else
@@ -72,8 +72,11 @@ pub fn Fn<'a>(
 ) -> Vec<Store::Menu::Type> {
 	let mut Collector = Collector {
 		Consts,
+
 		Lines:crate::Fact::Match::Extract::Index::Struct::New(Text),
+
 		Out:Vec::new(),
+
 		Text,
 	};
 

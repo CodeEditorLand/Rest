@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Expression, &BTreeMap) -> Option<String>`: resolves a string
-//!   literal, a template (`Template::Fn`), a constant identifier, `a + b` or a
+//! - `Fn(&Expression, &BTreeMap) -> Option<String>`: resolves a string literal,
+//!   a template (`Template::Fn`), a constant identifier, `a + b` or a
 //!   parenthesised expression through the constant table.
-//! - Refuses an identifier absent from the table and any other expression
-//!   with `None` (mechanism: `Option`/`match`).
+//! - Refuses an identifier absent from the table and any other expression with
+//!   `None` (mechanism: `Option`/`match`).
 //!
 //! ## Limits
 //!
@@ -17,10 +17,7 @@
 
 use std::collections::BTreeMap;
 
-use oxc_ast::ast::{
-	BinaryOperator,
-	Expression,
-};
+use oxc_ast::ast::{BinaryOperator, Expression};
 
 /// Resolve one constant expression through the constant table.
 pub fn Fn(

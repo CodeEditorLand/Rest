@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the target leaves: `Interface` (the generic type arguments as
-//!   written) and `Service` (the first service-shaped identifier in the
-//!   handler text).
+//!   written) and `Service` (the first service-shaped identifier in the handler
+//!   text).
 //! - `Fn(<Text>, &CallExpression) -> String`: the second argument's source
 //!   text, whitespace-normalised and capped at 160 chars, or empty.
 //! - `MUST` clamp spans to the text length and never panic on a span past the

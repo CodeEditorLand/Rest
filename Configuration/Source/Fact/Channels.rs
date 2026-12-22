@@ -5,9 +5,8 @@
 //! - `From(<Text>, &Program) -> Vec<Store::Channel::Type>`: collects
 //!   `registerChannel(<Key>, <handler>)` rows from one parsed program.
 //! - `From_With(<Text>, &Program, &[Store::FactKind::Type], &BBTreeMap) ->
-//!   Vec<Store::Channel::Type>`:
-//!   the same with an external enum table so an enum-member channel id resolves
-//!   to its string value.
+//!   Vec<Store::Channel::Type>`: the same with an external enum table so an
+//!   enum-member channel id resolves to its string value.
 //! - `MUST` resolve a bare identifier handler to its `const`/`let` initializer
 //!   in the same file (whitespace-normalised, capped at 160 chars) and take the
 //!   service from the hit or the first service-shaped identifier in the handler
@@ -55,38 +54,38 @@ pub fn From_With<'a>(
 	Enums:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Vec<Store::Channel::Type> {
 	crate::Fact::Match::From_With(Text, Program, Kinds, Enums)
-	.into_iter()
-	.filter(|Hit| Hit.ID == "Channels")
-	.map(|Hit| {
-		let Target = R!(Take_Some_Or(
-			Initializer::Fn(Text, &Hit.Target),
-			Resolved,
-			Hit.Target
-		));
+		.into_iter()
+		.filter(|Hit| Hit.ID == "Channels")
+		.map(|Hit| {
+			let Target = R!(Take_Some_Or(
+				Initializer::Fn(Text, &Hit.Target),
+				Resolved,
+				Hit.Target
+			));
 
-		let Service = match Hit.Service.is_empty() {
-			true => crate::Fact::Match::Target::Service::Fn(&Target),
+			let Service = match Hit.Service.is_empty() {
+				true => crate::Fact::Match::Target::Service::Fn(&Target),
 
-			false => Hit.Service,
-		};
+				false => Hit.Service,
+			};
 
-		Store::Channel::Type {
-			Derivation:String::from("oxc:registerChannel"),
+			Store::Channel::Type {
+				Derivation:String::from("oxc:registerChannel"),
 
-			ID:Hit.Key,
+				ID:Hit.Key,
 
-			Line:Some(Hit.Line),
+				Line:Some(Hit.Line),
 
-			Module:String::new(),
+				Module:String::new(),
 
-			Service,
+				Service,
 
-			Side:String::new(),
+				Side:String::new(),
 
-			SourceSha256:None,
+				SourceSha256:None,
 
-			Target,
-		}
-	})
-	.collect()
+				Target,
+			}
+		})
+		.collect()
 }

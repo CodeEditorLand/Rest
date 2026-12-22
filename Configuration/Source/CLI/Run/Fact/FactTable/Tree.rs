@@ -6,8 +6,8 @@
 //!   every scanned fact table to `<Dir>` as one pretty JSON file per table
 //!   (`<name>.json`), plus `meta.json` with `matched`, `scanned` and `skipped`,
 //!   and returns the number of table files written.
-//! - Refuses an unwritable directory or table file as `Err` with the table
-//!   name in the message (mechanism: `Result`).
+//! - Refuses an unwritable directory or table file as `Err` with the table name
+//!   in the message (mechanism: `Result`).
 //!
 //! ## Limits
 //!

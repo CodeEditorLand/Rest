@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&File, <Name>) -> Option<&ItemFn>`: the first top-level function
-//!   whose identifier is `<Name>`.
-//! - Refuses a file without such a function with `None` (mechanism:
-//!   loop fallthrough).
+//! - `Fn(&File, <Name>) -> Option<&ItemFn>`: the first top-level function whose
+//!   identifier is `<Name>`.
+//! - Refuses a file without such a function with `None` (mechanism: loop
+//!   fallthrough).
 //!
 //! ## Limits
 //!

@@ -11,10 +11,7 @@
 //!
 //! - Reads string literals only; a call, path or macro answers `None`.
 
-use syn::{
-	Expr,
-	Lit,
-};
+use syn::{Expr, Lit};
 
 /// The string literal an expression is, when it is one.
 pub fn Fn(Expression:&Expr) -> Option<String> {

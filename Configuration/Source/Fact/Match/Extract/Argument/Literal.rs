@@ -9,14 +9,11 @@
 //!
 //! ## Limits
 //!
-//! - Reads string literals only; a template literal, an identifier or a
-//!   member expression answers `None`.
+//! - Reads string literals only; a template literal, an identifier or a member
+//!   expression answers `None`.
 //! - Does not resolve constants or fold expressions.
 
-use oxc_ast::ast::{
-	Argument,
-	CallExpression,
-};
+use oxc_ast::ast::{Argument, CallExpression};
 
 /// The string literal at one argument index of a call.
 pub fn Fn(Call:&CallExpression<'_>, Index:usize) -> Option<String> {

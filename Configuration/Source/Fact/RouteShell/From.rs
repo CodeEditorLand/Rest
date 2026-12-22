@@ -5,8 +5,8 @@
 //! - `Fn(<Text>, &Program, <Relative>, &BTreeMap) -> Vec<Row>`: finds the
 //!   top-level `ShellTable` object literal and reflects its rows in source
 //!   order through `Rows::Fn`.
-//! - Refuses a program with no `ShellTable` with an empty list (mechanism:
-//!   loop fallthrough).
+//! - Refuses a program with no `ShellTable` with an empty list (mechanism: loop
+//!   fallthrough).
 //!
 //! ## Limits
 //!
@@ -16,11 +16,7 @@
 
 use std::collections::BTreeMap;
 
-use oxc_ast::ast::{
-	BindingPattern,
-	Expression,
-	Program,
-};
+use oxc_ast::ast::{BindingPattern, Expression, Program};
 
 /// Collect every `ShellTable` row from one parsed `RouteShell.ts` program.
 pub fn Fn<'a>(
@@ -33,7 +29,8 @@ pub fn Fn<'a>(
 	Catalog:&BTreeMap<String, String>,
 ) -> Vec<Common::RouteShell::Row::Row> {
 	for Each in &Program.body {
-		let Some(Decl) = crate::Fact::Match::Extract::Declaration::Fn(Each) else {
+		let Some(Decl) = crate::Fact::Match::Extract::Declaration::Fn(Each)
+		else {
 			continue;
 		};
 

@@ -82,7 +82,8 @@ pub fn Fn(
 
 	let Side = crate::Fact::Services::Side_Of(Relative);
 
-	let (Found, Names) = crate::Fact::Services::From_With(Text, &Parsed.program, Kinds);
+	let (Found, Names) =
+		crate::Fact::Services::From_With(Text, &Parsed.program, Kinds);
 
 	for mut One in Found {
 		One.Module = Relative.to_string();
@@ -122,7 +123,8 @@ pub fn Fn(
 		Out.Schemas.push(One);
 	}
 
-	for mut One in crate::Fact::Proxies::From_With(Text, &Parsed.program, Kinds) {
+	for mut One in crate::Fact::Proxies::From_With(Text, &Parsed.program, Kinds)
+	{
 		One.Module = Relative.to_string();
 
 		One.SourceSha256 = Some(SHA.clone());

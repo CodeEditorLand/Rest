@@ -330,8 +330,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// binary no longer embeds them, so `cargo build -p Rest` is independent of
 	// Wind's Target. The payload directory the transform reads is the tree's
 	// own `rewrite/` dir (the live watch overrides it with its dev dir).
-	let Polyfills = crate::Server::Polyfill::Fn(std::path::Path::new(Paths.Target))
-		.map_err(|Each| anyhow::anyhow!(Each))?;
+	let Polyfills =
+		crate::Server::Polyfill::Fn(std::path::Path::new(Paths.Target))
+			.map_err(|Each| anyhow::anyhow!(Each))?;
 
 	println!("polyfills	{Polyfills} bundle(s) written");
 
@@ -384,7 +385,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// In a built workbench `environmentService.isBuilt` yields no bundled
 	// extensions (the dev DOM path is empty); rewrite the scanner to read the
 	// shipped `extensions.manifest.json` instead, once, marker guarded.
-	let Builtins = crate::Rewrite::Builtin::Files(std::path::Path::new(&Out), Disable);
+	let Builtins =
+		crate::Rewrite::Builtin::Files(std::path::Path::new(&Out), Disable);
 
 	println!(
 		"builtin	{} scanner(s) rewritten \\ {} already present",
@@ -395,7 +397,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// This route has no extension host, so nothing registers a search
 	// provider; rewrite the desktop search service to register a
 	// Mountain-backed provider (search:findFiles / search:findInFiles).
-	let Searches = crate::Rewrite::Search::Files(std::path::Path::new(&Out), Disable);
+	let Searches =
+		crate::Rewrite::Search::Files(std::path::Path::new(&Out), Disable);
 
 	println!(
 		"search	{} provider module(s) rewritten \\ {} already present",

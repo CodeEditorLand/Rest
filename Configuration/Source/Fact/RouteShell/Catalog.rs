@@ -5,17 +5,15 @@
 //! - `Fn(<Sky>) -> Result<BTreeMap<String, String>, String>`: finds Wind's
 //!   route catalog above the Sky file, parses it with OXC and returns the
 //!   `RouteID -> Shape.Shell` map through `Shapes::Fn`.
-//! - Refuses a missing catalog, an unreadable file or a parse error with
-//!   `Err` (mechanism: `Result`).
+//! - Refuses a missing catalog, an unreadable file or a parse error with `Err`
+//!   (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - Searches the Sky file's ancestors only; a catalog elsewhere is not
-//!   found.
+//! - Searches the Sky file's ancestors only; a catalog elsewhere is not found.
 //! - Reads the first ancestor that holds the pointer path.
 
-use std::collections::BTreeMap;
-use std::path::Path;
+use std::{collections::BTreeMap, path::Path};
 
 /// Find and parse Wind's route catalog above the Sky file.
 pub fn Fn(Sky:&Path) -> Result<BTreeMap<String, String>, String> {

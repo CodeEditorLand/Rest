@@ -8,8 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - Compares the last path segment only; a fully qualified path matches by
-//!   its tail.
+//! - Compares the last path segment only; a fully qualified path matches by its
+//!   tail.
 //! - Case-sensitive.
 
 use syn::Expr;

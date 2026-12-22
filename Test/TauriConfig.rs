@@ -157,7 +157,8 @@ fn TauriConfigTableIsWritten() {
 	let Dir = tempfile::tempdir().expect("a temporary output directory");
 
 	assert_eq!(
-		TauriConfig::Write::Fn(Dir.path(), &Rows).expect("the table is written"),
+		TauriConfig::Write::Fn(Dir.path(), &Rows)
+			.expect("the table is written"),
 		Rows.len()
 	);
 

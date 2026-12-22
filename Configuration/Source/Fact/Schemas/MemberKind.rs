@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Text>) -> &'static str`: `method` when the signature has a `(`
-//!   before any `:` (or has `(` and no `:`), `property` otherwise.
+//! - `Fn(<Text>) -> &'static str`: `method` when the signature has a `(` before
+//!   any `:` (or has `(` and no `:`), `property` otherwise.
 //! - `MUST` treat a `:` before the first `(` as a property (mechanism: the
 //!   position comparison).
 //!

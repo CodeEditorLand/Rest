@@ -59,9 +59,10 @@ pub fn Fn(Config:&Path) -> Result<Vec<Common::TauriConfig::Row::Row>, String> {
 		format!("tauri config {}: {Cause}", Config.display())
 	})?;
 
-	let Root:serde_json::Value = serde_json::from_str(&Text).map_err(|Cause| {
-		format!("tauri config {}: {Cause}", Config.display())
-	})?;
+	let Root:serde_json::Value =
+		serde_json::from_str(&Text).map_err(|Cause| {
+			format!("tauri config {}: {Cause}", Config.display())
+		})?;
 
 	Ok(From::Fn(&Text, &Root))
 }

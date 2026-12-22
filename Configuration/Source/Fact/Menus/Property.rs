@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(&ObjectExpression, <Wanted>) -> Option<&Expression>`: the value
-//!   expression of the first static identifier property named `<Wanted>` on
-//!   the object.
+//!   expression of the first static identifier property named `<Wanted>` on the
+//!   object.
 //! - Refuses a missing property and a non-static key with `None` (mechanism:
 //!   `match`/`continue`).
 //!

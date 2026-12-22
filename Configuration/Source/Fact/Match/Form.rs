@@ -9,8 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - Compares the form spelling literally; an unknown form matches every
-//!   callee rather than refusing.
+//! - Compares the form spelling literally; an unknown form matches every callee
+//!   rather than refusing.
 
 use oxc_ast::ast::Expression;
 

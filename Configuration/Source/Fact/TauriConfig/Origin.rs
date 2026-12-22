@@ -11,20 +11,14 @@
 //! ## Limits
 //!
 //! - Locates origins by text search, not a span-tracking parser: a duplicated
-//!   key name resolves to its first occurrence, and an array element shares
-//!   the enclosing key's line.
+//!   key name resolves to its first occurrence, and an array element shares the
+//!   enclosing key's line.
 //! - The cache is per text; a caller must not reuse one across texts.
 
 use bbtree::unsync::BBTreeMap;
 
 /// The `<file>:<line>` origin of the first line containing the quoted key.
-pub fn Fn(
-	Cache:&mut BBTreeMap<String, u32>,
-
-	Text:&str,
-
-	Key:&str,
-) -> String {
+pub fn Fn(Cache:&mut BBTreeMap<String, u32>, Text:&str, Key:&str) -> String {
 	let Line = match Cache.get(Key) {
 		Some(Line) => *Line,
 

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: `{ Rev, Date, Blob, Digest, Scanned, Skipped, Services,
-//!   Channels, Commands, Schemas, Ids }`; `Digest` is the SHA-256 of the
-//!   sorted `kind|id` list.
+//!   Channels, Commands, Schemas, Ids }`; `Digest` is the SHA-256 of the sorted
+//!   `kind|id` list.
 //! - `MUST` carry the blob digest and the id digest so two replays can be
 //!   compared (mechanism: `ReplayText::Fn`).
 //!

@@ -2,14 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Expression) -> Option<String>`: the string literal an expression
-//!   is, when it is one.
+//! - `Fn(&Expression) -> Option<String>`: the string literal an expression is,
+//!   when it is one.
 //! - Refuses any other expression with `None` (mechanism: `match`).
 //!
 //! ## Limits
 //!
-//! - Reads string literals only; a template, identifier or call answers
-//!   `None`.
+//! - Reads string literals only; a template, identifier or call answers `None`.
 
 use oxc_ast::ast::Expression;
 

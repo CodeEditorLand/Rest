@@ -9,8 +9,8 @@
 //! - `Fn(<Text>, &Program, <Relative>) -> Vec<Row::Struct>`: resolves every
 //!   requested symbol of the matching pointer entry through a top-level
 //!   constant table; a value resolves through a string literal, a template
-//!   (substitution-free or with identifier expressions), a constant
-//!   identifier, `a + b` or parentheses around one of those.
+//!   (substitution-free or with identifier expressions), a constant identifier,
+//!   `a + b` or parentheses around one of those.
 //! - `MUST` carry the origin of every row so a consumer can point back to the
 //!   upstream declaration (mechanism: `Origin`).
 //! - Refuses a symbol that is absent or cannot be resolved by skipping it
@@ -39,17 +39,13 @@ pub mod Template;
 
 use std::collections::BTreeMap;
 
-use oxc_ast::ast::{
-	BindingPattern,
-	Program,
-};
+use oxc_ast::ast::{BindingPattern, Program};
 use oxc_span::GetSpan;
 
 /// Collect the requested constants of the pointer entry matching `Relative`.
 pub fn Fn(Text:&str, Program:&Program<'_>, Relative:&str) -> Vec<Row::Struct> {
-	let Some((Suffix, Symbols)) = Pointers::Const
-		.iter()
-		.find(|(Suffix, _)| Relative.ends_with(Suffix))
+	let Some((Suffix, Symbols)) =
+		Pointers::Const.iter().find(|(Suffix, _)| Relative.ends_with(Suffix))
 	else {
 		return Vec::new();
 	};
@@ -65,7 +61,8 @@ pub fn Fn(Text:&str, Program:&Program<'_>, Relative:&str) -> Vec<Row::Struct> {
 	// folder names). `Table` carries the resolved values incrementally, so the
 	// loop stays linear in the declaration count.
 	for Each in &Program.body {
-		let Some(Decl) = crate::Fact::Match::Extract::Declaration::Fn(Each) else {
+		let Some(Decl) = crate::Fact::Match::Extract::Declaration::Fn(Each)
+		else {
 			continue;
 		};
 
@@ -107,9 +104,7 @@ pub fn Fn(Text:&str, Program:&Program<'_>, Relative:&str) -> Vec<Row::Struct> {
 			Family:(*Suffix).to_string(),
 
 			Origin:crate::Fact::Match::Extract::Origin::Fn(
-				&Lines,
-				Relative,
-				*Offset,
+				&Lines, Relative, *Offset,
 			),
 		});
 	}

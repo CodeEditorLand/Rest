@@ -160,10 +160,8 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 
 	let Mountain = Land.join("Element/Mountain");
 
-	for Dir in [
-		Mountain.join("Configuration/Source"),
-		Mountain.join("Source"),
-	] {
+	for Dir in [Mountain.join("Configuration/Source"), Mountain.join("Source")]
+	{
 		if Dir.is_dir() {
 			let _ = Watcher.watch(&Dir, notify::RecursiveMode::Recursive);
 		}
@@ -172,7 +170,8 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 	let Mountain_Build = Mountain.join("Configuration/Build.rs");
 
 	if Mountain_Build.is_file() {
-		let _ = Watcher.watch(&Mountain_Build, notify::RecursiveMode::NonRecursive);
+		let _ =
+			Watcher.watch(&Mountain_Build, notify::RecursiveMode::NonRecursive);
 	}
 
 	if Mountain.is_dir() {

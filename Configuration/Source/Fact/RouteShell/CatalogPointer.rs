@@ -14,5 +14,4 @@
 //!   refuses when none has it.
 
 /// The Land-relative path of Wind's route catalog used for `Desktop`.
-pub const Const:&str =
-	"Element/Wind/Source/Configuration/RouteCatalog.ts";
+pub const Const:&str = "Element/Wind/Source/Configuration/RouteCatalog.ts";

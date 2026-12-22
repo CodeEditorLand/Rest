@@ -6,8 +6,8 @@
 //!   `createProxyIdentifier<Shape>('Name')` hit from `Fact::Match` with the
 //!   `Proxies` row, with `ID`, `Interface` (type arguments), `Line` and
 //!   derivation `oxc:createProxyIdentifier`.
-//! - `From_With(<Text>, &Program, &[Store::FactKind::Type])`: the same with
-//!   the caller's declared fact kinds, so a per-file scan does not rebuild the
+//! - `From_With(<Text>, &Program, &[Store::FactKind::Type])`: the same with the
+//!   caller's declared fact kinds, so a per-file scan does not rebuild the
 //!   table.
 //! - `MUST` keep the `Proxies` pattern in `Fact::Kinds::Defaults()` as the
 //!   source of the match; this module only maps its hits (mechanism:

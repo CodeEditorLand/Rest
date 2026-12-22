@@ -12,8 +12,8 @@
 //! ## Limits
 //!
 //! - Records counts and the id list only; the collected rows are dropped.
-//! - The enum table is empty, so a cross-file enum channel id does not
-//!   resolve in a replay.
+//! - The enum table is empty, so a cross-file enum channel id does not resolve
+//!   in a replay.
 
 use std::path::Path;
 

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Argument) -> Option<String>`: the string literal an argument is,
-//!   when it is one.
+//! - `Fn(&Argument) -> Option<String>`: the string literal an argument is, when
+//!   it is one.
 //! - Refuses any other argument kind with `None` (mechanism: `match`).
 //!
 //! ## Limits

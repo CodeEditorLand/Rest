@@ -13,10 +13,9 @@
 //!   fragment, rejects `..` segments, normalizes the workbench spellings
 //!   (`Static/Application/out/`, `Static/node_modules/`,
 //!   `Static/node_modules.asar/`, `Static/extensions.manifest.json`), maps `/`
-//!   and `/index.html` to the `index.html` row, and matches the longest
-//!   mounted `Url` prefix (`/<Url>` exact, or `/<Url>/<rest>` under a
-//!   directory); `None` when nothing owns the path or the request names a
-//!   directory.
+//!   and `/index.html` to the `index.html` row, and matches the longest mounted
+//!   `Url` prefix (`/<Url>` exact, or `/<Url>/<rest>` under a directory);
+//!   `None` when nothing owns the path or the request names a directory.
 //! - Refuses a traversal path and an empty path as `None`.
 //!
 //! ## Limits
@@ -45,11 +44,7 @@ pub fn Table(Land:&Path) -> Vec<Entry> {
 			continue;
 		}
 
-		Out.push(Entry {
-			Url:Row.To.clone(),
-
-			Path:Land.join(&Row.From),
-		});
+		Out.push(Entry { Url:Row.To.clone(), Path:Land.join(&Row.From) });
 	}
 
 	Out
@@ -78,7 +73,9 @@ fn Normalize(Relative:&str) -> String {
 	}
 
 	match Text.as_str() {
-		"Static/extensions.manifest.json" => String::from("extensions.manifest.json"),
+		"Static/extensions.manifest.json" => {
+			String::from("extensions.manifest.json")
+		},
 
 		_ => Text,
 	}
@@ -119,7 +116,9 @@ pub fn Resolve(Mounts:&[Entry], Request_Path:&str) -> Option<PathBuf> {
 
 		if Relative == Url {
 			Best = match Best {
-				Some((Current, _)) if Current.Url.len() >= Entry.Url.len() => Best,
+				Some((Current, _)) if Current.Url.len() >= Entry.Url.len() => {
+					Best
+				},
 
 				_ => Some((Entry, "")),
 			};
@@ -129,7 +128,9 @@ pub fn Resolve(Mounts:&[Entry], Request_Path:&str) -> Option<PathBuf> {
 
 		if let Some(Rest) = Relative.strip_prefix(&format!("{Url}/")) {
 			Best = match Best {
-				Some((Current, _)) if Current.Url.len() >= Entry.Url.len() => Best,
+				Some((Current, _)) if Current.Url.len() >= Entry.Url.len() => {
+					Best
+				},
 
 				_ => Some((Entry, Rest)),
 			};

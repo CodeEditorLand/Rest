@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fact::PromptLocations::Fn(<Text>, <Program>, <Relative>)` over the
-//!   pinned `promptFileLocations.ts` returns the folder constants and the
-//!   `DEFAULT_*` array rows, each with its `Origin` (`<file>:<line>`).
+//! - `Fact::PromptLocations::Fn(<Text>, <Program>, <Relative>)` over the pinned
+//!   `promptFileLocations.ts` returns the folder constants and the `DEFAULT_*`
+//!   array rows, each with its `Origin` (`<file>:<line>`).
 //! - `MUST` resolve `export const` declarations (not only bare `const`),
 //!   constant identifiers and `'~/' + CONST` concatenation.
 //!

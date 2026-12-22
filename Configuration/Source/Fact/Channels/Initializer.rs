@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Text>, <Name>) -> Option<String>`: resolves a bare identifier
-//!   handler (`encryptionChannel`) to its `const` or `let` initializer in the
-//!   same file, whitespace-normalised and capped at 160 chars.
+//! - `Fn(<Text>, <Name>) -> Option<String>`: resolves a bare identifier handler
+//!   (`encryptionChannel`) to its `const` or `let` initializer in the same
+//!   file, whitespace-normalised and capped at 160 chars.
 //! - Refuses an empty or non-identifier name, and an identifier with no
 //!   `const`/`let` initializer, with `None` (mechanism: `match`/loop
 //!   fallthrough).

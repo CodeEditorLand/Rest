@@ -125,13 +125,6 @@ pub async fn Fn(Watch:&Struct) -> anyhow::Result<()> {
 			Err(anyhow::anyhow!("Watch: --Input is required with --Output"))
 		},
 
-		_ => {
-			Live::Fn(&Live::Struct {
-				Port,
-
-				Variant,
-			})
-			.await
-		},
+		_ => Live::Fn(&Live::Struct { Port, Variant }).await,
 	}
 }

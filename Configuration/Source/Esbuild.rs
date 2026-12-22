@@ -5,19 +5,22 @@
 //! - `Path(Land:&Path) -> PathBuf`: `<Land>/node_modules/esbuild/bin/esbuild`
 //!   when that file exists, else `esbuild` from `PATH` - the workspace binary
 //!   is preferred because the pnpm global shim can be a dangling link.
-//! - `Build(Land:&Path, Entry:&Path, Out:&Path, Bundle:bool, Wind:Option<&Path>)
-//!   -> Result<(), String>`: creates `Out`'s parent, runs esbuild on `Entry`
-//!   with `--target=esnext --outfile=<Out>`; with `Bundle` adds `--bundle` and
-//!   `--alias:@codeeditorland/wind=<Wind>` (refused when `Wind` is `None`);
-//!   refuses a spawn failure or a non-zero exit naming the entry.
+//! - `Build(Land:&Path, Entry:&Path, Out:&Path, Bundle:bool,
+//!   Wind:Option<&Path>) -> Result<(), String>`: creates `Out`'s parent, runs
+//!   esbuild on `Entry` with `--target=esnext --outfile=<Out>`; with `Bundle`
+//!   adds `--bundle` and `--alias:@codeeditorland/wind=<Wind>` (refused when
+//!   `Wind` is `None`); refuses a spawn failure or a non-zero exit naming the
+//!   entry.
 //!
 //! ## Limits
 //!
 //! - Does not watch inputs; the caller decides when to run it.
 //! - Does not parse esbuild output; the exit status is the verdict.
 
-use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::{
+	path::{Path, PathBuf},
+	process::Command,
+};
 
 /// The esbuild binary to run for a workspace rooted at `Land`.
 pub fn Path(Land:&Path) -> PathBuf {
@@ -77,9 +80,8 @@ pub fn Build(
 	match Status.success() {
 		true => Ok(()),
 
-		false => Err(format!(
-			"esbuild failed for {} ({Status})",
-			Entry.display()
-		)),
+		false => {
+			Err(format!("esbuild failed for {} ({Status})", Entry.display()))
+		},
 	}
 }

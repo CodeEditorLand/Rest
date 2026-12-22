@@ -5,8 +5,8 @@
 //! - `Fn(&ObjectExpression, <Text>, <Relative>, &BTreeMap) -> Vec<Row>`: one
 //!   row per property whose value is a `Row(...)` call, in source order, with
 //!   its origin at the call's start offset.
-//! - `MUST` keep declaration order (mechanism: iterate the object properties
-//!   in source order).
+//! - `MUST` keep declaration order (mechanism: iterate the object properties in
+//!   source order).
 //! - Refuses a malformed row by skipping it (mechanism: `Option`/`continue`).
 //!
 //! ## Limits
@@ -17,11 +17,7 @@
 
 use std::collections::BTreeMap;
 
-use oxc_ast::ast::{
-	Expression,
-	ObjectExpression,
-	ObjectPropertyKind,
-};
+use oxc_ast::ast::{Expression, ObjectExpression, ObjectPropertyKind};
 use oxc_span::GetSpan;
 
 /// Build the rows of a `ShellTable` object expression in source order.
