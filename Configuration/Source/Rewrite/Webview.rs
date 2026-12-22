@@ -363,10 +363,9 @@ fn Patch_Sandbox(Text:&str, Pattern:&str, Label:&str) -> Step {
 		false => {},
 	}
 
-	let Sandbox_Replacement =
-		Hosted::Markdown::FenceBody::Fn(Sandbox_Replacement);
+	let Replacement = Hosted::Markdown::FenceBody::Fn(Sandbox_Replacement);
 
-	let Comment = Sandbox_Replacement.trim_end();
+	let Comment = Replacement.trim_end();
 
 	let Compiled = match Regex::new(Pattern) {
 		Ok(Each) => Each,
