@@ -75,21 +75,21 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 	}
 
 	let Replacement = format!(
-		"		{Marker}\n\
-		// On an https page WebKit blocks `vscode-file://` subresources as\n\
-		// mixed content (the Seti icon font, extension icons and styles);\n\
-		// serve the extension roots from the page origin.\n\
-		if (uri.scheme === Schemas.file && typeof globalThis.location === \"object\" && globalThis.location && globalThis.location.protocol === \"https:\") {{\n\
-			const __LandExtensionAt = uri.path.indexOf(\"{Tree}\");\n\
-			if (__LandExtensionAt >= 0) {{\n\
-				return URI.parse(globalThis.location.origin + \"{Mount}\" + uri.path.slice(__LandExtensionAt + \"{Tree}\".length));\n\
-			}}\n\
-			const __LandUserAt = uri.path.indexOf(\"{User}\");\n\
-			if (__LandUserAt >= 0) {{\n\
-				return URI.parse(globalThis.location.origin + \"{UserMount}\" + uri.path.slice(__LandUserAt + \"{User}\".length));\n\
-			}}\n\
-		}}\n\
-{Original}",
+		r#"		{Marker}
+		// On an https page WebKit blocks `vscode-file://` subresources as
+		// mixed content (the Seti icon font, extension icons and styles);
+		// serve the extension roots from the page origin.
+		if (uri.scheme === Schemas.file && typeof globalThis.location === "object" && globalThis.location && globalThis.location.protocol === "https:") {{
+			const __LandExtensionAt = uri.path.indexOf("{Tree}");
+			if (__LandExtensionAt >= 0) {{
+				return URI.parse(globalThis.location.origin + "{Mount}" + uri.path.slice(__LandExtensionAt + "{Tree}".length));
+			}}
+			const __LandUserAt = uri.path.indexOf("{User}");
+			if (__LandUserAt >= 0) {{
+				return URI.parse(globalThis.location.origin + "{UserMount}" + uri.path.slice(__LandUserAt + "{User}".length));
+			}}
+		}}
+{Original}"#,
 		Marker = Marker,
 
 		Tree = Tree,
@@ -132,7 +132,7 @@ mod tests {
 			&Path,
 
 			format!(
-				"{Original}platform.isNative) {{\n			return uri;\n		}}\n",
+				"{Original}platform.isNative) {{\n\t\t\treturn uri;\n\t\t}}\n",
 				Original = Original,
 			),
 		)

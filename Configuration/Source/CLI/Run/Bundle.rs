@@ -47,6 +47,9 @@ pub struct Struct {
 	/// File of `KEY=VALUE` defines, one per line.
 	pub DefineFile:Option<String>,
 
+	/// `specifier=replacement` aliases.
+	pub Alias:Vec<String>,
+
 	/// Banner text prepended to the bundle.
 	pub Banner:Option<String>,
 
@@ -113,6 +116,18 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 		Define.push((Key.to_string(), Value.to_string()));
 	}
 
+	let mut Alias = Vec::new();
+
+	for Each in &Options.Alias {
+		let Some((Key, Value)) = Each.split_once('=') else {
+			return Err(anyhow::anyhow!(
+				"alias `{Each}` is not specifier=replacement"
+			));
+		};
+
+		Alias.push((Key.to_string(), Value.to_string()));
+	}
+
 	let Request = Bundler::Options {
 		Cwd:std::env::current_dir().ok(),
 
@@ -138,7 +153,7 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 			false => None,
 		},
 
-		Alias:Vec::new(),
+		Alias,
 
 		EntryFileNames:None,
 

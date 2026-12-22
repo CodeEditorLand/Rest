@@ -129,6 +129,7 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			External,
 			Define,
 			DefineFile,
+			Alias,
 			Banner,
 			KeepNames,
 		}) => {
@@ -142,6 +143,7 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 				External,
 				Define,
 				DefineFile,
+				Alias,
 				Banner,
 				KeepNames,
 			})

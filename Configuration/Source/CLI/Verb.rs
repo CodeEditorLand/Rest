@@ -149,6 +149,10 @@ pub enum Enum {
 		#[arg(long = "DefineFile")]
 		DefineFile:Option<String>,
 
+		/// Alias `specifier=replacement` (repeatable)
+		#[arg(long = "Alias")]
+		Alias:Vec<String>,
+
 		/// Banner text prepended to the bundle
 		#[arg(long = "Banner")]
 		Banner:Option<String>,
