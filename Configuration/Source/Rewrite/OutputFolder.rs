@@ -21,6 +21,11 @@
 
 use super::Outcome;
 
+/// The tree-relative module this rewrite owns, for a live watch to recompile
+/// from source before realising.
+pub const Owned:&str =
+	"vs/workbench/contrib/output/browser/outputServices.js";
+
 /// The marker the output-services module carries.
 pub const Marker:&str = Store::Vocabulary::Marker::Output_Folder_Catch;
 

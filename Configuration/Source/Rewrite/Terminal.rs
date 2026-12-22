@@ -36,6 +36,11 @@ const Signature:&str = "async _connectToDirectProxy()";
 const Module_Suffix:&str =
 	"workbench/contrib/terminal/electron-browser/localTerminalBackend.js";
 
+/// The tree-relative module this rewrite owns, for a live watch to recompile
+/// from source before realising.
+pub const Owned:&str =
+	"vs/workbench/contrib/terminal/electron-browser/localTerminalBackend.js";
+
 /// The compiled `Program/Terminal/Body.ts` program: a class wrapper around
 /// the method so esbuild parses it; only the method text is spliced.
 const Land_Program:&str = crate::Rewrite::Program::Program!("Terminal/Body");

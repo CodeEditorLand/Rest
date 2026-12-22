@@ -7,14 +7,14 @@
 //!   UI/rendering payload (`UI`, skipped under `DisableUIFixes`).
 //! - `Entries() -> Vec<Entry>`: the declared order the payloads prepend in,
 //!   with each program read from the live payload directory (`RestPayloadDir`,
-//!   set by `Rest Watch`) when that file exists, else the embedded string.
-//!   Entry payloads target both workbench entries
-//!   (`vs/code/browser/workbench/workbench.js` and
+//!   set by `Rest Watch` and by `Server::Polyfill` for the tree build) when
+//!   that file exists, else the embedded string. Entry payloads target both
+//!   workbench entries (`vs/code/browser/workbench/workbench.js` and
 //!   `vs/code/electron-browser/workbench/workbench.js`). The last four are the
 //!   shell polyfill bundles (`Polyfill/Telemetry`, `Process`, `FileProtocol`,
-//!   `IPCRenderer`) compiled by `Build.rs` `Polyfill()` from
-//!   `Rewrite/Polyfill/*.ts`; they are wire-level (`UI` false) and skipped only
-//!   by `Disable`.
+//!   `IPCRenderer`) bundled by `Server::Polyfill` from `Rewrite/Polyfill/*.ts`
+//!   at tree-build time (not embedded; a missing payload dir leaves them
+//!   empty); they are wire-level (`UI` false) and skipped only by `Disable`.
 //! - `Apply(Module, Text, Skip, SkipUI) -> Option<Effect>`:
 //!   - `None` when `Skip` is set (the master `Disable` gate: vanilla tree) or
 //!     no entry names `<Module>`;
@@ -93,25 +93,11 @@ macro_rules! Payload {
 	};
 }
 
-/// Include one bundled shell polyfill from `OUT_DIR/Rewrite/Polyfill`.
-macro_rules! Polyfill {
-	($Path:literal) => {
-		include_str!(concat!(
-			env!("OUT_DIR"),
-			"/Rewrite/Polyfill/",
-			$Path,
-			".js"
-		))
-	};
-}
-
-const Polyfill_Telemetry:&str = Polyfill!("Telemetry");
-
-const Polyfill_File_Protocol:&str = Polyfill!("FileProtocol");
-
-const Polyfill_IPC:&str = Polyfill!("IPCRenderer");
-
-const Polyfill_Process:&str = Polyfill!("Process");
+// The shell polyfill bundles are not embedded here: `Server::Polyfill`
+// bundles `Rewrite/Polyfill/*.ts` into the tree's `rewrite/Polyfill/` at
+// tree-build time (and `Rest Watch` into its dev payload dir), read through
+// `RestPayloadDir` by `Entries()`. Keeping them out of the binary is what
+// makes `cargo build -p Rest` independent of `Wind/Target`.
 
 const WebView:&str = Payload!("WebViewPolyfills");
 
@@ -269,7 +255,7 @@ const Payload_Table:[Entry; 15] = [
 
 		Marker:Store::Vocabulary::Marker::Payload_Polyfill_Telemetry,
 
-		Program:Cow::Borrowed(Polyfill_Telemetry),
+		Program:Cow::Borrowed(""),
 
 		UI:false,
 	},
@@ -280,7 +266,7 @@ const Payload_Table:[Entry; 15] = [
 
 		Marker:Store::Vocabulary::Marker::Payload_Polyfill_Process,
 
-		Program:Cow::Borrowed(Polyfill_Process),
+		Program:Cow::Borrowed(""),
 
 		UI:false,
 	},
@@ -291,7 +277,7 @@ const Payload_Table:[Entry; 15] = [
 
 		Marker:Store::Vocabulary::Marker::Payload_Polyfill_File_Protocol,
 
-		Program:Cow::Borrowed(Polyfill_File_Protocol),
+		Program:Cow::Borrowed(""),
 
 		UI:false,
 	},
@@ -302,7 +288,7 @@ const Payload_Table:[Entry; 15] = [
 
 		Marker:Store::Vocabulary::Marker::Payload_Polyfill_IPC,
 
-		Program:Cow::Borrowed(Polyfill_IPC),
+		Program:Cow::Borrowed(""),
 
 		UI:false,
 	},
@@ -554,22 +540,35 @@ pub fn Files(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 			continue;
 		};
 
-		if Text.contains(Sheet.Marker) {
+		let Live = Live_Dir();
+
+		let Sheet_Content = Sheet_Text(Sheet, Live.as_deref());
+
+		// The sheet carries its marker at its head inside a `/* ... */`
+		// comment: a present marker means the previous sheet starts at that
+		// comment and runs to the end of the file, so a changed live sheet
+		// replaces that tail instead of being skipped.
+		let Next = match Text.find(Sheet.Marker) {
+			Some(At) => {
+				let Start = match Text[..At].rfind("/*") {
+					Some(Index) => Index,
+
+					None => At,
+				};
+
+				format!("{}\n{}", Text[..Start].trim_end(), Sheet_Content)
+			},
+
+			None => format!("{}\n{}", Text.trim_end(), Sheet_Content),
+		};
+
+		if Next == Text {
 			Report.Unchanged += 1;
 
 			continue;
 		}
 
-		let Live = Live_Dir();
-
-		let Sheet_Content = Sheet_Text(Sheet, Live.as_deref());
-
-		if std::fs::write(
-			&Path,
-			format!("{}\n{}", Text.trim_end(), Sheet_Content),
-		)
-		.is_ok()
-		{
+		if std::fs::write(&Path, Next).is_ok() {
 			Report.Written.push(Path);
 		}
 	}

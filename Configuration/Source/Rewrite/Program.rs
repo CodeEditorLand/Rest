@@ -508,6 +508,12 @@ pub fn Apply_Boot(Text:&str) -> Effect {
 	Effect::Of("boot", Fn(Text, Boot_Marker, Boot()))
 }
 
+/// The tree-relative modules the program sets own (the one table `Apply`
+/// reads), for a live watch to recompile from source before realising.
+pub fn Owned_Modules() -> Vec<String> {
+	Sets.iter().map(|(Suffix, ..)| format!("vs/{Suffix}")).collect()
+}
+
 /// Apply one program set to a module.
 pub fn Fn(Text:&str, Marker:&str, Steps:&[Step]) -> Outcome {
 	Fn_Values(Text, Marker, Steps, &[])

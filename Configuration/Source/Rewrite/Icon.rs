@@ -40,6 +40,14 @@ pub fn ChainFor(Placement:&Placement) -> String {
 /// The chain the current placement produces.
 pub fn Chain() -> String { ChainFor(&Witness()) }
 
+/// The tree-relative modules this rewrite owns, for a live watch to recompile
+/// from source before realising.
+pub const Modules:&[&str] = &[
+	"vs/platform/theme/browser/iconsStyleSheet.js",
+
+	"vs/workbench/services/themes/browser/fileIconThemeData.js",
+];
+
 /// The marker the stylesheet module carries.
 pub const SheetMarker:&str = Store::Vocabulary::Marker::Icon_Stylesheet;
 
