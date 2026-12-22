@@ -21,7 +21,7 @@
 //! - Keybindings, ExtensionPoints, Menus, StateFamilies and Events carry
 //!   `Module` (and a line) only; their row shapes have no digest or side.
 //! - Keybindings and extension points are interpreted from generic matcher
-//!   hits; menus are read by `Fact::Menus::From` because the `appendMenuItems`
+//!   hits; menus are read by `Fact::Menus::Fn` because the `appendMenuItems`
 //!   array form carries no `1.command` (the `Menus` `FactKind` row still counts
 //!   in `Matched`); a `FactKind` row other than `Keybindings`,
 //!   `ExtensionPoints`, `Menus`, `ChannelUse`, `RemoteServiceMain` or
@@ -82,7 +82,7 @@ pub fn Fn(
 
 	let Side = crate::Fact::Services::Side_Of(Relative);
 
-	let (Found, Names) = crate::Fact::Services::From(Text, &Parsed.program);
+	let (Found, Names) = crate::Fact::Services::From_With(Text, &Parsed.program, Kinds);
 
 	for mut One in Found {
 		One.Module = Relative.to_string();
@@ -99,7 +99,7 @@ pub fn Fn(
 	}
 
 	for mut One in
-		crate::Fact::Channels::From_With(Text, &Parsed.program, Enums)
+		crate::Fact::Channels::From_With(Text, &Parsed.program, Kinds, Enums)
 	{
 		One.Module = Relative.to_string();
 
@@ -122,7 +122,7 @@ pub fn Fn(
 		Out.Schemas.push(One);
 	}
 
-	for mut One in crate::Fact::Proxies::From(Text, &Parsed.program) {
+	for mut One in crate::Fact::Proxies::From_With(Text, &Parsed.program, Kinds) {
 		One.Module = Relative.to_string();
 
 		One.SourceSha256 = Some(SHA.clone());
@@ -154,8 +154,8 @@ pub fn Fn(
 
 	// The prompt and agent folders are upstream knowledge: the collector runs
 	// only on the one pointer file and resolves its own constants and arrays.
-	if Relative.ends_with(crate::Fact::PromptLocations::Pointer) {
-		Out.PromptLocations.extend(crate::Fact::PromptLocations::From(
+	if Relative.ends_with(crate::Fact::PromptLocations::Pointer::Const) {
+		Out.PromptLocations.extend(crate::Fact::PromptLocations::Fn(
 			Text,
 			&Parsed.program,
 			Relative,
@@ -165,8 +165,8 @@ pub fn Fn(
 	// The managed-settings and workspace paths are upstream constants: the
 	// collector runs only on the pointer files and resolves each requested
 	// symbol through the file's own constant table.
-	if crate::Fact::Constants::Matches(Relative) {
-		Out.Constants.extend(crate::Fact::Constants::From(
+	if crate::Fact::Constants::Matches::Fn(Relative) {
+		Out.Constants.extend(crate::Fact::Constants::Fn(
 			Text,
 			&Parsed.program,
 			Relative,
@@ -310,7 +310,7 @@ pub fn Fn(
 		}
 	}
 
-	for mut One in crate::Fact::Menus::From(Text, &Parsed.program, Enums) {
+	for mut One in crate::Fact::Menus::Fn(Text, &Parsed.program, Enums) {
 		One.Module = Relative.to_string();
 
 		Out.Menus.push(One);

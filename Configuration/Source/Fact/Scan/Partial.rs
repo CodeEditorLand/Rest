@@ -63,10 +63,10 @@ pub struct Struct {
 	pub PromptLocations:Vec<Common::Agent::Directory::Row>,
 
 	/// Upstream exported constants reflected from the pointer files.
-	pub Constants:Vec<crate::Fact::Constants::Row>,
+	pub Constants:Vec<crate::Fact::Constants::Row::Struct>,
 
 	/// Mined call motif hits from the file.
-	pub Mined:Vec<crate::Fact::Mine::Hit>,
+	pub Mined:Vec<crate::Fact::Mine::Hit::Struct>,
 
 	/// Hit counts per `FactKind` id.
 	pub Matched:bbtree::unsync::BBTreeMap<String, usize>,

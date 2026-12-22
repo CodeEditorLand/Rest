@@ -1,0 +1,75 @@
+//! # Fact::Scan::Outcome: every derived record and the pass coverage
+//!
+//! ## Contract
+//!
+//! - `Struct`: every derived record family plus `Matched`, `Scanned` and
+//!   `Skipped` coverage counts.
+//! - `MUST` keep each family's rows in the order the per-file collectors
+//!   produced them (mechanism: ordered `Vec` fold in `Merge::Fn`).
+//!
+//! ## Limits
+//!
+//! - A coverage count, not a verdict: `Skipped > 0` names no cause.
+//! - `Module`, `Side` and `SourceSha256` on the rows are filled by the caller,
+//!   not here.
+
+/// Every derived record and the coverage of the pass.
+pub struct Struct {
+	/// Declared service ids with side and dependents.
+	pub Services:Vec<Store::Service::Type>,
+
+	/// Consumers derived from the service and reference maps.
+	pub Consumers:Vec<Store::Consumer::Type>,
+
+	/// Channel ids declared by services.
+	pub Channels:Vec<Store::Channel::Type>,
+
+	/// Top-level TypeScript declaration schemas.
+	pub Schemas:Vec<Store::Schema::Type>,
+
+	/// Proxy interfaces.
+	pub Proxies:Vec<Store::Proxy::Type>,
+
+	/// Condition expressions (`when` clauses).
+	pub Conditions:Vec<Store::Condition::Type>,
+
+	/// Command ids.
+	pub Commands:Vec<Store::Command::Type>,
+
+	/// Keybinding rows matched by the generic matcher.
+	pub Keybindings:Vec<Store::Keybinding::Type>,
+
+	/// Extension point ids.
+	pub ExtensionPoints:Vec<Store::ExtensionPoint::Type>,
+
+	/// Menu command rows.
+	pub Menus:Vec<Store::Menu::Type>,
+
+	/// Const state enums as families.
+	pub StateFamilies:Vec<Store::StateFamily::Type>,
+
+	/// `onDid*` and `onWill*` event members.
+	pub Events:Vec<Store::Event::Type>,
+
+	/// IPC, extension-API, Tauri and channel surface rows.
+	pub Surfaces:Vec<Store::Surface::Type>,
+
+	/// Mined call motifs with counts and samples.
+	pub Mined:Vec<Store::Mined::Type>,
+
+	/// Prompt and agent source folders the pointer file declares.
+	pub PromptLocations:Vec<Common::Agent::Directory::Row>,
+
+	/// Upstream exported constants reflected from the pointer files.
+	pub Constants:Vec<crate::Fact::Constants::Row::Struct>,
+
+	/// Hits per `FactKind` id (including promoted kinds): the matcher's
+	/// coverage of the declared patterns.
+	pub Matched:Vec<(String, usize)>,
+
+	/// Files read, parsed and collected.
+	pub Scanned:usize,
+
+	/// Files skipped because the read or parse failed.
+	pub Skipped:usize,
+}

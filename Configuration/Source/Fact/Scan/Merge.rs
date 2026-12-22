@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Parts>, <Kinds>) -> Outcome`: folds per-file results into the pass
+//! - `Fn(<Parts>, <Kinds>) -> Outcome::Struct`: folds per-file results into the pass
 //!   outcome in walk order, concatenates each family, sums coverage, keys each
 //!   family (`Operational::Reduce::By_Key`) and aggregates mined motifs.
 //! - `MUST` compute every service's `Dependents` from the collected references
@@ -33,7 +33,7 @@ pub fn Fn(
 	Parts:Vec<Partial::Struct>,
 
 	Kinds:&[Store::FactKind::Type],
-) -> Outcome {
+) -> Outcome::Struct {
 	let mut Services:Vec<Store::Service::Type> = Vec::new();
 
 	let mut Channels:Vec<Store::Channel::Type> = Vec::new();
@@ -60,7 +60,7 @@ pub fn Fn(
 
 	let mut PromptLocations:Vec<Common::Agent::Directory::Row> = Vec::new();
 
-	let mut Constants:Vec<crate::Fact::Constants::Row> = Vec::new();
+	let mut Constants:Vec<crate::Fact::Constants::Row::Struct> = Vec::new();
 
 	let mut References:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
@@ -202,7 +202,7 @@ pub fn Fn(
 
 	let Consumers = Store::Consumer::Derive(&Services, &ReferenceMap);
 
-	Outcome {
+	Outcome::Struct {
 		Channels,
 
 		Commands,
