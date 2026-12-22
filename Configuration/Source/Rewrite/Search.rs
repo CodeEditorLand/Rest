@@ -51,12 +51,25 @@ pub struct Report {
 const Marker:&str = "LAND_SEARCH_PROVIDER";
 
 /// The compiled `Search/Registration.ts` anchor: the upstream registration
-/// text the rewrite replaces.
-const Original:&str = crate::Rewrite::Compiled!("Search", "Registration");
+/// text the rewrite replaces. Live when the watch compiled it.
+fn Original() -> String {
+	crate::Rewrite::Live_Compiled(
+		"Search",
+		"Registration",
+		crate::Rewrite::Compiled!("Search", "Registration"),
+	)
+}
 
 /// The compiled `Search/Service.ts` replacement module: a `SearchService`
-/// subclass registering the Mountain-backed file and text providers.
-const Replacement:&str = crate::Rewrite::Compiled!("Search", "Service");
+/// subclass registering the Mountain-backed file and text providers. Live
+/// when the watch compiled it.
+fn Replacement() -> String {
+	crate::Rewrite::Live_Compiled(
+		"Search",
+		"Service",
+		crate::Rewrite::Compiled!("Search", "Service"),
+	)
+}
 
 /// Rewrite the search service module under `Root` to register the Mountain
 /// provider.
@@ -75,13 +88,15 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 	if Text.contains(Marker) {
 		// The whole module is our replacement; rewrite it when the replacement
 		// changed (the live watch updates the tree without a rebuild).
-		match Text.trim_end() == Replacement.trim_end() {
+		let Service = Replacement();
+
+		match Text.trim_end() == Service.trim_end() {
 			true => {
 				return Report { Written:Vec::new(), Unchanged:1 };
 			},
 
 			false => {
-				if std::fs::write(&Path, Replacement).is_ok() {
+				if std::fs::write(&Path, Service).is_ok() {
 					return Report { Written:vec![Path], Unchanged:0 };
 				}
 
@@ -90,11 +105,15 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 		}
 	}
 
-	if !Text.contains(Original.trim_end()) {
+	let Anchor = Original();
+
+	let Service = Replacement();
+
+	if !Text.contains(Anchor.trim_end()) {
 		return Report { Written:Vec::new(), Unchanged:1 };
 	}
 
-	let Next = Text.replacen(Original.trim_end(), Replacement, 1);
+	let Next = Text.replacen(Anchor.trim_end(), &Service, 1);
 
 	if std::fs::write(&Path, Next).is_ok() {
 		Report { Written:vec![Path], Unchanged:0 }
@@ -119,7 +138,7 @@ mod tests {
 
 		std::fs::create_dir_all(Path.parent().expect("parent")).expect("mkdir");
 
-		std::fs::write(&Path, Original).expect("write");
+		std::fs::write(&Path, Original()).expect("write");
 
 		let First = Files(&Dir, false);
 

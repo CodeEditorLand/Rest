@@ -389,11 +389,18 @@ fn Patch_Csp(Text:&str) -> Step {
 }
 
 /// The compiled `Webview/BlobScript.ts` program: the blob-URL rewrite body.
-const Blob_Program:&str = crate::Rewrite::Compiled!("Webview", "BlobScript");
+/// Live when the watch compiled it.
+fn Blob_Program() -> String {
+	crate::Rewrite::Live_Compiled(
+		"Webview",
+		"BlobScript",
+		crate::Rewrite::Compiled!("Webview", "BlobScript"),
+	)
+}
 
 /// The blob-URL rewrite script wrapped in its marker comment and `<script>`.
 fn Blob_Script() -> String {
-	format!("{}\n<script>\n{}</script>", Marker_Blob, Blob_Program)
+	format!("{}\n<script>\n{}</script>", Marker_Blob, Blob_Program())
 }
 
 #[cfg(test)]

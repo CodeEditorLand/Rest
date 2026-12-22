@@ -87,30 +87,49 @@ const ElectronImportAnchor:&str =
 /// The export anchor in the electron scanner module.
 const ElectronExportAnchor:&str = "export { ExtensionsScannerService };\n";
 
-/// The compiled `Builtin/Electron.ts` program: the imports and wrapper.
-const Electron_Program:&str = crate::Rewrite::Compiled!("Builtin", "Electron");
+/// The compiled `Builtin/Electron.ts` program: the imports and wrapper. Reads
+/// the live payload directory when a watch session set `RestPayloadDir`, else
+/// the compile-time embedded copy.
+fn Electron_Program() -> String {
+	crate::Rewrite::Live_Compiled(
+		"Builtin",
+		"Electron",
+		crate::Rewrite::Compiled!("Builtin", "Electron"),
+	)
+}
 
 /// The compiled `Builtin/Scanner.ts` program: a class wrapper around the
-/// method so esbuild parses it; only the method text is spliced.
-const Scanner_Program:&str = crate::Rewrite::Compiled!("Builtin", "Scanner");
+/// method so esbuild parses it; only the method text is spliced. Live when the
+/// watch compiled it.
+fn Scanner_Program() -> String {
+	crate::Rewrite::Live_Compiled(
+		"Builtin",
+		"Scanner",
+		crate::Rewrite::Compiled!("Builtin", "Scanner"),
+	)
+}
 
 /// The method text from the compiled `Builtin/Scanner` program.
 fn Replacement() -> Option<String> {
-	let Start = Scanner_Program.find(Signature)?;
+	let Program = Scanner_Program();
 
-	let End = Block_End(Scanner_Program, Start)?;
+	let Start = Program.find(Signature)?;
 
-	Some(Scanner_Program[Start..End].to_string())
+	let End = Block_End(&Program, Start)?;
+
+	Some(Program[Start..End].to_string())
 }
 
 /// The imports and wrapper of the compiled `Builtin/Electron` program, split
 /// at its marker: the import lines inserted after the `URI` import anchor and
 /// the wrapper appended at the module tail.
-fn Electron_Parts() -> (&'static str, &'static str) {
-	match Electron_Program.find(ElectronMarker) {
-		Some(At) => (&Electron_Program[..At], &Electron_Program[At..]),
+fn Electron_Parts() -> (String, String) {
+	let Program = Electron_Program();
 
-		None => ("", Electron_Program),
+	match Program.find(ElectronMarker) {
+		Some(At) => (Program[..At].to_string(), Program[At..].to_string()),
+
+		None => (String::new(), Program),
 	}
 }
 
@@ -156,9 +175,7 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 	);
 
 	if let Ok(Text) = std::fs::read_to_string(&Path) {
-		if Text.contains(Marker) {
-			Report.Unchanged += 1;
-		} else if let (Some(Start), Some(Body)) =
+		if let (Some(Start), Some(Body)) =
 			(Text.find(Signature), Replacement())
 		{
 			match Block_End(&Text, Start) {
@@ -236,7 +253,7 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 
 					let Without = format!("{}{}", &Text[..At], &Text[End..]);
 
-					Without.replacen(ElectronImports, "", 1)
+					Without.replacen(ElectronImports.as_str(), "", 1)
 				},
 
 				None => Text,

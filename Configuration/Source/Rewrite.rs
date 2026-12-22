@@ -70,6 +70,30 @@ macro_rules! Compiled {
 
 pub(crate) use Compiled;
 
+/// Read one compiled rewrite program from the live payload directory when a
+/// watch session set `RestPayloadDir`, else the compile-time embedded copy.
+///
+/// The watch writes a changed `.ts` under `Rewrite/` to
+/// `<RestPayloadDir>/Program/<Module>/<Path>.js` (`Program/` stripped, so
+/// `Program` module sources land at `<RestPayloadDir>/Program/<Path>.js`).
+pub fn Live_Compiled(Module:&str, Path:&str, Embedded:&'static str) -> String {
+	if let Some(Dir) = Payload::Live_Dir() {
+		let Relative = match Module {
+			"Program" => format!("{Path}.js"),
+
+			_ => format!("{Module}/{Path}.js"),
+		};
+
+		let At = Dir.join("Program").join(Relative);
+
+		if let Ok(Text) = std::fs::read_to_string(At) {
+			return Text;
+		}
+	}
+
+	Embedded.to_string()
+}
+
 /// Include one compiled source script from `OUT_DIR/<Path>.js`.
 macro_rules! Script {
 	($Path:literal) => {

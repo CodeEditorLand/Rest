@@ -386,46 +386,33 @@ impl Runner {
 			return Ok(());
 		}
 
-		let Dest = match Text.strip_prefix("Polyfill/") {
-			Some(Rest) => {
-				self.Dev.join("Polyfill").join(Rest).with_extension("js")
-			},
+		if Text.starts_with("Polyfill/") {
+			// A shared helper (`Claim.ts`, `Tauri.ts`, ...) is not a payload
+			// entry: bundle every entry so the change reaches the four bundles
+			// `Payload::Entries` reads.
+			let Count = self.Seed_Polyfills()?;
 
-			None => {
-				match Text.strip_prefix("Program/") {
-					Some(Rest) => {
-						self.Dev.join("Program").join(Rest).with_extension("js")
-					},
+			println!("[watch] polyfills {Count} bundle(s) written");
+		} else {
+			let Dest = match Text.strip_prefix("Program/") {
+				Some(Rest) => {
+					self.Dev.join("Program").join(Rest).with_extension("js")
+				},
 
-					None => {
-						self.Dev
-							.join("Program")
-							.join(Relative)
-							.with_extension("js")
-					},
-				}
-			},
-		};
+				None => {
+					self.Dev
+						.join("Program")
+						.join(Relative)
+						.with_extension("js")
+				},
+			};
 
-		if let Some(Parent) = Dest.parent() {
-			std::fs::create_dir_all(Parent).map_err(|Each| Each.to_string())?;
+			if let Some(Parent) = Dest.parent() {
+				std::fs::create_dir_all(Parent).map_err(|Each| Each.to_string())?;
+			}
+
+			crate::Esbuild::Build(&self.Land, File, &Dest, false, None)?;
 		}
-
-		let Bundle = Text.starts_with("Polyfill/");
-
-		let Wind = self.Land.join("Element/Wind");
-
-		crate::Esbuild::Build(
-			&self.Land,
-			File,
-			&Dest,
-			Bundle,
-			match Bundle {
-				true => Some(Wind.as_path()),
-
-				false => None,
-			},
-		)?;
 
 		// Recompile every module a rewrite family owns from source so the live
 		// payload/program applies to a base without the previous markers.
@@ -439,6 +426,21 @@ impl Runner {
 			self.Compile(&Source)?;
 
 			self.Realize_File(&Module)?;
+		}
+
+		// The one-module rewrites (`Builtin`, `Search`, `Telemetry`) read their
+		// live program from `RestPayloadDir`; re-run them so an edited program
+		// reaches the tree without a Rest rebuild.
+		self.Apply_Tree_Rewrites()?;
+
+		// The webview shell patch lives in `pre/index.html`, which the module
+		// walk never sees; re-run the file payload pass for a Webview program.
+		if Text.starts_with("Webview/") {
+			let _ = crate::Rewrite::Payload::Files(
+				&self.Out(),
+				Flag!("Disable"),
+				Flag!("DisableUIFixes"),
+			);
 		}
 
 		Ok(())
