@@ -14,6 +14,15 @@
  *   `__CEL_INSTANTIATION_SERVICE__` and the flat `__CEL_SERVICES__` facade,
  *   patches `IExtensionService.activateByEvent` and the webview port map, and
  *   dispatches `cel:services-ready` on `window` once populated.
+ * - `__CEL_SERVICES__` exposes `OutputChannelRegistry`
+ *   (`Registry.as(Extensions.OutputChannels)` from
+ *   `vs/workbench/services/output/common/output.js`) and `Decorations`
+ *   (`IDecorationsService` from
+ *   `vs/workbench/services/decorations/common/decorations.js`) beside the
+ *   existing workbench services, plus the canonical alias keys
+ *   `ViewsService`, `QuickInputService`, `ProgressService`, `EditorService`,
+ *   `CommandService`, `SCMService`, `Tests`, `DecorationsService` and
+ *   `OutputService` (same instances as their short keys).
  * - `OnWorkbenchReady(Workbench)`: stashes `__CEL_WORKBENCH__` and dispatches
  *   `cel:workbench-ready` on `window`.
  * - Imported by the three workbench-creating modules (`web.main.js` and
@@ -29,69 +38,125 @@
  *   (`vs/workbench/browser/CELExposeAccessor.js`), not at this source path;
  *   `// @ts-nocheck` is required and the compile must preserve imports.
  * - Every service resolution and patch swallows its own failure; a missing
- *   service yields `null` rather than throwing.
+ *   service or registry yields `null` rather than throwing.
  */
 
 import { VSBuffer } from "../../base/common/buffer.js";
+
 import { Emitter } from "../../base/common/event.js";
+
 import { Disposable, toDisposable } from "../../base/common/lifecycle.js";
+
 import { ResourceTree } from "../../base/common/resourceTree.js";
+
 import { URI } from "../../base/common/uri.js";
+
 import { IBulkEditService } from "../../editor/browser/services/bulkEditService.js";
+
 import { ICodeEditorService } from "../../editor/browser/services/codeEditorService.js";
+
 import { ILanguageService } from "../../editor/common/languages/language.js";
+
 import { ILanguageFeaturesService } from "../../editor/common/services/languageFeatures.js";
+
 import { IModelService } from "../../editor/common/services/model.js";
+
 import { IClipboardService } from "../../platform/clipboard/common/clipboardService.js";
+
 import {
 	CommandsRegistry,
 	ICommandService,
 } from "../../platform/commands/common/commands.js";
+
 import { IConfigurationService } from "../../platform/configuration/common/configuration.js";
+
 import { IContextKeyService } from "../../platform/contextkey/common/contextkey.js";
+
 import {
 	IDialogService,
 	IFileDialogService,
 } from "../../platform/dialogs/common/dialogs.js";
+
 import { IFileService } from "../../platform/files/common/files.js";
+
 import { IKeybindingService } from "../../platform/keybinding/common/keybinding.js";
+
 import { IMarkerService } from "../../platform/markers/common/markers.js";
+
 import { INotificationService } from "../../platform/notification/common/notification.js";
+
 import { IProductService } from "../../platform/product/common/productService.js";
+
 import { IProgressService } from "../../platform/progress/common/progress.js";
+
 import { IQuickInputService } from "../../platform/quickinput/common/quickInput.js";
+
 import { Registry } from "../../platform/registry/common/platform.js";
+
 import { IStorageService } from "../../platform/storage/common/storage.js";
+
 import { IThemeService } from "../../platform/theme/common/themeService.js";
+
 import { IUriIdentityService } from "../../platform/uriIdentity/common/uriIdentity.js";
+
 import { IWorkspaceContextService } from "../../platform/workspace/common/workspace.js";
+
 import { IViewDescriptorService } from "../common/views.js";
+
 import { ICustomEditorService } from "../contrib/customEditor/common/customEditor.js";
+
 import { IDebugService } from "../contrib/debug/common/debug.js";
+
 import { ISCMService } from "../contrib/scm/common/scm.js";
+
 import { ITaskService } from "../contrib/tasks/common/taskService.js";
+
 import { ITerminalService } from "../contrib/terminal/browser/terminal.js";
+
 import { ITestService } from "../contrib/testing/common/testService.js";
+
 import { IWebviewWorkbenchService } from "../contrib/webviewPanel/browser/webviewWorkbenchService.js";
+
 import { IWebviewViewService } from "../contrib/webviewView/browser/webviewViewService.js";
+
 import { IActivityService } from "../services/activity/common/activity.js";
+
+import { IDecorationsService } from "../services/decorations/common/decorations.js";
+
 import { IEditorGroupsService } from "../services/editor/common/editorGroupsService.js";
+
 import {
 	IEditorResolverService,
 	RegisteredEditorPriority,
 } from "../services/editor/common/editorResolverService.js";
+
 import { IEditorService } from "../services/editor/common/editorService.js";
+
 import { IExtensionService } from "../services/extensions/common/extensions.js";
+
 import { IHostService } from "../services/host/browser/host.js";
+
 import { IWorkbenchLayoutService } from "../services/layout/browser/layoutService.js";
+
 import { ILifecycleService } from "../services/lifecycle/common/lifecycle.js";
-import { IOutputService } from "../services/output/common/output.js";
+
+import {
+	Extensions,
+	IOutputService,
+} from "../services/output/common/output.js";
+
 import { IPaneCompositePartService } from "../services/panecomposite/browser/panecomposite.js";
+
 import { ISearchService } from "../services/search/common/search.js";
+
 import { IStatusbarService } from "../services/statusbar/browser/statusbar.js";
+
 import { ITextFileService } from "../services/textfile/common/textfiles.js";
+
 import { IWorkbenchThemeService } from "../services/themes/common/workbenchThemeService.js";
+
 import { ITitleService } from "../services/title/browser/titleService.js";
+
 import { IViewsService } from "../services/views/common/viewsService.js";
 
 const ViewsRegistryID = "workbench.registry.view";
@@ -99,6 +164,7 @@ const ViewsRegistryID = "workbench.registry.view";
 const ViewContainersRegistryID = "workbench.registry.view.containers";
 
 const Resolve = (Service, Decorator) => {
+
 	try {
 		return Service.invokeFunction((Accessor) => Accessor.get(Decorator));
 	} catch {
@@ -106,26 +172,44 @@ const Resolve = (Service, Decorator) => {
 	}
 };
 
+const ResolveRegistry = (ID) => {
+
+	try {
+		return Registry.as(ID);
+	} catch {
+		return null;
+	}
+};
+
 const Diagnostic = (Tag, Message) => {
+
 	try {
 		const Tauri = globalThis.__TAURI__;
 
-		const Invoke = Tauri?.core?.invoke ?? Tauri?.invoke;
+		const Invoke =
+			globalThis.__TAURI_INTERNALS__?.invoke ??
+			Tauri?.core?.invoke ??
+			Tauri?.invoke;
 
 		if (typeof Invoke !== "function") {
 			return;
 		}
 
-		Invoke("MountainIPCInvoke", {
+		const Result = Invoke("MountainIPCInvoke", {
 			method: "diagnostic:log",
 			params: [Tag, Message],
 		});
+
+		if (Result && typeof Result.catch === "function") {
+			Result.catch(() => {});
+		}
 	} catch {
 		/* renderer may have torn down; never throw out of a diagnostic */
 	}
 };
 
 const SnapshotViewRegistry = () => {
+
 	try {
 		const Containers = Registry.as(ViewContainersRegistryID);
 
@@ -180,6 +264,7 @@ const SnapshotViewRegistry = () => {
  * without re-implementing a parallel UI surface.
  */
 export const ExposeAccessor = (InstantiationService) => {
+
 	globalThis.__CEL_INSTANTIATION_SERVICE__ = InstantiationService;
 
 	try {
@@ -215,6 +300,8 @@ export const ExposeAccessor = (InstantiationService) => {
 
 			CommandRegistry: CommandsRegistry,
 
+			CommandService: Resolve(InstantiationService, ICommandService),
+
 			Commands: Resolve(InstantiationService, ICommandService),
 
 			Configuration: Resolve(InstantiationService, IConfigurationService),
@@ -224,6 +311,17 @@ export const ExposeAccessor = (InstantiationService) => {
 			CustomEditor: Resolve(InstantiationService, ICustomEditorService),
 
 			Debug: Resolve(InstantiationService, IDebugService),
+
+			// Resource decorations service - Sky's bridge probes
+			// `registerDecorationsProvider` / `getDecoration` for explorer
+			// and editor decorations.
+			Decorations: Resolve(InstantiationService, IDecorationsService),
+
+			DecorationsService: Resolve(
+				InstantiationService,
+
+				IDecorationsService,
+			),
 
 			Dialog: Resolve(InstantiationService, IDialogService),
 
@@ -238,6 +336,8 @@ export const ExposeAccessor = (InstantiationService) => {
 
 				IEditorResolverService,
 			),
+
+			EditorService: Resolve(InstantiationService, IEditorService),
 
 			Emitter: Emitter,
 
@@ -277,6 +377,17 @@ export const ExposeAccessor = (InstantiationService) => {
 			// the bridge call `Output?.getChannel(id)?.append(text)`.
 			Output: Resolve(InstantiationService, IOutputService),
 
+			// `IOutputChannelRegistry` - Sky's `EnsureOutputChannel` registers
+			// a channel descriptor here before asking `IOutputService` for
+			// the live channel. The registry is installed by
+			// `vs/workbench/services/output/common/output.js` itself
+			// (`Registry.add(Extensions.OutputChannels, ...)`), which this
+			// module imports statically, so the lookup is populated at
+			// module evaluation.
+			OutputChannelRegistry: ResolveRegistry(Extensions.OutputChannels),
+
+			OutputService: Resolve(InstantiationService, IOutputService),
+
 			PaneComposite: Resolve(
 				InstantiationService,
 
@@ -287,13 +398,23 @@ export const ExposeAccessor = (InstantiationService) => {
 
 			Progress: Resolve(InstantiationService, IProgressService),
 
+			ProgressService: Resolve(InstantiationService, IProgressService),
+
 			QuickInput: Resolve(InstantiationService, IQuickInputService),
+
+			QuickInputService: Resolve(
+				InstantiationService,
+
+				IQuickInputService,
+			),
 
 			RegisteredEditorPriority,
 
 			ResourceTree: ResourceTree,
 
 			SCM: Resolve(InstantiationService, ISCMService),
+
+			SCMService: Resolve(InstantiationService, ISCMService),
 
 			Search: Resolve(InstantiationService, ISearchService),
 
@@ -315,6 +436,8 @@ export const ExposeAccessor = (InstantiationService) => {
 			Terminal: Resolve(InstantiationService, ITerminalService),
 
 			TestService: Resolve(InstantiationService, ITestService),
+
+			Tests: Resolve(InstantiationService, ITestService),
 
 			TextFile: Resolve(InstantiationService, ITextFileService),
 
@@ -358,6 +481,8 @@ export const ExposeAccessor = (InstantiationService) => {
 			ViewRegistrySnapshot: SnapshotViewRegistry,
 
 			Views: Resolve(InstantiationService, IViewsService),
+
+			ViewsService: Resolve(InstantiationService, IViewsService),
 
 			WebviewPanels: Resolve(
 				InstantiationService,
@@ -569,6 +694,7 @@ export const ExposeAccessor = (InstantiationService) => {
  * the workbench being fully attached to the DOM can fire synchronously.
  */
 export const OnWorkbenchReady = (Workbench) => {
+
 	globalThis.__CEL_WORKBENCH__ = Workbench;
 
 	try {

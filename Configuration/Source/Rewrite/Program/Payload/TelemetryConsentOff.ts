@@ -163,6 +163,7 @@
 
 		try {
 			const Invoke =
+				(window as any).__TAURI_INTERNALS__?.invoke ??
 				(window as any).__TAURI__?.core?.invoke ??
 				(window as any).__TAURI__?.invoke;
 

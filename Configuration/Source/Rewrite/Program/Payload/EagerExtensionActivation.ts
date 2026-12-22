@@ -25,6 +25,7 @@
 	const _CELLog = (Message: string): void => {
 		try {
 			const Invoke =
+				(window as any).__TAURI_INTERNALS__?.invoke ??
 				(window as any).__TAURI__?.core?.invoke ??
 				(window as any).__TAURI__?.invoke;
 
@@ -46,6 +47,8 @@
 	}
 
 	interface CelServices {
+		Extension?: ExtensionService | null;
+
 		invokeFunction: (
 			Callback: (Accessor: ServicesAccessor) => void,
 		) => void;
@@ -84,22 +87,36 @@
 
 						let ExtSvc: ExtensionService | null = null;
 
-						Services.invokeFunction(
-							(Accessor: ServicesAccessor) => {
-								try {
-									const Brands = Land["__CEL_BRANDS__"] as
-										Record<string, unknown> | undefined;
+						// `CELExposeAccessor` exposes the live `IExtensionService`
+						// directly under `__CEL_SERVICES__.Extension`; the
+						// `__CEL_BRANDS__` lookup is the legacy path for a shell
+						// that only publishes service identifiers.
+						ExtSvc = Services.Extension ?? null;
 
-									if (Brands && Brands["IExtensionService"]) {
-										ExtSvc = Accessor.get<ExtensionService>(
-											Brands["IExtensionService"],
-										);
+						if (!ExtSvc) {
+							Services.invokeFunction(
+								(Accessor: ServicesAccessor) => {
+									try {
+										const Brands = Land["__CEL_BRANDS__"] as
+											Record<string, unknown> | undefined;
+
+										if (
+											Brands &&
+											Brands["IExtensionService"]
+										) {
+											ExtSvc =
+												Accessor.get<ExtensionService>(
+													Brands[
+														"IExtensionService"
+													],
+												);
+										}
+									} catch {
+										/* ignore */
 									}
-								} catch {
-									/* ignore */
-								}
-							},
-						);
+								},
+							);
+						}
 
 						if (
 							!ExtSvc ||
@@ -125,7 +142,7 @@
 									(Result as Promise<unknown>).catch(
 										(_Error: unknown) => {
 											_CELLog(
-												"[LandFix:EagerActivation] activateByEvent ${EventName} rejected: ${String(_Error)}",
+												`[LandFix:EagerActivation] activateByEvent ${EventName} rejected: ${String(_Error)}`,
 											);
 										},
 									);
@@ -134,14 +151,14 @@
 								FireCount++;
 							} catch (Error) {
 								_CELLog(
-									"[LandFix:EagerActivation] activateByEvent ${EventName} threw: ${String(Error)}",
+									`[LandFix:EagerActivation] activateByEvent ${EventName} threw: ${String(Error)}`,
 								);
 							}
 						}
 
 						if (FireCount > 0) {
 							_CELLog(
-								"[LandFix:EagerActivation] fired ${FireCount} activation event(s) eagerly",
+								`[LandFix:EagerActivation] fired ${FireCount} activation event(s) eagerly`,
 							);
 
 							return true;
@@ -150,7 +167,7 @@
 						return false;
 					} catch (Error) {
 						_CELLog(
-							"[LandFix:EagerActivation] FireActivationEvents failed: ${String(Error)}",
+							`[LandFix:EagerActivation] FireActivationEvents failed: ${String(Error)}`,
 						);
 
 						return false;

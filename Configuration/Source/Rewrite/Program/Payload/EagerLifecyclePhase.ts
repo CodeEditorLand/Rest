@@ -25,6 +25,7 @@
 	const _CELLog = (Message: string): void => {
 		try {
 			const Invoke =
+				(window as any).__TAURI_INTERNALS__?.invoke ??
 				(window as any).__TAURI__?.core?.invoke ??
 				(window as any).__TAURI__?.invoke;
 
@@ -46,6 +47,8 @@
 	}
 
 	interface CelServices {
+		Lifecycle?: LifecycleService | null;
+
 		invokeFunction: (
 			Callback: (Accessor: ServicesAccessor) => void,
 		) => void;
@@ -76,20 +79,28 @@
 
 				let Lifecycle: LifecycleService | null = null;
 
-				Services.invokeFunction((Accessor: ServicesAccessor) => {
-					try {
-						const Brands = Land["__CEL_BRANDS__"] as
-							Record<string, unknown> | undefined;
+				// `CELExposeAccessor` exposes the live `ILifecycleService`
+				// directly under `__CEL_SERVICES__.Lifecycle`; the
+				// `__CEL_BRANDS__` lookup is the legacy path for a shell that
+				// only publishes service identifiers.
+				Lifecycle = Services.Lifecycle ?? null;
 
-						if (Brands && Brands["ILifecycleService"]) {
-							Lifecycle = Accessor.get<LifecycleService>(
-								Brands["ILifecycleService"],
-							);
+				if (!Lifecycle) {
+					Services.invokeFunction((Accessor: ServicesAccessor) => {
+						try {
+							const Brands = Land["__CEL_BRANDS__"] as
+								Record<string, unknown> | undefined;
+
+							if (Brands && Brands["ILifecycleService"]) {
+								Lifecycle = Accessor.get<LifecycleService>(
+									Brands["ILifecycleService"],
+								);
+							}
+						} catch {
+							/* ignore */
 						}
-					} catch {
-						/* ignore */
-					}
-				});
+					});
+				}
 
 				if (!Lifecycle) return false;
 
@@ -110,13 +121,15 @@
 					}
 				} catch (Error) {
 					_CELLog(
-						"[LandFix:Lifecycle] phase setter rejected: ${String(Error)}",
+						`[LandFix:Lifecycle] phase setter rejected: ${String(Error)}`,
 					);
 				}
 
 				return false;
 			} catch (Error) {
-				_CELLog("[LandFix:Lifecycle] advance failed: ${String(Error)}");
+				_CELLog(
+					`[LandFix:Lifecycle] advance failed: ${String(Error)}`,
+				);
 
 				return false;
 			}
