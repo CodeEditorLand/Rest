@@ -18,7 +18,9 @@
  */
 
 import { SyncDescriptor } from "../platform/instantiation/common/descriptors.js";
+
 import { registerSingleton } from "../platform/instantiation/common/extensions.js";
+
 import {
 	IUserDataInitializationService,
 	UserDataInitializationService,
@@ -40,6 +42,7 @@ const _t0 = performance.now();
 let _n = 0;
 
 for (let _i = 0; _i < _Imports.length; _i++) {
+
 	if (_i % 10 === 0) {
 		console.log(
 			"[workbench.desktop.main] " +
