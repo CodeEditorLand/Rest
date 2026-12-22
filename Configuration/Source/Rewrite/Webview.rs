@@ -343,7 +343,7 @@ fn Patch_Blob(Text:&str) -> Step {
 const Csp_Pattern:&str = r##"<meta\s+http-equiv="Content-Security-Policy"\s+content="[^"]*"\s*/?\s*>"##;
 
 /// The loosened CSP meta tag, carrying the marker.
-const Csp_Replacement:&str = r##"<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' 'self' vscode-file: vscode-webview-resource: blob:; frame-src 'self' vscode-webview:; style-src 'unsafe-inline' 'self' vscode-file: vscode-webview-resource: blob:; img-src 'self' data: blob: https:; font-src 'self' data: blob:; connect-src 'self' vscode-file: vscode-webview-resource: https: blob: data:;"><!-- __LAND_WEBVIEW_SHELL_CSP__ -->"##;
+const Csp_Replacement:&str = include_str!("Webview/CSP.html");
 
 /// Loosen the shell CSP so the inline bootstrap and blob assets run.
 fn Patch_Csp(Text:&str) -> Step {
