@@ -21,10 +21,12 @@
 //! - Fold refusals do not change the returned `Ok`.
 
 use crate::{Compiler, Configuration};
+
 use super::Options;
 
 /// The arguments of one `Compile` run.
 pub struct Struct {
+
 	/// Input directory containing TypeScript files.
 	pub Input:String,
 
@@ -46,6 +48,10 @@ pub struct Struct {
 	/// Whether to minify the generated JavaScript.
 	pub Minify:bool,
 
+	/// Whether the emitted modules are generated output: format and stamp
+	/// them.
+	pub Generated:bool,
+
 	/// Whether to compile in parallel.
 	pub Parallel:bool,
 
@@ -65,6 +71,7 @@ pub struct Struct {
 /// receiver text before the last dot; a bare key (`__DEV__`) becomes a
 /// `Global` rule.
 fn Defines(Define:&[String]) -> Vec<crate::Define::Rule> {
+
 	Define
 		.iter()
 		.filter_map(|Each| {
@@ -117,14 +124,21 @@ fn Defines(Define:&[String]) -> Vec<crate::Define::Rule> {
 
 /// Run `Compile`: one build over the selected root.
 pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
+
 	Compiler::Run::Fn(
 		Configuration::Compile::Struct {
 			Config:Options::Fn(
 				&Compile.Target,
+
 				&Compile.Module,
+
 				Compile.SourceMaps,
+
 				Compile.UseDefineForClassFields,
+
 				Compile.Minify,
+
+				Compile.Generated,
 			),
 
 			Entry:vec![vec![Compile.Input.clone()]],
@@ -138,6 +152,7 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 			// walker would not match.
 			..Configuration::Compile::Struct::default()
 		},
+
 		Compile.Parallel,
 	)
 	.await?;

@@ -5,7 +5,8 @@
 //! - `Struct`: the typed options a build is compiled under: `Target`, `Module`,
 //!   `EmitDecoratorsMetadata`, `ExperimentalDecorators`,
 //!   `UseDefineForClassFields`, `Minify`, `ModuleFormat`, `SourceMap` and
-//!   `Comments`.
+//!   `Comments`, plus `Generated` for a tracked generated tree whose emitted
+//!   modules must be formatted and provenance-stamped.
 //! - `Struct::From(&Declared) -> Self`: builds the options from the pinned
 //!   upstream declarations, keeping the `Default` value for each setting the
 //!   declaration does not state.
@@ -27,6 +28,7 @@ use crate::Configuration::ModuleFormat;
 /// The compiler's typed options.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
+
 	/// Target ECMAScript version (for example `esnext`).
 	pub Target:String,
 
@@ -57,9 +59,16 @@ pub struct Struct {
 
 	/// Preserve comments in the generated output.
 	pub Comments:bool,
+
+	/// Treat the emitted modules as generated: format them with the canonical
+	/// TypeScript rules and stamp the provenance banner so `dum Format` skips
+	/// them.
+	#[serde(default)]
+	pub Generated:bool,
 }
 
 impl Default for Struct {
+
 	fn default() -> Self {
 		Self {
 			// Off keeps the bytes Rest emits today (comment-free modules);
@@ -93,6 +102,10 @@ impl Default for Struct {
 
 			Target:"esnext".to_string(),
 
+			// Compiled output is ordinary JavaScript unless the caller names
+			// it a generated tree (the Configuration modules are tracked).
+			Generated:false,
+
 			// VS Code compatibility: the assignment form, which its pinned
 			// tsconfig declares as `useDefineForClassFields: false`.
 			UseDefineForClassFields:false,
@@ -101,11 +114,13 @@ impl Default for Struct {
 }
 
 impl Struct {
+
 	/// Whether JSX is enabled. Always `false`: these options never enable JSX.
 	pub fn JSX(&self) -> bool { false }
 }
 
 impl Struct {
+
 	/// Build the compiler options from the pinned upstream declarations.
 	///
 	/// The standalone `Default` stays: a `Rest` invocation outside a Land

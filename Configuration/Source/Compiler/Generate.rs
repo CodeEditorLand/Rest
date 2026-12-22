@@ -83,9 +83,7 @@ pub fn Fn(
 			let Normalised = Output.to_string_lossy().replace('\\', "/");
 
 			Some(match Config.SourceMapName.is_empty() {
-				true => {
-					std::path::PathBuf::from(format!("{Normalised}.map"))
-				},
+				true => std::path::PathBuf::from(format!("{Normalised}.map")),
 
 				false => {
 					let Directory = match Normalised.rsplit_once('/') {

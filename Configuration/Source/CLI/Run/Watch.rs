@@ -34,10 +34,12 @@ pub mod Root;
 use std::path::PathBuf;
 
 use crate::{Compiler, Configuration};
+
 use super::Options;
 
 /// The arguments of one `Watch` run.
 pub struct Struct {
+
 	/// Directory to watch for TypeScript files (single-root mode).
 	pub Input:Option<String>,
 
@@ -56,6 +58,10 @@ pub struct Struct {
 	/// Whether to use `defineForClassFields`.
 	pub UseDefineForClassFields:bool,
 
+	/// Whether the emitted modules are generated output: format and stamp
+	/// them.
+	pub Generated:bool,
+
 	/// Watch the whole workspace and reload the page.
 	pub Live:bool,
 
@@ -73,6 +79,7 @@ pub struct Struct {
 /// Returns an error when only one of `--Input`/`--Output` is given, when the
 /// single-root watcher fails, or when the live loop cannot start.
 pub async fn Fn(Watch:&Struct) -> anyhow::Result<()> {
+
 	let Port = Watch.Port.unwrap_or_else(|| {
 		std::env::var("LiveReloadPort")
 			.ok()
@@ -95,13 +102,20 @@ pub async fn Fn(Watch:&Struct) -> anyhow::Result<()> {
 
 			Compiler::Watch::Fn(
 				PathBuf::from(&Input),
+
 				Configuration::Compile::Struct {
 					Config:Options::Fn(
 						&Watch.Target,
+
 						&Watch.Module,
+
 						Watch.SourceMaps,
+
 						Watch.UseDefineForClassFields,
+
 						false,
+
+						Watch.Generated,
 					),
 
 					// A watched rebuild carries no exclusion flag: it

@@ -27,6 +27,7 @@ use crate::{Bundle::Mode, Configuration::Compiler};
 /// The bundler options.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The build mode.
 	pub Mode:Mode::Enum,
 
@@ -71,6 +72,7 @@ pub struct Struct {
 }
 
 impl Default for Struct {
+
 	fn default() -> Self {
 		Self {
 			Declarations:false,
@@ -105,6 +107,7 @@ impl Default for Struct {
 }
 
 impl Struct {
+
 	/// A single-file build; the current default.
 	pub fn SingleFile() -> Self {
 		Self { Mode:Mode::Enum::SingleFile, ..Default::default() }
@@ -136,6 +139,8 @@ impl Struct {
 			EmitDecoratorsMetadata:true,
 
 			ExperimentalDecorators:true,
+
+			Generated:false,
 
 			Minify:self.Minify,
 

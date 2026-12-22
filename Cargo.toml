@@ -63,6 +63,7 @@ Lexeme = { workspace = true }
 Operational = { workspace = true }
 Projective = { workspace = true }
 Store = { workspace = true }
+Style = { workspace = true }
 
 # --- External crates ---
 anyhow = { workspace = true }

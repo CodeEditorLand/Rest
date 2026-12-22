@@ -47,6 +47,7 @@ pub mod Write;
 
 /// The OXC compiler: options, totals, and the compile run.
 pub struct Struct {
+
 	/// The typed options every file is compiled under.
 	pub Config:Configuration::Compiler::Struct,
 
@@ -55,6 +56,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Create a compiler with the given options.
 	pub fn Fn(Config:Configuration::Compiler::Struct) -> Self {
 		Self { Config, Metric:Arc::new(Mutex::new(Metric::Struct::default())) }
@@ -102,6 +104,12 @@ impl Struct {
 			Emit::Fn(Generated.Code, Generated.Map, Output)
 		};
 
+		let Emitted = match self.Config.Generated {
+			true => Formatted(Emitted, Output)?,
+
+			false => Emitted,
+		};
+
 		Write::Fn(Output, &Emitted.Code, &Emitted.Map)?;
 
 		{
@@ -122,5 +130,67 @@ impl Struct {
 		}
 
 		Ok(R!(Output |> Lossy))
+	}
+}
+
+/// Format one generated module and stamp its provenance.
+///
+/// The canonical rules are the same ones `dum Format` applies to authored
+/// TypeScript, so the emitter produces the formatted bytes directly and the
+/// generated-file fence skips the module afterwards.
+///
+/// # Errors
+///
+/// Returns an error when the generated module also requested a source map:
+/// the inserted blank lines and banner shift every mapping, so that pair is
+/// refused rather than written stale.
+fn Formatted(
+	mut Emitted:Emit::Struct,
+
+	Output:&Path,
+) -> anyhow::Result<Emit::Struct> {
+
+	if Emitted.Map.is_some() {
+		return Err(anyhow::anyhow!(
+			"generated output cannot carry a source map: {}",
+
+			Output.display()
+		));
+	}
+
+	let Code = Style::LineEnding::Normalise(&Emitted.Code);
+
+	let Code = Style::Blank::TypeScript::Transform(&Code);
+
+	let Code = Style::Keys::Transform_TypeScript(&Code, Output);
+
+	Emitted.Code = Stamp(Code, "Rest");
+
+	Ok(Emitted)
+}
+
+/// Put the provenance banner above the module, after a shebang when present.
+fn Stamp(Code:String, Producer:&str) -> String {
+
+	let Banner = Hosted::Provenance::Line(Producer);
+
+	match Code.starts_with("#!") {
+		true => {
+			match Code.find('\n') {
+				Some(Index) => {
+					format!(
+						"{}\n{Banner}\n{}",
+
+						&Code[..Index],
+
+						&Code[Index + 1..]
+					)
+				},
+
+				None => format!("{Code}\n{Banner}\n"),
+			}
+		},
+
+		false => format!("{Banner}\n{Code}"),
 	}
 }

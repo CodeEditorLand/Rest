@@ -40,6 +40,7 @@ pub const CompileExclude:&str = "node_modules,.d.ts";
 /// The Rest verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum Enum {
+
 	/// Walk the tree and compile every matching TypeScript source
 	#[command(name = "Walk")]
 	Walk {
@@ -95,6 +96,10 @@ pub enum Enum {
 		/// Minify the generated JavaScript
 		#[arg(long = "Minify")]
 		Minify:bool,
+
+		/// Format and provenance-stamp the emitted modules as generated output
+		#[arg(long = "Generated")]
+		Generated:bool,
 
 		/// Compile in parallel
 		#[arg(long = "Parallel", short = 'P')]
@@ -197,6 +202,10 @@ pub enum Enum {
 		/// Use defineForClassFields (VS Code: false)
 		#[arg(long = "UseDefineForClassFields")]
 		UseDefineForClassFields:bool,
+
+		/// Format and provenance-stamp the emitted modules as generated output
+		#[arg(long = "Generated")]
+		Generated:bool,
 
 		/// Watch the whole workspace (Rest, Sky, Wind, Worker, ...), re-run
 		/// the affected turbo `prepublishOnly` tasks, recompile Sky and reload
