@@ -6,14 +6,18 @@
 //!   under - `Defines` (store fold rules for the active variant), `Drag`
 //!   (selectors extracted from the tree's CSS), `Disable` and `DisableUIFixes`
 //!   (the gates the caller read once), and the selections resolved from the
-//!   store's `Freeze` rows (`Contracts`, `Disabled`, `Configure_Selections`,
-//!   `Sequential_Selections`).
+//!   store's `Freeze` rows and the product's declared facts (`Contracts`,
+//!   `Disabled`, `Configure_Selections`, `Sequential_Selections`).
 //! - `Fn(Out:&Path, Disable:bool, DisableUIFixes:bool) -> Struct`: resolves the
 //!   store's fold rules (`Define::Rules` with `Define::Variant`), extracts the
 //!   drag selectors (`Rewrite::Drag::Extract`), and resolves the selection
-//!   families from the store's `Freeze` rows (`Resolve`). A missing store
-//!   resolves empty selections and prints a note; it never falls back to
-//!   `Witness`.
+//!   families (`Resolve`): `Configure` from `Configure` rows, `Contracts` from
+//!   `Substitute` rows, and the product's declared disabled and sequential
+//!   selections (`Disable::Witness`, `Sequential::Witness`). When the store
+//!   carries no `Substitute` row, `Contracts` is
+//!   `Substitute::Contract::Realised()` (the contracts Rest ships a provider
+//!   for). A missing store still resolves the declared selections and prints a
+//!   note; it never falls back to `Witness` for `Contracts`.
 //! - `Policy(&self) -> Apply::Policy<'_>`: the whole-tree policy
 //!   `Apply::Configured` takes, carrying the resolved selections.
 //! - `Realize(&self, Module:&str, Text:&str) -> Realize::Outcome`: runs
@@ -24,16 +28,17 @@
 //! - `MUST` be the one owner of the policy: `Server::Fn` and the live watch
 //!   both build it here, so a gate, fold rule or selection cannot differ
 //!   between a tree build and a watched module.
-//! - `MUST NOT` use `Witness()` in a production path: a family with no store
-//!   row resolves empty.
+//! - `MUST NOT` use `Witness()` for `Contracts`: a family with no store row
+//!   resolves from the declared contract registry or stays empty.
 //!
 //! ## Limits
 //!
 //! - Extracts drag selectors from `Out` on every call; it does not cache them.
 //! - `Realize` does not consult a `.map` sibling (`MapExists: false`).
 //! - The `Freeze` schema has no `Disable` or `Sequential` kind, so `Disabled`
-//!   and `Sequential_Selections` resolve empty until the store carries a row
-//!   kind for them.
+//!   and `Sequential_Selections` are the product's declared selections
+//!   (`Disable::Witness`/`Sequential::Witness`) rather than store rows; a
+//!   future row kind would supersede them.
 //! - A `Configure` row fills `Selection` only as far as its fields go: `Key`
 //!   names the property, `Target` names the module (`.js` appended when absent,
 //!   `vs/` kept), and `Value`'s JSON literal type supplies the registration
@@ -41,13 +46,24 @@
 //!   JSON type is skipped with a printed note. The row's value is shape
 //!   evidence only: `Configure` flips to fixed constants, so a selection
 //!   carries no desired value.
-//! - A `Substitute` row cannot fill `Substitute::Type::Substitution`:
-//!   `Identity`, `OriginalModule`, `ProviderModule`, `Exports`,
-//!   `IncludeDefault`, `Service` (still `&'static str`) and `Surface` have no
-//!   `Freeze` fields and no row encoding is defined; `Freeze::Derive` never
-//!   emits `Configure` or `Substitute` rows either. Such rows are skipped with
-//!   a printed note and `Contracts` resolves empty.
-//! - `Services` is always empty: no store reader exists for service tokens.
+//! - A `Substitute` row is resolved against `Substitute::Contract::Registry`:
+//!   `Target` names the original module, `Key` names the service token or
+//!   contract identity, and a string `Value` names a registered provider
+//!   module; an object `Value` may carry `providerModule`, `exports`,
+//!   `includeDefault`, `identity` and `surface`. A row that names no
+//!   registered contract is skipped with a printed note.
+//! - The whole-tree `Apply` pass is restricted to `telemetryService`: the
+//!   update contracts are registration surfaces (not materialisable) and
+//!   `Substitute::Install` places the gallery provider beside a copied upstream
+//!   module whose marker is load-bearing, so re-materialising that original
+//!   would let the next install copy the re-export over the native copy.
+//!   `Substitute::Install` remains the owner of the update and gallery provider
+//!   placement. An explicit `Substitute` Freeze row lifts this default
+//!   restriction (the row is the product's decision). No store reader exists
+//!   for service tokens; the token list is the product's declared decision.
+//!
+//! Because: a gate, fold rule or selection is one product fact, and a tree
+//! build and a watched module must not disagree about it.
 
 use std::path::Path;
 
@@ -76,22 +92,22 @@ pub struct Struct {
 	/// The `DisableUIFixes` gate: true skips the UI/rendering payloads.
 	pub DisableUIFixes:bool,
 
-	/// The substitution contracts the store resolved (empty: no `Substitute`
-	/// row maps to `Substitution` yet).
+	/// The substitution contracts the store and the declared registry
+	/// resolved.
 	pub Contracts:Vec<Substitute::Type::Substitution>,
 
-	/// The disabled subjects the store resolved (empty: no `Disable` kind).
+	/// The disabled subjects the product declared.
 	pub Disabled:Vec<Disable::Selection>,
 
 	/// The configuration selections the store's `Configure` rows resolved.
 	pub Configure_Selections:Vec<Configure::Selection>,
 
-	/// The sequential entries the store resolved (empty: no `Sequential`
-	/// kind).
+	/// The sequential entries the product declared.
 	pub Sequential_Selections:Vec<Sequential::Selection>,
 }
 
-/// The selection families the store's `Freeze` rows resolve to.
+/// The selection families the store's `Freeze` rows and the product's declared
+/// facts resolve to.
 struct Resolved {
 	/// The substitution contracts.
 	Contracts:Vec<Substitute::Type::Substitution>,
@@ -143,24 +159,39 @@ pub fn Fn(Out:&Path, Disable:bool, DisableUIFixes:bool) -> Struct {
 	}
 }
 
-/// Resolve the selection families from the store's `Freeze` rows.
+/// The contracts Rest ships a provider for.
+fn Default_Contracts() -> Vec<Substitute::Type::Substitution> {
+	Substitute::Contract::Realised()
+}
+
+/// The service tokens the whole-tree `Apply` pass may materialise.
 ///
-/// A missing or unreadable store resolves every family empty and prints a
-/// note; it never falls back to `Witness`.
+/// The update contracts are registration surfaces and the gallery provider is
+/// installed beside a copied upstream module by `Substitute::Install`; only
+/// the telemetry re-export is safe to apply here.
+const Services:&[&str] = &["telemetryService"];
+
+/// Resolve the selection families from the store's `Freeze` rows and the
+/// product's declared facts.
+///
+/// A missing or unreadable store resolves every store-driven family empty and
+/// prints a note; it never falls back to `Witness` for contracts.
 fn Resolve(Store:&Path, Variant:Option<&str>) -> Resolved {
 	let mut Out = Resolved {
-		Contracts:Vec::new(),
+		Contracts:Default_Contracts(),
 
-		Disabled:Vec::new(),
+		Disabled:Disable::Witness(),
 
 		Configure:Vec::new(),
 
-		Sequential:Vec::new(),
+		Sequential:Sequential::Witness(),
 	};
 
 	if !Store.is_file() {
 		println!(
-			"note\tproduct selections: store {} is absent; Disable, Configure, Sequential and Substitute resolve empty",
+			"note\tproduct selections: store {} is absent; Configure resolves \
+			 empty, Contracts use the declared registry, Disable and \
+			 Sequential use the declared selections",
 			Store.display()
 		);
 
@@ -182,6 +213,10 @@ fn Resolve(Store:&Path, Variant:Option<&str>) -> Resolved {
 			return Out;
 		},
 	};
+
+	let mut Freeze_Contracts:Vec<Substitute::Type::Substitution> = Vec::new();
+
+	let mut Saw_Substitute = false;
 
 	for Each in Rows {
 		match Each.Kind.as_str() {
@@ -223,20 +258,180 @@ fn Resolve(Store:&Path, Variant:Option<&str>) -> Resolved {
 			},
 
 			"Substitute" => {
-				println!(
-					"skipped\tsubstitute freeze {}: one Freeze row cannot fill a Substitution contract",
-					Each.ID
-				);
+				Saw_Substitute = true;
+
+				match Freeze_Contract(&Each) {
+					Some(Contract) => Freeze_Contracts.push(Contract),
+
+					None => {
+						println!(
+							"skipped\tsubstitute freeze {}: target `{}`, key `{}` and value `{}` name no registered substitution contract",
+							Each.ID, Each.Target, Each.Key, Each.Value
+						);
+					},
+				}
 			},
 
 			_ => {},
 		}
 	}
 
+	if Saw_Substitute {
+		Out.Contracts = Freeze_Contracts;
+	}
+
 	Out
 }
 
+/// One `Substitute` Freeze row as a substitution contract.
+fn Freeze_Contract(
+	Row:&Store::Freeze::Type,
+) -> Option<Substitute::Type::Substitution> {
+	let Value:serde_json::Value = serde_json::from_str(&Row.Value).ok()?;
+
+	let Known = || -> Option<Substitute::Type::Substitution> {
+		Substitute::Contract::Registry().into_iter().find(|Each| {
+			Each.OriginalModule == Row.Target
+				|| Each.Service == Row.Key
+				|| Each.Identity == Row.Key
+		})
+	};
+
+	match Value {
+		serde_json::Value::Bool(false) => None,
+
+		serde_json::Value::Bool(true) => Known(),
+
+		serde_json::Value::String(Text) => match Known() {
+			Some(Each) => Some(Each),
+
+			None => Substitute::Contract::Registry()
+				.into_iter()
+				.find(|Each| {
+					Each.ProviderModule == Text || Each.Identity == Text
+				}),
+		},
+
+		serde_json::Value::Object(Object) => {
+			let Provider = Object
+				.get("providerModule")
+				.or_else(|| Object.get("provider"))
+				.and_then(|Each| Each.as_str())?
+				.to_string();
+
+			let mut Exports:Vec<Substitute::Type::ExportBinding> = Vec::new();
+
+			if let Some(Items) =
+				Object.get("exports").and_then(|Each| Each.as_array())
+			{
+				for Item in Items {
+					match Item {
+						serde_json::Value::String(Name) => {
+							Exports.push(Substitute::Type::ExportBinding {
+								Original:Name.clone(),
+
+								Replacement:Name.clone(),
+							});
+						},
+
+						serde_json::Value::Object(Prop) => {
+							let Some(Original) = Prop
+								.get("original")
+								.and_then(|Each| Each.as_str())
+								.map(str::to_string)
+							else {
+								continue;
+							};
+
+							let Replacement = Prop
+								.get("replacement")
+								.and_then(|Each| Each.as_str())
+								.map(str::to_string)
+								.unwrap_or_else(|| Original.clone());
+
+							Exports.push(Substitute::Type::ExportBinding {
+								Original,
+
+								Replacement,
+							});
+						},
+
+						_ => {},
+					}
+				}
+			}
+
+			let IncludeDefault = Object
+				.get("includeDefault")
+				.and_then(|Each| Each.as_bool())
+				.unwrap_or(false);
+
+			let Identity = Object
+				.get("identity")
+				.and_then(|Each| Each.as_str())
+				.unwrap_or(Row.ID.as_str())
+				.to_string();
+
+			let Surface = match Object
+				.get("surface")
+				.and_then(|Each| Each.as_str())
+				.unwrap_or("Export")
+			{
+				"Registration" => Substitute::Type::Surface::Registration,
+
+				_ => Substitute::Type::Surface::Export,
+			};
+
+			let Service = Substitute::Contract::Registry()
+				.into_iter()
+				.find(|Each| {
+					Each.Service == Row.Key
+						|| Each.Identity == Row.Key
+						|| Each.OriginalModule == Row.Target
+				})
+				.map(|Each| Each.Service)
+				.unwrap_or("");
+
+			Some(Substitute::Type::Substitution {
+				Exports,
+
+				Identity,
+
+				IncludeDefault,
+
+				OriginalModule:Row.Target.clone(),
+
+				ProviderModule:Provider,
+
+				Service,
+
+				Surface,
+			})
+		},
+
+		_ => None,
+	}
+}
+
 impl Struct {
+	/// The service tokens the whole-tree `Apply` pass may materialise.
+	///
+	/// An explicit `Substitute` Freeze row is authoritative and lifts the
+	/// default restriction to `telemetryService`.
+	fn Applied_Services(&self) -> &'static [&'static str] {
+		let Explicit = self.Contracts.iter().any(|Each| {
+			!Substitute::Contract::Realised()
+				.iter()
+				.any(|Known| Known.Identity == Each.Identity)
+		});
+
+		match Explicit {
+			true => &[],
+
+			false => Services,
+		}
+	}
+
 	/// The whole-tree policy `Apply::Configured` takes.
 	pub fn Policy(&self) -> Apply::Policy<'_> {
 		Apply::Policy {
@@ -251,6 +446,8 @@ impl Struct {
 			Drag:Some(&self.Drag),
 
 			Sequential:&self.Sequential_Selections,
+
+			Services:self.Applied_Services(),
 
 			Skip:self.Disable,
 
@@ -280,7 +477,7 @@ impl Struct {
 
 				Sequential:&self.Sequential_Selections,
 
-				Services:&[],
+				Services:self.Applied_Services(),
 
 				Skip:self.Disable,
 

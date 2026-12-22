@@ -11,8 +11,9 @@
 //!   or `<Prefix>/out/...` entry to its `src/` and `out/` roots; any other
 //!   entry (such as a `dist/` bundle) answers `None`.
 //! - `Compile(&Layout::Struct) -> Result<()>`: compiles every built-in
-//!   extension whose manifest declares a per-file `out/` entry from its `src/`
-//!   tree, counting already-built, missing and bundled extensions.
+//!   extension whose manifest declares a per-file `out/` `main` or `browser`
+//!   entry from its `src/` tree, counting already-built, missing and bundled
+//!   extensions.
 //! - `MUST` keep the first root's id: a later root cannot displace an id
 //!   already seen (mechanism: `HashSet::insert`).
 //! - Refuses read, JSON or compile failures with an error (mechanism:
@@ -338,7 +339,8 @@ fn Resolve(Value:&mut Value, NLS:&Map<String, Value>) {
 	}
 }
 
-/// The source root and output root one `main` entry compiles from and to.
+/// The source root and output root one `main`/`browser` entry compiles from
+/// and to.
 ///
 /// `out/...` reads `src/`; `client/out/...` reads `client/src/`. A `dist/`
 /// entry is a bundle and has no per-file roots, so it answers `None`. The
@@ -371,14 +373,15 @@ pub fn Roots(Directory:&Path, Entry:&str) -> Option<(PathBuf, PathBuf)> {
 /// Compile every built-in extension whose manifest declares a per-file `out/`
 /// entry point, from its own `src/` tree.
 ///
-/// A built-in extension declares a node `main` either under `out/`
-/// (`./out/main`, `./out/extension`) or under a nested client tree
-/// (`./client/out/node/htmlClientMain`). The source root is the directory
-/// before `out/` with `src` in place of `out`: `out/` reads `src/`,
-/// `client/out/` reads `client/src/`. Each root compiles with the same compiler
-/// the editor tree uses; an entry outside `out/` (a `dist/` bundle) is counted,
-/// not guessed at. An entry that already exists is counted without
-/// recompiling.
+/// A built-in extension declares a node `main` and/or a web `browser` entry,
+/// either under `out/` (`./out/main`, `./out/extension`) or under a nested
+/// client tree (`./client/out/node/htmlClientMain`). Both fields are read:
+/// the node host runs `main` and the web workbench runs `browser`. The source
+/// root is the directory before `out/` with `src` in place of `out`: `out/`
+/// reads `src/`, `client/out/` reads `client/src/`. Each root compiles with the
+/// same compiler the editor tree uses; an entry outside `out/` (a `dist/`
+/// bundle) is counted, not guessed at. An entry that already exists is counted
+/// without recompiling.
 ///
 /// # Errors
 ///
@@ -421,58 +424,76 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 			.unwrap_or("?")
 			.to_string();
 
-		// The node host runs `main`; `browser` is the web-worker entry the
-		// workbench does not use in this product.
-		let Entry = R!(Let_Some(R!(Parsed |> Key("main") |> Texted), Entry, {
-			continue;
-		}));
+		// The node host runs `main`; the web workbench runs `browser`. Both
+		// may be per-file `out/` entries or `dist/` bundles.
+		let mut Entries:Vec<String> = Vec::new();
 
-		let Relative = Entry.trim_start_matches("./").to_string();
+		for Field in ["main", "browser"] {
+			if let Some(Text) =
+				Parsed.get(Field).and_then(|Each| Each.as_str())
+			{
+				let Text = Text.trim().to_string();
 
-		// Already built (incremental run): the entry or its `.js` is there.
-		if Directory.join(&Relative).exists()
-			|| Directory.join(format!("{}.js", Relative)).exists()
-		{
-			Ready += 1;
-
-			continue;
+				if !Text.is_empty() && !Entries.contains(&Text) {
+					Entries.push(Text);
+				}
+			}
 		}
 
-		// `out/...` reads `src/`; `client/out/...` reads `client/src/`.
-		let Some((Source, Output)) = Roots(&Directory, &Relative) else {
-			Bundled += 1;
+		for Entry in Entries {
+			let Relative = Entry.trim_start_matches("./").to_string();
 
-			continue;
-		};
+			if Relative.is_empty() {
+				continue;
+			}
 
-		if !Source.is_dir() {
-			Missing += 1;
+			// Already built (incremental run): the entry or its `.js` is
+			// there.
+			if Directory.join(&Relative).exists()
+				|| Directory.join(format!("{}.js", Relative)).exists()
+			{
+				Ready += 1;
 
-			println!(
-				"extensions	warn: {} declares main {} but has no {}",
-				DirectoryName,
-				Relative,
-				Source.display()
-			);
+				continue;
+			}
 
-			continue;
+			// `out/...` reads `src/`; `client/out/...` reads `client/src/`.
+			let Some((Source, Output)) = Roots(&Directory, &Relative) else {
+				Bundled += 1;
+
+				continue;
+			};
+
+			if !Source.is_dir() {
+				Missing += 1;
+
+				println!(
+					"extensions	warn: {} declares main/browser {} but has \
+					 no {}",
+					DirectoryName,
+					Relative,
+					Source.display()
+				);
+
+				continue;
+			}
+
+			crate::Compiler::Run::Fn(
+				crate::Configuration::Compile::Struct::Fn(
+					vec![vec![R!(Source |> Lossy)]],
+					vec![
+						"node_modules".to_string(),
+						".d.ts".to_string(),
+						"/test/".to_string(),
+					],
+					R!(Output |> Lossy),
+				),
+				false,
+			)
+			.await?;
+
+			Built += 1;
 		}
-
-		crate::Compiler::Run::Fn(
-			crate::Configuration::Compile::Struct::Fn(
-				vec![vec![R!(Source |> Lossy)]],
-				vec![
-					"node_modules".to_string(),
-					".d.ts".to_string(),
-					"/test/".to_string(),
-				],
-				R!(Output |> Lossy),
-			),
-			false,
-		)
-		.await?;
-
-		Built += 1;
 	}
 
 	println!(

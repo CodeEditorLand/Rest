@@ -223,6 +223,8 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 			Banner:None,
 
 			KeepNames:false,
+
+			CodeSplitting:None,
 		})
 		.map_err(|Each| anyhow!("rolldown: {Each}"))?;
 

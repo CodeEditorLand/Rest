@@ -5,22 +5,25 @@
 //! - `Struct::Fn() -> Self`: a Rolldown bundler wrapper.
 //! - `Struct::Build(&self, &Configuration::Bundle::Struct) ->
 //!   anyhow::Result<Outcome::Struct>`: maps the bundle configuration (entries,
-//!   output directory, file pattern, format, minification, tree shaking, source
-//!   maps, externals) to `Bundler::Options`, runs Rolldown, and returns the
+//!   output directory, file pattern, format, platform, minification, tree
+//!   shaking, source maps, externals, aliases, defines, banner, keep-names and
+//!   chunk splitting) to `Bundler::Options`, runs Rolldown, and returns the
 //!   bundled file list and output directory.
 //! - Refuses a Rolldown build or write failure as `anyhow::Error` naming the
 //!   entries (mechanism: `Result`).
+//! - Refuses an unknown `Format` or `Platform` spelling as `anyhow::Error`
+//!   (mechanism: `match` returning `Err`).
 //!
 //! ## Limits
 //!
 //! - `Watch` is not implemented through Rolldown's watcher here; a watch
-//!   request runs one bundle.
-//! - `SplitChunks` is left to Rolldown's defaults (shared chunks are emitted
-//!   into the same output directory).
+//!   request runs one bundle. Rest's `CLI::Run::Watch` owns live watching.
+//! - `SplitChunks` maps to Rolldown's `code_splitting` gate: true keeps
+//!   automatic shared chunks, false inlines dynamic imports into the entry.
 
 use std::path::{Path, PathBuf};
 
-use rolldown::{OutputFormat, SourceMapType};
+use rolldown::{OutputFormat, Platform, SourceMapType};
 
 use crate::{Bundle::Outcome, Bundler, Configuration};
 
@@ -67,6 +70,21 @@ impl Struct {
 			},
 		};
 
+		let Platform = match Config.Platform.to_ascii_lowercase().as_str() {
+			"node" => Platform::Node,
+
+			"browser" => Platform::Browser,
+
+			"neutral" => Platform::Neutral,
+
+			Other => {
+				return Err(anyhow::anyhow!(
+					"unknown bundle platform `{Other}` (node, browser, \
+					 neutral)"
+				));
+			},
+		};
+
 		let EntryFileNames = match Config.OutputFile.is_empty() {
 			true => String::from("[name].js"),
 
@@ -96,7 +114,7 @@ impl Struct {
 
 			Format:Some(Format),
 
-			Platform:Some(rolldown::Platform::Browser),
+			Platform:Some(Platform),
 
 			Minify:Config.Minify,
 
@@ -106,15 +124,17 @@ impl Struct {
 
 			SourceMap,
 
-			Alias:Vec::new(),
+			Alias:Config.Alias.clone(),
 
 			EntryFileNames:Some(EntryFileNames.clone()),
 
-			Define:Vec::new(),
+			Define:Config.Define.clone(),
 
-			Banner:None,
+			Banner:Config.Banner.clone(),
 
-			KeepNames:false,
+			KeepNames:Config.KeepNames,
+
+			CodeSplitting:Some(Config.SplitChunks),
 		})
 		.map_err(|Cause| anyhow::anyhow!(Cause))?;
 

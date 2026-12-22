@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Struct`: the build mode, output directory and file pattern, source maps,
-//!   minification, tree shaking, target, format, declarations, watch,
-//!   externals, entries and chunk splitting.
+//!   minification, tree shaking, target, format, platform, declarations, watch,
+//!   externals, entries, chunk splitting, aliases, compile-time defines, banner
+//!   and name preservation.
 //! - `Struct::Requires(&self) -> bool`: whether the mode needs actual bundling;
 //!   forwards to `Bundle::Mode::Enum::Requires`.
 //! - `Struct::Compiler(&self) -> Compiler::Struct`: the compiler options a
@@ -21,6 +22,8 @@
 //!   true`, `ExperimentalDecorators: true` and `UseDefineForClassFields: false`
 //!   regardless of the fields on this struct.
 //! - `Format` is a free string; an unknown spelling parses to CommonJS.
+//! - `Platform` is a free string; `Bundle::Rolldown` refuses an unknown
+//!   spelling rather than guessing a platform.
 
 use crate::{Bundle::Mode, Configuration::Compiler};
 
@@ -54,6 +57,9 @@ pub struct Struct {
 	/// Module format (`commonjs`, `esmodule`, `amd`, `umd`).
 	pub Format:String,
 
+	/// Target platform (`browser`, `node`, `neutral`).
+	pub Platform:String,
+
 	/// Emit declaration files.
 	pub Declarations:bool,
 
@@ -68,6 +74,18 @@ pub struct Struct {
 
 	/// Split the output into chunks.
 	pub SplitChunks:bool,
+
+	/// `(specifier prefix, replacement)` aliases.
+	pub Alias:Vec<(String, String)>,
+
+	/// Compile-time defines (`name`, replacement expression text).
+	pub Define:Vec<(String, String)>,
+
+	/// Banner text prepended to the bundle.
+	pub Banner:Option<String>,
+
+	/// Keep function names when minifying.
+	pub KeepNames:bool,
 }
 
 impl Default for Struct {
@@ -81,7 +99,15 @@ impl Default for Struct {
 
 			Format:"esmodule".to_string(),
 
+			Alias:Vec::new(),
+
+			Banner:None,
+
+			Define:Vec::new(),
+
 			InlineSourceMap:false,
+
+			KeepNames:false,
 
 			Minify:false,
 
@@ -90,6 +116,8 @@ impl Default for Struct {
 			OutputDir:"out".to_string(),
 
 			OutputFile:"{name}.js".to_string(),
+
+			Platform:"browser".to_string(),
 
 			SourceMap:true,
 

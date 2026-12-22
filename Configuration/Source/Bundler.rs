@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Options`: one bundle request - entries, output file or directory, format,
-//!   platform, minification, tree shaking, externals, source maps, aliases and
-//!   entry file names.
+//!   platform, minification, tree shaking, externals, source maps, aliases,
+//!   entry file names, defines, banner, keep-names and code splitting.
 //! - `Run(Options) -> Result<(), String>`: builds a `rolldown::Bundler` from
 //!   the options and writes the bundle; refuses a Rolldown build or write error
 //!   as `Err` (mechanism: `Result`).
@@ -26,6 +26,7 @@ use std::path::{Path, PathBuf};
 use rolldown::{
 	Bundler,
 	BundlerOptions,
+	CodeSplittingMode,
 	InputItem,
 	IsExternal,
 	OutputFormat,
@@ -82,6 +83,10 @@ pub struct Options {
 
 	/// Keep function names when minifying.
 	pub KeepNames:bool,
+
+	/// Whether dynamic imports may become separate chunks; `None` keeps
+	/// Rolldown's default (enabled).
+	pub CodeSplitting:Option<bool>,
 }
 
 impl Options {
@@ -117,6 +122,8 @@ impl Options {
 			Banner:None,
 
 			KeepNames:false,
+
+			CodeSplitting:None,
 		}
 	}
 }
@@ -242,6 +249,8 @@ pub fn Run(Options:Options) -> Result<(), String> {
 
 			false => None,
 		},
+
+		code_splitting:Options.CodeSplitting.map(CodeSplittingMode::Bool),
 
 		..BundlerOptions::default()
 	})
