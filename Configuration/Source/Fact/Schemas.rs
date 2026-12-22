@@ -6,7 +6,7 @@
 //!   interface, type alias, class or enum declaration with name, kind, line,
 //!   members, heritage names and holes.
 //! - `MUST` record a member's `Kind` as `method` when its signature has a `(`
-//!   before any `:` and `property` otherwise (mechanism: `Member_Kind`).
+//!   before any `:` and `property` otherwise (mechanism: `MemberKind::Fn`).
 //! - `MUST` flag a type text containing `extends `, `infer `, `keyof `, `typeof
 //!   `, `: any` or ` any,` as a `Hole` with expected `Type` (mechanism:
 //!   `Holes_Of`).
@@ -20,17 +20,22 @@
 //!   records a hole instead.
 //! - Leaves `ID`, `Module`, `Side` and `SourceSha256` empty or `None` for the
 //!   scan to fill.
-//! - `_Member_Spans` is kept only so the `TSSignature` import is used.
+//!
+//! Cohesive mechanism: `From` and `Collector` are one declaration visitor; the
+//! slice, line, base, hole and member helpers run on its state.
 //!
 //! Because: boundaries, traits and typed holes need the declaration surface,
 //! not just service ids; a hole is explicit evidence.
+
+pub mod MemberKind;
+
+pub mod MemberName;
 
 use oxc_ast::ast::{
 	Class,
 	Declaration,
 	TSEnumDeclaration,
 	TSInterfaceDeclaration,
-	TSSignature,
 	TSTypeAliasDeclaration,
 };
 use oxc_ast_visit::{Visit, walk};
@@ -42,7 +47,11 @@ pub(crate) fn From<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Schema::Type> {
-	let mut Collector = Collector { Out:Vec::new(), Text };
+	let mut Collector = Collector {
+		Lines:crate::Fact::Match::Extract::Index::Struct::New(Text),
+		Out:Vec::new(),
+		Text,
+	};
 
 	Collector.visit_program(Program);
 
@@ -53,6 +62,9 @@ pub(crate) fn From<'a>(
 struct Collector<'a> {
 	/// The full source text.
 	Text:&'a str,
+
+	/// The line index of `Text`.
+	Lines:crate::Fact::Match::Extract::Index::Struct,
 
 	/// The declarations collected so far.
 	Out:Vec<Store::Schema::Type>,
@@ -69,11 +81,7 @@ impl<'a> Collector<'a> {
 	}
 
 	/// The 1-based line at `Start`.
-	fn Line(&self, Start:u32) -> u32 {
-		let At = (Start as usize).min(self.Text.len());
-
-		self.Text[..At].bytes().filter(|Each| *Each == b'\n').count() as u32 + 1
-	}
+	fn Line(&self, Start:u32) -> u32 { self.Lines.Line(Start) }
 
 	/// Build a schema row with the common defaults.
 	fn Base(
@@ -126,26 +134,6 @@ impl<'a> Collector<'a> {
 		} else {
 			Vec::new()
 		}
-	}
-}
-
-/// The member name: the leading identifier before `(`, `:`, `?`, `<` or space.
-fn Member_Name(Text:&str) -> String {
-	Text.chars()
-		.take_while(|Each| {
-			Each.is_alphanumeric() || *Each == '_' || *Each == '$'
-		})
-		.collect()
-}
-
-/// The member kind from its signature text.
-fn Member_Kind(Text:&str) -> &'static str {
-	match (Text.find('('), Text.find(':')) {
-		(Some(P), Some(C)) if P < C => "method",
-
-		(Some(_), None) => "method",
-
-		_ => "property",
 	}
 }
 
@@ -286,19 +274,13 @@ impl<'a> Collector<'a> {
 		}
 
 		One.Members.push(Store::Schema::Member {
-			Kind:Member_Kind(&Text).to_string(),
+			Kind:MemberKind::Fn(&Text).to_string(),
 
-			Name:Member_Name(&Text),
+			Name:MemberName::Fn(&Text),
 
 			Signature:Text.clone(),
 		});
 
 		One.Holes.extend(self.Holes_Of(&Text));
 	}
-}
-
-/// Keeps the `TSSignature` import used; not called by the collector.
-#[allow(dead_code)]
-fn _Member_Spans(Body:&[TSSignature<'_>]) -> Vec<oxc_span::Span> {
-	Body.iter().map(|Each| Each.span()).collect()
 }

@@ -9,7 +9,7 @@
 //!   source `<Relative>`.
 //! - `MUST` take the entry identifier from the first non-empty string among
 //!   `command`, `id`, `title`, `path`, `language`, `view`, `name` for an array
-//!   entry, and from the object key for a map section (mechanism: `Entry_Of`).
+//!   entry, and from the object key for a map section (mechanism: `Entry::Fn`).
 //! - Refuses a manifest without a `contributes` object with an empty vector,
 //!   and an array entry without a known string identifier with no row
 //!   (mechanism: `Option`/`match`).
@@ -22,6 +22,8 @@
 //!
 //! Because: the manifest contribution plane was not inventoried, so as surfaces
 //! every contribution joins the same table as channels and commands.
+
+pub mod Entry;
 
 use serde_json::Value;
 
@@ -80,7 +82,7 @@ pub fn From(
 		match Value {
 			Value::Array(Items) => {
 				for Item in Items {
-					if let Some(Entry) = Entry_Of(Item) {
+					if let Some(Entry) = Entry::Fn(Item) {
 						Mut_Push(Section, &Entry, &mut Out);
 					}
 				}
@@ -99,18 +101,4 @@ pub fn From(
 	Out.sort_by(|A, B| A.ID.cmp(&B.ID));
 
 	Out
-}
-
-/// The identifier of one contribution entry: the first string field among the
-/// known identifier keys.
-fn Entry_Of(Item:&Value) -> Option<String> {
-	for Key in ["command", "id", "title", "path", "language", "view", "name"] {
-		if let Some(Text) = Item.get(Key).and_then(|Each| Each.as_str()) {
-			if !Text.is_empty() {
-				return Some(Text.to_string());
-			}
-		}
-	}
-
-	None
 }

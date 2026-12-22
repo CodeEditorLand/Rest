@@ -4,7 +4,8 @@
 //!
 //! - `Hit`: one motif occurrence in one module: `Motif` (callee name) and
 //!   `Line`.
-//! - `From(<Text>, &Program) -> Vec<Hit>`: every call expression whose callee
+//! - `From(<Text>, &Program) -> Vec<Hit::Struct>`: every call expression whose
+//!   callee
 //!   is an identifier or member property, whose name is not noise and whose
 //!   first argument is a string literal or object expression, with its line.
 //! - `MUST` drop noise names (shorter than 5 chars, `_`/`$`-prefixed or listed
@@ -22,19 +23,15 @@
 //!
 //! Because: a motif no `FactKind` claims is a candidate fact kind, so the scan
 //! counts them in the same single pass.
+//!
+//! Implementation detail: `Noise` and `Is_Noise` are the noise fence, used only
+//! by the `Collector` visit.
+
+pub mod Hit;
 
 use oxc_ast::ast::{CallExpression, Expression};
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::GetSpan;
-
-/// One motif occurrence in one module.
-pub struct Hit {
-	/// The callee name of the call.
-	pub Motif:String,
-
-	/// The 1-based line of the call.
-	pub Line:u32,
-}
 
 /// Common JavaScript/TypeScript member names and keywords: every file calls
 /// them, so they say nothing about a feature's declaration surface.
@@ -274,8 +271,15 @@ fn Is_Noise(Name:&str) -> bool {
 }
 
 /// Collect the callee motifs of one parsed program.
-pub fn From<'a>(Text:&'a str, Program:&oxc_ast::ast::Program<'a>) -> Vec<Hit> {
-	let mut Collector = Collector { Out:Vec::new(), Text };
+pub fn From<'a>(
+	Text:&'a str,
+	Program:&oxc_ast::ast::Program<'a>,
+) -> Vec<Hit::Struct> {
+	let mut Collector = Collector {
+		Lines:crate::Fact::Match::Extract::Index::Struct::New(Text),
+		Out:Vec::new(),
+		Text,
+	};
 
 	Collector.visit_program(Program);
 
@@ -287,8 +291,11 @@ struct Collector<'a> {
 	/// The full source text.
 	Text:&'a str,
 
+	/// The line index of `Text`.
+	Lines:crate::Fact::Match::Extract::Index::Struct,
+
 	/// The motifs collected so far.
-	Out:Vec<Hit>,
+	Out:Vec<Hit::Struct>,
 }
 
 impl<'a> Visit<'a> for Collector<'a> {
@@ -311,15 +318,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 		match Motif.filter(|Name| !Is_Noise(Name) && Declares) {
 			Some(Motif) => {
-				let Start = (It.span.start as usize).min(self.Text.len());
+				let Line = self.Lines.Line(It.span.start);
 
-				let Line = self.Text[..Start]
-					.bytes()
-					.filter(|Each| *Each == b'\n')
-					.count() as u32
-					+ 1;
-
-				self.Out.push(Hit { Line, Motif });
+				self.Out.push(Hit::Struct { Line, Motif });
 			},
 
 			None => {},

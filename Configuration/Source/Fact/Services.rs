@@ -6,6 +6,9 @@
 //!   BBTreeSet<String>)`: every `createDecorator<T>('id')` binding with id,
 //!   symbol, type, line and resolution evidence, plus the referenced identifier
 //!   names.
+//! - `From_With(<Text>, <Program>, &[Store::FactKind::Type])`: the same with
+//!   the caller's declared fact kinds, so a per-file scan does not rebuild the
+//!   table.
 //! - `Side_Of(<Module>) -> String`: `browser` for `/browser/`, `node` for
 //!   `/node/`, `both` for `/common/`, else `unknown`.
 //! - `MUST` take service rows from the generic `Fact::Match` walk filtered to
@@ -13,7 +16,7 @@
 //! - `MUST` resolve a file-local string constant passed as the first
 //!   `createDecorator` argument (`const ID = 'diagnosticsService'; const
 //!   IDiagnosticsService = createDecorator<IDiagnosticsService>(ID);`) through
-//!   the `Consts` table (mechanism: `Fact::Match::Extract::Key_Of`).
+//!   the `Consts` table (mechanism: `Fact::Match::Extract::Key::Fn`).
 //! - Refuses a `createDecorator` call whose first argument is neither a string
 //!   literal nor a file-local string constant as a service id (mechanism:
 //!   `Fact::Match` key extraction).
@@ -43,14 +46,24 @@ pub fn From<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> (Vec<Store::Service::Type>, BBTreeSet<String>) {
+	From_With(Text, Program, crate::Fact::Kinds::Static())
+}
+
+/// Collect the service declarations and referenced identifier names from one
+/// parsed program with the caller's declared fact kinds.
+pub fn From_With<'a>(
+	Text:&'a str,
+
+	Program:&oxc_ast::ast::Program<'a>,
+
+	Kinds:&[Store::FactKind::Type],
+) -> (Vec<Store::Service::Type>, BBTreeSet<String>) {
 	let mut Names = Names_Collector { Names:BBTreeSet::new() };
 
 	Names.visit_program(Program);
 
-	let Kinds = crate::Fact::Kinds::Defaults();
-
 	(
-		crate::Fact::Match::From(Text, Program, &Kinds)
+		crate::Fact::Match::From(Text, Program, Kinds)
 			.into_iter()
 			.filter(|Hit| Hit.ID == "Services")
 			.map(|Hit| {

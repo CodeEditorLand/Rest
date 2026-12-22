@@ -2,9 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Paths>) -> anyhow::Result<Outcome>`: derives every fact from one walk
+//! - `Fn(<Paths>) -> anyhow::Result<Outcome::Struct>`: derives every fact from
+//!   one walk
 //!   of the upstream source with the default fact kinds.
-//! - `With(<Paths>, <Kinds>) -> anyhow::Result<Outcome>`: the same walk with
+//! - `With(<Paths>, <Kinds>) -> anyhow::Result<Outcome::Struct>`: the same walk
+//!   with
 //!   the given declared kinds plus any promoted from the store.
 //! - `Outcome`: every derived record family plus `Matched`, `Scanned` and
 //!   `Skipped` coverage counts.
@@ -43,6 +45,8 @@ pub mod History;
 
 pub mod Merge;
 
+pub mod Outcome;
+
 pub mod Partial;
 
 use std::path::Path;
@@ -51,69 +55,11 @@ use rayon::prelude::*;
 
 use crate::Layout;
 
-/// Every derived record and the coverage of the pass.
-pub struct Outcome {
-	/// Declared service ids with side and dependents.
-	pub Services:Vec<Store::Service::Type>,
-
-	/// Consumers derived from the service and reference maps.
-	pub Consumers:Vec<Store::Consumer::Type>,
-
-	/// Channel ids declared by services.
-	pub Channels:Vec<Store::Channel::Type>,
-
-	/// Top-level TypeScript declaration schemas.
-	pub Schemas:Vec<Store::Schema::Type>,
-
-	/// Proxy interfaces.
-	pub Proxies:Vec<Store::Proxy::Type>,
-
-	/// Condition expressions (`when` clauses).
-	pub Conditions:Vec<Store::Condition::Type>,
-
-	/// Command ids.
-	pub Commands:Vec<Store::Command::Type>,
-
-	/// Keybinding rows matched by the generic matcher.
-	pub Keybindings:Vec<Store::Keybinding::Type>,
-
-	/// Extension point ids.
-	pub ExtensionPoints:Vec<Store::ExtensionPoint::Type>,
-
-	/// Menu command rows.
-	pub Menus:Vec<Store::Menu::Type>,
-
-	/// Const state enums as families.
-	pub StateFamilies:Vec<Store::StateFamily::Type>,
-
-	/// `onDid*` and `onWill*` event members.
-	pub Events:Vec<Store::Event::Type>,
-
-	/// IPC, extension-API, Tauri and channel surface rows.
-	pub Surfaces:Vec<Store::Surface::Type>,
-
-	/// Mined call motifs with counts and samples.
-	pub Mined:Vec<Store::Mined::Type>,
-
-	/// Prompt and agent source folders the pointer file declares.
-	pub PromptLocations:Vec<Common::Agent::Directory::Row>,
-
-	/// Upstream exported constants reflected from the pointer files.
-	pub Constants:Vec<crate::Fact::Constants::Row>,
-
-	/// Hits per `FactKind` id (including promoted kinds): the matcher's
-	/// coverage of the declared patterns.
-	pub Matched:Vec<(String, usize)>,
-
-	/// Files read, parsed and collected.
-	pub Scanned:usize,
-
-	/// Files skipped because the read or parse failed.
-	pub Skipped:usize,
-}
-
 /// One candidate file: its path, walk-relative name and the text read once
 /// for both the enum pre-pass and the per-file collector.
+///
+/// Implementation detail: `Source` is the walk's own carrier, used only by
+/// `With`.
 struct Source {
 	Path:std::path::PathBuf,
 
@@ -124,8 +70,8 @@ struct Source {
 
 /// Derive all facts from one walk of the upstream source with the declared
 /// fact kinds.
-pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome> {
-	With(Paths, &crate::Fact::Kinds::Defaults())
+pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<Outcome::Struct> {
+	With(Paths, crate::Fact::Kinds::Static())
 }
 
 /// Derive all facts from one walk with the given fact kinds: the declared
@@ -134,7 +80,7 @@ pub fn With(
 	Paths:&Layout::Struct,
 
 	Kinds:&[Store::FactKind::Type],
-) -> anyhow::Result<Outcome> {
+) -> anyhow::Result<Outcome::Struct> {
 	let Root = Path::new(Paths.Dependency).join(Paths.Source);
 
 	// Collect the candidate files first, in walk order; each file is then

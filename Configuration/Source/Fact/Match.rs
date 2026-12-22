@@ -4,24 +4,25 @@
 //!
 //! - `Hit`: one matched fact: `ID` (fact kind), `Key`, `Line`, `Target`,
 //!   `Service`, `Interface`, `Props`, `Call_Line` and `Symbol`.
-//! - `From(<Text>, &Program, &[Store::FactKind::Type]) -> Vec<Hit>`: runs every
+//! - `From(<Text>, &Program, &[Store::FactKind::Type]) -> Vec<Hit::Struct>`:
+//!   runs every
 //!   declared kind over one parsed program with an empty enum table.
 //! - `From_With(<Text>, &Program, &[Store::FactKind::Type], &BBTreeMap) ->
-//!   Vec<Hit>`: the same with an external key table (`Enum.Member -> value`)
+//!   Vec<Hit::Struct>`: the same with an external key table (`Enum.Member -> value`)
 //!   preloaded into the constant map.
 //! - `MUST` match only rows whose `Claimed` is true, whose `Node` matches,
 //!   whose `Callee` list contains the callee name, and whose `Form` matches the
-//!   callee form (mechanism: `Find`/`Form_Ok`).
+//!   callee form (mechanism: `Find`/`Form::Fn`).
 //! - Refuses a kind whose node or callee does not match with no hit (mechanism:
 //!   `Option`/`match`); a non-numeric argument position falls back to index 0
 //!   rather than refusing the row.
 //! - `MUST` resolve a key that is a parameter of a same-file top-level helper
-//!   function through that function's same-file call sites: when `Key_Of`
-//!   yields `None` and `Extract::Key_Ident` names a parameter of the enclosing
-//!   top-level function, one hit is emitted per call site with `Key` resolved
-//!   from the call's argument at the parameter's index and `Line`/`Call_Line`
-//!   set to the call site line (mechanism: `Helpers_Of` pre-pass, `Site` table
-//!   and `Collector::visit_function`).
+//!   function through that function's same-file call sites: when `Key` yields
+//!   `None` and `Extract::Key::Identifier::Fn` names a parameter of the
+//!   enclosing top-level function, one hit is emitted per call site with `Key`
+//!   resolved from the call's argument at the parameter's index and
+//!   `Line`/`Call_Line` set to the call site line (mechanism: `Helpers_Of`
+//!   pre-pass, `Site` table and `Collector::visit_function`).
 //!
 //! ## Limits
 //!
@@ -35,10 +36,20 @@
 //!   literals and the supplied enum table (`Enums`), not from file-local
 //!   variables.
 //!
+//! Cohesive mechanism: `From`, `From_With`, `Site`, `Helpers`, `Site_Collector`,
+//! `Helpers_Of` and `Collector` are one matcher: the visitor owns the helper
+//! pre-pass and the constant table it resolves keys through.
+//!
 //! Because: key extraction and target text live in `Extract` and `Target`, so
 //! this module is only the selection and the visitor that emits hits.
 
+pub mod Callee;
+
 pub mod Extract;
+
+pub mod Form;
+
+pub mod Hit;
 
 pub mod Target;
 
@@ -55,40 +66,6 @@ use oxc_ast::ast::{
 use oxc_ast_visit::{Visit, walk};
 use oxc_syntax::scope::ScopeFlags;
 
-/// One matched fact: the kind, the literal key, the line, and for calls the
-/// second argument text and the first service-shaped identifier in it.
-pub struct Hit {
-	/// The fact kind id that matched (`Commands`, `Channels`, ...).
-	pub ID:String,
-
-	/// The literal or resolved key at the declared argument position.
-	pub Key:String,
-
-	/// The 1-based line of the key.
-	pub Line:u32,
-
-	/// The second argument's source text, normalised and capped at 160 chars.
-	pub Target:String,
-
-	/// The first service-shaped identifier in `Target`, or empty.
-	pub Service:String,
-
-	/// The call's generic type arguments without angle brackets, or empty.
-	pub Interface:String,
-
-	/// The object-argument properties `(name, text)` when the argument is an
-	/// object literal (string literal value, else the expression's source
-	/// text).
-	pub Props:Vec<(String, String)>,
-
-	/// The line of the call itself (the key may be an object property on
-	/// another line).
-	pub Call_Line:u32,
-
-	/// The binding identifier of a `VariableDeclarator` hit (empty for calls).
-	pub Symbol:String,
-}
-
 /// Run every declared kind over one parsed program.
 pub fn From<'a>(
 	Text:&'a str,
@@ -96,7 +73,7 @@ pub fn From<'a>(
 	Program:&oxc_ast::ast::Program<'a>,
 
 	Kinds:&[Store::FactKind::Type],
-) -> Vec<Hit> {
+) -> Vec<Hit::Struct> {
 	From_With(Text, Program, Kinds, &bbtree::unsync::BBTreeMap::new())
 }
 
@@ -111,14 +88,16 @@ pub fn From_With<'a>(
 	Kinds:&[Store::FactKind::Type],
 
 	Enums:&bbtree::unsync::BBTreeMap<String, String>,
-) -> Vec<Hit> {
+) -> Vec<Hit::Struct> {
 	let mut Consts = bbtree::unsync::BBTreeMap::new();
 
 	for (Key, Value) in Enums.iter() {
 		Consts.insert(Key.clone(), Value.clone());
 	}
 
-	let Helpers = Helpers_Of(Text, Program, &Consts);
+	let Lines = Extract::Index::Struct::New(Text);
+
+	let Helpers = Helpers_Of(Text, Program, &Consts, &Lines);
 
 	let mut Collector = Collector {
 		Consts,
@@ -130,6 +109,8 @@ pub fn From_With<'a>(
 		Helpers,
 
 		Kinds,
+
+		Lines,
 
 		Out:Vec::new(),
 
@@ -161,6 +142,8 @@ struct Helpers {
 struct Site_Collector<'a> {
 	Text:&'a str,
 
+	Lines:&'a Extract::Index::Struct,
+
 	Params:&'a bbtree::unsync::BBTreeMap<String, Vec<String>>,
 
 	Consts:&'a bbtree::unsync::BBTreeMap<String, String>,
@@ -170,12 +153,12 @@ struct Site_Collector<'a> {
 
 impl<'a> Visit<'a> for Site_Collector<'_> {
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
-		match Callee_Name(&It.callee) {
+		match Callee::Fn(&It.callee) {
 			Some(Callee) => {
 				if self.Params.contains_key(&Callee) {
 					let Args:Vec<Option<String>> = (0..It.arguments.len())
 						.map(|Index| {
-							Extract::Arg_Value(
+							Extract::Argument::Value::Fn(
 								self.Text,
 								It,
 								Index,
@@ -184,7 +167,7 @@ impl<'a> Visit<'a> for Site_Collector<'_> {
 						})
 						.collect();
 
-					let Line = Extract::Line_Of(self.Text, It.span.start);
+					let Line = self.Lines.Line(It.span.start);
 
 					self.Sites.push((Callee, Site { Args, Line }));
 				}
@@ -199,13 +182,15 @@ impl<'a> Visit<'a> for Site_Collector<'_> {
 
 /// Collect the same-file top-level `FunctionDeclaration` parameter names and
 /// the same-file call sites per helper callee, each argument resolved through
-/// `Extract::Arg_Value`.
+/// `Extract::Argument::Value::Fn`.
 fn Helpers_Of<'a>(
 	Text:&'a str,
 
 	Program:&Program<'a>,
 
 	Consts:&bbtree::unsync::BBTreeMap<String, String>,
+
+	Lines:&'a Extract::Index::Struct,
 ) -> Helpers {
 	let mut Params:bbtree::unsync::BBTreeMap<String, Vec<String>> =
 		bbtree::unsync::BBTreeMap::new();
@@ -239,36 +224,17 @@ fn Helpers_Of<'a>(
 
 	let mut Sites:Vec<(String, Site)> = Vec::new();
 
-	let mut Collector =
-		Site_Collector { Consts, Params:&Params, Sites:&mut Sites, Text };
+	let mut Collector = Site_Collector {
+		Consts,
+		Lines,
+		Params:&Params,
+		Sites:&mut Sites,
+		Text,
+	};
 
 	Collector.visit_program(Program);
 
 	Helpers { Params, Sites }
-}
-
-/// The callee name for an identifier or static member call.
-fn Callee_Name(Callee:&Expression<'_>) -> Option<String> {
-	match Callee {
-		Expression::Identifier(One) => Some(One.name.to_string()),
-
-		Expression::StaticMemberExpression(One) => {
-			Some(One.property.name.to_string())
-		},
-
-		_ => None,
-	}
-}
-
-/// Whether the callee matches the declared form (`Member`, `Bare` or any).
-fn Form_Ok(Form:&str, Callee:&Expression<'_>) -> bool {
-	match Form {
-		"Member" => matches!(Callee, Expression::StaticMemberExpression(_)),
-
-		"Bare" => matches!(Callee, Expression::Identifier(_)),
-
-		_ => true,
-	}
 }
 
 /// Collects fact hits from one program.
@@ -276,11 +242,14 @@ struct Collector<'a> {
 	/// The full source text.
 	Text:&'a str,
 
+	/// The line index of `Text`.
+	Lines:Extract::Index::Struct,
+
 	/// The fact kind rows to interpret.
 	Kinds:&'a [Store::FactKind::Type],
 
 	/// The hits collected so far.
-	Out:Vec<Hit>,
+	Out:Vec<Hit::Struct>,
 
 	/// The file-local and enum constant table.
 	Consts:bbtree::unsync::BBTreeMap<String, String>,
@@ -310,7 +279,7 @@ impl<'a> Collector<'a> {
 			Each.Claimed
 				&& Each.Node == Node
 				&& Each.Callee.split(',').any(|Name| Name.trim() == Callee)
-				&& Form_Ok(&Each.Form, Form)
+				&& Form::Fn(&Each.Form, Form)
 		})
 	}
 }
@@ -340,7 +309,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 	}
 
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
-		match Callee_Name(&It.callee) {
+		match Callee::Fn(&It.callee) {
 			Some(Callee) => {
 				match self.Find("CallExpression", &Callee, &It.callee) {
 					Some(Kind) => {
@@ -354,7 +323,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 							.and_then(|Each| Each.parse::<usize>().ok())
 							.unwrap_or(0);
 
-						match Extract::Key_Of(
+						match Extract::Key::Fn(
 							self.Text,
 							It,
 							&Arg,
@@ -368,25 +337,22 @@ impl<'a> Visit<'a> for Collector<'a> {
 									return;
 								}
 
-								let Target = Target::Target_Of(self.Text, It);
+								let Target = Target::Fn(self.Text, It);
 
-								let Service = Target::First_Service(&Target);
+								let Service = Target::Service::Fn(&Target);
 
 								let Interface =
-									Target::Interface_Of(self.Text, It);
+									Target::Interface::Fn(self.Text, It);
 
 								let Props =
-									Extract::Props_Of(self.Text, It, Index);
+									Extract::Properties::Fn(self.Text, It, Index);
 
-								self.Out.push(Hit {
-									Call_Line:Extract::Line_Of(
-										self.Text,
-										It.span.start,
-									),
+								self.Out.push(Hit::Struct {
+									Call_Line:self.Lines.Line(It.span.start),
 									ID,
 									Interface,
 									Key,
-									Line:Extract::Line_Of(self.Text, Start),
+									Line:self.Lines.Line(Start),
 									Props,
 									Service,
 									Symbol:String::new(),
@@ -399,25 +365,25 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 								if let Some((Enclosing, Params)) = Current {
 									if let Some(Param) =
-										Extract::Key_Ident(It, &Arg)
+										Extract::Key::Identifier::Fn(It, &Arg)
 									{
 										if let Some(Position) = Params
 											.iter()
 											.position(|Each| *Each == Param)
 										{
-											let Target = Target::Target_Of(
+											let Target = Target::Fn(
 												self.Text, It,
 											);
 
 											let Service =
-												Target::First_Service(&Target);
+												Target::Service::Fn(&Target);
 
 											let Interface =
-												Target::Interface_Of(
+												Target::Interface::Fn(
 													self.Text, It,
 												);
 
-											let Props = Extract::Props_Of(
+											let Props = Extract::Properties::Fn(
 												self.Text, It, Index,
 											);
 
@@ -438,7 +404,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 													continue;
 												}
 
-												self.Out.push(Hit {
+												self.Out.push(Hit::Struct {
 													Call_Line:Site.Line,
 													ID:ID.clone(),
 													Interface:Interface.clone(),
@@ -534,7 +500,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 		match &It.init {
 			Some(Expression::CallExpression(Call)) => {
-				match Callee_Name(&Call.callee) {
+				match Callee::Fn(&Call.callee) {
 					Some(Callee) => {
 						match self.Find(
 							"VariableDeclarator",
@@ -544,7 +510,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 							Some(Kind) => {
 								let ID = Kind.ID.clone();
 
-								match Extract::Key_Of(
+								match Extract::Key::Fn(
 									self.Text,
 									Call,
 									&Kind.Arg.clone(),
@@ -568,20 +534,14 @@ impl<'a> Visit<'a> for Collector<'a> {
 											_ => String::new(),
 										};
 
-										self.Out.push(Hit {
-											Call_Line:Extract::Line_Of(
-												self.Text,
-												It.span.start,
-											),
+										self.Out.push(Hit::Struct {
+											Call_Line:self.Lines.Line(It.span.start),
 											ID,
-											Interface:Target::Interface_Of(
+											Interface:Target::Interface::Fn(
 												self.Text, Call,
 											),
 											Key,
-											Line:Extract::Line_Of(
-												self.Text,
-												It.span.start,
-											),
+											Line:self.Lines.Line(It.span.start),
 											Props:Vec::new(),
 											Service:String::new(),
 											Symbol,

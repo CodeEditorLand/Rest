@@ -7,7 +7,7 @@
 //!   plane `RendererExtHost`, mechanism `vscode-api`, key
 //!   `<namespace>.<member>` and source `<Relative>:<line>`.
 //! - `MUST` record the line of the member expression (mechanism:
-//!   `Match::Extract::Line_Of`).
+//!   `Match::Extract::Index`).
 //! - Refuses a member read whose receiver is not `vscode.<namespace>` as a row
 //!   (mechanism: nested match on static member expressions).
 //!
@@ -34,7 +34,12 @@ pub fn From(
 
 	Relative:&str,
 ) -> Vec<Store::Surface::Type> {
-	let mut Collector = Collector { Out:Vec::new(), Relative, Text };
+	let mut Collector = Collector {
+		Lines:crate::Fact::Match::Extract::Index::Struct::New(Text),
+		Out:Vec::new(),
+		Relative,
+		Text,
+	};
 
 	Collector.visit_program(Program);
 
@@ -45,6 +50,9 @@ pub fn From(
 struct Collector<'a> {
 	/// The full source text.
 	Text:&'a str,
+
+	/// The line index of `Text`.
+	Lines:crate::Fact::Match::Extract::Index::Struct,
 
 	/// The module path recorded in each row's `Source`.
 	Relative:&'a str,
@@ -73,10 +81,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 					let Mechanism = String::from("vscode-api");
 
-					let Line = crate::Fact::Match::Extract::Line_Of(
-						self.Text,
-						It.span().start,
-					);
+					let Line = self.Lines.Line(It.span().start);
 
 					self.Out.push(Store::Surface::Type {
 						Derivation:String::from("oxc:vscode-api"),

@@ -8,6 +8,8 @@
 //!   `Menus`) as `Store::FactKind` rows: node kind, callee or member name,
 //!   argument position or `index.property`, callee form, value form, fields and
 //!   key.
+//! - `Static() -> &'static [Store::FactKind::Type]`: the same table built once
+//!   and cached, for read-only callers (a per-file scan must not rebuild it).
 //! - `MUST` mark every returned row `Claimed: true` and `Side: "both"`
 //!   (mechanism: `Row` closure).
 //!
@@ -176,4 +178,15 @@ pub fn Defaults() -> Vec<Store::FactKind::Type> {
 			"oxc:appendMenuItem",
 		),
 	]
+}
+
+/// The default table built once and cached, for read-only callers.
+///
+/// A per-file scan passes this slice to `Fact::Match` instead of rebuilding
+/// the rows (hundreds of allocations) on every file.
+pub fn Static() -> &'static [Store::FactKind::Type] {
+	static Cached:std::sync::OnceLock<Vec<Store::FactKind::Type>> =
+		std::sync::OnceLock::new();
+
+	Cached.get_or_init(Defaults)
 }

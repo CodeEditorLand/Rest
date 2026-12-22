@@ -6,6 +6,9 @@
 //!   `createProxyIdentifier<Shape>('Name')` hit from `Fact::Match` with the
 //!   `Proxies` row, with `ID`, `Interface` (type arguments), `Line` and
 //!   derivation `oxc:createProxyIdentifier`.
+//! - `From_With(<Text>, &Program, &[Store::FactKind::Type])`: the same with
+//!   the caller's declared fact kinds, so a per-file scan does not rebuild the
+//!   table.
 //! - `MUST` keep the `Proxies` pattern in `Fact::Kinds::Defaults()` as the
 //!   source of the match; this module only maps its hits (mechanism:
 //!   `Fact::Match`).
@@ -27,7 +30,19 @@ pub fn From<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Proxy::Type> {
-	crate::Fact::Match::From(Text, Program, &crate::Fact::Kinds::Defaults())
+	From_With(Text, Program, crate::Fact::Kinds::Static())
+}
+
+/// Collect the proxy identifiers from one parsed program with the caller's
+/// declared fact kinds, so a per-file scan does not rebuild the table.
+pub fn From_With<'a>(
+	Text:&'a str,
+
+	Program:&oxc_ast::ast::Program<'a>,
+
+	Kinds:&[Store::FactKind::Type],
+) -> Vec<Store::Proxy::Type> {
+	crate::Fact::Match::From(Text, Program, Kinds)
 		.into_iter()
 		.filter(|Hit| Hit.ID == "Proxies")
 		.map(|Hit| {

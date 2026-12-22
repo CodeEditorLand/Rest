@@ -26,6 +26,10 @@
 //!   cannot cross that barrier without a larger refactor.
 //! - Only string literal initializers are collected; no constant evaluation.
 //!
+//! Cohesive mechanism: `Collector`, `From` and `Scan` are one enum visitor -
+//! `From` reads one program through the visitor and `Scan` builds the
+//! cross-file table from it.
+//!
 //! Because: channel ids and other keys are often written as enum members, and
 //! the per-file matcher cannot resolve a cross-file enum on its own.
 

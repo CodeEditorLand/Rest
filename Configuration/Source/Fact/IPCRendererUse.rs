@@ -8,7 +8,7 @@
 //!   plane `RendererMain`, mechanism `ipcRenderer`, key `<Key>`, method the
 //!   call name, source `<Relative>:<Line>`.
 //! - `MUST` resolve `<Key>` through the literal, file-local constant or enum
-//!   table forms (`Match::Extract::Key_Of` with value form `Const`).
+//!   table forms (`Match::Extract::Key::Fn` with value form `Const`).
 //! - Refuses a call whose receiver is not the identifier `ipcRenderer`, a
 //!   method outside `invoke`/`send`/`sendSync`/`on`, and a first argument that
 //!   is not a constant key (mechanism: `match`/`Option`).
@@ -35,7 +35,13 @@ pub fn From(
 
 	Enums:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Vec<Store::Surface::Type> {
-	let mut Collector = Collector { Enums, Out:Vec::new(), Relative, Text };
+	let mut Collector = Collector {
+		Enums,
+		Lines:crate::Fact::Match::Extract::Index::Struct::New(Text),
+		Out:Vec::new(),
+		Relative,
+		Text,
+	};
 
 	Collector.visit_program(Program);
 
@@ -46,6 +52,9 @@ pub fn From(
 struct Collector<'a> {
 	/// The full source text.
 	Text:&'a str,
+
+	/// The line index of `Text`.
+	Lines:crate::Fact::Match::Extract::Index::Struct,
 
 	/// The repo-relative module path recorded in each row's source.
 	Relative:&'a str,
@@ -70,7 +79,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 				if matches!(Method, "invoke" | "send" | "sendSync" | "on") {
 					if let Some((Key, Start)) =
-						crate::Fact::Match::Extract::Key_Of(
+						crate::Fact::Match::Extract::Key::Fn(
 							self.Text, It, "0", "Const", self.Enums,
 						) {
 						if !Key.is_empty() {
@@ -78,9 +87,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 							let Mechanism = String::from("ipcRenderer");
 
-							let Line = crate::Fact::Match::Extract::Line_Of(
-								self.Text, Start,
-							);
+							let Line = self.Lines.Line(Start);
 
 							self.Out.push(Store::Surface::Type {
 								Derivation:String::from("oxc:ipcRenderer"),

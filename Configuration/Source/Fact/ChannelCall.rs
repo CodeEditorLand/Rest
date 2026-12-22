@@ -9,7 +9,7 @@
 //!   `channel-call`, key `<Key>`, source `<Relative>:<Line>`, signature the
 //!   receiver text…
 //! - `MUST` resolve `<Key>` through the literal, file-local constant or enum
-//!   table forms (`Match::Extract::Key_Of` with value form `Const`)…
+//!   table forms (`Match::Extract::Key::Fn` with value form `Const`)...
 //! - Refuses a call whose receiver is not channel-shaped or whose property is
 //!   not `call`, and a call whose first argument is not a constant key
 //!   (mechanism: `match`/`Option`).
@@ -37,7 +37,13 @@ pub fn From(
 
 	Enums:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Vec<Store::Surface::Type> {
-	let mut Collector = Collector { Enums, Out:Vec::new(), Relative, Text };
+	let mut Collector = Collector {
+		Enums,
+		Lines:crate::Fact::Match::Extract::Index::Struct::New(Text),
+		Out:Vec::new(),
+		Relative,
+		Text,
+	};
 
 	Collector.visit_program(Program);
 
@@ -56,6 +62,9 @@ fn Channel_Shaped(Name:&str) -> bool {
 struct Collector<'a> {
 	/// The full source text.
 	Text:&'a str,
+
+	/// The line index of `Text`.
+	Lines:crate::Fact::Match::Extract::Index::Struct,
 
 	/// The repo-relative module path recorded in each row's source.
 	Relative:&'a str,
@@ -80,7 +89,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 				if let Some(Receiver) = Receiver {
 					if Channel_Shaped(Receiver) {
 						if let Some((Key, Start)) =
-							crate::Fact::Match::Extract::Key_Of(
+							crate::Fact::Match::Extract::Key::Fn(
 								self.Text, It, "0", "Const", self.Enums,
 							) {
 							if !Key.is_empty() {
@@ -88,9 +97,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 								let Mechanism = String::from("channel-call");
 
-								let Line = crate::Fact::Match::Extract::Line_Of(
-									self.Text, Start,
-								);
+								let Line = self.Lines.Line(Start);
 
 								self.Out.push(Store::Surface::Type {
 									Derivation:String::from("oxc:channel-call"),
