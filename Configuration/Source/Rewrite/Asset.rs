@@ -4,24 +4,26 @@
 //!
 //! - `Files(Root, Skip) -> Report`: rewrites the one owned module
 //!   `vs/base/common/network.js` under `Root` so `FileAccessImpl.uriToBrowserUri`
-//!   returns the dev origin's `https://` URL for a `file:` URI under the Rest
-//!   builtin-extensions tree (`/Static/extensions/...`) or the user extensions
-//!   root (`/Local/extensions/...`) when the page itself is `https:` (the live
-//!   dev server). WebKit blocks `vscode-file://` subresources (the Seti icon
-//!   font, extension icons and styles) as mixed content on an `https:` page, so
-//!   those assets fail to load unless they are served from the page's own https
-//!   origin; the dev server mounts both roots.
-//! - `MUST` be marker-guarded (`/* LAND_ASSET_HTTPS */`) and idempotent: a
+//!   returns the page origin's `http(s)://` URL for a built-in extension asset
+//!   under the Rest builtin-extensions tree, the virtual `/Static/extensions/`
+//!   mount, or (on HTTPS pages) the user extensions root (`/Local/extensions/`).
+//!   WebKit blocks `vscode-file://` subresources as mixed content on HTTPS, and
+//!   Chromium/WebView2 blocks custom-scheme fonts as non-CORS requests on both
+//!   HTTP and HTTPS; serving the mounted extension roots from the page origin
+//!   avoids both failures.
+//! - `MUST` be marker-guarded (`/* LAND_ASSET_ORIGIN */`) and idempotent: a
 //!   module that already carries the marker, or does not carry the compiled
 //!   `vscode-file` conversion anchor, is reported `Unchanged`.
 //! - Refuses a missing module or a skip by returning `Report::default()`.
 //!
 //! ## Limits
 //!
-//! - Maps only the two extension roots the dev server mounts (`Static/extensions`
-//!   and `Local/extensions`); any other `file:` URI keeps its `vscode-file://`
-//!   conversion and stays blocked on an `https:` page.
-//! - Embedded (`tauri:`/`http:`) pages keep the `vscode-file://` conversion.
+//! - Maps only the mounted extension roots (`Static/extensions` on HTTP/HTTPS
+//!   pages, and `Local/extensions` on HTTPS dev pages); any other `file:` URI
+//!   keeps its `vscode-file://` conversion.
+//! - The Tauri localhost plugin serves `Static/extensions` from the embedded
+//!   frontend; user extensions under `/Local/extensions` remain on the dev
+//!   server mount.
 
 use std::path::{Path, PathBuf};
 
@@ -36,7 +38,7 @@ pub struct Report {
 }
 
 /// The marker the rewritten conversion carries.
-const Marker:&str = "/* LAND_ASSET_HTTPS */";
+const Marker:&str = "/* LAND_ASSET_ORIGIN */";
 
 /// The compiled `vscode-file` conversion anchor in `network.js`.
 const Original:&str = "\t\t// Convert to `vscode-file` resource..\n\t\tif (uri.scheme === Schemas.file && ";
@@ -76,17 +78,24 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 
 	let Replacement = format!(
 		r#"		{Marker}
-		// On an https page WebKit blocks `vscode-file://` subresources as
-		// mixed content (the Seti icon font, extension icons and styles);
-		// serve the extension roots from the page origin.
-		if (uri.scheme === Schemas.file && typeof globalThis.location === "object" && globalThis.location && globalThis.location.protocol === "https:") {{
-			const __LandExtensionAt = uri.path.indexOf("{Tree}");
+		// Extension fonts/icons/styles must use the page's HTTP(S) origin:
+		// WebKit blocks `vscode-file://` as mixed content on HTTPS, while
+		// Chromium/WebView2 blocks custom-scheme fonts as non-CORS requests.
+		if ((uri.scheme === Schemas.file || uri.scheme === Schemas.vscodeFileResource) && typeof globalThis.location === "object" && globalThis.location && /^https?:$/.test(globalThis.location.protocol)) {{
+			const __LandPath = uri.path.replace(/\\/g, "/");
+			const __LandExtensionAt = __LandPath.indexOf("{Tree}");
 			if (__LandExtensionAt >= 0) {{
-				return URI.parse(globalThis.location.origin + "{Mount}" + uri.path.slice(__LandExtensionAt + "{Tree}".length));
+				return URI.parse(globalThis.location.origin + "{Mount}" + __LandPath.slice(__LandExtensionAt + "{Tree}".length));
 			}}
-			const __LandUserAt = uri.path.indexOf("{User}");
-			if (__LandUserAt >= 0) {{
-				return URI.parse(globalThis.location.origin + "{UserMount}" + uri.path.slice(__LandUserAt + "{User}".length));
+			const __LandStaticAt = __LandPath.indexOf("{Mount}");
+			if (__LandStaticAt >= 0) {{
+				return URI.parse(globalThis.location.origin + __LandPath.slice(__LandStaticAt));
+			}}
+			if (globalThis.location.protocol === "https:") {{
+				const __LandUserAt = __LandPath.indexOf("{User}");
+				if (__LandUserAt >= 0) {{
+					return URI.parse(globalThis.location.origin + "{UserMount}" + __LandPath.slice(__LandUserAt + "{User}".length));
+				}}
 			}}
 		}}
 {Original}"#,
@@ -141,6 +150,16 @@ mod tests {
 		assert!(Text.contains(Marker), "marker present");
 
 		assert!(Text.contains(Mount), "the dev-server mount is named");
+
+		assert!(
+			Text.contains("Schemas.vscodeFileResource"),
+			"custom-scheme assets are remapped as well as file URIs"
+		);
+
+		assert!(
+			Text.contains("/^https?:$/"),
+			"HTTP localhost origins are covered, not only HTTPS"
+		);
 
 		let Second = Files(&Dir, false);
 
