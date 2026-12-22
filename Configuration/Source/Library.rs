@@ -94,6 +94,8 @@ pub mod Disable;
 
 pub mod Exclude;
 
+pub mod Esbuild;
+
 pub mod Fact;
 
 pub mod Flavor;

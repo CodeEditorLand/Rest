@@ -29,6 +29,10 @@ pub mod Drag;
 
 pub mod Builtin;
 
+pub mod Search;
+
+pub mod Telemetry;
+
 pub mod Program;
 
 pub mod Payload;

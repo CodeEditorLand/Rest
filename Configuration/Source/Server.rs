@@ -43,6 +43,8 @@ pub mod Generated;
 
 pub mod Map;
 
+pub mod Polyfill;
+
 pub mod Product;
 
 pub mod Staging;
@@ -322,6 +324,25 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// node_modules replacement, the static-block and worker-URL rewrites, the
 	// icons and output-folder rewrites, and the dangling source-map comment
 	// guard. A refused module is left as compiled and reported by name.
+	//
+	// The shell polyfill bundles are derived here, at tree-build time, from
+	// the current `Rewrite/Polyfill/*.ts` and `Wind/Target/IPC`; the Rest
+	// binary no longer embeds them, so `cargo build -p Rest` is independent of
+	// Wind's Target. The payload directory the transform reads is the tree's
+	// own `rewrite/` dir (the live watch overrides it with its dev dir).
+	let Polyfills = crate::Server::Polyfill::Fn(std::path::Path::new(Paths.Target))
+		.map_err(|Each| anyhow::anyhow!(Each))?;
+
+	println!("polyfills	{Polyfills} bundle(s) written");
+
+	// SAFETY: one-shot tree build; the transform below reads the variable.
+	unsafe {
+		std::env::set_var(
+			"RestPayloadDir",
+			crate::Server::Polyfill::Dir(std::path::Path::new(Paths.Target)),
+		);
+	}
+
 	// The fold rules the store froze for this build (`Platform`/`Define`
 	// rows), scoped to the active variant; a store with no rows leaves the
 	// tree vanilla.
@@ -363,8 +384,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// In a built workbench `environmentService.isBuilt` yields no bundled
 	// extensions (the dev DOM path is empty); rewrite the scanner to read the
 	// shipped `extensions.manifest.json` instead, once, marker guarded.
-	let Builtins =
-		crate::Rewrite::Builtin::Files(std::path::Path::new(&Out), Disable);
+	let Builtins = crate::Rewrite::Builtin::Files(std::path::Path::new(&Out), Disable);
 
 	println!(
 		"builtin	{} scanner(s) rewritten \\ {} already present",
@@ -372,11 +392,38 @@ pub async fn Fn() -> anyhow::Result<()> {
 		Builtins.Unchanged
 	);
 
+	// This route has no extension host, so nothing registers a search
+	// provider; rewrite the desktop search service to register a
+	// Mountain-backed provider (search:findFiles / search:findInFiles).
+	let Searches = crate::Rewrite::Search::Files(std::path::Path::new(&Out), Disable);
+
+	println!(
+		"search	{} provider module(s) rewritten \\ {} already present",
+		Searches.Written.len(),
+		Searches.Unchanged
+	);
+
+	// The 1DS telemetry endpoints in the compiled tree point at Microsoft;
+	// rewrite them to an unreachable host (the stale NetworkProxy blocklist
+	// matched nothing).
+	let Telemetry =
+		crate::Rewrite::Telemetry::Files(std::path::Path::new(&Out), Disable);
+
+	println!(
+		"telemetry	{} endpoint module(s) rewritten \\ {} already present",
+		Telemetry.Written.len(),
+		Telemetry.Unchanged
+	);
+
 	// A map describes the text the compile produced; the transform pass
 	// rewrote some of those modules, so their maps and map comments go.
 	let mut Rewritten = Realised.Written.clone();
 
 	Rewritten.extend(Builtins.Written.iter().cloned());
+
+	Rewritten.extend(Searches.Written.iter().cloned());
+
+	Rewritten.extend(Telemetry.Written.iter().cloned());
 
 	let Dropped = Map::Fn(&Rewritten)?;
 
