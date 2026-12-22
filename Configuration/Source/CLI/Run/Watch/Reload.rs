@@ -150,9 +150,7 @@ pub async fn Fn_Mounted_Tls(
 
 	TlsDir:&Path,
 ) -> anyhow::Result<Server> {
-	let Acceptor = Tls_Acceptor(TlsDir)?;
-
-	Bind(Port, Mounts, State, Some(Acceptor)).await
+	Bind(Port, Mounts, State, Some(Tls_Acceptor(TlsDir)?)).await
 }
 
 /// The certificate and key files inside `TlsDir`: the Sky dev-server pair
@@ -408,18 +406,21 @@ async fn Respond<S:AsyncRead + AsyncWrite + Unpin>(
 		_ => "OK",
 	};
 
-	let Head = format!(
-		"HTTP/1.1 {Status} {Reason}\r\n\
+	Stream
+		.write_all(
+			format!(
+				"HTTP/1.1 {Status} {Reason}\r\n\
 		 Content-Type: {Content_Type}\r\n\
 		 Content-Length: {}\r\n\
 		 Cache-Control: no-store\r\n\
 		 Access-Control-Allow-Origin: *\r\n\
 		 Cross-Origin-Resource-Policy: cross-origin\r\n\
 		 Connection: close\r\n\r\n",
-		Body.len()
-	);
-
-	Stream.write_all(Head.as_bytes()).await?;
+				Body.len()
+			)
+			.as_bytes(),
+		)
+		.await?;
 
 	Stream.write_all(Body).await?;
 
@@ -519,14 +520,13 @@ async fn Serve<S:AsyncRead + AsyncWrite + Unpin>(
 	}
 
 	let Some(File) = Mount::Resolve(Mounts, Path) else {
-		let Body =
-			serde_json::json!({"error":"not found","path":Path}).to_string();
-
 		return Respond(
 			Stream,
 			404,
 			"application/json; charset=utf-8",
-			Body.as_bytes(),
+			serde_json::json!({"error":"not found","path":Path})
+				.to_string()
+				.as_bytes(),
 		)
 		.await;
 	};

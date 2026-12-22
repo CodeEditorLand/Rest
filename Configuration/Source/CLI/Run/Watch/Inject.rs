@@ -108,10 +108,8 @@ fn Collect(Dir:&Path, Out:&mut Vec<PathBuf>) {
 		let Path = Each.path();
 
 		if Path.is_dir() {
-			let Name = Each.file_name();
-
 			if matches!(
-				Name.to_str(),
+				Each.file_name().to_str(),
 				Some(
 					"Static"
 						| "node_modules"

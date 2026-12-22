@@ -29,21 +29,26 @@ pub fn Fn(Receipts:&[super::Receipt::Struct]) -> Vec<super::Change::Struct> {
 			None => (Each.Ids.clone(), Vec::new()),
 
 			Some(Before) => {
-				let Added:Vec<String> = Each
-					.Ids
-					.iter()
-					.filter(|Id| !Before.Ids.contains(Id))
-					.cloned()
-					.collect();
-
-				let Removed:Vec<String> = Before
-					.Ids
-					.iter()
-					.filter(|Id| !Each.Ids.contains(Id))
-					.cloned()
-					.collect();
-
-				(Added, Removed)
+				(
+					{
+						let Eliminated:Vec<String> = Each
+							.Ids
+							.iter()
+							.filter(|Id| !Before.Ids.contains(Id))
+							.cloned()
+							.collect();
+						Eliminated
+					},
+					{
+						let Eliminated:Vec<String> = Before
+							.Ids
+							.iter()
+							.filter(|Id| !Each.Ids.contains(Id))
+							.cloned()
+							.collect();
+						Eliminated
+					},
+				)
 			},
 		};
 

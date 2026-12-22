@@ -19,10 +19,9 @@
 
 (function () {
 	try {
-		var E = new EventSource("https://127.0.0.1:__LAND_PORT__/events");
-
-		E.onmessage = function () {
-			window.location.reload();
-		};
+		new EventSource("https://127.0.0.1:__LAND_PORT__/events").onmessage =
+			function () {
+				window.location.reload();
+			};
 	} catch (_) {}
 })();

@@ -186,7 +186,7 @@ pub fn Run(Options:Options) -> Result<(), String> {
 			false => Some(Options.Define.iter().cloned().collect()),
 		};
 
-	let BundlerOptions = BundlerOptions {
+	let mut Bundler = Bundler::new(BundlerOptions {
 		input:Some(
 			Options
 				.Entries
@@ -246,10 +246,8 @@ pub fn Run(Options:Options) -> Result<(), String> {
 		},
 
 		..BundlerOptions::default()
-	};
-
-	let mut Bundler = Bundler::new(BundlerOptions)
-		.map_err(|Each| format!("rolldown: {Each:?}"))?;
+	})
+	.map_err(|Each| format!("rolldown: {Each:?}"))?;
 
 	futures::executor::block_on(Bundler.write())
 		.map_err(|Each| format!("rolldown write: {Each:?}"))?;

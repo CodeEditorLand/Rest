@@ -126,16 +126,14 @@ pub fn Fn(
 	let Changes = crate::Fact::Scan::History::Changes::Fn(&All);
 
 	if Json {
-		let Value = serde_json::json!({
-			"Changes": &Changes,
-			"Receipts": &All,
-			"Timeline": &Timeline,
-		});
-
 		println!(
 			"{}",
-			serde_json::to_string_pretty(&Value)
-				.map_err(|Each| anyhow::anyhow!("json: {Each}"))?
+			serde_json::to_string_pretty(&serde_json::json!({
+				"Changes": &Changes,
+				"Receipts": &All,
+				"Timeline": &Timeline,
+			}))
+			.map_err(|Each| anyhow::anyhow!("json: {Each}"))?
 		);
 
 		return Ok(());

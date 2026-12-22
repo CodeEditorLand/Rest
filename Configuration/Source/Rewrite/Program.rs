@@ -26,6 +26,9 @@
 //!   `Sequential_Loader_For`, `Icon_*`, `OutputFolder_*`,
 //!   `Substitute_Re_Export_*`, `Loader_Base_URL_For`, `Worker_URL_For`)
 //!   substitute placeholders in the included `.ts` programs.
+//! - Each program is read from the live payload directory
+//!   (`RestPayloadDir/Program/<Path>.js`) when a watch session wrote it there,
+//!   else the compile-time embedded copy (mechanism: `Live_Compiled`).
 //!
 //! ## Limits
 //!
@@ -126,7 +129,10 @@ pub struct Step {
 	/// Where the program goes relative to the match.
 	pub Place:Place,
 
-	/// The program source to place.
+	/// The path of the program under `Program/` (the live copy's key).
+	pub Path:&'static str,
+
+	/// The embedded program source to place (fallback when no live copy).
 	pub Program:&'static str,
 }
 
@@ -176,6 +182,12 @@ macro_rules! Program {
 /// through the same macro, so the include path has one spelling.
 pub(crate) use Program;
 
+/// Read one compiled program from the live payload directory when a watch
+/// session wrote it there, else the embedded copy.
+fn Live(Path:&str, Embedded:&'static str) -> String {
+	crate::Rewrite::Live_Compiled("Program", Path, Embedded)
+}
+
 const Boot_Listeners:&str = Program!("Boot/Listeners");
 
 const Boot_ResolveConfig:&str = Program!("Boot/ResolveConfig");
@@ -222,7 +234,15 @@ const Worker_Classic_Import_Program:&str = Program!("Worker/ClassicImport");
 
 /// The programs and shapes for `code/electron-browser/workbench/workbench.js`.
 const Boot_Steps:[Step; 6] = [
-	Step { Find:Find::Module, Place:Place::Prepend, Program:Boot_Listeners },
+	Step {
+		Find:Find::Module,
+
+		Place:Place::Prepend,
+
+		Path:"Boot/Listeners",
+
+		Program:Boot_Listeners,
+	},
 	Step {
 		Find:Find::Variable_Await_Call(
 			"configuration",
@@ -231,12 +251,16 @@ const Boot_Steps:[Step; 6] = [
 
 		Place:Place::Before,
 
+		Path:"Boot/ResolveConfig",
+
 		Program:Boot_ResolveConfig,
 	},
 	Step {
 		Find:Find::Call_Statement("setupNLS"),
 
 		Place:Place::Before,
+
+		Path:"Boot/Backfill",
 
 		Program:Boot_Backfill,
 	},
@@ -245,6 +269,8 @@ const Boot_Steps:[Step; 6] = [
 
 		Place:Place::Before,
 
+		Path:"Boot/ImportModule",
+
 		Program:Boot_ImportModule,
 	},
 	Step {
@@ -252,12 +278,16 @@ const Boot_Steps:[Step; 6] = [
 
 		Place:Place::After,
 
+		Path:"Boot/ImportDone",
+
 		Program:Boot_ImportDone,
 	},
 	Step {
 		Find:Find::Member_Call_Statement("result", "main"),
 
 		Place:Place::Replace,
+
+		Path:"Boot/Main",
 
 		Program:Boot_Main,
 	},
@@ -274,12 +304,16 @@ const Checkpoint_Steps:[Step; 6] = [
 
 		Place:Place::Wrap,
 
+		Path:"Checkpoint/ElectronIPCMainProcessService",
+
 		Program:Checkpoint_CP1,
 	},
 	Step {
 		Find:Find::New_Expression("NativeWorkbenchEnvironmentService"),
 
 		Place:Place::Wrap,
+
+		Path:"Checkpoint/NativeWorkbenchEnvironmentService",
 
 		Program:Checkpoint_CP2,
 	},
@@ -288,12 +322,16 @@ const Checkpoint_Steps:[Step; 6] = [
 
 		Place:Place::Wrap,
 
+		Path:"Checkpoint/SharedProcessService",
+
 		Program:Checkpoint_CP3,
 	},
 	Step {
 		Find:Find::New_Expression("FileService"),
 
 		Place:Place::Wrap,
+
+		Path:"Checkpoint/FileService",
 
 		Program:Checkpoint_CP4,
 	},
@@ -302,12 +340,16 @@ const Checkpoint_Steps:[Step; 6] = [
 
 		Place:Place::Before,
 
+		Path:"Checkpoint/PromiseAll",
+
 		Program:Checkpoint_PromiseAll,
 	},
 	Step {
 		Find:Find::Variable_New("workbench", "Workbench"),
 
 		Place:Place::Before,
+
+		Path:"Checkpoint/Workbench",
 
 		Program:Checkpoint_Workbench,
 	},
@@ -325,12 +367,16 @@ const Enablement_Steps:[Step; 6] = [
 
 		Place:Place::Before,
 
+		Path:"Enablement/Store",
+
 		Program:Enablement_Store,
 	},
 	Step {
 		Find:Find::Method("remove"),
 
 		Place:Place::Before,
+
+		Path:"Enablement/Remove",
 
 		Program:Enablement_Remove,
 	},
@@ -339,12 +385,16 @@ const Enablement_Steps:[Step; 6] = [
 
 		Place:Place::Before,
 
+		Path:"Enablement/Get",
+
 		Program:Enablement_Get,
 	},
 	Step {
 		Find:Find::Method("getBoolean"),
 
 		Place:Place::Before,
+
+		Path:"Enablement/GetBoolean",
 
 		Program:Enablement_GetBoolean,
 	},
@@ -353,12 +403,16 @@ const Enablement_Steps:[Step; 6] = [
 
 		Place:Place::Before,
 
+		Path:"Enablement/GetNumber",
+
 		Program:Enablement_GetNumber,
 	},
 	Step {
 		Find:Find::Method("getObject"),
 
 		Place:Place::Before,
+
+		Path:"Enablement/GetObject",
 
 		Program:Enablement_GetObject,
 	},
@@ -375,6 +429,8 @@ const Configuration_Steps:[Step; 1] = [Step {
 
 	Place:Place::Before,
 
+	Path:"Configuration/Overlay",
+
 	Program:Configuration_Overlay,
 }];
 
@@ -383,8 +439,15 @@ pub fn Configuration() -> &'static [Step] { &Configuration_Steps }
 
 /// The programs and shapes for the titlebar parts: one module-level program
 /// that stamps the Tauri drag region as the workbench mounts its titlebar.
-const Drag_Steps:[Step; 1] =
-	[Step { Find:Find::Module, Place:Place::Prepend, Program:Drag_Titlebar }];
+const Drag_Steps:[Step; 1] = [Step {
+	Find:Find::Module,
+
+	Place:Place::Prepend,
+
+	Path:"Drag/Titlebar",
+
+	Program:Drag_Titlebar,
+}];
 
 /// The `Drag` programs and shapes.
 pub fn Drag() -> &'static [Step] { &Drag_Steps }
@@ -564,7 +627,8 @@ pub fn Fn_Values(
 			_ => "",
 		};
 
-		let Program = Render_Program(Step.Program, Anchor, Values);
+		let Program =
+			Render_Program(&Live(Step.Path, Step.Program), Anchor, Values);
 
 		let (Start, End, Replacement) = match Step.Place {
 			Place::Prepend => (0usize, 0usize, format!("{}\n", Program)),
@@ -674,11 +738,7 @@ pub fn Sequential_Loader_For(Imports:&[String]) -> String {
 	let Count = Imports.len().to_string();
 
 	Render_Program(
-		{
-			let Eliminated:&str = Program!("Sequential/Loader");
-
-			Eliminated
-		},
+		&Live("Sequential/Loader", Program!("Sequential/Loader")),
 		"",
 		&[("__LAND_IMPORTS__", &List), ("__LAND_COUNT__", &Count)],
 	)
@@ -688,21 +748,13 @@ pub fn Sequential_Loader_For(Imports:&[String]) -> String {
 /// `Worker/ModuleBootstrap.ts`).
 pub fn Worker_Module_Bootstrap(Entry:&str, Scripts:&[String]) -> String {
 	let Lines = Script_Lines(
-		{
-			let Eliminated:&str = Program!("Worker/ModuleImport");
-
-			Eliminated
-		},
+		&Live("Worker/ModuleImport", Program!("Worker/ModuleImport")),
 		Entry,
 		Scripts,
 	);
 
 	Fill_Scripts(
-		{
-			let Eliminated:&str = Program!("Worker/ModuleBootstrap");
-
-			Eliminated
-		},
+		&Live("Worker/ModuleBootstrap", Program!("Worker/ModuleBootstrap")),
 		&Lines,
 	)
 }
@@ -710,14 +762,14 @@ pub fn Worker_Module_Bootstrap(Entry:&str, Scripts:&[String]) -> String {
 /// The classic-worker bootstrap for one entry and script list (from
 /// `Worker/ClassicBootstrap.ts`).
 pub fn Worker_Classic_Bootstrap(Entry:&str, Scripts:&[String]) -> String {
-	let Lines = Script_Lines(Worker_Classic_Import_Program, Entry, Scripts);
+	let Lines = Script_Lines(
+		&Live("Worker/ClassicImport", Worker_Classic_Import_Program),
+		Entry,
+		Scripts,
+	);
 
 	Fill_Scripts(
-		{
-			let Eliminated:&str = Program!("Worker/ClassicBootstrap");
-
-			Eliminated
-		},
+		&Live("Worker/ClassicBootstrap", Program!("Worker/ClassicBootstrap")),
 		&Lines,
 	)
 }
@@ -725,14 +777,14 @@ pub fn Worker_Classic_Bootstrap(Entry:&str, Scripts:&[String]) -> String {
 /// The shared-worker bootstrap for one entry (from
 /// `Worker/SharedBootstrap.ts`).
 pub fn Worker_Shared_Bootstrap(Entry:&str) -> String {
-	let Lines = Script_Lines(Worker_Classic_Import_Program, Entry, &[]);
+	let Lines = Script_Lines(
+		&Live("Worker/ClassicImport", Worker_Classic_Import_Program),
+		Entry,
+		&[],
+	);
 
 	Fill_Scripts(
-		{
-			let Eliminated:&str = Program!("Worker/SharedBootstrap");
-
-			Eliminated
-		},
+		&Live("Worker/SharedBootstrap", Program!("Worker/SharedBootstrap")),
 		&Lines,
 	)
 }
@@ -769,11 +821,7 @@ fn Fill_Scripts(Program:&str, Lines:&str) -> String {
 /// One bare re-export statement (from `Substitute/ReExportBare.ts`).
 pub fn Substitute_Re_Export_Bare(Original:&str, Specifier:&str) -> String {
 	Render_Program(
-		{
-			let Eliminated:&str = Program!("Substitute/ReExportBare");
-
-			Eliminated
-		},
+		&Live("Substitute/ReExportBare", Program!("Substitute/ReExportBare")),
 		"",
 		&[("__LAND_ORIGINAL__", Original), ("__LAND_SPECIFIER__", Specifier)],
 	)
@@ -788,11 +836,7 @@ pub fn Substitute_Re_Export_Alias(
 	Specifier:&str,
 ) -> String {
 	Render_Program(
-		{
-			let Eliminated:&str = Program!("Substitute/ReExportAlias");
-
-			Eliminated
-		},
+		&Live("Substitute/ReExportAlias", Program!("Substitute/ReExportAlias")),
 		"",
 		&[
 			("__LAND_REPLACEMENT__", Replacement),
@@ -805,11 +849,10 @@ pub fn Substitute_Re_Export_Alias(
 /// The default re-export statement (from `Substitute/ReExportDefault.ts`).
 pub fn Substitute_Re_Export_Default(Specifier:&str) -> String {
 	Render_Program(
-		{
-			let Eliminated:&str = Program!("Substitute/ReExportDefault");
-
-			Eliminated
-		},
+		&Live(
+			"Substitute/ReExportDefault",
+			Program!("Substitute/ReExportDefault"),
+		),
 		"",
 		&[("__LAND_SPECIFIER__", Specifier)],
 	)
@@ -818,11 +861,7 @@ pub fn Substitute_Re_Export_Default(Specifier:&str) -> String {
 /// The loader base URL for one application path (from `Loader/BaseURL.ts`).
 pub fn Loader_Base_URL_For(Application:&str) -> String {
 	Render(
-		{
-			let Eliminated:&str = Program!("Loader/BaseURL");
-
-			Eliminated
-		},
+		&Live("Loader/BaseURL", Program!("Loader/BaseURL")),
 		"",
 		&[("__LAND_APPLICATION__", Application)],
 	)
@@ -832,11 +871,7 @@ pub fn Loader_Base_URL_For(Application:&str) -> String {
 /// `Worker/URL.ts`).
 pub fn Worker_URL_For(Application:&str, Entry:&str) -> String {
 	Render(
-		{
-			let Eliminated:&str = Program!("Worker/URL");
-
-			Eliminated
-		},
+		&Live("Worker/URL", Program!("Worker/URL")),
 		"",
 		&[("__LAND_APPLICATION__", Application), ("__LAND_ENTRY__", Entry)],
 	)
@@ -861,11 +896,7 @@ pub fn Icon_Chain_For(
 	let File_Escaped = Escape(File_Scheme);
 
 	Render(
-		{
-			let Eliminated:&str = Program!("Icon/Chain");
-
-			Eliminated
-		},
+		&Live("Icon/Chain", Program!("Icon/Chain")),
 		"",
 		&[
 			("__LAND_SCHEME__", Scheme_Escaped.as_str()),
@@ -880,11 +911,7 @@ pub fn Icon_Chain_For(
 /// The output-folder promise shape (from `OutputFolder/Shape.ts`).
 pub fn OutputFolder_Shape() -> String {
 	Render(
-		{
-			let Eliminated:&str = Program!("OutputFolder/Shape");
-
-			Eliminated
-		},
+		&Live("OutputFolder/Shape", Program!("OutputFolder/Shape")),
 		"",
 		&[("__LAND_UNDEFINED__", "undefined")],
 	)
@@ -893,11 +920,7 @@ pub fn OutputFolder_Shape() -> String {
 /// The output-folder rejection handler (from `OutputFolder/Catch.ts`).
 pub fn OutputFolder_Catch_Handler() -> String {
 	Render(
-		{
-			let Eliminated:&str = Program!("OutputFolder/Catch");
-
-			Eliminated
-		},
+		&Live("OutputFolder/Catch", Program!("OutputFolder/Catch")),
 		"",
 		&[("__LAND_UNDEFINED__", "undefined")],
 	)
@@ -906,15 +929,7 @@ pub fn OutputFolder_Catch_Handler() -> String {
 /// The icon rules join expression for one collection name (from
 /// `Icon/JoinShape.ts`).
 pub fn Icon_Join_Shape(Subject:&str) -> String {
-	Render(
-		{
-			let Eliminated:&str = Program!("Icon/JoinShape");
-
-			Eliminated
-		},
-		Subject,
-		&[],
-	)
+	Render(&Live("Icon/JoinShape", Program!("Icon/JoinShape")), Subject, &[])
 }
 
 /// A readable name for the shape, used in the refusal message.

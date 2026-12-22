@@ -121,13 +121,12 @@ pub fn Packages(Land:&Path) -> Vec<Package> {
 			continue;
 		};
 
-		let Has = Value
+		if Value
 			.get("scripts")
 			.and_then(|Each| Each.get("prepublishOnly"))
 			.and_then(|Each| Each.as_str())
-			.is_some();
-
-		if Has {
+			.is_some()
+		{
 			Out.push(Package {
 				Name:Name.to_string(),
 

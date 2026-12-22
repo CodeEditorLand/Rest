@@ -127,7 +127,7 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 		Alias.push((Key.to_string(), Value.to_string()));
 	}
 
-	let Request = Bundler::Options {
+	Bundler::Run(Bundler::Options {
 		Cwd:std::env::current_dir().ok(),
 
 		Entries:vec![std::path::PathBuf::from(&Options.Entry)],
@@ -161,7 +161,6 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 		Banner:Options.Banner.clone(),
 
 		KeepNames:Options.KeepNames,
-	};
-
-	Bundler::Run(Request).map_err(anyhow::Error::msg)
+	})
+	.map_err(anyhow::Error::msg)
 }

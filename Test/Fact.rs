@@ -187,14 +187,13 @@ fn const_resolved_command_line_is_call_site_and_alias_read() {
 	)
 	.parse();
 
-	let Alias_Rows =
-		Rest::Fact::Commands::From(&Alias_Text, &Alias_Parsed.program);
-
 	assert!(
-		Alias_Rows.iter().any(|Each| {
-			Each.ID == "editor.action.diffReview.next"
-				&& Each.Derivation == "oxc:registerCommandAlias"
-		}),
+		Rest::Fact::Commands::From(&Alias_Text, &Alias_Parsed.program)
+			.iter()
+			.any(|Each| {
+				Each.ID == "editor.action.diffReview.next"
+					&& Each.Derivation == "oxc:registerCommandAlias"
+			}),
 		"the alias call is read"
 	);
 }
@@ -215,11 +214,10 @@ fn consts_scan_resolves_imported_channel_name() {
 
 	let Use_Text = std::fs::read_to_string(&Use).expect("the use module reads");
 
-	let Table =
-		Rest::Fact::Consts::Scan(&[(&Decl, &Decl_Text), (&Use, &Use_Text)]);
-
 	assert_eq!(
-		Table.get("LOCAL_FILE_SYSTEM_CHANNEL_NAME").map(|Each| Each.as_str()),
+		Rest::Fact::Consts::Scan(&[(&Decl, &Decl_Text), (&Use, &Use_Text)])
+			.get("LOCAL_FILE_SYSTEM_CHANNEL_NAME")
+			.map(|Each| Each.as_str()),
 		Some("localFilesystem"),
 		"the imported channel-name constant resolves"
 	);
@@ -349,10 +347,8 @@ fn menu_array_items_extract_and_same_command_rows_keep_distinct_keys() {
 	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Dependency/Microsoft/Dependency/Editor/src");
 
-	let Array_Relative =
-		"vs/workbench/browser/parts/auxiliarybar/auxiliaryBarActions.ts";
-
-	let Array_At = Root.join(Array_Relative);
+	let Array_At = Root
+		.join("vs/workbench/browser/parts/auxiliarybar/auxiliaryBarActions.ts");
 
 	let Array_Text =
 		std::fs::read_to_string(&Array_At).expect("pinned module reads");
@@ -598,10 +594,8 @@ fn events_nested_type_literal_is_not_attributed_to_enclosing_service() {
 
 	assert!(Parsed.diagnostics.is_empty(), "the pinned module parses");
 
-	let Events = Rest::Fact::Events::From(&Text, &Parsed.program);
-
 	assert!(
-		!Events.iter().any(|Each| {
+		!Rest::Fact::Events::From(&Text, &Parsed.program).iter().any(|Each| {
 			Each.Service == "AbstractNativeExtensionTipsService"
 				&& (Each.Name == "onDidOpenMainWindow"
 					|| Each.Name == "onDidFocusMainWindow")

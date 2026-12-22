@@ -108,6 +108,10 @@ pub enum Enum {
 		/// Compile-time global defines (`KEY=VALUE`, repeatable)
 		#[arg(long = "Define", value_delimiter = ',')]
 		Define:Vec<String>,
+
+		/// File of compile-time defines, one `KEY=VALUE` per line
+		#[arg(long = "DefineFile")]
+		DefineFile:Option<String>,
 	},
 
 	/// Bundle TypeScript/JavaScript entries with Rolldown

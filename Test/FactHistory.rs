@@ -75,15 +75,17 @@ fn history_replays_app_ts() {
 	)
 	.expect("the newest revision replays");
 
-	let B = Rest::Fact::Scan::History::Replay::Fn(
-		&Root,
-		Path,
-		&Newest.Rev,
-		&Newest.Date,
-	)
-	.expect("the newest revision replays again");
-
-	assert_eq!(A, B, "replay is deterministic");
+	assert_eq!(
+		A,
+		Rest::Fact::Scan::History::Replay::Fn(
+			&Root,
+			Path,
+			&Newest.Rev,
+			&Newest.Date,
+		)
+		.expect("the newest revision replays again"),
+		"replay is deterministic"
+	);
 
 	assert_eq!(A.Blob.len(), 64, "the blob sha256 is 64 hex chars");
 
@@ -101,10 +103,11 @@ fn history_replays_app_ts() {
 	)
 	.expect("the oldest revision replays");
 
-	let Timeline =
-		Rest::Fact::Scan::History::Timeline::Fn(&[A.clone(), C.clone()]);
-
-	assert!(!Timeline.is_empty(), "the timeline has rows for the replayed ids");
+	assert!(
+		!Rest::Fact::Scan::History::Timeline::Fn(&[A.clone(), C.clone()])
+			.is_empty(),
+		"the timeline has rows for the replayed ids"
+	);
 
 	let Changes =
 		Rest::Fact::Scan::History::Changes::Fn(&[A.clone(), C.clone()]);
@@ -123,8 +126,6 @@ fn history_replays_app_ts() {
 fn cli_history_resumes_and_emits_json() {
 	let Root = Editor();
 
-	let Path = "src/vs/code/electron-main/app.ts";
-
 	let Binary = env!("CARGO_BIN_EXE_Rest");
 
 	let Scratch =
@@ -138,7 +139,7 @@ fn cli_history_resumes_and_emits_json() {
 		let Output = std::process::Command::new(Binary)
 			.args([
 				"History",
-				Path,
+				"src/vs/code/electron-main/app.ts",
 				"--Out",
 				Out.to_str().expect("the out path is utf-8"),
 				"--Cursor",
@@ -178,17 +179,17 @@ fn cli_history_resumes_and_emits_json() {
 		"the first run prints a summary"
 	);
 
-	let Second = Run(&[]);
-
-	let Second_Lines = std::fs::read_to_string(&Out)
-		.expect("the receipt file is read")
-		.lines()
-		.count();
-
-	assert_eq!(Second_Lines, First_Lines, "the second run appends 0 new lines");
+	assert_eq!(
+		std::fs::read_to_string(&Out)
+			.expect("the receipt file is read")
+			.lines()
+			.count(),
+		First_Lines,
+		"the second run appends 0 new lines"
+	);
 
 	assert!(
-		String::from_utf8_lossy(&Second.stdout).contains("replayed=0"),
+		String::from_utf8_lossy(&Run(&[]).stdout).contains("replayed=0"),
 		"the second run replays nothing"
 	);
 

@@ -98,9 +98,7 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 		Original = Original,
 	);
 
-	let Next = Text.replacen(Original, &Replacement, 1);
-
-	if std::fs::write(&Path, Next).is_ok() {
+	if std::fs::write(&Path, Text.replacen(Original, &Replacement, 1)).is_ok() {
 		Report { Written:vec![Path], Unchanged:0 }
 	} else {
 		Report::default()
@@ -132,9 +130,11 @@ mod tests {
 		)
 		.expect("write");
 
-		let First = Files(&Dir, false);
-
-		assert_eq!(First.Written.len(), 1, "first pass writes the module");
+		assert_eq!(
+			Files(&Dir, false).Written.len(),
+			1,
+			"first pass writes the module"
+		);
 
 		let Text = std::fs::read_to_string(&Path).expect("read");
 

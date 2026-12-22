@@ -80,15 +80,12 @@ pub(crate) use Compiled;
 /// `Program` module sources land at `<RestPayloadDir>/Program/<Path>.js`).
 pub fn Live_Compiled(Module:&str, Path:&str, Embedded:&'static str) -> String {
 	if let Some(Dir) = Payload::Live_Dir() {
-		let Relative = match Module {
-			"Program" => format!("{Path}.js"),
+		if let Ok(Text) =
+			std::fs::read_to_string(Dir.join("Program").join(match Module {
+				"Program" => format!("{Path}.js"),
 
-			_ => format!("{Module}/{Path}.js"),
-		};
-
-		let At = Dir.join("Program").join(Relative);
-
-		if let Ok(Text) = std::fs::read_to_string(At) {
+				_ => format!("{Module}/{Path}.js"),
+			})) {
 			return Text;
 		}
 	}

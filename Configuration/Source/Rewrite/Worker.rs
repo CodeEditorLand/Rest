@@ -16,6 +16,8 @@
 //!   (mechanism: `Result`/`match`).
 //! - Refuses a missing construction as `Ok(Outcome::Absent)` and a present
 //!   marker as `Ok(Outcome::AlreadyPresent)` (mechanism: `match`).
+//! - `Modules`: the tree-relative caller modules this rewrite owns, for a live
+//!   watch to recompile from source before realising.
 //!
 //! ## Limits
 //!
@@ -40,6 +42,13 @@ use crate::Patch;
 
 /// The marker the worker-URL rewrite leaves behind.
 pub const Marker:&str = Store::Vocabulary::Marker::Worker;
+
+/// The tree-relative caller modules this rewrite owns, for a live watch to
+/// recompile from source before realising.
+pub const Modules:&[&str] = &[
+	"vs/editor/browser/services/editorWorkerService.js",
+	"vs/workbench/services/extensions/browser/webWorkerExtensionHost.js",
+];
 
 /// Collects every `new URL("<worker entry>", import.meta.url)` construction.
 struct Workers<'a> {

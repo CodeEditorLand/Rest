@@ -124,10 +124,8 @@ async fn mounted_tls_serves_https_and_persists_certificate() {
 
 	let Cert_Path = Dir.path().join("dev-server.pem");
 
-	let Key_Path = Dir.path().join("dev-server-key.pem");
-
 	assert!(
-		Cert_Path.is_file() && Key_Path.is_file(),
+		Cert_Path.is_file() && Dir.path().join("dev-server-key.pem").is_file(),
 		"certificate and key are written"
 	);
 
@@ -143,26 +141,29 @@ async fn mounted_tls_serves_https_and_persists_certificate() {
 		))
 		.expect("trust generated cert");
 
-	let Config = rustls::ClientConfig::builder_with_provider(
-		std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider()),
-	)
-	.with_safe_default_protocol_versions()
-	.expect("protocol versions")
-	.with_root_certificates(Roots)
-	.with_no_client_auth();
-
-	let Connector =
-		tokio_rustls::TlsConnector::from(std::sync::Arc::new(Config));
+	let Connector = tokio_rustls::TlsConnector::from(std::sync::Arc::new(
+		rustls::ClientConfig::builder_with_provider(std::sync::Arc::new(
+			rustls::crypto::aws_lc_rs::default_provider(),
+		))
+		.with_safe_default_protocol_versions()
+		.expect("protocol versions")
+		.with_root_certificates(Roots)
+		.with_no_client_auth(),
+	));
 
 	let Stream = tokio::net::TcpStream::connect(("127.0.0.1", Server.Port))
 		.await
 		.expect("connect");
 
-	let Name = rustls_pki_types::ServerName::try_from("localhost")
-		.expect("server name")
-		.to_owned();
-
-	let mut Tls = Connector.connect(Name, Stream).await.expect("tls handshake");
+	let mut Tls = Connector
+		.connect(
+			rustls_pki_types::ServerName::try_from("localhost")
+				.expect("server name")
+				.to_owned(),
+			Stream,
+		)
+		.await
+		.expect("tls handshake");
 
 	use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
@@ -188,9 +189,7 @@ async fn mounted_tls_serves_https_and_persists_certificate() {
 async fn reload_broadcasts_one_event_to_an_sse_client() {
 	let Server = Reload::Fn(0).await.expect("bind a free port");
 
-	let Port = Server.Port;
-
-	let Mut_Stream = tokio::net::TcpStream::connect(("127.0.0.1", Port))
+	let Mut_Stream = tokio::net::TcpStream::connect(("127.0.0.1", Server.Port))
 		.await
 		.expect("connect");
 
@@ -264,24 +263,24 @@ fn live_payload_dir_overrides_the_embedded_program() {
 
 	let Entries = Rewrite::Payload::Entries();
 
-	let Live = Entries
-		.iter()
-		.find(|Each| Each.Name == "WebViewPolyfills")
-		.expect("entry exists");
-
 	assert_eq!(
-		Live.Program.as_ref(),
+		Entries
+			.iter()
+			.find(|Each| Each.Name == "WebViewPolyfills")
+			.expect("entry exists")
+			.Program
+			.as_ref(),
 		"console.log('live payload');\n",
 		"the live file is used"
 	);
 
-	let Polyfill_Entry = Entries
-		.iter()
-		.find(|Each| Each.Name == "PolyfillTelemetry")
-		.expect("polyfill entry exists");
-
 	assert_eq!(
-		Polyfill_Entry.Program.as_ref(),
+		Entries
+			.iter()
+			.find(|Each| Each.Name == "PolyfillTelemetry")
+			.expect("polyfill entry exists")
+			.Program
+			.as_ref(),
 		"console.log('live polyfill');\n",
 		"the live polyfill bundle is read from the payload dir"
 	);
@@ -294,23 +293,24 @@ fn live_payload_dir_overrides_the_embedded_program() {
 
 	let Embedded = Rewrite::Payload::Entries();
 
-	let Back = Embedded
-		.iter()
-		.find(|Each| Each.Name == "WebViewPolyfills")
-		.expect("entry exists");
-
 	assert!(
-		Back.Program.as_ref() != "console.log('live payload');\n",
+		Embedded
+			.iter()
+			.find(|Each| Each.Name == "WebViewPolyfills")
+			.expect("entry exists")
+			.Program
+			.as_ref()
+			!= "console.log('live payload');\n",
 		"the embedded program returns when the live dir is unset"
 	);
 
-	let Polyfill_Back = Embedded
-		.iter()
-		.find(|Each| Each.Name == "PolyfillTelemetry")
-		.expect("polyfill entry exists");
-
 	assert_eq!(
-		Polyfill_Back.Program.as_ref(),
+		Embedded
+			.iter()
+			.find(|Each| Each.Name == "PolyfillTelemetry")
+			.expect("polyfill entry exists")
+			.Program
+			.as_ref(),
 		"",
 		"polyfills are not embedded; a missing payload dir leaves them empty"
 	);

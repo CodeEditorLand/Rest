@@ -104,6 +104,7 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			Parallel,
 			Exclude,
 			Define,
+			DefineFile,
 		}) => {
 			Compile::Fn(&Compile::Struct {
 				Input,
@@ -115,6 +116,7 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 				Parallel,
 				Exclude,
 				Define,
+				DefineFile,
 			})
 			.await
 		},

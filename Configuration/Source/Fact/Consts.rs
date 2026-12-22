@@ -51,20 +51,17 @@ impl<'a> Visit<'a> for Collector {
 
 		let Name = Ident.name.as_str();
 
-		let Caps = !Name.is_empty()
+		if (!Name.is_empty()
 			&& Name.chars().all(|Each| {
 				Each.is_ascii_uppercase()
 					|| Each.is_ascii_digit()
 					|| Each == '_'
-			});
-
-		let Shaped = Caps
+			}))
 			|| Name.starts_with("ipc")
 			|| Name.ends_with("Channel")
 			|| Name.ends_with("ChannelName")
-			|| Name.ends_with("Id");
-
-		if Shaped {
+			|| Name.ends_with("Id")
+		{
 			let Value = match &It.init {
 				Some(Expression::StringLiteral(Lit)) => {
 					Lit.value.as_str().map(str::to_string)

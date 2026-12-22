@@ -6,7 +6,10 @@
 //!   `workbench/contrib/terminal/electron-browser/localTerminalBackend.js`;
 //!   replaces the whole `async _connectToDirectProxy()` method with the method
 //!   extracted from the compiled `Program/Terminal/Body.ts` program (mechanism:
-//!   brace-matched span replace).
+//!   brace-matched span replace). The program is read from the live payload
+//!   directory (`RestPayloadDir/Program/Terminal/Body.js`) when a watch session
+//!   wrote it there, else the compile-time embedded copy (mechanism:
+//!   `Live_Compiled`).
 //! - `Effect::Rewritten` when the method was replaced, `Satisfied` when the
 //!   `[Land] Bypass acquirePort` marker is already present, `Refused` when the
 //!   method or its closing brace cannot be found, `None` for any other module.
@@ -41,9 +44,11 @@ const Module_Suffix:&str =
 pub const Owned:&str =
 	"vs/workbench/contrib/terminal/electron-browser/localTerminalBackend.js";
 
-/// The compiled `Program/Terminal/Body.ts` program: a class wrapper around
-/// the method so esbuild parses it; only the method text is spliced.
-const Land_Program:&str = crate::Rewrite::Program::Program!("Terminal/Body");
+/// The embedded `Program/Terminal/Body.ts` program: a class wrapper around
+/// the method so esbuild parses it; only the method text is spliced. Used as
+/// the fallback when the live payload directory has no compiled copy.
+const Land_Program_Embedded:&str =
+	crate::Rewrite::Program::Program!("Terminal/Body");
 
 /// What one terminal rewrite did.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -98,13 +103,20 @@ pub fn Apply(Module:&str, Text:&str) -> Option<Effect> {
 	)))
 }
 
-/// The method text from the compiled `Terminal/Body` program.
+/// The method text from the compiled `Terminal/Body` program, read live when a
+/// watch session wrote it, else the embedded copy.
 fn Land_Body() -> Option<String> {
-	let Start = Land_Program.find(Signature)?;
+	let Program = crate::Rewrite::Live_Compiled(
+		"Program",
+		"Terminal/Body",
+		Land_Program_Embedded,
+	);
 
-	let End = Block_End(Land_Program, Start)?;
+	let Start = Program.find(Signature)?;
 
-	Some(Land_Program[Start..End].to_string())
+	let End = Block_End(&Program, Start)?;
+
+	Some(Program[Start..End].to_string())
 }
 
 /// The exclusive end of the first braced block at or after `Start`.

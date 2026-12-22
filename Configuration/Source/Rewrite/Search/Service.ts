@@ -186,12 +186,11 @@ const LandFileMatch = (Row) => {
 	for (const Entry of Row.matches ?? []) {
 		const Preview = Entry.preview ?? "";
 
-		const Columns =
+		const Ranges = (
 			Entry.columns && Entry.columns.length
 				? Entry.columns
-				: [{ end: Preview.length, start: 0 }];
-
-		const Ranges = Columns.map((Column) => ({
+				: [{ end: Preview.length, start: 0 }]
+		).map((Column) => ({
 			endColumn: Column.end + 1,
 			endLineNumber: Entry.lineNumber,
 			startColumn: Column.start + 1,
@@ -230,16 +229,12 @@ const LandSearchProvider = {
 	},
 
 	async fileSearch(Query) {
-		const Include = Query.filePattern || "**/*";
-
-		const Exclude = Query.excludePattern
-			? Object.keys(Query.excludePattern)
-			: undefined;
-
 		const Rows = await LandInvoke("search:findFiles", [
-			Include,
+			Query.filePattern || "**/*",
 
-			Exclude,
+			Query.excludePattern
+				? Object.keys(Query.excludePattern)
+				: undefined,
 
 			Query.maxResults,
 
@@ -248,15 +243,16 @@ const LandSearchProvider = {
 			false,
 		]);
 
-		const Results = (Array.isArray(Rows) ? Rows : []).map((Entry) =>
-			URI.parse(
-				typeof Entry === "string"
-					? Entry
-					: Entry.path || Entry.resource,
+		return {
+			limitHit: false,
+			results: (Array.isArray(Rows) ? Rows : []).map((Entry) =>
+				URI.parse(
+					typeof Entry === "string"
+						? Entry
+						: Entry.path || Entry.resource,
+				),
 			),
-		);
-
-		return { limitHit: false, results: Results };
+		};
 	},
 
 	async clearCache() {},

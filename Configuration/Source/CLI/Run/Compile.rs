@@ -52,6 +52,9 @@ pub struct Struct {
 	/// Compile-time global defines (`KEY=VALUE`): each becomes a `Global`
 	/// fold rule applied to the emitted JavaScript.
 	pub Define:Vec<String>,
+
+	/// File of `KEY=VALUE` defines, one per line.
+	pub DefineFile:Option<String>,
 }
 
 /// Turn `KEY=VALUE` define arguments into fold rules: a dotted key
@@ -148,7 +151,21 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 	// Explicit `--Define KEY=VALUE` globals: applied after the store rules so
 	// a build script can set the values esbuild used to carry (`__DEV__`,
 	// `__INCREMENT__`, ...).
-	let Extra = Defines(&Compile.Define);
+	let mut Raw = Compile.Define.clone();
+
+	if let Some(File) = &Compile.DefineFile {
+		let Text = std::fs::read_to_string(File)?;
+
+		for Line in Text.lines() {
+			let Line = Line.trim();
+
+			if !Line.is_empty() {
+				Raw.push(Line.to_string());
+			}
+		}
+	}
+
+	let Extra = Defines(&Raw);
 
 	if !Extra.is_empty() {
 		let Folded =

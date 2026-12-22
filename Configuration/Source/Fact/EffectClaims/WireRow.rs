@@ -27,8 +27,11 @@ impl syn::parse::Parse for Struct {
 
 		Input.parse::<syn::Token![=>]>()?;
 
-		let Wire:syn::LitStr = Input.parse()?;
-
-		Ok(Struct { Wire })
+		Ok(Struct {
+			Wire:{
+				let Eliminated:syn::LitStr = Input.parse()?;
+				Eliminated
+			},
+		})
 	}
 }

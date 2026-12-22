@@ -592,30 +592,31 @@ function ServeSharedProcessPort(Port: MessagePort): void {
 			}
 
 			const Respond = (Result: unknown): void => {
-				const Frame = BuildIPCMessage(
-					[201, RequestID],
+				Port.postMessage(
+					BuildIPCMessage(
+						[201, RequestID],
 
-					ShapeBinaryResult(MethodName, Result),
+						ShapeBinaryResult(MethodName, Result),
+					),
 				);
-
-				Port.postMessage(Frame);
 			};
 
 			const Fail = (RawCause: unknown): void => {
 				const Cause =
 					RawCause instanceof Error ? RawCause : String(RawCause);
 
-				const Frame = BuildIPCMessage(
-					[202, RequestID],
+				Port.postMessage(
+					BuildIPCMessage(
+						[202, RequestID],
 
-					{
-						message: Cause instanceof Error ? Cause.message : Cause,
+						{
+							message:
+								Cause instanceof Error ? Cause.message : Cause,
 
-						name: Cause instanceof Error ? Cause.name : "Error",
-					},
+							name: Cause instanceof Error ? Cause.name : "Error",
+						},
+					),
 				);
-
-				Port.postMessage(Frame);
 			};
 
 			const TauriCommand = MapChannelMethodToTauri(
@@ -632,15 +633,16 @@ function ServeSharedProcessPort(Port: MessagePort): void {
 				return;
 			}
 
-			const TauriParameters = CoerceTauriParameters(
-				ChannelName,
+			InvokeMountainRaw(
+				TauriCommand,
+				CoerceTauriParameters(
+					ChannelName,
 
-				MethodName,
+					MethodName,
 
-				Body,
-			);
-
-			InvokeMountainRaw(TauriCommand, TauriParameters)
+					Body,
+				),
+			)
 				.then(Respond)
 				.catch(Fail);
 		} catch {}
@@ -915,9 +917,10 @@ class IPCRendererImpl implements IPCRenderer {
 			return;
 		}
 
-		const Parameters = CoerceTauriParameters(ChannelName, "readFile", Body);
-
-		InvokeMountainRaw(Command, Parameters)
+		InvokeMountainRaw(
+			Command,
+			CoerceTauriParameters(ChannelName, "readFile", Body),
+		)
 			.then((Result) => {
 				Emit(ShapeBinaryResult("readFile", Result));
 
@@ -926,10 +929,11 @@ class IPCRendererImpl implements IPCRenderer {
 			.catch((RawCause) => {
 				const Cause = MarkFileSystemError(RawCause);
 
-				const Message =
-					Cause instanceof Error ? Cause.message : String(Cause);
-
-				Emit({ message: Message, name: "Error" });
+				Emit({
+					message:
+						Cause instanceof Error ? Cause.message : String(Cause),
+					name: "Error",
+				});
 			});
 	}
 

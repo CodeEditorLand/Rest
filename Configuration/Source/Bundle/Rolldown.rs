@@ -54,11 +54,17 @@ impl Struct {
 		let Format = match Config.Format.to_ascii_lowercase().as_str() {
 			"commonjs" | "cjs" => OutputFormat::Cjs,
 
+			"esmodule" | "esm" => OutputFormat::Esm,
+
 			"iife" => OutputFormat::Iife,
 
 			"umd" => OutputFormat::Umd,
 
-			_ => OutputFormat::Esm,
+			Other => {
+				return Err(anyhow::anyhow!(
+					"unknown bundle format `{Other}` (esm, cjs, iife, umd)"
+				));
+			},
 		};
 
 		let EntryFileNames = match Config.OutputFile.is_empty() {
@@ -75,7 +81,7 @@ impl Struct {
 			(false, false) => None,
 		};
 
-		let Options = Bundler::Options {
+		Bundler::Run(Bundler::Options {
 			Cwd:std::env::current_dir().ok(),
 
 			Entries:Config
@@ -102,46 +108,43 @@ impl Struct {
 
 			Alias:Vec::new(),
 
-			EntryFileNames:Some(EntryFileNames),
+			EntryFileNames:Some(EntryFileNames.clone()),
 
 			Define:Vec::new(),
 
 			Banner:None,
 
 			KeepNames:false,
-		};
-
-		Bundler::Run(Options).map_err(|Cause| anyhow::anyhow!(Cause))?;
+		})
+		.map_err(|Cause| anyhow::anyhow!(Cause))?;
 
 		let mut Bundled = Vec::new();
 
 		for Each in &Config.Entries {
-			let Name = Path::new(Each)
-				.file_stem()
-				.and_then(|Each| Each.to_str())
-				.unwrap_or("output");
+			let Name = EntryFileNames.replace(
+				"[name]",
+				Path::new(Each)
+					.file_stem()
+					.and_then(|Each| Each.to_str())
+					.unwrap_or("output"),
+			);
 
-			let Extension = match Format {
-				OutputFormat::Cjs => "cjs",
-
-				_ => "js",
-			};
-
-			Bundled
-				.push(format!("{}/{}.{}", Config.OutputDir, Name, Extension));
+			Bundled.push(format!("{}/{}", Config.OutputDir, Name));
 		}
 
 		Ok(Outcome::Struct {
-			BundledFiles:Bundled,
+			BundledFiles:Bundled.clone(),
 
 			Hash:String::new(),
 
 			OutputPath:Config.OutputDir.clone(),
 
-			SourceMapPath:match Config.SourceMap {
-				true => Some(format!("{}.map", Config.OutputDir)),
+			SourceMapPath:match (Config.SourceMap, Config.InlineSourceMap) {
+				(true, false) => {
+					Bundled.first().map(|Each| format!("{Each}.map"))
+				},
 
-				false => None,
+				_ => None,
 			},
 		})
 	}

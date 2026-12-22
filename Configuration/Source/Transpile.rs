@@ -20,7 +20,9 @@
 use std::path::Path;
 
 use oxc_allocator::Allocator;
-use oxc_codegen::{Codegen, CodegenOptions, CommentOptions};
+use oxc_codegen::{
+	Codegen, CodegenOptions, CommentOptions, LegalComment,
+};
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
@@ -77,9 +79,9 @@ pub fn Fn(
 		.map_err(|Cause| format!("Cannot compile {FilePath}: {Cause}"))?;
 
 	Environment.module = match Format {
-		Some("esm") => OxcModule::Esm,
+		Some("esm") | Some("esmodule") => OxcModule::Esm,
 
-		Some("cjs") => OxcModule::CommonJS,
+		Some("cjs") | Some("commonjs") => OxcModule::CommonJS,
 
 		_ => OxcModule::Preserve,
 	};
@@ -111,7 +113,15 @@ pub fn Fn(
 
 	Ok(Codegen::new()
 		.with_options(CodegenOptions {
-			comments:CommentOptions::default(),
+			comments:CommentOptions {
+				normal:false,
+
+				jsdoc:false,
+
+				annotation:true,
+
+				legal:LegalComment::Inline,
+			},
 
 			..CodegenOptions::default()
 		})

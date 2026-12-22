@@ -104,9 +104,7 @@ fn Fields_Of(
 
 	Consts:&BBTreeMap<String, String>,
 ) -> Option<Fields> {
-	let Command_Expr = Property::Fn(Object, "command")?;
-
-	let Command = Command::Fn(Text, Command_Expr, Consts);
+	let Command = Command::Fn(Text, Property::Fn(Object, "command")?, Consts);
 
 	if Command.is_empty() {
 		return None;
@@ -116,11 +114,13 @@ fn Fields_Of(
 		.map(|Each| Text::Fn(Text, Each))
 		.unwrap_or_default();
 
-	let When = Property::Fn(Object, "when")
-		.map(|Each| Text::Fn(Text, Each))
-		.unwrap_or_default();
-
-	Some(Fields { Command, Group, When })
+	Some(Fields {
+		Command,
+		Group,
+		When:Property::Fn(Object, "when")
+			.map(|Each| Text::Fn(Text, Each))
+			.unwrap_or_default(),
+	})
 }
 
 /// Collects menu item appends from anywhere in a module.

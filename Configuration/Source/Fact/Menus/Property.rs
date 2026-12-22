@@ -31,13 +31,12 @@ pub fn Fn<'b, 'a>(
 			continue;
 		};
 
-		let Name = match &Prop_One.key {
+		if (match &Prop_One.key {
 			PropertyKey::StaticIdentifier(Ident) => Ident.name.as_str(),
 
 			_ => continue,
-		};
-
-		if Name == Wanted {
+		}) == Wanted
+		{
 			return Some(&Prop_One.value);
 		}
 	}

@@ -108,9 +108,7 @@
 				return url;
 			}
 
-			var blob = await resp.blob();
-
-			var blobURL = URL.createObjectURL(blob);
+			var blobURL = URL.createObjectURL(await resp.blob());
 
 			_cache.set(url, blobURL);
 
@@ -139,11 +137,12 @@
 	 * @returns {string}
 	 */
 	function rewriteCachedURLs(html, pendingOut) {
-		var pattern = /(?:src|href)\s*=\s*("|')([^"']+)\1/g;
 		var seen = {};
 		var urls = [];
 		var match;
-		while ((match = pattern.exec(html)) !== null) {
+		while (
+			(match = /(?:src|href)\s*=\s*("|')([^"']+)\1/g.exec(html)) !== null
+		) {
 			var url = match[2];
 			if (needsRewrite(url) && !seen[url]) {
 				seen[url] = true;
@@ -235,11 +234,15 @@
 	 * @returns {string}
 	 */
 	function rewriteToLocalhost(html) {
-		var pattern = /vscode-webview-resource:\/\/[^"'\s)]+/g;
-		return html.replace(pattern, function (match) {
-			var path = match.replace("vscode-webview-resource://", "");
-			return "http://localhost:18992/" + path;
-		});
+		return html.replace(
+			/vscode-webview-resource:\/\/[^"'\s)]+/g,
+			function (match) {
+				return (
+					"http://localhost:18992/" +
+					match.replace("vscode-webview-resource://", "")
+				);
+			},
+		);
 	}
 
 	/**

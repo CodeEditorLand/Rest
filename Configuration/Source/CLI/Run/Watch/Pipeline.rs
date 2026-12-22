@@ -13,7 +13,8 @@
 //!   it); `None` when nothing owns it.
 //! - `Runner`: the live action set - `Land`, `Dev` (the live payload directory
 //!   exported as `RestPayloadDir`) and the product policy
-//!   (`Server::Product::Fn`).
+//!   (`Server::Product::Fn`, behind a lock so a stylesheet change can refresh
+//!   its `Drag` selectors).
 //! - `Runner::Apply(&self, Kind) -> Result<(), String>`:
 //!   - `Vscode`: compiles the one file into the Rest tree (`Compiler::Run::One`
 //!     under the tree profile), then realises the module with the product
@@ -21,11 +22,16 @@
 //!   - `Rewrite`: compiles the changed TS with OXC (`Transpile::Fn`) into the
 //!     live payload directory (a `Polyfill/` helper re-bundles every polyfill
 //!     entry through Rolldown with the Wind alias, `Program/` plain) or copies
-//!     a changed stylesheet, then recompiles every module a rewrite family owns
-//!     (`Owned_Modules`: both workbench entries, the program-set modules, icon,
-//!     output-folder and terminal) from source and realises them so the live
-//!     payload/program is applied to a clean base (the markers would otherwise
-//!     keep the old bytes).
+//!   a changed stylesheet, then recompiles every module a rewrite family owns
+//!   (`Owned_Modules`: both workbench entries, the program-set modules, icon,
+//!   output-folder, terminal, webview element and worker caller modules) from
+//!   source and realises them so the live payload/program is applied to a
+//!   clean base (the markers would otherwise keep the old bytes). A changed
+//!   stylesheet also re-extracts the drag/no-drag selectors from the tree
+//!   (`Rewrite::Drag::Extract` over `Out`, the root the tree build reads) into
+//!   the product policy and, when the selectors changed, recompiles the `Drag`
+//!   titlebar modules and re-runs the tree rewrites so the rendered selector
+//!   lists follow the sheet instead of staying at their first-run values.
 //!   - `Package`: runs turbo's `prepublishOnly` for `@codeeditorland/sky...`
 //!     and the changed package (`--filter=<name>...`), which recompiles Sky and
 //!     its dependencies. Passes `Increment` as the digest of the Rest tree
@@ -33,6 +39,12 @@
 //!     name - changes with the scripts and a new worker installs them.
 //!   - `Rust`: runs `cargo build -p Mountain` so the debug binary is refreshed
 //!     (a Tauri dev session restarts the app).
+//! - `Apply_Tree_Rewrites(&self) -> Result<usize, String>`: runs the file-level
+//!   rewrites (`Builtin`, `Search`, `Telemetry`, `ExtHostShim`, `Asset`), the
+//!   payload pass (`Payload::Files`: stylesheet payloads and the
+//!   `pre/index.html` webview shell) and the accessor pass (`Expose::Files`:
+//!   writes `vs/workbench/browser/CELExposeAccessor.js`) over the tree;
+//!   returns how many files changed.
 //! - Refuses a failed compile or command as `Err(String)`; the caller reports
 //!   it and keeps watching.
 //!
@@ -44,6 +56,9 @@
 //! - `Rewrite` recompiles the modules the rewrite families declare; a program
 //!   that owns a module outside that list needs it compiled from source by
 //!   hand.
+//! - A stylesheet change re-extracts the drag selectors from the compiled
+//!   tree `Out`; the live `Dev/Style` sheet reaches that tree only through
+//!   `Payload::Files`.
 
 use std::{
 	path::{Path, PathBuf},
@@ -76,13 +91,9 @@ pub fn Classify(
 
 	Path:&Path,
 ) -> Option<Kind> {
-	let Vscode = Land.join("Dependency/Microsoft/Dependency/Editor/src");
-
-	let Rewrite = Land.join("Element/Rest/Configuration/Source/Rewrite");
-
-	let Mountain = Land.join("Element/Mountain");
-
-	if Path.starts_with(&Vscode) {
+	if Path
+		.starts_with(&Land.join("Dependency/Microsoft/Dependency/Editor/src"))
+	{
 		return match Path.extension().and_then(|Each| Each.to_str()) {
 			Some("ts" | "tsx" | "mts" | "cts") => {
 				Some(Kind::Vscode(Path.to_path_buf()))
@@ -92,7 +103,8 @@ pub fn Classify(
 		};
 	}
 
-	if Path.starts_with(&Rewrite) {
+	if Path.starts_with(&Land.join("Element/Rest/Configuration/Source/Rewrite"))
+	{
 		return match Path.extension().and_then(|Each| Each.to_str()) {
 			Some("ts" | "cts" | "css") => {
 				Some(Kind::Rewrite(Path.to_path_buf()))
@@ -102,7 +114,7 @@ pub fn Classify(
 		};
 	}
 
-	if Path.starts_with(&Mountain) {
+	if Path.starts_with(&Land.join("Element/Mountain")) {
 		let Text = Path.to_string_lossy();
 
 		if Text.contains("/Target/")
@@ -115,9 +127,13 @@ pub fn Classify(
 
 		let Name = Path.file_name().and_then(|Each| Each.to_str());
 
-		if Path.extension().and_then(|Each| Each.to_str()) == Some("rs")
+		let Extension = Path.extension().and_then(|Each| Each.to_str());
+
+		if Extension == Some("rs")
 			|| Name == Some("Cargo.toml")
 			|| Path.ends_with("Configuration/Build.rs")
+			|| (Path.starts_with(Land.join("Element/Mountain/Configuration/Source"))
+				&& matches!(Extension, Some("ts" | "tsx" | "mts" | "cts")))
 		{
 			return Some(Kind::Rust);
 		}
@@ -136,8 +152,9 @@ pub fn Classify(
 
 /// The tree-relative modules the rewrite families own: both workbench entries,
 /// the program-set modules (`Rewrite::Program::Owned_Modules`), the icon,
-/// output-folder and terminal modules. One list so a live program change
-/// recompiles every module a family could have rewritten from a clean base.
+/// output-folder, terminal, webview element and worker caller modules. One
+/// list so a live program change recompiles every module a family could have
+/// rewritten from a clean base.
 fn Owned_Modules() -> Vec<String> {
 	let mut Out:Vec<String> = vec![
 		String::from("vs/code/electron-browser/workbench/workbench.js"),
@@ -154,12 +171,28 @@ fn Owned_Modules() -> Vec<String> {
 
 	Out.push(String::from(crate::Rewrite::Terminal::Owned));
 
+	Out.extend(
+		crate::Rewrite::Webview::Modules.iter().map(|Each| Each.to_string()),
+	);
+
+	Out.extend(
+		crate::Rewrite::Worker::Modules.iter().map(|Each| Each.to_string()),
+	);
+
 	Out.sort();
 
 	Out.dedup();
 
 	Out
 }
+
+/// The tree-relative modules the `Drag` program set owns: both titlebar
+/// parts carry the extracted drag/no-drag selector lists
+/// (`Rewrite::Program` `Sets`).
+const Drag_Modules:[&str; 2] = [
+	"vs/workbench/browser/parts/titlebar/titlebarPart.js",
+	"vs/sessions/browser/parts/titlebarPart.js",
+];
 
 /// The live action set for one workspace.
 pub struct Runner {
@@ -172,8 +205,9 @@ pub struct Runner {
 	/// The live-reload port.
 	pub Port:u16,
 
-	/// The product policy (`Defines`, `Drag`, `Disable`, `DisableUIFixes`).
-	pub Product:Server::Product::Struct,
+	/// The product policy (`Defines`, `Drag`, `Disable`, `DisableUIFixes`),
+	/// behind a lock so a stylesheet change can refresh `Drag`.
+	pub Product:std::sync::RwLock<Server::Product::Struct>,
 
 	/// The Sky shell variant the turbo `prepublishOnly` env carries.
 	pub Variant:Option<String>,
@@ -193,13 +227,17 @@ impl Runner {
 	) -> Self {
 		let Out = Land.join("Element/Rest/Target/Microsoft/VSCode/out");
 
-		let Product = Server::Product::Fn(
-			&Out,
-			Flag!("Disable"),
-			Flag!("DisableUIFixes"),
-		);
-
-		Self { Land, Dev, Port, Product, Variant }
+		Self {
+			Land,
+			Dev,
+			Port,
+			Product:std::sync::RwLock::new(Server::Product::Fn(
+				&Out,
+				Flag!("Disable"),
+				Flag!("DisableUIFixes"),
+			)),
+			Variant,
+		}
 	}
 
 	/// The pinned Editor source root.
@@ -270,10 +308,13 @@ impl Runner {
 
 		let Out = self.Out().to_string_lossy().to_string();
 
-		let File_Text = File.to_string_lossy().to_string();
-
-		Compiler::Run::One::Fn(&Compiler, &File_Text, &Src, &Out)
-			.map_err(|Each| format!("{}: {}", Each.File, Each.Cause))
+		Compiler::Run::One::Fn(
+			&Compiler,
+			&File.to_string_lossy().to_string(),
+			&Src,
+			&Out,
+		)
+		.map_err(|Each| format!("{}: {}", Each.File, Each.Cause))
 	}
 
 	/// Realise one module in the Rest tree and write the result when changed.
@@ -284,7 +325,12 @@ impl Runner {
 			return Ok(());
 		};
 
-		match self.Product.Realize(Module, &Text) {
+		let Product = self
+			.Product
+			.read()
+			.map_err(|_| String::from("product lock poisoned"))?;
+
+		match Product.Realize(Module, &Text) {
 			crate::Realize::Outcome::Realized(Next) => {
 				if Next != Text {
 					std::fs::write(&At, Next)
@@ -304,7 +350,9 @@ impl Runner {
 	}
 
 	/// Apply the file-level rewrites that own one module each (`Builtin`,
-	/// `Search`, `Telemetry`) to the tree; returns how many modules changed.
+	/// `Search`, `Telemetry`), the payload pass (`Payload::Files`) and the
+	/// accessor pass (`Expose::Files`) to the tree; returns how many files
+	/// changed.
 	pub fn Apply_Tree_Rewrites(&self) -> Result<usize, String> {
 		let Out = self.Out();
 
@@ -320,11 +368,21 @@ impl Runner {
 
 		let Asset = crate::Rewrite::Asset::Files(&Out, Disable);
 
+		let Payloads = crate::Rewrite::Payload::Files(
+			&Out,
+			Disable,
+			Flag!("DisableUIFixes"),
+		);
+
+		let Accessor = crate::Expose::Files(&Out, Disable);
+
 		Ok(Builtins.Written.len()
 			+ Searches.Written.len()
 			+ Telemetry.Written.len()
 			+ ExtHostShim.Written.len()
-			+ Asset.Written.len())
+			+ Asset.Written.len()
+			+ Payloads.Written.len()
+			+ Accessor.Written.len())
 	}
 
 	/// Compile one pinned Editor module and realise it.
@@ -337,10 +395,9 @@ impl Runner {
 			return Ok(());
 		};
 
-		let Module =
-			Relative.with_extension("js").to_string_lossy().replace('\\', "/");
-
-		self.Realize_File(&Module)?;
+		self.Realize_File(
+			&Relative.with_extension("js").to_string_lossy().replace('\\', "/"),
+		)?;
 
 		// The one-module rewrites (`Builtin`, `Search`, `Telemetry`) are
 		// marker-guarded file passes; re-run them so a recompiled module gets
@@ -361,12 +418,11 @@ impl Runner {
 		let Text = Relative.to_string_lossy().replace('\\', "/");
 
 		if Text.ends_with(".css") {
-			let Name = File
-				.file_name()
-				.and_then(|Each| Each.to_str())
-				.ok_or_else(|| format!("{}: no file name", File.display()))?;
-
-			let Dest = self.Dev.join("Style").join(Name);
+			let Dest = self.Dev.join("Style").join(
+				File.file_name().and_then(|Each| Each.to_str()).ok_or_else(
+					|| format!("{}: no file name", File.display()),
+				)?,
+			);
 
 			if let Some(Parent) = Dest.parent() {
 				std::fs::create_dir_all(Parent)
@@ -386,6 +442,11 @@ impl Runner {
 				Sheets.Written.len(),
 				Sheets.Unchanged
 			);
+
+			// The sheet is now in the tree: re-extract the drag/no-drag
+			// selectors it may declare so the `Drag` program stops rendering
+			// the first-run lists for the rest of the watch session.
+			self.Refresh_Drag()?;
 
 			return Ok(());
 		}
@@ -431,19 +492,56 @@ impl Runner {
 		}
 
 		// The one-module rewrites (`Builtin`, `Search`, `Telemetry`) read their
-		// live program from `RestPayloadDir`; re-run them so an edited program
+		// live program from `RestPayloadDir`; re-run them (and the payload
+		// pass, which also patches `pre/index.html`) so an edited program
 		// reaches the tree without a Rest rebuild.
 		self.Apply_Tree_Rewrites()?;
 
-		// The webview shell patch lives in `pre/index.html`, which the module
-		// walk never sees; re-run the file payload pass for a Webview program.
-		if Text.starts_with("Webview/") {
-			let _ = crate::Rewrite::Payload::Files(
-				&self.Out(),
-				Flag!("Disable"),
-				Flag!("DisableUIFixes"),
-			);
+		Ok(())
+	}
+
+	/// Re-extract the drag/no-drag selectors from the tree's stylesheets
+	/// (`Rewrite::Drag::Extract` over `Out`, the root `Server::Product::Fn`
+	/// reads) into the product policy; when they changed, recompile the
+	/// `Drag` titlebar modules from source and re-run the tree rewrites so
+	/// their rendered selector lists follow the sheet.
+	fn Refresh_Drag(&self) -> Result<(), String> {
+		let Selectors = crate::Rewrite::Drag::Extract(&self.Out());
+
+		let Changed = {
+			let mut Product = self
+				.Product
+				.write()
+				.map_err(|_| String::from("product lock poisoned"))?;
+
+			let Changed = Product.Drag != Selectors;
+
+			Product.Drag = Selectors;
+
+			Changed
+		};
+
+		if !Changed {
+			return Ok(());
 		}
+
+		println!("[watch] drag selectors re-extracted");
+
+		for Module in Drag_Modules {
+			let Source = self.Src().join(Module).with_extension("ts");
+
+			if !Source.is_file() {
+				continue;
+			}
+
+			self.Compile(&Source)?;
+
+			self.Realize_File(Module)?;
+		}
+
+		// Recompiling from source drops the one-module markers; re-run the
+		// tree rewrites so they land again.
+		self.Apply_Tree_Rewrites()?;
 
 		Ok(())
 	}

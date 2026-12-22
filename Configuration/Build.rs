@@ -88,7 +88,7 @@ fn Compile(
 	Format:Option<&str>,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	use oxc_allocator::Allocator;
-	use oxc_codegen::{Codegen, CodegenOptions, CommentOptions};
+	use oxc_codegen::{Codegen, CodegenOptions, CommentOptions, LegalComment};
 	use oxc_parser::Parser;
 	use oxc_semantic::SemanticBuilder;
 	use oxc_span::SourceType;
@@ -190,7 +190,23 @@ fn Compile(
 
 	let Code = Codegen::new()
 		.with_options(CodegenOptions {
-			comments:CommentOptions::default(),
+			// The compiled scripts are program fragments (the `Rewrite/Program`
+			// templates and the payload programs), not files a reader opens:
+			// their doc comments name the placeholder tokens
+			// (`__LAND_ANCHOR__`) that `Rewrite::Program::Render` substitutes,
+			// so a comment kept here would be rewritten along with the code.
+			// Legal comments (`/*! ... */`) are markers the rewrite passes
+			// check for idempotence (`LAND_BUILTIN_EXTENSIONS_MANIFEST`), so
+			// they stay.
+			comments:CommentOptions {
+				normal:false,
+
+				jsdoc:false,
+
+				annotation:true,
+
+				legal:LegalComment::Inline,
+			},
 
 			..CodegenOptions::default()
 		})
@@ -257,9 +273,12 @@ fn Scripts(Directives:&mut Build) -> Result<(), Box<dyn std::error::Error>> {
 
 	let Source = PathBuf::from("Configuration/Source");
 
-	let Target = PathBuf::from(std::env::var("OUT_DIR")?);
-
-	Walk(Directives, &Source, &Source, &Target)?;
+	Walk(
+		Directives,
+		&Source,
+		&Source,
+		&PathBuf::from(std::env::var("OUT_DIR")?),
+	)?;
 
 	Ok(())
 }

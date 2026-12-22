@@ -8,14 +8,23 @@
 //!   order over one text.
 //! - `Context`: the product selections and facts the text does not carry.
 //! - `Outcome`: `Realized(Text)`, `Unchanged`, `NotOwned` or `Refused(Reason)`.
-//! - `MUST` refuse the whole module if any additive operation refuses
-//!   (mechanism: `Refused` `Option` matched before `Applied`/`Satisfied`).
+//! - Additive operations are non-fatal per operation: a refusing pass records
+//!   its reason and leaves the text from earlier passes in place (mechanism:
+//!   `Refused` collects reasons while `Current` keeps the applied text). The
+//!   module is `Realized` when any additive operation applied, and `Refused`
+//!   (with the joined reasons) only when none applied.
 //! - `MUST NOT` let two replacing operations both own a module: ambiguous
 //!   contract sets are refused rather than resolved by order (mechanism:
 //!   `Substitute::Select::Selection::Ambiguous` -> `Refused`).
-//! - Refuses a missing anchor in an owned additive rewrite as `Refused`
-//!   (mechanism: `State` with a refusal text), except the worker URL rewrite
-//!   where absence is a silent no-op.
+//! - Records a missing anchor in an owned additive rewrite as a refusal
+//!   (mechanism: `State` with a refusal text), reported as `Refused` only
+//!   when no other additive operation applied; the worker URL rewrite treats
+//!   absence as a silent no-op.
+//! - `Expose::Fn` runs for the three modules `Expose::Owns` accepts
+//!   (`vs/workbench/browser/web.main.js`, `vs/workbench/browser/web.factory.js`,
+//!   `vs/workbench/electron-browser/desktop.main.js`) only when `Context.Skip`
+//!   is false; its `Rewritten`/`Unchanged` map to applied/satisfied like the
+//!   other additive passes and it never refuses.
 //! - `MUST` distinguish `NotOwned` (no operation applies) from `Unchanged` (at
 //!   least one owned the module and the text is already correct).
 //!
@@ -276,7 +285,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 	let mut Satisfied = false;
 
-	let mut Refused:Option<String> = None;
+	let mut Refused:Vec<String> = Vec::new();
 
 	match crate::Configure::Selected(Context.Configure, Module, &Current) {
 		Ok(Some(Each)) => {
@@ -296,7 +305,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		},
 
 		Err(Each) => {
-			Refused = Some(Each.join("; "));
+			Refused.push(Each.join("; "));
 		},
 	}
 
@@ -313,7 +322,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		Ok(None) => {},
 
 		Err(Each) => {
-			Refused = Some(Each.join("; "));
+			Refused.push(Each.join("; "));
 		},
 	}
 
@@ -356,7 +365,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 			},
 
 			Rewrite::Program::Effect::Refused(Reason) => {
-				Refused = Some(Reason);
+				Refused.push(Reason);
 			},
 		}
 	}
@@ -376,7 +385,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 			},
 
 			Rewrite::Program::Effect::Refused(Reason) => {
-				Refused = Some(Reason);
+				Refused.push(Reason);
 			},
 		}
 	}
@@ -395,7 +404,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 				},
 
 				Rewrite::Webview::Effect::Refused(Reason) => {
-					Refused = Some(Reason);
+					Refused.push(Reason);
 				},
 			}
 		}
@@ -419,7 +428,21 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 				},
 
 				Rewrite::Terminal::Effect::Refused(Reason) => {
-					Refused = Some(Reason);
+					Refused.push(Reason);
+				},
+			}
+		}
+
+		if crate::Expose::Owns(Module) {
+			match crate::Expose::Fn(&Current, Module) {
+				crate::Expose::Outcome::Rewritten(Each) => {
+					Current = std::borrow::Cow::Owned(Each);
+
+					Applied = true;
+				},
+
+				crate::Expose::Outcome::Unchanged => {
+					Satisfied = true;
 				},
 			}
 		}
@@ -437,7 +460,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 				Ok(None) => {},
 
 				Err(Each) => {
-					Refused = Some(Each.join("; "));
+					Refused.push(Each.join("; "));
 				},
 			}
 		},
@@ -490,7 +513,7 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 			Ok(StaticBlock::Outcome::Absent) => {},
 
 			Err(Each) => {
-				Refused = Some(Each.join("; "));
+				Refused.push(Each.join("; "));
 			},
 		}
 	}
@@ -509,19 +532,21 @@ fn Compose(Module:&str, Text:&str, Context:&Context) -> Outcome {
 			},
 
 			Err(Each) => {
-				Refused = Some(Each.join("; "));
+				Refused.push(Each.join("; "));
 			},
 		}
 	}
 
-	match Refused {
-		Some(Each) => Outcome::Refused(Each),
+	match Applied {
+		// Keep the text earlier passes produced even when a later pass refused:
+		// a refusal is per operation, not fatal to the whole module.
+		true => Outcome::Realized(Current.into_owned()),
 
-		None => {
-			match Applied {
-				true => Outcome::Realized(Current.into_owned()),
+		false => {
+			match Refused.is_empty() {
+				false => Outcome::Refused(Refused.join("; ")),
 
-				false => {
+				true => {
 					match Satisfied {
 						true => Outcome::Unchanged,
 
@@ -548,7 +573,7 @@ fn State(
 
 	Satisfied:&mut bool,
 
-	Refused:&mut Option<String>,
+	Refused:&mut Vec<String>,
 ) {
 	match Outcome {
 		Rewrite::Outcome::Rewritten(Each) => {
@@ -563,7 +588,7 @@ fn State(
 
 		Rewrite::Outcome::Absent => {
 			if let Some(Text) = Absent {
-				*Refused = Some(Text.to_string());
+				Refused.push(Text.to_string());
 			}
 		},
 	}

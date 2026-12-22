@@ -17,6 +17,8 @@
 //! - Refuses an absent anchor rather than returning the input unchanged, so a
 //!   renamed upstream shell is reported instead of silently shipping an
 //!   unpatched iframe (mechanism: `Step::Refused` with the patch name).
+//! - `Modules`: the tree-relative `webviewElement.js` module this rewrite owns,
+//!   for a live watch to recompile from source before realising.
 //!
 //! ## Limits
 //!
@@ -68,6 +70,10 @@ const Pre_Index_Suffix:&str =
 /// The outer workbench module that creates the iframe element.
 const Element_Suffix:&str =
 	"vs/workbench/contrib/webview/browser/webviewElement.js";
+
+/// The tree-relative module this rewrite owns, for a live watch to recompile
+/// from source before realising.
+pub const Modules:&[&str] = &[Element_Suffix];
 
 /// One step of a patch pipeline.
 enum Step {

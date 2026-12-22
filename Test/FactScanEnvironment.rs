@@ -122,8 +122,6 @@ fn Recursor_Poisoned_Tree() {
 
 	let First = Rest::Fact::Scan::File::Fn(&Scratch);
 
-	let Second = Rest::Fact::Scan::File::Fn(&Scratch);
-
 	let Names:Vec<&str> =
 		First.iter().map(|(_, Relative)| Relative.as_str()).collect();
 
@@ -149,7 +147,7 @@ fn Recursor_Poisoned_Tree() {
 
 	assert_eq!(
 		Names,
-		Second
+		Rest::Fact::Scan::File::Fn(&Scratch)
 			.iter()
 			.map(|(_, Relative)| Relative.as_str())
 			.collect::<Vec<&str>>(),

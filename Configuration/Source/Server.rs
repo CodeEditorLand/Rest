@@ -14,6 +14,11 @@
 //!   only at the swap (mechanism: `Layout::Struct { Target: StagingRoot, .. }`
 //!   and `Staging::Swap`).
 //! - Refuses an I/O or phase error as `Err` (mechanism: `anyhow::Result`).
+//! - The file-level passes write their one-file modules into the staged tree:
+//!   `Rewrite::Payload::Files` (stylesheet payloads and the webview shell),
+//!   `Expose::Files` (`vs/workbench/browser/CELExposeAccessor.js`, the module
+//!   `Expose::Fn` imports), and the `Builtin`/`Search`/`Telemetry`/`ExtHostShim`/
+//!   `Asset` passes; each is marker- or content-guarded and skipped by `Disable`.
 //!
 //! ## Limits
 //!
@@ -376,10 +381,30 @@ pub async fn Fn() -> anyhow::Result<()> {
 		DisableUIFixes,
 	);
 
+	for Each in &Sheets.Refused {
+		println!(
+			"payloads	refused {}: {}",
+			Each.Path.display(),
+			Each.Reason
+		);
+	}
+
 	println!(
-		"payloads	{} stylesheet(s) written \\ {} already present",
+		"payloads	{} stylesheet(s) written \\ {} already present \\ {} refused",
 		Sheets.Written.len(),
-		Sheets.Unchanged
+		Sheets.Unchanged,
+		Sheets.Refused.len()
+	);
+
+	// The workbench services accessor the three workbench-creating modules
+	// import: write the compiled module into the tree once.
+	let Accessor =
+		crate::Expose::Files(std::path::Path::new(&Out), Disable);
+
+	println!(
+		"expose	{} accessor module(s) written \\ {} already present",
+		Accessor.Written.len(),
+		Accessor.Unchanged
 	);
 
 	// In a built workbench `environmentService.isBuilt` yields no bundled

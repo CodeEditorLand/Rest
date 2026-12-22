@@ -211,25 +211,24 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 			.find(ElectronMarker)
 			.or_else(|| Text.find(ElectronMarker_Legacy));
 
-		let ClassAt = Text.find("let ExtensionsScannerService = class");
-
 		// The wrapper must run after the class binding is initialised; a
 		// marker before the class declaration is a previously prepended
 		// (TDZ-broken) patch that gets repaired below.
-		let Placed = match (MarkerAt, ClassAt) {
-			(Some(At), Some(Class)) => At > Class,
+		let Placed =
+			match (MarkerAt, Text.find("let ExtensionsScannerService = class"))
+			{
+				(Some(At), Some(Class)) => At > Class,
 
-			_ => false,
-		};
+				_ => false,
+			};
 
 		if Placed {
 			// The wrapper is the module tail: rewrite it when it changed so a
 			// live tree picks up the current patch without a tree rebuild.
 			let At = MarkerAt.unwrap_or(Text.len());
 
-			let Head = Text[..At].trim_end();
-
-			let Next = format!("{}\n{}", Head, ElectronWrapper);
+			let Next =
+				format!("{}\n{}", Text[..At].trim_end(), ElectronWrapper);
 
 			if Next == Text {
 				Report.Unchanged += 1;
@@ -263,16 +262,22 @@ pub fn Files(Root:&Path, Skip:bool) -> Report {
 				.map(|At| At + ElectronImportAnchor.len())
 				.unwrap_or(Import);
 
-			let Mutated = format!(
-				"{}{}{}",
-				&Base[..ImportEnd],
-				ElectronImports,
-				&Base[ImportEnd..]
-			);
-
-			let Next = format!("{}\n{}", Mutated.trim_end(), ElectronWrapper);
-
-			if std::fs::write(&Electron, Next).is_ok() {
+			if std::fs::write(
+				&Electron,
+				format!(
+					"{}\n{}",
+					format!(
+						"{}{}{}",
+						&Base[..ImportEnd],
+						ElectronImports,
+						&Base[ImportEnd..]
+					)
+					.trim_end(),
+					ElectronWrapper
+				),
+			)
+			.is_ok()
+			{
 				Report.Written.push(Electron);
 			}
 		} else {
@@ -393,10 +398,8 @@ mod tests {
 		)
 		.unwrap();
 
-		let First = Files(&Dir, false);
-
 		assert_eq!(
-			First.Written.len(),
+			Files(&Dir, false).Written.len(),
 			1,
 			"first run rewrites the electron scanner"
 		);
@@ -448,9 +451,11 @@ mod tests {
 		)
 		.unwrap();
 
-		let First = Files(&Dir, false);
-
-		assert_eq!(First.Written.len(), 1, "first run repairs the wrapper");
+		assert_eq!(
+			Files(&Dir, false).Written.len(),
+			1,
+			"first run repairs the wrapper"
+		);
 
 		let Text = std::fs::read_to_string(&Path).unwrap();
 

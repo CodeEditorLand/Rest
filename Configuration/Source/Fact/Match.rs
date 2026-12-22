@@ -203,22 +203,23 @@ fn Helpers_Of<'a>(
 			continue;
 		};
 
-		let Names:Vec<String> = Fn_Decl
-			.params
-			.items
-			.iter()
-			.filter_map(|Param| {
-				match &Param.pattern {
-					BindingPattern::BindingIdentifier(Ident) => {
-						Some(Ident.name.to_string())
-					},
+		Params.insert(ID.name.to_string(), {
+			let Eliminated:Vec<String> = Fn_Decl
+				.params
+				.items
+				.iter()
+				.filter_map(|Param| {
+					match &Param.pattern {
+						BindingPattern::BindingIdentifier(Ident) => {
+							Some(Ident.name.to_string())
+						},
 
-					_ => None,
-				}
-			})
-			.collect();
-
-		Params.insert(ID.name.to_string(), Names);
+						_ => None,
+					}
+				})
+				.collect();
+			Eliminated
+		});
 	}
 
 	let mut Sites:Vec<(String, Site)> = Vec::new();

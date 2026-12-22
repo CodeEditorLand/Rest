@@ -15,6 +15,10 @@
 //!   `IPCRenderer`) bundled by `Server::Polyfill` from `Rewrite/Polyfill/*.ts`
 //!   at tree-build time (not embedded; a missing payload dir leaves them
 //!   empty); they are wire-level (`UI` false) and skipped only by `Disable`.
+//! - `Accessor_Text() -> String`: the standalone `CELExposeAccessor` module
+//!   (embedded from `Payload/CELExposeAccessor.ts`, live when the watch
+//!   compiled it), written to the tree by `Expose::Files` rather than
+//!   prepended to a workbench entry.
 //! - `Apply(Module, Text, Skip, SkipUI) -> Option<Effect>`:
 //!   - `None` when `Skip` is set (the master `Disable` gate: vanilla tree) or
 //!     no entry names `<Module>`;
@@ -29,7 +33,9 @@
 //!   payloads and appends each matching sheet once (marker guarded):
 //!   `editor/browser/**/*.css` gets the editor GPU-layer sheet,
 //!   `workbench/contrib/terminal/browser/media/*.css` gets the terminal
-//!   GPU-layer sheet.
+//!   GPU-layer sheet. It also applies the webview shell patches to the owned
+//!   `pre/index.html`; a `Webview::Effect::Refused` reason is recorded in
+//!   `Report.Refused` (with the file) rather than counted `Unchanged`.
 //! - `MUST NOT` prepend a program twice: the marker comment is the evidence
 //!   (mechanism: `Text.contains`).
 //!
@@ -120,6 +126,8 @@ const Eager_Lifecycle:&str = Payload!("EagerLifecyclePhase");
 const Eager_Activation:&str = Payload!("EagerExtensionActivation");
 
 const Eager_Idle:&str = Payload!("EagerIdleValue");
+
+const Accessor_Module:&str = Payload!("CELExposeAccessor");
 
 const Editor_GPU:&str = include_str!("Style/EditorGPULayer.css");
 
@@ -313,6 +321,16 @@ fn Live_Path(Dir:&Path, Name:&str) -> PathBuf {
 	}
 }
 
+/// The standalone `CELExposeAccessor` module text, live when the watch compiled
+/// it (`Program/Payload/CELExposeAccessor.js`), else the embedded copy.
+pub fn Accessor_Text() -> String {
+	crate::Rewrite::Live_Compiled(
+		"Payload",
+		"CELExposeAccessor",
+		Accessor_Module,
+	)
+}
+
 /// The payload table, in declared order, with live programs overlaid when the
 /// payload directory holds them.
 pub fn Entries() -> Vec<Entry> {
@@ -453,6 +471,16 @@ pub fn Apply(Module:&str, Text:&str, Skip:bool, SkipUI:bool) -> Option<Effect> {
 	}
 }
 
+/// One file whose shell rewrite refused, with the reason.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Refusal {
+	/// The file the pass could not rewrite.
+	pub Path:PathBuf,
+
+	/// Why the rewrite refused.
+	pub Reason:String,
+}
+
 /// What the stylesheet payload pass wrote.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Report {
@@ -461,6 +489,9 @@ pub struct Report {
 
 	/// The sheets that already carried their marker.
 	pub Unchanged:usize,
+
+	/// The files whose shell rewrite refused, with the reason.
+	pub Refused:Vec<Refusal>,
 }
 
 /// Append the stylesheet payloads to every owned sheet under `Root`, and apply
@@ -501,6 +532,8 @@ pub fn Files(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 						None => false,
 					};
 
+				let mut Shell_Refused:Option<String> = None;
+
 				let Shell = match crate::Rewrite::Webview::Apply(&Module, &Next)
 				{
 					Some(crate::Rewrite::Webview::Effect::Rewritten(Each)) => {
@@ -511,14 +544,30 @@ pub fn Files(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 
 					Some(crate::Rewrite::Webview::Effect::Satisfied) => false,
 
-					_ => false,
+					Some(crate::Rewrite::Webview::Effect::Refused(Reason)) => {
+						Shell_Refused = Some(Reason);
+
+						false
+					},
+
+					None => false,
 				};
+
+				let Refused_Here = Shell_Refused.is_some();
+
+				if let Some(Reason) = Shell_Refused {
+					Report.Refused.push(Refusal {
+						Path:Path.clone(),
+
+						Reason,
+					});
+				}
 
 				if Product_Changed || Shell {
 					if std::fs::write(&Path, Next).is_ok() {
 						Report.Written.push(Path);
 					}
-				} else {
+				} else if !Refused_Here {
 					Report.Unchanged += 1;
 				}
 			}

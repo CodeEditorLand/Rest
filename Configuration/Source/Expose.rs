@@ -6,10 +6,20 @@
 //!   it was already injected, unanchored or unparseable.
 //! - `Marker`: the text marker the injection adds (`CELExposeAccessor`), used
 //!   to detect a module already patched.
+//! - `Owns(<Path>) -> bool`: whether the path is one of the three
+//!   workbench-creating modules (`vs/workbench/browser/web.main.js`,
+//!   `vs/workbench/browser/web.factory.js`,
+//!   `vs/workbench/electron-browser/desktop.main.js`); the `vs/sessions/browser`
+//!   copies are NOT owned.
 //! - `Fn(<Text>, <Path>) -> Outcome`: patches one of the three
-//!   workbench-creating modules (`web.main.js`, `web.factory.js`,
-//!   `desktop.main.js`) by inserting the accessor import and call after the
-//!   anchor nodes.
+//!   workbench-creating modules by inserting the accessor import and call
+//!   after the anchor nodes. `web.main.js` and `desktop.main.js` import and
+//!   call `ExposeAccessor(instantiationService)`; `web.factory.js` imports and
+//!   calls `OnWorkbenchReady(workbench)`.
+//! - `Files(<Root>, <Skip>) -> Report`: writes the compiled
+//!   `CELExposeAccessor` module (`Rewrite::Payload::Accessor_Text`) to
+//!   `<Root>/vs/workbench/browser/CELExposeAccessor.js`, rewriting it when
+//!   the compiled text changed; `Skip` returns `Report::default()`.
 //! - `MUST NOT` patch twice: a text containing `Marker` is `Unchanged`
 //!   (mechanism: `Text.contains`).
 //! - `MUST NOT` guess an anchor: a module without the expected import or
@@ -20,19 +30,22 @@
 //!
 //! ## Limits
 //!
-//! - Modules whose path does not end in one of the three names, and texts that
-//!   fail to parse, are returned `Unchanged` without diagnostics.
+//! - Paths outside the three owned modules, and texts that fail to parse, are
+//!   returned `Unchanged` without diagnostics.
 //! - Anchors are AST nodes: an import of `/nls.js` or `../../nls.js` for
 //!   desktop, an import ending `performance.js` for web, a declarator named
 //!   `instantiationService` initialised by a `startup()` call, and a call to
 //!   `complete` with a `workbench` argument; a renamed anchor is not followed.
-//! - The injected import binds only `ExposeAccessor as __CEL_ExposeAccessor`;
-//!   the factory branch calls `__CEL_OnWorkbenchReady`, which this injection
-//!   does not define or import.
+//! - The injected import binds `ExposeAccessor as __CEL_ExposeAccessor` on
+//!   every branch and additionally `OnWorkbenchReady as __CEL_OnWorkbenchReady`
+//!   on `web.factory.js`; both exports come from the sibling
+//!   `CELExposeAccessor.js` written by `Files`.
 //!
 //! Because: stock VS Code keeps the instantiation service inside
 //! `BrowserMain.open()` and completes `workbenchPromise` with the `IWorkbench`
 //! facade, so the compiled modules are patched narrowly and idempotently.
+
+use std::path::{Path, PathBuf};
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -60,6 +73,15 @@ pub enum Outcome {
 /// module already patched.
 pub const Marker:&str = "CELExposeAccessor";
 
+/// Whether `Path` is one of the three modules that create a workbench.
+pub fn Owns(Path:&str) -> bool {
+	let Normalised = Path.replace('\\', "/");
+
+	Normalised.ends_with("vs/workbench/browser/web.main.js")
+		|| Normalised.ends_with("vs/workbench/browser/web.factory.js")
+		|| Normalised.ends_with("vs/workbench/electron-browser/desktop.main.js")
+}
+
 /// Patch one module, if it is one of the three that create a workbench.
 pub fn Fn(Text:&str, Path:&str) -> Outcome {
 	match Text.contains(Marker) {
@@ -70,13 +92,17 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 		false => {},
 	}
 
-	let Desktop = Path.ends_with("/desktop.main.js");
-
-	if !(Path.ends_with("/web.main.js") || Path.ends_with("/web.factory.js"))
-		&& !Desktop
-	{
+	if !Owns(Path) {
 		return Outcome::Unchanged;
 	}
+
+	let Normalised = Path.replace('\\', "/");
+
+	let Desktop = Normalised
+		.ends_with("vs/workbench/electron-browser/desktop.main.js");
+
+	let Factory = Normalised
+		.ends_with("vs/workbench/browser/web.factory.js");
 
 	let Allocator = Allocator::default();
 
@@ -91,7 +117,7 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 	let mut Finder = Anchors {
 		Desktop,
 
-		Factory:Path.ends_with("/web.factory.js"),
+		Factory,
 
 		Import:None,
 
@@ -106,13 +132,19 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 		Some(At) => {
 			(
 				At,
-				match Finder.Desktop {
-					true => {
+				match (Finder.Desktop, Finder.Factory) {
+					(true, _) => {
 						"\nimport { ExposeAccessor as __CEL_ExposeAccessor } \
 						 from '../browser/CELExposeAccessor.js';"
 					},
 
-					false => {
+					(false, true) => {
+						"\nimport { ExposeAccessor as __CEL_ExposeAccessor, \
+						 OnWorkbenchReady as __CEL_OnWorkbenchReady } \
+						 from './CELExposeAccessor.js';"
+					},
+
+					(false, false) => {
 						"\nimport { ExposeAccessor as __CEL_ExposeAccessor } \
 						 from './CELExposeAccessor.js';"
 					},
@@ -248,5 +280,58 @@ fn Property(Callee:&Expression) -> Option<String> {
 		},
 
 		_ => None,
+	}
+}
+
+/// The tree-relative location the accessor module is written to.
+pub const Accessor_Path:&str = "vs/workbench/browser/CELExposeAccessor.js";
+
+/// What the accessor file pass wrote.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Report {
+	/// The accessor file whose bytes were changed.
+	pub Written:Vec<PathBuf>,
+
+	/// Whether the accessor file already held the compiled text.
+	pub Unchanged:usize,
+}
+
+/// Write the compiled `CELExposeAccessor` module into the workbench tree under
+/// `Root`, rewriting it when the compiled text changed.
+pub fn Files(Root:&Path, Skip:bool) -> Report {
+	if Skip {
+		return Report::default();
+	}
+
+	let Path = Root.join(Accessor_Path);
+
+	let Text = crate::Rewrite::Payload::Accessor_Text();
+
+	if let Ok(Existing) = std::fs::read_to_string(&Path) {
+		if Existing.trim_end() == Text.trim_end() {
+			return Report {
+				Written:Vec::new(),
+
+				Unchanged:1,
+			};
+		}
+	}
+
+	if let Some(Parent) = Path.parent() {
+		if std::fs::create_dir_all(Parent).is_err() {
+			return Report::default();
+		}
+	}
+
+	match std::fs::write(&Path, &Text) {
+		Ok(_) => {
+			Report {
+				Written:vec![Path],
+
+				Unchanged:0,
+			}
+		},
+
+		Err(_) => Report::default(),
 	}
 }

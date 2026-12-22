@@ -48,22 +48,23 @@ pub struct Struct {
 pub fn Fn(Out:&Path, Disable:bool, DisableUIFixes:bool) -> Struct {
 	let Variant = crate::Define::Variant();
 
-	let Defines = match crate::Define::Rules(
-		Path::new(&crate::CLI::Run::Store::Path()),
-		Variant.as_deref(),
-	) {
-		Ok(Each) => Each,
+	Struct {
+		Defines:match crate::Define::Rules(
+			Path::new(&crate::CLI::Run::Store::Path()),
+			Variant.as_deref(),
+		) {
+			Ok(Each) => Each,
 
-		Err(Cause) => {
-			println!("refused\tfreeze rules: {Cause}");
+			Err(Cause) => {
+				println!("refused\tfreeze rules: {Cause}");
 
-			Vec::new()
+				Vec::new()
+			},
 		},
-	};
-
-	let Drag = crate::Rewrite::Drag::Extract(Out);
-
-	Struct { Defines, Drag, Disable, DisableUIFixes }
+		Drag:crate::Rewrite::Drag::Extract(Out),
+		Disable,
+		DisableUIFixes,
+	}
 }
 
 impl Struct {

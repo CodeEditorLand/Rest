@@ -54,18 +54,19 @@ fn declare_emits_uri_dts_closure() {
 
 	let _ = std::fs::remove_dir_all(&Out);
 
-	let Count = Rest::Declare::Fn(&Out, &Source).expect("declares");
-
-	assert!(Count >= 1, "at least one declaration file is emitted");
+	assert!(
+		Rest::Declare::Fn(&Out, &Source).expect("declares") >= 1,
+		"at least one declaration file is emitted"
+	);
 
 	let Uri = Out.join("vs/base/common/uri.d.ts");
 
 	assert!(Uri.is_file(), "uri.d.ts is emitted under <Out>/vs/base/common");
 
-	let Text = std::fs::read_to_string(&Uri).expect("uri.d.ts reads");
-
 	assert!(
-		Text.contains("export declare class URI"),
+		std::fs::read_to_string(&Uri)
+			.expect("uri.d.ts reads")
+			.contains("export declare class URI"),
 		"uri.d.ts declares the URI class"
 	);
 
