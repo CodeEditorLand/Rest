@@ -11,25 +11,29 @@
  * - `installProcessPolyfillSync()`: claims the guard and installs a default-configured instance synchronously.
  * - The instance exposes `argv` (empty), `browser` (`true`), `type` (`"renderer"`), `release`, `features`, `hrtime()`, `cwd()`, `cpuUsage()`, `getProcessMemoryInfo()`, `shellEnv()`, `umask()`, `exit()`, `kill()`, `nextTick()`, `setTitle()`/`getTitle()`, `on`/`once`/`removeListener`/`removeAllListeners`, and the getters `exitCode`, `exited`, `connected` (`true`).
  * - Refuses to exit: `exit(<Code>)` records the code, emits `exit`, closes `window` when present, then throws `Error("Process cannot exit in browser environment")` (mechanism: `throw`).
- * - MUST keep `getProcessMemoryInfo()` resolving: a failed Tauri call resolves with all-zero counters.
+ * - `getProcessMemoryInfo()` calls the direct `process_get_memory_info` command and normalizes both Mountain shapes (`{ private, shared, residentSet }` bytes from the direct command, or the Electron `{ workingSetSize, peakWorkingSetSize, privateBytes, sharedBytes }` shape) into Electron's `ProcessMemoryInfo`; a failed Tauri call resolves with all-zero counters.
+ * - `kill(<Pid>, <Signal>?)` routes to Mountain's `nativeHost:killProcess` with `[<Pid>]`; `<Signal>` is ignored because the host handler always force-kills.
  *
  * ## Limits
  *
  * - `cpuUsage` has no real CPU counter: `user` is the cumulative `performance.now()` in microseconds and `system` is always `0`.
- * - `umask` always returns `0o022`; `kill` returns `true` once the Tauri call is dispatched and ignores its rejection.
+ * - `umask` always returns `0o022`; `kill` returns `false` for a non-finite or non-positive pid, otherwise `true` once the Tauri call is dispatched and ignores its rejection.
+ * - `getProcessMemoryInfo()` reports bytes from the direct command as reported by Mountain; Electron callers that expect kilobytes must scale them.
  * - `versions.node`, `versions.chrome` and `versions.electron` fall back to `"unknown"`; `chrome` is detected from `navigator.userAgent` when not provided.
  * - On import, the async installer falls back to `installProcessPolyfillSync()` and reports `polyfill.install` telemetry when it fails.
  * - Leaves `window.vscode.process` alone when Wind's `Install` already set it (the Electron route); on a route without Wind preload (the Server route) it installs `window.process` and `window.vscode.process`.
  */
 
 import { Claim } from "./Claim.js";
-import { Invoke as invokeTauri } from "./Tauri.js";
+
+import { Invoke as invokeTauri, TauriInvoke } from "./Tauri.js";
 
 // ============================================================================
 // Types
 // ============================================================================
 
 declare global {
+
 	interface Window {
 		__PROCESS_POLYFILL_INSTALLED__?: boolean;
 	}
@@ -37,6 +41,7 @@ declare global {
 
 /** Process versions object: Node, Chrome and Electron strings. */
 interface ProcessVersions {
+
 	/** Node version. */
 	node: string;
 
@@ -76,6 +81,7 @@ interface ProcessVersions {
 
 /** Process CPU usage snapshot. */
 interface ProcessCPUUsage {
+
 	/** User time in microseconds. */
 	user: number;
 
@@ -85,6 +91,7 @@ interface ProcessCPUUsage {
 
 /** Process memory info, as reported by `process_get_memory_info`. */
 interface ProcessMemoryInfo {
+
 	/** Working set size in bytes. */
 	workingSetSize: number;
 
@@ -131,6 +138,7 @@ type ProcessEventListener = (...args: unknown[]) => void;
 
 /** Configuration used to build one `ProcessPolyfill` instance. */
 interface ProcessConfig {
+
 	/** Application executable path. */
 	execPath?: string;
 
@@ -168,6 +176,7 @@ interface ProcessConfig {
 
 /** Configuration used when no Tauri-reported configuration is available. */
 const DEFAULT_PROCESS_CONFIG: ProcessConfig = {
+
 	arch: "unknown",
 
 	env: {
@@ -199,6 +208,7 @@ const DEFAULT_PROCESS_CONFIG: ProcessConfig = {
 function versionsFromConfiguration(
 	Raw: Record<string, unknown> | undefined,
 ): ProcessVersions | undefined {
+
 	if (!Raw || typeof Raw !== "object") return undefined;
 
 	const Node = typeof Raw["node"] === "string" ? Raw["node"] : "unknown";
@@ -215,11 +225,12 @@ function versionsFromConfiguration(
 
 /**
  * Query Tauri for the process configuration; falls back to
- * `DEFAULT_PROCESS_CONFIG` when `window.__TAURI__` is absent or a query throws.
+ * `DEFAULT_PROCESS_CONFIG` when no Tauri invoke is available or a query throws.
  */
 async function getProcessConfiguration(): Promise<ProcessConfig> {
+
 	try {
-		if (typeof window.__TAURI__ !== "undefined") {
+		if (TauriInvoke() !== undefined) {
 			// Try to get actual process info from Tauri
 			const [execPath, platform, arch, pid, shellEnv, configuration] =
 				await Promise.allSettled([
@@ -238,7 +249,7 @@ async function getProcessConfiguration(): Promise<ProcessConfig> {
 					),
 
 					invokeTauri<Record<string, unknown>>(
-						"mountain_get_workbench_configuration",
+						"MountainGetWorkbenchConfiguration",
 
 						{},
 					),
@@ -257,18 +268,34 @@ async function getProcessConfiguration(): Promise<ProcessConfig> {
 			const Cwd =
 				typeof Configuration?.["VSCODE_CWD"] === "string"
 					? (Configuration["VSCODE_CWD"] as string)
+
 					: typeof Configuration?.["appRoot"] === "string"
 						? (Configuration["appRoot"] as string)
+
 						: undefined;
+
+			const RawUserEnv = Configuration?.["userEnv"];
+
+			const UserEnv =
+				RawUserEnv && typeof RawUserEnv === "object"
+					? (RawUserEnv as Record<string, string>)
+
+					: {};
 
 			return {
 				...DEFAULT_PROCESS_CONFIG,
-				...(shellEnv.status === "fulfilled" && {
-					env: {
-						...DEFAULT_PROCESS_CONFIG.env,
-						...shellEnv.value,
-					},
-				}),
+				...(shellEnv.status === "fulfilled" ||
+				Object.keys(UserEnv).length > 0
+					? {
+							env: {
+								...DEFAULT_PROCESS_CONFIG.env,
+								...UserEnv,
+								...(shellEnv.status === "fulfilled"
+									? shellEnv.value
+									: {}),
+							},
+						}
+					: {}),
 				...(Versions && { version: Versions }),
 				...(Cwd && { cwd: Cwd }),
 				...(execPath.status === "fulfilled" && {
@@ -286,12 +313,79 @@ async function getProcessConfiguration(): Promise<ProcessConfig> {
 	return DEFAULT_PROCESS_CONFIG;
 }
 
+/**
+ * Normalize either Mountain memory shape into Electron's `ProcessMemoryInfo`.
+ *
+ * The direct `process_get_memory_info` command returns `{ private, shared,
+ * residentSet }` bytes; the Mountain `process:getMemoryInfo` wire returns the
+ * Electron shape (`workingSetSize`, `peakWorkingSetSize`, `privateBytes`,
+ * `sharedBytes`). Unknown or missing counters become `0`.
+ */
+function NormalizeMemoryInfo(Raw: unknown): ProcessMemoryInfo {
+
+	const Obj =
+		Raw !== null && typeof Raw === "object"
+			? (Raw as Record<string, unknown>)
+
+			: {};
+
+	const NumberOf = (Key: string): number =>
+		typeof Obj[Key] === "number" && Number.isFinite(Obj[Key] as number)
+
+			? (Obj[Key] as number)
+
+			: 0;
+
+	const Resident =
+		"residentSet" in Obj
+			? NumberOf("residentSet")
+
+			: NumberOf("workingSetSize");
+
+	const Result: ProcessMemoryInfo = {
+		peakWorkingSetSize:
+			"peakWorkingSetSize" in Obj
+				? NumberOf("peakWorkingSetSize")
+
+				: Resident,
+
+		privateBytes:
+			"privateBytes" in Obj
+				? NumberOf("privateBytes")
+
+				: NumberOf("private"),
+
+		residentSet: Resident,
+
+		sharedBytes:
+			"sharedBytes" in Obj
+				? NumberOf("sharedBytes")
+
+				: NumberOf("shared"),
+
+		workingSetSize:
+			"workingSetSize" in Obj
+				? NumberOf("workingSetSize")
+
+				: Resident,
+	};
+
+	for (const Key of ["heapTotal", "heapUsed", "external", "arrayBuffers"]) {
+		if (typeof Obj[Key] === "number") {
+			(Result as unknown as Record<string, unknown>)[Key] = Obj[Key];
+		}
+	}
+
+	return Result;
+}
+
 // ============================================================================
 // Version Detection
 // ============================================================================
 
 /** Detect the Chrome version from `navigator.userAgent`, or `"0.0.0.0"`. */
 function detectChromeVersion(): string {
+
 	return (
 		navigator.userAgent.match(/Chrome\/(\d+\.\d+\.\d+\.\d+)/)?.[1] ??
 		"0.0.0.0"
@@ -300,6 +394,7 @@ function detectChromeVersion(): string {
 
 /** Build a versions object, detecting `chrome` from the user agent when missing or `"unknown"`. */
 function createVersions(Provided?: ProcessVersions): ProcessVersions {
+
 	if (Provided) {
 		return {
 			...Provided,
@@ -328,6 +423,7 @@ function createVersions(Provided?: ProcessVersions): ProcessVersions {
  * Get high-resolution time in `[seconds, nanoseconds]` from `performance.now()`.
  */
 function hrtime(time?: [number, number]): [number, number] {
+
 	// Convert to nanoseconds
 	const now = performance.now() * 1e6;
 
@@ -357,6 +453,7 @@ let lastCPUUsage: ProcessCPUUsage | null = null;
  * system time stays zero; the value is monotonic and diffable like Node's.
  */
 function cpuUsage(previousValue?: ProcessCPUUsage): ProcessCPUUsage {
+
 	const User = Math.floor(performance.now() * 1000);
 
 	if (previousValue && lastCPUUsage) {
@@ -384,6 +481,7 @@ function cpuUsage(previousValue?: ProcessCPUUsage): ProcessCPUUsage {
  * ProcessPolyfill class implementing Node.js process object
  */
 class ProcessPolyfill {
+
 	/** Platform identifier. */
 	public readonly platform: string;
 
@@ -547,21 +645,17 @@ class ProcessPolyfill {
 	 * all-zero counters when the Tauri call fails.
 	 */
 	getProcessMemoryInfo(): Promise<ProcessMemoryInfo> {
-		return invokeTauri<ProcessMemoryInfo>(
+		return invokeTauri<Record<string, unknown>>(
 			"process_get_memory_info",
 
 			{},
-		).catch(() => {
-			// The host could not report memory; report zeros rather than
-			// inventing a footprint.
-			return {
-				peakWorkingSetSize: 0,
-				privateBytes: 0,
-				residentSet: 0,
-				sharedBytes: 0,
-				workingSetSize: 0,
-			};
-		});
+		)
+			.then((Raw) => NormalizeMemoryInfo(Raw))
+			.catch(() => {
+				// The host could not report memory; report zeros rather than
+				// inventing a footprint.
+				return NormalizeMemoryInfo(undefined);
+			});
 	}
 
 	/**
@@ -619,8 +713,12 @@ class ProcessPolyfill {
 	 */
 	kill(pid: number, signal?: string | number): boolean {
 		try {
-			// Try to kill via Tauri
-			invokeTauri("process_kill", { pid, signal }).catch(() => {
+			if (!Number.isFinite(pid) || pid <= 0) return false;
+
+			// Mountain's real process-kill handler. It takes the PID as the
+			// first positional argument and always force-kills; `signal` has no
+			// host equivalent.
+			invokeTauri("nativeHost:killProcess", [pid]).catch(() => {
 				// Ignore errors
 			});
 
@@ -780,6 +878,7 @@ let processConfigPromise: Promise<ProcessConfig> | null = null;
  * on first call.
  */
 export async function getProcess(): Promise<ProcessPolyfill> {
+
 	if (!processInstance) {
 		if (!processConfigPromise) {
 			processConfigPromise = getProcessConfiguration();
@@ -796,6 +895,7 @@ export async function getProcess(): Promise<ProcessPolyfill> {
  * `DEFAULT_PROCESS_CONFIG` when none exists yet.
  */
 export function getProcessSync(): ProcessPolyfill {
+
 	if (!processInstance) {
 		processInstance = new ProcessPolyfill(DEFAULT_PROCESS_CONFIG);
 	}
@@ -812,6 +912,7 @@ export function getProcessSync(): ProcessPolyfill {
  * the guard, then assign `window.process` and `window.vscode.process`.
  */
 export async function installProcessPolyfill(): Promise<void> {
+
 	if (typeof window === "undefined") {
 		return;
 	}
@@ -852,6 +953,7 @@ export async function installProcessPolyfill(): Promise<void> {
  * claiming the guard.
  */
 export function installProcessPolyfillSync(): void {
+
 	// Wind's Install owns `window.vscode.process` on the Electron route.
 	if (
 		typeof window !== "undefined" &&
@@ -883,6 +985,7 @@ export { ProcessPolyfill };
 
 // Auto-install on import (async)
 if (typeof window !== "undefined") {
+
 	installProcessPolyfill().catch((Error: unknown) => {
 		// Fallback to sync installation. The async path is preferred
 		// (it queries Tauri for env / cwd / argv); the sync path uses

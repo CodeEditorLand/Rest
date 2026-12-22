@@ -5,7 +5,8 @@
 //! - `Fn(From: &str, To: &str, Exclusions: &[&str]) -> anyhow::Result<usize>`:
 //!   copies every file below `<From>` whose slash-normalised relative path
 //!   contains no non-empty exclusion substring and that is not classified as
-//!   TypeScript into `<To>`, creating parent directories, and returns the count.
+//!   TypeScript into `<To>`, creating parent directories, and returns the
+//!   count.
 //! - `MUST` skip every file `Classify::SourceType::Fn` classifies as TypeScript
 //!   (`.ts`, `.tsx`, `.mts`), so source never lands in the compiled tree
 //!   (mechanism: `is_typescript()` check).
@@ -14,8 +15,8 @@
 //!
 //! ## Limits
 //!
-//! - Exclusion matching is substring on the slash-normalised relative path,
-//!   not a glob, so the same exclusions hold on every operating system.
+//! - Exclusion matching is substring on the slash-normalised relative path, not
+//!   a glob, so the same exclusions hold on every operating system.
 //! - Unreadable walk entries and failed `strip_prefix` calls are skipped, not
 //!   reported.
 //! - Does not delete files already present under `<To>`.

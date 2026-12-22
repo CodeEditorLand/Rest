@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Struct`: the walk options: excluded fragments, parallel flag, suffix
-//!   pattern, root directory and path separator.
-//! - `Struct::Fn(Root: &str, Pattern: &str, Exclude: &[String], Parallel: bool)
-//!   -> Struct`: copies the parsed `Walk` arguments and takes `Separator` from
-//!   `std::path::MAIN_SEPARATOR`.
+//!   pattern, root directory, output directory and path separator.
+//! - `Struct::Fn(Root: &str, Pattern: &str, Exclude: &[String], Parallel: bool,
+//!   Output: &str) -> Struct`: copies the parsed `Walk` arguments and takes
+//!   `Separator` from `std::path::MAIN_SEPARATOR`.
 //! - `MUST` return owned values (mechanism: `String`/`bool`/`char` fields).
 //!
 //! ## Limits
@@ -28,6 +28,9 @@ pub struct Struct {
 	/// The directory the walk starts from.
 	pub Root:String,
 
+	/// The directory compiled files are written under.
+	pub Output:String,
+
 	/// The separator the walk splits a path on.
 	pub Separator:char,
 }
@@ -42,6 +45,8 @@ impl Struct {
 		Exclude:&[String],
 
 		Parallel:bool,
+
+		Output:&str,
 	) -> Self {
 		Self {
 			Exclude:Exclude
@@ -53,6 +58,8 @@ impl Struct {
 			Parallel,
 
 			Pattern:Pattern.to_string(),
+
+			Output:Output.to_string(),
 
 			Root:Root.to_string(),
 

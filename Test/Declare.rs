@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `LibraryRest::Declare::Fn(Out, PinnedSource) -> Result<usize, String>` emits the
-//!   declaration closure of the pinned `vs/base/common/uri.ts` into `<Out>/vs/`
-//!   with `tsrs` (in-process) and returns the count of `.d.ts` files written.
+//! - `LibraryRest::Declare::Fn(Out, PinnedSource) -> Result<usize, String>`
+//!   emits the declaration closure of the pinned `vs/base/common/uri.ts` into
+//!   `<Out>/vs/` with `tsrs` (in-process) and returns the count of `.d.ts`
+//!   files written.
 //! - The test asserts the pinned Editor source exists, the emit returns at
 //!   least one declaration, `<Out>/vs/base/common/uri.d.ts` exists and declares
 //!   the `URI` class (`export declare class URI`), and the scratch directory is

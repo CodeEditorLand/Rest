@@ -4,9 +4,10 @@
 //!
 //! - Probes the public leaves: `Compiler::Struct::Compile` writes JavaScript
 //!   (with source maps and comments following the options), `ModuleFormat`
-//!   parses its spellings, the NLS passes round-trip, `Worker::Detect` finds a
-//!   worker and `Worker::Fn` wraps it, `Bundle::Fn` writes an artifact, and
-//!   `Build::Fn` returns empty.
+//!   parses its spellings, the NLS passes round-trip, `Mangle::Fn` renames a
+//!   `#private` member, `Worker::Detect` finds a worker and `Worker::Fn` wraps
+//!   it, `Bundle::Fn` writes an artifact, and `Build::Fn` compiles one entry
+//!   into its output directory.
 //! - `MUST` run OXC on real source text, not a mocked compiler (mechanism: each
 //!   probe writes a real file and compiles it).
 //! - `MUST NOT` share a fixture: each probe owns its temporary directory
@@ -14,10 +15,10 @@
 //!
 //! ## Limits
 //!
-//! - `private_field_rewrites_only_identifiers` is an empty placeholder: the
-//!   private-field lowering pass was removed, so the test asserts nothing.
-//! - `build_records_nothing_yet` records the current empty `Build::Fn` result,
-//!   not a finished build.
+//! - `mangle_renames_private_members_across_the_module` covers the AST-based
+//!   `#private` rename and leaves a same-spelled string literal alone.
+//! - `build_compiles_one_entry` covers the one-file walk build; the directory
+//!   walk and its suffix matching are not exercised here.
 //! - Does not cover every public path; other suites own the focused units.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -39,7 +40,15 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use LibraryRest::{Build, Bundle, Compiler, Configuration, NLS, Worker};
+use LibraryRest::{
+	Build,
+	Bundle,
+	Compiler,
+	Configuration,
+	Mangle,
+	NLS,
+	Worker,
+};
 
 /// `Compiler::Struct::Compile` writes a `.js` file containing the module's
 /// export.
@@ -222,15 +231,29 @@ const H = nls.localize2('key.h', 'Default H');
 	assert!(!Entries.contains_key("key.f"));
 }
 
-/// Asserts nothing: the private-field lowering pass was removed, and this
-/// placeholder records why.
+/// The AST-based `#private` rename renames declarations and reads but not a
+/// same-spelled string literal.
 #[test]
-fn private_field_rewrites_only_identifiers() {
-	// The private-field lowering pass was removed with the rest of the
-	// manual-parsing utilities: it rewrote `#name` across the whole source
-	// text, so it would also have rewritten a `#name` inside a string or a
-	// comment. The behaviour is covered by the transformer's own tests when
-	// the capability returns, AST-based.
+fn mangle_renames_private_members_across_the_module() {
+	let Text = concat!(
+		"class A { #secret = 1; read() { return this.#secret; } }\n",
+		"const S = \"#secret\";\n",
+	);
+
+	let Out = Mangle::Fn(Text)
+		.expect("the module parses")
+		.expect("the module has a private member");
+
+	assert!(Out.contains("#a = 1"), "declaration not renamed: {Out}");
+
+	assert!(Out.contains("this.#a"), "read not renamed: {Out}");
+
+	assert!(
+		Out.contains("\"#secret\""),
+		"the string literal was renamed: {Out}"
+	);
+
+	assert_eq!(Mangle::Fn("const A = 1;\n").expect("the module parses"), None);
 }
 
 /// `Worker::Detect::Fn` finds a `*.worker.ts` file and derives its name and
@@ -306,10 +329,53 @@ fn bundle_single_file_writes_an_artefact() {
 	assert!(std::path::Path::new(&Outcome.BundledFiles[0]).exists());
 }
 
-/// `Build::Fn` currently returns an empty result.
+/// `Build::Fn` compiles one entry into the requested output directory and
+/// reports one built file.
 #[tokio::test]
-async fn build_records_nothing_yet() {
-	assert!(Build::Fn("entry").await.expect("build").is_empty());
+async fn build_compiles_one_entry() {
+	let Directory = tempfile::tempdir().expect("temp dir");
+
+	let Source = Directory.path().join("sample.ts");
+
+	std::fs::write(&Source, "export const Answer = 42;\n").expect("write");
+
+	let Output = Directory.path().join("out");
+
+	let Built = Build::Fn(
+		Source.to_str().expect("path"),
+		Some(Output.to_str().expect("output")),
+	)
+	.await
+	.expect("build");
+
+	assert_eq!(Built.len(), 1);
+
+	let Emitted = Output.join("sample.js");
+
+	assert!(
+		Emitted.is_file(),
+		"the walk build wrote no module at {}",
+		Emitted.display()
+	);
+
+	let Text = std::fs::read_to_string(&Emitted).expect("output");
+
+	assert!(Text.contains("Answer"), "unexpected output: {Text}");
+}
+
+/// A path that is not a file builds nothing.
+#[tokio::test]
+async fn build_ignores_a_non_file_entry() {
+	let Directory = tempfile::tempdir().expect("temp dir");
+
+	let Built = Build::Fn(
+		Directory.path().to_str().expect("path"),
+		Some(Directory.path().to_str().expect("output")),
+	)
+	.await
+	.expect("build");
+
+	assert!(Built.is_empty());
 }
 
 /// `Compiler::Struct` with `SourceMap` true writes the map beside the module

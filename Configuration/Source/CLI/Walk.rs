@@ -3,18 +3,18 @@
 //! ## Contract
 //!
 //! - `Fn(&Options::Struct) -> Vec<Vec<String>>`: walks `Root` recursively
-//!   following links, skips unreadable entries whose slash-normalised path
-//!   contains any non-empty `Exclude` fragment, and splits each remaining path
-//!   on `Separator` into owned components.
+//!   following links, keeps only files, skips unreadable entries whose
+//!   slash-normalised path contains any non-empty `Exclude` fragment, and
+//!   splits each remaining path on `Separator` into owned components.
 //! - Refuses an unreadable entry: a walk error is skipped rather than aborting
 //!   the walk (mechanism: `Each.ok()?`).
 //! - Refuses an excluded path: a fragment is a plain substring test on the
-//!   slash-normalised displayed path (mechanism: `Normalised.contains(Exclude)`).
+//!   slash-normalised displayed path (mechanism:
+//!   `Normalised.contains(Exclude)`).
 //!
 //! ## Limits
 //!
-//! - It yields directory entries as well as files; it does not filter by
-//!   `Pattern`.
+//! - It does not filter by `Pattern`; the builders match the pattern.
 //! - It follows symlinks and does not canonicalize paths.
 
 use walkdir::WalkDir;
@@ -28,15 +28,19 @@ pub fn Fn(Options:&Options::Struct) -> Vec<Vec<String>> {
 		.follow_links(true)
 		.into_iter()
 		.filter_map(|Each| {
-			let Path = Each.ok()?.path().display().to_string();
+			let Entry = Each.ok()?;
+
+			if !Entry.file_type().is_file() {
+				return None;
+			}
+
+			let Path = Entry.path().display().to_string();
 
 			let Normalised = Path.replace('\\', "/");
 
-			match Options
-				.Exclude
-				.iter()
-				.any(|Exclude| !Exclude.is_empty() && Normalised.contains(Exclude))
-			{
+			match Options.Exclude.iter().any(|Exclude| {
+				!Exclude.is_empty() && Normalised.contains(Exclude)
+			}) {
 				true => None,
 
 				false => {

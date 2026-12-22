@@ -110,7 +110,8 @@ fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 		Call.iter().map(|Each| &Each.ID).collect::<Vec<_>>()
 	);
 
-	let API = LibraryRest::Fact::VSCodeAPI::From(Text, &Parsed.program, "fixture.ts");
+	let API =
+		LibraryRest::Fact::VSCodeAPI::From(Text, &Parsed.program, "fixture.ts");
 
 	assert!(
 		API.iter().any(|Each| {

@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn() -> anyhow::Result<()>`: prints POSIX shell `export` lines for
-//!   `__DEV__`, `__TRACK_DISPOSABLES__`, `__INCREMENT__` and
-//!   `__LAND_DEFINES__` (the JSON map of every define table row), all resolved
-//!   by `Common::Build::Dev`, `Common::Build::Increment` and
+//!   `__DEV__`, `__TRACK_DISPOSABLES__`, `__INCREMENT__` and `__LAND_DEFINES__`
+//!   (the JSON map of every define table row), all resolved by
+//!   `Common::Build::Dev`, `Common::Build::Increment` and
 //!   `Common::Build::Define`.
 //!
 //! ## Limits
@@ -15,9 +15,7 @@
 use std::collections::HashMap;
 
 /// Single-quote one shell value.
-fn Quote(Value:&str) -> String {
-	format!("'{}'", Value.replace('\'', "'\\''"))
-}
+fn Quote(Value:&str) -> String { format!("'{}'", Value.replace('\'', "'\\''")) }
 
 /// Print the provider-owned defines as shell exports.
 pub fn Fn() -> anyhow::Result<()> {

@@ -7,15 +7,17 @@
  *
  * - `installFileProtocolShim()`: claims `__FILE_PROTOCOL_SHIM_INSTALLED__` and replaces `window.fetch` with an interceptor that routes matching URLs to a protocol handler; a second call is a no-op. This module is the sole owner of `vscode-file://` fetch interception (Wind's `Shim/NetworkProxy.ts` is a no-op).
  * - `vscode-file://`: `GET` reads through `file:read` with the decoded path as the first positional argument and returns the bytes as a `Uint8Array`; `PUT`/`POST` and any other method fail and the handler returns the error in the response.
- * - `vscode-userdata://`: reads `file:user_data_path`, then `file:read` with `<userData>/<path>`; any failure returns empty content with no error.
- * - `vscode-resource://`: calls `cocoon:get_extension_resource` with `{ extension_id, resource_path }`.
- * - `vscode-remote://`: calls `cocoon:read_remote_file` with `{ host, path }`.
+ * - `vscode-userdata://`: reads `nativeHost:getEnvironmentPaths` (`userDataDir`, falling back to the direct `MountainGetWorkbenchConfiguration` command), then `file:read` with `<userData>/<path>`; any failure returns empty content with no error.
+ * - `vscode-resource://`: a `file`/empty authority reads the decoded path through `file:read`; any other authority is resolved through `extensions:get` to the extension's `ExtensionLocation`, then `file:read` of `<location>/<path>`. An unknown extension or a missing location is an error.
+ * - `vscode-remote://`: a local authority (`file`, `localhost`, empty) reads the decoded path through `file:read`; any other authority fails honestly because Mountain has no remote file provider.
  * - `file://`: a `FileHandler` (`file:read`) is registered, but `needsInterception` excludes `file`, so fetch interception never routes it.
  * - MUST return binary content as a `Uint8Array`; a response body is never a raw object.
  *
  * ## Limits
  *
  * - `vscode-file://` writes are not implemented.
+ * - `vscode-resource://` resolves an extension only by its `<publisher>.<name>` identifier in the URL authority; a resource URI whose authority is an encoded extension path is not resolved.
+ * - `vscode-remote://` serves only local authorities; no remote extension host exists to read a remote path.
  * - Any failure inside the interceptor falls back to the original `window.fetch`; the error is not surfaced to the caller.
  * - MIME types are inferred from the path extension only, with `application/octet-stream` as the fallback.
  */
@@ -23,6 +25,7 @@
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import { Claim } from "./Claim.js";
+
 import { Invoke as invokeTauri } from "./Tauri.js";
 
 // ============================================================================
@@ -31,8 +34,12 @@ import { Invoke as invokeTauri } from "./Tauri.js";
 
 /** A protocol request parsed from a custom URL. */
 interface FileSystemRequest {
+
 	/** Protocol without its trailing colon (`vscode-file`, `file`). */
 	protocol: string;
+
+	/** URL authority (host) without its port; empty for `vscode-userdata:///...`. */
+	authority: string;
 
 	/** Path component with the leading slash removed. */
 	path: string;
@@ -42,10 +49,14 @@ interface FileSystemRequest {
 
 	/** Request headers, when the interceptor passed them. */
 	headers?: Headers;
+
+	/** HTTP method from the intercepted fetch init, when present. */
+	method?: string;
 }
 
 /** What a protocol handler returns for one request. */
 interface FileSystemResponse {
+
 	/**
 	 * Body for the synthetic `Response`. `Uint8Array` is the canonical
 	 * binary shape (WASM, fonts, images); `string` is used for text
@@ -77,6 +88,7 @@ interface FileSystemResponse {
 
 /** One protocol's matcher and async handler. */
 interface ProtocolHandler {
+
 	/** Protocol this handler owns, without its trailing colon (`vscode-file`, `file`). */
 	protocol: string;
 
@@ -91,6 +103,180 @@ interface ProtocolHandler {
 }
 
 // ============================================================================
+// Path Helpers
+// ============================================================================
+
+/** Decode one URI path component, leaving a malformed escape unchanged. */
+function DecodePath(Path: string): string {
+
+	try {
+		return decodeURIComponent(Path);
+	} catch {
+		return Path;
+	}
+}
+
+/**
+ * Turn a decoded URL path into the path `file:read` expects: a Windows drive
+ * path loses its URL leading slash (`/C:/...` becomes `C:/...`), while a POSIX
+ * absolute path keeps it.
+ */
+function NormalizeLocalPath(Path: string): string {
+
+	const WithoutLeading = Path.replace(/^\/+/, "");
+
+	if (/^[A-Za-z]:[\\/]/.test(WithoutLeading)) {
+		return WithoutLeading;
+	}
+
+	return Path;
+}
+
+/**
+ * A resource/remote path as a filesystem path: an absolute path is kept, and a
+ * path that lost its POSIX root at the authority split gets the leading slash
+ * back (`vscode-resource://file/Users/a` arrives as `Users/a`).
+ */
+function LocalResourcePath(Path: string): string {
+
+	const Normalized = NormalizeLocalPath(Path);
+
+	if (
+		Normalized.startsWith("/") ||
+		Normalized.startsWith("\\\\") ||
+		/^[A-Za-z]:[\\/]/.test(Normalized)
+	) {
+		return Normalized;
+	}
+
+	return `/${Normalized}`;
+}
+
+/** POSIX roots a `vscode-file://vscode-app/` path can carry without its leading slash. */
+const PosixRoots: readonly string[] = [
+	"Volumes/",
+
+	"Users/",
+
+	"Library/",
+
+	"System/",
+
+	"Applications/",
+
+	"private/",
+
+	"tmp/",
+
+	"var/",
+
+	"etc/",
+
+	"opt/",
+
+	"home/",
+
+	"usr/",
+
+	"srv/",
+
+	"mnt/",
+
+	"root/",
+];
+
+/**
+ * A `vscode-file://` path as `file:read` expects: restore the leading slash
+ * for the POSIX roots Mountain's own scheme handler recognizes, strip the URL
+ * slash from a Windows drive path, and leave relative tree paths alone.
+ */
+function FileReadPath(Path: string): string {
+
+	const Decoded = DecodePath(Path);
+
+	if (PosixRoots.some((Root) => Decoded.startsWith(Root))) {
+		return `/${Decoded}`;
+	}
+
+	return NormalizeLocalPath(Decoded);
+}
+
+/** Join a base path and a relative path with the base's separator. */
+function JoinPath(Base: string, Relative: string): string {
+
+	const CleanBase = Base.replace(/[\\/]+$/, "");
+
+	const CleanRelative = Relative.replace(/^[\\/]+/, "");
+
+	if (!CleanBase) return CleanRelative;
+
+	if (!CleanRelative) return CleanBase;
+
+	const Separator =
+		CleanBase.includes("\\") && !CleanBase.includes("/") ? "\\" : "/";
+
+	return `${CleanBase}${Separator}${CleanRelative}`;
+}
+
+/**
+ * The filesystem path of an `ExtensionLocation` value as Mountain serialises
+ * it: a canonical `file://` URL string, a legacy `{ fsPath | external | href |
+ * path }` object, or a bare path.
+ */
+function ExtensionLocationPath(Extension: unknown): string | null {
+
+	if (!Extension || typeof Extension !== "object") return null;
+
+	const Record = Extension as Record<string, unknown>;
+
+	const Raw = Record["ExtensionLocation"] ?? Record["extensionLocation"];
+
+	if (typeof Raw === "string") {
+		if (Raw.startsWith("file://")) {
+			try {
+				const Parsed = new URL(Raw);
+
+				const Path = NormalizeLocalPath(DecodePath(Parsed.pathname));
+
+				if (Parsed.hostname && Parsed.hostname !== "localhost") {
+					return `//${Parsed.hostname}${Path.startsWith("/") ? Path : `/${Path}`}`;
+				}
+
+				return Path;
+			} catch {
+				return Raw;
+			}
+		}
+
+		return Raw;
+	}
+
+	if (Raw && typeof Raw === "object") {
+		const Each = Raw as Record<string, unknown>;
+
+		for (const Key of ["fsPath", "external", "href", "path"]) {
+			const Value = Each[Key];
+
+			if (typeof Value !== "string" || !Value) continue;
+
+			if (Key === "href" || Value.startsWith("file://")) {
+				try {
+					return NormalizeLocalPath(
+						DecodePath(new URL(Value).pathname),
+					);
+				} catch {
+					return Value;
+				}
+			}
+
+			return NormalizeLocalPath(Value);
+		}
+	}
+
+	return null;
+}
+
+// ============================================================================
 // Protocol Handlers
 // ============================================================================
 
@@ -98,6 +284,7 @@ interface ProtocolHandler {
  * Handler for `vscode-file://`: reads through `file:read`; writes are refused.
  */
 const VSCodeFileHandler: ProtocolHandler = {
+
 	protocol: "vscode-file",
 
 	intercept: true,
@@ -109,11 +296,14 @@ const VSCodeFileHandler: ProtocolHandler = {
 	async handle(req: FileSystemRequest): Promise<FileSystemResponse> {
 		try {
 			// Decode URI-encoded path
-			const decodedPath = decodeURIComponent(req.path);
+			const decodedPath = FileReadPath(req.path);
 
 			// Determine if this is a read or write request
-			const method =
-				(req.headers?.get("X-Http-Method") as string) || "GET";
+			const method = (
+				req.method ||
+				(req.headers?.get("X-Http-Method") as string) ||
+				"GET"
+			).toUpperCase();
 
 			if (method === "GET" || !method) {
 				// Mountain's `file:read` expects positional args (`Vec<Value>`)
@@ -139,6 +329,7 @@ const VSCodeFileHandler: ProtocolHandler = {
 				// so `new Response(content, ...)` emits the correct bytes.
 				const Raw = await invokeTauri<
 					| { buffer?: number[] | string | Uint8Array }
+
 					| number[]
 					| string
 					| null
@@ -176,6 +367,7 @@ const VSCodeFileHandler: ProtocolHandler = {
  * webview, so it has `atob` rather than Node's `Buffer`.
  */
 function DecodeBase64(Encoded: string): Uint8Array {
+
 	const Binary = atob(Encoded);
 
 	const Bytes = new Uint8Array(Binary.length);
@@ -213,6 +405,7 @@ function UnwrapReadResult(
 		| null
 		| undefined,
 ): Uint8Array | string {
+
 	if (Raw === null || Raw === undefined) {
 		return new Uint8Array(0);
 	}
@@ -254,6 +447,7 @@ function UnwrapReadResult(
  * Routes to user data directory in Mountain
  */
 const VSCodeUserDataHandler: ProtocolHandler = {
+
 	protocol: "vscode-userdata",
 
 	intercept: true,
@@ -264,14 +458,45 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 
 	async handle(req: FileSystemRequest): Promise<FileSystemResponse> {
 		try {
-			// Get user data path from Mountain
-			// No generated owner yet: `file:user_data_path` is absent from
-			// the Common IPC channel registry / Wind `Channel.ts` mirror.
-			const userDataPath = await invokeTauri<string>(
-				"file:user_data_path",
+			// Mountain's real user-data path source: `nativeHost:getEnvironmentPaths`
+			// returns `userDataDir` (the app-data dir VS Code calls userData).
+			// The direct workbench-configuration command carries the same value
+			// and is the fallback when the native-host route is unavailable.
+			let userDataPath = "";
 
-				{},
-			);
+			try {
+				const Paths = await invokeTauri<{ userDataDir?: unknown }>(
+					"nativeHost:getEnvironmentPaths",
+
+					[],
+				);
+
+				if (typeof Paths?.userDataDir === "string") {
+					userDataPath = Paths.userDataDir;
+				}
+			} catch {
+				// Fall through to the workbench configuration.
+			}
+
+			if (!userDataPath) {
+				const Configuration = await invokeTauri<{
+					userDataDir?: unknown;
+				}>("MountainGetWorkbenchConfiguration", {});
+
+				if (typeof Configuration?.userDataDir === "string") {
+					userDataPath = Configuration.userDataDir;
+				}
+			}
+
+			if (!userDataPath) {
+				throw new Error(
+					"vscode-userdata: no user data directory reported by the host",
+				);
+			}
+
+			const relativePath = DecodePath(req.path).replace(/^[\\/]+/, "");
+
+			const fullPath = JoinPath(userDataPath, relativePath);
 
 			// Positional-array args + binary-safe unwrap - see the
 			// `VSCodeFileHandler` comment for the reasoning. The
@@ -280,13 +505,12 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 			// `{ buffer: ... }` envelope reach `new Response(...)`.
 			const Raw = await invokeTauri<
 				| { buffer?: number[] | string | Uint8Array }
+
 				| number[]
 				| string
 				| null
 				| undefined
-			>(Channel.FileRead, [
-				`${userDataPath}/${req.path.replace(/^\//, "")}`,
-			]);
+			>(Channel.FileRead, [fullPath]);
 
 			return {
 				content: UnwrapReadResult(Raw),
@@ -310,9 +534,10 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 
 /**
  * Handle vscode-resource:// protocol requests
- * Routes to extension resources via Cocoon
+ * Routes to extension resources via Mountain's extension registry and file reader
  */
 const VSCodeResourceHandler: ProtocolHandler = {
+
 	protocol: "vscode-resource",
 
 	intercept: true,
@@ -323,27 +548,59 @@ const VSCodeResourceHandler: ProtocolHandler = {
 
 	async handle(req: FileSystemRequest): Promise<FileSystemResponse> {
 		try {
-			// Parse extension resource path: vscode-resource://{extensionId}/{path}
-			const [extensionId, ...pathParts] = req.path
-				.split("/")
-				.filter(Boolean);
+			const authority = req.authority;
 
-			const resourcePath = pathParts.join("/");
+			const resourcePath = DecodePath(req.path);
 
-			// Request the resource from Cocoon through the Tauri command
-			// No generated owner yet: `cocoon:get_extension_resource` is
-			// absent from the Common IPC channel registry / Wind mirror.
-			const content = await invokeTauri<string>(
-				"cocoon:get_extension_resource",
+			// `vscode-resource://file/<path>` (the legacy stock shape) names a
+			// local filesystem path directly; an extension-id authority names
+			// an extension whose install location comes from Mountain's
+			// `extensions:get` handler.
+			const localAuthority =
+				authority === "" ||
+				authority === "file" ||
+				authority === "vscode-file" ||
+				authority === "vscode-app";
 
-				{
-					extension_id: extensionId,
-					resource_path: resourcePath,
-				},
-			);
+			let absolutePath: string;
+
+			if (localAuthority) {
+				absolutePath = LocalResourcePath(resourcePath);
+			} else {
+				if (authority === "vscode-remote" || authority.includes("+")) {
+					throw new Error(
+						`vscode-resource: no remote resource provider for authority '${authority}'`,
+					);
+				}
+
+				const Extension = await invokeTauri<Record<
+					string,
+
+					unknown
+				> | null>("extensions:get", [authority]);
+
+				const ExtensionPath = ExtensionLocationPath(Extension);
+
+				if (!ExtensionPath) {
+					throw new Error(
+						`vscode-resource: extension '${authority}' has no location`,
+					);
+				}
+
+				absolutePath = JoinPath(ExtensionPath, resourcePath);
+			}
+
+			const Raw = await invokeTauri<
+				| { buffer?: number[] | string | Uint8Array }
+
+				| number[]
+				| string
+				| null
+				| undefined
+			>(Channel.FileRead, [absolutePath]);
 
 			return {
-				content,
+				content: UnwrapReadResult(Raw),
 
 				metadata: {
 					mime: inferMIMEType(resourcePath),
@@ -362,9 +619,10 @@ const VSCodeResourceHandler: ProtocolHandler = {
 
 /**
  * Handle vscode-remote:// protocol requests
- * Routes to remote file system via Cocoon
+ * Serves local authorities from disk and refuses remote ones
  */
 const VSCodeRemoteHandler: ProtocolHandler = {
+
 	protocol: "vscode-remote",
 
 	intercept: true,
@@ -375,25 +633,34 @@ const VSCodeRemoteHandler: ProtocolHandler = {
 
 	async handle(req: FileSystemRequest): Promise<FileSystemResponse> {
 		try {
-			// Parse remote path: vscode-remote://{host}/{path}
-			const [host, ...pathParts] = req.path.split("/").filter(Boolean);
+			const host = req.authority;
 
-			const remotePath = pathParts.join("/");
+			const remotePath = DecodePath(req.path);
 
-			// Request the file from Cocoon through the Tauri command
-			// No generated owner yet: `cocoon:read_remote_file` is absent
-			// from the Common IPC channel registry / Wind mirror.
-			const content = await invokeTauri<string>(
-				"cocoon:read_remote_file",
+			// No remote extension host exists in Land: only local authorities
+			// (`vscode-remote://file/...`, `localhost`, or an empty authority)
+			// can be served from disk. Any real remote authority fails honestly
+			// instead of fabricating an empty file.
+			const localAuthority =
+				host === "" || host === "file" || host === "localhost";
 
-				{
-					host,
-					path: remotePath,
-				},
-			);
+			if (!localAuthority) {
+				throw new Error(
+					`vscode-remote: no remote file provider for authority '${host}'`,
+				);
+			}
+
+			const Raw = await invokeTauri<
+				| { buffer?: number[] | string | Uint8Array }
+
+				| number[]
+				| string
+				| null
+				| undefined
+			>(Channel.FileRead, [LocalResourcePath(remotePath)]);
 
 			return {
-				content,
+				content: UnwrapReadResult(Raw),
 
 				metadata: {
 					mime: inferMIMEType(remotePath),
@@ -414,6 +681,7 @@ const VSCodeRemoteHandler: ProtocolHandler = {
  * Handle standard file:// protocol requests
  */
 const FileHandler: ProtocolHandler = {
+
 	protocol: "file",
 
 	// Standard file:// is handled by Tauri's security model, not fetch interception.
@@ -425,12 +693,13 @@ const FileHandler: ProtocolHandler = {
 
 	async handle(req: FileSystemRequest): Promise<FileSystemResponse> {
 		try {
-			const decodedPath = decodeURIComponent(req.path);
+			const decodedPath = FileReadPath(req.path);
 
 			// Positional-array args + binary-safe unwrap - see the
 			// `VSCodeFileHandler` comment for the full reasoning.
 			const Raw = await invokeTauri<
 				| { buffer?: number[] | string | Uint8Array }
+
 				| number[]
 				| string
 				| null
@@ -488,6 +757,7 @@ const INTERCEPTED_PROTOCOLS: ReadonlySet<string> = new Set(
  * Find matching handler for a request
  */
 function findHandler(req: FileSystemRequest): ProtocolHandler | null {
+
 	return PROTOCOL_HANDLERS.find((handler) => handler.matches(req)) ?? null;
 }
 
@@ -499,12 +769,17 @@ function findHandler(req: FileSystemRequest): ProtocolHandler | null {
  * Parse custom protocol URL
  */
 function parseProtocolURL(url: string): FileSystemRequest {
+
 	try {
 		const parsed = new URL(url);
 
 		// Extract protocol (remove trailing colon)
 		// vscode-file: → vscode-file
 		const protocol = parsed.protocol.replace(/:$/, "");
+
+		// Authority (host) carries the extension id for `vscode-resource://`
+		// and the remote authority for `vscode-remote://`.
+		const authority = parsed.hostname;
 
 		// Get path, removing leading slash if present
 		const path = parsed.pathname.replace(/^\//, "");
@@ -517,6 +792,8 @@ function parseProtocolURL(url: string): FileSystemRequest {
 		});
 
 		return {
+			authority,
+
 			path,
 
 			protocol,
@@ -543,11 +820,15 @@ function inferMIMEType(path: string): string {
 	const mimeMap: Record<string, string> = {
 		css: "text/css",
 
+		eot: "application/vnd.ms-fontobject",
+
 		gif: "image/gif",
 
 		htm: "text/html",
 
 		html: "text/html",
+
+		ico: "image/x-icon",
 
 		jpeg: "image/jpeg",
 
@@ -557,7 +838,13 @@ function inferMIMEType(path: string): string {
 
 		json: "application/json",
 
+		map: "application/json",
+
 		md: "text/markdown",
+
+		mjs: "application/javascript",
+
+		otf: "font/otf",
 
 		png: "image/png",
 
@@ -565,9 +852,19 @@ function inferMIMEType(path: string): string {
 
 		ts: "application/typescript",
 
+		ttf: "font/ttf",
+
 		txt: "text/plain",
 
 		wasm: "application/wasm",
+
+		webmanifest: "application/manifest+json",
+
+		webp: "image/webp",
+
+		woff: "font/woff",
+
+		woff2: "font/woff2",
 
 		xml: "application/xml",
 	};
@@ -597,6 +894,7 @@ function installFetchInterception(): void {
 					? input
 					: input instanceof URL
 						? input.toString()
+
 						: input.url;
 
 			if (needsInterception(url)) {
@@ -608,6 +906,12 @@ function installFetchInterception(): void {
 					const result = await handler.handle({
 						...request,
 						headers: new Headers(init?.headers),
+						method:
+							init?.method ??
+							(typeof Request !== "undefined" &&
+							input instanceof Request
+								? input.method
+								: undefined),
 					});
 
 					if (result.error) {

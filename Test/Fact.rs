@@ -9,9 +9,10 @@
 //!   false.
 //! - Refuses an undeclared service id as `Known == false` (mechanism:
 //!   `assert!`).
-//! - `scan_file_walk_excludes_test_fixtures`: `LibraryRest::Fact::Scan::File::Fn`
-//!   selects product `.ts`/`.tsx` and skips `test`/`tests`/`__tests__` segments
-//!   and `*.test.ts` names (mechanism: `Is_Test`).
+//! - `scan_file_walk_excludes_test_fixtures`:
+//!   `LibraryRest::Fact::Scan::File::Fn` selects product `.ts`/`.tsx` and skips
+//!   `test`/`tests`/`__tests__` segments and `*.test.ts` names (mechanism:
+//!   `Is_Test`).
 //! - `cosmetic_poison_leaves_commands_unchanged`: appending a comment line or
 //!   whitespace to a pinned module does not change the commands
 //!   `Fact::Commands::From` extracts (the cosmetic-poison direction of the
@@ -215,9 +216,12 @@ fn consts_scan_resolves_imported_channel_name() {
 	let Use_Text = std::fs::read_to_string(&Use).expect("the use module reads");
 
 	assert_eq!(
-		LibraryRest::Fact::Consts::Scan(&[(&Decl, &Decl_Text), (&Use, &Use_Text)])
-			.get("LOCAL_FILE_SYSTEM_CHANNEL_NAME")
-			.map(|Each| Each.as_str()),
+		LibraryRest::Fact::Consts::Scan(&[
+			(&Decl, &Decl_Text),
+			(&Use, &Use_Text)
+		])
+		.get("LOCAL_FILE_SYSTEM_CHANNEL_NAME")
+		.map(|Each| Each.as_str()),
 		Some("localFilesystem"),
 		"the imported channel-name constant resolves"
 	);
@@ -300,12 +304,16 @@ fn helper_parameter_extension_points_resolve_from_call_sites() {
 
 	let Kinds = LibraryRest::Fact::Kinds::Defaults();
 
-	let Keys:Vec<String> =
-		LibraryRest::Fact::Match::From_With(&Text, &Parsed.program, &Kinds, &Table)
-			.into_iter()
-			.filter(|Each| Each.ID == "ExtensionPoints")
-			.map(|Each| Each.Key)
-			.collect();
+	let Keys:Vec<String> = LibraryRest::Fact::Match::From_With(
+		&Text,
+		&Parsed.program,
+		&Kinds,
+		&Table,
+	)
+	.into_iter()
+	.filter(|Each| Each.ID == "ExtensionPoints")
+	.map(|Each| Each.Key)
+	.collect();
 
 	for Wanted in
 		["chatPromptFiles", "chatInstructions", "chatAgents", "chatSkills"]
@@ -365,7 +373,9 @@ fn menu_array_items_extract_and_same_command_rows_keep_distinct_keys() {
 	let Array_Consts = {
 		let mut Table = bbtree::unsync::BBTreeMap::new();
 
-		for (Key, Value) in LibraryRest::Fact::Enums::From(&Array_Parsed.program) {
+		for (Key, Value) in
+			LibraryRest::Fact::Enums::From(&Array_Parsed.program)
+		{
 			Table.insert(Key, Value);
 		}
 
@@ -418,7 +428,9 @@ fn menu_array_items_extract_and_same_command_rows_keep_distinct_keys() {
 	let Collapse_Consts = {
 		let mut Table = bbtree::unsync::BBTreeMap::new();
 
-		for (Key, Value) in LibraryRest::Fact::Enums::From(&Collapse_Parsed.program) {
+		for (Key, Value) in
+			LibraryRest::Fact::Enums::From(&Collapse_Parsed.program)
+		{
 			Table.insert(Key, Value);
 		}
 
@@ -499,7 +511,9 @@ fn menu_rows_all_extract_distinct_keys_and_preserve_old_rows() {
 			continue;
 		}
 
-		for mut One in LibraryRest::Fact::Menus::Fn(&Text, &Parsed.program, &Table) {
+		for mut One in
+			LibraryRest::Fact::Menus::Fn(&Text, &Parsed.program, &Table)
+		{
 			One.Module = Relative.clone();
 
 			Rows.push(One);
@@ -595,11 +609,13 @@ fn events_nested_type_literal_is_not_attributed_to_enclosing_service() {
 	assert!(Parsed.diagnostics.is_empty(), "the pinned module parses");
 
 	assert!(
-		!LibraryRest::Fact::Events::From(&Text, &Parsed.program).iter().any(|Each| {
-			Each.Service == "AbstractNativeExtensionTipsService"
-				&& (Each.Name == "onDidOpenMainWindow"
-					|| Each.Name == "onDidFocusMainWindow")
-		}),
+		!LibraryRest::Fact::Events::From(&Text, &Parsed.program).iter().any(
+			|Each| {
+				Each.Service == "AbstractNativeExtensionTipsService"
+					&& (Each.Name == "onDidOpenMainWindow"
+						|| Each.Name == "onDidFocusMainWindow")
+			}
+		),
 		"a nested type literal is not attributed to the enclosing class"
 	);
 }

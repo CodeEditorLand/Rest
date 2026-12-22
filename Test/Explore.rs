@@ -98,8 +98,9 @@ fn the_exploration_runs_over_the_default_layout() {
 fn the_committed_explore_projection_is_current() {
 	let Layout = LibraryRest::Layout::Default::Fn();
 
-	let Text = Explore::Render(&Layout, LibraryRest::Server::Product().Entries())
-		.expect("renders the exploration");
+	let Text =
+		Explore::Render(&Layout, LibraryRest::Server::Product().Entries())
+			.expect("renders the exploration");
 
 	Projective::File::Gate(
 		std::path::Path::new(env!("CARGO_MANIFEST_DIR")),

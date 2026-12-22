@@ -15,13 +15,18 @@
 //!   export name, each matched to its exact reason (mechanism:
 //!   `Materialization::Refused { Reason }`).
 //! - `SameInputSameBytes`: materialising the ten-contract registry twice
-//!   produces identical results; nine export-surface contracts materialise and
-//!   one registration-surface contract refuses (mechanism: `assert_eq!`).
-//! - `EveryMovedContractKeepsItsPlacement`: six moved contracts keep their
-//!   expected specifier.
+//!   produces identical results; seven export-surface contracts materialise and
+//!   the three registration-surface contracts refuse (mechanism: `assert_eq!`).
+//! - `EveryMovedContractKeepsItsPlacement`: the five export-surface contracts
+//!   that move keep their expected specifier.
 //! - `ContractsAreCheckedAgainstThePinnedSource`: `Contract::Witness` over the
-//!   pinned Editor reports the two update contracts absent and finds at least
-//!   one contract present.
+//!   pinned Editor finds every contract's original module, including both
+//!   retargeted workbench update modules.
+//! - `RealisedContractsAreTheMountainBackedThree`: `Contract::Realised` returns
+//!   the telemetry, both update and gallery contracts.
+//! - `InstallWritesProvidersAndReplacesOnce`: `Substitute::Install` places the
+//!   three providers, copies the upstream gallery module beside its provider,
+//!   writes the re-exports and is idempotent on a second run.
 //! - `ContractsAreSelectableByServiceToken`: `Contract::ForService` returns
 //!   both `searchService` contracts, one per `Surface`, and an unknown token
 //!   returns an empty vector.
@@ -235,8 +240,8 @@ fn EmptyExportsIsRefused() {
 	}
 }
 
-/// Two registry materialisations are equal: nine export contracts materialise
-/// and one registration contract refuses.
+/// Two registry materialisations are equal: seven export contracts materialise
+/// and three registration contracts refuse.
 #[test]
 fn SameInputSameBytes() {
 	let First:Vec<Substitute::Type::Materialization> =
@@ -265,9 +270,9 @@ fn SameInputSameBytes() {
 				Materialised += 1;
 			},
 
-			// The desktop search module's contract is its registration, so a
-			// re-export is refused on purpose; every other contract
-			// materialises.
+			// The desktop search and both update modules are registration
+			// surfaces, so a re-export is refused on purpose; every other
+			// contract materialises.
 			Substitute::Type::Materialization::Refused { Reason } => {
 				assert!(Reason.contains("registration effect"), "{}", Reason);
 
@@ -276,18 +281,17 @@ fn SameInputSameBytes() {
 		}
 	}
 
-	assert_eq!(Materialised, 9, "nine export-surface contracts materialise");
+	assert_eq!(Materialised, 7, "seven export-surface contracts materialise");
 
-	assert_eq!(Registration, 1, "one registration-surface contract refuses");
+	assert_eq!(Registration, 3, "three registration-surface contracts refuse");
 }
 
 /// Each moved contract materialises with its expected relative specifier.
 #[test]
 fn EveryMovedContractKeepsItsPlacement() {
 	let Expected:Vec<(&str, &str)> = vec![
-		("Rest.TelemetryService", "./CELNullTelemetryService.js"),
-		("Rest.UpdateService", "./CELNullUpdateService.js"),
-		("Rest.ExtensionGalleryService", "./CELNullExtensionGalleryService.js"),
+		("Rest.TelemetryService", "./CELTelemetryService.js"),
+		("Rest.ExtensionGalleryService", "./CELGalleryService.js"),
 		("Rest.BrowserSearchService", "../common/CELSearchService.js"),
 		(
 			"Rest.ExtensionScannerService",
@@ -432,11 +436,11 @@ fn DuplicateExportIsRefused() {
 
 /// The contracts are checked against the pinned source tree, not assumed.
 ///
-/// Two update contracts name `vs/platform/update/common/*.js`. The pinned
-/// Editor has no such modules: the update service lives under
-/// `vs/workbench/services/update/`. The test asserts the mismatch instead of
-/// letting a stale target read as a resolved contract, and it fails if someone
-/// silently retargets by basename without re-deriving the registration.
+/// Both update contracts name the real workbench modules under
+/// `vs/workbench/services/update/`; the older
+/// `vs/platform/update/common/*.js` targets were absent from the pinned tree.
+/// The test asserts that every contract's original module exists, so a stale
+/// target cannot read as a resolved contract.
 #[test]
 fn ContractsAreCheckedAgainstThePinnedSource() {
 	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -444,7 +448,10 @@ fn ContractsAreCheckedAgainstThePinnedSource() {
 
 	let Verdict = LibraryRest::Substitute::Contract::Witness(&Root);
 
-	assert_eq!(Verdict.len(), LibraryRest::Substitute::Contract::Registry().len());
+	assert_eq!(
+		Verdict.len(),
+		LibraryRest::Substitute::Contract::Registry().len()
+	);
 
 	let Update:Vec<&(String, bool)> = Verdict
 		.iter()
@@ -454,16 +461,12 @@ fn ContractsAreCheckedAgainstThePinnedSource() {
 	assert!(!Update.is_empty(), "the update contracts are still declared");
 
 	for (Identity, Present) in Update {
-		assert!(
-			!Present,
-			"{} resolved against the pinned tree; the audit says it must not",
-			Identity
-		);
+		assert!(*Present, "{} must resolve against the pinned tree", Identity);
 	}
 
 	assert!(
-		Verdict.iter().any(|(_, Present)| *Present),
-		"the witness found no contract at all, which means the root is wrong"
+		Verdict.iter().all(|(_, Present)| *Present),
+		"every contract's original module must exist in the pinned tree"
 	);
 }
 
@@ -520,7 +523,9 @@ fn ContractsAreSelectableByServiceToken() {
 			.any(|Each| Each.Surface == Substitute::Type::Surface::Export)
 	);
 
-	assert!(LibraryRest::Substitute::Contract::ForService("nothing").is_empty());
+	assert!(
+		LibraryRest::Substitute::Contract::ForService("nothing").is_empty()
+	);
 }
 
 /// Every registry contract has a non-empty `Service` token.
@@ -529,4 +534,188 @@ fn EveryContractNamesAService() {
 	for Each in Substitute::Contract::Registry() {
 		assert!(!Each.Service.is_empty(), "{}", Each.Identity);
 	}
+}
+
+/// `Realised` is exactly the services Rest ships a real provider for.
+#[test]
+fn RealisedContractsAreTheMountainBackedThree() {
+	let Realised = Substitute::Contract::Realised();
+
+	assert_eq!(Realised.len(), 4);
+
+	assert!(Realised.iter().any(|Each| {
+		Each.Identity == "Rest.TelemetryService"
+			&& Each.Surface == Substitute::Type::Surface::Export
+	}));
+
+	assert!(Realised.iter().any(|Each| {
+		Each.Identity == "Rest.ExtensionGalleryService"
+			&& Each.Surface == Substitute::Type::Surface::Export
+	}));
+
+	for Identity in ["Rest.UpdateService", "Rest.AbstractUpdateService"] {
+		let Each = Realised
+			.iter()
+			.find(|Each| Each.Identity == Identity)
+			.expect("the update contract is realised");
+
+		assert_eq!(Each.Surface, Substitute::Type::Surface::Registration);
+
+		assert_eq!(
+			Each.ProviderModule,
+			"vs/workbench/services/update/common/CELUpdateService.js"
+		);
+	}
+
+	assert!(matches!(
+		Substitute::Materialize::Fn(
+			Realised
+				.iter()
+				.find(|Each| Each.Identity == "Rest.TelemetryService")
+				.expect("telemetry")
+		),
+		Substitute::Type::Materialization::Ok { .. }
+	));
+
+	assert!(matches!(
+		Substitute::Materialize::Fn(
+			Realised
+				.iter()
+				.find(|Each| Each.Identity == "Rest.ExtensionGalleryService")
+				.expect("gallery")
+		),
+		Substitute::Type::Materialization::Ok { .. }
+	));
+}
+
+/// Write one fixture module, creating its parent directories.
+fn Write(Root:&std::path::Path, Module:&str, Text:&str) {
+	let Path = Root.join(Module);
+
+	std::fs::create_dir_all(Path.parent().expect("the module has a directory"))
+		.expect("the directory is creatable");
+
+	std::fs::write(&Path, Text).expect("the module is written");
+}
+
+/// `Substitute::Install` places the providers, copies the upstream gallery
+/// module, writes the re-exports and is idempotent.
+#[test]
+fn InstallWritesProvidersAndReplacesOnce() {
+	let Root = std::env::temp_dir()
+		.join(format!("rest-substitute-install-{}", std::process::id()));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	Write(
+		&Root,
+		"vs/platform/telemetry/common/telemetryService.js",
+		"export class TelemetryService {}\n",
+	);
+
+	Write(
+		&Root,
+		"vs/platform/extensionManagement/common/extensionGalleryService.js",
+		"export class AbstractExtensionGalleryService {}\n",
+	);
+
+	Write(
+		&Root,
+		"vs/workbench/services/update/electron-browser/updateService.js",
+		"// upstream desktop update service\n",
+	);
+
+	Write(
+		&Root,
+		"vs/workbench/services/update/browser/updateService.js",
+		"// upstream browser update service\n",
+	);
+
+	let First = Substitute::Install::Fn(&Root, false);
+
+	assert!(First.Refused.is_empty(), "{:?}", First.Refused);
+
+	assert!(!First.Written.is_empty());
+
+	let Telemetry = std::fs::read_to_string(
+		Root.join("vs/platform/telemetry/common/CELTelemetryService.js"),
+	)
+	.expect("the telemetry provider is written");
+
+	assert!(Telemetry.contains(Substitute::Install::TelemetryMarker));
+
+	assert!(Telemetry.contains("customEndpointTelemetry:publicLog"));
+
+	let TelemetryOriginal = std::fs::read_to_string(
+		Root.join("vs/platform/telemetry/common/telemetryService.js"),
+	)
+	.expect("the telemetry re-export is written");
+
+	assert!(TelemetryOriginal.contains("CELTelemetryService.js"));
+
+	assert!(TelemetryOriginal.contains("TelemetryService"));
+
+	let Native = std::fs::read_to_string(Root.join(
+		"vs/platform/extensionManagement/common/\
+			 CELNativeExtensionGalleryService.js",
+	))
+	.expect("the upstream gallery module is copied");
+
+	assert_eq!(Native, "export class AbstractExtensionGalleryService {}\n");
+
+	let Gallery =
+		std::fs::read_to_string(Root.join(
+			"vs/platform/extensionManagement/common/CELGalleryService.js",
+		))
+		.expect("the gallery provider is written");
+
+	assert!(Gallery.contains(Substitute::Install::GalleryMarker));
+
+	assert!(Gallery.contains("extensions:search"));
+
+	assert!(Gallery.contains("CELNativeExtensionGalleryService.js"));
+
+	let GalleryOriginal = std::fs::read_to_string(Root.join(
+		"vs/platform/extensionManagement/common/extensionGalleryService.js",
+	))
+	.expect("the gallery re-export is written");
+
+	assert!(GalleryOriginal.contains("CELGalleryService.js"));
+
+	assert!(
+		GalleryOriginal.contains("ExtensionGalleryServiceWithNoStorageService")
+	);
+
+	let Update = std::fs::read_to_string(Root.join(
+		"vs/workbench/services/update/electron-browser/updateService.js",
+	))
+	.expect("the desktop update provider is written");
+
+	assert!(Update.contains(Substitute::Install::UpdateMarker));
+
+	assert!(Update.contains("update:checkForUpdates"));
+
+	assert!(Update.contains("IUpdateService"));
+
+	assert!(Update.contains("registerSingleton"));
+
+	assert_eq!(
+		std::fs::read_to_string(
+			Root.join("vs/workbench/services/update/browser/updateService.js")
+		)
+		.expect("the browser update provider is written"),
+		Update
+	);
+
+	let Second = Substitute::Install::Fn(&Root, false);
+
+	assert!(Second.Refused.is_empty(), "{:?}", Second.Refused);
+
+	assert!(
+		Second.Written.is_empty(),
+		"the second run is a no-op: {:?}",
+		Second.Written
+	);
+
+	let _ = std::fs::remove_dir_all(&Root);
 }

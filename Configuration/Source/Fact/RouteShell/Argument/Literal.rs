@@ -15,7 +15,6 @@ use oxc_ast::ast::Argument;
 
 /// The string a call argument holds.
 pub fn Fn(Arg:&Argument<'_>) -> Option<String> {
-
 	match Arg {
 		Argument::StringLiteral(Lit) => Lit.value.as_str().map(str::to_string),
 

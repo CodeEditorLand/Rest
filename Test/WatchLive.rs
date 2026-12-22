@@ -404,6 +404,7 @@ fn classify_maps_each_owner() {
 	assert!(
 		matches!(
 			Pipeline::Classify(Land, &Packages, &Source),
+
 			Some(Pipeline::Kind::Package(Name)) if Name == "@codeeditorland/demo"
 		),
 		"package Source is Package"
@@ -454,7 +455,12 @@ fn watch_parses_live_and_single_root_forms() {
 	.expect("single-root `Watch` parses");
 
 	match Single.Verb {
-		Some(LibraryRest::CLI::Verb::Enum::Watch { Input, Output, Live, .. }) => {
+		Some(LibraryRest::CLI::Verb::Enum::Watch {
+			Input,
+			Output,
+			Live,
+			..
+		}) => {
 			assert_eq!(Input.as_deref(), Some("in"));
 
 			assert_eq!(Output.as_deref(), Some("out"));
@@ -566,7 +572,8 @@ fn mount_resolves_urls_from_host_entry() {
 	);
 
 	assert!(
-		Mount::Resolve(&Mounts, "/Static/Application/vs/..\\..\\x.js").is_none(),
+		Mount::Resolve(&Mounts, "/Static/Application/vs/..\\..\\x.js")
+			.is_none(),
 		"backslash traversal is refused"
 	);
 

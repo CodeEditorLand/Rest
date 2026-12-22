@@ -13,8 +13,8 @@
  *   of the webview shell's `pre/index.html`.
  * - Fetches `vscode-file://` assets into stable `blob:` URLs and rewrites
  *   cached URLs synchronously; also rewrites `vscode-webview-resource://`
- *   URLs to `http://localhost:18992/` because Mountain registers only
- *   `vscode-file://`.
+ *   URLs to a scheme the host can resolve (`vscode-file://vscode-app/` when
+ *   the Tauri runtime is present, else the page origin).
  * - Carries the `__LAND_WEBVIEW_BLOB_URL_REWRITE_SCRIPT__` marker comment.
  *
  * ## Limits
@@ -38,11 +38,11 @@
 	/** @type {Map<string, string>} */
 	var _cache = new Map();
 
-	// Mountain registers only 'vscode-file://' as a custom scheme handler.
-	// 'vscode-webview-resource://' is NOT registered - fetches to it fail
-	// silently, so do not include it in the async blob-fetch path.
-	// vscode-webview-resource:// URLs are instead handled by the sync
-	// regex rewriting pass (see rewriteToLocalhost below).
+	// The async blob-fetch path handles vscode-file:// only. Old-style
+	// vscode-webview-resource:// URLs are rewritten synchronously to a scheme
+	// the host can resolve (see rewriteWebviewResourceUrls below): the Tauri
+	// scheme handler serves vscode-file://vscode-app/<path>, and a plain
+	// browser route uses the page origin.
 	var VSCODE_SCHEMES = ["vscode-file://"];
 
 	/**
@@ -228,22 +228,46 @@
 
 	/**
 	 * Synchronously rewrite every vscode-webview-resource:// URL in 'html'
-	 * to its 'http://localhost:18992/' equivalent. Mountain does not
-	 * register the 'vscode-webview-resource://' scheme, but it serves
-	 * the same assets under 'http://localhost:18992/'. This pre-rewrite
-	 * runs before 'document.write' is called so the inner iframe can
-	 * load scripts/stylesheets from a resolvable origin.
+	 * to a scheme the current host can resolve: `vscode-file://vscode-app/`
+	 * under Tauri (Mountain's file handler serves absolute OS paths from
+	 * disk), else the page origin for an HTTP(S) server route. This
+	 * pre-rewrite runs before 'document.write' is called so the inner iframe
+	 * can load scripts/stylesheets from a resolvable origin.
 	 * @param {string} html
 	 * @returns {string}
 	 */
-	function rewriteToLocalhost(html) {
+	function rewriteWebviewResourceUrls(html) {
+		var base = "";
+
+		try {
+			if (
+				typeof window !== "undefined" &&
+				(window.__TAURI_INTERNALS__ || window.__TAURI__)
+			) {
+				base = "vscode-file://vscode-app/";
+			} else if (
+				typeof window !== "undefined" &&
+				window.location &&
+				/^https?:$/.test(window.location.protocol)
+			) {
+				base = window.location.origin + "/";
+			}
+		} catch (error) {
+			base = "";
+		}
+
+		if (!base) return html;
+
 		return html.replace(
 			/vscode-webview-resource:\/\/[^"'\s)]+/g,
 			function (match) {
-				return (
-					"http://localhost:18992/" +
-					match.replace("vscode-webview-resource://", "")
-				);
+				var after = match.slice("vscode-webview-resource://".length);
+
+				var slash = after.indexOf("/");
+
+				var path = slash >= 0 ? after.slice(slash + 1) : after;
+
+				return base + path;
 			},
 		);
 	}
@@ -296,11 +320,11 @@
 			var chunk = arguments[i];
 
 			if (typeof chunk === "string") {
-				// 1. Sync rewrite vscode-webview-resource:// → localhost.
-				//    Must run FIRST - this scheme is not registered by
-				//    Mountain and will fail on fetch/cache lookup.
+				// 1. Sync rewrite vscode-webview-resource:// to the host's
+				//    resolvable scheme. Must run FIRST - the async blob
+				//    cache only knows vscode-file://.
 				if (chunk.indexOf("vscode-webview-resource://") !== -1) {
-					chunk = rewriteToLocalhost(chunk);
+					chunk = rewriteWebviewResourceUrls(chunk);
 
 					rewrote = true;
 				}

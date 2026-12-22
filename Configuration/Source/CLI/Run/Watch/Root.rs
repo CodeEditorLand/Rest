@@ -27,7 +27,6 @@ use crate::Exclude::Pattern;
 
 /// One workspace package that turbo's `prepublishOnly` task owns.
 pub struct Package {
-
 	/// The package name from `package.json` (`@codeeditorland/sky`).
 	pub Name:String,
 
@@ -45,14 +44,11 @@ pub struct Package {
 ///
 /// Returns an error when no ancestor is a Land workspace root.
 pub fn Land() -> anyhow::Result<PathBuf> {
-
 	let mut Dir = std::env::current_dir()?;
 
 	loop {
 		if Dir.join("pnpm-workspace.yaml").is_file()
-
 			&& Dir.join("Element").is_dir()
-
 		{
 			return Ok(Dir);
 		}
@@ -63,7 +59,6 @@ pub fn Land() -> anyhow::Result<PathBuf> {
 			None => {
 				return Err(anyhow::anyhow!(
 					"Watch: no Land root (pnpm-workspace.yaml + Element) above {}",
-
 					std::env::current_dir()?.display()
 				));
 			},
@@ -73,7 +68,6 @@ pub fn Land() -> anyhow::Result<PathBuf> {
 
 /// Every Element package that declares a `prepublishOnly` script.
 pub fn Packages(Land:&Path) -> Vec<Package> {
-
 	let mut Out:Vec<Package> = Vec::new();
 
 	let Inputs:Vec<String> =
@@ -123,7 +117,6 @@ pub fn Packages(Land:&Path) -> Vec<Package> {
 		};
 
 		let Some(Name) = Value.get("name").and_then(|Each| Each.as_str())
-
 		else {
 			continue;
 		};
@@ -133,7 +126,6 @@ pub fn Packages(Land:&Path) -> Vec<Package> {
 			.and_then(|Each| Each.get("prepublishOnly"))
 			.and_then(|Each| Each.as_str())
 			.is_some()
-
 		{
 			Out.push(Package {
 				Name:Name.to_string(),
@@ -152,7 +144,6 @@ pub fn Packages(Land:&Path) -> Vec<Package> {
 
 /// Whether `Path` matches `Package`'s turbo `prepublishOnly` inputs.
 pub fn Watched(Package:&Package, Path:&Path) -> bool {
-
 	let Ok(Relative) = Path.strip_prefix(&Package.Dir) else {
 		return false;
 	};
@@ -166,7 +157,6 @@ pub fn Watched(Package:&Package, Path:&Path) -> bool {
 		.iter()
 		.filter_map(|Each| Each.strip_prefix('!'))
 		.any(|Each| Matches(Each))
-
 	{
 		return false;
 	}

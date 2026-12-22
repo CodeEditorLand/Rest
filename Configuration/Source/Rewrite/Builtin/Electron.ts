@@ -48,6 +48,7 @@ import {
 	builtinExtensionsPath,
 	FileAccess,
 } from "../../../../base/common/network.js";
+
 import {
 	ExtensionType,
 	TargetPlatform,
@@ -60,6 +61,7 @@ const __LandScanSystemExtensions =
 ExtensionsScannerService.prototype.scanSystemExtensions = async function (
 	scanOptions,
 ) {
+
 	let scanned = [];
 
 	try {
@@ -105,6 +107,7 @@ ExtensionsScannerService.prototype.scanSystemExtensions = async function (
 			ExtensionsPath.charAt(0) === "/" &&
 			ExtensionsPath.indexOf("/Static/") !== 0
 				? URI.joinPath(URI.file(ExtensionsPath), "..")
+
 				: URI.joinPath(
 						this.systemExtensionsLocation ||
 							FileAccess.asBrowserUri(builtinExtensionsPath),

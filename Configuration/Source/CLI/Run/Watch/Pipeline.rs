@@ -11,9 +11,8 @@
 //!   `Rewrite` under `Element/Rest/Configuration/Source/Rewrite`, `Rust` under
 //!   `Element/Mountain` with the `Target`, `node_modules`, `Documentation`,
 //!   `Configuration/Generated` and `Configuration/Source/Generated` subtrees
-//!   ignored by slash-normalised path, else
-//!   the workspace package whose turbo inputs contain it); `None` when nothing
-//!   owns it.
+//!   ignored by slash-normalised path, else the workspace package whose turbo
+//!   inputs contain it); `None` when nothing owns it.
 //! - When `TauriDev` is set to a true value, Mountain Rust paths classify as
 //!   `None`: Tauri's own dev watcher rebuilds and restarts the app, so Rest's
 //!   live loop must not hold the Cargo build lock or race that rebuild.
@@ -75,12 +74,10 @@ use std::{
 };
 
 use crate::{Compiler, Configuration, Server};
-
 use super::Root;
 
 /// The owner of one changed path.
 pub enum Kind {
-
 	/// A pinned Editor TypeScript module.
 	Vscode(PathBuf),
 
@@ -102,10 +99,8 @@ pub fn Classify(
 
 	Path:&Path,
 ) -> Option<Kind> {
-
 	if Path
 		.starts_with(&Land.join("Dependency/Microsoft/Dependency/Editor/src"))
-
 	{
 		return match Path.extension().and_then(|Each| Each.to_str()) {
 			Some("ts" | "tsx" | "mts" | "cts") => {
@@ -117,7 +112,6 @@ pub fn Classify(
 	}
 
 	if Path.starts_with(&Land.join("Element/Rest/Configuration/Source/Rewrite"))
-
 	{
 		return match Path.extension().and_then(|Each| Each.to_str()) {
 			Some("ts" | "cts" | "css") => {
@@ -136,7 +130,6 @@ pub fn Classify(
 				.map(str::trim)
 				.map(str::to_ascii_lowercase)
 				.as_deref(),
-
 			Some("1" | "true" | "on" | "yes")
 		) {
 			return None;
@@ -145,15 +138,10 @@ pub fn Classify(
 		let Text = Path.to_string_lossy().replace('\\', "/");
 
 		if Text.contains("/Target/")
-
 			|| Text.contains("/node_modules/")
-
 			|| Text.contains("/Documentation/")
-
 			|| Text.contains("/Configuration/Generated/")
-
 			|| Text.contains("/Configuration/Source/Generated/")
-
 		{
 			return None;
 		}
@@ -163,15 +151,11 @@ pub fn Classify(
 		let Extension = Path.extension().and_then(|Each| Each.to_str());
 
 		if Extension == Some("rs")
-
 			|| Name == Some("Cargo.toml")
-
 			|| Path.ends_with("Configuration/Build.rs")
-
 			|| (Path.starts_with(
 				Land.join("Element/Mountain/Configuration/Source"),
 			) && matches!(Extension, Some("ts" | "tsx" | "mts" | "cts")))
-
 		{
 			return Some(Kind::Rust);
 		}
@@ -194,10 +178,8 @@ pub fn Classify(
 /// list so a live program change recompiles every module a family could have
 /// rewritten from a clean base.
 fn Owned_Modules() -> Vec<String> {
-
 	let mut Out:Vec<String> = vec![
 		String::from("vs/code/electron-browser/workbench/workbench.js"),
-
 		String::from("vs/code/browser/workbench/workbench.js"),
 	];
 
@@ -231,13 +213,11 @@ fn Owned_Modules() -> Vec<String> {
 /// (`Rewrite::Program` `Sets`).
 const Drag_Modules:[&str; 2] = [
 	"vs/workbench/browser/parts/titlebar/titlebarPart.js",
-
 	"vs/sessions/browser/parts/titlebarPart.js",
 ];
 
 /// The live action set for one workspace.
 pub struct Runner {
-
 	/// The Land root.
 	pub Land:PathBuf,
 
@@ -256,7 +236,6 @@ pub struct Runner {
 }
 
 impl Runner {
-
 	/// Build the runner for `Land` and `Dev`, resolving the product policy
 	/// once.
 	pub fn New(
@@ -279,9 +258,7 @@ impl Runner {
 
 			Product:std::sync::RwLock::new(Server::Product::Fn(
 				&Out,
-
 				Flag!("Disable"),
-
 				Flag!("DisableUIFixes"),
 			)),
 
@@ -322,13 +299,9 @@ impl Runner {
 		for Name in crate::Server::Polyfill::Names {
 			crate::Bundler::Build(
 				&self.Land,
-
 				&Source.join(format!("{Name}.ts")),
-
 				&Out.join(format!("{Name}.js")),
-
 				true,
-
 				Some(&Wind),
 			)?;
 
@@ -344,13 +317,9 @@ impl Runner {
 
 		let Profile = Configuration::Profile::Fn(
 			&Dependency.to_string_lossy(),
-
 			Flag!("SourceMaps"),
-
 			Flag!("Minify"),
-
 			Flag!("StripComments"),
-
 			Flag!("Mangle"),
 		);
 
@@ -367,11 +336,8 @@ impl Runner {
 
 		Compiler::Run::One::Fn(
 			&Compiler,
-
 			&File.to_string_lossy().to_string(),
-
 			&Src,
-
 			&Out,
 		)
 		.map_err(|Each| format!("{}: {}", Each.File, Each.Cause))
@@ -411,12 +377,23 @@ impl Runner {
 
 	/// Apply the file-level rewrites that own one module each (`Builtin`,
 	/// `Search`, `Telemetry`), the payload pass (`Payload::Files`) and the
-	/// accessor pass (`Expose::Files`) to the tree; returns how many files
-	/// changed.
+	/// accessor pass (`Expose::Files`) and the substitute pass
+	/// (`Substitute::Install`) to the tree; returns how many files changed.
 	pub fn Apply_Tree_Rewrites(&self) -> Result<usize, String> {
 		let Out = self.Out();
 
 		let Disable = Flag!("Disable");
+
+		// The substitute pass replaces the upstream telemetry, update and
+		// extension-gallery modules. A watched compile of one of those
+		// upstream sources writes the plain compiled module back, so the
+		// providers must be reinstalled here exactly as `Server::Fn` does at
+		// tree-build time, before the file-level rewrites run over the tree.
+		let Substitutes = crate::Substitute::Install::Fn(&Out, Disable);
+
+		for Each in &Substitutes.Refused {
+			println!("refused\tsubstitute: {}", Each);
+		}
 
 		let Builtins = crate::Rewrite::Builtin::Files(&Out, Disable);
 
@@ -430,24 +407,11 @@ impl Runner {
 
 		let Payloads = crate::Rewrite::Payload::Files(
 			&Out,
-
 			Disable,
-
 			Flag!("DisableUIFixes"),
 		);
 
 		let Accessor = crate::Expose::Files(&Out, Disable);
-
-		// The substitute pass replaces the upstream telemetry, update and
-		// extension-gallery modules. A watched compile of one of those
-		// upstream sources writes the plain compiled module back, so the
-		// providers must be reinstalled here exactly as `Server::Fn` does at
-		// tree-build time.
-		let Substitutes = crate::Substitute::Install::Fn(&Out, Disable);
-
-		for Each in &Substitutes.Refused {
-			println!("refused\tsubstitute: {}", Each);
-		}
 
 		Ok(Builtins.Written.len()
 			+ Searches.Written.len()
@@ -507,17 +471,13 @@ impl Runner {
 
 			let Sheets = crate::Rewrite::Payload::Files(
 				&self.Out(),
-
 				Flag!("Disable"),
-
 				Flag!("DisableUIFixes"),
 			);
 
 			println!(
 				"[watch] stylesheets written={} unchanged={}",
-
 				Sheets.Written.len(),
-
 				Sheets.Unchanged
 			);
 
@@ -655,11 +615,8 @@ impl Runner {
 
 			(
 				Common::Build::Increment::Resolve(&Env),
-
 				Common::Build::Dev::Resolve(&Env),
-
 				Common::Build::Dev::Track(&Env),
-
 				Common::Build::Define::Json(&Env),
 			)
 		};
@@ -748,7 +705,6 @@ impl Runner {
 /// Resolve a bare command name through `PATH` and `PATHEXT` so Windows finds
 /// `pnpm.cmd`; `std::process::Command` cannot launch a bare `.cmd` name.
 fn Program(Name:&str) -> String {
-
 	if cfg!(not(windows)) {
 		return Name.to_string();
 	}
@@ -768,11 +724,8 @@ fn Program(Name:&str) -> String {
 				continue;
 			}
 
-			let Candidate = Directory.join(format!(
-				"{Name}{}",
-
-				Extension.to_ascii_lowercase()
-			));
+			let Candidate = Directory
+				.join(format!("{Name}{}", Extension.to_ascii_lowercase()));
 
 			if Candidate.is_file() {
 				return Candidate.to_string_lossy().into_owned();

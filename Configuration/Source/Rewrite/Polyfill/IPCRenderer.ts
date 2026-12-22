@@ -7,16 +7,22 @@
  *
  * - `getIPCRenderer() -> IPCRenderer`: returns the single `IPCRendererImpl` instance, creating it on first call.
  * - `installIPCRendererShim()`: claims `__IPC_RENDERER_SHIM_INSTALLED__`, sets `window.vscode.ipcRenderer` when `window.vscode` exists, and always sets `window.__IPC_RENDERER__`; a second call is a no-op.
- * - `send(<Channel>, ...<Args>)`: `vscode:hello` answers with Initialize (200); `vscode:message` parses an `ArrayBuffer` or view as binary IPC; any other `vscode:*` channel is dropped; a `prefix:method` channel is forwarded fire-and-forget to `MountainIPCInvoke`.
- * - `invoke(<Channel>, ...<Args>) -> Promise<T>`: calls `MountainIPCInvoke` for a `prefix:method` channel; any other channel resolves `undefined`.
+ * - `send(<Channel>, ...<Args>)`: `vscode:hello` answers with Initialize (200); `vscode:message` parses an `ArrayBuffer` or view as binary IPC; `vscode:createSharedProcessChannelConnection` serves the shared-process port; `vscode:toggleDevTools`/`vscode:openDevTools`/`vscode:reloadWindow` forward to their real `nativeHost:*` handlers; any other `vscode:*` channel is dropped; a `prefix:method` channel is forwarded fire-and-forget to `MountainIPCInvoke`.
+ * - `invoke(<Channel>, ...<Args>) -> Promise<T>`: `vscode:fetchShellEnv` resolves through the direct `process_get_shell_env` command; any other `vscode:*` channel and any channel without `:` resolves `undefined`; a `prefix:method` channel calls `MountainIPCInvoke`.
  * - `sendSync(<Channel>, ...<Args>) -> undefined`: not synchronous; always returns `undefined`.
- * - Binary IPC loopback: a `(channel, method)` pair is routed through `ResolveRoute` to `<prefix>:<method>` and invoked with positional params, answering PromiseSuccess (201) / PromiseError (202); a pair with no route falls back to `StubChannels`, and with the stub table now empty (`StubRows = []`) an absent stub answers PromiseError (202) naming the channel and method instead of a synthetic success; EventListen (102) subscribes to `ChannelEventBridge` and emits EventFire (204); EventDispose (103) releases the subscription; PromiseCancel (101) is ignored.
+ * - Binary IPC loopback: a `(channel, method)` pair is routed through `ResolveRoute` to `<prefix>:<method>` and invoked with positional params, answering PromiseSuccess (201) / PromiseError (202); a pair with no route falls back to `StubChannels`, and with the stub table now empty (`StubRows = []`) an absent stub answers PromiseError (202) naming the channel and method instead of a synthetic success; EventListen (102) subscribes to `ChannelEventBridge` plus the local extra event rows (`localFilesystem.fileChange` → `sky://vfs/fileChange` and `localPty.onDidChangeProperty` → `sky://terminal/property-changed`) and emits EventFire (204); EventDispose (103) releases the subscription; PromiseCancel (101) is ignored.
+ * - File-system channel adaptation: `localFilesystem`/`file` `watch` calls are translated from VS Code's `[sessionId, requestId, resource, options]` to Mountain's `[resource, options]` and the returned watcher handle is remembered per `requestId`; `unwatch([sessionId, requestId])` sends the remembered handle, and `unwatch([handle])` passes the handle through.
+ * - `sharedProcessTunnel` has no registry prefix; its `createTunnel`/`startTunnel`/`setAddress`/`setTunnelInUse`/`destroyTunnel` methods map to Mountain's `process:*` tunnel handlers.
+ * - `localFilesystem.fileChange` payloads `{ handle, kind, path }` are reshaped to `IFileChange[]` (`{ resource: { scheme: "file", path }, type }`); `localPty.onDidChangeProperty` payloads `{ id, property, value }` are reshaped to `{ id, property: { type, value } }`.
+ * - Extension events are reshaped to the workbench's channel shapes: `extensions.onDidInstallExtensions`/`onInstallExtension` read `sky://extensions/installed` and answer `InstallExtensionResult[]`/`InstallExtensionEvent`, while `extensions.onDidUninstallExtension`/`onUninstallExtension` read `sky://extensions/uninstalled` and answer `DidUninstallExtensionEvent`/`UninstallExtensionEvent`.
  * - Refuses to route a channel with no prefix: returns `undefined` or a stub instead of calling an unknown Mountain command (mechanism: the `ResolveRoute` `null` result and the `channel.includes(":")` test).
  * - MUST serialize a Mountain `readFile`/`read` result as a VSBuffer (protocol type 3), and an fd `read` result as `[VSBuffer, bytesRead]`.
  *
  * ## Limits
  *
- * - `registerTauriListener` is a no-op; main-to-renderer events arrive only through the binary-IPC event path.
+ * - `on` listeners are also subscribed to Tauri events: `vscode:runAction` reads `sky://command/execute`, `vscode:showInfoMessage` reads `sky://notification/show`, and every other non-control channel reads the Tauri event of the same name. The internal `vscode:message`/`vscode:hello`/shared-process control channels are not subscribed.
+ * - A `vscode:runAction` payload carrying `RequestIdentifier` resolves Mountain's pending UI request with `null` after the workbench listener settles.
+ * - Event payloads are delivered as one argument (`event.payload`); an array payload is not spread into multiple listener arguments.
  * - `on` listeners are kept in memory; `cleanup()` clears them and releases every event subscription.
  * - A stub response is emitted on a zero-delay timer, and a throwing listener is swallowed.
  */
@@ -26,22 +32,32 @@
 // ============================================================================
 
 import { ChannelEventBridge } from "@codeeditorland/wind/Target/IPC/ChannelEvent.js";
+
 import { ResolveRoute } from "@codeeditorland/wind/Target/IPC/ChannelRoute.js";
+
 import { StubChannels } from "@codeeditorland/wind/Target/IPC/ChannelStub.js";
+
 import { MarkFileSystemError } from "@codeeditorland/wind/Target/IPC/FileSystemError.js";
+
 import {
 	LocalFileSystemChannel,
 	LocalFileSystemRoute,
 } from "@codeeditorland/wind/Target/Service/Generated/IPCStat.js";
 
 import { Claim } from "./Claim.js";
-import { InvokeMountain } from "./Tauri.js";
+
+import {
+	Invoke as InvokeTauri,
+	InvokeMountain,
+	TauriEventListen,
+} from "./Tauri.js";
 
 /** Filesystem wire prefix (`file:`), derived from Wind's generated route. */
 const FileSystemWirePrefix = `${LocalFileSystemRoute[LocalFileSystemChannel]}:`;
 
 /** The event object an `ipcRenderer` listener receives. */
 interface IPCRendererEvent {
+
 	/** Send a message back on `<Channel>`. */
 	sender: { send: (Channel: string, ...Args: unknown[]) => void };
 
@@ -57,6 +73,7 @@ interface IPCRendererEvent {
 
 /** The subset of Electron's `ipcRenderer` this shim provides. */
 interface IPCRenderer {
+
 	/** Send a message on `<Channel>`. */
 	send(Channel: string, ...Args: unknown[]): void;
 
@@ -111,6 +128,7 @@ type ReplyHandler = (response: unknown) => void;
 
 /** SendTo request with callback */
 interface SendToRequest {
+
 	/** Channel the request is sent on. */
 	channel: string;
 
@@ -143,6 +161,7 @@ const TextDecoderInstance = new TextDecoder();
  * ResponseType: Initialize=200, PromiseSuccess=201, PromiseError=202, PromiseErrorObj=203, EventFire=204
  */
 function SerializeIPC(Data: unknown): Uint8Array {
+
 	const Parts: Uint8Array[] = [];
 
 	function WriteBytes(Type: number, Bytes: Uint8Array): void {
@@ -239,6 +258,7 @@ function SerializeIPC(Data: unknown): Uint8Array {
 function IsVSBuffer(
 	Value: unknown,
 ): Value is { buffer: Uint8Array; byteLength: number } {
+
 	if (typeof Value !== "object" || Value === null) return false;
 
 	const Candidate = Value as { buffer?: unknown; byteLength?: unknown };
@@ -251,15 +271,18 @@ function IsVSBuffer(
 
 /** A VSBuffer-shaped wrapper over bytes (`SerializeIPC` emits type 3). */
 function BufferValue(Bytes: Uint8Array): {
+
 	buffer: Uint8Array;
 
 	byteLength: number;
 } {
+
 	return { buffer: Bytes, byteLength: Bytes.byteLength };
 }
 
 /** Decode a base64 wire buffer; legacy number arrays stay accepted. */
 function DecodeWireBuffer(Value: unknown): Uint8Array | null {
+
 	if (Array.isArray(Value)) return new Uint8Array(Value as number[]);
 
 	if (typeof Value === "string") {
@@ -287,6 +310,7 @@ function DecodeWireBuffer(Value: unknown): Uint8Array | null {
  * - fd `read` returning `{ buffer, bytesRead }` becomes `[VSBuffer, bytesRead]`.
  */
 function ShapeBinaryResult(Method: string, Result: unknown): unknown {
+
 	if (Method !== "readFile" && Method !== "read") return Result;
 
 	if (Result === null || typeof Result !== "object") return Result;
@@ -313,6 +337,7 @@ function ShapeBinaryResult(Method: string, Result: unknown): unknown {
  * bytes.
  */
 function ToTauriValue(Value: unknown): unknown {
+
 	if (ArrayBuffer.isView(Value)) {
 		return {
 			buffer: Array.from(
@@ -348,6 +373,7 @@ function ToTauriValue(Value: unknown): unknown {
 
 /** Build a complete IPC message: serialize(header) + serialize(body) */
 function BuildIPCMessage(Header: unknown, Body: unknown): Uint8Array {
+
 	const H = SerializeIPC(Header);
 
 	const B = SerializeIPC(Body);
@@ -363,10 +389,12 @@ function BuildIPCMessage(Header: unknown, Body: unknown): Uint8Array {
 
 /** Parse an incoming IPC message into header + body */
 function ParseIPCMessage(Buffer: ArrayBuffer): {
+
 	Header: unknown;
 
 	Body: unknown;
 } {
+
 	const View = new Uint8Array(Buffer);
 
 	let Position = 0;
@@ -450,6 +478,22 @@ function ParseIPCMessage(Buffer: ArrayBuffer): {
 // Channel → Tauri routing (binary IPC path)
 // ============================================================================
 
+/** Channel/method pairs whose Mountain handler lives under another prefix. */
+const ChannelFallbacks: Record<string, Record<string, string>> = {
+
+	sharedProcessTunnel: {
+		createTunnel: "process:createTunnel",
+
+		destroyTunnel: "process:destroyTunnel",
+
+		setAddress: "process:setAddress",
+
+		setTunnelInUse: "process:setTunnelInUse",
+
+		startTunnel: "process:startTunnel",
+	},
+};
+
 /**
  * Map a VS Code ChannelClient `(channel, method)` pair to a Mountain
  * Tauri command name. Returns `null` when the pair should fall through
@@ -464,13 +508,19 @@ function ParseIPCMessage(Buffer: ArrayBuffer): {
  *
  * Route prefixes come from `ResolveRoute` (Wind's `IPC/ChannelRoute.ts`),
  * which derives them from the generated `Channel` registry - the same
- * definition `TauriMainProcessService` uses.
+ * definition `TauriMainProcessService` uses. `ChannelFallbacks` covers the
+ * one shared-process channel the registry does not name.
  */
 function MapChannelMethodToTauri(
 	Channel: string,
 
 	Method: string,
 ): string | null {
+
+	const Fallback = ChannelFallbacks[Channel]?.[Method];
+
+	if (Fallback !== undefined) return Fallback;
+
 	const Prefix = ResolveRoute(Channel);
 
 	if (!Prefix) {
@@ -480,22 +530,377 @@ function MapChannelMethodToTauri(
 	return `${Prefix}:${Method}`;
 }
 
+/** Watcher handles Mountain returned for a VS Code watch request id. */
+const WatchHandles: Map<string, string> = new Map();
+
+/** The request id / handle slot of a VS Code file-watch call. */
+function WatchRequestKey(Body: unknown): string {
+
+	const Args = Array.isArray(Body) ? Body : [Body];
+
+	if (typeof Args[1] === "string") return Args[1];
+
+	if (typeof Args[0] === "string") return Args[0];
+
+	return "";
+}
+
+/** Remember the handle Mountain returned for a VS Code watch request id. */
+function RecordWatchHandle(Body: unknown, Result: unknown): void {
+
+	const Key = WatchRequestKey(Body);
+
+	if (!Key) return;
+
+	if (typeof Result === "string" || typeof Result === "number") {
+		WatchHandles.set(Key, String(Result));
+	}
+}
+
+/** Map a `sky://vfs/fileChange` payload to VS Code's `IFileChange[]`. */
+function MapFileChanges(Payload: unknown): unknown {
+
+	if (!Payload || typeof Payload !== "object") return undefined;
+
+	const Obj = Payload as { kind?: unknown; path?: unknown };
+
+	if (typeof Obj.path !== "string") return undefined;
+
+	const Kind = typeof Obj.kind === "string" ? Obj.kind.toLowerCase() : "";
+
+	// VS Code's FileChangeType: UPDATED = 0, ADDED = 1, DELETED = 2.
+	const Type =
+		Kind === "change" ? 0 : Kind === "create" ? 1 : Kind === "delete" ? 2 : undefined;
+
+	if (Type === undefined) return undefined;
+
+	let Path = Obj.path.replace(/\\/g, "/");
+
+	if (/^[A-Za-z]:\//.test(Path)) {
+		Path = `/${Path}`;
+	}
+
+	return [{ resource: { path: Path, scheme: "file" }, type: Type }];
+}
+
+/** Numeric Mountain terminal property ids mapped to VS Code's string enum. */
+const TerminalPropertyNames: Record<number, string> = {
+	0: "cwd",
+
+	2: "title",
+
+	3: "title",
+
+	4: "resolvedShellLaunchConfig",
+
+	5: "shellType",
+};
+
+/** Map `sky://terminal/property-changed` to `IPtyService.onDidChangeProperty`. */
+function MapProcessProperty(Payload: unknown): unknown {
+	if (!Payload || typeof Payload !== "object") return undefined;
+
+	const Obj = Payload as {
+		id?: unknown;
+
+		property?: unknown;
+
+		value?: unknown;
+	};
+
+	if (typeof Obj.id !== "number") return undefined;
+
+	if (Obj.property && typeof Obj.property === "object") {
+		const Property = Obj.property as { type?: unknown; value?: unknown };
+
+		if (typeof Property.type === "string") {
+			return {
+				id: Obj.id,
+				property: { type: Property.type, value: Property.value },
+			};
+		}
+
+		return undefined;
+	}
+
+	if (typeof Obj.property === "number") {
+		const Type = TerminalPropertyNames[Obj.property];
+
+		if (!Type) return undefined;
+
+		return { id: Obj.id, property: { type: Type, value: Obj.value } };
+	}
+
+	if (typeof Obj.property === "string") {
+		return {
+			id: Obj.id,
+			property: { type: Obj.property, value: Obj.value },
+		};
+	}
+
+	return undefined;
+}
+
+/** Normalize an extension identifier (`string` or `{ id }`) to `{ id }`. */
+function ExtensionIdentifier(Value: unknown): { id: string } | undefined {
+	if (typeof Value === "string" && Value) return { id: Value };
+
+	if (Value && typeof Value === "object") {
+		const Id = (Value as { id?: unknown }).id;
+
+		if (typeof Id === "string" && Id) return { id: Id };
+	}
+
+	return undefined;
+}
+
+/** Map `sky://extensions/installed` to `InstallExtensionEvent`. */
+function MapInstallExtensionEvent(Payload: unknown): unknown {
+	if (!Payload || typeof Payload !== "object") return undefined;
+
+	const Obj = Payload as {
+		identifier?: unknown;
+
+		location?: unknown;
+
+		version?: unknown;
+	};
+
+	const Identifier = ExtensionIdentifier(Obj.identifier);
+
+	if (!Identifier) return undefined;
+
+	return {
+		identifier: Identifier,
+
+		profileLocation: undefined,
+
+		source: typeof Obj.location === "string" ? Obj.location : undefined,
+
+		version: typeof Obj.version === "string" ? Obj.version : undefined,
+	};
+}
+
+/** Map `sky://extensions/installed` to `readonly InstallExtensionResult[]`. */
+function MapInstallExtensionsEvent(Payload: unknown): unknown {
+	const Event = MapInstallExtensionEvent(Payload);
+
+	if (!Event) return undefined;
+
+	return [
+		{
+			...(Event as Record<string, unknown>),
+
+			// InstallOperation.Install (VS Code's enum: None=1, Install=2).
+			operation: 2,
+		},
+	];
+}
+
+/** Map `sky://extensions/uninstalled` to `UninstallExtensionEvent` / `DidUninstallExtensionEvent`. */
+function MapUninstallExtensionEvent(Payload: unknown): unknown {
+	if (!Payload || typeof Payload !== "object") return undefined;
+
+	const Identifier = ExtensionIdentifier(
+		(Payload as { identifier?: unknown }).identifier,
+	);
+
+	if (!Identifier) return undefined;
+
+	return { identifier: Identifier, profileLocation: undefined };
+}
+
+/** One channel event wire: a Tauri event name and an optional payload reshaper. */
+interface ChannelEventWire {
+	/** Tauri event name. */
+	Channel: string;
+
+	/** Optional payload reshaper; `undefined` means the payload is dropped. */
+	Map?: (Payload: unknown) => unknown;
+}
+
+/**
+ * Channel event rows Mountain emits that Wind's generated bridge does not
+ * carry or carries without the workbench payload shape: the VFS watcher event,
+ * the extension install/uninstall events and the terminal property-changed
+ * event.
+ */
+const ExtraChannelEvents: Record<
+	string,
+	Record<string, ChannelEventWire>
+> = {
+	extensions: {
+		onDidInstallExtensions: {
+			Channel: "sky://extensions/installed",
+			Map: MapInstallExtensionsEvent,
+		},
+
+		onDidUninstallExtension: {
+			Channel: "sky://extensions/uninstalled",
+			Map: MapUninstallExtensionEvent,
+		},
+
+		onInstallExtension: {
+			Channel: "sky://extensions/installed",
+			Map: MapInstallExtensionEvent,
+		},
+
+		onUninstallExtension: {
+			Channel: "sky://extensions/uninstalled",
+			Map: MapUninstallExtensionEvent,
+		},
+	},
+
+	file: {
+		fileChange: { Channel: "sky://vfs/fileChange", Map: MapFileChanges },
+	},
+
+	localFilesystem: {
+		fileChange: { Channel: "sky://vfs/fileChange", Map: MapFileChanges },
+	},
+
+	localPty: {
+		onDidChangeProperty: {
+			Channel: "sky://terminal/property-changed",
+			Map: MapProcessProperty,
+		},
+	},
+};
+
+/** Look up one channel event wire: the local extras first, then Wind's generated bridge. */
+function ResolveChannelEvent(
+	Channel: string,
+
+	Event: string,
+): ChannelEventWire | undefined {
+	const Extra = ExtraChannelEvents[Channel]?.[Event];
+
+	if (Extra) return Extra;
+
+	return (
+		ChannelEventBridge as unknown as Record<
+			string,
+
+			Record<string, ChannelEventWire>
+		>
+	)[Channel]?.[Event];
+}
+
+/**
+ * Subscribe one Tauri event wire and return a synchronous release function.
+ * The release is idempotent and also handles disposal before
+ * `TauriEventListen` resolves.
+ */
+function SubscribeWire(
+	Wire: ChannelEventWire,
+
+	OnFire: (Payload: unknown) => void,
+): () => void {
+	let Disposed = false;
+
+	let Unlisten: (() => void) | null = null;
+
+	void TauriEventListen(Wire.Channel, (Payload) => {
+		if (Disposed) return;
+
+		const Mapped = Wire.Map ? Wire.Map(Payload) : Payload;
+
+		if (Mapped === undefined) return;
+
+		OnFire(Mapped);
+	})
+		.then((Release) => {
+			if (Disposed) {
+				Release();
+
+				return;
+			}
+
+			Unlisten = Release;
+		})
+		.catch(() => {});
+
+	return () => {
+		if (Disposed) return;
+
+		Disposed = true;
+
+		Unlisten?.();
+
+		Unlisten = null;
+	};
+}
+
+/** Subscribe one channel event through the extras/bridge table. */
+function SubscribeChannelEvent(
+	Channel: string,
+
+	Event: string,
+
+	OnFire: (Payload: unknown) => void,
+): () => void {
+	const Wire = ResolveChannelEvent(Channel, Event);
+
+	if (!Wire) return () => {};
+
+	return SubscribeWire(Wire, OnFire);
+}
+
 /**
  * Mountain's `MountainIPCInvoke` expects a positional `Vec<Value>` in
  * the `params` field. VS Code's ChannelClient sends the single `arg`
  * object as the body - wrap it in a one-element array so the Mountain
  * handler receives the argument at index 0. Methods whose handler
  * takes no arguments collapse to `[]`.
+ *
+ * The file-system `watch`/`unwatch` methods are the one shape mismatch:
+ * `DiskFileSystemProviderClient` sends `[sessionId, requestId, resource,
+ * options]` and `[sessionId, requestId]`, while Mountain's `file:watch`
+ * reads `[resource, options]` and `file:unwatch` reads `[handle]`. Adapt
+ * those two methods here so every other channel keeps the generic shape.
  */
 function CoerceTauriParameters(
-	_Channel: string,
+	Channel: string,
 
-	_Method: string,
+	Method: string,
 
 	Body: unknown,
 ): unknown[] {
 	if (Body === undefined || Body === null) {
 		return [];
+	}
+
+	const Prefix = ResolveRoute(Channel);
+
+	if (Prefix === "file" && Method === "watch") {
+		const Args = Array.isArray(Body) ? Body : [Body];
+
+		if (Args.length >= 4 && typeof Args[1] === "string") {
+			return [Args[2], Args[3]].map(ToTauriValue);
+		}
+
+		return Args.map(ToTauriValue);
+	}
+
+	if (Prefix === "file" && Method === "unwatch") {
+		const Args = Array.isArray(Body) ? Body : [Body];
+
+		if (Args.length >= 2 && typeof Args[1] === "string") {
+			const Handle = WatchHandles.get(Args[1]);
+
+			if (Handle !== undefined) {
+				WatchHandles.delete(Args[1]);
+
+				return [Handle];
+			}
+
+			// The watch call never reached Mountain (or failed); unwatch has
+			// nothing to release and Mountain's handler treats an empty token
+			// as a no-op ack.
+			return [];
+		}
+
+		return Args.map(ToTauriValue);
 	}
 
 	return (Array.isArray(Body) ? Body : [Body]).map(ToTauriValue);
@@ -526,6 +931,78 @@ const ServedSharedProcessNonces: Set<string> = new Set();
 const SharedProcessResponseChannel =
 	"vscode:createSharedProcessChannelConnectionResult";
 
+/** `vscode:*` control channels forwarded to real Mountain `nativeHost:*` handlers. */
+const VscodeSendCommands: Record<string, string> = {
+	"vscode:openDevTools": "nativeHost:openDevTools",
+
+	"vscode:reloadWindow": "nativeHost:reload",
+
+	"vscode:toggleDevTools": "nativeHost:toggleDevTools",
+};
+
+/** Electron main-to-renderer channels whose Tauri event wire differs from their name. */
+const VscodeEventWires: Record<string, ChannelEventWire> = {
+	"vscode:runAction": {
+		Channel: "sky://command/execute",
+
+		Map: (Payload) => {
+			const Obj = Payload as
+				| {
+						Payload?: { args?: unknown; id?: unknown };
+
+						args?: unknown;
+
+						id?: unknown;
+				  }
+
+				| null
+				| undefined;
+
+			const Inner = Obj?.Payload ?? Obj;
+
+			if (!Inner || typeof Inner.id !== "string") return undefined;
+
+			const Args = Inner.args;
+
+			return {
+				args: Array.isArray(Args)
+
+					? Args
+					: Args === undefined || Args === null
+						? []
+						: [Args],
+
+				from: "api",
+
+				id: Inner.id,
+			};
+		},
+	},
+
+	"vscode:showInfoMessage": {
+		Channel: "sky://notification/show",
+
+		Map: (Payload) => {
+			const Obj = Payload as { message?: unknown } | null | undefined;
+
+			return Obj && typeof Obj.message === "string"
+				? Obj.message
+				: undefined;
+		},
+	},
+};
+
+/** Control channels served internally by this polyfill, never by a Tauri event. */
+const InternalVscodeChannels: ReadonlySet<string> = new Set([
+	"vscode:hello",
+
+	"vscode:message",
+
+	"vscode:createSharedProcessChannelConnection",
+
+	"vscode:createSharedProcessChannelConnectionResult",
+]);
+
 /**
  * Serve one MessagePort end as a VS Code binary-IPC channel server: decode each
  * frame (`ParseIPCMessage`), route `<channel>:<method>` to `MountainIPCInvoke`
@@ -537,6 +1014,9 @@ const SharedProcessResponseChannel =
  * channel methods to Mountain's handlers.
  */
 function ServeSharedProcessPort(Port: MessagePort): void {
+	/** EventListen request id to its release, for this port only. */
+	const Subscriptions: Map<number, () => void> = new Map();
+
 	Port.onmessage = (Event: MessageEvent) => {
 		try {
 			// Probe counters for diagnostics: how many frames reached this port
@@ -561,11 +1041,13 @@ function ServeSharedProcessPort(Port: MessagePort): void {
 				Raw instanceof ArrayBuffer
 					? Raw
 					: ArrayBuffer.isView(Raw)
+
 						? (Raw.buffer.slice(
 								Raw.byteOffset,
 
 								Raw.byteOffset + Raw.byteLength,
 							) as ArrayBuffer)
+
 						: null;
 
 			if (!Buffer) return;
@@ -576,14 +1058,46 @@ function ServeSharedProcessPort(Port: MessagePort): void {
 
 			if (!Array.isArray(HeaderArr)) return;
 
-			// RequestType.Promise = 100
-			if (HeaderArr[0] !== 100) return;
-
 			const RequestID = Number(HeaderArr[1] ?? 0);
 
 			const ChannelName = String(HeaderArr[2] ?? "");
 
 			const MethodName = String(HeaderArr[3] ?? "");
+
+			// RequestType.EventListen = 102
+			if (HeaderArr[0] === 102) {
+				const Release = SubscribeChannelEvent(
+					ChannelName,
+
+					MethodName,
+
+					(Payload) => {
+						Port.postMessage(
+							BuildIPCMessage([204, RequestID], Payload),
+						);
+					},
+				);
+
+				Subscriptions.set(RequestID, Release);
+
+				return;
+			}
+
+			// RequestType.EventDispose = 103
+			if (HeaderArr[0] === 103) {
+				const Release = Subscriptions.get(RequestID);
+
+				if (Release) {
+					Subscriptions.delete(RequestID);
+
+					Release();
+				}
+
+				return;
+			}
+
+			// RequestType.Promise = 100
+			if (HeaderArr[0] !== 100) return;
 
 			Probe.Calls.push(`${ChannelName}:${MethodName}`);
 
@@ -625,26 +1139,37 @@ function ServeSharedProcessPort(Port: MessagePort): void {
 				MethodName,
 			);
 
-			// No route: answer null so the channel client resolves instead of
-			// hanging (stubs carry no shared-process methods).
+			// No route: answer an honest PromiseError naming the channel and
+			// method instead of a silent `null` success. Stubs carry no
+			// shared-process methods.
 			if (TauriCommand === null) {
-				Respond(null);
+				Fail(
+					new Error(
+						`No handler for shared-process IPC channel '${ChannelName}' method '${MethodName}'`,
+					),
+				);
 
 				return;
 			}
 
+			const Parameters = CoerceTauriParameters(
+				ChannelName,
+
+				MethodName,
+
+				Body,
+			);
+
 			InvokeMountainRaw(
 				TauriCommand,
 
-				CoerceTauriParameters(
-					ChannelName,
-
-					MethodName,
-
-					Body,
-				),
+				Parameters,
 			)
-				.then(Respond)
+				.then((Result) => {
+					RecordWatchHandle(Body, Result);
+
+					Respond(Result);
+				})
 				.catch(Fail);
 		} catch {}
 	};
@@ -669,6 +1194,7 @@ class IPCRendererImpl implements IPCRenderer {
 	/** Event listeners by channel. */
 	listeners = new Map<
 		string,
+
 		Set<(event: IPCRendererEvent, ...args: unknown[]) => void>
 	>();
 
@@ -681,37 +1207,56 @@ class IPCRendererImpl implements IPCRenderer {
 	/** Once listeners by channel, held weakly. */
 	onceListeners = new Map<
 		string,
+
 		Set<WeakRef<(event: IPCRendererEvent, ...args: unknown[]) => void>>
 	>();
+
+	/** Once-listener wrappers by channel: original listener to registered wrapper. */
+	onceWrappers = new Map<string, Map<unknown, unknown>>();
 
 	/** Binary-IPC event subscriptions: EventListen request id to its release. */
 	eventSubscriptions = new Map<number, () => void>();
 
-	/**
-	 * Emit a vscode:message event to registered listeners (loopback)
-	 */
-	private emitMessage(Data: Uint8Array | ArrayBuffer): void {
-		const Event: IPCRendererEvent = {
+	/** Tauri event subscriptions registered by `on`: channel to listener to release. */
+	tauriSubscriptions = new Map<string, Map<unknown, () => void>>();
+
+	/** Build the Electron-shaped event object passed to `ipcRenderer` listeners. */
+	private createEvent(): IPCRendererEvent {
+		return {
 			ports: [],
 
-			sender: {} as IPCRendererEvent["sender"],
+			sender: {
+				send: (Channel: string, ...Args: unknown[]) => {
+					this.send(Channel, ...Args);
+				},
+			},
 
 			senderId: 0,
 
 			senderIsMainFrame: true,
 		};
+	}
 
-		// No generated owner yet: `vscode:*` control channels are Electron /
-		// VS Code binary-IPC protocol names, absent from Wind's Channel registry.
-		const Listeners = this.listeners.get("vscode:message");
+	/**
+	 * Emit one payload to every listener registered on `<Channel>`.
+	 */
+	private emitChannel(Channel: string, Payload: unknown): void {
+		const Listeners = this.listeners.get(Channel);
 
-		if (Listeners) {
-			for (const Listener of Listeners) {
-				try {
-					Listener(Event, Data);
-				} catch (Error) {}
-			}
+		if (!Listeners) return;
+
+		for (const Listener of Array.from(Listeners)) {
+			try {
+				Listener(this.createEvent(), Payload);
+			} catch (Error) {}
 		}
+	}
+
+	/**
+	 * Emit a vscode:message event to registered listeners (loopback)
+	 */
+	private emitMessage(Data: Uint8Array | ArrayBuffer): void {
+		this.emitChannel("vscode:message", Data);
 	}
 
 	/**
@@ -765,6 +1310,8 @@ class IPCRendererImpl implements IPCRenderer {
 
 					InvokeMountainRaw(TauriCommand, TauriParameters)
 						.then((Result) => {
+							RecordWatchHandle(Body, Result);
+
 							this.emitMessage(
 								BuildIPCMessage(
 									[201, RequestID],
@@ -782,6 +1329,7 @@ class IPCRendererImpl implements IPCRenderer {
 								TauriCommand.startsWith(FileSystemWirePrefix) ||
 								ChannelName === LocalFileSystemChannel
 									? MarkFileSystemError(RawCause)
+
 									: RawCause;
 
 							// `ChannelClient` reads `data.message` / `data.name` /
@@ -804,6 +1352,7 @@ class IPCRendererImpl implements IPCRenderer {
 									stack:
 										Cause instanceof Error && Cause.stack
 											? Cause.stack.split("\n")
+
 											: undefined,
 								},
 							);
@@ -943,8 +1492,9 @@ class IPCRendererImpl implements IPCRenderer {
 	 * Subscribe a binary-IPC `EventListen` request to its Tauri event wire.
 	 *
 	 * The channel-event table is `ChannelEventBridge` (Wind's
-	 * `IPC/ChannelEvent.ts`), the same table `TauriMainProcessService` reads.
-	 * A channel event with no entry has no wire and never fires.
+	 * `IPC/ChannelEvent.ts`), the same table `TauriMainProcessService` reads,
+	 * plus the local extra rows in `ExtraChannelEvents`. A channel event with
+	 * no entry has no wire and never fires.
 	 */
 	private subscribeBinaryEvent(
 		RequestID: number,
@@ -953,66 +1503,19 @@ class IPCRendererImpl implements IPCRenderer {
 
 		EventName: string,
 	): void {
-		const Wire = (
-			ChannelEventBridge as unknown as Record<
-				string,
-				Record<
-					string,
-					{
-						Channel: string;
+		if (!ResolveChannelEvent(ChannelName, EventName)) return;
 
-						Map?: (Payload: unknown) => unknown;
-					}
-				>
-			>
-		)[ChannelName]?.[EventName];
+		const Release = SubscribeChannelEvent(
+			ChannelName,
 
-		if (!Wire) return;
+			EventName,
 
-		let Disposed = false;
+			(Payload) => {
+				this.emitMessage(BuildIPCMessage([204, RequestID], Payload));
+			},
+		);
 
-		let Unlisten: (() => void) | null = null;
-
-		this.eventSubscriptions.set(RequestID, () => {
-			Disposed = true;
-
-			Unlisten?.();
-
-			Unlisten = null;
-		});
-
-		import("@tauri-apps/api/event")
-			.then(({ listen }) => {
-				if (Disposed) return;
-
-				return listen(
-					Wire.Channel,
-
-					(TauriEvent: { payload: unknown }) => {
-						const Mapped = Wire.Map
-							? Wire.Map(TauriEvent.payload)
-							: TauriEvent.payload;
-
-						if (Mapped === undefined) return;
-
-						this.emitMessage(
-							BuildIPCMessage([204, RequestID], Mapped),
-						);
-					},
-				);
-			})
-			.then((Result) => {
-				if (typeof Result !== "function") return;
-
-				if (Disposed) {
-					Result();
-
-					return;
-				}
-
-				Unlisten = Result;
-			})
-			.catch(() => {});
+		this.eventSubscriptions.set(RequestID, Release);
 	}
 
 	/**
@@ -1034,6 +1537,7 @@ class IPCRendererImpl implements IPCRenderer {
 		const Stubs = (
 			StubChannels as unknown as Record<
 				string,
+
 				Record<string, unknown> | undefined
 			>
 		)[Channel];
@@ -1050,13 +1554,16 @@ class IPCRendererImpl implements IPCRenderer {
 
 	/**
 	 * Send a message on `<channel>`: answer `vscode:hello`, handle binary IPC on
-	 * `vscode:message`, drop other `vscode:*` channels, and fire-and-forget a
+	 * `vscode:message`, serve the shared-process port handshake, forward the
+	 * known `vscode:*` host commands to their real `nativeHost:*` handlers,
+	 * drop the remaining `vscode:*` channels, and fire-and-forget a
 	 * `prefix:method` channel to `MountainIPCInvoke`.
 	 */
 	send(channel: string, ...args: unknown[]): void {
 		// Handle VS Code binary IPC protocol
-		// No generated owner yet: `vscode:*` control channels are Electron /
-		// VS Code binary-IPC protocol names, absent from Wind's Channel registry.
+		// `vscode:*` control channels are Electron / VS Code binary-IPC protocol
+		// names, absent from Wind's Channel registry; the binary-IPC loopback
+		// serves the ones the workbench actually sends.
 		// Shared-process MessagePort handshake (acquirePort): `acquire` ran
 		// first (wrapped in `installIPCRendererShim`) and already posted the
 		// port for this nonce; if not, create and serve it here.
@@ -1094,14 +1601,38 @@ class IPCRendererImpl implements IPCRenderer {
 				this.handleBinaryIPC(
 					Buffer instanceof ArrayBuffer
 						? Buffer
-						: ((Buffer as Uint8Array).buffer as ArrayBuffer),
+						: (Buffer.buffer.slice(
+								Buffer.byteOffset,
+
+								Buffer.byteOffset + Buffer.byteLength,
+							) as ArrayBuffer),
 				);
 			}
 
 			return;
 		}
 
-		// Known no-op channels - drop (no Tauri command exists). Every
+		// Electron `vscode:*` control channels that map onto a real Mountain
+		// handler. The rest of the namespace has no host command and is dropped.
+		const HostCommand = VscodeSendCommands[channel];
+
+		if (HostCommand !== undefined) {
+			void InvokeMountainRaw(HostCommand, []).catch(
+				(Error: unknown) => {
+					(globalThis as any).__LAND_POLYFILL_TELEMETRY__?.On(
+						"ipc.fire-and-forget",
+
+						Error,
+
+						{ Command: HostCommand },
+					);
+				},
+			);
+
+			return;
+		}
+
+		// Known no-op channels - drop (no Tauri command exists). Every other
 		// Electron `vscode:*` control channel is in this family, so the
 		// namespace predicate is the whole rule.
 		if (channel.startsWith("vscode:")) {
@@ -1135,6 +1666,16 @@ class IPCRendererImpl implements IPCRenderer {
 	 * Invoke main process and get response
 	 */
 	async invoke<T = unknown>(channel: string, ...args: unknown[]): Promise<T> {
+		// `vscode:fetchShellEnv` is the sandbox preload's shell-environment
+		// request; Mountain exposes the same data as the direct
+		// `process_get_shell_env` command.
+		if (channel === "vscode:fetchShellEnv") {
+			return await InvokeTauri<T>("process_get_shell_env", {});
+		}
+
+		// Other Electron control channels have no Mountain route.
+		if (channel.startsWith("vscode:")) return undefined as T;
+
 		// Direct Electron-style invoke: a `prefix:method` channel is already a
 		// Mountain wire; a channel without a wire has no route.
 		if (!channel.includes(":")) return undefined as T;
@@ -1154,7 +1695,11 @@ class IPCRendererImpl implements IPCRenderer {
 			this.listeners.set(channel, new Set());
 		}
 
-		this.listeners.get(channel)!.add(listener);
+		const ChannelListeners = this.listeners.get(channel)!;
+
+		if (ChannelListeners.has(listener)) return this;
+
+		ChannelListeners.add(listener);
 
 		// Also register with Tauri for main→renderer communication
 		this.registerTauriListener(channel, listener);
@@ -1181,10 +1726,30 @@ class IPCRendererImpl implements IPCRenderer {
 			_event: IPCRendererEvent,
 			...args: unknown[]
 		) => {
-			listener(_event, ...args);
+			const Wrappers = this.onceWrappers.get(channel);
+
+			if (Wrappers) {
+				for (const [Original, Wrapped] of Wrappers) {
+					if (Wrapped === wrappedListener) {
+						Wrappers.delete(Original);
+					}
+				}
+			}
 
 			this.removeListener(channel, wrappedListener);
+
+			listener(_event, ...args);
 		};
+
+		let Wrappers = this.onceWrappers.get(channel);
+
+		if (!Wrappers) {
+			Wrappers = new Map();
+
+			this.onceWrappers.set(channel, Wrappers);
+		}
+
+		Wrappers.set(listener, wrappedListener);
 
 		this.on(channel, wrappedListener);
 
@@ -1201,8 +1766,22 @@ class IPCRendererImpl implements IPCRenderer {
 	): this {
 		const channelListeners = this.listeners.get(channel);
 
-		if (channelListeners) {
-			channelListeners.delete(listener);
+		let Target = listener;
+
+		if (channelListeners && !channelListeners.has(listener)) {
+			const Wrappers = this.onceWrappers.get(channel);
+
+			const Wrapped = Wrappers?.get(listener);
+
+			if (typeof Wrapped === "function") {
+				Target = Wrapped as typeof listener;
+
+				Wrappers?.delete(listener);
+			}
+		}
+
+		if (channelListeners?.delete(Target)) {
+			this.releaseTauriSubscription(channel, Target);
 
 			if (channelListeners.size === 0) {
 				this.listeners.delete(channel);
@@ -1216,10 +1795,44 @@ class IPCRendererImpl implements IPCRenderer {
 	 * Remove all listeners for a channel
 	 */
 	removeAllListeners(channel?: string): this {
+		const Clear = (Name: string): void => {
+			this.listeners.delete(Name);
+
+			const Wrappers = this.onceWrappers.get(Name);
+
+			if (Wrappers) {
+				for (const Wrapped of Wrappers.values()) {
+					if (typeof Wrapped === "function") {
+						this.releaseTauriSubscription(Name, Wrapped);
+					}
+				}
+
+				Wrappers.clear();
+
+				this.onceWrappers.delete(Name);
+			}
+
+			const Subscriptions = this.tauriSubscriptions.get(Name);
+
+			if (Subscriptions) {
+				for (const Release of Subscriptions.values()) Release();
+
+				Subscriptions.clear();
+
+				this.tauriSubscriptions.delete(Name);
+			}
+		};
+
 		if (channel) {
-			this.listeners.delete(channel);
+			Clear(channel);
 		} else {
-			this.listeners.clear();
+			for (const Name of new Set([
+				...this.listeners.keys(),
+				...this.tauriSubscriptions.keys(),
+				...this.onceWrappers.keys(),
+			])) {
+				Clear(Name);
+			}
 		}
 
 		return this;
@@ -1271,22 +1884,162 @@ class IPCRendererImpl implements IPCRenderer {
 		});
 	}
 
+	/** Track one Tauri subscription so removal releases it. */
+	private trackTauriSubscription(
+		Channel: string,
+
+		Listener: unknown,
+
+		Release: () => void,
+	): void {
+		let Subscriptions = this.tauriSubscriptions.get(Channel);
+
+		if (!Subscriptions) {
+			Subscriptions = new Map();
+
+			this.tauriSubscriptions.set(Channel, Subscriptions);
+		}
+
+		Subscriptions.set(Listener, Release);
+	}
+
+	/** Release one listener's Tauri subscription, when it has one. */
+	private releaseTauriSubscription(Channel: string, Listener: unknown): void {
+		const Subscriptions = this.tauriSubscriptions.get(Channel);
+
+		const Release = Subscriptions?.get(Listener);
+
+		if (!Release) return;
+
+		Subscriptions!.delete(Listener);
+
+		if (Subscriptions!.size === 0) {
+			this.tauriSubscriptions.delete(Channel);
+		}
+
+		Release();
+	}
+
 	/**
-	 * Placeholder: Tauri listener registration is not implemented and does nothing.
+	 * Register the Tauri event listener for one Electron `ipcRenderer.on`
+	 * channel. The internal `vscode:*` control channels are served by the
+	 * binary-IPC loopback and never subscribed; `vscode:runAction` and
+	 * `vscode:showInfoMessage` use their `sky://` wires, and every other
+	 * channel listens on the Tauri event of the same name.
 	 */
 	private registerTauriListener(
-		_channel: string,
+		Channel: string,
 
-		_listener: (event: IPCRendererEvent, ...args: unknown[]) => void,
+		Listener: (event: IPCRendererEvent, ...args: unknown[]) => void,
 	): void {
-		// No-op: main-to-renderer events arrive only through the binary-IPC event path.
+		if (InternalVscodeChannels.has(Channel)) return;
+
+		if (Channel === "vscode:runAction") {
+			this.registerRunActionListener(Listener);
+
+			return;
+		}
+
+		const Wire = VscodeEventWires[Channel] ?? { Channel };
+
+		const Release = SubscribeWire(Wire, (Payload) => {
+			this.emitChannel(Channel, Payload);
+		});
+
+		this.trackTauriSubscription(Channel, Listener, Release);
+	}
+
+	/**
+	 * Bridge `sky://command/execute` to the workbench's `vscode:runAction`
+	 * listener. A round-trip payload (`RequestIdentifier`) is answered through
+	 * `ResolveUIRequest` once the async workbench listener settles.
+	 */
+	private registerRunActionListener(
+		Listener: (event: IPCRendererEvent, ...args: unknown[]) => void,
+	): void {
+		const Wire = VscodeEventWires["vscode:runAction"]!;
+
+		let Disposed = false;
+
+		let Unlisten: (() => void) | null = null;
+
+		void TauriEventListen(Wire.Channel, (RawPayload) => {
+			if (Disposed) return;
+
+			const Obj = RawPayload as
+				| { RequestIdentifier?: unknown }
+
+				| null
+				| undefined;
+
+			const RequestIdentifier =
+				typeof Obj?.RequestIdentifier === "string"
+					? Obj.RequestIdentifier
+					: undefined;
+
+			const Mapped = Wire.Map
+				? Wire.Map(RawPayload)
+
+				: RawPayload;
+
+			if (Mapped === undefined) return;
+
+			let Result: unknown;
+
+			try {
+				Result = (
+					Listener as (
+						Event: IPCRendererEvent,
+						...Args: unknown[]
+					) => unknown
+				)(this.createEvent(), Mapped);
+			} catch (Error) {
+				Result = undefined;
+			}
+
+			if (!RequestIdentifier) return;
+
+			const Resolve = (): void => {
+				void InvokeTauri("ResolveUIRequest", {
+					RequestID: RequestIdentifier,
+					Result: null,
+				}).catch(() => {});
+			};
+
+			if (
+				Result &&
+				typeof (Result as Promise<unknown>).then === "function"
+			) {
+				void (Result as Promise<unknown>).then(Resolve, Resolve);
+			} else {
+				Resolve();
+			}
+		})
+			.then((Release) => {
+				if (Disposed) {
+					Release();
+
+					return;
+				}
+
+				Unlisten = Release;
+			})
+			.catch(() => {});
+
+		this.trackTauriSubscription("vscode:runAction", Listener, () => {
+			Disposed = true;
+
+			Unlisten?.();
+
+			Unlisten = null;
+		});
 	}
 
 	/**
 	 * Cleanup method to remove all listeners
 	 */
 	cleanup(): void {
-		this.listeners.clear();
+		this.removeAllListeners();
 
 		this.onceListeners.clear();
 

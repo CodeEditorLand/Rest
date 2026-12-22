@@ -17,8 +17,9 @@
 //! - The file-level passes write their one-file modules into the staged tree:
 //!   `Rewrite::Payload::Files` (stylesheet payloads and the webview shell),
 //!   `Expose::Files` (`vs/workbench/browser/CELExposeAccessor.js`, the module
-//!   `Expose::Fn` imports), and the
-//!   `Builtin`/`Search`/`Telemetry`/`ExtHostShim`/ `Asset` passes; each is
+//!   `Expose::Fn` imports), and the `Substitute::Install` (the telemetry,
+//!   update and extension-gallery providers), the
+//!   `Builtin`/`Search`/`Telemetry`/`ExtHostShim`/`Asset` passes; each is
 //!   marker- or content-guarded and skipped by `Disable`.
 //!
 //! ## Limits
@@ -367,6 +368,26 @@ pub async fn Fn() -> anyhow::Result<()> {
 		Product.Drag.NoDrag.len()
 	);
 
+	// The store's `Freeze` rows have no `Substitute` encoding, so the product
+	// policy resolves no contracts. Place the providers Rest actually ships
+	// (telemetry, both workbench update variants and the extension gallery)
+	// and replace their upstream modules before the contract pass walks the
+	// tree; the rest of the registry has no Rest provider and is left alone.
+	let Substitutes =
+		crate::Substitute::Install::Fn(std::path::Path::new(&Out), Disable);
+
+	for Each in &Substitutes.Refused {
+		println!("refused	substitute: {}", Each);
+	}
+
+	println!(
+		"substitute	{} provider/re-export module(s) written \\ {} already \
+		 present \\ {} refused",
+		Substitutes.Written.len(),
+		Substitutes.Unchanged,
+		Substitutes.Refused.len()
+	);
+
 	let Realised =
 		crate::Apply::Configured(std::path::Path::new(&Out), &Product.Policy());
 
@@ -466,6 +487,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// A map describes the text the compile produced; the transform pass
 	// rewrote some of those modules, so their maps and map comments go.
 	let mut Rewritten = Realised.Written.clone();
+
+	Rewritten.extend(Substitutes.Written.iter().cloned());
 
 	Rewritten.extend(Builtins.Written.iter().cloned());
 

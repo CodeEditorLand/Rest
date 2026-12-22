@@ -16,12 +16,14 @@
 
 /** A resource that knows how to release itself. */
 interface Disposable {
+
 	/** Release the resource. */
 	[Symbol.dispose]?: () => void;
 }
 
 /** The scope a `using` statement registers into. */
 export interface UsingScope {
+
 	/** Register one resource for disposal. */
 	u: (value: Disposable | null | undefined) => void;
 
@@ -31,6 +33,7 @@ export interface UsingScope {
 
 /** Create a fresh `using` scope, throwing when `Symbol.dispose` is absent. */
 export default function _usingCtx(): UsingScope {
+
 	const Dispose = typeof Symbol !== "undefined" ? Symbol.dispose : undefined;
 
 	if (!Dispose) {
@@ -76,6 +79,7 @@ export default function _usingCtx(): UsingScope {
 					? new Error("An error was thrown while disposing.", {
 							cause: Inner,
 						})
+
 					: Inner;
 			}
 		}

@@ -18,8 +18,8 @@
 //! ## Limits
 //!
 //! - The struct does not discover a root; `Entry` is passed in by the caller.
-//! - `Exclude` fragments are matched as substrings of the slash-normalised
-//!   full path, the same rule `CLI::Walk` uses.
+//! - `Exclude` fragments are matched as substrings of the slash-normalised full
+//!   path, the same rule `CLI::Walk` uses.
 
 use crate::Configuration::Compiler;
 

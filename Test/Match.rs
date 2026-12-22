@@ -391,7 +391,8 @@ fn services_collector_is_the_generic_matcher() {
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
-	let (Rows, Names) = LibraryRest::Fact::Services::From(Source, &Parsed.program);
+	let (Rows, Names) =
+		LibraryRest::Fact::Services::From(Source, &Parsed.program);
 
 	assert_eq!(Rows.len(), 1, "one service row");
 

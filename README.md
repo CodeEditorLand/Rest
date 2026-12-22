@@ -213,7 +213,14 @@ The crate is a bounded set of modules rather than one pipeline function:
     provider module, the exports that must survive, and a companion copy that
     places the provider. `Materialize` turns a contract into a re-export module.
     `Select` finds the contract that owns a module. `Apply` walks a root and
-    writes a module only when its bytes differ.
+    writes a module only when its bytes differ. `Substitute::Install` places the
+    real providers the compiled tree runs with: the telemetry service
+    (`CELTelemetryService.js`, forwarding to Mountain's
+    `customEndpointTelemetry:publicLog*` handlers), both workbench update
+    variants (`CELUpdateService.js`, calling Mountain's `update:*` handlers),
+    and the extension gallery (`CELGalleryService.js`, extending the copied
+    `CELNativeExtensionGalleryService.js` and calling Mountain's `extensions:*`
+    handlers). `Rewrite::Telemetry` rewrites the upstream 1DS endpoint modules.
 
 - **Artifact Placement.**
 
@@ -384,11 +391,11 @@ graph LR
 | Path                       | Protocol / Mechanism                     | Use Case                                                             |
 | -------------------------- | ---------------------------------------- | -------------------------------------------------------------------- |
 | `Maintain` 💪🏻 → `Rest` ⛱️  | CLI invocation                           | Build orchestration; profiles set `Product` / `Variant` / `Pack`     |
-| `Editor` 📄 → `Rest` ⛱️    | File-system read                         | Source input - VS Code `TypeScript`/`JavaScript` tree and extensions |
-| `Rest` ⛱️ → `Cocoon` 🦋    | File-system write                        | Writes the compiled tree `Cocoon` loads                              |
-| `Rest` ⛱️ → `Sky` 🌌       | Package tree (`Target/Microsoft/VSCode`) | `@codeeditorland/rest` resolves the tree `Sky` bundles from          |
-| `Rest` ⛱️ → `SideCar` 🚃   | `serve.js` + tree on disk                | `SideCarServe` runs the server tree `Rest Server` produced           |
-| `Rest` ⛱️ → `Water` 💧     | In-process library call                  | `Compile::Probe!` compiles probe `.ts` with Rest as a library        |
+| `Editor` 📄 → `Rest` ⛱️     | File-system read                         | Source input - VS Code `TypeScript`/`JavaScript` tree and extensions |
+| `Rest` ⛱️ → `Cocoon` 🦋     | File-system write                        | Writes the compiled tree `Cocoon` loads                              |
+| `Rest` ⛱️ → `Sky` 🌌        | Package tree (`Target/Microsoft/VSCode`) | `@codeeditorland/rest` resolves the tree `Sky` bundles from          |
+| `Rest` ⛱️ → `SideCar` 🚃    | `serve.js` + tree on disk                | `SideCarServe` runs the server tree `Rest Server` produced           |
+| `Rest` ⛱️ → `Water` 💧      | In-process library call                  | `Compile::Probe!` compiles probe `.ts` with Rest as a library        |
 | `Rest` ⛱️ → `Store` 🗃️     | `Knowledge.redb` + `Model/*.md`          | Published artefact digest, fact tables and projections               |
 | `Rest` ⛱️ → `OXC`          | Direct call                              | `TypeScript` 5.x parsing, transformation and code generation         |
 | `Rest` ⛱️ → `esbuild`      | Subprocess (explicit mode)               | `Bundle::Mode::Esbuild` and the build-time `Runtime`/`Program` pass  |
@@ -432,7 +439,7 @@ graph LR
 | Reach             | `Configuration/Source/Reach.rs`          | Walks the compiled tree from an entry set and reports reachable files and bytes.                                                                                                                 |
 | Layout            | `Configuration/Source/Layout.rs`         | The five path facts one run rests on (`Dependency`, `Target`, `Source`, `Out`, `Extension`).                                                                                                     |
 | Flavor            | `Configuration/Source/Flavor.rs`         | The closed set of products Rest can build and its declared spellings.                                                                                                                            |
-| Build (walk)      | `Configuration/Source/Build.rs`          | The per-entry operation the default walk calls (placeholder today).                                                                                                                              |
+| Build (walk)      | `Configuration/Source/Build.rs`          | The per-entry operation the default walk calls: compiles one TypeScript file with `Compiler::Struct::Compile` and returns a `(source, emitted)` map; a directory walk is the caller's job.       |
 | Land              | `Configuration/Source/Land.rs`           | The `land` verb: compiles Land's own Element `TypeScript` into `Target/Land`.                                                                                                                    |
 | Build Script      | `Configuration/Build.rs`                 | Bakes `CARGO_PKG_VERSION`, compiles `Inline/Runtime` and `Rewrite/Program` to `JavaScript` with `esbuild`.                                                                                       |
 | NPM Module        | `Configuration/Source/NPM/Index.ts`      | The package's `main`: `run()` and `getVersion()` over the platform binary.                                                                                                                       |
@@ -523,12 +530,12 @@ orchestrates the build; **Water** uses Rest as a library to compile probe
 | Consumer        | How Rest Is Used                                                                                                           |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | **Maintain** 💪🏻 | Invokes the `Rest` CLI/binary as part of the Land build; profiles set `Product`, `Variant`, `Pack` and `Boot`.             |
-| **Cocoon** 🦋   | Loads (`require()`s) the compiled `JavaScript` tree Rest produced.                                                         |
-| **Sky** 🌌      | Depends on `@codeeditorland/rest` and bundles `workbench.js` / `workbench.web.main.js` from `Target/Microsoft/VSCode`.     |
+| **Cocoon** 🦋    | Loads (`require()`s) the compiled `JavaScript` tree Rest produced.                                                         |
+| **Sky** 🌌       | Depends on `@codeeditorland/rest` and bundles `workbench.js` / `workbench.web.main.js` from `Target/Microsoft/VSCode`.     |
 | **Mountain** ⛰️ | Runs the compiled server tree and desktop shell; consumes the published tree digest from `Target/Store`.                   |
-| **SideCar** 🚃  | `SideCarServe` resolves the vendored `Node.js` and runs `serve.js` from the tree `Rest Server` produced.                   |
-| **Water** 💧    | Compiles probe and script `.ts` with Rest as a library (`Compile::Probe!`) and builds or reuses the server in the harness. |
-| **Common** 🧩   | Shared type definitions, telemetry and utility functions used across the Land `Rust` infrastructure.                       |
+| **SideCar** 🚃   | `SideCarServe` resolves the vendored `Node.js` and runs `serve.js` from the tree `Rest Server` produced.                   |
+| **Water** 💧     | Compiles probe and script `.ts` with Rest as a library (`Compile::Probe!`) and builds or reuses the server in the harness. |
+| **Common** 🧩    | Shared type definitions, telemetry and utility functions used across the Land `Rust` infrastructure.                       |
 
 ---
 
@@ -674,13 +681,13 @@ let Output = Compiler.Compile("src/entry.ts", Source, Path::new("out/entry.js"))
 
 `Rest` is designed to be compatible with:
 
-| Target                     | Integration                                                                  |
-| -------------------------- | ---------------------------------------------------------------------------- |
-| **`Maintain`** 💪🏻          | Invoked as a CLI/build step for compilation and build operations             |
+| Target                    | Integration                                                                  |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| **`Maintain`** 💪🏻         | Invoked as a CLI/build step for compilation and build operations             |
 | **`Dependency/Editor`** 💻 | Reads VS Code `TypeScript`/`JavaScript` source and extensions as build input |
 | **`Cocoon`** 🦋            | Loads the compiled `JavaScript` tree Rest produced                           |
 | **`Sky`** 🌌               | Resolves the product tree through the `@codeeditorland/rest` package         |
-| **`Mountain`** ⛰️          | Runs the server tree and consumes the published digest and facts             |
+| **`Mountain`** ⛰️         | Runs the server tree and consumes the published digest and facts             |
 | **`SideCar`** 🚃           | `SideCarServe` launches `serve.js` from the server tree Rest produced        |
 | **`Water`** 💧             | Compiles probe `TypeScript` with Rest as a library (`Compile::Probe!`)       |
 | **`Common`** 🧩            | Shared trait implementations, telemetry and type definitions                 |

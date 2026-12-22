@@ -4,7 +4,8 @@
 //!
 //! - `Struct`: the parsed arguments of one `Compile` run: `Input`, `Output`,
 //!   `Target`, `Module`, `SourceMaps`, `UseDefineForClassFields`, `Parallel`
-//!   and `Exclude`.
+//!   `Minify`, `Mangle`, `StripComments`, `Generated`, `Exclude`, `Define` and
+//!   `DefineFile`.
 //! - `Fn(&Struct) -> anyhow::Result<()>`: builds
 //!   `Configuration::Compile::Struct` from the arguments - `Input`, `Output`,
 //!   `Parallel`, `Exclude`, and `Run::Options::Fn` - runs `Compiler::Run::Fn`,
@@ -24,12 +25,10 @@
 //! - Fold refusals do not change the returned `Ok`.
 
 use crate::{Compiler, Configuration};
-
 use super::Options;
 
 /// The arguments of one `Compile` run.
 pub struct Struct {
-
 	/// Input directory containing TypeScript files.
 	pub Input:String,
 
@@ -50,6 +49,12 @@ pub struct Struct {
 
 	/// Whether to minify the generated JavaScript.
 	pub Minify:bool,
+
+	/// Whether to rename `#private` class members to short names.
+	pub Mangle:bool,
+
+	/// Whether to drop comments from the generated JavaScript.
+	pub StripComments:bool,
 
 	/// Whether the emitted modules are generated output: format and stamp
 	/// them.
@@ -74,7 +79,6 @@ pub struct Struct {
 /// receiver text before the last dot; a bare key (`__DEV__`) becomes a
 /// `Global` rule.
 fn Defines(Define:&[String]) -> Vec<crate::Define::Rule> {
-
 	Define
 		.iter()
 		.filter_map(|Each| {
@@ -127,20 +131,16 @@ fn Defines(Define:&[String]) -> Vec<crate::Define::Rule> {
 
 /// Run `Compile`: one build over the selected root.
 pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
-
 	Compiler::Run::Fn(
 		Configuration::Compile::Struct {
 			Config:Options::Fn(
 				&Compile.Target,
-
 				&Compile.Module,
-
 				Compile.SourceMaps,
-
 				Compile.UseDefineForClassFields,
-
 				Compile.Minify,
-
+				Compile.Mangle,
+				Compile.StripComments,
 				Compile.Generated,
 			),
 
@@ -155,7 +155,6 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 			// walker would not match.
 			..Configuration::Compile::Struct::default()
 		},
-
 		Compile.Parallel,
 	)
 	.await?;
@@ -197,10 +196,7 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 	for (Define, Value) in Common::Build::Define::Resolve(&Provider) {
 		let Prefix = format!("{Define}=");
 
-		if !Raw
-			.iter()
-			.any(|Each| Each.trim_start().starts_with(&Prefix))
-		{
+		if !Raw.iter().any(|Each| Each.trim_start().starts_with(&Prefix)) {
 			Raw.push(format!("{Define}={Value}"));
 		}
 	}

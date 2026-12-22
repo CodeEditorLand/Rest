@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - Suite over `LibraryRest::Server::Staging::Swap(<Final>, <Staging>, <Previous>)`,
-//!   `Staging::Recover(<Final>, <Previous>)` and `LibraryRest::Server::Map::Fn`: a
-//!   successful swap replaces the tree and removes the previous one, a first
-//!   swap into an absent tree succeeds, an interrupted swap keeps the previous
-//!   tree and recovers, and a rewritten module loses its map and comment.
+//! - Suite over `LibraryRest::Server::Staging::Swap(<Final>, <Staging>,
+//!   <Previous>)`, `Staging::Recover(<Final>, <Previous>)` and
+//!   `LibraryRest::Server::Map::Fn`: a successful swap replaces the tree and
+//!   removes the previous one, a first swap into an absent tree succeeds, an
+//!   interrupted swap keeps the previous tree and recovers, and a rewritten
+//!   module loses its map and comment.
 //! - `MUST` make `Recover` a no-op when the final tree exists, so a live tree
 //!   is never overwritten by an old one (mechanism: `Staging::Recover`).
 //! - `MUST` leave no staging or previous directory after a swap (mechanism:
@@ -98,7 +99,8 @@ fn a_successful_swap_replaces_the_tree_and_removes_the_previous_one() {
 
 	Write(&Path::new(&Staging).join("new.txt"), "new");
 
-	LibraryRest::Server::Staging::Swap(&Final, &Staging, &Previous).expect("swaps");
+	LibraryRest::Server::Staging::Swap(&Final, &Staging, &Previous)
+		.expect("swaps");
 
 	assert!(Path::new(&Final).join("new.txt").exists());
 
@@ -122,7 +124,8 @@ fn a_first_swap_into_an_absent_tree_succeeds() {
 
 	Write(&Path::new(&Staging).join("new.txt"), "new");
 
-	LibraryRest::Server::Staging::Swap(&Final, &Staging, &Previous).expect("swaps");
+	LibraryRest::Server::Staging::Swap(&Final, &Staging, &Previous)
+		.expect("swaps");
 
 	assert!(Path::new(&Final).join("new.txt").exists());
 
@@ -174,7 +177,8 @@ fn a_rewritten_module_loses_its_map_and_comment() {
 	Write(&Path::new(&format!("{}.map", Module)), "{\"version\":3}");
 
 	assert_eq!(
-		LibraryRest::Server::Map::Fn(&[PathBuf::from(&Module)]).expect("maps dropped"),
+		LibraryRest::Server::Map::Fn(&[PathBuf::from(&Module)])
+			.expect("maps dropped"),
 		1
 	);
 

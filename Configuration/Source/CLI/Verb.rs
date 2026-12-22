@@ -4,7 +4,7 @@
 //!
 //! - `Enum`: the closed set of Rest verbs, one variant per command spelling
 //!   (`Walk`, `Compile`, `Watch`, `Land`, `Reach`, `Explore`, `Model`, `Fact`,
-//!   `History`, `Server`, `Artifact`, `Provider`).
+//!   `History`, `Server`, `Artifact`, `Provider`, `Bundle`, `WorkbenchBundle`).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit
 //!   attributes; no `rename_all`).
@@ -37,10 +37,12 @@ pub const DefaultExclude:&str = "node_modules";
 /// The default exclude list a `Compile` run skips.
 pub const CompileExclude:&str = "node_modules,.d.ts";
 
+/// The default directory a `Walk` run writes its compiled files under.
+pub const DefaultOutput:&str = "Target/Walk";
+
 /// The Rest verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum Enum {
-
 	/// Walk the tree and compile every matching TypeScript source
 	#[command(name = "Walk")]
 	Walk {
@@ -64,6 +66,10 @@ pub enum Enum {
 		/// Build the entries in parallel
 		#[arg(long = "Parallel", short = 'P')]
 		Parallel:bool,
+
+		/// Output directory for compiled JavaScript files
+		#[arg(long = "Output", short = 'o', default_value = crate::CLI::Verb::DefaultOutput)]
+		Output:String,
 	},
 
 	/// Compile one selected root
@@ -96,6 +102,14 @@ pub enum Enum {
 		/// Minify the generated JavaScript
 		#[arg(long = "Minify")]
 		Minify:bool,
+
+		/// Rename `#private` class members to short names
+		#[arg(long = "Mangle")]
+		Mangle:bool,
+
+		/// Drop comments from the generated JavaScript
+		#[arg(long = "StripComments")]
+		StripComments:bool,
 
 		/// Format and provenance-stamp the emitted modules as generated output
 		#[arg(long = "Generated")]
@@ -175,6 +189,19 @@ pub enum Enum {
 		KeepNames:bool,
 	},
 
+	/// Bundle the compiled workbench for the Rest–Sky bundle protocol
+	#[command(name = "WorkbenchBundle")]
+	WorkbenchBundle {
+		/// Path to a `land.rest.bundle.request.v1` JSON request (or
+		/// LAND_REST_BUNDLE_REQUEST when omitted)
+		#[arg(long = "Request", short = 'r')]
+		Request:Option<String>,
+
+		/// Bundle output directory (defaults to the request's `outDir`)
+		#[arg(long = "Out", short = 'o')]
+		Out:Option<String>,
+	},
+
 	/// Recompile TypeScript sources as they are written; `--Live` watches the
 	/// whole Land workspace and reloads the page
 	#[command(name = "Watch")]
@@ -202,6 +229,18 @@ pub enum Enum {
 		/// Use defineForClassFields (VS Code: false)
 		#[arg(long = "UseDefineForClassFields")]
 		UseDefineForClassFields:bool,
+
+		/// Minify the generated JavaScript
+		#[arg(long = "Minify")]
+		Minify:bool,
+
+		/// Rename `#private` class members to short names
+		#[arg(long = "Mangle")]
+		Mangle:bool,
+
+		/// Drop comments from the generated JavaScript
+		#[arg(long = "StripComments")]
+		StripComments:bool,
 
 		/// Format and provenance-stamp the emitted modules as generated output
 		#[arg(long = "Generated")]

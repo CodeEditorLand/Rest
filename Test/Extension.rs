@@ -42,7 +42,11 @@
 
 use std::path::{Path, PathBuf};
 
-use LibraryRest::{Artifact::Server::Candidate::Excluded, Extension::Catalog, Layout};
+use LibraryRest::{
+	Artifact::Server::Candidate::Excluded,
+	Extension::Catalog,
+	Layout,
+};
 
 /// Every shipped extension that declares a node entry has a source root.
 #[test]
@@ -76,7 +80,8 @@ fn Every_Main_Entry_Has_A_Source_Root() {
 
 		let Directory = Root.join(&Row.Directory);
 
-		let Some((Source, _)) = LibraryRest::Extension::Roots(&Directory, Entry)
+		let Some((Source, _)) =
+			LibraryRest::Extension::Roots(&Directory, Entry)
 		else {
 			// A `dist/` bundle is not a per-file compile.
 			continue;

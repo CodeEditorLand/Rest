@@ -117,10 +117,10 @@ pub mod Candidate {
 		// under `node_modules.asar/` relative to the served root. Rest declares
 		// the xterm addons (`@xterm/addon-serialize`,
 		// `@xterm/addon-unicode11`), whose peer is `@xterm/xterm`, so pnpm
-		// places it in Rest's own `node_modules` when declared directly. Placing
-		// it in the tree makes the served root self-contained - what upstream's
-		// `installvscodemodules` did for the same reason. Same layout rule as
-		// the font: Rest-local first, then workspace root.
+		// places it in Rest's own `node_modules` when declared directly.
+		// Placing it in the tree makes the served root self-contained - what
+		// upstream's `installvscodemodules` did for the same reason. Same
+		// layout rule as the font: Rest-local first, then workspace root.
 		let Xterms =
 			["node_modules/@xterm/xterm", "../../node_modules/@xterm/xterm"];
 

@@ -47,7 +47,6 @@ pub mod Write;
 
 /// The OXC compiler: options, totals, and the compile run.
 pub struct Struct {
-
 	/// The typed options every file is compiled under.
 	pub Config:Configuration::Compiler::Struct,
 
@@ -56,7 +55,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Create a compiler with the given options.
 	pub fn Fn(Config:Configuration::Compiler::Struct) -> Self {
 		Self { Config, Metric:Arc::new(Mutex::new(Metric::Struct::default())) }
@@ -149,11 +147,9 @@ fn Formatted(
 
 	Output:&Path,
 ) -> anyhow::Result<Emit::Struct> {
-
 	if Emitted.Map.is_some() {
 		return Err(anyhow::anyhow!(
 			"generated output cannot carry a source map: {}",
-
 			Output.display()
 		));
 	}
@@ -171,7 +167,6 @@ fn Formatted(
 
 /// Put the provenance banner above the module, after a shebang when present.
 fn Stamp(Code:String, Producer:&str) -> String {
-
 	let Banner = Hosted::Provenance::Line(Producer);
 
 	match Code.starts_with("#!") {
@@ -180,9 +175,7 @@ fn Stamp(Code:String, Producer:&str) -> String {
 				Some(Index) => {
 					format!(
 						"{}\n{Banner}\n{}",
-
 						&Code[..Index],
-
 						&Code[Index + 1..]
 					)
 				},

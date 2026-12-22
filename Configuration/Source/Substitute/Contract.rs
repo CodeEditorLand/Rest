@@ -7,6 +7,9 @@
 //!   original module, provider module, exports, `Service` token and `Surface`.
 //! - `Registry() -> Vec<Type::Substitution>`: every contract in this module, in
 //!   the order they are listed.
+//! - `Realised() -> Vec<Type::Substitution>`: the contracts Rest ships a real
+//!   provider for and `Substitute::Install` places - telemetry, both workbench
+//!   update variants and the extension gallery.
 //! - `Witness(<EditorRoot>) -> Vec<(String, bool)>`: whether each contract's
 //!   original module exists under `src/vs/` as `.ts` or `.js`.
 //! - `ForService(<Token>) -> Vec<Type::Substitution>`: the contracts whose
@@ -25,7 +28,11 @@
 
 use super::Type;
 
-/// `ElectronIPCMainProcessService` replaced by the Tauri-backed provider.
+/// `ElectronIPCMainProcessService` declared for the Tauri-backed provider.
+///
+/// Rest does not ship `TauriMainProcessService.js`; the compiled workbench
+/// reaches Mountain through `Rewrite/Polyfill/IPCRenderer`'s Electron IPC
+/// shim, so `Substitute::Install` does not apply this contract.
 pub fn ElectronIPCMainProcessService() -> Type::Substitution {
 	Type::Substitution {
 		Exports:vec![Type::ExportBinding {
@@ -51,7 +58,11 @@ pub fn ElectronIPCMainProcessService() -> Type::Substitution {
 	}
 }
 
-/// `SharedProcessService` replaced by the Tauri-backed shim.
+/// `SharedProcessService` declared for the Tauri-backed shim.
+///
+/// The shared process handshake is served by the IPCRenderer polyfill; Rest
+/// ships no `CELSharedProcessService.js`, so `Substitute::Install` does not
+/// apply this contract.
 pub fn SharedProcessService() -> Type::Substitution {
 	Type::Substitution {
 		Exports:vec![Type::ExportBinding {
@@ -78,30 +89,29 @@ pub fn SharedProcessService() -> Type::Substitution {
 	}
 }
 
-/// `TelemetryService` replaced by the no-op stub.
+/// `TelemetryService` replaced by the Mountain-forwarding provider.
+///
+/// `CELTelemetryService.js` keeps the upstream class surface and forwards
+/// enabled usage and error events to `customEndpointTelemetry:publicLog` /
+/// `customEndpointTelemetry:publicLogError`; it is a no-op only when telemetry
+/// is disabled. `Substitute::Install` places the provider and writes the
+/// re-export.
 pub fn TelemetryService() -> Type::Substitution {
 	Type::Substitution {
-		Exports:vec![
-			Type::ExportBinding {
-				Original:"TelemetryService".to_string(),
+		Exports:vec![Type::ExportBinding {
+			Original:"TelemetryService".to_string(),
 
-				Replacement:"TelemetryService".to_string(),
-			},
-			Type::ExportBinding {
-				Original:"TelemetryService_default".to_string(),
-
-				Replacement:"TelemetryService_default".to_string(),
-			},
-		],
+			Replacement:"TelemetryService".to_string(),
+		}],
 
 		Identity:"Rest.TelemetryService".to_string(),
 
-		IncludeDefault:true,
+		IncludeDefault:false,
 
 		OriginalModule:"vs/platform/telemetry/common/telemetryService.js"
 			.to_string(),
 
-		ProviderModule:"vs/platform/telemetry/common/CELNullTelemetryService.\
+		ProviderModule:"vs/platform/telemetry/common/CELTelemetryService.\
 		                js"
 		.to_string(),
 
@@ -111,80 +121,129 @@ pub fn TelemetryService() -> Type::Substitution {
 	}
 }
 
-/// `UpdateService` replaced by the never-update stub.
+/// The desktop workbench update service, replaced by the Mountain-backed
+/// provider.
+///
+/// The upstream module is a registration surface (it registers the update
+/// channel client and exports nothing), so `Substitute::Install` writes the
+/// provider itself over it; `CELUpdateService.js` calls Mountain's
+/// `update:*` handlers and emits `onStateChange` itself. This is not a
+/// never-update stub: an explicit check always asks Mountain and a failed
+/// check is reported as an error state, never as "latest".
 pub fn UpdateService() -> Type::Substitution {
 	Type::Substitution {
-		Exports:UpdateBindings(),
+		Exports:Vec::new(),
 
 		Identity:"Rest.UpdateService".to_string(),
 
-		IncludeDefault:true,
+		IncludeDefault:false,
 
-		OriginalModule:"vs/platform/update/common/updateService.js".to_string(),
+		OriginalModule:"vs/workbench/services/update/electron-browser/\
+		                updateService.js"
+			.to_string(),
 
-		ProviderModule:"vs/platform/update/common/CELNullUpdateService.js"
+		ProviderModule:"vs/workbench/services/update/common/\
+		                CELUpdateService.js"
 			.to_string(),
 
 		Service:"updateService",
 
-		Surface:Type::Surface::Export,
+		Surface:Type::Surface::Registration,
 	}
 }
 
-/// `AbstractUpdateService`, the base class the update service extends,
-/// replaced by the same stub.
+/// The browser workbench update service, replaced by the same Mountain-backed
+/// provider.
+///
+/// The name is kept from the older contract that targeted
+/// `vs/platform/update/common/abstractUpdateService.js`; that module is not in
+/// the pinned tree. The real browser registration surface is
+/// `vs/workbench/services/update/browser/updateService.js`.
 pub fn AbstractUpdateService() -> Type::Substitution {
 	Type::Substitution {
-		Exports:UpdateBindings(),
+		Exports:Vec::new(),
 
 		Identity:"Rest.AbstractUpdateService".to_string(),
 
-		IncludeDefault:true,
+		IncludeDefault:false,
 
-		OriginalModule:"vs/platform/update/common/abstractUpdateService.js"
+		OriginalModule:"vs/workbench/services/update/browser/\
+		                updateService.js"
 			.to_string(),
 
-		ProviderModule:"vs/platform/update/common/CELNullUpdateService.js"
+		ProviderModule:"vs/workbench/services/update/common/\
+		                CELUpdateService.js"
 			.to_string(),
 
-		Service:"abstractUpdateService",
+		Service:"updateService",
 
-		Surface:Type::Surface::Export,
+		Surface:Type::Surface::Registration,
 	}
 }
 
-/// `ExtensionGalleryService` replaced by the no-op stub; Land does not talk to
-/// the marketplace.
+/// `ExtensionGalleryService` replaced by the Mountain-backed provider.
+///
+/// `CELGalleryService.js` extends the upstream class copied beside it to
+/// `CELNativeExtensionGalleryService.js`; search, query, download, manifest
+/// and control-manifest calls go to Mountain's `extensions:*` handlers, and
+/// the upstream helper functions are re-exported from the native copy so the
+/// workbench subclass and every importer keep working. This is not a no-op
+/// stub: Land reaches the gallery through Mountain, not through a direct
+/// marketplace request.
 pub fn ExtensionGalleryService() -> Type::Substitution {
 	Type::Substitution {
 		Exports:vec![
-			Type::ExportBinding {
-				Original:"ExtensionGalleryService".to_string(),
-
-				Replacement:"ExtensionGalleryService".to_string(),
-			},
 			Type::ExportBinding {
 				Original:"AbstractExtensionGalleryService".to_string(),
 
 				Replacement:"AbstractExtensionGalleryService".to_string(),
 			},
 			Type::ExportBinding {
-				Original:"ExtensionGalleryService_default".to_string(),
+				Original:"ExtensionGalleryService".to_string(),
 
-				Replacement:"ExtensionGalleryService_default".to_string(),
+				Replacement:"ExtensionGalleryService".to_string(),
+			},
+			Type::ExportBinding {
+				Original:"ExtensionGalleryServiceWithNoStorageService"
+					.to_string(),
+
+				Replacement:"ExtensionGalleryServiceWithNoStorageService"
+					.to_string(),
+			},
+			Type::ExportBinding {
+				Original:"getBlockingInfo".to_string(),
+
+				Replacement:"getBlockingInfo".to_string(),
+			},
+			Type::ExportBinding {
+				Original:"sortExtensionVersions".to_string(),
+
+				Replacement:"sortExtensionVersions".to_string(),
+			},
+			Type::ExportBinding {
+				Original:"filterLatestExtensionVersionsForTargetPlatform"
+					.to_string(),
+
+				Replacement:"filterLatestExtensionVersionsForTargetPlatform"
+					.to_string(),
+			},
+			Type::ExportBinding {
+				Original:"getGalleryLinkTemplate".to_string(),
+
+				Replacement:"getGalleryLinkTemplate".to_string(),
 			},
 		],
 
 		Identity:"Rest.ExtensionGalleryService".to_string(),
 
-		IncludeDefault:true,
+		IncludeDefault:false,
 
 		OriginalModule:"vs/platform/extensionManagement/common/\
 		                extensionGalleryService.js"
 			.to_string(),
 
 		ProviderModule:"vs/platform/extensionManagement/common/\
-		                CELNullExtensionGalleryService.js"
+		                CELGalleryService.js"
 			.to_string(),
 
 		Service:"extensionGalleryService",
@@ -193,8 +252,13 @@ pub fn ExtensionGalleryService() -> Type::Substitution {
 	}
 }
 
-/// The electron-browser `RemoteSearchService`, replaced by the
+/// The electron-browser `RemoteSearchService` declared for the
 /// Mountain-backed provider.
+///
+/// The desktop search service is replaced by `Rewrite::Search`, which
+/// registers the Mountain-backed file and text providers; Rest ships no
+/// `CELSearchService.js`, so `Substitute::Install` does not apply this
+/// registration contract.
 pub fn SearchService() -> Type::Substitution {
 	Type::Substitution {
 		Exports:SearchBindings(),
@@ -217,7 +281,10 @@ pub fn SearchService() -> Type::Substitution {
 	}
 }
 
-/// The browser `RemoteSearchService`, replaced by the same provider.
+/// The browser `RemoteSearchService` declared for the same provider.
+///
+/// The browser search module is not served by the desktop product; Rest ships
+/// no `CELSearchService.js`, so `Substitute::Install` does not apply it.
 pub fn BrowserSearchService() -> Type::Substitution {
 	Type::Substitution {
 		Exports:SearchBindings(),
@@ -239,27 +306,6 @@ pub fn BrowserSearchService() -> Type::Substitution {
 	}
 }
 
-/// The names the update stub forwards, shared by both update contracts.
-fn UpdateBindings() -> Vec<Type::ExportBinding> {
-	vec![
-		Type::ExportBinding {
-			Original:"UpdateService".to_string(),
-
-			Replacement:"UpdateService".to_string(),
-		},
-		Type::ExportBinding {
-			Original:"AbstractUpdateService".to_string(),
-
-			Replacement:"AbstractUpdateService".to_string(),
-		},
-		Type::ExportBinding {
-			Original:"UpdateService_default".to_string(),
-
-			Replacement:"UpdateService_default".to_string(),
-		},
-	]
-}
-
 /// The names the search provider forwards, shared by both variants.
 fn SearchBindings() -> Vec<Type::ExportBinding> {
 	vec![
@@ -276,8 +322,12 @@ fn SearchBindings() -> Vec<Type::ExportBinding> {
 	]
 }
 
-/// The electron-browser extension scanner, replaced by the common
+/// The electron-browser extension scanner declared for the common
 /// Mountain-backed provider.
+///
+/// `Rewrite::Builtin` rewrites the scanner to read the shipped
+/// `extensions.manifest.json`; Rest ships no `CELExtensionsScannerService.js`,
+/// so `Substitute::Install` does not apply this contract.
 pub fn ExtensionScannerService() -> Type::Substitution {
 	Type::Substitution {
 		Exports:ScannerBindings(),
@@ -300,7 +350,10 @@ pub fn ExtensionScannerService() -> Type::Substitution {
 	}
 }
 
-/// The browser extension scanner, replaced by the same provider.
+/// The browser extension scanner declared for the same provider.
+///
+/// Rest ships no `CELExtensionsScannerService.js`, so `Substitute::Install`
+/// does not apply it.
 pub fn BrowserExtensionScannerService() -> Type::Substitution {
 	Type::Substitution {
 		Exports:ScannerBindings(),
@@ -352,6 +405,24 @@ pub fn Registry() -> Vec<Type::Substitution> {
 		BrowserSearchService(),
 		ExtensionScannerService(),
 		BrowserExtensionScannerService(),
+	]
+}
+
+/// The contracts Rest ships a real provider for.
+///
+/// The registry also declares the IPC, shared-process, search and scanner
+/// replacements, but Rest places no provider module for those; the workbench
+/// already reaches Mountain through `Rewrite/Polyfill/IPCRenderer`,
+/// `Rewrite::Search` and `Rewrite::Builtin`. Only the telemetry, update (two
+/// workbench variants) and extension-gallery services below have a
+/// Mountain-backed provider compiled into Rest and placed by
+/// `Substitute::Install`.
+pub fn Realised() -> Vec<Type::Substitution> {
+	vec![
+		TelemetryService(),
+		UpdateService(),
+		AbstractUpdateService(),
+		ExtensionGalleryService(),
 	]
 }
 

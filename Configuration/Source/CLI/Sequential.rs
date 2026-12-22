@@ -3,19 +3,19 @@
 //! ## Contract
 //!
 //! - `Fn(Entry: Entry::Struct)`: selects entries whose whole last component
-//!   equals `Pattern`, strips the last component, awaits one `Build::Fn` future
-//!   per entry through `join_all`, and passes successful results to
-//!   `Summary::Fn`.
-//! - Refuses an entry that matches only by prefix: the comparison is equality
-//!   on the whole last component (mechanism: `*Last == Entry.Pattern`).
+//!   ends with `Pattern`, awaits one `Build::Fn` future per entry through
+//!   `join_all`, and passes successful results to `Summary::Fn`.
+//! - Refuses an entry that matches only by a non-suffix comparison: the test is
+//!   `Last.ends_with(Pattern)` on the whole last component.
+//! - Refuses a silent build failure: a failure is printed to standard error and
+//!   dropped from the summary; an entry that produced no file is not counted.
 //! - `MUST` end in `CLI::Summary::Fn` (mechanism: single call site).
 //!
 //! ## Limits
 //!
-//! - Build failures become `Err(String)` values that are discarded by
-//!   `filter_map(|Each| Each.ok())` and never printed.
-//! - `join_all` polls the build futures concurrently; `Build::Fn` is currently
-//!   a no-op returning an empty map.
+//! - `join_all` polls the build futures concurrently even though the name says
+//!   sequential; each `Build::Fn` compiles one file.
+//! - The pattern is a suffix, not a glob; `CLI::Parallel` owns the glob form.
 
 use crate::{
 	Build,
@@ -26,6 +26,10 @@ use crate::{
 pub async fn Fn(Entry:Entry::Struct) {
 	let Separator = Entry.Separator.to_string();
 
+	let Pattern = Entry.Pattern;
+
+	let Output = Entry.Output;
+
 	Summary::Fn(
 		futures::future::join_all(
 			Entry
@@ -34,19 +38,8 @@ pub async fn Fn(Entry:Entry::Struct) {
 				.filter_map(|One| {
 					match One.last() {
 						Some(Last) => {
-							match *Last == Entry.Pattern {
-								true => {
-									match One.len() {
-										0 => None,
-
-										Length => {
-											Some(
-												One[0..Length - 1]
-													.join(&Separator),
-											)
-										},
-									}
-								},
+							match Last.ends_with(&Pattern) {
+								true => Some(One.join(&Separator)),
 
 								false => None,
 							}
@@ -56,9 +49,22 @@ pub async fn Fn(Entry:Entry::Struct) {
 					}
 				})
 				.map(|Each| {
+					let Output = Output.clone();
+
 					async move {
-						match Build::Fn(&Each).await {
-							Ok(Built) => Ok((Each, format!("{:?}", Built))),
+						match Build::Fn(&Each, Some(Output.as_str())).await {
+							Ok(Built) => {
+								match Built.is_empty() {
+									true => {
+										Err(format!(
+											"Nothing built for {}",
+											Each
+										))
+									},
+
+									false => Ok((Each, format!("{:?}", Built))),
+								}
+							},
 
 							Err(Cause) => {
 								Err(format!(
@@ -72,7 +78,17 @@ pub async fn Fn(Entry:Entry::Struct) {
 		)
 		.await
 		.into_iter()
-		.filter_map(|Each| Each.ok())
+		.filter_map(|Each| {
+			match Each {
+				Ok(Built) => Some(Built),
+
+				Err(Cause) => {
+					eprintln!("{Cause}");
+
+					None
+				},
+			}
+		})
 		.collect::<Vec<_>>(),
 	);
 }

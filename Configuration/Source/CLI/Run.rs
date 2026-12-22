@@ -5,7 +5,7 @@
 //! - `Fn(Verb: Option<Enum>) -> anyhow::Result<()>`: dispatch each parsed verb
 //!   to the module that owns it; `None` dispatches the declared default `Walk`
 //!   verb with `Verb::DefaultRoot`, `Verb::DefaultPattern`,
-//!   `Verb::DefaultExclude` and `Parallel` off.
+//!   `Verb::DefaultExclude`, `Verb::DefaultOutput` and `Parallel` off.
 //! - `MUST` cover every `CLI::Verb::Enum` variant with a named arm (mechanism:
 //!   exhaustive `match`).
 //! - `MUST` dispatch `Compile` and `Watch` through `Run::Options::Fn` so both
@@ -54,6 +54,8 @@ pub mod Store;
 
 pub mod Watch;
 
+pub mod WorkbenchBundle;
+
 /// Run the walk with one set of options.
 async fn Walk(
 	Root:&str,
@@ -63,10 +65,12 @@ async fn Walk(
 	Exclude:&[String],
 
 	Parallel:bool,
-) -> anyhow::Result<()> {
 
-	let Options =
-		crate::CLI::Options::Struct::Fn(Root, Pattern, Exclude, Parallel);
+	Output:&str,
+) -> anyhow::Result<()> {
+	let Options = crate::CLI::Options::Struct::Fn(
+		Root, Pattern, Exclude, Parallel, Output,
+	);
 
 	let Entry = crate::CLI::Entry::Struct::Fn(&Options);
 
@@ -92,10 +96,9 @@ async fn Walk(
 /// Returns `anyhow::Error` from the selected verb, or the walk's parallel
 /// builder failure.
 pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
-
 	match Verb {
-		Some(Enum::Walk { Root, Pattern, Exclude, Parallel }) => {
-			Walk(&Root, &Pattern, &Exclude, Parallel).await
+		Some(Enum::Walk { Root, Pattern, Exclude, Parallel, Output }) => {
+			Walk(&Root, &Pattern, &Exclude, Parallel, &Output).await
 		},
 
 		Some(Enum::Compile {
@@ -106,6 +109,8 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			SourceMaps,
 			UseDefineForClassFields,
 			Minify,
+			Mangle,
+			StripComments,
 			Generated,
 			Parallel,
 			Exclude,
@@ -120,6 +125,8 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 				SourceMaps,
 				UseDefineForClassFields,
 				Minify,
+				Mangle,
+				StripComments,
 				Generated,
 				Parallel,
 				Exclude,
@@ -159,6 +166,10 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			})
 		},
 
+		Some(Enum::WorkbenchBundle { Request, Out }) => {
+			WorkbenchBundle::Fn(&WorkbenchBundle::Struct { Request, Out })
+		},
+
 		Some(Enum::Watch {
 			Input,
 			Output,
@@ -166,6 +177,9 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			Module,
 			SourceMaps,
 			UseDefineForClassFields,
+			Minify,
+			Mangle,
+			StripComments,
 			Generated,
 			Live,
 			Port,
@@ -178,6 +192,9 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 				Module,
 				SourceMaps,
 				UseDefineForClassFields,
+				Minify,
+				Mangle,
+				StripComments,
 				Generated,
 				Live,
 				Port,
@@ -199,13 +216,9 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 		Some(Enum::History { Path, Out, Cursor, GitRoot, Json }) => {
 			History::Fn(
 				&Path,
-
 				Out.as_deref(),
-
 				Cursor.as_deref(),
-
 				GitRoot.as_deref(),
-
 				Json,
 			)
 		},
@@ -219,12 +232,10 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 		None => {
 			Walk(
 				crate::CLI::Verb::DefaultRoot,
-
 				crate::CLI::Verb::DefaultPattern,
-
 				&[String::from(crate::CLI::Verb::DefaultExclude)],
-
 				false,
+				crate::CLI::Verb::DefaultOutput,
 			)
 			.await
 		},

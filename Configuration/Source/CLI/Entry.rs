@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Struct`: the walked entries, the parallel flag, the suffix pattern and
-//!   the path separator.
+//!   the output directory and path separator.
 //! - `Struct::Fn(&Options::Struct) -> Struct`: calls `Walk::Fn` once and copies
-//!   `Parallel`, `Pattern` and `Separator` from the options.
+//!   `Parallel`, `Pattern`, `Output` and `Separator` from the options.
 //! - `MUST` own every path component (mechanism: `Vec<Vec<String>>`).
 //!
 //! ## Limits
@@ -26,6 +26,9 @@ pub struct Struct {
 	/// The suffix every entry carries.
 	pub Pattern:String,
 
+	/// The directory compiled files are written under.
+	pub Output:String,
+
 	/// The separator the path was split on.
 	pub Separator:char,
 }
@@ -39,6 +42,8 @@ impl Struct {
 			Parallel:Options.Parallel,
 
 			Pattern:Options.Pattern.clone(),
+
+			Output:Options.Output.clone(),
 
 			Separator:Options.Separator,
 		}

@@ -22,7 +22,6 @@ pub fn Fn(
 
 	Path:&str,
 ) -> Result<Vec<super::Revision::Struct>, String> {
-
 	let Out = Command::new("git")
 		.args(["log", "--format=%H|%aI", "--", Path])
 		.current_dir(GitRoot)
@@ -32,7 +31,6 @@ pub fn Fn(
 	if !Out.status.success() {
 		return Err(format!(
 			"git log {Path} failed: {}",
-
 			String::from_utf8_lossy(&Out.stderr).trim()
 		));
 	}

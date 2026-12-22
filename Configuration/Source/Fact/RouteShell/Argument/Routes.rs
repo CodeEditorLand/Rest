@@ -18,7 +18,6 @@ use oxc_ast::ast::{Argument, ArrayExpressionElement};
 
 /// The route id array a call argument holds.
 pub fn Fn(Arg:&Argument<'_>) -> Option<Vec<String>> {
-
 	let Argument::ArrayExpression(Array) = Arg else {
 		return None;
 	};

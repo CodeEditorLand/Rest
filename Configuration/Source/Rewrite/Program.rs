@@ -686,7 +686,8 @@ pub fn Host_Invoke_Expression() -> String {
 
 		None => {
 			String::from(
-				"((globalThis as any).__TAURI__?.core?.invoke ?? (globalThis \
+				"((globalThis as any).__TAURI_INTERNALS__?.invoke ?? \
+				 (globalThis as any).__TAURI__?.core?.invoke ?? (globalThis \
 				 as any).__TAURI__?.invoke)",
 			)
 		},

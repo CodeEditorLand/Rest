@@ -76,7 +76,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 	// User roots follow the built-in root: a built-in id wins over a
 	// user-installed one of the same id.
-	match std::env::var_os("HOME") {
+	// `HOME` is the POSIX spelling; native Windows shells set `USERPROFILE`
+	// instead, so both roots are read before the user roots are skipped.
+	match std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")) {
 		Some(Home) => {
 			for Each in [".land", ".fiddee", ".vscode"] {
 				Roots.push(Path::new(&Home).join(Each).join(Paths.Extension));

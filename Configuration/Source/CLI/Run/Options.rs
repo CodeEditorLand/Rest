@@ -3,10 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(Target: &str, Module: &str, SourceMaps: bool, UseDefineForClassFields:
-//!   bool, Minify: bool, Generated: bool) -> Configuration::Compiler::Struct`:
-//!   builds the one compiler options value from the parsed `Compile` or `Watch`
-//!   arguments, starting from `Configuration::Compiler::Struct::default()` and
-//!   overriding only what an argument decides.
+//!   bool, Minify: bool, Mangle: bool, StripComments: bool, Generated: bool) ->
+//!   Configuration::Compiler::Struct`: builds the one compiler options value
+//!   from the parsed `Compile` or `Watch` arguments, starting from
+//!   `Configuration::Compiler::Struct::default()` and overriding only what an
+//!   argument decides.
 //! - `MUST` take the defaults from the parser: `Target` and `Module` carry
 //!   their clap defaults, so this function never substitutes a value.
 //!
@@ -32,9 +33,12 @@ pub(crate) fn Fn(
 
 	Minify:bool,
 
+	Mangle:bool,
+
+	StripComments:bool,
+
 	Generated:bool,
 ) -> Configuration::Compiler::Struct {
-
 	// One authority: start from the default and override only what a flag
 	// decides. Building the whole struct here meant a change to
 	// `Configuration::Compiler::Struct::default` reached nothing a real
@@ -55,6 +59,12 @@ pub(crate) fn Fn(
 	Config.UseDefineForClassFields = UseDefineForClassFields;
 
 	Config.Minify = Minify;
+
+	Config.Mangle = Mangle;
+
+	if StripComments {
+		Config.Comments = false;
+	}
 
 	Config.Generated = Generated;
 

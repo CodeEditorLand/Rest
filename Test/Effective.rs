@@ -112,7 +112,8 @@ fn AbsentTreeIsNotAnEmptyConfiguration() {
 fn CompilerOptionsInheritThePinnedProfile() {
 	let Declared = Effective::Fn(&Editor()).expect("the pinned tsconfig reads");
 
-	let Compiler = LibraryRest::Configuration::Compiler::Struct::From(&Declared);
+	let Compiler =
+		LibraryRest::Configuration::Compiler::Struct::From(&Declared);
 
 	assert_eq!(
 		Compiler.Target, "es2024",

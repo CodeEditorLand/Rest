@@ -7,8 +7,9 @@
 //! - `Fn(&Layout::Struct) -> anyhow::Result<usize>`: collects every `.css` file
 //!   under `<Target>/<Out>/vs` through `Server::File::Fn`, excludes the bundle
 //!   itself, sorts by path, concatenates each sheet under a `/* <path> */`
-//!   comment (the path slash-normalised), and rewrites every relative `url(...)`
-//!   so it resolves from the bundle's directory; returns the number of sheets.
+//!   comment (the path slash-normalised), and rewrites every relative
+//!   `url(...)` so it resolves from the bundle's directory; returns the number
+//!   of sheets.
 //! - `MUST` sort the sheets, so the bundle is a function of the tree rather
 //!   than of the walk order (mechanism: `Sheets.sort()`).
 //! - `MUST` exclude the bundle from its own input (mechanism: the `Each !=

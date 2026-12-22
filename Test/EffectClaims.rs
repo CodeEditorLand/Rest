@@ -7,7 +7,7 @@
 //!   the channel wire table.
 //! - `MUST` carry `Clipboard.Read` and `Clipboard.Write` as exact claims of
 //!   `Clipboard`, `grove:` as a prefix of `Grove`, and the shim as a gate.
-//! - `MUST` cover all 28 domain modules in dispatch order names.
+//! - `MUST` cover all 29 domain modules in dispatch order names.
 //! - `MUST` resolve a dotted alias against a channel wire after normalising
 //!   dots/colons and case (`Configuration.Inspect` matches
 //!   `configuration:inspect`).
@@ -66,8 +66,8 @@ fn DomainClaimsAreReflected() {
 
 	assert_eq!(
 		Clipboard,
-		vec!["Clipboard.Read", "Clipboard.Write"],
-		"Clipboard claims its two exact methods"
+		vec!["Clipboard.Read", "Clipboard.Write", "readText", "writeText"],
+		"Clipboard claims its exact methods including the MainThread aliases"
 	);
 
 	assert!(
@@ -93,8 +93,8 @@ fn DomainClaimsAreReflected() {
 
 	assert_eq!(
 		Domains.len(),
-		28,
-		"all 28 domain modules are reflected: {Domains:?}"
+		29,
+		"all 29 domain modules are reflected: {Domains:?}"
 	);
 
 	assert!(
@@ -150,8 +150,9 @@ fn DomainClaimsAreReflected() {
 
 	assert!(
 		GeneratedText.contains(
-			"\"Clipboard\" => &[\"Clipboard.Read\", \"Clipboard.Write\"],"
+			"\"Clipboard\" => &[\"Clipboard.Read\", \"Clipboard.Write\", \"readText\", \"writeText\"],"
 		),
+
 		"the generated Claims table lists Clipboard's methods"
 	);
 
@@ -175,9 +176,13 @@ fn DomainClaimsAreReflected() {
 			"config.get",
 			"config.update",
 			"Configuration.Inspect",
-			"Configuration.Update"
+			"Configuration.Update",
+			"updateConfigurationOption",
+			"removeConfigurationOption",
+			"$updateConfigurationOption",
+			"$removeConfigurationOption"
 		],
-		"the switched Configuration domain keeps its generated exact claims"
+		"the switched Configuration domain keeps its generated exact claims and MainThread options"
 	);
 
 	assert!(
@@ -214,7 +219,44 @@ fn DomainClaimsAreReflected() {
 		vec![
 			("$resolveCustomEditor", "Exact"),
 			("$webview:", "Prefix"),
-			("webview.", "Prefix")
+			("webview.", "Prefix"),
+			("resolveCustomEditor", "Exact"),
+			("$createWebviewPanel", "Exact"),
+			("createWebviewPanel", "Exact"),
+			("$disposeWebview", "Exact"),
+			("disposeWebview", "Exact"),
+			("$reveal", "Exact"),
+			("reveal", "Exact"),
+			("$setTitle", "Exact"),
+			("setTitle", "Exact"),
+			("$setIconPath", "Exact"),
+			("setIconPath", "Exact"),
+			("$setHtml", "Exact"),
+			("setHtml", "Exact"),
+			("$setOptions", "Exact"),
+			("setOptions", "Exact"),
+			("$postMessage", "Exact"),
+			("postMessage", "Exact"),
+			("$registerWebviewViewProvider", "Exact"),
+			("registerWebviewViewProvider", "Exact"),
+			("$unregisterWebviewViewProvider", "Exact"),
+			("unregisterWebviewViewProvider", "Exact"),
+			("$setWebviewViewTitle", "Exact"),
+			("setWebviewViewTitle", "Exact"),
+			("$setWebviewViewDescription", "Exact"),
+			("setWebviewViewDescription", "Exact"),
+			("$setWebviewViewBadge", "Exact"),
+			("setWebviewViewBadge", "Exact"),
+			("$show", "Exact"),
+			("show", "Exact"),
+			("$registerCustomEditorProvider", "Exact"),
+			("registerCustomEditorProvider", "Exact"),
+			("$unregisterEditorProvider", "Exact"),
+			("unregisterEditorProvider", "Exact"),
+			("$registerSerializer", "Exact"),
+			("registerSerializer", "Exact"),
+			("$unregisterSerializer", "Exact"),
+			("unregisterSerializer", "Exact")
 		],
 		"the switched Webview domain keeps its generated exact and prefix claims"
 	);
@@ -227,8 +269,28 @@ fn DomainClaimsAreReflected() {
 
 	assert_eq!(
 		Terminal,
-		vec![("$terminal:", "Prefix"), ("Terminal.", "Prefix")],
-		"the switched Terminal domain keeps its generated prefix claims"
+		vec![
+			("$terminal:", "Prefix"),
+			("Terminal.", "Prefix"),
+			("registerCompletionProvider", "Exact"),
+			("registerProcessSupport", "Exact"),
+			("registerProfileProvider", "Exact"),
+			("registerQuickFixProvider", "Exact"),
+			("sendProcessData", "Exact"),
+			("sendProcessExit", "Exact"),
+			("sendProcessProperty", "Exact"),
+			("sendProcessReady", "Exact"),
+			("startLinkProvider", "Exact"),
+			("startSendingCommandEvents", "Exact"),
+			("startSendingDataEvents", "Exact"),
+			("stopLinkProvider", "Exact"),
+			("stopSendingCommandEvents", "Exact"),
+			("stopSendingDataEvents", "Exact"),
+			("unregisterCompletionProvider", "Exact"),
+			("unregisterProfileProvider", "Exact"),
+			("unregisterQuickFixProvider", "Exact")
+		],
+		"the switched Terminal domain keeps its generated prefix claims and MainThread exact claims"
 	);
 }
 

@@ -56,8 +56,9 @@ fn history_replays_app_ts() {
 
 	let Path = "src/vs/code/electron-main/app.ts";
 
-	let Revisions = LibraryRest::Fact::Scan::History::Revisions::Fn(&Root, Path)
-		.expect("the history reads");
+	let Revisions =
+		LibraryRest::Fact::Scan::History::Revisions::Fn(&Root, Path)
+			.expect("the history reads");
 
 	assert!(
 		Revisions.len() >= 2,
@@ -104,8 +105,11 @@ fn history_replays_app_ts() {
 	.expect("the oldest revision replays");
 
 	assert!(
-		!LibraryRest::Fact::Scan::History::Timeline::Fn(&[A.clone(), C.clone()])
-			.is_empty(),
+		!LibraryRest::Fact::Scan::History::Timeline::Fn(&[
+			A.clone(),
+			C.clone()
+		])
+		.is_empty(),
 		"the timeline has rows for the replayed ids"
 	);
 

@@ -4,7 +4,8 @@
 //!
 //! - `Struct`: the parsed arguments of one `Watch` run - the single-root mode
 //!   (`Input`, `Output`, `Target`, `Module`, `SourceMaps`,
-//!   `UseDefineForClassFields`) and the live workspace mode (`Live`, `Port`).
+//!   `UseDefineForClassFields`, `Minify`, `Mangle`, `StripComments`,
+//!   `Generated`) and the live workspace mode (`Live`, `Port`, `Variant`).
 //! - `Fn(&Struct) -> anyhow::Result<()>`: with `--Input` and `--Output` (and no
 //!   `--Live`) builds `Configuration::Compile::Struct` with `Run::Options::Fn`
 //!   and runs `Compiler::Watch::Fn` over that root; with `--Live` (or neither
@@ -34,12 +35,10 @@ pub mod Root;
 use std::path::PathBuf;
 
 use crate::{Compiler, Configuration};
-
 use super::Options;
 
 /// The arguments of one `Watch` run.
 pub struct Struct {
-
 	/// Directory to watch for TypeScript files (single-root mode).
 	pub Input:Option<String>,
 
@@ -57,6 +56,15 @@ pub struct Struct {
 
 	/// Whether to use `defineForClassFields`.
 	pub UseDefineForClassFields:bool,
+
+	/// Whether to minify the generated JavaScript.
+	pub Minify:bool,
+
+	/// Whether to rename `#private` class members to short names.
+	pub Mangle:bool,
+
+	/// Whether to drop comments from the generated JavaScript.
+	pub StripComments:bool,
 
 	/// Whether the emitted modules are generated output: format and stamp
 	/// them.
@@ -79,7 +87,6 @@ pub struct Struct {
 /// Returns an error when only one of `--Input`/`--Output` is given, when the
 /// single-root watcher fails, or when the live loop cannot start.
 pub async fn Fn(Watch:&Struct) -> anyhow::Result<()> {
-
 	let Port = Watch.Port.unwrap_or_else(|| {
 		std::env::var("LiveReloadPort")
 			.ok()
@@ -102,19 +109,15 @@ pub async fn Fn(Watch:&Struct) -> anyhow::Result<()> {
 
 			Compiler::Watch::Fn(
 				PathBuf::from(&Input),
-
 				Configuration::Compile::Struct {
 					Config:Options::Fn(
 						&Watch.Target,
-
 						&Watch.Module,
-
 						Watch.SourceMaps,
-
 						Watch.UseDefineForClassFields,
-
-						false,
-
+						Watch.Minify,
+						Watch.Mangle,
+						Watch.StripComments,
 						Watch.Generated,
 					),
 

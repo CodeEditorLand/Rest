@@ -18,11 +18,15 @@ pub mod Builder;
 
 pub mod Entry;
 
+pub mod Manifest;
+
 pub mod Mode;
 
 pub mod Outcome;
 
 pub mod Rolldown;
+
+pub mod Workbench;
 
 use crate::Configuration;
 

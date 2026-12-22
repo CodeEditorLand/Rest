@@ -16,9 +16,13 @@
  *   `MountainIPCInvoke`.
  * - Maps Mountain's `FileMatch` rows (`resource`, `matches[].preview`,
  *   `lineNumber`, 0-based `columns`) to VS Code's `FileMatch` /
- *   `TextSearchMatch` (`rangeLocations` with 1-based columns), returning
+ *   `TextSearchMatch` (`rangeLocations` with 1-based columns), maps the
+ *   `includePattern`/`excludePattern` glob maps to Mountain's include/exclude
+ *   string arrays, and returns
  *   `{ limitHit, results, messages }` from `textSearch` and
  *   `{ limitHit, results }` from `fileSearch`.
+ * - `clearCache()` calls Mountain's `search:clearCache` so the host's
+ *   find-files cache is dropped alongside VS Code's own search cache.
  * - Carries the `LAND_SEARCH_PROVIDER` marker comment `Rewrite::Search`
  *   checks for idempotence.
  *
@@ -34,33 +38,46 @@
 
 /*! LAND_SEARCH_PROVIDER */
 import { Schemas } from "../../../../base/common/network.js";
+
 import { URI } from "../../../../base/common/uri.js";
+
 import { IModelService } from "../../../../editor/common/services/model.js";
+
 import { IFileService } from "../../../../platform/files/common/files.js";
+
 import {
 	InstantiationType,
 	registerSingleton,
 } from "../../../../platform/instantiation/common/extensions.js";
+
 import { ILogService } from "../../../../platform/log/common/log.js";
+
 import { ITelemetryService } from "../../../../platform/telemetry/common/telemetry.js";
+
 import { IUriIdentityService } from "../../../../platform/uriIdentity/common/uriIdentity.js";
+
 import { IEditorService } from "../../editor/common/editorService.js";
+
 import { IExtensionService } from "../../extensions/common/extensions.js";
+
 import {
 	FileMatch,
 	ISearchService,
 	SearchProviderType,
 	TextSearchMatch,
 } from "../common/search.js";
+
 import { SearchService } from "../common/searchService.js";
 
 function _decorateParam(paramIndex, decorator) {
+
 	return function (target, key) {
 		decorator(target, key, paramIndex);
 	};
 }
 
 function _decorate(decorators, target, key, desc) {
+
 	const Count = arguments.length;
 
 	let Result =
@@ -72,6 +89,7 @@ function _decorate(decorators, target, key, desc) {
 
 						key,
 					))
+
 				: desc;
 
 	if (typeof Reflect === "object" && typeof Reflect.decorate === "function") {
@@ -121,7 +139,11 @@ function _decorate(decorators, target, key, desc) {
 }
 
 const LandInvoke = (Method, Params) => {
-	const Invoke = window.__TAURI__?.core?.invoke ?? window.__TAURI__?.invoke;
+
+	const Invoke =
+		window.__TAURI_INTERNALS__?.invoke ??
+		window.__TAURI__?.core?.invoke ??
+		window.__TAURI__?.invoke;
 
 	if (typeof Invoke !== "function") {
 		return Promise.reject(new Error("Mountain IPC unavailable"));
@@ -131,9 +153,11 @@ const LandInvoke = (Method, Params) => {
 };
 
 const LandTextQuery = (Query) => {
+
 	const Pattern =
 		typeof Query.contentPattern === "string"
 			? { pattern: Query.contentPattern }
+
 			: Query.contentPattern || {};
 
 	return {
@@ -150,14 +174,31 @@ const LandTextQuery = (Query) => {
 };
 
 const LandTextOptions = (Query) => {
+
 	const Options = {};
 
+	const GlobKeys = (Expression) => {
+		if (!Expression || typeof Expression !== "object") return [];
+
+		return Object.keys(Expression).filter(
+			(Key) => Expression[Key] !== false,
+		);
+	};
+
 	if (Query.includePattern) {
-		Options.include = [Query.includePattern];
+		const Include = GlobKeys(Query.includePattern);
+
+		if (Include.length) {
+			Options.include = Include;
+		}
 	}
 
 	if (Query.excludePattern) {
-		Options.exclude = Object.keys(Query.excludePattern);
+		const Exclude = GlobKeys(Query.excludePattern);
+
+		if (Exclude.length) {
+			Options.exclude = Exclude;
+		}
 	}
 
 	if (typeof Query.maxResults === "number") {
@@ -181,6 +222,7 @@ const LandTextOptions = (Query) => {
 };
 
 const LandFileMatch = (Row) => {
+
 	const Match = new FileMatch(URI.parse(Row.resource));
 
 	for (const Entry of Row.matches ?? []) {
@@ -210,6 +252,7 @@ const LandFileMatch = (Row) => {
 };
 
 const LandSearchProvider = {
+
 	async textSearch(Query, OnProgress) {
 		const Rows = await LandInvoke("search:findInFiles", [
 			LandTextQuery(Query),
@@ -256,7 +299,14 @@ const LandSearchProvider = {
 		};
 	},
 
-	async clearCache() {},
+	async clearCache() {
+		try {
+			await LandInvoke("search:clearCache", []);
+		} catch (error) {
+			// Cache clearing is best-effort; a missing host handler must not
+			// reject the workbench's search reset.
+		}
+	},
 
 	async getAIName() {
 		return undefined;
@@ -264,6 +314,7 @@ const LandSearchProvider = {
 };
 
 let MountainSearchService = class MountainSearchService extends SearchService {
+
 	constructor(
 		modelService,
 
