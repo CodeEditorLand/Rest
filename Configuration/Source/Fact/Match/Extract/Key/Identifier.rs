@@ -18,6 +18,7 @@ use oxc_ast::ast::{Argument, CallExpression, Expression};
 
 /// The identifier written at the key position for one `Arg` spelling.
 pub fn Fn(Call:&CallExpression<'_>, Arg:&str) -> Option<String> {
+
 	let (Index, Prop) = super::Spelling::Fn(Arg);
 
 	match Prop {
