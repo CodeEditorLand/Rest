@@ -57,7 +57,7 @@
 		"@microsoft/dev-tunnels-management": "1.3.82",
 		"@parcel/watcher": "2.6.0",
 		"@typescript/typescript6": "6.0.2",
-		"@vscode/codicons": "0.0.46-36",
+		"@vscode/codicons": "0.0.46-63",
 		"@vscode/copilot-api": "0.5.2",
 		"@vscode/deviceid": "0.1.6",
 		"@vscode/emmet-helper": "2.11.0",
