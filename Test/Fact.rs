@@ -149,9 +149,11 @@ fn const_resolved_command_line_is_call_site_and_alias_read() {
 
 	let Allocator = oxc_allocator::Allocator::default();
 
-	let Parsed =
-		oxc_parser::Parser::new(&Allocator, &Text, oxc_span::SourceType::ts())
-			.parse();
+	let Parsed = Syntactic::TypeScript::Parse::Fn(
+		&Allocator,
+		&Text,
+		oxc_span::SourceType::ts(),
+	);
 
 	let Rows = LibraryRest::Fact::Commands::From(&Text, &Parsed.program);
 
@@ -181,12 +183,11 @@ fn const_resolved_command_line_is_call_site_and_alias_read() {
 
 	let Alias_Allocator = oxc_allocator::Allocator::default();
 
-	let Alias_Parsed = oxc_parser::Parser::new(
+	let Alias_Parsed = Syntactic::TypeScript::Parse::Fn(
 		&Alias_Allocator,
 		&Alias_Text,
 		oxc_span::SourceType::ts(),
-	)
-	.parse();
+	);
 
 	assert!(
 		LibraryRest::Fact::Commands::From(&Alias_Text, &Alias_Parsed.program)
@@ -240,12 +241,11 @@ fn cosmetic_poison_leaves_commands_unchanged() {
 	let Extract = |Source:&str| -> Vec<(String, Option<u32>)> {
 		let Allocator = oxc_allocator::Allocator::default();
 
-		let Parsed = oxc_parser::Parser::new(
+		let Parsed = Syntactic::TypeScript::Parse::Fn(
 			&Allocator,
 			Source,
 			oxc_span::SourceType::ts(),
-		)
-		.parse();
+		);
 
 		let mut Rows:Vec<(String, Option<u32>)> =
 			LibraryRest::Fact::Commands::From(Source, &Parsed.program)
@@ -290,9 +290,11 @@ fn helper_parameter_extension_points_resolve_from_call_sites() {
 
 	let Allocator = oxc_allocator::Allocator::default();
 
-	let Parsed =
-		oxc_parser::Parser::new(&Allocator, &Text, oxc_span::SourceType::ts())
-			.parse();
+	let Parsed = Syntactic::TypeScript::Parse::Fn(
+		&Allocator,
+		&Text,
+		oxc_span::SourceType::ts(),
+	);
 
 	assert!(
 		Parsed.diagnostics.is_empty(),
@@ -363,12 +365,11 @@ fn menu_array_items_extract_and_same_command_rows_keep_distinct_keys() {
 
 	let Array_Allocator = oxc_allocator::Allocator::default();
 
-	let Array_Parsed = oxc_parser::Parser::new(
+	let Array_Parsed = Syntactic::TypeScript::Parse::Fn(
 		&Array_Allocator,
 		&Array_Text,
 		oxc_span::SourceType::ts(),
-	)
-	.parse();
+	);
 
 	let Array_Consts = {
 		let mut Table = bbtree::unsync::BBTreeMap::new();
@@ -418,12 +419,11 @@ fn menu_array_items_extract_and_same_command_rows_keep_distinct_keys() {
 
 	let Collapse_Allocator = oxc_allocator::Allocator::default();
 
-	let Collapse_Parsed = oxc_parser::Parser::new(
+	let Collapse_Parsed = Syntactic::TypeScript::Parse::Fn(
 		&Collapse_Allocator,
 		&Collapse_Text,
 		oxc_span::SourceType::ts(),
-	)
-	.parse();
+	);
 
 	let Collapse_Consts = {
 		let mut Table = bbtree::unsync::BBTreeMap::new();
@@ -500,12 +500,11 @@ fn menu_rows_all_extract_distinct_keys_and_preserve_old_rows() {
 
 		let Allocator = oxc_allocator::Allocator::default();
 
-		let Parsed = oxc_parser::Parser::new(
+		let Parsed = Syntactic::TypeScript::Parse::Fn(
 			&Allocator,
 			&Text,
 			oxc_span::SourceType::ts(),
-		)
-		.parse();
+		);
 
 		if !Parsed.diagnostics.is_empty() {
 			continue;
@@ -602,9 +601,11 @@ fn events_nested_type_literal_is_not_attributed_to_enclosing_service() {
 
 	let Allocator = oxc_allocator::Allocator::default();
 
-	let Parsed =
-		oxc_parser::Parser::new(&Allocator, &Text, oxc_span::SourceType::ts())
-			.parse();
+	let Parsed = Syntactic::TypeScript::Parse::Fn(
+		&Allocator,
+		&Text,
+		oxc_span::SourceType::ts(),
+	);
 
 	assert!(Parsed.diagnostics.is_empty(), "the pinned module parses");
 

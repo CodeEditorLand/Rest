@@ -41,7 +41,6 @@
 
 use LibraryRest::Fact::{Kinds, Match};
 use oxc_allocator::Allocator;
-use oxc_parser::Parser;
 use oxc_span::SourceType;
 
 /// Each declared kind matches its fixture and the four named keys are exact.
@@ -72,7 +71,8 @@ MenuRegistry.appendMenuItem(MenuId.X, { command: 'menu', group: 'g' });
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, Source, SourceType::ts());
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
@@ -141,7 +141,8 @@ fn an_unknown_kind_is_inert() {
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, Source, SourceType::ts());
 
 	assert!(
 		Match::From(Source, &Parsed.program, &Kinds::Defaults()).is_empty(),

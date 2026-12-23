@@ -43,7 +43,6 @@ use std::path::PathBuf;
 
 use oxc_allocator::Allocator;
 use oxc_codegen::Codegen;
-use oxc_parser::Parser;
 use oxc_span::SourceType;
 
 /// The vendored upstream repository this crate compiles.
@@ -61,7 +60,8 @@ fn GeneratesExtHostTypesWithoutTheTransform() {
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, &Text, SourceType::ts()).parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, &Text, SourceType::ts());
 
 	assert!(
 		!Parsed.diagnostics.has_errors(),
@@ -94,7 +94,8 @@ fn GeneratesExtHostTypesWithTheTransform() {
 
 	let Allocator = Allocator::default();
 
-	let mut Parsed = Parser::new(&Allocator, &Text, SourceType::ts()).parse();
+	let mut Parsed =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, &Text, SourceType::ts());
 
 	assert!(
 		!Parsed.diagnostics.has_errors(),

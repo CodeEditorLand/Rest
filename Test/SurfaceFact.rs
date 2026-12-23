@@ -66,7 +66,6 @@
 )]
 
 use oxc_allocator::Allocator;
-use oxc_parser::Parser;
 use oxc_span::SourceType;
 
 /// A synthetic TypeScript program with one IPC call, channel call, API read and
@@ -88,7 +87,8 @@ registerMainProcessRemoteService("mainService", proxy);
 fn The_Surface_Collectors_Find_Every_Kind_In_One_Program() {
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Text, SourceType::ts()).parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, Text, SourceType::ts());
 
 	assert!(
 		Parsed.diagnostics.is_empty(),

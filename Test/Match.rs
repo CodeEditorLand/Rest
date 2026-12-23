@@ -51,7 +51,6 @@ mod Template;
 
 use LibraryRest::Fact::{Commands, Match};
 use oxc_allocator::Allocator;
-use oxc_parser::Parser;
 use oxc_span::SourceType;
 
 /// The generic matcher and the `Commands` collector find the same command key.
@@ -61,7 +60,8 @@ fn generic_matcher_agrees_with_the_commands_collector() {
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, Source, SourceType::ts());
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
@@ -95,7 +95,8 @@ fn channels_collector_is_the_generic_matcher() {
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, Source, SourceType::ts());
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
@@ -122,7 +123,8 @@ fn channels_collector_resolves_a_handler_identifier_to_its_initializer() {
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, Source, SourceType::ts());
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
@@ -153,7 +155,8 @@ fn channels_collector_resolves_a_file_local_const_channel_id() {
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, Source, SourceType::ts());
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
@@ -176,7 +179,8 @@ fn channels_collector_resolves_a_local_object_const_channel_id() {
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, Source, SourceType::ts());
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
@@ -196,13 +200,12 @@ fn channels_collector_resolves_a_local_object_const_channel_id() {
 fn enum_collector_reads_string_valued_const_enum_members() {
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(
+	let Parsed = Syntactic::TypeScript::Parse::Fn(
 		&Allocator,
 		"export const enum AgentHostIPCChannels { Logger = 'logger', \
 		 AgentHost = 'agentHost', Numeric = 1 }",
 		SourceType::ts(),
-	)
-	.parse();
+	);
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
@@ -231,7 +234,8 @@ fn channels_collector_resolves_an_enum_member_channel_id_through_the_table() {
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, Source, SourceType::ts());
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
@@ -266,7 +270,8 @@ fn proxies_collector_is_the_generic_matcher() {
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, Source, SourceType::ts());
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
@@ -287,7 +292,8 @@ fn extension_points_collector_is_the_generic_matcher() {
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, Source, SourceType::ts());
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
@@ -313,7 +319,8 @@ fn menus_collector_is_the_generic_matcher() {
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, Source, SourceType::ts());
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
@@ -352,7 +359,8 @@ fn keybindings_collector_is_the_generic_matcher() {
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, Source, SourceType::ts());
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
@@ -387,7 +395,8 @@ fn services_collector_is_the_generic_matcher() {
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, Source, SourceType::ts());
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
@@ -430,7 +439,11 @@ fn the_matcher_survives_odd_inputs() {
 	] {
 		let Allocator = Allocator::default();
 
-		let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+		let Parsed = Syntactic::TypeScript::Parse::Fn(
+			&Allocator,
+			Source,
+			SourceType::ts(),
+		);
 
 		let Hits = Match::From(Source, &Parsed.program, &Kinds);
 
@@ -441,12 +454,11 @@ fn the_matcher_survives_odd_inputs() {
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(
+	let Parsed = Syntactic::TypeScript::Parse::Fn(
 		&Allocator,
 		"registerCommand('a.b', () => {});",
 		SourceType::ts(),
-	)
-	.parse();
+	);
 
 	let Hits:Vec<_> = Match::From(
 		"registerCommand('a.b', () => {});",
@@ -461,12 +473,11 @@ fn the_matcher_survives_odd_inputs() {
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(
+	let Parsed = Syntactic::TypeScript::Parse::Fn(
 		&Allocator,
 		"registerCommand('\u{00e9}\u{4e2d}', () => {});",
 		SourceType::ts(),
-	)
-	.parse();
+	);
 
 	let Hits:Vec<_> = Match::From(
 		"registerCommand('\u{00e9}\u{4e2d}', () => {});",
@@ -492,7 +503,8 @@ fn the_miner_keeps_only_declaration_shapes() {
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, Source, SourceType::ts());
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 

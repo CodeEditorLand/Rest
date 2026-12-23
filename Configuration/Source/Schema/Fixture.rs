@@ -20,8 +20,8 @@
 //!   with every interface field named `<Name>` removed.
 //! - `MUST` build every generated declaration as an OXC AST node from the
 //!   structured `Model` (`Method.Params`, `Method.Return`, `Field.Type`) and
-//!   render it with `oxc_codegen`; no `Hosted::TS` string builder remains
-//!   (mechanism: `Language_Features_With_Prelude`, `Ext_Host_With_Prelude`).
+//!   render it with `oxc_codegen` (mechanism: `Language_Features_With_Prelude`,
+//!   `Ext_Host_With_Prelude`).
 //! - `MUST` validate generated TypeScript with Rest/OXC before writing anything
 //!   (`Check_Source`) and type-check both fixtures through the shared
 //!   `Syntactic::TypeScript::Validate::Gate` with a minimal ambient prelude

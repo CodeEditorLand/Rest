@@ -52,9 +52,11 @@ fn Rows(Relative:&str) -> Vec<Constants::Row::Struct> {
 
 	let Allocator = oxc_allocator::Allocator::default();
 
-	let Parsed =
-		oxc_parser::Parser::new(&Allocator, &Text, oxc_span::SourceType::ts())
-			.parse();
+	let Parsed = Syntactic::TypeScript::Parse::Fn(
+		&Allocator,
+		&Text,
+		oxc_span::SourceType::ts(),
+	);
 
 	assert!(
 		Parsed.diagnostics.is_empty(),
