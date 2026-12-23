@@ -8,14 +8,22 @@
 //! - `MUST` carry the `Claimed` flag of an existing mined row onto the fresh
 //!   scan.
 //! - `MUST` refresh the derived key space (`Key::Collect`) after the writes.
-//! - Refuses a scan error (mechanism: `anyhow::Result`); every table write is
-//!   reported through `Record` (`not written: {why}` on failure), and reducer
-//!   errors are printed rather than returned.
+//! - Refuses a scan error or any failed required fact pass (mechanism:
+//!   `anyhow::Result`; required passes go through `Record::Require`, every
+//!   failure is collected, and the verb returns an error after the remaining
+//!   passes run); optional store-table writes are reported through `Record`
+//!   (`not written: {why}` on failure), and reducer errors are printed rather
+//!   than returned.
 //!
 //! ## Limits
 //!
 //! - It also derives extensions, surfaces, position and S2 reflow as side
-//!   passes; their failures are printed to stderr and do not fail the verb.
+//!   passes; their store writes and reducer failures are printed to stderr and
+//!   do not fail the verb.
+//! - The generated fact-tree side passes (the scanned tree, routeShell,
+//!   lifecyclePhase, effectClaims, tauriConfig and vscodeSchema) are required:
+//!   a failure prints `not written: {why}` and fails the verb, so `Maintain
+//!   Infer` cannot accept a partial fact tree.
 //! - It also reflects Sky's `ShellTable` into `Generated/Fact/routeShell.json`
 //!   because that file lies outside the pinned VS Code source scan.
 //! - It also reflects VS Code's `LifecyclePhase` enum into
@@ -66,12 +74,19 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	FactTable::Product::Fn(&Store, &Outcome);
 
+	// Required generated-fact failures are collected so every pass still runs
+	// and reports, then the verb returns an error naming each failed pass.
+	let mut Failures:Vec<String> = Vec::new();
+
 	// The store-less consumers read the generated fact tree, so the `facts`
-	// verb writes it beside the store tables.
-	Record::Plain(
+	// verb writes it beside the store tables. The tree carries the scanned
+	// `promptLocations` and `constants` tables, so it is required.
+	if let Err(Why) = Record::Require(
 		"facts-tree",
 		FactTable::Tree::Fn(std::path::Path::new("Generated/Fact"), &Outcome),
-	);
+	) {
+		Failures.push(Why);
+	}
 
 	// Sky's `ShellTable` lives outside the pinned VS Code source scan, so
 	// reflect it as its own side pass into the generated fact tree.
@@ -85,7 +100,9 @@ pub fn Fn() -> anyhow::Result<()> {
 		)
 	});
 
-	Record::Plain("routeShell", RouteShell);
+	if let Err(Why) = Record::Require("routeShell", RouteShell) {
+		Failures.push(Why);
+	}
 
 	// VS Code's `LifecyclePhase` enum is reflected through the same non-scan
 	// side pass into the generated fact tree.
@@ -100,7 +117,9 @@ pub fn Fn() -> anyhow::Result<()> {
 		)
 	});
 
-	Record::Plain("lifecyclePhase", LifecyclePhase);
+	if let Err(Why) = Record::Require("lifecyclePhase", LifecyclePhase) {
+		Failures.push(Why);
+	}
 
 	// Mountain's Track/Effect claim table is reflected from the domain
 	// modules' `Matches` arms and resolved against the IPC wire vocabulary.
@@ -117,7 +136,9 @@ pub fn Fn() -> anyhow::Result<()> {
 		)
 	});
 
-	Record::Plain("effectClaims", EffectClaims);
+	if let Err(Why) = Record::Require("effectClaims", EffectClaims) {
+		Failures.push(Why);
+	}
 
 	// Mountain's `tauri.conf.json` also lies outside the pinned VS Code source
 	// scan, so reflect it into the generated fact tree as its own side pass.
@@ -131,16 +152,20 @@ pub fn Fn() -> anyhow::Result<()> {
 		)
 	});
 
-	Record::Plain("tauriConfig", TauriConfig);
+	if let Err(Why) = Record::Require("tauriConfig", TauriConfig) {
+		Failures.push(Why);
+	}
 
 	// VS Code's language-feature schema is derived through the borrowed parser
 	// and written into the generated fact tree as its own side pass, together
 	// with the declared API, protocol, type tables and the `vscode.d.ts`
 	// inventory.
-	Record::Plain(
+	if let Err(Why) = Record::Require(
 		"vscodeSchema",
 		crate::Fact::VSCodeSchema::Fn(std::path::Path::new("Generated/Fact")),
-	);
+	) {
+		Failures.push(Why);
+	}
 
 	// Keep the claims a review already made: re-mining refreshes the counts
 	// and the sample but never unclaims a motif.
@@ -232,6 +257,13 @@ pub fn Fn() -> anyhow::Result<()> {
 		Ok(Text) => println!("{Text}"),
 
 		Err(Why) => eprintln!("keys not collected: {Why}"),
+	}
+
+	if !Failures.is_empty() {
+		return Err(anyhow::anyhow!(
+			"required facts failed: {}",
+			Failures.join("; ")
+		));
 	}
 
 	Ok(())

@@ -277,7 +277,11 @@ The crate is a bounded set of modules rather than one pipeline function:
     `Fixture`. `Fact::VSCodeSchema` runs as a side pass in `CLI::Run::Fact` and
     writes `Generated/Fact/vscode-schema.json`, `vscode-api.json`,
     `vscode-protocol.json`, `vscode-types.json` and `vscode-dts.json` beside the
-    existing tables without changing them.
+    existing tables without changing them. The generated fact-tree side passes
+    (`facts-tree`, `routeShell`, `lifecyclePhase`, `effectClaims`, `tauriConfig`
+    and `vscodeSchema`) are required: a failure fails `Rest facts` rather than
+    leaving a partial fact tree for `Maintain Infer` or `Maintain Build
+    Mountain`.
 
 - **Model Projections.**
 
