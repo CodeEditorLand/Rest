@@ -5,6 +5,10 @@
 //! - `From(<Text>, <Program>) -> Vec<Store::Schema::Type>`: every top-level
 //!   interface, type alias, class or enum declaration with name, kind, line,
 //!   members, heritage names and holes.
+//! - `Declared(<Types>) -> Vec<Store::Schema::Type>`: the `vscode.d.ts`
+//!   declaration inventory's interfaces, classes, enums and type aliases as
+//!   `Store::Schema` rows with module `vscode.d.ts` and derivation
+//!   `oxc:vscode-types-declared`.
 //! - `MUST` record a member's `Kind` as `method` when its signature has a `(`
 //!   before any `:` and `property` otherwise (mechanism: `MemberKind::Fn`).
 //! - `MUST` flag a type text containing `extends `, `infer `, `keyof `, `typeof
@@ -20,6 +24,9 @@
 //!   records a hole instead.
 //! - Leaves `ID`, `Module`, `Side` and `SourceSha256` empty or `None` for the
 //!   scan to fill.
+//! - `Declared` rows carry names only: `Schema::Types` keeps no line, member or
+//!   hole data, and events, namespaces, variables and functions are not mapped
+//!   because `Store::Schema` kinds are interface, type, class and enum.
 //!
 //! Cohesive mechanism: `From` and `Collector` are one declaration visitor; the
 //! slice, line, base, hole and member helpers run on its state.
@@ -58,6 +65,55 @@ pub(crate) fn From<'a>(
 	Collector.visit_program(Program);
 
 	Collector.Out
+}
+
+/// Collect the declared `vscode.d.ts` types from the parsed inventory.
+pub fn Declared(
+	Types:&crate::Schema::Types::Types,
+) -> Vec<Store::Schema::Type> {
+	let mut Out:Vec<Store::Schema::Type> = Vec::new();
+
+	let Groups = [
+		("interface", &Types.Interfaces),
+		("class", &Types.Classes),
+		("enum", &Types.Enums),
+		("type", &Types.Aliases),
+	];
+
+	for (Kind, Names) in Groups {
+		for Name in Names {
+			Out.push(Declared_Type(Kind, Name));
+		}
+	}
+
+	Out
+}
+
+/// Build one declared `vscode.d.ts` schema row.
+fn Declared_Type(Kind:&str, Name:&str) -> Store::Schema::Type {
+	Store::Schema::Type {
+		Derivation:String::from("oxc:vscode-types-declared"),
+
+		Extends:Vec::new(),
+
+		Holes:Vec::new(),
+
+		ID:format!("vscode.d.ts#{Name}"),
+
+		Kind:Kind.to_string(),
+
+		Line:None,
+
+		Members:Vec::new(),
+
+		Module:String::from("vscode.d.ts"),
+
+		Name:Name.to_string(),
+
+		Side:String::from("unknown"),
+
+		SourceSha256:None,
+	}
 }
 
 /// Collects top-level declarations and their members.

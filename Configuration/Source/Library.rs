@@ -50,6 +50,9 @@ pub mod Assembly;
 /// The product-plane boundary gate.
 pub mod Boundary;
 
+/// Rest's custom export dialect.
+pub mod Export;
+
 #[macro_use]
 pub mod Flag;
 

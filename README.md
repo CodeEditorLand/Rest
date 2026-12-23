@@ -275,8 +275,9 @@ The crate is a bounded set of modules rather than one pipeline function:
     from `languageFeatures.ts`, `extHost.api.impl.ts` and `vscode.d.ts`, and
     owns `API`, `Inventory`, `Protocol`, `Types`, `Unified` and the procedural
     `Fixture`. `Fact::VSCodeSchema` runs as a side pass in `CLI::Run::Fact` and
-    writes `Generated/Fact/vscode-schema.json` beside the existing tables
-    without changing them.
+    writes `Generated/Fact/vscode-schema.json`, `vscode-api.json`,
+    `vscode-protocol.json`, `vscode-types.json` and `vscode-dts.json` beside the
+    existing tables without changing them.
 
 - **Model Projections.**
 

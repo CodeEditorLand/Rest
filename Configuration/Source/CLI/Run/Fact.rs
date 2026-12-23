@@ -22,6 +22,11 @@
 //!   `Generated/Fact/lifecyclePhase.json` as its own side pass.
 //! - It derives VS Code's language-feature schema through the borrowed parser
 //!   into `Generated/Fact/vscode-schema.json` as its own side pass.
+//! - The same side pass writes the declared tables
+//!   `Generated/Fact/vscode-api.json`, `Generated/Fact/vscode-protocol.json`
+//!   and `Generated/Fact/vscode-types.json`, plus the `vscode.d.ts` inventory
+//!   `Generated/Fact/vscode-dts.json`, beside it; the existing fact tables and
+//!   pins are not changed.
 //! - It derives `Require` rows from `Require/Binaries.json` and
 //!   `Require/Packages.json` under the Land root and writes the `Require` table
 //!   so `Require_Current` compares against fresh input.
@@ -129,7 +134,9 @@ pub fn Fn() -> anyhow::Result<()> {
 	Record::Plain("tauriConfig", TauriConfig);
 
 	// VS Code's language-feature schema is derived through the borrowed parser
-	// and written into the generated fact tree as its own side pass.
+	// and written into the generated fact tree as its own side pass, together
+	// with the declared API, protocol, type tables and the `vscode.d.ts`
+	// inventory.
 	Record::Plain(
 		"vscodeSchema",
 		crate::Fact::VSCodeSchema::Fn(std::path::Path::new("Generated/Fact")),

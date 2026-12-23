@@ -24,6 +24,8 @@ pub mod Inject;
 
 pub mod Live;
 
+pub mod Machine;
+
 pub mod Mount;
 
 pub mod Pipeline;

@@ -5,6 +5,8 @@
 //! - `Dts`: counts exported namespaces, top-level declarations and namespace
 //!   members of `vscode.d.ts`, plus each exported namespace member's
 //!   `(Namespace, Name)` surface pair in source order.
+//! - `Dts` serializes with camelCase keys (`namespaces`, `declarations`,
+//!   `members`, `surface`) and deserializes back to the same inventory.
 //! - `Protocol`: counts exported `*Shape` interfaces, `$` methods, `$register*`
 //!   methods and `createProxyIdentifier` calls of `extHost.protocol.ts`, plus
 //!   each `*Shape` interface name and its exact `$` method names in source
@@ -58,7 +60,8 @@ use serde::{Deserialize, Serialize};
 use super::Key_Name;
 
 /// Inventory of `vscode.d.ts` declarations and namespace surfaces.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Dts {
 	/// Exported top-level namespace declarations in `declare module 'vscode'`.
 	pub Namespaces:usize,

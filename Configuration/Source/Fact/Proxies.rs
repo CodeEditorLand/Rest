@@ -9,6 +9,10 @@
 //! - `From_With(<Text>, &Program, &[Store::FactKind::Type])`: the same with the
 //!   caller's declared fact kinds, so a per-file scan does not rebuild the
 //!   table.
+//! - `Declared(<Protocol>) -> Vec<Store::Proxy::Type>`: every channel in the
+//!   parsed `Schema::Protocol` as a `Store::Proxy` row with `ID` the channel
+//!   name, `Interface` its shape and derivation
+//!   `oxc:createProxyIdentifier-declared`.
 //! - `MUST` keep the `Proxies` pattern in `Fact::Kinds::Defaults()` as the
 //!   source of the match; this module only maps its hits (mechanism:
 //!   `Fact::Match`).
@@ -19,6 +23,9 @@
 //!
 //! - `Module`, `Side` and `SourceSha256` are left empty; only `ID`,
 //!   `Interface`, `Line` and `Derivation` are filled.
+//! - `Schema::Protocol` retains only `MainThread` channels and no source spans,
+//!   so declared rows leave `Module`, `Line`, `Side` and `SourceSha256`
+//!   empty/`None`.
 //! - Parse failures are the caller's (`Fact::Scan`) responsibility.
 //!
 //! Because: the extension-host RPC surface is what the IPC component mirrors,
@@ -54,6 +61,33 @@ pub fn From_With<'a>(
 				Interface:Hit.Interface,
 
 				Line:Some(Hit.Line),
+
+				Module:String::new(),
+
+				Side:String::new(),
+
+				SourceSha256:None,
+			}
+		})
+		.collect()
+}
+
+/// Collect the declared proxy identifiers from the parsed protocol model.
+pub fn Declared(
+	Protocol:&crate::Schema::Protocol::Protocol,
+) -> Vec<Store::Proxy::Type> {
+	Protocol
+		.Channels
+		.values()
+		.map(|Channel| {
+			Store::Proxy::Type {
+				Derivation:String::from("oxc:createProxyIdentifier-declared"),
+
+				ID:Channel.Name.clone(),
+
+				Interface:Channel.Shape.clone(),
+
+				Line:None,
 
 				Module:String::new(),
 
