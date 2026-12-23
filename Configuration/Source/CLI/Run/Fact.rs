@@ -11,15 +11,16 @@
 //! - Refuses a scan error or any failed required fact pass (mechanism:
 //!   `anyhow::Result`; required passes go through `Record::Require`, every
 //!   failure is collected, and the verb returns an error after the remaining
-//!   passes run); optional store-table writes are reported through `Record`
+//!   passes run); non-fatal store-table writes are reported through `Record`
 //!   (`not written: {why}` on failure), and reducer errors are printed rather
 //!   than returned.
 //!
 //! ## Limits
 //!
-//! - It also derives extensions, surfaces, position and S2 reflow as side
-//!   passes; their store writes and reducer failures are printed to stderr and
-//!   do not fail the verb.
+//! - It also writes the remaining store tables (`mined`, `extensions`,
+//!   `require`, `surfaces`) and runs the `Position::Derive`, `S2::Reflow` and
+//!   `Key::Collect` reducers; their failures are printed to stderr and do not
+//!   fail the verb.
 //! - The generated fact-tree side passes (the scanned tree, routeShell,
 //!   lifecyclePhase, effectClaims, tauriConfig and vscodeSchema) are required:
 //!   a failure prints `not written: {why}` and fails the verb, so `Maintain

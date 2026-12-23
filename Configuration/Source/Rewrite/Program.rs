@@ -693,9 +693,7 @@ pub fn Host_Invoke_Expression() -> String {
 	}) {
 		Some(Expr) => format!("({Expr})"),
 
-		None => {
-			String::from("(globalThis.__LAND_HOST__?.Invoke)")
-		},
+		None => String::from("(globalThis.__LAND_HOST__?.Invoke)"),
 	}
 }
 

@@ -4,8 +4,8 @@
 //!
 //! - `Require(&str, Result<usize, String>) -> Result<(), String>`: prints
 //!   `<name>\t<n> record(s) written` on success; on failure prints `not
-//!   written: {why}` to stderr and returns `Err("<name>: {why}")` so a
-//!   required pass can fail its caller.
+//!   written: {why}` to stderr and returns `Err("<name>: {why}")` so a required
+//!   pass can fail its caller.
 //! - `Plain(&str, Result<usize, String>)`: prints the same success or failure
 //!   line through `Require` and discards the returned error for optional
 //!   passes.
@@ -26,11 +26,7 @@
 /// # Errors
 ///
 /// Returns `<Name>: {why}` when the pass outcome is `Err`.
-pub fn Require(
-	Name:&str,
-
-	Outcome:Result<usize, String>,
-) -> Result<(), String> {
+pub fn Require(Name:&str, Outcome:Result<usize, String>) -> Result<(), String> {
 	match Outcome {
 		Ok(Count) => {
 			println!("{Name}\t{Count} record(s) written");

@@ -35,8 +35,8 @@
 //!   `Absent(<shape>)` or `Ambiguous(<shape>, <Count>)` for a missing or
 //!   repeated anchor.
 //! - `HostInvokeResolvesThroughTheBridgeHost`: the boot invoke placeholder
-//!   resolves to `globalThis.__LAND_HOST__?.Invoke` and never hardcodes a
-//!   Tauri global.
+//!   resolves to `globalThis.__LAND_HOST__?.Invoke` and never hardcodes a Tauri
+//!   global.
 //! - `DragProgramStampsTitlebarOnce` and `DragSetOwnsBothTitlebarParts`:
 //!   `Rewrite::Program::Drag` prepends the Tauri drag-region stamp to a
 //!   titlebar module, returns `AlreadyPresent` on a second run, and
