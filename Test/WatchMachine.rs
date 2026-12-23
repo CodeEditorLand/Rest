@@ -9,8 +9,8 @@
 //!   state.
 //! - `illegal_transitions_are_refused_by_name`: an event with no row from the
 //!   current state is refused by machine, state and event name (mechanism:
-//!   `Result`); in particular `Classified --Realize-->` and `Watching --Apply-->`
-//!   are refused.
+//!   `Result`); in particular `Classified --Realize-->` and `Watching
+//!   --Apply-->` are refused.
 //! - `applying_is_only_reachable_after_realize`: every row whose `To` is
 //!   `Applying` has `From` `Realizing` and event `Realized`; no row jumps from
 //!   `Classified` or `Compiling` straight to `Applying`.
@@ -22,8 +22,8 @@
 //!   deduplicated state set.
 //! - `deterministic_replay_produces_the_same_trace`: replaying one scripted
 //!   event sequence twice yields the same state trace and `Rows()` is stable.
-//! - `MUST` use the declared rows through `Advance` and `States`, not a mock:
-//!   a dropped row or a changed `To` fails the probes (mechanism:
+//! - `MUST` use the declared rows through `Advance` and `States`, not a mock: a
+//!   dropped row or a changed `To` fails the probes (mechanism:
 //!   `Machine::Advance` and `Machine::States`).
 //!
 //! ## Limits
@@ -61,10 +61,7 @@ fn Step(From:&str, Event:&str, To:&str) {
 	let Next = Machine::Advance(From, Event)
 		.unwrap_or_else(|Fault| panic!("{From} --{Event}--> refused: {Fault}"));
 
-	assert_eq!(
-		Next, To,
-		"{From} --{Event}--> must land on {To}, not {Next}"
-	);
+	assert_eq!(Next, To, "{From} --{Event}--> must land on {To}, not {Next}");
 }
 
 /// Replay a scripted event sequence from `Idle`, returning every state seen.
@@ -74,8 +71,9 @@ fn Replay(Events:&[&str]) -> Vec<String> {
 	let mut Trace = vec![State.clone()];
 
 	for Event in Events {
-		State = Machine::Advance(&State, Event)
-			.unwrap_or_else(|Fault| panic!("{State} --{Event}--> refused: {Fault}"));
+		State = Machine::Advance(&State, Event).unwrap_or_else(|Fault| {
+			panic!("{State} --{Event}--> refused: {Fault}")
+		});
 
 		Trace.push(State.clone());
 	}
@@ -106,21 +104,13 @@ fn legal_transitions_follow_the_pipeline() {
 fn illegal_transitions_are_refused_by_name() {
 	let Refused = [
 		("Watching", "Apply"),
-
 		("Watching", "Realize"),
-
 		("Classified", "Realize"),
-
 		("Classified", "Compiled"),
-
 		("Compiling", "Applied"),
-
 		("Idle", "Change"),
-
 		("Backoff", "Change"),
-
 		("Failed", "Resume"),
-
 		("Applying", "Compile"),
 	];
 
@@ -180,11 +170,7 @@ fn failure_enters_backoff_and_resumes_watching() {
 #[test]
 fn every_row_is_guarded_and_states_are_derived() {
 	for Row in Machine::Rows() {
-		assert!(
-			!Row.Guard.is_empty(),
-			"{} has no guard",
-			Row.Key()
-		);
+		assert!(!Row.Guard.is_empty(), "{} has no guard", Row.Key());
 
 		assert!(
 			Store::Machine::Validate(Path::new(""), &Row).is_ok(),
@@ -222,26 +208,27 @@ fn every_row_is_guarded_and_states_are_derived() {
 #[test]
 fn deterministic_replay_produces_the_same_trace() {
 	let Script = [
-		"Start",
-		"Change",
-		"Compile",
-		"Compiled",
-		"Realized",
-		"Applied",
-		"Change",
-		"Compile",
-		"Fail",
-		"Retry",
-		"Resume",
-		"Change",
-		"Ignore",
+		"Start", "Change", "Compile", "Compiled", "Realized", "Applied",
+		"Change", "Compile", "Fail", "Retry", "Resume", "Change", "Ignore",
 		"Stop",
 	];
 
 	let Expected = vec![
-		"Idle", "Watching", "Classified", "Compiling", "Realizing", "Applying",
-		"Watching", "Classified", "Compiling", "Failed", "Backoff", "Watching",
-		"Classified", "Watching", "Idle",
+		"Idle",
+		"Watching",
+		"Classified",
+		"Compiling",
+		"Realizing",
+		"Applying",
+		"Watching",
+		"Classified",
+		"Compiling",
+		"Failed",
+		"Backoff",
+		"Watching",
+		"Classified",
+		"Watching",
+		"Idle",
 	];
 
 	let First = Replay(&Script);

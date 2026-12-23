@@ -10,8 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - Declaration only: Exchange scans these constants from source; they are
-//!   not a runtime registry.
+//! - Declaration only: Exchange scans these constants from source; they are not
+//!   a runtime registry.
 
 /// Rest's custom export dialect.
 pub const DIALECT:&str = "rest.schema@0.1|schema,protocol";
