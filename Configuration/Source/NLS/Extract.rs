@@ -44,7 +44,7 @@
 //!
 //! Implementation detail: `Keys`, `Messages_Keys`, `Messages_With`, `Callee`,
 //! `Key_Of`, `Literal`, `Module_Keys`, `Module_Of` and `Module_ID` are helpers
-//! used only by `Fn`, `Messages`, `Modules` and `Tree`.
+//! used by `Fn`, `Messages`, `Modules`, `Tree` and `NLS::Replace`.
 //!
 //! Because: extraction runs before compilation and needs only the syntax tree,
 //! not type information; the server build reads the compiled modules it just

@@ -635,7 +635,13 @@ function MapFileChanges(Payload: unknown, Argument?: unknown): unknown {
 
 	// VS Code's FileChangeType: UPDATED = 0, ADDED = 1, DELETED = 2.
 	const Type =
-		Kind === "change" ? 0 : Kind === "create" ? 1 : Kind === "delete" ? 2 : undefined;
+		Kind === "change" || Kind === "updated"
+			? 0
+			: Kind === "create" || Kind === "created" || Kind === "added"
+				? 1
+				: Kind === "delete" || Kind === "deleted"
+					? 2
+					: undefined;
 
 	if (Type === undefined) return undefined;
 

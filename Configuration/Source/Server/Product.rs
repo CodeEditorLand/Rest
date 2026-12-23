@@ -179,7 +179,8 @@ const Services:&[&str] = &["telemetryService"];
 /// Resolve the selection families from the store's `Freeze` rows and the
 /// product's declared facts.
 ///
-/// A missing or unreadable store resolves every store-driven family empty and
+/// A missing or unreadable store leaves `Configure` empty, uses the declared
+/// contract registry and the declared `Disable`/`Sequential` selections, and
 /// prints a note; it never falls back to `Witness` for contracts.
 fn Resolve(Store:&Path, Variant:Option<&str>) -> Resolved {
 	let mut Out = Resolved {
@@ -347,10 +348,12 @@ fn Disable_Row(Row:&Store::Freeze::Type) -> Option<Disable::Selection> {
 	// The declared convention is `Key` = subject name and `Value` = subject
 	// kind; also accept the two swapped, so a row that puts the kind in `Key`
 	// still resolves.
-	let (Kind, Name) = match Kind.as_str() {
-		"Capability" | "Contribution" => (Kind, Row.Key.clone()),
+	let Is_Kind = matches!(Kind.as_str(), "Capability" | "Contribution");
 
-		_ => match Row.Key.as_str() {
+	let (Kind, Name) = match Is_Kind {
+		true => (Kind, Row.Key.clone()),
+
+		false => match Row.Key.as_str() {
 			"Capability" | "Contribution" => (Row.Key.clone(), Kind),
 
 			_ => return None,

@@ -20,9 +20,10 @@
 //!   single-quoted literal parses (mechanism: `Escape`).
 //! - Refuses a missing key as an empty string: returns the original match
 //!   (mechanism: `match` on `Bundle.get`).
-//! - Refuses a call whose second argument is not a string literal, and a
-//!   `localize2` call without a string-literal default message, by leaving the
-//!   call unchanged (mechanism: `match` on `Argument::StringLiteral`).
+//! - Refuses a call that has a second argument which is not a string literal,
+//!   and a `localize2` call without a string-literal default message, by
+//!   leaving the call unchanged (mechanism: `match` on
+//!   `Argument::StringLiteral`).
 //! - `MUST` apply the replacements from the end of the source so earlier byte
 //!   spans keep their offsets (mechanism: reverse-ordered `replace_range`).
 //!

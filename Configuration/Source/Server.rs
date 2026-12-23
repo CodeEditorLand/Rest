@@ -351,9 +351,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 		);
 	}
 
-	// The fold rules the store froze for this build (`Platform`/`Define`
-	// rows), scoped to the active variant; a store with no rows leaves the
-	// tree vanilla.
+	// The fold rules the store froze for this build (`Platform`/`Define`/
+	// `Product`/`Folder` rows), scoped to the active variant; a store with no
+	// rows leaves the tree vanilla.
 	let Product = crate::Server::Product::Fn(
 		std::path::Path::new(&Out),
 		Disable,
