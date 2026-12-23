@@ -1,4 +1,4 @@
-//! # Schema::Schema::API::Namespace_Body: namespace body walk
+//! # Schema::API::Namespace_Body: namespace body walk
 //!
 //! ## Contract
 //!

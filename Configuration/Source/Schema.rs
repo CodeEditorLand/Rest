@@ -1,4 +1,4 @@
-//! # Schema::Schema: the VS Code TypeScript schema parser
+//! # Schema: the VS Code TypeScript schema parser
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Schema::Schema::API::Add: add one exported function
+//! # Schema::API::Add: add one exported function
 //!
 //! ## Contract
 //!

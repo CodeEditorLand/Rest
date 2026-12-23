@@ -20,6 +20,8 @@
 //!   because that file lies outside the pinned VS Code source scan.
 //! - It also reflects VS Code's `LifecyclePhase` enum into
 //!   `Generated/Fact/lifecyclePhase.json` as its own side pass.
+//! - It derives VS Code's language-feature schema through the borrowed parser
+//!   into `Generated/Fact/vscode-schema.json` as its own side pass.
 //! - It derives `Require` rows from `Require/Binaries.json` and
 //!   `Require/Packages.json` under the Land root and writes the `Require` table
 //!   so `Require_Current` compares against fresh input.
@@ -125,6 +127,13 @@ pub fn Fn() -> anyhow::Result<()> {
 	});
 
 	Record::Plain("tauriConfig", TauriConfig);
+
+	// VS Code's language-feature schema is derived through the borrowed parser
+	// and written into the generated fact tree as its own side pass.
+	Record::Plain(
+		"vscodeSchema",
+		crate::Fact::VSCodeSchema::Fn(std::path::Path::new("Generated/Fact")),
+	);
 
 	// Keep the claims a review already made: re-mining refreshes the counts
 	// and the sample but never unclaims a motif.

@@ -1,4 +1,4 @@
-//! # Schema::Schema::API: exported `vscode.d.ts` API functions
+//! # Schema::API: exported `vscode.d.ts` API functions
 //!
 //! ## Contract
 //!

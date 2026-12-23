@@ -270,7 +270,13 @@ The crate is a bounded set of modules rather than one pipeline function:
     `Fact` derives what the pinned source declares by `OXC`: services,
     consumers, channels, commands, keybindings, state families, events,
     conditions, proxies and schemas, plus the mine tables. One scan writes every
-    table; a review claim survives re-mining.
+    table; a review claim survives re-mining. The VS Code TypeScript schema
+    parser (`Schema`) also lives here: it derives the language-feature model
+    from `languageFeatures.ts`, `extHost.api.impl.ts` and `vscode.d.ts`, and
+    owns `API`, `Inventory`, `Protocol`, `Types`, `Unified` and the procedural
+`Fixture`. `Fact::VSCodeSchema` runs as a side pass in `CLI::Run::Fact` and
+writes `Generated/Fact/vscode-schema.json` beside the existing tables
+    without changing them.
 
 - **Model Projections.**
 
@@ -460,7 +466,8 @@ graph LR
 | Expose            | `Configuration/Source/Expose.rs`         | Adds the import and call that hand `IInstantiationService` and `IWorkbench` to the shell.                                                                                                        |
 | Patch             | `Configuration/Source/Patch.rs`          | Validated, ordered, non-overlapping byte-range edits on one source revision.                                                                                                                     |
 | Extension         | `Configuration/Source/Extension.rs`      | Derives the extension manifest document from the extension roots (`Catalog`, `Packages`).                                                                                                        |
-| Fact              | `Configuration/Source/Fact.rs`           | Source facts derived by `OXC`: services, channels, commands, keybindings, state families, events, conditions, proxies, schemas.                                                                  |
+| Fact              | `Configuration/Source/Fact.rs`           | Source facts derived by `OXC`: services, channels, commands, keybindings, state families, events, conditions, proxies, schemas; side passes include `VSCodeSchema`.                              |
+| Schema            | `Configuration/Source/Schema.rs`         | The VS Code TypeScript schema parser: `languageFeatures.ts`, `extHost.api.impl.ts` and `vscode.d.ts` (`API`, `Inventory`, `Protocol`, `Types`, `Unified`) plus the procedural `Fixture` generator. |
 | Model             | `Configuration/Source/Model.rs`          | Renders plans to `Model/*.md`, records requirements, journals the run as a receipt.                                                                                                              |
 | Plan              | `Configuration/Source/Plan.rs`           | Deterministic waves from declared effects: identity, dependencies, resources read and written.                                                                                                   |
 | Policy            | `Configuration/Source/Policy.rs`         | Closed list of operations, the smaller trust-boundary set, and the grant a caller must present.                                                                                                  |
@@ -519,7 +526,8 @@ Element/Rest/
 │       ├── Configure.rs         # EditContext, Terminal
 │       ├── Expose.rs / Patch.rs / Inject.rs / Insert.rs / Replace.rs / Strip.rs
 │       ├── Extension.rs         # Catalog, Packages
-│       ├── Fact.rs              # Scan, Kinds, Channels, Commands, Services, Events, ...
+│       ├── Fact.rs              # Scan, Kinds, Channels, Commands, Services, Events, VSCodeSchema, ...
+│       ├── Schema.rs            # VS Code schema parser (API, Inventory, Protocol, Types, Unified, Fixture)
 │       ├── Model.rs             # Projection emit
 │       ├── Plan.rs / Policy.rs / Receipt.rs
 │       ├── Reach.rs / Explore.rs

@@ -1,4 +1,4 @@
-//! # Schema::Schema::API::Module: walk a module block for namespaces
+//! # Schema::API::Module: walk a module block for namespaces
 //!
 //! ## Contract
 //!

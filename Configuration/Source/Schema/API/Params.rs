@@ -1,4 +1,4 @@
-//! # Schema::Schema::API::Params: API function parameters
+//! # Schema::API::Params: API function parameters
 //!
 //! ## Contract
 //!

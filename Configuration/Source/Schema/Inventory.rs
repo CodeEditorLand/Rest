@@ -1,4 +1,4 @@
-//! # Schema::Schema::Inventory: declaration and shape inventories
+//! # Schema::Inventory: declaration and shape inventories
 //!
 //! ## Contract
 //!

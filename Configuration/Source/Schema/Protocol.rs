@@ -1,4 +1,4 @@
-//! # Schema::Schema::Protocol: `extHost.protocol.ts` channel + signature model
+//! # Schema::Protocol: `extHost.protocol.ts` channel + signature model
 //!
 //! ## Contract
 //!

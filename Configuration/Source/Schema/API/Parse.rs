@@ -1,4 +1,4 @@
-//! # Schema::Schema::API::Parse: parse `vscode.d.ts` API functions
+//! # Schema::API::Parse: parse `vscode.d.ts` API functions
 //!
 //! ## Contract
 //!

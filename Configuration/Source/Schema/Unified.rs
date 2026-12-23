@@ -1,4 +1,4 @@
-//! # Schema::Schema::Unified: one parse of the VS Code schema sources
+//! # Schema::Unified: one parse of the VS Code schema sources
 //!
 //! ## Contract
 //!

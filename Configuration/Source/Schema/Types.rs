@@ -1,4 +1,4 @@
-//! # Schema::Schema::Types: `vscode.d.ts` declaration inventory
+//! # Schema::Types: `vscode.d.ts` declaration inventory
 //!
 //! ## Contract
 //!

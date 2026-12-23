@@ -97,3 +97,6 @@ pub mod TauriConfig;
 
 /// Mountain's Track/Effect domain claim table reflected from `Matches` arms.
 pub mod EffectClaims;
+
+/// VS Code's language-feature schema derived through the borrowed parser.
+pub mod VSCodeSchema;

@@ -1,4 +1,4 @@
-//! # Schema::Schema::API::Namespace: one namespace declaration
+//! # Schema::API::Namespace: one namespace declaration
 //!
 //! ## Contract
 //!

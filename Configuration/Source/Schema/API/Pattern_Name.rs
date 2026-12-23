@@ -1,4 +1,4 @@
-//! # Schema::Schema::API::Pattern_Name: binding pattern name
+//! # Schema::API::Pattern_Name: binding pattern name
 //!
 //! ## Contract
 //!
