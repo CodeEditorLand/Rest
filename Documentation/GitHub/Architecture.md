@@ -21,6 +21,14 @@
 
 # **Rest** Architecture
 
+> **Current-state note (2026-12-22):** `Rest` now lives under
+> `Configuration/Source/` (not `Source/Fn/`), owns the compiled VS Code tree in
+> `Target/Microsoft/VSCode`, and has no `Output` integration: there is no
+> `Output` Element. `Maintain` drives Rest (`Rest Compile`, `Rest Server`,
+> `Rest WorkbenchBundle`); `Sky` consumes the tree through
+> `@codeeditorland/rest` and the `land.rest.bundle.v1` manifest. The older
+> `Output`/`RestPlugin` and `Fn/` sections below are historical.
+
 `Rest` is a high-performance `TypeScript` compiler built on the `OXC` (Oxidation
 Compiler) toolchain:
 
@@ -75,7 +83,7 @@ graph TB
     - Handles decorators, class field transformations, JSX, and `TypeScript`
       type stripping
     - Produces output compatible with VS Code's module system
-    - Integrates with `Output`'s build pipeline via `RestPlugin`
+    - Produces the compiled tree consumed by `Maintain`, `Cocoon` and `Sky`
 
 | Attribute     | Value                                                                                                                             |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -83,7 +91,7 @@ graph TB
 | Crate type    | Binary + Library                                                                                                                  |
 | `OXC` version | 0.48+                                                                                                                             |
 | Dependencies  | `oxc_allocator`, `oxc_parser`, `oxc_transformer`, `oxc_codegen`, `oxc_semantic`, `oxc_span`, `oxc_ast`, `Common`, `clap`, `rayon` |
-| Consumed by   | `Output` (optional `RestPlugin`)                                                                                                  |
+| Consumed by   | `Maintain` (build driver), `Cocoon` (extension host), `Sky` (`@codeeditorland/rest`)                                             |
 
 ---
 

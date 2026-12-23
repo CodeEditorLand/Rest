@@ -15,9 +15,10 @@
 //! - `MUST` rewrite `await import(workbenchUrl)` to a literal relative import
 //!   for the Electron and Sessions boots so Rolldown follows the workbench main
 //!   (mechanism: `Prepare_Entry`).
-//! - `MUST` keep the runtime root at `/Static/Application/` and copy nothing
-//!   from it; the manifest only declares files the bundle produced (mechanism:
-//!   `Runtime` and `Collect_Files`).
+//! - `MUST` emit `runtime.vscodeFileRoot` as the normalised request `baseUrl`
+//!   (the bundle mount under `/RestBundle/<variant>/`) and copy nothing from
+//!   the compiled tree; the manifest only declares files the bundle produced
+//!   (mechanism: `Runtime` and `Collect_Files`).
 //! - Refuses an unknown schema, variant, mode, logical entry, non-empty
 //!   externals, a missing compiled tree or entry, and a missing entry chunk as
 //!   `Err`.
@@ -26,8 +27,10 @@
 //!
 //! - It bundles only the entry's Rolldown graph; runtime assets that are
 //!   resolved by `FileAccess` or `importAMDNodeModule` (CSS, workers, wasm,
-//!   NLS, product, extensions) remain in the compiled tree at the runtime root
-//!   and are not copied into the bundle.
+//!   NLS, product, extensions) remain in the compiled tree at
+//!   `/Static/Application/` and are not copied into the bundle. The explicit
+//!   `nls`, `product` and `workerBase` URLs keep naming that tree while
+//!   `vscodeFileRoot` names the bundle mount.
 //! - The transformed Electron and Sessions entries are temporary siblings of
 //!   the compiled entry and are removed after the bundle attempt.
 
@@ -59,9 +62,6 @@ const Entry_Sessions:&str = "vs/sessions/electron-browser/sessions.js";
 
 /// The emitted entry file name.
 const Entry_File:&str = "workbench.entry.js";
-
-/// The runtime root the compiled tree is still served from.
-const Runtime_Root:&str = "/Static/Application/";
 
 /// Bundle the workbench for one request into `Out`.
 ///
@@ -267,7 +267,7 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 			Files,
 
 			Runtime:Runtime {
-				VscodeFileRoot:Runtime_Root.to_string(),
+				VscodeFileRoot:Base.clone(),
 
 				WorkerBase:String::from("/Worker.js"),
 

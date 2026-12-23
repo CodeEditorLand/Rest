@@ -6,8 +6,8 @@
  * ## Contract
  *
  * - `installFileProtocolShim()`: claims `__FILE_PROTOCOL_SHIM_INSTALLED__` and replaces `window.fetch` with an interceptor that routes matching URLs to a protocol handler; a second call is a no-op. This module is the sole owner of `vscode-file://` fetch interception (Wind's `Shim/NetworkProxy.ts` is a no-op).
- * - `vscode-file://`: `GET` reads through `file:read` with the decoded path as the first positional argument and returns the bytes as a `Uint8Array`; `PUT`/`POST` and any other method fail and the handler returns the error in the response.
- * - `vscode-userdata://`: reads `nativeHost:getEnvironmentPaths` (`userDataDir`, falling back to the direct `MountainGetWorkbenchConfiguration` command), then `file:read` with `<userData>/<path>`; any failure returns empty content with no error.
+ * - `vscode-file://`: `GET` reads through `file:read` with the decoded path as the first positional argument and returns the bytes as a `Uint8Array`; `PUT`/`POST` writes the request body through `file:write` as `{ buffer: <base64> }` and any other method fails with the error in the response.
+ * - `vscode-userdata://`: reads `nativeHost:getEnvironmentPaths` (`userDataDir`, falling back to the direct `MountainGetWorkbenchConfiguration` command), then `file:read` with `<userData>/<path>`; `PUT`/`POST` writes through `file:write` with `<userData>/<path>`; a read failure returns empty content with no error, a write failure returns an error.
  * - `vscode-resource://`: a `file`/empty authority reads the decoded path through `file:read`; any other authority is resolved through `extensions:get` to the extension's `ExtensionLocation`, then `file:read` of `<location>/<path>`. An unknown extension or a missing location is an error.
  * - `vscode-remote://`: a local authority (`file`, `localhost`, empty) reads the decoded path through `file:read`; any other authority fails honestly because Mountain has no remote file provider.
  * - `file://`: a `FileHandler` (`file:read`) is registered, but `needsInterception` excludes `file`, so fetch interception never routes it.
@@ -15,7 +15,7 @@
  *
  * ## Limits
  *
- * - `vscode-file://` writes are not implemented.
+ * - Request bodies are converted from `string`, `Uint8Array`, `ArrayBuffer`, any `ArrayBufferView` or `Blob`; `URLSearchParams` is encoded as text and other `BodyInit` shapes are refused. Writes travel as base64 JSON, so binary payloads are base64-encoded on both paths.
  * - `vscode-resource://` resolves an extension only by its `<publisher>.<name>` identifier in the URL authority; a resource URI whose authority is an encoded extension path is not resolved.
  * - `vscode-remote://` serves only local authorities; no remote extension host exists to read a remote path.
  * - Any failure inside the interceptor falls back to the original `window.fetch`; the error is not surfaced to the caller.
@@ -52,6 +52,9 @@ interface FileSystemRequest {
 
 	/** HTTP method from the intercepted fetch init, when present. */
 	method?: string;
+
+	/** Request body from the intercepted fetch init, when present. */
+	body?: BodyInit | null;
 }
 
 /** What a protocol handler returns for one request. */
@@ -114,6 +117,47 @@ function DecodePath(Path: string): string {
 	} catch {
 		return Path;
 	}
+}
+
+/** Base64-encode bytes for `file:write`'s `{ buffer }` argument. */
+function EncodeBase64(Bytes: Uint8Array): string {
+
+	let Binary = "";
+
+	for (let Index = 0; Index < Bytes.length; Index++) {
+		Binary += String.fromCharCode(Bytes[Index]);
+	}
+
+	return btoa(Binary);
+}
+
+/** Convert an intercepted fetch body into bytes for `file:write`. */
+async function BodyBytes(Body: BodyInit | null | undefined): Promise<Uint8Array> {
+
+	if (Body === null || Body === undefined) return new Uint8Array(0);
+
+	if (typeof Body === "string") return new TextEncoder().encode(Body);
+
+	if (Body instanceof Uint8Array) return Body;
+
+	if (Body instanceof ArrayBuffer) return new Uint8Array(Body);
+
+	if (ArrayBuffer.isView(Body)) {
+		return new Uint8Array(Body.buffer, Body.byteOffset, Body.byteLength);
+	}
+
+	if (typeof Blob !== "undefined" && Body instanceof Blob) {
+		return new Uint8Array(await Body.arrayBuffer());
+	}
+
+	if (
+		typeof URLSearchParams !== "undefined" &&
+		Body instanceof URLSearchParams
+	) {
+		return new TextEncoder().encode(Body.toString());
+	}
+
+	throw new Error("unsupported request body shape for protocol write");
 }
 
 /**
@@ -281,7 +325,8 @@ function ExtensionLocationPath(Extension: unknown): string | null {
 // ============================================================================
 
 /**
- * Handler for `vscode-file://`: reads through `file:read`; writes are refused.
+ * Handler for `vscode-file://`: `GET` reads through `file:read`; `PUT`/`POST`
+ * writes through `file:write`.
  */
 const VSCodeFileHandler: ProtocolHandler = {
 
@@ -346,8 +391,26 @@ const VSCodeFileHandler: ProtocolHandler = {
 					},
 				};
 			} else if (method === "PUT" || method === "POST") {
-				// Writes are not implemented on this handler.
-				throw new Error("File write not implemented via GET handler");
+				// Writes go through Mountain's `file:write` with the same
+				// positional path and `{ buffer: <base64> }` content shape the
+				// native handler decodes.
+				const Bytes = await BodyBytes(req.body);
+
+				await invokeTauri(Channel.FileWrite, [
+					decodedPath,
+
+					{ buffer: EncodeBase64(Bytes) },
+				]);
+
+				return {
+					content: null,
+
+					metadata: {
+						lastModified: new Date().toISOString(),
+
+						mime: inferMIMEType(decodedPath),
+					},
+				};
 			}
 
 			throw new Error(`Unsupported method: ${method}`);
@@ -457,6 +520,8 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 	},
 
 	async handle(req: FileSystemRequest): Promise<FileSystemResponse> {
+		let Writing = false;
+
 		try {
 			// Mountain's real user-data path source: `nativeHost:getEnvironmentPaths`
 			// returns `userDataDir` (the app-data dir VS Code calls userData).
@@ -498,6 +563,38 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 
 			const fullPath = JoinPath(userDataPath, relativePath);
 
+			const method = (
+				req.method ||
+				(req.headers?.get("X-Http-Method") as string) ||
+				"GET"
+			).toUpperCase();
+
+			if (method === "PUT" || method === "POST") {
+				Writing = true;
+
+				const Bytes = await BodyBytes(req.body);
+
+				await invokeTauri(Channel.FileWrite, [
+					fullPath,
+
+					{ buffer: EncodeBase64(Bytes) },
+				]);
+
+				return {
+					content: null,
+
+					metadata: {
+						lastModified: new Date().toISOString(),
+
+						mime: inferMIMEType(req.path),
+					},
+				};
+			}
+
+			if (method !== "GET") {
+				throw new Error(`Unsupported method: ${method}`);
+			}
+
 			// Positional-array args + binary-safe unwrap - see the
 			// `VSCodeFileHandler` comment for the reasoning. The
 			// user-data tier serves JSON/plain-text more often than
@@ -522,6 +619,22 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 				},
 			};
 		} catch (error: unknown) {
+			if (
+				Writing ||
+				["PUT", "POST"].includes(
+					(req.method || "").toUpperCase(),
+				)
+			) {
+				return {
+					content: null,
+
+					error:
+						error instanceof Error
+							? error
+							: new Error(String(error)),
+				};
+			}
+
 			// Any failure (including a missing file) yields empty content and no error.
 			return {
 				content: "",
@@ -905,6 +1018,15 @@ function installFetchInterception(): void {
 				if (handler) {
 					const result = await handler.handle({
 						...request,
+						body:
+							init?.body ??
+							(typeof Request !== "undefined" &&
+							input instanceof Request
+								? await input
+										.clone()
+										.arrayBuffer()
+										.catch(() => null)
+								: null),
 						headers: new Headers(init?.headers),
 						method:
 							init?.method ??

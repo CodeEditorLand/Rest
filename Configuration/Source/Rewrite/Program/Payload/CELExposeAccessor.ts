@@ -21,11 +21,129 @@
  *   `vs/workbench/services/decorations/common/decorations.js`) beside the
  *   existing workbench services, plus the canonical alias keys
  *   `ViewsService`, `QuickInputService`, `ProgressService`, `EditorService`,
- *   `CommandService`, `SCMService`, `Tests`, `DecorationsService` and
- *   `OutputService` (same instances as their short keys). `QuickDiff` and
+ *   `CommandService`, `SCMService`, `SCMViewService`, `Tests`,
+ *   `DecorationsService` and `OutputService` (same instances as their short
+ *   keys). `SCMView` and `SCMViewService` expose `ISCMViewService` from
+ *   `vs/workbench/contrib/scm/common/scm.js` so Sky's SCM shim can listen to
+ *   `onDidFocusRepository` and report the selected repository handle to
+ *   `ExtHostSCM.$setSelectedSourceControl`. `QuickDiff` and
  *   `QuickDiffService` expose `IQuickDiffService` from
  *   `vs/workbench/contrib/scm/common/quickDiff.js` so Sky's SCM shim can
  *   register its primary quick-diff provider.
+ * - `TextFile` (short alias) and `TextFileService`/`textFileService` expose
+ *   `ITextFileService` from `vs/workbench/services/textfile/common/textfiles.js`
+ *   so Sky's `workspace.save(uri)`/`saveAs(uri)` handlers can save the
+ *   requested resource through `save(resource)`/`saveAs(source)` instead of
+ *   falling back to the active-editor commands.
+ * - `TerminalLinkProvider`/`TerminalLinkProviderService`,
+ *   `TerminalCompletion`/`TerminalCompletionService`,
+ *   `TerminalQuickFix`/`TerminalQuickFixService` and
+ *   `TerminalProfile`/`TerminalProfileService` expose the workbench terminal
+ *   provider registries (`ITerminalLinkProviderService` from
+ *   `vs/workbench/contrib/terminalContrib/links/browser/links.js`,
+ *   `ITerminalCompletionService` from
+ *   `vs/workbench/contrib/terminalContrib/suggest/browser/terminalCompletionService.js`,
+ *   `ITerminalQuickFixService` from
+ *   `vs/workbench/contrib/terminalContrib/quickFix/browser/quickFix.js` and
+ *   `ITerminalProfileService` from
+ *   `vs/workbench/contrib/terminal/common/terminal.js`) so Sky's terminal
+ *   bridge can register link/completion/quick-fix/profile providers that
+ *   forward to Cocoon's `$provide*`/`$activateLink` reverse routes.
+ * - `CallHierarchyProviderRegistry`/`TypeHierarchyProviderRegistry` (with
+ *   `callHierarchyProvider`/`typeHierarchyProvider` aliases) expose the
+ *   module-singleton hierarchy registries from
+ *   `vs/workbench/contrib/callHierarchy/common/callHierarchy.js` and
+ *   `vs/workbench/contrib/typeHierarchy/common/typeHierarchy.js`; the same
+ *   instances are attached as optional `callHierarchyProvider`/
+ *   `typeHierarchyProvider` fields on the resolved `ILanguageFeaturesService`
+ *   instance when it accepts new properties.
+ * - `WorkspaceSymbolProviderRegistry` exposes the module-singleton provider
+ *   registry from `vs/workbench/contrib/search/common/search.js` (the one
+ *   workbench quick open reads through `getWorkspaceSymbols` in
+ *   `contrib/search/browser/symbolsQuickAccess.js`), separate from
+ *   `ILanguageFeaturesService`; Sky's `InstallLanguageFeatures` registers its
+ *   wildcard workspace-symbol provider there so the extension host's
+ *   `$provideWorkspaceSymbols` results reach quick open. Its
+ *   `register(provider)` takes the provider as the only argument (the
+ *   selector-keyed `LanguageFeatureRegistry` shape does not apply).
+ * - `TestService`/`Tests` expose `ITestService` from
+ *   `vs/workbench/contrib/testing/common/testService.js`;
+ *   `TestProfileService`/`TestProfiles` expose `ITestProfileService` from
+ *   `vs/workbench/contrib/testing/common/testProfileService.js` and
+ *   `TestResultService`/`TestResults` expose `ITestResultService` from
+ *   `vs/workbench/contrib/testing/common/testResultService.js` (same
+ *   instances as their short keys) so Sky's Testing bridge can register run
+ *   profiles and apply live run updates to the workbench result service.
+ *   `TestCoverage`/`IFileCoverage` expose the workbench coverage class and
+ *   deserializer, and `ApplyTestCoverage(Run, TaskId, Coverage)` appends one
+ *   serialized `IFileCoverage` to the live task's `coverage` observable
+ *   (creating the `TestCoverage` on first append). The constructed
+ *   `TestCoverage`'s `getCoverageDetails(Id, TestId, Token)` relays through
+ *   `MountainIPCInvoke` `cocoon:request` method `test.getCoverageDetails`
+ *   (`{ coverageId, testId }`) to Cocoon's `ExtHostTesting.$getCoverageDetails`
+ *   reverse route and deserializes the returned detail DTOs with
+ *   `CoverageDetails.deserialize`; a missing bridge or failed request answers
+ *   `[]`.
+ * - `LiveTestResult`/`TestLiveTestResult` expose the workbench
+ *   `LiveTestResult` class (`testResult.js`) so Sky's Testing bridge can
+ *   recognize live results directly instead of only duck-typing
+ *   `toJSONWithMessages`.
+ * - `Notebook`/`NotebookService` expose `INotebookService` from
+ *   `vs/workbench/contrib/notebook/common/notebookService.js`,
+ *   `NotebookEditor`/`NotebookEditorService` expose `INotebookEditorService`
+ *   from `vs/workbench/contrib/notebook/browser/services/notebookEditorService.js`
+ *   and `NotebookModelResolver`/`NotebookEditorModelResolverService` expose
+ *   `INotebookEditorModelResolverService` from
+ *   `vs/workbench/contrib/notebook/common/notebookEditorModelResolverService.js`
+ *   (same instances as their short keys), and
+ *   `NotebookKernel`/`NotebookKernelService` expose
+ *   `INotebookKernelService` from
+ *   `vs/workbench/contrib/notebook/common/notebookKernelService.js`
+ *   (`registerKernel`, `getMatchingKernel`, `selectKernelForNotebook`,
+ *   `updateKernelNotebookAffinity`, `onDidChangeSelectedNotebooks`), so Sky
+ *   registers Mountain's kernels, applies affinity/selection and drives
+ *   cell execution; and
+ *   `NotebookRendererMessaging`/`NotebookRendererMessagingService` expose
+ *   `INotebookRendererMessagingService` from
+ *   `vs/workbench/contrib/notebook/common/notebookRendererMessagingService.js`
+ *   (`onShouldPostMessage`/`receiveMessage`), so Sky's notebook bridge can
+ *   read the workbench notebook documents/editors, exchange renderer
+ *   messages and drive notebook UI without re-implementing the service
+ *   surface.
+ * - `AiSettingsSearch` exposes `IAiSettingsSearchService` from
+ *   `vs/workbench/services/aiSettingsSearch/common/aiSettingsSearch.js` so
+ *   Sky's search bridge can wrap `startSearch` (dispatching Mountain's
+ *   `startAiSettingsSearch` effect) and feed `handleSearchResult` from
+ *   `sky://aiSettingsSearch/result`.
+ *   `InlineCompletionsUnification`/`InlineCompletionsUnificationService`
+ *   expose `IInlineCompletionsUnificationService` from
+ *   `vs/workbench/services/inlineCompletions/common/inlineCompletionsUnification.js`.
+ *   `DataChannel`/`DataChannelService` expose `IDataChannelService` and
+ *   `LinkPresentation`/`LinkPresentationService` expose
+ *   `ILinkPresentationService` from
+ *   `vs/platform/dataChannel/common/dataChannel.js` so Sky's editor bridge can
+ *   relay `onDidSendData` to `ExtHostDataChannels$onDidReceiveData` and publish
+ *   link-presentation provider rules to `ExtHostDataChannels$acceptLinkPresentationRules`.
+ * - `ObservableValue`/`observableValue` expose the workbench
+ *   `observableValue(name, initial)` factory so Sky's SCM bridge can build
+ *   provider observables that workbench `autorun` readers track.
+ * - `Range` exposes the workbench `Range` class from
+ *   `vs/editor/common/core/range.js` so Sky's Testing bridge can revive test
+ *   ranges with the real `IRange` implementation (it falls back to its minimal
+ *   `RevivedRange` when a host omits the key).
+ * - `WebviewService` (alias `Webview`) exposes `IWebviewService` from
+ *   `vs/workbench/contrib/webview/browser/webview.js` (`createWebviewElement`,
+ *   `createWebviewOverlay`, `activeWebview`, `onDidChangeActiveWebview`) so
+ *   Sky's editor bridge can paint extension editor insets as real webview
+ *   view zones (vanilla `MainThreadEditorInsets` creates its inset webview
+ *   through the same service).
+ * - `Comment`/`CommentService` expose `ICommentService` from
+ *   `vs/workbench/contrib/comments/browser/commentService.js` (the
+ *   `CommentService` class registered by `comments.contribution.js` under
+ *   `ICommentService`). Sky's comments bridge registers one bridge
+ *   `ICommentController` per Mountain controller and feeds
+ *   `updateComments`/`updateCommentingRanges`/`setCurrentCommentThread` so the
+ *   workbench Comments viewlet paints Mountain thread state.
  * - `OnWorkbenchReady(Workbench)`: stashes `__CEL_WORKBENCH__` and dispatches
  *   `cel:workbench-ready` on `window`.
  * - Imported by the three workbench-creating modules (`web.main.js` and
@@ -48,6 +166,11 @@ import { VSBuffer } from "../../base/common/buffer.js";
 
 import { Emitter } from "../../base/common/event.js";
 
+import {
+	observableValue,
+	transaction as ObservableTransaction,
+} from "../../base/common/observable.js";
+
 import { Disposable, toDisposable } from "../../base/common/lifecycle.js";
 
 import { ResourceTree } from "../../base/common/resourceTree.js";
@@ -57,6 +180,8 @@ import { URI } from "../../base/common/uri.js";
 import { IBulkEditService } from "../../editor/browser/services/bulkEditService.js";
 
 import { ICodeEditorService } from "../../editor/browser/services/codeEditorService.js";
+
+import { Range } from "../../editor/common/core/range.js";
 
 import { ILanguageService } from "../../editor/common/languages/language.js";
 
@@ -100,6 +225,8 @@ import { IStorageService } from "../../platform/storage/common/storage.js";
 
 import { IThemeService } from "../../platform/theme/common/themeService.js";
 
+import { IUndoRedoService } from "../../platform/undoRedo/common/undoRedo.js";
+
 import { IUriIdentityService } from "../../platform/uriIdentity/common/uriIdentity.js";
 
 import { IWorkspaceContextService } from "../../platform/workspace/common/workspace.js";
@@ -110,21 +237,67 @@ import { ICustomEditorService } from "../contrib/customEditor/common/customEdito
 
 import { IDebugService } from "../contrib/debug/common/debug.js";
 
+import { INotebookEditorService } from "../contrib/notebook/browser/services/notebookEditorService.js";
+
+import { INotebookEditorModelResolverService } from "../contrib/notebook/common/notebookEditorModelResolverService.js";
+
+import { INotebookKernelService } from "../contrib/notebook/common/notebookKernelService.js";
+
+import { INotebookRendererMessagingService } from "../contrib/notebook/common/notebookRendererMessagingService.js";
+
+import { INotebookService } from "../contrib/notebook/common/notebookService.js";
+
 import { IQuickDiffService } from "../contrib/scm/common/quickDiff.js";
 
-import { ISCMService } from "../contrib/scm/common/scm.js";
+import {
+	ISCMService,
+	ISCMViewService,
+} from "../contrib/scm/common/scm.js";
+
+import { WorkspaceSymbolProviderRegistry } from "../contrib/search/common/search.js";
 
 import { ITaskService } from "../contrib/tasks/common/taskService.js";
 
 import { ITerminalService } from "../contrib/terminal/browser/terminal.js";
 
+import { ITerminalProfileService } from "../contrib/terminal/common/terminal.js";
+
+import { ITerminalLinkProviderService } from "../contrib/terminalContrib/links/browser/links.js";
+
+import { ITerminalQuickFixService } from "../contrib/terminalContrib/quickFix/browser/quickFix.js";
+
+import { ITerminalCompletionService } from "../contrib/terminalContrib/suggest/browser/terminalCompletionService.js";
+
+import { CallHierarchyProviderRegistry } from "../contrib/callHierarchy/common/callHierarchy.js";
+
+import { TypeHierarchyProviderRegistry } from "../contrib/typeHierarchy/common/typeHierarchy.js";
+
+import { ITestProfileService } from "../contrib/testing/common/testProfileService.js";
+
+import { ITestResultService } from "../contrib/testing/common/testResultService.js";
+
 import { ITestService } from "../contrib/testing/common/testService.js";
+
+import { TestCoverage } from "../contrib/testing/common/testCoverage.js";
+
+import { LiveTestResult } from "../contrib/testing/common/testResult.js";
+
+import {
+	CoverageDetails,
+	IFileCoverage,
+} from "../contrib/testing/common/testTypes.js";
 
 import { IWebviewWorkbenchService } from "../contrib/webviewPanel/browser/webviewWorkbenchService.js";
 
 import { IWebviewViewService } from "../contrib/webviewView/browser/webviewViewService.js";
 
+import { IWebviewService } from "../contrib/webview/browser/webview.js";
+
+import { ICommentService } from "../contrib/comments/browser/commentService.js";
+
 import { IActivityService } from "../services/activity/common/activity.js";
+
+import { IAiSettingsSearchService } from "../services/aiSettingsSearch/common/aiSettingsSearch.js";
 
 import { IDecorationsService } from "../services/decorations/common/decorations.js";
 
@@ -141,9 +314,13 @@ import { IExtensionService } from "../services/extensions/common/extensions.js";
 
 import { IHostService } from "../services/host/browser/host.js";
 
+import { IInlineCompletionsUnificationService } from "../services/inlineCompletions/common/inlineCompletionsUnification.js";
+
 import { IWorkbenchLayoutService } from "../services/layout/browser/layoutService.js";
 
 import { ILifecycleService } from "../services/lifecycle/common/lifecycle.js";
+
+import { IDataChannelService, ILinkPresentationService } from "../../platform/dataChannel/common/dataChannel.js";
 
 import {
 	Extensions,
@@ -213,6 +390,32 @@ const Diagnostic = (Tag, Message) => {
 	}
 };
 
+/**
+ * Calls one Mountain IPC handler through the Tauri invoke bridge; answers
+ * `undefined` when the bridge is unavailable or the call throws.
+ */
+const InvokeMountain = (Method, Params) => {
+
+	try {
+		const Tauri = globalThis.__TAURI__;
+
+		const Invoke =
+			globalThis.__TAURI_INTERNALS__?.invoke ??
+			Tauri?.core?.invoke ??
+			Tauri?.invoke;
+
+		if (typeof Invoke !== "function") {
+			return Promise.resolve(undefined);
+		}
+
+		return Promise.resolve(
+			Invoke("MountainIPCInvoke", { method: Method, params: Params }),
+		);
+	} catch {
+		return Promise.resolve(undefined);
+	}
+};
+
 const SnapshotViewRegistry = () => {
 
 	try {
@@ -273,8 +476,49 @@ export const ExposeAccessor = (InstantiationService) => {
 	globalThis.__CEL_INSTANTIATION_SERVICE__ = InstantiationService;
 
 	try {
+		// `ILanguageFeaturesService` does not expose the call/type hierarchy
+		// registries - they are module singletons. Publish them both as
+		// top-level bag keys and as optional fields on the service instance so
+		// Sky's `InstallLanguageFeatures` can register hierarchy providers
+		// without importing the workbench modules itself.
+		const LanguageFeaturesService = Resolve(
+			InstantiationService,
+
+			ILanguageFeaturesService,
+		);
+
+		try {
+			if (LanguageFeaturesService) {
+				if (
+					LanguageFeaturesService.callHierarchyProvider === undefined
+				) {
+					LanguageFeaturesService.callHierarchyProvider =
+						CallHierarchyProviderRegistry;
+				}
+
+				if (
+					LanguageFeaturesService.typeHierarchyProvider === undefined
+				) {
+					LanguageFeaturesService.typeHierarchyProvider =
+						TypeHierarchyProviderRegistry;
+				}
+			}
+		} catch {
+			/* the service may be frozen; the top-level keys still work */
+		}
+
 		globalThis.__CEL_SERVICES__ = {
 			Activity: Resolve(InstantiationService, IActivityService),
+
+			AiSettingsSearch: Resolve(
+				InstantiationService,
+
+				IAiSettingsSearchService,
+			),
+
+			callHierarchyProvider: CallHierarchyProviderRegistry,
+
+			CallHierarchyProviderRegistry: CallHierarchyProviderRegistry,
 
 			// `IBulkEditService.apply(resourceEdits)` is the workbench's
 			// transactional edit applier - it handles text edits AND file
@@ -303,6 +547,16 @@ export const ExposeAccessor = (InstantiationService) => {
 				ICodeEditorService,
 			),
 
+			// `ICommentService` - Sky's `InstallComments` bridge registers one
+			// bridge comment controller per Mountain controller and applies
+			// thread snapshots through `updateComments`, so the workbench
+			// Comments viewlet renders the mirrored threads instead of only a
+			// DOM event. `CommentService` is the canonical alias for the same
+			// instance.
+			Comment: Resolve(InstantiationService, ICommentService),
+
+			CommentService: Resolve(InstantiationService, ICommentService),
+
 			CommandRegistry: CommandsRegistry,
 
 			CommandService: Resolve(InstantiationService, ICommandService),
@@ -314,6 +568,14 @@ export const ExposeAccessor = (InstantiationService) => {
 			ContextKey: Resolve(InstantiationService, IContextKeyService),
 
 			CustomEditor: Resolve(InstantiationService, ICustomEditorService),
+
+			DataChannel: Resolve(InstantiationService, IDataChannelService),
+
+			DataChannelService: Resolve(
+				InstantiationService,
+
+				IDataChannelService,
+			),
 
 			Debug: Resolve(InstantiationService, IDebugService),
 
@@ -354,13 +616,25 @@ export const ExposeAccessor = (InstantiationService) => {
 
 			Host: Resolve(InstantiationService, IHostService),
 
-			Keybinding: Resolve(InstantiationService, IKeybindingService),
-
-			LanguageFeatures: Resolve(
+			InlineCompletionsUnification: Resolve(
 				InstantiationService,
 
-				ILanguageFeaturesService,
+				IInlineCompletionsUnificationService,
 			),
+
+			InlineCompletionsUnificationService: Resolve(
+				InstantiationService,
+
+				IInlineCompletionsUnificationService,
+			),
+
+			Keybinding: Resolve(InstantiationService, IKeybindingService),
+
+			LanguageFeatures: LanguageFeaturesService,
+
+			typeHierarchyProvider: TypeHierarchyProviderRegistry,
+
+			TypeHierarchyProviderRegistry: TypeHierarchyProviderRegistry,
 
 			Languages: Resolve(InstantiationService, ILanguageService),
 
@@ -368,11 +642,103 @@ export const ExposeAccessor = (InstantiationService) => {
 
 			Lifecycle: Resolve(InstantiationService, ILifecycleService),
 
+			LinkPresentation: Resolve(
+				InstantiationService,
+
+				ILinkPresentationService,
+			),
+
+			LinkPresentationService: Resolve(
+				InstantiationService,
+
+				ILinkPresentationService,
+			),
+
 			Markers: Resolve(InstantiationService, IMarkerService),
 
 			Models: Resolve(InstantiationService, IModelService),
 
+			// `INotebookService` - Sky's notebook bridge reads the workbench
+			// notebook documents/serializers (and can create a notebook text
+			// model when a serializer is registered) through this service.
+			Notebook: Resolve(InstantiationService, INotebookService),
+
+			// `INotebookEditorService` - the live workbench notebook editors
+			// (`listNotebookEditors`, `getNotebookEditor`); Sky maps opened
+			// notebook URIs to editor ids and posts renderer messages by id.
+			NotebookEditor: Resolve(
+				InstantiationService,
+
+				INotebookEditorService,
+			),
+
+			NotebookEditorModelResolverService: Resolve(
+				InstantiationService,
+
+				INotebookEditorModelResolverService,
+			),
+
+			NotebookEditorService: Resolve(
+				InstantiationService,
+
+				INotebookEditorService,
+			),
+
+			// `INotebookKernelService` - Sky's notebook bridge registers each
+			// Mountain kernel (`registerKernel`), updates its metadata,
+			// applies notebook affinity and observes selection changes so the
+			// workbench can execute cells through the kernel object.
+			NotebookKernel: Resolve(
+				InstantiationService,
+
+				INotebookKernelService,
+			),
+
+			NotebookKernelService: Resolve(
+				InstantiationService,
+
+				INotebookKernelService,
+			),
+
+			// `INotebookEditorModelResolverService` - resolves the notebook
+			// editor model for a URI (`resolve(uri)`), the same service the
+			// workbench `MainThreadNotebookDocuments` save/open path uses.
+			NotebookModelResolver: Resolve(
+				InstantiationService,
+
+				INotebookEditorModelResolverService,
+			),
+
+			// `INotebookRendererMessagingService` - Sky's notebook bridge
+			// subscribes to `onShouldPostMessage` to forward renderer-to-extension
+			// messages through `ExtHostNotebookRenderers$postRendererMessage`
+			// and can deliver extension-to-renderer messages via
+			// `receiveMessage(editorId, rendererId, message)`.
+			NotebookRendererMessaging: Resolve(
+				InstantiationService,
+
+				INotebookRendererMessagingService,
+			),
+
+			NotebookRendererMessagingService: Resolve(
+				InstantiationService,
+
+				INotebookRendererMessagingService,
+			),
+
+			NotebookService: Resolve(InstantiationService, INotebookService),
+
 			Notification: Resolve(InstantiationService, INotificationService),
+
+			// The workbench's real `observableValue(name, initial)` factory.
+			// Sky's SCM bridge uses it to build provider observables that
+			// workbench `autorun` readers can track (count, commitTemplate,
+			// contextValue, actionButton, statusBarCommands, history/artifact
+			// providers); absent this key the bridge falls back to a
+			// derived observable wired to the provider's change event.
+			ObservableValue: observableValue,
+
+			observableValue: observableValue,
 
 			// `IOutputService.getChannel(id).append(text)` is the only
 			// path that actually paints into the Output panel. Sky's
@@ -407,6 +773,8 @@ export const ExposeAccessor = (InstantiationService) => {
 
 			QuickInput: Resolve(InstantiationService, IQuickInputService),
 
+			Range: Range,
+
 			QuickInputService: Resolve(
 				InstantiationService,
 
@@ -434,6 +802,19 @@ export const ExposeAccessor = (InstantiationService) => {
 
 			SCMService: Resolve(InstantiationService, ISCMService),
 
+			// `ISCMViewService` - Sky's SCM shim listens to
+			// `onDidFocusRepository` so the selected repository handle reaches
+			// `ExtHostSCM.$setSelectedSourceControl` (vanilla MainThreadSCM
+			// uses the same service event). `SCMViewService` is the canonical
+			// alias for the same instance.
+			SCMView: Resolve(InstantiationService, ISCMViewService),
+
+			SCMViewService: Resolve(
+				InstantiationService,
+
+				ISCMViewService,
+			),
+
 			Search: Resolve(InstantiationService, ISearchService),
 
 			Statusbar: Resolve(InstantiationService, IStatusbarService),
@@ -453,11 +834,195 @@ export const ExposeAccessor = (InstantiationService) => {
 
 			Terminal: Resolve(InstantiationService, ITerminalService),
 
+			TerminalCompletion: Resolve(
+				InstantiationService,
+
+				ITerminalCompletionService,
+			),
+
+			TerminalCompletionService: Resolve(
+				InstantiationService,
+
+				ITerminalCompletionService,
+			),
+
+			TerminalLinkProvider: Resolve(
+				InstantiationService,
+
+				ITerminalLinkProviderService,
+			),
+
+			TerminalLinkProviderService: Resolve(
+				InstantiationService,
+
+				ITerminalLinkProviderService,
+			),
+
+			TerminalProfile: Resolve(
+				InstantiationService,
+
+				ITerminalProfileService,
+			),
+
+			TerminalProfileService: Resolve(
+				InstantiationService,
+
+				ITerminalProfileService,
+			),
+
+			TerminalQuickFix: Resolve(
+				InstantiationService,
+
+				ITerminalQuickFixService,
+			),
+
+			TerminalQuickFixService: Resolve(
+				InstantiationService,
+
+				ITerminalQuickFixService,
+			),
+
+			TestProfileService: Resolve(
+				InstantiationService,
+
+				ITestProfileService,
+			),
+
+			TestProfiles: Resolve(InstantiationService, ITestProfileService),
+
+			TestResultService: Resolve(
+				InstantiationService,
+
+				ITestResultService,
+			),
+
+			TestResults: Resolve(InstantiationService, ITestResultService),
+
 			TestService: Resolve(InstantiationService, ITestService),
 
 			Tests: Resolve(InstantiationService, ITestService),
 
+			TestCoverage: TestCoverage,
+
+			IFileCoverage: IFileCoverage,
+
+			// The workbench `LiveTestResult` class, exposed so Sky's Testing
+			// bridge can recognize/construct live results without relying on
+			// duck-typed `toJSONWithMessages` probes.
+			LiveTestResult: LiveTestResult,
+
+			TestLiveTestResult: LiveTestResult,
+
+			ApplyTestCoverage: (Run, TaskId, Coverage) => {
+				try {
+					if (
+						!Run ||
+						typeof TaskId !== "string" ||
+						!Coverage
+					) {
+						return false;
+					}
+
+					const Task = Array.isArray(Run.tasks)
+						? Run.tasks.find((Each) => Each?.id === TaskId)
+						: undefined;
+
+					if (!Task?.coverage) return false;
+
+					const UriIdentity = Resolve(
+						InstantiationService,
+
+						IUriIdentityService,
+					);
+
+					const Deserialized = IFileCoverage.deserialize(
+						UriIdentity,
+
+						Coverage,
+					);
+
+					ObservableTransaction((Tx) => {
+						let Value =
+							typeof Task.coverage.read === "function"
+								? Task.coverage.read(undefined)
+								: Task.coverage.get?.();
+
+						if (!Value) {
+							Value = new TestCoverage(
+								Run,
+
+								TaskId,
+
+								UriIdentity,
+
+								{
+									getCoverageDetails: (
+										Id,
+										TestId,
+									) =>
+										InvokeMountain(
+											"cocoon:request",
+
+											[
+												"test.getCoverageDetails",
+
+												{
+													coverageId: Id,
+
+													testId:
+														TestId ??
+														null,
+												},
+											],
+										)
+											.then((Result) => {
+												const Items =
+													Array.isArray(
+														Result,
+													)
+														? Result
+														: Result?.value ??
+															[];
+
+												return Items.map(
+													(Item) => {
+														try {
+															return CoverageDetails.deserialize(
+																Item,
+															);
+														} catch {
+															return Item;
+														}
+													},
+												);
+											})
+											.catch(() => []),
+								},
+							);
+
+							Value.append(Deserialized, Tx);
+
+							Task.coverage.set(Value, Tx);
+						} else {
+							Value.append(Deserialized, Tx);
+						}
+					});
+
+					return true;
+				} catch {
+					return false;
+				}
+			},
+
+			// `ITextFileService` - `TextFile` is the short alias; the
+			// canonical `TextFileService`/`textFileService` keys are what
+			// Sky's save/saveAs handlers look up first so a requested URI is
+			// saved instead of the active editor.
 			TextFile: Resolve(InstantiationService, ITextFileService),
+
+			TextFileService: Resolve(InstantiationService, ITextFileService),
+
+			textFileService: Resolve(InstantiationService, ITextFileService),
 
 			Theme: Resolve(InstantiationService, IThemeService),
 
@@ -476,6 +1041,12 @@ export const ExposeAccessor = (InstantiationService) => {
 					return null;
 				}
 			},
+
+			// `IUndoRedoService` - Sky's custom-editor working-copy model pushes
+			// resource undo/redo elements here when the extension host reports
+			// an edit, so the workbench's undo/redo commands call the model's
+			// `webview.customEditor.undo`/`.redo` effects.
+			UndoRedo: Resolve(InstantiationService, IUndoRedoService),
 
 			URI: URI,
 
@@ -502,11 +1073,19 @@ export const ExposeAccessor = (InstantiationService) => {
 
 			ViewsService: Resolve(InstantiationService, IViewsService),
 
+			// `IWebviewService` - Sky's inset host creates the extension inset
+			// webview element through `createWebviewElement` and mounts it in
+			// an editor view zone. `Webview` is the canonical alias for the
+			// same instance.
+			Webview: Resolve(InstantiationService, IWebviewService),
+
 			WebviewPanels: Resolve(
 				InstantiationService,
 
 				IWebviewWorkbenchService,
 			),
+
+			WebviewService: Resolve(InstantiationService, IWebviewService),
 
 			WebviewViews: Resolve(InstantiationService, IWebviewViewService),
 
@@ -517,6 +1096,16 @@ export const ExposeAccessor = (InstantiationService) => {
 			),
 
 			Workspace: Resolve(InstantiationService, IWorkspaceContextService),
+
+			// `WorkspaceSymbolProviderRegistry` is the module-singleton registry
+			// behind workbench quick open's workspace-symbol search
+			// (`getWorkspaceSymbols`), separate from `ILanguageFeaturesService`.
+			// Sky's `InstallLanguageFeatures` registers its wildcard workspace
+			// symbol provider here so extension-host `$provideWorkspaceSymbols`
+			// replies reach quick open. `register(provider)` takes the provider
+			// as its only argument, unlike the selector-keyed language-feature
+			// registries.
+			WorkspaceSymbolProviderRegistry: WorkspaceSymbolProviderRegistry,
 		};
 
 		// Defensive monkey-patch: short-circuit `IExtensionService.activateByEvent`

@@ -12,7 +12,8 @@
 //!   `globalThis._VSCODE_NLS_MESSAGES` script in sorted tree order;
 //!   `Server::Product` resolves the declared contracts, disabled subjects and
 //!   sequential selections, with a `Substitute` Freeze row selecting its
-//!   contract.
+//!   contract and no Disable/Sequential rows leaving the declared witness
+//!   allowlists in place.
 //! - `MUST` make `Recover` a no-op when the final tree exists, so a live tree
 //!   is never overwritten by an old one (mechanism: `Staging::Recover`).
 //! - `MUST` leave no staging or previous directory after a swap (mechanism:
@@ -232,10 +233,18 @@ fn generated_writes_nls_messages_in_tree_order() {
 
 	LibraryRest::Server::Generated::Fn(&Paths).expect("generated artefacts");
 
-	let Json = std::fs::read_to_string(Out.join("nls.messages.json"))
-		.expect("nls.messages.json");
+	let Json:serde_json::Value =
+		serde_json::from_str(
+			&std::fs::read_to_string(Out.join("nls.messages.json"))
+				.expect("nls.messages.json"),
+		)
+		.expect("nls.messages.json parses");
 
-	assert_eq!(Json.trim(), r#"["First","Second","Third"]"#);
+	assert_eq!(
+		Json,
+		serde_json::json!(["First", "Second", "Third"]),
+		"nls.messages.json"
+	);
 
 	let Script = std::fs::read_to_string(Out.join("nls.messages.js"))
 		.expect("nls.messages.js");
@@ -250,6 +259,38 @@ fn generated_writes_nls_messages_in_tree_order() {
 			"globalThis._VSCODE_NLS_MESSAGES = [\"First\",\"Second\",\"Third\"];"
 		),
 		"{Script}"
+	);
+
+	let Metadata:serde_json::Value =
+		serde_json::from_str(
+			&std::fs::read_to_string(Out.join("nls.metadata.json"))
+				.expect("nls.metadata.json"),
+		)
+		.expect("nls.metadata.json parses");
+
+	assert_eq!(
+		Metadata["keys"],
+		serde_json::json!({ "a": ["a", "b"], "b": ["a"] }),
+		"metadata keys"
+	);
+
+	assert_eq!(
+		Metadata["messages"],
+		serde_json::json!({ "a": ["First", "Second"], "b": ["Third"] }),
+		"metadata messages"
+	);
+
+	let Keys:serde_json::Value =
+		serde_json::from_str(
+			&std::fs::read_to_string(Out.join("nls.keys.json"))
+				.expect("nls.keys.json"),
+		)
+		.expect("nls.keys.json parses");
+
+	assert_eq!(
+		Keys,
+		serde_json::json!([["a", ["a", "b"]], ["b", ["a"]]]),
+		"nls.keys.json"
 	);
 }
 
@@ -327,13 +368,15 @@ fn product_resolves_declared_selections_and_freeze_contracts() {
 		"only the explicit Substitute Freeze contract is selected"
 	);
 
-	assert!(
-		!Product.Disabled.is_empty(),
-		"the product declares its disabled subjects"
+	assert_eq!(
+		Product.Disabled,
+		LibraryRest::Disable::Witness(),
+		"the product declares the Disable witness allowlist"
 	);
 
-	assert!(
-		!Product.Sequential_Selections.is_empty(),
-		"the product declares its sequential selections"
+	assert_eq!(
+		Product.Sequential_Selections,
+		LibraryRest::Sequential::Witness(),
+		"the product declares the Sequential witness allowlist"
 	);
 }

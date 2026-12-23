@@ -17,9 +17,8 @@
 //! - `MUST` overwrite all four files on every run, so the bytes are a function
 //!   of the tree rather than of what a previous run left (mechanism: `Write!`
 //!   calls `std::fs::write`).
-//! - `MUST` keep the message order deterministic: `NLS::Extract::Tree` sorts
-//!   files by path and visits calls in source order, and `Modules` uses the
-//!   same walk (mechanism:
+//! - `MUST` keep the message order deterministic: `NLS::Extract::Modules`
+//!   sorts files by path and visits calls in source order (mechanism:
 //!   `WalkDir::sort_by_file_name` and `Visit` order).
 //! - `MUST NOT` write the stylesheet bundle itself (mechanism: `Stylesheet::Fn`
 //!   is the one owner).
@@ -35,7 +34,7 @@
 //!   no language-pack projection here.
 //! - `nls.metadata.json`'s `keys` and `messages` objects follow
 //!   `serde_json::Map` key order (sorted), while `nls.keys.json` keeps the
-//!   module walk order; both JSON files end with a newline, like
+//!   module walk order; both new JSON files end with a newline, like
 //!   `nls.messages.json`.
 //! - Does not create the output directory; the compile has already created it.
 //!
@@ -45,6 +44,7 @@
 
 use std::path::Path;
 
+use super::Stylesheet;
 use crate::{Layout, NLS};
 
 /// Write the four NLS artefacts upstream's gulp build produces and the compile
@@ -117,7 +117,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 /// Serialise a JSON value with tab indentation, the way upstream's
 /// `JSON.stringify(value, null, '\t')` writes `nls.metadata.json`.
 fn Tabbed(Value:&serde_json::Value) -> anyhow::Result<String> {
-	let mut Bytes = Vec::new();
+	let mut Bytes:Vec<u8> = Vec::new();
 
 	let Formatter = serde_json::ser::PrettyFormatter::with_indent(b"\t");
 

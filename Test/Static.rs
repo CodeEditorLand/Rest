@@ -9,6 +9,8 @@
 //! - `MUST` make `Commands`, `Services`, `Keybindings` and `Menus` each match
 //!   exactly one fixture with the expected key (mechanism: `assert_eq!`).
 //! - `MUST` leave an unknown callee unmatched (mechanism: `Hits.is_empty()`).
+//! - The accessor exposes the terminal link, completion, quick-fix and profile
+//!   provider registries and their `*Service` aliases (mechanism: source text).
 //!
 //! ## Limits
 //!
@@ -145,4 +147,61 @@ fn an_unknown_kind_is_inert() {
 		Match::From(Source, &Parsed.program, &Kinds::Defaults()).is_empty(),
 		"no declared kind matches an unknown callee"
 	);
+}
+
+/// The Rest polyfill writes `vscode-file://` PUT/POST bodies through
+/// `Channel.FileWrite`, and the accessor exposes coverage application to Sky.
+#[test]
+fn file_protocol_writes_and_test_coverage_accessor_are_wired() {
+	let FileProtocol = include_str!(
+		"../Configuration/Source/Rewrite/Polyfill/FileProtocol.ts"
+	);
+
+	assert!(FileProtocol.contains("\"PUT\" || method === \"POST\""));
+
+	assert!(FileProtocol.contains("Channel.FileWrite"));
+
+	let Accessor = include_str!(
+		"../Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts"
+	);
+
+	assert!(Accessor.contains("TestCoverage"));
+
+	assert!(Accessor.contains("ApplyTestCoverage"));
+}
+
+/// The accessor exposes every terminal provider callback registry.
+#[test]
+fn terminal_provider_accessors_are_exposed() {
+	let Accessor = include_str!(
+		"../Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts"
+	);
+
+	for Name in [
+		"TerminalLinkProvider",
+		"TerminalLinkProviderService",
+		"TerminalCompletion",
+		"TerminalCompletionService",
+		"TerminalQuickFix",
+		"TerminalQuickFixService",
+		"TerminalProfile",
+		"TerminalProfileService",
+	] {
+		assert!(
+			Accessor.contains(&format!("{Name}: Resolve(")),
+			"the accessor exposes {Name}"
+		);
+	}
+
+	for Service in [
+		"ITerminalLinkProviderService",
+		"ITerminalCompletionService",
+		"ITerminalQuickFixService",
+		"ITerminalProfileService",
+	] {
+		assert!(
+			Accessor.contains(Service),
+			"the accessor imports {Service}"
+		);
+	}
 }

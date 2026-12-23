@@ -23,6 +23,13 @@
  *   `{ limitHit, results }` from `fileSearch`.
  * - `clearCache()` calls Mountain's `search:clearCache` so the host's
  *   find-files cache is dropped alongside VS Code's own search cache.
+ * - Every `search:findInFiles`/`search:findFiles`/`search:clearCache` call
+ *   carries a fresh `wind-<salt>-<n>` correlation id; a provider token that is
+ *   cancelled after the call is sent sends a `MountainIPCReceiveMessage`
+ *   `Cancel` envelope for that id on channel `wind` and rejects the provider
+ *   call, so Mountain aborts the search task and flips the ripgrep
+ *   cancellation flag bound to the search id (`IPC::Cancellation`). An
+ *   already-cancelled token rejects without sending anything.
  * - Carries the `LAND_SEARCH_PROVIDER` marker comment `Rewrite::Search`
  *   checks for idempotence.
  *
@@ -31,8 +38,9 @@
  * - Whole-module replacement: the class is decorated with the compiled
  *   `_decorate` / `_decorateParam` helpers it carries, so no runtime helper
  *   import is needed.
- * - Cancellation is not forwarded (`search:cancel` needs Mountain's internal
- *   search id); an aborted query still resolves.
+ * - Cancellation is cooperative: Mountain stops at its next boundary and the
+ *   provider call rejects; results already delivered through `OnProgress` stay
+ *   delivered. A cancellation observed after the request settled is ignored.
  * - Only the `file` scheme is served; other schemes have no provider.
  */
 
@@ -138,18 +146,165 @@ function _decorate(decorators, target, key, desc) {
 	return Result;
 }
 
-const LandInvoke = (Method, Params) => {
+/** Monotonic counter for the correlation ids this module mints. */
+let LandCorrelationCounter = 0;
 
-	const Invoke =
-		window.__TAURI_INTERNALS__?.invoke ??
-		window.__TAURI__?.core?.invoke ??
-		window.__TAURI__?.invoke;
+/** Per-document salt so a stale cancel cannot name a fresh request after reload. */
+const LandCorrelationSalt = (() => {
+
+	try {
+		const Bytes = new Uint8Array(4);
+
+		crypto.getRandomValues(Bytes);
+
+		return Array.from(Bytes, (Each) =>
+			Each.toString(16).padStart(2, "0"),
+		).join("");
+	} catch {
+		return Math.random().toString(16).slice(2, 10);
+	}
+})();
+
+/** Mint the next `wind-<salt>-<n>` correlation id. */
+const NextLandCorrelation = () =>
+	`wind-${LandCorrelationSalt}-${++LandCorrelationCounter}`;
+
+/** The host invoke function, or `undefined` outside the Land shell. */
+const LandHostInvoke = () => {
+
+	const Host = window;
+
+	return (
+		Host.__TAURI_INTERNALS__?.invoke ??
+		Host.__TAURI__?.core?.invoke ??
+		Host.__TAURI__?.invoke
+	);
+};
+
+/** Send a `Cancel` envelope for one correlation id; never awaits or throws. */
+const EmitLandCancel = (CorrelationID, Reason) => {
+
+	try {
+		const Invoke = LandHostInvoke();
+
+		if (typeof Invoke !== "function") return;
+
+		void Invoke("MountainIPCReceiveMessage", {
+			message: {
+				channel: "wind",
+
+				data: {
+					CorrelationId: CorrelationID,
+
+					Kind: "Cancel",
+
+					Reason,
+
+					Type: "cancel",
+				},
+
+				sender: "wind",
+
+				timestamp: Date.now(),
+			},
+		}).catch(() => {});
+	} catch {
+		/* a cancel must never delay the rejection it accompanies */
+	}
+};
+
+/** Rejection shape for a provider call abandoned through its token. */
+const LandCancelled = () => {
+	const Error = new Error("Search cancelled");
+
+	Error.name = "Canceled";
+
+	return Error;
+};
+
+/**
+ * Invoke one Mountain method under a fresh correlation id. When `Token` fires
+ * before the reply, a cancel envelope names the id and the promise rejects.
+ */
+const LandInvoke = (Method, Params, Token) => {
+
+	const Invoke = LandHostInvoke();
 
 	if (typeof Invoke !== "function") {
 		return Promise.reject(new Error("Mountain IPC unavailable"));
 	}
 
-	return Invoke("MountainIPCInvoke", { method: Method, params: Params });
+	const CorrelationID = NextLandCorrelation();
+
+	const Send = () =>
+		Invoke("MountainIPCInvoke", {
+			correlationId: CorrelationID,
+
+			method: Method,
+
+			params: Params,
+		});
+
+	const Cancellation =
+		Token && typeof Token === "object" ? Token : undefined;
+
+	if (
+		Cancellation &&
+		typeof Cancellation.isCancellationRequested === "boolean" &&
+		Cancellation.isCancellationRequested
+	) {
+		// Nothing left the process, so there is nothing to cancel downstream.
+		return Promise.reject(LandCancelled());
+	}
+
+	if (
+		!Cancellation ||
+		typeof Cancellation.onCancellationRequested !== "function"
+	) {
+		return Send();
+	}
+
+	return new Promise((Resolve, Reject) => {
+		let Settled = false;
+
+		let Subscription;
+
+		const Settle = (Outcome) => {
+			if (Settled) return;
+
+			Settled = true;
+
+			try {
+				Subscription?.dispose?.();
+			} catch {
+				/* swallow */
+			}
+
+			if (Outcome.Cancelled) {
+				EmitLandCancel(CorrelationID, "cancelled");
+
+				Reject(LandCancelled());
+			} else if (Outcome.Error) {
+				Reject(Outcome.Error);
+			} else {
+				Resolve(Outcome.Value);
+			}
+		};
+
+		try {
+			Subscription = Cancellation.onCancellationRequested(() =>
+				Settle({ Cancelled: true }),
+			);
+		} catch {
+			Subscription = undefined;
+		}
+
+		Send().then(
+			(Value) => Settle({ Value }),
+
+			(Error) => Settle({ Error }),
+		);
+	});
 };
 
 const LandTextQuery = (Query) => {
@@ -253,12 +408,12 @@ const LandFileMatch = (Row) => {
 
 const LandSearchProvider = {
 
-	async textSearch(Query, OnProgress) {
+	async textSearch(Query, OnProgress, Token) {
 		const Rows = await LandInvoke("search:findInFiles", [
 			LandTextQuery(Query),
 
 			LandTextOptions(Query),
-		]);
+		], Token);
 
 		const Results = (Array.isArray(Rows) ? Rows : []).map(LandFileMatch);
 
@@ -271,7 +426,7 @@ const LandSearchProvider = {
 		return { limitHit: false, messages: [], results: Results };
 	},
 
-	async fileSearch(Query) {
+	async fileSearch(Query, Token) {
 		const Rows = await LandInvoke("search:findFiles", [
 			Query.filePattern || "**/*",
 
@@ -284,7 +439,7 @@ const LandSearchProvider = {
 			true,
 
 			false,
-		]);
+		], Token);
 
 		return {
 			limitHit: false,

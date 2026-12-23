@@ -62,11 +62,11 @@ use super::Extract;
 
 /// The self-contained formatter for one `localize` call with a non-literal
 /// trailing argument.
-const FORMAT_ONE:&str = "((m,a)=>a.length===0?m:m.replace(/\\{(\\d+)\\}/g,(x,r)=>{let v=a[+r];return typeof v==\"string\"?v:typeof v==\"number\"||typeof v==\"boolean\"||v==null?String(v):x}))";
+const FORMAT_ONE:&str = "((m,a)=>a.length===0?m:m.replace(/\\{(\\d+)\\}/g,(x,r)=>{let v=a[+r];return typeof v==\"string\"?v:typeof v==\"number\"||typeof v==\"boolean\"||v==null?v+\"\":x}))";
 
 /// The self-contained formatter for one `localize2` call with a non-literal
 /// trailing argument.
-const FORMAT_TWO:&str = "((m,o,a)=>{const f=s=>a.length===0?s:s.replace(/\\{(\\d+)\\}/g,(x,r)=>{let v=a[+r];return typeof v==\"string\"?v:typeof v==\"number\"||typeof v==\"boolean\"||v==null?String(v):x});return { value: f(m), original: f(o) }})";
+const FORMAT_TWO:&str = "((m,o,a)=>{const f=s=>a.length===0?s:s.replace(/\\{(\\d+)\\}/g,(x,r)=>{let v=a[+r];return typeof v==\"string\"?v:typeof v==\"number\"||typeof v==\"boolean\"||v==null?v+\"\":x});return { value: f(m), original: f(o) }})";
 
 /// Replace every known localization call with its translated value.
 pub fn Fn(Source:&str, Bundle:&BBTreeMap<String, String>) -> String {

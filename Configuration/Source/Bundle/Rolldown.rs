@@ -23,6 +23,8 @@
 //!   depend on. Rest's `CLI::Run::Watch` owns live watching.
 //! - `SplitChunks` maps to Rolldown's `code_splitting` gate: true keeps
 //!   automatic shared chunks, false inlines dynamic imports into the entry.
+//! - `Target` and `Declarations` are not mapped: `Bundler::Options` has no
+//!   target field, and this pass emits no declaration files.
 
 use std::path::{Path, PathBuf};
 

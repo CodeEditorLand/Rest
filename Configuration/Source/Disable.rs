@@ -24,9 +24,10 @@
 //!   commands the product uses must be narrowed to a registration removal, not
 //!   selected here.
 //! - `Witness` is a differential witness, not the production selection input.
-//! - `Subject` and `Module` are owned `String`s so a resolver can build them,
-//!   but the `Freeze` schema has no `Disable` kind: no store row resolves these
-//!   selections yet.
+//! - `Subject` and `Module` are owned `String`s so a resolver can build them;
+//!   a `Disable` Freeze row resolves these selections from the store through
+//!   `Server::Product` (`Disable_Row`: `Target` is the module and `Key`/`Value`
+//!   carry the subject name and kind).
 //!
 //! Because: the architecture is the set of registered contributions and the
 //! capabilities they require, and the module paths are a drifting projection of

@@ -30,9 +30,13 @@ use super::Type;
 
 /// `ElectronIPCMainProcessService` declared for the Tauri-backed provider.
 ///
-/// Rest does not ship `TauriMainProcessService.js`; the compiled workbench
-/// reaches Mountain through `Rewrite/Polyfill/IPCRenderer`'s Electron IPC
-/// shim, so `Substitute::Install` does not apply this contract.
+/// The upstream class constructs an `IPCElectronClient`, which imports
+/// `ipcRenderer` from `vs/base/parts/sandbox/electron-browser/globals.js`
+/// (`window.vscode.ipcRenderer`). `Rewrite/Polyfill/IPCRenderer` installs that
+/// global and serves the `vscode:hello`/`vscode:message` binary-IPC loopback,
+/// so the upstream module works unmodified and needs no provider. Rest does
+/// not ship `TauriMainProcessService.js`, so `Substitute::Install` does not
+/// apply this contract.
 pub fn ElectronIPCMainProcessService() -> Type::Substitution {
 	Type::Substitution {
 		Exports:vec![Type::ExportBinding {
@@ -60,9 +64,12 @@ pub fn ElectronIPCMainProcessService() -> Type::Substitution {
 
 /// `SharedProcessService` declared for the Tauri-backed shim.
 ///
-/// The shared process handshake is served by the IPCRenderer polyfill; Rest
-/// ships no `CELSharedProcessService.js`, so `Substitute::Install` does not
-/// apply this contract.
+/// The upstream class acquires its port through
+/// `window.vscode.ipcMessagePort.acquire` (`ipc.mp.js`); the IPCRenderer
+/// polyfill patches that acquire for the shared-process response channel and
+/// serves the MessagePort itself, so the upstream module works unmodified.
+/// Rest ships no `CELSharedProcessService.js`, so `Substitute::Install` does
+/// not apply this contract.
 pub fn SharedProcessService() -> Type::Substitution {
 	Type::Substitution {
 		Exports:vec![Type::ExportBinding {
@@ -255,10 +262,12 @@ pub fn ExtensionGalleryService() -> Type::Substitution {
 /// The electron-browser `RemoteSearchService` declared for the
 /// Mountain-backed provider.
 ///
-/// The desktop search service is replaced by `Rewrite::Search`, which
-/// registers the Mountain-backed file and text providers; Rest ships no
-/// `CELSearchService.js`, so `Substitute::Install` does not apply this
-/// registration contract.
+/// `Rewrite::Search` replaces
+/// `vs/workbench/services/search/electron-browser/searchService.js` with the
+/// Mountain-backed `SearchService` subclass from `Rewrite/Search/Service.ts`,
+/// which registers the file and text providers and forwards cancellation by
+/// correlation id. Rest ships no `CELSearchService.js`, so `Substitute::Install`
+/// does not apply this registration contract.
 pub fn SearchService() -> Type::Substitution {
 	Type::Substitution {
 		Exports:SearchBindings(),
@@ -283,8 +292,9 @@ pub fn SearchService() -> Type::Substitution {
 
 /// The browser `RemoteSearchService` declared for the same provider.
 ///
-/// The browser search module is not served by the desktop product; Rest ships
-/// no `CELSearchService.js`, so `Substitute::Install` does not apply it.
+/// `Rewrite::Search` rewrites only the electron-browser module; the browser
+/// search module is not served by the desktop product, and Rest ships no
+/// `CELSearchService.js`, so `Substitute::Install` does not apply it.
 pub fn BrowserSearchService() -> Type::Substitution {
 	Type::Substitution {
 		Exports:SearchBindings(),
@@ -325,9 +335,11 @@ fn SearchBindings() -> Vec<Type::ExportBinding> {
 /// The electron-browser extension scanner declared for the common
 /// Mountain-backed provider.
 ///
-/// `Rewrite::Builtin` rewrites the scanner to read the shipped
-/// `extensions.manifest.json`; Rest ships no `CELExtensionsScannerService.js`,
-/// so `Substitute::Install` does not apply this contract.
+/// `Rewrite::Builtin` rewrites the scanner
+/// (`vs/workbench/services/extensions/electron-browser/extensionsScannerService.js`)
+/// so its system scan reads the shipped `extensions.manifest.json`; Rest ships
+/// no `CELExtensionsScannerService.js`, so `Substitute::Install` does not apply
+/// this contract.
 pub fn ExtensionScannerService() -> Type::Substitution {
 	Type::Substitution {
 		Exports:ScannerBindings(),
@@ -352,8 +364,10 @@ pub fn ExtensionScannerService() -> Type::Substitution {
 
 /// The browser extension scanner declared for the same provider.
 ///
-/// Rest ships no `CELExtensionsScannerService.js`, so `Substitute::Install`
-/// does not apply it.
+/// `Rewrite::Builtin` does not rewrite the browser scanner variant (the
+/// desktop product uses the electron-browser scanner), and Rest ships no
+/// `CELExtensionsScannerService.js`, so `Substitute::Install` does not apply
+/// it.
 pub fn BrowserExtensionScannerService() -> Type::Substitution {
 	Type::Substitution {
 		Exports:ScannerBindings(),
@@ -411,11 +425,16 @@ pub fn Registry() -> Vec<Type::Substitution> {
 /// The contracts Rest ships a real provider for.
 ///
 /// The registry also declares the IPC, shared-process, search and scanner
-/// replacements, but Rest places no provider module for those; the workbench
-/// already reaches Mountain through `Rewrite/Polyfill/IPCRenderer`,
-/// `Rewrite::Search` and `Rewrite::Builtin`. Only the telemetry, update (two
-/// workbench variants) and extension-gallery services below have a
-/// Mountain-backed provider compiled into Rest and placed by
+/// replacements, but Rest places no provider module for those. They are
+/// covered by other passes instead: the IPC and shared-process contracts by
+/// `Rewrite/Polyfill/IPCRenderer` (the upstream modules read
+/// `window.vscode.ipcRenderer` / `window.vscode.ipcMessagePort`, which the
+/// polyfill installs and serves), the electron-browser search contract by
+/// `Rewrite::Search`, and the electron-browser scanner contract by
+/// `Rewrite::Builtin`. The browser search and browser scanner variants are not
+/// rewritten (the desktop product uses the electron-browser modules). Only the
+/// telemetry, update (two workbench variants) and extension-gallery services
+/// below have a Mountain-backed provider compiled into Rest and placed by
 /// `Substitute::Install`.
 pub fn Realised() -> Vec<Type::Substitution> {
 	vec![

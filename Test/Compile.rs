@@ -787,3 +787,137 @@ fn generator_options_follow_the_compiler_options() {
 
 	assert!(Generator.Minify);
 }
+
+/// Object-key localization calls are replaced, literal trailing arguments
+/// format `{n}` placeholders at build time, and dynamic trailing arguments
+/// keep the inline run-time formatter.
+#[test]
+fn nls_replaces_object_keys_and_formats_trailing_arguments() {
+	let Object = "const A = nls.localize({ key: 'obj.key', comment: ['note'] }, \
+	              'Object Default');\n";
+
+	let ObjectEntries = NLS::Extract::Fn(Object);
+
+	let Replaced = NLS::Replace::Fn(Object, &ObjectEntries);
+
+	assert!(Replaced.contains("'Object Default'"), "{Replaced}");
+
+	assert!(!Replaced.contains("nls.localize"), "{Replaced}");
+
+	let Literal = "const A = localize('k', 'Hello {0}', 'World');\n";
+
+	let LiteralEntries = NLS::Extract::Fn(Literal);
+
+	assert_eq!(
+		LiteralEntries.get("k").map(String::as_str),
+		Some("Hello {0}")
+	);
+
+	let Formatted = NLS::Replace::Fn(Literal, &LiteralEntries);
+
+	assert!(Formatted.contains("'Hello World'"), "{Formatted}");
+
+	let Dynamic = "const A = localize('k', 'Hello {0}', Name);\n";
+
+	let DynamicEntries = NLS::Extract::Fn(Dynamic);
+
+	let Inline = NLS::Replace::Fn(Dynamic, &DynamicEntries);
+
+	assert!(Inline.contains("a.length===0?m"), "{Inline}");
+
+	assert!(Inline.contains("('Hello {0}',[Name])"), "{Inline}");
+
+	let Two = "const A = localize2('k', 'Hello {0}', 'World');\n";
+
+	let TwoEntries = NLS::Extract::Fn(Two);
+
+	let mut Translated = NLS::Extract::Fn(Two);
+
+	Translated.insert("k".to_string(), "Hi {0}".to_string());
+
+	assert_eq!(
+		TwoEntries.get("k").map(String::as_str),
+		Some("Hello {0}")
+	);
+
+	let TwoReplaced = NLS::Replace::Fn(Two, &Translated);
+
+	assert!(
+		TwoReplaced
+			.contains("{ value: 'Hi World', original: 'Hello World' }"),
+		"{TwoReplaced}"
+	);
+}
+
+/// `NLS::Extract::Modules` derives module ids, keys and messages in sorted
+/// file order and keeps `{ key, comment }` metadata, and
+/// `NLS::Metadata::Document`/`Keys` project that model into the loader shapes.
+#[test]
+fn nls_modules_and_metadata_documents() {
+	let Directory = tempfile::tempdir().expect("temp dir");
+
+	std::fs::write(
+		Directory.path().join("a.js"),
+		"localize('a', 'First'); localize2({ key: 'b', comment: ['note'] }, \
+		 'Second');\n",
+	)
+	.expect("write a.js");
+
+	std::fs::write(Directory.path().join("b.js"), "localize('a', 'Third');\n")
+		.expect("write b.js");
+
+	let Modules = NLS::Extract::Modules(Directory.path());
+
+	assert_eq!(Modules.len(), 2);
+
+	assert_eq!(Modules[0].ModuleID, "a");
+
+	assert_eq!(
+		Modules[0].Keys,
+		vec![
+			NLS::Extract::Key::Name("a".to_string()),
+			NLS::Extract::Key::Info {
+				Key:"b".to_string(),
+				Comment:Some(vec!["note".to_string()]),
+			},
+		]
+	);
+
+	assert_eq!(Modules[0].Messages, vec!["First", "Second"]);
+
+	assert_eq!(Modules[1].ModuleID, "b");
+
+	assert_eq!(
+		Modules[1].Keys,
+		vec![NLS::Extract::Key::Name("a".to_string())]
+	);
+
+	assert_eq!(Modules[1].Messages, vec!["Third"]);
+
+	let Document = NLS::Metadata::Document(&Modules);
+
+	assert_eq!(
+		Document,
+		serde_json::json!({
+			"keys": {
+				"a": [
+					"a",
+					{ "key": "b", "comment": ["note"] },
+				],
+				"b": ["a"],
+			},
+			"messages": {
+				"a": ["First", "Second"],
+				"b": ["Third"],
+			},
+		})
+	);
+
+	assert_eq!(
+		NLS::Metadata::Keys(&Modules),
+		serde_json::json!([
+			["a", ["a", "b"]],
+			["b", ["a"]],
+		])
+	);
+}

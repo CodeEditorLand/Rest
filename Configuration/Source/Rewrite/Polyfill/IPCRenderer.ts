@@ -8,9 +8,9 @@
  * - `getIPCRenderer() -> IPCRenderer`: returns the single `IPCRendererImpl` instance, creating it on first call.
  * - `installIPCRendererShim()`: claims `__IPC_RENDERER_SHIM_INSTALLED__`, sets `window.vscode.ipcRenderer` when `window.vscode` exists, and always sets `window.__IPC_RENDERER__`; a second call is a no-op.
  * - `send(<Channel>, ...<Args>)`: `vscode:hello` answers with Initialize (200); `vscode:message` parses an `ArrayBuffer` or view as binary IPC; `vscode:createSharedProcessChannelConnection` serves the shared-process port; `vscode:toggleDevTools`/`vscode:openDevTools`/`vscode:reloadWindow` forward to their real `nativeHost:*` handlers; any other `vscode:*` channel is dropped; a `prefix:method` channel is forwarded fire-and-forget to `MountainIPCInvoke`.
- * - `invoke(<Channel>, ...<Args>) -> Promise<T>`: `vscode:fetchShellEnv` resolves through the direct `process_get_shell_env` command; any other `vscode:*` channel and any channel without `:` resolves `undefined`; a `prefix:method` channel calls `MountainIPCInvoke`.
+ * - `invoke(<Channel>, ...<Args>) -> Promise<T>`: `vscode:fetchShellEnv` resolves through the direct `process_get_shell_env` command; `vscode:notifyZoomLevel` forwards a finite numeric level to `window:setZoom` (an absent/non-numeric level is a no-op); any other `vscode:*` channel and any channel without `:` resolves `undefined`; a `prefix:method` channel calls `MountainIPCInvoke`.
  * - `sendSync(<Channel>, ...<Args>) -> undefined`: not synchronous; always returns `undefined`.
- * - Binary IPC loopback: a `(channel, method)` pair is routed through `ResolveRoute` to `<prefix>:<method>` and invoked with positional params, answering PromiseSuccess (201) / PromiseError (202); a pair with no route falls back to `StubChannels`, and with the stub table now empty (`StubRows = []`) an absent stub answers PromiseError (202) naming the channel and method instead of a synthetic success; EventListen (102) subscribes to `ChannelEventBridge` plus the local extra event rows (`localFilesystem.fileChange` → `sky://vfs/fileChange` and `localPty.onDidChangeProperty` → `sky://terminal/property-changed`) and emits EventFire (204); EventDispose (103) releases the subscription; PromiseCancel (101) is ignored.
+ * - Binary IPC loopback: a `(channel, method)` pair is routed through `ResolveRoute` to `<prefix>:<method>` and invoked with positional params, answering PromiseSuccess (201) / PromiseError (202); a pair with no route falls back to `StubChannels`, and with the stub table now empty (`StubRows = []`) an absent stub answers PromiseError (202) naming the channel and method instead of a synthetic success; EventListen (102) subscribes to `ChannelEventBridge` plus the local extra event rows (`localFilesystem.fileChange` → `sky://vfs/fileChange` and `localPty.onDidChangeProperty` → `sky://terminal/property-changed`) and emits EventFire (204); EventDispose (103) releases the subscription; PromiseCancel (101) marks the request id cancelled so the late PromiseSuccess/PromiseError frame is dropped instead of emitted.
  * - File-system channel adaptation: `localFilesystem`/`file` `watch` calls pass VS Code's `[sessionId, requestId, resource, options]` through to Mountain's `file:watch` (which returns a session-scoped `<sessionId>:<requestId>` handle for that shape), and the returned watcher handle is remembered per `requestId`; `unwatch([sessionId, requestId])` sends the remembered handle, and `unwatch([handle])` passes the handle through.
  * - `sharedProcessTunnel` has no registry prefix; its `createTunnel`/`startTunnel`/`setAddress`/`setTunnelInUse`/`destroyTunnel` methods map to Mountain's `process:*` tunnel handlers.
  * - `localFilesystem.fileChange` payloads `{ handle, kind, path }` are reshaped to `IFileChange[]` (`{ resource: { scheme: "file", path }, type }`) and filtered by the `EventListen` argument (a sessionId or handle: payload `sessionId` must equal it, payload `handle` must equal it or start with `<token>:`); `localPty.onDidChangeProperty` payloads `{ id, property, value }` are reshaped to `{ id, property: { type, value } }`.
@@ -1295,6 +1295,9 @@ class IPCRendererImpl implements IPCRenderer {
 	/** Binary-IPC event subscriptions: EventListen request id to its release. */
 	eventSubscriptions = new Map<number, () => void>();
 
+	/** Binary-IPC request ids cancelled by PromiseCancel (101) before reply. */
+	cancelledRequests = new Set<number>();
+
 	/** Tauri event subscriptions registered by `on`: channel to listener to release. */
 	tauriSubscriptions = new Map<string, Map<unknown, () => void>>();
 
@@ -1349,7 +1352,8 @@ class IPCRendererImpl implements IPCRenderer {
 	 *   (`streamFileRead`); other channel events subscribe to the Tauri wire
 	 *   (`ChannelEventBridge`) and emit `EventFire` (204) per payload.
 	 * - `EventDispose` (103): release the subscription.
-	 * - `PromiseCancel` (101): the client drops its handler; nothing to cancel.
+	 * - `PromiseCancel` (101): marks the request id cancelled; the late
+	 *   PromiseSuccess/PromiseError frame is not emitted.
 	 */
 	private handleBinaryIPC(Buffer: ArrayBuffer): void {
 		try {
@@ -1364,6 +1368,8 @@ class IPCRendererImpl implements IPCRenderer {
 			// RequestType.Promise = 100
 			if (Type === 100) {
 				const RequestID = Number(HeaderArr[1] ?? 0);
+
+				this.cancelledRequests.delete(RequestID);
 
 				const ChannelName = String(HeaderArr[2] ?? "");
 
@@ -1388,6 +1394,10 @@ class IPCRendererImpl implements IPCRenderer {
 
 					InvokeMountainRaw(TauriCommand, TauriParameters)
 						.then((Result) => {
+							if (this.cancelledRequests.delete(RequestID)) {
+								return;
+							}
+
 							RecordWatchHandle(Body, Result);
 
 							this.emitMessage(
@@ -1399,6 +1409,10 @@ class IPCRendererImpl implements IPCRenderer {
 							);
 						})
 						.catch((RawCause) => {
+							if (this.cancelledRequests.delete(RequestID)) {
+								return;
+							}
+
 							// Filesystem channel errors must carry the VS Code
 							// `FileSystemProviderError` token name so `mkdirp`
 							// / `validateWriteFile` recognise a missing path;
@@ -1519,9 +1533,13 @@ class IPCRendererImpl implements IPCRenderer {
 				}
 			}
 
-			// RequestType.PromiseCancel = 101 - the client drops its handler
-			// and ignores the late response; the loopback keeps no in-flight
-			// table to cancel.
+			// RequestType.PromiseCancel = 101 - the client dropped its handler;
+			// mark the request so a late response frame is not emitted.
+			else if (Type === 101) {
+				const RequestID = Number(HeaderArr[1] ?? 0);
+
+				this.cancelledRequests.add(RequestID);
+			}
 		} catch (Error) {}
 	}
 
@@ -1758,6 +1776,20 @@ class IPCRendererImpl implements IPCRenderer {
 		// `process_get_shell_env` command.
 		if (channel === "vscode:fetchShellEnv") {
 			return await InvokeTauri<T>("process_get_shell_env", {});
+		}
+
+		// The workbench reports a custom zoom level after the user zooms;
+		// Mountain's `window:setZoom` applies it to the main webview and records
+		// it in the window state. `undefined` means the configured level equals
+		// the current one, so only a finite number is forwarded.
+		if (channel === "vscode:notifyZoomLevel") {
+			const Level = args[0];
+
+			if (typeof Level === "number" && Number.isFinite(Level)) {
+				return await InvokeMountainRaw<T>("window:setZoom", [Level]);
+			}
+
+			return undefined as T;
 		}
 
 		// Other Electron control channels have no Mountain route.

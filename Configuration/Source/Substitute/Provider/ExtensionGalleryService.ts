@@ -17,10 +17,15 @@
  * - Overrides the network-facing methods with Mountain's `extensions:*`
  *   handlers: `query` uses `extensions:search` and forwards one options object
  *   (`text`, `pageSize`, `offset`, `sortBy`, `sortOrder`, `category`,
- *   `targetPlatform`, `productVersion`, `compatible`, `preRelease`);
+ *   `targetPlatform`, `productVersion`, `compatible`, `preRelease`, `exclude`,
+ *   `source`);
  *   `getExtensions` uses `extensions:query` and forwards
- *   `{ targetPlatform, productVersion, compatible, preRelease, version }` in
- *   argument 2; `download` uses `extensions:download` with
+ *   `{ targetPlatform, productVersion, compatible, preRelease, version,
+ *   queryAllVersions, source, includeBlockedVersions }` in argument 2; when
+ *   `queryAllVersions` is true and more than one identifier is requested, it
+ *   queries each identifier separately (Mountain's single-identifier form
+ *   returns the full version history) and concatenates the rows; `download`
+ *   uses `extensions:download` with
  *   `[id, version, targetPlatform]` plus a trailing options object when no
  *   version is pinned; it copies the returned VSIX to the caller's location
  *   through
@@ -33,8 +38,32 @@
  *   gallery is configured or no invoke exists (mechanism: `MountainInvoke`
  *   rejection handling and the `isEnabled` check).
  * - `getReadme`/`getChangelog` fetch the resource through the configured
- *   `extensionsGallery.resourceUrlTemplate` with `fetch` and answer `""` on
- *   failure; Mountain exposes no readme/changelog handler.
+ *   `extensionsGallery.resourceUrlTemplate` with `fetch`, abort the request
+ *   when the caller's cancellation token fires, and answer `""` on failure or
+ *   cancellation. Mountain's `extensionGallery:*` family also exposes
+ *   `getReadme`/`getChangelog`/`getAsset` routes over the same template
+ *   (implemented by `Extensions::GalleryManifest`), but this substitute keeps
+ *   the direct `fetch` path.
+ * - `isSigned` and `assets.signature` are derived from the version row's
+ *   `Microsoft.VisualStudio.Services.VsixSignature` file asset (or the raw
+ *   `signature`/`isSigned` fields); `assets.coreTranslations` is derived from
+ *   the row's `Microsoft.VisualStudio.Code.Translation.<LOCALE>` file assets.
+ *   `downloadSignatureArchive` fetches the signature asset URL and writes the
+ *   bytes through `IFileService.writeFile`; it throws `No signature asset
+ *   found` when the extension carries no signature asset. Both asset fetches
+ *   accept an optional `CancellationToken` and abort after a 30 s timeout.
+ * - `getCoreTranslation` fetches the matching locale's translation asset URL
+ *   and parses the JSON body, answering `null` when the asset is absent or the
+ *   fetch/parse fails.
+ * - `getAllVersions` merges Mountain's version rows by version string, keeping
+ *   every target platform for a version; `getAllCompatibleVersions` asks
+ *   Mountain for engine-compatible rows (`compatible: true` with the product
+ *   version) and then keeps only versions whose target platform is compatible
+ *   and whose `engines.vscode` accepts the product version/date.
+ * - `getCompatibleExtension` returns the extension when compatible; otherwise,
+ *   when the allowed-extensions service allows it, it queries the gallery with
+ *   `compatible`, `queryAllVersions` and the product version for another
+ *   compatible version and returns the first row or `null`.
  * - Re-exports `getBlockingInfo`, `sortExtensionVersions`,
  *   `filterLatestExtensionVersionsForTargetPlatform` and
  *   `getGalleryLinkTemplate` from the native copy so every upstream import of
@@ -47,20 +76,30 @@
  * - Mountain's `extensions:query` returns the full version history for a
  *   single identifier and only the primary version per row for multiple
  *   identifiers; `version` is forwarded only when a single identifier is
- *   requested, and `queryAllVersions`/`source` are not accepted by
- *   `extensions:query`.
+ *   requested. `queryAllVersions` is realised by querying each identifier
+ *   separately; `source` and `includeBlockedVersions` are forwarded but
+ *   Mountain's handler does not read them yet.
  * - `query` forwards text, page size, offset, `sortBy`/`sortOrder`/`category`/
  *   `targetPlatform` and the `productVersion`/`compatible`/`preRelease`
- *   options; `exclude`, `source` and `tag:`/`featured` filters are not
- *   accepted by Mountain's `extensions:search`. `sortBy` aliases are
+ *   options; `exclude` and `source` are forwarded in the options object but
+ *   Mountain's `extensions:search` does not read them yet, and `tag:`/
+ *   `featured` terms are not extracted. `sortBy` aliases are
  *   normalised to VS Code `SortBy` spellings (`InstallCount`,
  *   `AverageRating`, `WeightedRating`, `PublisherName`, `Title`,
  *   `LastUpdatedDate`, `PublishedDate`, `NoneOrRelevance`) and `sortOrder` to
  *   `Ascending`/`Descending`; a `category:<value>` term is extracted from the
  *   text and also sent as `category`.
- * - `downloadSignatureArchive` and `reportStatistic` are no-ops: Mountain has
- *   no signature-archive or statistics handler.
- * - `getCoreTranslation` returns `null` (no language-pack asset handler).
+ * - Signature and translation assets exist only when the registry row names
+ *   them; Mountain does not verify a VSIX signature, so `isSigned` reflects the
+ *   registry's published asset rather than a local verification.
+ *   `reportStatistic` is a best-effort no-op; Mountain's
+ *   `extensionGallery:reportStatistic` route is a matching no-op and
+ *   `extensionGallery:getStatistics` refuses explicitly because Open VSX has
+ *   no statistics endpoint.
+ * - `getCoreTranslation` and `downloadSignatureArchive` accept an optional
+ *   third `CancellationToken` argument and abort the fetch when it fires or
+ *   after 30 s; the pre-existing two-argument callers keep working with no
+ *   cancellation. A caller that passes no token still gets the timeout.
  * - `getManifest` caches per `id@version#targetPlatform` for the service's
  *   lifetime; a cleaned download cache is re-fetched by `download` but not by
  *   `getManifest`.
@@ -72,6 +111,8 @@
 
 /*! LAND_SUBSTITUTE_GALLERY */
 import { URI } from "../../../base/common/uri.js";
+
+import { VSBuffer } from "../../../base/common/buffer.js";
 
 import { TargetPlatform } from "../../extensions/common/extensions.js";
 
@@ -108,6 +149,9 @@ import {
 	filterLatestExtensionVersionsForTargetPlatform,
 	getGalleryLinkTemplate,
 } from "./CELNativeExtensionGalleryService.js";
+
+/** Upper bound for a signature-archive or translation-asset fetch. */
+const AssetFetchTimeoutMs = 30_000;
 
 function _decorateParam(paramIndex, decorator) {
 
@@ -326,6 +370,22 @@ const VersionIsPreRelease = (Version) => {
 	return Version.split("+")[0].includes("-");
 };
 
+/** The `{ version, date }` product identity the engine checks use, or `undefined`. */
+const ProductVersionOption = (ProductService) => {
+
+	const Version = ProductService?.version;
+
+	if (typeof Version !== "string" || Version.length === 0) {
+		return undefined;
+	}
+
+	const Date = ProductService?.date;
+
+	return typeof Date === "string" && Date.length > 0
+		? { date: Date, version: Version }
+		: { version: Version };
+};
+
 /** The download-cache key for one identifier, version and target platform. */
 const DownloadKey = (Identifier, Version, TargetPlatform) =>
 	`${Identifier}@${Version || "latest"}#${TargetPlatform || "host"}`;
@@ -405,6 +465,34 @@ const ToGalleryExtension = (Raw, ProductService) => {
 
 	const Files = Array.isArray(Latest.files) ? Latest.files : [];
 
+	const SignatureFile = Files.find(
+		(Each) =>
+			Each?.assetType ===
+				"Microsoft.VisualStudio.Services.VsixSignature" &&
+			typeof Each?.source === "string" &&
+			Each.source.length > 0,
+	);
+
+	const Signature =
+		typeof SignatureFile?.source === "string"
+			? SignatureFile.source
+			: typeof Raw.signature === "string"
+				? Raw.signature
+				: "";
+
+	const TranslationPrefix = "Microsoft.VisualStudio.Code.Translation.";
+
+	const CoreTranslations = Files.filter(
+		(Each) =>
+			typeof Each?.assetType === "string" &&
+			Each.assetType.startsWith(TranslationPrefix) &&
+			typeof Each?.source === "string" &&
+			Each.source.length > 0,
+	).map((Each) => [
+		Each.assetType.slice(TranslationPrefix.length).toUpperCase(),
+		{ fallbackUri: Each.source, uri: Each.source },
+	]);
+
 	const Download =
 		Files.find(
 			(Each) =>
@@ -433,7 +521,7 @@ const ToGalleryExtension = (Raw, ProductService) => {
 		assets: {
 			changelog: { fallbackUri: "", uri: "" },
 
-			coreTranslations: [],
+			coreTranslations: CoreTranslations,
 
 			download: { fallbackUri: Download, uri: Download },
 
@@ -450,7 +538,9 @@ const ToGalleryExtension = (Raw, ProductService) => {
 
 			repository: null,
 
-			signature: null,
+			signature: Signature
+				? { fallbackUri: Signature, uri: Signature }
+				: null,
 		},
 
 		categories: Array.isArray(Raw.categories) ? Raw.categories : [],
@@ -473,7 +563,7 @@ const ToGalleryExtension = (Raw, ProductService) => {
 
 		installCount: Number(Raw.installCount) || 0,
 
-		isSigned: false,
+		isSigned: Raw.isSigned === true || Signature.length > 0,
 
 		lastUpdated: Updated,
 
@@ -561,6 +651,8 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 		this.landFileService = fileService;
 
+		this.landAllowedExtensionsService = allowedExtensionsService;
+
 		this.landProductService = productService;
 
 		this.landTelemetryService = telemetryService;
@@ -611,9 +703,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 		const ProductVersion =
 			options?.productVersion ??
-			(typeof this.landProductService?.version === "string"
-				? { version: this.landProductService.version }
-				: undefined);
+			ProductVersionOption(this.landProductService);
 
 		const IncludePreRelease = options?.includePreRelease === true;
 
@@ -641,6 +731,15 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 							options?.compatible === true,
 
 						preRelease: IncludePreRelease,
+
+						exclude: Array.isArray(options?.exclude)
+							? options.exclude
+							: undefined,
+
+						source:
+							typeof options?.source === "string"
+								? options.source
+								: undefined,
 					},
 				]);
 
@@ -713,33 +812,52 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 			(Each) => Each?.preRelease === true,
 		);
 
+		const QueryOptions = {
+			targetPlatform: TargetPlatform,
+
+			productVersion:
+				Options.productVersion ??
+				ProductVersionOption(this.landProductService),
+
+			compatible: Options.compatible === true,
+
+			preRelease: IncludePreRelease,
+
+			version: RequestedVersion,
+
+			queryAllVersions: Options.queryAllVersions === true,
+
+			includeBlockedVersions:
+				Options.includeBlockedVersions === true,
+
+			source:
+				typeof Options.source === "string" ? Options.source : undefined,
+		};
+
+		// Mountain's single-identifier form returns the full version history;
+		// its multi-identifier form returns only the primary version per row.
+		// Asking for all versions therefore queries each identifier separately.
+		const Groups =
+			Options.queryAllVersions === true && IDs.length > 1
+				? IDs.map((Each) => [Each])
+				: [IDs];
+
 		try {
-			const Result = await MountainInvoke("extensions:query", [
-				IDs,
+			const Rows = [];
 
-				{
-					targetPlatform: TargetPlatform,
+			for (const Group of Groups) {
+				const Result = await MountainInvoke("extensions:query", [
+					Group,
 
-					productVersion:
-						Options.productVersion ??
-						(typeof this.landProductService?.version === "string"
-							? { version: this.landProductService.version }
-							: undefined),
+					QueryOptions,
+				]);
 
-					compatible:
-						Options.compatible === true,
+				if (Array.isArray(Result)) Rows.push(...Result);
+			}
 
-					preRelease: IncludePreRelease,
-
-					version: RequestedVersion,
-				},
-			]);
-
-			return (Array.isArray(Result) ? Result : [])
-				.map((Each) =>
-					ToGalleryExtension(Each, this.landProductService),
-				)
-				.filter(Boolean);
+			return Rows.map((Each) =>
+				ToGalleryExtension(Each, this.landProductService),
+			).filter(Boolean);
 		} catch {
 			return [];
 		}
@@ -770,10 +888,13 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		const Engine =
 			extension?.properties?.engine ?? extension?.engine ?? undefined;
 
+		const ResolvedProductVersion =
+			productVersion ?? ProductVersionOption(this.landProductService);
+
 		const ProductVersion =
-			typeof productVersion === "string"
-				? productVersion
-				: productVersion?.version;
+			typeof ResolvedProductVersion === "string"
+				? ResolvedProductVersion
+				: ResolvedProductVersion?.version;
 
 		if (
 			typeof Engine === "string" &&
@@ -784,7 +905,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 			return isEngineValid(
 				Engine,
 				ProductVersion,
-				productVersion?.date,
+				ResolvedProductVersion?.date,
 			);
 		}
 
@@ -810,7 +931,151 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 			productVersion,
 		);
 
-		return Compatible ? extension : null;
+		if (Compatible) return extension;
+
+		const Allowed = this.landAllowedExtensionsService;
+
+		if (
+			Allowed &&
+			typeof Allowed.isAllowed === "function" &&
+			Allowed.isAllowed({
+				id: extension?.identifier?.id,
+
+				publisherDisplayName: extension?.publisherDisplayName,
+			}) !== true
+		) {
+			return null;
+		}
+
+		// The current version is incompatible: ask the gallery for another
+		// compatible version, exactly like the upstream fallback.
+		const Result = await this.getExtensions(
+			[
+				{
+					...extension?.identifier,
+
+					hasPreRelease: extension?.hasPreReleaseVersion,
+
+					preRelease: includePreRelease,
+				},
+			],
+
+			{
+				compatible: true,
+
+				productVersion:
+					productVersion ??
+					ProductVersionOption(this.landProductService),
+
+				queryAllVersions: true,
+
+				targetPlatform,
+			},
+		);
+
+		return Result[0] ?? null;
+	}
+
+	/** Mountain's version rows merged by version string, with engine kept for filtering. */
+	async LandVersionEntries(
+		ID,
+
+		IncludePreRelease,
+
+		TargetPlatform,
+
+		Compatible,
+	) {
+		try {
+			const Result = await MountainInvoke("extensions:query", [
+				[ID],
+
+				{
+					compatible: Compatible === true,
+
+					productVersion: ProductVersionOption(
+						this.landProductService,
+					),
+
+					// `undefined` leaves Mountain's default (include pre-release);
+					// an explicit boolean filters as asked.
+					preRelease:
+						IncludePreRelease === undefined
+							? undefined
+							: !!IncludePreRelease,
+
+					targetPlatform:
+						typeof TargetPlatform === "string"
+							? TargetPlatform
+							: "",
+				},
+			]);
+
+			const Entries = Array.isArray(Result) ? Result : [];
+
+			const Merged = new Map();
+
+			for (const Entry of Entries) {
+				const EntryEngine =
+					typeof Entry?.engine === "string" &&
+					Entry.engine.length > 0
+						? Entry.engine
+						: typeof Entry?.engines?.vscode === "string"
+							? Entry.engines.vscode
+							: undefined;
+
+				const Updated = Number(Entry?.lastUpdated) || 0;
+
+				for (const Each of Entry?.versions ?? []) {
+					const Version =
+						typeof Each?.version === "string"
+							? Each.version
+							: "";
+
+					if (!Version) continue;
+
+					const Engine =
+						typeof Each?.engine === "string" &&
+						Each.engine.length > 0
+							? Each.engine
+							: EntryEngine;
+
+					const Platform = toTargetPlatform(
+						Each?.targetPlatform || TargetPlatform.UNIVERSAL,
+					);
+
+					const Existing = Merged.get(Version);
+
+					if (Existing) {
+						if (!Existing.targetPlatforms.includes(Platform)) {
+							Existing.targetPlatforms.push(Platform);
+						}
+
+						if (!Existing.engine && Engine) {
+							Existing.engine = Engine;
+						}
+
+						continue;
+					}
+
+					Merged.set(Version, {
+						date: new Date(Updated).toISOString(),
+
+						engine: Engine,
+
+						isPreReleaseVersion: VersionIsPreRelease(Version),
+
+						targetPlatforms: [Platform],
+
+						version: Version,
+					});
+				}
+			}
+
+			return Array.from(Merged.values());
+		} catch {
+			return [];
+		}
 	}
 
 	async getAllVersions(
@@ -822,51 +1087,17 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 		if (!ID) return [];
 
-		try {
-			const Result = await MountainInvoke("extensions:query", [
-				[ID],
+		const Entries = await this.LandVersionEntries(
+			ID,
 
-				{
-					targetPlatform:
-						typeof targetPlatform === "string"
-							? targetPlatform
-							: "",
+			includePreRelease,
 
-					preRelease: !!includePreRelease,
-				},
-			]);
+			targetPlatform,
 
-			const Entries = Array.isArray(Result) ? Result : [];
+			false,
+		);
 
-			const Out = [];
-
-			for (const Entry of Entries) {
-				for (const Each of Entry.versions ?? []) {
-					Out.push({
-						date: new Date(
-							Number(Entry.lastUpdated) || 0,
-						).toISOString(),
-
-						isPreReleaseVersion: VersionIsPreRelease(
-							Each.version,
-						),
-
-						targetPlatforms: [
-							toTargetPlatform(
-								Each.targetPlatform ||
-									TargetPlatform.UNIVERSAL,
-							),
-						],
-
-						version: Each.version || "",
-					});
-				}
-			}
-
-			return Out;
-		} catch {
-			return [];
-		}
+		return Entries.map(({ engine: _Engine, ...Rest }) => Rest);
 	}
 
 	async getAllCompatibleVersions(
@@ -876,16 +1107,24 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 		targetPlatform,
 	) {
-		const All = await this.getAllVersions(
-			extensionIdentifier,
+		const ID = IdentifierOf(extensionIdentifier);
+
+		if (!ID) return [];
+
+		const Entries = await this.LandVersionEntries(
+			ID,
 
 			includePreRelease,
 
 			targetPlatform,
+
+			true,
 		);
 
-		return All.filter((Each) =>
-			Each.targetPlatforms.some((Platform) =>
+		const ProductVersion = ProductVersionOption(this.landProductService);
+
+		return Entries.filter((Each) => {
+			const PlatformOk = Each.targetPlatforms.some((Platform) =>
 				isTargetPlatformCompatible(
 					Platform,
 
@@ -893,8 +1132,30 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 					targetPlatform,
 				),
-			),
-		);
+			);
+
+			if (!PlatformOk) return false;
+
+			// Mountain already filtered `engines.vscode` when `compatible` is
+			// set; re-check locally so a host that ignores the option still
+			// answers with compatible versions only.
+			if (
+				typeof Each.engine === "string" &&
+				Each.engine.length > 0 &&
+				typeof ProductVersion?.version === "string" &&
+				ProductVersion.version.length > 0
+			) {
+				return isEngineValid(
+					Each.engine,
+
+					ProductVersion.version,
+
+					ProductVersion.date,
+				);
+			}
+
+			return true;
+		}).map(({ engine: _Engine, ...Rest }) => Rest);
 	}
 
 	async EnsureDownloaded(Identifier, Version, TargetPlatform, Options) {
@@ -1003,8 +1264,92 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		}
 	}
 
-	async downloadSignatureArchive(extension, location) {
-		// Mountain exposes no signature archive handler.
+	async downloadSignatureArchive(extension, location, token) {
+		const Signature = extension?.assets?.signature;
+
+		const URL =
+			typeof Signature?.uri === "string" && Signature.uri.length > 0
+				? Signature.uri
+				: typeof Signature?.fallbackUri === "string"
+					? Signature.fallbackUri
+					: "";
+
+		if (!URL) {
+			// Match upstream: a gallery extension without a signature asset has
+			// no archive to download.
+			throw new Error("No signature asset found");
+		}
+
+		if (!this.landFileService) {
+			throw new Error(
+				"extensionGallery: file service unavailable for signature archive",
+			);
+		}
+
+		if (typeof fetch !== "function") {
+			throw new Error(
+				"extensionGallery: fetch unavailable for signature archive",
+			);
+		}
+
+		if (token?.isCancellationRequested === true) {
+			throw new Error("extensionGallery: signature archive download cancelled");
+		}
+
+		const Controller =
+			typeof AbortController === "function"
+				? new AbortController()
+				: undefined;
+
+		let Subscription;
+
+		let Timer;
+
+		if (Controller) {
+			if (typeof token?.onCancellationRequested === "function") {
+				Subscription = token.onCancellationRequested(() => {
+					try {
+						Controller.abort();
+					} catch {
+						/* swallow */
+					}
+				});
+			}
+
+			Timer = setTimeout(() => {
+				try {
+					Controller.abort();
+				} catch {
+					/* swallow */
+				}
+			}, AssetFetchTimeoutMs);
+		}
+
+		try {
+			const Response = await fetch(
+				URL,
+
+				Controller ? { signal: Controller.signal } : undefined,
+			);
+
+			if (!Response.ok) {
+				throw new Error(
+					`extensionGallery: signature archive download failed (${Response.status})`,
+				);
+			}
+
+			const Bytes = new Uint8Array(await Response.arrayBuffer());
+
+			await this.landFileService.writeFile(location, VSBuffer.wrap(Bytes));
+		} finally {
+			clearTimeout(Timer);
+
+			try {
+				Subscription?.dispose?.();
+			} catch {
+				/* swallow */
+			}
+		}
 	}
 
 	async reportStatistic(publisher, name, version, type) {
@@ -1013,7 +1358,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 	}
 
 	async getReadme(extension, token) {
-		return await this.FetchText(extension, "README.md");
+		return await this.FetchText(extension, "README.md", token);
 	}
 
 	async getManifest(extension, token) {
@@ -1058,11 +1403,87 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 	}
 
 	async getChangelog(extension, token) {
-		return await this.FetchText(extension, "CHANGELOG.md");
+		return await this.FetchText(extension, "CHANGELOG.md", token);
 	}
 
-	async getCoreTranslation(extension, languageId) {
-		return null;
+	async getCoreTranslation(extension, languageId, token) {
+		const Locale = String(languageId ?? "").toUpperCase();
+
+		if (!Locale) return null;
+
+		const Assets = Array.isArray(extension?.assets?.coreTranslations)
+			? extension.assets.coreTranslations
+			: [];
+
+		const Asset = Assets.find(
+			(Each) =>
+				Array.isArray(Each) &&
+				String(Each[0]).toUpperCase() === Locale,
+		)?.[1];
+
+		const URL =
+			typeof Asset?.uri === "string" && Asset.uri.length > 0
+				? Asset.uri
+				: typeof Asset?.fallbackUri === "string"
+					? Asset.fallbackUri
+					: "";
+
+		if (!URL || typeof fetch !== "function") return null;
+
+		if (token?.isCancellationRequested === true) return null;
+
+		const Controller =
+			typeof AbortController === "function"
+				? new AbortController()
+				: undefined;
+
+		let Subscription;
+
+		let Timer;
+
+		if (Controller) {
+			if (typeof token?.onCancellationRequested === "function") {
+				Subscription = token.onCancellationRequested(() => {
+					try {
+						Controller.abort();
+					} catch {
+						/* swallow */
+					}
+				});
+			}
+
+			Timer = setTimeout(() => {
+				try {
+					Controller.abort();
+				} catch {
+					/* swallow */
+				}
+			}, AssetFetchTimeoutMs);
+		}
+
+		try {
+			const Response = await fetch(
+				URL,
+
+				Controller ? { signal: Controller.signal } : undefined,
+			);
+
+			if (!Response.ok) return null;
+
+			const Text = await Response.text();
+
+			return Text ? JSON.parse(Text) : null;
+		} catch {
+			return null;
+		} finally {
+			clearTimeout(Timer);
+
+			try {
+				Subscription?.dispose?.();
+			} catch {
+				/* swallow */
+			}
+		}
 	}
 
 	async getExtensionsControlManifest() {
@@ -1091,9 +1512,13 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		};
 	}
 
-	async FetchText(extension, Path) {
+	async FetchText(extension, Path, Token) {
+		let Subscription;
+
 		try {
 			if (typeof fetch !== "function") return "";
+
+			if (Token?.isCancellationRequested === true) return "";
 
 			const Template =
 				this.landProductService?.extensionsGallery?.resourceUrlTemplate;
@@ -1115,13 +1540,41 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 				)
 				.replace("{path}", Path);
 
-			const Response = await fetch(URL);
+			const Controller =
+				typeof AbortController === "function"
+					? new AbortController()
+					: undefined;
+
+			if (
+				Controller &&
+				typeof Token?.onCancellationRequested === "function"
+			) {
+				Subscription = Token.onCancellationRequested(() => {
+					try {
+						Controller.abort();
+					} catch {
+						/* swallow */
+					}
+				});
+			}
+
+			const Response = await fetch(
+				URL,
+
+				Controller ? { signal: Controller.signal } : undefined,
+			);
 
 			if (!Response.ok) return "";
 
 			return await Response.text();
 		} catch {
 			return "";
+		} finally {
+			try {
+				Subscription?.dispose?.();
+			} catch {
+				/* swallow */
+			}
 		}
 	}
 };

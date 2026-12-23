@@ -25,12 +25,17 @@
 //!   query's `folderQueries` as `options.folders` so Mountain searches the
 //!   workspace the renderer opened (`?folder=`) even when its own workspace
 //!   folders were not synced.
+//! - Every provider call carries a `wind-<salt>-<n>` correlation id; a
+//!   cancelled provider token sends a `MountainIPCReceiveMessage` `Cancel`
+//!   envelope for that id so Mountain aborts the search task and flips the
+//!   ripgrep cancellation flag (`IPC::Cancellation::BindCurrent`).
 //! - Refuses a missing module or a skip by returning `Report::default()`.
 //!
 //! ## Limits
 //!
-//! - Cancellation is not forwarded (`search:cancel` needs Mountain's internal
-//!   search id); an aborted query still resolves.
+//! - Cancellation is cooperative: an aborted query rejects and Mountain stops
+//!   at its next boundary; results already delivered through the progress
+//!   callback stay delivered.
 //! - Only the `file` scheme is served; other schemes have no provider.
 
 use std::path::{Path, PathBuf};

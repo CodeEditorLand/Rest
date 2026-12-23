@@ -41,9 +41,13 @@
 //!   owns that verification.
 //! - The other registry contracts (`mainProcessService`,
 //!   `sharedProcessService`, `searchService`, `IExtensionsScannerService`) are
-//!   not realised here: Rest ships no provider module for them, and the
-//!   workbench already reaches Mountain through the IPCRenderer polyfill,
-//!   `Rewrite::Search` and `Rewrite::Builtin`.
+//!   not realised here: Rest ships no provider module for them. The
+//!   IPC/shared-process contracts are served by `Rewrite/Polyfill/IPCRenderer`
+//!   over the upstream `window.vscode.ipcRenderer` and
+//!   `window.vscode.ipcMessagePort` globals, the electron-browser search
+//!   contract by `Rewrite::Search`, and the electron-browser scanner contract
+//!   by `Rewrite::Builtin`. The browser search and browser scanner variants are
+//!   not rewritten; the desktop product uses the electron-browser modules.
 //!
 //! Because: the product policy resolves the store's `Substitute` rows when it
 //! has them, or the contracts Rest ships a provider for otherwise, and its

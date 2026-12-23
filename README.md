@@ -167,15 +167,20 @@ The crate is a bounded set of modules rather than one pipeline function:
     value (`Layout::Struct`): `src` in, `Target/Microsoft/VSCode` out, `out/`
     and `extensions/` beside it. The rewritten output includes
     `ExtHostShim.Written` alongside the builtin, search, telemetry and asset
-    rewrite outputs.
+    rewrite outputs. The `vsda` package is omitted from the placed runtime
+    dependencies: the workspace copy is a stub with no `validator`/`signer`
+    exports, so the server takes its no-vsda path (`_vsdaMod = null`) and
+    accepts an unsigned WebSocket handshake; the build prints
+    `vsda\tomitted` naming that consequence.
 
 - **Product Flavours.**
 
     `Flavor::Enum` is the closed set of products Rest can build: `Server` (the
     node server, which serves the tree itself), `Static` (the static tree),
     `ExtensionHost`, `ExtensionHostWorker`, `Desktop` (legacy, kept for
-    measurement) and `IPC` (declared, not yet implemented). An unknown spelling
-    is reported and the run ends - never defaulted.
+    measurement) and `IPC` (the static workbench served over Tauri IPC with the
+    node extension host). An unknown spelling is reported and the run ends -
+    never defaulted.
 
 - **Stylesheet Provider.**
 
@@ -201,9 +206,14 @@ The crate is a bounded set of modules rather than one pipeline function:
 - **Bundling.**
 
     `Bundle::Mode::Enum` names the four builds: `SingleFile` (the default),
-    `Bundle` (concatenate entries), `Watch` (rebuild on change) and `Esbuild`
-    (an explicitly selected fallback, never a rescue). The builder runs the
-    mode; the configuration shape is shared with single-file compilation.
+    `Bundle` (concatenate entries), `Watch` (a watch-mode request that currently
+    runs one build; live file watching is `Rest Watch`) and `Rolldown` (an
+    explicitly selected bundler, never a fallback). The builder runs the mode;
+    the configuration shape is shared with single-file compilation.
+    `Rest WorkbenchBundle --Request <path> --Out <dir>` is the Rest-Sky
+    workbench producer: it validates a `land.rest.bundle.request.v1`, bundles
+    the selected workbench entry with Rolldown, and publishes `manifest.json`
+    plus the produced files (see `Documentation/GitHub/RestSkyBundleProtocol.md`).
 
 - **Upstream Rewrites.**
 
@@ -216,8 +226,11 @@ The crate is a bounded set of modules rather than one pipeline function:
     `FileProtocol` (routes to `extensions:get` / `file:read`), `IPCRenderer`
     (real Tauri listeners and event mapping), `Process` (nativeHost commands),
     `Search` (`clearCache`), host-aware `Webview` (`BlobScript` and CSP),
-    `CELExposeAccessor` (exposes `OutputChannelRegistry` and `Decorations` plus
-    aliases) and `ModuleBootstrap` (the MessagePort pair).
+    `CELExposeAccessor` (exposes `OutputChannelRegistry`, `Decorations`,
+    `TerminalLinkProvider`/`TerminalCompletion`/`TerminalQuickFix`/
+    `TerminalProfile`, `Comment`/`CommentService` (`ICommentService`),
+    `Webview`/`WebviewService` (`IWebviewService`) and their `*Service` aliases)
+    and `ModuleBootstrap` (the MessagePort pair).
 
 - **Typed Substitutions.**
 
@@ -230,7 +243,9 @@ The crate is a bounded set of modules rather than one pipeline function:
     providers: the telemetry service
     (`CELTelemetryService.js`, forwarding to Mountain's
     `customEndpointTelemetry:publicLog*` handlers), both workbench update
-    variants (`CELUpdateService.js`, calling Mountain's `update:*` handlers),
+    variants (`CELUpdateService.js`, calling Mountain's
+    `update:checkForUpdates`/`downloadUpdate`/`applyUpdate`/`quitAndInstall`/
+    `isLatestVersion`/`_applySpecificUpdate` handlers),
     and the extension gallery (`CELGalleryService.js`, extending the copied
     `CELNativeExtensionGalleryService.js` and calling Mountain's `extensions:*`
     handlers). It also runs in the live watch `Pipeline`.
@@ -283,8 +298,8 @@ The crate is a bounded set of modules rather than one pipeline function:
 
     `Configuration/Build.rs` compiles the crate's own typed sources
     (`Inline/Runtime/*.ts` and `Rewrite/Program/**/*.ts`) to `JavaScript` in
-    `OUT_DIR` with `esbuild` and includes the result. What the emitter uses is
-    compiled code, not a hand-written string.
+    `OUT_DIR` with the in-process `OXC` pipeline and includes the result. What
+    the emitter uses is compiled code, not a hand-written string.
 
 - **Self-Hosted NPM Package.**
 
@@ -306,7 +321,7 @@ The crate is a bounded set of modules rather than one pipeline function:
 
 | Principle                    | Description                                                                                                                                                              | Key Components                                            |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
-| **OXC Is the Compiler**      | Parsing, transformation and code generation are native `OXC` calls. `Esbuild` is an explicitly selected mode, never a fallback.                                          | `Compiler`, `Bundle::Mode`, `Configuration`               |
+| **OXC Is the Compiler**      | Parsing, transformation and code generation are native `OXC` calls. `Rolldown` is the explicitly selected bundler, never a fallback.                                      | `Compiler`, `Bundle::Mode`, `Configuration`               |
 | **One Parse Per File**       | The allocator and the AST it owns are dropped together at the end of one compile block. Nothing re-parses a file to check it.                                            | `Compiler::Struct::Compile`, `Compiler::Parse`            |
 | **Typed Options Everywhere** | Every configuration and CLI shape lives in `Configuration/` or `CLI/`; a stage derives its options from the compiler's options in one place.                             | `Configuration`, `CLI::Options`, `Configuration::Profile` |
 | **One Layout, One Value**    | The two trees and three directory names a run rests on are one `Layout::Struct`; a run cannot take the target tree from one place and `out` from another.                | `Layout`, `Layout::Default`, `Server`                     |
@@ -336,7 +351,7 @@ graph LR
         CLI["CLI::Dispatch<br/>compile / watch / server / land"]:::compile
         Config["Configuration - typed options"]:::compile
         Compiler["Compiler - parse → transform → generate"]:::compile
-        Bundle["Bundle - SingleFile / Bundle / Watch / Esbuild"]:::compile
+        Bundle["Bundle - SingleFile / Bundle / Watch / Rolldown"]:::compile
         CLI --> Config
         Config --> Compiler
         Config --> Bundle
@@ -412,7 +427,7 @@ graph LR
 | `Rest` ⛱️ → `Water` 💧      | In-process library call                  | `Compile::Probe!` compiles probe `.ts` with Rest as a library        |
 | `Rest` ⛱️ → `Store` 🗃️     | `Knowledge.redb` + `Model/*.md`          | Published artefact digest, fact tables and projections               |
 | `Rest` ⛱️ → `OXC`          | Direct call                              | `TypeScript` 5.x parsing, transformation and code generation         |
-| `Rest` ⛱️ → `esbuild`      | Subprocess (explicit mode)               | `Bundle::Mode::Esbuild` and the build-time `Runtime`/`Program` pass  |
+| `Rest` ⛱️ → `Rolldown`     | In-process library (explicit mode)       | `Bundle::Mode::Rolldown` and the `WorkbenchBundle` producer          |
 | `Rest` ⛱️ → `lightningcss` | Direct call                              | Stylesheet parse, transform and print                                |
 
 ---
@@ -423,14 +438,14 @@ graph LR
 | ----------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Library Entry     | `Configuration/Source/Library.rs`        | Declares the crate's bounded contexts and re-exports them under `Rest::*` names.                                                                                                                 |
 | Binary Entry      | `Configuration/Source/Main.rs`           | The only executable target: registers reducers, brings up telemetry and hands the process to `CLI::Dispatch`.                                                                                    |
-| CLI Surface       | `Configuration/Source/CLI/Command.rs`    | The one clap surface: `compile`, `watch`, `land`, `reach`, `explore`, `model`, `facts`, `server`, `artifact` and walk flags.                                                                     |
+| CLI Surface       | `Configuration/Source/CLI/Command.rs`    | The one clap surface: `compile`, `watch`, `land`, `reach`, `explore`, `model`, `facts`, `server`, `artifact`, `WorkbenchBundle` and walk flags.                                                  |
 | CLI Dispatch      | `Configuration/Source/CLI/Dispatch.rs`   | The one branch over the verbs; each verb is its own module (`Compile`, `Watch`, `Server`, `Artifact`, `Fact`, `Model`, ...).                                                                     |
 | CLI Options       | `Configuration/Source/CLI/Options.rs`    | The walk options (`Exclude`, `Parallel`, `Pattern`, `Root`, `Separator`) turned into owned values once.                                                                                          |
 | OXC Compiler      | `Configuration/Source/Compiler.rs`       | Options, running totals and the one `Compile` method: parse, transform and generate under one allocator.                                                                                         |
 | Compiler Run      | `Configuration/Source/Compiler/Run.rs`   | Walks entries, compiles each file, reports diagnostics, summary and failure.                                                                                                                     |
 | Compiler Watch    | `Configuration/Source/Compiler/Watch.rs` | Rebuilds the changed file on every write under the watched root.                                                                                                                                 |
 | Configuration     | `Configuration/Source/Configuration.rs`  | The typed option shapes every pass reads, plus `ModuleFormat`.                                                                                                                                   |
-| Bundle            | `Configuration/Source/Bundle.rs`         | The bundler entry answer and its relations: `Builder`, `Entry`, `Mode`, `Outcome`, `Esbuild`.                                                                                                    |
+| Bundle            | `Configuration/Source/Bundle.rs`         | The bundler entry answer and its relations: `Builder`, `Entry`, `Manifest`, `Mode`, `Outcome`, `Rolldown`, `Workbench`.                                                                          |
 | Server            | `Configuration/Source/Server.rs`         | The `server` verb's orchestration: gates, staging, compile and the ordered phases.                                                                                                               |
 | Server Phases     | `Configuration/Source/Server/`           | `Staging`, `File`, `Dependency`, `Carry`, `Stylesheet`, `Generated`, `Map`.                                                                                                                      |
 | Style             | `Configuration/Source/Style.rs`          | CSS compilation provider over `lightningcss` (`Compile`, `Bundle`).                                                                                                                              |
@@ -455,7 +470,7 @@ graph LR
 | Flavor            | `Configuration/Source/Flavor.rs`         | The closed set of products Rest can build and its declared spellings.                                                                                                                            |
 | Build (walk)      | `Configuration/Source/Build.rs`          | The per-entry operation the default walk calls: compiles one TypeScript file with `Compiler::Struct::Compile` and returns a `(source, emitted)` map; a directory walk is the caller's job.       |
 | Land              | `Configuration/Source/Land.rs`           | The `land` verb: compiles Land's own Element `TypeScript` into `Target/Land`.                                                                                                                    |
-| Build Script      | `Configuration/Build.rs`                 | Bakes `CARGO_PKG_VERSION`, compiles `Inline/Runtime` and `Rewrite/Program` to `JavaScript` with `esbuild`.                                                                                       |
+| Build Script      | `Configuration/Build.rs`                 | Bakes `CARGO_PKG_VERSION`, compiles `Inline/Runtime` and `Rewrite/Program` to `JavaScript` with the in-process `OXC` pipeline.                                                                   |
 | NPM Module        | `Configuration/Source/NPM/Index.ts`      | The package's `main`: `run()` and `getVersion()` over the platform binary.                                                                                                                       |
 | NPM CLI           | `Configuration/Source/Bin/Rest.ts`       | The `Rest` command wrapper: locates the binary beside itself and passes the exit status through.                                                                                                 |
 | Package Script    | `Configuration/Source/prepublishOnly.sh` | Compiles `NPM` and `Bin` with Rest itself into `Target/NPM` and `Target/Bin`.                                                                                                                    |
@@ -490,7 +505,7 @@ Element/Rest/
 │       │   ├── Metric.rs / Write.rs
 │       ├── Configuration.rs     # Typed option shapes
 │       │   └── Compile / Compiler / Parse / Transform / Generate / Bundle / NLS / Worker / Profile / Effective / ModuleFormat
-│       ├── Bundle.rs            # Builder, Entry, Mode, Outcome, Esbuild
+│       ├── Bundle.rs            # Builder, Entry, Manifest, Mode, Outcome, Rolldown, Workbench
 │       ├── Server.rs            # Staged server build and ordered phases
 │       │   └── Staging / File / Dependency / Carry / Stylesheet / Generated / Map
 │       ├── Style.rs             # lightningcss provider (Compile, Bundle)
@@ -558,8 +573,9 @@ orchestrates the build; **Water** uses Rest as a library to compile probe
 ### Prerequisites 📦
 
 - **`Rust`** 1.95.0 or later (edition 2024)
-- **`esbuild`** on `PATH` (the build script compiles `Inline/Runtime` and
-  `Rewrite/Program` `TypeScript` with it)
+- No external bundler on `PATH`: the build script compiles `Inline/Runtime` and
+  `Rewrite/Program` `TypeScript` with the in-process `OXC` pipeline, and
+  workbench bundling uses the `rolldown` crate.
 - **`Node.js`** 24 or later and **npm** for the `@codeeditorland/rest` package
 - A `VS Code` checkout at `Dependency/Microsoft/Dependency/Editor` for `server`,
   `facts`, `model`, `reach` and `explore`

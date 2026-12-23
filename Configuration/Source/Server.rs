@@ -21,6 +21,14 @@
 //!   update and extension-gallery providers), the
 //!   `Builtin`/`Search`/`Telemetry`/`ExtHostShim`/`Asset` passes; each is
 //!   marker- or content-guarded and skipped by `Disable`.
+//! - `MUST` omit the `vsda` package from the placed runtime dependencies and
+//!   print `vsda\tomitted` naming the consequence (mechanism: the package
+//!   filter and the `Vsda_Omitted` note). `vsda` is VS Code's signing module;
+//!   the workspace copy is a stub with no `validator`/`signer` exports, and
+//!   the server calls `new vsda.validator()` on every WebSocket upgrade when
+//!   the directory exists, which throws and drops the connection. With the
+//!   directory absent the server sets `_vsdaMod = null` and accepts the
+//!   unsigned handshake.
 //!
 //! ## Limits
 //!
@@ -30,6 +38,11 @@
 //!   exists; a failed record prints and does not fail the build.
 //! - Does not roll back a failed phase; the final target is untouched until
 //!   `Staging::Swap`.
+//! - Does not sign the WebSocket handshake: no real `vsda` signing module is
+//!   available in this workspace, so the served tree deliberately performs the
+//!   unsigned handshake. Replacing the workspace stub with a real `vsda`
+//!   package and relaxing this omission filter to place it is the path to a
+//!   signed handshake; `Rest` cannot verify or mint signatures itself.
 //!
 //! Implementation detail: `Exclude` is the compile exclusion list used only by
 //! `Fn`.
@@ -260,17 +273,24 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let mut Omitted:Vec<String> = Vec::new();
 
+	let mut Vsda_Omitted = false;
+
 	let Packages:Vec<Dependency::Package> = Packages
 		.into_iter()
 		.filter(|Each| {
-			let Keep = Each.Name != "vsda"
-				&& Each
-					.Sides
-					.iter()
-					.any(|Side| Needed.contains(&Side.as_str()))
+			if Each.Name == "vsda" {
+				Vsda_Omitted = true;
+
+				return false;
+			}
+
+			let Keep = Each
+				.Sides
+				.iter()
+				.any(|Side| Needed.contains(&Side.as_str()))
 				&& (!Lean_Dropped.contains(&Each.Name));
 
-			if !Keep && Each.Name != "vsda" {
+			if !Keep {
 				Omitted.push(Each.Name.clone());
 			}
 
@@ -283,6 +303,14 @@ pub async fn Fn() -> anyhow::Result<()> {
 			"filter	dropped {} package(s) (product={Product_Name}): {}",
 			Omitted.len(),
 			Omitted.join(", ")
+		);
+	}
+
+	if Vsda_Omitted {
+		println!(
+			"vsda\tomitted\tworkspace vsda is a stub (no validator/signer \
+			 exports); the server skips signing and accepts the unsigned \
+			 WebSocket handshake"
 		);
 	}
 

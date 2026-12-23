@@ -694,7 +694,19 @@ fn InstallWritesProvidersAndReplacesOnce() {
 
 	assert!(Update.contains(Substitute::Install::UpdateMarker));
 
-	assert!(Update.contains("update:checkForUpdates"));
+	for Verb in [
+		"update:checkForUpdates",
+		"update:downloadUpdate",
+		"update:applyUpdate",
+		"update:quitAndInstall",
+		"update:isLatestVersion",
+		"update:_applySpecificUpdate",
+	] {
+		assert!(
+			Update.contains(Verb),
+			"the update provider wires {Verb}"
+		);
+	}
 
 	assert!(Update.contains("IUpdateService"));
 

@@ -32,18 +32,39 @@
  * - An automatic check is skipped only when the `update.mode` setting is
  *   `none` or `manual`; an explicit check always asks Mountain (mechanism:
  *   the `explicit` branch in `checkForUpdates`).
+ * - `applyUpdate` moves to `State.Ready` only when Mountain answers
+ *   `{ applied: true }`; a missing confirmation or an `error` field is reported
+ *   in `State.Idle` (mechanism: the result check inside `try`).
+ * - `quitAndInstall` moves to `State.Restarting` only when Mountain answers
+ *   `{ applied: true, quitting: true }`; a refusal leaves the service in
+ *   `State.Idle` with the error (mechanism: the result check inside `try`).
+ * - `_applySpecificUpdate` asks Mountain to stage, verify and open the chosen
+ *   package and requires `{ applied: true }`; a refusal is surfaced in
+ *   `State.Idle` and rethrown instead of being swallowed (mechanism: the
+ *   `throw` in the catch branch).
+ * - Update state machine: `Idle -> CheckingForUpdates -> AvailableForDownload
+ *   -> Downloading -> Downloaded -> Updating -> Ready -> Restarting`; any
+ *   failed Mountain result returns to `Idle` with the error (mechanism: the
+ *   state assignments in each method).
  * - Carries the `LAND_SUBSTITUTE_UPDATE` legal-comment marker for idempotent
  *   placement.
  *
  * ## Limits
  *
- * - Mountain's `update:applyUpdate` / `update:quitAndInstall` open the cached
- *   installer detached; they do not install or quit the process themselves, so
- *   the service marks the update `Ready`/`Restarting` after the hand-off.
+ * - Mountain's `update:applyUpdate` / `update:quitAndInstall` select the
+ *   highest-version cached installer, verify cache containment, a non-empty
+ *   file and an optional `.sha256` sidecar, and open the installer detached;
+ *   `quitAndInstall` also requests `AppHandle::exit(0)`. The service marks the
+ *   update `Ready`/`Restarting` after that hand-off, not after the installer
+ *   finishes.
  * - `_getInitialState` is not a channel method here: the service starts in
  *   `State.Idle(UpdateType.Archive)`.
- * - `_applySpecificUpdate` reaches Mountain's stub ack; no specific package is
- *   installed.
+ * - `_applySpecificUpdate` opens a specific package without a version
+ *   comparison (a same-version reinstall is allowed) and does not quit the
+ *   app; the release feed carries no manifest checksum or signature, so
+ *   cryptographic verification depends on an optional `.sha256` sidecar.
+ * - `setInternalOrg` and `setEarlyStagingDefault` still reach Mountain's
+ *   documented no-op acks.
  */
 
 /*! LAND_SUBSTITUTE_UPDATE */
@@ -313,7 +334,15 @@ let MountainUpdateService = class MountainUpdateService extends Disposable {
 		}
 
 		try {
-			await MountainInvoke("update:applyUpdate", []);
+			const Result = await MountainInvoke("update:applyUpdate", []);
+
+			if (!Result || Result.applied !== true) {
+				throw new Error(
+					Result?.error
+						? String(Result.error)
+						: "Mountain did not confirm the update was applied",
+				);
+			}
 
 			if (Current) {
 				this.state = State.Ready(Current, true, false);
@@ -331,7 +360,19 @@ let MountainUpdateService = class MountainUpdateService extends Disposable {
 		const Current = this._state?.update;
 
 		try {
-			await MountainInvoke("update:quitAndInstall", []);
+			const Result = await MountainInvoke("update:quitAndInstall", []);
+
+			if (
+				!Result ||
+				Result.applied !== true ||
+				Result.quitting !== true
+			) {
+				throw new Error(
+					Result?.error
+						? String(Result.error)
+						: "Mountain did not accept quit-and-install",
+				);
+			}
 
 			if (Current) {
 				this.state = State.Restarting(Current);
@@ -359,11 +400,21 @@ let MountainUpdateService = class MountainUpdateService extends Disposable {
 
 	async _applySpecificUpdate(packagePath) {
 		try {
-			await MountainInvoke("update:_applySpecificUpdate", [
+			const Result = await MountainInvoke("update:_applySpecificUpdate", [
 				packagePath,
 			]);
-		} catch {
-			// A stub ack or an absent host leaves the state unchanged.
+
+			if (!Result || Result.applied !== true) {
+				throw new Error(
+					Result?.error
+						? String(Result.error)
+						: "Mountain did not apply the specific update",
+				);
+			}
+		} catch (Error) {
+			this.state = State.Idle(UpdateType.Archive, ErrorText(Error));
+
+			throw Error;
 		}
 	}
 

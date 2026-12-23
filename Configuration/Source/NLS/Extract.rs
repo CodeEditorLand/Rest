@@ -41,6 +41,9 @@
 //! - `Modules` omits a module whose calls have no literal key and default
 //!   message, and keeps only an array-of-string-literal `comment`; any other
 //!   comment shape is omitted from the key's info object.
+//! - `Modules` treats only a string-literal or info-object key as a key: the
+//!   built-code numeric index form is skipped by `Modules`, while `Messages`
+//!   and `Tree` still accept it.
 //!
 //! Implementation detail: `Keys`, `Messages_Keys`, `Messages_With`, `Callee`,
 //! `Key_Of`, `Literal`, `Module_Keys`, `Module_Of` and `Module_ID` are helpers
@@ -304,7 +307,7 @@ fn Module_ID(Root:&Path, Path:&Path) -> String {
 		"js" | "mjs" | "cjs" | "ts" | "mts" | "cts" | "tsx" | "jsx" => {
 			let Suffix = format!(".{Extension}");
 
-			Text.strip_suffix(&Suffix).unwrap_or(&Text).to_string()
+			Text.strip_suffix(Suffix.as_str()).unwrap_or(&Text).to_string()
 		},
 
 		_ => Text,

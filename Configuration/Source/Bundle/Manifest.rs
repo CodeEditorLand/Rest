@@ -134,7 +134,8 @@ pub struct File {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Runtime {
-	/// The root the workbench's `FileAccess` resolves `vs/**` against.
+	/// The runtime root the workbench's `FileAccess` resolves computed imports
+	/// against; in bundled mode it is under the manifest `base`.
 	#[serde(rename = "vscodeFileRoot")]
 	pub VscodeFileRoot:String,
 
