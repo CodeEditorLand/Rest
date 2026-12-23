@@ -341,3 +341,7 @@ path = "Test/WatchLive.rs"
 [[test]]
 name = "WatchMachine"
 path = "Test/WatchMachine.rs"
+
+[[test]]
+name = "WatchAtlas"
+path = "Test/WatchAtlas.rs"

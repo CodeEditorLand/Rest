@@ -20,6 +20,8 @@
 //! - Single-root mode rebuilds the changed file under `Output` with `Exclude`
 //!   empty; the live workspace watch is described in `Live.rs`.
 
+pub mod AtlasManifest;
+
 pub mod Inject;
 
 pub mod Live;
