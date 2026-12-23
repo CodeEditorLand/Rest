@@ -1,4 +1,4 @@
-//! # CLI::Run::Watch::AtlasManifest: the Watch machine's Atlas nodes
+//! # CLI::Run::Watch::AtlasNodes: the Watch machine's Atlas nodes
 //!
 //! ## Contract
 //!
@@ -12,16 +12,16 @@
 //! - A declaration only: Exchange scans the constant into the Atlas; the live
 //!   watcher does not read it.
 //! - The parent is the `Machine.rs` file node so the semantic tree connects to
-//!   its source; the manifest file itself is the `manifest` attribute.
+//!   its source; the node file itself is the `nodes` attribute.
 
 /// The Atlas nodes of the Watch state machine.
-pub const NODES:&str = r#"Rest.Watch|StateMachine|Land/Element/Rest/Configuration/Source/CLI/Run/Watch/Machine.rs|manifest=Land/Element/Rest/Configuration/Source/CLI/Run/Watch/AtlasManifest.rs,owner=Rest,version=0.1
+pub const NODES:&str = r#"Rest.Watch|StateMachine|Land/Element/Rest/Configuration/Source/CLI/Run/Watch/Machine.rs|nodes=Land/Element/Rest/Configuration/Source/CLI/Run/Watch/AtlasNodes.rs,owner=Rest,version=0.1
 Rest.Watch.Idle|State|Rest.Watch|
 Rest.Watch.Watching|State|Rest.Watch|
 Rest.Watch.Classified|State|Rest.Watch|
 Rest.Watch.Compiling|State|Rest.Watch|
 Rest.Watch.Realizing|State|Rest.Watch|
-Rest.Watch.Applying|State|Rest.Watch|
+Rest.Watch.Applying|State|Rest.Watch| 
 Rest.Watch.Failed|State|Rest.Watch|
 Rest.Watch.Backoff|State|Rest.Watch|
 Rest.Watch.Transition.Idle.Start|Transition|Rest.Watch|From=Idle,Event=Start,To=Watching,Guard=Watch

@@ -1,16 +1,17 @@
-//! # Test::WatchAtlas: the Watch manifest matches the declared machine
+//! # Test::WatchAtlas: the Watch Atlas nodes match the declared machine
 //!
 //! ## Contract
 //!
-//! - `Manifest_Matches_Machine_Rows`: `AtlasManifest::NODES` MUST carry one
+//! - `Atlas_Nodes_Match_Machine_Rows`: `AtlasNodes::NODES` MUST carry one
 //!   `State` node per `Machine::States()` and one `Transition` node per
 //!   `Machine::Rows()` with matching `From`, `Event`, `To` and `Guard`.
-//! - `Manifest_Is_Connected_To_Source`: the root node's parent MUST be the
-//!   `Machine.rs` file node and the root MUST name the manifest file.
+//! - `Atlas_Nodes_Are_Connected_To_Source`: the root node's parent MUST be the
+//!   `Machine.rs` file node and the root MUST name the Atlas node file.
 //!
 //! ## Limits
 //!
-//! - Parses the manifest constant; it does not open a store or read the Atlas.
+//! - Parses the Atlas node constant; it does not open a store or read the
+//!   Atlas.
 //! - The transition attributes are strings; equality is by text.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -35,7 +36,7 @@
 use std::collections::BTreeSet;
 
 use Composite::Atlas::{Atlas, Node};
-use LibraryRest::CLI::Run::Watch::{AtlasManifest, Machine};
+use LibraryRest::CLI::Run::Watch::{AtlasNodes, Machine};
 
 /// One attribute value by key.
 fn Attribute(Node:&Node, Key:&str) -> String {
@@ -47,9 +48,9 @@ fn Attribute(Node:&Node, Key:&str) -> String {
 }
 
 #[test]
-fn Manifest_Matches_Machine_Rows() {
+fn Atlas_Nodes_Match_Machine_Rows() {
 	let Nodes =
-		Atlas::Parse_Nodes(AtlasManifest::NODES, None).expect("manifest nodes");
+		Atlas::Parse_Nodes(AtlasNodes::NODES, None).expect("Atlas nodes");
 
 	let States:BTreeSet<String> = Nodes
 		.iter()
@@ -60,21 +61,14 @@ fn Manifest_Matches_Machine_Rows() {
 	let Expected_States:BTreeSet<String> =
 		Machine::States().into_iter().collect();
 
-	assert_eq!(
-		States, Expected_States,
-		"manifest states match Machine::States"
-	);
+	assert_eq!(States, Expected_States, "Atlas states match Machine::States");
 
 	let Transitions:Vec<&Node> =
 		Nodes.iter().filter(|Each| Each.Kind == "Transition").collect();
 
 	let Rows = Machine::Rows();
 
-	assert_eq!(
-		Transitions.len(),
-		Rows.len(),
-		"manifest transitions match rows"
-	);
+	assert_eq!(Transitions.len(), Rows.len(), "Atlas transitions match rows");
 
 	for Row in &Rows {
 		let Found = Transitions.iter().any(|Each| {
@@ -86,21 +80,19 @@ fn Manifest_Matches_Machine_Rows() {
 
 		assert!(
 			Found,
-			"manifest carries {}:{}:{} -> {}",
+			"Atlas nodes carry {}:{}:{} -> {}",
 			Row.Machine, Row.From, Row.Event, Row.To
 		);
 	}
 }
 
 #[test]
-fn Manifest_Is_Connected_To_Source() {
+fn Atlas_Nodes_Are_Connected_To_Source() {
 	let Nodes =
-		Atlas::Parse_Nodes(AtlasManifest::NODES, None).expect("manifest nodes");
+		Atlas::Parse_Nodes(AtlasNodes::NODES, None).expect("Atlas nodes");
 
-	let Root = Nodes
-		.iter()
-		.find(|Each| Each.ID == "Rest.Watch")
-		.expect("manifest root");
+	let Root =
+		Nodes.iter().find(|Each| Each.ID == "Rest.Watch").expect("Atlas root");
 
 	assert_eq!(
 		Root.Parent.as_deref(),
@@ -108,7 +100,7 @@ fn Manifest_Is_Connected_To_Source() {
 	);
 
 	assert_eq!(
-		Attribute(Root, "manifest"),
-		"Land/Element/Rest/Configuration/Source/CLI/Run/Watch/AtlasManifest.rs"
+		Attribute(Root, "nodes"),
+		"Land/Element/Rest/Configuration/Source/CLI/Run/Watch/AtlasNodes.rs"
 	);
 }
