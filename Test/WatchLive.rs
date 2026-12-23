@@ -21,8 +21,8 @@
 //!   `Vscode`, a Rewrite `.ts` to `Rewrite`, a Rest compiler source to `Rest`,
 //!   a Mountain `.rs` to `Rust` and a package `Source` file to `Package`, while
 //!   Mountain files under `Target`, `node_modules`, `Documentation` or
-//!   `Configuration/Generated` are ignored regardless of the host's path
-//!   separator.
+//!   `Configuration/Generated` (its `Water` and `Rest` trees included) are
+//!   ignored regardless of the host's path separator.
 //! - `watch_parses_live_and_single_root_forms`: `Watch --Live --Port 0` and a
 //!   bare `Watch` parse with no `Input`/`Output`; `--Input`/`--Output` still
 //!   parse the single-root form.
@@ -366,7 +366,11 @@ fn classify_maps_each_owner() {
 		Write("Element/Mountain/node_modules/pkg/a.rs", "fn main() {}\n"),
 		Write("Element/Mountain/Documentation/a.rs", "fn main() {}\n"),
 		Write(
-			"Element/Mountain/Configuration/Generated/a.rs",
+			"Element/Mountain/Configuration/Generated/Water/a.rs",
+			"fn main() {}\n",
+		),
+		Write(
+			"Element/Mountain/Configuration/Generated/Rest/a.rs",
 			"fn main() {}\n",
 		),
 	];

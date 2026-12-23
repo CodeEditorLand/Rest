@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Domains>) -> BTreeMap<String, Vec<(String, &'static str)>>`: reads
-//!   the `Generated/EffectClaims.rs` module beside the domains' `Source`
-//!   ancestor and returns the `Rows` table as `domain -> [(method, kind)]`.
+//!   the `Generated/Rest/EffectClaims.rs` module under the domains'
+//!   `Configuration` ancestor and returns the `Rows` table as `domain ->
+//!   [(method, kind)]`.
 //! - Refuses a missing or unparseable generated module by returning an empty
 //!   map (mechanism: `let ... else` early returns), and skips a row whose tuple
 //!   is not three literals or whose kind is not one of the four spellings
@@ -21,19 +22,22 @@ use std::{collections::BTreeMap, path::Path};
 use syn::{Expr, Item};
 
 /// The `(domain -> [(method, kind)])` rows of the committed generated module
-/// beside the domains' `Source` ancestor, when it exists.
+/// under the domains' `Configuration` ancestor, when it exists.
 pub fn Fn(Domains:&Path) -> BTreeMap<String, Vec<(String, &'static str)>> {
 	let mut Out:BTreeMap<String, Vec<(String, &'static str)>> = BTreeMap::new();
 
-	let Some(Source) =
-		Domains.parent().and_then(Path::parent).and_then(Path::parent)
+	let Some(Configuration) = Domains
+		.parent()
+		.and_then(Path::parent)
+		.and_then(Path::parent)
+		.and_then(Path::parent)
 	else {
 		return Out;
 	};
 
-	let Ok(Text) =
-		std::fs::read_to_string(Source.join("Generated/EffectClaims.rs"))
-	else {
+	let Ok(Text) = std::fs::read_to_string(
+		Configuration.join("Generated/Rest/EffectClaims.rs"),
+	) else {
 		return Out;
 	};
 

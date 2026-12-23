@@ -21,9 +21,9 @@
 //!   `Matches` has a literal keeps that predicate as its authority.
 //! - A domain whose `Matches` delegates to `crate::EffectClaims::Matches` or
 //!   `Claims` keeps its reflected kind (`Exact`/`Prefix`/`Suffix`/`Gate`) from
-//!   the committed generated `Rows` table (`Generated/EffectClaims.rs` beside
-//!   the domains' `Source` ancestor), so switching a prefix domain does not
-//!   lose its prefix claim on the next fact scan.
+//!   the committed generated `Rows` table (`Generated/Rest/EffectClaims.rs`
+//!   under the domains' `Configuration` ancestor), so switching a prefix domain
+//!   does not lose its prefix claim on the next fact scan.
 //! - `MUST` derive every claim from the parsed module AST (`syn::File`), never
 //!   by byte or line scanning (mechanism: `syn` items, `ExprMatch` arms, `Pat`
 //!   literals); no wire name is listed here.

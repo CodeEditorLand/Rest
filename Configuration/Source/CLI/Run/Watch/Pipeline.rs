@@ -14,7 +14,7 @@
 //!   `Element/Rest/Configuration/Source` and for `Element/Rest/Cargo.toml` or
 //!   `Element/Rest/Configuration/Build.rs`, `Rust` under `Element/Mountain`
 //!   with the `Target`, `node_modules`, `Documentation`,
-//!   `Configuration/Generated` and `Configuration/Source/Generated` subtrees
+//!   `Configuration/Generated` (covering its `Water` and `Rest` trees) subtree
 //!   ignored by slash-normalised path, else the workspace package whose turbo
 //!   inputs contain it); `None` when nothing owns it.
 //! - When `TauriDev` is set to a true value, Mountain Rust paths classify as
@@ -170,7 +170,6 @@ pub fn Classify(
 			|| Text.contains("/node_modules/")
 			|| Text.contains("/Documentation/")
 			|| Text.contains("/Configuration/Generated/")
-			|| Text.contains("/Configuration/Source/Generated/")
 		{
 			return None;
 		}

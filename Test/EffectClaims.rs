@@ -159,7 +159,7 @@ fn DomainClaimsAreReflected() {
 	);
 
 	let Generated =
-		Root.join("../Mountain/Configuration/Source/Generated/EffectClaims.rs");
+		Root.join("../Mountain/Configuration/Generated/Rest/EffectClaims.rs");
 
 	let GeneratedText = std::fs::read_to_string(&Generated)
 		.expect("the generated effect claims module is present");
