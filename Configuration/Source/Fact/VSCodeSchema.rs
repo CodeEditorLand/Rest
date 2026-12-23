@@ -8,7 +8,8 @@
 //!   (`crate::Layout::Default::Fn().Dependency`), serializes the model as
 //!   pretty JSON and writes `<Dir>/vscode-schema.json`; returns the number of
 //!   files written (1).
-//! - `MUST` compute the Editor root from `crate::Layout::Default::Fn().Dependency`
+//! - `MUST` compute the Editor root from
+//!   `crate::Layout::Default::Fn().Dependency`
 //!   (`../../Dependency/Microsoft/Dependency/Editor`), never from a hard-coded
 //!   checkout path (mechanism: `Layout::Default`).
 //! - `MUST` reuse the borrowed parser (`crate::Schema::Model_Fn`, the Rest
@@ -59,8 +60,9 @@ pub fn Fn(Dir:&Path) -> Result<usize, String> {
 
 	std::fs::write(
 		&Out,
-		serde_json::to_string_pretty(&Model)
-			.map_err(|Cause| format!("vscode schema {}: {Cause}", Out.display()))?,
+		serde_json::to_string_pretty(&Model).map_err(|Cause| {
+			format!("vscode schema {}: {Cause}", Out.display())
+		})?,
 	)
 	.map_err(|Cause| format!("fact tree write {}: {Cause}", Out.display()))?;
 
