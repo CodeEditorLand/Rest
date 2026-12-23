@@ -34,7 +34,6 @@
  */
 
 class TerminalBody {
-
 	async _connectToDirectProxy() {
 		/*! [Land] Bypass acquirePort('vscode:createPtyHostMessageChannel'); */
 		// Tauri has no Electron utility-process MessagePort. Route every

@@ -15,10 +15,10 @@
 //!   `Substitute` rows, and the product's declared disabled and sequential
 //!   selections (`Disable::Witness`, `Sequential::Witness`) when no `Disable`
 //!   or `Sequential` row is present. When the store carries no `Substitute`
-//!   row, `Contracts` is
-//!   `Substitute::Contract::Realised()` (the contracts Rest ships a provider
-//!   for). A missing store still resolves the declared selections and prints a
-//!   note; it never falls back to `Witness` for `Contracts`.
+//!   row, `Contracts` is `Substitute::Contract::Realised()` (the contracts Rest
+//!   ships a provider for). A missing store still resolves the declared
+//!   selections and prints a note; it never falls back to `Witness` for
+//!   `Contracts`.
 //! - `Policy(&self) -> Apply::Policy<'_>`: the whole-tree policy
 //!   `Apply::Configured` takes, carrying the resolved selections.
 //! - `Realize(&self, Module:&str, Text:&str) -> Realize::Outcome`: runs
@@ -36,14 +36,14 @@
 //!
 //! - Extracts drag selectors from `Out` on every call; it does not cache them.
 //! - `Realize` does not consult a `.map` sibling (`MapExists: false`).
-//! - A `Disable` row names the module in `Target`, the subject in `Key` and
-//!   the subject kind (`Capability` or `Contribution`) in `Value`; a
-//!   `Disable` row may also swap `Key` and `Value`. A `Sequential` row names
-//!   the module in `Target`, the entry in `Key` and any
-//!   JSON literal in `Value` as the selection marker. A row of either kind
-//!   supersedes the corresponding declared witness. The Store `Freeze` schema
-//!   (outside this element) must admit both kinds before such rows can be
-//!   written; until then the families resolve from the declared witnesses.
+//! - A `Disable` row names the module in `Target`, the subject in `Key` and the
+//!   subject kind (`Capability` or `Contribution`) in `Value`; a `Disable` row
+//!   may also swap `Key` and `Value`. A `Sequential` row names the module in
+//!   `Target`, the entry in `Key` and any JSON literal in `Value` as the
+//!   selection marker. A row of either kind supersedes the corresponding
+//!   declared witness. The Store `Freeze` schema (outside this element) must
+//!   admit both kinds before such rows can be written; until then the families
+//!   resolve from the declared witnesses.
 //! - A `Configure` row fills `Selection` only as far as its fields go: `Key`
 //!   names the property, `Target` names the module (`.js` appended when absent,
 //!   `vs/` kept), and `Value`'s JSON literal type supplies the registration
@@ -55,8 +55,8 @@
 //!   `Target` names the original module, `Key` names the service token or
 //!   contract identity, and a string `Value` names a registered provider
 //!   module; an object `Value` may carry `providerModule`, `exports`,
-//!   `includeDefault`, `identity` and `surface`. A row that names no
-//!   registered contract is skipped with a printed note.
+//!   `includeDefault`, `identity` and `surface`. A row that names no registered
+//!   contract is skipped with a printed note.
 //! - The whole-tree `Apply` pass is restricted to `telemetryService`: the
 //!   update contracts are registration surfaces (not materialisable) and
 //!   `Substitute::Install` places the gallery provider beside a copied upstream
@@ -353,10 +353,12 @@ fn Disable_Row(Row:&Store::Freeze::Type) -> Option<Disable::Selection> {
 	let (Kind, Name) = match Is_Kind {
 		true => (Kind, Row.Key.clone()),
 
-		false => match Row.Key.as_str() {
-			"Capability" | "Contribution" => (Row.Key.clone(), Kind),
+		false => {
+			match Row.Key.as_str() {
+				"Capability" | "Contribution" => (Row.Key.clone(), Kind),
 
-			_ => return None,
+				_ => return None,
+			}
 		},
 	};
 
@@ -368,18 +370,12 @@ fn Disable_Row(Row:&Store::Freeze::Type) -> Option<Disable::Selection> {
 		_ => return None,
 	};
 
-	Some(Disable::Selection {
-		Subject,
-
-		Module:Row.Target.clone(),
-	})
+	Some(Disable::Selection { Subject, Module:Row.Target.clone() })
 }
 
 /// One `Sequential` Freeze row as a sequential selection: `Target` is the
 /// module and `Key` the entry; `Value` is the selection marker.
-fn Sequential_Row(
-	Row:&Store::Freeze::Type,
-) -> Option<Sequential::Selection> {
+fn Sequential_Row(Row:&Store::Freeze::Type) -> Option<Sequential::Selection> {
 	serde_json::from_str::<serde_json::Value>(&Row.Value).ok()?;
 
 	Some(Sequential::Selection {
@@ -408,14 +404,16 @@ fn Freeze_Contract(
 
 		serde_json::Value::Bool(true) => Known(),
 
-		serde_json::Value::String(Text) => match Known() {
-			Some(Each) => Some(Each),
+		serde_json::Value::String(Text) => {
+			match Known() {
+				Some(Each) => Some(Each),
 
-			None => Substitute::Contract::Registry()
-				.into_iter()
-				.find(|Each| {
-					Each.ProviderModule == Text || Each.Identity == Text
-				}),
+				None => {
+					Substitute::Contract::Registry().into_iter().find(|Each| {
+						Each.ProviderModule == Text || Each.Identity == Text
+					})
+				},
+			}
 		},
 
 		serde_json::Value::Object(Object) => {

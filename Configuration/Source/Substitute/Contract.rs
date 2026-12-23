@@ -266,8 +266,8 @@ pub fn ExtensionGalleryService() -> Type::Substitution {
 /// `vs/workbench/services/search/electron-browser/searchService.js` with the
 /// Mountain-backed `SearchService` subclass from `Rewrite/Search/Service.ts`,
 /// which registers the file and text providers and forwards cancellation by
-/// correlation id. Rest ships no `CELSearchService.js`, so `Substitute::Install`
-/// does not apply this registration contract.
+/// correlation id. Rest ships no `CELSearchService.js`, so
+/// `Substitute::Install` does not apply this registration contract.
 pub fn SearchService() -> Type::Substitution {
 	Type::Substitution {
 		Exports:SearchBindings(),
@@ -336,10 +336,10 @@ fn SearchBindings() -> Vec<Type::ExportBinding> {
 /// Mountain-backed provider.
 ///
 /// `Rewrite::Builtin` rewrites the scanner
-/// (`vs/workbench/services/extensions/electron-browser/extensionsScannerService.js`)
-/// so its system scan reads the shipped `extensions.manifest.json`; Rest ships
-/// no `CELExtensionsScannerService.js`, so `Substitute::Install` does not apply
-/// this contract.
+/// (`vs/workbench/services/extensions/electron-browser/
+/// extensionsScannerService.js`) so its system scan reads the shipped
+/// `extensions.manifest.json`; Rest ships no `CELExtensionsScannerService.js`,
+/// so `Substitute::Install` does not apply this contract.
 pub fn ExtensionScannerService() -> Type::Substitution {
 	Type::Substitution {
 		Exports:ScannerBindings(),

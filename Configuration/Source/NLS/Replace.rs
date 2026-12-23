@@ -12,8 +12,8 @@
 //!   - trailing arguments format `{n}` placeholders the way `vs/nls`'s
 //!     `_format` does: literal arguments (string, numeric, boolean, `null`,
 //!     `undefined`) are formatted at build time, and a call with any other
-//!     trailing argument is rewritten to a self-contained inline formatter
-//!     that evaluates the arguments once at run time. `localize2` formats both
+//!     trailing argument is rewritten to a self-contained inline formatter that
+//!     evaluates the arguments once at run time. `localize2` formats both
 //!     `value` and `original` with the same arguments.
 //! - `MUST` escape backslashes, single quotes and line terminators in a stored
 //!   value, the original message and every formatted string so the emitted
@@ -29,8 +29,8 @@
 //!
 //! ## Limits
 //!
-//! - Parses `<Source>` as TypeScript and ignores parse diagnostics; it does
-//!   not resolve keys built at run time or calls whose key or message is not a
+//! - Parses `<Source>` as TypeScript and ignores parse diagnostics; it does not
+//!   resolve keys built at run time or calls whose key or message is not a
 //!   literal.
 //! - A nested `localize` call inside an inlined call's arguments is left as
 //!   written; the outer call is the one replaced.
@@ -48,12 +48,7 @@
 
 use bbtree::unsync::BBTreeMap;
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{
-	Argument,
-	CallExpression,
-	Expression,
-	UnaryOperator,
-};
+use oxc_ast::ast::{Argument, CallExpression, Expression, UnaryOperator};
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
@@ -74,8 +69,7 @@ pub fn Fn(Source:&str, Bundle:&BBTreeMap<String, String>) -> String {
 
 	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
 
-	let mut Collector =
-		Collector { Source, Bundle, Hits:Vec::new() };
+	let mut Collector = Collector { Source, Bundle, Hits:Vec::new() };
 
 	Collector.visit_program(&Parsed.program);
 
@@ -88,10 +82,8 @@ pub fn Fn(Source:&str, Bundle:&BBTreeMap<String, String>) -> String {
 	let mut Kept:Vec<Hit> = Vec::new();
 
 	for Each in Hits {
-		let Nested = Kept
-			.last()
-			.map(|Last| Each.Start < Last.End)
-			.unwrap_or(false);
+		let Nested =
+			Kept.last().map(|Last| Each.Start < Last.End).unwrap_or(false);
 
 		if !Nested {
 			Kept.push(Each);
@@ -174,8 +166,7 @@ impl<'a> Collector<'a> {
 			return None;
 		}
 
-		let Trailing:&[Argument] =
-			It.arguments.get(2..).unwrap_or(&[]);
+		let Trailing:&[Argument] = It.arguments.get(2..).unwrap_or(&[]);
 
 		let Args_Text = Trailing
 			.iter()
@@ -220,15 +211,16 @@ impl<'a> Collector<'a> {
 				let Original = Message?;
 
 				match (&Static, Trailing.is_empty()) {
-					(Some(_), true) => Some(format!(
-						"{{ value: '{}', original: '{}' }}",
-						Escape(Value),
-						Escape(&Original)
-					)),
+					(Some(_), true) => {
+						Some(format!(
+							"{{ value: '{}', original: '{}' }}",
+							Escape(Value),
+							Escape(&Original)
+						))
+					},
 
 					(Some(Args), false) => {
-						let Formatted_Value =
-							Format_Message(Value, Args);
+						let Formatted_Value = Format_Message(Value, Args);
 
 						let Formatted_Original =
 							Format_Message(&Original, Args);
@@ -240,29 +232,35 @@ impl<'a> Collector<'a> {
 						))
 					},
 
-					(None, _) => Some(format!(
-						"{FORMAT_TWO}('{}','{}',[{}])",
-						Escape(Value),
-						Escape(&Original),
-						Args_Text
-					)),
+					(None, _) => {
+						Some(format!(
+							"{FORMAT_TWO}('{}','{}',[{}])",
+							Escape(Value),
+							Escape(&Original),
+							Args_Text
+						))
+					},
 				}
 			},
 
-			false => match (&Static, Trailing.is_empty()) {
-				(Some(_), true) => Some(format!("'{}'", Escape(Value))),
+			false => {
+				match (&Static, Trailing.is_empty()) {
+					(Some(_), true) => Some(format!("'{}'", Escape(Value))),
 
-				(Some(Args), false) => {
-					let Formatted = Format_Message(Value, Args);
+					(Some(Args), false) => {
+						let Formatted = Format_Message(Value, Args);
 
-					Some(format!("'{}'", Escape(&Formatted)))
-				},
+						Some(format!("'{}'", Escape(&Formatted)))
+					},
 
-				(None, _) => Some(format!(
-					"{FORMAT_ONE}('{}',[{}])",
-					Escape(Value),
-					Args_Text
-				)),
+					(None, _) => {
+						Some(format!(
+							"{FORMAT_ONE}('{}',[{}])",
+							Escape(Value),
+							Args_Text
+						))
+					},
+				}
 			},
 		}
 	}
@@ -281,13 +279,11 @@ fn Format_Message(Message:&str, Args:&[String]) -> String {
 	while let Some(Open) = Rest.find('{') {
 		let After = &Rest[Open + 1..];
 
-		let Digits = After
-			.chars()
-			.take_while(|Each| Each.is_ascii_digit())
-			.count();
+		let Digits =
+			After.chars().take_while(|Each| Each.is_ascii_digit()).count();
 
-		let Placeholder = Digits > 0
-			&& After.as_bytes().get(Digits) == Some(&b'}');
+		let Placeholder =
+			Digits > 0 && After.as_bytes().get(Digits) == Some(&b'}');
 
 		if Placeholder {
 			Out.push_str(&Rest[..Open]);
@@ -327,28 +323,38 @@ fn Static_Argument(Argument:&Argument) -> Option<String> {
 
 		Argument::NullLiteral(_) => Some("null".to_string()),
 
-		Argument::Identifier(Each) => match Each.name.as_str() {
-			"undefined" => Some("undefined".to_string()),
+		Argument::Identifier(Each) => {
+			match Each.name.as_str() {
+				"undefined" => Some("undefined".to_string()),
 
-			_ => None,
+				_ => None,
+			}
 		},
 
-		Argument::UnaryExpression(Each) => match Each.operator {
-			UnaryOperator::UnaryNegation => match &Each.argument {
-				Expression::NumericLiteral(Lit) => {
-					Number_Text(-Lit.value)
+		Argument::UnaryExpression(Each) => {
+			match Each.operator {
+				UnaryOperator::UnaryNegation => {
+					match &Each.argument {
+						Expression::NumericLiteral(Lit) => {
+							Number_Text(-Lit.value)
+						},
+
+						_ => None,
+					}
+				},
+
+				UnaryOperator::UnaryPlus => {
+					match &Each.argument {
+						Expression::NumericLiteral(Lit) => {
+							Number_Text(Lit.value)
+						},
+
+						_ => None,
+					}
 				},
 
 				_ => None,
-			},
-
-			UnaryOperator::UnaryPlus => match &Each.argument {
-				Expression::NumericLiteral(Lit) => Number_Text(Lit.value),
-
-				_ => None,
-			},
-
-			_ => None,
+			}
 		},
 
 		_ => None,

@@ -34,7 +34,6 @@ import { Invoke as invokeTauri } from "./Tauri.js";
 
 /** A protocol request parsed from a custom URL. */
 interface FileSystemRequest {
-
 	/** Protocol without its trailing colon (`vscode-file`, `file`). */
 	protocol: string;
 
@@ -59,7 +58,6 @@ interface FileSystemRequest {
 
 /** What a protocol handler returns for one request. */
 interface FileSystemResponse {
-
 	/**
 	 * Body for the synthetic `Response`. `Uint8Array` is the canonical
 	 * binary shape (WASM, fonts, images); `string` is used for text
@@ -91,7 +89,6 @@ interface FileSystemResponse {
 
 /** One protocol's matcher and async handler. */
 interface ProtocolHandler {
-
 	/** Protocol this handler owns, without its trailing colon (`vscode-file`, `file`). */
 	protocol: string;
 
@@ -111,7 +108,6 @@ interface ProtocolHandler {
 
 /** Decode one URI path component, leaving a malformed escape unchanged. */
 function DecodePath(Path: string): string {
-
 	try {
 		return decodeURIComponent(Path);
 	} catch {
@@ -121,7 +117,6 @@ function DecodePath(Path: string): string {
 
 /** Base64-encode bytes for `file:write`'s `{ buffer }` argument. */
 function EncodeBase64(Bytes: Uint8Array): string {
-
 	let Binary = "";
 
 	for (let Index = 0; Index < Bytes.length; Index++) {
@@ -132,8 +127,9 @@ function EncodeBase64(Bytes: Uint8Array): string {
 }
 
 /** Convert an intercepted fetch body into bytes for `file:write`. */
-async function BodyBytes(Body: BodyInit | null | undefined): Promise<Uint8Array> {
-
+async function BodyBytes(
+	Body: BodyInit | null | undefined,
+): Promise<Uint8Array> {
 	if (Body === null || Body === undefined) return new Uint8Array(0);
 
 	if (typeof Body === "string") return new TextEncoder().encode(Body);
@@ -166,7 +162,6 @@ async function BodyBytes(Body: BodyInit | null | undefined): Promise<Uint8Array>
  * absolute path keeps it.
  */
 function NormalizeLocalPath(Path: string): string {
-
 	const WithoutLeading = Path.replace(/^\/+/, "");
 
 	if (/^[A-Za-z]:[\\/]/.test(WithoutLeading)) {
@@ -182,7 +177,6 @@ function NormalizeLocalPath(Path: string): string {
  * back (`vscode-resource://file/Users/a` arrives as `Users/a`).
  */
 function LocalResourcePath(Path: string): string {
-
 	const Normalized = NormalizeLocalPath(Path);
 
 	if (
@@ -235,7 +229,6 @@ const PosixRoots: readonly string[] = [
  * slash from a Windows drive path, and leave relative tree paths alone.
  */
 function FileReadPath(Path: string): string {
-
 	const Decoded = DecodePath(Path);
 
 	if (PosixRoots.some((Root) => Decoded.startsWith(Root))) {
@@ -247,7 +240,6 @@ function FileReadPath(Path: string): string {
 
 /** Join a base path and a relative path with the base's separator. */
 function JoinPath(Base: string, Relative: string): string {
-
 	const CleanBase = Base.replace(/[\\/]+$/, "");
 
 	const CleanRelative = Relative.replace(/^[\\/]+/, "");
@@ -268,7 +260,6 @@ function JoinPath(Base: string, Relative: string): string {
  * path }` object, or a bare path.
  */
 function ExtensionLocationPath(Extension: unknown): string | null {
-
 	if (!Extension || typeof Extension !== "object") return null;
 
 	const Record = Extension as Record<string, unknown>;
@@ -329,7 +320,6 @@ function ExtensionLocationPath(Extension: unknown): string | null {
  * writes through `file:write`.
  */
 const VSCodeFileHandler: ProtocolHandler = {
-
 	protocol: "vscode-file",
 
 	intercept: true,
@@ -374,7 +364,6 @@ const VSCodeFileHandler: ProtocolHandler = {
 				// so `new Response(content, ...)` emits the correct bytes.
 				const Raw = await invokeTauri<
 					| { buffer?: number[] | string | Uint8Array }
-
 					| number[]
 					| string
 					| null
@@ -430,7 +419,6 @@ const VSCodeFileHandler: ProtocolHandler = {
  * webview, so it has `atob` rather than Node's `Buffer`.
  */
 function DecodeBase64(Encoded: string): Uint8Array {
-
 	const Binary = atob(Encoded);
 
 	const Bytes = new Uint8Array(Binary.length);
@@ -468,7 +456,6 @@ function UnwrapReadResult(
 		| null
 		| undefined,
 ): Uint8Array | string {
-
 	if (Raw === null || Raw === undefined) {
 		return new Uint8Array(0);
 	}
@@ -510,7 +497,6 @@ function UnwrapReadResult(
  * Routes to user data directory in Mountain
  */
 const VSCodeUserDataHandler: ProtocolHandler = {
-
 	protocol: "vscode-userdata",
 
 	intercept: true,
@@ -602,7 +588,6 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 			// `{ buffer: ... }` envelope reach `new Response(...)`.
 			const Raw = await invokeTauri<
 				| { buffer?: number[] | string | Uint8Array }
-
 				| number[]
 				| string
 				| null
@@ -621,9 +606,7 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 		} catch (error: unknown) {
 			if (
 				Writing ||
-				["PUT", "POST"].includes(
-					(req.method || "").toUpperCase(),
-				)
+				["PUT", "POST"].includes((req.method || "").toUpperCase())
 			) {
 				return {
 					content: null,
@@ -650,7 +633,6 @@ const VSCodeUserDataHandler: ProtocolHandler = {
  * Routes to extension resources via Mountain's extension registry and file reader
  */
 const VSCodeResourceHandler: ProtocolHandler = {
-
 	protocol: "vscode-resource",
 
 	intercept: true,
@@ -688,9 +670,12 @@ const VSCodeResourceHandler: ProtocolHandler = {
 
 				const Extension = await invokeTauri<Record<
 					string,
-
 					unknown
-				> | null>("extensions:get", [authority]);
+				> | null>(
+					"extensions:get",
+
+					[authority],
+				);
 
 				const ExtensionPath = ExtensionLocationPath(Extension);
 
@@ -705,7 +690,6 @@ const VSCodeResourceHandler: ProtocolHandler = {
 
 			const Raw = await invokeTauri<
 				| { buffer?: number[] | string | Uint8Array }
-
 				| number[]
 				| string
 				| null
@@ -735,7 +719,6 @@ const VSCodeResourceHandler: ProtocolHandler = {
  * Serves local authorities from disk and refuses remote ones
  */
 const VSCodeRemoteHandler: ProtocolHandler = {
-
 	protocol: "vscode-remote",
 
 	intercept: true,
@@ -765,7 +748,6 @@ const VSCodeRemoteHandler: ProtocolHandler = {
 
 			const Raw = await invokeTauri<
 				| { buffer?: number[] | string | Uint8Array }
-
 				| number[]
 				| string
 				| null
@@ -794,7 +776,6 @@ const VSCodeRemoteHandler: ProtocolHandler = {
  * Handle standard file:// protocol requests
  */
 const FileHandler: ProtocolHandler = {
-
 	protocol: "file",
 
 	// Standard file:// is handled by Tauri's security model, not fetch interception.
@@ -812,7 +793,6 @@ const FileHandler: ProtocolHandler = {
 			// `VSCodeFileHandler` comment for the full reasoning.
 			const Raw = await invokeTauri<
 				| { buffer?: number[] | string | Uint8Array }
-
 				| number[]
 				| string
 				| null
@@ -870,7 +850,6 @@ const INTERCEPTED_PROTOCOLS: ReadonlySet<string> = new Set(
  * Find matching handler for a request
  */
 function findHandler(req: FileSystemRequest): ProtocolHandler | null {
-
 	return PROTOCOL_HANDLERS.find((handler) => handler.matches(req)) ?? null;
 }
 
@@ -882,7 +861,6 @@ function findHandler(req: FileSystemRequest): ProtocolHandler | null {
  * Parse custom protocol URL
  */
 function parseProtocolURL(url: string): FileSystemRequest {
-
 	try {
 		const parsed = new URL(url);
 
@@ -1007,7 +985,6 @@ function installFetchInterception(): void {
 					? input
 					: input instanceof URL
 						? input.toString()
-
 						: input.url;
 
 			if (needsInterception(url)) {

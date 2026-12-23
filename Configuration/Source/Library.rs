@@ -157,6 +157,9 @@ pub mod Reducer;
 
 pub mod Style;
 
+/// The VS Code TypeScript schema parser and its procedural fixture generator.
+pub mod Schema;
+
 pub mod Strip;
 
 pub mod Substitute;

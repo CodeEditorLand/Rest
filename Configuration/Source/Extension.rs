@@ -429,8 +429,7 @@ pub async fn Compile(Paths:&Layout::Struct) -> Result<()> {
 		let mut Entries:Vec<String> = Vec::new();
 
 		for Field in ["main", "browser"] {
-			if let Some(Text) =
-				Parsed.get(Field).and_then(|Each| Each.as_str())
+			if let Some(Text) = Parsed.get(Field).and_then(|Each| Each.as_str())
 			{
 				let Text = Text.trim().to_string();
 

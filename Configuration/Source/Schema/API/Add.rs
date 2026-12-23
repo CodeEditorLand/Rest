@@ -1,0 +1,53 @@
+//! # Schema::Schema::API::Add: add one exported function
+//!
+//! ## Contract
+//!
+//! - `Fn(<Namespace>, <Function>, <Text>, <Out>)`: pushes one `API::Struct`
+//!   with the function name, parameters from `Params::Fn`, and return type text
+//!   sliced from `Text`; leaves `Returns` empty when there is no return
+//!   annotation.
+//! - Refuses an anonymous function declaration by skipping it (mechanism: `let
+//!   ... else return`).
+//!
+//! ## Limits
+//!
+//! - Does not validate or normalize the name, parameters or return type.
+//! - Appends to `Out` without sorting or deduplication.
+
+use oxc_ast::ast::Function;
+use oxc_span::GetSpan;
+
+use super::Struct;
+
+/// Adds one exported function declaration as an `API` entry.
+pub fn Fn(
+	Namespace:&str,
+
+	Function:&Function<'_>,
+
+	Text:&str,
+
+	Out:&mut Vec<Struct>,
+) {
+	let Some(Name) = &Function.id else {
+		return;
+	};
+
+	let Params = super::Params::Fn(Function, Text);
+
+	Out.push(Struct {
+		Namespace:Namespace.to_string(),
+
+		Name:Name.name.to_string(),
+
+		Params,
+
+		Returns:Function
+			.return_type
+			.as_deref()
+			.map(|Annotation| {
+				super::super::Slice(Text, Annotation.type_annotation.span())
+			})
+			.unwrap_or_default(),
+	});
+}

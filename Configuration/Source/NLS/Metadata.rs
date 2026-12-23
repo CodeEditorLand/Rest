@@ -3,14 +3,13 @@
 //! ## Contract
 //!
 //! - `Fn(Bundle: &Bundle::Struct) -> serde_json::Value`: renders one language
-//!   bundle as a single object mapping each entry's key to
-//!   `{ "value": ..., "comment": ... }`.
-//! - `Document(Modules: &[Extract::Module]) -> serde_json::Value`: renders
-//!   VS Code's core `nls.metadata.json` document -
-//!   `{ "keys": { moduleId: [key | { "key": ..., "comment": [...] }] },
-//!   "messages": { moduleId: [message] } }`.
-//! - `Keys(Modules: &[Extract::Module]) -> serde_json::Value`: renders
-//!   VS Code's `nls.keys.json` document - `[[moduleId, [key, ...]], ...]`.
+//!   bundle as a single object mapping each entry's key to `{ "value": ...,
+//!   "comment": ... }`.
+//! - `Document(Modules: &[Extract::Module]) -> serde_json::Value`: renders VS
+//!   Code's core `nls.metadata.json` document - `{ "keys": { moduleId: [key | {
+//!   "key": ..., "comment": [...] }] }, "messages": { moduleId: [message] } }`.
+//! - `Keys(Modules: &[Extract::Module]) -> serde_json::Value`: renders VS
+//!   Code's `nls.keys.json` document - `[[moduleId, [key, ...]], ...]`.
 //! - `MUST` omit `comment` when the entry's `Comment` is `None` (mechanism:
 //!   `match` on `Comment`).
 //! - Refuses an entry without a value: `Entry::Struct::Value` is a `String`
@@ -92,10 +91,8 @@ pub fn Document(Modules:&[Extract::Module]) -> serde_json::Value {
 
 	Document.insert("keys".to_string(), serde_json::Value::Object(Keys));
 
-	Document.insert(
-		"messages".to_string(),
-		serde_json::Value::Object(Messages),
-	);
+	Document
+		.insert("messages".to_string(), serde_json::Value::Object(Messages));
 
 	serde_json::Value::Object(Document)
 }
@@ -108,10 +105,8 @@ pub fn Keys(Modules:&[Extract::Module]) -> serde_json::Value {
 			.map(|Each| {
 				serde_json::Value::Array(vec![
 					serde_json::Value::String(Each.ModuleID.clone()),
-
 					serde_json::Value::Array(
-						Each
-							.Keys
+						Each.Keys
 							.iter()
 							.map(|Key| {
 								serde_json::Value::String(

@@ -81,14 +81,12 @@ import {
 } from "./telemetryUtils.js";
 
 function _decorateParam(paramIndex, decorator) {
-
 	return function (target, key) {
 		decorator(target, key, paramIndex);
 	};
 }
 
 function _decorate(decorators, target, key, desc) {
-
 	const Count = arguments.length;
 
 	let Result =
@@ -96,7 +94,6 @@ function _decorate(decorators, target, key, desc) {
 			? target
 			: desc === null
 				? (desc = Object.getOwnPropertyDescriptor(target, key))
-
 				: desc;
 
 	if (typeof Reflect === "object" && typeof Reflect.decorate === "function") {
@@ -129,7 +126,6 @@ function _decorate(decorators, target, key, desc) {
 
 /** The host invoke function, or `undefined` outside the Land shell. */
 const FindInvoke = () => {
-
 	const Land = globalThis;
 
 	if (typeof Land.__LAND_HOST_INVOKE__ === "function") {
@@ -147,7 +143,6 @@ const FindInvoke = () => {
 
 /** Fire one Mountain telemetry call; a missing host or a rejection is ignored. */
 const Forward = (Method, EventName, Data) => {
-
 	try {
 		const Invoke = FindInvoke();
 
@@ -246,7 +241,6 @@ configurationRegistry.registerConfiguration({
 var _TelemetryService;
 
 let TelemetryService = class TelemetryService {
-
 	static {
 		_TelemetryService = this;
 	}
@@ -322,7 +316,9 @@ let TelemetryService = class TelemetryService {
 			...this._piiPaths,
 			...UserContentPaths,
 		])) {
-			const Patterns = [new RegExp(escapeRegExpCharacters(PiiPath), "gi")];
+			const Patterns = [
+				new RegExp(escapeRegExpCharacters(PiiPath), "gi"),
+			];
 
 			if (PiiPath.indexOf("\\") >= 0) {
 				Patterns.push(
@@ -348,7 +344,6 @@ let TelemetryService = class TelemetryService {
 				? config.telemetryLevel
 				: configurationService
 					? getTelemetryLevel(configurationService)
-
 					: TelemetryLevel.NONE;
 
 		this._updateTelemetryLevel(Level);
@@ -392,7 +387,8 @@ let TelemetryService = class TelemetryService {
 			return;
 		}
 
-		const CollectableTelemetry = this._productService?.enabledTelemetryLevels;
+		const CollectableTelemetry =
+			this._productService?.enabledTelemetryLevels;
 
 		if (CollectableTelemetry) {
 			this._sendErrorTelemetry =

@@ -86,14 +86,12 @@ import {
 } from "../../../../platform/update/common/update.js";
 
 function _decorateParam(paramIndex, decorator) {
-
 	return function (target, key) {
 		decorator(target, key, paramIndex);
 	};
 }
 
 function _decorate(decorators, target, key, desc) {
-
 	const Count = arguments.length;
 
 	let Result =
@@ -101,7 +99,6 @@ function _decorate(decorators, target, key, desc) {
 			? target
 			: desc === null
 				? (desc = Object.getOwnPropertyDescriptor(target, key))
-
 				: desc;
 
 	if (typeof Reflect === "object" && typeof Reflect.decorate === "function") {
@@ -134,7 +131,6 @@ function _decorate(decorators, target, key, desc) {
 
 /** The host invoke function, or `undefined` outside the Land shell. */
 const FindInvoke = () => {
-
 	const Land = globalThis;
 
 	if (typeof Land.__LAND_HOST_INVOKE__ === "function") {
@@ -152,7 +148,6 @@ const FindInvoke = () => {
 
 /** Invoke one Mountain update method; a missing host is an explicit error. */
 const MountainInvoke = async (Method, Params) => {
-
 	const Invoke = FindInvoke();
 
 	if (!Invoke) {
@@ -167,7 +162,6 @@ const MountainInvoke = async (Method, Params) => {
 
 /** One Mountain update payload mapped to the workbench `IUpdate` shape. */
 const ToUpdate = (Value) => {
-
 	if (!Value || typeof Value !== "object") {
 		return undefined;
 	}
@@ -197,7 +191,6 @@ const ToUpdate = (Value) => {
 const ErrorText = (Error) => String(Error?.message ?? Error);
 
 let MountainUpdateService = class MountainUpdateService extends Disposable {
-
 	constructor(configurationService) {
 		super();
 
@@ -428,9 +421,7 @@ let MountainUpdateService = class MountainUpdateService extends Disposable {
 
 	async setEarlyStagingDefault(enabled) {
 		try {
-			await MountainInvoke("update:setEarlyStagingDefault", [
-				enabled,
-			]);
+			await MountainInvoke("update:setEarlyStagingDefault", [enabled]);
 		} catch {
 			// Best effort: the channel is a stub ack in Mountain.
 		}

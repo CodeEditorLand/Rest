@@ -247,9 +247,7 @@ fn nls_localize2_replacement_keeps_value_and_original() {
 	let Replaced = NLS::Replace::Fn(Source, &Entries);
 
 	assert!(
-		Replaced.contains(
-			"{ value: 'Original A', original: 'Original A' }"
-		),
+		Replaced.contains("{ value: 'Original A', original: 'Original A' }"),
 		"{Replaced}"
 	);
 
@@ -260,9 +258,7 @@ fn nls_localize2_replacement_keeps_value_and_original() {
 	let Replaced = NLS::Replace::Fn(Source, &Translated);
 
 	assert!(
-		Replaced.contains(
-			"{ value: 'Translated A', original: 'Original A' }"
-		),
+		Replaced.contains("{ value: 'Translated A', original: 'Original A' }"),
 		"{Replaced}"
 	);
 
@@ -289,10 +285,7 @@ const B = localize2({ key: 'obj.two' }, 'Two Default');
 		Some("Object Default")
 	);
 
-	assert_eq!(
-		Entries.get("obj.two").map(String::as_str),
-		Some("Two Default")
-	);
+	assert_eq!(Entries.get("obj.two").map(String::as_str), Some("Two Default"));
 }
 
 /// `NLS::Messages` keeps every default in source order (repeats included) and
@@ -300,8 +293,7 @@ const B = localize2({ key: 'obj.two' }, 'Two Default');
 /// declaration files.
 #[test]
 fn nls_messages_and_tree_keep_source_order() {
-	let Source =
-		"localize('a', 'First');\nlocalize2('b', 'Second');\nlocalize('a', \
+	let Source = "localize('a', 'First');\nlocalize2('b', 'Second');\nlocalize('a', \
 		 'Again');\n";
 
 	assert_eq!(
@@ -317,11 +309,8 @@ fn nls_messages_and_tree_keep_source_order() {
 	)
 	.expect("write a.js");
 
-	std::fs::write(
-		Directory.path().join("b.ts"),
-		"localize2('c', 'C');\n",
-	)
-	.expect("write b.ts");
+	std::fs::write(Directory.path().join("b.ts"), "localize2('c', 'C');\n")
+		.expect("write b.ts");
 
 	std::fs::write(
 		Directory.path().join("nls.messages.js"),
@@ -498,7 +487,8 @@ fn rolldown_bundle_maps_platform_and_split_chunks() {
 
 	let Shared = Directory.path().join("shared.ts");
 
-	std::fs::write(&Shared, "export const Shared = 1;\n").expect("write shared");
+	std::fs::write(&Shared, "export const Shared = 1;\n")
+		.expect("write shared");
 
 	std::fs::write(
 		&Entry,
@@ -526,9 +516,8 @@ fn rolldown_bundle_maps_platform_and_split_chunks() {
 
 	Config.SplitChunks = false;
 
-	let Outcome = Bundle::Rolldown::Struct::Fn()
-		.Build(&Config)
-		.expect("browser bundle");
+	let Outcome =
+		Bundle::Rolldown::Struct::Fn().Build(&Config).expect("browser bundle");
 
 	assert_eq!(Outcome.BundledFiles.len(), 1);
 
@@ -617,7 +606,7 @@ async fn build_compiles_one_entry() {
 	.await
 	.expect("build");
 
-	assert_eq!(Built.len(), 1);
+	assert_eq!(Built.into_iter().count(), 1);
 
 	let Emitted = Output.join("sample.js");
 
@@ -808,10 +797,7 @@ fn nls_replaces_object_keys_and_formats_trailing_arguments() {
 
 	let LiteralEntries = NLS::Extract::Fn(Literal);
 
-	assert_eq!(
-		LiteralEntries.get("k").map(String::as_str),
-		Some("Hello {0}")
-	);
+	assert_eq!(LiteralEntries.get("k").map(String::as_str), Some("Hello {0}"));
 
 	let Formatted = NLS::Replace::Fn(Literal, &LiteralEntries);
 
@@ -835,16 +821,12 @@ fn nls_replaces_object_keys_and_formats_trailing_arguments() {
 
 	Translated.insert("k".to_string(), "Hi {0}".to_string());
 
-	assert_eq!(
-		TwoEntries.get("k").map(String::as_str),
-		Some("Hello {0}")
-	);
+	assert_eq!(TwoEntries.get("k").map(String::as_str), Some("Hello {0}"));
 
 	let TwoReplaced = NLS::Replace::Fn(Two, &Translated);
 
 	assert!(
-		TwoReplaced
-			.contains("{ value: 'Hi World', original: 'Hello World' }"),
+		TwoReplaced.contains("{ value: 'Hi World', original: 'Hello World' }"),
 		"{TwoReplaced}"
 	);
 }
@@ -887,10 +869,7 @@ fn nls_modules_and_metadata_documents() {
 
 	assert_eq!(Modules[1].ModuleID, "b");
 
-	assert_eq!(
-		Modules[1].Keys,
-		vec![NLS::Extract::Key::Name("a".to_string())]
-	);
+	assert_eq!(Modules[1].Keys, vec![NLS::Extract::Key::Name("a".to_string())]);
 
 	assert_eq!(Modules[1].Messages, vec!["Third"]);
 
@@ -915,9 +894,6 @@ fn nls_modules_and_metadata_documents() {
 
 	assert_eq!(
 		NLS::Metadata::Keys(&Modules),
-		serde_json::json!([
-			["a", ["a", "b"]],
-			["b", ["a"]],
-		])
+		serde_json::json!([["a", ["a", "b"]], ["b", ["a"]],])
 	);
 }

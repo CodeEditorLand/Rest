@@ -12,8 +12,8 @@
 //!   `Rewrite` under `Element/Rest/Configuration/Source/Rewrite`, `Rust` under
 //!   `Rest` for any other `.ts`/`.tsx`/`.mts`/`.cts`/`.jsx`/`.rs` under
 //!   `Element/Rest/Configuration/Source` and for `Element/Rest/Cargo.toml` or
-//!   `Element/Rest/Configuration/Build.rs`, `Rust` under
-//!   `Element/Mountain` with the `Target`, `node_modules`, `Documentation`,
+//!   `Element/Rest/Configuration/Build.rs`, `Rust` under `Element/Mountain`
+//!   with the `Target`, `node_modules`, `Documentation`,
 //!   `Configuration/Generated` and `Configuration/Source/Generated` subtrees
 //!   ignored by slash-normalised path, else the workspace package whose turbo
 //!   inputs contain it); `None` when nothing owns it.
@@ -135,8 +135,7 @@ pub fn Classify(
 		};
 	}
 
-	if Path.starts_with(&Land.join("Element/Rest/Configuration/Source"))
-	{
+	if Path.starts_with(&Land.join("Element/Rest/Configuration/Source")) {
 		return match Path.extension().and_then(|Each| Each.to_str()) {
 			Some("ts" | "tsx" | "mts" | "cts" | "jsx" | "rs") => {
 				Some(Kind::Rest(Path.to_path_buf()))
@@ -732,9 +731,7 @@ impl Runner {
 			match Status.success() {
 				true => Ok(()),
 
-				false => {
-					Err(format!("cargo build -p Rest failed ({Status})"))
-				},
+				false => Err(format!("cargo build -p Rest failed ({Status})")),
 			}
 		})
 		.await

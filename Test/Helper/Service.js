@@ -1,5 +1,4 @@
 function _decorate(decorators, target, key, desc) {
-
 	const Count = arguments.length;
 
 	let Result =
@@ -11,7 +10,6 @@ function _decorate(decorators, target, key, desc) {
 
 						key,
 					))
-
 				: desc;
 
 	if (typeof Reflect === "object" && typeof Reflect.decorate === "function") {
@@ -61,12 +59,10 @@ function _decorate(decorators, target, key, desc) {
 }
 
 function sealed(target) {
-
 	return target;
 }
 
 let Service = class Service {
-
 	constructor(value) {
 		this.value = value;
 	}

@@ -154,14 +154,12 @@ import {
 const AssetFetchTimeoutMs = 30_000;
 
 function _decorateParam(paramIndex, decorator) {
-
 	return function (target, key) {
 		decorator(target, key, paramIndex);
 	};
 }
 
 function _decorate(decorators, target, key, desc) {
-
 	const Count = arguments.length;
 
 	let Result =
@@ -169,7 +167,6 @@ function _decorate(decorators, target, key, desc) {
 			? target
 			: desc === null
 				? (desc = Object.getOwnPropertyDescriptor(target, key))
-
 				: desc;
 
 	if (typeof Reflect === "object" && typeof Reflect.decorate === "function") {
@@ -202,7 +199,6 @@ function _decorate(decorators, target, key, desc) {
 
 /** The host invoke function, or `undefined` outside the Land shell. */
 const FindInvoke = () => {
-
 	const Land = globalThis;
 
 	if (typeof Land.__LAND_HOST_INVOKE__ === "function") {
@@ -220,7 +216,6 @@ const FindInvoke = () => {
 
 /** Invoke one Mountain method through `MountainIPCInvoke`. */
 const MountainInvoke = async (Method, Params) => {
-
 	const Invoke = FindInvoke();
 
 	if (!Invoke) {
@@ -235,7 +230,6 @@ const MountainInvoke = async (Method, Params) => {
 
 /** The extension's `publisher.name` identifier, from either shape. */
 const IdentifierOf = (Value) => {
-
 	if (!Value) return undefined;
 
 	if (typeof Value === "string") return Value;
@@ -249,7 +243,6 @@ const IdentifierOf = (Value) => {
 
 /** The gallery item link when the product names an item page. */
 const DetailsLink = (ProductService, Identifier, Publisher, Name) => {
-
 	const Template = ProductService?.extensionsGallery?.itemUrl;
 
 	if (typeof Template !== "string" || Template.length === 0) {
@@ -269,10 +262,11 @@ const DetailsLink = (ProductService, Identifier, Publisher, Name) => {
 
 /** The canonical VS Code `SortBy` spelling for one requested sort, or "". */
 const NormalizeSortBy = (SortBy) => {
-
 	if (typeof SortBy !== "string") return "";
 
-	const Key = SortBy.trim().toLowerCase().replace(/[\s_-]/g, "");
+	const Key = SortBy.trim()
+		.toLowerCase()
+		.replace(/[\s_-]/g, "");
 
 	switch (Key) {
 		case "installcount":
@@ -317,7 +311,6 @@ const NormalizeSortBy = (SortBy) => {
 
 /** The `Ascending`/`Descending` spelling of one requested sort order, or "". */
 const NormalizeSortOrder = (SortOrder) => {
-
 	if (typeof SortOrder === "number") {
 		if (SortOrder === 1) return "Ascending";
 
@@ -343,7 +336,6 @@ const NormalizeSortOrder = (SortOrder) => {
 
 /** The category named by a `category:<value>` term in search text, or "". */
 const CategoryOf = (Text) => {
-
 	if (typeof Text !== "string") return "";
 
 	const Match = Text.match(/\bcategory:("([^"]*)"|([^"]\S*))(\s+|\b|$)/i);
@@ -355,7 +347,6 @@ const CategoryOf = (Text) => {
 
 /** The target platform named by one gallery extension envelope, or "". */
 const TargetPlatformOf = (Extension) => {
-
 	const Value =
 		Extension?.properties?.targetPlatform ?? Extension?.targetPlatform;
 
@@ -364,7 +355,6 @@ const TargetPlatformOf = (Extension) => {
 
 /** Whether a version string carries a semver pre-release suffix. */
 const VersionIsPreRelease = (Version) => {
-
 	if (typeof Version !== "string" || Version.length === 0) return false;
 
 	return Version.split("+")[0].includes("-");
@@ -372,7 +362,6 @@ const VersionIsPreRelease = (Version) => {
 
 /** The `{ version, date }` product identity the engine checks use, or `undefined`. */
 const ProductVersionOption = (ProductService) => {
-
 	const Version = ProductService?.version;
 
 	if (typeof Version !== "string" || Version.length === 0) {
@@ -395,7 +384,6 @@ const DownloadKey = (Identifier, Version, TargetPlatform) =>
  * returns) onto the workbench's `IGalleryExtension`.
  */
 const ToGalleryExtension = (Raw, ProductService) => {
-
 	if (!Raw || typeof Raw !== "object") return undefined;
 
 	const Identifier = Raw.identifier ?? {};
@@ -427,8 +415,7 @@ const ToGalleryExtension = (Raw, ProductService) => {
 
 	const Latest = Versions[0] ?? {};
 
-	const Version =
-		typeof Latest.version === "string" ? Latest.version : "";
+	const Version = typeof Latest.version === "string" ? Latest.version : "";
 
 	const IsPreRelease =
 		VersionIsPreRelease(Version) ||
@@ -490,6 +477,7 @@ const ToGalleryExtension = (Raw, ProductService) => {
 			Each.source.length > 0,
 	).map((Each) => [
 		Each.assetType.slice(TranslationPrefix.length).toUpperCase(),
+
 		{ fallbackUri: Each.source, uri: Each.source },
 	]);
 
@@ -584,9 +572,7 @@ const ToGalleryExtension = (Raw, ProductService) => {
 		publisher: Publisher,
 
 		publisherDisplayName:
-			Raw.publisher?.displayName ||
-			Raw.publisherDisplayName ||
-			Publisher,
+			Raw.publisher?.displayName || Raw.publisherDisplayName || Publisher,
 
 		publisherId: Raw.publisher?.publisherId || Publisher,
 
@@ -605,7 +591,6 @@ const ToGalleryExtension = (Raw, ProductService) => {
 };
 
 let AbstractExtensionGalleryService = class AbstractExtensionGalleryService extends NativeExtensionGalleryService {
-
 	constructor(
 		storageService,
 
@@ -682,8 +667,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 	}
 
 	async query(options, token) {
-		const Text =
-			typeof options?.text === "string" ? options.text : "";
+		const Text = typeof options?.text === "string" ? options.text : "";
 
 		const PageSize =
 			typeof options?.pageSize === "number" && options.pageSize > 0
@@ -711,40 +695,38 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 			try {
 				const Result = await MountainInvoke("extensions:search", [
 					{
-						text: Text,
-
-						pageSize: PageSize,
-
-						offset: Offset,
-
-						sortBy: SortBy,
-
-						sortOrder: SortOrder,
-
 						category: Category,
 
-						targetPlatform: TargetPlatform,
-
-						productVersion: ProductVersion,
-
-						compatible:
-							options?.compatible === true,
-
-						preRelease: IncludePreRelease,
+						compatible: options?.compatible === true,
 
 						exclude: Array.isArray(options?.exclude)
 							? options.exclude
 							: undefined,
 
+						offset: Offset,
+
+						pageSize: PageSize,
+
+						preRelease: IncludePreRelease,
+
+						productVersion: ProductVersion,
+
+						sortBy: SortBy,
+
+						sortOrder: SortOrder,
+
 						source:
 							typeof options?.source === "string"
 								? options.source
 								: undefined,
+
+						targetPlatform: TargetPlatform,
+
+						text: Text,
 					},
 				]);
 
 				const Rows = Array.isArray(Result?.galleryExtensions)
-
 					? Result.galleryExtensions
 					: [];
 
@@ -803,8 +785,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 				: "";
 
 		const RequestedVersion =
-			Infos.length === 1 &&
-			typeof Infos[0]?.version === "string"
+			Infos.length === 1 && typeof Infos[0]?.version === "string"
 				? Infos[0].version
 				: "";
 
@@ -813,25 +794,24 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		);
 
 		const QueryOptions = {
-			targetPlatform: TargetPlatform,
+			compatible: Options.compatible === true,
+
+			includeBlockedVersions: Options.includeBlockedVersions === true,
+
+			preRelease: IncludePreRelease,
 
 			productVersion:
 				Options.productVersion ??
 				ProductVersionOption(this.landProductService),
 
-			compatible: Options.compatible === true,
-
-			preRelease: IncludePreRelease,
-
-			version: RequestedVersion,
-
 			queryAllVersions: Options.queryAllVersions === true,
-
-			includeBlockedVersions:
-				Options.includeBlockedVersions === true,
 
 			source:
 				typeof Options.source === "string" ? Options.source : undefined,
+
+			targetPlatform: TargetPlatform,
+
+			version: RequestedVersion,
 		};
 
 		// Mountain's single-identifier form returns the full version history;
@@ -873,13 +853,11 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		productVersion,
 	) {
 		const Platforms = Array.isArray(extension?.allTargetPlatforms)
-
 			? extension.allTargetPlatforms
 			: [TargetPlatform.UNIVERSAL];
 
 		const Target =
-			extension?.properties?.targetPlatform ??
-			TargetPlatform.UNIVERSAL;
+			extension?.properties?.targetPlatform ?? TargetPlatform.UNIVERSAL;
 
 		if (!isTargetPlatformCompatible(Target, Platforms, targetPlatform)) {
 			return false;
@@ -904,7 +882,9 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		) {
 			return isEngineValid(
 				Engine,
+
 				ProductVersion,
+
 				ResolvedProductVersion?.date,
 			);
 		}
@@ -993,16 +973,16 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 				{
 					compatible: Compatible === true,
 
-					productVersion: ProductVersionOption(
-						this.landProductService,
-					),
-
 					// `undefined` leaves Mountain's default (include pre-release);
 					// an explicit boolean filters as asked.
 					preRelease:
 						IncludePreRelease === undefined
 							? undefined
 							: !!IncludePreRelease,
+
+					productVersion: ProductVersionOption(
+						this.landProductService,
+					),
 
 					targetPlatform:
 						typeof TargetPlatform === "string"
@@ -1017,8 +997,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 			for (const Entry of Entries) {
 				const EntryEngine =
-					typeof Entry?.engine === "string" &&
-					Entry.engine.length > 0
+					typeof Entry?.engine === "string" && Entry.engine.length > 0
 						? Entry.engine
 						: typeof Entry?.engines?.vscode === "string"
 							? Entry.engines.vscode
@@ -1028,9 +1007,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 				for (const Each of Entry?.versions ?? []) {
 					const Version =
-						typeof Each?.version === "string"
-							? Each.version
-							: "";
+						typeof Each?.version === "string" ? Each.version : "";
 
 					if (!Version) continue;
 
@@ -1080,7 +1057,9 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 	async getAllVersions(
 		extensionIdentifier,
+
 		includePreRelease,
+
 		targetPlatform,
 	) {
 		const ID = IdentifierOf(extensionIdentifier);
@@ -1196,7 +1175,9 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		const ID = IdentifierOf(extension);
 
 		if (!ID) {
-			throw new Error("extensionGallery: download requires an identifier");
+			throw new Error(
+				"extensionGallery: download requires an identifier",
+			);
 		}
 
 		const Version =
@@ -1293,7 +1274,9 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		}
 
 		if (token?.isCancellationRequested === true) {
-			throw new Error("extensionGallery: signature archive download cancelled");
+			throw new Error(
+				"extensionGallery: signature archive download cancelled",
+			);
 		}
 
 		const Controller =
@@ -1340,7 +1323,11 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 			const Bytes = new Uint8Array(await Response.arrayBuffer());
 
-			await this.landFileService.writeFile(location, VSBuffer.wrap(Bytes));
+			await this.landFileService.writeFile(
+				location,
+
+				VSBuffer.wrap(Bytes),
+			);
 		} finally {
 			clearTimeout(Timer);
 
@@ -1417,8 +1404,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 		const Asset = Assets.find(
 			(Each) =>
-				Array.isArray(Each) &&
-				String(Each[0]).toUpperCase() === Locale,
+				Array.isArray(Each) && String(Each[0]).toUpperCase() === Locale,
 		)?.[1];
 
 		const URL =
@@ -1604,7 +1590,6 @@ AbstractExtensionGalleryService = _decorate(
 );
 
 let ExtensionGalleryService = class ExtensionGalleryService extends AbstractExtensionGalleryService {
-
 	constructor(
 		storageService,
 
@@ -1677,7 +1662,6 @@ ExtensionGalleryService = _decorate(
 );
 
 let ExtensionGalleryServiceWithNoStorageService = class ExtensionGalleryServiceWithNoStorageService extends AbstractExtensionGalleryService {
-
 	constructor(
 		requestService,
 

@@ -176,7 +176,8 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 		anyhow!("staging create {}: {Each}", Staging.display())
 	})?;
 
-	let (Bundle_Entry, Temp_Entry) = match Prepare_Entry(&Entry_Path, &Variant) {
+	let (Bundle_Entry, Temp_Entry) = match Prepare_Entry(&Entry_Path, &Variant)
+	{
 		Ok(Value) => Value,
 
 		Err(Cause) => {
@@ -366,6 +367,7 @@ fn Find_Tree() -> Result<PathBuf> {
 /// import of their workbench main.
 fn Prepare_Entry(
 	Entry_Path:&Path,
+
 	Variant:&str,
 ) -> Result<(PathBuf, Option<PathBuf>)> {
 	let Target = match Variant {

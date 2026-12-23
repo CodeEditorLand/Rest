@@ -97,7 +97,9 @@
 							Services.invokeFunction(
 								(Accessor: ServicesAccessor) => {
 									try {
-										const Brands = Land["__CEL_BRANDS__"] as
+										const Brands = Land[
+											"__CEL_BRANDS__"
+										] as
 											Record<string, unknown> | undefined;
 
 										if (
@@ -106,9 +108,7 @@
 										) {
 											ExtSvc =
 												Accessor.get<ExtensionService>(
-													Brands[
-														"IExtensionService"
-													],
+													Brands["IExtensionService"],
 												);
 										}
 									} catch {

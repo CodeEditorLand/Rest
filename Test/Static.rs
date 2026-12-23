@@ -199,9 +199,6 @@ fn terminal_provider_accessors_are_exposed() {
 		"ITerminalQuickFixService",
 		"ITerminalProfileService",
 	] {
-		assert!(
-			Accessor.contains(Service),
-			"the accessor imports {Service}"
-		);
+		assert!(Accessor.contains(Service), "the accessor imports {Service}");
 	}
 }

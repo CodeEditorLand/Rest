@@ -24,8 +24,8 @@
 //!   commands the product uses must be narrowed to a registration removal, not
 //!   selected here.
 //! - `Witness` is a differential witness, not the production selection input.
-//! - `Subject` and `Module` are owned `String`s so a resolver can build them;
-//!   a `Disable` Freeze row resolves these selections from the store through
+//! - `Subject` and `Module` are owned `String`s so a resolver can build them; a
+//!   `Disable` Freeze row resolves these selections from the store through
 //!   `Server::Product` (`Disable_Row`: `Target` is the module and `Key`/`Value`
 //!   carry the subject name and kind).
 //!

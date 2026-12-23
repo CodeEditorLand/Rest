@@ -50,10 +50,10 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 		anyhow::anyhow!("request read {Request_Path}: {Each}")
 	})?;
 
-	let Request:crate::Bundle::Manifest::Request =
-		serde_json::from_str(&Raw).map_err(|Each| {
-			anyhow::anyhow!("request parse {Request_Path}: {Each}")
-		})?;
+	let Request:crate::Bundle::Manifest::Request = serde_json::from_str(&Raw)
+		.map_err(|Each| {
+		anyhow::anyhow!("request parse {Request_Path}: {Each}")
+	})?;
 
 	let Out = Options
 		.Out

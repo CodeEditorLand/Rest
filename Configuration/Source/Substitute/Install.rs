@@ -183,6 +183,7 @@ fn Replace(Report:&mut Report, Path:&Path, Text:&str) {
 /// The re-export text for a contract, with its marker comment.
 fn ReExport(
 	Contract:&Type::Substitution,
+
 	Marker:&str,
 ) -> Result<String, String> {
 	match Materialize::Fn(Contract) {

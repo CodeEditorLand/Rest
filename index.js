@@ -21,7 +21,6 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
  * @returns {Buffer} The output from the Rest compiler
  */
 export function run(...args) {
-
 	const binaryPath = join(
 		__dirname,
 
@@ -47,7 +46,6 @@ export function run(...args) {
  * @returns {string} The version string
  */
 export function getVersion() {
-
 	try {
 		return run("--version").match(/v?\d+\.\d+\.\d+/)?.[0] || "unknown";
 	} catch (_error) {
@@ -57,7 +55,6 @@ export function getVersion() {
 
 // Export CLI functionality for programmatic use
 export default {
-
 	getVersion,
 
 	run,

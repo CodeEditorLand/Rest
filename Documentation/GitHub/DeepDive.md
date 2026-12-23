@@ -2,11 +2,11 @@
 
 > **Current-state note (2026-12-22):** the current crate layout is
 > `Configuration/Source/` (compiler, server, NLS, rewrite, bundle, CLI) with
-> generated tables in `Configuration/Source/Generated/`; the `Source/Fn/`
-> paths, the `Output` integration and the `RestPlugin` build path below are
-> historical. There is no `Output` Element: `Maintain` drives Rest, and `Sky`
-> consumes the compiled tree through `@codeeditorland/rest` and the
-> `land.rest.bundle.v1` manifest.
+> generated tables in `Configuration/Source/Generated/`; the `Source/Fn/` paths,
+> the `Output` integration and the `RestPlugin` build path below are historical.
+> There is no `Output` Element: `Maintain` drives Rest, and `Sky` consumes the
+> compiled tree through `@codeeditorland/rest` and the `land.rest.bundle.v1`
+> manifest.
 
 Rest provides the technical foundation TypeScript compiler within the Land
 ecosystem. **Rest** is a Rust binary that uses the OXC toolchain to compile
@@ -113,11 +113,11 @@ Tokio worker threads and collects aggregated metrics.
 
 ## Integration Points
 
-| Connecting Element | Direction         | Mechanism                           | Description                                                                  |
-| :----------------- | :---------------- | :---------------------------------- | :--------------------------------------------------------------------------- |
-| **Maintain**       | Driver            | CLI invocation                      | `Maintain Build` runs Rest compile/server/workbench-bundle steps             |
-| **Cocoon**         | Indirect consumer | Compiled artifacts                  | Cocoon loads the JavaScript produced by Rest from `Target/Microsoft/VSCode/` |
-| **Sky**            | Indirect consumer | `@codeeditorland/rest` package      | Sky loads VSCode UI components compiled through the Rest pipeline            |
+| Connecting Element | Direction         | Mechanism                      | Description                                                                  |
+| :----------------- | :---------------- | :----------------------------- | :--------------------------------------------------------------------------- |
+| **Maintain**       | Driver            | CLI invocation                 | `Maintain Build` runs Rest compile/server/workbench-bundle steps             |
+| **Cocoon**         | Indirect consumer | Compiled artifacts             | Cocoon loads the JavaScript produced by Rest from `Target/Microsoft/VSCode/` |
+| **Sky**            | Indirect consumer | `@codeeditorland/rest` package | Sky loads VSCode UI components compiled through the Rest pipeline            |
 
 ---
 

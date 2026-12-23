@@ -57,7 +57,6 @@ const FileSystemWirePrefix = `${LocalFileSystemRoute[LocalFileSystemChannel]}:`;
 
 /** The event object an `ipcRenderer` listener receives. */
 interface IPCRendererEvent {
-
 	/** Send a message back on `<Channel>`. */
 	sender: { send: (Channel: string, ...Args: unknown[]) => void };
 
@@ -73,7 +72,6 @@ interface IPCRendererEvent {
 
 /** The subset of Electron's `ipcRenderer` this shim provides. */
 interface IPCRenderer {
-
 	/** Send a message on `<Channel>`. */
 	send(Channel: string, ...Args: unknown[]): void;
 
@@ -128,7 +126,6 @@ type ReplyHandler = (response: unknown) => void;
 
 /** SendTo request with callback */
 interface SendToRequest {
-
 	/** Channel the request is sent on. */
 	channel: string;
 
@@ -161,7 +158,6 @@ const TextDecoderInstance = new TextDecoder();
  * ResponseType: Initialize=200, PromiseSuccess=201, PromiseError=202, PromiseErrorObj=203, EventFire=204
  */
 function SerializeIPC(Data: unknown): Uint8Array {
-
 	const Parts: Uint8Array[] = [];
 
 	function WriteBytes(Type: number, Bytes: Uint8Array): void {
@@ -258,7 +254,6 @@ function SerializeIPC(Data: unknown): Uint8Array {
 function IsVSBuffer(
 	Value: unknown,
 ): Value is { buffer: Uint8Array; byteLength: number } {
-
 	if (typeof Value !== "object" || Value === null) return false;
 
 	const Candidate = Value as { buffer?: unknown; byteLength?: unknown };
@@ -271,18 +266,15 @@ function IsVSBuffer(
 
 /** A VSBuffer-shaped wrapper over bytes (`SerializeIPC` emits type 3). */
 function BufferValue(Bytes: Uint8Array): {
-
 	buffer: Uint8Array;
 
 	byteLength: number;
 } {
-
 	return { buffer: Bytes, byteLength: Bytes.byteLength };
 }
 
 /** Decode a base64 wire buffer; legacy number arrays stay accepted. */
 function DecodeWireBuffer(Value: unknown): Uint8Array | null {
-
 	if (Array.isArray(Value)) return new Uint8Array(Value as number[]);
 
 	if (typeof Value === "string") {
@@ -310,7 +302,6 @@ function DecodeWireBuffer(Value: unknown): Uint8Array | null {
  * - fd `read` returning `{ buffer, bytesRead }` becomes `[VSBuffer, bytesRead]`.
  */
 function ShapeBinaryResult(Method: string, Result: unknown): unknown {
-
 	if (Method !== "readFile" && Method !== "read") return Result;
 
 	if (Result === null || typeof Result !== "object") return Result;
@@ -337,7 +328,6 @@ function ShapeBinaryResult(Method: string, Result: unknown): unknown {
  * bytes.
  */
 function ToTauriValue(Value: unknown): unknown {
-
 	if (ArrayBuffer.isView(Value)) {
 		return {
 			buffer: Array.from(
@@ -373,7 +363,6 @@ function ToTauriValue(Value: unknown): unknown {
 
 /** Build a complete IPC message: serialize(header) + serialize(body) */
 function BuildIPCMessage(Header: unknown, Body: unknown): Uint8Array {
-
 	const H = SerializeIPC(Header);
 
 	const B = SerializeIPC(Body);
@@ -389,12 +378,10 @@ function BuildIPCMessage(Header: unknown, Body: unknown): Uint8Array {
 
 /** Parse an incoming IPC message into header + body */
 function ParseIPCMessage(Buffer: ArrayBuffer): {
-
 	Header: unknown;
 
 	Body: unknown;
 } {
-
 	const View = new Uint8Array(Buffer);
 
 	let Position = 0;
@@ -480,7 +467,6 @@ function ParseIPCMessage(Buffer: ArrayBuffer): {
 
 /** Channel/method pairs whose Mountain handler lives under another prefix. */
 const ChannelFallbacks: Record<string, Record<string, string>> = {
-
 	sharedProcessTunnel: {
 		createTunnel: "process:createTunnel",
 
@@ -516,7 +502,6 @@ function MapChannelMethodToTauri(
 
 	Method: string,
 ): string | null {
-
 	const Fallback = ChannelFallbacks[Channel]?.[Method];
 
 	if (Fallback !== undefined) return Fallback;
@@ -535,7 +520,6 @@ const WatchHandles: Map<string, string> = new Map();
 
 /** The request id / handle slot of a VS Code file-watch call. */
 function WatchRequestKey(Body: unknown): string {
-
 	const Args = Array.isArray(Body) ? Body : [Body];
 
 	if (typeof Args[1] === "string") return Args[1];
@@ -547,7 +531,6 @@ function WatchRequestKey(Body: unknown): string {
 
 /** Remember the handle Mountain returned for a VS Code watch request id. */
 function RecordWatchHandle(Body: unknown, Result: unknown): void {
-
 	const Key = WatchRequestKey(Body);
 
 	if (!Key) return;
@@ -559,7 +542,6 @@ function RecordWatchHandle(Body: unknown, Result: unknown): void {
 
 /** Extract the watcher filter token from a channel `listen` argument. */
 function WatchFilterToken(Argument: unknown): string | undefined {
-
 	if (typeof Argument === "string" && Argument) return Argument;
 
 	if (typeof Argument === "number") return String(Argument);
@@ -588,7 +570,6 @@ function MatchesWatchFilter(
 
 	Argument: unknown,
 ): boolean {
-
 	const Token = WatchFilterToken(Argument);
 
 	if (!Token) return true;
@@ -614,14 +595,17 @@ function MatchesWatchFilter(
 
 /** Map a `sky://vfs/fileChange` payload to VS Code's `IFileChange[]`. */
 function MapFileChanges(Payload: unknown, Argument?: unknown): unknown {
-
 	if (!Payload || typeof Payload !== "object") return undefined;
 
 	const Obj = Payload as {
 		changes?: unknown;
+
 		handle?: unknown;
+
 		kind?: unknown;
+
 		path?: unknown;
+
 		sessionId?: unknown;
 	};
 
@@ -796,10 +780,7 @@ interface ChannelEventWire {
  * the extension install/uninstall events and the terminal property-changed
  * event.
  */
-const ExtraChannelEvents: Record<
-	string,
-	Record<string, ChannelEventWire>
-> = {
+const ExtraChannelEvents: Record<string, Record<string, ChannelEventWire>> = {
 	extensions: {
 		onDidInstallExtensions: {
 			Channel: "sky://extensions/installed",
@@ -851,7 +832,6 @@ function ResolveChannelEvent(
 	return (
 		ChannelEventBridge as unknown as Record<
 			string,
-
 			Record<string, ChannelEventWire>
 		>
 	)[Channel]?.[Event];
@@ -1030,7 +1010,6 @@ const VscodeEventWires: Record<string, ChannelEventWire> = {
 
 						id?: unknown;
 				  }
-
 				| null
 				| undefined;
 
@@ -1042,7 +1021,6 @@ const VscodeEventWires: Record<string, ChannelEventWire> = {
 
 			return {
 				args: Array.isArray(Args)
-
 					? Args
 					: Args === undefined || Args === null
 						? []
@@ -1117,13 +1095,11 @@ function ServeSharedProcessPort(Port: MessagePort): void {
 				Raw instanceof ArrayBuffer
 					? Raw
 					: ArrayBuffer.isView(Raw)
-
 						? (Raw.buffer.slice(
 								Raw.byteOffset,
 
 								Raw.byteOffset + Raw.byteLength,
 							) as ArrayBuffer)
-
 						: null;
 
 			if (!Buffer) return;
@@ -1272,7 +1248,6 @@ class IPCRendererImpl implements IPCRenderer {
 	/** Event listeners by channel. */
 	listeners = new Map<
 		string,
-
 		Set<(event: IPCRendererEvent, ...args: unknown[]) => void>
 	>();
 
@@ -1285,7 +1260,6 @@ class IPCRendererImpl implements IPCRenderer {
 	/** Once listeners by channel, held weakly. */
 	onceListeners = new Map<
 		string,
-
 		Set<WeakRef<(event: IPCRendererEvent, ...args: unknown[]) => void>>
 	>();
 
@@ -1421,7 +1395,6 @@ class IPCRendererImpl implements IPCRenderer {
 								TauriCommand.startsWith(FileSystemWirePrefix) ||
 								ChannelName === LocalFileSystemChannel
 									? MarkFileSystemError(RawCause)
-
 									: RawCause;
 
 							// `ChannelClient` reads `data.message` / `data.name` /
@@ -1444,7 +1417,6 @@ class IPCRendererImpl implements IPCRenderer {
 									stack:
 										Cause instanceof Error && Cause.stack
 											? Cause.stack.split("\n")
-
 											: undefined,
 								},
 							);
@@ -1514,8 +1486,11 @@ class IPCRendererImpl implements IPCRenderer {
 
 				this.subscribeBinaryEvent(
 					RequestID,
+
 					ChannelName,
+
 					EventName,
+
 					Body,
 				);
 			}
@@ -1642,7 +1617,6 @@ class IPCRendererImpl implements IPCRenderer {
 		const Stubs = (
 			StubChannels as unknown as Record<
 				string,
-
 				Record<string, unknown> | undefined
 			>
 		)[Channel];
@@ -1722,17 +1696,15 @@ class IPCRendererImpl implements IPCRenderer {
 		const HostCommand = VscodeSendCommands[channel];
 
 		if (HostCommand !== undefined) {
-			void InvokeMountainRaw(HostCommand, []).catch(
-				(Error: unknown) => {
-					(globalThis as any).__LAND_POLYFILL_TELEMETRY__?.On(
-						"ipc.fire-and-forget",
+			void InvokeMountainRaw(HostCommand, []).catch((Error: unknown) => {
+				(globalThis as any).__LAND_POLYFILL_TELEMETRY__?.On(
+					"ipc.fire-and-forget",
 
-						Error,
+					Error,
 
-						{ Command: HostCommand },
-					);
-				},
-			);
+					{ Command: HostCommand },
+				);
+			});
 
 			return;
 		}
@@ -2086,20 +2058,14 @@ class IPCRendererImpl implements IPCRenderer {
 			if (Disposed) return;
 
 			const Obj = RawPayload as
-				| { RequestIdentifier?: unknown }
-
-				| null
-				| undefined;
+				{ RequestIdentifier?: unknown } | null | undefined;
 
 			const RequestIdentifier =
 				typeof Obj?.RequestIdentifier === "string"
 					? Obj.RequestIdentifier
 					: undefined;
 
-			const Mapped = Wire.Map
-				? Wire.Map(RawPayload)
-
-				: RawPayload;
+			const Mapped = Wire.Map ? Wire.Map(RawPayload) : RawPayload;
 
 			if (Mapped === undefined) return;
 

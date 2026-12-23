@@ -23,14 +23,12 @@ type InvokeFn = (Command: string, Args?: unknown) => Promise<unknown>;
 
 /** A Tauri event object: the emitted payload is the only field this shim reads. */
 interface TauriEvent {
-
 	/** Payload passed to the Tauri event handler. */
 	payload?: unknown;
 }
 
 /** The Tauri internals object exposed to the webview. */
 interface TauriInternals {
-
 	/** Invoke one Tauri command. */
 	invoke?: InvokeFn;
 
@@ -44,7 +42,6 @@ interface TauriInternals {
 
 /** The global Tauri object exposed when `withGlobalTauri` is enabled. */
 interface TauriGlobal {
-
 	/** Direct invoke on the global object. */
 	invoke?: InvokeFn;
 
@@ -64,7 +61,6 @@ interface TauriGlobal {
 
 /** The live Tauri invoke function, or undefined outside Tauri. */
 export function TauriInvoke(): InvokeFn | undefined {
-
 	if (typeof window === "undefined") return undefined;
 
 	const Global = window as unknown as {
@@ -93,7 +89,6 @@ export async function Invoke<T>(
 
 	Args?: unknown,
 ): Promise<T> {
-
 	const Call = TauriInvoke();
 
 	if (!Call) {
@@ -116,7 +111,6 @@ export async function InvokeMountain<T>(
 
 	Parameters: unknown[],
 ): Promise<T> {
-
 	const Call = TauriInvoke();
 
 	if (!Call) {
@@ -142,7 +136,6 @@ export function TauriEventListen(
 
 	Handler: (Payload: unknown) => void,
 ): Promise<() => void> {
-
 	if (typeof window === "undefined") {
 		return Promise.reject(
 			new Error(`Tauri event listen not available for event: ${Event}`),
@@ -183,14 +176,20 @@ export function TauriEventListen(
 		);
 	}
 
-	const HandlerId = Transform.call(Internals, (Raw: unknown) => {
-		const Payload =
-			Raw !== null && typeof Raw === "object" && "payload" in Raw
-				? (Raw as TauriEvent).payload
-				: undefined;
+	const HandlerId = Transform.call(
+		Internals,
 
-		Handler(Payload);
-	}, false);
+		(Raw: unknown) => {
+			const Payload =
+				Raw !== null && typeof Raw === "object" && "payload" in Raw
+					? (Raw as TauriEvent).payload
+					: undefined;
+
+			Handler(Payload);
+		},
+
+		false,
+	);
 
 	return Call("plugin:event|listen", {
 		event: Event,

@@ -249,10 +249,7 @@ import { INotebookService } from "../contrib/notebook/common/notebookService.js"
 
 import { IQuickDiffService } from "../contrib/scm/common/quickDiff.js";
 
-import {
-	ISCMService,
-	ISCMViewService,
-} from "../contrib/scm/common/scm.js";
+import { ISCMService, ISCMViewService } from "../contrib/scm/common/scm.js";
 
 import { WorkspaceSymbolProviderRegistry } from "../contrib/search/common/search.js";
 
@@ -320,7 +317,10 @@ import { IWorkbenchLayoutService } from "../services/layout/browser/layoutServic
 
 import { ILifecycleService } from "../services/lifecycle/common/lifecycle.js";
 
-import { IDataChannelService, ILinkPresentationService } from "../../platform/dataChannel/common/dataChannel.js";
+import {
+	IDataChannelService,
+	ILinkPresentationService,
+} from "../../platform/dataChannel/common/dataChannel.js";
 
 import {
 	Extensions,
@@ -346,7 +346,6 @@ const ViewsRegistryID = "workbench.registry.view";
 const ViewContainersRegistryID = "workbench.registry.view.containers";
 
 const Resolve = (Service, Decorator) => {
-
 	try {
 		return Service.invokeFunction((Accessor) => Accessor.get(Decorator));
 	} catch {
@@ -355,7 +354,6 @@ const Resolve = (Service, Decorator) => {
 };
 
 const ResolveRegistry = (ID) => {
-
 	try {
 		return Registry.as(ID);
 	} catch {
@@ -364,7 +362,6 @@ const ResolveRegistry = (ID) => {
 };
 
 const Diagnostic = (Tag, Message) => {
-
 	try {
 		const Tauri = globalThis.__TAURI__;
 
@@ -395,7 +392,6 @@ const Diagnostic = (Tag, Message) => {
  * `undefined` when the bridge is unavailable or the call throws.
  */
 const InvokeMountain = (Method, Params) => {
-
 	try {
 		const Tauri = globalThis.__TAURI__;
 
@@ -417,7 +413,6 @@ const InvokeMountain = (Method, Params) => {
 };
 
 const SnapshotViewRegistry = () => {
-
 	try {
 		const Containers = Registry.as(ViewContainersRegistryID);
 
@@ -472,7 +467,6 @@ const SnapshotViewRegistry = () => {
  * without re-implementing a parallel UI surface.
  */
 export const ExposeAccessor = (InstantiationService) => {
-
 	globalThis.__CEL_INSTANTIATION_SERVICE__ = InstantiationService;
 
 	try {
@@ -516,9 +510,97 @@ export const ExposeAccessor = (InstantiationService) => {
 				IAiSettingsSearchService,
 			),
 
-			callHierarchyProvider: CallHierarchyProviderRegistry,
+			ApplyTestCoverage: (Run, TaskId, Coverage) => {
+				try {
+					if (!Run || typeof TaskId !== "string" || !Coverage) {
+						return false;
+					}
 
-			CallHierarchyProviderRegistry: CallHierarchyProviderRegistry,
+					const Task = Array.isArray(Run.tasks)
+						? Run.tasks.find((Each) => Each?.id === TaskId)
+						: undefined;
+
+					if (!Task?.coverage) return false;
+
+					const UriIdentity = Resolve(
+						InstantiationService,
+
+						IUriIdentityService,
+					);
+
+					const Deserialized = IFileCoverage.deserialize(
+						UriIdentity,
+
+						Coverage,
+					);
+
+					ObservableTransaction((Tx) => {
+						let Value =
+							typeof Task.coverage.read === "function"
+								? Task.coverage.read(undefined)
+								: Task.coverage.get?.();
+
+						if (!Value) {
+							Value = new TestCoverage(
+								Run,
+
+								TaskId,
+
+								UriIdentity,
+
+								{
+									getCoverageDetails: (
+										Id,
+
+										TestId,
+									) =>
+										InvokeMountain(
+											"cocoon:request",
+
+											[
+												"test.getCoverageDetails",
+
+												{
+													coverageId: Id,
+
+													testId: TestId ?? null,
+												},
+											],
+										)
+											.then((Result) => {
+												const Items = Array.isArray(
+													Result,
+												)
+													? Result
+													: (Result?.value ?? []);
+
+												return Items.map((Item) => {
+													try {
+														return CoverageDetails.deserialize(
+															Item,
+														);
+													} catch {
+														return Item;
+													}
+												});
+											})
+											.catch(() => []),
+								},
+							);
+
+							Value.append(Deserialized, Tx);
+
+							Task.coverage.set(Value, Tx);
+						} else {
+							Value.append(Deserialized, Tx);
+						}
+					});
+
+					return true;
+				} catch {
+					return false;
+				}
+			},
 
 			// `IBulkEditService.apply(resourceEdits)` is the workbench's
 			// transactional edit applier - it handles text edits AND file
@@ -526,6 +608,8 @@ export const ExposeAccessor = (InstantiationService) => {
 			// `sky://workspace/applyEdit` bridge prefers `Services.BulkEdit`
 			// over the per-model fallback path.
 			BulkEdit: Resolve(InstantiationService, IBulkEditService),
+
+			CallHierarchyProviderRegistry: CallHierarchyProviderRegistry,
 
 			Clipboard: Resolve(InstantiationService, IClipboardService),
 
@@ -547,6 +631,12 @@ export const ExposeAccessor = (InstantiationService) => {
 				ICodeEditorService,
 			),
 
+			CommandRegistry: CommandsRegistry,
+
+			CommandService: Resolve(InstantiationService, ICommandService),
+
+			Commands: Resolve(InstantiationService, ICommandService),
+
 			// `ICommentService` - Sky's `InstallComments` bridge registers one
 			// bridge comment controller per Mountain controller and applies
 			// thread snapshots through `updateComments`, so the workbench
@@ -556,12 +646,6 @@ export const ExposeAccessor = (InstantiationService) => {
 			Comment: Resolve(InstantiationService, ICommentService),
 
 			CommentService: Resolve(InstantiationService, ICommentService),
-
-			CommandRegistry: CommandsRegistry,
-
-			CommandService: Resolve(InstantiationService, ICommandService),
-
-			Commands: Resolve(InstantiationService, ICommandService),
 
 			Configuration: Resolve(InstantiationService, IConfigurationService),
 
@@ -616,6 +700,8 @@ export const ExposeAccessor = (InstantiationService) => {
 
 			Host: Resolve(InstantiationService, IHostService),
 
+			IFileCoverage: IFileCoverage,
+
 			InlineCompletionsUnification: Resolve(
 				InstantiationService,
 
@@ -631,10 +717,6 @@ export const ExposeAccessor = (InstantiationService) => {
 			Keybinding: Resolve(InstantiationService, IKeybindingService),
 
 			LanguageFeatures: LanguageFeaturesService,
-
-			typeHierarchyProvider: TypeHierarchyProviderRegistry,
-
-			TypeHierarchyProviderRegistry: TypeHierarchyProviderRegistry,
 
 			Languages: Resolve(InstantiationService, ILanguageService),
 
@@ -653,6 +735,11 @@ export const ExposeAccessor = (InstantiationService) => {
 
 				ILinkPresentationService,
 			),
+
+			// The workbench `LiveTestResult` class, exposed so Sky's Testing
+			// bridge can recognize/construct live results without relying on
+			// duck-typed `toJSONWithMessages` probes.
+			LiveTestResult: LiveTestResult,
 
 			Markers: Resolve(InstantiationService, IMarkerService),
 
@@ -738,8 +825,6 @@ export const ExposeAccessor = (InstantiationService) => {
 			// derived observable wired to the provider's change event.
 			ObservableValue: observableValue,
 
-			observableValue: observableValue,
-
 			// `IOutputService.getChannel(id).append(text)` is the only
 			// path that actually paints into the Output panel. Sky's
 			// `sky://output/append` previously routed through the
@@ -771,16 +856,6 @@ export const ExposeAccessor = (InstantiationService) => {
 
 			ProgressService: Resolve(InstantiationService, IProgressService),
 
-			QuickInput: Resolve(InstantiationService, IQuickInputService),
-
-			Range: Range,
-
-			QuickInputService: Resolve(
-				InstantiationService,
-
-				IQuickInputService,
-			),
-
 			// `IQuickDiffService` - Sky's SCM shim registers its primary
 			// quick-diff provider here (`addQuickDiffProvider`) so the
 			// workbench gutter/editor invokes the extension's
@@ -793,6 +868,16 @@ export const ExposeAccessor = (InstantiationService) => {
 
 				IQuickDiffService,
 			),
+
+			QuickInput: Resolve(InstantiationService, IQuickInputService),
+
+			QuickInputService: Resolve(
+				InstantiationService,
+
+				IQuickInputService,
+			),
+
+			Range: Range,
 
 			RegisteredEditorPriority,
 
@@ -882,6 +967,10 @@ export const ExposeAccessor = (InstantiationService) => {
 				ITerminalQuickFixService,
 			),
 
+			TestCoverage: TestCoverage,
+
+			TestLiveTestResult: LiveTestResult,
+
 			TestProfileService: Resolve(
 				InstantiationService,
 
@@ -902,118 +991,6 @@ export const ExposeAccessor = (InstantiationService) => {
 
 			Tests: Resolve(InstantiationService, ITestService),
 
-			TestCoverage: TestCoverage,
-
-			IFileCoverage: IFileCoverage,
-
-			// The workbench `LiveTestResult` class, exposed so Sky's Testing
-			// bridge can recognize/construct live results without relying on
-			// duck-typed `toJSONWithMessages` probes.
-			LiveTestResult: LiveTestResult,
-
-			TestLiveTestResult: LiveTestResult,
-
-			ApplyTestCoverage: (Run, TaskId, Coverage) => {
-				try {
-					if (
-						!Run ||
-						typeof TaskId !== "string" ||
-						!Coverage
-					) {
-						return false;
-					}
-
-					const Task = Array.isArray(Run.tasks)
-						? Run.tasks.find((Each) => Each?.id === TaskId)
-						: undefined;
-
-					if (!Task?.coverage) return false;
-
-					const UriIdentity = Resolve(
-						InstantiationService,
-
-						IUriIdentityService,
-					);
-
-					const Deserialized = IFileCoverage.deserialize(
-						UriIdentity,
-
-						Coverage,
-					);
-
-					ObservableTransaction((Tx) => {
-						let Value =
-							typeof Task.coverage.read === "function"
-								? Task.coverage.read(undefined)
-								: Task.coverage.get?.();
-
-						if (!Value) {
-							Value = new TestCoverage(
-								Run,
-
-								TaskId,
-
-								UriIdentity,
-
-								{
-									getCoverageDetails: (
-										Id,
-										TestId,
-									) =>
-										InvokeMountain(
-											"cocoon:request",
-
-											[
-												"test.getCoverageDetails",
-
-												{
-													coverageId: Id,
-
-													testId:
-														TestId ??
-														null,
-												},
-											],
-										)
-											.then((Result) => {
-												const Items =
-													Array.isArray(
-														Result,
-													)
-														? Result
-														: Result?.value ??
-															[];
-
-												return Items.map(
-													(Item) => {
-														try {
-															return CoverageDetails.deserialize(
-																Item,
-															);
-														} catch {
-															return Item;
-														}
-													},
-												);
-											})
-											.catch(() => []),
-								},
-							);
-
-							Value.append(Deserialized, Tx);
-
-							Task.coverage.set(Value, Tx);
-						} else {
-							Value.append(Deserialized, Tx);
-						}
-					});
-
-					return true;
-				} catch {
-					return false;
-				}
-			},
-
 			// `ITextFileService` - `TextFile` is the short alias; the
 			// canonical `TextFileService`/`textFileService` keys are what
 			// Sky's save/saveAs handlers look up first so a requested URI is
@@ -1021,8 +998,6 @@ export const ExposeAccessor = (InstantiationService) => {
 			TextFile: Resolve(InstantiationService, ITextFileService),
 
 			TextFileService: Resolve(InstantiationService, ITextFileService),
-
-			textFileService: Resolve(InstantiationService, ITextFileService),
 
 			Theme: Resolve(InstantiationService, IThemeService),
 
@@ -1042,13 +1017,15 @@ export const ExposeAccessor = (InstantiationService) => {
 				}
 			},
 
+			TypeHierarchyProviderRegistry: TypeHierarchyProviderRegistry,
+
+			URI: URI,
+
 			// `IUndoRedoService` - Sky's custom-editor working-copy model pushes
 			// resource undo/redo elements here when the extension host reports
 			// an edit, so the workbench's undo/redo commands call the model's
 			// `webview.customEditor.undo`/`.redo` effects.
 			UndoRedo: Resolve(InstantiationService, IUndoRedoService),
-
-			URI: URI,
 
 			UriIdentity: Resolve(InstantiationService, IUriIdentityService),
 
@@ -1106,6 +1083,14 @@ export const ExposeAccessor = (InstantiationService) => {
 			// as its only argument, unlike the selector-keyed language-feature
 			// registries.
 			WorkspaceSymbolProviderRegistry: WorkspaceSymbolProviderRegistry,
+
+			callHierarchyProvider: CallHierarchyProviderRegistry,
+
+			observableValue: observableValue,
+
+			textFileService: Resolve(InstantiationService, ITextFileService),
+
+			typeHierarchyProvider: TypeHierarchyProviderRegistry,
 		};
 
 		// Defensive monkey-patch: short-circuit `IExtensionService.activateByEvent`
@@ -1301,7 +1286,6 @@ export const ExposeAccessor = (InstantiationService) => {
  * the workbench being fully attached to the DOM can fire synchronously.
  */
 export const OnWorkbenchReady = (Workbench) => {
-
 	globalThis.__CEL_WORKBENCH__ = Workbench;
 
 	try {

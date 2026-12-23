@@ -3,11 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(Source: &str) -> BBTreeMap<String, String>`: parses `<Source>` as
-//!   TypeScript and collects every `localize`/`localize2` call's key and default
-//!   message into a key-to-default map; a call may use a bare identifier or the
-//!   `nls.` receiver. The key is a string literal or an object literal with a
-//!   string-literal `key` property (the `{ key, comment }` form the compiler
-//!   emits); the message is the second argument's string literal.
+//!   TypeScript and collects every `localize`/`localize2` call's key and
+//!   default message into a key-to-default map; a call may use a bare
+//!   identifier or the `nls.` receiver. The key is a string literal or an
+//!   object literal with a string-literal `key` property (the `{ key, comment
+//!   }` form the compiler emits); the message is the second argument's string
+//!   literal.
 //! - `Messages(Source: &str) -> Vec<String>`: parses `<Source>` as an
 //!   unambiguous JavaScript module and returns every `localize`/`localize2`
 //!   default message in source order, including repeated messages, so the
@@ -286,8 +287,7 @@ fn Module_Of(Source:&str, Kind:SourceType) -> Module_Keys {
 
 	let Parsed = Parser::new(&Allocator, Source, Kind).parse();
 
-	let mut Collector =
-		Module_Keys { Keys:Vec::new(), Messages:Vec::new() };
+	let mut Collector = Module_Keys { Keys:Vec::new(), Messages:Vec::new() };
 
 	Collector.visit_program(&Parsed.program);
 
@@ -361,15 +361,17 @@ impl<'a> Visit<'a> for Messages_Keys {
 			Some(Name) => {
 				if Name == "localize" || Name == "localize2" {
 					let Keyed = match It.arguments.first() {
-						Some(First) => match First {
-							Argument::StringLiteral(_)
-							| Argument::NumericLiteral(_) => true,
+						Some(First) => {
+							match First {
+								Argument::StringLiteral(_)
+								| Argument::NumericLiteral(_) => true,
 
-							Argument::ObjectExpression(_) => {
-								Key_Of(First).is_some()
-							},
+								Argument::ObjectExpression(_) => {
+									Key_Of(First).is_some()
+								},
 
-							_ => false,
+								_ => false,
+							}
 						},
 
 						None => false,
@@ -454,10 +456,9 @@ pub(crate) fn Callee(Callee:&Expression) -> Option<String> {
 /// a string-literal `key` property (`{ key, comment }`).
 pub(crate) fn Key_Of(Argument:&Argument) -> Option<Key> {
 	match Argument {
-		Argument::StringLiteral(Each) => Each
-			.value
-			.as_str()
-			.map(|Each| Key::Name(Each.to_string())),
+		Argument::StringLiteral(Each) => {
+			Each.value.as_str().map(|Each| Key::Name(Each.to_string()))
+		},
 
 		Argument::ObjectExpression(Object) => {
 			let mut Key_Text:Option<String> = None;
@@ -532,8 +533,7 @@ pub(crate) fn Key_Of(Argument:&Argument) -> Option<Key> {
 				}
 
 				if let Expression::StringLiteral(Lit) = &Prop.value {
-					Key_Text =
-						Lit.value.as_str().map(|Each| Each.to_string());
+					Key_Text = Lit.value.as_str().map(|Each| Each.to_string());
 				}
 			}
 

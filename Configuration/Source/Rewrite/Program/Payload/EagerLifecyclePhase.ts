@@ -127,9 +127,7 @@
 
 				return false;
 			} catch (Error) {
-				_CELLog(
-					`[LandFix:Lifecycle] advance failed: ${String(Error)}`,
-				);
+				_CELLog(`[LandFix:Lifecycle] advance failed: ${String(Error)}`);
 
 				return false;
 			}

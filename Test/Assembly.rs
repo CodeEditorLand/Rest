@@ -32,4 +32,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+use LibraryRest as Rest;
+
 Compositional::Element_Assembly_Test!(Rest, "Rest");

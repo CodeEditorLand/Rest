@@ -702,10 +702,7 @@ fn InstallWritesProvidersAndReplacesOnce() {
 		"update:isLatestVersion",
 		"update:_applySpecificUpdate",
 	] {
-		assert!(
-			Update.contains(Verb),
-			"the update provider wires {Verb}"
-		);
+		assert!(Update.contains(Verb), "the update provider wires {Verb}");
 	}
 
 	assert!(Update.contains("IUpdateService"));

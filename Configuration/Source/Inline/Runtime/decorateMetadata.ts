@@ -15,7 +15,6 @@ type MetadataDecorator = (target: unknown, key?: string | symbol) => unknown;
 
 /** The slice of `Reflect` this helper depends on. */
 interface MetadataReflect {
-
 	metadata?: (key: unknown, value: unknown) => MetadataDecorator;
 }
 
@@ -25,7 +24,6 @@ export default function _decorateMetadata(
 
 	metadataValue: unknown,
 ): MetadataDecorator | undefined {
-
 	if (typeof Reflect === "object") {
 		const Reflection = Reflect as MetadataReflect;
 

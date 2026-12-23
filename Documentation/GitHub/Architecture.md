@@ -91,7 +91,7 @@ graph TB
 | Crate type    | Binary + Library                                                                                                                  |
 | `OXC` version | 0.48+                                                                                                                             |
 | Dependencies  | `oxc_allocator`, `oxc_parser`, `oxc_transformer`, `oxc_codegen`, `oxc_semantic`, `oxc_span`, `oxc_ast`, `Common`, `clap`, `rayon` |
-| Consumed by   | `Maintain` (build driver), `Cocoon` (extension host), `Sky` (`@codeeditorland/rest`)                                             |
+| Consumed by   | `Maintain` (build driver), `Cocoon` (extension host), `Sky` (`@codeeditorland/rest`)                                              |
 
 ---
 
@@ -327,7 +327,7 @@ graph TB
     COV --> ENG
 ```
 
-| 🟠 Low-Level Shim                               | 🔵 Coverage Shim                    |
+| 🟠 Low-Level Shim                              | 🔵 Coverage Shim                   |
 | ---------------------------------------------- | ---------------------------------- |
 | Tier: `TierShim=Own\|Preempt`                  | Tier: `TierShim=Proxy\|Replace`    |
 | Engine prototype hooks                         | Service routing + audit            |

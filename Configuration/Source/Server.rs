@@ -24,9 +24,9 @@
 //! - `MUST` omit the `vsda` package from the placed runtime dependencies and
 //!   print `vsda\tomitted` naming the consequence (mechanism: the package
 //!   filter and the `Vsda_Omitted` note). `vsda` is VS Code's signing module;
-//!   the workspace copy is a stub with no `validator`/`signer` exports, and
-//!   the server calls `new vsda.validator()` on every WebSocket upgrade when
-//!   the directory exists, which throws and drops the connection. With the
+//!   the workspace copy is a stub with no `validator`/`signer` exports, and the
+//!   server calls `new vsda.validator()` on every WebSocket upgrade when the
+//!   directory exists, which throws and drops the connection. With the
 //!   directory absent the server sets `_vsdaMod = null` and accepts the
 //!   unsigned handshake.
 //!
@@ -284,11 +284,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 				return false;
 			}
 
-			let Keep = Each
-				.Sides
-				.iter()
-				.any(|Side| Needed.contains(&Side.as_str()))
-				&& (!Lean_Dropped.contains(&Each.Name));
+			let Keep =
+				Each.Sides.iter().any(|Side| Needed.contains(&Side.as_str()))
+					&& (!Lean_Dropped.contains(&Each.Name));
 
 			if !Keep {
 				Omitted.push(Each.Name.clone());

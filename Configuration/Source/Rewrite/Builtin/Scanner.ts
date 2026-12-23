@@ -29,7 +29,6 @@
  */
 
 class BuiltinScanner {
-
 	async scanBuiltinExtensions() {
 		/*! LAND_BUILTIN_EXTENSIONS_MANIFEST */
 		if (this.builtinExtensionsPromises.length === 0) {

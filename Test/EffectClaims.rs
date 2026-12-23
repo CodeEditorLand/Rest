@@ -15,8 +15,8 @@
 //!   carries no literal (the generated-`Claims` domain shape).
 //! - `MUST` keep a delegated domain's claims (including `Grove`'s `Prefix`)
 //!   from the generated `Rows` table, and pin the switched exact domains.
-//! - `MUST` reflect the generated 659 claim rows, with 645 `Exact` rows and
-//!   388 `MainThread` rows.
+//! - `MUST` reflect the generated 659 claim rows, with 645 `Exact` rows and 388
+//!   `MainThread` rows.
 //!
 //! ## Limits
 //!

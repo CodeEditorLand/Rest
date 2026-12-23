@@ -1,0 +1,30 @@
+//! # Schema::Schema::API::Namespace: one namespace declaration
+//!
+//! ## Contract
+//!
+//! - `Fn(<Namespace>, <Text>, <Out>)`: reads the exact namespace name and
+//!   delegates its body to `Namespace_Body::Fn` with that name.
+//!
+//! ## Limits
+//!
+//! - Pure AST walk: no errors or refusals.
+
+use oxc_ast::ast::TSNamespaceDeclaration;
+
+use super::Struct;
+
+/// Reads one namespace declaration and walks its body.
+pub fn Fn(
+	Namespace:&TSNamespaceDeclaration<'_>,
+
+	Text:&str,
+
+	Out:&mut Vec<Struct>,
+) {
+	super::Namespace_Body::Fn(
+		&Namespace.id.name.to_string(),
+		&Namespace.body,
+		Text,
+		Out,
+	);
+}

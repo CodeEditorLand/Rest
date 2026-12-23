@@ -25,8 +25,8 @@
 //! - `Shake` drops comment and empty lines only; it is not a real tree shaker.
 //! - `Mode::Watch` runs `Whole` once; this layer drives no watcher loop. The
 //!   vendored `rolldown` crate exposes no watcher API (`rolldown_watcher` is a
-//!   separate crate Rest does not depend on), and Rest's `CLI::Run::Watch`
-//!   owns live watching.
+//!   separate crate Rest does not depend on), and Rest's `CLI::Run::Watch` owns
+//!   live watching.
 
 use std::{
 	collections::{HashMap, hash_map::DefaultHasher},

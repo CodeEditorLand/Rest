@@ -1,0 +1,57 @@
+//! # Schema::Schema::API: exported `vscode.d.ts` API functions
+//!
+//! ## Contract
+//!
+//! - Declares the API parsing children (`Add`, `Module`, `Namespace`,
+//!   `Namespace_Body`, `Params`, `Parse`, `Pattern_Name`).
+//! - `Struct`: one exported VS Code API function with `Namespace`, `Name`,
+//!   `Params` in source order (including a trailing rest parameter) and
+//!   `Returns` as the exact return type text from the AST.
+//!
+//! ## Limits
+//!
+//! - Nothing at this level: declaration file; the children own the parse
+//!   refusals.
+//!
+//! Schema index: this file declares its children and owns `Struct`.
+
+/// Add one exported function declaration as an API entry.
+pub mod Add;
+
+/// Walk a module block for exported namespaces.
+pub mod Module;
+
+/// Read one namespace declaration.
+pub mod Namespace;
+
+/// Walk a namespace body for exported functions.
+pub mod Namespace_Body;
+
+/// Read API function parameters.
+pub mod Params;
+
+/// Parse `vscode.d.ts` API functions.
+pub mod Parse;
+
+/// Read an exact binding pattern name.
+pub mod Pattern_Name;
+
+use serde::{Deserialize, Serialize};
+
+/// One exported VS Code API function from `vscode.d.ts`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Struct {
+	/// Exact namespace name (`window`, `workspace`, `commands`, ...).
+	pub Namespace:String,
+
+	/// Exact function name (`showInformationMessage`, `openTextDocument`,
+	/// ...).
+	pub Name:String,
+
+	/// Parameters in source order, including a trailing rest parameter.
+	pub Params:Vec<super::API_Param>,
+
+	/// Exact return type text from the AST (`Thenable<T | undefined>`).
+	pub Returns:String,
+}

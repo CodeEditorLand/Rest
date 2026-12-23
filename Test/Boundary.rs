@@ -25,4 +25,6 @@
 	unused_mut
 )]
 
+use LibraryRest as Rest;
+
 Common::Boundary_Tests!(Rest);

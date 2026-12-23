@@ -170,11 +170,8 @@ async fn browser_entry_compiles_from_src() {
 	)
 	.expect("package.json");
 
-	std::fs::write(
-		Source.join("web.ts"),
-		"export const BrowserEntry = 1;\n",
-	)
-	.expect("write source");
+	std::fs::write(Source.join("web.ts"), "export const BrowserEntry = 1;\n")
+		.expect("write source");
 
 	LibraryRest::Extension::Compile(&Paths)
 		.await
@@ -182,7 +179,11 @@ async fn browser_entry_compiles_from_src() {
 
 	let Built = Extension.join("out").join("web.js");
 
-	assert!(Built.is_file(), "browser entry was not written at {}", Built.display());
+	assert!(
+		Built.is_file(),
+		"browser entry was not written at {}",
+		Built.display()
+	);
 
 	assert!(
 		std::fs::read_to_string(&Built)

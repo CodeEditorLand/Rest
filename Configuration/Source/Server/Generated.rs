@@ -9,16 +9,16 @@
 //!   `<Target>/<Out>/nls.messages.js` (the message array assigned to
 //!   `globalThis._VSCODE_NLS_MESSAGES`, ASCII-escaped the way upstream's
 //!   `serializeNlsData` writes it), `<Target>/<Out>/nls.messages.json` (the
-//!   same array as JSON), `<Target>/<Out>/nls.metadata.json` (VS Code's core
-//!   `{ keys, messages }` document, tab-indented) and
+//!   same array as JSON), `<Target>/<Out>/nls.metadata.json` (VS Code's core `{
+//!   keys, messages }` document, tab-indented) and
 //!   `<Target>/<Out>/nls.keys.json` (`[[moduleId, [key, ...]], ...]`), then
 //!   delegates the stylesheet bundle to `Stylesheet::Fn` and prints the
 //!   message, module, key and sheet counts.
 //! - `MUST` overwrite all four files on every run, so the bytes are a function
 //!   of the tree rather than of what a previous run left (mechanism: `Write!`
 //!   calls `std::fs::write`).
-//! - `MUST` keep the message order deterministic: `NLS::Extract::Modules`
-//!   sorts files by path and visits calls in source order (mechanism:
+//! - `MUST` keep the message order deterministic: `NLS::Extract::Modules` sorts
+//!   files by path and visits calls in source order (mechanism:
 //!   `WalkDir::sort_by_file_name` and `Visit` order).
 //! - `MUST NOT` write the stylesheet bundle itself (mechanism: `Stylesheet::Fn`
 //!   is the one owner).
@@ -59,13 +59,10 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 
 	let Modules = NLS::Extract::Modules(Path::new(&Out));
 
-	let Messages:Vec<String> = Modules
-		.iter()
-		.flat_map(|Each| Each.Messages.iter().cloned())
-		.collect();
+	let Messages:Vec<String> =
+		Modules.iter().flat_map(|Each| Each.Messages.iter().cloned()).collect();
 
-	let Keys_Count:usize =
-		Modules.iter().map(|Each| Each.Keys.len()).sum();
+	let Keys_Count:usize = Modules.iter().map(|Each| Each.Keys.len()).sum();
 
 	let Json = serde_json::to_string(&Messages)?;
 
