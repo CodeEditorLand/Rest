@@ -11,6 +11,9 @@
 //!   owns it. The `Drag` set is rendered with the selector lists `Drag`
 //!   supplies (empty when `None`).
 //! - `Apply_Boot(Text: &str) -> Effect`: applies the `Boot` program set.
+//! - The boot/enablement `__LAND_HOST_INVOKE__` placeholder resolves through
+//!   the active `HostTemplate` `Invoke` binding, the bridge-installed
+//!   `globalThis.__LAND_HOST__?.Invoke`; no Tauri global is hardcoded.
 //! - `Boot()`, `Checkpoint()`, `Enablement()`, `Drag() -> &'static [Step]`: the
 //!   program tables.
 //! - `Fn(Text, Marker, Steps) -> Outcome`: applies a program set verbatim;
@@ -672,8 +675,14 @@ pub fn Fn_Values(
 /// binding; `Template` substitutes it from the active `HostTemplate` row.
 pub const Host_Invoke_Token:&str = "__LAND_HOST_INVOKE__";
 
-/// The `Invoke` binding expression of the active host template (or the Tauri
-/// probe when no active template or no `Invoke` binding exists).
+/// The `Invoke` binding expression of the active host template (or the
+/// bridge-provided host seam when no active template or no `Invoke` binding
+/// exists).
+///
+/// The binding names `globalThis.__LAND_HOST__`, the host object the route's
+/// Sky bridge installs before the workbench boots: the Tauri host on the
+/// default route, the `Vine.RendererService` bridge on `VineGRPC`/`VineGRPCWeb`
+/// and the browser host on a browser route. No Tauri global is probed here.
 pub fn Host_Invoke_Expression() -> String {
 	let Template = Store::Host::Template::Defaults()
 		.into_iter()
@@ -685,11 +694,7 @@ pub fn Host_Invoke_Expression() -> String {
 		Some(Expr) => format!("({Expr})"),
 
 		None => {
-			String::from(
-				"((globalThis as any).__TAURI_INTERNALS__?.invoke ?? \
-				 (globalThis as any).__TAURI__?.core?.invoke ?? (globalThis \
-				 as any).__TAURI__?.invoke)",
-			)
+			String::from("(globalThis.__LAND_HOST__?.Invoke)")
 		},
 	}
 }

@@ -15,13 +15,14 @@
  * ## Limits
  *
  * - Fragment, not a module: depends on the free `configuration`, `location`, `performance`, `setTimeout`, `__LAND_ANCHOR__`, and `__LAND_HOST_INVOKE__`, and on `// @ts-nocheck`.
+ * - `__LAND_HOST_INVOKE__` is a placeholder `Rewrite::Program` replaces with the active host template's `Invoke` binding, which names the bridge-installed `globalThis.__LAND_HOST__?.Invoke`; it is not a Tauri probe.
  * - Invoke failures are swallowed by empty `catch` blocks or `.catch`; nothing is logged when `__LAND_HOST_INVOKE__` is not a function.
  * - `Advance` marks `:sent` even when `Invoke` is not a function; `:error` only fires when the invoke result's `.catch` runs.
  */
 
 performance.mark("land:wb:main");
 
-/** One host invoke probe for every boot call: the HostTemplate `Invoke` port. */
+/** One host invoke probe for every boot call: the bridge-installed host seam (`__LAND_HOST__`). */
 const HostInvoke = () => __LAND_HOST_INVOKE__;
 
 try {

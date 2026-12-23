@@ -34,6 +34,9 @@
 //!   each program set, returns `AlreadyPresent` on a second run, and reports
 //!   `Absent(<shape>)` or `Ambiguous(<shape>, <Count>)` for a missing or
 //!   repeated anchor.
+//! - `HostInvokeResolvesThroughTheBridgeHost`: the boot invoke placeholder
+//!   resolves to `globalThis.__LAND_HOST__?.Invoke` and never hardcodes a
+//!   Tauri global.
 //! - `DragProgramStampsTitlebarOnce` and `DragSetOwnsBothTitlebarParts`:
 //!   `Rewrite::Program::Drag` prepends the Tauri drag-region stamp to a
 //!   titlebar module, returns `AlreadyPresent` on a second run, and
@@ -529,6 +532,16 @@ fn BootMarksAndBackfillAreInserted() {
 
 	assert!(Out.contains("land:wb:main"));
 
+	assert!(
+		Out.contains("__LAND_HOST__"),
+		"the boot invoke resolves through the bridge-installed host seam"
+	);
+
+	assert!(
+		!Out.contains("__TAURI_INTERNALS__"),
+		"the boot invoke is not a hardcoded Tauri probe"
+	);
+
 	assert_eq!(
 		Rewrite::Program::Fn(
 			&Out,
@@ -537,6 +550,33 @@ fn BootMarksAndBackfillAreInserted() {
 		),
 		Rewrite::Program::Outcome::AlreadyPresent
 	);
+}
+
+/// The host invoke placeholder resolves to the bridge-installed host seam, not
+/// a hardcoded Tauri global.
+#[test]
+fn HostInvokeResolvesThroughTheBridgeHost() {
+	let Expr = Rewrite::Program::Host_Invoke_Expression();
+
+	assert!(
+		Expr.contains("__LAND_HOST__"),
+		"the host invoke expression names the bridge host: {Expr}"
+	);
+
+	assert!(
+		!Expr.contains("__TAURI"),
+		"the host invoke expression must not hardcode a Tauri global: {Expr}"
+	);
+
+	let Out = Rewrite::Program::Render_Program(
+		"const HostInvoke = () => __LAND_HOST_INVOKE__;",
+		"",
+		&[],
+	);
+
+	assert!(Out.contains("__LAND_HOST__"));
+
+	assert!(!Out.contains("__LAND_HOST_INVOKE__"));
 }
 
 /// A missing boot anchor is reported as `Absent` with its shape.

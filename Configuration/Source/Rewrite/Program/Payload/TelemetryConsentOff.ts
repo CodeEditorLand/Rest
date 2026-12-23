@@ -162,10 +162,12 @@
 		Land["__LAND_TELEMETRY_ENABLED__"] = false;
 
 		try {
+			const Host = (globalThis as any).__LAND_HOST__;
+
 			const Invoke =
-				(window as any).__TAURI_INTERNALS__?.invoke ??
-				(window as any).__TAURI__?.core?.invoke ??
-				(window as any).__TAURI__?.invoke;
+				Host && typeof Host.Invoke === "function"
+					? Host.Invoke
+					: (globalThis as any).__LAND_HOST_INVOKE__;
 
 			if (typeof Invoke === "function") {
 				Invoke("MountainIPCInvoke", {

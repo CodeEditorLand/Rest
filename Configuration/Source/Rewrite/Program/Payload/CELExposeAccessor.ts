@@ -363,12 +363,12 @@ const ResolveRegistry = (ID) => {
 
 const Diagnostic = (Tag, Message) => {
 	try {
-		const Tauri = globalThis.__TAURI__;
+		const Host = globalThis.__LAND_HOST__;
 
 		const Invoke =
-			globalThis.__TAURI_INTERNALS__?.invoke ??
-			Tauri?.core?.invoke ??
-			Tauri?.invoke;
+			Host && typeof Host.Invoke === "function"
+				? Host.Invoke
+				: globalThis.__LAND_HOST_INVOKE__;
 
 		if (typeof Invoke !== "function") {
 			return;
@@ -388,17 +388,17 @@ const Diagnostic = (Tag, Message) => {
 };
 
 /**
- * Calls one Mountain IPC handler through the Tauri invoke bridge; answers
- * `undefined` when the bridge is unavailable or the call throws.
+ * Calls one Mountain IPC handler through the route's bridge-installed host;
+ * answers `undefined` when the host is unavailable or the call throws.
  */
 const InvokeMountain = (Method, Params) => {
 	try {
-		const Tauri = globalThis.__TAURI__;
+		const Host = globalThis.__LAND_HOST__;
 
 		const Invoke =
-			globalThis.__TAURI_INTERNALS__?.invoke ??
-			Tauri?.core?.invoke ??
-			Tauri?.invoke;
+			Host && typeof Host.Invoke === "function"
+				? Host.Invoke
+				: globalThis.__LAND_HOST_INVOKE__;
 
 		if (typeof Invoke !== "function") {
 			return Promise.resolve(undefined);
@@ -908,13 +908,13 @@ export const ExposeAccessor = (InstantiationService) => {
 
 			TaskService: Resolve(InstantiationService, ITaskService),
 
-			// `ITaskService` - Sky's `sky://task/execute` and `sky://task/terminate`
-			// bridges start and stop workbench tasks through this service
-			// (`run(task)` / `terminate(task)` over live `Task` instances,
-			// enumerated with `getActiveTasks()` / `tasks()`). `TaskService` is an
-			// alias so either key resolves to the same instance. Without this,
-			// Mountain's `RPC/CocoonService/Task/ExecuteTask.rs` emit had no
-			// consumer and Run Task never started a task.
+			// `ITaskService` - Sky's live task flow starts and stops workbench
+			// tasks through this service (`run(task)` / `terminate(task)` over
+			// live `Task` instances, enumerated with `getActiveTasks()` /
+			// `tasks()`). The dead `sky://task/execute` and `sky://task/terminate`
+			// wires were removed with their Sky listeners; the legacy
+			// `RPC/CocoonService/Task` handlers are unreachable. `TaskService` is
+			// an alias so either key resolves to the same instance.
 			Tasks: Resolve(InstantiationService, ITaskService),
 
 			Terminal: Resolve(InstantiationService, ITerminalService),

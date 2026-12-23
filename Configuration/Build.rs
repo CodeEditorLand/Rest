@@ -9,7 +9,10 @@
 //!   rewrite-program TypeScript, and emits the directives.
 //! - `Compile(&mut Build, &Path, &Path, Option<&str>) -> Result<(), Box<dyn
 //!   Error>>`: compiles one TypeScript file to `Out` with the OXC pipeline
-//!   (parse, transform, codegen), and watches the source.
+//!   (parse, transform, codegen), and watches the source. The extension map and
+//!   parse are the shared `Syntactic::TypeScript::SourceType::Fn` /
+//!   `Syntactic::TypeScript::Parse::Fn` boundary (`.cts` stays TypeScript
+//!   CommonJS so a fragment keeps top-level `return`).
 //! - `Runtime(&mut Build) -> Result<(), Box<dyn Error>>`: compiles the four
 //!   runtime sources into `OUT_DIR/Inline/Runtime`.
 //! - `Scripts(&mut Build) -> Result<(), Box<dyn Error>>`: compiles every

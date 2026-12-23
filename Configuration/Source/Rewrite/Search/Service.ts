@@ -165,15 +165,19 @@ const LandCorrelationSalt = (() => {
 const NextLandCorrelation = () =>
 	`wind-${LandCorrelationSalt}-${++LandCorrelationCounter}`;
 
-/** The host invoke function, or `undefined` outside the Land shell. */
+/** The host invoke function installed by the route's bridge, or `undefined` before install. */
 const LandHostInvoke = () => {
-	const Host = window;
+	const Host = globalThis;
 
-	return (
-		Host.__TAURI_INTERNALS__?.invoke ??
-		Host.__TAURI__?.core?.invoke ??
-		Host.__TAURI__?.invoke
-	);
+	const Bridge = Host.__LAND_HOST__;
+
+	if (Bridge && typeof Bridge.Invoke === "function") {
+		return Bridge.Invoke;
+	}
+
+	return typeof Host.__LAND_HOST_INVOKE__ === "function"
+		? Host.__LAND_HOST_INVOKE__
+		: undefined;
 };
 
 /** Send a `Cancel` envelope for one correlation id; never awaits or throws. */

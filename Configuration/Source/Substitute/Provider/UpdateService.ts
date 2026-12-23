@@ -129,21 +129,19 @@ function _decorate(decorators, target, key, desc) {
 	return Result;
 }
 
-/** The host invoke function, or `undefined` outside the Land shell. */
+/** The host invoke function installed by the route's bridge, or `undefined` before install. */
 const FindInvoke = () => {
 	const Land = globalThis;
 
-	if (typeof Land.__LAND_HOST_INVOKE__ === "function") {
-		return Land.__LAND_HOST_INVOKE__;
+	const Host = Land.__LAND_HOST__;
+
+	if (Host && typeof Host.Invoke === "function") {
+		return Host.Invoke;
 	}
 
-	const Invoke =
-		Land.__TAURI_INTERNALS__?.invoke ??
-		Land.__TAURI__?.core?.invoke ??
-		Land.__TAURI__?.invoke ??
-		Land.TAURI?.invoke;
-
-	return typeof Invoke === "function" ? Invoke : undefined;
+	return typeof Land.__LAND_HOST_INVOKE__ === "function"
+		? Land.__LAND_HOST_INVOKE__
+		: undefined;
 };
 
 /** Invoke one Mountain update method; a missing host is an explicit error. */
