@@ -54,7 +54,6 @@ use oxc_ast::ast::{
 	VariableDeclarationKind,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Parser;
 use serde::{Deserialize, Serialize};
 
 use super::Key_Name;
@@ -129,12 +128,11 @@ pub mod Parse {
 	pub fn Fn(Text:&str, Path:&Path) -> Result<super::Dts, String> {
 		let Allocator = Allocator::default();
 
-		let Parsed = Parser::new(
+		let Parsed = Syntactic::TypeScript::Parse::File(
 			&Allocator,
 			Text,
-			crate::Classify::SourceType::Fn(&Path.to_string_lossy()),
-		)
-		.parse();
+			&Path.to_string_lossy(),
+		);
 
 		super::super::Check_Diagnostics(&Parsed.diagnostics, Path)?;
 
@@ -163,12 +161,11 @@ pub mod Parse {
 	pub fn Protocol(Text:&str, Path:&Path) -> Result<super::Protocol, String> {
 		let Allocator = Allocator::default();
 
-		let Parsed = Parser::new(
+		let Parsed = Syntactic::TypeScript::Parse::File(
 			&Allocator,
 			Text,
-			crate::Classify::SourceType::Fn(&Path.to_string_lossy()),
-		)
-		.parse();
+			&Path.to_string_lossy(),
+		);
 
 		super::super::Check_Diagnostics(&Parsed.diagnostics, Path)?;
 

@@ -70,7 +70,6 @@ use oxc_ast::ast::{
 	VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Parser;
 use oxc_span::{GetSpan, Span};
 use serde::{Deserialize, Serialize};
 
@@ -202,16 +201,15 @@ pub struct Host_Method {
 pub fn Parse(Text:&str, Path:&std::path::Path) -> Result<Protocol, String> {
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(
+	let Parsed = Syntactic::TypeScript::Parse::File(
 		&Allocator,
 		Text,
-		crate::Classify::SourceType::Fn(&Path.to_string_lossy()),
-	)
-	.parse();
+		&Path.to_string_lossy(),
+	);
 
 	if !Parsed.diagnostics.is_empty() {
 		let Errors:Vec<String> =
-			Parsed.diagnostics.iter().map(|Each| Each.to_string()).collect();
+			Syntactic::TypeScript::Parse::Diagnostics(&Parsed);
 
 		return Err(format!(
 			"{}: parse errors: {}",

@@ -50,7 +50,6 @@ use oxc_ast::ast::{
 	UnaryExpression,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Parser;
 use oxc_semantic::{Scoping, SemanticBuilder};
 use oxc_span::GetSpan;
 use oxc_syntax::{
@@ -167,11 +166,9 @@ fn Substitute(
 
 	let Allocator = Allocator::default();
 
-	let Return =
-		Parser::new(&Allocator, Text, crate::Classify::SourceType::Fn(Path))
-			.parse();
+	let Return = Syntactic::TypeScript::Parse::File(&Allocator, Text, Path);
 
-	let Errors:Vec<String> = R!(Texted_List(Return.diagnostics));
+	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics(&Return);
 
 	match Errors.is_empty() {
 		true => {},
@@ -744,11 +741,9 @@ fn Fold(Text:&str, Path:&str) -> Result<Option<String>, Vec<String>> {
 fn Fold_Once(Text:&str, Path:&str) -> Result<Option<String>, Vec<String>> {
 	let Allocator = Allocator::default();
 
-	let Return =
-		Parser::new(&Allocator, Text, crate::Classify::SourceType::Fn(Path))
-			.parse();
+	let Return = Syntactic::TypeScript::Parse::File(&Allocator, Text, Path);
 
-	let Errors:Vec<String> = R!(Texted_List(Return.diagnostics));
+	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics(&Return);
 
 	match Errors.is_empty() {
 		true => {},

@@ -35,7 +35,6 @@
 use std::path::Path;
 
 use oxc_allocator::Allocator;
-use oxc_parser::Parser;
 
 use super::Partial;
 
@@ -65,12 +64,11 @@ pub fn Fn(
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(
+	let Parsed = Syntactic::TypeScript::Parse::File(
 		&Allocator,
 		Text,
-		crate::Classify::SourceType::Fn(&Path.to_string_lossy()),
-	)
-	.parse();
+		&Path.to_string_lossy(),
+	);
 
 	if !Parsed.diagnostics.is_empty() {
 		Out.Skipped = 1;

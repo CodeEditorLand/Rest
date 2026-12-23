@@ -42,7 +42,6 @@
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Statement;
-use oxc_parser::Parser;
 use oxc_span::SourceType;
 
 /// The first line of the generated loader.
@@ -124,10 +123,13 @@ pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
 
 	let Allocator = Allocator::default();
 
-	let Return =
-		Parser::new(&Allocator, Text, SourceType::unambiguous()).parse();
+	let Return = Syntactic::TypeScript::Parse::Fn(
+		&Allocator,
+		Text,
+		SourceType::unambiguous(),
+	);
 
-	let Errors:Vec<String> = R!(Texted_List(Return.diagnostics));
+	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics(&Return);
 
 	match Errors.is_empty() {
 		true => {},

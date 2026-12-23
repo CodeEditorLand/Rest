@@ -27,6 +27,10 @@
 //!   events, namespaces, variables, functions).
 //! - `API_Params(<Model>) -> BBTreeMap<String, Vec<API_Param>>`: maps
 //!   `<Namespace>.<Name>` to the first source-order overload's parameters.
+//! - `Method` carries structured `Params` (name, exact type text, optionality
+//!   and rest flag from the OXC formal parameter list) and the exact `Return`
+//!   type text; `Signature` is rendered from them through OXC codegen
+//!   (`Render_Signature`). `API_Param` keeps its name/type/optional shape.
 //! - `MUST` copy every identifier and type text verbatim from the AST; names
 //!   are never guessed or normalized, so near-duplicates stay distinct.
 //! - Refuses a missing or unparsable source file (mechanism: `Result` naming
@@ -45,6 +49,12 @@
 //!   are recorded as `Field`; other properties are skipped.
 //! - Interface methods are recorded by exact name; `languages` object members
 //!   are recorded only when named `register*Provider`.
+//! - `Method.Params` carries name, type, optionality and rest flag only;
+//!   default values, `this` parameters and method type parameters are not
+//!   captured.
+//! - `Method.Signature` is OXC codegen output: object-literal parameter or
+//!   return types render multi-line, unlike the old whitespace-collapsed slice;
+//!   identifier and simple type signatures stay single-line.
 //! - `API_Params` keeps only the first overload per `<Namespace>.<Name>`; every
 //!   overload stays in `Model.API`.
 //! - `Fn` derives `vscode.d.ts` only from the standard `extHost.api.impl.ts`
@@ -56,32 +66,39 @@ use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{
-	ArrowFunctionExpression,
-	BindingPattern,
-	CallExpression,
-	Declaration,
-	Expression,
-	Function,
-	ObjectExpression,
-	ObjectPropertyKind,
-	PropertyKey,
-	Statement,
-	TSInterfaceDeclaration,
-	TSMethodSignature,
-	TSModuleBlock,
-	TSNamespaceDeclaration,
-	TSNamespaceDeclarationBody,
-	TSPropertySignature,
-	TSSignature,
-	TSType,
-	TSTypeAnnotation,
-	TSTypeName,
-	VariableDeclarator,
+use oxc_ast::{
+	ast::{
+		BindingPattern,
+		BindingRestElement,
+		CallExpression,
+		Declaration,
+		Expression,
+		FormalParameter,
+		FormalParameterKind,
+		FormalParameterRest,
+		FormalParameters,
+		ObjectExpression,
+		ObjectPropertyKind,
+		PropertyKey,
+		Statement,
+		TSInterfaceDeclaration,
+		TSMethodSignature,
+		TSMethodSignatureKind,
+		TSModuleBlock,
+		TSNamespaceDeclaration,
+		TSNamespaceDeclarationBody,
+		TSPropertySignature,
+		TSSignature,
+		TSType,
+		TSTypeAnnotation,
+		TSTypeName,
+		VariableDeclarator,
+	},
+	builder::AstBuilder,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Parser;
-use oxc_span::GetSpan;
+use oxc_codegen::{Codegen, Context, Gen};
+use oxc_span::{GetSpan, SPAN, SourceType};
 use serde::{Deserialize, Serialize};
 
 /// The derived VS Code language-feature schema.
@@ -175,7 +192,18 @@ pub struct Method {
 	/// Namespace the method belongs to (`languages` or the interface name).
 	pub Namespace:String,
 
-	/// Signature with parameters and return type, whitespace collapsed.
+	/// Structured parameters in source order, including a trailing rest
+	/// parameter.
+	#[serde(default)]
+	pub Params:Vec<Method_Param>,
+
+	/// Exact return type text (`void`, `vscode.Disposable`), empty when the
+	/// source has no return annotation.
+	#[serde(default)]
+	pub Return:String,
+
+	/// Signature with parameters and return type, rendered through OXC codegen
+	/// from `Params` and `Return`.
 	pub Signature:String,
 
 	/// `extHostLanguageFeatures.register*Provider` calls made by this method.
@@ -185,6 +213,29 @@ pub struct Method {
 		rename = "targets"
 	)]
 	pub Target:Vec<String>,
+}
+
+/// One parameter of a schema method signature.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Method_Param {
+	/// Exact parameter identifier (or pattern text for a destructured
+	/// parameter).
+	#[serde(default)]
+	pub Name:String,
+
+	/// Exact type text from the AST (`vscode.DocumentSelector`, `string[]`).
+	#[serde(default)]
+	pub Type:String,
+
+	/// Whether the parameter can be omitted: `?` on a formal parameter, or a
+	/// trailing rest parameter.
+	#[serde(default)]
+	pub Optional:bool,
+
+	/// Whether the parameter is a trailing rest parameter (`...items`).
+	#[serde(default)]
+	pub Rest:bool,
 }
 
 /// Parses the VS Code sources into the typed schema model.
@@ -376,18 +427,22 @@ fn VSCode_Dts(ExtHost:&Path) -> Result<PathBuf, String> {
 fn Parse_Features(Text:&str, Path:&Path) -> Result<Interface, String> {
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(
+	let Parsed = Syntactic::TypeScript::Parse::File(
 		&Allocator,
 		Text,
-		crate::Classify::SourceType::Fn(&Path.to_string_lossy()),
-	)
-	.parse();
+		&Path.to_string_lossy(),
+	);
 
 	Check_Diagnostics(&Parsed.diagnostics, Path)?;
 
-	let mut Collector = Interface_Collector { Text, Out:Vec::new() };
+	let mut Collector =
+		Interface_Collector { Text, Out:Vec::new(), Error:None };
 
 	Collector.visit_program(&Parsed.program);
+
+	if let Some(Error) = Collector.Error {
+		return Err(format!("{}: {Error}", Path.display()));
+	}
 
 	match Collector.Out.len() {
 		1 => Ok(Collector.Out.remove(0)),
@@ -414,18 +469,22 @@ fn Parse_Features(Text:&str, Path:&Path) -> Result<Interface, String> {
 fn Parse_ExtHost(Text:&str, Path:&Path) -> Result<Vec<Method>, String> {
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(
+	let Parsed = Syntactic::TypeScript::Parse::File(
 		&Allocator,
 		Text,
-		crate::Classify::SourceType::Fn(&Path.to_string_lossy()),
-	)
-	.parse();
+		&Path.to_string_lossy(),
+	);
 
 	Check_Diagnostics(&Parsed.diagnostics, Path)?;
 
-	let mut Collector = Languages_Collector { Text, Out:Vec::new() };
+	let mut Collector =
+		Languages_Collector { Text, Out:Vec::new(), Error:None };
 
 	Collector.visit_program(&Parsed.program);
+
+	if let Some(Error) = Collector.Error {
+		return Err(format!("{}: {Error}", Path.display()));
+	}
 
 	match Collector.Out.len() {
 		1 => Ok(Collector.Out.remove(0)),
@@ -490,12 +549,11 @@ fn Check_Diagnostics<T:std::fmt::Display>(
 pub(crate) fn Check_Source(Text:&str, Path:&Path) -> Result<(), String> {
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(
+	let Parsed = Syntactic::TypeScript::Parse::File(
 		&Allocator,
 		Text,
-		crate::Classify::SourceType::Fn(&Path.to_string_lossy()),
-	)
-	.parse();
+		&Path.to_string_lossy(),
+	);
 
 	Check_Diagnostics(&Parsed.diagnostics, Path)
 }
@@ -507,6 +565,9 @@ struct Interface_Collector<'a> {
 
 	/// Collected interface declarations, in source order.
 	Out:Vec<Interface>,
+
+	/// First signature-rendering refusal, when one occurred.
+	Error:Option<String>,
 }
 
 impl<'a> Visit<'a> for Interface_Collector<'a> {
@@ -532,7 +593,17 @@ impl<'a> Visit<'a> for Interface_Collector<'a> {
 				},
 
 				TSSignature::TSMethodSignature(Method) => {
-					Method_Signature(Method, self.Text, &Name, &mut Methods);
+					match Method_Signature(Method, self.Text, &Name) {
+						Ok(Some(Each)) => Methods.push(Each),
+
+						Ok(None) => {},
+
+						Err(Error) => {
+							self.Error = Some(Error);
+
+							return;
+						},
+					}
 				},
 
 				_ => {},
@@ -572,36 +643,60 @@ fn Property_Field(
 	});
 }
 
-/// Adds one interface method signature.
+/// Reads one interface method signature into a structured `Method`.
 fn Method_Signature(
 	Method:&TSMethodSignature<'_>,
 
 	Text:&str,
 
 	Namespace:&str,
-
-	Out:&mut Vec<Method>,
-) {
+) -> Result<Option<Method>, String> {
 	let Some(Name) = Key_Name(&Method.key) else {
-		return;
+		return Ok(None);
 	};
 
-	let Signature = Signature_Text(
+	Method_From(
 		&Name,
-		Method.params.span,
+		Namespace,
+		&Method.params,
 		Method.return_type.as_deref(),
 		Text,
-	);
+	)
+	.map(Some)
+}
 
-	Out.push(Method {
-		Name,
+/// Builds one structured method from its name, formal parameters, return type
+/// and source text; the signature is rendered through OXC codegen.
+fn Method_From(
+	Name:&str,
+
+	Namespace:&str,
+
+	Params:&FormalParameters<'_>,
+
+	Return_Type:Option<&TSTypeAnnotation<'_>>,
+
+	Text:&str,
+) -> Result<Method, String> {
+	let Structured = API::Params::Method_Fn(Params, Text);
+
+	let Return = Return_Text(Return_Type, Text);
+
+	let Signature = Render_Signature(Name, &Structured, &Return)?;
+
+	Ok(Method {
+		Name:Name.to_string(),
 
 		Namespace:Namespace.to_string(),
+
+		Params:Structured,
+
+		Return,
 
 		Signature,
 
 		Target:Vec::new(),
-	});
+	})
 }
 
 /// Collects the `languages` namespace object and its `register*Provider`
@@ -612,6 +707,9 @@ struct Languages_Collector<'a> {
 
 	/// Collected method lists, one per `languages` object found.
 	Out:Vec<Vec<Method>>,
+
+	/// First signature-rendering refusal, when one occurred.
+	Error:Option<String>,
 }
 
 impl<'a> Visit<'a> for Languages_Collector<'a> {
@@ -634,12 +732,20 @@ impl<'a> Visit<'a> for Languages_Collector<'a> {
 			return;
 		};
 
-		self.Out.push(Languages_Methods(Object, self.Text));
+		match Languages_Methods(Object, self.Text) {
+			Ok(Methods) => self.Out.push(Methods),
+
+			Err(Error) => self.Error = Some(Error),
+		}
 	}
 }
 
 /// Reads the `register*Provider` methods out of the `languages` object.
-fn Languages_Methods(Object:&ObjectExpression<'_>, Text:&str) -> Vec<Method> {
+fn Languages_Methods(
+	Object:&ObjectExpression<'_>,
+
+	Text:&str,
+) -> Result<Vec<Method>, String> {
 	let mut Methods:Vec<Method> = Vec::new();
 
 	for Property in &Object.properties {
@@ -653,12 +759,13 @@ fn Languages_Methods(Object:&ObjectExpression<'_>, Text:&str) -> Vec<Method> {
 					continue;
 				}
 
-				let Signature = Signature_Text(
+				let mut Each = Method_From(
 					&Name,
-					MethodProperty.value.params.span,
+					"languages",
+					&MethodProperty.value.params,
 					MethodProperty.value.return_type.as_deref(),
 					Text,
-				);
+				)?;
 
 				let mut Collector = Target_Collector { Target:Vec::new() };
 
@@ -666,15 +773,9 @@ fn Languages_Methods(Object:&ObjectExpression<'_>, Text:&str) -> Vec<Method> {
 					Collector.visit_function_body(Body);
 				}
 
-				Methods.push(Method {
-					Name,
+				Each.Target = Collector.Target;
 
-					Namespace:"languages".to_string(),
-
-					Signature,
-
-					Target:Collector.Target,
-				});
+				Methods.push(Each);
 			},
 
 			ObjectPropertyKind::ObjectProperty(Property) => {
@@ -688,31 +789,32 @@ fn Languages_Methods(Object:&ObjectExpression<'_>, Text:&str) -> Vec<Method> {
 
 				match &Property.value {
 					Expression::ArrowFunctionExpression(Arrow) => {
-						let Signature = Arrow_Signature(&Name, Arrow, Text);
+						let mut Each = Method_From(
+							&Name,
+							"languages",
+							&Arrow.params,
+							Arrow.return_type.as_deref(),
+							Text,
+						)?;
 
 						let mut Collector =
 							Target_Collector { Target:Vec::new() };
 
 						Collector.visit_arrow_function_expression(Arrow);
 
-						Methods.push(Method {
-							Name,
+						Each.Target = Collector.Target;
 
-							Namespace:"languages".to_string(),
-
-							Signature,
-
-							Target:Collector.Target,
-						});
+						Methods.push(Each);
 					},
 
 					Expression::FunctionExpression(Function) => {
-						let Signature = Signature_Text(
+						let mut Each = Method_From(
 							&Name,
-							Function.params.span,
+							"languages",
+							&Function.params,
 							Function.return_type.as_deref(),
 							Text,
-						);
+						)?;
 
 						let mut Collector =
 							Target_Collector { Target:Vec::new() };
@@ -721,15 +823,9 @@ fn Languages_Methods(Object:&ObjectExpression<'_>, Text:&str) -> Vec<Method> {
 							Collector.visit_function_body(Body);
 						}
 
-						Methods.push(Method {
-							Name,
+						Each.Target = Collector.Target;
 
-							Namespace:"languages".to_string(),
-
-							Signature,
-
-							Target:Collector.Target,
-						});
+						Methods.push(Each);
 					},
 
 					_ => {},
@@ -740,58 +836,174 @@ fn Languages_Methods(Object:&ObjectExpression<'_>, Text:&str) -> Vec<Method> {
 		}
 	}
 
-	Methods
+	Ok(Methods)
 }
 
-/// Builds an arrow-function method signature from its AST spans.
-fn Arrow_Signature(
+/// Reads the return type text of one method signature (without the `:`).
+fn Return_Text(Return_Type:Option<&TSTypeAnnotation<'_>>, Text:&str) -> String {
+	Return_Type
+		.map(|Annotation| Slice(Text, Annotation.type_annotation.span()))
+		.unwrap_or_default()
+}
+
+/// Renders `<Name>(<Params>): <Return>` through OXC codegen.
+pub(crate) fn Render_Signature(
 	Name:&str,
 
-	Arrow:&ArrowFunctionExpression<'_>,
+	Params:&[Method_Param],
 
-	Text:&str,
-) -> String {
-	Signature_Text(Name, Arrow.params.span, Arrow.return_type.as_deref(), Text)
+	Return:&str,
+) -> Result<String, String> {
+	let Allocator = Allocator::default();
+
+	let Signature = Build_Method_Signature(Name, Params, Return, &Allocator)?;
+
+	let mut Codegen = Codegen::new();
+
+	Signature.print(&mut Codegen, Context::default().with_typescript());
+
+	Ok(Codegen.into_source_text())
 }
 
-/// Builds `<name><params><return>` with whitespace collapsed.
-fn Signature_Text(
+/// Builds one OXC method signature from the structured name, parameters and
+/// return type.
+pub(crate) fn Build_Method_Signature<'a>(
 	Name:&str,
 
-	ParamsSpan:oxc_span::Span,
+	Params:&[Method_Param],
 
-	ReturnType:Option<&TSTypeAnnotation<'_>>,
+	Return:&str,
 
-	Text:&str,
-) -> String {
-	let Params = Slice(Text, ParamsSpan);
+	Allocator:&'a Allocator,
+) -> Result<TSSignature<'a>, String> {
+	let Builder = AstBuilder::new(Allocator);
 
-	let Params =
-		if Params.starts_with('(') { Params } else { format!("({Params})") };
+	let Key = PropertyKey::new_static_identifier(
+		SPAN,
+		Allocator.alloc_str(Name),
+		&Builder,
+	);
 
-	let Params = Params_Compact(&Params);
+	let Parameters = Build_Params(Params, Allocator)?;
 
-	let Return = ReturnType
-		.map(|Annotation| Slice(Text, Annotation.span))
-		.unwrap_or_default();
+	let Return_Type = match Return.is_empty() {
+		true => None,
 
-	format!("{Name}{Params}{Return}")
+		false => {
+			Some(TSTypeAnnotation::boxed(
+				SPAN,
+				Parse_Type(Return, Allocator)?,
+				&Builder,
+			))
+		},
+	};
+
+	Ok(TSSignature::new_ts_method_signature(
+		SPAN,
+		Key,
+		false,
+		TSMethodSignatureKind::Method,
+		None,
+		None,
+		Parameters,
+		Return_Type,
+		&Builder,
+	))
 }
 
-/// Removes whitespace a multiline parameter list leaves just inside its
-/// parentheses after `Slice` collapses whitespace.
-fn Params_Compact(Params:&str) -> String {
-	let mut Out = Params.to_string();
+/// Builds one OXC formal parameter list from structured parameters.
+pub(crate) fn Build_Params<'a>(
+	Params:&[Method_Param],
 
-	if let Some(Rest) = Out.strip_prefix("( ") {
-		Out = format!("({Rest}");
+	Allocator:&'a Allocator,
+) -> Result<oxc_allocator::Box<'a, FormalParameters<'a>>, String> {
+	let Builder = AstBuilder::new(Allocator);
+
+	let mut Items:oxc_allocator::Vec<'a, FormalParameter<'a>> =
+		oxc_allocator::Vec::new_in(&Builder);
+
+	let mut Rest:Option<oxc_allocator::Box<'a, FormalParameterRest<'a>>> = None;
+
+	for Param in Params {
+		let Pattern = BindingPattern::new_binding_identifier(
+			SPAN,
+			Allocator.alloc_str(&Param.Name),
+			&Builder,
+		);
+
+		let Annotation = match Param.Type.is_empty() {
+			true => None,
+
+			false => {
+				Some(TSTypeAnnotation::boxed(
+					SPAN,
+					Parse_Type(&Param.Type, Allocator)?,
+					&Builder,
+				))
+			},
+		};
+
+		if Param.Rest {
+			let Argument = BindingRestElement::new(SPAN, Pattern, &Builder);
+
+			let Decorators:oxc_allocator::Vec<'a, oxc_ast::ast::Decorator<'a>> =
+				oxc_allocator::Vec::new_in(&Builder);
+
+			Rest = Some(FormalParameterRest::boxed(
+				SPAN, Decorators, Argument, Annotation, &Builder,
+			));
+
+			continue;
+		}
+
+		let Decorators:oxc_allocator::Vec<'a, oxc_ast::ast::Decorator<'a>> =
+			oxc_allocator::Vec::new_in(&Builder);
+
+		Items.push(FormalParameter::new(
+			SPAN,
+			Decorators,
+			Pattern,
+			Annotation,
+			None,
+			Param.Optional,
+			None,
+			false,
+			false,
+			&Builder,
+		));
 	}
 
-	if let Some(Rest) = Out.strip_suffix(" )") {
-		Out = format!("{Rest})");
+	Ok(FormalParameters::boxed(
+		SPAN,
+		FormalParameterKind::Signature,
+		Items,
+		Rest,
+		&Builder,
+	))
+}
+
+/// Parses one type text into an OXC type node.
+pub(crate) fn Parse_Type<'a>(
+	Text:&str,
+
+	Allocator:&'a Allocator,
+) -> Result<TSType<'a>, String> {
+	let Stub = Allocator.alloc_str(&format!("type __Tail = {Text};"));
+
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn(Allocator, Stub, SourceType::ts());
+
+	if !Parsed.diagnostics.is_empty() {
+		return Err(format!("invalid type `{Text}`"));
 	}
 
-	Out
+	for Each in Parsed.program.body {
+		if let Statement::TSTypeAliasDeclaration(Decl) = Each {
+			return Ok(Decl.unbox().type_annotation);
+		}
+	}
+
+	Err(format!("no type parsed for `{Text}`"))
 }
 
 /// Collects `extHostLanguageFeatures.register*Provider` calls in a method

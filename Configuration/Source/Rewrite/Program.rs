@@ -61,7 +61,6 @@ use oxc_ast::ast::{
 	VariableDeclaration,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Parser;
 use oxc_span::SourceType;
 
 use crate::Patch;
@@ -594,7 +593,8 @@ pub fn Fn_Values(
 
 	let Alloc = Allocator::default();
 
-	let Parsed = Parser::new(&Alloc, Text, SourceType::mjs()).parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn(&Alloc, Text, SourceType::mjs());
 
 	if Parsed.diagnostics.has_errors() {
 		return Outcome::Refused(String::from("the module does not parse"));

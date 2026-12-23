@@ -33,7 +33,6 @@
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{Argument, Expression, NewExpression};
 use oxc_ast_visit::{Visit, walk::walk_new_expression};
-use oxc_parser::Parser;
 use oxc_span::GetSpan;
 
 use super::{Outcome, Placement, Witness};
@@ -130,14 +129,9 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 
 	let Allocator = Allocator::default();
 
-	let Return = Parser::new(
-		&Allocator,
-		Text,
-		crate::Classify::SourceType::Fn(FilePath),
-	)
-	.parse();
+	let Return = Syntactic::TypeScript::Parse::File(&Allocator, Text, FilePath);
 
-	let Errors:Vec<String> = R!(Texted_List(Return.diagnostics));
+	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics(&Return);
 
 	match Errors.is_empty() {
 		true => {},

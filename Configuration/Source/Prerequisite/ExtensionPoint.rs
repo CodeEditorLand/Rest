@@ -40,7 +40,6 @@ use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
 use oxc_ast::ast;
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Parser;
 use oxc_span::SourceType;
 use oxc_syntax::scope::ScopeFlags;
 use rayon::prelude::*;
@@ -101,8 +100,11 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 
 			let Allocator = Allocator::default();
 
-			let Parsed =
-				Parser::new(&Allocator, &Text, SourceType::ts()).parse();
+			let Parsed = Syntactic::TypeScript::Parse::Fn(
+				&Allocator,
+				&Text,
+				SourceType::ts(),
+			);
 
 			let mut Local:Vec<(String, String)> = Vec::new();
 
@@ -149,8 +151,11 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 
 			let Allocator = Allocator::default();
 
-			let Parsed =
-				Parser::new(&Allocator, &Text, SourceType::ts()).parse();
+			let Parsed = Syntactic::TypeScript::Parse::Fn(
+				&Allocator,
+				&Text,
+				SourceType::ts(),
+			);
 
 			if Parsed.diagnostics.has_errors() {
 				return Local;

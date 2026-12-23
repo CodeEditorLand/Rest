@@ -27,7 +27,6 @@
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{Expression, ObjectProperty, PropertyKey};
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Parser;
 use oxc_span::SourceType;
 
 use crate::Patch;
@@ -71,9 +70,10 @@ pub fn Default(
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Text, SourceType::ts()).parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, Text, SourceType::ts());
 
-	let Errors:Vec<String> = R!(Texted_List(Parsed.diagnostics));
+	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics(&Parsed);
 
 	match Errors.is_empty() {
 		true => {},

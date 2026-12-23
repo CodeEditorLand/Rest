@@ -671,6 +671,7 @@ function MapProcessProperty(Payload: unknown): unknown {
 		if (typeof Property.type === "string") {
 			return {
 				id: Obj.id,
+
 				property: { type: Property.type, value: Property.value },
 			};
 		}
@@ -689,6 +690,7 @@ function MapProcessProperty(Payload: unknown): unknown {
 	if (typeof Obj.property === "string") {
 		return {
 			id: Obj.id,
+
 			property: { type: Obj.property, value: Obj.value },
 		};
 	}
@@ -784,21 +786,25 @@ const ExtraChannelEvents: Record<string, Record<string, ChannelEventWire>> = {
 	extensions: {
 		onDidInstallExtensions: {
 			Channel: "sky://extensions/installed",
+
 			Map: MapInstallExtensionsEvent,
 		},
 
 		onDidUninstallExtension: {
 			Channel: "sky://extensions/uninstalled",
+
 			Map: MapUninstallExtensionEvent,
 		},
 
 		onInstallExtension: {
 			Channel: "sky://extensions/installed",
+
 			Map: MapInstallExtensionEvent,
 		},
 
 		onUninstallExtension: {
 			Channel: "sky://extensions/uninstalled",
+
 			Map: MapUninstallExtensionEvent,
 		},
 	},
@@ -814,6 +820,7 @@ const ExtraChannelEvents: Record<string, Record<string, ChannelEventWire>> = {
 	localPty: {
 		onDidChangeProperty: {
 			Channel: "sky://terminal/property-changed",
+
 			Map: MapProcessProperty,
 		},
 	},

@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(FilePath: &str) -> SourceType`: maps the extension from
-//!   `Classify::Extension::Fn` to `ts()`/`tsx()`/`mjs()`/`cjs()`/`jsx()` or
-//!   `unambiguous()` for `js` and unknown or missing extensions.
-//! - `MUST` be the crate's one extension-to-`SourceType` mapping (mechanism:
-//!   shared `Classify::Extension::Fn` call).
+//! - `Fn(FilePath: &str) -> SourceType`: maps the extension from the one shared
+//!   `Syntactic::TypeScript::SourceType::Fn` mapping, falling back to
+//!   `unambiguous()` for an unknown or missing extension.
+//! - `MUST NOT` restate the extension table: `Syntactic` owns the one
+//!   extension-to-`SourceType` mapping (mechanism: delegation).
 //! - Refuses an `ends_with` test: the extension is read as a path component
-//!   (mechanism: `Path::extension`).
+//!   (mechanism: `Path::extension` inside `Syntactic`).
 //!
 //! ## Limits
 //!
@@ -19,19 +19,6 @@ use oxc_span::SourceType;
 
 /// The source type the file's extension names.
 pub fn Fn(FilePath:&str) -> SourceType {
-	match super::Extension::Fn(std::path::Path::new(FilePath)).unwrap_or("") {
-		"ts" | "mts" => SourceType::ts(),
-
-		"tsx" => SourceType::tsx(),
-
-		"mjs" => SourceType::mjs(),
-
-		"cjs" => SourceType::cjs(),
-
-		"js" => SourceType::unambiguous(),
-
-		"jsx" => SourceType::jsx(),
-
-		_ => SourceType::unambiguous(),
-	}
+	Syntactic::TypeScript::SourceType::Fn(std::path::Path::new(FilePath))
+		.unwrap_or_else(SourceType::unambiguous)
 }

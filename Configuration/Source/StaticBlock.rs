@@ -37,7 +37,6 @@
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{ClassElement, Expression, Statement};
 use oxc_ast_visit::{Visit, walk::walk_expression};
-use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
 
 use crate::Patch;
@@ -188,10 +187,13 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 
 	let Allocator = Allocator::default();
 
-	let Return =
-		Parser::new(&Allocator, Text, SourceType::unambiguous()).parse();
+	let Return = Syntactic::TypeScript::Parse::Fn(
+		&Allocator,
+		Text,
+		SourceType::unambiguous(),
+	);
 
-	let Errors:Vec<String> = R!(Texted_List(Return.diagnostics));
+	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics(&Return);
 
 	match Errors.is_empty() {
 		true => {},

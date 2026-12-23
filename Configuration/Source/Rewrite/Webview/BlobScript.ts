@@ -147,20 +147,26 @@
 			(match = /(?:src|href)\s*=\s*("|')([^"']+)\1/g.exec(html)) !== null
 		) {
 			var url = match[2];
+
 			if (needsRewrite(url) && !seen[url]) {
 				seen[url] = true;
+
 				urls.push(url);
 			}
 		}
+
 		var out = html;
+
 		for (var i = 0; i < urls.length; i++) {
 			var cached = _cache.get(urls[i]);
+
 			if (cached) {
 				out = out.split(urls[i]).join(cached);
 			} else {
 				pendingOut.push(urls[i]);
 			}
 		}
+
 		return out;
 	}
 
@@ -175,25 +181,34 @@
 	 */
 	function applyBlobUrl(doc, url, blobURL) {
 		var links = doc.querySelectorAll("link[href]");
+
 		for (var i = 0; i < links.length; i++) {
 			if (links[i].getAttribute("href") === url) {
 				links[i].setAttribute("href", blobURL);
 			}
 		}
+
 		var scripts = doc.querySelectorAll("script[src]");
+
 		for (var j = 0; j < scripts.length; j++) {
 			var el = scripts[j];
+
 			if (el.getAttribute("src") !== url) {
 				continue;
 			}
+
 			var clone = doc.createElement("script");
+
 			for (var a = 0; a < el.attributes.length; a++) {
 				clone.setAttribute(
 					el.attributes[a].name,
+
 					el.attributes[a].value,
 				);
 			}
+
 			clone.setAttribute("src", blobURL);
+
 			if (el.parentNode) {
 				el.parentNode.replaceChild(clone, el);
 			}
@@ -215,7 +230,9 @@
 					if (blobURL === url) {
 						return;
 					}
+
 					applyBlobUrl(doc, url, blobURL);
+
 					if (typeof DEBUG_WV === "function") {
 						DEBUG_WV("BLOB_REWRITE_PATCHED", {
 							url: url.slice(0, 120),
@@ -260,6 +277,7 @@
 
 		return html.replace(
 			/vscode-webview-resource:\/\/[^"'\s)]+/g,
+
 			function (match) {
 				var after = match.slice("vscode-webview-resource://".length);
 

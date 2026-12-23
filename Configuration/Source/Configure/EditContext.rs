@@ -34,7 +34,6 @@
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{Argument, Expression, NewExpression};
 use oxc_ast_visit::{Visit, walk::walk_new_expression};
-use oxc_parser::Parser;
 use oxc_span::GetSpan;
 
 use crate::Patch;
@@ -162,10 +161,13 @@ pub fn Flip(Text:&str, Name:&str) -> Result<Option<String>, Vec<String>> {
 	// `Flip` patches a TypeScript configuration by construction and is given no
 	// path, so `ts()` is a fact about its input rather than an assumption - the
 	// same answer the other path-less call sites give.
-	let Return =
-		Parser::new(&Allocator, Text, oxc_span::SourceType::ts()).parse();
+	let Return = Syntactic::TypeScript::Parse::Fn(
+		&Allocator,
+		Text,
+		oxc_span::SourceType::ts(),
+	);
 
-	let Errors:Vec<String> = R!(Texted_List(Return.diagnostics));
+	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics(&Return);
 
 	match Errors.is_empty() {
 		true => {},

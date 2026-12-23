@@ -34,7 +34,6 @@ use oxc_ast::ast::{
 	ModuleExportName,
 	Statement,
 };
-use oxc_parser::Parser;
 
 use super::Type;
 
@@ -177,14 +176,9 @@ fn Specifiers(
 pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface, Vec<String>> {
 	let Allocator = Allocator::default();
 
-	let Return = Parser::new(
-		&Allocator,
-		Text,
-		crate::Classify::SourceType::Fn(FilePath),
-	)
-	.parse();
+	let Return = Syntactic::TypeScript::Parse::File(&Allocator, Text, FilePath);
 
-	let Errors:Vec<String> = R!(Texted_List(Return.diagnostics));
+	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics(&Return);
 
 	match Errors.is_empty() {
 		true => {},

@@ -4,8 +4,9 @@
 //!
 //! - `CSS(<Text>, <FilePath>) -> Result<Option<String>, Vec<String>>`: rewrites
 //!   every side-effect `.css` import into a runtime `window._LOAD_CSS_WORKER`
-//!   call, computed from the import declaration's span; `Ok(None)` when there
-//!   is no such import.
+//!   call, computed from the import declaration's span of the program parsed
+//!   through `Syntactic::TypeScript::Parse::File`; `Ok(None)` when there is no
+//!   such import.
 //! - `CSSInline(<Text>, <FilePath>, <Read>) -> Result<Option<String>,
 //!   Vec<String>>`: the same rewrite, but inserts the stylesheet text inline as
 //!   a `<style>` element when `<Read>` returns it, and falls back to the loader
@@ -41,7 +42,6 @@
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Statement;
-use oxc_parser::Parser;
 
 use crate::Patch;
 
@@ -70,14 +70,9 @@ pub fn CSS(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 
 	let Allocator = Allocator::default();
 
-	let Return = Parser::new(
-		&Allocator,
-		Text,
-		crate::Classify::SourceType::Fn(FilePath),
-	)
-	.parse();
+	let Return = Syntactic::TypeScript::Parse::File(&Allocator, Text, FilePath);
 
-	let Errors:Vec<String> = R!(Texted_List(Return.diagnostics));
+	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics(&Return);
 
 	match Errors.is_empty() {
 		true => {},
@@ -208,14 +203,9 @@ pub fn CSSInline(
 
 	let Allocator = Allocator::default();
 
-	let Return = Parser::new(
-		&Allocator,
-		Text,
-		crate::Classify::SourceType::Fn(FilePath),
-	)
-	.parse();
+	let Return = Syntactic::TypeScript::Parse::File(&Allocator, Text, FilePath);
 
-	let Errors:Vec<String> = R!(Texted_List(Return.diagnostics));
+	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics(&Return);
 
 	match Errors.is_empty() {
 		true => {},

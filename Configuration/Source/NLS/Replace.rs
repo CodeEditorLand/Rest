@@ -50,7 +50,6 @@ use bbtree::unsync::BBTreeMap;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{Argument, CallExpression, Expression, UnaryOperator};
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
 
 use super::Extract;
@@ -67,7 +66,8 @@ const FORMAT_TWO:&str = "((m,o,a)=>{const f=s=>a.length===0?s:s.replace(/\\{(\\d
 pub fn Fn(Source:&str, Bundle:&BBTreeMap<String, String>) -> String {
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, Source, SourceType::ts());
 
 	let mut Collector = Collector { Source, Bundle, Hits:Vec::new() };
 

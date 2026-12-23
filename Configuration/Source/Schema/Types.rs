@@ -38,7 +38,6 @@ use oxc_ast::ast::{
 	VariableDeclaration,
 	VariableDeclarationKind,
 };
-use oxc_parser::Parser;
 use serde::{Deserialize, Serialize};
 
 /// Declaration names parsed from `vscode.d.ts`.
@@ -93,12 +92,11 @@ pub mod Parse {
 	pub fn Fn(Text:&str, Path:&Path) -> Result<super::Types, String> {
 		let Allocator = Allocator::default();
 
-		let Parsed = Parser::new(
+		let Parsed = Syntactic::TypeScript::Parse::File(
 			&Allocator,
 			Text,
-			crate::Classify::SourceType::Fn(&Path.to_string_lossy()),
-		)
-		.parse();
+			&Path.to_string_lossy(),
+		);
 
 		super::super::Check_Diagnostics(&Parsed.diagnostics, Path)?;
 

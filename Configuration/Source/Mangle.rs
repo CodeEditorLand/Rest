@@ -39,7 +39,6 @@ use std::collections::HashMap;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::PrivateIdentifier;
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Parser;
 use oxc_span::SourceType;
 
 use crate::Patch;
@@ -155,10 +154,10 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 
 	let Allocator = Allocator::default();
 
-	let Return = Parser::new(&Allocator, Text, SourceType::mjs()).parse();
+	let Return =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, Text, SourceType::mjs());
 
-	let Errors:Vec<String> =
-		Return.diagnostics.iter().map(|Each| Each.to_string()).collect();
+	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics(&Return);
 
 	if !Errors.is_empty() {
 		return Err(Errors);

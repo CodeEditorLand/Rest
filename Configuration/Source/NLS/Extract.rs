@@ -67,7 +67,6 @@ use oxc_ast::ast::{
 	PropertyKey,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Parser;
 use oxc_span::SourceType;
 
 /// One localization key as it is written: a string literal or an info object
@@ -150,7 +149,8 @@ pub struct Module {
 pub fn Fn(Source:&str) -> BBTreeMap<String, String> {
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Source, SourceType::ts()).parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, Source, SourceType::ts());
 
 	let mut Collector = Keys { Entries:BBTreeMap::new() };
 
@@ -168,7 +168,7 @@ pub fn Messages(Source:&str) -> Vec<String> {
 fn Messages_With(Source:&str, Kind:SourceType) -> Vec<String> {
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Source, Kind).parse();
+	let Parsed = Syntactic::TypeScript::Parse::Fn(&Allocator, Source, Kind);
 
 	let mut Collector = Messages_Keys { Entries:Vec::new() };
 
@@ -201,16 +201,10 @@ pub fn Tree(Root:&Path) -> Vec<String> {
 			continue;
 		}
 
-		let Kind = match crate::Classify::Extension::Fn(Entry.path()) {
-			Some("js" | "mjs" | "cjs") => SourceType::unambiguous(),
+		let Kind = match Syntactic::TypeScript::SourceType::Fn(Entry.path()) {
+			Some(Kind) => Kind,
 
-			Some("ts" | "mts" | "cts") => SourceType::ts(),
-
-			Some("tsx") => SourceType::tsx(),
-
-			Some("jsx") => SourceType::jsx(),
-
-			_ => continue,
+			None => continue,
 		};
 
 		let Ok(Text) = std::fs::read_to_string(Entry.path()) else {
@@ -247,16 +241,10 @@ pub fn Modules(Root:&Path) -> Vec<Module> {
 			continue;
 		}
 
-		let Kind = match crate::Classify::Extension::Fn(Entry.path()) {
-			Some("js" | "mjs" | "cjs") => SourceType::unambiguous(),
+		let Kind = match Syntactic::TypeScript::SourceType::Fn(Entry.path()) {
+			Some(Kind) => Kind,
 
-			Some("ts" | "mts" | "cts") => SourceType::ts(),
-
-			Some("tsx") => SourceType::tsx(),
-
-			Some("jsx") => SourceType::jsx(),
-
-			_ => continue,
+			None => continue,
 		};
 
 		let Ok(Text) = std::fs::read_to_string(Entry.path()) else {
@@ -285,7 +273,7 @@ pub fn Modules(Root:&Path) -> Vec<Module> {
 fn Module_Of(Source:&str, Kind:SourceType) -> Module_Keys {
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(&Allocator, Source, Kind).parse();
+	let Parsed = Syntactic::TypeScript::Parse::Fn(&Allocator, Source, Kind);
 
 	let mut Collector = Module_Keys { Keys:Vec::new(), Messages:Vec::new() };
 
@@ -303,14 +291,14 @@ fn Module_ID(Root:&Path, Path:&Path) -> String {
 
 	let Extension = crate::Classify::Extension::Fn(Path).unwrap_or("");
 
-	match Extension {
-		"js" | "mjs" | "cjs" | "ts" | "mts" | "cts" | "tsx" | "jsx" => {
+	match Syntactic::TypeScript::SourceType::Fn(Path) {
+		Some(_) => {
 			let Suffix = format!(".{Extension}");
 
 			Text.strip_suffix(Suffix.as_str()).unwrap_or(&Text).to_string()
 		},
 
-		_ => Text,
+		None => Text,
 	}
 }
 

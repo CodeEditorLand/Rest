@@ -77,9 +77,11 @@ pub fn Fn(Sky:&Path) -> Result<Vec<Common::RouteShell::Row::Row>, String> {
 
 	let Allocator = oxc_allocator::Allocator::default();
 
-	let Parsed =
-		oxc_parser::Parser::new(&Allocator, &Text, oxc_span::SourceType::ts())
-			.parse();
+	let Parsed = Syntactic::TypeScript::Parse::Fn(
+		&Allocator,
+		&Text,
+		oxc_span::SourceType::ts(),
+	);
 
 	if !Parsed.diagnostics.is_empty() {
 		return Err(format!("route shell {}: parse failed", Sky.display()));

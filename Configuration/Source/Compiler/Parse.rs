@@ -3,7 +3,10 @@
 //! ## Contract
 //!
 //! - `Compile(<Inputs>) -> Result<Generate::Struct, anyhow::Error>`: creates an
-//!   allocator, parses `Text` with `Classify::SourceType::Fn`, applies
+//!   allocator, parses `Text` through the shared
+//!   `Syntactic::TypeScript::Parse::Fn` boundary with
+//!   `Classify::SourceType::Fn` (which delegates to the shared
+//!   `Syntactic::TypeScript::SourceType::Fn` mapping), applies
 //!   `Config.TypeScript` (false disables TypeScript parsing) and `Config.JSX`
 //!   (true accepts JSX in any file) to the source type, transforms the program
 //!   in place and generates the output in one scope.
@@ -24,7 +27,7 @@
 //! in one scope removes any lifetime extension.
 
 use oxc_allocator::Allocator;
-use oxc_parser::{Parser, ParserReturn};
+use oxc_parser::ParserReturn;
 
 use super::Generate;
 use crate::Configuration;
@@ -56,9 +59,10 @@ pub fn Compile(
 		.with_typescript(Base.is_typescript() && Config.TypeScript)
 		.with_jsx(Base.is_jsx() || Config.JSX);
 
-	let Return:ParserReturn = Parser::new(&Allocator, Text, Kind).parse();
+	let Return:ParserReturn =
+		Syntactic::TypeScript::Parse::Fn(&Allocator, Text, Kind);
 
-	let Errors:Vec<String> = R!(Texted_List(Return.diagnostics));
+	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics(&Return);
 
 	match Errors.is_empty() {
 		true => {},

@@ -21,7 +21,6 @@ use std::path::Path;
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{Declaration, Statement};
-use oxc_parser::Parser;
 
 use super::Struct;
 
@@ -34,12 +33,11 @@ use super::Struct;
 pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<Struct>, String> {
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(
+	let Parsed = Syntactic::TypeScript::Parse::File(
 		&Allocator,
 		Text,
-		crate::Classify::SourceType::Fn(&Path.to_string_lossy()),
-	)
-	.parse();
+		&Path.to_string_lossy(),
+	);
 
 	super::super::Check_Diagnostics(&Parsed.diagnostics, Path)?;
 

@@ -57,7 +57,6 @@ use oxc_ast::ast::{
 	VariableDeclaration,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Parser;
 use oxc_span::GetSpan;
 
 /// What happened to one module.
@@ -105,9 +104,7 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 
 	let Allocator = Allocator::default();
 
-	let Parsed =
-		Parser::new(&Allocator, Text, crate::Classify::SourceType::Fn(Path))
-			.parse();
+	let Parsed = Syntactic::TypeScript::Parse::File(&Allocator, Text, Path);
 
 	if !Parsed.diagnostics.is_empty() {
 		return Outcome::Unchanged;

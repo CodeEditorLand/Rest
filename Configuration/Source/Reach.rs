@@ -54,7 +54,6 @@ use oxc_ast::ast::{
 	ImportExpression,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Parser;
 use rayon::prelude::*;
 
 use crate::Layout;
@@ -1191,12 +1190,11 @@ pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 pub(crate) fn Specifiers(Text:&str, File:&Path) -> Vec<String> {
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(
+	let Parsed = Syntactic::TypeScript::Parse::File(
 		&Allocator,
 		Text,
-		crate::Classify::SourceType::Fn(&File.to_string_lossy()),
-	)
-	.parse();
+		&File.to_string_lossy(),
+	);
 
 	let mut Collector = Collector { Out:Vec::new() };
 
