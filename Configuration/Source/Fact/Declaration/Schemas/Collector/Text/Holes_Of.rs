@@ -1,0 +1,33 @@
+//! # Fact::Declaration::Schemas::Collector::Holes_Of: holes for an unresolved type text
+//!
+//! ## Contract
+//!
+//! - `Holes_Of(&self, <Text>) -> Vec<Store::Contract::Schema::Hole::Struct>`: one `Type` hole
+//!   when the text contains `extends `, `infer `, `keyof `, `typeof `, `: any`
+//!   or ` any,`; otherwise none.
+//!
+//! ## Limits
+//!
+//! - It records a hole instead of resolving the type.
+
+use super::super::Struct;
+
+impl<'a> Struct<'a> {
+	/// Holes for a type text that cannot be resolved to a concrete type.
+	pub(crate) fn Holes_Of(&self, Text:&str) -> Vec<Store::Contract::Schema::Hole::Struct> {
+		if (Text.contains("extends ")
+			|| Text.contains("infer ")
+			|| Text.contains("keyof ")
+			|| Text.contains("typeof "))
+			|| (Text.contains(": any") || Text.contains(" any,"))
+		{
+			vec![Store::Contract::Schema::Hole::Struct {
+				Expected:String::from("Type"),
+
+				Text:Text.to_string(),
+			}]
+		} else {
+			Vec::new()
+		}
+	}
+}
