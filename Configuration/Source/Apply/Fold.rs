@@ -1,0 +1,69 @@
+//! # Apply::Fold: apply only the store's fold rules to every JavaScript module
+
+use std::path::Path;
+
+use super::Refusal::Struct as Refusal;
+use super::Report::Struct as Report;
+
+/// Apply only the store's fold rules to every JavaScript module under `Root`.
+///
+/// The `compile` and `land` verbs emit Land's own JavaScript; the store's
+/// `Freeze` rules (`Define::Rules::Fn`) apply there the same way they do to
+/// the server tree, without the server-only transforms `Configured` carries.
+pub fn Fn(Root:&Path, Defines:&[crate::Define::Rule::Struct]) -> Report {
+	let mut Report = Report::default();
+
+	if Defines.is_empty() {
+		return Report;
+	}
+
+	for Each in walkdir::WalkDir::new(Root) {
+		let Entry = R!(Take_Ok_Or(Each, Each, _, continue));
+
+		if !Entry.file_type().is_file() {
+			continue;
+		}
+
+		let Path = Entry.path();
+
+		if Path.extension().and_then(|Each| Each.to_str()) != Some("js") {
+			continue;
+		}
+
+		let Text =
+			R!(Take_Ok_Or(std::fs::read_to_string(Path), Each, _, continue));
+
+		let Module = R!(Path
+			.strip_prefix(Root)
+			.map(|Each| Each.to_string_lossy().replace('\\', "/"))
+			|> Default);
+
+		match crate::Define::Fn::Fn(&Text, &Module, Defines) {
+			Ok(Some(Next)) => {
+				match std::fs::write(Path, &Next) {
+					Ok(_) => Report.Written.push(Path.to_path_buf()),
+
+					Err(Cause) => {
+						Report.Refused.push(Refusal {
+							Module,
+
+							Reason:Cause.to_string(),
+						})
+					},
+				}
+			},
+
+			Ok(None) => Report.Unchanged += 1,
+
+			Err(Errors) => {
+				Report.Refused.push(Refusal {
+					Module,
+
+					Reason:Errors.join("; "),
+				})
+			},
+		}
+	}
+
+	Report
+}
