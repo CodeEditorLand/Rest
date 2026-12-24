@@ -122,7 +122,17 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 			false => None,
 		},
 
-		code_splitting:Options.CodeSplitting.map(CodeSplittingMode::Bool),
+		code_splitting:match Options.CodeSplitting {
+			Some(Value) => Some(CodeSplittingMode::Bool(Value)),
+
+			// A single output file cannot hold the extra chunks dynamic
+			// imports would split into, so Rolldown must inline them.
+			None => match Options.OutFile {
+				Some(_) => Some(CodeSplittingMode::Bool(false)),
+
+				None => None,
+			},
+		},
 
 		..BundlerOptions::default()
 	})

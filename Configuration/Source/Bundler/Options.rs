@@ -47,8 +47,9 @@ pub struct Struct {
 	/// Keep function names when minifying.
 	pub KeepNames:bool,
 
-	/// Whether dynamic imports may become separate chunks; `None` keeps
-	/// Rolldown's default (enabled).
+	/// Whether dynamic imports may become separate chunks; `None` inlines
+	/// them when `OutFile` is set (single-file output) and keeps Rolldown's
+	/// default (enabled) otherwise.
 	pub CodeSplitting:Option<bool>,
 }
 
