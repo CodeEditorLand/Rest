@@ -1,0 +1,39 @@
+//! # Configuration::Stage::Parse: the parser options
+//!
+//! ## Contract
+//!
+//! - `Struct`: what the parser is told before it reads a file: `Target`, `JSX`,
+//!   `Decorators` and `TypeScript`.
+//! - `Struct::Fn(&Compiler::Struct) -> Self`: copies `Target` and `JSX` (from
+//!   `Compiler::Struct::JSX`) from the compiler options and sets `Decorators`
+//!   and `TypeScript` true.
+//! - `MUST` derive the options from the compiler options, never assemble them
+//!   by hand (mechanism: `Struct::Fn`).
+//! - Refuses an inferred language: the file extension decides the `SourceType`;
+//!   these flags only say what the grammar accepts (mechanism:
+//!   `Classify::SourceType`).
+//!
+//! ## Limits
+//!
+//! - `JSX` is always `false` because `Compiler::Struct::JSX` returns false.
+//! - The options are one value per compiler, not one per file.
+
+pub mod Fn;
+
+pub mod ImplDefault;
+
+/// The parser options.
+#[derive(Debug, Clone)]
+pub struct Struct {
+	/// Target ECMAScript version.
+	pub Target:String,
+
+	/// Accept JSX syntax.
+	pub JSX:bool,
+
+	/// Accept decorators.
+	pub Decorators:bool,
+
+	/// Accept TypeScript syntax.
+	pub TypeScript:bool,
+}
