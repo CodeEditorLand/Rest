@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - Delegates every rule to `Common::Boundary`: `FORBIDDEN_TOKENS`,
-//!   `FORBIDDEN_DEPS`, `Scan_Text`, `Deps_Of`, `Facades_Of`, `Summary`,
-//!   `Report` and `Check`.
-//! - `Report(RestRoot)` scans the Rest tree with the silent-null scan enabled;
-//!   `Check(RestRoot)` refuses as `rest_boundary refused: <detail>`.
+//!   `FORBIDDEN_DEPS`, `Scan::Scan_Text::Fn`, `Scan::Deps_Of::Fn`,
+//!   `Scan::Facades_Of::Fn`, `Summary`, `Report::Fn` and `Check::Fn`.
+//! - `Report::Fn(RestRoot)` scans the Rest tree with the silent-null scan
+//!   enabled; `Check::Fn(RestRoot)` refuses as `rest_boundary refused: <detail>`.
 //! - `MUST NOT` read a source key to decide.
 //!
 //! ## Limits
@@ -15,38 +15,20 @@
 //!   are stripped.
 //! - Rest has no generated tree; the gate does not read Water ledgers.
 
-use std::path::Path;
-
 /// Product-plane boundary report.
-pub type Summary = Common::Boundary::Summary;
+pub mod Summary;
 
 /// Research/driver artifacts the product plane must never reference.
-pub const FORBIDDEN_TOKENS:[&str; 8] = Common::Boundary::FORBIDDEN_TOKENS;
+pub mod ForbiddenTokens;
 
 /// Research/driver crates a product Element must never depend on.
-pub const FORBIDDEN_DEPS:[&str; 17] = Common::Boundary::FORBIDDEN_DEPS;
+pub mod ForbiddenDeps;
 
-/// Line-numbered hits of a forbidden token in code lines.
-pub fn Scan_Text(Text:&str) -> Vec<(usize, &'static str)> {
-	Common::Boundary::Scan_Text(Text)
-}
+/// Boundary text and manifest scanners.
+pub mod Scan;
 
-/// Forbidden dependency names declared in a Cargo manifest.
-pub fn Deps_Of(Manifest:&str) -> Vec<String> {
-	Common::Boundary::Deps_Of(Manifest)
-}
+/// Builds the boundary report for the Rest tree.
+pub mod Report;
 
-/// `pub use` facade lines found in product source, line-numbered.
-pub fn Facades_Of(Text:&str) -> Vec<(usize, String)> {
-	Common::Boundary::Facades_Of(Text)
-}
-
-/// Builds the boundary report for `RestRoot`.
-pub fn Report(RestRoot:&Path) -> Result<Summary, String> {
-	Common::Boundary::Report_With(RestRoot, true)
-}
-
-/// Hard boundary gate: returns the exact counts when green, refuses otherwise.
-pub fn Check(RestRoot:&Path) -> Result<String, String> {
-	Common::Boundary::Check_Named(RestRoot, "rest", true)
-}
+/// Hard boundary gate for the Rest tree.
+pub mod Check;

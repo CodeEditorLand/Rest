@@ -22,74 +22,14 @@
 //! Because: the patterns are the decision; keeping them as data lets a product
 //! select a closure instead of a filename test.
 
+pub mod Content;
+
+pub mod Exclusion;
+
 pub mod Family;
 
+pub mod Kind;
+
+pub mod Path;
+
 pub mod Pattern;
-
-/// How a family matches.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Kind {
-	/// Patterns are paths inside the module root.
-	Path,
-
-	/// Patterns are file names; the module's name must equal one.
-	Entry,
-
-	/// Patterns are text that must appear in the module.
-	Content,
-}
-
-/// One exclusion family.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Exclusion {
-	/// The family's name.
-	pub Identity:&'static str,
-
-	/// How its patterns match.
-	pub Kind:Kind,
-
-	/// The patterns the family declares.
-	pub Patterns:&'static [&'static str],
-}
-
-/// The families that own a module path.
-pub fn Path(Module:&str) -> Vec<Exclusion> {
-	let Normalised = Module.replace('\\', "/");
-
-	Family::Fn()
-		.into_iter()
-		.filter(|Each| {
-			match Each.Kind {
-				Kind::Path => {
-					Each.Patterns
-						.iter()
-						.any(|Pattern| Pattern::PathMatch(&Normalised, Pattern))
-				},
-
-				Kind::Entry => {
-					Each.Patterns.iter().any(|Pattern| {
-						Pattern::EntryMatch(&Normalised, Pattern)
-					})
-				},
-
-				Kind::Content => false,
-			}
-		})
-		.collect()
-}
-
-/// The families whose content patterns appear in a module.
-pub fn Content(Text:&str) -> Vec<Exclusion> {
-	Family::Fn()
-		.into_iter()
-		.filter(|Each| {
-			match Each.Kind {
-				Kind::Content => {
-					Each.Patterns.iter().any(|Pattern| Text.contains(Pattern))
-				},
-
-				_ => false,
-			}
-		})
-		.collect()
-}

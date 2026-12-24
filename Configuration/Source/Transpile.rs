@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Source: &str, FilePath: &str, Format: Option<&str>) -> Result<String,
-//!   String>`: parses `Source` through `Syntactic::TypeScript::Parse::File`
+//!   String>`: parses `Source` through `Syntactic::TypeScript::Parse::File::Fn`
 //!   (the shared extension-to-`SourceType` mapping and parse boundary), runs
 //!   OXC's semantic pass with enum evaluation, transforms TypeScript away, and
 //!   generates JavaScript with comments preserved.
@@ -42,14 +42,14 @@ pub fn Fn(
 ) -> Result<String, String> {
 	let Allocator = Allocator::default();
 
-	let Kind = Syntactic::TypeScript::SourceType::Fn(Path::new(FilePath))
+	let Kind = Syntactic::TypeScript::SourceType::Fn::Fn(Path::new(FilePath))
 		.unwrap_or_else(SourceType::unambiguous);
 
-	let Return = Syntactic::TypeScript::Parse::Fn(&Allocator, Source, Kind);
+	let Return = Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, Source, Kind);
 
 	if !Return.diagnostics.is_empty() {
 		let Messages:Vec<String> =
-			Syntactic::TypeScript::Parse::Diagnostics(&Return);
+			Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 		return Err(format!(
 			"Cannot compile {FilePath}: parse errors: {}",

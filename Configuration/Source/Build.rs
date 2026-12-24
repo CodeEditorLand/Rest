@@ -8,7 +8,7 @@
 //!   one-entry map keyed by a hash of the source path, whose value is `(source
 //!   path, emitted path)`.
 //! - `MUST` write the emitted JavaScript with the default compiler options
-//!   (`Configuration::Compiler::Struct::default`); the `compile` verb is the
+//!   (`Configuration::Request::Compiler::Struct::default`); the `compile` verb is the
 //!   one that takes explicit compiler flags.
 //! - `MUST` place the output under `Output` when one is given, mirroring the
 //!   source's path relative to the working directory, and beside the source
@@ -22,9 +22,9 @@
 //!
 //! - It compiles one file per call; a directory walk is the caller's job.
 //! - It does not consult the store's fold rules or product policy; those are
-//!   applied to a tree by `Apply::Defines` and `Apply::Configured`.
+//!   applied to a tree by `Apply::Defines::Fn` and `Apply::Configured::Fn`.
 //! - The `compile` verb does not use this path; it goes through
-//!   `Compiler::Run::Fn`.
+//!   `Compiler::Lifecycle::Run::Fn::Fn`.
 
 use std::{
 	collections::hash_map::DefaultHasher,
@@ -98,7 +98,7 @@ pub async fn Fn(
 	})?;
 
 	let Compiler =
-		Compiler::Struct::Fn(Configuration::Compiler::Struct::default());
+		Compiler::Struct::Fn(Configuration::Request::Compiler::Struct::default());
 
 	let Produced = Compiler
 		.Compile(Entry, Text, &Destination)

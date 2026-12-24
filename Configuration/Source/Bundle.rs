@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Configuration::Bundle::Struct) -> anyhow::Result<Outcome::Struct>`:
+//! - `Fn(Configuration::Stage::Bundle::Struct) -> anyhow::Result<Outcome::Struct>`:
 //!   builds the configured bundle through
 //!   `Builder::Struct::Fn(Config).Build()`.
 //! - `MUST NOT` default to a Node build: the default mode is single-file
@@ -18,6 +18,8 @@ pub mod Builder;
 
 pub mod Entry;
 
+pub mod Fn;
+
 pub mod Manifest;
 
 pub mod Mode;
@@ -27,12 +29,3 @@ pub mod Outcome;
 pub mod Rolldown;
 
 pub mod Workbench;
-
-use crate::Configuration;
-
-/// Build the configured bundle.
-pub fn Fn(
-	Config:Configuration::Bundle::Struct,
-) -> anyhow::Result<Outcome::Struct> {
-	Builder::Struct::Fn(Config).Build()
-}

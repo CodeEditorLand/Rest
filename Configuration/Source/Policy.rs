@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Sensitive() -> Vec<&'static str>`: the operations that weaken a trust
+//! - `Sensitive::Fn() -> Vec<&'static str>`: the operations that weaken a trust
 //!   boundary.
-//! - `Ordinary() -> Vec<&'static str>`: the operations Rest realises that are
-//!   not security interventions.
-//! - `Review(Operation: &str) -> Decision`: classifies one operation as
-//!   `Allow`, `Refuse` or `Unknown`.
-//! - `Permit(Operation: &str, Grants: &[Grant]) -> Decision`: allows an
-//!   ordinary operation; for a sensitive one requires a grant whose `Operation`
-//!   matches and whose `Target` and `Scope` are non-empty after trimming;
-//!   treats `Unknown` as `Refuse`.
+//! - `Ordinary::Fn() -> Vec<&'static str>`: the operations Rest realises that
+//!   are not security interventions.
+//! - `Review::Fn(Operation: &str) -> Decision::Enum`: classifies one operation
+//!   as `Allow`, `Refuse` or `Unknown`.
+//! - `Permit::Fn(Operation: &str, Grants: &[Grant::Struct]) -> Decision::Enum`:
+//!   allows an ordinary operation; for a sensitive one requires a grant whose
+//!   `Operation` matches and whose `Target` and `Scope` are non-empty after
+//!   trimming; treats `Unknown` as `Refuse`.
 //! - `MUST NOT` treat an absent classification as permission (mechanism:
 //!   `Decision::Unknown` arm returns `Refuse`).
 //! - Refuses a sensitive operation without a matching grant as `Refuse`
@@ -30,93 +30,19 @@
 //! record rather than any non-empty string.
 
 /// What a caller may do with one operation.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Decision {
-	/// The operation is an ordinary mutation.
-	Allow,
-
-	/// The operation changes a trust boundary; it needs a matching grant.
-	Refuse,
-
-	/// Rest does not classify this operation at all.
-	Unknown,
-}
+pub mod Decision;
 
 /// One statement of authority: this operation, on this target, in this scope.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Grant {
-	/// The operation the grant is for.
-	pub Operation:&'static str,
-
-	/// What it may be applied to.
-	pub Target:&'static str,
-
-	/// The boundary or product scope it was granted in.
-	pub Scope:&'static str,
-}
+pub mod Grant;
 
 /// The operations that weaken a trust boundary.
-pub fn Sensitive() -> Vec<&'static str> {
-	vec![
-		"StripWebviewIframeSandbox",
-		"PatchWebviewIframeServiceWorker",
-		"RewriteWebviewShellCSP",
-		"InjectWebviewBlobURLRewrite",
-		"ExposeWorkbenchAccessor",
-	]
-}
+pub mod Sensitive;
 
 /// The operations Rest realises that are not security interventions.
-pub fn Ordinary() -> Vec<&'static str> {
-	vec![
-		"Artifact",
-		"Configure",
-		"Disable",
-		"Hoist",
-		"Inject",
-		"Patch",
-		"Replace",
-		"Rewrite",
-		"Sequential",
-		"StaticBlock",
-		"Strip",
-		"Substitute",
-	]
-}
+pub mod Ordinary;
 
 /// Classify one operation.
-pub fn Review(Operation:&str) -> Decision {
-	match Sensitive().contains(&Operation) {
-		true => Decision::Refuse,
-
-		false => {
-			match Ordinary().contains(&Operation) {
-				true => Decision::Allow,
-
-				false => Decision::Unknown,
-			}
-		},
-	}
-}
+pub mod Review;
 
 /// Whether the grants authorise one operation.
-pub fn Permit(Operation:&str, Grants:&[Grant]) -> Decision {
-	match Review(Operation) {
-		Decision::Allow => Decision::Allow,
-
-		Decision::Refuse => {
-			match Grants.iter().any(|Each| {
-				Each.Operation == Operation
-					&& !Each.Target.trim().is_empty()
-					&& !Each.Scope.trim().is_empty()
-			}) {
-				true => Decision::Allow,
-
-				false => Decision::Refuse,
-			}
-		},
-
-		// An unclassified operation never acquires authority by being unknown.
-		Decision::Unknown => Decision::Refuse,
-	}
-}
+pub mod Permit;

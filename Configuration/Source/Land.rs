@@ -3,22 +3,23 @@
 //! ## Contract
 //!
 //! - `Fn() -> anyhow::Result<()>`: walks Land's own `Element/` tree, compiles
-//!   it into `Element/Rest/Target/Land` with `Configuration::Profile` options
-//!   and applies the store's `Freeze` defines to the emitted JavaScript.
+//!   it into `Element/Rest/Target/Land` with `Configuration::Request::Profile::Struct`
+//!   options and applies the store's `Freeze` defines to the emitted
+//!   JavaScript.
 //! - `MUST` use `Layout::Land` for the paths and `Flag!("SourceMaps")` for the
 //!   source-map gate (mechanism: single call each).
 //! - `MUST` exclude `node_modules`, `/Target/`, `/Dependency/`,
 //!   `/Documentation/` and `/Test/` fragments from the walk (mechanism:
 //!   `Exclude` list).
-//! - Refuses a failed compile as success: `Compiler::Run::Fn` returns an error
-//!   when any file fails (mechanism: `Result` + `?`).
+//! - Refuses a failed compile as success: `Compiler::Lifecycle::Run::Fn::Fn` returns an
+//!   error when any file fails (mechanism: `Result` + `?`).
 //! - `MUST` report refused define folds by module and reason and print the
-//!   folded module count (mechanism: `Apply::Defines` outcome loop).
+//!   folded module count (mechanism: `Apply::Defines::Fn` outcome loop).
 //!
 //! ## Limits
 //!
-//! - Does not report a per-file failure beyond `Compiler::Run`'s error; the
-//!   verb returns the error rather than continuing.
+//! - Does not report a per-file failure beyond `Compiler::Lifecycle::Run::Fn::Fn`'s
+//!   error; the verb returns the error rather than continuing.
 //! - Does not replace the other Elements' own toolchains; it is the
 //!   self-consumption probe.
 //!
@@ -44,7 +45,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let Output = Join!(Paths.Target, Paths.Out);
 
-	let Profile = Configuration::Profile::Fn(
+	let Profile = Configuration::Request::Profile::Fn::Fn(
 		Paths.Dependency,
 		SourceMaps,
 		Minify,
@@ -52,15 +53,15 @@ pub async fn Fn() -> anyhow::Result<()> {
 		Mangle,
 	);
 
-	println!("{}", Configuration::Profile::Line(&Profile));
+	println!("{}", Configuration::Request::Profile::Line::Fn(&Profile));
 
 	println!(
 		"land\troot={Root}\toutput={Output}\tsourceMap={}",
 		Profile.Config.SourceMap
 	);
 
-	Compiler::Run::Fn(
-		Configuration::Compile::Struct {
+	Compiler::Lifecycle::Run::Fn::Fn(
+		Configuration::Request::Compile::Struct {
 			Config:Profile.Config,
 
 			// Generated trees, vendored dependencies and test harnesses are not
@@ -78,7 +79,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 			Output:Output.clone(),
 
-			..Configuration::Compile::Struct::default()
+			..Configuration::Request::Compile::Struct::default()
 		},
 		true,
 	)
@@ -86,7 +87,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	// The store's fold rules (`Freeze` rows for the active variant) apply to
 	// the emitted JavaScript, the same pass `server` runs on its tree.
-	let Realised = crate::Apply::Defines(std::path::Path::new(&Output));
+	let Realised = crate::Apply::Defines::Fn(std::path::Path::new(&Output));
 
 	for Each in &Realised.Refused {
 		println!("refused	{}: {}", Each.Module, Each.Reason);

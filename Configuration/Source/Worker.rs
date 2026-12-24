@@ -19,6 +19,11 @@
 //! - Does not write a source map or create a `Bootstrap::Shared` wrapper; only
 //!   `Bootstrap::Fn` is prepended.
 
+
+use std::path::Path;
+use crate::Worker::Bootstrap;
+use crate::Worker::Kind;
+
 pub mod Bootstrap;
 
 pub mod Detect;
@@ -27,7 +32,6 @@ pub mod Info;
 
 pub mod Kind;
 
-use std::path::Path;
 
 /// Wrap one worker source for its context and write the output.
 ///

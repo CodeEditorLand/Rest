@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `DIALECT`: `rest.schema@0.1|schema,protocol`, the dialect Rest owns for
-//!   its Schema and Protocol exports beyond the Assembly capabilities.
-//! - `EXPORTS`: the payload contracts for `schema` and `protocol`, in the
-//!   Exchange `operation|inputs|outputs|requires|provides` grammar.
-//! - `MUST` keep the value parseable by `Composite::Dialect::Parse`.
+//! - `DIALECT::Const`: `rest.schema@0.1|schema,protocol`, the dialect Rest owns
+//!   for its Schema and Protocol exports beyond the Assembly capabilities.
+//! - `EXPORTS::Const`: the payload contracts for `schema` and `protocol`, in
+//!   the Exchange `operation|inputs|outputs|requires|provides` grammar.
+//! - `MUST` keep the value parseable by
+//!   `Composite::Vocabulary::Dialect::Dialect::Parse::Fn`.
 //!
 //! ## Limits
 //!
@@ -14,7 +15,7 @@
 //!   a runtime registry.
 
 /// Rest's custom export dialect.
-pub const DIALECT:&str = "rest.schema@0.1|schema,protocol";
+pub mod DIALECT;
 
 /// Rest's custom export payloads.
-pub const EXPORTS:&str = "schema|rest.request|rest.schema|filesystem|rest-schema;protocol|rest.schema|rest.protocol|filesystem|rest-protocol";
+pub mod EXPORTS;

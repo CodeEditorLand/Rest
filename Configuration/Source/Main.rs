@@ -4,7 +4,7 @@
 //!
 //! - `main() -> ()`: registers Rest's reducer ids, brings up the shared
 //!   telemetry pipe for `Tier::Enum::Rest`, parses the verb surface with
-//!   `CLI::Root::Struct::parse` and dispatches through `CLI::Run::Fn`.
+//!   `CLI::Parser::Root::Struct::parse` and dispatches through `CLI::Run::Fn::Fn`.
 //! - `MUST` print a dispatch error to standard error and exit with status 1
 //!   (mechanism: `match` + `process::exit`).
 //! - `MUST` exit zero when dispatch succeeds (mechanism: `Ok(())` arm).
@@ -12,8 +12,8 @@
 //!
 //! ## Limits
 //!
-//! - Holds no command table of its own; parsing lives in `CLI::Root` and
-//!   `CLI::Verb`, dispatch in `CLI::Run`.
+//! - Holds no command table of its own; parsing lives in `CLI::Parser::Root` and
+//!   `CLI::Parser::Verb`, dispatch in `CLI::Run`.
 //! - Telemetry initialization is owned by `Common::Telemetry::Initialize`.
 //!
 //! Because: the binary cannot drift from the command surface if every verb is
@@ -45,15 +45,16 @@ use LibraryRest::CLI;
 /// error.
 #[tokio::main]
 async fn main() {
-	// Bind Rest's own reducer ids so `Store::Reducer::Run` can dispatch them.
-	LibraryRest::Reducer::Register();
+	// Bind Rest's own reducer ids so `Store::Flow::Reducer::Run` can dispatch
+	// them.
+	LibraryRest::Reducer::Register::Fn();
 
 	// [Boot] [Telemetry] Bring up the shared OTLP telemetry pipe.
 	// A no-op in release builds and when `Capture=false`.
 	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::Enum::Rest)
 		.await;
 
-	match CLI::Run::Fn(CLI::Root::Struct::parse().Verb).await {
+	match CLI::Run::Fn::Fn(CLI::Parser::Root::Struct::parse().Verb).await {
 		Ok(()) => {},
 
 		Err(Cause) => {

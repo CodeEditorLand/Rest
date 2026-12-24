@@ -12,7 +12,7 @@
 //! ## Limits
 //!
 //! - Does not parse non-boolean gates: `Product` is a closed set read by
-//!   `Server::Product` through `Flavor::Enum::Parse`, not here.
+//!   `Server::Gate::Product::Fn` through `Flavor::Enum::Parse`, not here.
 //! - Does not distinguish unset from any other non-`true` value.
 //!
 //! Because: a boolean spelled out at each site is a convention with no owner,

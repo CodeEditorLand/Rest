@@ -38,77 +38,12 @@
 
 pub mod EditContext;
 
+pub mod Selected;
+
+pub mod Selection;
+
+pub mod Subject;
+
 pub mod Terminal;
 
-/// Which kind of configuration registration a selection names.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Subject {
-	/// A `new EditorBooleanOption(...)` registration whose default is boolean.
-	Boolean,
-
-	/// A schema object property whose `default` is a string literal.
-	Schema,
-}
-
-/// One selected configuration property and the module that registers it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Selection {
-	/// The registration shape the property lives in.
-	pub Subject:Subject,
-
-	/// The property name the registration declares.
-	pub Property:String,
-
-	/// Where the registration lives today, as a path inside the module root.
-	pub Module:String,
-}
-
-/// The one historic selection, kept as a differential witness.
-pub fn Witness() -> Vec<Selection> {
-	vec![Selection {
-		Subject:Subject::Boolean,
-
-		Property:EditContext::Property.to_string(),
-
-		Module:"vs/editor/common/config/editorOptions.js".to_string(),
-	}]
-}
-
-/// Flip the default of the property a selection names, if it owns this module.
-///
-/// # Errors
-///
-/// Returns the parser or patch diagnostics when the selected module's text
-/// cannot be parsed or patched.
-pub fn Selected(
-	Selections:&[Selection],
-
-	Module:&str,
-
-	Text:&str,
-) -> Result<Option<String>, Vec<String>> {
-	let Normalised = Module.replace('\\', "/");
-
-	let Chosen = Selections.iter().find(|Each| {
-		Normalised == Each.Module
-			|| Normalised.ends_with(&format!("/{}", Each.Module))
-	});
-
-	let Selection = R!(Take_Some_Or(Chosen, Each, {
-		return Ok(None);
-	}));
-
-	match Selection.Subject {
-		Subject::Boolean => EditContext::Flip(Text, &Selection.Property),
-
-		Subject::Schema => {
-			Terminal::Default(
-				Text,
-				&Selection.Property,
-				Terminal::Default_From,
-				Terminal::Default_To,
-				Terminal::Marker,
-			)
-		},
-	}
-}
+pub mod Witness;

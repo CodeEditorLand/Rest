@@ -10,17 +10,17 @@
 //! - `MUST` render each plan once and use its text for the file, the
 //!   requirement check and the journal digest (mechanism: one `Rendered`
 //!   table).
-//! - `MUST` write outputs through `Projective::File::Write` and record receipts
-//!   under `rest:model`/`receipts` (mechanism: `Store::Receipt::Write_With`).
+//! - `MUST` write outputs through `Projective::File::Write::Fn` and record receipts
+//!   under `rest:model`/`receipts` (mechanism: `Store::Workflow::Receipt::Write_With`).
 //! - Refuses an unreadable store or plan error as a partial write: `?`
 //!   propagates `Err(String)` (mechanism: `Result`).
 //!
 //! ## Limits
 //!
 //! - Does not itself call `Model::Gate`; staleness checking is owned by
-//!   `Store::Model`.
+//!   `Store::Build::Model`.
 //! - Does not guarantee atomic writes across files; each write is one
-//!   `Projective::File::Write` call.
+//!   `Projective::File::Write::Fn` call.
 //!
 //! Because: the projection mechanism (render, digest, write, gate) is shared;
 //! the domain knowledge (which columns, which fields) belongs to Rest and is
@@ -49,18 +49,18 @@ pub fn Emit(
 	// One row per projection: the title the requirement names, the file it is
 	// written to, and its rendered text. Adding a projection is one row.
 	let Rendered:Vec<(&str, &str, String)> = vec![
-		("Services", "Services.md", Plan::Services(Store, Revision)?),
-		("Channels", "Channels.md", Plan::Channels(Store, Revision)?),
-		("Schemas", "Schemas.md", Plan::Schemas(Store, Revision)?),
-		("Proxies", "Proxies.md", Plan::Proxies(Store, Revision)?),
-		("Conditions", "Conditions.md", Plan::Conditions(Store, Revision)?),
-		("Commands", "Commands.md", Plan::Commands(Store, Revision)?),
-		("Extensions", "Extensions.md", Plan::Extensions(Store, Revision)?),
-		("Workarounds", "Workarounds.md", Plan::Workarounds(Store, Revision)?),
+		("Services", "Services.md", Plan::Projection::Services::Fn(Store, Revision)?),
+		("Channels", "Channels.md", Plan::Projection::Channels::Fn(Store, Revision)?),
+		("Schemas", "Schemas.md", Plan::Projection::Schemas::Fn(Store, Revision)?),
+		("Proxies", "Proxies.md", Plan::Projection::Proxies::Fn(Store, Revision)?),
+		("Conditions", "Conditions.md", Plan::Projection::Conditions::Fn(Store, Revision)?),
+		("Commands", "Commands.md", Plan::Projection::Commands::Fn(Store, Revision)?),
+		("Extensions", "Extensions.md", Plan::Projection::Extensions::Fn(Store, Revision)?),
+		("Workarounds", "Workarounds.md", Plan::Projection::Workarounds::Fn(Store, Revision)?),
 	];
 
 	for (_, File, Text) in &Rendered {
-		Out.push(Projective::File::Write(ElementDir, File, Text)?);
+		Out.push(Projective::File::Write::Fn(ElementDir, File, Text)?);
 	}
 
 	// The plans generated these factors; they also generate what must hold of
@@ -68,7 +68,7 @@ pub fn Emit(
 	let Requirement = Rendered
 		.iter()
 		.map(|(Title, File, Text)| {
-			Store::Model::Check(
+			Store::Build::Model::Check::Fn(
 				"Rest",
 				*Title,
 				*File,
@@ -82,8 +82,8 @@ pub fn Emit(
 	// R17: the projections are written from the generated tree; the store rows
 	// (requirements, receipt) are written only when the legacy store path is
 	// enabled - nothing is created otherwise.
-	if crate::Model::Fact::Legacy() && Store.is_file() {
-		Store::Requirement::Write_With(
+	if crate::Model::Fact::Legacy::Fn() && Store.is_file() {
+		Store::Projection::Requirement::Write_With(
 			Store,
 			&Requirement,
 			"rest:model",
@@ -97,9 +97,9 @@ pub fn Emit(
 	}
 
 	let Requirement_Text =
-		Store::Model::Requirement("Rest", Revision, &Requirement);
+		Store::Build::Model::Requirement::Fn("Rest", Revision, &Requirement);
 
-	Out.push(Projective::File::Write(
+	Out.push(Projective::File::Write::Fn(
 		ElementDir,
 		"Requirement.md",
 		&Requirement_Text,
@@ -112,17 +112,17 @@ pub fn Emit(
 		Rendered
 			.iter()
 			.map(|(_, File, Text)| {
-				format!("{File}={}", Projective::File::Digest_Of(Text))
+				format!("{File}={}", Projective::File::Digest_Of::Fn(Text))
 			})
 			.collect::<Vec<_>>()
 			.join(";"),
-		Projective::File::Digest_Of(&Requirement_Text),
+		Projective::File::Digest_Of::Fn(&Requirement_Text),
 	);
 
-	let Run = Receipt::Fn(Revision, &Output);
+	let Run = Receipt::Fn::Fn(Revision, &Output);
 
-	if crate::Model::Fact::Legacy() && Store.is_file() {
-		Store::Receipt::Write_With(
+	if crate::Model::Fact::Legacy::Fn() && Store.is_file() {
+		Store::Workflow::Receipt::Write_With(
 			Store,
 			&[Run.clone()],
 			"rest:model",
@@ -135,10 +135,10 @@ pub fn Emit(
 		);
 	}
 
-	Out.push(Projective::File::Write(
+	Out.push(Projective::File::Write::Fn(
 		ElementDir,
 		"Receipts.md",
-		&Store::Model::Receipts("Rest", Revision, &[Run]),
+		&Store::Build::Model::Receipts::Fn("Rest", Revision, &[Run]),
 	)?);
 
 	Ok(Out)
