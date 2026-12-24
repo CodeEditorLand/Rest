@@ -1,0 +1,73 @@
+//! # Configuration::Request::Compiler: the compiler's own options
+//!
+//! ## Contract
+//!
+//! - `Struct`: the typed options a build is compiled under: `Target`, `Module`,
+//!   `EmitDecoratorsMetadata`, `ExperimentalDecorators`,
+//!   `UseDefineForClassFields`, `Minify`, `ModuleFormat`, `SourceMap` and
+//!   `Comments`, plus `Generated` for a tracked generated tree whose emitted
+//!   modules must be formatted and provenance-stamped.
+//! - `Struct::From(&Declared) -> Self`: builds the options from the pinned
+//!   upstream declarations, keeping the `Default` value for each setting the
+//!   declaration does not state.
+//! - `Struct::JSX(&self) -> bool`: always `false`.
+//! - `MUST` derive `ModuleFormat` from the `Module` spelling, never leave it at
+//!   a default that disagrees with it (mechanism: `ModuleFormat::Parse`).
+//! - Refuses a free-form module format: `ModuleFormat::Enum` is the only
+//!   accepted type, and an unknown string parses to CommonJS (mechanism:
+//!   `match`).
+//!
+//! ## Limits
+//!
+//! - `JSX` is always `false`; JSX detection is not implemented here.
+//! - AMD and UMD parse to their own variants and are refused later by the
+//!   transformer, not here.
+
+pub mod From;
+
+pub mod ImplDefault;
+
+pub mod JSX;
+
+use crate::Configuration::ModuleFormat;
+
+/// The compiler's typed options.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct Struct {
+	/// Target ECMAScript version (for example `esnext`).
+	pub Target:String,
+
+	/// Module system (`commonjs`, `esmodule`).
+	pub Module:String,
+
+	/// Emit decorator metadata.
+	pub EmitDecoratorsMetadata:bool,
+
+	/// Compile legacy (pre-TC39) decorators, as `experimentalDecorators` does.
+	pub ExperimentalDecorators:bool,
+
+	/// Use `defineForClassFields` (VS Code: false).
+	pub UseDefineForClassFields:bool,
+
+	/// Minify the generated output.
+	pub Minify:bool,
+
+	/// Rename `#private` class members to short names.
+	pub Mangle:bool,
+
+	/// The module format the generator emits.
+	pub ModuleFormat:ModuleFormat::Enum,
+
+	/// Write a source map beside each emitted file and append the
+	/// `//# sourceMappingURL=` comment that points at it.
+	pub SourceMap:bool,
+
+	/// Preserve comments in the generated output.
+	pub Comments:bool,
+
+	/// Treat the emitted modules as generated: format them with the canonical
+	/// TypeScript rules and stamp the provenance banner so `dum Format` skips
+	/// them.
+	#[serde(default)]
+	pub Generated:bool,
+}
