@@ -122,7 +122,7 @@
 		"playwright-core": "1.66.1",
 		"request-light": "0.8.0",
 		"semver": "7.8.6",
-		"tar": "8.1.10",
+		"tar": "8.1.12",
 		"typescript": "7.1.2",
 		"undici": "8.14.1",
 		"vscode-languageclient": "12.0.0",
