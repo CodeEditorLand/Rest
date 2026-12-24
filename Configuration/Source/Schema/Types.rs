@@ -29,21 +29,24 @@
 use std::path::Path;
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{
-	Declaration,
-	Statement,
-	TSModuleBlock,
-	TSNamespaceDeclarationBody,
-	TSType,
-	VariableDeclaration,
-	VariableDeclarationKind,
-};
-use serde::{Deserialize, Serialize};
+use oxc_ast::ast::Declaration;
+use oxc_ast::ast::Statement;
+use oxc_ast::ast::TSModuleBlock;
+use oxc_ast::ast::TSNamespaceDeclarationBody;
+use oxc_ast::ast::TSType;
+use oxc_ast::ast::VariableDeclaration;
+use oxc_ast::ast::VariableDeclarationKind;
+use serde::Deserialize;
+use serde::Serialize;
+
+/// Parses `vscode.d.ts` declarations.
+pub mod Parse;
+
 
 /// Declaration names parsed from `vscode.d.ts`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Types {
+pub struct Struct {
 	/// Exported top-level interface names, in source order.
 	#[serde(default)]
 	pub Interfaces:Vec<String>,
@@ -77,186 +80,4 @@ pub struct Types {
 	/// order (overloads stay separate).
 	#[serde(default)]
 	pub Functions:Vec<String>,
-}
-
-/// Parses `vscode.d.ts` declarations.
-pub mod Parse {
-	use super::*;
-
-	/// Parses exported declarations from `declare module 'vscode'`.
-	///
-	/// # Errors
-	///
-	/// Returns an `Err` naming the path on parse diagnostics or when no
-	/// `declare module 'vscode'` block is present.
-	pub fn Fn(Text:&str, Path:&Path) -> Result<super::Types, String> {
-		let Allocator = Allocator::default();
-
-		let Parsed = Syntactic::TypeScript::Parse::File(
-			&Allocator,
-			Text,
-			&Path.to_string_lossy(),
-		);
-
-		super::super::Check_Diagnostics(&Parsed.diagnostics, Path)?;
-
-		let mut Found = false;
-
-		let mut Out = super::Types::default();
-
-		for Statement in &Parsed.program.body {
-			if let Statement::TSExternalModuleDeclaration(Module) = Statement {
-				if Module.id.value.as_str() != Some("vscode") {
-					continue;
-				}
-
-				Found = true;
-
-				if let Some(Body) = &Module.body {
-					Module_Body(Body, Text, &mut Out);
-				}
-			}
-		}
-
-		if !Found {
-			return Err(format!(
-				"declare module 'vscode' not found in {}",
-				Path.display()
-			));
-		}
-
-		Ok(Out)
-	}
-
-	/// Walks the statements of `declare module 'vscode'`.
-	fn Module_Body(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Types) {
-		for Statement in &Body.body {
-			match Statement {
-				Statement::ExportDeclaration(Export) => {
-					match &Export.declaration {
-						Declaration::TSInterfaceDeclaration(Interface) => {
-							Out.Interfaces.push(Interface.id.name.to_string());
-						},
-
-						Declaration::ClassDeclaration(Class) => {
-							if let Some(ID) = &Class.id {
-								Out.Classes.push(ID.name.to_string());
-							}
-						},
-
-						Declaration::TSEnumDeclaration(Enum) => {
-							Out.Enums.push(Enum.id.name.to_string());
-						},
-
-						Declaration::TSTypeAliasDeclaration(Alias) => {
-							Out.Aliases.push(Alias.id.name.to_string());
-						},
-
-						Declaration::TSNamespaceDeclaration(Namespace) => {
-							Out.Namespaces.push(Namespace.id.name.to_string());
-
-							Namespace_Body(&Namespace.body, Text, Out);
-						},
-
-						Declaration::VariableDeclaration(Variable) => {
-							Variables(Variable, Text, Out);
-						},
-
-						Declaration::FunctionDeclaration(Function) => {
-							if let Some(ID) = &Function.id {
-								Out.Functions.push(ID.name.to_string());
-							}
-						},
-
-						_ => {},
-					}
-				},
-
-				// A bare namespace contributes members but is not listed in
-				// `Namespaces` (matching the exported declaration inventory).
-				Statement::TSNamespaceDeclaration(Namespace) => {
-					Namespace_Body(&Namespace.body, Text, Out);
-				},
-
-				_ => {},
-			}
-		}
-	}
-
-	/// Walks one namespace's exported declarations for variables and
-	/// functions.
-	fn Namespace_Body(
-		Body:&TSNamespaceDeclarationBody<'_>,
-
-		Text:&str,
-
-		Out:&mut Types,
-	) {
-		let TSNamespaceDeclarationBody::TSModuleBlock(Block) = Body else {
-			return;
-		};
-
-		for Statement in &Block.body {
-			let Statement::ExportDeclaration(Export) = Statement else {
-				continue;
-			};
-
-			match &Export.declaration {
-				Declaration::VariableDeclaration(Variable) => {
-					Variables(Variable, Text, Out);
-				},
-
-				Declaration::FunctionDeclaration(Function) => {
-					if let Some(ID) = &Function.id {
-						Out.Functions.push(ID.name.to_string());
-					}
-				},
-
-				_ => {},
-			}
-		}
-	}
-
-	/// Records `const` variable names and the subset whose type references
-	/// `Event`.
-	fn Variables(Variable:&VariableDeclaration<'_>, Text:&str, Out:&mut Types) {
-		if Variable.kind != VariableDeclarationKind::Const {
-			return;
-		}
-
-		for Declarator in &Variable.declarations {
-			let Name =
-				super::super::API::Pattern_Name::Fn(&Declarator.id, Text);
-
-			if Declarator
-				.type_annotation
-				.as_deref()
-				.is_some_and(|Annotation| Is_Event(&Annotation.type_annotation))
-			{
-				Out.Events.push(Name.clone());
-			}
-
-			Out.Variables.push(Name);
-		}
-	}
-
-	/// Whether a variable type is an `Event` reference (or a
-	/// union/parenthesized form containing one).
-	fn Is_Event(Type:&TSType<'_>) -> bool {
-		match Type {
-			TSType::TSTypeReference(Reference) => {
-				super::super::Protocol::Type_Name(&Reference.type_name)
-					.as_deref()
-					== Some("Event")
-			},
-
-			TSType::TSUnionType(Union) => Union.types.iter().any(Is_Event),
-
-			TSType::TSParenthesizedType(Paren) => {
-				Is_Event(&Paren.type_annotation)
-			},
-
-			_ => false,
-		}
-	}
 }

@@ -15,6 +15,10 @@
 //!
 //! Schema index: this file declares its children and owns `Struct`.
 
+
+use serde::Deserialize;
+use serde::Serialize;
+
 /// Add one exported function declaration as an API entry.
 pub mod Add;
 
@@ -36,7 +40,6 @@ pub mod Parse;
 /// Read an exact binding pattern name.
 pub mod Pattern_Name;
 
-use serde::{Deserialize, Serialize};
 
 /// One exported VS Code API function from `vscode.d.ts`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -50,7 +53,7 @@ pub struct Struct {
 	pub Name:String,
 
 	/// Parameters in source order, including a trailing rest parameter.
-	pub Params:Vec<super::API_Param>,
+	pub Params:Vec<crate::Schema::Shape::API_Param::Struct>,
 
 	/// Exact return type text from the AST (`Thenable<T | undefined>`).
 	pub Returns:String,
