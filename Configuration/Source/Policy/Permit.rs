@@ -1,0 +1,27 @@
+//! # Policy::Permit: whether the grants authorise one operation
+
+use super::Decision::Enum as Decision;
+use super::Grant::Struct as Grant;
+use super::Review::Fn as Review;
+
+/// Whether the grants authorise one operation.
+pub fn Fn(Operation:&str, Grants:&[Grant]) -> Decision {
+	match Review(Operation) {
+		Decision::Allow => Decision::Allow,
+
+		Decision::Refuse => {
+			match Grants.iter().any(|Each| {
+				Each.Operation == Operation
+					&& !Each.Target.trim().is_empty()
+					&& !Each.Scope.trim().is_empty()
+			}) {
+				true => Decision::Allow,
+
+				false => Decision::Refuse,
+			}
+		},
+
+		// An unclassified operation never acquires authority by being unknown.
+		Decision::Unknown => Decision::Refuse,
+	}
+}
