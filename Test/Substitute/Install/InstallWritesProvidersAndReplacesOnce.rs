@@ -1,0 +1,138 @@
+use LibraryRest::Substitute;
+
+use crate::Support::Electron::Fn as Electron;
+use crate::Support::Shared::Fn as Shared;
+use crate::Support::Contract::Fn as Contract;
+use crate::Support::Reason::Fn as Reason;
+use crate::Support::Write::Fn as Write;
+
+/// `Substitute::Install` places the providers, copies the upstream gallery
+/// module, writes the re-exports and is idempotent.
+#[test]
+pub fn Fn() {
+	let Root = std::env::temp_dir()
+		.join(format!("rest-substitute-install-{}", std::process::id()));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	Write(
+		&Root,
+		"vs/platform/telemetry/common/telemetryService.js",
+		"export class TelemetryService {}\n",
+	);
+
+	Write(
+		&Root,
+		"vs/platform/extensionManagement/common/extensionGalleryService.js",
+		"export class AbstractExtensionGalleryService {}\n",
+	);
+
+	Write(
+		&Root,
+		"vs/workbench/services/update/electron-browser/updateService.js",
+		"// upstream desktop update service\n",
+	);
+
+	Write(
+		&Root,
+		"vs/workbench/services/update/browser/updateService.js",
+		"// upstream browser update service\n",
+	);
+
+	let First = Substitute::Install::Fn(&Root, false);
+
+	assert!(First.Refused.is_empty(), "{:?}", First.Refused);
+
+	assert!(!First.Written.is_empty());
+
+	let Telemetry = std::fs::read_to_string(
+		Root.join("vs/platform/telemetry/common/CELTelemetryService.js"),
+	)
+	.expect("the telemetry provider is written");
+
+	assert!(Telemetry.contains(Substitute::Install::Contract::TelemetryMarker::Const));
+
+	assert!(Telemetry.contains("customEndpointTelemetry:publicLog"));
+
+	let TelemetryOriginal = std::fs::read_to_string(
+		Root.join("vs/platform/telemetry/common/telemetryService.js"),
+	)
+	.expect("the telemetry re-export is written");
+
+	assert!(TelemetryOriginal.contains("CELTelemetryService.js"));
+
+	assert!(TelemetryOriginal.contains("TelemetryService"));
+
+	let Native = std::fs::read_to_string(Root.join(
+		"vs/platform/extensionManagement/common/\
+			 CELNativeExtensionGalleryService.js",
+	))
+	.expect("the upstream gallery module is copied");
+
+	assert_eq!(Native, "export class AbstractExtensionGalleryService {}\n");
+
+	let Gallery =
+		std::fs::read_to_string(Root.join(
+			"vs/platform/extensionManagement/common/CELGalleryService.js",
+		))
+		.expect("the gallery provider is written");
+
+	assert!(Gallery.contains(Substitute::Install::Contract::GalleryMarker::Const));
+
+	assert!(Gallery.contains("extensions:search"));
+
+	assert!(Gallery.contains("CELNativeExtensionGalleryService.js"));
+
+	let GalleryOriginal = std::fs::read_to_string(Root.join(
+		"vs/platform/extensionManagement/common/extensionGalleryService.js",
+	))
+	.expect("the gallery re-export is written");
+
+	assert!(GalleryOriginal.contains("CELGalleryService.js"));
+
+	assert!(
+		GalleryOriginal.contains("ExtensionGalleryServiceWithNoStorageService")
+	);
+
+	let Update = std::fs::read_to_string(Root.join(
+		"vs/workbench/services/update/electron-browser/updateService.js",
+	))
+	.expect("the desktop update provider is written");
+
+	assert!(Update.contains(Substitute::Install::Contract::UpdateMarker::Const));
+
+	for Verb in [
+		"update:checkForUpdates",
+		"update:downloadUpdate",
+		"update:applyUpdate",
+		"update:quitAndInstall",
+		"update:isLatestVersion",
+		"update:_applySpecificUpdate",
+	] {
+		assert!(Update.contains(Verb), "the update provider wires {Verb}");
+	}
+
+	assert!(Update.contains("IUpdateService"));
+
+	assert!(Update.contains("registerSingleton"));
+
+	assert_eq!(
+		std::fs::read_to_string(
+			Root.join("vs/workbench/services/update/browser/updateService.js")
+		)
+		.expect("the browser update provider is written"),
+		Update
+	);
+
+	let Second = Substitute::Install::Fn(&Root, false);
+
+	assert!(Second.Refused.is_empty(), "{:?}", Second.Refused);
+
+	assert!(
+		Second.Written.is_empty(),
+		"the second run is a no-op: {:?}",
+		Second.Written
+	);
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
