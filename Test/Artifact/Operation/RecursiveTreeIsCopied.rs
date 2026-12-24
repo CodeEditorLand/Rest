@@ -1,0 +1,40 @@
+use std::path::{Path, PathBuf};
+
+use LibraryRest::Artifact;
+
+use crate::Support::Root::Fn as Root;
+use crate::Support::File::Fn as File;
+use crate::Support::Published::Fn as Published;
+use crate::Support::Unchanged::Fn as Unchanged;
+use crate::Support::Conflict::Fn as Conflict;
+
+/// A recursive candidate copies nested files to the destination tree.
+#[test]
+pub fn Fn() {
+	let Root = Root("Tree");
+
+	let Source = Root.join("source");
+
+	let Destination = Root.join("out");
+
+	std::fs::create_dir_all(Source.join("inner")).expect("the tree is created");
+
+	std::fs::write(Source.join("Top.js"), "top").expect("the file is written");
+
+	std::fs::write(Source.join("inner/Deep.js"), "deep")
+		.expect("the nested file is written");
+
+	Published(Artifact::Operation::Fn::Fn(&[File(&Source, &Destination, true, true)]));
+
+	assert_eq!(
+		std::fs::read_to_string(Destination.join("Top.js"))
+			.expect("top is copied"),
+		"top"
+	);
+
+	assert_eq!(
+		std::fs::read_to_string(Destination.join("inner/Deep.js"))
+			.expect("deep is copied"),
+		"deep"
+	);
+}
