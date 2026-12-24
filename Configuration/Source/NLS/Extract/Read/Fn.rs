@@ -1,0 +1,33 @@
+//! # NLS::Extract::Read::Fn: extract every key and default value
+//!
+//! ## Contract
+//!
+//! - `Fn(Source:&str) -> BBTreeMap<String, String>`: parses `<Source>` as
+//!   TypeScript and collects every `localize`/`localize2` call's key and
+//!   default message into a key-to-default map.
+//! - `MUST` keep the first default for a duplicate key.
+//!
+//! ## Limits
+//!
+//! - Parse diagnostics are ignored; a non-literal key or message is skipped.
+
+use bbtree::unsync::BBTreeMap;
+use oxc_allocator::Allocator;
+use oxc_ast_visit::Visit;
+use oxc_span::SourceType;
+
+use super::super::Visit::Keys;
+
+/// Extract every localization key and its default value.
+pub fn Fn(Source:&str) -> BBTreeMap<String, String> {
+	let Allocator = Allocator::default();
+
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, Source, SourceType::ts());
+
+	let mut Collector = Keys::Struct { Entries:BBTreeMap::new() };
+
+	Collector.visit_program(&Parsed.program);
+
+	Collector.Entries
+}
