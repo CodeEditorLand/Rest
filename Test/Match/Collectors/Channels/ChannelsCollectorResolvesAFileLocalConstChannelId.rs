@@ -1,10 +1,3 @@
-use LibraryRest::Fact::Declaration::Commands;
-use LibraryRest::Fact::Analysis::Match;
-
-use oxc_allocator::Allocator;
-
-use oxc_span::SourceType;
-
 /// A channel id held in a file-local const resolves to its string value.
 #[test]
 pub fn Fn() {
@@ -28,3 +21,10 @@ pub fn Fn() {
 		"the identifier channel id resolves through the file-local const"
 	);
 }
+
+use LibraryRest::Fact::Declaration::Commands;
+use LibraryRest::Fact::Analysis::Match;
+
+use oxc_allocator::Allocator;
+
+use oxc_span::SourceType;

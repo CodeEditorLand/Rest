@@ -19,8 +19,6 @@
 #[path = "Summary/Fn.rs"]
 pub mod Fn;
 
-use crate::Compiler::Metric;
-
 /// The numbers one build reports.
 pub struct Struct {
 	/// Files compiled without a diagnostic.
@@ -52,3 +50,5 @@ pub struct Struct {
 	#[cfg(feature = "Console")]
 	pub Telemetry_Start:u64,
 }
+
+use crate::Compiler::Metric;

@@ -1,11 +1,3 @@
-use bbtree::unsync::BBTreeSet;
-
-use LibraryRest::Plan;
-
-use crate::Support::Pass::Fn as Pass;
-use crate::Support::Wave::Fn as Wave;
-use crate::Support::Names::Fn as Names;
-
 /// Two passes that order each other are refused as `Cycle` with both
 /// identities.
 #[test]
@@ -23,3 +15,11 @@ pub fn Fn() {
 		},
 	}
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use LibraryRest::Plan;
+
+use crate::Support::Pass::Fn as Pass;
+use crate::Support::Wave::Fn as Wave;
+use crate::Support::Names::Fn as Names;

@@ -10,8 +10,8 @@
 //! - Does not add or override a lexeme: an unknown lexeme falls back to the
 //!   shared Factory lexicon.
 
-use Lexeme::L;
-
 L! {
 	local R
 }
+
+use Lexeme::L;

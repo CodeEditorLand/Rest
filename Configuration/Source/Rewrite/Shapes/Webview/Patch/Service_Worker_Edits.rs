@@ -1,7 +1,5 @@
 //! # Rewrite::Shapes::Webview::Patch::Service_Worker_Edits
 
-use regex::Regex;
-
 
 /// The five literal rewrites of the service-worker patch, in upstream order.
 ///
@@ -35,3 +33,5 @@ pub(crate) const Const:&[(&str, &str, &str)] = &[
 		include_str!("../../../Webview/ServiceWorker/FakeHtmlGate.replacement.md"),
 	),
 ];
+
+use regex::Regex;

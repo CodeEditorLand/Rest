@@ -1,15 +1,3 @@
-use std::time::Duration;
-
-use clap::Parser;
-
-use LibraryRest::CLI::Parser::Root as CliRoot;
-use LibraryRest::CLI::Run::Build::Watch::Inject;
-use LibraryRest::CLI::Run::Build::Watch::Mount;
-use LibraryRest::CLI::Run::Build::Watch::Pipeline;
-use LibraryRest::CLI::Run::Build::Watch::Reload;
-use LibraryRest::CLI::Run::Build::Watch::Root as WatchRoot;
-use LibraryRest::Rewrite;
-
 /// The mounted server serves the app and its assets, injects the reload
 /// client into HTML, answers `/_dev/state` and 404s a miss as JSON.
 #[tokio::test]
@@ -48,8 +36,6 @@ pub async fn Fn() {
 		let Port = Server.Port;
 
 		async move {
-			use tokio::io::{AsyncReadExt, AsyncWriteExt};
-
 			let mut Stream =
 				tokio::net::TcpStream::connect(("127.0.0.1", Port))
 					.await
@@ -72,6 +58,8 @@ pub async fn Fn() {
 			.await
 			.expect("response arrives")
 			.expect("read response");
+
+			use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 			Response
 		}
@@ -110,3 +98,15 @@ pub async fn Fn() {
 		"miss: {Miss}"
 	);
 }
+
+use std::time::Duration;
+
+use clap::Parser;
+
+use LibraryRest::CLI::Parser::Root as CliRoot;
+use LibraryRest::CLI::Run::Build::Watch::Inject;
+use LibraryRest::CLI::Run::Build::Watch::Mount;
+use LibraryRest::CLI::Run::Build::Watch::Pipeline;
+use LibraryRest::CLI::Run::Build::Watch::Reload;
+use LibraryRest::CLI::Run::Build::Watch::Root as WatchRoot;
+use LibraryRest::Rewrite;

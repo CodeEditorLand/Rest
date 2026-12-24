@@ -26,18 +26,6 @@
 //! - The convention and marker lists are literal; a new convention is a code
 //!   change here.
 
-use std::path::Path;
-use std::path::PathBuf;
-
-use rayon::prelude::*;
-use walkdir::WalkDir;
-
-use crate::Configuration;
-use crate::Worker::Info;
-use crate::Worker::Detect::Named::Fn as Named;
-use crate::Worker::Detect::Marker::Fn as Marker;
-use crate::Worker::Detect::Describe::Fn as Describe;
-
 pub mod Named;
 
 pub mod Marker;
@@ -86,3 +74,15 @@ pub fn Fn(
 	})
 	.collect()
 }
+
+use std::path::Path;
+use std::path::PathBuf;
+
+use rayon::prelude::*;
+use walkdir::WalkDir;
+
+use crate::Configuration;
+use crate::Worker::Info;
+use crate::Worker::Detect::Named::Fn as Named;
+use crate::Worker::Detect::Marker::Fn as Marker;
+use crate::Worker::Detect::Describe::Fn as Describe;

@@ -1,21 +1,5 @@
 //! # Rewrite::Shapes::Program::Contract::Find
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::ArrayPatternElement;
-use oxc_ast::ast::BindingPattern;
-use oxc_ast::ast::CallExpression;
-use oxc_ast::ast::Expression;
-use oxc_ast::ast::ExpressionStatement;
-use oxc_ast::ast::MemberExpression;
-use oxc_ast::ast::NewExpression;
-use oxc_ast::ast::ObjectPattern;
-use oxc_ast::ast::VariableDeclaration;
-use oxc_ast_visit::Visit;
-use oxc_ast_visit::walk;
-use oxc_span::SourceType;
-
-use crate::Patch;
-
 
 /// What the compiler looks for: one AST shape named by identifiers.
 #[derive(Debug, Clone, Copy)]
@@ -48,3 +32,19 @@ pub enum Enum {
 	/// A class method whose key is the identifier (`store(...) { ... }`).
 	Method(&'static str),
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::ArrayPatternElement;
+use oxc_ast::ast::BindingPattern;
+use oxc_ast::ast::CallExpression;
+use oxc_ast::ast::Expression;
+use oxc_ast::ast::ExpressionStatement;
+use oxc_ast::ast::MemberExpression;
+use oxc_ast::ast::NewExpression;
+use oxc_ast::ast::ObjectPattern;
+use oxc_ast::ast::VariableDeclaration;
+use oxc_ast_visit::Visit;
+use oxc_ast_visit::walk;
+use oxc_span::SourceType;
+
+use crate::Patch;

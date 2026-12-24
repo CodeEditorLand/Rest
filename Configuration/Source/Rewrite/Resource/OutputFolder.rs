@@ -19,9 +19,6 @@
 //! Because: the folder is created lazily, so the rejection has no functional
 //! effect but reports as an unhandled rejection on every window.
 
-use crate::Rewrite::Contract::Outcome::Enum as Outcome;
-use crate::Rewrite::Resource::OutputFolder::Marker::Const as Marker;
-
 pub mod Owned;
 
 pub mod Marker;
@@ -45,3 +42,6 @@ pub fn Fn(Text:&str) -> Outcome {
 		| crate::Insert::Outcome::Enum::Stale(_) => Outcome::Absent,
 	}
 }
+
+use crate::Rewrite::Contract::Outcome::Enum as Outcome;
+use crate::Rewrite::Resource::OutputFolder::Marker::Const as Marker;

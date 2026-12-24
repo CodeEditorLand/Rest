@@ -8,8 +8,6 @@
 //!
 //! - It renders the record as stored; it does not sort keys.
 
-use super::Struct as State;
-
 impl State {
 	/// The JSON document `/_dev/state` returns.
 	pub fn Json(&self) -> String {
@@ -24,3 +22,5 @@ impl State {
 		.to_string()
 	}
 }
+
+use super::Struct as State;

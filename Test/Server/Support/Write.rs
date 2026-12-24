@@ -1,7 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use crate::Support::Fixture::Struct as Fixture;
-
 /// Write one file, creating its parent directories.
 pub fn Fn(At:&Path, Body:&str) {
 	match At.parent() {
@@ -14,3 +10,7 @@ pub fn Fn(At:&Path, Body:&str) {
 
 	std::fs::write(At, Body).expect("write");
 }
+
+use std::path::{Path, PathBuf};
+
+use crate::Support::Fixture::Struct as Fixture;

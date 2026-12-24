@@ -1,5 +1,11 @@
 //! # Server::Stylesheet::BundlePath
 
+
+/// The stylesheet bundle's own path, so the walk can exclude it.
+pub fn Fn(Out:&str) -> std::path::PathBuf {
+	std::path::Path::new(Out).join("vs/code/browser/workbench/workbench.css")
+}
+
 use lightningcss::stylesheet::ParserOptions;
 use lightningcss::stylesheet::PrinterOptions;
 use lightningcss::stylesheet::StyleSheet;
@@ -11,9 +17,3 @@ use lightningcss::visitor::Visitor;
 
 use crate::Server::File;
 use crate::Layout;
-
-
-/// The stylesheet bundle's own path, so the walk can exclude it.
-pub fn Fn(Out:&str) -> std::path::PathBuf {
-	std::path::Path::new(Out).join("vs/code/browser/workbench/workbench.css")
-}

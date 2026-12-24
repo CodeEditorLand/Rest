@@ -1,10 +1,3 @@
-use LibraryRest::Fact::Declaration::Commands;
-use LibraryRest::Fact::Analysis::Match;
-
-use oxc_allocator::Allocator;
-
-use oxc_span::SourceType;
-
 /// Malformed, template, numeric and unicode arguments yield no hit with an
 /// empty key; a literal and a unicode command still match.
 #[test]
@@ -85,3 +78,10 @@ pub fn Fn() {
 
 	assert_eq!(Hits[0].Key, "\u{00e9}\u{4e2d}");
 }
+
+use LibraryRest::Fact::Declaration::Commands;
+use LibraryRest::Fact::Analysis::Match;
+
+use oxc_allocator::Allocator;
+
+use oxc_span::SourceType;

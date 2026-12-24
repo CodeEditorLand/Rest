@@ -15,8 +15,6 @@
 //! - It does not merge `mined` claims; `Fact::Fn` owns that merge.
 //! - Read failures on merge inputs fall back to an empty row set (`Default`).
 
-use crate::CLI::Run::Service::Record;
-
 /// Write the tables the server product owns (services, consumers, channels,
 /// commands, keybindings, state families, events, conditions, proxies,
 /// schemas).
@@ -240,3 +238,5 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 		Store::Inventory::S2::Family::Flow::Write(Path, &Flows),
 	);
 }
+
+use crate::CLI::Run::Service::Record;

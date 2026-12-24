@@ -1,8 +1,3 @@
-use LibraryRest::Define;
-
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::GlobalRule::Fn as GlobalRule;
-
 /// `Define::Rules` reads a product freeze row into default, receiver and
 /// parameter rules and `Define::Fn` folds a member read.
 #[test]
@@ -80,3 +75,8 @@ pub fn Fn() {
 
 	let _ = std::fs::remove_file(&At);
 }
+
+use LibraryRest::Define;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::GlobalRule::Fn as GlobalRule;

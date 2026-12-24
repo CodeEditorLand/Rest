@@ -1,10 +1,5 @@
 //! # Realize::Replacing: the operations that replace the module rather than edit it
 
-use crate::{Disable, Rewrite, Sequential, Substitute};
-
-use super::Context::Struct as Context;
-use super::Outcome::Enum as Outcome;
-
 /// The operations that replace the module rather than edit it.
 pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 	match Disable::Fn::Fn(Context.Disable, Module, Text) {
@@ -156,3 +151,8 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 
 	None
 }
+
+use crate::{Disable, Rewrite, Sequential, Substitute};
+
+use super::Context::Struct as Context;
+use super::Outcome::Enum as Outcome;

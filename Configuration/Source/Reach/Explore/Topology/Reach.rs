@@ -1,7 +1,5 @@
 //! # Reach::Explore::Topology::Reach: mark every node reachable from Seeds
 
-use std::collections::VecDeque;
-
 /// Mark every node reachable from `Seeds` in `Edges`.
 pub(in crate::Reach::Explore) fn Fn(
 	Edges:&[Vec<usize>],
@@ -31,3 +29,5 @@ pub(in crate::Reach::Explore) fn Fn(
 
 	Seen
 }
+
+use std::collections::VecDeque;

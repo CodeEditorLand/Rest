@@ -26,19 +26,6 @@
 //! - Function overloads stay separate entries in source order; names only, no
 //!   parameter or return details.
 
-use std::path::Path;
-
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::Statement;
-use oxc_ast::ast::TSModuleBlock;
-use oxc_ast::ast::TSNamespaceDeclarationBody;
-use oxc_ast::ast::TSType;
-use oxc_ast::ast::VariableDeclaration;
-use oxc_ast::ast::VariableDeclarationKind;
-use serde::Deserialize;
-use serde::Serialize;
-
 /// Parses `vscode.d.ts` declarations.
 #[path = "Types/Parse.rs"]
 pub mod Parse;
@@ -82,3 +69,16 @@ pub struct Struct {
 	#[serde(default)]
 	pub Functions:Vec<String>,
 }
+
+use std::path::Path;
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Declaration;
+use oxc_ast::ast::Statement;
+use oxc_ast::ast::TSModuleBlock;
+use oxc_ast::ast::TSNamespaceDeclarationBody;
+use oxc_ast::ast::TSType;
+use oxc_ast::ast::VariableDeclaration;
+use oxc_ast::ast::VariableDeclarationKind;
+use serde::Deserialize;
+use serde::Serialize;

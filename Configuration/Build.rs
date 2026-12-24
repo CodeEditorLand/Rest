@@ -55,8 +55,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Compositional::Build::Build::Struct as Build;
-
 #[path = "Build/Compile.rs"]
 mod Compile;
 
@@ -92,3 +90,5 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	Ok(())
 }
+
+use Compositional::Build::Build::Struct as Build;

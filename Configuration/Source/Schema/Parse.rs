@@ -1,5 +1,38 @@
 //! Parses the VS Code sources into the typed schema model.
 
+#[path = "Parse/Fn_With_API.rs"]
+pub mod Fn_With_API;
+
+/// Exported `vscode.d.ts` API function parsing.
+#[path = "Parse/API.rs"]
+pub mod API;
+
+/// `vscode.d.ts` declaration inventory parsing.
+#[path = "Parse/Types.rs"]
+pub mod Types;
+
+#[path = "Parse/Parse_Pair.rs"]
+pub mod Parse_Pair;
+
+
+	/// Parse `LanguageFeatures` and `ExtHost` into a `Model` without API
+	/// methods (`API` is empty).
+	///
+	/// # Errors
+	///
+	/// Returns an `Err` naming the path when a file is missing or unparsable,
+	/// or when the interface or `languages` object is missing or duplicated.
+	pub fn Fn(LanguageFeatures:&Path, ExtHost:&Path) -> Result<Model, String> {
+		Parse_Pair(LanguageFeatures, ExtHost).map(|(Interfaces, Methods)| {
+			Model {
+				Interfaces,
+				Methods,
+				API:Vec::new(),
+				Types:crate::Schema::Types::Struct::default(),
+			}
+		})
+	}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -45,36 +78,3 @@ use crate::Schema::Parse::API::Fn as API;
 use crate::Schema::Parse::Types::Fn as Types;
 use crate::Schema::Parse::Parse_Pair::Fn as Parse_Pair;
 use crate::Schema::Shape::Model::Struct as Model;
-
-#[path = "Parse/Fn_With_API.rs"]
-pub mod Fn_With_API;
-
-/// Exported `vscode.d.ts` API function parsing.
-#[path = "Parse/API.rs"]
-pub mod API;
-
-/// `vscode.d.ts` declaration inventory parsing.
-#[path = "Parse/Types.rs"]
-pub mod Types;
-
-#[path = "Parse/Parse_Pair.rs"]
-pub mod Parse_Pair;
-
-
-	/// Parse `LanguageFeatures` and `ExtHost` into a `Model` without API
-	/// methods (`API` is empty).
-	///
-	/// # Errors
-	///
-	/// Returns an `Err` naming the path when a file is missing or unparsable,
-	/// or when the interface or `languages` object is missing or duplicated.
-	pub fn Fn(LanguageFeatures:&Path, ExtHost:&Path) -> Result<Model, String> {
-		Parse_Pair(LanguageFeatures, ExtHost).map(|(Interfaces, Methods)| {
-			Model {
-				Interfaces,
-				Methods,
-				API:Vec::new(),
-				Types:crate::Schema::Types::Struct::default(),
-			}
-		})
-	}

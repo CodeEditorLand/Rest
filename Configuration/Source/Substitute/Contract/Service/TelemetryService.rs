@@ -1,7 +1,5 @@
 //! # Substitute::Contract::Service::TelemetryService
 
-use crate::Substitute::Type;
-
 
 /// `TelemetryService` replaced by the Mountain-forwarding provider.
 ///
@@ -34,3 +32,5 @@ pub fn Fn() -> Type::Substitution::Struct {
 		Surface:Type::Surface::Enum::Export,
 	}
 }
+
+use crate::Substitute::Type;

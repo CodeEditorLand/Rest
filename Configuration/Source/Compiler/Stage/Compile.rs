@@ -18,17 +18,6 @@
 //!   are updated.
 //! - Lock poisoning panics at `self.Metric.lock().unwrap()`.
 
-use std::path::Path;
-use std::time::Instant;
-
-use crate::Configuration;
-
-use super::super::Output::Emit;
-use super::Format::Formatted;
-use super::Parse;
-use super::super::Struct;
-use super::super::Output::Write;
-
 impl Struct {
 	/// Compile one source text into the given output path.
 	///
@@ -100,3 +89,14 @@ impl Struct {
 		Ok(R!(Output |> Lossy))
 	}
 }
+
+use std::path::Path;
+use std::time::Instant;
+
+use crate::Configuration;
+
+use super::super::Output::Emit;
+use super::Format::Formatted;
+use super::Parse;
+use super::super::Struct;
+use super::super::Output::Write;

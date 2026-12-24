@@ -10,8 +10,6 @@
 //! - Delegates to `From_With` with the default fact kinds and an empty enum
 //!   table.
 
-use super::From_With;
-
 /// Collect the registered channels from one parsed program.
 pub fn Fn<'a>(
 	Text:&'a str,
@@ -25,3 +23,5 @@ pub fn Fn<'a>(
 		&bbtree::unsync::BBTreeMap::new(),
 	)
 }
+
+use super::From_With;

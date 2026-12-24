@@ -13,9 +13,6 @@
 //! - Reads the root object only; a scalar or array root yields no row.
 //! - Order follows the JSON object's map order, not source order.
 
-use bbtree::unsync::BBTreeMap;
-use serde_json::Value;
-
 /// Collect every entry of a parsed config value in parent-before-children
 /// order.
 pub fn Fn(Text:&str, Root:&Value) -> Vec<Common::TauriConfig::Row::Row> {
@@ -35,3 +32,6 @@ pub fn Fn(Text:&str, Root:&Value) -> Vec<Common::TauriConfig::Row::Row> {
 
 	Out
 }
+
+use bbtree::unsync::BBTreeMap;
+use serde_json::Value;

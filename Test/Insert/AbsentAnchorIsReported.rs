@@ -1,5 +1,3 @@
-use LibraryRest::Insert;
-
 /// A missing anchor is reported with the anchor text.
 #[test]
 pub fn Fn() {
@@ -13,3 +11,5 @@ pub fn Fn() {
 		Insert::Outcome::Enum::Absent("const a = 1;".to_string())
 	);
 }
+
+use LibraryRest::Insert;

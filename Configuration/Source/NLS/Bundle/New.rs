@@ -10,8 +10,6 @@
 //!
 //! - Allows an empty bundle; it seals to the empty digest.
 
-use super::Struct;
-
 impl Struct {
 	/// A bundle for the given language.
 	pub fn Fn(Language:&str) -> Self {
@@ -24,3 +22,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;

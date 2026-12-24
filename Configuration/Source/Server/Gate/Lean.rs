@@ -1,12 +1,6 @@
 //! # Server::Gate::Lean
 
 
-use crate::Artifact;
-use crate::Compiler;
-use crate::Configuration;
-use crate::Extension;
-use crate::Layout;
-
 
 /// Named lean deltas: optional packages a variant may drop by feature name
 /// (`Lean=LocalTranscription,Playwright`). Nothing is dropped unless the
@@ -15,3 +9,9 @@ pub(crate) const Const:&[(&str, &[&str])] = &[
 	("LocalTranscription", &["foundry-local-sdk"]),
 	("Playwright", &["playwright-core"]),
 ];
+
+use crate::Artifact;
+use crate::Compiler;
+use crate::Configuration;
+use crate::Extension;
+use crate::Layout;

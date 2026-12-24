@@ -1,9 +1,5 @@
 //! # Rewrite::Shapes::Terminal::Tests::Method_Is_Replaced_Once
 
-use crate::Rewrite::Shapes::Terminal::Marker::Const as Marker;
-use crate::Rewrite::Shapes::Terminal::Effect::Enum as Effect;
-use crate::Rewrite::Shapes::Terminal::Apply::Fn as Apply;
-
 
 	/// The method is replaced once and a second run is `Satisfied`.
 	#[test]
@@ -29,3 +25,7 @@ use crate::Rewrite::Shapes::Terminal::Apply::Fn as Apply;
 
 		assert_eq!(Apply(Module, &Out), Some(Effect::Satisfied));
 	}
+
+use crate::Rewrite::Shapes::Terminal::Marker::Const as Marker;
+use crate::Rewrite::Shapes::Terminal::Effect::Enum as Effect;
+use crate::Rewrite::Shapes::Terminal::Apply::Fn as Apply;

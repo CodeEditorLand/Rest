@@ -1,5 +1,18 @@
 //! # Rewrite::Resource::Loader::Collector::ImplVisit: Visit for Struct
 
+
+impl<'a, 'ast> Visit<'ast> for Struct<'a> {
+	fn visit_new_expression(&mut self, Node:&NewExpression<'ast>) {
+		match self.Found {
+			Some(_) => {},
+
+			None => self.Match(Node),
+		}
+
+		walk_new_expression(self, Node);
+	}
+}
+
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Argument;
 use oxc_ast::ast::Expression;
@@ -13,16 +26,3 @@ use crate::Rewrite::Contract::Placement::Struct as Placement;
 use crate::Rewrite::Contract::Witness::Fn as Witness;
 use crate::Patch;
 use super::Struct;
-
-
-impl<'a, 'ast> Visit<'ast> for Struct<'a> {
-	fn visit_new_expression(&mut self, Node:&NewExpression<'ast>) {
-		match self.Found {
-			Some(_) => {},
-
-			None => self.Match(Node),
-		}
-
-		walk_new_expression(self, Node);
-	}
-}

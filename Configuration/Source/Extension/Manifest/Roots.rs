@@ -10,8 +10,6 @@
 //!
 //! - `out/...` reads `src/`; `client/out/...` reads `client/src/`.
 
-use std::path::{Path, PathBuf};
-
 /// The source root and output root one `main`/`browser` entry compiles from
 /// and to.
 ///
@@ -42,3 +40,5 @@ pub fn Fn(Directory:&Path, Entry:&str) -> Option<(PathBuf, PathBuf)> {
 
 	Some((Base.join("src"), Base.join("out")))
 }
+
+use std::path::{Path, PathBuf};

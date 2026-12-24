@@ -10,12 +10,6 @@
 //!
 //! - It does not create the parent directory.
 
-use std::path::Path;
-
-use anyhow::{Result, anyhow};
-
-use super::Model::Manifest::Struct;
-
 impl Struct {
 	/// Write one manifest as pretty JSON with a trailing newline.
 	pub fn Write(At:&Path, Manifest:&Self) -> Result<()> {
@@ -26,3 +20,9 @@ impl Struct {
 			.map_err(|Each| anyhow!("manifest write {}: {Each}", At.display()))
 	}
 }
+
+use std::path::Path;
+
+use anyhow::{Result, anyhow};
+
+use super::Model::Manifest::Struct;

@@ -1,9 +1,3 @@
-use LibraryRest::Realize;
-use LibraryRest::Substitute;
-
-use crate::Support::Contracts::Fn as Contracts;
-use crate::Support::Fn::Fn as Helper_Fn;
-
 /// A static block self-reference becomes `this`.
 #[test]
 pub fn Fn() {
@@ -22,3 +16,9 @@ pub fn Fn() {
 		},
 	}
 }
+
+use LibraryRest::Realize;
+use LibraryRest::Substitute;
+
+use crate::Support::Contracts::Fn as Contracts;
+use crate::Support::Fn::Fn as Helper_Fn;

@@ -13,11 +13,6 @@
 //! - A program that owns a module outside `Owned_Modules` needs it compiled
 //!   from source by hand.
 
-use std::path::Path;
-
-use super::super::Owner::Owned_Modules;
-use super::super::Runner;
-
 impl Runner {
 	/// Rebuild the live payload for one Rest rewrite source.
 	pub(crate) fn Rewrite(&self, File:&Path) -> Result<(), String> {
@@ -112,3 +107,8 @@ impl Runner {
 		Ok(())
 	}
 }
+
+use std::path::Path;
+
+use super::super::Owner::Owned_Modules;
+use super::super::Runner;

@@ -1,5 +1,3 @@
-use LibraryRest::Coordinate;
-
 /// An offset past the end of the text converts to `None` in both directions.
 #[test]
 pub fn Fn() {
@@ -13,3 +11,5 @@ pub fn Fn() {
 		None
 	);
 }
+
+use LibraryRest::Coordinate;

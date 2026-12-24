@@ -19,8 +19,6 @@
 //!   `sourceMappingURL` comment.
 //! - A module written before the map write fails is left in place.
 
-use std::path::Path;
-
 /// Write the module, and the map beside it when one was produced.
 ///
 /// # Errors
@@ -48,3 +46,5 @@ pub fn Fn(Output:&Path, Code:&str, Map:&Option<String>) -> anyhow::Result<()> {
 
 	Ok(())
 }
+
+use std::path::Path;

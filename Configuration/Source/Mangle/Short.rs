@@ -1,7 +1,5 @@
 //! # Mangle::Short: one candidate short name for an index
 
-use super::Reserved::Const as Reserved;
-
 /// One candidate short name for the index `N`: `a`..`z`, `A`..`Z`, then
 /// `a0`..`a9`, `aa`.. skipping reserved words.
 pub(super) fn Fn(mut N:usize) -> String {
@@ -34,3 +32,5 @@ pub(super) fn Fn(mut N:usize) -> String {
 		N += 1;
 	}
 }
+
+use super::Reserved::Const as Reserved;

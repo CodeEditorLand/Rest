@@ -1,7 +1,3 @@
-use LibraryRest::Disable;
-
-use crate::Support::Witness::Fn as Witness;
-
 /// A caller-supplied selection disables its own module and leaves another
 /// module `NotOwned`.
 #[test]
@@ -34,3 +30,7 @@ pub fn Fn() {
 		"a module the caller did not select is left alone"
 	);
 }
+
+use LibraryRest::Disable;
+
+use crate::Support::Witness::Fn as Witness;

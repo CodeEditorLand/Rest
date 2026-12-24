@@ -1,8 +1,3 @@
-use LibraryRest::Replace;
-
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::Source::Const as Source;
-
 /// Every rule applies, the marker is prepended and no `vs/../../` path remains.
 #[test]
 pub fn Fn() {
@@ -34,3 +29,8 @@ pub fn Fn() {
 
 	assert!(!Text.contains("'vs/../../"));
 }
+
+use LibraryRest::Replace;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::Source::Const as Source;

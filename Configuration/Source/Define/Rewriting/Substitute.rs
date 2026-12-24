@@ -1,20 +1,5 @@
 //! # Define::Rewriting::Substitute: replace every rule-bound import with its literal
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::ImportDeclarationSpecifier;
-use oxc_ast_visit::Visit;
-use oxc_semantic::{Scoping, SemanticBuilder};
-use oxc_span::GetSpan;
-use oxc_syntax::symbol::SymbolId;
-
-use crate::Patch;
-
-use super::super::Rule::Struct as Rule;
-use super::Edit::Fn as Edit;
-use super::Imported::Fn as Imported;
-use super::Matches::Fn as Matches;
-use super::Replacer::Struct as Replacer;
-
 /// Replace every reference to a rule-bound import with its literal.
 pub(in crate::Define) fn Fn(
 	Text:&str,
@@ -256,3 +241,18 @@ pub(in crate::Define) fn Fn(
 		},
 	}
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::ImportDeclarationSpecifier;
+use oxc_ast_visit::Visit;
+use oxc_semantic::{Scoping, SemanticBuilder};
+use oxc_span::GetSpan;
+use oxc_syntax::symbol::SymbolId;
+
+use crate::Patch;
+
+use super::super::Rule::Struct as Rule;
+use super::Edit::Fn as Edit;
+use super::Imported::Fn as Imported;
+use super::Matches::Fn as Matches;
+use super::Replacer::Struct as Replacer;

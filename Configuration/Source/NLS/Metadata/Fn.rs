@@ -15,8 +15,6 @@
 //! - Key order follows `serde_json::Map`; insertion order is not guaranteed.
 //! - Does not include the bundle's `Language` or `Hash`.
 
-use crate::NLS::Bundle;
-
 /// Render one bundle as the loader's metadata object.
 pub fn Fn(Bundle:&Bundle::Struct) -> serde_json::Value {
 	let mut Metadata = serde_json::Map::new();
@@ -45,3 +43,5 @@ pub fn Fn(Bundle:&Bundle::Struct) -> serde_json::Value {
 
 	serde_json::Value::Object(Metadata)
 }
+
+use crate::NLS::Bundle;

@@ -9,8 +9,6 @@
 //!
 //! - Freshness by size and time is a fast path, not proof of content identity.
 
-use std::path::Path;
-
 /// Whether a destination needs the copy: absent, a different size, or older.
 ///
 /// Directories always need it, so a walk descends into them.
@@ -43,3 +41,5 @@ pub fn Fn(Source:&Path, Destination:&Path) -> bool {
 		_ => true,
 	}
 }
+
+use std::path::Path;

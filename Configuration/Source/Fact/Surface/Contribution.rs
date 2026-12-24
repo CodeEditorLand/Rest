@@ -25,8 +25,6 @@
 
 pub mod Entry;
 
-use serde_json::Value;
-
 /// Collect the contribution surfaces of one extension manifest.
 pub fn From(
 	Manifest:&Value,
@@ -102,3 +100,5 @@ pub fn From(
 
 	Out
 }
+
+use serde_json::Value;

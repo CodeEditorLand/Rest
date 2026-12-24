@@ -1,9 +1,3 @@
-use LibraryRest::Rewrite;
-
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
-
 /// A missing enablement method is reported as `Absent` with its shape.
 #[test]
 pub fn Fn() {
@@ -16,3 +10,9 @@ pub fn Fn() {
 		Rewrite::Shapes::Program::Contract::Outcome::Enum::Absent("the method remove(...)".to_string())
 	);
 }
+
+use LibraryRest::Rewrite;
+
+use crate::Support::Source::Const as Source;
+use crate::Support::Worker::Const as Worker;
+use crate::Support::WorkerModule::Const as WorkerModule;

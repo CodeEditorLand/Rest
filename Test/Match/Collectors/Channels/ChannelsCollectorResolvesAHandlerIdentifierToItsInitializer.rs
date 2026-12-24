@@ -1,10 +1,3 @@
-use LibraryRest::Fact::Declaration::Commands;
-use LibraryRest::Fact::Analysis::Match;
-
-use oxc_allocator::Allocator;
-
-use oxc_span::SourceType;
-
 /// A bare identifier handler resolves to its initializer for target text and
 /// service interface.
 #[test]
@@ -39,3 +32,10 @@ pub fn Fn() {
 		"the service interface is read from the resolved initializer"
 	);
 }
+
+use LibraryRest::Fact::Declaration::Commands;
+use LibraryRest::Fact::Analysis::Match;
+
+use oxc_allocator::Allocator;
+
+use oxc_span::SourceType;

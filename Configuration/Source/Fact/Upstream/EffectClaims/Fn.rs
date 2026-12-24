@@ -36,21 +36,6 @@
 //! - Reads only top-level domain entries; a nested `Matches.rs` (for example
 //!   under `MainThread`'s family directories) is not a domain.
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
-
-use super::Contract::Generated;
-use super::Contract::Normalise;
-use super::Contract::Resolves;
-use super::Contract::Row;
-use super::Contract::Wires;
-use super::Syntax::Arms;
-use super::Syntax::Delegates;
-use super::Syntax::Forms;
-use super::Syntax::Function;
-
 /// Reflect every domain's predicate and effect constructor arms into claim
 /// rows.
 ///
@@ -257,3 +242,18 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 
 	Ok(Out)
 }
+
+use std::{
+	collections::BTreeSet,
+	path::{Path, PathBuf},
+};
+
+use super::Contract::Generated;
+use super::Contract::Normalise;
+use super::Contract::Resolves;
+use super::Contract::Row;
+use super::Contract::Wires;
+use super::Syntax::Arms;
+use super::Syntax::Delegates;
+use super::Syntax::Forms;
+use super::Syntax::Function;

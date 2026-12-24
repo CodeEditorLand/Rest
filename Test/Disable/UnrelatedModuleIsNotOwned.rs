@@ -1,7 +1,3 @@
-use LibraryRest::Disable;
-
-use crate::Support::Witness::Fn as Witness;
-
 /// A module no selection names is `NotOwned`.
 #[test]
 pub fn Fn() {
@@ -14,3 +10,7 @@ pub fn Fn() {
 		Disable::Outcome::Enum::NotOwned
 	);
 }
+
+use LibraryRest::Disable;
+
+use crate::Support::Witness::Fn as Witness;

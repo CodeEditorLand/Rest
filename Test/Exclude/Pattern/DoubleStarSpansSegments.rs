@@ -1,5 +1,3 @@
-use LibraryRest::Exclude;
-
 /// `**` spans any number of segments; the previous matcher treated it
 /// literally.
 #[test]
@@ -16,3 +14,5 @@ pub fn Fn() {
 		"**/test/**"
 	));
 }
+
+use LibraryRest::Exclude;

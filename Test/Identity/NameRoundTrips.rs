@@ -1,5 +1,3 @@
-use LibraryRest::Identity;
-
 /// A handle resolves back to the name it was minted for.
 #[test]
 pub fn Fn() {
@@ -9,3 +7,5 @@ pub fn Fn() {
 
 	assert_eq!(Snapshot.Module.Name(Handle.0), Some("vs/a.js"));
 }
+
+use LibraryRest::Identity;

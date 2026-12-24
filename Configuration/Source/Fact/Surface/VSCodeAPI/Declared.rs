@@ -15,8 +15,6 @@
 //! - Declared rows have no line or file span; their `Source` is the declaration
 //!   file name `vscode.d.ts`.
 
-use super::Declared_Signature;
-
 /// Collect the declared `vscode.<namespace>.<member>` API functions.
 pub fn Fn(
 	Model:&crate::Schema::Shape::Model::Struct,
@@ -64,3 +62,5 @@ pub fn Fn(
 
 	Out
 }
+
+use super::Declared_Signature;

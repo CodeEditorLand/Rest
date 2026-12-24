@@ -1,12 +1,5 @@
 //! # Substitute::Install::Contract::Outcome
 
-use std::path::Path;
-use std::path::PathBuf;
-
-use crate::Substitute::Contract;
-use crate::Substitute::Materialize;
-use crate::Substitute::Type;
-
 
 /// One write attempt.
 pub(crate) enum Enum {
@@ -19,3 +12,10 @@ pub(crate) enum Enum {
 	/// The write failed.
 	Refused(String),
 }
+
+use std::path::Path;
+use std::path::PathBuf;
+
+use crate::Substitute::Contract;
+use crate::Substitute::Materialize;
+use crate::Substitute::Type;

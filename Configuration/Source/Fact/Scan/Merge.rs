@@ -24,10 +24,6 @@
 //! place order is restored and derived values (dependents, keys, motif counts)
 //! are computed.
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
-use super::{Outcome, Partial};
-
 /// Fold the per-file results into the pass's outcome.
 pub fn Fn(
 	Parts:Vec<Partial::Struct>,
@@ -242,3 +238,7 @@ pub fn Fn(
 		Surfaces,
 	}
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use super::{Outcome, Partial};

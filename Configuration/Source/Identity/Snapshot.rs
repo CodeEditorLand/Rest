@@ -1,7 +1,5 @@
 //! # Identity::Snapshot: the four name spaces one compilation uses
 
-use super::Space::Struct as Space;
-
 /// An empty snapshot.
 pub mod New;
 
@@ -32,3 +30,5 @@ pub struct Struct {
 	/// Symbol identities.
 	pub Symbol:Space,
 }
+
+use super::Space::Struct as Space;

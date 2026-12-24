@@ -1,9 +1,3 @@
-use std::path::PathBuf;
-
-use lightningcss::targets::Targets;
-
-use LibraryRest::Style::Bundle;
-
 /// Write the fixtures and return the entry path and the fixture root.
 pub fn Fn() -> (PathBuf, PathBuf) {
 	let Root = std::env::temp_dir()
@@ -31,3 +25,9 @@ pub fn Fn() -> (PathBuf, PathBuf) {
 
 	(Entry, Root)
 }
+
+use std::path::PathBuf;
+
+use lightningcss::targets::Targets;
+
+use LibraryRest::Style::Bundle;

@@ -9,11 +9,6 @@
 //!
 //! - The alias type text is the source slice collapsed to one line.
 
-use oxc_ast::ast::TSTypeAliasDeclaration;
-use oxc_span::GetSpan;
-
-use super::super::Struct;
-
 impl<'a> Struct<'a> {
 	/// Collect a type alias as a one-member schema.
 	pub(crate) fn Alias(&mut self, It:&TSTypeAliasDeclaration<'a>) {
@@ -37,3 +32,8 @@ impl<'a> Struct<'a> {
 		self.Out.push(One);
 	}
 }
+
+use oxc_ast::ast::TSTypeAliasDeclaration;
+use oxc_span::GetSpan;
+
+use super::super::Struct;

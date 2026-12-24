@@ -1,5 +1,3 @@
-use LibraryRest::Coordinate;
-
 /// An offset equal to the end of the text converts to the text length.
 #[test]
 pub fn Fn() {
@@ -13,3 +11,5 @@ pub fn Fn() {
 		Some(Coordinate::Utf16Offset::Struct(2))
 	);
 }
+
+use LibraryRest::Coordinate;

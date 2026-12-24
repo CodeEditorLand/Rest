@@ -1,8 +1,5 @@
 //! # Rewrite::Pass::Telemetry::Hosts
 
-use std::path::Path;
-use std::path::PathBuf;
-
 
 /// The endpoint host literals the rewrite replaces.
 pub(crate) const Const:&[(&str, &str)] = &[
@@ -15,3 +12,6 @@ pub(crate) const Const:&[(&str, &str)] = &[
 		"https://telemetry.invalid/ping",
 	),
 ];
+
+use std::path::Path;
+use std::path::PathBuf;

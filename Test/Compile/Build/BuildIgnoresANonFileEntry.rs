@@ -1,11 +1,3 @@
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
-
 /// A path that is not a file builds nothing.
 #[tokio::test]
 pub async fn Fn() {
@@ -20,3 +12,11 @@ pub async fn Fn() {
 
 	assert!(Built.is_empty());
 }
+
+use LibraryRest::Build;
+use LibraryRest::Bundle;
+use LibraryRest::Compiler;
+use LibraryRest::Configuration;
+use LibraryRest::Mangle;
+use LibraryRest::NLS;
+use LibraryRest::Worker;

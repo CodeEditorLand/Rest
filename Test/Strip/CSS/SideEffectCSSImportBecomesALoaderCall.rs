@@ -1,8 +1,3 @@
-use LibraryRest::Strip;
-
-use crate::Support::Found::Fn as Found;
-use crate::Support::Missing::Fn as Missing;
-
 /// A side-effect CSS import becomes the loader call.
 #[test]
 pub fn Fn() {
@@ -16,3 +11,8 @@ pub fn Fn() {
 		)
 	);
 }
+
+use LibraryRest::Strip;
+
+use crate::Support::Found::Fn as Found;
+use crate::Support::Missing::Fn as Missing;

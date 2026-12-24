@@ -1,5 +1,18 @@
 //! # Rewrite::Shapes::Program::Substitute::Substitute_Re_Export_Default
 
+
+/// The default re-export statement (from `Substitute/ReExportDefault.ts`).
+pub fn Fn(Specifier:&str) -> String {
+	Render_Program(
+		&Live(
+			"Substitute/ReExportDefault",
+			Program!("Substitute/ReExportDefault"),
+		),
+		"",
+		&[("__LAND_SPECIFIER__", Specifier)],
+	)
+}
+
 use oxc_allocator::Allocator;
 use oxc_ast::ast::ArrayPatternElement;
 use oxc_ast::ast::BindingPattern;
@@ -18,16 +31,3 @@ use crate::Patch;
 use crate::Rewrite::Shapes::Program::Boot::Live::Fn as Live;
 use crate::Rewrite::Shapes::Program::Render::Render_Program::Fn as Render_Program;
 use crate::Rewrite::Shapes::Program::Program;
-
-
-/// The default re-export statement (from `Substitute/ReExportDefault.ts`).
-pub fn Fn(Specifier:&str) -> String {
-	Render_Program(
-		&Live(
-			"Substitute/ReExportDefault",
-			Program!("Substitute/ReExportDefault"),
-		),
-		"",
-		&[("__LAND_SPECIFIER__", Specifier)],
-	)
-}

@@ -37,11 +37,6 @@ pub mod Row;
 
 pub mod Template;
 
-use std::collections::BTreeMap;
-
-use oxc_ast::ast::{BindingPattern, Program};
-use oxc_span::GetSpan;
-
 /// Collect the requested constants of the pointer entry matching `Relative`.
 pub fn Fn(Text:&str, Program:&Program<'_>, Relative:&str) -> Vec<Row::Struct> {
 	let Some((Suffix, Symbols)) =
@@ -111,3 +106,8 @@ pub fn Fn(Text:&str, Program:&Program<'_>, Relative:&str) -> Vec<Row::Struct> {
 
 	Out
 }
+
+use std::collections::BTreeMap;
+
+use oxc_ast::ast::{BindingPattern, Program};
+use oxc_span::GetSpan;

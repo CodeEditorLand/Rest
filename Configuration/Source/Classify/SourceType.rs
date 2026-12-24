@@ -15,10 +15,10 @@
 //! - It does not inspect file contents and is case-sensitive.
 //! - Unknown extensions fall back to unambiguous JavaScript, never TypeScript.
 
-use oxc_span::SourceType;
-
 /// The source type the file's extension names.
 pub fn Fn(FilePath:&str) -> SourceType {
 	Syntactic::TypeScript::SourceType::Fn::Fn(std::path::Path::new(FilePath))
 		.unwrap_or_else(SourceType::unambiguous)
 }
+
+use oxc_span::SourceType;

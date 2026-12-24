@@ -1,5 +1,3 @@
-use LibraryRest::Coordinate;
-
 /// A UTF-16 offset inside a surrogate pair converts to `None`.
 #[test]
 pub fn Fn() {
@@ -8,3 +6,5 @@ pub fn Fn() {
 		None
 	);
 }
+
+use LibraryRest::Coordinate;

@@ -1,7 +1,5 @@
 //! # Rewrite::Shapes::Product::Tests::Identity_Strings_Are_Replaced_Once
 
-use crate::Rewrite::Shapes::Product::Apply::Fn as Apply;
-
 
 	/// Identity strings are replaced once and a second pass is `None`.
 	#[test]
@@ -18,3 +16,5 @@ use crate::Rewrite::Shapes::Product::Apply::Fn as Apply;
 
 		assert_eq!(Apply(&Out), None);
 	}
+
+use crate::Rewrite::Shapes::Product::Apply::Fn as Apply;

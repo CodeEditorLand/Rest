@@ -11,10 +11,6 @@
 //! - Skips a file it cannot read or whose type is unknown; does not report the
 //!   refusal.
 
-use std::path::Path;
-
-use super::super::Helper::Messages_With;
-
 /// Every default message under one compiled tree, in sorted file and source
 /// order.
 pub fn Fn(Root:&Path) -> Vec<String> {
@@ -54,3 +50,7 @@ pub fn Fn(Root:&Path) -> Vec<String> {
 
 	Out
 }
+
+use std::path::Path;
+
+use super::super::Helper::Messages_With;

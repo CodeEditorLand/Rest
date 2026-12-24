@@ -1,19 +1,5 @@
 //! # Realize::Compose: the additive operations, applied in one sequence over one text
 
-use crate::{
-	Configure,
-	Define,
-	Expose,
-	Replace,
-	Rewrite,
-	StaticBlock,
-	Strip,
-};
-
-use super::Context::Struct as Context;
-use super::Outcome::Enum as Outcome;
-use super::State::Fn as State;
-
 /// The additive operations, applied in one sequence over one text.
 pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	let mut Current:std::borrow::Cow<'_, str> =
@@ -295,3 +281,17 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		},
 	}
 }
+
+use crate::{
+	Configure,
+	Define,
+	Expose,
+	Replace,
+	Rewrite,
+	StaticBlock,
+	Strip,
+};
+
+use super::Context::Struct as Context;
+use super::Outcome::Enum as Outcome;
+use super::State::Fn as State;

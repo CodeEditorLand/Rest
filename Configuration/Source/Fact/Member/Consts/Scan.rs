@@ -13,8 +13,6 @@
 //! - Never touches the filesystem; the caller owns the single read.
 //! - No constant evaluation.
 
-use super::From;
-
 /// Build the constant table over the candidate files' already-read text:
 /// parses only text that mentions `const ` and a quoted string, and merges
 /// every `NAME -> value` pair (a later file wins on the same key).
@@ -50,3 +48,5 @@ pub fn Fn(
 
 	Out
 }
+
+use super::From;

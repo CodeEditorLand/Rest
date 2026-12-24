@@ -9,8 +9,6 @@
 //!
 //! - An unknown key or a non-string message is left unchanged.
 
-use serde_json::{Map, Value};
-
 /// Replace `%key%` string values anywhere in the manifest tree.
 pub(super) fn Fn(Value:&mut Value, NLS:&Map<String, Value>) {
 	match Value {
@@ -46,3 +44,5 @@ pub(super) fn Fn(Value:&mut Value, NLS:&Map<String, Value>) {
 		_ => {},
 	}
 }
+
+use serde_json::{Map, Value};

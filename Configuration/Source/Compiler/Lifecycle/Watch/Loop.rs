@@ -29,13 +29,6 @@
 //!   arrived while the queue was full; rebuild order between those paths is the
 //!   merge order, not the write order.
 
-use std::sync::Arc;
-
-use tokio::sync::{Notify, mpsc};
-
-use crate::{Compiler::Lifecycle::Run::Failure, Configuration};
-use super::{Delivery, Rebuild};
-
 /// The watch loop: one rebuild per write, until the consumer is gone or the
 /// build itself cannot run.
 ///
@@ -159,3 +152,10 @@ pub(crate) async fn Fn<Build:Rebuild::Trait>(
 
 	Ok(())
 }
+
+use std::sync::Arc;
+
+use tokio::sync::{Notify, mpsc};
+
+use crate::{Compiler::Lifecycle::Run::Failure, Configuration};
+use super::{Delivery, Rebuild};

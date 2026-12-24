@@ -9,8 +9,6 @@
 //!
 //! - In bundled mode the file root is under the manifest `base`.
 
-use serde::{Deserialize, Serialize};
-
 /// The runtime roots the manifest exposes.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -29,3 +27,5 @@ pub struct Struct {
 	/// The product configuration URL.
 	pub Product:String,
 }
+
+use serde::{Deserialize, Serialize};

@@ -11,9 +11,6 @@
 //!
 //! - Case comparison is ASCII-only.
 
-use super::Model::Effective::Struct as Effective;
-use super::Model::Origin::Enum as Origin;
-
 /// Resolve one setting against the declared value, a product choice and a
 /// fallback when neither exists.
 pub fn Fn(
@@ -73,3 +70,6 @@ pub fn Fn(
 		},
 	}
 }
+
+use super::Model::Effective::Struct as Effective;
+use super::Model::Origin::Enum as Origin;

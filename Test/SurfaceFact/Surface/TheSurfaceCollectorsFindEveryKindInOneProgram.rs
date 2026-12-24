@@ -1,9 +1,3 @@
-use oxc_allocator::Allocator;
-
-use oxc_span::SourceType;
-
-use crate::Support::Text::Const as Text;
-
 /// Every surface collector emits its expected row id from one parsed program.
 #[test]
 pub fn Fn() {
@@ -81,3 +75,9 @@ pub fn Fn() {
 		"registerMainProcessRemoteService is a RemoteServiceMain hit"
 	);
 }
+
+use oxc_allocator::Allocator;
+
+use oxc_span::SourceType;
+
+use crate::Support::Text::Const as Text;

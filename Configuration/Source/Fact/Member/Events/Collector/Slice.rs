@@ -9,8 +9,6 @@
 //!
 //! - An inverted range collapses to an empty slice.
 
-use super::Struct;
-
 impl<'a> Struct<'a> {
 	/// The source slice for a span, clamped to the text length.
 	pub(super) fn Slice(&self, Start:u32, End:u32) -> &'a str {
@@ -21,3 +19,5 @@ impl<'a> Struct<'a> {
 		&self.Text[From..To]
 	}
 }
+
+use super::Struct;

@@ -9,10 +9,6 @@
 //!
 //! - Only an identifier or a static member property is recognised.
 
-use oxc_ast::ast::Expression;
-
-use super::Struct;
-
 impl<'a> Struct<'a> {
 	/// Whether a callee is `registerCommandAlias`.
 	pub(super) fn Is_Alias(&self, Callee:&Expression<'a>) -> bool {
@@ -27,3 +23,7 @@ impl<'a> Struct<'a> {
 		}
 	}
 }
+
+use oxc_ast::ast::Expression;
+
+use super::Struct;

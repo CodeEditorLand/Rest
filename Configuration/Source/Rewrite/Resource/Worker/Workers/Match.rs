@@ -1,20 +1,5 @@
 //! # Rewrite::Resource::Worker::Workers::Match: Match
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Argument;
-use oxc_ast::ast::Expression;
-use oxc_ast::ast::NewExpression;
-use oxc_ast_visit::Visit;
-use oxc_ast_visit::walk::walk_new_expression;
-use oxc_span::GetSpan;
-
-use crate::Rewrite::Contract::Outcome::Enum as Outcome;
-use crate::Rewrite::Contract::Witness::Fn as Witness;
-use crate::Patch;
-use crate::Rewrite::Resource::Worker::IsWorkerEntry::Fn as IsWorkerEntry;
-use crate::Rewrite::Resource::Worker::Resolve::Fn as Resolve;
-use super::Struct;
-
 
 impl<'a> Struct<'a> {
 	/// Record one construction when it names a worker entry.
@@ -105,3 +90,18 @@ impl<'a> Struct<'a> {
 		}
 	}
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Argument;
+use oxc_ast::ast::Expression;
+use oxc_ast::ast::NewExpression;
+use oxc_ast_visit::Visit;
+use oxc_ast_visit::walk::walk_new_expression;
+use oxc_span::GetSpan;
+
+use crate::Rewrite::Contract::Outcome::Enum as Outcome;
+use crate::Rewrite::Contract::Witness::Fn as Witness;
+use crate::Patch;
+use crate::Rewrite::Resource::Worker::IsWorkerEntry::Fn as IsWorkerEntry;
+use crate::Rewrite::Resource::Worker::Resolve::Fn as Resolve;
+use super::Struct;

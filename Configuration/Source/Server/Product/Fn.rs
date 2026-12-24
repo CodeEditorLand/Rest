@@ -1,19 +1,5 @@
 //! # Server::Product::Fn
 
-use std::path::Path;
-
-use crate::Apply;
-use crate::Configure;
-use crate::Define;
-use crate::Disable;
-use crate::Realize;
-use crate::Rewrite;
-use crate::Sequential;
-use crate::Substitute;
-use crate::Server::Product::Resolved::Struct as Resolved;
-use crate::Server::Product::Resolve::Fn as Resolve;
-use crate::Server::Product::Struct as Struct;
-
 
 /// Resolve the policy for `Out` under the caller's gates.
 pub fn Fn(Out:&Path, Disable:bool, DisableUIFixes:bool) -> Struct {
@@ -51,3 +37,17 @@ pub fn Fn(Out:&Path, Disable:bool, DisableUIFixes:bool) -> Struct {
 		Sequential_Selections:Resolved.Sequential,
 	}
 }
+
+use std::path::Path;
+
+use crate::Apply;
+use crate::Configure;
+use crate::Define;
+use crate::Disable;
+use crate::Realize;
+use crate::Rewrite;
+use crate::Sequential;
+use crate::Substitute;
+use crate::Server::Product::Resolved::Struct as Resolved;
+use crate::Server::Product::Resolve::Fn as Resolve;
+use crate::Server::Product::Struct as Struct;

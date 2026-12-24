@@ -1,5 +1,20 @@
 //! # Schema::Shape::Field
 
+
+/// One field of an interface.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Struct {
+	/// Exact field name (`hoverProvider`, `completionProvider`, ...).
+	pub Name:String,
+
+	/// Exact field type text (`LanguageFeatureRegistry<HoverProvider>`).
+	pub Type:String,
+
+	/// Whether the source field is `readonly`.
+	pub Readonly:bool,
+}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -41,18 +56,3 @@ use oxc_span::SPAN;
 use oxc_span::SourceType;
 use serde::Deserialize;
 use serde::Serialize;
-
-
-/// One field of an interface.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Struct {
-	/// Exact field name (`hoverProvider`, `completionProvider`, ...).
-	pub Name:String,
-
-	/// Exact field type text (`LanguageFeatureRegistry<HoverProvider>`).
-	pub Type:String,
-
-	/// Whether the source field is `readonly`.
-	pub Readonly:bool,
-}

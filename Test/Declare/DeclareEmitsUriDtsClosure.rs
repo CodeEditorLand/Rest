@@ -1,5 +1,3 @@
-use std::path::PathBuf;
-
 /// `tsrs` emits the `uri.d.ts` closure beside the compiled module.
 #[test]
 pub fn Fn() {
@@ -35,3 +33,5 @@ pub fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Out);
 }
+
+use std::path::PathBuf;

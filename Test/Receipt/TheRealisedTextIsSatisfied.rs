@@ -1,5 +1,3 @@
-use LibraryRest::Receipt;
-
 /// A receipt is satisfied by the output it was built from, with or without a
 /// payload check.
 #[test]
@@ -11,3 +9,5 @@ pub fn Fn() {
 
 	assert!(Receipt::SatisfiedFor::Fn(&Receipt, "payload", "output"));
 }
+
+use LibraryRest::Receipt;

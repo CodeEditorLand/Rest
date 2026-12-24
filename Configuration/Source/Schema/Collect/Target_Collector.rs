@@ -1,5 +1,16 @@
 //! # Schema::Collect::Target_Collector
 
+
+/// Collects `extHostLanguageFeatures.register*Provider` calls in a method
+/// body.
+pub(crate) struct Struct {
+	/// Distinct `register*Provider` method names called, in visit order.
+	pub(crate) Target:Vec<String>,
+}
+
+#[path = "Target_Collector/ImplVisit.rs"]
+pub mod ImplVisit;
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -41,14 +52,3 @@ use oxc_span::SPAN;
 use oxc_span::SourceType;
 use serde::Deserialize;
 use serde::Serialize;
-
-
-/// Collects `extHostLanguageFeatures.register*Provider` calls in a method
-/// body.
-pub(crate) struct Struct {
-	/// Distinct `register*Provider` method names called, in visit order.
-	pub(crate) Target:Vec<String>,
-}
-
-#[path = "Target_Collector/ImplVisit.rs"]
-pub mod ImplVisit;

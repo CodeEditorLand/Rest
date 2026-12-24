@@ -1,5 +1,3 @@
-use LibraryRest::StaticBlock;
-
 /// An arrow function inside the block gets `this`, because it inherits it.
 #[test]
 pub fn Fn() {
@@ -21,3 +19,5 @@ pub fn Fn() {
 		},
 	}
 }
+
+use LibraryRest::StaticBlock;

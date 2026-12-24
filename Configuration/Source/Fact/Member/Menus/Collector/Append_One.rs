@@ -10,11 +10,6 @@
 //! - A call whose argument 1 is not an object, or whose command is missing or
 //!   empty, yields no row.
 
-use oxc_ast::ast::{Argument, CallExpression};
-
-use super::Struct;
-use super::super::Fields_Of;
-
 impl<'a, 'c> Struct<'a, 'c> {
 	/// Read one `appendMenuItem(menuId, item)` call.
 	pub(super) fn Append_One(&mut self, Call:&CallExpression<'a>) {
@@ -32,3 +27,8 @@ impl<'a, 'c> Struct<'a, 'c> {
 		self.Push(Fields, Line);
 	}
 }
+
+use oxc_ast::ast::{Argument, CallExpression};
+
+use super::Struct;
+use super::super::Fields_Of;

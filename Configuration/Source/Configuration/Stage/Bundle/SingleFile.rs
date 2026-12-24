@@ -8,13 +8,13 @@
 //!
 //! - Every other field comes from `Default`.
 
-use crate::Bundle::Mode;
-
-use super::Struct;
-
 impl Struct {
 	/// A single-file build; the current default.
 	pub fn SingleFile() -> Self {
 		Self { Mode:Mode::Enum::SingleFile, ..Default::default() }
 	}
 }
+
+use crate::Bundle::Mode;
+
+use super::Struct;

@@ -10,12 +10,6 @@
 //! - Only static member expressions of depth two below the `vscode` identifier
 //!   are recorded.
 
-use oxc_ast::ast::{Expression, StaticMemberExpression};
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::GetSpan;
-
-use super::Struct as Collector;
-
 impl<'a> Visit<'a> for Collector<'a> {
 	/// Record a `vscode.<namespace>.<member>` read as a surface row.
 	fn visit_static_member_expression(
@@ -68,3 +62,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 		walk::walk_static_member_expression(self, It);
 	}
 }
+
+use oxc_ast::ast::{Expression, StaticMemberExpression};
+use oxc_ast_visit::{Visit, walk};
+use oxc_span::GetSpan;
+
+use super::Struct as Collector;

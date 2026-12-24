@@ -1,8 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use crate::Support::Fixture::Struct as Fixture;
-use crate::Support::Write::Fn as Write;
-
 /// `Recover` restores the previous tree when the final tree is absent, and is
 /// a no-op when it exists.
 #[test]
@@ -31,3 +26,8 @@ pub fn Fn() {
 
 	assert!(Path::new(&Final).join("live.txt").exists());
 }
+
+use std::path::{Path, PathBuf};
+
+use crate::Support::Fixture::Struct as Fixture;
+use crate::Support::Write::Fn as Write;

@@ -1,5 +1,17 @@
 //! # Rewrite::Shapes::Program::Configure::Configuration_Steps
 
+
+/// The programs and shapes for the two `IConfigurationService` implementations.
+pub(crate) const Const:[Step; 1] = [Step {
+	Find:Find::Method("getValue"),
+
+	Place:Place::Before,
+
+	Path:"Configuration/Overlay",
+
+	Program:Configuration_Overlay,
+}];
+
 use oxc_allocator::Allocator;
 use oxc_ast::ast::ArrayPatternElement;
 use oxc_ast::ast::BindingPattern;
@@ -19,15 +31,3 @@ use crate::Rewrite::Shapes::Program::Contract::Find::Enum as Find;
 use crate::Rewrite::Shapes::Program::Contract::Place::Enum as Place;
 use crate::Rewrite::Shapes::Program::Contract::Step::Struct as Step;
 use crate::Rewrite::Shapes::Program::Configure::Configuration_Overlay::Const as Configuration_Overlay;
-
-
-/// The programs and shapes for the two `IConfigurationService` implementations.
-pub(crate) const Const:[Step; 1] = [Step {
-	Find:Find::Method("getValue"),
-
-	Place:Place::Before,
-
-	Path:"Configuration/Overlay",
-
-	Program:Configuration_Overlay,
-}];

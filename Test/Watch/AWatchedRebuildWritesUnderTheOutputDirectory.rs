@@ -1,12 +1,3 @@
-use std::time::Duration;
-
-use clap::{CommandFactory, Parser};
-
-use LibraryRest::CLI::Parser::Root;
-use LibraryRest::CLI::Run;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-
 /// A rebuild of one changed file names it as its root, so the file keeps its
 /// own name under the output directory. A build that writes beside the
 /// directory instead of into it loses its own output.
@@ -47,3 +38,12 @@ pub async fn Fn() {
 		"the rebuild did not write under the output directory: {Written:?}"
 	);
 }
+
+use std::time::Duration;
+
+use clap::{CommandFactory, Parser};
+
+use LibraryRest::CLI::Parser::Root;
+use LibraryRest::CLI::Run;
+use LibraryRest::Compiler;
+use LibraryRest::Configuration;

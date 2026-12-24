@@ -1,7 +1,5 @@
 //! # Substitute::Contract::Service::ExtensionGalleryService
 
-use crate::Substitute::Type;
-
 
 /// `ExtensionGalleryService` replaced by the Mountain-backed provider.
 ///
@@ -73,3 +71,5 @@ pub fn Fn() -> Type::Substitution::Struct {
 		Surface:Type::Surface::Enum::Export,
 	}
 }
+
+use crate::Substitute::Type;

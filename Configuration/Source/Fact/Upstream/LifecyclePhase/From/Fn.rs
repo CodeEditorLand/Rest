@@ -14,12 +14,6 @@
 //!   second declaration with the same name is not visited.
 //! - Only the literal enum name `LifecyclePhase` is recognised.
 
-use oxc_ast::ast::Program;
-
-use super::Enum;
-use super::super::Enum as Declaration;
-use super::super::Rows;
-
 /// Collect every member of the `LifecyclePhase` enum from one parsed program.
 pub fn Fn(
 	Text:&str,
@@ -40,3 +34,9 @@ pub fn Fn(
 
 	Vec::new()
 }
+
+use oxc_ast::ast::Program;
+
+use super::Enum;
+use super::super::Enum as Declaration;
+use super::super::Rows;

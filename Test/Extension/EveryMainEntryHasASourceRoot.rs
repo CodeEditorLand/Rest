@@ -1,9 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use LibraryRest::Artifact::Server::Candidate::Excluded::Fn as Excluded;
-use LibraryRest::Extension::Catalog;
-use LibraryRest::Layout;
-
 /// Every shipped extension that declares a node entry has a source root.
 #[test]
 pub fn Fn() {
@@ -58,3 +52,9 @@ pub fn Fn() {
 		Missing
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryRest::Artifact::Server::Candidate::Excluded::Fn as Excluded;
+use LibraryRest::Extension::Catalog;
+use LibraryRest::Layout;

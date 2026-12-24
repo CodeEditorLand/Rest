@@ -9,8 +9,6 @@
 //!
 //! - It bundles the fixed `Server::Polyfill::Names` list.
 
-use super::super::Runner;
-
 impl Runner {
 	/// Bundle the shell polyfills into the live payload directory so the
 	/// transform has them before the first polyfill edit (they are no longer
@@ -42,3 +40,5 @@ impl Runner {
 		Ok(Count)
 	}
 }
+
+use super::super::Runner;

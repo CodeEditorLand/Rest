@@ -9,8 +9,6 @@
 //!
 //! - The value is always a string.
 
-use super::Origin;
-
 /// One effective setting and its provenance.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
@@ -23,3 +21,5 @@ pub struct Struct {
 	/// The upstream value, when the product overrode it.
 	pub Declared:Option<String>,
 }
+
+use super::Origin;

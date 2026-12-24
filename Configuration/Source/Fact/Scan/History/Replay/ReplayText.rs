@@ -15,10 +15,6 @@
 //! - The enum table is empty, so a cross-file enum channel id does not resolve
 //!   in a replay.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
 /// Replay one blob text through the same collector the current-tree pass uses.
 pub fn Fn(
 	Path:&str,
@@ -91,3 +87,7 @@ pub fn Fn(
 		Ids,
 	}
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;

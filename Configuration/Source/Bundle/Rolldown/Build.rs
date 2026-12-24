@@ -25,14 +25,6 @@
 //! - `Target` and `Declarations` are not mapped: `Bundler::Options::Struct` has no
 //!   target field, and this pass emits no declaration files.
 
-use std::path::{Path, PathBuf};
-
-use rolldown::{OutputFormat, Platform, SourceMapType};
-
-use crate::{Bundle::Outcome, Bundler, Configuration};
-
-use super::Struct;
-
 impl Struct {
 	/// Bundle one configuration.
 	pub fn Build(
@@ -169,3 +161,11 @@ impl Struct {
 		})
 	}
 }
+
+use std::path::{Path, PathBuf};
+
+use rolldown::{OutputFormat, Platform, SourceMapType};
+
+use crate::{Bundle::Outcome, Bundler, Configuration};
+
+use super::Struct;

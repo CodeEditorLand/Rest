@@ -1,5 +1,29 @@
 //! # Schema::Shape::Method_Param
 
+
+/// One parameter of a schema method signature.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Struct {
+	/// Exact parameter identifier (or pattern text for a destructured
+	/// parameter).
+	#[serde(default)]
+	pub Name:String,
+
+	/// Exact type text from the AST (`vscode.DocumentSelector`, `string[]`).
+	#[serde(default)]
+	pub Type:String,
+
+	/// Whether the parameter can be omitted: `?` on a formal parameter, or a
+	/// trailing rest parameter.
+	#[serde(default)]
+	pub Optional:bool,
+
+	/// Whether the parameter is a trailing rest parameter (`...items`).
+	#[serde(default)]
+	pub Rest:bool,
+}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -41,27 +65,3 @@ use oxc_span::SPAN;
 use oxc_span::SourceType;
 use serde::Deserialize;
 use serde::Serialize;
-
-
-/// One parameter of a schema method signature.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Struct {
-	/// Exact parameter identifier (or pattern text for a destructured
-	/// parameter).
-	#[serde(default)]
-	pub Name:String,
-
-	/// Exact type text from the AST (`vscode.DocumentSelector`, `string[]`).
-	#[serde(default)]
-	pub Type:String,
-
-	/// Whether the parameter can be omitted: `?` on a formal parameter, or a
-	/// trailing rest parameter.
-	#[serde(default)]
-	pub Optional:bool,
-
-	/// Whether the parameter is a trailing rest parameter (`...items`).
-	#[serde(default)]
-	pub Rest:bool,
-}

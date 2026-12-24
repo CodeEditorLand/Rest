@@ -1,11 +1,5 @@
 //! # Rewrite::Shapes::Payload::Contract::Entry
 
-use std::borrow::Cow;
-use std::path::Path;
-use std::path::PathBuf;
-
-use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;
-
 
 /// One payload Rest prepends to a workbench entry module.
 pub struct Struct {
@@ -25,3 +19,9 @@ pub struct Struct {
 	/// Whether this is a UI/rendering payload, skipped under `DisableUIFixes`.
 	pub UI:bool,
 }
+
+use std::borrow::Cow;
+use std::path::Path;
+use std::path::PathBuf;
+
+use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;

@@ -8,8 +8,6 @@
 //!
 //! - Recognises only an identifier named `Row`.
 
-use oxc_ast::ast::Expression;
-
 /// Whether a call callee is the `Row` helper.
 pub(super) fn Fn(Callee:&Expression<'_>) -> bool {
 	match Callee {
@@ -18,3 +16,5 @@ pub(super) fn Fn(Callee:&Expression<'_>) -> bool {
 		_ => false,
 	}
 }
+
+use oxc_ast::ast::Expression;

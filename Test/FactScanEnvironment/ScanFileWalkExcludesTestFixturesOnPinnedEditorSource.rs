@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-
-use crate::Support::Upstream::Fn as Upstream;
-
 /// The real Editor walk skips test fixtures and keeps product source.
 #[test]
 pub fn Fn() {
@@ -40,3 +36,7 @@ pub fn Fn() {
 		);
 	}
 }
+
+use std::path::PathBuf;
+
+use crate::Support::Upstream::Fn as Upstream;

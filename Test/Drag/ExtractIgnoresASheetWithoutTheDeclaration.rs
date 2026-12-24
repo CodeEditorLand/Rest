@@ -1,7 +1,3 @@
-use LibraryRest::Rewrite::Shapes::Drag;
-
-use crate::Support::CSS::Const as CSS;
-
 /// A sheet without the declaration yields two empty lists.
 #[test]
 pub fn Fn() {
@@ -16,3 +12,7 @@ pub fn Fn() {
 
 	assert!(Selectors.NoDrag.is_empty());
 }
+
+use LibraryRest::Rewrite::Shapes::Drag;
+
+use crate::Support::CSS::Const as CSS;

@@ -1,19 +1,5 @@
 //! # Bundler::Run: run one Rolldown bundle
 
-use rolldown::{
-	Bundler,
-	BundlerOptions,
-	CodeSplittingMode,
-	InputItem,
-	IsExternal,
-	RawMinifyOptions,
-	ResolveOptions,
-	TreeshakeOptions,
-};
-
-use super::Match_Pattern::Fn as Match_Pattern;
-use super::Options::Struct as Options;
-
 /// Run one Rolldown bundle.
 pub fn Fn(Options:Options) -> Result<(), String> {
 	let Resolve = match Options.Alias.is_empty() {
@@ -147,3 +133,17 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 
 	Ok(())
 }
+
+use rolldown::{
+	Bundler,
+	BundlerOptions,
+	CodeSplittingMode,
+	InputItem,
+	IsExternal,
+	RawMinifyOptions,
+	ResolveOptions,
+	TreeshakeOptions,
+};
+
+use super::Match_Pattern::Fn as Match_Pattern;
+use super::Options::Struct as Options;

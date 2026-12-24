@@ -11,10 +11,6 @@
 //!
 //! - `Mode::Watch` runs `Whole` once; this layer drives no watcher loop.
 
-use crate::Bundle::{Mode, Outcome};
-
-use super::super::Struct;
-
 impl Struct {
 	/// Build the bundle according to the configured mode.
 	pub fn Build(&mut self) -> anyhow::Result<Outcome::Struct> {
@@ -31,3 +27,7 @@ impl Struct {
 		}
 	}
 }
+
+use crate::Bundle::{Mode, Outcome};
+
+use super::super::Struct;

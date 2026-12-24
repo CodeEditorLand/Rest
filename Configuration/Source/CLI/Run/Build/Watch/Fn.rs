@@ -16,14 +16,6 @@
 //! - Single-root mode rebuilds the changed file under `Output` with `Exclude`
 //!   empty.
 
-use std::path::PathBuf;
-
-use crate::{Compiler, Configuration};
-
-use super::Live;
-use super::super::super::Options;
-use super::Struct;
-
 /// Run `Watch`: single-root TypeScript watch, or the workspace live loop.
 ///
 /// # Errors
@@ -90,3 +82,11 @@ pub async fn Fn(Watch:&Struct) -> anyhow::Result<()> {
 		_ => Live::Fn::Fn(&Live::Struct { Port, Variant }).await,
 	}
 }
+
+use std::path::PathBuf;
+
+use crate::{Compiler, Configuration};
+
+use super::Live;
+use super::super::super::Options;
+use super::Struct;

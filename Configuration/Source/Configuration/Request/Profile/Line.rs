@@ -12,10 +12,6 @@
 //!
 //! - It renders text; it does not validate the settings.
 
-use crate::Configuration;
-
-use super::Struct;
-
 /// Render the `profile` receipt line: each setting with its origin.
 pub fn Fn(Profile:&Struct) -> String {
 	match &Profile.Declared {
@@ -59,3 +55,7 @@ pub fn Fn(Profile:&Struct) -> String {
 		None => format!("profile\tno pinned tsconfig at {}", Profile.Root),
 	}
 }
+
+use crate::Configuration;
+
+use super::Struct;

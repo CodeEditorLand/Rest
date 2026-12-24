@@ -1,11 +1,3 @@
-use std::path::PathBuf;
-
-use lightningcss::targets::Targets;
-
-use LibraryRest::Style::Bundle;
-
-use crate::Support::Fixtures::Fn as Fixtures;
-
 /// The shared sheet is emitted once and every part is present.
 #[test]
 pub fn Fn() {
@@ -29,3 +21,11 @@ pub fn Fn() {
 
 	std::fs::remove_dir_all(&Root).ok();
 }
+
+use std::path::PathBuf;
+
+use lightningcss::targets::Targets;
+
+use LibraryRest::Style::Bundle;
+
+use crate::Support::Fixtures::Fn as Fixtures;

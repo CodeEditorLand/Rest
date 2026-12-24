@@ -14,8 +14,6 @@
 //!   destructuring or a call is not recognised.
 //! - Does not resolve the identifier through the constant table.
 
-use oxc_ast::ast::{Argument, CallExpression, Expression};
-
 /// The identifier written at the key position for one `Arg` spelling.
 pub fn Fn(Call:&CallExpression<'_>, Arg:&str) -> Option<String> {
 	let (Index, Prop) = super::Spelling::Fn(Arg);
@@ -46,3 +44,5 @@ pub fn Fn(Call:&CallExpression<'_>, Arg:&str) -> Option<String> {
 		},
 	}
 }
+
+use oxc_ast::ast::{Argument, CallExpression, Expression};

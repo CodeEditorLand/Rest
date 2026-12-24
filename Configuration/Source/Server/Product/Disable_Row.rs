@@ -1,16 +1,5 @@
 //! # Server::Product::Disable_Row
 
-use std::path::Path;
-
-use crate::Apply;
-use crate::Configure;
-use crate::Define;
-use crate::Disable;
-use crate::Realize;
-use crate::Rewrite;
-use crate::Sequential;
-use crate::Substitute;
-
 
 /// One `Disable` Freeze row as a disable selection: `Target` is the module,
 /// `Key` the subject name and `Value` the JSON string `Capability` or
@@ -49,3 +38,14 @@ pub(crate) fn Fn(Row:&Store::Build::Freeze::Type) -> Option<Disable::Selection::
 
 	Some(Disable::Selection::Struct { Subject, Module:Row.Target.clone() })
 }
+
+use std::path::Path;
+
+use crate::Apply;
+use crate::Configure;
+use crate::Define;
+use crate::Disable;
+use crate::Realize;
+use crate::Rewrite;
+use crate::Sequential;
+use crate::Substitute;

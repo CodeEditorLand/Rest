@@ -1,9 +1,3 @@
-use LibraryRest::Rewrite;
-
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
-
 /// The chain follows a supplied placement and `Witness()` matches `Chain()`.
 #[test]
 pub fn Fn() {
@@ -29,3 +23,9 @@ pub fn Fn() {
 		Rewrite::Resource::Icon::Chain::Fn()
 	);
 }
+
+use LibraryRest::Rewrite;
+
+use crate::Support::Source::Const as Source;
+use crate::Support::Worker::Const as Worker;
+use crate::Support::WorkerModule::Const as WorkerModule;

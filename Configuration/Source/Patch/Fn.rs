@@ -1,8 +1,5 @@
 //! # Patch::Fn: apply the edits to one source text, or refuse all of them
 
-use super::Edit::Struct as Edit;
-use super::Refusal::Enum as Refusal;
-
 /// Apply the edits to one source text, or refuse all of them.
 ///
 /// # Errors
@@ -115,3 +112,6 @@ pub fn Fn(Source:&str, Edits:&[Edit]) -> Result<String, Refusal> {
 
 	Ok(Result)
 }
+
+use super::Edit::Struct as Edit;
+use super::Refusal::Enum as Refusal;

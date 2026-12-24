@@ -1,11 +1,5 @@
 //! # Reach::Explore::Output::Render: render the exploration report text
 
-use anyhow::Result;
-
-use crate::Layout;
-
-use super::Report::Fn as Report;
-
 /// Render the exploration report text (header, digest and body) without
 /// writing or printing: the gate compares the committed `Explore.md` with
 /// it.
@@ -16,3 +10,9 @@ use super::Report::Fn as Report;
 pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<String> {
 	Ok(Report(Paths, Entries)?.0)
 }
+
+use anyhow::Result;
+
+use crate::Layout;
+
+use super::Report::Fn as Report;

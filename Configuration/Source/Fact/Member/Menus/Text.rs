@@ -12,8 +12,6 @@
 //!   own name.
 //! - A string literal with an invalid escape answers its source text.
 
-use oxc_ast::ast::Expression;
-
 /// A string literal's value, else the expression's trimmed source text.
 pub fn Fn(Text:&str, Expr:&Expression<'_>) -> String {
 	match Expr {
@@ -27,3 +25,5 @@ pub fn Fn(Text:&str, Expr:&Expression<'_>) -> String {
 		_ => super::Source::Fn(Text, Expr),
 	}
 }
+
+use oxc_ast::ast::Expression;

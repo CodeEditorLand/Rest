@@ -1,10 +1,3 @@
-use LibraryRest::Fact::Declaration::Commands;
-use LibraryRest::Fact::Analysis::Match;
-
-use oxc_allocator::Allocator;
-
-use oxc_span::SourceType;
-
 /// The `Channels` collector reads the channel id, the service heuristic and
 /// the target text.
 #[test]
@@ -29,3 +22,10 @@ pub fn Fn() {
 
 	assert!(Rows[0].Target.contains("FileChannel"), "target text survives");
 }
+
+use LibraryRest::Fact::Declaration::Commands;
+use LibraryRest::Fact::Analysis::Match;
+
+use oxc_allocator::Allocator;
+
+use oxc_span::SourceType;

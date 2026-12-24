@@ -1,5 +1,3 @@
-use LibraryRest::Insert;
-
 /// One occurrence still inserts, so the refusal is about ambiguity only.
 #[test]
 pub fn Fn() {
@@ -18,3 +16,5 @@ pub fn Fn() {
 		},
 	}
 }
+
+use LibraryRest::Insert;

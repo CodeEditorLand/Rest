@@ -1,7 +1,5 @@
 //! # Reach::Explore::Topology::Graph: one import graph over the pinned source
 
-use bbtree::unsync::BBTreeMap;
-
 /// One import graph over the pinned source.
 pub(in crate::Reach::Explore) struct Struct {
 	pub(in crate::Reach::Explore) Files:Vec<String>,
@@ -20,3 +18,5 @@ pub(in crate::Reach::Explore) struct Struct {
 
 	pub(in crate::Reach::Explore) Open_Pkg:BBTreeMap<String, usize>,
 }
+
+use bbtree::unsync::BBTreeMap;

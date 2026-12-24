@@ -1,17 +1,5 @@
 //! # Server::Stylesheet::Prefix
 
-use lightningcss::stylesheet::ParserOptions;
-use lightningcss::stylesheet::PrinterOptions;
-use lightningcss::stylesheet::StyleSheet;
-use lightningcss::values::url::Url as CssUrl;
-use lightningcss::visit_types;
-use lightningcss::visitor::Visit;
-use lightningcss::visitor::VisitTypes;
-use lightningcss::visitor::Visitor;
-
-use crate::Server::File;
-use crate::Layout;
-
 
 /// The relative path from one directory to another, with a trailing slash.
 pub(crate) fn Fn(From:&std::path::Path, To:&std::path::Path) -> String {
@@ -41,3 +29,15 @@ pub(crate) fn Fn(From:&std::path::Path, To:&std::path::Path) -> String {
 		false => Out,
 	}
 }
+
+use lightningcss::stylesheet::ParserOptions;
+use lightningcss::stylesheet::PrinterOptions;
+use lightningcss::stylesheet::StyleSheet;
+use lightningcss::values::url::Url as CssUrl;
+use lightningcss::visit_types;
+use lightningcss::visitor::Visit;
+use lightningcss::visitor::VisitTypes;
+use lightningcss::visitor::Visitor;
+
+use crate::Server::File;
+use crate::Layout;

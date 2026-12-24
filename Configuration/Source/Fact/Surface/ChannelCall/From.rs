@@ -10,10 +10,6 @@
 //!
 //! - The row's method and owner are left empty, and the provider is `Unknown`.
 
-use oxc_ast_visit::Visit;
-
-use super::Collector::Struct as Collector;
-
 /// Collect the channel-call sites from one parsed program.
 pub fn Fn(
 	Text:&str,
@@ -40,3 +36,7 @@ pub fn Fn(
 
 	Collector.Out
 }
+
+use oxc_ast_visit::Visit;
+
+use super::Collector::Struct as Collector;

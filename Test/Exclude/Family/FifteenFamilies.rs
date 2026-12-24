@@ -1,5 +1,3 @@
-use LibraryRest::Exclude;
-
 /// The registry has fifteen unique families and each carries a pattern.
 #[test]
 pub fn Fn() {
@@ -16,3 +14,5 @@ pub fn Fn() {
 
 	assert_eq!(Names.len(), 15);
 }
+
+use LibraryRest::Exclude;

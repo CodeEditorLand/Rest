@@ -25,14 +25,6 @@
 //! - `Specifier` requires the original module to have a directory and the
 //!   provider to share at least one leading segment with it.
 
-use bbtree::unsync::BBTreeSet;
-
-use crate::Substitute::Type;
-use crate::Substitute::Materialize::Normalised::Fn as Normalised;
-use crate::Substitute::Materialize::Valid::Fn as Valid;
-use crate::Substitute::Materialize::Specifier::Fn as Specifier;
-use crate::Substitute::Materialize::Source::Fn as Source;
-
 pub mod Normalised;
 
 pub mod Valid;
@@ -129,3 +121,11 @@ pub fn Fn(Each:&Type::Substitution::Struct) -> Type::Materialization::Enum {
 		Specifier:Relative.clone(),
 	}
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use crate::Substitute::Type;
+use crate::Substitute::Materialize::Normalised::Fn as Normalised;
+use crate::Substitute::Materialize::Valid::Fn as Valid;
+use crate::Substitute::Materialize::Specifier::Fn as Specifier;
+use crate::Substitute::Materialize::Source::Fn as Source;

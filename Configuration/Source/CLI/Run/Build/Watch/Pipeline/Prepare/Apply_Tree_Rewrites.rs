@@ -12,8 +12,6 @@
 //! - The substitute pass runs first so the providers are reinstalled before
 //!   the file-level rewrites run over the tree.
 
-use super::super::Runner;
-
 impl Runner {
 	/// Apply the file-level rewrites that own one module each (`Builtin`,
 	/// `Search`, `Telemetry`), the payload pass (`Payload::Files`) and the
@@ -65,3 +63,5 @@ impl Runner {
 			+ Substitutes.Written.len())
 	}
 }
+
+use super::super::Runner;

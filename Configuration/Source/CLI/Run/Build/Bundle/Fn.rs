@@ -12,12 +12,6 @@
 //! - One entry per invocation; `Bundle::Rolldown` owns multi-entry bundles.
 //! - A define value is passed through as written (shell quotes JSON strings).
 
-use rolldown::{OutputFormat, Platform, SourceMapType};
-
-use crate::Bundler;
-
-use super::Struct;
-
 /// Run one bundle.
 pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 	let Format = match Options.Format.to_ascii_lowercase().as_str() {
@@ -127,3 +121,9 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 	})
 	.map_err(anyhow::Error::msg)
 }
+
+use rolldown::{OutputFormat, Platform, SourceMapType};
+
+use crate::Bundler;
+
+use super::Struct;

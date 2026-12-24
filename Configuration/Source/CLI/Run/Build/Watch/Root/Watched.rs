@@ -10,12 +10,6 @@
 //!
 //! - A path outside the package directory never matches.
 
-use std::path::Path;
-
-use crate::Exclude::Pattern;
-
-use super::Package::Struct as Package;
-
 /// Whether `Path` matches `Package`'s turbo `prepublishOnly` inputs.
 pub fn Fn(Package:&Package, Path:&Path) -> bool {
 	let Ok(Relative) = Path.strip_prefix(&Package.Dir) else {
@@ -41,3 +35,9 @@ pub fn Fn(Package:&Package, Path:&Path) -> bool {
 		.filter(|Each| !Each.starts_with('!'))
 		.any(|Each| Matches(Each))
 }
+
+use std::path::Path;
+
+use crate::Exclude::Pattern;
+
+use super::Package::Struct as Package;

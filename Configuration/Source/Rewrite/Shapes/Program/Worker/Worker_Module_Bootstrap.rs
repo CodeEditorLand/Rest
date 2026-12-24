@@ -1,5 +1,21 @@
 //! # Rewrite::Shapes::Program::Worker::Worker_Module_Bootstrap
 
+
+/// The module-worker bootstrap for one entry and script list (from
+/// `Worker/ModuleBootstrap.ts`).
+pub fn Fn(Entry:&str, Scripts:&[String]) -> String {
+	let Lines = Script_Lines(
+		&Live("Worker/ModuleImport", Program!("Worker/ModuleImport")),
+		Entry,
+		Scripts,
+	);
+
+	Fill_Scripts(
+		&Live("Worker/ModuleBootstrap", Program!("Worker/ModuleBootstrap")),
+		&Lines,
+	)
+}
+
 use oxc_allocator::Allocator;
 use oxc_ast::ast::ArrayPatternElement;
 use oxc_ast::ast::BindingPattern;
@@ -19,19 +35,3 @@ use crate::Rewrite::Shapes::Program::Boot::Live::Fn as Live;
 use crate::Rewrite::Shapes::Program::Render::Script_Lines::Fn as Script_Lines;
 use crate::Rewrite::Shapes::Program::Render::Fill_Scripts::Fn as Fill_Scripts;
 use crate::Rewrite::Shapes::Program::Program;
-
-
-/// The module-worker bootstrap for one entry and script list (from
-/// `Worker/ModuleBootstrap.ts`).
-pub fn Fn(Entry:&str, Scripts:&[String]) -> String {
-	let Lines = Script_Lines(
-		&Live("Worker/ModuleImport", Program!("Worker/ModuleImport")),
-		Entry,
-		Scripts,
-	);
-
-	Fill_Scripts(
-		&Live("Worker/ModuleBootstrap", Program!("Worker/ModuleBootstrap")),
-		&Lines,
-	)
-}

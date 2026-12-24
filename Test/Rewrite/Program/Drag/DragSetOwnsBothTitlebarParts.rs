@@ -1,9 +1,3 @@
-use LibraryRest::Rewrite;
-
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
-
 /// `Apply` owns both titlebar-part module suffixes and no other module.
 #[test]
 pub fn Fn() {
@@ -38,3 +32,9 @@ pub fn Fn() {
 		None
 	);
 }
+
+use LibraryRest::Rewrite;
+
+use crate::Support::Source::Const as Source;
+use crate::Support::Worker::Const as Worker;
+use crate::Support::WorkerModule::Const as WorkerModule;

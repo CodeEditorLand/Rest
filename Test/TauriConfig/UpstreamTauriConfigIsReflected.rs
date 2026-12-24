@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-
-use LibraryRest::Fact::Upstream::TauriConfig;
-
 /// Reflect Mountain's `tauri.conf.json` and assert its representative rows.
 #[test]
 pub fn Fn() {
@@ -106,3 +102,7 @@ pub fn Fn() {
 
 	assert_eq!(Nested.Kind, "number");
 }
+
+use std::path::PathBuf;
+
+use LibraryRest::Fact::Upstream::TauriConfig;

@@ -1,5 +1,3 @@
-use LibraryRest::Identity;
-
 /// Module and resource spaces mint from separate sequences, and an index
 /// past a space is not resolved.
 #[test]
@@ -19,3 +17,5 @@ pub fn Fn() {
 	// An index beyond a space's length is not resolved.
 	assert_eq!(Snapshot.Resource.Name(9), None);
 }
+
+use LibraryRest::Identity;

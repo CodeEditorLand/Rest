@@ -1,10 +1,5 @@
 //! # Disable::Fn: decide one module's body from the selected subjects
 
-use super::Body::Const as Body;
-use super::Marker::Const as Marker;
-use super::Outcome::Enum as Outcome;
-use super::Selection::Struct as Selection;
-
 /// Decide one module's body from the selected subjects.
 pub fn Fn(Selections:&[Selection], Module:&str, Text:&str) -> Outcome {
 	let Normalised = Module.replace('\\', "/");
@@ -26,3 +21,8 @@ pub fn Fn(Selections:&[Selection], Module:&str, Text:&str) -> Outcome {
 		false => Outcome::Disabled(Body.to_string()),
 	}
 }
+
+use super::Body::Const as Body;
+use super::Marker::Const as Marker;
+use super::Outcome::Enum as Outcome;
+use super::Selection::Struct as Selection;

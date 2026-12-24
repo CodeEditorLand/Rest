@@ -1,8 +1,5 @@
 //! # Disable::Witness: the six historic modules, kept as a differential witness
 
-use super::Selection::Struct as Selection;
-use super::Subject::Enum as Subject;
-
 /// The six historic modules, kept as a differential witness.
 ///
 /// These are the paths the retired transform pipeline named by hand. They are
@@ -52,3 +49,6 @@ pub fn Fn() -> Vec<Selection> {
 		},
 	]
 }
+
+use super::Selection::Struct as Selection;
+use super::Subject::Enum as Subject;

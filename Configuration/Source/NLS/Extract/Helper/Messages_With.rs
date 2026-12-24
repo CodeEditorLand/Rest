@@ -10,12 +10,6 @@
 //! - Parse diagnostics are ignored; a message that is not a string literal is
 //!   skipped.
 
-use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
-use oxc_span::SourceType;
-
-use super::super::Visit::Messages_Keys;
-
 /// Every default message one module declares, parsed with `Kind`.
 pub(crate) fn Fn(Source:&str, Kind:SourceType) -> Vec<String> {
 	let Allocator = Allocator::default();
@@ -29,3 +23,9 @@ pub(crate) fn Fn(Source:&str, Kind:SourceType) -> Vec<String> {
 
 	Collector.Entries
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast_visit::Visit;
+use oxc_span::SourceType;
+
+use super::super::Visit::Messages_Keys;

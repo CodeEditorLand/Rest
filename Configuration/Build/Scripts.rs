@@ -1,9 +1,5 @@
 //! # Build::Scripts: compile every source script into OUT_DIR
 
-use Compositional::Build::Build::Struct as Build;
-
-use super::Walk;
-
 /// Compile every source script into `OUT_DIR/<relative>.js`.
 ///
 /// A source script is a TypeScript file beside its owning module
@@ -17,8 +13,6 @@ use super::Walk;
 pub(super) fn Fn(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-	use std::path::PathBuf;
-
 	let Source = PathBuf::from("Configuration/Source");
 
 	Walk::Fn(
@@ -28,5 +22,11 @@ pub(super) fn Fn(
 		&PathBuf::from(std::env::var("OUT_DIR")?),
 	)?;
 
+	use std::path::PathBuf;
+
 	Ok(())
 }
+
+use Compositional::Build::Build::Struct as Build;
+
+use super::Walk;

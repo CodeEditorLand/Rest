@@ -14,8 +14,6 @@
 //!   answers `None`.
 //! - Does not trim the string: whitespace-only text counts as non-empty.
 
-use serde_json::Value;
-
 /// The identifier of one contribution entry: the first string field among the
 /// known identifier keys.
 pub fn Fn(Item:&Value) -> Option<String> {
@@ -29,3 +27,5 @@ pub fn Fn(Item:&Value) -> Option<String> {
 
 	None
 }
+
+use serde_json::Value;

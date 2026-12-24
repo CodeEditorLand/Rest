@@ -1,7 +1,3 @@
-use LibraryRest::Configuration::Request::Effective;
-
-use crate::Support::Editor::Fn as Editor;
-
 /// An explicit `ESNext` is recorded as `Origin::Override` against the declared
 /// `ES2024`.
 #[test]
@@ -20,3 +16,7 @@ pub fn Fn() {
 
 	assert_eq!(Resolved.Declared.as_deref(), Some("ES2024"));
 }
+
+use LibraryRest::Configuration::Request::Effective;
+
+use crate::Support::Editor::Fn as Editor;

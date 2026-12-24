@@ -1,8 +1,5 @@
 //! # Replace::Literal::Fn: apply the rules once, or report the absent literals
 
-use super::Outcome::Enum as Outcome;
-use super::Rule::Struct as Rule;
-
 /// Apply the rules once, or report the literals that were absent.
 pub fn Fn(Text:&str, Rules:&[Rule], Marker:Option<&str>) -> Outcome {
 	match Marker {
@@ -55,3 +52,6 @@ pub fn Fn(Text:&str, Rules:&[Rule], Marker:Option<&str>) -> Outcome {
 		false => Outcome::Absent(Absent),
 	}
 }
+
+use super::Outcome::Enum as Outcome;
+use super::Rule::Struct as Rule;

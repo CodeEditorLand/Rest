@@ -13,10 +13,6 @@
 //!
 //! - `Format` is a free string; an unknown spelling parses to CommonJS.
 
-use crate::Configuration::Request::Compiler;
-
-use super::Struct;
-
 impl Struct {
 	/// The compiler options a bundled file is compiled under.
 	pub fn Compiler(&self) -> Compiler::Struct {
@@ -47,3 +43,7 @@ impl Struct {
 		}
 	}
 }
+
+use crate::Configuration::Request::Compiler;
+
+use super::Struct;

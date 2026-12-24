@@ -1,10 +1,3 @@
-use LibraryRest::Fact::Analysis::Kinds;
-use LibraryRest::Fact::Analysis::Match;
-
-use oxc_allocator::Allocator;
-
-use oxc_span::SourceType;
-
 /// Each declared kind matches its fixture and the four named keys are exact.
 #[test]
 pub fn Fn() {
@@ -95,3 +88,10 @@ MenuRegistry.appendMenuItem(MenuId.X, { command: 'menu', group: 'g' });
 
 	assert_eq!(Menus[0].Key, "menu");
 }
+
+use LibraryRest::Fact::Analysis::Kinds;
+use LibraryRest::Fact::Analysis::Match;
+
+use oxc_allocator::Allocator;
+
+use oxc_span::SourceType;

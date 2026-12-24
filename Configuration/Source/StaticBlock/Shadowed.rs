@@ -1,7 +1,5 @@
 //! # StaticBlock::Shadowed: the names the block itself declares
 
-use oxc_ast::ast::Statement;
-
 /// The names the block itself declares.
 ///
 /// A binding declared in the block shadows the class name for the whole block,
@@ -56,3 +54,5 @@ pub(super) fn Fn(Body:&[Statement]) -> bbtree::unsync::BBTreeSet<String> {
 
 	Names
 }
+
+use oxc_ast::ast::Statement;

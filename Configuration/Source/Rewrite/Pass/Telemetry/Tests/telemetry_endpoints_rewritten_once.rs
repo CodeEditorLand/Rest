@@ -1,10 +1,5 @@
 //! # Rewrite::Pass::Telemetry::Tests::telemetry_endpoints_rewritten_once
 
-use std::path::Path;
-use std::path::PathBuf;
-use crate::Rewrite::Pass::Telemetry::Marker::Const as Marker;
-use crate::Rewrite::Pass::Telemetry::Files::Fn as Files;
-
 
 	/// The pass rewrites once, then reports the module unchanged.
 	#[test]
@@ -57,3 +52,8 @@ use crate::Rewrite::Pass::Telemetry::Files::Fn as Files;
 
 		let _ = std::fs::remove_dir_all(&Dir);
 	}
+
+use std::path::Path;
+use std::path::PathBuf;
+use crate::Rewrite::Pass::Telemetry::Marker::Const as Marker;
+use crate::Rewrite::Pass::Telemetry::Files::Fn as Files;

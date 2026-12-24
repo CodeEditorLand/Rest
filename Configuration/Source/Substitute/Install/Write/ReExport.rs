@@ -1,12 +1,5 @@
 //! # Substitute::Install::Write::ReExport
 
-use std::path::Path;
-use std::path::PathBuf;
-
-use crate::Substitute::Contract;
-use crate::Substitute::Materialize;
-use crate::Substitute::Type;
-
 
 /// The re-export text for a contract, with its marker comment.
 pub(crate) fn Fn(
@@ -22,3 +15,10 @@ pub(crate) fn Fn(
 		Type::Materialization::Enum::Refused { Reason } => Err(Reason),
 	}
 }
+
+use std::path::Path;
+use std::path::PathBuf;
+
+use crate::Substitute::Contract;
+use crate::Substitute::Materialize;
+use crate::Substitute::Type;

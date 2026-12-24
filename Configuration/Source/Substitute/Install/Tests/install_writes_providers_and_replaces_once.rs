@@ -1,20 +1,5 @@
 //! # Substitute::Install::Tests::install_writes_providers_and_replaces_once
 
-use std::path::Path;
-use std::path::PathBuf;
-
-use crate::Substitute::Contract;
-use crate::Substitute::Materialize;
-use crate::Substitute::Type;
-use crate::Substitute::Install::Contract::TelemetryMarker::Const as TelemetryMarker;
-use crate::Substitute::Install::Contract::GalleryMarker::Const as GalleryMarker;
-use crate::Substitute::Install::Contract::UpdateMarker::Const as UpdateMarker;
-use crate::Substitute::Install::Provider::Telemetry::Fn as Telemetry;
-use crate::Substitute::Install::Provider::Update::Fn as Update;
-use crate::Substitute::Install::Provider::Gallery::Fn as Gallery;
-use crate::Substitute::Install::Fn as Fn;
-use crate::Substitute::Install::Tests::Write::Fn as Write;
-
 
 	/// The pass writes every provider, replaces the upstream modules and is
 	/// idempotent on a second run.
@@ -142,3 +127,18 @@ use crate::Substitute::Install::Tests::Write::Fn as Write;
 
 		let _ = std::fs::remove_dir_all(&Root);
 	}
+
+use std::path::Path;
+use std::path::PathBuf;
+
+use crate::Substitute::Contract;
+use crate::Substitute::Materialize;
+use crate::Substitute::Type;
+use crate::Substitute::Install::Contract::TelemetryMarker::Const as TelemetryMarker;
+use crate::Substitute::Install::Contract::GalleryMarker::Const as GalleryMarker;
+use crate::Substitute::Install::Contract::UpdateMarker::Const as UpdateMarker;
+use crate::Substitute::Install::Provider::Telemetry::Fn as Telemetry;
+use crate::Substitute::Install::Provider::Update::Fn as Update;
+use crate::Substitute::Install::Provider::Gallery::Fn as Gallery;
+use crate::Substitute::Install::Fn as Fn;
+use crate::Substitute::Install::Tests::Write::Fn as Write;

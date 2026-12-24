@@ -1,7 +1,3 @@
-use LibraryRest::Disable;
-
-use crate::Support::Witness::Fn as Witness;
-
 /// A backslash-separated module path is normalised and owned.
 #[test]
 pub fn Fn() {
@@ -14,3 +10,7 @@ pub fn Fn() {
 		Disable::Outcome::Enum::Disabled(Disable::Body::Const.to_string())
 	);
 }
+
+use LibraryRest::Disable;
+
+use crate::Support::Witness::Fn as Witness;

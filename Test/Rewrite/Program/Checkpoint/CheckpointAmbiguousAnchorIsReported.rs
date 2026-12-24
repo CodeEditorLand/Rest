@@ -1,9 +1,3 @@
-use LibraryRest::Rewrite;
-
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
-
 /// A repeated checkpoint anchor is reported as `Ambiguous` with its shape and
 /// count.
 #[test]
@@ -34,3 +28,9 @@ pub fn Fn() {
 		)
 	);
 }
+
+use LibraryRest::Rewrite;
+
+use crate::Support::Source::Const as Source;
+use crate::Support::Worker::Const as Worker;
+use crate::Support::WorkerModule::Const as WorkerModule;

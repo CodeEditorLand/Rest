@@ -9,11 +9,6 @@
 //!
 //! - Heritage names are source slices of the expressions only.
 
-use oxc_ast::ast::Class;
-use oxc_span::GetSpan;
-
-use super::super::Struct;
-
 impl<'a> Struct<'a> {
 	/// Collect a class declaration, its heritage and members.
 	pub(crate) fn Class(&mut self, It:&Class<'a>) {
@@ -52,3 +47,8 @@ impl<'a> Struct<'a> {
 		self.Out.push(One);
 	}
 }
+
+use oxc_ast::ast::Class;
+use oxc_span::GetSpan;
+
+use super::super::Struct;

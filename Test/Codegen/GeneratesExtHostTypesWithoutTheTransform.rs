@@ -1,13 +1,3 @@
-use std::path::PathBuf;
-
-use oxc_allocator::Allocator;
-
-use oxc_codegen::Codegen;
-
-use oxc_span::SourceType;
-
-use crate::Support::Upstream::Fn as Upstream;
-
 /// `extHostTypes.ts` parses and generates through OXC alone.
 #[test]
 pub fn Fn() {
@@ -38,3 +28,13 @@ pub fn Fn() {
 		Generated.code.len()
 	);
 }
+
+use std::path::PathBuf;
+
+use oxc_allocator::Allocator;
+
+use oxc_codegen::Codegen;
+
+use oxc_span::SourceType;
+
+use crate::Support::Upstream::Fn as Upstream;

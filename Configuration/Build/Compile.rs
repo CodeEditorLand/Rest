@@ -1,7 +1,5 @@
 //! # Build::Compile: compile one TypeScript source to JavaScript
 
-use Compositional::Build::Build::Struct as Build;
-
 /// Compile one TypeScript source to JavaScript with the OXC pipeline, watching
 /// the source.
 pub(super) fn Fn(
@@ -13,18 +11,6 @@ pub(super) fn Fn(
 
 	Format:Option<&str>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-	use oxc_allocator::Allocator;
-	use oxc_codegen::{Codegen, CodegenOptions, CommentOptions, LegalComment};
-	use oxc_semantic::SemanticBuilder;
-	use oxc_span::SourceType;
-	use oxc_transformer::{
-		EnvOptions,
-		Module as OxcModule,
-		TransformOptions,
-		Transformer,
-		TypeScriptOptions,
-	};
-
 	Directives.Watch(&File.display().to_string());
 
 	let Source = std::fs::read_to_string(File)?;
@@ -145,5 +131,19 @@ pub(super) fn Fn(
 
 	std::fs::write(Out, Code)?;
 
+	use oxc_allocator::Allocator;
+	use oxc_codegen::{Codegen, CodegenOptions, CommentOptions, LegalComment};
+	use oxc_semantic::SemanticBuilder;
+	use oxc_span::SourceType;
+	use oxc_transformer::{
+		EnvOptions,
+		Module as OxcModule,
+		TransformOptions,
+		Transformer,
+		TypeScriptOptions,
+	};
+
 	Ok(())
 }
+
+use Compositional::Build::Build::Struct as Build;

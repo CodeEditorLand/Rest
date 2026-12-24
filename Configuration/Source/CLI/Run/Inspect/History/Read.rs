@@ -11,8 +11,6 @@
 //!
 //! - Blank lines are skipped; a malformed line fails the whole read.
 
-use std::path::Path as FsPath;
-
 /// Read every JSONL receipt already written to `Out`.
 pub(super) fn Fn(
 	Out:&FsPath,
@@ -38,3 +36,5 @@ pub(super) fn Fn(
 
 	Ok(Rows)
 }
+
+use std::path::Path as FsPath;

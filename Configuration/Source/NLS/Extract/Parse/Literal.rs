@@ -9,8 +9,6 @@
 //!
 //! - Only `Argument::StringLiteral` is recognised.
 
-use oxc_ast::ast::Argument;
-
 /// The value of a string-literal argument.
 pub(crate) fn Fn(Argument:&Argument) -> Option<String> {
 	match Argument {
@@ -21,3 +19,5 @@ pub(crate) fn Fn(Argument:&Argument) -> Option<String> {
 		_ => None,
 	}
 }
+
+use oxc_ast::ast::Argument;

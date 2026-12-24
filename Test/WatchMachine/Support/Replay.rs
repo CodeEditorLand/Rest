@@ -1,9 +1,3 @@
-use std::path::Path;
-
-use LibraryRest::CLI::Run::Build::Watch::Model::Machine;
-
-use crate::Support::Step::Fn as Step;
-
 /// Replay a scripted event sequence from `Idle`, returning every state seen.
 pub fn Fn(Events:&[&str]) -> Vec<String> {
 	let mut State = String::from("Idle");
@@ -20,3 +14,9 @@ pub fn Fn(Events:&[&str]) -> Vec<String> {
 
 	Trace
 }
+
+use std::path::Path;
+
+use LibraryRest::CLI::Run::Build::Watch::Model::Machine;
+
+use crate::Support::Step::Fn as Step;

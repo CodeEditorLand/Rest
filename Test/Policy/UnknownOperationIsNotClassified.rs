@@ -1,5 +1,3 @@
-use LibraryRest::Policy;
-
 /// An unclassified operation is `Unknown` to `Review` and refused by `Permit`.
 #[test]
 pub fn Fn() {
@@ -14,3 +12,5 @@ pub fn Fn() {
 		"an unclassified operation never acquires authority"
 	);
 }
+
+use LibraryRest::Policy;

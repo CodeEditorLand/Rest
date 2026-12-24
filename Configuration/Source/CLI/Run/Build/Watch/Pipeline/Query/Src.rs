@@ -9,13 +9,13 @@
 //!
 //! - It joins the Land root; it does not check that the path exists.
 
-use std::path::PathBuf;
-
-use super::super::Runner;
-
 impl Runner {
 	/// The pinned Editor source root.
 	pub(crate) fn Src(&self) -> PathBuf {
 		self.Land.join("Dependency/Microsoft/Dependency/Editor/src")
 	}
 }
+
+use std::path::PathBuf;
+
+use super::super::Runner;

@@ -1,13 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use LibraryRest::Artifact;
-
-use crate::Support::Root::Fn as Root;
-use crate::Support::File::Fn as File;
-use crate::Support::Published::Fn as Published;
-use crate::Support::Unchanged::Fn as Unchanged;
-use crate::Support::Conflict::Fn as Conflict;
-
 /// A second identical inline body reports `Unchanged` and does not move the
 /// destination mtime.
 #[test]
@@ -46,3 +36,13 @@ pub fn Fn() {
 		"an identical inline body must not be rewritten"
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryRest::Artifact;
+
+use crate::Support::Root::Fn as Root;
+use crate::Support::File::Fn as File;
+use crate::Support::Published::Fn as Published;
+use crate::Support::Unchanged::Fn as Unchanged;
+use crate::Support::Conflict::Fn as Conflict;

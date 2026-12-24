@@ -16,16 +16,6 @@
 //!
 //! - Each `Build::Fn` compiles one file with the default compiler options.
 
-use futures::stream::StreamExt;
-use rayon::iter::{IntoParallelIterator, ParallelIterator};
-
-use crate::Build;
-use crate::CLI::Path::Entry;
-use crate::CLI::Path::Summary;
-
-use super::Glob_Pattern;
-use super::Workers;
-
 /// Build every entry whose joined path matches the pattern, concurrently.
 ///
 /// # Errors
@@ -113,3 +103,13 @@ pub async fn Fn(Entry:Entry::Struct) -> Result<(), String> {
 
 	Ok(())
 }
+
+use futures::stream::StreamExt;
+use rayon::iter::{IntoParallelIterator, ParallelIterator};
+
+use crate::Build;
+use crate::CLI::Path::Entry;
+use crate::CLI::Path::Summary;
+
+use super::Glob_Pattern;
+use super::Workers;

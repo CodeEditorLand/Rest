@@ -1,5 +1,19 @@
 //! # Schema::Protocol::Signature::Type_Name
 
+
+/// Reads a type name from an identifier or qualified name (last segment).
+pub fn Fn(Name:&TSTypeName<'_>) -> Option<String> {
+	match Name {
+		TSTypeName::IdentifierReference(ID) => Some(ID.name.to_string()),
+
+		TSTypeName::QualifiedName(Qualified) => {
+			Some(Qualified.right.name.to_string())
+		},
+
+		_ => None,
+	}
+}
+
 use bbtree::unsync::BBTreeMap;
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
@@ -30,17 +44,3 @@ use oxc_span::GetSpan;
 use oxc_span::Span;
 use serde::Deserialize;
 use serde::Serialize;
-
-
-/// Reads a type name from an identifier or qualified name (last segment).
-pub fn Fn(Name:&TSTypeName<'_>) -> Option<String> {
-	match Name {
-		TSTypeName::IdentifierReference(ID) => Some(ID.name.to_string()),
-
-		TSTypeName::QualifiedName(Qualified) => {
-			Some(Qualified.right.name.to_string())
-		},
-
-		_ => None,
-	}
-}

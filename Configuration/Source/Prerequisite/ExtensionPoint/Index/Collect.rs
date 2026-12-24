@@ -9,8 +9,6 @@
 //!
 //! - An unreadable directory contributes nothing.
 
-use std::path::Path;
-
 /// Collect the TypeScript files below a directory.
 pub(crate) fn Fn(Directory:&Path, Files:&mut Vec<std::path::PathBuf>) {
 	let Entries = R!(Take_Ok_Or(std::fs::read_dir(Directory), Each, _, return));
@@ -31,3 +29,5 @@ pub(crate) fn Fn(Directory:&Path, Files:&mut Vec<std::path::PathBuf>) {
 		}
 	}
 }
+
+use std::path::Path;

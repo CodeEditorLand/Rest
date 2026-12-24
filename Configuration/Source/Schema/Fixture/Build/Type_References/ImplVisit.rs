@@ -1,5 +1,29 @@
 //! # Schema::Fixture::Build::Type_References::ImplVisit: Visit for Struct
 
+
+impl<'a> Visit<'a> for Struct {
+	fn visit_ts_type_reference(&mut self, It:&TSTypeReference<'a>) {
+		match &It.type_name {
+			TSTypeName::IdentifierReference(Name) => {
+				self.Bare.insert(Name.name.to_string());
+			},
+
+			TSTypeName::QualifiedName(Qualified) => {
+				if let TSTypeName::IdentifierReference(Left) = &Qualified.left {
+					self.Qualified
+						.entry(Left.name.to_string())
+						.or_default()
+						.insert(Qualified.right.name.to_string());
+				}
+			},
+
+			_ => {},
+		}
+
+		walk::walk_ts_type_reference(self, It);
+	}
+}
+
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -35,27 +59,3 @@ use oxc_span::SourceType;
 
 use crate::Schema::Shape::Model::Struct as Model;
 use super::Struct;
-
-
-impl<'a> Visit<'a> for Struct {
-	fn visit_ts_type_reference(&mut self, It:&TSTypeReference<'a>) {
-		match &It.type_name {
-			TSTypeName::IdentifierReference(Name) => {
-				self.Bare.insert(Name.name.to_string());
-			},
-
-			TSTypeName::QualifiedName(Qualified) => {
-				if let TSTypeName::IdentifierReference(Left) = &Qualified.left {
-					self.Qualified
-						.entry(Left.name.to_string())
-						.or_default()
-						.insert(Qualified.right.name.to_string());
-				}
-			},
-
-			_ => {},
-		}
-
-		walk::walk_ts_type_reference(self, It);
-	}
-}

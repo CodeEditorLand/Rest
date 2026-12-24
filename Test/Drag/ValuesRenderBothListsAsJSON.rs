@@ -1,7 +1,3 @@
-use LibraryRest::Rewrite::Shapes::Drag;
-
-use crate::Support::CSS::Const as CSS;
-
 /// `Values` renders both lists as JSON under the two placeholder names.
 #[test]
 pub fn Fn() {
@@ -21,3 +17,7 @@ pub fn Fn() {
 
 	assert_eq!(Values[1].1, "[\".b\"]");
 }
+
+use LibraryRest::Rewrite::Shapes::Drag;
+
+use crate::Support::CSS::Const as CSS;

@@ -1,20 +1,5 @@
 //! # Rewrite::Shapes::Drag::Extract
 
-use std::path::Path;
-use std::path::PathBuf;
-
-use lightningcss::properties::Property;
-use lightningcss::properties::custom::CustomPropertyName;
-use lightningcss::rules::CssRule;
-use lightningcss::rules::CssRuleList;
-use lightningcss::rules::style::StyleRule;
-use lightningcss::stylesheet::ParserOptions;
-use lightningcss::stylesheet::PrinterOptions;
-use lightningcss::stylesheet::StyleSheet;
-use lightningcss::traits::ToCss;
-use crate::Rewrite::Shapes::Drag::Selectors::Struct as Selectors;
-use crate::Rewrite::Shapes::Drag::Visit_Rules::Fn as Visit_Rules;
-
 
 /// Extract the drag and no-drag selectors from every stylesheet under `Root`.
 pub fn Fn(Root:&Path) -> Selectors {
@@ -73,3 +58,18 @@ pub fn Fn(Root:&Path) -> Selectors {
 
 	Out
 }
+
+use std::path::Path;
+use std::path::PathBuf;
+
+use lightningcss::properties::Property;
+use lightningcss::properties::custom::CustomPropertyName;
+use lightningcss::rules::CssRule;
+use lightningcss::rules::CssRuleList;
+use lightningcss::rules::style::StyleRule;
+use lightningcss::stylesheet::ParserOptions;
+use lightningcss::stylesheet::PrinterOptions;
+use lightningcss::stylesheet::StyleSheet;
+use lightningcss::traits::ToCss;
+use crate::Rewrite::Shapes::Drag::Selectors::Struct as Selectors;
+use crate::Rewrite::Shapes::Drag::Visit_Rules::Fn as Visit_Rules;

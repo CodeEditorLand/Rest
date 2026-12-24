@@ -10,8 +10,6 @@
 //! - It does not check that `Source` exists on disk; the builder skips a
 //!   missing entry when building.
 
-use super::Struct;
-
 impl Struct {
 	/// Set the module name this file exports under.
 	pub fn With(mut self, Name:impl Into<String>) -> Self {
@@ -20,3 +18,5 @@ impl Struct {
 		self
 	}
 }
+
+use super::Struct;

@@ -12,12 +12,6 @@
 //!
 //! - The transformed entry is a temporary sibling removed by the caller.
 
-use std::path::{Path, PathBuf};
-
-use anyhow::{Result, anyhow};
-
-use super::Rewrite_Import;
-
 /// Prepare the entry Rolldown reads; Electron and Sessions need a literal
 /// import of their workbench main.
 pub(in crate::Bundle::Workbench) fn Fn(
@@ -57,3 +51,9 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	Ok((Temp.clone(), Some(Temp)))
 }
+
+use std::path::{Path, PathBuf};
+
+use anyhow::{Result, anyhow};
+
+use super::Rewrite_Import;

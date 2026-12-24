@@ -1,5 +1,3 @@
-use LibraryRest::Receipt;
-
 /// A module carrying the marker for the operation but different bytes is not
 /// satisfied.
 #[test]
@@ -15,3 +13,5 @@ pub fn Fn() {
 		"/* __LAND_MARKER__ payload:deadbeefdeadbeef */\noutput plus an edit"
 	));
 }
+
+use LibraryRest::Receipt;

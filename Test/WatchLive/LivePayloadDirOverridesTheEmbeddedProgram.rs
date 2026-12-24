@@ -1,15 +1,3 @@
-use std::time::Duration;
-
-use clap::Parser;
-
-use LibraryRest::CLI::Parser::Root as CliRoot;
-use LibraryRest::CLI::Run::Build::Watch::Inject;
-use LibraryRest::CLI::Run::Build::Watch::Mount;
-use LibraryRest::CLI::Run::Build::Watch::Pipeline;
-use LibraryRest::CLI::Run::Build::Watch::Reload;
-use LibraryRest::CLI::Run::Build::Watch::Root as WatchRoot;
-use LibraryRest::Rewrite;
-
 /// The live payload directory overrides the embedded program and clears back.
 #[test]
 pub fn Fn() {
@@ -93,3 +81,15 @@ pub fn Fn() {
 		"polyfills are not embedded; a missing payload dir leaves them empty"
 	);
 }
+
+use std::time::Duration;
+
+use clap::Parser;
+
+use LibraryRest::CLI::Parser::Root as CliRoot;
+use LibraryRest::CLI::Run::Build::Watch::Inject;
+use LibraryRest::CLI::Run::Build::Watch::Mount;
+use LibraryRest::CLI::Run::Build::Watch::Pipeline;
+use LibraryRest::CLI::Run::Build::Watch::Reload;
+use LibraryRest::CLI::Run::Build::Watch::Root as WatchRoot;
+use LibraryRest::Rewrite;

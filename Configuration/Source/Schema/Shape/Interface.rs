@@ -1,5 +1,20 @@
 //! # Schema::Shape::Interface
 
+
+/// One TypeScript interface from the schema.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Struct {
+	/// Exact interface name (`ILanguageFeaturesService`).
+	pub Name:String,
+
+	/// `readonly <field>: LanguageFeatureRegistry<T>` fields, in source order.
+	pub Fields:Vec<Field>,
+
+	/// Interface methods, in source order.
+	pub Methods:Vec<Method>,
+}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -43,18 +58,3 @@ use serde::Deserialize;
 use serde::Serialize;
 use crate::Schema::Shape::Field::Struct as Field;
 use crate::Schema::Shape::Method::Struct as Method;
-
-
-/// One TypeScript interface from the schema.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Struct {
-	/// Exact interface name (`ILanguageFeaturesService`).
-	pub Name:String,
-
-	/// `readonly <field>: LanguageFeatureRegistry<T>` fields, in source order.
-	pub Fields:Vec<Field>,
-
-	/// Interface methods, in source order.
-	pub Methods:Vec<Method>,
-}

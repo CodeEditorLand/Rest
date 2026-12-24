@@ -1,10 +1,5 @@
 //! # Expose::Accessor::Files: write the compiled CELExposeAccessor module
 
-use std::path::Path;
-
-use super::Path::Const as Accessor_Path;
-use super::Report::Struct as Report;
-
 /// Write the compiled `CELExposeAccessor` module into the workbench tree under
 /// `Root`, rewriting it when the compiled text changed.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
@@ -34,3 +29,8 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		Err(_) => Report::default(),
 	}
 }
+
+use std::path::Path;
+
+use super::Path::Const as Accessor_Path;
+use super::Report::Struct as Report;

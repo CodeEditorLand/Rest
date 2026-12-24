@@ -1,16 +1,5 @@
 //! # StaticBlock::Fn: rewrite the class's self-references inside its static blocks
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{ClassElement, Statement};
-use oxc_ast_visit::Visit;
-use oxc_span::SourceType;
-
-use crate::Patch;
-
-use super::Marker::Const as Marker;
-use super::Outcome::Enum as Outcome;
-use super::Refs::Struct as Refs;
-
 /// Rewrite the class's self-references inside its static blocks.
 ///
 /// # Errors
@@ -129,3 +118,14 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 		Err(Cause) => Err(vec![format!("{:?}", Cause)]),
 	}
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::{ClassElement, Statement};
+use oxc_ast_visit::Visit;
+use oxc_span::SourceType;
+
+use crate::Patch;
+
+use super::Marker::Const as Marker;
+use super::Outcome::Enum as Outcome;
+use super::Refs::Struct as Refs;

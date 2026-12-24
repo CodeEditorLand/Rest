@@ -1,7 +1,3 @@
-use LibraryRest::Substitute;
-
-use crate::Support::Contracts::Fn as Contracts;
-
 /// An emitted path ending in the contract's module selects it.
 #[test]
 pub fn Fn() {
@@ -19,3 +15,7 @@ pub fn Fn() {
 		},
 	}
 }
+
+use LibraryRest::Substitute;
+
+use crate::Support::Contracts::Fn as Contracts;

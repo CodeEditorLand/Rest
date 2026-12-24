@@ -22,17 +22,6 @@
 //! - An extension directory without a readable or parseable `package.json`, or
 //!   without an `id`/`name`, is skipped by `Scan` without a diagnostic.
 
-use std::collections::HashSet;
-use std::path::Path;
-
-use anyhow::Result;
-use serde_json::{Value, json};
-
-use crate::Layout;
-
-use super::Found::Struct as Found;
-use super::Scan;
-
 /// Derive and write the extension manifest for the tree this build produced.
 ///
 /// # Errors
@@ -141,3 +130,14 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 	Ok(())
 }
+
+use std::collections::HashSet;
+use std::path::Path;
+
+use anyhow::Result;
+use serde_json::{Value, json};
+
+use crate::Layout;
+
+use super::Found::Struct as Found;
+use super::Scan;

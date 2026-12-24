@@ -19,8 +19,6 @@
 //! - Does not validate that `<SourcePath>` exists or that `<OutputPath>` is
 //!   writable.
 
-use crate::Worker::Kind;
-
 
 pub mod Fn;
 
@@ -46,3 +44,5 @@ pub struct Struct {
 	/// Whether this is a shared worker.
 	pub Shared:bool,
 }
+
+use crate::Worker::Kind;

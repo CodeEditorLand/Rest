@@ -1,10 +1,5 @@
 //! # Strip::JSON
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Statement;
-
-use crate::Patch;
-
 
 /// A JavaScript string literal for one stylesheet.
 pub(crate) fn Fn(Text:&str) -> String {
@@ -54,3 +49,8 @@ pub(crate) fn Fn(Text:&str) -> String {
 
 	Out
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Statement;
+
+use crate::Patch;

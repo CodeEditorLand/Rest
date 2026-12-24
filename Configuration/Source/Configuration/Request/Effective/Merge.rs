@@ -10,10 +10,6 @@
 //!
 //! - Only the options listed on `Declared` are copied.
 
-use super::Flag;
-use super::Model::Declared::Struct as Declared;
-use super::Text;
-
 /// Copy the string-valued options a document declares.
 pub(super) fn Fn(Settings:&mut Declared, Document:&serde_json::Value) {
 	let Options =
@@ -41,3 +37,7 @@ pub(super) fn Fn(Settings:&mut Declared, Document:&serde_json::Value) {
 	Settings.RemoveComments =
 		Flag::Fn(Options, "removeComments").or(Settings.RemoveComments);
 }
+
+use super::Flag;
+use super::Model::Declared::Struct as Declared;
+use super::Text;

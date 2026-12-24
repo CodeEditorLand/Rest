@@ -1,5 +1,3 @@
-use LibraryRest::Reach::Explore;
-
 /// The generated arms classify builtins, contexts and topics, and `Topics`
 /// has eleven entries.
 #[test]
@@ -41,3 +39,5 @@ pub fn Fn() {
 
 	assert_eq!(Explore::Classify::Topics::Const.len(), 11);
 }
+
+use LibraryRest::Reach::Explore;

@@ -9,8 +9,6 @@
 //!
 //! - `Module` and `Side` are left empty; `SourceSha256` is `None`.
 
-use super::Struct;
-
 impl<'a> Struct<'a> {
 	/// Record one command row with an explicit derivation at the 1-based line
 	/// of `Start`.
@@ -36,3 +34,5 @@ impl<'a> Struct<'a> {
 		});
 	}
 }
+
+use super::Struct;

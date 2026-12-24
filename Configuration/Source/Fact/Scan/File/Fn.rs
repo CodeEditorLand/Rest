@@ -20,10 +20,6 @@
 //! - A path that cannot be stripped of `<Root>` yields an empty relative name
 //!   rather than a panic (mechanism: `|> Default`).
 
-use std::path::{Path, PathBuf};
-
-use super::Is_Test;
-
 /// Every `.ts` / `.tsx` product file under `Root`, as `(path, relative)` in
 /// walk order.
 pub fn Fn(Root:&Path) -> Vec<(PathBuf, String)> {
@@ -58,3 +54,7 @@ pub fn Fn(Root:&Path) -> Vec<(PathBuf, String)> {
 
 	Paths
 }
+
+use std::path::{Path, PathBuf};
+
+use super::Is_Test;

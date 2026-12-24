@@ -1,8 +1,3 @@
-use LibraryRest::Define;
-
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::GlobalRule::Fn as GlobalRule;
-
 /// A parameter rule folds a bare `productService.<Member>` read to its
 /// literal.
 #[test]
@@ -34,3 +29,8 @@ pub fn Fn() {
 
 	assert!(!Out.contains("productService.dataFolderName"), "{Out}");
 }
+
+use LibraryRest::Define;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::GlobalRule::Fn as GlobalRule;

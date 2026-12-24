@@ -1,9 +1,3 @@
-use std::path::PathBuf;
-
-use LibraryRest::Fact::Upstream::Constants;
-
-use crate::Support::Rows::Fn as Rows;
-
 /// The preferences folder settings path and the workspace extensions config
 /// name are reflected.
 #[test]
@@ -54,3 +48,9 @@ pub fn Fn() {
 		Config.Origin
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryRest::Fact::Upstream::Constants;
+
+use crate::Support::Rows::Fn as Rows;

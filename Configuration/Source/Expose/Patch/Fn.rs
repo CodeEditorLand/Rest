@@ -1,13 +1,5 @@
 //! # Expose::Patch::Fn: patch one module, if it is one of the three that create a workbench
 
-use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
-
-use super::Anchors::Struct as Anchors;
-use super::Marker::Const as Marker;
-use super::Outcome::Enum as Outcome;
-use super::Owns::Fn as Owns;
-
 /// Patch one module, if it is one of the three that create a workbench.
 pub fn Fn(Text:&str, Path:&str) -> Outcome {
 	match Text.contains(Marker) {
@@ -101,3 +93,11 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 
 	Outcome::Rewritten(Out)
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast_visit::Visit;
+
+use super::Anchors::Struct as Anchors;
+use super::Marker::Const as Marker;
+use super::Outcome::Enum as Outcome;
+use super::Owns::Fn as Owns;

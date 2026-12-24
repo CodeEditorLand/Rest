@@ -10,11 +10,6 @@
 //!
 //! - Numeric and computed members are skipped; no constant evaluation.
 
-use oxc_ast::ast::Program;
-use oxc_ast_visit::Visit;
-
-use super::Collector::Struct as Collector;
-
 /// Collect the string-valued enum members of one parsed program as
 /// `(Enum.Member, value)` pairs, in declaration order.
 pub fn Fn<'a>(Program:&Program<'a>) -> Vec<(String, String)> {
@@ -24,3 +19,8 @@ pub fn Fn<'a>(Program:&Program<'a>) -> Vec<(String, String)> {
 
 	Collector.Out
 }
+
+use oxc_ast::ast::Program;
+use oxc_ast_visit::Visit;
+
+use super::Collector::Struct as Collector;

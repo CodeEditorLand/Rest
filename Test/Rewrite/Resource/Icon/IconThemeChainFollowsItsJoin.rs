@@ -1,9 +1,3 @@
-use LibraryRest::Rewrite;
-
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
-
 /// The file-icon-theme join expression receives the marker and keeps its join.
 #[test]
 pub fn Fn() {
@@ -22,3 +16,9 @@ pub fn Fn() {
 		},
 	}
 }
+
+use LibraryRest::Rewrite;
+
+use crate::Support::Source::Const as Source;
+use crate::Support::Worker::Const as Worker;
+use crate::Support::WorkerModule::Const as WorkerModule;

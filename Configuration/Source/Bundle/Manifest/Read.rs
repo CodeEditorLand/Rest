@@ -11,13 +11,6 @@
 //!
 //! - It validates the schema only; file verification is `Verify`.
 
-use std::path::Path;
-
-use anyhow::{Result, anyhow, bail};
-
-use super::Constants::Manifest_Schema;
-use super::Model::Manifest::Struct;
-
 impl Struct {
 	/// Read and validate one manifest's schema.
 	pub fn Read(At:&Path) -> Result<Self> {
@@ -40,3 +33,10 @@ impl Struct {
 		Ok(Parsed)
 	}
 }
+
+use std::path::Path;
+
+use anyhow::{Result, anyhow, bail};
+
+use super::Constants::Manifest_Schema;
+use super::Model::Manifest::Struct;

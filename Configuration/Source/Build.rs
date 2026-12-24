@@ -26,16 +26,6 @@
 //! - The `compile` verb does not use this path; it goes through
 //!   `Compiler::Lifecycle::Run::Fn::Fn`.
 
-use std::{
-	collections::hash_map::DefaultHasher,
-	hash::{Hash, Hasher},
-	path::{Path, PathBuf},
-};
-
-use bbtree::BBTreeMap;
-
-use crate::{Compiler, Configuration};
-
 /// Build one entry and return the result map.
 ///
 /// # Errors
@@ -114,3 +104,13 @@ pub async fn Fn(
 
 	Ok(Built)
 }
+
+use std::{
+	collections::hash_map::DefaultHasher,
+	hash::{Hash, Hasher},
+	path::{Path, PathBuf},
+};
+
+use bbtree::BBTreeMap;
+
+use crate::{Compiler, Configuration};

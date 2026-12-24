@@ -8,8 +8,6 @@
 //!
 //! - It borrows the stored text; it does not normalise it.
 
-use super::Enum;
-
 impl Enum {
 	/// The key text, without translator metadata.
 	pub fn As_str(&self) -> &str {
@@ -20,3 +18,5 @@ impl Enum {
 		}
 	}
 }
+
+use super::Enum;

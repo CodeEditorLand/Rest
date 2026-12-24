@@ -9,8 +9,6 @@
 //!
 //! - It keeps the module order as an array.
 
-use crate::NLS::Extract::Contract::Module::Struct as Module;
-
 /// Render modules as VS Code's `nls.keys.json` document.
 pub fn Fn(Modules:&[Module]) -> serde_json::Value {
 	serde_json::Value::Array(
@@ -34,3 +32,5 @@ pub fn Fn(Modules:&[Module]) -> serde_json::Value {
 			.collect(),
 	)
 }
+
+use crate::NLS::Extract::Contract::Module::Struct as Module;

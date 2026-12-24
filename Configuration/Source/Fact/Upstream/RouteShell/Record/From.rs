@@ -14,10 +14,6 @@
 //!   not visited.
 //! - The catalog map is passed through unchanged for the `Desktop` column.
 
-use std::collections::BTreeMap;
-
-use oxc_ast::ast::{BindingPattern, Expression, Program};
-
 /// Collect every `ShellTable` row from one parsed `RouteShell.ts` program.
 pub fn Fn<'a>(
 	Text:&str,
@@ -55,3 +51,7 @@ pub fn Fn<'a>(
 
 	Vec::new()
 }
+
+use std::collections::BTreeMap;
+
+use oxc_ast::ast::{BindingPattern, Expression, Program};

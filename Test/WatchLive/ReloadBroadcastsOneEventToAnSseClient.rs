@@ -1,15 +1,3 @@
-use std::time::Duration;
-
-use clap::Parser;
-
-use LibraryRest::CLI::Parser::Root as CliRoot;
-use LibraryRest::CLI::Run::Build::Watch::Inject;
-use LibraryRest::CLI::Run::Build::Watch::Mount;
-use LibraryRest::CLI::Run::Build::Watch::Pipeline;
-use LibraryRest::CLI::Run::Build::Watch::Reload;
-use LibraryRest::CLI::Run::Build::Watch::Root as WatchRoot;
-use LibraryRest::Rewrite;
-
 /// One broadcast reaches a connected SSE client as one `data: reload` line.
 #[tokio::test]
 pub async fn Fn() {
@@ -20,8 +8,6 @@ pub async fn Fn() {
 		.expect("connect");
 
 	let (mut Reader, mut Writer) = Mut_Stream.into_split();
-
-	use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 	Writer
 		.write_all(b"GET /events HTTP/1.1\r\nHost: localhost\r\n\r\n")
@@ -56,4 +42,18 @@ pub async fn Fn() {
 	let Event_Text = String::from_utf8_lossy(&Event[..Read]);
 
 	assert!(Event_Text.contains("data: reload"), "reload event: {Event_Text}");
+
+	use tokio::io::{AsyncReadExt, AsyncWriteExt};
 }
+
+use std::time::Duration;
+
+use clap::Parser;
+
+use LibraryRest::CLI::Parser::Root as CliRoot;
+use LibraryRest::CLI::Run::Build::Watch::Inject;
+use LibraryRest::CLI::Run::Build::Watch::Mount;
+use LibraryRest::CLI::Run::Build::Watch::Pipeline;
+use LibraryRest::CLI::Run::Build::Watch::Reload;
+use LibraryRest::CLI::Run::Build::Watch::Root as WatchRoot;
+use LibraryRest::Rewrite;

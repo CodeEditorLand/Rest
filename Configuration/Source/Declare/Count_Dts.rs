@@ -1,7 +1,5 @@
 //! # Declare::Count_Dts: count the `.d.ts` files below a directory
 
-use std::path::{Path, PathBuf};
-
 /// Count the `.d.ts` files below a directory.
 pub(super) fn Fn(Root:&Path) -> usize {
 	let mut Total = 0usize;
@@ -31,3 +29,5 @@ pub(super) fn Fn(Root:&Path) -> usize {
 
 	Total
 }
+
+use std::path::{Path, PathBuf};

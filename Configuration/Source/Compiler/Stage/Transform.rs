@@ -22,26 +22,6 @@
 //! - The semantic pass enables enum evaluation; without it the transformer
 //!   panics on an enum.
 
-use std::path::Path;
-
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Program;
-use oxc_semantic::SemanticBuilder;
-use oxc_span::SourceType;
-use oxc_transformer::{
-	CompilerAssumptions,
-	DecoratorOptions,
-	EnvOptions,
-	JsxOptions,
-	JsxRuntime,
-	Module as OxcModule,
-	TransformOptions,
-	Transformer,
-	TypeScriptOptions,
-};
-
-use crate::Configuration;
-
 /// Transform a parsed program in place.
 ///
 /// # Errors
@@ -201,3 +181,23 @@ pub fn Fn<'a>(
 		},
 	}
 }
+
+use std::path::Path;
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Program;
+use oxc_semantic::SemanticBuilder;
+use oxc_span::SourceType;
+use oxc_transformer::{
+	CompilerAssumptions,
+	DecoratorOptions,
+	EnvOptions,
+	JsxOptions,
+	JsxRuntime,
+	Module as OxcModule,
+	TransformOptions,
+	Transformer,
+	TypeScriptOptions,
+};
+
+use crate::Configuration;

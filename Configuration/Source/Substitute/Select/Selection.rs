@@ -1,7 +1,5 @@
 //! # Substitute::Select::Selection
 
-use crate::Substitute::Type;
-
 
 /// The answer to "which contract owns this module".
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -18,3 +16,5 @@ pub enum Enum<'a> {
 		Identities:Vec<String>,
 	},
 }
+
+use crate::Substitute::Type;

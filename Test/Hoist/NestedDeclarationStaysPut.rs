@@ -1,5 +1,3 @@
-use LibraryRest::Hoist;
-
 /// A nested declaration stays inside its enclosing function.
 #[test]
 pub fn Fn() {
@@ -15,3 +13,5 @@ pub fn Fn() {
 		},
 	}
 }
+
+use LibraryRest::Hoist;

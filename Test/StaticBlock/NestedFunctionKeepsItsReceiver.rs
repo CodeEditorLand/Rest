@@ -1,5 +1,3 @@
-use LibraryRest::StaticBlock;
-
 /// A nested function keeps the class name while the block-level reference
 /// becomes `this`.
 #[test]
@@ -25,3 +23,5 @@ pub fn Fn() {
 		},
 	}
 }
+
+use LibraryRest::StaticBlock;

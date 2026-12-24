@@ -1,7 +1,5 @@
 //! # Modules::Roots: the node_modules directories up the path
 
-use std::path::PathBuf;
-
 /// The `node_modules` directories on the path from the working directory to
 /// the filesystem root that exist.
 pub(super) fn Fn() -> Vec<PathBuf> {
@@ -21,3 +19,5 @@ pub(super) fn Fn() -> Vec<PathBuf> {
 
 	Roots
 }
+
+use std::path::PathBuf;

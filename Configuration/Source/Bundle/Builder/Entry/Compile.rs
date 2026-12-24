@@ -10,12 +10,6 @@
 //! - Reads the source with `Read!`; a read or compile failure returns the
 //!   error.
 
-use std::path::Path;
-
-use crate::{Compiler, Configuration};
-
-use super::super::Struct;
-
 impl Struct {
 	/// Compile one entry through `Compiler`, with the bundle's options.
 	pub(in crate::Bundle::Builder) fn Compile(
@@ -47,3 +41,9 @@ impl Struct {
 		Ok(Compiler::Output::Emit::Fn::Fn(Generated.Code, Generated.Map, &Destination))
 	}
 }
+
+use std::path::Path;
+
+use crate::{Compiler, Configuration};
+
+use super::super::Struct;

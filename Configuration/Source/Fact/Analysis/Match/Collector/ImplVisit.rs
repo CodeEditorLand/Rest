@@ -13,20 +13,6 @@
 //!
 //! - Only `CallExpression` and `VariableDeclarator` nodes are matched.
 
-use oxc_ast::ast::{
-	BindingPattern,
-	CallExpression,
-	Expression,
-	Function,
-	ObjectPropertyKind,
-	PropertyKey,
-};
-use oxc_ast_visit::{Visit, walk};
-use oxc_syntax::scope::ScopeFlags;
-
-use super::Struct as Collector;
-use super::super::{Callee, Extract, Hit, Target};
-
 impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_function(&mut self, It:&Function<'a>, Flags:ScopeFlags) {
 		let Previous = self.Current.take();
@@ -312,3 +298,17 @@ impl<'a> Visit<'a> for Collector<'a> {
 		walk::walk_variable_declarator(self, It);
 	}
 }
+
+use oxc_ast::ast::{
+	BindingPattern,
+	CallExpression,
+	Expression,
+	Function,
+	ObjectPropertyKind,
+	PropertyKey,
+};
+use oxc_ast_visit::{Visit, walk};
+use oxc_syntax::scope::ScopeFlags;
+
+use super::Struct as Collector;
+use super::super::{Callee, Extract, Hit, Target};

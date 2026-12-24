@@ -1,5 +1,40 @@
 //! # Schema::Build::Method_From
 
+
+/// Builds one structured method from its name, formal parameters, return type
+/// and source text; the signature is rendered through OXC codegen.
+pub(crate) fn Fn(
+	Name:&str,
+
+	Namespace:&str,
+
+	Params:&FormalParameters<'_>,
+
+	Return_Type:Option<&TSTypeAnnotation<'_>>,
+
+	Text:&str,
+) -> Result<Method, String> {
+	let Structured = API::Params::Method_Fn::Fn(Params, Text);
+
+	let Return = Return_Text(Return_Type, Text);
+
+	let Signature = Render_Signature(Name, &Structured, &Return)?;
+
+	Ok(Method {
+		Name:Name.to_string(),
+
+		Namespace:Namespace.to_string(),
+
+		Params:Structured,
+
+		Return,
+
+		Signature,
+
+		Target:Vec::new(),
+	})
+}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -45,38 +80,3 @@ use crate::Schema::Shape::Method::Struct as Method;
 use crate::Schema::Build::Return_Text::Fn as Return_Text;
 use crate::Schema::Build::Render_Signature::Fn as Render_Signature;
 use crate::Schema::API;
-
-
-/// Builds one structured method from its name, formal parameters, return type
-/// and source text; the signature is rendered through OXC codegen.
-pub(crate) fn Fn(
-	Name:&str,
-
-	Namespace:&str,
-
-	Params:&FormalParameters<'_>,
-
-	Return_Type:Option<&TSTypeAnnotation<'_>>,
-
-	Text:&str,
-) -> Result<Method, String> {
-	let Structured = API::Params::Method_Fn::Fn(Params, Text);
-
-	let Return = Return_Text(Return_Type, Text);
-
-	let Signature = Render_Signature(Name, &Structured, &Return)?;
-
-	Ok(Method {
-		Name:Name.to_string(),
-
-		Namespace:Namespace.to_string(),
-
-		Params:Structured,
-
-		Return,
-
-		Signature,
-
-		Target:Vec::new(),
-	})
-}

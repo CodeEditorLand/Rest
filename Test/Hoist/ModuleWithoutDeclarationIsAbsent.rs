@@ -1,5 +1,3 @@
-use LibraryRest::Hoist;
-
 /// A module with no declaration reports `Absent`.
 #[test]
 pub fn Fn() {
@@ -8,3 +6,5 @@ pub fn Fn() {
 		Hoist::Outcome::Enum::Absent
 	);
 }
+
+use LibraryRest::Hoist;

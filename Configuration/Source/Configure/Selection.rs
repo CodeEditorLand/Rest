@@ -11,8 +11,6 @@
 //! - A selection carries no desired value, only the property, module and
 //!   registration shape.
 
-use super::Subject;
-
 /// One selected configuration property and the module that registers it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
@@ -25,3 +23,5 @@ pub struct Struct {
 	/// Where the registration lives today, as a path inside the module root.
 	pub Module:String,
 }
+
+use super::Subject;

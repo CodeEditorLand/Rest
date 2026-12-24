@@ -9,9 +9,6 @@
 //!
 //! - An unknown helper name yields an empty string.
 
-use super::super::Contract::Names;
-use super::super::Contract::Sources;
-
 /// The definition of one helper, under the local name the emitter chose.
 pub(crate) fn Fn(Name:&str, Local:String) -> String {
 	let Source = match Names::Const.iter().position(|Each| *Each == Name) {
@@ -71,3 +68,6 @@ pub(crate) fn Fn(Name:&str, Local:String) -> String {
 		None => Body,
 	}
 }
+
+use super::super::Contract::Names;
+use super::super::Contract::Sources;

@@ -1,5 +1,9 @@
 //! # Rewrite::Resource::Loader::Module
 
+
+/// The module this operation owns.
+pub const Const:&str = "vs/code/electron-browser/workbench/workbench.js";
+
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Argument;
 use oxc_ast::ast::Expression;
@@ -12,7 +16,3 @@ use crate::Rewrite::Contract::Outcome::Enum as Outcome;
 use crate::Rewrite::Contract::Placement::Struct as Placement;
 use crate::Rewrite::Contract::Witness::Fn as Witness;
 use crate::Patch;
-
-
-/// The module this operation owns.
-pub const Const:&str = "vs/code/electron-browser/workbench/workbench.js";

@@ -43,8 +43,6 @@ pub mod SingleFile;
 
 pub mod Watch;
 
-use crate::Bundle::Mode;
-
 /// The bundler options.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -106,3 +104,5 @@ pub struct Struct {
 	/// Keep function names when minifying.
 	pub KeepNames:bool,
 }
+
+use crate::Bundle::Mode;

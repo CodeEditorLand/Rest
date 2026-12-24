@@ -1,7 +1,5 @@
 //! # Rewrite::Shapes::Webview::Contract::Effect
 
-use regex::Regex;
-
 
 /// What one webview transform did.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -15,3 +13,5 @@ pub enum Enum {
 	/// A patch could not apply because its anchor is absent.
 	Refused(String),
 }
+
+use regex::Regex;

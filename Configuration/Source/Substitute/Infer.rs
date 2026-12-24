@@ -26,17 +26,6 @@
 //! - `Verify` compares names only; an empty result is not a claim that the two
 //!   modules behave alike.
 
-use bbtree::unsync::BBTreeSet;
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::ImportOrExportKind;
-use oxc_ast::ast::ModuleExportName;
-use oxc_ast::ast::Statement;
-
-use crate::Substitute::Type;
-use crate::Substitute::Infer::Declare::Fn as Declare;
-use crate::Substitute::Infer::Specifiers::Fn as Specifiers;
-
 pub mod Surface;
 
 pub mod Resolution;
@@ -104,3 +93,14 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface::Struct, Vec<String>> {
 
 	Ok(Surface)
 }
+
+use bbtree::unsync::BBTreeSet;
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Declaration;
+use oxc_ast::ast::ImportOrExportKind;
+use oxc_ast::ast::ModuleExportName;
+use oxc_ast::ast::Statement;
+
+use crate::Substitute::Type;
+use crate::Substitute::Infer::Declare::Fn as Declare;
+use crate::Substitute::Infer::Specifiers::Fn as Specifiers;

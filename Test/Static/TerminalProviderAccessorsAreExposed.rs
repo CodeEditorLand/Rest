@@ -1,10 +1,3 @@
-use LibraryRest::Fact::Analysis::Kinds;
-use LibraryRest::Fact::Analysis::Match;
-
-use oxc_allocator::Allocator;
-
-use oxc_span::SourceType;
-
 /// The accessor exposes every terminal provider callback registry.
 #[test]
 pub fn Fn() {
@@ -37,3 +30,10 @@ pub fn Fn() {
 		assert!(Accessor.contains(Service), "the accessor imports {Service}");
 	}
 }
+
+use LibraryRest::Fact::Analysis::Kinds;
+use LibraryRest::Fact::Analysis::Match;
+
+use oxc_allocator::Allocator;
+
+use oxc_span::SourceType;

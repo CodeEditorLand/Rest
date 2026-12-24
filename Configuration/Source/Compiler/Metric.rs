@@ -13,8 +13,6 @@
 //! - `Error` is never incremented by the compiler.
 //! - No rate is computed; fields are raw totals.
 
-use std::time::Duration;
-
 /// The running totals one build reports.
 #[derive(Debug, Default)]
 pub struct Struct {
@@ -30,3 +28,5 @@ pub struct Struct {
 	/// Files that failed; never incremented by the compiler.
 	pub Error:usize,
 }
+
+use std::time::Duration;

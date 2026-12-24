@@ -20,12 +20,6 @@
 //!   both.
 //! - Fold refusals do not change the returned `Ok`.
 
-use crate::{Compiler, Configuration};
-
-use super::super::super::Options;
-use super::Struct;
-use super::super::Compile::Defines;
-
 /// Run `Compile`: one build over the selected root.
 pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 	Compiler::Lifecycle::Run::Fn::Fn(
@@ -113,3 +107,9 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 
 	Ok(())
 }
+
+use crate::{Compiler, Configuration};
+
+use super::super::super::Options;
+use super::Struct;
+use super::super::Compile::Defines;

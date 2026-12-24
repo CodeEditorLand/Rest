@@ -1,8 +1,3 @@
-use LibraryRest::Replace;
-
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::Source::Const as Source;
-
 /// A rule that does not match its literal leaves the other paths intact.
 #[test]
 pub fn Fn() {
@@ -24,3 +19,8 @@ pub fn Fn() {
 		},
 	}
 }
+
+use LibraryRest::Replace;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::Source::Const as Source;

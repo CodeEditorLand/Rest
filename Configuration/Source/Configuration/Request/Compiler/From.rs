@@ -16,11 +16,6 @@
 //! - AMD and UMD parse to their own variants and are refused later by the
 //!   transformer, not here.
 
-use crate::Configuration::Request::Effective::Model::Declared::Struct as Declared;
-use crate::Configuration::ModuleFormat;
-
-use super::Struct;
-
 impl Struct {
 	/// Build the compiler options from the pinned upstream declarations.
 	///
@@ -87,3 +82,8 @@ impl Struct {
 		Each
 	}
 }
+
+use crate::Configuration::Request::Effective::Model::Declared::Struct as Declared;
+use crate::Configuration::ModuleFormat;
+
+use super::Struct;

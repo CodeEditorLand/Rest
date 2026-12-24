@@ -10,8 +10,6 @@
 //!
 //! - An unreadable or empty digest yields `None`.
 
-use super::super::Runner;
-
 impl Runner {
 	/// The raw build identity the turbo packages receive as `Increment`: the
 	/// digest of the Rest tree's compiled modules, so every rebuilt script set
@@ -24,3 +22,5 @@ impl Runner {
 			.filter(|Digest| !Digest.is_empty())
 	}
 }
+
+use super::super::Runner;

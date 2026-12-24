@@ -1,7 +1,5 @@
 //! # Disable::Selection: one selected subject and the module that realises it
 
-use super::Subject::Enum as Subject;
-
 /// One selected subject and the module that currently realises it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
@@ -11,3 +9,5 @@ pub struct Struct {
 	/// Where the subject is realised today, as a path inside the module root.
 	pub Module:String,
 }
+
+use super::Subject::Enum as Subject;

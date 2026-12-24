@@ -12,8 +12,6 @@
 //! - Orders by the author date string, not the commit graph.
 //! - A key absent for a revision is invisible: gaps are not recorded.
 
-use bbtree::unsync::BBTreeMap;
-
 /// Per `kind|id` first/last seen revision and date, oldest-first.
 pub fn Fn(
 	Receipts:&[super::super::Contract::Receipt::Struct],
@@ -55,3 +53,5 @@ pub fn Fn(
 
 	Seen.into_values().collect()
 }
+
+use bbtree::unsync::BBTreeMap;

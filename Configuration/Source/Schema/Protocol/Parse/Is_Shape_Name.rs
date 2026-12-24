@@ -1,5 +1,18 @@
 //! # Schema::Protocol::Parse::Is_Shape_Name
 
+
+/// Whether `Name` is a `*Shape` interface name, optionally digit-suffixed
+/// (`Shape2`).
+pub(crate) fn Fn(Name:&str) -> bool {
+	if Name.ends_with("Shape") {
+		return true;
+	}
+
+	let Trimmed = Name.trim_end_matches(|Each:char| Each.is_ascii_digit());
+
+	Trimmed.len() < Name.len() && Trimmed.ends_with("Shape")
+}
+
 use bbtree::unsync::BBTreeMap;
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
@@ -30,16 +43,3 @@ use oxc_span::GetSpan;
 use oxc_span::Span;
 use serde::Deserialize;
 use serde::Serialize;
-
-
-/// Whether `Name` is a `*Shape` interface name, optionally digit-suffixed
-/// (`Shape2`).
-pub(crate) fn Fn(Name:&str) -> bool {
-	if Name.ends_with("Shape") {
-		return true;
-	}
-
-	let Trimmed = Name.trim_end_matches(|Each:char| Each.is_ascii_digit());
-
-	Trimmed.len() < Name.len() && Trimmed.ends_with("Shape")
-}

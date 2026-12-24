@@ -15,10 +15,6 @@
 //! - The comment uses the output file name; a missing file name falls back to
 //!   the empty string.
 
-use std::path::Path;
-
-use super::Struct;
-
 /// Finish the emitted text: map comment, then the inlined runtime.
 pub fn Fn(Code:String, Map:Option<String>, Output:&Path) -> Struct {
 	let Code = match &Map {
@@ -42,3 +38,7 @@ pub fn Fn(Code:String, Map:Option<String>, Output:&Path) -> Struct {
 
 	Struct { Code, Map }
 }
+
+use std::path::Path;
+
+use super::Struct;

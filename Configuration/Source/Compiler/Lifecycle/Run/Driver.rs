@@ -16,13 +16,6 @@
 //! - A panicked worker task is reported as a `Read` diagnostic named
 //!   `<worker>`.
 
-use std::sync::Arc;
-
-use crate::{
-	Compiler,
-	Compiler::Lifecycle::Run::{Diagnostic, One},
-};
-
 /// Compile every file, reporting each failure through `Report` in file order;
 /// returns the success count and the failed diagnostics.
 pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
@@ -58,8 +51,6 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 		},
 
 		true => {
-			use futures::StreamExt;
-
 			let mut Results:Vec<(usize, Result<(), Diagnostic::Struct>)> =
 				futures::stream::iter(Files.into_iter().enumerate())
 					.map(|(Index, (File, Root))| {
@@ -93,6 +84,8 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 			// Concurrent work finishes in any order; the report does not.
 			Results.sort_by_key(|(Index, _)| *Index);
 
+			use futures::StreamExt;
+
 			for (_, Outcome) in Results {
 				match Outcome {
 					Ok(()) => {
@@ -111,3 +104,10 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 
 	(Count, Failed)
 }
+
+use std::sync::Arc;
+
+use crate::{
+	Compiler,
+	Compiler::Lifecycle::Run::{Diagnostic, One},
+};

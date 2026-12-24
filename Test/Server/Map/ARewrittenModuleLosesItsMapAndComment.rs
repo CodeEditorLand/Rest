@@ -1,8 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use crate::Support::Fixture::Struct as Fixture;
-use crate::Support::Write::Fn as Write;
-
 /// `Map::Fn` removes the sibling map and the source-map comment, returning the
 /// number of maps removed.
 #[test]
@@ -32,3 +27,8 @@ pub fn Fn() {
 
 	assert!(Text.contains("export const A = 1;"));
 }
+
+use std::path::{Path, PathBuf};
+
+use crate::Support::Fixture::Struct as Fixture;
+use crate::Support::Write::Fn as Write;

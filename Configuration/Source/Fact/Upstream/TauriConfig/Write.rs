@@ -12,8 +12,6 @@
 //! - Does not sort or validate the rows; they are written as given.
 //! - Creates the directory when absent.
 
-use std::path::Path;
-
 /// Write the reflected rows to `<Dir>/tauriConfig.json`.
 ///
 /// # Errors
@@ -36,3 +34,5 @@ pub fn Fn(
 
 	Ok(Rows.len())
 }
+
+use std::path::Path;

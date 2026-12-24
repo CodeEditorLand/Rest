@@ -1,10 +1,3 @@
-use bbtree::unsync::BBTreeSet;
-
-use LibraryRest::Plan;
-
-use crate::Support::Wave::Fn as Wave;
-use crate::Support::Names::Fn as Names;
-
 /// A pass with one resource read and one written.
 pub fn Fn(
 	Identity:&str,
@@ -25,3 +18,10 @@ pub fn Fn(
 		Writes:Writes.iter().map(|Each| Each.to_string()).collect(),
 	}
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use LibraryRest::Plan;
+
+use crate::Support::Wave::Fn as Wave;
+use crate::Support::Names::Fn as Names;

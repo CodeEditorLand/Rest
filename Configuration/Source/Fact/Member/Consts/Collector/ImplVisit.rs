@@ -10,11 +10,6 @@
 //! - Only all-caps or channel-shaped names are collected; no constant
 //!   evaluation.
 
-use oxc_ast::ast::{BindingPattern, Expression, VariableDeclarator};
-use oxc_ast_visit::{Visit, walk};
-
-use super::Struct as Collector;
-
 impl<'a> Visit<'a> for Collector {
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
 		let BindingPattern::BindingIdentifier(Ident) = &It.id else {
@@ -62,3 +57,8 @@ impl<'a> Visit<'a> for Collector {
 		walk::walk_variable_declarator(self, It);
 	}
 }
+
+use oxc_ast::ast::{BindingPattern, Expression, VariableDeclarator};
+use oxc_ast_visit::{Visit, walk};
+
+use super::Struct as Collector;

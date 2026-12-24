@@ -1,9 +1,5 @@
 //! # Server::Staging::Recover
 
-use std::path::Path;
-
-use anyhow::Context as _;
-
 
 /// Put the previous tree back when a swap was interrupted between its two
 /// renames.
@@ -21,3 +17,7 @@ pub fn Fn(Final:&str, Previous:&str) -> anyhow::Result<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use anyhow::Context as _;

@@ -9,9 +9,6 @@
 //!
 //! - It dispatches only; each action owns its behaviour.
 
-use super::super::Kind::Enum as Kind;
-use super::super::Runner;
-
 impl Runner {
 	/// Run the action for one changed owner.
 	pub async fn Apply(&self, Kind:&Kind) -> Result<(), String> {
@@ -28,3 +25,6 @@ impl Runner {
 		}
 	}
 }
+
+use super::super::Kind::Enum as Kind;
+use super::super::Runner;

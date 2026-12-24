@@ -1,9 +1,3 @@
-use oxc_allocator::Allocator;
-
-use oxc_span::SourceType;
-
-use crate::Support::Text::Const as Text;
-
 /// The `vscode.d.ts` inventory serializes with camelCase keys and round-trips.
 #[test]
 pub fn Fn() {
@@ -37,3 +31,9 @@ pub fn Fn() {
 
 	assert_eq!(Back, Dts);
 }
+
+use oxc_allocator::Allocator;
+
+use oxc_span::SourceType;
+
+use crate::Support::Text::Const as Text;

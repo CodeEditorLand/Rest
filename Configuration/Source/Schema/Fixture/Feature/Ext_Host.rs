@@ -1,5 +1,11 @@
 //! # Schema::Fixture::Feature::Ext_Host
 
+
+/// Builds the `extHost.api.impl.ts` fixture text from `Model.Methods`.
+pub fn Fn(Model:&Model) -> Result<String, String> {
+	Ok(Ext_Host_With_Prelude(Model)?.0)
+}
+
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -35,9 +41,3 @@ use oxc_span::SourceType;
 
 use crate::Schema::Shape::Model::Struct as Model;
 use crate::Schema::Fixture::Feature::Ext_Host_With_Prelude::Fn as Ext_Host_With_Prelude;
-
-
-/// Builds the `extHost.api.impl.ts` fixture text from `Model.Methods`.
-pub fn Fn(Model:&Model) -> Result<String, String> {
-	Ok(Ext_Host_With_Prelude(Model)?.0)
-}

@@ -1,9 +1,5 @@
 //! # Bundler::Options: one Rolldown bundle request
 
-use std::path::PathBuf;
-
-use rolldown::{OutputFormat, Platform, SourceMapType};
-
 /// One Rolldown bundle request.
 pub struct Struct {
 	/// Working directory for resolution.
@@ -57,3 +53,7 @@ pub struct Struct {
 }
 
 pub mod New;
+
+use std::path::PathBuf;
+
+use rolldown::{OutputFormat, Platform, SourceMapType};

@@ -1,5 +1,3 @@
-use LibraryRest::Identity;
-
 /// Every handle type is four bytes wide.
 #[test]
 pub fn Fn() {
@@ -11,3 +9,5 @@ pub fn Fn() {
 
 	assert_eq!(std::mem::size_of::<Identity::SymbolID::Struct>(), 4);
 }
+
+use LibraryRest::Identity;

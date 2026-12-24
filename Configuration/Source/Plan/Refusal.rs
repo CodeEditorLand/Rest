@@ -1,8 +1,5 @@
 //! # Plan::Refusal: why a set of passes could not be planned
 
-use super::ID::Type as ID;
-use super::Set::Type as Set;
-
 /// Why a set of passes could not be planned.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
@@ -19,3 +16,6 @@ pub enum Enum {
 	/// them.
 	UnorderedConflict { Left:ID, Right:ID, Resources:Set },
 }
+
+use super::ID::Type as ID;
+use super::Set::Type as Set;

@@ -12,11 +12,6 @@
 //! - The preloaded table is merged with the file-local constants as the
 //!   visitor walks.
 
-use oxc_ast_visit::Visit;
-
-use super::super::Collector::Struct as Collector;
-use super::super::Helper::Helpers_Of;
-
 /// The matcher with an external key table (`Enum.Member -> value`) preloaded
 /// into the constant map: a cross-file enum member resolves like a file-local
 /// constant.
@@ -61,3 +56,8 @@ pub fn Fn<'a>(
 
 	Collector.Out
 }
+
+use oxc_ast_visit::Visit;
+
+use super::super::Collector::Struct as Collector;
+use super::super::Helper::Helpers_Of;

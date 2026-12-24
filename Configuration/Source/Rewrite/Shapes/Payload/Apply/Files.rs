@@ -1,18 +1,5 @@
 //! # Rewrite::Shapes::Payload::Apply::Files
 
-use std::borrow::Cow;
-use std::path::Path;
-use std::path::PathBuf;
-
-use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;
-use crate::Rewrite::Shapes::Payload::Contract::Sheet::Struct as Sheet;
-use crate::Rewrite::Shapes::Payload::Contract::Refusal::Struct as Refusal;
-use crate::Rewrite::Shapes::Payload::Contract::Report::Struct as Report;
-use crate::Rewrite::Shapes::Payload::Table::Sheet_Table::Const as Sheet_Table;
-use crate::Rewrite::Shapes::Payload::Live::Live_Dir::Fn as Live_Dir;
-use crate::Rewrite::Shapes::Payload::Live::Sheet_Text::Fn as Sheet_Text;
-use crate::Rewrite::Shapes::Payload::Apply::Collect::Fn as Collect;
-
 
 /// Append the stylesheet payloads to every owned sheet under `Root`, and apply
 /// the webview shell patches to the owned `pre/index.html` file.
@@ -140,3 +127,16 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 
 	Report
 }
+
+use std::borrow::Cow;
+use std::path::Path;
+use std::path::PathBuf;
+
+use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;
+use crate::Rewrite::Shapes::Payload::Contract::Sheet::Struct as Sheet;
+use crate::Rewrite::Shapes::Payload::Contract::Refusal::Struct as Refusal;
+use crate::Rewrite::Shapes::Payload::Contract::Report::Struct as Report;
+use crate::Rewrite::Shapes::Payload::Table::Sheet_Table::Const as Sheet_Table;
+use crate::Rewrite::Shapes::Payload::Live::Live_Dir::Fn as Live_Dir;
+use crate::Rewrite::Shapes::Payload::Live::Sheet_Text::Fn as Sheet_Text;
+use crate::Rewrite::Shapes::Payload::Apply::Collect::Fn as Collect;

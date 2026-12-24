@@ -1,8 +1,5 @@
 //! # Insert::Fn: insert a payload after the first occurrence of an anchor
 
-use super::Fingerprint::Fn as Fingerprint;
-use super::Outcome::Enum as Outcome;
-
 /// Insert a payload after the first occurrence of an anchor.
 pub fn Fn(Text:&str, Anchor:&str, Payload:&str, Marker:&str) -> Outcome {
 	// The fingerprint lives inside the comment: a bare hex digest after `*/`
@@ -76,3 +73,6 @@ pub fn Fn(Text:&str, Anchor:&str, Payload:&str, Marker:&str) -> Outcome {
 
 	Outcome::Inserted(Result)
 }
+
+use super::Fingerprint::Fn as Fingerprint;
+use super::Outcome::Enum as Outcome;

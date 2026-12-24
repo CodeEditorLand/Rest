@@ -12,8 +12,6 @@
 //!   the outer static member.
 //! - A computed member or parenthesised callee answers `None`.
 
-use oxc_ast::ast::Expression;
-
 /// The callee name for an identifier or static member call.
 pub fn Fn(Callee:&Expression<'_>) -> Option<String> {
 	match Callee {
@@ -26,3 +24,5 @@ pub fn Fn(Callee:&Expression<'_>) -> Option<String> {
 		_ => None,
 	}
 }
+
+use oxc_ast::ast::Expression;

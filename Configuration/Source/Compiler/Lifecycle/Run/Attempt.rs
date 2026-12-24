@@ -18,19 +18,6 @@
 //! - `Parallel` caps workers at the machine parallelism or 16, whichever is
 //!   smaller; a single-core machine takes the sequential path.
 
-use std::sync::Arc;
-
-use crate::{
-	Compiler::{self, Metric},
-	Configuration,
-};
-
-use super::Diagnostic;
-use super::Driver;
-use super::Failure;
-use super::Summary;
-use super::Walk;
-
 /// Compile every matching file below the entry root, handing each failed file
 /// to `Report` as it happens.
 ///
@@ -147,3 +134,16 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 		false => Err(Failure::Enum::Diagnostic(Failed)),
 	}
 }
+
+use std::sync::Arc;
+
+use crate::{
+	Compiler::{self, Metric},
+	Configuration,
+};
+
+use super::Diagnostic;
+use super::Driver;
+use super::Failure;
+use super::Summary;
+use super::Walk;

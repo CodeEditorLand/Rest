@@ -27,9 +27,6 @@ pub mod Property;
 
 pub mod Spelling;
 
-use oxc_ast::ast::{CallExpression, Expression};
-use oxc_span::GetSpan;
-
 /// The key and its start offset for one `Arg` spelling, with the `Const` and
 /// `Text` value forms.
 pub fn Fn(
@@ -102,3 +99,6 @@ pub fn Fn(
 		},
 	}
 }
+
+use oxc_ast::ast::{CallExpression, Expression};
+use oxc_span::GetSpan;

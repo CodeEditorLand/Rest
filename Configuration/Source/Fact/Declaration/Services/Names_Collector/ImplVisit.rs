@@ -9,11 +9,6 @@
 //!
 //! - It records names only, not bindings.
 
-use oxc_ast::ast::IdentifierReference;
-use oxc_ast_visit::{Visit, walk};
-
-use super::Struct as Collector;
-
 impl<'a> Visit<'a> for Collector {
 	/// Record every identifier reference name in the program.
 	fn visit_identifier_reference(&mut self, It:&IdentifierReference<'a>) {
@@ -22,3 +17,8 @@ impl<'a> Visit<'a> for Collector {
 		walk::walk_identifier_reference(self, It);
 	}
 }
+
+use oxc_ast::ast::IdentifierReference;
+use oxc_ast_visit::{Visit, walk};
+
+use super::Struct as Collector;

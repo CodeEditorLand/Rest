@@ -26,13 +26,6 @@
 //! Because: the package set is derived from the tree and the manifest rather
 //! than kept as a hand-maintained list.
 
-use bbtree::unsync::BBTreeMap;
-use bbtree::unsync::BBTreeSet;
-
-use crate::Server::File;
-use crate::Layout;
-use crate::Server::Dependency::Sides::Fn as Sides;
-
 #[path = "Dependency/Package.rs"]
 pub mod Package;
 
@@ -116,3 +109,10 @@ pub fn Fn(Paths:&Layout::Struct, Out:&str) -> anyhow::Result<Vec<Package::Struct
 
 	Ok(Referenced.into_iter().map(|(_, Each)| Each).collect())
 }
+
+use bbtree::unsync::BBTreeMap;
+use bbtree::unsync::BBTreeSet;
+
+use crate::Server::File;
+use crate::Layout;
+use crate::Server::Dependency::Sides::Fn as Sides;

@@ -1,5 +1,3 @@
-use LibraryRest::Exclude;
-
 /// The `main.js` entry name is owned by the `Bootstrap` family.
 #[test]
 pub fn Fn() {
@@ -9,3 +7,5 @@ pub fn Fn() {
 			.any(|Each| Each.Identity == "Bootstrap")
 	);
 }
+
+use LibraryRest::Exclude;

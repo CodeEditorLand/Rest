@@ -9,8 +9,6 @@
 //!
 //! - It does not create the directory; `Fn` does.
 
-use std::path::Path;
-
 /// Write one pretty-printed JSON table into `Dir`.
 pub(super) fn Fn<Data:serde::Serialize>(
 	Dir:&Path,
@@ -30,3 +28,5 @@ pub(super) fn Fn<Data:serde::Serialize>(
 
 	Ok(())
 }
+
+use std::path::Path;

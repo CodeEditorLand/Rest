@@ -1,7 +1,5 @@
 //! # Substitute::Contract::Service::AbstractUpdateService
 
-use crate::Substitute::Type;
-
 
 /// The browser workbench update service, replaced by the same Mountain-backed
 /// provider.
@@ -31,3 +29,5 @@ pub fn Fn() -> Type::Substitution::Struct {
 		Surface:Type::Surface::Enum::Registration,
 	}
 }
+
+use crate::Substitute::Type;

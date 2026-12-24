@@ -1,7 +1,3 @@
-use LibraryRest::Patch;
-
-use crate::Support::Replace::Fn as Replace;
-
 /// A span whose bytes differ from `Expected` is refused as `Drift`.
 #[test]
 pub fn Fn() {
@@ -10,3 +6,7 @@ pub fn Fn() {
 		Err(Patch::Refusal::Enum::Drift)
 	);
 }
+
+use LibraryRest::Patch;
+
+use crate::Support::Replace::Fn as Replace;

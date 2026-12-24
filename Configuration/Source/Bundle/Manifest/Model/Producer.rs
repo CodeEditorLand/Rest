@@ -8,8 +8,6 @@
 //!
 //! - It records only name and package version.
 
-use serde::{Deserialize, Serialize};
-
 /// The producer identity recorded in the manifest.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -20,3 +18,5 @@ pub struct Struct {
 	/// The producer's package version.
 	pub Version:String,
 }
+
+use serde::{Deserialize, Serialize};

@@ -11,10 +11,6 @@
 //!
 //! - A motif is only a callee name and line.
 
-use oxc_ast_visit::Visit;
-
-use super::Collector::Struct as Collector;
-
 /// Collect the callee motifs of one parsed program.
 pub fn Fn<'a>(
 	Text:&'a str,
@@ -33,3 +29,7 @@ pub fn Fn<'a>(
 
 	Collector.Out
 }
+
+use oxc_ast_visit::Visit;
+
+use super::Collector::Struct as Collector;

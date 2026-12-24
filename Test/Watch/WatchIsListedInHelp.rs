@@ -1,12 +1,3 @@
-use std::time::Duration;
-
-use clap::{CommandFactory, Parser};
-
-use LibraryRest::CLI::Parser::Root;
-use LibraryRest::CLI::Run;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-
 /// A verb the parser does not name cannot be invoked: `--help` is the whole
 /// contract for what a person may ask for.
 #[test]
@@ -28,3 +19,12 @@ pub fn Fn() {
 		"`Compile` is missing from --help: {Listed:?}"
 	);
 }
+
+use std::time::Duration;
+
+use clap::{CommandFactory, Parser};
+
+use LibraryRest::CLI::Parser::Root;
+use LibraryRest::CLI::Run;
+use LibraryRest::Compiler;
+use LibraryRest::Configuration;

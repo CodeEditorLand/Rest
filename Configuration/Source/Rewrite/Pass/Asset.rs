@@ -35,10 +35,10 @@ pub mod Matching;
 
 pub mod Mounts;
 
-pub use Matching::*;
-
-pub use Mounts::*;
-
 #[cfg(test)]
 #[path = "Asset/Tests/Tests.rs"]
 mod Tests;
+
+pub use Matching::*;
+
+pub use Mounts::*;

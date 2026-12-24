@@ -26,8 +26,6 @@ pub mod Fn;
 
 pub mod ImplDefault;
 
-use crate::Worker::Kind;
-
 /// The worker options.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -46,3 +44,5 @@ pub struct Struct {
 	/// Scripts prepended to the worker bootstrap.
 	pub BootstrapScripts:Vec<String>,
 }
+
+use crate::Worker::Kind;

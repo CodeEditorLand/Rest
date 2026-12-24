@@ -1,5 +1,11 @@
 //! # Schema::Collect::Is_Register_Provider
 
+
+/// Whether a method name is a `register*Provider` method.
+pub(crate) fn Fn(Name:&str) -> bool {
+	Name.starts_with("register") && Name.ends_with("Provider")
+}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -41,9 +47,3 @@ use oxc_span::SPAN;
 use oxc_span::SourceType;
 use serde::Deserialize;
 use serde::Serialize;
-
-
-/// Whether a method name is a `register*Provider` method.
-pub(crate) fn Fn(Name:&str) -> bool {
-	Name.starts_with("register") && Name.ends_with("Provider")
-}

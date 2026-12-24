@@ -1,7 +1,5 @@
 //! # Rewrite::Shapes::Webview::ServiceWorker::Blob_Program
 
-use regex::Regex;
-
 
 /// The compiled `Webview/BlobScript.ts` program: the blob-URL rewrite body.
 /// Live when the watch compiled it.
@@ -12,3 +10,5 @@ pub(crate) fn Fn() -> String {
 		crate::Rewrite::Macro::Compiled::Compiled!("Webview", "BlobScript"),
 	)
 }
+
+use regex::Regex;

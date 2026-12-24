@@ -9,8 +9,6 @@
 //!
 //! - The extension is matched lowercase; unknown extensions are binary.
 
-use std::path::Path;
-
 /// Content type by file extension.
 pub(super) fn Fn(Path:&Path) -> &'static str {
 	let Extension = Path
@@ -57,3 +55,5 @@ pub(super) fn Fn(Path:&Path) -> &'static str {
 		_ => "application/octet-stream",
 	}
 }
+
+use std::path::Path;

@@ -1,5 +1,3 @@
-use LibraryRest::Identity;
-
 /// The same name returns the same handle and adds one name to the space.
 #[test]
 pub fn Fn() {
@@ -9,3 +7,5 @@ pub fn Fn() {
 
 	assert_eq!(Snapshot.Module.Len(), 1);
 }
+
+use LibraryRest::Identity;

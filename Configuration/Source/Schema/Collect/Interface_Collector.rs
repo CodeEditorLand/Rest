@@ -1,5 +1,21 @@
 //! # Schema::Collect::Interface_Collector
 
+
+/// Collects the `ILanguageFeaturesService` interface declaration.
+pub(crate) struct Struct<'a> {
+	/// Source text the AST spans index into.
+	pub(crate) Text:&'a str,
+
+	/// Collected interface declarations, in source order.
+	pub(crate) Out:Vec<Interface>,
+
+	/// First signature-rendering refusal, when one occurred.
+	pub(crate) Error:Option<String>,
+}
+
+#[path = "Interface_Collector/ImplVisit.rs"]
+pub mod ImplVisit;
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -42,19 +58,3 @@ use oxc_span::SourceType;
 use serde::Deserialize;
 use serde::Serialize;
 use crate::Schema::Shape::Interface::Struct as Interface;
-
-
-/// Collects the `ILanguageFeaturesService` interface declaration.
-pub(crate) struct Struct<'a> {
-	/// Source text the AST spans index into.
-	pub(crate) Text:&'a str,
-
-	/// Collected interface declarations, in source order.
-	pub(crate) Out:Vec<Interface>,
-
-	/// First signature-rendering refusal, when one occurred.
-	pub(crate) Error:Option<String>,
-}
-
-#[path = "Interface_Collector/ImplVisit.rs"]
-pub mod ImplVisit;

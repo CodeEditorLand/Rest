@@ -1,5 +1,30 @@
 //! # Schema::Build::Parse_Type
 
+
+/// Parses one type text into an OXC type node.
+pub(crate) fn Fn<'a>(
+	Text:&str,
+
+	Allocator:&'a Allocator,
+) -> Result<TSType<'a>, String> {
+	let Stub = Allocator.alloc_str(&format!("type __Tail = {Text};"));
+
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn::Fn(Allocator, Stub, SourceType::ts());
+
+	if !Parsed.diagnostics.is_empty() {
+		return Err(format!("invalid type `{Text}`"));
+	}
+
+	for Each in Parsed.program.body {
+		if let Statement::TSTypeAliasDeclaration(Decl) = Each {
+			return Ok(Decl.unbox().type_annotation);
+		}
+	}
+
+	Err(format!("no type parsed for `{Text}`"))
+}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -41,28 +66,3 @@ use oxc_span::SPAN;
 use oxc_span::SourceType;
 use serde::Deserialize;
 use serde::Serialize;
-
-
-/// Parses one type text into an OXC type node.
-pub(crate) fn Fn<'a>(
-	Text:&str,
-
-	Allocator:&'a Allocator,
-) -> Result<TSType<'a>, String> {
-	let Stub = Allocator.alloc_str(&format!("type __Tail = {Text};"));
-
-	let Parsed =
-		Syntactic::TypeScript::Parse::Fn::Fn(Allocator, Stub, SourceType::ts());
-
-	if !Parsed.diagnostics.is_empty() {
-		return Err(format!("invalid type `{Text}`"));
-	}
-
-	for Each in Parsed.program.body {
-		if let Statement::TSTypeAliasDeclaration(Decl) = Each {
-			return Ok(Decl.unbox().type_annotation);
-		}
-	}
-
-	Err(format!("no type parsed for `{Text}`"))
-}

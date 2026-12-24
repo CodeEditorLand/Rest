@@ -13,11 +13,6 @@
 //! - Mountain `Target`, `node_modules`, `Documentation` and
 //!   `Configuration/Generated` subtrees are ignored.
 
-use std::path::Path;
-
-use super::super::Kind::Enum as Kind;
-use crate::CLI::Run::Build::Watch::Root;
-
 /// Map a changed path to the action that owns it.
 pub fn Fn(
 	Land:&Path,
@@ -115,3 +110,8 @@ pub fn Fn(
 
 	None
 }
+
+use std::path::Path;
+
+use super::super::Kind::Enum as Kind;
+use crate::CLI::Run::Build::Watch::Root;

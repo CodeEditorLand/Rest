@@ -14,10 +14,6 @@
 //!   parentheses and literals resolve.
 //! - Addition is string concatenation.
 
-use std::collections::BTreeMap;
-
-use oxc_ast::ast::{BinaryOperator, Expression};
-
 /// Resolve one path expression through the constant table.
 pub fn Fn(
 	Expression:&Expression<'_>,
@@ -46,3 +42,7 @@ pub fn Fn(
 		Other => super::Literal::Fn(Other),
 	}
 }
+
+use std::collections::BTreeMap;
+
+use oxc_ast::ast::{BinaryOperator, Expression};

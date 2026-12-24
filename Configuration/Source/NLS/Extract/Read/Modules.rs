@@ -12,12 +12,6 @@
 //!
 //! - Omits a module whose calls have no literal key and default message.
 
-use std::path::Path;
-
-use super::super::Contract::Module::Struct as Module;
-use super::super::Helper::Module_ID;
-use super::super::Helper::Module_Of;
-
 /// Every module under one tree that declares a localization, in sorted file
 /// order.
 pub fn Fn(Root:&Path) -> Vec<Module> {
@@ -69,3 +63,9 @@ pub fn Fn(Root:&Path) -> Vec<Module> {
 
 	Out
 }
+
+use std::path::Path;
+
+use super::super::Contract::Module::Struct as Module;
+use super::super::Helper::Module_ID;
+use super::super::Helper::Module_Of;

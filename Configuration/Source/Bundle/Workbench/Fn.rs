@@ -34,20 +34,6 @@
 //! - The transformed Electron and Sessions entries are temporary siblings of
 //!   the compiled entry and are removed after the bundle attempt.
 
-use std::path::{Path, PathBuf};
-
-use anyhow::{Result, anyhow, bail};
-use rolldown::{OutputFormat, Platform};
-
-use super::super::Manifest::Constants::{Manifest_Schema, Request_Schema};
-use super::super::Manifest::Model::File::Struct as File;
-use super::super::Manifest::Model::Inputs::Struct as Inputs;
-use super::super::Manifest::Model::Manifest::Struct as Manifest;
-use super::super::Manifest::Model::Producer::Struct as Producer;
-use super::super::Manifest::Model::Request::Struct as Request;
-use super::super::Manifest::Model::Runtime::Struct as Runtime;
-use super::{Entries, Entry, Input, Publish};
-
 /// Bundle the workbench for one request into `Out`.
 ///
 /// # Errors
@@ -305,3 +291,17 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 
 	Ok(Published)
 }
+
+use std::path::{Path, PathBuf};
+
+use anyhow::{Result, anyhow, bail};
+use rolldown::{OutputFormat, Platform};
+
+use super::super::Manifest::Constants::{Manifest_Schema, Request_Schema};
+use super::super::Manifest::Model::File::Struct as File;
+use super::super::Manifest::Model::Inputs::Struct as Inputs;
+use super::super::Manifest::Model::Manifest::Struct as Manifest;
+use super::super::Manifest::Model::Producer::Struct as Producer;
+use super::super::Manifest::Model::Request::Struct as Request;
+use super::super::Manifest::Model::Runtime::Struct as Runtime;
+use super::{Entries, Entry, Input, Publish};

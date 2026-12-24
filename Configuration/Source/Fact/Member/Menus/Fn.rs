@@ -11,11 +11,6 @@
 //!
 //! - `Module` is left empty; `Fact::Scan::Collect` fills it from the file.
 
-use bbtree::unsync::BBTreeMap;
-use oxc_ast_visit::Visit;
-
-use super::Collector::Struct as Collector;
-
 /// Collect the menu items from one parsed program.
 pub fn Fn<'a>(
 	Text:&'a str,
@@ -38,3 +33,8 @@ pub fn Fn<'a>(
 
 	Collector.Out
 }
+
+use bbtree::unsync::BBTreeMap;
+use oxc_ast_visit::Visit;
+
+use super::Collector::Struct as Collector;

@@ -11,11 +11,6 @@
 //!
 //! - It never answers a `Content` family.
 
-use super::Exclusion::Struct as Exclusion;
-use super::Family;
-use super::Kind::Enum as Kind;
-use super::Pattern;
-
 /// The families that own a module path.
 pub fn Fn(Module:&str) -> Vec<Exclusion> {
 	let Normalised = Module.replace('\\', "/");
@@ -41,3 +36,8 @@ pub fn Fn(Module:&str) -> Vec<Exclusion> {
 		})
 		.collect()
 }
+
+use super::Exclusion::Struct as Exclusion;
+use super::Family;
+use super::Kind::Enum as Kind;
+use super::Pattern;

@@ -9,8 +9,6 @@
 //!
 //! - It is private to the `Extension::Manifest` module tree.
 
-use serde_json::Value;
-
 /// One extension as the manifest records it.
 pub(super) struct Struct {
 	/// The extension id (`<publisher>.<name>`).
@@ -26,3 +24,5 @@ pub(super) struct Struct {
 	/// product tree) rather than a user root.
 	pub(super) Builtin:bool,
 }
+
+use serde_json::Value;

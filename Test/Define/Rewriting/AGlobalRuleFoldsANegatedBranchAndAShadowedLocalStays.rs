@@ -1,8 +1,3 @@
-use LibraryRest::Define;
-
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::GlobalRule::Fn as GlobalRule;
-
 /// A global rule folds a negated branch and leaves a shadowed local and its
 /// branch unchanged.
 #[test]
@@ -30,3 +25,8 @@ pub fn Fn() {
 		"shadowed branch kept: {Out}"
 	);
 }
+
+use LibraryRest::Define;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::GlobalRule::Fn as GlobalRule;

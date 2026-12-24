@@ -1,13 +1,5 @@
 //! # Strip::CSSInline
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Statement;
-
-use crate::Patch;
-use crate::Strip::JSON::Fn as JSON;
-use crate::Strip::Loader_Program::Const as Loader_Program;
-use crate::Strip::Inline_Style_Program::Const as Inline_Style_Program;
-
 
 /// Rewrite every side-effect CSS import into an inline `<style>` insertion.
 ///
@@ -121,3 +113,11 @@ pub fn Fn(
 		},
 	}
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Statement;
+
+use crate::Patch;
+use crate::Strip::JSON::Fn as JSON;
+use crate::Strip::Loader_Program::Const as Loader_Program;
+use crate::Strip::Inline_Style_Program::Const as Inline_Style_Program;

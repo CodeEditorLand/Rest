@@ -1,7 +1,3 @@
-use LibraryRest::Disable;
-
-use crate::Support::Witness::Fn as Witness;
-
 /// A path ending in the same file name without a segment boundary is
 /// `NotOwned`.
 #[test]
@@ -15,3 +11,7 @@ pub fn Fn() {
 		Disable::Outcome::Enum::NotOwned
 	);
 }
+
+use LibraryRest::Disable;
+
+use crate::Support::Witness::Fn as Witness;

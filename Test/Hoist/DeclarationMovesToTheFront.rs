@@ -1,5 +1,3 @@
-use LibraryRest::Hoist;
-
 /// A top-level declaration moves before the call with the marker prepended.
 #[test]
 pub fn Fn() {
@@ -22,3 +20,5 @@ pub fn Fn() {
 			< Text.find("console.log(1);").expect("the call is present")
 	);
 }
+
+use LibraryRest::Hoist;

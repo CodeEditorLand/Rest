@@ -20,11 +20,6 @@
 //! - The module comparison normalises `\` to `/` and accepts a path suffix on a
 //!   segment boundary, not an arbitrary substring.
 
-use super::EditContext;
-use super::Selection::Struct as Selection;
-use super::Subject::Enum as Subject;
-use super::Terminal;
-
 /// Flip the default of the property a selection names, if it owns this module.
 ///
 /// # Errors
@@ -63,3 +58,8 @@ pub fn Fn(
 		},
 	}
 }
+
+use super::EditContext;
+use super::Selection::Struct as Selection;
+use super::Subject::Enum as Subject;
+use super::Terminal;

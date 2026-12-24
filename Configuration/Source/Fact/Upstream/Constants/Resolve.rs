@@ -15,10 +15,6 @@
 //! - Addition is string concatenation; a numeric operand resolves only if the
 //!   table holds a string for it.
 
-use std::collections::BTreeMap;
-
-use oxc_ast::ast::{BinaryOperator, Expression};
-
 /// Resolve one constant expression through the constant table.
 pub fn Fn(
 	Expression:&Expression<'_>,
@@ -53,3 +49,7 @@ pub fn Fn(
 		_ => None,
 	}
 }
+
+use std::collections::BTreeMap;
+
+use oxc_ast::ast::{BinaryOperator, Expression};

@@ -1,10 +1,3 @@
-use LibraryRest::Fact::Declaration::Commands;
-use LibraryRest::Fact::Analysis::Match;
-
-use oxc_allocator::Allocator;
-
-use oxc_span::SourceType;
-
 /// The generic matcher and the `Commands` collector find the same command key.
 #[test]
 pub fn Fn() {
@@ -37,3 +30,10 @@ pub fn Fn() {
 		"the matcher and the collector agree"
 	);
 }
+
+use LibraryRest::Fact::Declaration::Commands;
+use LibraryRest::Fact::Analysis::Match;
+
+use oxc_allocator::Allocator;
+
+use oxc_span::SourceType;

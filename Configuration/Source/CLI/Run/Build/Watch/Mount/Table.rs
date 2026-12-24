@@ -10,10 +10,6 @@
 //!
 //! - Rows whose source does not exist yet are kept.
 
-use std::path::Path;
-
-use super::Struct as Entry;
-
 /// The `Tauri` host's disk placements as URL -> source entries.
 pub fn Fn(Land:&Path) -> Vec<Entry> {
 	let mut Out:Vec<Entry> = Vec::new();
@@ -43,3 +39,7 @@ pub fn Fn(Land:&Path) -> Vec<Entry> {
 
 	Out
 }
+
+use std::path::Path;
+
+use super::Struct as Entry;

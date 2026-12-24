@@ -25,8 +25,6 @@ pub mod ImplDefault;
 
 pub mod New;
 
-use crate::Configuration::Request::Compiler;
-
 /// The compilation request: roots, pattern, options and output.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -54,3 +52,5 @@ pub struct Struct {
 	/// The directory the compiled files are written to.
 	pub Output:String,
 }
+
+use crate::Configuration::Request::Compiler;

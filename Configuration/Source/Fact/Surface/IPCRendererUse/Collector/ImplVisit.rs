@@ -10,11 +10,6 @@
 //! - Only a direct `ipcRenderer` identifier receiver and a constant key are
 //!   recognised.
 
-use oxc_ast::ast::{CallExpression, Expression};
-use oxc_ast_visit::{Visit, walk};
-
-use super::Struct as Collector;
-
 impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if let Expression::StaticMemberExpression(Member) = &It.callee {
@@ -72,3 +67,8 @@ impl<'a> Visit<'a> for Collector<'a> {
 		walk::walk_call_expression(self, It);
 	}
 }
+
+use oxc_ast::ast::{CallExpression, Expression};
+use oxc_ast_visit::{Visit, walk};
+
+use super::Struct as Collector;

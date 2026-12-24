@@ -1,9 +1,3 @@
-use std::path::PathBuf;
-
-use LibraryRest::Fact::Upstream::Constants;
-
-use crate::Support::Rows::Fn as Rows;
-
 /// The extension storage path constants are reflected.
 #[test]
 pub fn Fn() {
@@ -28,3 +22,9 @@ pub fn Fn() {
 		);
 	}
 }
+
+use std::path::PathBuf;
+
+use LibraryRest::Fact::Upstream::Constants;
+
+use crate::Support::Rows::Fn as Rows;

@@ -11,18 +11,6 @@
 //!
 //! - A constant declaration itself is not a command row.
 
-use oxc_ast::ast::{
-	Argument,
-	BindingPattern,
-	CallExpression,
-	Expression,
-	VariableDeclarator,
-};
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::GetSpan;
-
-use super::Struct as Collector;
-
 impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
 		match &It.id {
@@ -112,3 +100,15 @@ impl<'a> Visit<'a> for Collector<'a> {
 		walk::walk_call_expression(self, It);
 	}
 }
+
+use oxc_ast::ast::{
+	Argument,
+	BindingPattern,
+	CallExpression,
+	Expression,
+	VariableDeclarator,
+};
+use oxc_ast_visit::{Visit, walk};
+use oxc_span::GetSpan;
+
+use super::Struct as Collector;

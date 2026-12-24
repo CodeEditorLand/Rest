@@ -1,9 +1,3 @@
-use LibraryRest::Rewrite;
-
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
-
 /// The loader base URL is rewritten to the application origin with the marker.
 #[test]
 pub fn Fn() {
@@ -25,3 +19,9 @@ pub fn Fn() {
 
 	assert!(!Text.contains("vscode-file"));
 }
+
+use LibraryRest::Rewrite;
+
+use crate::Support::Source::Const as Source;
+use crate::Support::Worker::Const as Worker;
+use crate::Support::WorkerModule::Const as WorkerModule;

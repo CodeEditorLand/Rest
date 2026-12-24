@@ -1,5 +1,3 @@
-use LibraryRest::Policy;
-
 /// A sensitive operation with no grants is refused.
 #[test]
 pub fn Fn() {
@@ -8,3 +6,5 @@ pub fn Fn() {
 		Policy::Decision::Enum::Refuse
 	);
 }
+
+use LibraryRest::Policy;

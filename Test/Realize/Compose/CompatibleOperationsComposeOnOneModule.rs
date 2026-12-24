@@ -1,9 +1,3 @@
-use LibraryRest::Realize;
-use LibraryRest::Substitute;
-
-use crate::Support::Contracts::Fn as Contracts;
-use crate::Support::Fn::Fn as Helper_Fn;
-
 /// CSS, package-path and source-map operations compose on one module.
 #[test]
 pub fn Fn() {
@@ -37,3 +31,9 @@ pub fn Fn() {
 		},
 	}
 }
+
+use LibraryRest::Realize;
+use LibraryRest::Substitute;
+
+use crate::Support::Contracts::Fn as Contracts;
+use crate::Support::Fn::Fn as Helper_Fn;

@@ -1,14 +1,5 @@
 //! # Substitute::Infer::Name
 
-use bbtree::unsync::BBTreeSet;
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::ImportOrExportKind;
-use oxc_ast::ast::ModuleExportName;
-use oxc_ast::ast::Statement;
-
-use crate::Substitute::Type;
-
 
 /// The text of one export name.
 pub(crate) fn Fn(Each:&ModuleExportName) -> String {
@@ -22,3 +13,12 @@ pub(crate) fn Fn(Each:&ModuleExportName) -> String {
 		},
 	}
 }
+
+use bbtree::unsync::BBTreeSet;
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Declaration;
+use oxc_ast::ast::ImportOrExportKind;
+use oxc_ast::ast::ModuleExportName;
+use oxc_ast::ast::Statement;
+
+use crate::Substitute::Type;

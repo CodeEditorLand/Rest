@@ -1,7 +1,5 @@
 //! # Define::Folding::Const::Text: the JavaScript literal text for the value
 
-use super::Enum as Const;
-
 impl Const {
 	/// The JavaScript literal text for the value.
 	pub(in crate::Define) fn Text(&self) -> String {
@@ -24,3 +22,5 @@ impl Const {
 		}
 	}
 }
+
+use super::Enum as Const;

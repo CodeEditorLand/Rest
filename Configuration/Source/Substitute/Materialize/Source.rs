@@ -1,10 +1,5 @@
 //! # Substitute::Materialize::Source
 
-use bbtree::unsync::BBTreeSet;
-
-use crate::Substitute::Type;
-use crate::Substitute::Materialize::Specifier::Fn as Specifier;
-
 
 /// The ESM text that replaces one upstream module.
 pub fn Fn(Each:&Type::Substitution::Struct, Specifier:&str) -> String {
@@ -45,3 +40,8 @@ pub fn Fn(Each:&Type::Substitution::Struct, Specifier:&str) -> String {
 
 	Text
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use crate::Substitute::Type;
+use crate::Substitute::Materialize::Specifier::Fn as Specifier;

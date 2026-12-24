@@ -13,11 +13,6 @@
 //!   guaranteed stable across Rust releases.
 //! - Does not sort entries before hashing; insertion order affects `Hash`.
 
-use std::collections::hash_map::DefaultHasher;
-use std::hash::{Hash, Hasher};
-
-use super::Struct;
-
 impl Struct {
 	/// Seal the digest of the current entries.
 	pub fn Compute(&mut self) {
@@ -32,3 +27,8 @@ impl Struct {
 		self.Hash = format!("{:x}", Hasher.finish());
 	}
 }
+
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{Hash, Hasher};
+
+use super::Struct;

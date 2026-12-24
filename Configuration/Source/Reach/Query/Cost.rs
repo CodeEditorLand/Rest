@@ -1,13 +1,5 @@
 //! # Reach::Query::Cost: what one feature costs, by functionality rather than by file
 
-use std::path::{Path, PathBuf};
-
-use anyhow::Result;
-
-use crate::Layout;
-
-use super::Reachable::Fn as Reachable;
-
 /// What one feature costs, by functionality rather than by file.
 ///
 /// A feature is named by the modules that implement it. The modules it owns are
@@ -56,3 +48,11 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use std::path::{Path, PathBuf};
+
+use anyhow::Result;
+
+use crate::Layout;
+
+use super::Reachable::Fn as Reachable;

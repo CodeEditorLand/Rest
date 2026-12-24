@@ -1,7 +1,3 @@
-use LibraryRest::Patch;
-
-use crate::Support::Replace::Fn as Replace;
-
 /// A span that splits a multi-byte code point is refused as `Boundary`.
 #[test]
 pub fn Fn() {
@@ -12,3 +8,7 @@ pub fn Fn() {
 		Err(Patch::Refusal::Enum::Boundary)
 	);
 }
+
+use LibraryRest::Patch;
+
+use crate::Support::Replace::Fn as Replace;

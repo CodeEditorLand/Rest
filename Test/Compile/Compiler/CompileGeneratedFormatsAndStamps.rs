@@ -1,11 +1,3 @@
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
-
 /// `Generated` formats the emitted module with the canonical rules and stamps
 /// the provenance banner so the generated-file fence skips it.
 #[test]
@@ -42,3 +34,11 @@ pub fn Fn() {
 		 2,\n\n\tz: 1\n};\n\nexport const B = 2;\n"
 	);
 }
+
+use LibraryRest::Build;
+use LibraryRest::Bundle;
+use LibraryRest::Compiler;
+use LibraryRest::Configuration;
+use LibraryRest::Mangle;
+use LibraryRest::NLS;
+use LibraryRest::Worker;

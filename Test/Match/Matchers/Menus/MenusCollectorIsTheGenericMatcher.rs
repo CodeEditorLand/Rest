@@ -1,10 +1,3 @@
-use LibraryRest::Fact::Declaration::Commands;
-use LibraryRest::Fact::Analysis::Match;
-
-use oxc_allocator::Allocator;
-
-use oxc_span::SourceType;
-
 /// The generic matcher reports a menu item with its `command`, `group` and
 /// `when` properties.
 #[test]
@@ -44,3 +37,10 @@ pub fn Fn() {
 
 	assert_eq!(Prop("when"), "editorHasSelection");
 }
+
+use LibraryRest::Fact::Declaration::Commands;
+use LibraryRest::Fact::Analysis::Match;
+
+use oxc_allocator::Allocator;
+
+use oxc_span::SourceType;

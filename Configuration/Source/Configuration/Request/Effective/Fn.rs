@@ -14,12 +14,6 @@
 //! - Only the two files are read; an `extends` key is not parsed, and
 //!   `ExtendsResolved` records only whether `src/tsconfig.json` was read.
 
-use std::path::Path;
-
-use super::Merge;
-use super::Model::Declared::Struct as Declared;
-use super::Read;
-
 /// Read the declared settings of a pinned Editor source tree.
 pub fn Fn(EditorRoot:&Path) -> Option<Declared> {
 	let Base = Read::Fn(&EditorRoot.join("src/tsconfig.base.json"))?;
@@ -43,3 +37,9 @@ pub fn Fn(EditorRoot:&Path) -> Option<Declared> {
 
 	Some(Settings)
 }
+
+use std::path::Path;
+
+use super::Merge;
+use super::Model::Declared::Struct as Declared;
+use super::Read;

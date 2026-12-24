@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-
-use LibraryRest::Fact::Upstream::EffectClaims;
-
 /// Legacy flat and leaf-directory domains whose predicates read generated
 /// `Claims` (no literal) still have their `CreateEffect` arms reflected, and
 /// dotted aliases resolve.
@@ -93,3 +89,7 @@ pub fn CreateEffect(MethodName:&str) -> Option<u32> {
 
 	let _ = std::fs::remove_dir_all(&Base);
 }
+
+use std::path::PathBuf;
+
+use LibraryRest::Fact::Upstream::EffectClaims;

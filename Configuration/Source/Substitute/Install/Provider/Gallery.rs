@@ -1,18 +1,5 @@
 //! # Substitute::Install::Provider::Gallery
 
-use std::path::Path;
-use std::path::PathBuf;
-
-use crate::Substitute::Contract;
-use crate::Substitute::Materialize;
-use crate::Substitute::Type;
-use crate::Substitute::Install::Contract::GalleryMarker::Const as GalleryMarker;
-use crate::Substitute::Install::Contract::Report::Struct as Report;
-use crate::Substitute::Install::Write::Put::Fn as Put;
-use crate::Substitute::Install::Write::Record::Fn as Record;
-use crate::Substitute::Install::Write::ReExport::Fn as ReExport;
-use crate::Substitute::Install::Provider::Gallery_Text::Fn as Gallery_Text;
-
 
 /// Install the gallery provider, copying the upstream module beside it first.
 pub(crate) fn Fn(Root:&Path, Report:&mut Report) {
@@ -70,3 +57,16 @@ pub(crate) fn Fn(Root:&Path, Report:&mut Report) {
 		},
 	}
 }
+
+use std::path::Path;
+use std::path::PathBuf;
+
+use crate::Substitute::Contract;
+use crate::Substitute::Materialize;
+use crate::Substitute::Type;
+use crate::Substitute::Install::Contract::GalleryMarker::Const as GalleryMarker;
+use crate::Substitute::Install::Contract::Report::Struct as Report;
+use crate::Substitute::Install::Write::Put::Fn as Put;
+use crate::Substitute::Install::Write::Record::Fn as Record;
+use crate::Substitute::Install::Write::ReExport::Fn as ReExport;
+use crate::Substitute::Install::Provider::Gallery_Text::Fn as Gallery_Text;

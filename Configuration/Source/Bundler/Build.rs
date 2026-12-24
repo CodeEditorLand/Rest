@@ -1,10 +1,5 @@
 //! # Bundler::Build: compile or bundle one entry
 
-use std::path::Path;
-
-use super::Options::Struct as Options;
-use super::Run::Fn as Run;
-
 /// Compile or bundle one entry: bundle with Rolldown when `Bundle`, else
 /// transpile the single file with OXC.
 pub fn Fn(
@@ -51,3 +46,8 @@ pub fn Fn(
 
 	Run(Options)
 }
+
+use std::path::Path;
+
+use super::Options::Struct as Options;
+use super::Run::Fn as Run;

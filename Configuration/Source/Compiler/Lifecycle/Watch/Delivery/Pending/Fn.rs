@@ -9,15 +9,15 @@
 //!
 //! - The slot starts empty.
 
-use std::sync::{Arc, Mutex};
-
-use tokio::sync::Notify;
-
-use super::Struct as Pending;
-
 impl Pending {
 	/// Create an empty slot.
 	pub(crate) fn Fn() -> Arc<Self> {
 		Arc::new(Self { Slot:Mutex::new(None), Wake:Notify::new() })
 	}
 }
+
+use std::sync::{Arc, Mutex};
+
+use tokio::sync::Notify;
+
+use super::Struct as Pending;

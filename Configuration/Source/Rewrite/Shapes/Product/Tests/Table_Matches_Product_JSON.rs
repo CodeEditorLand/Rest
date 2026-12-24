@@ -1,7 +1,5 @@
 //! # Rewrite::Shapes::Product::Tests::Table_Matches_Product_JSON
 
-use crate::Rewrite::Shapes::Product::Replacements::Const as Replacements;
-
 
 	/// Every product.json identity the table carries maps to the value
 	/// `Element/Sky/Public/product.json` declares today.
@@ -45,3 +43,5 @@ use crate::Rewrite::Shapes::Product::Replacements::Const as Replacements;
 			);
 		}
 	}
+
+use crate::Rewrite::Shapes::Product::Replacements::Const as Replacements;

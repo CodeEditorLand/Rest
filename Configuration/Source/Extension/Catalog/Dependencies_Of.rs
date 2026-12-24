@@ -9,8 +9,6 @@
 //!
 //! - A non-string range is read as `*`.
 
-use serde_json::Value;
-
 /// The declared runtime dependencies of one manifest as sorted `name@range`.
 pub(super) fn Fn(Parsed:&Value) -> Vec<String> {
 	let mut Out:Vec<String> = Vec::new();
@@ -29,3 +27,5 @@ pub(super) fn Fn(Parsed:&Value) -> Vec<String> {
 
 	Out
 }
+
+use serde_json::Value;

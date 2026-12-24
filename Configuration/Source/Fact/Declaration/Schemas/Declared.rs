@@ -12,8 +12,6 @@
 //! - `Declared` rows carry names only: `Schema::Types` keeps no line, member or
 //!   hole data.
 
-use super::Declared_Type;
-
 /// Collect the declared `vscode.d.ts` types from the parsed inventory.
 pub fn Fn(
 	Types:&crate::Schema::Types::Struct,
@@ -35,3 +33,5 @@ pub fn Fn(
 
 	Out
 }
+
+use super::Declared_Type;

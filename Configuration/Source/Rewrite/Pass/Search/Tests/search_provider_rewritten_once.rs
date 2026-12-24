@@ -1,11 +1,5 @@
 //! # Rewrite::Pass::Search::Tests::search_provider_rewritten_once
 
-use std::path::Path;
-use std::path::PathBuf;
-use crate::Rewrite::Pass::Search::Marker::Const as Marker;
-use crate::Rewrite::Pass::Search::Original::Fn as Original;
-use crate::Rewrite::Pass::Search::Files::Fn as Files;
-
 
 	/// The pass rewrites once, then reports the module unchanged.
 	#[test]
@@ -46,3 +40,9 @@ use crate::Rewrite::Pass::Search::Files::Fn as Files;
 
 		let _ = std::fs::remove_dir_all(&Dir);
 	}
+
+use std::path::Path;
+use std::path::PathBuf;
+use crate::Rewrite::Pass::Search::Marker::Const as Marker;
+use crate::Rewrite::Pass::Search::Original::Fn as Original;
+use crate::Rewrite::Pass::Search::Files::Fn as Files;

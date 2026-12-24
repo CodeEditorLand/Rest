@@ -1,13 +1,5 @@
 //! # Define::Rewriting::Replacer::ImplVisit: replace rule-bound references
 
-use oxc_ast::ast::{Expression, ModuleExportName};
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::GetSpan;
-
-use crate::Define::Rewriting::Edit::Fn as Edit;
-
-use super::Struct as Replacer;
-
 impl<'a> Visit<'a> for Replacer<'_> {
 	fn visit_object_property(&mut self, It:&oxc_ast::ast::ObjectProperty<'a>) {
 		match It.shorthand {
@@ -299,3 +291,11 @@ impl<'a> Visit<'a> for Replacer<'_> {
 		walk::walk_identifier_reference(self, It);
 	}
 }
+
+use oxc_ast::ast::{Expression, ModuleExportName};
+use oxc_ast_visit::{Visit, walk};
+use oxc_span::GetSpan;
+
+use crate::Define::Rewriting::Edit::Fn as Edit;
+
+use super::Struct as Replacer;

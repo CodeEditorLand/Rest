@@ -1,11 +1,3 @@
-use LibraryRest::Substitute;
-
-use crate::Support::Electron::Fn as Electron;
-use crate::Support::Shared::Fn as Shared;
-use crate::Support::Contract::Fn as Contract;
-use crate::Support::Reason::Fn as Reason;
-use crate::Support::Write::Fn as Write;
-
 /// The desktop search module's contract is a registration surface.
 ///
 /// `Materialize::Fn` refuses a re-export for `Surface::Registration` even
@@ -27,3 +19,11 @@ pub fn Fn() {
 		},
 	}
 }
+
+use LibraryRest::Substitute;
+
+use crate::Support::Electron::Fn as Electron;
+use crate::Support::Shared::Fn as Shared;
+use crate::Support::Contract::Fn as Contract;
+use crate::Support::Reason::Fn as Reason;
+use crate::Support::Write::Fn as Write;

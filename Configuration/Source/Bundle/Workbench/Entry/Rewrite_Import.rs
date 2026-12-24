@@ -10,8 +10,6 @@
 //!
 //! - It tries `await import(workbenchUrl)` first, then `import(workbenchUrl)`.
 
-use anyhow::{Result, bail};
-
 /// Replace the computed workbench import with a literal relative import.
 pub(in crate::Bundle::Workbench) fn Fn(
 	Text:&str,
@@ -35,3 +33,5 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	bail!("computed workbench import `workbenchUrl` was not found");
 }
+
+use anyhow::{Result, bail};

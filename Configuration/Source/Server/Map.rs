@@ -25,8 +25,6 @@
 //! the transform pass (`Apply::Configured::Fn`) rewrites some of those modules in
 //! place, so the map no longer describes the bytes on disk.
 
-use std::path::PathBuf;
-
 
 
 
@@ -78,3 +76,5 @@ pub fn Fn(Written:&[PathBuf]) -> anyhow::Result<usize> {
 
 	Ok(Dropped)
 }
+
+use std::path::PathBuf;

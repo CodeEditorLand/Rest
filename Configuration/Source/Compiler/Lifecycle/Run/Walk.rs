@@ -20,9 +20,6 @@
 //! - An unreadable entry is skipped; the walk does not report it.
 //! - It follows symlinks and matches `Pattern` by suffix, not as a glob.
 
-use rayon::prelude::*;
-use walkdir::WalkDir;
-
 /// Collect the files the compile will process: `(path, root)` pairs in root
 /// order, de-duplicated across nested roots.
 pub fn Fn(
@@ -95,3 +92,6 @@ pub fn Fn(
 
 	Files
 }
+
+use rayon::prelude::*;
+use walkdir::WalkDir;

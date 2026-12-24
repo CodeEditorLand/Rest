@@ -1,5 +1,15 @@
 //! # Schema::Operation::VSCode_Dts
 
+
+/// Derives the vendored `vscode.d.ts` path from an `extHost.api.impl.ts` path.
+pub(crate) fn Fn(ExtHost:&Path) -> Result<PathBuf, String> {
+	let Source = ExtHost.ancestors().nth(5).ok_or_else(|| {
+		format!("cannot derive vscode.d.ts from {}", ExtHost.display())
+	})?;
+
+	Ok(Source.join("vscode-dts").join("vscode.d.ts"))
+}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -41,13 +51,3 @@ use oxc_span::SPAN;
 use oxc_span::SourceType;
 use serde::Deserialize;
 use serde::Serialize;
-
-
-/// Derives the vendored `vscode.d.ts` path from an `extHost.api.impl.ts` path.
-pub(crate) fn Fn(ExtHost:&Path) -> Result<PathBuf, String> {
-	let Source = ExtHost.ancestors().nth(5).ok_or_else(|| {
-		format!("cannot derive vscode.d.ts from {}", ExtHost.display())
-	})?;
-
-	Ok(Source.join("vscode-dts").join("vscode.d.ts"))
-}

@@ -17,10 +17,6 @@
 //!   table is ignored.
 //! - The generated module is optional: an absent one yields no rows.
 
-use std::{collections::BTreeMap, path::Path};
-
-use syn::{Expr, Item};
-
 /// The `(domain -> [(method, kind)])` rows of the committed generated module
 /// under the domains' `Configuration` ancestor, when it exists.
 pub fn Fn(Domains:&Path) -> BTreeMap<String, Vec<(String, &'static str)>> {
@@ -90,3 +86,7 @@ pub fn Fn(Domains:&Path) -> BTreeMap<String, Vec<(String, &'static str)>> {
 
 	Out
 }
+
+use std::{collections::BTreeMap, path::Path};
+
+use syn::{Expr, Item};

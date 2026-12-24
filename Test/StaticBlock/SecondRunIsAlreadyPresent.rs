@@ -1,5 +1,3 @@
-use LibraryRest::StaticBlock;
-
 /// A second run over the marked text is `AlreadyPresent`.
 #[test]
 pub fn Fn() {
@@ -21,3 +19,5 @@ pub fn Fn() {
 		StaticBlock::Outcome::Enum::AlreadyPresent
 	);
 }
+
+use LibraryRest::StaticBlock;

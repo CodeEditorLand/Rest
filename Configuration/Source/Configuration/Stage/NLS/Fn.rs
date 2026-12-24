@@ -12,9 +12,9 @@
 //!
 //! - It delegates to `Default`.
 
-use super::Struct;
-
 impl Struct {
 	/// The default localization options.
 	pub fn Fn() -> Self { Self::default() }
 }
+
+use super::Struct;

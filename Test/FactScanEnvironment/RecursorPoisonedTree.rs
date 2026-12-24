@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-
-use crate::Support::Upstream::Fn as Upstream;
-
 /// The recursor over a poisoned scratch tree: test paths, non-TypeScript
 /// files and a syntax-error module are handled - product files are returned,
 /// the walk terminates, the order is deterministic, and the parser counts the
@@ -99,3 +95,7 @@ pub fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Scratch);
 }
+
+use std::path::PathBuf;
+
+use crate::Support::Upstream::Fn as Upstream;

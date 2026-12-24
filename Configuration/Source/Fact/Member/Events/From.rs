@@ -12,10 +12,6 @@
 //! - `Module` is left empty; only `Line`, `Name`, `Service` and `Signature`
 //!   are filled.
 
-use oxc_ast_visit::Visit;
-
-use super::Collector::Struct as Collector;
-
 /// Collect the `onDid*` events from one parsed program.
 pub fn Fn<'a>(
 	Text:&'a str,
@@ -29,3 +25,7 @@ pub fn Fn<'a>(
 
 	Collector.Out
 }
+
+use oxc_ast_visit::Visit;
+
+use super::Collector::Struct as Collector;

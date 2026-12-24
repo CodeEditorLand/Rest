@@ -1,5 +1,22 @@
 //! # Schema::Operation::Model_Fn
 
+
+/// Parses all three VS Code sources, deriving `vscode.d.ts` from `ExtHost`,
+/// and returns the model including `API`.
+///
+/// # Errors
+///
+/// Returns an `Err` under the same conditions as `Fn_With_API`.
+pub fn Fn(
+	LanguageFeatures:&Path,
+
+	ExtHost:&Path,
+) -> Result<Model, String> {
+	let VSCodeDts = VSCode_Dts(ExtHost)?;
+
+	Parse::Fn_With_API::Fn(LanguageFeatures, ExtHost, &VSCodeDts)
+}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -44,20 +61,3 @@ use serde::Serialize;
 use crate::Schema::Shape::Model::Struct as Model;
 use crate::Schema::Operation::VSCode_Dts::Fn as VSCode_Dts;
 use crate::Schema::Parse;
-
-
-/// Parses all three VS Code sources, deriving `vscode.d.ts` from `ExtHost`,
-/// and returns the model including `API`.
-///
-/// # Errors
-///
-/// Returns an `Err` under the same conditions as `Fn_With_API`.
-pub fn Fn(
-	LanguageFeatures:&Path,
-
-	ExtHost:&Path,
-) -> Result<Model, String> {
-	let VSCodeDts = VSCode_Dts(ExtHost)?;
-
-	Parse::Fn_With_API::Fn(LanguageFeatures, ExtHost, &VSCodeDts)
-}

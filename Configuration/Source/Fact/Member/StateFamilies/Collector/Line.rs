@@ -9,8 +9,6 @@
 //!
 //! - Counts `\n` bytes only.
 
-use super::Struct;
-
 impl<'a> Struct<'a> {
 	/// The 1-based line at `Offset`.
 	pub(super) fn Line(&self, Offset:u32) -> u32 {
@@ -19,3 +17,5 @@ impl<'a> Struct<'a> {
 		self.Text[..At].bytes().filter(|Each| *Each == b'\n').count() as u32 + 1
 	}
 }
+
+use super::Struct;

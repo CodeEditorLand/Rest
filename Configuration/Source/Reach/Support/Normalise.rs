@@ -1,7 +1,5 @@
 //! # Reach::Support::Normalise: collapse .. and . without touching the filesystem
 
-use std::path::{Component, Path, PathBuf};
-
 /// Collapse `..` and `.` without touching the filesystem.
 pub(in crate::Reach) fn Fn(Path:&Path) -> Option<PathBuf> {
 	let mut Out:Vec<Component> = Vec::new();
@@ -32,3 +30,5 @@ pub(in crate::Reach) fn Fn(Path:&Path) -> Option<PathBuf> {
 
 	Some(Result)
 }
+
+use std::path::{Component, Path, PathBuf};

@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-
-use LibraryRest::Fact::Upstream::LifecyclePhase;
-
 /// Reflect VS Code's `LifecyclePhase` and assert its members and values.
 #[test]
 pub fn Fn() {
@@ -35,3 +31,7 @@ pub fn Fn() {
 		);
 	}
 }
+
+use std::path::PathBuf;
+
+use LibraryRest::Fact::Upstream::LifecyclePhase;

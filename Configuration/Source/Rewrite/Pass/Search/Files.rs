@@ -1,12 +1,5 @@
 //! # Rewrite::Pass::Search::Files
 
-use std::path::Path;
-use std::path::PathBuf;
-use crate::Rewrite::Pass::Search::Report::Struct as Report;
-use crate::Rewrite::Pass::Search::Marker::Const as Marker;
-use crate::Rewrite::Pass::Search::Original::Fn as Original;
-use crate::Rewrite::Pass::Search::Replacement::Fn as Replacement;
-
 
 /// Rewrite the search service module under `Root` to register the Mountain
 /// provider.
@@ -58,3 +51,10 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		Report::default()
 	}
 }
+
+use std::path::Path;
+use std::path::PathBuf;
+use crate::Rewrite::Pass::Search::Report::Struct as Report;
+use crate::Rewrite::Pass::Search::Marker::Const as Marker;
+use crate::Rewrite::Pass::Search::Original::Fn as Original;
+use crate::Rewrite::Pass::Search::Replacement::Fn as Replacement;

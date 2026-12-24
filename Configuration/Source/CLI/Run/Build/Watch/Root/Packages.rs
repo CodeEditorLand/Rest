@@ -12,10 +12,6 @@
 //! - Reads `turbo.json` once per call; a missing or malformed file yields no
 //!   inputs (nothing watched).
 
-use std::path::Path;
-
-use super::Package::Struct as Package;
-
 /// Every Element package that declares a `prepublishOnly` script.
 pub fn Fn(Land:&Path) -> Vec<Package> {
 	let mut Out:Vec<Package> = Vec::new();
@@ -91,3 +87,7 @@ pub fn Fn(Land:&Path) -> Vec<Package> {
 
 	Out
 }
+
+use std::path::Path;
+
+use super::Package::Struct as Package;

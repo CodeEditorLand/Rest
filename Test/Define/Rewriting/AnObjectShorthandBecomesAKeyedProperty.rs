@@ -1,8 +1,3 @@
-use LibraryRest::Define;
-
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::GlobalRule::Fn as GlobalRule;
-
 /// A folded object shorthand becomes an explicit keyed property.
 #[test]
 pub fn Fn() {
@@ -48,3 +43,8 @@ pub fn Fn() {
 
 	assert!(!Out.contains("platform.js"), "{Out}");
 }
+
+use LibraryRest::Define;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::GlobalRule::Fn as GlobalRule;

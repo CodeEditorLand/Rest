@@ -1,10 +1,5 @@
 //! # Strip::SourceMap
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Statement;
-
-use crate::Patch;
-
 
 /// Remove a trailing source-map comment when the sibling map is absent.
 ///
@@ -32,3 +27,8 @@ pub fn Fn(Text:&str, MapExists:bool) -> Option<String> {
 		false => None,
 	}
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Statement;
+
+use crate::Patch;

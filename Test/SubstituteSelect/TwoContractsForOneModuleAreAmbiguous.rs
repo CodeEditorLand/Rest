@@ -1,7 +1,3 @@
-use LibraryRest::Substitute;
-
-use crate::Support::Contracts::Fn as Contracts;
-
 /// Two contracts naming one module report both identities as ambiguous.
 #[test]
 pub fn Fn() {
@@ -48,3 +44,7 @@ pub fn Fn() {
 		},
 	}
 }
+
+use LibraryRest::Substitute;
+
+use crate::Support::Contracts::Fn as Contracts;

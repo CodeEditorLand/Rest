@@ -1,5 +1,3 @@
-use LibraryRest::Exclude;
-
 /// A telemetry module path is owned by the `Telemetry` family.
 #[test]
 pub fn Fn() {
@@ -9,3 +7,5 @@ pub fn Fn() {
 			.any(|Each| Each.Identity == "Telemetry")
 	);
 }
+
+use LibraryRest::Exclude;

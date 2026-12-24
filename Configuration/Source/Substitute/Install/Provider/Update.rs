@@ -1,17 +1,5 @@
 //! # Substitute::Install::Provider::Update
 
-use std::path::Path;
-use std::path::PathBuf;
-
-use crate::Substitute::Contract;
-use crate::Substitute::Materialize;
-use crate::Substitute::Type;
-use crate::Substitute::Install::Contract::Report::Struct as Report;
-use crate::Substitute::Install::Write::Put::Fn as Put;
-use crate::Substitute::Install::Write::Record::Fn as Record;
-use crate::Substitute::Install::Write::Replace::Fn as Replace;
-use crate::Substitute::Install::Provider::Update_Text::Fn as Update_Text;
-
 
 /// Install the update provider over both workbench update modules.
 pub(crate) fn Fn(Root:&Path, Report:&mut Report) {
@@ -42,3 +30,15 @@ pub(crate) fn Fn(Root:&Path, Report:&mut Report) {
 		Replace(Report, &Root.join(Module), Update_Text());
 	}
 }
+
+use std::path::Path;
+use std::path::PathBuf;
+
+use crate::Substitute::Contract;
+use crate::Substitute::Materialize;
+use crate::Substitute::Type;
+use crate::Substitute::Install::Contract::Report::Struct as Report;
+use crate::Substitute::Install::Write::Put::Fn as Put;
+use crate::Substitute::Install::Write::Record::Fn as Record;
+use crate::Substitute::Install::Write::Replace::Fn as Replace;
+use crate::Substitute::Install::Provider::Update_Text::Fn as Update_Text;

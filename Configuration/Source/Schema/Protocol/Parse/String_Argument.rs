@@ -1,5 +1,16 @@
 //! # Schema::Protocol::Parse::String_Argument
 
+
+/// Reads the first string literal argument from
+/// `createProxyIdentifier('Name')`.
+pub(crate) fn Fn(Call:&CallExpression<'_>) -> Option<String> {
+	let Argument::StringLiteral(Literal) = Call.arguments.first()? else {
+		return None;
+	};
+
+	Literal.value.as_str().map(|Each| Each.to_string())
+}
+
 use bbtree::unsync::BBTreeMap;
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
@@ -30,14 +41,3 @@ use oxc_span::GetSpan;
 use oxc_span::Span;
 use serde::Deserialize;
 use serde::Serialize;
-
-
-/// Reads the first string literal argument from
-/// `createProxyIdentifier('Name')`.
-pub(crate) fn Fn(Call:&CallExpression<'_>) -> Option<String> {
-	let Argument::StringLiteral(Literal) = Call.arguments.first()? else {
-		return None;
-	};
-
-	Literal.value.as_str().map(|Each| Each.to_string())
-}

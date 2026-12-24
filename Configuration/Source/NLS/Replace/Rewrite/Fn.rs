@@ -12,14 +12,6 @@
 //! - Parse diagnostics are ignored; a nested call inside an inlined call's
 //!   arguments is left as written.
 
-use bbtree::unsync::BBTreeMap;
-use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
-use oxc_span::SourceType;
-
-use super::Collector::Struct as Collector;
-use super::super::Contract::Hit::Struct as Hit;
-
 /// Replace every known localization call with its translated value.
 pub fn Fn(Source:&str, Bundle:&BBTreeMap<String, String>) -> String {
 	let Allocator = Allocator::default();
@@ -56,3 +48,11 @@ pub fn Fn(Source:&str, Bundle:&BBTreeMap<String, String>) -> String {
 
 	Out
 }
+
+use bbtree::unsync::BBTreeMap;
+use oxc_allocator::Allocator;
+use oxc_ast_visit::Visit;
+use oxc_span::SourceType;
+
+use super::Collector::Struct as Collector;
+use super::super::Contract::Hit::Struct as Hit;

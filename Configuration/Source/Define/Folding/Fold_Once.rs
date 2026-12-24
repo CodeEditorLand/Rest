@@ -1,12 +1,5 @@
 //! # Define::Folding::Fold_Once: one fold pass over one text
 
-use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
-
-use crate::Patch;
-
-use super::Folder::Struct as Folder;
-
 /// One fold pass over one text.
 pub(in crate::Define) fn Fn(
 	Text:&str,
@@ -44,3 +37,10 @@ pub(in crate::Define) fn Fn(
 		},
 	}
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast_visit::Visit;
+
+use crate::Patch;
+
+use super::Folder::Struct as Folder;

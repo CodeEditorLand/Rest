@@ -1,11 +1,3 @@
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
-
 /// `Compiler::Struct` with `SourceMap` true writes the map beside the module
 /// and appends the `sourceMappingURL` comment.
 #[test]
@@ -52,3 +44,11 @@ pub fn Fn() {
 		"the map's source path uses `/` separators: {SourcePath}"
 	);
 }
+
+use LibraryRest::Build;
+use LibraryRest::Bundle;
+use LibraryRest::Compiler;
+use LibraryRest::Configuration;
+use LibraryRest::Mangle;
+use LibraryRest::NLS;
+use LibraryRest::Worker;

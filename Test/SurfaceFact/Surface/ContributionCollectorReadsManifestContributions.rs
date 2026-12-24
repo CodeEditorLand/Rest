@@ -1,9 +1,3 @@
-use oxc_allocator::Allocator;
-
-use oxc_span::SourceType;
-
-use crate::Support::Text::Const as Text;
-
 /// A manifest's command and configuration contributions become surface rows
 /// with the extension owner and `Upstream` provider.
 #[test]
@@ -46,3 +40,9 @@ pub fn Fn() {
 
 	assert!(Rows.iter().all(|Each| Each.Provider == "Upstream"));
 }
+
+use oxc_allocator::Allocator;
+
+use oxc_span::SourceType;
+
+use crate::Support::Text::Const as Text;

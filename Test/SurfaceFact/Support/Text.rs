@@ -1,7 +1,3 @@
-use oxc_allocator::Allocator;
-
-use oxc_span::SourceType;
-
 /// A synthetic TypeScript program with one IPC call, channel call, API read and
 /// remote-service registration.
 pub const Const:&str = r#"
@@ -15,3 +11,7 @@ vscode.workspace.openTextDocument("a");
 
 registerMainProcessRemoteService("mainService", proxy);
 "#;
+
+use oxc_allocator::Allocator;
+
+use oxc_span::SourceType;

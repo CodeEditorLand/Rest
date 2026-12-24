@@ -31,19 +31,6 @@
 //! Because: a worker entry resolved against `import.meta.url` uses the
 //! module's location, the wrong origin for the served product.
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Argument;
-use oxc_ast::ast::Expression;
-use oxc_ast::ast::NewExpression;
-use oxc_ast_visit::Visit;
-use oxc_ast_visit::walk::walk_new_expression;
-use oxc_span::GetSpan;
-
-use crate::Rewrite::Contract::Outcome::Enum as Outcome;
-use crate::Rewrite::Contract::Witness::Fn as Witness;
-use crate::Patch;
-use crate::Rewrite::Resource::Worker::Marker::Const as Marker;
-
 pub mod Marker;
 
 pub mod Modules;
@@ -125,3 +112,16 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 		Err(Cause) => Err(vec![format!("{:?}", Cause)]),
 	}
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Argument;
+use oxc_ast::ast::Expression;
+use oxc_ast::ast::NewExpression;
+use oxc_ast_visit::Visit;
+use oxc_ast_visit::walk::walk_new_expression;
+use oxc_span::GetSpan;
+
+use crate::Rewrite::Contract::Outcome::Enum as Outcome;
+use crate::Rewrite::Contract::Witness::Fn as Witness;
+use crate::Patch;
+use crate::Rewrite::Resource::Worker::Marker::Const as Marker;

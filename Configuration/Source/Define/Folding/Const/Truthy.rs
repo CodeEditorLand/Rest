@@ -1,7 +1,5 @@
 //! # Define::Folding::Const::Truthy: JavaScript truthiness of the value
 
-use super::Enum as Const;
-
 impl Const {
 	/// JavaScript truthiness of the value.
 	pub(in crate::Define) fn Truthy(&self) -> bool {
@@ -16,3 +14,5 @@ impl Const {
 		}
 	}
 }
+
+use super::Enum as Const;

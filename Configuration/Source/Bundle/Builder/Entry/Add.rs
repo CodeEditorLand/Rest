@@ -9,10 +9,6 @@
 //!
 //! - It records only the source path; a dependency entry is ignored.
 
-use crate::Bundle::Entry;
-
-use super::super::Struct;
-
 impl Struct {
 	/// Add an entry point.
 	pub fn Add(&mut self, Entry:Entry::Struct) {
@@ -25,3 +21,7 @@ impl Struct {
 		}
 	}
 }
+
+use crate::Bundle::Entry;
+
+use super::super::Struct;

@@ -1,16 +1,5 @@
 //! # Mangle::Fn: rename every distinct `#private` name in one emitted module
 
-use std::collections::HashMap;
-
-use oxc_allocator::Allocator;
-use oxc_ast::ast::PrivateIdentifier;
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::SourceType;
-
-use super::Collector::Struct as Collector;
-use super::Short::Fn as Short;
-use crate::Patch;
-
 /// Rename every distinct `#private` name in one emitted module.
 ///
 /// Returns `None` when the module has no `#private` name.
@@ -101,3 +90,14 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 		Err(Why) => Err(vec![format!("mangle patch refused: {Why:?}")]),
 	}
 }
+
+use std::collections::HashMap;
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::PrivateIdentifier;
+use oxc_ast_visit::{Visit, walk};
+use oxc_span::SourceType;
+
+use super::Collector::Struct as Collector;
+use super::Short::Fn as Short;
+use crate::Patch;

@@ -9,10 +9,6 @@
 //!
 //! - It is a fixed witness, not a resolver.
 
-use super::EditContext;
-use super::Selection::Struct as Selection;
-use super::Subject::Enum as Subject;
-
 /// The one historic selection, kept as a differential witness.
 pub fn Fn() -> Vec<Selection> {
 	vec![Selection {
@@ -23,3 +19,7 @@ pub fn Fn() -> Vec<Selection> {
 		Module:"vs/editor/common/config/editorOptions.js".to_string(),
 	}]
 }
+
+use super::EditContext;
+use super::Selection::Struct as Selection;
+use super::Subject::Enum as Subject;

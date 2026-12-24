@@ -1,9 +1,3 @@
-use LibraryRest::Rewrite;
-
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
-
 /// A staging-tree path is stripped at the tree root, not left in the URL.
 #[test]
 pub fn Fn() {
@@ -22,3 +16,9 @@ pub fn Fn() {
 
 	assert!(!Text.contains("VSCode.staging"));
 }
+
+use LibraryRest::Rewrite;
+
+use crate::Support::Source::Const as Source;
+use crate::Support::Worker::Const as Worker;
+use crate::Support::WorkerModule::Const as WorkerModule;

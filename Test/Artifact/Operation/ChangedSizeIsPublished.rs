@@ -1,13 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use LibraryRest::Artifact;
-
-use crate::Support::Root::Fn as Root;
-use crate::Support::File::Fn as File;
-use crate::Support::Published::Fn as Published;
-use crate::Support::Unchanged::Fn as Unchanged;
-use crate::Support::Conflict::Fn as Conflict;
-
 /// A source whose bytes changed is published over the destination.
 #[test]
 pub fn Fn() {
@@ -30,3 +20,13 @@ pub fn Fn() {
 		"body and more"
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryRest::Artifact;
+
+use crate::Support::Root::Fn as Root;
+use crate::Support::File::Fn as File;
+use crate::Support::Published::Fn as Published;
+use crate::Support::Unchanged::Fn as Unchanged;
+use crate::Support::Conflict::Fn as Conflict;

@@ -1,10 +1,3 @@
-use LibraryRest::Fact::Declaration::Commands;
-use LibraryRest::Fact::Analysis::Match;
-
-use oxc_allocator::Allocator;
-
-use oxc_span::SourceType;
-
 /// The `Proxies` collector reads the proxy id and its type argument.
 #[test]
 pub fn Fn() {
@@ -26,3 +19,10 @@ pub fn Fn() {
 
 	assert_eq!(Rows[0].Interface, "MainContextShape", "type argument survives");
 }
+
+use LibraryRest::Fact::Declaration::Commands;
+use LibraryRest::Fact::Analysis::Match;
+
+use oxc_allocator::Allocator;
+
+use oxc_span::SourceType;

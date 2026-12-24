@@ -1,7 +1,5 @@
 //! # Reach::Explore::Measure::Top: the top entries of a count map
 
-use bbtree::unsync::BBTreeMap;
-
 /// The top entries of a count map, as `key=value` joined by spaces.
 pub(in crate::Reach::Explore) fn Fn(
 	Map:&BBTreeMap<String, usize>,
@@ -17,3 +15,5 @@ pub(in crate::Reach::Explore) fn Fn(
 		.collect::<Vec<_>>()
 		.join(" ")
 }
+
+use bbtree::unsync::BBTreeMap;

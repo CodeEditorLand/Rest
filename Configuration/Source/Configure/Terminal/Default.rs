@@ -16,14 +16,6 @@
 //! - The default must be a string literal equal to `<From>`; any other value
 //!   answers `Ok(None)`.
 
-use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
-use oxc_span::SourceType;
-
-use crate::Patch;
-
-use super::Finder::Struct as Finder;
-
 /// Flip one schema default, selecting the property by its id string.
 ///
 /// # Errors
@@ -91,3 +83,11 @@ pub fn Fn(
 		Err(Cause) => Err(vec![format!("{:?}", Cause)]),
 	}
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast_visit::Visit;
+use oxc_span::SourceType;
+
+use crate::Patch;
+
+use super::Finder::Struct as Finder;

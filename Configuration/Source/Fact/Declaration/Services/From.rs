@@ -10,10 +10,6 @@
 //!
 //! - Delegates to `From_With` with the default fact kinds.
 
-use bbtree::unsync::BBTreeSet;
-
-use super::From_With;
-
 /// Collect the service declarations and referenced identifier names from one
 /// parsed program.
 pub fn Fn<'a>(
@@ -23,3 +19,7 @@ pub fn Fn<'a>(
 ) -> (Vec<Store::Contract::Service::Type>, BBTreeSet<String>) {
 	From_With::Fn(Text, Program, crate::Fact::Analysis::Kinds::Static::Fn())
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use super::From_With;

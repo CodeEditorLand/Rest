@@ -9,8 +9,6 @@
 //!
 //! - Lock poisoning is ignored; the record is left unchanged.
 
-use super::Struct as Server;
-
 impl Server {
 	/// Update the session record after an action.
 	pub fn Record(&self, Last:&str, Error:Option<String>) {
@@ -21,3 +19,5 @@ impl Server {
 		}
 	}
 }
+
+use super::Struct as Server;

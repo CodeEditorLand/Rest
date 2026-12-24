@@ -1,10 +1,3 @@
-use LibraryRest::Fact::Declaration::Commands;
-use LibraryRest::Fact::Analysis::Match;
-
-use oxc_allocator::Allocator;
-
-use oxc_span::SourceType;
-
 /// `Mine::From` keeps callees with a string or object argument and drops noise
 /// names.
 #[test]
@@ -39,3 +32,10 @@ pub fn Fn() {
 		assert!(!Mut.contains(&Noise), "`{Noise}` must be filtered");
 	}
 }
+
+use LibraryRest::Fact::Declaration::Commands;
+use LibraryRest::Fact::Analysis::Match;
+
+use oxc_allocator::Allocator;
+
+use oxc_span::SourceType;

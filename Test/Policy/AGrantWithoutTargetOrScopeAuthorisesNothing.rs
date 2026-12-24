@@ -1,5 +1,3 @@
-use LibraryRest::Policy;
-
 /// A grant with a blank target authorises nothing.
 #[test]
 pub fn Fn() {
@@ -17,3 +15,5 @@ pub fn Fn() {
 		Policy::Decision::Enum::Refuse
 	);
 }
+
+use LibraryRest::Policy;

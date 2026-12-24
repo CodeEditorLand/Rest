@@ -8,13 +8,13 @@
 //!
 //! - Every other field comes from `Default`.
 
-use crate::Bundle::Mode;
-
-use super::Struct;
-
 impl Struct {
 	/// A multi-file bundle.
 	pub fn Bundle() -> Self {
 		Self { Mode:Mode::Enum::Bundle, ..Default::default() }
 	}
 }
+
+use crate::Bundle::Mode;
+
+use super::Struct;

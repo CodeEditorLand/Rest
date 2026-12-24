@@ -27,10 +27,6 @@
 //! Because: the history recursor is useful from a shell without writing code,
 //! and a resumable cursor makes a long replay restartable.
 
-use std::path::{Path as FsPath, PathBuf};
-
-use super::{Read, Short, Slug};
-
 /// Run `History`: replay one file's revisions and report its timeline.
 pub fn Fn(
 	Path:&str,
@@ -149,3 +145,7 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use std::path::{Path as FsPath, PathBuf};
+
+use super::{Read, Short, Slug};

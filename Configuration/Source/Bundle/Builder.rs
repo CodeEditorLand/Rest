@@ -36,10 +36,6 @@ pub mod Entry;
 
 pub mod Query;
 
-use std::collections::HashMap;
-
-use crate::Configuration;
-
 /// Builds bundles from the configured entries.
 pub struct Struct {
 	/// The bundler options.
@@ -51,3 +47,7 @@ pub struct Struct {
 	/// The files the build processed.
 	Processed:Vec<String>,
 }
+
+use std::collections::HashMap;
+
+use crate::Configuration;

@@ -1,15 +1,5 @@
 //! # Substitute::Infer::Declare
 
-use bbtree::unsync::BBTreeSet;
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::ImportOrExportKind;
-use oxc_ast::ast::ModuleExportName;
-use oxc_ast::ast::Statement;
-
-use crate::Substitute::Type;
-use crate::Substitute::Infer::Surface::Struct as Surface;
-
 
 /// Record the names one declaration binds.
 pub(crate) fn Fn(Each:&Declaration, Surface:&mut Surface) {
@@ -61,3 +51,13 @@ pub(crate) fn Fn(Each:&Declaration, Surface:&mut Surface) {
 		_ => {},
 	}
 }
+
+use bbtree::unsync::BBTreeSet;
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Declaration;
+use oxc_ast::ast::ImportOrExportKind;
+use oxc_ast::ast::ModuleExportName;
+use oxc_ast::ast::Statement;
+
+use crate::Substitute::Type;
+use crate::Substitute::Infer::Surface::Struct as Surface;

@@ -19,15 +19,6 @@
 //! - A rest parameter is always marked optional, regardless of its annotation.
 //! - Destructured parameters keep their pattern text as `Name`.
 
-use oxc_ast::ast::FormalParameters;
-use oxc_ast::ast::Function;
-use oxc_ast::ast::TSTypeAnnotation;
-use oxc_span::GetSpan;
-
-use crate::Schema::Shape::API_Param::Struct as API_Param;
-use crate::Schema::Shape::Method_Param::Struct as Method_Param;
-use crate::Schema::API::Params::Rows::Fn as Rows;
-
 #[path = "Params/Method_Fn.rs"]
 pub mod Method_Fn;
 
@@ -45,3 +36,12 @@ pub fn Fn(Function:&Function<'_>, Text:&str) -> Vec<API_Param> {
 		.map(|(Name, Type, Optional, _)| API_Param { Name, Type, Optional })
 		.collect()
 }
+
+use oxc_ast::ast::FormalParameters;
+use oxc_ast::ast::Function;
+use oxc_ast::ast::TSTypeAnnotation;
+use oxc_span::GetSpan;
+
+use crate::Schema::Shape::API_Param::Struct as API_Param;
+use crate::Schema::Shape::Method_Param::Struct as Method_Param;
+use crate::Schema::API::Params::Rows::Fn as Rows;

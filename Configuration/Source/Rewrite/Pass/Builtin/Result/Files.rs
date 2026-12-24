@@ -1,17 +1,5 @@
 //! # Rewrite::Pass::Builtin::Result::Files
 
-use std::path::Path;
-use std::path::PathBuf;
-use crate::Rewrite::Pass::Builtin::Result::Report::Struct as Report;
-use crate::Rewrite::Pass::Builtin::Constants::ElectronMarker::Const as ElectronMarker;
-use crate::Rewrite::Pass::Builtin::Constants::ElectronMarker_Legacy::Const as ElectronMarker_Legacy;
-use crate::Rewrite::Pass::Builtin::Constants::Signature::Const as Signature;
-use crate::Rewrite::Pass::Builtin::Constants::ElectronImportAnchor::Const as ElectronImportAnchor;
-use crate::Rewrite::Pass::Builtin::Constants::ElectronExportAnchor::Const as ElectronExportAnchor;
-use crate::Rewrite::Pass::Builtin::Program::Replacement::Fn as Replacement;
-use crate::Rewrite::Pass::Builtin::Program::Electron_Parts::Fn as Electron_Parts;
-use crate::Rewrite::Pass::Builtin::Program::Block_End::Fn as Block_End;
-
 
 /// Rewrite the builtin extensions scanners under `Root` to read the manifest.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
@@ -138,3 +126,15 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	Report
 }
+
+use std::path::Path;
+use std::path::PathBuf;
+use crate::Rewrite::Pass::Builtin::Result::Report::Struct as Report;
+use crate::Rewrite::Pass::Builtin::Constants::ElectronMarker::Const as ElectronMarker;
+use crate::Rewrite::Pass::Builtin::Constants::ElectronMarker_Legacy::Const as ElectronMarker_Legacy;
+use crate::Rewrite::Pass::Builtin::Constants::Signature::Const as Signature;
+use crate::Rewrite::Pass::Builtin::Constants::ElectronImportAnchor::Const as ElectronImportAnchor;
+use crate::Rewrite::Pass::Builtin::Constants::ElectronExportAnchor::Const as ElectronExportAnchor;
+use crate::Rewrite::Pass::Builtin::Program::Replacement::Fn as Replacement;
+use crate::Rewrite::Pass::Builtin::Program::Electron_Parts::Fn as Electron_Parts;
+use crate::Rewrite::Pass::Builtin::Program::Block_End::Fn as Block_End;

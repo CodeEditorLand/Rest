@@ -1,7 +1,3 @@
-use LibraryRest::Rewrite::Shapes::Drag;
-
-use crate::Support::CSS::Const as CSS;
-
 /// `Extract` collects the drag and no-drag selectors from the CSS tree.
 #[test]
 pub fn Fn() {
@@ -22,3 +18,7 @@ pub fn Fn() {
 
 	assert_eq!(Selectors.NoDrag, vec![".menubar-menu-button".to_string()]);
 }
+
+use LibraryRest::Rewrite::Shapes::Drag;
+
+use crate::Support::CSS::Const as CSS;

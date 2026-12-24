@@ -1,5 +1,3 @@
-use LibraryRest::StaticBlock;
-
 /// A class with no static block is `Absent`.
 #[test]
 pub fn Fn() {
@@ -9,3 +7,5 @@ pub fn Fn() {
 		StaticBlock::Outcome::Enum::Absent
 	);
 }
+
+use LibraryRest::StaticBlock;

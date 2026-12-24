@@ -1,11 +1,5 @@
 //! # Substitute::Contract::Registry::Realised
 
-use crate::Substitute::Type;
-use crate::Substitute::Contract::Service::TelemetryService::Fn as TelemetryService;
-use crate::Substitute::Contract::Service::UpdateService::Fn as UpdateService;
-use crate::Substitute::Contract::Service::AbstractUpdateService::Fn as AbstractUpdateService;
-use crate::Substitute::Contract::Service::ExtensionGalleryService::Fn as ExtensionGalleryService;
-
 
 /// The contracts Rest ships a real provider for.
 ///
@@ -29,3 +23,9 @@ pub fn Fn() -> Vec<Type::Substitution::Struct> {
 		ExtensionGalleryService(),
 	]
 }
+
+use crate::Substitute::Type;
+use crate::Substitute::Contract::Service::TelemetryService::Fn as TelemetryService;
+use crate::Substitute::Contract::Service::UpdateService::Fn as UpdateService;
+use crate::Substitute::Contract::Service::AbstractUpdateService::Fn as AbstractUpdateService;
+use crate::Substitute::Contract::Service::ExtensionGalleryService::Fn as ExtensionGalleryService;

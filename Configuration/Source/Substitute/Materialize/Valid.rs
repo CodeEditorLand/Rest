@@ -1,9 +1,5 @@
 //! # Substitute::Materialize::Valid
 
-use bbtree::unsync::BBTreeSet;
-
-use crate::Substitute::Type;
-
 
 /// Whether a logical module identity is root-relative and stays inside it.
 pub(crate) fn Fn(Module:&str) -> Result<(), String> {
@@ -52,3 +48,7 @@ pub(crate) fn Fn(Module:&str) -> Result<(), String> {
 
 	Ok(())
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use crate::Substitute::Type;

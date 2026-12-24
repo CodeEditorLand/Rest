@@ -1,11 +1,3 @@
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
-
 /// `Build::Fn` compiles one entry into the requested output directory and
 /// reports one built file.
 #[tokio::test]
@@ -39,3 +31,11 @@ pub async fn Fn() {
 
 	assert!(Text.contains("Answer"), "unexpected output: {Text}");
 }
+
+use LibraryRest::Build;
+use LibraryRest::Bundle;
+use LibraryRest::Compiler;
+use LibraryRest::Configuration;
+use LibraryRest::Mangle;
+use LibraryRest::NLS;
+use LibraryRest::Worker;

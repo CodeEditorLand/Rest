@@ -1,7 +1,5 @@
 //! # Substitute::Contract::Service::SharedProcessService
 
-use crate::Substitute::Type;
-
 
 /// `SharedProcessService` declared for the Tauri-backed shim.
 ///
@@ -36,3 +34,5 @@ pub fn Fn() -> Type::Substitution::Struct {
 		Surface:Type::Surface::Enum::Export,
 	}
 }
+
+use crate::Substitute::Type;

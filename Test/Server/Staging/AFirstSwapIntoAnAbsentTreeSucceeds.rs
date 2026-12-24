@@ -1,8 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use crate::Support::Fixture::Struct as Fixture;
-use crate::Support::Write::Fn as Write;
-
 /// A swap into an absent final tree succeeds.
 #[test]
 pub fn Fn() {
@@ -23,3 +18,8 @@ pub fn Fn() {
 
 	assert!(!Path::new(&Staging).exists());
 }
+
+use std::path::{Path, PathBuf};
+
+use crate::Support::Fixture::Struct as Fixture;
+use crate::Support::Write::Fn as Write;

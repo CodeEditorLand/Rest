@@ -1,12 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Inline;
-
-use crate::Support::Fixture::Fn as Fixture;
-use crate::Support::Emitted::Fn as Emitted;
-
 /// The CommonJS require form the server emitter also produces is inlined
 /// rather than left as a `require` call inside ESM output.
 #[test]
@@ -20,3 +11,12 @@ pub fn Fn() {
 		"the parameter-decorator helper is defined: {Out}"
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryRest::Compiler;
+use LibraryRest::Configuration;
+use LibraryRest::Inline;
+
+use crate::Support::Fixture::Fn as Fixture;
+use crate::Support::Emitted::Fn as Emitted;

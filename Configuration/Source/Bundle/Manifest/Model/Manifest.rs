@@ -11,10 +11,6 @@
 //! - The manifest is a directory contract: it does not embed the bundle's
 //!   contents.
 
-use serde::{Deserialize, Serialize};
-
-use super::{File, Inputs, Producer, Runtime};
-
 /// The Rest–Sky workbench bundle manifest.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -61,3 +57,7 @@ pub struct Struct {
 	/// The input identities.
 	pub Inputs:Inputs::Struct,
 }
+
+use serde::{Deserialize, Serialize};
+
+use super::{File, Inputs, Producer, Runtime};

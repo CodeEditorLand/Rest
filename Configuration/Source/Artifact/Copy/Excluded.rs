@@ -12,8 +12,6 @@
 //!
 //! - Exclusions are declared patterns, not glob expressions.
 
-use std::path::Path;
-
 /// Whether a relative path carries a declared exclusion.
 ///
 /// Three forms: `*.ext` matches a file name ending in `.ext`; `name/` matches
@@ -42,3 +40,5 @@ pub(super) fn Fn(Relative:&Path, Patterns:&[String]) -> bool {
 		Text.contains(Each.as_str())
 	})
 }
+
+use std::path::Path;

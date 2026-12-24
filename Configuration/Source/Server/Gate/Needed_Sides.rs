@@ -1,13 +1,6 @@
 //! # Server::Gate::Needed_Sides
 
 
-use crate::Artifact;
-use crate::Compiler;
-use crate::Configuration;
-use crate::Extension;
-use crate::Layout;
-use crate::Server::Gate::Product::Fn as Product;
-
 
 /// The module sides a product's tree serves: a `Static`/`IPC` tree serves the
 /// web and desktop workbenches and the node extension host (the Sidecar/Cocoon
@@ -24,3 +17,10 @@ pub(crate) fn Fn(Product:&str) -> &'static [&'static str] {
 		_ => &["Node", "Webview", "Desktop", "Worker", "Shared"],
 	}
 }
+
+use crate::Artifact;
+use crate::Compiler;
+use crate::Configuration;
+use crate::Extension;
+use crate::Layout;
+use crate::Server::Gate::Product::Fn as Product;

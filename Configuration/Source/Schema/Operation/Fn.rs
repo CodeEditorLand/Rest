@@ -1,5 +1,31 @@
 //! # Schema::Operation::Fn
 
+
+/// Parses the VS Code schema and writes `<Out>/Schema.json`.
+///
+/// The `vscode.d.ts` path is derived from `ExtHost`'s standard location
+/// (`<Editor>/src/vs/workbench/api/common/extHost.api.impl.ts` ->
+/// `<Editor>/src/vscode-dts/vscode.d.ts`). Returns the number of extracted
+/// language-feature declarations (interface fields + interface methods +
+/// `languages` methods); API functions are stored in `Model.API`.
+///
+/// # Errors
+///
+/// Returns an `Err` when the `vscode.d.ts` path cannot be derived, a source
+/// file is missing or unparsable, a required interface or object is missing or
+/// duplicated, or `<Out>/Schema.json` cannot be written.
+pub fn Fn(
+	LanguageFeatures:&Path,
+
+	ExtHost:&Path,
+
+	Out:&Path,
+) -> Result<usize, String> {
+	let VSCodeDts = VSCode_Dts(ExtHost)?;
+
+	Fn_With_API(LanguageFeatures, ExtHost, &VSCodeDts, Out)
+}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -43,29 +69,3 @@ use serde::Deserialize;
 use serde::Serialize;
 use crate::Schema::Operation::Fn_With_API::Fn as Fn_With_API;
 use crate::Schema::Operation::VSCode_Dts::Fn as VSCode_Dts;
-
-
-/// Parses the VS Code schema and writes `<Out>/Schema.json`.
-///
-/// The `vscode.d.ts` path is derived from `ExtHost`'s standard location
-/// (`<Editor>/src/vs/workbench/api/common/extHost.api.impl.ts` ->
-/// `<Editor>/src/vscode-dts/vscode.d.ts`). Returns the number of extracted
-/// language-feature declarations (interface fields + interface methods +
-/// `languages` methods); API functions are stored in `Model.API`.
-///
-/// # Errors
-///
-/// Returns an `Err` when the `vscode.d.ts` path cannot be derived, a source
-/// file is missing or unparsable, a required interface or object is missing or
-/// duplicated, or `<Out>/Schema.json` cannot be written.
-pub fn Fn(
-	LanguageFeatures:&Path,
-
-	ExtHost:&Path,
-
-	Out:&Path,
-) -> Result<usize, String> {
-	let VSCodeDts = VSCode_Dts(ExtHost)?;
-
-	Fn_With_API(LanguageFeatures, ExtHost, &VSCodeDts, Out)
-}

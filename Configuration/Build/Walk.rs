@@ -1,9 +1,5 @@
 //! # Build::Walk: compile every TypeScript source under one directory
 
-use Compositional::Build::Build::Struct as Build;
-
-use super::Compile;
-
 /// Compile every `.ts`/`.cts` under one directory, descending into
 /// subdirectories.
 pub(super) fn Fn(
@@ -54,3 +50,7 @@ pub(super) fn Fn(
 
 	Ok(())
 }
+
+use Compositional::Build::Build::Struct as Build;
+
+use super::Compile;

@@ -1,8 +1,3 @@
-use LibraryRest::Strip;
-
-use crate::Support::Found::Fn as Found;
-use crate::Support::Missing::Fn as Missing;
-
 /// Quotes in the embedded stylesheet are escaped in the emitted string.
 #[test]
 pub fn Fn() {
@@ -17,3 +12,8 @@ pub fn Fn() {
 		.contains("\\\"x\\\"")
 	);
 }
+
+use LibraryRest::Strip;
+
+use crate::Support::Found::Fn as Found;
+use crate::Support::Missing::Fn as Missing;

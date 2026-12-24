@@ -1,13 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use LibraryRest::Apply;
-use LibraryRest::Substitute;
-
-use crate::Support::Selected::Fn as Selected;
-use crate::Support::Root::Fn as Root;
-use crate::Support::Write::Fn as Write;
-use crate::Support::Tree::Fn as Tree;
-
 /// One pass reaches every family, writes ten modules and leaves each with the
 /// bytes its family produces.
 #[test]
@@ -105,3 +95,13 @@ pub fn Fn() {
 		"export const Model = 1;\n"
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryRest::Apply;
+use LibraryRest::Substitute;
+
+use crate::Support::Selected::Fn as Selected;
+use crate::Support::Root::Fn as Root;
+use crate::Support::Write::Fn as Write;
+use crate::Support::Tree::Fn as Tree;

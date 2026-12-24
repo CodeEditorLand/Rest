@@ -1,10 +1,5 @@
 //! # Rewrite::Pass::Builtin::Tests::builtin_scanner_rewritten_once
 
-use std::path::Path;
-use std::path::PathBuf;
-use crate::Rewrite::Pass::Builtin::Result::Files::Fn as Files;
-use crate::Rewrite::Pass::Builtin::Constants::Marker::Const as Marker;
-
 
 	/// The pass rewrites once, then reports the module unchanged.
 	#[test]
@@ -53,3 +48,8 @@ use crate::Rewrite::Pass::Builtin::Constants::Marker::Const as Marker;
 
 		let _ = std::fs::remove_dir_all(&Dir);
 	}
+
+use std::path::Path;
+use std::path::PathBuf;
+use crate::Rewrite::Pass::Builtin::Result::Files::Fn as Files;
+use crate::Rewrite::Pass::Builtin::Constants::Marker::Const as Marker;

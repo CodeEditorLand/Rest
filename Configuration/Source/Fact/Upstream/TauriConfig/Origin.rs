@@ -15,8 +15,6 @@
 //!   enclosing key's line.
 //! - The cache is per text; a caller must not reuse one across texts.
 
-use bbtree::unsync::BBTreeMap;
-
 /// The `<file>:<line>` origin of the first line containing the quoted key.
 pub fn Fn(Cache:&mut BBTreeMap<String, u32>, Text:&str, Key:&str) -> String {
 	let Line = match Cache.get(Key) {
@@ -39,3 +37,5 @@ pub fn Fn(Cache:&mut BBTreeMap<String, u32>, Text:&str, Key:&str) -> String {
 
 	format!("{}:{Line}", super::Pointer::Const)
 }
+
+use bbtree::unsync::BBTreeMap;

@@ -1,19 +1,5 @@
 //! # Substitute::Install::Provider::Telemetry
 
-use std::path::Path;
-use std::path::PathBuf;
-
-use crate::Substitute::Contract;
-use crate::Substitute::Materialize;
-use crate::Substitute::Type;
-use crate::Substitute::Install::Contract::TelemetryMarker::Const as TelemetryMarker;
-use crate::Substitute::Install::Contract::Report::Struct as Report;
-use crate::Substitute::Install::Write::Put::Fn as Put;
-use crate::Substitute::Install::Write::Record::Fn as Record;
-use crate::Substitute::Install::Write::Replace::Fn as Replace;
-use crate::Substitute::Install::Write::ReExport::Fn as ReExport;
-use crate::Substitute::Install::Provider::Telemetry_Text::Fn as Telemetry_Text;
-
 
 /// Install the telemetry provider and re-export it from the upstream module.
 pub(crate) fn Fn(Root:&Path, Report:&mut Report) {
@@ -41,3 +27,17 @@ pub(crate) fn Fn(Root:&Path, Report:&mut Report) {
 		},
 	}
 }
+
+use std::path::Path;
+use std::path::PathBuf;
+
+use crate::Substitute::Contract;
+use crate::Substitute::Materialize;
+use crate::Substitute::Type;
+use crate::Substitute::Install::Contract::TelemetryMarker::Const as TelemetryMarker;
+use crate::Substitute::Install::Contract::Report::Struct as Report;
+use crate::Substitute::Install::Write::Put::Fn as Put;
+use crate::Substitute::Install::Write::Record::Fn as Record;
+use crate::Substitute::Install::Write::Replace::Fn as Replace;
+use crate::Substitute::Install::Write::ReExport::Fn as ReExport;
+use crate::Substitute::Install::Provider::Telemetry_Text::Fn as Telemetry_Text;

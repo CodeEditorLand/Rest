@@ -1,8 +1,3 @@
-use LibraryRest::Strip;
-
-use crate::Support::Found::Fn as Found;
-use crate::Support::Missing::Fn as Missing;
-
 /// A found stylesheet is embedded in a `style` element instead of the loader.
 #[test]
 pub fn Fn() {
@@ -16,3 +11,8 @@ pub fn Fn() {
 
 	assert!(!Outcome.contains("_LOAD_CSS_WORKER"));
 }
+
+use LibraryRest::Strip;
+
+use crate::Support::Found::Fn as Found;
+use crate::Support::Missing::Fn as Missing;

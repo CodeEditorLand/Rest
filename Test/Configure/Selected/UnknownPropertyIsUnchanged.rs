@@ -1,8 +1,3 @@
-use LibraryRest::Configure;
-
-use crate::Support::Source::Const as Source;
-use crate::Support::Schema::Const as Schema;
-
 /// A schema without the configured property returns `Ok(None)`.
 #[test]
 pub fn Fn() {
@@ -18,3 +13,8 @@ pub fn Fn() {
 		None
 	);
 }
+
+use LibraryRest::Configure;
+
+use crate::Support::Source::Const as Source;
+use crate::Support::Schema::Const as Schema;

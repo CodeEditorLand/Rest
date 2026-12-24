@@ -1,11 +1,3 @@
-use LibraryRest::Substitute;
-
-use crate::Support::Electron::Fn as Electron;
-use crate::Support::Shared::Fn as Shared;
-use crate::Support::Contract::Fn as Contract;
-use crate::Support::Reason::Fn as Reason;
-use crate::Support::Write::Fn as Write;
-
 /// `Substitute::Install` places the providers, copies the upstream gallery
 /// module, writes the re-exports and is idempotent.
 #[test]
@@ -136,3 +128,11 @@ pub fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use LibraryRest::Substitute;
+
+use crate::Support::Electron::Fn as Electron;
+use crate::Support::Shared::Fn as Shared;
+use crate::Support::Contract::Fn as Contract;
+use crate::Support::Reason::Fn as Reason;
+use crate::Support::Write::Fn as Write;

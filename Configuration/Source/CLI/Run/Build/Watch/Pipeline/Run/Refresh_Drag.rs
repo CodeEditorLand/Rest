@@ -11,9 +11,6 @@
 //!
 //! - A poisoned product lock is an error.
 
-use super::super::Owner::Drag_Modules;
-use super::super::Runner;
-
 impl Runner {
 	/// Re-extract the drag/no-drag selectors from the tree's stylesheets
 	/// (`Rewrite::Shapes::Drag::Extract` over `Out`, the root
@@ -61,3 +58,6 @@ impl Runner {
 		Ok(())
 	}
 }
+
+use super::super::Owner::Drag_Modules;
+use super::super::Runner;

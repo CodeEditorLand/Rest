@@ -1,22 +1,5 @@
 //! # Reach::Explore::Output::Report: report the generative exploration
 
-use std::path::Path;
-
-use anyhow::Result;
-use bbtree::unsync::BBTreeMap;
-
-use crate::Layout;
-
-use super::Producer::Const as Producer;
-use crate::Reach::Explore::Classify::Context_Of::Fn as Context_Of;
-use crate::Reach::Explore::Classify::Topics::Const as Topics;
-use crate::Reach::Explore::Measure::Source_Sccs::Fn as Source_Sccs;
-use crate::Reach::Explore::Measure::Stepwise::Fn as Stepwise;
-use crate::Reach::Explore::Measure::Top::Fn as Top;
-use crate::Reach::Explore::Topology::Build::Fn as Build;
-use crate::Reach::Explore::Topology::Count_Seen::Fn as Count_Seen;
-use crate::Reach::Explore::Topology::Reach::Fn as Reach;
-
 /// Report the generative exploration of the pinned source tree.
 pub(in crate::Reach::Explore) fn Fn(
 	Paths:&Layout::Struct,
@@ -226,3 +209,20 @@ pub(in crate::Reach::Explore) fn Fn(
 		Out,
 	))
 }
+
+use std::path::Path;
+
+use anyhow::Result;
+use bbtree::unsync::BBTreeMap;
+
+use crate::Layout;
+
+use super::Producer::Const as Producer;
+use crate::Reach::Explore::Classify::Context_Of::Fn as Context_Of;
+use crate::Reach::Explore::Classify::Topics::Const as Topics;
+use crate::Reach::Explore::Measure::Source_Sccs::Fn as Source_Sccs;
+use crate::Reach::Explore::Measure::Stepwise::Fn as Stepwise;
+use crate::Reach::Explore::Measure::Top::Fn as Top;
+use crate::Reach::Explore::Topology::Build::Fn as Build;
+use crate::Reach::Explore::Topology::Count_Seen::Fn as Count_Seen;
+use crate::Reach::Explore::Topology::Reach::Fn as Reach;

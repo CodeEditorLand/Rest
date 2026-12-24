@@ -1,12 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Inline;
-
-use crate::Support::Fixture::Fn as Fixture;
-use crate::Support::Emitted::Fn as Emitted;
-
 /// Compiling `Service.ts` inlines the decorator helpers and matches the
 /// golden emitted module.
 #[test]
@@ -81,3 +72,12 @@ pub fn Fn() {
 		Output.display()
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryRest::Compiler;
+use LibraryRest::Configuration;
+use LibraryRest::Inline;
+
+use crate::Support::Fixture::Fn as Fixture;
+use crate::Support::Emitted::Fn as Emitted;

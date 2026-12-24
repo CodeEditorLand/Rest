@@ -1,5 +1,21 @@
 //! # Rewrite::Shapes::Program::Worker::Worker_Shared_Bootstrap
 
+
+/// The shared-worker bootstrap for one entry (from
+/// `Worker/SharedBootstrap.ts`).
+pub fn Fn(Entry:&str) -> String {
+	let Lines = Script_Lines(
+		&Live("Worker/ClassicImport", Worker_Classic_Import_Program),
+		Entry,
+		&[],
+	);
+
+	Fill_Scripts(
+		&Live("Worker/SharedBootstrap", Program!("Worker/SharedBootstrap")),
+		&Lines,
+	)
+}
+
 use oxc_allocator::Allocator;
 use oxc_ast::ast::ArrayPatternElement;
 use oxc_ast::ast::BindingPattern;
@@ -20,19 +36,3 @@ use crate::Rewrite::Shapes::Program::Worker::Worker_Classic_Import_Program::Cons
 use crate::Rewrite::Shapes::Program::Render::Script_Lines::Fn as Script_Lines;
 use crate::Rewrite::Shapes::Program::Render::Fill_Scripts::Fn as Fill_Scripts;
 use crate::Rewrite::Shapes::Program::Program;
-
-
-/// The shared-worker bootstrap for one entry (from
-/// `Worker/SharedBootstrap.ts`).
-pub fn Fn(Entry:&str) -> String {
-	let Lines = Script_Lines(
-		&Live("Worker/ClassicImport", Worker_Classic_Import_Program),
-		Entry,
-		&[],
-	);
-
-	Fill_Scripts(
-		&Live("Worker/SharedBootstrap", Program!("Worker/SharedBootstrap")),
-		&Lines,
-	)
-}

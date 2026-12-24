@@ -40,10 +40,10 @@ pub mod Matching;
 
 pub mod Transform;
 
-pub use Matching::*;
-
-pub use Transform::*;
-
 #[cfg(test)]
 #[path = "Terminal/Tests/Tests.rs"]
 mod Tests;
+
+pub use Matching::*;
+
+pub use Transform::*;

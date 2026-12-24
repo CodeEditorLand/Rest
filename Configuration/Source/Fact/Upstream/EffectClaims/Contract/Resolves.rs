@@ -14,8 +14,6 @@
 //!   reports `false`.
 //! - Reads the first matching alias only; prefixes are matched in order.
 
-use std::collections::BTreeSet;
-
 /// Whether a normalised exact claim names a channel wire, directly or through
 /// the authored domain-prefix alias map.
 pub fn Fn(Wires:&BTreeSet<String>, Claim:&str) -> bool {
@@ -33,3 +31,5 @@ pub fn Fn(Wires:&BTreeSet<String>, Claim:&str) -> bool {
 
 	false
 }
+
+use std::collections::BTreeSet;

@@ -14,8 +14,6 @@
 //! - An info-object key follows `serde_json::Map` field order; JSON object
 //!   order is not significant.
 
-use crate::NLS::Extract::Contract::Module::Struct as Module;
-
 /// Render modules as VS Code's core `nls.metadata.json` document.
 pub fn Fn(Modules:&[Module]) -> serde_json::Value {
 	let mut Keys = serde_json::Map::new();
@@ -50,3 +48,5 @@ pub fn Fn(Modules:&[Module]) -> serde_json::Value {
 
 	serde_json::Value::Object(Document)
 }
+
+use crate::NLS::Extract::Contract::Module::Struct as Module;

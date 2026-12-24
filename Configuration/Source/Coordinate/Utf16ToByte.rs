@@ -1,8 +1,5 @@
 //! # Coordinate::Utf16ToByte: UTF-16 position to UTF-8 byte position
 
-use super::SourceByteOffset::Struct as SourceByteOffset;
-use super::Utf16Offset::Struct as Utf16Offset;
-
 /// Convert a UTF-16 position to the byte position of the same code point.
 ///
 /// Returns `None` when the position is past the end of the text or falls
@@ -37,3 +34,6 @@ pub fn Fn(Text:&str, At:Utf16Offset) -> Option<SourceByteOffset> {
 		false => None,
 	}
 }
+
+use super::SourceByteOffset::Struct as SourceByteOffset;
+use super::Utf16Offset::Struct as Utf16Offset;

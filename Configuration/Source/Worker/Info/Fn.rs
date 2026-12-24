@@ -1,8 +1,5 @@
 //! # Worker::Info::Fn: Fn
 
-use crate::Worker::Kind;
-use super::Struct;
-
 
 impl Struct {
 	/// A worker for the given source and kind.
@@ -30,3 +27,6 @@ impl Struct {
 		}
 	}
 }
+
+use crate::Worker::Kind;
+use super::Struct;

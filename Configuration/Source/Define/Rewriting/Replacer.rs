@@ -1,10 +1,5 @@
 //! # Define::Rewriting::Replacer: the visitor that replaces rule-bound references
 
-use oxc_semantic::Scoping;
-use oxc_syntax::symbol::SymbolId;
-
-use crate::Patch;
-
 /// The visitor that replaces references resolving to a rule-bound symbol.
 pub(in crate::Define) struct Struct<'s> {
 	pub(in crate::Define) Symbols:&'s [(SymbolId, String)],
@@ -27,3 +22,8 @@ pub(in crate::Define) struct Struct<'s> {
 }
 
 pub mod ImplVisit;
+
+use oxc_semantic::Scoping;
+use oxc_syntax::symbol::SymbolId;
+
+use crate::Patch;

@@ -11,10 +11,6 @@
 //!
 //! - It never answers a `Path` or `Entry` family.
 
-use super::Exclusion::Struct as Exclusion;
-use super::Family;
-use super::Kind::Enum as Kind;
-
 /// The families whose content patterns appear in a module.
 pub fn Fn(Text:&str) -> Vec<Exclusion> {
 	Family::Fn()
@@ -30,3 +26,7 @@ pub fn Fn(Text:&str) -> Vec<Exclusion> {
 		})
 		.collect()
 }
+
+use super::Exclusion::Struct as Exclusion;
+use super::Family;
+use super::Kind::Enum as Kind;

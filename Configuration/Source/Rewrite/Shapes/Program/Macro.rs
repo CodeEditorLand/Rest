@@ -1,5 +1,13 @@
 //! # Rewrite::Shapes::Program::Macro
 
+
+/// Include one compiled program module from `OUT_DIR/Rewrite/Program`.
+macro_rules! Program {
+	($Path:literal) => {
+		crate::Rewrite::Macro::Compiled::Compiled!("Program", $Path)
+	};
+}
+
 use oxc_allocator::Allocator;
 use oxc_ast::ast::ArrayPatternElement;
 use oxc_ast::ast::BindingPattern;
@@ -15,13 +23,5 @@ use oxc_ast_visit::walk;
 use oxc_span::SourceType;
 
 use crate::Patch;
-
-
-/// Include one compiled program module from `OUT_DIR/Rewrite/Program`.
-macro_rules! Program {
-	($Path:literal) => {
-		crate::Rewrite::Macro::Compiled::Compiled!("Program", $Path)
-	};
-}
 
 pub(crate) use Program;

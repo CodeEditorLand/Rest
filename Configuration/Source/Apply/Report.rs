@@ -1,9 +1,5 @@
 //! # Apply::Report: what one run realised
 
-use std::path::PathBuf;
-
-use super::Refusal::Struct as Refusal;
-
 /// What one run realised.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Struct {
@@ -16,3 +12,7 @@ pub struct Struct {
 	/// Contracts that could not be realised, with the reason.
 	pub Refused:Vec<Refusal>,
 }
+
+use std::path::PathBuf;
+
+use super::Refusal::Struct as Refusal;

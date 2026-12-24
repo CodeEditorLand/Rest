@@ -49,8 +49,6 @@ pub mod Walk;
 
 pub mod Write;
 
-use std::path::Path;
-
 /// Reflect Mountain's `tauri.conf.json` into key/value/kind/origin rows.
 pub fn Fn(Config:&Path) -> Result<Vec<Common::TauriConfig::Row::Row>, String> {
 	let Config = Resolve::Fn(Config)?;
@@ -66,3 +64,5 @@ pub fn Fn(Config:&Path) -> Result<Vec<Common::TauriConfig::Row::Row>, String> {
 
 	Ok(From::Fn(&Text, &Root))
 }
+
+use std::path::Path;

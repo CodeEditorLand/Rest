@@ -1,11 +1,3 @@
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
-
 /// `NLS::Extract::Read::Messages` keeps every default in source order (repeats included) and
 /// `NLS::Extract::Read::Tree` walks a compiled tree while skipping generated message files and
 /// declaration files.
@@ -44,3 +36,11 @@ pub fn Fn() {
 
 	assert_eq!(NLS::Extract::Read::Tree::Fn(Directory.path()), vec!["A", "B", "C"]);
 }
+
+use LibraryRest::Build;
+use LibraryRest::Bundle;
+use LibraryRest::Compiler;
+use LibraryRest::Configuration;
+use LibraryRest::Mangle;
+use LibraryRest::NLS;
+use LibraryRest::Worker;

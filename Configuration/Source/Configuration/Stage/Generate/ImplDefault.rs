@@ -9,8 +9,6 @@
 //!
 //! - Only `Fn` copies the flags from the compiler options.
 
-use super::Struct;
-
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
@@ -26,3 +24,5 @@ impl Default for Struct {
 		}
 	}
 }
+
+use super::Struct;

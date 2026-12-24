@@ -10,12 +10,6 @@
 //! - Only a string-literal option name is recognised; a missing default or
 //!   slice failure is skipped.
 
-use oxc_ast::ast::{Argument, NewExpression};
-use oxc_span::GetSpan;
-
-use super::Struct as Collector;
-use super::super::Edit::Struct as Edit;
-
 impl<'a> Collector<'a> {
 	/// Record the default argument when the option name matches.
 	pub(super) fn Argument(&mut self, Node:&NewExpression) {
@@ -62,3 +56,9 @@ impl<'a> Collector<'a> {
 		self.Found.push(Edit { End, Expected, Start });
 	}
 }
+
+use oxc_ast::ast::{Argument, NewExpression};
+use oxc_span::GetSpan;
+
+use super::Struct as Collector;
+use super::super::Edit::Struct as Edit;

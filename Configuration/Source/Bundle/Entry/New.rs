@@ -11,11 +11,11 @@
 //! - It does not check that `Source` exists on disk; the builder skips a
 //!   missing entry when building.
 
-use super::Struct;
-
 impl Struct {
 	/// A dependency of the bundle.
 	pub fn Fn(Source:impl Into<String>) -> Self {
 		Self { IsEntry:false, ModuleName:None, Source:Source.into() }
 	}
 }
+
+use super::Struct;

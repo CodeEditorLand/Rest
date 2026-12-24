@@ -10,8 +10,6 @@
 //! - `ID`, `Module` and `Side` are left empty; `Extends`, `Holes` and
 //!   `Members` start empty.
 
-use super::super::Struct;
-
 impl<'a> Struct<'a> {
 	/// Build a schema row with the common defaults.
 	pub(crate) fn Base(
@@ -48,3 +46,5 @@ impl<'a> Struct<'a> {
 		}
 	}
 }
+
+use super::super::Struct;

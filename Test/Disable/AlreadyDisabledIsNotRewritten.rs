@@ -1,7 +1,3 @@
-use LibraryRest::Disable;
-
-use crate::Support::Witness::Fn as Witness;
-
 /// A module already holding the inert body reports `AlreadyDisabled`.
 #[test]
 pub fn Fn() {
@@ -14,3 +10,7 @@ pub fn Fn() {
 		Disable::Outcome::Enum::AlreadyDisabled
 	);
 }
+
+use LibraryRest::Disable;
+
+use crate::Support::Witness::Fn as Witness;

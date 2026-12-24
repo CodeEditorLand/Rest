@@ -1,8 +1,3 @@
-use LibraryRest::Configure;
-
-use crate::Support::Source::Const as Source;
-use crate::Support::Schema::Const as Schema;
-
 /// A `Subject::Schema` selection reaches `Terminal::Default` through
 /// `Configure::Selected::Fn`.
 #[test]
@@ -28,3 +23,8 @@ pub fn Fn() {
 
 	assert!(Outcome.contains("default: 'off'"));
 }
+
+use LibraryRest::Configure;
+
+use crate::Support::Source::Const as Source;
+use crate::Support::Schema::Const as Schema;

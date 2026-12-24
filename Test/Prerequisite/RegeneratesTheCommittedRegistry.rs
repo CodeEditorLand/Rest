@@ -1,9 +1,3 @@
-use std::path::PathBuf;
-
-use LibraryRest::Prerequisite::Proposal;
-
-use crate::Support::Upstream::Fn as Upstream;
-
 /// The regenerated registry matches the committed file byte for byte after
 /// line-ending normalisation.
 #[test]
@@ -26,3 +20,9 @@ pub fn Fn() {
 		"the regenerated registry matches the committed one byte for byte"
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryRest::Prerequisite::Proposal;
+
+use crate::Support::Upstream::Fn as Upstream;

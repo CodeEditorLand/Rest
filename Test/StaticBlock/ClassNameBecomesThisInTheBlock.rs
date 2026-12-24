@@ -1,5 +1,3 @@
-use LibraryRest::StaticBlock;
-
 /// The class name inside its static block becomes `this` under the marker.
 #[test]
 pub fn Fn() {
@@ -21,3 +19,5 @@ pub fn Fn() {
 
 	assert!(!Text.contains("        A.start();"));
 }
+
+use LibraryRest::StaticBlock;

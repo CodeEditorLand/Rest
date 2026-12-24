@@ -1,7 +1,5 @@
 //! # Rewrite::Shapes::Webview::ServiceWorker::Find_Anchor
 
-use regex::Regex;
-
 
 /// Find one service-worker anchor in `Text`, tolerating the whitespace, quote
 /// and trailing-comma differences Prettier introduces in the `.md` asset.
@@ -86,3 +84,5 @@ pub(crate) fn Fn(Text:&str, Anchor:&str) -> Option<(usize, usize)> {
 
 	Some((Found.start(), Found.end()))
 }
+
+use regex::Regex;

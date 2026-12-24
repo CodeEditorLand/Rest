@@ -1,5 +1,47 @@
 //! # Schema::Operation::Parse_ExtHost
 
+
+/// Parse the `languages` namespace object from `extHost.api.impl.ts`.
+pub(crate) fn Fn(Text:&str, Path:&Path) -> Result<Vec<Method>, String> {
+	let Allocator = Allocator::default();
+
+	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
+		&Allocator,
+		Text,
+		&Path.to_string_lossy(),
+	);
+
+	Check_Diagnostics(&Parsed.diagnostics, Path)?;
+
+	let mut Collector =
+		Languages_Collector { Text, Out:Vec::new(), Error:None };
+
+	Collector.visit_program(&Parsed.program);
+
+	if let Some(Error) = Collector.Error {
+		return Err(format!("{}: {Error}", Path.display()));
+	}
+
+	match Collector.Out.len() {
+		1 => Ok(Collector.Out.remove(0)),
+
+		0 => {
+			Err(format!(
+				"languages namespace object not found in {}",
+				Path.display()
+			))
+		},
+
+		Count => {
+			Err(format!(
+				"expected one languages namespace object in {}, found {}",
+				Path.display(),
+				Count
+			))
+		},
+	}
+}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -44,45 +86,3 @@ use serde::Serialize;
 use crate::Schema::Shape::Method::Struct as Method;
 use crate::Schema::Operation::Check_Diagnostics::Fn as Check_Diagnostics;
 use crate::Schema::Collect::Languages_Collector::Struct as Languages_Collector;
-
-
-/// Parse the `languages` namespace object from `extHost.api.impl.ts`.
-pub(crate) fn Fn(Text:&str, Path:&Path) -> Result<Vec<Method>, String> {
-	let Allocator = Allocator::default();
-
-	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
-		&Allocator,
-		Text,
-		&Path.to_string_lossy(),
-	);
-
-	Check_Diagnostics(&Parsed.diagnostics, Path)?;
-
-	let mut Collector =
-		Languages_Collector { Text, Out:Vec::new(), Error:None };
-
-	Collector.visit_program(&Parsed.program);
-
-	if let Some(Error) = Collector.Error {
-		return Err(format!("{}: {Error}", Path.display()));
-	}
-
-	match Collector.Out.len() {
-		1 => Ok(Collector.Out.remove(0)),
-
-		0 => {
-			Err(format!(
-				"languages namespace object not found in {}",
-				Path.display()
-			))
-		},
-
-		Count => {
-			Err(format!(
-				"expected one languages namespace object in {}, found {}",
-				Path.display(),
-				Count
-			))
-		},
-	}
-}

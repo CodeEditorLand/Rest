@@ -12,14 +12,6 @@
 //!
 //! - It checks only the files listed in the manifest.
 
-use std::path::Path;
-
-use anyhow::{Result, anyhow, bail};
-
-use super::Constants::Manifest_Schema;
-use super::Hash::Bytes as Hash_Bytes;
-use super::Model::Manifest::Struct;
-
 impl Struct {
 	/// Verify every declared file exists and matches its length and hash.
 	pub fn Verify(&self, Dir:&Path) -> Result<()> {
@@ -78,3 +70,11 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use std::path::Path;
+
+use anyhow::{Result, anyhow, bail};
+
+use super::Constants::Manifest_Schema;
+use super::Hash::Bytes as Hash_Bytes;
+use super::Model::Manifest::Struct;

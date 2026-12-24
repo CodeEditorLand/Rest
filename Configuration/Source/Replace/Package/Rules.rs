@@ -1,10 +1,5 @@
 //! # Replace::Package::Rules: the rules implied by one difference of layout
 
-use crate::Replace::Literal::Rule::Struct as Rule;
-
-use super::PackageRoot::Struct as PackageRoot;
-use super::Packages::Const as Packages;
-
 /// The rules implied by one difference of layout.
 pub fn Fn(Root:&PackageRoot) -> Vec<Rule> {
 	let mut Each:Vec<Rule> = Vec::new();
@@ -19,3 +14,8 @@ pub fn Fn(Root:&PackageRoot) -> Vec<Rule> {
 
 	Each
 }
+
+use crate::Replace::Literal::Rule::Struct as Rule;
+
+use super::PackageRoot::Struct as PackageRoot;
+use super::Packages::Const as Packages;

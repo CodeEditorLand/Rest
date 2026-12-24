@@ -9,10 +9,6 @@
 //!
 //! - A key that is not valid UTF-8 cannot name an extension point.
 
-use oxc_ast::ast;
-
-use super::super::Contract::PropertyName;
-
 /// The `extensionPoint` a descriptor object literal names, when it does.
 pub(crate) fn Fn(Object:&ast::ObjectExpression<'_>) -> Option<String> {
 	for Each in &Object.properties {
@@ -56,3 +52,7 @@ pub(crate) fn Fn(Object:&ast::ObjectExpression<'_>) -> Option<String> {
 
 	None
 }
+
+use oxc_ast::ast;
+
+use super::super::Contract::PropertyName;

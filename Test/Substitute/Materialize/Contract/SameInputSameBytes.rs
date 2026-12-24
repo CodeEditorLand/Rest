@@ -1,11 +1,3 @@
-use LibraryRest::Substitute;
-
-use crate::Support::Electron::Fn as Electron;
-use crate::Support::Shared::Fn as Shared;
-use crate::Support::Contract::Fn as Contract;
-use crate::Support::Reason::Fn as Reason;
-use crate::Support::Write::Fn as Write;
-
 /// Two registry materialisations are equal: seven export contracts materialise
 /// and three registration contracts refuse.
 #[test]
@@ -51,3 +43,11 @@ pub fn Fn() {
 
 	assert_eq!(Registration, 3, "three registration-surface contracts refuse");
 }
+
+use LibraryRest::Substitute;
+
+use crate::Support::Electron::Fn as Electron;
+use crate::Support::Shared::Fn as Shared;
+use crate::Support::Contract::Fn as Contract;
+use crate::Support::Reason::Fn as Reason;
+use crate::Support::Write::Fn as Write;

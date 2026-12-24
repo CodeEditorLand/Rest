@@ -1,13 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use LibraryRest::Apply;
-use LibraryRest::Substitute;
-
-use crate::Support::Root::Fn as Root;
-use crate::Support::Module::Const as Module;
-use crate::Support::Selected::Fn as Selected;
-use crate::Support::Write::Fn as Write;
-
 /// A module no contract owns keeps its bytes and is not counted.
 #[test]
 pub fn Fn() {
@@ -34,3 +24,13 @@ pub fn Fn() {
 		"export const Model = 1;\n"
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryRest::Apply;
+use LibraryRest::Substitute;
+
+use crate::Support::Root::Fn as Root;
+use crate::Support::Module::Const as Module;
+use crate::Support::Selected::Fn as Selected;
+use crate::Support::Write::Fn as Write;

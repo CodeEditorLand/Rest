@@ -1,7 +1,3 @@
-use LibraryRest::Sequential;
-
-use crate::Support::Barrel::Const as Barrel;
-
 /// A bound import is not rewritten; only the side-effect import is awaited.
 #[test]
 pub fn Fn() {
@@ -24,3 +20,7 @@ pub fn Fn() {
 		},
 	}
 }
+
+use LibraryRest::Sequential;
+
+use crate::Support::Barrel::Const as Barrel;

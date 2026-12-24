@@ -10,10 +10,6 @@
 //!
 //! - Only an identifier or a static member property is recognised.
 
-use oxc_ast::ast::Expression;
-
-use super::Struct;
-
 impl<'a> Struct<'a> {
 	/// Whether a callee is `registerCommand` or `registerCommandAlias` (bare or
 	/// via a registry member).
@@ -33,3 +29,7 @@ impl<'a> Struct<'a> {
 		}
 	}
 }
+
+use oxc_ast::ast::Expression;
+
+use super::Struct;

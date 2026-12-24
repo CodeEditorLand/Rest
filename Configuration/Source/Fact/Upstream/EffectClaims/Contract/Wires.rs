@@ -14,10 +14,6 @@
 //!   not collected.
 //! - Returns a set, so duplicate wires collapse.
 
-use std::{collections::BTreeSet, path::Path};
-
-use syn::parse::Parser as _;
-
 /// The wire strings declared in `Common::IPC::Channel`'s `DefineChannels!`
 /// `Variant => "wire"` table.
 pub fn Fn(Channel:&Path) -> Result<BTreeSet<String>, String> {
@@ -55,3 +51,7 @@ pub fn Fn(Channel:&Path) -> Result<BTreeSet<String>, String> {
 
 	Ok(Wires)
 }
+
+use std::{collections::BTreeSet, path::Path};
+
+use syn::parse::Parser as _;

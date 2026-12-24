@@ -1,13 +1,5 @@
 //! # Declare::Fn: emit the declaration closure of the public modules
 
-use std::path::Path;
-
-use tsrs_core::context::Context;
-use tsrs_execute::{execute, sys, tsc, tsc::ExitStatus};
-
-use super::Count_Dts::Fn as Count_Dts;
-use super::Modules::Const as Modules;
-
 /// Emit the declaration closure of the public modules into `Out/vs`.
 pub fn Fn(Out:&Path, Source:&Path) -> Result<usize, String> {
 	let Root = Source.join("vs");
@@ -64,3 +56,11 @@ pub fn Fn(Out:&Path, Source:&Path) -> Result<usize, String> {
 
 	Ok(Count)
 }
+
+use std::path::Path;
+
+use tsrs_core::context::Context;
+use tsrs_execute::{execute, sys, tsc, tsc::ExitStatus};
+
+use super::Count_Dts::Fn as Count_Dts;
+use super::Modules::Const as Modules;

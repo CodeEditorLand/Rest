@@ -12,10 +12,6 @@
 //! - `Module`, `Side` and `SourceSha256` are left empty; only `Kind`,
 //!   `Expression`, `Line` and `Derivation` are filled.
 
-use oxc_ast_visit::Visit;
-
-use super::Collector::Struct as Collector;
-
 /// Collect the condition sites from one parsed program.
 pub(crate) fn Fn<'a>(
 	Text:&'a str,
@@ -28,3 +24,7 @@ pub(crate) fn Fn<'a>(
 
 	Collector.Out
 }
+
+use oxc_ast_visit::Visit;
+
+use super::Collector::Struct as Collector;

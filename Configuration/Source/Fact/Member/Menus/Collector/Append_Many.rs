@@ -10,10 +10,6 @@
 //!
 //! - A call whose argument is not an array literal yields no rows.
 
-use oxc_ast::ast::{Argument, CallExpression};
-
-use super::Struct;
-
 impl<'a, 'c> Struct<'a, 'c> {
 	/// Read one `appendMenuItems(items)` call: argument 1 when it is an array
 	/// (a leading menu id), else argument 0.
@@ -39,3 +35,7 @@ impl<'a, 'c> Struct<'a, 'c> {
 		self.Append_Array(Array, Line);
 	}
 }
+
+use oxc_ast::ast::{Argument, CallExpression};
+
+use super::Struct;

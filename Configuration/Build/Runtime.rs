@@ -1,9 +1,5 @@
 //! # Build::Runtime: compile the runtime sources into OUT_DIR
 
-use Compositional::Build::Build::Struct as Build;
-
-use super::Compile;
-
 /// Compile the runtime sources into `OUT_DIR` as JavaScript.
 ///
 /// The four are typed TypeScript beside `Source/Inline/Runtime.rs`, but what
@@ -17,8 +13,6 @@ use super::Compile;
 pub(super) fn Fn(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-	use std::path::PathBuf;
-
 	let Source =
 		PathBuf::from("Configuration/Source").join("Inline").join("Runtime");
 
@@ -38,5 +32,11 @@ pub(super) fn Fn(
 		)?;
 	}
 
+	use std::path::PathBuf;
+
 	Ok(())
 }
+
+use Compositional::Build::Build::Struct as Build;
+
+use super::Compile;

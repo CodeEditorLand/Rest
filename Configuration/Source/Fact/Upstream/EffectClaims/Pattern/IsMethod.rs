@@ -12,8 +12,6 @@
 //!   tail.
 //! - Case-sensitive.
 
-use syn::Expr;
-
 /// Whether an expression is the named binding.
 pub fn Fn(Expression:&Expr, Name:&str) -> bool {
 	match Expression {
@@ -28,3 +26,5 @@ pub fn Fn(Expression:&Expr, Name:&str) -> bool {
 		_ => false,
 	}
 }
+
+use syn::Expr;

@@ -11,8 +11,6 @@
 //!
 //! - It classifies modes only; `Builder::Build` owns what each mode runs.
 
-use super::Enum;
-
 impl Enum {
 	/// Whether this mode requires actual bundling.
 	pub fn Requires(&self) -> bool {
@@ -23,3 +21,5 @@ impl Enum {
 		}
 	}
 }
+
+use super::Enum;

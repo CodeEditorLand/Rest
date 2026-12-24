@@ -10,13 +10,6 @@
 //!
 //! - Only a callee name and line are recorded.
 
-use oxc_ast::ast::{CallExpression, Expression};
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::GetSpan;
-
-use super::Struct as Collector;
-use super::super::{Hit, Is_Noise};
-
 impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		let Motif = match &It.callee {
@@ -48,3 +41,10 @@ impl<'a> Visit<'a> for Collector<'a> {
 		walk::walk_call_expression(self, It);
 	}
 }
+
+use oxc_ast::ast::{CallExpression, Expression};
+use oxc_ast_visit::{Visit, walk};
+use oxc_span::GetSpan;
+
+use super::Struct as Collector;
+use super::super::{Hit, Is_Noise};

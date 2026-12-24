@@ -8,8 +8,6 @@
 //!
 //! - It carries no summary count beyond the diagnostic list length.
 
-use super::Enum;
-
 impl std::fmt::Display for Enum {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
@@ -23,3 +21,5 @@ impl std::fmt::Display for Enum {
 		}
 	}
 }
+
+use super::Enum;

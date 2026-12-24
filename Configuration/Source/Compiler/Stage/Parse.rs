@@ -26,12 +26,6 @@
 //! Because the allocator must outlive the AST it owns; keeping all three stages
 //! in one scope removes any lifetime extension.
 
-use oxc_allocator::Allocator;
-use oxc_parser::ParserReturn;
-
-use super::Generate;
-use crate::Configuration;
-
 /// Parse, transform and generate one source text.
 ///
 /// # Errors
@@ -82,3 +76,9 @@ pub fn Compile(
 	R!(Generate::Fn::Fn(&Allocator, &Program, Kind, Output, Generator)
 		|> Try_Anyhow("Codegen error: {}"))
 }
+
+use oxc_allocator::Allocator;
+use oxc_parser::ParserReturn;
+
+use super::Generate;
+use crate::Configuration;

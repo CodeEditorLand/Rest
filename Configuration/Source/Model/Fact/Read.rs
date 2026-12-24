@@ -15,8 +15,6 @@
 //! - A malformed generated file is an error naming the table; it is never
 //!   silently read as empty.
 
-use super::Legacy;
-
 /// Read a fact table from the store when the legacy store path is enabled and
 /// the store exists, else from the generated tree
 /// (`Generated/Fact/<Name>.json`).
@@ -50,3 +48,5 @@ where
 		Err(_) => Ok(Vec::new()),
 	}
 }
+
+use super::Legacy;

@@ -9,8 +9,6 @@
 //!
 //! - A call site with an empty argument contributes no name.
 
-use super::Struct;
-
 impl Struct {
 	/// Resolve the parameter-indirected registrations through their call sites.
 	pub(crate) fn Resolve(&mut self) {
@@ -47,3 +45,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;

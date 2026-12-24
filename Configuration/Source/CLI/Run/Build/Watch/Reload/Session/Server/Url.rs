@@ -9,8 +9,6 @@
 //!
 //! - Loopback only.
 
-use super::Struct as Server;
-
 impl Server {
 	/// The endpoint URL a page's EventSource and the app load from.
 	pub fn Url(&self) -> String {
@@ -23,3 +21,5 @@ impl Server {
 		format!("{Scheme}://127.0.0.1:{}", self.Port)
 	}
 }
+
+use super::Struct as Server;

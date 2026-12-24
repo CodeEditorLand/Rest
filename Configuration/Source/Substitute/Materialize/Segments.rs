@@ -1,9 +1,5 @@
 //! # Substitute::Materialize::Segments
 
-use bbtree::unsync::BBTreeSet;
-
-use crate::Substitute::Type;
-
 
 /// Split a module identity into path segments.
 pub(crate) fn Fn(Module:&str) -> Vec<String> {
@@ -14,3 +10,7 @@ pub(crate) fn Fn(Module:&str) -> Vec<String> {
 		.map(|Each| Each.to_string())
 		.collect()
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use crate::Substitute::Type;

@@ -17,15 +17,6 @@
 //!   file name (no path separator, `..` or NUL), otherwise `Err` is returned.
 //! - `_Allocator` is accepted for the pipeline signature and unused.
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Program;
-use oxc_codegen::{Codegen, CodegenOptions, CodegenReturn, CommentOptions};
-use oxc_span::SourceType;
-
-use crate::Configuration;
-
-use super::Struct;
-
 /// Generate JavaScript from a transformed AST.
 ///
 /// # Errors
@@ -127,3 +118,12 @@ pub fn Fn(
 
 	Ok(Struct { Code:code, Map:map.map(|Each| Each.to_json_string()) })
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Program;
+use oxc_codegen::{Codegen, CodegenOptions, CodegenReturn, CommentOptions};
+use oxc_span::SourceType;
+
+use crate::Configuration;
+
+use super::Struct;

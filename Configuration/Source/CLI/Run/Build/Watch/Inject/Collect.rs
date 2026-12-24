@@ -10,8 +10,6 @@
 //!
 //! - An unreadable directory contributes nothing.
 
-use std::path::{Path, PathBuf};
-
 /// Walk `Dir` for HTML files, skipping build-owned asset directories.
 pub(super) fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
@@ -45,3 +43,5 @@ pub(super) fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
 		}
 	}
 }
+
+use std::path::{Path, PathBuf};

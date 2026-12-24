@@ -11,13 +11,6 @@
 //!
 //! - Parse diagnostics are ignored; a non-literal key or message is skipped.
 
-use bbtree::unsync::BBTreeMap;
-use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
-use oxc_span::SourceType;
-
-use super::super::Visit::Keys;
-
 /// Extract every localization key and its default value.
 pub fn Fn(Source:&str) -> BBTreeMap<String, String> {
 	let Allocator = Allocator::default();
@@ -31,3 +24,10 @@ pub fn Fn(Source:&str) -> BBTreeMap<String, String> {
 
 	Collector.Entries
 }
+
+use bbtree::unsync::BBTreeMap;
+use oxc_allocator::Allocator;
+use oxc_ast_visit::Visit;
+use oxc_span::SourceType;
+
+use super::super::Visit::Keys;

@@ -8,9 +8,9 @@
 //!
 //! - It does not consume the slot; `Take` does.
 
-use super::Struct as Pending;
-
 impl Pending {
 	/// Wait until `Coalesce` stores an event.
 	pub(crate) async fn Wait(&self) { self.Wake.notified().await; }
 }
+
+use super::Struct as Pending;

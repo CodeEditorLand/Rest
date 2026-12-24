@@ -19,8 +19,6 @@ pub mod ImplDisplay;
 #[path = "Failure/ImplError.rs"]
 pub mod ImplError;
 
-use crate::Compiler::Lifecycle::Run::Diagnostic;
-
 /// Why a build did not succeed: per-file diagnostics or a pipeline failure.
 #[derive(Debug)]
 pub enum Enum {
@@ -30,3 +28,5 @@ pub enum Enum {
 	/// The build could not run: for example, no root was selected.
 	Pipeline(anyhow::Error),
 }
+
+use crate::Compiler::Lifecycle::Run::Diagnostic;

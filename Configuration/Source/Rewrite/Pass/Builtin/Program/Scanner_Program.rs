@@ -1,8 +1,5 @@
 //! # Rewrite::Pass::Builtin::Program::Scanner_Program
 
-use std::path::Path;
-use std::path::PathBuf;
-
 
 /// The compiled `Builtin/Scanner.ts` program: a class wrapper around the
 /// method so esbuild parses it; only the method text is spliced. Live when the
@@ -14,3 +11,6 @@ pub(crate) fn Fn() -> String {
 		crate::Rewrite::Macro::Compiled::Compiled!("Builtin", "Scanner"),
 	)
 }
+
+use std::path::Path;
+use std::path::PathBuf;

@@ -13,11 +13,6 @@
 //! - Does not verify that a resolved path stays inside the mounted directory
 //!   beyond rejecting traversal and rooted paths.
 
-use std::path::PathBuf;
-
-use super::Normalize;
-use super::Struct as Entry;
-
 /// Map one request path (path + optional query) to the file it names.
 pub fn Fn(Mounts:&[Entry], Request_Path:&str) -> Option<PathBuf> {
 	let Without_Query = match Request_Path.find(['?', '#']) {
@@ -107,3 +102,8 @@ pub fn Fn(Mounts:&[Entry], Request_Path:&str) -> Option<PathBuf> {
 		false => None,
 	}
 }
+
+use std::path::PathBuf;
+
+use super::Normalize;
+use super::Struct as Entry;

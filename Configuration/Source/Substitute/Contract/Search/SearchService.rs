@@ -1,8 +1,5 @@
 //! # Substitute::Contract::Search::SearchService
 
-use crate::Substitute::Type;
-use crate::Substitute::Contract::Search::SearchBindings::Fn as SearchBindings;
-
 
 /// The electron-browser `RemoteSearchService` declared for the
 /// Mountain-backed provider.
@@ -34,3 +31,6 @@ pub fn Fn() -> Type::Substitution::Struct {
 		Surface:Type::Surface::Enum::Registration,
 	}
 }
+
+use crate::Substitute::Type;
+use crate::Substitute::Contract::Search::SearchBindings::Fn as SearchBindings;

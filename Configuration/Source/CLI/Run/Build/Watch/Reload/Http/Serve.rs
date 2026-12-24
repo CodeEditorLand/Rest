@@ -12,18 +12,6 @@
 //! - No range requests, no compression, no directory listing.
 //! - A non-GET/HEAD method is refused with 405.
 
-use std::sync::{Arc, Mutex};
-
-use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
-use tokio::sync::broadcast;
-
-use super::Mime;
-use super::Respond;
-use super::super::Session::State::Struct as State;
-use crate::CLI::Run::Build::Watch::Inject::Patch_Text;
-use crate::CLI::Run::Build::Watch::Mount::Struct as Mount_Entry;
-use crate::CLI::Run::Build::Watch::Mount::Resolve;
-
 /// Serve one HTTP connection: SSE stream, reload trigger, state or a mounted
 /// file.
 pub(super) async fn Fn<S:AsyncRead + AsyncWrite + Unpin>(
@@ -168,3 +156,15 @@ pub(super) async fn Fn<S:AsyncRead + AsyncWrite + Unpin>(
 
 	Respond::Fn(Stream, 200, Content_Type, Body).await
 }
+
+use std::sync::{Arc, Mutex};
+
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
+use tokio::sync::broadcast;
+
+use super::Mime;
+use super::Respond;
+use super::super::Session::State::Struct as State;
+use crate::CLI::Run::Build::Watch::Inject::Patch_Text;
+use crate::CLI::Run::Build::Watch::Mount::Struct as Mount_Entry;
+use crate::CLI::Run::Build::Watch::Mount::Resolve;

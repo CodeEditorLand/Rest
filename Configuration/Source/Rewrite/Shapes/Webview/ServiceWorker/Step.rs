@@ -1,7 +1,5 @@
 //! # Rewrite::Shapes::Webview::ServiceWorker::Step
 
-use regex::Regex;
-
 
 /// One step of a patch pipeline.
 pub(crate) enum Enum {
@@ -14,3 +12,5 @@ pub(crate) enum Enum {
 	/// The patch could not apply; the string names the patch and anchor.
 	Refused(String),
 }
+
+use regex::Regex;

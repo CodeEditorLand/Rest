@@ -13,8 +13,6 @@
 //! - Does not read another Element's `Target`; this is Rest's own product tree
 //!   only.
 
-use super::super::Struct;
-
 /// The layout Rest's own product is built with.
 pub fn Fn() -> Struct {
 	Struct {
@@ -29,3 +27,5 @@ pub fn Fn() -> Struct {
 		Target:"../Rest/Target/Microsoft/VSCode",
 	}
 }
+
+use super::super::Struct;

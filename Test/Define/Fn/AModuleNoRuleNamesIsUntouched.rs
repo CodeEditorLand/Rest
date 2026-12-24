@@ -1,8 +1,3 @@
-use LibraryRest::Define;
-
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::GlobalRule::Fn as GlobalRule;
-
 /// A module no rule names returns `Ok(None)`.
 #[test]
 pub fn Fn() {
@@ -16,3 +11,8 @@ pub fn Fn() {
 		None
 	);
 }
+
+use LibraryRest::Define;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::GlobalRule::Fn as GlobalRule;

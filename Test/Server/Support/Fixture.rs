@@ -1,7 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use crate::Support::Write::Fn as Write;
-
 #[path = "Fixture/At.rs"]
 pub mod At;
 #[path = "Fixture/ImplDrop.rs"]
@@ -14,3 +10,7 @@ pub struct Struct {
 	/// The scratch directory this fixture owns.
 	Root:PathBuf,
 }
+
+use std::path::{Path, PathBuf};
+
+use crate::Support::Write::Fn as Write;

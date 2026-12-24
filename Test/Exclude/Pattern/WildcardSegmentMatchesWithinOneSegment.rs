@@ -1,5 +1,3 @@
-use LibraryRest::Exclude;
-
 /// A wildcard inside a segment matches that segment only.
 #[test]
 pub fn Fn() {
@@ -13,3 +11,5 @@ pub fn Fn() {
 		"**/electron-main/**"
 	));
 }
+
+use LibraryRest::Exclude;

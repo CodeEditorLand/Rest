@@ -70,16 +70,6 @@
 //! Because: a gate, fold rule or selection is one product fact, and a tree
 //! build and a watched module must not disagree about it.
 
-use std::path::Path;
-
-use crate::Apply;
-use crate::Configure;
-use crate::Define;
-use crate::Disable;
-use crate::Rewrite;
-use crate::Sequential;
-use crate::Substitute;
-
 #[path = "Product/Resolved.rs"]
 pub mod Resolved;
 
@@ -140,3 +130,13 @@ pub struct Struct {
 	/// The sequential entries the product declared.
 	pub Sequential_Selections:Vec<Sequential::Selection::Struct>,
 }
+
+use std::path::Path;
+
+use crate::Apply;
+use crate::Configure;
+use crate::Define;
+use crate::Disable;
+use crate::Rewrite;
+use crate::Sequential;
+use crate::Substitute;

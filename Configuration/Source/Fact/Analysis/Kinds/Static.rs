@@ -10,8 +10,6 @@
 //! - The cache is process-wide and never cleared; a changed table needs a new
 //!   process.
 
-use super::Defaults;
-
 /// The default table built once and cached, for read-only callers.
 ///
 /// A per-file scan passes this slice to `Fact::Analysis::Match` instead of
@@ -22,3 +20,5 @@ pub fn Fn() -> &'static [Store::Knowledge::FactKind::Type] {
 
 	Cached.get_or_init(Defaults::Fn)
 }
+
+use super::Defaults;

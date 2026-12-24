@@ -1,13 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use LibraryRest::Apply;
-use LibraryRest::Substitute;
-
-use crate::Support::Root::Fn as Root;
-use crate::Support::Module::Const as Module;
-use crate::Support::Selected::Fn as Selected;
-use crate::Support::Write::Fn as Write;
-
 /// A second application over the same tree writes nothing and reports one
 /// unchanged module.
 #[test]
@@ -26,3 +16,13 @@ pub fn Fn() {
 
 	assert!(Report.Refused.is_empty());
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryRest::Apply;
+use LibraryRest::Substitute;
+
+use crate::Support::Root::Fn as Root;
+use crate::Support::Module::Const as Module;
+use crate::Support::Selected::Fn as Selected;
+use crate::Support::Write::Fn as Write;

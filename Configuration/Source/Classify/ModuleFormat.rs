@@ -14,10 +14,6 @@
 //! - It never returns `Amd`, `Umd` or `None`; those are caller instructions.
 //! - It does not inspect the file extension or `require`/`module.exports`.
 
-use oxc_ast::ast::{Program, Statement};
-
-use crate::Configuration::ModuleFormat;
-
 /// The module system the program's own syntax names: `EsModule` for any
 /// top-level import or export declaration, `CommonJS` otherwise.
 pub fn Fn(Program:&Program<'_>) -> ModuleFormat::Enum {
@@ -37,3 +33,7 @@ pub fn Fn(Program:&Program<'_>) -> ModuleFormat::Enum {
 
 	ModuleFormat::Enum::CommonJS
 }
+
+use oxc_ast::ast::{Program, Statement};
+
+use crate::Configuration::ModuleFormat;

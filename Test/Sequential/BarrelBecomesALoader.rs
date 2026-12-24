@@ -1,7 +1,3 @@
-use LibraryRest::Sequential;
-
-use crate::Support::Barrel::Const as Barrel;
-
 /// A side-effect barrel becomes the marked loader with each import awaited and
 /// the `main` re-export.
 #[test]
@@ -26,3 +22,7 @@ pub fn Fn() {
 
 	assert!(Text.contains("modules sequentially"));
 }
+
+use LibraryRest::Sequential;
+
+use crate::Support::Barrel::Const as Barrel;

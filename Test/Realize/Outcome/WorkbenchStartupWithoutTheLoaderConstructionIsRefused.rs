@@ -1,9 +1,3 @@
-use LibraryRest::Realize;
-use LibraryRest::Substitute;
-
-use crate::Support::Contracts::Fn as Contracts;
-use crate::Support::Fn::Fn as Helper_Fn;
-
 /// A workbench module without the loader construction is refused with a reason
 /// naming the base URL.
 #[test]
@@ -21,3 +15,9 @@ pub fn Fn() {
 		},
 	}
 }
+
+use LibraryRest::Realize;
+use LibraryRest::Substitute;
+
+use crate::Support::Contracts::Fn as Contracts;
+use crate::Support::Fn::Fn as Helper_Fn;

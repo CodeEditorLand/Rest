@@ -1,5 +1,21 @@
 //! # Schema::Operation::API_Params
 
+
+/// Maps `"<Namespace>.<Name>"` to its parameter list for every API method.
+///
+/// Overloaded functions keep the first source-order overload here; every
+/// overload remains in `Model.API`.
+pub fn Fn(Model:&Model) -> BBTreeMap<String, Vec<API_Param>> {
+	let mut Map:BBTreeMap<String, Vec<API_Param>> = BBTreeMap::new();
+
+	for API in &Model.API {
+		Map.entry(format!("{}.{}", API.Namespace, API.Name))
+			.or_insert_with(|| API.Params.clone());
+	}
+
+	Map
+}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -43,19 +59,3 @@ use serde::Deserialize;
 use serde::Serialize;
 use crate::Schema::Shape::Model::Struct as Model;
 use crate::Schema::Shape::API_Param::Struct as API_Param;
-
-
-/// Maps `"<Namespace>.<Name>"` to its parameter list for every API method.
-///
-/// Overloaded functions keep the first source-order overload here; every
-/// overload remains in `Model.API`.
-pub fn Fn(Model:&Model) -> BBTreeMap<String, Vec<API_Param>> {
-	let mut Map:BBTreeMap<String, Vec<API_Param>> = BBTreeMap::new();
-
-	for API in &Model.API {
-		Map.entry(format!("{}.{}", API.Namespace, API.Name))
-			.or_insert_with(|| API.Params.clone());
-	}
-
-	Map
-}

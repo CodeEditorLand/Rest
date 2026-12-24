@@ -12,8 +12,6 @@
 //! - Reads top-level items only; a method inside an impl block is not found.
 //! - The first match wins when two functions share the name.
 
-use syn::File;
-
 /// One named function in a file.
 pub fn Fn<'a>(Source:&'a File, Name:&str) -> Option<&'a syn::ItemFn> {
 	for Each in &Source.items {
@@ -26,3 +24,5 @@ pub fn Fn<'a>(Source:&'a File, Name:&str) -> Option<&'a syn::ItemFn> {
 
 	None
 }
+
+use syn::File;

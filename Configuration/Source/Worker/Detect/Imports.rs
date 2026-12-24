@@ -1,14 +1,5 @@
 //! # Worker::Detect::Imports
 
-use std::path::Path;
-use std::path::PathBuf;
-
-use rayon::prelude::*;
-use walkdir::WalkDir;
-
-use crate::Configuration;
-use crate::Worker::Info;
-
 
 /// The dependencies one worker names.
 pub(crate) fn Fn(Path:&Path) -> Vec<String> {
@@ -93,3 +84,12 @@ pub(crate) fn Fn(Path:&Path) -> Vec<String> {
 
 	Dependencies
 }
+
+use std::path::Path;
+use std::path::PathBuf;
+
+use rayon::prelude::*;
+use walkdir::WalkDir;
+
+use crate::Configuration;
+use crate::Worker::Info;

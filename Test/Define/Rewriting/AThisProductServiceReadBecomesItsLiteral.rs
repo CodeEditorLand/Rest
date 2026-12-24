@@ -1,8 +1,3 @@
-use LibraryRest::Define;
-
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::GlobalRule::Fn as GlobalRule;
-
 /// A receiver rule folds `this.productService.<Member>` to its literal.
 #[test]
 pub fn Fn() {
@@ -32,3 +27,8 @@ pub fn Fn() {
 
 	assert!(!Out.contains("this.productService.dataFolderName"), "{Out}");
 }
+
+use LibraryRest::Define;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::GlobalRule::Fn as GlobalRule;

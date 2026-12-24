@@ -14,10 +14,6 @@
 //! - It does not compile the tree: the compiled tree must already exist under
 //!   one of the paths `Bundle::Workbench` searches.
 
-use std::path::Path;
-
-use super::Struct;
-
 /// Run `WorkbenchBundle`.
 ///
 /// # Errors
@@ -73,3 +69,7 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use super::Struct;

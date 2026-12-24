@@ -8,9 +8,9 @@
 //!
 //! - It borrows the builder's list; the caller cannot mutate it.
 
-use super::super::Struct;
-
 impl Struct {
 	/// The files the build processed.
 	pub fn Processed(&self) -> &[String] { &self.Processed }
 }
+
+use super::super::Struct;

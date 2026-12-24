@@ -1,5 +1,22 @@
 //! # Schema::Operation::Check_Diagnostics
 
+
+/// Refuse a parse with diagnostics, naming the file and every diagnostic.
+pub(crate) fn Fn<T:std::fmt::Display>(
+	Diagnostics:&[T],
+
+	Path:&Path,
+) -> Result<(), String> {
+	if Diagnostics.is_empty() {
+		return Ok(());
+	}
+
+	let Errors:Vec<String> =
+		Diagnostics.iter().map(|Each| Each.to_string()).collect();
+
+	Err(format!("{}: parse errors: {}", Path.display(), Errors.join("; ")))
+}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -41,20 +58,3 @@ use oxc_span::SPAN;
 use oxc_span::SourceType;
 use serde::Deserialize;
 use serde::Serialize;
-
-
-/// Refuse a parse with diagnostics, naming the file and every diagnostic.
-pub(crate) fn Fn<T:std::fmt::Display>(
-	Diagnostics:&[T],
-
-	Path:&Path,
-) -> Result<(), String> {
-	if Diagnostics.is_empty() {
-		return Ok(());
-	}
-
-	let Errors:Vec<String> =
-		Diagnostics.iter().map(|Each| Each.to_string()).collect();
-
-	Err(format!("{}: parse errors: {}", Path.display(), Errors.join("; ")))
-}

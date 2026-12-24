@@ -8,6 +8,6 @@
 //!
 //! - It adds no behaviour beyond the marker.
 
-use super::Enum;
-
 impl std::error::Error for Enum {}
+
+use super::Enum;

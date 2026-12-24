@@ -1,7 +1,5 @@
 //! # Sequential::Witness: the one historic selection
 
-use super::Selection::Struct as Selection;
-
 /// The one historic selection, kept as a differential witness.
 pub fn Fn() -> Vec<Selection> {
 	vec![Selection {
@@ -10,3 +8,5 @@ pub fn Fn() -> Vec<Selection> {
 		Module:"workbench/workbench.desktop.main.js".to_string(),
 	}]
 }
+
+use super::Selection::Struct as Selection;

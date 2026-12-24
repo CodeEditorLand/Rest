@@ -1,5 +1,9 @@
 //! # Rewrite::Resource::Loader::Replacement
 
+
+/// The base URL the current placement produces.
+pub fn Fn() -> String { ReplacementFor(&Witness()) }
+
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Argument;
 use oxc_ast::ast::Expression;
@@ -13,7 +17,3 @@ use crate::Rewrite::Contract::Placement::Struct as Placement;
 use crate::Rewrite::Contract::Witness::Fn as Witness;
 use crate::Patch;
 use crate::Rewrite::Resource::Loader::ReplacementFor::Fn as ReplacementFor;
-
-
-/// The base URL the current placement produces.
-pub fn Fn() -> String { ReplacementFor(&Witness()) }

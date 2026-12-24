@@ -1,7 +1,5 @@
 //! # Worker::Kind::As_str: As_str
 
-use super::Enum;
-
 
 impl Enum {
 	/// The lowercase identifier this kind serialises as.
@@ -13,3 +11,5 @@ impl Enum {
 		}
 	}
 }
+
+use super::Enum;

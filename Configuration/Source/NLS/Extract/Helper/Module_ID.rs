@@ -9,8 +9,6 @@
 //!
 //! - A path that does not strip `Root` uses the path as given.
 
-use std::path::Path;
-
 /// The module id of one file: its path relative to `Root`, with `/` separators
 /// and the script extension removed.
 pub(crate) fn Fn(Root:&Path, Path:&Path) -> String {
@@ -30,3 +28,5 @@ pub(crate) fn Fn(Root:&Path, Path:&Path) -> String {
 		None => Text,
 	}
 }
+
+use std::path::Path;

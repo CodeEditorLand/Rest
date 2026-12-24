@@ -12,9 +12,6 @@
 //! - Reads only the `Shape.Shell` string; a missing or unknown shell falls back
 //!   to `browser`.
 
-use super::Browser;
-use super::Desktop;
-
 /// The embedder identifier for a route's `Shape.Shell`.
 pub fn Fn(Shell:Option<&str>) -> String {
 	match Shell {
@@ -23,3 +20,6 @@ pub fn Fn(Shell:Option<&str>) -> String {
 		_ => Browser::Const.to_string(),
 	}
 }
+
+use super::Browser;
+use super::Desktop;

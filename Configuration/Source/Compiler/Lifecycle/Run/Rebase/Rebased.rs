@@ -11,8 +11,6 @@
 //!
 //! - A specifier that resolves above the workspace root yields `None`.
 
-use std::path::Path;
-
 /// The output-relative specifier when `Specifier` escapes `Root`.
 pub(super) fn Fn(
 	Specifier:&str,
@@ -48,3 +46,5 @@ pub(super) fn Fn(
 
 	Some(super::Relative::Fn(Output_Directory, &Target))
 }
+
+use std::path::Path;

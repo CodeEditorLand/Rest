@@ -12,8 +12,6 @@
 //!   separator is not `/`, a root composed by `Path::join` and split on `/`
 //!   would split in the wrong place.
 
-use super::Struct;
-
 impl Struct {
 	/// The request Rest itself makes when it compiles a tree's TypeScript.
 	///
@@ -39,3 +37,5 @@ impl Struct {
 		Self { Entry, Exclude, Output, ..Self::default() }
 	}
 }
+
+use super::Struct;

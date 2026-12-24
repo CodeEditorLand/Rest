@@ -1,5 +1,3 @@
-use LibraryRest::Insert;
-
 /// A second insertion of the same payload reports `AlreadyPresent`.
 #[test]
 pub fn Fn() {
@@ -24,3 +22,5 @@ pub fn Fn() {
 		Insert::Outcome::Enum::AlreadyPresent
 	);
 }
+
+use LibraryRest::Insert;

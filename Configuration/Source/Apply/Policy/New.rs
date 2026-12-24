@@ -1,7 +1,5 @@
 //! # Apply::Policy::New: the additive policy
 
-use super::Struct as Policy;
-
 impl<'a> Policy<'a> {
 	/// No product policy: the additive set only, no contracts.
 	pub fn Empty() -> Self {
@@ -28,3 +26,5 @@ impl<'a> Policy<'a> {
 		}
 	}
 }
+
+use super::Struct as Policy;

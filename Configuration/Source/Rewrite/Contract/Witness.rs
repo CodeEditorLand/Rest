@@ -1,7 +1,5 @@
 //! # Rewrite::Contract::Witness
 
-use crate::Rewrite::Contract::Placement::Struct as Placement;
-
 
 /// The placement this product currently realises.
 pub fn Fn() -> Placement {
@@ -15,3 +13,5 @@ pub fn Fn() -> Placement {
 		Scheme:"vscode-file://vscode-app/",
 	}
 }
+
+use crate::Rewrite::Contract::Placement::Struct as Placement;

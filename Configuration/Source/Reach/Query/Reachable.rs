@@ -1,13 +1,5 @@
 //! # Reach::Query::Reachable: the modules reachable from a set of entry paths
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-use rayon::prelude::*;
-
-use crate::Reach::Specifiers::Fn as Specifiers;
-use crate::Reach::Support::Resolve::Fn as Resolve;
-
 /// The modules reachable from a set of entry paths, and how many relative
 /// specifiers resolved nowhere.
 pub fn Fn(Base:&Path, Roots:&[&str]) -> (BBTreeSet<PathBuf>, usize) {
@@ -80,3 +72,11 @@ pub fn Fn(Base:&Path, Roots:&[&str]) -> (BBTreeSet<PathBuf>, usize) {
 
 	(Seen, Unresolved)
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+use rayon::prelude::*;
+
+use crate::Reach::Specifiers::Fn as Specifiers;
+use crate::Reach::Support::Resolve::Fn as Resolve;

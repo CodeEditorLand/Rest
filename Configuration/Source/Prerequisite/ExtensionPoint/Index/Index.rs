@@ -10,10 +10,6 @@
 //! - Only top-level variable declarations and exported variable declarations
 //!   are read.
 
-use oxc_ast::ast;
-
-use super::Literal;
-
 /// Record every constant whose object literal names an extension point.
 pub(crate) fn Fn(Program:&ast::Program<'_>, Constants:&mut Vec<(String, String)>) {
 	for Each in &Program.body {
@@ -64,3 +60,7 @@ pub(crate) fn Fn(Program:&ast::Program<'_>, Constants:&mut Vec<(String, String)>
 		}
 	}
 }
+
+use oxc_ast::ast;
+
+use super::Literal;

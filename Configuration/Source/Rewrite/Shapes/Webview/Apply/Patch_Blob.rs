@@ -1,10 +1,5 @@
 //! # Rewrite::Shapes::Webview::Apply::Patch_Blob
 
-use regex::Regex;
-use crate::Rewrite::Shapes::Webview::Contract::Marker_Blob::Const as Marker_Blob;
-use crate::Rewrite::Shapes::Webview::ServiceWorker::Step::Enum as Step;
-use crate::Rewrite::Shapes::Webview::ServiceWorker::Blob_Script::Fn as Blob_Script;
-
 
 /// Inject the blob-URL rewrite script before the closing `</body>`.
 pub(crate) fn Fn(Text:&str) -> Step {
@@ -43,3 +38,8 @@ pub(crate) fn Fn(Text:&str) -> Step {
 
 	Step::Applied(Next)
 }
+
+use regex::Regex;
+use crate::Rewrite::Shapes::Webview::Contract::Marker_Blob::Const as Marker_Blob;
+use crate::Rewrite::Shapes::Webview::ServiceWorker::Step::Enum as Step;
+use crate::Rewrite::Shapes::Webview::ServiceWorker::Blob_Script::Fn as Blob_Script;

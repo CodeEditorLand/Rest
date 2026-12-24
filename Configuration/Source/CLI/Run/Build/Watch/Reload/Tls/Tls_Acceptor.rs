@@ -10,15 +10,6 @@
 //!
 //! - The certificate is self-signed for `localhost` and `127.0.0.1` only.
 
-use std::path::Path;
-use std::sync::Arc;
-
-use rustls::ServerConfig;
-use rustls_pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
-use tokio_rustls::TlsAcceptor;
-
-use super::Tls_Paths;
-
 /// Build the TLS acceptor from `TlsDir`, generating and saving a self-signed
 /// loopback certificate on first use.
 pub(crate) fn Fn(TlsDir:&Path) -> anyhow::Result<TlsAcceptor> {
@@ -79,3 +70,12 @@ pub(crate) fn Fn(TlsDir:&Path) -> anyhow::Result<TlsAcceptor> {
 
 	Ok(TlsAcceptor::from(Arc::new(Config)))
 }
+
+use std::path::Path;
+use std::sync::Arc;
+
+use rustls::ServerConfig;
+use rustls_pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
+use tokio_rustls::TlsAcceptor;
+
+use super::Tls_Paths;

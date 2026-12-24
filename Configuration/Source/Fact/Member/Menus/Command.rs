@@ -14,10 +14,6 @@
 //!   static members resolve, and only from the supplied table.
 //! - A static member's object part is read as its source text, trimmed.
 
-use bbtree::unsync::BBTreeMap;
-use oxc_ast::ast::Expression;
-use oxc_span::GetSpan;
-
 /// A command value: a string literal's value, an identifier or static member
 /// resolved through `Consts` when known, else the trimmed source text.
 pub fn Fn(
@@ -60,3 +56,7 @@ pub fn Fn(
 		_ => super::Source::Fn(Text, Expr),
 	}
 }
+
+use bbtree::unsync::BBTreeMap;
+use oxc_ast::ast::Expression;
+use oxc_span::GetSpan;

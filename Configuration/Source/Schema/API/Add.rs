@@ -14,11 +14,6 @@
 //! - Does not validate or normalize the name, parameters or return type.
 //! - Appends to `Out` without sorting or deduplication.
 
-use oxc_ast::ast::Function;
-use oxc_span::GetSpan;
-
-use crate::Schema::API::Struct;
-
 
 
 
@@ -54,3 +49,8 @@ pub fn Fn(
 			.unwrap_or_default(),
 	});
 }
+
+use oxc_ast::ast::Function;
+use oxc_span::GetSpan;
+
+use crate::Schema::API::Struct;

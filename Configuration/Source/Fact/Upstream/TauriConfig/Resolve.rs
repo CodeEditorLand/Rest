@@ -11,8 +11,6 @@
 //!
 //! - Does not canonicalise the path or check that the file exists.
 
-use std::path::{Path, PathBuf};
-
 /// Resolve a relative config path against the current directory.
 pub fn Fn(Config:&Path) -> Result<PathBuf, String> {
 	if Config.is_absolute() {
@@ -23,3 +21,5 @@ pub fn Fn(Config:&Path) -> Result<PathBuf, String> {
 		.map(|Dir| Dir.join(Config))
 		.map_err(|Cause| format!("tauri config cwd: {Cause}"))
 }
+
+use std::path::{Path, PathBuf};

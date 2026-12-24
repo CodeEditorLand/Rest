@@ -1,5 +1,25 @@
 //! # Schema::Build::Render_Signature
 
+
+/// Renders `<Name>(<Params>): <Return>` through OXC codegen.
+pub(crate) fn Fn(
+	Name:&str,
+
+	Params:&[Method_Param],
+
+	Return:&str,
+) -> Result<String, String> {
+	let Allocator = Allocator::default();
+
+	let Signature = Build_Method_Signature(Name, Params, Return, &Allocator)?;
+
+	let mut Codegen = Codegen::new();
+
+	Signature.print(&mut Codegen, Context::default().with_typescript());
+
+	Ok(Codegen.into_source_text())
+}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -43,23 +63,3 @@ use serde::Deserialize;
 use serde::Serialize;
 use crate::Schema::Shape::Method_Param::Struct as Method_Param;
 use crate::Schema::Build::Build_Method_Signature::Fn as Build_Method_Signature;
-
-
-/// Renders `<Name>(<Params>): <Return>` through OXC codegen.
-pub(crate) fn Fn(
-	Name:&str,
-
-	Params:&[Method_Param],
-
-	Return:&str,
-) -> Result<String, String> {
-	let Allocator = Allocator::default();
-
-	let Signature = Build_Method_Signature(Name, Params, Return, &Allocator)?;
-
-	let mut Codegen = Codegen::new();
-
-	Signature.print(&mut Codegen, Context::default().with_typescript());
-
-	Ok(Codegen.into_source_text())
-}

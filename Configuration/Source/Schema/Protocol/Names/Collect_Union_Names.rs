@@ -1,5 +1,13 @@
 //! # Schema::Protocol::Names::Collect_Union_Names
 
+
+/// Collects names from every member of a union type.
+pub(crate) fn Fn(Union:&TSUnionType<'_>, Out:&mut BBTreeSet<String>) {
+	for Each in &Union.types {
+		Collect_Type_Names(Each, Out);
+	}
+}
+
 use bbtree::unsync::BBTreeMap;
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
@@ -31,11 +39,3 @@ use oxc_span::Span;
 use serde::Deserialize;
 use serde::Serialize;
 use crate::Schema::Protocol::Names::Collect_Type_Names::Fn as Collect_Type_Names;
-
-
-/// Collects names from every member of a union type.
-pub(crate) fn Fn(Union:&TSUnionType<'_>, Out:&mut BBTreeSet<String>) {
-	for Each in &Union.types {
-		Collect_Type_Names(Each, Out);
-	}
-}

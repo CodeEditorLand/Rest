@@ -1,5 +1,48 @@
 //! # Schema::Operation::Parse_Features
 
+
+/// Parse `ILanguageFeaturesService` from `languageFeatures.ts`.
+pub(crate) fn Fn(Text:&str, Path:&Path) -> Result<Interface, String> {
+	let Allocator = Allocator::default();
+
+	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
+		&Allocator,
+		Text,
+		&Path.to_string_lossy(),
+	);
+
+	Check_Diagnostics(&Parsed.diagnostics, Path)?;
+
+	let mut Collector =
+		Interface_Collector { Text, Out:Vec::new(), Error:None };
+
+	Collector.visit_program(&Parsed.program);
+
+	if let Some(Error) = Collector.Error {
+		return Err(format!("{}: {Error}", Path.display()));
+	}
+
+	match Collector.Out.len() {
+		1 => Ok(Collector.Out.remove(0)),
+
+		0 => {
+			Err(format!(
+				"interface ILanguageFeaturesService not found in {}",
+				Path.display()
+			))
+		},
+
+		Count => {
+			Err(format!(
+				"expected one interface ILanguageFeaturesService in {}, found \
+				 {}",
+				Path.display(),
+				Count
+			))
+		},
+	}
+}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -44,46 +87,3 @@ use serde::Serialize;
 use crate::Schema::Shape::Interface::Struct as Interface;
 use crate::Schema::Operation::Check_Diagnostics::Fn as Check_Diagnostics;
 use crate::Schema::Collect::Interface_Collector::Struct as Interface_Collector;
-
-
-/// Parse `ILanguageFeaturesService` from `languageFeatures.ts`.
-pub(crate) fn Fn(Text:&str, Path:&Path) -> Result<Interface, String> {
-	let Allocator = Allocator::default();
-
-	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
-		&Allocator,
-		Text,
-		&Path.to_string_lossy(),
-	);
-
-	Check_Diagnostics(&Parsed.diagnostics, Path)?;
-
-	let mut Collector =
-		Interface_Collector { Text, Out:Vec::new(), Error:None };
-
-	Collector.visit_program(&Parsed.program);
-
-	if let Some(Error) = Collector.Error {
-		return Err(format!("{}: {Error}", Path.display()));
-	}
-
-	match Collector.Out.len() {
-		1 => Ok(Collector.Out.remove(0)),
-
-		0 => {
-			Err(format!(
-				"interface ILanguageFeaturesService not found in {}",
-				Path.display()
-			))
-		},
-
-		Count => {
-			Err(format!(
-				"expected one interface ILanguageFeaturesService in {}, found \
-				 {}",
-				Path.display(),
-				Count
-			))
-		},
-	}
-}

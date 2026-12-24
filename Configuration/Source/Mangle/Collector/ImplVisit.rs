@@ -1,10 +1,5 @@
 //! # Mangle::Collector::ImplVisit: collect `#private` names in declaration order
 
-use oxc_ast::ast::PrivateIdentifier;
-use oxc_ast_visit::{Visit, walk};
-
-use super::Struct as Collector;
-
 impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_private_identifier(&mut self, It:&PrivateIdentifier<'a>) {
 		let Name = It.name.as_str().to_string();
@@ -16,3 +11,8 @@ impl<'a> Visit<'a> for Collector<'a> {
 		walk::walk_private_identifier(self, It);
 	}
 }
+
+use oxc_ast::ast::PrivateIdentifier;
+use oxc_ast_visit::{Visit, walk};
+
+use super::Struct as Collector;

@@ -1,5 +1,9 @@
 //! # Rewrite::Shapes::Program::Marker::Enablement_Marker
 
+
+/// The `Enablement` marker; its presence means the programs already ran.
+pub const Const:&str = Store::Foundation::Vocabulary::Marker::Enablement;
+
 use oxc_allocator::Allocator;
 use oxc_ast::ast::ArrayPatternElement;
 use oxc_ast::ast::BindingPattern;
@@ -15,7 +19,3 @@ use oxc_ast_visit::walk;
 use oxc_span::SourceType;
 
 use crate::Patch;
-
-
-/// The `Enablement` marker; its presence means the programs already ran.
-pub const Const:&str = Store::Foundation::Vocabulary::Marker::Enablement;

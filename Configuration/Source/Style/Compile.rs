@@ -23,12 +23,6 @@
 //! Because: OXC has no CSS support, and lightningcss parses, transforms and
 //! prints a stylesheet in one crate.
 
-use lightningcss::stylesheet::MinifyOptions;
-use lightningcss::stylesheet::ParserOptions;
-use lightningcss::stylesheet::PrinterOptions;
-use lightningcss::stylesheet::StyleSheet;
-use lightningcss::targets::Targets;
-
 pub mod Struct;
 
 
@@ -75,3 +69,9 @@ pub fn Fn(
 	// the feature later is a one-line change here rather than a new shape.
 	Ok(Struct::Struct { Code:Printed.code, Map:None })
 }
+
+use lightningcss::stylesheet::MinifyOptions;
+use lightningcss::stylesheet::ParserOptions;
+use lightningcss::stylesheet::PrinterOptions;
+use lightningcss::stylesheet::StyleSheet;
+use lightningcss::targets::Targets;

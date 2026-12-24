@@ -1,7 +1,3 @@
-use lightningcss::targets::{Features, Targets};
-
-use LibraryRest::Style::Compile;
-
 /// A target set that has to lower nesting.
 ///
 /// `Targets::include` forces a transform without naming browsers, which avoids
@@ -16,3 +12,7 @@ pub fn Fn() -> Targets {
 		include:Features::Nesting,
 	}
 }
+
+use lightningcss::targets::{Features, Targets};
+
+use LibraryRest::Style::Compile;

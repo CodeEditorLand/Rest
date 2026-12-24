@@ -10,8 +10,6 @@
 //!
 //! - A missing module is skipped; a poisoned product lock is an error.
 
-use super::super::Runner;
-
 impl Runner {
 	/// Realise one module in the Rest tree and write the result when changed.
 	pub(crate) fn Realize_File(&self, Module:&str) -> Result<(), String> {
@@ -45,3 +43,5 @@ impl Runner {
 		Ok(())
 	}
 }
+
+use super::super::Runner;

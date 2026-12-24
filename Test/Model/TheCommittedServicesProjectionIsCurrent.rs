@@ -1,7 +1,3 @@
-use std::path::Path;
-
-use crate::Support::Projected::Fn as Projected;
-
 /// Every committed projection is current, the workaround tables agree with
 /// the census, and every requirement is satisfied.
 #[test]
@@ -203,3 +199,7 @@ pub fn Fn() {
 		),
 	);
 }
+
+use std::path::Path;
+
+use crate::Support::Projected::Fn as Projected;

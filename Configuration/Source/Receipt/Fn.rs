@@ -1,8 +1,5 @@
 //! # Receipt::Fn: build a receipt for one realisation
 
-use super::Fingerprint::Fn as Fingerprint;
-use super::Receipt::Struct as Receipt;
-
 /// Build a receipt for one realisation.
 ///
 /// `None` when the subject is empty or whitespace-only, or the payload is
@@ -22,3 +19,6 @@ pub fn Fn(Subject:&str, Payload:&str, Output:&str) -> Option<Receipt> {
 		},
 	}
 }
+
+use super::Fingerprint::Fn as Fingerprint;
+use super::Receipt::Struct as Receipt;

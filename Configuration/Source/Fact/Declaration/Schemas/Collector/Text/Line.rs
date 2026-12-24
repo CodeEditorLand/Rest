@@ -8,9 +8,9 @@
 //!
 //! - It delegates to the line index built over the source.
 
-use super::super::Struct;
-
 impl<'a> Struct<'a> {
 	/// The 1-based line at `Start`.
 	pub(crate) fn Line(&self, Start:u32) -> u32 { self.Lines.Line(Start) }
 }
+
+use super::super::Struct;

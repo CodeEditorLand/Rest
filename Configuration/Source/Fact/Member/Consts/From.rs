@@ -11,11 +11,6 @@
 //!
 //! - No constant evaluation (template literals, concatenation, imports).
 
-use oxc_ast::ast::Program;
-use oxc_ast_visit::Visit;
-
-use super::Collector::Struct as Collector;
-
 /// Collect the all-caps string constants of one parsed program as
 /// `(NAME, value)` pairs, in declaration order.
 pub fn Fn<'a>(Program:&Program<'a>) -> Vec<(String, String)> {
@@ -25,3 +20,8 @@ pub fn Fn<'a>(Program:&Program<'a>) -> Vec<(String, String)> {
 
 	Collector.Out
 }
+
+use oxc_ast::ast::Program;
+use oxc_ast_visit::Visit;
+
+use super::Collector::Struct as Collector;

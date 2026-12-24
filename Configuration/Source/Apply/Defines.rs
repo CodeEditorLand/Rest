@@ -1,10 +1,5 @@
 //! # Apply::Defines: resolve the store's fold rules and fold every module
 
-use std::path::Path;
-
-use super::Fold::Fn as Fold;
-use super::Report::Struct as Report;
-
 /// Resolve the store's fold rules for the active variant and fold every
 /// module under `Root`.
 pub fn Fn(Root:&Path) -> Report {
@@ -27,3 +22,8 @@ pub fn Fn(Root:&Path) -> Report {
 
 	Fold(Root, &Rules)
 }
+
+use std::path::Path;
+
+use super::Fold::Fn as Fold;
+use super::Report::Struct as Report;

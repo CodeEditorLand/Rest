@@ -1,7 +1,3 @@
-use LibraryRest::Configuration::Request::Effective;
-
-use crate::Support::Editor::Fn as Editor;
-
 /// The compile stage inherits the pinned values instead of its own default.
 #[test]
 pub fn Fn() {
@@ -30,3 +26,7 @@ pub fn Fn() {
 
 	assert!(Compiler.Comments, "upstream declares removeComments: false");
 }
+
+use LibraryRest::Configuration::Request::Effective;
+
+use crate::Support::Editor::Fn as Editor;

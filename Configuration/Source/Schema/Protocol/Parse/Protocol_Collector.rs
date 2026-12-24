@@ -1,5 +1,20 @@
 //! # Schema::Protocol::Parse::Protocol_Collector
 
+
+/// Collects shape interfaces and `MainContext` entries.
+pub(crate) struct Struct<'a> {
+	pub(crate) Text:&'a str,
+
+	pub(crate) Shapes:BBTreeMap<String, Shape>,
+
+	pub(crate) Entries:Vec<(String, String, String)>,
+}
+
+#[path = "Protocol_Collector/ImplVisit.rs"]
+pub mod ImplVisit;
+#[path = "Protocol_Collector/Main_Context.rs"]
+pub mod Main_Context;
+
 use bbtree::unsync::BBTreeMap;
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
@@ -31,18 +46,3 @@ use oxc_span::Span;
 use serde::Deserialize;
 use serde::Serialize;
 use crate::Schema::Protocol::Shape::Shape::Struct as Shape;
-
-
-/// Collects shape interfaces and `MainContext` entries.
-pub(crate) struct Struct<'a> {
-	pub(crate) Text:&'a str,
-
-	pub(crate) Shapes:BBTreeMap<String, Shape>,
-
-	pub(crate) Entries:Vec<(String, String, String)>,
-}
-
-#[path = "Protocol_Collector/ImplVisit.rs"]
-pub mod ImplVisit;
-#[path = "Protocol_Collector/Main_Context.rs"]
-pub mod Main_Context;

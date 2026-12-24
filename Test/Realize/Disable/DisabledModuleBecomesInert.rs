@@ -1,9 +1,3 @@
-use LibraryRest::Realize;
-use LibraryRest::Substitute;
-
-use crate::Support::Contracts::Fn as Contracts;
-use crate::Support::Fn::Fn as Helper_Fn;
-
 /// A disabled contribution becomes the inert `Disable::Body`.
 #[test]
 pub fn Fn() {
@@ -15,3 +9,9 @@ pub fn Fn() {
 		Realize::Outcome::Enum::Realized(LibraryRest::Disable::Body::Const.to_string())
 	);
 }
+
+use LibraryRest::Realize;
+use LibraryRest::Substitute;
+
+use crate::Support::Contracts::Fn as Contracts;
+use crate::Support::Fn::Fn as Helper_Fn;

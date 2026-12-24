@@ -1,5 +1,3 @@
-use LibraryRest::Exclude;
-
 /// A trailing `*` keeps its historic meaning: everything under the directory.
 #[test]
 pub fn Fn() {
@@ -13,3 +11,5 @@ pub fn Fn() {
 		"/workbench/contrib/surveys/*"
 	));
 }
+
+use LibraryRest::Exclude;

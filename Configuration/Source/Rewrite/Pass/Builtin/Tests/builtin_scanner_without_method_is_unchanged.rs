@@ -1,10 +1,5 @@
 //! # Rewrite::Pass::Builtin::Tests::builtin_scanner_without_method_is_unchanged
 
-use std::path::Path;
-use std::path::PathBuf;
-use crate::Rewrite::Pass::Builtin::Result::Report::Struct as Report;
-use crate::Rewrite::Pass::Builtin::Result::Files::Fn as Files;
-
 
 	/// A module without the method is left unchanged.
 	#[test]
@@ -38,3 +33,8 @@ use crate::Rewrite::Pass::Builtin::Result::Files::Fn as Files;
 
 		let _ = std::fs::remove_dir_all(&Dir);
 	}
+
+use std::path::Path;
+use std::path::PathBuf;
+use crate::Rewrite::Pass::Builtin::Result::Report::Struct as Report;
+use crate::Rewrite::Pass::Builtin::Result::Files::Fn as Files;

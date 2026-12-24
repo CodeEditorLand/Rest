@@ -17,22 +17,6 @@
 //!
 //! - Does not own verb behaviour; the `CLI::Run` modules do.
 
-use crate::CLI::Parser::Verb::Enum;
-
-use super::Build::Artifact;
-use super::Build::Bundle;
-use super::Build::Compile;
-use super::Build::Watch;
-use super::Build::WorkbenchBundle;
-use super::Inspect::Explore;
-use super::Inspect::Fact;
-use super::Inspect::History;
-use super::Inspect::Model;
-use super::Inspect::Reach;
-use super::Service::Provider;
-use super::Service::Server;
-use super::Walk;
-
 /// Dispatch one parsed verb to the module that owns it.
 ///
 /// # Errors
@@ -187,3 +171,19 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 		},
 	}
 }
+
+use crate::CLI::Parser::Verb::Enum;
+
+use super::Build::Artifact;
+use super::Build::Bundle;
+use super::Build::Compile;
+use super::Build::Watch;
+use super::Build::WorkbenchBundle;
+use super::Inspect::Explore;
+use super::Inspect::Fact;
+use super::Inspect::History;
+use super::Inspect::Model;
+use super::Inspect::Reach;
+use super::Service::Provider;
+use super::Service::Server;
+use super::Walk;

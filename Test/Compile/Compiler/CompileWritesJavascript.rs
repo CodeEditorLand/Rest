@@ -1,11 +1,3 @@
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
-
 /// `Compiler::Struct::Compile` writes a `.js` file containing the module's
 /// export.
 #[test]
@@ -34,3 +26,11 @@ pub fn Fn() {
 		std::fs::read_to_string(&Output).expect("output").contains("Answer")
 	);
 }
+
+use LibraryRest::Build;
+use LibraryRest::Bundle;
+use LibraryRest::Compiler;
+use LibraryRest::Configuration;
+use LibraryRest::Mangle;
+use LibraryRest::NLS;
+use LibraryRest::Worker;

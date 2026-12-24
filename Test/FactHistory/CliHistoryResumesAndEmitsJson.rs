@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-
-use crate::Support::Editor::Fn as Editor;
-
 /// The `History` CLI verb replays with a resumable cursor and emits JSON.
 #[test]
 pub fn Fn() {
@@ -99,3 +95,7 @@ pub fn Fn() {
 		"the Json receipts carry the history"
 	);
 }
+
+use std::path::PathBuf;
+
+use crate::Support::Editor::Fn as Editor;

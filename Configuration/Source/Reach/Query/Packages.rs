@@ -1,14 +1,5 @@
 //! # Reach::Query::Packages: the packages the compiled tree reaches from each side's entry
 
-use std::path::Path;
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
-use crate::Reach::Explore::Classify::Is_Builtin::Fn as Is_Builtin;
-use crate::Reach::Specifiers::Fn as Specifiers;
-
-use super::Reachable::Fn as Reachable;
-
 /// The packages the compiled tree reaches from each side's entry.
 ///
 /// `Roots` is `(side, entry)` pairs relative to `Base`: each side's reachable
@@ -78,3 +69,12 @@ pub fn Fn(
 
 	Map
 }
+
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use crate::Reach::Explore::Classify::Is_Builtin::Fn as Is_Builtin;
+use crate::Reach::Specifiers::Fn as Specifiers;
+
+use super::Reachable::Fn as Reachable;

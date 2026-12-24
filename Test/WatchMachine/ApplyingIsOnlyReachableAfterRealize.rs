@@ -1,10 +1,3 @@
-use std::path::Path;
-
-use LibraryRest::CLI::Run::Build::Watch::Model::Machine;
-
-use crate::Support::Step::Fn as Step;
-use crate::Support::Replay::Fn as Replay;
-
 #[test]
 pub fn Fn() {
 	for Row in Machine::Rows::Fn() {
@@ -33,3 +26,10 @@ pub fn Fn() {
 
 	assert!(Machine::Advance::Fn("Compiling", "Realize").is_err());
 }
+
+use std::path::Path;
+
+use LibraryRest::CLI::Run::Build::Watch::Model::Machine;
+
+use crate::Support::Step::Fn as Step;
+use crate::Support::Replay::Fn as Replay;

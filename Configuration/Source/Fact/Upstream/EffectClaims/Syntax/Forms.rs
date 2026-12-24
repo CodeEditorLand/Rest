@@ -16,8 +16,6 @@
 //! - Reads literal patterns only; a guard or binding arm is not a claim.
 //! - A non-match body is read from its last statement only.
 
-use syn::{Expr, Lit, Stmt};
-
 /// The `(method, kind)` pairs one `Matches` body claims, in source order.
 pub fn Fn(Statements:&[Stmt]) -> Vec<(String, &'static str)> {
 	match super::super::Pattern::Find::Fn(Statements) {
@@ -56,3 +54,5 @@ pub fn Fn(Statements:&[Stmt]) -> Vec<(String, &'static str)> {
 		},
 	}
 }
+
+use syn::{Expr, Lit, Stmt};

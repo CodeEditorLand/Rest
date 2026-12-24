@@ -10,10 +10,6 @@
 //!
 //! - A file outside the pinned source root is compiled but not realised.
 
-use std::path::Path;
-
-use super::super::Runner;
-
 impl Runner {
 	/// Compile one pinned Editor module and realise it.
 	pub(crate) fn Vscode(&self, File:&Path) -> Result<(), String> {
@@ -37,3 +33,7 @@ impl Runner {
 		Ok(())
 	}
 }
+
+use std::path::Path;
+
+use super::super::Runner;

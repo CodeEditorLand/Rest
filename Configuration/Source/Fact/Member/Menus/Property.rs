@@ -13,13 +13,6 @@
 //! - Reads static identifier keys only; a quoted or computed key is skipped.
 //! - The first matching property wins when the name repeats.
 
-use oxc_ast::ast::{
-	Expression,
-	ObjectExpression,
-	ObjectPropertyKind,
-	PropertyKey,
-};
-
 /// The value expression of one static identifier property on an object.
 pub fn Fn<'b, 'a>(
 	Object:&'b ObjectExpression<'a>,
@@ -43,3 +36,10 @@ pub fn Fn<'b, 'a>(
 
 	None
 }
+
+use oxc_ast::ast::{
+	Expression,
+	ObjectExpression,
+	ObjectPropertyKind,
+	PropertyKey,
+};

@@ -9,8 +9,6 @@
 //!
 //! - A comment is emitted only when present.
 
-use super::Enum;
-
 impl Enum {
 	/// The key as the metadata document renders it: a string, or an info
 	/// object with its comment.
@@ -45,3 +43,5 @@ impl Enum {
 		}
 	}
 }
+
+use super::Enum;

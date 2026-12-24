@@ -1,8 +1,3 @@
-use LibraryRest::Replace;
-
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::Source::Const as Source;
-
 /// One applied rule and one absent rule produce `Changed` with the absent
 /// literal listed.
 #[test]
@@ -31,3 +26,8 @@ pub fn Fn() {
 		},
 	}
 }
+
+use LibraryRest::Replace;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::Source::Const as Source;

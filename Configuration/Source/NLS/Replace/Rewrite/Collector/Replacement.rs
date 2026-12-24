@@ -14,18 +14,6 @@
 //!   left unchanged; a `localize2` call without a string-literal default is
 //!   left unchanged.
 
-use oxc_ast::ast::{Argument, CallExpression};
-use oxc_span::GetSpan;
-
-use super::Struct;
-use crate::NLS::Extract::Parse::Callee;
-use crate::NLS::Extract::Parse::Key_Of;
-use crate::NLS::Replace::Contract::Format_One;
-use crate::NLS::Replace::Contract::Format_Two;
-use crate::NLS::Replace::Format::Escape;
-use crate::NLS::Replace::Format::Format_Message;
-use crate::NLS::Replace::Format::Static_Argument;
-
 impl<'a> Struct<'a> {
 	/// The replacement for one call, or `None` when the call is not ours.
 	pub(crate) fn Replacement(&self, It:&CallExpression) -> Option<String> {
@@ -162,3 +150,15 @@ impl<'a> Struct<'a> {
 		}
 	}
 }
+
+use oxc_ast::ast::{Argument, CallExpression};
+use oxc_span::GetSpan;
+
+use super::Struct;
+use crate::NLS::Extract::Parse::Callee;
+use crate::NLS::Extract::Parse::Key_Of;
+use crate::NLS::Replace::Contract::Format_One;
+use crate::NLS::Replace::Contract::Format_Two;
+use crate::NLS::Replace::Format::Escape;
+use crate::NLS::Replace::Format::Format_Message;
+use crate::NLS::Replace::Format::Static_Argument;

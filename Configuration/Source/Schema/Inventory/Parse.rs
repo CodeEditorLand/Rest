@@ -1,27 +1,5 @@
 //! AST parsers for the declaration and protocol inventories.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-use oxc_allocator::Allocator;
-use oxc_ast::ast::BindingPattern;
-use oxc_ast::ast::CallExpression;
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::Expression;
-use oxc_ast::ast::Statement;
-use oxc_ast::ast::TSModuleBlock;
-use oxc_ast::ast::TSNamespaceDeclaration;
-use oxc_ast::ast::TSNamespaceDeclarationBody;
-use oxc_ast::ast::TSSignature;
-use oxc_ast::ast::VariableDeclarationKind;
-use oxc_ast_visit::Visit;
-use oxc_ast_visit::walk;
-use serde::Deserialize;
-use serde::Serialize;
-
-use crate::Schema::Collect::Key_Name::Fn as Key_Name;
-use crate::Schema::Inventory::Parse::Dts_Body::Fn as Dts_Body;
-
 #[path = "Parse/Protocol.rs"]
 pub mod Protocol;
 
@@ -70,3 +48,25 @@ pub mod Proxy_Collector;
 
 		Ok(Out)
 	}
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+use oxc_allocator::Allocator;
+use oxc_ast::ast::BindingPattern;
+use oxc_ast::ast::CallExpression;
+use oxc_ast::ast::Declaration;
+use oxc_ast::ast::Expression;
+use oxc_ast::ast::Statement;
+use oxc_ast::ast::TSModuleBlock;
+use oxc_ast::ast::TSNamespaceDeclaration;
+use oxc_ast::ast::TSNamespaceDeclarationBody;
+use oxc_ast::ast::TSSignature;
+use oxc_ast::ast::VariableDeclarationKind;
+use oxc_ast_visit::Visit;
+use oxc_ast_visit::walk;
+use serde::Deserialize;
+use serde::Serialize;
+
+use crate::Schema::Collect::Key_Name::Fn as Key_Name;
+use crate::Schema::Inventory::Parse::Dts_Body::Fn as Dts_Body;

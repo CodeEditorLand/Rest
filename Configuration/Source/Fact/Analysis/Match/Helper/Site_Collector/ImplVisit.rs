@@ -9,11 +9,6 @@
 //!
 //! - Only a bare identifier callee that names a helper is recorded.
 
-use oxc_ast::ast::CallExpression;
-use oxc_ast_visit::{Visit, walk};
-
-use super::Struct as Collector;
-
 impl<'a> Visit<'a> for Collector<'_> {
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		match crate::Fact::Analysis::Match::Callee::Fn(&It.callee) {
@@ -45,3 +40,8 @@ impl<'a> Visit<'a> for Collector<'_> {
 		walk::walk_call_expression(self, It);
 	}
 }
+
+use oxc_ast::ast::CallExpression;
+use oxc_ast_visit::{Visit, walk};
+
+use super::Struct as Collector;

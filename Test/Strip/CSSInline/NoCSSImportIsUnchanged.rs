@@ -1,8 +1,3 @@
-use LibraryRest::Strip;
-
-use crate::Support::Found::Fn as Found;
-use crate::Support::Missing::Fn as Missing;
-
 /// A module with no CSS import is `None`.
 #[test]
 pub fn Fn() {
@@ -12,3 +7,8 @@ pub fn Fn() {
 		None
 	);
 }
+
+use LibraryRest::Strip;
+
+use crate::Support::Found::Fn as Found;
+use crate::Support::Missing::Fn as Missing;

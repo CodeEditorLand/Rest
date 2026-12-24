@@ -1,5 +1,26 @@
 //! # Schema::Parse::Fn_With_API
 
+
+	/// Parse `LanguageFeatures`, `ExtHost` and `VSCodeDts` into a `Model`.
+	///
+	/// # Errors
+	///
+	/// Returns an `Err` under the same conditions as `Fn`, plus a missing,
+	/// unparsable or module-less `VSCodeDts`.
+	pub fn Fn(
+		LanguageFeatures:&Path,
+
+		ExtHost:&Path,
+
+		VSCodeDts:&Path,
+	) -> Result<Model, String> {
+		let (Interfaces, Methods) = Parse_Pair(LanguageFeatures, ExtHost)?;
+
+		let API = API(VSCodeDts)?;
+
+		Ok(Model { Interfaces, Methods, API, Types:Types(VSCodeDts)? })
+	}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -45,24 +66,3 @@ use crate::Schema::Parse::API::Fn as API;
 use crate::Schema::Parse::Types::Fn as Types;
 use crate::Schema::Parse::Parse_Pair::Fn as Parse_Pair;
 use crate::Schema::Shape::Model::Struct as Model;
-
-
-	/// Parse `LanguageFeatures`, `ExtHost` and `VSCodeDts` into a `Model`.
-	///
-	/// # Errors
-	///
-	/// Returns an `Err` under the same conditions as `Fn`, plus a missing,
-	/// unparsable or module-less `VSCodeDts`.
-	pub fn Fn(
-		LanguageFeatures:&Path,
-
-		ExtHost:&Path,
-
-		VSCodeDts:&Path,
-	) -> Result<Model, String> {
-		let (Interfaces, Methods) = Parse_Pair(LanguageFeatures, ExtHost)?;
-
-		let API = API(VSCodeDts)?;
-
-		Ok(Model { Interfaces, Methods, API, Types:Types(VSCodeDts)? })
-	}

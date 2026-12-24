@@ -10,12 +10,6 @@
 //!
 //! - A failure to remove the previous tree is warned, not returned.
 
-use std::path::{Path, PathBuf};
-
-use anyhow::{Result, anyhow};
-
-use super::Remove_Path;
-
 /// Publish the staging directory as `Out`, replacing an existing tree only
 /// after the new one is complete.
 pub(in crate::Bundle::Workbench) fn Fn(
@@ -67,3 +61,9 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	Ok(())
 }
+
+use std::path::{Path, PathBuf};
+
+use anyhow::{Result, anyhow};
+
+use super::Remove_Path;

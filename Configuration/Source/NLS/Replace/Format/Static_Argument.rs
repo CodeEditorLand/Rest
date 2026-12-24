@@ -11,10 +11,6 @@
 //!
 //! - Only the listed literal forms are recognised.
 
-use oxc_ast::ast::{Argument, Expression, UnaryOperator};
-
-use super::Number_Text;
-
 /// The string `_format` substitutes for one literal trailing argument, or
 /// `None` when the argument is not a literal and must be formatted at run
 /// time.
@@ -67,3 +63,7 @@ pub(crate) fn Fn(Argument:&Argument) -> Option<String> {
 		_ => None,
 	}
 }
+
+use oxc_ast::ast::{Argument, Expression, UnaryOperator};
+
+use super::Number_Text;

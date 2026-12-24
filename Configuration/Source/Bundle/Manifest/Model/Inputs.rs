@@ -9,8 +9,6 @@
 //!
 //! - It records only those three identities.
 
-use serde::{Deserialize, Serialize};
-
 /// The input identities recorded by the manifest.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -24,3 +22,5 @@ pub struct Struct {
 	/// The logical entry (`workbench`).
 	pub Entry:String,
 }
+
+use serde::{Deserialize, Serialize};

@@ -1,15 +1,3 @@
-use std::time::Duration;
-
-use clap::Parser;
-
-use LibraryRest::CLI::Parser::Root as CliRoot;
-use LibraryRest::CLI::Run::Build::Watch::Inject;
-use LibraryRest::CLI::Run::Build::Watch::Mount;
-use LibraryRest::CLI::Run::Build::Watch::Pipeline;
-use LibraryRest::CLI::Run::Build::Watch::Reload;
-use LibraryRest::CLI::Run::Build::Watch::Root as WatchRoot;
-use LibraryRest::Rewrite;
-
 /// `Fn_Mounted_Tls` serves HTTPS with the persisted loopback certificate.
 #[tokio::test]
 pub async fn Fn() {
@@ -73,8 +61,6 @@ pub async fn Fn() {
 		.await
 		.expect("tls handshake");
 
-	use tokio::io::{AsyncReadExt, AsyncWriteExt};
-
 	Tls.write_all(b"GET /reload HTTP/1.1\r\nHost: localhost\r\n\r\n")
 		.await
 		.expect("write request");
@@ -90,4 +76,18 @@ pub async fn Fn() {
 	let Text = String::from_utf8_lossy(&Buffer[..Read]);
 
 	assert!(Text.contains("200 OK"), "https response: {Text}");
+
+	use tokio::io::{AsyncReadExt, AsyncWriteExt};
 }
+
+use std::time::Duration;
+
+use clap::Parser;
+
+use LibraryRest::CLI::Parser::Root as CliRoot;
+use LibraryRest::CLI::Run::Build::Watch::Inject;
+use LibraryRest::CLI::Run::Build::Watch::Mount;
+use LibraryRest::CLI::Run::Build::Watch::Pipeline;
+use LibraryRest::CLI::Run::Build::Watch::Reload;
+use LibraryRest::CLI::Run::Build::Watch::Root as WatchRoot;
+use LibraryRest::Rewrite;

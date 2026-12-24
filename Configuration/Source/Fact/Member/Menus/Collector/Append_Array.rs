@@ -10,11 +10,6 @@
 //! - Non-object elements and elements without an `item` object or `command` are
 //!   skipped.
 
-use oxc_ast::ast::{ArrayExpression, ArrayExpressionElement, Expression};
-
-use super::Struct;
-use super::super::{Fields_Of, Property};
-
 impl<'a, 'c> Struct<'a, 'c> {
 	/// Read each `{ id, item }` element of one menu item array.
 	pub(super) fn Append_Array(
@@ -42,3 +37,8 @@ impl<'a, 'c> Struct<'a, 'c> {
 		}
 	}
 }
+
+use oxc_ast::ast::{ArrayExpression, ArrayExpressionElement, Expression};
+
+use super::Struct;
+use super::super::{Fields_Of, Property};

@@ -1,5 +1,3 @@
-use LibraryRest::Exclude;
-
 /// A literal pattern still matches only on a segment boundary.
 #[test]
 pub fn Fn() {
@@ -13,3 +11,5 @@ pub fn Fn() {
 		"contrib/a/b.js"
 	));
 }
+
+use LibraryRest::Exclude;

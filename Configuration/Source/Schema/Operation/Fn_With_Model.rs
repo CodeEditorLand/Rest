@@ -1,5 +1,25 @@
 //! # Schema::Operation::Fn_With_Model
 
+
+/// Writes `<Out>/Schema.json` from an already parsed model and returns the
+/// extracted language-feature declaration count.
+///
+/// # Errors
+///
+/// Returns an `Err` when `<Out>/Schema.json` cannot be written.
+pub fn Fn(Model:&Model, Out:&Path) -> Result<usize, String> {
+	Hosted::File::Ensure::Fn(Out)?;
+
+	Hosted::JSON::Write::Fn(&Out.join("Schema.json"), Model)?;
+
+	Ok(Model
+		.Interfaces
+		.iter()
+		.map(|Each| Each.Fields.len() + Each.Methods.len())
+		.sum::<usize>()
+		+ Model.Methods.len())
+}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -42,23 +62,3 @@ use oxc_span::SourceType;
 use serde::Deserialize;
 use serde::Serialize;
 use crate::Schema::Shape::Model::Struct as Model;
-
-
-/// Writes `<Out>/Schema.json` from an already parsed model and returns the
-/// extracted language-feature declaration count.
-///
-/// # Errors
-///
-/// Returns an `Err` when `<Out>/Schema.json` cannot be written.
-pub fn Fn(Model:&Model, Out:&Path) -> Result<usize, String> {
-	Hosted::File::Ensure::Fn(Out)?;
-
-	Hosted::JSON::Write::Fn(&Out.join("Schema.json"), Model)?;
-
-	Ok(Model
-		.Interfaces
-		.iter()
-		.map(|Each| Each.Fields.len() + Each.Methods.len())
-		.sum::<usize>()
-		+ Model.Methods.len())
-}

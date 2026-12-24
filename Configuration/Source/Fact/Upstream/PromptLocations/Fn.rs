@@ -20,27 +20,6 @@
 //! - Does not evaluate arbitrary expressions: only literals, plain templates,
 //!   identifiers and `+` concatenation.
 
-use std::collections::BTreeMap;
-
-use oxc_ast::ast::{
-	ArrayExpressionElement,
-	BindingPattern,
-	Expression,
-	ObjectPropertyKind,
-	Program,
-	PropertyKey,
-};
-use oxc_span::GetSpan;
-
-use super::Family;
-use super::Literal;
-use super::Member;
-use super::Resolve;
-use super::Spelling::Folder_Marker;
-use super::Spelling::Key_Path;
-use super::Spelling::Key_Source;
-use super::Spelling::Key_Storage;
-
 /// Collect every prompt and agent path the pointer file declares.
 pub fn Fn<'a>(
 	Text:&str,
@@ -198,3 +177,24 @@ pub fn Fn<'a>(
 
 	Out
 }
+
+use std::collections::BTreeMap;
+
+use oxc_ast::ast::{
+	ArrayExpressionElement,
+	BindingPattern,
+	Expression,
+	ObjectPropertyKind,
+	Program,
+	PropertyKey,
+};
+use oxc_span::GetSpan;
+
+use super::Family;
+use super::Literal;
+use super::Member;
+use super::Resolve;
+use super::Spelling::Folder_Marker;
+use super::Spelling::Key_Path;
+use super::Spelling::Key_Source;
+use super::Spelling::Key_Storage;

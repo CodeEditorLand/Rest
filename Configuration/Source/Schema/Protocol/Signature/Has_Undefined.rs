@@ -1,5 +1,21 @@
 //! # Schema::Protocol::Signature::Has_Undefined
 
+
+/// Whether a type is `undefined` or a union containing `undefined`.
+pub(crate) fn Fn(Type:&TSType<'_>) -> bool {
+	match Type {
+		TSType::TSUndefinedKeyword(_) => true,
+
+		TSType::TSUnionType(Union) => Union.types.iter().any(Fn),
+
+		TSType::TSParenthesizedType(Paren) => {
+			Fn(&Paren.type_annotation)
+		},
+
+		_ => false,
+	}
+}
+
 use bbtree::unsync::BBTreeMap;
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
@@ -30,19 +46,3 @@ use oxc_span::GetSpan;
 use oxc_span::Span;
 use serde::Deserialize;
 use serde::Serialize;
-
-
-/// Whether a type is `undefined` or a union containing `undefined`.
-pub(crate) fn Fn(Type:&TSType<'_>) -> bool {
-	match Type {
-		TSType::TSUndefinedKeyword(_) => true,
-
-		TSType::TSUnionType(Union) => Union.types.iter().any(Fn),
-
-		TSType::TSParenthesizedType(Paren) => {
-			Fn(&Paren.type_annotation)
-		},
-
-		_ => false,
-	}
-}

@@ -17,8 +17,6 @@
 //! - Declaration only: the live loop (`Live.rs`) does not consult this table;
 //!   watcher behaviour is unchanged.
 
-use super::Name;
-
 /// The declared `Watch` transition rows.
 pub fn Fn() -> Vec<Store::Lifecycle::Machine::Type> {
 	let Table:&[(&str, &str, &str, &str)] = &[
@@ -54,3 +52,5 @@ pub fn Fn() -> Vec<Store::Lifecycle::Machine::Type> {
 		})
 		.collect()
 }
+
+use super::Name;

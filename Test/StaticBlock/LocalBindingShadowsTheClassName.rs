@@ -1,5 +1,3 @@
-use LibraryRest::StaticBlock;
-
 /// A binding the block declares shadows the class name.
 #[test]
 pub fn Fn() {
@@ -24,3 +22,5 @@ pub fn Fn() {
 		},
 	}
 }
+
+use LibraryRest::StaticBlock;

@@ -1,8 +1,3 @@
-use LibraryRest::Configure;
-
-use crate::Support::Source::Const as Source;
-use crate::Support::Schema::Const as Schema;
-
 /// `EditContext::Fn` prepends its marker and flips `editContext` to false.
 #[test]
 pub fn Fn() {
@@ -16,3 +11,8 @@ pub fn Fn() {
 
 	assert!(!Outcome.contains("    true,"));
 }
+
+use LibraryRest::Configure;
+
+use crate::Support::Source::Const as Source;
+use crate::Support::Schema::Const as Schema;

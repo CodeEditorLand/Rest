@@ -1,10 +1,3 @@
-use LibraryRest::Substitute;
-
-use crate::Support::Electron::Fn as Electron;
-use crate::Support::Shared::Fn as Shared;
-use crate::Support::Contract::Fn as Contract;
-use crate::Support::Write::Fn as Write;
-
 /// The refusal reason of a contract.
 ///
 /// # Panics
@@ -19,3 +12,10 @@ pub fn Fn(Each:&Substitute::Type::Substitution::Struct) -> String {
 		},
 	}
 }
+
+use LibraryRest::Substitute;
+
+use crate::Support::Electron::Fn as Electron;
+use crate::Support::Shared::Fn as Shared;
+use crate::Support::Contract::Fn as Contract;
+use crate::Support::Write::Fn as Write;

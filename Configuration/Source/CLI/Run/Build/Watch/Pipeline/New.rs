@@ -10,10 +10,6 @@
 //! - The product policy is resolved once at construction; `Refresh_Drag`
 //!   updates it later.
 
-use std::path::PathBuf;
-
-use super::Runner;
-
 impl Runner {
 	/// Build the runner for `Land` and `Dev`, resolving the product policy
 	/// once.
@@ -45,3 +41,7 @@ impl Runner {
 		}
 	}
 }
+
+use std::path::PathBuf;
+
+use super::Runner;

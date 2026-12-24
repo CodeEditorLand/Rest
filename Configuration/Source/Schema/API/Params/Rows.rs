@@ -1,14 +1,5 @@
 //! # Schema::API::Params::Rows
 
-use oxc_ast::ast::FormalParameters;
-use oxc_ast::ast::Function;
-use oxc_ast::ast::TSTypeAnnotation;
-use oxc_span::GetSpan;
-
-use crate::Schema::Shape::API_Param::Struct as API_Param;
-use crate::Schema::Shape::Method_Param::Struct as Method_Param;
-use crate::Schema::API::Params::Type_Text::Fn as Type_Text;
-
 
 /// Reads one formal parameter list as `(name, type, optional, rest)` rows.
 pub(crate) fn Fn(
@@ -40,3 +31,12 @@ pub(crate) fn Fn(
 
 	Rows
 }
+
+use oxc_ast::ast::FormalParameters;
+use oxc_ast::ast::Function;
+use oxc_ast::ast::TSTypeAnnotation;
+use oxc_span::GetSpan;
+
+use crate::Schema::Shape::API_Param::Struct as API_Param;
+use crate::Schema::Shape::Method_Param::Struct as Method_Param;
+use crate::Schema::API::Params::Type_Text::Fn as Type_Text;

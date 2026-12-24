@@ -23,8 +23,6 @@
 //! file; the digest lets a consumer skip a bundle whose source has not
 //! changed.
 
-use crate::NLS::Entry;
-
 pub mod Add;
 
 pub mod Compute;
@@ -43,3 +41,5 @@ pub struct Struct {
 	/// The entries.
 	pub Entries:Vec<Entry::Struct>,
 }
+
+use crate::NLS::Entry;

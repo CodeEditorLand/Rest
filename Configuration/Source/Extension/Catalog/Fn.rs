@@ -15,15 +15,6 @@
 //!   than an error.
 //! - `Fn` skips hidden directories and `node_modules`.
 
-use std::path::Path;
-
-use serde_json::Value;
-
-use crate::Layout;
-
-use super::Dependencies_Of;
-use super::Outcome::Struct as Outcome;
-
 /// Derive the extension rows from the pinned upstream tree.
 pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 	let Root = Path::new(Paths.Dependency).join(Paths.Extension);
@@ -136,3 +127,12 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 
 	Outcome { Rows, Scanned, Skipped, Surfaces }
 }
+
+use std::path::Path;
+
+use serde_json::Value;
+
+use crate::Layout;
+
+use super::Dependencies_Of;
+use super::Outcome::Struct as Outcome;

@@ -1,8 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use crate::Support::Fixture::Struct as Fixture;
-use crate::Support::Write::Fn as Write;
-
 /// `Server::Product::Fn::Fn` resolves the declared contracts, disabled subjects and
 /// sequential selections, and a `Substitute` Freeze row selects its contract.
 #[test]
@@ -90,3 +85,8 @@ pub fn Fn() {
 		"the product declares the Sequential witness allowlist"
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use crate::Support::Fixture::Struct as Fixture;
+use crate::Support::Write::Fn as Write;

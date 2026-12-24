@@ -1,5 +1,3 @@
-use std::path::Path;
-
 /// Gate a committed projection against its rendering, or write it first when
 /// `LAND_MODEL_WRITE` is set in the environment (the regeneration switch).
 pub fn Fn(ElementDir:&Path, File:&str, Text:&str) {
@@ -11,3 +9,5 @@ pub fn Fn(ElementDir:&Path, File:&str, Text:&str) {
 	Projective::File::Gate::Fn(ElementDir, File, Text)
 		.expect("the committed projection is current");
 }
+
+use std::path::Path;

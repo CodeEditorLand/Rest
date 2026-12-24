@@ -1,22 +1,5 @@
 //! # Define::Folding::Folder::ImplVisit: fold constant-tested branches and expressions
 
-use oxc_ast::ast::{
-	BinaryExpression,
-	ConditionalExpression,
-	IfStatement,
-	LogicalExpression,
-	UnaryExpression,
-};
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::GetSpan;
-use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
-
-use crate::Define::Rewriting::Edit::Fn as Edit;
-
-use super::super::Constant::Fn as Constant;
-use super::super::Const::Enum as Const;
-use super::Struct as Folder;
-
 impl<'a> Visit<'a> for Folder<'_> {
 	fn visit_if_statement(&mut self, It:&IfStatement<'a>) {
 		if let Some(Value) = Constant(&It.test) {
@@ -207,3 +190,20 @@ impl<'a> Visit<'a> for Folder<'_> {
 		walk::walk_binary_expression(self, It);
 	}
 }
+
+use oxc_ast::ast::{
+	BinaryExpression,
+	ConditionalExpression,
+	IfStatement,
+	LogicalExpression,
+	UnaryExpression,
+};
+use oxc_ast_visit::{Visit, walk};
+use oxc_span::GetSpan;
+use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
+
+use crate::Define::Rewriting::Edit::Fn as Edit;
+
+use super::super::Constant::Fn as Constant;
+use super::super::Const::Enum as Const;
+use super::Struct as Folder;

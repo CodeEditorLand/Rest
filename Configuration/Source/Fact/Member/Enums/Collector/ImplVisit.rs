@@ -9,11 +9,6 @@
 //!
 //! - Numeric and computed initializers are skipped.
 
-use oxc_ast::ast::{Expression, TSEnumDeclaration, TSEnumMemberName};
-use oxc_ast_visit::Visit;
-
-use super::Struct as Collector;
-
 impl<'a> Visit<'a> for Collector {
 	fn visit_ts_enum_declaration(&mut self, It:&TSEnumDeclaration<'a>) {
 		let Enum_Name = It.id.name.as_str();
@@ -42,3 +37,8 @@ impl<'a> Visit<'a> for Collector {
 		}
 	}
 }
+
+use oxc_ast::ast::{Expression, TSEnumDeclaration, TSEnumMemberName};
+use oxc_ast_visit::Visit;
+
+use super::Struct as Collector;

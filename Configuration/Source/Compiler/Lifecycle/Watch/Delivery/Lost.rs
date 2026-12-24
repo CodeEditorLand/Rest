@@ -9,11 +9,11 @@
 //!
 //! - It reads the flag only; `Deliver` sets it.
 
-use std::sync::atomic::Ordering;
-
-use super::Struct;
-
 impl Struct {
 	/// Whether a delivery has failed: the consumer is gone.
 	pub(crate) fn Lost(&self) -> bool { self.Lost.load(Ordering::SeqCst) }
 }
+
+use std::sync::atomic::Ordering;
+
+use super::Struct;

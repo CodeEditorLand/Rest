@@ -12,10 +12,6 @@
 //! - Leaves `Owner` empty and `Provider` `Unknown`; `Method` and `Signature`
 //!   are empty.
 
-use oxc_ast_visit::Visit;
-
-use super::Collector::Struct as Collector;
-
 /// Collect the `vscode.<namespace>.<member>` reads from one parsed program.
 pub fn Fn(
 	Text:&str,
@@ -38,3 +34,7 @@ pub fn Fn(
 
 	Collector.Out
 }
+
+use oxc_ast_visit::Visit;
+
+use super::Collector::Struct as Collector;

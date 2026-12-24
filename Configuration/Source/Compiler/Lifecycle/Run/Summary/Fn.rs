@@ -14,8 +14,6 @@
 //!
 //! - The telemetry span and log entry exist only under the `Console` feature.
 
-use super::Struct;
-
 /// Print the compilation summary and, under `Console`, record the telemetry
 /// span and log entry.
 pub fn Fn(Each:&Struct) {
@@ -101,3 +99,5 @@ pub fn Fn(Each:&Struct) {
 		);
 	}
 }
+
+use super::Struct;

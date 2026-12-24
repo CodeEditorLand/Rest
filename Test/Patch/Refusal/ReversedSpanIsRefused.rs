@@ -1,7 +1,3 @@
-use LibraryRest::Patch;
-
-use crate::Support::Replace::Fn as Replace;
-
 /// A span whose end precedes its start is refused as `Range`.
 #[test]
 pub fn Fn() {
@@ -10,3 +6,7 @@ pub fn Fn() {
 		Err(Patch::Refusal::Enum::Range)
 	);
 }
+
+use LibraryRest::Patch;
+
+use crate::Support::Replace::Fn as Replace;

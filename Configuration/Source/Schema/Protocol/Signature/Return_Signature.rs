@@ -1,5 +1,32 @@
 //! # Schema::Protocol::Signature::Return_Signature
 
+
+/// Builds return type facts from the return annotation.
+pub(crate) fn Fn(
+	Annotation:Option<&TSTypeAnnotation<'_>>,
+
+	Text:&str,
+) -> (String, BBTreeSet<String>, bool, bool) {
+	let Some(Annotation) = Annotation else {
+		return (String::new(), BBTreeSet::new(), false, false);
+	};
+
+	let Type = &Annotation.type_annotation;
+
+	let mut Names = BBTreeSet::new();
+
+	Collect_Type_Names(Type, &mut Names);
+
+	let Text_Value = crate::Schema::Collect::Slice::Fn(Text, Type.span());
+
+	(
+		Text_Value,
+		Names,
+		Thenable_Argument(Type).is_some_and(|Argument| Has_Undefined(Argument)),
+		Void_Like(Type) || Thenable_Argument(Type).is_some_and(Void_Like),
+	)
+}
+
 use bbtree::unsync::BBTreeMap;
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
@@ -34,30 +61,3 @@ use crate::Schema::Protocol::Signature::Thenable_Argument::Fn as Thenable_Argume
 use crate::Schema::Protocol::Signature::Has_Undefined::Fn as Has_Undefined;
 use crate::Schema::Protocol::Signature::Void_Like::Fn as Void_Like;
 use crate::Schema::Protocol::Names::Collect_Type_Names::Fn as Collect_Type_Names;
-
-
-/// Builds return type facts from the return annotation.
-pub(crate) fn Fn(
-	Annotation:Option<&TSTypeAnnotation<'_>>,
-
-	Text:&str,
-) -> (String, BBTreeSet<String>, bool, bool) {
-	let Some(Annotation) = Annotation else {
-		return (String::new(), BBTreeSet::new(), false, false);
-	};
-
-	let Type = &Annotation.type_annotation;
-
-	let mut Names = BBTreeSet::new();
-
-	Collect_Type_Names(Type, &mut Names);
-
-	let Text_Value = crate::Schema::Collect::Slice::Fn(Text, Type.span());
-
-	(
-		Text_Value,
-		Names,
-		Thenable_Argument(Type).is_some_and(|Argument| Has_Undefined(Argument)),
-		Void_Like(Type) || Thenable_Argument(Type).is_some_and(Void_Like),
-	)
-}

@@ -11,8 +11,6 @@
 //!
 //! - It tries every suffix of the module path.
 
-use super::Segments;
-
 /// A pattern may begin at any segment of the module path.
 pub(super) fn Fn(Module:&[&str], Pattern:&[&str]) -> bool {
 	match Pattern.is_empty() {
@@ -35,3 +33,5 @@ pub(super) fn Fn(Module:&[&str], Pattern:&[&str]) -> bool {
 		},
 	}
 }
+
+use super::Segments;

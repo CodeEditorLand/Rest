@@ -17,9 +17,6 @@
 //!   stack.
 //! - An array element reuses the enclosing key's origin line, not its own.
 
-use bbtree::unsync::BBTreeMap;
-use serde_json::Value;
-
 /// Walk one config value at `Path`, attributing its origin to `LineKey`.
 pub fn Fn(
 	Text:&str,
@@ -67,3 +64,6 @@ pub fn Fn(
 		_ => {},
 	}
 }
+
+use bbtree::unsync::BBTreeMap;
+use serde_json::Value;

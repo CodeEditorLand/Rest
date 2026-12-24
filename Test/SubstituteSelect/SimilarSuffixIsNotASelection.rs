@@ -1,7 +1,3 @@
-use LibraryRest::Substitute;
-
-use crate::Support::Contracts::Fn as Contracts;
-
 /// A path ending in a longer name is not selected.
 #[test]
 pub fn Fn() {
@@ -13,3 +9,7 @@ pub fn Fn() {
 		Substitute::Select::Selection::Enum::None
 	);
 }
+
+use LibraryRest::Substitute;
+
+use crate::Support::Contracts::Fn as Contracts;

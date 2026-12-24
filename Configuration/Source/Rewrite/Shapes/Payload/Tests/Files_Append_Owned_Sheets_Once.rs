@@ -1,12 +1,5 @@
 //! # Rewrite::Shapes::Payload::Tests::Files_Append_Owned_Sheets_Once
 
-use std::borrow::Cow;
-use std::path::Path;
-use std::path::PathBuf;
-
-use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;
-use crate::Rewrite::Shapes::Payload::Apply::Files::Fn as Files;
-
 
 	/// The stylesheet payloads append once to owned CSS files only.
 	#[test]
@@ -61,3 +54,10 @@ use crate::Rewrite::Shapes::Payload::Apply::Files::Fn as Files;
 
 		let _ = std::fs::remove_dir_all(&Root);
 	}
+
+use std::borrow::Cow;
+use std::path::Path;
+use std::path::PathBuf;
+
+use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;
+use crate::Rewrite::Shapes::Payload::Apply::Files::Fn as Files;

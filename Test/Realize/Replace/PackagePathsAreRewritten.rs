@@ -1,9 +1,3 @@
-use LibraryRest::Realize;
-use LibraryRest::Substitute;
-
-use crate::Support::Contracts::Fn as Contracts;
-use crate::Support::Fn::Fn as Helper_Fn;
-
 /// Package paths are shortened and the marker prepended.
 #[test]
 pub fn Fn() {
@@ -18,3 +12,9 @@ pub fn Fn() {
 		))
 	);
 }
+
+use LibraryRest::Realize;
+use LibraryRest::Substitute;
+
+use crate::Support::Contracts::Fn as Contracts;
+use crate::Support::Fn::Fn as Helper_Fn;

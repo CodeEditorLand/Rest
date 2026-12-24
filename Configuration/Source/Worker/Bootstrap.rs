@@ -16,8 +16,6 @@
 //! - The program text lives in `Rewrite/Program/Worker/*.ts`; this module
 //!   delegates to `Rewrite::Shapes::Program` and does not inline the entry.
 
-use crate::Worker::Kind;
-
 pub mod Shared;
 
 
@@ -33,3 +31,5 @@ pub fn Fn(Kind:&Kind::Enum, Entry:&str, Scripts:&[String]) -> String {
 		},
 	}
 }
+
+use crate::Worker::Kind;

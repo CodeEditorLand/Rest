@@ -1,9 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use LibraryRest::Artifact::Server::Candidate::Excluded::Fn as Excluded;
-use LibraryRest::Extension::Catalog;
-use LibraryRest::Layout;
-
 /// `Extension::Compile` compiles a declared `browser` entry from its `src/`
 /// tree into `out/`.
 #[tokio::test]
@@ -59,3 +53,9 @@ pub async fn Fn() {
 		"the browser entry keeps its export"
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryRest::Artifact::Server::Candidate::Excluded::Fn as Excluded;
+use LibraryRest::Extension::Catalog;
+use LibraryRest::Layout;

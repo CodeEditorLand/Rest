@@ -1,9 +1,3 @@
-use std::path::PathBuf;
-
-use LibraryRest::Fact::Upstream::Constants;
-
-use crate::Support::Rows::Fn as Rows;
-
 /// The folder configuration constants are reflected, including the template
 /// built from the two folder names.
 #[test]
@@ -31,3 +25,9 @@ pub fn Fn() {
 		);
 	}
 }
+
+use std::path::PathBuf;
+
+use LibraryRest::Fact::Upstream::Constants;
+
+use crate::Support::Rows::Fn as Rows;

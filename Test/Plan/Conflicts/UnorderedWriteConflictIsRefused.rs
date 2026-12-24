@@ -1,11 +1,3 @@
-use bbtree::unsync::BBTreeSet;
-
-use LibraryRest::Plan;
-
-use crate::Support::Pass::Fn as Pass;
-use crate::Support::Wave::Fn as Wave;
-use crate::Support::Names::Fn as Names;
-
 /// Two unordered writers of one resource are refused with the overlapping
 /// resource named.
 #[test]
@@ -25,3 +17,11 @@ pub fn Fn() {
 		},
 	}
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use LibraryRest::Plan;
+
+use crate::Support::Pass::Fn as Pass;
+use crate::Support::Wave::Fn as Wave;
+use crate::Support::Names::Fn as Names;

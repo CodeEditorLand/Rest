@@ -1,11 +1,3 @@
-use LibraryRest::Substitute;
-
-use crate::Support::Electron::Fn as Electron;
-use crate::Support::Shared::Fn as Shared;
-use crate::Support::Contract::Fn as Contract;
-use crate::Support::Reason::Fn as Reason;
-use crate::Support::Write::Fn as Write;
-
 /// Forwarding the same original export name twice is refused.
 #[test]
 pub fn Fn() {
@@ -39,3 +31,11 @@ pub fn Fn() {
 		"a substitution must not forward one export name twice"
 	);
 }
+
+use LibraryRest::Substitute;
+
+use crate::Support::Electron::Fn as Electron;
+use crate::Support::Shared::Fn as Shared;
+use crate::Support::Contract::Fn as Contract;
+use crate::Support::Reason::Fn as Reason;
+use crate::Support::Write::Fn as Write;

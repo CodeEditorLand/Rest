@@ -1,5 +1,3 @@
-use LibraryRest::Insert;
-
 /// An import anchor at the start of the module keeps the payload on its own
 /// line after it.
 #[test]
@@ -27,3 +25,5 @@ pub fn Fn() {
 		},
 	}
 }
+
+use LibraryRest::Insert;

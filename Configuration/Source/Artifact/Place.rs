@@ -20,14 +20,6 @@
 //! Schema index: `Place` declares the operation and its one relation,
 //! `Config`.
 
-use std::path::Path;
-
-use anyhow::{Context, Result};
-
-use crate::Artifact::Model::Candidate::Struct as Candidate;
-use crate::Artifact::Model::Outcome::Enum as Outcome;
-use crate::Artifact::Operation;
-
 /// Realise every candidate the config declares, in order.
 pub fn Fn(Path:&Path) -> Result<()> {
 	let Text = std::fs::read_to_string(Path).with_context(|| {
@@ -99,3 +91,11 @@ pub fn Fn(Path:&Path) -> Result<()> {
 		},
 	}
 }
+
+use std::path::Path;
+
+use anyhow::{Context, Result};
+
+use crate::Artifact::Model::Candidate::Struct as Candidate;
+use crate::Artifact::Model::Outcome::Enum as Outcome;
+use crate::Artifact::Operation;

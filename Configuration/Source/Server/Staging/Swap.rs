@@ -1,9 +1,5 @@
 //! # Server::Staging::Swap
 
-use std::path::Path;
-
-use anyhow::Context as _;
-
 
 /// Swap the staging tree into place, keeping the previous tree until the swap
 /// wins.
@@ -62,3 +58,7 @@ pub fn Fn(Final:&str, Staging:&str, Previous:&str) -> anyhow::Result<()> {
 		},
 	}
 }
+
+use std::path::Path;
+
+use anyhow::Context as _;

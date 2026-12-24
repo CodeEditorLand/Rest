@@ -1,11 +1,3 @@
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
-
 /// The default compiler strips comments and `Comments: true` keeps them.
 #[test]
 pub fn Fn() {
@@ -43,3 +35,11 @@ pub fn Fn() {
 
 	assert!(With.contains("keep me"), "Comments keeps the comment: {With}");
 }
+
+use LibraryRest::Build;
+use LibraryRest::Bundle;
+use LibraryRest::Compiler;
+use LibraryRest::Configuration;
+use LibraryRest::Mangle;
+use LibraryRest::NLS;
+use LibraryRest::Worker;

@@ -9,8 +9,6 @@
 //!
 //! - A path nothing owns classifies as `None`, not as a kind.
 
-use std::path::PathBuf;
-
 /// The owner of one changed path.
 pub enum Enum {
 	/// A pinned Editor TypeScript module.
@@ -28,3 +26,5 @@ pub enum Enum {
 	/// The Mountain Rust tree.
 	Rust,
 }
+
+use std::path::PathBuf;

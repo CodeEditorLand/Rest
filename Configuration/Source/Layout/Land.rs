@@ -16,8 +16,6 @@
 //! rather than a branch inside `Default` keeps either run from picking up the
 //! other's root.
 
-use super::Struct;
-
 /// The layout Land's own Element TypeScript is compiled with.
 pub fn Fn() -> Struct {
 	Struct {
@@ -32,3 +30,5 @@ pub fn Fn() -> Struct {
 		Target:"../Rest/Target/Land",
 	}
 }
+
+use super::Struct;

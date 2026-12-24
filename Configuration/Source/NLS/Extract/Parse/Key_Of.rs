@@ -11,16 +11,6 @@
 //! - The comment is kept only when it is an array of string literals; a
 //!   non-array comment is omitted.
 
-use oxc_ast::ast::{
-	Argument,
-	ArrayExpressionElement,
-	Expression,
-	ObjectPropertyKind,
-	PropertyKey,
-};
-
-use super::super::Contract::Key::Enum as Key;
-
 /// The key of a localization call: a string literal, or an object literal with
 /// a string-literal `key` property (`{ key, comment }`).
 pub(crate) fn Fn(Argument:&Argument) -> Option<Key> {
@@ -112,3 +102,13 @@ pub(crate) fn Fn(Argument:&Argument) -> Option<Key> {
 		_ => None,
 	}
 }
+
+use oxc_ast::ast::{
+	Argument,
+	ArrayExpressionElement,
+	Expression,
+	ObjectPropertyKind,
+	PropertyKey,
+};
+
+use super::super::Contract::Key::Enum as Key;

@@ -1,8 +1,3 @@
-use LibraryRest::Replace;
-
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::Source::Const as Source;
-
 /// The four rules are one layout difference, not four facts.
 #[test]
 pub fn Fn() {
@@ -20,3 +15,8 @@ pub fn Fn() {
 
 	assert_eq!(Replace::Package::Rules::Fn(&Replace::Package::Witness::Fn()), Replace::Package::NodeModules::Fn());
 }
+
+use LibraryRest::Replace;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::Source::Const as Source;

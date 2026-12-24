@@ -16,8 +16,6 @@
 //!   is not evaluated.
 //! - Does not deduplicate an arm's pattern literals beyond the `Out` check.
 
-use syn::{BinOp, Expr, Lit};
-
 /// The predicate forms one expression states, when the predicate is not a
 /// match.
 pub fn Fn(Expression:&Expr) -> Vec<(String, &'static str)> {
@@ -111,3 +109,5 @@ pub fn Fn(Expression:&Expr) -> Vec<(String, &'static str)> {
 		_ => Vec::new(),
 	}
 }
+
+use syn::{BinOp, Expr, Lit};

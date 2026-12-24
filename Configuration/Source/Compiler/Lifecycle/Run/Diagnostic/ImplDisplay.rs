@@ -11,8 +11,6 @@
 //!
 //! - It carries no source location or stage detail beyond `Read`.
 
-use super::Struct;
-
 impl std::fmt::Display for Struct {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self.Read {
@@ -30,3 +28,5 @@ impl std::fmt::Display for Struct {
 		}
 	}
 }
+
+use super::Struct;

@@ -1,8 +1,5 @@
 //! # Rewrite::Shapes::Terminal::Tests::Absent_Method_Is_Refused_And_Other_Modules_Are_Not_Owned
 
-use crate::Rewrite::Shapes::Terminal::Effect::Enum as Effect;
-use crate::Rewrite::Shapes::Terminal::Apply::Fn as Apply;
-
 
 	/// A missing method is refused; another module is not owned.
 	#[test]
@@ -17,3 +14,6 @@ use crate::Rewrite::Shapes::Terminal::Apply::Fn as Apply;
 
 		assert_eq!(Apply("vs/other.js", "x"), None);
 	}
+
+use crate::Rewrite::Shapes::Terminal::Effect::Enum as Effect;
+use crate::Rewrite::Shapes::Terminal::Apply::Fn as Apply;

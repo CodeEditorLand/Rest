@@ -9,11 +9,6 @@
 //!
 //! - Any other callee is ignored.
 
-use oxc_ast::ast::CallExpression;
-use oxc_ast_visit::{Visit, walk};
-
-use super::Struct as Collector;
-
 impl<'a, 'c> Visit<'a> for Collector<'a, 'c> {
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if let Some(Name) =
@@ -35,3 +30,8 @@ impl<'a, 'c> Visit<'a> for Collector<'a, 'c> {
 		walk::walk_call_expression(self, It);
 	}
 }
+
+use oxc_ast::ast::CallExpression;
+use oxc_ast_visit::{Visit, walk};
+
+use super::Struct as Collector;

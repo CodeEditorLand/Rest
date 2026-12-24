@@ -13,8 +13,6 @@
 //!   discarded.
 //! - A trailing comma is consumed by the punctuated list, not this parser.
 
-use super::Struct;
-
 impl syn::parse::Parse for Struct {
 	/// Parse `Variant => "wire"`.
 	fn parse(Input:syn::parse::ParseStream) -> syn::Result<Self> {
@@ -31,3 +29,5 @@ impl syn::parse::Parse for Struct {
 		})
 	}
 }
+
+use super::Struct;

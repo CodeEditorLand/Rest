@@ -15,14 +15,6 @@
 //!   resolves.
 //! - Does not evaluate computed keys or spread elements.
 
-use oxc_ast::ast::{
-	Argument,
-	CallExpression,
-	ObjectProperty,
-	ObjectPropertyKind,
-	PropertyKey,
-};
-
 /// Every object property at one argument index named `Wanted`.
 pub fn Fn<'a>(
 	Call:&'a CallExpression<'a>,
@@ -57,3 +49,11 @@ pub fn Fn<'a>(
 
 	Out
 }
+
+use oxc_ast::ast::{
+	Argument,
+	CallExpression,
+	ObjectProperty,
+	ObjectPropertyKind,
+	PropertyKey,
+};

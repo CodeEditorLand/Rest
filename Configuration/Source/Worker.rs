@@ -20,8 +20,6 @@
 //!   `Bootstrap::Fn` is prepended.
 
 
-use std::path::Path;
-
 pub mod Bootstrap;
 
 pub mod Detect;
@@ -62,3 +60,5 @@ pub fn Fn(Source:&Path, Output:&Path, Kind:&Kind::Enum) -> anyhow::Result<()> {
 
 	Ok(())
 }
+
+use std::path::Path;

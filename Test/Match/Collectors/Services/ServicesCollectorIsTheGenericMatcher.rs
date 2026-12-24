@@ -1,10 +1,3 @@
-use LibraryRest::Fact::Declaration::Commands;
-use LibraryRest::Fact::Analysis::Match;
-
-use oxc_allocator::Allocator;
-
-use oxc_span::SourceType;
-
 /// The `Services` collector reads the service id, symbol and referenced names.
 #[test]
 pub fn Fn() {
@@ -29,3 +22,10 @@ pub fn Fn() {
 
 	assert!(Names.contains("IFileService"), "referenced names survive");
 }
+
+use LibraryRest::Fact::Declaration::Commands;
+use LibraryRest::Fact::Analysis::Match;
+
+use oxc_allocator::Allocator;
+
+use oxc_span::SourceType;

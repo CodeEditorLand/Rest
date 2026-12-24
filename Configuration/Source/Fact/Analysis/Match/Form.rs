@@ -12,8 +12,6 @@
 //! - Compares the form spelling literally; an unknown form matches every callee
 //!   rather than refusing.
 
-use oxc_ast::ast::Expression;
-
 /// Whether the callee matches the declared form (`Member`, `Bare` or any).
 pub fn Fn(Form:&str, Callee:&Expression<'_>) -> bool {
 	match Form {
@@ -24,3 +22,5 @@ pub fn Fn(Form:&str, Callee:&Expression<'_>) -> bool {
 		_ => true,
 	}
 }
+
+use oxc_ast::ast::Expression;

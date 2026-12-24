@@ -12,13 +12,6 @@
 //!
 //! - Reads only top-level `ShellTable` and `RouteCatalog` object literals.
 
-use std::path::Path;
-
-use super::Record::From;
-use super::Source::Catalog;
-use super::Source::Pointer;
-use super::Source::Resolve;
-
 /// Reflect Sky's `ShellTable` rows and Wind's route embedders.
 pub fn Fn(Sky:&Path) -> Result<Vec<Common::RouteShell::Row::Row>, String> {
 	let Sky = Resolve::Fn(Sky)?;
@@ -42,3 +35,10 @@ pub fn Fn(Sky:&Path) -> Result<Vec<Common::RouteShell::Row::Row>, String> {
 
 	Ok(From::Fn(&Text, &Parsed.program, Pointer::Const, &Catalog))
 }
+
+use std::path::Path;
+
+use super::Record::From;
+use super::Source::Catalog;
+use super::Source::Pointer;
+use super::Source::Resolve;

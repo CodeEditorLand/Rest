@@ -1,10 +1,3 @@
-use LibraryRest::Fact::Declaration::Commands;
-use LibraryRest::Fact::Analysis::Match;
-
-use oxc_allocator::Allocator;
-
-use oxc_span::SourceType;
-
 /// A cross-file enum member channel id resolves through the enum table.
 #[test]
 pub fn Fn() {
@@ -40,3 +33,10 @@ pub fn Fn() {
 		"a cross-file enum member channel id resolves through the enum table"
 	);
 }
+
+use LibraryRest::Fact::Declaration::Commands;
+use LibraryRest::Fact::Analysis::Match;
+
+use oxc_allocator::Allocator;
+
+use oxc_span::SourceType;

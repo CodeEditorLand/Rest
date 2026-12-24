@@ -1,7 +1,3 @@
-use LibraryRest::Substitute;
-
-use crate::Support::Contracts::Fn as Contracts;
-
 /// An unrelated module selects nothing.
 #[test]
 pub fn Fn() {
@@ -10,3 +6,7 @@ pub fn Fn() {
 		Substitute::Select::Selection::Enum::None
 	);
 }
+
+use LibraryRest::Substitute;
+
+use crate::Support::Contracts::Fn as Contracts;

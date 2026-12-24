@@ -9,10 +9,6 @@
 //!
 //! - A failed build returns an error naming the status.
 
-use std::process::Command;
-
-use super::super::Runner;
-
 impl Runner {
 	/// Rebuild Mountain's Rust binary.
 	pub(crate) async fn Rust(&self) -> Result<(), String> {
@@ -37,3 +33,7 @@ impl Runner {
 		.map_err(|Each| format!("cargo task: {Each}"))?
 	}
 }
+
+use std::process::Command;
+
+use super::super::Runner;

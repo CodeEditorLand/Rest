@@ -1,5 +1,3 @@
-use LibraryRest::Hoist;
-
 /// Two hoisted declarations keep their relative order.
 #[test]
 pub fn Fn() {
@@ -18,3 +16,5 @@ pub fn Fn() {
 		},
 	}
 }
+
+use LibraryRest::Hoist;

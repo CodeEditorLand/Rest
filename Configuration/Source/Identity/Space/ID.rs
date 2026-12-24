@@ -1,7 +1,5 @@
 //! # Identity::Space::ID: the handle for a name, minting one on first sight
 
-use super::Struct as Space;
-
 impl Space {
 	/// The handle for a name, minting one on first sight.
 	pub fn ID(&mut self, Name:&str) -> u32 {
@@ -20,3 +18,5 @@ impl Space {
 		}
 	}
 }
+
+use super::Struct as Space;

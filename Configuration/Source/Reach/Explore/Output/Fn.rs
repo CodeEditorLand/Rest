@@ -1,13 +1,5 @@
 //! # Reach::Explore::Output::Fn: report the generative exploration
 
-use std::path::Path;
-
-use anyhow::Result;
-
-use crate::Layout;
-
-use super::Report::Fn as Report;
-
 /// Report the generative exploration: print the lines and write the
 /// `Model/Explore.md` projection through `Projective::File::Write::Fn` when the
 /// bytes differ.
@@ -34,3 +26,11 @@ pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use anyhow::Result;
+
+use crate::Layout;
+
+use super::Report::Fn as Report;

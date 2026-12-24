@@ -1,9 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use LibraryRest::Artifact::Server::Candidate::Excluded::Fn as Excluded;
-use LibraryRest::Extension::Catalog;
-use LibraryRest::Layout;
-
 /// The Rest package manifest declares every runtime package the shipped
 /// extensions depend on.
 #[test]
@@ -45,3 +39,9 @@ pub fn Fn() {
 		Missing
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryRest::Artifact::Server::Candidate::Excluded::Fn as Excluded;
+use LibraryRest::Extension::Catalog;
+use LibraryRest::Layout;

@@ -1,9 +1,3 @@
-use LibraryRest::Rewrite;
-
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
-
 /// A second output-folder rewrite reports `AlreadyPresent`.
 #[test]
 pub fn Fn() {
@@ -23,3 +17,9 @@ pub fn Fn() {
 		Rewrite::Contract::Outcome::Enum::AlreadyPresent
 	);
 }
+
+use LibraryRest::Rewrite;
+
+use crate::Support::Source::Const as Source;
+use crate::Support::Worker::Const as Worker;
+use crate::Support::WorkerModule::Const as WorkerModule;

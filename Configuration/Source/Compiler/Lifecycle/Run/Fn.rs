@@ -12,11 +12,6 @@
 //! - A diagnostic failure is reported once more as a count; the per-file lines
 //!   come from the reporter.
 
-use crate::Configuration;
-
-use super::Attempt;
-use super::Failure;
-
 /// Compile every matching file below the entry root.
 ///
 /// # Errors
@@ -41,3 +36,8 @@ pub async fn Fn(
 		Err(Failure::Enum::Pipeline(Cause)) => Err(Cause),
 	}
 }
+
+use crate::Configuration;
+
+use super::Attempt;
+use super::Failure;

@@ -9,9 +9,9 @@
 //!
 //! - It classifies the mode only.
 
-use super::Struct;
-
 impl Struct {
 	/// Whether this configuration requires actual bundling.
 	pub fn Requires(&self) -> bool { self.Mode.Requires() }
 }
+
+use super::Struct;

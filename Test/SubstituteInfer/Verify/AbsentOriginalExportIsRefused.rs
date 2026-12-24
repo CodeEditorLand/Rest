@@ -1,9 +1,3 @@
-use LibraryRest::Substitute;
-
-use crate::Support::Surface::Fn as Surface;
-use crate::Support::Set::Fn as Set;
-use crate::Support::Electron::Fn as Electron;
-
 /// An original module missing the required name yields an `Absent` gap on
 /// `Original`.
 #[test]
@@ -23,3 +17,9 @@ pub fn Fn() {
 		}]
 	);
 }
+
+use LibraryRest::Substitute;
+
+use crate::Support::Surface::Fn as Surface;
+use crate::Support::Set::Fn as Set;
+use crate::Support::Electron::Fn as Electron;

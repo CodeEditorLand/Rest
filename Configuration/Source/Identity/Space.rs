@@ -1,7 +1,5 @@
 //! # Identity::Space: one name space mapping names to handles and back
 
-use bbtree::unsync::BBTreeMap;
-
 /// An empty space.
 pub mod New;
 
@@ -23,3 +21,5 @@ pub struct Struct {
 	/// Handles in first-seen order, indexed by handle.
 	ByID:Vec<String>,
 }
+
+use bbtree::unsync::BBTreeMap;

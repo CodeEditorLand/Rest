@@ -1,11 +1,3 @@
-use LibraryRest::Substitute;
-
-use crate::Support::Electron::Fn as Electron;
-use crate::Support::Shared::Fn as Shared;
-use crate::Support::Contract::Fn as Contract;
-use crate::Support::Reason::Fn as Reason;
-use crate::Support::Write::Fn as Write;
-
 /// The contracts are checked against the pinned source tree, not assumed.
 ///
 /// Both update contracts name the real workbench modules under
@@ -41,3 +33,11 @@ pub fn Fn() {
 		"every contract's original module must exist in the pinned tree"
 	);
 }
+
+use LibraryRest::Substitute;
+
+use crate::Support::Electron::Fn as Electron;
+use crate::Support::Shared::Fn as Shared;
+use crate::Support::Contract::Fn as Contract;
+use crate::Support::Reason::Fn as Reason;
+use crate::Support::Write::Fn as Write;

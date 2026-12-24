@@ -1,5 +1,26 @@
 //! # Schema::Parse::Parse_Pair
 
+
+	/// Shared two-file parse for `languageFeatures.ts` and
+	/// `extHost.api.impl.ts`.
+	pub(crate) fn Fn(
+		LanguageFeatures:&Path,
+
+		ExtHost:&Path,
+	) -> Result<(Vec<Interface>, Vec<Method>), String> {
+		let FeaturesText =
+			Hosted::File::Read::Fn(LanguageFeatures).map_err(|Error| {
+				format!("{}: {}", LanguageFeatures.display(), Error)
+			})?;
+
+		let Features = Parse_Features(&FeaturesText, LanguageFeatures)?;
+
+		let ExtHostText = Hosted::File::Read::Fn(ExtHost)
+			.map_err(|Error| format!("{}: {}", ExtHost.display(), Error))?;
+
+		Ok((vec![Features], Parse_ExtHost(&ExtHostText, ExtHost)?))
+	}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -45,24 +66,3 @@ use crate::Schema::Shape::Interface::Struct as Interface;
 use crate::Schema::Shape::Method::Struct as Method;
 use crate::Schema::Operation::Parse_Features::Fn as Parse_Features;
 use crate::Schema::Operation::Parse_ExtHost::Fn as Parse_ExtHost;
-
-
-	/// Shared two-file parse for `languageFeatures.ts` and
-	/// `extHost.api.impl.ts`.
-	pub(crate) fn Fn(
-		LanguageFeatures:&Path,
-
-		ExtHost:&Path,
-	) -> Result<(Vec<Interface>, Vec<Method>), String> {
-		let FeaturesText =
-			Hosted::File::Read::Fn(LanguageFeatures).map_err(|Error| {
-				format!("{}: {}", LanguageFeatures.display(), Error)
-			})?;
-
-		let Features = Parse_Features(&FeaturesText, LanguageFeatures)?;
-
-		let ExtHostText = Hosted::File::Read::Fn(ExtHost)
-			.map_err(|Error| format!("{}: {}", ExtHost.display(), Error))?;
-
-		Ok((vec![Features], Parse_ExtHost(&ExtHostText, ExtHost)?))
-	}

@@ -1,11 +1,3 @@
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
-
 /// Object-key localization calls are replaced, literal trailing arguments
 /// format `{n}` placeholders at build time, and dynamic trailing arguments
 /// keep the inline run-time formatter.
@@ -59,3 +51,11 @@ pub fn Fn() {
 		"{TwoReplaced}"
 	);
 }
+
+use LibraryRest::Build;
+use LibraryRest::Bundle;
+use LibraryRest::Compiler;
+use LibraryRest::Configuration;
+use LibraryRest::Mangle;
+use LibraryRest::NLS;
+use LibraryRest::Worker;

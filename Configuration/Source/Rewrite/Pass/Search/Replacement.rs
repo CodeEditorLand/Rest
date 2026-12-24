@@ -1,8 +1,5 @@
 //! # Rewrite::Pass::Search::Replacement
 
-use std::path::Path;
-use std::path::PathBuf;
-
 
 /// The compiled `Search/Service.ts` replacement module: a `SearchService`
 /// subclass registering the Mountain-backed file and text providers. Live
@@ -14,3 +11,6 @@ pub(crate) fn Fn() -> String {
 		crate::Rewrite::Macro::Compiled::Compiled!("Search", "Service"),
 	)
 }
+
+use std::path::Path;
+use std::path::PathBuf;

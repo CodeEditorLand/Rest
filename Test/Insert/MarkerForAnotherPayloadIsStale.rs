@@ -1,5 +1,3 @@
-use LibraryRest::Insert;
-
 /// A marker for one payload does not satisfy a different payload.
 #[test]
 pub fn Fn() {
@@ -26,3 +24,5 @@ pub fn Fn() {
 		Insert::Outcome::Enum::AlreadyPresent
 	);
 }
+
+use LibraryRest::Insert;

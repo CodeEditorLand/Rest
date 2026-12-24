@@ -1,7 +1,5 @@
 //! # Apply::Source: whether a file is a source module
 
-use std::path::Path;
-
 /// Whether a file is a source module rather than a binary artifact.
 pub(super) fn Fn(Path:&Path) -> bool {
 	match R!(Extension(Path)) {
@@ -16,3 +14,5 @@ pub(super) fn Fn(Path:&Path) -> bool {
 		None => false,
 	}
 }
+
+use std::path::Path;

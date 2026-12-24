@@ -12,8 +12,6 @@
 //! - Compact JSON only: whitespace inside a container is not preserved.
 //! - Does not distinguish an empty string from a failed serialisation.
 
-use serde_json::Value;
-
 /// The scalar text or compact JSON text of one config value.
 pub fn Fn(Value:&Value) -> String {
 	match Value {
@@ -28,3 +26,5 @@ pub fn Fn(Value:&Value) -> String {
 		Other => serde_json::to_string(Other).unwrap_or_default(),
 	}
 }
+
+use serde_json::Value;

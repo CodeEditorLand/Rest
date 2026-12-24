@@ -9,8 +9,6 @@
 //!
 //! - It is private to the `EditContext` module tree.
 
-use super::Edit::Struct as Edit;
-
 pub mod Argument;
 
 pub mod ImplVisit;
@@ -23,3 +21,5 @@ pub(super) struct Struct<'a> {
 
 	pub(super) Found:Vec<Edit>,
 }
+
+use super::Edit::Struct as Edit;

@@ -1,5 +1,19 @@
 //! # Schema::Collect::Key_Name
 
+
+/// Reads an exact property key name from the AST.
+pub fn Fn(Key:&PropertyKey<'_>) -> Option<String> {
+	match Key {
+		PropertyKey::StaticIdentifier(Ident) => Some(Ident.name.to_string()),
+
+		PropertyKey::StaticStringLiteral(Literal) => {
+			Literal.value.as_str().map(|Each| Each.to_string())
+		},
+
+		_ => None,
+	}
+}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -41,17 +55,3 @@ use oxc_span::SPAN;
 use oxc_span::SourceType;
 use serde::Deserialize;
 use serde::Serialize;
-
-
-/// Reads an exact property key name from the AST.
-pub fn Fn(Key:&PropertyKey<'_>) -> Option<String> {
-	match Key {
-		PropertyKey::StaticIdentifier(Ident) => Some(Ident.name.to_string()),
-
-		PropertyKey::StaticStringLiteral(Literal) => {
-			Literal.value.as_str().map(|Each| Each.to_string())
-		},
-
-		_ => None,
-	}
-}

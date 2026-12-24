@@ -1,8 +1,3 @@
-use LibraryRest::Configure;
-
-use crate::Support::Source::Const as Source;
-use crate::Support::Schema::Const as Schema;
-
 /// A source that does not parse is refused with an error.
 #[test]
 pub fn Fn() {
@@ -11,3 +6,8 @@ pub fn Fn() {
 			.is_err()
 	);
 }
+
+use LibraryRest::Configure;
+
+use crate::Support::Source::Const as Source;
+use crate::Support::Schema::Const as Schema;

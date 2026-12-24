@@ -9,8 +9,6 @@
 //!
 //! - A zero or unparseable `REST_WORKERS` falls back to `Machine`.
 
-use super::Machine;
-
 /// How many builds may run at once: `REST_WORKERS` when positive, otherwise
 /// the machine's parallelism.
 pub(super) fn Fn() -> usize {
@@ -32,3 +30,5 @@ pub(super) fn Fn() -> usize {
 		Err(_) => Machine::Fn(),
 	}
 }
+
+use super::Machine;

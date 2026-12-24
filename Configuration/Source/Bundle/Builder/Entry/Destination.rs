@@ -9,10 +9,6 @@
 //!
 //! - Replaces every `.ts` in the file name, not only the suffix.
 
-use std::path::Path;
-
-use super::super::Struct;
-
 impl Struct {
 	/// The output path one entry is compiled for: its own name under the output
 	/// directory, with a TypeScript suffix mapped to `.js`.
@@ -30,3 +26,7 @@ impl Struct {
 		Path::new(&self.Config.OutputDir).join(Name)
 	}
 }
+
+use std::path::Path;
+
+use super::super::Struct;

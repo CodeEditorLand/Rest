@@ -11,8 +11,6 @@
 //!
 //! - Delegates to `From_With` with the default fact kinds.
 
-use super::From_With;
-
 /// Collect the proxy identifiers from one parsed program.
 pub fn Fn<'a>(
 	Text:&'a str,
@@ -21,3 +19,5 @@ pub fn Fn<'a>(
 ) -> Vec<Store::Contract::Proxy::Type> {
 	From_With::Fn(Text, Program, crate::Fact::Analysis::Kinds::Static::Fn())
 }
+
+use super::From_With;

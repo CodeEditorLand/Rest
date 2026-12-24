@@ -14,14 +14,6 @@
 //!
 //! - The root names the tree, not an entry to copy.
 
-use std::path::Path;
-
-use rayon::prelude::*;
-
-use super::Excluded;
-use super::One;
-use super::Step::Enum as Step;
-
 /// Copy one tree, skipping entries the destination already matches.
 pub fn Fn(
 	Source:&Path,
@@ -119,3 +111,11 @@ pub fn Fn(
 		false => Step::Unchanged,
 	}
 }
+
+use std::path::Path;
+
+use rayon::prelude::*;
+
+use super::Excluded;
+use super::One;
+use super::Step::Enum as Step;

@@ -12,9 +12,6 @@
 //! - Returns the source as written, not a resolved value.
 //! - A zero-length span answers an empty string.
 
-use oxc_ast::ast::Expression;
-use oxc_span::GetSpan;
-
 /// The trimmed source text of one expression.
 pub fn Fn(Text:&str, Expr:&Expression<'_>) -> String {
 	let Span = Expr.span();
@@ -25,3 +22,6 @@ pub fn Fn(Text:&str, Expr:&Expression<'_>) -> String {
 
 	Text[Start..End].trim().to_string()
 }
+
+use oxc_ast::ast::Expression;
+use oxc_span::GetSpan;

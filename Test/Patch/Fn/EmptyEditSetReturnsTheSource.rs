@@ -1,7 +1,3 @@
-use LibraryRest::Patch;
-
-use crate::Support::Replace::Fn as Replace;
-
 /// An empty edit set returns the source unchanged.
 #[test]
 pub fn Fn() {
@@ -9,3 +5,7 @@ pub fn Fn() {
 
 	assert_eq!(Patch::Fn::Fn(&Source, &[]), Ok(Source.to_string()));
 }
+
+use LibraryRest::Patch;
+
+use crate::Support::Replace::Fn as Replace;

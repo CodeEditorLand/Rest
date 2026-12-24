@@ -1,14 +1,5 @@
 //! # Reach::Query::Fn: report how much of the tree the entries reach
 
-use std::path::{Path, PathBuf};
-
-use anyhow::Result;
-use rayon::prelude::*;
-
-use crate::Layout;
-
-use super::Reachable::Fn as Reachable;
-
 /// Report how much of the tree the entries reach.
 pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 	let Base = Path::new(Paths.Target).join(Paths.Out);
@@ -69,3 +60,12 @@ pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 
 	Ok(())
 }
+
+use std::path::{Path, PathBuf};
+
+use anyhow::Result;
+use rayon::prelude::*;
+
+use crate::Layout;
+
+use super::Reachable::Fn as Reachable;

@@ -10,9 +10,6 @@
 //!
 //! - It delegates to `Flip` with the fixed `Property` name.
 
-use super::Flip;
-use super::Property;
-
 /// Flip the option's default, or report that there is nothing to flip.
 ///
 /// # Errors
@@ -26,3 +23,6 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 			.collect()
 	})
 }
+
+use super::Flip;
+use super::Property;

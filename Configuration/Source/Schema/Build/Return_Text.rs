@@ -1,5 +1,13 @@
 //! # Schema::Build::Return_Text
 
+
+/// Reads the return type text of one method signature (without the `:`).
+pub(crate) fn Fn(Return_Type:Option<&TSTypeAnnotation<'_>>, Text:&str) -> String {
+	Return_Type
+		.map(|Annotation| Slice(Text, Annotation.type_annotation.span()))
+		.unwrap_or_default()
+}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -42,11 +50,3 @@ use oxc_span::SourceType;
 use serde::Deserialize;
 use serde::Serialize;
 use crate::Schema::Collect::Slice::Fn as Slice;
-
-
-/// Reads the return type text of one method signature (without the `:`).
-pub(crate) fn Fn(Return_Type:Option<&TSTypeAnnotation<'_>>, Text:&str) -> String {
-	Return_Type
-		.map(|Annotation| Slice(Text, Annotation.type_annotation.span()))
-		.unwrap_or_default()
-}

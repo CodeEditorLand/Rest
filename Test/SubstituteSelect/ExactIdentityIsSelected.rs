@@ -1,7 +1,3 @@
-use LibraryRest::Substitute;
-
-use crate::Support::Contracts::Fn as Contracts;
-
 /// An exact module identity selects its contract.
 #[test]
 pub fn Fn() {
@@ -18,3 +14,7 @@ pub fn Fn() {
 		},
 	}
 }
+
+use LibraryRest::Substitute;
+
+use crate::Support::Contracts::Fn as Contracts;

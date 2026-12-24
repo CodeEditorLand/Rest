@@ -17,10 +17,6 @@
 //! - It does not filter by `Pattern`; the builders match the pattern.
 //! - It follows symlinks and does not canonicalize paths.
 
-use walkdir::WalkDir;
-
-use crate::CLI::Path::Options;
-
 /// Every path below the root whose displayed path carries no excluded
 /// fragment, split into its components.
 pub fn Fn(Options:&Options::Struct) -> Vec<Vec<String>> {
@@ -54,3 +50,7 @@ pub fn Fn(Options:&Options::Struct) -> Vec<Vec<String>> {
 		})
 		.collect()
 }
+
+use walkdir::WalkDir;
+
+use crate::CLI::Path::Options;

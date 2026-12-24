@@ -1,8 +1,3 @@
-use LibraryRest::Define;
-
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::GlobalRule::Fn as GlobalRule;
-
 /// A local binding that shadows a rule name is not rewritten.
 #[test]
 pub fn Fn() {
@@ -19,3 +14,8 @@ pub fn Fn() {
 
 	assert!(Out.contains("if (isMacintosh) { Local(); }"), "{Out}");
 }
+
+use LibraryRest::Define;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::GlobalRule::Fn as GlobalRule;

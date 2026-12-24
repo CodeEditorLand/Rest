@@ -1,13 +1,5 @@
 //! # Artifact::Server::Fn: realise the server tree's placements, in order
 
-use anyhow::Result;
-
-use crate::Artifact::Model::Outcome::Enum as Outcome;
-use crate::Artifact::Operation;
-use crate::Layout;
-
-use super::Candidate;
-
 /// Realise the server tree's placements, in order.
 pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 	let List = Candidate::Fn::Fn(Paths);
@@ -65,3 +57,11 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 		},
 	}
 }
+
+use anyhow::Result;
+
+use crate::Artifact::Model::Outcome::Enum as Outcome;
+use crate::Artifact::Operation;
+use crate::Layout;
+
+use super::Candidate;

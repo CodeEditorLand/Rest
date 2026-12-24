@@ -11,10 +11,6 @@
 //! - Leaves `ID`, `Module`, `Side` and `SourceSha256` empty or `None` for the
 //!   scan to fill.
 
-use oxc_ast_visit::Visit;
-
-use super::Collector::Struct as Collector;
-
 /// Collect the declaration schemas from one parsed program.
 pub(crate) fn Fn<'a>(
 	Text:&'a str,
@@ -33,3 +29,7 @@ pub(crate) fn Fn<'a>(
 
 	Collector.Out
 }
+
+use oxc_ast_visit::Visit;
+
+use super::Collector::Struct as Collector;

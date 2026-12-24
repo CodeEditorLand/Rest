@@ -9,10 +9,6 @@
 //!
 //! - It is the standalone default.
 
-use crate::Worker::Kind;
-
-use super::Struct;
-
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
@@ -28,3 +24,7 @@ impl Default for Struct {
 		}
 	}
 }
+
+use crate::Worker::Kind;
+
+use super::Struct;

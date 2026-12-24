@@ -1,9 +1,3 @@
-use std::path::PathBuf;
-
-use LibraryRest::Fact::Upstream::Constants;
-
-use crate::Support::Rows::Fn as Rows;
-
 /// The managed-settings paths and directory are reflected with exact values.
 #[test]
 pub fn Fn() {
@@ -34,3 +28,9 @@ pub fn Fn() {
 		);
 	}
 }
+
+use std::path::PathBuf;
+
+use LibraryRest::Fact::Upstream::Constants;
+
+use crate::Support::Rows::Fn as Rows;

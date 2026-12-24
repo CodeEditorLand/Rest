@@ -11,8 +11,6 @@
 //!
 //! - Does not canonicalise the path or check that the file exists.
 
-use std::path::{Path, PathBuf};
-
 /// Resolve a relative Sky path against the current directory.
 pub fn Fn(Sky:&Path) -> Result<PathBuf, String> {
 	if Sky.is_absolute() {
@@ -23,3 +21,5 @@ pub fn Fn(Sky:&Path) -> Result<PathBuf, String> {
 		.map(|Dir| Dir.join(Sky))
 		.map_err(|Cause| format!("route shell cwd: {Cause}"))
 }
+
+use std::path::{Path, PathBuf};

@@ -1,12 +1,5 @@
 //! # Expose::Patch::Anchors::ImplVisit: find the import, startup and complete anchors
 
-use oxc_ast::ast::{Argument, Expression, ImportDeclaration, VariableDeclaration};
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::GetSpan;
-
-use super::super::Property::Fn as Property;
-use super::Struct as Anchors;
-
 impl<'a> Visit<'a> for Anchors {
 	fn visit_import_declaration(&mut self, It:&ImportDeclaration<'a>) {
 		let Source = R!(It.source.value.as_str() |> Default);
@@ -72,3 +65,10 @@ impl<'a> Visit<'a> for Anchors {
 		walk::walk_expression_statement(self, It);
 	}
 }
+
+use oxc_ast::ast::{Argument, Expression, ImportDeclaration, VariableDeclaration};
+use oxc_ast_visit::{Visit, walk};
+use oxc_span::GetSpan;
+
+use super::super::Property::Fn as Property;
+use super::Struct as Anchors;

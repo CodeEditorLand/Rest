@@ -10,10 +10,6 @@
 //! - One slot is enough: triggers merge by path into a single `Modify(Data)`
 //!   event, so the loop rebuilds each distinct changed file once.
 
-use std::sync::Mutex;
-
-use tokio::sync::Notify;
-
 pub mod Coalesce;
 
 pub mod Fn;
@@ -34,3 +30,7 @@ pub(crate) struct Struct {
 	/// Wakes the loop when the slot gains an event.
 	Wake:Notify,
 }
+
+use std::sync::Mutex;
+
+use tokio::sync::Notify;

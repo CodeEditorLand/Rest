@@ -25,13 +25,6 @@
 //! Because: upstream's icon stylesheets reference scheme URLs; the served
 //! product lives under the application path on its own origin.
 
-use crate::Rewrite::Contract::Outcome::Enum as Outcome;
-use crate::Rewrite::Contract::Placement::Struct as Placement;
-use crate::Rewrite::Contract::Witness::Fn as Witness;
-use crate::Rewrite::Resource::Icon::Chain::Fn as Chain;
-use crate::Rewrite::Resource::Icon::SheetMarker::Const as SheetMarker;
-use crate::Rewrite::Resource::Icon::ThemeMarker::Const as ThemeMarker;
-
 pub mod ChainFor;
 
 pub mod Chain;
@@ -84,3 +77,10 @@ pub fn Fn(Text:&str, FilePath:&str) -> Outcome {
 		| crate::Insert::Outcome::Enum::Stale(_) => Outcome::Absent,
 	}
 }
+
+use crate::Rewrite::Contract::Outcome::Enum as Outcome;
+use crate::Rewrite::Contract::Placement::Struct as Placement;
+use crate::Rewrite::Contract::Witness::Fn as Witness;
+use crate::Rewrite::Resource::Icon::Chain::Fn as Chain;
+use crate::Rewrite::Resource::Icon::SheetMarker::Const as SheetMarker;
+use crate::Rewrite::Resource::Icon::ThemeMarker::Const as ThemeMarker;

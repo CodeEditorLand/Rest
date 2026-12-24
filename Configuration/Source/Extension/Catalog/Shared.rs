@@ -11,12 +11,6 @@
 //! - It yields no aliases when the pinned `package.json` is missing or
 //!   unparseable.
 
-use std::path::Path;
-
-use serde_json::Value;
-
-use crate::Layout;
-
 /// Shared runtime packages the pinned editor aliases, as `(package, placed
 /// name)`.
 ///
@@ -86,3 +80,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<(String, String)> {
 
 	Out
 }
+
+use std::path::Path;
+
+use serde_json::Value;
+
+use crate::Layout;

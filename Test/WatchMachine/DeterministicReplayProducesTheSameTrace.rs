@@ -1,10 +1,3 @@
-use std::path::Path;
-
-use LibraryRest::CLI::Run::Build::Watch::Model::Machine;
-
-use crate::Support::Step::Fn as Step;
-use crate::Support::Replay::Fn as Replay;
-
 #[test]
 pub fn Fn() {
 	let Script = [
@@ -41,3 +34,10 @@ pub fn Fn() {
 
 	assert_eq!(Machine::Rows::Fn(), Machine::Rows::Fn(), "Rows() is stable");
 }
+
+use std::path::Path;
+
+use LibraryRest::CLI::Run::Build::Watch::Model::Machine;
+
+use crate::Support::Step::Fn as Step;
+use crate::Support::Replay::Fn as Replay;

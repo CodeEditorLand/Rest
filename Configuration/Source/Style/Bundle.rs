@@ -23,17 +23,6 @@
 //! Because: one artifact per entry removes the per-file parse and process
 //! overhead of compiling one stylesheet at a time.
 
-use std::path::Path;
-
-use lightningcss::bundler::Bundler;
-use lightningcss::bundler::FileProvider;
-use lightningcss::stylesheet::MinifyOptions;
-use lightningcss::stylesheet::ParserOptions;
-use lightningcss::stylesheet::PrinterOptions;
-use lightningcss::targets::Targets;
-
-use crate::Style::Compile;
-
 
 
 
@@ -75,3 +64,14 @@ pub fn Fn(
 
 	Ok(Compile::Struct::Struct { Code:Printed.code, Map:None })
 }
+
+use std::path::Path;
+
+use lightningcss::bundler::Bundler;
+use lightningcss::bundler::FileProvider;
+use lightningcss::stylesheet::MinifyOptions;
+use lightningcss::stylesheet::ParserOptions;
+use lightningcss::stylesheet::PrinterOptions;
+use lightningcss::targets::Targets;
+
+use crate::Style::Compile;

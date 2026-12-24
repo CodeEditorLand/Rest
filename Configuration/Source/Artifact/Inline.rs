@@ -16,10 +16,6 @@
 //!   prefix on a non-inline candidate is not checked here.
 //! - A differing destination is overwritten regardless of `Force`.
 
-use super::Model::Candidate::Struct as Candidate;
-use super::Model::DataPrefix;
-use super::Model::Outcome::Enum as Outcome;
-
 /// Write an inline body to the destination.
 pub fn Fn(Each:&Candidate) -> Outcome {
 	let Body = &Each.From[DataPrefix::Const.len()..];
@@ -59,3 +55,7 @@ pub fn Fn(Each:&Candidate) -> Outcome {
 		Err(Cause) => Outcome::Refused(Cause.to_string()),
 	}
 }
+
+use super::Model::Candidate::Struct as Candidate;
+use super::Model::DataPrefix;
+use super::Model::Outcome::Enum as Outcome;

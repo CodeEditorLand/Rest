@@ -13,10 +13,6 @@
 //! - A substitution resolves only through `Resolve::Fn`; no other expression
 //!   evaluation happens.
 
-use std::collections::BTreeMap;
-
-use oxc_ast::ast::TemplateLiteral;
-
 /// Resolve a template literal: each quasi's cooked text plus each
 /// substitution resolved through the constant table.
 pub fn Fn(
@@ -36,3 +32,7 @@ pub fn Fn(
 
 	Some(Out)
 }
+
+use std::collections::BTreeMap;
+
+use oxc_ast::ast::TemplateLiteral;

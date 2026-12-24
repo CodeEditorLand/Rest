@@ -1,10 +1,5 @@
 //! # Rewrite::Pass::Builtin::Program::Electron_Parts
 
-use std::path::Path;
-use std::path::PathBuf;
-use crate::Rewrite::Pass::Builtin::Constants::ElectronMarker::Const as ElectronMarker;
-use crate::Rewrite::Pass::Builtin::Program::Electron_Program::Fn as Electron_Program;
-
 
 /// The imports and wrapper of the compiled `Builtin/Electron` program, split
 /// at its marker: the import lines inserted after the `URI` import anchor and
@@ -18,3 +13,8 @@ pub(crate) fn Fn() -> (String, String) {
 		None => (String::new(), Program),
 	}
 }
+
+use std::path::Path;
+use std::path::PathBuf;
+use crate::Rewrite::Pass::Builtin::Constants::ElectronMarker::Const as ElectronMarker;
+use crate::Rewrite::Pass::Builtin::Program::Electron_Program::Fn as Electron_Program;

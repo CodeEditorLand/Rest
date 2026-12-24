@@ -1,7 +1,3 @@
-use LibraryRest::Patch;
-
-use crate::Support::Replace::Fn as Replace;
-
 /// Two overlapping spans are refused as `Overlap`.
 #[test]
 pub fn Fn() {
@@ -13,3 +9,7 @@ pub fn Fn() {
 		Err(Patch::Refusal::Enum::Overlap)
 	);
 }
+
+use LibraryRest::Patch;
+
+use crate::Support::Replace::Fn as Replace;

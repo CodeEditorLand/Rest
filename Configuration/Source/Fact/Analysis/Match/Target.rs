@@ -25,9 +25,6 @@ pub mod Interface;
 
 pub mod Service;
 
-use oxc_ast::ast::CallExpression;
-use oxc_span::GetSpan;
-
 /// The second argument's source text, whitespace-normalised and capped.
 pub fn Fn(Text:&str, Call:&CallExpression<'_>) -> String {
 	match Call.arguments.get(1) {
@@ -50,3 +47,6 @@ pub fn Fn(Text:&str, Call:&CallExpression<'_>) -> String {
 		None => String::new(),
 	}
 }
+
+use oxc_ast::ast::CallExpression;
+use oxc_span::GetSpan;

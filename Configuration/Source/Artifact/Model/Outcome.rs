@@ -9,8 +9,6 @@
 //!
 //! - Freshness by size and time is a fast path, not proof of content identity.
 
-use super::Candidate;
-
 /// What one candidate set realised.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
@@ -29,3 +27,5 @@ pub enum Enum {
 	/// The realisation failed.
 	Refused(String),
 }
+
+use super::Candidate;

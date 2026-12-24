@@ -17,8 +17,6 @@
 //! - `Module`, `Side` and `SourceSha256` are left empty; only `ID`, `Line`,
 //!   `Target` and `Service` are filled.
 
-use super::Initializer;
-
 /// Collect the registered channels from one parsed program with an external
 /// enum table (`Enum.Member -> value`) so a cross-file enum member channel id
 /// resolves to its string value.
@@ -69,3 +67,5 @@ pub fn Fn<'a>(
 	})
 	.collect()
 }
+
+use super::Initializer;

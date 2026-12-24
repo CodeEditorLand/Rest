@@ -12,12 +12,6 @@
 //!   top-level statements are skipped.
 //! - Pure AST walk: no errors or refusals.
 
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::Statement;
-use oxc_ast::ast::TSModuleBlock;
-
-use crate::Schema::API::Struct;
-
 
 
 
@@ -43,3 +37,9 @@ pub fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Vec<Struct>) {
 		}
 	}
 }
+
+use oxc_ast::ast::Declaration;
+use oxc_ast::ast::Statement;
+use oxc_ast::ast::TSModuleBlock;
+
+use crate::Schema::API::Struct;

@@ -9,8 +9,6 @@
 //!
 //! - Only 200, 404 and 405 have named reasons; any other status uses `OK`.
 
-use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt};
-
 /// Write one HTTP response.
 pub(super) async fn Fn<S:AsyncRead + AsyncWrite + Unpin>(
 	Stream:&mut S,
@@ -51,3 +49,5 @@ pub(super) async fn Fn<S:AsyncRead + AsyncWrite + Unpin>(
 
 	Stream.flush().await
 }
+
+use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt};

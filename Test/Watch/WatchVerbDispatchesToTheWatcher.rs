@@ -1,12 +1,3 @@
-use std::time::Duration;
-
-use clap::{CommandFactory, Parser};
-
-use LibraryRest::CLI::Parser::Root;
-use LibraryRest::CLI::Run;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-
 /// The verb must reach the watcher, not stop at the parser. A dispatched
 /// watcher parks on its event channel until a write or a stop arrives, so it
 /// cannot return on its own: the timeout expiring is the proof that the
@@ -38,3 +29,12 @@ pub async fn Fn() {
 		"the Watch verb returned instead of watching: {Outcome:?}"
 	);
 }
+
+use std::time::Duration;
+
+use clap::{CommandFactory, Parser};
+
+use LibraryRest::CLI::Parser::Root;
+use LibraryRest::CLI::Run;
+use LibraryRest::Compiler;
+use LibraryRest::Configuration;

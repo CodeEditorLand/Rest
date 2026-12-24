@@ -42,8 +42,6 @@ pub mod Rows;
 
 pub mod Write;
 
-use std::path::Path;
-
 /// Reflect VS Code's `LifecyclePhase` enum into name/value/origin rows.
 ///
 /// # Errors
@@ -75,3 +73,5 @@ pub fn Fn(
 
 	Ok(From::Fn::Fn(&Text, &Parsed.program))
 }
+
+use std::path::Path;

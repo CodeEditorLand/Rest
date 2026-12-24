@@ -10,8 +10,6 @@
 //!
 //! - It appends a trailing `/` when missing.
 
-use anyhow::{Result, bail};
-
 /// The public base URL, defaulting to `/RestBundle/<variant>/`.
 pub(in crate::Bundle::Workbench) fn Fn(
 	Base:&str,
@@ -34,3 +32,5 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	Ok(Value)
 }
+
+use anyhow::{Result, bail};

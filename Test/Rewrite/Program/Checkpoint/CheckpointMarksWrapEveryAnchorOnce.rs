@@ -1,9 +1,3 @@
-use LibraryRest::Rewrite;
-
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
-
 /// Each checkpoint anchor receives its marker once and a second run is
 /// `AlreadyPresent`.
 #[test]
@@ -45,3 +39,9 @@ pub fn Fn() {
 		Rewrite::Shapes::Program::Contract::Outcome::Enum::AlreadyPresent
 	);
 }
+
+use LibraryRest::Rewrite;
+
+use crate::Support::Source::Const as Source;
+use crate::Support::Worker::Const as Worker;
+use crate::Support::WorkerModule::Const as WorkerModule;

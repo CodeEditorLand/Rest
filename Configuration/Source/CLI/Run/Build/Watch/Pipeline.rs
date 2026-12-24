@@ -78,8 +78,6 @@
 //! - A `Rest` rebuild refreshes the binary on disk but does not restart the
 //!   running watcher, so the new compiler code takes effect on the next start.
 
-use std::path::PathBuf;
-
 pub mod Kind;
 
 pub mod New;
@@ -110,3 +108,5 @@ pub struct Runner {
 	/// The Sky shell variant the turbo `prepublishOnly` env carries.
 	pub Variant:Option<String>,
 }
+
+use std::path::PathBuf;

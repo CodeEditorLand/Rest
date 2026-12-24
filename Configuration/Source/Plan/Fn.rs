@@ -1,13 +1,5 @@
 //! # Plan::Fn: plan the passes into deterministic parallelisable waves
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
-use super::Conflicts::Fn as Conflicts;
-use super::ID::Type as ID;
-use super::Pass::Struct as Pass;
-use super::Refusal::Enum as Refusal;
-use super::Set::Type as Set;
-
 /// Plan the passes into deterministic parallelisable waves.
 ///
 /// # Errors
@@ -125,3 +117,11 @@ pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<ID>>, Refusal> {
 
 	Ok(Waves)
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use super::Conflicts::Fn as Conflicts;
+use super::ID::Type as ID;
+use super::Pass::Struct as Pass;
+use super::Refusal::Enum as Refusal;
+use super::Set::Type as Set;

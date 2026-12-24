@@ -1,11 +1,5 @@
 //! # Bundler::Options::New: default options for one entry file
 
-use std::path::PathBuf;
-
-use rolldown::{OutputFormat, Platform};
-
-use super::Struct as Options;
-
 impl Options {
 	/// Default options for one entry file.
 	pub fn Fn(Entry:PathBuf, Out:PathBuf) -> Self {
@@ -44,3 +38,9 @@ impl Options {
 		}
 	}
 }
+
+use std::path::PathBuf;
+
+use rolldown::{OutputFormat, Platform};
+
+use super::Struct as Options;

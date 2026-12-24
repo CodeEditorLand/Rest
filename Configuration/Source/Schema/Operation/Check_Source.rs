@@ -1,5 +1,24 @@
 //! # Schema::Operation::Check_Source
 
+
+/// Parses TypeScript source with Rest/OXC and refuses diagnostics, naming the
+/// file.
+///
+/// # Errors
+///
+/// Returns an `Err` naming the file and every parse diagnostic.
+pub(crate) fn Fn(Text:&str, Path:&Path) -> Result<(), String> {
+	let Allocator = Allocator::default();
+
+	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
+		&Allocator,
+		Text,
+		&Path.to_string_lossy(),
+	);
+
+	Check_Diagnostics(&Parsed.diagnostics, Path)
+}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -42,22 +61,3 @@ use oxc_span::SourceType;
 use serde::Deserialize;
 use serde::Serialize;
 use crate::Schema::Operation::Check_Diagnostics::Fn as Check_Diagnostics;
-
-
-/// Parses TypeScript source with Rest/OXC and refuses diagnostics, naming the
-/// file.
-///
-/// # Errors
-///
-/// Returns an `Err` naming the file and every parse diagnostic.
-pub(crate) fn Fn(Text:&str, Path:&Path) -> Result<(), String> {
-	let Allocator = Allocator::default();
-
-	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
-		&Allocator,
-		Text,
-		&Path.to_string_lossy(),
-	);
-
-	Check_Diagnostics(&Parsed.diagnostics, Path)
-}

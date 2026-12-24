@@ -1,5 +1,15 @@
 //! # Rewrite::Shapes::Program::Substitute::OutputFolder_Shape
 
+
+/// The output-folder promise shape (from `OutputFolder/Shape.ts`).
+pub fn Fn() -> String {
+	Render(
+		&Live("OutputFolder/Shape", Program!("OutputFolder/Shape")),
+		"",
+		&[("__LAND_UNDEFINED__", "undefined")],
+	)
+}
+
 use oxc_allocator::Allocator;
 use oxc_ast::ast::ArrayPatternElement;
 use oxc_ast::ast::BindingPattern;
@@ -18,13 +28,3 @@ use crate::Patch;
 use crate::Rewrite::Shapes::Program::Boot::Live::Fn as Live;
 use crate::Rewrite::Shapes::Program::Render::Render::Fn as Render;
 use crate::Rewrite::Shapes::Program::Program;
-
-
-/// The output-folder promise shape (from `OutputFolder/Shape.ts`).
-pub fn Fn() -> String {
-	Render(
-		&Live("OutputFolder/Shape", Program!("OutputFolder/Shape")),
-		"",
-		&[("__LAND_UNDEFINED__", "undefined")],
-	)
-}

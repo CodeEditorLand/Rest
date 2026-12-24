@@ -1,11 +1,3 @@
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
-
 /// NLS extraction ignores calls whose key or value is not a string literal,
 /// unrelated receivers, and keeps the first default for duplicate keys.
 #[test]
@@ -37,3 +29,11 @@ const H = nls.localize2('key.h', 'Default H');
 
 	assert!(!Entries.contains_key("key.f"));
 }
+
+use LibraryRest::Build;
+use LibraryRest::Bundle;
+use LibraryRest::Compiler;
+use LibraryRest::Configuration;
+use LibraryRest::Mangle;
+use LibraryRest::NLS;
+use LibraryRest::Worker;

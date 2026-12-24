@@ -12,18 +12,6 @@
 //!
 //! - Only direct members of a named interface or class are attributed to it.
 
-use oxc_ast::ast::{
-	Class,
-	MethodDefinition,
-	PropertyDefinition,
-	TSInterfaceDeclaration,
-	TSMethodSignature,
-	TSPropertySignature,
-};
-use oxc_ast_visit::{Visit, walk};
-
-use super::Struct as Collector;
-
 impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_ts_interface_declaration(
 		&mut self,
@@ -116,3 +104,15 @@ impl<'a> Visit<'a> for Collector<'a> {
 		self.Depth -= 1;
 	}
 }
+
+use oxc_ast::ast::{
+	Class,
+	MethodDefinition,
+	PropertyDefinition,
+	TSInterfaceDeclaration,
+	TSMethodSignature,
+	TSPropertySignature,
+};
+use oxc_ast_visit::{Visit, walk};
+
+use super::Struct as Collector;

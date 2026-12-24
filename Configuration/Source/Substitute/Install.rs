@@ -58,16 +58,6 @@
 //! workbench on the upstream stubs or no-ops; `Install` remains the owner of
 //! the update and gallery provider placement.
 
-use std::path::Path;
-use std::path::PathBuf;
-
-use crate::Substitute::Materialize;
-use crate::Substitute::Type;
-use crate::Substitute::Install::Contract::Report::Struct as Report;
-use crate::Substitute::Install::Provider::Telemetry::Fn as Telemetry;
-use crate::Substitute::Install::Provider::Update::Fn as Update;
-use crate::Substitute::Install::Provider::Gallery::Fn as Gallery;
-
 pub mod Contract;
 
 pub mod Write;
@@ -95,3 +85,13 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	Report
 }
+
+use std::path::Path;
+use std::path::PathBuf;
+
+use crate::Substitute::Materialize;
+use crate::Substitute::Type;
+use crate::Substitute::Install::Contract::Report::Struct as Report;
+use crate::Substitute::Install::Provider::Telemetry::Fn as Telemetry;
+use crate::Substitute::Install::Provider::Update::Fn as Update;
+use crate::Substitute::Install::Provider::Gallery::Fn as Gallery;

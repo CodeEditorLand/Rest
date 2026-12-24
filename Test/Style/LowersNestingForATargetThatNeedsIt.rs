@@ -1,9 +1,3 @@
-use lightningcss::targets::{Features, Targets};
-
-use LibraryRest::Style::Compile;
-
-use crate::Support::Older::Fn as Older;
-
 /// A modern target keeps nesting, an older target lowers it, and minification
 /// removes newlines and shrinks the output.
 #[test]
@@ -50,3 +44,9 @@ pub fn Fn() {
 		Lowered.Code.len()
 	);
 }
+
+use lightningcss::targets::{Features, Targets};
+
+use LibraryRest::Style::Compile;
+
+use crate::Support::Older::Fn as Older;

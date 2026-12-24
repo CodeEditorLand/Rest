@@ -14,8 +14,6 @@
 //!   commits.
 //! - A line without a `|` is skipped rather than refused.
 
-use std::{path::Path, process::Command};
-
 /// Revisions of `Path` in `GitRoot`, newest first.
 pub fn Fn(
 	GitRoot:&Path,
@@ -48,3 +46,5 @@ pub fn Fn(
 		})
 		.collect())
 }
+
+use std::{path::Path, process::Command};

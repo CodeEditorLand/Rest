@@ -11,12 +11,6 @@
 //!
 //! - A closed channel notifies `Stop` on every failed send, not only the first.
 
-use std::sync::atomic::Ordering;
-
-use tokio::sync::mpsc;
-
-use super::Struct;
-
 impl Struct {
 	/// Hand one watcher result to the consumer, or report and end the loop.
 	pub(crate) fn Deliver(&self, Result:notify::Result<notify::Event>) {
@@ -48,3 +42,9 @@ impl Struct {
 		}
 	}
 }
+
+use std::sync::atomic::Ordering;
+
+use tokio::sync::mpsc;
+
+use super::Struct;

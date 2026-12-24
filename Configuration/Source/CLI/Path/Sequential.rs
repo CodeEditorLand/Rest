@@ -17,11 +17,6 @@
 //!   sequential; each `Build::Fn` compiles one file.
 //! - The pattern is a suffix, not a glob; `CLI::Path::Parallel` owns the glob form.
 
-use crate::{
-	Build,
-	CLI::Path::{Entry, Summary},
-};
-
 /// Build every entry whose last component matches the pattern, in order.
 pub async fn Fn(Entry:Entry::Struct) {
 	let Separator = Entry.Separator.to_string();
@@ -92,3 +87,8 @@ pub async fn Fn(Entry:Entry::Struct) {
 		.collect::<Vec<_>>(),
 	);
 }
+
+use crate::{
+	Build,
+	CLI::Path::{Entry, Summary},
+};

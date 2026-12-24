@@ -11,13 +11,6 @@
 //!
 //! - Missing entries are skipped silently.
 
-use std::path::Path;
-
-use crate::Bundle::Outcome;
-use crate::Compiler;
-
-use super::super::Struct;
-
 impl Struct {
 	/// Build each entry on its own.
 	pub(in crate::Bundle::Builder) fn Single(
@@ -75,3 +68,10 @@ impl Struct {
 		})
 	}
 }
+
+use std::path::Path;
+
+use crate::Bundle::Outcome;
+use crate::Compiler;
+
+use super::super::Struct;

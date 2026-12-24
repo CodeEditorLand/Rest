@@ -1,7 +1,5 @@
 //! # Rewrite::Contract::Live_Compiled
 
-use crate::Rewrite::Shapes::Payload;
-
 
 /// Read one compiled rewrite program from the live payload directory when a
 /// watch session set `RestPayloadDir`, else the compile-time embedded copy.
@@ -23,3 +21,5 @@ pub fn Fn(Module:&str, Path:&str, Embedded:&'static str) -> String {
 
 	Embedded.to_string()
 }
+
+use crate::Rewrite::Shapes::Payload;

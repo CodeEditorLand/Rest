@@ -10,10 +10,6 @@
 //!
 //! - It compiles one module; importers are served as compiled.
 
-use std::path::Path;
-
-use super::super::Runner;
-
 impl Runner {
 	/// Compile one pinned Editor module into the Rest tree.
 	pub(crate) fn Compile(&self, File:&Path) -> Result<(), String> {
@@ -32,3 +28,7 @@ impl Runner {
 		.map_err(|Each| format!("{}: {}", Each.File, Each.Cause))
 	}
 }
+
+use std::path::Path;
+
+use super::super::Runner;

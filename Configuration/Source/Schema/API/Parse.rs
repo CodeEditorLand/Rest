@@ -17,14 +17,6 @@
 //! - Function declarations only: exported variables, classes and interfaces are
 //!   not API entries.
 
-use std::path::Path;
-
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::Statement;
-
-use crate::Schema::API::Struct;
-
 
 
 
@@ -78,3 +70,11 @@ pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<Struct>, String> {
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Declaration;
+use oxc_ast::ast::Statement;
+
+use crate::Schema::API::Struct;

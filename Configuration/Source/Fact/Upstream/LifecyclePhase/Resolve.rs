@@ -11,8 +11,6 @@
 //!
 //! - Does not canonicalise the path or check that the file exists.
 
-use std::path::{Path, PathBuf};
-
 /// Resolve a relative source path against the current directory.
 pub fn Fn(Source:&Path) -> Result<PathBuf, String> {
 	if Source.is_absolute() {
@@ -23,3 +21,5 @@ pub fn Fn(Source:&Path) -> Result<PathBuf, String> {
 		.map(|Dir| Dir.join(Source))
 		.map_err(|Cause| format!("lifecycle phase cwd: {Cause}"))
 }
+
+use std::path::{Path, PathBuf};

@@ -1,5 +1,10 @@
 //! # Rewrite::Shapes::Program::Match::_Member_Guard
 
+
+/// Keep the otherwise unused `MemberExpression` import referenced.
+#[allow(dead_code)]
+fn Fn(_Each:&MemberExpression<'_>) {}
+
 use oxc_allocator::Allocator;
 use oxc_ast::ast::ArrayPatternElement;
 use oxc_ast::ast::BindingPattern;
@@ -15,8 +20,3 @@ use oxc_ast_visit::walk;
 use oxc_span::SourceType;
 
 use crate::Patch;
-
-
-/// Keep the otherwise unused `MemberExpression` import referenced.
-#[allow(dead_code)]
-fn Fn(_Each:&MemberExpression<'_>) {}

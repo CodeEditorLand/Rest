@@ -11,10 +11,6 @@
 //! - It does not validate request policy; `Bundle::Workbench` owns the variant,
 //!   mode, entry and base checks.
 
-use std::collections::BTreeMap;
-
-use serde::Deserialize;
-
 /// One workbench bundle request.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -83,3 +79,7 @@ pub struct Struct {
 	#[serde(default)]
 	pub OutDir:String,
 }
+
+use std::collections::BTreeMap;
+
+use serde::Deserialize;

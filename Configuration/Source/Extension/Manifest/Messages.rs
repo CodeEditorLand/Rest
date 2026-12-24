@@ -9,8 +9,6 @@
 //!
 //! - A non-string, non-object entry is skipped.
 
-use serde_json::{Map, Value};
-
 /// Flatten `package.nls.json` into `key -> message`, accepting a string or a
 /// `{ "message": ... }` entry.
 pub(super) fn Fn(Source:&Value) -> Map<String, Value> {
@@ -44,3 +42,5 @@ pub(super) fn Fn(Source:&Value) -> Map<String, Value> {
 
 	Out
 }
+
+use serde_json::{Map, Value};

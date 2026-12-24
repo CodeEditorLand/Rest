@@ -9,14 +9,6 @@
 //!
 //! - A call whose key or default is not a literal is skipped.
 
-use oxc_ast::ast::CallExpression;
-use oxc_ast_visit::{Visit, walk};
-
-use super::Struct as Collector;
-use super::super::super::Parse::Callee;
-use super::super::super::Parse::Key_Of;
-use super::super::super::Parse::Literal;
-
 impl<'a> Visit<'a> for Collector {
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		match Callee::Fn(&It.callee) {
@@ -46,3 +38,11 @@ impl<'a> Visit<'a> for Collector {
 		walk::walk_call_expression(self, It);
 	}
 }
+
+use oxc_ast::ast::CallExpression;
+use oxc_ast_visit::{Visit, walk};
+
+use super::Struct as Collector;
+use super::super::super::Parse::Callee;
+use super::super::super::Parse::Key_Of;
+use super::super::super::Parse::Literal;

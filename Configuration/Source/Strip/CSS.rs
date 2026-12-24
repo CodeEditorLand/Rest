@@ -1,12 +1,5 @@
 //! # Strip::CSS
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Statement;
-
-use crate::Patch;
-use crate::Strip::JSON::Fn as JSON;
-use crate::Strip::Loader_Program::Const as Loader_Program;
-
 
 /// Rewrite every side-effect CSS import into a runtime loader call.
 ///
@@ -105,3 +98,10 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 		},
 	}
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Statement;
+
+use crate::Patch;
+use crate::Strip::JSON::Fn as JSON;
+use crate::Strip::Loader_Program::Const as Loader_Program;

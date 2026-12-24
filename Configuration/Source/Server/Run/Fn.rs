@@ -1,21 +1,6 @@
 //! # Server::Run::Fn
 
 
-use crate::Artifact;
-use crate::Compiler;
-use crate::Configuration;
-use crate::Extension;
-use crate::Layout;
-use crate::Server::Gate::Needed_Sides::Fn as Needed_Sides;
-use crate::Server::Gate::Lean::Const as Lean;
-use crate::Server::Gate::Product::Fn as Product;
-use crate::Server::Gate::Exclude::Const as Exclude;
-use crate::Server::Carry;
-use crate::Server::Dependency;
-use crate::Server::Generated;
-use crate::Server::Map;
-use crate::Server::Staging;
-
 
 /// Compile the server, then realise the tree it runs with.
 ///
@@ -537,3 +522,18 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	Ok(())
 }
+
+use crate::Artifact;
+use crate::Compiler;
+use crate::Configuration;
+use crate::Extension;
+use crate::Layout;
+use crate::Server::Gate::Needed_Sides::Fn as Needed_Sides;
+use crate::Server::Gate::Lean::Const as Lean;
+use crate::Server::Gate::Product::Fn as Product;
+use crate::Server::Gate::Exclude::Const as Exclude;
+use crate::Server::Carry;
+use crate::Server::Dependency;
+use crate::Server::Generated;
+use crate::Server::Map;
+use crate::Server::Staging;

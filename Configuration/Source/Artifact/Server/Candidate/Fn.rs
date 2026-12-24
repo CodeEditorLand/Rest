@@ -1,11 +1,5 @@
 //! # Artifact::Server::Candidate::Fn: the declared placements, in order
 
-use crate::Artifact::Model::Candidate::Struct as Candidate;
-use crate::Layout;
-
-use super::Excluded::Fn as Excluded;
-use super::Mirror::Fn as Mirror;
-
 /// The declared placements, in order.
 pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 	// Rest declares `@vscode/codicons` and `@xterm/xterm` directly, so a
@@ -134,3 +128,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 	})
 	.collect()
 }
+
+use crate::Artifact::Model::Candidate::Struct as Candidate;
+use crate::Layout;
+
+use super::Excluded::Fn as Excluded;
+use super::Mirror::Fn as Mirror;

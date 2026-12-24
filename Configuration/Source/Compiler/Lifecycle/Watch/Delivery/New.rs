@@ -10,16 +10,6 @@
 //!
 //! - The `Lost` flag starts false.
 
-use std::sync::{
-	Arc,
-	atomic::AtomicBool,
-};
-
-use tokio::sync::{Notify, mpsc};
-
-use super::Pending::Struct as Pending;
-use super::Struct;
-
 impl Struct {
 	/// Build the delivery half around a bounded event channel, its coalescing
 	/// slot and its stop signal.
@@ -33,3 +23,13 @@ impl Struct {
 		Self { Lost:Arc::new(AtomicBool::new(false)), Send, Pending, Stop }
 	}
 }
+
+use std::sync::{
+	Arc,
+	atomic::AtomicBool,
+};
+
+use tokio::sync::{Notify, mpsc};
+
+use super::Pending::Struct as Pending;
+use super::Struct;

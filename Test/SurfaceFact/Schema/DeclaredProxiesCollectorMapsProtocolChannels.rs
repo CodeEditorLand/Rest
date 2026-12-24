@@ -1,9 +1,3 @@
-use oxc_allocator::Allocator;
-
-use oxc_span::SourceType;
-
-use crate::Support::Text::Const as Text;
-
 /// Declared protocol channels become declared proxy rows.
 #[test]
 pub fn Fn() {
@@ -38,3 +32,9 @@ pub fn Fn() {
 
 	assert!(Row.Module.is_empty());
 }
+
+use oxc_allocator::Allocator;
+
+use oxc_span::SourceType;
+
+use crate::Support::Text::Const as Text;

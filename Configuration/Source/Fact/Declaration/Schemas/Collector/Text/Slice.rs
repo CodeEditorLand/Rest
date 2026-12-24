@@ -9,8 +9,6 @@
 //!
 //! - An inverted range collapses to an empty string.
 
-use super::super::Struct;
-
 impl<'a> Struct<'a> {
 	/// Slice `Start..End` clamped to the source and collapse whitespace.
 	pub(crate) fn Slice(&self, Start:u32, End:u32) -> String {
@@ -21,3 +19,5 @@ impl<'a> Struct<'a> {
 		self.Text[From..To].split_whitespace().collect::<Vec<_>>().join(" ")
 	}
 }
+
+use super::super::Struct;

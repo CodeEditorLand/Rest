@@ -12,10 +12,6 @@
 //!
 //! - `JSX` is always `false` because `Compiler::Struct::JSX` returns false.
 
-use crate::Configuration::Request::Compiler;
-
-use super::Struct;
-
 impl Struct {
 	/// Derive the parser options from the compiler options.
 	pub fn Fn(Config:&Compiler::Struct) -> Self {
@@ -30,3 +26,7 @@ impl Struct {
 		}
 	}
 }
+
+use crate::Configuration::Request::Compiler;
+
+use super::Struct;

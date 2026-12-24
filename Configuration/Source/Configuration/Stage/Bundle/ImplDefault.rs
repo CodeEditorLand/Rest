@@ -10,10 +10,6 @@
 //!
 //! - It is the standalone default; the builder applies it verbatim.
 
-use crate::Bundle::Mode;
-
-use super::Struct;
-
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
@@ -57,3 +53,7 @@ impl Default for Struct {
 		}
 	}
 }
+
+use crate::Bundle::Mode;
+
+use super::Struct;

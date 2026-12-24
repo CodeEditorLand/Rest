@@ -32,12 +32,6 @@
 //! tree; the caller reads each file once, and the parse happens here and, for
 //! `enum `-bearing text only, in the enum pre-pass.
 
-use std::path::Path;
-
-use oxc_allocator::Allocator;
-
-use super::Partial;
-
 /// Collect every fact one file contributes.
 pub fn Fn(
 	Path:&Path,
@@ -352,3 +346,9 @@ pub fn Fn(
 
 	Out
 }
+
+use std::path::Path;
+
+use oxc_allocator::Allocator;
+
+use super::Partial;

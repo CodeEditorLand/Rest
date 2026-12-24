@@ -1,8 +1,3 @@
-use LibraryRest::Define;
-
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::GlobalRule::Fn as GlobalRule;
-
 /// An export specifier of a folded binding keeps the import and returns
 /// `Ok(None)`.
 #[test]
@@ -30,3 +25,8 @@ pub fn Fn() {
 		"the import and the export stay as written"
 	);
 }
+
+use LibraryRest::Define;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::GlobalRule::Fn as GlobalRule;

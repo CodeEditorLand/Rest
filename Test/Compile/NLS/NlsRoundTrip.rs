@@ -1,11 +1,3 @@
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
-
 /// NLS extraction, replacement, bundle generation and metadata round-trip one
 /// localized string.
 #[test]
@@ -28,3 +20,11 @@ pub fn Fn() {
 
 	assert_eq!(NLS::Metadata::Fn::Fn(&Bundle)["hello"]["value"], "Hello World");
 }
+
+use LibraryRest::Build;
+use LibraryRest::Bundle;
+use LibraryRest::Compiler;
+use LibraryRest::Configuration;
+use LibraryRest::Mangle;
+use LibraryRest::NLS;
+use LibraryRest::Worker;

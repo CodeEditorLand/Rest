@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-
-use LibraryRest::Fact::Upstream::EffectClaims;
-
 /// Reflect the real domain modules (leaf directories and legacy flat modules)
 /// and assert the claim table shape.
 #[test]
@@ -268,3 +264,7 @@ pub fn Fn() {
 		"the switched Terminal domain keeps its generated prefix claims and MainThread exact claims"
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryRest::Fact::Upstream::EffectClaims;

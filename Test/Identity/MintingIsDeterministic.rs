@@ -1,5 +1,3 @@
-use LibraryRest::Identity;
-
 /// Two snapshots minted from the same name sequence compare equal.
 #[test]
 pub fn Fn() {
@@ -13,3 +11,5 @@ pub fn Fn() {
 
 	assert_eq!(First, Second);
 }
+
+use LibraryRest::Identity;

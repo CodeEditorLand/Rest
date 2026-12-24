@@ -9,8 +9,6 @@
 //!
 //! - The path is bundle-relative with `/` separators.
 
-use serde::{Deserialize, Serialize};
-
 /// One file declared by the manifest.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -29,3 +27,5 @@ pub struct Struct {
 	#[serde(rename = "sha256")]
 	pub Sha256:String,
 }
+
+use serde::{Deserialize, Serialize};

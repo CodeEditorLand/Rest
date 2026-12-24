@@ -1,5 +1,18 @@
 //! # Rewrite::Shapes::Program::Configure::Drag_Steps
 
+
+/// The programs and shapes for the titlebar parts: one module-level program
+/// that stamps the Tauri drag region as the workbench mounts its titlebar.
+pub(crate) const Const:[Step; 1] = [Step {
+	Find:Find::Module,
+
+	Place:Place::Prepend,
+
+	Path:"Drag/Titlebar",
+
+	Program:Drag_Titlebar,
+}];
+
 use oxc_allocator::Allocator;
 use oxc_ast::ast::ArrayPatternElement;
 use oxc_ast::ast::BindingPattern;
@@ -19,16 +32,3 @@ use crate::Rewrite::Shapes::Program::Contract::Find::Enum as Find;
 use crate::Rewrite::Shapes::Program::Contract::Place::Enum as Place;
 use crate::Rewrite::Shapes::Program::Contract::Step::Struct as Step;
 use crate::Rewrite::Shapes::Program::Configure::Drag_Titlebar::Const as Drag_Titlebar;
-
-
-/// The programs and shapes for the titlebar parts: one module-level program
-/// that stamps the Tauri drag region as the workbench mounts its titlebar.
-pub(crate) const Const:[Step; 1] = [Step {
-	Find:Find::Module,
-
-	Place:Place::Prepend,
-
-	Path:"Drag/Titlebar",
-
-	Program:Drag_Titlebar,
-}];

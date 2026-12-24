@@ -19,11 +19,6 @@
 //! - Does not sort or validate the model; it is written as parsed.
 //! - Creates the directory when absent.
 
-use std::path::{Path, PathBuf};
-
-use super::Protocol_Table::Struct as Protocol_Table;
-use super::Write;
-
 /// Derive the VS Code schema and declared tables into `<Dir>`.
 ///
 /// # Errors
@@ -97,3 +92,8 @@ pub fn Fn(Dir:&Path) -> Result<usize, String> {
 
 	Ok(5)
 }
+
+use std::path::{Path, PathBuf};
+
+use super::Protocol_Table::Struct as Protocol_Table;
+use super::Write;

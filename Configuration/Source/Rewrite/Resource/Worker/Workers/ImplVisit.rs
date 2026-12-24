@@ -1,5 +1,14 @@
 //! # Rewrite::Resource::Worker::Workers::ImplVisit: Visit for Struct
 
+
+impl<'a, 'ast> Visit<'ast> for Struct<'a> {
+	fn visit_new_expression(&mut self, Node:&NewExpression<'ast>) {
+		self.Match(Node);
+
+		walk_new_expression(self, Node);
+	}
+}
+
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Argument;
 use oxc_ast::ast::Expression;
@@ -12,12 +21,3 @@ use crate::Rewrite::Contract::Outcome::Enum as Outcome;
 use crate::Rewrite::Contract::Witness::Fn as Witness;
 use crate::Patch;
 use super::Struct;
-
-
-impl<'a, 'ast> Visit<'ast> for Struct<'a> {
-	fn visit_new_expression(&mut self, Node:&NewExpression<'ast>) {
-		self.Match(Node);
-
-		walk_new_expression(self, Node);
-	}
-}

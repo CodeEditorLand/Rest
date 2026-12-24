@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-
-use LibraryRest::Fact::Upstream::TauriConfig;
-
 /// Writing the reflected rows produces a non-empty JSON table.
 #[test]
 pub fn Fn() {
@@ -28,3 +24,7 @@ pub fn Fn() {
 
 	assert_eq!(Parsed.len(), Rows.len());
 }
+
+use std::path::PathBuf;
+
+use LibraryRest::Fact::Upstream::TauriConfig;

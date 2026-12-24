@@ -10,8 +10,6 @@
 //!
 //! - It requires both `pnpm-workspace.yaml` and `Element` in the same directory.
 
-use std::path::PathBuf;
-
 /// The Land root: the nearest ancestor holding `pnpm-workspace.yaml` and
 /// `Element`.
 ///
@@ -40,3 +38,5 @@ pub fn Fn() -> anyhow::Result<PathBuf> {
 		}
 	}
 }
+
+use std::path::PathBuf;

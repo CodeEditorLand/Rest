@@ -1,15 +1,3 @@
-use std::time::Duration;
-
-use clap::Parser;
-
-use LibraryRest::CLI::Parser::Root as CliRoot;
-use LibraryRest::CLI::Run::Build::Watch::Inject;
-use LibraryRest::CLI::Run::Build::Watch::Mount;
-use LibraryRest::CLI::Run::Build::Watch::Pipeline;
-use LibraryRest::CLI::Run::Build::Watch::Reload;
-use LibraryRest::CLI::Run::Build::Watch::Root as WatchRoot;
-use LibraryRest::Rewrite;
-
 /// Each changed path maps to the owner that knows how to rebuild it.
 #[test]
 pub fn Fn() {
@@ -119,3 +107,15 @@ pub fn Fn() {
 		"package Source is Package"
 	);
 }
+
+use std::time::Duration;
+
+use clap::Parser;
+
+use LibraryRest::CLI::Parser::Root as CliRoot;
+use LibraryRest::CLI::Run::Build::Watch::Inject;
+use LibraryRest::CLI::Run::Build::Watch::Mount;
+use LibraryRest::CLI::Run::Build::Watch::Pipeline;
+use LibraryRest::CLI::Run::Build::Watch::Reload;
+use LibraryRest::CLI::Run::Build::Watch::Root as WatchRoot;
+use LibraryRest::Rewrite;

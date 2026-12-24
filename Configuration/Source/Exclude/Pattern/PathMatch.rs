@@ -12,8 +12,6 @@
 //! - A trailing `*` segment matches a whole subtree (`dir/*` means everything
 //!   under `dir`), broader than esbuild's single-segment `*`.
 
-use super::Anchored;
-
 /// Whether one path matches one pattern.
 ///
 /// `*` matches within a segment, `**` matches any number of segments, and a
@@ -29,3 +27,5 @@ pub fn Fn(Module:&str, Pattern:&str) -> bool {
 
 	Anchored::Fn(&Segments, &Wanted)
 }
+
+use super::Anchored;

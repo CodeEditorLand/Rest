@@ -16,8 +16,6 @@
 //! - It reads only the options both verbs declare; other compiler options come
 //!   from `Configuration::Request::Compiler::Struct::default()`.
 
-use crate::Configuration;
-
 /// The typed compiler options both verbs read from the same flags.
 ///
 /// One constructor keeps `--Target` and `--Module` from being honoured by one
@@ -70,3 +68,5 @@ pub(crate) fn Fn(
 
 	Config
 }
+
+use crate::Configuration;

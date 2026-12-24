@@ -12,9 +12,6 @@
 //! - Does not parse JavaScript; matches single-line default imports by text.
 //! - Does not preserve a missing trailing newline.
 
-use super::Helper::Definition;
-use super::Helper::Imported;
-
 /// Replace every runtime import with the definition it names.
 pub fn Fn(Code:String) -> String {
 	let Lines:Vec<String> = Code
@@ -30,3 +27,6 @@ pub fn Fn(Code:String) -> String {
 
 	Hosted::Line::Block::Fn(&Lines)
 }
+
+use super::Helper::Definition;
+use super::Helper::Imported;

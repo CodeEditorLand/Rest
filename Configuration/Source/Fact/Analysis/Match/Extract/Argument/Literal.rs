@@ -13,8 +13,6 @@
 //!   expression answers `None`.
 //! - Does not resolve constants or fold expressions.
 
-use oxc_ast::ast::{Argument, CallExpression};
-
 /// The string literal at one argument index of a call.
 pub fn Fn(Call:&CallExpression<'_>, Index:usize) -> Option<String> {
 	match Call.arguments.get(Index) {
@@ -25,3 +23,5 @@ pub fn Fn(Call:&CallExpression<'_>, Index:usize) -> Option<String> {
 		_ => None,
 	}
 }
+
+use oxc_ast::ast::{Argument, CallExpression};

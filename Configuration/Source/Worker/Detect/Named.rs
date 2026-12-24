@@ -1,14 +1,5 @@
 //! # Worker::Detect::Named
 
-use std::path::Path;
-use std::path::PathBuf;
-
-use rayon::prelude::*;
-use walkdir::WalkDir;
-
-use crate::Configuration;
-use crate::Worker::Info;
-
 
 /// Whether a file name matches a worker convention.
 pub(crate) fn Fn(Path:&Path) -> bool {
@@ -37,3 +28,12 @@ pub(crate) fn Fn(Path:&Path) -> bool {
 
 	false
 }
+
+use std::path::Path;
+use std::path::PathBuf;
+
+use rayon::prelude::*;
+use walkdir::WalkDir;
+
+use crate::Configuration;
+use crate::Worker::Info;

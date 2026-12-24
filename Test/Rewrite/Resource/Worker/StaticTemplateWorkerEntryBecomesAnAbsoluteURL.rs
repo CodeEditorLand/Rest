@@ -1,9 +1,3 @@
-use LibraryRest::Rewrite;
-
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
-
 /// A static template-literal URL naming a worker entry is rewritten too.
 #[test]
 pub fn Fn() {
@@ -23,3 +17,9 @@ pub fn Fn() {
 
 	assert!(Text.contains("location.origin"));
 }
+
+use LibraryRest::Rewrite;
+
+use crate::Support::Source::Const as Source;
+use crate::Support::Worker::Const as Worker;
+use crate::Support::WorkerModule::Const as WorkerModule;

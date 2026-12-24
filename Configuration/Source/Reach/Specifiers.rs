@@ -1,12 +1,5 @@
 //! # Reach::Specifiers: every module specifier in one file
 
-use std::path::Path;
-
-use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
-
-use crate::Reach::Support::Collector::Struct as Collector;
-
 /// Every module specifier in one file, collected by walking the OXC AST.
 ///
 /// A visitor rather than a top-level statement scan: dynamic `import()` is an
@@ -30,3 +23,10 @@ pub(crate) fn Fn(Text:&str, File:&Path) -> Vec<String> {
 
 	Collector.Out
 }
+
+use std::path::Path;
+
+use oxc_allocator::Allocator;
+use oxc_ast_visit::Visit;
+
+use crate::Reach::Support::Collector::Struct as Collector;

@@ -1,5 +1,25 @@
 //! # Schema::Protocol::Shape::Param_Signature
 
+
+/// One parsed parameter of a shape method signature.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Struct {
+	/// Exact parameter identifier (or pattern text for a destructured
+	/// parameter).
+	pub Name:String,
+
+	/// Compact type text from the annotation (`string`, `CancellationToken`).
+	pub Type:String,
+
+	/// Whether the parameter can be omitted (`?` or a trailing rest
+	/// parameter).
+	pub Optional:bool,
+
+	/// Whether the parameter is a trailing rest parameter (`...items`).
+	pub Rest:bool,
+}
+
 use bbtree::unsync::BBTreeMap;
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
@@ -30,23 +50,3 @@ use oxc_span::GetSpan;
 use oxc_span::Span;
 use serde::Deserialize;
 use serde::Serialize;
-
-
-/// One parsed parameter of a shape method signature.
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Struct {
-	/// Exact parameter identifier (or pattern text for a destructured
-	/// parameter).
-	pub Name:String,
-
-	/// Compact type text from the annotation (`string`, `CancellationToken`).
-	pub Type:String,
-
-	/// Whether the parameter can be omitted (`?` or a trailing rest
-	/// parameter).
-	pub Optional:bool,
-
-	/// Whether the parameter is a trailing rest parameter (`...items`).
-	pub Rest:bool,
-}

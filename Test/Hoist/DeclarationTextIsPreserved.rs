@@ -1,5 +1,3 @@
-use LibraryRest::Hoist;
-
 /// The moved declaration's bytes are preserved exactly.
 #[test]
 pub fn Fn() {
@@ -17,3 +15,5 @@ pub fn Fn() {
 		},
 	}
 }
+
+use LibraryRest::Hoist;

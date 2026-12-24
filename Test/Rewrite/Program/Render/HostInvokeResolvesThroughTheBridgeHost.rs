@@ -1,9 +1,3 @@
-use LibraryRest::Rewrite;
-
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
-
 /// The host invoke placeholder resolves to the bridge-installed host seam, not
 /// a hardcoded Tauri global.
 #[test]
@@ -30,3 +24,9 @@ pub fn Fn() {
 
 	assert!(!Out.contains("__LAND_HOST_INVOKE__"));
 }
+
+use LibraryRest::Rewrite;
+
+use crate::Support::Source::Const as Source;
+use crate::Support::Worker::Const as Worker;
+use crate::Support::WorkerModule::Const as WorkerModule;

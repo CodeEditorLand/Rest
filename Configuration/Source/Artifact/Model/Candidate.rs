@@ -10,8 +10,6 @@
 //! - `Force` is carried from the contract; when false, a differing destination
 //!   is left untouched and reported as `Conflict`.
 
-use serde::Deserialize;
-
 /// One source for one destination.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct Struct {
@@ -36,3 +34,5 @@ pub struct Struct {
 	#[serde(default)]
 	pub Exclude:Vec<String>,
 }
+
+use serde::Deserialize;

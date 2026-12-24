@@ -1,10 +1,5 @@
 //! # Substitute::Materialize::Specifier
 
-use bbtree::unsync::BBTreeSet;
-
-use crate::Substitute::Type;
-use crate::Substitute::Materialize::Segments::Fn as Segments;
-
 
 /// The relative ESM specifier from the original module to the provider.
 ///
@@ -58,3 +53,8 @@ pub fn Fn(OriginalModule:&str, ProviderModule:&str) -> Option<String> {
 		false => Some(format!("./{}", Relative)),
 	}
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use crate::Substitute::Type;
+use crate::Substitute::Materialize::Segments::Fn as Segments;

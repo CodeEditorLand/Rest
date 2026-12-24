@@ -1,5 +1,3 @@
-use LibraryRest::Receipt;
-
 /// A different payload is not satisfied for the same output.
 #[test]
 pub fn Fn() {
@@ -8,3 +6,5 @@ pub fn Fn() {
 
 	assert!(!Receipt::SatisfiedFor::Fn(&Receipt, "other", "output"));
 }
+
+use LibraryRest::Receipt;

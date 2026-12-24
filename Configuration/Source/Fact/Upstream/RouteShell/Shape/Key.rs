@@ -11,8 +11,6 @@
 //! - Recognises static identifier and static string literal keys only; a
 //!   computed key answers `None`.
 
-use oxc_ast::ast::PropertyKey;
-
 /// The property key name, bare (`Browser`) or quoted (`"Bundled/Browser"`).
 pub fn Fn(Key:&PropertyKey<'_>) -> Option<String> {
 	match Key {
@@ -27,3 +25,5 @@ pub fn Fn(Key:&PropertyKey<'_>) -> Option<String> {
 		_ => None,
 	}
 }
+
+use oxc_ast::ast::PropertyKey;

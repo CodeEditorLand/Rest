@@ -12,8 +12,6 @@
 //! - Does not sort or validate the rows; they are written as given.
 //! - Creates the directory when absent.
 
-use std::path::Path;
-
 /// Write the reflected rows to `<Dir>/effectClaims.json`.
 ///
 /// # Errors
@@ -32,3 +30,5 @@ pub fn Fn(Dir:&Path, Rows:&[super::Row::Struct]) -> Result<usize, String> {
 
 	Ok(Rows.len())
 }
+
+use std::path::Path;

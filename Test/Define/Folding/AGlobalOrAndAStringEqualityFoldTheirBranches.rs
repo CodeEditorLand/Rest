@@ -1,8 +1,3 @@
-use LibraryRest::Define;
-
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::GlobalRule::Fn as GlobalRule;
-
 /// A global `||` condition and a string equality fold to their taken
 /// branches.
 #[test]
@@ -30,3 +25,8 @@ pub fn Fn() {
 
 	assert!(!Out.contains("Mountain();"), "dead branch dropped: {Out}");
 }
+
+use LibraryRest::Define;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::GlobalRule::Fn as GlobalRule;

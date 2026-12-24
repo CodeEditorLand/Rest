@@ -1,13 +1,5 @@
 //! # Hoist::Fn: move the top-level function declarations to the front
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Statement;
-use oxc_span::{GetSpan, SourceType};
-
-use super::Marker::Const as Marker;
-use super::Outcome::Enum as Outcome;
-use crate::Patch;
-
 /// Move the top-level function declarations to the front of the module.
 ///
 /// # Errors
@@ -112,3 +104,11 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 
 	Ok(Outcome::Hoisted(Result))
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Statement;
+use oxc_span::{GetSpan, SourceType};
+
+use super::Marker::Const as Marker;
+use super::Outcome::Enum as Outcome;
+use crate::Patch;

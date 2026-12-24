@@ -1,5 +1,15 @@
 //! # Schema::Fixture::Build::Ambient_Alias
 
+
+/// One ambient type alias that accepts up to four type arguments, so a
+/// prelude never shadows a generic global (`Array`, `Promise`, `Thenable`).
+pub(crate) fn Fn(Name:&str) -> String {
+	format!(
+		"type {Name}<T = unknown, U = unknown, V = unknown, W = unknown> = \
+		 unknown;"
+	)
+}
+
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -34,13 +44,3 @@ use oxc_span::SPAN;
 use oxc_span::SourceType;
 
 use crate::Schema::Shape::Model::Struct as Model;
-
-
-/// One ambient type alias that accepts up to four type arguments, so a
-/// prelude never shadows a generic global (`Array`, `Promise`, `Thenable`).
-pub(crate) fn Fn(Name:&str) -> String {
-	format!(
-		"type {Name}<T = unknown, U = unknown, V = unknown, W = unknown> = \
-		 unknown;"
-	)
-}

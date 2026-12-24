@@ -1,9 +1,5 @@
 //! Parses the schema and protocol sources once.
 
-use serde::Deserialize;
-use serde::Serialize;
-use crate::Schema::Unified::Struct as Struct;
-
 
 
 
@@ -38,3 +34,7 @@ use crate::Schema::Unified::Struct as Struct;
 			Protocol:crate::Schema::Protocol::Parse::Parse::Fn(&Text, ProtocolPath)?,
 		})
 	}
+
+use serde::Deserialize;
+use serde::Serialize;
+use crate::Schema::Unified::Struct as Struct;

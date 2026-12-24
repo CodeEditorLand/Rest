@@ -1,9 +1,5 @@
 //! # Rewrite::Shapes::Terminal::Tests::Body_Comes_From_The_Compiled_Program
 
-use crate::Rewrite::Shapes::Terminal::Marker::Const as Marker;
-use crate::Rewrite::Shapes::Terminal::Signature::Const as Signature;
-use crate::Rewrite::Shapes::Terminal::Land_Body::Fn as Land_Body;
-
 
 	/// The compiled program carries the method with its marker.
 	#[test]
@@ -17,3 +13,7 @@ use crate::Rewrite::Shapes::Terminal::Land_Body::Fn as Land_Body;
 
 		assert!(Body.contains("_localPtyService"));
 	}
+
+use crate::Rewrite::Shapes::Terminal::Marker::Const as Marker;
+use crate::Rewrite::Shapes::Terminal::Signature::Const as Signature;
+use crate::Rewrite::Shapes::Terminal::Land_Body::Fn as Land_Body;

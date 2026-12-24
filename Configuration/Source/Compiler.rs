@@ -21,10 +21,6 @@
 //!   are updated.
 //! - Lock poisoning panics at `self.Metric.lock().unwrap()`.
 
-use std::sync::{Arc, Mutex};
-
-use crate::Configuration;
-
 pub mod Lifecycle;
 
 pub mod Metric;
@@ -41,3 +37,7 @@ pub struct Struct {
 	/// The running totals a build reports.
 	pub Metric:Arc<Mutex<Metric::Struct>>,
 }
+
+use std::sync::{Arc, Mutex};
+
+use crate::Configuration;

@@ -1,9 +1,3 @@
-use LibraryRest::Realize;
-use LibraryRest::Substitute;
-
-use crate::Support::Contracts::Fn as Contracts;
-use crate::Support::Fn::Fn as Helper_Fn;
-
 /// A bundled product keeps its static CSS import as `NotOwned`.
 #[test]
 pub fn Fn() {
@@ -41,3 +35,9 @@ pub fn Fn() {
 		"a bundled product keeps the static import for the bundler"
 	);
 }
+
+use LibraryRest::Realize;
+use LibraryRest::Substitute;
+
+use crate::Support::Contracts::Fn as Contracts;
+use crate::Support::Fn::Fn as Helper_Fn;

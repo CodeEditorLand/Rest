@@ -23,8 +23,6 @@
 //! Because: one enum means a verb cannot be added to the parser and
 //! forgotten by the dispatcher.
 
-use clap::Subcommand;
-
 pub mod CompileExclude;
 
 pub mod DefaultExclude;
@@ -323,3 +321,5 @@ pub enum Enum {
 	#[command(name = "Provider")]
 	Provider,
 }
+
+use clap::Subcommand;

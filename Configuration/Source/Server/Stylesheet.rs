@@ -33,21 +33,6 @@
 //! Implementation detail: `Rewrite`, `Prefixer` and `Prefix` are private
 //! helpers used only by `Fn`.
 
-use lightningcss::stylesheet::ParserOptions;
-use lightningcss::stylesheet::PrinterOptions;
-use lightningcss::stylesheet::StyleSheet;
-use lightningcss::values::url::Url as CssUrl;
-use lightningcss::visit_types;
-use lightningcss::visitor::Visit;
-use lightningcss::visitor::VisitTypes;
-use lightningcss::visitor::Visitor;
-
-use crate::Server::File;
-use crate::Layout;
-use crate::Server::Stylesheet::BundlePath::Fn as BundlePath;
-use crate::Server::Stylesheet::Rewrite::Fn as Rewrite;
-use crate::Server::Stylesheet::Prefix::Fn as Prefix;
-
 #[path = "Stylesheet/BundlePath.rs"]
 pub mod BundlePath;
 
@@ -110,3 +95,18 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
 
 	Ok(Sheets.len())
 }
+
+use lightningcss::stylesheet::ParserOptions;
+use lightningcss::stylesheet::PrinterOptions;
+use lightningcss::stylesheet::StyleSheet;
+use lightningcss::values::url::Url as CssUrl;
+use lightningcss::visit_types;
+use lightningcss::visitor::Visit;
+use lightningcss::visitor::VisitTypes;
+use lightningcss::visitor::Visitor;
+
+use crate::Server::File;
+use crate::Layout;
+use crate::Server::Stylesheet::BundlePath::Fn as BundlePath;
+use crate::Server::Stylesheet::Rewrite::Fn as Rewrite;
+use crate::Server::Stylesheet::Prefix::Fn as Prefix;

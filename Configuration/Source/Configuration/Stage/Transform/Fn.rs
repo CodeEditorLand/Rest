@@ -14,10 +14,6 @@
 //! - `Target` is a free string and is not validated here;
 //!   `EnvironmentOptions::from_target` decides whether it resolves.
 
-use crate::Configuration::Request::Compiler;
-
-use super::Struct;
-
 impl Struct {
 	/// Derive the transformer options from the compiler options.
 	pub fn Fn(Config:&Compiler::Struct) -> Self {
@@ -38,3 +34,7 @@ impl Struct {
 		}
 	}
 }
+
+use crate::Configuration::Request::Compiler;
+
+use super::Struct;

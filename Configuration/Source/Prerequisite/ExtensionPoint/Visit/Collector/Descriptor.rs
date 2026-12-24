@@ -11,11 +11,6 @@
 //! - Only an identifier property value is resolved as a parameter; any other
 //!   value is unresolved.
 
-use oxc_ast::ast;
-
-use super::Struct;
-use super::super::super::Contract::PropertyName;
-
 impl Struct {
 	/// Record a descriptor whose `extensionPoint` is a parameter reference.
 	pub(crate) fn Descriptor(&mut self, Object:&ast::ObjectExpression<'_>) {
@@ -67,3 +62,8 @@ impl Struct {
 		}
 	}
 }
+
+use oxc_ast::ast;
+
+use super::Struct;
+use super::super::super::Contract::PropertyName;

@@ -1,5 +1,3 @@
-use LibraryRest::Insert;
-
 /// Two occurrences of the anchor are refused, not resolved by order.
 #[test]
 pub fn Fn() {
@@ -13,3 +11,5 @@ pub fn Fn() {
 		Insert::Outcome::Enum::Ambiguous(2)
 	);
 }
+
+use LibraryRest::Insert;

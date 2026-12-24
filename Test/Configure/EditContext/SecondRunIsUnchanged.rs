@@ -1,8 +1,3 @@
-use LibraryRest::Configure;
-
-use crate::Support::Source::Const as Source;
-use crate::Support::Schema::Const as Schema;
-
 /// A second `EditContext::Fn` run returns `Ok(None)`.
 #[test]
 pub fn Fn() {
@@ -16,3 +11,8 @@ pub fn Fn() {
 		Ok(None)
 	);
 }
+
+use LibraryRest::Configure;
+
+use crate::Support::Source::Const as Source;
+use crate::Support::Schema::Const as Schema;

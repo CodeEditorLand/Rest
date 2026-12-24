@@ -21,11 +21,6 @@
 //! - Needs `Wind/Target/IPC` built: the turbo chain orders Wind before the tree
 //!   build.
 
-use std::path::Path;
-use std::path::PathBuf;
-use crate::Server::Polyfill::Names::Const as Names;
-use crate::Server::Polyfill::Dir::Fn as Dir;
-
 #[path = "Polyfill/Names.rs"]
 pub mod Names;
 
@@ -75,3 +70,8 @@ pub fn Fn(Target:&Path) -> Result<usize, String> {
 
 	Ok(Count)
 }
+
+use std::path::Path;
+use std::path::PathBuf;
+use crate::Server::Polyfill::Names::Const as Names;
+use crate::Server::Polyfill::Dir::Fn as Dir;

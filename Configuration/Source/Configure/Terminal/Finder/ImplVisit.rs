@@ -10,11 +10,6 @@
 //! - Only a static string-literal key and a static `default` identifier are
 //!   recognised.
 
-use oxc_ast::ast::{Expression, ObjectProperty, PropertyKey};
-use oxc_ast_visit::{Visit, walk};
-
-use super::Struct as Finder;
-
 impl<'a> Visit<'a> for Finder<'_> {
 	fn visit_object_property(&mut self, It:&ObjectProperty<'a>) {
 		if !self.Inside {
@@ -60,3 +55,8 @@ impl<'a> Visit<'a> for Finder<'_> {
 		walk::walk_object_property(self, It);
 	}
 }
+
+use oxc_ast::ast::{Expression, ObjectProperty, PropertyKey};
+use oxc_ast_visit::{Visit, walk};
+
+use super::Struct as Finder;

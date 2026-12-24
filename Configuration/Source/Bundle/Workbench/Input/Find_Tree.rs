@@ -11,10 +11,6 @@
 //!
 //! - It tries only the three declared layouts.
 
-use std::path::PathBuf;
-
-use anyhow::{Result, anyhow, bail};
-
 /// Resolve the compiled tree from the working directory's known layouts.
 pub(in crate::Bundle::Workbench) fn Fn() -> Result<PathBuf> {
 	let Cwd = std::env::current_dir()
@@ -43,3 +39,7 @@ pub(in crate::Bundle::Workbench) fn Fn() -> Result<PathBuf> {
 			.join(", ")
 	);
 }
+
+use std::path::PathBuf;
+
+use anyhow::{Result, anyhow, bail};

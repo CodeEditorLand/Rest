@@ -1,7 +1,5 @@
 //! # Substitute::Contract::Search::SearchBindings
 
-use crate::Substitute::Type;
-
 
 /// The names the search provider forwards, shared by both variants.
 pub(crate) fn Fn() -> Vec<Type::ExportBinding::Struct> {
@@ -18,3 +16,5 @@ pub(crate) fn Fn() -> Vec<Type::ExportBinding::Struct> {
 		},
 	]
 }
+
+use crate::Substitute::Type;

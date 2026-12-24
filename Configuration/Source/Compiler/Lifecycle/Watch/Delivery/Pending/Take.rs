@@ -9,11 +9,11 @@
 //!
 //! - It leaves the slot empty.
 
-use super::Struct as Pending;
-
 impl Pending {
 	/// Take the coalesced event, if one is waiting.
 	pub(crate) fn Take(&self) -> Option<notify::Result<notify::Event>> {
 		self.Slot.lock().unwrap().take()
 	}
 }
+
+use super::Struct as Pending;

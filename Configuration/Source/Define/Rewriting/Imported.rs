@@ -1,7 +1,5 @@
 //! # Define::Rewriting::Imported: the imported name of a module-export name
 
-use oxc_ast::ast::ModuleExportName;
-
 /// The imported name of a module-export name.
 pub(in crate::Define) fn Fn(It:&ModuleExportName) -> String {
 	match It {
@@ -18,3 +16,5 @@ pub(in crate::Define) fn Fn(It:&ModuleExportName) -> String {
 		},
 	}
 }
+
+use oxc_ast::ast::ModuleExportName;

@@ -1,7 +1,3 @@
-use LibraryRest::Configuration::Request::Effective;
-
-use crate::Support::Editor::Fn as Editor;
-
 /// A nonexistent editor root returns `None` rather than an empty config.
 #[test]
 pub fn Fn() {
@@ -10,3 +6,7 @@ pub fn Fn() {
 		None
 	);
 }
+
+use LibraryRest::Configuration::Request::Effective;
+
+use crate::Support::Editor::Fn as Editor;

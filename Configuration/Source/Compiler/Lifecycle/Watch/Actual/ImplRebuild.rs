@@ -12,14 +12,6 @@
 //! - It runs sequentially (`Parallel: false`); the loop decides how diagnostics
 //!   are reported.
 
-use crate::{
-	Compiler::Lifecycle::Run::{self, Failure},
-	Configuration,
-};
-
-use super::super::Rebuild;
-use super::Struct;
-
 impl Rebuild::Trait for Struct {
 	async fn Fn(
 		&self,
@@ -31,3 +23,11 @@ impl Rebuild::Trait for Struct {
 		Run::Attempt::Fn(Options, false, |_| {}).await
 	}
 }
+
+use crate::{
+	Compiler::Lifecycle::Run::{self, Failure},
+	Configuration,
+};
+
+use super::super::Rebuild;
+use super::Struct;

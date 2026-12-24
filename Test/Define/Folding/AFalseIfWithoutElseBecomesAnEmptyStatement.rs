@@ -1,8 +1,3 @@
-use LibraryRest::Define;
-
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::GlobalRule::Fn as GlobalRule;
-
 /// A false `else if` without an `else` becomes an empty statement.
 #[test]
 pub fn Fn() {
@@ -33,3 +28,8 @@ pub fn Fn() {
 
 	assert!(!Out.contains("B();"), "{Out}");
 }
+
+use LibraryRest::Define;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::GlobalRule::Fn as GlobalRule;

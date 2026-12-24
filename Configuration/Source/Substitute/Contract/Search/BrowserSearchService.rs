@@ -1,8 +1,5 @@
 //! # Substitute::Contract::Search::BrowserSearchService
 
-use crate::Substitute::Type;
-use crate::Substitute::Contract::Search::SearchBindings::Fn as SearchBindings;
-
 
 /// The browser `RemoteSearchService` declared for the same provider.
 ///
@@ -29,3 +26,6 @@ pub fn Fn() -> Type::Substitution::Struct {
 		Surface:Type::Surface::Enum::Export,
 	}
 }
+
+use crate::Substitute::Type;
+use crate::Substitute::Contract::Search::SearchBindings::Fn as SearchBindings;

@@ -11,14 +11,6 @@
 //! - Only static identifier object keys are read; a missing `group` or `when`
 //!   yields an empty string.
 
-use bbtree::unsync::BBTreeMap;
-use oxc_ast::ast::ObjectExpression;
-
-use super::Command;
-use super::Fields::Struct as Fields;
-use super::Property;
-use super::Text;
-
 /// Read `command`, `group` and `when` from an item object; `None` when the
 /// command is missing or empty.
 pub(super) fn Fn(
@@ -46,3 +38,11 @@ pub(super) fn Fn(
 			.unwrap_or_default(),
 	})
 }
+
+use bbtree::unsync::BBTreeMap;
+use oxc_ast::ast::ObjectExpression;
+
+use super::Command;
+use super::Fields::Struct as Fields;
+use super::Property;
+use super::Text;

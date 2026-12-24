@@ -1,7 +1,5 @@
 //! # Define::Folding::Fold: fold constant-tested branches to a fixed point
 
-use super::Fold_Once::Fn as Fold_Once;
-
 /// Fold constant-tested branches and constant expressions to a fixed point.
 pub(in crate::Define) fn Fn(
 	Text:&str,
@@ -31,3 +29,5 @@ pub(in crate::Define) fn Fn(
 		false => Ok(None),
 	}
 }
+
+use super::Fold_Once::Fn as Fold_Once;

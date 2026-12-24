@@ -1,8 +1,3 @@
-use LibraryRest::Strip;
-
-use crate::Support::Found::Fn as Found;
-use crate::Support::Missing::Fn as Missing;
-
 /// A comment-only module becomes a single newline.
 #[test]
 pub fn Fn() {
@@ -11,3 +6,8 @@ pub fn Fn() {
 		Some("\n".to_string())
 	);
 }
+
+use LibraryRest::Strip;
+
+use crate::Support::Found::Fn as Found;
+use crate::Support::Missing::Fn as Missing;

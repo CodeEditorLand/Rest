@@ -1,8 +1,3 @@
-use LibraryRest::Replace;
-
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::Source::Const as Source;
-
 /// A different deployment layout produces different rules, without code edits.
 #[test]
 pub fn Fn() {
@@ -17,3 +12,8 @@ pub fn Fn() {
 		Rules
 	);
 }
+
+use LibraryRest::Replace;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::Source::Const as Source;

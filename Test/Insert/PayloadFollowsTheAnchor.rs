@@ -1,5 +1,3 @@
-use LibraryRest::Insert;
-
 /// The payload lands after the anchor under a marker that names the
 /// operation and stamps the payload fingerprint.
 #[test]
@@ -40,3 +38,5 @@ pub fn Fn() {
 		},
 	}
 }
+
+use LibraryRest::Insert;

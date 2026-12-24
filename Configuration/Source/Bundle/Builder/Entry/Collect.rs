@@ -10,10 +10,6 @@
 //!
 //! - Extracts import specifiers by scanning lines, not by parsing.
 
-use std::path::Path;
-
-use super::super::Struct;
-
 impl Struct {
 	/// Collect the imports one entry names.
 	pub(in crate::Bundle::Builder) fn Collect(
@@ -66,3 +62,7 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use std::path::Path;
+
+use super::super::Struct;

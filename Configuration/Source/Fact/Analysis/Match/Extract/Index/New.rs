@@ -11,8 +11,6 @@
 //!
 //! - Line breaks are `\n` only; a lone `\r` is not a line start.
 
-use super::Struct;
-
 impl Struct {
 	/// Build the line index for `Text`.
 	pub fn New(Text:&str) -> Self {
@@ -29,3 +27,5 @@ impl Struct {
 		Self { Starts }
 	}
 }
+
+use super::Struct;

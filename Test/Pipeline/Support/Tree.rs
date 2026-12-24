@@ -1,12 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use LibraryRest::Apply;
-use LibraryRest::Substitute;
-
-use crate::Support::Selected::Fn as Selected;
-use crate::Support::Root::Fn as Root;
-use crate::Support::Write::Fn as Write;
-
 /// The fixture tree.
 pub fn Fn(Root:&Path) {
 	Write(
@@ -74,3 +65,12 @@ pub fn Fn(Root:&Path) {
 
 	Write(Root, "vs/editor/common/model.js", "export const Model = 1;\n");
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryRest::Apply;
+use LibraryRest::Substitute;
+
+use crate::Support::Selected::Fn as Selected;
+use crate::Support::Root::Fn as Root;
+use crate::Support::Write::Fn as Write;

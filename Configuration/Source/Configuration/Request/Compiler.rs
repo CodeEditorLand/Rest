@@ -29,8 +29,6 @@ pub mod ImplDefault;
 
 pub mod JSX;
 
-use crate::Configuration::ModuleFormat;
-
 /// The compiler's typed options.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
@@ -71,3 +69,5 @@ pub struct Struct {
 	#[serde(default)]
 	pub Generated:bool,
 }
+
+use crate::Configuration::ModuleFormat;

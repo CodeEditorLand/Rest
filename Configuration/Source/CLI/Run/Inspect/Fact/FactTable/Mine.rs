@@ -13,8 +13,6 @@
 //! - It does not merge `mined` claims; `Fact::Fn` owns that merge.
 //! - Writes only the five tables; the product tables are `Product::Fn`.
 
-use crate::CLI::Run::Service::Record;
-
 /// Write the five mined tables the `facts` verb owns.
 pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 	let Path = std::path::Path::new(Store);
@@ -74,3 +72,5 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 		Skipped,
 	);
 }
+
+use crate::CLI::Run::Service::Record;

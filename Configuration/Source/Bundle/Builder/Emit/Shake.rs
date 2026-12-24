@@ -9,8 +9,6 @@
 //!
 //! - It is not a real tree shaker: only comment and empty lines are removed.
 
-use super::super::Struct;
-
 impl Struct {
 	/// Drop comments and empty lines from a concatenated bundle.
 	pub(in crate::Bundle::Builder) fn Shake(
@@ -37,3 +35,5 @@ impl Struct {
 		Result
 	}
 }
+
+use super::super::Struct;

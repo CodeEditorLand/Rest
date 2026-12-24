@@ -1,7 +1,5 @@
 //! # Flavor::As_str: the declared spelling of a flavour
 
-use super::Enum;
-
 impl Enum {
 	/// The spelling this flavour is declared with.
 	pub fn As_str(&self) -> &'static str {
@@ -20,3 +18,5 @@ impl Enum {
 		}
 	}
 }
+
+use super::Enum;

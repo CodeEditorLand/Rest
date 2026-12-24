@@ -1,9 +1,5 @@
 //! # Define::Fn: substitute matching reads with their literals, then fold
 
-use super::Folding::Fold::Fn as Fold;
-use super::Rewriting::Substitute::Fn as Substitute;
-use super::Rule::Struct as Rule;
-
 /// Substitute the matching imports, then fold the boolean branches.
 ///
 /// Returns `None` when no rule owns the module.
@@ -31,3 +27,7 @@ pub fn Fn(
 
 	Ok(Some(Folded.unwrap_or(Current)))
 }
+
+use super::Folding::Fold::Fn as Fold;
+use super::Rewriting::Substitute::Fn as Substitute;
+use super::Rule::Struct as Rule;

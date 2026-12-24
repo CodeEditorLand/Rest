@@ -1,12 +1,5 @@
 //! # Substitute::Install::Tests::Write
 
-use std::path::Path;
-use std::path::PathBuf;
-
-use crate::Substitute::Contract;
-use crate::Substitute::Materialize;
-use crate::Substitute::Type;
-
 
 	/// Write one fixture module.
 	pub(crate) fn Fn(Root:&Path, Module:&str, Text:&str) {
@@ -16,3 +9,10 @@ use crate::Substitute::Type;
 
 		std::fs::write(&Path, Text).expect("write");
 	}
+
+use std::path::Path;
+use std::path::PathBuf;
+
+use crate::Substitute::Contract;
+use crate::Substitute::Materialize;
+use crate::Substitute::Type;

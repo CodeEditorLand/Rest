@@ -1,5 +1,3 @@
-use LibraryRest::Hoist;
-
 /// Hoisting already hoisted text reports `AlreadyPresent`.
 #[test]
 pub fn Fn() {
@@ -19,3 +17,5 @@ pub fn Fn() {
 		Hoist::Outcome::Enum::AlreadyPresent
 	);
 }
+
+use LibraryRest::Hoist;

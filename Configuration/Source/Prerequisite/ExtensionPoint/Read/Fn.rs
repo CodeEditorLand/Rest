@@ -14,18 +14,6 @@
 //!   returns an empty per-file collector.
 //! - Unresolved cases are only counted, not validated.
 
-use std::{collections::HashMap, path::Path, sync::Arc};
-
-use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
-use oxc_span::SourceType;
-use rayon::prelude::*;
-
-use super::super::Contract::Found::Struct as Found;
-use super::super::Index::Collect;
-use super::super::Index::Index;
-use super::super::Visit::Collector::Struct as Collector;
-
 /// Collect every extension point name registered below `Root`.
 ///
 /// # Errors
@@ -153,3 +141,15 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 
 	Ok(Found { Names:Collector.Names, Unresolved:Collector.Unresolved })
 }
+
+use std::{collections::HashMap, path::Path, sync::Arc};
+
+use oxc_allocator::Allocator;
+use oxc_ast_visit::Visit;
+use oxc_span::SourceType;
+use rayon::prelude::*;
+
+use super::super::Contract::Found::Struct as Found;
+use super::super::Index::Collect;
+use super::super::Index::Index;
+use super::super::Visit::Collector::Struct as Collector;

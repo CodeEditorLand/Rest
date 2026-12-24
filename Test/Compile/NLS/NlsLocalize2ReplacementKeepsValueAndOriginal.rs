@@ -1,11 +1,3 @@
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
-
 /// `localize2` keeps the `{ value, original }` shape and the original message
 /// even when the bundle carries a different translation.
 #[test]
@@ -40,3 +32,11 @@ pub fn Fn() {
 
 	assert!(NLS::Replace::Rewrite::Fn::Fn(Plain, &PlainEntries).contains("'B'"));
 }
+
+use LibraryRest::Build;
+use LibraryRest::Bundle;
+use LibraryRest::Compiler;
+use LibraryRest::Configuration;
+use LibraryRest::Mangle;
+use LibraryRest::NLS;
+use LibraryRest::Worker;

@@ -1,9 +1,5 @@
 //! # Policy::Permit: whether the grants authorise one operation
 
-use super::Decision::Enum as Decision;
-use super::Grant::Struct as Grant;
-use super::Review::Fn as Review;
-
 /// Whether the grants authorise one operation.
 pub fn Fn(Operation:&str, Grants:&[Grant]) -> Decision {
 	match Review(Operation) {
@@ -25,3 +21,7 @@ pub fn Fn(Operation:&str, Grants:&[Grant]) -> Decision {
 		Decision::Unknown => Decision::Refuse,
 	}
 }
+
+use super::Decision::Enum as Decision;
+use super::Grant::Struct as Grant;
+use super::Review::Fn as Review;

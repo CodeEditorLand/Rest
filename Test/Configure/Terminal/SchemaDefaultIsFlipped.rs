@@ -1,8 +1,3 @@
-use LibraryRest::Configure;
-
-use crate::Support::Source::Const as Source;
-use crate::Support::Schema::Const as Schema;
-
 /// `Terminal::Default` prepends its marker and rewrites the string default.
 #[test]
 pub fn Fn() {
@@ -20,3 +15,8 @@ pub fn Fn() {
 
 	assert!(Outcome.contains("default: 'off'"));
 }
+
+use LibraryRest::Configure;
+
+use crate::Support::Source::Const as Source;
+use crate::Support::Schema::Const as Schema;

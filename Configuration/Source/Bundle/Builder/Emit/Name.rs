@@ -9,10 +9,6 @@
 //!
 //! - Falls back to `bundle` when the first entry has no file stem.
 
-use std::path::Path;
-
-use super::super::Struct;
-
 impl Struct {
 	/// The output file name, with `{name}` filled from the first entry.
 	pub(in crate::Bundle::Builder) fn Name(&self) -> String {
@@ -27,3 +23,7 @@ impl Struct {
 		self.Config.OutputFile.replace("{name}", Name)
 	}
 }
+
+use std::path::Path;
+
+use super::super::Struct;

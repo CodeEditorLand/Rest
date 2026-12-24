@@ -1,11 +1,3 @@
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
-
 /// `Bundle::Rolldown` maps the platform spelling and the split-chunks gate.
 #[test]
 pub fn Fn() {
@@ -114,3 +106,11 @@ pub fn Fn() {
 		"split chunks emits a shared chunk: {With_Split} vs {Without_Split}"
 	);
 }
+
+use LibraryRest::Build;
+use LibraryRest::Bundle;
+use LibraryRest::Compiler;
+use LibraryRest::Configuration;
+use LibraryRest::Mangle;
+use LibraryRest::NLS;
+use LibraryRest::Worker;

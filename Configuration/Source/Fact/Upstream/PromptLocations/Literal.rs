@@ -12,8 +12,6 @@
 //! - Reads literals and substitution-free templates only; a template with an
 //!   expression answers `None`.
 
-use oxc_ast::ast::Expression;
-
 /// The string a literal or substitution-free template holds.
 pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
 	match Expression {
@@ -35,3 +33,5 @@ pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
 		_ => None,
 	}
 }
+
+use oxc_ast::ast::Expression;

@@ -9,8 +9,6 @@
 //!
 //! - The line is counted from the text; `Module` and `Side` stay empty.
 
-use super::Struct;
-
 impl<'a> Struct<'a> {
 	/// Record one condition row at the 1-based line of `Start`.
 	pub(super) fn Push(&mut self, Kind:&str, Start:u32) {
@@ -37,3 +35,5 @@ impl<'a> Struct<'a> {
 		});
 	}
 }
+
+use super::Struct;

@@ -9,8 +9,6 @@
 //!
 //! - A fixed noise fence; an unlisted common member is still mined.
 
-use super::Noise;
-
 /// Whether a callee name is noise (too short, a builtin, a common member or a
 /// private helper).
 pub(super) fn Fn(Name:&str) -> bool {
@@ -19,3 +17,5 @@ pub(super) fn Fn(Name:&str) -> bool {
 		|| Name.starts_with('$')
 		|| Noise::Const.contains(&Name)
 }
+
+use super::Noise;

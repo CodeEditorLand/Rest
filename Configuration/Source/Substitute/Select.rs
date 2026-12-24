@@ -20,9 +20,6 @@
 //!   contract set.
 //! - Matches module paths only; it does not inspect `Surface` or exports.
 
-use crate::Substitute::Type;
-use crate::Substitute::Select::Normalise::Fn as Normalise;
-
 pub mod Selection;
 
 pub mod Normalise;
@@ -73,3 +70,6 @@ pub fn Fn<'a>(
 		},
 	}
 }
+
+use crate::Substitute::Type;
+use crate::Substitute::Select::Normalise::Fn as Normalise;

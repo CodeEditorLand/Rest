@@ -18,9 +18,6 @@
 //! - The protocol path is mandatory; a missing or unparsable protocol source is
 //!   refused through `Protocol::Parse`.
 
-use serde::Deserialize;
-use serde::Serialize;
-
 /// Parses the schema and protocol sources once.
 #[path = "Unified/Parse.rs"]
 pub mod Parse;
@@ -37,3 +34,6 @@ pub struct Struct {
 	#[serde(default, rename = "protocol")]
 	pub Protocol:crate::Schema::Protocol::Struct,
 }
+
+use serde::Deserialize;
+use serde::Serialize;

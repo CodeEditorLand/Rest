@@ -1,11 +1,5 @@
 //! # Modules::Place: place every package in the closure of Names into Destination
 
-use std::path::Path;
-
-use super::Exclusions::Fn as Exclusions;
-use super::Package::Struct as Package;
-use super::Roots::Fn as Roots;
-
 /// Place every package in the closure of `Names` into `Destination`.
 pub fn Fn(
 	Names:&[String],
@@ -125,3 +119,9 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use super::Exclusions::Fn as Exclusions;
+use super::Package::Struct as Package;
+use super::Roots::Fn as Roots;

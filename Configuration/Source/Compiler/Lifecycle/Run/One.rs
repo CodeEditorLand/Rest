@@ -17,10 +17,6 @@
 //! - The destination always has its extension replaced by `js`.
 //! - It reports nothing; the caller receives the diagnostic.
 
-use std::path::Path;
-
-use crate::{Compiler, Compiler::Lifecycle::Run::Diagnostic};
-
 /// Compile one file, returning what failed rather than reporting it.
 ///
 /// # Errors
@@ -83,3 +79,7 @@ pub fn Fn(
 		}
 	})
 }
+
+use std::path::Path;
+
+use crate::{Compiler, Compiler::Lifecycle::Run::Diagnostic};

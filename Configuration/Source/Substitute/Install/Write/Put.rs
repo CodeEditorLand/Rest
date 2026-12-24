@@ -1,13 +1,5 @@
 //! # Substitute::Install::Write::Put
 
-use std::path::Path;
-use std::path::PathBuf;
-
-use crate::Substitute::Contract;
-use crate::Substitute::Materialize;
-use crate::Substitute::Type;
-use crate::Substitute::Install::Contract::Outcome::Enum as Outcome;
-
 
 /// Write `Text` to `Path` only when the bytes differ, creating parents.
 pub(crate) fn Fn(Path:&Path, Text:&str) -> Outcome {
@@ -40,3 +32,11 @@ pub(crate) fn Fn(Path:&Path, Text:&str) -> Outcome {
 		Err(Cause) => Outcome::Refused(format!("{}: {Cause}", Path.display())),
 	}
 }
+
+use std::path::Path;
+use std::path::PathBuf;
+
+use crate::Substitute::Contract;
+use crate::Substitute::Materialize;
+use crate::Substitute::Type;
+use crate::Substitute::Install::Contract::Outcome::Enum as Outcome;

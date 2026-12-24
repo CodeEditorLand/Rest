@@ -9,10 +9,6 @@
 //!
 //! - Only a static identifier or static string-literal key is recognised.
 
-use oxc_ast::ast::PropertyKey;
-
-use super::Struct;
-
 impl<'a> Struct<'a> {
 	/// The member name and its start offset when the key is static.
 	pub(super) fn Key_Name(Key:&PropertyKey) -> Option<(String, u32)> {
@@ -31,3 +27,7 @@ impl<'a> Struct<'a> {
 		}
 	}
 }
+
+use oxc_ast::ast::PropertyKey;
+
+use super::Struct;

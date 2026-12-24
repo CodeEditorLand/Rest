@@ -12,8 +12,6 @@
 //!
 //! - `Amd` and `Umd` are parsed here and refused later by the transformer.
 
-use super::Enum;
-
 impl Enum {
 	/// Read a module format from its lowercase spelling.
 	///
@@ -36,3 +34,5 @@ impl Enum {
 		}
 	}
 }
+
+use super::Enum;

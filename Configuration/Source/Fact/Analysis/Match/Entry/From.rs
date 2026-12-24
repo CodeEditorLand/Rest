@@ -9,8 +9,6 @@
 //!
 //! - Delegates to `From_With` with an empty table.
 
-use super::From_With;
-
 /// Run every declared kind over one parsed program.
 pub fn Fn<'a>(
 	Text:&'a str,
@@ -21,3 +19,5 @@ pub fn Fn<'a>(
 ) -> Vec<super::super::Hit::Struct> {
 	From_With::Fn(Text, Program, Kinds, &bbtree::unsync::BBTreeMap::new())
 }
+
+use super::From_With;

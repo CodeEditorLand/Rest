@@ -38,9 +38,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use clap::Parser;
-use LibraryRest::CLI;
-
 /// Bring up telemetry, register reducer ids and dispatch the CLI; exit 1 on
 /// error.
 #[tokio::main]
@@ -64,3 +61,6 @@ async fn main() {
 		},
 	}
 }
+
+use clap::Parser;
+use LibraryRest::CLI;

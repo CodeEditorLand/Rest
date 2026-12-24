@@ -1,7 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use super::Struct;
-
 impl Struct {
 	/// Create an empty scratch directory for one test.
 	pub fn New(Name:&str) -> Self {
@@ -15,3 +11,7 @@ impl Struct {
 		Self { Root }
 	}
 }
+
+use std::path::{Path, PathBuf};
+
+use super::Struct;

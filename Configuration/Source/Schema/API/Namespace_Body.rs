@@ -11,12 +11,6 @@
 //! - Non-exported functions and exported non-function declarations are skipped.
 //! - Pure AST walk: no errors or refusals.
 
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::Statement;
-use oxc_ast::ast::TSNamespaceDeclarationBody;
-
-use crate::Schema::API::Struct;
-
 
 
 
@@ -53,3 +47,9 @@ pub fn Fn(
 		},
 	}
 }
+
+use oxc_ast::ast::Declaration;
+use oxc_ast::ast::Statement;
+use oxc_ast::ast::TSNamespaceDeclarationBody;
+
+use crate::Schema::API::Struct;

@@ -1,5 +1,24 @@
 //! # Schema::Protocol::Shape::Channel
 
+
+/// One `MainThread*` channel with its shape methods.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Struct {
+	/// Canonical channel identifier.
+	pub Name:String,
+
+	/// Context key used to obtain the proxy.
+	pub Context_Key:String,
+
+	/// Shape interface name backing the channel.
+	pub Shape:String,
+
+	/// Method name -> parsed host method signature.
+	#[serde(default)]
+	pub Methods:BBTreeMap<String, Host_Method>,
+}
+
 use bbtree::unsync::BBTreeMap;
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
@@ -32,22 +51,3 @@ use serde::Deserialize;
 use serde::Serialize;
 use crate::Schema::Protocol::Shape::Shape::Struct as Shape;
 use crate::Schema::Protocol::Shape::Host_Method::Struct as Host_Method;
-
-
-/// One `MainThread*` channel with its shape methods.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Struct {
-	/// Canonical channel identifier.
-	pub Name:String,
-
-	/// Context key used to obtain the proxy.
-	pub Context_Key:String,
-
-	/// Shape interface name backing the channel.
-	pub Shape:String,
-
-	/// Method name -> parsed host method signature.
-	#[serde(default)]
-	pub Methods:BBTreeMap<String, Host_Method>,
-}

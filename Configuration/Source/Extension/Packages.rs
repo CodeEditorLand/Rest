@@ -27,10 +27,6 @@
 //! the derived rows so the package manifest gate and this placement cannot
 //! disagree.
 
-use std::path::Path;
-
-use crate::Layout;
-
 /// Place every runtime package the shipped built-ins depend on.
 ///
 /// # Errors
@@ -95,3 +91,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 
 	crate::Modules::Place::Fn(&Names, &Destination, &Shared)
 }
+
+use std::path::Path;
+
+use crate::Layout;

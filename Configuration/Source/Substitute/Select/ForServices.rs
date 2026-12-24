@@ -1,7 +1,5 @@
 //! # Substitute::Select::ForServices
 
-use crate::Substitute::Type;
-
 
 /// The contracts whose service token is selected.
 ///
@@ -26,3 +24,5 @@ pub fn Fn(
 		},
 	}
 }
+
+use crate::Substitute::Type;

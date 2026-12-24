@@ -1,8 +1,3 @@
-use LibraryRest::Define;
-
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::GlobalRule::Fn as GlobalRule;
-
 /// `Define::Rules` reads a global define freeze row into a global rule.
 #[test]
 pub fn Fn() {
@@ -43,3 +38,8 @@ pub fn Fn() {
 
 	let _ = std::fs::remove_file(&At);
 }
+
+use LibraryRest::Define;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::GlobalRule::Fn as GlobalRule;

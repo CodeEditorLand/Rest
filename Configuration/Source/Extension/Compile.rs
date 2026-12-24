@@ -13,13 +13,6 @@
 //! - An entry outside `out/` (a `dist/` bundle) is counted, not guessed at.
 //! - An entry that already exists is counted without recompiling.
 
-use anyhow::Result;
-use serde_json::Value;
-
-use crate::Layout;
-
-use super::Manifest::Roots;
-
 /// Compile every built-in extension whose manifest declares a per-file `out/`
 /// entry point, from its own `src/` tree.
 ///
@@ -154,3 +147,10 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 	Ok(())
 }
+
+use anyhow::Result;
+use serde_json::Value;
+
+use crate::Layout;
+
+use super::Manifest::Roots;

@@ -1,8 +1,3 @@
-use LibraryRest::Replace;
-
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::Source::Const as Source;
-
 /// With every literal absent the outcome is `Absent` with all four finds.
 #[test]
 pub fn Fn() {
@@ -19,3 +14,8 @@ pub fn Fn() {
 		)
 	);
 }
+
+use LibraryRest::Replace;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::Source::Const as Source;

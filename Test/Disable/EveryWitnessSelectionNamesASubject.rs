@@ -1,7 +1,3 @@
-use LibraryRest::Disable;
-
-use crate::Support::Witness::Fn as Witness;
-
 /// Every witness selection carries a non-empty capability or contribution
 /// subject name.
 #[test]
@@ -18,3 +14,7 @@ pub fn Fn() {
 		}
 	}
 }
+
+use LibraryRest::Disable;
+
+use crate::Support::Witness::Fn as Witness;

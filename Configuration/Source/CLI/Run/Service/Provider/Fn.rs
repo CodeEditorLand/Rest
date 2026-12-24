@@ -12,10 +12,6 @@
 //!
 //! - Prints shell syntax only; it does not write a file or spawn a build.
 
-use std::collections::HashMap;
-
-use super::Quote;
-
 /// Print the provider-owned defines as shell exports.
 pub fn Fn() -> anyhow::Result<()> {
 	let Env:HashMap<String, String> = std::env::vars().collect();
@@ -38,3 +34,7 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	Ok(())
 }
+
+use std::collections::HashMap;
+
+use super::Quote;

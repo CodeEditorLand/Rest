@@ -1,11 +1,3 @@
-use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeSet;
-
-use LibraryRest::Prerequisite::ExtensionPoint;
-
-use crate::Support::Upstream::Fn as Upstream;
-
 /// The extracted extension-point names equal the committed registry and
 /// resolve every descriptor.
 #[test]
@@ -52,3 +44,11 @@ pub fn Fn() {
 		"every descriptor was resolved, not merely outnumbered"
 	);
 }
+
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeSet;
+
+use LibraryRest::Prerequisite::ExtensionPoint;
+
+use crate::Support::Upstream::Fn as Upstream;

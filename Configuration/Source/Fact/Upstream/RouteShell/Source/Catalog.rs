@@ -13,8 +13,6 @@
 //! - Searches the Sky file's ancestors only; a catalog elsewhere is not found.
 //! - Reads the first ancestor that holds the pointer path.
 
-use std::{collections::BTreeMap, path::Path};
-
 /// Find and parse Wind's route catalog above the Sky file.
 pub fn Fn(Sky:&Path) -> Result<BTreeMap<String, String>, String> {
 	let Catalog = Sky
@@ -46,3 +44,5 @@ pub fn Fn(Sky:&Path) -> Result<BTreeMap<String, String>, String> {
 
 	Ok(super::super::Shape::Shapes::Fn(&Parsed.program))
 }
+
+use std::{collections::BTreeMap, path::Path};

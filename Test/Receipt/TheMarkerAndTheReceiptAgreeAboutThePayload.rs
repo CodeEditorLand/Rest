@@ -1,5 +1,3 @@
-use LibraryRest::Receipt;
-
 /// The receipt's `Payload` equals the fingerprint of the payload.
 #[test]
 pub fn Fn() {
@@ -10,3 +8,5 @@ pub fn Fn() {
 
 	assert_eq!(Receipt.Payload, Receipt::Fingerprint::Fn(Payload));
 }
+
+use LibraryRest::Receipt;

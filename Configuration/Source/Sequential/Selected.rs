@@ -1,9 +1,5 @@
 //! # Sequential::Selected: replace the loader for the entry a selection names
 
-use super::Fn::Fn as Rewrite;
-use super::Outcome::Enum as Outcome;
-use super::Selection::Struct as Selection;
-
 /// Replace the loader for the entry a selection names, if it owns this module.
 ///
 /// # Errors
@@ -30,3 +26,7 @@ pub fn Fn(
 		false => None,
 	}
 }
+
+use super::Fn::Fn as Rewrite;
+use super::Outcome::Enum as Outcome;
+use super::Selection::Struct as Selection;

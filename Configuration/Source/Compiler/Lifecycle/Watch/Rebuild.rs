@@ -17,8 +17,6 @@
 //! outcome - a compile error, a build that cannot run - without a compiler, a
 //! source tree or a real watcher.
 
-use crate::{Compiler::Lifecycle::Run::Failure, Configuration};
-
 /// One rebuild of one changed file.
 ///
 /// Implementations return a `Send` future so the watch loop can await a
@@ -34,3 +32,5 @@ pub trait Trait: Sync {
 		Options:Configuration::Request::Compile::Struct,
 	) -> impl std::future::Future<Output = Result<(), Failure::Enum>> + Send;
 }
+
+use crate::{Compiler::Lifecycle::Run::Failure, Configuration};

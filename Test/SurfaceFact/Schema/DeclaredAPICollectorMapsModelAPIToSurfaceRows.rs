@@ -1,9 +1,3 @@
-use oxc_allocator::Allocator;
-
-use oxc_span::SourceType;
-
-use crate::Support::Text::Const as Text;
-
 /// Declared API functions from a schema model become declared surface rows.
 #[test]
 pub fn Fn() {
@@ -84,3 +78,9 @@ pub fn Fn() {
 		"openTextDocument(uri: Uri): Thenable<TextDocument>"
 	);
 }
+
+use oxc_allocator::Allocator;
+
+use oxc_span::SourceType;
+
+use crate::Support::Text::Const as Text;

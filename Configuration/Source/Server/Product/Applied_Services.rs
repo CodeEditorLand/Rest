@@ -1,18 +1,5 @@
 //! # Server::Product::Applied_Services: Applied_Services
 
-use std::path::Path;
-
-use crate::Apply;
-use crate::Configure;
-use crate::Define;
-use crate::Disable;
-use crate::Realize;
-use crate::Rewrite;
-use crate::Sequential;
-use crate::Substitute;
-use crate::Server::Product::Services::Const as Services;
-use super::Struct;
-
 
 impl Struct {
 	/// The service tokens the whole-tree `Apply` pass may materialise.
@@ -33,3 +20,16 @@ impl Struct {
 		}
 	}
 }
+
+use std::path::Path;
+
+use crate::Apply;
+use crate::Configure;
+use crate::Define;
+use crate::Disable;
+use crate::Realize;
+use crate::Rewrite;
+use crate::Sequential;
+use crate::Substitute;
+use crate::Server::Product::Services::Const as Services;
+use super::Struct;

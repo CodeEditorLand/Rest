@@ -1,9 +1,3 @@
-use LibraryRest::Rewrite;
-
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
-
 /// The drag-region program is prepended to a titlebar module once, stamps the
 /// Tauri attribute and marks the module with its marker.
 #[test]
@@ -41,3 +35,9 @@ pub fn Fn() {
 		Rewrite::Shapes::Program::Contract::Outcome::Enum::AlreadyPresent
 	);
 }
+
+use LibraryRest::Rewrite;
+
+use crate::Support::Source::Const as Source;
+use crate::Support::Worker::Const as Worker;
+use crate::Support::WorkerModule::Const as WorkerModule;

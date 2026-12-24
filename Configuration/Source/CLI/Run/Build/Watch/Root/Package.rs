@@ -9,8 +9,6 @@
 //!
 //! - It carries the name, directory and input globs only.
 
-use std::path::PathBuf;
-
 /// One workspace package that turbo's `prepublishOnly` task owns.
 pub struct Struct {
 	/// The package name from `package.json` (`@codeeditorland/sky`).
@@ -22,3 +20,5 @@ pub struct Struct {
 	/// The `tasks.prepublishOnly.inputs` globs from `turbo.json`.
 	pub Inputs:Vec<String>,
 }
+
+use std::path::PathBuf;

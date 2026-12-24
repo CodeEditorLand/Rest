@@ -1,11 +1,3 @@
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
-
 /// The AST-based `#private` rename renames declarations and reads but not a
 /// same-spelled string literal.
 #[test]
@@ -30,3 +22,11 @@ pub fn Fn() {
 
 	assert_eq!(Mangle::Fn::Fn("const A = 1;\n").expect("the module parses"), None);
 }
+
+use LibraryRest::Build;
+use LibraryRest::Bundle;
+use LibraryRest::Compiler;
+use LibraryRest::Configuration;
+use LibraryRest::Mangle;
+use LibraryRest::NLS;
+use LibraryRest::Worker;

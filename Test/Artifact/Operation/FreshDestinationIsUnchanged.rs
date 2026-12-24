@@ -1,13 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use LibraryRest::Artifact;
-
-use crate::Support::Root::Fn as Root;
-use crate::Support::File::Fn as File;
-use crate::Support::Published::Fn as Published;
-use crate::Support::Unchanged::Fn as Unchanged;
-use crate::Support::Conflict::Fn as Conflict;
-
 /// Re-publishing identical bytes reports `Unchanged` and leaves the mtime
 /// alone.
 #[test]
@@ -38,3 +28,13 @@ pub fn Fn() {
 		"a fresh destination must not be rewritten"
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryRest::Artifact;
+
+use crate::Support::Root::Fn as Root;
+use crate::Support::File::Fn as File;
+use crate::Support::Published::Fn as Published;
+use crate::Support::Unchanged::Fn as Unchanged;
+use crate::Support::Conflict::Fn as Conflict;

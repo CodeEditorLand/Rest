@@ -9,11 +9,6 @@
 //!
 //! - The profile reads its tsconfig from the pinned Editor root.
 
-use crate::Compiler;
-use crate::Configuration;
-
-use super::super::Runner;
-
 impl Runner {
 /// The compiler the tree is built with (same profile as `Server::Run::Fn::Fn`).
 	pub(crate) fn Compiler(&self) -> Compiler::Struct {
@@ -30,3 +25,8 @@ impl Runner {
 		Compiler::Struct::Fn(Profile.Config)
 	}
 }
+
+use crate::Compiler;
+use crate::Configuration;
+
+use super::super::Runner;

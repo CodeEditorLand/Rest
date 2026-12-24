@@ -1,5 +1,21 @@
 //! # Schema::Protocol::Names::Collect_Function_Names
 
+
+/// Collects names from a function type's parameters and return type.
+pub(crate) fn Fn(
+	Function:&TSFunctionType<'_>,
+
+	Out:&mut BBTreeSet<String>,
+) {
+	for Param in &Function.params.items {
+		if let Some(Annotation) = &Param.type_annotation {
+			Collect_Type_Names(&Annotation.type_annotation, Out);
+		}
+	}
+
+	Collect_Type_Names(&Function.return_type.type_annotation, Out);
+}
+
 use bbtree::unsync::BBTreeMap;
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
@@ -31,19 +47,3 @@ use oxc_span::Span;
 use serde::Deserialize;
 use serde::Serialize;
 use crate::Schema::Protocol::Names::Collect_Type_Names::Fn as Collect_Type_Names;
-
-
-/// Collects names from a function type's parameters and return type.
-pub(crate) fn Fn(
-	Function:&TSFunctionType<'_>,
-
-	Out:&mut BBTreeSet<String>,
-) {
-	for Param in &Function.params.items {
-		if let Some(Annotation) = &Param.type_annotation {
-			Collect_Type_Names(&Annotation.type_annotation, Out);
-		}
-	}
-
-	Collect_Type_Names(&Function.return_type.type_annotation, Out);
-}

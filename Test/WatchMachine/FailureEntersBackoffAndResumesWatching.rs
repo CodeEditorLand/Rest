@@ -1,10 +1,3 @@
-use std::path::Path;
-
-use LibraryRest::CLI::Run::Build::Watch::Model::Machine;
-
-use crate::Support::Step::Fn as Step;
-use crate::Support::Replay::Fn as Replay;
-
 #[test]
 pub fn Fn() {
 	for From in ["Compiling", "Realizing", "Applying"] {
@@ -15,3 +8,10 @@ pub fn Fn() {
 
 	Step("Backoff", "Resume", "Watching");
 }
+
+use std::path::Path;
+
+use LibraryRest::CLI::Run::Build::Watch::Model::Machine;
+
+use crate::Support::Step::Fn as Step;
+use crate::Support::Replay::Fn as Replay;

@@ -18,20 +18,6 @@
 //!   `Bundler`).
 //! - Uses OXC's `esnext` target; no downlevel target is accepted here.
 
-use std::path::Path;
-
-use oxc_allocator::Allocator;
-use oxc_codegen::{Codegen, CodegenOptions, CommentOptions, LegalComment};
-use oxc_semantic::SemanticBuilder;
-use oxc_span::SourceType;
-use oxc_transformer::{
-	EnvOptions,
-	Module as OxcModule,
-	TransformOptions,
-	Transformer,
-	TypeScriptOptions,
-};
-
 /// Transpile one TypeScript source into JavaScript.
 pub fn Fn(
 	Source:&str,
@@ -129,3 +115,17 @@ pub fn Fn(
 		.build(&Program)
 		.code)
 }
+
+use std::path::Path;
+
+use oxc_allocator::Allocator;
+use oxc_codegen::{Codegen, CodegenOptions, CommentOptions, LegalComment};
+use oxc_semantic::SemanticBuilder;
+use oxc_span::SourceType;
+use oxc_transformer::{
+	EnvOptions,
+	Module as OxcModule,
+	TransformOptions,
+	Transformer,
+	TypeScriptOptions,
+};

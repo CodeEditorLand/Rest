@@ -10,8 +10,6 @@
 //! - A trailing `*` segment matches a whole subtree (`dir/*` means everything
 //!   under `dir`), broader than esbuild's single-segment `*`.
 
-use super::Segment;
-
 /// Segment-wise glob matching.
 pub(super) fn Fn(Module:&[&str], Pattern:&[&str]) -> bool {
 	// A trailing `*` is a subtree in this data set: the historic patterns use
@@ -51,3 +49,5 @@ pub(super) fn Fn(Module:&[&str], Pattern:&[&str]) -> bool {
 		},
 	}
 }
+
+use super::Segment;

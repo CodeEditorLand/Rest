@@ -9,9 +9,6 @@
 //!
 //! - It is a digest of the request fields, not of the output bytes.
 
-use crate::Bundle::Manifest::Hash::Bytes;
-use crate::Bundle::Manifest::Model::Request::Struct as Request;
-
 /// The cache key of one request over its source digest and bundle options.
 pub(in crate::Bundle::Workbench) fn Fn(
 	Request:&Request,
@@ -43,3 +40,6 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	Bytes::Fn(Text.as_bytes())
 }
+
+use crate::Bundle::Manifest::Hash::Bytes;
+use crate::Bundle::Manifest::Model::Request::Struct as Request;

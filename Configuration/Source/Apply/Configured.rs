@@ -1,13 +1,5 @@
 //! # Apply::Configured: apply every moved family with an explicit representation policy
 
-use std::path::{Path, PathBuf};
-
-use super::Policy::Struct as Policy;
-use super::Refusal::Struct as Refusal;
-use super::Report::Struct as Report;
-use super::Source::Fn as Source;
-use crate::Substitute;
-
 /// Apply every moved family with an explicit representation policy.
 pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 	let Contracts = Policy.Contracts;
@@ -81,8 +73,6 @@ pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 		/// The refusal for this module, if realisation failed.
 		Refused:Option<Refusal>,
 	}
-
-	use rayon::prelude::*;
 
 	let Results:Vec<File_Result> = Paths
 		.par_iter()
@@ -271,5 +261,15 @@ pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 		}
 	}
 
+	use rayon::prelude::*;
+
 	Report
 }
+
+use std::path::{Path, PathBuf};
+
+use super::Policy::Struct as Policy;
+use super::Refusal::Struct as Refusal;
+use super::Report::Struct as Report;
+use super::Source::Fn as Source;
+use crate::Substitute;

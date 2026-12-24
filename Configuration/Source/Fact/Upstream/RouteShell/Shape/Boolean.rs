@@ -10,8 +10,6 @@
 //!
 //! - Reads boolean literals only; an identifier or call answers `None`.
 
-use oxc_ast::ast::Expression;
-
 /// The boolean an expression holds.
 pub fn Fn(Expression:&Expression<'_>) -> Option<bool> {
 	match Expression {
@@ -20,3 +18,5 @@ pub fn Fn(Expression:&Expression<'_>) -> Option<bool> {
 		_ => None,
 	}
 }
+
+use oxc_ast::ast::Expression;

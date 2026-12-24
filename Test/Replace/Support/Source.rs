@@ -1,7 +1,3 @@
-use LibraryRest::Replace;
-
-use crate::Support::Rule::Fn as Rule;
-
 /// The four paths, in the form `network.js` emits.
 pub const Const:&str = concat!(
 	"const builtinExtensionsPath = 'vs/../../extensions';\n",
@@ -10,3 +6,7 @@ pub const Const:&str = concat!(
 	"const nodeModulesAsarUnpackedPath = \
 	 'vs/../../node_modules.asar.unpacked';\n",
 );
+
+use LibraryRest::Replace;
+
+use crate::Support::Rule::Fn as Rule;

@@ -10,8 +10,6 @@
 //!
 //! - It records a hole instead of resolving the type.
 
-use super::super::Struct;
-
 impl<'a> Struct<'a> {
 	/// Holes for a type text that cannot be resolved to a concrete type.
 	pub(crate) fn Holes_Of(&self, Text:&str) -> Vec<Store::Contract::Schema::Hole::Struct> {
@@ -31,3 +29,5 @@ impl<'a> Struct<'a> {
 		}
 	}
 }
+
+use super::super::Struct;

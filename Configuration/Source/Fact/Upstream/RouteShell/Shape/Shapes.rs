@@ -13,10 +13,6 @@
 //!   keys and imported rows are not followed.
 //! - A duplicate id overwrites the earlier entry.
 
-use std::collections::BTreeMap;
-
-use oxc_ast::ast::{BindingPattern, Expression, ObjectPropertyKind, Program};
-
 /// The `RouteID -> Shape.Shell` map from a parsed `RouteCatalog.ts` program.
 pub fn Fn(Program:&Program<'_>) -> BTreeMap<String, String> {
 	let mut Out:BTreeMap<String, String> = BTreeMap::new();
@@ -99,3 +95,7 @@ pub fn Fn(Program:&Program<'_>) -> BTreeMap<String, String> {
 
 	Out
 }
+
+use std::collections::BTreeMap;
+
+use oxc_ast::ast::{BindingPattern, Expression, ObjectPropertyKind, Program};

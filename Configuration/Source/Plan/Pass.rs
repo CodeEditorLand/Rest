@@ -1,8 +1,5 @@
 //! # Plan::Pass: one pass, as the planner sees it
 
-use super::ID::Type as ID;
-use super::Set::Type as Set;
-
 /// One pass, as the planner sees it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
@@ -18,3 +15,6 @@ pub struct Struct {
 	/// The resources this pass writes.
 	pub Writes:Set,
 }
+
+use super::ID::Type as ID;
+use super::Set::Type as Set;

@@ -1,5 +1,3 @@
-use LibraryRest::Policy;
-
 /// Every operation `Policy::Sensitive` names is refused by `Review`.
 #[test]
 pub fn Fn() {
@@ -11,3 +9,5 @@ pub fn Fn() {
 		assert_eq!(Policy::Review::Fn(Each), Policy::Decision::Enum::Refuse, "{}", Each);
 	}
 }
+
+use LibraryRest::Policy;

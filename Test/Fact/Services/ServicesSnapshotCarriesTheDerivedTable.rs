@@ -1,5 +1,3 @@
-use std::path::Path;
-
 /// The derived Service table carries the expected membership.
 #[test]
 pub fn Fn() {
@@ -40,3 +38,5 @@ pub fn Fn() {
 		"an undeclared id is not known"
 	);
 }
+
+use std::path::Path;

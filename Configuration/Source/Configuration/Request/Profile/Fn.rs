@@ -19,10 +19,6 @@
 //! Because: one owner for the resolution means a second consumer cannot
 //! resolve the options differently.
 
-use crate::Configuration;
-
-use super::Struct;
-
 /// Resolve the options for the tree at `Root`; `SourceMaps`, `Minify` and
 /// `StripComments` are the gates.
 pub fn Fn(
@@ -57,3 +53,7 @@ pub fn Fn(
 
 	Struct { Config, Declared, Root:Root.to_string() }
 }
+
+use crate::Configuration;
+
+use super::Struct;

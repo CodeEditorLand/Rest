@@ -1,13 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use LibraryRest::Artifact;
-
-use crate::Support::Root::Fn as Root;
-use crate::Support::File::Fn as File;
-use crate::Support::Published::Fn as Published;
-use crate::Support::Unchanged::Fn as Unchanged;
-use crate::Support::Conflict::Fn as Conflict;
-
 /// A differing destination with `Force` false reports `Conflict` and keeps
 /// its bytes.
 #[test]
@@ -33,3 +23,13 @@ pub fn Fn() {
 		"already here"
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryRest::Artifact;
+
+use crate::Support::Root::Fn as Root;
+use crate::Support::File::Fn as File;
+use crate::Support::Published::Fn as Published;
+use crate::Support::Unchanged::Fn as Unchanged;
+use crate::Support::Conflict::Fn as Conflict;

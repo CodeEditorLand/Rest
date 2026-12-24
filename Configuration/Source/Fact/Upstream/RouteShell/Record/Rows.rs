@@ -15,11 +15,6 @@
 //!   computed key contributes no row.
 //! - Does not deduplicate rows.
 
-use std::collections::BTreeMap;
-
-use oxc_ast::ast::{Expression, ObjectExpression, ObjectPropertyKind};
-use oxc_span::GetSpan;
-
 /// Build the rows of a `ShellTable` object expression in source order.
 pub fn Fn(
 	Table:&ObjectExpression<'_>,
@@ -62,3 +57,8 @@ pub fn Fn(
 
 	Out
 }
+
+use std::collections::BTreeMap;
+
+use oxc_ast::ast::{Expression, ObjectExpression, ObjectPropertyKind};
+use oxc_span::GetSpan;

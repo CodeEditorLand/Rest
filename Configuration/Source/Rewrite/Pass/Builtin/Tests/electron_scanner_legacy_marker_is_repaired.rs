@@ -1,13 +1,5 @@
 //! # Rewrite::Pass::Builtin::Tests::electron_scanner_legacy_marker_is_repaired
 
-use std::path::Path;
-use std::path::PathBuf;
-use crate::Rewrite::Pass::Builtin::Result::Files::Fn as Files;
-use crate::Rewrite::Pass::Builtin::Constants::ElectronMarker::Const as ElectronMarker;
-use crate::Rewrite::Pass::Builtin::Constants::ElectronMarker_Legacy::Const as ElectronMarker_Legacy;
-use crate::Rewrite::Pass::Builtin::Constants::ElectronImportAnchor::Const as ElectronImportAnchor;
-use crate::Rewrite::Pass::Builtin::Constants::ElectronExportAnchor::Const as ElectronExportAnchor;
-
 
 	/// An electron scanner carrying the plain-comment marker is repaired, not
 	/// doubled.
@@ -57,3 +49,11 @@ use crate::Rewrite::Pass::Builtin::Constants::ElectronExportAnchor::Const as Ele
 
 		let _ = std::fs::remove_dir_all(&Dir);
 	}
+
+use std::path::Path;
+use std::path::PathBuf;
+use crate::Rewrite::Pass::Builtin::Result::Files::Fn as Files;
+use crate::Rewrite::Pass::Builtin::Constants::ElectronMarker::Const as ElectronMarker;
+use crate::Rewrite::Pass::Builtin::Constants::ElectronMarker_Legacy::Const as ElectronMarker_Legacy;
+use crate::Rewrite::Pass::Builtin::Constants::ElectronImportAnchor::Const as ElectronImportAnchor;
+use crate::Rewrite::Pass::Builtin::Constants::ElectronExportAnchor::Const as ElectronExportAnchor;

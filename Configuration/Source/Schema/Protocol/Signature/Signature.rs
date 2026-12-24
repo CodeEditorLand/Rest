@@ -1,5 +1,11 @@
 //! # Schema::Protocol::Signature::Signature
 
+
+/// Builds a host method signature from a `TSMethodSignature`.
+pub fn Fn(Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
+	Signature_Named("", Method, Text)
+}
+
 use bbtree::unsync::BBTreeMap;
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
@@ -32,9 +38,3 @@ use serde::Deserialize;
 use serde::Serialize;
 use crate::Schema::Protocol::Shape::Host_Method::Struct as Host_Method;
 use crate::Schema::Protocol::Signature::Signature_Named::Fn as Signature_Named;
-
-
-/// Builds a host method signature from a `TSMethodSignature`.
-pub fn Fn(Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
-	Signature_Named("", Method, Text)
-}

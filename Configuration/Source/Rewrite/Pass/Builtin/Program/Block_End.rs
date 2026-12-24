@@ -1,8 +1,5 @@
 //! # Rewrite::Pass::Builtin::Program::Block_End
 
-use std::path::Path;
-use std::path::PathBuf;
-
 
 /// The exclusive end of the first braced block at or after `Start`.
 pub(crate) fn Fn(Text:&str, Start:usize) -> Option<usize> {
@@ -32,3 +29,6 @@ pub(crate) fn Fn(Text:&str, Start:usize) -> Option<usize> {
 
 	End
 }
+
+use std::path::Path;
+use std::path::PathBuf;

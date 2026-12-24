@@ -12,8 +12,6 @@
 //! - Replays one file at one revision; a range is `Run::Fn`'s job.
 //! - Does not memoise: two calls read the same blob twice.
 
-use std::path::Path;
-
 /// Replay one revision of `Path`.
 pub fn Fn(
 	GitRoot:&Path,
@@ -28,3 +26,5 @@ pub fn Fn(
 
 	Ok(super::ReplayText::Fn(Path, Rev, Date, &Text, &Blob))
 }
+
+use std::path::Path;

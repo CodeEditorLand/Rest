@@ -11,9 +11,6 @@
 //! - A trigger already pending keeps its place when the new event cannot
 //!   rebuild anything.
 
-use super::Struct as Pending;
-use super::super::Trigger;
-
 impl Pending {
 	/// Merge one overflow event into the slot.
 	pub(crate) fn Coalesce(&self, Result:notify::Result<notify::Event>) {
@@ -50,3 +47,6 @@ impl Pending {
 		self.Wake.notify_one();
 	}
 }
+
+use super::Struct as Pending;
+use super::super::Trigger;

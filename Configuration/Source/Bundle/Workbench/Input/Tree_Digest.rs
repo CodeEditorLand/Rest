@@ -10,14 +10,8 @@
 //!
 //! - It reads every file into memory to hash it.
 
-use std::path::Path;
-
-use anyhow::{Result, anyhow};
-
 /// A deterministic digest of the compiled tree's files.
 pub(in crate::Bundle::Workbench) fn Fn(Root:&Path) -> Result<String> {
-	use sha2::Digest as _;
-
 	let mut Hasher = sha2::Sha256::new();
 
 	for Each in walkdir::WalkDir::new(Root).sort_by_file_name() {
@@ -52,5 +46,11 @@ pub(in crate::Bundle::Workbench) fn Fn(Root:&Path) -> Result<String> {
 
 	let Digest = Hasher.finalize();
 
+	use sha2::Digest as _;
+
 	Ok(hex::encode(&Digest))
 }
+
+use std::path::Path;
+
+use anyhow::{Result, anyhow};

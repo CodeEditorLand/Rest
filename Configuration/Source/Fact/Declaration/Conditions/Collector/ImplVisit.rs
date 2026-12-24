@@ -11,12 +11,6 @@
 //! - Only the listed identifiers and the static `process.platform` member read
 //!   are recognised.
 
-use oxc_ast::ast::{Expression, IdentifierReference, StaticMemberExpression};
-use oxc_ast_visit::{Visit, walk};
-
-use super::Struct as Collector;
-use super::super::Kinds;
-
 impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_identifier_reference(&mut self, It:&IdentifierReference<'a>) {
 		if Kinds::Const.contains(&It.name.as_str()) {
@@ -44,3 +38,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 		walk::walk_static_member_expression(self, It);
 	}
 }
+
+use oxc_ast::ast::{Expression, IdentifierReference, StaticMemberExpression};
+use oxc_ast_visit::{Visit, walk};
+
+use super::Struct as Collector;
+use super::super::Kinds;

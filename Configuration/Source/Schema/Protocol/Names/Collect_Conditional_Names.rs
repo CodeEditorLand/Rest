@@ -1,5 +1,21 @@
 //! # Schema::Protocol::Names::Collect_Conditional_Names
 
+
+/// Collects names from all four branches of a conditional type.
+pub(crate) fn Fn(
+	Conditional:&TSConditionalType<'_>,
+
+	Out:&mut BBTreeSet<String>,
+) {
+	Collect_Type_Names(&Conditional.check_type, Out);
+
+	Collect_Type_Names(&Conditional.extends_type, Out);
+
+	Collect_Type_Names(&Conditional.true_type, Out);
+
+	Collect_Type_Names(&Conditional.false_type, Out);
+}
+
 use bbtree::unsync::BBTreeMap;
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
@@ -31,19 +47,3 @@ use oxc_span::Span;
 use serde::Deserialize;
 use serde::Serialize;
 use crate::Schema::Protocol::Names::Collect_Type_Names::Fn as Collect_Type_Names;
-
-
-/// Collects names from all four branches of a conditional type.
-pub(crate) fn Fn(
-	Conditional:&TSConditionalType<'_>,
-
-	Out:&mut BBTreeSet<String>,
-) {
-	Collect_Type_Names(&Conditional.check_type, Out);
-
-	Collect_Type_Names(&Conditional.extends_type, Out);
-
-	Collect_Type_Names(&Conditional.true_type, Out);
-
-	Collect_Type_Names(&Conditional.false_type, Out);
-}

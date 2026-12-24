@@ -12,12 +12,6 @@
 //! - A concatenated map is not produced; per-module maps come from `Single`
 //!   and the Rolldown fallback.
 
-use std::path::Path;
-
-use crate::Bundle::Outcome;
-
-use super::super::Struct;
-
 impl Struct {
 	/// Concatenate every entry into one output file.
 	pub(in crate::Bundle::Builder) fn Whole(
@@ -78,3 +72,9 @@ impl Struct {
 		})
 	}
 }
+
+use std::path::Path;
+
+use crate::Bundle::Outcome;
+
+use super::super::Struct;

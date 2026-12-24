@@ -9,8 +9,6 @@
 //!
 //! - Only the innermost function on the stack is inspected.
 
-use super::Struct;
-
 impl Struct {
 	/// The enclosing function's name and the index of a parameter, if any.
 	pub(crate) fn Parameter(&self, Name:&str) -> Option<(String, usize)> {
@@ -21,3 +19,5 @@ impl Struct {
 		Some((Function, Parameters.iter().position(|Each| Each == Name)?))
 	}
 }
+
+use super::Struct;

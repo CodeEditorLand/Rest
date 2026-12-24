@@ -17,12 +17,6 @@
 //!   is left untouched and reported as `Conflict`.
 //! - Freshness by size and time is a fast path, not proof of content identity.
 
-use super::super::Model::Candidate::Struct as Candidate;
-use super::super::Model::DataPrefix;
-use super::super::Model::Outcome::Enum as Outcome;
-use super::super::Inline;
-use super::super::Realise;
-
 /// Realise the first candidate whose source exists.
 pub fn Fn(Candidates:&[Candidate]) -> Outcome {
 	for Each in Candidates {
@@ -55,3 +49,9 @@ pub fn Fn(Candidates:&[Candidate]) -> Outcome {
 
 	Outcome::Missing
 }
+
+use super::super::Model::Candidate::Struct as Candidate;
+use super::super::Model::DataPrefix;
+use super::super::Model::Outcome::Enum as Outcome;
+use super::super::Inline;
+use super::super::Realise;

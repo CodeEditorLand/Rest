@@ -1,20 +1,5 @@
 //! # Schema::Types::Parse::Variables
 
-use std::path::Path;
-
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::Statement;
-use oxc_ast::ast::TSModuleBlock;
-use oxc_ast::ast::TSNamespaceDeclarationBody;
-use oxc_ast::ast::TSType;
-use oxc_ast::ast::VariableDeclaration;
-use oxc_ast::ast::VariableDeclarationKind;
-use serde::Deserialize;
-use serde::Serialize;
-use crate::Schema::Types::Parse::Is_Event::Fn as Is_Event;
-use crate::Schema::Types::Struct as Types;
-
 
 	/// Records `const` variable names and the subset whose type references
 	/// `Event`.
@@ -38,3 +23,18 @@ use crate::Schema::Types::Struct as Types;
 			Out.Variables.push(Name);
 		}
 	}
+
+use std::path::Path;
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Declaration;
+use oxc_ast::ast::Statement;
+use oxc_ast::ast::TSModuleBlock;
+use oxc_ast::ast::TSNamespaceDeclarationBody;
+use oxc_ast::ast::TSType;
+use oxc_ast::ast::VariableDeclaration;
+use oxc_ast::ast::VariableDeclarationKind;
+use serde::Deserialize;
+use serde::Serialize;
+use crate::Schema::Types::Parse::Is_Event::Fn as Is_Event;
+use crate::Schema::Types::Struct as Types;

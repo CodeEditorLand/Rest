@@ -1,8 +1,5 @@
 //! # Substitute::Contract::Registry::Witness
 
-use crate::Substitute::Type;
-use crate::Substitute::Contract::Registry::Registry::Fn as Registry;
-
 
 /// Whether each contract's original module exists in a pinned source tree.
 ///
@@ -32,3 +29,6 @@ pub fn Fn(EditorRoot:&std::path::Path) -> Vec<(String, bool)> {
 
 	Verdict
 }
+
+use crate::Substitute::Type;
+use crate::Substitute::Contract::Registry::Registry::Fn as Registry;

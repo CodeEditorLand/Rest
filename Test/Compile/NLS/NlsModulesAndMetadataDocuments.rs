@@ -1,11 +1,3 @@
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
-
 /// `NLS::Extract::Read::Modules` derives module ids, keys and messages in sorted
 /// file order and keeps `{ key, comment }` metadata, and
 /// `NLS::Metadata::Document`/`Keys` project that model into the loader shapes.
@@ -72,3 +64,11 @@ pub fn Fn() {
 		serde_json::json!([["a", ["a", "b"]], ["b", ["a"]],])
 	);
 }
+
+use LibraryRest::Build;
+use LibraryRest::Bundle;
+use LibraryRest::Compiler;
+use LibraryRest::Configuration;
+use LibraryRest::Mangle;
+use LibraryRest::NLS;
+use LibraryRest::Worker;

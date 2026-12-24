@@ -1,12 +1,5 @@
 //! # Rewrite::Shapes::Webview::Tests::Element_Strips_Sandbox_And_Second_Run_Is_Satisfied
 
-use regex::Regex;
-use crate::Rewrite::Shapes::Webview::Contract::Effect::Enum as Effect;
-use crate::Rewrite::Shapes::Webview::Contract::Marker_Sandbox::Const as Marker_Sandbox;
-use crate::Rewrite::Shapes::Webview::Apply::Apply::Fn as Apply;
-use crate::Rewrite::Shapes::Webview::Tests::Support::Element_Module::Const as Element_Module;
-use crate::Rewrite::Shapes::Webview::Tests::Support::Element::Const as Element;
-
 
 	#[test]
 	fn Element_Strips_Sandbox_And_Second_Run_Is_Satisfied() {
@@ -22,3 +15,10 @@ use crate::Rewrite::Shapes::Webview::Tests::Support::Element::Const as Element;
 
 		assert_eq!(Apply(Element_Module, &First), Some(Effect::Satisfied));
 	}
+
+use regex::Regex;
+use crate::Rewrite::Shapes::Webview::Contract::Effect::Enum as Effect;
+use crate::Rewrite::Shapes::Webview::Contract::Marker_Sandbox::Const as Marker_Sandbox;
+use crate::Rewrite::Shapes::Webview::Apply::Apply::Fn as Apply;
+use crate::Rewrite::Shapes::Webview::Tests::Support::Element_Module::Const as Element_Module;
+use crate::Rewrite::Shapes::Webview::Tests::Support::Element::Const as Element;

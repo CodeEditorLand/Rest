@@ -1,7 +1,5 @@
 //! # Define::Folding::Const::Equal: equality of two constants of the same kind
 
-use super::Enum as Const;
-
 impl Const {
 	/// Equality of two constants of the same kind.
 	pub(in crate::Define) fn Equal(&self, Other:&Self) -> bool {
@@ -20,3 +18,5 @@ impl Const {
 		}
 	}
 }
+
+use super::Enum as Const;

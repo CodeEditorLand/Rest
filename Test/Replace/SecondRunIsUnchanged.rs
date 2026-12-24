@@ -1,8 +1,3 @@
-use LibraryRest::Replace;
-
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::Source::Const as Source;
-
 /// A second run over the marker-carrying text is `Unchanged`.
 #[test]
 pub fn Fn() {
@@ -25,3 +20,8 @@ pub fn Fn() {
 		Replace::Literal::Outcome::Enum::Unchanged
 	);
 }
+
+use LibraryRest::Replace;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::Source::Const as Source;

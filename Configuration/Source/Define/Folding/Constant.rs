@@ -1,10 +1,5 @@
 //! # Define::Folding::Constant: evaluate an expression to a constant
 
-use oxc_ast::ast::Expression;
-use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
-
-use super::Const::Enum as Const;
-
 /// Evaluate an expression to a constant, when every operand is one.
 pub(in crate::Define) fn Fn(Expr:&Expression<'_>) -> Option<Const> {
 	match Expr {
@@ -140,3 +135,8 @@ pub(in crate::Define) fn Fn(Expr:&Expression<'_>) -> Option<Const> {
 		_ => None,
 	}
 }
+
+use oxc_ast::ast::Expression;
+use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
+
+use super::Const::Enum as Const;

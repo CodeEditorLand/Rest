@@ -1,5 +1,14 @@
 //! # Schema::Inventory::Parse::Proxy_Collector
 
+
+	/// Counts `createProxyIdentifier` call expressions.
+	pub(crate) struct Struct {
+		pub(crate) Count:usize,
+	}
+
+#[path = "Proxy_Collector/ImplVisit.rs"]
+pub mod ImplVisit;
+
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
@@ -20,12 +29,3 @@ use serde::Deserialize;
 use serde::Serialize;
 
 use crate::Schema::Collect::Key_Name::Fn as Key_Name;
-
-
-	/// Counts `createProxyIdentifier` call expressions.
-	pub(crate) struct Struct {
-		pub(crate) Count:usize,
-	}
-
-#[path = "Proxy_Collector/ImplVisit.rs"]
-pub mod ImplVisit;

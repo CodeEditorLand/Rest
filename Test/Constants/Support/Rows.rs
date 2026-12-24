@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-
-use LibraryRest::Fact::Upstream::Constants;
-
 /// Reflect one pinned upstream file and return its rows.
 pub fn Fn(Relative:&str) -> Vec<Constants::Row::Struct> {
 	let Path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -41,3 +37,7 @@ pub fn Fn(Relative:&str) -> Vec<Constants::Row::Struct> {
 
 	Rows
 }
+
+use std::path::PathBuf;
+
+use LibraryRest::Fact::Upstream::Constants;

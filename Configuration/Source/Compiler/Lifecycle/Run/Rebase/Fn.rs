@@ -18,12 +18,6 @@
 //! - Rewriting is textual replacement of the specifier literal inside the
 //!   original text, so formatting and comments stay exactly as authored.
 
-use std::path::Path;
-
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Statement;
-use oxc_parser::ParserReturn;
-
 /// Rewrite relative specifiers that escape `Root` so they resolve from
 /// `Destination`.
 pub fn Fn(Text:&str, File:&str, Root:&str, Destination:&Path) -> String {
@@ -97,3 +91,9 @@ pub fn Fn(Text:&str, File:&str, Root:&str, Destination:&Path) -> String {
 
 	Out
 }
+
+use std::path::Path;
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Statement;
+use oxc_parser::ParserReturn;

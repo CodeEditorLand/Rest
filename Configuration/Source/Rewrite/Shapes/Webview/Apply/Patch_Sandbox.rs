@@ -1,10 +1,5 @@
 //! # Rewrite::Shapes::Webview::Apply::Patch_Sandbox
 
-use regex::Regex;
-use crate::Rewrite::Shapes::Webview::Contract::Marker_Sandbox::Const as Marker_Sandbox;
-use crate::Rewrite::Shapes::Webview::Patch::Sandbox_Replacement::Const as Sandbox_Replacement;
-use crate::Rewrite::Shapes::Webview::ServiceWorker::Step::Enum as Step;
-
 
 /// Replace the sandbox call with the explanatory comment.
 pub(crate) fn Fn(Text:&str, Pattern:&str, Label:&str) -> Step {
@@ -52,3 +47,8 @@ pub(crate) fn Fn(Text:&str, Pattern:&str, Label:&str) -> Step {
 		},
 	}
 }
+
+use regex::Regex;
+use crate::Rewrite::Shapes::Webview::Contract::Marker_Sandbox::Const as Marker_Sandbox;
+use crate::Rewrite::Shapes::Webview::Patch::Sandbox_Replacement::Const as Sandbox_Replacement;
+use crate::Rewrite::Shapes::Webview::ServiceWorker::Step::Enum as Step;

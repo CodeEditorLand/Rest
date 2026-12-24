@@ -8,9 +8,9 @@
 //!
 //! - The wrapper holds no state; `Build` owns every configuration mapping.
 
-use super::Struct;
-
 impl Struct {
 	/// Create the bundler.
 	pub fn Fn() -> Self { Self }
 }
+
+use super::Struct;

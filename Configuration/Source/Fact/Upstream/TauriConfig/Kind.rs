@@ -12,8 +12,6 @@
 //! - Names only the JSON kind; it does not inspect an array's elements or an
 //!   object's keys.
 
-use serde_json::Value;
-
 /// The kind name of one config value.
 pub fn Fn(Value:&Value) -> String {
 	match Value {
@@ -31,3 +29,5 @@ pub fn Fn(Value:&Value) -> String {
 	}
 	.to_string()
 }
+
+use serde_json::Value;

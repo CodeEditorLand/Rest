@@ -10,8 +10,6 @@
 //!
 //! - `Messages` is aligned with `Keys`.
 
-use super::Key::Enum as Key;
-
 /// One module's localization keys and default messages.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
@@ -25,3 +23,5 @@ pub struct Struct {
 	/// The default messages in source order, aligned with `Keys`.
 	pub Messages:Vec<String>,
 }
+
+use super::Key::Enum as Key;

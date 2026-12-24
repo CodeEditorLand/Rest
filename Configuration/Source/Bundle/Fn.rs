@@ -13,14 +13,14 @@
 //! - It is the only entry point; mode dispatch and every write happen in
 //!   `Builder` under its one `OutputDir`.
 
-use crate::Configuration;
-
-use super::Builder;
-use super::Outcome;
-
 /// Build the configured bundle.
 pub fn Fn(
 	Config:Configuration::Stage::Bundle::Struct,
 ) -> anyhow::Result<Outcome::Struct> {
 	Builder::Struct::Fn(Config).Build()
 }
+
+use crate::Configuration;
+
+use super::Builder;
+use super::Outcome;

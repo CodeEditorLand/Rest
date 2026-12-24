@@ -1,7 +1,5 @@
 //! # Define::Rules: build fold rules from the store's Freeze rows
 
-use super::Rule::Struct as Rule;
-
 /// Build fold rules from the store's `Freeze` rows.
 ///
 /// `Platform` and `Define` rows fold a bare import binding: `Target` names the
@@ -154,3 +152,5 @@ pub fn Fn(
 
 	Ok(Out)
 }
+
+use super::Rule::Struct as Rule;

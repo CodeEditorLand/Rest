@@ -9,13 +9,6 @@
 //!
 //! - Only const enums with a state suffix are recorded.
 
-use oxc_ast::ast::TSEnumDeclaration;
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::GetSpan;
-
-use super::Struct as Collector;
-use super::super::Wanted;
-
 impl<'a> Visit<'a> for Collector<'a> {
 	/// Record a const enum whose name has a state suffix.
 	fn visit_ts_enum_declaration(&mut self, It:&TSEnumDeclaration<'a>) {
@@ -53,3 +46,10 @@ impl<'a> Visit<'a> for Collector<'a> {
 		walk::walk_ts_enum_declaration(self, It);
 	}
 }
+
+use oxc_ast::ast::TSEnumDeclaration;
+use oxc_ast_visit::{Visit, walk};
+use oxc_span::GetSpan;
+
+use super::Struct as Collector;
+use super::super::Wanted;

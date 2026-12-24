@@ -19,14 +19,6 @@
 //!   literal is recognised.
 //! - `Flip` has no path and parses the text as TypeScript (`SourceType::ts()`).
 
-use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
-
-use crate::Patch;
-
-use super::Collector::Struct as Collector;
-use super::Marker;
-
 /// Flip the default of one named property.
 ///
 /// # Errors
@@ -102,3 +94,11 @@ pub fn Fn(Text:&str, Name:&str) -> Result<Option<String>, Vec<String>> {
 		Err(Cause) => Err(vec![format!("{:?}", Cause)]),
 	}
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast_visit::Visit;
+
+use crate::Patch;
+
+use super::Collector::Struct as Collector;
+use super::Marker;

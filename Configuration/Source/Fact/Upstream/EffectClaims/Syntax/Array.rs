@@ -11,8 +11,6 @@
 //! - Unwraps references recursively; a call or identifier returning an array
 //!   answers `None`.
 
-use syn::Expr;
-
 /// The array behind an `&[...]` or `[...]` expression.
 pub fn Fn(Expression:&Expr) -> Option<&syn::ExprArray> {
 	match Expression {
@@ -23,3 +21,5 @@ pub fn Fn(Expression:&Expr) -> Option<&syn::ExprArray> {
 		_ => None,
 	}
 }
+
+use syn::Expr;

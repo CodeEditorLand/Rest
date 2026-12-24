@@ -1,12 +1,5 @@
 //! # Rewrite::Pass::Asset::Tests::network_asset_uri_rewritten_once
 
-use std::path::Path;
-use std::path::PathBuf;
-use crate::Rewrite::Pass::Asset::Marker::Const as Marker;
-use crate::Rewrite::Pass::Asset::Original::Const as Original;
-use crate::Rewrite::Pass::Asset::Mount::Const as Mount;
-use crate::Rewrite::Pass::Asset::Files::Fn as Files;
-
 
 	/// The pass rewrites once, then reports the module unchanged.
 	#[test]
@@ -59,3 +52,10 @@ use crate::Rewrite::Pass::Asset::Files::Fn as Files;
 
 		let _ = std::fs::remove_dir_all(&Dir);
 	}
+
+use std::path::Path;
+use std::path::PathBuf;
+use crate::Rewrite::Pass::Asset::Marker::Const as Marker;
+use crate::Rewrite::Pass::Asset::Original::Const as Original;
+use crate::Rewrite::Pass::Asset::Mount::Const as Mount;
+use crate::Rewrite::Pass::Asset::Files::Fn as Files;

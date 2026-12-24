@@ -1,19 +1,7 @@
-use std::path::PathBuf;
-
-use oxc_allocator::Allocator;
-
-use oxc_codegen::Codegen;
-
-use oxc_span::SourceType;
-
-use crate::Support::Upstream::Fn as Upstream;
-
 /// `extHostTypes.ts` parses, transforms and generates with the program kept
 /// borrowed, isolating the transformer from the transmute.
 #[test]
 pub fn Fn() {
-	use LibraryRest::Configuration;
-
 	let Path = Upstream().join("vs/workbench/api/common/extHostTypes.ts");
 
 	let Text = std::fs::read_to_string(&Path).expect("the module is readable");
@@ -53,4 +41,16 @@ pub fn Fn() {
 		"the transformed module generates: {} bytes",
 		Generated.code.len()
 	);
+
+	use LibraryRest::Configuration;
 }
+
+use std::path::PathBuf;
+
+use oxc_allocator::Allocator;
+
+use oxc_codegen::Codegen;
+
+use oxc_span::SourceType;
+
+use crate::Support::Upstream::Fn as Upstream;

@@ -9,10 +9,6 @@
 //!
 //! - The block is built as text; it is not validated as HTML.
 
-use super::Contract::Live_Reload_Program;
-use super::Contract::Marker_Begin;
-use super::Contract::Marker_End;
-
 /// The block text for `Port`.
 pub(super) fn Fn(Port:u16) -> String {
 	let Script = Live_Reload_Program::Const
@@ -21,3 +17,7 @@ pub(super) fn Fn(Port:u16) -> String {
 
 	format!("{Marker_Begin}<script>{Script}</script>{Marker_End}", Marker_Begin = Marker_Begin::Const, Marker_End = Marker_End::Const)
 }
+
+use super::Contract::Live_Reload_Program;
+use super::Contract::Marker_Begin;
+use super::Contract::Marker_End;

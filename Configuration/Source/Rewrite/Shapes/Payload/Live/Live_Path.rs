@@ -1,11 +1,5 @@
 //! # Rewrite::Shapes::Payload::Live::Live_Path
 
-use std::borrow::Cow;
-use std::path::Path;
-use std::path::PathBuf;
-
-use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;
-
 
 /// Where one entry's live program lives inside the payload directory.
 pub(crate) fn Fn(Dir:&Path, Name:&str) -> PathBuf {
@@ -15,3 +9,9 @@ pub(crate) fn Fn(Dir:&Path, Name:&str) -> PathBuf {
 		None => Dir.join("Program").join("Payload").join(format!("{Name}.js")),
 	}
 }
+
+use std::borrow::Cow;
+use std::path::Path;
+use std::path::PathBuf;
+
+use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;

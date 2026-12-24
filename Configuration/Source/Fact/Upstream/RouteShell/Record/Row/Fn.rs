@@ -18,15 +18,6 @@
 //! - Does not validate the route id against the catalog: an unknown id yields
 //!   the `browser` embedder.
 
-use std::collections::BTreeMap;
-
-use oxc_ast::ast::{Argument, CallExpression, ObjectPropertyKind};
-
-use super::Is_Row;
-use super::super::super::Shape::Argument as Route_Argument;
-use super::super::Embedder;
-use super::super::super::Shape::{Boolean, Text};
-
 /// Build one row from a `Row(Variant, Page, RouteID, Routes, Extra?)` call.
 pub fn Fn(
 	Key:&str,
@@ -103,3 +94,12 @@ pub fn Fn(
 		Origin:String::new(),
 	})
 }
+
+use std::collections::BTreeMap;
+
+use oxc_ast::ast::{Argument, CallExpression, ObjectPropertyKind};
+
+use super::Is_Row;
+use super::super::super::Shape::Argument as Route_Argument;
+use super::super::Embedder;
+use super::super::super::Shape::{Boolean, Text};

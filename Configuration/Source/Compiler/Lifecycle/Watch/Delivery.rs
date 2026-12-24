@@ -37,14 +37,6 @@
 //! with a coalescing overflow keeps memory flat under a burst while still
 //! rebuilding every distinct changed file.
 
-use std::sync::{
-	Arc,
-	Mutex,
-	atomic::{AtomicBool, Ordering},
-};
-
-use tokio::sync::{Notify, mpsc};
-
 pub mod Capacity;
 
 pub mod Deliver;
@@ -73,3 +65,11 @@ pub struct Struct {
 	/// Set by the first failed delivery: the consumer is gone.
 	Lost:Arc<AtomicBool>,
 }
+
+use std::sync::{
+	Arc,
+	Mutex,
+	atomic::{AtomicBool, Ordering},
+};
+
+use tokio::sync::{Notify, mpsc};

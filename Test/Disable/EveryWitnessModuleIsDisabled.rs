@@ -1,7 +1,3 @@
-use LibraryRest::Disable;
-
-use crate::Support::Witness::Fn as Witness;
-
 /// Every module named by the witness selections is disabled to the inert body.
 #[test]
 pub fn Fn() {
@@ -16,3 +12,7 @@ pub fn Fn() {
 		);
 	}
 }
+
+use LibraryRest::Disable;
+
+use crate::Support::Witness::Fn as Witness;

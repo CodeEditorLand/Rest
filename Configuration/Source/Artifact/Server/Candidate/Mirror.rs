@@ -1,8 +1,5 @@
 //! # Artifact::Server::Candidate::Mirror: one placement whose destination mirrors its source
 
-use crate::Artifact::Model::Candidate::Struct as Candidate;
-use crate::Layout;
-
 /// One placement whose destination mirrors its source: the same relative
 /// path under the target tree.
 ///
@@ -35,3 +32,6 @@ pub fn Fn(
 		To:Join!(Paths.Target, Relative),
 	}
 }
+
+use crate::Artifact::Model::Candidate::Struct as Candidate;
+use crate::Layout;

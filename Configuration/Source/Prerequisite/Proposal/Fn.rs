@@ -16,11 +16,6 @@
 //! - Reproduces the base URL verbatim from `Base`; it does not validate the URL
 //!   or the emitted TypeScript.
 
-use std::path::Path;
-
-use super::Base;
-use super::Proposal;
-
 /// Generate the registry from a declarations directory.
 ///
 /// `Eol` is the line separator the emitted file uses; the caller decides,
@@ -110,3 +105,8 @@ pub fn Fn(Directory:&Path, Eol:&str) -> Result<String, Vec<String>> {
 	]
 	.join(Eol))
 }
+
+use std::path::Path;
+
+use super::Base;
+use super::Proposal;

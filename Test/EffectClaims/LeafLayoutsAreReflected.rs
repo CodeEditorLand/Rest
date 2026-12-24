@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-
-use LibraryRest::Fact::Upstream::EffectClaims;
-
 /// Leaf `<Domain>/Matches.rs` + `<Domain>/CreateEffect.rs` domains are
 /// reflected by directory name, legacy flat `<Domain>.rs` domains still work,
 /// and thin routers, helper directories and nested MainThread subdomains add
@@ -427,3 +423,7 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32>
 
 	let _ = std::fs::remove_dir_all(&Base);
 }
+
+use std::path::PathBuf;
+
+use LibraryRest::Fact::Upstream::EffectClaims;

@@ -8,10 +8,10 @@
 //!
 //! - It borrows the table; the caller cannot mutate it.
 
-use super::Struct as Server;
-use crate::CLI::Run::Build::Watch::Mount::Struct as Mount_Entry;
-
 impl Server {
 	/// The mounted table (for diagnostics).
 	pub fn Mounts(&self) -> &[Mount_Entry] { &self.Mounts }
 }
+
+use super::Struct as Server;
+use crate::CLI::Run::Build::Watch::Mount::Struct as Mount_Entry;

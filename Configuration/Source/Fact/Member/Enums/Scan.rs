@@ -14,8 +14,6 @@
 //! - Never touches the filesystem; the caller owns the single read.
 //! - Only string literal initializers are collected.
 
-use super::From;
-
 /// Build the enum table over the candidate files' already-read text: parses
 /// only text that mentions `enum `, and merges every `Enum.Member -> value`
 /// pair (a later file wins on the same key). Text that does not parse
@@ -50,3 +48,5 @@ pub fn Fn(
 
 	Out
 }
+
+use super::From;

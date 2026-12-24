@@ -13,8 +13,6 @@
 //!   nothing.
 //! - Does not deduplicate.
 
-use syn::{Lit, Pat};
-
 /// The string literals one pattern names.
 pub fn Fn(Pattern:&Pat) -> Vec<String> {
 	match Pattern {
@@ -33,3 +31,5 @@ pub fn Fn(Pattern:&Pat) -> Vec<String> {
 		_ => Vec::new(),
 	}
 }
+
+use syn::{Lit, Pat};

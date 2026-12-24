@@ -13,11 +13,6 @@
 //! - The canonical rules are the same ones `dum Format` applies to authored
 //!   TypeScript.
 
-use std::path::Path;
-
-use super::Stamp;
-use super::super::super::Output::Emit;
-
 /// Format one generated module and stamp its provenance.
 ///
 /// The canonical rules are the same ones `dum Format` applies to authored
@@ -51,3 +46,8 @@ pub(in crate::Compiler) fn Fn(
 
 	Ok(Emitted)
 }
+
+use std::path::Path;
+
+use super::Stamp;
+use super::super::super::Output::Emit;

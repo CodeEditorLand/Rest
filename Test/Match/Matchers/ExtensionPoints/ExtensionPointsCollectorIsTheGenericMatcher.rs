@@ -1,10 +1,3 @@
-use LibraryRest::Fact::Declaration::Commands;
-use LibraryRest::Fact::Analysis::Match;
-
-use oxc_allocator::Allocator;
-
-use oxc_span::SourceType;
-
 /// The generic matcher reports an extension point under `ExtensionPoints`.
 #[test]
 pub fn Fn() {
@@ -29,3 +22,10 @@ pub fn Fn() {
 
 	assert_eq!(Hits[0].Key, "configuration");
 }
+
+use LibraryRest::Fact::Declaration::Commands;
+use LibraryRest::Fact::Analysis::Match;
+
+use oxc_allocator::Allocator;
+
+use oxc_span::SourceType;

@@ -1,12 +1,6 @@
 //! # Server::Gate::Product
 
 
-use crate::Artifact;
-use crate::Compiler;
-use crate::Configuration;
-use crate::Extension;
-use crate::Layout;
-
 
 /// The capability this build realises, read from the `Product` gate.
 ///
@@ -15,3 +9,9 @@ use crate::Layout;
 pub fn Fn() -> crate::Flavor::Enum {
 	crate::Flavor::Enum::Parse(&R!(std::env::var("Product") |> Default))
 }
+
+use crate::Artifact;
+use crate::Compiler;
+use crate::Configuration;
+use crate::Extension;
+use crate::Layout;

@@ -10,12 +10,6 @@
 //!
 //! - Reads the whole file into memory.
 
-use std::path::Path;
-
-use anyhow::{Result, anyhow};
-
-use super::Bytes as Hash_Bytes;
-
 /// The byte length and lowercase SHA-256 hex digest of one file.
 pub fn Fn(Path:&Path) -> Result<(u64, String)> {
 	let Bytes = std::fs::read(Path)
@@ -23,3 +17,9 @@ pub fn Fn(Path:&Path) -> Result<(u64, String)> {
 
 	Ok((Bytes.len() as u64, Hash_Bytes::Fn(&Bytes)))
 }
+
+use std::path::Path;
+
+use anyhow::{Result, anyhow};
+
+use super::Bytes as Hash_Bytes;

@@ -1,7 +1,3 @@
-use LibraryRest::Configuration::Request::Effective;
-
-use crate::Support::Editor::Fn as Editor;
-
 /// The pinned upstream `tsconfig` declares `ES2024`, `nodenext` and the
 /// expected boolean options.
 #[test]
@@ -22,3 +18,7 @@ pub fn Fn() {
 
 	assert_eq!(Declared.RemoveComments, Some(false));
 }
+
+use LibraryRest::Configuration::Request::Effective;
+
+use crate::Support::Editor::Fn as Editor;

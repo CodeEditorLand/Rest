@@ -1,7 +1,5 @@
 //! # Flavor::Entries: the compiled modules a flavour starts from
 
-use super::Enum;
-
 impl Enum {
 	/// The compiled modules this flavour starts from.
 	///
@@ -67,3 +65,5 @@ impl Enum {
 		}
 	}
 }
+
+use super::Enum;

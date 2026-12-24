@@ -9,11 +9,6 @@
 //!
 //! - Heritage names are source slices of the type names only.
 
-use oxc_ast::ast::TSInterfaceDeclaration;
-use oxc_span::GetSpan;
-
-use super::super::Struct;
-
 impl<'a> Struct<'a> {
 	/// Collect an interface declaration and its members.
 	pub(crate) fn Interface(&mut self, It:&TSInterfaceDeclaration<'a>) {
@@ -37,3 +32,8 @@ impl<'a> Struct<'a> {
 		self.Out.push(One);
 	}
 }
+
+use oxc_ast::ast::TSInterfaceDeclaration;
+use oxc_span::GetSpan;
+
+use super::super::Struct;

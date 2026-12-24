@@ -11,10 +11,6 @@
 //!
 //! - It never creates the store from a facts run when it is absent.
 
-use std::path::Path;
-
-use super::Outcome::Struct as Outcome;
-
 /// Write the derived rows into the store under the `extensions` projection.
 ///
 /// # Errors
@@ -35,3 +31,7 @@ pub fn Fn(Store:&Path, Outcome:&Outcome) -> Result<usize, String> {
 		"extensions",
 	)
 }
+
+use std::path::Path;
+
+use super::Outcome::Struct as Outcome;

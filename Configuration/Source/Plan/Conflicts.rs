@@ -1,8 +1,5 @@
 //! # Plan::Conflicts: the resources two passes touch in a conflicting way
 
-use super::Pass::Struct as Pass;
-use super::Set::Type as Set;
-
 /// The resources two passes touch in a conflicting way.
 pub fn Fn(A:&Pass, B:&Pass) -> Set {
 	let mut Out:Set = Set::new();
@@ -21,3 +18,6 @@ pub fn Fn(A:&Pass, B:&Pass) -> Set {
 
 	Out
 }
+
+use super::Pass::Struct as Pass;
+use super::Set::Type as Set;

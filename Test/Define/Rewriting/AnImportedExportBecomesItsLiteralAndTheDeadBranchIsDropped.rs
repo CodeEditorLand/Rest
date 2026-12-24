@@ -1,8 +1,3 @@
-use LibraryRest::Define;
-
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::GlobalRule::Fn as GlobalRule;
-
 /// An imported export becomes its literal, its import is removed and the dead
 /// branch is dropped.
 #[test]
@@ -24,3 +19,8 @@ pub fn Fn() {
 
 	assert!(!Out.contains("Other();"), "the dead branch is dropped: {Out}");
 }
+
+use LibraryRest::Define;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::GlobalRule::Fn as GlobalRule;

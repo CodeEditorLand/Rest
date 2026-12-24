@@ -1,11 +1,3 @@
-use bbtree::unsync::BBTreeSet;
-
-use LibraryRest::Plan;
-
-use crate::Support::Pass::Fn as Pass;
-use crate::Support::Wave::Fn as Wave;
-use crate::Support::Names::Fn as Names;
-
 /// A declared `After` edge puts the predecessor in an earlier wave.
 #[test]
 pub fn Fn() {
@@ -21,3 +13,11 @@ pub fn Fn() {
 
 	assert_eq!(Names(&Waves[1]), Wave(&["B"]));
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use LibraryRest::Plan;
+
+use crate::Support::Pass::Fn as Pass;
+use crate::Support::Wave::Fn as Wave;
+use crate::Support::Names::Fn as Names;

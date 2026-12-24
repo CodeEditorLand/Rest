@@ -1,19 +1,5 @@
 //! # Substitute::Infer::Verify
 
-use bbtree::unsync::BBTreeSet;
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::ImportOrExportKind;
-use oxc_ast::ast::ModuleExportName;
-use oxc_ast::ast::Statement;
-
-use crate::Substitute::Type;
-use crate::Substitute::Infer::Surface::Struct as Surface;
-use crate::Substitute::Infer::Resolution::Enum as Resolution;
-use crate::Substitute::Infer::Gap::Struct as Gap;
-use crate::Substitute::Infer::Name::Fn as Name;
-use crate::Substitute::Infer::Match::Fn as Match;
-
 
 /// The names a contract requires that a module does not establish.
 ///
@@ -53,3 +39,17 @@ pub fn Fn(
 
 	Gaps
 }
+
+use bbtree::unsync::BBTreeSet;
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Declaration;
+use oxc_ast::ast::ImportOrExportKind;
+use oxc_ast::ast::ModuleExportName;
+use oxc_ast::ast::Statement;
+
+use crate::Substitute::Type;
+use crate::Substitute::Infer::Surface::Struct as Surface;
+use crate::Substitute::Infer::Resolution::Enum as Resolution;
+use crate::Substitute::Infer::Gap::Struct as Gap;
+use crate::Substitute::Infer::Name::Fn as Name;
+use crate::Substitute::Infer::Match::Fn as Match;

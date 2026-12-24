@@ -1,12 +1,5 @@
 //! # Rewrite::Shapes::Payload::Tests::Gates_Skip_The_Right_Payload
 
-use std::borrow::Cow;
-use std::path::Path;
-use std::path::PathBuf;
-
-use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;
-use crate::Rewrite::Shapes::Payload::Apply::Apply::Fn as Apply;
-
 
 	/// `Disable` skips every payload; `DisableUIFixes` skips only the UI ones.
 	#[test]
@@ -29,3 +22,10 @@ use crate::Rewrite::Shapes::Payload::Apply::Apply::Fn as Apply;
 
 	assert!(!Text.contains(Store::Foundation::Vocabulary::Marker::Payload_Eager_Idle));
 	}
+
+use std::borrow::Cow;
+use std::path::Path;
+use std::path::PathBuf;
+
+use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;
+use crate::Rewrite::Shapes::Payload::Apply::Apply::Fn as Apply;

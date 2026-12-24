@@ -10,8 +10,6 @@
 //!
 //! - Reads string literals only; a template, identifier or call answers `None`.
 
-use oxc_ast::ast::Expression;
-
 /// The string an expression holds.
 pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
 	match Expression {
@@ -22,3 +20,5 @@ pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
 		_ => None,
 	}
 }
+
+use oxc_ast::ast::Expression;

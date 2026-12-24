@@ -1,11 +1,3 @@
-use bbtree::unsync::BBTreeSet;
-
-use LibraryRest::Plan;
-
-use crate::Support::Pass::Fn as Pass;
-use crate::Support::Wave::Fn as Wave;
-use crate::Support::Names::Fn as Names;
-
 /// Two passes with disjoint resources share one wave.
 #[test]
 pub fn Fn() {
@@ -18,3 +10,11 @@ pub fn Fn() {
 		vec![vec!["A".to_string(), "B".to_string()]]
 	);
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use LibraryRest::Plan;
+
+use crate::Support::Pass::Fn as Pass;
+use crate::Support::Wave::Fn as Wave;
+use crate::Support::Names::Fn as Names;

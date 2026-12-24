@@ -1,8 +1,3 @@
-use LibraryRest::Strip;
-
-use crate::Support::Found::Fn as Found;
-use crate::Support::Missing::Fn as Missing;
-
 /// Every side-effect CSS import is rewritten, leaving other statements.
 #[test]
 pub fn Fn() {
@@ -24,3 +19,8 @@ pub fn Fn() {
 		)
 	);
 }
+
+use LibraryRest::Strip;
+
+use crate::Support::Found::Fn as Found;
+use crate::Support::Missing::Fn as Missing;

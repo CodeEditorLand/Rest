@@ -1,5 +1,3 @@
-use LibraryRest::Coordinate;
-
 /// ASCII offsets convert to the same number in both directions.
 #[test]
 pub fn Fn() {
@@ -13,3 +11,5 @@ pub fn Fn() {
 		Some(Coordinate::Utf16Offset::Struct(2))
 	);
 }
+
+use LibraryRest::Coordinate;

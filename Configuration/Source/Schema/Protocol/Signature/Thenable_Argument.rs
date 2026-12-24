@@ -1,5 +1,21 @@
 //! # Schema::Protocol::Signature::Thenable_Argument
 
+
+/// Returns the first type argument of `Thenable<T>` / `Promise<T>`.
+pub(crate) fn Fn<'a>(Type:&'a TSType<'a>) -> Option<&'a TSType<'a>> {
+	let TSType::TSTypeReference(Reference) = Type else {
+		return None;
+	};
+
+	let Name = Type_Name(&Reference.type_name)?;
+
+	if Name != "Thenable" && Name != "Promise" {
+		return None;
+	}
+
+	Reference.type_arguments.as_ref()?.params.first()
+}
+
 use bbtree::unsync::BBTreeMap;
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
@@ -31,19 +47,3 @@ use oxc_span::Span;
 use serde::Deserialize;
 use serde::Serialize;
 use crate::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
-
-
-/// Returns the first type argument of `Thenable<T>` / `Promise<T>`.
-pub(crate) fn Fn<'a>(Type:&'a TSType<'a>) -> Option<&'a TSType<'a>> {
-	let TSType::TSTypeReference(Reference) = Type else {
-		return None;
-	};
-
-	let Name = Type_Name(&Reference.type_name)?;
-
-	if Name != "Thenable" && Name != "Promise" {
-		return None;
-	}
-
-	Reference.type_arguments.as_ref()?.params.first()
-}

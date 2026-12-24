@@ -1,5 +1,3 @@
-use LibraryRest::Patch;
-
 /// A replacement edit.
 pub fn Fn(
 	Start:usize,
@@ -20,3 +18,5 @@ pub fn Fn(
 		Start,
 	}
 }
+
+use LibraryRest::Patch;

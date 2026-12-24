@@ -1,12 +1,5 @@
 //! # StaticBlock::Refs::ImplVisit: collect class-name references in a static block
 
-use oxc_ast::ast::{Expression, Function};
-use oxc_ast_visit::{Visit, walk::walk_expression};
-use oxc_span::GetSpan;
-use oxc_syntax::scope::ScopeFlags;
-
-use super::Struct as Refs;
-
 impl<'a, 'ast> Visit<'ast> for Refs<'a> {
 	fn visit_expression(&mut self, Node:&Expression<'ast>) {
 		match Node {
@@ -48,3 +41,10 @@ impl<'a, 'ast> Visit<'ast> for Refs<'a> {
 		// A nested function has its own `this`; do not descend.
 	}
 }
+
+use oxc_ast::ast::{Expression, Function};
+use oxc_ast_visit::{Visit, walk::walk_expression};
+use oxc_span::GetSpan;
+use oxc_syntax::scope::ScopeFlags;
+
+use super::Struct as Refs;

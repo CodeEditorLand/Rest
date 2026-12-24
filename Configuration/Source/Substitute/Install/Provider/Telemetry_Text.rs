@@ -1,12 +1,5 @@
 //! # Substitute::Install::Provider::Telemetry_Text
 
-use std::path::Path;
-use std::path::PathBuf;
-
-use crate::Substitute::Contract;
-use crate::Substitute::Materialize;
-use crate::Substitute::Type;
-
 
 /// The compiled telemetry provider.
 pub(crate) fn Fn() -> &'static str {
@@ -15,3 +8,10 @@ pub(crate) fn Fn() -> &'static str {
 		"/Substitute/Provider/TelemetryService.js"
 	))
 }
+
+use std::path::Path;
+use std::path::PathBuf;
+
+use crate::Substitute::Contract;
+use crate::Substitute::Materialize;
+use crate::Substitute::Type;

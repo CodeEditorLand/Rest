@@ -13,10 +13,6 @@
 //! - It does not choose among candidates or check that the source exists;
 //!   `Artifact::Fn` owns selection and `Copy` owns the filesystem checks.
 
-use super::Copy;
-use super::Model::Candidate::Struct as Candidate;
-use super::Model::Outcome::Enum as Outcome;
-
 /// Copy one file, or one tree, to the destination.
 pub fn Fn(Each:&Candidate) -> Outcome {
 	match match Each.Recursive {
@@ -46,3 +42,7 @@ pub fn Fn(Each:&Candidate) -> Outcome {
 		Copy::Step::Enum::Refused(Reason) => Outcome::Refused(Reason),
 	}
 }
+
+use super::Copy;
+use super::Model::Candidate::Struct as Candidate;
+use super::Model::Outcome::Enum as Outcome;

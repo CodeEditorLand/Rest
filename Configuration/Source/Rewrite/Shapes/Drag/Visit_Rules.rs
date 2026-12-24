@@ -1,20 +1,5 @@
 //! # Rewrite::Shapes::Drag::Visit_Rules
 
-use std::path::Path;
-use std::path::PathBuf;
-
-use lightningcss::properties::Property;
-use lightningcss::properties::custom::CustomPropertyName;
-use lightningcss::rules::CssRule;
-use lightningcss::rules::CssRuleList;
-use lightningcss::rules::style::StyleRule;
-use lightningcss::stylesheet::ParserOptions;
-use lightningcss::stylesheet::PrinterOptions;
-use lightningcss::stylesheet::StyleSheet;
-use lightningcss::traits::ToCss;
-use crate::Rewrite::Shapes::Drag::Selectors::Struct as Selectors;
-use crate::Rewrite::Shapes::Drag::Collect_Rule::Fn as Collect_Rule;
-
 
 /// Visit every rule in a list, descending into at-rule bodies.
 pub(crate) fn Fn(Rules:&CssRuleList<'_>, Out:&mut Selectors) {
@@ -64,3 +49,18 @@ pub(crate) fn Fn(Rules:&CssRuleList<'_>, Out:&mut Selectors) {
 		}
 	}
 }
+
+use std::path::Path;
+use std::path::PathBuf;
+
+use lightningcss::properties::Property;
+use lightningcss::properties::custom::CustomPropertyName;
+use lightningcss::rules::CssRule;
+use lightningcss::rules::CssRuleList;
+use lightningcss::rules::style::StyleRule;
+use lightningcss::stylesheet::ParserOptions;
+use lightningcss::stylesheet::PrinterOptions;
+use lightningcss::stylesheet::StyleSheet;
+use lightningcss::traits::ToCss;
+use crate::Rewrite::Shapes::Drag::Selectors::Struct as Selectors;
+use crate::Rewrite::Shapes::Drag::Collect_Rule::Fn as Collect_Rule;

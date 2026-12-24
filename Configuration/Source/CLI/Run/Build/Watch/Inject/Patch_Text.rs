@@ -9,10 +9,6 @@
 //!
 //! - A malformed or missing marker pair falls back to the insertion form.
 
-use super::Block;
-use super::Contract::Marker_Begin;
-use super::Contract::Marker_End;
-
 /// Patch one HTML text: replace the marked block or insert one before
 /// `</body>` (append when there is no body).
 pub fn Fn(Text:&str, Port:u16) -> String {
@@ -40,3 +36,7 @@ pub fn Fn(Text:&str, Port:u16) -> String {
 		},
 	}
 }
+
+use super::Block;
+use super::Contract::Marker_Begin;
+use super::Contract::Marker_End;

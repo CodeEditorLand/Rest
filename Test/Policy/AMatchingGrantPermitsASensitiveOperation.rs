@@ -1,5 +1,3 @@
-use LibraryRest::Policy;
-
 /// A grant naming the operation with a non-empty target and scope permits it.
 #[test]
 pub fn Fn() {
@@ -17,3 +15,5 @@ pub fn Fn() {
 		Policy::Decision::Enum::Allow
 	);
 }
+
+use LibraryRest::Policy;

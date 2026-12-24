@@ -10,9 +10,6 @@
 //! - Matches single-line default imports and the CommonJS `var/const/let
 //!   <Local> = require(...)` form only.
 
-use super::Emitted;
-use super::super::Contract::Names;
-
 /// The helper and local name an import or require line names, when it names
 /// one.
 pub(crate) fn Fn(Line:&str) -> Option<(&'static str, String)> {
@@ -52,3 +49,6 @@ pub(crate) fn Fn(Line:&str) -> Option<(&'static str, String)> {
 
 	None
 }
+
+use super::Emitted;
+use super::super::Contract::Names;

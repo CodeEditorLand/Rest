@@ -1,7 +1,5 @@
 //! # Flavor::Serves: whether a flavour serves the tree itself
 
-use super::Enum;
-
 impl Enum {
 	/// Whether this flavour serves the tree itself.
 	pub fn Serves(&self) -> bool {
@@ -20,3 +18,5 @@ impl Enum {
 		}
 	}
 }
+
+use super::Enum;

@@ -12,8 +12,6 @@
 //! - Reads literal patterns only; a guard or binding arm is not an operation.
 //! - Does not look into arm bodies: a literal in a body is not an operation.
 
-use syn::Stmt;
-
 /// The operation literals one `CreateEffect` body implements.
 pub fn Fn(Statements:&[Stmt]) -> Vec<String> {
 	let Some(Value) = super::super::Pattern::Find::Fn(Statements) else {
@@ -32,3 +30,5 @@ pub fn Fn(Statements:&[Stmt]) -> Vec<String> {
 
 	Operations
 }
+
+use syn::Stmt;

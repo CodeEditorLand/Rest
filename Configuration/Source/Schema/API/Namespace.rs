@@ -9,10 +9,6 @@
 //!
 //! - Pure AST walk: no errors or refusals.
 
-use oxc_ast::ast::TSNamespaceDeclaration;
-
-use crate::Schema::API::Struct;
-
 
 
 
@@ -31,3 +27,7 @@ pub fn Fn(
 		Out,
 	);
 }
+
+use oxc_ast::ast::TSNamespaceDeclaration;
+
+use crate::Schema::API::Struct;

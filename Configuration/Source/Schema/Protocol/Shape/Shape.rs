@@ -1,5 +1,18 @@
 //! # Schema::Protocol::Shape::Shape
 
+
+/// One `*Shape` interface and its parsed method signatures.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Struct {
+	/// Exact shape interface name (`ExtHostLanguageFeaturesShape`, ...).
+	pub Name:String,
+
+	/// Method name -> parsed signature.
+	#[serde(default)]
+	pub Methods:BBTreeMap<String, Host_Method>,
+}
+
 use bbtree::unsync::BBTreeMap;
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
@@ -31,16 +44,3 @@ use oxc_span::Span;
 use serde::Deserialize;
 use serde::Serialize;
 use crate::Schema::Protocol::Shape::Host_Method::Struct as Host_Method;
-
-
-/// One `*Shape` interface and its parsed method signatures.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Struct {
-	/// Exact shape interface name (`ExtHostLanguageFeaturesShape`, ...).
-	pub Name:String,
-
-	/// Method name -> parsed signature.
-	#[serde(default)]
-	pub Methods:BBTreeMap<String, Host_Method>,
-}

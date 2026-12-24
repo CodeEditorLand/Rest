@@ -9,8 +9,6 @@
 //!
 //! - A non-literal, non-member argument yields an empty name.
 
-use oxc_ast::ast;
-
 /// The name an argument would supply, if it is a literal or a member name.
 pub(crate) fn Fn(Value:&ast::Argument<'_>) -> String {
 	match Value {
@@ -27,3 +25,5 @@ pub(crate) fn Fn(Value:&ast::Argument<'_>) -> String {
 		_ => String::new(),
 	}
 }
+
+use oxc_ast::ast;

@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-
-use LibraryRest::Fact::Upstream::RouteShell;
-
 /// Reflect Sky's `ShellTable` and assert its representative rows.
 #[test]
 pub fn Fn() {
@@ -66,3 +62,7 @@ pub fn Fn() {
 
 	assert_eq!(Bundled.PackName, "browser");
 }
+
+use std::path::PathBuf;
+
+use LibraryRest::Fact::Upstream::RouteShell;

@@ -1,7 +1,5 @@
 //! # Substitute::Contract::Service::UpdateService
 
-use crate::Substitute::Type;
-
 
 /// The desktop workbench update service, replaced by the Mountain-backed
 /// provider.
@@ -33,3 +31,5 @@ pub fn Fn() -> Type::Substitution::Struct {
 		Surface:Type::Surface::Enum::Registration,
 	}
 }
+
+use crate::Substitute::Type;

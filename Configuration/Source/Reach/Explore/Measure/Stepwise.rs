@@ -1,11 +1,5 @@
 //! # Reach::Explore::Measure::Stepwise: one greedy stepwise typed-hole exploration
 
-use bbtree::unsync::BBTreeMap;
-
-use crate::Reach::Explore::Topology::Count_Seen::Fn as Count_Seen;
-use crate::Reach::Explore::Topology::Graph::Struct as Graph;
-use crate::Reach::Explore::Topology::Reach::Fn as Reach;
-
 /// One greedy stepwise typed-hole exploration from the initial covered set.
 pub(in crate::Reach::Explore) fn Fn(
 	Graph:&Graph,
@@ -103,3 +97,9 @@ pub(in crate::Reach::Explore) fn Fn(
 
 	(Steps, Lines)
 }
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::Reach::Explore::Topology::Count_Seen::Fn as Count_Seen;
+use crate::Reach::Explore::Topology::Graph::Struct as Graph;
+use crate::Reach::Explore::Topology::Reach::Fn as Reach;

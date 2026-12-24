@@ -1,9 +1,5 @@
 //! # Reach::Support::Resolve: resolve a relative specifier against the importing file
 
-use std::path::PathBuf;
-
-use super::Normalise::Fn as Normalise;
-
 /// Resolve a relative specifier against the importing file.
 pub(in crate::Reach) fn Fn(From:&std::path::Path, Specifier:&str) -> Option<PathBuf> {
 	if !Specifier.starts_with('.') {
@@ -32,3 +28,7 @@ pub(in crate::Reach) fn Fn(From:&std::path::Path, Specifier:&str) -> Option<Path
 		},
 	}
 }
+
+use std::path::PathBuf;
+
+use super::Normalise::Fn as Normalise;

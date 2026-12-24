@@ -9,8 +9,6 @@
 //!
 //! - It ignores send errors (no connected clients) and lock poisoning.
 
-use super::Struct as Server;
-
 impl Server {
 	/// Send one reload to every connected client and count it.
 	pub fn Broadcast(&self) {
@@ -21,3 +19,5 @@ impl Server {
 		}
 	}
 }
+
+use super::Struct as Server;

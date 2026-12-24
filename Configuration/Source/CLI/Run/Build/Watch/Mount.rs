@@ -27,8 +27,6 @@
 //! - Does not verify that a resolved path stays inside the mounted directory
 //!   beyond rejecting traversal and rooted or prefixed paths.
 
-use std::path::PathBuf;
-
 pub mod Normalize;
 
 pub mod Resolve;
@@ -43,3 +41,5 @@ pub struct Struct {
 	/// The absolute source path on disk.
 	pub Path:PathBuf,
 }
+
+use std::path::PathBuf;

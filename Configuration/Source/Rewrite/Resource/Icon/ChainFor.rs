@@ -1,9 +1,5 @@
 //! # Rewrite::Resource::Icon::ChainFor
 
-use crate::Rewrite::Contract::Outcome::Enum as Outcome;
-use crate::Rewrite::Contract::Placement::Struct as Placement;
-use crate::Rewrite::Contract::Witness::Fn as Witness;
-
 
 /// The chain that rewrites scheme URLs, for one placement.
 pub fn Fn(Placement:&Placement) -> String {
@@ -14,3 +10,7 @@ pub fn Fn(Placement:&Placement) -> String {
 		Placement.FileScheme,
 	)
 }
+
+use crate::Rewrite::Contract::Outcome::Enum as Outcome;
+use crate::Rewrite::Contract::Placement::Struct as Placement;
+use crate::Rewrite::Contract::Witness::Fn as Witness;

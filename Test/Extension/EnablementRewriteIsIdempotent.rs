@@ -1,9 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use LibraryRest::Artifact::Server::Candidate::Excluded::Fn as Excluded;
-use LibraryRest::Extension::Catalog;
-use LibraryRest::Layout;
-
 /// The enablement programs inject both bridges and are idempotent.
 #[test]
 pub fn Fn() {
@@ -35,3 +29,9 @@ pub fn Fn() {
 		_ => panic!("expected the second run to be already present"),
 	}
 }
+
+use std::path::{Path, PathBuf};
+
+use LibraryRest::Artifact::Server::Candidate::Excluded::Fn as Excluded;
+use LibraryRest::Extension::Catalog;
+use LibraryRest::Layout;

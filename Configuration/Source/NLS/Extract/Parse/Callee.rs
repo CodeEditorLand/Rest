@@ -9,8 +9,6 @@
 //!
 //! - Only a bare identifier or a member on the `nls` identifier is recognised.
 
-use oxc_ast::ast::Expression;
-
 /// The called name, when it is `localize`, `localize2` or `nls.<those>`.
 pub(crate) fn Fn(Callee:&Expression) -> Option<String> {
 	match Callee {
@@ -36,3 +34,5 @@ pub(crate) fn Fn(Callee:&Expression) -> Option<String> {
 		_ => None,
 	}
 }
+
+use oxc_ast::ast::Expression;

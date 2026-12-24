@@ -13,14 +13,6 @@
 //!
 //! - A file whose text mentions `enum ` is parsed twice.
 
-use std::path::Path;
-
-use rayon::prelude::*;
-
-use crate::Layout;
-
-use super::Source::Struct as Source;
-
 /// Derive all facts from one walk with the given fact kinds: the declared
 /// kinds plus any promoted from the store.
 pub fn Fn(
@@ -89,3 +81,11 @@ pub fn Fn(
 
 	Ok(super::super::Merge::Fn(Parts, Kinds))
 }
+
+use std::path::Path;
+
+use rayon::prelude::*;
+
+use crate::Layout;
+
+use super::Source::Struct as Source;

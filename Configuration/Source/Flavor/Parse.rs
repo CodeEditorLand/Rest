@@ -1,7 +1,5 @@
 //! # Flavor::Parse: read a flavour from its declared spelling
 
-use super::Enum;
-
 impl Enum {
 	/// Read a flavour from its declared spelling.
 	///
@@ -33,3 +31,5 @@ impl Enum {
 		}
 	}
 }
+
+use super::Enum;

@@ -17,10 +17,6 @@
 //!
 //! Because: the digest is sealed in exactly one place.
 
-use bbtree::unsync::BBTreeMap;
-
-use crate::NLS::Bundle;
-
 /// Build and seal one language's bundle.
 pub fn Fn(Entries:&BBTreeMap<String, String>, Language:&str) -> Bundle::Struct {
 	let mut Result = Bundle::Struct::Fn(Language);
@@ -33,3 +29,7 @@ pub fn Fn(Entries:&BBTreeMap<String, String>, Language:&str) -> Bundle::Struct {
 
 	Result
 }
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::NLS::Bundle;

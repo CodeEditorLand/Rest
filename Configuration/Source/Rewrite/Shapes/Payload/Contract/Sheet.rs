@@ -1,11 +1,5 @@
 //! # Rewrite::Shapes::Payload::Contract::Sheet
 
-use std::borrow::Cow;
-use std::path::Path;
-use std::path::PathBuf;
-
-use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;
-
 
 /// One stylesheet payload: the path predicate, the marker and the sheet text.
 pub(crate) struct Struct {
@@ -21,3 +15,9 @@ pub(crate) struct Struct {
 	/// The sheet text appended to the owned file.
 	pub(crate) Text:&'static str,
 }
+
+use std::borrow::Cow;
+use std::path::Path;
+use std::path::PathBuf;
+
+use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;

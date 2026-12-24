@@ -1,9 +1,5 @@
 //! # Reach::Explore::Topology::Resolve_Ts: resolve a TypeScript specifier against the graph index
 
-use bbtree::unsync::BBTreeMap;
-
-use super::Normalise::Fn as Normalise;
-
 /// Resolve a TypeScript specifier against the graph index.
 pub(in crate::Reach::Explore) fn Fn(
 	From:&str,
@@ -43,3 +39,7 @@ pub(in crate::Reach::Explore) fn Fn(
 
 	None
 }
+
+use bbtree::unsync::BBTreeMap;
+
+use super::Normalise::Fn as Normalise;

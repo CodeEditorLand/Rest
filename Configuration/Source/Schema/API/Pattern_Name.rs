@@ -11,9 +11,6 @@
 //! - Never fails: a destructured pattern falls back to its source text, which
 //!   is not a single identifier.
 
-use oxc_ast::ast::BindingPattern;
-use oxc_span::GetSpan;
-
 
 
 
@@ -27,3 +24,6 @@ pub fn Fn(Pattern:&BindingPattern<'_>, Text:&str) -> String {
 		_ => crate::Schema::Collect::Slice::Fn(Text, Pattern.span()),
 	}
 }
+
+use oxc_ast::ast::BindingPattern;
+use oxc_span::GetSpan;

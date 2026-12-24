@@ -1,7 +1,5 @@
 //! # Apply::Policy: the product policy one apply run holds constant across every module
 
-use crate::Substitute::Type;
-
 /// The product policy one apply run holds constant across every module.
 ///
 /// The named fields keep the axes from being reordered at a call site and make
@@ -43,3 +41,5 @@ pub struct Struct<'a> {
 }
 
 pub mod New;
+
+use crate::Substitute::Type;

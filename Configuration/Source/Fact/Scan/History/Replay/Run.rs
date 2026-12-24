@@ -16,10 +16,6 @@
 //! - A memo hit still rewrites the receipt line and the cursor for the new
 //!   revision.
 
-use std::{io::Write as _, path::Path};
-
-use bbtree::unsync::BBTreeMap;
-
 /// Replay every revision of `Path` (resuming after the cursor's last `Rev`),
 /// memoised by blob SHA-256; appends one JSON receipt per revision to `Out`
 /// and writes the cursor after each revision.
@@ -117,3 +113,7 @@ pub fn Fn(
 
 	Ok(Receipts)
 }
+
+use std::{io::Write as _, path::Path};
+
+use bbtree::unsync::BBTreeMap;

@@ -1,7 +1,3 @@
-use LibraryRest::Sequential;
-
-use crate::Support::Barrel::Const as Barrel;
-
 /// A module with no side-effect imports is `Unchanged`.
 #[test]
 pub fn Fn() {
@@ -10,3 +6,7 @@ pub fn Fn() {
 		Sequential::Outcome::Enum::Unchanged
 	);
 }
+
+use LibraryRest::Sequential;
+
+use crate::Support::Barrel::Const as Barrel;

@@ -9,10 +9,6 @@
 //!
 //! - The running watcher keeps the old binary until it is restarted.
 
-use std::process::Command;
-
-use super::super::Runner;
-
 impl Runner {
 	/// Rebuild the Rest compiler binary.
 	pub(crate) async fn Rest(&self) -> Result<(), String> {
@@ -35,3 +31,7 @@ impl Runner {
 		.map_err(|Each| format!("cargo task: {Each}"))?
 	}
 }
+
+use std::process::Command;
+
+use super::super::Runner;

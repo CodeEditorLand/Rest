@@ -9,9 +9,6 @@
 //!
 //! - `Module` is left empty.
 
-use super::super::Fields::Struct as Fields;
-use super::Struct;
-
 impl<'a, 'c> Struct<'a, 'c> {
 	/// Record one item row at the call's 1-based line.
 	pub(super) fn Push(&mut self, Fields:Fields, Line:u32) {
@@ -28,3 +25,6 @@ impl<'a, 'c> Struct<'a, 'c> {
 		});
 	}
 }
+
+use super::super::Fields::Struct as Fields;
+use super::Struct;

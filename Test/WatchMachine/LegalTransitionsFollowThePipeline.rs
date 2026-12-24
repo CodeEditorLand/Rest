@@ -1,10 +1,3 @@
-use std::path::Path;
-
-use LibraryRest::CLI::Run::Build::Watch::Model::Machine;
-
-use crate::Support::Step::Fn as Step;
-use crate::Support::Replay::Fn as Replay;
-
 #[test]
 pub fn Fn() {
 	Step("Idle", "Start", "Watching");
@@ -23,3 +16,10 @@ pub fn Fn() {
 
 	Step("Watching", "Stop", "Idle");
 }
+
+use std::path::Path;
+
+use LibraryRest::CLI::Run::Build::Watch::Model::Machine;
+
+use crate::Support::Step::Fn as Step;
+use crate::Support::Replay::Fn as Replay;

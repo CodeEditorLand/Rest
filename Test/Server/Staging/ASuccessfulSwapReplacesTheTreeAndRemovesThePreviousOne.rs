@@ -1,8 +1,3 @@
-use std::path::{Path, PathBuf};
-
-use crate::Support::Fixture::Struct as Fixture;
-use crate::Support::Write::Fn as Write;
-
 /// A swap moves the staging tree into the final path and removes the previous
 /// one.
 #[test]
@@ -30,3 +25,8 @@ pub fn Fn() {
 
 	assert!(!Path::new(&Previous).exists());
 }
+
+use std::path::{Path, PathBuf};
+
+use crate::Support::Fixture::Struct as Fixture;
+use crate::Support::Write::Fn as Write;

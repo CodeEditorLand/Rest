@@ -1,16 +1,5 @@
 //! # Reach::Explore::Topology::Build: build the import graph under Base
 
-use std::path::Path;
-
-use anyhow::Result;
-use bbtree::unsync::BBTreeMap;
-
-use crate::Reach::Explore::Classify::Is_Builtin::Fn as Is_Builtin;
-use crate::Reach::Specifiers::Fn as Specifiers;
-
-use super::Graph::Struct as Graph;
-use super::Resolve_Ts::Fn as Resolve_Ts;
-
 /// Build the import graph under `Base`, excluding test files.
 pub(in crate::Reach::Explore) fn Fn(Base:&Path) -> Result<Graph> {
 	if !Base.is_dir() {
@@ -128,3 +117,14 @@ pub(in crate::Reach::Explore) fn Fn(Base:&Path) -> Result<Graph> {
 		Open_Pkg,
 	})
 }
+
+use std::path::Path;
+
+use anyhow::Result;
+use bbtree::unsync::BBTreeMap;
+
+use crate::Reach::Explore::Classify::Is_Builtin::Fn as Is_Builtin;
+use crate::Reach::Specifiers::Fn as Specifiers;
+
+use super::Graph::Struct as Graph;
+use super::Resolve_Ts::Fn as Resolve_Ts;

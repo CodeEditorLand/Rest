@@ -13,11 +13,6 @@
 //! - Freshness by size and time (`NeedsCopy`) is a fast path, not proof of
 //!   content identity.
 
-use std::path::Path;
-
-use super::NeedsCopy;
-use super::Step::Enum as Step;
-
 /// Copy one file.
 pub fn Fn(Source:&Path, Destination:&Path, Force:bool) -> Step {
 	match Destination.parent() {
@@ -56,3 +51,8 @@ pub fn Fn(Source:&Path, Destination:&Path, Force:bool) -> Step {
 		Err(Cause) => Step::Refused(Cause.to_string()),
 	}
 }
+
+use std::path::Path;
+
+use super::NeedsCopy;
+use super::Step::Enum as Step;

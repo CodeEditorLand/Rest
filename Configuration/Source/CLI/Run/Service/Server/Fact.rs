@@ -22,8 +22,6 @@
 //!   store fact tables not written (generated tree written)`, creating no
 //!   store.
 
-use crate::CLI::Run::Inspect::Fact::FactTable;
-
 /// Scan the layout's source once, write the generated fact tree, forget the
 /// retired `Services` projection, and write the store fact tables.
 pub fn Fn(Store:&str) {
@@ -152,3 +150,5 @@ pub fn Fn(Store:&str) {
 
 	FactTable::Product::Fn(Store, &Outcome);
 }
+
+use crate::CLI::Run::Inspect::Fact::FactTable;

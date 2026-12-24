@@ -1,5 +1,3 @@
-use LibraryRest::Coordinate;
-
 /// A non-BMP character counts as four UTF-8 bytes and two UTF-16 units.
 #[test]
 pub fn Fn() {
@@ -14,3 +12,5 @@ pub fn Fn() {
 		Some(Coordinate::Utf16Offset::Struct(2))
 	);
 }
+
+use LibraryRest::Coordinate;

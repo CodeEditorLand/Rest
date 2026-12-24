@@ -1,5 +1,3 @@
-use LibraryRest::Exclude;
-
 /// A path deeper in the telemetry subtree is owned by `Telemetry`.
 #[test]
 pub fn Fn() {
@@ -9,3 +7,5 @@ pub fn Fn() {
 			.any(|Each| Each.Identity == "Telemetry")
 	);
 }
+
+use LibraryRest::Exclude;

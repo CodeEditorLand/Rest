@@ -9,13 +9,6 @@
 //!
 //! - Returns an error when `127.0.0.1:Port` cannot be bound.
 
-use std::sync::{Arc, Mutex};
-
-use super::super::Http::Bind;
-use super::super::Session::Server::Struct as Server;
-use super::super::Session::State::Struct as State;
-use crate::CLI::Run::Build::Watch::Mount::Struct as Mount_Entry;
-
 /// Bind the endpoint and serve `Mounts` from disk over plain HTTP.
 ///
 /// # Errors
@@ -30,3 +23,10 @@ pub async fn Fn(
 ) -> anyhow::Result<Server> {
 	Bind::Fn(Port, Mounts, State, None).await
 }
+
+use std::sync::{Arc, Mutex};
+
+use super::super::Http::Bind;
+use super::super::Session::Server::Struct as Server;
+use super::super::Session::State::Struct as State;
+use crate::CLI::Run::Build::Watch::Mount::Struct as Mount_Entry;

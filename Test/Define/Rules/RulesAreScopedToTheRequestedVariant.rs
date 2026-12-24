@@ -1,8 +1,3 @@
-use LibraryRest::Define;
-
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::GlobalRule::Fn as GlobalRule;
-
 /// `Define::Rules` with a variant returns only that variant's rows; without
 /// one it returns all rows.
 #[test]
@@ -64,3 +59,8 @@ pub fn Fn() {
 
 	let _ = std::fs::remove_file(&At);
 }
+
+use LibraryRest::Define;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::GlobalRule::Fn as GlobalRule;

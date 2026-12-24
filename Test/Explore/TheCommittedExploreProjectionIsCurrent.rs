@@ -1,5 +1,3 @@
-use LibraryRest::Reach::Explore;
-
 /// The rendered exploration matches the committed `Explore.md`.
 #[test]
 pub fn Fn() {
@@ -16,3 +14,5 @@ pub fn Fn() {
 	)
 	.expect("the committed projection is current");
 }
+
+use LibraryRest::Reach::Explore;

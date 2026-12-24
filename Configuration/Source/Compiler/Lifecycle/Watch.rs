@@ -23,18 +23,6 @@
 //! - Watcher creation and watch errors are returned directly (mechanism:
 //!   `anyhow::Result`).
 
-use std::{
-	path::PathBuf,
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
-};
-
-use tokio::sync::{Notify, mpsc};
-
-use crate::Configuration;
-
 pub mod Actual;
 
 pub mod Delivery;
@@ -70,26 +58,15 @@ pub async fn Fn(
 		notify::Config::default(),
 	)?;
 
-	use notify::Watcher as _;
-
 	Watcher.watch(Root.as_ref(), notify::RecursiveMode::Recursive)?;
+
+	use notify::Watcher as _;
 
 	Loop::Fn(Receive, Pending, Stop, Options, &Actual::Struct).await
 }
 
 #[cfg(test)]
 mod Test {
-	use std::{
-		io::Write,
-		path::PathBuf,
-		sync::{Arc, Mutex},
-		time::Duration,
-	};
-
-	use tokio::{sync::Notify, time::timeout};
-
-	use super::{Actual, Delivery, Loop, Rebuild};
-	use crate::Compiler::Lifecycle::Run::{Diagnostic, Failure};
 
 	/// A change event of no particular kind: the loop ignores it, so a probe
 	/// built on it measures delivery and nothing else.
@@ -496,4 +473,28 @@ mod Test {
 
 		assert!(Seen.contains(&"Second.ts".to_string()));
 	}
+
+	use std::{
+		io::Write,
+		path::PathBuf,
+		sync::{Arc, Mutex},
+		time::Duration,
+	};
+
+	use tokio::{sync::Notify, time::timeout};
+
+	use super::{Actual, Delivery, Loop, Rebuild};
+	use crate::Compiler::Lifecycle::Run::{Diagnostic, Failure};
 }
+
+use std::{
+	path::PathBuf,
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+};
+
+use tokio::sync::{Notify, mpsc};
+
+use crate::Configuration;

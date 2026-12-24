@@ -10,15 +10,6 @@
 //!
 //! - An unreadable root, directory or manifest is skipped silently.
 
-use std::path::{Path, PathBuf};
-
-use rayon::prelude::*;
-use serde_json::Value;
-
-use super::Found::Struct as Found;
-use super::Messages;
-use super::Resolve;
-
 /// Read every extension directory under one root.
 pub(super) fn Fn(Base:&Path) -> Vec<Found> {
 	// Every extension directory is its own pair of small JSON reads, so the
@@ -112,3 +103,12 @@ pub(super) fn Fn(Base:&Path) -> Vec<Found> {
 	})
 	.collect()
 }
+
+use std::path::{Path, PathBuf};
+
+use rayon::prelude::*;
+use serde_json::Value;
+
+use super::Found::Struct as Found;
+use super::Messages;
+use super::Resolve;

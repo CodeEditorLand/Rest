@@ -1,12 +1,5 @@
 //! # Sequential::Fn: replace the side-effect imports with a sequential loader
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Statement;
-use oxc_span::SourceType;
-
-use super::Loader::Fn as Loader;
-use super::Outcome::Enum as Outcome;
-
 /// Replace the side-effect imports with a sequential loader.
 ///
 /// # Errors
@@ -80,3 +73,10 @@ pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
 
 	Ok(Outcome::Rewritten(Loader(&Imports)))
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Statement;
+use oxc_span::SourceType;
+
+use super::Loader::Fn as Loader;
+use super::Outcome::Enum as Outcome;

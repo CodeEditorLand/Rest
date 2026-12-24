@@ -11,15 +11,6 @@
 //!
 //! - It reads every file into memory to hash it.
 
-use std::path::Path;
-
-use anyhow::{Result, anyhow};
-
-use crate::Bundle::Manifest::Hash::Bytes as Hash_Bytes;
-use crate::Bundle::Manifest::Model::File::Struct as File;
-
-use super::Kind_Of;
-
 /// Every file in the staging directory, sorted by path.
 pub(in crate::Bundle::Workbench) fn Fn(
 	Root:&Path,
@@ -68,3 +59,12 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	Ok(Files)
 }
+
+use std::path::Path;
+
+use anyhow::{Result, anyhow};
+
+use crate::Bundle::Manifest::Hash::Bytes as Hash_Bytes;
+use crate::Bundle::Manifest::Model::File::Struct as File;
+
+use super::Kind_Of;

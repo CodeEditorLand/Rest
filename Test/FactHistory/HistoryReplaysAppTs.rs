@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-
-use crate::Support::Editor::Fn as Editor;
-
 /// The history recursor replays a real file and is deterministic.
 #[test]
 pub fn Fn() {
@@ -77,3 +73,7 @@ pub fn Fn() {
 		"the first change row lists every id as added"
 	);
 }
+
+use std::path::PathBuf;
+
+use crate::Support::Editor::Fn as Editor;

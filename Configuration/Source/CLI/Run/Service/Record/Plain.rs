@@ -11,9 +11,9 @@
 //!
 //! - It prints only and does not return a result to the caller.
 
-use super::Require;
-
 /// Report an optional table write that carries no coverage figures.
 pub fn Fn(Name:&str, Outcome:Result<usize, String>) {
 	let _ = Require::Fn(Name, Outcome);
 }
+
+use super::Require;

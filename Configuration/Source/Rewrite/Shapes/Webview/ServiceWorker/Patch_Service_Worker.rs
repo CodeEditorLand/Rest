@@ -1,11 +1,5 @@
 //! # Rewrite::Shapes::Webview::ServiceWorker::Patch_Service_Worker
 
-use regex::Regex;
-use crate::Rewrite::Shapes::Webview::Contract::Marker_Service_Worker::Const as Marker_Service_Worker;
-use crate::Rewrite::Shapes::Webview::Patch::Service_Worker_Edits::Const as Service_Worker_Edits;
-use crate::Rewrite::Shapes::Webview::ServiceWorker::Step::Enum as Step;
-use crate::Rewrite::Shapes::Webview::ServiceWorker::Find_Anchor::Fn as Find_Anchor;
-
 
 /// Default `disableServiceWorker` and soften the handshake checks.
 pub(crate) fn Fn(Text:&str) -> Step {
@@ -44,3 +38,9 @@ pub(crate) fn Fn(Text:&str) -> Step {
 
 	Step::Applied(Current)
 }
+
+use regex::Regex;
+use crate::Rewrite::Shapes::Webview::Contract::Marker_Service_Worker::Const as Marker_Service_Worker;
+use crate::Rewrite::Shapes::Webview::Patch::Service_Worker_Edits::Const as Service_Worker_Edits;
+use crate::Rewrite::Shapes::Webview::ServiceWorker::Step::Enum as Step;
+use crate::Rewrite::Shapes::Webview::ServiceWorker::Find_Anchor::Fn as Find_Anchor;

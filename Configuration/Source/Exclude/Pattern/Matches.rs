@@ -10,9 +10,9 @@
 //! - Pattern syntax is not validated; every character other than `*` is
 //!   literal.
 
-use super::PathMatch;
-
 /// Whether one module path matches one pattern, as a glob.
 pub fn Fn(Module:&str, Pattern:&str) -> bool {
 	PathMatch::Fn(&Module.replace('\\', "/"), Pattern)
 }
+
+use super::PathMatch;

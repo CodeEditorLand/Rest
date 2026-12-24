@@ -9,10 +9,6 @@
 //!
 //! - A row whose `Claimed` is false never matches.
 
-use oxc_ast::ast::Expression;
-
-use super::Struct;
-
 impl<'a> Struct<'a> {
 	/// The first claimed kind matching the node kind, callee name and form.
 	pub(crate) fn Find(
@@ -32,3 +28,7 @@ impl<'a> Struct<'a> {
 		})
 	}
 }
+
+use oxc_ast::ast::Expression;
+
+use super::Struct;

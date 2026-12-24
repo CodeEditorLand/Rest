@@ -1,5 +1,9 @@
 //! # Rewrite::Shapes::Program::Configure::Drag
 
+
+/// The `Drag` programs and shapes.
+pub fn Fn() -> &'static [Step] { &Drag_Steps }
+
 use oxc_allocator::Allocator;
 use oxc_ast::ast::ArrayPatternElement;
 use oxc_ast::ast::BindingPattern;
@@ -17,7 +21,3 @@ use oxc_span::SourceType;
 use crate::Patch;
 use crate::Rewrite::Shapes::Program::Contract::Step::Struct as Step;
 use crate::Rewrite::Shapes::Program::Configure::Drag_Steps::Const as Drag_Steps;
-
-
-/// The `Drag` programs and shapes.
-pub fn Fn() -> &'static [Step] { &Drag_Steps }

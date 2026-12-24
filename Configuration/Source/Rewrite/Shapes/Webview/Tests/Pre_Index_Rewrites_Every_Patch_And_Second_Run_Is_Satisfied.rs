@@ -1,15 +1,5 @@
 //! # Rewrite::Shapes::Webview::Tests::Pre_Index_Rewrites_Every_Patch_And_Second_Run_Is_Satisfied
 
-use regex::Regex;
-use crate::Rewrite::Shapes::Webview::Contract::Effect::Enum as Effect;
-use crate::Rewrite::Shapes::Webview::Contract::Marker_Service_Worker::Const as Marker_Service_Worker;
-use crate::Rewrite::Shapes::Webview::Contract::Marker_Sandbox::Const as Marker_Sandbox;
-use crate::Rewrite::Shapes::Webview::Contract::Marker_Blob::Const as Marker_Blob;
-use crate::Rewrite::Shapes::Webview::Contract::Marker_Csp::Const as Marker_Csp;
-use crate::Rewrite::Shapes::Webview::Apply::Apply::Fn as Apply;
-use crate::Rewrite::Shapes::Webview::Tests::Support::Pre_Index_Module::Const as Pre_Index_Module;
-use crate::Rewrite::Shapes::Webview::Tests::Support::Pre_Index::Const as Pre_Index;
-
 
 	#[test]
 	fn Pre_Index_Rewrites_Every_Patch_And_Second_Run_Is_Satisfied() {
@@ -84,3 +74,13 @@ use crate::Rewrite::Shapes::Webview::Tests::Support::Pre_Index::Const as Pre_Ind
 
 		assert_eq!(Apply(Pre_Index_Module, &First), Some(Effect::Satisfied));
 	}
+
+use regex::Regex;
+use crate::Rewrite::Shapes::Webview::Contract::Effect::Enum as Effect;
+use crate::Rewrite::Shapes::Webview::Contract::Marker_Service_Worker::Const as Marker_Service_Worker;
+use crate::Rewrite::Shapes::Webview::Contract::Marker_Sandbox::Const as Marker_Sandbox;
+use crate::Rewrite::Shapes::Webview::Contract::Marker_Blob::Const as Marker_Blob;
+use crate::Rewrite::Shapes::Webview::Contract::Marker_Csp::Const as Marker_Csp;
+use crate::Rewrite::Shapes::Webview::Apply::Apply::Fn as Apply;
+use crate::Rewrite::Shapes::Webview::Tests::Support::Pre_Index_Module::Const as Pre_Index_Module;
+use crate::Rewrite::Shapes::Webview::Tests::Support::Pre_Index::Const as Pre_Index;

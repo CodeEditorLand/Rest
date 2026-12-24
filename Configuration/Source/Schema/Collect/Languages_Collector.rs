@@ -1,5 +1,22 @@
 //! # Schema::Collect::Languages_Collector
 
+
+/// Collects the `languages` namespace object and its `register*Provider`
+/// methods.
+pub(crate) struct Struct<'a> {
+	/// Source text the AST spans index into.
+	pub(crate) Text:&'a str,
+
+	/// Collected method lists, one per `languages` object found.
+	pub(crate) Out:Vec<Vec<Method>>,
+
+	/// First signature-rendering refusal, when one occurred.
+	pub(crate) Error:Option<String>,
+}
+
+#[path = "Languages_Collector/ImplVisit.rs"]
+pub mod ImplVisit;
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -42,20 +59,3 @@ use oxc_span::SourceType;
 use serde::Deserialize;
 use serde::Serialize;
 use crate::Schema::Shape::Method::Struct as Method;
-
-
-/// Collects the `languages` namespace object and its `register*Provider`
-/// methods.
-pub(crate) struct Struct<'a> {
-	/// Source text the AST spans index into.
-	pub(crate) Text:&'a str,
-
-	/// Collected method lists, one per `languages` object found.
-	pub(crate) Out:Vec<Vec<Method>>,
-
-	/// First signature-rendering refusal, when one occurred.
-	pub(crate) Error:Option<String>,
-}
-
-#[path = "Languages_Collector/ImplVisit.rs"]
-pub mod ImplVisit;

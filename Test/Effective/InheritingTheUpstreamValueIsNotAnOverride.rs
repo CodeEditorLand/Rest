@@ -1,7 +1,3 @@
-use LibraryRest::Configuration::Request::Effective;
-
-use crate::Support::Editor::Fn as Editor;
-
 /// Passing no override inherits `ES2024` with `Origin::Inherited`.
 #[test]
 pub fn Fn() {
@@ -13,3 +9,7 @@ pub fn Fn() {
 
 	assert_eq!(Resolved.Origin, Effective::Model::Origin::Enum::Inherited);
 }
+
+use LibraryRest::Configuration::Request::Effective;
+
+use crate::Support::Editor::Fn as Editor;

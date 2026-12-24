@@ -1,5 +1,3 @@
-use LibraryRest::Exclude;
-
 /// A path query does not answer for a content family, while a content query
 /// finds `ChromiumIPC` from `ipcRenderer`.
 #[test]
@@ -17,3 +15,5 @@ pub fn Fn() {
 			.any(|Each| Each.Identity == "ChromiumIPC")
 	);
 }
+
+use LibraryRest::Exclude;

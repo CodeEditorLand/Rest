@@ -1,7 +1,5 @@
 //! # Substitute::Contract::Service::ElectronIPCMainProcessService
 
-use crate::Substitute::Type;
-
 
 /// `ElectronIPCMainProcessService` declared for the Tauri-backed provider.
 ///
@@ -36,3 +34,5 @@ pub fn Fn() -> Type::Substitution::Struct {
 		Surface:Type::Surface::Enum::Export,
 	}
 }
+
+use crate::Substitute::Type;

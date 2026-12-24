@@ -16,9 +16,6 @@
 //!   skipped.
 //! - A string member name is kept as written; an escaped value is not decoded.
 
-use oxc_ast::ast::{Expression, TSEnumDeclaration, TSEnumMemberName};
-use oxc_span::GetSpan;
-
 /// Build the rows of one enum body in declaration order.
 pub fn Fn(
 	Decl:&TSEnumDeclaration<'_>,
@@ -72,3 +69,6 @@ pub fn Fn(
 
 	Out
 }
+
+use oxc_ast::ast::{Expression, TSEnumDeclaration, TSEnumMemberName};
+use oxc_span::GetSpan;

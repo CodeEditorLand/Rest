@@ -1,7 +1,3 @@
-use LibraryRest::Define;
-
-use crate::Support::Rule::Fn as Rule;
-
 /// A global rule folding `<Name>` to `<Literal>`.
 pub fn Fn(Name:&str, Literal:&str) -> Define::Rule::Struct {
 	Define::Rule::Struct {
@@ -18,3 +14,7 @@ pub fn Fn(Name:&str, Literal:&str) -> Define::Rule::Struct {
 		Source:String::new(),
 	}
 }
+
+use LibraryRest::Define;
+
+use crate::Support::Rule::Fn as Rule;

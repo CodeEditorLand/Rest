@@ -9,8 +9,6 @@
 //!
 //! - It is a total match over the variants.
 
-use super::Enum;
-
 impl Enum {
 	/// The lowercase spelling this format serialises as.
 	pub fn As_str(&self) -> &'static str {
@@ -27,3 +25,5 @@ impl Enum {
 		}
 	}
 }
+
+use super::Enum;

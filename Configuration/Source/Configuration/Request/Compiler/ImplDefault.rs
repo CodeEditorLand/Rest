@@ -10,10 +10,6 @@
 //! - The standalone default preserves what each file already wrote; `From`
 //!   derives the format from `Module`.
 
-use crate::Configuration::ModuleFormat;
-
-use super::Struct;
-
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
@@ -58,3 +54,7 @@ impl Default for Struct {
 		}
 	}
 }
+
+use crate::Configuration::ModuleFormat;
+
+use super::Struct;

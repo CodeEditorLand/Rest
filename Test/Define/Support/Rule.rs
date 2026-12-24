@@ -1,7 +1,3 @@
-use LibraryRest::Define;
-
-use crate::Support::GlobalRule::Fn as GlobalRule;
-
 /// A rule folding `isMacintosh` from `./platform.js` to `true`.
 pub fn Fn() -> Define::Rule::Struct {
 	Define::Rule::Struct {
@@ -18,3 +14,7 @@ pub fn Fn() -> Define::Rule::Struct {
 		Source:"./platform.js".to_string(),
 	}
 }
+
+use LibraryRest::Define;
+
+use crate::Support::GlobalRule::Fn as GlobalRule;

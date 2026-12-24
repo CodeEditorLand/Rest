@@ -41,8 +41,6 @@
 //!   so `Require_Current` compares against fresh input.
 //! - It reads promoted `FactKind` rows from the store; it does not write them.
 
-use super::super::Service::Record;
-
 pub mod FactTable;
 
 /// Run `facts`: one scan of the pinned source, writing the fact tables.
@@ -272,3 +270,5 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	Ok(())
 }
+
+use super::super::Service::Record;

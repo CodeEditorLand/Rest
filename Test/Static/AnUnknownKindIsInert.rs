@@ -1,10 +1,3 @@
-use LibraryRest::Fact::Analysis::Kinds;
-use LibraryRest::Fact::Analysis::Match;
-
-use oxc_allocator::Allocator;
-
-use oxc_span::SourceType;
-
 /// An unknown callee matches no declared kind.
 #[test]
 pub fn Fn() {
@@ -20,3 +13,10 @@ pub fn Fn() {
 		"no declared kind matches an unknown callee"
 	);
 }
+
+use LibraryRest::Fact::Analysis::Kinds;
+use LibraryRest::Fact::Analysis::Match;
+
+use oxc_allocator::Allocator;
+
+use oxc_span::SourceType;

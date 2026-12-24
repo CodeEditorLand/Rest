@@ -14,11 +14,6 @@
 //! - Does not filter test fixtures; leaves `Module`, `Side` and
 //!   `SourceSha256` empty or `None` for the scan to fill.
 
-use bbtree::unsync::BBTreeSet;
-use oxc_ast_visit::Visit;
-
-use super::Names_Collector;
-
 /// Collect the service declarations and referenced identifier names from one
 /// parsed program with the caller's declared fact kinds.
 pub fn Fn<'a>(
@@ -74,3 +69,8 @@ pub fn Fn<'a>(
 		Names.Names,
 	)
 }
+
+use bbtree::unsync::BBTreeSet;
+use oxc_ast_visit::Visit;
+
+use super::Names_Collector;

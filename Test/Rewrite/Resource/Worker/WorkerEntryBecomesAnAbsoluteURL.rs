@@ -1,9 +1,3 @@
-use LibraryRest::Rewrite;
-
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
-
 /// A worker entry becomes an absolute URL under `/Static/Application/`.
 #[test]
 pub fn Fn() {
@@ -25,3 +19,9 @@ pub fn Fn() {
 		"extensionHostWorkerMain.js\", location.origin)",
 	)));
 }
+
+use LibraryRest::Rewrite;
+
+use crate::Support::Source::Const as Source;
+use crate::Support::Worker::Const as Worker;
+use crate::Support::WorkerModule::Const as WorkerModule;

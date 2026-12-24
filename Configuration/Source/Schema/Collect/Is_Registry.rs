@@ -1,5 +1,25 @@
 //! # Schema::Collect::Is_Registry
 
+
+/// Whether a type annotation is `LanguageFeatureRegistry<T>`.
+pub(crate) fn Fn(Type:&TSType<'_>) -> bool {
+	let TSType::TSTypeReference(Reference) = Type else {
+		return false;
+	};
+
+	if Reference.type_arguments.is_none() {
+		return false;
+	}
+
+	match &Reference.type_name {
+		TSTypeName::IdentifierReference(Name) => {
+			Name.name.as_str() == "LanguageFeatureRegistry"
+		},
+
+		_ => false,
+	}
+}
+
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -41,23 +61,3 @@ use oxc_span::SPAN;
 use oxc_span::SourceType;
 use serde::Deserialize;
 use serde::Serialize;
-
-
-/// Whether a type annotation is `LanguageFeatureRegistry<T>`.
-pub(crate) fn Fn(Type:&TSType<'_>) -> bool {
-	let TSType::TSTypeReference(Reference) = Type else {
-		return false;
-	};
-
-	if Reference.type_arguments.is_none() {
-		return false;
-	}
-
-	match &Reference.type_name {
-		TSTypeName::IdentifierReference(Name) => {
-			Name.name.as_str() == "LanguageFeatureRegistry"
-		},
-
-		_ => false,
-	}
-}

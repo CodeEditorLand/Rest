@@ -10,8 +10,6 @@
 //!
 //! - It does not create the files; `Tls_Acceptor` does.
 
-use std::path::{Path, PathBuf};
-
 /// The certificate and key files inside `TlsDir`: the Sky dev-server pair
 /// when present, else the generic names.
 pub(super) fn Fn(TlsDir:&Path) -> (PathBuf, PathBuf) {
@@ -30,3 +28,5 @@ pub(super) fn Fn(TlsDir:&Path) -> (PathBuf, PathBuf) {
 
 	Dev
 }
+
+use std::path::{Path, PathBuf};

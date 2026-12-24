@@ -1,7 +1,5 @@
 //! # Realize::State: apply one Rewrite::Contract::Outcome::Enum to the compose state
 
-use crate::Rewrite;
-
 /// Apply one `Rewrite::Contract::Outcome::Enum` to the compose state.
 ///
 /// `Absent` is the refusal text for a missing anchor, or `None` when the
@@ -37,3 +35,5 @@ pub(super) fn Fn(
 		},
 	}
 }
+
+use crate::Rewrite;

@@ -10,11 +10,11 @@
 //!
 //! - Parse diagnostics are ignored.
 
-use oxc_span::SourceType;
-
-use super::super::Helper::Messages_With;
-
 /// Every default message one compiled module declares, in source order.
 pub fn Fn(Source:&str) -> Vec<String> {
 	Messages_With::Fn(Source, SourceType::unambiguous())
 }
+
+use oxc_span::SourceType;
+
+use super::super::Helper::Messages_With;

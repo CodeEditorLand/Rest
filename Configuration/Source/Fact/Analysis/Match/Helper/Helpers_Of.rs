@@ -12,13 +12,6 @@
 //! - Only top-level `FunctionDeclaration`s with an identifier and binding
 //!   identifier parameters are recorded.
 
-use oxc_ast::ast::{BindingPattern, Program, Statement};
-use oxc_ast_visit::Visit;
-
-use super::Helpers::Struct as Helpers;
-use super::Site::Struct as Site;
-use super::Site_Collector::Struct as Site_Collector;
-
 /// Collect the same-file top-level `FunctionDeclaration` parameter names and
 /// the same-file call sites per helper callee, each argument resolved through
 /// `Extract::Argument::Value::Fn`.
@@ -81,3 +74,10 @@ pub(crate) fn Fn<'a>(
 
 	Helpers { Params, Sites }
 }
+
+use oxc_ast::ast::{BindingPattern, Program, Statement};
+use oxc_ast_visit::Visit;
+
+use super::Helpers::Struct as Helpers;
+use super::Site::Struct as Site;
+use super::Site_Collector::Struct as Site_Collector;

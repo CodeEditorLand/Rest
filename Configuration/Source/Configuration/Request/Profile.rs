@@ -29,8 +29,6 @@ pub mod Fn;
 
 pub mod Line;
 
-use crate::Configuration;
-
 /// The compiler options for one tree, with the declaration they came from.
 pub struct Struct {
 	/// The tree the profile was resolved for.
@@ -42,3 +40,5 @@ pub struct Struct {
 	/// The pinned declaration the tree carries, when it has one.
 	pub Declared:Option<Configuration::Request::Effective::Model::Declared::Struct>,
 }
+
+use crate::Configuration;

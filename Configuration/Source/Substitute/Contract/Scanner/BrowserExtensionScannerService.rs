@@ -1,8 +1,5 @@
 //! # Substitute::Contract::Scanner::BrowserExtensionScannerService
 
-use crate::Substitute::Type;
-use crate::Substitute::Contract::Scanner::ScannerBindings::Fn as ScannerBindings;
-
 
 /// The browser extension scanner declared for the same provider.
 ///
@@ -31,3 +28,6 @@ pub fn Fn() -> Type::Substitution::Struct {
 		Surface:Type::Surface::Enum::Export,
 	}
 }
+
+use crate::Substitute::Type;
+use crate::Substitute::Contract::Scanner::ScannerBindings::Fn as ScannerBindings;

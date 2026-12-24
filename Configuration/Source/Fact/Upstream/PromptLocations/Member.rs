@@ -11,8 +11,6 @@
 //! - Reads the member name only; the object it is read from is not resolved.
 //! - A computed member answers `None`.
 
-use oxc_ast::ast::Expression;
-
 /// The member name a `source` or `storage` expression names.
 pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
 	match Expression {
@@ -25,3 +23,5 @@ pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
 		_ => None,
 	}
 }
+
+use oxc_ast::ast::Expression;

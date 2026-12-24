@@ -1,7 +1,3 @@
-use LibraryRest::Patch;
-
-use crate::Support::Replace::Fn as Replace;
-
 /// One declaration is replaced at its byte span.
 #[test]
 pub fn Fn() {
@@ -13,3 +9,7 @@ pub fn Fn() {
 		Ok("registerSingleton(Service, New, Delayed);\n".to_string())
 	);
 }
+
+use LibraryRest::Patch;
+
+use crate::Support::Replace::Fn as Replace;

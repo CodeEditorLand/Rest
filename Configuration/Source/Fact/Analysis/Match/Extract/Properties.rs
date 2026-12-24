@@ -15,15 +15,6 @@
 //!   skipped.
 //! - Does not resolve constants: a non-literal value is its source text.
 
-use oxc_ast::ast::{
-	Argument,
-	CallExpression,
-	Expression,
-	ObjectPropertyKind,
-	PropertyKey,
-};
-use oxc_span::GetSpan;
-
 /// The object-literal properties of one call argument as `(name, text)`.
 pub fn Fn(
 	Text:&str,
@@ -71,3 +62,12 @@ pub fn Fn(
 
 	Out
 }
+
+use oxc_ast::ast::{
+	Argument,
+	CallExpression,
+	Expression,
+	ObjectPropertyKind,
+	PropertyKey,
+};
+use oxc_span::GetSpan;

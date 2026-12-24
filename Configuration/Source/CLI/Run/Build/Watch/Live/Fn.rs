@@ -16,18 +16,6 @@
 //! - A Rest compiler change rebuilds the binary but does not restart the
 //!   running watcher.
 
-use std::{
-	path::PathBuf,
-	sync::{Arc, Mutex},
-	time::Duration,
-};
-
-use notify::Watcher as _;
-use tokio::sync::mpsc;
-
-use super::super::{Inject, Mount, Pipeline, Reload, Root};
-use super::Struct;
-
 /// Watch the workspace, serve it from the working tree and reload after every
 /// successful rebuild.
 ///
@@ -450,3 +438,15 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 
 	Ok(())
 }
+
+use std::{
+	path::PathBuf,
+	sync::{Arc, Mutex},
+	time::Duration,
+};
+
+use notify::Watcher as _;
+use tokio::sync::mpsc;
+
+use super::super::{Inject, Mount, Pipeline, Reload, Root};
+use super::Struct;

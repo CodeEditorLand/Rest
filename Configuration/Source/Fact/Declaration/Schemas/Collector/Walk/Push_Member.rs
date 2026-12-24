@@ -9,12 +9,6 @@
 //!
 //! - An empty member text is skipped.
 
-use oxc_span::Span;
-
-use super::super::Struct;
-use super::super::super::MemberKind;
-use super::super::super::MemberName;
-
 impl<'a> Struct<'a> {
 	/// Append one member from its span and extend holes with its type text.
 	pub(crate) fn Push_Member(
@@ -41,3 +35,9 @@ impl<'a> Struct<'a> {
 		One.Holes.extend(self.Holes_Of(&Text));
 	}
 }
+
+use oxc_span::Span;
+
+use super::super::Struct;
+use super::super::super::MemberKind;
+use super::super::super::MemberName;

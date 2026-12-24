@@ -1,10 +1,5 @@
 //! # Apply::Fold: apply only the store's fold rules to every JavaScript module
 
-use std::path::Path;
-
-use super::Refusal::Struct as Refusal;
-use super::Report::Struct as Report;
-
 /// Apply only the store's fold rules to every JavaScript module under `Root`.
 ///
 /// The `compile` and `land` verbs emit Land's own JavaScript; the store's
@@ -67,3 +62,8 @@ pub fn Fn(Root:&Path, Defines:&[crate::Define::Rule::Struct]) -> Report {
 
 	Report
 }
+
+use std::path::Path;
+
+use super::Refusal::Struct as Refusal;
+use super::Report::Struct as Report;

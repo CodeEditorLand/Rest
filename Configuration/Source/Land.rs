@@ -27,8 +27,6 @@
 //! editor's own source; running the same parse, transform and codegen over
 //! Land's own files exposes a Rest defect on the code that owns Rest.
 
-use crate::{Compiler, Configuration, Layout};
-
 /// Compile Land's own Element TypeScript into `Element/Rest/Target/Land`.
 pub async fn Fn() -> anyhow::Result<()> {
 	let Paths = Layout::Land::Fn();
@@ -97,3 +95,5 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	Ok(())
 }
+
+use crate::{Compiler, Configuration, Layout};

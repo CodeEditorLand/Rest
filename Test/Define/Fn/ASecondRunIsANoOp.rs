@@ -1,8 +1,3 @@
-use LibraryRest::Define;
-
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::GlobalRule::Fn as GlobalRule;
-
 /// Applying the same rule to already folded text returns `Ok(None)`.
 #[test]
 pub fn Fn() {
@@ -24,3 +19,8 @@ pub fn Fn() {
 		"a second run finds nothing to fold"
 	);
 }
+
+use LibraryRest::Define;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::GlobalRule::Fn as GlobalRule;

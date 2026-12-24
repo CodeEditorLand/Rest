@@ -1,12 +1,5 @@
 //! # Rewrite::Shapes::Payload::Apply::Collect
 
-use std::borrow::Cow;
-use std::path::Path;
-use std::path::PathBuf;
-
-use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;
-use crate::Rewrite::Shapes::Payload::Live::Entries::Fn as Entries;
-
 
 /// Walk `Dir` collecting every `.css` and `.html` file.
 pub(crate) fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
@@ -30,3 +23,10 @@ pub(crate) fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
 		}
 	}
 }
+
+use std::borrow::Cow;
+use std::path::Path;
+use std::path::PathBuf;
+
+use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;
+use crate::Rewrite::Shapes::Payload::Live::Entries::Fn as Entries;

@@ -32,8 +32,6 @@ pub mod Plan;
 
 pub mod Receipt;
 
-use std::path::{Path, PathBuf};
-
 /// Render and write the eight `Model/*.md` projections plus
 /// `Model/Requirement.md` and `Model/Receipts.md` beside Rest's source, record
 /// the requirements the plans generated and journal the run.
@@ -143,3 +141,5 @@ pub fn Emit(
 
 	Ok(Out)
 }
+
+use std::path::{Path, PathBuf};

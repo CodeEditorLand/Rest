@@ -11,10 +11,6 @@
 //! - `Module` is left empty; only `Line`, `Name`, `Service` and `Signature`
 //!   are filled.
 
-use oxc_span::Span;
-
-use super::Struct;
-
 impl<'a> Struct<'a> {
 	/// Record one event row when the name is an event, a service is open and
 	/// the member is a direct interface/class member (`Depth == 0`).
@@ -41,3 +37,7 @@ impl<'a> Struct<'a> {
 		});
 	}
 }
+
+use oxc_span::Span;
+
+use super::Struct;

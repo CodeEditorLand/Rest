@@ -1,10 +1,3 @@
-use LibraryRest::Fact::Declaration::Commands;
-use LibraryRest::Fact::Analysis::Match;
-
-use oxc_allocator::Allocator;
-
-use oxc_span::SourceType;
-
 /// A member of a local string-literal object const resolves to its value.
 #[test]
 pub fn Fn() {
@@ -28,3 +21,10 @@ pub fn Fn() {
 		"a member of a local string-literal object const resolves to its value"
 	);
 }
+
+use LibraryRest::Fact::Declaration::Commands;
+use LibraryRest::Fact::Analysis::Match;
+
+use oxc_allocator::Allocator;
+
+use oxc_span::SourceType;

@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-
-use LibraryRest::Fact::Upstream::PromptLocations;
-
 /// Reflect the pinned upstream file and assert its agent and hook rows.
 #[test]
 pub fn Fn() {
@@ -72,3 +68,7 @@ pub fn Fn() {
 		"the hook file row is reflected"
 	);
 }
+
+use std::path::PathBuf;
+
+use LibraryRest::Fact::Upstream::PromptLocations;

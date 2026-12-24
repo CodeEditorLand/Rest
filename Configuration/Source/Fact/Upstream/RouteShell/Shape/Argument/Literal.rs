@@ -11,8 +11,6 @@
 //! - Reads string literals only; an identifier, template or member argument
 //!   answers `None`.
 
-use oxc_ast::ast::Argument;
-
 /// The string a call argument holds.
 pub fn Fn(Arg:&Argument<'_>) -> Option<String> {
 	match Arg {
@@ -21,3 +19,5 @@ pub fn Fn(Arg:&Argument<'_>) -> Option<String> {
 		_ => None,
 	}
 }
+
+use oxc_ast::ast::Argument;

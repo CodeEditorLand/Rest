@@ -13,8 +13,6 @@
 //!   found.
 //! - The first match wins.
 
-use syn::{Expr, Stmt};
-
 /// The outer `match MethodName` of one block.
 pub fn Fn<'a>(Statements:&'a [Stmt]) -> Option<&'a syn::ExprMatch> {
 	for Each in Statements {
@@ -27,3 +25,5 @@ pub fn Fn<'a>(Statements:&'a [Stmt]) -> Option<&'a syn::ExprMatch> {
 
 	None
 }
+
+use syn::{Expr, Stmt};

@@ -9,10 +9,6 @@
 //!
 //! - An unreadable or unwritable file is skipped (false).
 
-use std::path::Path;
-
-use super::Patch_Text;
-
 /// Patch one HTML file; returns true when its bytes changed.
 pub fn Fn(File:&Path, Port:u16) -> bool {
 	let Ok(Text) = std::fs::read_to_string(File) else {
@@ -27,3 +23,7 @@ pub fn Fn(File:&Path, Port:u16) -> bool {
 
 	std::fs::write(File, Next).is_ok()
 }
+
+use std::path::Path;
+
+use super::Patch_Text;
