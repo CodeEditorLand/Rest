@@ -1,0 +1,259 @@
+//! # Fact::Upstream::EffectClaims::Fn: reflect every domain's claim predicate and arms
+//!
+//! ## Contract
+//!
+//! - `Fn(<domains dir>, <channel file>) -> Result<Vec<Row::Struct>, String>`:
+//!   parses every domain under Mountain's
+//!   `Track/Effect/CreateEffectForRequest` with `syn`, extracts the method
+//!   strings its predicate accepts and the literal arms its effect
+//!   constructor dispatches, and resolves each exact string against the wire
+//!   vocabulary owned by `Common::IPC::Channel`.
+//! - A domain is either a leaf directory `<Name>/` containing `Matches.rs`
+//!   (predicate `Fn`) and normally `CreateEffect.rs` (constructor `Fn`), or a
+//!   legacy flat module `<Name>.rs` containing `Matches` and `CreateEffect`
+//!   under those old names. The domain name is the directory name or file
+//!   stem. A leaf directory and its thin `<Name>.rs` router contribute one
+//!   domain, never duplicate rows.
+//! - Scans only top-level entries of the domains directory: directories
+//!   without `Matches.rs` (such as `Utilities` and `Domains`) are skipped, and
+//!   `MainThread`'s subdomain directories are not recursed into. Legacy flat
+//!   files without `Matches` (thin routers) are skipped, and `Utilities.rs` is
+//!   skipped by name.
+//! - Leaf predicates and constructors go through the same Syntax readers as
+//!   legacy modules: a predicate that delegates to `crate::EffectClaims` reads
+//!   the generated `Rows` for the domain, otherwise its literal forms and the
+//!   constructor's literal match arms are read. A module without its predicate
+//!   function is skipped, never guessed.
+//! - Refuses an unreadable domain directory, leaf/legacy module or channel
+//!   file, and an unparseable leaf/legacy module or channel file with `Err`.
+//!
+//! ## Limits
+//!
+//! - `CreateEffect` arm scanning reads only literal patterns at the outer
+//!   `match MethodName`; a guard or binding arm is not a claim.
+//! - Vocabulary resolution is a normalised comparison; a domain alias whose
+//!   prefix differs still reports `Known == false`.
+//! - Reads only top-level domain entries; a nested `Matches.rs` (for example
+//!   under `MainThread`'s family directories) is not a domain.
+
+use std::{
+	collections::BTreeSet,
+	path::{Path, PathBuf},
+};
+
+use super::Contract::Generated;
+use super::Contract::Normalise;
+use super::Contract::Resolves;
+use super::Contract::Row;
+use super::Contract::Wires;
+use super::Syntax::Arms;
+use super::Syntax::Delegates;
+use super::Syntax::Forms;
+use super::Syntax::Function;
+
+/// Reflect every domain's predicate and effect constructor arms into claim
+/// rows.
+///
+/// A domain is a leaf directory `<Name>/` with `Matches.rs` (and normally
+/// `CreateEffect.rs`) or a legacy flat `<Name>.rs` module with `Matches` (and
+/// `CreateEffect`). Only top-level domain entries are read.
+///
+/// # Errors
+///
+/// Returns a message when the domain directory, a leaf or legacy domain source
+/// or the channel file cannot be read, or when a leaf or legacy domain source
+/// or the channel file does not parse.
+pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
+	let Wires:BTreeSet<String> = Wires::Fn(Channel)?
+		.into_iter()
+		.map(|Each| Normalise::Fn(&Each))
+		.collect();
+
+	let Generated = Generated::Fn(Domains);
+
+	let Entries = std::fs::read_dir(Domains).map_err(|Cause| {
+		format!("effect claims domain directory {}: {Cause}", Domains.display())
+	})?;
+
+	// (domain name, leaf directory or legacy file path, is leaf directory)
+	let mut Sources:Vec<(String, PathBuf, bool)> = Vec::new();
+
+	for Entry in Entries {
+		let Entry = Entry.map_err(|Cause| {
+			format!(
+				"effect claims domain directory {}: {Cause}",
+				Domains.display()
+			)
+		})?;
+
+		let Path = Entry.path();
+
+		if Path.is_dir() {
+			if Path.join("Matches.rs").is_file() {
+				let Some(Domain) = Path
+					.file_name()
+					.and_then(|Each| Each.to_str())
+					.map(str::to_owned)
+				else {
+					continue;
+				};
+
+				Sources.push((Domain, Path, true));
+			}
+
+			continue;
+		}
+
+		if Path.extension().and_then(|Each| Each.to_str()) != Some("rs") {
+			continue;
+		}
+
+		if Path.file_stem().and_then(|Each| Each.to_str()) == Some("Utilities")
+		{
+			continue;
+		}
+
+		let Some(Domain) = Path
+			.file_stem()
+			.and_then(|Each| Each.to_str())
+			.map(str::to_owned)
+		else {
+			continue;
+		};
+
+		Sources.push((Domain, Path, false));
+	}
+
+	// Domain-name order matches the legacy flat-file order; a leaf directory
+	// sorts before a same-named flat module so it owns the domain's rows.
+	Sources.sort_by(|A, B| {
+		A.0.cmp(&B.0)
+			.then_with(|| B.2.cmp(&A.2))
+			.then_with(|| A.1.cmp(&B.1))
+	});
+
+	let mut Out:Vec<Row::Struct> = Vec::new();
+
+	let mut Handled:BTreeSet<String> = BTreeSet::new();
+
+	for (Domain, Path, Leaf) in Sources {
+		let mut Claims:Vec<(String, &'static str)>;
+
+		if Leaf {
+			let MatchesPath = Path.join("Matches.rs");
+
+			let Text = std::fs::read_to_string(&MatchesPath).map_err(|Cause| {
+				format!("effect claims leaf {}: {Cause}", MatchesPath.display())
+			})?;
+
+			let Source = syn::parse_file(&Text).map_err(|Cause| {
+				format!("effect claims leaf {}: {Cause}", MatchesPath.display())
+			})?;
+
+			let Some(Matches) = Function::Fn(&Source, "Fn") else {
+				continue;
+			};
+
+			Claims = match Delegates::Fn(&Matches.block) {
+				true => Generated.get(&Domain).cloned().unwrap_or_default(),
+
+				false => Forms::Fn(&Matches.block.stmts),
+			};
+
+			let EffectPath = Path.join("CreateEffect.rs");
+
+			let EffectSource = if EffectPath.is_file() {
+				let Text = std::fs::read_to_string(&EffectPath).map_err(|Cause| {
+					format!(
+						"effect claims leaf {}: {Cause}",
+						EffectPath.display()
+					)
+				})?;
+
+				Some(syn::parse_file(&Text).map_err(|Cause| {
+					format!(
+						"effect claims leaf {}: {Cause}",
+						EffectPath.display()
+					)
+				})?)
+			} else {
+				None
+			};
+
+			if Claims.is_empty() {
+				if let Some(Effect) =
+					EffectSource.as_ref().and_then(|Source| Function::Fn(Source, "Fn"))
+				{
+					for Arm in Arms::Fn(&Effect.block.stmts) {
+						Claims.push((Arm, "Exact"));
+					}
+				}
+			}
+		} else {
+			let Text = std::fs::read_to_string(&Path).map_err(|Cause| {
+				format!("effect claims legacy {}: {Cause}", Path.display())
+			})?;
+
+			let Source = syn::parse_file(&Text).map_err(|Cause| {
+				format!("effect claims legacy {}: {Cause}", Path.display())
+			})?;
+
+			let Some(Matches) = Function::Fn(&Source, "Matches") else {
+				continue;
+			};
+
+			if Handled.contains(&Domain) {
+				continue;
+			}
+
+			Claims = match Delegates::Fn(&Matches.block) {
+				true => Generated.get(&Domain).cloned().unwrap_or_default(),
+
+				false => Forms::Fn(&Matches.block.stmts),
+			};
+
+			if Claims.is_empty() {
+				if let Some(Effect) = Function::Fn(&Source, "CreateEffect") {
+					for Arm in Arms::Fn(&Effect.block.stmts) {
+						Claims.push((Arm, "Exact"));
+					}
+				}
+			}
+		}
+
+		if Claims.is_empty() {
+			Handled.insert(Domain.clone());
+
+			Out.push(Row::Struct {
+				Domain,
+
+				Method:String::from("*"),
+
+				Kind:String::from("Gate"),
+
+				Known:false,
+			});
+
+			continue;
+		}
+
+		for (Method, Kind) in Claims {
+			let Known = Kind == "Exact"
+				&& Resolves::Fn(&Wires, &Normalise::Fn(&Method));
+
+			Out.push(Row::Struct {
+				Domain:Domain.clone(),
+
+				Method,
+
+				Kind:String::from(Kind),
+
+				Known,
+			});
+		}
+
+		Handled.insert(Domain);
+	}
+
+	Ok(Out)
+}
