@@ -1,0 +1,11 @@
+use LibraryRest::Identity;
+
+/// A handle resolves back to the name it was minted for.
+#[test]
+pub fn Fn() {
+	let mut Snapshot = Identity::Snapshot::Struct::New();
+
+	let Handle = Snapshot.Module("vs/a.js");
+
+	assert_eq!(Snapshot.Module.Name(Handle.0), Some("vs/a.js"));
+}
