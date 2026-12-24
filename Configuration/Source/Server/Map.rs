@@ -5,11 +5,11 @@
 //! - `Fn(&[PathBuf]) -> anyhow::Result<usize>`: for each rewritten module,
 //!   removes the sibling `<module>.map` when present and strips a trailing `//#
 //!   sourceMappingURL=` or `//@ sourceMappingURL=` line through
-//!   `Strip::SourceMap`, returning the number of maps removed.
+//!   `Strip::SourceMap::Fn`, returning the number of maps removed.
 //! - `MUST` treat a missing map as the normal off state, not a defect
 //!   (mechanism: the `ErrorKind::NotFound` match).
 //! - `MUST` remove the comment once the map is gone, so the module does not
-//!   point at a missing file (mechanism: `Strip::SourceMap(&Text, false)` and
+//!   point at a missing file (mechanism: `Strip::SourceMap::Fn(&Text, false)` and
 //!   `Write!`).
 //! - Refuses a map that cannot be removed, or a module that cannot be read or
 //!   rewritten, as `Err` (mechanism: `anyhow::Result`).
@@ -22,10 +22,13 @@
 //!   map is not counted.
 //!
 //! Because: the compile writes a map that describes the text it produced, and
-//! the transform pass (`Apply::Configured`) rewrites some of those modules in
+//! the transform pass (`Apply::Configured::Fn`) rewrites some of those modules in
 //! place, so the map no longer describes the bytes on disk.
 
 use std::path::PathBuf;
+
+
+
 
 /// Drop the maps and the map comments of the rewritten modules.
 ///
@@ -59,7 +62,7 @@ pub fn Fn(Written:&[PathBuf]) -> anyhow::Result<usize> {
 			},
 		}
 
-		match crate::Strip::SourceMap(
+		match crate::Strip::SourceMap::Fn(
 			&std::fs::read_to_string(Module).map_err(|Why| {
 				anyhow::anyhow!("Cannot read {}: {}", Module.display(), Why)
 			})?,

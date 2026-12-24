@@ -5,7 +5,7 @@
 //! - `Fn(&Layout::Struct) -> anyhow::Result<()>`: extracts every
 //!   `localize`/`localize2` key and default message per module from the
 //!   compiled JavaScript (and any TypeScript source) tree under
-//!   `<Target>/<Out>` (`NLS::Extract::Modules`), writes
+//!   `<Target>/<Out>` (`NLS::Extract::Read::Modules::Fn`), writes
 //!   `<Target>/<Out>/nls.messages.js` (the message array assigned to
 //!   `globalThis._VSCODE_NLS_MESSAGES`, ASCII-escaped the way upstream's
 //!   `serializeNlsData` writes it), `<Target>/<Out>/nls.messages.json` (the
@@ -17,7 +17,7 @@
 //! - `MUST` overwrite all four files on every run, so the bytes are a function
 //!   of the tree rather than of what a previous run left (mechanism: `Write!`
 //!   calls `std::fs::write`).
-//! - `MUST` keep the message order deterministic: `NLS::Extract::Modules` sorts
+//! - `MUST` keep the message order deterministic: `NLS::Extract::Read::Modules::Fn` sorts
 //!   files by path and visits calls in source order (mechanism:
 //!   `WalkDir::sort_by_file_name` and `Visit` order).
 //! - `MUST NOT` write the stylesheet bundle itself (mechanism: `Stylesheet::Fn`
@@ -44,8 +44,16 @@
 
 use std::path::Path;
 
-use super::Stylesheet;
-use crate::{Layout, NLS};
+use crate::Server::Stylesheet;
+use crate::Layout;
+use crate::NLS;
+use crate::Server::Generated::Tabbed::Fn as Tabbed;
+use crate::Server::Generated::Serialize_Data::Fn as Serialize_Data;
+
+pub mod Tabbed;
+
+pub mod Serialize_Data;
+
 
 /// Write the four NLS artefacts upstream's gulp build produces and the compile
 /// cannot.
@@ -57,7 +65,7 @@ use crate::{Layout, NLS};
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 	let Out = Join!(Paths.Target, Paths.Out);
 
-	let Modules = NLS::Extract::Modules(Path::new(&Out));
+	let Modules = NLS::Extract::Read::Modules::Fn(Path::new(&Out));
 
 	let Messages:Vec<String> =
 		Modules.iter().flat_map(|Each| Each.Messages.iter().cloned()).collect();
@@ -82,7 +90,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 
 	Write!(&Messages_JSON, format!("{Json}\n"));
 
-	let Metadata = NLS::Metadata::Document(&Modules);
+	let Metadata = NLS::Metadata::Document::Fn(&Modules);
 
 	let Metadata_JSON = Tabbed(&Metadata)?;
 
@@ -90,7 +98,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 
 	Write!(&Metadata_File, format!("{Metadata_JSON}\n"));
 
-	let Keys = NLS::Metadata::Keys(&Modules);
+	let Keys = NLS::Metadata::Keys::Fn(&Modules);
 
 	let Keys_JSON = serde_json::to_string(&Keys)?;
 
@@ -109,40 +117,4 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 	);
 
 	Ok(())
-}
-
-/// Serialise a JSON value with tab indentation, the way upstream's
-/// `JSON.stringify(value, null, '\t')` writes `nls.metadata.json`.
-fn Tabbed(Value:&serde_json::Value) -> anyhow::Result<String> {
-	let mut Bytes:Vec<u8> = Vec::new();
-
-	let Formatter = serde_json::ser::PrettyFormatter::with_indent(b"\t");
-
-	let mut Serializer =
-		serde_json::Serializer::with_formatter(&mut Bytes, Formatter);
-
-	serde::Serialize::serialize(Value, &mut Serializer)?;
-
-	Ok(String::from_utf8(Bytes)?)
-}
-
-/// Serialise a JSON text as ASCII: every non-ASCII scalar is written as its
-/// UTF-16 `\uXXXX` escape(s), so the JavaScript and JSON files stay ASCII and
-/// decode to the same strings.
-fn Serialize_Data(Json:&str) -> String {
-	let mut Out = String::with_capacity(Json.len());
-
-	for Each in Json.chars() {
-		if Each.is_ascii() {
-			Out.push(Each);
-		} else {
-			let mut Units = [0u16; 2];
-
-			for Unit in Each.encode_utf16(&mut Units) {
-				Out.push_str(&format!("\\u{:04x}", *Unit));
-			}
-		}
-	}
-
-	Out
 }

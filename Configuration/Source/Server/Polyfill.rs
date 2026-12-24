@@ -21,14 +21,15 @@
 //! - Needs `Wind/Target/IPC` built: the turbo chain orders Wind before the tree
 //!   build.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
+use std::path::PathBuf;
+use crate::Server::Polyfill::Names::Const as Names;
+use crate::Server::Polyfill::Dir::Fn as Dir;
 
-/// The four shell polyfill entries, by file stem.
-pub const Names:[&str; 4] =
-	["Telemetry", "FileProtocol", "IPCRenderer", "Process"];
+pub mod Names;
 
-/// The payload directory the tree carries: `<Target>/rewrite`.
-pub fn Dir(Target:&Path) -> PathBuf { Target.join("rewrite") }
+pub mod Dir;
+
 
 /// Bundle every shell polyfill into `<Target>/rewrite/Polyfill`.
 ///
@@ -40,7 +41,7 @@ pub fn Fn(Target:&Path) -> Result<usize, String> {
 	// `Target` is `../Rest/Target/Microsoft/VSCode[.staging]` relative to an
 	// `Element/<X>` working directory, so three levels up is the Rest root and
 	// one more is the Element directory. Rolldown resolves its entries against
-	// the Land root (`Bundler::Build` sets `Cwd` to it), so every path is made
+// the Land root (`Bundler::Build::Fn` sets `Cwd` to it), so every path is made
 	// absolute here before the bundle request.
 	let Target = std::path::absolute(Target).map_err(|Each| {
 		format!("polyfill target {}: {Each}", Target.display())
@@ -59,7 +60,7 @@ pub fn Fn(Target:&Path) -> Result<usize, String> {
 	let mut Count = 0;
 
 	for Name in Names {
-		crate::Bundler::Build(
+		crate::Bundler::Build::Fn(
 			&Land,
 			&Source.join(format!("{Name}.ts")),
 			&Out.join(format!("{Name}.js")),

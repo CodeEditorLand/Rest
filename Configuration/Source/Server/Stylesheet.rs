@@ -33,20 +33,29 @@
 //! Implementation detail: `Rewrite`, `Prefixer` and `Prefix` are private
 //! helpers used only by `Fn`.
 
-use lightningcss::{
-	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
-	values::url::Url as CssUrl,
-	visit_types,
-	visitor::{Visit, VisitTypes, Visitor},
-};
+use lightningcss::stylesheet::ParserOptions;
+use lightningcss::stylesheet::PrinterOptions;
+use lightningcss::stylesheet::StyleSheet;
+use lightningcss::values::url::Url as CssUrl;
+use lightningcss::visit_types;
+use lightningcss::visitor::Visit;
+use lightningcss::visitor::VisitTypes;
+use lightningcss::visitor::Visitor;
 
-use super::File;
+use crate::Server::File;
 use crate::Layout;
+use crate::Server::Stylesheet::BundlePath::Fn as BundlePath;
+use crate::Server::Stylesheet::Rewrite::Fn as Rewrite;
+use crate::Server::Stylesheet::Prefix::Fn as Prefix;
 
-/// The stylesheet bundle's own path, so the walk can exclude it.
-pub fn BundlePath(Out:&str) -> std::path::PathBuf {
-	std::path::Path::new(Out).join("vs/code/browser/workbench/workbench.css")
-}
+pub mod BundlePath;
+
+pub mod Rewrite;
+
+pub mod Prefix;
+
+pub mod Prefixer;
+
 
 /// Write the stylesheet bundle the workbench page links.
 ///
@@ -71,7 +80,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
 	// Path order, so the bundle is a function of the tree and not of the walk.
 	Sheets.sort();
 
-	let mut Bundle = Hosted::Text::Builder::New();
+	let mut Bundle = Hosted::Text::Builder::Struct::New();
 
 	let Home = std::path::Path::new(&Out).join("vs/code/browser/workbench");
 
@@ -80,7 +89,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
 
 		let Directory = Each.parent().unwrap_or(std::path::Path::new("."));
 
-		let mut Comment = Hosted::Text::Builder::New();
+		let mut Comment = Hosted::Text::Builder::Struct::New();
 
 		let Label = Each.to_string_lossy().replace('\\', "/");
 
@@ -88,7 +97,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
 
 		Bundle.Line("");
 
-		Bundle.Text(&Hosted::Line::End(&Comment.Finish()));
+		Bundle.Text(&Hosted::Line::End::Fn(&Comment.Finish()));
 
 		Bundle.Text(&Rewrite(&Text, &Prefix(&Home, Directory))?);
 	}
@@ -96,83 +105,4 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
 	Write!(BundlePath(&Out), Bundle.Finish());
 
 	Ok(Sheets.len())
-}
-
-/// Rewrite the relative `url(...)` references in a stylesheet so they still
-/// resolve from the bundle's location.
-///
-/// # Errors
-///
-/// Returns an error when lightningcss cannot parse, visit or print the sheet.
-fn Rewrite(Body:&str, Prefix:&str) -> anyhow::Result<String> {
-	let mut Sheet = StyleSheet::parse(Body, ParserOptions::default())
-		.map_err(|Cause| anyhow::anyhow!("CSS parse error: {}", Cause))?;
-
-	Sheet
-		.visit(&mut Prefixer { Prefix:Prefix.to_string() })
-		.map_err(|Cause| anyhow::anyhow!("CSS visit error: {}", Cause))?;
-
-	let Printed = Sheet
-		.to_css(PrinterOptions::default())
-		.map_err(|Cause| anyhow::anyhow!("CSS print error: {}", Cause))?;
-
-	Ok(Printed.code)
-}
-
-/// Prefixes every relative `url()` with the bundle-relative path.
-struct Prefixer {
-	/// The bundle-relative prefix for the sheet being rewritten.
-	Prefix:String,
-}
-
-impl<'i> Visitor<'i> for Prefixer {
-	type Error = std::convert::Infallible;
-
-	fn visit_types(&self) -> VisitTypes { visit_types!(URLS) }
-
-	fn visit_url(&mut self, URL:&mut CssUrl<'i>) -> Result<(), Self::Error> {
-		let Text = URL.url.as_ref();
-
-		if !(Text.starts_with("data:")
-			|| Text.starts_with("http")
-			|| Text.starts_with('/'))
-		{
-			let mut Joined = Hosted::Text::Builder::New();
-
-			Joined.Text(&self.Prefix).Text(Text.trim_start_matches("./"));
-
-			URL.url = Joined.Finish().into();
-		}
-
-		Ok(())
-	}
-}
-
-/// The relative path from one directory to another, with a trailing slash.
-fn Prefix(From:&std::path::Path, To:&std::path::Path) -> String {
-	let A:Vec<_> = From.components().collect();
-
-	let B:Vec<_> = To.components().collect();
-
-	let Shared = A.iter().zip(B.iter()).take_while(|(X, Y)| X == Y).count();
-
-	let mut Out = Hosted::Text::Builder::New();
-
-	for _ in Shared..A.len() {
-		Out.Text("../");
-	}
-
-	for Each in &B[Shared..] {
-		Out.Text(&Each.as_os_str().to_string_lossy());
-
-		Out.Char('/');
-	}
-
-	let Out = Out.Finish();
-
-	match Out.is_empty() {
-		true => "./".to_string(),
-
-		false => Out,
-	}
 }
