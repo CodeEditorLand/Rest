@@ -1,0 +1,30 @@
+//! # CLI::Run::Build::Watch::Pipeline::Kind: the owner of one changed path
+//!
+//! ## Contract
+//!
+//! - `Enum`: the owner of a changed path - `Vscode(File)`, `Rewrite(File)`,
+//!   `Rest(File)`, `Package(Name)` or `Rust`.
+//!
+//! ## Limits
+//!
+//! - A path nothing owns classifies as `None`, not as a kind.
+
+use std::path::PathBuf;
+
+/// The owner of one changed path.
+pub enum Enum {
+	/// A pinned Editor TypeScript module.
+	Vscode(PathBuf),
+
+	/// A Rest rewrite program, polyfill or stylesheet.
+	Rewrite(PathBuf),
+
+	/// A non-Rewrite Rest compiler source (Rust, TypeScript or manifest).
+	Rest(PathBuf),
+
+	/// A turbo workspace package.
+	Package(String),
+
+	/// The Mountain Rust tree.
+	Rust,
+}
