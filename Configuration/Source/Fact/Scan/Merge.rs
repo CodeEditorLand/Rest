@@ -4,9 +4,9 @@
 //!
 //! - `Fn(<Parts>, <Kinds>) -> Outcome::Struct`: folds per-file results into the
 //!   pass outcome in walk order, concatenates each family, sums coverage, keys
-//!   each family (`Operational::Reduce::By_Key`) and aggregates mined motifs.
+//!   each family (`Operational::Reduce::By_Key::Fn`) and aggregates mined motifs.
 //! - `MUST` compute every service's `Dependents` from the collected references
-//!   (mechanism: `Operational::Reduce::Referrers`).
+//!   (mechanism: `Operational::Reduce::Referrers::Fn`).
 //! - `MUST` mark a mined motif `Claimed` when a declared `FactKind` callee list
 //!   names it (mechanism: comma-split callee match).
 //! - `MUST` sort mined motifs by count descending then motif ascending
@@ -32,35 +32,35 @@ use super::{Outcome, Partial};
 pub fn Fn(
 	Parts:Vec<Partial::Struct>,
 
-	Kinds:&[Store::FactKind::Type],
+	Kinds:&[Store::Knowledge::FactKind::Type],
 ) -> Outcome::Struct {
-	let mut Services:Vec<Store::Service::Type> = Vec::new();
+	let mut Services:Vec<Store::Contract::Service::Type> = Vec::new();
 
-	let mut Channels:Vec<Store::Channel::Type> = Vec::new();
+	let mut Channels:Vec<Store::Contract::Channel::Type> = Vec::new();
 
-	let mut Schemas:Vec<Store::Schema::Type> = Vec::new();
+	let mut Schemas:Vec<Store::Contract::Schema::Type> = Vec::new();
 
-	let mut Proxies:Vec<Store::Proxy::Type> = Vec::new();
+	let mut Proxies:Vec<Store::Contract::Proxy::Type> = Vec::new();
 
-	let mut Conditions:Vec<Store::Condition::Type> = Vec::new();
+	let mut Conditions:Vec<Store::Contract::Condition::Type> = Vec::new();
 
-	let mut Commands:Vec<Store::Command::Type> = Vec::new();
+	let mut Commands:Vec<Store::Contract::Command::Type> = Vec::new();
 
-	let mut Keybindings:Vec<Store::Keybinding::Type> = Vec::new();
+	let mut Keybindings:Vec<Store::Inventory::Keybinding::Type> = Vec::new();
 
-	let mut ExtensionPoints:Vec<Store::ExtensionPoint::Type> = Vec::new();
+	let mut ExtensionPoints:Vec<Store::Interface::ExtensionPoint::Type> = Vec::new();
 
-	let mut Menus:Vec<Store::Menu::Type> = Vec::new();
+	let mut Menus:Vec<Store::Inventory::Menu::Type> = Vec::new();
 
-	let mut StateFamilies:Vec<Store::StateFamily::Type> = Vec::new();
+	let mut StateFamilies:Vec<Store::Lifecycle::StateFamily::Type> = Vec::new();
 
-	let mut Events:Vec<Store::Event::Type> = Vec::new();
+	let mut Events:Vec<Store::Lifecycle::Event::Type> = Vec::new();
 
-	let mut Surfaces:Vec<Store::Surface::Type> = Vec::new();
+	let mut Surfaces:Vec<Store::Inventory::Surface::Type> = Vec::new();
 
-	let mut PromptLocations:Vec<Common::Agent::Directory::Row> = Vec::new();
+	let mut PromptLocations:Vec<Common::Agent::Directory::Type::Row::Struct> = Vec::new();
 
-	let mut Constants:Vec<crate::Fact::Constants::Row::Struct> = Vec::new();
+	let mut Constants:Vec<crate::Fact::Upstream::Constants::Row::Struct> = Vec::new();
 
 	let mut References:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
@@ -126,53 +126,53 @@ pub fn Fn(
 	}
 
 	for One in &mut Services {
-		One.Dependents = Operational::Reduce::Referrers(
+		One.Dependents = Operational::Reduce::Referrers::Fn(
 			References.get(One.Symbol.as_str()).into_iter().flatten(),
 			&One.Module,
 		);
 	}
 
-	let Services = Operational::Reduce::By_Key(Services, |A| {
+	let Services = Operational::Reduce::By_Key::Fn(Services, |A| {
 		(A.ID.clone(), A.Module.clone())
 	});
 
-	let Channels = Operational::Reduce::By_Key(Channels, |A| {
+	let Channels = Operational::Reduce::By_Key::Fn(Channels, |A| {
 		(A.ID.clone(), A.Module.clone())
 	});
 
-	let Schemas = Operational::Reduce::By_Key(Schemas, |A| A.ID.clone());
+	let Schemas = Operational::Reduce::By_Key::Fn(Schemas, |A| A.ID.clone());
 
-	let Proxies = Operational::Reduce::By_Key(Proxies, |A| {
+	let Proxies = Operational::Reduce::By_Key::Fn(Proxies, |A| {
 		(A.ID.clone(), A.Module.clone())
 	});
 
-	let Conditions = Operational::Reduce::By_Key(Conditions, |A| A.Key());
+	let Conditions = Operational::Reduce::By_Key::Fn(Conditions, |A| A.Key());
 
-	let Commands = Operational::Reduce::By_Key(Commands, |A| {
+	let Commands = Operational::Reduce::By_Key::Fn(Commands, |A| {
 		(A.ID.clone(), A.Module.clone())
 	});
 
-	let Keybindings = Operational::Reduce::By_Key(Keybindings, |A| A.Key());
+	let Keybindings = Operational::Reduce::By_Key::Fn(Keybindings, |A| A.Key());
 
 	let ExtensionPoints =
-		Operational::Reduce::By_Key(ExtensionPoints, |A| A.Key());
+		Operational::Reduce::By_Key::Fn(ExtensionPoints, |A| A.Key());
 
-	let Menus = Operational::Reduce::By_Key(Menus, |A| A.Key());
+	let Menus = Operational::Reduce::By_Key::Fn(Menus, |A| A.Key());
 
-	let StateFamilies = Operational::Reduce::By_Key(StateFamilies, |A| A.Key());
+	let StateFamilies = Operational::Reduce::By_Key::Fn(StateFamilies, |A| A.Key());
 
-	let Events = Operational::Reduce::By_Key(Events, |A| A.Key());
+	let Events = Operational::Reduce::By_Key::Fn(Events, |A| A.Key());
 
-	let Surfaces = Operational::Reduce::By_Key(Surfaces, |A| A.ID.clone());
+	let Surfaces = Operational::Reduce::By_Key::Fn(Surfaces, |A| A.ID.clone());
 
-	let mut Mined:Vec<Store::Mined::Type> = Mined_Counts
+	let mut Mined:Vec<Store::Knowledge::Mined::Type> = Mined_Counts
 		.into_iter()
 		.map(|(Motif, (Count, Modules, Sample))| {
 			let Claimed = Kinds.iter().any(|Each| {
 				Each.Callee.split(',').any(|Name| Name.trim() == Motif.as_str())
 			});
 
-			Store::Mined::Type {
+			Store::Knowledge::Mined::Type {
 				Claimed,
 
 				Count,
@@ -200,7 +200,7 @@ pub fn Fn(
 		.map(|(Name, Files)| (Name.clone(), Files.iter().cloned().collect()))
 		.collect();
 
-	let Consumers = Store::Consumer::Derive(&Services, &ReferenceMap);
+	let Consumers = Store::Projection::Consumer::Derive::Fn(&Services, &ReferenceMap);
 
 	Outcome::Struct {
 		Channels,

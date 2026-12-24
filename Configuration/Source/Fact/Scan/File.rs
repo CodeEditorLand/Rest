@@ -25,57 +25,6 @@
 //! the merge can restore walk order and the coverage counts describe one
 //! selection.
 
-use std::path::{Path, PathBuf};
+pub mod Fn;
 
-/// Every `.ts` / `.tsx` product file under `Root`, as `(path, relative)` in
-/// walk order.
-pub fn Fn(Root:&Path) -> Vec<(PathBuf, String)> {
-	let mut Paths:Vec<(PathBuf, String)> = Vec::new();
-
-	for Each in walkdir::WalkDir::new(Root).sort_by_file_name() {
-		let Entry = R!(Take_Ok_Or(Each, Each, _, continue));
-
-		if !Entry.file_type().is_file() {
-			continue;
-		}
-
-		let Path = Entry.path();
-
-		let Extension = crate::Classify::Extension::Fn(Path);
-
-		if Extension != Some("ts") && Extension != Some("tsx") {
-			continue;
-		}
-
-		let Relative = R!(Path
-			.strip_prefix(Root)
-			.map(|Each| Each.to_string_lossy().replace('\\', "/"))
-			|> Default);
-
-		if Is_Test(&Relative) {
-			continue;
-		}
-
-		Paths.push((Path.to_path_buf(), Relative));
-	}
-
-	Paths
-}
-
-/// Whether a relative path names a test fixture rather than product source.
-fn Is_Test(Relative:&str) -> bool {
-	let Segments:Vec<&str> = Relative.split('/').collect();
-
-	if Segments
-		.iter()
-		.any(|Each| matches!(*Each, "test" | "tests" | "__tests__"))
-	{
-		return true;
-	}
-
-	let Name = Segments.last().copied().unwrap_or("");
-
-	Name.ends_with(".test.ts")
-		|| Name.ends_with(".test.tsx")
-		|| Name.ends_with(".test.mts")
-}
+pub mod Is_Test;

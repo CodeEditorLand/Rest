@@ -27,24 +27,10 @@
 //! same collector over every revision so additions and removals are measured
 //! instead of assumed.
 
-pub mod Blob;
+pub mod Contract;
 
-pub mod Change;
-
-pub mod Changes;
-
-pub mod Receipt;
+pub mod Git;
 
 pub mod Replay;
 
-pub mod ReplayText;
-
-pub mod Revision;
-
-pub mod Revisions;
-
-pub mod Run;
-
-pub mod Timeline;
-
-pub mod TimelineRow;
+pub mod Report;

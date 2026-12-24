@@ -24,49 +24,49 @@
 #[derive(Default)]
 pub struct Struct {
 	/// Service declarations found in the file.
-	pub Services:Vec<Store::Service::Type>,
+	pub Services:Vec<Store::Contract::Service::Type>,
 
 	/// Channel declarations found in the file.
-	pub Channels:Vec<Store::Channel::Type>,
+	pub Channels:Vec<Store::Contract::Channel::Type>,
 
 	/// Declaration schemas found in the file.
-	pub Schemas:Vec<Store::Schema::Type>,
+	pub Schemas:Vec<Store::Contract::Schema::Type>,
 
 	/// Proxy interfaces found in the file.
-	pub Proxies:Vec<Store::Proxy::Type>,
+	pub Proxies:Vec<Store::Contract::Proxy::Type>,
 
 	/// Condition expressions found in the file.
-	pub Conditions:Vec<Store::Condition::Type>,
+	pub Conditions:Vec<Store::Contract::Condition::Type>,
 
 	/// Command ids found in the file.
-	pub Commands:Vec<Store::Command::Type>,
+	pub Commands:Vec<Store::Contract::Command::Type>,
 
 	/// Keybinding rows found in the file.
-	pub Keybindings:Vec<Store::Keybinding::Type>,
+	pub Keybindings:Vec<Store::Inventory::Keybinding::Type>,
 
 	/// Extension point ids found in the file.
-	pub ExtensionPoints:Vec<Store::ExtensionPoint::Type>,
+	pub ExtensionPoints:Vec<Store::Interface::ExtensionPoint::Type>,
 
 	/// Menu rows found in the file.
-	pub Menus:Vec<Store::Menu::Type>,
+	pub Menus:Vec<Store::Inventory::Menu::Type>,
 
 	/// State family enums found in the file.
-	pub StateFamilies:Vec<Store::StateFamily::Type>,
+	pub StateFamilies:Vec<Store::Lifecycle::StateFamily::Type>,
 
 	/// Event members found in the file.
-	pub Events:Vec<Store::Event::Type>,
+	pub Events:Vec<Store::Lifecycle::Event::Type>,
 
 	/// Surface rows derived from the file.
-	pub Surfaces:Vec<Store::Surface::Type>,
+	pub Surfaces:Vec<Store::Inventory::Surface::Type>,
 
 	/// Prompt and agent source folders declared by the pointer file.
-	pub PromptLocations:Vec<Common::Agent::Directory::Row>,
+	pub PromptLocations:Vec<Common::Agent::Directory::Type::Row::Struct>,
 
 	/// Upstream exported constants reflected from the pointer files.
-	pub Constants:Vec<crate::Fact::Constants::Row::Struct>,
+	pub Constants:Vec<crate::Fact::Upstream::Constants::Row::Struct>,
 
 	/// Mined call motif hits from the file.
-	pub Mined:Vec<crate::Fact::Mine::Hit::Struct>,
+	pub Mined:Vec<crate::Fact::Analysis::Mine::Hit::Struct>,
 
 	/// Hit counts per `FactKind` id.
 	pub Matched:bbtree::unsync::BBTreeMap<String, usize>,
