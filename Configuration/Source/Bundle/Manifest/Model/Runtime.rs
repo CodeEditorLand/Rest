@@ -1,0 +1,31 @@
+//! # Bundle::Manifest::Model::Runtime: the runtime roots
+//!
+//! ## Contract
+//!
+//! - `Struct`: the runtime roots the manifest exposes - file root, worker base,
+//!   NLS script and product configuration.
+//!
+//! ## Limits
+//!
+//! - In bundled mode the file root is under the manifest `base`.
+
+use serde::{Deserialize, Serialize};
+
+/// The runtime roots the manifest exposes.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Struct {
+	/// The runtime root the workbench's `FileAccess` resolves computed imports
+	/// against; in bundled mode it is under the manifest `base`.
+	#[serde(rename = "vscodeFileRoot")]
+	pub VscodeFileRoot:String,
+
+	/// The Worker UI base URL.
+	pub WorkerBase:String,
+
+	/// The NLS script URL.
+	pub Nls:String,
+
+	/// The product configuration URL.
+	pub Product:String,
+}
