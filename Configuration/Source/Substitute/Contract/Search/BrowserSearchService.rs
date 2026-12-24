@@ -1,0 +1,31 @@
+//! # Substitute::Contract::Search::BrowserSearchService
+
+use crate::Substitute::Type;
+use crate::Substitute::Contract::Search::SearchBindings::Fn as SearchBindings;
+
+
+/// The browser `RemoteSearchService` declared for the same provider.
+///
+/// `Rewrite::Pass::Search` rewrites only the electron-browser module; the browser
+/// search module is not served by the desktop product, and Rest ships no
+/// `CELSearchService.js`, so `Substitute::Install` does not apply it.
+pub fn Fn() -> Type::Substitution::Struct {
+	Type::Substitution::Struct {
+		Exports:SearchBindings(),
+
+		Identity:"Rest.BrowserSearchService".to_string(),
+
+		IncludeDefault:false,
+
+		OriginalModule:"vs/workbench/services/search/browser/searchService.js"
+			.to_string(),
+
+		ProviderModule:"vs/workbench/services/search/common/CELSearchService.\
+		                js"
+		.to_string(),
+
+		Service:"searchService",
+
+		Surface:Type::Surface::Enum::Export,
+	}
+}
