@@ -1,0 +1,40 @@
+//! # Configuration::Stage::Transform::Fn: transformer options from the compiler
+//!
+//! ## Contract
+//!
+//! - `Fn(&Compiler::Struct) -> Self`: derives every transformer option from
+//!   the compiler options; `JSX` comes from `Compiler::Struct::JSX()`.
+//! - `MUST` keep the class-field form as the compiler's value: `Struct::Fn`
+//!   copies `UseDefineForClassFields` verbatim (mechanism: field copy).
+//!
+//! ## Limits
+//!
+//! - `JSX` is copied from `Compiler::Struct::JSX()`, which always answers
+//!   `false`; JSX detection is not implemented here.
+//! - `Target` is a free string and is not validated here;
+//!   `EnvironmentOptions::from_target` decides whether it resolves.
+
+use crate::Configuration::Request::Compiler;
+
+use super::Struct;
+
+impl Struct {
+	/// Derive the transformer options from the compiler options.
+	pub fn Fn(Config:&Compiler::Struct) -> Self {
+		Self {
+			EmitDecoratorsMetadata:Config.EmitDecoratorsMetadata,
+
+			ExperimentalDecorators:Config.ExperimentalDecorators,
+
+			JSX:Config.JSX(),
+
+			Minify:Config.Minify,
+
+			ModuleFormat:Config.ModuleFormat,
+
+			Target:Config.Target.clone(),
+
+			UseDefineForClassFields:Config.UseDefineForClassFields,
+		}
+	}
+}
