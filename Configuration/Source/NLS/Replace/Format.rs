@@ -1,0 +1,25 @@
+//! # NLS::Replace::Format: the `_format` placeholder helpers
+//!
+//! ## Contract
+//!
+//! - `Format_Message(<Message>, <Args>) -> String`: the `_format` result for
+//!   literal trailing arguments.
+//! - `Static_Argument(<Argument>) -> Option<String>`: the string `_format`
+//!   substitutes for one literal trailing argument, or `None` when the argument
+//!   is not a literal.
+//! - `Number_Text(<Value>) -> Option<String>`: a number as JavaScript's
+//!   `String(value)` renders it, when Rust's shortest decimal rendering agrees.
+//! - `Escape(<Value>) -> String`: escape a value for a single-quoted JavaScript
+//!   string literal.
+//!
+//! ## Limits
+//!
+//! - Nothing at this level: declaration file; each child owns its contract.
+
+pub mod Escape;
+
+pub mod Format_Message;
+
+pub mod Number_Text;
+
+pub mod Static_Argument;
