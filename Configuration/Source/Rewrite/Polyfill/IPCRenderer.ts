@@ -31,11 +31,11 @@
 // Imports
 // ============================================================================
 
-import { ChannelEventBridge } from "@codeeditorland/wind/Target/IPC/ChannelEvent.js";
+import ChannelEventBridge from "@codeeditorland/wind/Target/IPC/ChannelEvent.js";
 
-import { ResolveRoute } from "@codeeditorland/wind/Target/IPC/ChannelRoute.js";
+import ResolveRoute from "@codeeditorland/wind/Target/IPC/ChannelRoute.js";
 
-import { StubChannels } from "@codeeditorland/wind/Target/IPC/ChannelStub.js";
+import StubChannels from "@codeeditorland/wind/Target/IPC/ChannelStub.js";
 
 import { MarkFileSystemError } from "@codeeditorland/wind/Target/IPC/FileSystemError.js";
 
