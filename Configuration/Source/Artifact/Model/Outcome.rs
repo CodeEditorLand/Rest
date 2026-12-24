@@ -1,0 +1,31 @@
+//! # Artifact::Model::Outcome: what one candidate set realised
+//!
+//! ## Contract
+//!
+//! - `Enum`: `Published`, `Unchanged`, `Missing`, `Conflict` or `Refused`,
+//!   each carrying the candidate or the cause.
+//!
+//! ## Limits
+//!
+//! - Freshness by size and time is a fast path, not proof of content identity.
+
+use super::Candidate;
+
+/// What one candidate set realised.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Enum {
+	/// The destination now holds the source bytes.
+	Published(Candidate::Struct),
+
+	/// The destination already held the source bytes.
+	Unchanged(Candidate::Struct),
+
+	/// No candidate source existed.
+	Missing,
+
+	/// The destination differs and the candidate may not overwrite it.
+	Conflict(Candidate::Struct),
+
+	/// The realisation failed.
+	Refused(String),
+}
