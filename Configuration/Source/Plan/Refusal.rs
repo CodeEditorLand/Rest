@@ -1,0 +1,21 @@
+//! # Plan::Refusal: why a set of passes could not be planned
+
+use super::ID::Type as ID;
+use super::Set::Type as Set;
+
+/// Why a set of passes could not be planned.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Enum {
+	/// Two passes share an identity.
+	Duplicate(ID),
+
+	/// An `After` edge names a pass that is not in the set.
+	MissingPredecessor { Pass:ID, Predecessor:ID },
+
+	/// The declared edges contain a cycle.
+	Cycle(Vec<ID>),
+
+	/// Two passes touch one resource in conflicting ways and nothing orders
+	/// them.
+	UnorderedConflict { Left:ID, Right:ID, Resources:Set },
+}
