@@ -1,0 +1,7 @@
+pub mod ABareProductServiceReadBecomesItsLiteral;
+pub mod AGlobalRuleFoldsANegatedBranchAndAShadowedLocalStays;
+pub mod AShadowedLocalIsNotRewritten;
+pub mod AThisProductServiceReadBecomesItsLiteral;
+pub mod AnExportSpecifierKeepsTheImport;
+pub mod AnImportedExportBecomesItsLiteralAndTheDeadBranchIsDropped;
+pub mod AnObjectShorthandBecomesAKeyedProperty;
