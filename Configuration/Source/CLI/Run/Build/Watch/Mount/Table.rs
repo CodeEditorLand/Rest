@@ -1,0 +1,45 @@
+//! # CLI::Run::Build::Watch::Mount::Table: the Tauri host's disk placements
+//!
+//! ## Contract
+//!
+//! - `Fn(Land) -> Vec<Struct>`: reads `Store::Interface::Host::Declaration::Entry::Defaults()`
+//!   for the `Tauri` host (`Mode == "Disk"`), mapping `To` to `Land/<From>`,
+//!   and adds the user extensions root under `/Local/extensions/`.
+//!
+//! ## Limits
+//!
+//! - Rows whose source does not exist yet are kept.
+
+use std::path::Path;
+
+use super::Struct as Entry;
+
+/// The `Tauri` host's disk placements as URL -> source entries.
+pub fn Fn(Land:&Path) -> Vec<Entry> {
+	let mut Out:Vec<Entry> = Vec::new();
+
+	for Row in
+		Store::Interface::Host::Declaration::Entry::Defaults()
+	{
+		if Row.Host != "Tauri" || Row.Mode != "Disk" {
+			continue;
+		}
+
+		Out.push(Entry { Url:Row.To.clone(), Path:Land.join(&Row.From) });
+	}
+
+	// The user extensions root (`$HOME/.fcd/extensions`) is served under
+	// `/Local/extensions/` so an https dev page can load user-extension assets
+	// (icons, themes) without a `vscode-file://` mixed-content block.
+	if let Ok(Home) =
+		std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE"))
+	{
+		let User = std::path::PathBuf::from(Home).join(".fcd/extensions");
+
+		if User.is_dir() {
+			Out.push(Entry { Url:String::from("Local/extensions"), Path:User });
+		}
+	}
+
+	Out
+}
