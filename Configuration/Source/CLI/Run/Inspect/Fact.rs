@@ -1,0 +1,274 @@
+//! # CLI::Run::Inspect::Fact: the `Fact` verb
+//!
+//! ## Contract
+//!
+//! - `Fn() -> anyhow::Result<()>`: one OXC walk over the pinned source, writing
+//!   the product tables (`FactTable::Product::Fn`) and the mine tables
+//!   (`FactTable::Mine::Fn`) - no tree rebuild.
+//! - `MUST` carry the `Claimed` flag of an existing mined row onto the fresh
+//!   scan.
+//! - `MUST` refresh the derived key space (`Key::Collect`) after the writes.
+//! - Refuses a scan error or any failed required fact pass (mechanism:
+//!   `anyhow::Result`; required passes go through `Record::Require`, every
+//!   failure is collected, and the verb returns an error after the remaining
+//!   passes run); non-fatal store-table writes are reported through `Record`
+//!   (`not written: {why}` on failure), and reducer errors are printed rather
+//!   than returned.
+//!
+//! ## Limits
+//!
+//! - It also writes the remaining store tables (`mined`, `extensions`,
+//!   `require`, `surfaces`) and runs the `Position::Derive`, `S2::Reflow` and
+//!   `Key::Collect` reducers; their failures are printed to stderr and do not
+//!   fail the verb.
+//! - The generated fact-tree side passes (the scanned tree, routeShell,
+//!   lifecyclePhase, effectClaims, tauriConfig and vscodeSchema) are required:
+//!   a failure prints `not written: {why}` and fails the verb, so `Maintain
+//!   Infer` cannot accept a partial fact tree.
+//! - It also reflects Sky's `ShellTable` into `Generated/Fact/routeShell.json`
+//!   because that file lies outside the pinned VS Code source scan.
+//! - It also reflects VS Code's `LifecyclePhase` enum into
+//!   `Generated/Fact/lifecyclePhase.json` as its own side pass.
+//! - It derives VS Code's language-feature schema through the borrowed parser
+//!   into `Generated/Fact/vscode-schema.json` as its own side pass.
+//! - The same side pass writes the declared tables
+//!   `Generated/Fact/vscode-api.json`, `Generated/Fact/vscode-protocol.json`
+//!   and `Generated/Fact/vscode-types.json`, plus the `vscode.d.ts` inventory
+//!   `Generated/Fact/vscode-dts.json`, beside it; the existing fact tables and
+//!   pins are not changed.
+//! - It derives `Require` rows from `Require/Binaries.json` and
+//!   `Require/Packages.json` under the Land root and writes the `Require` table
+//!   so `Require_Current` compares against fresh input.
+//! - It reads promoted `FactKind` rows from the store; it does not write them.
+
+use super::super::Service::Record;
+
+pub mod FactTable;
+
+/// Run `facts`: one scan of the pinned source, writing the fact tables.
+pub fn Fn() -> anyhow::Result<()> {
+	let Store = super::super::Service::Store::Path();
+
+	let mut Kinds = crate::Fact::Analysis::Kinds::Defaults::Fn();
+
+	for Row in
+		R!(Store::Knowledge::FactKind::Read(std::path::Path::new(&Store)) |> Default)
+	{
+		if Row.Claimed && !Kinds.iter().any(|Each| Each.ID == Row.ID) {
+			Kinds.push(Row);
+		}
+	}
+
+	let Outcome =
+		crate::Fact::Scan::Run::With::Fn(&crate::Layout::Default::Fn::Fn(), &Kinds)?;
+
+	let Matched = Outcome
+		.Matched
+		.iter()
+		.map(|(ID, Count)| format!("{ID}={Count}"))
+		.collect::<Vec<_>>()
+		.join(" ");
+
+	println!("matched\t{Matched}");
+
+	FactTable::Mine::Fn(&Store, &Outcome);
+
+	FactTable::Product::Fn(&Store, &Outcome);
+
+	// Required generated-fact failures are collected so every pass still runs
+	// and reports, then the verb returns an error naming each failed pass.
+	let mut Failures:Vec<String> = Vec::new();
+
+	// The store-less consumers read the generated fact tree, so the `facts`
+	// verb writes it beside the store tables. The tree carries the scanned
+	// `promptLocations` and `constants` tables, so it is required.
+	if let Err(Why) = Record::Require::Fn(
+		"facts-tree",
+		FactTable::Tree::Fn(std::path::Path::new("Generated/Fact"), &Outcome),
+	) {
+		Failures.push(Why);
+	}
+
+	// Sky's `ShellTable` lives outside the pinned VS Code source scan, so
+	// reflect it as its own side pass into the generated fact tree.
+	let RouteShell = crate::Fact::Upstream::RouteShell::Fn::Fn(std::path::Path::new(
+		"../Sky/Source/Shell/RouteShell/Value/ShellTable.ts",
+	))
+	.and_then(|Rows| {
+		crate::Fact::Upstream::RouteShell::Write::Fn(
+			std::path::Path::new("Generated/Fact"),
+			&Rows,
+		)
+	});
+
+	if let Err(Why) = Record::Require::Fn("routeShell", RouteShell) {
+		Failures.push(Why);
+	}
+
+	// VS Code's `LifecyclePhase` enum is reflected through the same non-scan
+	// side pass into the generated fact tree.
+	let LifecyclePhase = crate::Fact::Upstream::LifecyclePhase::Fn(std::path::Path::new(
+		"../../Dependency/Microsoft/Dependency/Editor/src/vs/workbench/services/lifecycle/common/lifecycle.ts",
+	))
+	.and_then(|Rows| {
+		crate::Fact::Upstream::LifecyclePhase::Write::Fn(
+			std::path::Path::new("Generated/Fact"),
+
+			&Rows,
+		)
+	});
+
+	if let Err(Why) = Record::Require::Fn("lifecyclePhase", LifecyclePhase) {
+		Failures.push(Why);
+	}
+
+	// Mountain's Track/Effect claim table is reflected from the domain
+	// modules' `Matches` arms and resolved against the IPC wire vocabulary.
+	let EffectClaims = crate::Fact::Upstream::EffectClaims::Fn::Fn(
+		std::path::Path::new(
+			"../Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
+		),
+		std::path::Path::new(
+			"../Common/Configuration/Source/Workbench/IPC/Channel.rs",
+		),
+	)
+	.and_then(|Rows| {
+		crate::Fact::Upstream::EffectClaims::Contract::Write::Fn(
+			std::path::Path::new("Generated/Fact"),
+			&Rows,
+		)
+	});
+
+	if let Err(Why) = Record::Require::Fn("effectClaims", EffectClaims) {
+		Failures.push(Why);
+	}
+
+	// Mountain's `tauri.conf.json` also lies outside the pinned VS Code source
+	// scan, so reflect it into the generated fact tree as its own side pass.
+	let TauriConfig = crate::Fact::Upstream::TauriConfig::Fn(std::path::Path::new(
+		"../Mountain/tauri.conf.json",
+	))
+	.and_then(|Rows| {
+		crate::Fact::Upstream::TauriConfig::Write::Fn(
+			std::path::Path::new("Generated/Fact"),
+			&Rows,
+		)
+	});
+
+	if let Err(Why) = Record::Require::Fn("tauriConfig", TauriConfig) {
+		Failures.push(Why);
+	}
+
+	// VS Code's language-feature schema is derived through the borrowed parser
+	// and written into the generated fact tree as its own side pass, together
+	// with the declared API, protocol, type tables and the `vscode.d.ts`
+	// inventory.
+	if let Err(Why) = Record::Require::Fn(
+		"vscodeSchema",
+		crate::Fact::Upstream::VSCodeSchema::Fn::Fn(std::path::Path::new("Generated/Fact")),
+	) {
+		Failures.push(Why);
+	}
+
+	// Keep the claims a review already made: re-mining refreshes the counts
+	// and the sample but never unclaims a motif.
+	let Existing =
+		R!(Store::Knowledge::Mined::Read(std::path::Path::new(&Store)) |> Default);
+
+	let mut Mined = Outcome.Mined;
+
+	for Row in &mut Mined {
+		if Existing.iter().any(|Prev| Prev.Motif == Row.Motif && Prev.Claimed) {
+			Row.Claimed = true;
+		}
+	}
+
+	Record::Plain::Fn(
+		"mined",
+		Store::Knowledge::Mined::Write(std::path::Path::new(&Store), &Mined),
+	);
+
+	// The built-in extension catalogue: one derivation over the pinned
+	// manifests, written to the store so the compile step, the runtime
+	// package placement and the package manifest gate read one answer.
+	let Catalog =
+		crate::Extension::Catalog::Fn::Fn(&crate::Layout::Default::Fn::Fn());
+
+	Record::Scoped::Fn(
+		"extensions",
+	crate::Extension::Catalog::Write::Fn(
+			std::path::Path::new(&Store),
+			&Catalog,
+		),
+		Catalog.Scanned,
+		Catalog.Skipped,
+	);
+
+	// The authored Require/*.json files stay the input; record what they say
+	// so `Require_Current` can compare the store against a fresh derivation.
+	{
+		let Path = std::path::Path::new(&Store);
+
+		let Root = Path
+			.parent()
+			.and_then(std::path::Path::parent)
+			.map(std::path::Path::to_path_buf)
+			.unwrap_or_else(|| std::path::PathBuf::from("."));
+
+		Record::Plain::Fn(
+			"require",
+			Store::Runtime::Require::Derive(&Root)
+				.and_then(|Rows| Store::Runtime::Require::Write(Path, &Rows)),
+		);
+	}
+
+	// The manifest contributions join the surface inventory written by the
+	// product pass: merge by id so neither table replaces the other.
+	{
+		let Path = std::path::Path::new(&Store);
+
+		let mut All = R!(Store::Inventory::Surface::Read(Path) |> Default);
+
+		All.extend(Catalog.Surfaces.clone());
+
+		All.sort_by(|A, B| A.ID.cmp(&B.ID));
+
+		All.dedup_by(|A, B| A.ID == B.ID);
+
+		Record::Plain::Fn("surfaces", Store::Inventory::Surface::Write(Path, &All));
+	}
+
+	// The facts pass rewrote the state families and events the position table
+	// derives from; derive it before the key space is refreshed.
+	match Store::Flow::Reducer::Run(std::path::Path::new(&Store), "Position::Derive")
+	{
+		Ok(Text) => println!("{Text}"),
+
+		Err(Why) => eprintln!("position not derived: {Why}"),
+	}
+
+	// Reflow the S2 rows so their covers and digests match their paths after
+	// the scan.
+	match Store::Flow::Reducer::Run(std::path::Path::new(&Store), "S2::Reflow") {
+		Ok(Text) => println!("{Text}"),
+
+		Err(Why) => eprintln!("S2 rows not reflowed: {Why}"),
+	}
+
+	// The facts pass changed tables; refresh the derived key space so the
+	// store stays consistent for the next gate.
+	match Store::Flow::Reducer::Run(std::path::Path::new(&Store), "Key::Collect") {
+		Ok(Text) => println!("{Text}"),
+
+		Err(Why) => eprintln!("keys not collected: {Why}"),
+	}
+
+	if !Failures.is_empty() {
+		return Err(anyhow::anyhow!(
+			"required facts failed: {}",
+			Failures.join("; ")
+		));
+	}
+
+	Ok(())
+}
