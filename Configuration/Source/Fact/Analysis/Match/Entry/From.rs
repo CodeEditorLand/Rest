@@ -1,0 +1,23 @@
+//! # Fact::Analysis::Match::Entry::From: run every declared kind with an empty enum table
+//!
+//! ## Contract
+//!
+//! - `Fn(<Text>, &Program, &[Store::Knowledge::FactKind::Type]) -> Vec<Hit::Struct>`: runs
+//!   every declared kind over one parsed program with an empty enum table.
+//!
+//! ## Limits
+//!
+//! - Delegates to `From_With` with an empty table.
+
+use super::From_With;
+
+/// Run every declared kind over one parsed program.
+pub fn Fn<'a>(
+	Text:&'a str,
+
+	Program:&oxc_ast::ast::Program<'a>,
+
+	Kinds:&[Store::Knowledge::FactKind::Type],
+) -> Vec<super::super::Hit::Struct> {
+	From_With::Fn(Text, Program, Kinds, &bbtree::unsync::BBTreeMap::new())
+}

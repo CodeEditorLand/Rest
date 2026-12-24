@@ -1,0 +1,63 @@
+//! # Fact::Analysis::Match::Entry::From_With: run every declared kind with an enum table
+//!
+//! ## Contract
+//!
+//! - `Fn(<Text>, &Program, &[Store::Knowledge::FactKind::Type], &BBTreeMap) ->
+//!   Vec<Hit::Struct>`: runs every declared kind over one parsed program with
+//!   an external key table (`Enum.Member -> value`) preloaded into the constant
+//!   map.
+//!
+//! ## Limits
+//!
+//! - The preloaded table is merged with the file-local constants as the
+//!   visitor walks.
+
+use oxc_ast_visit::Visit;
+
+use super::super::Collector::Struct as Collector;
+use super::super::Helper::Helpers_Of;
+
+/// The matcher with an external key table (`Enum.Member -> value`) preloaded
+/// into the constant map: a cross-file enum member resolves like a file-local
+/// constant.
+pub fn Fn<'a>(
+	Text:&'a str,
+
+	Program:&oxc_ast::ast::Program<'a>,
+
+	Kinds:&[Store::Knowledge::FactKind::Type],
+
+	Enums:&bbtree::unsync::BBTreeMap<String, String>,
+) -> Vec<super::super::Hit::Struct> {
+	let mut Consts = bbtree::unsync::BBTreeMap::new();
+
+	for (Key, Value) in Enums.iter() {
+		Consts.insert(Key.clone(), Value.clone());
+	}
+
+	let Lines = super::super::Extract::Index::Struct::New(Text);
+
+	let Helpers = Helpers_Of::Fn(Text, Program, &Consts, &Lines);
+
+	let mut Collector = Collector {
+		Consts,
+
+		Current:None,
+
+		Depth:0,
+
+		Helpers,
+
+		Kinds,
+
+		Lines,
+
+		Out:Vec::new(),
+
+		Text,
+	};
+
+	Collector.visit_program(Program);
+
+	Collector.Out
+}
