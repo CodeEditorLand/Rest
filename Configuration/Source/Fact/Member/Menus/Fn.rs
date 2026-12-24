@@ -1,0 +1,40 @@
+//! # Fact::Member::Menus::Fn: collect the menu items from one parsed program
+//!
+//! ## Contract
+//!
+//! - `Fn(<Text>, &Program, &BBTreeMap) -> Vec<Store::Inventory::Menu::Type>`: walks every
+//!   call whose callee's last name is `appendMenuItem` or `appendMenuItems` and
+//!   records one row per appended item in source order, with `Command`,
+//!   `Group`, `When` and the call's 1-based `Line`.
+//!
+//! ## Limits
+//!
+//! - `Module` is left empty; `Fact::Scan::Collect` fills it from the file.
+
+use bbtree::unsync::BBTreeMap;
+use oxc_ast_visit::Visit;
+
+use super::Collector::Struct as Collector;
+
+/// Collect the menu items from one parsed program.
+pub fn Fn<'a>(
+	Text:&'a str,
+
+	Program:&oxc_ast::ast::Program<'a>,
+
+	Consts:&BBTreeMap<String, String>,
+) -> Vec<Store::Inventory::Menu::Type> {
+	let mut Collector = Collector {
+		Consts,
+
+		Lines:crate::Fact::Analysis::Match::Extract::Index::Struct::New(Text),
+
+		Out:Vec::new(),
+
+		Text,
+	};
+
+	Collector.visit_program(Program);
+
+	Collector.Out
+}
