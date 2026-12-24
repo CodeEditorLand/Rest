@@ -1,0 +1,33 @@
+//! # Configure::EditContext::Collector::ImplVisit: collect registrations
+//!
+//! ## Contract
+//!
+//! - `Visit::visit_new_expression`: collects every `EditorBooleanOption`
+//!   construction wherever it sits and records the default argument's span.
+//!
+//! ## Limits
+//!
+//! - It recognises only a `new EditorBooleanOption(...)` callee.
+
+use oxc_ast::ast::{Expression, NewExpression};
+use oxc_ast_visit::{Visit, walk::walk_new_expression};
+
+use super::Struct as Collector;
+
+impl<'a, 'ast> Visit<'ast> for Collector<'a> {
+	fn visit_new_expression(&mut self, Node:&NewExpression<'ast>) {
+		let Named = match &Node.callee {
+			Expression::Identifier(Each) => Each.name == "EditorBooleanOption",
+
+			_ => false,
+		};
+
+		match Named {
+			true => self.Argument(Node),
+
+			false => {},
+		}
+
+		walk_new_expression(self, Node);
+	}
+}
