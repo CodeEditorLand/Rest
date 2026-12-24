@@ -1,0 +1,35 @@
+//! # Substitute::Contract::Service::UpdateService
+
+use crate::Substitute::Type;
+
+
+/// The desktop workbench update service, replaced by the Mountain-backed
+/// provider.
+///
+/// The upstream module is a registration surface (it registers the update
+/// channel client and exports nothing), so `Substitute::Install` writes the
+/// provider itself over it; `CELUpdateService.js` calls Mountain's
+/// `update:*` handlers and emits `onStateChange` itself. This is not a
+/// never-update stub: an explicit check always asks Mountain and a failed
+/// check is reported as an error state, never as "latest".
+pub fn Fn() -> Type::Substitution::Struct {
+	Type::Substitution::Struct {
+		Exports:Vec::new(),
+
+		Identity:"Rest.UpdateService".to_string(),
+
+		IncludeDefault:false,
+
+		OriginalModule:"vs/workbench/services/update/electron-browser/\
+		                updateService.js"
+			.to_string(),
+
+		ProviderModule:"vs/workbench/services/update/common/\
+		                CELUpdateService.js"
+			.to_string(),
+
+		Service:"updateService",
+
+		Surface:Type::Surface::Enum::Registration,
+	}
+}
