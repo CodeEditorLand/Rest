@@ -4,9 +4,9 @@
 //!
 //! - `Fn(Target: &str, Module: &str, SourceMaps: bool, UseDefineForClassFields:
 //!   bool, Minify: bool, Mangle: bool, StripComments: bool, Generated: bool) ->
-//!   Configuration::Compiler::Struct`: builds the one compiler options value
+//!   Configuration::Request::Compiler::Struct`: builds the one compiler options value
 //!   from the parsed `Compile` or `Watch` arguments, starting from
-//!   `Configuration::Compiler::Struct::default()` and overriding only what an
+//!   `Configuration::Request::Compiler::Struct::default()` and overriding only what an
 //!   argument decides.
 //! - `MUST` take the defaults from the parser: `Target` and `Module` carry
 //!   their clap defaults, so this function never substitutes a value.
@@ -14,7 +14,7 @@
 //! ## Limits
 //!
 //! - It reads only the options both verbs declare; other compiler options come
-//!   from `Configuration::Compiler::Struct::default()`.
+//!   from `Configuration::Request::Compiler::Struct::default()`.
 
 use crate::Configuration;
 
@@ -38,13 +38,13 @@ pub(crate) fn Fn(
 	StripComments:bool,
 
 	Generated:bool,
-) -> Configuration::Compiler::Struct {
+) -> Configuration::Request::Compiler::Struct {
 	// One authority: start from the default and override only what a flag
 	// decides. Building the whole struct here meant a change to
-	// `Configuration::Compiler::Struct::default` reached nothing a real
+	// `Configuration::Request::Compiler::Struct::default` reached nothing a real
 	// `Compile` invocation reads - `EmitDecoratorsMetadata` was edited twice
 	// in that default and measured as having no effect at all.
-	let mut Config = Configuration::Compiler::Struct::default();
+	let mut Config = Configuration::Request::Compiler::Struct::default();
 
 	Config.Target = Target.to_string();
 
