@@ -1,0 +1,38 @@
+//! # Fact::Upstream::RouteShell::Write: the reflected rows as a JSON table
+//!
+//! ## Contract
+//!
+//! - `Fn(<Dir>, <Rows>) -> Result<usize, String>`: writes `<Rows>` to
+//!   `<Dir>/routeShell.json` as pretty JSON and returns the row count.
+//! - Refuses an unwritable directory or file as `Err` with the path in the
+//!   message (mechanism: `Result`).
+//!
+//! ## Limits
+//!
+//! - Does not sort or validate the rows; they are written as given.
+//! - Creates the directory when absent.
+
+use std::path::Path;
+
+/// Write the reflected rows to `<Dir>/routeShell.json`.
+///
+/// # Errors
+///
+/// Returns a message when the directory or table file cannot be written.
+pub fn Fn(
+	Dir:&Path,
+
+	Rows:&[Common::RouteShell::Row::Row],
+) -> Result<usize, String> {
+	std::fs::create_dir_all(Dir)
+		.map_err(|Cause| format!("fact tree dir {}: {Cause}", Dir.display()))?;
+
+	std::fs::write(
+		Dir.join("routeShell.json"),
+		serde_json::to_string_pretty(Rows)
+			.map_err(|Cause| format!("fact tree routeShell: {Cause}"))?,
+	)
+	.map_err(|Cause| format!("fact tree write routeShell: {Cause}"))?;
+
+	Ok(Rows.len())
+}
