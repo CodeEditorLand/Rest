@@ -12,16 +12,16 @@
 //!   (mechanism: `Excluded` list).
 //! - `MUST` honour pinned alias chains: a placed alias distribution wins over
 //!   its alias target, otherwise the target is placed under the alias name
-//!   (mechanism: `Modules::Resolves`).
+//!   (mechanism: `Modules::Resolves::Fn`).
 //! - Refuses an unreadable store or a package that cannot be placed with an
-//!   error (mechanism: `anyhow::Result`/`Modules::Place`).
+//!   error (mechanism: `anyhow::Result`/`Modules::Place::Fn`).
 //!
 //! ## Limits
 //!
 //! - A missing store file falls back to a live catalogue derivation; a store
 //!   file that exists but cannot be read is an error.
 //! - Package contents and versions are not verified here; placement delegates
-//!   to `Modules::Place`.
+//!   to `Modules::Place::Fn`.
 //!
 //! Because: compiled node extensions keep bare imports, and the names come from
 //! the derived rows so the package manifest gate and this placement cannot
@@ -35,17 +35,17 @@ use crate::Layout;
 ///
 /// # Errors
 ///
-/// Returns an error when the store cannot be read or `Modules::Place` cannot
+/// Returns an error when the store cannot be read or `Modules::Place::Fn` cannot
 /// place a dependency.
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 	// The store path is the build's declared one
-	// (`CLI::Run::Store::Path`); a failed read is an error, never an empty
+	// (`CLI::Run::Service::Store::Path`); a failed read is an error, never an empty
 	// row list. Only an absent store file falls back to the live derivation
 	// below.
-	let StorePath = crate::CLI::Run::Store::Path();
+	let StorePath = crate::CLI::Run::Service::Store::Path();
 
 	let mut Rows = if Path::new(&StorePath).is_file() {
-		Store::Extension::Read(Path::new(&StorePath))
+		Store::Interface::Extension::Read(Path::new(&StorePath))
 			.map_err(|Why| anyhow::anyhow!("extension rows: {Why}"))?
 	} else {
 		Vec::new()
@@ -53,13 +53,13 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 
 	if Rows.is_empty() {
 		Rows =
-			crate::Extension::Catalog::Fn(&crate::Layout::Default::Fn()).Rows;
+			crate::Extension::Catalog::Fn::Fn(&crate::Layout::Default::Fn::Fn()).Rows;
 	}
 
-	let Excluded = crate::Artifact::Server::Candidate::Excluded();
+	let Excluded = crate::Artifact::Server::Candidate::Excluded::Fn();
 
 	let mut Names =
-		crate::Extension::Catalog::Dependency_Names(&Rows, &Excluded);
+		crate::Extension::Catalog::Dependency_Names::Fn(&Rows, &Excluded);
 
 	// Packages the pinned editor aliases to another directory name (the
 	// shared tsserver among them): the extension resolves the placed name.
@@ -69,9 +69,9 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 	let mut Shared:Vec<(String, String)> = Vec::new();
 
 	for (Package, Alias) in
-		crate::Extension::Catalog::Shared(&crate::Layout::Default::Fn())
+		crate::Extension::Catalog::Shared::Fn(&crate::Layout::Default::Fn::Fn())
 	{
-		match crate::Modules::Resolves(&Alias) {
+		match crate::Modules::Resolves::Fn(&Alias) {
 			true => {
 				if !Names.iter().any(|Each| Each == &Alias) {
 					Names.push(Alias);
@@ -93,5 +93,5 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 	let Destination =
 		Path::new(Paths.Target).join(Paths.Extension).join("node_modules");
 
-	crate::Modules::Place(&Names, &Destination, &Shared)
+	crate::Modules::Place::Fn(&Names, &Destination, &Shared)
 }
