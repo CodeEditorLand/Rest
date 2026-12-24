@@ -1,0 +1,18 @@
+//! # Rewrite::Shapes::Payload::Live::Live_Dir
+
+use std::borrow::Cow;
+use std::path::Path;
+use std::path::PathBuf;
+
+use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;
+
+
+/// The live payload directory (`RestPayloadDir`), when a watch session sets
+/// it. Programs are read from disk per call so an edited polyfill or payload
+/// program takes effect on the next transform without rebuilding Rest.
+pub fn Fn() -> Option<PathBuf> {
+	std::env::var("RestPayloadDir")
+		.ok()
+		.map(PathBuf::from)
+		.filter(|Each| !Each.as_os_str().is_empty())
+}
