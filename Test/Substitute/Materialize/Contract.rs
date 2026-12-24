@@ -1,0 +1,4 @@
+pub mod EveryMovedContractKeepsItsPlacement;
+pub mod ExportSurfaceStillMaterialises;
+pub mod RegistrationSurfaceIsNotRealisedAsAReExport;
+pub mod SameInputSameBytes;
