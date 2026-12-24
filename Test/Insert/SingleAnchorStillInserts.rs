@@ -1,0 +1,20 @@
+use LibraryRest::Insert;
+
+/// One occurrence still inserts, so the refusal is about ambiguity only.
+#[test]
+pub fn Fn() {
+	match Insert::Fn::Fn(
+		"a.then(() => 1);\n",
+		".then(() => 1)",
+		".catch()",
+		"/* stamp */",
+	) {
+		Insert::Outcome::Enum::Inserted(Each) => {
+			assert!(Each.contains(".catch()"));
+		},
+
+		Other => {
+			panic!("expected an insertion, got {:?}", Other);
+		},
+	}
+}
