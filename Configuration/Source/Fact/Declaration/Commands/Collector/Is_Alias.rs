@@ -1,0 +1,29 @@
+//! # Fact::Declaration::Commands::Collector::Is_Alias: whether a callee is an alias registration
+//!
+//! ## Contract
+//!
+//! - `Is_Alias(&self, <Callee>) -> bool`: whether a callee is
+//!   `registerCommandAlias` (bare or via a registry member).
+//!
+//! ## Limits
+//!
+//! - Only an identifier or a static member property is recognised.
+
+use oxc_ast::ast::Expression;
+
+use super::Struct;
+
+impl<'a> Struct<'a> {
+	/// Whether a callee is `registerCommandAlias`.
+	pub(super) fn Is_Alias(&self, Callee:&Expression<'a>) -> bool {
+		match Callee {
+			Expression::Identifier(One) => One.name == "registerCommandAlias",
+
+			Expression::StaticMemberExpression(One) => {
+				One.property.name == "registerCommandAlias"
+			},
+
+			_ => false,
+		}
+	}
+}
