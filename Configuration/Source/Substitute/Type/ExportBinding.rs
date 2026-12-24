@@ -1,0 +1,13 @@
+//! # Substitute::Type::ExportBinding::Struct
+
+
+
+/// One exported name, before and after the substitution.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Struct {
+	/// The name the upstream module exports.
+	pub Original:String,
+
+	/// The name the provider module exports.
+	pub Replacement:String,
+}
