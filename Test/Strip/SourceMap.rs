@@ -1,0 +1,4 @@
+pub mod CommentOnlyModuleBecomesOneNewline;
+pub mod DanglingSourceMapCommentIsRemoved;
+pub mod ModuleWithoutACommentIsLeftAlone;
+pub mod SourceMapCommentStaysWhenTheMapExists;
