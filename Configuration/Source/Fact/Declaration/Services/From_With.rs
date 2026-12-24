@@ -1,0 +1,76 @@
+//! # Fact::Declaration::Services::From_With: collect service declarations with declared kinds
+//!
+//! ## Contract
+//!
+//! - `Fn(<Text>, <Program>, &[Store::Knowledge::FactKind::Type]) ->
+//!   (Vec<Store::Contract::Service::Type>, BBTreeSet<String>)`: every
+//!   `createDecorator<T>('id')` binding with id, symbol, type, line and
+//!   resolution evidence, plus the referenced identifier names.
+//! - Refuses a `createDecorator` call whose first argument is neither a string
+//!   literal nor a file-local string constant as a service id.
+//!
+//! ## Limits
+//!
+//! - Does not filter test fixtures; leaves `Module`, `Side` and
+//!   `SourceSha256` empty or `None` for the scan to fill.
+
+use bbtree::unsync::BBTreeSet;
+use oxc_ast_visit::Visit;
+
+use super::Names_Collector;
+
+/// Collect the service declarations and referenced identifier names from one
+/// parsed program with the caller's declared fact kinds.
+pub fn Fn<'a>(
+	Text:&'a str,
+
+	Program:&oxc_ast::ast::Program<'a>,
+
+	Kinds:&[Store::Knowledge::FactKind::Type],
+) -> (Vec<Store::Contract::Service::Type>, BBTreeSet<String>) {
+	let mut Names =
+		Names_Collector::Struct { Names:BBTreeSet::new() };
+
+	Names.visit_program(Program);
+
+	(
+		crate::Fact::Analysis::Match::Entry::From::Fn(Text, Program, Kinds)
+			.into_iter()
+			.filter(|Hit| Hit.ID == "Services")
+			.map(|Hit| {
+				Store::Contract::Service::Type {
+					Dependents:0,
+
+					Derivation:String::from("oxc:createDecorator"),
+
+					ID:Hit.Key,
+
+					Line:Some(Hit.Line),
+
+					Module:String::new(),
+
+					Resolution:Store::Contract::Service::Resolution {
+						Evidence:String::from("createDecorator('...')"),
+
+						Key:String::from("Id"),
+
+						Mechanism:String::from("createDecorator"),
+
+						Module:String::from(
+							"vs/platform/instantiation/common/instantiation.ts",
+						),
+					},
+
+					Side:String::new(),
+
+					SourceSha256:None,
+
+					Symbol:Hit.Symbol,
+
+					Type:Hit.Interface,
+				}
+			})
+			.collect(),
+		Names.Names,
+	)
+}
