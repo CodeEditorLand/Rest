@@ -1,0 +1,32 @@
+use LibraryRest::Build;
+use LibraryRest::Bundle;
+use LibraryRest::Compiler;
+use LibraryRest::Configuration;
+use LibraryRest::Mangle;
+use LibraryRest::NLS;
+use LibraryRest::Worker;
+
+/// The AST-based `#private` rename renames declarations and reads but not a
+/// same-spelled string literal.
+#[test]
+pub fn Fn() {
+	let Text = concat!(
+		"class A { #secret = 1; read() { return this.#secret; } }\n",
+		"const S = \"#secret\";\n",
+	);
+
+	let Out = Mangle::Fn::Fn(Text)
+		.expect("the module parses")
+		.expect("the module has a private member");
+
+	assert!(Out.contains("#a = 1"), "declaration not renamed: {Out}");
+
+	assert!(Out.contains("this.#a"), "read not renamed: {Out}");
+
+	assert!(
+		Out.contains("\"#secret\""),
+		"the string literal was renamed: {Out}"
+	);
+
+	assert_eq!(Mangle::Fn::Fn("const A = 1;\n").expect("the module parses"), None);
+}
