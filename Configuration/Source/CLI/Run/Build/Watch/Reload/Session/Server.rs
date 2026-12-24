@@ -1,0 +1,40 @@
+//! # CLI::Run::Build::Watch::Reload::Session::Server: the live dev server
+//!
+//! ## Contract
+//!
+//! - `Struct`: the bound loopback endpoint - `Port` (the bound port), `Sender`,
+//!   `Mounts`, `State` and `Tls` (whether it speaks HTTPS).
+//!
+//! ## Limits
+//!
+//! - `Url`, `Broadcast`, `Record` and `Mounts` live in child modules.
+
+use std::sync::{Arc, Mutex};
+
+use tokio::sync::broadcast;
+
+use super::State::Struct as State;
+use crate::CLI::Run::Build::Watch::Mount::Struct as Mount_Entry;
+
+pub mod Broadcast;
+
+pub mod Mounts;
+
+pub mod Record;
+
+pub mod Url;
+
+/// The live dev server.
+pub struct Struct {
+	/// The bound port (the requested port, or the OS-chosen one for `0`).
+	pub Port:u16,
+
+	pub(crate) Sender:broadcast::Sender<()>,
+
+	pub(crate) Mounts:Arc<Vec<Mount_Entry>>,
+
+	pub(crate) State:Arc<Mutex<State>>,
+
+	/// Whether the listener speaks HTTPS.
+	pub Tls:bool,
+}
