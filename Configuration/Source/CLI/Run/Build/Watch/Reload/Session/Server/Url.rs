@@ -1,0 +1,25 @@
+//! # CLI::Run::Build::Watch::Reload::Session::Server::Url: the endpoint URL
+//!
+//! ## Contract
+//!
+//! - `Url(&self) -> String`: `https://127.0.0.1:<Port>` for the TLS server,
+//!   `http://127.0.0.1:<Port>` otherwise.
+//!
+//! ## Limits
+//!
+//! - Loopback only.
+
+use super::Struct as Server;
+
+impl Server {
+	/// The endpoint URL a page's EventSource and the app load from.
+	pub fn Url(&self) -> String {
+		let Scheme = match self.Tls {
+			true => "https",
+
+			false => "http",
+		};
+
+		format!("{Scheme}://127.0.0.1:{}", self.Port)
+	}
+}
