@@ -42,11 +42,11 @@ pub enum Enum {
 	#[command(name = "Walk")]
 	Walk {
 		/// The directory the walk starts from
-		#[arg(long = "Root", short = 'R', default_value = crate::CLI::Parser::Verb::DefaultRoot::Const)]
+		#[arg(long = "Root", short = 'R', default_value = crate::CLI::Parser::Verb::DefaultRoot::Const, alias = "root")]
 		Root:String,
 
 		/// The suffix an entry must carry
-		#[arg(long = "Pattern", default_value = crate::CLI::Parser::Verb::DefaultPattern::Const)]
+		#[arg(long = "Pattern", default_value = crate::CLI::Parser::Verb::DefaultPattern::Const, alias = "pattern")]
 		Pattern:String,
 
 		/// Path fragments the walk skips (comma-separated)
@@ -54,16 +54,17 @@ pub enum Enum {
 			long = "Exclude",
 			short = 'E',
 			value_delimiter = ',',
-			default_value = crate::CLI::Parser::Verb::DefaultExclude::Const
+			default_value = crate::CLI::Parser::Verb::DefaultExclude::Const,
+			alias = "exclude"
 		)]
 		Exclude:Vec<String>,
 
 		/// Build the entries in parallel
-		#[arg(long = "Parallel", short = 'P')]
+		#[arg(long = "Parallel", short = 'P', alias = "parallel")]
 		Parallel:bool,
 
 		/// Output directory for compiled JavaScript files
-		#[arg(long = "Output", short = 'o', default_value = crate::CLI::Parser::Verb::DefaultOutput::Const)]
+		#[arg(long = "Output", short = 'o', default_value = crate::CLI::Parser::Verb::DefaultOutput::Const, alias = "output")]
 		Output:String,
 	},
 
@@ -71,47 +72,47 @@ pub enum Enum {
 	#[command(name = "Compile")]
 	Compile {
 		/// Input directory containing TypeScript files
-		#[arg(long = "Input", short = 'i')]
+		#[arg(long = "Input", short = 'i', alias = "input")]
 		Input:String,
 
 		/// Output directory for compiled JavaScript files
-		#[arg(long = "Output", short = 'o')]
+		#[arg(long = "Output", short = 'o', alias = "output")]
 		Output:String,
 
 		/// ECMAScript target (for example esnext)
-		#[arg(long = "Target", default_value = "esnext")]
+		#[arg(long = "Target", default_value = "esnext", alias = "target")]
 		Target:String,
 
 		/// Module system (commonjs, esmodule)
-		#[arg(long = "Module", default_value = "esmodule")]
+		#[arg(long = "Module", default_value = "esmodule", alias = "module")]
 		Module:String,
 
 		/// Enable source maps
-		#[arg(long = "SourceMaps")]
+		#[arg(long = "SourceMaps", aliases = ["sourcemaps", "source-maps"])]
 		SourceMaps:bool,
 
 		/// Use defineForClassFields (VS Code: false)
-		#[arg(long = "UseDefineForClassFields")]
+		#[arg(long = "UseDefineForClassFields", aliases = ["usedefineforclassfields", "use-define-for-class-fields"])]
 		UseDefineForClassFields:bool,
 
 		/// Minify the generated JavaScript
-		#[arg(long = "Minify")]
+		#[arg(long = "Minify", alias = "minify")]
 		Minify:bool,
 
 		/// Rename `#private` class members to short names
-		#[arg(long = "Mangle")]
+		#[arg(long = "Mangle", alias = "mangle")]
 		Mangle:bool,
 
 		/// Drop comments from the generated JavaScript
-		#[arg(long = "StripComments")]
+		#[arg(long = "StripComments", aliases = ["stripcomments", "strip-comments"])]
 		StripComments:bool,
 
 		/// Format and provenance-stamp the emitted modules as generated output
-		#[arg(long = "Generated")]
+		#[arg(long = "Generated", alias = "generated")]
 		Generated:bool,
 
 		/// Compile in parallel
-		#[arg(long = "Parallel", short = 'P')]
+		#[arg(long = "Parallel", short = 'P', alias = "parallel")]
 		Parallel:bool,
 
 		/// Exclude patterns (comma-separated)
@@ -119,16 +120,17 @@ pub enum Enum {
 			long = "Exclude",
 			short = 'E',
 			value_delimiter = ',',
-			default_value = crate::CLI::Parser::Verb::CompileExclude::Const
+			default_value = crate::CLI::Parser::Verb::CompileExclude::Const,
+			alias = "exclude"
 		)]
 		Exclude:Vec<String>,
 
 		/// Compile-time global defines (`KEY=VALUE`, repeatable)
-		#[arg(long = "Define", value_delimiter = ',')]
+		#[arg(long = "Define", value_delimiter = ',', alias = "define")]
 		Define:Vec<String>,
 
 		/// File of compile-time defines, one `KEY=VALUE` per line
-		#[arg(long = "DefineFile")]
+		#[arg(long = "DefineFile", aliases = ["definefile", "define-file"])]
 		DefineFile:Option<String>,
 	},
 
@@ -136,51 +138,51 @@ pub enum Enum {
 	#[command(name = "Bundle")]
 	Bundle {
 		/// Entry module to bundle
-		#[arg(long = "Entry", short = 'e')]
+		#[arg(long = "Entry", short = 'e', alias = "entry")]
 		Entry:String,
 
 		/// Output file
-		#[arg(long = "Out", short = 'o')]
+		#[arg(long = "Out", short = 'o', alias = "out")]
 		Out:String,
 
 		/// Output format (esm, cjs, iife, umd)
-		#[arg(long = "Format", default_value = "esm")]
+		#[arg(long = "Format", default_value = "esm", alias = "format")]
 		Format:String,
 
 		/// Target platform (node, browser, neutral)
-		#[arg(long = "Platform", default_value = "node")]
+		#[arg(long = "Platform", default_value = "node", alias = "platform")]
 		Platform:String,
 
 		/// Minify the output
-		#[arg(long = "Minify")]
+		#[arg(long = "Minify", alias = "minify")]
 		Minify:bool,
 
 		/// Emit a source map
-		#[arg(long = "SourceMaps")]
+		#[arg(long = "SourceMaps", aliases = ["sourcemaps", "source-maps"])]
 		SourceMaps:bool,
 
 		/// Modules never bundled (`pattern`; `prefix*` wildcard; repeatable)
-		#[arg(long = "External")]
+		#[arg(long = "External", alias = "external")]
 		External:Vec<String>,
 
 		/// Compile-time defines (`KEY=VALUE`, repeatable)
-		#[arg(long = "Define")]
+		#[arg(long = "Define", alias = "define")]
 		Define:Vec<String>,
 
 		/// File of compile-time defines, one `KEY=VALUE` per line
-		#[arg(long = "DefineFile")]
+		#[arg(long = "DefineFile", aliases = ["definefile", "define-file"])]
 		DefineFile:Option<String>,
 
 		/// Alias `specifier=replacement` (repeatable)
-		#[arg(long = "Alias")]
+		#[arg(long = "Alias", alias = "alias")]
 		Alias:Vec<String>,
 
 		/// Banner text prepended to the bundle
-		#[arg(long = "Banner")]
+		#[arg(long = "Banner", alias = "banner")]
 		Banner:Option<String>,
 
 		/// Keep function names when minifying
-		#[arg(long = "KeepNames")]
+		#[arg(long = "KeepNames", aliases = ["keepnames", "keep-names"])]
 		KeepNames:bool,
 	},
 
@@ -189,11 +191,11 @@ pub enum Enum {
 	WorkbenchBundle {
 		/// Path to a `land.rest.bundle.request.v1` JSON request (or
 		/// LAND_REST_BUNDLE_REQUEST when omitted)
-		#[arg(long = "Request", short = 'r')]
+		#[arg(long = "Request", short = 'r', alias = "request")]
 		Request:Option<String>,
 
 		/// Bundle output directory (defaults to the request's `outDir`)
-		#[arg(long = "Out", short = 'o')]
+		#[arg(long = "Out", short = 'o', alias = "out")]
 		Out:Option<String>,
 	},
 
@@ -202,58 +204,58 @@ pub enum Enum {
 	#[command(name = "Watch")]
 	Watch {
 		/// Directory to watch for TypeScript files (single-root watch mode)
-		#[arg(long = "Input", short = 'i')]
+		#[arg(long = "Input", short = 'i', alias = "input")]
 		Input:Option<String>,
 
 		/// Output directory for compiled JavaScript files
-		#[arg(long = "Output", short = 'o')]
+		#[arg(long = "Output", short = 'o', alias = "output")]
 		Output:Option<String>,
 
 		/// ECMAScript target (for example esnext)
-		#[arg(long = "Target", default_value = "esnext")]
+		#[arg(long = "Target", default_value = "esnext", alias = "target")]
 		Target:String,
 
 		/// Module system (commonjs, esmodule)
-		#[arg(long = "Module", default_value = "esmodule")]
+		#[arg(long = "Module", default_value = "esmodule", alias = "module")]
 		Module:String,
 
 		/// Enable source maps
-		#[arg(long = "SourceMaps")]
+		#[arg(long = "SourceMaps", aliases = ["sourcemaps", "source-maps"])]
 		SourceMaps:bool,
 
 		/// Use defineForClassFields (VS Code: false)
-		#[arg(long = "UseDefineForClassFields")]
+		#[arg(long = "UseDefineForClassFields", aliases = ["usedefineforclassfields", "use-define-for-class-fields"])]
 		UseDefineForClassFields:bool,
 
 		/// Minify the generated JavaScript
-		#[arg(long = "Minify")]
+		#[arg(long = "Minify", alias = "minify")]
 		Minify:bool,
 
 		/// Rename `#private` class members to short names
-		#[arg(long = "Mangle")]
+		#[arg(long = "Mangle", alias = "mangle")]
 		Mangle:bool,
 
 		/// Drop comments from the generated JavaScript
-		#[arg(long = "StripComments")]
+		#[arg(long = "StripComments", aliases = ["stripcomments", "strip-comments"])]
 		StripComments:bool,
 
 		/// Format and provenance-stamp the emitted modules as generated output
-		#[arg(long = "Generated")]
+		#[arg(long = "Generated", alias = "generated")]
 		Generated:bool,
 
 		/// Watch the whole workspace (Rest, Sky, Wind, Worker, ...), re-run
 		/// the affected turbo `prepublishOnly` tasks, recompile Sky and reload
 		/// the page
-		#[arg(long = "Live")]
+		#[arg(long = "Live", alias = "live")]
 		Live:bool,
 
 		/// Port of the live-reload endpoint (default LiveReloadPort or 35729)
-		#[arg(long = "Port")]
+		#[arg(long = "Port", alias = "port")]
 		Port:Option<u16>,
 
 		/// Sky shell variant the live loop builds (e.g. `Mountain` for the
 		/// Tauri app; passed to the turbo `prepublishOnly` env)
-		#[arg(long = "Variant")]
+		#[arg(long = "Variant", alias = "variant")]
 		Variant:Option<String>,
 	},
 
@@ -289,19 +291,19 @@ pub enum Enum {
 		Path:String,
 
 		/// JSONL receipt output file (default Target/History/<slug>.jsonl)
-		#[arg(long = "Out")]
+		#[arg(long = "Out", alias = "out")]
 		Out:Option<String>,
 
 		/// Resumable cursor file (default <Out>.cursor)
-		#[arg(long = "Cursor")]
+		#[arg(long = "Cursor", alias = "cursor")]
 		Cursor:Option<String>,
 
 		/// Editor git checkout (default the pinned Editor layout)
-		#[arg(long = "GitRoot")]
+		#[arg(long = "GitRoot", aliases = ["gitroot", "git-root"])]
 		GitRoot:Option<String>,
 
 		/// Print the receipts, timeline and changes as JSON
-		#[arg(long = "Json")]
+		#[arg(long = "Json", alias = "json")]
 		Json:bool,
 	},
 
@@ -313,7 +315,7 @@ pub enum Enum {
 	#[command(name = "Artifact")]
 	Artifact {
 		/// JSON list of candidate objects (omit for the server tree)
-		#[arg(long = "Config", short = 'c')]
+		#[arg(long = "Config", short = 'c', alias = "config")]
 		Config:Option<String>,
 	},
 
