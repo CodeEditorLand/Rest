@@ -1,0 +1,4 @@
+pub mod DeclaredAPICollectorMapsModelAPIToSurfaceRows;
+pub mod DeclaredProxiesCollectorMapsProtocolChannels;
+pub mod DeclaredTypesCollectorMapsVscodeDtsInventory;
+pub mod DtsInventorySerializesWithCamelCaseKeysAndRoundTrips;

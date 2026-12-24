@@ -1,0 +1,2 @@
+pub mod ContributionCollectorReadsManifestContributions;
+pub mod TheSurfaceCollectorsFindEveryKindInOneProgram;
