@@ -1,0 +1,6 @@
+//! # Rewrite::Shapes::Payload::Tests: unit tests
+
+pub mod Apply_Prepends_All_Entry_Payload_Once;
+pub mod Gates_Skip_The_Right_Payload;
+pub mod Other_Modules_Are_Not_Owned;
+pub mod Files_Append_Owned_Sheets_Once;
