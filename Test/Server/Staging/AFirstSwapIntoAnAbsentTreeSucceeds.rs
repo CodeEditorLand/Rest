@@ -1,0 +1,25 @@
+use std::path::{Path, PathBuf};
+
+use crate::Support::Fixture::Struct as Fixture;
+use crate::Support::Write::Fn as Write;
+
+/// A swap into an absent final tree succeeds.
+#[test]
+pub fn Fn() {
+	let Fixture = Fixture::New("first");
+
+	let Final = Fixture.At("tree");
+
+	let Staging = Fixture.At("tree.staging");
+
+	let Previous = Fixture.At("tree.previous");
+
+	Write(&Path::new(&Staging).join("new.txt"), "new");
+
+	LibraryRest::Server::Staging::Swap::Fn(&Final, &Staging, &Previous)
+		.expect("swaps");
+
+	assert!(Path::new(&Final).join("new.txt").exists());
+
+	assert!(!Path::new(&Staging).exists());
+}
