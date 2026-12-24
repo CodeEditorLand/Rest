@@ -1,0 +1,102 @@
+//! # Compiler::Stage::Compile: one file from source text to JavaScript
+//!
+//! ## Contract
+//!
+//! - `Compile(&self, <FilePath>, <Input>, <Output>) -> Result<String>`: parses,
+//!   transforms, generates and emits one source in a single scope, writes the
+//!   output and map, records `Count`/`Elapsed`/`Waiting`, and returns the lossy
+//!   output path (`anyhow::Result<String>`).
+//! - `MUST NOT` let the AST outlive its allocator: parse, transform and
+//!   generate share one scope (mechanism: `Parse::Compile` owns the
+//!   `Allocator`).
+//! - Refuses a stage failure: parse, transform, codegen or write errors return
+//!   an `anyhow` error naming the stage (mechanism: `Result`/`?`).
+//!
+//! ## Limits
+//!
+//! - `Metric.Error` is not incremented; failed compiles return before totals
+//!   are updated.
+//! - Lock poisoning panics at `self.Metric.lock().unwrap()`.
+
+use std::path::Path;
+use std::time::Instant;
+
+use crate::Configuration;
+
+use super::super::Output::Emit;
+use super::Format::Formatted;
+use super::Parse;
+use super::super::Struct;
+use super::super::Output::Write;
+
+impl Struct {
+	/// Compile one source text into the given output path.
+	///
+	/// The parse, the transform and the code generation happen in one
+	/// block so the allocator and the AST are dropped together before the
+	/// next file is read.
+	///
+	/// # Errors
+	///
+	/// Returns an error when parsing, transforming, code generation or writing
+	/// the output or map fails.
+	///
+	/// # Panics
+	///
+	/// Panics when the shared metric mutex is poisoned.
+	pub fn Compile(
+		&self,
+
+		FilePath:&str,
+
+		Input:String,
+
+		Output:&Path,
+	) -> anyhow::Result<String> {
+		let Begin = Instant::now();
+
+		let Emitted = {
+			let Parser = Configuration::Stage::Parse::Struct::Fn(&self.Config);
+
+			let Options = Configuration::Stage::Transform::Struct::Fn(&self.Config);
+
+			let Generator = Configuration::Stage::Generate::Struct::Fn(&self.Config);
+
+			// Parse, transform and generate in one scope. The AST never
+			// outlives the allocator it borrows, so no lifetime has to be
+			// extended and no `unsafe` is needed to say so.
+			let Generated = Parse::Compile(
+				&Input, FilePath, &Parser, &Options, Output, &Generator,
+			)?;
+
+			Emit::Fn::Fn(Generated.Code, Generated.Map, Output)
+		};
+
+		let Emitted = match self.Config.Generated {
+			true => Formatted::Fn(Emitted, Output)?,
+
+			false => Emitted,
+		};
+
+		Write::Fn(Output, &Emitted.Code, &Emitted.Map)?;
+
+		{
+			// The wait is measured, not assumed: the counter is shared by every
+			// worker, and a build that spends its time queueing here looks
+			// exactly like a build whose files got slower.
+			let LockStarted = std::time::Instant::now();
+
+			let mut Totals = self.Metric.lock().unwrap();
+
+			let Waited = LockStarted.elapsed();
+
+			Totals.Count += 1;
+
+			Totals.Elapsed += Begin.elapsed();
+
+			Totals.Waiting += Waited;
+		}
+
+		Ok(R!(Output |> Lossy))
+	}
+}
