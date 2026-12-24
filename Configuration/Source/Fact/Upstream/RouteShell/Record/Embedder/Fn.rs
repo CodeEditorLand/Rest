@@ -1,0 +1,25 @@
+//! # Fact::Upstream::RouteShell::Embedder::Fn: the embedder a route's shell names
+//!
+//! ## Contract
+//!
+//! - `Fn(<Shell>) -> String`: `desktop` for an `Electron` or `Tauri` shell,
+//!   `browser` for every other shell and for an absent one.
+//! - `MUST` answer `desktop` only for the two desktop shells (mechanism:
+//!   `match` on the shell name).
+//!
+//! ## Limits
+//!
+//! - Reads only the `Shape.Shell` string; a missing or unknown shell falls back
+//!   to `browser`.
+
+use super::Browser;
+use super::Desktop;
+
+/// The embedder identifier for a route's `Shape.Shell`.
+pub fn Fn(Shell:Option<&str>) -> String {
+	match Shell {
+		Some("Electron") | Some("Tauri") => Desktop::Const.to_string(),
+
+		_ => Browser::Const.to_string(),
+	}
+}
