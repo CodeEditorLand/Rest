@@ -23,19 +23,15 @@
 //! Because: OXC has no CSS support, and lightningcss parses, transforms and
 //! prints a stylesheet in one crate.
 
-use lightningcss::{
-	stylesheet::{MinifyOptions, ParserOptions, PrinterOptions, StyleSheet},
-	targets::Targets,
-};
+use lightningcss::stylesheet::MinifyOptions;
+use lightningcss::stylesheet::ParserOptions;
+use lightningcss::stylesheet::PrinterOptions;
+use lightningcss::stylesheet::StyleSheet;
+use lightningcss::targets::Targets;
+use crate::Style::Compile::Struct::Struct as Struct;
 
-/// One compiled stylesheet.
-pub struct Struct {
-	/// The emitted CSS.
-	pub Code:String,
+pub mod Struct;
 
-	/// The source map; always `None` until the `sourcemap` feature is enabled.
-	pub Map:Option<String>,
-}
 
 /// Compile one stylesheet.
 ///

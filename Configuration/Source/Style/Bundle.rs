@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Entry>, <Minify>, <Targets>) -> Result<Compile::Struct,
+//! - `Fn(<Entry>, <Minify>, <Targets>) -> Result<Compile::Struct::Struct,
 //!   Vec<String>>`: bundles `<Entry>` and every stylesheet reachable through
 //!   `@import` with `lightningcss`'s `Bundler` and `FileProvider`, deduplicates
 //!   a sheet imported more than once, optionally minifies, and prints one sheet
@@ -25,13 +25,17 @@
 
 use std::path::Path;
 
-use lightningcss::{
-	bundler::{Bundler, FileProvider},
-	stylesheet::{MinifyOptions, ParserOptions, PrinterOptions},
-	targets::Targets,
-};
+use lightningcss::bundler::Bundler;
+use lightningcss::bundler::FileProvider;
+use lightningcss::stylesheet::MinifyOptions;
+use lightningcss::stylesheet::ParserOptions;
+use lightningcss::stylesheet::PrinterOptions;
+use lightningcss::targets::Targets;
 
-use super::Compile;
+use crate::Style::Compile;
+
+
+
 
 /// Compile one entry stylesheet and everything it imports.
 ///
@@ -44,7 +48,7 @@ pub fn Fn(
 	Minify:bool,
 
 	Targets:Targets,
-) -> Result<Compile::Struct, Vec<String>> {
+) -> Result<Compile::Struct::Struct, Vec<String>> {
 	let Files = FileProvider::new();
 
 	let mut Bundler = Bundler::new(&Files, None, ParserOptions::default());
@@ -69,5 +73,5 @@ pub fn Fn(
 		})
 		.map_err(|Cause| vec![format!("CSS print error: {}", Cause)])?;
 
-	Ok(Compile::Struct { Code:Printed.code, Map:None })
+	Ok(Compile::Struct::Struct { Code:Printed.code, Map:None })
 }
