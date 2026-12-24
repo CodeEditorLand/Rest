@@ -1,0 +1,11 @@
+use LibraryRest::Exclude;
+
+/// A telemetry module path is owned by the `Telemetry` family.
+#[test]
+pub fn Fn() {
+	assert!(
+		Exclude::Path::Fn("vs/platform/telemetry/common/telemetry.js")
+			.iter()
+			.any(|Each| Each.Identity == "Telemetry")
+	);
+}
