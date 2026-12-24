@@ -1,0 +1,22 @@
+use LibraryRest::Replace;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::Source::Const as Source;
+
+/// The four rules are one layout difference, not four facts.
+#[test]
+pub fn Fn() {
+	let Root = Replace::Package::PackageRoot::Struct { Original:"vs/../../", Selected:"vs/../" };
+
+	let Rules = Replace::Package::Rules::Fn(&Root);
+
+	assert_eq!(Rules.len(), Replace::Package::Packages::Const.len());
+
+	for Each in &Rules {
+		assert!(Each.Find.contains(&Root.Original), "{:?}", Each);
+
+		assert!(Each.With.contains(&Root.Selected), "{:?}", Each);
+	}
+
+	assert_eq!(Replace::Package::Rules::Fn(&Replace::Package::Witness::Fn()), Replace::Package::NodeModules::Fn());
+}

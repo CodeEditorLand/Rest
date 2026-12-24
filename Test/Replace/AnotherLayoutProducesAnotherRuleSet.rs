@@ -1,0 +1,19 @@
+use LibraryRest::Replace;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::Source::Const as Source;
+
+/// A different deployment layout produces different rules, without code edits.
+#[test]
+pub fn Fn() {
+	let Rules = Replace::Package::Rules::Fn(&Replace::Package::PackageRoot::Struct {
+		Original:"vs/../../",
+		Selected:"vs/../../../",
+	});
+
+	assert!(
+		Rules.iter().all(|Each| Each.With.starts_with("'vs/../../../")),
+		"{:?}",
+		Rules
+	);
+}

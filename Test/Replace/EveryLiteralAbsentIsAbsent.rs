@@ -1,0 +1,21 @@
+use LibraryRest::Replace;
+
+use crate::Support::Rule::Fn as Rule;
+use crate::Support::Source::Const as Source;
+
+/// With every literal absent the outcome is `Absent` with all four finds.
+#[test]
+pub fn Fn() {
+	let Outcome = Replace::Literal::Fn::Fn(
+		"const unrelated = 1;\n",
+		&Replace::Package::NodeModules::Fn(),
+		Some(Replace::Package::NodeModulesMarker::Const),
+	);
+
+	assert_eq!(
+		Outcome,
+		Replace::Literal::Outcome::Enum::Absent(
+			Replace::Package::NodeModules::Fn().into_iter().map(|Each| Each.Find).collect()
+		)
+	);
+}
