@@ -1,0 +1,107 @@
+//! # Strip::CSS
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Statement;
+
+use crate::Patch;
+use crate::Strip::JSON::Fn as JSON;
+use crate::Strip::Loader_Program::Const as Loader_Program;
+
+
+/// Rewrite every side-effect CSS import into a runtime loader call.
+///
+/// Returns `None` when the module has no such import.
+///
+/// # Errors
+///
+/// Returns the parser diagnostics when the text does not parse, one message
+/// when an import span lies outside the source, and the patch refusal when
+/// `Patch::Fn` refuses the edit.
+pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
+	// Most modules have no stylesheet import; skip the parser only when the
+	// text can contain neither a `.css` specifier nor an import statement.
+	if !Text.contains(".css") && !Text.contains("import") {
+		return Ok(None);
+	}
+
+	let Allocator = Allocator::default();
+
+	let Return = Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, FilePath);
+
+	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
+
+	match Errors.is_empty() {
+		true => {},
+
+		false => {
+			return Err(Errors);
+		},
+	}
+
+	let mut Edits:Vec<Patch::Edit::Struct> = Vec::new();
+
+	for Each in &Return.program.body {
+		let Declaration = match Each {
+			Statement::ImportDeclaration(Each) => Each,
+
+			_ => {
+				continue;
+			},
+		};
+
+		let Source = Declaration.source.value.as_str().unwrap_or("");
+
+		match Declaration
+			.specifiers
+			.as_ref()
+			.map(|Each| Each.is_empty())
+			.unwrap_or(true)
+			&& Source.ends_with(".css")
+		{
+			true => {},
+
+			false => {
+				continue;
+			},
+		}
+
+		let Start = Declaration.span.start as usize;
+
+		let End = Declaration.span.end as usize;
+
+		let Expected = match Text.get(Start..End) {
+			Some(Each) => Each.to_string(),
+
+			None => {
+				return Err(vec![format!(
+					"import span {}..{} is outside the source",
+					Start, End
+				)]);
+			},
+		};
+
+		Edits.push(Patch::Edit::Struct {
+			End,
+
+			Expected,
+
+			Replacement:Loader_Program
+				.trim_end()
+				.replace("__LAND_SOURCE__", &JSON(Source)),
+
+			Start,
+		});
+	}
+
+	match Edits.is_empty() {
+		true => Ok(None),
+
+		false => {
+			match Patch::Fn::Fn(Text, &Edits) {
+				Ok(Each) => Ok(Some(Each)),
+
+				Err(Cause) => Err(vec![format!("{:?}", Cause)]),
+			}
+		},
+	}
+}
