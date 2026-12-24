@@ -131,7 +131,7 @@ The crate is a bounded set of modules rather than one pipeline function:
 
 - **OXC Compiler.**
 
-    `Compiler::Struct::Compile` takes a file's text to its output path through
+    `Compiler::Stage::Compile::Compile` takes a file's text to its output path through
     parse, transform and generate in one block. The allocator and the AST it
     owns are dropped together before the next file is read. A parse, transform
     or codegen failure becomes an `anyhow` error naming the stage. `Build::Fn`
@@ -334,11 +334,11 @@ The crate is a bounded set of modules rather than one pipeline function:
 | Principle                    | Description                                                                                                                                                              | Key Components                                            |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
 | **OXC Is the Compiler**      | Parsing, transformation and code generation are native `OXC` calls. `Rolldown` is the explicitly selected bundler, never a fallback.                                     | `Compiler`, `Bundle::Mode`, `Configuration`               |
-| **One Parse Per File**       | The allocator and the AST it owns are dropped together at the end of one compile block. Nothing re-parses a file to check it.                                            | `Compiler::Struct::Compile`, `Compiler::Parse`            |
+| **One Parse Per File**       | The allocator and the AST it owns are dropped together at the end of one compile block. Nothing re-parses a file to check it.                                            | `Compiler::Stage::Compile::Compile`, `Compiler::Stage::Parse::Compile`            |
 | **Typed Options Everywhere** | Every configuration and CLI shape lives in `Configuration/` or `CLI/`; a stage derives its options from the compiler's options in one place.                             | `Configuration`, `CLI::Options`, `Configuration::Profile` |
 | **One Layout, One Value**    | The two trees and three directory names a run rests on are one `Layout::Struct`; a run cannot take the target tree from one place and `out` from another.                | `Layout`, `Layout::Default`, `Server`                     |
 | **Staged Atomic Product**    | A build writes to `Target/Microsoft/VSCode.staging`, swaps the previous tree aside, and only then replaces it - an interrupted build leaves the previous tree untouched. | `Server::Staging`, `Layout::Default`                      |
-| **Refusal Over Guess**       | A rewrite construction that is absent is `Absent`; an unknown product spelling ends the run; a trust-boundary operation without a grant is refused.                      | `Rewrite::Outcome`, `Flavor`, `Policy`                    |
+| **Refusal Over Guess**       | A rewrite construction that is absent is `Absent`; an unknown product spelling ends the run; a trust-boundary operation without a grant is refused.                      | `Rewrite::Contract::Outcome::Enum`, `Flavor`, `Policy`                    |
 | **Bytes Are the Proof**      | `Apply` writes only when the bytes differ; `Receipt` answers by digest, not by a marker comment; facts are written as artefacts a consumer reads rather than greps.      | `Apply`, `Receipt`, `Fact`                                |
 | **Deterministic Order**      | A pass declares the passes it must follow and the resources it reads and writes; `Plan` orders the set into waves instead of relying on array positions or comments.     | `Plan`, `Model`                                           |
 
@@ -481,7 +481,7 @@ graph LR
 | Reach             | `Configuration/Source/Reach.rs`          | Walks the compiled tree from an entry set and reports reachable files and bytes.                                                                                                                   |
 | Layout            | `Configuration/Source/Layout.rs`         | The five path facts one run rests on (`Dependency`, `Target`, `Source`, `Out`, `Extension`).                                                                                                       |
 | Flavor            | `Configuration/Source/Flavor.rs`         | The closed set of products Rest can build and its declared spellings.                                                                                                                              |
-| Build (walk)      | `Configuration/Source/Build.rs`          | The per-entry operation the default walk calls: compiles one TypeScript file with `Compiler::Struct::Compile` and returns a `(source, emitted)` map; a directory walk is the caller's job.         |
+| Build (walk)      | `Configuration/Source/Build.rs`          | The per-entry operation the default walk calls: compiles one TypeScript file with `Compiler::Stage::Compile::Compile` and returns a `(source, emitted)` map; a directory walk is the caller's job.         |
 | Land              | `Configuration/Source/Land.rs`           | The `land` verb: compiles Land's own Element `TypeScript` into `Target/Land`.                                                                                                                      |
 | Build Script      | `Configuration/Build.rs`                 | Bakes `CARGO_PKG_VERSION`, compiles `Inline/Runtime` and `Rewrite/Program` to `JavaScript` with the in-process `OXC` pipeline.                                                                     |
 | NPM Module        | `Configuration/Source/NPM/Index.ts`      | The package's `main`: `run()` and `getVersion()` over the platform binary.                                                                                                                         |
@@ -680,7 +680,7 @@ Rest = { git = "https://github.com/CodeEditorLand/Rest.git", branch = "Current" 
 use Rest::{Compiler, Configuration};
 
 // One file from source text to JavaScript, through parse, transform and generate.
-let Compiler = Compiler::Struct::Fn(Configuration::Compiler::Struct::default());
+let Compiler = Compiler::Lifecycle::Fn::Fn(Configuration::Request::Compiler::Struct::default());
 let Output = Compiler.Compile("src/entry.ts", Source, Path::new("out/entry.js"))?;
 ```
 
@@ -714,7 +714,7 @@ let Output = Compiler.Compile("src/entry.ts", Source, Path::new("out/entry.js"))
 | **Type safety**           | `Rust`'s compile-time type system validates all configuration and CLI-argument schemas through `Configuration/` and `CLI/` - malformed input is rejected before reaching build logic                     |
 | **Memory safety**         | `Rust`'s ownership semantics eliminate buffer overflows, use-after-free, and data races without a garbage collector                                                                                      |
 | **Input validation**      | Structured deserialization via `serde` and `clap` validates all configuration inputs and CLI arguments at the boundary                                                                                   |
-| **Trust-boundary policy** | `Policy::Review` classifies operations that weaken a trust boundary and `Policy::Permit` requires a grant before one is realised - a migration cannot carry a downgrade forward as an ordinary transform |
+| **Trust-boundary policy** | `Policy::Review::Fn` classifies operations that weaken a trust boundary and `Policy::Permit::Fn` requires a grant before one is realised - a migration cannot carry a downgrade forward as an ordinary transform |
 | **Digest proof**          | `Receipt::Satisfied` answers whether the text in hand is the realisation of a payload by digest, not by a marker comment someone can copy                                                                |
 | **Atomic product swap**   | The server build writes to a staging sibling and swaps the previous tree aside, so an interrupted build cannot leave a half-written product in place                                                     |
 | **Compiler sandboxing**   | The `OXC`-backed pipeline operates on in-memory ASTs - no file-system access beyond the explicitly configured input/output roots                                                                         |

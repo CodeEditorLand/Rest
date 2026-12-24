@@ -16,6 +16,7 @@ include = [
 	"README.md",
 	"CHANGELOG.md",
 	"Configuration/Build.rs",
+	"Configuration/Build/**/*",
 	"Cargo.toml",
 ]
 license.workspace = true
