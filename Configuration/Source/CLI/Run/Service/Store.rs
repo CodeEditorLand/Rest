@@ -1,0 +1,18 @@
+//! # CLI::Run::Service::Store: where the store is, read the one way
+//!
+//! ## Contract
+//!
+//! - `Path() -> String`: returns `LAND_STORE` when set, otherwise
+//!   `../../Target/Knowledge.redb`.
+//! - `MUST` use one default for every verb (mechanism: single function).
+//! - Refuses a second default: the fallback is stated once.
+//!
+//! ## Limits
+//!
+//! - An empty `LAND_STORE` is returned as the path; the path is not validated.
+
+/// The store path the verbs open.
+pub fn Path() -> String {
+	std::env::var("LAND_STORE")
+		.unwrap_or_else(|_| String::from("../../Target/Knowledge.redb"))
+}
