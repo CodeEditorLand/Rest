@@ -14,24 +14,22 @@
 //!
 //! - Returns generated text only; does not read `<Entry>` or `<Scripts>`.
 //! - The program text lives in `Rewrite/Program/Worker/*.ts`; this module
-//!   delegates to `Rewrite::Program` and does not inline the entry.
+//!   delegates to `Rewrite::Shapes::Program` and does not inline the entry.
 
 use crate::Worker::Kind;
+
+pub mod Shared;
+
 
 /// Generate the bootstrap for one worker.
 pub fn Fn(Kind:&Kind::Enum, Entry:&str, Scripts:&[String]) -> String {
 	match Kind {
 		Kind::Enum::Module => {
-			crate::Rewrite::Program::Worker_Module_Bootstrap(Entry, Scripts)
+			crate::Rewrite::Shapes::Program::Worker::Worker_Module_Bootstrap::Fn(Entry, Scripts)
 		},
 
 		Kind::Enum::Classic => {
-			crate::Rewrite::Program::Worker_Classic_Bootstrap(Entry, Scripts)
+			crate::Rewrite::Shapes::Program::Worker::Worker_Classic_Bootstrap::Fn(Entry, Scripts)
 		},
 	}
-}
-
-/// The shared-worker handshake, over the classic wrapper.
-pub fn Shared(Entry:&str) -> String {
-	crate::Rewrite::Program::Worker_Shared_Bootstrap(Entry)
 }

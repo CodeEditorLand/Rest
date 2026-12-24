@@ -21,6 +21,10 @@
 
 use crate::Worker::Kind;
 
+
+pub mod Fn;
+
+
 /// One detected worker file.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -41,31 +45,4 @@ pub struct Struct {
 
 	/// Whether this is a shared worker.
 	pub Shared:bool,
-}
-
-impl Struct {
-	/// A worker for the given source and kind.
-	pub fn Fn(SourcePath:impl Into<String>, Kind:Kind::Enum) -> Self {
-		let SourcePath = SourcePath.into();
-
-		let Name = std::path::Path::new(&SourcePath)
-			.file_stem()
-			.and_then(|Each| Each.to_str())
-			.unwrap_or("worker")
-			.to_string();
-
-		Self {
-			Dependencies:Vec::new(),
-
-			Kind,
-
-			Name,
-
-			OutputPath:SourcePath.clone(),
-
-			Shared:false,
-
-			SourcePath,
-		}
-	}
 }
