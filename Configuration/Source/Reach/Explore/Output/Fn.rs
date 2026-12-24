@@ -1,0 +1,36 @@
+//! # Reach::Explore::Output::Fn: report the generative exploration
+
+use std::path::Path;
+
+use anyhow::Result;
+
+use crate::Layout;
+
+use super::Report::Fn as Report;
+
+/// Report the generative exploration: print the lines and write the
+/// `Model/Explore.md` projection through `Projective::File::Write::Fn` when the
+/// bytes differ.
+///
+/// # Errors
+///
+/// Returns the error from `Report` when the source base is missing.
+pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
+	let (Text, Out) = Report(Paths, Entries)?;
+
+	match Projective::File::Write::Fn(
+		Path::new(env!("CARGO_MANIFEST_DIR")),
+		"Explore.md",
+		&Text,
+	) {
+		Ok(_) => {},
+
+		Err(Why) => eprintln!("explore: model not written: {Why}"),
+	}
+
+	for Line in &Out {
+		println!("{Line}");
+	}
+
+	Ok(())
+}
