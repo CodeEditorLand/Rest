@@ -1,0 +1,7 @@
+pub mod NlsExtractReadsObjectKeyForm;
+pub mod NlsExtractRefusesNonStringLiterals;
+pub mod NlsLocalize2ReplacementKeepsValueAndOriginal;
+pub mod NlsMessagesAndTreeKeepSourceOrder;
+pub mod NlsModulesAndMetadataDocuments;
+pub mod NlsReplacesObjectKeysAndFormatsTrailingArguments;
+pub mod NlsRoundTrip;

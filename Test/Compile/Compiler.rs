@@ -1,0 +1,6 @@
+pub mod CommentsFollowTheCompilerOption;
+pub mod CompileGeneratedFormatsAndStamps;
+pub mod CompileGeneratedRefusesSourceMap;
+pub mod CompileWritesJavascript;
+pub mod SourceMapsAreAbsentByDefault;
+pub mod SourceMapsAreWrittenWhenRequested;
