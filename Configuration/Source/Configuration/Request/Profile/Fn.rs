@@ -1,0 +1,59 @@
+//! # Configuration::Request::Profile::Fn: resolve the options for one tree
+//!
+//! ## Contract
+//!
+//! - `Fn(Root, SourceMaps, Minify, StripComments) -> Struct`: reads the pinned
+//!   tsconfig the tree carries (`Effective::Fn`), inherits its values
+//!   (`Compiler::Struct::From`, or `Compiler::Struct::default()` when none is
+//!   declared), and applies the explicit gates: `Config.SourceMap` to
+//!   `SourceMaps`, `Config.Minify` to `Minify`, and `Config.Comments` off when
+//!   `StripComments` is set.
+//! - `MUST` apply `SourceMaps` after the inheritance (mechanism: assignment in
+//!   `Fn`).
+//!
+//! ## Limits
+//!
+//! - `Root` is a string path; a tree with no readable `src/tsconfig.base.json`
+//!   gets the standalone default and `Declared: None`.
+//!
+//! Because: one owner for the resolution means a second consumer cannot
+//! resolve the options differently.
+
+use crate::Configuration;
+
+use super::Struct;
+
+/// Resolve the options for the tree at `Root`; `SourceMaps`, `Minify` and
+/// `StripComments` are the gates.
+pub fn Fn(
+	Root:&str,
+
+	SourceMaps:bool,
+
+	Minify:bool,
+
+	StripComments:bool,
+
+	Mangle:bool,
+) -> Struct {
+	let Declared =
+		Configuration::Request::Effective::Fn::Fn(std::path::Path::new(Root));
+
+	let mut Config = match &Declared {
+		Some(Each) => Configuration::Request::Compiler::Struct::From(Each),
+
+		None => Configuration::Request::Compiler::Struct::default(),
+	};
+
+	Config.SourceMap = SourceMaps;
+
+	Config.Minify = Minify;
+
+	Config.Mangle = Mangle;
+
+	if StripComments {
+		Config.Comments = false;
+	}
+
+	Struct { Config, Declared, Root:Root.to_string() }
+}
