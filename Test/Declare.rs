@@ -36,4 +36,5 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Declare/DeclareEmitsUriDtsClosure.rs"]
 pub mod DeclareEmitsUriDtsClosure;

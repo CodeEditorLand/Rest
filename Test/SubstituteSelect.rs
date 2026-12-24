@@ -40,11 +40,19 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "SubstituteSelect/Support.rs"]
 pub mod Support;
+#[path = "SubstituteSelect/ExactIdentityIsSelected.rs"]
 pub mod ExactIdentityIsSelected;
+#[path = "SubstituteSelect/EmittedPathIsSelectedByItsTail.rs"]
 pub mod EmittedPathIsSelectedByItsTail;
+#[path = "SubstituteSelect/BackslashPathIsSelected.rs"]
 pub mod BackslashPathIsSelected;
+#[path = "SubstituteSelect/LeadingDotSlashIsIgnored.rs"]
 pub mod LeadingDotSlashIsIgnored;
+#[path = "SubstituteSelect/SimilarSuffixIsNotASelection.rs"]
 pub mod SimilarSuffixIsNotASelection;
+#[path = "SubstituteSelect/UnrelatedModuleIsNotASelection.rs"]
 pub mod UnrelatedModuleIsNotASelection;
+#[path = "SubstituteSelect/TwoContractsForOneModuleAreAmbiguous.rs"]
 pub mod TwoContractsForOneModuleAreAmbiguous;

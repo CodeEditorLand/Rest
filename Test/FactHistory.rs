@@ -41,6 +41,9 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "FactHistory/Support.rs"]
 pub mod Support;
+#[path = "FactHistory/HistoryReplaysAppTs.rs"]
 pub mod HistoryReplaysAppTs;
+#[path = "FactHistory/CliHistoryResumesAndEmitsJson.rs"]
 pub mod CliHistoryResumesAndEmitsJson;

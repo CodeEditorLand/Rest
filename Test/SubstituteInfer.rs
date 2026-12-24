@@ -45,6 +45,9 @@
 )]
 
 
+#[path = "SubstituteInfer/Support.rs"]
 pub mod Support;
+#[path = "SubstituteInfer/Surface.rs"]
 pub mod Surface;
+#[path = "SubstituteInfer/Verify.rs"]
 pub mod Verify;

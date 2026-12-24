@@ -39,7 +39,11 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Static/EveryDeclaredKindMatchesItsFixture.rs"]
 pub mod EveryDeclaredKindMatchesItsFixture;
+#[path = "Static/AnUnknownKindIsInert.rs"]
 pub mod AnUnknownKindIsInert;
+#[path = "Static/FileProtocolWritesAndTestCoverageAccessorAreWired.rs"]
 pub mod FileProtocolWritesAndTestCoverageAccessorAreWired;
+#[path = "Static/TerminalProviderAccessorsAreExposed.rs"]
 pub mod TerminalProviderAccessorsAreExposed;

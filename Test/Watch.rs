@@ -43,6 +43,9 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Watch/WatchIsListedInHelp.rs"]
 pub mod WatchIsListedInHelp;
+#[path = "Watch/WatchVerbDispatchesToTheWatcher.rs"]
 pub mod WatchVerbDispatchesToTheWatcher;
+#[path = "Watch/AWatchedRebuildWritesUnderTheOutputDirectory.rs"]
 pub mod AWatchedRebuildWritesUnderTheOutputDirectory;

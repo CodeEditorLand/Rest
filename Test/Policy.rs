@@ -37,11 +37,19 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Policy/EverySensitiveOperationIsRefused.rs"]
 pub mod EverySensitiveOperationIsRefused;
+#[path = "Policy/OrdinaryOperationIsAllowed.rs"]
 pub mod OrdinaryOperationIsAllowed;
+#[path = "Policy/UnknownOperationIsNotClassified.rs"]
 pub mod UnknownOperationIsNotClassified;
+#[path = "Policy/AMatchingGrantPermitsASensitiveOperation.rs"]
 pub mod AMatchingGrantPermitsASensitiveOperation;
+#[path = "Policy/AMismatchedGrantAuthorisesNothing.rs"]
 pub mod AMismatchedGrantAuthorisesNothing;
+#[path = "Policy/AGrantWithoutTargetOrScopeAuthorisesNothing.rs"]
 pub mod AGrantWithoutTargetOrScopeAuthorisesNothing;
+#[path = "Policy/NoGrantDoesNotPermit.rs"]
 pub mod NoGrantDoesNotPermit;
+#[path = "Policy/OrdinaryOperationNeedsNoGrant.rs"]
 pub mod OrdinaryOperationNeedsNoGrant;

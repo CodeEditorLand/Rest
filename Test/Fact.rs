@@ -2,13 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fact::Services! { "../../Target/Knowledge.redb" }`: expands the
-//!   `Services` table and `Known` membership from the redb Service table.
-//! - Suite asserts `Services.len() > 700`, `Known("fileService")` and
-//!   `Known("telemetryService")` are true, and `Known("notARealService")` is
-//!   false.
-//! - Refuses an undeclared service id as `Known == false` (mechanism:
-//!   `assert!`).
+//! - `Store::Foundation::Snapshot::Load::Fn` over
+//!   `../../Target/Knowledge.redb`: reads the redb Service table.
+//! - Suite asserts `Services.len() > 700`, `fileService` and
+//!   `telemetryService` are present, and `notARealService` is absent.
+//! - Refuses an undeclared service id as absent (mechanism: `assert!`).
 //! - `scan_file_walk_excludes_test_fixtures`:
 //!   `LibraryRest::Fact::Scan::File::Fn` selects product `.ts`/`.tsx` and skips
 //!   `test`/`tests`/`__tests__` segments and `*.test.ts` names (mechanism:
@@ -36,13 +34,13 @@
 //!
 //! ## Limits
 //!
-//! - Depends on the generated `Target/Knowledge.redb` store.
+//! - Returns early without asserting when `Target/Knowledge.redb` is absent.
 //! - Asserts membership only, not the service metadata or table order.
 //! - The walk test uses a scratch tree of empty modules; it does not parse
 //!   them.
 //! - The helper-parameter test pins one file and one helper shape (a direct
 //!   argument at the parameter's index); other helper shapes are not covered.
-// Services: expanded from the redb Service table.
+// Services: read from the redb Service table.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -63,12 +61,17 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-Fact::Services! { "../../Target/Knowledge.redb" }
-
+#[path = "Fact/Services.rs"]
 pub mod Services;
+#[path = "Fact/Scan.rs"]
 pub mod Scan;
+#[path = "Fact/Commands.rs"]
 pub mod Commands;
+#[path = "Fact/Consts.rs"]
 pub mod Consts;
+#[path = "Fact/Match.rs"]
 pub mod Match;
+#[path = "Fact/Menus.rs"]
 pub mod Menus;
+#[path = "Fact/Events.rs"]
 pub mod Events;

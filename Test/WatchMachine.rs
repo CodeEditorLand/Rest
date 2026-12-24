@@ -52,10 +52,17 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "WatchMachine/Support.rs"]
 pub mod Support;
+#[path = "WatchMachine/LegalTransitionsFollowThePipeline.rs"]
 pub mod LegalTransitionsFollowThePipeline;
+#[path = "WatchMachine/IllegalTransitionsAreRefusedByName.rs"]
 pub mod IllegalTransitionsAreRefusedByName;
+#[path = "WatchMachine/ApplyingIsOnlyReachableAfterRealize.rs"]
 pub mod ApplyingIsOnlyReachableAfterRealize;
+#[path = "WatchMachine/FailureEntersBackoffAndResumesWatching.rs"]
 pub mod FailureEntersBackoffAndResumesWatching;
+#[path = "WatchMachine/EveryRowIsGuardedAndStatesAreDerived.rs"]
 pub mod EveryRowIsGuardedAndStatesAreDerived;
+#[path = "WatchMachine/DeterministicReplayProducesTheSameTrace.rs"]
 pub mod DeterministicReplayProducesTheSameTrace;

@@ -40,6 +40,9 @@
 )]
 
 
+#[path = "Artifact/Support.rs"]
 pub mod Support;
+#[path = "Artifact/Inline.rs"]
 pub mod Inline;
+#[path = "Artifact/Operation.rs"]
 pub mod Operation;

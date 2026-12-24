@@ -42,7 +42,11 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Extension/EveryMainEntryHasASourceRoot.rs"]
 pub mod EveryMainEntryHasASourceRoot;
+#[path = "Extension/EnablementRewriteIsIdempotent.rs"]
 pub mod EnablementRewriteIsIdempotent;
+#[path = "Extension/BrowserEntryCompilesFromSrc.rs"]
 pub mod BrowserEntryCompilesFromSrc;
+#[path = "Extension/ManifestDeclaresEveryExtensionDependency.rs"]
 pub mod ManifestDeclaresEveryExtensionDependency;

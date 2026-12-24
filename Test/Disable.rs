@@ -38,11 +38,19 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Disable/Support.rs"]
 pub mod Support;
+#[path = "Disable/EveryWitnessModuleIsDisabled.rs"]
 pub mod EveryWitnessModuleIsDisabled;
+#[path = "Disable/EveryWitnessSelectionNamesASubject.rs"]
 pub mod EveryWitnessSelectionNamesASubject;
+#[path = "Disable/SelectionOwnsItsModuleOnly.rs"]
 pub mod SelectionOwnsItsModuleOnly;
+#[path = "Disable/TailWithoutSegmentIsNotOwned.rs"]
 pub mod TailWithoutSegmentIsNotOwned;
+#[path = "Disable/UnrelatedModuleIsNotOwned.rs"]
 pub mod UnrelatedModuleIsNotOwned;
+#[path = "Disable/AlreadyDisabledIsNotRewritten.rs"]
 pub mod AlreadyDisabledIsNotRewritten;
+#[path = "Disable/BackslashPathIsNormalised.rs"]
 pub mod BackslashPathIsNormalised;

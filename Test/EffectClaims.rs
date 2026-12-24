@@ -50,6 +50,9 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "EffectClaims/DomainClaimsAreReflected.rs"]
 pub mod DomainClaimsAreReflected;
+#[path = "EffectClaims/ArmsRecoverClaimsAndAliasesResolve.rs"]
 pub mod ArmsRecoverClaimsAndAliasesResolve;
+#[path = "EffectClaims/LeafLayoutsAreReflected.rs"]
 pub mod LeafLayoutsAreReflected;

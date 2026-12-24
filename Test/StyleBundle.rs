@@ -41,5 +41,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "StyleBundle/Support.rs"]
 pub mod Support;
+#[path = "StyleBundle/FollowsImportsAndEmitsEachPartOnce.rs"]
 pub mod FollowsImportsAndEmitsEachPartOnce;

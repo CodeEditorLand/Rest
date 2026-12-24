@@ -41,7 +41,11 @@
 )]
 
 
+#[path = "Configure/Support.rs"]
 pub mod Support;
+#[path = "Configure/EditContext.rs"]
 pub mod EditContext;
+#[path = "Configure/Selected.rs"]
 pub mod Selected;
+#[path = "Configure/Terminal.rs"]
 pub mod Terminal;

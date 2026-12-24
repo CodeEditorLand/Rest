@@ -45,8 +45,13 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Server/Support.rs"]
 pub mod Support;
+#[path = "Server/Staging.rs"]
 pub mod Staging;
+#[path = "Server/Map.rs"]
 pub mod Map;
+#[path = "Server/Generated.rs"]
 pub mod Generated;
+#[path = "Server/Product.rs"]
 pub mod Product;

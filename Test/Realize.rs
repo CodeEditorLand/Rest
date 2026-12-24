@@ -43,13 +43,22 @@
 )]
 
 
+#[path = "Realize/Support.rs"]
 pub mod Support;
+#[path = "Realize/Compose.rs"]
 pub mod Compose;
+#[path = "Realize/Disable.rs"]
 pub mod Disable;
+#[path = "Realize/Replace.rs"]
 pub mod Replace;
+#[path = "Realize/Sequential.rs"]
 pub mod Sequential;
+#[path = "Realize/StaticBlock.rs"]
 pub mod StaticBlock;
+#[path = "Realize/Strip.rs"]
 pub mod Strip;
+#[path = "Realize/Substitute.rs"]
 pub mod Substitute;
 
+#[path = "Realize/Outcome.rs"]
 pub mod Outcome;

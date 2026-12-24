@@ -38,8 +38,13 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Receipt/TheRealisedTextIsSatisfied.rs"]
 pub mod TheRealisedTextIsSatisfied;
+#[path = "Receipt/AStaleModuleIsNotSatisfied.rs"]
 pub mod AStaleModuleIsNotSatisfied;
+#[path = "Receipt/AChangedPayloadIsNotSatisfied.rs"]
 pub mod AChangedPayloadIsNotSatisfied;
+#[path = "Receipt/AReceiptThatNamesNothingIsRefused.rs"]
 pub mod AReceiptThatNamesNothingIsRefused;
+#[path = "Receipt/TheMarkerAndTheReceiptAgreeAboutThePayload.rs"]
 pub mod TheMarkerAndTheReceiptAgreeAboutThePayload;

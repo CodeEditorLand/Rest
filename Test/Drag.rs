@@ -33,7 +33,11 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Drag/Support.rs"]
 pub mod Support;
+#[path = "Drag/ExtractCollectsDragAndNoDragSelectors.rs"]
 pub mod ExtractCollectsDragAndNoDragSelectors;
+#[path = "Drag/ExtractIgnoresASheetWithoutTheDeclaration.rs"]
 pub mod ExtractIgnoresASheetWithoutTheDeclaration;
+#[path = "Drag/ValuesRenderBothListsAsJSON.rs"]
 pub mod ValuesRenderBothListsAsJSON;

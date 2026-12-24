@@ -72,6 +72,9 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Rewrite/Support.rs"]
 pub mod Support;
+#[path = "Rewrite/Resource.rs"]
 pub mod Resource;
+#[path = "Rewrite/Program.rs"]
 pub mod Program;

@@ -43,8 +43,13 @@
 )]
 
 
+#[path = "Define/Support.rs"]
 pub mod Support;
+#[path = "Define/Fn.rs"]
 pub mod Fn;
+#[path = "Define/Folding.rs"]
 pub mod Folding;
+#[path = "Define/Rewriting.rs"]
 pub mod Rewriting;
+#[path = "Define/Rules.rs"]
 pub mod Rules;

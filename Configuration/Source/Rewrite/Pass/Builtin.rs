@@ -61,4 +61,5 @@ pub mod Constants;
 pub mod Program;
 
 #[cfg(test)]
+#[path = "Builtin/Tests/Tests.rs"]
 mod Tests;

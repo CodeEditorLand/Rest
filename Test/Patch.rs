@@ -37,6 +37,9 @@
 )]
 
 
+#[path = "Patch/Support.rs"]
 pub mod Support;
+#[path = "Patch/Fn.rs"]
 pub mod Fn;
+#[path = "Patch/Refusal.rs"]
 pub mod Refusal;

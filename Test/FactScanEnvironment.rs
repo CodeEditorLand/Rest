@@ -46,6 +46,9 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "FactScanEnvironment/Support.rs"]
 pub mod Support;
+#[path = "FactScanEnvironment/ScanFileWalkExcludesTestFixturesOnPinnedEditorSource.rs"]
 pub mod ScanFileWalkExcludesTestFixturesOnPinnedEditorSource;
+#[path = "FactScanEnvironment/RecursorPoisonedTree.rs"]
 pub mod RecursorPoisonedTree;

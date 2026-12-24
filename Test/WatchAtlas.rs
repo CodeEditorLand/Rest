@@ -33,6 +33,9 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "WatchAtlas/Support.rs"]
 pub mod Support;
+#[path = "WatchAtlas/AtlasNodesMatchMachineRows.rs"]
 pub mod AtlasNodesMatchMachineRows;
+#[path = "WatchAtlas/AtlasNodesAreConnectedToSource.rs"]
 pub mod AtlasNodesAreConnectedToSource;

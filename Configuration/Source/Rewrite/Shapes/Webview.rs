@@ -45,4 +45,5 @@ pub mod ServiceWorker;
 pub mod Apply;
 
 #[cfg(test)]
+#[path = "Webview/Tests/Tests.rs"]
 mod Tests;

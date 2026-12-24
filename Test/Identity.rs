@@ -36,8 +36,13 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Identity/MintingIsDeterministic.rs"]
 pub mod MintingIsDeterministic;
+#[path = "Identity/TheSameNameIsTheSameHandle.rs"]
 pub mod TheSameNameIsTheSameHandle;
+#[path = "Identity/NameRoundTrips.rs"]
 pub mod NameRoundTrips;
+#[path = "Identity/SpacesAreSeparateSequences.rs"]
 pub mod SpacesAreSeparateSequences;
+#[path = "Identity/AHandleIsFourBytes.rs"]
 pub mod AHandleIsFourBytes;

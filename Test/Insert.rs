@@ -37,10 +37,17 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Insert/PayloadFollowsTheAnchor.rs"]
 pub mod PayloadFollowsTheAnchor;
+#[path = "Insert/SecondInsertionIsAlreadyPresent.rs"]
 pub mod SecondInsertionIsAlreadyPresent;
+#[path = "Insert/AbsentAnchorIsReported.rs"]
 pub mod AbsentAnchorIsReported;
+#[path = "Insert/ImportAtTheTopOfAModule.rs"]
 pub mod ImportAtTheTopOfAModule;
+#[path = "Insert/AmbiguousAnchorIsRefused.rs"]
 pub mod AmbiguousAnchorIsRefused;
+#[path = "Insert/SingleAnchorStillInserts.rs"]
 pub mod SingleAnchorStillInserts;
+#[path = "Insert/MarkerForAnotherPayloadIsStale.rs"]
 pub mod MarkerForAnotherPayloadIsStale;

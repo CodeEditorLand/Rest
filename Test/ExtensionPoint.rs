@@ -37,5 +37,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "ExtensionPoint/Support.rs"]
 pub mod Support;
+#[path = "ExtensionPoint/ExtractsTheCommittedNames.rs"]
 pub mod ExtractsTheCommittedNames;

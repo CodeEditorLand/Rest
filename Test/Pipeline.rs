@@ -37,6 +37,9 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Pipeline/Support.rs"]
 pub mod Support;
+#[path = "Pipeline/EveryFamilyIsReachedInOnePass.rs"]
 pub mod EveryFamilyIsReachedInOnePass;
+#[path = "Pipeline/SecondRunWritesNothing.rs"]
 pub mod SecondRunWritesNothing;

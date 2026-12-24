@@ -43,6 +43,9 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Helper/Support.rs"]
 pub mod Support;
+#[path = "Helper/InlinesRequireFormOfRuntimeHelpers.rs"]
 pub mod InlinesRequireFormOfRuntimeHelpers;
+#[path = "Helper/InlinesTheDecoratorHelpers.rs"]
 pub mod InlinesTheDecoratorHelpers;

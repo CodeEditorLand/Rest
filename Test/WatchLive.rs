@@ -52,11 +52,19 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "WatchLive/InjectPatchesHtmlOnceAndReplacesThePort.rs"]
 pub mod InjectPatchesHtmlOnceAndReplacesThePort;
+#[path = "WatchLive/MountedTlsServesHttpsAndPersistsCertificate.rs"]
 pub mod MountedTlsServesHttpsAndPersistsCertificate;
+#[path = "WatchLive/ReloadBroadcastsOneEventToAnSseClient.rs"]
 pub mod ReloadBroadcastsOneEventToAnSseClient;
+#[path = "WatchLive/LivePayloadDirOverridesTheEmbeddedProgram.rs"]
 pub mod LivePayloadDirOverridesTheEmbeddedProgram;
+#[path = "WatchLive/ClassifyMapsEachOwner.rs"]
 pub mod ClassifyMapsEachOwner;
+#[path = "WatchLive/WatchParsesLiveAndSingleRootForms.rs"]
 pub mod WatchParsesLiveAndSingleRootForms;
+#[path = "WatchLive/MountResolvesUrlsFromHostEntry.rs"]
 pub mod MountResolvesUrlsFromHostEntry;
+#[path = "WatchLive/DevServerServesAppAssetsStateAnd404.rs"]
 pub mod DevServerServesAppAssetsStateAnd404;

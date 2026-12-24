@@ -45,4 +45,5 @@ pub use Matching::*;
 pub use Transform::*;
 
 #[cfg(test)]
+#[path = "Terminal/Tests/Tests.rs"]
 mod Tests;

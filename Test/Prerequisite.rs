@@ -37,5 +37,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Prerequisite/Support.rs"]
 pub mod Support;
+#[path = "Prerequisite/RegeneratesTheCommittedRegistry.rs"]
 pub mod RegeneratesTheCommittedRegistry;

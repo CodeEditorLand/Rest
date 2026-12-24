@@ -38,10 +38,17 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Hoist/DeclarationMovesToTheFront.rs"]
 pub mod DeclarationMovesToTheFront;
+#[path = "Hoist/DeclarationTextIsPreserved.rs"]
 pub mod DeclarationTextIsPreserved;
+#[path = "Hoist/TwoDeclarationsKeepTheirOrder.rs"]
 pub mod TwoDeclarationsKeepTheirOrder;
+#[path = "Hoist/NestedDeclarationStaysPut.rs"]
 pub mod NestedDeclarationStaysPut;
+#[path = "Hoist/ModuleWithoutDeclarationIsAbsent.rs"]
 pub mod ModuleWithoutDeclarationIsAbsent;
+#[path = "Hoist/SecondHoistIsAlreadyPresent.rs"]
 pub mod SecondHoistIsAlreadyPresent;
+#[path = "Hoist/ParseErrorIsRefused.rs"]
 pub mod ParseErrorIsRefused;

@@ -30,4 +30,5 @@ pub mod Hosts;
 pub mod Files;
 
 #[cfg(test)]
+#[path = "Telemetry/Tests/Tests.rs"]
 mod Tests;

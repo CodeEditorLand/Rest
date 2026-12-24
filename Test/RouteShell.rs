@@ -37,4 +37,5 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "RouteShell/UpstreamShellTableIsReflected.rs"]
 pub mod UpstreamShellTableIsReflected;

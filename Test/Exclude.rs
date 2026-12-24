@@ -38,7 +38,11 @@
 )]
 
 
+#[path = "Exclude/Content.rs"]
 pub mod Content;
+#[path = "Exclude/Family.rs"]
 pub mod Family;
+#[path = "Exclude/Path.rs"]
 pub mod Path;
+#[path = "Exclude/Pattern.rs"]
 pub mod Pattern;

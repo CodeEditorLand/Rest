@@ -33,4 +33,5 @@ pub mod Replacements;
 pub mod Apply;
 
 #[cfg(test)]
+#[path = "Product/Tests/Tests.rs"]
 mod Tests;

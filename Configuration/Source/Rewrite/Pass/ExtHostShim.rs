@@ -31,4 +31,5 @@ pub mod Replacement;
 pub mod Files;
 
 #[cfg(test)]
+#[path = "ExtHostShim/Tests/Tests.rs"]
 mod Tests;

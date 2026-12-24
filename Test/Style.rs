@@ -37,5 +37,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Style/Support.rs"]
 pub mod Support;
+#[path = "Style/LowersNestingForATargetThatNeedsIt.rs"]
 pub mod LowersNestingForATargetThatNeedsIt;

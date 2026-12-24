@@ -36,8 +36,13 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Constants/Support.rs"]
 pub mod Support;
+#[path = "Constants/CopilotManagedSettingsConstantsAreReflected.rs"]
 pub mod CopilotManagedSettingsConstantsAreReflected;
+#[path = "Constants/FolderConfigurationConstantsAreReflected.rs"]
 pub mod FolderConfigurationConstantsAreReflected;
+#[path = "Constants/PreferencesAndExtensionsConstantsAreReflected.rs"]
 pub mod PreferencesAndExtensionsConstantsAreReflected;
+#[path = "Constants/ExtensionStorageConstantsAreReflected.rs"]
 pub mod ExtensionStorageConstantsAreReflected;

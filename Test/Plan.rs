@@ -42,7 +42,11 @@
 )]
 
 
+#[path = "Plan/Support.rs"]
 pub mod Support;
+#[path = "Plan/Conflicts.rs"]
 pub mod Conflicts;
+#[path = "Plan/Fn.rs"]
 pub mod Fn;
+#[path = "Plan/Refusal.rs"]
 pub mod Refusal;

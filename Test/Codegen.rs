@@ -39,6 +39,9 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Codegen/Support.rs"]
 pub mod Support;
+#[path = "Codegen/GeneratesExtHostTypesWithoutTheTransform.rs"]
 pub mod GeneratesExtHostTypesWithoutTheTransform;
+#[path = "Codegen/GeneratesExtHostTypesWithTheTransform.rs"]
 pub mod GeneratesExtHostTypesWithTheTransform;

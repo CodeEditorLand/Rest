@@ -38,10 +38,17 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Effective/Support.rs"]
 pub mod Support;
+#[path = "Effective/PinnedUpstreamDeclaresES2024.rs"]
 pub mod PinnedUpstreamDeclaresES2024;
+#[path = "Effective/RestDefaultIsRecordedAsAnOverride.rs"]
 pub mod RestDefaultIsRecordedAsAnOverride;
+#[path = "Effective/InheritingTheUpstreamValueIsNotAnOverride.rs"]
 pub mod InheritingTheUpstreamValueIsNotAnOverride;
+#[path = "Effective/AbsentTreeIsNotAnEmptyConfiguration.rs"]
 pub mod AbsentTreeIsNotAnEmptyConfiguration;
+#[path = "Effective/CompilerOptionsInheritThePinnedProfile.rs"]
 pub mod CompilerOptionsInheritThePinnedProfile;
+#[path = "Effective/StandaloneDefaultIsUnchanged.rs"]
 pub mod StandaloneDefaultIsUnchanged;

@@ -37,10 +37,17 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Apply/Support.rs"]
 pub mod Support;
+#[path = "Apply/OwnedModuleIsRewritten.rs"]
 pub mod OwnedModuleIsRewritten;
+#[path = "Apply/BinaryArtifactIsNotReadAsAModule.rs"]
 pub mod BinaryArtifactIsNotReadAsAModule;
+#[path = "Apply/SecondRunWritesNothing.rs"]
 pub mod SecondRunWritesNothing;
+#[path = "Apply/UnrelatedModuleIsLeftAlone.rs"]
 pub mod UnrelatedModuleIsLeftAlone;
+#[path = "Apply/AmbiguousContractIsRefused.rs"]
 pub mod AmbiguousContractIsRefused;
+#[path = "Apply/UnmaterialisableContractIsRefused.rs"]
 pub mod UnmaterialisableContractIsRefused;

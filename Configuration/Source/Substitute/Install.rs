@@ -75,6 +75,7 @@ pub mod Write;
 pub mod Provider;
 
 #[cfg(test)]
+#[path = "Install/Tests/Tests.rs"]
 mod Tests;
 
 

@@ -5,6 +5,8 @@ use std::path::PathBuf;
 use crate::Rewrite::Pass::Builtin::Result::Files::Fn as Files;
 use crate::Rewrite::Pass::Builtin::Constants::ElectronMarker::Const as ElectronMarker;
 use crate::Rewrite::Pass::Builtin::Constants::ElectronMarker_Legacy::Const as ElectronMarker_Legacy;
+use crate::Rewrite::Pass::Builtin::Constants::ElectronImportAnchor::Const as ElectronImportAnchor;
+use crate::Rewrite::Pass::Builtin::Constants::ElectronExportAnchor::Const as ElectronExportAnchor;
 
 
 	/// An electron scanner carrying the plain-comment marker is repaired, not

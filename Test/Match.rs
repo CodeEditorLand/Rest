@@ -50,5 +50,7 @@
 mod Template;
 
 
+#[path = "Match/Collectors.rs"]
 pub mod Collectors;
+#[path = "Match/Matchers.rs"]
 pub mod Matchers;

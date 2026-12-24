@@ -36,9 +36,15 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Coordinate/AsciiIsTheSameNumber.rs"]
 pub mod AsciiIsTheSameNumber;
+#[path = "Coordinate/BmpCharacterIsTwoBytesAndOneUnit.rs"]
 pub mod BmpCharacterIsTwoBytesAndOneUnit;
+#[path = "Coordinate/NonBmpCharacterIsFourBytesAndTwoUnits.rs"]
 pub mod NonBmpCharacterIsFourBytesAndTwoUnits;
+#[path = "Coordinate/InsideASurrogatePairIsRefused.rs"]
 pub mod InsideASurrogatePairIsRefused;
+#[path = "Coordinate/PastTheEndIsRefused.rs"]
 pub mod PastTheEndIsRefused;
+#[path = "Coordinate/EndOfTextIsTheLength.rs"]
 pub mod EndOfTextIsTheLength;

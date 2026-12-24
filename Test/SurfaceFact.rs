@@ -65,6 +65,9 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "SurfaceFact/Support.rs"]
 pub mod Support;
+#[path = "SurfaceFact/Surface.rs"]
 pub mod Surface;
+#[path = "SurfaceFact/Schema.rs"]
 pub mod Schema;

@@ -65,7 +65,11 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Substitute/Support.rs"]
 pub mod Support;
+#[path = "Substitute/Materialize.rs"]
 pub mod Materialize;
+#[path = "Substitute/Contract.rs"]
 pub mod Contract;
+#[path = "Substitute/Install.rs"]
 pub mod Install;

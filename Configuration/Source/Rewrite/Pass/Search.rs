@@ -49,4 +49,5 @@ pub mod Replacement;
 pub mod Files;
 
 #[cfg(test)]
+#[path = "Search/Tests/Tests.rs"]
 mod Tests;

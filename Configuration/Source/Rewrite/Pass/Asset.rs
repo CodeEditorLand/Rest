@@ -40,4 +40,5 @@ pub use Matching::*;
 pub use Mounts::*;
 
 #[cfg(test)]
+#[path = "Asset/Tests/Tests.rs"]
 mod Tests;

@@ -43,10 +43,17 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Compile/Compiler.rs"]
 pub mod Compiler;
+#[path = "Compile/Configuration.rs"]
 pub mod Configuration;
+#[path = "Compile/NLS.rs"]
 pub mod NLS;
+#[path = "Compile/Mangle.rs"]
 pub mod Mangle;
+#[path = "Compile/Worker.rs"]
 pub mod Worker;
+#[path = "Compile/Bundle.rs"]
 pub mod Bundle;
+#[path = "Compile/Build.rs"]
 pub mod Build;

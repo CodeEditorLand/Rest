@@ -38,11 +38,19 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Replace/Support.rs"]
 pub mod Support;
+#[path = "Replace/TheFourPathsAreOneSegmentShorter.rs"]
 pub mod TheFourPathsAreOneSegmentShorter;
+#[path = "Replace/SecondRunIsUnchanged.rs"]
 pub mod SecondRunIsUnchanged;
+#[path = "Replace/PartiallyAbsentRuleIsReported.rs"]
 pub mod PartiallyAbsentRuleIsReported;
+#[path = "Replace/EveryLiteralAbsentIsAbsent.rs"]
 pub mod EveryLiteralAbsentIsAbsent;
+#[path = "Replace/UnrelatedTextIsPreserved.rs"]
 pub mod UnrelatedTextIsPreserved;
+#[path = "Replace/RulesAreDerivedFromTheLayouts.rs"]
 pub mod RulesAreDerivedFromTheLayouts;
+#[path = "Replace/AnotherLayoutProducesAnotherRuleSet.rs"]
 pub mod AnotherLayoutProducesAnotherRuleSet;

@@ -36,4 +36,5 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "LifecyclePhase/UpstreamLifecyclePhaseIsReflected.rs"]
 pub mod UpstreamLifecyclePhaseIsReflected;

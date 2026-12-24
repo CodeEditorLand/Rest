@@ -68,4 +68,5 @@ pub mod Apply;
 pub mod Macro;
 
 #[cfg(test)]
+#[path = "Payload/Tests/Tests.rs"]
 mod Tests;

@@ -4,6 +4,8 @@ use std::path::Path;
 use std::path::PathBuf;
 use crate::Rewrite::Pass::Builtin::Result::Files::Fn as Files;
 use crate::Rewrite::Pass::Builtin::Constants::ElectronMarker::Const as ElectronMarker;
+use crate::Rewrite::Pass::Builtin::Constants::ElectronImportAnchor::Const as ElectronImportAnchor;
+use crate::Rewrite::Pass::Builtin::Constants::ElectronExportAnchor::Const as ElectronExportAnchor;
 
 
 	/// The electron scanner gets the manifest fallback once, after its class.

@@ -34,10 +34,17 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "StaticBlock/ClassNameBecomesThisInTheBlock.rs"]
 pub mod ClassNameBecomesThisInTheBlock;
+#[path = "StaticBlock/NestedFunctionKeepsItsReceiver.rs"]
 pub mod NestedFunctionKeepsItsReceiver;
+#[path = "StaticBlock/ArrowFunctionInheritsThis.rs"]
 pub mod ArrowFunctionInheritsThis;
+#[path = "StaticBlock/ClassWithoutStaticBlockIsAbsent.rs"]
 pub mod ClassWithoutStaticBlockIsAbsent;
+#[path = "StaticBlock/SecondRunIsAlreadyPresent.rs"]
 pub mod SecondRunIsAlreadyPresent;
+#[path = "StaticBlock/ParseErrorIsRefused.rs"]
 pub mod ParseErrorIsRefused;
+#[path = "StaticBlock/LocalBindingShadowsTheClassName.rs"]
 pub mod LocalBindingShadowsTheClassName;

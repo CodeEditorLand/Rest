@@ -39,9 +39,15 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Sequential/Support.rs"]
 pub mod Support;
+#[path = "Sequential/BarrelBecomesALoader.rs"]
 pub mod BarrelBecomesALoader;
+#[path = "Sequential/BundledIsSkipped.rs"]
 pub mod BundledIsSkipped;
+#[path = "Sequential/NoSideEffectImportsIsUnchanged.rs"]
 pub mod NoSideEffectImportsIsUnchanged;
+#[path = "Sequential/BoundImportIsNotASideEffect.rs"]
 pub mod BoundImportIsNotASideEffect;
+#[path = "Sequential/ParseErrorIsRefused.rs"]
 pub mod ParseErrorIsRefused;

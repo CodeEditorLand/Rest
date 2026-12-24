@@ -37,5 +37,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "TauriConfig/UpstreamTauriConfigIsReflected.rs"]
 pub mod UpstreamTauriConfigIsReflected;
+#[path = "TauriConfig/TauriConfigTableIsWritten.rs"]
 pub mod TauriConfigTableIsWritten;

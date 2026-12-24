@@ -43,7 +43,11 @@
 )]
 
 
+#[path = "Strip/Support.rs"]
 pub mod Support;
+#[path = "Strip/CSS.rs"]
 pub mod CSS;
+#[path = "Strip/CSSInline.rs"]
 pub mod CSSInline;
+#[path = "Strip/SourceMap.rs"]
 pub mod SourceMap;

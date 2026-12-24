@@ -39,5 +39,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Model/Support.rs"]
 pub mod Support;
+#[path = "Model/TheCommittedServicesProjectionIsCurrent.rs"]
 pub mod TheCommittedServicesProjectionIsCurrent;

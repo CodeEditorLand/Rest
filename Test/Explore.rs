@@ -38,6 +38,9 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Explore/TheGeneratedMatchArmsClassifyBuiltinsContextsAndTopics.rs"]
 pub mod TheGeneratedMatchArmsClassifyBuiltinsContextsAndTopics;
+#[path = "Explore/TheExplorationRunsOverTheDefaultLayout.rs"]
 pub mod TheExplorationRunsOverTheDefaultLayout;
+#[path = "Explore/TheCommittedExploreProjectionIsCurrent.rs"]
 pub mod TheCommittedExploreProjectionIsCurrent;

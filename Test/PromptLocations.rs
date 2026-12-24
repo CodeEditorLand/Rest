@@ -35,4 +35,5 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "PromptLocations/UpstreamPromptFoldersAreReflected.rs"]
 pub mod UpstreamPromptFoldersAreReflected;
