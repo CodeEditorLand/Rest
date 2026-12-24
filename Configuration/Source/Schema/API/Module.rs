@@ -12,9 +12,14 @@
 //!   top-level statements are skipped.
 //! - Pure AST walk: no errors or refusals.
 
-use oxc_ast::ast::{Declaration, Statement, TSModuleBlock};
+use oxc_ast::ast::Declaration;
+use oxc_ast::ast::Statement;
+use oxc_ast::ast::TSModuleBlock;
 
-use super::Struct;
+use crate::Schema::API::Struct;
+
+
+
 
 /// Walks a module block and visits each namespace declaration.
 pub fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Vec<Struct>) {
@@ -23,7 +28,7 @@ pub fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Vec<Struct>) {
 			Statement::ExportDeclaration(Export) => {
 				match &Export.declaration {
 					Declaration::TSNamespaceDeclaration(Namespace) => {
-						super::Namespace::Fn(Namespace, Text, Out);
+						crate::Schema::API::Namespace::Fn(Namespace, Text, Out);
 					},
 
 					_ => {},
@@ -31,7 +36,7 @@ pub fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Vec<Struct>) {
 			},
 
 			Statement::TSNamespaceDeclaration(Namespace) => {
-				super::Namespace::Fn(Namespace, Text, Out);
+				crate::Schema::API::Namespace::Fn(Namespace, Text, Out);
 			},
 
 			_ => {},

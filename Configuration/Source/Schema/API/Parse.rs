@@ -20,9 +20,13 @@
 use std::path::Path;
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{Declaration, Statement};
+use oxc_ast::ast::Declaration;
+use oxc_ast::ast::Statement;
 
-use super::Struct;
+use crate::Schema::API::Struct;
+
+
+
 
 /// Parses exported functions from `declare module 'vscode'`.
 ///
@@ -33,13 +37,13 @@ use super::Struct;
 pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<Struct>, String> {
 	let Allocator = Allocator::default();
 
-	let Parsed = Syntactic::TypeScript::Parse::File(
+	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
 		Text,
 		&Path.to_string_lossy(),
 	);
 
-	super::super::Check_Diagnostics(&Parsed.diagnostics, Path)?;
+	crate::Schema::Operation::Check_Diagnostics::Fn(&Parsed.diagnostics, Path)?;
 
 	let mut Found = false;
 
@@ -54,7 +58,7 @@ pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<Struct>, String> {
 			Found = true;
 
 			if let Some(Body) = &Module.body {
-				super::Module::Fn(Body, Text, &mut Out);
+				crate::Schema::API::Module::Fn(Body, Text, &mut Out);
 			}
 		}
 	}

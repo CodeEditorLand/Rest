@@ -14,6 +14,9 @@
 use oxc_ast::ast::BindingPattern;
 use oxc_span::GetSpan;
 
+
+
+
 /// Reads the exact binding name or the pattern's source text.
 pub fn Fn(Pattern:&BindingPattern<'_>, Text:&str) -> String {
 	match Pattern {
@@ -21,6 +24,6 @@ pub fn Fn(Pattern:&BindingPattern<'_>, Text:&str) -> String {
 			Identifier.name.to_string()
 		},
 
-		_ => super::super::Slice(Text, Pattern.span()),
+		_ => crate::Schema::Collect::Slice::Fn(Text, Pattern.span()),
 	}
 }

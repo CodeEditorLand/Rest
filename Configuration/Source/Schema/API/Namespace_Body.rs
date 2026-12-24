@@ -11,9 +11,14 @@
 //! - Non-exported functions and exported non-function declarations are skipped.
 //! - Pure AST walk: no errors or refusals.
 
-use oxc_ast::ast::{Declaration, Statement, TSNamespaceDeclarationBody};
+use oxc_ast::ast::Declaration;
+use oxc_ast::ast::Statement;
+use oxc_ast::ast::TSNamespaceDeclarationBody;
 
-use super::Struct;
+use crate::Schema::API::Struct;
+
+
+
 
 /// Walks a namespace body and adds each exported function.
 pub fn Fn(
@@ -32,14 +37,14 @@ pub fn Fn(
 					if let Declaration::FunctionDeclaration(Function) =
 						&Export.declaration
 					{
-						super::Add::Fn(Namespace, Function, Text, Out);
+						crate::Schema::API::Add::Fn(Namespace, Function, Text, Out);
 					}
 				}
 			}
 		},
 
 		TSNamespaceDeclarationBody::TSNamespaceDeclaration(Nested) => {
-			super::Namespace_Body::Fn(
+			crate::Schema::API::Namespace_Body::Fn(
 				&format!("{Namespace}.{}", Nested.id.name),
 				&Nested.body,
 				Text,

@@ -17,7 +17,10 @@
 use oxc_ast::ast::Function;
 use oxc_span::GetSpan;
 
-use super::Struct;
+use crate::Schema::API::Struct;
+
+
+
 
 /// Adds one exported function declaration as an `API` entry.
 pub fn Fn(
@@ -33,7 +36,7 @@ pub fn Fn(
 		return;
 	};
 
-	let Params = super::Params::Fn(Function, Text);
+	let Params = crate::Schema::API::Params::Fn(Function, Text);
 
 	Out.push(Struct {
 		Namespace:Namespace.to_string(),
@@ -46,7 +49,7 @@ pub fn Fn(
 			.return_type
 			.as_deref()
 			.map(|Annotation| {
-				super::super::Slice(Text, Annotation.type_annotation.span())
+				crate::Schema::Collect::Slice::Fn(Text, Annotation.type_annotation.span())
 			})
 			.unwrap_or_default(),
 	});

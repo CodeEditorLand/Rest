@@ -19,10 +19,21 @@
 //! - A rest parameter is always marked optional, regardless of its annotation.
 //! - Destructured parameters keep their pattern text as `Name`.
 
-use oxc_ast::ast::{FormalParameters, Function, TSTypeAnnotation};
+use oxc_ast::ast::FormalParameters;
+use oxc_ast::ast::Function;
+use oxc_ast::ast::TSTypeAnnotation;
 use oxc_span::GetSpan;
 
-use super::super::{API_Param, Method_Param};
+use crate::Schema::Shape::API_Param::Struct as API_Param;
+use crate::Schema::Shape::Method_Param::Struct as Method_Param;
+use crate::Schema::API::Params::Rows::Fn as Rows;
+
+pub mod Method_Fn;
+
+pub mod Rows;
+
+pub mod Type_Text;
+
 
 /// Reads the parameters of one API function, including a rest parameter.
 pub fn Fn(Function:&Function<'_>, Text:&str) -> Vec<API_Param> {
@@ -30,53 +41,4 @@ pub fn Fn(Function:&Function<'_>, Text:&str) -> Vec<API_Param> {
 		.into_iter()
 		.map(|(Name, Type, Optional, _)| API_Param { Name, Type, Optional })
 		.collect()
-}
-
-/// Reads one method's formal parameter list into structured `Method_Param`
-/// rows, including the trailing rest parameter.
-pub fn Method_Fn(Params:&FormalParameters<'_>, Text:&str) -> Vec<Method_Param> {
-	Rows(Params, Text)
-		.into_iter()
-		.map(|(Name, Type, Optional, Rest)| {
-			Method_Param { Name, Type, Optional, Rest }
-		})
-		.collect()
-}
-
-/// Reads one formal parameter list as `(name, type, optional, rest)` rows.
-fn Rows(
-	Params:&FormalParameters<'_>,
-
-	Text:&str,
-) -> Vec<(String, String, bool, bool)> {
-	let mut Rows:Vec<(String, String, bool, bool)> = Vec::new();
-
-	for Param in &Params.items {
-		Rows.push((
-			super::Pattern_Name::Fn(&Param.pattern, Text),
-			Type_Text(Param.type_annotation.as_deref(), Text),
-			Param.optional,
-			false,
-		));
-	}
-
-	if let Some(Rest) = &Params.rest {
-		Rows.push((
-			super::Pattern_Name::Fn(&Rest.rest.argument, Text),
-			Type_Text(Rest.type_annotation.as_deref(), Text),
-			// A rest parameter accepts zero or more arguments, so callers may
-			// omit it.
-			true,
-			true,
-		));
-	}
-
-	Rows
-}
-
-/// Reads one parameter type annotation as compact text.
-fn Type_Text(Annotation:Option<&TSTypeAnnotation<'_>>, Text:&str) -> String {
-	Annotation
-		.map(|Each| super::super::Slice(Text, Each.type_annotation.span()))
-		.unwrap_or_default()
 }

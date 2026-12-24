@@ -11,7 +11,10 @@
 
 use oxc_ast::ast::TSNamespaceDeclaration;
 
-use super::Struct;
+use crate::Schema::API::Struct;
+
+
+
 
 /// Reads one namespace declaration and walks its body.
 pub fn Fn(
@@ -21,7 +24,7 @@ pub fn Fn(
 
 	Out:&mut Vec<Struct>,
 ) {
-	super::Namespace_Body::Fn(
+	crate::Schema::API::Namespace_Body::Fn(
 		&Namespace.id.name.to_string(),
 		&Namespace.body,
 		Text,
