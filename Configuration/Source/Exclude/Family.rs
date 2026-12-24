@@ -18,7 +18,8 @@
 //! Because: the patterns are the decision; keeping them as data lets a product
 //! select a closure and keeps the matcher free of the list it matches against.
 
-use super::{Exclusion, Kind};
+use super::Exclusion::Struct as Exclusion;
+use super::Kind::Enum as Kind;
 
 /// Every family, in the order the files are listed.
 pub fn Fn() -> Vec<Exclusion> {

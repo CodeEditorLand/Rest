@@ -1,0 +1,24 @@
+//! # Exclude::Exclusion: one exclusion family
+//!
+//! ## Contract
+//!
+//! - `Struct`: one family with its `Identity`, `Kind` and `Patterns`.
+//!
+//! ## Limits
+//!
+//! - The patterns are static data; nothing is deleted by pattern.
+
+use super::Kind;
+
+/// One exclusion family.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Struct {
+	/// The family's name.
+	pub Identity:&'static str,
+
+	/// How its patterns match.
+	pub Kind:Kind::Enum,
+
+	/// The patterns the family declares.
+	pub Patterns:&'static [&'static str],
+}
