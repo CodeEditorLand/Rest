@@ -64,7 +64,7 @@
 		"@vscode/extension-telemetry": "1.5.2",
 		"@vscode/fs-copyfile": "3.0.0",
 		"@vscode/iconv-lite-umd": "0.7.1",
-		"@vscode/markdown-editor": "0.0.2-205",
+		"@vscode/markdown-editor": "0.0.2-206",
 		"@vscode/native-watchdog": "1.4.6",
 		"@vscode/observables": "0.1.1-0",
 		"@vscode/os-proxy-resolver": "0.4.0",
