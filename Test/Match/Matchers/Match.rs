@@ -1,0 +1,2 @@
+pub mod GenericMatcherAgreesWithTheCommandsCollector;
+pub mod TheMatcherSurvivesOddInputs;
