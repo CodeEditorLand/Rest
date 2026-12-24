@@ -14,12 +14,16 @@ use serde::Deserialize;
 use serde::Serialize;
 use crate::Schema::Types::Parse::Module_Body::Fn as Module_Body;
 
+#[path = "Parse/Module_Body.rs"]
 pub mod Module_Body;
 
+#[path = "Parse/Namespace_Body.rs"]
 pub mod Namespace_Body;
 
+#[path = "Parse/Variables.rs"]
 pub mod Variables;
 
+#[path = "Parse/Is_Event.rs"]
 pub mod Is_Event;
 
 

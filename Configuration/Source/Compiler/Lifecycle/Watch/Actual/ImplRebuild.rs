@@ -13,7 +13,7 @@
 //!   are reported.
 
 use crate::{
-	Compiler::{Run, Run::Failure},
+	Compiler::Lifecycle::Run::{self, Failure},
 	Configuration,
 };
 

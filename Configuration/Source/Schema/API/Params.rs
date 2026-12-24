@@ -28,10 +28,13 @@ use crate::Schema::Shape::API_Param::Struct as API_Param;
 use crate::Schema::Shape::Method_Param::Struct as Method_Param;
 use crate::Schema::API::Params::Rows::Fn as Rows;
 
+#[path = "Params/Method_Fn.rs"]
 pub mod Method_Fn;
 
+#[path = "Params/Rows.rs"]
 pub mod Rows;
 
+#[path = "Params/Type_Text.rs"]
 pub mod Type_Text;
 
 

@@ -44,7 +44,6 @@ use crate::Rewrite::Contract::Witness::Fn as Witness;
 use crate::Patch;
 use crate::Rewrite::Resource::Loader::Marker::Const as Marker;
 use crate::Rewrite::Resource::Loader::Replacement::Fn as Replacement;
-use crate::Rewrite::Resource::Loader::Collector::Struct as Collector;
 
 pub mod Marker;
 
@@ -86,7 +85,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 		},
 	}
 
-	let mut Collector = Collector { Found:None, Text };
+	let mut Collector = Collector::Struct { Found:None, Text };
 
 	Collector.visit_program(&Return.program);
 

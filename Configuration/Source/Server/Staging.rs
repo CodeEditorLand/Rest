@@ -33,8 +33,11 @@
 //! `Final`/`Staging`/`Previous` names, and splitting them would let the three
 //! disagree about the protocol.
 
+#[path = "Staging/Copy_Tree.rs"]
 pub mod Copy_Tree;
 
+#[path = "Staging/Recover.rs"]
 pub mod Recover;
 
+#[path = "Staging/Swap.rs"]
 pub mod Swap;

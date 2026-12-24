@@ -26,12 +26,17 @@
 //! - Rewriting is textual replacement of the specifier literal inside the
 //!   original text, so formatting and comments stay exactly as authored.
 
+#[path = "Rebase/Fn.rs"]
 pub mod Fn;
 
+#[path = "Rebase/Rebased.rs"]
 pub mod Rebased;
 
+#[path = "Rebase/Normalised.rs"]
 pub mod Normalised;
 
+#[path = "Rebase/Resolved.rs"]
 pub mod Resolved;
 
+#[path = "Rebase/Relative.rs"]
 pub mod Relative;

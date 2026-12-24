@@ -35,12 +35,14 @@ use crate::Schema::Protocol::Shape::Shape::Struct as Shape;
 
 /// Collects shape interfaces and `MainContext` entries.
 pub(crate) struct Struct<'a> {
-	Text:&'a str,
+	pub(crate) Text:&'a str,
 
-	Shapes:BBTreeMap<String, Shape>,
+	pub(crate) Shapes:BBTreeMap<String, Shape>,
 
-	Entries:Vec<(String, String, String)>,
+	pub(crate) Entries:Vec<(String, String, String)>,
 }
 
+#[path = "Protocol_Collector/ImplVisit.rs"]
 pub mod ImplVisit;
+#[path = "Protocol_Collector/Main_Context.rs"]
 pub mod Main_Context;

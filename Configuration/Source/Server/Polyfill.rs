@@ -26,8 +26,10 @@ use std::path::PathBuf;
 use crate::Server::Polyfill::Names::Const as Names;
 use crate::Server::Polyfill::Dir::Fn as Dir;
 
+#[path = "Polyfill/Names.rs"]
 pub mod Names;
 
+#[path = "Polyfill/Dir.rs"]
 pub mod Dir;
 
 

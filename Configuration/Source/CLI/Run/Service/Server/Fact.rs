@@ -66,7 +66,7 @@ pub fn Fn(Store:&str) {
 		("ExtHost", "vs/workbench/api/node/extensionHostProcess.js"),
 	];
 
-	let Packages = crate::Reach::Packages(&Base, &Sides);
+	let Packages = crate::Reach::Query::Packages::Fn(&Base, &Sides);
 
 	// The placement superset (`Dependency::Fn` scans every compiled module)
 	// knows the lazy packages the static reachability walk cannot see; mark

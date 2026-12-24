@@ -21,10 +21,10 @@ use crate::Rewrite::Shapes::Program::Contract::Find::Enum as Find;
 /// The visitor that collects the spans of the nodes matching one shape.
 pub(crate) struct Struct {
 	/// The shape to match.
-	Find:Find,
+	pub(crate) Find:Find,
 
 	/// The byte spans recorded so far.
-	Hits:Vec<(usize, usize)>,
+	pub(crate) Hits:Vec<(usize, usize)>,
 }
 
 pub mod ImplVisit;

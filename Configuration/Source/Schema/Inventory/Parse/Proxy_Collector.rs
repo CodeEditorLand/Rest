@@ -24,7 +24,8 @@ use crate::Schema::Collect::Key_Name::Fn as Key_Name;
 
 	/// Counts `createProxyIdentifier` call expressions.
 	pub(crate) struct Struct {
-		Count:usize,
+		pub(crate) Count:usize,
 	}
 
+#[path = "Proxy_Collector/ImplVisit.rs"]
 pub mod ImplVisit;

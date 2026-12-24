@@ -48,13 +48,14 @@ use crate::Schema::Shape::Method::Struct as Method;
 /// methods.
 pub(crate) struct Struct<'a> {
 	/// Source text the AST spans index into.
-	Text:&'a str,
+	pub(crate) Text:&'a str,
 
 	/// Collected method lists, one per `languages` object found.
-	Out:Vec<Vec<Method>>,
+	pub(crate) Out:Vec<Vec<Method>>,
 
 	/// First signature-rendering refusal, when one occurred.
-	Error:Option<String>,
+	pub(crate) Error:Option<String>,
 }
 
+#[path = "Languages_Collector/ImplVisit.rs"]
 pub mod ImplVisit;

@@ -47,13 +47,14 @@ use crate::Schema::Shape::Interface::Struct as Interface;
 /// Collects the `ILanguageFeaturesService` interface declaration.
 pub(crate) struct Struct<'a> {
 	/// Source text the AST spans index into.
-	Text:&'a str,
+	pub(crate) Text:&'a str,
 
 	/// Collected interface declarations, in source order.
-	Out:Vec<Interface>,
+	pub(crate) Out:Vec<Interface>,
 
 	/// First signature-rendering refusal, when one occurred.
-	Error:Option<String>,
+	pub(crate) Error:Option<String>,
 }
 
+#[path = "Interface_Collector/ImplVisit.rs"]
 pub mod ImplVisit;

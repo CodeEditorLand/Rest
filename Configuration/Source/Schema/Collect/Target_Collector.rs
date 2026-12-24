@@ -47,7 +47,8 @@ use serde::Serialize;
 /// body.
 pub(crate) struct Struct {
 	/// Distinct `register*Provider` method names called, in visit order.
-	Target:Vec<String>,
+	pub(crate) Target:Vec<String>,
 }
 
+#[path = "Target_Collector/ImplVisit.rs"]
 pub mod ImplVisit;

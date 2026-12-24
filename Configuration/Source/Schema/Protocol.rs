@@ -74,15 +74,19 @@ use oxc_span::GetSpan;
 use oxc_span::Span;
 use serde::Deserialize;
 use serde::Serialize;
-use crate::Schema::Protocol::Shape::Shape::Struct as Shape;
+use crate::Schema::Protocol::Shape::Shape::Struct as Shape_Struct;
 use crate::Schema::Protocol::Shape::Channel::Struct as Channel;
 
+#[path = "Protocol/Shape.rs"]
 pub mod Shape;
 
+#[path = "Protocol/Parse.rs"]
 pub mod Parse;
 
+#[path = "Protocol/Signature.rs"]
 pub mod Signature;
 
+#[path = "Protocol/Names.rs"]
 pub mod Names;
 
 
@@ -101,7 +105,7 @@ pub struct Struct {
 	/// Every top-level `*Shape` interface (including `ExtHost*` and `Shape2`)
 	/// -> shape name and method signatures.
 	#[serde(default)]
-	pub Shapes:BBTreeMap<String, Shape>,
+	pub Shapes:BBTreeMap<String, Shape_Struct>,
 
 	/// `MainContext` proxy shapes in declaration order; runtime numeric
 	/// channel ids are 1-based indexes into this list.

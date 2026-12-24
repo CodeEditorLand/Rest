@@ -17,7 +17,8 @@ use crate::Server::Stylesheet::Prefix::Fn as Prefix;
 /// Prefixes every relative `url()` with the bundle-relative path.
 pub(crate) struct Struct {
 	/// The bundle-relative prefix for the sheet being rewritten.
-	Prefix:String,
+	pub(crate) Prefix:String,
 }
 
+#[path = "Prefixer/ImplVisitor.rs"]
 pub mod ImplVisitor;

@@ -148,7 +148,7 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 
 	// One S2Shape per scanned schema declaration, merged with any existing
 	// shape rows by id.
-	let mut Shapes = R!(Store::Inventory::S2::Shape::Read(Path) |> Default);
+	let mut Shapes = R!(Store::Inventory::S2::Family::Shape::Read(Path) |> Default);
 
 	Shapes.extend(Store::Inventory::Join::Shapes_From_Schemas::Fn(
 		&R!(Store::Contract::Schema::Read(Path) |> Default),
@@ -158,7 +158,10 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 
 	Shapes.dedup_by(|A, B| A.ID == B.ID);
 
-	Record::Plain::Fn("s2_shapes", Store::Inventory::S2::Shape::Write(Path, &Shapes));
+	Record::Plain::Fn(
+		"s2_shapes",
+		Store::Inventory::S2::Family::Shape::Write(Path, &Shapes),
+	);
 
 	// The surface inventory is written last: the scanned surfaces plus the
 	// N2 joins over the tables just written (proxy -> schema methods, route ->
@@ -193,7 +196,8 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 	// merge them with the existing S2 rows by id.
 	let Derived_S2 = Store::Inventory::Join::S2_From_Surfaces::Fn(&Surfaces);
 
-	let mut Invocations = R!(Store::Inventory::S2::Invocation::Read(Path) |> Default);
+	let mut Invocations =
+		R!(Store::Inventory::S2::Family::Invocation::Read(Path) |> Default);
 
 	Invocations.extend(Derived_S2.Invocations);
 
@@ -203,10 +207,11 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 
 	Record::Plain::Fn(
 		"s2_invocations",
-		Store::Inventory::S2::Invocation::Write(Path, &Invocations),
+		Store::Inventory::S2::Family::Invocation::Write(Path, &Invocations),
 	);
 
-	let mut Sequences = R!(Store::Inventory::S2::Sequence::Read(Path) |> Default);
+	let mut Sequences =
+		R!(Store::Inventory::S2::Family::Sequence::Read(Path) |> Default);
 
 	Sequences.extend(Derived_S2.Sequences);
 
@@ -214,12 +219,15 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 
 	Sequences.dedup_by(|A, B| A.ID == B.ID);
 
-	Record::Plain::Fn("s2_sequences", Store::Inventory::S2::Sequence::Write(Path, &Sequences));
+	Record::Plain::Fn(
+		"s2_sequences",
+		Store::Inventory::S2::Family::Sequence::Write(Path, &Sequences),
+	);
 
 	// One flow per sequence, merged with the existing S2 flows by id.
 	let Derived_Flows = Store::Inventory::Join::Flows_From_Sequences::Fn(&Sequences);
 
-	let mut Flows = R!(Store::Inventory::S2::Flow::Read(Path) |> Default);
+	let mut Flows = R!(Store::Inventory::S2::Family::Flow::Read(Path) |> Default);
 
 	Flows.extend(Derived_Flows);
 
@@ -227,5 +235,8 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 
 	Flows.dedup_by(|A, B| A.ID == B.ID);
 
-	Record::Plain::Fn("s2_flows", Store::Inventory::S2::Flow::Write(Path, &Flows));
+	Record::Plain::Fn(
+		"s2_flows",
+		Store::Inventory::S2::Family::Flow::Write(Path, &Flows),
+	);
 }

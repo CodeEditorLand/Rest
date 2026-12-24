@@ -15,6 +15,7 @@
 //!
 //! - It carries no source location or stage detail beyond `Read`.
 
+#[path = "Diagnostic/ImplDisplay.rs"]
 pub mod ImplDisplay;
 
 /// One file that did not build: the file, its cause, and whether the read

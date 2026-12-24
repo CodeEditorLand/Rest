@@ -33,10 +33,7 @@ use std::{
 
 use tokio::sync::{Notify, mpsc};
 
-use crate::{
-	Compiler::{Run, Run::Failure},
-	Configuration,
-};
+use crate::Configuration;
 
 pub mod Actual;
 

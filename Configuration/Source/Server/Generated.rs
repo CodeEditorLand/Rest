@@ -50,8 +50,10 @@ use crate::NLS;
 use crate::Server::Generated::Tabbed::Fn as Tabbed;
 use crate::Server::Generated::Serialize_Data::Fn as Serialize_Data;
 
+#[path = "Generated/Tabbed.rs"]
 pub mod Tabbed;
 
+#[path = "Generated/Serialize_Data.rs"]
 pub mod Serialize_Data;
 
 

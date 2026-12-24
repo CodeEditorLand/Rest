@@ -43,7 +43,6 @@ use crate::Rewrite::Contract::Outcome::Enum as Outcome;
 use crate::Rewrite::Contract::Witness::Fn as Witness;
 use crate::Patch;
 use crate::Rewrite::Resource::Worker::Marker::Const as Marker;
-use crate::Rewrite::Resource::Worker::Workers::Struct as Workers;
 
 pub mod Marker;
 
@@ -85,7 +84,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 		},
 	}
 
-	let mut Workers = Workers { File:FilePath, Found:Vec::new(), Text };
+	let mut Workers = Workers::Struct { File:FilePath, Found:Vec::new(), Text };
 
 	Workers.visit_program(&Return.program);
 

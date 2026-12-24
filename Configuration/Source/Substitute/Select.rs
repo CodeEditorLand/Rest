@@ -21,7 +21,6 @@
 //! - Matches module paths only; it does not inspect `Surface` or exports.
 
 use crate::Substitute::Type;
-use crate::Substitute::Select::Selection::Enum as Selection;
 use crate::Substitute::Select::Normalise::Fn as Normalise;
 
 pub mod Selection;
@@ -36,7 +35,7 @@ pub fn Fn<'a>(
 	Contracts:&'a [Type::Substitution::Struct],
 
 	Module:&str,
-) -> Selection<'a> {
+) -> Selection::Enum<'a> {
 	let Candidate = Normalise(Module);
 
 	let Matches:Vec<&Type::Substitution::Struct> = Contracts
@@ -60,12 +59,12 @@ pub fn Fn<'a>(
 		.collect();
 
 	match Matches.len() {
-		0 => Selection::None,
+		0 => Selection::Enum::None,
 
-		1 => Selection::One(Matches[0]),
+		1 => Selection::Enum::One(Matches[0]),
 
 		_ => {
-			Selection::Ambiguous {
+			Selection::Enum::Ambiguous {
 				Identities:Matches
 					.iter()
 					.map(|Each| Each.Identity.clone())

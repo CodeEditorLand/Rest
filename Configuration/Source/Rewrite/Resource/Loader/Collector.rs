@@ -16,9 +16,9 @@ use crate::Patch;
 
 /// Collects the span of the first matching `new URL` argument.
 pub(crate) struct Struct<'a> {
-	Text:&'a str,
+	pub(super) Text:&'a str,
 
-	Found:Option<(usize, usize)>,
+	pub(super) Found:Option<(usize, usize)>,
 }
 
 pub mod ImplVisit;

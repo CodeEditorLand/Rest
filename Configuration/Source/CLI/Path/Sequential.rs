@@ -19,7 +19,7 @@
 
 use crate::{
 	Build,
-	CLI::{Entry, Summary},
+	CLI::Path::{Entry, Summary},
 };
 
 /// Build every entry whose last component matches the pattern, in order.

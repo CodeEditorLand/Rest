@@ -119,7 +119,7 @@ pub fn Emit(
 		Projective::File::Digest_Of::Fn(&Requirement_Text),
 	);
 
-	let Run = Receipt::Fn::Fn(Revision, &Output);
+	let Run = Receipt::Fn(Revision, &Output);
 
 	if crate::Model::Fact::Legacy::Fn() && Store.is_file() {
 		Store::Workflow::Receipt::Write_With(

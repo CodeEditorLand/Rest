@@ -17,9 +17,9 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_syntax::scope::ScopeFlags;
 
 use super::Struct as Collector;
-use super::super::super::super::Contract::MethodName;
-use super::super::super::super::Index::Argument;
-use super::super::super::super::Index::Literal;
+use super::super::super::Contract::MethodName;
+use super::super::super::Index::Argument;
+use super::super::super::Index::Literal;
 
 impl<'a> Visit<'a> for Collector {
 	fn visit_function(&mut self, It:&ast::Function<'a>, Flags:ScopeFlags) {

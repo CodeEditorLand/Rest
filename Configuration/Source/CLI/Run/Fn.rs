@@ -170,7 +170,7 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 		Some(Enum::Server) => Server::Fn().await,
 
 		Some(Enum::Artifact { Config }) => {
-			Artifact::Operation::Fn::Fn(Config.as_deref())
+			Artifact::Fn(Config.as_deref())
 		},
 
 		Some(Enum::Provider) => Provider::Fn::Fn(),

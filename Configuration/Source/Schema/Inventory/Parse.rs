@@ -22,14 +22,19 @@ use serde::Serialize;
 use crate::Schema::Collect::Key_Name::Fn as Key_Name;
 use crate::Schema::Inventory::Parse::Dts_Body::Fn as Dts_Body;
 
+#[path = "Parse/Protocol.rs"]
 pub mod Protocol;
 
+#[path = "Parse/Dts_Body.rs"]
 pub mod Dts_Body;
 
+#[path = "Parse/Namespace_Members.rs"]
 pub mod Namespace_Members;
 
+#[path = "Parse/Decl_Name.rs"]
 pub mod Decl_Name;
 
+#[path = "Parse/Proxy_Collector.rs"]
 pub mod Proxy_Collector;
 
 

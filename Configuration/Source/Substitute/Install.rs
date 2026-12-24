@@ -61,7 +61,6 @@
 use std::path::Path;
 use std::path::PathBuf;
 
-use crate::Substitute::Contract;
 use crate::Substitute::Materialize;
 use crate::Substitute::Type;
 use crate::Substitute::Install::Contract::Report::Struct as Report;

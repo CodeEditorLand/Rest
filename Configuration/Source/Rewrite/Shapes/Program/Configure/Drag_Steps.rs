@@ -31,4 +31,4 @@ pub(crate) const Const:[Step; 1] = [Step {
 	Path:"Drag/Titlebar",
 
 	Program:Drag_Titlebar,
-}
+}];

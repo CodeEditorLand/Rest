@@ -40,10 +40,11 @@ use crate::Schema::Shape::Model::Struct as Model;
 #[derive(Default)]
 pub(crate) struct Struct {
 	/// Bare type names referenced anywhere in a type position.
-	Bare:BTreeSet<String>,
+	pub(crate) Bare:BTreeSet<String>,
 
 	/// Qualified type names by namespace (`vscode.DocumentSelector`).
-	Qualified:BTreeMap<String, BTreeSet<String>>,
+	pub(crate) Qualified:BTreeMap<String, BTreeSet<String>>,
 }
 
+#[path = "Type_References/ImplVisit.rs"]
 pub mod ImplVisit;

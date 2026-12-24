@@ -40,6 +40,7 @@ use serde::Deserialize;
 use serde::Serialize;
 
 /// Parses `vscode.d.ts` declarations.
+#[path = "Types/Parse.rs"]
 pub mod Parse;
 
 

@@ -15,11 +15,11 @@ use crate::Patch;
 
 /// Collects every `new URL("<worker entry>", import.meta.url)` construction.
 pub(crate) struct Struct<'a> {
-	Text:&'a str,
+	pub(super) Text:&'a str,
 
-	File:&'a str,
+	pub(super) File:&'a str,
 
-	Found:Vec<(usize, usize, String)>,
+	pub(super) Found:Vec<(usize, usize, String)>,
 }
 
 pub mod ImplVisit;

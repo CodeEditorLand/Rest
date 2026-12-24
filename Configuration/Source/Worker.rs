@@ -21,8 +21,6 @@
 
 
 use std::path::Path;
-use crate::Worker::Bootstrap;
-use crate::Worker::Kind;
 
 pub mod Bootstrap;
 

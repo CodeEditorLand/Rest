@@ -22,6 +22,7 @@ use serde::Deserialize;
 use serde::Serialize;
 
 /// Parses the schema and protocol sources once.
+#[path = "Unified/Parse.rs"]
 pub mod Parse;
 
 

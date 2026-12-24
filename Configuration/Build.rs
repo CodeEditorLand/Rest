@@ -57,12 +57,16 @@
 
 use Compositional::Build::Build::Struct as Build;
 
+#[path = "Build/Compile.rs"]
 mod Compile;
 
+#[path = "Build/Runtime.rs"]
 mod Runtime;
 
+#[path = "Build/Scripts.rs"]
 mod Scripts;
 
+#[path = "Build/Walk.rs"]
 mod Walk;
 
 /// Bake the crate version and compile the runtime and rewrite-program

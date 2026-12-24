@@ -16,6 +16,7 @@
 //!
 //! - The telemetry span and log entry exist only under the `Console` feature.
 
+#[path = "Summary/Fn.rs"]
 pub mod Fn;
 
 use crate::Compiler::Metric;

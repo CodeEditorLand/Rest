@@ -13,8 +13,10 @@
 //!
 //! - It carries no summary count beyond the diagnostic list length.
 
+#[path = "Failure/ImplDisplay.rs"]
 pub mod ImplDisplay;
 
+#[path = "Failure/ImplError.rs"]
 pub mod ImplError;
 
 use crate::Compiler::Lifecycle::Run::Diagnostic;

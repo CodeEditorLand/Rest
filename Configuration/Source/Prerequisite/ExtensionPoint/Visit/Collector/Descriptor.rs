@@ -14,7 +14,7 @@
 use oxc_ast::ast;
 
 use super::Struct;
-use super::super::super::super::Contract::PropertyName;
+use super::super::super::Contract::PropertyName;
 
 impl Struct {
 	/// Record a descriptor whose `extensionPoint` is a parameter reference.

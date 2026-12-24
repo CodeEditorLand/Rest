@@ -45,16 +45,19 @@ use crate::Schema::Parse::API::Fn as API;
 use crate::Schema::Parse::Types::Fn as Types;
 use crate::Schema::Parse::Parse_Pair::Fn as Parse_Pair;
 use crate::Schema::Shape::Model::Struct as Model;
-use crate::Schema::Types;
 
+#[path = "Parse/Fn_With_API.rs"]
 pub mod Fn_With_API;
 
 /// Exported `vscode.d.ts` API function parsing.
+#[path = "Parse/API.rs"]
 pub mod API;
 
 /// `vscode.d.ts` declaration inventory parsing.
+#[path = "Parse/Types.rs"]
 pub mod Types;
 
+#[path = "Parse/Parse_Pair.rs"]
 pub mod Parse_Pair;
 
 

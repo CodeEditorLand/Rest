@@ -37,11 +37,15 @@
 //!   generic, event and register facts, while `Shape_Methods` keeps the exact
 //!   `$` method-name lists consumed by Emit/RPC/Vine.
 
+#[path = "Inventory/Dts.rs"]
 pub mod Dts;
 
+#[path = "Inventory/Protocol.rs"]
 pub mod Protocol;
 
+#[path = "Inventory/Shape_Digits.rs"]
 pub mod Shape_Digits;
 
 /// AST parsers for the declaration and protocol inventories.
+#[path = "Inventory/Parse.rs"]
 pub mod Parse;

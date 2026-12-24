@@ -19,6 +19,11 @@ use crate::Rewrite::Shapes::Program::Contract::Find::Enum as Find;
 use crate::Rewrite::Shapes::Program::Contract::Place::Enum as Place;
 use crate::Rewrite::Shapes::Program::Contract::Step::Struct as Step;
 use crate::Rewrite::Shapes::Program::Enablement::Enablement_Store::Const as Enablement_Store;
+use crate::Rewrite::Shapes::Program::Enablement::Enablement_Remove::Const as Enablement_Remove;
+use crate::Rewrite::Shapes::Program::Enablement::Enablement_Get::Const as Enablement_Get;
+use crate::Rewrite::Shapes::Program::Enablement::Enablement_GetBoolean::Const as Enablement_GetBoolean;
+use crate::Rewrite::Shapes::Program::Enablement::Enablement_GetNumber::Const as Enablement_GetNumber;
+use crate::Rewrite::Shapes::Program::Enablement::Enablement_GetObject::Const as Enablement_GetObject;
 
 
 /// The programs and shapes for `platform/storage/common/storage.js`: the
@@ -33,4 +38,50 @@ pub(crate) const Const:[Step; 6] = [
 		Path:"Enablement/Store",
 
 		Program:Enablement_Store,
-	}
+	},
+	Step {
+		Find:Find::Method("remove"),
+
+		Place:Place::Before,
+
+		Path:"Enablement/Remove",
+
+		Program:Enablement_Remove,
+	},
+	Step {
+		Find:Find::Method("get"),
+
+		Place:Place::Before,
+
+		Path:"Enablement/Get",
+
+		Program:Enablement_Get,
+	},
+	Step {
+		Find:Find::Method("getBoolean"),
+
+		Place:Place::Before,
+
+		Path:"Enablement/GetBoolean",
+
+		Program:Enablement_GetBoolean,
+	},
+	Step {
+		Find:Find::Method("getNumber"),
+
+		Place:Place::Before,
+
+		Path:"Enablement/GetNumber",
+
+		Program:Enablement_GetNumber,
+	},
+	Step {
+		Find:Find::Method("getObject"),
+
+		Place:Place::Before,
+
+		Path:"Enablement/GetObject",
+
+		Program:Enablement_GetObject,
+	},
+];

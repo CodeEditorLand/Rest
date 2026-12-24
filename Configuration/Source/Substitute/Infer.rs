@@ -34,7 +34,6 @@ use oxc_ast::ast::ModuleExportName;
 use oxc_ast::ast::Statement;
 
 use crate::Substitute::Type;
-use crate::Substitute::Infer::Surface::Struct as Surface;
 use crate::Substitute::Infer::Declare::Fn as Declare;
 use crate::Substitute::Infer::Specifiers::Fn as Specifiers;
 
@@ -60,7 +59,7 @@ pub mod Match;
 /// # Errors
 ///
 /// Returns the parser diagnostics when `<Text>` cannot be parsed.
-pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface, Vec<String>> {
+pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface::Struct, Vec<String>> {
 	let Allocator = Allocator::default();
 
 	let Return = Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, FilePath);
@@ -75,7 +74,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface, Vec<String>> {
 		},
 	}
 
-	let mut Surface = Surface::default();
+	let mut Surface = Surface::Struct::default();
 
 	for Each in &Return.program.body {
 		match Each {

@@ -49,7 +49,7 @@ pub fn Fn(Text:&str, File:&str, Root:&str, Destination:&Path) -> String {
 
 			Statement::ExportAllDeclaration(Value) => Some(&Value.source),
 
-			Statement::ExportNamedDeclaration(Value) => Value.source.as_ref(),
+			Statement::ExportFromDeclaration(Value) => Some(&Value.source),
 
 			_ => None,
 		};
@@ -58,7 +58,9 @@ pub fn Fn(Text:&str, File:&str, Root:&str, Destination:&Path) -> String {
 			continue;
 		};
 
-		let Specifier = Literal.value.as_str();
+		let Some(Specifier) = Literal.value.as_str() else {
+			continue;
+		};
 
 		if !Specifier.starts_with('.') {
 			continue;

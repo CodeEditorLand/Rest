@@ -48,12 +48,16 @@ use crate::Server::Stylesheet::BundlePath::Fn as BundlePath;
 use crate::Server::Stylesheet::Rewrite::Fn as Rewrite;
 use crate::Server::Stylesheet::Prefix::Fn as Prefix;
 
+#[path = "Stylesheet/BundlePath.rs"]
 pub mod BundlePath;
 
+#[path = "Stylesheet/Rewrite.rs"]
 pub mod Rewrite;
 
+#[path = "Stylesheet/Prefix.rs"]
 pub mod Prefix;
 
+#[path = "Stylesheet/Prefixer.rs"]
 pub mod Prefixer;
 
 

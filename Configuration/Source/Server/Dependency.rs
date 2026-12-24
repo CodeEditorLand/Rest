@@ -33,8 +33,10 @@ use crate::Server::File;
 use crate::Layout;
 use crate::Server::Dependency::Sides::Fn as Sides;
 
+#[path = "Dependency/Package.rs"]
 pub mod Package;
 
+#[path = "Dependency/Sides.rs"]
 pub mod Sides;
 
 

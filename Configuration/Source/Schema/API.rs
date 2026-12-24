@@ -20,24 +20,31 @@ use serde::Deserialize;
 use serde::Serialize;
 
 /// Add one exported function declaration as an API entry.
+#[path = "API/Add.rs"]
 pub mod Add;
 
 /// Walk a module block for exported namespaces.
+#[path = "API/Module.rs"]
 pub mod Module;
 
 /// Read one namespace declaration.
+#[path = "API/Namespace.rs"]
 pub mod Namespace;
 
 /// Walk a namespace body for exported functions.
+#[path = "API/Namespace_Body.rs"]
 pub mod Namespace_Body;
 
 /// Read API function parameters.
+#[path = "API/Params.rs"]
 pub mod Params;
 
 /// Parse `vscode.d.ts` API functions.
+#[path = "API/Parse.rs"]
 pub mod Parse;
 
 /// Read an exact binding pattern name.
+#[path = "API/Pattern_Name.rs"]
 pub mod Pattern_Name;
 
 

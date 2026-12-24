@@ -28,7 +28,6 @@ use lightningcss::stylesheet::ParserOptions;
 use lightningcss::stylesheet::PrinterOptions;
 use lightningcss::stylesheet::StyleSheet;
 use lightningcss::targets::Targets;
-use crate::Style::Compile::Struct::Struct as Struct;
 
 pub mod Struct;
 
@@ -50,7 +49,7 @@ pub fn Fn(
 	Minify:bool,
 
 	Targets:Targets,
-) -> Result<Struct, Vec<String>> {
+) -> Result<Struct::Struct, Vec<String>> {
 	let mut Sheet = StyleSheet::parse(Text, ParserOptions::default())
 		.map_err(|Cause| vec![format!("CSS parse error: {}", Cause)])?;
 
@@ -74,5 +73,5 @@ pub fn Fn(
 	// enabled; without it the printer returns code, CSS-module exports and
 	// references, and nothing else. The field stays in the record so enabling
 	// the feature later is a one-line change here rather than a new shape.
-	Ok(Struct { Code:Printed.code, Map:None })
+	Ok(Struct::Struct { Code:Printed.code, Map:None })
 }

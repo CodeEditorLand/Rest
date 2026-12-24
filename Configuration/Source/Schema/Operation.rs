@@ -13,8 +13,10 @@
 //!
 //! - Declaration file; the leaves own the behavior.
 
+#[path = "Operation/Signatures.rs"]
 pub mod Signatures;
 
+#[path = "Operation/Generation.rs"]
 pub mod Generation;
 
 pub use Signatures::*;

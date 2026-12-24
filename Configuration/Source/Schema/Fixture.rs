@@ -87,10 +87,13 @@ use crate::Schema::Fixture::Feature::Language_Features_With_Prelude::Fn as Langu
 use crate::Schema::Fixture::Feature::Ext_Host_With_Prelude::Fn as Ext_Host_With_Prelude;
 use crate::Schema::Fixture::Build::Gate_Fixture::Fn as Gate_Fixture;
 
+#[path = "Fixture/Feature.rs"]
 pub mod Feature;
 
+#[path = "Fixture/Build.rs"]
 pub mod Build;
 
+#[path = "Fixture/Text.rs"]
 pub mod Text;
 
 

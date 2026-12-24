@@ -16,14 +16,14 @@ use crate::Substitute;
 /// facts resolve to.
 pub(crate) struct Struct {
 	/// The substitution contracts.
-	Contracts:Vec<Substitute::Type::Substitution::Struct>,
+	pub(crate) Contracts:Vec<Substitute::Type::Substitution::Struct>,
 
 	/// The disabled subjects.
-	Disabled:Vec<Disable::Selection::Struct>,
+	pub(crate) Disabled:Vec<Disable::Selection::Struct>,
 
 	/// The configuration selections.
-	Configure:Vec<Configure::Selection::Struct>,
+	pub(crate) Configure:Vec<Configure::Selection::Struct>,
 
 	/// The sequential entries.
-	Sequential:Vec<Sequential::Selection::Struct>,
+	pub(crate) Sequential:Vec<Sequential::Selection::Struct>,
 }

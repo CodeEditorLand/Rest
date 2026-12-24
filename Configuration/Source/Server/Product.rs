@@ -76,29 +76,40 @@ use crate::Apply;
 use crate::Configure;
 use crate::Define;
 use crate::Disable;
-use crate::Realize;
 use crate::Rewrite;
 use crate::Sequential;
 use crate::Substitute;
 
+#[path = "Product/Resolved.rs"]
 pub mod Resolved;
 
+#[path = "Product/Fn.rs"]
 pub mod Fn;
 
+#[path = "Product/Default_Contracts.rs"]
 pub mod Default_Contracts;
 
+#[path = "Product/Services.rs"]
 pub mod Services;
 
+#[path = "Product/Resolve.rs"]
 pub mod Resolve;
 
+#[path = "Product/Disable_Row.rs"]
 pub mod Disable_Row;
 
+#[path = "Product/Sequential_Row.rs"]
 pub mod Sequential_Row;
 
+#[path = "Product/Freeze_Contract.rs"]
 pub mod Freeze_Contract;
+#[path = "Product/Applied_Services.rs"]
 pub mod Applied_Services;
+#[path = "Product/Policy.rs"]
 pub mod Policy;
+#[path = "Product/Realize.rs"]
 pub mod Realize;
+#[path = "Product/Configured.rs"]
 pub mod Configured;
 
 
