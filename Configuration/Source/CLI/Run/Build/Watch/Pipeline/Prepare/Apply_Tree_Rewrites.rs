@@ -1,0 +1,67 @@
+//! # CLI::Run::Build::Watch::Pipeline::Prepare::Apply_Tree_Rewrites: re-run the tree rewrites
+//!
+//! ## Contract
+//!
+//! - `Apply_Tree_Rewrites(&self) -> Result<usize, String>`: runs the
+//!   substitute pass, the file-level rewrites (`Builtin`, `Search`,
+//!   `Telemetry`, `ExtHostShim`, `Asset`), the payload pass, the accessor pass
+//!   over the tree; returns how many files changed.
+//!
+//! ## Limits
+//!
+//! - The substitute pass runs first so the providers are reinstalled before
+//!   the file-level rewrites run over the tree.
+
+use super::super::Runner;
+
+impl Runner {
+	/// Apply the file-level rewrites that own one module each (`Builtin`,
+	/// `Search`, `Telemetry`), the payload pass (`Payload::Files`) and the
+	/// accessor pass (`Expose::Files`) and the substitute pass
+	/// (`Substitute::Install`) to the tree; returns how many files changed.
+	pub fn Apply_Tree_Rewrites(&self) -> Result<usize, String> {
+		let Out = self.Out();
+
+		let Disable = Flag!("Disable");
+
+		// The substitute pass replaces the upstream telemetry, update and
+		// extension-gallery modules. A watched compile of one of those
+		// upstream sources writes the plain compiled module back, so the
+// providers must be reinstalled here exactly as `Server::Run::Fn::Fn` does at
+		// tree-build time, before the file-level rewrites run over the tree.
+		let Substitutes = crate::Substitute::Install::Fn(&Out, Disable);
+
+		for Each in &Substitutes.Refused {
+			println!("refused\tsubstitute: {}", Each);
+		}
+
+		let Builtins =
+			crate::Rewrite::Pass::Builtin::Result::Files::Fn(&Out, Disable);
+
+		let Searches = crate::Rewrite::Pass::Search::Files::Fn(&Out, Disable);
+
+		let Telemetry = crate::Rewrite::Pass::Telemetry::Files::Fn(&Out, Disable);
+
+		let ExtHostShim =
+			crate::Rewrite::Pass::ExtHostShim::Files::Fn(&Out, Disable);
+
+		let Asset = crate::Rewrite::Pass::Asset::Files::Fn(&Out, Disable);
+
+		let Payloads = crate::Rewrite::Shapes::Payload::Apply::Files::Fn(
+			&Out,
+			Disable,
+			Flag!("DisableUIFixes"),
+		);
+
+		let Accessor = crate::Expose::Accessor::Files::Fn(&Out, Disable);
+
+		Ok(Builtins.Written.len()
+			+ Searches.Written.len()
+			+ Telemetry.Written.len()
+			+ ExtHostShim.Written.len()
+			+ Asset.Written.len()
+			+ Payloads.Written.len()
+			+ Accessor.Written.len()
+			+ Substitutes.Written.len())
+	}
+}
