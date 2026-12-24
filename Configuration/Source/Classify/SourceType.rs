@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(FilePath: &str) -> SourceType`: maps the extension from the one shared
-//!   `Syntactic::TypeScript::SourceType::Fn` mapping, falling back to
+//!   `Syntactic::TypeScript::SourceType::Fn::Fn` mapping, falling back to
 //!   `unambiguous()` for an unknown or missing extension.
 //! - `MUST NOT` restate the extension table: `Syntactic` owns the one
 //!   extension-to-`SourceType` mapping (mechanism: delegation).
@@ -19,6 +19,6 @@ use oxc_span::SourceType;
 
 /// The source type the file's extension names.
 pub fn Fn(FilePath:&str) -> SourceType {
-	Syntactic::TypeScript::SourceType::Fn(std::path::Path::new(FilePath))
+	Syntactic::TypeScript::SourceType::Fn::Fn(std::path::Path::new(FilePath))
 		.unwrap_or_else(SourceType::unambiguous)
 }
