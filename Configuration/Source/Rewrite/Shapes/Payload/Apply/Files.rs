@@ -1,0 +1,142 @@
+//! # Rewrite::Shapes::Payload::Apply::Files
+
+use std::borrow::Cow;
+use std::path::Path;
+use std::path::PathBuf;
+
+use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;
+use crate::Rewrite::Shapes::Payload::Contract::Sheet::Struct as Sheet;
+use crate::Rewrite::Shapes::Payload::Contract::Refusal::Struct as Refusal;
+use crate::Rewrite::Shapes::Payload::Contract::Report::Struct as Report;
+use crate::Rewrite::Shapes::Payload::Table::Sheet_Table::Const as Sheet_Table;
+use crate::Rewrite::Shapes::Payload::Live::Live_Dir::Fn as Live_Dir;
+use crate::Rewrite::Shapes::Payload::Live::Sheet_Text::Fn as Sheet_Text;
+use crate::Rewrite::Shapes::Payload::Apply::Collect::Fn as Collect;
+
+
+/// Append the stylesheet payloads to every owned sheet under `Root`, and apply
+/// the webview shell patches to the owned `pre/index.html` file.
+pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
+	if Skip {
+		return Report::default();
+	}
+
+	let mut Report = Report::default();
+
+	let mut Paths:Vec<PathBuf> = Vec::new();
+
+	Collect(Root, &mut Paths);
+
+	Paths.sort();
+
+	for Path in Paths {
+		let Module = Path.to_string_lossy().replace('\\', "/");
+
+		// The webview shell is HTML, which the module pass never walks: apply
+		// the iframe shell patches here (wire-level, so `DisableUIFixes` does
+		// not gate them).
+		if Module
+			.ends_with("vs/workbench/contrib/webview/browser/pre/index.html")
+		{
+			if let Ok(Text) = std::fs::read_to_string(&Path) {
+				let mut Next = Text.clone();
+
+				let Product_Changed =
+					match crate::Rewrite::Shapes::Product::Apply::Fn(&Next) {
+						Some(Each) => {
+							Next = Each;
+
+							true
+						},
+
+						None => false,
+					};
+
+				let mut Shell_Refused:Option<String> = None;
+
+				let Shell = match crate::Rewrite::Shapes::Webview::Apply::Apply::Fn(&Module, &Next)
+				{
+					Some(crate::Rewrite::Shapes::Webview::Contract::Effect::Enum::Rewritten(Each)) => {
+						Next = Each;
+
+						true
+					},
+
+					Some(crate::Rewrite::Shapes::Webview::Contract::Effect::Enum::Satisfied) => false,
+
+					Some(crate::Rewrite::Shapes::Webview::Contract::Effect::Enum::Refused(Reason)) => {
+						Shell_Refused = Some(Reason);
+
+						false
+					},
+
+					None => false,
+				};
+
+				let Refused_Here = Shell_Refused.is_some();
+
+				if let Some(Reason) = Shell_Refused {
+					Report.Refused.push(Refusal { Path:Path.clone(), Reason });
+				}
+
+				if Product_Changed || Shell {
+					if std::fs::write(&Path, Next).is_ok() {
+						Report.Written.push(Path);
+					}
+				} else if !Refused_Here {
+					Report.Unchanged += 1;
+				}
+			}
+
+			continue;
+		}
+
+		if SkipUI {
+			continue;
+		}
+
+		let Sheet = Sheet_Table.iter().find(|Sheet| (Sheet.Owns)(&Module));
+
+		let Some(Sheet) = Sheet else {
+			continue;
+		};
+
+		let Ok(Text) = std::fs::read_to_string(&Path) else {
+			continue;
+		};
+
+		let Live = Live_Dir();
+
+		let Sheet_Content = Sheet_Text(Sheet, Live.as_deref());
+
+		// The sheet carries its marker at its head inside a `/* ... */`
+		// comment: a present marker means the previous sheet starts at that
+		// comment and runs to the end of the file, so a changed live sheet
+		// replaces that tail instead of being skipped.
+		let Next = match Text.find(Sheet.Marker) {
+			Some(At) => {
+				let Start = match Text[..At].rfind("/*") {
+					Some(Index) => Index,
+
+					None => At,
+				};
+
+				format!("{}\n{}", Text[..Start].trim_end(), Sheet_Content)
+			},
+
+			None => format!("{}\n{}", Text.trim_end(), Sheet_Content),
+		};
+
+		if Next == Text {
+			Report.Unchanged += 1;
+
+			continue;
+		}
+
+		if std::fs::write(&Path, Next).is_ok() {
+			Report.Written.push(Path);
+		}
+	}
+
+	Report
+}
