@@ -1,0 +1,35 @@
+//! # Fact::Analysis::Mine::From: collect the callee motifs of one parsed program
+//!
+//! ## Contract
+//!
+//! - `Fn(<Text>, &Program) -> Vec<Hit::Struct>`: every call expression whose
+//!   callee is an identifier or member property, whose name is not noise and
+//!   whose first argument is a string literal or object expression, with its
+//!   line.
+//!
+//! ## Limits
+//!
+//! - A motif is only a callee name and line.
+
+use oxc_ast_visit::Visit;
+
+use super::Collector::Struct as Collector;
+
+/// Collect the callee motifs of one parsed program.
+pub fn Fn<'a>(
+	Text:&'a str,
+
+	Program:&oxc_ast::ast::Program<'a>,
+) -> Vec<super::Hit::Struct> {
+	let mut Collector = Collector {
+		Lines:crate::Fact::Analysis::Match::Extract::Index::Struct::New(Text),
+
+		Out:Vec::new(),
+
+		Text,
+	};
+
+	Collector.visit_program(Program);
+
+	Collector.Out
+}
