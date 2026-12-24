@@ -1,0 +1,231 @@
+//! # CLI::Run::Inspect::FactTable::Product: the tables the server product owns
+//!
+//! ## Contract
+//!
+//! - `Fn(<Store>, &Fact::Scan::Outcome::Struct)`: writes the tables the server
+//!   product owns (services, consumers, channels, commands, keybindings, state
+//!   families, events, conditions, proxies, schemas), then merges S2 shapes,
+//!   surfaces, invocations, sequences and flows by id.
+//! - `MUST` report every write through `Record`, which prints `not written:
+//!   {why}` on failure.
+//! - `MUST` dedup merged rows by id (mechanism: `sort_by` + `dedup_by`).
+//!
+//! ## Limits
+//!
+//! - It does not merge `mined` claims; `Fact::Fn` owns that merge.
+//! - Read failures on merge inputs fall back to an empty row set (`Default`).
+
+use crate::CLI::Run::Service::Record;
+
+/// Write the tables the server product owns (services, consumers, channels,
+/// commands, keybindings, state families, events, conditions, proxies,
+/// schemas).
+pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
+	let Path = std::path::Path::new(Store);
+
+	let Scanned = Outcome.Scanned;
+
+	let Skipped = Outcome.Skipped;
+
+	Record::Scoped::Fn(
+		"services",
+		Store::Contract::Service::Write_With::Fn(
+			Path,
+			&Outcome.Services,
+			Scanned,
+			Skipped,
+			"rest:oxc:createDecorator",
+			"services",
+		),
+		Scanned,
+		Skipped,
+	);
+
+	Record::Scoped::Fn(
+		"consumers",
+		Store::Projection::Consumer::Write_With::Fn(
+			Path,
+			&Outcome.Consumers,
+			Scanned,
+			Skipped,
+			"rest:oxc:createDecorator",
+			"consumers",
+		),
+		Scanned,
+		Skipped,
+	);
+
+	Record::Scoped::Fn(
+		"channels",
+		Store::Contract::Channel::Write_With::Fn(
+			Path,
+			&Outcome.Channels,
+			Scanned,
+			Skipped,
+			"rest:oxc:registerChannel",
+			"channels",
+		),
+		Scanned,
+		Skipped,
+	);
+
+	Record::Scoped::Fn(
+		"commands",
+		Store::Contract::Command::Write_With(
+			Path,
+			&Outcome.Commands,
+			Scanned,
+			Skipped,
+			"rest:oxc:registerCommand",
+			"commands",
+		),
+		Scanned,
+		Skipped,
+	);
+
+	Record::Scoped::Fn(
+		"keybindings",
+		Store::Inventory::Keybinding::Write_With(
+			Path,
+			&Outcome.Keybindings,
+			Scanned,
+			Skipped,
+			"rest:oxc:registerKeybinding",
+			"keybindings",
+		),
+		Scanned,
+		Skipped,
+	);
+
+	Record::Plain::Fn(
+		"statefamilies",
+		Store::Lifecycle::StateFamily::Write(Path, &Outcome.StateFamilies),
+	);
+
+	Record::Plain::Fn("events", Store::Lifecycle::Event::Write(Path, &Outcome.Events));
+
+	Record::Scoped::Fn(
+		"conditions",
+		Store::Contract::Condition::Write_With(
+			Path,
+			&Outcome.Conditions,
+			Scanned,
+			Skipped,
+			"rest:oxc:condition",
+			"conditions",
+		),
+		Scanned,
+		Skipped,
+	);
+
+	Record::Scoped::Fn(
+		"proxies",
+		Store::Contract::Proxy::Write_With(
+			Path,
+			&Outcome.Proxies,
+			Scanned,
+			Skipped,
+			"rest:oxc:createProxyIdentifier",
+			"proxies",
+		),
+		Scanned,
+		Skipped,
+	);
+
+	Record::Scoped::Fn(
+		"schemas",
+		Store::Contract::Schema::Write_With::Fn(
+			Path,
+			&Outcome.Schemas,
+			Scanned,
+			Skipped,
+			"rest:oxc:declaration",
+			"schemas",
+		),
+		Scanned,
+		Skipped,
+	);
+
+	// One S2Shape per scanned schema declaration, merged with any existing
+	// shape rows by id.
+	let mut Shapes = R!(Store::Inventory::S2::Shape::Read(Path) |> Default);
+
+	Shapes.extend(Store::Inventory::Join::Shapes_From_Schemas::Fn(
+		&R!(Store::Contract::Schema::Read(Path) |> Default),
+	));
+
+	Shapes.sort_by(|A, B| A.ID.cmp(&B.ID));
+
+	Shapes.dedup_by(|A, B| A.ID == B.ID);
+
+	Record::Plain::Fn("s2_shapes", Store::Inventory::S2::Shape::Write(Path, &Shapes));
+
+	// The surface inventory is written last: the scanned surfaces plus the
+	// N2 joins over the tables just written (proxy -> schema methods, route ->
+	// command, boundary -> service), deduped by id.
+	let Proxies = R!(Store::Contract::Proxy::Read(Path) |> Default);
+
+	let Schemas = R!(Store::Contract::Schema::Read(Path) |> Default);
+
+	let Commands = R!(Store::Contract::Command::Read(Path) |> Default);
+
+	let Routes = R!(Store::Contract::Route::Read(Path) |> Default);
+
+	let Boundaries = R!(Store::Interface::Boundary::Read(Path) |> Default);
+
+	let Services = R!(Store::Contract::Service::Read(Path) |> Default);
+
+	let mut Surfaces = Outcome.Surfaces.clone();
+
+	Surfaces.extend(Store::Inventory::Join::Proxy_Methods::Fn(&Proxies, &Schemas));
+
+	Surfaces.extend(Store::Inventory::Join::Command_Routes::Fn(&Routes, &Commands));
+
+	Surfaces.extend(Store::Inventory::Join::Service_Boundaries::Fn(&Boundaries, &Services));
+
+	Surfaces.sort_by(|A, B| A.ID.cmp(&B.ID));
+
+	Surfaces.dedup_by(|A, B| A.ID == B.ID);
+
+	Record::Plain::Fn("surfaces", Store::Inventory::Surface::Write(Path, &Surfaces));
+
+	// Derive the S2 invocation/sequence rows from the surface inventory and
+	// merge them with the existing S2 rows by id.
+	let Derived_S2 = Store::Inventory::Join::S2_From_Surfaces::Fn(&Surfaces);
+
+	let mut Invocations = R!(Store::Inventory::S2::Invocation::Read(Path) |> Default);
+
+	Invocations.extend(Derived_S2.Invocations);
+
+	Invocations.sort_by(|A, B| A.ID.cmp(&B.ID));
+
+	Invocations.dedup_by(|A, B| A.ID == B.ID);
+
+	Record::Plain::Fn(
+		"s2_invocations",
+		Store::Inventory::S2::Invocation::Write(Path, &Invocations),
+	);
+
+	let mut Sequences = R!(Store::Inventory::S2::Sequence::Read(Path) |> Default);
+
+	Sequences.extend(Derived_S2.Sequences);
+
+	Sequences.sort_by(|A, B| A.ID.cmp(&B.ID));
+
+	Sequences.dedup_by(|A, B| A.ID == B.ID);
+
+	Record::Plain::Fn("s2_sequences", Store::Inventory::S2::Sequence::Write(Path, &Sequences));
+
+	// One flow per sequence, merged with the existing S2 flows by id.
+	let Derived_Flows = Store::Inventory::Join::Flows_From_Sequences::Fn(&Sequences);
+
+	let mut Flows = R!(Store::Inventory::S2::Flow::Read(Path) |> Default);
+
+	Flows.extend(Derived_Flows);
+
+	Flows.sort_by(|A, B| A.ID.cmp(&B.ID));
+
+	Flows.dedup_by(|A, B| A.ID == B.ID);
+
+	Record::Plain::Fn("s2_flows", Store::Inventory::S2::Flow::Write(Path, &Flows));
+}
