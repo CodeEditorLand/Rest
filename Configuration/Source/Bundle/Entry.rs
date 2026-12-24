@@ -16,6 +16,12 @@
 //! - It does not check that `Source` exists on disk; the builder skips a
 //!   missing entry when building.
 
+pub mod New;
+
+pub mod Root;
+
+pub mod With;
+
 /// One file in a bundle.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -27,23 +33,4 @@ pub struct Struct {
 
 	/// Whether the file is an entry point.
 	pub IsEntry:bool,
-}
-
-impl Struct {
-	/// A dependency of the bundle.
-	pub fn Fn(Source:impl Into<String>) -> Self {
-		Self { IsEntry:false, ModuleName:None, Source:Source.into() }
-	}
-
-	/// An entry point of the bundle.
-	pub fn Root(Source:impl Into<String>) -> Self {
-		Self { IsEntry:true, ModuleName:None, Source:Source.into() }
-	}
-
-	/// Set the module name this file exports under.
-	pub fn With(mut self, Name:impl Into<String>) -> Self {
-		self.ModuleName = Some(Name.into());
-
-		self
-	}
 }

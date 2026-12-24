@@ -15,7 +15,9 @@
 //! - `Watch` is a request that requires bundling; `Builder::Build` currently
 //!   runs it once (`Whole`) and drives no watcher loop, because the vendored
 //!   `rolldown` crate exposes no watcher API and Rest's live watching is
-//!   `CLI::Run::Watch`.
+//!   `CLI::Run::Build::Watch`.
+
+pub mod Requires;
 
 /// The build a bundle runs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -32,15 +34,4 @@ pub enum Enum {
 
 	/// Build through Rolldown.
 	Rolldown,
-}
-
-impl Enum {
-	/// Whether this mode requires actual bundling.
-	pub fn Requires(&self) -> bool {
-		match self {
-			Enum::SingleFile => false,
-
-			Enum::Bundle | Enum::Watch | Enum::Rolldown => true,
-		}
-	}
 }
