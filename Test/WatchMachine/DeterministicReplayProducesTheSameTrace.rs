@@ -1,0 +1,43 @@
+use std::path::Path;
+
+use LibraryRest::CLI::Run::Build::Watch::Model::Machine;
+
+use crate::Support::Step::Fn as Step;
+use crate::Support::Replay::Fn as Replay;
+
+#[test]
+pub fn Fn() {
+	let Script = [
+		"Start", "Change", "Compile", "Compiled", "Realized", "Applied",
+		"Change", "Compile", "Fail", "Retry", "Resume", "Change", "Ignore",
+		"Stop",
+	];
+
+	let Expected = vec![
+		"Idle",
+		"Watching",
+		"Classified",
+		"Compiling",
+		"Realizing",
+		"Applying",
+		"Watching",
+		"Classified",
+		"Compiling",
+		"Failed",
+		"Backoff",
+		"Watching",
+		"Classified",
+		"Watching",
+		"Idle",
+	];
+
+	let First = Replay(&Script);
+
+	let Second = Replay(&Script);
+
+	assert_eq!(First, Expected);
+
+	assert_eq!(First, Second, "the same events must yield the same trace");
+
+	assert_eq!(Machine::Rows::Fn(), Machine::Rows::Fn(), "Rows() is stable");
+}
