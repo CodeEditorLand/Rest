@@ -1,0 +1,23 @@
+//! # Define::Rewriting::Edit: one validated edit over a span of Text
+
+use crate::Patch;
+
+/// One validated edit over a span of `Text`: the expected bytes are read from
+/// the text, so a drifted span is refused by `Patch::Fn::Fn` rather than
+/// applied.
+pub(in crate::Define) fn Fn(
+	Text:&str,
+	Start:usize,
+	End:usize,
+	Replacement:String,
+) -> Patch::Edit::Struct {
+	Patch::Edit::Struct {
+		End,
+
+		Expected:Text[Start..End].to_string(),
+
+		Replacement,
+
+		Start,
+	}
+}
