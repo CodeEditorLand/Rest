@@ -1,0 +1,131 @@
+//! # StaticBlock::Fn: rewrite the class's self-references inside its static blocks
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::{ClassElement, Statement};
+use oxc_ast_visit::Visit;
+use oxc_span::SourceType;
+
+use crate::Patch;
+
+use super::Marker::Const as Marker;
+use super::Outcome::Enum as Outcome;
+use super::Refs::Struct as Refs;
+
+/// Rewrite the class's self-references inside its static blocks.
+///
+/// # Errors
+///
+/// Returns the parser diagnostics when `<Text>` does not parse, and one
+/// message when a found span lies outside the source or `Patch::Fn::Fn` refuses
+/// the edit.
+pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
+	match Text.contains(Marker) {
+		true => {
+			return Ok(Outcome::AlreadyPresent);
+		},
+
+		false => {},
+	}
+
+	let Allocator = Allocator::default();
+
+	let Return = Syntactic::TypeScript::Parse::Fn::Fn(
+		&Allocator,
+		Text,
+		SourceType::unambiguous(),
+	);
+
+	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
+
+	match Errors.is_empty() {
+		true => {},
+
+		false => {
+			return Err(Errors);
+		},
+	}
+
+	let Semantic =
+		oxc_semantic::SemanticBuilder::new().build(&Return.program).semantic;
+
+	let Scoping = Semantic.scoping();
+
+	let mut Found:Vec<(usize, usize)> = Vec::new();
+
+	for Each in &Return.program.body {
+		let Class = match Each {
+			Statement::ClassDeclaration(Each) => Each,
+
+			_ => {
+				continue;
+			},
+		};
+
+		let Name = match &Class.id {
+			Some(Each) => Each.name.as_str(),
+
+			None => {
+				continue;
+			},
+		};
+
+		let Symbol = Class.id.as_ref().and_then(|Each| Each.symbol_id.get());
+
+		for Element in &Class.body.body {
+			let Block = match Element {
+				ClassElement::StaticBlock(Each) => Each,
+
+				_ => {
+					continue;
+				},
+			};
+
+			for Statement in &Block.body {
+				let mut Refs = Refs { Found:Vec::new(), Name, Scoping, Symbol };
+
+				Refs.visit_statement(Statement);
+
+				Found.extend(Refs.Found);
+			}
+		}
+	}
+
+	match Found.is_empty() {
+		true => {
+			return Ok(Outcome::Absent);
+		},
+
+		false => {},
+	}
+
+	let mut Edits:Vec<Patch::Edit::Struct> = Vec::new();
+
+	for (Start, End) in Found {
+		let Expected = match Text.get(Start..End) {
+			Some(Each) => Each.to_string(),
+
+			None => {
+				return Err(vec![format!(
+					"a reference span {}..{} is outside the source",
+					Start, End
+				)]);
+			},
+		};
+
+		Edits.push(Patch::Edit::Struct {
+			End,
+
+			Expected,
+
+			Replacement:"this".to_string(),
+
+			Start,
+		});
+	}
+
+	match Patch::Fn::Fn(Text, &Edits) {
+		Ok(Each) => Ok(Outcome::Rewritten(format!("{}\n{}", Marker, Each))),
+
+		Err(Cause) => Err(vec![format!("{:?}", Cause)]),
+	}
+}

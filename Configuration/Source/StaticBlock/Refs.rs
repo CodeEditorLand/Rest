@@ -1,0 +1,18 @@
+//! # StaticBlock::Refs: collects the spans of class-name references inside one static block
+
+/// Collects the spans of class-name references inside one static block.
+pub(super) struct Struct<'a> {
+	/// The class name a reference must spell.
+	pub(super) Name:&'a str,
+
+	/// The class's resolved symbol, when the class has one.
+	pub(super) Symbol:Option<oxc_semantic::SymbolId>,
+
+	/// The semantic scoping that resolves each reference id.
+	pub(super) Scoping:&'a oxc_semantic::Scoping,
+
+	/// The byte spans of the references found so far.
+	pub(super) Found:Vec<(usize, usize)>,
+}
+
+pub mod ImplVisit;
