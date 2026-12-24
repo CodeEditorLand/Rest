@@ -1,0 +1,5 @@
+pub mod ChannelsCollectorIsTheGenericMatcher;
+pub mod ChannelsCollectorResolvesAFileLocalConstChannelId;
+pub mod ChannelsCollectorResolvesAHandlerIdentifierToItsInitializer;
+pub mod ChannelsCollectorResolvesALocalObjectConstChannelId;
+pub mod ChannelsCollectorResolvesAnEnumMemberChannelIdThroughTheTable;
