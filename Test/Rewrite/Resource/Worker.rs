@@ -1,0 +1,5 @@
+pub mod NonWorkerURLIsAbsent;
+pub mod SecondWorkerRunIsAlreadyPresent;
+pub mod StaticTemplateWorkerEntryBecomesAnAbsoluteURL;
+pub mod WorkerEntryBecomesAnAbsoluteURL;
+pub mod WorkerEntryInStagingTreeGetsTreeRelativeURL;
