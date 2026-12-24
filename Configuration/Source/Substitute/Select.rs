@@ -5,7 +5,7 @@
 //! - `Fn(<Contracts>, <Module>) -> Selection`: selects the contract whose
 //!   normalised `OriginalModule` equals the normalised `<Module>` or is a
 //!   segment-boundary suffix of it.
-//! - `ForServices(<Contracts>, <Services>) -> Vec<Type::Substitution>`: an
+//! - `ForServices::Fn(<Contracts>, <Services>) -> Vec<Type::Substitution::Struct>`: an
 //!   empty `<Services>` returns every contract; a non-empty one filters by
 //!   `Service` token.
 //! - `MUST` normalise backslashes and a leading `./` before comparison
@@ -20,50 +20,26 @@
 //!   contract set.
 //! - Matches module paths only; it does not inspect `Surface` or exports.
 
-use super::Type;
+use crate::Substitute::Type;
+use crate::Substitute::Select::Selection::Enum as Selection;
+use crate::Substitute::Select::Normalise::Fn as Normalise;
 
-/// The answer to "which contract owns this module".
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Selection<'a> {
-	/// One contract owns the module.
-	One(&'a Type::Substitution),
+pub mod Selection;
 
-	/// No contract owns the module.
-	None,
+pub mod Normalise;
 
-	/// More than one contract names the module.
-	Ambiguous {
-		/// The identities that matched, in registry order.
-		Identities:Vec<String>,
-	},
-}
+pub mod ForServices;
 
-/// One spelling of a module path: forward slashes, no leading `./`.
-fn Normalise(Module:&str) -> std::borrow::Cow<'_, str> {
-	use std::borrow::Cow;
-
-	let Replaced = if Module.contains('\\') {
-		Cow::Owned(Module.replace('\\', "/"))
-	} else {
-		Cow::Borrowed(Module)
-	};
-
-	match Replaced.strip_prefix("./") {
-		Some(Stripped) => Cow::Owned(Stripped.to_string()),
-
-		None => Replaced,
-	}
-}
 
 /// Select the contract that owns `Module`, or report why none does.
 pub fn Fn<'a>(
-	Contracts:&'a [Type::Substitution],
+	Contracts:&'a [Type::Substitution::Struct],
 
 	Module:&str,
 ) -> Selection<'a> {
 	let Candidate = Normalise(Module);
 
-	let Matches:Vec<&Type::Substitution> = Contracts
+	let Matches:Vec<&Type::Substitution::Struct> = Contracts
 		.iter()
 		.filter(|Each| {
 			let Original = Normalise(&Each.OriginalModule);
@@ -95,30 +71,6 @@ pub fn Fn<'a>(
 					.map(|Each| Each.Identity.clone())
 					.collect(),
 			}
-		},
-	}
-}
-
-/// The contracts whose service token is selected.
-///
-/// An empty selection means "every contract the caller supplied", which keeps a
-/// standalone invocation working. A non-empty one is the product saying which
-/// services it replaces, and the module locator is then only how Rest finds
-/// them - not how the decision was made.
-pub fn ForServices(
-	Contracts:&[crate::Substitute::Type::Substitution],
-
-	Services:&[&str],
-) -> Vec<crate::Substitute::Type::Substitution> {
-	match Services.is_empty() {
-		true => Contracts.to_vec(),
-
-		false => {
-			Contracts
-				.iter()
-				.filter(|Each| Services.contains(&Each.Service))
-				.cloned()
-				.collect()
 		},
 	}
 }

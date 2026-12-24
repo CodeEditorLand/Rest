@@ -9,7 +9,7 @@
 //! - `Source(<Substitution>, <Specifier>) -> String`: the ESM text that
 //!   re-exports each provider name under the original name, plus `default` when
 //!   `IncludeDefault` is set.
-//! - `Fn(<Substitution>) -> Type::Materialization`: materialises one
+//! - `Fn(<Type::Substitution::Struct>) -> Type::Materialization::Enum`: materialises one
 //!   substitution or returns `Refused` with the reason.
 //! - Refuses a `Registration` surface, an empty original or provider module, no
 //!   exports and no default, an invalid module identity, the same module on
@@ -27,172 +27,31 @@
 
 use bbtree::unsync::BBTreeSet;
 
-use super::Type;
+use crate::Substitute::Type;
+use crate::Substitute::Materialize::Normalised::Fn as Normalised;
+use crate::Substitute::Materialize::Valid::Fn as Valid;
+use crate::Substitute::Materialize::Specifier::Fn as Specifier;
+use crate::Substitute::Materialize::Source::Fn as Source;
 
-/// One spelling of a module identity: forward slashes, no leading `./`.
-fn Normalised(Module:&str) -> String {
-	Module.replace('\\', "/").trim_start_matches("./").to_string()
-}
+pub mod Normalised;
 
-/// Whether a logical module identity is root-relative and stays inside it.
-fn Valid(Module:&str) -> Result<(), String> {
-	match Module.trim().is_empty() {
-		true => {
-			return Err("a module identity is empty".to_string());
-		},
+pub mod Valid;
 
-		false => {},
-	}
+pub mod Segments;
 
-	let Replaced = Module.replace('\\', "/");
+pub mod Specifier;
 
-	match Replaced.starts_with('/') {
-		true => {
-			return Err(
-				"a module identity must be relative to its root".to_string()
-			);
-		},
+pub mod Source;
 
-		false => {},
-	}
-
-	let Head:Vec<char> = Replaced.chars().take(2).collect();
-
-	match Head.len() == 2 && Head[1] == ':' {
-		true => {
-			return Err("a module identity must not name a filesystem volume"
-				.to_string());
-		},
-
-		false => {},
-	}
-
-	for Segment in Replaced.split('/') {
-		match Segment == ".." {
-			true => {
-				return Err("a module identity must not traverse above its \
-				            root"
-					.to_string());
-			},
-
-			false => {},
-		}
-	}
-
-	Ok(())
-}
-
-/// Split a module identity into path segments.
-fn Segments(Module:&str) -> Vec<String> {
-	Module
-		.replace('\\', "/")
-		.split('/')
-		.filter(|Each| !Each.is_empty() && *Each != ".")
-		.map(|Each| Each.to_string())
-		.collect()
-}
-
-/// The relative ESM specifier from the original module to the provider.
-///
-/// Returns `None` when the provider is not reachable from the original
-/// module without leaving the module root.
-pub fn Specifier(OriginalModule:&str, ProviderModule:&str) -> Option<String> {
-	let From = Segments(OriginalModule);
-
-	let To = Segments(ProviderModule);
-
-	// A module needs a directory before a relative path exists at all.
-	if From.len() < 2 || To.is_empty() {
-		return None;
-	}
-
-	let Directory = &From[..From.len() - 1];
-
-	let mut Shared = 0;
-
-	while Shared < Directory.len()
-		&& Shared + 1 < To.len()
-		&& Directory[Shared] == To[Shared]
-	{
-		Shared += 1;
-	}
-
-	let Up = Directory.len() - Shared;
-
-	// Leaving the root means the placement is outside the module tree.
-	if Up > Directory.len() - 1 {
-		return None;
-	}
-
-	let Down = &To[Shared..];
-
-	let mut Parts:Vec<&str> = Vec::new();
-
-	for _ in 0..Up {
-		Parts.push("..");
-	}
-
-	for Each in Down {
-		Parts.push(Each.as_str());
-	}
-
-	let Relative = Parts.join("/");
-
-	match Relative.starts_with('.') {
-		true => Some(Relative),
-
-		false => Some(format!("./{}", Relative)),
-	}
-}
-
-/// The ESM text that replaces one upstream module.
-pub fn Source(Each:&Type::Substitution, Specifier:&str) -> String {
-	let mut Text = String::new();
-
-	for Export in Each.Exports.iter() {
-		Text.push_str(
-			(match Export.Replacement == Export.Original {
-				true => {
-					crate::Rewrite::Program::Substitute_Re_Export_Bare(
-						&Export.Original,
-						Specifier,
-					)
-				},
-
-				false => {
-					crate::Rewrite::Program::Substitute_Re_Export_Alias(
-						&Export.Replacement,
-						&Export.Original,
-						Specifier,
-					)
-				},
-			})
-			.trim_end(),
-		);
-
-		Text.push('\n');
-	}
-
-	if Each.IncludeDefault {
-		Text.push_str(
-			crate::Rewrite::Program::Substitute_Re_Export_Default(Specifier)
-				.trim_end(),
-		);
-
-		Text.push('\n');
-	}
-
-	Text
-}
 
 /// Materialise one substitution, or refuse it with the reason.
 ///
 /// Returns `Refused` with a reason rather than an error; the reason names the
 /// rule the contract breaks.
-pub fn Fn(Each:&Type::Substitution) -> Type::Materialization {
+pub fn Fn(Each:&Type::Substitution::Struct) -> Type::Materialization::Enum {
 	match Each.Surface {
-		crate::Substitute::Type::Surface::Registration => {
-			return crate::Substitute::Type::Materialization::Refused {
+		crate::Substitute::Type::Surface::Enum::Registration => {
+			return crate::Substitute::Type::Materialization::Enum::Refused {
 				Reason:format!(
 					"{}: the contract is a registration effect, not an export \
 					 surface",
@@ -201,11 +60,11 @@ pub fn Fn(Each:&Type::Substitution) -> Type::Materialization {
 			};
 		},
 
-		crate::Substitute::Type::Surface::Export => {},
+		crate::Substitute::Type::Surface::Enum::Export => {},
 	}
 
 	if Each.OriginalModule.is_empty() || Each.ProviderModule.is_empty() {
-		return Type::Materialization::Refused {
+		return Type::Materialization::Enum::Refused {
 			Reason:"a substitution needs both an original module and a \
 			        provider"
 				.to_string(),
@@ -213,7 +72,7 @@ pub fn Fn(Each:&Type::Substitution) -> Type::Materialization {
 	}
 
 	if Each.Exports.is_empty() && !Each.IncludeDefault {
-		return Type::Materialization::Refused {
+		return Type::Materialization::Enum::Refused {
 			Reason:"a substitution with no exports would erase the module"
 				.to_string(),
 		};
@@ -224,13 +83,13 @@ pub fn Fn(Each:&Type::Substitution) -> Type::Materialization {
 			Ok(_) => {},
 
 			Err(Reason) => {
-				return Type::Materialization::Refused { Reason };
+				return Type::Materialization::Enum::Refused { Reason };
 			},
 		}
 	}
 
 	if Normalised(&Each.OriginalModule) == Normalised(&Each.ProviderModule) {
-		return Type::Materialization::Refused {
+		return Type::Materialization::Enum::Refused {
 			Reason:"a substitution must replace one module with another"
 				.to_string(),
 		};
@@ -243,7 +102,7 @@ pub fn Fn(Each:&Type::Substitution) -> Type::Materialization {
 			true => {},
 
 			false => {
-				return Type::Materialization::Refused {
+				return Type::Materialization::Enum::Refused {
 					Reason:"a substitution must not forward one export name \
 					        twice"
 						.to_string(),
@@ -256,7 +115,7 @@ pub fn Fn(Each:&Type::Substitution) -> Type::Materialization {
 		Specifier(&Each.OriginalModule, &Each.ProviderModule),
 		Each,
 		{
-			return Type::Materialization::Refused {
+			return Type::Materialization::Enum::Refused {
 				Reason:"the provider is not reachable from the original \
 				        module's root"
 					.to_string(),
@@ -264,7 +123,7 @@ pub fn Fn(Each:&Type::Substitution) -> Type::Materialization {
 		}
 	));
 
-	Type::Materialization::Ok {
+	Type::Materialization::Enum::Ok {
 		Source:Source(Each, &Relative),
 
 		Specifier:Relative.clone(),

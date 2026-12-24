@@ -28,145 +28,32 @@
 
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{
-	Declaration,
-	ImportOrExportKind,
-	ModuleExportName,
-	Statement,
-};
+use oxc_ast::ast::Declaration;
+use oxc_ast::ast::ImportOrExportKind;
+use oxc_ast::ast::ModuleExportName;
+use oxc_ast::ast::Statement;
 
-use super::Type;
+use crate::Substitute::Type;
+use crate::Substitute::Infer::Surface::Struct as Surface;
+use crate::Substitute::Infer::Declare::Fn as Declare;
+use crate::Substitute::Infer::Specifiers::Fn as Specifiers;
 
-/// The runtime export surface of one module.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct Surface {
-	/// Names exported as values.
-	pub Names:BBTreeSet<String>,
+pub mod Surface;
 
-	/// Names exported as types only.
-	pub Types:BBTreeSet<String>,
+pub mod Resolution;
 
-	/// Whether the module forwards a `default` export.
-	pub Default:bool,
+pub mod Gap;
 
-	/// Whether an `export *` makes the surface open.
-	pub Opaque:bool,
-}
+pub mod Name;
 
-/// What one name's presence could be established as.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Resolution {
-	/// The module exports the name.
-	Present,
+pub mod Declare;
 
-	/// The module's surface is closed and does not export the name.
-	Absent,
+pub mod Specifiers;
 
-	/// The module's surface is open, so the name could not be refuted.
-	Unresolved,
-}
+pub mod Verify;
 
-/// One name a contract requires and a module does not establish.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Gap {
-	/// `Original` or `Provider`.
-	pub Side:&'static str,
+pub mod Match;
 
-	/// The export name in question.
-	pub Name:String,
-
-	/// Whether the name is absent or merely unresolved.
-	pub Resolution:Resolution,
-}
-
-/// The text of one export name.
-fn Name(Each:&ModuleExportName) -> String {
-	match Each {
-		ModuleExportName::IdentifierName(Each) => Each.name.to_string(),
-
-		ModuleExportName::IdentifierReference(Each) => Each.name.to_string(),
-
-		ModuleExportName::StringLiteral(Each) => {
-			Each.value.as_str().unwrap_or("").to_string()
-		},
-	}
-}
-
-/// Record the names one declaration binds.
-fn Declare(Each:&Declaration, Surface:&mut Surface) {
-	match Each {
-		Declaration::VariableDeclaration(Each) => {
-			for Declarator in &Each.declarations {
-				match &Declarator.id {
-					oxc_ast::ast::BindingPattern::BindingIdentifier(Each) => {
-						Surface.Names.insert(Each.name.to_string());
-					},
-
-					_ => {},
-				}
-			}
-		},
-
-		Declaration::FunctionDeclaration(Each) => {
-			match &Each.id {
-				Some(Each) => {
-					Surface.Names.insert(Each.name.to_string());
-				},
-
-				None => {},
-			}
-		},
-
-		Declaration::ClassDeclaration(Each) => {
-			match &Each.id {
-				Some(Each) => {
-					Surface.Names.insert(Each.name.to_string());
-				},
-
-				None => {},
-			}
-		},
-
-		Declaration::TSEnumDeclaration(Each) => {
-			Surface.Names.insert(Each.id.name.to_string());
-		},
-
-		Declaration::TSTypeAliasDeclaration(Each) => {
-			Surface.Types.insert(Each.id.name.to_string());
-		},
-
-		Declaration::TSInterfaceDeclaration(Each) => {
-			Surface.Types.insert(Each.id.name.to_string());
-		},
-
-		_ => {},
-	}
-}
-
-/// Record one specifier list, split by export kind.
-fn Specifiers(
-	Each:&[oxc_ast::ast::ExportSpecifier],
-
-	Kind:ImportOrExportKind,
-
-	Surface:&mut Surface,
-) {
-	for Specifier in Each {
-		let Name = Name(&Specifier.exported);
-
-		match Kind == ImportOrExportKind::Type
-			|| Specifier.export_kind == ImportOrExportKind::Type
-		{
-			true => {
-				Surface.Types.insert(Name);
-			},
-
-			false => {
-				Surface.Names.insert(Name);
-			},
-		}
-	}
-}
 
 /// Infer the runtime export surface of one module.
 ///
@@ -176,9 +63,9 @@ fn Specifiers(
 pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface, Vec<String>> {
 	let Allocator = Allocator::default();
 
-	let Return = Syntactic::TypeScript::Parse::File(&Allocator, Text, FilePath);
+	let Return = Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, FilePath);
 
-	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics(&Return);
+	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
 		true => {},
@@ -217,64 +104,4 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface, Vec<String>> {
 	}
 
 	Ok(Surface)
-}
-
-/// The names a contract requires that a module does not establish.
-///
-/// An empty result is verification; it is not a claim that the two modules
-/// behave alike. A gap whose resolution is `Unresolved` is a demand for the
-/// re-export graph, not a refusal.
-pub fn Verify(
-	Each:&Type::Substitution,
-
-	Original:&Surface,
-
-	Provider:&Surface,
-) -> Vec<Gap> {
-	let mut Gaps:Vec<Gap> = Vec::new();
-
-	for Binding in &Each.Exports {
-		Match(Original, "Original", &Binding.Original, &mut Gaps);
-
-		Match(Provider, "Provider", &Binding.Replacement, &mut Gaps);
-	}
-
-	// An `export *` never forwards `default`, so an open surface cannot make a
-	// required default present. It is absent, not unresolved.
-	match Each.IncludeDefault && !Provider.Default {
-		true => {
-			Gaps.push(Gap {
-				Name:"default".to_string(),
-
-				Resolution:Resolution::Absent,
-
-				Side:"Provider",
-			});
-		},
-
-		false => {},
-	}
-
-	Gaps
-}
-
-/// Record one name's resolution, when it is not present.
-fn Match(Surface:&Surface, Side:&'static str, Name:&str, Gaps:&mut Vec<Gap>) {
-	match Surface.Names.contains(Name) {
-		true => {},
-
-		false => {
-			Gaps.push(Gap {
-				Name:Name.to_string(),
-
-				Resolution:match Surface.Opaque {
-					true => Resolution::Unresolved,
-
-					false => Resolution::Absent,
-				},
-
-				Side,
-			});
-		},
-	}
 }
