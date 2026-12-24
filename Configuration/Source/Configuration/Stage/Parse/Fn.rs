@@ -1,0 +1,32 @@
+//! # Configuration::Stage::Parse::Fn: parser options from the compiler options
+//!
+//! ## Contract
+//!
+//! - `Fn(&Compiler::Struct) -> Self`: copies `Target` and `JSX` (from
+//!   `Compiler::Struct::JSX`) from the compiler options and sets `Decorators`
+//!   and `TypeScript` true.
+//! - `MUST` derive the options from the compiler options, never assemble them
+//!   by hand (mechanism: `Struct::Fn`).
+//!
+//! ## Limits
+//!
+//! - `JSX` is always `false` because `Compiler::Struct::JSX` returns false.
+
+use crate::Configuration::Request::Compiler;
+
+use super::Struct;
+
+impl Struct {
+	/// Derive the parser options from the compiler options.
+	pub fn Fn(Config:&Compiler::Struct) -> Self {
+		Self {
+			Decorators:true,
+
+			JSX:Config.JSX(),
+
+			Target:Config.Target.clone(),
+
+			TypeScript:true,
+		}
+	}
+}
