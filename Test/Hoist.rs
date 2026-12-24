@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Suite over `Hoist::Fn(<Text>) -> Result<Outcome, _>`: a top-level function
+//! - Suite over `Hoist::Fn::Fn(<Text>) -> Result<Outcome, _>`: a top-level function
 //!   declaration moves ahead of a call with the marker prepended, its text is
 //!   preserved byte for byte, two declarations keep their order, a nested
 //!   declaration stays in place, a module without a declaration reports
@@ -38,115 +38,10 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use LibraryRest::Hoist;
-
-/// A top-level declaration moves before the call with the marker prepended.
-#[test]
-fn DeclarationMovesToTheFront() {
-	let Text = match Hoist::Fn("console.log(1);\nfunction f() { return 1; }\n")
-		.expect("the module parses")
-	{
-		Hoist::Outcome::Hoisted(Each) => Each,
-
-		Other => {
-			panic!("expected a hoist, got {:?}", Other);
-		},
-	};
-
-	assert!(Text.starts_with(Hoist::Marker));
-
-	assert!(Text.contains("function f() { return 1; }"));
-
-	assert!(
-		Text.find("function f()").expect("the declaration is present")
-			< Text.find("console.log(1);").expect("the call is present")
-	);
-}
-
-/// The moved declaration's bytes are preserved exactly.
-#[test]
-fn DeclarationTextIsPreserved() {
-	match Hoist::Fn(
-		"function f(a, b) {\n    return a + b;\n}\nconst x = f(1, 2);\n",
-	)
-	.expect("the module parses")
-	{
-		Hoist::Outcome::Hoisted(Each) => {
-			assert!(Each.contains("function f(a, b) {\n    return a + b;\n}"));
-		},
-
-		Other => {
-			panic!("expected a hoist, got {:?}", Other);
-		},
-	}
-}
-
-/// Two hoisted declarations keep their relative order.
-#[test]
-fn TwoDeclarationsKeepTheirOrder() {
-	match Hoist::Fn("function a() {}\nfunction b() {}\nconst c = 1;\n")
-		.expect("the module parses")
-	{
-		Hoist::Outcome::Hoisted(Each) => {
-			assert!(
-				Each.find("function a").expect("a")
-					< Each.find("function b").expect("b")
-			);
-		},
-
-		Other => {
-			panic!("expected a hoist, got {:?}", Other);
-		},
-	}
-}
-
-/// A nested declaration stays inside its enclosing function.
-#[test]
-fn NestedDeclarationStaysPut() {
-	match Hoist::Fn("function outer() {\n    function inner() {}\n}\n")
-		.expect("the module parses")
-	{
-		Hoist::Outcome::Hoisted(Each) => {
-			assert!(Each.contains("    function inner() {}"));
-		},
-
-		Other => {
-			panic!("expected a hoist, got {:?}", Other);
-		},
-	}
-}
-
-/// A module with no declaration reports `Absent`.
-#[test]
-fn ModuleWithoutDeclarationIsAbsent() {
-	assert_eq!(
-		Hoist::Fn("const a = 1;\n").expect("the module parses"),
-		Hoist::Outcome::Absent
-	);
-}
-
-/// Hoisting already hoisted text reports `AlreadyPresent`.
-#[test]
-fn SecondHoistIsAlreadyPresent() {
-	assert_eq!(
-		Hoist::Fn(
-			&(match Hoist::Fn("function f() {}\nconst a = 1;\n")
-				.expect("the module parses")
-			{
-				Hoist::Outcome::Hoisted(Each) => Each,
-
-				Other => {
-					panic!("expected a hoist, got {:?}", Other);
-				},
-			})
-		)
-		.expect("the module parses"),
-		Hoist::Outcome::AlreadyPresent
-	);
-}
-
-/// Text that does not parse returns an error.
-#[test]
-fn ParseErrorIsRefused() {
-	assert!(Hoist::Fn("function (").is_err());
-}
+pub mod DeclarationMovesToTheFront;
+pub mod DeclarationTextIsPreserved;
+pub mod TwoDeclarationsKeepTheirOrder;
+pub mod NestedDeclarationStaysPut;
+pub mod ModuleWithoutDeclarationIsAbsent;
+pub mod SecondHoistIsAlreadyPresent;
+pub mod ParseErrorIsRefused;

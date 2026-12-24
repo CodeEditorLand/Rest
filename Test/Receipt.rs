@@ -38,62 +38,8 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use LibraryRest::Receipt;
-
-/// A receipt is satisfied by the output it was built from, with or without a
-/// payload check.
-#[test]
-fn TheRealisedTextIsSatisfied() {
-	let Receipt = Receipt::Fn("module", "payload", "output")
-		.expect("the receipt is built");
-
-	assert!(Receipt::Satisfied(&Receipt, "output"));
-
-	assert!(Receipt::SatisfiedFor(&Receipt, "payload", "output"));
-}
-
-/// A module carrying the marker for the operation but different bytes is not
-/// satisfied.
-#[test]
-fn AStaleModuleIsNotSatisfied() {
-	let Receipt = Receipt::Fn("module", "payload", "output")
-		.expect("the receipt is built");
-
-	// The module carries the marker for this operation, but its bytes are not
-	// the realisation the receipt describes.
-
-	assert!(!Receipt::Satisfied(
-		&Receipt,
-		"/* __LAND_MARKER__ payload:deadbeefdeadbeef */\noutput plus an edit"
-	));
-}
-
-/// A different payload is not satisfied for the same output.
-#[test]
-fn AChangedPayloadIsNotSatisfied() {
-	let Receipt = Receipt::Fn("module", "payload", "output")
-		.expect("the receipt is built");
-
-	assert!(!Receipt::SatisfiedFor(&Receipt, "other", "output"));
-}
-
-/// An empty or whitespace subject and an empty payload yield `None`.
-#[test]
-fn AReceiptThatNamesNothingIsRefused() {
-	assert_eq!(Receipt::Fn("", "payload", "output"), None);
-
-	assert_eq!(Receipt::Fn("module", "", "output"), None);
-
-	assert_eq!(Receipt::Fn("   ", "payload", "output"), None);
-}
-
-/// The receipt's `Payload` equals the fingerprint of the payload.
-#[test]
-fn TheMarkerAndTheReceiptAgreeAboutThePayload() {
-	let Payload = "ExposeAccessor(instantiationService);";
-
-	let Receipt =
-		Receipt::Fn("module", Payload, "output").expect("the receipt is built");
-
-	assert_eq!(Receipt.Payload, Receipt::Fingerprint(Payload));
-}
+pub mod TheRealisedTextIsSatisfied;
+pub mod AStaleModuleIsNotSatisfied;
+pub mod AChangedPayloadIsNotSatisfied;
+pub mod AReceiptThatNamesNothingIsRefused;
+pub mod TheMarkerAndTheReceiptAgreeAboutThePayload;

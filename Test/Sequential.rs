@@ -39,79 +39,9 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use LibraryRest::Sequential;
-
-/// A barrel of two side-effect imports.
-const Barrel:&str = concat!("import './a.js';\n", "import './b.js';\n",);
-
-/// A side-effect barrel becomes the marked loader with each import awaited and
-/// the `main` re-export.
-#[test]
-fn BarrelBecomesALoader() {
-	let Text = match Sequential::Fn(Barrel, false).expect("the module parses") {
-		Sequential::Outcome::Rewritten(Each) => Each,
-
-		Other => {
-			panic!("expected a rewrite, got {:?}", Other);
-		},
-	};
-
-	assert!(Text.starts_with(Sequential::Marker));
-
-	assert!(Text.contains("const _Imports = [\"./a.js\",\"./b.js\"];"));
-
-	assert!(Text.contains("await import(_Imports[_i])"));
-
-	assert!(Text.contains(
-		"export { main } from \"./electron-browser/desktop.main.js\";"
-	));
-
-	assert!(Text.contains("modules sequentially"));
-}
-
-/// A bundled barrel is left `Unchanged`.
-#[test]
-fn BundledIsSkipped() {
-	assert_eq!(
-		Sequential::Fn(Barrel, true).expect("the module parses"),
-		Sequential::Outcome::Unchanged
-	);
-}
-
-/// A module with no side-effect imports is `Unchanged`.
-#[test]
-fn NoSideEffectImportsIsUnchanged() {
-	assert_eq!(
-		Sequential::Fn("const a = 1;\n", false).expect("the module parses"),
-		Sequential::Outcome::Unchanged
-	);
-}
-
-/// A bound import is not rewritten; only the side-effect import is awaited.
-#[test]
-fn BoundImportIsNotASideEffect() {
-	match Sequential::Fn(
-		concat!("import { A } from './a.js';\n", "import './b.js';\n",),
-		false,
-	)
-	.expect("the module parses")
-	{
-		Sequential::Outcome::Rewritten(Each) => {
-			assert!(Each.contains("const _Imports = [\"./b.js\"];"));
-
-			assert!(Each.contains("await import(_Imports[_i])"));
-
-			assert!(!Each.contains("\"./a.js\""));
-		},
-
-		Other => {
-			panic!("expected a rewrite, got {:?}", Other);
-		},
-	}
-}
-
-/// A parse error is returned as `Err`.
-#[test]
-fn ParseErrorIsRefused() {
-	assert!(Sequential::Fn("import ", false).is_err());
-}
+pub mod Support;
+pub mod BarrelBecomesALoader;
+pub mod BundledIsSkipped;
+pub mod NoSideEffectImportsIsUnchanged;
+pub mod BoundImportIsNotASideEffect;
+pub mod ParseErrorIsRefused;

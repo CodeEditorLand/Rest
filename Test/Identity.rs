@@ -36,70 +36,8 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use LibraryRest::Identity;
-
-/// Two snapshots minted from the same name sequence compare equal.
-#[test]
-fn MintingIsDeterministic() {
-	let mut First = Identity::Snapshot::New();
-
-	let mut Second = Identity::Snapshot::New();
-
-	for Each in ["a.js", "b.js", "c.js"] {
-		assert_eq!(First.Module(Each), Second.Module(Each));
-	}
-
-	assert_eq!(First, Second);
-}
-
-/// The same name returns the same handle and adds one name to the space.
-#[test]
-fn TheSameNameIsTheSameHandle() {
-	let mut Snapshot = Identity::Snapshot::New();
-
-	assert_eq!(Snapshot.Module("vs/a.js"), Snapshot.Module("vs/a.js"));
-
-	assert_eq!(Snapshot.Module.Len(), 1);
-}
-
-/// A handle resolves back to the name it was minted for.
-#[test]
-fn NameRoundTrips() {
-	let mut Snapshot = Identity::Snapshot::New();
-
-	let Handle = Snapshot.Module("vs/a.js");
-
-	assert_eq!(Snapshot.Module.Name(Handle.0), Some("vs/a.js"));
-}
-
-/// Module and resource spaces mint from separate sequences, and an index
-/// past a space is not resolved.
-#[test]
-fn SpacesAreSeparateSequences() {
-	let mut Snapshot = Identity::Snapshot::New();
-
-	let Module = Snapshot.Module("shared-name");
-
-	let Resource = Snapshot.Resource("shared-name");
-
-	// Each space mints from its own sequence, so the same name has the same
-	// index in both. The handles are distinct types; the indexes are not.
-	assert_eq!(Module.0, Resource.0);
-
-	assert_eq!(Snapshot.Resource.Name(Resource.0), Some("shared-name"));
-
-	// An index beyond a space's length is not resolved.
-	assert_eq!(Snapshot.Resource.Name(9), None);
-}
-
-/// Every handle type is four bytes wide.
-#[test]
-fn AHandleIsFourBytes() {
-	assert_eq!(std::mem::size_of::<Identity::ModuleID>(), 4);
-
-	assert_eq!(std::mem::size_of::<Identity::OperationID>(), 4);
-
-	assert_eq!(std::mem::size_of::<Identity::ResourceID>(), 4);
-
-	assert_eq!(std::mem::size_of::<Identity::SymbolID>(), 4);
-}
+pub mod MintingIsDeterministic;
+pub mod TheSameNameIsTheSameHandle;
+pub mod NameRoundTrips;
+pub mod SpacesAreSeparateSequences;
+pub mod AHandleIsFourBytes;

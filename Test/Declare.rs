@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `LibraryRest::Declare::Fn(Out, PinnedSource) -> Result<usize, String>`
+//! - `LibraryRest::Declare::Fn::Fn(Out, PinnedSource) -> Result<usize, String>`
 //!   emits the declaration closure of the pinned `vs/base/common/uri.ts` into
 //!   `<Out>/vs/` with `tsrs` (in-process) and returns the count of `.d.ts`
 //!   files written.
@@ -36,40 +36,4 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::path::PathBuf;
-
-/// `tsrs` emits the `uri.d.ts` closure beside the compiled module.
-#[test]
-fn declare_emits_uri_dts_closure() {
-	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-
-	let Source = Root.join("../../Dependency/Microsoft/Dependency/Editor/src");
-
-	assert!(
-		Source.join("vs/base/common/uri.ts").is_file(),
-		"the pinned Editor source has vs/base/common/uri.ts"
-	);
-
-	let Out = std::env::temp_dir()
-		.join(format!("rest-declare-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Out);
-
-	assert!(
-		LibraryRest::Declare::Fn(&Out, &Source).expect("declares") >= 1,
-		"at least one declaration file is emitted"
-	);
-
-	let Uri = Out.join("vs/base/common/uri.d.ts");
-
-	assert!(Uri.is_file(), "uri.d.ts is emitted under <Out>/vs/base/common");
-
-	assert!(
-		std::fs::read_to_string(&Uri)
-			.expect("uri.d.ts reads")
-			.contains("export declare class URI"),
-		"uri.d.ts declares the URI class"
-	);
-
-	let _ = std::fs::remove_dir_all(&Out);
-}
+pub mod DeclareEmitsUriDtsClosure;

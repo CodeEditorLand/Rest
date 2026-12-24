@@ -37,35 +37,5 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::path::PathBuf;
-
-use LibraryRest::Prerequisite::Proposal;
-
-/// The vendored upstream repository this crate compiles.
-fn Upstream() -> PathBuf {
-	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-		.join("../../Dependency/Microsoft/Dependency/Editor")
-}
-
-/// The regenerated registry matches the committed file byte for byte after
-/// line-ending normalisation.
-#[test]
-fn RegeneratesTheCommittedRegistry() {
-	let Root = Upstream();
-
-	let Directory = Root.join(Proposal::Source::Const);
-
-	assert!(
-		Directory.is_dir(),
-		"the declarations directory is present: {}",
-		Directory.display()
-	);
-
-	assert_eq!(
-		std::fs::read_to_string(Root.join(Proposal::Destination::Const))
-			.expect("the committed registry is readable")
-			.replace("\r\n", "\n"),
-		Proposal::Fn(&Directory, "\n").expect("the registry is generated"),
-		"the regenerated registry matches the committed one byte for byte"
-	);
-}
+pub mod Support;
+pub mod RegeneratesTheCommittedRegistry;

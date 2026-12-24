@@ -37,106 +37,11 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use LibraryRest::Policy;
-
-/// Every operation `Policy::Sensitive` names is refused by `Review`.
-#[test]
-fn EverySensitiveOperationIsRefused() {
-	let Names = Policy::Sensitive();
-
-	assert_eq!(Names.len(), 5);
-
-	for Each in &Names {
-		assert_eq!(Policy::Review(Each), Policy::Decision::Refuse, "{}", Each);
-	}
-}
-
-/// An ordinary operation is allowed by `Review`.
-#[test]
-fn OrdinaryOperationIsAllowed() {
-	assert_eq!(Policy::Review("Replace"), Policy::Decision::Allow);
-}
-
-/// An unclassified operation is `Unknown` to `Review` and refused by `Permit`.
-#[test]
-fn UnknownOperationIsNotClassified() {
-	assert_eq!(
-		Policy::Review("ReplaceSearchService"),
-		Policy::Decision::Unknown
-	);
-
-	assert_eq!(
-		Policy::Permit("ReplaceSearchService", &[]),
-		Policy::Decision::Refuse,
-		"an unclassified operation never acquires authority"
-	);
-}
-
-/// A grant naming the operation with a non-empty target and scope permits it.
-#[test]
-fn AMatchingGrantPermitsASensitiveOperation() {
-	assert_eq!(
-		Policy::Permit(
-			"RewriteWebviewShellCSP",
-			&[Policy::Grant {
-				Operation:"RewriteWebviewShellCSP",
-
-				Target:"webview-shell",
-
-				Scope:"product.security.webview-csp",
-			}]
-		),
-		Policy::Decision::Allow
-	);
-}
-
-/// A grant for another operation authorises nothing.
-#[test]
-fn AMismatchedGrantAuthorisesNothing() {
-	assert_eq!(
-		Policy::Permit(
-			"RewriteWebviewShellCSP",
-			&[Policy::Grant {
-				Operation:"StripWebviewIframeSandbox",
-
-				Target:"webview-shell",
-
-				Scope:"product.security.webview-sandbox",
-			}]
-		),
-		Policy::Decision::Refuse
-	);
-}
-
-/// A grant with a blank target authorises nothing.
-#[test]
-fn AGrantWithoutTargetOrScopeAuthorisesNothing() {
-	assert_eq!(
-		Policy::Permit(
-			"RewriteWebviewShellCSP",
-			&[Policy::Grant {
-				Operation:"RewriteWebviewShellCSP",
-
-				Target:"  ",
-
-				Scope:"product.security.webview-csp",
-			}]
-		),
-		Policy::Decision::Refuse
-	);
-}
-
-/// A sensitive operation with no grants is refused.
-#[test]
-fn NoGrantDoesNotPermit() {
-	assert_eq!(
-		Policy::Permit("StripWebviewIframeSandbox", &[]),
-		Policy::Decision::Refuse
-	);
-}
-
-/// An ordinary operation is allowed with no grants.
-#[test]
-fn OrdinaryOperationNeedsNoGrant() {
-	assert_eq!(Policy::Permit("Replace", &[]), Policy::Decision::Allow);
-}
+pub mod EverySensitiveOperationIsRefused;
+pub mod OrdinaryOperationIsAllowed;
+pub mod UnknownOperationIsNotClassified;
+pub mod AMatchingGrantPermitsASensitiveOperation;
+pub mod AMismatchedGrantAuthorisesNothing;
+pub mod AGrantWithoutTargetOrScopeAuthorisesNothing;
+pub mod NoGrantDoesNotPermit;
+pub mod OrdinaryOperationNeedsNoGrant;
