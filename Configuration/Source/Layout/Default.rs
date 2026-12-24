@@ -24,40 +24,10 @@
 //! Because: `Layout::Struct` is a value, and this is the one Rest supplies for
 //! its own product.
 
-use super::Struct;
+pub mod Fn;
 
-/// Where Rest's derivations are written down: beside the tree, never inside it.
-///
-/// Inside would put a derivation into the product's digest, so the tree would
-/// change every time the mechanism changed - and the tree's identity would stop
-/// meaning "the bytes a consumer runs".
-pub const Projection:&str = "../Rest/Target/Store";
+pub mod Previous;
 
-/// Where a build writes before it swaps the tree into place.
-///
-/// A sibling of `Target`, so the final rename stays on one filesystem and is
-/// therefore atomic. A killed build leaves this directory half-written and the
-/// previous tree untouched.
-pub const Staging:&str = "../Rest/Target/Microsoft/VSCode.staging";
+pub mod Projection;
 
-/// Where the previous tree waits during the swap.
-///
-/// The old tree is renamed here before the staging tree takes its place, and is
-/// removed once the swap succeeds - so an interrupted swap can always put the
-/// previous tree back.
-pub const Previous:&str = "../Rest/Target/Microsoft/VSCode.previous";
-
-/// The layout Rest's own product is built with.
-pub fn Fn() -> Struct {
-	Struct {
-		Dependency:"../../Dependency/Microsoft/Dependency/Editor",
-
-		Extension:"extensions",
-
-		Out:"out",
-
-		Source:"src",
-
-		Target:"../Rest/Target/Microsoft/VSCode",
-	}
-}
+pub mod Staging;
