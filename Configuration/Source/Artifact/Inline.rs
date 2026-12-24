@@ -16,11 +16,13 @@
 //!   prefix on a non-inline candidate is not checked here.
 //! - A differing destination is overwritten regardless of `Force`.
 
-use super::{Candidate, DataPrefix, Outcome};
+use super::Model::Candidate::Struct as Candidate;
+use super::Model::DataPrefix;
+use super::Model::Outcome::Enum as Outcome;
 
 /// Write an inline body to the destination.
 pub fn Fn(Each:&Candidate) -> Outcome {
-	let Body = &Each.From[DataPrefix.len()..];
+	let Body = &Each.From[DataPrefix::Const.len()..];
 
 	let Destination = std::path::Path::new(&Each.To);
 

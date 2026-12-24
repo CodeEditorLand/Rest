@@ -13,13 +13,15 @@
 //! - It does not choose among candidates or check that the source exists;
 //!   `Artifact::Fn` owns selection and `Copy` owns the filesystem checks.
 
-use super::{Candidate, Copy, Outcome};
+use super::Copy;
+use super::Model::Candidate::Struct as Candidate;
+use super::Model::Outcome::Enum as Outcome;
 
 /// Copy one file, or one tree, to the destination.
 pub fn Fn(Each:&Candidate) -> Outcome {
 	match match Each.Recursive {
 		true => {
-			Copy::Tree(
+			Copy::Tree::Fn(
 				std::path::Path::new(&Each.From),
 				std::path::Path::new(&Each.To),
 				Each.Force,
@@ -28,19 +30,19 @@ pub fn Fn(Each:&Candidate) -> Outcome {
 		},
 
 		false => {
-			Copy::One(
+			Copy::One::Fn(
 				std::path::Path::new(&Each.From),
 				std::path::Path::new(&Each.To),
 				Each.Force,
 			)
 		},
 	} {
-		Copy::Step::Published => Outcome::Published(Each.clone()),
+		Copy::Step::Enum::Published => Outcome::Published(Each.clone()),
 
-		Copy::Step::Unchanged => Outcome::Unchanged(Each.clone()),
+		Copy::Step::Enum::Unchanged => Outcome::Unchanged(Each.clone()),
 
-		Copy::Step::Conflict => Outcome::Conflict(Each.clone()),
+		Copy::Step::Enum::Conflict => Outcome::Conflict(Each.clone()),
 
-		Copy::Step::Refused(Reason) => Outcome::Refused(Reason),
+		Copy::Step::Enum::Refused(Reason) => Outcome::Refused(Reason),
 	}
 }

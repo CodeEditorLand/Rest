@@ -24,7 +24,9 @@ use std::path::Path;
 
 use anyhow::{Context, Result};
 
-use crate::Artifact::{self, Candidate, Outcome};
+use crate::Artifact::Model::Candidate::Struct as Candidate;
+use crate::Artifact::Model::Outcome::Enum as Outcome;
+use crate::Artifact::Operation;
 
 /// Realise every candidate the config declares, in order.
 pub fn Fn(Path:&Path) -> Result<()> {
@@ -51,7 +53,7 @@ pub fn Fn(Path:&Path) -> Result<()> {
 	let mut Failed = 0usize;
 
 	for Each in &Declared {
-		match Artifact::Fn(std::slice::from_ref(Each)) {
+		match Operation::Fn::Fn(std::slice::from_ref(Each)) {
 			Outcome::Published(One) => {
 				Placed += 1;
 
