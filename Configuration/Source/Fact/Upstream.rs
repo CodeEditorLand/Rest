@@ -1,0 +1,24 @@
+//! # Upstream: category router
+//!
+//! ## Contract
+//!
+//! - Declares the child modules of this category.
+//!
+//! ## Limits
+//!
+//! - Nothing at this level: declaration file.
+
+pub mod Constants;
+
+pub mod EffectClaims;
+
+pub mod LifecyclePhase;
+
+pub mod PromptLocations;
+
+pub mod RouteShell;
+
+pub mod TauriConfig;
+
+pub mod VSCodeSchema;
+
