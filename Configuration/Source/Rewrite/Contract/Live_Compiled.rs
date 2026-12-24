@@ -1,0 +1,25 @@
+//! # Rewrite::Contract::Live_Compiled
+
+use crate::Rewrite::Shapes::Payload;
+
+
+/// Read one compiled rewrite program from the live payload directory when a
+/// watch session set `RestPayloadDir`, else the compile-time embedded copy.
+///
+/// The watch writes a changed `.ts` under `Rewrite/` to
+/// `<RestPayloadDir>/Program/<Module>/<Path>.js` (`Program/` stripped, so
+/// `Program` module sources land at `<RestPayloadDir>/Program/<Path>.js`).
+pub fn Fn(Module:&str, Path:&str, Embedded:&'static str) -> String {
+	if let Some(Dir) = Payload::Live::Live_Dir::Fn() {
+		if let Ok(Text) =
+			std::fs::read_to_string(Dir.join("Program").join(match Module {
+				"Program" => format!("{Path}.js"),
+
+				_ => format!("{Module}/{Path}.js"),
+			})) {
+			return Text;
+		}
+	}
+
+	Embedded.to_string()
+}
