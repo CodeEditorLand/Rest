@@ -1,0 +1,26 @@
+//! # Define::Folding::Const::Text: the JavaScript literal text for the value
+
+use super::Enum as Const;
+
+impl Const {
+	/// The JavaScript literal text for the value.
+	pub(in crate::Define) fn Text(&self) -> String {
+		match self {
+			Self::Bool(Each) => Each.to_string(),
+
+			Self::Number(Each) => {
+				match Each.fract() == 0.0 && Each.abs() < 1e15 {
+					true => format!("{}", *Each as i64),
+
+					false => Each.to_string(),
+				}
+			},
+
+			Self::Text(Each) => format!("{Each:?}"),
+
+			Self::Null => String::from("null"),
+
+			Self::Undefined => String::from("undefined"),
+		}
+	}
+}
