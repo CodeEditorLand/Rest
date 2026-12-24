@@ -1,0 +1,58 @@
+//! # NLS::Replace::Rewrite::Fn: replace every known localization call
+//!
+//! ## Contract
+//!
+//! - `Fn(Source: &str, Bundle: &BBTreeMap<String, String>) -> String`: parses
+//!   `<Source>` as TypeScript and rewrites every known localization call from
+//!   the end of the source so earlier byte spans keep their offsets.
+//! - `MUST` keep only the outermost replaced call.
+//!
+//! ## Limits
+//!
+//! - Parse diagnostics are ignored; a nested call inside an inlined call's
+//!   arguments is left as written.
+
+use bbtree::unsync::BBTreeMap;
+use oxc_allocator::Allocator;
+use oxc_ast_visit::Visit;
+use oxc_span::SourceType;
+
+use super::Collector::Struct as Collector;
+use super::super::Contract::Hit::Struct as Hit;
+
+/// Replace every known localization call with its translated value.
+pub fn Fn(Source:&str, Bundle:&BBTreeMap<String, String>) -> String {
+	let Allocator = Allocator::default();
+
+	let Parsed =
+		Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, Source, SourceType::ts());
+
+	let mut Collector = Collector { Source, Bundle, Hits:Vec::new() };
+
+	Collector.visit_program(&Parsed.program);
+
+	let mut Hits = Collector.Hits;
+
+	Hits.sort_by_key(|Each| Each.Start);
+
+	// Keep only the outermost replaced call: a replacement covers its whole
+	// span, so an inner hit would be overwritten by the outer replacement.
+	let mut Kept:Vec<Hit> = Vec::new();
+
+	for Each in Hits {
+		let Nested =
+			Kept.last().map(|Last| Each.Start < Last.End).unwrap_or(false);
+
+		if !Nested {
+			Kept.push(Each);
+		}
+	}
+
+	let mut Out = Source.to_string();
+
+	for Each in Kept.iter().rev() {
+		Out.replace_range(Each.Start..Each.End, &Each.Replacement);
+	}
+
+	Out
+}
