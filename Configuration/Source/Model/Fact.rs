@@ -15,43 +15,6 @@
 //! - A malformed generated file is an error naming the table; it is never
 //!   silently read as empty.
 
-/// Whether the legacy store path is explicitly enabled (`LAND_STORE_LEGACY=1`).
-/// R17: by default the build reads and writes the generated trees only; the
-/// store stays read-only/legacy unless this is set.
-pub fn Legacy() -> bool {
-	std::env::var("LAND_STORE_LEGACY").is_ok_and(|Value| Value == "1")
-}
+pub mod Legacy;
 
-/// Read a fact table from the store when the legacy store path is enabled and
-/// the store exists, else from the generated tree
-/// (`Generated/Fact/<Name>.json`).
-///
-/// # Errors
-///
-/// Returns the store reader's error, or a message naming the table when the
-/// generated file cannot be parsed.
-pub fn Read<T>(
-	Name:&str,
-
-	Store:&std::path::Path,
-
-	From_Store:fn(&std::path::Path) -> Result<Vec<T>, String>,
-) -> Result<Vec<T>, String>
-where
-	T: serde::de::DeserializeOwned, {
-	if Legacy() && Store.is_file() {
-		return From_Store(Store);
-	}
-
-	let Path =
-		std::path::Path::new("Generated/Fact").join(format!("{Name}.json"));
-
-	match std::fs::read_to_string(&Path) {
-		Ok(Text) => {
-			serde_json::from_str(&Text)
-				.map_err(|Cause| format!("fact tree {Name}: {Cause}"))
-		},
-
-		Err(_) => Ok(Vec::new()),
-	}
-}
+pub mod Read;

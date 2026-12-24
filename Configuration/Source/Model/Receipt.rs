@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Revision>, <Output>) -> Store::Receipt::Type`: the receipt for one
-//!   Rest model run; `Output` is hashed with `Projective::File::Digest_Of`, the
+//! - `Fn(<Revision>, <Output>) -> Store::Workflow::Receipt::Type`: the receipt for one
+//!   Rest model run; `Output` is hashed with `Projective::File::Digest_Of::Fn`, the
 //!   first 12 hex characters form the id suffix, and the receipt carries
 //!   `Element = "Rest"`, `Gate = "Rest/Test/Model"`, `Rule = "rest:model:emit"`
 //!   and `Verdict = "projected"`.
@@ -23,12 +23,12 @@
 //! records what ran, on which revision, with every output digest.
 
 /// The receipt for one Rest model run.
-pub fn Fn(Revision:&str, Output:&str) -> Store::Receipt::Type {
-	let Digest = Projective::File::Digest_Of(Output);
+pub fn Fn(Revision:&str, Output:&str) -> Store::Workflow::Receipt::Type {
+	let Digest = Projective::File::Digest_Of::Fn(Output);
 
 	let Short:String = Digest.chars().take(12).collect();
 
-	Store::Receipt::Type {
+	Store::Workflow::Receipt::Type {
 		Element:String::from("Rest"),
 
 		Gate:String::from("Rest/Test/Model"),
