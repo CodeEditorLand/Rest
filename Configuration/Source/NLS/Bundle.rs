@@ -23,12 +23,13 @@
 //! file; the digest lets a consumer skip a bundle whose source has not
 //! changed.
 
-use std::{
-	collections::hash_map::DefaultHasher,
-	hash::{Hash, Hasher},
-};
-
 use crate::NLS::Entry;
+
+pub mod Add;
+
+pub mod Compute;
+
+pub mod New;
 
 /// Every string one language receives.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -41,41 +42,4 @@ pub struct Struct {
 
 	/// The entries.
 	pub Entries:Vec<Entry::Struct>,
-}
-
-impl Struct {
-	/// A bundle for the given language.
-	pub fn Fn(Language:&str) -> Self {
-		Self {
-			Entries:Vec::new(),
-
-			Hash:String::new(),
-
-			Language:Language.to_string(),
-		}
-	}
-
-	/// Add one entry.
-	pub fn Add(&mut self, Key:impl Into<String>, Value:impl Into<String>) {
-		self.Entries.push(Entry::Struct {
-			Comment:None,
-
-			Key:Key.into(),
-
-			Value:Value.into(),
-		});
-	}
-
-	/// Seal the digest of the current entries.
-	pub fn Compute(&mut self) {
-		let mut Hasher = DefaultHasher::new();
-
-		for Each in &self.Entries {
-			Each.Key.hash(&mut Hasher);
-
-			Each.Value.hash(&mut Hasher);
-		}
-
-		self.Hash = format!("{:x}", Hasher.finish());
-	}
 }
