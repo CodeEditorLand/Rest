@@ -38,6 +38,12 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// Rename `#private` class members to short names after codegen.
 	let Mangle = Flag!("Mangle");
 
+	// Opt-in upstream VS Code test staging (`LandTestMode=1|on|true|yes`).
+	// Read once here: the gate printed below and the stage at the end of this
+	// function must act on the same value. With the gate off nothing is added
+	// to the tree and the default product build is unchanged.
+	let TestMode = crate::Test::Gate::Enabled::Fn();
+
 	println!(
 		"gates	Product={}	Clean={}	Disable={}	DisableUIFixes={}	SourceMaps={}	Minify={}	StripComments={}	Mangle={}{}",
 		Product().As_str(),
@@ -107,7 +113,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	println!("{}", Configuration::Request::Profile::Line::Fn(&Profile));
 
-	Options.Config = Profile.Config;
+	// Cloned: the test stage at the end of this function compiles the selected
+	// upstream test roots with the same options when `TestMode` is on.
+	Options.Config = Profile.Config.clone();
 
 	Compiler::Lifecycle::Run::Fn::Fn(Options, true).await?;
 
@@ -484,6 +492,17 @@ pub async fn Fn() -> anyhow::Result<()> {
 	);
 
 	Extension::Compile::Fn(&Paths).await?;
+
+	// Opt-in upstream test staging (`LandTestMode`): after every product phase
+	// has run, so no product pass or rewrite ever sees test modules. The stage
+	// writes only into the staging tree (`Paths.Target` is the staging root)
+	// and adds the compiled test roots plus the `vs/land-test` harness and
+	// manifest; the swap below still publishes the tree atomically. With the
+	// gate off this block is skipped and the staged tree is exactly the product
+	// tree it was before this module existed.
+	if TestMode {
+		crate::Test::Stage::Run::Fn(&Paths, &Profile.Config).await?;
+	}
 
 	// Only now, with every phase green, does the new tree replace the old one.
 	Staging::Swap::Fn(Final, StagingRoot, Previous)?;

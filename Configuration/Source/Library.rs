@@ -73,6 +73,9 @@ pub mod Reach;
 
 pub mod Server;
 
+/// Opt-in upstream VS Code test staging (`LandTestMode`).
+pub mod Test;
+
 pub mod Apply;
 
 pub mod Build;
