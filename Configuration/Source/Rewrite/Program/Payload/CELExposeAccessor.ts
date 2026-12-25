@@ -57,6 +57,11 @@
  *   instances are attached as optional `callHierarchyProvider`/
  *   `typeHierarchyProvider` fields on the resolved `ILanguageFeaturesService`
  *   instance when it accepts new properties.
+ * - `ConfigurationResolver` exposes `IConfigurationResolverService` from
+ *   `vs/workbench/services/configurationResolver/common/configurationResolver.js`
+ *   so Sky's `InstallTaskService` bootstrap can resolve `${...}` task variables
+ *   through `resolveWithInteraction` when Cocoon's `$resolveVariables` reverse
+ *   route is unavailable.
  * - `WorkspaceSymbolProviderRegistry` exposes the module-singleton provider
  *   registry from `vs/workbench/contrib/search/common/search.js` (the one
  *   workbench quick open reads through `getWorkspaceSymbols` in
@@ -197,6 +202,8 @@ import {
 } from "../../platform/commands/common/commands.js";
 
 import { IConfigurationService } from "../../platform/configuration/common/configuration.js";
+
+import { IConfigurationResolverService } from "../services/configurationResolver/common/configurationResolver.js";
 
 import { IContextKeyService } from "../../platform/contextkey/common/contextkey.js";
 
@@ -644,6 +651,16 @@ export const ExposeAccessor = (InstantiationService) => {
 			CommentService: Resolve(InstantiationService, ICommentService),
 
 			Configuration: Resolve(InstantiationService, IConfigurationService),
+
+			// `IConfigurationResolverService` - Sky's `InstallTaskService`
+			// bootstrap resolves task `${...}` variables through
+			// `resolveWithInteraction` when Cocoon's `$resolveVariables`
+			// reverse route is unavailable.
+			ConfigurationResolver: Resolve(
+				InstantiationService,
+
+				IConfigurationResolverService,
+			),
 
 			ContextKey: Resolve(InstantiationService, IContextKeyService),
 
