@@ -19,23 +19,23 @@
 
 ---
 
-# **Rest** Architecture
+# [**Rest**][Rest] ⛱️ Architecture
 
-`Rest` is the JavaScript and TypeScript compiler and output-transform engine of
-the **Land** Code Editor. It compiles the pinned VS Code tree with an `OXC`
+[`Rest`][Rest] ⛱️ is the JavaScript and TypeScript compiler and output-transform engine of
+the [**Land**][Land] 🏞️ Code Editor. It compiles the pinned VS Code tree with an `OXC`
 pipeline, rewrites the compiled modules so they resolve under Land, bundles the
-workbench for the `Sky` shell, and owns the compiled VS Code tree in
-`Target/Microsoft/VSCode`. `Maintain` drives the Element (`Rest Compile`,
-`Rest Server`, `Rest WorkbenchBundle`); `Sky` consumes the package
+workbench for the [`Sky`][Sky] 🌌 shell, and owns the compiled VS Code tree in
+`Target/Microsoft/VSCode`. [`Maintain`][Maintain] 💪🏻 drives the Element (`Rest Compile`,
+`Rest Server`, `Rest WorkbenchBundle`); [`Sky`][Sky] 🌌 consumes the package
 `@codeeditorland/rest` and the `land.rest.bundle.v1` manifest.
 
 - Compiles, transforms, and generates JavaScript in one allocator scope
 - Rewrites the compiled tree for the Land runtime (stylesheets, polyfills,
   service substitutions, worker URLs, telemetry endpoints, extension manifests)
-- Bundles the workbench into the `Rest`–`Sky` bundle protocol
+- Bundles the workbench into the [`Rest`][Rest] ⛱️–[`Sky`][Sky] 🌌 bundle protocol
 - Provides the `FileProtocol` rewrite that routes `vscode-file://`,
   `vscode-userdata://`, `vscode-resource://`, and `vscode-remote://` reads and
-  writes through Mountain's `file:read` / `file:write` and `extensions:get`
+  writes through [Mountain][Mountain] ⛰️'s `file:read` / `file:write` and `extensions:get`
 
 ---
 
@@ -77,30 +77,30 @@ graph TB
     BUNDLE --> MANIFEST["land.rest.bundle.v1<br/>manifest.json"]
 ```
 
-- `Rest` is a `Rust` binary and library that provides a
+- [`Rest`][Rest] ⛱️ is a `Rust` binary and library that provides a
   `TypeScript`-to-`JavaScript` compiler using the `OXC` toolchain.
     - Handles decorators, class-field transformations, JSX, and `TypeScript`
       type stripping
     - Produces output compatible with VS Code's module system
-    - Produces the compiled tree consumed by `Maintain`, `Cocoon` and `Sky`
+    - Produces the compiled tree consumed by [`Maintain`][Maintain] 💪🏻, [`Cocoon`][Cocoon] 🦋 and [`Sky`][Sky] 🌌
     - Applies the rewrite, substitution, and fold passes that make the compiled
       tree run under Land
 
 | Attribute    | Value                                                                                                                                                                                                           |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Language     | `Rust` (edition 2024)                                                                                                                                                                                           |
-| Crate type   | Binary + library (`staticlib`, `cdylib`, `rlib`; library `LibraryRest`, binary `Rest`)                                                                                                                          |
+| Crate type   | Binary + library (`staticlib`, `cdylib`, `rlib`; library `LibraryRest`, binary [`Rest`][Rest] ⛱️)                                                                                                                          |
 | `OXC`        | `oxc_parser`, `oxc_semantic`, `oxc_transformer`, `oxc_codegen`, `oxc_ast`, `oxc_span`, `oxc_syntax` `0.163.0`                                                                                                   |
 | Bundler      | `rolldown` (workspace path)                                                                                                                                                                                     |
 | Stylesheets  | `lightningcss`                                                                                                                                                                                                  |
-| Dependencies | `Common`, `Composite`, `Compositional`, `Hosted`, `Lexeme`, `Operational`, `Projective`, `Store`, `Style`, `Syntactic`, `clap`, `rayon`, `notify`, `globset`, `sha2`, `serde_json`, `tsrs_core`, `tsrs_execute` |
-| Consumed by  | `Maintain` (build driver), `Cocoon` (extension host), `Sky` (`@codeeditorland/rest`)                                                                                                                            |
+| Dependencies | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Hosted`, `Lexeme`, `Operational`, `Projective`, `Store`, `Style`, `Syntactic`, `clap`, `rayon`, `notify`, `globset`, `sha2`, `serde_json`, `tsrs_core`, `tsrs_execute` |
+| Consumed by  | [`Maintain`][Maintain] 💪🏻 (build driver), [`Cocoon`][Cocoon] 🦋 (extension host), [`Sky`][Sky] 🌌 (`@codeeditorland/rest`)                                                                                                                            |
 
 ---
 
 ## Architecture 🏗️
 
-`Rest` keeps its crate under `Configuration/Source/`. The binary entry parses
+[`Rest`][Rest] ⛱️ keeps its crate under `Configuration/Source/`. The binary entry parses
 the verb surface and dispatches to the module that owns the work; the library
 root declares the same module tree for embedders and tests.
 
@@ -170,8 +170,8 @@ graph TB
 | `Configuration/Source/Boundary/`         | Product-plane boundary gate                                                                                                                                                                                               |
 | `Configuration/Source/Assembly.rs`       | Composite assembly: materials, requires, and provides                                                                                                                                                                     |
 | `Configuration/Source/NPM/Index.ts`      | npm entry point for `@codeeditorland/rest`                                                                                                                                                                                |
-| `Configuration/Source/Bin/Rest.ts`       | CLI wrapper that resolves and runs the platform `Rest` binary                                                                                                                                                             |
-| `Configuration/Source/prepublishOnly.sh` | Compiles this package's TypeScript into `Target/` with Rest                                                                                                                                                               |
+| `Configuration/Source/Bin/Rest.ts`       | CLI wrapper that resolves and runs the platform [`Rest`][Rest] ⛱️ binary                                                                                                                                                             |
+| `Configuration/Source/prepublishOnly.sh` | Compiles this package's TypeScript into `Target/` with [Rest][Rest] ⛱️                                                                                                                                                               |
 | `Configuration/Build.rs`                 | Build script: version bake, runtime and rewrite-program TypeScript                                                                                                                                                        |
 | `Configuration/Build/`                   | Build-script helpers (`Configuration/Build/Compile.rs`, `Configuration/Build/Runtime.rs`, `Configuration/Build/Scripts.rs`, `Configuration/Build/Walk.rs`)                                                                |
 | `prepublishOnly.sh`                      | Builds the platform binary for npm publishing                                                                                                                                                                             |
@@ -216,7 +216,7 @@ output (`.js`, `.cjs`, `.mjs`) and, when requested, a sibling `.js.map`.
 
 ### Parallel Processing ⚡
 
-`Rest` compiles files in parallel with `rayon`:
+[`Rest`][Rest] ⛱️ compiles files in parallel with `rayon`:
 
 - `Compile --Parallel` and `Walk --Parallel` fan out per-file builds
 - The fan-out is bounded by `REST_WORKERS` when it is a positive integer, and
@@ -237,7 +237,7 @@ graph LR
     CFG --> OUT["Output directory<br/>or compiled tree"]
 ```
 
-`Rest` reads its options from the command surface
+[`Rest`][Rest] ⛱️ reads its options from the command surface
 (`Configuration/Source/CLI/Parser/Verb.rs`) and from environment gates. Boolean
 gates are true only when the variable is the literal `true`
 (`Configuration/Source/Flag.rs`).
@@ -263,9 +263,9 @@ gates are true only when the variable is the literal `true`
 | `Compile`          | `-E`, `--Exclude`           | `node_modules,.d.ts`        | Comma-separated path fragments to skip                                       |
 | `Compile`          | `--Define`                  | none                        | Compile-time global defines (`KEY=VALUE`, repeatable)                        |
 | `Compile`          | `--DefineFile`              | none                        | File of compile-time defines, one `KEY=VALUE` per line                       |
-| `Watch`            | `--Live`                    | off                         | Watch the whole Land workspace, re-run affected tasks, recompile Sky, reload |
+| `Watch`            | `--Live`                    | off                         | Watch the whole Land workspace, re-run affected tasks, recompile [Sky][Sky] 🌌, reload |
 | `Watch`            | `--Port`                    | `LiveReloadPort` or `35729` | Port of the live-reload endpoint                                             |
-| `Watch`            | `--Variant`                 | none                        | Sky shell variant the live loop builds                                       |
+| `Watch`            | `--Variant`                 | none                        | [Sky][Sky] 🌌 shell variant the live loop builds                                       |
 
 ### Walk Flags 🚶
 
@@ -384,25 +384,25 @@ sequenceDiagram
     COCOON->>TREE: load compiled extension host modules
 ```
 
-- **`Maintain`** drives Rest through the CLI: `Rest Server` builds the compiled
-  tree, `Rest WorkbenchBundle` produces the `Rest`–`Sky` bundle, and
-  `Rest Compile` is the general compiler verb the Element scripts and Maintain
-  call. Maintain owns the build/update/format CLI; Rest keeps its own build
+- [**`Maintain`**][Maintain] 💪🏻 drives [Rest][Rest] ⛱️ through the CLI: `Rest Server` builds the compiled
+  tree, `Rest WorkbenchBundle` produces the [`Rest`][Rest] ⛱️–[`Sky`][Sky] 🌌 bundle, and
+  `Rest Compile` is the general compiler verb the Element scripts and [Maintain][Maintain] 💪🏻
+  call. [Maintain][Maintain] 💪🏻 owns the build/update/format CLI; [Rest][Rest] ⛱️ keeps its own build
   scripts (`prepublishOnly.sh` and `Configuration/Source/prepublishOnly.sh`).
-- **`Sky`** consumes the compiled tree through the package
-  `@codeeditorland/rest` and the `land.rest.bundle.v1` manifest. `Sky` loads the
-  workbench from Rest's compiled package, not a separate compiled-tree Element.
-- **`Cocoon`** loads the JavaScript produced by Rest from
+- [**`Sky`**][Sky] 🌌 consumes the compiled tree through the package
+  `@codeeditorland/rest` and the `land.rest.bundle.v1` manifest. [`Sky`][Sky] 🌌 loads the
+  workbench from [Rest][Rest] ⛱️'s compiled package, not a separate compiled-tree Element.
+- [**`Cocoon`**][Cocoon] 🦋 loads the JavaScript produced by [Rest][Rest] ⛱️ from
   `Target/Microsoft/VSCode/out` and the compiled extensions.
-- **`Mountain`** supplies the runtime RPCs the rewritten tree calls:
+- [**`Mountain`**][Mountain] ⛰️ supplies the runtime RPCs the rewritten tree calls:
   `FileProtocol` routes `vscode-file://` and `vscode-userdata://` reads and
   writes through `file:read` / `file:write`, resolves `vscode-resource://`
   authorities through `extensions:get` and then `file:read`, and serves
   `vscode-remote://` only for local authorities.
-- **`Target/Microsoft/VSCode`** is the compiled VS Code tree Rest owns:
+- **`Target/Microsoft/VSCode`** is the compiled VS Code tree [Rest][Rest] ⛱️ owns:
   `Target/Microsoft/VSCode/out/` holds the compiled modules,
   `Target/Microsoft/VSCode/extensions/` the built-in extensions, and
-  `Target/Microsoft/VSCode/node_modules/` the placed runtime packages. `Rest`
+  `Target/Microsoft/VSCode/node_modules/` the placed runtime packages. [`Rest`][Rest] ⛱️
   omits `vsda` from the placed runtime and the server accepts the unsigned
   WebSocket handshake.
 - **`land.rest.bundle.v1`** is the directory contract for a workbench bundle:
@@ -416,7 +416,7 @@ sequenceDiagram
 
 ## Performance ⚡
 
-`Rest` is built around five execution choices:
+[`Rest`][Rest] ⛱️ is built around five execution choices:
 
 | Mechanism                                 | Effect                                                                          |
 | ----------------------------------------- | ------------------------------------------------------------------------------- |
@@ -455,7 +455,7 @@ graph TB
 > [Shim documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md).
 
 **Shim Modules:** No shim-specific modules - events routed through
-`Wind`/`Mountain`/`Cocoon`.
+[`Wind`][Wind] 🍃/[`Mountain`][Mountain] ⛰️/[`Cocoon`][Cocoon] 🦋.
 
 ---
 
@@ -483,3 +483,27 @@ graph LR
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Rest) |
 [Report an Issue](https://github.com/CodeEditorLand/Rest/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

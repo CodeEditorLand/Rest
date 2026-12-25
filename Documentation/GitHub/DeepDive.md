@@ -1,9 +1,9 @@
-# Rest - Deep Dive
+# [Rest][Rest] ⛱️ - Deep Dive
 
-Rest is the JavaScript and TypeScript compiler and output-transform engine of
+[Rest][Rest] ⛱️ is the JavaScript and TypeScript compiler and output-transform engine of
 the Land ecosystem. It compiles the pinned VS Code tree with the OXC toolchain,
 rewrites the compiled modules so they resolve under Land, bundles the workbench
-for the Sky shell, and owns the compiled VS Code tree in
+for the [Sky][Sky] 🌌 shell, and owns the compiled VS Code tree in
 `Target/Microsoft/VSCode`.
 
 ---
@@ -23,7 +23,7 @@ for the Sky shell, and owns the compiled VS Code tree in
 
 ## Architecture 🏗️
 
-Rest is structured as a Rust library with a binary entry point. The crate lives
+[Rest][Rest] ⛱️ is structured as a Rust library with a binary entry point. The crate lives
 under `Configuration/Source/`; `Configuration/Build.rs` compiles the runtime and
 rewrite-program TypeScript into `OUT_DIR`, and `Test/` holds the test targets.
 
@@ -91,7 +91,7 @@ graph TB
 | `Configuration/Source/Boundary/`      | Product-plane boundary gate                                                                                                                                                                           |
 | `Configuration/Source/Assembly.rs`    | Composite assembly: materials, requires, and provides                                                                                                                                                 |
 | `Configuration/Source/NPM/Index.ts`   | npm entry point for `@codeeditorland/rest`                                                                                                                                                            |
-| `Configuration/Source/Bin/Rest.ts`    | CLI wrapper that resolves and runs the platform `Rest` binary                                                                                                                                         |
+| `Configuration/Source/Bin/Rest.ts`    | CLI wrapper that resolves and runs the platform [`Rest`][Rest] ⛱️ binary                                                                                                                                         |
 | `Configuration/Build.rs`              | Build script: version bake, runtime and rewrite-program TypeScript                                                                                                                                    |
 | `Configuration/Build/`                | Build-script helpers (`Configuration/Build/Compile.rs`, `Configuration/Build/Runtime.rs`, `Configuration/Build/Scripts.rs`, `Configuration/Build/Walk.rs`)                                            |
 | `Test/`                               | Integration and unit test targets                                                                                                                                                                     |
@@ -172,7 +172,7 @@ graph TB
   directory with the profile options (`SourceMaps`, `Minify`, `StripComments`,
   `Mangle`).
 - **Declarations.** `Declare::Fn` emits the `.d.ts` closure of the pinned
-  modules Wind imports from the compiled tree into `<Out>/vs/` with `tsrs`.
+  modules [Wind][Wind] 🍃 imports from the compiled tree into `<Out>/vs/` with `tsrs`.
 - **Packages.** The runtime packages the compiled tree references are placed
   into `Target/Microsoft/VSCode/node_modules/` beside the compiled output.
   `vsda` is omitted and the omission is reported; the server accepts the
@@ -204,7 +204,7 @@ the build.
 
 ## Bundle Protocol 📦
 
-`Rest WorkbenchBundle` produces the Rest–Sky bundle. The request is a
+`Rest WorkbenchBundle` produces the [Rest][Rest] ⛱️–[Sky][Sky] 🌌 bundle. The request is a
 `land.rest.bundle.request.v1` document; the result is a `land.rest.bundle.v1`
 manifest beside the bundle files.
 
@@ -254,13 +254,13 @@ sequenceDiagram
 
 | Connecting Element | Direction         | Mechanism                                     | Description                                                                  |
 | :----------------- | :---------------- | :-------------------------------------------- | :--------------------------------------------------------------------------- |
-| **Maintain**       | Driver            | CLI invocation                                | `Maintain Build` runs Rest compile/server/workbench-bundle steps             |
-| **Sky**            | Consumer          | `@codeeditorland/rest` package                | Sky loads the workbench from Rest's compiled tree and the bundle manifest    |
-| **Cocoon**         | Indirect consumer | Compiled artifacts                            | Cocoon loads the JavaScript produced by Rest from `Target/Microsoft/VSCode/` |
-| **Mountain**       | Runtime RPC       | `file:read` / `file:write` / `extensions:get` | The rewritten `FileProtocol` resolves VS Code scheme reads and writes        |
+| [**Maintain**][Maintain] 💪🏻       | Driver            | CLI invocation                                | `Maintain Build` runs [Rest][Rest] ⛱️ compile/server/workbench-bundle steps             |
+| [**Sky**][Sky] 🌌            | Consumer          | `@codeeditorland/rest` package                | [Sky][Sky] loads the workbench from [Rest][Rest] ⛱️'s compiled tree and the bundle manifest    |
+| [**Cocoon**][Cocoon] 🦋         | Indirect consumer | Compiled artifacts                            | [Cocoon][Cocoon] loads the JavaScript produced by [Rest][Rest] ⛱️ from `Target/Microsoft/VSCode/` |
+| [**Mountain**][Mountain] ⛰️       | Runtime RPC       | `file:read` / `file:write` / `extensions:get` | The rewritten `FileProtocol` resolves VS Code scheme reads and writes        |
 
 - **`@codeeditorland/rest`** exposes `run` and `getVersion` through
-  `Configuration/Source/NPM/Index.ts`, and the `Rest` CLI wrapper
+  `Configuration/Source/NPM/Index.ts`, and the [`Rest`][Rest] ⛱️ CLI wrapper
   `Configuration/Source/Bin/Rest.ts` resolves the platform binary in order:
   `REST_BINARY_PATH`, the workspace target builds, then the published copy.
 - **`FileProtocol`** (`Configuration/Source/Rewrite/Polyfill/FileProtocol.ts`)
@@ -268,7 +268,7 @@ sequenceDiagram
   `vscode-file://` `GET` to `file:read` and `PUT`/`POST` to `file:write`,
   resolves `vscode-resource://` extension authorities through `extensions:get`
   then `file:read`, and serves `vscode-remote://` only for local authorities.
-- **`Target/Microsoft/VSCode`** is the compiled tree Rest owns. The `Target/`
+- **`Target/Microsoft/VSCode`** is the compiled tree [Rest][Rest] ⛱️ owns. The `Target/`
   directory also carries `Target/NPM/Index.js`, `Target/Bin/Rest.js`, and the
   bundle output directory chosen by `--Out`.
 
@@ -322,3 +322,27 @@ literal `true` (`Configuration/Source/Flag.rs`).
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Rest) |
 [Report an Issue](https://github.com/CodeEditorLand/Rest/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

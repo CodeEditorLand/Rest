@@ -1,8 +1,8 @@
-# Rest - TypeScript Compiler and Output-Transform Element
+# [Rest][Rest] ⛱️ - TypeScript Compiler and Output-Transform Element
 
-Rest is the JavaScript and TypeScript compiler and output-transform engine of
+[Rest][Rest] ⛱️ is the JavaScript and TypeScript compiler and output-transform engine of
 CodeEditorLand. It compiles the pinned VS Code tree with OXC, rewrites the
-compiled modules so they resolve under Land, bundles the workbench for Sky, and
+compiled modules so they resolve under Land, bundles the workbench for [Sky][Sky] 🌌, and
 owns the compiled VS Code tree.
 
 Refer to [Architecture.md](./Architecture.md) for architecture diagrams and
@@ -22,7 +22,7 @@ walkthrough, tree build pipeline, and bundle protocol.
 
 ## Current Shape 🧭
 
-- **Compiled tree owner.** Rest owns the compiled VS Code tree in
+- **Compiled tree owner.** [Rest][Rest] ⛱️ owns the compiled VS Code tree in
   `Target/Microsoft/VSCode` (`Target/Microsoft/VSCode/out/`,
   `Target/Microsoft/VSCode/extensions/`,
   `Target/Microsoft/VSCode/node_modules/`); consumers read it directly from
@@ -45,19 +45,19 @@ walkthrough, tree build pipeline, and bundle protocol.
 - **FileProtocol rewrite.**
   `Configuration/Source/Rewrite/Polyfill/FileProtocol.ts` routes
   `vscode-file://`, `vscode-userdata://`, `vscode-resource://`, and
-  `vscode-remote://` reads and writes through Mountain's `file:read` /
+  `vscode-remote://` reads and writes through [Mountain][Mountain] ⛰️'s `file:read` /
   `file:write` and `extensions:get`.
-- **Driven by Maintain.** `Maintain` invokes `Rest Compile`, `Rest Server`, and
+- **Driven by [Maintain][Maintain] 💪🏻.** [`Maintain`][Maintain] 💪🏻 invokes `Rest Compile`, `Rest Server`, and
   `Rest WorkbenchBundle`. Land builds a single Variant through
   `Maintain Build --Variant <name>` (with `--Profile <name>` selecting the
   profile).
-- **Consumed by Sky.** Sky loads the compiled tree through the package
-  `@codeeditorland/rest` and the `land.rest.bundle.v1` manifest; Cocoon loads
+- **Consumed by [Sky][Sky] 🌌.** [Sky][Sky] 🌌 loads the compiled tree through the package
+  `@codeeditorland/rest` and the `land.rest.bundle.v1` manifest; [Cocoon][Cocoon] 🦋 loads
   the compiled JavaScript from `Target/Microsoft/VSCode/`.
 - **Telemetry.** OTLP only, dev opt-in. `Configuration/Source/Main.rs` brings up
-  the shared OTLP pipe for the Rest tier; release builds and `Capture=false` are
+  the shared OTLP pipe for the [Rest][Rest] ⛱️ tier; release builds and `Capture=false` are
   no-ops.
-- **Build scripts.** Maintain owns the build/update/format CLI; Rest keeps its
+- **Build scripts.** [Maintain][Maintain] 💪🏻 owns the build/update/format CLI; [Rest][Rest] ⛱️ keeps its
   own build scripts (`prepublishOnly.sh` and
   `Configuration/Source/prepublishOnly.sh`).
 
@@ -99,17 +99,17 @@ walkthrough, tree build pipeline, and bundle protocol.
 
 ## Boundaries 🚧
 
-- **Not the build driver.** `Maintain` owns build orchestration, profiles, and
-  variants; Rest exposes the verbs Maintain calls.
-- **Not the protocol layer.** gRPC contracts and transport belong to the Vine
-  Element; Rest calls Mountain's runtime RPCs from the rewritten polyfills.
-- **Not the UI shell.** `Sky` owns the workbench shell and bundle consumption;
-  Rest produces the compiled tree and the bundle manifest it reads.
-- **Not the extension host.** `Cocoon` runs the compiled extension host; Rest
+- **Not the build driver.** [`Maintain`][Maintain] 💪🏻 owns build orchestration, profiles, and
+  variants; [Rest][Rest] ⛱️ exposes the verbs [Maintain][Maintain] 💪🏻 calls.
+- **Not the protocol layer.** gRPC contracts and transport belong to the [Vine][Vine] 🌿
+  Element; [Rest][Rest] ⛱️ calls [Mountain][Mountain] ⛰️'s runtime RPCs from the rewritten polyfills.
+- **Not the UI shell.** [`Sky`][Sky] 🌌 owns the workbench shell and bundle consumption;
+  [Rest][Rest] ⛱️ produces the compiled tree and the bundle manifest it reads.
+- **Not the extension host.** [`Cocoon`][Cocoon] 🦋 runs the compiled extension host; [Rest][Rest] ⛱️
   compiles and places it.
-- **No hand-edited generated tree.** Rest has no generated source tree under
+- **No hand-edited generated tree.** [Rest][Rest] ⛱️ has no generated source tree under
   Configuration; generated outputs live under `Target/` and `OUT_DIR`.
-- **Scope.** Rest does not edit `Documentation/Rust/**`,
+- **Scope.** [Rest][Rest] ⛱️ does not edit `Documentation/Rust/**`,
   `Configuration/Generated/**`, `Source/Generated/**`, or `Target/**` as source;
   those are generated or build-artifact surfaces.
 
@@ -132,3 +132,27 @@ walkthrough, tree build pipeline, and bundle protocol.
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Rest) |
 [Report an Issue](https://github.com/CodeEditorLand/Rest/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker
