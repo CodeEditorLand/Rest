@@ -41,10 +41,12 @@ pub(crate) fn Fn(FilePath:&str, Source:&str) -> Option<String> {
 		.windows(2)
 		.position(|Each| Each[0] == "out" && Each[1] == "vs")
 		.map(|Each| Each + 1)
-		.or_else(|| match Parts.first().map(String::as_str) {
-			Some("vs") => Some(0),
+		.or_else(|| {
+			match Parts.first().map(String::as_str) {
+				Some("vs") => Some(0),
 
-			_ => None,
+				_ => None,
+			}
 		})?;
 
 	let Relative = &Parts[Start..];

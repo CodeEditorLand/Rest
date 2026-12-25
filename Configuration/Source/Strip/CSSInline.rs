@@ -90,15 +90,16 @@ pub fn Fn(
 			Expected,
 			Replacement:match Read(Source) {
 				Some(Stylesheet) => {
-					// A `<style>` element resolves a relative `url(...)` against
-					// the document, not the stylesheet's original directory. A
-					// compiled tree module has a known directory under the
-					// application root, so rebase the URL before the sheet loses
-					// the location it was written for.
+					// A `<style>` element resolves a relative `url(...)`
+					// against the document, not the stylesheet's original
+					// directory. A compiled tree module has a known directory
+					// under the application root, so rebase the URL before the
+					// sheet loses the location it was written for.
 					let Stylesheet = match Prefix::Fn(FilePath, Source) {
 						Some(Base) if Stylesheet.contains("url(") => {
 							match crate::Server::Stylesheet::Rewrite::Fn(
-								&Stylesheet, &Base,
+								&Stylesheet,
+								&Base,
 							) {
 								Ok(Each) => Each,
 

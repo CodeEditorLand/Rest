@@ -1,4 +1,5 @@
-/// A relative `url(...)` in an inlined stylesheet is rebased to the application root.
+/// A relative `url(...)` in an inlined stylesheet is rebased to the application
+/// root.
 #[test]
 pub fn Fn() {
 	let Outcome = Strip::CSSInline::Fn(
@@ -11,11 +12,9 @@ pub fn Fn() {
 	.expect("the module parses")
 	.expect("the import is present");
 
-	assert!(
-		Outcome.contains(
-			"/Static/Application/vs/base/browser/ui/codicons/codicon/codicon.ttf"
-		)
-	);
+	assert!(Outcome.contains(
+		"/Static/Application/vs/base/browser/ui/codicons/codicon/codicon.ttf"
+	));
 }
 
 use LibraryRest::Strip;

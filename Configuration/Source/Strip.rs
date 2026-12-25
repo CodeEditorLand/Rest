@@ -11,8 +11,8 @@
 //!   Vec<String>>`: the same rewrite, but inserts the stylesheet text inline as
 //!   a `<style>` element when `<Read>` returns it, and falls back to the loader
 //!   call when it returns `None`. A relative `url(...)` in the stylesheet is
-//!   rebased to the compiled tree's application directory before insertion:
-//!   a `<style>` element resolves relative URLs against the document, not the
+//!   rebased to the compiled tree's application directory before insertion: a
+//!   `<style>` element resolves relative URLs against the document, not the
 //!   sheet's original directory.
 //! - `SourceMap(<Text>, <MapExists>) -> Option<String>`: removes a trailing
 //!   `//# sourceMappingURL=` or `//@ sourceMappingURL=` line when `<MapExists>`
