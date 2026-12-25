@@ -27,6 +27,10 @@ pub mod Names;
 #[path = "Polyfill/Dir.rs"]
 pub mod Dir;
 
+#[cfg(test)]
+#[path = "Polyfill/Tests.rs"]
+mod Tests;
+
 /// Bundle every shell polyfill into `<Target>/rewrite/Polyfill`.
 ///
 /// # Errors

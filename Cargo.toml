@@ -347,3 +347,7 @@ path = "Test/WatchMachine.rs"
 [[test]]
 name = "WatchAtlas"
 path = "Test/WatchAtlas.rs"
+
+[[test]]
+name = "Modules"
+path = "Test/Modules.rs"

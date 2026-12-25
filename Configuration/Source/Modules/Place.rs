@@ -14,40 +14,90 @@ pub fn Fn(
 
 	let mut Missing:Vec<String> = Vec::new();
 
-	let mut Queue:Vec<String> = Names.to_vec();
+	// Optional dependencies that are absent, platform-incompatible or both are
+	// allowed to stay unplaced; they are remembered only to avoid re-resolving
+	// the same name for every parent.
+	let mut Skipped:Vec<String> = Vec::new();
 
-	while let Some(Name) = Queue.pop() {
+	// Each queued entry carries the package name, the requiring package's real
+	// directory once one is known, and whether the edge is an optional one.
+	// pnpm's isolated layout keeps a transitive dependency beside its requiring
+	// package inside the virtual store rather than in a workspace
+	// `node_modules` root, so children are resolved from the parent first and
+	// the workspace roots only as a fallback.
+	let mut Queue:Vec<(String, Option<PathBuf>, bool)> = Names
+		.iter()
+		.map(|Name| (Name.clone(), None, false))
+		.collect();
+
+	while let Some((Name, From, Optional)) = Queue.pop() {
 		if Resolved.iter().any(|Each| Each.Name == Name)
 			|| Missing.contains(&Name)
+			|| (Optional && Skipped.contains(&Name))
 		{
 			continue;
 		}
 
-		let Directory = R!(Let_Some(
-			Roots
-				.iter()
-				.map(|Root| Root.join(&Name))
-				.find(|Directory| Directory.join("package.json").is_file()),
-			Directory,
-			{
-				Missing.push(Name);
+		let Directory = From
+			.as_deref()
+			.and_then(|Parent| ResolveFrom(Parent, &Name))
+			.or_else(|| {
+				Roots
+					.iter()
+					.map(|Root| Root.join(&Name))
+					.find(|Directory| Directory.join("package.json").is_file())
+			});
+
+		let Directory = match Directory {
+			Some(Directory) => Directory,
+
+			None => {
+				if Optional {
+					// An optional dependency is allowed to be absent: pnpm
+					// omits the ones that do not apply to this host.
+					Skipped.push(Name);
+				} else {
+					Missing.push(Name);
+				}
+
+				continue;
+			},
+		};
+
+		// Resolve a pnpm link to the virtual store so the package's real
+		// siblings are visible when its children are queued.
+		let RealDirectory = std::fs::canonicalize(&Directory)
+			.unwrap_or_else(|_| Directory.clone());
+
+		let Manifest = std::fs::read_to_string(Directory.join("package.json"))
+			.ok()
+			.and_then(|Raw| serde_json::from_str::<serde_json::Value>(&Raw).ok());
+
+		if let Some(Parsed) = &Manifest {
+			// An optional dependency whose `os`/`cpu`/`libc` constraints reject
+			// this host is never loaded here; skip it even if it happens to be
+			// installed beside its parent.
+			if Optional && !HostCompatible(Parsed) {
+				Skipped.push(Name);
 
 				continue;
 			}
-		));
 
-		// The package's own runtime dependencies join the closure: a hoisted
-		// install keeps them as siblings, so one level of walk reaches them.
-		if let Ok(Raw) = std::fs::read_to_string(Directory.join("package.json"))
-		{
-			if let Ok(Parsed) = serde_json::from_str::<serde_json::Value>(&Raw)
+			// The package's own runtime dependencies join the closure; its
+			// optional dependencies join only when they resolve for this host.
+			for (Field, ChildOptional) in
+				[("dependencies", false), ("optionalDependencies", true)]
 			{
 				if let Some(Map) =
-					Parsed.get("dependencies").and_then(|Each| Each.as_object())
+					Parsed.get(Field).and_then(|Each| Each.as_object())
 				{
 					for Child in Map.keys() {
-						if !Queue.contains(Child) {
-							Queue.push(Child.clone());
+						if !Queue.iter().any(|(Each, _, _)| Each == Child) {
+							Queue.push((
+								Child.clone(),
+								Some(RealDirectory.clone()),
+								ChildOptional,
+							));
 						}
 					}
 				}
@@ -120,10 +170,75 @@ pub fn Fn(
 	Ok(())
 }
 
-use std::path::Path;
+/// Whether a package's `os`/`cpu`/`libc` constraints accept the host.
+fn HostCompatible(Manifest:&serde_json::Value) -> bool {
+	Constraint(Manifest, "os", HostPlatform())
+		&& Constraint(Manifest, "cpu", HostArchitecture())
+		&& Constraint(Manifest, "libc", HostLibc())
+}
+
+/// Node's package constraint rule: a positive list must match at least one
+/// entry, and any `!`-prefixed entry that matches rejects the host.
+fn Constraint(Manifest:&serde_json::Value, Field:&str, Host:&str) -> bool {
+	let Some(List) = Manifest.get(Field).and_then(|Each| Each.as_array()) else {
+		return true;
+	};
+
+	let mut Positive = false;
+
+	let mut Matched = false;
+
+	for Each in List.iter().filter_map(|Each| Each.as_str()) {
+		if let Some(Excluded) = Each.strip_prefix('!') {
+			if Excluded == Host {
+				return false;
+			}
+		} else {
+			Positive = true;
+
+			if Each == Host {
+				Matched = true;
+			}
+		}
+	}
+
+	!Positive || Matched
+}
+
+/// `process.platform` spelling of the host OS.
+fn HostPlatform() -> &'static str {
+	match std::env::consts::OS {
+		"windows" => "win32",
+
+		"macos" => "darwin",
+
+		Other => Other,
+	}
+}
+
+/// `process.arch` spelling of the host CPU architecture.
+fn HostArchitecture() -> &'static str {
+	match std::env::consts::ARCH {
+		"x86_64" => "x64",
+
+		"aarch64" => "arm64",
+
+		"x86" => "ia32",
+
+		Other => Other,
+	}
+}
+
+/// The C library an optional native package would link against.
+fn HostLibc() -> &'static str {
+	if cfg!(target_env = "musl") { "musl" } else { "glibc" }
+}
+
+use std::path::{Path, PathBuf};
 
 use super::{
 	Exclusions::Fn as Exclusions,
 	Package::Struct as Package,
+	ResolveFrom::Fn as ResolveFrom,
 	Roots::Fn as Roots,
 };

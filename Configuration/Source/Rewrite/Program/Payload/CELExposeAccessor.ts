@@ -62,6 +62,12 @@
  *   so Sky's `InstallTaskService` bootstrap can resolve `${...}` task variables
  *   through `resolveWithInteraction` when Cocoon's `$resolveVariables` reverse
  *   route is unavailable.
+ * - `ProblemMatcherRegistry` exposes the tasks module singleton from
+ *   `vs/workbench/contrib/tasks/common/problemMatcher.js` so Sky's
+ *   `InstallTaskService` can release its `readyPromise` when the
+ *   `problemMatchers`/`problemPatterns` extension-point handlers never run
+ *   (otherwise `AbstractTaskService` awaits `onReady()` forever and
+ *   `getWorkspaceTasks()` / `_executeTask()` / `_reRunTaskCommand()` hang).
  * - `WorkspaceSymbolProviderRegistry` exposes the module-singleton provider
  *   registry from `vs/workbench/contrib/search/common/search.js` (the one
  *   workbench quick open reads through `getWorkspaceSymbols` in
@@ -261,6 +267,8 @@ import { ISCMService, ISCMViewService } from "../contrib/scm/common/scm.js";
 import { WorkspaceSymbolProviderRegistry } from "../contrib/search/common/search.js";
 
 import { ITaskService } from "../contrib/tasks/common/taskService.js";
+
+import { ProblemMatcherRegistry } from "../contrib/tasks/common/problemMatcher.js";
 
 import { ITerminalService } from "../contrib/terminal/browser/terminal.js";
 
@@ -918,6 +926,12 @@ export const ExposeAccessor = (InstantiationService) => {
 			Statusbar: Resolve(InstantiationService, IStatusbarService),
 
 			Storage: Resolve(InstantiationService, IStorageService),
+
+			// The tasks module's problem-matcher registry singleton. Its
+			// `readyPromise` waits for the `problemMatchers` extension-point
+			// handler; Land's workbench never processes extension-point
+			// contributions, so Sky's `InstallTaskService` releases the gate.
+			ProblemMatcherRegistry: ProblemMatcherRegistry,
 
 			TaskService: Resolve(InstantiationService, ITaskService),
 
