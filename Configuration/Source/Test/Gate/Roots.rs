@@ -5,16 +5,16 @@
 //! - `Const`: the default root, `vs/base/test/common` — the DOM-free
 //!   base/common batch of the original VS Code suite.
 //! - `Fn() -> anyhow::Result<Vec<String>>`: reads `LandTestRoots`
-//!   (comma-separated, trimmed, de-duplicated; `Const` when unset or blank)
-//!   and refuses a root that is not a relative `vs/...` directory with a
+//!   (comma-separated, trimmed, de-duplicated; `Const` when unset or blank) and
+//!   refuses a root that is not a relative `vs/...` directory with a
 //!   `test`/`tests` segment, no empty/`.`/`..` segment, no backslash and no
 //!   colon.
 //!
 //! ## Limits
 //!
-//! - A root names a directory under `<Dependency>/<Source>`; it is not a
-//!   glob and not a single file. A root that does not exist is refused later
-//!   by `Stage::Run::Fn`, before any compile.
+//! - A root names a directory under `<Dependency>/<Source>`; it is not a glob
+//!   and not a single file. A root that does not exist is refused later by
+//!   `Stage::Run::Fn`, before any compile.
 //! - Validation refuses only obviously unsafe roots; it does not prove the
 //!   directory contains tests (the manifest count reports zero instead).
 //!

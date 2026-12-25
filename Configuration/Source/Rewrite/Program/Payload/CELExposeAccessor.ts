@@ -871,6 +871,12 @@ export const ExposeAccessor = (InstantiationService) => {
 				IPaneCompositePartService,
 			),
 
+			// The tasks module's problem-matcher registry singleton. Its
+			// `readyPromise` waits for the `problemMatchers` extension-point
+			// handler; Land's workbench never processes extension-point
+			// contributions, so Sky's `InstallTaskService` releases the gate.
+			ProblemMatcherRegistry: ProblemMatcherRegistry,
+
 			Product: Resolve(InstantiationService, IProductService),
 
 			Progress: Resolve(InstantiationService, IProgressService),
@@ -926,12 +932,6 @@ export const ExposeAccessor = (InstantiationService) => {
 			Statusbar: Resolve(InstantiationService, IStatusbarService),
 
 			Storage: Resolve(InstantiationService, IStorageService),
-
-			// The tasks module's problem-matcher registry singleton. Its
-			// `readyPromise` waits for the `problemMatchers` extension-point
-			// handler; Land's workbench never processes extension-point
-			// contributions, so Sky's `InstallTaskService` releases the gate.
-			ProblemMatcherRegistry: ProblemMatcherRegistry,
 
 			TaskService: Resolve(InstantiationService, ITaskService),
 

@@ -1,10 +1,10 @@
 # Changelog - [Rest][Rest] ⛱️
 
-[Rest][Rest] ⛱️ is our JS bundler - the Rust crate that compiles VS Code platform source
-into the bundled tree [Cocoon][Cocoon] 🦋 and [Sky][Sky] 🌌 load at runtime. We migrated from SWC to
-OXC in March 2026 and have been tracking the OXC API ever since. This file
-records what we built in our voice, version by version. Format adapted from
-[Keep a Changelog](https://keepachangelog.com/).
+[Rest][Rest] ⛱️ is our JS bundler - the Rust crate that compiles VS Code
+platform source into the bundled tree [Cocoon][Cocoon] 🦋 and [Sky][Sky] 🌌 load
+at runtime. We migrated from SWC to OXC in March 2026 and have been tracking the
+OXC API ever since. This file records what we built in our voice, version by
+version. Format adapted from [Keep a Changelog](https://keepachangelog.com/).
 
 ## [v2.1] - Full Workbench Lift (April 2026)
 
@@ -38,13 +38,13 @@ We tracked OXC forward, separated the binary entry point cleanly, and brought
 
 ## [v2.0] - Editor Launch (OXC Migration, March 2026)
 
-The pivotal cycle. [Rest][Rest] ⛱️ left SWC behind and rebuilt the compilation surface on
-OXC.
+The pivotal cycle. [Rest][Rest] ⛱️ left SWC behind and rebuilt the compilation
+surface on OXC.
 
 ### Added
 
-- **OXC compiler ecosystem** as [Rest][Rest] ⛱️'s bundling foundation (`be30545`,
-  2026-03-11). End of the SWC era.
+- **OXC compiler ecosystem** as [Rest][Rest] ⛱️'s bundling foundation
+  (`be30545`, 2026-03-11). End of the SWC era.
 - **Compile subcommand** for standalone TypeScript compilation (`789d672`,
   2026-03-05).
 - **Phase 3 advanced build features** (`0289235`, 2026-03-05).
@@ -65,8 +65,9 @@ OXC.
 - **Workspace dependencies adopted** (`7ab9a14`, 2026-03-04; `7804a6e`,
   2026-01-30) so [Rest][Rest] ⛱️ stops carrying its own pinned versions.
 - **Rust dependencies refreshed** (`a01cb9a`, 2026-02-27).
-- **Workbench fix** (`90c1470`, 2026-02-14) - the consumer side in [Mountain][Mountain] ⛰️
-  learned to drive [Rest][Rest] ⛱️ cleanly during the editor-launch boot path.
+- **Workbench fix** (`90c1470`, 2026-02-14) - the consumer side in
+  [Mountain][Mountain] ⛰️ learned to drive [Rest][Rest] ⛱️ cleanly during the
+  editor-launch boot path.
 
 ### Fixed (January 2026 Stability Sweep)
 
@@ -111,16 +112,16 @@ work - the OXC pivot was still 14 months away.
 
 Initial scaffold and SWC integration. The early September commits (`31c95a1`,
 `0699527`, `2b1d2ad`, `f299f47`, etc., 2024-09-14 through 2024-09-21)
-established the bundler shape. Through this window [Rest][Rest] ⛱️ existed as a standalone
-repository (`BinaryRest` per the first PR), before being absorbed into the Land
-monorepo's Element layout.
+established the bundler shape. Through this window [Rest][Rest] ⛱️ existed as a
+standalone repository (`BinaryRest` per the first PR), before being absorbed
+into the Land monorepo's Element layout.
 
 ## [v0.0] - Project Inception (September 2024)
 
-First commit (`31c95a1`, 2024-09-14). [Rest][Rest] ⛱️ started life as the JS bundler we
-needed to feed Output the VS Code platform code [Cocoon][Cocoon] 🦋 would later consume. The
-implementation rode SWC for the first seventeen months before the OXC migration
-in v2.0.
+First commit (`31c95a1`, 2024-09-14). [Rest][Rest] ⛱️ started life as the JS
+bundler we needed to feed Output the VS Code platform code [Cocoon][Cocoon] 🦋
+would later consume. The implementation rode SWC for the first seventeen months
+before the OXC migration in v2.0.
 
 ---
 

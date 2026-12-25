@@ -14,8 +14,8 @@
 //!   dependency exists only as a sibling beside that real directory, never in
 //!   the workspace `node_modules` root; both packages are placed into
 //!   `Destination`. A host-compatible optional dependency is placed, an
-//!   optional dependency whose `os` rejects this host is skipped, and an
-//!   absent optional dependency is skipped silently without failing.
+//!   optional dependency whose `os` rejects this host is skipped, and an absent
+//!   optional dependency is skipped silently without failing.
 //! - `MUST NOT` share a fixture directory: each test owns and clears
 //!   `CARGO_TARGET_TMPDIR/Modules/<Name>` (mechanism: `Fixture`).
 //!
@@ -57,7 +57,12 @@ fn Fixture(Name:&str) -> PathBuf {
 }
 
 /// Writes a minimal package manifest with the given runtime dependencies.
-fn Package(Directory:&Path, Name:&str, Version:&str, Dependencies:&[(&str, &str)]) {
+fn Package(
+	Directory:&Path,
+	Name:&str,
+	Version:&str,
+	Dependencies:&[(&str, &str)],
+) {
 	std::fs::create_dir_all(Directory).expect("the package dir is creatable");
 
 	let Deps:Vec<String> = Dependencies
@@ -142,9 +147,7 @@ fn Link(Directory:&Path, Target:&Path) {
 struct WorkingDirectory(PathBuf);
 
 impl Drop for WorkingDirectory {
-	fn drop(&mut self) {
-		let _ = std::env::set_current_dir(&self.0);
-	}
+	fn drop(&mut self) { let _ = std::env::set_current_dir(&self.0); }
 }
 
 /// The resolver walks the requiring package's real directory, including the

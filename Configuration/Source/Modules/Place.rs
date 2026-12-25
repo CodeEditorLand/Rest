@@ -25,10 +25,8 @@ pub fn Fn(
 	// package inside the virtual store rather than in a workspace
 	// `node_modules` root, so children are resolved from the parent first and
 	// the workspace roots only as a fallback.
-	let mut Queue:Vec<(String, Option<PathBuf>, bool)> = Names
-		.iter()
-		.map(|Name| (Name.clone(), None, false))
-		.collect();
+	let mut Queue:Vec<(String, Option<PathBuf>, bool)> =
+		Names.iter().map(|Name| (Name.clone(), None, false)).collect();
 
 	while let Some((Name, From, Optional)) = Queue.pop() {
 		if Resolved.iter().any(|Each| Each.Name == Name)
@@ -38,15 +36,14 @@ pub fn Fn(
 			continue;
 		}
 
-		let Directory = From
-			.as_deref()
-			.and_then(|Parent| ResolveFrom(Parent, &Name))
-			.or_else(|| {
-				Roots
-					.iter()
-					.map(|Root| Root.join(&Name))
-					.find(|Directory| Directory.join("package.json").is_file())
-			});
+		let Directory =
+			From.as_deref()
+				.and_then(|Parent| ResolveFrom(Parent, &Name))
+				.or_else(|| {
+					Roots.iter().map(|Root| Root.join(&Name)).find(
+						|Directory| Directory.join("package.json").is_file(),
+					)
+				});
 
 		let Directory = match Directory {
 			Some(Directory) => Directory,
@@ -71,7 +68,9 @@ pub fn Fn(
 
 		let Manifest = std::fs::read_to_string(Directory.join("package.json"))
 			.ok()
-			.and_then(|Raw| serde_json::from_str::<serde_json::Value>(&Raw).ok());
+			.and_then(|Raw| {
+				serde_json::from_str::<serde_json::Value>(&Raw).ok()
+			});
 
 		if let Some(Parsed) = &Manifest {
 			// An optional dependency whose `os`/`cpu`/`libc` constraints reject
@@ -92,7 +91,7 @@ pub fn Fn(
 					Parsed.get(Field).and_then(|Each| Each.as_object())
 				{
 					for Child in Map.keys() {
-						if !Queue.iter().any(|(Each, _, _)| Each == Child) {
+						if !Queue.iter().any(|(Each, ..)| Each == Child) {
 							Queue.push((
 								Child.clone(),
 								Some(RealDirectory.clone()),
@@ -180,7 +179,8 @@ fn HostCompatible(Manifest:&serde_json::Value) -> bool {
 /// Node's package constraint rule: a positive list must match at least one
 /// entry, and any `!`-prefixed entry that matches rejects the host.
 fn Constraint(Manifest:&serde_json::Value, Field:&str, Host:&str) -> bool {
-	let Some(List) = Manifest.get(Field).and_then(|Each| Each.as_array()) else {
+	let Some(List) = Manifest.get(Field).and_then(|Each| Each.as_array())
+	else {
 		return true;
 	};
 

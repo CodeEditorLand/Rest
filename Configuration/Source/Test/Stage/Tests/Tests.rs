@@ -11,8 +11,8 @@
 //!
 //! ## Limits
 //!
-//! - `Harness::Fn` and `Manifest::Fn` touch the filesystem and are exercised
-//!   by a `LandTestMode` build and the harness `selftest.mjs`; only the pure
+//! - `Harness::Fn` and `Manifest::Fn` touch the filesystem and are exercised by
+//!   a `LandTestMode` build and the harness `selftest.mjs`; only the pure
 //!   leaves are unit-tested here.
 
 use super::{Harness, Layer};
@@ -25,10 +25,7 @@ fn Layer_Is_Read_After_The_First_Test_Segment() {
 
 	assert_eq!(Layer::Fn("vs/base/test/node/fs.test"), "node");
 
-	assert_eq!(
-		Layer::Fn("vs/workbench/test/electron-main/x.test"),
-		"electron"
-	);
+	assert_eq!(Layer::Fn("vs/workbench/test/electron-main/x.test"), "electron");
 
 	assert_eq!(Layer::Fn("vs/base/common/strings.test"), "unknown");
 

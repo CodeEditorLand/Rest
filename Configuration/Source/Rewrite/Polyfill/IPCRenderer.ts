@@ -722,15 +722,15 @@ function ExtensionIdentifier(Value: unknown): { id: string } | undefined {
 const DefaultProfileExtensionsResource = {
 	$mid: 1,
 
-	scheme: "vscode-userdata",
-
 	authority: "",
+
+	fragment: "",
 
 	path: "/User/extensions.json",
 
 	query: "",
 
-	fragment: "",
+	scheme: "vscode-userdata",
 };
 
 /**
@@ -807,10 +807,10 @@ function MapInstallExtensionsEvent(Payload: unknown): unknown {
 	const Result: Record<string, unknown> = {
 		identifier: Identifier,
 
-		profileLocation: ProfileLocationOf(Obj),
-
 		// InstallOperation.Install (VS Code's enum: None=1, Install=2).
 		operation: 2,
+
+		profileLocation: ProfileLocationOf(Obj),
 	};
 
 	if (Obj.local && typeof Obj.local === "object") Result.local = Obj.local;

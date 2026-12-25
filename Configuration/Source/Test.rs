@@ -34,12 +34,12 @@
 //!   Rest binary but reaches no output unless the variable is set.
 //! - Only `Rest Server` runs the stage; the `Rest Compile` and `Rest Walk`
 //!   verbs are unchanged and never stage tests or the harness.
-//! - Fixtures are carried for the selected roots only; a test that reads a
-//!   file outside its root needs that root added to `LandTestRoots`.
+//! - Fixtures are carried for the selected roots only; a test that reads a file
+//!   outside its root needs that root added to `LandTestRoots`.
 //! - The product gate (`Server::Gate::Exclude::Const`), the fact scan
-//!   (`Fact::Scan::File::Is_Test`) and every product rewrite pass still
-//!   exclude tests; the stage runs after all of them and is the one opt-in
-//!   seam that adds tests back.
+//!   (`Fact::Scan::File::Is_Test`) and every product rewrite pass still exclude
+//!   tests; the stage runs after all of them and is the one opt-in seam that
+//!   adds tests back.
 //!
 //! Because: the upstream suite is excluded from the product tree at every
 //! seam; an opt-in stage at the end of `Server::Run::Fn` is the one place
@@ -50,5 +50,4 @@ pub mod Gate;
 pub mod Stage;
 
 pub use Gate::*;
-
 pub use Stage::*;

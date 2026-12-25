@@ -4,16 +4,16 @@
 //!
 //! - `Fn(<Paths>, <Config>) -> anyhow::Result<()>`: for each root from
 //!   `Gate::Roots::Fn`, compiles `<Dependency>/<Source>/<root>` into
-//!   `<Target>/<Out>/<root>` with the product compiler `<Config>` and the
-//!   test exclusions (`Gate::Exclude::Fn`), carrying that root's non-code
-//!   fixtures; then stages the harness into `<Target>/<Out>/vs/land-test/`,
-//!   writes `manifest.json` there, and prints one `test-mode` line per phase.
+//!   `<Target>/<Out>/<root>` with the product compiler `<Config>` and the test
+//!   exclusions (`Gate::Exclude::Fn`), carrying that root's non-code fixtures;
+//!   then stages the harness into `<Target>/<Out>/vs/land-test/`, writes
+//!   `manifest.json` there, and prints one `test-mode` line per phase.
 //! - Refuses a root that does not exist under the source tree, a compile
-//!   diagnostic, a missing harness source, or a manifest write failure as
-//!   `Err` (mechanism: `anyhow::Result` and `?`).
+//!   diagnostic, a missing harness source, or a manifest write failure as `Err`
+//!   (mechanism: `anyhow::Result` and `?`).
 //! - `MUST` write only under `<Target>/<Out>`: `Paths.Target` is the staging
-//!   root when `Server::Run::Fn` calls this, so the final tree is replaced
-//!   only by `Staging::Swap::Fn` (mechanism: every path joins onto
+//!   root when `Server::Run::Fn` calls this, so the final tree is replaced only
+//!   by `Staging::Swap::Fn` (mechanism: every path joins onto
 //!   `Paths.Target`/`Paths.Out`).
 //!
 //! ## Limits

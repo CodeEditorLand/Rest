@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Module>) -> &'static str`: the segment after the first `test`
-//!   segment of a module id — `common`, `browser`, `node`, `electron` (any
-//!   `electron*` segment) or `unknown`.
+//! - `Fn(<Module>) -> &'static str`: the segment after the first `test` segment
+//!   of a module id — `common`, `browser`, `node`, `electron` (any `electron*`
+//!   segment) or `unknown`.
 //!
 //! ## Limits
 //!
-//! - A module id without a `test` segment, or one whose next segment is not
-//!   one of the known layers, is `unknown`; it is still listed and runnable.
+//! - A module id without a `test` segment, or one whose next segment is not one
+//!   of the known layers, is `unknown`; it is still listed and runnable.
 //! - Only the first `test` segment counts, so a nested `test` directory inside
 //!   a layer does not change the layer.
 //!

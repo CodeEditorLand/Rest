@@ -5,8 +5,8 @@
 //! - `Default_Root_Is_The_Common_Batch`: `Roots::Const` is
 //!   `vs/base/test/common` and passes validation.
 //! - `Unsafe_Or_Non_Test_Roots_Are_Refused`: a root with `..`, an absolute
-//!   path, a drive/colon, a backslash, an empty segment or no `test` segment
-//!   is refused.
+//!   path, a drive/colon, a backslash, an empty segment or no `test` segment is
+//!   refused.
 //! - `Product_Test_Fragment_Is_The_Only_One_Lifted`: `Exclude::Fn` keeps
 //!   `node_modules` and `.d.ts`, drops `/test/`, and the product list still
 //!   carries `/test/`.
@@ -37,10 +37,7 @@ fn Unsafe_Or_Non_Test_Roots_Are_Refused() {
 		"vs\\base\\test",
 		"vs/base/test/common/",
 	] {
-		assert!(
-			Roots::Validate(Bad).is_err(),
-			"root {Bad:?} must be refused"
-		);
+		assert!(Roots::Validate(Bad).is_err(), "root {Bad:?} must be refused");
 	}
 }
 

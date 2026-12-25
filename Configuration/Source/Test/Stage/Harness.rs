@@ -11,13 +11,13 @@
 //! - `Fn(<Out>) -> anyhow::Result<usize>`: copies every `Files` entry from the
 //!   source directory into `<Out>/vs/land-test/` byte-for-byte and returns the
 //!   count.
-//! - Refuses a missing harness directory or a missing file as `Err` naming
-//!   the path (mechanism: `anyhow::anyhow!`).
+//! - Refuses a missing harness directory or a missing file as `Err` naming the
+//!   path (mechanism: `anyhow::anyhow!`).
 //!
 //! ## Limits
 //!
-//! - Copies the fixed `Files` list only; a README or test fixture placed in
-//!   the harness source directory is not staged.
+//! - Copies the fixed `Files` list only; a README or test fixture placed in the
+//!   harness source directory is not staged.
 //! - The default source path is resolved from the Rest crate root at compile
 //!   time, so a relocated Rest binary needs `LandTestHarness` to point at the
 //!   harness source directory.
@@ -31,7 +31,8 @@
 use std::path::{Path, PathBuf};
 
 /// The harness files staged into `<Out>/vs/land-test/`.
-pub const Files:&[&str] = &["harness.html", "runner.js", "bridge.js", "assert.js"];
+pub const Files:&[&str] =
+	&["harness.html", "runner.js", "bridge.js", "assert.js"];
 
 /// The directory the harness files are copied from.
 pub fn Source() -> PathBuf {

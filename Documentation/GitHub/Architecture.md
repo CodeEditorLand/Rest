@@ -21,21 +21,24 @@
 
 # [**Rest**][Rest] ⛱️ Architecture
 
-[`Rest`][Rest] ⛱️ is the JavaScript and TypeScript compiler and output-transform engine of
-the [**Land**][Land] 🏞️ Code Editor. It compiles the pinned VS Code tree with an `OXC`
-pipeline, rewrites the compiled modules so they resolve under Land, bundles the
-workbench for the [`Sky`][Sky] 🌌 shell, and owns the compiled VS Code tree in
-`Target/Microsoft/VSCode`. [`Maintain`][Maintain] 💪🏻 drives the Element (`Rest Compile`,
-`Rest Server`, `Rest WorkbenchBundle`); [`Sky`][Sky] 🌌 consumes the package
-`@codeeditorland/rest` and the `land.rest.bundle.v1` manifest.
+[`Rest`][Rest] ⛱️ is the JavaScript and TypeScript compiler and output-transform
+engine of the [**Land**][Land] 🏞️ Code Editor. It compiles the pinned VS Code
+tree with an `OXC` pipeline, rewrites the compiled modules so they resolve under
+Land, bundles the workbench for the [`Sky`][Sky] 🌌 shell, and owns the compiled
+VS Code tree in `Target/Microsoft/VSCode`. [`Maintain`][Maintain] 💪🏻 drives the
+Element (`Rest Compile`, `Rest Server`, `Rest WorkbenchBundle`); [`Sky`][Sky] 🌌
+consumes the package `@codeeditorland/rest` and the `land.rest.bundle.v1`
+manifest.
 
 - Compiles, transforms, and generates JavaScript in one allocator scope
 - Rewrites the compiled tree for the Land runtime (stylesheets, polyfills,
   service substitutions, worker URLs, telemetry endpoints, extension manifests)
-- Bundles the workbench into the [`Rest`][Rest] ⛱️–[`Sky`][Sky] 🌌 bundle protocol
+- Bundles the workbench into the [`Rest`][Rest] ⛱️–[`Sky`][Sky] 🌌 bundle
+  protocol
 - Provides the `FileProtocol` rewrite that routes `vscode-file://`,
   `vscode-userdata://`, `vscode-resource://`, and `vscode-remote://` reads and
-  writes through [Mountain][Mountain] ⛰️'s `file:read` / `file:write` and `extensions:get`
+  writes through [Mountain][Mountain] ⛰️'s `file:read` / `file:write` and
+  `extensions:get`
 
 ---
 
@@ -82,27 +85,28 @@ graph TB
     - Handles decorators, class-field transformations, JSX, and `TypeScript`
       type stripping
     - Produces output compatible with VS Code's module system
-    - Produces the compiled tree consumed by [`Maintain`][Maintain] 💪🏻, [`Cocoon`][Cocoon] 🦋 and [`Sky`][Sky] 🌌
+    - Produces the compiled tree consumed by [`Maintain`][Maintain] 💪🏻,
+      [`Cocoon`][Cocoon] 🦋 and [`Sky`][Sky] 🌌
     - Applies the rewrite, substitution, and fold passes that make the compiled
       tree run under Land
 
-| Attribute    | Value                                                                                                                                                                                                           |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Language     | `Rust` (edition 2024)                                                                                                                                                                                           |
-| Crate type   | Binary + library (`staticlib`, `cdylib`, `rlib`; library `LibraryRest`, binary [`Rest`][Rest] ⛱️)                                                                                                                          |
-| `OXC`        | `oxc_parser`, `oxc_semantic`, `oxc_transformer`, `oxc_codegen`, `oxc_ast`, `oxc_span`, `oxc_syntax` `0.163.0`                                                                                                   |
-| Bundler      | `rolldown` (workspace path)                                                                                                                                                                                     |
-| Stylesheets  | `lightningcss`                                                                                                                                                                                                  |
+| Attribute    | Value                                                                                                                                                                                                                        |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language     | `Rust` (edition 2024)                                                                                                                                                                                                        |
+| Crate type   | Binary + library (`staticlib`, `cdylib`, `rlib`; library `LibraryRest`, binary [`Rest`][Rest] ⛱️)                                                                                                                            |
+| `OXC`        | `oxc_parser`, `oxc_semantic`, `oxc_transformer`, `oxc_codegen`, `oxc_ast`, `oxc_span`, `oxc_syntax` `0.163.0`                                                                                                                |
+| Bundler      | `rolldown` (workspace path)                                                                                                                                                                                                  |
+| Stylesheets  | `lightningcss`                                                                                                                                                                                                               |
 | Dependencies | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Hosted`, `Lexeme`, `Operational`, `Projective`, `Store`, `Style`, `Syntactic`, `clap`, `rayon`, `notify`, `globset`, `sha2`, `serde_json`, `tsrs_core`, `tsrs_execute` |
-| Consumed by  | [`Maintain`][Maintain] 💪🏻 (build driver), [`Cocoon`][Cocoon] 🦋 (extension host), [`Sky`][Sky] 🌌 (`@codeeditorland/rest`)                                                                                                                            |
+| Consumed by  | [`Maintain`][Maintain] 💪🏻 (build driver), [`Cocoon`][Cocoon] 🦋 (extension host), [`Sky`][Sky] 🌌 (`@codeeditorland/rest`)                                                                                                   |
 
 ---
 
 ## Architecture 🏗️
 
-[`Rest`][Rest] ⛱️ keeps its crate under `Configuration/Source/`. The binary entry parses
-the verb surface and dispatches to the module that owns the work; the library
-root declares the same module tree for embedders and tests.
+[`Rest`][Rest] ⛱️ keeps its crate under `Configuration/Source/`. The binary
+entry parses the verb surface and dispatches to the module that owns the work;
+the library root declares the same module tree for embedders and tests.
 
 ```mermaid
 graph TB
@@ -170,8 +174,8 @@ graph TB
 | `Configuration/Source/Boundary/`         | Product-plane boundary gate                                                                                                                                                                                               |
 | `Configuration/Source/Assembly.rs`       | Composite assembly: materials, requires, and provides                                                                                                                                                                     |
 | `Configuration/Source/NPM/Index.ts`      | npm entry point for `@codeeditorland/rest`                                                                                                                                                                                |
-| `Configuration/Source/Bin/Rest.ts`       | CLI wrapper that resolves and runs the platform [`Rest`][Rest] ⛱️ binary                                                                                                                                                             |
-| `Configuration/Source/prepublishOnly.sh` | Compiles this package's TypeScript into `Target/` with [Rest][Rest] ⛱️                                                                                                                                                               |
+| `Configuration/Source/Bin/Rest.ts`       | CLI wrapper that resolves and runs the platform [`Rest`][Rest] ⛱️ binary                                                                                                                                                  |
+| `Configuration/Source/prepublishOnly.sh` | Compiles this package's TypeScript into `Target/` with [Rest][Rest] ⛱️                                                                                                                                                    |
 | `Configuration/Build.rs`                 | Build script: version bake, runtime and rewrite-program TypeScript                                                                                                                                                        |
 | `Configuration/Build/`                   | Build-script helpers (`Configuration/Build/Compile.rs`, `Configuration/Build/Runtime.rs`, `Configuration/Build/Scripts.rs`, `Configuration/Build/Walk.rs`)                                                                |
 | `prepublishOnly.sh`                      | Builds the platform binary for npm publishing                                                                                                                                                                             |
@@ -247,24 +251,24 @@ gates are true only when the variable is the literal `true`
 `Compile` and `Watch` share these flags through
 `Configuration/Source/CLI/Run/Options.rs`:
 
-| Verb               | Flag / Gate                 | Default                     | Description                                                                  |
-| ------------------ | --------------------------- | --------------------------- | ---------------------------------------------------------------------------- |
-| `Compile`, `Watch` | `-i`, `--Input`             | (required for `Compile`)    | Directory of TypeScript sources                                              |
-| `Compile`, `Watch` | `-o`, `--Output`            | (required for `Compile`)    | Output directory for compiled JavaScript                                     |
-| `Compile`, `Watch` | `--Target`                  | `esnext`                    | Target ECMAScript version                                                    |
-| `Compile`, `Watch` | `--Module`                  | `esmodule`                  | Module format (`commonjs`, `esmodule`)                                       |
-| `Compile`, `Watch` | `--SourceMaps`              | `false`                     | Write `<file>.js.map` beside each module and append `//# sourceMappingURL=`  |
-| `Compile`, `Watch` | `--UseDefineForClassFields` | `false`                     | `useDefineForClassFields` (VS Code: `false`)                                 |
-| `Compile`, `Watch` | `--Minify`                  | `false`                     | Minify the generated JavaScript                                              |
-| `Compile`, `Watch` | `--Mangle`                  | `false`                     | Rename `#private` class members to short names                               |
-| `Compile`, `Watch` | `--StripComments`           | `false`                     | Drop comments from the generated JavaScript                                  |
-| `Compile`, `Watch` | `--Generated`               | `false`                     | Format and provenance-stamp emitted modules as generated output              |
-| `Compile`          | `-P`, `--Parallel`          | off                         | Compile in parallel                                                          |
-| `Compile`          | `-E`, `--Exclude`           | `node_modules,.d.ts`        | Comma-separated path fragments to skip                                       |
-| `Compile`          | `--Define`                  | none                        | Compile-time global defines (`KEY=VALUE`, repeatable)                        |
-| `Compile`          | `--DefineFile`              | none                        | File of compile-time defines, one `KEY=VALUE` per line                       |
+| Verb               | Flag / Gate                 | Default                     | Description                                                                            |
+| ------------------ | --------------------------- | --------------------------- | -------------------------------------------------------------------------------------- |
+| `Compile`, `Watch` | `-i`, `--Input`             | (required for `Compile`)    | Directory of TypeScript sources                                                        |
+| `Compile`, `Watch` | `-o`, `--Output`            | (required for `Compile`)    | Output directory for compiled JavaScript                                               |
+| `Compile`, `Watch` | `--Target`                  | `esnext`                    | Target ECMAScript version                                                              |
+| `Compile`, `Watch` | `--Module`                  | `esmodule`                  | Module format (`commonjs`, `esmodule`)                                                 |
+| `Compile`, `Watch` | `--SourceMaps`              | `false`                     | Write `<file>.js.map` beside each module and append `//# sourceMappingURL=`            |
+| `Compile`, `Watch` | `--UseDefineForClassFields` | `false`                     | `useDefineForClassFields` (VS Code: `false`)                                           |
+| `Compile`, `Watch` | `--Minify`                  | `false`                     | Minify the generated JavaScript                                                        |
+| `Compile`, `Watch` | `--Mangle`                  | `false`                     | Rename `#private` class members to short names                                         |
+| `Compile`, `Watch` | `--StripComments`           | `false`                     | Drop comments from the generated JavaScript                                            |
+| `Compile`, `Watch` | `--Generated`               | `false`                     | Format and provenance-stamp emitted modules as generated output                        |
+| `Compile`          | `-P`, `--Parallel`          | off                         | Compile in parallel                                                                    |
+| `Compile`          | `-E`, `--Exclude`           | `node_modules,.d.ts`        | Comma-separated path fragments to skip                                                 |
+| `Compile`          | `--Define`                  | none                        | Compile-time global defines (`KEY=VALUE`, repeatable)                                  |
+| `Compile`          | `--DefineFile`              | none                        | File of compile-time defines, one `KEY=VALUE` per line                                 |
 | `Watch`            | `--Live`                    | off                         | Watch the whole Land workspace, re-run affected tasks, recompile [Sky][Sky] 🌌, reload |
-| `Watch`            | `--Port`                    | `LiveReloadPort` or `35729` | Port of the live-reload endpoint                                             |
+| `Watch`            | `--Port`                    | `LiveReloadPort` or `35729` | Port of the live-reload endpoint                                                       |
 | `Watch`            | `--Variant`                 | none                        | [Sky][Sky] 🌌 shell variant the live loop builds                                       |
 
 ### Walk Flags 🚶
@@ -384,27 +388,30 @@ sequenceDiagram
     COCOON->>TREE: load compiled extension host modules
 ```
 
-- [**`Maintain`**][Maintain] 💪🏻 drives [Rest][Rest] ⛱️ through the CLI: `Rest Server` builds the compiled
-  tree, `Rest WorkbenchBundle` produces the [`Rest`][Rest] ⛱️–[`Sky`][Sky] 🌌 bundle, and
-  `Rest Compile` is the general compiler verb the Element scripts and [Maintain][Maintain] 💪🏻
-  call. [Maintain][Maintain] 💪🏻 owns the build/update/format CLI; [Rest][Rest] ⛱️ keeps its own build
-  scripts (`prepublishOnly.sh` and `Configuration/Source/prepublishOnly.sh`).
+- [**`Maintain`**][Maintain] 💪🏻 drives [Rest][Rest] ⛱️ through the CLI:
+  `Rest Server` builds the compiled tree, `Rest WorkbenchBundle` produces the
+  [`Rest`][Rest] ⛱️–[`Sky`][Sky] 🌌 bundle, and `Rest Compile` is the general
+  compiler verb the Element scripts and [Maintain][Maintain] 💪🏻 call.
+  [Maintain][Maintain] 💪🏻 owns the build/update/format CLI; [Rest][Rest] ⛱️
+  keeps its own build scripts (`prepublishOnly.sh` and
+  `Configuration/Source/prepublishOnly.sh`).
 - [**`Sky`**][Sky] 🌌 consumes the compiled tree through the package
-  `@codeeditorland/rest` and the `land.rest.bundle.v1` manifest. [`Sky`][Sky] 🌌 loads the
-  workbench from [Rest][Rest] ⛱️'s compiled package, not a separate compiled-tree Element.
-- [**`Cocoon`**][Cocoon] 🦋 loads the JavaScript produced by [Rest][Rest] ⛱️ from
-  `Target/Microsoft/VSCode/out` and the compiled extensions.
-- [**`Mountain`**][Mountain] ⛰️ supplies the runtime RPCs the rewritten tree calls:
-  `FileProtocol` routes `vscode-file://` and `vscode-userdata://` reads and
-  writes through `file:read` / `file:write`, resolves `vscode-resource://`
+  `@codeeditorland/rest` and the `land.rest.bundle.v1` manifest. [`Sky`][Sky] 🌌
+  loads the workbench from [Rest][Rest] ⛱️'s compiled package, not a separate
+  compiled-tree Element.
+- [**`Cocoon`**][Cocoon] 🦋 loads the JavaScript produced by [Rest][Rest] ⛱️
+  from `Target/Microsoft/VSCode/out` and the compiled extensions.
+- [**`Mountain`**][Mountain] ⛰️ supplies the runtime RPCs the rewritten tree
+  calls: `FileProtocol` routes `vscode-file://` and `vscode-userdata://` reads
+  and writes through `file:read` / `file:write`, resolves `vscode-resource://`
   authorities through `extensions:get` and then `file:read`, and serves
   `vscode-remote://` only for local authorities.
-- **`Target/Microsoft/VSCode`** is the compiled VS Code tree [Rest][Rest] ⛱️ owns:
-  `Target/Microsoft/VSCode/out/` holds the compiled modules,
+- **`Target/Microsoft/VSCode`** is the compiled VS Code tree [Rest][Rest] ⛱️
+  owns: `Target/Microsoft/VSCode/out/` holds the compiled modules,
   `Target/Microsoft/VSCode/extensions/` the built-in extensions, and
-  `Target/Microsoft/VSCode/node_modules/` the placed runtime packages. [`Rest`][Rest] ⛱️
-  omits `vsda` from the placed runtime and the server accepts the unsigned
-  WebSocket handshake.
+  `Target/Microsoft/VSCode/node_modules/` the placed runtime packages.
+  [`Rest`][Rest] ⛱️ omits `vsda` from the placed runtime and the server accepts
+  the unsigned WebSocket handshake.
 - **`land.rest.bundle.v1`** is the directory contract for a workbench bundle:
   the manifest declares the build identity, variant, entry, every bundle file
   with its byte length and SHA-256, the runtime roots (`vscodeFileRoot`,

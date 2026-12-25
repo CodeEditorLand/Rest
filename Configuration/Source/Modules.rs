@@ -12,8 +12,8 @@
 //! - `MUST` follow each package's `dependencies` keys into the closure,
 //!   resolving each child from the requiring package's real directory first
 //!   (nested `node_modules`, and the virtual-store sibling a pnpm link points
-//!   beside) and falling back to the workspace `node_modules` roots
-//!   (mechanism: queue of `(package, requiring directory, optional)` and
+//!   beside) and falling back to the workspace `node_modules` roots (mechanism:
+//!   queue of `(package, requiring directory, optional)` and
 //!   `ResolveFrom::Fn`).
 //! - `MUST` follow `optionalDependencies` too when they resolve and their
 //!   `os`/`cpu`/`libc` constraints accept the host; an absent or

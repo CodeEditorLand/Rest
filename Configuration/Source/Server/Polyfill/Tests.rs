@@ -19,8 +19,7 @@
 //!   mapping hard-codes `profileLocation: undefined`.
 
 /// The bundled shell polyfill source.
-const IPCRenderer: &str =
-	include_str!("../../Rewrite/Polyfill/IPCRenderer.ts");
+const IPCRenderer:&str = include_str!("../../Rewrite/Polyfill/IPCRenderer.ts");
 
 #[test]
 fn InstallEventCarriesLocalAndProfileLocation() {
@@ -48,7 +47,10 @@ fn UninstallEventCarriesProfileLocation() {
 		.map(|Offset| Start + Offset)
 		.expect("MapUninstallExtensionEvent is closed");
 
-	assert!(IPCRenderer[Start..End].contains("profileLocation: ProfileLocationOf(Obj)"));
+	assert!(
+		IPCRenderer[Start..End]
+			.contains("profileLocation: ProfileLocationOf(Obj)")
+	);
 }
 
 #[test]

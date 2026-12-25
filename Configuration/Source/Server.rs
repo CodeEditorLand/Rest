@@ -34,9 +34,9 @@
 //!   `LandTestMode` is truthy (`1`, `on`, `true`, `yes`) does `Fn` call
 //!   `Test::Stage::Run::Fn(&Paths, &Profile.Config)` after every product phase
 //!   and before `Staging::Swap::Fn`, adding the selected upstream test roots
-//!   and the `vs/land-test` harness/manifest to the staged tree (mechanism:
-//!   the single call site is inside `if TestMode`). With the gate off the
-//!   staged tree is the product tree, byte for byte.
+//!   and the `vs/land-test` harness/manifest to the staged tree (mechanism: the
+//!   single call site is inside `if TestMode`). With the gate off the staged
+//!   tree is the product tree, byte for byte.
 //! - Declares two category routers and re-exports each so `Server::<Child>`
 //!   keeps naming every module directly: `Build` (`Run`, `Staging`, `Carry`,
 //!   `File`, `Map` and `Polyfill`) and `Tree` (`Gate`, `Dependency`,
@@ -44,9 +44,9 @@
 //!
 //! ## Limits
 //!
-//! - Reads the `Product`, `ProductFlavor`, `Clean`, `Disable`, `SourceMaps`
-//!   and `LandTestMode` environment flags; a caller cannot supply the layout
-//!   as a value yet.
+//! - Reads the `Product`, `ProductFlavor`, `Clean`, `Disable`, `SourceMaps` and
+//!   `LandTestMode` environment flags; a caller cannot supply the layout as a
+//!   value yet.
 //! - Producer records are written only when `../../Target/Knowledge.redb`
 //!   exists; a failed record prints and does not fail the build.
 //! - Does not roll back a failed phase; the final target is untouched until
