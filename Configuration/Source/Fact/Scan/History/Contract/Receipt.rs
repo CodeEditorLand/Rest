@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Struct`: `{ Rev, Date, Blob, Digest, Scanned, Skipped, Services,
-//!   Channels, Commands, Schemas, Ids }`; `Digest` is the SHA-256 of the sorted
+//!   Channels, Commands, Schemas, IDs }`; `Digest` is the SHA-256 of the sorted
 //!   `kind|id` list.
 //! - `MUST` carry the blob digest and the id digest so two replays can be
 //!   compared (mechanism: `ReplayText::Fn`).
@@ -11,7 +11,7 @@
 //! ## Limits
 //!
 //! - Counts rows only; the rows themselves are not part of the receipt.
-//! - `Ids` is sorted and deduplicated by the producer.
+//! - `IDs` is sorted and deduplicated by the producer.
 
 /// One replayed revision's receipt.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -47,5 +47,6 @@ pub struct Struct {
 	pub Schemas:usize,
 
 	/// The sorted `kind|id` list.
-	pub Ids:Vec<String>,
+	#[serde(rename = "Ids")]
+	pub IDs:Vec<String>,
 }

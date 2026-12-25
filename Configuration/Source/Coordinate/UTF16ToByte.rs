@@ -1,10 +1,10 @@
-//! # Coordinate::Utf16ToByte: UTF-16 position to UTF-8 byte position
+//! # Coordinate::UTF16ToByte: UTF-16 position to UTF-8 byte position
 
 /// Convert a UTF-16 position to the byte position of the same code point.
 ///
 /// Returns `None` when the position is past the end of the text or falls
 /// between the two units of a surrogate pair.
-pub fn Fn(Text:&str, At:Utf16Offset) -> Option<SourceByteOffset> {
+pub fn Fn(Text:&str, At:UTF16Offset) -> Option<SourceByteOffset> {
 	let mut Units:u32 = 0;
 
 	for (Byte, Character) in Text.char_indices() {
@@ -37,5 +37,5 @@ pub fn Fn(Text:&str, At:Utf16Offset) -> Option<SourceByteOffset> {
 
 use super::{
 	SourceByteOffset::Struct as SourceByteOffset,
-	Utf16Offset::Struct as Utf16Offset,
+	UTF16Offset::Struct as UTF16Offset,
 };

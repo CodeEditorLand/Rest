@@ -71,7 +71,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Changes[0].Added.len(),
-		A.Ids.len(),
+		A.IDs.len(),
 		"the first change row lists every id as added"
 	);
 }

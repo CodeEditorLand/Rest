@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Kind`: the owner of a changed path - `Vscode(File)` (a pinned Editor
+//! - `Kind`: the owner of a changed path - `VSCode(File)` (a pinned Editor
 //!   TypeScript module), `Rewrite(File)` (a Rest rewrite program, polyfill or
 //!   stylesheet), `Rest(File)` (a non-Rewrite Rest compiler source),
 //!   `Package(Name)` (a turbo workspace package) or `Rust` (the Mountain Rust
 //!   tree).
 //! - `Classify(Land, Packages, Path) -> Option<Kind>`: maps a changed path to
-//!   its owner (`Vscode` under `Dependency/Microsoft/Dependency/Editor/src`,
+//!   its owner (`VSCode` under `Dependency/Microsoft/Dependency/Editor/src`,
 //!   `Rewrite` under `Element/Rest/Configuration/Source/Rewrite`, `Rust` under
 //!   `Rest` for any other `.ts`/`.tsx`/`.mts`/`.cts`/`.jsx`/`.rs` under
 //!   `Element/Rest/Configuration/Source` and for `Element/Rest/Cargo.toml` or
@@ -25,7 +25,7 @@
 //!   (`Server::Product::Fn::Fn`, behind a lock so a stylesheet change can
 //!   refresh its `Drag` selectors).
 //! - `Runner::Apply(&self, Kind) -> Result<(), String>`:
-//!   - `Vscode`: compiles the one file into the Rest tree
+//!   - `VSCode`: compiles the one file into the Rest tree
 //!     (`Compiler::Lifecycle::Run::One::Fn` under the tree profile), then
 //!     realises the module with the product policy and writes the realised
 //!     bytes when they differ.
@@ -69,7 +69,7 @@
 //!
 //! ## Limits
 //!
-//! - `Vscode` compiles only the changed module; importers are served as
+//! - `VSCode` compiles only the changed module; importers are served as
 //!   compiled and resolve the new file at reload.
 //! - `Package` relies on turbo's own input hashing; it passes no `--force`.
 //! - `Rewrite` recompiles the modules the rewrite families declare; a program

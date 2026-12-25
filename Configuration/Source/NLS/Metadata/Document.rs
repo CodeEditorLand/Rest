@@ -23,7 +23,7 @@ pub fn Fn(Modules:&[Module]) -> serde_json::Value {
 		Keys.insert(
 			Each.ModuleID.clone(),
 			serde_json::Value::Array(
-				Each.Keys.iter().map(|Key| Key.To_Json()).collect(),
+				Each.Keys.iter().map(|Key| Key.To_JSON()).collect(),
 			),
 		);
 

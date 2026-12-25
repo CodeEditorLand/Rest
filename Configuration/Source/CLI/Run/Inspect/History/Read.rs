@@ -13,7 +13,7 @@
 
 /// Read every JSONL receipt already written to `Out`.
 pub(super) fn Fn(
-	Out:&FsPath,
+	Out:&FSPath,
 ) -> anyhow::Result<Vec<crate::Fact::Scan::History::Contract::Receipt::Struct>>
 {
 	let Text = std::fs::read_to_string(Out).map_err(|Each| {
@@ -40,4 +40,4 @@ pub(super) fn Fn(
 	Ok(Rows)
 }
 
-use std::path::Path as FsPath;
+use std::path::Path as FSPath;

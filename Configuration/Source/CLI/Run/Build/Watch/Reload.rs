@@ -4,19 +4,19 @@
 //!
 //! - `State`: the shared dev-session record (`Root`, `Payload`, `Packages`,
 //!   `Last`, `Error`, `Reloads`) served at `/_dev/state`.
-//! - `Server { Port, Sender, Mounts, State, Tls }`: the bound loopback
-//!   endpoint; `Tls` records whether it speaks HTTPS.
+//! - `Server { Port, Sender, Mounts, State, TLS }`: the bound loopback
+//!   endpoint; `TLS` records whether it speaks HTTPS.
 //! - `Fn(Port) -> anyhow::Result<Server>`: binds `127.0.0.1:Port` (port `0`
 //!   picks a free port; `Server.Port` carries the bound one) with an empty
 //!   mount table - the SSE + reload endpoint alone (plain HTTP, tests).
 //! - `Fn_Mounted(Port, Mounts, State) -> anyhow::Result<Server>`: the same with
 //!   the working-tree mount table (`Mount::Table`) - serves the app and its
 //!   assets from disk over plain HTTP.
-//! - `Fn_Mounted_Tls(Port, Mounts, State, TlsDir) -> anyhow::Result<Server>`:
+//! - `Fn_Mounted_TLS(Port, Mounts, State, TLSDir) -> anyhow::Result<Server>`:
 //!   the same over HTTPS. A loopback certificate (`localhost`, `127.0.0.1`) is
-//!   loaded from `TlsDir/dev-server.pem` + `dev-server-key.pem` (or
-//!   `TlsDir/cert.pem` + `key.pem`) when present, else generated with `rcgen`
-//!   and written to `TlsDir/dev-server.pem` + `dev-server-key.pem` so it
+//!   loaded from `TLSDir/dev-server.pem` + `dev-server-key.pem` (or
+//!   `TLSDir/cert.pem` + `key.pem`) when present, else generated with `rcgen`
+//!   and written to `TLSDir/dev-server.pem` + `dev-server-key.pem` so it
 //!   persists and can be staged/trusted once.
 //! - Requests:
 //!   - `GET /events`: `text/event-stream`, one `data: reload` line per
@@ -29,7 +29,7 @@
 //!     `Cross-Origin-Resource-Policy: cross-origin`; a miss is a `404` JSON
 //!     (never an HTML fallback).
 //! - Refuses a bind failure as `Err`; refuses a non-GET/HEAD method with `405`.
-//! - `Server::Url(&self) -> String`: `https://127.0.0.1:<Port>` for the TLS server,
+//! - `Server::URL(&self) -> String`: `https://127.0.0.1:<Port>` for the TLS server,
 //!   `http://127.0.0.1:<Port>` otherwise.
 //! - `Server::Broadcast(&self)`: sends one reload to every connected client and
 //!   counts it in `State.Reloads`.
@@ -42,10 +42,10 @@
 //! - The certificate is self-signed: a webview must accept the loopback trust
 //!   (Wry's navigation delegate does for `localhost`/`127.0.0.1`).
 
-pub mod Http;
+pub mod HTTP;
 
 pub mod Listen;
 
 pub mod Session;
 
-pub mod Tls;
+pub mod TLS;

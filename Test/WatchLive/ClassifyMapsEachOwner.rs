@@ -22,7 +22,7 @@ pub fn Fn() {
 
 	let Source = Write("Element/Demo/Source/a.ts", "export const A = 1;\n");
 
-	let Vscode = Write(
+	let VSCode = Write(
 		"Dependency/Microsoft/Dependency/Editor/src/vs/a.ts",
 		"export const B = 1;\n",
 	);
@@ -60,8 +60,8 @@ pub fn Fn() {
 
 	assert!(
 		matches!(
-			Pipeline::Owner::Classify::Fn(Land, &Packages, &Vscode),
-			Some(Pipeline::Kind::Enum::Vscode(_))
+			Pipeline::Owner::Classify::Fn(Land, &Packages, &VSCode),
+			Some(Pipeline::Kind::Enum::VSCode(_))
 		),
 		"Editor src .ts is Vscode"
 	);
@@ -113,7 +113,7 @@ use std::time::Duration;
 use clap::Parser;
 use LibraryRest::{
 	CLI::{
-		Parser::Root as CliRoot,
+		Parser::Root as CLIRoot,
 		Run::Build::Watch::{
 			Inject,
 			Mount,

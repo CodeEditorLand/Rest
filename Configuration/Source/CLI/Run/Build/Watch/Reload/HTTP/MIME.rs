@@ -1,4 +1,4 @@
-//! # CLI::Run::Build::Watch::Reload::Http::Mime: content type by extension
+//! # CLI::Run::Build::Watch::Reload::HTTP::MIME: content type by extension
 //!
 //! ## Contract
 //!

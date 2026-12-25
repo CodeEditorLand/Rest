@@ -31,7 +31,7 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	println!(
 		"export __LAND_DEFINES__={}",
-		Quote::Fn(&Common::Build::Define::Json::Fn(&Env))
+		Quote::Fn(&Common::Build::Define::JSON::Fn(&Env))
 	);
 
 	Ok(())

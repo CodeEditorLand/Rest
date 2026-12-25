@@ -75,10 +75,10 @@
  *   instances as their short keys) so Sky's Testing bridge can register run
  *   profiles and apply live run updates to the workbench result service.
  *   `TestCoverage`/`IFileCoverage` expose the workbench coverage class and
- *   deserializer, and `ApplyTestCoverage(Run, TaskId, Coverage)` appends one
+ *   deserializer, and `ApplyTestCoverage(Run, TaskID, Coverage)` appends one
  *   serialized `IFileCoverage` to the live task's `coverage` observable
  *   (creating the `TestCoverage` on first append). The constructed
- *   `TestCoverage`'s `getCoverageDetails(Id, TestId, Token)` relays through
+ *   `TestCoverage`'s `getCoverageDetails(ID, TestID, Token)` relays through
  *   `MountainIPCInvoke` `cocoon:request` method `test.getCoverageDetails`
  *   (`{ coverageId, testId }`) to Cocoon's `ExtHostTesting.$getCoverageDetails`
  *   reverse route and deserializes the returned detail DTOs with
@@ -418,18 +418,18 @@ const SnapshotViewRegistry = () => {
 
 		const Locations = Containers?.all ?? [];
 
-		const ContainerIds = Locations.map((Location) =>
+		const ContainerIDs = Locations.map((Location) =>
 			String(Location?.id ?? "<no-id>"),
 		);
 
-		const ViewIds = [];
+		const ViewIDs = [];
 
 		try {
 			for (const Location of Locations) {
 				const Children = Views?.getViews?.(Location) ?? [];
 
 				for (const View of Children) {
-					ViewIds.push(String(View?.id ?? "<no-id>"));
+					ViewIDs.push(String(View?.id ?? "<no-id>"));
 				}
 			}
 		} catch {
@@ -437,13 +437,13 @@ const SnapshotViewRegistry = () => {
 		}
 
 		return {
-			containerSample: ContainerIds,
+			containerSample: ContainerIDs,
 
-			containers: ContainerIds.length,
+			containers: ContainerIDs.length,
 
-			viewSample: ViewIds,
+			viewSample: ViewIDs,
 
-			views: ViewIds.length,
+			views: ViewIDs.length,
 		};
 	} catch (Error) {
 		return {
@@ -508,14 +508,14 @@ export const ExposeAccessor = (InstantiationService) => {
 				IAiSettingsSearchService,
 			),
 
-			ApplyTestCoverage: (Run, TaskId, Coverage) => {
+			ApplyTestCoverage: (Run, TaskID, Coverage) => {
 				try {
-					if (!Run || typeof TaskId !== "string" || !Coverage) {
+					if (!Run || typeof TaskID !== "string" || !Coverage) {
 						return false;
 					}
 
 					const Task = Array.isArray(Run.tasks)
-						? Run.tasks.find((Each) => Each?.id === TaskId)
+						? Run.tasks.find((Each) => Each?.id === TaskID)
 						: undefined;
 
 					if (!Task?.coverage) return false;
@@ -542,15 +542,15 @@ export const ExposeAccessor = (InstantiationService) => {
 							Value = new TestCoverage(
 								Run,
 
-								TaskId,
+								TaskID,
 
 								UriIdentity,
 
 								{
 									getCoverageDetails: (
-										Id,
+										ID,
 
-										TestId,
+										TestID,
 									) =>
 										InvokeMountain(
 											"cocoon:request",
@@ -559,9 +559,9 @@ export const ExposeAccessor = (InstantiationService) => {
 												"test.getCoverageDetails",
 
 												{
-													coverageId: Id,
+													coverageId: ID,
 
-													testId: TestId ?? null,
+													testId: TestID ?? null,
 												},
 											],
 										)
@@ -1001,10 +1001,10 @@ export const ExposeAccessor = (InstantiationService) => {
 
 			ToDisposable: toDisposable,
 
-			TreeViewByViewId: (ViewId) => {
+			TreeViewByViewId: (ViewID) => {
 				try {
 					return (
-						Registry.as(ViewsRegistryID)?.getView?.(ViewId)
+						Registry.as(ViewsRegistryID)?.getView?.(ViewID)
 							?.treeView ?? null
 					);
 				} catch {

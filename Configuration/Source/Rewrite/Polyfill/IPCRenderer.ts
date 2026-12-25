@@ -703,9 +703,9 @@ function ExtensionIdentifier(Value: unknown): { id: string } | undefined {
 	if (typeof Value === "string" && Value) return { id: Value };
 
 	if (Value && typeof Value === "object") {
-		const Id = (Value as { id?: unknown }).id;
+		const ID = (Value as { id?: unknown }).id;
 
-		if (typeof Id === "string" && Id) return { id: Id };
+		if (typeof ID === "string" && ID) return { id: ID };
 	}
 
 	return undefined;

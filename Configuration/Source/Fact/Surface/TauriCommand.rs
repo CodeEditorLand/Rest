@@ -65,7 +65,7 @@ pub fn From(Text:&str, Relative:&str) -> Vec<Store::Inventory::Surface::Type> {
 		Out.push(Store::Inventory::Surface::Type {
 			Derivation:String::from("rust:tauri-command"),
 
-			ID:Store::Inventory::Surface::Id_Of::Fn(
+			ID:Store::Inventory::Surface::ID_Of::Fn(
 				&Plane, &Mechanism, &Name, "",
 			),
 

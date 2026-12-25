@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Land, Packages, Path) -> Option<Kind>`: maps a changed path to its
-//!   owner (`Vscode`, `Rewrite`, `Rest`, `Rust` or `Package`); `None` when
+//!   owner (`VSCode`, `Rewrite`, `Rest`, `Rust` or `Package`); `None` when
 //!   nothing owns it.
 //! - When `TauriDev` is set to a true value, Mountain Rust paths classify as
 //!   `None`.
@@ -26,7 +26,7 @@ pub fn Fn(
 	{
 		return match Path.extension().and_then(|Each| Each.to_str()) {
 			Some("ts" | "tsx" | "mts" | "cts") => {
-				Some(Kind::Vscode(Path.to_path_buf()))
+				Some(Kind::VSCode(Path.to_path_buf()))
 			},
 
 			_ => None,

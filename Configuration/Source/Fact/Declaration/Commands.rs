@@ -17,11 +17,11 @@
 //!
 //! ## Limits
 //!
-//! - `Module`, `Side` and `SourceSha256` are left empty; only `ID`, `Line` and
+//! - `Module`, `Side` and `SourceSHA256` are left empty; only `ID`, `Line` and
 //!   `Derivation` are filled.
 //! - Constants are collected only from `const`/`let` string literal or `TSAs`
 //!   string initializers in the same file.
-//! - Object `id` properties, class `ID` fields and `new ApiCommand(...)` are
+//! - Object `id` properties, class `ID` fields and `new APICommand(...)` are
 //!   not registration sites and emit no rows; the oracle counts only
 //!   `registerCommand`/`registerCommandAlias` calls.
 //! - Parse failures are the caller's (`Fact::Scan`) responsibility.

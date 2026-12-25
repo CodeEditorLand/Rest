@@ -1,14 +1,14 @@
 #[path = "Channels/ChannelsCollectorIsTheGenericMatcher.rs"]
 pub mod ChannelsCollectorIsTheGenericMatcher;
 
-#[path = "Channels/ChannelsCollectorResolvesAFileLocalConstChannelId.rs"]
-pub mod ChannelsCollectorResolvesAFileLocalConstChannelId;
+#[path = "Channels/ChannelsCollectorResolvesAFileLocalConstChannelID.rs"]
+pub mod ChannelsCollectorResolvesAFileLocalConstChannelID;
 
 #[path = "Channels/ChannelsCollectorResolvesAHandlerIdentifierToItsInitializer.rs"]
 pub mod ChannelsCollectorResolvesAHandlerIdentifierToItsInitializer;
 
-#[path = "Channels/ChannelsCollectorResolvesALocalObjectConstChannelId.rs"]
-pub mod ChannelsCollectorResolvesALocalObjectConstChannelId;
+#[path = "Channels/ChannelsCollectorResolvesALocalObjectConstChannelID.rs"]
+pub mod ChannelsCollectorResolvesALocalObjectConstChannelID;
 
-#[path = "Channels/ChannelsCollectorResolvesAnEnumMemberChannelIdThroughTheTable.rs"]
-pub mod ChannelsCollectorResolvesAnEnumMemberChannelIdThroughTheTable;
+#[path = "Channels/ChannelsCollectorResolvesAnEnumMemberChannelIDThroughTheTable.rs"]
+pub mod ChannelsCollectorResolvesAnEnumMemberChannelIDThroughTheTable;

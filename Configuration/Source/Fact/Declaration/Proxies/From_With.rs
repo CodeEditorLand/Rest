@@ -11,7 +11,7 @@
 //!
 //! ## Limits
 //!
-//! - `Module`, `Side` and `SourceSha256` are left empty; only `ID`,
+//! - `Module`, `Side` and `SourceSHA256` are left empty; only `ID`,
 //!   `Interface`, `Line` and `Derivation` are filled.
 
 /// Collect the proxy identifiers from one parsed program with the caller's
@@ -40,7 +40,7 @@ pub fn Fn<'a>(
 
 				Side:String::new(),
 
-				SourceSha256:None,
+				SourceSHA256:None,
 			}
 		})
 		.collect()

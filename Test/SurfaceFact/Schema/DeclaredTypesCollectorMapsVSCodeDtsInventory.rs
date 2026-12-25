@@ -21,10 +21,10 @@ pub fn Fn() {
 
 	let Rows = LibraryRest::Fact::Declaration::Schemas::Declared::Fn(&Types);
 
-	let Ids:Vec<&str> = Rows.iter().map(|Each| Each.ID.as_str()).collect();
+	let IDs:Vec<&str> = Rows.iter().map(|Each| Each.ID.as_str()).collect();
 
 	assert_eq!(
-		Ids,
+		IDs,
 		vec![
 			"vscode.d.ts#TextDocument",
 			"vscode.d.ts#CancellationTokenSource",

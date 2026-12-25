@@ -6,7 +6,7 @@
 //! - `Fn(&Struct) -> anyhow::Result<()>`: discovers the Land root and its turbo
 //!   packages (`Root`), creates the live payload directory
 //!   (`Element/Rest/Target/Dev/Rewrite`, exported as `RestPayloadDir`), starts
-//!   the HTTPS dev server (`Reload::Fn_Mounted_Tls` over `Mount::Table`: the
+//!   the HTTPS dev server (`Reload::Fn_Mounted_TLS` over `Mount::Table`: the
 //!   app and its assets served from the working tree, `/_dev/state`, `/events`,
 //!   `/reload`), reuses the Sky loopback certificate
 //!   (`Element/Sky/dev-server.pem` + `dev-server-key.pem`, generated there when

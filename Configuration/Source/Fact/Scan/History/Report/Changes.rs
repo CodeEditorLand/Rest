@@ -29,15 +29,15 @@ pub fn Fn(
 
 	for Each in Order {
 		let (Added, Removed) = match Previous {
-			None => (Each.Ids.clone(), Vec::new()),
+			None => (Each.IDs.clone(), Vec::new()),
 
 			Some(Before) => {
 				(
 					{
 						let Eliminated:Vec<String> = Each
-							.Ids
+							.IDs
 							.iter()
-							.filter(|Id| !Before.Ids.contains(Id))
+							.filter(|ID| !Before.IDs.contains(ID))
 							.cloned()
 							.collect();
 
@@ -45,9 +45,9 @@ pub fn Fn(
 					},
 					{
 						let Eliminated:Vec<String> = Before
-							.Ids
+							.IDs
 							.iter()
-							.filter(|Id| !Each.Ids.contains(Id))
+							.filter(|ID| !Each.IDs.contains(ID))
 							.cloned()
 							.collect();
 

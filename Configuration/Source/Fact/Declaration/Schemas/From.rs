@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - Leaves `ID`, `Module`, `Side` and `SourceSha256` empty or `None` for the
+//! - Leaves `ID`, `Module`, `Side` and `SourceSHA256` empty or `None` for the
 //!   scan to fill.
 
 /// Collect the declaration schemas from one parsed program.

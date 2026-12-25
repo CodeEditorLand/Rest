@@ -14,20 +14,20 @@ pub fn Fn() {
 		)],
 	};
 
-	let Json = serde_json::to_value(&Dts).expect("dts serializes");
+	let JSON = serde_json::to_value(&Dts).expect("dts serializes");
 
-	assert_eq!(Json["namespaces"].as_u64(), Some(2));
+	assert_eq!(JSON["namespaces"].as_u64(), Some(2));
 
-	assert_eq!(Json["declarations"].as_u64(), Some(3));
+	assert_eq!(JSON["declarations"].as_u64(), Some(3));
 
-	assert_eq!(Json["members"].as_u64(), Some(4));
+	assert_eq!(JSON["members"].as_u64(), Some(4));
 
-	assert_eq!(Json["surface"][0][0].as_str(), Some("workspace"));
+	assert_eq!(JSON["surface"][0][0].as_str(), Some("workspace"));
 
-	assert_eq!(Json["surface"][0][1].as_str(), Some("openTextDocument"));
+	assert_eq!(JSON["surface"][0][1].as_str(), Some("openTextDocument"));
 
 	let Back:LibraryRest::Schema::Inventory::Dts::Struct =
-		serde_json::from_value(Json).expect("dts deserializes");
+		serde_json::from_value(JSON).expect("dts deserializes");
 
 	assert_eq!(Back, Dts);
 }

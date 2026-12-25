@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Apply`: runs the action for one changed owner.
-//! - `Vscode`: compiles one pinned Editor module and realises it.
+//! - `VSCode`: compiles one pinned Editor module and realises it.
 //! - `Rewrite`: rebuilds the live payload for one Rest rewrite source.
 //! - `Refresh_Drag`: re-extracts the drag/no-drag selectors from the tree.
 //! - `Package`: re-runs turbo's `prepublishOnly` for Sky and the changed
@@ -27,4 +27,4 @@ pub mod Rewrite;
 
 pub mod Rust;
 
-pub mod Vscode;
+pub mod VSCode;

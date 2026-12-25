@@ -1,10 +1,10 @@
-//! # CLI::Run::Build::Watch::Reload::Http: bind and serve one HTTP connection
+//! # CLI::Run::Build::Watch::Reload::HTTP: bind and serve one HTTP connection
 //!
 //! ## Contract
 //!
 //! - `Bind` binds the loopback listener and serves connections, TLS when an
 //!   acceptor is given.
-//! - `Mime` maps a file extension to a content type.
+//! - `MIME` maps a file extension to a content type.
 //! - `Respond` writes one HTTP response.
 //! - `Serve` serves one connection: SSE stream, reload trigger, state or a
 //!   mounted file.
@@ -15,7 +15,7 @@
 
 pub mod Bind;
 
-pub mod Mime;
+pub mod MIME;
 
 pub mod Respond;
 

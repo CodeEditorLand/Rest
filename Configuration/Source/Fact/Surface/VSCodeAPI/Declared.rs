@@ -38,7 +38,7 @@ pub fn Fn(
 		Out.push(Store::Inventory::Surface::Type {
 			Derivation:String::from("oxc:vscode-declared"),
 
-			ID:Store::Inventory::Surface::Id_Of::Fn(
+			ID:Store::Inventory::Surface::ID_Of::Fn(
 				&Plane, &Mechanism, &Key, "",
 			),
 

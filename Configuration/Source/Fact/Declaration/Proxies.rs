@@ -21,10 +21,10 @@
 //!
 //! ## Limits
 //!
-//! - `Module`, `Side` and `SourceSha256` are left empty; only `ID`,
+//! - `Module`, `Side` and `SourceSHA256` are left empty; only `ID`,
 //!   `Interface`, `Line` and `Derivation` are filled.
 //! - `Schema::Protocol` retains only `MainThread` channels and no source spans,
-//!   so declared rows leave `Module`, `Line`, `Side` and `SourceSha256`
+//!   so declared rows leave `Module`, `Line`, `Side` and `SourceSHA256`
 //!   empty/`None`.
 //! - Parse failures are the caller's (`Fact::Scan`) responsibility.
 //!

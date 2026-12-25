@@ -20,12 +20,12 @@ pub fn Fn() {
 		"at least one declaration file is emitted"
 	);
 
-	let Uri = Out.join("vs/base/common/uri.d.ts");
+	let URI = Out.join("vs/base/common/uri.d.ts");
 
-	assert!(Uri.is_file(), "uri.d.ts is emitted under <Out>/vs/base/common");
+	assert!(URI.is_file(), "uri.d.ts is emitted under <Out>/vs/base/common");
 
 	assert!(
-		std::fs::read_to_string(&Uri)
+		std::fs::read_to_string(&URI)
 			.expect("uri.d.ts reads")
 			.contains("export declare class URI"),
 		"uri.d.ts declares the URI class"

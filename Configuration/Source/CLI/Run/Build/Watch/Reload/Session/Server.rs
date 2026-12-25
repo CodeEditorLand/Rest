@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Struct`: the bound loopback endpoint - `Port` (the bound port), `Sender`,
-//!   `Mounts`, `State` and `Tls` (whether it speaks HTTPS).
+//!   `Mounts`, `State` and `TLS` (whether it speaks HTTPS).
 //!
 //! ## Limits
 //!
-//! - `Url`, `Broadcast`, `Record` and `Mounts` live in child modules.
+//! - `URL`, `Broadcast`, `Record` and `Mounts` live in child modules.
 
 pub mod Broadcast;
 
@@ -15,7 +15,7 @@ pub mod Mounts;
 
 pub mod Record;
 
-pub mod Url;
+pub mod URL;
 
 /// The live dev server.
 pub struct Struct {
@@ -29,7 +29,7 @@ pub struct Struct {
 	pub(crate) State:Arc<Mutex<State>>,
 
 	/// Whether the listener speaks HTTPS.
-	pub Tls:bool,
+	pub TLS:bool,
 }
 
 use std::sync::{Arc, Mutex};

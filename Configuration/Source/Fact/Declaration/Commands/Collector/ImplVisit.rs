@@ -8,7 +8,7 @@
 //!   (`Action2`, `EditorAction`, `...Action`).
 //! - `Visit::visit_property_definition`: records a static `ID` on an action
 //!   class.
-//! - `Visit::visit_new_expression`: records `new ApiCommand(<id>, <internal>)`.
+//! - `Visit::visit_new_expression`: records `new APICommand(<id>, <internal>)`.
 //! - `Visit::visit_call_expression`: records `registerCommand` and
 //!   `registerCommandAlias` (bare, member, or object form),
 //!   `registerCommandAndKeybindingRule` and `registerKeybindingRule` objects,
@@ -75,7 +75,7 @@ impl<'a, 'e> Visit<'a> for Collector<'a, 'e> {
 							if Action_Option
 								&& Self::Has_Property(Object, "title")
 							{
-								if let Some(ID) = self.Resolve_Object_Id(Object)
+								if let Some(ID) = self.Resolve_Object_ID(Object)
 								{
 									self.Push_With(
 										&ID,

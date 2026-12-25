@@ -1,8 +1,8 @@
-//! # CLI::Run::Build::Watch::Reload::Session::State::Json: the state document
+//! # CLI::Run::Build::Watch::Reload::Session::State::JSON: the state document
 //!
 //! ## Contract
 //!
-//! - `Json(&self) -> String`: the JSON document `/_dev/state` returns.
+//! - `JSON(&self) -> String`: the JSON document `/_dev/state` returns.
 //!
 //! ## Limits
 //!
@@ -10,7 +10,7 @@
 
 impl State {
 	/// The JSON document `/_dev/state` returns.
-	pub fn Json(&self) -> String {
+	pub fn JSON(&self) -> String {
 		serde_json::json!({
 			"error": self.Error,
 			"last": self.Last,

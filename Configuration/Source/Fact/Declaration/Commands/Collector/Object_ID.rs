@@ -1,8 +1,8 @@
-//! # Fact::Declaration::Commands::Collector::Object_Id: the `id` of an object literal
+//! # Fact::Declaration::Commands::Collector::Object_ID: the `id` of an object literal
 //!
 //! ## Contract
 //!
-//! - `Resolve_Object_Id(&self, &ObjectExpression) -> Option<String>`: the
+//! - `Resolve_Object_ID(&self, &ObjectExpression) -> Option<String>`: the
 //!   resolved value of the first static `id` property.
 //! - `Has_Property(&ObjectExpression, &str) -> bool`: whether a static property
 //!   with the given name exists.
@@ -15,7 +15,7 @@
 
 impl<'a, 'e> Struct<'a, 'e> {
 	/// The resolved value of the first static `id` property.
-	pub(super) fn Resolve_Object_Id(
+	pub(super) fn Resolve_Object_ID(
 		&self,
 
 		Object:&ObjectExpression<'_>,

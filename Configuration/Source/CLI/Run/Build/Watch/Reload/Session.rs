@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `State`: the shared dev-session record served at `/_dev/state`; `Json`
+//! - `State`: the shared dev-session record served at `/_dev/state`; `JSON`
 //!   renders it.
 //! - `Server`: the bound loopback endpoint (`Port`, `Sender`, `Mounts`,
-//!   `State`, `Tls`) with `Url`, `Broadcast`, `Record` and `Mounts`.
+//!   `State`, `TLS`) with `URL`, `Broadcast`, `Record` and `Mounts`.
 //!
 //! ## Limits
 //!

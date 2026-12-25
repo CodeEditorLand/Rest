@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Path, Out, Cursor, GitRoot, Json) -> anyhow::Result<()>`: resolves the
+//! - `Fn(Path, Out, Cursor, GitRoot, JSON) -> anyhow::Result<()>`: resolves the
 //!   defaults, runs `Fact::Scan::History::Replay::Run::Fn` over the pinned
 //!   Editor's history for the repo-relative `Path` (normalised to `/`
 //!   separators), and prints one line per replayed receipt plus a summary, or
-//!   with `Json` the receipts, timeline and changes as JSON.
+//!   with `JSON` the receipts, timeline and changes as JSON.
 //! - `MUST` default `GitRoot` to `Layout::Default::Fn::Fn().Dependency` (the
 //!   pinned Editor tree), `Out` to `Target/History/<slug>.jsonl` and `Cursor`
 //!   to `<Out>.cursor`, where `<slug>` is `Path` with `/` -> `_` and its
@@ -14,8 +14,8 @@
 //! - `MUST` read every receipt already in `Out` when building the timeline and
 //!   change points, so a resumed run reports the full history while the
 //!   replayed count stays this run's (mechanism: JSONL read after `Run`).
-//! - `MUST` print `Receipts`, `Timeline` and `Changes` keys for `Json` and only
-//!   the human summary otherwise (mechanism: `match` on `Json`).
+//! - `MUST` print `Receipts`, `Timeline` and `Changes` keys for `JSON` and only
+//!   the human summary otherwise (mechanism: `match` on `JSON`).
 //! - Refuses a `Run` or receipt-read error by returning it (mechanism:
 //!   `anyhow::Result`).
 //!
@@ -37,7 +37,7 @@ pub fn Fn(
 
 	GitRoot:Option<&str>,
 
-	Json:bool,
+	JSON:bool,
 ) -> anyhow::Result<()> {
 	// A repository-relative path names git entries and the receipt slug, both
 	// of which are `/`-separated; a Windows shell may hand the path over with
@@ -46,7 +46,7 @@ pub fn Fn(
 
 	let Layout = crate::Layout::Default::Fn::Fn();
 
-	let GitRootPath = FsPath::new(GitRoot.unwrap_or(Layout.Dependency));
+	let GitRootPath = FSPath::new(GitRoot.unwrap_or(Layout.Dependency));
 
 	let SlugValue = Slug::Fn(&Path);
 
@@ -87,7 +87,7 @@ pub fn Fn(
 
 	let Changes = crate::Fact::Scan::History::Report::Changes::Fn(&All);
 
-	if Json {
+	if JSON {
 		println!(
 			"{}",
 			serde_json::to_string_pretty(&serde_json::json!({
@@ -147,6 +147,6 @@ pub fn Fn(
 	Ok(())
 }
 
-use std::path::{Path as FsPath, PathBuf};
+use std::path::{Path as FSPath, PathBuf};
 
 use super::{Read, Short, Slug};

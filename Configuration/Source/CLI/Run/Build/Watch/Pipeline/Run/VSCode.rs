@@ -1,8 +1,8 @@
-//! # CLI::Run::Build::Watch::Pipeline::Run::Vscode: compile one pinned module and realise it
+//! # CLI::Run::Build::Watch::Pipeline::Run::VSCode: compile one pinned module and realise it
 //!
 //! ## Contract
 //!
-//! - `Vscode(&self, <File>) -> Result<(), String>`: compiles the one file into
+//! - `VSCode(&self, <File>) -> Result<(), String>`: compiles the one file into
 //!   the Rest tree, realises the module and re-runs the tree rewrites so a
 //!   recompiled module gets its patch back.
 //!
@@ -12,7 +12,7 @@
 
 impl Runner {
 	/// Compile one pinned Editor module and realise it.
-	pub(crate) fn Vscode(&self, File:&Path) -> Result<(), String> {
+	pub(crate) fn VSCode(&self, File:&Path) -> Result<(), String> {
 		self.Compile(File)?;
 
 		let Src = self.Src();

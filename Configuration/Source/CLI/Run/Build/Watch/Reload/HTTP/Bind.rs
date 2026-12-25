@@ -1,4 +1,4 @@
-//! # CLI::Run::Build::Watch::Reload::Http::Bind: bind the loopback listener
+//! # CLI::Run::Build::Watch::Reload::HTTP::Bind: bind the loopback listener
 //!
 //! ## Contract
 //!
@@ -34,7 +34,7 @@ pub(crate) async fn Fn(
 
 	let Serve_State = State.clone();
 
-	let Tls = Acceptor.is_some();
+	let TLS = Acceptor.is_some();
 
 	tokio::spawn(async move {
 		loop {
@@ -53,13 +53,13 @@ pub(crate) async fn Fn(
 			tokio::spawn(async move {
 				match Acceptor {
 					Some(Acceptor) => {
-						let Ok(mut Tls_Stream) = Acceptor.accept(Stream).await
+						let Ok(mut TLS_Stream) = Acceptor.accept(Stream).await
 						else {
 							return;
 						};
 
 						let _ = Serve::Fn(
-							&mut Tls_Stream,
+							&mut TLS_Stream,
 							Bound,
 							Sender,
 							&Mounts,
@@ -83,7 +83,7 @@ pub(crate) async fn Fn(
 		}
 	});
 
-	Ok(Server { Port:Bound, Sender, Mounts:Mounted, State, Tls })
+	Ok(Server { Port:Bound, Sender, Mounts:Mounted, State, TLS })
 }
 
 use std::sync::{Arc, Mutex};

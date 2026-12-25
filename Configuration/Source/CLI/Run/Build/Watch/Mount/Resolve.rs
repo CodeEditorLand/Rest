@@ -4,7 +4,7 @@
 //!
 //! - `Fn(Mounts, Request_Path) -> Option<PathBuf>`: strips the query and
 //!   fragment, rejects `..` segments and rooted paths, normalizes the workbench
-//!   spellings, maps `/` to `index.html`, and matches the longest mounted `Url`
+//!   spellings, maps `/` to `index.html`, and matches the longest mounted `URL`
 //!   prefix; `None` when nothing owns the path or the request names a
 //!   directory.
 //!
@@ -48,11 +48,11 @@ pub fn Fn(Mounts:&[Entry], Request_Path:&str) -> Option<PathBuf> {
 	let mut Best:Option<(&Entry, &str)> = None;
 
 	for Entry in Mounts {
-		let Url = Entry.Url.trim_end_matches('/');
+		let URL = Entry.URL.trim_end_matches('/');
 
-		if Relative == Url {
+		if Relative == URL {
 			Best = match Best {
-				Some((Current, _)) if Current.Url.len() >= Entry.Url.len() => {
+				Some((Current, _)) if Current.URL.len() >= Entry.URL.len() => {
 					Best
 				},
 
@@ -62,9 +62,9 @@ pub fn Fn(Mounts:&[Entry], Request_Path:&str) -> Option<PathBuf> {
 			continue;
 		}
 
-		if let Some(Rest) = Relative.strip_prefix(&format!("{Url}/")) {
+		if let Some(Rest) = Relative.strip_prefix(&format!("{URL}/")) {
 			Best = match Best {
-				Some((Current, _)) if Current.Url.len() >= Entry.Url.len() => {
+				Some((Current, _)) if Current.URL.len() >= Entry.URL.len() => {
 					Best
 				},
 

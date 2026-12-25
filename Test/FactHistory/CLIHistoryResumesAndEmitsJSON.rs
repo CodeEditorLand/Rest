@@ -70,10 +70,10 @@ pub fn Fn() {
 		"the second run replays nothing"
 	);
 
-	let Json = Run(&["--Json"]);
+	let JSON = Run(&["--Json"]);
 
 	let Value:serde_json::Value =
-		serde_json::from_slice(&Json.stdout).expect("the Json output parses");
+		serde_json::from_slice(&JSON.stdout).expect("the Json output parses");
 
 	assert!(
 		Value.get("Receipts").expect("the Receipts key is present").is_array(),

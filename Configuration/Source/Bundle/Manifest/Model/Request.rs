@@ -21,7 +21,8 @@ pub struct Struct {
 
 	/// The stable identifier for this bundle build.
 	#[serde(default)]
-	pub BuildId:String,
+	#[serde(rename = "buildId")]
+	pub BuildID:String,
 
 	/// The build profile that selected this request.
 	#[serde(default)]
@@ -45,7 +46,8 @@ pub struct Struct {
 
 	/// The public base URL of the bundle directory.
 	#[serde(default)]
-	pub BaseUrl:String,
+	#[serde(rename = "baseUrl")]
+	pub BaseURL:String,
 
 	/// The Rest shim set the plan selected.
 	#[serde(default)]

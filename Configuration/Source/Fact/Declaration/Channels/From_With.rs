@@ -14,7 +14,7 @@
 //!
 //! ## Limits
 //!
-//! - `Module`, `Side` and `SourceSha256` are left empty; only `ID`, `Line`,
+//! - `Module`, `Side` and `SourceSHA256` are left empty; only `ID`, `Line`,
 //!   `Target` and `Service` are filled.
 
 /// Collect the registered channels from one parsed program with an external
@@ -60,7 +60,7 @@ pub fn Fn<'a>(
 
 			Side:String::new(),
 
-			SourceSha256:None,
+			SourceSHA256:None,
 
 			Target,
 		}

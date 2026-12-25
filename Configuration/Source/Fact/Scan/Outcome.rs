@@ -10,7 +10,7 @@
 //! ## Limits
 //!
 //! - A coverage count, not a verdict: `Skipped > 0` names no cause.
-//! - `Module`, `Side` and `SourceSha256` on the rows are filled by the caller,
+//! - `Module`, `Side` and `SourceSHA256` on the rows are filled by the caller,
 //!   not here.
 
 /// Every derived record and the coverage of the pass.

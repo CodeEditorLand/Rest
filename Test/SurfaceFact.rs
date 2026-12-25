@@ -26,7 +26,7 @@
 //!   `Schema::Protocol` channel becomes a `Store::Contract::Proxy` row with
 //!   derivation `oxc:createProxyIdentifier-declared`, the channel's shape as
 //!   `Interface` and no line.
-//! - `Declared_Types_Collector_Maps_Vscode_Dts_Inventory`: the `Schema::Types`
+//! - `Declared_Types_Collector_Maps_VSCode_Dts_Inventory`: the `Schema::Types`
 //!   interface/class/enum/alias lists become `vscode.d.ts#<Name>` schema rows
 //!   with kinds `interface`, `class`, `enum` and `type` and no members or
 //!   holes.

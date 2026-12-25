@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `SourceByteOffset::Struct`: a UTF-8 byte position in one source text.
-//! - `Utf16Offset::Struct`: a UTF-16 code-unit position in one source text.
-//! - `Utf16ToByte::Fn(&str, Utf16Offset) -> Option<SourceByteOffset>`: converts
+//! - `UTF16Offset::Struct`: a UTF-16 code-unit position in one source text.
+//! - `UTF16ToByte::Fn(&str, UTF16Offset) -> Option<SourceByteOffset>`: converts
 //!   a UTF-16 position to the byte position of the same code point.
-//! - `ByteToUtf16::Fn(&str, SourceByteOffset) -> Option<Utf16Offset>`: converts
+//! - `ByteToUTF16::Fn(&str, SourceByteOffset) -> Option<UTF16Offset>`: converts
 //!   a byte position to the UTF-16 position of the same code point.
 //! - `MUST NOT` convert implicitly between the two types: there is no `From`
 //!   impl, and conversion needs the text (mechanism: type).
@@ -18,7 +18,7 @@
 //!
 //! - Each conversion walks the text; callers converting many offsets in one
 //!   text should build a line index instead.
-//! - `Utf16ToByte` treats a position between the two units of a surrogate pair
+//! - `UTF16ToByte` treats a position between the two units of a surrogate pair
 //!   as inside the pair and returns `None`.
 //!
 //! Because: OXC reports byte spans while TypeScript and JavaScript strings
@@ -29,10 +29,10 @@
 pub mod SourceByteOffset;
 
 /// A UTF-16 code-unit position in one source text.
-pub mod Utf16Offset;
+pub mod UTF16Offset;
 
 /// Convert a UTF-16 position to the byte position of the same code point.
-pub mod Utf16ToByte;
+pub mod UTF16ToByte;
 
 /// Convert a byte position to the UTF-16 position of the same code point.
-pub mod ByteToUtf16;
+pub mod ByteToUTF16;

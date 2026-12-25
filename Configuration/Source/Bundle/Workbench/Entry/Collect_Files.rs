@@ -51,7 +51,7 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 			Bytes:Bytes.len() as u64,
 
-			Sha256:Hash_Bytes::Fn(&Bytes),
+			SHA256:Hash_Bytes::Fn(&Bytes),
 		});
 	}
 

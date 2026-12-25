@@ -39,29 +39,29 @@ pub fn Fn(
 		&Enums,
 	);
 
-	let mut Ids:Vec<String> = Vec::new();
+	let mut IDs:Vec<String> = Vec::new();
 
 	for Each in &Part.Services {
-		Ids.push(format!("service|{}", Each.ID));
+		IDs.push(format!("service|{}", Each.ID));
 	}
 
 	for Each in &Part.Channels {
-		Ids.push(format!("channel|{}", Each.ID));
+		IDs.push(format!("channel|{}", Each.ID));
 	}
 
 	for Each in &Part.Commands {
-		Ids.push(format!("command|{}", Each.ID));
+		IDs.push(format!("command|{}", Each.ID));
 	}
 
 	for Each in &Part.Schemas {
-		Ids.push(format!("schema|{}", Each.Name));
+		IDs.push(format!("schema|{}", Each.Name));
 	}
 
-	Ids.sort();
+	IDs.sort();
 
-	Ids.dedup();
+	IDs.dedup();
 
-	let Digest = Projective::File::Digest_Of::Fn(&Ids.join("\n"));
+	let Digest = Projective::File::Digest_Of::Fn(&IDs.join("\n"));
 
 	super::super::Contract::Receipt::Struct {
 		Rev:Rev.to_string(),
@@ -84,7 +84,7 @@ pub fn Fn(
 
 		Schemas:Part.Schemas.len(),
 
-		Ids,
+		IDs,
 	}
 }
 

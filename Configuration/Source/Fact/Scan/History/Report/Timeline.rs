@@ -27,10 +27,10 @@ pub fn Fn(
 	> = BBTreeMap::new();
 
 	for Each in &Order {
-		for Id in &Each.Ids {
-			let Kind = Id.split('|').next().unwrap_or("").to_string();
+		for ID in &Each.IDs {
+			let Kind = ID.split('|').next().unwrap_or("").to_string();
 
-			Seen.entry(Id.clone())
+			Seen.entry(ID.clone())
 				.and_modify(|Row| {
 					Row.Last_Rev = Each.Rev.clone();
 
@@ -40,7 +40,7 @@ pub fn Fn(
 					super::super::Contract::TimelineRow::Struct {
 						Kind,
 
-						ID:Id.clone(),
+						ID:ID.clone(),
 
 						First_Rev:Each.Rev.clone(),
 

@@ -58,7 +58,7 @@ pub fn From(
 			Out.push(Store::Inventory::Surface::Type {
 				Derivation:String::from("manifest:contributes"),
 
-				ID:Store::Inventory::Surface::Id_Of::Fn(
+				ID:Store::Inventory::Surface::ID_Of::Fn(
 					&Plane, &Mechanism, &Key, "",
 				),
 

@@ -1,4 +1,4 @@
-//! # CLI::Run::Build::Watch::Reload::Http::Serve: serve one HTTP connection
+//! # CLI::Run::Build::Watch::Reload::HTTP::Serve: serve one HTTP connection
 //!
 //! ## Contract
 //!
@@ -80,7 +80,7 @@ pub(super) async fn Fn<S:AsyncRead + AsyncWrite + Unpin>(
 
 	if Path.starts_with("/_dev/state") {
 		let Body = match State.lock() {
-			Ok(State) => State.Json(),
+			Ok(State) => State.JSON(),
 
 			Err(_) => String::from("{}"),
 		};
@@ -116,7 +116,7 @@ pub(super) async fn Fn<S:AsyncRead + AsyncWrite + Unpin>(
 		.await;
 	};
 
-	let Content_Type = Mime::Fn(&File);
+	let Content_Type = MIME::Fn(&File);
 
 	let Body:Vec<u8> = match Content_Type.starts_with("text/html") {
 		true => {
@@ -164,7 +164,7 @@ use tokio::{
 	sync::broadcast,
 };
 
-use super::{super::Session::State::Struct as State, Mime, Respond};
+use super::{super::Session::State::Struct as State, MIME, Respond};
 use crate::CLI::Run::Build::Watch::{
 	Inject::Patch_Text,
 	Mount::{Resolve, Struct as Mount_Entry},

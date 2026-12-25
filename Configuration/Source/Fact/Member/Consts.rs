@@ -4,7 +4,7 @@
 //!
 //! - `From(&Program) -> Vec<(String, String)>`: every `const NAME = 'literal'`
 //!   declarator whose name is all-caps (`A-Z`, `0-9`, `_`) or shaped (`ipc*`,
-//!   `*Channel`, `*ChannelName`, `*Id`) and whose initializer is a string
+//!   `*Channel`, `*ChannelName`, `*ID`) and whose initializer is a string
 //!   literal (or a `TSAs` string literal), as `(NAME, value)` pairs in
 //!   declaration order.
 //! - `Scan(&[(&Path, &str)]) -> BBTreeMap<String, String>`: builds the

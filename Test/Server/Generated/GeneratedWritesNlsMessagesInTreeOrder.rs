@@ -39,14 +39,14 @@ pub fn Fn() {
 
 	LibraryRest::Server::Generated::Fn(&Paths).expect("generated artefacts");
 
-	let Json:serde_json::Value = serde_json::from_str(
+	let JSON:serde_json::Value = serde_json::from_str(
 		&std::fs::read_to_string(Out.join("nls.messages.json"))
 			.expect("nls.messages.json"),
 	)
 	.expect("nls.messages.json parses");
 
 	assert_eq!(
-		Json,
+		JSON,
 		serde_json::json!(["First", "Second", "Third"]),
 		"nls.messages.json"
 	);

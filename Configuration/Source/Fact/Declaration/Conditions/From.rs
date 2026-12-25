@@ -9,7 +9,7 @@
 //!
 //! ## Limits
 //!
-//! - `Module`, `Side` and `SourceSha256` are left empty; only `Kind`,
+//! - `Module`, `Side` and `SourceSHA256` are left empty; only `Kind`,
 //!   `Expression`, `Line` and `Derivation` are filled.
 
 /// Collect the condition sites from one parsed program.

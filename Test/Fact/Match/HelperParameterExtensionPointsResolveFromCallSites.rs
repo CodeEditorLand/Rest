@@ -57,18 +57,18 @@ pub fn Fn() {
 		&Table,
 	);
 
-	let Ids:Vec<&str> =
+	let IDs:Vec<&str> =
 		Partial.ExtensionPoints.iter().map(|Each| Each.ID.as_str()).collect();
 
 	assert_eq!(
 		Partial.ExtensionPoints.len(),
 		4,
-		"the helper's four call sites yield four extension points: {Ids:?}"
+		"the helper's four call sites yield four extension points: {IDs:?}"
 	);
 
 	for Wanted in
 		["chatPromptFiles", "chatInstructions", "chatAgents", "chatSkills"]
 	{
-		assert!(Ids.contains(&Wanted), "expected {Wanted} in {Ids:?}");
+		assert!(IDs.contains(&Wanted), "expected {Wanted} in {IDs:?}");
 	}
 }

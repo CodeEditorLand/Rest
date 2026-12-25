@@ -1,9 +1,9 @@
-/// `Fn_Mounted_Tls` serves HTTPS with the persisted loopback certificate.
+/// `Fn_Mounted_TLS` serves HTTPS with the persisted loopback certificate.
 #[tokio::test]
 pub async fn Fn() {
 	let Dir = tempfile::tempdir().expect("temp dir");
 
-	let Server = Reload::Listen::Fn_Mounted_Tls::Fn(
+	let Server = Reload::Listen::Fn_Mounted_TLS::Fn(
 		0,
 		Vec::new(),
 		std::sync::Arc::new(std::sync::Mutex::new(
@@ -15,9 +15,9 @@ pub async fn Fn() {
 	.expect("bind tls");
 
 	assert!(
-		Server.Url().starts_with("https://127.0.0.1:"),
+		Server.URL().starts_with("https://127.0.0.1:"),
 		"url is https: {}",
-		Server.Url()
+		Server.URL()
 	);
 
 	let Cert_Path = Dir.path().join("dev-server.pem");
@@ -27,9 +27,9 @@ pub async fn Fn() {
 		"certificate and key are written"
 	);
 
-	let Cert_Pem = std::fs::read_to_string(&Cert_Path).expect("read cert");
+	let Cert_PEM = std::fs::read_to_string(&Cert_Path).expect("read cert");
 
-	let Cert_Block = pem::parse(&Cert_Pem).expect("parse cert");
+	let Cert_Block = pem::parse(&Cert_PEM).expect("parse cert");
 
 	let mut Roots = rustls::RootCertStore::empty();
 
@@ -53,7 +53,7 @@ pub async fn Fn() {
 		.await
 		.expect("connect");
 
-	let mut Tls = Connector
+	let mut TLS = Connector
 		.connect(
 			rustls_pki_types::ServerName::try_from("localhost")
 				.expect("server name")
@@ -63,14 +63,14 @@ pub async fn Fn() {
 		.await
 		.expect("tls handshake");
 
-	Tls.write_all(b"GET /reload HTTP/1.1\r\nHost: localhost\r\n\r\n")
+	TLS.write_all(b"GET /reload HTTP/1.1\r\nHost: localhost\r\n\r\n")
 		.await
 		.expect("write request");
 
 	let mut Buffer = vec![0u8; 512];
 
 	let Read =
-		tokio::time::timeout(Duration::from_secs(2), Tls.read(&mut Buffer))
+		tokio::time::timeout(Duration::from_secs(2), TLS.read(&mut Buffer))
 			.await
 			.expect("response arrives")
 			.expect("read response");
@@ -87,7 +87,7 @@ use std::time::Duration;
 use clap::Parser;
 use LibraryRest::{
 	CLI::{
-		Parser::Root as CliRoot,
+		Parser::Root as CLIRoot,
 		Run::Build::Watch::{
 			Inject,
 			Mount,

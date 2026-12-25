@@ -38,7 +38,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 											"oxc:channel-call",
 										),
 
-										ID:Store::Inventory::Surface::Id_Of::Fn(
+										ID:Store::Inventory::Surface::ID_Of::Fn(
 											&Plane, &Mechanism, &Key, "",
 										),
 

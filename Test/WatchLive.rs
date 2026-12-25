@@ -9,7 +9,7 @@
 //! - `reload_broadcasts_one_event_to_an_sse_client`: `Reload::Fn(0)` binds a
 //!   free port; a `GET /events` client receives the SSE headers and one `data:
 //!   reload` line after `Broadcast()`.
-//! - `mounted_tls_serves_https_and_persists_certificate`: `Reload::Fn_Mounted_Tls`
+//! - `mounted_tls_serves_https_and_persists_certificate`: `Reload::Fn_Mounted_TLS`
 //!   writes `dev-server.pem`/`dev-server-key.pem` into its TLS directory,
 //!   reports an `https://` URL, and answers a TLS client that trusts the
 //!   written certificate.
@@ -18,7 +18,7 @@
 //!   carries that text; after the variable is cleared the embedded program
 //!   returns.
 //! - `classify_maps_each_owner`: `Classify` maps a pinned Editor `.ts` to
-//!   `Vscode`, a Rewrite `.ts` to `Rewrite`, a Rest compiler source to `Rest`,
+//!   `VSCode`, a Rewrite `.ts` to `Rewrite`, a Rest compiler source to `Rest`,
 //!   a Mountain `.rs` to `Rust` and a package `Source` file to `Package`, while
 //!   Mountain files under `Target`, `node_modules`, `Documentation` or
 //!   `Configuration/Generated` (its `Water` and `Rest` trees included) are
@@ -52,10 +52,10 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-#[path = "WatchLive/InjectPatchesHtmlOnceAndReplacesThePort.rs"]
-pub mod InjectPatchesHtmlOnceAndReplacesThePort;
-#[path = "WatchLive/MountedTlsServesHttpsAndPersistsCertificate.rs"]
-pub mod MountedTlsServesHttpsAndPersistsCertificate;
+#[path = "WatchLive/InjectPatchesHTMLOnceAndReplacesThePort.rs"]
+pub mod InjectPatchesHTMLOnceAndReplacesThePort;
+#[path = "WatchLive/MountedTLSServesHTTPSAndPersistsCertificate.rs"]
+pub mod MountedTLSServesHTTPSAndPersistsCertificate;
 #[path = "WatchLive/ReloadBroadcastsOneEventToAnSseClient.rs"]
 pub mod ReloadBroadcastsOneEventToAnSseClient;
 #[path = "WatchLive/LivePayloadDirOverridesTheEmbeddedProgram.rs"]
@@ -64,7 +64,7 @@ pub mod LivePayloadDirOverridesTheEmbeddedProgram;
 pub mod ClassifyMapsEachOwner;
 #[path = "WatchLive/WatchParsesLiveAndSingleRootForms.rs"]
 pub mod WatchParsesLiveAndSingleRootForms;
-#[path = "WatchLive/MountResolvesUrlsFromHostEntry.rs"]
-pub mod MountResolvesUrlsFromHostEntry;
+#[path = "WatchLive/MountResolvesURLsFromHostEntry.rs"]
+pub mod MountResolvesURLsFromHostEntry;
 #[path = "WatchLive/DevServerServesAppAssetsStateAnd404.rs"]
 pub mod DevServerServesAppAssetsStateAnd404;

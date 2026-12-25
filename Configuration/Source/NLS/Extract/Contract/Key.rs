@@ -11,7 +11,7 @@
 
 pub mod As_str;
 
-pub mod To_Json;
+pub mod To_JSON;
 
 /// One localization key as it is written: a string literal or an info object
 /// with an optional translator comment.

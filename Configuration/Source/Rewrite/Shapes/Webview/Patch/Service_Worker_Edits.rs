@@ -34,9 +34,9 @@ pub(crate) const Const:&[(&str, &str, &str)] = &[
 	),
 	(
 		"fake.html pathname gate",
-		include_str!("../../../Webview/ServiceWorker/FakeHtmlGate.anchor.md"),
+		include_str!("../../../Webview/ServiceWorker/FakeHTMLGate.anchor.md"),
 		include_str!(
-			"../../../Webview/ServiceWorker/FakeHtmlGate.replacement.md"
+			"../../../Webview/ServiceWorker/FakeHTMLGate.replacement.md"
 		),
 	),
 ];

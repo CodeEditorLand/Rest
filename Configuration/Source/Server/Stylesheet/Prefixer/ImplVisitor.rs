@@ -5,7 +5,7 @@ impl<'i> Visitor<'i> for Struct {
 
 	fn visit_types(&self) -> VisitTypes { visit_types!(URLS) }
 
-	fn visit_url(&mut self, URL:&mut CssUrl<'i>) -> Result<(), Self::Error> {
+	fn visit_url(&mut self, URL:&mut CSSURL<'i>) -> Result<(), Self::Error> {
 		let Text = URL.url.as_ref();
 
 		if !(Text.starts_with("data:")
@@ -25,7 +25,7 @@ impl<'i> Visitor<'i> for Struct {
 
 use lightningcss::{
 	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
-	values::url::Url as CssUrl,
+	values::url::Url as CSSURL,
 	visit_types,
 	visitor::{Visit, VisitTypes, Visitor},
 };

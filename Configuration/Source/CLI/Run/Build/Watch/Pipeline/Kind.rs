@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the owner of a changed path - `Vscode(File)`, `Rewrite(File)`,
+//! - `Enum`: the owner of a changed path - `VSCode(File)`, `Rewrite(File)`,
 //!   `Rest(File)`, `Package(Name)` or `Rust`.
 //!
 //! ## Limits
@@ -12,7 +12,7 @@
 /// The owner of one changed path.
 pub enum Enum {
 	/// A pinned Editor TypeScript module.
-	Vscode(PathBuf),
+	VSCode(PathBuf),
 
 	/// A Rest rewrite program, polyfill or stylesheet.
 	Rewrite(PathBuf),

@@ -22,7 +22,7 @@
 //! - Does not filter test fixtures: every parsed declaration is collected.
 //! - Does not resolve conditional, infer, keyof, typeof or `any` types; it
 //!   records a hole instead.
-//! - Leaves `ID`, `Module`, `Side` and `SourceSha256` empty or `None` for the
+//! - Leaves `ID`, `Module`, `Side` and `SourceSHA256` empty or `None` for the
 //!   scan to fill.
 //! - `Declared` rows carry names only: `Schema::Types` keeps no line, member or
 //!   hole data, and events, namespaces, variables and functions are not mapped

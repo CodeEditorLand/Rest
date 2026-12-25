@@ -302,7 +302,7 @@ pub enum Enum {
 
 		/// Print the receipts, timeline and changes as JSON
 		#[arg(long = "Json", alias = "json")]
-		Json:bool,
+		JSON:bool,
 	},
 
 	/// Compile the VS Code server tree and place what it runs with

@@ -11,7 +11,7 @@
 //!
 //! ## Limits
 //!
-//! - Does not filter test fixtures; leaves `Module`, `Side` and `SourceSha256`
+//! - Does not filter test fixtures; leaves `Module`, `Side` and `SourceSHA256`
 //!   empty or `None` for the scan to fill.
 
 /// Collect the service declarations and referenced identifier names from one
@@ -57,7 +57,7 @@ pub fn Fn<'a>(
 
 					Side:String::new(),
 
-					SourceSha256:None,
+					SourceSHA256:None,
 
 					Symbol:Hit.Symbol,
 

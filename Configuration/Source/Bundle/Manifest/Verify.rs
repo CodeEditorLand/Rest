@@ -57,12 +57,12 @@ impl Struct {
 
 			let Digest = Hash_Bytes::Fn(&Bytes);
 
-			if Digest != Each.Sha256 {
+			if Digest != Each.SHA256 {
 				bail!(
 					"manifest file {} digest {} != {}",
 					Each.Path,
 					Digest,
-					Each.Sha256
+					Each.SHA256
 				);
 			}
 		}

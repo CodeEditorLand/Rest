@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - `Module` and `Side` are left empty; `SourceSha256` is `None`.
+//! - `Module` and `Side` are left empty; `SourceSHA256` is `None`.
 
 impl<'a, 'e> Struct<'a, 'e> {
 	/// Record one command row with an explicit derivation at the 1-based line
@@ -30,7 +30,7 @@ impl<'a, 'e> Struct<'a, 'e> {
 
 			Side:String::new(),
 
-			SourceSha256:None,
+			SourceSHA256:None,
 		});
 	}
 }

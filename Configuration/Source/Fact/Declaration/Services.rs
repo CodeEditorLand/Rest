@@ -27,7 +27,7 @@
 //!
 //! - Does not filter test fixtures: a `createDecorator('A')` in a test file is
 //!   collected like any other.
-//! - Leaves `Module`, `Side` and `SourceSha256` empty or `None` for the scan to
+//! - Leaves `Module`, `Side` and `SourceSHA256` empty or `None` for the scan to
 //!   fill; `Dependents` starts at 0.
 //! - `Side_Of` is a directory convention, not a proof of runtime side.
 //!

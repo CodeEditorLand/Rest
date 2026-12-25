@@ -9,7 +9,7 @@
 //! - `MUST` set `Module` to `<Relative>` before inspecting the text, so a
 //!   skipped file still names its file (mechanism: assignment before the
 //!   `Option` match).
-//! - `MUST` set `SourceSha256` and `Side` on Services, Channels, Schemas,
+//! - `MUST` set `SourceSHA256` and `Side` on Services, Channels, Schemas,
 //!   Proxies, Conditions and Commands (mechanism: row assignment).
 //! - Refuses a missing read (`None`) or parse diagnostic as a scan: `Skipped`
 //!   is 1 and `Scanned` stays 0 (mechanism: `let Some`/early return).
@@ -84,7 +84,7 @@ pub fn Fn(
 	for mut One in Found {
 		One.Module = Relative.to_string();
 
-		One.SourceSha256 = Some(SHA.clone());
+		One.SourceSHA256 = Some(SHA.clone());
 
 		One.Side = Side.clone();
 
@@ -103,7 +103,7 @@ pub fn Fn(
 	) {
 		One.Module = Relative.to_string();
 
-		One.SourceSha256 = Some(SHA.clone());
+		One.SourceSHA256 = Some(SHA.clone());
 
 		One.Side = Side.clone();
 
@@ -117,7 +117,7 @@ pub fn Fn(
 
 		One.Module = Relative.to_string();
 
-		One.SourceSha256 = Some(SHA.clone());
+		One.SourceSHA256 = Some(SHA.clone());
 
 		One.Side = Side.clone();
 
@@ -131,7 +131,7 @@ pub fn Fn(
 	) {
 		One.Module = Relative.to_string();
 
-		One.SourceSha256 = Some(SHA.clone());
+		One.SourceSHA256 = Some(SHA.clone());
 
 		One.Side = Side.clone();
 
@@ -143,7 +143,7 @@ pub fn Fn(
 	{
 		One.Module = Relative.to_string();
 
-		One.SourceSha256 = Some(SHA.clone());
+		One.SourceSHA256 = Some(SHA.clone());
 
 		One.Side = Side.clone();
 
@@ -157,7 +157,7 @@ pub fn Fn(
 	) {
 		One.Module = Relative.to_string();
 
-		One.SourceSha256 = Some(SHA.clone());
+		One.SourceSHA256 = Some(SHA.clone());
 
 		One.Side = Side.clone();
 
@@ -263,7 +263,7 @@ pub fn Fn(
 				Out.Surfaces.push(Store::Inventory::Surface::Type {
 					Derivation:String::from("oxc:getChannel"),
 
-					ID:Store::Inventory::Surface::Id_Of::Fn(
+					ID:Store::Inventory::Surface::ID_Of::Fn(
 						&Plane, &Mechanism, &Hit.Key, "",
 					),
 
@@ -307,7 +307,7 @@ pub fn Fn(
 				Out.Surfaces.push(Store::Inventory::Surface::Type {
 					Derivation:format!("oxc:{}", Hit.ID),
 
-					ID:Store::Inventory::Surface::Id_Of::Fn(
+					ID:Store::Inventory::Surface::ID_Of::Fn(
 						&Plane, &Mechanism, &Hit.Key, "",
 					),
 

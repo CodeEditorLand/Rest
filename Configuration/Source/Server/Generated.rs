@@ -65,9 +65,9 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 
 	let Keys_Count:usize = Modules.iter().map(|Each| Each.Keys.len()).sum();
 
-	let Json = serde_json::to_string(&Messages)?;
+	let JSON = serde_json::to_string(&Messages)?;
 
-	let Script = Serialize_Data(&Json);
+	let Script = Serialize_Data(&JSON);
 
 	let Messages_JS = Join!(&Out, "nls.messages.js");
 
@@ -81,7 +81,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 
 	let Messages_JSON = Join!(&Out, "nls.messages.json");
 
-	Write!(&Messages_JSON, format!("{Json}\n"));
+	Write!(&Messages_JSON, format!("{JSON}\n"));
 
 	let Metadata = NLS::Metadata::Document::Fn(&Modules);
 

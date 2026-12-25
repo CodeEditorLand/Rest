@@ -7,14 +7,14 @@
 //! - `With(<Text>, &Program, &BBTreeMap) ->
 //!   Vec<Store::Contract::Command::Type>`: collects ids from
 //!   `registerCommand`/`registerCommandAlias` (bare, member or object form),
-//!   `new ApiCommand`, `registerAction2`/`toAction`/`super({id})` action
+//!   `new APICommand`, `registerAction2`/`toAction`/`super({id})` action
 //!   classes and static `ID`s, and
 //!   `registerCommandAndKeybindingRule`/`registerKeybindingRule` objects, each
 //!   with the line of the call or declaration.
 //!
 //! ## Limits
 //!
-//! - `Module`, `Side` and `SourceSha256` are left empty; only `ID`, `Line` and
+//! - `Module`, `Side` and `SourceSHA256` are left empty; only `ID`, `Line` and
 //!   `Derivation` are filled.
 //! - No general constant evaluation: only literals, identifiers, static members
 //!   and object `id` properties resolve.

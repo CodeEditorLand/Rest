@@ -1,8 +1,8 @@
-//! # NLS::Extract::Contract::Key::To_Json: render the key as metadata JSON
+//! # NLS::Extract::Contract::Key::To_JSON: render the key as metadata JSON
 //!
 //! ## Contract
 //!
-//! - `To_Json(&self) -> serde_json::Value`: the key as the metadata document
+//! - `To_JSON(&self) -> serde_json::Value`: the key as the metadata document
 //!   renders it: a string, or an info object with its comment.
 //!
 //! ## Limits
@@ -12,7 +12,7 @@
 impl Enum {
 	/// The key as the metadata document renders it: a string, or an info
 	/// object with its comment.
-	pub fn To_Json(&self) -> serde_json::Value {
+	pub fn To_JSON(&self) -> serde_json::Value {
 		match self {
 			Enum::Name(Each) => serde_json::Value::String(Each.clone()),
 

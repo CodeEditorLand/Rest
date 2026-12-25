@@ -1,4 +1,4 @@
-//! # CLI::Run::Build::Watch::Reload::Http::Respond: write one HTTP response
+//! # CLI::Run::Build::Watch::Reload::HTTP::Respond: write one HTTP response
 //!
 //! ## Contract
 //!

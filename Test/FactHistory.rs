@@ -12,7 +12,7 @@
 //!   `Changes` yields one row per receipt with the added ids of the first.
 //! - `cli_history_resumes_and_emits_json`: `Rest History <Path>` writes >0
 //!   receipt lines and a cursor on the first run, appends 0 new lines on a
-//!   second run with the same cursor, and `--Json` prints an object carrying
+//!   second run with the same cursor, and `--JSON` prints an object carrying
 //!   the `Receipts`, `Timeline` and `Changes` keys.
 //! - `MUST` fail on any violation; no silent skip.
 //!
@@ -45,5 +45,5 @@
 pub mod Support;
 #[path = "FactHistory/HistoryReplaysAppTs.rs"]
 pub mod HistoryReplaysAppTs;
-#[path = "FactHistory/CliHistoryResumesAndEmitsJson.rs"]
-pub mod CliHistoryResumesAndEmitsJson;
+#[path = "FactHistory/CLIHistoryResumesAndEmitsJSON.rs"]
+pub mod CLIHistoryResumesAndEmitsJSON;

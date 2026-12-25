@@ -88,9 +88,9 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 		);
 	}
 
-	let BuildId = Request.BuildId.trim().to_string();
+	let BuildID = Request.BuildID.trim().to_string();
 
-	if BuildId.is_empty() {
+	if BuildID.is_empty() {
 		bail!("request.buildId is empty");
 	}
 
@@ -98,7 +98,7 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 		bail!("a bundled workbench must not declare externals");
 	}
 
-	let Base = Input::Normalise_Base::Fn(&Request.BaseUrl, &Variant)?;
+	let Base = Input::Normalise_Base::Fn(&Request.BaseURL, &Variant)?;
 
 	let Tree = Input::Find_Tree::Fn()?;
 
@@ -216,7 +216,7 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 		let Bundle_Manifest = Manifest {
 			Schema:Manifest_Schema::Const.to_string(),
 
-			BuildId:BuildId.clone(),
+			BuildID:BuildID.clone(),
 
 			Producer:Producer {
 				Name:String::from("Rest"),
@@ -243,7 +243,7 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 			Files,
 
 			Runtime:Runtime {
-				VscodeFileRoot:Base.clone(),
+				VSCodeFileRoot:Base.clone(),
 
 				WorkerBase:String::from("/Worker.js"),
 

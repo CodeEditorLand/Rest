@@ -87,7 +87,7 @@ use std::time::Duration;
 use clap::Parser;
 use LibraryRest::{
 	CLI::{
-		Parser::Root as CliRoot,
+		Parser::Root as CLIRoot,
 		Run::Build::Watch::{
 			Inject,
 			Mount,

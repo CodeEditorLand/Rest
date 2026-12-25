@@ -148,7 +148,7 @@ export function TauriEventListen(
 		__TAURI__?: TauriGlobal;
 
 		__TAURI_EVENT_PLUGIN_INTERNALS__?: {
-			unregisterListener?: (Event: string, EventId: number) => void;
+			unregisterListener?: (Event: string, EventID: number) => void;
 		};
 	};
 
@@ -192,13 +192,13 @@ export function TauriEventListen(
 			false,
 		),
 		target: { kind: "Any" },
-	}).then((EventId) => {
+	}).then((EventID) => {
 		return () => {
 			try {
 				Global.__TAURI_EVENT_PLUGIN_INTERNALS__?.unregisterListener?.(
 					Event,
 
-					EventId as number,
+					EventID as number,
 				);
 			} catch {
 				// The event plugin may be torn down before the unlisten runs.
@@ -206,7 +206,7 @@ export function TauriEventListen(
 
 			void Call("plugin:event|unlisten", {
 				event: Event,
-				eventId: EventId,
+				eventId: EventID,
 			}).catch(() => {});
 		};
 	});

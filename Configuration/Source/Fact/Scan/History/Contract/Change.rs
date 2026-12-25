@@ -21,9 +21,9 @@ pub struct Struct {
 	/// The author date.
 	pub Date:String,
 
-	/// Ids present here and absent in the previous (older) revision.
+	/// IDs present here and absent in the previous (older) revision.
 	pub Added:Vec<String>,
 
-	/// Ids present in the previous (older) revision and absent here.
+	/// IDs present in the previous (older) revision and absent here.
 	pub Removed:Vec<String>,
 }

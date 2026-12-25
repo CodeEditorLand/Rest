@@ -1,10 +1,10 @@
-//! # Coordinate::ByteToUtf16: UTF-8 byte position to UTF-16 position
+//! # Coordinate::ByteToUTF16: UTF-8 byte position to UTF-16 position
 
 /// Convert a byte position to the UTF-16 position of the same code point.
 ///
 /// Returns `None` when the position is past the end of the text or is not a
 /// character boundary.
-pub fn Fn(Text:&str, At:SourceByteOffset) -> Option<Utf16Offset> {
+pub fn Fn(Text:&str, At:SourceByteOffset) -> Option<UTF16Offset> {
 	let Index = At.0 as usize;
 
 	match Text.is_char_boundary(Index) {
@@ -15,7 +15,7 @@ pub fn Fn(Text:&str, At:SourceByteOffset) -> Option<Utf16Offset> {
 		true => {},
 	}
 
-	Some(Utf16Offset({
+	Some(UTF16Offset({
 		let Eliminated:usize =
 			Text[..Index].chars().map(|Each| Each.len_utf16()).sum();
 
@@ -25,5 +25,5 @@ pub fn Fn(Text:&str, At:SourceByteOffset) -> Option<Utf16Offset> {
 
 use super::{
 	SourceByteOffset::Struct as SourceByteOffset,
-	Utf16Offset::Struct as Utf16Offset,
+	UTF16Offset::Struct as UTF16Offset,
 };

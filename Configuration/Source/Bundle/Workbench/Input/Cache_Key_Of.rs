@@ -24,13 +24,13 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	let Text = [
 		Source_Digest.to_string(),
-		Request.BuildId.clone(),
+		Request.BuildID.clone(),
 		Request.Profile.clone(),
 		Request.Route.clone(),
 		Request.Variant.clone(),
 		Request.Mode.clone(),
 		Request.Entry.clone(),
-		Request.BaseUrl.clone(),
+		Request.BaseURL.clone(),
 		Request.Minify.unwrap_or(false).to_string(),
 		Request.Shims.join(","),
 		Request.Overlays.join(","),

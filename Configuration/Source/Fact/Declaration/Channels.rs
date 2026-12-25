@@ -17,7 +17,7 @@
 //!
 //! ## Limits
 //!
-//! - `Module`, `Side` and `SourceSha256` are left empty and the provider is not
+//! - `Module`, `Side` and `SourceSHA256` are left empty and the provider is not
 //!   recorded here; only `ID`, `Line`, `Target` and `Service` are filled.
 //! - Parse failures and test-fixture filtering belong to the caller
 //!   (`Fact::Scan`), not this module.

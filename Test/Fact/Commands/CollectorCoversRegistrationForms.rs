@@ -37,7 +37,7 @@ const syntheticCommand: IAction2Options = {
 };
 "#;
 
-	let Found = Ids(Source);
+	let Found = IDs(Source);
 
 	for Expected in [
 		"synthetic.register",
@@ -69,7 +69,7 @@ const syntheticCommand: IAction2Options = {
 		Const_File,
 	)]);
 
-	let Found = Ids_With(Registration, &Enums);
+	let Found = IDs_With(Registration, &Enums);
 
 	assert!(
 		Found.contains(&"synthetic.crossFile".to_string()),
@@ -165,7 +165,7 @@ const syntheticCommand: IAction2Options = {
 	);
 }
 
-fn Ids(Source:&str) -> Vec<String> {
+fn IDs(Source:&str) -> Vec<String> {
 	let Allocator = oxc_allocator::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
@@ -182,7 +182,7 @@ fn Ids(Source:&str) -> Vec<String> {
 		.collect()
 }
 
-fn Ids_With(
+fn IDs_With(
 	Source:&str,
 
 	Enums:&bbtree::unsync::BBTreeMap<String, String>,

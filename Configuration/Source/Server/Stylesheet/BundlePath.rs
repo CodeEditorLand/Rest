@@ -7,7 +7,7 @@ pub fn Fn(Out:&str) -> std::path::PathBuf {
 
 use lightningcss::{
 	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
-	values::url::Url as CssUrl,
+	values::url::Url as CSSURL,
 	visit_types,
 	visitor::{Visit, VisitTypes, Visitor},
 };

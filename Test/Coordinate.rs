@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Suite over `Coordinate::Utf16ToByte::Fn` and
-//!   `Coordinate::ByteToUtf16::Fn`: ASCII offsets coincide, a BMP character is
+//! - Suite over `Coordinate::UTF16ToByte::Fn` and
+//!   `Coordinate::ByteToUTF16::Fn`: ASCII offsets coincide, a BMP character is
 //!   two UTF-8 bytes and one UTF-16 unit, a non-BMP character is four bytes and
 //!   two units, and the end of the text converts to its length.
-//! - Refuses a position inside a surrogate pair: `Utf16ToByte` returns `None`
+//! - Refuses a position inside a surrogate pair: `UTF16ToByte` returns `None`
 //!   (mechanism: `Option`).
 //! - Refuses a position past the end in either direction with `None`
 //!   (mechanism: `Option`).
@@ -36,8 +36,8 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-#[path = "Coordinate/AsciiIsTheSameNumber.rs"]
-pub mod AsciiIsTheSameNumber;
+#[path = "Coordinate/ASCIIIsTheSameNumber.rs"]
+pub mod ASCIIIsTheSameNumber;
 #[path = "Coordinate/BmpCharacterIsTwoBytesAndOneUnit.rs"]
 pub mod BmpCharacterIsTwoBytesAndOneUnit;
 #[path = "Coordinate/NonBmpCharacterIsFourBytesAndTwoUnits.rs"]

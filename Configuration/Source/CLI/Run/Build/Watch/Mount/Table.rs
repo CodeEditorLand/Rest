@@ -20,7 +20,7 @@ pub fn Fn(Land:&Path) -> Vec<Entry> {
 			continue;
 		}
 
-		Out.push(Entry { Url:Row.To.clone(), Path:Land.join(&Row.From) });
+		Out.push(Entry { URL:Row.To.clone(), Path:Land.join(&Row.From) });
 	}
 
 	// The user extensions root (`$HOME/.fcd/extensions`) is served under
@@ -32,7 +32,7 @@ pub fn Fn(Land:&Path) -> Vec<Entry> {
 		let User = std::path::PathBuf::from(Home).join(".fcd/extensions");
 
 		if User.is_dir() {
-			Out.push(Entry { Url:String::from("Local/extensions"), Path:User });
+			Out.push(Entry { URL:String::from("Local/extensions"), Path:User });
 		}
 	}
 

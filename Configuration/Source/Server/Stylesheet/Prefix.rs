@@ -31,7 +31,7 @@ pub(crate) fn Fn(From:&std::path::Path, To:&std::path::Path) -> String {
 
 use lightningcss::{
 	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
-	values::url::Url as CssUrl,
+	values::url::Url as CSSURL,
 	visit_types,
 	visitor::{Visit, VisitTypes, Visitor},
 };

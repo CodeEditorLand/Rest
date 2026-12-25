@@ -1,10 +1,10 @@
-//! # CLI::Run::Build::Watch::Reload::Listen::Fn_Mounted_Tls: bind and serve over HTTPS
+//! # CLI::Run::Build::Watch::Reload::Listen::Fn_Mounted_TLS: bind and serve over HTTPS
 //!
 //! ## Contract
 //!
-//! - `Fn(Port, Mounts, State, TlsDir) -> anyhow::Result<Server>`: binds the
+//! - `Fn(Port, Mounts, State, TLSDir) -> anyhow::Result<Server>`: binds the
 //!   endpoint and serves `Mounts` from disk over HTTPS with the loopback
-//!   certificate persisted in `TlsDir`.
+//!   certificate persisted in `TLSDir`.
 //!
 //! ## Limits
 //!
@@ -12,7 +12,7 @@
 //!   generated/read, or the TLS config cannot be built.
 
 /// Bind the endpoint and serve `Mounts` from disk over HTTPS with the
-/// loopback certificate persisted in `TlsDir`.
+/// loopback certificate persisted in `TLSDir`.
 ///
 /// # Errors
 ///
@@ -25,9 +25,9 @@ pub async fn Fn(
 
 	State:Arc<Mutex<State>>,
 
-	TlsDir:&Path,
+	TLSDir:&Path,
 ) -> anyhow::Result<Server> {
-	Bind::Fn(Port, Mounts, State, Some(Tls_Acceptor::Fn(TlsDir)?)).await
+	Bind::Fn(Port, Mounts, State, Some(TLS_Acceptor::Fn(TLSDir)?)).await
 }
 
 use std::{
@@ -36,8 +36,8 @@ use std::{
 };
 
 use super::super::{
-	Http::Bind,
+	HTTP::Bind,
 	Session::{Server::Struct as Server, State::Struct as State},
-	Tls::Tls_Acceptor,
+	TLS::TLS_Acceptor,
 };
 use crate::CLI::Run::Build::Watch::Mount::Struct as Mount_Entry;

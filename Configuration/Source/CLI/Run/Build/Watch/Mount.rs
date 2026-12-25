@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct { Url, Path }`: one mounted destination - `Url` is a
+//! - `Struct { URL, Path }`: one mounted destination - `URL` is a
 //!   `Store::Interface::Host::Declaration::Entry` `To` (bundle-relative, e.g.
 //!   `Static/Application/vs`), `Path` is the absolute source path
 //!   (`Land/<From>`).
@@ -17,7 +17,7 @@
 //!   (`Static/Application/out/`, `Static/node_modules/`,
 //!   `Static/node_modules.asar/`, `Static/extensions.manifest.json`), maps `/`
 //!   and `/index.html` to the `index.html` row, and matches the longest mounted
-//!   `Url` prefix (`/<Url>` exact, or `/<Url>/<rest>` under a directory);
+//!   `URL` prefix (`/<URL>` exact, or `/<URL>/<rest>` under a directory);
 //!   `None` when nothing owns the path or the request names a directory.
 //! - Refuses a traversal path and an empty path as `None`.
 //!
@@ -36,7 +36,7 @@ pub mod Table;
 /// One mounted destination.
 pub struct Struct {
 	/// The bundle-relative URL prefix (`Static/Application/vs`).
-	pub Url:String,
+	pub URL:String,
 
 	/// The absolute source path on disk.
 	pub Path:PathBuf,

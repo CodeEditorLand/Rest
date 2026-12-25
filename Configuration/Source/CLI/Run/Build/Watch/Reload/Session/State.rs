@@ -7,9 +7,9 @@
 //!
 //! ## Limits
 //!
-//! - `Json` renders the record; the server owns updates.
+//! - `JSON` renders the record; the server owns updates.
 
-pub mod Json;
+pub mod JSON;
 
 /// The dev-session record served at `/_dev/state`.
 #[derive(Clone, Default)]

@@ -1,7 +1,7 @@
 /// Both the live and single-root forms parse.
 #[test]
 pub fn Fn() {
-	let Live = CliRoot::Struct::try_parse_from([
+	let Live = CLIRoot::Struct::try_parse_from([
 		"Rest",
 		"Watch",
 		"--Live",
@@ -36,7 +36,7 @@ pub fn Fn() {
 		_ => panic!("expected Watch verb"),
 	}
 
-	let Single = CliRoot::Struct::try_parse_from([
+	let Single = CLIRoot::Struct::try_parse_from([
 		"Rest", "Watch", "--Input", "in", "--Output", "out",
 	])
 	.expect("single-root `Watch` parses");
@@ -64,7 +64,7 @@ use std::time::Duration;
 use clap::Parser;
 use LibraryRest::{
 	CLI::{
-		Parser::Root as CliRoot,
+		Parser::Root as CLIRoot,
 		Run::Build::Watch::{
 			Inject,
 			Mount,

@@ -32,7 +32,7 @@ impl<'a> Struct<'a> {
 
 			Side:String::new(),
 
-			SourceSha256:None,
+			SourceSHA256:None,
 		});
 	}
 }

@@ -33,6 +33,6 @@ pub(super) fn Fn(Kind:&str, Name:&str) -> Store::Contract::Schema::Type {
 
 		Side:String::from("unknown"),
 
-		SourceSha256:None,
+		SourceSHA256:None,
 	}
 }

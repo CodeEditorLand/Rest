@@ -10,7 +10,7 @@
 //! ## Limits
 //!
 //! - `Schema::Protocol` retains only `MainThread` channels and no source spans,
-//!   so declared rows leave `Module`, `Line`, `Side` and `SourceSha256`
+//!   so declared rows leave `Module`, `Line`, `Side` and `SourceSHA256`
 //!   empty/`None`.
 
 /// Collect the declared proxy identifiers from the parsed protocol model.
@@ -34,7 +34,7 @@ pub fn Fn(
 
 				Side:String::new(),
 
-				SourceSha256:None,
+				SourceSHA256:None,
 			}
 		})
 		.collect()

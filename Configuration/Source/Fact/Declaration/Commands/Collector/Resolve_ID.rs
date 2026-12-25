@@ -1,4 +1,4 @@
-//! # Fact::Declaration::Commands::Collector::Resolve_Id: resolve a command id expression
+//! # Fact::Declaration::Commands::Collector::Resolve_ID: resolve a command id expression
 //!
 //! ## Contract
 //!
@@ -78,7 +78,7 @@ impl<'a, 'e> Struct<'a, 'e> {
 				self.Resolve_Static_Member(One)
 			},
 
-			Argument::ObjectExpression(One) => self.Resolve_Object_Id(One),
+			Argument::ObjectExpression(One) => self.Resolve_Object_ID(One),
 
 			Argument::TSAsExpression(One) => {
 				self.Resolve_Expression(&One.expression)

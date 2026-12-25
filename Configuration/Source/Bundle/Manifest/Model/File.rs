@@ -25,7 +25,7 @@ pub struct Struct {
 
 	/// The lowercase SHA-256 hex digest of the file's bytes.
 	#[serde(rename = "sha256")]
-	pub Sha256:String,
+	pub SHA256:String,
 }
 
 use serde::{Deserialize, Serialize};

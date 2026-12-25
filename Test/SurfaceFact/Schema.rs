@@ -4,8 +4,8 @@ pub mod DeclaredAPICollectorMapsModelAPIToSurfaceRows;
 #[path = "Schema/DeclaredProxiesCollectorMapsProtocolChannels.rs"]
 pub mod DeclaredProxiesCollectorMapsProtocolChannels;
 
-#[path = "Schema/DeclaredTypesCollectorMapsVscodeDtsInventory.rs"]
-pub mod DeclaredTypesCollectorMapsVscodeDtsInventory;
+#[path = "Schema/DeclaredTypesCollectorMapsVSCodeDtsInventory.rs"]
+pub mod DeclaredTypesCollectorMapsVSCodeDtsInventory;
 
 #[path = "Schema/DtsInventorySerializesWithCamelCaseKeysAndRoundTrips.rs"]
 pub mod DtsInventorySerializesWithCamelCaseKeysAndRoundTrips;

@@ -20,11 +20,11 @@ pub mod Is_Alias;
 
 pub mod Is_Register;
 
-pub mod Object_Id;
+pub mod Object_ID;
 
 pub mod Push_With;
 
-pub mod Resolve_Id;
+pub mod Resolve_ID;
 
 /// Collects command registrations from the registration and action shapes.
 pub(super) struct Struct<'a, 'e> {

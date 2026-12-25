@@ -1,21 +1,21 @@
-//! # CLI::Run::Build::Watch::Reload::Tls::Tls_Acceptor: build the TLS acceptor
+//! # CLI::Run::Build::Watch::Reload::TLS::TLS_Acceptor: build the TLS acceptor
 //!
 //! ## Contract
 //!
-//! - `Fn(<TlsDir>) -> anyhow::Result<TlsAcceptor>`: builds the TLS acceptor
-//!   from `TlsDir`, generating and saving a self-signed loopback certificate on
+//! - `Fn(<TLSDir>) -> anyhow::Result<TlsAcceptor>`: builds the TLS acceptor
+//!   from `TLSDir`, generating and saving a self-signed loopback certificate on
 //!   first use.
 //!
 //! ## Limits
 //!
 //! - The certificate is self-signed for `localhost` and `127.0.0.1` only.
 
-/// Build the TLS acceptor from `TlsDir`, generating and saving a self-signed
+/// Build the TLS acceptor from `TLSDir`, generating and saving a self-signed
 /// loopback certificate on first use.
-pub(crate) fn Fn(TlsDir:&Path) -> anyhow::Result<TlsAcceptor> {
-	let (Cert_Path, Key_Path) = Tls_Paths::Fn(TlsDir);
+pub(crate) fn Fn(TLSDir:&Path) -> anyhow::Result<TlsAcceptor> {
+	let (Cert_Path, Key_Path) = TLS_Paths::Fn(TLSDir);
 
-	let (Cert_Pem, Key_Pem) = match (Cert_Path.is_file(), Key_Path.is_file()) {
+	let (Cert_PEM, Key_PEM) = match (Cert_Path.is_file(), Key_Path.is_file()) {
 		(true, true) => {
 			(
 				std::fs::read_to_string(&Cert_Path)?,
@@ -33,24 +33,24 @@ pub(crate) fn Fn(TlsDir:&Path) -> anyhow::Result<TlsAcceptor> {
 
 			let Cert = Params.self_signed(&Key)?;
 
-			let Cert_Pem = Cert.pem();
+			let Cert_PEM = Cert.pem();
 
-			let Key_Pem = Key.serialize_pem();
+			let Key_PEM = Key.serialize_pem();
 
-			std::fs::create_dir_all(TlsDir)?;
+			std::fs::create_dir_all(TLSDir)?;
 
-			std::fs::write(&Cert_Path, &Cert_Pem)?;
+			std::fs::write(&Cert_Path, &Cert_PEM)?;
 
-			std::fs::write(&Key_Path, &Key_Pem)?;
+			std::fs::write(&Key_Path, &Key_PEM)?;
 
-			(Cert_Pem, Key_Pem)
+			(Cert_PEM, Key_PEM)
 		},
 	};
 
-	let Cert_Block = pem::parse(&Cert_Pem)
+	let Cert_Block = pem::parse(&Cert_PEM)
 		.map_err(|Each| anyhow::anyhow!("cert.pem: {Each}"))?;
 
-	let Key_Block = pem::parse(&Key_Pem)
+	let Key_Block = pem::parse(&Key_PEM)
 		.map_err(|Each| anyhow::anyhow!("key.pem: {Each}"))?;
 
 	let Cert_Der = CertificateDer::from(Cert_Block.contents().to_vec());
@@ -77,4 +77,4 @@ use rustls::ServerConfig;
 use rustls_pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
 use tokio_rustls::TlsAcceptor;
 
-use super::Tls_Paths;
+use super::TLS_Paths;

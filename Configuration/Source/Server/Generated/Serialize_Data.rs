@@ -10,10 +10,10 @@ use crate::NLS;
 /// Serialise a JSON text as ASCII: every non-ASCII scalar is written as its
 /// UTF-16 `\uXXXX` escape(s), so the JavaScript and JSON files stay ASCII and
 /// decode to the same strings.
-pub(crate) fn Fn(Json:&str) -> String {
-	let mut Out = String::with_capacity(Json.len());
+pub(crate) fn Fn(JSON:&str) -> String {
+	let mut Out = String::with_capacity(JSON.len());
 
-	for Each in Json.chars() {
+	for Each in JSON.chars() {
 		if Each.is_ascii() {
 			Out.push(Each);
 		} else {
