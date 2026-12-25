@@ -50,5 +50,4 @@ pub fn Fn() -> Vec<Selection> {
 	]
 }
 
-use super::Selection::Struct as Selection;
-use super::Subject::Enum as Subject;
+use super::{Selection::Struct as Selection, Subject::Enum as Subject};

@@ -65,5 +65,4 @@ impl Struct {
 
 use oxc_ast::ast;
 
-use super::Struct;
-use super::super::super::Contract::PropertyName;
+use super::{super::super::Contract::PropertyName, Struct};

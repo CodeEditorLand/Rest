@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Push(&mut self, <Kind>, <Start>)`: records one condition row at the
-//!   1-based line of `Start`, with `Kind` and `Expression` both set to `<Kind>`.
+//!   1-based line of `Start`, with `Kind` and `Expression` both set to
+//!   `<Kind>`.
 //!
 //! ## Limits
 //!

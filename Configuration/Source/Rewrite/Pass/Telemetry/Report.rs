@@ -1,6 +1,5 @@
 //! # Rewrite::Pass::Telemetry::Report
 
-
 /// What the telemetry pass wrote.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Struct {
@@ -11,5 +10,4 @@ pub struct Struct {
 	pub Unchanged:usize,
 }
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};

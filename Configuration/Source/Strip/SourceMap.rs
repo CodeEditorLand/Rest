@@ -1,6 +1,5 @@
 //! # Strip::SourceMap
 
-
 /// Remove a trailing source-map comment when the sibling map is absent.
 ///
 /// Returns `None` when the comment is absent or the map exists.

@@ -1,6 +1,6 @@
 #[test]
 pub fn Fn() {
-	let Refused = [
+	for (From, Event) in [
 		("Watching", "Apply"),
 		("Watching", "Realize"),
 		("Classified", "Realize"),
@@ -10,9 +10,7 @@ pub fn Fn() {
 		("Backoff", "Change"),
 		("Failed", "Resume"),
 		("Applying", "Compile"),
-	];
-
-	for (From, Event) in Refused {
+	] {
 		let Fault = Machine::Advance::Fn(From, Event)
 			.expect_err("an undeclared transition is refused");
 
@@ -29,5 +27,4 @@ use std::path::Path;
 
 use LibraryRest::CLI::Run::Build::Watch::Model::Machine;
 
-use crate::Support::Step::Fn as Step;
-use crate::Support::Replay::Fn as Replay;
+use crate::Support::{Replay::Fn as Replay, Step::Fn as Step};

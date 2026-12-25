@@ -4,9 +4,10 @@
 //!
 //! - `From(<Text>, &Program) -> Vec<Store::Contract::Channel::Type>`: collects
 //!   `registerChannel(<Key>, <handler>)` rows from one parsed program.
-//! - `From_With(<Text>, &Program, &[Store::Knowledge::FactKind::Type], &BBTreeMap) ->
-//!   Vec<Store::Contract::Channel::Type>`: the same with an external enum table so an
-//!   enum-member channel id resolves to its string value.
+//! - `From_With(<Text>, &Program, &[Store::Knowledge::FactKind::Type],
+//!   &BBTreeMap) -> Vec<Store::Contract::Channel::Type>`: the same with an
+//!   external enum table so an enum-member channel id resolves to its string
+//!   value.
 //! - `MUST` resolve a bare identifier handler to its `const`/`let` initializer
 //!   in the same file (whitespace-normalised, capped at 160 chars) and take the
 //!   service from the hit or the first service-shaped identifier in the handler
@@ -21,9 +22,10 @@
 //! - Parse failures and test-fixture filtering belong to the caller
 //!   (`Fact::Scan`), not this module.
 //!
-//! Because: the pattern is the `Channels` row in `Fact::Analysis::Kinds::Defaults::Fn()`; the
-//! generic `Fact::Analysis::Match` matcher does the walk and this module maps
-//! its hits to `Store::Contract::Channel` rows.
+//! Because: the pattern is the `Channels` row in
+//! `Fact::Analysis::Kinds::Defaults::Fn()`; the generic `Fact::Analysis::Match`
+//! matcher does the walk and this module maps its hits to
+//! `Store::Contract::Channel` rows.
 
 pub mod From;
 

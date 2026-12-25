@@ -4,7 +4,8 @@ pub fn Fn() {
 	let Path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../Sky/Source/Shell/RouteShell/Value/ShellTable.ts");
 
-	let Rows = RouteShell::Fn::Fn(&Path).expect("the Sky shell table is reflected");
+	let Rows =
+		RouteShell::Fn::Fn(&Path).expect("the Sky shell table is reflected");
 
 	assert!(Rows.len() >= 10, "the whole table is reflected: {}", Rows.len());
 
@@ -15,10 +16,9 @@ pub fn Fn() {
 
 	assert!(
 		Rows.iter().all(|Each| {
-			Each.Origin
-				.starts_with(
-					"Element/Sky/Source/Shell/RouteShell/Value/ShellTable.ts:",
-				)
+			Each.Origin.starts_with(
+				"Element/Sky/Source/Shell/RouteShell/Value/ShellTable.ts:",
+			)
 		}),
 		"every origin names the Sky shell table file"
 	);

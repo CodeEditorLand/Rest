@@ -28,5 +28,4 @@ pub fn Fn(Target:&Path, Port:u16) -> usize {
 
 use std::path::{Path, PathBuf};
 
-use super::Collect;
-use super::Fn_File;
+use super::{Collect, Fn_File};

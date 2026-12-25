@@ -84,5 +84,4 @@ impl Runner {
 
 use std::process::Command;
 
-use super::super::Owner::Program;
-use super::super::Runner;
+use super::super::{Owner::Program, Runner};

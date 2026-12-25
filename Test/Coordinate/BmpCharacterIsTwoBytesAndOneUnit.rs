@@ -8,7 +8,10 @@ pub fn Fn() {
 	);
 
 	assert_eq!(
-		Coordinate::ByteToUtf16::Fn("éx", Coordinate::SourceByteOffset::Struct(2)),
+		Coordinate::ByteToUtf16::Fn(
+			"éx",
+			Coordinate::SourceByteOffset::Struct(2)
+		),
 		Some(Coordinate::Utf16Offset::Struct(1))
 	);
 }

@@ -1,6 +1,5 @@
 //! # Substitute::Materialize::Source
 
-
 /// The ESM text that replaces one upstream module.
 pub fn Fn(Each:&Type::Substitution::Struct, Specifier:&str) -> String {
 	let mut Text = String::new();
@@ -11,6 +10,7 @@ pub fn Fn(Each:&Type::Substitution::Struct, Specifier:&str) -> String {
 				true => {
 					crate::Rewrite::Shapes::Program::Substitute::Substitute_Re_Export_Bare::Fn(
 						&Export.Original,
+
 						Specifier,
 					)
 				},
@@ -18,7 +18,9 @@ pub fn Fn(Each:&Type::Substitution::Struct, Specifier:&str) -> String {
 				false => {
 					crate::Rewrite::Shapes::Program::Substitute::Substitute_Re_Export_Alias::Fn(
 						&Export.Replacement,
+
 						&Export.Original,
+
 						Specifier,
 					)
 				},
@@ -43,5 +45,4 @@ pub fn Fn(Each:&Type::Substitution::Struct, Specifier:&str) -> String {
 
 use bbtree::unsync::BBTreeSet;
 
-use crate::Substitute::Type;
-use crate::Substitute::Materialize::Specifier::Fn as Specifier;
+use crate::Substitute::{Materialize::Specifier::Fn as Specifier, Type};

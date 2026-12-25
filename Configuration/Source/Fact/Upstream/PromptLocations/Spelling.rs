@@ -4,13 +4,13 @@
 //!
 //! - `Folder_Marker`: the marker a constant name carries when it names a
 //!   folder.
-//! - `Key_Path`, `Key_Source`, `Key_Storage`: the object keys of a
-//!   `{ path, source, storage }` row.
+//! - `Key_Path`, `Key_Source`, `Key_Storage`: the object keys of a `{ path,
+//!   source, storage }` row.
 //!
 //! ## Limits
 //!
-//! - They are the exact spellings the upstream object uses; a renamed key
-//!   stops resolving.
+//! - They are the exact spellings the upstream object uses; a renamed key stops
+//!   resolving.
 
 pub mod Folder_Marker;
 

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Text>, &Program, <Relative>, &BBTreeMap) ->
-//!   Vec<Store::Inventory::Surface::Type>`: every `X.call(<Key>, ...)` where `X` is a
-//!   channel-shaped identifier, as surface rows.
+//!   Vec<Store::Inventory::Surface::Type>`: every `X.call(<Key>, ...)` where
+//!   `X` is a channel-shaped identifier, as surface rows.
 //!
 //! ## Limits
 //!

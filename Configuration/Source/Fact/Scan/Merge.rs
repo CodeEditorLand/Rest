@@ -4,7 +4,8 @@
 //!
 //! - `Fn(<Parts>, <Kinds>) -> Outcome::Struct`: folds per-file results into the
 //!   pass outcome in walk order, concatenates each family, sums coverage, keys
-//!   each family (`Operational::Reduce::By_Key::Fn`) and aggregates mined motifs.
+//!   each family (`Operational::Reduce::By_Key::Fn`) and aggregates mined
+//!   motifs.
 //! - `MUST` compute every service's `Dependents` from the collected references
 //!   (mechanism: `Operational::Reduce::Referrers::Fn`).
 //! - `MUST` mark a mined motif `Claimed` when a declared `FactKind` callee list
@@ -44,7 +45,8 @@ pub fn Fn(
 
 	let mut Keybindings:Vec<Store::Inventory::Keybinding::Type> = Vec::new();
 
-	let mut ExtensionPoints:Vec<Store::Interface::ExtensionPoint::Type> = Vec::new();
+	let mut ExtensionPoints:Vec<Store::Interface::ExtensionPoint::Type> =
+		Vec::new();
 
 	let mut Menus:Vec<Store::Inventory::Menu::Type> = Vec::new();
 
@@ -54,9 +56,11 @@ pub fn Fn(
 
 	let mut Surfaces:Vec<Store::Inventory::Surface::Type> = Vec::new();
 
-	let mut PromptLocations:Vec<Common::Agent::Directory::Type::Row::Struct> = Vec::new();
+	let mut PromptLocations:Vec<Common::Agent::Directory::Type::Row::Struct> =
+		Vec::new();
 
-	let mut Constants:Vec<crate::Fact::Upstream::Constants::Row::Struct> = Vec::new();
+	let mut Constants:Vec<crate::Fact::Upstream::Constants::Row::Struct> =
+		Vec::new();
 
 	let mut References:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
@@ -155,7 +159,8 @@ pub fn Fn(
 
 	let Menus = Operational::Reduce::By_Key::Fn(Menus, |A| A.Key());
 
-	let StateFamilies = Operational::Reduce::By_Key::Fn(StateFamilies, |A| A.Key());
+	let StateFamilies =
+		Operational::Reduce::By_Key::Fn(StateFamilies, |A| A.Key());
 
 	let Events = Operational::Reduce::By_Key::Fn(Events, |A| A.Key());
 
@@ -196,7 +201,8 @@ pub fn Fn(
 		.map(|(Name, Files)| (Name.clone(), Files.iter().cloned().collect()))
 		.collect();
 
-	let Consumers = Store::Projection::Consumer::Derive::Fn(&Services, &ReferenceMap);
+	let Consumers =
+		Store::Projection::Consumer::Derive::Fn(&Services, &ReferenceMap);
 
 	Outcome::Struct {
 		Channels,

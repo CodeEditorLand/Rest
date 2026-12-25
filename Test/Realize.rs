@@ -19,8 +19,9 @@
 //!
 //! ## Limits
 //!
-//! - Uses synthetic module text and `Configure::Witness::Fn`, `Disable::Witness`
-//!   and `Sequential::Witness`; no real upstream module is realised.
+//! - Uses synthetic module text and `Configure::Witness::Fn`,
+//!   `Disable::Witness` and `Sequential::Witness`; no real upstream module is
+//!   realised.
 //! - `MapExists` is false in every context this suite builds.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -41,7 +42,6 @@
 	clippy::tabs_in_doc_comments,
 	clippy::unnecessary_lazy_evaluations
 )]
-
 
 #[path = "Realize/Support.rs"]
 pub mod Support;

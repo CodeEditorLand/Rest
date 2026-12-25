@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Class(&mut self, <Class>)`: collects a class declaration, its heritage and
-//!   implemented names and its members.
+//! - `Class(&mut self, <Class>)`: collects a class declaration, its heritage
+//!   and implemented names and its members.
 //!
 //! ## Limits
 //!

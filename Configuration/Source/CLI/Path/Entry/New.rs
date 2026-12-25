@@ -28,5 +28,4 @@ impl Struct {
 }
 
 use crate::CLI::Path::{Options, Walk};
-
 use super::Struct;

@@ -1,8 +1,6 @@
 //! # Server::Product::Realize: Realize
 
-
 impl Struct {
-
 	/// Realise one module through the same policy the tree build applies.
 	pub fn Realize(&self, Module:&str, Text:&str) -> Realize::Outcome::Enum {
 		Realize::Fn::Fn(
@@ -13,7 +11,7 @@ impl Struct {
 
 				MapExists:false,
 
-				Bundled:false,
+				Bundled:self.Bundled,
 
 				Disable:&self.Disabled,
 
@@ -37,13 +35,15 @@ impl Struct {
 
 use std::path::Path;
 
-use crate::Apply;
-use crate::Configure;
-use crate::Define;
-use crate::Disable;
-use crate::Realize;
-use crate::Rewrite;
-use crate::Sequential;
-use crate::Substitute;
-use crate::Server::Product::Services::Const as Services;
+use crate::{
+	Apply,
+	Configure,
+	Define,
+	Disable,
+	Realize,
+	Rewrite,
+	Sequential,
+	Server::Product::Services::Const as Services,
+	Substitute,
+};
 use super::Struct;

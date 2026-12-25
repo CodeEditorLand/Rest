@@ -8,8 +8,11 @@ pub fn Fn() {
 
 	let Allocator = Allocator::default();
 
-	let mut Parsed =
-		Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, &Text, SourceType::ts());
+	let mut Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
+		&Allocator,
+		&Text,
+		SourceType::ts(),
+	);
 
 	assert!(
 		!Parsed.diagnostics.has_errors(),
@@ -48,9 +51,7 @@ pub fn Fn() {
 use std::path::PathBuf;
 
 use oxc_allocator::Allocator;
-
 use oxc_codegen::Codegen;
-
 use oxc_span::SourceType;
 
 use crate::Support::Upstream::Fn as Upstream;

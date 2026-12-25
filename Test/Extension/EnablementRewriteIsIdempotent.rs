@@ -10,6 +10,7 @@ pub fn Fn() {
 		 }\n	getObject(key, scope, fallbackValue) {\n		return fallbackValue;\n	\
 		 }\n}\n",
 		LibraryRest::Rewrite::Shapes::Program::Marker::Enablement_Marker::Const,
+
 		LibraryRest::Rewrite::Shapes::Program::Enablement::Enablement::Fn(),
 	) {
 		LibraryRest::Rewrite::Shapes::Program::Contract::Outcome::Enum::Rewritten(Each) => Each,
@@ -21,7 +22,9 @@ pub fn Fn() {
 
 	match LibraryRest::Rewrite::Shapes::Program::Fn(
 		&Text,
+
 		LibraryRest::Rewrite::Shapes::Program::Marker::Enablement_Marker::Const,
+
 		LibraryRest::Rewrite::Shapes::Program::Enablement::Enablement::Fn(),
 	) {
 		LibraryRest::Rewrite::Shapes::Program::Contract::Outcome::Enum::AlreadyPresent => {},
@@ -32,6 +35,8 @@ pub fn Fn() {
 
 use std::path::{Path, PathBuf};
 
-use LibraryRest::Artifact::Server::Candidate::Excluded::Fn as Excluded;
-use LibraryRest::Extension::Catalog;
-use LibraryRest::Layout;
+use LibraryRest::{
+	Artifact::Server::Candidate::Excluded::Fn as Excluded,
+	Extension::Catalog,
+	Layout,
+};

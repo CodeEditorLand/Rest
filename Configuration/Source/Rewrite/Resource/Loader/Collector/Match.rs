@@ -1,6 +1,5 @@
 //! # Rewrite::Resource::Loader::Collector::Match: Match
 
-
 impl<'a> Struct<'a> {
 	/// Record the span when the node is the loader's base URL.
 	pub(crate) fn Match(&mut self, Node:&NewExpression) {
@@ -43,15 +42,16 @@ impl<'a> Struct<'a> {
 }
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::Argument;
-use oxc_ast::ast::Expression;
-use oxc_ast::ast::NewExpression;
-use oxc_ast_visit::Visit;
-use oxc_ast_visit::walk::walk_new_expression;
+use oxc_ast::ast::{Argument, Expression, NewExpression};
+use oxc_ast_visit::{Visit, walk::walk_new_expression};
 use oxc_span::GetSpan;
 
-use crate::Rewrite::Contract::Outcome::Enum as Outcome;
-use crate::Rewrite::Contract::Placement::Struct as Placement;
-use crate::Rewrite::Contract::Witness::Fn as Witness;
-use crate::Patch;
+use crate::{
+	Patch,
+	Rewrite::Contract::{
+		Outcome::Enum as Outcome,
+		Placement::Struct as Placement,
+		Witness::Fn as Witness,
+	},
+};
 use super::Struct;

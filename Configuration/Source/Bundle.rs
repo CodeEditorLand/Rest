@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Configuration::Stage::Bundle::Struct) -> anyhow::Result<Outcome::Struct>`:
-//!   builds the configured bundle through
+//! - `Fn(Configuration::Stage::Bundle::Struct) ->
+//!   anyhow::Result<Outcome::Struct>`: builds the configured bundle through
 //!   `Builder::Struct::Fn(Config).Build()`.
 //! - `MUST NOT` default to a Node build: the default mode is single-file
 //!   compilation, and Rolldown is `Mode::Enum::Rolldown`, selected by name.

@@ -14,5 +14,4 @@ pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<String> {
 use anyhow::Result;
 
 use crate::Layout;
-
 use super::Report::Fn as Report;

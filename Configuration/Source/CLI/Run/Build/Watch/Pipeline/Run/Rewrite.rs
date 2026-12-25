@@ -110,5 +110,4 @@ impl Runner {
 
 use std::path::Path;
 
-use super::super::Owner::Owned_Modules;
-use super::super::Runner;
+use super::super::{Owner::Owned_Modules, Runner};

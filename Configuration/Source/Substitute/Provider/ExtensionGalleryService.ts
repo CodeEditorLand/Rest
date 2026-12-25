@@ -262,11 +262,11 @@ const DetailsLink = (ProductService, Identifier, Publisher, Name) => {
 const NormalizeSortBy = (SortBy) => {
 	if (typeof SortBy !== "string") return "";
 
-	const Key = SortBy.trim()
-		.toLowerCase()
-		.replace(/[\s_-]/g, "");
-
-	switch (Key) {
+	switch (
+		SortBy.trim()
+			.toLowerCase()
+			.replace(/[\s_-]/g, "")
+	) {
 		case "installcount":
 		case "installs":
 		case "downloadcount":
@@ -649,12 +649,10 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		try {
 			const Gallery = this.landProductService?.extensionsGallery;
 
-			const Configured = !!(
-				Gallery &&
-				(Gallery.serviceUrl || Gallery.itemUrl)
-			);
-
-			if (Configured && typeof FindInvoke() === "function") {
+			if (
+				!!(Gallery && (Gallery.serviceUrl || Gallery.itemUrl)) &&
+				typeof FindInvoke() === "function"
+			) {
 				return true;
 			}
 		} catch {
@@ -724,14 +722,15 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 					},
 				]);
 
-				const Rows = Array.isArray(Result?.galleryExtensions)
-					? Result.galleryExtensions
-					: [];
-
 				return {
-					Items: Rows.map((Each) =>
-						ToGalleryExtension(Each, this.landProductService),
-					).filter(Boolean),
+					Items: (Array.isArray(Result?.galleryExtensions)
+						? Result.galleryExtensions
+						: []
+					)
+						.map((Each) =>
+							ToGalleryExtension(Each, this.landProductService),
+						)
+						.filter(Boolean),
 
 					Total: Number(Result?.total) || 0,
 				};
@@ -787,16 +786,12 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 				? Infos[0].version
 				: "";
 
-		const IncludePreRelease = Infos.some(
-			(Each) => Each?.preRelease === true,
-		);
-
 		const QueryOptions = {
 			compatible: Options.compatible === true,
 
 			includeBlockedVersions: Options.includeBlockedVersions === true,
 
-			preRelease: IncludePreRelease,
+			preRelease: Infos.some((Each) => Each?.preRelease === true),
 
 			productVersion:
 				Options.productVersion ??
@@ -854,10 +849,16 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 			? extension.allTargetPlatforms
 			: [TargetPlatform.UNIVERSAL];
 
-		const Target =
-			extension?.properties?.targetPlatform ?? TargetPlatform.UNIVERSAL;
+		if (
+			!isTargetPlatformCompatible(
+				extension?.properties?.targetPlatform ??
+					TargetPlatform.UNIVERSAL,
 
-		if (!isTargetPlatformCompatible(Target, Platforms, targetPlatform)) {
+				Platforms,
+
+				targetPlatform,
+			)
+		) {
 			return false;
 		}
 
@@ -899,17 +900,18 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 		productVersion,
 	) {
-		const Compatible = await this.isExtensionCompatible(
-			extension,
+		if (
+			await this.isExtensionCompatible(
+				extension,
 
-			includePreRelease,
+				includePreRelease,
 
-			targetPlatform,
+				targetPlatform,
 
-			productVersion,
-		);
-
-		if (Compatible) return extension;
+				productVersion,
+			)
+		)
+			return extension;
 
 		const Allowed = this.landAllowedExtensionsService;
 
@@ -1064,17 +1066,17 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 		if (!ID) return [];
 
-		const Entries = await this.LandVersionEntries(
-			ID,
+		return (
+			await this.LandVersionEntries(
+				ID,
 
-			includePreRelease,
+				includePreRelease,
 
-			targetPlatform,
+				targetPlatform,
 
-			false,
-		);
-
-		return Entries.map(({ engine: _Engine, ...Rest }) => Rest);
+				false,
+			)
+		).map(({ engine: _Engine, ...Rest }) => Rest);
 	}
 
 	async getAllCompatibleVersions(
@@ -1101,17 +1103,18 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		const ProductVersion = ProductVersionOption(this.landProductService);
 
 		return Entries.filter((Each) => {
-			const PlatformOk = Each.targetPlatforms.some((Platform) =>
-				isTargetPlatformCompatible(
-					Platform,
+			if (
+				!Each.targetPlatforms.some((Platform) =>
+					isTargetPlatformCompatible(
+						Platform,
 
-					Each.targetPlatforms,
+						Each.targetPlatforms,
 
-					targetPlatform,
-				),
-			);
-
-			if (!PlatformOk) return false;
+						targetPlatform,
+					),
+				)
+			)
+				return false;
 
 			// Mountain already filtered `engines.vscode` when `compatible` is
 			// set; re-check locally so a host that ignores the option still
@@ -1201,19 +1204,19 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 			throw new Error("extensionGallery: file service unavailable");
 		}
 
-		const Source = await this.EnsureDownloaded(
-			ID,
-
-			Version,
-
-			TargetPlatform,
-
-			Options,
-		);
-
 		try {
 			await this.landFileService.copy(
-				URI.revive(Source),
+				URI.revive(
+					await this.EnsureDownloaded(
+						ID,
+
+						Version,
+
+						TargetPlatform,
+
+						Options,
+					),
+				),
 
 				location,
 
@@ -1223,18 +1226,18 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 			// The cache may have been cleaned since the download; fetch once more.
 			this.landDownloads.delete(DownloadKey(ID, Version, TargetPlatform));
 
-			const Retry = await this.EnsureDownloaded(
-				ID,
-
-				Version,
-
-				TargetPlatform,
-
-				Options,
-			);
-
 			await this.landFileService.copy(
-				URI.revive(Retry),
+				URI.revive(
+					await this.EnsureDownloaded(
+						ID,
+
+						Version,
+
+						TargetPlatform,
+
+						Options,
+					),
+				),
 
 				location,
 
@@ -1319,12 +1322,10 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 				);
 			}
 
-			const Bytes = new Uint8Array(await Response.arrayBuffer());
-
 			await this.landFileService.writeFile(
 				location,
 
-				VSBuffer.wrap(Bytes),
+				VSBuffer.wrap(new Uint8Array(await Response.arrayBuffer())),
 			);
 		} finally {
 			clearTimeout(Timer);
@@ -1363,21 +1364,20 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		}
 
 		try {
-			const Source = await this.EnsureDownloaded(
-				ID,
+			const Answer =
+				(await MountainInvoke(
+					"extensions:getManifest",
 
-				Version,
+					[
+						await this.EnsureDownloaded(
+							ID,
 
-				TargetPlatform,
-			);
+							Version,
 
-			const Manifest = await MountainInvoke(
-				"extensions:getManifest",
-
-				[Source],
-			);
-
-			const Answer = Manifest ?? null;
+							TargetPlatform,
+						),
+					],
+				)) ?? null;
 
 			this.landManifests.set(Key, Answer);
 
@@ -1396,11 +1396,11 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 		if (!Locale) return null;
 
-		const Assets = Array.isArray(extension?.assets?.coreTranslations)
-			? extension.assets.coreTranslations
-			: [];
-
-		const Asset = Assets.find(
+		const Asset = (
+			Array.isArray(extension?.assets?.coreTranslations)
+				? extension.assets.coreTranslations
+				: []
+		).find(
 			(Each) =>
 				Array.isArray(Each) && String(Each[0]).toUpperCase() === Locale,
 		)?.[1];

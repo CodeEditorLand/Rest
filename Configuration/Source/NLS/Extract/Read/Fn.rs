@@ -15,8 +15,11 @@
 pub fn Fn(Source:&str) -> BBTreeMap<String, String> {
 	let Allocator = Allocator::default();
 
-	let Parsed =
-		Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, Source, SourceType::ts());
+	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
+		&Allocator,
+		Source,
+		SourceType::ts(),
+	);
 
 	let mut Collector = Keys::Struct { Entries:BBTreeMap::new() };
 

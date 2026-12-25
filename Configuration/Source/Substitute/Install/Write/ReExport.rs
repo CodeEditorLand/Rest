@@ -1,6 +1,5 @@
 //! # Substitute::Install::Write::ReExport
 
-
 /// The re-export text for a contract, with its marker comment.
 pub(crate) fn Fn(
 	Contract:&Type::Substitution::Struct,
@@ -16,9 +15,6 @@ pub(crate) fn Fn(
 	}
 }
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
-use crate::Substitute::Contract;
-use crate::Substitute::Materialize;
-use crate::Substitute::Type;
+use crate::Substitute::{Contract, Materialize, Type};

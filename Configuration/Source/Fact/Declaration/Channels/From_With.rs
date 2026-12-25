@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Text>, &Program, &[Store::Knowledge::FactKind::Type], &BBTreeMap) ->
-//!   Vec<Store::Contract::Channel::Type>`: collects `registerChannel(<Key>, <handler>)`
-//!   rows from one parsed program with an external enum table so an enum-member
-//!   channel id resolves to its string value.
+//!   Vec<Store::Contract::Channel::Type>`: collects `registerChannel(<Key>,
+//!   <handler>)` rows from one parsed program with an external enum table so an
+//!   enum-member channel id resolves to its string value.
 //! - `MUST` resolve a bare identifier handler to its `const`/`let` initializer
 //!   in the same file and take the service from the hit or the first
 //!   service-shaped identifier in the handler text.

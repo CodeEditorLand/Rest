@@ -3,20 +3,23 @@
 pub async fn Fn() {
 	let Directory = tempfile::tempdir().expect("temp dir");
 
-	let Built = Build::Fn(
-		Directory.path().to_str().expect("path"),
-		Some(Directory.path().to_str().expect("output")),
-	)
-	.await
-	.expect("build");
-
-	assert!(Built.is_empty());
+	assert!(
+		Build::Fn(
+			Directory.path().to_str().expect("path"),
+			Some(Directory.path().to_str().expect("output")),
+		)
+		.await
+		.expect("build")
+		.is_empty()
+	);
 }
 
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
+use LibraryRest::{
+	Build,
+	Bundle,
+	Compiler,
+	Configuration,
+	Mangle,
+	NLS,
+	Worker,
+};

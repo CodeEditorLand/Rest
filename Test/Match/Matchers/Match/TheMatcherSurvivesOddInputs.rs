@@ -79,9 +79,6 @@ pub fn Fn() {
 	assert_eq!(Hits[0].Key, "\u{00e9}\u{4e2d}");
 }
 
-use LibraryRest::Fact::Declaration::Commands;
-use LibraryRest::Fact::Analysis::Match;
-
+use LibraryRest::Fact::{Analysis::Match, Declaration::Commands};
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;

@@ -31,9 +31,6 @@ pub fn Fn() {
 	}
 }
 
-use LibraryRest::Fact::Analysis::Kinds;
-use LibraryRest::Fact::Analysis::Match;
-
+use LibraryRest::Fact::Analysis::{Kinds, Match};
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;

@@ -23,9 +23,7 @@ pub(crate) fn Fn() -> Vec<String> {
 		String::from("vs/code/browser/workbench/workbench.js"),
 	];
 
-	Out.extend(
-		crate::Rewrite::Shapes::Program::Apply::Owned_Modules::Fn(),
-	);
+	Out.extend(crate::Rewrite::Shapes::Program::Apply::Owned_Modules::Fn());
 
 	Out.extend(
 		crate::Rewrite::Resource::Icon::Modules::Const

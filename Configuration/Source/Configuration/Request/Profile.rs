@@ -38,7 +38,8 @@ pub struct Struct {
 	pub Config:Configuration::Request::Compiler::Struct,
 
 	/// The pinned declaration the tree carries, when it has one.
-	pub Declared:Option<Configuration::Request::Effective::Model::Declared::Struct>,
+	pub Declared:
+		Option<Configuration::Request::Effective::Model::Declared::Struct>,
 }
 
 use crate::Configuration;

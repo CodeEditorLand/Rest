@@ -59,7 +59,9 @@ pub fn Fn(
 	}
 }
 
-use super::EditContext;
-use super::Selection::Struct as Selection;
-use super::Subject::Enum as Subject;
-use super::Terminal;
+use super::{
+	EditContext,
+	Selection::Struct as Selection,
+	Subject::Enum as Subject,
+	Terminal,
+};

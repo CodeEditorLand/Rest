@@ -27,7 +27,6 @@ pub mod Names;
 #[path = "Polyfill/Dir.rs"]
 pub mod Dir;
 
-
 /// Bundle every shell polyfill into `<Target>/rewrite/Polyfill`.
 ///
 /// # Errors
@@ -38,8 +37,8 @@ pub fn Fn(Target:&Path) -> Result<usize, String> {
 	// `Target` is `../Rest/Target/Microsoft/VSCode[.staging]` relative to an
 	// `Element/<X>` working directory, so three levels up is the Rest root and
 	// one more is the Element directory. Rolldown resolves its entries against
-// the Land root (`Bundler::Build::Fn` sets `Cwd` to it), so every path is made
-	// absolute here before the bundle request.
+	// the Land root (`Bundler::Build::Fn` sets `Cwd` to it), so every path is
+	// made absolute here before the bundle request.
 	let Target = std::path::absolute(Target).map_err(|Each| {
 		format!("polyfill target {}: {Each}", Target.display())
 	})?;
@@ -71,7 +70,6 @@ pub fn Fn(Target:&Path) -> Result<usize, String> {
 	Ok(Count)
 }
 
-use std::path::Path;
-use std::path::PathBuf;
-use crate::Server::Polyfill::Names::Const as Names;
-use crate::Server::Polyfill::Dir::Fn as Dir;
+use std::path::{Path, PathBuf};
+
+use crate::Server::Polyfill::{Dir::Fn as Dir, Names::Const as Names};

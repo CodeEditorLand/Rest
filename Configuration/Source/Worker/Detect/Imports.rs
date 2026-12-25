@@ -1,6 +1,5 @@
 //! # Worker::Detect::Imports
 
-
 /// The dependencies one worker names.
 pub(crate) fn Fn(Path:&Path) -> Vec<String> {
 	let Text = R!(Take_Ok_Or(
@@ -85,11 +84,9 @@ pub(crate) fn Fn(Path:&Path) -> Vec<String> {
 	Dependencies
 }
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use rayon::prelude::*;
 use walkdir::WalkDir;
 
-use crate::Configuration;
-use crate::Worker::Info;
+use crate::{Configuration, Worker::Info};

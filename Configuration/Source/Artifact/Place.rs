@@ -96,6 +96,7 @@ use std::path::Path;
 
 use anyhow::{Context, Result};
 
-use crate::Artifact::Model::Candidate::Struct as Candidate;
-use crate::Artifact::Model::Outcome::Enum as Outcome;
-use crate::Artifact::Operation;
+use crate::Artifact::{
+	Model::{Candidate::Struct as Candidate, Outcome::Enum as Outcome},
+	Operation,
+};

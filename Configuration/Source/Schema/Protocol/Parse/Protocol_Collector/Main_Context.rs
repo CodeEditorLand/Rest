@@ -1,6 +1,5 @@
 //! # Schema::Protocol::Parse::Protocol_Collector::Main_Context: Main_Context
 
-
 impl<'a> Struct<'a> {
 	/// Reads `key: createProxyIdentifier<Shape>('Name')` entries.
 	pub(crate) fn Main_Context(
@@ -13,7 +12,9 @@ impl<'a> Struct<'a> {
 				continue;
 			};
 
-			let Some(Context_Key) = crate::Schema::Collect::Key_Name::Fn(&Property.key) else {
+			let Some(Context_Key) =
+				crate::Schema::Collect::Key_Name::Fn(&Property.key)
+			else {
 				continue;
 			};
 
@@ -38,37 +39,40 @@ impl<'a> Struct<'a> {
 	}
 }
 
-use bbtree::unsync::BBTreeMap;
-use bbtree::unsync::BBTreeSet;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
-use oxc_ast::ast::Argument;
-use oxc_ast::ast::BindingPattern;
-use oxc_ast::ast::CallExpression;
-use oxc_ast::ast::Expression;
-use oxc_ast::ast::FormalParameter;
-use oxc_ast::ast::ObjectExpression;
-use oxc_ast::ast::ObjectPropertyKind;
-use oxc_ast::ast::PropertyKey;
-use oxc_ast::ast::TSConditionalType;
-use oxc_ast::ast::TSFunctionType;
-use oxc_ast::ast::TSInterfaceDeclaration;
-use oxc_ast::ast::TSIntersectionType;
-use oxc_ast::ast::TSMethodSignature;
-use oxc_ast::ast::TSSignature;
-use oxc_ast::ast::TSTupleElement;
-use oxc_ast::ast::TSType;
-use oxc_ast::ast::TSTypeAnnotation;
-use oxc_ast::ast::TSTypeName;
-use oxc_ast::ast::TSTypeReference;
-use oxc_ast::ast::TSUnionType;
-use oxc_ast::ast::VariableDeclarator;
-use oxc_ast_visit::Visit;
-use oxc_ast_visit::walk;
-use oxc_span::GetSpan;
-use oxc_span::Span;
-use serde::Deserialize;
-use serde::Serialize;
-use crate::Schema::Protocol::Shape::Shape::Struct as Shape;
-use crate::Schema::Protocol::Parse::Shape_Argument::Fn as Shape_Argument;
-use crate::Schema::Protocol::Parse::String_Argument::Fn as String_Argument;
+use oxc_ast::ast::{
+	Argument,
+	BindingPattern,
+	CallExpression,
+	Expression,
+	FormalParameter,
+	ObjectExpression,
+	ObjectPropertyKind,
+	PropertyKey,
+	TSConditionalType,
+	TSFunctionType,
+	TSInterfaceDeclaration,
+	TSIntersectionType,
+	TSMethodSignature,
+	TSSignature,
+	TSTupleElement,
+	TSType,
+	TSTypeAnnotation,
+	TSTypeName,
+	TSTypeReference,
+	TSUnionType,
+	VariableDeclarator,
+};
+use oxc_ast_visit::{Visit, walk};
+use oxc_span::{GetSpan, Span};
+use serde::{Deserialize, Serialize};
+
+use crate::Schema::Protocol::{
+	Parse::{
+		Shape_Argument::Fn as Shape_Argument,
+		String_Argument::Fn as String_Argument,
+	},
+	Shape::Shape::Struct as Shape,
+};
 use super::Struct;

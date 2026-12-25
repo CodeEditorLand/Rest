@@ -6,16 +6,16 @@
 //!   `createProxyIdentifier<Shape>('Name')` hit from `Fact::Analysis::Match`
 //!   with the `Proxies` row, with `ID`, `Interface` (type arguments), `Line`
 //!   and derivation `oxc:createProxyIdentifier`.
-//! - `From_With(<Text>, &Program, &[Store::Knowledge::FactKind::Type])`: the same with the
-//!   caller's declared fact kinds, so a per-file scan does not rebuild the
-//!   table.
-//! - `Declared(<Protocol>) -> Vec<Store::Contract::Proxy::Type>`: every channel in the
-//!   parsed `Schema::Protocol` as a `Store::Contract::Proxy` row with `ID` the channel
-//!   name, `Interface` its shape and derivation
+//! - `From_With(<Text>, &Program, &[Store::Knowledge::FactKind::Type])`: the
+//!   same with the caller's declared fact kinds, so a per-file scan does not
+//!   rebuild the table.
+//! - `Declared(<Protocol>) -> Vec<Store::Contract::Proxy::Type>`: every channel
+//!   in the parsed `Schema::Protocol` as a `Store::Contract::Proxy` row with
+//!   `ID` the channel name, `Interface` its shape and derivation
 //!   `oxc:createProxyIdentifier-declared`.
-//! - `MUST` keep the `Proxies` pattern in `Fact::Analysis::Kinds::Defaults::Fn()` as the
-//!   source of the match; this module only maps its hits (mechanism:
-//!   `Fact::Analysis::Match`).
+//! - `MUST` keep the `Proxies` pattern in
+//!   `Fact::Analysis::Kinds::Defaults::Fn()` as the source of the match; this
+//!   module only maps its hits (mechanism: `Fact::Analysis::Match`).
 //! - Refuses a hit whose `ID` is not `Proxies` and a proxy without a constant
 //!   key by emitting no row (mechanism: filter/`Option`).
 //!

@@ -4,8 +4,8 @@
 //!
 //! - Declares `Found` (one extension as the manifest records it), `Fn` (derive
 //!   and write the manifest), `Scan` (read every extension directory),
-//!   `Messages` (flatten `package.nls.json`), `Resolve` (replace `%key%` values)
-//!   and `Roots` (the source and output root of one entry).
+//!   `Messages` (flatten `package.nls.json`), `Resolve` (replace `%key%`
+//!   values) and `Roots` (the source and output root of one entry).
 //!
 //! ## Limits
 //!

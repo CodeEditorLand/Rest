@@ -35,5 +35,4 @@ pub mod Resource;
 
 pub mod Shapes;
 
-pub(crate) use Macro::Compiled::Compiled;
-pub(crate) use Macro::Script::Script;
+pub(crate) use Macro::{Compiled::Compiled, Script::Script};

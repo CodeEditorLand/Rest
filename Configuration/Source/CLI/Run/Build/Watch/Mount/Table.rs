@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Land) -> Vec<Struct>`: reads `Store::Interface::Host::Declaration::Entry::Defaults()`
-//!   for the `Tauri` host (`Mode == "Disk"`), mapping `To` to `Land/<From>`,
-//!   and adds the user extensions root under `/Local/extensions/`.
+//! - `Fn(Land) -> Vec<Struct>`: reads
+//!   `Store::Interface::Host::Declaration::Entry::Defaults()` for the `Tauri`
+//!   host (`Mode == "Disk"`), mapping `To` to `Land/<From>`, and adds the user
+//!   extensions root under `/Local/extensions/`.
 //!
 //! ## Limits
 //!
@@ -14,9 +15,7 @@
 pub fn Fn(Land:&Path) -> Vec<Entry> {
 	let mut Out:Vec<Entry> = Vec::new();
 
-	for Row in
-		Store::Interface::Host::Declaration::Entry::Defaults()
-	{
+	for Row in Store::Interface::Host::Declaration::Entry::Defaults() {
 		if Row.Host != "Tauri" || Row.Mode != "Disk" {
 			continue;
 		}

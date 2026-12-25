@@ -5,8 +5,8 @@
 //! - `Fn(Emit::Struct, &Path) -> anyhow::Result<Emit::Struct>`: formats one
 //!   generated module and stamps its provenance.
 //! - Refuses a generated module that also requested a source map: the inserted
-//!   blank lines and banner shift every mapping, so that pair is refused
-//!   rather than written stale.
+//!   blank lines and banner shift every mapping, so that pair is refused rather
+//!   than written stale.
 //!
 //! ## Limits
 //!
@@ -26,7 +26,7 @@
 /// refused rather than written stale.
 pub(in crate::Compiler) fn Fn(
 	mut Emitted:Emit::Struct,
-	
+
 	Output:&Path,
 ) -> anyhow::Result<Emit::Struct> {
 	if Emitted.Map.is_some() {
@@ -49,5 +49,4 @@ pub(in crate::Compiler) fn Fn(
 
 use std::path::Path;
 
-use super::Stamp;
-use super::super::super::Output::Emit;
+use super::{super::super::Output::Emit, Stamp};

@@ -24,12 +24,8 @@ impl Struct {
 	}
 }
 
-use std::sync::{
-	Arc,
-	atomic::AtomicBool,
-};
+use std::sync::{Arc, atomic::AtomicBool};
 
 use tokio::sync::{Notify, mpsc};
 
-use super::Pending::Struct as Pending;
-use super::Struct;
+use super::{Pending::Struct as Pending, Struct};

@@ -18,7 +18,10 @@ pub fn Fn() {
 		oxc_span::SourceType::ts(),
 	);
 
-	let Rows = LibraryRest::Fact::Declaration::Commands::From::Fn(&Text, &Parsed.program);
+	let Rows = LibraryRest::Fact::Declaration::Commands::From::Fn(
+		&Text,
+		&Parsed.program,
+	);
 
 	let Found:Vec<u32> = Rows
 		.iter()
@@ -53,12 +56,15 @@ pub fn Fn() {
 	);
 
 	assert!(
-		LibraryRest::Fact::Declaration::Commands::From::Fn(&Alias_Text, &Alias_Parsed.program)
-			.iter()
-			.any(|Each| {
-				Each.ID == "editor.action.diffReview.next"
-					&& Each.Derivation == "oxc:registerCommandAlias"
-			}),
+		LibraryRest::Fact::Declaration::Commands::From::Fn(
+			&Alias_Text,
+			&Alias_Parsed.program
+		)
+		.iter()
+		.any(|Each| {
+			Each.ID == "editor.action.diffReview.next"
+				&& Each.Derivation == "oxc:registerCommandAlias"
+		}),
 		"the alias call is read"
 	);
 }

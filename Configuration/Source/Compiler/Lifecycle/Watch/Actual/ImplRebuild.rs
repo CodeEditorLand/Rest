@@ -28,6 +28,4 @@ use crate::{
 	Compiler::Lifecycle::Run::{self, Failure},
 	Configuration,
 };
-
-use super::super::Rebuild;
-use super::Struct;
+use super::{super::Rebuild, Struct};

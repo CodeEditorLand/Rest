@@ -48,5 +48,4 @@ impl Pending {
 	}
 }
 
-use super::Struct as Pending;
-use super::super::Trigger;
+use super::{super::Trigger, Struct as Pending};

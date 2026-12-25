@@ -42,7 +42,4 @@ pub(super) fn Fn(
 use bbtree::unsync::BBTreeMap;
 use oxc_ast::ast::ObjectExpression;
 
-use super::Command;
-use super::Fields::Struct as Fields;
-use super::Property;
-use super::Text;
+use super::{Command, Fields::Struct as Fields, Property, Text};

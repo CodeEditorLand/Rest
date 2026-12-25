@@ -6,10 +6,15 @@ pub fn Fn(Rel:&str) -> &'static str {
 	for Seg in Rel.split('/') {
 		match Seg {
 			"node" => return "node",
+
 			"electron-main" => return "electron-main",
+
 			"electron-utility" => return "electron-utility",
+
 			"electron-browser" => return "electron-browser",
+
 			"worker" => return "worker",
+
 			_ => {},
 		}
 	}

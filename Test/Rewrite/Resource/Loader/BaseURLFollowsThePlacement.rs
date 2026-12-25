@@ -2,21 +2,25 @@
 #[test]
 pub fn Fn() {
 	assert_eq!(
-		Rewrite::Resource::Loader::ReplacementFor::Fn(&Rewrite::Contract::Placement::Struct {
-			Application:"/App/",
+		Rewrite::Resource::Loader::ReplacementFor::Fn(
+			&Rewrite::Contract::Placement::Struct {
+				Application:"/App/",
 
-			Extension:"/Ext/",
+				Extension:"/Ext/",
 
-			Scheme:"vscode-file://vscode-app/",
+				Scheme:"vscode-file://vscode-app/",
 
-			FileScheme:"file:///",
-		}),
+				FileScheme:"file:///",
+			}
+		),
 		"new URL(location.origin + \"/App/\")"
 	);
 }
 
 use LibraryRest::Rewrite;
 
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
+use crate::Support::{
+	Source::Const as Source,
+	Worker::Const as Worker,
+	WorkerModule::Const as WorkerModule,
+};

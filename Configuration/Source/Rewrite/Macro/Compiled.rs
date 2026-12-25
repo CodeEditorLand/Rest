@@ -1,8 +1,5 @@
 //! # Rewrite::Macro::Compiled
 
-
-
-
 /// Include one compiled rewrite source from
 /// `OUT_DIR/Rewrite/<Module>/<Path>.js`.
 macro_rules! Compiled {

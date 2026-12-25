@@ -4,8 +4,7 @@
 //!
 //! - `Fn(<Kind>, <Name>) -> Store::Contract::Schema::Type`: builds one declared
 //!   `vscode.d.ts` schema row with ID `vscode.d.ts#<Name>`, module
-//!   `vscode.d.ts`, side `unknown` and derivation
-//!   `oxc:vscode-types-declared`.
+//!   `vscode.d.ts`, side `unknown` and derivation `oxc:vscode-types-declared`.
 //!
 //! ## Limits
 //!

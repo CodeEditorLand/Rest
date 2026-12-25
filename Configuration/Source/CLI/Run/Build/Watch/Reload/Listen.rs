@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Port) -> anyhow::Result<Server>`: binds with an empty mount table
-//!   (SSE + reload only, plain HTTP).
+//! - `Fn(Port) -> anyhow::Result<Server>`: binds with an empty mount table (SSE
+//!   + reload only, plain HTTP).
 //! - `Fn_Mounted(Port, Mounts, State) -> anyhow::Result<Server>`: binds and
 //!   serves the working-tree mount table over plain HTTP.
 //! - `Fn_Mounted_Tls(Port, Mounts, State, TlsDir) -> anyhow::Result<Server>`:

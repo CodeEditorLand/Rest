@@ -1,6 +1,5 @@
 //! # Rewrite::Resource::Worker::Resolve
 
-
 /// Resolve a relative worker entry against the module that names it.
 pub(crate) fn Fn(File:&str, Relative:&str) -> Option<String> {
 	let Path = Relative.split('?').next().unwrap_or("");
@@ -82,13 +81,11 @@ pub(crate) fn Fn(File:&str, Relative:&str) -> Option<String> {
 }
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::Argument;
-use oxc_ast::ast::Expression;
-use oxc_ast::ast::NewExpression;
-use oxc_ast_visit::Visit;
-use oxc_ast_visit::walk::walk_new_expression;
+use oxc_ast::ast::{Argument, Expression, NewExpression};
+use oxc_ast_visit::{Visit, walk::walk_new_expression};
 use oxc_span::GetSpan;
 
-use crate::Rewrite::Contract::Outcome::Enum as Outcome;
-use crate::Rewrite::Contract::Witness::Fn as Witness;
-use crate::Patch;
+use crate::{
+	Patch,
+	Rewrite::Contract::{Outcome::Enum as Outcome, Witness::Fn as Witness},
+};

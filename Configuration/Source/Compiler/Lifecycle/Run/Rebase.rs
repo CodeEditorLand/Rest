@@ -8,8 +8,8 @@
 //!   leaving specifiers inside the root unchanged because the output tree
 //!   mirrors the input tree.
 //! - `MUST` read specifiers from the OXC AST, never from a text regex.
-//! - `MUST` leave unparseable text untouched so the compiler reports the
-//!   parse error.
+//! - `MUST` leave unparseable text untouched so the compiler reports the parse
+//!   error.
 //!
 //! ## Modules
 //!

@@ -15,7 +15,6 @@
 //!
 //! Schema index: this file declares its children and owns `Struct`.
 
-
 /// Add one exported function declaration as an API entry.
 #[path = "API/Add.rs"]
 pub mod Add;
@@ -44,7 +43,6 @@ pub mod Parse;
 #[path = "API/Pattern_Name.rs"]
 pub mod Pattern_Name;
 
-
 /// One exported VS Code API function from `vscode.d.ts`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -63,5 +61,4 @@ pub struct Struct {
 	pub Returns:String,
 }
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};

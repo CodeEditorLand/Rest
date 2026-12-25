@@ -1,6 +1,5 @@
 //! # Rewrite::Shapes::Drag::Collect_Rule
 
-
 /// Collect one style rule's selectors into the bucket its declaration names.
 pub(crate) fn Fn(Style:&StyleRule<'_>, Out:&mut Selectors) {
 	let Value = match Region_Value(Style) {
@@ -32,17 +31,16 @@ pub(crate) fn Fn(Style:&StyleRule<'_>, Out:&mut Selectors) {
 	}
 }
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
-use lightningcss::properties::Property;
-use lightningcss::properties::custom::CustomPropertyName;
-use lightningcss::rules::CssRule;
-use lightningcss::rules::CssRuleList;
-use lightningcss::rules::style::StyleRule;
-use lightningcss::stylesheet::ParserOptions;
-use lightningcss::stylesheet::PrinterOptions;
-use lightningcss::stylesheet::StyleSheet;
-use lightningcss::traits::ToCss;
-use crate::Rewrite::Shapes::Drag::Selectors::Struct as Selectors;
-use crate::Rewrite::Shapes::Drag::Region_Value::Fn as Region_Value;
+use lightningcss::{
+	properties::{Property, custom::CustomPropertyName},
+	rules::{CssRule, CssRuleList, style::StyleRule},
+	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
+	traits::ToCss,
+};
+
+use crate::Rewrite::Shapes::Drag::{
+	Region_Value::Fn as Region_Value,
+	Selectors::Struct as Selectors,
+};

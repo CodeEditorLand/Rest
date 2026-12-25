@@ -25,5 +25,4 @@ pub fn Fn(Root:&Path) -> Report {
 
 use std::path::Path;
 
-use super::Fold::Fn as Fold;
-use super::Report::Struct as Report;
+use super::{Fold::Fn as Fold, Report::Struct as Report};

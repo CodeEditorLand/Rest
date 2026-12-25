@@ -1,6 +1,5 @@
 //! # Rewrite::Shapes::Program::Apply::Apply
 
-
 /// Apply the program set that owns `Module`, if one does.
 pub fn Fn(
 	Module:&str,
@@ -15,7 +14,8 @@ pub fn Fn(
 
 	match Name {
 		"drag" => {
-			let Empty = crate::Rewrite::Shapes::Drag::Selectors::Struct::default();
+			let Empty =
+				crate::Rewrite::Shapes::Drag::Selectors::Struct::default();
 
 			let Values = crate::Rewrite::Shapes::Drag::Values::Fn(match Drag {
 				Some(Each) => Each,
@@ -36,22 +36,26 @@ pub fn Fn(
 }
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::ArrayPatternElement;
-use oxc_ast::ast::BindingPattern;
-use oxc_ast::ast::CallExpression;
-use oxc_ast::ast::Expression;
-use oxc_ast::ast::ExpressionStatement;
-use oxc_ast::ast::MemberExpression;
-use oxc_ast::ast::NewExpression;
-use oxc_ast::ast::ObjectPattern;
-use oxc_ast::ast::VariableDeclaration;
-use oxc_ast_visit::Visit;
-use oxc_ast_visit::walk;
+use oxc_ast::ast::{
+	ArrayPatternElement,
+	BindingPattern,
+	CallExpression,
+	Expression,
+	ExpressionStatement,
+	MemberExpression,
+	NewExpression,
+	ObjectPattern,
+	VariableDeclaration,
+};
+use oxc_ast_visit::{Visit, walk};
 use oxc_span::SourceType;
 
-use crate::Patch;
-use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;
-use crate::Rewrite::Shapes::Program::Contract::Sets::Const as Sets;
-use crate::Rewrite::Shapes::Program::Configure::Drag::Fn as Drag;
-use crate::Rewrite::Shapes::Program::Apply::Fn_Values::Fn as Fn_Values;
-use crate::Rewrite::Shapes::Program::Fn as Sibling_Fn;
+use crate::{
+	Patch,
+	Rewrite::Shapes::Program::{
+		Apply::Fn_Values::Fn as Fn_Values,
+		Configure::Drag::Fn as Drag,
+		Contract::{Effect::Enum as Effect, Sets::Const as Sets},
+		Fn as Sibling_Fn,
+	},
+};

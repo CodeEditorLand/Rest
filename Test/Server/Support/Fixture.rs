@@ -1,7 +1,9 @@
 #[path = "Fixture/At.rs"]
 pub mod At;
+
 #[path = "Fixture/ImplDrop.rs"]
 pub mod ImplDrop;
+
 #[path = "Fixture/New.rs"]
 pub mod New;
 

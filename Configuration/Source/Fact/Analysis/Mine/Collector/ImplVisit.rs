@@ -46,5 +46,7 @@ use oxc_ast::ast::{CallExpression, Expression};
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::GetSpan;
 
-use super::Struct as Collector;
-use super::super::{Hit, Is_Noise};
+use super::{
+	super::{Hit, Is_Noise},
+	Struct as Collector,
+};

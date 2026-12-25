@@ -122,6 +122,8 @@ pub fn Fn(
 
 use std::path::Path;
 
-use super::Exclusions::Fn as Exclusions;
-use super::Package::Struct as Package;
-use super::Roots::Fn as Roots;
+use super::{
+	Exclusions::Fn as Exclusions,
+	Package::Struct as Package,
+	Roots::Fn as Roots,
+};

@@ -22,6 +22,8 @@ pub fn Fn(Operation:&str, Grants:&[Grant]) -> Decision {
 	}
 }
 
-use super::Decision::Enum as Decision;
-use super::Grant::Struct as Grant;
-use super::Review::Fn as Review;
+use super::{
+	Decision::Enum as Decision,
+	Grant::Struct as Grant,
+	Review::Fn as Review,
+};

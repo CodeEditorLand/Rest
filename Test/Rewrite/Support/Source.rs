@@ -8,5 +8,7 @@ pub const Const:&str = concat!(
 
 use LibraryRest::Rewrite;
 
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
+use crate::Support::{
+	Worker::Const as Worker,
+	WorkerModule::Const as WorkerModule,
+};

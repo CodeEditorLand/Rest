@@ -11,10 +11,11 @@
 
 /// Derive all facts from one walk of the upstream source with the declared
 /// fact kinds.
-pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<super::super::Outcome::Struct> {
+pub fn Fn(
+	Paths:&Layout::Struct,
+) -> anyhow::Result<super::super::Outcome::Struct> {
 	With::Fn(Paths, crate::Fact::Analysis::Kinds::Static::Fn())
 }
 
 use crate::Layout;
-
 use super::With;

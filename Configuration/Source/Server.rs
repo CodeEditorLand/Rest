@@ -15,10 +15,11 @@
 //!   and `Staging::Swap::Fn`).
 //! - Refuses an I/O or phase error as `Err` (mechanism: `anyhow::Result`).
 //! - The file-level passes write their one-file modules into the staged tree:
-//!   `Rewrite::Shapes::Payload::Apply::Files::Fn` (stylesheet payloads and the webview shell),
-//!   `Expose::Accessor::Files::Fn` (`vs/workbench/browser/CELExposeAccessor.js`,
-//!   the module `Expose::Patch::Fn::Fn` imports), and the `Substitute::Install` (the telemetry,
-//!   update and extension-gallery providers), the
+//!   `Rewrite::Shapes::Payload::Apply::Files::Fn` (stylesheet payloads and the
+//!   webview shell), `Expose::Accessor::Files::Fn`
+//!   (`vs/workbench/browser/CELExposeAccessor.js`, the module
+//!   `Expose::Patch::Fn::Fn` imports), and the `Substitute::Install` (the
+//!   telemetry, update and extension-gallery providers), the
 //!   `Builtin`/`Search`/`Telemetry`/`ExtHostShim`/`Asset` passes; each is
 //!   marker- or content-guarded and skipped by `Disable`.
 //! - `MUST` omit the `vsda` package from the placed runtime dependencies and
@@ -62,5 +63,4 @@ pub mod Build;
 pub mod Tree;
 
 pub use Build::*;
-
 pub use Tree::*;

@@ -21,16 +21,20 @@ pub async fn Fn() {
 		"export const X = 1;\n",
 	);
 
-	let State = std::sync::Arc::new(std::sync::Mutex::new(Reload::Session::State::Struct {
-		Root:String::from("fixture"),
+	let State = std::sync::Arc::new(std::sync::Mutex::new(
+		Reload::Session::State::Struct {
+			Root:String::from("fixture"),
 
-		Packages:1,
+			Packages:1,
 
-		..Reload::Session::State::Struct::default()
-	}));
+			..Reload::Session::State::Struct::default()
+		},
+	));
 
 	let Server =
-		Reload::Listen::Fn_Mounted::Fn(0, Mount::Table::Fn(Land), State).await.expect("bind");
+		Reload::Listen::Fn_Mounted::Fn(0, Mount::Table::Fn(Land), State)
+			.await
+			.expect("bind");
 
 	let Get = |Path:&'static str| {
 		let Port = Server.Port;
@@ -102,11 +106,16 @@ pub async fn Fn() {
 use std::time::Duration;
 
 use clap::Parser;
-
-use LibraryRest::CLI::Parser::Root as CliRoot;
-use LibraryRest::CLI::Run::Build::Watch::Inject;
-use LibraryRest::CLI::Run::Build::Watch::Mount;
-use LibraryRest::CLI::Run::Build::Watch::Pipeline;
-use LibraryRest::CLI::Run::Build::Watch::Reload;
-use LibraryRest::CLI::Run::Build::Watch::Root as WatchRoot;
-use LibraryRest::Rewrite;
+use LibraryRest::{
+	CLI::{
+		Parser::Root as CliRoot,
+		Run::Build::Watch::{
+			Inject,
+			Mount,
+			Pipeline,
+			Reload,
+			Root as WatchRoot,
+		},
+	},
+	Rewrite,
+};

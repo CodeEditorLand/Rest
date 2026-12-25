@@ -75,29 +75,31 @@ pub mod Apply;
 
 pub mod Macro;
 
-
 /// Apply one program set to a module.
 pub fn Fn(Text:&str, Marker:&str, Steps:&[Step]) -> Outcome {
 	Fn_Values(Text, Marker, Steps, &[])
 }
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::ArrayPatternElement;
-use oxc_ast::ast::BindingPattern;
-use oxc_ast::ast::CallExpression;
-use oxc_ast::ast::Expression;
-use oxc_ast::ast::ExpressionStatement;
-use oxc_ast::ast::MemberExpression;
-use oxc_ast::ast::NewExpression;
-use oxc_ast::ast::ObjectPattern;
-use oxc_ast::ast::VariableDeclaration;
-use oxc_ast_visit::Visit;
-use oxc_ast_visit::walk;
+use oxc_ast::ast::{
+	ArrayPatternElement,
+	BindingPattern,
+	CallExpression,
+	Expression,
+	ExpressionStatement,
+	MemberExpression,
+	NewExpression,
+	ObjectPattern,
+	VariableDeclaration,
+};
+use oxc_ast_visit::{Visit, walk};
 use oxc_span::SourceType;
-
-use crate::Patch;
-use crate::Rewrite::Shapes::Program::Contract::Step::Struct as Step;
-use crate::Rewrite::Shapes::Program::Contract::Outcome::Enum as Outcome;
-use crate::Rewrite::Shapes::Program::Apply::Fn_Values::Fn as Fn_Values;
-
 pub(crate) use Macro::Program;
+
+use crate::{
+	Patch,
+	Rewrite::Shapes::Program::{
+		Apply::Fn_Values::Fn as Fn_Values,
+		Contract::{Outcome::Enum as Outcome, Step::Struct as Step},
+	},
+};

@@ -18,8 +18,11 @@ impl<'a> Visit<'a> for Collector<'_> {
 						.map(|Index| {
 							crate::Fact::Analysis::Match::Extract::Argument::Value::Fn(
 								self.Text,
+
 								It,
+
 								Index,
+
 								self.Consts,
 							)
 						})

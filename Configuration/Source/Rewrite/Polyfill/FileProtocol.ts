@@ -545,9 +545,11 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 				);
 			}
 
-			const relativePath = DecodePath(req.path).replace(/^[\\/]+/, "");
+			const fullPath = JoinPath(
+				userDataPath,
 
-			const fullPath = JoinPath(userDataPath, relativePath);
+				DecodePath(req.path).replace(/^[\\/]+/, ""),
+			);
 
 			const method = (
 				req.method ||
@@ -558,12 +560,10 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 			if (method === "PUT" || method === "POST") {
 				Writing = true;
 
-				const Bytes = await BodyBytes(req.body);
-
 				await invokeTauri(Channel.FileWrite, [
 					fullPath,
 
-					{ buffer: EncodeBase64(Bytes) },
+					{ buffer: EncodeBase64(await BodyBytes(req.body)) },
 				]);
 
 				return {
@@ -668,16 +668,13 @@ const VSCodeResourceHandler: ProtocolHandler = {
 					);
 				}
 
-				const Extension = await invokeTauri<Record<
-					string,
-					unknown
-				> | null>(
-					"extensions:get",
+				const ExtensionPath = ExtensionLocationPath(
+					await invokeTauri<Record<string, unknown> | null>(
+						"extensions:get",
 
-					[authority],
+						[authority],
+					),
 				);
-
-				const ExtensionPath = ExtensionLocationPath(Extension);
 
 				if (!ExtensionPath) {
 					throw new Error(
@@ -688,16 +685,16 @@ const VSCodeResourceHandler: ProtocolHandler = {
 				absolutePath = JoinPath(ExtensionPath, resourcePath);
 			}
 
-			const Raw = await invokeTauri<
-				| { buffer?: number[] | string | Uint8Array }
-				| number[]
-				| string
-				| null
-				| undefined
-			>(Channel.FileRead, [absolutePath]);
-
 			return {
-				content: UnwrapReadResult(Raw),
+				content: UnwrapReadResult(
+					await invokeTauri<
+						| { buffer?: number[] | string | Uint8Array }
+						| number[]
+						| string
+						| null
+						| undefined
+					>(Channel.FileRead, [absolutePath]),
+				),
 
 				metadata: {
 					mime: inferMIMEType(resourcePath),
@@ -746,16 +743,16 @@ const VSCodeRemoteHandler: ProtocolHandler = {
 				);
 			}
 
-			const Raw = await invokeTauri<
-				| { buffer?: number[] | string | Uint8Array }
-				| number[]
-				| string
-				| null
-				| undefined
-			>(Channel.FileRead, [LocalResourcePath(remotePath)]);
-
 			return {
-				content: UnwrapReadResult(Raw),
+				content: UnwrapReadResult(
+					await invokeTauri<
+						| { buffer?: number[] | string | Uint8Array }
+						| number[]
+						| string
+						| null
+						| undefined
+					>(Channel.FileRead, [LocalResourcePath(remotePath)]),
+				),
 
 				metadata: {
 					mime: inferMIMEType(remotePath),

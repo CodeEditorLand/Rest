@@ -10,7 +10,9 @@ pub fn Fn() {
 		match Rewrite::Shapes::Program::Apply::Apply::Fn(Path, Module, None)
 			.expect("the titlebar part is owned")
 		{
-			Rewrite::Shapes::Program::Contract::Effect::Enum::Rewritten(Each) => {
+			Rewrite::Shapes::Program::Contract::Effect::Enum::Rewritten(
+				Each,
+			) => {
 				assert!(Each.contains("data-tauri-drag-region"));
 			},
 
@@ -35,6 +37,8 @@ pub fn Fn() {
 
 use LibraryRest::Rewrite;
 
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
+use crate::Support::{
+	Source::Const as Source,
+	Worker::Const as Worker,
+	WorkerModule::Const as WorkerModule,
+};

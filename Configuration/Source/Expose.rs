@@ -20,7 +20,8 @@
 //!   the compiled `CELExposeAccessor` module
 //!   (`Rewrite::Shapes::Payload::Live::Accessor_Text::Fn`) to
 //!   `<Root>/vs/workbench/browser/CELExposeAccessor.js`, rewriting it when the
-//!   compiled text changed; `Skip` returns `Accessor::Report::Struct::default()`.
+//!   compiled text changed; `Skip` returns
+//!   `Accessor::Report::Struct::default()`.
 //! - `MUST NOT` patch twice: a text containing `Patch::Marker::Const` is
 //!   `Unchanged` (mechanism: `Text.contains`).
 //! - `MUST NOT` guess an anchor: a module without the expected import or

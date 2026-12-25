@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(&[(&Path, &str)]) -> BBTreeMap<String, String>`: builds the cross-file
-//!   enum table over candidate files' already-read text, parsing only text
-//!   that mentions `enum ` and merging pairs with a later file winning on the
-//!   same key.
+//!   enum table over candidate files' already-read text, parsing only text that
+//!   mentions `enum ` and merging pairs with a later file winning on the same
+//!   key.
 //! - Refuses an unparseable file by contributing nothing (mechanism:
 //!   diagnostics check).
 //!

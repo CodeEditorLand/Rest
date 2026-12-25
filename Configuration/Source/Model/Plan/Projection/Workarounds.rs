@@ -8,8 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - A missing or null field renders as -; a missing tree reads as an empty
-//!   row set.
+//! - A missing or null field renders as -; a missing tree reads as an empty row
+//!   set.
 
 Store::Projection! {
 	Fn,
@@ -20,12 +20,19 @@ Store::Projection! {
 
 	[
 		("Id", "{Id}"),
+
 		("Kind", "{Kind}"),
+
 		("Cause", "{Cause}"),
+
 		("Retire", "{Retire}"),
+
 		("Target", "{Target}"),
+
 		("Mechanism", "{Mechanism}"),
+
 		("Status", "{Status}"),
 	],
+
 	Selection: |One: &serde_json::Value| One["Element"] == "Rest",
 }

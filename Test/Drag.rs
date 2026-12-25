@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Suite over `Rewrite::Shapes::Drag::Extract::Fn`: collects the selector text of every
-//!   style rule declaring `-webkit-app-region: drag` or `no-drag`, including
-//!   rules nested in at-rules, deduplicated; ignores rules without the
-//!   declaration and a sheet that does not parse.
+//! - Suite over `Rewrite::Shapes::Drag::Extract::Fn`: collects the selector
+//!   text of every style rule declaring `-webkit-app-region: drag` or
+//!   `no-drag`, including rules nested in at-rules, deduplicated; ignores rules
+//!   without the declaration and a sheet that does not parse.
 //! - `Values` renders both lists as JSON under the two placeholder names
 //!   `Rewrite::Shapes::Program` substitutes.
 //!

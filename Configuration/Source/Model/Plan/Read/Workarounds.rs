@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Store>) -> Result<Vec<Store::Workflow::Workaround::Type>, String>`: reads the `workarounds` rows from
-//!   the store when `Knowledge.redb` exists, else the generated
-//!   `Generated/Fact/workarounds.json` table.
+//! - `Fn(<Store>) -> Result<Vec<Store::Workflow::Workaround::Type>, String>`:
+//!   reads the `workarounds` rows from the store when `Knowledge.redb` exists,
+//!   else the generated `Generated/Fact/workarounds.json` table.
 //!
 //! ## Limits
 //!
@@ -14,5 +14,9 @@
 pub(crate) fn Fn(
 	Store:&std::path::Path,
 ) -> Result<Vec<Store::Workflow::Workaround::Type>, String> {
-	crate::Model::Fact::Read::Fn("workarounds", Store, Store::Workflow::Workaround::Read)
+	crate::Model::Fact::Read::Fn(
+		"workarounds",
+		Store,
+		Store::Workflow::Workaround::Read,
+	)
 }

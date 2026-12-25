@@ -1,5 +1,7 @@
 //! # Strip::CSSInline
 
+#[path = "CSSInline/Prefix.rs"]
+pub mod Prefix;
 
 /// Rewrite every side-effect CSS import into an inline `<style>` insertion.
 ///
@@ -27,9 +29,11 @@ pub fn Fn(
 
 	let Allocator = Allocator::default();
 
-	let Return = Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, FilePath);
+	let Return =
+		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, FilePath);
 
-	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
+	let Errors:Vec<String> =
+		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
 		true => {},
@@ -86,6 +90,29 @@ pub fn Fn(
 			Expected,
 			Replacement:match Read(Source) {
 				Some(Stylesheet) => {
+					// A `<style>` element resolves a relative `url(...)` against
+					// the document, not the stylesheet's original directory. A
+					// compiled tree module has a known directory under the
+					// application root, so rebase the URL before the sheet loses
+					// the location it was written for.
+					let Stylesheet = match Prefix::Fn(FilePath, Source) {
+						Some(Base) if Stylesheet.contains("url(") => {
+							match crate::Server::Stylesheet::Rewrite::Fn(
+								&Stylesheet, &Base,
+							) {
+								Ok(Each) => Each,
+
+								Err(Cause) => {
+									return Err(vec![format!(
+										"stylesheet `{Source}`: {Cause}"
+									)]);
+								},
+							}
+						},
+
+						_ => Stylesheet,
+					};
+
 					Inline_Style_Program
 						.trim_end()
 						.replace("__LAND_STYLESHEET__", &JSON(&Stylesheet))
@@ -117,7 +144,11 @@ pub fn Fn(
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Statement;
 
-use crate::Patch;
-use crate::Strip::JSON::Fn as JSON;
-use crate::Strip::Loader_Program::Const as Loader_Program;
-use crate::Strip::Inline_Style_Program::Const as Inline_Style_Program;
+use crate::{
+	Patch,
+	Strip::{
+		Inline_Style_Program::Const as Inline_Style_Program,
+		JSON::Fn as JSON,
+		Loader_Program::Const as Loader_Program,
+	},
+};

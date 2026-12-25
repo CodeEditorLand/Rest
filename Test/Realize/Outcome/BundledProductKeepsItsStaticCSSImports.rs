@@ -36,8 +36,6 @@ pub fn Fn() {
 	);
 }
 
-use LibraryRest::Realize;
-use LibraryRest::Substitute;
+use LibraryRest::{Realize, Substitute};
 
-use crate::Support::Contracts::Fn as Contracts;
-use crate::Support::Fn::Fn as Helper_Fn;
+use crate::Support::{Contracts::Fn as Contracts, Fn::Fn as Helper_Fn};

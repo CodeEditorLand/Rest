@@ -1,6 +1,5 @@
 //! # Rewrite::Pass::Telemetry::Files
 
-
 /// Rewrite the 1DS endpoint literals under `Root` to an unreachable host.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	if Skip {
@@ -42,8 +41,10 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	}
 }
 
-use std::path::Path;
-use std::path::PathBuf;
-use crate::Rewrite::Pass::Telemetry::Report::Struct as Report;
-use crate::Rewrite::Pass::Telemetry::Marker::Const as Marker;
-use crate::Rewrite::Pass::Telemetry::Hosts::Const as Hosts;
+use std::path::{Path, PathBuf};
+
+use crate::Rewrite::Pass::Telemetry::{
+	Hosts::Const as Hosts,
+	Marker::Const as Marker,
+	Report::Struct as Report,
+};

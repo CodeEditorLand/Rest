@@ -1,8 +1,15 @@
 //! # Substitute::Infer::Match
 
-
 /// Record one name's resolution, when it is not present.
-pub(crate) fn Fn(Surface:&Surface, Side:&'static str, Name:&str, Gaps:&mut Vec<Gap>) {
+pub(crate) fn Fn(
+	Surface:&Surface,
+
+	Side:&'static str,
+
+	Name:&str,
+
+	Gaps:&mut Vec<Gap>,
+) {
 	match Surface.Names.contains(Name) {
 		true => {},
 
@@ -24,13 +31,19 @@ pub(crate) fn Fn(Surface:&Surface, Side:&'static str, Name:&str, Gaps:&mut Vec<G
 
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::ImportOrExportKind;
-use oxc_ast::ast::ModuleExportName;
-use oxc_ast::ast::Statement;
+use oxc_ast::ast::{
+	Declaration,
+	ImportOrExportKind,
+	ModuleExportName,
+	Statement,
+};
 
-use crate::Substitute::Type;
-use crate::Substitute::Infer::Surface::Struct as Surface;
-use crate::Substitute::Infer::Resolution::Enum as Resolution;
-use crate::Substitute::Infer::Gap::Struct as Gap;
-use crate::Substitute::Infer::Name::Fn as Name;
+use crate::Substitute::{
+	Infer::{
+		Gap::Struct as Gap,
+		Name::Fn as Name,
+		Resolution::Enum as Resolution,
+		Surface::Struct as Surface,
+	},
+	Type,
+};

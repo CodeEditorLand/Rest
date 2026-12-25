@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `NODES`: `Composite::Structure::Atlas::Node::Struct::Text` lines for the `Rest.Watch` state
-//!   machine, its eight states and its thirteen guarded transitions.
+//! - `NODES`: `Composite::Structure::Atlas::Node::Struct::Text` lines for the
+//!   `Rest.Watch` state machine, its eight states and its thirteen guarded
+//!   transitions.
 //! - `MUST` stay equal to `Machine::Rows()` and `Machine::States()`; the
 //!   `WatchAtlas` test parses this constant and checks every transition.
 //!

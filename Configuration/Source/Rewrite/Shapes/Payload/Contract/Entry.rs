@@ -1,6 +1,5 @@
 //! # Rewrite::Shapes::Payload::Contract::Entry
 
-
 /// One payload Rest prepends to a workbench entry module.
 pub struct Struct {
 	/// The payload name, as reported in refusals and diagnostics.
@@ -20,8 +19,9 @@ pub struct Struct {
 	pub UI:bool,
 }
 
-use std::borrow::Cow;
-use std::path::Path;
-use std::path::PathBuf;
+use std::{
+	borrow::Cow,
+	path::{Path, PathBuf},
+};
 
 use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;

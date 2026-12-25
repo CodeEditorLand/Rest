@@ -4,8 +4,8 @@
 pub fn Fn() {
 	let Root = Upstream();
 
-	let Found =
-		ExtensionPoint::Read::Fn::Fn(&Root.join("src/vs")).expect("the tree is walked");
+	let Found = ExtensionPoint::Read::Fn::Fn(&Root.join("src/vs"))
+		.expect("the tree is walked");
 
 	let Committed = std::fs::read_to_string(Root.join(
 		"src/vs/workbench/services/extensions/common/extensionPoints.json",
@@ -48,7 +48,6 @@ pub fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeSet;
-
 use LibraryRest::Prerequisite::ExtensionPoint;
 
 use crate::Support::Upstream::Fn as Upstream;

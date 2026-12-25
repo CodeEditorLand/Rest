@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `From(&Declared) -> Self`: builds the options from the pinned upstream
-//!   declarations, keeping the `Default` value for each setting the
-//!   declaration does not state.
+//!   declarations, keeping the `Default` value for each setting the declaration
+//!   does not state.
 //! - `MUST` derive `ModuleFormat` from the `Module` spelling, never leave it at
 //!   a default that disagrees with it (mechanism: `ModuleFormat::Parse`).
 //! - Refuses a free-form module format: `ModuleFormat::Enum` is the only
@@ -83,7 +83,8 @@ impl Struct {
 	}
 }
 
-use crate::Configuration::Request::Effective::Model::Declared::Struct as Declared;
-use crate::Configuration::ModuleFormat;
-
+use crate::Configuration::{
+	ModuleFormat,
+	Request::Effective::Model::Declared::Struct as Declared,
+};
 use super::Struct;

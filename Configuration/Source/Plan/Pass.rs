@@ -16,5 +16,4 @@ pub struct Struct {
 	pub Writes:Set,
 }
 
-use super::ID::Type as ID;
-use super::Set::Type as Set;
+use super::{ID::Type as ID, Set::Type as Set};

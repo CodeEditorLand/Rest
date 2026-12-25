@@ -3,9 +3,8 @@
 //! ## Contract
 //!
 //! - `Document(Modules: &[Extract::Module]) -> serde_json::Value`: renders VS
-//!   Code's core `nls.metadata.json` document - `{ "keys": { moduleId: [key |
-//!   { "key": ..., "comment": [...] }] }, "messages": { moduleId: [message] }
-//!   }`.
+//!   Code's core `nls.metadata.json` document - `{ "keys": { moduleId: [key | {
+//!   "key": ..., "comment": [...] }] }, "messages": { moduleId: [message] } }`.
 //!
 //! ## Limits
 //!

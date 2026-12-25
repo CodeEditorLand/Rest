@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Webview::Tests::Pre_Index
 
-
-	pub(crate) const Const:&str = include_str!("../../../../Webview/Test/PreIndex.html");
+pub(crate) const Const:&str =
+	include_str!("../../../../Webview/Test/PreIndex.html");
 
 use regex::Regex;

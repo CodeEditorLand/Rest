@@ -26,5 +26,4 @@ impl Runner {
 	}
 }
 
-use super::super::Kind::Enum as Kind;
-use super::super::Runner;
+use super::super::{Kind::Enum as Kind, Runner};

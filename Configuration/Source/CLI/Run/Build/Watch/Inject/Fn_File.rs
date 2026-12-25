@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(File:&Path, Port:u16) -> bool`: patches one HTML file and returns
-//!   true when its bytes changed.
+//! - `Fn(File:&Path, Port:u16) -> bool`: patches one HTML file and returns true
+//!   when its bytes changed.
 //!
 //! ## Limits
 //!

@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Build(&mut self) -> anyhow::Result<Outcome::Struct>`: creates
-//!   `OutputDir` and dispatches on `Config.Mode` (`SingleFile` -> `Single`,
+//! - `Build(&mut self) -> anyhow::Result<Outcome::Struct>`: creates `OutputDir`
+//!   and dispatches on `Config.Mode` (`SingleFile` -> `Single`,
 //!   `Bundle`/`Watch` -> `Whole`, `Rolldown` -> `Fallback`).
-//! - Refuses a missing `OutputDir` by creating it (mechanism: `create_dir_all`).
+//! - Refuses a missing `OutputDir` by creating it (mechanism:
+//!   `create_dir_all`).
 //!
 //! ## Limits
 //!
@@ -29,5 +30,4 @@ impl Struct {
 }
 
 use crate::Bundle::{Mode, Outcome};
-
 use super::super::Struct;

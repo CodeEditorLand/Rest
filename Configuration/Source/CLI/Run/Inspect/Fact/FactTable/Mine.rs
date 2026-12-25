@@ -28,7 +28,10 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 		Skipped,
 	);
 
-	Record::Plain::Fn("events", Store::Lifecycle::Event::Write(Path, &Outcome.Events));
+	Record::Plain::Fn(
+		"events",
+		Store::Lifecycle::Event::Write(Path, &Outcome.Events),
+	);
 
 	Record::Scoped::Fn(
 		"keybindings",

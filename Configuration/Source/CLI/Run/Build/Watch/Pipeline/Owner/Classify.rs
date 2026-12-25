@@ -101,9 +101,7 @@ pub fn Fn(
 	}
 
 	for Package in Packages {
-		if Path.starts_with(&Package.Dir)
-			&& Root::Watched::Fn(Package, Path)
-		{
+		if Path.starts_with(&Package.Dir) && Root::Watched::Fn(Package, Path) {
 			return Some(Kind::Package(Package.Name.clone()));
 		}
 	}

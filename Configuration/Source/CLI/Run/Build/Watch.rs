@@ -7,9 +7,10 @@
 //!   `UseDefineForClassFields`, `Minify`, `Mangle`, `StripComments`,
 //!   `Generated`) and the live workspace mode (`Live`, `Port`, `Variant`).
 //! - `Fn(&Struct) -> anyhow::Result<()>`: with `--Input` and `--Output` (and no
-//!   `--Live`) builds `Configuration::Request::Compile::Struct` with `Run::Options::Fn`
-//!   and runs `Compiler::Lifecycle::Watch::Fn` over that root; with `--Live` (or neither
-//!   root given) runs `Live::Fn` over the whole Land workspace.
+//!   `--Live`) builds `Configuration::Request::Compile::Struct` with
+//!   `Run::Options::Fn` and runs `Compiler::Lifecycle::Watch::Fn` over that
+//!   root; with `--Live` (or neither root given) runs `Live::Fn` over the whole
+//!   Land workspace.
 //! - Refuses a half-specified single-root watch (`--Input` without `--Output`
 //!   or the reverse) with an error naming the missing flag.
 //! - `MUST` select the live mode only when `--Live` is set or both roots are

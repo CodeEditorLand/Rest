@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Parse diagnostics are ignored; a call without a literal key and message
-//!   is skipped.
+//! - Parse diagnostics are ignored; a call without a literal key and message is
+//!   skipped.
 
 /// The keys and messages one module declares, parsed with `Kind`.
 pub(crate) fn Fn(Source:&str, Kind:SourceType) -> Module_Keys::Struct {

@@ -1,6 +1,5 @@
 //! # Rewrite::Shapes::Payload::Apply::Files
 
-
 /// Append the stylesheet payloads to every owned sheet under `Root`, and apply
 /// the webview shell patches to the owned `pre/index.html` file.
 pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
@@ -42,6 +41,7 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 				let mut Shell_Refused:Option<String> = None;
 
 				let Shell = match crate::Rewrite::Shapes::Webview::Apply::Apply::Fn(&Module, &Next)
+
 				{
 					Some(crate::Rewrite::Shapes::Webview::Contract::Effect::Enum::Rewritten(Each)) => {
 						Next = Each;
@@ -128,15 +128,21 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 	Report
 }
 
-use std::borrow::Cow;
-use std::path::Path;
-use std::path::PathBuf;
+use std::{
+	borrow::Cow,
+	path::{Path, PathBuf},
+};
 
-use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;
-use crate::Rewrite::Shapes::Payload::Contract::Sheet::Struct as Sheet;
-use crate::Rewrite::Shapes::Payload::Contract::Refusal::Struct as Refusal;
-use crate::Rewrite::Shapes::Payload::Contract::Report::Struct as Report;
-use crate::Rewrite::Shapes::Payload::Table::Sheet_Table::Const as Sheet_Table;
-use crate::Rewrite::Shapes::Payload::Live::Live_Dir::Fn as Live_Dir;
-use crate::Rewrite::Shapes::Payload::Live::Sheet_Text::Fn as Sheet_Text;
-use crate::Rewrite::Shapes::Payload::Apply::Collect::Fn as Collect;
+use crate::Rewrite::Shapes::{
+	Payload::{
+		Apply::Collect::Fn as Collect,
+		Contract::{
+			Refusal::Struct as Refusal,
+			Report::Struct as Report,
+			Sheet::Struct as Sheet,
+		},
+		Live::{Live_Dir::Fn as Live_Dir, Sheet_Text::Fn as Sheet_Text},
+		Table::Sheet_Table::Const as Sheet_Table,
+	},
+	Program::Contract::Effect::Enum as Effect,
+};

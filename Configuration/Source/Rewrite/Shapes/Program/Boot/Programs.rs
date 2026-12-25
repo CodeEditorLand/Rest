@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the `Programs` children of `Rewrite::Shapes::Program::Boot`:
-//!   `Live`, `Boot`, `Boot_Steps`, `Boot_Main`, `Apply_Boot`; each is read
-//!   from `Boot/<Child>.rs`.
+//!   `Live`, `Boot`, `Boot_Steps`, `Boot_Main`, `Apply_Boot`; each is read from
+//!   `Boot/<Child>.rs`.
 //!
 //! ## Limits
 //!

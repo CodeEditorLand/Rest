@@ -3,6 +3,7 @@
 /// The top entries of a count map, as `key=value` joined by spaces.
 pub(in crate::Reach::Explore) fn Fn(
 	Map:&BBTreeMap<String, usize>,
+
 	Limit:usize,
 ) -> String {
 	let mut Item:Vec<(&String, &usize)> = Map.iter().collect();

@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - The current builder runs one build; Rest's `CLI::Run::Build::Watch` owns the live
-//!   loop.
+//! - The current builder runs one build; Rest's `CLI::Run::Build::Watch` owns
+//!   the live loop.
 
 impl Struct {
 	/// A watched build.
@@ -17,5 +17,4 @@ impl Struct {
 }
 
 use crate::Bundle::Mode;
-
 use super::Struct;

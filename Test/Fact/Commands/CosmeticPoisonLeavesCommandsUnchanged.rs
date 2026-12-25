@@ -18,10 +18,13 @@ pub fn Fn() {
 		);
 
 		let mut Rows:Vec<(String, Option<u32>)> =
-			LibraryRest::Fact::Declaration::Commands::From::Fn(Source, &Parsed.program)
-				.into_iter()
-				.map(|Each| (Each.ID, Each.Line))
-				.collect();
+			LibraryRest::Fact::Declaration::Commands::From::Fn(
+				Source,
+				&Parsed.program,
+			)
+			.into_iter()
+			.map(|Each| (Each.ID, Each.Line))
+			.collect();
 
 		Rows.sort();
 

@@ -56,6 +56,8 @@ pub async fn Fn() {
 
 use std::path::{Path, PathBuf};
 
-use LibraryRest::Artifact::Server::Candidate::Excluded::Fn as Excluded;
-use LibraryRest::Extension::Catalog;
-use LibraryRest::Layout;
+use LibraryRest::{
+	Artifact::Server::Candidate::Excluded::Fn as Excluded,
+	Extension::Catalog,
+	Layout,
+};

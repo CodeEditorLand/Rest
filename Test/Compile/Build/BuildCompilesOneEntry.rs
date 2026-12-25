@@ -10,14 +10,17 @@ pub async fn Fn() {
 
 	let Output = Directory.path().join("out");
 
-	let Built = Build::Fn(
-		Source.to_str().expect("path"),
-		Some(Output.to_str().expect("output")),
-	)
-	.await
-	.expect("build");
-
-	assert_eq!(Built.into_iter().count(), 1);
+	assert_eq!(
+		Build::Fn(
+			Source.to_str().expect("path"),
+			Some(Output.to_str().expect("output")),
+		)
+		.await
+		.expect("build")
+		.into_iter()
+		.count(),
+		1
+	);
 
 	let Emitted = Output.join("sample.js");
 
@@ -32,10 +35,12 @@ pub async fn Fn() {
 	assert!(Text.contains("Answer"), "unexpected output: {Text}");
 }
 
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
+use LibraryRest::{
+	Build,
+	Bundle,
+	Compiler,
+	Configuration,
+	Mangle,
+	NLS,
+	Worker,
+};

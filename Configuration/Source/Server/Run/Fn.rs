@@ -1,7 +1,5 @@
 //! # Server::Run::Fn
 
-
-
 /// Compile the server, then realise the tree it runs with.
 ///
 /// # Errors
@@ -54,7 +52,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 			true =>
 				" (ambient: payloads and downstream transforms skipped - vanilla tree)",
 
-			false => " (ambient: Rest acts on this in Rewrite::Shapes::Payload)",
+			false =>
+				" (ambient: Rest acts on this in Rewrite::Shapes::Payload)",
 		},
 	);
 
@@ -263,7 +262,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 	unsafe {
 		std::env::set_var(
 			"RestPayloadDir",
-			crate::Server::Polyfill::Dir::Fn(std::path::Path::new(Paths.Target)),
+			crate::Server::Polyfill::Dir::Fn(std::path::Path::new(
+				Paths.Target,
+			)),
 		);
 	}
 
@@ -308,8 +309,10 @@ pub async fn Fn() -> anyhow::Result<()> {
 		Substitutes.Refused.len()
 	);
 
-	let Realised =
-		crate::Apply::Configured::Fn(std::path::Path::new(&Out), &Product.Policy());
+	let Realised = crate::Apply::Configured::Fn(
+		std::path::Path::new(&Out),
+		&Product.Policy(),
+	);
 
 	for Each in &Realised.Refused {
 		println!("refused	{}: {}", Each.Module, Each.Reason);
@@ -336,7 +339,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	// The workbench services accessor the three workbench-creating modules
 	// import: write the compiled module into the tree once.
-	let Accessor = crate::Expose::Accessor::Files::Fn(std::path::Path::new(&Out), Disable);
+	let Accessor =
+		crate::Expose::Accessor::Files::Fn(std::path::Path::new(&Out), Disable);
 
 	println!(
 		"expose	{} accessor module(s) written \\ {} already present",
@@ -347,8 +351,10 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// In a built workbench `environmentService.isBuilt` yields no bundled
 	// extensions (the dev DOM path is empty); rewrite the scanner to read the
 	// shipped `extensions.manifest.json` instead, once, marker guarded.
-	let Builtins =
-		crate::Rewrite::Pass::Builtin::Result::Files::Fn(std::path::Path::new(&Out), Disable);
+	let Builtins = crate::Rewrite::Pass::Builtin::Result::Files::Fn(
+		std::path::Path::new(&Out),
+		Disable,
+	);
 
 	println!(
 		"builtin	{} scanner(s) rewritten \\ {} already present",
@@ -359,8 +365,10 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// This route has no extension host, so nothing registers a search
 	// provider; rewrite the desktop search service to register a
 	// Mountain-backed provider (search:findFiles / search:findInFiles).
-	let Searches =
-		crate::Rewrite::Pass::Search::Files::Fn(std::path::Path::new(&Out), Disable);
+	let Searches = crate::Rewrite::Pass::Search::Files::Fn(
+		std::path::Path::new(&Out),
+		Disable,
+	);
 
 	println!(
 		"search	{} provider module(s) rewritten \\ {} already present",
@@ -371,8 +379,10 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// The 1DS telemetry endpoints in the compiled tree point at Microsoft;
 	// rewrite them to an unreachable host (the stale NetworkProxy blocklist
 	// matched nothing).
-	let Telemetry =
-		crate::Rewrite::Pass::Telemetry::Files::Fn(std::path::Path::new(&Out), Disable);
+	let Telemetry = crate::Rewrite::Pass::Telemetry::Files::Fn(
+		std::path::Path::new(&Out),
+		Disable,
+	);
 
 	println!(
 		"telemetry	{} endpoint module(s) rewritten \\ {} already present",
@@ -383,8 +393,10 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// The Wind extension-host shim fakes the handshake and cannot answer
 	// `$participateInSave`; skip the ext-host save participant when the shim
 	// is active so saves do not burn the 1750 ms upstream timeout.
-	let ExtHostShim =
-		crate::Rewrite::Pass::ExtHostShim::Files::Fn(std::path::Path::new(&Out), Disable);
+	let ExtHostShim = crate::Rewrite::Pass::ExtHostShim::Files::Fn(
+		std::path::Path::new(&Out),
+		Disable,
+	);
 
 	println!(
 		"exthost-shim	{} save-participant module(s) rewritten \\ {} already present",
@@ -395,8 +407,10 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// Extension assets (the Seti icon font, extension icons and styles) must
 	// load from the https dev origin on an https page; WebKit blocks
 	// `vscode-file://` subresources as mixed content.
-	let Asset =
-		crate::Rewrite::Pass::Asset::Files::Fn(std::path::Path::new(&Out), Disable);
+	let Asset = crate::Rewrite::Pass::Asset::Files::Fn(
+		std::path::Path::new(&Out),
+		Disable,
+	);
 
 	println!(
 		"asset	{} network module(s) rewritten \\ {} already present",
@@ -482,7 +496,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 	if crate::Model::Fact::Legacy::Fn() && Store.is_file() {
 		let Variant = R!(std::env::var("ProductFlavor") |> Default);
 
-		let Lock = Store::Knowledge::ProducedBy::Lock_Digest::Fn(Store, &Variant);
+		let Lock =
+			Store::Knowledge::ProducedBy::Lock_Digest::Fn(Store, &Variant);
 
 		let Profile = match cfg!(debug_assertions) {
 			true => "debug",
@@ -497,7 +512,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 					"Element/Rest/Target/Microsoft/VSCode/extensions",
 					"Element/Rest/Target/Microsoft/VSCode/node_modules.asar",
 				] {
-		match Store::Knowledge::ProducedBy::Record::Fn(
+					match Store::Knowledge::ProducedBy::Record::Fn(
 						Store,
 						Artifact,
 						"Rest server",
@@ -523,17 +538,23 @@ pub async fn Fn() -> anyhow::Result<()> {
 	Ok(())
 }
 
-use crate::Artifact;
-use crate::Compiler;
-use crate::Configuration;
-use crate::Extension;
-use crate::Layout;
-use crate::Server::Gate::Needed_Sides::Fn as Needed_Sides;
-use crate::Server::Gate::Lean::Const as Lean;
-use crate::Server::Gate::Product::Fn as Product;
-use crate::Server::Gate::Exclude::Const as Exclude;
-use crate::Server::Carry;
-use crate::Server::Dependency;
-use crate::Server::Generated;
-use crate::Server::Map;
-use crate::Server::Staging;
+use crate::{
+	Artifact,
+	Compiler,
+	Configuration,
+	Extension,
+	Layout,
+	Server::{
+		Carry,
+		Dependency,
+		Gate::{
+			Exclude::Const as Exclude,
+			Lean::Const as Lean,
+			Needed_Sides::Fn as Needed_Sides,
+			Product::Fn as Product,
+		},
+		Generated,
+		Map,
+		Staging,
+	},
+};

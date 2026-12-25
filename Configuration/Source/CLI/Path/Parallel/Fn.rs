@@ -107,9 +107,8 @@ pub async fn Fn(Entry:Entry::Struct) -> Result<(), String> {
 use futures::stream::StreamExt;
 use rayon::iter::{IntoParallelIterator, ParallelIterator};
 
-use crate::Build;
-use crate::CLI::Path::Entry;
-use crate::CLI::Path::Summary;
-
-use super::Glob_Pattern;
-use super::Workers;
+use crate::{
+	Build,
+	CLI::Path::{Entry, Summary},
+};
+use super::{Glob_Pattern, Workers};

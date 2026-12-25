@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: finds the `default` literal inside the property whose id
-//!   matches - `Property`, `From`, `Inside` and `Hit`.
+//! - `Struct`: finds the `default` literal inside the property whose id matches
+//!   - `Property`, `From`, `Inside` and `Hit`.
 //!
 //! ## Limits
 //!

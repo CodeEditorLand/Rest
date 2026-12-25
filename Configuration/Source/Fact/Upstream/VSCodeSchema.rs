@@ -5,8 +5,9 @@
 //! - `Fn(<Dir>) -> Result<usize, String>`: derives the VS Code schema model
 //!   through `crate::Schema::Operation::Model_Fn::Fn` from the upstream
 //!   `languageFeatures.ts` and `extHost.api.impl.ts` under the Editor root
-//!   (`crate::Layout::Default::Fn::Fn().Dependency`), parses `extHost.protocol.ts`
-//!   through `crate::Schema::Inventory::Parse::Protocol::Fn` and
+//!   (`crate::Layout::Default::Fn::Fn().Dependency`), parses
+//!   `extHost.protocol.ts` through
+//!   `crate::Schema::Inventory::Parse::Protocol::Fn` and
 //!   `crate::Schema::Protocol::Parse::Parse::Fn`, parses `vscode.d.ts` through
 //!   `crate::Schema::Inventory::Parse::Fn`, serializes every model as pretty
 //!   JSON and writes `<Dir>/vscode-schema.json`, `<Dir>/vscode-api.json`,
@@ -16,9 +17,10 @@
 //!   `crate::Layout::Default::Fn::Fn().Dependency`
 //!   (`../../Dependency/Microsoft/Dependency/Editor`), never from a hard-coded
 //!   checkout path (mechanism: `Layout::Default`).
-//! - `MUST` reuse the borrowed parser (`crate::Schema::Operation::Model_Fn::Fn`,
-//!   the Rest parser, not `Store::Contract::Schema`) rather than re-deriving the model
-//!   here (mechanism: one call into the Schema module).
+//! - `MUST` reuse the borrowed parser
+//!   (`crate::Schema::Operation::Model_Fn::Fn`, the Rest parser, not
+//!   `Store::Contract::Schema`) rather than re-deriving the model here
+//!   (mechanism: one call into the Schema module).
 //! - `MUST` write declared API surfaces, declared protocol inventory/proxy
 //!   rows, declared `vscode.d.ts` types and the `vscode.d.ts` declaration
 //!   inventory to the new declared tables only, leaving the existing fact

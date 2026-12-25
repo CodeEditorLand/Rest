@@ -3,8 +3,8 @@
 pub fn Fn() {
 	let Payload = "ExposeAccessor(instantiationService);";
 
-	let Receipt =
-		Receipt::Fn::Fn("module", Payload, "output").expect("the receipt is built");
+	let Receipt = Receipt::Fn::Fn("module", Payload, "output")
+		.expect("the receipt is built");
 
 	assert_eq!(Receipt.Payload, Receipt::Fingerprint::Fn(Payload));
 }

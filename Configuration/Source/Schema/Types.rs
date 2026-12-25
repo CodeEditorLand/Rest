@@ -30,7 +30,6 @@
 #[path = "Types/Parse.rs"]
 pub mod Parse;
 
-
 /// Declaration names parsed from `vscode.d.ts`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -73,12 +72,13 @@ pub struct Struct {
 use std::path::Path;
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::Statement;
-use oxc_ast::ast::TSModuleBlock;
-use oxc_ast::ast::TSNamespaceDeclarationBody;
-use oxc_ast::ast::TSType;
-use oxc_ast::ast::VariableDeclaration;
-use oxc_ast::ast::VariableDeclarationKind;
-use serde::Deserialize;
-use serde::Serialize;
+use oxc_ast::ast::{
+	Declaration,
+	Statement,
+	TSModuleBlock,
+	TSNamespaceDeclarationBody,
+	TSType,
+	VariableDeclaration,
+	VariableDeclarationKind,
+};
+use serde::{Deserialize, Serialize};

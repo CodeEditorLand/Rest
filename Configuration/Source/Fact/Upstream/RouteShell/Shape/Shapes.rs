@@ -18,7 +18,8 @@ pub fn Fn(Program:&Program<'_>) -> BTreeMap<String, String> {
 	let mut Out:BTreeMap<String, String> = BTreeMap::new();
 
 	for Each in &Program.body {
-		let Some(Decl) = crate::Fact::Analysis::Match::Extract::Declaration::Fn(Each)
+		let Some(Decl) =
+			crate::Fact::Analysis::Match::Extract::Declaration::Fn(Each)
 		else {
 			continue;
 		};

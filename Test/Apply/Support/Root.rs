@@ -11,9 +11,10 @@ pub fn Fn(Name:&str) -> PathBuf {
 
 use std::path::{Path, PathBuf};
 
-use LibraryRest::Apply;
-use LibraryRest::Substitute;
+use LibraryRest::{Apply, Substitute};
 
-use crate::Support::Module::Const as Module;
-use crate::Support::Selected::Fn as Selected;
-use crate::Support::Write::Fn as Write;
+use crate::Support::{
+	Module::Const as Module,
+	Selected::Fn as Selected,
+	Write::Fn as Write,
+};

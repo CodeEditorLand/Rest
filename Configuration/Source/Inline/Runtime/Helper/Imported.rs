@@ -50,5 +50,4 @@ pub(crate) fn Fn(Line:&str) -> Option<(&'static str, String)> {
 	None
 }
 
-use super::Emitted;
-use super::super::Contract::Names;
+use super::{super::Contract::Names, Emitted};

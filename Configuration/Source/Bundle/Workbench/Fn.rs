@@ -166,9 +166,7 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 		let Define:Vec<(String, String)> = Request
 			.Defines
 			.iter()
-			.map(|(Key, Value)| {
-				(Key.clone(), Input::Define_Value::Fn(Value))
-			})
+			.map(|(Key, Value)| (Key.clone(), Input::Define_Value::Fn(Value)))
 			.collect();
 
 		crate::Bundler::Run::Fn(crate::Bundler::Options::Struct {
@@ -297,11 +295,20 @@ use std::path::{Path, PathBuf};
 use anyhow::{Result, anyhow, bail};
 use rolldown::{OutputFormat, Platform};
 
-use super::super::Manifest::Constants::{Manifest_Schema, Request_Schema};
-use super::super::Manifest::Model::File::Struct as File;
-use super::super::Manifest::Model::Inputs::Struct as Inputs;
-use super::super::Manifest::Model::Manifest::Struct as Manifest;
-use super::super::Manifest::Model::Producer::Struct as Producer;
-use super::super::Manifest::Model::Request::Struct as Request;
-use super::super::Manifest::Model::Runtime::Struct as Runtime;
-use super::{Entries, Entry, Input, Publish};
+use super::{
+	super::Manifest::{
+		Constants::{Manifest_Schema, Request_Schema},
+		Model::{
+			File::Struct as File,
+			Inputs::Struct as Inputs,
+			Manifest::Struct as Manifest,
+			Producer::Struct as Producer,
+			Request::Struct as Request,
+			Runtime::Struct as Runtime,
+		},
+	},
+	Entries,
+	Entry,
+	Input,
+	Publish,
+};

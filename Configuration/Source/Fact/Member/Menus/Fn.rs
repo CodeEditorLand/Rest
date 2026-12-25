@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Text>, &Program, &BBTreeMap) -> Vec<Store::Inventory::Menu::Type>`: walks every
-//!   call whose callee's last name is `appendMenuItem` or `appendMenuItems` and
-//!   records one row per appended item in source order, with `Command`,
-//!   `Group`, `When` and the call's 1-based `Line`.
+//! - `Fn(<Text>, &Program, &BBTreeMap) -> Vec<Store::Inventory::Menu::Type>`:
+//!   walks every call whose callee's last name is `appendMenuItem` or
+//!   `appendMenuItems` and records one row per appended item in source order,
+//!   with `Command`, `Group`, `When` and the call's 1-based `Line`.
 //!
 //! ## Limits
 //!

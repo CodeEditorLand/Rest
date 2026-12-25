@@ -1,6 +1,5 @@
 //! # Substitute::Infer::Gap
 
-
 /// One name a contract requires and a module does not establish.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
@@ -16,11 +15,14 @@ pub struct Struct {
 
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::ImportOrExportKind;
-use oxc_ast::ast::ModuleExportName;
-use oxc_ast::ast::Statement;
+use oxc_ast::ast::{
+	Declaration,
+	ImportOrExportKind,
+	ModuleExportName,
+	Statement,
+};
 
-use crate::Substitute::Type;
-use crate::Substitute::Infer::Resolution::Enum as Resolution;
-use crate::Substitute::Infer::Name::Fn as Name;
+use crate::Substitute::{
+	Infer::{Name::Fn as Name, Resolution::Enum as Resolution},
+	Type,
+};

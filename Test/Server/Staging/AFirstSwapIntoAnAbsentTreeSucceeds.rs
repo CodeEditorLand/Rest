@@ -21,5 +21,4 @@ pub fn Fn() {
 
 use std::path::{Path, PathBuf};
 
-use crate::Support::Fixture::Struct as Fixture;
-use crate::Support::Write::Fn as Write;
+use crate::Support::{Fixture::Struct as Fixture, Write::Fn as Write};

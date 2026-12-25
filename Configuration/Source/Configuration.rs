@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - Declares the option shapes of the crate: the compile request (`Request::Compile`),
-//!   the compiler's own options (`Request::Compiler`), the profile
-//!   (`Request::Profile`) and the effective declaration (`Request::Effective`),
-//!   and the per-stage options the parser, transformer, generator, bundler,
-//!   NLS and worker passes read (`Stage::Parse`, `Stage::Transform`,
-//!   `Stage::Generate`, `Stage::Bundle`, `Stage::NLS`, `Stage::Worker`), plus
-//!   `ModuleFormat`.
+//! - Declares the option shapes of the crate: the compile request
+//!   (`Request::Compile`), the compiler's own options (`Request::Compiler`),
+//!   the profile (`Request::Profile`) and the effective declaration
+//!   (`Request::Effective`), and the per-stage options the parser, transformer,
+//!   generator, bundler, NLS and worker passes read (`Stage::Parse`,
+//!   `Stage::Transform`, `Stage::Generate`, `Stage::Bundle`, `Stage::NLS`,
+//!   `Stage::Worker`), plus `ModuleFormat`.
 //! - `MUST` keep one shape per question and one spelling of a module format:
 //!   `ModuleFormat::Enum` is the only module-format type the compiler accepts
 //!   (mechanism: type).

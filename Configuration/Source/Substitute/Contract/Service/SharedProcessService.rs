@@ -1,6 +1,5 @@
 //! # Substitute::Contract::Service::SharedProcessService
 
-
 /// `SharedProcessService` declared for the Tauri-backed shim.
 ///
 /// The upstream class acquires its port through

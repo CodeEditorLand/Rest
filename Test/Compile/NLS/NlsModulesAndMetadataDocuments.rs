@@ -1,5 +1,5 @@
-/// `NLS::Extract::Read::Modules` derives module ids, keys and messages in sorted
-/// file order and keeps `{ key, comment }` metadata, and
+/// `NLS::Extract::Read::Modules` derives module ids, keys and messages in
+/// sorted file order and keeps `{ key, comment }` metadata, and
 /// `NLS::Metadata::Document`/`Keys` project that model into the loader shapes.
 #[test]
 pub fn Fn() {
@@ -36,14 +36,15 @@ pub fn Fn() {
 
 	assert_eq!(Modules[1].ModuleID, "b");
 
-	assert_eq!(Modules[1].Keys, vec![NLS::Extract::Contract::Key::Enum::Name("a".to_string())]);
+	assert_eq!(
+		Modules[1].Keys,
+		vec![NLS::Extract::Contract::Key::Enum::Name("a".to_string())]
+	);
 
 	assert_eq!(Modules[1].Messages, vec!["Third"]);
 
-	let Document = NLS::Metadata::Document::Fn(&Modules);
-
 	assert_eq!(
-		Document,
+		NLS::Metadata::Document::Fn(&Modules),
 		serde_json::json!({
 			"keys": {
 				"a": [
@@ -65,10 +66,12 @@ pub fn Fn() {
 	);
 }
 
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
+use LibraryRest::{
+	Build,
+	Bundle,
+	Compiler,
+	Configuration,
+	Mangle,
+	NLS,
+	Worker,
+};

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&[Store::Interface::Extension::Type], &[String]) -> Vec<String>`: the distinct
-//!   package names the non-excluded rows depend on, sorted.
+//! - `Fn(&[Store::Interface::Extension::Type], &[String]) -> Vec<String>`: the
+//!   distinct package names the non-excluded rows depend on, sorted.
 //!
 //! ## Limits
 //!

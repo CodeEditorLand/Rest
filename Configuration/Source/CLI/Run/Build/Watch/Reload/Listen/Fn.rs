@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Port) -> anyhow::Result<Server>`: binds `127.0.0.1:Port` with an
-//!   empty mount table (SSE + reload only, plain HTTP).
+//! - `Fn(Port) -> anyhow::Result<Server>`: binds `127.0.0.1:Port` with an empty
+//!   mount table (SSE + reload only, plain HTTP).
 //!
 //! ## Limits
 //!
@@ -21,6 +21,7 @@ pub async fn Fn(Port:u16) -> anyhow::Result<Server> {
 
 use std::sync::{Arc, Mutex};
 
-use super::Fn_Mounted;
-use super::super::Session::Server::Struct as Server;
-use super::super::Session::State::Struct as State;
+use super::{
+	super::Session::{Server::Struct as Server, State::Struct as State},
+	Fn_Mounted,
+};

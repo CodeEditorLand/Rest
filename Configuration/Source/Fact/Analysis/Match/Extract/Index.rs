@@ -20,6 +20,7 @@ pub struct Struct {
 	/// Offset of each line start, ascending; entry 0 is line 1 at offset 0.
 	Starts:Vec<u32>,
 }
+
 pub mod Line;
 
 pub mod New;

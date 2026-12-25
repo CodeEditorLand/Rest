@@ -22,7 +22,6 @@
 #[path = "Unified/Parse.rs"]
 pub mod Parse;
 
-
 /// Combined schema model and protocol channels.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -35,5 +34,4 @@ pub struct Struct {
 	pub Protocol:crate::Schema::Protocol::Struct,
 }
 
-use serde::Deserialize;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};

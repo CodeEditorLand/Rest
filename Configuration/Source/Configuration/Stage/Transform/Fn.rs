@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Compiler::Struct) -> Self`: derives every transformer option from
-//!   the compiler options; `JSX` comes from `Compiler::Struct::JSX()`.
+//! - `Fn(&Compiler::Struct) -> Self`: derives every transformer option from the
+//!   compiler options; `JSX` comes from `Compiler::Struct::JSX()`.
 //! - `MUST` keep the class-field form as the compiler's value: `Struct::Fn`
 //!   copies `UseDefineForClassFields` verbatim (mechanism: field copy).
 //!
@@ -36,5 +36,4 @@ impl Struct {
 }
 
 use crate::Configuration::Request::Compiler;
-
 use super::Struct;

@@ -43,10 +43,14 @@ pub fn Fn(
 
 	let Allocator = Allocator::default();
 
-	let Parsed =
-		Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, Text, SourceType::ts());
+	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
+		&Allocator,
+		Text,
+		SourceType::ts(),
+	);
 
-	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed);
+	let Errors:Vec<String> =
+		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed);
 
 	match Errors.is_empty() {
 		true => {},
@@ -89,5 +93,4 @@ use oxc_ast_visit::Visit;
 use oxc_span::SourceType;
 
 use crate::Patch;
-
 use super::Finder::Struct as Finder;

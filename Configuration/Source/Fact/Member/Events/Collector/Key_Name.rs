@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Key_Name(&PropertyKey) -> Option<(String, u32)>`: the member name and
-//!   its start offset when the key is static.
+//! - `Key_Name(&PropertyKey) -> Option<(String, u32)>`: the member name and its
+//!   start offset when the key is static.
 //!
 //! ## Limits
 //!

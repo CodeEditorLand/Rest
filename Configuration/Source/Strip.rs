@@ -5,12 +5,15 @@
 //! - `CSS(<Text>, <FilePath>) -> Result<Option<String>, Vec<String>>`: rewrites
 //!   every side-effect `.css` import into a runtime `window._LOAD_CSS_WORKER`
 //!   call, computed from the import declaration's span of the program parsed
-//!   through `Syntactic::TypeScript::Parse::File::Fn`; `Ok(None)` when there is no
-//!   such import.
+//!   through `Syntactic::TypeScript::Parse::File::Fn`; `Ok(None)` when there is
+//!   no such import.
 //! - `CSSInline(<Text>, <FilePath>, <Read>) -> Result<Option<String>,
 //!   Vec<String>>`: the same rewrite, but inserts the stylesheet text inline as
 //!   a `<style>` element when `<Read>` returns it, and falls back to the loader
-//!   call when it returns `None`.
+//!   call when it returns `None`. A relative `url(...)` in the stylesheet is
+//!   rebased to the compiled tree's application directory before insertion:
+//!   a `<style>` element resolves relative URLs against the document, not the
+//!   sheet's original directory.
 //! - `SourceMap(<Text>, <MapExists>) -> Option<String>`: removes a trailing
 //!   `//# sourceMappingURL=` or `//@ sourceMappingURL=` line when `<MapExists>`
 //!   is false; `None` when the comment is absent or the map exists.
@@ -19,8 +22,8 @@
 //! - `MUST` return the parse diagnostics when the text has errors (mechanism:
 //!   `Result<_, Vec<String>>`).
 //! - `MUST NOT` re-read its own output: the edit is computed from the source it
-//!   was parsed from and applied by `Patch::Fn::Fn`, which verifies the bytes at
-//!   the span (mechanism: `Patch::Edit::Expected`).
+//!   was parsed from and applied by `Patch::Fn::Fn`, which verifies the bytes
+//!   at the span (mechanism: `Patch::Edit::Expected`).
 //! - Refuses a span outside the source as `Err`, and a refused patch as `Err`
 //!   (mechanism: `Result`).
 //!
@@ -33,6 +36,9 @@
 //! - `CSSInline` escapes the stylesheet into a single-quoted JavaScript string
 //!   literal with `JSON`, which handles `"`, `\`, newline, carriage return and
 //!   tab only.
+//! - `CSSInline` rebases relative `url(...)` references only when the module
+//!   path names a compiled tree module (`vs/...` under an `out/` root) and the
+//!   stylesheet contains a `url(`; other stylesheets keep their text verbatim.
 //!
 //! Implementation detail: `JSON` is the private string-literal escaper used
 //! only by `CSSInline`.

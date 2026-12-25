@@ -1,6 +1,5 @@
 //! # Rewrite::Pass::ExtHostShim::Files
 
-
 /// Rewrite the save-participant module under `Root` to skip the ext-host
 /// participant when the Wind shim is active.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
@@ -30,9 +29,11 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	}
 }
 
-use std::path::Path;
-use std::path::PathBuf;
-use crate::Rewrite::Pass::ExtHostShim::Report::Struct as Report;
-use crate::Rewrite::Pass::ExtHostShim::Marker::Const as Marker;
-use crate::Rewrite::Pass::ExtHostShim::Original::Const as Original;
-use crate::Rewrite::Pass::ExtHostShim::Replacement::Const as Replacement;
+use std::path::{Path, PathBuf};
+
+use crate::Rewrite::Pass::ExtHostShim::{
+	Marker::Const as Marker,
+	Original::Const as Original,
+	Replacement::Const as Replacement,
+	Report::Struct as Report,
+};

@@ -1,6 +1,5 @@
 //! # Substitute::Contract::Search::SearchService
 
-
 /// The electron-browser `RemoteSearchService` declared for the
 /// Mountain-backed provider.
 ///
@@ -32,5 +31,7 @@ pub fn Fn() -> Type::Substitution::Struct {
 	}
 }
 
-use crate::Substitute::Type;
-use crate::Substitute::Contract::Search::SearchBindings::Fn as SearchBindings;
+use crate::Substitute::{
+	Contract::Search::SearchBindings::Fn as SearchBindings,
+	Type,
+};

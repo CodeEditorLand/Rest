@@ -11,7 +11,11 @@
 //!   are read.
 
 /// Record every constant whose object literal names an extension point.
-pub(crate) fn Fn(Program:&ast::Program<'_>, Constants:&mut Vec<(String, String)>) {
+pub(crate) fn Fn(
+	Program:&ast::Program<'_>,
+
+	Constants:&mut Vec<(String, String)>,
+) {
 	for Each in &Program.body {
 		let Declaration = match Each {
 			ast::Statement::VariableDeclaration(Decl) => Some(&**Decl),

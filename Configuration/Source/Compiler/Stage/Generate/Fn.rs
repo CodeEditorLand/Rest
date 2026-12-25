@@ -125,5 +125,4 @@ use oxc_codegen::{Codegen, CodegenOptions, CodegenReturn, CommentOptions};
 use oxc_span::SourceType;
 
 use crate::Configuration;
-
 use super::Struct;

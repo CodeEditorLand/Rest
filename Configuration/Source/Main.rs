@@ -4,7 +4,8 @@
 //!
 //! - `main() -> ()`: registers Rest's reducer ids, brings up the shared
 //!   telemetry pipe for `Tier::Enum::Rest`, parses the verb surface with
-//!   `CLI::Parser::Root::Struct::parse` and dispatches through `CLI::Run::Fn::Fn`.
+//!   `CLI::Parser::Root::Struct::parse` and dispatches through
+//!   `CLI::Run::Fn::Fn`.
 //! - `MUST` print a dispatch error to standard error and exit with status 1
 //!   (mechanism: `match` + `process::exit`).
 //! - `MUST` exit zero when dispatch succeeds (mechanism: `Ok(())` arm).
@@ -12,8 +13,8 @@
 //!
 //! ## Limits
 //!
-//! - Holds no command table of its own; parsing lives in `CLI::Parser::Root` and
-//!   `CLI::Parser::Verb`, dispatch in `CLI::Run`.
+//! - Holds no command table of its own; parsing lives in `CLI::Parser::Root`
+//!   and `CLI::Parser::Verb`, dispatch in `CLI::Run`.
 //! - Telemetry initialization is owned by `Common::Telemetry::Initialize`.
 //!
 //! Because: the binary cannot drift from the command surface if every verb is

@@ -31,8 +31,8 @@
 //! ## Limits
 //!
 //! - The manifest read and version extraction are delegated to
-//!   `Compositional::Environment::Manifest::Package_Boilerplate::Fn`; this
-//!   file adds no manifest parsing of its own.
+//!   `Compositional::Environment::Manifest::Package_Boilerplate::Fn`; this file
+//!   adds no manifest parsing of its own.
 //! - It compiles only the runtime and rewrite programs; `extensions/*/src` is
 //!   not built here.
 

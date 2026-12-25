@@ -29,5 +29,4 @@ pub fn Fn() {
 
 use LibraryRest::Replace;
 
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::Source::Const as Source;
+use crate::Support::{Rule::Fn as Rule, Source::Const as Source};

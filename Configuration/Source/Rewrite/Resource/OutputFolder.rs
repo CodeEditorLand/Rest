@@ -23,15 +23,17 @@ pub mod Owned;
 
 pub mod Marker;
 
-
 /// Swallow the one rejection the output folder creation can raise.
 pub fn Fn(Text:&str) -> Outcome {
-	let Anchor = crate::Rewrite::Shapes::Program::Substitute::OutputFolder_Shape::Fn();
+	let Anchor =
+		crate::Rewrite::Shapes::Program::Substitute::OutputFolder_Shape::Fn();
 
 	let Payload = crate::Rewrite::Shapes::Program::Substitute::OutputFolder_Catch_Handler::Fn();
 
 	match crate::Insert::Fn::Fn(Text, &Anchor, &Payload, Marker) {
-		crate::Insert::Outcome::Enum::Inserted(Each) => Outcome::Rewritten(Each),
+		crate::Insert::Outcome::Enum::Inserted(Each) => {
+			Outcome::Rewritten(Each)
+		},
 
 		crate::Insert::Outcome::Enum::AlreadyPresent => Outcome::AlreadyPresent,
 
@@ -43,5 +45,7 @@ pub fn Fn(Text:&str) -> Outcome {
 	}
 }
 
-use crate::Rewrite::Contract::Outcome::Enum as Outcome;
-use crate::Rewrite::Resource::OutputFolder::Marker::Const as Marker;
+use crate::Rewrite::{
+	Contract::Outcome::Enum as Outcome,
+	Resource::OutputFolder::Marker::Const as Marker,
+};

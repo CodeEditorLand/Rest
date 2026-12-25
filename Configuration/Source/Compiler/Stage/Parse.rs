@@ -56,7 +56,8 @@ pub fn Compile(
 	let Return:ParserReturn =
 		Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, Text, Kind);
 
-	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
+	let Errors:Vec<String> =
+		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
 		true => {},

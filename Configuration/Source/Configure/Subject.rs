@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the registration shape the selection names - `Boolean` for a
-//!   `new EditorBooleanOption(...)` default, `Schema` for a schema property's
-//!   string `default`.
+//! - `Enum`: the registration shape the selection names - `Boolean` for a `new
+//!   EditorBooleanOption(...)` default, `Schema` for a schema property's string
+//!   `default`.
 //!
 //! ## Limits
 //!

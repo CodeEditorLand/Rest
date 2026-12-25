@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `From(<Text>, <Relative>) -> Vec<Store::Inventory::Surface::Type>`: every
-//!   `#[tauri::command]` function as a `Store::Inventory::Surface` row with plane `Tauri`,
-//!   mechanism `tauri-command`, key the function name, owner `Mountain`,
-//!   provider `Native` and source `<Relative>:<line>`.
+//!   `#[tauri::command]` function as a `Store::Inventory::Surface` row with
+//!   plane `Tauri`, mechanism `tauri-command`, key the function name, owner
+//!   `Mountain`, provider `Native` and source `<Relative>:<line>`.
 //! - `MUST` record the line of the `fn ` declaration (mechanism: line index +
 //!   1).
 //! - Refuses a `fn` without a preceding `#[tauri::command]` attribute as a row
@@ -65,7 +65,9 @@ pub fn From(Text:&str, Relative:&str) -> Vec<Store::Inventory::Surface::Type> {
 		Out.push(Store::Inventory::Surface::Type {
 			Derivation:String::from("rust:tauri-command"),
 
-			ID:Store::Inventory::Surface::Id_Of::Fn(&Plane, &Mechanism, &Name, ""),
+			ID:Store::Inventory::Surface::Id_Of::Fn(
+				&Plane, &Mechanism, &Name, "",
+			),
 
 			Key:Name,
 

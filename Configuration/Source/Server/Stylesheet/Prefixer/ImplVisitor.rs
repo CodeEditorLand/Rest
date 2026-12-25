@@ -1,6 +1,5 @@
 //! # Server::Stylesheet::Prefixer::ImplVisitor: Visitor for Struct
 
-
 impl<'i> Visitor<'i> for Struct {
 	type Error = std::convert::Infallible;
 
@@ -24,16 +23,15 @@ impl<'i> Visitor<'i> for Struct {
 	}
 }
 
-use lightningcss::stylesheet::ParserOptions;
-use lightningcss::stylesheet::PrinterOptions;
-use lightningcss::stylesheet::StyleSheet;
-use lightningcss::values::url::Url as CssUrl;
-use lightningcss::visit_types;
-use lightningcss::visitor::Visit;
-use lightningcss::visitor::VisitTypes;
-use lightningcss::visitor::Visitor;
+use lightningcss::{
+	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
+	values::url::Url as CssUrl,
+	visit_types,
+	visitor::{Visit, VisitTypes, Visitor},
+};
 
-use crate::Server::File;
-use crate::Layout;
-use crate::Server::Stylesheet::Prefix::Fn as Prefix;
+use crate::{
+	Layout,
+	Server::{File, Stylesheet::Prefix::Fn as Prefix},
+};
 use super::Struct;

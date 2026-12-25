@@ -10,8 +10,9 @@ pub fn Fn() {
 
 	std::fs::write(&Source, "export const Answer = 42;\n").expect("write");
 
-	let Compiler =
-		Compiler::Struct::Fn(Configuration::Request::Compiler::Struct::default());
+	let Compiler = Compiler::Struct::Fn(
+		Configuration::Request::Compiler::Struct::default(),
+	);
 
 	let Text = std::fs::read_to_string(&Source).expect("read");
 
@@ -27,10 +28,12 @@ pub fn Fn() {
 	);
 }
 
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
+use LibraryRest::{
+	Build,
+	Bundle,
+	Compiler,
+	Configuration,
+	Mangle,
+	NLS,
+	Worker,
+};

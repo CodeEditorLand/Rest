@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Text>, &Program) -> Vec<Store::Lifecycle::Event::Type>`: every `onDid*` or
-//!   `onWill*` property or method declared directly on a named interface or
-//!   class body, with the owning `Service`, `Name`, `Signature` slice and
-//!   `Line`.
+//! - `Fn(<Text>, &Program) -> Vec<Store::Lifecycle::Event::Type>`: every
+//!   `onDid*` or `onWill*` property or method declared directly on a named
+//!   interface or class body, with the owning `Service`, `Name`, `Signature`
+//!   slice and `Line`.
 //!
 //! ## Limits
 //!
-//! - `Module` is left empty; only `Line`, `Name`, `Service` and `Signature`
-//!   are filled.
+//! - `Module` is left empty; only `Line`, `Name`, `Service` and `Signature` are
+//!   filled.
 
 /// Collect the `onDid*` events from one parsed program.
 pub fn Fn<'a>(

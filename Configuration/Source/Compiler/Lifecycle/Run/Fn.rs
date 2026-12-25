@@ -38,6 +38,4 @@ pub async fn Fn(
 }
 
 use crate::Configuration;
-
-use super::Attempt;
-use super::Failure;
+use super::{Attempt, Failure};

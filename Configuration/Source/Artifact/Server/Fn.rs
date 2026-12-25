@@ -60,8 +60,8 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 use anyhow::Result;
 
-use crate::Artifact::Model::Outcome::Enum as Outcome;
-use crate::Artifact::Operation;
-use crate::Layout;
-
+use crate::{
+	Artifact::{Model::Outcome::Enum as Outcome, Operation},
+	Layout,
+};
 use super::Candidate;

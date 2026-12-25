@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Render` categories `Output` (template, header strip,
-//!   render and render program), `Scripts` (script lines, fill scripts, host
-//!   invoke expression, describe and locate); each category router declares
-//!   its children from `Render/<Child>.rs`.
+//! - Declares the `Render` categories `Output` (template, header strip, render
+//!   and render program), `Scripts` (script lines, fill scripts, host invoke
+//!   expression, describe and locate); each category router declares its
+//!   children from `Render/<Child>.rs`.
 //! - Public re-export contract: `pub use Output::*;`, `pub use Scripts::*;`
 //!   preserve every old path `Render::<Child>`.
 //!
@@ -18,5 +18,4 @@ pub mod Output;
 pub mod Scripts;
 
 pub use Output::*;
-
 pub use Scripts::*;

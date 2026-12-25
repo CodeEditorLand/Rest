@@ -11,7 +11,9 @@ pub fn Fn() {
 	assert!(!Explore::Classify::Is_Builtin::Fn("vs/base/common/lifecycle"));
 
 	assert_eq!(
-		Explore::Classify::Context_Of::Fn("platform/agentHost/node/agentHostMain.ts"),
+		Explore::Classify::Context_Of::Fn(
+			"platform/agentHost/node/agentHostMain.ts"
+		),
 		"node"
 	);
 

@@ -4,8 +4,8 @@
 //!
 //! - `Visit::visit_function`: pushes the function's name and parameters on the
 //!   stack for the duration of the walk.
-//! - `Visit::visit_call_expression`: records every call to a named function
-//!   and every `registerExtensionPoint` registration.
+//! - `Visit::visit_call_expression`: records every call to a named function and
+//!   every `registerExtensionPoint` registration.
 //!
 //! ## Limits
 //!
@@ -108,7 +108,10 @@ use oxc_ast::ast;
 use oxc_ast_visit::{Visit, walk};
 use oxc_syntax::scope::ScopeFlags;
 
-use super::Struct as Collector;
-use super::super::super::Contract::MethodName;
-use super::super::super::Index::Argument;
-use super::super::super::Index::Literal;
+use super::{
+	super::super::{
+		Contract::MethodName,
+		Index::{Argument, Literal},
+	},
+	Struct as Collector,
+};

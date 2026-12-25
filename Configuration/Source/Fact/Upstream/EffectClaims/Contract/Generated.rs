@@ -50,7 +50,8 @@ pub fn Fn(Domains:&Path) -> BTreeMap<String, Vec<(String, &'static str)>> {
 			continue;
 		}
 
-		let Some(Array) = super::super::Syntax::Array::Fn(&Constant.expr) else {
+		let Some(Array) = super::super::Syntax::Array::Fn(&Constant.expr)
+		else {
 			continue;
 		};
 
@@ -59,8 +60,11 @@ pub fn Fn(Domains:&Path) -> BTreeMap<String, Vec<(String, &'static str)>> {
 				continue;
 			};
 
-			let Parts:Vec<String> =
-				Tuple.elems.iter().filter_map(super::super::Pattern::Literal::Fn).collect();
+			let Parts:Vec<String> = Tuple
+				.elems
+				.iter()
+				.filter_map(super::super::Pattern::Literal::Fn)
+				.collect();
 
 			if Parts.len() != 3 {
 				continue;

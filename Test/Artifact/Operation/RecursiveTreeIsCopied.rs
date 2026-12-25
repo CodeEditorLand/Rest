@@ -14,7 +14,12 @@ pub fn Fn() {
 	std::fs::write(Source.join("inner/Deep.js"), "deep")
 		.expect("the nested file is written");
 
-	Published(Artifact::Operation::Fn::Fn(&[File(&Source, &Destination, true, true)]));
+	Published(Artifact::Operation::Fn::Fn(&[File(
+		&Source,
+		&Destination,
+		true,
+		true,
+	)]));
 
 	assert_eq!(
 		std::fs::read_to_string(Destination.join("Top.js"))
@@ -33,8 +38,10 @@ use std::path::{Path, PathBuf};
 
 use LibraryRest::Artifact;
 
-use crate::Support::Root::Fn as Root;
-use crate::Support::File::Fn as File;
-use crate::Support::Published::Fn as Published;
-use crate::Support::Unchanged::Fn as Unchanged;
-use crate::Support::Conflict::Fn as Conflict;
+use crate::Support::{
+	Conflict::Fn as Conflict,
+	File::Fn as File,
+	Published::Fn as Published,
+	Root::Fn as Root,
+	Unchanged::Fn as Unchanged,
+};

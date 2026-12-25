@@ -49,9 +49,8 @@ pub(in crate::Reach::Explore) fn Fn(
 			break;
 		}));
 
-		let Seen = Cache
-			.remove(&Best)
-			.unwrap_or_else(|| Reach(&Graph.Edges, &[Best]));
+		let Seen =
+			Cache.remove(&Best).unwrap_or_else(|| Reach(&Graph.Edges, &[Best]));
 
 		let mut Closed = 0usize;
 
@@ -100,6 +99,8 @@ pub(in crate::Reach::Explore) fn Fn(
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::Reach::Explore::Topology::Count_Seen::Fn as Count_Seen;
-use crate::Reach::Explore::Topology::Graph::Struct as Graph;
-use crate::Reach::Explore::Topology::Reach::Fn as Reach;
+use crate::Reach::Explore::Topology::{
+	Count_Seen::Fn as Count_Seen,
+	Graph::Struct as Graph,
+	Reach::Fn as Reach,
+};

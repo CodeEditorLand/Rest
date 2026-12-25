@@ -203,7 +203,7 @@ use oxc_span::GetSpan;
 use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
 
 use crate::Define::Rewriting::Edit::Fn as Edit;
-
-use super::super::Constant::Fn as Constant;
-use super::super::Const::Enum as Const;
-use super::Struct as Folder;
+use super::{
+	super::{Const::Enum as Const, Constant::Fn as Constant},
+	Struct as Folder,
+};

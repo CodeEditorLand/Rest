@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `From(<Text>, &Program) -> Vec<Store::Lifecycle::Event::Type>`: every `onDid*` or
-//!   `onWill*` property or method declared directly on a named interface or
-//!   class body (not a nested object type literal inside a parameter, return
-//!   type or property annotation), with the owning `Service`, `Name`,
-//!   `Signature` slice and `Line`.
+//! - `From(<Text>, &Program) -> Vec<Store::Lifecycle::Event::Type>`: every
+//!   `onDid*` or `onWill*` property or method declared directly on a named
+//!   interface or class body (not a nested object type literal inside a
+//!   parameter, return type or property annotation), with the owning `Service`,
+//!   `Name`, `Signature` slice and `Line`.
 //! - `MUST` record the member's line from its name position and its signature
 //!   from the member's full span (mechanism: `Key_Name`/`Slice`).
 //! - Refuses a member whose name starts with neither `onDid` nor `onWill`, and

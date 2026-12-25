@@ -7,7 +7,5 @@ pub fn Fn() -> PathBuf {
 use std::path::PathBuf;
 
 use oxc_allocator::Allocator;
-
 use oxc_codegen::Codegen;
-
 use oxc_span::SourceType;

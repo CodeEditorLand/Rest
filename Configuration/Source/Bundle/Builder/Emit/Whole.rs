@@ -9,8 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - A concatenated map is not produced; per-module maps come from `Single`
-//!   and the Rolldown fallback.
+//! - A concatenated map is not produced; per-module maps come from `Single` and
+//!   the Rolldown fallback.
 
 impl Struct {
 	/// Concatenate every entry into one output file.
@@ -60,7 +60,8 @@ impl Struct {
 		// `Whole` concatenates compiled modules into one file; a concatenated
 		// map (with every source offset by the preceding modules) is not
 		// produced here, so none is claimed. Per-module maps are written by
-		// `Single` (through `Compiler::Output::Write`) and by the Rolldown fallback.
+		// `Single` (through `Compiler::Output::Write`) and by the Rolldown
+		// fallback.
 		Ok(Outcome::Struct {
 			BundledFiles:Bundled,
 
@@ -76,5 +77,4 @@ impl Struct {
 use std::path::Path;
 
 use crate::Bundle::Outcome;
-
 use super::super::Struct;

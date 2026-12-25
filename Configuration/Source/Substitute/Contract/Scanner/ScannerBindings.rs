@@ -1,6 +1,5 @@
 //! # Substitute::Contract::Scanner::ScannerBindings
 
-
 /// The names the scanner provider forwards, shared by both variants.
 pub(crate) fn Fn() -> Vec<Type::ExportBinding::Struct> {
 	vec![

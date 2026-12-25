@@ -6,8 +6,11 @@ pub fn Fn() {
 
 	let Allocator = Allocator::default();
 
-	let Parsed =
-		Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, Source, SourceType::ts());
+	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
+		&Allocator,
+		Source,
+		SourceType::ts(),
+	);
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
@@ -23,9 +26,6 @@ pub fn Fn() {
 	assert_eq!(Hits[0].Key, "configuration");
 }
 
-use LibraryRest::Fact::Declaration::Commands;
-use LibraryRest::Fact::Analysis::Match;
-
+use LibraryRest::Fact::{Analysis::Match, Declaration::Commands};
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;

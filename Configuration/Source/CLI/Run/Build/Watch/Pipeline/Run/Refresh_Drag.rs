@@ -14,13 +14,13 @@
 impl Runner {
 	/// Re-extract the drag/no-drag selectors from the tree's stylesheets
 	/// (`Rewrite::Shapes::Drag::Extract` over `Out`, the root
-/// `Server::Product::Fn::Fn` reads) into the product policy; when they changed,
-	/// recompile the `Drag` titlebar modules from source and re-run the tree
-	/// rewrites so their rendered selector lists follow the sheet.
+	/// `Server::Product::Fn::Fn` reads) into the product policy; when they
+	/// changed, recompile the `Drag` titlebar modules from source and re-run
+	/// the tree rewrites so their rendered selector lists follow the sheet.
 	pub(crate) fn Refresh_Drag(&self) -> Result<(), String> {
 		let Selectors = crate::Rewrite::Shapes::Drag::Extract::Fn(&self.Out());
 
-		let Changed = {
+		if !({
 			let mut Product = self
 				.Product
 				.write()
@@ -31,9 +31,7 @@ impl Runner {
 			Product.Drag = Selectors;
 
 			Changed
-		};
-
-		if !Changed {
+		}) {
 			return Ok(());
 		}
 
@@ -59,5 +57,4 @@ impl Runner {
 	}
 }
 
-use super::super::Owner::Drag_Modules;
-use super::super::Runner;
+use super::super::{Owner::Drag_Modules, Runner};

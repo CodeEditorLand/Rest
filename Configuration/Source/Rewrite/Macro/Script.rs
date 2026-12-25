@@ -1,8 +1,5 @@
 //! # Rewrite::Macro::Script
 
-
-
-
 /// Include one compiled source script from `OUT_DIR/<Path>.js`.
 macro_rules! Script {
 	($Path:literal) => {

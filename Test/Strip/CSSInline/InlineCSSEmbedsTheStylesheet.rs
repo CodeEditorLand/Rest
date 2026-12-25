@@ -1,9 +1,10 @@
 /// A found stylesheet is embedded in a `style` element instead of the loader.
 #[test]
 pub fn Fn() {
-	let Outcome = Strip::CSSInline::Fn("import './a.css';\n", "Module.js", &Found)
-		.expect("the module parses")
-		.expect("the import is present");
+	let Outcome =
+		Strip::CSSInline::Fn("import './a.css';\n", "Module.js", &Found)
+			.expect("the module parses")
+			.expect("the import is present");
 
 	assert!(Outcome.contains("document.createElement(\"style\")"));
 
@@ -14,5 +15,4 @@ pub fn Fn() {
 
 use LibraryRest::Strip;
 
-use crate::Support::Found::Fn as Found;
-use crate::Support::Missing::Fn as Missing;
+use crate::Support::{Found::Fn as Found, Missing::Fn as Missing};

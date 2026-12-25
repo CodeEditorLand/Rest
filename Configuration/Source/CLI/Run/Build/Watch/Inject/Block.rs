@@ -15,9 +15,11 @@ pub(super) fn Fn(Port:u16) -> String {
 		.trim_end()
 		.replace("__LAND_PORT__", &Port.to_string());
 
-	format!("{Marker_Begin}<script>{Script}</script>{Marker_End}", Marker_Begin = Marker_Begin::Const, Marker_End = Marker_End::Const)
+	format!(
+		"{Marker_Begin}<script>{Script}</script>{Marker_End}",
+		Marker_Begin = Marker_Begin::Const,
+		Marker_End = Marker_End::Const
+	)
 }
 
-use super::Contract::Live_Reload_Program;
-use super::Contract::Marker_Begin;
-use super::Contract::Marker_End;
+use super::Contract::{Live_Reload_Program, Marker_Begin, Marker_End};

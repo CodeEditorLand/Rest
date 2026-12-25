@@ -37,6 +37,7 @@ pub fn Fn(
 
 use oxc_ast::ast::Program;
 
-use super::Enum;
-use super::super::Enum as Declaration;
-use super::super::Rows;
+use super::{
+	super::{Enum as Declaration, Rows},
+	Enum,
+};

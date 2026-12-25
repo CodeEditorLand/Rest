@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fact::Upstream::EffectClaims::Fn(<domains dir>, <Channel.rs>)` reflects every
-//!   domain's predicate into rows (a leaf directory's `Matches.rs` `Fn` or a
-//!   legacy flat module's `Matches`) and resolves exact claims against the
+//! - `Fact::Upstream::EffectClaims::Fn(<domains dir>, <Channel.rs>)` reflects
+//!   every domain's predicate into rows (a leaf directory's `Matches.rs` `Fn`
+//!   or a legacy flat module's `Matches`) and resolves exact claims against the
 //!   channel wire table.
 //! - `MUST` reflect leaf `<Domain>/Matches.rs` + `<Domain>/CreateEffect.rs`
 //!   domains by directory name, keep legacy flat `<Name>.rs` domains, skip
 //!   helper directories without `Matches.rs`, and not recurse into
 //!   `MainThread`'s subdomain directories.
-//! - `MUST` avoid duplicate rows when a thin `<Name>.rs` router and a
-//!   `<Name>/` leaf directory coexist.
+//! - `MUST` avoid duplicate rows when a thin `<Name>.rs` router and a `<Name>/`
+//!   leaf directory coexist.
 //! - `MUST` carry `Clipboard.Read` and `Clipboard.Write` as exact claims of
 //!   `Clipboard`, `grove:` as a prefix of `Grove`, and the shim as a gate.
 //! - `MUST` cover all 29 domain modules in dispatch order names.
@@ -28,8 +28,9 @@
 //!
 //! ## Limits
 //!
-//! - Reads the pinned Mountain domain directory and `Common::Workbench::IPC::Channel`
-//!   only; does not execute the generated table.
+//! - Reads the pinned Mountain domain directory and
+//!   `Common::Workbench::IPC::Channel` only; does not execute the generated
+//!   table.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

@@ -1,6 +1,5 @@
 //! # Substitute::Install::Write::Replace
 
-
 /// Replace an existing module with `Text`, or leave it absent.
 pub(crate) fn Fn(Report:&mut Report, Path:&Path, Text:&str) {
 	match std::fs::metadata(Path) {
@@ -18,12 +17,14 @@ pub(crate) fn Fn(Report:&mut Report, Path:&Path, Text:&str) {
 	}
 }
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
-use crate::Substitute::Contract;
-use crate::Substitute::Materialize;
-use crate::Substitute::Type;
-use crate::Substitute::Install::Contract::Report::Struct as Report;
-use crate::Substitute::Install::Write::Put::Fn as Put;
-use crate::Substitute::Install::Write::Record::Fn as Record;
+use crate::Substitute::{
+	Contract,
+	Install::{
+		Contract::Report::Struct as Report,
+		Write::{Put::Fn as Put, Record::Fn as Record},
+	},
+	Materialize,
+	Type,
+};

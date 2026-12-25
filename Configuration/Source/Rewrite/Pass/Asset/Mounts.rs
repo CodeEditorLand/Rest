@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Mounts` children of `Rewrite::Pass::Asset`: `Mount`,
-//!   `User`, `UserMount`, `Files`; each is read from `Asset/<Child>.rs`.
+//! - Declares the `Mounts` children of `Rewrite::Pass::Asset`: `Mount`, `User`,
+//!   `UserMount`, `Files`; each is read from `Asset/<Child>.rs`.
 //!
 //! ## Limits
 //!

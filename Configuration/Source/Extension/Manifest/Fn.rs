@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Layout::Struct) -> Result<()>`: scans the built-in extension root
-//!   and the user roots (`~/.land`, `~/.fiddee`, `~/.vscode`), resolves
+//! - `Fn(&Layout::Struct) -> Result<()>`: scans the built-in extension root and
+//!   the user roots (`~/.land`, `~/.fiddee`, `~/.vscode`), resolves
 //!   `package.nls.json` placeholders, keeps the first extension for each id,
 //!   and writes `<Target>/extensions.manifest.json` with the extensions sorted
 //!   by id and paths slash-normalised, with a printed count.
@@ -131,13 +131,10 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 	Ok(())
 }
 
-use std::collections::HashSet;
-use std::path::Path;
+use std::{collections::HashSet, path::Path};
 
 use anyhow::Result;
 use serde_json::{Value, json};
 
 use crate::Layout;
-
-use super::Found::Struct as Found;
-use super::Scan;
+use super::{Found::Struct as Found, Scan};

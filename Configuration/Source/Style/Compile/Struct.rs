@@ -1,6 +1,5 @@
 //! # Style::Compile::Struct
 
-
 /// One compiled stylesheet.
 pub struct Struct {
 	/// The emitted CSS.
@@ -10,8 +9,7 @@ pub struct Struct {
 	pub Map:Option<String>,
 }
 
-use lightningcss::stylesheet::MinifyOptions;
-use lightningcss::stylesheet::ParserOptions;
-use lightningcss::stylesheet::PrinterOptions;
-use lightningcss::stylesheet::StyleSheet;
-use lightningcss::targets::Targets;
+use lightningcss::{
+	stylesheet::{MinifyOptions, ParserOptions, PrinterOptions, StyleSheet},
+	targets::Targets,
+};

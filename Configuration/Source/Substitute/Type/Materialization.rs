@@ -1,8 +1,5 @@
 //! # Substitute::Type::Materialization::Enum
 
-
-
-
 /// The result of materialising one substitution.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {

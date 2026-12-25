@@ -1,6 +1,5 @@
 //! # Substitute::Select::ForServices
 
-
 /// The contracts whose service token is selected.
 ///
 /// An empty selection means "every contract the caller supplied", which keeps a

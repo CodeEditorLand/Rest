@@ -19,11 +19,11 @@
 //!   contract sets are refused rather than resolved by order (mechanism:
 //!   `Substitute::Select::Selection::Enum::Ambiguous` -> `Refused`).
 //! - Records a missing anchor in an owned additive rewrite as a refusal
-//!   (mechanism: `State::Fn` with a refusal text), reported as `Refused` only when
-//!   no other additive operation applied; the worker URL rewrite treats absence
-//!   as a silent no-op.
-//! - `Expose::Patch::Fn::Fn` runs for the three modules `Expose::Patch::Owns::Fn` accepts
-//!   (`vs/workbench/browser/web.main.js`,
+//!   (mechanism: `State::Fn` with a refusal text), reported as `Refused` only
+//!   when no other additive operation applied; the worker URL rewrite treats
+//!   absence as a silent no-op.
+//! - `Expose::Patch::Fn::Fn` runs for the three modules
+//!   `Expose::Patch::Owns::Fn` accepts (`vs/workbench/browser/web.main.js`,
 //!   `vs/workbench/browser/web.factory.js`,
 //!   `vs/workbench/electron-browser/desktop.main.js`) only when
 //!   `Context::Struct.Skip` is false; its `Rewritten`/`Unchanged` map to

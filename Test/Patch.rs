@@ -36,7 +36,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-
 #[path = "Patch/Support.rs"]
 pub mod Support;
 #[path = "Patch/Fn.rs"]

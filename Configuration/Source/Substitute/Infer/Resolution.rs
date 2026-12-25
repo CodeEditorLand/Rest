@@ -1,6 +1,5 @@
 //! # Substitute::Infer::Resolution
 
-
 /// What one name's presence could be established as.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
@@ -16,9 +15,11 @@ pub enum Enum {
 
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::ImportOrExportKind;
-use oxc_ast::ast::ModuleExportName;
-use oxc_ast::ast::Statement;
+use oxc_ast::ast::{
+	Declaration,
+	ImportOrExportKind,
+	ModuleExportName,
+	Statement,
+};
 
 use crate::Substitute::Type;

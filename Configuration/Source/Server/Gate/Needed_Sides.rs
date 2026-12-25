@@ -1,7 +1,5 @@
 //! # Server::Gate::Needed_Sides
 
-
-
 /// The module sides a product's tree serves: a `Static`/`IPC` tree serves the
 /// web and desktop workbenches and the node extension host (the Sidecar/Cocoon
 /// lane: `@vscode/ripgrep-universal`, `node-pty`, `@vscode/spdlog`, ...), an
@@ -18,9 +16,11 @@ pub(crate) fn Fn(Product:&str) -> &'static [&'static str] {
 	}
 }
 
-use crate::Artifact;
-use crate::Compiler;
-use crate::Configuration;
-use crate::Extension;
-use crate::Layout;
-use crate::Server::Gate::Product::Fn as Product;
+use crate::{
+	Artifact,
+	Compiler,
+	Configuration,
+	Extension,
+	Layout,
+	Server::Gate::Product::Fn as Product,
+};

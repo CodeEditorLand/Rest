@@ -40,10 +40,11 @@ pub fn Fn() {
 
 use std::path::{Path, PathBuf};
 
-use LibraryRest::Apply;
-use LibraryRest::Substitute;
+use LibraryRest::{Apply, Substitute};
 
-use crate::Support::Selected::Fn as Selected;
-use crate::Support::Root::Fn as Root;
-use crate::Support::Write::Fn as Write;
-use crate::Support::Tree::Fn as Tree;
+use crate::Support::{
+	Root::Fn as Root,
+	Selected::Fn as Selected,
+	Tree::Fn as Tree,
+	Write::Fn as Write,
+};

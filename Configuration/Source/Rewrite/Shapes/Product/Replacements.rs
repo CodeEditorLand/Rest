@@ -1,7 +1,5 @@
 //! # Rewrite::Shapes::Product::Replacements
 
-
-
 /// The replacement pairs, longest `From` first so a specific identity
 /// (`.vscode-oss`) is not eaten by its generic suffix (`code-oss`).
 pub(crate) const Const:&[(&str, &str)] = &[

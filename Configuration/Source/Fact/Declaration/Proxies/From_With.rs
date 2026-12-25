@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Text>, &Program, &[Store::Knowledge::FactKind::Type]) -> Vec<Store::Contract::Proxy::Type>`:
-//!   every `createProxyIdentifier<Shape>('Name')` hit with the caller's
-//!   declared fact kinds, so a per-file scan does not rebuild the table.
+//! - `Fn(<Text>, &Program, &[Store::Knowledge::FactKind::Type]) ->
+//!   Vec<Store::Contract::Proxy::Type>`: every
+//!   `createProxyIdentifier<Shape>('Name')` hit with the caller's declared fact
+//!   kinds, so a per-file scan does not rebuild the table.
 //! - Refuses a hit whose `ID` is not `Proxies` and a proxy without a constant
 //!   key by emitting no row (mechanism: filter/`Option`).
 //!

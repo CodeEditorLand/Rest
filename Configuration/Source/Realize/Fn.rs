@@ -15,7 +15,9 @@ pub fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	Compose(&Normalised, Text, Context)
 }
 
-use super::Compose::Fn as Compose;
-use super::Context::Struct as Context;
-use super::Outcome::Enum as Outcome;
-use super::Replacing::Fn as Replacing;
+use super::{
+	Compose::Fn as Compose,
+	Context::Struct as Context,
+	Outcome::Enum as Outcome,
+	Replacing::Fn as Replacing,
+};

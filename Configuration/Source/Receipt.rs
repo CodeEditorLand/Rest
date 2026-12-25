@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Subject: &str, Payload: &str, Output: &str) -> Option<Receipt::Struct>`:
-//!   builds a receipt with the subject and the fingerprints of the payload and
-//!   output.
+//! - `Fn::Fn(Subject: &str, Payload: &str, Output: &str) ->
+//!   Option<Receipt::Struct>`: builds a receipt with the subject and the
+//!   fingerprints of the payload and output.
 //! - `Satisfied::Fn(Receipt: &Receipt::Struct, Text: &str) -> bool`: whether
 //!   `<Text>`'s fingerprint equals the receipt's `Output`.
 //! - `SatisfiedFor::Fn(Receipt: &Receipt::Struct, Payload: &str, Text: &str) ->

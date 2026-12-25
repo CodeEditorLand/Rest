@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Protocol>) -> Vec<Store::Contract::Proxy::Type>`: every channel in the parsed
-//!   `Schema::Protocol` as a `Store::Contract::Proxy` row with `ID` the channel name,
-//!   `Interface` its shape and derivation
+//! - `Fn(<Protocol>) -> Vec<Store::Contract::Proxy::Type>`: every channel in
+//!   the parsed `Schema::Protocol` as a `Store::Contract::Proxy` row with `ID`
+//!   the channel name, `Interface` its shape and derivation
 //!   `oxc:createProxyIdentifier-declared`.
 //!
 //! ## Limits

@@ -19,8 +19,8 @@
 //!   suffix, owned module and embedded program), `Transform` (effect, apply,
 //!   body and block end); each category router declares its children from
 //!   `Terminal/<Child>.rs`.
-//! - Public re-export contract: `pub use Matching::*;`, `pub use
-//!   Transform::*;` preserve every old path `Terminal::<Child>`.
+//! - Public re-export contract: `pub use Matching::*;`, `pub use Transform::*;`
+//!   preserve every old path `Terminal::<Child>`.
 //! - `Tests` remains a private `cfg(test)` root child and is not re-exported.
 //!
 //! ## Limits
@@ -45,5 +45,4 @@ pub mod Transform;
 mod Tests;
 
 pub use Matching::*;
-
 pub use Transform::*;

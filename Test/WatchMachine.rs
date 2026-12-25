@@ -18,8 +18,8 @@
 //!   `Realizing` or `Applying` enters `Failed`, `Retry` backs off to `Backoff`
 //!   and `Resume` returns to `Watching`.
 //! - `every_row_is_guarded_and_states_are_derived`: every row passes
-//!   `Store::Lifecycle::Machine::Validate` (non-empty guard) and `States()` is the sorted
-//!   deduplicated state set.
+//!   `Store::Lifecycle::Machine::Validate` (non-empty guard) and `States()` is
+//!   the sorted deduplicated state set.
 //! - `deterministic_replay_produces_the_same_trace`: replaying one scripted
 //!   event sequence twice yields the same state trace and `Rows()` is stable.
 //! - `MUST` use the declared rows through `Advance` and `States`, not a mock: a

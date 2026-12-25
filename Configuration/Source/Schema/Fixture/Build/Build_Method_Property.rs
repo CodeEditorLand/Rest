@@ -1,6 +1,5 @@
 //! # Schema::Fixture::Build::Build_Method_Property
 
-
 /// Builds one `languages` object method from a structured `Method`.
 pub(crate) fn Fn<'a>(
 	Method:&crate::Schema::Shape::Method::Struct,
@@ -9,7 +8,8 @@ pub(crate) fn Fn<'a>(
 ) -> Result<ObjectPropertyKind<'a>, String> {
 	let Builder = AstBuilder::new(Allocator);
 
-	let Params = crate::Schema::Build::Build_Params::Fn(&Method.Params, Allocator)?;
+	let Params =
+		crate::Schema::Build::Build_Params::Fn(&Method.Params, Allocator)?;
 
 	let Return_Type = match Method.Return.is_empty() {
 		true => None,
@@ -17,7 +17,10 @@ pub(crate) fn Fn<'a>(
 		false => {
 			Some(TSTypeAnnotation::boxed(
 				SPAN,
-				crate::Schema::Build::Parse_Type::Fn(&Method.Return, Allocator)?,
+				crate::Schema::Build::Parse_Type::Fn(
+					&Method.Return,
+					Allocator,
+				)?,
 				&Builder,
 			))
 		},
@@ -50,11 +53,20 @@ pub(crate) fn Fn<'a>(
 				&Builder,
 			);
 
-			let Arguments:oxc_allocator::Vec<'a, oxc_ast::ast::Argument<'a>> =
-				oxc_allocator::Vec::new_in(&Builder);
-
 			let Call = Expression::new_call_expression(
-				SPAN, Callee, None, Arguments, false, &Builder,
+				SPAN,
+				Callee,
+				None,
+				{
+					let Eliminated:oxc_allocator::Vec<
+						'a,
+						oxc_ast::ast::Argument<'a>,
+					> = oxc_allocator::Vec::new_in(&Builder);
+
+					Eliminated
+				},
+				false,
+				&Builder,
 			);
 
 			if Index + 1 == Method.Target.len() {
@@ -71,10 +83,17 @@ pub(crate) fn Fn<'a>(
 		}
 	}
 
-	let Directives:oxc_allocator::Vec<'a, oxc_ast::ast::Directive<'a>> =
-		oxc_allocator::Vec::new_in(&Builder);
+	let Body = FunctionBody::boxed(
+		SPAN,
+		{
+			let Eliminated:oxc_allocator::Vec<'a, oxc_ast::ast::Directive<'a>> =
+				oxc_allocator::Vec::new_in(&Builder);
 
-	let Body = FunctionBody::boxed(SPAN, Directives, Statements, &Builder);
+			Eliminated
+		},
+		Statements,
+		&Builder,
+	);
 
 	let Method_Function = Function::boxed(
 		SPAN,
@@ -106,37 +125,38 @@ pub(crate) fn Fn<'a>(
 	))
 }
 
-use std::collections::BTreeMap;
-use std::collections::BTreeSet;
-use std::path::Path;
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::Path,
+};
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::BindingIdentifier;
-use oxc_ast::ast::BindingPattern;
-use oxc_ast::ast::Expression;
-use oxc_ast::ast::Function;
-use oxc_ast::ast::FunctionBody;
-use oxc_ast::ast::FunctionType;
-use oxc_ast::ast::IdentifierName;
-use oxc_ast::ast::ObjectMethodKind;
-use oxc_ast::ast::ObjectPropertyKind;
-use oxc_ast::ast::Program;
-use oxc_ast::ast::PropertyKey;
-use oxc_ast::ast::Statement;
-use oxc_ast::ast::TSInterfaceBody;
-use oxc_ast::ast::TSInterfaceHeritage;
-use oxc_ast::ast::TSSignature;
-use oxc_ast::ast::TSType;
-use oxc_ast::ast::TSTypeAnnotation;
-use oxc_ast::ast::TSTypeName;
-use oxc_ast::ast::TSTypeReference;
-use oxc_ast::builder::AstBuilder;
-use oxc_ast_visit::Visit;
-use oxc_ast_visit::walk;
-use oxc_codegen::Codegen;
-use oxc_codegen::Context;
-use oxc_codegen::Gen;
-use oxc_span::SPAN;
-use oxc_span::SourceType;
+use oxc_ast::{
+	ast::{
+		BindingIdentifier,
+		BindingPattern,
+		Expression,
+		Function,
+		FunctionBody,
+		FunctionType,
+		IdentifierName,
+		ObjectMethodKind,
+		ObjectPropertyKind,
+		Program,
+		PropertyKey,
+		Statement,
+		TSInterfaceBody,
+		TSInterfaceHeritage,
+		TSSignature,
+		TSType,
+		TSTypeAnnotation,
+		TSTypeName,
+		TSTypeReference,
+	},
+	builder::AstBuilder,
+};
+use oxc_ast_visit::{Visit, walk};
+use oxc_codegen::{Codegen, Context, Gen};
+use oxc_span::{SPAN, SourceType};
 
 use crate::Schema::Shape::Model::Struct as Model;

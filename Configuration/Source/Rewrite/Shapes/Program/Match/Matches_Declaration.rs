@@ -1,6 +1,5 @@
 //! # Rewrite::Shapes::Program::Match::Matches_Declaration
 
-
 /// Whether a declarator's binding and initializer match the shape.
 pub(crate) fn Fn(
 	Find:&Find,
@@ -109,21 +108,28 @@ pub(crate) fn Fn(
 }
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::ArrayPatternElement;
-use oxc_ast::ast::BindingPattern;
-use oxc_ast::ast::CallExpression;
-use oxc_ast::ast::Expression;
-use oxc_ast::ast::ExpressionStatement;
-use oxc_ast::ast::MemberExpression;
-use oxc_ast::ast::NewExpression;
-use oxc_ast::ast::ObjectPattern;
-use oxc_ast::ast::VariableDeclaration;
-use oxc_ast_visit::Visit;
-use oxc_ast_visit::walk;
+use oxc_ast::ast::{
+	ArrayPatternElement,
+	BindingPattern,
+	CallExpression,
+	Expression,
+	ExpressionStatement,
+	MemberExpression,
+	NewExpression,
+	ObjectPattern,
+	VariableDeclaration,
+};
+use oxc_ast_visit::{Visit, walk};
 use oxc_span::SourceType;
 
-use crate::Patch;
-use crate::Rewrite::Shapes::Program::Contract::Find::Enum as Find;
-use crate::Rewrite::Shapes::Program::Match::Binding_Name::Fn as Binding_Name;
-use crate::Rewrite::Shapes::Program::Match::Await_Call::Fn as Await_Call;
-use crate::Rewrite::Shapes::Program::Match::Pattern_Names::Fn as Pattern_Names;
+use crate::{
+	Patch,
+	Rewrite::Shapes::Program::{
+		Contract::Find::Enum as Find,
+		Match::{
+			Await_Call::Fn as Await_Call,
+			Binding_Name::Fn as Binding_Name,
+			Pattern_Names::Fn as Pattern_Names,
+		},
+	},
+};

@@ -35,7 +35,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 					self.Out.push(Store::Inventory::Surface::Type {
 						Derivation:String::from("oxc:vscode-api"),
 
-						ID:Store::Inventory::Surface::Id_Of::Fn(&Plane, &Mechanism, &Key, ""),
+						ID:Store::Inventory::Surface::Id_Of::Fn(
+							&Plane, &Mechanism, &Key, "",
+						),
 
 						Key,
 

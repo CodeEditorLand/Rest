@@ -42,7 +42,6 @@ pub mod Verify;
 
 pub mod Match;
 
-
 /// Infer the runtime export surface of one module.
 ///
 /// # Errors
@@ -51,9 +50,11 @@ pub mod Match;
 pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface::Struct, Vec<String>> {
 	let Allocator = Allocator::default();
 
-	let Return = Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, FilePath);
+	let Return =
+		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, FilePath);
 
-	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
+	let Errors:Vec<String> =
+		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
 		true => {},
@@ -96,11 +97,14 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface::Struct, Vec<String>> {
 
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::ImportOrExportKind;
-use oxc_ast::ast::ModuleExportName;
-use oxc_ast::ast::Statement;
+use oxc_ast::ast::{
+	Declaration,
+	ImportOrExportKind,
+	ModuleExportName,
+	Statement,
+};
 
-use crate::Substitute::Type;
-use crate::Substitute::Infer::Declare::Fn as Declare;
-use crate::Substitute::Infer::Specifiers::Fn as Specifiers;
+use crate::Substitute::{
+	Infer::{Declare::Fn as Declare, Specifiers::Fn as Specifiers},
+	Type,
+};

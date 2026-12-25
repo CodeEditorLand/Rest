@@ -11,8 +11,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not filter test fixtures; leaves `Module`, `Side` and
-//!   `SourceSha256` empty or `None` for the scan to fill.
+//! - Does not filter test fixtures; leaves `Module`, `Side` and `SourceSha256`
+//!   empty or `None` for the scan to fill.
 
 /// Collect the service declarations and referenced identifier names from one
 /// parsed program with the caller's declared fact kinds.
@@ -23,8 +23,7 @@ pub fn Fn<'a>(
 
 	Kinds:&[Store::Knowledge::FactKind::Type],
 ) -> (Vec<Store::Contract::Service::Type>, BBTreeSet<String>) {
-	let mut Names =
-		Names_Collector::Struct { Names:BBTreeSet::new() };
+	let mut Names = Names_Collector::Struct { Names:BBTreeSet::new() };
 
 	Names.visit_program(Program);
 

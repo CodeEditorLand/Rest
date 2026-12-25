@@ -9,5 +9,4 @@ pub fn Fn() {
 
 use LibraryRest::Strip;
 
-use crate::Support::Found::Fn as Found;
-use crate::Support::Missing::Fn as Missing;
+use crate::Support::{Found::Fn as Found, Missing::Fn as Missing};

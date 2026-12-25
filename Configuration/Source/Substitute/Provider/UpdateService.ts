@@ -85,12 +85,6 @@ import {
 	UpdateType,
 } from "../../../../platform/update/common/update.js";
 
-function _decorateParam(paramIndex, decorator) {
-	return function (target, key) {
-		decorator(target, key, paramIndex);
-	};
-}
-
 function _decorate(decorators, target, key, desc) {
 	const Count = arguments.length;
 
@@ -427,7 +421,13 @@ let MountainUpdateService = class MountainUpdateService extends Disposable {
 };
 
 MountainUpdateService = _decorate(
-	[_decorateParam(0, IConfigurationService)],
+	[
+		((paramIndex, decorator) => {
+			return function (target, key) {
+				decorator(target, key, paramIndex);
+			};
+		})(0, IConfigurationService),
+	],
 
 	MountainUpdateService,
 );

@@ -12,11 +12,7 @@
 
 /// Publish the staging directory as `Out`, replacing an existing tree only
 /// after the new one is complete.
-pub(in crate::Bundle::Workbench) fn Fn(
-	Staging:&Path,
-
-	Out:&Path,
-) -> Result<()> {
+pub(in crate::Bundle::Workbench) fn Fn(Staging:&Path, Out:&Path) -> Result<()> {
 	let Parent = Out
 		.parent()
 		.map(Path::to_path_buf)

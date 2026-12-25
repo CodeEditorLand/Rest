@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `From(<Text>, &Program, &[Store::Knowledge::FactKind::Type]) -> Vec<Hit::Struct>`:
-//!   runs every declared kind over one parsed program with an empty enum table.
-//! - `From_With(<Text>, &Program, &[Store::Knowledge::FactKind::Type], &BBTreeMap) ->
-//!   Vec<Hit::Struct>`: the same with an external key table (`Enum.Member ->
-//!   value`) preloaded into the constant map.
+//! - `From(<Text>, &Program, &[Store::Knowledge::FactKind::Type]) ->
+//!   Vec<Hit::Struct>`: runs every declared kind over one parsed program with
+//!   an empty enum table.
+//! - `From_With(<Text>, &Program, &[Store::Knowledge::FactKind::Type],
+//!   &BBTreeMap) -> Vec<Hit::Struct>`: the same with an external key table
+//!   (`Enum.Member -> value`) preloaded into the constant map.
 //!
 //! ## Limits
 //!

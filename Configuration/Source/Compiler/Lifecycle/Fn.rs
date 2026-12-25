@@ -18,6 +18,4 @@ impl Struct {
 use std::sync::{Arc, Mutex};
 
 use crate::Configuration;
-
-use super::super::Metric;
-use super::super::Struct;
+use super::super::{Metric, Struct};

@@ -19,4 +19,5 @@ pub struct Struct {
 	/// The wire string literal.
 	pub Wire:syn::LitStr,
 }
+
 pub mod ImplParse;

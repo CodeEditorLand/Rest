@@ -26,5 +26,4 @@ impl<'a, 'c> Struct<'a, 'c> {
 	}
 }
 
-use super::super::Fields::Struct as Fields;
-use super::Struct;
+use super::{super::Fields::Struct as Fields, Struct};

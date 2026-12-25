@@ -1,5 +1,5 @@
-/// `Configuration::Stage::Bundle::Struct` defaults and constructors keep every option
-/// explicit, and only `SingleFile` skips bundling.
+/// `Configuration::Stage::Bundle::Struct` defaults and constructors keep every
+/// option explicit, and only `SingleFile` skips bundling.
 #[test]
 pub fn Fn() {
 	let Config = Configuration::Stage::Bundle::Struct::default();
@@ -51,10 +51,12 @@ pub fn Fn() {
 	assert!(Configuration::Stage::Bundle::Struct::Watch().Requires());
 }
 
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
+use LibraryRest::{
+	Build,
+	Bundle,
+	Compiler,
+	Configuration,
+	Mangle,
+	NLS,
+	Worker,
+};

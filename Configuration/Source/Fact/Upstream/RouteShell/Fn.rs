@@ -38,7 +38,7 @@ pub fn Fn(Sky:&Path) -> Result<Vec<Common::RouteShell::Row::Row>, String> {
 
 use std::path::Path;
 
-use super::Record::From;
-use super::Source::Catalog;
-use super::Source::Pointer;
-use super::Source::Resolve;
+use super::{
+	Record::From,
+	Source::{Catalog, Pointer, Resolve},
+};

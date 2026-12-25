@@ -32,5 +32,4 @@ use std::path::Path;
 use anyhow::Result;
 
 use crate::Layout;
-
 use super::Report::Fn as Report;

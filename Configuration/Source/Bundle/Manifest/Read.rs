@@ -4,8 +4,8 @@
 //!
 //! - `Read(&Path) -> Result<Self>`: reads and parses one manifest and validates
 //!   its schema.
-//! - Refuses an unreadable or unparsable manifest or an unknown schema as
-//!   `Err` (mechanism: `anyhow::Result`).
+//! - Refuses an unreadable or unparsable manifest or an unknown schema as `Err`
+//!   (mechanism: `anyhow::Result`).
 //!
 //! ## Limits
 //!
@@ -38,5 +38,4 @@ use std::path::Path;
 
 use anyhow::{Result, anyhow, bail};
 
-use super::Constants::Manifest_Schema;
-use super::Model::Manifest::Struct;
+use super::{Constants::Manifest_Schema, Model::Manifest::Struct};

@@ -1,6 +1,5 @@
 //! # Rewrite::Shapes::Terminal::Apply
 
-
 /// Replace `_connectToDirectProxy` with the `_localPtyService` body.
 pub fn Fn(Module:&str, Text:&str) -> Option<Effect> {
 	if !Module.replace('\\', "/").ends_with(Module_Suffix) {
@@ -41,9 +40,11 @@ pub fn Fn(Module:&str, Text:&str) -> Option<Effect> {
 	)))
 }
 
-use crate::Rewrite::Shapes::Terminal::Marker::Const as Marker;
-use crate::Rewrite::Shapes::Terminal::Signature::Const as Signature;
-use crate::Rewrite::Shapes::Terminal::Module_Suffix::Const as Module_Suffix;
-use crate::Rewrite::Shapes::Terminal::Effect::Enum as Effect;
-use crate::Rewrite::Shapes::Terminal::Land_Body::Fn as Land_Body;
-use crate::Rewrite::Shapes::Terminal::Block_End::Fn as Block_End;
+use crate::Rewrite::Shapes::Terminal::{
+	Block_End::Fn as Block_End,
+	Effect::Enum as Effect,
+	Land_Body::Fn as Land_Body,
+	Marker::Const as Marker,
+	Module_Suffix::Const as Module_Suffix,
+	Signature::Const as Signature,
+};

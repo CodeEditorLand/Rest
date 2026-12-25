@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Each child reads one fact table (`services`, `schemas`, `commands`,
-//!   `conditions`, `proxies`, `channels`, `extensions`, `workarounds`) from
-//!   the store when `Knowledge.redb` exists, else the generated
+//!   `conditions`, `proxies`, `channels`, `extensions`, `workarounds`) from the
+//!   store when `Knowledge.redb` exists, else the generated
 //!   `Generated/Fact/<table>.json` tree.
 //!
 //! ## Limits

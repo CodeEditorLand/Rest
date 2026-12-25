@@ -45,7 +45,8 @@ pub fn Fn(Text:&str, Name:&str) -> Result<Option<String>, Vec<String>> {
 		oxc_span::SourceType::ts(),
 	);
 
-	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
+	let Errors:Vec<String> =
+		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
 		true => {},
@@ -99,6 +100,4 @@ use oxc_allocator::Allocator;
 use oxc_ast_visit::Visit;
 
 use crate::Patch;
-
-use super::Collector::Struct as Collector;
-use super::Marker;
+use super::{Collector::Struct as Collector, Marker};

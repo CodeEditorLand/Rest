@@ -1,6 +1,5 @@
 //! # Substitute::Contract::Service::AbstractUpdateService
 
-
 /// The browser workbench update service, replaced by the same Mountain-backed
 /// provider.
 ///

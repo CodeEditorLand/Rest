@@ -15,7 +15,8 @@
 //!
 //! - `join_all` polls the build futures concurrently even though the name says
 //!   sequential; each `Build::Fn` compiles one file.
-//! - The pattern is a suffix, not a glob; `CLI::Path::Parallel` owns the glob form.
+//! - The pattern is a suffix, not a glob; `CLI::Path::Parallel` owns the glob
+//!   form.
 
 /// Build every entry whose last component matches the pattern, in order.
 pub async fn Fn(Entry:Entry::Struct) {

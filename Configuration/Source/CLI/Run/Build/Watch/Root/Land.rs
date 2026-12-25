@@ -8,7 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - It requires both `pnpm-workspace.yaml` and `Element` in the same directory.
+//! - It requires both `pnpm-workspace.yaml` and `Element` in the same
+//!   directory.
 
 /// The Land root: the nearest ancestor holding `pnpm-workspace.yaml` and
 /// `Element`.

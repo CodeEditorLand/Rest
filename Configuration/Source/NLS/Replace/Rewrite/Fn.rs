@@ -16,8 +16,11 @@
 pub fn Fn(Source:&str, Bundle:&BBTreeMap<String, String>) -> String {
 	let Allocator = Allocator::default();
 
-	let Parsed =
-		Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, Source, SourceType::ts());
+	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
+		&Allocator,
+		Source,
+		SourceType::ts(),
+	);
 
 	let mut Collector = Collector { Source, Bundle, Hits:Vec::new() };
 
@@ -54,5 +57,7 @@ use oxc_allocator::Allocator;
 use oxc_ast_visit::Visit;
 use oxc_span::SourceType;
 
-use super::Collector::Struct as Collector;
-use super::super::Contract::Hit::Struct as Hit;
+use super::{
+	super::Contract::Hit::Struct as Hit,
+	Collector::Struct as Collector,
+};

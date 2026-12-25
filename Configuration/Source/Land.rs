@@ -3,23 +3,24 @@
 //! ## Contract
 //!
 //! - `Fn() -> anyhow::Result<()>`: walks Land's own `Element/` tree, compiles
-//!   it into `Element/Rest/Target/Land` with `Configuration::Request::Profile::Struct`
-//!   options and applies the store's `Freeze` defines to the emitted
-//!   JavaScript.
+//!   it into `Element/Rest/Target/Land` with
+//!   `Configuration::Request::Profile::Struct` options and applies the store's
+//!   `Freeze` defines to the emitted JavaScript.
 //! - `MUST` use `Layout::Land` for the paths and `Flag!("SourceMaps")` for the
 //!   source-map gate (mechanism: single call each).
 //! - `MUST` exclude `node_modules`, `/Target/`, `/Dependency/`,
 //!   `/Documentation/` and `/Test/` fragments from the walk (mechanism:
 //!   `Exclude` list).
-//! - Refuses a failed compile as success: `Compiler::Lifecycle::Run::Fn::Fn` returns an
-//!   error when any file fails (mechanism: `Result` + `?`).
+//! - Refuses a failed compile as success: `Compiler::Lifecycle::Run::Fn::Fn`
+//!   returns an error when any file fails (mechanism: `Result` + `?`).
 //! - `MUST` report refused define folds by module and reason and print the
 //!   folded module count (mechanism: `Apply::Defines::Fn` outcome loop).
 //!
 //! ## Limits
 //!
-//! - Does not report a per-file failure beyond `Compiler::Lifecycle::Run::Fn::Fn`'s
-//!   error; the verb returns the error rather than continuing.
+//! - Does not report a per-file failure beyond
+//!   `Compiler::Lifecycle::Run::Fn::Fn`'s error; the verb returns the error
+//!   rather than continuing.
 //! - Does not replace the other Elements' own toolchains; it is the
 //!   self-consumption probe.
 //!

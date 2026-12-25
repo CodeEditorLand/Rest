@@ -42,7 +42,10 @@ pub fn Fn() {
 	)
 	.expect("the telemetry provider is written");
 
-	assert!(Telemetry.contains(Substitute::Install::Contract::TelemetryMarker::Const));
+	assert!(
+		Telemetry
+			.contains(Substitute::Install::Contract::TelemetryMarker::Const)
+	);
 
 	assert!(Telemetry.contains("customEndpointTelemetry:publicLog"));
 
@@ -55,13 +58,14 @@ pub fn Fn() {
 
 	assert!(TelemetryOriginal.contains("TelemetryService"));
 
-	let Native = std::fs::read_to_string(Root.join(
-		"vs/platform/extensionManagement/common/\
+	assert_eq!(
+		std::fs::read_to_string(Root.join(
+			"vs/platform/extensionManagement/common/\
 			 CELNativeExtensionGalleryService.js",
-	))
-	.expect("the upstream gallery module is copied");
-
-	assert_eq!(Native, "export class AbstractExtensionGalleryService {}\n");
+		))
+		.expect("the upstream gallery module is copied"),
+		"export class AbstractExtensionGalleryService {}\n"
+	);
 
 	let Gallery =
 		std::fs::read_to_string(Root.join(
@@ -69,7 +73,9 @@ pub fn Fn() {
 		))
 		.expect("the gallery provider is written");
 
-	assert!(Gallery.contains(Substitute::Install::Contract::GalleryMarker::Const));
+	assert!(
+		Gallery.contains(Substitute::Install::Contract::GalleryMarker::Const)
+	);
 
 	assert!(Gallery.contains("extensions:search"));
 
@@ -91,7 +97,9 @@ pub fn Fn() {
 	))
 	.expect("the desktop update provider is written");
 
-	assert!(Update.contains(Substitute::Install::Contract::UpdateMarker::Const));
+	assert!(
+		Update.contains(Substitute::Install::Contract::UpdateMarker::Const)
+	);
 
 	for Verb in [
 		"update:checkForUpdates",
@@ -131,8 +139,10 @@ pub fn Fn() {
 
 use LibraryRest::Substitute;
 
-use crate::Support::Electron::Fn as Electron;
-use crate::Support::Shared::Fn as Shared;
-use crate::Support::Contract::Fn as Contract;
-use crate::Support::Reason::Fn as Reason;
-use crate::Support::Write::Fn as Write;
+use crate::Support::{
+	Contract::Fn as Contract,
+	Electron::Fn as Electron,
+	Reason::Fn as Reason,
+	Shared::Fn as Shared,
+	Write::Fn as Write,
+};

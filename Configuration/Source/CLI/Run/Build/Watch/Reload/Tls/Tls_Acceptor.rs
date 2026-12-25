@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<TlsDir>) -> anyhow::Result<TlsAcceptor>`: builds the TLS acceptor
-//!   from `TlsDir`, generating and saving a self-signed loopback certificate
-//!   on first use.
+//!   from `TlsDir`, generating and saving a self-signed loopback certificate on
+//!   first use.
 //!
 //! ## Limits
 //!
@@ -71,8 +71,7 @@ pub(crate) fn Fn(TlsDir:&Path) -> anyhow::Result<TlsAcceptor> {
 	Ok(TlsAcceptor::from(Arc::new(Config)))
 }
 
-use std::path::Path;
-use std::sync::Arc;
+use std::{path::Path, sync::Arc};
 
 use rustls::ServerConfig;
 use rustls_pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};

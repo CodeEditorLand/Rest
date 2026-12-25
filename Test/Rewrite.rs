@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `BaseURLIsRewritten`: `Rewrite::Resource::Loader::Fn(<Source>,
-//!   <Module>)` returns `Rewritten` text that starts with
+//! - `BaseURLIsRewritten`: `Rewrite::Resource::Loader::Fn(<Source>, <Module>)`
+//!   returns `Rewritten` text that starts with
 //!   `Resource::Loader::Marker::Const`, contains `new URL(location.origin +
 //!   "/Static/Application/")` and no longer mentions `vscode-file`.
 //! - `SecondRunIsAlreadyPresent`: re-running `Resource::Loader::Fn` on

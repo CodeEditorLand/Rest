@@ -31,7 +31,8 @@ pub fn Fn(Root:&Path, Contracts:&[Type::Substitution::Struct]) -> Report {
 use std::path::Path;
 
 use crate::Substitute::Type;
-
-use super::Configured::Fn as Configured;
-use super::Policy::Struct as Policy;
-use super::Report::Struct as Report;
+use super::{
+	Configured::Fn as Configured,
+	Policy::Struct as Policy,
+	Report::Struct as Report,
+};

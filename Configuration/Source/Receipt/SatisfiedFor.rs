@@ -5,6 +5,8 @@ pub fn Fn(Receipt:&Receipt, Payload:&str, Text:&str) -> bool {
 	Receipt.Payload == Fingerprint(Payload) && Satisfied(Receipt, Text)
 }
 
-use super::Fingerprint::Fn as Fingerprint;
-use super::Receipt::Struct as Receipt;
-use super::Satisfied::Fn as Satisfied;
+use super::{
+	Fingerprint::Fn as Fingerprint,
+	Receipt::Struct as Receipt,
+	Satisfied::Fn as Satisfied,
+};

@@ -5,6 +5,4 @@
 //! - `Fn(Path:&str) -> String`: replaces every backslash with a forward slash.
 
 /// Normalise a path to forward-slash segments.
-pub(super) fn Fn(Path:&str) -> String {
-	Path.replace('\\', "/")
-}
+pub(super) fn Fn(Path:&str) -> String { Path.replace('\\', "/") }

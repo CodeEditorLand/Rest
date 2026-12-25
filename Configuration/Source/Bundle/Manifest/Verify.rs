@@ -5,8 +5,8 @@
 //! - `Verify(&self, Dir) -> Result<()>`: verifies the schema, that the entry
 //!   exists, and that every declared file exists and matches its length and
 //!   hash.
-//! - Refuses an unknown schema, a missing entry or file, a non-relative path,
-//!   a length mismatch or a digest mismatch as `Err` (mechanism: `anyhow`).
+//! - Refuses an unknown schema, a missing entry or file, a non-relative path, a
+//!   length mismatch or a digest mismatch as `Err` (mechanism: `anyhow`).
 //!
 //! ## Limits
 //!
@@ -75,6 +75,8 @@ use std::path::Path;
 
 use anyhow::{Result, anyhow, bail};
 
-use super::Constants::Manifest_Schema;
-use super::Hash::Bytes as Hash_Bytes;
-use super::Model::Manifest::Struct;
+use super::{
+	Constants::Manifest_Schema,
+	Hash::Bytes as Hash_Bytes,
+	Model::Manifest::Struct,
+};

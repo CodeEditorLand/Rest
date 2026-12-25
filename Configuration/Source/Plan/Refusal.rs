@@ -17,5 +17,4 @@ pub enum Enum {
 	UnorderedConflict { Left:ID, Right:ID, Resources:Set },
 }
 
-use super::ID::Type as ID;
-use super::Set::Type as Set;
+use super::{ID::Type as ID, Set::Type as Set};

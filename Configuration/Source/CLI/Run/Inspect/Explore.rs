@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn() -> anyhow::Result<()>`: runs the generative exploration of the
-//!   pinned source (`Reach::Explore::Output::Fn::Fn`) for the current product's declared
-//!   entry set.
+//!   pinned source (`Reach::Explore::Output::Fn::Fn`) for the current product's
+//!   declared entry set.
 //! - Refuses an exploration error (mechanism: `anyhow::Result`).
 //!
 //! ## Limits
@@ -15,5 +15,8 @@
 pub fn Fn() -> anyhow::Result<()> {
 	let Flavor = crate::Server::Gate::Product::Fn();
 
-	crate::Reach::Explore::Output::Fn::Fn(&crate::Layout::Default::Fn::Fn(), Flavor.Entries())
+	crate::Reach::Explore::Output::Fn::Fn(
+		&crate::Layout::Default::Fn::Fn(),
+		Flavor.Entries(),
+	)
 }

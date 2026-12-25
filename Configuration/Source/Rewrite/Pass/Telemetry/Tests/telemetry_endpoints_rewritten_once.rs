@@ -1,19 +1,18 @@
 //! # Rewrite::Pass::Telemetry::Tests::telemetry_endpoints_rewritten_once
 
+/// The pass rewrites once, then reports the module unchanged.
+#[test]
+fn telemetry_endpoints_rewritten_once() {
+	let Dir = std::env::temp_dir()
+		.join(format!("rest-telemetry-rewrite-{}", std::process::id()));
 
-	/// The pass rewrites once, then reports the module unchanged.
-	#[test]
-	fn telemetry_endpoints_rewritten_once() {
-		let Dir = std::env::temp_dir()
-			.join(format!("rest-telemetry-rewrite-{}", std::process::id()));
+	let Path = Dir.join("vs/platform/telemetry/common/1dsAppender.js");
 
-		let Path = Dir.join("vs/platform/telemetry/common/1dsAppender.js");
+	let _ = std::fs::remove_dir_all(&Dir);
 
-		let _ = std::fs::remove_dir_all(&Dir);
+	std::fs::create_dir_all(Path.parent().unwrap()).unwrap();
 
-		std::fs::create_dir_all(Path.parent().unwrap()).unwrap();
-
-		std::fs::write(
+	std::fs::write(
 			&Path,
 
 			"const endpointUrl = \"https://mobile.events.data.microsoft.com/OneCollector/1.0\";\n\
@@ -21,39 +20,38 @@
 		)
 		.unwrap();
 
-		let First = Files(&Dir, false);
+	let First = Files(&Dir, false);
 
-		assert_eq!(First.Written.len(), 1, "first run rewrites the module");
+	assert_eq!(First.Written.len(), 1, "first run rewrites the module");
 
-		assert_eq!(First.Unchanged, 0);
+	assert_eq!(First.Unchanged, 0);
 
-		let Text = std::fs::read_to_string(&Path).unwrap();
+	let Text = std::fs::read_to_string(&Path).unwrap();
 
-		assert!(
-			Text.contains(Marker),
-			"the rewritten module carries the marker"
-		);
+	assert!(Text.contains(Marker), "the rewritten module carries the marker");
 
-		assert!(
-			Text.contains("https://telemetry.invalid/OneCollector/1.0"),
-			"the endpoint is rewritten to the unreachable host"
-		);
+	assert!(
+		Text.contains("https://telemetry.invalid/OneCollector/1.0"),
+		"the endpoint is rewritten to the unreachable host"
+	);
 
-		assert!(
-			!Text.contains("mobile.events.data.microsoft.com"),
-			"no live telemetry endpoint remains"
-		);
+	assert!(
+		!Text.contains("mobile.events.data.microsoft.com"),
+		"no live telemetry endpoint remains"
+	);
 
-		let Second = Files(&Dir, false);
+	let Second = Files(&Dir, false);
 
-		assert_eq!(Second.Written.len(), 0, "second run is a no-op");
+	assert_eq!(Second.Written.len(), 0, "second run is a no-op");
 
-		assert_eq!(Second.Unchanged, 1);
+	assert_eq!(Second.Unchanged, 1);
 
-		let _ = std::fs::remove_dir_all(&Dir);
-	}
+	let _ = std::fs::remove_dir_all(&Dir);
+}
 
-use std::path::Path;
-use std::path::PathBuf;
-use crate::Rewrite::Pass::Telemetry::Marker::Const as Marker;
-use crate::Rewrite::Pass::Telemetry::Files::Fn as Files;
+use std::path::{Path, PathBuf};
+
+use crate::Rewrite::Pass::Telemetry::{
+	Files::Fn as Files,
+	Marker::Const as Marker,
+};

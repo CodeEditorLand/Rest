@@ -127,10 +127,12 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 
 			// A single output file cannot hold the extra chunks dynamic
 			// imports would split into, so Rolldown must inline them.
-			None => match Options.OutFile {
-				Some(_) => Some(CodeSplittingMode::Bool(false)),
+			None => {
+				match Options.OutFile {
+					Some(_) => Some(CodeSplittingMode::Bool(false)),
 
-				None => None,
+					None => None,
+				}
 			},
 		},
 
@@ -155,5 +157,4 @@ use rolldown::{
 	TreeshakeOptions,
 };
 
-use super::Match_Pattern::Fn as Match_Pattern;
-use super::Options::Struct as Options;
+use super::{Match_Pattern::Fn as Match_Pattern, Options::Struct as Options};

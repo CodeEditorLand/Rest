@@ -23,5 +23,4 @@ impl Struct {
 }
 
 use crate::Bundle::Entry;
-
 use super::super::Struct;

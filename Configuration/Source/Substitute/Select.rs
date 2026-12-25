@@ -5,9 +5,9 @@
 //! - `Fn(<Contracts>, <Module>) -> Selection`: selects the contract whose
 //!   normalised `OriginalModule` equals the normalised `<Module>` or is a
 //!   segment-boundary suffix of it.
-//! - `ForServices::Fn(<Contracts>, <Services>) -> Vec<Type::Substitution::Struct>`: an
-//!   empty `<Services>` returns every contract; a non-empty one filters by
-//!   `Service` token.
+//! - `ForServices::Fn(<Contracts>, <Services>) ->
+//!   Vec<Type::Substitution::Struct>`: an empty `<Services>` returns every
+//!   contract; a non-empty one filters by `Service` token.
 //! - `MUST` normalise backslashes and a leading `./` before comparison
 //!   (mechanism: `Normalise`).
 //! - Refuses a first-match-wins ambiguity: more than one matching contract is
@@ -25,7 +25,6 @@ pub mod Selection;
 pub mod Normalise;
 
 pub mod ForServices;
-
 
 /// Select the contract that owns `Module`, or report why none does.
 pub fn Fn<'a>(
@@ -71,5 +70,4 @@ pub fn Fn<'a>(
 	}
 }
 
-use crate::Substitute::Type;
-use crate::Substitute::Select::Normalise::Fn as Normalise;
+use crate::Substitute::{Select::Normalise::Fn as Normalise, Type};

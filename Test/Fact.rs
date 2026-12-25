@@ -4,8 +4,8 @@
 //!
 //! - `Store::Foundation::Snapshot::Load::Fn` over
 //!   `../../Target/Knowledge.redb`: reads the redb Service table.
-//! - Suite asserts `Services.len() > 700`, `fileService` and
-//!   `telemetryService` are present, and `notARealService` is absent.
+//! - Suite asserts `Services.len() > 700`, `fileService` and `telemetryService`
+//!   are present, and `notARealService` is absent.
 //! - Refuses an undeclared service id as absent (mechanism: `assert!`).
 //! - `scan_file_walk_excludes_test_fixtures`:
 //!   `LibraryRest::Fact::Scan::File::Fn` selects product `.ts`/`.tsx` and skips
@@ -13,14 +13,14 @@
 //!   `Is_Test`).
 //! - `cosmetic_poison_leaves_commands_unchanged`: appending a comment line or
 //!   whitespace to a pinned module does not change the commands
-//!   `Fact::Declaration::Commands::From` extracts (the cosmetic-poison direction of the
-//!   environment test).
+//!   `Fact::Declaration::Commands::From` extracts (the cosmetic-poison
+//!   direction of the environment test).
 //! - `helper_parameter_extension_points_resolve_from_call_sites`: the pinned
 //!   `chatPromptFilesContribution.ts` helper `registerChatFilesExtensionPoint`
-//!   forwards its `point` parameter to `registerExtensionPoint`; `Fact::Analysis::Match`
-//!   resolves the 4 `ChatContributionPoint` ids through the helper's call
-//!   sites, and `Fact::Scan::Collect::Fn` on that file yields 4 extension
-//!   points.
+//!   forwards its `point` parameter to `registerExtensionPoint`;
+//!   `Fact::Analysis::Match` resolves the 4 `ChatContributionPoint` ids through
+//!   the helper's call sites, and `Fact::Scan::Collect::Fn` on that file yields
+//!   4 extension points.
 //! - `menu_array_items_extract_and_same_command_rows_keep_distinct_keys`:
 //!   `appendMenuItems` array items extract via `Fact::Member::Menus::Fn`; two
 //!   same-command appends in one module keep distinct `Command@Group@Module@
@@ -30,7 +30,8 @@
 //!   row of the previous 504-row `Generated/Fact/menus.json`.
 //! - `events_nested_type_literal_is_not_attributed_to_enclosing_service`: a
 //!   nested object type literal inside a constructor/options parameter does not
-//!   leak `onDid*` rows onto the enclosing class (`Fact::Member::Events::From`).
+//!   leak `onDid*` rows onto the enclosing class
+//!   (`Fact::Member::Events::From`).
 //!
 //! ## Limits
 //!

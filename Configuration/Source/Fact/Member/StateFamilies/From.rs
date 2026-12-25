@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Text>, <Program>) -> Vec<Store::Lifecycle::StateFamily::Type>`: every `const
-//!   enum` whose name ends with `State`, `Phase`, `Kind`, `Reason`, `Mode` or
-//!   `Constants`, with member names, line and name.
+//! - `Fn(<Text>, <Program>) -> Vec<Store::Lifecycle::StateFamily::Type>`: every
+//!   `const enum` whose name ends with `State`, `Phase`, `Kind`, `Reason`,
+//!   `Mode` or `Constants`, with member names, line and name.
 //!
 //! ## Limits
 //!

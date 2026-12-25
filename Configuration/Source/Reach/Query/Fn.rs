@@ -67,5 +67,4 @@ use anyhow::Result;
 use rayon::prelude::*;
 
 use crate::Layout;
-
 use super::Reachable::Fn as Reachable;

@@ -8,6 +8,7 @@
  * ## Contract
  *
  * - `__LAND_IMPORTS__` is replaced with the import list as a JSON array of module specifiers and `__LAND_COUNT__` with its length (mechanism: `Program.rs` `Sequential_Loader_For`).
+ * - Resolves every specifier against `import.meta.url` and injects a `<link rel="modulepreload">` for each one so the webview fetches and parses all top-level modules in parallel before evaluation begins.
  * - Awaits each `import(specifier)` in order, counting successes in `_n` and logging a progress line at index 0 and every tenth index; a failed import is logged with its index and specifier and does not abort the loop (mechanism: `try`/`catch`).
  * - Registers `IUserDataInitializationService` as a singleton `SyncDescriptor(UserDataInitializationService, [], true)` and re-exports `main` from `./electron-browser/desktop.main.js`.
  *
@@ -28,6 +29,31 @@ import {
 
 /** The import list, rendered from `__LAND_IMPORTS__` as a JSON array. */
 const _Imports = __LAND_IMPORTS__;
+
+/**
+ * Resolve every specifier against this module so the browser can preload the
+ * exact URLs. Evaluation still happens in the ordered loop below; preloading
+ * only moves the fetch/parse work off the serial path.
+ */
+const _Resolved = _Imports.map(
+	(Specifier) => new URL(Specifier, import.meta.url).href,
+);
+
+console.log(
+	"[workbench.desktop.main] Preloading " +
+		_Resolved.length +
+		" modules in parallel...",
+);
+
+for (const _Href of _Resolved) {
+	const _Preload = document.createElement("link");
+
+	_Preload.rel = "modulepreload";
+
+	_Preload.href = _Href;
+
+	(document.head || document.documentElement).appendChild(_Preload);
+}
 
 console.log(
 	"[workbench.desktop.main] Loading " +

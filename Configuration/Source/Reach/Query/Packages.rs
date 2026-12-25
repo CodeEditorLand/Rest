@@ -74,7 +74,8 @@ use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use crate::Reach::Explore::Classify::Is_Builtin::Fn as Is_Builtin;
-use crate::Reach::Specifiers::Fn as Specifiers;
-
+use crate::Reach::{
+	Explore::Classify::Is_Builtin::Fn as Is_Builtin,
+	Specifiers::Fn as Specifiers,
+};
 use super::Reachable::Fn as Reachable;

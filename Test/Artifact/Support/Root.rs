@@ -14,7 +14,9 @@ use std::path::{Path, PathBuf};
 
 use LibraryRest::Artifact;
 
-use crate::Support::File::Fn as File;
-use crate::Support::Published::Fn as Published;
-use crate::Support::Unchanged::Fn as Unchanged;
-use crate::Support::Conflict::Fn as Conflict;
+use crate::Support::{
+	Conflict::Fn as Conflict,
+	File::Fn as File,
+	Published::Fn as Published,
+	Unchanged::Fn as Unchanged,
+};

@@ -16,12 +16,15 @@
 pub fn Fn(
 	Receipts:&[super::super::Contract::Receipt::Struct],
 ) -> Vec<super::super::Contract::TimelineRow::Struct> {
-	let mut Order:Vec<&super::super::Contract::Receipt::Struct> = Receipts.iter().collect();
+	let mut Order:Vec<&super::super::Contract::Receipt::Struct> =
+		Receipts.iter().collect();
 
 	Order.sort_by(|Left, Right| Left.Date.cmp(&Right.Date));
 
-	let mut Seen:BBTreeMap<String, super::super::Contract::TimelineRow::Struct> =
-		BBTreeMap::new();
+	let mut Seen:BBTreeMap<
+		String,
+		super::super::Contract::TimelineRow::Struct,
+	> = BBTreeMap::new();
 
 	for Each in &Order {
 		for Id in &Each.Ids {

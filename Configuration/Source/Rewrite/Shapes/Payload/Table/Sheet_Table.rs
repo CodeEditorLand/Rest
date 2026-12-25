@@ -1,6 +1,5 @@
 //! # Rewrite::Shapes::Payload::Table::Sheet_Table
 
-
 /// The stylesheet payload table.
 pub(crate) const Const:[Sheet; 2] = [
 	Sheet {
@@ -23,13 +22,22 @@ pub(crate) const Const:[Sheet; 2] = [
 	},
 ];
 
-use std::borrow::Cow;
-use std::path::Path;
-use std::path::PathBuf;
+use std::{
+	borrow::Cow,
+	path::{Path, PathBuf},
+};
 
-use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;
-use crate::Rewrite::Shapes::Payload::Contract::Sheet::Struct as Sheet;
-use crate::Rewrite::Shapes::Payload::Phase::Editor_GPU::Const as Editor_GPU;
-use crate::Rewrite::Shapes::Payload::Live::Editor_Owns::Fn as Editor_Owns;
-use crate::Rewrite::Shapes::Payload::Phase::Terminal_GPU::Const as Terminal_GPU;
-use crate::Rewrite::Shapes::Payload::Live::Terminal_Owns::Fn as Terminal_Owns;
+use crate::Rewrite::Shapes::{
+	Payload::{
+		Contract::Sheet::Struct as Sheet,
+		Live::{
+			Editor_Owns::Fn as Editor_Owns,
+			Terminal_Owns::Fn as Terminal_Owns,
+		},
+		Phase::{
+			Editor_GPU::Const as Editor_GPU,
+			Terminal_GPU::Const as Terminal_GPU,
+		},
+	},
+	Program::Contract::Effect::Enum as Effect,
+};

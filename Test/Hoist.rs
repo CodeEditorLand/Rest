@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Suite over `Hoist::Fn::Fn(<Text>) -> Result<Outcome, _>`: a top-level function
-//!   declaration moves ahead of a call with the marker prepended, its text is
-//!   preserved byte for byte, two declarations keep their order, a nested
-//!   declaration stays in place, a module without a declaration reports
+//! - Suite over `Hoist::Fn::Fn(<Text>) -> Result<Outcome, _>`: a top-level
+//!   function declaration moves ahead of a call with the marker prepended, its
+//!   text is preserved byte for byte, two declarations keep their order, a
+//!   nested declaration stays in place, a module without a declaration reports
 //!   `Absent`, a second hoist reports `AlreadyPresent`, and a parse error is
 //!   returned as `Err`.
 //! - Refuses to move a nested declaration to the top level (mechanism:

@@ -1,6 +1,5 @@
 //! # Server::Stylesheet::Rewrite
 
-
 /// Rewrite the relative `url(...)` references in a stylesheet so they still
 /// resolve from the bundle's location.
 ///
@@ -22,16 +21,17 @@ pub(crate) fn Fn(Body:&str, Prefix:&str) -> anyhow::Result<String> {
 	Ok(Printed.code)
 }
 
-use lightningcss::stylesheet::ParserOptions;
-use lightningcss::stylesheet::PrinterOptions;
-use lightningcss::stylesheet::StyleSheet;
-use lightningcss::values::url::Url as CssUrl;
-use lightningcss::visit_types;
-use lightningcss::visitor::Visit;
-use lightningcss::visitor::VisitTypes;
-use lightningcss::visitor::Visitor;
+use lightningcss::{
+	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
+	values::url::Url as CssUrl,
+	visit_types,
+	visitor::{Visit, VisitTypes, Visitor},
+};
 
-use crate::Server::File;
-use crate::Layout;
-use crate::Server::Stylesheet::Prefix::Fn as Prefix;
-use crate::Server::Stylesheet::Prefixer::Struct as Prefixer;
+use crate::{
+	Layout,
+	Server::{
+		File,
+		Stylesheet::{Prefix::Fn as Prefix, Prefixer::Struct as Prefixer},
+	},
+};

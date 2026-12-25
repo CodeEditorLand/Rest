@@ -1,6 +1,5 @@
 //! # Server::Staging::Copy_Tree
 
-
 /// Copy one tree to another, creating directories as it goes.
 ///
 /// Used only to seed the staging root for an additive (`Clean=false`) build.

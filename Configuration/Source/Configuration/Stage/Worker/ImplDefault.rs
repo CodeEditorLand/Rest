@@ -26,5 +26,4 @@ impl Default for Struct {
 }
 
 use crate::Worker::Kind;
-
 use super::Struct;

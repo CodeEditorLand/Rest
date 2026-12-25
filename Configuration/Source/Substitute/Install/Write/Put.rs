@@ -1,6 +1,5 @@
 //! # Substitute::Install::Write::Put
 
-
 /// Write `Text` to `Path` only when the bytes differ, creating parents.
 pub(crate) fn Fn(Path:&Path, Text:&str) -> Outcome {
 	match std::fs::read_to_string(Path) {
@@ -33,10 +32,11 @@ pub(crate) fn Fn(Path:&Path, Text:&str) -> Outcome {
 	}
 }
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
-use crate::Substitute::Contract;
-use crate::Substitute::Materialize;
-use crate::Substitute::Type;
-use crate::Substitute::Install::Contract::Outcome::Enum as Outcome;
+use crate::Substitute::{
+	Contract,
+	Install::Contract::Outcome::Enum as Outcome,
+	Materialize,
+	Type,
+};

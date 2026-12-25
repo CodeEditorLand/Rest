@@ -28,5 +28,4 @@ pub fn Fn(Code:String) -> String {
 	Hosted::Line::Block::Fn(&Lines)
 }
 
-use super::Helper::Definition;
-use super::Helper::Imported;
+use super::Helper::{Definition, Imported};

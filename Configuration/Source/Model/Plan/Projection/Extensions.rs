@@ -8,8 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - A missing or null field renders as -; a missing tree reads as an empty
-//!   row set.
+//! - A missing or null field renders as -; a missing tree reads as an empty row
+//!   set.
 
 Store::Projection! {
 	Fn,
@@ -20,10 +20,15 @@ Store::Projection! {
 
 	[
 		("Id", "{Id}"),
+
 		("Directory", "{Directory}"),
+
 		("Version", "{Version}"),
+
 		("Main", "{Main}"),
+
 		("Browser", "{Browser}"),
+
 		("Dependencies", "{Dependencies}"),
 	],
 }

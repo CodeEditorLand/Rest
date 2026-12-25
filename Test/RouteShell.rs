@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fact::Upstream::RouteShell::Fn(<ShellTable.ts>)` reflects every `ShellTable` row
-//!   into `Common::RouteShell::Row::Row` with `Variant`, `Page`, `RouteID`,
-//!   `Routes`, `Boot`, `PackName`, `Desktop` and `Origin`
+//! - `Fact::Upstream::RouteShell::Fn(<ShellTable.ts>)` reflects every
+//!   `ShellTable` row into `Common::RouteShell::Row::Row` with `Variant`,
+//!   `Page`, `RouteID`, `Routes`, `Boot`, `PackName`, `Desktop` and `Origin`
 //!   (`Element/Sky/Source/Shell/RouteShell/Value/ShellTable.ts:<line>`).
 //! - `MUST` keep the representative Wind route ids: `Browser -> R1`, `Mountain
 //!   -> R3`, `Node -> R33`.

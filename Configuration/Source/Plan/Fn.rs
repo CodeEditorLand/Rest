@@ -120,8 +120,10 @@ pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<ID>>, Refusal> {
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use super::Conflicts::Fn as Conflicts;
-use super::ID::Type as ID;
-use super::Pass::Struct as Pass;
-use super::Refusal::Enum as Refusal;
-use super::Set::Type as Set;
+use super::{
+	Conflicts::Fn as Conflicts,
+	ID::Type as ID,
+	Pass::Struct as Pass,
+	Refusal::Enum as Refusal,
+	Set::Type as Set,
+};

@@ -28,16 +28,17 @@ pub fn Fn() {
 
 	let Kinds = LibraryRest::Fact::Analysis::Kinds::Defaults::Fn();
 
-	let Keys:Vec<String> = LibraryRest::Fact::Analysis::Match::Entry::From_With::Fn(
-		&Text,
-		&Parsed.program,
-		&Kinds,
-		&Table,
-	)
-	.into_iter()
-	.filter(|Each| Each.ID == "ExtensionPoints")
-	.map(|Each| Each.Key)
-	.collect();
+	let Keys:Vec<String> =
+		LibraryRest::Fact::Analysis::Match::Entry::From_With::Fn(
+			&Text,
+			&Parsed.program,
+			&Kinds,
+			&Table,
+		)
+		.into_iter()
+		.filter(|Each| Each.ID == "ExtensionPoints")
+		.map(|Each| Each.Key)
+		.collect();
 
 	for Wanted in
 		["chatPromptFiles", "chatInstructions", "chatAgents", "chatSkills"]

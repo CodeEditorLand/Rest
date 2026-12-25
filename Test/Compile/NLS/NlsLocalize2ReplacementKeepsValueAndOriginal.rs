@@ -30,13 +30,17 @@ pub fn Fn() {
 
 	let PlainEntries = NLS::Extract::Read::Fn::Fn(Plain);
 
-	assert!(NLS::Replace::Rewrite::Fn::Fn(Plain, &PlainEntries).contains("'B'"));
+	assert!(
+		NLS::Replace::Rewrite::Fn::Fn(Plain, &PlainEntries).contains("'B'")
+	);
 }
 
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
+use LibraryRest::{
+	Build,
+	Bundle,
+	Compiler,
+	Configuration,
+	Mangle,
+	NLS,
+	Worker,
+};

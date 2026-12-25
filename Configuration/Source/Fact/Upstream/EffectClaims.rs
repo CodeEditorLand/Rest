@@ -10,18 +10,16 @@
 //!   `ExprForms`, `Arms`, `Patterns`, `IsMethod` and `Literal` (the `syn`
 //!   readers).
 //! - `Fn(<domains dir>, <channel file>) -> Result<Vec<Row::Struct>, String>`:
-//!   parses every domain under Mountain's
-//!   `Track/Effect/CreateEffectForRequest` with `syn`, extracts the method
-//!   strings its predicate accepts and the literal arms its effect constructor
-//!   dispatches, and resolves each exact string against the wire vocabulary
-//!   owned by `Common::IPC::Channel`.
+//!   parses every domain under Mountain's `Track/Effect/CreateEffectForRequest`
+//!   with `syn`, extracts the method strings its predicate accepts and the
+//!   literal arms its effect constructor dispatches, and resolves each exact
+//!   string against the wire vocabulary owned by `Common::IPC::Channel`.
 //! - A domain is a leaf directory `<Name>/` with `Matches.rs` (predicate `Fn`)
 //!   and normally `CreateEffect.rs` (constructor `Fn`), or a legacy flat
 //!   `<Name>.rs` with `Matches` and `CreateEffect`. The domain name is the
-//!   directory name or file stem; only top-level entries are scanned, so
-//!   helper directories without `Matches.rs` and `MainThread`'s subdomain
-//!   directories are not domains, and a thin router contributes no duplicate
-//!   rows.
+//!   directory name or file stem; only top-level entries are scanned, so helper
+//!   directories without `Matches.rs` and `MainThread`'s subdomain directories
+//!   are not domains, and a thin router contributes no duplicate rows.
 //! - `CreateEffect` match arms are the claim source for a domain whose
 //!   predicate carries no literal (the generated `Claims` shape), so such a
 //!   domain can switch to `Claims` without circularity; a domain whose
@@ -36,8 +34,8 @@
 //!   literals); no wire name is listed here.
 //! - Refuses an unreadable domain directory, leaf/legacy module or channel
 //!   file, and an unparseable leaf/legacy module or channel file with `Err`
-//!   (mechanism: `Result`); a module without its predicate function is
-//!   skipped, never guessed.
+//!   (mechanism: `Result`); a module without its predicate function is skipped,
+//!   never guessed.
 //!
 //! ## Limits
 //!

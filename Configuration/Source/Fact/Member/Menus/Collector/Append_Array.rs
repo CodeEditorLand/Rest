@@ -14,7 +14,9 @@ impl<'a, 'c> Struct<'a, 'c> {
 	/// Read each `{ id, item }` element of one menu item array.
 	pub(super) fn Append_Array(
 		&mut self,
+
 		Array:&ArrayExpression<'a>,
+
 		Line:u32,
 	) {
 		for Element in &Array.elements {
@@ -29,7 +31,8 @@ impl<'a, 'c> Struct<'a, 'c> {
 				continue;
 			};
 
-			let Some(Fields) = Fields_Of::Fn(self.Text, Item, self.Consts) else {
+			let Some(Fields) = Fields_Of::Fn(self.Text, Item, self.Consts)
+			else {
 				continue;
 			};
 
@@ -40,5 +43,7 @@ impl<'a, 'c> Struct<'a, 'c> {
 
 use oxc_ast::ast::{ArrayExpression, ArrayExpressionElement, Expression};
 
-use super::Struct;
-use super::super::{Fields_Of, Property};
+use super::{
+	super::{Fields_Of, Property},
+	Struct,
+};

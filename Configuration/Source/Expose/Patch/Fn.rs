@@ -16,9 +16,6 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 
 	let Normalised = Path.replace('\\', "/");
 
-	let Desktop =
-		Normalised.ends_with("vs/workbench/electron-browser/desktop.main.js");
-
 	let Factory = Normalised.ends_with("vs/workbench/browser/web.factory.js");
 
 	let Allocator = Allocator::default();
@@ -29,8 +26,18 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 		return Outcome::Unchanged;
 	}
 
-	let mut Finder =
-		Anchors { Desktop, Factory, Import:None, Ready:None, Startup:None };
+	let mut Finder = Anchors {
+		Desktop:Normalised
+			.ends_with("vs/workbench/electron-browser/desktop.main.js"),
+
+		Factory,
+
+		Import:None,
+
+		Ready:None,
+
+		Startup:None,
+	};
 
 	Finder.visit_program(&Parsed.program);
 
@@ -97,7 +104,9 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 use oxc_allocator::Allocator;
 use oxc_ast_visit::Visit;
 
-use super::Anchors::Struct as Anchors;
-use super::Marker::Const as Marker;
-use super::Outcome::Enum as Outcome;
-use super::Owns::Fn as Owns;
+use super::{
+	Anchors::Struct as Anchors,
+	Marker::Const as Marker,
+	Outcome::Enum as Outcome,
+	Owns::Fn as Owns,
+};

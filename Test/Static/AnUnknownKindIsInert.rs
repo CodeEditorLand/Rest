@@ -5,18 +5,19 @@ pub fn Fn() {
 
 	let Allocator = Allocator::default();
 
-	let Parsed =
-		Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, Source, SourceType::ts());
+	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
+		&Allocator,
+		Source,
+		SourceType::ts(),
+	);
 
 	assert!(
-		Match::Entry::From::Fn(Source, &Parsed.program, &Kinds::Defaults::Fn()).is_empty(),
+		Match::Entry::From::Fn(Source, &Parsed.program, &Kinds::Defaults::Fn())
+			.is_empty(),
 		"no declared kind matches an unknown callee"
 	);
 }
 
-use LibraryRest::Fact::Analysis::Kinds;
-use LibraryRest::Fact::Analysis::Match;
-
+use LibraryRest::Fact::Analysis::{Kinds, Match};
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;

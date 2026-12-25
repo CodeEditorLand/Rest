@@ -67,7 +67,6 @@ pub async fn Fn(
 
 #[cfg(test)]
 mod Test {
-
 	/// A change event of no particular kind: the loop ignores it, so a probe
 	/// built on it measures delivery and nothing else.
 	fn Event() -> notify::Result<notify::Event> {
@@ -176,7 +175,8 @@ mod Test {
 	/// continuing to watch a channel nobody reads is a hang that looks healthy.
 	#[tokio::test]
 	async fn watch_stops_when_consumer_is_gone() {
-		let (Send, Receive) = tokio::sync::mpsc::channel(Delivery::Capacity::Const);
+		let (Send, Receive) =
+			tokio::sync::mpsc::channel(Delivery::Capacity::Const);
 
 		let Pending = Delivery::Pending::Struct::Fn();
 
@@ -199,7 +199,8 @@ mod Test {
 		// The loop must end on that report. Its channel stays open below, so
 		// only the stop signal can end it: a closed channel would end it for
 		// the wrong reason.
-		let (_Sender, Receive) = tokio::sync::mpsc::channel(Delivery::Capacity::Const);
+		let (_Sender, Receive) =
+			tokio::sync::mpsc::channel(Delivery::Capacity::Const);
 
 		assert!(
 			timeout(
@@ -223,7 +224,8 @@ mod Test {
 	/// probe above only means something if the loop does not always end.
 	#[tokio::test]
 	async fn watch_keeps_running_while_consumer_is_present() {
-		let (Send, Receive) = tokio::sync::mpsc::channel(Delivery::Capacity::Const);
+		let (Send, Receive) =
+			tokio::sync::mpsc::channel(Delivery::Capacity::Const);
 
 		let Pending = Delivery::Pending::Struct::Fn();
 
@@ -269,7 +271,8 @@ mod Test {
 				.finish(),
 		);
 
-		let (Send, Receive) = tokio::sync::mpsc::channel(Delivery::Capacity::Const);
+		let (Send, Receive) =
+			tokio::sync::mpsc::channel(Delivery::Capacity::Const);
 
 		let Pending = Delivery::Pending::Struct::Fn();
 
@@ -346,7 +349,8 @@ mod Test {
 				.finish(),
 		);
 
-		let (Send, Receive) = tokio::sync::mpsc::channel(Delivery::Capacity::Const);
+		let (Send, Receive) =
+			tokio::sync::mpsc::channel(Delivery::Capacity::Const);
 
 		let Pending = Delivery::Pending::Struct::Fn();
 
@@ -385,7 +389,8 @@ mod Test {
 	/// overflow coalesces into one trigger carrying every distinct `.ts` path.
 	#[tokio::test]
 	async fn watch_coalesces_a_burst_without_losing_a_file() {
-		let (Send, Receive) = tokio::sync::mpsc::channel(Delivery::Capacity::Const);
+		let (Send, Receive) =
+			tokio::sync::mpsc::channel(Delivery::Capacity::Const);
 
 		let Pending = Delivery::Pending::Struct::Fn();
 

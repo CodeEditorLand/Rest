@@ -31,13 +31,13 @@
 ///
 /// # Errors
 ///
-/// Returns an error when the store cannot be read or `Modules::Place::Fn` cannot
-/// place a dependency.
+/// Returns an error when the store cannot be read or `Modules::Place::Fn`
+/// cannot place a dependency.
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 	// The store path is the build's declared one
-	// (`CLI::Run::Service::Store::Path`); a failed read is an error, never an empty
-	// row list. Only an absent store file falls back to the live derivation
-	// below.
+	// (`CLI::Run::Service::Store::Path`); a failed read is an error, never an
+	// empty row list. Only an absent store file falls back to the live
+	// derivation below.
 	let StorePath = crate::CLI::Run::Service::Store::Path();
 
 	let mut Rows = if Path::new(&StorePath).is_file() {
@@ -48,8 +48,10 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 	};
 
 	if Rows.is_empty() {
-		Rows =
-			crate::Extension::Catalog::Fn::Fn(&crate::Layout::Default::Fn::Fn()).Rows;
+		Rows = crate::Extension::Catalog::Fn::Fn(
+			&crate::Layout::Default::Fn::Fn(),
+		)
+		.Rows;
 	}
 
 	let Excluded = crate::Artifact::Server::Candidate::Excluded::Fn();

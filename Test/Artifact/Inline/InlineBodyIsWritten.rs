@@ -5,17 +5,19 @@ pub fn Fn() {
 
 	let Destination = Root.join("nested/deeper/Module.js");
 
-	Published(Artifact::Operation::Fn::Fn(&[Artifact::Model::Candidate::Struct {
-		Exclude:vec![],
+	Published(Artifact::Operation::Fn::Fn(&[
+		Artifact::Model::Candidate::Struct {
+			Exclude:vec![],
 
-		Force:true,
+			Force:true,
 
-		From:"data:text/javascript,export const A = 1;\n".to_string(),
+			From:"data:text/javascript,export const A = 1;\n".to_string(),
 
-		Recursive:false,
+			Recursive:false,
 
-		To:Destination.to_string_lossy().to_string(),
-	}]));
+			To:Destination.to_string_lossy().to_string(),
+		},
+	]));
 
 	assert_eq!(
 		std::fs::read_to_string(&Destination).expect("the body is written"),
@@ -27,8 +29,10 @@ use std::path::{Path, PathBuf};
 
 use LibraryRest::Artifact;
 
-use crate::Support::Root::Fn as Root;
-use crate::Support::File::Fn as File;
-use crate::Support::Published::Fn as Published;
-use crate::Support::Unchanged::Fn as Unchanged;
-use crate::Support::Conflict::Fn as Conflict;
+use crate::Support::{
+	Conflict::Fn as Conflict,
+	File::Fn as File,
+	Published::Fn as Published,
+	Root::Fn as Root,
+	Unchanged::Fn as Unchanged,
+};

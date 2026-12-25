@@ -1,8 +1,5 @@
 //! # Rewrite::Shapes::Terminal::Effect
 
-
-
-
 /// What one terminal rewrite did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {

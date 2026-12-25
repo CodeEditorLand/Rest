@@ -2,15 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Text>, &Program) -> Vec<Store::Contract::Command::Type>`: collects command
-//!   ids only from `registerCommand('id', ...)` and
-//!   `registerCommandAlias('alias', ...)` calls (bare or member), each with the
-//!   line of the call.
+//! - `Fn(<Text>, &Program) -> Vec<Store::Contract::Command::Type>`: collects
+//!   command ids with an empty cross-file constant table.
+//! - `With(<Text>, &Program, &BBTreeMap) ->
+//!   Vec<Store::Contract::Command::Type>`: collects ids from
+//!   `registerCommand`/`registerCommandAlias` (bare, member or object form),
+//!   `new ApiCommand`, `registerAction2`/`toAction`/`super({id})` action
+//!   classes and static `ID`s, and
+//!   `registerCommandAndKeybindingRule`/`registerKeybindingRule` objects, each
+//!   with the line of the call or declaration.
 //!
 //! ## Limits
 //!
 //! - `Module`, `Side` and `SourceSha256` are left empty; only `ID`, `Line` and
 //!   `Derivation` are filled.
+//! - No general constant evaluation: only literals, identifiers, static members
+//!   and object `id` properties resolve.
 
 /// Collect the registered commands from one parsed program.
 pub fn Fn<'a>(
@@ -18,8 +25,31 @@ pub fn Fn<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Contract::Command::Type> {
-	let mut Collector =
-		Collector { Consts:BBTreeMap::new(), Out:Vec::new(), Text };
+	let Enums = BBTreeMap::new();
+
+	With(Text, Program, &Enums)
+}
+
+/// Collect the registered commands from one parsed program and the cross-file
+/// constant/enum table.
+pub fn With<'a, 'e>(
+	Text:&'a str,
+
+	Program:&oxc_ast::ast::Program<'a>,
+
+	Enums:&'e BBTreeMap<String, String>,
+) -> Vec<Store::Contract::Command::Type> {
+	let mut Collector = Collector {
+		Action_Depth:0,
+
+		Consts:BBTreeMap::new(),
+
+		Enums,
+
+		Out:Vec::new(),
+
+		Text,
+	};
 
 	Collector.visit_program(Program);
 

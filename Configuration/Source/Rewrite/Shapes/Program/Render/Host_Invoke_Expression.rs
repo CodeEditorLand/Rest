@@ -1,6 +1,5 @@
 //! # Rewrite::Shapes::Program::Render::Host_Invoke_Expression
 
-
 /// The `Invoke` binding expression of the active host template (or the
 /// bridge-provided host seam when no active template or no `Invoke` binding
 /// exists).
@@ -15,7 +14,10 @@ pub fn Fn() -> String {
 		.find(|Each| Each.State == "Active");
 
 	match Template.and_then(|Each| {
-	Store::Interface::Host::Declaration::Template::Binding_For::Fn(&Each, "Invoke").map(String::from)
+		Store::Interface::Host::Declaration::Template::Binding_For::Fn(
+			&Each, "Invoke",
+		)
+		.map(String::from)
 	}) {
 		Some(Expr) => format!("({Expr})"),
 
@@ -24,18 +26,21 @@ pub fn Fn() -> String {
 }
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::ArrayPatternElement;
-use oxc_ast::ast::BindingPattern;
-use oxc_ast::ast::CallExpression;
-use oxc_ast::ast::Expression;
-use oxc_ast::ast::ExpressionStatement;
-use oxc_ast::ast::MemberExpression;
-use oxc_ast::ast::NewExpression;
-use oxc_ast::ast::ObjectPattern;
-use oxc_ast::ast::VariableDeclaration;
-use oxc_ast_visit::Visit;
-use oxc_ast_visit::walk;
+use oxc_ast::ast::{
+	ArrayPatternElement,
+	BindingPattern,
+	CallExpression,
+	Expression,
+	ExpressionStatement,
+	MemberExpression,
+	NewExpression,
+	ObjectPattern,
+	VariableDeclaration,
+};
+use oxc_ast_visit::{Visit, walk};
 use oxc_span::SourceType;
 
-use crate::Patch;
-use crate::Rewrite::Shapes::Program::Render::Template::Fn as Template;
+use crate::{
+	Patch,
+	Rewrite::Shapes::Program::Render::Template::Fn as Template,
+};

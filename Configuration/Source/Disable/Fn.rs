@@ -22,7 +22,9 @@ pub fn Fn(Selections:&[Selection], Module:&str, Text:&str) -> Outcome {
 	}
 }
 
-use super::Body::Const as Body;
-use super::Marker::Const as Marker;
-use super::Outcome::Enum as Outcome;
-use super::Selection::Struct as Selection;
+use super::{
+	Body::Const as Body,
+	Marker::Const as Marker,
+	Outcome::Enum as Outcome,
+	Selection::Struct as Selection,
+};

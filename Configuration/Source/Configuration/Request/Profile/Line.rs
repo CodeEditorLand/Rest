@@ -57,5 +57,4 @@ pub fn Fn(Profile:&Struct) -> String {
 }
 
 use crate::Configuration;
-
 use super::Struct;

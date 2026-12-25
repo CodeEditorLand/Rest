@@ -23,13 +23,13 @@ pub fn Fn() {
 	assert!(Parsed.diagnostics.is_empty(), "the pinned module parses");
 
 	assert!(
-		!LibraryRest::Fact::Member::Events::From::Fn(&Text, &Parsed.program).iter().any(
-			|Each| {
+		!LibraryRest::Fact::Member::Events::From::Fn(&Text, &Parsed.program)
+			.iter()
+			.any(|Each| {
 				Each.Service == "AbstractNativeExtensionTipsService"
 					&& (Each.Name == "onDidOpenMainWindow"
 						|| Each.Name == "onDidFocusMainWindow")
-			}
-		),
+			}),
 		"a nested type literal is not attributed to the enclosing class"
 	);
 }

@@ -55,5 +55,4 @@ impl Default for Struct {
 }
 
 use crate::Bundle::Mode;
-
 use super::Struct;

@@ -20,17 +20,19 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	let Track = Common::Build::Dev::Tracking::Track::Fn(&Env);
 
-	let Increment = Common::Build::Increment::Resolve::Fn(&Env);
-
-	let Defines = Common::Build::Define::Json::Fn(&Env);
-
 	println!("export __DEV__={Dev}");
 
 	println!("export __TRACK_DISPOSABLES__={Track}");
 
-	println!("export __INCREMENT__={}", Quote::Fn(&Increment));
+	println!(
+		"export __INCREMENT__={}",
+		Quote::Fn(&Common::Build::Increment::Resolve::Fn(&Env))
+	);
 
-	println!("export __LAND_DEFINES__={}", Quote::Fn(&Defines));
+	println!(
+		"export __LAND_DEFINES__={}",
+		Quote::Fn(&Common::Build::Define::Json::Fn(&Env))
+	);
 
 	Ok(())
 }

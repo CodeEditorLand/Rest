@@ -80,15 +80,13 @@ pub(in crate::Reach::Explore) fn Fn(Base:&Path) -> Result<Graph> {
 
 						*Open_Inside.entry(Spec).or_default() += 1;
 					} else {
-						let Bare =
-							Spec.strip_prefix("node:").unwrap_or(&Spec);
+						let Bare = Spec.strip_prefix("node:").unwrap_or(&Spec);
 
 						if Is_Builtin(Bare.split('/').next().unwrap_or("")) {
 							Holes[Each][1] += 1;
 
-							*Open_Node
-								.entry(Bare.to_string())
-								.or_default() += 1;
+							*Open_Node.entry(Bare.to_string()).or_default() +=
+								1;
 						} else {
 							Holes[Each][2] += 1;
 
@@ -123,8 +121,8 @@ use std::path::Path;
 use anyhow::Result;
 use bbtree::unsync::BBTreeMap;
 
-use crate::Reach::Explore::Classify::Is_Builtin::Fn as Is_Builtin;
-use crate::Reach::Specifiers::Fn as Specifiers;
-
-use super::Graph::Struct as Graph;
-use super::Resolve_Ts::Fn as Resolve_Ts;
+use crate::Reach::{
+	Explore::Classify::Is_Builtin::Fn as Is_Builtin,
+	Specifiers::Fn as Specifiers,
+};
+use super::{Graph::Struct as Graph, Resolve_Ts::Fn as Resolve_Ts};

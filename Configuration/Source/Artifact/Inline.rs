@@ -56,6 +56,8 @@ pub fn Fn(Each:&Candidate) -> Outcome {
 	}
 }
 
-use super::Model::Candidate::Struct as Candidate;
-use super::Model::DataPrefix;
-use super::Model::Outcome::Enum as Outcome;
+use super::Model::{
+	Candidate::Struct as Candidate,
+	DataPrefix,
+	Outcome::Enum as Outcome,
+};

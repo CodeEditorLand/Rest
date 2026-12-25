@@ -19,7 +19,6 @@
 //! - Does not write a source map or create a `Bootstrap::Shared` wrapper; only
 //!   `Bootstrap::Fn` is prepended.
 
-
 pub mod Bootstrap;
 
 pub mod Detect;
@@ -27,7 +26,6 @@ pub mod Detect;
 pub mod Info;
 
 pub mod Kind;
-
 
 /// Wrap one worker source for its context and write the output.
 ///

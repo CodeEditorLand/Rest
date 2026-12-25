@@ -17,9 +17,6 @@
 //! - Function declarations only: exported variables, classes and interfaces are
 //!   not API entries.
 
-
-
-
 /// Parses exported functions from `declare module 'vscode'`.
 ///
 /// # Errors
@@ -74,7 +71,6 @@ pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<Struct>, String> {
 use std::path::Path;
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::Statement;
+use oxc_ast::ast::{Declaration, Statement};
 
 use crate::Schema::API::Struct;

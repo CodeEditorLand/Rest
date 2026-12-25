@@ -1,6 +1,5 @@
 //! # Worker::Detect::Marker
 
-
 /// Whether a file's text carries a worker marker.
 pub(crate) fn Fn(Path:&Path) -> bool {
 	let Text =
@@ -27,11 +26,9 @@ pub(crate) fn Fn(Path:&Path) -> bool {
 	false
 }
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use rayon::prelude::*;
 use walkdir::WalkDir;
 
-use crate::Configuration;
-use crate::Worker::Info;
+use crate::{Configuration, Worker::Info};

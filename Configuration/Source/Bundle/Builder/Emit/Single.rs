@@ -35,7 +35,11 @@ impl Struct {
 
 			let Emitted = self.Compile(Source)?;
 
-			Compiler::Output::Write::Fn(&Destination, &Emitted.Code, &Emitted.Map)?;
+			Compiler::Output::Write::Fn(
+				&Destination,
+				&Emitted.Code,
+				&Emitted.Map,
+			)?;
 
 			match &Emitted.Map {
 				Some(_) => {
@@ -71,7 +75,5 @@ impl Struct {
 
 use std::path::Path;
 
-use crate::Bundle::Outcome;
-use crate::Compiler;
-
+use crate::{Bundle::Outcome, Compiler};
 use super::super::Struct;

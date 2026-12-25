@@ -29,7 +29,8 @@ pub(crate) struct Struct {
 	pub(crate) Unresolved:usize,
 
 	/// Extension point names by the constant they are declared under.
-	pub(crate) Constants:std::sync::Arc<std::collections::HashMap<String, String>>,
+	pub(crate) Constants:
+		std::sync::Arc<std::collections::HashMap<String, String>>,
 
 	/// The enclosing functions, innermost last: name and parameter names.
 	pub(crate) Stack:Vec<(Option<String>, Vec<String>)>,

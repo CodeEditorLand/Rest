@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fact::Upstream::TauriConfig::Fn(<tauri.conf.json>)` reflects every config entry
-//!   into `Common::TauriConfig::Row` with `Key`, `Value`, `Kind` and `Origin`
-//!   (`Element/Mountain/tauri.conf.json:<line>`).
+//! - `Fact::Upstream::TauriConfig::Fn(<tauri.conf.json>)` reflects every config
+//!   entry into `Common::TauriConfig::Row` with `Key`, `Value`, `Kind` and
+//!   `Origin` (`Element/Mountain/tauri.conf.json:<line>`).
 //! - `MUST` reflect `identifier`, `productName` and the bundle entries (e.g.
 //!   `bundle.icon`, `bundle.externalBin[0]`), including container rows.
 //! - `MUST` carry an origin on every row ending in `tauri.conf.json:<digits>`.

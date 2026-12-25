@@ -9,9 +9,6 @@
 //!
 //! - Pure AST walk: no errors or refusals.
 
-
-
-
 /// Reads one namespace declaration and walks its body.
 pub fn Fn(
 	Namespace:&TSNamespaceDeclaration<'_>,

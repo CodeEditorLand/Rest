@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> &'static [Store::Knowledge::FactKind::Type]`: the default table built once
-//!   and cached, for read-only callers (a per-file scan must not rebuild it).
+//! - `Fn() -> &'static [Store::Knowledge::FactKind::Type]`: the default table
+//!   built once and cached, for read-only callers (a per-file scan must not
+//!   rebuild it).
 //!
 //! ## Limits
 //!

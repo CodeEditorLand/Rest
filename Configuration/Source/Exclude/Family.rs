@@ -501,5 +501,4 @@ pub fn Fn() -> Vec<Exclusion> {
 	]
 }
 
-use super::Exclusion::Struct as Exclusion;
-use super::Kind::Enum as Kind;
+use super::{Exclusion::Struct as Exclusion, Kind::Enum as Kind};

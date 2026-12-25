@@ -8,7 +8,10 @@ pub fn Fn() {
 
 	assert_eq!(Entries.get("hello").map(String::as_str), Some("Hello World"));
 
-	assert!(NLS::Replace::Rewrite::Fn::Fn(Source, &Entries).contains("'Hello World'"));
+	assert!(
+		NLS::Replace::Rewrite::Fn::Fn(Source, &Entries)
+			.contains("'Hello World'")
+	);
 
 	let Bundle = NLS::Generate::Fn(&Entries, "en");
 
@@ -21,10 +24,12 @@ pub fn Fn() {
 	assert_eq!(NLS::Metadata::Fn::Fn(&Bundle)["hello"]["value"], "Hello World");
 }
 
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
+use LibraryRest::{
+	Build,
+	Bundle,
+	Compiler,
+	Configuration,
+	Mangle,
+	NLS,
+	Worker,
+};

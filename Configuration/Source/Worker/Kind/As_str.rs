@@ -1,6 +1,5 @@
 //! # Worker::Kind::As_str: As_str
 
-
 impl Enum {
 	/// The lowercase identifier this kind serialises as.
 	pub fn As_str(&self) -> &'static str {

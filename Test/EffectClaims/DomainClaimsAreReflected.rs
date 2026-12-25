@@ -8,9 +8,8 @@ pub fn Fn() {
 		"../Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
 	);
 
-	let Channel = Root.join(
-		"../Common/Configuration/Source/Workbench/IPC/Channel.rs",
-	);
+	let Channel =
+		Root.join("../Common/Configuration/Source/Workbench/IPC/Channel.rs");
 
 	let Rows = EffectClaims::Fn::Fn(&Domains, &Channel)
 		.expect("the effect claim table is reflected");

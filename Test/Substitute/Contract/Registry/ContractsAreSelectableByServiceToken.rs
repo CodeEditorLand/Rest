@@ -2,7 +2,9 @@
 /// returns none.
 #[test]
 pub fn Fn() {
-	let Search = LibraryRest::Substitute::Contract::Registry::ForService::Fn("searchService");
+	let Search = LibraryRest::Substitute::Contract::Registry::ForService::Fn(
+		"searchService",
+	);
 
 	assert_eq!(Search.len(), 2, "desktop and browser both realise the token");
 
@@ -10,21 +12,22 @@ pub fn Fn() {
 		Each.Surface == Substitute::Type::Surface::Enum::Registration
 	}));
 
-	assert!(
-		Search
-			.iter()
-			.any(|Each| Each.Surface == Substitute::Type::Surface::Enum::Export)
-	);
+	assert!(Search.iter().any(|Each| {
+		Each.Surface == Substitute::Type::Surface::Enum::Export
+	}));
 
 	assert!(
-		LibraryRest::Substitute::Contract::Registry::ForService::Fn("nothing").is_empty()
+		LibraryRest::Substitute::Contract::Registry::ForService::Fn("nothing")
+			.is_empty()
 	);
 }
 
 use LibraryRest::Substitute;
 
-use crate::Support::Electron::Fn as Electron;
-use crate::Support::Shared::Fn as Shared;
-use crate::Support::Contract::Fn as Contract;
-use crate::Support::Reason::Fn as Reason;
-use crate::Support::Write::Fn as Write;
+use crate::Support::{
+	Contract::Fn as Contract,
+	Electron::Fn as Electron,
+	Reason::Fn as Reason,
+	Shared::Fn as Shared,
+	Write::Fn as Write,
+};

@@ -1,48 +1,49 @@
 //! # Rewrite::Shapes::Payload::Tests::Apply_Prepends_All_Entry_Payload_Once
 
+/// `Apply` prepends every payload in order to a workbench entry and a
+/// second run is `Satisfied`.
+#[test]
+fn Apply_Prepends_All_Entry_Payload_Once() {
+	let Module = "vs/code/browser/workbench/workbench.js";
 
-	/// `Apply` prepends every payload in order to a workbench entry and a
-	/// second run is `Satisfied`.
-	#[test]
-	fn Apply_Prepends_All_Entry_Payload_Once() {
-		let Module = "vs/code/browser/workbench/workbench.js";
+	let Text = "export const workbench = 1;\n";
 
-		let Text = "export const workbench = 1;\n";
+	let First = match Apply(Module, Text, false, false) {
+		Some(Effect::Rewritten(Each)) => Each,
 
-		let First = match Apply(Module, Text, false, false) {
-			Some(Effect::Rewritten(Each)) => Each,
+		Other => {
+			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
+		},
+	};
 
-			Other => {
-				Compositional::Panicked!("expected a rewrite, got {:?}", Other);
-			},
-		};
-
-		for Entry in Payload_Table.iter() {
-			assert!(
-				First.contains(Entry.Marker),
-				"missing marker {}",
-				Entry.Marker
-			);
-		}
-
-		assert!(First.ends_with(Text));
-
+	for Entry in Payload_Table.iter() {
 		assert!(
-			First.find(Payload_Table[0].Marker).unwrap()
-				< First.find(Payload_Table[1].Marker).unwrap()
-		);
-
-		assert_eq!(
-			Apply(Module, &First, false, false),
-			Some(Effect::Satisfied)
+			First.contains(Entry.Marker),
+			"missing marker {}",
+			Entry.Marker
 		);
 	}
 
-use std::borrow::Cow;
-use std::path::Path;
-use std::path::PathBuf;
+	assert!(First.ends_with(Text));
 
-use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;
-use crate::Rewrite::Shapes::Payload::Contract::Entry::Struct as Entry;
-use crate::Rewrite::Shapes::Payload::Table::Payload_Table::Const as Payload_Table;
-use crate::Rewrite::Shapes::Payload::Apply::Apply::Fn as Apply;
+	assert!(
+		First.find(Payload_Table[0].Marker).unwrap()
+			< First.find(Payload_Table[1].Marker).unwrap()
+	);
+
+	assert_eq!(Apply(Module, &First, false, false), Some(Effect::Satisfied));
+}
+
+use std::{
+	borrow::Cow,
+	path::{Path, PathBuf},
+};
+
+use crate::Rewrite::Shapes::{
+	Payload::{
+		Apply::Apply::Fn as Apply,
+		Contract::Entry::Struct as Entry,
+		Table::Payload_Table::Const as Payload_Table,
+	},
+	Program::Contract::Effect::Enum as Effect,
+};

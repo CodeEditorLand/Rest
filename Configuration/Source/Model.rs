@@ -10,8 +10,9 @@
 //! - `MUST` render each plan once and use its text for the file, the
 //!   requirement check and the journal digest (mechanism: one `Rendered`
 //!   table).
-//! - `MUST` write outputs through `Projective::File::Write::Fn` and record receipts
-//!   under `rest:model`/`receipts` (mechanism: `Store::Workflow::Receipt::Write_With`).
+//! - `MUST` write outputs through `Projective::File::Write::Fn` and record
+//!   receipts under `rest:model`/`receipts` (mechanism:
+//!   `Store::Workflow::Receipt::Write_With`).
 //! - Refuses an unreadable store or plan error as a partial write: `?`
 //!   propagates `Err(String)` (mechanism: `Result`).
 //!
@@ -47,14 +48,46 @@ pub fn Emit(
 	// One row per projection: the title the requirement names, the file it is
 	// written to, and its rendered text. Adding a projection is one row.
 	let Rendered:Vec<(&str, &str, String)> = vec![
-		("Services", "Services.md", Plan::Projection::Services::Fn(Store, Revision)?),
-		("Channels", "Channels.md", Plan::Projection::Channels::Fn(Store, Revision)?),
-		("Schemas", "Schemas.md", Plan::Projection::Schemas::Fn(Store, Revision)?),
-		("Proxies", "Proxies.md", Plan::Projection::Proxies::Fn(Store, Revision)?),
-		("Conditions", "Conditions.md", Plan::Projection::Conditions::Fn(Store, Revision)?),
-		("Commands", "Commands.md", Plan::Projection::Commands::Fn(Store, Revision)?),
-		("Extensions", "Extensions.md", Plan::Projection::Extensions::Fn(Store, Revision)?),
-		("Workarounds", "Workarounds.md", Plan::Projection::Workarounds::Fn(Store, Revision)?),
+		(
+			"Services",
+			"Services.md",
+			Plan::Projection::Services::Fn(Store, Revision)?,
+		),
+		(
+			"Channels",
+			"Channels.md",
+			Plan::Projection::Channels::Fn(Store, Revision)?,
+		),
+		(
+			"Schemas",
+			"Schemas.md",
+			Plan::Projection::Schemas::Fn(Store, Revision)?,
+		),
+		(
+			"Proxies",
+			"Proxies.md",
+			Plan::Projection::Proxies::Fn(Store, Revision)?,
+		),
+		(
+			"Conditions",
+			"Conditions.md",
+			Plan::Projection::Conditions::Fn(Store, Revision)?,
+		),
+		(
+			"Commands",
+			"Commands.md",
+			Plan::Projection::Commands::Fn(Store, Revision)?,
+		),
+		(
+			"Extensions",
+			"Extensions.md",
+			Plan::Projection::Extensions::Fn(Store, Revision)?,
+		),
+		(
+			"Workarounds",
+			"Workarounds.md",
+			Plan::Projection::Workarounds::Fn(Store, Revision)?,
+		),
 	];
 
 	for (_, File, Text) in &Rendered {

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: `terminal.integrated.gpuAcceleration`, the setting this
-//!   operation flips.
+//! - `Const`: `terminal.integrated.gpuAcceleration`, the setting this operation
+//!   flips.
 //!
 //! ## Limits
 //!

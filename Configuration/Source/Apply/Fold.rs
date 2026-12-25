@@ -65,5 +65,4 @@ pub fn Fn(Root:&Path, Defines:&[crate::Define::Rule::Struct]) -> Report {
 
 use std::path::Path;
 
-use super::Refusal::Struct as Refusal;
-use super::Report::Struct as Report;
+use super::{Refusal::Struct as Refusal, Report::Struct as Report};

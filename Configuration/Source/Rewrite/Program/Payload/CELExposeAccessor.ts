@@ -343,8 +343,6 @@ import { IViewsService } from "../services/views/common/viewsService.js";
 
 const ViewsRegistryID = "workbench.registry.view";
 
-const ViewContainersRegistryID = "workbench.registry.view.containers";
-
 const Resolve = (Service, Decorator) => {
 	try {
 		return Service.invokeFunction((Accessor) => Accessor.get(Decorator));
@@ -414,7 +412,7 @@ const InvokeMountain = (Method, Params) => {
 
 const SnapshotViewRegistry = () => {
 	try {
-		const Containers = Registry.as(ViewContainersRegistryID);
+		const Containers = Registry.as("workbench.registry.view.containers");
 
 		const Views = Registry.as(ViewsRegistryID);
 
@@ -568,13 +566,11 @@ export const ExposeAccessor = (InstantiationService) => {
 											],
 										)
 											.then((Result) => {
-												const Items = Array.isArray(
-													Result,
-												)
-													? Result
-													: (Result?.value ?? []);
-
-												return Items.map((Item) => {
+												return (
+													Array.isArray(Result)
+														? Result
+														: (Result?.value ?? [])
+												).map((Item) => {
 													try {
 														return CoverageDetails.deserialize(
 															Item,
@@ -1007,11 +1003,10 @@ export const ExposeAccessor = (InstantiationService) => {
 
 			TreeViewByViewId: (ViewId) => {
 				try {
-					const Reg = Registry.as(ViewsRegistryID);
-
-					const Descriptor = Reg?.getView?.(ViewId);
-
-					return Descriptor?.treeView ?? null;
+					return (
+						Registry.as(ViewsRegistryID)?.getView?.(ViewId)
+							?.treeView ?? null
+					);
 				} catch {
 					return null;
 				}

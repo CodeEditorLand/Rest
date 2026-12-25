@@ -108,5 +108,4 @@ pub fn Fn(Directory:&Path, Eol:&str) -> Result<String, Vec<String>> {
 
 use std::path::Path;
 
-use super::Base;
-use super::Proposal;
+use super::{Base, Proposal};

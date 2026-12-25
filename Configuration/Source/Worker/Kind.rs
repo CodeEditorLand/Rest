@@ -15,9 +15,6 @@
 //!   and `Configuration::Stage::Worker::Struct`.
 //! - `As_str` is the only serialisation; no parser is provided here.
 
-
-
-
 pub mod As_str;
 
 /// The context a worker runs in.

@@ -75,9 +75,6 @@ pub fn Fn() {
 
 use std::path::{Path, PathBuf};
 
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Inline;
+use LibraryRest::{Compiler, Configuration, Inline};
 
-use crate::Support::Fixture::Fn as Fixture;
-use crate::Support::Emitted::Fn as Emitted;
+use crate::Support::{Emitted::Fn as Emitted, Fixture::Fn as Fixture};

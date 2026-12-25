@@ -153,9 +153,7 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 
 		Some(Enum::Server) => Server::Fn().await,
 
-		Some(Enum::Artifact { Config }) => {
-			Artifact::Fn(Config.as_deref())
-		},
+		Some(Enum::Artifact { Config }) => Artifact::Fn(Config.as_deref()),
 
 		Some(Enum::Provider) => Provider::Fn::Fn(),
 
@@ -163,7 +161,9 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			Walk::Fn(
 				crate::CLI::Parser::Verb::DefaultRoot::Const,
 				crate::CLI::Parser::Verb::DefaultPattern::Const,
-				&[String::from(crate::CLI::Parser::Verb::DefaultExclude::Const)],
+				&[String::from(
+					crate::CLI::Parser::Verb::DefaultExclude::Const,
+				)],
 				false,
 				crate::CLI::Parser::Verb::DefaultOutput::Const,
 			)
@@ -173,17 +173,9 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 }
 
 use crate::CLI::Parser::Verb::Enum;
-
-use super::Build::Artifact;
-use super::Build::Bundle;
-use super::Build::Compile;
-use super::Build::Watch;
-use super::Build::WorkbenchBundle;
-use super::Inspect::Explore;
-use super::Inspect::Fact;
-use super::Inspect::History;
-use super::Inspect::Model;
-use super::Inspect::Reach;
-use super::Service::Provider;
-use super::Service::Server;
-use super::Walk;
+use super::{
+	Build::{Artifact, Bundle, Compile, Watch, WorkbenchBundle},
+	Inspect::{Explore, Fact, History, Model, Reach},
+	Service::{Provider, Server},
+	Walk,
+};

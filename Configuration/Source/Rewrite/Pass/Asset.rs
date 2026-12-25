@@ -16,8 +16,8 @@
 //!   `vscode-file` conversion anchor, is reported `Unchanged`.
 //! - Refuses a missing module or a skip by returning `Report::default()`.
 //! - Declares the `Asset` categories `Matching` (report, marker, original and
-//!   tree), `Mounts` (mount, user, user mount and files); each category
-//!   router declares its children from `Asset/<Child>.rs`.
+//!   tree), `Mounts` (mount, user, user mount and files); each category router
+//!   declares its children from `Asset/<Child>.rs`.
 //! - Public re-export contract: `pub use Matching::*;`, `pub use Mounts::*;`
 //!   preserve every old path `Asset::<Child>`.
 //! - `Tests` remains a private `cfg(test)` root child and is not re-exported.
@@ -40,5 +40,4 @@ pub mod Mounts;
 mod Tests;
 
 pub use Matching::*;
-
 pub use Mounts::*;

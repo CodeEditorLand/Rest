@@ -56,7 +56,8 @@ pub fn Fn(Text:&str, Program:&Program<'_>, Relative:&str) -> Vec<Row::Struct> {
 	// folder names). `Table` carries the resolved values incrementally, so the
 	// loop stays linear in the declaration count.
 	for Each in &Program.body {
-		let Some(Decl) = crate::Fact::Analysis::Match::Extract::Declaration::Fn(Each)
+		let Some(Decl) =
+			crate::Fact::Analysis::Match::Extract::Declaration::Fn(Each)
 		else {
 			continue;
 		};

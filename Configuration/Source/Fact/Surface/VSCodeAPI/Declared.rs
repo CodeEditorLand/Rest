@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<Model>) -> Vec<Store::Inventory::Surface::Type>`: every declared
 //!   `vscode.<namespace>.<member>` API function from `Schema::Shape::Model.API`
-//!   as a `Store::Inventory::Surface` row with plane `RendererExtHost`, mechanism
-//!   `vscode-api`, key `<namespace>.<member>`, derivation
+//!   as a `Store::Inventory::Surface` row with plane `RendererExtHost`,
+//!   mechanism `vscode-api`, key `<namespace>.<member>`, derivation
 //!   `oxc:vscode-declared`, status `Derived`, provider `Unknown` and a
 //!   signature built from the first source-order overload.
 //! - `MUST` keep one declared row per `<namespace>.<member>` key.
@@ -38,7 +38,9 @@ pub fn Fn(
 		Out.push(Store::Inventory::Surface::Type {
 			Derivation:String::from("oxc:vscode-declared"),
 
-			ID:Store::Inventory::Surface::Id_Of::Fn(&Plane, &Mechanism, &Key, ""),
+			ID:Store::Inventory::Surface::Id_Of::Fn(
+				&Plane, &Mechanism, &Key, "",
+			),
 
 			Key,
 

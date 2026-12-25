@@ -14,10 +14,7 @@
 pub fn Fn(Text:&str, Port:u16) -> String {
 	let Block = Block::Fn(Port);
 
-	match (
-		Text.find(Marker_Begin::Const),
-		Text.find(Marker_End::Const),
-	) {
+	match (Text.find(Marker_Begin::Const), Text.find(Marker_End::Const)) {
 		(Some(Begin), Some(End)) if End > Begin => {
 			format!(
 				"{}{}{}",
@@ -37,6 +34,7 @@ pub fn Fn(Text:&str, Port:u16) -> String {
 	}
 }
 
-use super::Block;
-use super::Contract::Marker_Begin;
-use super::Contract::Marker_End;
+use super::{
+	Block,
+	Contract::{Marker_Begin, Marker_End},
+};

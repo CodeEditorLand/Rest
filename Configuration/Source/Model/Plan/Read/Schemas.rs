@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Store>) -> Result<Vec<Store::Contract::Schema::Type>, String>`: reads the `schemas` rows from
-//!   the store when `Knowledge.redb` exists, else the generated
-//!   `Generated/Fact/schemas.json` table.
+//! - `Fn(<Store>) -> Result<Vec<Store::Contract::Schema::Type>, String>`: reads
+//!   the `schemas` rows from the store when `Knowledge.redb` exists, else the
+//!   generated `Generated/Fact/schemas.json` table.
 //!
 //! ## Limits
 //!
@@ -14,5 +14,9 @@
 pub(crate) fn Fn(
 	Store:&std::path::Path,
 ) -> Result<Vec<Store::Contract::Schema::Type>, String> {
-	crate::Model::Fact::Read::Fn("schemas", Store, Store::Contract::Schema::Read)
+	crate::Model::Fact::Read::Fn(
+		"schemas",
+		Store,
+		Store::Contract::Schema::Read,
+	)
 }

@@ -1,8 +1,5 @@
 //! # Substitute::Type::Surface::Enum
 
-
-
-
 /// Which surface of a module the contract is about.
 ///
 /// A module's contract is not always its exports. The desktop search module

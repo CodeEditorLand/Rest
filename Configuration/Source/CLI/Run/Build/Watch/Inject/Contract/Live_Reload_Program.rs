@@ -11,5 +11,6 @@
 
 /// The compiled `Inject/LiveReload.ts` program: the live-reload EventSource
 /// client.
-pub(crate) const Const:&str =
-crate::Rewrite::Macro::Script::Script!("CLI/Run/Build/Watch/Inject/LiveReload");
+pub(crate) const Const:&str = crate::Rewrite::Macro::Script::Script!(
+	"CLI/Run/Build/Watch/Inject/LiveReload"
+);

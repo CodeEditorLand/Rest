@@ -20,8 +20,6 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use LibraryRest::Plan;
 
-use crate::Support::Wave::Fn as Wave;
-use crate::Support::Names::Fn as Names;
+use crate::Support::{Names::Fn as Names, Wave::Fn as Wave};

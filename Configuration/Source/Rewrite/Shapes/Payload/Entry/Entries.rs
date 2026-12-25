@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the `Entries` children of `Rewrite::Shapes::Payload::Entry`:
-//!   `Workbench_Entries`, `WebView`, `Mac_Titlebar`, `Part_Z`, `Polling`;
-//!   each is read from `Entry/<Child>.rs`.
+//!   `Workbench_Entries`, `WebView`, `Mac_Titlebar`, `Part_Z`, `Polling`; each
+//!   is read from `Entry/<Child>.rs`.
 //!
 //! ## Limits
 //!

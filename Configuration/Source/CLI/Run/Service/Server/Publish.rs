@@ -21,7 +21,8 @@ pub fn Fn(Store:&str) {
 	// R17: the digest is recorded only when the legacy store path is enabled
 	// (`LAND_STORE_LEGACY=1`) and the store exists - nothing is created
 	// otherwise.
-	if !(crate::Model::Fact::Legacy::Fn() && std::path::Path::new(Store).is_file())
+	if !(crate::Model::Fact::Legacy::Fn()
+		&& std::path::Path::new(Store).is_file())
 	{
 		println!(
 			"published	store legacy disabled or absent ({Store}); Rest Tree \
@@ -39,15 +40,17 @@ pub fn Fn(Store:&str) {
 	// (`Element/Rest`) and named a path that does not exist - which the
 	// refusal caught rather than recording a phantom artefact.
 	//
-	// `Layout::Default::Fn::Fn().Target` is relative to the run's working directory
-// (`Element/Rest`), while `Store::Runtime::Publish` resolves relative addresses
-	// against the Land root; join the working directory first so the publish
-	// names `Element/Rest/Target/...` instead of `../Rest/...` outside the
-	// root.
+	// `Layout::Default::Fn::Fn().Target` is relative to the run's working
+	// directory (`Element/Rest`), while `Store::Runtime::Publish` resolves
+	// relative addresses against the Land root; join the working directory
+	// first so the publish names `Element/Rest/Target/...` instead of
+	// `../Rest/...` outside the root.
 	let At = match std::env::current_dir() {
 		Ok(Cwd) => Cwd.join(crate::Layout::Default::Fn::Fn().Target),
 
-		Err(_) => std::path::PathBuf::from(crate::Layout::Default::Fn::Fn().Target),
+		Err(_) => {
+			std::path::PathBuf::from(crate::Layout::Default::Fn::Fn().Target)
+		},
 	};
 
 	let At = At.to_string_lossy().into_owned();

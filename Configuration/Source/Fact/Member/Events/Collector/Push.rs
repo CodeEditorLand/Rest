@@ -8,8 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - `Module` is left empty; only `Line`, `Name`, `Service` and `Signature`
-//!   are filled.
+//! - `Module` is left empty; only `Line`, `Name`, `Service` and `Signature` are
+//!   filled.
 
 impl<'a> Struct<'a> {
 	/// Record one event row when the name is an event, a service is open and

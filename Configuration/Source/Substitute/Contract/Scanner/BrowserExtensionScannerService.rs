@@ -1,6 +1,5 @@
 //! # Substitute::Contract::Scanner::BrowserExtensionScannerService
 
-
 /// The browser extension scanner declared for the same provider.
 ///
 /// `Rewrite::Pass::Builtin` does not rewrite the browser scanner variant (the
@@ -29,5 +28,7 @@ pub fn Fn() -> Type::Substitution::Struct {
 	}
 }
 
-use crate::Substitute::Type;
-use crate::Substitute::Contract::Scanner::ScannerBindings::Fn as ScannerBindings;
+use crate::Substitute::{
+	Contract::Scanner::ScannerBindings::Fn as ScannerBindings,
+	Type,
+};

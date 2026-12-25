@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `From(<Text>, <Program>) -> Vec<Store::Lifecycle::StateFamily::Type>`: every `const
-//!   enum` whose name ends with `State`, `Phase`, `Kind`, `Reason`, `Mode` or
-//!   `Constants`, with member names, line and name.
+//! - `From(<Text>, <Program>) -> Vec<Store::Lifecycle::StateFamily::Type>`:
+//!   every `const enum` whose name ends with `State`, `Phase`, `Kind`,
+//!   `Reason`, `Mode` or `Constants`, with member names, line and name.
 //! - `MUST` record members as the text before `=` trimmed of whitespace and a
 //!   trailing comma, dropping empty names (mechanism: `Slice` + filter).
 //! - Refuses a non-const enum or a name with no state suffix by emitting no row

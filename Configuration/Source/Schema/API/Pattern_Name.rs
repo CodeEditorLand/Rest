@@ -11,9 +11,6 @@
 //! - Never fails: a destructured pattern falls back to its source text, which
 //!   is not a single identifier.
 
-
-
-
 /// Reads the exact binding name or the pattern's source text.
 pub fn Fn(Pattern:&BindingPattern<'_>, Text:&str) -> String {
 	match Pattern {

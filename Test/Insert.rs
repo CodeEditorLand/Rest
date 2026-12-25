@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Suite over `Insert::Fn::Fn(<Text>, <Anchor>, <Payload>, <Marker>) -> Outcome`:
-//!   the payload lands on its own line after the anchor under a marker stamped
-//!   with the payload fingerprint, a second insertion is `AlreadyPresent`, a
-//!   missing anchor is `Absent(<Anchor>)`, and two occurrences are
-//!   `Ambiguous(2)`.
+//! - Suite over `Insert::Fn::Fn(<Text>, <Anchor>, <Payload>, <Marker>) ->
+//!   Outcome`: the payload lands on its own line after the anchor under a
+//!   marker stamped with the payload fingerprint, a second insertion is
+//!   `AlreadyPresent`, a missing anchor is `Absent(<Anchor>)`, and two
+//!   occurrences are `Ambiguous(2)`.
 //! - `MUST` refuse a marker for a different payload as `Stale`, while the same
 //!   payload answers `AlreadyPresent` (mechanism: `Outcome::Stale` /
 //!   `AlreadyPresent`).

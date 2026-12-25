@@ -1,6 +1,5 @@
 //! # Rewrite::Pass::Telemetry::Hosts
 
-
 /// The endpoint host literals the rewrite replaces.
 pub(crate) const Const:&[(&str, &str)] = &[
 	(
@@ -13,5 +12,4 @@ pub(crate) const Const:&[(&str, &str)] = &[
 	),
 ];
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};

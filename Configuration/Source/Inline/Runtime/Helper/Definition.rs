@@ -69,5 +69,4 @@ pub(crate) fn Fn(Name:&str, Local:String) -> String {
 	}
 }
 
-use super::super::Contract::Names;
-use super::super::Contract::Sources;
+use super::super::Contract::{Names, Sources};

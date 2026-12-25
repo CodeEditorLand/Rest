@@ -6,11 +6,11 @@
 //!   (with source maps and comments following the options), `ModuleFormat`
 //!   parses its spellings, the NLS passes round-trip (including `localize2`'s
 //!   `{ value, original }` shape, object-key extraction, `Messages` and
-//!   `Tree`), `Mangle::Fn::Fn` renames a `#private` member, `Worker::Detect` finds
-//!   a worker and `Worker::Fn` wraps it, `Bundle::Fn` writes an artifact, the
-//!   bundle configuration defaults and `Bundle::Rolldown` platform/split-chunk
-//!   mapping hold, and `Build::Fn` compiles one entry into its output
-//!   directory.
+//!   `Tree`), `Mangle::Fn::Fn` renames a `#private` member, `Worker::Detect`
+//!   finds a worker and `Worker::Fn` wraps it, `Bundle::Fn` writes an artifact,
+//!   the bundle configuration defaults and `Bundle::Rolldown`
+//!   platform/split-chunk mapping hold, and `Build::Fn` compiles one entry into
+//!   its output directory.
 //! - `MUST` run OXC on real source text, not a mocked compiler (mechanism: each
 //!   probe writes a real file and compiles it).
 //! - `MUST NOT` share a fixture: each probe owns its temporary directory

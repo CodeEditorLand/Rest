@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(&Path, &Path, bool, &[String]) -> Step`: walks the source tree, skips
-//!   entries matching a declared exclusion, creates the directories, and
-//!   copies files in parallel, folding results in walk order.
+//!   entries matching a declared exclusion, creates the directories, and copies
+//!   files in parallel, folding results in walk order.
 //! - `MUST` report the same first conflict or refusal a sequential pass would
 //!   have reported.
 //! - Refuses an I/O failure with `Step::Refused` and the cause (mechanism:
@@ -116,6 +116,4 @@ use std::path::Path;
 
 use rayon::prelude::*;
 
-use super::Excluded;
-use super::One;
-use super::Step::Enum as Step;
+use super::{Excluded, One, Step::Enum as Step};

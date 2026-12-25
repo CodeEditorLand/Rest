@@ -32,5 +32,4 @@ pub fn Fn() {
 
 use LibraryRest::Define;
 
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::GlobalRule::Fn as GlobalRule;
+use crate::Support::{GlobalRule::Fn as GlobalRule, Rule::Fn as Rule};

@@ -1,7 +1,8 @@
 /// The compile stage inherits the pinned values instead of its own default.
 #[test]
 pub fn Fn() {
-	let Declared = Effective::Fn::Fn(&Editor()).expect("the pinned tsconfig reads");
+	let Declared =
+		Effective::Fn::Fn(&Editor()).expect("the pinned tsconfig reads");
 
 	let Compiler =
 		LibraryRest::Configuration::Request::Compiler::Struct::From(&Declared);

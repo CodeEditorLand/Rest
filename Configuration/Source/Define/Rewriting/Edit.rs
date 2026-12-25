@@ -5,8 +5,11 @@
 /// applied.
 pub(in crate::Define) fn Fn(
 	Text:&str,
+
 	Start:usize,
+
 	End:usize,
+
 	Replacement:String,
 ) -> Patch::Edit::Struct {
 	Patch::Edit::Struct {

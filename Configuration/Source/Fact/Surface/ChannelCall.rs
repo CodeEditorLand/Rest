@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `From(<Text>, &Program, <Relative>, &BBTreeMap) ->
-//!   Vec<Store::Inventory::Surface::Type>`: every `X.call(<Key>, ...)` where `X` is a
-//!   channel-shaped identifier (`channel`, `Channel`, or ending in
+//!   Vec<Store::Inventory::Surface::Type>`: every `X.call(<Key>, ...)` where
+//!   `X` is a channel-shaped identifier (`channel`, `Channel`, or ending in
 //!   `Channel`/`channel`), as surface rows: plane `RendererMain`, mechanism
 //!   `channel-call`, key `<Key>`, source `<Relative>:<Line>`, signature the
 //!   receiver text…

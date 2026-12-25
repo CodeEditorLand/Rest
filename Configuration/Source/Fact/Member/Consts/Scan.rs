@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&[(&Path, &str)]) -> BBTreeMap<String, String>`: builds the
-//!   cross-file constant table over candidate files' already-read text, parsing
-//!   only text that mentions `const ` and a quoted string; a later file wins on
-//!   the same key.
+//! - `Fn(&[(&Path, &str)]) -> BBTreeMap<String, String>`: builds the cross-file
+//!   constant table over candidate files' already-read text, parsing only text
+//!   that mentions `const ` and a quoted string; a later file wins on the same
+//!   key.
 //! - Refuses an unparseable file by contributing nothing.
 //!
 //! ## Limits

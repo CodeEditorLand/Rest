@@ -2,14 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - Suite over `Configure::EditContext::Fn::Fn` on a synthetic `editorOptions.js`
-//!   registration: flips `editContext` from `true` to `false`, prepends the
-//!   marker, leaves a second run, another option name and an already-false
-//!   default unchanged, and refuses a non-boolean default and a parse error.
-//! - Suite over `Configure::Terminal::Default::Fn` on a synthetic schema: flips the
-//!   `terminal.integrated.gpuAcceleration` default from `'auto'` to `'off'`,
-//!   and leaves a second run, an unknown property and a missing default
-//!   unchanged.
+//! - Suite over `Configure::EditContext::Fn::Fn` on a synthetic
+//!   `editorOptions.js` registration: flips `editContext` from `true` to
+//!   `false`, prepends the marker, leaves a second run, another option name and
+//!   an already-false default unchanged, and refuses a non-boolean default and
+//!   a parse error.
+//! - Suite over `Configure::Terminal::Default::Fn` on a synthetic schema: flips
+//!   the `terminal.integrated.gpuAcceleration` default from `'auto'` to
+//!   `'off'`, and leaves a second run, an unknown property and a missing
+//!   default unchanged.
 //! - `SelectedSchemaDispatchesToTerminal`: a `Subject::Schema` selection
 //!   reaches `Terminal::Default` through `Configure::Selected::Fn`.
 //! - `MUST NOT` overwrite a non-boolean default: `EditContext::Fn` returns an
@@ -39,7 +40,6 @@
 	clippy::tabs_in_doc_comments,
 	clippy::unnecessary_lazy_evaluations
 )]
-
 
 #[path = "Configure/Support.rs"]
 pub mod Support;

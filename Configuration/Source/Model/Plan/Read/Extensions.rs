@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Store>) -> Result<Vec<Store::Interface::Extension::Type>, String>`: reads the `extensions` rows from
-//!   the store when `Knowledge.redb` exists, else the generated
-//!   `Generated/Fact/extensions.json` table.
+//! - `Fn(<Store>) -> Result<Vec<Store::Interface::Extension::Type>, String>`:
+//!   reads the `extensions` rows from the store when `Knowledge.redb` exists,
+//!   else the generated `Generated/Fact/extensions.json` table.
 //!
 //! ## Limits
 //!
@@ -14,5 +14,9 @@
 pub(crate) fn Fn(
 	Store:&std::path::Path,
 ) -> Result<Vec<Store::Interface::Extension::Type>, String> {
-	crate::Model::Fact::Read::Fn("extensions", Store, Store::Interface::Extension::Read)
+	crate::Model::Fact::Read::Fn(
+		"extensions",
+		Store,
+		Store::Interface::Extension::Read,
+	)
 }

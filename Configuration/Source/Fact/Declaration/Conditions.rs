@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `From(<Text>, &Program) -> Vec<Store::Contract::Condition::Type>`: records every
-//!   `isWindows`, `isMacintosh`, `isLinux`, `isWeb`, `isNative` identifier
-//!   reference and `process.platform` member read, with `Kind`, `Expression`
-//!   and `Line`.
+//! - `From(<Text>, &Program) -> Vec<Store::Contract::Condition::Type>`: records
+//!   every `isWindows`, `isMacintosh`, `isLinux`, `isWeb`, `isNative`
+//!   identifier reference and `process.platform` member read, with `Kind`,
+//!   `Expression` and `Line`.
 //! - `MUST` record the condition kind as both `Kind` and `Expression`
 //!   (mechanism: `Push`).
 //! - Refuses a condition on a computed or dynamic platform lookup: it is not

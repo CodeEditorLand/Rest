@@ -8,8 +8,6 @@ pub fn Fn() -> PathBuf {
 
 use std::path::{Path, PathBuf};
 
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Inline;
+use LibraryRest::{Compiler, Configuration, Inline};
 
 use crate::Support::Emitted::Fn as Emitted;

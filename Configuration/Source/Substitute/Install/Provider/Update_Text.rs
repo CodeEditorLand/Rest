@@ -1,6 +1,5 @@
 //! # Substitute::Install::Provider::Update_Text
 
-
 /// The compiled update provider.
 pub(crate) fn Fn() -> &'static str {
 	include_str!(concat!(
@@ -9,9 +8,6 @@ pub(crate) fn Fn() -> &'static str {
 	))
 }
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
-use crate::Substitute::Contract;
-use crate::Substitute::Materialize;
-use crate::Substitute::Type;
+use crate::Substitute::{Contract, Materialize, Type};

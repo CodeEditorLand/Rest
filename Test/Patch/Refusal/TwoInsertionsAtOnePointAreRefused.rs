@@ -2,7 +2,10 @@
 #[test]
 pub fn Fn() {
 	assert_eq!(
-		Patch::Fn::Fn("body", &[Replace(2, 2, "", "A"), Replace(2, 2, "", "B")]),
+		Patch::Fn::Fn(
+			"body",
+			&[Replace(2, 2, "", "A"), Replace(2, 2, "", "B")]
+		),
 		Err(Patch::Refusal::Enum::AmbiguousInsertion)
 	);
 }

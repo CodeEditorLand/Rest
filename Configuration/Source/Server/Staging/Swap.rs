@@ -1,6 +1,5 @@
 //! # Server::Staging::Swap
 
-
 /// Swap the staging tree into place, keeping the previous tree until the swap
 /// wins.
 ///

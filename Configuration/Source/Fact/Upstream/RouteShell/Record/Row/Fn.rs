@@ -60,9 +60,7 @@ pub fn Fn(
 			};
 
 			match Key.as_str() {
-				"Boot" => {
-					Boot = Boolean::Fn(&ExtraProp.value).unwrap_or(false)
-				},
+				"Boot" => Boot = Boolean::Fn(&ExtraProp.value).unwrap_or(false),
 
 				"PackName" => {
 					PackName = Text::Fn(&ExtraProp.value).unwrap_or_default();
@@ -73,8 +71,7 @@ pub fn Fn(
 		}
 	}
 
-	let Desktop =
-		Embedder::Fn::Fn(Catalog.get(&RouteID).map(String::as_str));
+	let Desktop = Embedder::Fn::Fn(Catalog.get(&RouteID).map(String::as_str));
 
 	Some(Common::RouteShell::Row::Row {
 		Variant,
@@ -99,7 +96,10 @@ use std::collections::BTreeMap;
 
 use oxc_ast::ast::{Argument, CallExpression, ObjectPropertyKind};
 
-use super::Is_Row;
-use super::super::super::Shape::Argument as Route_Argument;
-use super::super::Embedder;
-use super::super::super::Shape::{Boolean, Text};
+use super::{
+	super::{
+		super::Shape::{Argument as Route_Argument, Boolean, Text},
+		Embedder,
+	},
+	Is_Row,
+};

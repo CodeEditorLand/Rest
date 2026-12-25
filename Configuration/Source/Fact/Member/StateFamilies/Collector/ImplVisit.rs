@@ -51,5 +51,4 @@ use oxc_ast::ast::TSEnumDeclaration;
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::GetSpan;
 
-use super::Struct as Collector;
-use super::super::Wanted;
+use super::{super::Wanted, Struct as Collector};

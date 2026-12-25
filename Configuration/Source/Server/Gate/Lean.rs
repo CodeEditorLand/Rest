@@ -1,7 +1,5 @@
 //! # Server::Gate::Lean
 
-
-
 /// Named lean deltas: optional packages a variant may drop by feature name
 /// (`Lean=LocalTranscription,Playwright`). Nothing is dropped unless the
 /// variant asks for it by name.
@@ -10,8 +8,4 @@ pub(crate) const Const:&[(&str, &[&str])] = &[
 	("Playwright", &["playwright-core"]),
 ];
 
-use crate::Artifact;
-use crate::Compiler;
-use crate::Configuration;
-use crate::Extension;
-use crate::Layout;
+use crate::{Artifact, Compiler, Configuration, Extension, Layout};

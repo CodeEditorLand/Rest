@@ -19,9 +19,6 @@ pub fn Fn() {
 	assert!(Accessor.contains("ApplyTestCoverage"));
 }
 
-use LibraryRest::Fact::Analysis::Kinds;
-use LibraryRest::Fact::Analysis::Match;
-
+use LibraryRest::Fact::Analysis::{Kinds, Match};
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;

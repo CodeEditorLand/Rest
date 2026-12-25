@@ -26,11 +26,13 @@ pub fn Fn() {
 
 	let First = Replay(&Script);
 
-	let Second = Replay(&Script);
-
 	assert_eq!(First, Expected);
 
-	assert_eq!(First, Second, "the same events must yield the same trace");
+	assert_eq!(
+		First,
+		Replay(&Script),
+		"the same events must yield the same trace"
+	);
 
 	assert_eq!(Machine::Rows::Fn(), Machine::Rows::Fn(), "Rows() is stable");
 }
@@ -39,5 +41,4 @@ use std::path::Path;
 
 use LibraryRest::CLI::Run::Build::Watch::Model::Machine;
 
-use crate::Support::Step::Fn as Step;
-use crate::Support::Replay::Fn as Replay;
+use crate::Support::{Replay::Fn as Replay, Step::Fn as Step};

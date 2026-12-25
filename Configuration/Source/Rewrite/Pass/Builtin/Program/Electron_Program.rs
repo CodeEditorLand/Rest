@@ -1,6 +1,5 @@
 //! # Rewrite::Pass::Builtin::Program::Electron_Program
 
-
 /// The compiled `Builtin/Electron.ts` program: the imports and wrapper. Reads
 /// the live payload directory when a watch session set `RestPayloadDir`, else
 /// the compile-time embedded copy.
@@ -12,5 +11,4 @@ pub(crate) fn Fn() -> String {
 	)
 }
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};

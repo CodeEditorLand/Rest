@@ -38,6 +38,7 @@ impl<'a> Struct<'a> {
 
 use oxc_span::Span;
 
-use super::super::Struct;
-use super::super::super::MemberKind;
-use super::super::super::MemberName;
+use super::super::{
+	super::{MemberKind, MemberName},
+	Struct,
+};

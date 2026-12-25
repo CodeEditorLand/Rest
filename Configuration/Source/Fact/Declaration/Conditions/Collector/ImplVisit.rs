@@ -42,5 +42,4 @@ impl<'a> Visit<'a> for Collector<'a> {
 use oxc_ast::ast::{Expression, IdentifierReference, StaticMemberExpression};
 use oxc_ast_visit::{Visit, walk};
 
-use super::Struct as Collector;
-use super::super::Kinds;
+use super::{super::Kinds, Struct as Collector};

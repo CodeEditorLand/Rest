@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Const: &str`: the Land-relative path
-//!   `Element/Sky/Source/Shell/RouteShell/Value/ShellTable.ts`, used as the origin prefix of
-//!   every reflected row.
+//!   `Element/Sky/Source/Shell/RouteShell/Value/ShellTable.ts`, used as the
+//!   origin prefix of every reflected row.
 //! - `MUST` name the real file: the origin string is checked against it.
 //!
 //! ## Limits
@@ -13,4 +13,5 @@
 //!   when it is absent.
 
 /// The Land-relative path of the Sky file this collector reads.
-pub const Const:&str = "Element/Sky/Source/Shell/RouteShell/Value/ShellTable.ts";
+pub const Const:&str =
+	"Element/Sky/Source/Shell/RouteShell/Value/ShellTable.ts";

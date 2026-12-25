@@ -34,8 +34,10 @@ pub fn Fn() {
 
 use LibraryRest::Substitute;
 
-use crate::Support::Electron::Fn as Electron;
-use crate::Support::Shared::Fn as Shared;
-use crate::Support::Contract::Fn as Contract;
-use crate::Support::Reason::Fn as Reason;
-use crate::Support::Write::Fn as Write;
+use crate::Support::{
+	Contract::Fn as Contract,
+	Electron::Fn as Electron,
+	Reason::Fn as Reason,
+	Shared::Fn as Shared,
+	Write::Fn as Write,
+};

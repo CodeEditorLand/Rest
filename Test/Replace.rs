@@ -2,22 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - Suite over `Replace::Literal::Fn(<Text>, <Rules>, <Marker>)`: the four `network.js`
-//!   resource paths are shortened by one segment, the marker is prepended, a
-//!   second run is `Unchanged`, and a partially absent rule set reports the
-//!   absent literal.
+//! - Suite over `Replace::Literal::Fn(<Text>, <Rules>, <Marker>)`: the four
+//!   `network.js` resource paths are shortened by one segment, the marker is
+//!   prepended, a second run is `Unchanged`, and a partially absent rule set
+//!   reports the absent literal.
 //! - `MUST` report every absent literal in `Absent(<Find>)` or
 //!   `Changed.Absent`, never as applied (mechanism: `Outcome`).
 //! - `MUST` derive the four rules from `Replace::Package::PackageRoot` through
-//!   `Replace::Package::Rules`, so another layout produces another rule set (mechanism:
-//!   `Replace::Package::Rules`).
+//!   `Replace::Package::Rules`, so another layout produces another rule set
+//!   (mechanism: `Replace::Package::Rules`).
 //!
 //! ## Limits
 //!
 //! - Uses synthetic text shaped like `network.js`; the real module is not
 //!   rewritten.
-//! - Does not test a rule that matches more than once, because `Replace::Literal::Fn`
-//!   replaces only the first occurrence.
+//! - Does not test a rule that matches more than once, because
+//!   `Replace::Literal::Fn` replaces only the first occurrence.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

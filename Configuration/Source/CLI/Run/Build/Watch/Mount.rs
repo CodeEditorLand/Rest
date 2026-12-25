@@ -4,13 +4,13 @@
 //!
 //! - `Struct { Url, Path }`: one mounted destination - `Url` is a
 //!   `Store::Interface::Host::Declaration::Entry` `To` (bundle-relative, e.g.
-//!   `Static/Application/vs`),
-//!   `Path` is the absolute source path (`Land/<From>`).
+//!   `Static/Application/vs`), `Path` is the absolute source path
+//!   (`Land/<From>`).
 //! - `Table(Land) -> Vec<Struct>`: reads
-//!   `Store::Interface::Host::Declaration::Entry::Defaults()` for
-//!   the `Tauri` host (`Mode == "Disk"`), mapping `To` to `Land/<From>`; rows
-//!   whose source does not exist yet are kept (a request answers 404 until the
-//!   producer writes it).
+//!   `Store::Interface::Host::Declaration::Entry::Defaults()` for the `Tauri`
+//!   host (`Mode == "Disk"`), mapping `To` to `Land/<From>`; rows whose source
+//!   does not exist yet are kept (a request answers 404 until the producer
+//!   writes it).
 //! - `Resolve(Table, Request_Path) -> Option<PathBuf>`: strips the query and
 //!   fragment, rejects `..` segments (on `/` and the host separator) and rooted
 //!   or prefixed relative paths, normalizes the workbench spellings

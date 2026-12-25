@@ -11,18 +11,18 @@
 //!   `Projective::File::Write::Fn` when the bytes differ.
 //! - `MUST` exclude `.test.ts`, `/test/` and `test/` paths (mechanism:
 //!   suffix/contains/prefix checks in `Topology::Build::Fn`).
-//! - `MUST` classify a specifier as inside, Node builtin or package hole
-//!   and count each in `Open_Inside`/`Open_Node`/`Open_Pkg` (mechanism:
-//!   `match` in `Topology::Build::Fn`).
-//! - Refuses a missing source base: returns `Err` naming the path
-//!   (mechanism: `anyhow::bail!` in `Topology::Build::Fn`).
+//! - `MUST` classify a specifier as inside, Node builtin or package hole and
+//!   count each in `Open_Inside`/`Open_Node`/`Open_Pkg` (mechanism: `match` in
+//!   `Topology::Build::Fn`).
+//! - Refuses a missing source base: returns `Err` naming the path (mechanism:
+//!   `anyhow::bail!` in `Topology::Build::Fn`).
 //!
 //! ## Limits
 //!
 //! - Does not validate `<Entries>`: an entry that resolves to no file is
 //!   ignored (`filter_map`), not refused.
-//! - A file that fails to read is treated as empty; non-literal dynamic
-//!   imports are not followed.
+//! - A file that fails to read is treated as empty; non-literal dynamic imports
+//!   are not followed.
 //! - A failed `Projective::File::Write::Fn` prints to stderr and
 //!   `Output::Fn::Fn` still returns `Ok(())`.
 //! - The classification lists (builtins, contexts, topics) are fixed in the

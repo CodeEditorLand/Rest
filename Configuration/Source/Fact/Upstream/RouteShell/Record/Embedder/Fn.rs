@@ -21,5 +21,4 @@ pub fn Fn(Shell:Option<&str>) -> String {
 	}
 }
 
-use super::Browser;
-use super::Desktop;
+use super::{Browser, Desktop};

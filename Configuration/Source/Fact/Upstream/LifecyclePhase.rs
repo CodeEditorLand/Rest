@@ -24,8 +24,8 @@
 //!
 //! - Reads only a top-level `LifecyclePhase` enum declaration with numeric
 //!   initializers; computed or string-valued members are skipped.
-//! - Runs as a side pass from `CLI::Run::Inspect::Fact::Fn` into the generated fact tree
-//!   rather than through `Fact::Scan`.
+//! - Runs as a side pass from `CLI::Run::Inspect::Fact::Fn` into the generated
+//!   fact tree rather than through `Fact::Scan`.
 //!
 //! Because: Mountain's lifecycle phases are VS Code's `LifecyclePhase` values;
 //! reflecting them keeps Mountain from hand-writing a second table.

@@ -74,11 +74,15 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		);
 	}
 
-	if let Some(Effect) =
-		Rewrite::Shapes::Program::Apply::Apply::Fn(Module, &Current, Context.Drag)
-	{
+	if let Some(Effect) = Rewrite::Shapes::Program::Apply::Apply::Fn(
+		Module,
+		&Current,
+		Context.Drag,
+	) {
 		match Effect {
-			Rewrite::Shapes::Program::Contract::Effect::Enum::Rewritten(Each) => {
+			Rewrite::Shapes::Program::Contract::Effect::Enum::Rewritten(
+				Each,
+			) => {
 				Current = std::borrow::Cow::Owned(Each);
 
 				Applied = true;
@@ -88,17 +92,24 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 				Satisfied = true;
 			},
 
-			Rewrite::Shapes::Program::Contract::Effect::Enum::Refused(Reason) => {
+			Rewrite::Shapes::Program::Contract::Effect::Enum::Refused(
+				Reason,
+			) => {
 				Refused.push(Reason);
 			},
 		}
 	}
 
-	if let Some(Effect) =
-		Rewrite::Shapes::Payload::Apply::Apply::Fn(Module, &Current, Context.Skip, Context.SkipUI)
-	{
+	if let Some(Effect) = Rewrite::Shapes::Payload::Apply::Apply::Fn(
+		Module,
+		&Current,
+		Context.Skip,
+		Context.SkipUI,
+	) {
 		match Effect {
-			Rewrite::Shapes::Program::Contract::Effect::Enum::Rewritten(Each) => {
+			Rewrite::Shapes::Program::Contract::Effect::Enum::Rewritten(
+				Each,
+			) => {
 				Current = std::borrow::Cow::Owned(Each);
 
 				Applied = true;
@@ -108,16 +119,22 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 				Satisfied = true;
 			},
 
-			Rewrite::Shapes::Program::Contract::Effect::Enum::Refused(Reason) => {
+			Rewrite::Shapes::Program::Contract::Effect::Enum::Refused(
+				Reason,
+			) => {
 				Refused.push(Reason);
 			},
 		}
 	}
 
 	if !Context.Skip {
-		if let Some(Effect) = Rewrite::Shapes::Webview::Apply::Apply::Fn(Module, &Current) {
+		if let Some(Effect) =
+			Rewrite::Shapes::Webview::Apply::Apply::Fn(Module, &Current)
+		{
 			match Effect {
-				Rewrite::Shapes::Webview::Contract::Effect::Enum::Rewritten(Each) => {
+				Rewrite::Shapes::Webview::Contract::Effect::Enum::Rewritten(
+					Each,
+				) => {
 					Current = std::borrow::Cow::Owned(Each);
 
 					Applied = true;
@@ -127,7 +144,9 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 					Satisfied = true;
 				},
 
-				Rewrite::Shapes::Webview::Contract::Effect::Enum::Refused(Reason) => {
+				Rewrite::Shapes::Webview::Contract::Effect::Enum::Refused(
+					Reason,
+				) => {
 					Refused.push(Reason);
 				},
 			}
@@ -139,7 +158,9 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 			Applied = true;
 		}
 
-		if let Some(Effect) = Rewrite::Shapes::Terminal::Apply::Fn(Module, &Current) {
+		if let Some(Effect) =
+			Rewrite::Shapes::Terminal::Apply::Fn(Module, &Current)
+		{
 			match Effect {
 				Rewrite::Shapes::Terminal::Effect::Enum::Rewritten(Each) => {
 					Current = std::borrow::Cow::Owned(Each);
@@ -172,26 +193,46 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		}
 	}
 
-	match Context.Bundled {
-		false => {
-			match Strip::CSS::Fn(&Current, Module) {
-				Ok(Some(Each)) => {
-					Current = std::borrow::Cow::Owned(Each);
+	if Context.Bundled {
+		// Rolldown no longer bundles CSS. Inline each stylesheet into the
+		// module as a `<style>` insertion, reading it relative to the compiled
+		// module path, so the bundle graph contains JavaScript only.
+		let ModulePath = std::path::Path::new(Module);
 
-					Applied = true;
-				},
+		let BaseDir =
+			ModulePath.parent().unwrap_or_else(|| std::path::Path::new(""));
 
-				Ok(None) => {},
+		let Read = |Source:&str| -> Option<String> {
+			std::fs::read_to_string(BaseDir.join(Source)).ok()
+		};
 
-				Err(Each) => {
-					Refused.push(Each.join("; "));
-				},
-			}
-		},
+		match Strip::CSSInline::Fn(&Current, Module, &Read) {
+			Ok(Some(Each)) => {
+				Current = std::borrow::Cow::Owned(Each);
 
-		// A bundled product keeps its static imports: the bundler needs the
-		// graph to extract CSS and deduplicate chunks.
-		true => {},
+				Applied = true;
+			},
+
+			Ok(None) => {},
+
+			Err(Each) => {
+				Refused.push(Each.join("; "));
+			},
+		}
+	} else {
+		match Strip::CSS::Fn(&Current, Module) {
+			Ok(Some(Each)) => {
+				Current = std::borrow::Cow::Owned(Each);
+
+				Applied = true;
+			},
+
+			Ok(None) => {},
+
+			Err(Each) => {
+				Refused.push(Each.join("; "));
+			},
+		}
 	}
 
 	match Strip::SourceMap::Fn(&Current, Context.MapExists) {
@@ -282,16 +323,9 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	}
 }
 
-use crate::{
-	Configure,
-	Define,
-	Expose,
-	Replace,
-	Rewrite,
-	StaticBlock,
-	Strip,
+use crate::{Configure, Define, Expose, Replace, Rewrite, StaticBlock, Strip};
+use super::{
+	Context::Struct as Context,
+	Outcome::Enum as Outcome,
+	State::Fn as State,
 };
-
-use super::Context::Struct as Context;
-use super::Outcome::Enum as Outcome;
-use super::State::Fn as State;

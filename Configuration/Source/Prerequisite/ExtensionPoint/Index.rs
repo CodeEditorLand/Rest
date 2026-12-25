@@ -8,8 +8,8 @@
 //!   literal names an extension point.
 //! - `Literal(<Object>) -> Option<String>`: the `extensionPoint` a descriptor
 //!   object literal names.
-//! - `Argument(<Value>) -> String`: the name an argument would supply, if it
-//!   is a literal or a member name.
+//! - `Argument(<Value>) -> String`: the name an argument would supply, if it is
+//!   a literal or a member name.
 //!
 //! ## Limits
 //!

@@ -21,11 +21,10 @@ pub fn Fn() {
 
 use std::collections::BTreeSet;
 
-use Composite::Structure::Atlas::Atlas::Struct as Atlas;
-
-use Composite::Structure::Atlas::Node::Struct as Node;
-
-use LibraryRest::CLI::Run::Build::Watch::Model::AtlasNodes;
-use LibraryRest::CLI::Run::Build::Watch::Model::Machine;
+use Composite::Structure::Atlas::{
+	Atlas::Struct as Atlas,
+	Node::Struct as Node,
+};
+use LibraryRest::CLI::Run::Build::Watch::Model::{AtlasNodes, Machine};
 
 use crate::Support::Attribute::Fn as Attribute;

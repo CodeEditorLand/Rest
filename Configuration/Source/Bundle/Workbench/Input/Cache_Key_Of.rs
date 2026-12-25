@@ -41,5 +41,4 @@ pub(in crate::Bundle::Workbench) fn Fn(
 	Bytes::Fn(Text.as_bytes())
 }
 
-use crate::Bundle::Manifest::Hash::Bytes;
-use crate::Bundle::Manifest::Model::Request::Struct as Request;
+use crate::Bundle::Manifest::{Hash::Bytes, Model::Request::Struct as Request};

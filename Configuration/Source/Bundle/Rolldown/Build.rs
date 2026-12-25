@@ -6,8 +6,8 @@
 //!   anyhow::Result<Outcome::Struct>`: maps the bundle configuration (entries,
 //!   output directory, file pattern, format, platform, minification, tree
 //!   shaking, source maps, externals, aliases, defines, banner, keep-names and
-//!   chunk splitting) to `Bundler::Options::Struct`, runs Rolldown, and returns the
-//!   bundled file list and output directory.
+//!   chunk splitting) to `Bundler::Options::Struct`, runs Rolldown, and returns
+//!   the bundled file list and output directory.
 //! - Refuses a Rolldown build or write failure as `anyhow::Error` naming the
 //!   entries (mechanism: `Result`).
 //! - Refuses an unknown `Format` or `Platform` spelling as `anyhow::Error`
@@ -22,8 +22,8 @@
 //!   depend on. Rest's `CLI::Run::Build::Watch` owns live watching.
 //! - `SplitChunks` maps to Rolldown's `code_splitting` gate: true keeps
 //!   automatic shared chunks, false inlines dynamic imports into the entry.
-//! - `Target` and `Declarations` are not mapped: `Bundler::Options::Struct` has no
-//!   target field, and this pass emits no declaration files.
+//! - `Target` and `Declarations` are not mapped: `Bundler::Options::Struct` has
+//!   no target field, and this pass emits no declaration files.
 
 impl Struct {
 	/// Bundle one configuration.
@@ -133,15 +133,17 @@ impl Struct {
 		let mut Bundled = Vec::new();
 
 		for Each in &Config.Entries {
-			let Name = EntryFileNames.replace(
-				"[name]",
-				Path::new(Each)
-					.file_stem()
-					.and_then(|Each| Each.to_str())
-					.unwrap_or("output"),
-			);
-
-			Bundled.push(format!("{}/{}", Config.OutputDir, Name));
+			Bundled.push(format!(
+				"{}/{}",
+				Config.OutputDir,
+				EntryFileNames.replace(
+					"[name]",
+					Path::new(Each)
+						.file_stem()
+						.and_then(|Each| Each.to_str())
+						.unwrap_or("output"),
+				)
+			));
 		}
 
 		Ok(Outcome::Struct {
@@ -167,5 +169,4 @@ use std::path::{Path, PathBuf};
 use rolldown::{OutputFormat, Platform, SourceMapType};
 
 use crate::{Bundle::Outcome, Bundler, Configuration};
-
 use super::Struct;

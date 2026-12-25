@@ -5,8 +5,8 @@
 //! - `Hit`: one matched fact: `ID` (fact kind), `Key`, `Line`, `Target`,
 //!   `Service`, `Interface`, `Props`, `Call_Line` and `Symbol`.
 //! - `Entry::From(<Text>, &Program, &[Store::Knowledge::FactKind::Type]) ->
-//!   Vec<Hit::Struct>`: runs every declared kind over one parsed program with an
-//!   empty enum table.
+//!   Vec<Hit::Struct>`: runs every declared kind over one parsed program with
+//!   an empty enum table.
 //! - `Entry::From_With(<Text>, &Program, &[Store::Knowledge::FactKind::Type],
 //!   &BBTreeMap) -> Vec<Hit::Struct>`: the same with an external key table
 //!   (`Enum.Member -> value`) preloaded into the constant map.

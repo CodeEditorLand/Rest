@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Compiler(&self) -> Compiler::Struct`: the compiler options a bundled
-//!   file is compiled under, with `Module` and `ModuleFormat` derived from
-//!   `Format`.
+//! - `Compiler(&self) -> Compiler::Struct`: the compiler options a bundled file
+//!   is compiled under, with `Module` and `ModuleFormat` derived from `Format`.
 //! - `MUST` fix `Comments: false`, `EmitDecoratorsMetadata: true`,
 //!   `ExperimentalDecorators: true` and `UseDefineForClassFields: false`
 //!   regardless of the fields on this struct.
@@ -45,5 +44,4 @@ impl Struct {
 }
 
 use crate::Configuration::Request::Compiler;
-
 use super::Struct;

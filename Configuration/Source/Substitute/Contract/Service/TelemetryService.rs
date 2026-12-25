@@ -1,6 +1,5 @@
 //! # Substitute::Contract::Service::TelemetryService
 
-
 /// `TelemetryService` replaced by the Mountain-forwarding provider.
 ///
 /// `CELTelemetryService.js` keeps the upstream class surface and forwards

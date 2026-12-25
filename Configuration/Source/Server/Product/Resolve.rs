@@ -1,6 +1,5 @@
 //! # Server::Product::Resolve
 
-
 /// Resolve the selection families from the store's `Freeze` rows and the
 /// product's declared facts.
 ///
@@ -53,7 +52,8 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 		},
 	};
 
-	let mut Freeze_Contracts:Vec<Substitute::Type::Substitution::Struct> = Vec::new();
+	let mut Freeze_Contracts:Vec<Substitute::Type::Substitution::Struct> =
+		Vec::new();
 
 	let mut Saw_Substitute = false;
 
@@ -162,16 +162,20 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 
 use std::path::Path;
 
-use crate::Apply;
-use crate::Configure;
-use crate::Define;
-use crate::Disable;
-use crate::Realize;
-use crate::Rewrite;
-use crate::Sequential;
-use crate::Substitute;
-use crate::Server::Product::Resolved::Struct as Resolved;
-use crate::Server::Product::Default_Contracts::Fn as Default_Contracts;
-use crate::Server::Product::Disable_Row::Fn as Disable_Row;
-use crate::Server::Product::Sequential_Row::Fn as Sequential_Row;
-use crate::Server::Product::Freeze_Contract::Fn as Freeze_Contract;
+use crate::{
+	Apply,
+	Configure,
+	Define,
+	Disable,
+	Realize,
+	Rewrite,
+	Sequential,
+	Server::Product::{
+		Default_Contracts::Fn as Default_Contracts,
+		Disable_Row::Fn as Disable_Row,
+		Freeze_Contract::Fn as Freeze_Contract,
+		Resolved::Struct as Resolved,
+		Sequential_Row::Fn as Sequential_Row,
+	},
+	Substitute,
+};

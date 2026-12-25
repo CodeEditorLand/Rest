@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Configuration::Stage::Bundle::Struct) -> Self`: creates a builder with the
-//!   given options.
+//! - `Fn(Configuration::Stage::Bundle::Struct) -> Self`: creates a builder with
+//!   the given options.
 //!
 //! ## Limits
 //!
@@ -19,5 +19,4 @@ impl Struct {
 use std::collections::HashMap;
 
 use crate::Configuration;
-
 use super::super::Struct;

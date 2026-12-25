@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Passes: &[Pass::Struct]) -> Result<Vec<Vec<ID::Type>>, Refusal::Enum>`:
-//!   orders the passes into deterministic waves; every pass in a wave has all
-//!   declared `After` predecessors in earlier waves.
+//! - `Fn::Fn(Passes: &[Pass::Struct]) -> Result<Vec<Vec<ID::Type>>,
+//!   Refusal::Enum>`: orders the passes into deterministic waves; every pass in
+//!   a wave has all declared `After` predecessors in earlier waves.
 //! - `MUST NOT` infer an order from resource disjointness; only declared
 //!   `After` edges order passes (mechanism: `Ancestors` check).
 //! - Refuses a duplicate identity as `Duplicate`, a missing predecessor as

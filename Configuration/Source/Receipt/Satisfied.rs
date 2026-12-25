@@ -5,5 +5,4 @@ pub fn Fn(Receipt:&Receipt, Text:&str) -> bool {
 	Receipt.Output == Fingerprint(Text)
 }
 
-use super::Fingerprint::Fn as Fingerprint;
-use super::Receipt::Struct as Receipt;
+use super::{Fingerprint::Fn as Fingerprint, Receipt::Struct as Receipt};

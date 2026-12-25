@@ -7,9 +7,8 @@ pub fn Fn() {
 	let Base = std::env::temp_dir()
 		.join(format!("effect-claims-leaf-{}", std::process::id()));
 
-	let Domains = Base.join(
-		"Configuration/Source/Track/Effect/CreateEffectForRequest",
-	);
+	let Domains =
+		Base.join("Configuration/Source/Track/Effect/CreateEffectForRequest");
 
 	std::fs::create_dir_all(&Domains).expect("fixture domains");
 
@@ -182,6 +181,7 @@ pub mod CreateEffect;
 	// A legacy flat domain keeps its old `Matches`/`CreateEffect` names.
 	std::fs::write(
 		Domains.join("Legacy.rs"),
+
 		r#"pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
 		"Legacy.Read" => true,
@@ -277,6 +277,7 @@ pub mod CreateEffect;
 
 	std::fs::write(
 		Domains.join("Utilities.rs"),
+
 		r#"pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
 		"Utilities.Read" => true,

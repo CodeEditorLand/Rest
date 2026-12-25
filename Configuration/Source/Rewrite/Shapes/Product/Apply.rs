@@ -1,6 +1,5 @@
 //! # Rewrite::Shapes::Product::Apply
 
-
 /// Replace VS Code's product identity strings with Land's, or `None` when
 /// nothing matched.
 pub fn Fn(Text:&str) -> Option<String> {

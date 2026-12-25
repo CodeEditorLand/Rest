@@ -3,13 +3,14 @@
 //! ## Contract
 //!
 //! - `Name`: the machine name every transition row carries (`Watch`).
-//! - `Rows() -> Vec<Store::Lifecycle::Machine::Type>`: the pure transition table of the
-//!   watch loop - `Idle` starts into `Watching`, a `Change` classifies into
-//!   `Classified` (an `Ignore` returns to `Watching`), `Compile` enters
-//!   `Compiling`, `Compiled` enters `Realizing`, `Realized` enters `Applying`
-//!   and `Applied` returns to `Watching`; a `Fail` from any action enters
-//!   `Failed`, `Retry` backs off to `Backoff` and `Resume` returns to
-//!   `Watching`; `Stop` returns to `Idle`. Every row names a non-empty guard.
+//! - `Rows() -> Vec<Store::Lifecycle::Machine::Type>`: the pure transition
+//!   table of the watch loop - `Idle` starts into `Watching`, a `Change`
+//!   classifies into `Classified` (an `Ignore` returns to `Watching`),
+//!   `Compile` enters `Compiling`, `Compiled` enters `Realizing`, `Realized`
+//!   enters `Applying` and `Applied` returns to `Watching`; a `Fail` from any
+//!   action enters `Failed`, `Retry` backs off to `Backoff` and `Resume`
+//!   returns to `Watching`; `Stop` returns to `Idle`. Every row names a
+//!   non-empty guard.
 //! - `Advance(From, Event) -> Result<String, String>`: the pure reducer over
 //!   `Rows()`; an event with no row from `From` is refused by machine, state
 //!   and event name.

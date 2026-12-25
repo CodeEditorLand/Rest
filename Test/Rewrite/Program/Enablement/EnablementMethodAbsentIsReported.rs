@@ -7,12 +7,16 @@ pub fn Fn() {
 			Rewrite::Shapes::Program::Marker::Enablement_Marker::Const,
 			Rewrite::Shapes::Program::Enablement::Enablement::Fn()
 		),
-		Rewrite::Shapes::Program::Contract::Outcome::Enum::Absent("the method remove(...)".to_string())
+		Rewrite::Shapes::Program::Contract::Outcome::Enum::Absent(
+			"the method remove(...)".to_string()
+		)
 	);
 }
 
 use LibraryRest::Rewrite;
 
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
+use crate::Support::{
+	Source::Const as Source,
+	Worker::Const as Worker,
+	WorkerModule::Const as WorkerModule,
+};

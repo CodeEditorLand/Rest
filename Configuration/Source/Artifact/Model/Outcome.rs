@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `Published`, `Unchanged`, `Missing`, `Conflict` or `Refused`,
-//!   each carrying the candidate or the cause.
+//! - `Enum`: `Published`, `Unchanged`, `Missing`, `Conflict` or `Refused`, each
+//!   carrying the candidate or the cause.
 //!
 //! ## Limits
 //!

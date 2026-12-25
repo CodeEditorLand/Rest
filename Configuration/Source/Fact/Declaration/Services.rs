@@ -6,9 +6,9 @@
 //!   BBTreeSet<String>)`: every `createDecorator<T>('id')` binding with id,
 //!   symbol, type, line and resolution evidence, plus the referenced identifier
 //!   names.
-//! - `From_With(<Text>, <Program>, &[Store::Knowledge::FactKind::Type])`: the same with
-//!   the caller's declared fact kinds, so a per-file scan does not rebuild the
-//!   table.
+//! - `From_With(<Text>, <Program>, &[Store::Knowledge::FactKind::Type])`: the
+//!   same with the caller's declared fact kinds, so a per-file scan does not
+//!   rebuild the table.
 //! - `Side_Of(<Module>) -> String`: `browser` for `/browser/`, `node` for
 //!   `/node/`, `both` for `/common/`, else `unknown`.
 //! - `MUST` take service rows from the generic `Fact::Analysis::Match` walk

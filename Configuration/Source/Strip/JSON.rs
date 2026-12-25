@@ -1,6 +1,5 @@
 //! # Strip::JSON
 
-
 /// A JavaScript string literal for one stylesheet.
 pub(crate) fn Fn(Text:&str) -> String {
 	let mut Out = String::with_capacity(Text.len() + 2);

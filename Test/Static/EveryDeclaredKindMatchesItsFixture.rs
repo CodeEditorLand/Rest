@@ -26,8 +26,11 @@ MenuRegistry.appendMenuItem(MenuId.X, { command: 'menu', group: 'g' });
 
 	let Allocator = Allocator::default();
 
-	let Parsed =
-		Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, Source, SourceType::ts());
+	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
+		&Allocator,
+		Source,
+		SourceType::ts(),
+	);
 
 	assert!(Parsed.diagnostics.is_empty(), "fixture must parse");
 
@@ -89,9 +92,6 @@ MenuRegistry.appendMenuItem(MenuId.X, { command: 'menu', group: 'g' });
 	assert_eq!(Menus[0].Key, "menu");
 }
 
-use LibraryRest::Fact::Analysis::Kinds;
-use LibraryRest::Fact::Analysis::Match;
-
+use LibraryRest::Fact::Analysis::{Kinds, Match};
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the `land.rest.bundle.v1` document - build identity, the
-//!   variant and entry, the declared files with their byte length and SHA-256,
-//!   the runtime roots, and the input digests.
+//! - `Struct`: the `land.rest.bundle.v1` document - build identity, the variant
+//!   and entry, the declared files with their byte length and SHA-256, the
+//!   runtime roots, and the input digests.
 //!
 //! ## Limits
 //!

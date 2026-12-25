@@ -19,5 +19,4 @@ impl Struct {
 }
 
 use crate::Bundle::{Outcome, Rolldown};
-
 use super::super::Struct;

@@ -1,6 +1,5 @@
 //! # Rewrite::Shapes::Webview::Apply::Patch_Csp
 
-
 /// Loosen the shell CSP so the inline bootstrap and blob assets run.
 pub(crate) fn Fn(Text:&str) -> Step {
 	match Text.contains(Marker_Csp) {
@@ -45,7 +44,12 @@ pub(crate) fn Fn(Text:&str) -> Step {
 }
 
 use regex::Regex;
-use crate::Rewrite::Shapes::Webview::Contract::Marker_Csp::Const as Marker_Csp;
-use crate::Rewrite::Shapes::Webview::Patch::Csp_Pattern::Const as Csp_Pattern;
-use crate::Rewrite::Shapes::Webview::Patch::Csp_Replacement::Const as Csp_Replacement;
-use crate::Rewrite::Shapes::Webview::ServiceWorker::Step::Enum as Step;
+
+use crate::Rewrite::Shapes::Webview::{
+	Contract::Marker_Csp::Const as Marker_Csp,
+	Patch::{
+		Csp_Pattern::Const as Csp_Pattern,
+		Csp_Replacement::Const as Csp_Replacement,
+	},
+	ServiceWorker::Step::Enum as Step,
+};

@@ -21,4 +21,3 @@ pub mod RouteShell;
 pub mod TauriConfig;
 
 pub mod VSCodeSchema;
-

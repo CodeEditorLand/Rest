@@ -17,8 +17,8 @@
 //! - Refuses nothing as a whole: a stylesheet that does not parse is skipped,
 //!   and an empty result is two empty lists.
 //! - Declares the `Drag` categories `Tokens` (drag tokens, selectors, values
-//!   and JSON), `Scanning` (extract, rule visitors, rule collection and
-//!   region values); each category router declares its children from
+//!   and JSON), `Scanning` (extract, rule visitors, rule collection and region
+//!   values); each category router declares its children from
 //!   `Drag/<Child>.rs`.
 //! - Public re-export contract: `pub use Tokens::*;`, `pub use Scanning::*;`
 //!   preserve every old path `Drag::<Child>`.
@@ -40,5 +40,4 @@ pub mod Tokens;
 pub mod Scanning;
 
 pub use Tokens::*;
-
 pub use Scanning::*;

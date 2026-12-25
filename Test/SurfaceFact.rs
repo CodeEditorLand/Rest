@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `The_Surface_Collectors_Find_Every_Kind_In_One_Program`: one OXC parse of
-//!   `<Text>` feeds `Fact::Surface::IPCRendererUse::From`, `Fact::Surface::ChannelCall::From`,
-//!   `Fact::Surface::VSCodeAPI::From` and `Fact::Analysis::Match::Entry::From_With` with
+//!   `<Text>` feeds `Fact::Surface::IPCRendererUse::From`,
+//!   `Fact::Surface::ChannelCall::From`, `Fact::Surface::VSCodeAPI::From` and
+//!   `Fact::Analysis::Match::Entry::From_With` with
 //!   `Fact::Analysis::Kinds::Defaults`, asserting the exact ids
 //!   `RendererMain/ipcRenderer/vscode:message/invoke`,
 //!   `RendererMain/channel-call/statusbar:set`,
@@ -22,17 +23,17 @@
 //!   derivation `oxc:vscode-declared`, status `Derived`, provider `Unknown` and
 //!   a signature from the first overload.
 //! - `Declared_Proxies_Collector_Maps_Protocol_Channels`: a parsed
-//!   `Schema::Protocol` channel becomes a `Store::Contract::Proxy` row with derivation
-//!   `oxc:createProxyIdentifier-declared`, the channel's shape as `Interface`
-//!   and no line.
+//!   `Schema::Protocol` channel becomes a `Store::Contract::Proxy` row with
+//!   derivation `oxc:createProxyIdentifier-declared`, the channel's shape as
+//!   `Interface` and no line.
 //! - `Declared_Types_Collector_Maps_Vscode_Dts_Inventory`: the `Schema::Types`
 //!   interface/class/enum/alias lists become `vscode.d.ts#<Name>` schema rows
 //!   with kinds `interface`, `class`, `enum` and `type` and no members or
 //!   holes.
 //! - `Dts_Inventory_Serializes_With_CamelCase_Keys_And_Round_Trips`: the
-//!   `Schema::Inventory::Dts::Struct` inventory serializes as a top-level object with
-//!   `namespaces`, `declarations`, `members` and `surface` pairs, and
-//!   deserializes back to the same value.
+//!   `Schema::Inventory::Dts::Struct` inventory serializes as a top-level
+//!   object with `namespaces`, `declarations`, `members` and `surface` pairs,
+//!   and deserializes back to the same value.
 //! - `MUST` compare each collector's id exactly, so a missed call or an
 //!   invented row fails (mechanism: exact `==` assertions).
 //! - Refuses a parse diagnostic in the fixture: the parse must be clean

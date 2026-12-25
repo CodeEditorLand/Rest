@@ -17,18 +17,18 @@ pub fn Fn() {
 
 	assert!(Text.contains("// Worker source"));
 
-	let Expected = Source.to_string_lossy().replace('\\', "/");
-
 	assert!(
-		Text.contains(Expected.as_str()),
+		Text.contains(Source.to_string_lossy().replace('\\', "/").as_str()),
 		"the bootstrap imports the source with `/` separators: {Text}"
 	);
 }
 
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
+use LibraryRest::{
+	Build,
+	Bundle,
+	Compiler,
+	Configuration,
+	Mangle,
+	NLS,
+	Worker,
+};

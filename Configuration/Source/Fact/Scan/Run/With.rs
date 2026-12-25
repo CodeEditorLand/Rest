@@ -54,12 +54,9 @@ pub fn Fn(
 			})
 			.collect();
 
-		let mut Table =
-			crate::Fact::Member::Enums::Scan::Fn(&Enum_Texts);
+		let mut Table = crate::Fact::Member::Enums::Scan::Fn(&Enum_Texts);
 
-		for (Key, Value) in
-			crate::Fact::Member::Consts::Scan::Fn(&Enum_Texts)
-		{
+		for (Key, Value) in crate::Fact::Member::Consts::Scan::Fn(&Enum_Texts) {
 			Table.insert(Key, Value);
 		}
 
@@ -87,5 +84,4 @@ use std::path::Path;
 use rayon::prelude::*;
 
 use crate::Layout;
-
 use super::Source::Struct as Source;

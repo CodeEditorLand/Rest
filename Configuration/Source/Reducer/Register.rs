@@ -7,5 +7,4 @@ pub fn Fn() {
 	Store::Flow::Reducer::Register::Fn("Rest/Model", Model);
 }
 
-use super::Model::Fn as Model;
-use super::Scan::Fn as Scan;
+use super::{Model::Fn as Model, Scan::Fn as Scan};

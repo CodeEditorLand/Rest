@@ -31,13 +31,7 @@ impl<'a, 'ast> Visit<'ast> for Refs<'a> {
 		walk_expression(self, Node);
 	}
 
-	fn visit_function(
-		&mut self,
-
-		_Node:&Function<'ast>,
-
-		_Flags:ScopeFlags,
-	) {
+	fn visit_function(&mut self, _Node:&Function<'ast>, _Flags:ScopeFlags) {
 		// A nested function has its own `this`; do not descend.
 	}
 }

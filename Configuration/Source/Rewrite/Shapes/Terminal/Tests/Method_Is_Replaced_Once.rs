@@ -1,31 +1,32 @@
 //! # Rewrite::Shapes::Terminal::Tests::Method_Is_Replaced_Once
 
+/// The method is replaced once and a second run is `Satisfied`.
+#[test]
+fn Method_Is_Replaced_Once() {
+	let Module = "vs/workbench/contrib/terminal/electron-browser/localTerminalBackend.js";
 
-	/// The method is replaced once and a second run is `Satisfied`.
-	#[test]
-	fn Method_Is_Replaced_Once() {
-		let Module = "vs/workbench/contrib/terminal/electron-browser/localTerminalBackend.js";
+	let Out = match Apply(
+		Module,
+		"class LocalTerminalBackend {\n\tasync _connectToDirectProxy() {\n\t\tawait acquirePort();\n\t}\n\tother() {}\n}\n",
+	) {
+		Some(Effect::Rewritten(Each)) => Each,
 
-		let Out = match Apply(
-			Module,
-			"class LocalTerminalBackend {\n\tasync _connectToDirectProxy() {\n\t\tawait acquirePort();\n\t}\n\tother() {}\n}\n",
-		) {
-			Some(Effect::Rewritten(Each)) => Each,
+		Other => {
+			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
+		},
+	};
 
-			Other => {
-				Compositional::Panicked!("expected a rewrite, got {:?}", Other);
-			},
-		};
+	assert!(Out.contains(Marker));
 
-		assert!(Out.contains(Marker));
+	assert!(Out.contains("_localPtyService"));
 
-		assert!(Out.contains("_localPtyService"));
+	assert!(Out.contains("other() {}"));
 
-		assert!(Out.contains("other() {}"));
+	assert_eq!(Apply(Module, &Out), Some(Effect::Satisfied));
+}
 
-		assert_eq!(Apply(Module, &Out), Some(Effect::Satisfied));
-	}
-
-use crate::Rewrite::Shapes::Terminal::Marker::Const as Marker;
-use crate::Rewrite::Shapes::Terminal::Effect::Enum as Effect;
-use crate::Rewrite::Shapes::Terminal::Apply::Fn as Apply;
+use crate::Rewrite::Shapes::Terminal::{
+	Apply::Fn as Apply,
+	Effect::Enum as Effect,
+	Marker::Const as Marker,
+};

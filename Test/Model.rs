@@ -10,8 +10,8 @@
 //! - `MUST` leave every declared workaround's `Cause` resolved, keep no open
 //!   workaround whose cause is closed, and make the workaround census agree
 //!   with the rows (mechanism: `Store::Workflow::Workaround` checks).
-//! - `MUST` satisfy every `Store::Build::Model::Check::Fn` requirement for the eight
-//!   projections (mechanism: `assert_eq!` on `Status`).
+//! - `MUST` satisfy every `Store::Build::Model::Check::Fn` requirement for the
+//!   eight projections (mechanism: `assert_eq!` on `Status`).
 //!
 //! ## Limits
 //!

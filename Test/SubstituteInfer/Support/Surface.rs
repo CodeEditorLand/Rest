@@ -5,5 +5,4 @@ pub fn Fn(Text:&str) -> Substitute::Infer::Surface::Struct {
 
 use LibraryRest::Substitute;
 
-use crate::Support::Set::Fn as Set;
-use crate::Support::Electron::Fn as Electron;
+use crate::Support::{Electron::Fn as Electron, Set::Fn as Set};

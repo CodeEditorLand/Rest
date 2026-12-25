@@ -1,6 +1,5 @@
 //! # Substitute::Contract::Search::SearchBindings
 
-
 /// The names the search provider forwards, shared by both variants.
 pub(crate) fn Fn() -> Vec<Type::ExportBinding::Struct> {
 	vec![

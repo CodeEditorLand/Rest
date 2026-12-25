@@ -937,12 +937,10 @@ function CoerceTauriParameters(
 	const Prefix = ResolveRoute(Channel);
 
 	if (Prefix === "file" && Method === "watch") {
-		const Args = Array.isArray(Body) ? Body : [Body];
-
 		// Pass VS Code's `[sessionId, requestId, resource, options]` through so
 		// Mountain's `file:watch` can return a session-scoped handle
 		// (`<sessionId>:<requestId>`) that file-change filtering can match.
-		return Args.map(ToTauriValue);
+		return (Array.isArray(Body) ? Body : [Body]).map(ToTauriValue);
 	}
 
 	if (Prefix === "file" && Method === "unwatch") {
@@ -1213,18 +1211,16 @@ function ServeSharedProcessPort(Port: MessagePort): void {
 				return;
 			}
 
-			const Parameters = CoerceTauriParameters(
-				ChannelName,
-
-				MethodName,
-
-				Body,
-			);
-
 			InvokeMountainRaw(
 				TauriCommand,
 
-				Parameters,
+				CoerceTauriParameters(
+					ChannelName,
+
+					MethodName,
+
+					Body,
+				),
 			)
 				.then((Result) => {
 					RecordWatchHandle(Body, Result);
@@ -1518,9 +1514,7 @@ class IPCRendererImpl implements IPCRenderer {
 			// RequestType.PromiseCancel = 101 - the client dropped its handler;
 			// mark the request so a late response frame is not emitted.
 			else if (Type === 101) {
-				const RequestID = Number(HeaderArr[1] ?? 0);
-
-				this.cancelledRequests.add(RequestID);
+				this.cancelledRequests.add(Number(HeaderArr[1] ?? 0));
 			}
 		} catch (Error) {}
 	}
@@ -2038,11 +2032,13 @@ class IPCRendererImpl implements IPCRenderer {
 			return;
 		}
 
-		const Wire = VscodeEventWires[Channel] ?? { Channel };
+		const Release = SubscribeWire(
+			VscodeEventWires[Channel] ?? { Channel },
 
-		const Release = SubscribeWire(Wire, (Payload) => {
-			this.emitChannel(Channel, Payload);
-		});
+			(Payload) => {
+				this.emitChannel(Channel, Payload);
+			},
+		);
 
 		this.trackTauriSubscription(Channel, Listener, Release);
 	}

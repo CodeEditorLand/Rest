@@ -1,6 +1,5 @@
 //! # Schema::Protocol::Parse::Parse
 
-
 /// Parses `extHost.protocol.ts` into the protocol model.
 ///
 /// # Errors
@@ -31,35 +30,36 @@ pub fn Fn(Text:&str, Path:&std::path::Path) -> Result<Protocol, String> {
 	Parse_Program(&Parsed.program, Text, Path)
 }
 
-use bbtree::unsync::BBTreeMap;
-use bbtree::unsync::BBTreeSet;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
-use oxc_ast::ast::Argument;
-use oxc_ast::ast::BindingPattern;
-use oxc_ast::ast::CallExpression;
-use oxc_ast::ast::Expression;
-use oxc_ast::ast::FormalParameter;
-use oxc_ast::ast::ObjectExpression;
-use oxc_ast::ast::ObjectPropertyKind;
-use oxc_ast::ast::PropertyKey;
-use oxc_ast::ast::TSConditionalType;
-use oxc_ast::ast::TSFunctionType;
-use oxc_ast::ast::TSInterfaceDeclaration;
-use oxc_ast::ast::TSIntersectionType;
-use oxc_ast::ast::TSMethodSignature;
-use oxc_ast::ast::TSSignature;
-use oxc_ast::ast::TSTupleElement;
-use oxc_ast::ast::TSType;
-use oxc_ast::ast::TSTypeAnnotation;
-use oxc_ast::ast::TSTypeName;
-use oxc_ast::ast::TSTypeReference;
-use oxc_ast::ast::TSUnionType;
-use oxc_ast::ast::VariableDeclarator;
-use oxc_ast_visit::Visit;
-use oxc_ast_visit::walk;
-use oxc_span::GetSpan;
-use oxc_span::Span;
-use serde::Deserialize;
-use serde::Serialize;
-use crate::Schema::Protocol::Parse::Parse_Program::Fn as Parse_Program;
-use crate::Schema::Protocol::Struct as Protocol;
+use oxc_ast::ast::{
+	Argument,
+	BindingPattern,
+	CallExpression,
+	Expression,
+	FormalParameter,
+	ObjectExpression,
+	ObjectPropertyKind,
+	PropertyKey,
+	TSConditionalType,
+	TSFunctionType,
+	TSInterfaceDeclaration,
+	TSIntersectionType,
+	TSMethodSignature,
+	TSSignature,
+	TSTupleElement,
+	TSType,
+	TSTypeAnnotation,
+	TSTypeName,
+	TSTypeReference,
+	TSUnionType,
+	VariableDeclarator,
+};
+use oxc_ast_visit::{Visit, walk};
+use oxc_span::{GetSpan, Span};
+use serde::{Deserialize, Serialize};
+
+use crate::Schema::Protocol::{
+	Parse::Parse_Program::Fn as Parse_Program,
+	Struct as Protocol,
+};

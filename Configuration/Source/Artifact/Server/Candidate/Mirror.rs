@@ -33,5 +33,4 @@ pub fn Fn(
 	}
 }
 
-use crate::Artifact::Model::Candidate::Struct as Candidate;
-use crate::Layout;
+use crate::{Artifact::Model::Candidate::Struct as Candidate, Layout};

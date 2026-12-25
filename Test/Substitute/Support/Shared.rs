@@ -5,7 +5,9 @@ pub fn Fn() -> Substitute::Type::Substitution::Struct {
 
 use LibraryRest::Substitute;
 
-use crate::Support::Electron::Fn as Electron;
-use crate::Support::Contract::Fn as Contract;
-use crate::Support::Reason::Fn as Reason;
-use crate::Support::Write::Fn as Write;
+use crate::Support::{
+	Contract::Fn as Contract,
+	Electron::Fn as Electron,
+	Reason::Fn as Reason,
+	Write::Fn as Write,
+};

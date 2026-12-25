@@ -21,11 +21,12 @@
 //! - Keybindings, ExtensionPoints, Menus, StateFamilies and Events carry
 //!   `Module` (and a line) only; their row shapes have no digest or side.
 //! - Keybindings and extension points are interpreted from generic matcher
-//!   hits; menus are read by `Fact::Member::Menus::Fn` because the `appendMenuItems`
-//!   array form carries no `1.command` (the `Menus` `FactKind` row still counts
-//!   in `Matched`); a `FactKind` row other than `Keybindings`,
-//!   `ExtensionPoints`, `Menus`, `ChannelUse`, `RemoteServiceMain` or
-//!   `RemoteServiceShared` contributes only to `Matched`.
+//!   hits; menus are read by `Fact::Member::Menus::Fn` because the
+//!   `appendMenuItems` array form carries no `1.command` (the `Menus`
+//!   `FactKind` row still counts in `Matched`); a `FactKind` row other than
+//!   `Keybindings`, `ExtensionPoints`, `Menus`, `ChannelUse`,
+//!   `RemoteServiceMain` or `RemoteServiceShared` contributes only to
+//!   `Matched`.
 //! - Does not filter test fixtures; the caller's file list decides selection.
 //!
 //! Because: each fact once had its own walk, read, hash and parse of the whole
@@ -74,8 +75,11 @@ pub fn Fn(
 
 	let Side = crate::Fact::Declaration::Services::Side_Of::Fn(Relative);
 
-	let (Found, Names) =
-		crate::Fact::Declaration::Services::From_With::Fn(Text, &Parsed.program, Kinds);
+	let (Found, Names) = crate::Fact::Declaration::Services::From_With::Fn(
+		Text,
+		&Parsed.program,
+		Kinds,
+	);
 
 	for mut One in Found {
 		One.Module = Relative.to_string();
@@ -91,9 +95,12 @@ pub fn Fn(
 		Out.References.push((Name, Relative.to_string()));
 	}
 
-	for mut One in
-		crate::Fact::Declaration::Channels::From_With::Fn(Text, &Parsed.program, Kinds, Enums)
-	{
+	for mut One in crate::Fact::Declaration::Channels::From_With::Fn(
+		Text,
+		&Parsed.program,
+		Kinds,
+		Enums,
+	) {
 		One.Module = Relative.to_string();
 
 		One.SourceSha256 = Some(SHA.clone());
@@ -103,7 +110,9 @@ pub fn Fn(
 		Out.Channels.push(One);
 	}
 
-	for mut One in crate::Fact::Declaration::Schemas::From::Fn(Text, &Parsed.program) {
+	for mut One in
+		crate::Fact::Declaration::Schemas::From::Fn(Text, &Parsed.program)
+	{
 		One.ID = format!("{}#{}", Relative, One.Name);
 
 		One.Module = Relative.to_string();
@@ -115,8 +124,11 @@ pub fn Fn(
 		Out.Schemas.push(One);
 	}
 
-	for mut One in crate::Fact::Declaration::Proxies::From_With::Fn(Text, &Parsed.program, Kinds)
-	{
+	for mut One in crate::Fact::Declaration::Proxies::From_With::Fn(
+		Text,
+		&Parsed.program,
+		Kinds,
+	) {
 		One.Module = Relative.to_string();
 
 		One.SourceSha256 = Some(SHA.clone());
@@ -126,7 +138,9 @@ pub fn Fn(
 		Out.Proxies.push(One);
 	}
 
-	for mut One in crate::Fact::Declaration::Conditions::From::Fn(Text, &Parsed.program) {
+	for mut One in
+		crate::Fact::Declaration::Conditions::From::Fn(Text, &Parsed.program)
+	{
 		One.Module = Relative.to_string();
 
 		One.SourceSha256 = Some(SHA.clone());
@@ -136,7 +150,11 @@ pub fn Fn(
 		Out.Conditions.push(One);
 	}
 
-	for mut One in crate::Fact::Declaration::Commands::From::Fn(Text, &Parsed.program) {
+	for mut One in crate::Fact::Declaration::Commands::From::With(
+		Text,
+		&Parsed.program,
+		Enums,
+	) {
 		One.Module = Relative.to_string();
 
 		One.SourceSha256 = Some(SHA.clone());
@@ -148,12 +166,16 @@ pub fn Fn(
 
 	// The prompt and agent folders are upstream knowledge: the collector runs
 	// only on the one pointer file and resolves its own constants and arrays.
-	if Relative.ends_with(crate::Fact::Upstream::PromptLocations::Pointer::Const) {
-		Out.PromptLocations.extend(crate::Fact::Upstream::PromptLocations::Fn::Fn(
-			Text,
-			&Parsed.program,
-			Relative,
-		));
+	if Relative
+		.ends_with(crate::Fact::Upstream::PromptLocations::Pointer::Const)
+	{
+		Out.PromptLocations.extend(
+			crate::Fact::Upstream::PromptLocations::Fn::Fn(
+				Text,
+				&Parsed.program,
+				Relative,
+			),
+		);
 	}
 
 	// The managed-settings and workspace paths are upstream constants: the
@@ -170,9 +192,12 @@ pub fn Fn(
 	// Keybindings and extension points are rows of `FactKind`, interpreted by
 	// the one generic matcher: no bespoke visitor per family. Menus are read
 	// by their own collector because the array form carries no `1.command`.
-	for Hit in
-		crate::Fact::Analysis::Match::Entry::From_With::Fn(Text, &Parsed.program, Kinds, Enums)
-	{
+	for Hit in crate::Fact::Analysis::Match::Entry::From_With::Fn(
+		Text,
+		&Parsed.program,
+		Kinds,
+		Enums,
+	) {
 		*Out.Matched.entry(Hit.ID.clone()).or_insert(0) += 1;
 
 		let Prop = |Name:&str| {
@@ -215,15 +240,17 @@ pub fn Fn(
 			},
 
 			"ExtensionPoints" => {
-				Out.ExtensionPoints.push(Store::Interface::ExtensionPoint::Type {
-					ID:Hit.Key.clone(),
+				Out.ExtensionPoints.push(
+					Store::Interface::ExtensionPoint::Type {
+						ID:Hit.Key.clone(),
 
-					Line:Some(Hit.Line),
+						Line:Some(Hit.Line),
 
-					Module:Relative.to_string(),
+						Module:Relative.to_string(),
 
-					Owner:Relative.to_string(),
-				});
+						Owner:Relative.to_string(),
+					},
+				);
 			},
 
 			"Menus" => {},
@@ -236,7 +263,9 @@ pub fn Fn(
 				Out.Surfaces.push(Store::Inventory::Surface::Type {
 					Derivation:String::from("oxc:getChannel"),
 
-					ID:Store::Inventory::Surface::Id_Of::Fn(&Plane, &Mechanism, &Hit.Key, ""),
+					ID:Store::Inventory::Surface::Id_Of::Fn(
+						&Plane, &Mechanism, &Hit.Key, "",
+					),
 
 					Key:Hit.Key.clone(),
 
@@ -278,7 +307,9 @@ pub fn Fn(
 				Out.Surfaces.push(Store::Inventory::Surface::Type {
 					Derivation:format!("oxc:{}", Hit.ID),
 
-					ID:Store::Inventory::Surface::Id_Of::Fn(&Plane, &Mechanism, &Hit.Key, ""),
+					ID:Store::Inventory::Surface::Id_Of::Fn(
+						&Plane, &Mechanism, &Hit.Key, "",
+					),
 
 					Key:Hit.Key.clone(),
 
@@ -304,7 +335,9 @@ pub fn Fn(
 		}
 	}
 
-	for mut One in crate::Fact::Member::Menus::Fn::Fn(Text, &Parsed.program, Enums) {
+	for mut One in
+		crate::Fact::Member::Menus::Fn::Fn(Text, &Parsed.program, Enums)
+	{
 		One.Module = Relative.to_string();
 
 		Out.Menus.push(One);
@@ -330,19 +363,23 @@ pub fn Fn(
 		Relative,
 	));
 
-	for mut One in crate::Fact::Member::StateFamilies::From::Fn(Text, &Parsed.program) {
+	for mut One in
+		crate::Fact::Member::StateFamilies::From::Fn(Text, &Parsed.program)
+	{
 		One.Module = Relative.to_string();
 
 		Out.StateFamilies.push(One);
 	}
 
-	for mut One in crate::Fact::Member::Events::From::Fn(Text, &Parsed.program) {
+	for mut One in crate::Fact::Member::Events::From::Fn(Text, &Parsed.program)
+	{
 		One.Module = Relative.to_string();
 
 		Out.Events.push(One);
 	}
 
-	Out.Mined.extend(crate::Fact::Analysis::Mine::From::Fn(Text, &Parsed.program));
+	Out.Mined
+		.extend(crate::Fact::Analysis::Mine::From::Fn(Text, &Parsed.program));
 
 	Out
 }

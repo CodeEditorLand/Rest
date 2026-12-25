@@ -5,5 +5,4 @@ pub fn Fn(Each:&[&str]) -> bbtree::unsync::BBTreeSet<String> {
 
 use LibraryRest::Substitute;
 
-use crate::Support::Surface::Fn as Surface;
-use crate::Support::Electron::Fn as Electron;
+use crate::Support::{Electron::Fn as Electron, Surface::Fn as Surface};

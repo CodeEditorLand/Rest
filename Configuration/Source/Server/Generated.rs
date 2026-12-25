@@ -17,9 +17,9 @@
 //! - `MUST` overwrite all four files on every run, so the bytes are a function
 //!   of the tree rather than of what a previous run left (mechanism: `Write!`
 //!   calls `std::fs::write`).
-//! - `MUST` keep the message order deterministic: `NLS::Extract::Read::Modules::Fn` sorts
-//!   files by path and visits calls in source order (mechanism:
-//!   `WalkDir::sort_by_file_name` and `Visit` order).
+//! - `MUST` keep the message order deterministic:
+//!   `NLS::Extract::Read::Modules::Fn` sorts files by path and visits calls in
+//!   source order (mechanism: `WalkDir::sort_by_file_name` and `Visit` order).
 //! - `MUST NOT` write the stylesheet bundle itself (mechanism: `Stylesheet::Fn`
 //!   is the one owner).
 //! - Refuses an I/O, serialisation or stylesheet error as `Err` (mechanism:
@@ -47,7 +47,6 @@ pub mod Tabbed;
 
 #[path = "Generated/Serialize_Data.rs"]
 pub mod Serialize_Data;
-
 
 /// Write the four NLS artefacts upstream's gulp build produces and the compile
 /// cannot.
@@ -115,8 +114,14 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 
 use std::path::Path;
 
-use crate::Server::Stylesheet;
-use crate::Layout;
-use crate::NLS;
-use crate::Server::Generated::Tabbed::Fn as Tabbed;
-use crate::Server::Generated::Serialize_Data::Fn as Serialize_Data;
+use crate::{
+	Layout,
+	NLS,
+	Server::{
+		Generated::{
+			Serialize_Data::Fn as Serialize_Data,
+			Tabbed::Fn as Tabbed,
+		},
+		Stylesheet,
+	},
+};

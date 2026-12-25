@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Vec<Store::Knowledge::FactKind::Type>`: the ten declared fact families
-//!   (`Commands`, `Services`, `Channels`, `ChannelUse`, `RemoteServiceMain`,
-//!   `RemoteServiceShared`, `Proxies`, `Keybindings`, `ExtensionPoints`,
-//!   `Menus`) as `Store::Knowledge::FactKind` rows.
+//! - `Fn() -> Vec<Store::Knowledge::FactKind::Type>`: the ten declared fact
+//!   families (`Commands`, `Services`, `Channels`, `ChannelUse`,
+//!   `RemoteServiceMain`, `RemoteServiceShared`, `Proxies`, `Keybindings`,
+//!   `ExtensionPoints`, `Menus`) as `Store::Knowledge::FactKind` rows.
 //! - `MUST` mark every returned row `Claimed: true` and `Side: "both"`
 //!   (mechanism: `Row` closure).
 //!

@@ -33,9 +33,11 @@ pub fn Fn() {
 			continue;
 		}
 
-		for mut One in
-			LibraryRest::Fact::Member::Menus::Fn::Fn(&Text, &Parsed.program, &Table)
-		{
+		for mut One in LibraryRest::Fact::Member::Menus::Fn::Fn(
+			&Text,
+			&Parsed.program,
+			&Table,
+		) {
 			One.Module = Relative.clone();
 
 			Rows.push(One);

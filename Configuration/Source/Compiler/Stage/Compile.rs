@@ -47,9 +47,11 @@ impl Struct {
 		let Emitted = {
 			let Parser = Configuration::Stage::Parse::Struct::Fn(&self.Config);
 
-			let Options = Configuration::Stage::Transform::Struct::Fn(&self.Config);
+			let Options =
+				Configuration::Stage::Transform::Struct::Fn(&self.Config);
 
-			let Generator = Configuration::Stage::Generate::Struct::Fn(&self.Config);
+			let Generator =
+				Configuration::Stage::Generate::Struct::Fn(&self.Config);
 
 			// Parse, transform and generate in one scope. The AST never
 			// outlives the allocator it borrows, so no lifetime has to be
@@ -90,13 +92,14 @@ impl Struct {
 	}
 }
 
-use std::path::Path;
-use std::time::Instant;
+use std::{path::Path, time::Instant};
 
 use crate::Configuration;
-
-use super::super::Output::Emit;
-use super::Format::Formatted;
-use super::Parse;
-use super::super::Struct;
-use super::super::Output::Write;
+use super::{
+	super::{
+		Output::{Emit, Write},
+		Struct,
+	},
+	Format::Formatted,
+	Parse,
+};

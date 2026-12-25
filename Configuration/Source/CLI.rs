@@ -3,16 +3,16 @@
 //! ## Contract
 //!
 //! - Declares the parser (`Parser::Root`, `Parser::Verb`, `Parser::Version`)
-//!   and the walk the default path runs (`Path::Entry`,
-//!   `Path::Options`, `Path::Parallel`, `Path::Sequential`, `Path::Summary`,
-//!   `Path::Walk`). `Verb::Enum` lists the verb surface (`Walk`, `Compile`,
-//!   `Bundle`, `Watch`, `Land`, `Reach`, `Explore`, `Model`, `Fact`, `History`,
-//!   `Server`, `Artifact`, `Provider`, `WorkbenchBundle`), which clap prints in
-//!   `Rest --help`.
+//!   and the walk the default path runs (`Path::Entry`, `Path::Options`,
+//!   `Path::Parallel`, `Path::Sequential`, `Path::Summary`, `Path::Walk`).
+//!   `Verb::Enum` lists the verb surface (`Walk`, `Compile`, `Bundle`, `Watch`,
+//!   `Land`, `Reach`, `Explore`, `Model`, `Fact`, `History`, `Server`,
+//!   `Artifact`, `Provider`, `WorkbenchBundle`), which clap prints in `Rest
+//!   --help`.
 //! - `MUST` write out every command, long flag and value spelling explicitly;
 //!   the parser is the single definition of the command surface.
-//! - `MUST NOT` re-export a child: a caller names the leaf (`CLI::Path::Walk::Fn`)
-//!   (mechanism: `pub mod` declarations only).
+//! - `MUST NOT` re-export a child: a caller names the leaf
+//!   (`CLI::Path::Walk::Fn`) (mechanism: `pub mod` declarations only).
 //!
 //! ## Limits
 //!

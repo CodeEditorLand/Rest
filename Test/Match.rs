@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Suite over `Fact::Analysis::Match::Entry::From` and `From_With` against the specific
-//!   collectors (`Commands`, `Channels`, `Proxies`, `Services`) and the generic
-//!   `Match` rows (`ExtensionPoints`, `Menus`, `Keybindings`) on parsed
-//!   TypeScript fixtures.
+//! - Suite over `Fact::Analysis::Match::Entry::From` and `From_With` against
+//!   the specific collectors (`Commands`, `Channels`, `Proxies`, `Services`)
+//!   and the generic `Match` rows (`ExtensionPoints`, `Menus`, `Keybindings`)
+//!   on parsed TypeScript fixtures.
 //! - `MUST` make the generic matcher and the hand collector agree on the same
 //!   fixture: the same key, id or service (mechanism: `assert_eq!` on both
 //!   results).
@@ -14,8 +14,8 @@
 //!   `Channels::From` / `From_With`).
 //! - `MUST NOT` emit a hit with an empty key for a malformed, template, numeric
 //!   or unicode argument (mechanism: `Hit.Key` assertion).
-//! - `MUST` keep only declaration shapes in `Fact::Analysis::Mine`: a callee with a
-//!   string or object argument and a name that is not noise (mechanism:
+//! - `MUST` keep only declaration shapes in `Fact::Analysis::Mine`: a callee
+//!   with a string or object argument and a name that is not noise (mechanism:
 //!   `Mine::From`).
 //!
 //! ## Limits
@@ -48,7 +48,6 @@
 #[macro_use]
 #[path = "../Configuration/Source/Template.rs"]
 mod Template;
-
 
 #[path = "Match/Collectors.rs"]
 pub mod Collectors;

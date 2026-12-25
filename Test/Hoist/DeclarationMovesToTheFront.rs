@@ -1,15 +1,16 @@
 /// A top-level declaration moves before the call with the marker prepended.
 #[test]
 pub fn Fn() {
-	let Text = match Hoist::Fn::Fn("console.log(1);\nfunction f() { return 1; }\n")
-		.expect("the module parses")
-	{
-		Hoist::Outcome::Enum::Hoisted(Each) => Each,
+	let Text =
+		match Hoist::Fn::Fn("console.log(1);\nfunction f() { return 1; }\n")
+			.expect("the module parses")
+		{
+			Hoist::Outcome::Enum::Hoisted(Each) => Each,
 
-		Other => {
-			panic!("expected a hoist, got {:?}", Other);
-		},
-	};
+			Other => {
+				panic!("expected a hoist, got {:?}", Other);
+			},
+		};
 
 	assert!(Text.starts_with(Hoist::Marker::Const));
 

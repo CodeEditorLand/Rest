@@ -8,8 +8,8 @@
 //!   one-entry map keyed by a hash of the source path, whose value is `(source
 //!   path, emitted path)`.
 //! - `MUST` write the emitted JavaScript with the default compiler options
-//!   (`Configuration::Request::Compiler::Struct::default`); the `compile` verb is the
-//!   one that takes explicit compiler flags.
+//!   (`Configuration::Request::Compiler::Struct::default`); the `compile` verb
+//!   is the one that takes explicit compiler flags.
 //! - `MUST` place the output under `Output` when one is given, mirroring the
 //!   source's path relative to the working directory, and beside the source
 //!   (extension replaced by `.js`) when `Output` is `None` or empty.
@@ -87,8 +87,9 @@ pub async fn Fn(
 		))
 	})?;
 
-	let Compiler =
-		Compiler::Struct::Fn(Configuration::Request::Compiler::Struct::default());
+	let Compiler = Compiler::Struct::Fn(
+		Configuration::Request::Compiler::Struct::default(),
+	);
 
 	let Produced = Compiler
 		.Compile(Entry, Text, &Destination)

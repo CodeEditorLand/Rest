@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Compile(&self, <File>) -> Result<(), String>`: compiles one pinned
-//!   Editor module into the Rest tree through `Compiler::Lifecycle::Run::One::Fn`, naming the
-//!   file and cause on failure.
+//! - `Compile(&self, <File>) -> Result<(), String>`: compiles one pinned Editor
+//!   module into the Rest tree through `Compiler::Lifecycle::Run::One::Fn`,
+//!   naming the file and cause on failure.
 //!
 //! ## Limits
 //!

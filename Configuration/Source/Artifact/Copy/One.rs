@@ -54,5 +54,4 @@ pub fn Fn(Source:&Path, Destination:&Path, Force:bool) -> Step {
 
 use std::path::Path;
 
-use super::NeedsCopy;
-use super::Step::Enum as Step;
+use super::{NeedsCopy, Step::Enum as Step};

@@ -6,7 +6,12 @@ pub fn Fn() {
 	assert_eq!(Names.len(), 5);
 
 	for Each in &Names {
-		assert_eq!(Policy::Review::Fn(Each), Policy::Decision::Enum::Refuse, "{}", Each);
+		assert_eq!(
+			Policy::Review::Fn(Each),
+			Policy::Decision::Enum::Refuse,
+			"{}",
+			Each
+		);
 	}
 }
 

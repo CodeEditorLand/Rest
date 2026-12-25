@@ -3,19 +3,18 @@
 //! ## Contract
 //!
 //! - `Fn(<domains dir>, <channel file>) -> Result<Vec<Row::Struct>, String>`:
-//!   parses every domain under Mountain's
-//!   `Track/Effect/CreateEffectForRequest` with `syn`, extracts the method
-//!   strings its predicate accepts and the literal arms its effect
-//!   constructor dispatches, and resolves each exact string against the wire
-//!   vocabulary owned by `Common::IPC::Channel`.
+//!   parses every domain under Mountain's `Track/Effect/CreateEffectForRequest`
+//!   with `syn`, extracts the method strings its predicate accepts and the
+//!   literal arms its effect constructor dispatches, and resolves each exact
+//!   string against the wire vocabulary owned by `Common::IPC::Channel`.
 //! - A domain is either a leaf directory `<Name>/` containing `Matches.rs`
 //!   (predicate `Fn`) and normally `CreateEffect.rs` (constructor `Fn`), or a
 //!   legacy flat module `<Name>.rs` containing `Matches` and `CreateEffect`
-//!   under those old names. The domain name is the directory name or file
-//!   stem. A leaf directory and its thin `<Name>.rs` router contribute one
-//!   domain, never duplicate rows.
-//! - Scans only top-level entries of the domains directory: directories
-//!   without `Matches.rs` (such as `Utilities` and `Domains`) are skipped, and
+//!   under those old names. The domain name is the directory name or file stem.
+//!   A leaf directory and its thin `<Name>.rs` router contribute one domain,
+//!   never duplicate rows.
+//! - Scans only top-level entries of the domains directory: directories without
+//!   `Matches.rs` (such as `Utilities` and `Domains`) are skipped, and
 //!   `MainThread`'s subdomain directories are not recursed into. Legacy flat
 //!   files without `Matches` (thin routers) are skipped, and `Utilities.rs` is
 //!   skipped by name.
@@ -98,10 +97,8 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 			continue;
 		}
 
-		let Some(Domain) = Path
-			.file_stem()
-			.and_then(|Each| Each.to_str())
-			.map(str::to_owned)
+		let Some(Domain) =
+			Path.file_stem().and_then(|Each| Each.to_str()).map(str::to_owned)
 		else {
 			continue;
 		};
@@ -112,9 +109,7 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 	// Domain-name order matches the legacy flat-file order; a leaf directory
 	// sorts before a same-named flat module so it owns the domain's rows.
 	Sources.sort_by(|A, B| {
-		A.0.cmp(&B.0)
-			.then_with(|| B.2.cmp(&A.2))
-			.then_with(|| A.1.cmp(&B.1))
+		A.0.cmp(&B.0).then_with(|| B.2.cmp(&A.2)).then_with(|| A.1.cmp(&B.1))
 	});
 
 	let mut Out:Vec<Row::Struct> = Vec::new();
@@ -127,9 +122,13 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 		if Leaf {
 			let MatchesPath = Path.join("Matches.rs");
 
-			let Text = std::fs::read_to_string(&MatchesPath).map_err(|Cause| {
-				format!("effect claims leaf {}: {Cause}", MatchesPath.display())
-			})?;
+			let Text =
+				std::fs::read_to_string(&MatchesPath).map_err(|Cause| {
+					format!(
+						"effect claims leaf {}: {Cause}",
+						MatchesPath.display()
+					)
+				})?;
 
 			let Source = syn::parse_file(&Text).map_err(|Cause| {
 				format!("effect claims leaf {}: {Cause}", MatchesPath.display())
@@ -148,12 +147,13 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 			let EffectPath = Path.join("CreateEffect.rs");
 
 			let EffectSource = if EffectPath.is_file() {
-				let Text = std::fs::read_to_string(&EffectPath).map_err(|Cause| {
-					format!(
-						"effect claims leaf {}: {Cause}",
-						EffectPath.display()
-					)
-				})?;
+				let Text =
+					std::fs::read_to_string(&EffectPath).map_err(|Cause| {
+						format!(
+							"effect claims leaf {}: {Cause}",
+							EffectPath.display()
+						)
+					})?;
 
 				Some(syn::parse_file(&Text).map_err(|Cause| {
 					format!(
@@ -166,8 +166,9 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 			};
 
 			if Claims.is_empty() {
-				if let Some(Effect) =
-					EffectSource.as_ref().and_then(|Source| Function::Fn(Source, "Fn"))
+				if let Some(Effect) = EffectSource
+					.as_ref()
+					.and_then(|Source| Function::Fn(Source, "Fn"))
 				{
 					for Arm in Arms::Fn(&Effect.block.stmts) {
 						Claims.push((Arm, "Exact"));
@@ -248,12 +249,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use super::Contract::Generated;
-use super::Contract::Normalise;
-use super::Contract::Resolves;
-use super::Contract::Row;
-use super::Contract::Wires;
-use super::Syntax::Arms;
-use super::Syntax::Delegates;
-use super::Syntax::Forms;
-use super::Syntax::Function;
+use super::{
+	Contract::{Generated, Normalise, Resolves, Row, Wires},
+	Syntax::{Arms, Delegates, Forms, Function},
+};

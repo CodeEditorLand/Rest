@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Line(&self, <Offset>) -> u32`: the 1-based line of a byte offset,
-//!   clamped to the text length.
+//! - `Line(&self, <Offset>) -> u32`: the 1-based line of a byte offset, clamped
+//!   to the text length.
 //!
 //! ## Limits
 //!

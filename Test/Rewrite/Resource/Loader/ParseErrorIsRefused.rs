@@ -2,13 +2,18 @@
 #[test]
 pub fn Fn() {
 	assert!(
-		Rewrite::Resource::Loader::Fn("const a = new URL(", Rewrite::Resource::Loader::Module::Const)
-			.is_err()
+		Rewrite::Resource::Loader::Fn(
+			"const a = new URL(",
+			Rewrite::Resource::Loader::Module::Const
+		)
+		.is_err()
 	);
 }
 
 use LibraryRest::Rewrite;
 
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
+use crate::Support::{
+	Source::Const as Source,
+	Worker::Const as Worker,
+	WorkerModule::Const as WorkerModule,
+};

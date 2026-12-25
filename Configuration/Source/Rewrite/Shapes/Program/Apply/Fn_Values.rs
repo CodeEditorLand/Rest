@@ -1,6 +1,5 @@
 //! # Rewrite::Shapes::Program::Apply::Fn_Values
 
-
 /// Apply one program set to a module, rendering `Values` into every step's
 /// program before it is placed.
 pub fn Fn(
@@ -94,25 +93,34 @@ pub fn Fn(
 }
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::ArrayPatternElement;
-use oxc_ast::ast::BindingPattern;
-use oxc_ast::ast::CallExpression;
-use oxc_ast::ast::Expression;
-use oxc_ast::ast::ExpressionStatement;
-use oxc_ast::ast::MemberExpression;
-use oxc_ast::ast::NewExpression;
-use oxc_ast::ast::ObjectPattern;
-use oxc_ast::ast::VariableDeclaration;
-use oxc_ast_visit::Visit;
-use oxc_ast_visit::walk;
+use oxc_ast::ast::{
+	ArrayPatternElement,
+	BindingPattern,
+	CallExpression,
+	Expression,
+	ExpressionStatement,
+	MemberExpression,
+	NewExpression,
+	ObjectPattern,
+	VariableDeclaration,
+};
+use oxc_ast_visit::{Visit, walk};
 use oxc_span::SourceType;
 
-use crate::Patch;
-use crate::Rewrite::Shapes::Program::Contract::Find::Enum as Find;
-use crate::Rewrite::Shapes::Program::Contract::Place::Enum as Place;
-use crate::Rewrite::Shapes::Program::Contract::Step::Struct as Step;
-use crate::Rewrite::Shapes::Program::Contract::Outcome::Enum as Outcome;
-use crate::Rewrite::Shapes::Program::Boot::Live::Fn as Live;
-use crate::Rewrite::Shapes::Program::Render::Render_Program::Fn as Render_Program;
-use crate::Rewrite::Shapes::Program::Render::Describe::Fn as Describe;
-use crate::Rewrite::Shapes::Program::Render::Locate::Fn as Locate;
+use crate::{
+	Patch,
+	Rewrite::Shapes::Program::{
+		Boot::Live::Fn as Live,
+		Contract::{
+			Find::Enum as Find,
+			Outcome::Enum as Outcome,
+			Place::Enum as Place,
+			Step::Struct as Step,
+		},
+		Render::{
+			Describe::Fn as Describe,
+			Locate::Fn as Locate,
+			Render_Program::Fn as Render_Program,
+		},
+	},
+};

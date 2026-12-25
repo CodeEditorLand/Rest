@@ -14,8 +14,8 @@
 //!   `Common::RouteShell::Row::Row`: `Variant`, `Page`, `RouteID`, `Routes`,
 //!   `Boot`, `PackName`, `Desktop` (the embedder derived from the route's
 //!   `Shape.Shell`: `desktop` for `Electron`/`Tauri`, else `browser`) and
-//!   `Origin` (`Element/Sky/Source/Shell/RouteShell/Value/ShellTable.ts:<line>` of the declaring
-//!   `Row(...)` call).
+//!   `Origin` (`Element/Sky/Source/Shell/RouteShell/Value/ShellTable.ts:<line>`
+//!   of the declaring `Row(...)` call).
 //! - `MUST` carry the origin of every row so a consumer can point back to the
 //!   upstream `ShellTable` entry (mechanism: `Origin`).
 //! - `MUST` keep declaration order (mechanism: iterate the object properties in

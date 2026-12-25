@@ -1,6 +1,5 @@
 //! # Substitute::Contract::Service::ElectronIPCMainProcessService
 
-
 /// `ElectronIPCMainProcessService` declared for the Tauri-backed provider.
 ///
 /// The upstream class constructs an `IPCElectronClient`, which imports

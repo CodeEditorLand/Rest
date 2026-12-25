@@ -62,8 +62,10 @@ pub fn Fn() {
 		"the timeline has rows for the replayed ids"
 	);
 
-	let Changes =
-		LibraryRest::Fact::Scan::History::Report::Changes::Fn(&[A.clone(), C.clone()]);
+	let Changes = LibraryRest::Fact::Scan::History::Report::Changes::Fn(&[
+		A.clone(),
+		C.clone(),
+	]);
 
 	assert_eq!(Changes.len(), 2, "one change row per revision");
 

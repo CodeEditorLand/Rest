@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Text>, &Program) -> Vec<Store::Contract::Condition::Type>`: records every
-//!   `isWindows`, `isMacintosh`, `isLinux`, `isWeb`, `isNative` identifier
-//!   reference and `process.platform` member read, with `Kind`, `Expression`
-//!   and `Line`.
+//! - `Fn(<Text>, &Program) -> Vec<Store::Contract::Condition::Type>`: records
+//!   every `isWindows`, `isMacintosh`, `isLinux`, `isWeb`, `isNative`
+//!   identifier reference and `process.platform` member read, with `Kind`,
+//!   `Expression` and `Line`.
 //!
 //! ## Limits
 //!

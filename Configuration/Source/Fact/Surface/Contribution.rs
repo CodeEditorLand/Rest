@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `From(&Value, <Extension>, <Relative>) -> Vec<Store::Inventory::Surface::Type>`: one
-//!   surface per entry under the manifest's `contributes` sections, sorted by
-//!   id; plane `Contribution`, mechanism `contributes`, key
-//!   `<Extension>:<Section>:<Entry>`, owner `<Extension>`, provider `Upstream`,
-//!   source `<Relative>`.
+//! - `From(&Value, <Extension>, <Relative>) ->
+//!   Vec<Store::Inventory::Surface::Type>`: one surface per entry under the
+//!   manifest's `contributes` sections, sorted by id; plane `Contribution`,
+//!   mechanism `contributes`, key `<Extension>:<Section>:<Entry>`, owner
+//!   `<Extension>`, provider `Upstream`, source `<Relative>`.
 //! - `MUST` take the entry identifier from the first non-empty string among
 //!   `command`, `id`, `title`, `path`, `language`, `view`, `name` for an array
 //!   entry, and from the object key for a map section (mechanism: `Entry::Fn`).
@@ -48,13 +48,19 @@ pub fn From(
 	let mut Out:Vec<Store::Inventory::Surface::Type> = Vec::new();
 
 	let Mut_Push =
-		|Section:&str, Entry:&str, Out:&mut Vec<Store::Inventory::Surface::Type>| {
+		|Section:&str,
+
+		 Entry:&str,
+
+		 Out:&mut Vec<Store::Inventory::Surface::Type>| {
 			let Key = format!("{Extension}:{Section}:{Entry}");
 
 			Out.push(Store::Inventory::Surface::Type {
 				Derivation:String::from("manifest:contributes"),
 
-				ID:Store::Inventory::Surface::Id_Of::Fn(&Plane, &Mechanism, &Key, ""),
+				ID:Store::Inventory::Surface::Id_Of::Fn(
+					&Plane, &Mechanism, &Key, "",
+				),
 
 				Key,
 

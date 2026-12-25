@@ -11,9 +11,6 @@
 //! - Non-exported functions and exported non-function declarations are skipped.
 //! - Pure AST walk: no errors or refusals.
 
-
-
-
 /// Walks a namespace body and adds each exported function.
 pub fn Fn(
 	Namespace:&str,
@@ -31,7 +28,9 @@ pub fn Fn(
 					if let Declaration::FunctionDeclaration(Function) =
 						&Export.declaration
 					{
-						crate::Schema::API::Add::Fn(Namespace, Function, Text, Out);
+						crate::Schema::API::Add::Fn(
+							Namespace, Function, Text, Out,
+						);
 					}
 				}
 			}
@@ -48,8 +47,6 @@ pub fn Fn(
 	}
 }
 
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::Statement;
-use oxc_ast::ast::TSNamespaceDeclarationBody;
+use oxc_ast::ast::{Declaration, Statement, TSNamespaceDeclarationBody};
 
 use crate::Schema::API::Struct;

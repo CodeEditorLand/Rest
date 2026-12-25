@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(&Path, &[Substitute::Type::Substitution::Struct]) -> Report::Struct`:
-//!   applies every moved family under `Root` with `Bundled = false` and no
-//!   product policy.
+//! - `Fn::Fn(&Path, &[Substitute::Type::Substitution::Struct]) ->
+//!   Report::Struct`: applies every moved family under `Root` with `Bundled =
+//!   false` and no product policy.
 //! - `Policy::Struct<'a>`: the product policy one run holds constant across
 //!   every module (`Contracts`, `Bundled`, `Disable`, `Configure`, `Defines`,
 //!   `Sequential`, `Services`).

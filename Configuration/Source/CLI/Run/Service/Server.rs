@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn() -> anyhow::Result<()>`: compiles the VS Code server tree
-//!   (`Server::Run::Fn::Fn`) and, only when that succeeds, runs `Publish` (the `Tree`
-//!   artefact), `Fact` (one OXC pass writing every fact table), `Model` (the
-//!   Element's projection), and `Publish` again so the recorded `Tree` digest
-//!   is closed over the projected `Model/*.md` files.
+//!   (`Server::Run::Fn::Fn`) and, only when that succeeds, runs `Publish` (the
+//!   `Tree` artefact), `Fact` (one OXC pass writing every fact table), `Model`
+//!   (the Element's projection), and `Publish` again so the recorded `Tree`
+//!   digest is closed over the projected `Model/*.md` files.
 //! - `MUST NOT` run the three follow-up steps when the compile failed
 //!   (mechanism: `Outcome.is_ok()` match).
 //! - Refuses a compile error by returning it (mechanism: `anyhow::Result`).

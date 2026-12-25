@@ -37,7 +37,9 @@ pub fn Fn(Module:&str) -> Vec<Exclusion> {
 		.collect()
 }
 
-use super::Exclusion::Struct as Exclusion;
-use super::Family;
-use super::Kind::Enum as Kind;
-use super::Pattern;
+use super::{
+	Exclusion::Struct as Exclusion,
+	Family,
+	Kind::Enum as Kind,
+	Pattern,
+};

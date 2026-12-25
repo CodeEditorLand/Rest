@@ -39,5 +39,4 @@ pub fn Fn(Package:&Package, Path:&Path) -> bool {
 use std::path::Path;
 
 use crate::Exclude::Pattern;
-
 use super::Package::Struct as Package;

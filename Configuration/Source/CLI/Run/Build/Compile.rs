@@ -7,13 +7,13 @@
 //!   `Minify`, `Mangle`, `StripComments`, `Generated`, `Exclude`, `Define` and
 //!   `DefineFile`.
 //! - `Fn(&Struct) -> anyhow::Result<()>`: builds
-//!   `Configuration::Request::Compile::Struct` from the arguments - `Input`, `Output`,
-//!   `Parallel`, `Exclude`, and `Run::Options::Fn` - runs `Compiler::Lifecycle::Run::Fn`,
-//!   then applies the store's fold rules to the output through `Apply::Defines::Fn`
-//!   and prints the folded and refused counts. The implicit `__DEV__`,
-//!   `__TRACK_DISPOSABLES__` and `__INCREMENT__` globals come from
-//!   `Common::Build::Dev` and `Common::Build::Increment` unless the caller
-//!   explicitly supplied them.
+//!   `Configuration::Request::Compile::Struct` from the arguments - `Input`,
+//!   `Output`, `Parallel`, `Exclude`, and `Run::Options::Fn` - runs
+//!   `Compiler::Lifecycle::Run::Fn`, then applies the store's fold rules to the
+//!   output through `Apply::Defines::Fn` and prints the folded and refused
+//!   counts. The implicit `__DEV__`, `__TRACK_DISPOSABLES__` and
+//!   `__INCREMENT__` globals come from `Common::Build::Dev` and
+//!   `Common::Build::Increment` unless the caller explicitly supplied them.
 //! - Refuses a missing `--Input` or `--Output` at parse time (mechanism:
 //!   required clap arguments) and a compiler error (mechanism:
 //!   `anyhow::Result`); fold refusals are printed, not returned.

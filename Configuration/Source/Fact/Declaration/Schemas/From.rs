@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Text>, <Program>) -> Vec<Store::Contract::Schema::Type>`: every top-level
-//!   interface, type alias, class or enum declaration with name, kind, line,
-//!   members, heritage names and holes.
+//! - `Fn(<Text>, <Program>) -> Vec<Store::Contract::Schema::Type>`: every
+//!   top-level interface, type alias, class or enum declaration with name,
+//!   kind, line, members, heritage names and holes.
 //!
 //! ## Limits
 //!

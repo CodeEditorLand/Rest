@@ -5,13 +5,15 @@ pub fn Fn() {
 
 	let Entry = Directory.path().join("entry.ts");
 
-	let Shared = Directory.path().join("shared.ts");
-
-	std::fs::write(&Shared, "export const Shared = 1;\n")
-		.expect("write shared");
+	std::fs::write(
+		&Directory.path().join("shared.ts"),
+		"export const Shared = 1;\n",
+	)
+	.expect("write shared");
 
 	std::fs::write(
 		&Entry,
+
 		"export async function Load() { return (await import(\"./shared\")).Shared; }\n",
 	)
 	.expect("write entry");
@@ -78,11 +80,14 @@ pub fn Fn() {
 
 	Config.SplitChunks = true;
 
-	let Outcome = Bundle::Rolldown::Struct::Fn()
-		.Build(&Config)
-		.expect("split-chunks bundle");
-
-	assert_eq!(Outcome.BundledFiles.len(), 1);
+	assert_eq!(
+		Bundle::Rolldown::Struct::Fn()
+			.Build(&Config)
+			.expect("split-chunks bundle")
+			.BundledFiles
+			.len(),
+		1
+	);
 
 	let Count_JS = |Root:&std::path::Path| -> usize {
 		walkdir::WalkDir::new(Root)
@@ -107,10 +112,12 @@ pub fn Fn() {
 	);
 }
 
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
+use LibraryRest::{
+	Build,
+	Bundle,
+	Compiler,
+	Configuration,
+	Mangle,
+	NLS,
+	Worker,
+};

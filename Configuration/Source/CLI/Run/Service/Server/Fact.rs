@@ -25,15 +25,17 @@
 /// Scan the layout's source once, write the generated fact tree, forget the
 /// retired `Services` projection, and write the store fact tables.
 pub fn Fn(Store:&str) {
-	let Outcome = match crate::Fact::Scan::Run::Fn::Fn(&crate::Layout::Default::Fn::Fn()) {
-		Ok(Outcome) => Outcome,
+	let Outcome =
+		match crate::Fact::Scan::Run::Fn::Fn(&crate::Layout::Default::Fn::Fn())
+		{
+			Ok(Outcome) => Outcome,
 
-		Err(Why) => {
-			eprintln!("not written: {Why}");
+			Err(Why) => {
+				eprintln!("not written: {Why}");
 
-			return;
-		},
-	};
+				return;
+			},
+		};
 
 	// R17: the facts exist as a generated tree so consumers can read them
 	// without `Knowledge.redb`.
@@ -124,7 +126,8 @@ pub fn Fn(Store:&str) {
 	// R17: the generated tree is the default; the store rows are written only
 	// when the legacy store path is enabled (`LAND_STORE_LEGACY=1`) and the
 	// store exists - nothing is created otherwise.
-	if !(crate::Model::Fact::Legacy::Fn() && std::path::Path::new(Store).is_file())
+	if !(crate::Model::Fact::Legacy::Fn()
+		&& std::path::Path::new(Store).is_file())
 	{
 		println!(
 			"facts	store legacy disabled or absent ({Store}); store fact \

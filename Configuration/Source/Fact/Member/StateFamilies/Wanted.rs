@@ -7,8 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - A suffix test only; the enum must also be `const` for a row to be
-//!   emitted.
+//! - A suffix test only; the enum must also be `const` for a row to be emitted.
 
 /// A family name ends with one of the state-vocabulary suffixes.
 pub(super) fn Fn(Name:&str) -> bool {

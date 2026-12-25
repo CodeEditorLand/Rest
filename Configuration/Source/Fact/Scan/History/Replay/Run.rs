@@ -37,7 +37,8 @@ pub fn Fn(
 			Value.get("Rev").and_then(|Each| Each.as_str()).map(str::to_string)
 		});
 
-	let mut Memo:BBTreeMap<String, super::super::Contract::Receipt::Struct> = BBTreeMap::new();
+	let mut Memo:BBTreeMap<String, super::super::Contract::Receipt::Struct> =
+		BBTreeMap::new();
 
 	let mut Receipts:Vec<super::super::Contract::Receipt::Struct> = Vec::new();
 
@@ -60,7 +61,8 @@ pub fn Fn(
 			continue;
 		}
 
-		let (Text, Blob) = super::super::Git::Blob::Fn(GitRoot, Path, &Each.Rev)?;
+		let (Text, Blob) =
+			super::super::Git::Blob::Fn(GitRoot, Path, &Each.Rev)?;
 
 		let Receipt = match Memo.get(&Blob) {
 			Some(Seen) => {

@@ -12,7 +12,8 @@ pub fn Fn() {
 	// under `Previous` and `Final` does not exist.
 	Write(&Path::new(&Previous).join("prev.txt"), "prev");
 
-	LibraryRest::Server::Staging::Recover::Fn(&Final, &Previous).expect("recovers");
+	LibraryRest::Server::Staging::Recover::Fn(&Final, &Previous)
+		.expect("recovers");
 
 	assert!(Path::new(&Final).join("prev.txt").exists());
 
@@ -22,12 +23,12 @@ pub fn Fn() {
 	// one.
 	Write(&Path::new(&Final).join("live.txt"), "live");
 
-	LibraryRest::Server::Staging::Recover::Fn(&Final, &Previous).expect("no-op");
+	LibraryRest::Server::Staging::Recover::Fn(&Final, &Previous)
+		.expect("no-op");
 
 	assert!(Path::new(&Final).join("live.txt").exists());
 }
 
 use std::path::{Path, PathBuf};
 
-use crate::Support::Fixture::Struct as Fixture;
-use crate::Support::Write::Fn as Write;
+use crate::Support::{Fixture::Struct as Fixture, Write::Fn as Write};

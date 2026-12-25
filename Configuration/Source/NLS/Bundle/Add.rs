@@ -22,5 +22,4 @@ impl Struct {
 }
 
 use crate::NLS::Entry;
-
 use super::Struct;

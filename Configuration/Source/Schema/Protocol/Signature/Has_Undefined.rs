@@ -1,6 +1,5 @@
 //! # Schema::Protocol::Signature::Has_Undefined
 
-
 /// Whether a type is `undefined` or a union containing `undefined`.
 pub(crate) fn Fn(Type:&TSType<'_>) -> bool {
 	match Type {
@@ -8,41 +7,37 @@ pub(crate) fn Fn(Type:&TSType<'_>) -> bool {
 
 		TSType::TSUnionType(Union) => Union.types.iter().any(Fn),
 
-		TSType::TSParenthesizedType(Paren) => {
-			Fn(&Paren.type_annotation)
-		},
+		TSType::TSParenthesizedType(Paren) => Fn(&Paren.type_annotation),
 
 		_ => false,
 	}
 }
 
-use bbtree::unsync::BBTreeMap;
-use bbtree::unsync::BBTreeSet;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
-use oxc_ast::ast::Argument;
-use oxc_ast::ast::BindingPattern;
-use oxc_ast::ast::CallExpression;
-use oxc_ast::ast::Expression;
-use oxc_ast::ast::FormalParameter;
-use oxc_ast::ast::ObjectExpression;
-use oxc_ast::ast::ObjectPropertyKind;
-use oxc_ast::ast::PropertyKey;
-use oxc_ast::ast::TSConditionalType;
-use oxc_ast::ast::TSFunctionType;
-use oxc_ast::ast::TSInterfaceDeclaration;
-use oxc_ast::ast::TSIntersectionType;
-use oxc_ast::ast::TSMethodSignature;
-use oxc_ast::ast::TSSignature;
-use oxc_ast::ast::TSTupleElement;
-use oxc_ast::ast::TSType;
-use oxc_ast::ast::TSTypeAnnotation;
-use oxc_ast::ast::TSTypeName;
-use oxc_ast::ast::TSTypeReference;
-use oxc_ast::ast::TSUnionType;
-use oxc_ast::ast::VariableDeclarator;
-use oxc_ast_visit::Visit;
-use oxc_ast_visit::walk;
-use oxc_span::GetSpan;
-use oxc_span::Span;
-use serde::Deserialize;
-use serde::Serialize;
+use oxc_ast::ast::{
+	Argument,
+	BindingPattern,
+	CallExpression,
+	Expression,
+	FormalParameter,
+	ObjectExpression,
+	ObjectPropertyKind,
+	PropertyKey,
+	TSConditionalType,
+	TSFunctionType,
+	TSInterfaceDeclaration,
+	TSIntersectionType,
+	TSMethodSignature,
+	TSSignature,
+	TSTupleElement,
+	TSType,
+	TSTypeAnnotation,
+	TSTypeName,
+	TSTypeReference,
+	TSUnionType,
+	VariableDeclarator,
+};
+use oxc_ast_visit::{Visit, walk};
+use oxc_span::{GetSpan, Span};
+use serde::{Deserialize, Serialize};

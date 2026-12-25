@@ -22,12 +22,13 @@
 //!   live loop must not hold the Cargo build lock or race that rebuild.
 //! - `Runner`: the live action set - `Land`, `Dev` (the live payload directory
 //!   exported as `RestPayloadDir`) and the product policy
-//!   (`Server::Product::Fn::Fn`, behind a lock so a stylesheet change can refresh
-//!   its `Drag` selectors).
+//!   (`Server::Product::Fn::Fn`, behind a lock so a stylesheet change can
+//!   refresh its `Drag` selectors).
 //! - `Runner::Apply(&self, Kind) -> Result<(), String>`:
-//!   - `Vscode`: compiles the one file into the Rest tree (`Compiler::Lifecycle::Run::One::Fn`
-//!     under the tree profile), then realises the module with the product
-//!     policy and writes the realised bytes when they differ.
+//!   - `Vscode`: compiles the one file into the Rest tree
+//!     (`Compiler::Lifecycle::Run::One::Fn` under the tree profile), then
+//!     realises the module with the product policy and writes the realised
+//!     bytes when they differ.
 //!   - `Rewrite`: compiles the changed TS with OXC (`Transpile::Fn`) into the
 //!     live payload directory (a `Polyfill/` helper re-bundles every polyfill
 //!     entry through Rolldown with the Wind alias, `Program/` plain) or copies
@@ -37,15 +38,17 @@
 //!     source and realises them so the live payload/program is applied to a
 //!     clean base (the markers would otherwise keep the old bytes). A changed
 //!     stylesheet also re-extracts the drag/no-drag selectors from the tree
-//!     (`Rewrite::Shapes::Drag::Extract::Fn` over `Out`, the root the tree build reads) into
-//!     the product policy and, when the selectors changed, recompiles the `Drag`
-//!     titlebar modules and re-runs the tree rewrites so the rendered selector
-//!     lists follow the sheet instead of staying at their first-run values.
+//!     (`Rewrite::Shapes::Drag::Extract::Fn` over `Out`, the root the tree
+//!     build reads) into the product policy and, when the selectors changed,
+//!     recompiles the `Drag` titlebar modules and re-runs the tree rewrites so
+//!     the rendered selector lists follow the sheet instead of staying at their
+//!     first-run values.
 //!   - `Package`: runs turbo's `prepublishOnly` for `@codeeditorland/sky...`
 //!     and the changed package (`--filter=<name>...`), which recompiles Sky and
 //!     its dependencies. Passes `Increment` as the digest of the Rest tree
-//!     (`Store::Runtime::Publish::Digest::Fn`) so `__INCREMENT__` - the service worker cache
-//!     name - changes with the scripts and a new worker installs them.
+//!     (`Store::Runtime::Publish::Digest::Fn`) so `__INCREMENT__` - the service
+//!     worker cache name - changes with the scripts and a new worker installs
+//!     them.
 //!   - `Rust`: runs `cargo build -p Mountain` so the debug binary is refreshed
 //!     (a Tauri dev session restarts the app).
 //!   - `Rest`: runs `cargo build -p Rest` so the compiler binary is refreshed;
@@ -58,9 +61,9 @@
 //!   `pre/index.html` webview shell), the accessor pass (`Expose::Files`:
 //!   writes `vs/workbench/browser/CELExposeAccessor.js`) and the substitute
 //!   pass (`Substitute::Install::Fn`: the telemetry, update and
-//!   extension-gallery providers, the same call `Server::Run::Fn::Fn` makes) over the
-//!   tree; returns how many files changed. Re-running it after a live compile
-//!   restores the substitute modules a watched source edit overwrote.
+//!   extension-gallery providers, the same call `Server::Run::Fn::Fn` makes)
+//!   over the tree; returns how many files changed. Re-running it after a live
+//!   compile restores the substitute modules a watched source edit overwrote.
 //! - Refuses a failed compile or command as `Err(String)`; the caller reports
 //!   it and keeps watching.
 //!

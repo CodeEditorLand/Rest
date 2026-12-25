@@ -1,6 +1,5 @@
 //! # Rewrite::Shapes::Webview::Apply::Patch_Sandbox
 
-
 /// Replace the sandbox call with the explanatory comment.
 pub(crate) fn Fn(Text:&str, Pattern:&str, Label:&str) -> Step {
 	match Text.contains(Marker_Sandbox) {
@@ -11,7 +10,8 @@ pub(crate) fn Fn(Text:&str, Pattern:&str, Label:&str) -> Step {
 		false => {},
 	}
 
-	let Replacement = Hosted::Markdown::Block::FenceBody::Fn(Sandbox_Replacement);
+	let Replacement =
+		Hosted::Markdown::Block::FenceBody::Fn(Sandbox_Replacement);
 
 	let Comment = Replacement.trim_end();
 
@@ -49,6 +49,9 @@ pub(crate) fn Fn(Text:&str, Pattern:&str, Label:&str) -> Step {
 }
 
 use regex::Regex;
-use crate::Rewrite::Shapes::Webview::Contract::Marker_Sandbox::Const as Marker_Sandbox;
-use crate::Rewrite::Shapes::Webview::Patch::Sandbox_Replacement::Const as Sandbox_Replacement;
-use crate::Rewrite::Shapes::Webview::ServiceWorker::Step::Enum as Step;
+
+use crate::Rewrite::Shapes::Webview::{
+	Contract::Marker_Sandbox::Const as Marker_Sandbox,
+	Patch::Sandbox_Replacement::Const as Sandbox_Replacement,
+	ServiceWorker::Step::Enum as Step,
+};

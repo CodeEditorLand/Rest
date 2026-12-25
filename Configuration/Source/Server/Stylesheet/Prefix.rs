@@ -1,6 +1,5 @@
 //! # Server::Stylesheet::Prefix
 
-
 /// The relative path from one directory to another, with a trailing slash.
 pub(crate) fn Fn(From:&std::path::Path, To:&std::path::Path) -> String {
 	let A:Vec<_> = From.components().collect();
@@ -30,14 +29,11 @@ pub(crate) fn Fn(From:&std::path::Path, To:&std::path::Path) -> String {
 	}
 }
 
-use lightningcss::stylesheet::ParserOptions;
-use lightningcss::stylesheet::PrinterOptions;
-use lightningcss::stylesheet::StyleSheet;
-use lightningcss::values::url::Url as CssUrl;
-use lightningcss::visit_types;
-use lightningcss::visitor::Visit;
-use lightningcss::visitor::VisitTypes;
-use lightningcss::visitor::Visitor;
+use lightningcss::{
+	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
+	values::url::Url as CssUrl,
+	visit_types,
+	visitor::{Visit, VisitTypes, Visitor},
+};
 
-use crate::Server::File;
-use crate::Layout;
+use crate::{Layout, Server::File};

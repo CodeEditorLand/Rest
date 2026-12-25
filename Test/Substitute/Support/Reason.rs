@@ -15,7 +15,9 @@ pub fn Fn(Each:&Substitute::Type::Substitution::Struct) -> String {
 
 use LibraryRest::Substitute;
 
-use crate::Support::Electron::Fn as Electron;
-use crate::Support::Shared::Fn as Shared;
-use crate::Support::Contract::Fn as Contract;
-use crate::Support::Write::Fn as Write;
+use crate::Support::{
+	Contract::Fn as Contract,
+	Electron::Fn as Electron,
+	Shared::Fn as Shared,
+	Write::Fn as Write,
+};

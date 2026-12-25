@@ -1,6 +1,5 @@
 //! # Substitute::Infer::Declare
 
-
 /// Record the names one declaration binds.
 pub(crate) fn Fn(Each:&Declaration, Surface:&mut Surface) {
 	match Each {
@@ -54,10 +53,11 @@ pub(crate) fn Fn(Each:&Declaration, Surface:&mut Surface) {
 
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::ImportOrExportKind;
-use oxc_ast::ast::ModuleExportName;
-use oxc_ast::ast::Statement;
+use oxc_ast::ast::{
+	Declaration,
+	ImportOrExportKind,
+	ModuleExportName,
+	Statement,
+};
 
-use crate::Substitute::Type;
-use crate::Substitute::Infer::Surface::Struct as Surface;
+use crate::Substitute::{Infer::Surface::Struct as Surface, Type};

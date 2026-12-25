@@ -35,7 +35,8 @@ pub fn Fn(Root:&Path) -> Vec<String> {
 			continue;
 		}
 
-		let Kind = match Syntactic::TypeScript::SourceType::Fn::Fn(Entry.path()) {
+		let Kind = match Syntactic::TypeScript::SourceType::Fn::Fn(Entry.path())
+		{
 			Some(Kind) => Kind,
 
 			None => continue,

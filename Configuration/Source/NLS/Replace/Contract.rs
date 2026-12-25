@@ -5,8 +5,8 @@
 //! - `Hit`: one replaced call span (`Start`, `End`, `Replacement`).
 //! - `Format_One`: the self-contained formatter for one `localize` call with a
 //!   non-literal trailing argument.
-//! - `Format_Two`: the self-contained formatter for one `localize2` call with
-//!   a non-literal trailing argument.
+//! - `Format_Two`: the self-contained formatter for one `localize2` call with a
+//!   non-literal trailing argument.
 //!
 //! ## Limits
 //!

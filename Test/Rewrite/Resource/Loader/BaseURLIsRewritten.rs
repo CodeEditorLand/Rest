@@ -1,8 +1,11 @@
 /// The loader base URL is rewritten to the application origin with the marker.
 #[test]
 pub fn Fn() {
-	let Text = match Rewrite::Resource::Loader::Fn(Source, Rewrite::Resource::Loader::Module::Const)
-		.expect("the module parses")
+	let Text = match Rewrite::Resource::Loader::Fn(
+		Source,
+		Rewrite::Resource::Loader::Module::Const,
+	)
+	.expect("the module parses")
 	{
 		Rewrite::Contract::Outcome::Enum::Rewritten(Each) => Each,
 
@@ -22,6 +25,8 @@ pub fn Fn() {
 
 use LibraryRest::Rewrite;
 
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
+use crate::Support::{
+	Source::Const as Source,
+	Worker::Const as Worker,
+	WorkerModule::Const as WorkerModule,
+};

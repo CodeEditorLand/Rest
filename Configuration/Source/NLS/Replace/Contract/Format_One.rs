@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const: &str`: the self-contained formatter for one `localize` call with
-//!   a non-literal trailing argument.
+//! - `Const: &str`: the self-contained formatter for one `localize` call with a
+//!   non-literal trailing argument.
 //!
 //! ## Limits
 //!

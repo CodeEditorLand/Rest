@@ -1,6 +1,5 @@
 //! # Substitute::Contract::Scanner::ExtensionScannerService
 
-
 /// The electron-browser extension scanner declared for the common
 /// Mountain-backed provider.
 ///
@@ -31,5 +30,7 @@ pub fn Fn() -> Type::Substitution::Struct {
 	}
 }
 
-use crate::Substitute::Type;
-use crate::Substitute::Contract::Scanner::ScannerBindings::Fn as ScannerBindings;
+use crate::Substitute::{
+	Contract::Scanner::ScannerBindings::Fn as ScannerBindings,
+	Type,
+};

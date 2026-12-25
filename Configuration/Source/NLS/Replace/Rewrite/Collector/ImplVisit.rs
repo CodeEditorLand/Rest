@@ -28,5 +28,4 @@ impl<'a> Visit<'a> for Collector<'a> {
 use oxc_ast::ast::CallExpression;
 use oxc_ast_visit::{Visit, walk};
 
-use super::Struct as Collector;
-use super::super::super::Contract::Hit::Struct as Hit;
+use super::{super::super::Contract::Hit::Struct as Hit, Struct as Collector};

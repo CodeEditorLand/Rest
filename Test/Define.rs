@@ -42,7 +42,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-
 #[path = "Define/Support.rs"]
 pub mod Support;
 #[path = "Define/Fn.rs"]

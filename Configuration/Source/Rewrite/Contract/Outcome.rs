@@ -1,8 +1,5 @@
 //! # Rewrite::Contract::Outcome
 
-
-
-
 /// What one rewrite did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {

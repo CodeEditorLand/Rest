@@ -1,13 +1,13 @@
-/// `NLS::Extract::Read::Messages` keeps every default in source order (repeats included) and
-/// `NLS::Extract::Read::Tree` walks a compiled tree while skipping generated message files and
-/// declaration files.
+/// `NLS::Extract::Read::Messages` keeps every default in source order (repeats
+/// included) and `NLS::Extract::Read::Tree` walks a compiled tree while
+/// skipping generated message files and declaration files.
 #[test]
 pub fn Fn() {
-	let Source = "localize('a', 'First');\nlocalize2('b', 'Second');\nlocalize('a', \
-		 'Again');\n";
-
 	assert_eq!(
-		NLS::Extract::Read::Messages::Fn(Source),
+		NLS::Extract::Read::Messages::Fn(
+			"localize('a', 'First');\nlocalize2('b', 'Second');\nlocalize('a', \
+		 'Again');\n"
+		),
 		vec!["First", "Second", "Again"]
 	);
 
@@ -34,13 +34,18 @@ pub fn Fn() {
 	)
 	.expect("write declaration");
 
-	assert_eq!(NLS::Extract::Read::Tree::Fn(Directory.path()), vec!["A", "B", "C"]);
+	assert_eq!(
+		NLS::Extract::Read::Tree::Fn(Directory.path()),
+		vec!["A", "B", "C"]
+	);
 }
 
-use LibraryRest::Build;
-use LibraryRest::Bundle;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
-use LibraryRest::Mangle;
-use LibraryRest::NLS;
-use LibraryRest::Worker;
+use LibraryRest::{
+	Build,
+	Bundle,
+	Compiler,
+	Configuration,
+	Mangle,
+	NLS,
+	Worker,
+};

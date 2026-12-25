@@ -3,8 +3,11 @@
 pub fn Fn() {
 	let Allocator = Allocator::default();
 
-	let Parsed =
-		Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, Text, SourceType::ts());
+	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
+		&Allocator,
+		Text,
+		SourceType::ts(),
+	);
 
 	assert!(
 		Parsed.diagnostics.is_empty(),
@@ -44,8 +47,11 @@ pub fn Fn() {
 		Call.iter().map(|Each| &Each.ID).collect::<Vec<_>>()
 	);
 
-	let API =
-		LibraryRest::Fact::Surface::VSCodeAPI::From::Fn(Text, &Parsed.program, "fixture.ts");
+	let API = LibraryRest::Fact::Surface::VSCodeAPI::From::Fn(
+		Text,
+		&Parsed.program,
+		"fixture.ts",
+	);
 
 	assert!(
 		API.iter().any(|Each| {
@@ -77,7 +83,6 @@ pub fn Fn() {
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;
 
 use crate::Support::Text::Const as Text;

@@ -1,6 +1,5 @@
 //! # Server::Product::Fn
 
-
 /// Resolve the policy for `Out` under the caller's gates.
 pub fn Fn(Out:&Path, Disable:bool, DisableUIFixes:bool) -> Struct {
 	let Variant = crate::Define::Variant::Fn();
@@ -11,7 +10,19 @@ pub fn Fn(Out:&Path, Disable:bool, DisableUIFixes:bool) -> Struct {
 
 	let Resolved = Resolve(Store, Variant.as_deref());
 
+	// The build driver supplies `LandBundleMode` (`bundled` or `modules`).
+	// Bundled products must keep their static imports for Rolldown; applying
+	// the modules-mode sequential loader would leave runtime dynamic imports
+	// pointing at modules that are not in the bundle.
+	let Bundled = matches!(
+		std::env::var("LandBundleMode").ok().as_deref().map(str::trim),
+
+		Some(Value) if Value.eq_ignore_ascii_case("bundled")
+	);
+
 	Struct {
+		Bundled,
+
 		Defines:match crate::Define::Rules::Fn(Store, Variant.as_deref()) {
 			Ok(Each) => Each,
 
@@ -40,14 +51,18 @@ pub fn Fn(Out:&Path, Disable:bool, DisableUIFixes:bool) -> Struct {
 
 use std::path::Path;
 
-use crate::Apply;
-use crate::Configure;
-use crate::Define;
-use crate::Disable;
-use crate::Realize;
-use crate::Rewrite;
-use crate::Sequential;
-use crate::Substitute;
-use crate::Server::Product::Resolved::Struct as Resolved;
-use crate::Server::Product::Resolve::Fn as Resolve;
-use crate::Server::Product::Struct as Struct;
+use crate::{
+	Apply,
+	Configure,
+	Define,
+	Disable,
+	Realize,
+	Rewrite,
+	Sequential,
+	Server::Product::{
+		Resolve::Fn as Resolve,
+		Resolved::Struct as Resolved,
+		Struct,
+	},
+	Substitute,
+};

@@ -1,6 +1,5 @@
 //! # Schema::Collect::Interface_Collector::ImplVisit: Visit for Struct
 
-
 impl<'a> Visit<'a> for Struct<'a> {
 	fn visit_ts_interface_declaration(
 		&mut self,
@@ -45,50 +44,54 @@ impl<'a> Visit<'a> for Struct<'a> {
 	}
 }
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
 use oxc_allocator::Allocator;
-use oxc_ast::ast::BindingPattern;
-use oxc_ast::ast::BindingRestElement;
-use oxc_ast::ast::CallExpression;
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::Expression;
-use oxc_ast::ast::FormalParameter;
-use oxc_ast::ast::FormalParameterKind;
-use oxc_ast::ast::FormalParameterRest;
-use oxc_ast::ast::FormalParameters;
-use oxc_ast::ast::ObjectExpression;
-use oxc_ast::ast::ObjectPropertyKind;
-use oxc_ast::ast::PropertyKey;
-use oxc_ast::ast::Statement;
-use oxc_ast::ast::TSInterfaceDeclaration;
-use oxc_ast::ast::TSMethodSignature;
-use oxc_ast::ast::TSMethodSignatureKind;
-use oxc_ast::ast::TSModuleBlock;
-use oxc_ast::ast::TSNamespaceDeclaration;
-use oxc_ast::ast::TSNamespaceDeclarationBody;
-use oxc_ast::ast::TSPropertySignature;
-use oxc_ast::ast::TSSignature;
-use oxc_ast::ast::TSType;
-use oxc_ast::ast::TSTypeAnnotation;
-use oxc_ast::ast::TSTypeName;
-use oxc_ast::ast::VariableDeclarator;
-use oxc_ast::builder::AstBuilder;
-use oxc_ast_visit::Visit;
-use oxc_ast_visit::walk;
-use oxc_codegen::Codegen;
-use oxc_codegen::Context;
-use oxc_codegen::Gen;
-use oxc_span::GetSpan;
-use oxc_span::SPAN;
-use oxc_span::SourceType;
-use serde::Deserialize;
-use serde::Serialize;
-use crate::Schema::Shape::Interface::Struct as Interface;
-use crate::Schema::Shape::Field::Struct as Field;
-use crate::Schema::Shape::Method::Struct as Method;
-use crate::Schema::Build::Property_Field::Fn as Property_Field;
-use crate::Schema::Build::Method_Signature::Fn as Method_Signature;
+use oxc_ast::{
+	ast::{
+		BindingPattern,
+		BindingRestElement,
+		CallExpression,
+		Declaration,
+		Expression,
+		FormalParameter,
+		FormalParameterKind,
+		FormalParameterRest,
+		FormalParameters,
+		ObjectExpression,
+		ObjectPropertyKind,
+		PropertyKey,
+		Statement,
+		TSInterfaceDeclaration,
+		TSMethodSignature,
+		TSMethodSignatureKind,
+		TSModuleBlock,
+		TSNamespaceDeclaration,
+		TSNamespaceDeclarationBody,
+		TSPropertySignature,
+		TSSignature,
+		TSType,
+		TSTypeAnnotation,
+		TSTypeName,
+		VariableDeclarator,
+	},
+	builder::AstBuilder,
+};
+use oxc_ast_visit::{Visit, walk};
+use oxc_codegen::{Codegen, Context, Gen};
+use oxc_span::{GetSpan, SPAN, SourceType};
+use serde::{Deserialize, Serialize};
+
+use crate::Schema::{
+	Build::{
+		Method_Signature::Fn as Method_Signature,
+		Property_Field::Fn as Property_Field,
+	},
+	Shape::{
+		Field::Struct as Field,
+		Interface::Struct as Interface,
+		Method::Struct as Method,
+	},
+};
 use super::Struct;

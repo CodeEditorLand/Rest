@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Value) -> Map<String, Value>`: flattens `package.nls.json` into
-//!   `key -> message`, accepting a string or a `{ "message": ... }` entry.
+//! - `Fn(&Value) -> Map<String, Value>`: flattens `package.nls.json` into `key
+//!   -> message`, accepting a string or a `{ "message": ... }` entry.
 //!
 //! ## Limits
 //!

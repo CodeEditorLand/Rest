@@ -36,7 +36,8 @@ pub fn Fn(Root:&Path) -> Vec<Module> {
 			continue;
 		}
 
-		let Kind = match Syntactic::TypeScript::SourceType::Fn::Fn(Entry.path()) {
+		let Kind = match Syntactic::TypeScript::SourceType::Fn::Fn(Entry.path())
+		{
 			Some(Kind) => Kind,
 
 			None => continue,
@@ -66,6 +67,7 @@ pub fn Fn(Root:&Path) -> Vec<Module> {
 
 use std::path::Path;
 
-use super::super::Contract::Module::Struct as Module;
-use super::super::Helper::Module_ID;
-use super::super::Helper::Module_Of;
+use super::super::{
+	Contract::Module::Struct as Module,
+	Helper::{Module_ID, Module_Of},
+};

@@ -26,9 +26,10 @@
 //!
 //! - `Fn::Fn` collects only side-effect import declarations and ignores other
 //!   statements; it does not require the whole body to be imports.
-//! - The generated loader comes from `Sequential/Loader.ts`; it awaits each
-//!   import in turn, logs progress, registers `UserDataInitializationService`
-//!   and re-exports `main` from `./electron-browser/desktop.main.js`.
+//! - The generated loader comes from `Sequential/Loader.ts`; it preloads every
+//!   top-level module in parallel, awaits each import in order, logs progress,
+//!   registers `UserDataInitializationService` and re-exports `main` from
+//!   `./electron-browser/desktop.main.js`.
 //! - `Fn::Fn` never returns `Outcome::Enum::Refused`; parse failures are `Err`
 //!   diagnostics.
 //! - `Selection::Struct.Entry` and `Selection::Struct.Module` are owned

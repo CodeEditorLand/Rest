@@ -141,9 +141,4 @@ use crate::{
 	Compiler::{self, Metric},
 	Configuration,
 };
-
-use super::Diagnostic;
-use super::Driver;
-use super::Failure;
-use super::Summary;
-use super::Walk;
+use super::{Diagnostic, Driver, Failure, Summary, Walk};

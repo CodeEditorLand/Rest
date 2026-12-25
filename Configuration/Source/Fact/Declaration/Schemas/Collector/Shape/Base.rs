@@ -2,13 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Base(&mut self, <Kind>, <Name>, <Span>) -> Store::Contract::Schema::Type`: builds a
-//!   schema row with the common defaults and the line of the span start.
+//! - `Base(&mut self, <Kind>, <Name>, <Span>) ->
+//!   Store::Contract::Schema::Type`: builds a schema row with the common
+//!   defaults and the line of the span start.
 //!
 //! ## Limits
 //!
-//! - `ID`, `Module` and `Side` are left empty; `Extends`, `Holes` and
-//!   `Members` start empty.
+//! - `ID`, `Module` and `Side` are left empty; `Extends`, `Holes` and `Members`
+//!   start empty.
 
 impl<'a> Struct<'a> {
 	/// Build a schema row with the common defaults.

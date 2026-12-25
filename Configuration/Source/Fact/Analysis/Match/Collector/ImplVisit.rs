@@ -310,5 +310,7 @@ use oxc_ast::ast::{
 use oxc_ast_visit::{Visit, walk};
 use oxc_syntax::scope::ScopeFlags;
 
-use super::Struct as Collector;
-use super::super::{Callee, Extract, Hit, Target};
+use super::{
+	super::{Callee, Extract, Hit, Target},
+	Struct as Collector,
+};

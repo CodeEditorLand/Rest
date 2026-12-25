@@ -1,10 +1,11 @@
 //! # Server::Product::Disable_Row
 
-
 /// One `Disable` Freeze row as a disable selection: `Target` is the module,
 /// `Key` the subject name and `Value` the JSON string `Capability` or
 /// `Contribution` (the kind and name may be swapped).
-pub(crate) fn Fn(Row:&Store::Build::Freeze::Type) -> Option<Disable::Selection::Struct> {
+pub(crate) fn Fn(
+	Row:&Store::Build::Freeze::Type,
+) -> Option<Disable::Selection::Struct> {
 	let Kind = match serde_json::from_str::<serde_json::Value>(&Row.Value) {
 		Ok(serde_json::Value::String(Text)) => Text,
 
@@ -28,24 +29,27 @@ pub(crate) fn Fn(Row:&Store::Build::Freeze::Type) -> Option<Disable::Selection::
 		},
 	};
 
-	let Subject = match Kind.as_str() {
-		"Capability" => Disable::Subject::Enum::Capability(Name),
+	Some(Disable::Selection::Struct {
+		Subject:match Kind.as_str() {
+			"Capability" => Disable::Subject::Enum::Capability(Name),
 
-		"Contribution" => Disable::Subject::Enum::Contribution(Name),
+			"Contribution" => Disable::Subject::Enum::Contribution(Name),
 
-		_ => return None,
-	};
-
-	Some(Disable::Selection::Struct { Subject, Module:Row.Target.clone() })
+			_ => return None,
+		},
+		Module:Row.Target.clone(),
+	})
 }
 
 use std::path::Path;
 
-use crate::Apply;
-use crate::Configure;
-use crate::Define;
-use crate::Disable;
-use crate::Realize;
-use crate::Rewrite;
-use crate::Sequential;
-use crate::Substitute;
+use crate::{
+	Apply,
+	Configure,
+	Define,
+	Disable,
+	Realize,
+	Rewrite,
+	Sequential,
+	Substitute,
+};

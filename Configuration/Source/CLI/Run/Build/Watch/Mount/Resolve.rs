@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(Mounts, Request_Path) -> Option<PathBuf>`: strips the query and
-//!   fragment, rejects `..` segments and rooted paths, normalizes the
-//!   workbench spellings, maps `/` to `index.html`, and matches the longest
-//!   mounted `Url` prefix; `None` when nothing owns the path or the request
-//!   names a directory.
+//!   fragment, rejects `..` segments and rooted paths, normalizes the workbench
+//!   spellings, maps `/` to `index.html`, and matches the longest mounted `Url`
+//!   prefix; `None` when nothing owns the path or the request names a
+//!   directory.
 //!
 //! ## Limits
 //!
@@ -105,5 +105,4 @@ pub fn Fn(Mounts:&[Entry], Request_Path:&str) -> Option<PathBuf> {
 
 use std::path::PathBuf;
 
-use super::Normalize;
-use super::Struct as Entry;
+use super::{Normalize, Struct as Entry};

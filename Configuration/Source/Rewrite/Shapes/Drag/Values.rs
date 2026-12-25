@@ -1,7 +1,7 @@
 //! # Rewrite::Shapes::Drag::Values
 
-
-/// The placeholder values `Rewrite::Shapes::Program` renders the `Drag` payload with.
+/// The placeholder values `Rewrite::Shapes::Program` renders the `Drag` payload
+/// with.
 pub fn Fn(Selectors:&Selectors) -> [(&'static str, String); 2] {
 	[
 		(Drag_Token, JSON(&Selectors.Drag)),
@@ -9,19 +9,18 @@ pub fn Fn(Selectors:&Selectors) -> [(&'static str, String); 2] {
 	]
 }
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
-use lightningcss::properties::Property;
-use lightningcss::properties::custom::CustomPropertyName;
-use lightningcss::rules::CssRule;
-use lightningcss::rules::CssRuleList;
-use lightningcss::rules::style::StyleRule;
-use lightningcss::stylesheet::ParserOptions;
-use lightningcss::stylesheet::PrinterOptions;
-use lightningcss::stylesheet::StyleSheet;
-use lightningcss::traits::ToCss;
-use crate::Rewrite::Shapes::Drag::Drag_Token::Const as Drag_Token;
-use crate::Rewrite::Shapes::Drag::No_Drag_Token::Const as No_Drag_Token;
-use crate::Rewrite::Shapes::Drag::Selectors::Struct as Selectors;
-use crate::Rewrite::Shapes::Drag::JSON::Fn as JSON;
+use lightningcss::{
+	properties::{Property, custom::CustomPropertyName},
+	rules::{CssRule, CssRuleList, style::StyleRule},
+	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
+	traits::ToCss,
+};
+
+use crate::Rewrite::Shapes::Drag::{
+	Drag_Token::Const as Drag_Token,
+	JSON::Fn as JSON,
+	No_Drag_Token::Const as No_Drag_Token,
+	Selectors::Struct as Selectors,
+};

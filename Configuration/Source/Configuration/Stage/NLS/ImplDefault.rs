@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Default`: `SourceLang` and `Languages` are `en`, `OutputDir` is `out/nls`,
-//!   `KeyPattern` is `*.nls.*`, `Inline` is `false`.
+//! - `Default`: `SourceLang` and `Languages` are `en`, `OutputDir` is
+//!   `out/nls`, `KeyPattern` is `*.nls.*`, `Inline` is `false`.
 //!
 //! ## Limits
 //!

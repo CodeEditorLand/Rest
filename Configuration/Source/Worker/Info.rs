@@ -19,9 +19,7 @@
 //! - Does not validate that `<SourcePath>` exists or that `<OutputPath>` is
 //!   writable.
 
-
 pub mod Fn;
-
 
 /// One detected worker file.
 #[derive(Debug, Clone)]

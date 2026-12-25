@@ -29,7 +29,6 @@ pub fn Fn(Module:&str, Text:&str) -> Realize::Outcome::Enum {
 	)
 }
 
-use LibraryRest::Realize;
-use LibraryRest::Substitute;
+use LibraryRest::{Realize, Substitute};
 
 use crate::Support::Contracts::Fn as Contracts;

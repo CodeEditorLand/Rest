@@ -24,7 +24,8 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 		SourceType::unambiguous(),
 	);
 
-	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
+	let Errors:Vec<String> =
+		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
 		true => {},
@@ -125,7 +126,8 @@ use oxc_ast_visit::Visit;
 use oxc_span::SourceType;
 
 use crate::Patch;
-
-use super::Marker::Const as Marker;
-use super::Outcome::Enum as Outcome;
-use super::Refs::Struct as Refs;
+use super::{
+	Marker::Const as Marker,
+	Outcome::Enum as Outcome,
+	Refs::Struct as Refs,
+};

@@ -11,51 +11,73 @@ pub fn Fn() {
 		return;
 	}
 
-	let Services = LibraryRest::Model::Plan::Projection::Services::Fn(&Store, "working-tree")
-		.expect("renders");
+	let Services = LibraryRest::Model::Plan::Projection::Services::Fn(
+		&Store,
+		"working-tree",
+	)
+	.expect("renders");
 
 	Projected(ElementDir, "Services.md", &Services);
 
-	let Channels = LibraryRest::Model::Plan::Projection::Channels::Fn(&Store, "working-tree")
-		.expect("renders");
+	let Channels = LibraryRest::Model::Plan::Projection::Channels::Fn(
+		&Store,
+		"working-tree",
+	)
+	.expect("renders");
 
 	Projected(ElementDir, "Channels.md", &Channels);
 
-	let Schemas = LibraryRest::Model::Plan::Projection::Schemas::Fn(&Store, "working-tree")
-		.expect("renders");
+	let Schemas = LibraryRest::Model::Plan::Projection::Schemas::Fn(
+		&Store,
+		"working-tree",
+	)
+	.expect("renders");
 
 	Projected(ElementDir, "Schemas.md", &Schemas);
 
-	let Proxies = LibraryRest::Model::Plan::Projection::Proxies::Fn(&Store, "working-tree")
-		.expect("renders");
+	let Proxies = LibraryRest::Model::Plan::Projection::Proxies::Fn(
+		&Store,
+		"working-tree",
+	)
+	.expect("renders");
 
 	Projected(ElementDir, "Proxies.md", &Proxies);
 
-	let Conditions =
-		LibraryRest::Model::Plan::Projection::Conditions::Fn(&Store, "working-tree")
-			.expect("renders");
+	let Conditions = LibraryRest::Model::Plan::Projection::Conditions::Fn(
+		&Store,
+		"working-tree",
+	)
+	.expect("renders");
 
 	Projected(ElementDir, "Conditions.md", &Conditions);
 
-	let Commands = LibraryRest::Model::Plan::Projection::Commands::Fn(&Store, "working-tree")
-		.expect("renders");
+	let Commands = LibraryRest::Model::Plan::Projection::Commands::Fn(
+		&Store,
+		"working-tree",
+	)
+	.expect("renders");
 
 	Projected(ElementDir, "Commands.md", &Commands);
 
-	let Extensions =
-		LibraryRest::Model::Plan::Projection::Extensions::Fn(&Store, "working-tree")
-			.expect("renders");
+	let Extensions = LibraryRest::Model::Plan::Projection::Extensions::Fn(
+		&Store,
+		"working-tree",
+	)
+	.expect("renders");
 
 	Projected(ElementDir, "Extensions.md", &Extensions);
 
-	let Workarounds =
-		LibraryRest::Model::Plan::Projection::Workarounds::Fn(&Store, "working-tree")
-			.expect("renders");
+	let Workarounds = LibraryRest::Model::Plan::Projection::Workarounds::Fn(
+		&Store,
+		"working-tree",
+	)
+	.expect("renders");
 
 	Projected(ElementDir, "Workarounds.md", &Workarounds);
 
 	// Every declared workaround's Cause resolves to a declared row.
-	let Unresolved = Store::Workflow::Workaround::Unresolved::Fn(&Store).expect("resolves");
+	let Unresolved =
+		Store::Workflow::Workaround::Unresolved::Fn(&Store).expect("resolves");
 
 	assert!(
 		Unresolved.is_empty(),
@@ -64,7 +86,8 @@ pub fn Fn() {
 	);
 
 	// A closed cause must not keep an open workaround row.
-	let Stale = Store::Workflow::Workaround::Stale::Fn(&Store).expect("stale check runs");
+	let Stale = Store::Workflow::Workaround::Stale::Fn(&Store)
+		.expect("stale check runs");
 
 	assert!(
 		Stale.is_empty(),
@@ -79,7 +102,8 @@ pub fn Fn() {
 		.filter(|Each| Each.Element == "Rest")
 		.count();
 
-	let Census = Store::Workflow::Workaround::Census::Fn(&Store).expect("census runs");
+	let Census =
+		Store::Workflow::Workaround::Census::Fn(&Store).expect("census runs");
 
 	let Rest_Census = Census
 		.iter()
@@ -168,8 +192,11 @@ pub fn Fn() {
 		);
 	}
 
-	let Requirement_Text =
-		Store::Build::Model::Requirement::Fn("Rest", "working-tree", &Requirement);
+	let Requirement_Text = Store::Build::Model::Requirement::Fn(
+		"Rest",
+		"working-tree",
+		&Requirement,
+	);
 
 	Projected(ElementDir, "Requirement.md", &Requirement_Text);
 

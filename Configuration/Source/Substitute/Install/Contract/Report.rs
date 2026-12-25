@@ -1,6 +1,5 @@
 //! # Substitute::Install::Contract::Report
 
-
 /// What one install run wrote.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Struct {
@@ -14,9 +13,6 @@ pub struct Struct {
 	pub Refused:Vec<String>,
 }
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
-use crate::Substitute::Contract;
-use crate::Substitute::Materialize;
-use crate::Substitute::Type;
+use crate::Substitute::{Contract, Materialize, Type};

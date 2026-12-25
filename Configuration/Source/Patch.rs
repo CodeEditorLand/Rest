@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn::Fn(Source: &str, Edits: &[Edit::Struct]) -> Result<String,
-//!   Refusal::Enum>`: applies an ordered, non-overlapping set of byte-span edits
-//!   to `<Source>` and returns the new text, or refuses the whole set.
+//!   Refusal::Enum>`: applies an ordered, non-overlapping set of byte-span
+//!   edits to `<Source>` and returns the new text, or refuses the whole set.
 //! - `Edit::Struct`: `Start`, `End`, `Expected` and `Replacement` for one span.
 //! - `MUST` verify `Expected` matches the bytes at each span before replacing
 //!   them (mechanism: `Source[Start..End] == Expected`).

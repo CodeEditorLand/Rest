@@ -32,31 +32,38 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 								let Line = self.Lines.Line(Start);
 
-								self.Out.push(Store::Inventory::Surface::Type {
-									Derivation:String::from("oxc:channel-call"),
+								self.Out.push(
+									Store::Inventory::Surface::Type {
+										Derivation:String::from(
+											"oxc:channel-call",
+										),
 
-									ID:Store::Inventory::Surface::Id_Of::Fn(
-										&Plane, &Mechanism, &Key, "",
-									),
+										ID:Store::Inventory::Surface::Id_Of::Fn(
+											&Plane, &Mechanism, &Key, "",
+										),
 
-									Key,
+										Key,
 
-									Mechanism,
+										Mechanism,
 
-									Method:String::new(),
+										Method:String::new(),
 
-									Owner:String::new(),
+										Owner:String::new(),
 
-									Plane,
+										Plane,
 
-									Provider:String::from("Unknown"),
+										Provider:String::from("Unknown"),
 
-									Signature:String::from(Receiver),
+										Signature:String::from(Receiver),
 
-									Source:format!("{}:{Line}", self.Relative),
+										Source:format!(
+											"{}:{Line}",
+											self.Relative
+										),
 
-									Status:String::from("Derived"),
-								});
+										Status:String::from("Derived"),
+									},
+								);
 							}
 						}
 					}
@@ -71,5 +78,4 @@ impl<'a> Visit<'a> for Collector<'a> {
 use oxc_ast::ast::{CallExpression, Expression};
 use oxc_ast_visit::{Visit, walk};
 
-use super::Struct as Collector;
-use super::super::Channel_Shaped;
+use super::{super::Channel_Shaped, Struct as Collector};

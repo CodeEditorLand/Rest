@@ -2,13 +2,14 @@
 /// the `main` re-export.
 #[test]
 pub fn Fn() {
-	let Text = match Sequential::Fn::Fn(Barrel, false).expect("the module parses") {
-		Sequential::Outcome::Enum::Rewritten(Each) => Each,
+	let Text =
+		match Sequential::Fn::Fn(Barrel, false).expect("the module parses") {
+			Sequential::Outcome::Enum::Rewritten(Each) => Each,
 
-		Other => {
-			panic!("expected a rewrite, got {:?}", Other);
-		},
-	};
+			Other => {
+				panic!("expected a rewrite, got {:?}", Other);
+			},
+		};
 
 	assert!(Text.starts_with(Sequential::Marker::Const));
 

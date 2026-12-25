@@ -1,6 +1,5 @@
 //! # Rewrite::Shapes::Webview::ServiceWorker::Blob_Program
 
-
 /// The compiled `Webview/BlobScript.ts` program: the blob-URL rewrite body.
 /// Live when the watch compiled it.
 pub(crate) fn Fn() -> String {

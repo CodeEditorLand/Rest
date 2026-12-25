@@ -2,10 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Normalise_Base` (the public base URL), `Find_Tree` (the
-//!   compiled tree), `Tree_Digest` (a deterministic tree digest),
-//!   `Cache_Key_Of` (the request cache key) and `Define_Value` (one define as
-//!   replacement text).
+//! - Declares `Normalise_Base` (the public base URL), `Find_Tree` (the compiled
+//!   tree), `Tree_Digest` (a deterministic tree digest), `Cache_Key_Of` (the
+//!   request cache key) and `Define_Value` (one define as replacement text).
 //!
 //! ## Limits
 //!

@@ -1,6 +1,5 @@
 //! # Substitute::Contract::Service::ExtensionGalleryService
 
-
 /// `ExtensionGalleryService` replaced by the Mountain-backed provider.
 ///
 /// `CELGalleryService.js` extends the upstream class copied beside it to

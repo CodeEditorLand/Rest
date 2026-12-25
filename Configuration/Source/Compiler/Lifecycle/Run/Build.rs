@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Build` children of `Run`: `Attempt`, `Diagnostic`,
-//!   `Driver`, `Failure`, `Fn`, `Summary` and `Walk`; each is read from
-//!   `Run/<Child>.rs`.
+//! - Declares the `Build` children of `Run`: `Attempt`, `Diagnostic`, `Driver`,
+//!   `Failure`, `Fn`, `Summary` and `Walk`; each is read from `Run/<Child>.rs`.
 //!
 //! ## Limits
 //!

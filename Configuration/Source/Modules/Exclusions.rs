@@ -17,6 +17,8 @@ pub fn Fn() -> Vec<String> {
 	Patterns
 }
 
-use super::Host_Platform::Fn as Host_Platform;
-use super::Platforms::Const as Platforms;
-use super::Prune::Const as Prune;
+use super::{
+	Host_Platform::Fn as Host_Platform,
+	Platforms::Const as Platforms,
+	Prune::Const as Prune,
+};

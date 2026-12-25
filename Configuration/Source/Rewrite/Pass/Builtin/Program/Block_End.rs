@@ -1,6 +1,5 @@
 //! # Rewrite::Pass::Builtin::Program::Block_End
 
-
 /// The exclusive end of the first braced block at or after `Start`.
 pub(crate) fn Fn(Text:&str, Start:usize) -> Option<usize> {
 	let Open = Start + Text[Start..].find('{')?;
@@ -30,5 +29,4 @@ pub(crate) fn Fn(Text:&str, Start:usize) -> Option<usize> {
 	End
 }
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};

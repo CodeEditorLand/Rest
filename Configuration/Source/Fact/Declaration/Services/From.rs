@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Text>, <Program>) -> (Vec<Store::Contract::Service::Type>, BBTreeSet<String>)`:
-//!   every `createDecorator<T>('id')` binding with id, symbol, type, line and
-//!   resolution evidence, plus the referenced identifier names.
+//! - `Fn(<Text>, <Program>) -> (Vec<Store::Contract::Service::Type>,
+//!   BBTreeSet<String>)`: every `createDecorator<T>('id')` binding with id,
+//!   symbol, type, line and resolution evidence, plus the referenced identifier
+//!   names.
 //!
 //! ## Limits
 //!

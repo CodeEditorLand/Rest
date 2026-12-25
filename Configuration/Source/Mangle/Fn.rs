@@ -16,10 +16,14 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 
 	let Allocator = Allocator::default();
 
-	let Return =
-		Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, Text, SourceType::mjs());
+	let Return = Syntactic::TypeScript::Parse::Fn::Fn(
+		&Allocator,
+		Text,
+		SourceType::mjs(),
+	);
 
-	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
+	let Errors:Vec<String> =
+		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	if !Errors.is_empty() {
 		return Err(Errors);
@@ -98,6 +102,5 @@ use oxc_ast::ast::PrivateIdentifier;
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::SourceType;
 
-use super::Collector::Struct as Collector;
-use super::Short::Fn as Short;
+use super::{Collector::Struct as Collector, Short::Fn as Short};
 use crate::Patch;

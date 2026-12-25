@@ -6,9 +6,8 @@ pub fn Fn() {
 	let Base = std::env::temp_dir()
 		.join(format!("effect-claims-{}", std::process::id()));
 
-	let Domains = Base.join(
-		"Configuration/Source/Track/Effect/CreateEffectForRequest",
-	);
+	let Domains =
+		Base.join("Configuration/Source/Track/Effect/CreateEffectForRequest");
 
 	std::fs::create_dir_all(&Domains).expect("fixture dir");
 
@@ -57,11 +56,13 @@ pub fn CreateEffect(MethodName:&str) -> Option<u32> {
 
 	std::fs::write(
 		&Channel,
+
 		"DefineChannels! {\n	ProbeRead => \"probe:read\",\n	LeafProbeRead => \"leafprobe:read\",\n}\n",
 	)
 	.expect("fixture channel");
 
-	let Rows = EffectClaims::Fn::Fn(&Domains, &Channel).expect("fixture reflects");
+	let Rows =
+		EffectClaims::Fn::Fn(&Domains, &Channel).expect("fixture reflects");
 
 	let Probe:Vec<(&str, bool)> = Rows
 		.iter()

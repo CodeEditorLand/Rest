@@ -34,7 +34,6 @@ pub mod Describe;
 
 pub mod Imports;
 
-
 /// Every worker below the root, with the facts a compile needs.
 pub fn Fn(
 	Root:&Path,
@@ -75,14 +74,19 @@ pub fn Fn(
 	.collect()
 }
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use rayon::prelude::*;
 use walkdir::WalkDir;
 
-use crate::Configuration;
-use crate::Worker::Info;
-use crate::Worker::Detect::Named::Fn as Named;
-use crate::Worker::Detect::Marker::Fn as Marker;
-use crate::Worker::Detect::Describe::Fn as Describe;
+use crate::{
+	Configuration,
+	Worker::{
+		Detect::{
+			Describe::Fn as Describe,
+			Marker::Fn as Marker,
+			Named::Fn as Named,
+		},
+		Info,
+	},
+};

@@ -1,6 +1,5 @@
 //! # Rewrite::Pass::Asset::Files
 
-
 /// Rewrite `network.js` under `Root` so extension assets load from the https
 /// dev origin instead of `vscode-file://`.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
@@ -60,12 +59,14 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	}
 }
 
-use std::path::Path;
-use std::path::PathBuf;
-use crate::Rewrite::Pass::Asset::Report::Struct as Report;
-use crate::Rewrite::Pass::Asset::Marker::Const as Marker;
-use crate::Rewrite::Pass::Asset::Original::Const as Original;
-use crate::Rewrite::Pass::Asset::Tree::Const as Tree;
-use crate::Rewrite::Pass::Asset::Mount::Const as Mount;
-use crate::Rewrite::Pass::Asset::User::Const as User;
-use crate::Rewrite::Pass::Asset::UserMount::Const as UserMount;
+use std::path::{Path, PathBuf};
+
+use crate::Rewrite::Pass::Asset::{
+	Marker::Const as Marker,
+	Mount::Const as Mount,
+	Original::Const as Original,
+	Report::Struct as Report,
+	Tree::Const as Tree,
+	User::Const as User,
+	UserMount::Const as UserMount,
+};

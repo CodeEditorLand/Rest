@@ -149,7 +149,8 @@ use oxc_ast_visit::Visit;
 use oxc_span::SourceType;
 use rayon::prelude::*;
 
-use super::super::Contract::Found::Struct as Found;
-use super::super::Index::Collect;
-use super::super::Index::Index;
-use super::super::Visit::Collector::Struct as Collector;
+use super::super::{
+	Contract::Found::Struct as Found,
+	Index::{Collect, Index},
+	Visit::Collector::Struct as Collector,
+};

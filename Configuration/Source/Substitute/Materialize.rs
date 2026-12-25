@@ -9,8 +9,8 @@
 //! - `Source(<Substitution>, <Specifier>) -> String`: the ESM text that
 //!   re-exports each provider name under the original name, plus `default` when
 //!   `IncludeDefault` is set.
-//! - `Fn(<Type::Substitution::Struct>) -> Type::Materialization::Enum`: materialises one
-//!   substitution or returns `Refused` with the reason.
+//! - `Fn(<Type::Substitution::Struct>) -> Type::Materialization::Enum`:
+//!   materialises one substitution or returns `Refused` with the reason.
 //! - Refuses a `Registration` surface, an empty original or provider module, no
 //!   exports and no default, an invalid module identity, the same module on
 //!   both sides, a duplicate original export name, and an unreachable provider
@@ -34,7 +34,6 @@ pub mod Segments;
 pub mod Specifier;
 
 pub mod Source;
-
 
 /// Materialise one substitution, or refuse it with the reason.
 ///
@@ -124,8 +123,12 @@ pub fn Fn(Each:&Type::Substitution::Struct) -> Type::Materialization::Enum {
 
 use bbtree::unsync::BBTreeSet;
 
-use crate::Substitute::Type;
-use crate::Substitute::Materialize::Normalised::Fn as Normalised;
-use crate::Substitute::Materialize::Valid::Fn as Valid;
-use crate::Substitute::Materialize::Specifier::Fn as Specifier;
-use crate::Substitute::Materialize::Source::Fn as Source;
+use crate::Substitute::{
+	Materialize::{
+		Normalised::Fn as Normalised,
+		Source::Fn as Source,
+		Specifier::Fn as Specifier,
+		Valid::Fn as Valid,
+	},
+	Type,
+};

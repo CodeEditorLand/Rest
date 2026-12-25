@@ -1,6 +1,5 @@
 //! # Rewrite::Contract::Live_Compiled
 
-
 /// Read one compiled rewrite program from the live payload directory when a
 /// watch session set `RestPayloadDir`, else the compile-time embedded copy.
 ///

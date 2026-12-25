@@ -15,4 +15,3 @@ pub mod Receipt;
 pub mod Revision;
 
 pub mod TimelineRow;
-

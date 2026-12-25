@@ -49,5 +49,4 @@ pub fn Fn(
 
 use std::path::Path;
 
-use super::Options::Struct as Options;
-use super::Run::Fn as Run;
+use super::{Options::Struct as Options, Run::Fn as Run};

@@ -34,14 +34,20 @@ pub fn Fn(Expression:&Expr) -> Vec<(String, &'static str)> {
 
 				BinOp::Eq(_) => {
 					match (
-						super::super::Pattern::IsMethod::Fn(&Each.left, "MethodName"),
+						super::super::Pattern::IsMethod::Fn(
+							&Each.left,
+							"MethodName",
+						),
 						super::super::Pattern::Literal::Fn(&Each.right),
 					) {
 						(true, Some(Text)) => vec![(Text, "Exact")],
 
 						_ => {
 							match (
-								super::super::Pattern::IsMethod::Fn(&Each.right, "MethodName"),
+								super::super::Pattern::IsMethod::Fn(
+									&Each.right,
+									"MethodName",
+								),
 								super::super::Pattern::Literal::Fn(&Each.left),
 							) {
 								(true, Some(Text)) => {

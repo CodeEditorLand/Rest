@@ -14,7 +14,7 @@ impl<'a> Visit<'a> for Collector {
 		match Callee::Fn(&It.callee) {
 			Some(Name) => {
 				if Name == "localize" || Name == "localize2" {
-					let Keyed = match It.arguments.first() {
+					if match It.arguments.first() {
 						Some(First) => {
 							match First {
 								Argument::StringLiteral(_)
@@ -29,9 +29,7 @@ impl<'a> Visit<'a> for Collector {
 						},
 
 						None => false,
-					};
-
-					if Keyed {
+					} {
 						if let Some(Message) =
 							It.arguments.get(1).and_then(Literal::Fn)
 						{
@@ -51,7 +49,7 @@ impl<'a> Visit<'a> for Collector {
 use oxc_ast::ast::{Argument, CallExpression};
 use oxc_ast_visit::{Visit, walk};
 
-use super::Struct as Collector;
-use super::super::super::Parse::Callee;
-use super::super::super::Parse::Key_Of;
-use super::super::super::Parse::Literal;
+use super::{
+	super::super::Parse::{Callee, Key_Of, Literal},
+	Struct as Collector,
+};

@@ -25,7 +25,6 @@
 
 pub mod Struct;
 
-
 /// Compile one stylesheet.
 ///
 /// `Targets` decides how much has to be lowered: with no targets the printer
@@ -70,8 +69,7 @@ pub fn Fn(
 	Ok(Struct::Struct { Code:Printed.code, Map:None })
 }
 
-use lightningcss::stylesheet::MinifyOptions;
-use lightningcss::stylesheet::ParserOptions;
-use lightningcss::stylesheet::PrinterOptions;
-use lightningcss::stylesheet::StyleSheet;
-use lightningcss::targets::Targets;
+use lightningcss::{
+	stylesheet::{MinifyOptions, ParserOptions, PrinterOptions, StyleSheet},
+	targets::Targets,
+};

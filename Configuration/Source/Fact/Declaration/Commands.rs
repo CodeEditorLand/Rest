@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `From(<Text>, &Program) -> Vec<Store::Contract::Command::Type>`: collects command
-//!   ids only from `registerCommand('id', ...)` and
+//! - `From(<Text>, &Program) -> Vec<Store::Contract::Command::Type>`: collects
+//!   command ids only from `registerCommand('id', ...)` and
 //!   `registerCommandAlias('alias', ...)` calls (bare or member), each with the
 //!   line of the call. A file-local string constant used as the first argument
 //!   resolves to its value; the constant declaration itself is not a row (the

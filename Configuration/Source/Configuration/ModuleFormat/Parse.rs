@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Parse(&str) -> Self`: reads a format from its spelling, case-insensitively;
-//!   `esm`, `esnext`, `es`, `nodenext` and `node16`/`node18`/`node20` resolve to
-//!   `EsModule`, and an unknown spelling resolves to `CommonJS`.
+//! - `Parse(&str) -> Self`: reads a format from its spelling,
+//!   case-insensitively; `esm`, `esnext`, `es`, `nodenext` and
+//!   `node16`/`node18`/`node20` resolve to `EsModule`, and an unknown spelling
+//!   resolves to `CommonJS`.
 //! - Refuses a fallible parse: `Parse` returns a value, never an error
 //!   (mechanism: `match` with a `_` arm).
 //!

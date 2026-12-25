@@ -45,9 +45,10 @@
 //!   IPC/shared-process contracts are served by `Rewrite/Polyfill/IPCRenderer`
 //!   over the upstream `window.vscode.ipcRenderer` and
 //!   `window.vscode.ipcMessagePort` globals, the electron-browser search
-//!   contract by `Rewrite::Pass::Search`, and the electron-browser scanner contract
-//!   by `Rewrite::Pass::Builtin`. The browser search and browser scanner variants are
-//!   not rewritten; the desktop product uses the electron-browser modules.
+//!   contract by `Rewrite::Pass::Search`, and the electron-browser scanner
+//!   contract by `Rewrite::Pass::Builtin`. The browser search and browser
+//!   scanner variants are not rewritten; the desktop product uses the
+//!   electron-browser modules.
 //!
 //! Because: the product policy resolves the store's `Substitute` rows when it
 //! has them, or the contracts Rest ships a provider for otherwise, and its
@@ -68,7 +69,6 @@ pub mod Provider;
 #[path = "Install/Tests/Tests.rs"]
 mod Tests;
 
-
 /// Place the real providers and replace their upstream modules under `Root`.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	let mut Report = Report::default();
@@ -86,12 +86,17 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	Report
 }
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
-use crate::Substitute::Materialize;
-use crate::Substitute::Type;
-use crate::Substitute::Install::Contract::Report::Struct as Report;
-use crate::Substitute::Install::Provider::Telemetry::Fn as Telemetry;
-use crate::Substitute::Install::Provider::Update::Fn as Update;
-use crate::Substitute::Install::Provider::Gallery::Fn as Gallery;
+use crate::Substitute::{
+	Install::{
+		Contract::Report::Struct as Report,
+		Provider::{
+			Gallery::Fn as Gallery,
+			Telemetry::Fn as Telemetry,
+			Update::Fn as Update,
+		},
+	},
+	Materialize,
+	Type,
+};

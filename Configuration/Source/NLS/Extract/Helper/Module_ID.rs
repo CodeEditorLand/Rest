@@ -20,9 +20,9 @@ pub(crate) fn Fn(Root:&Path, Path:&Path) -> String {
 
 	match Syntactic::TypeScript::SourceType::Fn::Fn(Path) {
 		Some(_) => {
-			let Suffix = format!(".{Extension}");
-
-			Text.strip_suffix(Suffix.as_str()).unwrap_or(&Text).to_string()
+			Text.strip_suffix(format!(".{Extension}").as_str())
+				.unwrap_or(&Text)
+				.to_string()
 		},
 
 		None => Text,

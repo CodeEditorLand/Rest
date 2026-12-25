@@ -34,9 +34,8 @@ pub fn Fn(Dir:&Path) -> Result<usize, String> {
 	let ExtHost =
 		Editor.join("src/vs/workbench/api/common/extHost.api.impl.ts");
 
-	let Model =
-		crate::Schema::Operation::Model_Fn::Fn(&Features, &ExtHost)
-			.map_err(|Cause| format!("vscode schema: {Cause}"))?;
+	let Model = crate::Schema::Operation::Model_Fn::Fn(&Features, &ExtHost)
+		.map_err(|Cause| format!("vscode schema: {Cause}"))?;
 
 	let Protocol_Path =
 		Editor.join("src/vs/workbench/api/common/extHost.protocol.ts");
@@ -46,16 +45,17 @@ pub fn Fn(Dir:&Path) -> Result<usize, String> {
 			format!("vscode protocol {}: {Cause}", Protocol_Path.display())
 		})?;
 
-	let Inventory =
-		crate::Schema::Inventory::Parse::Protocol::Fn(
-			&Protocol_Text,
-			&Protocol_Path,
-		)
-		.map_err(|Cause| format!("vscode protocol inventory: {Cause}"))?;
+	let Inventory = crate::Schema::Inventory::Parse::Protocol::Fn(
+		&Protocol_Text,
+		&Protocol_Path,
+	)
+	.map_err(|Cause| format!("vscode protocol inventory: {Cause}"))?;
 
-	let Protocol =
-		crate::Schema::Protocol::Parse::Parse::Fn(&Protocol_Text, &Protocol_Path)
-			.map_err(|Cause| format!("vscode protocol: {Cause}"))?;
+	let Protocol = crate::Schema::Protocol::Parse::Parse::Fn(
+		&Protocol_Text,
+		&Protocol_Path,
+	)
+	.map_err(|Cause| format!("vscode protocol: {Cause}"))?;
 
 	let Dts_Path = Editor.join("src/vscode-dts/vscode.d.ts");
 
@@ -66,16 +66,11 @@ pub fn Fn(Dir:&Path) -> Result<usize, String> {
 	let Dts = crate::Schema::Inventory::Parse::Fn(&Dts_Text, &Dts_Path)
 		.map_err(|Cause| format!("vscode dts inventory: {Cause}"))?;
 
-	let API =
-		crate::Fact::Surface::VSCodeAPI::Declared::Fn(&Model);
+	let API = crate::Fact::Surface::VSCodeAPI::Declared::Fn(&Model);
 
-	let Types =
-		crate::Fact::Declaration::Schemas::Declared::Fn(&Model.Types);
+	let Types = crate::Fact::Declaration::Schemas::Declared::Fn(&Model.Types);
 
-	let Proxies =
-		crate::Fact::Declaration::Proxies::Declared::Fn(&Protocol);
-
-	let Table = Protocol_Table { Protocol, Inventory, Proxies };
+	let Proxies = crate::Fact::Declaration::Proxies::Declared::Fn(&Protocol);
 
 	std::fs::create_dir_all(Dir)
 		.map_err(|Cause| format!("fact tree dir {}: {Cause}", Dir.display()))?;
@@ -84,7 +79,11 @@ pub fn Fn(Dir:&Path) -> Result<usize, String> {
 
 	Write::Fn(Dir, "vscode-api.json", &API)?;
 
-	Write::Fn(Dir, "vscode-protocol.json", &Table)?;
+	Write::Fn(
+		Dir,
+		"vscode-protocol.json",
+		&Protocol_Table { Protocol, Inventory, Proxies },
+	)?;
 
 	Write::Fn(Dir, "vscode-types.json", &Types)?;
 
@@ -95,5 +94,4 @@ pub fn Fn(Dir:&Path) -> Result<usize, String> {
 
 use std::path::{Path, PathBuf};
 
-use super::Protocol_Table::Struct as Protocol_Table;
-use super::Write;
+use super::{Protocol_Table::Struct as Protocol_Table, Write};

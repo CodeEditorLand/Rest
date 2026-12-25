@@ -129,8 +129,5 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 	.collect()
 }
 
-use crate::Artifact::Model::Candidate::Struct as Candidate;
-use crate::Layout;
-
-use super::Excluded::Fn as Excluded;
-use super::Mirror::Fn as Mirror;
+use crate::{Artifact::Model::Candidate::Struct as Candidate, Layout};
+use super::{Excluded::Fn as Excluded, Mirror::Fn as Mirror};

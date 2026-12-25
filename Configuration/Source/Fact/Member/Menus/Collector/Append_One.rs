@@ -30,5 +30,4 @@ impl<'a, 'c> Struct<'a, 'c> {
 
 use oxc_ast::ast::{Argument, CallExpression};
 
-use super::Struct;
-use super::super::Fields_Of;
+use super::{super::Fields_Of, Struct};

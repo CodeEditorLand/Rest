@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Program) -> Vec<(String, String)>`: every `TSEnumDeclaration`
-//!   member whose initializer is a string literal, as `(Enum.Member, value)`
-//!   pairs in declaration order.
+//! - `Fn(&Program) -> Vec<(String, String)>`: every `TSEnumDeclaration` member
+//!   whose initializer is a string literal, as `(Enum.Member, value)` pairs in
+//!   declaration order.
 //!
 //! ## Limits
 //!

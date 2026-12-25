@@ -1,5 +1,6 @@
-/// `Server::Product::Fn::Fn` resolves the declared contracts, disabled subjects and
-/// sequential selections, and a `Substitute` Freeze row selects its contract.
+/// `Server::Product::Fn::Fn` resolves the declared contracts, disabled subjects
+/// and sequential selections, and a `Substitute` Freeze row selects its
+/// contract.
 #[test]
 pub fn Fn() {
 	let Temp = tempfile::tempdir().expect("tempdir");
@@ -88,5 +89,4 @@ pub fn Fn() {
 
 use std::path::{Path, PathBuf};
 
-use crate::Support::Fixture::Struct as Fixture;
-use crate::Support::Write::Fn as Write;
+use crate::Support::{Fixture::Struct as Fixture, Write::Fn as Write};

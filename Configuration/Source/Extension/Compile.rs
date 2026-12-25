@@ -152,5 +152,4 @@ use anyhow::Result;
 use serde_json::Value;
 
 use crate::Layout;
-
 use super::Manifest::Roots;

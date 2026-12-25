@@ -37,7 +37,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-
 #[path = "Exclude/Content.rs"]
 pub mod Content;
 #[path = "Exclude/Family.rs"]

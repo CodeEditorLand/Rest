@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the keys and default messages collected so far, in source
-//!   order, keeping repeated keys.
+//! - `Struct`: the keys and default messages collected so far, in source order,
+//!   keeping repeated keys.
 //!
 //! ## Limits
 //!

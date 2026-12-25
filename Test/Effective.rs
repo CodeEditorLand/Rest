@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - Suite over `Configuration::Request::Effective::Fn(<Editor>)` and `Resolve`: the
-//!   pinned `tsconfig` declares `ES2024`, `nodenext`, `useDefineForClassFields:
-//!   false`, `sourceMap: false` and `removeComments: false`; an explicit
-//!   `ESNext` is recorded as `Origin::Override`, inheriting upstream is
-//!   `Origin::Inherited`, and `Compiler::Struct::From` inherits the pinned
-//!   profile while the standalone default remains `esnext`.
+//! - Suite over `Configuration::Request::Effective::Fn(<Editor>)` and
+//!   `Resolve`: the pinned `tsconfig` declares `ES2024`, `nodenext`,
+//!   `useDefineForClassFields: false`, `sourceMap: false` and `removeComments:
+//!   false`; an explicit `ESNext` is recorded as `Origin::Override`, inheriting
+//!   upstream is `Origin::Inherited`, and `Compiler::Struct::From` inherits the
+//!   pinned profile while the standalone default remains `esnext`.
 //! - Refuses a missing tree as an empty configuration: `Fn` returns `None`
 //!   (mechanism: `Option`).
 //! - `MUST NOT` guess a setting the file does not declare from a default.

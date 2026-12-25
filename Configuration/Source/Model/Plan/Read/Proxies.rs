@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Store>) -> Result<Vec<Store::Contract::Proxy::Type>, String>`: reads the `proxies` rows from
-//!   the store when `Knowledge.redb` exists, else the generated
-//!   `Generated/Fact/proxies.json` table.
+//! - `Fn(<Store>) -> Result<Vec<Store::Contract::Proxy::Type>, String>`: reads
+//!   the `proxies` rows from the store when `Knowledge.redb` exists, else the
+//!   generated `Generated/Fact/proxies.json` table.
 //!
 //! ## Limits
 //!

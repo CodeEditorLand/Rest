@@ -1,6 +1,5 @@
 //! # Rewrite::Shapes::Payload::Contract::Refusal
 
-
 /// One file whose shell rewrite refused, with the reason.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
@@ -11,8 +10,9 @@ pub struct Struct {
 	pub Reason:String,
 }
 
-use std::borrow::Cow;
-use std::path::Path;
-use std::path::PathBuf;
+use std::{
+	borrow::Cow,
+	path::{Path, PathBuf},
+};
 
 use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;

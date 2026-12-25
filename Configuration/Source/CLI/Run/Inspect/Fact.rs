@@ -49,16 +49,17 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	let mut Kinds = crate::Fact::Analysis::Kinds::Defaults::Fn();
 
-	for Row in
-		R!(Store::Knowledge::FactKind::Read(std::path::Path::new(&Store)) |> Default)
+	for Row in R!(Store::Knowledge::FactKind::Read(std::path::Path::new(&Store)) |> Default)
 	{
 		if Row.Claimed && !Kinds.iter().any(|Each| Each.ID == Row.ID) {
 			Kinds.push(Row);
 		}
 	}
 
-	let Outcome =
-		crate::Fact::Scan::Run::With::Fn(&crate::Layout::Default::Fn::Fn(), &Kinds)?;
+	let Outcome = crate::Fact::Scan::Run::With::Fn(
+		&crate::Layout::Default::Fn::Fn(),
+		&Kinds,
+	)?;
 
 	let Matched = Outcome
 		.Matched
@@ -89,15 +90,16 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	// Sky's `ShellTable` lives outside the pinned VS Code source scan, so
 	// reflect it as its own side pass into the generated fact tree.
-	let RouteShell = crate::Fact::Upstream::RouteShell::Fn::Fn(std::path::Path::new(
-		"../Sky/Source/Shell/RouteShell/Value/ShellTable.ts",
-	))
-	.and_then(|Rows| {
-		crate::Fact::Upstream::RouteShell::Write::Fn(
-			std::path::Path::new("Generated/Fact"),
-			&Rows,
-		)
-	});
+	let RouteShell =
+		crate::Fact::Upstream::RouteShell::Fn::Fn(std::path::Path::new(
+			"../Sky/Source/Shell/RouteShell/Value/ShellTable.ts",
+		))
+		.and_then(|Rows| {
+			crate::Fact::Upstream::RouteShell::Write::Fn(
+				std::path::Path::new("Generated/Fact"),
+				&Rows,
+			)
+		});
 
 	if let Err(Why) = Record::Require::Fn("routeShell", RouteShell) {
 		Failures.push(Why);
@@ -143,9 +145,9 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	// Mountain's `tauri.conf.json` also lies outside the pinned VS Code source
 	// scan, so reflect it into the generated fact tree as its own side pass.
-	let TauriConfig = crate::Fact::Upstream::TauriConfig::Fn(std::path::Path::new(
-		"../Mountain/tauri.conf.json",
-	))
+	let TauriConfig = crate::Fact::Upstream::TauriConfig::Fn(
+		std::path::Path::new("../Mountain/tauri.conf.json"),
+	)
 	.and_then(|Rows| {
 		crate::Fact::Upstream::TauriConfig::Write::Fn(
 			std::path::Path::new("Generated/Fact"),
@@ -163,15 +165,16 @@ pub fn Fn() -> anyhow::Result<()> {
 	// inventory.
 	if let Err(Why) = Record::Require::Fn(
 		"vscodeSchema",
-		crate::Fact::Upstream::VSCodeSchema::Fn::Fn(std::path::Path::new("Generated/Fact")),
+		crate::Fact::Upstream::VSCodeSchema::Fn::Fn(std::path::Path::new(
+			"Generated/Fact",
+		)),
 	) {
 		Failures.push(Why);
 	}
 
 	// Keep the claims a review already made: re-mining refreshes the counts
 	// and the sample but never unclaims a motif.
-	let Existing =
-		R!(Store::Knowledge::Mined::Read(std::path::Path::new(&Store)) |> Default);
+	let Existing = R!(Store::Knowledge::Mined::Read(std::path::Path::new(&Store)) |> Default);
 
 	let mut Mined = Outcome.Mined;
 
@@ -194,7 +197,7 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	Record::Scoped::Fn(
 		"extensions",
-	crate::Extension::Catalog::Write::Fn(
+		crate::Extension::Catalog::Write::Fn(
 			std::path::Path::new(&Store),
 			&Catalog,
 		),
@@ -233,13 +236,18 @@ pub fn Fn() -> anyhow::Result<()> {
 
 		All.dedup_by(|A, B| A.ID == B.ID);
 
-		Record::Plain::Fn("surfaces", Store::Inventory::Surface::Write(Path, &All));
+		Record::Plain::Fn(
+			"surfaces",
+			Store::Inventory::Surface::Write(Path, &All),
+		);
 	}
 
 	// The facts pass rewrote the state families and events the position table
 	// derives from; derive it before the key space is refreshed.
-	match Store::Flow::Reducer::Run(std::path::Path::new(&Store), "Position::Derive")
-	{
+	match Store::Flow::Reducer::Run(
+		std::path::Path::new(&Store),
+		"Position::Derive",
+	) {
 		Ok(Text) => println!("{Text}"),
 
 		Err(Why) => eprintln!("position not derived: {Why}"),
@@ -247,7 +255,8 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	// Reflow the S2 rows so their covers and digests match their paths after
 	// the scan.
-	match Store::Flow::Reducer::Run(std::path::Path::new(&Store), "S2::Reflow") {
+	match Store::Flow::Reducer::Run(std::path::Path::new(&Store), "S2::Reflow")
+	{
 		Ok(Text) => println!("{Text}"),
 
 		Err(Why) => eprintln!("S2 rows not reflowed: {Why}"),
@@ -255,7 +264,10 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	// The facts pass changed tables; refresh the derived key space so the
 	// store stays consistent for the next gate.
-	match Store::Flow::Reducer::Run(std::path::Path::new(&Store), "Key::Collect") {
+	match Store::Flow::Reducer::Run(
+		std::path::Path::new(&Store),
+		"Key::Collect",
+	) {
 		Ok(Text) => println!("{Text}"),
 
 		Err(Why) => eprintln!("keys not collected: {Why}"),

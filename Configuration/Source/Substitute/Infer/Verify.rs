@@ -1,6 +1,5 @@
 //! # Substitute::Infer::Verify
 
-
 /// The names a contract requires that a module does not establish.
 ///
 /// An empty result is verification; it is not a claim that the two modules
@@ -42,14 +41,20 @@ pub fn Fn(
 
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::ImportOrExportKind;
-use oxc_ast::ast::ModuleExportName;
-use oxc_ast::ast::Statement;
+use oxc_ast::ast::{
+	Declaration,
+	ImportOrExportKind,
+	ModuleExportName,
+	Statement,
+};
 
-use crate::Substitute::Type;
-use crate::Substitute::Infer::Surface::Struct as Surface;
-use crate::Substitute::Infer::Resolution::Enum as Resolution;
-use crate::Substitute::Infer::Gap::Struct as Gap;
-use crate::Substitute::Infer::Name::Fn as Name;
-use crate::Substitute::Infer::Match::Fn as Match;
+use crate::Substitute::{
+	Infer::{
+		Gap::Struct as Gap,
+		Match::Fn as Match,
+		Name::Fn as Name,
+		Resolution::Enum as Resolution,
+		Surface::Struct as Surface,
+	},
+	Type,
+};

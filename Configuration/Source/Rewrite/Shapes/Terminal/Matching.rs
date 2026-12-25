@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Matching` children of `Rewrite::Shapes::Terminal`:
-//!   `Marker`, `Signature`, `Module_Suffix`, `Owned`,
-//!   `Land_Program_Embedded`; each is read from `Terminal/<Child>.rs`.
+//! - Declares the `Matching` children of `Rewrite::Shapes::Terminal`: `Marker`,
+//!   `Signature`, `Module_Suffix`, `Owned`, `Land_Program_Embedded`; each is
+//!   read from `Terminal/<Child>.rs`.
 //!
 //! ## Limits
 //!

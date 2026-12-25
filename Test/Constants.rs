@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fact::Upstream::Constants::Fn(<Text>, <Program>, <Relative>)` over the pinned
-//!   upstream files returns the requested symbols with exact values and an
-//!   `Origin` (`<file>:<line>`) ending in the declaring file name.
+//! - `Fact::Upstream::Constants::Fn(<Text>, <Program>, <Relative>)` over the
+//!   pinned upstream files returns the requested symbols with exact values and
+//!   an `Origin` (`<file>:<line>`) ending in the declaring file name.
 //! - `MUST` resolve `export const` declarations, constant identifiers and
 //!   template literals with identifier substitutions (`configuration.ts`'s
 //!   `FOLDER_SETTINGS_PATH`).

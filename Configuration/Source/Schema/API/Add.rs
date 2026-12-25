@@ -14,9 +14,6 @@
 //! - Does not validate or normalize the name, parameters or return type.
 //! - Appends to `Out` without sorting or deduplication.
 
-
-
-
 /// Adds one exported function declaration as an `API` entry.
 pub fn Fn(
 	Namespace:&str,
@@ -44,7 +41,10 @@ pub fn Fn(
 			.return_type
 			.as_deref()
 			.map(|Annotation| {
-				crate::Schema::Collect::Slice::Fn(Text, Annotation.type_annotation.span())
+				crate::Schema::Collect::Slice::Fn(
+					Text,
+					Annotation.type_annotation.span(),
+				)
 			})
 			.unwrap_or_default(),
 	});

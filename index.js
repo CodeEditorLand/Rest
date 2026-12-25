@@ -10,6 +10,7 @@
  * re-exports both by name and keeps the default `{ getVersion, run }` surface.
  */
 import run from "./Function/Run.js";
+
 import getVersion from "./Function/GetVersion.js";
 
 export { run, getVersion };

@@ -12,10 +12,9 @@ use crate::NLS;
 pub(crate) fn Fn(Value:&serde_json::Value) -> anyhow::Result<String> {
 	let mut Bytes:Vec<u8> = Vec::new();
 
-	let Formatter = serde_json::ser::PrettyFormatter::with_indent(b"\t");
 
 	let mut Serializer =
-		serde_json::Serializer::with_formatter(&mut Bytes, Formatter);
+		serde_json::Serializer::with_formatter(&mut Bytes, serde_json::ser::PrettyFormatter::with_indent(b"\t"));
 
 	serde::Serialize::serialize(Value, &mut Serializer)?;
 

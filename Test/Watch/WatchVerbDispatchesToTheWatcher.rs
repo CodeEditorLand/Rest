@@ -1,9 +1,9 @@
 /// The verb must reach the watcher, not stop at the parser. A dispatched
 /// watcher parks on its event channel until a write or a stop arrives, so it
 /// cannot return on its own: the timeout expiring is the proof that the
-/// `Watch` arm ran and entered `Compiler::Lifecycle::Watch::Fn`. A rejected verb would
-/// have failed the parse above; a verb with no arm would have returned `Ok`
-/// immediately.
+/// `Watch` arm ran and entered `Compiler::Lifecycle::Watch::Fn`. A rejected
+/// verb would have failed the parse above; a verb with no arm would have
+/// returned `Ok` immediately.
 #[tokio::test]
 pub async fn Fn() {
 	let Directory = tempfile::tempdir().expect("temp dir");
@@ -20,9 +20,11 @@ pub async fn Fn() {
 	])
 	.expect("`Watch` must parse");
 
-	let Outcome =
-		tokio::time::timeout(Duration::from_millis(500), Run::Fn::Fn(Parsed.Verb))
-			.await;
+	let Outcome = tokio::time::timeout(
+		Duration::from_millis(500),
+		Run::Fn::Fn(Parsed.Verb),
+	)
+	.await;
 
 	assert!(
 		Outcome.is_err(),
@@ -33,8 +35,8 @@ pub async fn Fn() {
 use std::time::Duration;
 
 use clap::{CommandFactory, Parser};
-
-use LibraryRest::CLI::Parser::Root;
-use LibraryRest::CLI::Run;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
+use LibraryRest::{
+	CLI::{Parser::Root, Run},
+	Compiler,
+	Configuration,
+};

@@ -1,27 +1,40 @@
-//! # Fact::Declaration::Commands::Collector: collect command registration calls
+//! # Fact::Declaration::Commands::Collector: collect command registrations
 //!
 //! ## Contract
 //!
-//! - `Struct`: the full source text, the commands collected so far and the
-//!   file-local string constant table.
+//! - `Struct`: the full source text, the commands collected so far, the
+//!   file-local string constant table, the cross-file constant/enum table and
+//!   the action-class nesting depth.
 //!
 //! ## Limits
 //!
 //! - It is private to the `Commands` module tree.
 
+pub mod Callee_Name;
+
 pub mod ImplVisit;
+
+pub mod Is_Action_Class;
 
 pub mod Is_Alias;
 
 pub mod Is_Register;
 
+pub mod Object_Id;
+
 pub mod Push_With;
 
-/// Collects `registerCommand('id')` calls (bare or via a registry member).
-pub(super) struct Struct<'a> {
+pub mod Resolve_Id;
+
+/// Collects command registrations from the registration and action shapes.
+pub(super) struct Struct<'a, 'e> {
 	pub(super) Text:&'a str,
 
 	pub(super) Out:Vec<Store::Contract::Command::Type>,
 
 	pub(super) Consts:bbtree::unsync::BBTreeMap<String, String>,
+
+	pub(super) Enums:&'e bbtree::unsync::BBTreeMap<String, String>,
+
+	pub(super) Action_Depth:usize,
 }

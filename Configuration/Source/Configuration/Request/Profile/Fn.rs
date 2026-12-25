@@ -55,5 +55,4 @@ pub fn Fn(
 }
 
 use crate::Configuration;
-
 use super::Struct;

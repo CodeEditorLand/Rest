@@ -19,6 +19,8 @@ pub fn Fn(Config:Option<&str>) -> anyhow::Result<()> {
 			crate::Artifact::Place::Fn(std::path::Path::new(Config))
 		},
 
-		None => crate::Artifact::Server::Fn::Fn(&crate::Layout::Default::Fn::Fn()),
+		None => {
+			crate::Artifact::Server::Fn::Fn(&crate::Layout::Default::Fn::Fn())
+		},
 	}
 }

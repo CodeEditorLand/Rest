@@ -3,13 +3,15 @@
 /// One fold pass over one text.
 pub(in crate::Define) fn Fn(
 	Text:&str,
+
 	Path:&str,
 ) -> Result<Option<String>, Vec<String>> {
 	let Allocator = Allocator::default();
 
 	let Return = Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, Path);
 
-	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
+	let Errors:Vec<String> =
+		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
 		true => {},
@@ -42,5 +44,4 @@ use oxc_allocator::Allocator;
 use oxc_ast_visit::Visit;
 
 use crate::Patch;
-
 use super::Folder::Struct as Folder;

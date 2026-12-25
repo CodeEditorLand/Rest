@@ -22,7 +22,8 @@ pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
 		SourceType::unambiguous(),
 	);
 
-	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
+	let Errors:Vec<String> =
+		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
 		true => {},
@@ -78,5 +79,4 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::Statement;
 use oxc_span::SourceType;
 
-use super::Loader::Fn as Loader;
-use super::Outcome::Enum as Outcome;
+use super::{Loader::Fn as Loader, Outcome::Enum as Outcome};

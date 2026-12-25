@@ -50,8 +50,12 @@ pub fn Fn(Candidates:&[Candidate]) -> Outcome {
 	Outcome::Missing
 }
 
-use super::super::Model::Candidate::Struct as Candidate;
-use super::super::Model::DataPrefix;
-use super::super::Model::Outcome::Enum as Outcome;
-use super::super::Inline;
-use super::super::Realise;
+use super::super::{
+	Inline,
+	Model::{
+		Candidate::Struct as Candidate,
+		DataPrefix,
+		Outcome::Enum as Outcome,
+	},
+	Realise,
+};

@@ -57,8 +57,7 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 			)
 		})?;
 
-	let Manifest =
-		crate::Bundle::Workbench::Fn::Fn(Request, Path::new(&Out))?;
+	let Manifest = crate::Bundle::Workbench::Fn::Fn(Request, Path::new(&Out))?;
 
 	println!(
 		"workbench-bundle\tmanifest={}\tfiles={}\tentry={}",

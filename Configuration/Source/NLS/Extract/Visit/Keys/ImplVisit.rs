@@ -42,7 +42,7 @@ impl<'a> Visit<'a> for Collector {
 use oxc_ast::ast::CallExpression;
 use oxc_ast_visit::{Visit, walk};
 
-use super::Struct as Collector;
-use super::super::super::Parse::Callee;
-use super::super::super::Parse::Key_Of;
-use super::super::super::Parse::Literal;
+use super::{
+	super::super::Parse::{Callee, Key_Of, Literal},
+	Struct as Collector,
+};

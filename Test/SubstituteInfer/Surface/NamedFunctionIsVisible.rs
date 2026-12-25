@@ -15,6 +15,8 @@ pub fn Fn() {
 
 use LibraryRest::Substitute;
 
-use crate::Support::Surface::Fn as Surface;
-use crate::Support::Set::Fn as Set;
-use crate::Support::Electron::Fn as Electron;
+use crate::Support::{
+	Electron::Fn as Electron,
+	Set::Fn as Set,
+	Surface::Fn as Surface,
+};

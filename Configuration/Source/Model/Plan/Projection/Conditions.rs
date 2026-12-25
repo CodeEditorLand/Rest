@@ -8,8 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - A missing or null field renders as -; a missing tree reads as an empty
-//!   row set.
+//! - A missing or null field renders as -; a missing tree reads as an empty row
+//!   set.
 
 Store::Projection! {
 	Fn,
@@ -20,7 +20,9 @@ Store::Projection! {
 
 	[
 		("Kind", "{Kind}"),
+
 		("Expression", "{Expression}"),
+
 		("Module:Line", "{Module}:{Line}"),
 	],
 }

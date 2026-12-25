@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Find(&self, <Node>, <Callee>, <Form>) -> Option<&Store::Knowledge::FactKind::Type>`:
-//!   the first claimed kind matching the node kind, callee name and form.
+//! - `Find(&self, <Node>, <Callee>, <Form>) ->
+//!   Option<&Store::Knowledge::FactKind::Type>`: the first claimed kind
+//!   matching the node kind, callee name and form.
 //!
 //! ## Limits
 //!

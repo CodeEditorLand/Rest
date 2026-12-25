@@ -13,8 +13,9 @@
 //! - `Shared(&Layout::Struct) -> Vec<(String, String)>`: reads the pinned
 //!   `package.json` `npm:` aliases as `(package, placed name)`, keeping only
 //!   the leaf of an alias chain, sorted.
-//! - `Dependency_Names(&[Store::Interface::Extension::Type], &[String]) -> Vec<String>`:
-//!   the distinct package names the non-excluded rows depend on, sorted.
+//! - `Dependency_Names(&[Store::Interface::Extension::Type], &[String]) ->
+//!   Vec<String>`: the distinct package names the non-excluded rows depend on,
+//!   sorted.
 //! - Refuses a directory without a readable or parseable `package.json` by
 //!   counting it as skipped, never guessing (mechanism: `Option`/`Skipped`).
 //! - Refuses a store write error with the store's message (mechanism:

@@ -6,11 +6,12 @@
 //!   folder family name), `Literal` (a literal or plain template), `Resolve`
 //!   (one path expression through the table), `Member` (the member name a
 //!   `source`/`storage` names) and `Spelling` (the row's own keys).
-//! - `Fn(<Text>, &Program, <Relative>) -> Vec<Common::Agent::Directory::Type::Row::Struct>`:
-//!   resolves every top-level `const NAME = '...'` string and every top-level
-//!   `const NAME = [ { path, source, storage } ]` row; a `path` resolves
-//!   through a string literal, a substitution-free template, a constant
-//!   identifier, `a + b` or parentheses around one of those.
+//! - `Fn(<Text>, &Program, <Relative>) ->
+//!   Vec<Common::Agent::Directory::Type::Row::Struct>`: resolves every
+//!   top-level `const NAME = '...'` string and every top-level `const NAME = [
+//!   { path, source, storage } ]` row; a `path` resolves through a string
+//!   literal, a substitution-free template, a constant identifier, `a + b` or
+//!   parentheses around one of those.
 //! - `MUST` carry the origin of every row so a consumer can point back to the
 //!   upstream declaration (mechanism: `Origin`).
 //! - `MUST` keep declaration order: constants first, then array rows in array

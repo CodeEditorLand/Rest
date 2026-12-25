@@ -23,7 +23,8 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 		SourceType::unambiguous(),
 	);
 
-	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
+	let Errors:Vec<String> =
+		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
 		true => {},
@@ -109,6 +110,5 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::Statement;
 use oxc_span::{GetSpan, SourceType};
 
-use super::Marker::Const as Marker;
-use super::Outcome::Enum as Outcome;
+use super::{Marker::Const as Marker, Outcome::Enum as Outcome};
 use crate::Patch;

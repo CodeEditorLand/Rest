@@ -27,7 +27,8 @@ pub(in crate::Define) fn Fn(
 
 	let Return = Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, Path);
 
-	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
+	let Errors:Vec<String> =
+		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
 		true => {},
@@ -250,9 +251,10 @@ use oxc_span::GetSpan;
 use oxc_syntax::symbol::SymbolId;
 
 use crate::Patch;
-
-use super::super::Rule::Struct as Rule;
-use super::Edit::Fn as Edit;
-use super::Imported::Fn as Imported;
-use super::Matches::Fn as Matches;
-use super::Replacer::Struct as Replacer;
+use super::{
+	super::Rule::Struct as Rule,
+	Edit::Fn as Edit,
+	Imported::Fn as Imported,
+	Matches::Fn as Matches,
+	Replacer::Struct as Replacer,
+};

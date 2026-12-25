@@ -133,6 +133,4 @@ use std::path::Path;
 use serde_json::Value;
 
 use crate::Layout;
-
-use super::Dependencies_Of;
-use super::Outcome::Struct as Outcome;
+use super::{Dependencies_Of, Outcome::Struct as Outcome};

@@ -1,40 +1,39 @@
 //! Parses the schema and protocol sources once.
 
+/// Parse language features, API methods, `vscode.d.ts` and the protocol
+/// file into one unified document.
+///
+/// # Errors
+///
+/// Returns the first source refusal from `Schema::Parse` or
+/// `Protocol::Parse`.
+pub fn Fn(
+	LanguageFeatures:&std::path::Path,
 
+	ExtHost:&std::path::Path,
 
+	VSCodeDts:&std::path::Path,
 
-	/// Parse language features, API methods, `vscode.d.ts` and the protocol
-	/// file into one unified document.
-	///
-	/// # Errors
-	///
-	/// Returns the first source refusal from `Schema::Parse` or
-	/// `Protocol::Parse`.
-	pub fn Fn(
-		LanguageFeatures:&std::path::Path,
+	ProtocolPath:&std::path::Path,
+) -> Result<Struct, String> {
+	let Model = crate::Schema::Parse::Fn_With_API::Fn(
+		LanguageFeatures,
+		ExtHost,
+		VSCodeDts,
+	)?;
 
-		ExtHost:&std::path::Path,
+	let Text = Hosted::File::Read::Fn(ProtocolPath)
+		.map_err(|Error| format!("{}: {}", ProtocolPath.display(), Error))?;
 
-		VSCodeDts:&std::path::Path,
+	Ok(Struct {
+		Model,
+		Protocol:crate::Schema::Protocol::Parse::Parse::Fn(
+			&Text,
+			ProtocolPath,
+		)?,
+	})
+}
 
-		ProtocolPath:&std::path::Path,
-	) -> Result<Struct, String> {
-		let Model = crate::Schema::Parse::Fn_With_API::Fn(
-			LanguageFeatures,
-			ExtHost,
-			VSCodeDts,
-		)?;
+use serde::{Deserialize, Serialize};
 
-		let Text = Hosted::File::Read::Fn(ProtocolPath).map_err(|Error| {
-			format!("{}: {}", ProtocolPath.display(), Error)
-		})?;
-
-		Ok(Struct {
-			Model,
-			Protocol:crate::Schema::Protocol::Parse::Parse::Fn(&Text, ProtocolPath)?,
-		})
-	}
-
-use serde::Deserialize;
-use serde::Serialize;
-use crate::Schema::Unified::Struct as Struct;
+use crate::Schema::Unified::Struct;

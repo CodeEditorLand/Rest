@@ -1,6 +1,5 @@
 //! # Substitute::Select::Normalise
 
-
 /// One spelling of a module path: forward slashes, no leading `./`.
 pub(crate) fn Fn(Module:&str) -> std::borrow::Cow<'_, str> {
 	let Replaced = if Module.contains('\\') {

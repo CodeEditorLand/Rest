@@ -297,5 +297,4 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_span::GetSpan;
 
 use crate::Define::Rewriting::Edit::Fn as Edit;
-
 use super::Struct as Replacer;

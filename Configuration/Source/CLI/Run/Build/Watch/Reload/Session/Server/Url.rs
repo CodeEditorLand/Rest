@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Url(&self) -> String`: `https://127.0.0.1:<Port>` for the TLS server,
-//!   `http://127.0.0.1:<Port>` otherwise.
+//! - `Url(&self) -> String`: `https://127.0.0.1:<Port>` for the TLS server, `http://127.0.0.1:<Port>`
+//!   otherwise.
 //!
 //! ## Limits
 //!

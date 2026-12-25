@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Apply_Tree_Rewrites(&self) -> Result<usize, String>`: runs the
-//!   substitute pass, the file-level rewrites (`Builtin`, `Search`,
-//!   `Telemetry`, `ExtHostShim`, `Asset`), the payload pass, the accessor pass
-//!   over the tree; returns how many files changed.
+//! - `Apply_Tree_Rewrites(&self) -> Result<usize, String>`: runs the substitute
+//!   pass, the file-level rewrites (`Builtin`, `Search`, `Telemetry`,
+//!   `ExtHostShim`, `Asset`), the payload pass, the accessor pass over the
+//!   tree; returns how many files changed.
 //!
 //! ## Limits
 //!
-//! - The substitute pass runs first so the providers are reinstalled before
-//!   the file-level rewrites run over the tree.
+//! - The substitute pass runs first so the providers are reinstalled before the
+//!   file-level rewrites run over the tree.
 
 impl Runner {
 	/// Apply the file-level rewrites that own one module each (`Builtin`,
@@ -25,8 +25,9 @@ impl Runner {
 		// The substitute pass replaces the upstream telemetry, update and
 		// extension-gallery modules. A watched compile of one of those
 		// upstream sources writes the plain compiled module back, so the
-// providers must be reinstalled here exactly as `Server::Run::Fn::Fn` does at
-		// tree-build time, before the file-level rewrites run over the tree.
+		// providers must be reinstalled here exactly as `Server::Run::Fn::Fn`
+		// does at tree-build time, before the file-level rewrites run over the
+		// tree.
 		let Substitutes = crate::Substitute::Install::Fn(&Out, Disable);
 
 		for Each in &Substitutes.Refused {
@@ -38,7 +39,8 @@ impl Runner {
 
 		let Searches = crate::Rewrite::Pass::Search::Files::Fn(&Out, Disable);
 
-		let Telemetry = crate::Rewrite::Pass::Telemetry::Files::Fn(&Out, Disable);
+		let Telemetry =
+			crate::Rewrite::Pass::Telemetry::Files::Fn(&Out, Disable);
 
 		let ExtHostShim =
 			crate::Rewrite::Pass::ExtHostShim::Files::Fn(&Out, Disable);

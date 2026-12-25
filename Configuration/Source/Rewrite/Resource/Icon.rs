@@ -35,7 +35,6 @@ pub mod SheetMarker;
 
 pub mod ThemeMarker;
 
-
 /// Rewrite the URLs a stylesheet emitter bakes into its CSS.
 ///
 /// The chain is appended to the expression that joins the rules, so the URLs
@@ -52,9 +51,17 @@ pub fn Fn(Text:&str, FilePath:&str) -> Outcome {
 	}
 
 	let Anchor = match Normalised.ends_with("iconsStyleSheet.js") {
-		true => crate::Rewrite::Shapes::Program::Substitute::Icon_Join_Shape::Fn("rules"),
+		true => {
+			crate::Rewrite::Shapes::Program::Substitute::Icon_Join_Shape::Fn(
+				"rules",
+			)
+		},
 
-		false => crate::Rewrite::Shapes::Program::Substitute::Icon_Join_Shape::Fn("cssRules"),
+		false => {
+			crate::Rewrite::Shapes::Program::Substitute::Icon_Join_Shape::Fn(
+				"cssRules",
+			)
+		},
 	};
 
 	let Stamp = match Normalised.ends_with("iconsStyleSheet.js") {
@@ -66,7 +73,9 @@ pub fn Fn(Text:&str, FilePath:&str) -> Outcome {
 	let Chain = Chain();
 
 	match crate::Insert::Fn::Fn(Text, &Anchor, &Chain, Stamp) {
-		crate::Insert::Outcome::Enum::Inserted(Each) => Outcome::Rewritten(Each),
+		crate::Insert::Outcome::Enum::Inserted(Each) => {
+			Outcome::Rewritten(Each)
+		},
 
 		crate::Insert::Outcome::Enum::AlreadyPresent => Outcome::AlreadyPresent,
 
@@ -78,9 +87,15 @@ pub fn Fn(Text:&str, FilePath:&str) -> Outcome {
 	}
 }
 
-use crate::Rewrite::Contract::Outcome::Enum as Outcome;
-use crate::Rewrite::Contract::Placement::Struct as Placement;
-use crate::Rewrite::Contract::Witness::Fn as Witness;
-use crate::Rewrite::Resource::Icon::Chain::Fn as Chain;
-use crate::Rewrite::Resource::Icon::SheetMarker::Const as SheetMarker;
-use crate::Rewrite::Resource::Icon::ThemeMarker::Const as ThemeMarker;
+use crate::Rewrite::{
+	Contract::{
+		Outcome::Enum as Outcome,
+		Placement::Struct as Placement,
+		Witness::Fn as Witness,
+	},
+	Resource::Icon::{
+		Chain::Fn as Chain,
+		SheetMarker::Const as SheetMarker,
+		ThemeMarker::Const as ThemeMarker,
+	},
+};

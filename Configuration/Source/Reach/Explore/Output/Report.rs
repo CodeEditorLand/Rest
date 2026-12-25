@@ -79,9 +79,8 @@ pub(in crate::Reach::Explore) fn Fn(
 
 	for (Each, Rel) in Graph.Files.iter().enumerate() {
 		if Graph.Holes[Each][1] > 0 {
-			*Context_Node
-				.entry(Context_Of(Rel).to_string())
-				.or_default() += Graph.Holes[Each][1];
+			*Context_Node.entry(Context_Of(Rel).to_string()).or_default() +=
+				Graph.Holes[Each][1];
 		}
 	}
 
@@ -177,10 +176,7 @@ pub(in crate::Reach::Explore) fn Fn(
 		}
 	}
 
-	Out.push(format!(
-		"unreached	{Unreached}	{}",
-		Top(&Unreached_Areas, 10)
-	));
+	Out.push(format!("unreached	{Unreached}	{}", Top(&Unreached_Areas, 10)));
 
 	let (Scc_Count, Sources) = Source_Sccs(&Graph.Edges);
 
@@ -215,14 +211,20 @@ use std::path::Path;
 use anyhow::Result;
 use bbtree::unsync::BBTreeMap;
 
-use crate::Layout;
-
+use crate::{
+	Layout,
+	Reach::Explore::{
+		Classify::{Context_Of::Fn as Context_Of, Topics::Const as Topics},
+		Measure::{
+			Source_Sccs::Fn as Source_Sccs,
+			Stepwise::Fn as Stepwise,
+			Top::Fn as Top,
+		},
+		Topology::{
+			Build::Fn as Build,
+			Count_Seen::Fn as Count_Seen,
+			Reach::Fn as Reach,
+		},
+	},
+};
 use super::Producer::Const as Producer;
-use crate::Reach::Explore::Classify::Context_Of::Fn as Context_Of;
-use crate::Reach::Explore::Classify::Topics::Const as Topics;
-use crate::Reach::Explore::Measure::Source_Sccs::Fn as Source_Sccs;
-use crate::Reach::Explore::Measure::Stepwise::Fn as Stepwise;
-use crate::Reach::Explore::Measure::Top::Fn as Top;
-use crate::Reach::Explore::Topology::Build::Fn as Build;
-use crate::Reach::Explore::Topology::Count_Seen::Fn as Count_Seen;
-use crate::Reach::Explore::Topology::Reach::Fn as Reach;

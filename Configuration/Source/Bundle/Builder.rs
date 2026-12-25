@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: the bundler state (`Config`, `ModuleGraph`, `Processed`).
-//! - `Struct::Fn(Configuration::Stage::Bundle::Struct) -> Self`: creates a builder
-//!   with the given options.
+//! - `Struct::Fn(Configuration::Stage::Bundle::Struct) -> Self`: creates a
+//!   builder with the given options.
 //! - `Struct::Add(&mut self, Entry::Struct)`: adds the entry's source when it
 //!   is an entry point and not already listed.
 //! - `Struct::Build(&mut self) -> anyhow::Result<Outcome::Struct>`: creates
@@ -25,8 +25,8 @@
 //! - `Shake` drops comment and empty lines only; it is not a real tree shaker.
 //! - `Mode::Watch` runs `Whole` once; this layer drives no watcher loop. The
 //!   vendored `rolldown` crate exposes no watcher API (`rolldown_watcher` is a
-//!   separate crate Rest does not depend on), and Rest's `CLI::Run::Build::Watch` owns
-//!   live watching.
+//!   separate crate Rest does not depend on), and Rest's
+//!   `CLI::Run::Build::Watch` owns live watching.
 
 pub mod Construct;
 

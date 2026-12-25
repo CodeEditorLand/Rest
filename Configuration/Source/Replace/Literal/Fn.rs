@@ -53,5 +53,4 @@ pub fn Fn(Text:&str, Rules:&[Rule], Marker:Option<&str>) -> Outcome {
 	}
 }
 
-use super::Outcome::Enum as Outcome;
-use super::Rule::Struct as Rule;
+use super::{Outcome::Enum as Outcome, Rule::Struct as Rule};

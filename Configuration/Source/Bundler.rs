@@ -10,8 +10,8 @@
 //!   Rolldown build or write error as `Err` (mechanism: `Result`).
 //! - `Build::Fn(Land, Entry, Out, Bundle, Wind) -> Result<(), String>`: the
 //!   live and tree-build entry point - `Bundle = true` bundles `Entry` into
-//!   `Out` as an IIFE with `@codeeditorland/wind` aliased to `Wind`;
-//!   `Bundle = false` transpiles the single file with OXC (`Transpile::Fn`).
+//!   `Out` as an IIFE with `@codeeditorland/wind` aliased to `Wind`; `Bundle =
+//!   false` transpiles the single file with OXC (`Transpile::Fn`).
 //! - `MUST` resolve `@codeeditorland/wind` to the Wind root when bundling a
 //!   shell polyfill (mechanism: `ResolveOptions.alias`).
 //!

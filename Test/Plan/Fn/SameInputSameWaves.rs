@@ -11,9 +11,6 @@ pub fn Fn() {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use LibraryRest::Plan;
 
-use crate::Support::Pass::Fn as Pass;
-use crate::Support::Wave::Fn as Wave;
-use crate::Support::Names::Fn as Names;
+use crate::Support::{Names::Fn as Names, Pass::Fn as Pass, Wave::Fn as Wave};

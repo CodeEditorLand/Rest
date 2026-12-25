@@ -3,13 +3,13 @@
 //! ## Contract
 //!
 //! - `Fn(&Struct) -> anyhow::Result<()>`: builds
-//!   `Configuration::Request::Compile::Struct` from the arguments - `Input`, `Output`,
-//!   `Parallel`, `Exclude`, and `Run::Options::Fn` - runs `Compiler::Lifecycle::Run::Fn`,
-//!   then applies the store's fold rules to the output through `Apply::Defines::Fn`
-//!   and prints the folded and refused counts. The implicit `__DEV__`,
-//!   `__TRACK_DISPOSABLES__` and `__INCREMENT__` globals come from
-//!   `Common::Build::Dev` and `Common::Build::Increment` unless the caller
-//!   explicitly supplied them.
+//!   `Configuration::Request::Compile::Struct` from the arguments - `Input`,
+//!   `Output`, `Parallel`, `Exclude`, and `Run::Options::Fn` - runs
+//!   `Compiler::Lifecycle::Run::Fn`, then applies the store's fold rules to the
+//!   output through `Apply::Defines::Fn` and prints the folded and refused
+//!   counts. The implicit `__DEV__`, `__TRACK_DISPOSABLES__` and
+//!   `__INCREMENT__` globals come from `Common::Build::Dev` and
+//!   `Common::Build::Increment` unless the caller explicitly supplied them.
 //! - Refuses a missing `--Input` or `--Output` at parse time (mechanism:
 //!   required clap arguments) and a compiler error (mechanism:
 //!   `anyhow::Result`); fold refusals are printed, not returned.
@@ -52,7 +52,8 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 
 	// The store's fold rules (`Freeze` rows for the active variant) apply to
 	// the emitted JavaScript, the same pass `Server` runs on its tree.
-	let Realised = crate::Apply::Defines::Fn(std::path::Path::new(&Compile.Output));
+	let Realised =
+		crate::Apply::Defines::Fn(std::path::Path::new(&Compile.Output));
 
 	for Each in &Realised.Refused {
 		println!("refused	{}: {}", Each.Module, Each.Reason);
@@ -95,8 +96,10 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 	let Extra = Defines::Fn(&Raw);
 
 	if !Extra.is_empty() {
-		let Folded =
-			crate::Apply::Fold::Fn(std::path::Path::new(&Compile.Output), &Extra);
+		let Folded = crate::Apply::Fold::Fn(
+			std::path::Path::new(&Compile.Output),
+			&Extra,
+		);
 
 		for Each in &Folded.Refused {
 			println!("refused	{}: {}", Each.Module, Each.Reason);
@@ -109,7 +112,7 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 }
 
 use crate::{Compiler, Configuration};
-
-use super::super::super::Options;
-use super::Struct;
-use super::super::Compile::Defines;
+use super::{
+	super::{super::Options, Compile::Defines},
+	Struct,
+};

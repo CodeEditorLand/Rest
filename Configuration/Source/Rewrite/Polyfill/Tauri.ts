@@ -176,24 +176,21 @@ export function TauriEventListen(
 		);
 	}
 
-	const HandlerId = Transform.call(
-		Internals,
-
-		(Raw: unknown) => {
-			const Payload =
-				Raw !== null && typeof Raw === "object" && "payload" in Raw
-					? (Raw as TauriEvent).payload
-					: undefined;
-
-			Handler(Payload);
-		},
-
-		false,
-	);
-
 	return Call("plugin:event|listen", {
 		event: Event,
-		handler: HandlerId,
+		handler: Transform.call(
+			Internals,
+
+			(Raw: unknown) => {
+				Handler(
+					Raw !== null && typeof Raw === "object" && "payload" in Raw
+						? (Raw as TauriEvent).payload
+						: undefined,
+				);
+			},
+
+			false,
+		),
 		target: { kind: "Any" },
 	}).then((EventId) => {
 		return () => {

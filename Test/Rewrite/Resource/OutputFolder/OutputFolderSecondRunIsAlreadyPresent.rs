@@ -3,7 +3,9 @@
 pub fn Fn() {
 	assert_eq!(
 		Rewrite::Resource::OutputFolder::Fn(
-			&(match Rewrite::Resource::OutputFolder::Fn(".then(() => undefined);\n") {
+			&(match Rewrite::Resource::OutputFolder::Fn(
+				".then(() => undefined);\n"
+			) {
 				Rewrite::Contract::Outcome::Enum::Rewritten(Each) => Each,
 
 				Other => {
@@ -20,6 +22,8 @@ pub fn Fn() {
 
 use LibraryRest::Rewrite;
 
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
+use crate::Support::{
+	Source::Const as Source,
+	Worker::Const as Worker,
+	WorkerModule::Const as WorkerModule,
+};

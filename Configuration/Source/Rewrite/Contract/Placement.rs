@@ -1,8 +1,5 @@
 //! # Rewrite::Contract::Placement
 
-
-
-
 /// Where the realized product puts its resources, and under which schemes.
 ///
 /// These are deployment facts, not compiler facts; one value keeps a layout

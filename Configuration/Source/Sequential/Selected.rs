@@ -27,6 +27,8 @@ pub fn Fn(
 	}
 }
 
-use super::Fn::Fn as Rewrite;
-use super::Outcome::Enum as Outcome;
-use super::Selection::Struct as Selection;
+use super::{
+	Fn::Fn as Rewrite,
+	Outcome::Enum as Outcome,
+	Selection::Struct as Selection,
+};

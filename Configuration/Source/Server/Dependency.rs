@@ -7,8 +7,8 @@
 //!   under `<Out>/vs` via `Server::File::Fn`, and returns each referenced bare
 //!   package with its declared version range or an empty string when
 //!   undeclared, sorted by package name.
-//! - `MUST` take specifiers from the AST via `Reach::Specifiers::Fn`, not from a
-//!   text scan (mechanism: OXC `Visit`).
+//! - `MUST` take specifiers from the AST via `Reach::Specifiers::Fn`, not from
+//!   a text scan (mechanism: OXC `Visit`).
 //! - `MUST` skip relative or absolute paths, Node builtins (`node:` stripped)
 //!   and `electron` (mechanism: `Package` returning `None` and `Is_Builtin`
 //!   check).
@@ -32,8 +32,11 @@ pub mod Package;
 #[path = "Dependency/Sides.rs"]
 pub mod Sides;
 
+pub fn Fn(
+	Paths:&Layout::Struct,
 
-pub fn Fn(Paths:&Layout::Struct, Out:&str) -> anyhow::Result<Vec<Package::Struct::Struct>> {
+	Out:&str,
+) -> anyhow::Result<Vec<Package::Struct::Struct>> {
 	let Manifest = Read!(Join!(Paths.Dependency, "package.json"));
 
 	let Parsed:serde_json::Value = serde_json::from_str(&Manifest)?;
@@ -46,7 +49,8 @@ pub fn Fn(Paths:&Layout::Struct, Out:&str) -> anyhow::Result<Vec<Package::Struct
 			)
 		})?;
 
-	let mut Referenced:BBTreeMap<String, Package::Struct::Struct> = Default::default();
+	let mut Referenced:BBTreeMap<String, Package::Struct::Struct> =
+		Default::default();
 
 	for Entry in File::Fn(Out, "js") {
 		let Text = Read!(Entry.path());
@@ -63,7 +67,8 @@ pub fn Fn(Paths:&Layout::Struct, Out:&str) -> anyhow::Result<Vec<Package::Struct
 		// undeclared one has an empty value and is resolved from the workspace
 		// `node_modules` only.
 		for Specifier in crate::Reach::Specifiers::Fn(&Text, Entry.path()) {
-			let Name = R!(Take_Some_Or(Package::Fn::Fn(&Specifier), Each, continue));
+			let Name =
+				R!(Take_Some_Or(Package::Fn::Fn(&Specifier), Each, continue));
 
 			// A Node builtin or a host-provided module (`electron` is replaced
 			// by the product's service layer) is not an npm package to place.
@@ -110,9 +115,9 @@ pub fn Fn(Paths:&Layout::Struct, Out:&str) -> anyhow::Result<Vec<Package::Struct
 	Ok(Referenced.into_iter().map(|(_, Each)| Each).collect())
 }
 
-use bbtree::unsync::BBTreeMap;
-use bbtree::unsync::BBTreeSet;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use crate::Server::File;
-use crate::Layout;
-use crate::Server::Dependency::Sides::Fn as Sides;
+use crate::{
+	Layout,
+	Server::{Dependency::Sides::Fn as Sides, File},
+};

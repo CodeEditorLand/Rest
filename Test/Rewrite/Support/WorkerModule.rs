@@ -4,5 +4,4 @@ pub const Const:&str =
 
 use LibraryRest::Rewrite;
 
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
+use crate::Support::{Source::Const as Source, Worker::Const as Worker};

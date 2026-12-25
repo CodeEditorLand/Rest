@@ -1,6 +1,5 @@
 //! # Server::Stylesheet::Prefixer
 
-
 /// Prefixes every relative `url()` with the bundle-relative path.
 pub(crate) struct Struct {
 	/// The bundle-relative prefix for the sheet being rewritten.
@@ -10,15 +9,14 @@ pub(crate) struct Struct {
 #[path = "Prefixer/ImplVisitor.rs"]
 pub mod ImplVisitor;
 
-use lightningcss::stylesheet::ParserOptions;
-use lightningcss::stylesheet::PrinterOptions;
-use lightningcss::stylesheet::StyleSheet;
-use lightningcss::values::url::Url as CssUrl;
-use lightningcss::visit_types;
-use lightningcss::visitor::Visit;
-use lightningcss::visitor::VisitTypes;
-use lightningcss::visitor::Visitor;
+use lightningcss::{
+	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
+	values::url::Url as CssUrl,
+	visit_types,
+	visitor::{Visit, VisitTypes, Visitor},
+};
 
-use crate::Server::File;
-use crate::Layout;
-use crate::Server::Stylesheet::Prefix::Fn as Prefix;
+use crate::{
+	Layout,
+	Server::{File, Stylesheet::Prefix::Fn as Prefix},
+};

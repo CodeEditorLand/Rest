@@ -71,5 +71,4 @@ pub fn Fn(
 	}
 }
 
-use super::Model::Effective::Struct as Effective;
-use super::Model::Origin::Enum as Origin;
+use super::Model::{Effective::Struct as Effective, Origin::Enum as Origin};

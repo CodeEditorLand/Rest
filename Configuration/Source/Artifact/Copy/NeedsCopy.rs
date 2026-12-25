@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Path, &Path) -> bool`: whether the destination is absent, a
-//!   different size, or older than the source; directories always need it.
+//! - `Fn(&Path, &Path) -> bool`: whether the destination is absent, a different
+//!   size, or older than the source; directories always need it.
 //!
 //! ## Limits
 //!

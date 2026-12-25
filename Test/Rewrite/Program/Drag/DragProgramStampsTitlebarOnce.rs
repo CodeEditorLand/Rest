@@ -13,7 +13,9 @@ pub fn Fn() {
 		Rewrite::Shapes::Program::Marker::Drag_Marker::Const,
 		Rewrite::Shapes::Program::Configure::Drag::Fn(),
 	) {
-		Rewrite::Shapes::Program::Contract::Outcome::Enum::Rewritten(Each) => Each,
+		Rewrite::Shapes::Program::Contract::Outcome::Enum::Rewritten(Each) => {
+			Each
+		},
 
 		Other => {
 			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
@@ -21,9 +23,13 @@ pub fn Fn() {
 	};
 
 	assert!(Out.starts_with("if (!globalThis"));
+
 	assert!(Out.contains("data-tauri-drag-region"));
+
 	assert!(Out.contains("land:titlebar:drag"));
+
 	assert!(Out.contains("MutationObserver"));
+
 	assert!(Out.contains("export class TitlebarPart"));
 
 	assert_eq!(
@@ -38,6 +44,8 @@ pub fn Fn() {
 
 use LibraryRest::Rewrite;
 
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
+use crate::Support::{
+	Source::Const as Source,
+	Worker::Const as Worker,
+	WorkerModule::Const as WorkerModule,
+};

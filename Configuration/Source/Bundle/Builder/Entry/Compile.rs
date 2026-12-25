@@ -38,12 +38,15 @@ impl Struct {
 			&Generator,
 		)?;
 
-		Ok(Compiler::Output::Emit::Fn::Fn(Generated.Code, Generated.Map, &Destination))
+		Ok(Compiler::Output::Emit::Fn::Fn(
+			Generated.Code,
+			Generated.Map,
+			&Destination,
+		))
 	}
 }
 
 use std::path::Path;
 
 use crate::{Compiler, Configuration};
-
 use super::super::Struct;

@@ -25,7 +25,8 @@ pub fn Fn<'a>(
 	Catalog:&BTreeMap<String, String>,
 ) -> Vec<Common::RouteShell::Row::Row> {
 	for Each in &Program.body {
-		let Some(Decl) = crate::Fact::Analysis::Match::Extract::Declaration::Fn(Each)
+		let Some(Decl) =
+			crate::Fact::Analysis::Match::Extract::Declaration::Fn(Each)
 		else {
 			continue;
 		};

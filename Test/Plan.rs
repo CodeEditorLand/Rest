@@ -41,7 +41,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-
 #[path = "Plan/Support.rs"]
 pub mod Support;
 #[path = "Plan/Conflicts.rs"]

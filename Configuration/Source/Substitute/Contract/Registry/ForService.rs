@@ -1,6 +1,5 @@
 //! # Substitute::Contract::Registry::ForService
 
-
 /// The contracts about one service token.
 ///
 /// Selection by service identity, not by module path: a token with two
@@ -10,5 +9,4 @@ pub fn Fn(Token:&str) -> Vec<Type::Substitution::Struct> {
 	Registry().into_iter().filter(|Each| Each.Service == Token).collect()
 }
 
-use crate::Substitute::Type;
-use crate::Substitute::Contract::Registry::Registry::Fn as Registry;
+use crate::Substitute::{Contract::Registry::Registry::Fn as Registry, Type};

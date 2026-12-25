@@ -6,7 +6,8 @@
 //!   `FORBIDDEN_DEPS`, `Scan::Scan_Text::Fn`, `Scan::Deps_Of::Fn`,
 //!   `Scan::Facades_Of::Fn`, `Summary`, `Report::Fn` and `Check::Fn`.
 //! - `Report::Fn(RestRoot)` scans the Rest tree with the silent-null scan
-//!   enabled; `Check::Fn(RestRoot)` refuses as `rest_boundary refused: <detail>`.
+//!   enabled; `Check::Fn(RestRoot)` refuses as `rest_boundary refused:
+//!   <detail>`.
 //! - `MUST NOT` read a source key to decide.
 //!
 //! ## Limits

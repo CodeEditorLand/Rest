@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Text>, <Program>, <Consts>, <Lines>) -> Helpers`: collects the
-//!   same-file top-level `FunctionDeclaration` parameter names and the same-file
-//!   call sites per helper callee, each argument resolved through
+//!   same-file top-level `FunctionDeclaration` parameter names and the
+//!   same-file call sites per helper callee, each argument resolved through
 //!   `Extract::Argument::Value::Fn`.
 //!
 //! ## Limits
@@ -78,6 +78,8 @@ pub(crate) fn Fn<'a>(
 use oxc_ast::ast::{BindingPattern, Program, Statement};
 use oxc_ast_visit::Visit;
 
-use super::Helpers::Struct as Helpers;
-use super::Site::Struct as Site;
-use super::Site_Collector::Struct as Site_Collector;
+use super::{
+	Helpers::Struct as Helpers,
+	Site::Struct as Site,
+	Site_Collector::Struct as Site_Collector,
+};

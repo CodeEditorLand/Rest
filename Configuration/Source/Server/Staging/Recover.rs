@@ -1,6 +1,5 @@
 //! # Server::Staging::Recover
 
-
 /// Put the previous tree back when a swap was interrupted between its two
 /// renames.
 ///

@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(&Path, &str) -> Result<(PathBuf, Option<PathBuf>)>`: prepares the
-//!   entry Rolldown reads; Electron and Sessions need a literal import of
-//!   their workbench main.
-//! - Refuses an unreadable entry or a failed rewrite/write as `Err`
-//!   (mechanism: `anyhow::Result`).
+//!   entry Rolldown reads; Electron and Sessions need a literal import of their
+//!   workbench main.
+//! - Refuses an unreadable entry or a failed rewrite/write as `Err` (mechanism:
+//!   `anyhow::Result`).
 //!
 //! ## Limits
 //!

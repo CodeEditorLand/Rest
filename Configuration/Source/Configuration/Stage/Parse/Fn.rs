@@ -28,5 +28,4 @@ impl Struct {
 }
 
 use crate::Configuration::Request::Compiler;
-
 use super::Struct;

@@ -1,7 +1,5 @@
 //! # Substitute::Type::ExportBinding::Struct
 
-
-
 /// One exported name, before and after the substitution.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {

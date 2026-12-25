@@ -1,6 +1,5 @@
 //! # Substitute::Type::Substitution::Struct
 
-
 /// One selected module substitution.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
@@ -29,5 +28,7 @@ pub struct Struct {
 	pub Surface:Surface,
 }
 
-use crate::Substitute::Type::ExportBinding::Struct as ExportBinding;
-use crate::Substitute::Type::Surface::Enum as Surface;
+use crate::Substitute::Type::{
+	ExportBinding::Struct as ExportBinding,
+	Surface::Enum as Surface,
+};

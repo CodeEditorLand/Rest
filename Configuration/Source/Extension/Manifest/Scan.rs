@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Path) -> Vec<Found>`: reads every extension directory under one
-//!   root, resolving `package.nls.json` placeholders, in sorted directory
-//!   order.
+//! - `Fn(&Path) -> Vec<Found>`: reads every extension directory under one root,
+//!   resolving `package.nls.json` placeholders, in sorted directory order.
 //!
 //! ## Limits
 //!
@@ -81,8 +80,6 @@ pub(super) fn Fn(Base:&Path) -> Vec<Found> {
 					.collect::<Vec<_>>()
 					.join(".")));
 
-		let Path = R!(Directory |> Lossy).replace('\\', "/");
-
 		Some(Found {
 			Builtin:false,
 
@@ -98,7 +95,7 @@ pub(super) fn Fn(Base:&Path) -> Vec<Found> {
 
 			Manifest,
 
-			Path,
+			Path:R!(Directory |> Lossy).replace('\\', "/"),
 		})
 	})
 	.collect()
@@ -109,6 +106,4 @@ use std::path::{Path, PathBuf};
 use rayon::prelude::*;
 use serde_json::Value;
 
-use super::Found::Struct as Found;
-use super::Messages;
-use super::Resolve;
+use super::{Found::Struct as Found, Messages, Resolve};

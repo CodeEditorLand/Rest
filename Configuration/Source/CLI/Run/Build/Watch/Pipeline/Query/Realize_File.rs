@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Realize_File(&self, <Module>) -> Result<(), String>`: realises one module
-//!   in the Rest tree and writes the result when changed; a refused
-//!   realisation is an error.
+//!   in the Rest tree and writes the result when changed; a refused realisation
+//!   is an error.
 //!
 //! ## Limits
 //!
@@ -19,12 +19,12 @@ impl Runner {
 			return Ok(());
 		};
 
-		let Product = self
+		match self
 			.Product
 			.read()
-			.map_err(|_| String::from("product lock poisoned"))?;
-
-		match Product.Realize(Module, &Text) {
+			.map_err(|_| String::from("product lock poisoned"))?
+			.Realize(Module, &Text)
+		{
 			crate::Realize::Outcome::Enum::Realized(Next) => {
 				if Next != Text {
 					std::fs::write(&At, Next)

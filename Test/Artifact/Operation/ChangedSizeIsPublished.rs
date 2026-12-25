@@ -13,7 +13,12 @@ pub fn Fn() {
 
 	std::fs::write(&Source, "body and more").expect("the source is rewritten");
 
-	Published(Artifact::Operation::Fn::Fn(&[File(&Source, &Destination, false, true)]));
+	Published(Artifact::Operation::Fn::Fn(&[File(
+		&Source,
+		&Destination,
+		false,
+		true,
+	)]));
 
 	assert_eq!(
 		std::fs::read_to_string(&Destination).expect("the destination is read"),
@@ -25,8 +30,10 @@ use std::path::{Path, PathBuf};
 
 use LibraryRest::Artifact;
 
-use crate::Support::Root::Fn as Root;
-use crate::Support::File::Fn as File;
-use crate::Support::Published::Fn as Published;
-use crate::Support::Unchanged::Fn as Unchanged;
-use crate::Support::Conflict::Fn as Conflict;
+use crate::Support::{
+	Conflict::Fn as Conflict,
+	File::Fn as File,
+	Published::Fn as Published,
+	Root::Fn as Root,
+	Unchanged::Fn as Unchanged,
+};

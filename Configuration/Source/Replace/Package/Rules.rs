@@ -16,6 +16,4 @@ pub fn Fn(Root:&PackageRoot) -> Vec<Rule> {
 }
 
 use crate::Replace::Literal::Rule::Struct as Rule;
-
-use super::PackageRoot::Struct as PackageRoot;
-use super::Packages::Const as Packages;
+use super::{PackageRoot::Struct as PackageRoot, Packages::Const as Packages};

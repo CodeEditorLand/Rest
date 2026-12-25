@@ -36,9 +36,9 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 	) {
 		Substitute::Select::Selection::Enum::One(Each) => {
 			return Some(match Substitute::Materialize::Fn(Each) {
-				Substitute::Type::Materialization::Enum::Ok { Source, .. } => {
-					Outcome::Realized(Source)
-				},
+				Substitute::Type::Materialization::Enum::Ok {
+					Source, ..
+				} => Outcome::Realized(Source),
 
 				Substitute::Type::Materialization::Enum::Refused { Reason } => {
 					Outcome::Refused(Reason)
@@ -86,7 +86,9 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 			let Loaded = match Rewrite::Resource::Loader::Fn(Text, Module) {
 				Ok(Rewrite::Contract::Outcome::Enum::Rewritten(Each)) => Each,
 
-				Ok(Rewrite::Contract::Outcome::Enum::AlreadyPresent) => Text.to_string(),
+				Ok(Rewrite::Contract::Outcome::Enum::AlreadyPresent) => {
+					Text.to_string()
+				},
 
 				Ok(Rewrite::Contract::Outcome::Enum::Absent) => {
 					return Some(Outcome::Refused(
@@ -100,12 +102,20 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 				},
 			};
 
-			let Booted = match Rewrite::Shapes::Program::Boot::Apply_Boot::Fn(&Loaded) {
-				Rewrite::Shapes::Program::Contract::Effect::Enum::Rewritten(Each) => Some(Each),
+			let Booted = match Rewrite::Shapes::Program::Boot::Apply_Boot::Fn(
+				&Loaded,
+			) {
+				Rewrite::Shapes::Program::Contract::Effect::Enum::Rewritten(
+					Each,
+				) => Some(Each),
 
-				Rewrite::Shapes::Program::Contract::Effect::Enum::Satisfied => None,
+				Rewrite::Shapes::Program::Contract::Effect::Enum::Satisfied => {
+					None
+				},
 
-				Rewrite::Shapes::Program::Contract::Effect::Enum::Refused(Reason) => {
+				Rewrite::Shapes::Program::Contract::Effect::Enum::Refused(
+					Reason,
+				) => {
 					return Some(Outcome::Refused(Reason));
 				},
 			};
@@ -115,8 +125,11 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 			return Some(
 				match Rewrite::Shapes::Payload::Apply::Apply::Fn(
 					Module,
+
 					After_Boot,
+
 					Context.Skip,
+
 					Context.SkipUI,
 				) {
 					Some(Rewrite::Shapes::Program::Contract::Effect::Enum::Rewritten(Each)) => {
@@ -153,6 +166,4 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 }
 
 use crate::{Disable, Rewrite, Sequential, Substitute};
-
-use super::Context::Struct as Context;
-use super::Outcome::Enum as Outcome;
+use super::{Context::Struct as Context, Outcome::Enum as Outcome};

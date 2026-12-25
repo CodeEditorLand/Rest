@@ -1,6 +1,5 @@
 //! # Rewrite::Pass::Search::Replacement
 
-
 /// The compiled `Search/Service.ts` replacement module: a `SearchService`
 /// subclass registering the Mountain-backed file and text providers. Live
 /// when the watch compiled it.
@@ -12,5 +11,4 @@ pub(crate) fn Fn() -> String {
 	)
 }
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};

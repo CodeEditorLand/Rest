@@ -283,9 +283,7 @@
 
 				var slash = after.indexOf("/");
 
-				var path = slash >= 0 ? after.slice(slash + 1) : after;
-
-				return base + path;
+				return base + (slash >= 0 ? after.slice(slash + 1) : after);
 			},
 		);
 	}

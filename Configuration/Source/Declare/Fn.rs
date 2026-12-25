@@ -62,5 +62,4 @@ use std::path::Path;
 use tsrs_core::context::Context;
 use tsrs_execute::{execute, sys, tsc, tsc::ExitStatus};
 
-use super::Count_Dts::Fn as Count_Dts;
-use super::Modules::Const as Modules;
+use super::{Count_Dts::Fn as Count_Dts, Modules::Const as Modules};

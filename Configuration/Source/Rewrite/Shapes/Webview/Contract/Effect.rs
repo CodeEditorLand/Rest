@@ -1,6 +1,5 @@
 //! # Rewrite::Shapes::Webview::Contract::Effect
 
-
 /// What one webview transform did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {

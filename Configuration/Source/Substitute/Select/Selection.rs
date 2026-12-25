@@ -1,6 +1,5 @@
 //! # Substitute::Select::Selection
 
-
 /// The answer to "which contract owns this module".
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum<'a> {

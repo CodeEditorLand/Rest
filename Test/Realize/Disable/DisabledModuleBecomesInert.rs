@@ -6,12 +6,12 @@ pub fn Fn() {
 			"vs/workbench/contrib/update/browser/update.contribution.js",
 			"export function register() {}\n",
 		),
-		Realize::Outcome::Enum::Realized(LibraryRest::Disable::Body::Const.to_string())
+		Realize::Outcome::Enum::Realized(
+			LibraryRest::Disable::Body::Const.to_string()
+		)
 	);
 }
 
-use LibraryRest::Realize;
-use LibraryRest::Substitute;
+use LibraryRest::{Realize, Substitute};
 
-use crate::Support::Contracts::Fn as Contracts;
-use crate::Support::Fn::Fn as Helper_Fn;
+use crate::Support::{Contracts::Fn as Contracts, Fn::Fn as Helper_Fn};

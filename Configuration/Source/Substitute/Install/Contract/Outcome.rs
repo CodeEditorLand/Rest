@@ -1,6 +1,5 @@
 //! # Substitute::Install::Contract::Outcome
 
-
 /// One write attempt.
 pub(crate) enum Enum {
 	/// The file now holds the target bytes.
@@ -13,9 +12,6 @@ pub(crate) enum Enum {
 	Refused(String),
 }
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
-use crate::Substitute::Contract;
-use crate::Substitute::Materialize;
-use crate::Substitute::Type;
+use crate::Substitute::{Contract, Materialize, Type};

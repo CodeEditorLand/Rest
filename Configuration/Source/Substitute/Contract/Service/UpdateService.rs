@@ -1,6 +1,5 @@
 //! # Substitute::Contract::Service::UpdateService
 
-
 /// The desktop workbench update service, replaced by the Mountain-backed
 /// provider.
 ///

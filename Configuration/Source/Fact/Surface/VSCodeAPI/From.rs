@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Text>, <Program>, <Relative>) -> Vec<Store::Inventory::Surface::Type>`: every
-//!   `vscode.<namespace>.<member>` member read as a `Store::Inventory::Surface` row with
-//!   plane `RendererExtHost`, mechanism `vscode-api`, key
-//!   `<namespace>.<member>` and source `<Relative>:<line>`.
+//! - `Fn(<Text>, <Program>, <Relative>) ->
+//!   Vec<Store::Inventory::Surface::Type>`: every `vscode.<namespace>.<member>`
+//!   member read as a `Store::Inventory::Surface` row with plane
+//!   `RendererExtHost`, mechanism `vscode-api`, key `<namespace>.<member>` and
+//!   source `<Relative>:<line>`.
 //!
 //! ## Limits
 //!

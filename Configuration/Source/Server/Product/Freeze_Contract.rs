@@ -1,6 +1,5 @@
 //! # Server::Product::Freeze_Contract
 
-
 /// One `Substitute` Freeze row as a substitution contract.
 pub(crate) fn Fn(
 	Row:&Store::Build::Freeze::Type,
@@ -8,11 +7,13 @@ pub(crate) fn Fn(
 	let Value:serde_json::Value = serde_json::from_str(&Row.Value).ok()?;
 
 	let Known = || -> Option<Substitute::Type::Substitution::Struct> {
-		Substitute::Contract::Registry::Registry::Fn().into_iter().find(|Each| {
-			Each.OriginalModule == Row.Target
-				|| Each.Service == Row.Key
-				|| Each.Identity == Row.Key
-		})
+		Substitute::Contract::Registry::Registry::Fn().into_iter().find(
+			|Each| {
+				Each.OriginalModule == Row.Target
+					|| Each.Service == Row.Key
+					|| Each.Identity == Row.Key
+			},
+		)
 	};
 
 	match Value {
@@ -25,9 +26,11 @@ pub(crate) fn Fn(
 				Some(Each) => Some(Each),
 
 				None => {
-					Substitute::Contract::Registry::Registry::Fn().into_iter().find(|Each| {
-						Each.ProviderModule == Text || Each.Identity == Text
-					})
+					Substitute::Contract::Registry::Registry::Fn()
+						.into_iter()
+						.find(|Each| {
+							Each.ProviderModule == Text || Each.Identity == Text
+						})
 				},
 			}
 		},
@@ -39,7 +42,8 @@ pub(crate) fn Fn(
 				.and_then(|Each| Each.as_str())?
 				.to_string();
 
-			let mut Exports:Vec<Substitute::Type::ExportBinding::Struct> = Vec::new();
+			let mut Exports:Vec<Substitute::Type::ExportBinding::Struct> =
+				Vec::new();
 
 			if let Some(Items) =
 				Object.get("exports").and_then(|Each| Each.as_array())
@@ -47,11 +51,13 @@ pub(crate) fn Fn(
 				for Item in Items {
 					match Item {
 						serde_json::Value::String(Name) => {
-							Exports.push(Substitute::Type::ExportBinding::Struct {
-								Original:Name.clone(),
+							Exports.push(
+								Substitute::Type::ExportBinding::Struct {
+									Original:Name.clone(),
 
-								Replacement:Name.clone(),
-							});
+									Replacement:Name.clone(),
+								},
+							);
 						},
 
 						serde_json::Value::Object(Prop) => {
@@ -69,11 +75,13 @@ pub(crate) fn Fn(
 								.map(str::to_string)
 								.unwrap_or_else(|| Original.clone());
 
-							Exports.push(Substitute::Type::ExportBinding::Struct {
-								Original,
+							Exports.push(
+								Substitute::Type::ExportBinding::Struct {
+									Original,
 
-								Replacement,
-							});
+									Replacement,
+								},
+							);
 						},
 
 						_ => {},
@@ -135,11 +143,13 @@ pub(crate) fn Fn(
 
 use std::path::Path;
 
-use crate::Apply;
-use crate::Configure;
-use crate::Define;
-use crate::Disable;
-use crate::Realize;
-use crate::Rewrite;
-use crate::Sequential;
-use crate::Substitute;
+use crate::{
+	Apply,
+	Configure,
+	Define,
+	Disable,
+	Realize,
+	Rewrite,
+	Sequential,
+	Substitute,
+};

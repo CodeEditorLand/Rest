@@ -6,14 +6,14 @@
 //!   Vec<String>>`: every side-effect `.css` import becomes the loader call, a
 //!   JavaScript import, a bound CSS import and a `.css` string in a call are
 //!   left `None`, and a parse error is `Err`.
-//! - Suite over `Strip::SourceMap::Fn(<Text>, <MapExists>) -> Option<String>`: a
-//!   dangling source-map comment is removed, a comment whose map exists is
+//! - Suite over `Strip::SourceMap::Fn(<Text>, <MapExists>) -> Option<String>`:
+//!   a dangling source-map comment is removed, a comment whose map exists is
 //!   kept, a module without a comment is `None`, and a comment-only module
 //!   becomes one newline.
 //! - Suite over `Strip::CSSInline::Fn(<Text>, <FilePath>, <Read>)`: a found
 //!   stylesheet is embedded as a `style` element with its quotes escaped, a
-//!   missing stylesheet falls back to the loader call, and no CSS import is
-//!   `None`.
+//!   relative `url(...)` in it is rebased to the application root, a missing
+//!   stylesheet falls back to the loader call, and no CSS import is `None`.
 //! - `MUST NOT` rewrite an import with bindings or a `.css` string outside an
 //!   import (mechanism: the import declaration's `specifiers` match).
 //!
@@ -41,7 +41,6 @@
 	clippy::tabs_in_doc_comments,
 	clippy::unnecessary_lazy_evaluations
 )]
-
 
 #[path = "Strip/Support.rs"]
 pub mod Support;

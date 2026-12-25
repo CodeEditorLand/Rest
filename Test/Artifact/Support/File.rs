@@ -25,7 +25,9 @@ use std::path::{Path, PathBuf};
 
 use LibraryRest::Artifact;
 
-use crate::Support::Root::Fn as Root;
-use crate::Support::Published::Fn as Published;
-use crate::Support::Unchanged::Fn as Unchanged;
-use crate::Support::Conflict::Fn as Conflict;
+use crate::Support::{
+	Conflict::Fn as Conflict,
+	Published::Fn as Published,
+	Root::Fn as Root,
+	Unchanged::Fn as Unchanged,
+};

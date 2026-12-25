@@ -159,9 +159,7 @@ const Forward = (Method, EventName, Data) => {
 	}
 };
 
-const configurationRegistry = Registry.as(Extensions.Configuration);
-
-configurationRegistry.registerConfiguration({
+Registry.as(Extensions.Configuration).registerConfiguration({
 	id: TELEMETRY_SECTION_ID,
 	order: 1,
 	properties: {
@@ -337,26 +335,24 @@ let TelemetryService = class TelemetryService {
 			}
 		}
 
-		const Level =
+		this._updateTelemetryLevel(
 			config.telemetryLevel !== undefined
 				? config.telemetryLevel
 				: configurationService
 					? getTelemetryLevel(configurationService)
-					: TelemetryLevel.NONE;
-
-		this._updateTelemetryLevel(Level);
+					: TelemetryLevel.NONE,
+		);
 
 		if (config.telemetryLevel === undefined && configurationService) {
 			this._disposables.add(
 				configurationService.onDidChangeConfiguration((Event) => {
-					const AffectsTelemetryConfig =
+					if (
 						Event.affectsConfiguration(TELEMETRY_SETTING_ID) ||
 						Event.affectsConfiguration(TELEMETRY_OLD_SETTING_ID) ||
 						Event.affectsConfiguration(
 							TELEMETRY_CRASH_REPORTER_SETTING_ID,
-						);
-
-					if (AffectsTelemetryConfig) {
+						)
+					) {
 						this._updateTelemetryLevel(
 							getTelemetryLevel(configurationService),
 						);
@@ -392,13 +388,15 @@ let TelemetryService = class TelemetryService {
 			this._sendErrorTelemetry =
 				this._sendErrorTelemetry && !!CollectableTelemetry.error;
 
-			const MaxCollectableTelemetryLevel = CollectableTelemetry.usage
-				? TelemetryLevel.USAGE
-				: CollectableTelemetry.error
-					? TelemetryLevel.ERROR
-					: TelemetryLevel.NONE;
+			level = Math.min(
+				level,
 
-			level = Math.min(level, MaxCollectableTelemetryLevel);
+				CollectableTelemetry.usage
+					? TelemetryLevel.USAGE
+					: CollectableTelemetry.error
+						? TelemetryLevel.ERROR
+						: TelemetryLevel.NONE,
+			);
 		}
 
 		this._telemetryLevel = level;

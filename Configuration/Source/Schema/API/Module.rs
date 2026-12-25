@@ -12,9 +12,6 @@
 //!   top-level statements are skipped.
 //! - Pure AST walk: no errors or refusals.
 
-
-
-
 /// Walks a module block and visits each namespace declaration.
 pub fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Vec<Struct>) {
 	for Statement in &Body.body {
@@ -38,8 +35,6 @@ pub fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Vec<Struct>) {
 	}
 }
 
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::Statement;
-use oxc_ast::ast::TSModuleBlock;
+use oxc_ast::ast::{Declaration, Statement, TSModuleBlock};
 
 use crate::Schema::API::Struct;

@@ -5,5 +5,4 @@ pub fn Fn() -> Substitute::Type::Substitution::Struct {
 
 use LibraryRest::Substitute;
 
-use crate::Support::Surface::Fn as Surface;
-use crate::Support::Set::Fn as Set;
+use crate::Support::{Set::Fn as Set, Surface::Fn as Surface};

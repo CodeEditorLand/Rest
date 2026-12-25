@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(&Argument) -> Option<Key>`: the key of a localization call: a string
-//!   literal, or an object literal with a string-literal `key` property
-//!   (`{ key, comment }`).
+//!   literal, or an object literal with a string-literal `key` property (`{
+//!   key, comment }`).
 //!
 //! ## Limits
 //!

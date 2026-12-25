@@ -3,8 +3,7 @@
 //! ## Contract
 //!
 //! - `Replacement(&self, <Call>) -> Option<String>`: the replacement for one
-//!   call, or `None` when the call is not ours or its key is not in the
-//!   bundle.
+//!   call, or `None` when the call is not ours or its key is not in the bundle.
 //! - `MUST` format literal trailing arguments at build time and fall back to
 //!   the self-contained inline formatter for non-literal ones.
 //!
@@ -101,15 +100,10 @@ impl<'a> Struct<'a> {
 					},
 
 					(Some(Args), false) => {
-						let Formatted_Value = Format_Message::Fn(Value, Args);
-
-						let Formatted_Original =
-							Format_Message::Fn(&Original, Args);
-
 						Some(format!(
 							"{{ value: '{}', original: '{}' }}",
-							Escape::Fn(&Formatted_Value),
-							Escape::Fn(&Formatted_Original)
+							Escape::Fn(&Format_Message::Fn(Value, Args)),
+							Escape::Fn(&Format_Message::Fn(&Original, Args))
 						))
 					},
 
@@ -127,14 +121,13 @@ impl<'a> Struct<'a> {
 
 			false => {
 				match (&Static, Trailing.is_empty()) {
-					(Some(_), true) => {
-						Some(format!("'{}'", Escape::Fn(Value)))
-					},
+					(Some(_), true) => Some(format!("'{}'", Escape::Fn(Value))),
 
 					(Some(Args), false) => {
-						let Formatted = Format_Message::Fn(Value, Args);
-
-						Some(format!("'{}'", Escape::Fn(&Formatted)))
+						Some(format!(
+							"'{}'",
+							Escape::Fn(&Format_Message::Fn(Value, Args))
+						))
 					},
 
 					(None, _) => {
@@ -155,10 +148,10 @@ use oxc_ast::ast::{Argument, CallExpression};
 use oxc_span::GetSpan;
 
 use super::Struct;
-use crate::NLS::Extract::Parse::Callee;
-use crate::NLS::Extract::Parse::Key_Of;
-use crate::NLS::Replace::Contract::Format_One;
-use crate::NLS::Replace::Contract::Format_Two;
-use crate::NLS::Replace::Format::Escape;
-use crate::NLS::Replace::Format::Format_Message;
-use crate::NLS::Replace::Format::Static_Argument;
+use crate::NLS::{
+	Extract::Parse::{Callee, Key_Of},
+	Replace::{
+		Contract::{Format_One, Format_Two},
+		Format::{Escape, Format_Message, Static_Argument},
+	},
+};

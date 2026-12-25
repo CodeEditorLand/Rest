@@ -1,6 +1,5 @@
 //! # Strip::CSS
 
-
 /// Rewrite every side-effect CSS import into a runtime loader call.
 ///
 /// Returns `None` when the module has no such import.
@@ -19,9 +18,11 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 
 	let Allocator = Allocator::default();
 
-	let Return = Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, FilePath);
+	let Return =
+		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, FilePath);
 
-	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
+	let Errors:Vec<String> =
+		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
 		true => {},
@@ -102,6 +103,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Statement;
 
-use crate::Patch;
-use crate::Strip::JSON::Fn as JSON;
-use crate::Strip::Loader_Program::Const as Loader_Program;
+use crate::{
+	Patch,
+	Strip::{JSON::Fn as JSON, Loader_Program::Const as Loader_Program},
+};

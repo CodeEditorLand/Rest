@@ -38,6 +38,4 @@ pub(super) fn Fn(Settings:&mut Declared, Document:&serde_json::Value) {
 		Flag::Fn(Options, "removeComments").or(Settings.RemoveComments);
 }
 
-use super::Flag;
-use super::Model::Declared::Struct as Declared;
-use super::Text;
+use super::{Flag, Model::Declared::Struct as Declared, Text};

@@ -1,5 +1,6 @@
-/// The mount table comes from `Store::Interface::Host::Declaration::Entry::Host_Entry` and maps URLs to the
-/// working tree, refusing misses and traversal.
+/// The mount table comes from
+/// `Store::Interface::Host::Declaration::Entry::Host_Entry` and maps URLs to
+/// the working tree, refusing misses and traversal.
 #[test]
 pub fn Fn() {
 	let Directory = tempfile::tempdir().expect("temp dir");
@@ -39,7 +40,8 @@ pub fn Fn() {
 
 	let Mounts = Mount::Table::Fn(Land);
 
-	let Root = Mount::Resolve::Fn(&Mounts, "/").expect("/ resolves to index.html");
+	let Root =
+		Mount::Resolve::Fn(&Mounts, "/").expect("/ resolves to index.html");
 
 	assert!(
 		Root.ends_with("Element/Sky/Target/index.html"),
@@ -47,8 +49,9 @@ pub fn Fn() {
 		Root.display()
 	);
 
-	let Module = Mount::Resolve::Fn(&Mounts, "/Static/Application/vs/x.js?cache=1")
-		.expect("asset resolves");
+	let Module =
+		Mount::Resolve::Fn(&Mounts, "/Static/Application/vs/x.js?cache=1")
+			.expect("asset resolves");
 
 	assert!(
 		Module.ends_with("Element/Rest/Target/Microsoft/VSCode/out/vs/x.js"),
@@ -56,8 +59,9 @@ pub fn Fn() {
 		Module.display()
 	);
 
-	let Manifest = Mount::Resolve::Fn(&Mounts, "/Static/extensions.manifest.json")
-		.expect("builtin manifest resolves");
+	let Manifest =
+		Mount::Resolve::Fn(&Mounts, "/Static/extensions.manifest.json")
+			.expect("builtin manifest resolves");
 
 	assert!(
 		Manifest.ends_with(
@@ -67,8 +71,9 @@ pub fn Fn() {
 		Manifest.display()
 	);
 
-	let Addon = Mount::Resolve::Fn(&Mounts, "/Static/node_modules/pkg/index.js")
-		.expect("node_modules alias resolves");
+	let Addon =
+		Mount::Resolve::Fn(&Mounts, "/Static/node_modules/pkg/index.js")
+			.expect("node_modules alias resolves");
 
 	assert!(
 		Addon.ends_with(
@@ -93,7 +98,8 @@ pub fn Fn() {
 	);
 
 	assert!(
-		Mount::Resolve::Fn(&Mounts, "/Static/Application/vs/../../x.js").is_none(),
+		Mount::Resolve::Fn(&Mounts, "/Static/Application/vs/../../x.js")
+			.is_none(),
 		"traversal is refused"
 	);
 
@@ -103,13 +109,15 @@ pub fn Fn() {
 		"backslash traversal is refused"
 	);
 
-	let Escaping = format!(
-		"/Static/Application/vs//{}",
-		Outside.to_string_lossy().replace('\\', "/")
-	);
-
 	assert!(
-		Mount::Resolve::Fn(&Mounts, &Escaping).is_none(),
+		Mount::Resolve::Fn(
+			&Mounts,
+			&format!(
+				"/Static/Application/vs//{}",
+				Outside.to_string_lossy().replace('\\', "/")
+			)
+		)
+		.is_none(),
 		"a rooted path after the mount is refused"
 	);
 }
@@ -117,11 +125,16 @@ pub fn Fn() {
 use std::time::Duration;
 
 use clap::Parser;
-
-use LibraryRest::CLI::Parser::Root as CliRoot;
-use LibraryRest::CLI::Run::Build::Watch::Inject;
-use LibraryRest::CLI::Run::Build::Watch::Mount;
-use LibraryRest::CLI::Run::Build::Watch::Pipeline;
-use LibraryRest::CLI::Run::Build::Watch::Reload;
-use LibraryRest::CLI::Run::Build::Watch::Root as WatchRoot;
-use LibraryRest::Rewrite;
+use LibraryRest::{
+	CLI::{
+		Parser::Root as CliRoot,
+		Run::Build::Watch::{
+			Inject,
+			Mount,
+			Pipeline,
+			Reload,
+			Root as WatchRoot,
+		},
+	},
+	Rewrite,
+};

@@ -1,6 +1,5 @@
 //! # Rewrite::Pass::Search::Original
 
-
 /// The compiled `Search/Registration.ts` anchor: the upstream registration
 /// text the rewrite replaces. Live when the watch compiled it.
 pub(crate) fn Fn() -> String {
@@ -11,5 +10,4 @@ pub(crate) fn Fn() -> String {
 	)
 }
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};

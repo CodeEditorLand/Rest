@@ -1,9 +1,11 @@
 /// Passing no override inherits `ES2024` with `Origin::Inherited`.
 #[test]
 pub fn Fn() {
-	let Declared = Effective::Fn::Fn(&Editor()).expect("the pinned tsconfig reads");
+	let Declared =
+		Effective::Fn::Fn(&Editor()).expect("the pinned tsconfig reads");
 
-	let Resolved = Effective::Resolve::Fn(Declared.Target.clone(), None, "ESNext");
+	let Resolved =
+		Effective::Resolve::Fn(Declared.Target.clone(), None, "ESNext");
 
 	assert_eq!(Resolved.Value, "ES2024");
 

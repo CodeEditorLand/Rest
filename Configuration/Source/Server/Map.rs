@@ -9,8 +9,8 @@
 //! - `MUST` treat a missing map as the normal off state, not a defect
 //!   (mechanism: the `ErrorKind::NotFound` match).
 //! - `MUST` remove the comment once the map is gone, so the module does not
-//!   point at a missing file (mechanism: `Strip::SourceMap::Fn(&Text, false)` and
-//!   `Write!`).
+//!   point at a missing file (mechanism: `Strip::SourceMap::Fn(&Text, false)`
+//!   and `Write!`).
 //! - Refuses a map that cannot be removed, or a module that cannot be read or
 //!   rewritten, as `Err` (mechanism: `anyhow::Result`).
 //!
@@ -22,11 +22,8 @@
 //!   map is not counted.
 //!
 //! Because: the compile writes a map that describes the text it produced, and
-//! the transform pass (`Apply::Configured::Fn`) rewrites some of those modules in
-//! place, so the map no longer describes the bytes on disk.
-
-
-
+//! the transform pass (`Apply::Configured::Fn`) rewrites some of those modules
+//! in place, so the map no longer describes the bytes on disk.
 
 /// Drop the maps and the map comments of the rewritten modules.
 ///

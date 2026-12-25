@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Suite over `Fact::Analysis::Kinds::Defaults` and `Fact::Analysis::Match::Entry::From`: the ten
-//!   declared kinds carry an id, a node, a callee and `Claimed`, each kind
-//!   matches its fixture, and every hit has a non-empty key and a positive
-//!   line.
+//! - Suite over `Fact::Analysis::Kinds::Defaults` and
+//!   `Fact::Analysis::Match::Entry::From`: the ten declared kinds carry an id,
+//!   a node, a callee and `Claimed`, each kind matches its fixture, and every
+//!   hit has a non-empty key and a positive line.
 //! - `MUST` make `Commands`, `Services`, `Keybindings` and `Menus` each match
 //!   exactly one fixture with the expected key (mechanism: `assert_eq!`).
 //! - `MUST` leave an unknown callee unmatched (mechanism: `Hits.is_empty()`).

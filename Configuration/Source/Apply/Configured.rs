@@ -268,8 +268,10 @@ pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 
 use std::path::{Path, PathBuf};
 
-use super::Policy::Struct as Policy;
-use super::Refusal::Struct as Refusal;
-use super::Report::Struct as Report;
-use super::Source::Fn as Source;
+use super::{
+	Policy::Struct as Policy,
+	Refusal::Struct as Refusal,
+	Report::Struct as Report,
+	Source::Fn as Source,
+};
 use crate::Substitute;

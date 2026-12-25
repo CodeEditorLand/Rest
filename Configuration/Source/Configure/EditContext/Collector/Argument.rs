@@ -60,5 +60,4 @@ impl<'a> Collector<'a> {
 use oxc_ast::ast::{Argument, NewExpression};
 use oxc_span::GetSpan;
 
-use super::Struct as Collector;
-use super::super::Edit::Struct as Edit;
+use super::{super::Edit::Struct as Edit, Struct as Collector};

@@ -5,13 +5,16 @@ pub fn Fn() {
 		Worker.replace("extensionHostWorkerMain.ts?esm", "someModule.js");
 
 	assert_eq!(
-		Rewrite::Resource::Worker::Fn(&Other, WorkerModule).expect("the module parses"),
+		Rewrite::Resource::Worker::Fn(&Other, WorkerModule)
+			.expect("the module parses"),
 		Rewrite::Contract::Outcome::Enum::Absent
 	);
 }
 
 use LibraryRest::Rewrite;
 
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
+use crate::Support::{
+	Source::Const as Source,
+	Worker::Const as Worker,
+	WorkerModule::Const as WorkerModule,
+};

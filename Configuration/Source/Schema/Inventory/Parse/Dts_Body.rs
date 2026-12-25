@@ -1,69 +1,71 @@
 //! # Schema::Inventory::Parse::Dts_Body
 
+/// Walks the statements of `declare module 'vscode'`.
+pub(crate) fn Fn(Body:&TSModuleBlock<'_>, Out:&mut Dts) {
+	for Statement in &Body.body {
+		match Statement {
+			Statement::ExportDeclaration(Export) => {
+				match &Export.declaration {
+					Declaration::TSNamespaceDeclaration(Namespace) => {
+						let Name = Namespace.id.name.to_string();
 
-	/// Walks the statements of `declare module 'vscode'`.
-	pub(crate) fn Fn(Body:&TSModuleBlock<'_>, Out:&mut Dts) {
-		for Statement in &Body.body {
-			match Statement {
-				Statement::ExportDeclaration(Export) => {
-					match &Export.declaration {
-						Declaration::TSNamespaceDeclaration(Namespace) => {
-							let Name = Namespace.id.name.to_string();
+						if !Name.is_empty() {
+							Out.Namespaces += 1;
 
-							if !Name.is_empty() {
-								Out.Namespaces += 1;
+							Namespace_Members(Namespace, &Name, true, Out);
+						}
+					},
 
-								Namespace_Members(Namespace, &Name, true, Out);
-							}
-						},
+					Declaration::TSInterfaceDeclaration(_)
+					| Declaration::ClassDeclaration(_)
+					| Declaration::TSEnumDeclaration(_)
+					| Declaration::TSTypeAliasDeclaration(_)
+					| Declaration::FunctionDeclaration(_) => {
+						Out.Declarations += 1;
+					},
 
-						Declaration::TSInterfaceDeclaration(_)
-						| Declaration::ClassDeclaration(_)
-						| Declaration::TSEnumDeclaration(_)
-						| Declaration::TSTypeAliasDeclaration(_)
-						| Declaration::FunctionDeclaration(_) => {
-							Out.Declarations += 1;
-						},
+					Declaration::VariableDeclaration(Variable)
+						if Variable.kind == VariableDeclarationKind::Const =>
+					{
+						Out.Declarations += 1;
+					},
 
-						Declaration::VariableDeclaration(Variable)
-							if Variable.kind
-								== VariableDeclarationKind::Const =>
-						{
-							Out.Declarations += 1;
-						},
+					_ => {},
+				}
+			},
 
-						_ => {},
-					}
-				},
+			Statement::TSNamespaceDeclaration(Namespace) => {
+				Namespace_Members(Namespace, "", false, Out);
+			},
 
-				Statement::TSNamespaceDeclaration(Namespace) => {
-					Namespace_Members(Namespace, "", false, Out);
-				},
-
-				_ => {},
-			}
+			_ => {},
 		}
 	}
+}
 
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
 use oxc_allocator::Allocator;
-use oxc_ast::ast::BindingPattern;
-use oxc_ast::ast::CallExpression;
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::Expression;
-use oxc_ast::ast::Statement;
-use oxc_ast::ast::TSModuleBlock;
-use oxc_ast::ast::TSNamespaceDeclaration;
-use oxc_ast::ast::TSNamespaceDeclarationBody;
-use oxc_ast::ast::TSSignature;
-use oxc_ast::ast::VariableDeclarationKind;
-use oxc_ast_visit::Visit;
-use oxc_ast_visit::walk;
-use serde::Deserialize;
-use serde::Serialize;
+use oxc_ast::ast::{
+	BindingPattern,
+	CallExpression,
+	Declaration,
+	Expression,
+	Statement,
+	TSModuleBlock,
+	TSNamespaceDeclaration,
+	TSNamespaceDeclarationBody,
+	TSSignature,
+	VariableDeclarationKind,
+};
+use oxc_ast_visit::{Visit, walk};
+use serde::{Deserialize, Serialize};
 
-use crate::Schema::Collect::Key_Name::Fn as Key_Name;
-use crate::Schema::Inventory::Parse::Namespace_Members::Fn as Namespace_Members;
-use crate::Schema::Inventory::Dts::Struct as Dts;
+use crate::Schema::{
+	Collect::Key_Name::Fn as Key_Name,
+	Inventory::{
+		Dts::Struct as Dts,
+		Parse::Namespace_Members::Fn as Namespace_Members,
+	},
+};

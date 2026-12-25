@@ -45,7 +45,6 @@ pub mod Prefix;
 #[path = "Stylesheet/Prefixer.rs"]
 pub mod Prefixer;
 
-
 /// Write the stylesheet bundle the workbench page links.
 ///
 /// # Errors
@@ -96,17 +95,21 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
 	Ok(Sheets.len())
 }
 
-use lightningcss::stylesheet::ParserOptions;
-use lightningcss::stylesheet::PrinterOptions;
-use lightningcss::stylesheet::StyleSheet;
-use lightningcss::values::url::Url as CssUrl;
-use lightningcss::visit_types;
-use lightningcss::visitor::Visit;
-use lightningcss::visitor::VisitTypes;
-use lightningcss::visitor::Visitor;
+use lightningcss::{
+	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
+	values::url::Url as CssUrl,
+	visit_types,
+	visitor::{Visit, VisitTypes, Visitor},
+};
 
-use crate::Server::File;
-use crate::Layout;
-use crate::Server::Stylesheet::BundlePath::Fn as BundlePath;
-use crate::Server::Stylesheet::Rewrite::Fn as Rewrite;
-use crate::Server::Stylesheet::Prefix::Fn as Prefix;
+use crate::{
+	Layout,
+	Server::{
+		File,
+		Stylesheet::{
+			BundlePath::Fn as BundlePath,
+			Prefix::Fn as Prefix,
+			Rewrite::Fn as Rewrite,
+		},
+	},
+};

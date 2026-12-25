@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Prepare_Entry` (the entry Rolldown reads), `Rewrite_Import`
-//!   (the literal relative import), `Collect_Files` (every staged file) and
+//! - Declares `Prepare_Entry` (the entry Rolldown reads), `Rewrite_Import` (the
+//!   literal relative import), `Collect_Files` (every staged file) and
 //!   `Kind_Of` (the manifest kind of one file).
 //!
 //! ## Limits

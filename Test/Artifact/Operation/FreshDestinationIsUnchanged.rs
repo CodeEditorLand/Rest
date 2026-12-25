@@ -10,14 +10,24 @@ pub fn Fn() {
 
 	std::fs::write(&Source, "body").expect("the source is written");
 
-	Published(Artifact::Operation::Fn::Fn(&[File(&Source, &Destination, false, true)]));
+	Published(Artifact::Operation::Fn::Fn(&[File(
+		&Source,
+		&Destination,
+		false,
+		true,
+	)]));
 
 	let Before = std::fs::metadata(&Destination)
 		.expect("the destination exists")
 		.modified()
 		.expect("the destination has a time");
 
-	Unchanged(Artifact::Operation::Fn::Fn(&[File(&Source, &Destination, false, true)]));
+	Unchanged(Artifact::Operation::Fn::Fn(&[File(
+		&Source,
+		&Destination,
+		false,
+		true,
+	)]));
 
 	assert_eq!(
 		Before,
@@ -33,8 +43,10 @@ use std::path::{Path, PathBuf};
 
 use LibraryRest::Artifact;
 
-use crate::Support::Root::Fn as Root;
-use crate::Support::File::Fn as File;
-use crate::Support::Published::Fn as Published;
-use crate::Support::Unchanged::Fn as Unchanged;
-use crate::Support::Conflict::Fn as Conflict;
+use crate::Support::{
+	Conflict::Fn as Conflict,
+	File::Fn as File,
+	Published::Fn as Published,
+	Root::Fn as Root,
+	Unchanged::Fn as Unchanged,
+};

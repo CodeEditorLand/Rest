@@ -66,9 +66,13 @@ impl<'a> Visit<'a> for Anchors {
 	}
 }
 
-use oxc_ast::ast::{Argument, Expression, ImportDeclaration, VariableDeclaration};
+use oxc_ast::ast::{
+	Argument,
+	Expression,
+	ImportDeclaration,
+	VariableDeclaration,
+};
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::GetSpan;
 
-use super::super::Property::Fn as Property;
-use super::Struct as Anchors;
+use super::{super::Property::Fn as Property, Struct as Anchors};

@@ -1,6 +1,5 @@
 //! # Rewrite::Shapes::Drag::Visit_Rules
 
-
 /// Visit every rule in a list, descending into at-rule bodies.
 pub(crate) fn Fn(Rules:&CssRuleList<'_>, Out:&mut Selectors) {
 	for Rule in &Rules.0 {
@@ -50,17 +49,16 @@ pub(crate) fn Fn(Rules:&CssRuleList<'_>, Out:&mut Selectors) {
 	}
 }
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
-use lightningcss::properties::Property;
-use lightningcss::properties::custom::CustomPropertyName;
-use lightningcss::rules::CssRule;
-use lightningcss::rules::CssRuleList;
-use lightningcss::rules::style::StyleRule;
-use lightningcss::stylesheet::ParserOptions;
-use lightningcss::stylesheet::PrinterOptions;
-use lightningcss::stylesheet::StyleSheet;
-use lightningcss::traits::ToCss;
-use crate::Rewrite::Shapes::Drag::Selectors::Struct as Selectors;
-use crate::Rewrite::Shapes::Drag::Collect_Rule::Fn as Collect_Rule;
+use lightningcss::{
+	properties::{Property, custom::CustomPropertyName},
+	rules::{CssRule, CssRuleList, style::StyleRule},
+	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
+	traits::ToCss,
+};
+
+use crate::Rewrite::Shapes::Drag::{
+	Collect_Rule::Fn as Collect_Rule,
+	Selectors::Struct as Selectors,
+};

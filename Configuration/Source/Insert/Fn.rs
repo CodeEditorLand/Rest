@@ -74,5 +74,4 @@ pub fn Fn(Text:&str, Anchor:&str, Payload:&str, Marker:&str) -> Outcome {
 	Outcome::Inserted(Result)
 }
 
-use super::Fingerprint::Fn as Fingerprint;
-use super::Outcome::Enum as Outcome;
+use super::{Fingerprint::Fn as Fingerprint, Outcome::Enum as Outcome};

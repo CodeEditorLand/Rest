@@ -56,5 +56,4 @@ impl Default for Struct {
 }
 
 use crate::Configuration::ModuleFormat;
-
 use super::Struct;

@@ -1,15 +1,17 @@
 /// The chain follows a supplied placement and `Witness()` matches `Chain()`.
 #[test]
 pub fn Fn() {
-	let Chain = Rewrite::Resource::Icon::ChainFor::Fn(&Rewrite::Contract::Placement::Struct {
-		Application:"/App/",
+	let Chain = Rewrite::Resource::Icon::ChainFor::Fn(
+		&Rewrite::Contract::Placement::Struct {
+			Application:"/App/",
 
-		Extension:"/Ext/",
+			Extension:"/Ext/",
 
-		FileScheme:"file:///",
+			FileScheme:"file:///",
 
-		Scheme:"vscode-file://vscode-app/",
-	});
+			Scheme:"vscode-file://vscode-app/",
+		},
+	);
 
 	// The chain escapes the separators, so the segments are matched unescaped.
 	assert!(Chain.contains("App"), "{}", Chain);
@@ -26,6 +28,8 @@ pub fn Fn() {
 
 use LibraryRest::Rewrite;
 
-use crate::Support::Source::Const as Source;
-use crate::Support::Worker::Const as Worker;
-use crate::Support::WorkerModule::Const as WorkerModule;
+use crate::Support::{
+	Source::Const as Source,
+	Worker::Const as Worker,
+	WorkerModule::Const as WorkerModule,
+};

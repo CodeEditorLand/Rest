@@ -32,5 +32,4 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 use std::path::Path;
 
-use super::Path::Const as Accessor_Path;
-use super::Report::Struct as Report;
+use super::{Path::Const as Accessor_Path, Report::Struct as Report};

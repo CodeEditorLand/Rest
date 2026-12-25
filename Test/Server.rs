@@ -10,10 +10,10 @@
 //!   module loses its map and comment.
 //! - `Server::Generated` writes the NLS message JSON and
 //!   `globalThis._VSCODE_NLS_MESSAGES` script in sorted tree order;
-//!   `Server::Product::Fn::Fn` resolves the declared contracts, disabled subjects and
-//!   sequential selections, with a `Substitute` Freeze row selecting its
-//!   contract and no Disable/Sequential rows leaving the declared witness
-//!   allowlists in place.
+//!   `Server::Product::Fn::Fn` resolves the declared contracts, disabled
+//!   subjects and sequential selections, with a `Substitute` Freeze row
+//!   selecting its contract and no Disable/Sequential rows leaving the declared
+//!   witness allowlists in place.
 //! - `MUST` make `Recover` a no-op when the final tree exists, so a live tree
 //!   is never overwritten by an old one (mechanism: `Staging::Recover`).
 //! - `MUST` leave no staging or previous directory after a swap (mechanism:

@@ -16,5 +16,4 @@ impl Struct {
 }
 
 use crate::Bundle::Mode;
-
 use super::Struct;

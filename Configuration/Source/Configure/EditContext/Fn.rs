@@ -24,5 +24,4 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 	})
 }
 
-use super::Flip;
-use super::Property;
+use super::{Flip, Property};

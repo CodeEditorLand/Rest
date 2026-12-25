@@ -64,7 +64,8 @@ use std::path::Path;
 
 use anyhow::{Result, anyhow};
 
-use crate::Bundle::Manifest::Hash::Bytes as Hash_Bytes;
-use crate::Bundle::Manifest::Model::File::Struct as File;
-
+use crate::Bundle::Manifest::{
+	Hash::Bytes as Hash_Bytes,
+	Model::File::Struct as File,
+};
 use super::Kind_Of;

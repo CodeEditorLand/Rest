@@ -13,5 +13,4 @@ use std::path::Path;
 
 use LibraryRest::CLI::Run::Build::Watch::Model::Machine;
 
-use crate::Support::Step::Fn as Step;
-use crate::Support::Replay::Fn as Replay;
+use crate::Support::{Replay::Fn as Replay, Step::Fn as Step};

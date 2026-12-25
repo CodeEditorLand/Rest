@@ -1,6 +1,5 @@
 //! # Schema::Inventory::Protocol
 
-
 /// Inventory of `extHost.protocol.ts` shapes and proxy calls.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -17,7 +16,8 @@ pub struct Struct {
 	/// Shape interface name -> rich parsed signatures for every `*Shape`
 	/// interface (including `ExtHost*` and digit-suffixed `Shape2`).
 	#[serde(default)]
-	pub Shape_Signatures:BBTreeMap<String, crate::Schema::Protocol::Shape::Shape::Struct>,
+	pub Shape_Signatures:
+		BBTreeMap<String, crate::Schema::Protocol::Shape::Shape::Struct>,
 
 	/// `$` method signatures inside those interfaces.
 	pub Dollar_Methods:usize,
@@ -38,19 +38,19 @@ use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
 use oxc_allocator::Allocator;
-use oxc_ast::ast::BindingPattern;
-use oxc_ast::ast::CallExpression;
-use oxc_ast::ast::Declaration;
-use oxc_ast::ast::Expression;
-use oxc_ast::ast::Statement;
-use oxc_ast::ast::TSModuleBlock;
-use oxc_ast::ast::TSNamespaceDeclaration;
-use oxc_ast::ast::TSNamespaceDeclarationBody;
-use oxc_ast::ast::TSSignature;
-use oxc_ast::ast::VariableDeclarationKind;
-use oxc_ast_visit::Visit;
-use oxc_ast_visit::walk;
-use serde::Deserialize;
-use serde::Serialize;
+use oxc_ast::ast::{
+	BindingPattern,
+	CallExpression,
+	Declaration,
+	Expression,
+	Statement,
+	TSModuleBlock,
+	TSNamespaceDeclaration,
+	TSNamespaceDeclarationBody,
+	TSSignature,
+	VariableDeclarationKind,
+};
+use oxc_ast_visit::{Visit, walk};
+use serde::{Deserialize, Serialize};
 
 use crate::Schema::Collect::Key_Name::Fn as Key_Name;

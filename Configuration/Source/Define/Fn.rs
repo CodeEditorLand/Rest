@@ -28,6 +28,8 @@ pub fn Fn(
 	Ok(Some(Folded.unwrap_or(Current)))
 }
 
-use super::Folding::Fold::Fn as Fold;
-use super::Rewriting::Substitute::Fn as Substitute;
-use super::Rule::Struct as Rule;
+use super::{
+	Folding::Fold::Fn as Fold,
+	Rewriting::Substitute::Fn as Substitute,
+	Rule::Struct as Rule,
+};

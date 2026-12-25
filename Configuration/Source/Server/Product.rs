@@ -9,25 +9,25 @@
 //!   store's `Freeze` rows and the product's declared facts (`Contracts`,
 //!   `Disabled`, `Configure_Selections`, `Sequential_Selections`).
 //! - `Fn(Out:&Path, Disable:bool, DisableUIFixes:bool) -> Struct`: resolves the
-//!   store's fold rules (`Define::Rules::Fn` with `Define::Variant::Fn`), extracts the
-//!   drag selectors (`Rewrite::Shapes::Drag::Extract::Fn`), and resolves the selection
-//!   families (`Resolve`): `Configure` from `Configure` rows, `Contracts` from
-//!   `Substitute` rows, and the product's declared disabled and sequential
-//!   selections (`Disable::Witness::Fn`, `Sequential::Witness::Fn`) when no `Disable`
-//!   or `Sequential` row is present. When the store carries no `Substitute`
-//!   row, `Contracts` is `Substitute::Contract::Registry::Realised::Fn()` (the contracts Rest
-//!   ships a provider for). A missing store still resolves the declared
-//!   selections and prints a note; it never falls back to `Witness` for
-//!   `Contracts`.
+//!   store's fold rules (`Define::Rules::Fn` with `Define::Variant::Fn`),
+//!   extracts the drag selectors (`Rewrite::Shapes::Drag::Extract::Fn`), and
+//!   resolves the selection families (`Resolve`): `Configure` from `Configure`
+//!   rows, `Contracts` from `Substitute` rows, and the product's declared
+//!   disabled and sequential selections (`Disable::Witness::Fn`,
+//!   `Sequential::Witness::Fn`) when no `Disable` or `Sequential` row is
+//!   present. When the store carries no `Substitute` row, `Contracts` is
+//!   `Substitute::Contract::Registry::Realised::Fn()` (the contracts Rest ships
+//!   a provider for). A missing store still resolves the declared selections
+//!   and prints a note; it never falls back to `Witness` for `Contracts`.
 //! - `Policy(&self) -> Apply::Policy::Struct<'_>`: the whole-tree policy
 //!   `Apply::Configured::Fn` takes, carrying the resolved selections.
 //! - `Realize(&self, Module:&str, Text:&str) -> Realize::Outcome::Enum`: runs
-//!   `Realize::Fn::Fn` on one module with the same policy and resolved selections
-//!   (`MapExists: false`, `Bundled: false`).
-//! - `Configured(&self, Out:&Path) -> Apply::Report::Struct`: the whole-tree walk with
-//!   `Policy`.
-//! - `MUST` be the one owner of the policy: `Server::Run::Fn::Fn` and the live watch
-//!   both build it here, so a gate, fold rule or selection cannot differ
+//!   `Realize::Fn::Fn` on one module with the same policy and resolved
+//!   selections (`MapExists: false`, `Bundled: self.Bundled`).
+//! - `Configured(&self, Out:&Path) -> Apply::Report::Struct`: the whole-tree
+//!   walk with `Policy`.
+//! - `MUST` be the one owner of the policy: `Server::Run::Fn::Fn` and the live
+//!   watch both build it here, so a gate, fold rule or selection cannot differ
 //!   between a tree build and a watched module.
 //! - `MUST NOT` use `Witness()` for `Contracts`: a family with no store row
 //!   resolves from the declared contract registry or stays empty.
@@ -51,12 +51,13 @@
 //!   JSON type is skipped with a printed note. The row's value is shape
 //!   evidence only: `Configure` flips to fixed constants, so a selection
 //!   carries no desired value.
-//! - A `Substitute` row is resolved against `Substitute::Contract::Registry::Registry::Fn`:
-//!   `Target` names the original module, `Key` names the service token or
-//!   contract identity, and a string `Value` names a registered provider
-//!   module; an object `Value` may carry `providerModule`, `exports`,
-//!   `includeDefault`, `identity` and `surface`. A row that names no registered
-//!   contract is skipped with a printed note.
+//! - A `Substitute` row is resolved against
+//!   `Substitute::Contract::Registry::Registry::Fn`: `Target` names the
+//!   original module, `Key` names the service token or contract identity, and a
+//!   string `Value` names a registered provider module; an object `Value` may
+//!   carry `providerModule`, `exports`, `includeDefault`, `identity` and
+//!   `surface`. A row that names no registered contract is skipped with a
+//!   printed note.
 //! - The whole-tree `Apply` pass is restricted to `telemetryService`: the
 //!   update contracts are registration surfaces (not materialisable) and
 //!   `Substitute::Install` places the gallery provider beside a copied upstream
@@ -93,18 +94,25 @@ pub mod Sequential_Row;
 
 #[path = "Product/Freeze_Contract.rs"]
 pub mod Freeze_Contract;
+
 #[path = "Product/Applied_Services.rs"]
 pub mod Applied_Services;
+
 #[path = "Product/Policy.rs"]
 pub mod Policy;
+
 #[path = "Product/Realize.rs"]
 pub mod Realize;
+
 #[path = "Product/Configured.rs"]
 pub mod Configured;
 
-
 /// The product policy one tree (or one live module) is transformed under.
 pub struct Struct {
+	/// Whether the product is bundled; a bundled product keeps its static
+	/// import graph so the bundler can extract and deduplicate it.
+	pub Bundled:bool,
+
 	/// The store's fold rules for the active variant.
 	pub Defines:Vec<Define::Rule::Struct>,
 
@@ -133,10 +141,12 @@ pub struct Struct {
 
 use std::path::Path;
 
-use crate::Apply;
-use crate::Configure;
-use crate::Define;
-use crate::Disable;
-use crate::Rewrite;
-use crate::Sequential;
-use crate::Substitute;
+use crate::{
+	Apply,
+	Configure,
+	Define,
+	Disable,
+	Rewrite,
+	Sequential,
+	Substitute,
+};

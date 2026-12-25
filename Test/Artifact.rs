@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - Suite over `Artifact::Operation::Fn::Fn(&[Candidate]) -> Outcome`: an inline data-URI
-//!   body is written, an identical inline body leaves the destination mtime
-//!   unchanged, the first existing candidate wins, missing sources report
-//!   `Missing`, a fresh destination is `Unchanged`, changed bytes are
-//!   `Published`, a recursive tree is copied, and a differing destination with
-//!   `Force` false reports `Conflict` and keeps its bytes.
+//! - Suite over `Artifact::Operation::Fn::Fn(&[Candidate]) -> Outcome`: an
+//!   inline data-URI body is written, an identical inline body leaves the
+//!   destination mtime unchanged, the first existing candidate wins, missing
+//!   sources report `Missing`, a fresh destination is `Unchanged`, changed
+//!   bytes are `Published`, a recursive tree is copied, and a differing
+//!   destination with `Force` false reports `Conflict` and keeps its bytes.
 //! - `MUST NOT` share a fixture directory: each test owns and clears
 //!   `CARGO_TARGET_TMPDIR/Artifact/<Name>` (mechanism: `Root`).
 //! - `MUST NOT` assert on the outcome alone: the bytes on disk and the mtime
@@ -38,7 +38,6 @@
 	clippy::tabs_in_doc_comments,
 	clippy::unnecessary_lazy_evaluations
 )]
-
 
 #[path = "Artifact/Support.rs"]
 pub mod Support;

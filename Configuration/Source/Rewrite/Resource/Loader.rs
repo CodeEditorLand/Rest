@@ -40,7 +40,6 @@ pub mod Module;
 
 pub mod Collector;
 
-
 /// Rewrite the loader's base URL, or report that it is not there.
 ///
 /// # Errors
@@ -58,9 +57,11 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 
 	let Allocator = Allocator::default();
 
-	let Return = Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, FilePath);
+	let Return =
+		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, FilePath);
 
-	let Errors:Vec<String> = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
+	let Errors:Vec<String> =
+		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
 		true => {},
@@ -92,7 +93,12 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	// own text, and the statement's `;` is outside the node's span.
 	match Patch::Fn::Fn(
 		Text,
-		&[Patch::Edit::Struct { End, Expected, Replacement:Replacement(), Start }],
+		&[Patch::Edit::Struct {
+			End,
+			Expected,
+			Replacement:Replacement(),
+			Start,
+		}],
 	) {
 		Ok(Each) => Ok(Outcome::Rewritten(format!("{}\n{}", Marker, Each))),
 
@@ -101,16 +107,21 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 }
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::Argument;
-use oxc_ast::ast::Expression;
-use oxc_ast::ast::NewExpression;
-use oxc_ast_visit::Visit;
-use oxc_ast_visit::walk::walk_new_expression;
+use oxc_ast::ast::{Argument, Expression, NewExpression};
+use oxc_ast_visit::{Visit, walk::walk_new_expression};
 use oxc_span::GetSpan;
 
-use crate::Rewrite::Contract::Outcome::Enum as Outcome;
-use crate::Rewrite::Contract::Placement::Struct as Placement;
-use crate::Rewrite::Contract::Witness::Fn as Witness;
-use crate::Patch;
-use crate::Rewrite::Resource::Loader::Marker::Const as Marker;
-use crate::Rewrite::Resource::Loader::Replacement::Fn as Replacement;
+use crate::{
+	Patch,
+	Rewrite::{
+		Contract::{
+			Outcome::Enum as Outcome,
+			Placement::Struct as Placement,
+			Witness::Fn as Witness,
+		},
+		Resource::Loader::{
+			Marker::Const as Marker,
+			Replacement::Fn as Replacement,
+		},
+	},
+};

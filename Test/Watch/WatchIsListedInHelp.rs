@@ -23,8 +23,8 @@ pub fn Fn() {
 use std::time::Duration;
 
 use clap::{CommandFactory, Parser};
-
-use LibraryRest::CLI::Parser::Root;
-use LibraryRest::CLI::Run;
-use LibraryRest::Compiler;
-use LibraryRest::Configuration;
+use LibraryRest::{
+	CLI::{Parser::Root, Run},
+	Compiler,
+	Configuration,
+};

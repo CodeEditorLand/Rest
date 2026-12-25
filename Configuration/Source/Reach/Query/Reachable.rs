@@ -78,5 +78,7 @@ use std::path::{Path, PathBuf};
 use bbtree::unsync::BBTreeSet;
 use rayon::prelude::*;
 
-use crate::Reach::Specifiers::Fn as Specifiers;
-use crate::Reach::Support::Resolve::Fn as Resolve;
+use crate::Reach::{
+	Specifiers::Fn as Specifiers,
+	Support::Resolve::Fn as Resolve,
+};

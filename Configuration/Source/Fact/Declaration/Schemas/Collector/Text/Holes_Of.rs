@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Holes_Of(&self, <Text>) -> Vec<Store::Contract::Schema::Hole::Struct>`: one `Type` hole
-//!   when the text contains `extends `, `infer `, `keyof `, `typeof `, `: any`
-//!   or ` any,`; otherwise none.
+//! - `Holes_Of(&self, <Text>) -> Vec<Store::Contract::Schema::Hole::Struct>`:
+//!   one `Type` hole when the text contains `extends `, `infer `, `keyof `,
+//!   `typeof `, `: any` or ` any,`; otherwise none.
 //!
 //! ## Limits
 //!
@@ -12,7 +12,11 @@
 
 impl<'a> Struct<'a> {
 	/// Holes for a type text that cannot be resolved to a concrete type.
-	pub(crate) fn Holes_Of(&self, Text:&str) -> Vec<Store::Contract::Schema::Hole::Struct> {
+	pub(crate) fn Holes_Of(
+		&self,
+
+		Text:&str,
+	) -> Vec<Store::Contract::Schema::Hole::Struct> {
 		if (Text.contains("extends ")
 			|| Text.contains("infer ")
 			|| Text.contains("keyof ")

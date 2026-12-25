@@ -1,6 +1,5 @@
 //! # Substitute::Contract::Registry::Registry
 
-
 /// Every contract in this module, in the order they are listed.
 pub fn Fn() -> Vec<Type::Substitution::Struct> {
 	vec![
@@ -17,14 +16,24 @@ pub fn Fn() -> Vec<Type::Substitution::Struct> {
 	]
 }
 
-use crate::Substitute::Type;
-use crate::Substitute::Contract::Service::ElectronIPCMainProcessService::Fn as ElectronIPCMainProcessService;
-use crate::Substitute::Contract::Service::SharedProcessService::Fn as SharedProcessService;
-use crate::Substitute::Contract::Service::TelemetryService::Fn as TelemetryService;
-use crate::Substitute::Contract::Service::UpdateService::Fn as UpdateService;
-use crate::Substitute::Contract::Service::AbstractUpdateService::Fn as AbstractUpdateService;
-use crate::Substitute::Contract::Service::ExtensionGalleryService::Fn as ExtensionGalleryService;
-use crate::Substitute::Contract::Search::SearchService::Fn as SearchService;
-use crate::Substitute::Contract::Search::BrowserSearchService::Fn as BrowserSearchService;
-use crate::Substitute::Contract::Scanner::ExtensionScannerService::Fn as ExtensionScannerService;
-use crate::Substitute::Contract::Scanner::BrowserExtensionScannerService::Fn as BrowserExtensionScannerService;
+use crate::Substitute::{
+	Contract::{
+		Scanner::{
+			BrowserExtensionScannerService::Fn as BrowserExtensionScannerService,
+			ExtensionScannerService::Fn as ExtensionScannerService,
+		},
+		Search::{
+			BrowserSearchService::Fn as BrowserSearchService,
+			SearchService::Fn as SearchService,
+		},
+		Service::{
+			AbstractUpdateService::Fn as AbstractUpdateService,
+			ElectronIPCMainProcessService::Fn as ElectronIPCMainProcessService,
+			ExtensionGalleryService::Fn as ExtensionGalleryService,
+			SharedProcessService::Fn as SharedProcessService,
+			TelemetryService::Fn as TelemetryService,
+			UpdateService::Fn as UpdateService,
+		},
+	},
+	Type,
+};

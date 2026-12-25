@@ -104,9 +104,8 @@ pub(in crate::Reach::Explore) fn Fn(
 		Members.sort_unstable();
 	}
 
-	Sources.sort_by_key(|Members| {
-		Members.first().copied().unwrap_or(usize::MAX)
-	});
+	Sources
+		.sort_by_key(|Members| Members.first().copied().unwrap_or(usize::MAX));
 
 	(Scc_Count, Sources)
 }

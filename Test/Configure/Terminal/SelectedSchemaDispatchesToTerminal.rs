@@ -26,5 +26,4 @@ pub fn Fn() {
 
 use LibraryRest::Configure;
 
-use crate::Support::Source::Const as Source;
-use crate::Support::Schema::Const as Schema;
+use crate::Support::{Schema::Const as Schema, Source::Const as Source};

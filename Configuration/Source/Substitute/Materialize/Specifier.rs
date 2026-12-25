@@ -1,6 +1,5 @@
 //! # Substitute::Materialize::Specifier
 
-
 /// The relative ESM specifier from the original module to the provider.
 ///
 /// Returns `None` when the provider is not reachable from the original
@@ -56,5 +55,4 @@ pub fn Fn(OriginalModule:&str, ProviderModule:&str) -> Option<String> {
 
 use bbtree::unsync::BBTreeSet;
 
-use crate::Substitute::Type;
-use crate::Substitute::Materialize::Segments::Fn as Segments;
+use crate::Substitute::{Materialize::Segments::Fn as Segments, Type};

@@ -1,6 +1,5 @@
 //! # Rewrite::Pass::Builtin::Program::Scanner_Program
 
-
 /// The compiled `Builtin/Scanner.ts` program: a class wrapper around the
 /// method so esbuild parses it; only the method text is spliced. Live when the
 /// watch compiled it.
@@ -12,5 +11,4 @@ pub(crate) fn Fn() -> String {
 	)
 }
 
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};

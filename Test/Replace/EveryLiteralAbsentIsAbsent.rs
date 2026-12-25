@@ -10,12 +10,14 @@ pub fn Fn() {
 	assert_eq!(
 		Outcome,
 		Replace::Literal::Outcome::Enum::Absent(
-			Replace::Package::NodeModules::Fn().into_iter().map(|Each| Each.Find).collect()
+			Replace::Package::NodeModules::Fn()
+				.into_iter()
+				.map(|Each| Each.Find)
+				.collect()
 		)
 	);
 }
 
 use LibraryRest::Replace;
 
-use crate::Support::Rule::Fn as Rule;
-use crate::Support::Source::Const as Source;
+use crate::Support::{Rule::Fn as Rule, Source::Const as Source};

@@ -43,6 +43,7 @@ pub fn Fn(Each:&Candidate) -> Outcome {
 	}
 }
 
-use super::Copy;
-use super::Model::Candidate::Struct as Candidate;
-use super::Model::Outcome::Enum as Outcome;
+use super::{
+	Copy,
+	Model::{Candidate::Struct as Candidate, Outcome::Enum as Outcome},
+};
