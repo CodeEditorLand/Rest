@@ -33,7 +33,11 @@
  *   extensions root Mountain reports in `configuration.builtinExtensionsPath`
  *   (read through `environmentService.configuration`; `environmentService`
  *   `builtinExtensionsPath` is a virtual `/Static/extensions` path in the
- *   webview). VS Code's
+ *   webview). A POSIX absolute path, a Windows drive path and a UNC path all
+ *   root the rows at that real directory; a Windows verbatim `\\?\` prefix is
+ *   stripped first because `URI.file` would otherwise keep `%3F` as the
+ *   authority. A virtual `/Static...` value still falls back to
+ *   `systemExtensionsLocation`. VS Code's
  *   `ExtensionManagementServerService.getExtensionManagementServer` accepts
  *   only `file:`/`vscodeRemote:` schemes and throws `Invalid Extension` for an
  *   `http:` location, which aborts `_resolveAndProcessExtensions` before any
@@ -101,11 +105,30 @@ ExtensionsScannerService.prototype.scanSystemExtensions = async function (
 				? Config.builtinExtensionsPath
 				: "";
 
+		// `environmentService.builtinExtensionsPath` is the webview's virtual
+		// `/Static/extensions`, so a manifest row's `location` has to be rooted
+		// at the real on-disk directory the host reported in
+		// `configuration.builtinExtensionsPath`. That value is a POSIX path on
+		// Unix and a Windows drive or UNC path (often with the `\\?\` verbatim
+		// prefix) on Windows; only a virtual `/Static...` value falls back to
+		// `systemExtensionsLocation`. `URI.file` keeps a verbatim prefix as a
+		// `%3F` authority, so strip it before building the URI.
+		const DiskPath = ExtensionsPath.replace(/^\\\\\?\\/, "");
+
+		const IsVirtual =
+			DiskPath === "/Static" ||
+			DiskPath.indexOf("/Static/") === 0 ||
+			DiskPath.indexOf("\\Static\\") === 0 ||
+			DiskPath.indexOf("/Static\\") === 0;
+
+		const IsAbsolute =
+			DiskPath.charAt(0) === "/" ||
+			/^[A-Za-z]:[\\/]/.test(DiskPath) ||
+			DiskPath.indexOf("\\\\") === 0;
+
 		const diskRoot =
-			ExtensionsPath &&
-			ExtensionsPath.charAt(0) === "/" &&
-			ExtensionsPath.indexOf("/Static/") !== 0
-				? URI.joinPath(URI.file(ExtensionsPath), "..")
+			DiskPath && !IsVirtual && IsAbsolute
+				? URI.joinPath(URI.file(DiskPath), "..")
 				: URI.joinPath(
 						this.systemExtensionsLocation ||
 							FileAccess.asBrowserUri(builtinExtensionsPath),

@@ -9,7 +9,8 @@ pub(crate) struct Struct {
 	/// The disabled subjects.
 	pub(crate) Disabled:Vec<Disable::Selection::Struct>,
 
-	/// The configuration selections.
+	/// The configuration selections: valid store `Configure` rows, or the
+	/// declared `Configure::Witness::Fn()` when the store carries none.
 	pub(crate) Configure:Vec<Configure::Selection::Struct>,
 
 	/// The sequential entries.

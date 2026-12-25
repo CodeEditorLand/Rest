@@ -139,6 +139,13 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 		}
 	}
 
+	let (Scanned, Rewritten, Edits) = FixAll(&Base)?;
+
+	println!(
+		"extensions	specifiers scanned={} rewritten={} edits={}",
+		Scanned, Rewritten, Edits
+	);
+
 	println!(
 		"extensions	{} compiled from src, {} already present, {} missing \
 		 source, {} left to a bundler",
@@ -148,6 +155,135 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 	Ok(())
 }
 
+/// Rewrites extensionless relative ESM specifiers in every built-in
+/// extension's emitted `out/` tree to the file the compiler actually emitted.
+/// Node's ESM resolver requires explicit extensions, while the per-file
+/// TypeScript emit preserves the extensionless specifiers written for TS
+/// module resolution. Idempotent: an explicit specifier is left untouched.
+fn FixAll(Base:&Path) -> Result<(usize, usize, usize)> {
+	let mut Scanned = 0usize;
+	let mut Rewritten = 0usize;
+	let mut Edits = 0usize;
+	let Ok(Entries) = std::fs::read_dir(Base) else {
+		return Ok((0, 0, 0));
+	};
+	for Entry in Entries.flatten() {
+		let Directory = Entry.path();
+		if !Directory.is_dir() || !Directory.join("package.json").is_file() {
+			continue;
+		}
+		for Out in [Directory.join("out"), Directory.join("client").join("out")]
+		{
+			let (S, R, E) = FixTree(&Out)?;
+			Scanned += S;
+			Rewritten += R;
+			Edits += E;
+		}
+	}
+	Ok((Scanned, Rewritten, Edits))
+}
+
+fn FixTree(Directory:&Path) -> Result<(usize, usize, usize)> {
+	if !Directory.is_dir() {
+		return Ok((0, 0, 0));
+	}
+	let mut Scanned = 0usize;
+	let mut Rewritten = 0usize;
+	let mut Edits = 0usize;
+	let Entries = std::fs::read_dir(Directory).map_err(|Cause| {
+		anyhow::anyhow!("read {}: {Cause}", Directory.display())
+	})?;
+	for Entry in Entries.flatten() {
+		let Path = Entry.path();
+		if Path.is_dir() {
+			if Path.file_name().and_then(|Each| Each.to_str())
+				== Some("node_modules")
+			{
+				continue;
+			}
+			let (S, R, E) = FixTree(&Path)?;
+			Scanned += S;
+			Rewritten += R;
+			Edits += E;
+			continue;
+		}
+		if Path.extension().and_then(|Each| Each.to_str()) != Some("js") {
+			continue;
+		}
+		Scanned += 1;
+		let Text = std::fs::read_to_string(&Path).map_err(|Cause| {
+			anyhow::anyhow!("read {}: {Cause}", Path.display())
+		})?;
+		let (New, Count) = FixText(&Text, &Path)?;
+		if Count > 0 {
+			std::fs::write(&Path, New).map_err(|Cause| {
+				anyhow::anyhow!("write {}: {Cause}", Path.display())
+			})?;
+			Rewritten += 1;
+			Edits += Count;
+		}
+	}
+	Ok((Scanned, Rewritten, Edits))
+}
+
+fn FixText(Text:&str, File:&Path) -> Result<(String, usize)> {
+	let Static = Regex::new(
+		r#"(?m)(\b(?:from|import)\s*)(["'])(\.{1,2}/[^"'\r\n]+)\2"#,
+	)?;
+	let Dynamic =
+		Regex::new(r#"(\bimport\s*\(\s*)(["'])(\.{1,2}/[^"'\r\n]+)\2"#)?;
+	let Directory = File.parent().unwrap_or_else(|| Path::new("."));
+	let Count = Cell::new(0usize);
+	let Rewrite = |Caps:&regex::Captures<'_>| -> String {
+		let Specifier = &Caps[3];
+		match Resolve(Specifier, Directory) {
+			Some(Next) if Next != Specifier => {
+				Count.set(Count.get() + 1);
+				format!("{}{}{}{}", &Caps[1], &Caps[2], Next, &Caps[2])
+			},
+			_ => Caps[0].to_string(),
+		}
+	};
+	let First = Static.replace_all(Text, &Rewrite).into_owned();
+	let Second = Dynamic.replace_all(&First, &Rewrite).into_owned();
+	Ok((Second, Count.get()))
+}
+
+/// The explicit specifier naming an emitted file, or `None` when the
+/// specifier already names an exact file or no candidate exists.
+fn Resolve(Specifier:&str, Directory:&Path) -> Option<String> {
+	let Relative = Specifier.starts_with("./")
+		|| Specifier.starts_with("../")
+		|| Specifier == "."
+		|| Specifier == "..";
+	if !Relative || Specifier.contains('?') || Specifier.contains('#') {
+		return None;
+	}
+	if Directory.join(Specifier).is_file() {
+		return None;
+	}
+	for Suffix in [".ts", ".tsx", ".mts", ".cts"] {
+		if let Some(Stem) = Specifier.strip_suffix(Suffix) {
+			let Candidate = format!("{Stem}.js");
+			if Directory.join(&Candidate).is_file() {
+				return Some(Candidate);
+			}
+		}
+	}
+	let WithJs = format!("{Specifier}.js");
+	if Directory.join(&WithJs).is_file() {
+		return Some(WithJs);
+	}
+	let WithIndex = format!("{Specifier}/index.js");
+	if Directory.join(&WithIndex).is_file() {
+		return Some(WithIndex);
+	}
+	None
+}
+
+use std::{cell::Cell, path::Path};
+
+use regex::Regex;
 use anyhow::Result;
 use serde_json::Value;
 

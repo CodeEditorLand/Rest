@@ -8,8 +8,11 @@
 //! - `Subject`: the registration shape the selection names - `Boolean` for a
 //!   `new EditorBooleanOption(...)` default, `Schema` for a schema property's
 //!   string `default`.
-//! - `Witness() -> Vec<Selection>`: the one historic selection for
-//!   `editContext`, kept as a differential witness.
+//! - `Witness() -> Vec<Selection>`: the declared default selection for
+//!   `editContext`. `Server::Product::Resolve` uses it when the store is
+//!   missing, unreadable or carries no valid `Configure` Freeze row, so the
+//!   flip never depends on the optional Freeze path; a valid `Configure` row
+//!   supersedes it.
 //! - `Selected(&[Selection], <Module>, <Text>) -> Result<Option<String>,
 //!   Vec<String>>`: finds the selection whose `Module` equals `<Module>` or is
 //!   a path suffix of it, then dispatches by `Subject` to `EditContext::Flip`

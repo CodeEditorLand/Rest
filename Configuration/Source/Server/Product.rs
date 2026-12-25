@@ -13,9 +13,12 @@
 //!   extracts the drag selectors (`Rewrite::Shapes::Drag::Extract::Fn`), and
 //!   resolves the selection families (`Resolve`): `Configure` from `Configure`
 //!   rows, `Contracts` from `Substitute` rows, and the product's declared
-//!   disabled and sequential selections (`Disable::Witness::Fn`,
-//!   `Sequential::Witness::Fn`) when no `Disable` or `Sequential` row is
-//!   present. When the store carries no `Substitute` row, `Contracts` is
+//!   selections (`Configure::Witness::Fn`, `Disable::Witness::Fn`,
+//!   `Sequential::Witness::Fn`) when no `Configure`, `Disable` or `Sequential`
+//!   row is present. `Configure::Witness::Fn()` (the `editContext` flip) is the
+//!   source-derived default, so the flip runs without any Freeze row; store
+//!   `Configure` rows remain an optional override, not a hard dependency. When
+//!   the store carries no `Substitute` row, `Contracts` is
 //!   `Substitute::Contract::Registry::Realised::Fn()` (the contracts Rest ships
 //!   a provider for). A missing store still resolves the declared selections
 //!   and prints a note; it never falls back to `Witness` for `Contracts`.
@@ -50,7 +53,9 @@
 //!   shape (`true`/`false` -> `Boolean`, a JSON string -> `Schema`); any other
 //!   JSON type is skipped with a printed note. The row's value is shape
 //!   evidence only: `Configure` flips to fixed constants, so a selection
-//!   carries no desired value.
+//!   carries no desired value. When no valid `Configure` row is present (or the
+//!   store is missing or unreadable), `Configure` resolves from the declared
+//!   `Configure::Witness::Fn()`; the store's Freeze path is optional.
 //! - A `Substitute` row is resolved against
 //!   `Substitute::Contract::Registry::Registry::Fn`: `Target` names the
 //!   original module, `Key` names the service token or contract identity, and a
@@ -132,7 +137,9 @@ pub struct Struct {
 	/// The disabled subjects the product declared.
 	pub Disabled:Vec<Disable::Selection::Struct>,
 
-	/// The configuration selections the store's `Configure` rows resolved.
+	/// The configuration selections the store's `Configure` rows resolved, or
+	/// `Configure::Witness::Fn()` when the store carries no valid `Configure`
+	/// row.
 	pub Configure_Selections:Vec<Configure::Selection::Struct>,
 
 	/// The sequential entries the product declared.

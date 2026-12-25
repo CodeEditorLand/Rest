@@ -25,7 +25,7 @@ pub fn Fn() {
 
 		Digest:String::new(),
 
-		ID:"test/Substitute/Rest.TelemetryService".to_string(),
+		ID:"test/Substitute/vs/platform/telemetry/common/telemetryService.js/Rest.TelemetryService".to_string(),
 
 		Key:"Rest.TelemetryService".to_string(),
 
@@ -84,6 +84,12 @@ pub fn Fn() {
 		Product.Sequential_Selections,
 		LibraryRest::Sequential::Witness::Fn(),
 		"the product declares the Sequential witness allowlist"
+	);
+
+	assert_eq!(
+		Product.Configure_Selections,
+		LibraryRest::Configure::Witness::Fn(),
+		"with no Configure Freeze row the product falls back to the declared editContext witness"
 	);
 }
 

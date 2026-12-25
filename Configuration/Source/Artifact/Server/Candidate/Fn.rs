@@ -37,7 +37,19 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 		// per-file `out/` entries are compiled by `Extension::Compile::Fn`
 		// after placement (from `src/` / `client/src/`); `dist/` bundles
 		// are carried as-is and counted, not guessed at.
-		Mirror(Paths, Paths.Extension, true, Excluded()),
+		// The exclusions are extension names (`copilot`, `npm`, ...). The
+		// copy filter treats a bare pattern as a substring of the relative
+		// path, so bare names would also drop nested source files such as
+		// `typescript-language-features/src/.../copilot.ts` and
+		// `terminal-suggest/src/completions/npm.ts`. A trailing slash makes
+		// them segment exclusions and keeps the extension directories out
+		// without dropping their contents.
+		Mirror(
+			Paths,
+			Paths.Extension,
+			true,
+			Excluded().into_iter().map(|Name| format!("{Name}/")).collect(),
+		),
 		// The bootstraps require these: `bootstrap-meta.js` does
 		// `require("../product.json")` and `require("../package.json")`
 		// because the compile leaves the

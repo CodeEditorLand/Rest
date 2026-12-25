@@ -3,9 +3,13 @@
 /// Resolve the selection families from the store's `Freeze` rows and the
 /// product's declared facts.
 ///
-/// A missing or unreadable store leaves `Configure` empty, uses the declared
-/// contract registry and the declared `Disable`/`Sequential` selections, and
-/// prints a note; it never falls back to `Witness` for contracts.
+/// Source-derived selections are the default: when the store is missing,
+/// unreadable, or has no `Configure` Freeze rows, `Configure` uses
+/// `Configure::Witness::Fn()` (the editContext flip etc.) just like `Disable`
+/// and `Sequential` already use their witnesses. Store `Configure` rows still
+/// override the witness when present, so the Freeze path remains available
+/// without being required. Contracts keep the declared registry unless
+/// `Substitute` rows are present.
 pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 	let mut Out = Resolved {
 		Contracts:Default_Contracts(),
@@ -25,11 +29,15 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 
 	let mut Saw_Sequential = false;
 
+	let mut Saw_Configure = false;
+
 	if !Store.is_file() {
+		Out.Configure = Configure::Witness::Fn();
+
 		println!(
 			"note\tproduct selections: store {} is absent; Configure resolves \
-			 empty, Contracts use the declared registry, Disable and \
-			 Sequential use the declared selections",
+			 from the source witness, Contracts use the declared registry, \
+			 Disable and Sequential use the declared selections",
 			Store.display()
 		);
 
@@ -47,6 +55,8 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 
 		Err(Cause) => {
 			println!("refused\tfreeze selections: {Cause}");
+
+			Out.Configure = Configure::Witness::Fn();
 
 			return Out;
 		},
@@ -86,6 +96,8 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 
 					false => format!("{}.js", Each.Target),
 				};
+
+				Saw_Configure = true;
 
 				Out.Configure.push(Configure::Selection::Struct {
 					Subject,
@@ -155,6 +167,10 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 
 	if Saw_Sequential {
 		Out.Sequential = Sequential_Rows;
+	}
+
+	if !Saw_Configure {
+		Out.Configure = Configure::Witness::Fn();
 	}
 
 	Out
