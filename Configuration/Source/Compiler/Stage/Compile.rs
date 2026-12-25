@@ -6,6 +6,10 @@
 //!   transforms, generates and emits one source in a single scope, writes the
 //!   output and map, records `Count`/`Elapsed`/`Waiting`, and returns the lossy
 //!   output path (`anyhow::Result<String>`).
+//! - Under `RestReactorBuild`, `CompileRebased(&self, <FilePath>, <Input>,
+//!   <Output>, <Rebase>) -> Result<String>` does the same with relative
+//!   specifiers that escape the rebase root rewritten on the single parsed AST,
+//!   before transform and codegen.
 //! - `MUST NOT` let the AST outlive its allocator: parse, transform and
 //!   generate share one scope (mechanism: `Parse::Compile` owns the
 //!   `Allocator`).
@@ -42,6 +46,47 @@ impl Struct {
 
 		Output:&Path,
 	) -> anyhow::Result<String> {
+		self.Run(FilePath, Input, Output, None)
+	}
+
+	/// Compile one source text into the given output path, rewriting relative
+	/// specifiers that escape the rebase root on the single parsed AST.
+	///
+	/// # Errors
+	///
+	/// Returns an error when parsing, transforming, code generation or writing
+	/// the output or map fails.
+	///
+	/// # Panics
+	///
+	/// Panics when the shared metric mutex is poisoned.
+	#[cfg(feature = "RestReactorBuild")]
+	pub fn CompileRebased(
+		&self,
+
+		FilePath:&str,
+
+		Input:String,
+
+		Output:&Path,
+
+		Rebase:&Rebase::Context::Struct<'_>,
+	) -> anyhow::Result<String> {
+		self.Run(FilePath, Input, Output, Some(Rebase))
+	}
+
+	/// The one compile body both entry points share.
+	fn Run(
+		&self,
+
+		FilePath:&str,
+
+		Input:String,
+
+		Output:&Path,
+
+		Rebase:Option<&Rebase::Context::Struct<'_>>,
+	) -> anyhow::Result<String> {
 		let Begin = Instant::now();
 
 		let Emitted = {
@@ -56,6 +101,23 @@ impl Struct {
 			// Parse, transform and generate in one scope. The AST never
 			// outlives the allocator it borrows, so no lifetime has to be
 			// extended and no `unsafe` is needed to say so.
+			#[cfg(feature = "RestReactorBuild")]
+			let Generated = match Rebase {
+				Some(Rebase) => {
+					Parse::CompileRebased(
+						&Input, FilePath, &Parser, &Options, Output,
+						&Generator, Rebase,
+					)?
+				},
+
+				None => {
+					Parse::Compile(
+						&Input, FilePath, &Parser, &Options, Output, &Generator,
+					)?
+				},
+			};
+
+			#[cfg(not(feature = "RestReactorBuild"))]
 			let Generated = Parse::Compile(
 				&Input, FilePath, &Parser, &Options, Output, &Generator,
 			)?;
@@ -94,7 +156,7 @@ impl Struct {
 
 use std::{path::Path, time::Instant};
 
-use crate::Configuration;
+use crate::{Compiler::Lifecycle::Run::Rebase, Configuration};
 use super::{
 	super::{
 		Output::{Emit, Write},

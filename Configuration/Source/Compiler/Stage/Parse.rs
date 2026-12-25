@@ -10,6 +10,11 @@
 //!   `Config.TypeScript` (false disables TypeScript parsing) and `Config.JSX`
 //!   (true accepts JSX in any file) to the source type, transforms the program
 //!   in place and generates the output in one scope.
+//! - Under `RestReactorBuild`, `CompileRebased(<Inputs>, <Rebase>)` does the
+//!   same but rewrites relative import/export specifiers that escape the rebase
+//!   root on the parsed AST, using the same allocator, before the transform and
+//!   code generation. That removes the separate full parse the text rebase
+//!   otherwise performs.
 //! - Refuses parse diagnostics: returns `Parse errors: ...` and no AST
 //!   (mechanism: `Result` after the `diagnostics` check).
 //! - Refuses transform or codegen errors: returns an `anyhow` error naming the
@@ -45,6 +50,61 @@ pub fn Compile(
 
 	Generator:&Configuration::Stage::Generate::Struct,
 ) -> Result<Generate::Struct, anyhow::Error> {
+	CompileWith(Text, FilePath, Config, Transform, Output, Generator, None)
+}
+
+/// Parse, rebase escaping specifiers on the parsed AST, transform and generate
+/// one source text in a single allocator scope.
+///
+/// # Errors
+///
+/// Returns an error when the parser reports diagnostics, or when the transform
+/// or code generator fails.
+#[cfg(feature = "RestReactorBuild")]
+pub fn CompileRebased(
+	Text:&str,
+
+	FilePath:&str,
+
+	Config:&Configuration::Stage::Parse::Struct,
+
+	Transform:&Configuration::Stage::Transform::Struct,
+
+	Output:&std::path::Path,
+
+	Generator:&Configuration::Stage::Generate::Struct,
+
+	Rebase:&crate::Compiler::Lifecycle::Run::Rebase::Context::Struct<'_>,
+) -> Result<Generate::Struct, anyhow::Error> {
+	CompileWith(
+		Text,
+		FilePath,
+		Config,
+		Transform,
+		Output,
+		Generator,
+		Some(Rebase),
+	)
+}
+
+/// The one parse/transform/generate scope both entry points share.
+fn CompileWith(
+	Text:&str,
+
+	FilePath:&str,
+
+	Config:&Configuration::Stage::Parse::Struct,
+
+	Transform:&Configuration::Stage::Transform::Struct,
+
+	Output:&std::path::Path,
+
+	Generator:&Configuration::Stage::Generate::Struct,
+
+	Rebase:Option<
+		&crate::Compiler::Lifecycle::Run::Rebase::Context::Struct<'_>,
+	>,
+) -> Result<Generate::Struct, anyhow::Error> {
 	let Allocator = Allocator::default();
 
 	let Base = crate::Classify::SourceType::Fn(FilePath);
@@ -68,6 +128,17 @@ pub fn Compile(
 	}
 
 	let mut Program = Return.program;
+
+	// The rebase runs on the AST this parse already produced, with the same
+	// allocator: no second allocator, no second parse and no full-text copy.
+	#[cfg(feature = "RestReactorBuild")]
+	if let Some(Rebase) = Rebase {
+		crate::Compiler::Lifecycle::Run::Rebase::Program::Fn(
+			&Allocator,
+			&mut Program,
+			Rebase,
+		);
+	}
 
 	R!(super::Transform::Fn(&Allocator, &mut Program, FilePath, Kind, Transform)
 		|> Try_Anyhow("Transform errors: {:?}"))?;

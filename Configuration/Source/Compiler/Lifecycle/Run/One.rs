@@ -6,6 +6,8 @@
 //!   maps `File` under `Output`, replacing its extension with `js`, reads the
 //!   source, rebases relative specifiers that escape `Root` for the relocated
 //!   destination and compiles it.
+//! - Under `RestReactorBuild`, the rebase context is handed to the single parse
+//!   inside the compile instead of reparsing the source beforehand.
 //! - Refuses a watched rebuild that collapses to the directory: a file named as
 //!   its own root keeps its own name under `Output` (mechanism: empty-prefix
 //!   match).
@@ -67,9 +69,22 @@ pub fn Fn(
 		});
 	}));
 
+	// With `RestReactorBuild` the rebase is applied to the parsed AST inside
+	// the one parse the compiler already performs: the source is neither
+	// parsed a second time nor copied before compilation.
+	#[cfg(not(feature = "RestReactorBuild"))]
 	let Source = super::Rebase::Fn::Fn(&Source, File, Root, &Destination);
 
-	Compiler.Compile(File, Source, &Destination).map(|_| ()).map_err(|Cause| {
+	#[cfg(feature = "RestReactorBuild")]
+	let Rebase = super::Rebase::Context::Fn(File, Root, &Destination);
+
+	#[cfg(not(feature = "RestReactorBuild"))]
+	let Compiled = Compiler.Compile(File, Source, &Destination);
+
+	#[cfg(feature = "RestReactorBuild")]
+	let Compiled = Compiler.CompileRebased(File, Source, &Destination, &Rebase);
+
+	Compiled.map(|_| ()).map_err(|Cause| {
 		Diagnostic::Struct {
 			Cause:Cause.to_string(),
 

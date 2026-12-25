@@ -52,6 +52,9 @@ path = "Configuration/Source/Main.rs"
 default = []
 # Internal development/research only; product builds never enable it.
 Console = ["dep:Console", "Store/Console"]
+# Opt-in build-path migration gate: removes the duplicate Rebase parse and
+# reuses the main parse/allocator scope. Default path stays unchanged.
+RestReactorBuild = []
 
 [dependencies]
 # --- Workspace crates ---

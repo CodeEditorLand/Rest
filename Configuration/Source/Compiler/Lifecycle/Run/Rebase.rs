@@ -14,6 +14,8 @@
 //! ## Modules
 //!
 //! - `Fn`: the entry point that collects and applies the specifier edits.
+//! - `Context`: the file, root and destination a single-parse rebase borrows.
+//! - `Program`: the feature-gated AST rewrite applied inside the one parse.
 //! - `Rebased`: the output-relative specifier when a specifier escapes `Root`.
 //! - `Normalised`: normalise a path to forward-slash segments.
 //! - `Resolved`: resolve a relative specifier against a directory.
@@ -28,6 +30,13 @@
 
 #[path = "Rebase/Fn.rs"]
 pub mod Fn;
+
+#[path = "Rebase/Context.rs"]
+pub mod Context;
+
+#[cfg(feature = "RestReactorBuild")]
+#[path = "Rebase/Program.rs"]
+pub mod Program;
 
 #[path = "Rebase/Rebased.rs"]
 pub mod Rebased;
