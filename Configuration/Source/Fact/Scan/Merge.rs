@@ -31,7 +31,6 @@ pub fn Fn(
 
 	Kinds:&[Store::Knowledge::FactKind::Type],
 ) -> Outcome::Struct {
-
 	let mut Services:Vec<Store::Contract::Service::Type> = Vec::new();
 
 	let mut Channels:Vec<Store::Contract::Channel::Type> = Vec::new();
@@ -129,7 +128,6 @@ pub fn Fn(
 	for One in &mut Services {
 		One.Dependents = Operational::Reduce::Referrers::Fn(
 			References.get(One.Symbol.as_str()).into_iter().flatten(),
-
 			&One.Module,
 		);
 	}
@@ -197,9 +195,7 @@ pub fn Fn(
 
 	let ReferenceMap:std::collections::HashMap<
 		String,
-
 		std::collections::HashSet<String>,
-
 	> = References
 		.iter()
 		.map(|(Name, Files)| (Name.clone(), Files.iter().cloned().collect()))

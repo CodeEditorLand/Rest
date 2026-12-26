@@ -11,7 +11,6 @@
 /// One exclusion family.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The family's name.
 	pub Identity:&'static str,
 

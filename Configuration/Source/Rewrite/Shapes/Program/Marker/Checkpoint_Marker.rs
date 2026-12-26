@@ -4,7 +4,6 @@
 pub const Const:&str = Store::Foundation::Vocabulary::Marker::Checkpoint;
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -16,9 +15,7 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::SourceType;
 
 use crate::Patch;

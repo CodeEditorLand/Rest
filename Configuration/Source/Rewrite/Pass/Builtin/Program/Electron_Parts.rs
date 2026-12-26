@@ -4,7 +4,6 @@
 /// at its marker: the import lines inserted after the `URI` import anchor and
 /// the wrapper appended at the module tail.
 pub(crate) fn Fn() -> (String, String) {
-
 	let Program = Electron_Program();
 
 	match Program.find(ElectronMarker) {

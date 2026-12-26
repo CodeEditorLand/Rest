@@ -10,7 +10,6 @@
 //! - Each member's name is the text before `=` trimmed.
 
 impl<'a> Struct<'a> {
-
 	/// Collect an enum declaration and its members.
 	pub(crate) fn Enum(&mut self, It:&TSEnumDeclaration<'a>) {
 		let mut One = self.Base("enum", It.id.name.to_string(), It.span());
@@ -34,7 +33,6 @@ impl<'a> Struct<'a> {
 }
 
 use oxc_ast::ast::TSEnumDeclaration;
-
 use oxc_span::GetSpan;
 
 use super::super::Struct;

@@ -36,7 +36,6 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 
 	mut Report:Report,
 ) -> Result<(), Failure::Enum> {
-
 	let _ = tracing_subscriber::fmt::try_init();
 
 	#[cfg(feature = "Console")]
@@ -142,5 +141,4 @@ use crate::{
 	Compiler::{self, Metric},
 	Configuration,
 };
-
 use super::{Diagnostic, Driver, Failure, Summary, Walk};

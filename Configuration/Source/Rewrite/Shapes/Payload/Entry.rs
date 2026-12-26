@@ -18,5 +18,4 @@ pub mod Entries;
 pub mod Optimizations;
 
 pub use Entries::*;
-
 pub use Optimizations::*;

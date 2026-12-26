@@ -12,7 +12,6 @@
 //!   are recognised.
 
 impl<'a> Visit<'a> for Collector<'a> {
-
 	fn visit_identifier_reference(&mut self, It:&IdentifierReference<'a>) {
 		if Kinds::Const.contains(&It.name.as_str()) {
 			let Name = It.name.to_string();
@@ -41,7 +40,6 @@ impl<'a> Visit<'a> for Collector<'a> {
 }
 
 use oxc_ast::ast::{Expression, IdentifierReference, StaticMemberExpression};
-
 use oxc_ast_visit::{Visit, walk};
 
 use super::{super::Kinds, Struct as Collector};

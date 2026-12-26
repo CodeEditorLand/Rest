@@ -10,18 +10,15 @@
 //! - Heritage names are source slices of the expressions only.
 
 impl<'a> Struct<'a> {
-
 	/// Collect a class declaration, its heritage and members.
 	pub(crate) fn Class(&mut self, It:&Class<'a>) {
 		let mut One = self.Base(
 			"class",
-
 			R!(It
 			.id
 			.as_ref()
 			.map(|Each| Each.name.to_string())
 			|> Default),
-
 			It.span(),
 		);
 
@@ -29,7 +26,6 @@ impl<'a> Struct<'a> {
 			Some(Heritage) => {
 				One.Extends.push(self.Slice(
 					Heritage.expression.span().start,
-
 					Heritage.expression.span().end,
 				));
 			},
@@ -40,7 +36,6 @@ impl<'a> Struct<'a> {
 		for Each in &It.implements {
 			One.Extends.push(self.Slice(
 				Each.expression.span().start,
-
 				Each.expression.span().end,
 			));
 		}
@@ -54,7 +49,6 @@ impl<'a> Struct<'a> {
 }
 
 use oxc_ast::ast::Class;
-
 use oxc_span::GetSpan;
 
 use super::super::Struct;

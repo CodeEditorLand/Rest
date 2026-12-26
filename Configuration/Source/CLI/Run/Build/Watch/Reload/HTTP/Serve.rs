@@ -25,7 +25,6 @@ pub(super) async fn Fn<S:AsyncRead + AsyncWrite + Unpin>(
 
 	State:&Arc<Mutex<State>>,
 ) -> std::io::Result<()> {
-
 	let mut Buffer = [0u8; 4096];
 
 	let Read = Stream.read(&mut Buffer).await?;
@@ -88,11 +87,8 @@ pub(super) async fn Fn<S:AsyncRead + AsyncWrite + Unpin>(
 
 		return Respond::Fn(
 			Stream,
-
 			200,
-
 			"application/json; charset=utf-8",
-
 			Body.as_bytes(),
 		)
 		.await;
@@ -101,11 +97,8 @@ pub(super) async fn Fn<S:AsyncRead + AsyncWrite + Unpin>(
 	if Method != "GET" && Method != "HEAD" {
 		return Respond::Fn(
 			Stream,
-
 			405,
-
 			"application/json; charset=utf-8",
-
 			b"{\"error\":\"method not allowed\"}",
 		)
 		.await;
@@ -114,11 +107,8 @@ pub(super) async fn Fn<S:AsyncRead + AsyncWrite + Unpin>(
 	let Some(File) = Resolve::Fn(Mounts, Path) else {
 		return Respond::Fn(
 			Stream,
-
 			404,
-
 			"application/json; charset=utf-8",
-
 			serde_json::json!({"error":"not found","path":Path})
 				.to_string()
 				.as_bytes(),
@@ -133,11 +123,8 @@ pub(super) async fn Fn<S:AsyncRead + AsyncWrite + Unpin>(
 			let Ok(Text) = std::fs::read_to_string(&File) else {
 				return Respond::Fn(
 					Stream,
-
 					404,
-
 					"application/json",
-
 					b"{\"error\":\"unreadable\"}",
 				)
 				.await;
@@ -150,11 +137,8 @@ pub(super) async fn Fn<S:AsyncRead + AsyncWrite + Unpin>(
 			let Ok(Bytes) = std::fs::read(&File) else {
 				return Respond::Fn(
 					Stream,
-
 					404,
-
 					"application/json",
-
 					b"{\"error\":\"unreadable\"}",
 				)
 				.await;
@@ -181,7 +165,6 @@ use tokio::{
 };
 
 use super::{super::Session::State::Struct as State, MIME, Respond};
-
 use crate::CLI::Run::Build::Watch::{
 	Inject::Patch_Text,
 	Mount::{Resolve, Struct as Mount_Entry},

@@ -2,16 +2,13 @@
 /// line-ending normalisation.
 #[test]
 pub fn Fn() {
-
 	let Root = Upstream();
 
 	let Directory = Root.join(Proposal::Source::Const);
 
 	assert!(
 		Directory.is_dir(),
-
 		"the declarations directory is present: {}",
-
 		Directory.display()
 	);
 
@@ -19,9 +16,7 @@ pub fn Fn() {
 		std::fs::read_to_string(Root.join(Proposal::Destination::Const))
 			.expect("the committed registry is readable")
 			.replace("\r\n", "\n"),
-
 		Proposal::Fn::Fn(&Directory, "\n").expect("the registry is generated"),
-
 		"the regenerated registry matches the committed one byte for byte"
 	);
 }

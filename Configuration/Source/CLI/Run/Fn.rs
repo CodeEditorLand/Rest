@@ -24,7 +24,6 @@
 /// Returns `anyhow::Error` from the selected verb, or the walk's parallel
 /// builder failure.
 pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
-
 	match Verb {
 		Some(Enum::Walk { Root, Pattern, Exclude, Parallel, Output }) => {
 			Walk::Fn(&Root, &Pattern, &Exclude, Parallel, &Output).await
@@ -145,13 +144,9 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 		Some(Enum::History { Path, Out, Cursor, GitRoot, JSON }) => {
 			History::Fn::Fn(
 				&Path,
-
 				Out.as_deref(),
-
 				Cursor.as_deref(),
-
 				GitRoot.as_deref(),
-
 				JSON,
 			)
 		},
@@ -165,15 +160,11 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 		None => {
 			Walk::Fn(
 				crate::CLI::Parser::Verb::DefaultRoot::Const,
-
 				crate::CLI::Parser::Verb::DefaultPattern::Const,
-
 				&[String::from(
 					crate::CLI::Parser::Verb::DefaultExclude::Const,
 				)],
-
 				false,
-
 				crate::CLI::Parser::Verb::DefaultOutput::Const,
 			)
 			.await
@@ -182,7 +173,6 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 }
 
 use crate::CLI::Parser::Verb::Enum;
-
 use super::{
 	Build::{Artifact, Bundle, Compile, Watch, WorkbenchBundle},
 	Inspect::{Explore, Fact, History, Model, Reach},

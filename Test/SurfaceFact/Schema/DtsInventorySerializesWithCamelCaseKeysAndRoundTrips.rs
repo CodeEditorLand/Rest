@@ -1,7 +1,6 @@
 /// The `vscode.d.ts` inventory serializes with camelCase keys and round-trips.
 #[test]
 pub fn Fn() {
-
 	let Dts = LibraryRest::Schema::Inventory::Dts::Struct {
 		Namespaces:2,
 
@@ -11,7 +10,6 @@ pub fn Fn() {
 
 		Surface:vec![(
 			String::from("workspace"),
-
 			String::from("openTextDocument"),
 		)],
 	};
@@ -35,7 +33,6 @@ pub fn Fn() {
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;
 
 use crate::Support::Text::Const as Text;

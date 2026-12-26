@@ -6,7 +6,6 @@
 ///
 /// Returns the parse diagnostics when `<Text>` fails to parse.
 pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
-
 	match Bundled {
 		true => {
 			return Ok(Outcome::Unchanged);
@@ -19,9 +18,7 @@ pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
 
 	let Return = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Text,
-
 		SourceType::unambiguous(),
 	);
 
@@ -52,7 +49,6 @@ pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
 			.as_ref()
 			.map(|Each| Each.is_empty())
 			.unwrap_or(true)
-
 		{
 			true => {},
 
@@ -80,9 +76,7 @@ pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::Statement;
-
 use oxc_span::SourceType;
 
 use super::{Loader::Fn as Loader, Outcome::Enum as Outcome};

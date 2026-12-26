@@ -18,14 +18,11 @@
 ///
 /// Returns an error when no ancestor is a Land workspace root.
 pub fn Fn() -> anyhow::Result<PathBuf> {
-
 	let mut Dir = std::env::current_dir()?;
 
 	loop {
 		if Dir.join("pnpm-workspace.yaml").is_file()
-
 			&& Dir.join("Element").is_dir()
-
 		{
 			return Ok(Dir);
 		}
@@ -36,7 +33,6 @@ pub fn Fn() -> anyhow::Result<PathBuf> {
 			None => {
 				return Err(anyhow::anyhow!(
 					"Watch: no Land root (pnpm-workspace.yaml + Element) above {}",
-
 					std::env::current_dir()?.display()
 				));
 			},

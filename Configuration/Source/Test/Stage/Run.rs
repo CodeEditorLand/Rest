@@ -35,7 +35,6 @@ pub async fn Fn(
 
 	Config:&crate::Configuration::Request::Compiler::Struct,
 ) -> anyhow::Result<()> {
-
 	let Out = crate::Join!(Paths.Target, Paths.Out);
 
 	let Source = crate::Join!(Paths.Dependency, Paths.Source);
@@ -52,18 +51,14 @@ pub async fn Fn(
 		if !Input.is_dir() {
 			return Err(anyhow::anyhow!(
 				"LandTestRoots: root `{Root}` does not exist at {}",
-
 				Input.display()
 			));
 		}
 
 		let (Compiled, Carried) = crate::Test::Stage::Compile::Fn(
 			&Input.to_string_lossy(),
-
 			&Output.to_string_lossy(),
-
 			&Exclude,
-
 			Config,
 		)?;
 
@@ -78,11 +73,8 @@ pub async fn Fn(
 
 	let Modules = crate::Test::Stage::Manifest::Fn(
 		&Out,
-
 		&Source,
-
 		&Roots,
-
 		crate::Test::Stage::Harness::Files,
 	)?;
 

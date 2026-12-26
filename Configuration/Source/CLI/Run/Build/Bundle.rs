@@ -19,7 +19,6 @@ pub mod Fn;
 
 /// One `Rest Bundle` request.
 pub struct Struct {
-
 	/// Entry module to bundle.
 	pub Entry:String,
 

@@ -14,7 +14,6 @@
 #[derive(serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct Struct {
-
 	/// Full parsed `extHost.protocol.ts` model (channels, aliases, shapes).
 	pub(super) Protocol:crate::Schema::Protocol::Struct,
 

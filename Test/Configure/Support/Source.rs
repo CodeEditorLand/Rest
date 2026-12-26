@@ -1,15 +1,10 @@
 /// A registration shaped like `editorOptions.js`.
 pub const Const:&str = concat!(
 	"register(new EditorBooleanOption(\n",
-
 	"    44,\n",
-
 	"    'editContext',\n",
-
 	"    true,\n",
-
 	"    { description: 'x' }\n",
-
 	"));\n",
 );
 

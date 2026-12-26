@@ -1,7 +1,6 @@
 //! # StaticBlock::Refs::ImplVisit: collect class-name references in a static block
 
 impl<'a, 'ast> Visit<'ast> for Refs<'a> {
-
 	fn visit_expression(&mut self, Node:&Expression<'ast>) {
 		match Node {
 			Expression::Identifier(Each) => {
@@ -13,7 +12,6 @@ impl<'a, 'ast> Visit<'ast> for Refs<'a> {
 
 				match Name == self.Name
 					&& self.Symbol.is_some()
-
 					&& Resolved == self.Symbol
 				{
 					true => {
@@ -39,11 +37,8 @@ impl<'a, 'ast> Visit<'ast> for Refs<'a> {
 }
 
 use oxc_ast::ast::{Expression, Function};
-
 use oxc_ast_visit::{Visit, walk::walk_expression};
-
 use oxc_span::GetSpan;
-
 use oxc_syntax::scope::ScopeFlags;
 
 use super::Struct as Refs;

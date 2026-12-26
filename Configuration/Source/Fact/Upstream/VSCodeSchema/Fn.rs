@@ -26,7 +26,6 @@
 /// Returns a message naming the path when the upstream source cannot be
 /// parsed, or when the directory or table file cannot be written.
 pub fn Fn(Dir:&Path) -> Result<usize, String> {
-
 	let Editor = PathBuf::from(crate::Layout::Default::Fn::Fn().Dependency);
 
 	let Features =
@@ -48,14 +47,12 @@ pub fn Fn(Dir:&Path) -> Result<usize, String> {
 
 	let Inventory = crate::Schema::Inventory::Parse::Protocol::Fn(
 		&Protocol_Text,
-
 		&Protocol_Path,
 	)
 	.map_err(|Cause| format!("vscode protocol inventory: {Cause}"))?;
 
 	let Protocol = crate::Schema::Protocol::Parse::Parse::Fn(
 		&Protocol_Text,
-
 		&Protocol_Path,
 	)
 	.map_err(|Cause| format!("vscode protocol: {Cause}"))?;
@@ -84,9 +81,7 @@ pub fn Fn(Dir:&Path) -> Result<usize, String> {
 
 	Write::Fn(
 		Dir,
-
 		"vscode-protocol.json",
-
 		&Protocol_Table { Protocol, Inventory, Proxies },
 	)?;
 

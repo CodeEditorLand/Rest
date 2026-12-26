@@ -30,7 +30,6 @@ pub mod Publish;
 /// Run `server`: compile the tree, publish the artefact, derive the facts,
 /// refresh the projection.
 pub async fn Fn() -> anyhow::Result<()> {
-
 	let Outcome = crate::Server::Run::Fn::Fn().await;
 
 	if Outcome.is_ok() {

@@ -13,7 +13,6 @@
 
 /// The property key name, bare (`Browser`) or quoted (`"Bundled/Browser"`).
 pub fn Fn(Key:&PropertyKey<'_>) -> Option<String> {
-
 	match Key {
 		PropertyKey::StaticIdentifier(One) => {
 			Some(One.name.as_str().to_string())

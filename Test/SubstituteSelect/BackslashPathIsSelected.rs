@@ -1,10 +1,8 @@
 /// A backslash path selects the contract after normalisation.
 #[test]
 pub fn Fn() {
-
 	match Substitute::Select::Fn(
 		&Contracts(),
-
 		"vs\\platform\\ipc\\electron-browser\\mainProcessService.js",
 	) {
 		Substitute::Select::Selection::Enum::One(Each) => {

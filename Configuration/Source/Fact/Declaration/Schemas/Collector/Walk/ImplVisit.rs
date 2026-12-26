@@ -10,7 +10,6 @@
 //! - Only interface, type alias, class and enum declarations are collected.
 
 impl<'a> Visit<'a> for Collector<'a> {
-
 	/// Collect one declaration by kind, then walk into it.
 	fn visit_declaration(&mut self, It:&Declaration<'a>) {
 		match It {
@@ -30,7 +29,6 @@ impl<'a> Visit<'a> for Collector<'a> {
 }
 
 use oxc_ast::ast::Declaration;
-
 use oxc_ast_visit::{Visit, walk};
 
 use super::super::Struct as Collector;

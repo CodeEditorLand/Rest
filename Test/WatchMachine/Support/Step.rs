@@ -1,6 +1,5 @@
 /// Advance once and expect the declared next state.
 pub fn Fn(From:&str, Event:&str, To:&str) {
-
 	let Next = Machine::Advance::Fn(From, Event)
 		.unwrap_or_else(|Fault| panic!("{From} --{Event}--> refused: {Fault}"));
 

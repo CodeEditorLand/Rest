@@ -2,22 +2,15 @@
 /// becomes `this`.
 #[test]
 pub fn Fn() {
-
 	match StaticBlock::Fn::Fn(concat!(
 		"class A {\n",
-
 		"    static {\n",
-
 		"        function inner() { return A.x; }\n",
-
 		"        A.y();\n",
-
 		"    }\n",
-
 		"}\n",
 	))
 	.expect("the module parses")
-
 	{
 		StaticBlock::Outcome::Enum::Rewritten(Each) => {
 			assert!(Each.contains("function inner() { return A.x; }"));

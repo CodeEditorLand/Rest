@@ -14,7 +14,6 @@
 //!   and object `id` properties resolve.
 
 impl<'a, 'e> Struct<'a, 'e> {
-
 	/// Resolve an identifier through the file-local then cross-file table.
 	pub(super) fn Resolve_Name(&self, Name:&str) -> Option<String> {
 		self.Consts.get(Name).or_else(|| self.Enums.get(Name)).cloned()

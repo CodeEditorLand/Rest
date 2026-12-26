@@ -10,7 +10,6 @@
 /// when an import span lies outside the source, and the patch refusal when
 /// `Patch::Fn` refuses the edit.
 pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
-
 	// Most modules have no stylesheet import; skip the parser only when the
 	// text can contain neither a `.css` specifier nor an import statement.
 	if !Text.contains(".css") && !Text.contains("import") {
@@ -51,9 +50,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 			.as_ref()
 			.map(|Each| Each.is_empty())
 			.unwrap_or(true)
-
 			&& Source.ends_with(".css")
-
 		{
 			true => {},
 
@@ -72,7 +69,6 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 			None => {
 				return Err(vec![format!(
 					"import span {}..{} is outside the source",
-
 					Start, End
 				)]);
 			},
@@ -105,7 +101,6 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::Statement;
 
 use crate::{

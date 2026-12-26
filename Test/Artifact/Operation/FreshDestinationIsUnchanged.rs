@@ -2,7 +2,6 @@
 /// alone.
 #[test]
 pub fn Fn() {
-
 	let Root = Root("Fresh");
 
 	let Source = Root.join("source.js");
@@ -13,11 +12,8 @@ pub fn Fn() {
 
 	Published(Artifact::Operation::Fn::Fn(&[File(
 		&Source,
-
 		&Destination,
-
 		false,
-
 		true,
 	)]));
 
@@ -28,22 +24,17 @@ pub fn Fn() {
 
 	Unchanged(Artifact::Operation::Fn::Fn(&[File(
 		&Source,
-
 		&Destination,
-
 		false,
-
 		true,
 	)]));
 
 	assert_eq!(
 		Before,
-
 		std::fs::metadata(&Destination)
 			.expect("the destination exists")
 			.modified()
 			.expect("the destination has a time"),
-
 		"a fresh destination must not be rewritten"
 	);
 }

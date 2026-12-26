@@ -11,7 +11,6 @@
 /// without being required. Contracts keep the declared registry unless
 /// `Substitute` rows are present.
 pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
-
 	let mut Out = Resolved {
 		Contracts:Default_Contracts(),
 
@@ -85,7 +84,6 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 					_ => {
 						println!(
 							"skipped\tconfigure freeze {}: value `{}` is neither a boolean nor a string literal",
-
 							Each.ID, Each.Value
 						);
 
@@ -119,7 +117,6 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 					None => {
 						println!(
 							"skipped\tsubstitute freeze {}: target `{}`, key `{}` and value `{}` name no registered substitution contract",
-
 							Each.ID, Each.Target, Each.Key, Each.Value
 						);
 					},
@@ -135,7 +132,6 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 					None => {
 						println!(
 							"skipped\tdisable freeze {}: target `{}`, key `{}` and value `{}` name no disable selection (expected a `Capability` or `Contribution` value)",
-
 							Each.ID, Each.Target, Each.Key, Each.Value
 						);
 					},
@@ -151,7 +147,6 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 					None => {
 						println!(
 							"skipped\tsequential freeze {}: value `{}` is not a JSON literal",
-
 							Each.ID, Each.Value
 						);
 					},

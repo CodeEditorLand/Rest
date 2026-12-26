@@ -16,7 +16,6 @@ pub(crate) fn Fn<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Lifecycle::StateFamily::Type> {
-
 	let mut Collector = Collector { Out:Vec::new(), Text };
 
 	Collector.visit_program(Program);

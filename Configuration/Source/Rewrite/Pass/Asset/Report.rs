@@ -3,7 +3,6 @@
 /// What the asset-scheme pass wrote.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The module whose bytes were changed.
 	pub Written:Vec<PathBuf>,
 

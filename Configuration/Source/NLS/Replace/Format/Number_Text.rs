@@ -15,7 +15,6 @@
 /// decimal rendering agrees; `None` for exponent-notation magnitudes, which
 /// fall back to the run-time formatter.
 pub(crate) fn Fn(Value:f64) -> Option<String> {
-
 	if Value.is_nan() {
 		return Some("NaN".to_string());
 	}

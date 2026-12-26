@@ -1,7 +1,6 @@
 /// Reflect VS Code's `LifecyclePhase` and assert its members and values.
 #[test]
 pub fn Fn() {
-
 	let Path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Dependency/Microsoft/Dependency/Editor/src/vs")
 		.join("workbench/services/lifecycle/common/lifecycle.ts");
@@ -14,9 +13,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Rows.len(),
-
 		Expected.len(),
-
 		"the whole enum is reflected: {Rows:?}"
 	);
 
@@ -29,9 +26,7 @@ pub fn Fn() {
 			Row.Origin.starts_with(
 				"vs/workbench/services/lifecycle/common/lifecycle.ts:"
 			),
-
 			"{Name} carries its upstream origin: {}",
-
 			Row.Origin
 		);
 	}

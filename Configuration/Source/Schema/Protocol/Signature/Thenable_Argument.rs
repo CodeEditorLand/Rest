@@ -2,7 +2,6 @@
 
 /// Returns the first type argument of `Thenable<T>` / `Promise<T>`.
 pub(crate) fn Fn<'a>(Type:&'a TSType<'a>) -> Option<&'a TSType<'a>> {
-
 	let TSType::TSTypeReference(Reference) = Type else {
 		return None;
 	};
@@ -17,9 +16,7 @@ pub(crate) fn Fn<'a>(Type:&'a TSType<'a>) -> Option<&'a TSType<'a>> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	Argument,
 	BindingPattern,
@@ -43,11 +40,8 @@ use oxc_ast::ast::{
 	TSUnionType,
 	VariableDeclarator,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::{GetSpan, Span};
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;

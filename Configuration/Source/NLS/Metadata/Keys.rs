@@ -11,14 +11,12 @@
 
 /// Render modules as VS Code's `nls.keys.json` document.
 pub fn Fn(Modules:&[Module]) -> serde_json::Value {
-
 	serde_json::Value::Array(
 		Modules
 			.iter()
 			.map(|Each| {
 				serde_json::Value::Array(vec![
 					serde_json::Value::String(Each.ModuleID.clone()),
-
 					serde_json::Value::Array(
 						Each.Keys
 							.iter()

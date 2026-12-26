@@ -11,10 +11,8 @@
 
 /// Whether an identifier name is channel-shaped.
 pub(super) fn Fn(Name:&str) -> bool {
-
 	Name == "channel"
 		|| Name == "Channel"
 		|| Name.ends_with("Channel")
-
 		|| Name.ends_with("channel")
 }

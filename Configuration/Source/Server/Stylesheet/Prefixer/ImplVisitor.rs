@@ -1,7 +1,6 @@
 //! # Server::Stylesheet::Prefixer::ImplVisitor: Visitor for Struct
 
 impl<'i> Visitor<'i> for Struct {
-
 	type Error = std::convert::Infallible;
 
 	fn visit_types(&self) -> VisitTypes { visit_types!(URLS) }
@@ -12,7 +11,6 @@ impl<'i> Visitor<'i> for Struct {
 		if !(Text.starts_with("data:")
 			|| Text.starts_with("http")
 			|| Text.starts_with('/'))
-
 		{
 			let mut Joined = Hosted::Text::Builder::Struct::New();
 
@@ -36,5 +34,4 @@ use crate::{
 	Layout,
 	Server::{File, Stylesheet::Prefix::Fn as Prefix},
 };
-
 use super::Struct;

@@ -3,7 +3,6 @@
 /// keep the inline run-time formatter.
 #[test]
 pub fn Fn() {
-
 	let Object = "const A = nls.localize({ key: 'obj.key', comment: ['note'] }, \
 	              'Object Default');\n";
 
@@ -49,7 +48,6 @@ pub fn Fn() {
 
 	assert!(
 		TwoReplaced.contains("{ value: 'Hi World', original: 'Hello World' }"),
-
 		"{TwoReplaced}"
 	);
 }

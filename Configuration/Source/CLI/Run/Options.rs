@@ -37,7 +37,6 @@ pub(crate) fn Fn(
 
 	Generated:bool,
 ) -> Configuration::Request::Compiler::Struct {
-
 	// One authority: start from the default and override only what a flag
 	// decides. Building the whole struct here meant a change to
 	// `Configuration::Request::Compiler::Struct::default` reached nothing a

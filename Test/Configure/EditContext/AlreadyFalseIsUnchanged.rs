@@ -1,14 +1,11 @@
 /// A registration whose default is already false is left unchanged.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Configure::EditContext::Fn::Fn(
 			&Source.replace("    true,", "    false,"),
-
 			"editorOptions.js"
 		),
-
 		Ok(None)
 	);
 }

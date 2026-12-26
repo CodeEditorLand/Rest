@@ -5,7 +5,6 @@
 /// as its reason.
 #[test]
 pub fn Fn() {
-
 	let Each = Substitute::Contract::Search::SearchService::Fn();
 
 	assert_eq!(Each.Surface, Substitute::Type::Surface::Enum::Registration);

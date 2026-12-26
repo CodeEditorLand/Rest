@@ -10,7 +10,6 @@
 //! - Heritage names are source slices of the type names only.
 
 impl<'a> Struct<'a> {
-
 	/// Collect an interface declaration and its members.
 	pub(crate) fn Interface(&mut self, It:&TSInterfaceDeclaration<'a>) {
 		let mut One = self.Base("interface", It.id.name.to_string(), It.span());
@@ -21,7 +20,6 @@ impl<'a> Struct<'a> {
 			.map(|Each| {
 				self.Slice(
 					Each.type_name.span().start,
-
 					Each.type_name.span().end,
 				)
 			})
@@ -36,7 +34,6 @@ impl<'a> Struct<'a> {
 }
 
 use oxc_ast::ast::TSInterfaceDeclaration;
-
 use oxc_span::GetSpan;
 
 use super::super::Struct;

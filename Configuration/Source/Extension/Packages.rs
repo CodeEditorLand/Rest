@@ -34,7 +34,6 @@
 /// Returns an error when the store cannot be read or `Modules::Place::Fn`
 /// cannot place a dependency.
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
-
 	// The store path is the build's declared one
 	// (`CLI::Run::Service::Store::Path`); a failed read is an error, never an
 	// empty row list. Only an absent store file falls back to the live
@@ -69,7 +68,6 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 
 	for (Package, Alias) in
 		crate::Extension::Catalog::Shared::Fn(&crate::Layout::Default::Fn::Fn())
-
 	{
 		match crate::Modules::Resolves::Fn(&Alias) {
 			true => {

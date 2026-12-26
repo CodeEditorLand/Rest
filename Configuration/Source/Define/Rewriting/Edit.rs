@@ -12,7 +12,6 @@ pub(in crate::Define) fn Fn(
 
 	Replacement:String,
 ) -> Patch::Edit::Struct {
-
 	Patch::Edit::Struct {
 		End,
 

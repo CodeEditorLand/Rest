@@ -4,7 +4,6 @@
 pub(crate) fn Fn(
 	Row:&Store::Build::Freeze::Type,
 ) -> Option<Substitute::Type::Substitution::Struct> {
-
 	let Value:serde_json::Value = serde_json::from_str(&Row.Value).ok()?;
 
 	let Known = || -> Option<Substitute::Type::Substitution::Struct> {
@@ -48,7 +47,6 @@ pub(crate) fn Fn(
 
 			if let Some(Items) =
 				Object.get("exports").and_then(|Each| Each.as_array())
-
 			{
 				for Item in Items {
 					match Item {
@@ -67,7 +65,6 @@ pub(crate) fn Fn(
 								.get("original")
 								.and_then(|Each| Each.as_str())
 								.map(str::to_string)
-
 							else {
 								continue;
 							};
@@ -107,7 +104,6 @@ pub(crate) fn Fn(
 				.get("surface")
 				.and_then(|Each| Each.as_str())
 				.unwrap_or("Export")
-
 			{
 				"Registration" => Substitute::Type::Surface::Enum::Registration,
 

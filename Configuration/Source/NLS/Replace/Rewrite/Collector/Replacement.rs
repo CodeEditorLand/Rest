@@ -14,7 +14,6 @@
 //!   left unchanged.
 
 impl<'a> Struct<'a> {
-
 	/// The replacement for one call, or `None` when the call is not ours.
 	pub(crate) fn Replacement(&self, It:&CallExpression) -> Option<String> {
 		let Name = Callee::Fn(&It.callee)?;
@@ -95,9 +94,7 @@ impl<'a> Struct<'a> {
 					(Some(_), true) => {
 						Some(format!(
 							"{{ value: '{}', original: '{}' }}",
-
 							Escape::Fn(Value),
-
 							Escape::Fn(&Original)
 						))
 					},
@@ -105,9 +102,7 @@ impl<'a> Struct<'a> {
 					(Some(Args), false) => {
 						Some(format!(
 							"{{ value: '{}', original: '{}' }}",
-
 							Escape::Fn(&Format_Message::Fn(Value, Args)),
-
 							Escape::Fn(&Format_Message::Fn(&Original, Args))
 						))
 					},
@@ -115,13 +110,9 @@ impl<'a> Struct<'a> {
 					(None, _) => {
 						Some(format!(
 							"{FORMAT_TWO}('{}','{}',[{}])",
-
 							Escape::Fn(Value),
-
 							Escape::Fn(&Original),
-
 							Args_Text,
-
 							FORMAT_TWO = Format_Two::Const
 						))
 					},
@@ -135,7 +126,6 @@ impl<'a> Struct<'a> {
 					(Some(Args), false) => {
 						Some(format!(
 							"'{}'",
-
 							Escape::Fn(&Format_Message::Fn(Value, Args))
 						))
 					},
@@ -143,11 +133,8 @@ impl<'a> Struct<'a> {
 					(None, _) => {
 						Some(format!(
 							"{FORMAT_ONE}('{}',[{}])",
-
 							Escape::Fn(Value),
-
 							Args_Text,
-
 							FORMAT_ONE = Format_One::Const
 						))
 					},
@@ -158,11 +145,9 @@ impl<'a> Struct<'a> {
 }
 
 use oxc_ast::ast::{Argument, CallExpression};
-
 use oxc_span::GetSpan;
 
 use super::Struct;
-
 use crate::NLS::{
 	Extract::Parse::{Callee, Key_Of},
 	Replace::{

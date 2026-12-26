@@ -3,7 +3,6 @@
 /// Write the compiled `CELExposeAccessor` module into the workbench tree under
 /// `Root`, rewriting it when the compiled text changed.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
-
 	if Skip {
 		return Report::default();
 	}

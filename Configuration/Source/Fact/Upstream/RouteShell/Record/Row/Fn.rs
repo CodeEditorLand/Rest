@@ -26,7 +26,6 @@ pub fn Fn(
 
 	Catalog:&BTreeMap<String, String>,
 ) -> Option<Common::RouteShell::Row::Row> {
-
 	if !Is_Row::Fn(&Call.callee) {
 		return None;
 	}
@@ -56,7 +55,6 @@ pub fn Fn(
 			};
 
 			let Some(Key) = super::super::super::Shape::Key::Fn(&ExtraProp.key)
-
 			else {
 				continue;
 			};

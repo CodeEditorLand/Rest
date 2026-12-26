@@ -11,7 +11,6 @@
 //! - Only a callee name and line are recorded.
 
 impl<'a> Visit<'a> for Collector<'a> {
-
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		let Motif = match &It.callee {
 			Expression::Identifier(One) => Some(One.name.to_string()),
@@ -25,7 +24,6 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 		let Declares = matches!(
 			It.arguments.first(),
-
 			Some(oxc_ast::ast::Argument::StringLiteral(_))
 				| Some(oxc_ast::ast::Argument::ObjectExpression(_))
 		);
@@ -45,9 +43,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 }
 
 use oxc_ast::ast::{CallExpression, Expression};
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::GetSpan;
 
 use super::{

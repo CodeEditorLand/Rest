@@ -71,7 +71,6 @@ mod Tests;
 
 /// Place the real providers and replace their upstream modules under `Root`.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
-
 	let mut Report = Report::default();
 
 	if Skip {

@@ -4,7 +4,6 @@
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
-
 	/// Exact parameter identifier (or pattern text for a destructured
 	/// parameter).
 	pub Name:String,
@@ -21,9 +20,7 @@ pub struct Struct {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	Argument,
 	BindingPattern,
@@ -47,9 +44,6 @@ use oxc_ast::ast::{
 	TSUnionType,
 	VariableDeclarator,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::{GetSpan, Span};
-
 use serde::{Deserialize, Serialize};

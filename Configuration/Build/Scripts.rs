@@ -13,16 +13,12 @@
 pub(super) fn Fn(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	let Source = PathBuf::from("Configuration/Source");
 
 	Walk::Fn(
 		Directives,
-
 		&Source,
-
 		&Source,
-
 		&PathBuf::from(std::env::var("OUT_DIR")?),
 	)?;
 

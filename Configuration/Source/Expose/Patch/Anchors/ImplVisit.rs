@@ -1,7 +1,6 @@
 //! # Expose::Patch::Anchors::ImplVisit: find the import, startup and complete anchors
 
 impl<'a> Visit<'a> for Anchors {
-
 	fn visit_import_declaration(&mut self, It:&ImportDeclaration<'a>) {
 		let Source = R!(It.source.value.as_str() |> Default);
 
@@ -25,7 +24,6 @@ impl<'a> Visit<'a> for Anchors {
 					.get_identifier_name()
 					.map(|Each| Each.as_str() == "instantiationService")
 					.unwrap_or(false)
-
 					&& (match &Each.init {
 						Some(Expression::CallExpression(Each)) => {
 							Property(&Each.callee).as_deref() == Some("startup")
@@ -74,9 +72,7 @@ use oxc_ast::ast::{
 	ImportDeclaration,
 	VariableDeclaration,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::GetSpan;
 
 use super::{super::Property::Fn as Property, Struct as Anchors};

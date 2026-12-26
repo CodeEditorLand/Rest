@@ -5,7 +5,6 @@
 /// Returns `None` when the position is past the end of the text or falls
 /// between the two units of a surrogate pair.
 pub fn Fn(Text:&str, At:UTF16Offset) -> Option<SourceByteOffset> {
-
 	let mut Units:u32 = 0;
 
 	for (Byte, Character) in Text.char_indices() {

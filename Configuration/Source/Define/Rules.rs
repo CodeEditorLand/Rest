@@ -22,7 +22,6 @@ pub fn Fn(
 
 	Variant:Option<&str>,
 ) -> Result<Vec<Rule>, String> {
-
 	if !Store.is_file() {
 		return Ok(Vec::new());
 	}
@@ -137,7 +136,6 @@ pub fn Fn(
 		(&A.Source, &A.Export, &A.Member, &A.Object, &A.Global, &A.Literal).cmp(
 			&(
 				&B.Source, &B.Export, &B.Member, &B.Object, &B.Global,
-
 				&B.Literal,
 			),
 		)

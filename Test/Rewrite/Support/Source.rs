@@ -1,7 +1,6 @@
 /// The construction as `workbench.js` emits it.
 pub const Const:&str = concat!(
 	"const baseUrl = new URL(\n",
-
 	"    `${fileUriFromPath(configuration2.appRoot, { scheme: \"vscode-file\" \
 	 })}/out/`\n",
 	");\n",

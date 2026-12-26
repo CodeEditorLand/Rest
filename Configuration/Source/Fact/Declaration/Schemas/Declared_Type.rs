@@ -12,7 +12,6 @@
 
 /// Build one declared `vscode.d.ts` schema row.
 pub(super) fn Fn(Kind:&str, Name:&str) -> Store::Contract::Schema::Type {
-
 	Store::Contract::Schema::Type {
 		Derivation:String::from("oxc:vscode-types-declared"),
 

@@ -20,7 +20,6 @@ pub fn Fn(
 
 	Kinds:&[Store::Knowledge::FactKind::Type],
 ) -> anyhow::Result<super::super::Outcome::Struct> {
-
 	let Root = Path::new(Paths.Dependency).join(Paths.Source);
 
 	// Collect the candidate files first, in walk order; each file is then
@@ -69,13 +68,9 @@ pub fn Fn(
 		.map(|Each| {
 			super::super::Collect::Fn(
 				&Each.Path,
-
 				&Each.Relative,
-
 				Each.Text.as_deref(),
-
 				Kinds,
-
 				&Enums,
 			)
 		})
@@ -89,5 +84,4 @@ use std::path::Path;
 use rayon::prelude::*;
 
 use crate::Layout;
-
 use super::Source::Struct as Source;

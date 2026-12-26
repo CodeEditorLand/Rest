@@ -1,6 +1,5 @@
 /// A directory this test owns, empty on entry.
 pub fn Fn(Name:&str) -> PathBuf {
-
 	let Path = Path::new(env!("CARGO_TARGET_TMPDIR")).join("Apply").join(Name);
 
 	let _ = std::fs::remove_dir_all(&Path);

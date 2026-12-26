@@ -2,7 +2,6 @@
 /// the target text.
 #[test]
 pub fn Fn() {
-
 	let Source = "server.registerChannel('mainThreadFiles', (ctx) => new \
 	              FileChannel(ctx, IFileService));";
 
@@ -10,9 +9,7 @@ pub fn Fn() {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Source,
-
 		SourceType::ts(),
 	);
 
@@ -20,7 +17,6 @@ pub fn Fn() {
 
 	let Rows = LibraryRest::Fact::Declaration::Channels::From::Fn(
 		Source,
-
 		&Parsed.program,
 	);
 
@@ -34,7 +30,5 @@ pub fn Fn() {
 }
 
 use LibraryRest::Fact::{Analysis::Match, Declaration::Commands};
-
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;

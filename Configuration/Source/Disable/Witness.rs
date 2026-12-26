@@ -6,7 +6,6 @@
 /// evidence for comparing the old behaviour with a derived selection, and must
 /// not be the production input once the graph is qualified.
 pub fn Fn() -> Vec<Selection> {
-
 	vec![
 		Selection {
 			Subject:Subject::Capability("UpdateDelivery".to_string()),
@@ -14,7 +13,6 @@ pub fn Fn() -> Vec<Selection> {
 			Module:"workbench/contrib/update/browser/update.contribution.js"
 				.to_string(),
 		},
-
 		Selection {
 			Subject:Subject::Capability("UpdateDelivery".to_string()),
 
@@ -22,14 +20,12 @@ pub fn Fn() -> Vec<Selection> {
 			        contribution.js"
 				.to_string(),
 		},
-
 		Selection {
 			Subject:Subject::Capability("IssueReporter".to_string()),
 
 			Module:"workbench/contrib/issue/browser/issue.contribution.js"
 				.to_string(),
 		},
-
 		Selection {
 			Subject:Subject::Capability("IssueReporter".to_string()),
 
@@ -37,7 +33,6 @@ pub fn Fn() -> Vec<Selection> {
 			        contribution.js"
 				.to_string(),
 		},
-
 		Selection {
 			Subject:Subject::Capability("SettingsSync".to_string()),
 
@@ -45,7 +40,6 @@ pub fn Fn() -> Vec<Selection> {
 			        contribution.js"
 				.to_string(),
 		},
-
 		Selection {
 			Subject:Subject::Capability("ProcessExplorer".to_string()),
 

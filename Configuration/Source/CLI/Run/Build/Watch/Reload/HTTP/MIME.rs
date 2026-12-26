@@ -11,7 +11,6 @@
 
 /// Content type by file extension.
 pub(super) fn Fn(Path:&Path) -> &'static str {
-
 	let Extension = Path
 		.extension()
 		.and_then(|Each| Each.to_str())

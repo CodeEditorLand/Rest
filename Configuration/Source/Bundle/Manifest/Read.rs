@@ -12,7 +12,6 @@
 //! - It validates the schema only; file verification is `Verify`.
 
 impl Struct {
-
 	/// Read and validate one manifest's schema.
 	pub fn Read(At:&Path) -> Result<Self> {
 		let Text = std::fs::read_to_string(At).map_err(|Each| {
@@ -26,9 +25,7 @@ impl Struct {
 		if Parsed.Schema != Manifest_Schema::Const {
 			bail!(
 				"manifest schema `{}` is not `{}`",
-
 				Parsed.Schema,
-
 				Manifest_Schema::Const
 			);
 		}

@@ -13,7 +13,6 @@
 
 /// The `_format` result for literal trailing arguments.
 pub(crate) fn Fn(Message:&str, Args:&[String]) -> String {
-
 	if Args.is_empty() {
 		return Message.to_string();
 	}

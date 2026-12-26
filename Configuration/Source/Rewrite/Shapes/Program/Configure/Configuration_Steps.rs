@@ -2,7 +2,6 @@
 
 /// The programs and shapes for the two `IConfigurationService` implementations.
 pub(crate) const Const:[Step; 1] = [Step {
-
 	Find:Find::Method("getValue"),
 
 	Place:Place::Before,
@@ -13,7 +12,6 @@ pub(crate) const Const:[Step; 1] = [Step {
 }];
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -25,9 +23,7 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::SourceType;
 
 use crate::{

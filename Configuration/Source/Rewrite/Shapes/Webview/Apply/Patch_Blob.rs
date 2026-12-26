@@ -2,7 +2,6 @@
 
 /// Inject the blob-URL rewrite script before the closing `</body>`.
 pub(crate) fn Fn(Text:&str) -> Step {
-
 	match Text.contains(Marker_Blob) {
 		true => {
 			return Step::Skipped;

@@ -2,7 +2,6 @@
 
 /// Counts `createProxyIdentifier` call expressions.
 pub(crate) struct Struct {
-
 	pub(crate) Count:usize,
 }
 
@@ -12,9 +11,7 @@ pub mod ImplVisit;
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	BindingPattern,
 	CallExpression,
@@ -27,9 +24,7 @@ use oxc_ast::ast::{
 	TSSignature,
 	VariableDeclarationKind,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Collect::Key_Name::Fn as Key_Name;

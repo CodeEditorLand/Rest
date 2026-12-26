@@ -4,7 +4,6 @@
 pub(crate) fn Fn<'a, 'b>(
 	Init:&'b Expression<'a>,
 ) -> Option<&'b CallExpression<'a>> {
-
 	match Init {
 		Expression::AwaitExpression(Await) => {
 			match &Await.argument {
@@ -19,7 +18,6 @@ pub(crate) fn Fn<'a, 'b>(
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -31,9 +29,7 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::SourceType;
 
 use crate::Patch;

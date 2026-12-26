@@ -5,7 +5,6 @@ pub(crate) const Const:&str =
 	crate::Rewrite::Macro::Script::Script!("Strip/Loader");
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::Statement;
 
 use crate::Patch;

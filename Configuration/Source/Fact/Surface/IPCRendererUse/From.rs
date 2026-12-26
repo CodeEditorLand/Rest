@@ -23,7 +23,6 @@ pub fn Fn(
 
 	Enums:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Vec<Store::Inventory::Surface::Type> {
-
 	let mut Collector = Collector {
 		Enums,
 

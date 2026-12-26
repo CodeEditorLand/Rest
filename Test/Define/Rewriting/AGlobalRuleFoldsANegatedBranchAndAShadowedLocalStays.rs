@@ -2,14 +2,12 @@
 /// branch unchanged.
 #[test]
 pub fn Fn() {
-
 	let Rules = [GlobalRule("__DEV__", "true")];
 
 	let Out = Define::Fn::Fn(
 		"if (!__DEV__) { Debug(); }\nfunction F() { const __DEV__ = false; if \
 		 (!__DEV__) { Local(); } }\n",
 		"vs/base/common/foo.js",
-
 		&Rules,
 	)
 	.expect("parses")
@@ -19,13 +17,11 @@ pub fn Fn() {
 
 	assert!(
 		Out.contains("const __DEV__ = false;"),
-
 		"shadowed local kept: {Out}"
 	);
 
 	assert!(
 		Out.contains("if (!__DEV__) { Local(); }"),
-
 		"shadowed branch kept: {Out}"
 	);
 }

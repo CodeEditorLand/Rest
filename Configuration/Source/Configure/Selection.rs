@@ -14,7 +14,6 @@
 /// One selected configuration property and the module that registers it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The registration shape the property lives in.
 	pub Subject:Subject::Enum,
 

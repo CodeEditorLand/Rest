@@ -2,7 +2,6 @@
 /// `when` properties.
 #[test]
 pub fn Fn() {
-
 	let Source = "MenuRegistry.appendMenuItem(MenuId.EditorContext, { \
 	              command: 'my.command', group: '1_modification', when: \
 	              'editorHasSelection' });";
@@ -11,9 +10,7 @@ pub fn Fn() {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Source,
-
 		SourceType::ts(),
 	);
 
@@ -45,7 +42,5 @@ pub fn Fn() {
 }
 
 use LibraryRest::Fact::{Analysis::Match, Declaration::Commands};
-
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;

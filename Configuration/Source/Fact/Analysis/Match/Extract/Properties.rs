@@ -23,11 +23,9 @@ pub fn Fn(
 
 	Index:usize,
 ) -> Vec<(String, String)> {
-
 	let mut Out:Vec<(String, String)> = Vec::new();
 
 	let Some(Argument::ObjectExpression(Object)) = Call.arguments.get(Index)
-
 	else {
 		return Out;
 	};
@@ -44,7 +42,6 @@ pub fn Fn(
 				_ => continue,
 			})
 			.to_string(),
-
 			match &Prop_One.value {
 				Expression::StringLiteral(Lit) => {
 					R!(Lit.value.as_str() |> Map(str::to_string) |> Default)
@@ -73,5 +70,4 @@ use oxc_ast::ast::{
 	ObjectPropertyKind,
 	PropertyKey,
 };
-
 use oxc_span::GetSpan;

@@ -2,7 +2,6 @@
 
 /// Decide one module's body from the selected subjects.
 pub fn Fn(Selections:&[Selection], Module:&str, Text:&str) -> Outcome {
-
 	let Normalised = Module.replace('\\', "/");
 
 	match Selections.iter().any(|Each| {

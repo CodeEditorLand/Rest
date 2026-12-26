@@ -20,7 +20,6 @@ pub fn Fn(
 
 	Program:&Program<'_>,
 ) -> Vec<Common::LifecyclePhase::Row::Row> {
-
 	for Each in &Program.body {
 		let Some(Decl) = Declaration::Fn(Each) else {
 			continue;

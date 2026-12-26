@@ -3,7 +3,6 @@
 /// The answer to "which contract owns this module".
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum<'a> {
-
 	/// One contract owns the module.
 	One(&'a Type::Substitution::Struct),
 

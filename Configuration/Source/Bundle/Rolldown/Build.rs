@@ -26,7 +26,6 @@
 //!   no target field, and this pass emits no declaration files.
 
 impl Struct {
-
 	/// Bundle one configuration.
 	pub fn Build(
 		&self,
@@ -142,12 +141,9 @@ impl Struct {
 		for Each in &Config.Entries {
 			Bundled.push(format!(
 				"{}/{}",
-
 				Config.OutputDir,
-
 				EntryFileNames.replace(
 					"[name]",
-
 					Path::new(Each)
 						.file_stem()
 						.and_then(|Each| Each.to_str())
@@ -179,5 +175,4 @@ use std::path::{Path, PathBuf};
 use rolldown::{OutputFormat, Platform, SourceMapType};
 
 use crate::{Bundle::Outcome, Bundler, Configuration};
-
 use super::Struct;

@@ -1,7 +1,6 @@
 /// The candidate-file walk skips test fixtures and keeps product source.
 #[test]
 pub fn Fn() {
-
 	let Scratch = std::env::temp_dir()
 		.join(format!("rest-fact-scan-file-{}", std::process::id()));
 
@@ -9,17 +8,12 @@ pub fn Fn() {
 
 	let Files = [
 		("vs/platform/instantiation/common/instantiation.ts", "product"),
-
 		(
 			"vs/platform/instantiation/test/common/instantiationService.test.ts",
-
 			"test-dir",
 		),
-
 		("vs/workbench/api/common/extHost.test.ts", "test-name"),
-
 		("vs/base/common/tests/helper.ts", "tests-dir"),
-
 		("vs/base/common/__tests__/helper.ts", "dunder-tests"),
 	];
 
@@ -38,7 +32,6 @@ pub fn Fn() {
 
 	assert!(
 		Names.contains(&"vs/platform/instantiation/common/instantiation.ts"),
-
 		"product source is selected: {Names:?}"
 	);
 
@@ -49,7 +42,6 @@ pub fn Fn() {
 
 		assert!(
 			!Names.contains(&Relative),
-
 			"{Kind} path must be skipped: {Relative}"
 		);
 	}

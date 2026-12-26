@@ -213,7 +213,6 @@ fn PlacesTransitiveDependencyFromVirtualStore() {
 			("opt-other", "1.0.0"),
 			("opt-absent", "1.0.0"),
 		],
-
 		None,
 	);
 
@@ -222,30 +221,20 @@ fn PlacesTransitiveDependencyFromVirtualStore() {
 	// Present beside the real package and compatible with every host.
 	PackageOptional(
 		&VirtualStore.join("a@1.0.0/node_modules/opt-host"),
-
 		"opt-host",
-
 		"1.0.0",
-
 		&[],
-
 		&[],
-
 		None,
 	);
 
 	// Present beside the real package but built for another platform.
 	PackageOptional(
 		&VirtualStore.join("a@1.0.0/node_modules/opt-other"),
-
 		"opt-other",
-
 		"1.0.0",
-
 		&[],
-
 		&[],
-
 		Some("not-a-real-os"),
 	);
 
@@ -257,7 +246,6 @@ fn PlacesTransitiveDependencyFromVirtualStore() {
 
 	assert!(
 		!Work.join("node_modules/b").exists(),
-
 		"the fixture keeps b out of the workspace node_modules root"
 	);
 
@@ -274,13 +262,11 @@ fn PlacesTransitiveDependencyFromVirtualStore() {
 
 	assert!(
 		Destination.join("a/package.json").is_file(),
-
 		"the direct dependency is placed"
 	);
 
 	assert!(
 		Destination.join("b/package.json").is_file(),
-
 		"the transitive virtual-store dependency is placed"
 	);
 
@@ -289,25 +275,21 @@ fn PlacesTransitiveDependencyFromVirtualStore() {
 
 	assert!(
 		PlacedB.contains("\"name\": \"b\""),
-
 		"the placed manifest belongs to b"
 	);
 
 	assert!(
 		Destination.join("opt-host/package.json").is_file(),
-
 		"a host-compatible optional dependency is placed"
 	);
 
 	assert!(
 		!Destination.join("opt-other").exists(),
-
 		"an optional dependency for another platform is skipped"
 	);
 
 	assert!(
 		!Destination.join("opt-absent").exists(),
-
 		"an absent optional dependency is skipped silently"
 	);
 }

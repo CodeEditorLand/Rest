@@ -3,7 +3,6 @@
 /// One literal rewrite.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The exact text to find.
 	pub Find:String,
 

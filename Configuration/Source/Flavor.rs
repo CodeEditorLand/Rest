@@ -39,7 +39,6 @@ pub mod Serves;
 /// The product one run builds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
-
 	/// The node server, which serves the tree itself.
 	Server,
 

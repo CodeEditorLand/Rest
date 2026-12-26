@@ -17,7 +17,6 @@
 /// The wire strings declared in `Common::IPC::Channel`'s `DefineChannels!`
 /// `Variant => "wire"` table.
 pub fn Fn(Channel:&Path) -> Result<BTreeSet<String>, String> {
-
 	let Text = std::fs::read_to_string(Channel).map_err(|Cause| {
 		format!("effect claims {}: {Cause}", Channel.display())
 	})?;
@@ -38,9 +37,7 @@ pub fn Fn(Channel:&Path) -> Result<BTreeSet<String>, String> {
 
 		let Rows = syn::punctuated::Punctuated::<
 			super::WireRow::Struct,
-
 			syn::Token![,],
-
 		>::parse_terminated
 			.parse2(Each.mac.tokens.clone())
 			.map_err(|Cause| {

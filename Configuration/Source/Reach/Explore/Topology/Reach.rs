@@ -6,7 +6,6 @@ pub(in crate::Reach::Explore) fn Fn(
 
 	Seeds:&[usize],
 ) -> Vec<bool> {
-
 	let mut Seen = vec![false; Edges.len()];
 
 	let mut Queue = VecDeque::new();

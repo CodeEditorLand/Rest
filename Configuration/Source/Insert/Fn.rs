@@ -2,7 +2,6 @@
 
 /// Insert a payload after the first occurrence of an anchor.
 pub fn Fn(Text:&str, Anchor:&str, Payload:&str, Marker:&str) -> Outcome {
-
 	// The fingerprint lives inside the comment: a bare hex digest after `*/`
 	// starts with a digit often enough to be parsed as a number.
 	let Head = match Marker.strip_suffix("*/") {

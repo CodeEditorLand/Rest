@@ -1,7 +1,6 @@
 /// Writing the reflected rows produces a non-empty JSON table.
 #[test]
 pub fn Fn() {
-
 	let Path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../Mountain/tauri.conf.json");
 
@@ -12,7 +11,6 @@ pub fn Fn() {
 	assert_eq!(
 		TauriConfig::Write::Fn(Dir.path(), &Rows)
 			.expect("the table is written"),
-
 		Rows.len()
 	);
 

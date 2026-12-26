@@ -5,7 +5,6 @@
 /// (`get`/`getBoolean`/`getNumber`/`getObject`), one set over one module.
 pub(crate) const Const:[Step; 6] = [
 	Step {
-
 		Find:Find::Method("store"),
 
 		Place:Place::Before,
@@ -14,9 +13,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Enablement_Store,
 	},
-
 	Step {
-
 		Find:Find::Method("remove"),
 
 		Place:Place::Before,
@@ -25,9 +22,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Enablement_Remove,
 	},
-
 	Step {
-
 		Find:Find::Method("get"),
 
 		Place:Place::Before,
@@ -36,9 +31,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Enablement_Get,
 	},
-
 	Step {
-
 		Find:Find::Method("getBoolean"),
 
 		Place:Place::Before,
@@ -47,9 +40,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Enablement_GetBoolean,
 	},
-
 	Step {
-
 		Find:Find::Method("getNumber"),
 
 		Place:Place::Before,
@@ -58,9 +49,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Enablement_GetNumber,
 	},
-
 	Step {
-
 		Find:Find::Method("getObject"),
 
 		Place:Place::Before,
@@ -72,7 +61,6 @@ pub(crate) const Const:[Step; 6] = [
 ];
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -84,9 +72,7 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::SourceType;
 
 use crate::{

@@ -18,7 +18,6 @@
 
 /// The `(method, kind)` pairs one `Matches` body claims, in source order.
 pub fn Fn(Statements:&[Stmt]) -> Vec<(String, &'static str)> {
-
 	match super::super::Pattern::Find::Fn(Statements) {
 		Some(Value) => {
 			let mut Out:Vec<(String, &'static str)> = Vec::new();

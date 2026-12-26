@@ -11,7 +11,6 @@
 //! - The `Lost` flag starts false.
 
 impl Struct {
-
 	/// Build the delivery half around a bounded event channel, its coalescing
 	/// slot and its stop signal.
 	pub(crate) fn Fn(

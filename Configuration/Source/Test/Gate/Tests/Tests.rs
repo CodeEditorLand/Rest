@@ -20,7 +20,6 @@ use super::{Exclude, Roots};
 
 #[test]
 fn Default_Root_Is_The_Common_Batch() {
-
 	assert_eq!(Roots::Const, "vs/base/test/common");
 
 	assert!(Roots::Validate(Roots::Const).is_ok());
@@ -28,22 +27,14 @@ fn Default_Root_Is_The_Common_Batch() {
 
 #[test]
 fn Unsafe_Or_Non_Test_Roots_Are_Refused() {
-
 	for Bad in [
 		"../src",
-
 		"vs/base/common",
-
 		"vs/../base/test/common",
-
 		"/vs/base/test/common",
-
 		"vs/base/test/common/../x",
-
 		"C:/x/test",
-
 		"vs\\base\\test",
-
 		"vs/base/test/common/",
 	] {
 		assert!(Roots::Validate(Bad).is_err(), "root {Bad:?} must be refused");
@@ -52,7 +43,6 @@ fn Unsafe_Or_Non_Test_Roots_Are_Refused() {
 
 #[test]
 fn Product_Test_Fragment_Is_The_Only_One_Lifted() {
-
 	let Exclude = Exclude::Fn();
 
 	assert!(Exclude.contains(&"node_modules"));

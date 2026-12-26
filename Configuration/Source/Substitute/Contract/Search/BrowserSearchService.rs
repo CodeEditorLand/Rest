@@ -6,7 +6,6 @@
 /// browser search module is not served by the desktop product, and Rest ships
 /// no `CELSearchService.js`, so `Substitute::Install` does not apply it.
 pub fn Fn() -> Type::Substitution::Struct {
-
 	Type::Substitution::Struct {
 		Exports:SearchBindings(),
 

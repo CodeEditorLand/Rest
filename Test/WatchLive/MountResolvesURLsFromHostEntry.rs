@@ -3,7 +3,6 @@
 /// the working tree, refusing misses and traversal.
 #[test]
 pub fn Fn() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Land = Directory.path();
@@ -20,19 +19,16 @@ pub fn Fn() {
 
 	Write(
 		"Element/Rest/Target/Microsoft/VSCode/out/vs/x.js",
-
 		"export const X = 1;\n",
 	);
 
 	Write(
 		"Element/Rest/Target/Microsoft/VSCode/extensions.manifest.json",
-
 		"{\"count\":0,\"extensions\":[]}",
 	);
 
 	Write(
 		"Element/Rest/Target/Microsoft/VSCode/node_modules/pkg/index.js",
-
 		"export {};\n",
 	);
 
@@ -49,9 +45,7 @@ pub fn Fn() {
 
 	assert!(
 		Root.ends_with("Element/Sky/Target/index.html"),
-
 		"root path: {}",
-
 		Root.display()
 	);
 
@@ -61,9 +55,7 @@ pub fn Fn() {
 
 	assert!(
 		Module.ends_with("Element/Rest/Target/Microsoft/VSCode/out/vs/x.js"),
-
 		"asset path: {}",
-
 		Module.display()
 	);
 
@@ -75,9 +67,7 @@ pub fn Fn() {
 		Manifest.ends_with(
 			"Element/Rest/Target/Microsoft/VSCode/extensions.manifest.json"
 		),
-
 		"manifest path: {}",
-
 		Manifest.display()
 	);
 
@@ -89,9 +79,7 @@ pub fn Fn() {
 		Addon.ends_with(
 			"Element/Rest/Target/Microsoft/VSCode/node_modules/pkg/index.js"
 		),
-
 		"node_modules path: {}",
-
 		Addon.display()
 	);
 
@@ -100,44 +88,36 @@ pub fn Fn() {
 
 	assert!(
 		Out.ends_with("Element/Rest/Target/Microsoft/VSCode/out/vs/x.js"),
-
 		"out path: {}",
-
 		Out.display()
 	);
 
 	assert!(
 		Mount::Resolve::Fn(&Mounts, "/nope.js").is_none(),
-
 		"a miss is None (no HTML fallback)"
 	);
 
 	assert!(
 		Mount::Resolve::Fn(&Mounts, "/Static/Application/vs/../../x.js")
 			.is_none(),
-
 		"traversal is refused"
 	);
 
 	assert!(
 		Mount::Resolve::Fn(&Mounts, "/Static/Application/vs/..\\..\\x.js")
 			.is_none(),
-
 		"backslash traversal is refused"
 	);
 
 	assert!(
 		Mount::Resolve::Fn(
 			&Mounts,
-
 			&format!(
 				"/Static/Application/vs//{}",
-
 				Outside.to_string_lossy().replace('\\', "/")
 			)
 		)
 		.is_none(),
-
 		"a rooted path after the mount is refused"
 	);
 }
@@ -145,7 +125,6 @@ pub fn Fn() {
 use std::time::Duration;
 
 use clap::Parser;
-
 use LibraryRest::{
 	CLI::{
 		Parser::Root as CLIRoot,

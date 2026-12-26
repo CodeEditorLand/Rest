@@ -2,7 +2,6 @@
 
 /// The placement this product currently realises.
 pub fn Fn() -> Placement {
-
 	Placement {
 		Application:"/Static/Application/",
 

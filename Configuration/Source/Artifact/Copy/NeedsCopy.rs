@@ -13,7 +13,6 @@
 ///
 /// Directories always need it, so a walk descends into them.
 pub fn Fn(Source:&Path, Destination:&Path) -> bool {
-
 	let SourceStat =
 		R!(Take_Ok_Or(std::fs::metadata(Source), Each, _, return true));
 

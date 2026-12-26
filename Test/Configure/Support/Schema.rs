@@ -2,19 +2,12 @@
 /// the property key and `default` is a member of its value.
 pub const Const:&str = concat!(
 	"export const TerminalConfiguration = {\n",
-
 	"    properties: {\n",
-
 	"        'terminal.integrated.gpuAcceleration': {\n",
-
 	"            type: 'string',\n",
-
 	"            default: 'auto',\n",
-
 	"        },\n",
-
 	"    },\n",
-
 	"};\n",
 );
 

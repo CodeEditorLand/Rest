@@ -1,7 +1,6 @@
 /// Declared `vscode.d.ts` names become declared schema rows.
 #[test]
 pub fn Fn() {
-
 	let Types = LibraryRest::Schema::Types::Struct {
 		Interfaces:vec![String::from("TextDocument")],
 
@@ -26,14 +25,10 @@ pub fn Fn() {
 
 	assert_eq!(
 		IDs,
-
 		vec![
 			"vscode.d.ts#TextDocument",
-
 			"vscode.d.ts#CancellationTokenSource",
-
 			"vscode.d.ts#DiagnosticSeverity",
-
 			"vscode.d.ts#Thenable",
 		]
 	);
@@ -68,7 +63,6 @@ pub fn Fn() {
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;
 
 use crate::Support::Text::Const as Text;

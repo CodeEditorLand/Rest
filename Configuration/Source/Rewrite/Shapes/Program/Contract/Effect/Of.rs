@@ -1,7 +1,6 @@
 //! # Rewrite::Shapes::Program::Contract::Effect::Of: Of
 
 impl Enum {
-
 	/// Map one outcome to the effect its caller acts on.
 	pub(crate) fn Of(Name:&str, Outcome:Outcome) -> Self {
 		match Outcome {
@@ -29,7 +28,6 @@ impl Enum {
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -41,14 +39,11 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::SourceType;
 
 use crate::{
 	Patch,
 	Rewrite::Shapes::Program::Contract::Outcome::Enum as Outcome,
 };
-
 use super::Enum;

@@ -4,7 +4,6 @@
 pub(crate) fn Fn<'a, 'b>(
 	Program:&'b mut Program<'a>,
 ) -> Option<&'b mut oxc_allocator::Vec<'a, ObjectPropertyKind<'a>>> {
-
 	for Statement in &mut Program.body {
 		if let Statement::VariableDeclaration(Decl) = Statement {
 			for Declarator in &mut Decl.declarations {
@@ -30,7 +29,6 @@ use std::{
 };
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::{
 	ast::{
 		BindingIdentifier,
@@ -55,11 +53,8 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_codegen::{Codegen, Context, Gen};
-
 use oxc_span::{SPAN, SourceType};
 
 use crate::Schema::Shape::Model::Struct as Model;

@@ -1,7 +1,6 @@
 /// A parse error is returned as `Err`.
 #[test]
 pub fn Fn() {
-
 	assert!(Strip::CSS::Fn("import {", "Module.js").is_err());
 }
 

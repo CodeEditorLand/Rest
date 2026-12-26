@@ -2,10 +2,8 @@
 /// identities.
 #[test]
 pub fn Fn() {
-
 	match Plan::Fn::Fn(&[
 		Pass("A", &["B"], &[], &[]),
-
 		Pass("B", &["A"], &[], &[]),
 	]) {
 		Err(Plan::Refusal::Enum::Cycle(Each)) => {
@@ -21,7 +19,6 @@ pub fn Fn() {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use LibraryRest::Plan;
 
 use crate::Support::{Names::Fn as Names, Pass::Fn as Pass, Wave::Fn as Wave};

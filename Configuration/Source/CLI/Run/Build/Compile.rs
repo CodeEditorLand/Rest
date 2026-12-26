@@ -30,7 +30,6 @@ pub mod Fn;
 
 /// The arguments of one `Compile` run.
 pub struct Struct {
-
 	/// Input directory containing TypeScript files.
 	pub Input:String,
 

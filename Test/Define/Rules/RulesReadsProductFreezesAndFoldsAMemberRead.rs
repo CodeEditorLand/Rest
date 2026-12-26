@@ -2,7 +2,6 @@
 /// parameter rules and `Define::Fn` folds a member read.
 #[test]
 pub fn Fn() {
-
 	let At = std::env::temp_dir()
 		.join(format!("rest-define-product-{}.redb", std::process::id()));
 
@@ -47,7 +46,6 @@ pub fn Fn() {
 			.find(|Each| Each.Object == "this.productService")
 			.expect("receiver rule")
 			.Member,
-
 		"dataFolderName"
 	);
 
@@ -57,7 +55,6 @@ pub fn Fn() {
 			.find(|Each| Each.Object == "productService")
 			.expect("parameter rule")
 			.Member,
-
 		"dataFolderName"
 	);
 
@@ -65,7 +62,6 @@ pub fn Fn() {
 		"import product from \"../../product/common/product.js\";\nconst Dir \
 		 = product.dataFolderName;\n",
 		"vs/platform/environment/common/environmentService.js",
-
 		&Rules,
 	)
 	.expect("parses")

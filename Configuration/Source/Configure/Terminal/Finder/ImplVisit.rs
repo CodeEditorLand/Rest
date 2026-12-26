@@ -11,7 +11,6 @@
 //!   recognised.
 
 impl<'a> Visit<'a> for Finder<'_> {
-
 	fn visit_object_property(&mut self, It:&ObjectProperty<'a>) {
 		if !self.Inside {
 			let Matches = match &It.key {
@@ -58,7 +57,6 @@ impl<'a> Visit<'a> for Finder<'_> {
 }
 
 use oxc_ast::ast::{Expression, ObjectProperty, PropertyKey};
-
 use oxc_ast_visit::{Visit, walk};
 
 use super::Struct as Finder;

@@ -12,10 +12,8 @@
 /// Whether the loop would rebuild for this event: a `Modify(Data)` whose
 /// paths include a TypeScript file (`.ts`, `.tsx`, `.mts` or `.cts`).
 pub(crate) fn Fn(Event:&notify::Event) -> bool {
-
 	matches!(
 		Event.kind,
-
 		notify::EventKind::Modify(notify::event::ModifyKind::Data(_))
 	) && Event.paths.iter().any(|Path| {
 		Path.extension()

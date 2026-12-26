@@ -4,7 +4,6 @@
 /// `workbench/electron-browser/desktop.main.js`.
 pub(crate) const Const:[Step; 6] = [
 	Step {
-
 		Find:Find::New_Expression("ElectronIPCMainProcessService"),
 
 		Place:Place::Wrap,
@@ -13,9 +12,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Checkpoint_CP1,
 	},
-
 	Step {
-
 		Find:Find::New_Expression("NativeWorkbenchEnvironmentService"),
 
 		Place:Place::Wrap,
@@ -24,9 +21,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Checkpoint_CP2,
 	},
-
 	Step {
-
 		Find:Find::New_Expression("SharedProcessService"),
 
 		Place:Place::Wrap,
@@ -35,9 +30,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Checkpoint_CP3,
 	},
-
 	Step {
-
 		Find:Find::New_Expression("FileService"),
 
 		Place:Place::Wrap,
@@ -46,9 +39,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Checkpoint_CP4,
 	},
-
 	Step {
-
 		Find:Find::Variable_Promise("agentsModeService"),
 
 		Place:Place::Before,
@@ -57,9 +48,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Checkpoint_PromiseAll,
 	},
-
 	Step {
-
 		Find:Find::Variable_New("workbench", "Workbench"),
 
 		Place:Place::Before,
@@ -71,7 +60,6 @@ pub(crate) const Const:[Step; 6] = [
 ];
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -83,9 +71,7 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::SourceType;
 
 use crate::{

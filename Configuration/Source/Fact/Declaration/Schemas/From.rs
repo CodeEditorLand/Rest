@@ -17,7 +17,6 @@ pub(crate) fn Fn<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Contract::Schema::Type> {
-
 	let mut Collector = Collector {
 		Lines:crate::Fact::Analysis::Match::Extract::Index::Struct::New(Text),
 

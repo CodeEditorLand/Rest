@@ -45,13 +45,11 @@ pub mod FactTable;
 
 /// Run `facts`: one scan of the pinned source, writing the fact tables.
 pub fn Fn() -> anyhow::Result<()> {
-
 	let Store = super::super::Service::Store::Path();
 
 	let mut Kinds = crate::Fact::Analysis::Kinds::Defaults::Fn();
 
 	for Row in R!(Store::Knowledge::FactKind::Read(std::path::Path::new(&Store)) |> Default)
-
 	{
 		if Row.Claimed && !Kinds.iter().any(|Each| Each.ID == Row.ID) {
 			Kinds.push(Row);
@@ -60,7 +58,6 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	let Outcome = crate::Fact::Scan::Run::With::Fn(
 		&crate::Layout::Default::Fn::Fn(),
-
 		&Kinds,
 	)?;
 
@@ -86,7 +83,6 @@ pub fn Fn() -> anyhow::Result<()> {
 	// `promptLocations` and `constants` tables, so it is required.
 	if let Err(Why) = Record::Require::Fn(
 		"facts-tree",
-
 		FactTable::Tree::Fn(std::path::Path::new("Generated/Fact"), &Outcome),
 	) {
 		Failures.push(Why);
@@ -101,7 +97,6 @@ pub fn Fn() -> anyhow::Result<()> {
 		.and_then(|Rows| {
 			crate::Fact::Upstream::RouteShell::Write::Fn(
 				std::path::Path::new("Generated/Fact"),
-
 				&Rows,
 			)
 		});
@@ -133,7 +128,6 @@ pub fn Fn() -> anyhow::Result<()> {
 		std::path::Path::new(
 			"../Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
 		),
-
 		std::path::Path::new(
 			"../Common/Configuration/Source/Workbench/IPC/Channel.rs",
 		),
@@ -141,7 +135,6 @@ pub fn Fn() -> anyhow::Result<()> {
 	.and_then(|Rows| {
 		crate::Fact::Upstream::EffectClaims::Contract::Write::Fn(
 			std::path::Path::new("Generated/Fact"),
-
 			&Rows,
 		)
 	});
@@ -158,7 +151,6 @@ pub fn Fn() -> anyhow::Result<()> {
 	.and_then(|Rows| {
 		crate::Fact::Upstream::TauriConfig::Write::Fn(
 			std::path::Path::new("Generated/Fact"),
-
 			&Rows,
 		)
 	});
@@ -173,7 +165,6 @@ pub fn Fn() -> anyhow::Result<()> {
 	// inventory.
 	if let Err(Why) = Record::Require::Fn(
 		"vscodeSchema",
-
 		crate::Fact::Upstream::VSCodeSchema::Fn::Fn(std::path::Path::new(
 			"Generated/Fact",
 		)),
@@ -195,7 +186,6 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	Record::Plain::Fn(
 		"mined",
-
 		Store::Knowledge::Mined::Write(std::path::Path::new(&Store), &Mined),
 	);
 
@@ -207,15 +197,11 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	Record::Scoped::Fn(
 		"extensions",
-
 		crate::Extension::Catalog::Write::Fn(
 			std::path::Path::new(&Store),
-
 			&Catalog,
 		),
-
 		Catalog.Scanned,
-
 		Catalog.Skipped,
 	);
 
@@ -232,7 +218,6 @@ pub fn Fn() -> anyhow::Result<()> {
 
 		Record::Plain::Fn(
 			"require",
-
 			Store::Runtime::Require::Derive(&Root)
 				.and_then(|Rows| Store::Runtime::Require::Write(Path, &Rows)),
 		);
@@ -253,7 +238,6 @@ pub fn Fn() -> anyhow::Result<()> {
 
 		Record::Plain::Fn(
 			"surfaces",
-
 			Store::Inventory::Surface::Write(Path, &All),
 		);
 	}
@@ -262,7 +246,6 @@ pub fn Fn() -> anyhow::Result<()> {
 	// derives from; derive it before the key space is refreshed.
 	match Store::Flow::Reducer::Run(
 		std::path::Path::new(&Store),
-
 		"Position::Derive",
 	) {
 		Ok(Text) => println!("{Text}"),
@@ -273,7 +256,6 @@ pub fn Fn() -> anyhow::Result<()> {
 	// Reflow the S2 rows so their covers and digests match their paths after
 	// the scan.
 	match Store::Flow::Reducer::Run(std::path::Path::new(&Store), "S2::Reflow")
-
 	{
 		Ok(Text) => println!("{Text}"),
 
@@ -284,7 +266,6 @@ pub fn Fn() -> anyhow::Result<()> {
 	// store stays consistent for the next gate.
 	match Store::Flow::Reducer::Run(
 		std::path::Path::new(&Store),
-
 		"Key::Collect",
 	) {
 		Ok(Text) => println!("{Text}"),
@@ -295,7 +276,6 @@ pub fn Fn() -> anyhow::Result<()> {
 	if !Failures.is_empty() {
 		return Err(anyhow::anyhow!(
 			"required facts failed: {}",
-
 			Failures.join("; ")
 		));
 	}

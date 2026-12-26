@@ -1,10 +1,8 @@
 /// A leading `./` is ignored before matching.
 #[test]
 pub fn Fn() {
-
 	match Substitute::Select::Fn(
 		&Contracts(),
-
 		"./vs/workbench/services/sharedProcess/electron-browser/\
 		 sharedProcessService.js",
 	) {

@@ -13,7 +13,6 @@
 /// One source for one destination.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct Struct {
-
 	/// A filesystem path, or a `data:text/javascript,` body.
 	pub From:String,
 

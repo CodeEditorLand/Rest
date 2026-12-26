@@ -3,7 +3,6 @@
 /// The compiled program carries the method with its marker.
 #[test]
 fn Body_Comes_From_The_Compiled_Program() {
-
 	let Body = Land_Body().expect("the compiled program carries the method");
 
 	assert!(Body.starts_with(Signature));

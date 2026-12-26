@@ -21,7 +21,6 @@ pub fn Fn(
 
 	Read:&dyn Fn(&str) -> Option<String>,
 ) -> Result<Option<String>, Vec<String>> {
-
 	// Most modules have no stylesheet import; skip the parser only when the
 	// text can contain neither a `.css` specifier nor an import statement.
 	if !Text.contains(".css") && !Text.contains("import") {
@@ -62,9 +61,7 @@ pub fn Fn(
 			.as_ref()
 			.map(|Each| Each.is_empty())
 			.unwrap_or(true)
-
 			&& Source.ends_with(".css")
-
 		{
 			true => {},
 
@@ -83,7 +80,6 @@ pub fn Fn(
 			None => {
 				return Err(vec![format!(
 					"import span {}..{} is outside the source",
-
 					Start, End
 				)]);
 			},
@@ -103,7 +99,6 @@ pub fn Fn(
 						Some(Base) if Stylesheet.contains("url(") => {
 							match crate::Server::Stylesheet::Rewrite::Fn(
 								&Stylesheet,
-
 								&Base,
 							) {
 								Ok(Each) => Each,
@@ -148,7 +143,6 @@ pub fn Fn(
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::Statement;
 
 use crate::{

@@ -14,12 +14,9 @@
 pub(crate) fn Fn(
 	Store:&std::path::Path,
 ) -> Result<Vec<Store::Contract::Channel::Type>, String> {
-
 	crate::Model::Fact::Read::Fn(
 		"channels",
-
 		Store,
-
 		Store::Contract::Channel::Read,
 	)
 }

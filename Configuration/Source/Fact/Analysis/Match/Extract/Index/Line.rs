@@ -12,7 +12,6 @@
 //! - Line breaks are `\n` only; a lone `\r` is not a line start.
 
 impl Struct {
-
 	/// The 1-based line of a byte offset, clamped to the text length.
 	pub fn Line(&self, Offset:u32) -> u32 {
 		match self.Starts.binary_search(&Offset) {

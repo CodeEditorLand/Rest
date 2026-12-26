@@ -1,7 +1,6 @@
 /// The loader replacement follows the supplied placement's application path.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Rewrite::Resource::Loader::ReplacementFor::Fn(
 			&Rewrite::Contract::Placement::Struct {
@@ -14,7 +13,6 @@ pub fn Fn() {
 				FileScheme:"file:///",
 			}
 		),
-
 		"new URL(location.origin + \"/App/\")"
 	);
 }

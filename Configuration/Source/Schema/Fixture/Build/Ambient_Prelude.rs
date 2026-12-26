@@ -4,7 +4,6 @@
 /// `declare namespace <Name>` aliases for every qualified type reference and
 /// `type <Name> = unknown;` for every undeclared bare type reference.
 pub(crate) fn Fn(Program:&Program<'_>) -> String {
-
 	let mut Declared:BTreeSet<String> = BTreeSet::new();
 
 	for Each in &Program.body {
@@ -39,9 +38,7 @@ pub(crate) fn Fn(Program:&Program<'_>) -> String {
 
 	for Name in &References.Bare {
 		if !Declared.contains(Name.as_str())
-
 			&& !References.Qualified.contains_key(Name.as_str())
-
 		{
 			Lines.push(Ambient_Alias(Name));
 		}
@@ -56,7 +53,6 @@ use std::{
 };
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::{
 	ast::{
 		BindingIdentifier,
@@ -81,11 +77,8 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_codegen::{Codegen, Context, Gen};
-
 use oxc_span::{SPAN, SourceType};
 
 use crate::Schema::{

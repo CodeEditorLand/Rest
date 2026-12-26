@@ -18,7 +18,6 @@
 /// compile pass and the catalogue gate both call this, so the two cannot
 /// disagree about where an extension's source lives.
 pub fn Fn(Directory:&Path, Entry:&str) -> Option<(PathBuf, PathBuf)> {
-
 	let Relative = Entry.trim_start_matches("./");
 
 	let Prefix = match Relative.strip_prefix("out/") {

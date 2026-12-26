@@ -11,7 +11,6 @@
 //! - It does not create the parent directory.
 
 impl Struct {
-
 	/// Write one manifest as pretty JSON with a trailing newline.
 	pub fn Write(At:&Path, Manifest:&Self) -> Result<()> {
 		let Text = serde_json::to_string_pretty(Manifest)

@@ -1,7 +1,6 @@
 /// The registry has fifteen unique families and each carries a pattern.
 #[test]
 pub fn Fn() {
-
 	let Families = Exclude::Family::Fn();
 
 	assert_eq!(Families.len(), 15);

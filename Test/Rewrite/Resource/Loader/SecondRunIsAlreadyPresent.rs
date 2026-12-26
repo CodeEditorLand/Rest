@@ -1,12 +1,10 @@
 /// A second rewrite of the loader reports `AlreadyPresent`.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Rewrite::Resource::Loader::Fn(
 			&(match Rewrite::Resource::Loader::Fn(
 				Source,
-
 				Rewrite::Resource::Loader::Module::Const
 			)
 			.expect("the module parses")
@@ -16,16 +14,13 @@ pub fn Fn() {
 				Other => {
 					Compositional::Panicked!(
 						"expected a rewrite, got {:?}",
-
 						Other
 					);
 				},
 			}),
-
 			Rewrite::Resource::Loader::Module::Const
 		)
 		.expect("the module parses"),
-
 		Rewrite::Contract::Outcome::Enum::AlreadyPresent
 	);
 }

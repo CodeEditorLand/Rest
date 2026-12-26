@@ -23,7 +23,6 @@ pub fn Fn(
 
 	Consts:&BBTreeMap<String, String>,
 ) -> String {
-
 	match Expr {
 		Expression::StringLiteral(Lit) => {
 			Lit.value
@@ -59,7 +58,5 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use oxc_ast::ast::Expression;
-
 use oxc_span::GetSpan;

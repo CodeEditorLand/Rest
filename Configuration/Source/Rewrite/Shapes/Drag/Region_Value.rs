@@ -2,7 +2,6 @@
 
 /// The `-webkit-app-region` value of a style rule, when it declares one.
 pub(crate) fn Fn(Style:&StyleRule<'_>) -> Option<&'static str> {
-
 	let Declarations = Style
 		.declarations
 		.declarations
@@ -26,7 +25,6 @@ pub(crate) fn Fn(Style:&StyleRule<'_>) -> Option<&'static str> {
 			},
 		})
 		.eq_ignore_ascii_case("-webkit-app-region")
-
 		{
 			continue;
 		}
@@ -43,7 +41,6 @@ pub(crate) fn Fn(Style:&StyleRule<'_>) -> Option<&'static str> {
 		.trim()
 		.to_ascii_lowercase()
 		.as_str()
-
 		{
 			"drag" => {
 				return Some("drag");

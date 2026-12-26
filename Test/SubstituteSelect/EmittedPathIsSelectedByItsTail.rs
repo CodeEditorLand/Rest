@@ -1,10 +1,8 @@
 /// An emitted path ending in the contract's module selects it.
 #[test]
 pub fn Fn() {
-
 	match Substitute::Select::Fn(
 		&Contracts(),
-
 		"Target/Static/Application/vs/platform/ipc/electron-browser/\
 		 mainProcessService.js",
 	) {

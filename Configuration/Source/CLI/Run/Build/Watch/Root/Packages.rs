@@ -14,7 +14,6 @@
 
 /// Every Element package that declares a `prepublishOnly` script.
 pub fn Fn(Land:&Path) -> Vec<Package> {
-
 	let mut Out:Vec<Package> = Vec::new();
 
 	let Inputs:Vec<String> =
@@ -64,7 +63,6 @@ pub fn Fn(Land:&Path) -> Vec<Package> {
 		};
 
 		let Some(Name) = Value.get("name").and_then(|Each| Each.as_str())
-
 		else {
 			continue;
 		};
@@ -74,7 +72,6 @@ pub fn Fn(Land:&Path) -> Vec<Package> {
 			.and_then(|Each| Each.get("prepublishOnly"))
 			.and_then(|Each| Each.as_str())
 			.is_some()
-
 		{
 			Out.push(Package {
 				Name:Name.to_string(),

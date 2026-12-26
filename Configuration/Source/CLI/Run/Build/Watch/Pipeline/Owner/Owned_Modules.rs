@@ -18,10 +18,8 @@
 /// modules. One list so a live program change recompiles every module a family
 /// could have rewritten from a clean base.
 pub(crate) fn Fn() -> Vec<String> {
-
 	let mut Out:Vec<String> = vec![
 		String::from("vs/code/electron-browser/workbench/workbench.js"),
-
 		String::from("vs/code/browser/workbench/workbench.js"),
 	];
 

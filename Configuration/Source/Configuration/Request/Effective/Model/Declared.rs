@@ -15,7 +15,6 @@
 /// The upstream settings this module reads.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Struct {
-
 	/// `compilerOptions.target`.
 	pub Target:Option<String>,
 

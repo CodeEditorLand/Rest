@@ -5,8 +5,8 @@
 //! - `Fn(&Layout::Struct) -> Result<()>`: compiles every built-in extension
 //!   whose manifest declares a per-file `out/` `main` or `browser` entry from
 //!   its `src/` tree, counting already-built, missing and bundled extensions,
-//!   then emits each per-file `out/` module tree as CommonJS, matching
-//!   upstream VS Code's extension compilation.
+//!   then emits each per-file `out/` module tree as CommonJS, matching upstream
+//!   VS Code's extension compilation.
 //! - Refuses a read or compile failure with an error (mechanism:
 //!   `anyhow::Result`/`?`).
 //! - Repairs a stale ESM `out/` tree left by an earlier build by converting
@@ -40,7 +40,6 @@
 /// Returns an error when the extension root cannot be read or the compiler
 /// fails on an extension source tree.
 pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
-
 	let Base = std::path::Path::new(Paths.Target).join(Paths.Extension);
 
 	let mut Built = 0usize;
@@ -66,11 +65,8 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 		let Parsed:Value = R!(Take_Ok_Or(
 			serde_json::from_str(&Read!(&Manifest)),
-
 			Each,
-
 			_,
-
 			continue
 		));
 
@@ -86,7 +82,6 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 		for Field in ["main", "browser"] {
 			if let Some(Text) = Parsed.get(Field).and_then(|Each| Each.as_str())
-
 			{
 				let Text = Text.trim().to_string();
 
@@ -106,9 +101,7 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 			// Already built (incremental run): the entry or its `.js` is
 			// there.
 			if Directory.join(&Relative).exists()
-
 				|| Directory.join(format!("{}.js", Relative)).exists()
-
 			{
 				Ready += 1;
 
@@ -117,7 +110,6 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 			// `out/...` reads `src/`; `client/out/...` reads `client/src/`.
 			let Some((Source, Output)) = Roots::Fn(&Directory, &Relative)
-
 			else {
 				Bundled += 1;
 
@@ -131,9 +123,7 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 					"extensions	warn: {} declares main/browser {} but has \
 					 no {}",
 					DirectoryName,
-
 					Relative,
-
 					Source.display()
 				);
 
@@ -143,18 +133,13 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 			crate::Compiler::Lifecycle::Run::Fn::Fn(
 				crate::Configuration::Request::Compile::Struct::Fn(
 					vec![vec![R!(Source |> Lossy)]],
-
 					vec![
 						"node_modules".to_string(),
-
 						".d.ts".to_string(),
-
 						"/test/".to_string(),
 					],
-
 					R!(Output |> Lossy),
 				),
-
 				false,
 			)
 			.await?;
@@ -165,11 +150,7 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 	let (Trees, Modules) = CommonJsAll(&Base).await?;
 
-	println!(
-		"extensions	commonjs trees={} modules={}",
-
-		Trees, Modules
-	);
+	println!("extensions	commonjs trees={} modules={}", Trees, Modules);
 
 	println!(
 		"extensions	{} compiled from src, {} already present, {} missing \
@@ -183,7 +164,6 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 /// Convert every per-file extension `out/` tree that still carries ESM
 /// syntax to CommonJS, returning the number of converted trees and modules.
 async fn CommonJsAll(Base:&Path) -> Result<(usize, usize)> {
-
 	let mut Trees = 0usize;
 
 	let mut Modules = 0usize;
@@ -211,10 +191,25 @@ async fn CommonJsAll(Base:&Path) -> Result<(usize, usize)> {
 }
 
 async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
-
 	if !Out.is_dir() {
 		return Ok((0, false));
 	}
+
+	// `Out` is relative to the Rest run's working directory (`Paths.Target` is
+	// `../Rest/Target/...`). Rolldown resolves every entry relative to `Cwd`,
+	// so pass it an absolute tree; a relative `Cwd` joined with the relative
+	// entries repeats the prefix and cannot be resolved.
+	let Absolute = std::fs::canonicalize(Out).map_err(|Cause| {
+		anyhow::anyhow!("canonicalize {}: {Cause}", Out.display())
+	})?;
+
+	// `canonicalize` yields a verbatim (`\\?\`) path on Windows; rolldown's
+	// resolver expects an ordinary absolute path.
+	let Absolute = Absolute
+		.strip_prefix(r"\\?\")
+		.map_or(Absolute.clone(), Path::to_path_buf);
+
+	let Out = Absolute.as_path();
 
 	let mut Files = Vec::new();
 
@@ -242,9 +237,7 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 
 	let Temp = std::env::temp_dir().join(format!(
 		"land-ext-cjs-{}-{}",
-
 		std::process::id(),
-
 		NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 	));
 
@@ -296,18 +289,18 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 	// blocking `futures::executor::block_on` on the blocking pool so the
 	// runtime stays free to drive those tasks instead of deadlocking or
 	// dropping them when no runtime is active.
-	let Outcome = tokio::task::spawn_blocking(move || crate::Bundler::Run::Fn(Options))
-		.await
-		.map_err(|Cause| {
-			anyhow::anyhow!("CommonJS bundler task failed: {Cause}")
-		})?;
+	let Outcome =
+		tokio::task::spawn_blocking(move || crate::Bundler::Run::Fn(Options))
+			.await
+			.map_err(|Cause| {
+				anyhow::anyhow!("CommonJS bundler task failed: {Cause}")
+			})?;
 
 	if let Err(Cause) = Outcome {
 		let _ = std::fs::remove_dir_all(&Temp);
 
 		return Err(anyhow::anyhow!(
 			"convert {} to CommonJS: {Cause}",
-
 			Out.display()
 		));
 	}
@@ -319,7 +312,6 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 	if Copied == 0 {
 		return Err(anyhow::anyhow!(
 			"CommonJS conversion of {} emitted no modules",
-
 			Out.display()
 		));
 	}
@@ -332,7 +324,6 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 		if HasEsmSyntax(&Text) {
 			return Err(anyhow::anyhow!(
 				"CommonJS conversion left ESM syntax in {}",
-
 				File.display()
 			));
 		}
@@ -341,8 +332,10 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 	Ok((Copied, true))
 }
 
-fn CollectJs(Directory:&Path, Files:&mut Vec<std::path::PathBuf>) -> Result<()> {
-
+fn CollectJs(
+	Directory:&Path,
+	Files:&mut Vec<std::path::PathBuf>,
+) -> Result<()> {
 	for Entry in std::fs::read_dir(Directory).map_err(|Cause| {
 		anyhow::anyhow!("read {}: {Cause}", Directory.display())
 	})? {
@@ -350,15 +343,14 @@ fn CollectJs(Directory:&Path, Files:&mut Vec<std::path::PathBuf>) -> Result<()> 
 
 		if Path.is_dir() {
 			if Path.file_name().and_then(|Each| Each.to_str())
-
 				== Some("node_modules")
-
 			{
 				continue;
 			}
 
 			CollectJs(&Path, Files)?;
-		} else if Path.extension().and_then(|Each| Each.to_str()) == Some("js") {
+		} else if Path.extension().and_then(|Each| Each.to_str()) == Some("js")
+		{
 			Files.push(Path);
 		}
 	}
@@ -367,7 +359,6 @@ fn CollectJs(Directory:&Path, Files:&mut Vec<std::path::PathBuf>) -> Result<()> 
 }
 
 fn CopyJs(Root:&Path, Directory:&Path, Destination:&Path) -> Result<usize> {
-
 	let mut Count = 0usize;
 
 	for Entry in std::fs::read_dir(Directory).map_err(|Cause| {
@@ -377,7 +368,8 @@ fn CopyJs(Root:&Path, Directory:&Path, Destination:&Path) -> Result<usize> {
 
 		if Path.is_dir() {
 			Count += CopyJs(Root, &Path, Destination)?;
-		} else if Path.extension().and_then(|Each| Each.to_str()) == Some("js") {
+		} else if Path.extension().and_then(|Each| Each.to_str()) == Some("js")
+		{
 			let Relative = Path.strip_prefix(Root).map_err(|Cause| {
 				anyhow::anyhow!("relative path {}: {Cause}", Path.display())
 			})?;
@@ -391,9 +383,7 @@ fn CopyJs(Root:&Path, Directory:&Path, Destination:&Path) -> Result<usize> {
 			std::fs::copy(&Path, &Target).map_err(|Cause| {
 				anyhow::anyhow!(
 					"copy {} to {}: {Cause}",
-
 					Path.display(),
-
 					Target.display()
 				)
 			})?;
@@ -406,24 +396,16 @@ fn CopyJs(Root:&Path, Directory:&Path, Destination:&Path) -> Result<usize> {
 }
 
 fn HasEsmSyntax(Text:&str) -> bool {
-
 	for Line in Text.lines() {
 		let Line = Line.trim_start_matches('\u{feff}').trim_start();
 
 		if Line.starts_with("import ")
-
 			|| Line.starts_with("import{")
-
 			|| Line.starts_with("import*")
-
 			|| Line.starts_with("import.meta")
-
 			|| Line.starts_with("export ")
-
 			|| Line.starts_with("export{")
-
 			|| Line.starts_with("export*")
-
 		{
 			return true;
 		}
@@ -437,9 +419,7 @@ static NEXT:std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 use std::path::Path;
 
 use anyhow::Result;
-
 use serde_json::Value;
 
 use crate::Layout;
-
 use super::Manifest::Roots;

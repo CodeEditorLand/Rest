@@ -1,7 +1,6 @@
 /// A member of a local string-literal object const resolves to its value.
 #[test]
 pub fn Fn() {
-
 	let Source = "const ChannelIds = { AgentHost: 'agentHost', Logger: \
 	              'logger' };\nserver.registerChannel(ChannelIds.AgentHost, \
 	              handler);";
@@ -10,9 +9,7 @@ pub fn Fn() {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Source,
-
 		SourceType::ts(),
 	);
 
@@ -20,7 +17,6 @@ pub fn Fn() {
 
 	let Rows = LibraryRest::Fact::Declaration::Channels::From::Fn(
 		Source,
-
 		&Parsed.program,
 	);
 
@@ -28,13 +24,10 @@ pub fn Fn() {
 
 	assert_eq!(
 		Rows[0].ID, "agentHost",
-
 		"a member of a local string-literal object const resolves to its value"
 	);
 }
 
 use LibraryRest::Fact::{Analysis::Match, Declaration::Commands};
-
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;

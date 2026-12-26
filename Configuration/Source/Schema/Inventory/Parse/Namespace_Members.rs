@@ -10,7 +10,6 @@ pub(crate) fn Fn(
 
 	Out:&mut Dts,
 ) {
-
 	let TSNamespaceDeclarationBody::TSModuleBlock(Block) = &Namespace.body
 	else {
 		return;
@@ -36,9 +35,7 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	BindingPattern,
 	CallExpression,
@@ -51,9 +48,7 @@ use oxc_ast::ast::{
 	TSSignature,
 	VariableDeclarationKind,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

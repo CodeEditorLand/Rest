@@ -1,7 +1,6 @@
 //! # Define::Folding::Const::Truthy: JavaScript truthiness of the value
 
 impl Const {
-
 	/// JavaScript truthiness of the value.
 	pub(in crate::Define) fn Truthy(&self) -> bool {
 		match self {

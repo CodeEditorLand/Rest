@@ -22,13 +22,11 @@ pub fn Fn(
 
 	Rows:&[Common::LifecyclePhase::Row::Row],
 ) -> Result<usize, String> {
-
 	std::fs::create_dir_all(Dir)
 		.map_err(|Cause| format!("fact tree dir {}: {Cause}", Dir.display()))?;
 
 	std::fs::write(
 		Dir.join("lifecyclePhase.json"),
-
 		serde_json::to_string_pretty(Rows)
 			.map_err(|Cause| format!("fact tree lifecyclePhase: {Cause}"))?,
 	)

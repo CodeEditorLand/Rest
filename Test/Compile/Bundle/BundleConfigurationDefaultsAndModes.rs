@@ -2,7 +2,6 @@
 /// option explicit, and only `SingleFile` skips bundling.
 #[test]
 pub fn Fn() {
-
 	let Config = Configuration::Stage::Bundle::Struct::default();
 
 	assert_eq!(Config.Mode, Bundle::Mode::Enum::SingleFile);

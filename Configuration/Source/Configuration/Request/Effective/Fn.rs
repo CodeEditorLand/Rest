@@ -16,7 +16,6 @@
 
 /// Read the declared settings of a pinned Editor source tree.
 pub fn Fn(EditorRoot:&Path) -> Option<Declared> {
-
 	let Base = Read::Fn(&EditorRoot.join("src/tsconfig.base.json"))?;
 
 	let Extending = Read::Fn(&EditorRoot.join("src/tsconfig.json"));

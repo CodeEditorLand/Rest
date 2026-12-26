@@ -16,7 +16,6 @@
 /// One `kind|id` row of the timeline.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
-
 	/// `channel`, `command`, `service`, ... (the prefix before `|`).
 	pub Kind:String,
 

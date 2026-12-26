@@ -20,7 +20,6 @@
 
 /// The product exclusions minus `/test/`.
 pub fn Fn() -> Vec<&'static str> {
-
 	crate::Server::Gate::Exclude::Const
 		.iter()
 		.copied()

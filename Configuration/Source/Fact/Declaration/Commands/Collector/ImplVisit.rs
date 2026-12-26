@@ -26,7 +26,6 @@
 //!   and object `id` properties resolve.
 
 impl<'a, 'e> Visit<'a> for Collector<'a, 'e> {
-
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
 		match &It.id {
 			BindingPattern::BindingIdentifier(Ident) => {
@@ -59,7 +58,6 @@ impl<'a, 'e> Visit<'a> for Collector<'a, 'e> {
 								// itself is not a registration.
 								self.Consts.insert(
 									Ident.name.to_string(),
-
 									Text.clone(),
 								);
 							},
@@ -71,23 +69,17 @@ impl<'a, 'e> Visit<'a> for Collector<'a, 'e> {
 							let Name = Ident.name.as_str();
 
 							let Action_Option = Name.ends_with("Command")
-
 								|| Name.ends_with("Action")
-
 								|| Name.ends_with("Options");
 
 							if Action_Option
 								&& Self::Has_Property(Object, "title")
-
 							{
 								if let Some(ID) = self.Resolve_Object_ID(Object)
-
 								{
 									self.Push_With(
 										&ID,
-
 										It.span.start,
-
 										"oxc:actionOptions",
 									);
 								}
@@ -127,9 +119,7 @@ impl<'a, 'e> Visit<'a> for Collector<'a, 'e> {
 						if let Some(ID) = self.Resolve_Expression(Value) {
 							self.Push_With(
 								&ID,
-
 								It.span.start,
-
 								"oxc:actionClassId",
 							);
 						}
@@ -163,7 +153,6 @@ impl<'a, 'e> Visit<'a> for Collector<'a, 'e> {
 				false => Some("oxc:registerCommand"),
 			}
 		} else if matches!(&It.callee, Expression::Super(_))
-
 			&& self.Action_Depth > 0
 		{
 			Some("oxc:actionClassId")
@@ -188,7 +177,6 @@ impl<'a, 'e> Visit<'a> for Collector<'a, 'e> {
 		if let Some(Derivation) = Derivation {
 			if let Some(ID) =
 				It.arguments.first().and_then(|Arg| self.Resolve_Argument(Arg))
-
 			{
 				self.Push_With(&ID, It.span.start, Derivation);
 			}
@@ -207,7 +195,6 @@ use oxc_ast::ast::{
 	PropertyDefinition,
 	VariableDeclarator,
 };
-
 use oxc_ast_visit::{Visit, walk};
 
 use super::Struct as Collector;

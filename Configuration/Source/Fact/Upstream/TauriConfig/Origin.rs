@@ -17,7 +17,6 @@
 
 /// The `<file>:<line>` origin of the first line containing the quoted key.
 pub fn Fn(Cache:&mut BBTreeMap<String, u32>, Text:&str, Key:&str) -> String {
-
 	let Line = match Cache.get(Key) {
 		Some(Line) => *Line,
 

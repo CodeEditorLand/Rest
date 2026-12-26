@@ -15,16 +15,12 @@
 
 /// Copy one file, or one tree, to the destination.
 pub fn Fn(Each:&Candidate) -> Outcome {
-
 	match match Each.Recursive {
 		true => {
 			Copy::Tree::Fn(
 				std::path::Path::new(&Each.From),
-
 				std::path::Path::new(&Each.To),
-
 				Each.Force,
-
 				&Each.Exclude,
 			)
 		},
@@ -32,9 +28,7 @@ pub fn Fn(Each:&Candidate) -> Outcome {
 		false => {
 			Copy::One::Fn(
 				std::path::Path::new(&Each.From),
-
 				std::path::Path::new(&Each.To),
-
 				Each.Force,
 			)
 		},

@@ -8,7 +8,6 @@ pub fn Fn(
 
 	Drag:Option<&crate::Rewrite::Shapes::Drag::Selectors::Struct>,
 ) -> Option<Effect> {
-
 	let Entry = Sets.iter().find(|(Suffix, ..)| Module.ends_with(Suffix))?;
 
 	let (_, Name, Marker, Steps) = *Entry;
@@ -26,7 +25,6 @@ pub fn Fn(
 
 			let Pairs:[(&str, &str); 2] = [
 				(Values[0].0, Values[0].1.as_str()),
-
 				(Values[1].0, Values[1].1.as_str()),
 			];
 
@@ -38,7 +36,6 @@ pub fn Fn(
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -50,9 +47,7 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::SourceType;
 
 use crate::{

@@ -50,7 +50,6 @@ pub mod Write;
 pub fn Fn(
 	Source:&Path,
 ) -> Result<Vec<Common::LifecyclePhase::Row::Row>, String> {
-
 	let Source = Resolve::Fn(Source)?;
 
 	let Text = std::fs::read_to_string(&Source).map_err(|Cause| {
@@ -61,16 +60,13 @@ pub fn Fn(
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		&Text,
-
 		oxc_span::SourceType::ts(),
 	);
 
 	if !Parsed.diagnostics.is_empty() {
 		return Err(format!(
 			"lifecycle phase {}: parse failed",
-
 			Source.display()
 		));
 	}

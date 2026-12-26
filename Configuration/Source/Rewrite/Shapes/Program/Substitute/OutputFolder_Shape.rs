@@ -2,18 +2,14 @@
 
 /// The output-folder promise shape (from `OutputFolder/Shape.ts`).
 pub fn Fn() -> String {
-
 	Render(
 		&Live("OutputFolder/Shape", Program!("OutputFolder/Shape")),
-
 		"",
-
 		&[("__LAND_UNDEFINED__", "undefined")],
 	)
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -25,9 +21,7 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::SourceType;
 
 use crate::{

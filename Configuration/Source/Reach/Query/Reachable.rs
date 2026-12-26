@@ -3,7 +3,6 @@
 /// The modules reachable from a set of entry paths, and how many relative
 /// specifiers resolved nowhere.
 pub fn Fn(Base:&Path, Roots:&[&str]) -> (BBTreeSet<PathBuf>, usize) {
-
 	let mut Seen:BBTreeSet<PathBuf> = BBTreeSet::new();
 
 	let mut Frontier:Vec<PathBuf> = Vec::new();
@@ -32,11 +31,8 @@ pub fn Fn(Base:&Path, Roots:&[&str]) -> (BBTreeSet<PathBuf>, usize) {
 
 				let Text = R!(Take_Ok_Or(
 					std::fs::read_to_string(File),
-
 					Each,
-
 					_,
-
 					return (Next, Missing)
 				));
 
@@ -80,7 +76,6 @@ pub fn Fn(Base:&Path, Roots:&[&str]) -> (BBTreeSet<PathBuf>, usize) {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use rayon::prelude::*;
 
 use crate::Reach::{

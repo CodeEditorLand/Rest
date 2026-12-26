@@ -2,7 +2,6 @@
 
 /// Resolve a relative worker entry against the module that names it.
 pub(crate) fn Fn(File:&str, Relative:&str) -> Option<String> {
-
 	let Path = Relative.split('?').next().unwrap_or("");
 
 	let Path = match Path.strip_suffix(".ts") {
@@ -82,11 +81,8 @@ pub(crate) fn Fn(File:&str, Relative:&str) -> Option<String> {
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{Argument, Expression, NewExpression};
-
 use oxc_ast_visit::{Visit, walk::walk_new_expression};
-
 use oxc_span::GetSpan;
 
 use crate::{

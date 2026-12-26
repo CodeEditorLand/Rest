@@ -3,12 +3,10 @@
 /// `NLS::Metadata::Document`/`Keys` project that model into the loader shapes.
 #[test]
 pub fn Fn() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	std::fs::write(
 		Directory.path().join("a.js"),
-
 		"localize('a', 'First'); localize2({ key: 'b', comment: ['note'] }, \
 		 'Second');\n",
 	)
@@ -25,10 +23,8 @@ pub fn Fn() {
 
 	assert_eq!(
 		Modules[0].Keys,
-
 		vec![
 			NLS::Extract::Contract::Key::Enum::Name("a".to_string()),
-
 			NLS::Extract::Contract::Key::Enum::Info {
 				Key:"b".to_string(),
 				Comment:Some(vec!["note".to_string()]),
@@ -42,7 +38,6 @@ pub fn Fn() {
 
 	assert_eq!(
 		Modules[1].Keys,
-
 		vec![NLS::Extract::Contract::Key::Enum::Name("a".to_string())]
 	);
 
@@ -50,7 +45,6 @@ pub fn Fn() {
 
 	assert_eq!(
 		NLS::Metadata::Document::Fn(&Modules),
-
 		serde_json::json!({
 			"keys": {
 				"a": [
@@ -68,7 +62,6 @@ pub fn Fn() {
 
 	assert_eq!(
 		NLS::Metadata::Keys::Fn(&Modules),
-
 		serde_json::json!([["a", ["a", "b"]], ["b", ["a"]],])
 	);
 }

@@ -2,7 +2,6 @@
 
 /// A stable fingerprint of one value.
 pub fn Fn(Value:&str) -> String {
-
 	let mut Hash:u64 = 0xCBF2_9CE4_8422_2325;
 
 	for Each in Value.as_bytes() {

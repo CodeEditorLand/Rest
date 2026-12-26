@@ -13,7 +13,6 @@
 
 /// Report an optional table write that carries no coverage figures.
 pub fn Fn(Name:&str, Outcome:Result<usize, String>) {
-
 	let _ = Require::Fn(Name, Outcome);
 }
 

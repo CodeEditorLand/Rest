@@ -23,7 +23,6 @@
 /// What one file contributed to the pass.
 #[derive(Default)]
 pub struct Struct {
-
 	/// Service declarations found in the file.
 	pub Services:Vec<Store::Contract::Service::Type>,
 

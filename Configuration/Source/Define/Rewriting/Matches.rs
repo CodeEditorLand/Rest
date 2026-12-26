@@ -2,7 +2,6 @@
 
 /// Whether a module specifier names a rule's source.
 pub(in crate::Define) fn Fn(Source:&str, Rule:&str) -> bool {
-
 	if Rule.is_empty() {
 		return false;
 	}

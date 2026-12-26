@@ -11,7 +11,6 @@
 
 /// Read every extension directory under one root.
 pub(super) fn Fn(Base:&Path) -> Vec<Found> {
-
 	// Every extension directory is its own pair of small JSON reads, so the
 	// scan runs on rayon's pool and the results keep the sorted directory
 	// order, so a duplicate id resolves the same way on every filesystem.
@@ -86,9 +85,7 @@ pub(super) fn Fn(Base:&Path) -> Vec<Found> {
 
 			ID:format!(
 				"{}.{}",
-
 				Publisher,
-
 				(match Name.is_empty() {
 					true => Entry.clone(),
 
@@ -107,7 +104,6 @@ pub(super) fn Fn(Base:&Path) -> Vec<Found> {
 use std::path::{Path, PathBuf};
 
 use rayon::prelude::*;
-
 use serde_json::Value;
 
 use super::{Found::Struct as Found, Messages, Resolve};

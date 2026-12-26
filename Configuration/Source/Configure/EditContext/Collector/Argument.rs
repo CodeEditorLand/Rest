@@ -11,7 +11,6 @@
 //!   slice failure is skipped.
 
 impl<'a> Collector<'a> {
-
 	/// Record the default argument when the option name matches.
 	pub(super) fn Argument(&mut self, Node:&NewExpression) {
 		let Arguments = &Node.arguments;
@@ -59,7 +58,6 @@ impl<'a> Collector<'a> {
 }
 
 use oxc_ast::ast::{Argument, NewExpression};
-
 use oxc_span::GetSpan;
 
 use super::{super::Edit::Struct as Edit, Struct as Collector};

@@ -8,7 +8,6 @@ pub fn Fn(
 
 	Replacement:&str,
 ) -> Patch::Edit::Struct {
-
 	Patch::Edit::Struct {
 		End,
 

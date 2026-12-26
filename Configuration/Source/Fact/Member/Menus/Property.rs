@@ -19,7 +19,6 @@ pub fn Fn<'b, 'a>(
 
 	Wanted:&str,
 ) -> Option<&'b Expression<'a>> {
-
 	for One in &Object.properties {
 		let ObjectPropertyKind::ObjectProperty(Prop_One) = One else {
 			continue;

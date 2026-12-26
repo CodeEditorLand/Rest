@@ -3,7 +3,6 @@
 /// The pass rewrites once, then reports the module unchanged.
 #[test]
 fn builtin_scanner_rewritten_once() {
-
 	let Dir = std::env::temp_dir()
 		.join(format!("rest-builtin-rewrite-{}", std::process::id()));
 
@@ -34,7 +33,6 @@ fn builtin_scanner_rewritten_once() {
 
 	assert!(
 		Text.contains("extensions.manifest.json"),
-
 		"the rewritten method fetches the manifest"
 	);
 

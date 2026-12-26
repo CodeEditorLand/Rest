@@ -1,10 +1,8 @@
 /// A comment-only module becomes a single newline.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Strip::SourceMap::Fn("//# sourceMappingURL=main.js.map\n", false),
-
 		Some("\n".to_string())
 	);
 }

@@ -3,7 +3,6 @@
 /// the enclosing class (Prime-assist events oracle, the 30 facts-only rows).
 #[test]
 pub fn Fn() {
-
 	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Dependency/Microsoft/Dependency/Editor/src");
 
@@ -17,9 +16,7 @@ pub fn Fn() {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		&Text,
-
 		oxc_span::SourceType::ts(),
 	);
 
@@ -33,7 +30,6 @@ pub fn Fn() {
 					&& (Each.Name == "onDidOpenMainWindow"
 						|| Each.Name == "onDidFocusMainWindow")
 			}),
-
 		"a nested type literal is not attributed to the enclosing class"
 	);
 }

@@ -2,7 +2,6 @@
 /// literal.
 #[test]
 pub fn Fn() {
-
 	let Rules = [Define::Rule::Struct {
 		Export:String::new(),
 
@@ -21,7 +20,6 @@ pub fn Fn() {
 		"class C { constructor(productService) { this.dir = \
 		 productService.dataFolderName; } }\n",
 		"vs/platform/environment/common/environmentService.js",
-
 		&Rules,
 	)
 	.expect("parses")

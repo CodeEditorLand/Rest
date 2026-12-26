@@ -2,7 +2,6 @@
 
 #[test]
 fn Element_Strips_Sandbox_And_Second_Run_Is_Satisfied() {
-
 	let First = match Apply(Element_Module, Element) {
 		Some(Effect::Rewritten(Text)) => Text,
 

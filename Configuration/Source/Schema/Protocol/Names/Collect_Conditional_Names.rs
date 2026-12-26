@@ -6,7 +6,6 @@ pub(crate) fn Fn(
 
 	Out:&mut BBTreeSet<String>,
 ) {
-
 	Collect_Type_Names(&Conditional.check_type, Out);
 
 	Collect_Type_Names(&Conditional.extends_type, Out);
@@ -17,9 +16,7 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	Argument,
 	BindingPattern,
@@ -43,11 +40,8 @@ use oxc_ast::ast::{
 	TSUnionType,
 	VariableDeclarator,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::{GetSpan, Span};
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::Names::Collect_Type_Names::Fn as Collect_Type_Names;

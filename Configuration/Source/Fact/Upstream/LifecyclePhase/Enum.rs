@@ -17,7 +17,6 @@
 pub fn Fn<'a>(
 	Statement:&'a Statement<'a>,
 ) -> Option<&'a TSEnumDeclaration<'a>> {
-
 	match Statement {
 		Statement::TSEnumDeclaration(Decl) => Some(Decl.as_ref()),
 

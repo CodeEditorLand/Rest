@@ -1,7 +1,6 @@
 //! # Flavor::Entries: the compiled modules a flavour starts from
 
 impl Enum {
-
 	/// The compiled modules this flavour starts from.
 	///
 	/// Every path here is the `.js` a `.ts` of that name compiles to, and all
@@ -19,11 +18,8 @@ impl Enum {
 			Enum::Server => {
 				&[
 					"vs/workbench/workbench.web.main.js",
-
 					"vs/code/browser/workbench/workbench.js",
-
 					"vs/server/node/server.main.js",
-
 					"vs/workbench/api/node/extensionHostProcess.js",
 				]
 			},
@@ -34,7 +30,6 @@ impl Enum {
 			Enum::Static => {
 				&[
 					"vs/workbench/workbench.web.main.js",
-
 					"vs/code/browser/workbench/workbench.js",
 				]
 			},
@@ -53,7 +48,6 @@ impl Enum {
 			Enum::Desktop => {
 				&[
 					"vs/workbench/workbench.desktop.main.js",
-
 					"vs/code/electron-browser/workbench/workbench.js",
 				]
 			},
@@ -64,9 +58,7 @@ impl Enum {
 			Enum::IPC => {
 				&[
 					"vs/workbench/workbench.web.main.js",
-
 					"vs/code/browser/workbench/workbench.js",
-
 					"vs/workbench/api/node/extensionHostProcess.js",
 				]
 			},

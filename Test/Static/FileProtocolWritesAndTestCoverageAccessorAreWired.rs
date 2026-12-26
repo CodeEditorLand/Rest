@@ -2,7 +2,6 @@
 /// `Channel.FileWrite`, and the accessor exposes coverage application to Sky.
 #[test]
 pub fn Fn() {
-
 	let FileProtocol = include_str!(
 		"../../Configuration/Source/Rewrite/Polyfill/FileProtocol.ts"
 	);
@@ -21,7 +20,5 @@ pub fn Fn() {
 }
 
 use LibraryRest::Fact::Analysis::{Kinds, Match};
-
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;

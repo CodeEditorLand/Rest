@@ -11,6 +11,5 @@
 
 /// One string option.
 pub(super) fn Fn(Options:&serde_json::Value, Key:&str) -> Option<String> {
-
 	R!(Options |> Key(Key) |> Texted |> Map(|Each| Each.to_string()))
 }

@@ -8,7 +8,6 @@
 /// is disabled. `Substitute::Install` places the provider and writes the
 /// re-export.
 pub fn Fn() -> Type::Substitution::Struct {
-
 	Type::Substitution::Struct {
 		Exports:vec![Type::ExportBinding::Struct {
 			Original:"TelemetryService".to_string(),

@@ -11,7 +11,6 @@
 //! - It is the standalone default; the builder applies it verbatim.
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			Declarations:false,
@@ -56,5 +55,4 @@ impl Default for Struct {
 }
 
 use crate::Bundle::Mode;
-
 use super::Struct;

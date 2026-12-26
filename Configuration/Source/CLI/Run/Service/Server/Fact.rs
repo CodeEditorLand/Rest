@@ -25,10 +25,8 @@
 /// Scan the layout's source once, write the generated fact tree, forget the
 /// retired `Services` projection, and write the store fact tables.
 pub fn Fn(Store:&str) {
-
 	let Outcome =
 		match crate::Fact::Scan::Run::Fn::Fn(&crate::Layout::Default::Fn::Fn())
-
 		{
 			Ok(Outcome) => Outcome,
 
@@ -47,7 +45,6 @@ pub fn Fn(Store:&str) {
 		Ok(Count) => {
 			println!(
 				"facts	tree	{Count} table(s) written to {}",
-
 				Tree.display()
 			);
 		},
@@ -64,11 +61,8 @@ pub fn Fn(Store:&str) {
 
 	let Sides = [
 		("Server", "server-main.js"),
-
 		("Webview", "vs/code/browser/workbench/workbench.js"),
-
 		("Desktop", "vs/code/electron-browser/workbench/workbench.js"),
-
 		("ExtHost", "vs/workbench/api/node/extensionHostProcess.js"),
 	];
 
@@ -117,9 +111,7 @@ pub fn Fn(Store:&str) {
 				Ok(_) => {
 					println!(
 						"facts	packages	{} package(s) with sides -> {}/packages.json",
-
 						Rows.len(),
-
 						Tree.display()
 					)
 				},
@@ -136,7 +128,6 @@ pub fn Fn(Store:&str) {
 	// store exists - nothing is created otherwise.
 	if !(crate::Model::Fact::Legacy::Fn()
 		&& std::path::Path::new(Store).is_file())
-
 	{
 		println!(
 			"facts	store legacy disabled or absent ({Store}); store fact \
@@ -150,9 +141,7 @@ pub fn Fn(Store:&str) {
 	// the artefact so `Poll` does not verify a vanished path.
 	match Store::Runtime::Publish::Forget::Fn(
 		std::path::Path::new(Store),
-
 		"Rest",
-
 		"Services",
 	) {
 		Ok(true) => {

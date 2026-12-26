@@ -30,7 +30,6 @@ pub mod Type_Text;
 
 /// Reads the parameters of one API function, including a rest parameter.
 pub fn Fn(Function:&Function<'_>, Text:&str) -> Vec<API_Param> {
-
 	Rows(&Function.params, Text)
 		.into_iter()
 		.map(|(Name, Type, Optional, _)| API_Param { Name, Type, Optional })
@@ -38,7 +37,6 @@ pub fn Fn(Function:&Function<'_>, Text:&str) -> Vec<API_Param> {
 }
 
 use oxc_ast::ast::{FormalParameters, Function, TSTypeAnnotation};
-
 use oxc_span::GetSpan;
 
 use crate::Schema::{

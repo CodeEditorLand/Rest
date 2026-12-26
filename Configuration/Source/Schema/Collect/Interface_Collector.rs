@@ -2,7 +2,6 @@
 
 /// Collects the `ILanguageFeaturesService` interface declaration.
 pub(crate) struct Struct<'a> {
-
 	/// Source text the AST spans index into.
 	pub(crate) Text:&'a str,
 
@@ -19,9 +18,7 @@ pub mod ImplVisit;
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use oxc_allocator::Allocator;
-
 use oxc_ast::{
 	ast::{
 		BindingPattern,
@@ -52,13 +49,9 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_codegen::{Codegen, Context, Gen};
-
 use oxc_span::{GetSpan, SPAN, SourceType};
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Shape::Interface::Struct as Interface;

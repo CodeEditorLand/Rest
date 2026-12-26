@@ -4,7 +4,6 @@
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
-
 	/// Interfaces parsed from `languageFeatures.ts`.
 	pub Interfaces:Vec<Interface>,
 
@@ -26,9 +25,7 @@ pub struct Struct {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use oxc_allocator::Allocator;
-
 use oxc_ast::{
 	ast::{
 		BindingPattern,
@@ -59,13 +56,9 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_codegen::{Codegen, Context, Gen};
-
 use oxc_span::{GetSpan, SPAN, SourceType};
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

@@ -4,7 +4,6 @@
 /// second run is `Satisfied`.
 #[test]
 fn Apply_Prepends_All_Entry_Payload_Once() {
-
 	let Module = "vs/code/browser/workbench/workbench.js";
 
 	let Text = "export const workbench = 1;\n";
@@ -20,9 +19,7 @@ fn Apply_Prepends_All_Entry_Payload_Once() {
 	for Entry in Payload_Table.iter() {
 		assert!(
 			First.contains(Entry.Marker),
-
 			"missing marker {}",
-
 			Entry.Marker
 		);
 	}

@@ -12,7 +12,6 @@
 /// Where a value came from.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
-
 	/// The file declares it directly.
 	Declared,
 

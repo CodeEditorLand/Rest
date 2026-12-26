@@ -4,7 +4,6 @@
 /// of characters anywhere in the pattern; a pattern without `*` matches the
 /// specifier itself and its package subpaths (`vscode` matches `vscode/foo`).
 pub(super) fn Fn(Pattern:&str, Specifier:&str) -> bool {
-
 	if Pattern.contains('*') {
 		let Pattern:Vec<char> = Pattern.chars().collect();
 
@@ -16,9 +15,7 @@ pub(super) fn Fn(Pattern:&str, Specifier:&str) -> bool {
 
 		while S < Specifier.len() {
 			match P < Pattern.len()
-
 				&& (Pattern[P] == '?' || Pattern[P] == Specifier[S])
-
 			{
 				true => {
 					P += 1;

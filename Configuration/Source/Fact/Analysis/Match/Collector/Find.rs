@@ -11,7 +11,6 @@
 //! - A row whose `Claimed` is false never matches.
 
 impl<'a> Struct<'a> {
-
 	/// The first claimed kind matching the node kind, callee name and form.
 	pub(crate) fn Find(
 		&self,
@@ -26,7 +25,6 @@ impl<'a> Struct<'a> {
 			Each.Claimed
 				&& Each.Node == Node
 				&& Each.Callee.split(',').any(|Name| Name.trim() == Callee)
-
 				&& super::super::Form::Fn(&Each.Form, Form)
 		})
 	}

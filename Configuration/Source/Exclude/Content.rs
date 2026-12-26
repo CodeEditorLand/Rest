@@ -13,7 +13,6 @@
 
 /// The families whose content patterns appear in a module.
 pub fn Fn(Text:&str) -> Vec<Exclusion> {
-
 	Family::Fn()
 		.into_iter()
 		.filter(|Each| {

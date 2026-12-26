@@ -17,12 +17,10 @@ pub(super) fn Fn<Data:serde::Serialize>(
 
 	Value:&Data,
 ) -> Result<(), String> {
-
 	let Out = Dir.join(Name);
 
 	std::fs::write(
 		&Out,
-
 		serde_json::to_string_pretty(Value)
 			.map_err(|Cause| format!("fact tree {}: {Cause}", Out.display()))?,
 	)

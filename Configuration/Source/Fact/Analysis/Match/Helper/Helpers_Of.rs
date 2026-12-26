@@ -24,7 +24,6 @@ pub(crate) fn Fn<'a>(
 
 	Lines:&'a super::super::Extract::Index::Struct,
 ) -> Helpers {
-
 	let mut Params:bbtree::unsync::BBTreeMap<String, Vec<String>> =
 		bbtree::unsync::BBTreeMap::new();
 
@@ -77,7 +76,6 @@ pub(crate) fn Fn<'a>(
 }
 
 use oxc_ast::ast::{BindingPattern, Program, Statement};
-
 use oxc_ast_visit::Visit;
 
 use super::{

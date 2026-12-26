@@ -26,7 +26,6 @@ pub fn Fn(
 
 	Outcome:&crate::Fact::Scan::Outcome::Struct,
 ) -> Result<usize, String> {
-
 	std::fs::create_dir_all(Dir)
 		.map_err(|Cause| format!("fact tree dir {}: {Cause}", Dir.display()))?;
 
@@ -79,7 +78,6 @@ pub fn Fn(
 
 	std::fs::write(
 		Dir.join("meta.json"),
-
 		serde_json::to_string_pretty(&serde_json::json!({
 			"matched": Outcome.Matched,
 			"scanned": Outcome.Scanned,

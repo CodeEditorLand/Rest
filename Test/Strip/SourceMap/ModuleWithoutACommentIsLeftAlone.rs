@@ -1,7 +1,6 @@
 /// A module with no source-map comment is `None`.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(Strip::SourceMap::Fn("code();\n", false), None);
 }
 

@@ -3,7 +3,6 @@
 /// contract.
 #[test]
 pub fn Fn() {
-
 	let Temp = tempfile::tempdir().expect("tempdir");
 
 	let Store_Path = Temp.path().join("Knowledge.redb");
@@ -66,39 +65,30 @@ pub fn Fn() {
 			.Contracts
 			.iter()
 			.any(|Each| { Each.Identity == "Rest.TelemetryService" }),
-
 		"the Substitute Freeze row selects its contract"
 	);
 
 	assert_eq!(
 		Product.Contracts.len(),
-
 		1,
-
 		"only the explicit Substitute Freeze contract is selected"
 	);
 
 	assert_eq!(
 		Product.Disabled,
-
 		LibraryRest::Disable::Witness::Fn(),
-
 		"the product declares the Disable witness allowlist"
 	);
 
 	assert_eq!(
 		Product.Sequential_Selections,
-
 		LibraryRest::Sequential::Witness::Fn(),
-
 		"the product declares the Sequential witness allowlist"
 	);
 
 	assert_eq!(
 		Product.Configure_Selections,
-
 		LibraryRest::Configure::Witness::Fn(),
-
 		"with no Configure Freeze row the product falls back to the declared editContext witness"
 	);
 }

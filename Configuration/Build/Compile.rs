@@ -11,7 +11,6 @@ pub(super) fn Fn(
 
 	Format:Option<&str>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	Directives.Watch(&File.display().to_string());
 
 	let Source = std::fs::read_to_string(File)?;
@@ -32,9 +31,7 @@ pub(super) fn Fn(
 
 		return Err(format!(
 			"Cannot compile {}: parse errors: {}",
-
 			FilePath,
-
 			Messages.join("; ")
 		)
 		.into());
@@ -52,9 +49,7 @@ pub(super) fn Fn(
 
 		return Err(format!(
 			"Cannot compile {}: semantic errors: {}",
-
 			FilePath,
-
 			Messages.join("; ")
 		)
 		.into());
@@ -66,7 +61,6 @@ pub(super) fn Fn(
 		EnvOptions::from_target("esnext").map_err(|Cause| {
 			format!(
 				"Cannot compile {}: unknown target esnext: {Cause}",
-
 				FilePath
 			)
 		})?;
@@ -100,9 +94,7 @@ pub(super) fn Fn(
 
 		return Err(format!(
 			"Cannot compile {}: transform errors: {}",
-
 			FilePath,
-
 			Messages.join("; ")
 		)
 		.into());
@@ -141,13 +133,9 @@ pub(super) fn Fn(
 	std::fs::write(Out, Code)?;
 
 	use oxc_allocator::Allocator;
-
 	use oxc_codegen::{Codegen, CodegenOptions, CommentOptions, LegalComment};
-
 	use oxc_semantic::SemanticBuilder;
-
 	use oxc_span::SourceType;
-
 	use oxc_transformer::{
 		EnvOptions,
 		Module as OxcModule,

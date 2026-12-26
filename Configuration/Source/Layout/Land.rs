@@ -18,7 +18,6 @@
 
 /// The layout Land's own Element TypeScript is compiled with.
 pub fn Fn() -> Struct {
-
 	Struct {
 		Dependency:"../..",
 

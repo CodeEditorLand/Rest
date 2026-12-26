@@ -22,7 +22,6 @@ pub mod ImplError;
 /// Why a build did not succeed: per-file diagnostics or a pipeline failure.
 #[derive(Debug)]
 pub enum Enum {
-
 	/// Files did not build, one diagnostic each; the run continued.
 	Diagnostic(Vec<Diagnostic::Struct>),
 

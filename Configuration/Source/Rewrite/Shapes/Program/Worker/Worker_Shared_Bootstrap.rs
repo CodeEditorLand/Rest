@@ -3,24 +3,19 @@
 /// The shared-worker bootstrap for one entry (from
 /// `Worker/SharedBootstrap.ts`).
 pub fn Fn(Entry:&str) -> String {
-
 	let Lines = Script_Lines(
 		&Live("Worker/ClassicImport", Worker_Classic_Import_Program),
-
 		Entry,
-
 		&[],
 	);
 
 	Fill_Scripts(
 		&Live("Worker/SharedBootstrap", Program!("Worker/SharedBootstrap")),
-
 		&Lines,
 	)
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -32,9 +27,7 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::SourceType;
 
 use crate::{

@@ -13,7 +13,6 @@
 
 /// The one historic selection, kept as a differential witness.
 pub fn Fn() -> Vec<Selection> {
-
 	vec![Selection {
 		Subject:Subject::Boolean,
 

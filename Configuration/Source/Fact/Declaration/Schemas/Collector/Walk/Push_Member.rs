@@ -10,7 +10,6 @@
 //! - An empty member text is skipped.
 
 impl<'a> Struct<'a> {
-
 	/// Append one member from its span and extend holes with its type text.
 	pub(crate) fn Push_Member(
 		&mut self,

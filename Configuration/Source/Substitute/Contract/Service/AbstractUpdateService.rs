@@ -8,7 +8,6 @@
 /// the pinned tree. The real browser registration surface is
 /// `vs/workbench/services/update/browser/updateService.js`.
 pub fn Fn() -> Type::Substitution::Struct {
-
 	Type::Substitution::Struct {
 		Exports:Vec::new(),
 

@@ -3,10 +3,8 @@
 /// The placeholder values `Rewrite::Shapes::Program` renders the `Drag` payload
 /// with.
 pub fn Fn(Selectors:&Selectors) -> [(&'static str, String); 2] {
-
 	[
 		(Drag_Token, JSON(&Selectors.Drag)),
-
 		(No_Drag_Token, JSON(&Selectors.NoDrag)),
 	]
 }

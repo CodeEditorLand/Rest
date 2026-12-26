@@ -2,14 +2,11 @@
 
 /// Parse the `languages` namespace object from `extHost.api.impl.ts`.
 pub(crate) fn Fn(Text:&str, Path:&Path) -> Result<Vec<Method>, String> {
-
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		Text,
-
 		&Path.to_string_lossy(),
 	);
 
@@ -30,7 +27,6 @@ pub(crate) fn Fn(Text:&str, Path:&Path) -> Result<Vec<Method>, String> {
 		0 => {
 			Err(format!(
 				"languages namespace object not found in {}",
-
 				Path.display()
 			))
 		},
@@ -38,9 +34,7 @@ pub(crate) fn Fn(Text:&str, Path:&Path) -> Result<Vec<Method>, String> {
 		Count => {
 			Err(format!(
 				"expected one languages namespace object in {}, found {}",
-
 				Path.display(),
-
 				Count
 			))
 		},
@@ -50,9 +44,7 @@ pub(crate) fn Fn(Text:&str, Path:&Path) -> Result<Vec<Method>, String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use oxc_allocator::Allocator;
-
 use oxc_ast::{
 	ast::{
 		BindingPattern,
@@ -83,13 +75,9 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_codegen::{Codegen, Context, Gen};
-
 use oxc_span::{GetSpan, SPAN, SourceType};
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

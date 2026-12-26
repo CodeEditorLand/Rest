@@ -20,7 +20,6 @@ pub fn Fn(
 
 	Constants:&BTreeMap<String, String>,
 ) -> Option<String> {
-
 	let mut Out = String::new();
 
 	for (Index, Quasi) in Template.quasis.iter().enumerate() {

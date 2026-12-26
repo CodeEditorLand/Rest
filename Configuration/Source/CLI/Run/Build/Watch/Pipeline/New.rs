@@ -11,7 +11,6 @@
 //!   updates it later.
 
 impl Runner {
-
 	/// Build the runner for `Land` and `Dev`, resolving the product policy
 	/// once.
 	pub fn New(
@@ -34,9 +33,7 @@ impl Runner {
 
 			Product:std::sync::RwLock::new(crate::Server::Product::Fn::Fn(
 				&Out,
-
 				Flag!("Disable"),
-
 				Flag!("DisableUIFixes"),
 			)),
 

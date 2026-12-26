@@ -21,7 +21,6 @@ pub fn Fn(
 
 	Relative:&str,
 ) -> Vec<Store::Inventory::Surface::Type> {
-
 	let mut Collector = Collector {
 		Lines:crate::Fact::Analysis::Match::Extract::Index::Struct::New(Text),
 

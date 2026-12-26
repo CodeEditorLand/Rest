@@ -10,7 +10,6 @@ pub(crate) fn Fn(
 
 	Gaps:&mut Vec<Gap>,
 ) {
-
 	match Surface.Names.contains(Name) {
 		true => {},
 
@@ -31,9 +30,7 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	Declaration,
 	ImportOrExportKind,

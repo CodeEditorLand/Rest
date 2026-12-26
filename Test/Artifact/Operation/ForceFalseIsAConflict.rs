@@ -2,7 +2,6 @@
 /// its bytes.
 #[test]
 pub fn Fn() {
-
 	let Root = Root("Force");
 
 	let Source = Root.join("source.js");
@@ -19,17 +18,13 @@ pub fn Fn() {
 
 	Conflict(Artifact::Operation::Fn::Fn(&[File(
 		&Source,
-
 		&Destination,
-
 		false,
-
 		false,
 	)]));
 
 	assert_eq!(
 		std::fs::read_to_string(&Destination).expect("the destination is read"),
-
 		"already here"
 	);
 }

@@ -3,7 +3,6 @@
 /// What one insertion did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
-
 	/// The text with the payload inserted.
 	Inserted(String),
 

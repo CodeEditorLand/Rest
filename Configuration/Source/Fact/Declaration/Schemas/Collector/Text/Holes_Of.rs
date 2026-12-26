@@ -11,7 +11,6 @@
 //! - It records a hole instead of resolving the type.
 
 impl<'a> Struct<'a> {
-
 	/// Holes for a type text that cannot be resolved to a concrete type.
 	pub(crate) fn Holes_Of(
 		&self,
@@ -22,9 +21,7 @@ impl<'a> Struct<'a> {
 			|| Text.contains("infer ")
 			|| Text.contains("keyof ")
 			|| Text.contains("typeof "))
-
 			|| (Text.contains(": any") || Text.contains(" any,"))
-
 		{
 			vec![Store::Contract::Schema::Hole::Struct {
 				Expected:String::from("Type"),

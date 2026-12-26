@@ -12,7 +12,6 @@
 /// Flatten `package.nls.json` into `key -> message`, accepting a string or a
 /// `{ "message": ... }` entry.
 pub(super) fn Fn(Source:&Value) -> Map<String, Value> {
-
 	let mut Out = Map::new();
 
 	match Source.as_object() {

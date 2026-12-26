@@ -8,7 +8,6 @@ pub fn Fn(
 
 	Aliases:&[(String, String)],
 ) -> anyhow::Result<()> {
-
 	let Roots = Roots();
 
 	let mut Resolved:Vec<Package> = Vec::new();
@@ -31,11 +30,8 @@ pub fn Fn(
 
 	while let Some((Name, From, Optional)) = Queue.pop() {
 		if Resolved.iter().any(|Each| Each.Name == Name)
-
 			|| Missing.contains(&Name)
-
 			|| (Optional && Skipped.contains(&Name))
-
 		{
 			continue;
 		}
@@ -93,15 +89,12 @@ pub fn Fn(
 			{
 				if let Some(Map) =
 					Parsed.get(Field).and_then(|Each| Each.as_object())
-
 				{
 					for Child in Map.keys() {
 						if !Queue.iter().any(|(Each, ..)| Each == Child) {
 							Queue.push((
 								Child.clone(),
-
 								Some(RealDirectory.clone()),
-
 								ChildOptional,
 							));
 						}
@@ -140,22 +133,18 @@ pub fn Fn(
 			},
 		)) {
 			crate::Artifact::Model::Outcome::Enum::Published(_)
-
 			| crate::Artifact::Model::Outcome::Enum::Unchanged(_) => {
 				Placed += 1;
 			},
 
 			crate::Artifact::Model::Outcome::Enum::Missing
 			| crate::Artifact::Model::Outcome::Enum::Conflict(_)
-
 			| crate::Artifact::Model::Outcome::Enum::Refused(_) => {
 				Failed += 1;
 
 				println!(
 					"modules\twarn: package {} did not place at {}",
-
 					Each.Name,
-
 					To.display()
 				);
 			},
@@ -171,13 +160,9 @@ pub fn Fn(
 
 	println!(
 		"modules\t{} package(s) placed at {}, {} missing, {} failed",
-
 		Placed,
-
 		Destination.display(),
-
 		Missing.len(),
-
 		Failed
 	);
 
@@ -186,20 +171,15 @@ pub fn Fn(
 
 /// Whether a package's `os`/`cpu`/`libc` constraints accept the host.
 fn HostCompatible(Manifest:&serde_json::Value) -> bool {
-
 	Constraint(Manifest, "os", HostPlatform())
-
 		&& Constraint(Manifest, "cpu", HostArchitecture())
-
 		&& Constraint(Manifest, "libc", HostLibc())
 }
 
 /// Node's package constraint rule: a positive list must match at least one
 /// entry, and any `!`-prefixed entry that matches rejects the host.
 fn Constraint(Manifest:&serde_json::Value, Field:&str, Host:&str) -> bool {
-
 	let Some(List) = Manifest.get(Field).and_then(|Each| Each.as_array())
-
 	else {
 		return true;
 	};
@@ -227,7 +207,6 @@ fn Constraint(Manifest:&serde_json::Value, Field:&str, Host:&str) -> bool {
 
 /// `process.platform` spelling of the host OS.
 fn HostPlatform() -> &'static str {
-
 	match std::env::consts::OS {
 		"windows" => "win32",
 
@@ -239,7 +218,6 @@ fn HostPlatform() -> &'static str {
 
 /// `process.arch` spelling of the host CPU architecture.
 fn HostArchitecture() -> &'static str {
-
 	match std::env::consts::ARCH {
 		"x86_64" => "x64",
 
@@ -253,7 +231,6 @@ fn HostArchitecture() -> &'static str {
 
 /// The C library an optional native package would link against.
 fn HostLibc() -> &'static str {
-
 	if cfg!(target_env = "musl") { "musl" } else { "glibc" }
 }
 

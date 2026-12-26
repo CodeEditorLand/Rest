@@ -1,7 +1,6 @@
 /// The first candidate whose source exists is the one published.
 #[test]
 pub fn Fn() {
-
 	let Root = Root("First");
 
 	let Present = Root.join("present.js");
@@ -12,7 +11,6 @@ pub fn Fn() {
 
 	match Artifact::Operation::Fn::Fn(&[
 		File(&Root.join("missing.js"), &Destination, false, true),
-
 		File(&Present, &Destination, false, true),
 	]) {
 		Artifact::Model::Outcome::Enum::Published(Each) => {
@@ -22,7 +20,6 @@ pub fn Fn() {
 		Other => {
 			panic!(
 				"the second candidate exists and must be realised: {:?}",
-
 				Other
 			);
 		},
@@ -30,7 +27,6 @@ pub fn Fn() {
 
 	assert_eq!(
 		std::fs::read_to_string(&Destination).expect("the provider is placed"),
-
 		"provider"
 	);
 }

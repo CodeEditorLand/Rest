@@ -2,7 +2,6 @@
 /// subject name.
 #[test]
 pub fn Fn() {
-
 	for Each in Witness() {
 		match Each.Subject {
 			Disable::Subject::Enum::Capability(Name) => {

@@ -20,8 +20,8 @@
 //!   (`vs/workbench/browser/CELExposeAccessor.js`, the module
 //!   `Expose::Patch::Fn::Fn` imports), and the `Substitute::Install` (the
 //!   telemetry, update and extension-gallery providers), the
-//!   `Builtin`/`Search`/`Telemetry`/`Asset` passes; each is
-//!   marker- or content-guarded and skipped by `Disable`.
+//!   `Builtin`/`Search`/`Telemetry`/`Asset` passes; each is marker- or
+//!   content-guarded and skipped by `Disable`.
 //! - `MUST` omit the `vsda` package from the placed runtime dependencies and
 //!   print `vsda\tomitted` naming the consequence (mechanism: the package
 //!   filter and the `Vsda_Omitted` note). `vsda` is VS Code's signing module;
@@ -71,5 +71,4 @@ pub mod Build;
 pub mod Tree;
 
 pub use Build::*;
-
 pub use Tree::*;

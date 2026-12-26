@@ -2,12 +2,10 @@
 /// default kind.
 #[test]
 pub fn Fn() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	std::fs::write(
 		Directory.path().join("thing.worker.ts"),
-
 		"self.onmessage = () => {};\n",
 	)
 	.expect("write");

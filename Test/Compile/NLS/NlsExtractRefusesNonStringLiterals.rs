@@ -2,7 +2,6 @@
 /// unrelated receivers, and keeps the first default for duplicate keys.
 #[test]
 pub fn Fn() {
-
 	let Entries = NLS::Extract::Read::Fn::Fn(
 		r#"
 const A = localize('key.a', 'Default A');

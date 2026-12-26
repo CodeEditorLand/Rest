@@ -34,15 +34,12 @@ pub fn Fn(
 
 	Config:&Configuration::Stage::Generate::Struct,
 ) -> Result<Struct, String> {
-
 	if Config.SourceMap
 		&& !Config.SourceMapName.is_empty()
-
 		&& (Config.SourceMapName.contains('/')
 			|| Config.SourceMapName.contains('\\')
 			|| Config.SourceMapName.contains("..")
 			|| Config.SourceMapName.contains('\0'))
-
 	{
 		return Err(format!(
 			"SourceMapName '{}' must be a plain file name without path \
@@ -78,7 +75,6 @@ pub fn Fn(
 
 					std::path::PathBuf::from(format!(
 						"{Directory}{}.map",
-
 						Config.SourceMapName
 					))
 				},
@@ -124,13 +120,9 @@ pub fn Fn(
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::Program;
-
 use oxc_codegen::{Codegen, CodegenOptions, CodegenReturn, CommentOptions};
-
 use oxc_span::SourceType;
 
 use crate::Configuration;
-
 use super::Struct;

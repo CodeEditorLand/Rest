@@ -1,7 +1,6 @@
 /// Each changed path maps to the owner that knows how to rebuild it.
 #[test]
 pub fn Fn() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Land = Directory.path();
@@ -18,7 +17,6 @@ pub fn Fn() {
 
 	Write(
 		"Element/Demo/package.json",
-
 		"{\"name\":\"@codeeditorland/demo\",\"scripts\":{\"prepublishOnly\":\"true\"}}",
 	);
 
@@ -26,19 +24,16 @@ pub fn Fn() {
 
 	let VSCode = Write(
 		"Dependency/Microsoft/Dependency/Editor/src/vs/a.ts",
-
 		"export const B = 1;\n",
 	);
 
 	let Rewrite_File = Write(
 		"Element/Rest/Configuration/Source/Rewrite/Polyfill/X.ts",
-
 		"export {};\n",
 	);
 
 	let Rest_File = Write(
 		"Element/Rest/Configuration/Source/Compiler/Run.rs",
-
 		"fn main() {}\n",
 	);
 
@@ -47,20 +42,14 @@ pub fn Fn() {
 
 	let Ignored = [
 		Write("Element/Mountain/Target/generated.rs", "fn main() {}\n"),
-
 		Write("Element/Mountain/node_modules/pkg/a.rs", "fn main() {}\n"),
-
 		Write("Element/Mountain/Documentation/a.rs", "fn main() {}\n"),
-
 		Write(
 			"Element/Mountain/Configuration/Generated/Water/a.rs",
-
 			"fn main() {}\n",
 		),
-
 		Write(
 			"Element/Mountain/Configuration/Generated/Rest/a.rs",
-
 			"fn main() {}\n",
 		),
 	];
@@ -72,49 +61,39 @@ pub fn Fn() {
 	assert!(
 		matches!(
 			Pipeline::Owner::Classify::Fn(Land, &Packages, &VSCode),
-
 			Some(Pipeline::Kind::Enum::VSCode(_))
 		),
-
 		"Editor src .ts is Vscode"
 	);
 
 	assert!(
 		matches!(
 			Pipeline::Owner::Classify::Fn(Land, &Packages, &Rewrite_File),
-
 			Some(Pipeline::Kind::Enum::Rewrite(_))
 		),
-
 		"Rewrite .ts is Rewrite"
 	);
 
 	assert!(
 		matches!(
 			Pipeline::Owner::Classify::Fn(Land, &Packages, &Rest_File),
-
 			Some(Pipeline::Kind::Enum::Rest(_))
 		),
-
 		"Rest compiler source is Rest"
 	);
 
 	assert!(
 		matches!(
 			Pipeline::Owner::Classify::Fn(Land, &Packages, &Rust),
-
 			Some(Pipeline::Kind::Enum::Rust)
 		),
-
 		"Mountain .rs is Rust"
 	);
 
 	for Path in &Ignored {
 		assert!(
 			Pipeline::Owner::Classify::Fn(Land, &Packages, Path).is_none(),
-
 			"ignored Mountain subtree: {}",
-
 			Path.display()
 		);
 	}
@@ -125,7 +104,6 @@ pub fn Fn() {
 
 			Some(Pipeline::Kind::Enum::Package(Name)) if Name == "@codeeditorland/demo"
 		),
-
 		"package Source is Package"
 	);
 }
@@ -133,7 +111,6 @@ pub fn Fn() {
 use std::time::Duration;
 
 use clap::Parser;
-
 use LibraryRest::{
 	CLI::{
 		Parser::Root as CLIRoot,

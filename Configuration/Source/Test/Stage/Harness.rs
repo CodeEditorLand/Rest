@@ -36,11 +36,9 @@ pub const Files:&[&str] =
 
 /// The directory the harness files are copied from.
 pub fn Source() -> PathBuf {
-
 	match std::env::var("LandTestHarness")
 		.ok()
 		.filter(|Each| !Each.trim().is_empty())
-
 	{
 		Some(Dir) => PathBuf::from(Dir),
 
@@ -53,7 +51,6 @@ pub fn Source() -> PathBuf {
 
 /// Stages the harness files into `<Out>/vs/land-test/`; returns the count.
 pub fn Fn(Out:&str) -> anyhow::Result<usize> {
-
 	let From = Source();
 
 	if !From.is_dir() {
@@ -78,7 +75,6 @@ pub fn Fn(Out:&str) -> anyhow::Result<usize> {
 		std::fs::copy(&Source, &Target).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test harness file missing or unreadable: {}: {Cause}",
-
 				Source.display()
 			)
 		})?;

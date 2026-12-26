@@ -3,7 +3,6 @@
 /// directory instead of into it loses its own output.
 #[tokio::test]
 pub async fn Fn() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Source = Directory.path().join("watched.ts");
@@ -22,9 +21,7 @@ pub async fn Fn() {
 
 			..Configuration::Request::Compile::Struct::default()
 		},
-
 		false,
-
 		|_| {},
 	)
 	.await
@@ -38,7 +35,6 @@ pub async fn Fn() {
 
 	assert!(
 		Output.join("watched.js").exists(),
-
 		"the rebuild did not write under the output directory: {Written:?}"
 	);
 }
@@ -46,7 +42,6 @@ pub async fn Fn() {
 use std::time::Duration;
 
 use clap::{CommandFactory, Parser};
-
 use LibraryRest::{
 	CLI::{Parser::Root, Run},
 	Compiler,

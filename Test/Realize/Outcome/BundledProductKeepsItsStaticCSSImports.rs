@@ -1,12 +1,9 @@
 /// A bundled product keeps its static CSS import as `NotOwned`.
 #[test]
 pub fn Fn() {
-
 	let Outcome = Realize::Fn::Fn(
 		"vs/editor/common/theme.js",
-
 		"import './theme.css';\n",
-
 		&Realize::Context::Struct {
 			Bundled:true,
 
@@ -34,9 +31,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Outcome,
-
 		Realize::Outcome::Enum::NotOwned,
-
 		"a bundled product keeps the static import for the bundler"
 	);
 }

@@ -1,7 +1,6 @@
 /// The generic matcher resolves a const keybinding id and keeps its key text.
 #[test]
 pub fn Fn() {
-
 	let Source = "const OPEN = \
 	              'workbench.action.open';\nKeybindingsRegistry.\
 	              registerKeybindingRule({ id: OPEN, primary: KeyMod.CtrlCmd \
@@ -11,9 +10,7 @@ pub fn Fn() {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Source,
-
 		SourceType::ts(),
 	);
 
@@ -38,13 +35,10 @@ pub fn Fn() {
 		.map(|(_, Value)| Value.clone())
 		|> Default)
 		.contains("CtrlCmd"),
-
 		"key text survives"
 	);
 }
 
 use LibraryRest::Fact::{Analysis::Match, Declaration::Commands};
-
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;

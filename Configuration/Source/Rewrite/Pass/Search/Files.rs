@@ -3,7 +3,6 @@
 /// Rewrite the search service module under `Root` to register the Mountain
 /// provider.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
-
 	if Skip {
 		return Report::default();
 	}
@@ -45,7 +44,6 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	if std::fs::write(&Path, Text.replacen(Anchor.trim_end(), &Service, 1))
 		.is_ok()
-
 	{
 		Report { Written:vec![Path], Unchanged:0 }
 	} else {

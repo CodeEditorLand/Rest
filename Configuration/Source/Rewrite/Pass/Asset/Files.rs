@@ -3,7 +3,6 @@
 /// Rewrite `network.js` under `Root` so extension assets load from the https
 /// dev origin instead of `vscode-file://`.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
-
 	if Skip {
 		return Report::default();
 	}
@@ -46,15 +45,10 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		}}
 {Original}"#,
 		Marker = Marker,
-
 		Tree = Tree,
-
 		Mount = Mount,
-
 		User = User,
-
 		UserMount = UserMount,
-
 		Original = Original,
 	);
 

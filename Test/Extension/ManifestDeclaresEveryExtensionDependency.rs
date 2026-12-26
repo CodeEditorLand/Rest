@@ -2,7 +2,6 @@
 /// extensions depend on.
 #[test]
 pub fn Fn() {
-
 	let Paths = Layout::Default::Fn::Fn();
 
 	let Outcome = Catalog::Fn::Fn(&Paths);
@@ -13,7 +12,6 @@ pub fn Fn() {
 
 	assert!(
 		!Names.is_empty(),
-
 		"the derived dependency set is empty - the catalogue read no manifests"
 	);
 
@@ -36,11 +34,8 @@ pub fn Fn() {
 
 	assert!(
 		Missing.is_empty(),
-
 		"Rest/package.json is missing {} derived extension dependencies: {:?}",
-
 		Missing.len(),
-
 		Missing
 	);
 }

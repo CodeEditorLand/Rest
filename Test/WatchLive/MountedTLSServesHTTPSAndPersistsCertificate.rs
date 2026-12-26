@@ -1,18 +1,14 @@
 /// `Fn_Mounted_TLS` serves HTTPS with the persisted loopback certificate.
 #[tokio::test]
 pub async fn Fn() {
-
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Server = Reload::Listen::Fn_Mounted_TLS::Fn(
 		0,
-
 		Vec::new(),
-
 		std::sync::Arc::new(std::sync::Mutex::new(
 			Reload::Session::State::Struct::default(),
 		)),
-
 		Dir.path(),
 	)
 	.await
@@ -20,9 +16,7 @@ pub async fn Fn() {
 
 	assert!(
 		Server.URL().starts_with("https://127.0.0.1:"),
-
 		"url is https: {}",
-
 		Server.URL()
 	);
 
@@ -30,7 +24,6 @@ pub async fn Fn() {
 
 	assert!(
 		Cert_Path.is_file() && Dir.path().join("dev-server-key.pem").is_file(),
-
 		"certificate and key are written"
 	);
 
@@ -65,7 +58,6 @@ pub async fn Fn() {
 			rustls_pki_types::ServerName::try_from("localhost")
 				.expect("server name")
 				.to_owned(),
-
 			Stream,
 		)
 		.await
@@ -93,7 +85,6 @@ pub async fn Fn() {
 use std::time::Duration;
 
 use clap::Parser;
-
 use LibraryRest::{
 	CLI::{
 		Parser::Root as CLIRoot,

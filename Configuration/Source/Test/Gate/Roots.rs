@@ -27,7 +27,6 @@ pub const Const:&str = "vs/base/test/common";
 
 /// The upstream test roots selected for this run.
 pub fn Fn() -> anyhow::Result<Vec<String>> {
-
 	let Raw = std::env::var("LandTestRoots").unwrap_or_default();
 
 	let Selected = match Raw.trim().is_empty() {
@@ -64,19 +63,14 @@ pub fn Fn() -> anyhow::Result<Vec<String>> {
 /// Refuses a root that is not a relative `vs/...` directory containing a test
 /// segment. `pub(super)` so `Test::Gate::Tests` can exercise it directly.
 pub(super) fn Validate(Root:&str) -> anyhow::Result<()> {
-
 	let Segments:Vec<&str> = Root.split('/').collect();
 
 	let Relative = Root.starts_with("vs/")
-
 		&& !Root.contains('\\')
-
 		&& !Root.contains(':')
-
 		&& !Segments
 			.iter()
 			.any(|Each| Each.is_empty() || *Each == "." || *Each == "..")
-
 		&& Segments.iter().any(|Each| *Each == "test" || *Each == "tests");
 
 	if !Relative {

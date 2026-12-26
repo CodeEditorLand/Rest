@@ -26,7 +26,6 @@
 /// Returns an error when the parent directory cannot be created or when either
 /// file cannot be written; `Write!` names the file in the message.
 pub fn Fn(Output:&Path, Code:&str, Map:&Option<String>) -> anyhow::Result<()> {
-
 	match Output.parent() {
 		Some(Parent) => {
 			std::fs::create_dir_all(Parent)?;

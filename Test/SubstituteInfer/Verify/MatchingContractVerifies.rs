@@ -1,16 +1,12 @@
 /// A contract whose names exist on both sides yields no gaps.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Substitute::Infer::Verify::Fn(
 			&Electron(),
-
 			&Surface("export class ElectronIPCMainProcessService {}\n"),
-
 			&Surface("export class TauriMainProcessService {}\n")
 		),
-
 		Vec::new()
 	);
 }

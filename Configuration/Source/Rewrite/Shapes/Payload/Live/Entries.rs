@@ -3,7 +3,6 @@
 /// The payload table, in declared order, with live programs overlaid when the
 /// payload directory holds them.
 pub fn Fn() -> Vec<Entry> {
-
 	let Live = Live_Dir();
 
 	Payload_Table
@@ -14,7 +13,6 @@ pub fn Fn() -> Vec<Entry> {
 			if let Some(Dir) = &Live {
 				if let Ok(Text) =
 					std::fs::read_to_string(Live_Path(Dir, Each.Name))
-
 				{
 					Program = Cow::Owned(Text);
 				}

@@ -17,7 +17,6 @@
 
 /// The source type the file's extension names.
 pub fn Fn(FilePath:&str) -> SourceType {
-
 	Syntactic::TypeScript::SourceType::Fn::Fn(std::path::Path::new(FilePath))
 		.unwrap_or_else(SourceType::unambiguous)
 }

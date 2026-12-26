@@ -2,7 +2,6 @@
 
 /// Drop the leading comment header of a compiled program.
 pub(crate) fn Fn(Program:&str) -> &str {
-
 	let mut Rest = Program.trim_start();
 
 	loop {
@@ -27,7 +26,6 @@ pub(crate) fn Fn(Program:&str) -> &str {
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -39,9 +37,7 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::SourceType;
 
 use crate::Patch;

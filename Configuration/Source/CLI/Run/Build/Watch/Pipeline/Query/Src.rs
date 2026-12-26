@@ -10,7 +10,6 @@
 //! - It joins the Land root; it does not check that the path exists.
 
 impl Runner {
-
 	/// The pinned Editor source root.
 	pub(crate) fn Src(&self) -> PathBuf {
 		self.Land.join("Dependency/Microsoft/Dependency/Editor/src")

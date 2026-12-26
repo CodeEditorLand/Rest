@@ -29,11 +29,9 @@ pub(in crate::Compiler) fn Fn(
 
 	Output:&Path,
 ) -> anyhow::Result<Emit::Struct> {
-
 	if Emitted.Map.is_some() {
 		return Err(anyhow::anyhow!(
 			"generated output cannot carry a source map: {}",
-
 			Output.display()
 		));
 	}

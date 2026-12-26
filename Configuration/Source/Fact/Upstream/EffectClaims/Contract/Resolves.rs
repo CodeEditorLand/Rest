@@ -17,7 +17,6 @@
 /// Whether a normalised exact claim names a channel wire, directly or through
 /// the authored domain-prefix alias map.
 pub fn Fn(Wires:&BTreeSet<String>, Claim:&str) -> bool {
-
 	if Wires.contains(Claim) {
 		return true;
 	}

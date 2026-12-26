@@ -18,7 +18,6 @@ pub mod Symbol;
 /// The four name spaces one compilation uses.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Struct {
-
 	/// Module identities.
 	pub Module:Space,
 

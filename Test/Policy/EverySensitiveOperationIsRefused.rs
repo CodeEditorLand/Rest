@@ -1,7 +1,6 @@
 /// Every operation `Policy::Sensitive` names is refused by `Review`.
 #[test]
 pub fn Fn() {
-
 	let Names = Policy::Sensitive::Fn();
 
 	assert_eq!(Names.len(), 5);
@@ -9,11 +8,8 @@ pub fn Fn() {
 	for Each in &Names {
 		assert_eq!(
 			Policy::Review::Fn(Each),
-
 			Policy::Decision::Enum::Refuse,
-
 			"{}",
-
 			Each
 		);
 	}

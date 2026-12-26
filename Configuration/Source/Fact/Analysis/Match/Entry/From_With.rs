@@ -24,7 +24,6 @@ pub fn Fn<'a>(
 
 	Enums:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Vec<super::super::Hit::Struct> {
-
 	let mut Consts = bbtree::unsync::BBTreeMap::new();
 
 	for (Key, Value) in Enums.iter() {

@@ -19,7 +19,6 @@
 /// commands, keybindings, state families, events, conditions, proxies,
 /// schemas).
 pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
-
 	let Path = std::path::Path::new(Store);
 
 	let Scanned = Outcome.Scanned;
@@ -28,189 +27,123 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 
 	Record::Scoped::Fn(
 		"services",
-
 		Store::Contract::Service::Write_With::Fn(
 			Path,
-
 			&Outcome.Services,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:createDecorator",
-
 			"services",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped::Fn(
 		"consumers",
-
 		Store::Projection::Consumer::Write_With::Fn(
 			Path,
-
 			&Outcome.Consumers,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:createDecorator",
-
 			"consumers",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped::Fn(
 		"channels",
-
 		Store::Contract::Channel::Write_With::Fn(
 			Path,
-
 			&Outcome.Channels,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:registerChannel",
-
 			"channels",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped::Fn(
 		"commands",
-
 		Store::Contract::Command::Write_With(
 			Path,
-
 			&Outcome.Commands,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:registerCommand",
-
 			"commands",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped::Fn(
 		"keybindings",
-
 		Store::Inventory::Keybinding::Write_With(
 			Path,
-
 			&Outcome.Keybindings,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:registerKeybinding",
-
 			"keybindings",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Plain::Fn(
 		"statefamilies",
-
 		Store::Lifecycle::StateFamily::Write(Path, &Outcome.StateFamilies),
 	);
 
 	Record::Plain::Fn(
 		"events",
-
 		Store::Lifecycle::Event::Write(Path, &Outcome.Events),
 	);
 
 	Record::Scoped::Fn(
 		"conditions",
-
 		Store::Contract::Condition::Write_With(
 			Path,
-
 			&Outcome.Conditions,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:condition",
-
 			"conditions",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped::Fn(
 		"proxies",
-
 		Store::Contract::Proxy::Write_With(
 			Path,
-
 			&Outcome.Proxies,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:createProxyIdentifier",
-
 			"proxies",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped::Fn(
 		"schemas",
-
 		Store::Contract::Schema::Write_With::Fn(
 			Path,
-
 			&Outcome.Schemas,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:declaration",
-
 			"schemas",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
@@ -229,7 +162,6 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 
 	Record::Plain::Fn(
 		"s2_shapes",
-
 		Store::Inventory::S2::Family::Shape::Write(Path, &Shapes),
 	);
 
@@ -258,7 +190,6 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 
 	Surfaces.extend(Store::Inventory::Join::Service_Boundaries::Fn(
 		&Boundaries,
-
 		&Services,
 	));
 
@@ -268,7 +199,6 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 
 	Record::Plain::Fn(
 		"surfaces",
-
 		Store::Inventory::Surface::Write(Path, &Surfaces),
 	);
 
@@ -287,7 +217,6 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 
 	Record::Plain::Fn(
 		"s2_invocations",
-
 		Store::Inventory::S2::Family::Invocation::Write(Path, &Invocations),
 	);
 
@@ -302,7 +231,6 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 
 	Record::Plain::Fn(
 		"s2_sequences",
-
 		Store::Inventory::S2::Family::Sequence::Write(Path, &Sequences),
 	);
 
@@ -321,7 +249,6 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 
 	Record::Plain::Fn(
 		"s2_flows",
-
 		Store::Inventory::S2::Family::Flow::Write(Path, &Flows),
 	);
 }

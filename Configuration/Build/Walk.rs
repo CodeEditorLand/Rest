@@ -11,7 +11,6 @@ pub(super) fn Fn(
 
 	Target:&std::path::Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	for Each in std::fs::read_dir(Dir)? {
 		let Each = Each?;
 
@@ -21,9 +20,7 @@ pub(super) fn Fn(
 			let Relative = Path.strip_prefix(Root)?;
 
 			if Relative == std::path::Path::new("Inline")
-
 				|| Relative == std::path::Path::new("Rewrite/Polyfill")
-
 			{
 				continue;
 			}

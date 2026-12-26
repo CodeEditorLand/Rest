@@ -1,7 +1,6 @@
 /// The generic matcher reports an extension point under `ExtensionPoints`.
 #[test]
 pub fn Fn() {
-
 	let Source = "registry.registerExtensionPoint({ extensionPoint: \
 	              'configuration', jsonSchema: {} });";
 
@@ -9,9 +8,7 @@ pub fn Fn() {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Source,
-
 		SourceType::ts(),
 	);
 
@@ -30,7 +27,5 @@ pub fn Fn() {
 }
 
 use LibraryRest::Fact::{Analysis::Match, Declaration::Commands};
-
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;

@@ -1,10 +1,8 @@
 /// A promise chain with another `.then` anchor is `Absent`.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Rewrite::Resource::OutputFolder::Fn(".then(function () {});\n"),
-
 		Rewrite::Contract::Outcome::Enum::Absent
 	);
 }

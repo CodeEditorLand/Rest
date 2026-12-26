@@ -11,7 +11,6 @@
 //!   derives the format from `Module`.
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			// Off keeps the bytes Rest emits today (comment-free modules);
@@ -57,5 +56,4 @@ impl Default for Struct {
 }
 
 use crate::Configuration::ModuleFormat;
-
 use super::Struct;

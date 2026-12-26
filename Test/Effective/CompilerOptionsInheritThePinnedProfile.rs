@@ -1,7 +1,6 @@
 /// The compile stage inherits the pinned values instead of its own default.
 #[test]
 pub fn Fn() {
-
 	let Declared =
 		Effective::Fn::Fn(&Editor()).expect("the pinned tsconfig reads");
 
@@ -10,7 +9,6 @@ pub fn Fn() {
 
 	assert_eq!(
 		Compiler.Target, "es2024",
-
 		"the stage reads the source, not its own default"
 	);
 
@@ -24,7 +22,6 @@ pub fn Fn() {
 
 	assert_eq!(
 		Compiler.ModuleFormat,
-
 		LibraryRest::Configuration::ModuleFormat::Enum::EsModule
 	);
 

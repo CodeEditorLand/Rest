@@ -3,12 +3,10 @@
 /// The method is replaced once and a second run is `Satisfied`.
 #[test]
 fn Method_Is_Replaced_Once() {
-
 	let Module = "vs/workbench/contrib/terminal/electron-browser/localTerminalBackend.js";
 
 	let Out = match Apply(
 		Module,
-
 		"class LocalTerminalBackend {\n\tasync _connectToDirectProxy() {\n\t\tawait acquirePort();\n\t}\n\tother() {}\n}\n",
 	) {
 		Some(Effect::Rewritten(Each)) => Each,

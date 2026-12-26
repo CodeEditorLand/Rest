@@ -24,7 +24,6 @@ pub mod Wait;
 /// One slot is enough: triggers merge by path into a single `Modify(Data)`
 /// event, so the loop rebuilds each distinct changed file once.
 pub(crate) struct Struct {
-
 	/// The coalesced trigger, if any.
 	Slot:Mutex<Option<notify::Result<notify::Event>>>,
 

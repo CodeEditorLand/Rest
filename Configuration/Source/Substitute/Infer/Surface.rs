@@ -3,7 +3,6 @@
 /// The runtime export surface of one module.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Struct {
-
 	/// Names exported as values.
 	pub Names:BBTreeSet<String>,
 
@@ -18,9 +17,7 @@ pub struct Struct {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	Declaration,
 	ImportOrExportKind,

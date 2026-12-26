@@ -10,7 +10,6 @@ pub fn Fn(
 
 	File_Scheme:&str,
 ) -> String {
-
 	let Escape = |Each:&str| Each.replace('/', "\\/");
 
 	let App_Escaped = Escape(Application.trim_start_matches('/'));
@@ -21,25 +20,18 @@ pub fn Fn(
 
 	Render(
 		&Live("Icon/Chain", Program!("Icon/Chain")),
-
 		"",
-
 		&[
 			("__LAND_SCHEME__", Scheme_Escaped.as_str()),
-
 			("__LAND_APP_ESCAPED__", App_Escaped.as_str()),
-
 			("__LAND_APPLICATION__", Application),
-
 			("__LAND_EXTENSION__", Extension),
-
 			("__LAND_FILE_SCHEME__", File_Escaped.as_str()),
 		],
 	)
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -51,9 +43,7 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::SourceType;
 
 use crate::{

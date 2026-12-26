@@ -14,7 +14,6 @@
 
 /// Replace every runtime import with the definition it names.
 pub fn Fn(Code:String) -> String {
-
 	let Lines:Vec<String> = Code
 		.lines()
 		.map(|Line| {

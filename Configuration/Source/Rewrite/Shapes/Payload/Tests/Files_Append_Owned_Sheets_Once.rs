@@ -3,7 +3,6 @@
 /// The stylesheet payloads append once to owned CSS files only.
 #[test]
 fn Files_Append_Owned_Sheets_Once() {
-
 	let Root = std::env::temp_dir()
 		.join(format!("rest-payload-files-{}", std::process::id()));
 

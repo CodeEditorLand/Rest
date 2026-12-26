@@ -13,7 +13,6 @@
 
 /// The families that own a module path.
 pub fn Fn(Module:&str) -> Vec<Exclusion> {
-
 	let Normalised = Module.replace('\\', "/");
 
 	Family::Fn()

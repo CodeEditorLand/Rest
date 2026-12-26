@@ -22,7 +22,6 @@ pub fn Fn(
 
 	Text:&str,
 ) -> Vec<Common::LifecyclePhase::Row::Row> {
-
 	let mut Out:Vec<Common::LifecyclePhase::Row::Row> = Vec::new();
 
 	let Lines = crate::Fact::Analysis::Match::Extract::Index::Struct::New(Text);
@@ -62,9 +61,7 @@ pub fn Fn(
 
 			Origin:crate::Fact::Analysis::Match::Extract::Origin::Fn(
 				&Lines,
-
 				super::Pointer::Const,
-
 				Member.span().start,
 			),
 		});
@@ -74,5 +71,4 @@ pub fn Fn(
 }
 
 use oxc_ast::ast::{Expression, TSEnumDeclaration, TSEnumMemberName};
-
 use oxc_span::GetSpan;

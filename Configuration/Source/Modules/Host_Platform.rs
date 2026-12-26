@@ -2,7 +2,6 @@
 
 /// The host platform directory name (`darwin-arm64`, `linux-x64`, ...).
 pub(super) fn Fn() -> String {
-
 	let OS = match std::env::consts::OS {
 		"macos" => "darwin",
 

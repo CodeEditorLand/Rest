@@ -10,7 +10,6 @@
 //! - A call without a string-literal default is skipped.
 
 impl<'a> Visit<'a> for Collector {
-
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		match Callee::Fn(&It.callee) {
 			Some(Name) => {
@@ -19,7 +18,6 @@ impl<'a> Visit<'a> for Collector {
 						Some(First) => {
 							match First {
 								Argument::StringLiteral(_)
-
 								| Argument::NumericLiteral(_) => true,
 
 								Argument::ObjectExpression(_) => {
@@ -34,7 +32,6 @@ impl<'a> Visit<'a> for Collector {
 					} {
 						if let Some(Message) =
 							It.arguments.get(1).and_then(Literal::Fn)
-
 						{
 							self.Entries.push(Message);
 						}
@@ -50,7 +47,6 @@ impl<'a> Visit<'a> for Collector {
 }
 
 use oxc_ast::ast::{Argument, CallExpression};
-
 use oxc_ast_visit::{Visit, walk};
 
 use super::{

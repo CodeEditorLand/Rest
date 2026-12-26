@@ -48,7 +48,6 @@ pub mod Match;
 ///
 /// Returns the parser diagnostics when `<Text>` cannot be parsed.
 pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface::Struct, Vec<String>> {
-
 	let Allocator = Allocator::default();
 
 	let Return =
@@ -97,9 +96,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface::Struct, Vec<String>> {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	Declaration,
 	ImportOrExportKind,

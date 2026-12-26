@@ -71,7 +71,6 @@ pub mod Text;
 /// does not parse or type-check, or the output directory or files cannot be
 /// written.
 pub fn Fn(Model:&Model, Out:&Path) -> Result<usize, String> {
-
 	let (Features, Features_Prelude) = Language_Features_With_Prelude(Model)?;
 
 	let (ExtHost, ExtHost_Prelude) = Ext_Host_With_Prelude(Model)?;
@@ -86,21 +85,15 @@ pub fn Fn(Model:&Model, Out:&Path) -> Result<usize, String> {
 
 	Gate_Fixture(
 		"languageFeatures.ts",
-
 		&Features,
-
 		&Features_Prelude,
-
 		&Features_Path,
 	)?;
 
 	Gate_Fixture(
 		"extHost.api.impl.ts",
-
 		&ExtHost,
-
 		&ExtHost_Prelude,
-
 		&ExtHost_Path,
 	)?;
 
@@ -124,7 +117,6 @@ use std::{
 };
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::{
 	ast::{
 		BindingIdentifier,
@@ -149,11 +141,8 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_codegen::{Codegen, Context, Gen};
-
 use oxc_span::{SPAN, SourceType};
 
 use crate::Schema::{

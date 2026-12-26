@@ -15,6 +15,5 @@
 /// R17: by default the build reads and writes the generated trees only; the
 /// store stays read-only/legacy unless this is set.
 pub fn Fn() -> bool {
-
 	std::env::var("LAND_STORE_LEGACY").is_ok_and(|Value| Value == "1")
 }

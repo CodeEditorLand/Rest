@@ -56,14 +56,14 @@
 //!     Windows the link fails while that binary is running, which is reported
 //!     and keeps the loop alive).
 //! - `Apply_Tree_Rewrites(&self) -> Result<usize, String>`: runs the file-level
-//!   rewrites (`Builtin`, `Search`, `Telemetry`, `Asset`), the
-//!   payload pass (`Payload::Files`: stylesheet payloads and the
-//!   `pre/index.html` webview shell), the accessor pass (`Expose::Files`:
-//!   writes `vs/workbench/browser/CELExposeAccessor.js`) and the substitute
-//!   pass (`Substitute::Install::Fn`: the telemetry, update and
-//!   extension-gallery providers, the same call `Server::Run::Fn::Fn` makes)
-//!   over the tree; returns how many files changed. Re-running it after a live
-//!   compile restores the substitute modules a watched source edit overwrote.
+//!   rewrites (`Builtin`, `Search`, `Telemetry`, `Asset`), the payload pass
+//!   (`Payload::Files`: stylesheet payloads and the `pre/index.html` webview
+//!   shell), the accessor pass (`Expose::Files`: writes
+//!   `vs/workbench/browser/CELExposeAccessor.js`) and the substitute pass
+//!   (`Substitute::Install::Fn`: the telemetry, update and extension-gallery
+//!   providers, the same call `Server::Run::Fn::Fn` makes) over the tree;
+//!   returns how many files changed. Re-running it after a live compile
+//!   restores the substitute modules a watched source edit overwrote.
 //! - Refuses a failed compile or command as `Err(String)`; the caller reports
 //!   it and keeps watching.
 //!
@@ -95,7 +95,6 @@ pub mod Run;
 
 /// The live action set for one workspace.
 pub struct Runner {
-
 	/// The Land root.
 	pub Land:PathBuf,
 

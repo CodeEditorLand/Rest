@@ -10,7 +10,6 @@
 //! - It borrows the builder's map; the caller cannot mutate it.
 
 impl Struct {
-
 	/// The module graph collected so far.
 	pub fn Graph(&self) -> &HashMap<String, Vec<String>> { &self.ModuleGraph }
 }

@@ -1,14 +1,11 @@
 /// A registration for another option id is not changed.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Configure::EditContext::Fn::Fn(
 			&Source.replace("'editContext'", "'otherOption'"),
-
 			"editorOptions.js"
 		),
-
 		Ok(None)
 	);
 }

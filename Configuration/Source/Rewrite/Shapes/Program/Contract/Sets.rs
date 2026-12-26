@@ -4,59 +4,38 @@
 pub(crate) const Const:[(&str, &str, &str, fn() -> &'static [Step]); 6] = [
 	(
 		"workbench/electron-browser/desktop.main.js",
-
 		"checkpoint",
-
 		Checkpoint_Marker,
-
 		Checkpoint,
 	),
-
 	(
 		"platform/storage/common/storage.js",
-
 		"storage",
-
 		Enablement_Marker,
-
 		Enablement,
 	),
-
 	(
 		"platform/configuration/common/configurationService.js",
-
 		"configuration",
-
 		Configuration_Marker,
-
 		Configuration,
 	),
-
 	(
 		"workbench/services/configuration/browser/configurationService.js",
-
 		"configuration",
-
 		Configuration_Marker,
-
 		Configuration,
 	),
-
 	(
 		"workbench/browser/parts/titlebar/titlebarPart.js",
-
 		"drag",
-
 		Drag_Marker,
-
 		Drag,
 	),
-
 	("sessions/browser/parts/titlebarPart.js", "drag", Drag_Marker, Drag),
 ];
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -68,9 +47,7 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::SourceType;
 
 use crate::{

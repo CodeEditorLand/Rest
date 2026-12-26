@@ -1,14 +1,11 @@
 /// A source-map comment whose map exists is kept.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Strip::SourceMap::Fn(
 			"code();\n//# sourceMappingURL=main.js.map\n",
-
 			true
 		),
-
 		None
 	);
 }

@@ -3,7 +3,6 @@
 /// Render one whole program module: substitute the anchor and named values and
 /// keep the trailing `;` of the last statement.
 pub fn Fn(Program:&str, Anchor:&str, Values:&[(&str, &str)]) -> String {
-
 	let mut Out = Template(Program, Anchor);
 
 	for (Token, Value) in Values {
@@ -14,7 +13,6 @@ pub fn Fn(Program:&str, Anchor:&str, Values:&[(&str, &str)]) -> String {
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -26,9 +24,7 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::SourceType;
 
 use crate::{

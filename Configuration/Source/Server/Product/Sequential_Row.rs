@@ -5,7 +5,6 @@
 pub(crate) fn Fn(
 	Row:&Store::Build::Freeze::Type,
 ) -> Option<Sequential::Selection::Struct> {
-
 	serde_json::from_str::<serde_json::Value>(&Row.Value).ok()?;
 
 	Some(Sequential::Selection::Struct {

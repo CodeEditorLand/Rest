@@ -1,10 +1,8 @@
 /// An absolute module identity is refused.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Reason(&Contract("/vs/platform/service.js", "vs/platform/Other.js")),
-
 		"a module identity must be relative to its root"
 	);
 }

@@ -10,7 +10,6 @@
 //! - It dispatches only; each action owns its behaviour.
 
 impl Runner {
-
 	/// Run the action for one changed owner.
 	pub async fn Apply(&self, Kind:&Kind) -> Result<(), String> {
 		match Kind {

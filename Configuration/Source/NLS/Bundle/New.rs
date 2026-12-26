@@ -11,7 +11,6 @@
 //! - Allows an empty bundle; it seals to the empty digest.
 
 impl Struct {
-
 	/// A bundle for the given language.
 	pub fn Fn(Language:&str) -> Self {
 		Self {

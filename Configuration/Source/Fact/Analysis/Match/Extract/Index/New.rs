@@ -12,7 +12,6 @@
 //! - Line breaks are `\n` only; a lone `\r` is not a line start.
 
 impl Struct {
-
 	/// Build the line index for `Text`.
 	pub fn New(Text:&str) -> Self {
 		let mut Starts:Vec<u32> = Vec::with_capacity(Text.len() / 32 + 1);

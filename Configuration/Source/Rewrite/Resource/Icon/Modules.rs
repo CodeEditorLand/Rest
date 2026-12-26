@@ -4,7 +4,6 @@
 /// from source before realising.
 pub const Const:&[&str] = &[
 	"vs/platform/theme/browser/iconsStyleSheet.js",
-
 	"vs/workbench/services/themes/browser/fileIconThemeData.js",
 ];
 

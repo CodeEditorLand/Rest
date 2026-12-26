@@ -11,7 +11,6 @@ pub(crate) fn Fn(
 
 	Path:&Path,
 ) -> Result<(), String> {
-
 	let Overlay = match Prelude.is_empty() {
 		true => Source.to_string(),
 
@@ -27,7 +26,6 @@ use std::{
 };
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::{
 	ast::{
 		BindingIdentifier,
@@ -52,11 +50,8 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_codegen::{Codegen, Context, Gen};
-
 use oxc_span::{SPAN, SourceType};
 
 use crate::Schema::Shape::Model::Struct as Model;

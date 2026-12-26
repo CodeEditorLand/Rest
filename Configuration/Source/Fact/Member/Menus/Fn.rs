@@ -19,7 +19,6 @@ pub fn Fn<'a>(
 
 	Consts:&BBTreeMap<String, String>,
 ) -> Vec<Store::Inventory::Menu::Type> {
-
 	let mut Collector = Collector {
 		Consts,
 
@@ -36,7 +35,6 @@ pub fn Fn<'a>(
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use oxc_ast_visit::Visit;
 
 use super::Collector::Struct as Collector;

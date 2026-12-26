@@ -10,7 +10,6 @@
 //! - Replaces every `.ts` in the file name, not only the suffix.
 
 impl Struct {
-
 	/// The output path one entry is compiled for: its own name under the output
 	/// directory, with a TypeScript suffix mapped to `.js`.
 	pub(in crate::Bundle::Builder) fn Destination(

@@ -15,7 +15,6 @@
 /// under `/node/` is node-side, one under `/common/` runs on both; anything
 /// else is `unknown` and is reported as such rather than defaulted.
 pub(crate) fn Fn(Module:&str) -> String {
-
 	if Module.contains("/browser/") {
 		String::from("browser")
 	} else if Module.contains("/node/") {

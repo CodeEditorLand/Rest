@@ -6,7 +6,6 @@
 /// `Freeze` rules (`Define::Rules::Fn`) apply there the same way they do to
 /// the server tree, without the server-only transforms `Configured` carries.
 pub fn Fn(Root:&Path, Defines:&[crate::Define::Rule::Struct]) -> Report {
-
 	let mut Report = Report::default();
 
 	if Defines.is_empty() {

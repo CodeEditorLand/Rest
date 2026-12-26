@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Apply_Tree_Rewrites(&self) -> Result<usize, String>`: runs the substitute
-//!   pass, the file-level rewrites (`Builtin`, `Search`, `Telemetry`,
-//!   `Asset`), the payload pass, the accessor pass over the
-//!   tree; returns how many files changed.
+//!   pass, the file-level rewrites (`Builtin`, `Search`, `Telemetry`, `Asset`),
+//!   the payload pass, the accessor pass over the tree; returns how many files
+//!   changed.
 //!
 //! ## Limits
 //!
@@ -13,7 +13,6 @@
 //!   file-level rewrites run over the tree.
 
 impl Runner {
-
 	/// Apply the file-level rewrites that own one module each (`Builtin`,
 	/// `Search`, `Telemetry`), the payload pass (`Payload::Files`) and the
 	/// accessor pass (`Expose::Files`) and the substitute pass
@@ -47,9 +46,7 @@ impl Runner {
 
 		let Payloads = crate::Rewrite::Shapes::Payload::Apply::Files::Fn(
 			&Out,
-
 			Disable,
-
 			Flag!("DisableUIFixes"),
 		);
 

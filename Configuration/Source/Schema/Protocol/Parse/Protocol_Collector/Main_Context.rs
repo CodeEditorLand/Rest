@@ -1,7 +1,6 @@
 //! # Schema::Protocol::Parse::Protocol_Collector::Main_Context: Main_Context
 
 impl<'a> Struct<'a> {
-
 	/// Reads `key: createProxyIdentifier<Shape>('Name')` entries.
 	pub(crate) fn Main_Context(
 		Object:&ObjectExpression<'a>,
@@ -15,7 +14,6 @@ impl<'a> Struct<'a> {
 
 			let Some(Context_Key) =
 				crate::Schema::Collect::Key_Name::Fn(&Property.key)
-
 			else {
 				continue;
 			};
@@ -42,9 +40,7 @@ impl<'a> Struct<'a> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	Argument,
 	BindingPattern,
@@ -68,11 +64,8 @@ use oxc_ast::ast::{
 	TSUnionType,
 	VariableDeclarator,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::{GetSpan, Span};
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::{
@@ -82,5 +75,4 @@ use crate::Schema::Protocol::{
 	},
 	Shape::Shape::Struct as Shape,
 };
-
 use super::Struct;

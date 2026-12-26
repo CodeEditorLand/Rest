@@ -4,5 +4,4 @@
 pub fn Fn() -> Vec<Rule> { Rules(&Witness()) }
 
 use crate::Replace::Literal::Rule::Struct as Rule;
-
 use super::{Rules::Fn as Rules, Witness::Fn as Witness};

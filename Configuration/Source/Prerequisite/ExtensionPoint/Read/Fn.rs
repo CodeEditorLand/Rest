@@ -21,7 +21,6 @@
 /// Returns one message when no TypeScript sources are found, and one message
 /// per unreadable file in the first pass.
 pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
-
 	let mut Files:Vec<std::path::PathBuf> = Vec::new();
 
 	Collect::Fn(Root, &mut Files);
@@ -29,7 +28,6 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 	if Files.is_empty() {
 		return Err(vec![format!(
 			"No TypeScript sources found in {}.",
-
 			Root.display()
 		)]);
 	}
@@ -50,9 +48,7 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 				R!(Take_Ok(std::fs::read_to_string(Each), Text, Cause, {
 					return Err(vec![format!(
 						"Cannot read {}: {}",
-
 						Each.display(),
-
 						Cause
 					)]);
 				}));
@@ -61,9 +57,7 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 
 			let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 				&Allocator,
-
 				&Text,
-
 				SourceType::ts(),
 			);
 
@@ -105,11 +99,8 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 
 			let Text = R!(Take_Ok_Or(
 				std::fs::read_to_string(Each),
-
 				Text,
-
 				_,
-
 				return Local
 			));
 
@@ -117,9 +108,7 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 
 			let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 				&Allocator,
-
 				&Text,
-
 				SourceType::ts(),
 			);
 
@@ -156,11 +145,8 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 use std::{collections::HashMap, path::Path, sync::Arc};
 
 use oxc_allocator::Allocator;
-
 use oxc_ast_visit::Visit;
-
 use oxc_span::SourceType;
-
 use rayon::prelude::*;
 
 use super::super::{

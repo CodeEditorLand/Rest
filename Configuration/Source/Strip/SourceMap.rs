@@ -4,7 +4,6 @@
 ///
 /// Returns `None` when the comment is absent or the map exists.
 pub fn Fn(Text:&str, MapExists:bool) -> Option<String> {
-
 	match MapExists {
 		true => {
 			return None;
@@ -20,9 +19,7 @@ pub fn Fn(Text:&str, MapExists:bool) -> Option<String> {
 	let Line = &Trimmed[Last..];
 
 	match Line.starts_with("//# sourceMappingURL=")
-
 		|| Line.starts_with("//@ sourceMappingURL=")
-
 	{
 		true => Some(format!("{}\n", Trimmed[..Last].trim_end_matches('\n'))),
 
@@ -31,7 +28,6 @@ pub fn Fn(Text:&str, MapExists:bool) -> Option<String> {
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::Statement;
 
 use crate::Patch;

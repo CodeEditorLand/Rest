@@ -10,7 +10,6 @@
 //! - It recognises only a `new EditorBooleanOption(...)` callee.
 
 impl<'a, 'ast> Visit<'ast> for Collector<'a> {
-
 	fn visit_new_expression(&mut self, Node:&NewExpression<'ast>) {
 		let Named = match &Node.callee {
 			Expression::Identifier(Each) => Each.name == "EditorBooleanOption",
@@ -29,7 +28,6 @@ impl<'a, 'ast> Visit<'ast> for Collector<'a> {
 }
 
 use oxc_ast::ast::{Expression, NewExpression};
-
 use oxc_ast_visit::{Visit, walk::walk_new_expression};
 
 use super::Struct as Collector;

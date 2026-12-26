@@ -26,7 +26,6 @@
 /// Returns the parser or patch diagnostics when the text cannot be parsed or
 /// patched, or one message when the default is not a boolean literal.
 pub fn Fn(Text:&str, Name:&str) -> Result<Option<String>, Vec<String>> {
-
 	match Text.contains(Marker::Const) {
 		true => {
 			return Ok(None);
@@ -42,9 +41,7 @@ pub fn Fn(Text:&str, Name:&str) -> Result<Option<String>, Vec<String>> {
 	// same answer the other path-less call sites give.
 	let Return = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Text,
-
 		oxc_span::SourceType::ts(),
 	);
 
@@ -77,7 +74,6 @@ pub fn Fn(Text:&str, Name:&str) -> Result<Option<String>, Vec<String>> {
 		_ => {
 			return Err(vec![format!(
 				"{}: the default is `{}`, not a boolean literal",
-
 				Name, Edit.Expected
 			)]);
 		},
@@ -101,9 +97,7 @@ pub fn Fn(Text:&str, Name:&str) -> Result<Option<String>, Vec<String>> {
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast_visit::Visit;
 
 use crate::Patch;
-
 use super::{Collector::Struct as Collector, Marker};

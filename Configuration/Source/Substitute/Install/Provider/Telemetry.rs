@@ -2,7 +2,6 @@
 
 /// Install the telemetry provider and re-export it from the upstream module.
 pub(crate) fn Fn(Root:&Path, Report:&mut Report) {
-
 	let TelemetryContract = Contract::Service::TelemetryService::Fn();
 
 	let Original = Root.join(&TelemetryContract.OriginalModule);

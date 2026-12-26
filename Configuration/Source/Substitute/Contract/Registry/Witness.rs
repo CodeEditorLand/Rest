@@ -8,13 +8,11 @@
 /// evidence about the current upstream revision, and retargeting it by basename
 /// would be a guess.
 pub fn Fn(EditorRoot:&std::path::Path) -> Vec<(String, bool)> {
-
 	let mut Verdict:Vec<(String, bool)> = Vec::new();
 
 	for Each in Registry() {
 		let TypeScript = EditorRoot.join("src").join("vs").join(format!(
 			"{}.ts",
-
 			Each.OriginalModule
 				.trim_start_matches("vs/")
 				.trim_end_matches(".js")
@@ -24,7 +22,6 @@ pub fn Fn(EditorRoot:&std::path::Path) -> Vec<(String, bool)> {
 
 		Verdict.push((
 			Each.Identity.clone(),
-
 			TypeScript.exists() || JavaScript.exists(),
 		));
 	}

@@ -2,7 +2,6 @@
 
 /// Patch one module, if it is one of the three that create a workbench.
 pub fn Fn(Text:&str, Path:&str) -> Outcome {
-
 	match Text.contains(Marker) {
 		true => {
 			return Outcome::Unchanged;
@@ -46,7 +45,6 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 		Some(At) => {
 			(
 				At,
-
 				match (Finder.Desktop, Finder.Factory) {
 					(true, _) => {
 						"\nimport { ExposeAccessor as __CEL_ExposeAccessor } \
@@ -83,7 +81,6 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 		(false, _, Some(At)) => {
 			Edits.push((
 				At,
-
 				"\n        __CEL_ExposeAccessor(instantiationService);",
 			));
 		},
@@ -105,7 +102,6 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast_visit::Visit;
 
 use super::{

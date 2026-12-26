@@ -6,36 +6,28 @@
 /// returned `Ok` immediately.
 #[tokio::test]
 pub async fn Fn() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Output = Directory.path().join("out");
 
 	let Parsed = Root::Struct::try_parse_from([
 		"Rest",
-
 		"Watch",
-
 		"--Input",
-
 		Directory.path().to_str().expect("path"),
-
 		"--Output",
-
 		Output.to_str().expect("path"),
 	])
 	.expect("`Watch` must parse");
 
 	let Outcome = tokio::time::timeout(
 		Duration::from_millis(500),
-
 		Run::Fn::Fn(Parsed.Verb),
 	)
 	.await;
 
 	assert!(
 		Outcome.is_err(),
-
 		"the Watch verb returned instead of watching: {Outcome:?}"
 	);
 }
@@ -43,7 +35,6 @@ pub async fn Fn() {
 use std::time::Duration;
 
 use clap::{CommandFactory, Parser};
-
 use LibraryRest::{
 	CLI::{Parser::Root, Run},
 	Compiler,

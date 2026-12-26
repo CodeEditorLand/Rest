@@ -14,12 +14,9 @@
 pub(crate) fn Fn(
 	Store:&std::path::Path,
 ) -> Result<Vec<Store::Contract::Condition::Type>, String> {
-
 	crate::Model::Fact::Read::Fn(
 		"conditions",
-
 		Store,
-
 		Store::Contract::Condition::Read,
 	)
 }

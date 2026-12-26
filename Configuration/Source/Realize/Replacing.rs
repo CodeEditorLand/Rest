@@ -2,7 +2,6 @@
 
 /// The operations that replace the module rather than edit it.
 pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
-
 	match Disable::Fn::Fn(Context.Disable, Module, Text) {
 		Disable::Outcome::Enum::Disabled(Each) => {
 			return Some(Outcome::Realized(Each));
@@ -25,7 +24,6 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 				} else {
 					Owned_Chosen = Substitute::Select::ForServices::Fn(
 						Context.Contracts,
-
 						Context.Services,
 					);
 
@@ -34,7 +32,6 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 
 			Eliminated
 		},
-
 		Module,
 	) {
 		Substitute::Select::Selection::Enum::One(Each) => {
@@ -52,7 +49,6 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 		Substitute::Select::Selection::Enum::Ambiguous { Identities } => {
 			return Some(Outcome::Refused(format!(
 				"more than one contract owns this module: {}",
-
 				Identities.join(", ")
 			)));
 		},
@@ -62,11 +58,8 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 
 	match Sequential::Selected::Fn(
 		Context.Sequential,
-
 		Module,
-
 		Text,
-
 		Context.Bundled,
 	) {
 		Some(Result) => {
@@ -173,5 +166,4 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 }
 
 use crate::{Disable, Rewrite, Sequential, Substitute};
-
 use super::{Context::Struct as Context, Outcome::Enum as Outcome};

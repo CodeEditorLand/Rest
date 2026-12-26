@@ -2,7 +2,6 @@
 
 /// Extract the drag and no-drag selectors from every stylesheet under `Root`.
 pub fn Fn(Root:&Path) -> Selectors {
-
 	let mut Paths:Vec<PathBuf> = Vec::new();
 
 	for Entry in walkdir::WalkDir::new(Root) {
@@ -52,7 +51,6 @@ pub fn Fn(Root:&Path) -> Selectors {
 				},
 			})
 			.rules,
-
 			&mut Out,
 		);
 	}

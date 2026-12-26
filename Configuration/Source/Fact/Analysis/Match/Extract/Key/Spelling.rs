@@ -15,7 +15,6 @@
 
 /// The argument index and optional property name of one `Arg` spelling.
 pub fn Fn(Arg:&str) -> (usize, Option<&str>) {
-
 	match Arg.split_once('.') {
 		Some((Index, Prop)) => {
 			(Index.parse::<usize>().unwrap_or(0), Some(Prop))

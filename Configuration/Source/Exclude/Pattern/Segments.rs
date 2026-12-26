@@ -12,7 +12,6 @@
 
 /// Segment-wise glob matching.
 pub(super) fn Fn(Module:&[&str], Pattern:&[&str]) -> bool {
-
 	// A trailing `*` is a subtree in this data set: the historic patterns use
 	// it to mean "everything under this directory", and reading it as one
 	// segment would silently drop matches that were intended.

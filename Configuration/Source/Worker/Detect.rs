@@ -40,7 +40,6 @@ pub fn Fn(
 
 	Config:&Configuration::Stage::Worker::Struct,
 ) -> Vec<Info::Struct> {
-
 	match Config.Enabled {
 		false => {
 			return Vec::new();
@@ -78,7 +77,6 @@ pub fn Fn(
 use std::path::{Path, PathBuf};
 
 use rayon::prelude::*;
-
 use walkdir::WalkDir;
 
 use crate::{

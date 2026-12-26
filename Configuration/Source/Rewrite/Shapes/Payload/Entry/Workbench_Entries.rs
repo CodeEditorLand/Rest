@@ -4,7 +4,6 @@
 /// routes) and the Electron desktop entry.
 pub(crate) const Const:&[&str] = &[
 	"vs/code/browser/workbench/workbench.js",
-
 	"vs/code/electron-browser/workbench/workbench.js",
 ];
 

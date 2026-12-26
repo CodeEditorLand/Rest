@@ -2,7 +2,6 @@
 
 /// Apply every webview transform owned by `Module`, or `None` when unowned.
 pub fn Fn(Module:&str, Text:&str) -> Option<Effect> {
-
 	let Normal = Module.replace('\\', "/");
 
 	match Normal.ends_with(Pre_Index_Suffix) {

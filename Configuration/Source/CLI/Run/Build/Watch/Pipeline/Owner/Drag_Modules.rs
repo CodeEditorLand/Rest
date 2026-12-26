@@ -14,6 +14,5 @@
 /// (`Rewrite::Shapes::Program` `Sets`).
 pub(crate) const Const:[&str; 2] = [
 	"vs/workbench/browser/parts/titlebar/titlebarPart.js",
-
 	"vs/sessions/browser/parts/titlebarPart.js",
 ];

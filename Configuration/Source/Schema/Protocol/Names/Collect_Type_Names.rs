@@ -2,7 +2,6 @@
 
 /// Collects type reference names recursively from a type node.
 pub fn Fn(Type:&TSType<'_>, Out:&mut BBTreeSet<String>) {
-
 	match Type {
 		TSType::TSTypeReference(Reference) => {
 			if let Some(Name) = Type_Name(&Reference.type_name) {
@@ -89,9 +88,7 @@ pub fn Fn(Type:&TSType<'_>, Out:&mut BBTreeSet<String>) {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	Argument,
 	BindingPattern,
@@ -115,11 +112,8 @@ use oxc_ast::ast::{
 	TSUnionType,
 	VariableDeclarator,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::{GetSpan, Span};
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::{

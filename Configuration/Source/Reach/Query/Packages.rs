@@ -11,7 +11,6 @@ pub fn Fn(
 
 	Roots:&[(&str, &str)],
 ) -> BBTreeMap<String, BBTreeSet<String>> {
-
 	let mut Map:BBTreeMap<String, BBTreeSet<String>> = Default::default();
 
 	for (Side, Entry) in Roots {
@@ -46,7 +45,6 @@ pub fn Fn(
 				};
 
 				if Is_Builtin(Name.strip_prefix("node:").unwrap_or(&Name))
-
 					|| Name == "electron"
 				{
 					continue;
@@ -80,5 +78,4 @@ use crate::Reach::{
 	Explore::Classify::Is_Builtin::Fn as Is_Builtin,
 	Specifiers::Fn as Specifiers,
 };
-
 use super::Reachable::Fn as Reachable;

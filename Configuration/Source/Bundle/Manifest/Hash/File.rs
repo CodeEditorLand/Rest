@@ -12,7 +12,6 @@
 
 /// The byte length and lowercase SHA-256 hex digest of one file.
 pub fn Fn(Path:&Path) -> Result<(u64, String)> {
-
 	let Bytes = std::fs::read(Path)
 		.map_err(|Each| anyhow!("read {}: {Each}", Path.display()))?;
 
