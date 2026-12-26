@@ -320,6 +320,7 @@ pub fn Fn() -> Vec<Exclusion> {
 				"/extensions/simple-browser",
 				"/extensions/vscode-api-tests",
 				"/extensions/vscode-colorize-tests",
+				"/extensions/vscode-colorize-perf-tests",
 				"/extensions/vscode-test-resolver",
 				// The chat extension is a bundled `dist/` build with its own
 				// esbuild pipeline and dependency set; it is not derivable as

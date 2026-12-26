@@ -121,6 +121,7 @@ fn Components(Text:&str) -> Option<Vec<Option<u64>>> {
 
 		Out.push(Some({
 			let Eliminated:u64 = Part.parse().ok()?;
+
 			Eliminated
 		}));
 	}
