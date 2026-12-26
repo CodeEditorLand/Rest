@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Enabled() -> bool`: true only when `LAND_REACTOR_BUILD=1`; a default
-//!   build never reads or writes the cache and `Compile::Fn` keeps its existing
-//!   parse/transform/codegen/write path.
+//! - `Enabled() -> bool`: true by default; disabled only when
+//!   `LAND_REACTOR_BUILD` is `0`, `false`, `off`, `no` or `disabled`. When
+//!   disabled the build never reads or writes the cache and `Compile::Fn` keeps
+//!   its existing parse/transform/codegen/write path.
 //! - `Session::Of(File, Out, Format, Source) -> Option<Session>`: with the gate
 //!   on, resolve the process context and key one compile by the normalized
 //!   output path, the generator identity (format version, `Compile.rs` source
@@ -251,7 +252,12 @@ fn Env_U64(Name:&str) -> Option<u64> {
 
 /// Whether the reactor build cache is enabled for this process.
 pub(crate) fn Enabled() -> bool {
-	std::env::var("LAND_REACTOR_BUILD").ok().as_deref() == Some("1")
+	!std::env::var("LAND_REACTOR_BUILD").ok().is_some_and(|Value| {
+		matches!(
+			Value.trim().to_ascii_lowercase().as_str(),
+			"0" | "false" | "off" | "no" | "disabled"
+		)
+	})
 }
 
 /// Print one rest-build-cache decision or collection summary when tracing is

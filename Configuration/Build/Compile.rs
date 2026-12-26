@@ -1,17 +1,17 @@
 //! # Build::Compile: compile one TypeScript source to JavaScript
 
-/// Content-addressed compile cache (active only with `LAND_REACTOR_BUILD=1`).
+/// Content-addressed compile cache (on by default; set `LAND_REACTOR_BUILD=0` to disable).
 #[path = "Cache.rs"]
 pub(super) mod Cache;
 
 /// Compile one TypeScript source to JavaScript with the OXC pipeline, watching
 /// the source.
 ///
-/// With `LAND_REACTOR_BUILD=1` the compile is content-addressed through
+/// With the default-on cache the compile is content-addressed through
 /// `Cache`: an unchanged source, format and generator with a verified output
 /// is skipped, and a missing or altered output is restored from the cached
-/// object or recompiled. Without the gate the existing compile and write run
-/// unchanged.
+/// object or recompiled. When `LAND_REACTOR_BUILD` is explicitly disabled the
+/// existing compile and write run unchanged.
 pub(super) fn Fn(
 	Directives:&mut Build,
 
