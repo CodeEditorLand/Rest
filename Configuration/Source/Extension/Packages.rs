@@ -15,6 +15,12 @@
 //!   (mechanism: `Modules::Resolves::Fn`).
 //! - Refuses an unreadable store or a package that cannot be placed with an
 //!   error (mechanism: `anyhow::Result`/`Modules::Place::Fn`).
+//! - With `LAND_REACTOR_BUILD=1`, the placed package file tree is
+//!   content-addressed through `Incremental` and the Rest build cache: an
+//!   unchanged installed closure, names, aliases, exclusions and generator with
+//!   verified placed files skips resolution and copying; a missing or altered
+//!   placed file is restored atomically from the cached tree object or placed
+//!   again. Without the gate the existing placement runs unchanged.
 //!
 //! ## Limits
 //!
@@ -22,6 +28,11 @@
 //!   file that exists but cannot be read is an error.
 //! - Package contents and versions are not verified here; placement delegates
 //!   to `Modules::Place::Fn`.
+//! - The cache only skips the deterministic placement copy: the closure is
+//!   still resolved and every source and placed file is hashed to prove input
+//!   and output identity. Empty directories are not tracked, and a closure with
+//!   a missing required dependency, a duplicate alias or an unkeyable source
+//!   path stays on the uncached path.
 //!
 //! Because: compiled node extensions keep bare imports, and the names come from
 //! the derived rows so the package manifest gate and this placement cannot
@@ -91,9 +102,38 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 	let Destination =
 		Path::new(Paths.Target).join(Paths.Extension).join("node_modules");
 
-	crate::Modules::Place::Fn(&Names, &Destination, &Shared)
+	let Context = Rest_Cache::Context::For_Target(Path::new(Paths.Target));
+
+	Place(&Names, &Destination, &Shared, Context.as_ref())
 }
+
+/// Place one runtime package closure through the content-addressed cache when
+/// `Context` is present (the reactor build gate is on), otherwise through the
+/// existing placement path unchanged.
+pub(crate) fn Place(
+	Names:&[String],
+
+	Destination:&Path,
+
+	Aliases:&[(String, String)],
+
+	Context:Option<&Rest_Cache::Context>,
+) -> anyhow::Result<()> {
+	match Context {
+		Some(Context) => {
+			Incremental::Place(Names, Destination, Aliases, Context)
+		},
+
+		None => crate::Modules::Place::Fn(Names, Destination, Aliases),
+	}
+}
+
+/// Content-addressed reuse for the placed runtime package tree.
+mod Incremental;
+
+#[cfg(test)]
+mod Tests;
 
 use std::path::Path;
 
-use crate::Layout;
+use crate::{Compiler::BuildCache::Cache as Rest_Cache, Layout};

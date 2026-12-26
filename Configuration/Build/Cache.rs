@@ -32,6 +32,8 @@
 //!   hit/restore/miss decision as `Session::Begin` except that the caller
 //!   computes the digest of the expected output files, and `Finish(Archive)`
 //!   records a verified tree object without writing an output file itself.
+//!   Extension compilation uses the `extension-tree` namespace and runtime
+//!   package placement uses the `extension-packages` namespace.
 //! - `MUST` never fail a build because cache I/O failed: an unreadable,
 //!   malformed or unwritable manifest or object degrades to a miss/compile and
 //!   the existing output write still runs. Output write failures still
@@ -68,11 +70,15 @@
 //!
 //! - The build script's `Compile::Fn` caches single output files. Extension
 //!   compilation and CommonJS conversion use `Tree_Session` for a whole final
-//!   `.js` tree when `Extension::Compile` opts in under the same gate; the tree
-//!   archive is stored in the same `objects/` directory under its own content
-//!   digest and bounded by the same collection limits. External side-effect
-//!   stages (runtime package placement, artifact placement and manifest
-//!   derivation) never use this cache.
+//!   `.js` tree when `Extension::Compile` opts in under the same gate
+//!   (`extension-tree` namespace), and `Extension::Packages` uses it for the
+//!   placed runtime package file tree (`extension-packages` namespace): the
+//!   resolved closure's source files, names, aliases, exclusions and generator
+//!   identity key the archive, and only files the placement copies are
+//!   restored. Tree archives are stored in the same `objects/` directory under
+//!   their own content digest and bounded by the same collection limits.
+//!   Artifact placement and extension manifest derivation remain external
+//!   side-effect stages and never use this cache.
 //! - The cache directory is `LAND_REACTOR_REST_CACHE` (absolute, or relative to
 //!   the workspace root) or
 //!   `<workspace>/Target/build-reactor/rest-build-cache`; the workspace root is
