@@ -10,8 +10,10 @@
 //! - Any other callee is ignored.
 
 impl<'a, 'c> Visit<'a> for Collector<'a, 'c> {
+
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if let Some(Name) = crate::Fact::Analysis::Match::Callee::Fn(&It.callee)
+
 		{
 			match Name.as_str() {
 				"appendMenuItem" => {
@@ -31,6 +33,7 @@ impl<'a, 'c> Visit<'a> for Collector<'a, 'c> {
 }
 
 use oxc_ast::ast::CallExpression;
+
 use oxc_ast_visit::{Visit, walk};
 
 use super::Struct as Collector;

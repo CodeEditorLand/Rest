@@ -1,6 +1,7 @@
 /// A different deployment layout produces different rules, without code edits.
 #[test]
 pub fn Fn() {
+
 	let Rules =
 		Replace::Package::Rules::Fn(&Replace::Package::PackageRoot::Struct {
 			Original:"vs/../../",
@@ -9,7 +10,9 @@ pub fn Fn() {
 
 	assert!(
 		Rules.iter().all(|Each| Each.With.starts_with("'vs/../../../")),
+
 		"{:?}",
+
 		Rules
 	);
 }

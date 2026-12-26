@@ -3,6 +3,7 @@
 /// What one name's presence could be established as.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
+
 	/// The module exports the name.
 	Present,
 
@@ -14,7 +15,9 @@ pub enum Enum {
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	Declaration,
 	ImportOrExportKind,

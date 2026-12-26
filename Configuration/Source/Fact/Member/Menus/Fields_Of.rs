@@ -20,6 +20,7 @@ pub(super) fn Fn(
 
 	Consts:&BBTreeMap<String, String>,
 ) -> Option<Fields> {
+
 	let Command = Command::Fn(Text, Property::Fn(Object, "command")?, Consts);
 
 	if Command.is_empty() {
@@ -40,6 +41,7 @@ pub(super) fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use oxc_ast::ast::ObjectExpression;
 
 use super::{Command, Fields::Struct as Fields, Property, Text};

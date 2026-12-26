@@ -30,6 +30,7 @@
 ///
 /// Returns the `create_dir_all` or `copy` I/O error.
 pub fn Fn(From:&str, To:&str, Exclusions:&[&str]) -> anyhow::Result<usize> {
+
 	let mut Carried = 0usize;
 
 	for Each in walkdir::WalkDir::new(From) {
@@ -45,7 +46,9 @@ pub fn Fn(From:&str, To:&str, Exclusions:&[&str]) -> anyhow::Result<usize> {
 		let Text = Relative.to_string_lossy().replace('\\', "/");
 
 		if Exclusions.iter().any(|Each| !Each.is_empty() && Text.contains(Each))
+
 			|| crate::Classify::SourceType::Fn(&Text).is_typescript()
+
 		{
 			continue;
 		}

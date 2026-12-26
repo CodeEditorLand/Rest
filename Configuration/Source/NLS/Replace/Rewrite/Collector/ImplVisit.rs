@@ -10,6 +10,7 @@
 //! - A call with no replacement is left alone.
 
 impl<'a> Visit<'a> for Collector<'a> {
+
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if let Some(Replacement) = self.Replacement(It) {
 			self.Hits.push(Hit {
@@ -26,6 +27,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 }
 
 use oxc_ast::ast::CallExpression;
+
 use oxc_ast_visit::{Visit, walk};
 
 use super::{super::super::Contract::Hit::Struct as Hit, Struct as Collector};

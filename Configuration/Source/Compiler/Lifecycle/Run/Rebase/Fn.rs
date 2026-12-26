@@ -21,6 +21,7 @@
 /// Rewrite relative specifiers that escape `Root` so they resolve from
 /// `Destination`.
 pub fn Fn(Text:&str, File:&str, Root:&str, Destination:&Path) -> String {
+
 	let Allocator = Allocator::default();
 
 	let Kind = crate::Classify::SourceType::Fn(File);
@@ -62,6 +63,7 @@ pub fn Fn(Text:&str, File:&str, Root:&str, Destination:&Path) -> String {
 
 		let Some(Rebased) =
 			super::Rebased::Fn(Specifier, File, Root, Destination)
+
 		else {
 			continue;
 		};
@@ -69,7 +71,9 @@ pub fn Fn(Text:&str, File:&str, Root:&str, Destination:&Path) -> String {
 		if Rebased != Specifier {
 			Edits.push((
 				Literal.span.start as usize + 1,
+
 				Literal.span.end as usize - 1,
+
 				Rebased,
 			));
 		}
@@ -95,5 +99,7 @@ pub fn Fn(Text:&str, File:&str, Root:&str, Destination:&Path) -> String {
 use std::path::Path;
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::Statement;
+
 use oxc_parser::ParserReturn;

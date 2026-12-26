@@ -19,6 +19,7 @@
 /// segment of the path. `Exclude::Path` reports families and never deletes, so
 /// a match is evidence rather than an action.
 pub fn Fn(Module:&str, Pattern:&str) -> bool {
+
 	let Segments:Vec<&str> =
 		Module.split('/').filter(|Each| !Each.is_empty()).collect();
 

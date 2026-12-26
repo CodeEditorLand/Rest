@@ -7,6 +7,7 @@
 /// target cannot read as a resolved contract.
 #[test]
 pub fn Fn() {
+
 	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Dependency/Microsoft/Dependency/Editor");
 
@@ -15,6 +16,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Verdict.len(),
+
 		LibraryRest::Substitute::Contract::Registry::Registry::Fn().len()
 	);
 
@@ -31,6 +33,7 @@ pub fn Fn() {
 
 	assert!(
 		Verdict.iter().all(|(_, Present)| *Present),
+
 		"every contract's original module must exist in the pinned tree"
 	);
 }

@@ -2,6 +2,7 @@
 
 /// Collects the span of the first matching `new URL` argument.
 pub(crate) struct Struct<'a> {
+
 	pub(super) Text:&'a str,
 
 	pub(super) Found:Option<(usize, usize)>,
@@ -12,8 +13,11 @@ pub mod ImplVisit;
 pub mod Match;
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{Argument, Expression, NewExpression};
+
 use oxc_ast_visit::{Visit, walk::walk_new_expression};
+
 use oxc_span::GetSpan;
 
 use crate::{

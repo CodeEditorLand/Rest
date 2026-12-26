@@ -18,6 +18,7 @@ pub(crate) fn Fn<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Contract::Condition::Type> {
+
 	let mut Collector = Collector { Out:Vec::new(), Text };
 
 	Collector.visit_program(Program);

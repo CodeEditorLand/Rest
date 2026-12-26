@@ -1,6 +1,7 @@
 /// An anonymous default export sets `Default`.
 #[test]
 pub fn Fn() {
+
 	assert!(Surface("export default class {}\n").Default);
 }
 

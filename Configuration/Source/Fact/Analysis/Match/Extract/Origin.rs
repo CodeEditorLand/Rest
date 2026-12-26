@@ -15,5 +15,6 @@
 
 /// The `<file>:<line>` origin of one byte offset.
 pub fn Fn(Lines:&super::Index::Struct, Relative:&str, Offset:u32) -> String {
+
 	format!("{Relative}:{}", Lines.Line(Offset))
 }

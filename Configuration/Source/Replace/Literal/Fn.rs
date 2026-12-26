@@ -2,6 +2,7 @@
 
 /// Apply the rules once, or report the literals that were absent.
 pub fn Fn(Text:&str, Rules:&[Rule], Marker:Option<&str>) -> Outcome {
+
 	match Marker {
 		Some(Each) => {
 			match Text.contains(Each) {

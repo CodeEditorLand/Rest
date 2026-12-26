@@ -17,6 +17,7 @@ pub mod New;
 /// Every walked path, component by component, and how to build it.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Each walked path, component by component.
 	pub Entry:Vec<Vec<String>>,
 

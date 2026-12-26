@@ -16,6 +16,7 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	Variant:&str,
 ) -> Result<String> {
+
 	let mut Value = match Base.trim() {
 		"" => format!("/RestBundle/{Variant}/"),
 

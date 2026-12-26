@@ -2,6 +2,7 @@
 
 /// The text of one export name.
 pub(crate) fn Fn(Each:&ModuleExportName) -> String {
+
 	match Each {
 		ModuleExportName::IdentifierName(Each) => Each.name.to_string(),
 
@@ -14,7 +15,9 @@ pub(crate) fn Fn(Each:&ModuleExportName) -> String {
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	Declaration,
 	ImportOrExportKind,

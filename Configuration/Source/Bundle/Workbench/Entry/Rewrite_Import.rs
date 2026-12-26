@@ -16,6 +16,7 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	Target:&str,
 ) -> Result<String> {
+
 	let Literal = format!("await import(\"{Target}\")");
 
 	let Next = Text.replace("await import(workbenchUrl)", &Literal);

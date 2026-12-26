@@ -1,11 +1,14 @@
 /// A provider in another tree yields a parent-relative specifier.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Substitute::Materialize::Specifier::Fn(
 			"vs/platform/ipc/electron-browser/mainProcessService.js",
+
 			"vs/workbench/services/ipc/TauriMainProcessService.js",
 		),
+
 		Some(
 			"../../../workbench/services/ipc/TauriMainProcessService.js"
 				.to_string()

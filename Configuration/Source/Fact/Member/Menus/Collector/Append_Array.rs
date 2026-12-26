@@ -11,6 +11,7 @@
 //!   skipped.
 
 impl<'a, 'c> Struct<'a, 'c> {
+
 	/// Read each `{ id, item }` element of one menu item array.
 	pub(super) fn Append_Array(
 		&mut self,
@@ -27,11 +28,13 @@ impl<'a, 'c> Struct<'a, 'c> {
 
 			let Some(Expression::ObjectExpression(Item)) =
 				Property::Fn(Entry, "item")
+
 			else {
 				continue;
 			};
 
 			let Some(Fields) = Fields_Of::Fn(self.Text, Item, self.Consts)
+
 			else {
 				continue;
 			};

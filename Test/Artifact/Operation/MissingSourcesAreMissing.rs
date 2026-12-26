@@ -1,12 +1,16 @@
 /// A candidate whose source does not exist reports `Missing`.
 #[test]
 pub fn Fn() {
+
 	let Root = Root("Missing");
 
 	let Outcome = Artifact::Operation::Fn::Fn(&[File(
 		&Root.join("absent.js"),
+
 		&Root.join("out/Module.js"),
+
 		false,
+
 		true,
 	)]);
 

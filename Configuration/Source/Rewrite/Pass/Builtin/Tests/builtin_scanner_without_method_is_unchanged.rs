@@ -3,6 +3,7 @@
 /// A module without the method is left unchanged.
 #[test]
 fn builtin_scanner_without_method_is_unchanged() {
+
 	let Dir = std::env::temp_dir()
 		.join(format!("rest-builtin-rewrite-absent-{}", std::process::id()));
 
@@ -24,7 +25,9 @@ fn builtin_scanner_without_method_is_unchanged() {
 
 	assert_eq!(
 		std::fs::read_to_string(&Path).unwrap(),
+
 		"class X {}\n",
+
 		"the module is untouched"
 	);
 

@@ -12,6 +12,7 @@
 /// One menu item's `command`, `group` and `when` read from an object that
 /// carries them directly.
 pub(super) struct Struct {
+
 	pub(super) Command:String,
 
 	pub(super) Group:String,

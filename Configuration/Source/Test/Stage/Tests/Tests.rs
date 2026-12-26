@@ -19,6 +19,7 @@ use super::{Harness, Layer};
 
 #[test]
 fn Layer_Is_Read_After_The_First_Test_Segment() {
+
 	assert_eq!(Layer::Fn("vs/base/test/common/strings.test"), "common");
 
 	assert_eq!(Layer::Fn("vs/base/test/browser/dom.test"), "browser");
@@ -34,8 +35,10 @@ fn Layer_Is_Read_After_The_First_Test_Segment() {
 
 #[test]
 fn Harness_Files_Are_The_Staged_Set() {
+
 	assert_eq!(
 		Harness::Files,
+
 		&["harness.html", "runner.js", "bridge.js", "assert.js"][..]
 	);
 }

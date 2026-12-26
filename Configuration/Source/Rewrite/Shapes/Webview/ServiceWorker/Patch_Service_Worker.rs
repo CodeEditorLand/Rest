@@ -2,6 +2,7 @@
 
 /// Default `disableServiceWorker` and soften the handshake checks.
 pub(crate) fn Fn(Text:&str) -> Step {
+
 	match Text.contains(Marker_Service_Worker) {
 		true => {
 			return Step::Skipped;
@@ -29,6 +30,7 @@ pub(crate) fn Fn(Text:&str) -> Step {
 			None => {
 				return Step::Refused(format!(
 					"webview service-worker patch: anchor '{}' is absent",
+
 					Name
 				));
 			},

@@ -13,6 +13,7 @@
 
 /// One motif occurrence in one module.
 pub struct Struct {
+
 	/// The callee name of the call.
 	pub Motif:String,
 

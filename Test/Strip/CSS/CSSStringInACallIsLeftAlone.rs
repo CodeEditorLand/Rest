@@ -1,9 +1,11 @@
 /// A `.css` string inside a call is left `None`.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Strip::CSS::Fn("load('./a.css');\n", "Module.js")
 			.expect("the module parses"),
+
 		None
 	);
 }

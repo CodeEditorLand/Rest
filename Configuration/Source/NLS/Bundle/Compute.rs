@@ -14,6 +14,7 @@
 //! - Does not sort entries before hashing; insertion order affects `Hash`.
 
 impl Struct {
+
 	/// Seal the digest of the current entries.
 	pub fn Compute(&mut self) {
 		let mut Hasher = DefaultHasher::new();

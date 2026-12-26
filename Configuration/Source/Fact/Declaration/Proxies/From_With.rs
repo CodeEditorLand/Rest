@@ -23,6 +23,7 @@ pub fn Fn<'a>(
 
 	Kinds:&[Store::Knowledge::FactKind::Type],
 ) -> Vec<Store::Contract::Proxy::Type> {
+
 	crate::Fact::Analysis::Match::Entry::From::Fn(Text, Program, Kinds)
 		.into_iter()
 		.filter(|Hit| Hit.ID == "Proxies")

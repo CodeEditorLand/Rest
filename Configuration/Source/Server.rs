@@ -20,7 +20,7 @@
 //!   (`vs/workbench/browser/CELExposeAccessor.js`, the module
 //!   `Expose::Patch::Fn::Fn` imports), and the `Substitute::Install` (the
 //!   telemetry, update and extension-gallery providers), the
-//!   `Builtin`/`Search`/`Telemetry`/`ExtHostShim`/`Asset` passes; each is
+//!   `Builtin`/`Search`/`Telemetry`/`Asset` passes; each is
 //!   marker- or content-guarded and skipped by `Disable`.
 //! - `MUST` omit the `vsda` package from the placed runtime dependencies and
 //!   print `vsda\tomitted` naming the consequence (mechanism: the package
@@ -71,4 +71,5 @@ pub mod Build;
 pub mod Tree;
 
 pub use Build::*;
+
 pub use Tree::*;

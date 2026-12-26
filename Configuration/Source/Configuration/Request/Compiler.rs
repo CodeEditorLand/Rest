@@ -32,6 +32,7 @@ pub mod JSX;
 /// The compiler's typed options.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
+
 	/// Target ECMAScript version (for example `esnext`).
 	pub Target:String,
 

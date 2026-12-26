@@ -2,12 +2,16 @@
 /// `Original`.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Substitute::Infer::Verify::Fn(
 			&Electron(),
+
 			&Surface("export class Renamed {}\n"),
+
 			&Surface("export class TauriMainProcessService {}\n")
 		),
+
 		vec![Substitute::Infer::Gap::Struct {
 			Side:"Original",
 

@@ -3,6 +3,7 @@
 /// What one replacement pass did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
+
 	/// The text changed; these literals were absent and were not applied.
 	Changed {
 		/// The new text.

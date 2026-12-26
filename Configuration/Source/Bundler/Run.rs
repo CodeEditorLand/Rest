@@ -2,6 +2,7 @@
 
 /// Run one Rolldown bundle.
 pub fn Fn(Options:Options) -> Result<(), String> {
+
 	let Resolve = match Options.Alias.is_empty() {
 		true => None,
 
@@ -42,8 +43,11 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 
 					Box::pin(async move {
 						let Bare = !Specifier.starts_with('.')
+
 							&& !Specifier.starts_with('/')
+
 							&& !Specifier.starts_with('\\')
+
 							&& !(Specifier.len() > 1
 								&& Specifier.as_bytes()[1] == b':');
 
@@ -52,6 +56,7 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 								.iter()
 								.any(|Pattern| Match_Pattern(Pattern, &Specifier)))
 					})
+
 						as std::pin::Pin<
 							Box<
 								dyn std::future::Future<

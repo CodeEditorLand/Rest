@@ -1,8 +1,10 @@
 /// Replacing a module with itself is refused.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Reason(&Contract("vs/platform/service.js", "vs/platform/service.js")),
+
 		"a substitution must replace one module with another"
 	);
 }

@@ -2,12 +2,14 @@
 /// number of maps removed.
 #[test]
 pub fn Fn() {
+
 	let Fixture = Fixture::New("maps");
 
 	let Module = Fixture.At("out/module.js");
 
 	Write(
 		&Path::new(&Module),
+
 		"export const A = 1;\n//# sourceMappingURL=module.js.map\n",
 	);
 
@@ -16,6 +18,7 @@ pub fn Fn() {
 	assert_eq!(
 		LibraryRest::Server::Map::Fn(&[PathBuf::from(&Module)])
 			.expect("maps dropped"),
+
 		1
 	);
 

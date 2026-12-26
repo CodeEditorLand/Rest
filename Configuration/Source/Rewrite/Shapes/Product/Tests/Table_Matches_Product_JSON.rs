@@ -4,6 +4,7 @@
 /// `Element/Sky/Public/product.json` declares today.
 #[test]
 fn Table_Matches_Product_JSON() {
+
 	let Path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
 		.join("../Sky/Public/product.json");
 
@@ -22,12 +23,19 @@ fn Table_Matches_Product_JSON() {
 
 	let Expect = [
 		("Code - OSS", Field("nameLong")),
+
 		("code-oss", Field("applicationName")),
+
 		(".vscode-oss", Field("dataFolderName")),
+
 		(".vscode-oss-shared", Field("sharedDataFolderName")),
+
 		("code-server-oss", Field("serverApplicationName")),
+
 		(".vscode-server-oss", Field("serverDataFolderName")),
+
 		("com.visualstudio.code.oss", Field("darwinBundleIdentifier")),
+
 		("code-oss://", format!("{}://", Field("urlProtocol"))),
 	];
 
@@ -37,7 +45,9 @@ fn Table_Matches_Product_JSON() {
 				.iter()
 				.find(|(Each, _)| *Each == From)
 				.map(|(_, Each)| *Each),
+
 			Some(To.as_str()),
+
 			"the table maps `{From}` to product.json's value"
 		);
 	}

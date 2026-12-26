@@ -2,6 +2,7 @@
 
 /// Realise the server tree's placements, in order.
 pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
+
 	let List = Candidate::Fn::Fn(Paths);
 
 	let mut Placed = 0usize;
@@ -46,6 +47,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 	println!(
 		"\nArtifact: {} published, {} unchanged, {} failed",
+
 		Placed, Unchanged, Failed
 	);
 
@@ -64,4 +66,5 @@ use crate::{
 	Artifact::{Model::Outcome::Enum as Outcome, Operation},
 	Layout,
 };
+
 use super::Candidate;

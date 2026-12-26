@@ -1,6 +1,7 @@
 /// A receiver rule folds `this.productService.<Member>` to its literal.
 #[test]
 pub fn Fn() {
+
 	let Rules = [Define::Rule::Struct {
 		Export:String::new(),
 
@@ -17,7 +18,9 @@ pub fn Fn() {
 
 	let Out = Define::Fn::Fn(
 		"class C { m() { return this.productService.dataFolderName; } }\n",
+
 		"vs/platform/environment/common/environmentService.js",
+
 		&Rules,
 	)
 	.expect("parses")

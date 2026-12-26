@@ -8,6 +8,7 @@
 /// difference between two layouts, applied to four names.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// The layout the source was written for.
 	pub Original:&'static str,
 

@@ -21,6 +21,7 @@
 pub fn Fn(
 	Sources:&[(&std::path::Path, &str)],
 ) -> bbtree::unsync::BBTreeMap<String, String> {
+
 	let mut Out:bbtree::unsync::BBTreeMap<String, String> =
 		bbtree::unsync::BBTreeMap::new();
 
@@ -33,7 +34,9 @@ pub fn Fn(
 
 		let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 			&Allocator,
+
 			Text,
+
 			&Path.to_string_lossy(),
 		);
 

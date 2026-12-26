@@ -2,6 +2,7 @@
 
 /// Whether an object pattern's keys name the property.
 pub(crate) fn Fn(Object:&ObjectPattern<'_>, Property:&str) -> bool {
+
 	for Each in &Object.properties {
 		match &Each.key {
 			oxc_ast::ast::PropertyKey::StaticIdentifier(Ident) => {
@@ -24,6 +25,7 @@ pub(crate) fn Fn(Object:&ObjectPattern<'_>, Property:&str) -> bool {
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -35,7 +37,9 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::SourceType;
 
 use crate::Patch;

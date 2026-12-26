@@ -4,7 +4,7 @@
 //!
 //! - `Apply_Tree_Rewrites(&self) -> Result<usize, String>`: runs the substitute
 //!   pass, the file-level rewrites (`Builtin`, `Search`, `Telemetry`,
-//!   `ExtHostShim`, `Asset`), the payload pass, the accessor pass over the
+//!   `Asset`), the payload pass, the accessor pass over the
 //!   tree; returns how many files changed.
 //!
 //! ## Limits
@@ -13,6 +13,7 @@
 //!   file-level rewrites run over the tree.
 
 impl Runner {
+
 	/// Apply the file-level rewrites that own one module each (`Builtin`,
 	/// `Search`, `Telemetry`), the payload pass (`Payload::Files`) and the
 	/// accessor pass (`Expose::Files`) and the substitute pass
@@ -42,14 +43,13 @@ impl Runner {
 		let Telemetry =
 			crate::Rewrite::Pass::Telemetry::Files::Fn(&Out, Disable);
 
-		let ExtHostShim =
-			crate::Rewrite::Pass::ExtHostShim::Files::Fn(&Out, Disable);
-
 		let Asset = crate::Rewrite::Pass::Asset::Files::Fn(&Out, Disable);
 
 		let Payloads = crate::Rewrite::Shapes::Payload::Apply::Files::Fn(
 			&Out,
+
 			Disable,
+
 			Flag!("DisableUIFixes"),
 		);
 
@@ -58,7 +58,6 @@ impl Runner {
 		Ok(Builtins.Written.len()
 			+ Searches.Written.len()
 			+ Telemetry.Written.len()
-			+ ExtHostShim.Written.len()
 			+ Asset.Written.len()
 			+ Payloads.Written.len()
 			+ Accessor.Written.len()

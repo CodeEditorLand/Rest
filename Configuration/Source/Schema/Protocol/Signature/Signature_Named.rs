@@ -3,6 +3,7 @@
 /// Builds a host method signature with the exact method name, setting `Event`
 /// (`$on*`) and `Register` (`$register*`) flags.
 pub fn Fn(Name:&str, Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
+
 	let mut Params:Vec<Param_Signature> = Vec::new();
 
 	let mut Param_Types:BBTreeSet<String> = BBTreeSet::new();
@@ -16,6 +17,7 @@ pub fn Fn(Name:&str, Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
 
 				crate::Schema::Collect::Slice::Fn(
 					Text,
+
 					Annotation.type_annotation.span(),
 				)
 			},
@@ -45,6 +47,7 @@ pub fn Fn(Name:&str, Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
 
 				crate::Schema::Collect::Slice::Fn(
 					Text,
+
 					Annotation.type_annotation.span(),
 				)
 			},
@@ -57,6 +60,7 @@ pub fn Fn(Name:&str, Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
 		Params.push(Param_Signature {
 			Name:crate::Schema::API::Pattern_Name::Fn(
 				&Rest.rest.argument,
+
 				Text,
 			),
 
@@ -111,7 +115,9 @@ pub fn Fn(Name:&str, Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	Argument,
 	BindingPattern,
@@ -135,8 +141,11 @@ use oxc_ast::ast::{
 	TSUnionType,
 	VariableDeclarator,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::{GetSpan, Span};
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::{

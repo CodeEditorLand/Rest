@@ -1,9 +1,12 @@
 /// Every rule applies, the marker is prepended and no `vs/../../` path remains.
 #[test]
 pub fn Fn() {
+
 	let Text = match Replace::Literal::Fn::Fn(
 		Source,
+
 		&Replace::Package::NodeModules::Fn(),
+
 		Some(Replace::Package::NodeModulesMarker::Const),
 	) {
 		Replace::Literal::Outcome::Enum::Changed { Text, Absent } => {

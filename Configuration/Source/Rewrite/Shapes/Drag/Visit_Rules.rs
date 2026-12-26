@@ -2,6 +2,7 @@
 
 /// Visit every rule in a list, descending into at-rule bodies.
 pub(crate) fn Fn(Rules:&CssRuleList<'_>, Out:&mut Selectors) {
+
 	for Rule in &Rules.0 {
 		match Rule {
 			CssRule::Style(Style) => {

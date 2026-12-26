@@ -1,16 +1,23 @@
 /// Each moved contract materialises with its expected relative specifier.
 #[test]
 pub fn Fn() {
+
 	let Expected:Vec<(&str, &str)> = vec![
 		("Rest.TelemetryService", "./CELTelemetryService.js"),
+
 		("Rest.ExtensionGalleryService", "./CELGalleryService.js"),
+
 		("Rest.BrowserSearchService", "../common/CELSearchService.js"),
+
 		(
 			"Rest.ExtensionScannerService",
+
 			"../common/CELExtensionsScannerService.js",
 		),
+
 		(
 			"Rest.BrowserExtensionScannerService",
+
 			"../common/CELExtensionsScannerService.js",
 		),
 	];

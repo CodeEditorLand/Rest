@@ -1,10 +1,12 @@
 /// The class name inside its static block becomes `this` under the marker.
 #[test]
 pub fn Fn() {
+
 	let Text = match StaticBlock::Fn::Fn(
 		"class A {\n    static {\n        A.start();\n    }\n}\n",
 	)
 	.expect("the module parses")
+
 	{
 		StaticBlock::Outcome::Enum::Rewritten(Each) => Each,
 

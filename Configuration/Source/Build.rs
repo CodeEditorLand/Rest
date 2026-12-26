@@ -36,6 +36,7 @@ pub async fn Fn(
 
 	Output:Option<&str>,
 ) -> Result<BBTreeMap<u64, (String, String)>, Box<dyn std::error::Error>> {
+
 	let Source = Path::new(Entry);
 
 	if !Source.is_file() {
@@ -56,6 +57,7 @@ pub async fn Fn(
 								|| {
 									std::io::Error::other(format!(
 										"{}: no file name",
+
 										Source.display()
 									))
 								},
@@ -68,6 +70,7 @@ pub async fn Fn(
 					PathBuf::from(Source.file_name().ok_or_else(|| {
 						std::io::Error::other(format!(
 							"{}: no file name",
+
 							Source.display()
 						))
 					})?)
@@ -83,6 +86,7 @@ pub async fn Fn(
 	let Text = std::fs::read_to_string(Source).map_err(|Cause| {
 		std::io::Error::other(format!(
 			"Cannot read {}: {Cause}",
+
 			Source.display()
 		))
 	})?;

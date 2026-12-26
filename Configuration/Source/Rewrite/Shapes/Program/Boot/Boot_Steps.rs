@@ -3,6 +3,7 @@
 /// The programs and shapes for `code/electron-browser/workbench/workbench.js`.
 pub(crate) const Const:[Step; 6] = [
 	Step {
+
 		Find:Find::Module,
 
 		Place:Place::Prepend,
@@ -11,9 +12,12 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Boot_Listeners,
 	},
+
 	Step {
+
 		Find:Find::Variable_Await_Call(
 			"configuration",
+
 			"resolveWindowConfiguration",
 		),
 
@@ -23,7 +27,9 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Boot_ResolveConfig,
 	},
+
 	Step {
+
 		Find:Find::Call_Statement("setupNLS"),
 
 		Place:Place::Before,
@@ -32,7 +38,9 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Boot_Backfill,
 	},
+
 	Step {
+
 		Find:Find::Variable_Await_Import("result"),
 
 		Place:Place::Before,
@@ -41,7 +49,9 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Boot_ImportModule,
 	},
+
 	Step {
+
 		Find:Find::Variable_Await_Import("result"),
 
 		Place:Place::After,
@@ -50,7 +60,9 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Boot_ImportDone,
 	},
+
 	Step {
+
 		Find:Find::Member_Call_Statement("result", "main"),
 
 		Place:Place::Replace,
@@ -62,6 +74,7 @@ pub(crate) const Const:[Step; 6] = [
 ];
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -73,7 +86,9 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::SourceType;
 
 use crate::{

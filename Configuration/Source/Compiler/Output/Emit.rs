@@ -20,6 +20,7 @@ pub mod Fn;
 
 /// The emitted module and its map, when one was produced.
 pub struct Struct {
+
 	/// The JavaScript text, ready to write.
 	pub Code:String,
 

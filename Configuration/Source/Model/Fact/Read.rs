@@ -32,6 +32,7 @@ pub fn Fn<T>(
 ) -> Result<Vec<T>, String>
 where
 	T: serde::de::DeserializeOwned, {
+
 	if Legacy::Fn() && Store.is_file() {
 		return From_Store(Store);
 	}

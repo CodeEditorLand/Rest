@@ -4,6 +4,7 @@
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
+
 	/// Exported top-level interfaces whose name ends with `Shape`.
 	pub Shapes:usize,
 
@@ -37,7 +38,9 @@ pub struct Struct {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	BindingPattern,
 	CallExpression,
@@ -50,7 +53,9 @@ use oxc_ast::ast::{
 	TSSignature,
 	VariableDeclarationKind,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Collect::Key_Name::Fn as Key_Name;

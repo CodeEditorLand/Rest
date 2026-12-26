@@ -2,6 +2,7 @@
 /// would leave every mapping stale.
 #[test]
 pub fn Fn() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Source = Directory.path().join("sample.ts");

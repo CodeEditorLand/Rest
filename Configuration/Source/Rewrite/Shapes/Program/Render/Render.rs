@@ -4,6 +4,7 @@
 /// drop the trailing `;` a statement program carries so it can stand in an
 /// expression position.
 pub fn Fn(Program:&str, Anchor:&str, Values:&[(&str, &str)]) -> String {
+
 	Render_Program(Program, Anchor, Values)
 		.trim_end()
 		.trim_end_matches(';')
@@ -11,6 +12,7 @@ pub fn Fn(Program:&str, Anchor:&str, Values:&[(&str, &str)]) -> String {
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -22,7 +24,9 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::SourceType;
 
 use crate::{

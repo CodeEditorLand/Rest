@@ -11,6 +11,7 @@
 
 /// Whether one segment matches one pattern segment, with `*` inside it.
 pub(super) fn Fn(Name:&str, Pattern:&str) -> bool {
+
 	let Name:Vec<char> = Name.chars().collect();
 
 	let Pattern:Vec<char> = Pattern.chars().collect();

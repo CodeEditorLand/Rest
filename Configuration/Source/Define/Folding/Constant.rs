@@ -2,6 +2,7 @@
 
 /// Evaluate an expression to a constant, when every operand is one.
 pub(in crate::Define) fn Fn(Expr:&Expression<'_>) -> Option<Const> {
+
 	match Expr {
 		Expression::BooleanLiteral(Each) => Some(Const::Bool(Each.value)),
 
@@ -16,6 +17,7 @@ pub(in crate::Define) fn Fn(Expr:&Expression<'_>) -> Option<Const> {
 		Expression::Identifier(Each) => {
 			match Each.name.as_str() == "undefined"
 				&& Each.reference_id.get().is_some()
+
 			{
 				true => Some(Const::Undefined),
 
@@ -137,6 +139,7 @@ pub(in crate::Define) fn Fn(Expr:&Expression<'_>) -> Option<Const> {
 }
 
 use oxc_ast::ast::Expression;
+
 use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
 
 use super::Const::Enum as Const;

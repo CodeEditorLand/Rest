@@ -1,8 +1,10 @@
 /// A provider outside the module root yields `None`.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Substitute::Materialize::Specifier::Fn("vs/a.js", "other/b.js"),
+
 		None
 	);
 }

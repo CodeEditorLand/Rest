@@ -9,6 +9,7 @@
 //! - It borrows the stored text; it does not normalise it.
 
 impl Enum {
+
 	/// The key text, without translator metadata.
 	pub fn As_str(&self) -> &str {
 		match self {

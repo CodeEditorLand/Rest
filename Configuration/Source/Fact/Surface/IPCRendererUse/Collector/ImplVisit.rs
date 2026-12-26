@@ -11,6 +11,7 @@
 //!   recognised.
 
 impl<'a> Visit<'a> for Collector<'a> {
+
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if let Expression::StaticMemberExpression(Member) = &It.callee {
 			if (match &Member.object {
@@ -18,6 +19,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 				_ => None,
 			}) == Some("ipcRenderer")
+
 			{
 				let Method = Member.property.name.as_str();
 
@@ -69,6 +71,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 }
 
 use oxc_ast::ast::{CallExpression, Expression};
+
 use oxc_ast_visit::{Visit, walk};
 
 use super::Struct as Collector;

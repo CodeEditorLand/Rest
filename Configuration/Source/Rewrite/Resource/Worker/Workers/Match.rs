@@ -1,6 +1,7 @@
 //! # Rewrite::Resource::Worker::Workers::Match: Match
 
 impl<'a> Struct<'a> {
+
 	/// Record one construction when it names a worker entry.
 	pub(crate) fn Match(&mut self, Node:&NewExpression) {
 		match match &Node.callee {
@@ -77,9 +78,12 @@ impl<'a> Struct<'a> {
 			Some(Each) => {
 				self.Found.push((
 					Span.start as usize,
+
 					Span.end as usize,
+
 					crate::Rewrite::Shapes::Program::Worker::Worker_URL_For::Fn(
 						Witness().Application,
+
 						&Each,
 					),
 				))
@@ -91,8 +95,11 @@ impl<'a> Struct<'a> {
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{Argument, Expression, NewExpression};
+
 use oxc_ast_visit::{Visit, walk::walk_new_expression};
+
 use oxc_span::GetSpan;
 
 use crate::{
@@ -105,4 +112,5 @@ use crate::{
 		},
 	},
 };
+
 use super::Struct;

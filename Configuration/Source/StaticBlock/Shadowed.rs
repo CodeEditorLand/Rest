@@ -9,6 +9,7 @@
 /// yet seen. `Fn` does not consult it: references are matched by resolved
 /// symbol through `Scoping`.
 pub(super) fn Fn(Body:&[Statement]) -> bbtree::unsync::BBTreeSet<String> {
+
 	let mut Names:bbtree::unsync::BBTreeSet<String> =
 		bbtree::unsync::BBTreeSet::new();
 

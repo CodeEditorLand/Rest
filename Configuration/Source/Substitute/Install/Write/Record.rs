@@ -2,6 +2,7 @@
 
 /// Record one outcome in the report.
 pub(crate) fn Fn(Report:&mut Report, Path:&Path, Outcome:Outcome) {
+
 	match Outcome {
 		Outcome::Written => Report.Written.push(Path.to_path_buf()),
 

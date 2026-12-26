@@ -29,6 +29,7 @@ pub fn Fn<'a>(
 
 	Relative:&str,
 ) -> Vec<Common::Agent::Directory::Type::Row::Struct> {
+
 	let mut Constants:BTreeMap<String, String> = BTreeMap::new();
 
 	let mut Out:Vec<Common::Agent::Directory::Type::Row::Struct> = Vec::new();
@@ -40,6 +41,7 @@ pub fn Fn<'a>(
 	for Each in &Program.body {
 		let Some(Decl) =
 			crate::Fact::Analysis::Match::Extract::Declaration::Fn(Each)
+
 		else {
 			continue;
 		};
@@ -81,7 +83,9 @@ pub fn Fn<'a>(
 
 				Origin:crate::Fact::Analysis::Match::Extract::Origin::Fn(
 					&Lines,
+
 					Relative,
+
 					Init.span().start,
 				),
 			});
@@ -92,6 +96,7 @@ pub fn Fn<'a>(
 	for Each in &Program.body {
 		let Some(Decl) =
 			crate::Fact::Analysis::Match::Extract::Declaration::Fn(Each)
+
 		else {
 			continue;
 		};
@@ -189,6 +194,7 @@ use oxc_ast::ast::{
 	Program,
 	PropertyKey,
 };
+
 use oxc_span::GetSpan;
 
 use super::{

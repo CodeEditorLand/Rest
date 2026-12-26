@@ -3,6 +3,7 @@
 /// Where the program goes relative to the match.
 #[derive(Debug, Clone, Copy)]
 pub enum Enum {
+
 	/// At the top of the module.
 	Prepend,
 
@@ -20,6 +21,7 @@ pub enum Enum {
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -31,7 +33,9 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::SourceType;
 
 use crate::Patch;

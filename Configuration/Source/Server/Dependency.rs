@@ -37,6 +37,7 @@ pub fn Fn(
 
 	Out:&str,
 ) -> anyhow::Result<Vec<Package::Struct::Struct>> {
+
 	let Manifest = Read!(Join!(Paths.Dependency, "package.json"));
 
 	let Parsed:serde_json::Value = serde_json::from_str(&Manifest)?;
@@ -45,6 +46,7 @@ pub fn Fn(
 		R!(Parsed |> Key("dependencies") |> Objected).ok_or_else(|| {
 			anyhow::anyhow!(
 				"no `dependencies` in {}/package.json",
+
 				Paths.Dependency
 			)
 		})?;
@@ -105,6 +107,7 @@ pub fn Fn(
 
 					let _ = Referenced.insert(
 						Name.clone(),
+
 						Package::Struct::Struct { Name, Version, Sides:Set },
 					);
 				},

@@ -1,8 +1,10 @@
 /// A renamed export is re-exported as `Provider as Original`.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Substitute::Materialize::Fn(&Electron()),
+
 		Substitute::Type::Materialization::Enum::Ok {
 			Specifier:"./TauriMainProcessService.js".to_string(),
 

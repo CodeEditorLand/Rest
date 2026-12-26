@@ -15,6 +15,7 @@
 
 /// Whether a block calls into the generated `EffectClaims` module.
 pub fn Fn(Block:&syn::Block) -> bool {
+
 	struct Seek {
 		/// True once a path naming `EffectClaims` is seen.
 		Found:bool,
@@ -28,6 +29,7 @@ pub fn Fn(Block:&syn::Block) -> bool {
 				.segments
 				.iter()
 				.any(|Each| Each.ident == "EffectClaims")
+
 			{
 				self.Found = true;
 			}

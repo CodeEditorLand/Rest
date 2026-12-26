@@ -1,6 +1,7 @@
 /// Each declared kind matches its fixture and the four named keys are exact.
 #[test]
 pub fn Fn() {
+
 	let Source = r#"
 registerCommand('workbench.action.foo', () => {});
 
@@ -28,7 +29,9 @@ MenuRegistry.appendMenuItem(MenuId.X, { command: 'menu', group: 'g' });
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
+
 		Source,
+
 		SourceType::ts(),
 	);
 
@@ -53,7 +56,9 @@ MenuRegistry.appendMenuItem(MenuId.X, { command: 'menu', group: 'g' });
 	for Kind in &Kinds {
 		assert!(
 			Hits.iter().any(|Each| Each.ID == Kind.ID),
+
 			"declared kind `{}` matched nothing",
+
 			Kind.ID
 		);
 	}
@@ -93,5 +98,7 @@ MenuRegistry.appendMenuItem(MenuId.X, { command: 'menu', group: 'g' });
 }
 
 use LibraryRest::Fact::Analysis::{Kinds, Match};
+
 use oxc_allocator::Allocator;
+
 use oxc_span::SourceType;

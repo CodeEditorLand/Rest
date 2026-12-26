@@ -34,6 +34,7 @@ pub mod Parse;
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
+
 	/// Exported top-level interface names, in source order.
 	#[serde(default)]
 	pub Interfaces:Vec<String>,
@@ -72,6 +73,7 @@ pub struct Struct {
 use std::path::Path;
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	Declaration,
 	Statement,
@@ -81,4 +83,5 @@ use oxc_ast::ast::{
 	VariableDeclaration,
 	VariableDeclarationKind,
 };
+
 use serde::{Deserialize, Serialize};

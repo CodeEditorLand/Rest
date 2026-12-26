@@ -2,12 +2,16 @@
 /// `NotOwned`.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Disable::Fn::Fn(
 			&Witness(),
+
 			"vendor/update.contribution.js",
+
 			"export function register() {}\n",
 		),
+
 		Disable::Outcome::Enum::NotOwned
 	);
 }

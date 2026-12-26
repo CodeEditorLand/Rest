@@ -2,6 +2,7 @@
 
 /// One write attempt.
 pub(crate) enum Enum {
+
 	/// The file now holds the target bytes.
 	Written,
 

@@ -2,8 +2,10 @@
 /// resource named.
 #[test]
 pub fn Fn() {
+
 	match Plan::Fn::Fn(&[
 		Pass("A", &[], &[], &["Y"]),
+
 		Pass("B", &[], &[], &["Y"]),
 	]) {
 		Err(Plan::Refusal::Enum::UnorderedConflict {
@@ -25,6 +27,7 @@ pub fn Fn() {
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use LibraryRest::Plan;
 
 use crate::Support::{Names::Fn as Names, Pass::Fn as Pass, Wave::Fn as Wave};

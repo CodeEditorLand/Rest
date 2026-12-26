@@ -3,6 +3,7 @@
 /// A constant value the folder can reason about.
 #[derive(Clone, Debug, PartialEq)]
 pub(super) enum Enum {
+
 	Bool(bool),
 
 	Number(f64),

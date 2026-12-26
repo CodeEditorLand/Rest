@@ -32,6 +32,7 @@ pub mod New;
 /// Every string one language receives.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
+
 	/// The language code (for example `en`, `de`, `fr`).
 	pub Language:String,
 

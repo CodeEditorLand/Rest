@@ -13,6 +13,7 @@
 //! - The struct does not discover a root; `Entry` is passed in by the caller.
 
 impl Default for Struct {
+
 	fn default() -> Self {
 		Self {
 			Config:Compiler::Struct::default(),
@@ -38,4 +39,5 @@ impl Default for Struct {
 }
 
 use crate::Configuration::Request::Compiler;
+
 use super::Struct;

@@ -1,26 +1,43 @@
 #[test]
 pub fn Fn() {
+
 	let Script = [
 		"Start", "Change", "Compile", "Compiled", "Realized", "Applied",
+
 		"Change", "Compile", "Fail", "Retry", "Resume", "Change", "Ignore",
+
 		"Stop",
 	];
 
 	let Expected = vec![
 		"Idle",
+
 		"Watching",
+
 		"Classified",
+
 		"Compiling",
+
 		"Realizing",
+
 		"Applying",
+
 		"Watching",
+
 		"Classified",
+
 		"Compiling",
+
 		"Failed",
+
 		"Backoff",
+
 		"Watching",
+
 		"Classified",
+
 		"Watching",
+
 		"Idle",
 	];
 
@@ -30,7 +47,9 @@ pub fn Fn() {
 
 	assert_eq!(
 		First,
+
 		Replay(&Script),
+
 		"the same events must yield the same trace"
 	);
 

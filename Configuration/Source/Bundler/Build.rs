@@ -13,6 +13,7 @@ pub fn Fn(
 
 	Wind:Option<&Path>,
 ) -> Result<(), String> {
+
 	if !Bundle {
 		let Source = std::fs::read_to_string(Entry)
 			.map_err(|Each| format!("read {}: {Each}", Entry.display()))?;
@@ -41,6 +42,7 @@ pub fn Fn(
 
 	Options.Alias = vec![(
 		String::from("@codeeditorland/wind"),
+
 		Wind.to_string_lossy().to_string(),
 	)];
 

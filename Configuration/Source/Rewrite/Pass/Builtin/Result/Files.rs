@@ -2,6 +2,7 @@
 
 /// Rewrite the builtin extensions scanners under `Root` to read the manifest.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
+
 	if Skip {
 		return Report::default();
 	}
@@ -14,6 +15,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	if let Ok(Text) = std::fs::read_to_string(&Path) {
 		if let (Some(Start), Some(Body)) = (Text.find(Signature), Replacement())
+
 		{
 			match Block_End(&Text, Start) {
 				Some(End) => {
@@ -54,6 +56,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		// (TDZ-broken) patch that gets repaired below.
 		let Placed =
 			match (MarkerAt, Text.find("let ExtensionsScannerService = class"))
+
 			{
 				(Some(At), Some(Class)) => At > Class,
 
@@ -77,6 +80,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 			}
 		} else if let (Some(Import), Some(_Export)) =
 			(Text.find(ElectronImportAnchor), Text.find(ElectronExportAnchor))
+
 		{
 			let Base = match MarkerAt {
 				Some(At) => {
@@ -102,19 +106,26 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 			if std::fs::write(
 				&Electron,
+
 				format!(
 					"{}\n{}",
+
 					format!(
 						"{}{}{}",
+
 						&Base[..ImportEnd],
+
 						ElectronImports,
+
 						&Base[ImportEnd..]
 					)
 					.trim_end(),
+
 					ElectronWrapper
 				),
 			)
 			.is_ok()
+
 			{
 				Report.Written.push(Electron);
 			}

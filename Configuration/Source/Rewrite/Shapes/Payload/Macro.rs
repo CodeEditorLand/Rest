@@ -3,11 +3,15 @@
 /// Include one compiled payload program from
 /// `OUT_DIR/Rewrite/Program/Payload`.
 macro_rules! Payload {
+
 	($Path:literal) => {
 		include_str!(concat!(
 			env!("OUT_DIR"),
+
 			"/Rewrite/Program/Payload/",
+
 			$Path,
+
 			".js"
 		))
 	};

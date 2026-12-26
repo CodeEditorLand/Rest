@@ -1,13 +1,17 @@
 /// A module no rule names returns `Ok(None)`.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Define::Fn::Fn(
 			"export const X = 1;\n",
+
 			"vs/base/common/other.js",
+
 			&[Rule()]
 		)
 		.expect("parses"),
+
 		None
 	);
 }

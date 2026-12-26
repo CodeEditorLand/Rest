@@ -1,12 +1,16 @@
 /// A module already holding the inert body reports `AlreadyDisabled`.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Disable::Fn::Fn(
 			&Witness(),
+
 			"vs/workbench/contrib/update/browser/update.contribution.js",
+
 			Disable::Body::Const,
 		),
+
 		Disable::Outcome::Enum::AlreadyDisabled
 	);
 }

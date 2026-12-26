@@ -2,6 +2,7 @@
 
 /// The exclusive end of the first braced block at or after `Start`.
 pub(crate) fn Fn(Text:&str, Start:usize) -> Option<usize> {
+
 	let Open = Start + Text[Start..].find('{')?;
 
 	let mut Depth = 0usize;

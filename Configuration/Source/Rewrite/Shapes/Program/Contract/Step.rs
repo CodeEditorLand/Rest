@@ -3,6 +3,7 @@
 /// One program and where it goes.
 #[derive(Debug, Clone, Copy)]
 pub struct Struct {
+
 	/// The shape to match.
 	pub Find:Find,
 
@@ -17,6 +18,7 @@ pub struct Struct {
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -28,7 +30,9 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::SourceType;
 
 use crate::{

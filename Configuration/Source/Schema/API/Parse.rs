@@ -24,11 +24,14 @@
 /// Returns an `Err` naming the path on parse diagnostics or when no
 /// `declare module 'vscode'` block is present.
 pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<Struct>, String> {
+
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
+
 		Text,
+
 		&Path.to_string_lossy(),
 	);
 
@@ -55,6 +58,7 @@ pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<Struct>, String> {
 	if !Found {
 		return Err(format!(
 			"declare module 'vscode' not found in {}",
+
 			Path.display()
 		));
 	}
@@ -71,6 +75,7 @@ pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<Struct>, String> {
 use std::path::Path;
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{Declaration, Statement};
 
 use crate::Schema::API::Struct;

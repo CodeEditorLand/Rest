@@ -1,6 +1,7 @@
 /// A handle resolves back to the name it was minted for.
 #[test]
 pub fn Fn() {
+
 	let mut Snapshot = Identity::Snapshot::Struct::New();
 
 	let Handle = Snapshot.Module("vs/a.js");

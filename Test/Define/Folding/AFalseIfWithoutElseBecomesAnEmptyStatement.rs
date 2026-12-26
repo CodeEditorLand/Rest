@@ -1,6 +1,7 @@
 /// A false `else if` without an `else` becomes an empty statement.
 #[test]
 pub fn Fn() {
+
 	let Rules = [Define::Rule::Struct {
 		Export:"isWeb".to_string(),
 
@@ -19,6 +20,7 @@ pub fn Fn() {
 		"import { isWeb } from \"./platform.js\";\nif (a) { A(); } else if \
 		 (isWeb) { B(); }\n",
 		"vs/workbench/browser/parts/titlebar/titlebarPart.js",
+
 		&Rules,
 	)
 	.expect("parses")

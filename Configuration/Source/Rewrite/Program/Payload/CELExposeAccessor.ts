@@ -12,7 +12,7 @@
  *   built workbench tree.
  * - `ExposeAccessor(InstantiationService)`: stashes
  *   `__CEL_INSTANTIATION_SERVICE__` and the flat `__CEL_SERVICES__` facade,
- *   patches `IExtensionService.activateByEvent` and the webview port map, and
+ *   patches the webview port map, and
  *   dispatches `cel:services-ready` on `window` once populated.
  * - `__CEL_SERVICES__` exposes `OutputChannelRegistry`
  *   (`Registry.as(Extensions.OutputChannels)` from
@@ -1119,96 +1119,10 @@ export const ExposeAccessor = (InstantiationService) => {
 			typeHierarchyProvider: TypeHierarchyProviderRegistry,
 		};
 
-		// Defensive monkey-patch: short-circuit `IExtensionService.activateByEvent`
-		// for `onView:<viewId>` events - but only once the `*` activation
-		// pass has settled. WebviewViewPane.activate() awaits
-		// `await this.extensionService.activateByEvent("onView:" + this.id)`
-		// BEFORE it calls `webviewViewService.resolve(...)`; under Land the
-		// EagerExtensionActivation polyfill fires `activateByEvent("*")` at
-		// workbench-loaded, so per-view events become redundant AFTER that
-		// pass completes - and Cocoon's RequestRoutingHandler doesn't
-		// short-circuit them, so the workbench's standard codepath can hang
-		// the pane forever waiting on a Cocoon round-trip that never settles.
-		//
-		// Three phases per `onView:*` call:
-		//   1. before any `*` activation started -> pass through to the
-		//      original so lazily-activated view extensions still activate;
-		//   2. `*` in flight -> return the in-flight `*` promise so the pane
-		//      waits for the bulk pass instead of issuing its own round-trip;
-		//   3. `*` settled -> resolve immediately (every contribution that
-		//      could match `onView:X` was already pulled in by `*`).
-		try {
-			const ExtensionSvc = Resolve(
-				InstantiationService,
-
-				IExtensionService,
-			);
-
-			if (
-				ExtensionSvc &&
-				typeof ExtensionSvc.activateByEvent === "function" &&
-				!ExtensionSvc.__CEL_PATCHED_ONVIEW__
-			) {
-				const Original =
-					ExtensionSvc.activateByEvent.bind(ExtensionSvc);
-
-				let StarSettled = false;
-
-				let StarInFlight = null;
-
-				ExtensionSvc.activateByEvent = function (Event) {
-					if (Event === "*") {
-						const Result = Original(Event);
-
-						StarInFlight = Promise.resolve(Result).then(
-							() => {
-								StarSettled = true;
-							},
-
-							() => {
-								// Even a rejected `*` pass means every
-								// extension had its activation attempted -
-								// re-running per-view events would not help.
-								StarSettled = true;
-							},
-						);
-
-						return Result;
-					}
-
-					if (
-						typeof Event === "string" &&
-						Event.indexOf("onView:") === 0
-					) {
-						if (StarSettled) {
-							return Promise.resolve();
-						}
-
-						if (StarInFlight) {
-							return StarInFlight;
-						}
-
-						return Original(Event);
-					}
-
-					return Original(Event);
-				};
-
-				ExtensionSvc.__CEL_PATCHED_ONVIEW__ = true;
-
-				Diagnostic(
-					"cel-services",
-
-					"activateByEvent onView:* short-circuit installed (gated on * settling)",
-				);
-			}
-		} catch (PatchError) {
-			Diagnostic(
-				"cel-services",
-
-				`activateByEvent patch failed: ${String(PatchError?.message ?? PatchError)}`,
-			);
-		}
+		// Extension-host activation now runs over Wind's real Cocoon
+		// MessagePort. Leave `IExtensionService.activateByEvent` untouched so
+		// VS Code activates lazy `onView:*` and other events itself; the old
+		// short-circuit skipped view-only extensions once `*` had settled.
 
 		// Window-level webview-ready interceptor. The workbench's
 		// `WebviewElement._registerMessageHandler` listens for

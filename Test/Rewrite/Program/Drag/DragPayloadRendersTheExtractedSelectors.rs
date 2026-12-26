@@ -1,9 +1,12 @@
 /// The drag set renders the extracted selector lists into the payload.
 #[test]
 pub fn Fn() {
+
 	match Rewrite::Shapes::Program::Apply::Apply::Fn(
 		"vs/workbench/browser/parts/titlebar/titlebarPart.js",
+
 		"export class TitlebarPart {\n}\n",
+
 		Some(&Rewrite::Shapes::Drag::Selectors::Struct {
 			Drag:vec![".part.titlebar > .titlebar-drag-region".to_string()],
 
@@ -11,6 +14,7 @@ pub fn Fn() {
 		}),
 	)
 	.expect("the titlebar part is owned")
+
 	{
 		Rewrite::Shapes::Program::Contract::Effect::Enum::Rewritten(Each) => {
 			assert!(Each.contains(".part.titlebar > .titlebar-drag-region"));

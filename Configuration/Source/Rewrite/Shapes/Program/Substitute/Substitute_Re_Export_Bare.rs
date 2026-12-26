@@ -2,14 +2,18 @@
 
 /// One bare re-export statement (from `Substitute/ReExportBare.ts`).
 pub fn Fn(Original:&str, Specifier:&str) -> String {
+
 	Render_Program(
 		&Live("Substitute/ReExportBare", Program!("Substitute/ReExportBare")),
+
 		"",
+
 		&[("__LAND_ORIGINAL__", Original), ("__LAND_SPECIFIER__", Specifier)],
 	)
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -21,7 +25,9 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::SourceType;
 
 use crate::{

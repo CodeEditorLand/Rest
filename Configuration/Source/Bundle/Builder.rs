@@ -38,6 +38,7 @@ pub mod Query;
 
 /// Builds bundles from the configured entries.
 pub struct Struct {
+
 	/// The bundler options.
 	Config:Configuration::Stage::Bundle::Struct,
 

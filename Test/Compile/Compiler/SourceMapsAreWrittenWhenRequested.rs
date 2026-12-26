@@ -2,6 +2,7 @@
 /// and appends the `sourceMappingURL` comment.
 #[test]
 pub fn Fn() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Source = Directory.path().join("sample.ts");
@@ -27,6 +28,7 @@ pub fn Fn() {
 
 	assert!(
 		Produced.contains("//# sourceMappingURL=sample.js.map"),
+
 		"the comment points at the map: {Produced}"
 	);
 
@@ -42,6 +44,7 @@ pub fn Fn() {
 
 	assert!(
 		SourcePath.ends_with("out/sample.js.map") && !SourcePath.contains('\\'),
+
 		"the map's source path uses `/` separators: {SourcePath}"
 	);
 }

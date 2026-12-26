@@ -1,10 +1,12 @@
 /// A local binding that shadows a rule name is not rewritten.
 #[test]
 pub fn Fn() {
+
 	let Out = Define::Fn::Fn(
 		"import { isMacintosh } from \"./platform.js\";\nfunction F() { const \
 		 isMacintosh = false; if (isMacintosh) { Local(); } }\n",
 		"vs/base/common/window.js",
+
 		&[Rule()],
 	)
 	.expect("the module parses")

@@ -50,6 +50,7 @@ pub fn Fn(
 
 	Config:&Configuration::Request::Compiler::Struct,
 ) -> anyhow::Result<(usize, usize)> {
+
 	let Compiler = Compiler::Struct::Fn(Config.clone());
 
 	let mut Compiled = 0usize;
@@ -93,6 +94,7 @@ pub fn Fn(
 		let Source = std::fs::read_to_string(Path).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test compile: cannot read {}: {Cause}",
+
 				Path.display()
 			)
 		})?;

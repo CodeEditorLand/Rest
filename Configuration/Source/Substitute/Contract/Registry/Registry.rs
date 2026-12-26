@@ -2,16 +2,26 @@
 
 /// Every contract in this module, in the order they are listed.
 pub fn Fn() -> Vec<Type::Substitution::Struct> {
+
 	vec![
 		ElectronIPCMainProcessService(),
+
 		SharedProcessService(),
+
 		TelemetryService(),
+
 		UpdateService(),
+
 		AbstractUpdateService(),
+
 		ExtensionGalleryService(),
+
 		SearchService(),
+
 		BrowserSearchService(),
+
 		ExtensionScannerService(),
+
 		BrowserExtensionScannerService(),
 	]
 }

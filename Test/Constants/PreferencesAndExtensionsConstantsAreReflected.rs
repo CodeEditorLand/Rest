@@ -2,6 +2,7 @@
 /// name are reflected.
 #[test]
 pub fn Fn() {
+
 	let Preferences =
 		Rows("workbench/services/preferences/common/preferences.ts");
 
@@ -14,7 +15,9 @@ pub fn Fn() {
 
 	assert!(
 		Settings.Origin.contains("preferences.ts:"),
+
 		"the origin points at preferences.ts: {}",
+
 		Settings.Origin
 	);
 
@@ -27,7 +30,9 @@ pub fn Fn() {
 
 	assert!(
 		Authority.Origin.contains("preferences.ts:"),
+
 		"the origin points at preferences.ts: {}",
+
 		Authority.Origin
 	);
 
@@ -44,7 +49,9 @@ pub fn Fn() {
 
 	assert!(
 		Config.Origin.contains("workspaceExtensionsConfig.ts:"),
+
 		"the origin points at workspaceExtensionsConfig.ts: {}",
+
 		Config.Origin
 	);
 }

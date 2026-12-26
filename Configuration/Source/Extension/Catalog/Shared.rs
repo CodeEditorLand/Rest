@@ -19,12 +19,16 @@
 /// another directory name; the extension resolves the placed name, so the
 /// placement has to honour the alias instead of a hardcoded pair.
 pub fn Fn(Paths:&Layout::Struct) -> Vec<(String, String)> {
+
 	let Manifest = Path::new(Paths.Dependency).join("package.json");
 
 	let Raw = R!(Take_Ok_Or(
 		std::fs::read_to_string(&Manifest),
+
 		Each,
+
 		_,
+
 		return Vec::new()
 	));
 
@@ -36,7 +40,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<(String, String)> {
 	for Section in ["dependencies", "devDependencies"] {
 		let Map = R!(Let_Some(
 			Parsed.get(Section).and_then(|Each| Each.as_object()),
+
 			Map,
+
 			{
 				continue;
 			}
@@ -45,7 +51,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<(String, String)> {
 		for (Name, Value) in Map {
 			let Alias = R!(Let_Some(
 				Value.as_str().and_then(|Each| Each.strip_prefix("npm:")),
+
 				Alias,
+
 				{
 					continue;
 				}

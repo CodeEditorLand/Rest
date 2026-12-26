@@ -16,6 +16,7 @@
 /// `vscode.proposed.<name>.d.ts` is the identity upstream uses; a name is
 /// letters and digits, and nothing else counts.
 pub(super) fn Fn(Name:&str) -> Option<String> {
+
 	let Rest = Name.strip_prefix("vscode.proposed.")?;
 
 	let Rest = Rest.strip_suffix(".d.ts")?;

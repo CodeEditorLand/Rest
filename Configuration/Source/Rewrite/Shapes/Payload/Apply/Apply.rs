@@ -2,6 +2,7 @@
 
 /// Prepend every matching payload to a workbench entry module.
 pub fn Fn(Module:&str, Text:&str, Skip:bool, SkipUI:bool) -> Option<Effect> {
+
 	if Skip {
 		return None;
 	}
@@ -29,6 +30,7 @@ pub fn Fn(Module:&str, Text:&str, Skip:bool, SkipUI:bool) -> Option<Effect> {
 
 		Prefix.push_str(&format!(
 			"\n/* {} */\n{}\n",
+
 			Entry.Marker, Entry.Program
 		));
 	}

@@ -11,9 +11,11 @@
 //!   empty, yields no row.
 
 impl<'a, 'c> Struct<'a, 'c> {
+
 	/// Read one `appendMenuItem(menuId, item)` call.
 	pub(super) fn Append_One(&mut self, Call:&CallExpression<'a>) {
 		let Some(Argument::ObjectExpression(Object)) = Call.arguments.get(1)
+
 		else {
 			return;
 		};

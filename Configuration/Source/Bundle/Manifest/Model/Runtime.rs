@@ -13,6 +13,7 @@
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
+
 	/// The runtime root the workbench's `FileAccess` resolves computed imports
 	/// against; in bundled mode it is under the manifest `base`.
 	#[serde(rename = "vscodeFileRoot")]

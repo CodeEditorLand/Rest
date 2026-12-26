@@ -8,11 +8,14 @@
 ///
 /// Returns the error from `Report` when the source base is missing.
 pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
+
 	let (Text, Out) = Report(Paths, Entries)?;
 
 	match Projective::File::Write::Fn(
 		Path::new(env!("CARGO_MANIFEST_DIR")),
+
 		"Explore.md",
+
 		&Text,
 	) {
 		Ok(_) => {},
@@ -32,4 +35,5 @@ use std::path::Path;
 use anyhow::Result;
 
 use crate::Layout;
+
 use super::Report::Fn as Report;

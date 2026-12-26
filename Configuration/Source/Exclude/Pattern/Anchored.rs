@@ -13,6 +13,7 @@
 
 /// A pattern may begin at any segment of the module path.
 pub(super) fn Fn(Module:&[&str], Pattern:&[&str]) -> bool {
+
 	match Pattern.is_empty() {
 		true => {
 			return true;

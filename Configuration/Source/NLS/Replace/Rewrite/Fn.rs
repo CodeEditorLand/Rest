@@ -14,11 +14,14 @@
 
 /// Replace every known localization call with its translated value.
 pub fn Fn(Source:&str, Bundle:&BBTreeMap<String, String>) -> String {
+
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
+
 		Source,
+
 		SourceType::ts(),
 	);
 
@@ -53,8 +56,11 @@ pub fn Fn(Source:&str, Bundle:&BBTreeMap<String, String>) -> String {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use oxc_allocator::Allocator;
+
 use oxc_ast_visit::Visit;
+
 use oxc_span::SourceType;
 
 use super::{

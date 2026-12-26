@@ -23,11 +23,14 @@ pub fn Fn(
 
 	Path:&Path,
 ) -> Result<crate::Schema::Types::Struct, String> {
+
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
+
 		Text,
+
 		&Path.to_string_lossy(),
 	);
 
@@ -54,6 +57,7 @@ pub fn Fn(
 	if !Found {
 		return Err(format!(
 			"declare module 'vscode' not found in {}",
+
 			Path.display()
 		));
 	}
@@ -64,6 +68,7 @@ pub fn Fn(
 use std::path::Path;
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	Declaration,
 	Statement,
@@ -73,6 +78,7 @@ use oxc_ast::ast::{
 	VariableDeclaration,
 	VariableDeclarationKind,
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Types::Parse::Module_Body::Fn as Module_Body;

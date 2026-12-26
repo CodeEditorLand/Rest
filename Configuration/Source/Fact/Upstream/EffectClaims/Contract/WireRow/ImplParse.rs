@@ -14,6 +14,7 @@
 //! - A trailing comma is consumed by the punctuated list, not this parser.
 
 impl syn::parse::Parse for Struct {
+
 	/// Parse `Variant => "wire"`.
 	fn parse(Input:syn::parse::ParseStream) -> syn::Result<Self> {
 		let _Variant:syn::Ident = Input.parse()?;

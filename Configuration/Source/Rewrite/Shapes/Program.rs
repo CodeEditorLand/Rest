@@ -77,10 +77,12 @@ pub mod Macro;
 
 /// Apply one program set to a module.
 pub fn Fn(Text:&str, Marker:&str, Steps:&[Step]) -> Outcome {
+
 	Fn_Values(Text, Marker, Steps, &[])
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -92,8 +94,11 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::SourceType;
+
 pub(crate) use Macro::Program;
 
 use crate::{

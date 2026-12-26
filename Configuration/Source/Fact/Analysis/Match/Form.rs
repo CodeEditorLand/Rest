@@ -14,6 +14,7 @@
 
 /// Whether the callee matches the declared form (`Member`, `Bare` or any).
 pub fn Fn(Form:&str, Callee:&Expression<'_>) -> bool {
+
 	match Form {
 		"Member" => matches!(Callee, Expression::StaticMemberExpression(_)),
 

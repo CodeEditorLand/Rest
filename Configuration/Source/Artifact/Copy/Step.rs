@@ -11,6 +11,7 @@
 /// What one copy step did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
+
 	Published,
 
 	Unchanged,

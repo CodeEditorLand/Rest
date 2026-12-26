@@ -9,6 +9,7 @@
 //! - It renders the record as stored; it does not sort keys.
 
 impl State {
+
 	/// The JSON document `/_dev/state` returns.
 	pub fn JSON(&self) -> String {
 		serde_json::json!({

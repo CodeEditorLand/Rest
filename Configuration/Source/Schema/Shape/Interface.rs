@@ -4,6 +4,7 @@
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
+
 	/// Exact interface name (`ILanguageFeaturesService`).
 	pub Name:String,
 
@@ -17,7 +18,9 @@ pub struct Struct {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::{
 	ast::{
 		BindingPattern,
@@ -48,9 +51,13 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_codegen::{Codegen, Context, Gen};
+
 use oxc_span::{GetSpan, SPAN, SourceType};
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Shape::{Field::Struct as Field, Method::Struct as Method};

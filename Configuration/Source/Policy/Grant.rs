@@ -3,6 +3,7 @@
 /// One statement of authority: this operation, on this target, in this scope.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// The operation the grant is for.
 	pub Operation:&'static str,
 

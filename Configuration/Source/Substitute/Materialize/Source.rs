@@ -2,6 +2,7 @@
 
 /// The ESM text that replaces one upstream module.
 pub fn Fn(Each:&Type::Substitution::Struct, Specifier:&str) -> String {
+
 	let mut Text = String::new();
 
 	for Export in Each.Exports.iter() {

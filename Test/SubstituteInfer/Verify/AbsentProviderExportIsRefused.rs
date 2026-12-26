@@ -1,12 +1,16 @@
 /// A provider missing the required name yields an `Absent` gap on `Provider`.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Substitute::Infer::Verify::Fn(
 			&Electron(),
+
 			&Surface("export class ElectronIPCMainProcessService {}\n"),
+
 			&Surface("export class SomethingElse {}\n")
 		),
+
 		vec![Substitute::Infer::Gap::Struct {
 			Side:"Provider",
 

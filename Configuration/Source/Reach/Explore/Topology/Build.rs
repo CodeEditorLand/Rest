@@ -2,6 +2,7 @@
 
 /// Build the import graph under `Base`, excluding test files.
 pub(in crate::Reach::Explore) fn Fn(Base:&Path) -> Result<Graph> {
+
 	if !Base.is_dir() {
 		anyhow::bail!("explore: source base absent: {}", Base.display());
 	}
@@ -12,6 +13,7 @@ pub(in crate::Reach::Explore) fn Fn(Base:&Path) -> Result<Graph> {
 		.sort_by_file_name()
 		.into_iter()
 		.filter_map(|Each| Each.ok())
+
 	{
 		if !Entry.file_type().is_file() {
 			continue;
@@ -30,8 +32,11 @@ pub(in crate::Reach::Explore) fn Fn(Base:&Path) -> Result<Graph> {
 			.replace('\\', "/");
 
 		if Rel.ends_with(".test.ts")
+
 			|| Rel.contains("/test/")
+
 			|| Rel.starts_with("test/")
+
 		{
 			continue;
 		}
@@ -119,10 +124,12 @@ pub(in crate::Reach::Explore) fn Fn(Base:&Path) -> Result<Graph> {
 use std::path::Path;
 
 use anyhow::Result;
+
 use bbtree::unsync::BBTreeMap;
 
 use crate::Reach::{
 	Explore::Classify::Is_Builtin::Fn as Is_Builtin,
 	Specifiers::Fn as Specifiers,
 };
+
 use super::{Graph::Struct as Graph, Resolve_Ts::Fn as Resolve_Ts};

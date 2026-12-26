@@ -13,6 +13,7 @@
 //!   would split in the wrong place.
 
 impl Struct {
+
 	/// The request Rest itself makes when it compiles a tree's TypeScript.
 	///
 	/// Two facts are identical at every call site and were written out twice:

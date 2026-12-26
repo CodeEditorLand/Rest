@@ -10,6 +10,7 @@
 //! - The slot starts empty.
 
 impl Pending {
+
 	/// Create an empty slot.
 	pub(crate) fn Fn() -> Arc<Self> {
 		Arc::new(Self { Slot:Mutex::new(None), Wake:Notify::new() })

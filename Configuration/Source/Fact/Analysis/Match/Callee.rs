@@ -14,6 +14,7 @@
 
 /// The callee name for an identifier or static member call.
 pub fn Fn(Callee:&Expression<'_>) -> Option<String> {
+
 	match Callee {
 		Expression::Identifier(One) => Some(One.name.to_string()),
 

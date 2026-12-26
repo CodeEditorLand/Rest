@@ -16,6 +16,7 @@
 
 /// One `Variant => "wire"` row of the `DefineChannels!` table.
 pub struct Struct {
+
 	/// The wire string literal.
 	pub Wire:syn::LitStr,
 }

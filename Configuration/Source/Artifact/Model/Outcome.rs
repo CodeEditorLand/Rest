@@ -12,6 +12,7 @@
 /// What one candidate set realised.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
+
 	/// The destination now holds the source bytes.
 	Published(Candidate::Struct),
 

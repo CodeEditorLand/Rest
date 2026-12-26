@@ -2,6 +2,7 @@
 
 /// Rewrite the 1DS endpoint literals under `Root` to an unreachable host.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
+
 	if Skip {
 		return Report::default();
 	}

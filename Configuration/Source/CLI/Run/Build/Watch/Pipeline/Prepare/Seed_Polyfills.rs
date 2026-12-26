@@ -10,6 +10,7 @@
 //! - It bundles the fixed `Server::Polyfill::Names` list.
 
 impl Runner {
+
 	/// Bundle the shell polyfills into the live payload directory so the
 	/// transform has them before the first polyfill edit (they are no longer
 	/// embedded in the Rest binary; `Server::Polyfill` bundles them into the
@@ -28,9 +29,13 @@ impl Runner {
 		for Name in crate::Server::Polyfill::Names::Const {
 			crate::Bundler::Build::Fn(
 				&self.Land,
+
 				&Source.join(format!("{Name}.ts")),
+
 				&Out.join(format!("{Name}.js")),
+
 				true,
+
 				Some(&Wind),
 			)?;
 

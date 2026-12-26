@@ -2,14 +2,18 @@
 /// literal listed.
 #[test]
 pub fn Fn() {
+
 	let Text = "const other = 'vs/../../extensions';\n";
 
 	match Replace::Literal::Fn::Fn(
 		Text,
+
 		&[
 			Rule("'vs/../../extensions'", "'vs/../extensions'"),
+
 			Rule("'vs/../../node_modules'", "'vs/../node_modules'"),
 		],
+
 		None,
 	) {
 		Replace::Literal::Outcome::Enum::Changed { Text, Absent } => {
@@ -21,6 +25,7 @@ pub fn Fn() {
 		Other => {
 			panic!(
 				"one rule applies, so the pass changes the text: {:?}",
+
 				Other
 			);
 		},

@@ -2,11 +2,14 @@
 /// specifier.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Substitute::Materialize::Specifier::Fn(
 			"vs\\platform\\ipc\\mainProcessService.js",
+
 			"vs/platform/ipc/Tauri.js",
 		),
+
 		Some("./Tauri.js".to_string())
 	);
 }

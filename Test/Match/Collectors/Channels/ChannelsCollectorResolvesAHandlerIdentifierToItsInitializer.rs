@@ -2,6 +2,7 @@
 /// service interface.
 #[test]
 pub fn Fn() {
+
 	let Source = "const encryptionChannel = \
 	              ProxyChannel.fromService(accessor.\
 	              get(IEncryptionMainService), \
@@ -12,7 +13,9 @@ pub fn Fn() {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
+
 		Source,
+
 		SourceType::ts(),
 	);
 
@@ -20,6 +23,7 @@ pub fn Fn() {
 
 	let Rows = LibraryRest::Fact::Declaration::Channels::From::Fn(
 		Source,
+
 		&Parsed.program,
 	);
 
@@ -29,16 +33,21 @@ pub fn Fn() {
 
 	assert!(
 		Rows[0].Target.contains("ProxyChannel.fromService"),
+
 		"the bare identifier handler resolves to its initializer, got: {}",
+
 		Rows[0].Target
 	);
 
 	assert_eq!(
 		Rows[0].Service, "IEncryptionMainService",
+
 		"the service interface is read from the resolved initializer"
 	);
 }
 
 use LibraryRest::Fact::{Analysis::Match, Declaration::Commands};
+
 use oxc_allocator::Allocator;
+
 use oxc_span::SourceType;

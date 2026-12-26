@@ -2,6 +2,7 @@
 
 /// The one historic selection, kept as a differential witness.
 pub fn Fn() -> Vec<Selection> {
+
 	vec![Selection {
 		Entry:"workbench.desktop.main".to_string(),
 

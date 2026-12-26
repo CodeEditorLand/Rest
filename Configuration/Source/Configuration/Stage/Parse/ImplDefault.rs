@@ -10,6 +10,7 @@
 //! - `JSX` is always `false` because `Compiler::Struct::JSX` returns false.
 
 impl Default for Struct {
+
 	fn default() -> Self {
 		Self {
 			Decorators:true,

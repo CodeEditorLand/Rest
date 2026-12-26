@@ -8,6 +8,7 @@ pub(crate) fn Fn(
 
 	Init:&Expression<'_>,
 ) -> bool {
+
 	match Find {
 		Find::Variable_Await_Call(Name, Callee) => {
 			match Binding_Name(Pattern) {
@@ -88,6 +89,7 @@ pub(crate) fn Fn(
 								Expression::Identifier(Ident) => {
 									Ident.name.as_str() == "Promise"
 										&& Member.property.name.as_str()
+
 											== "all"
 								},
 
@@ -108,6 +110,7 @@ pub(crate) fn Fn(
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -119,7 +122,9 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::SourceType;
 
 use crate::{

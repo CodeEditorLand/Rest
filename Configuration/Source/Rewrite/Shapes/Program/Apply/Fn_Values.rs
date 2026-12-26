@@ -11,6 +11,7 @@ pub fn Fn(
 
 	Values:&[(&str, &str)],
 ) -> Outcome {
+
 	if !Marker.is_empty() && Text.contains(Marker) {
 		return Outcome::AlreadyPresent;
 	}
@@ -64,7 +65,9 @@ pub fn Fn(
 			Place::Wrap => {
 				(
 					Start,
+
 					End,
+
 					Program.trim_end().trim_end_matches(';').to_string(),
 				)
 			},
@@ -93,6 +96,7 @@ pub fn Fn(
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -104,7 +108,9 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::SourceType;
 
 use crate::{

@@ -24,6 +24,7 @@ pub mod Fn;
 /// What one code generation produced: the JavaScript text and the optional
 /// source map.
 pub struct Struct {
+
 	/// The emitted JavaScript.
 	pub Code:String,
 

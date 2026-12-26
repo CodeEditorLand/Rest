@@ -2,6 +2,7 @@
 
 /// Replace the sandbox call with the explanatory comment.
 pub(crate) fn Fn(Text:&str, Pattern:&str, Label:&str) -> Step {
+
 	match Text.contains(Marker_Sandbox) {
 		true => {
 			return Step::Skipped;
@@ -21,6 +22,7 @@ pub(crate) fn Fn(Text:&str, Pattern:&str, Label:&str) -> Step {
 		Err(Cause) => {
 			return Step::Refused(format!(
 				"webview sandbox strip ({}): pattern did not compile: {}",
+
 				Label, Cause
 			));
 		},
@@ -42,6 +44,7 @@ pub(crate) fn Fn(Text:&str, Pattern:&str, Label:&str) -> Step {
 		None => {
 			Step::Refused(format!(
 				"webview sandbox strip ({}): sandbox call anchor is absent",
+
 				Label
 			))
 		},

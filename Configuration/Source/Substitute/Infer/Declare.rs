@@ -2,6 +2,7 @@
 
 /// Record the names one declaration binds.
 pub(crate) fn Fn(Each:&Declaration, Surface:&mut Surface) {
+
 	match Each {
 		Declaration::VariableDeclaration(Each) => {
 			for Declarator in &Each.declarations {
@@ -52,7 +53,9 @@ pub(crate) fn Fn(Each:&Declaration, Surface:&mut Surface) {
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	Declaration,
 	ImportOrExportKind,

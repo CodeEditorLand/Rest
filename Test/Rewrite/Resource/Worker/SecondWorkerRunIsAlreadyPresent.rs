@@ -1,8 +1,10 @@
 /// A second worker rewrite reports `AlreadyPresent`.
 #[test]
 pub fn Fn() {
+
 	let First = match Rewrite::Resource::Worker::Fn(Worker, WorkerModule)
 		.expect("the module parses")
+
 	{
 		Rewrite::Contract::Outcome::Enum::Rewritten(Each) => Each,
 
@@ -14,6 +16,7 @@ pub fn Fn() {
 	assert_eq!(
 		Rewrite::Resource::Worker::Fn(&First, WorkerModule)
 			.expect("the module parses"),
+
 		Rewrite::Contract::Outcome::Enum::AlreadyPresent
 	);
 }

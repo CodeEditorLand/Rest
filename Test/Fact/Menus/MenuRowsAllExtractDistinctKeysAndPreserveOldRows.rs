@@ -3,6 +3,7 @@
 /// preserved.
 #[test]
 pub fn Fn() {
+
 	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Dependency/Microsoft/Dependency/Editor/src");
 
@@ -25,7 +26,9 @@ pub fn Fn() {
 
 		let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 			&Allocator,
+
 			&Text,
+
 			oxc_span::SourceType::ts(),
 		);
 
@@ -35,7 +38,9 @@ pub fn Fn() {
 
 		for mut One in LibraryRest::Fact::Member::Menus::Fn::Fn(
 			&Text,
+
 			&Parsed.program,
+
 			&Table,
 		) {
 			One.Module = Relative.clone();
@@ -58,18 +63,26 @@ pub fn Fn() {
 
 	let New_Tuples:std::collections::HashSet<(
 		String,
+
 		String,
+
 		String,
+
 		String,
+
 		Option<u32>,
 	)> = Rows
 		.iter()
 		.map(|Each| {
 			(
 				Each.Command.clone(),
+
 				Each.Group.clone(),
+
 				Each.When.clone(),
+
 				Each.Module.clone(),
+
 				Each.Line,
 			)
 		})
@@ -80,9 +93,13 @@ pub fn Fn() {
 	for One in &Old {
 		let Tuple = (
 			One["Command"].as_str().unwrap_or("").to_string(),
+
 			One["Group"].as_str().unwrap_or("").to_string(),
+
 			One["When"].as_str().unwrap_or("").to_string(),
+
 			One["Module"].as_str().unwrap_or("").to_string(),
+
 			One["Line"].as_u64().map(|Each| Each as u32),
 		);
 
@@ -97,9 +114,13 @@ pub fn Fn() {
 
 	eprintln!(
 		"rows={} distinct_keys={} old={} missing={}",
+
 		Rows.len(),
+
 		Keys.len(),
+
 		Old.len(),
+
 		Missing
 	);
 

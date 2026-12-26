@@ -2,6 +2,7 @@
 
 /// Count the `.d.ts` files below a directory.
 pub(super) fn Fn(Root:&Path) -> usize {
+
 	let mut Total = 0usize;
 
 	let mut Stack:Vec<PathBuf> = vec![Root.to_path_buf()];
@@ -21,6 +22,7 @@ pub(super) fn Fn(Root:&Path) -> usize {
 				.and_then(|Each| Each.to_str())
 				.map(|Each| Each.ends_with(".d.ts"))
 				.unwrap_or(false)
+
 			{
 				Total += 1;
 			}

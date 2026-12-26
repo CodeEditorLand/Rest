@@ -19,12 +19,15 @@
 pub fn Fn(
 	Sources:&[(&std::path::Path, &str)],
 ) -> bbtree::unsync::BBTreeMap<String, String> {
+
 	let mut Out:bbtree::unsync::BBTreeMap<String, String> =
 		bbtree::unsync::BBTreeMap::new();
 
 	for &(Path, Text) in Sources {
 		if !Text.contains("const ")
+
 			|| (!Text.contains("'") && !Text.contains("\""))
+
 		{
 			continue;
 		}
@@ -33,7 +36,9 @@ pub fn Fn(
 
 		let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 			&Allocator,
+
 			Text,
+
 			&Path.to_string_lossy(),
 		);
 

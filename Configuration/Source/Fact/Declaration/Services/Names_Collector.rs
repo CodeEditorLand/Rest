@@ -12,5 +12,6 @@ pub mod ImplVisit;
 
 /// Collects the referenced identifier names in one walk.
 pub(super) struct Struct {
+
 	pub(super) Names:bbtree::unsync::BBTreeSet<String>,
 }

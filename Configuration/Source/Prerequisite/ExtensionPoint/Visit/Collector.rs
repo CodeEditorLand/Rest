@@ -24,6 +24,7 @@ pub mod Resolve;
 /// one file can only be resolved against declarations and call sites in others.
 #[derive(Default)]
 pub(crate) struct Struct {
+
 	pub(crate) Names:bbtree::unsync::BBTreeSet<String>,
 
 	pub(crate) Unresolved:usize,

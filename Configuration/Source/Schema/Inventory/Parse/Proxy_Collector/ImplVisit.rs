@@ -1,6 +1,7 @@
 //! # Schema::Inventory::Parse::Proxy_Collector::ImplVisit: Visit for Struct
 
 impl<'a> Visit<'a> for Struct {
+
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if let Expression::Identifier(ID) = &It.callee {
 			if ID.name.as_str() == "createProxyIdentifier" {
@@ -15,7 +16,9 @@ impl<'a> Visit<'a> for Struct {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	BindingPattern,
 	CallExpression,
@@ -28,8 +31,11 @@ use oxc_ast::ast::{
 	TSSignature,
 	VariableDeclarationKind,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Collect::Key_Name::Fn as Key_Name;
+
 use super::Struct;

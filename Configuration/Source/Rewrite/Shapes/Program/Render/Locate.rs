@@ -8,6 +8,7 @@ pub(crate) fn Fn(
 
 	Find:&Find,
 ) -> Vec<(usize, usize)> {
+
 	match Find {
 		Find::Module => {
 			return vec![(0, Text.len())];
@@ -24,6 +25,7 @@ pub(crate) fn Fn(
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -35,7 +37,9 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::SourceType;
 
 use crate::{

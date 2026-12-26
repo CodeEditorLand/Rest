@@ -14,9 +14,12 @@
 pub(crate) fn Fn(
 	Store:&std::path::Path,
 ) -> Result<Vec<Store::Contract::Command::Type>, String> {
+
 	crate::Model::Fact::Read::Fn(
 		"commands",
+
 		Store,
+
 		Store::Contract::Command::Read,
 	)
 }

@@ -2,6 +2,7 @@
 
 #[test]
 fn Absent_Csp_Anchor_Is_Refused() {
+
 	let Broken = Pre_Index
 		.replace("Content-Security-Policy", "X-Content-Security-Policy");
 

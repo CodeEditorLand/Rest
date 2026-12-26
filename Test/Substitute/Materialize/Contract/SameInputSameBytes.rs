@@ -2,6 +2,7 @@
 /// and three registration contracts refuse.
 #[test]
 pub fn Fn() {
+
 	let First:Vec<Substitute::Type::Materialization::Enum> =
 		Substitute::Contract::Registry::Registry::Fn()
 			.iter()

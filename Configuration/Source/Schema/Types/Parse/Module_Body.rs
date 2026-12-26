@@ -2,6 +2,7 @@
 
 /// Walks the statements of `declare module 'vscode'`.
 pub(crate) fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Types) {
+
 	for Statement in &Body.body {
 		match Statement {
 			Statement::ExportDeclaration(Export) => {
@@ -58,6 +59,7 @@ pub(crate) fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Types) {
 use std::path::Path;
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	Declaration,
 	Statement,
@@ -67,6 +69,7 @@ use oxc_ast::ast::{
 	VariableDeclaration,
 	VariableDeclarationKind,
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Types::{

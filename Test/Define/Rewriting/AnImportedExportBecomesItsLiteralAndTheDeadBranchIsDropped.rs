@@ -2,10 +2,12 @@
 /// branch is dropped.
 #[test]
 pub fn Fn() {
+
 	let Out = Define::Fn::Fn(
 		"import { isMacintosh } from \"./platform.js\";\nif (isMacintosh) { \
 		 Mac(); } else { Other(); }\n",
 		"vs/base/common/window.js",
+
 		&[Rule()],
 	)
 	.expect("the module parses")

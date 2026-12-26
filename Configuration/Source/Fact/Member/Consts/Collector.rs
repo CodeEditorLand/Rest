@@ -12,5 +12,6 @@ pub mod ImplVisit;
 
 /// Collects `(NAME, value)` pairs from one parsed program.
 pub(super) struct Struct {
+
 	pub(super) Out:Vec<(String, String)>,
 }

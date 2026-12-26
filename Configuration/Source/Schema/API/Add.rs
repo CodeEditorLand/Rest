@@ -24,6 +24,7 @@ pub fn Fn(
 
 	Out:&mut Vec<Struct>,
 ) {
+
 	let Some(Name) = &Function.id else {
 		return;
 	};
@@ -43,6 +44,7 @@ pub fn Fn(
 			.map(|Annotation| {
 				crate::Schema::Collect::Slice::Fn(
 					Text,
+
 					Annotation.type_annotation.span(),
 				)
 			})
@@ -51,6 +53,7 @@ pub fn Fn(
 }
 
 use oxc_ast::ast::Function;
+
 use oxc_span::GetSpan;
 
 use crate::Schema::API::Struct;

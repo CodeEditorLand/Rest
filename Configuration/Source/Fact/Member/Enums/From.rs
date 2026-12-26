@@ -13,6 +13,7 @@
 /// Collect the string-valued enum members of one parsed program as
 /// `(Enum.Member, value)` pairs, in declaration order.
 pub fn Fn<'a>(Program:&Program<'a>) -> Vec<(String, String)> {
+
 	let mut Collector = Collector { Out:Vec::new() };
 
 	Collector.visit_program(Program);
@@ -21,6 +22,7 @@ pub fn Fn<'a>(Program:&Program<'a>) -> Vec<(String, String)> {
 }
 
 use oxc_ast::ast::Program;
+
 use oxc_ast_visit::Visit;
 
 use super::Collector::Struct as Collector;

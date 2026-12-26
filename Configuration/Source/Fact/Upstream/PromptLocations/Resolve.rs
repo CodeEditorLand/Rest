@@ -20,12 +20,14 @@ pub fn Fn(
 
 	Constants:&BTreeMap<String, String>,
 ) -> Option<String> {
+
 	match Expression {
 		Expression::Identifier(Ident) => {
 			Constants.get(Ident.name.as_str()).cloned()
 		},
 
 		Expression::BinaryExpression(Bin)
+
 			if matches!(Bin.operator, BinaryOperator::Addition) =>
 		{
 			let Left = Fn(&Bin.left, Constants)?;

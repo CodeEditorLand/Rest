@@ -2,6 +2,7 @@
 
 /// One compiled stylesheet.
 pub struct Struct {
+
 	/// The emitted CSS.
 	pub Code:String,
 

@@ -3,11 +3,13 @@
 /// skipping generated message files and declaration files.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		NLS::Extract::Read::Messages::Fn(
 			"localize('a', 'First');\nlocalize2('b', 'Second');\nlocalize('a', \
 		 'Again');\n"
 		),
+
 		vec!["First", "Second", "Again"]
 	);
 
@@ -15,6 +17,7 @@ pub fn Fn() {
 
 	std::fs::write(
 		Directory.path().join("a.js"),
+
 		"localize('a', 'A'); localize('b', 'B');\n",
 	)
 	.expect("write a.js");
@@ -24,18 +27,21 @@ pub fn Fn() {
 
 	std::fs::write(
 		Directory.path().join("nls.messages.js"),
+
 		"localize('x', 'Skip');\n",
 	)
 	.expect("write generated message file");
 
 	std::fs::write(
 		Directory.path().join("d.d.ts"),
+
 		"declare const X: string;\n",
 	)
 	.expect("write declaration");
 
 	assert_eq!(
 		NLS::Extract::Read::Tree::Fn(Directory.path()),
+
 		vec!["A", "B", "C"]
 	);
 }

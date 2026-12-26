@@ -3,19 +3,24 @@
 /// The classic-worker bootstrap for one entry and script list (from
 /// `Worker/ClassicBootstrap.ts`).
 pub fn Fn(Entry:&str, Scripts:&[String]) -> String {
+
 	let Lines = Script_Lines(
 		&Live("Worker/ClassicImport", Worker_Classic_Import_Program),
+
 		Entry,
+
 		Scripts,
 	);
 
 	Fill_Scripts(
 		&Live("Worker/ClassicBootstrap", Program!("Worker/ClassicBootstrap")),
+
 		&Lines,
 	)
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -27,7 +32,9 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::SourceType;
 
 use crate::{

@@ -12,6 +12,7 @@
 //!   missing entry when building.
 
 impl Struct {
+
 	/// An entry point of the bundle.
 	pub fn Root(Source:impl Into<String>) -> Self {
 		Self { IsEntry:true, ModuleName:None, Source:Source.into() }

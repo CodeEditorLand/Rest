@@ -1,6 +1,7 @@
 /// An empty original module is refused with its reason.
 #[test]
 pub fn Fn() {
+
 	match Substitute::Materialize::Fn(&Substitute::Type::Substitution::Struct {
 		Exports:vec![Substitute::Type::ExportBinding::Struct {
 			Original:"A".to_string(),
@@ -23,6 +24,7 @@ pub fn Fn() {
 		Substitute::Type::Materialization::Enum::Refused { Reason } => {
 			assert_eq!(
 				Reason,
+
 				"a substitution needs both an original module and a provider"
 			);
 		},

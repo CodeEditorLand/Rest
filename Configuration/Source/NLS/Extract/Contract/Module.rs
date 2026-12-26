@@ -13,6 +13,7 @@
 /// One module's localization keys and default messages.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// The module id: its path relative to the walked root with `/` separators
 	/// and its script extension removed.
 	pub ModuleID:String,

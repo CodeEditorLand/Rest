@@ -2,8 +2,6 @@
 
 pub mod Eager_Lifecycle;
 
-pub mod Eager_Activation;
-
 pub mod Eager_Idle;
 
 pub mod Accessor_Module;

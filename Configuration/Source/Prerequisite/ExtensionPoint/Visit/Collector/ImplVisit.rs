@@ -13,6 +13,7 @@
 //!   counted as unresolved.
 
 impl<'a> Visit<'a> for Collector {
+
 	fn visit_function(&mut self, It:&ast::Function<'a>, Flags:ScopeFlags) {
 		self.Stack.push((It.id.as_ref().map(|Each| Each.name.to_string()), {
 			let Eliminated:Vec<String> = It
@@ -105,7 +106,9 @@ impl<'a> Visit<'a> for Collector {
 }
 
 use oxc_ast::ast;
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_syntax::scope::ScopeFlags;
 
 use super::{

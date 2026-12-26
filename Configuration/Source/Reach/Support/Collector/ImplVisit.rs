@@ -1,6 +1,7 @@
 //! # Reach::Support::Collector::ImplVisit: collect import specifiers
 
 impl<'a> Visit<'a> for Collector {
+
 	fn visit_import_declaration(&mut self, It:&ImportDeclaration<'a>) {
 		match It.source.value.as_str() {
 			Some(Each) => {
@@ -96,6 +97,7 @@ use oxc_ast::ast::{
 	ImportDeclaration,
 	ImportExpression,
 };
+
 use oxc_ast_visit::{Visit, walk};
 
 use super::Struct as Collector;

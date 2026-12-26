@@ -1,8 +1,10 @@
 /// An exact module identity selects its contract.
 #[test]
 pub fn Fn() {
+
 	match Substitute::Select::Fn(
 		&Contracts(),
+
 		"vs/platform/ipc/electron-browser/mainProcessService.js",
 	) {
 		Substitute::Select::Selection::Enum::One(Each) => {

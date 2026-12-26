@@ -25,6 +25,7 @@
 
 /// The receipt for one Rest model run.
 pub fn Fn(Revision:&str, Output:&str) -> Store::Workflow::Receipt::Type {
+
 	let Digest = Projective::File::Digest_Of::Fn(Output);
 
 	let Short:String = Digest.chars().take(12).collect();

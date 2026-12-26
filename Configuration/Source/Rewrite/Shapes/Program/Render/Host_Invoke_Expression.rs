@@ -9,6 +9,7 @@
 /// default route, the `Vine.RendererService` bridge on `VineGRPC`/`VineGRPCWeb`
 /// and the browser host on a browser route. No Tauri global is probed here.
 pub fn Fn() -> String {
+
 	let Template = Store::Interface::Host::Declaration::Template::Defaults()
 		.into_iter()
 		.find(|Each| Each.State == "Active");
@@ -26,6 +27,7 @@ pub fn Fn() -> String {
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -37,7 +39,9 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::SourceType;
 
 use crate::{

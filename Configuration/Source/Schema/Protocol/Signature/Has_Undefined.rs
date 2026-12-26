@@ -2,6 +2,7 @@
 
 /// Whether a type is `undefined` or a union containing `undefined`.
 pub(crate) fn Fn(Type:&TSType<'_>) -> bool {
+
 	match Type {
 		TSType::TSUndefinedKeyword(_) => true,
 
@@ -14,7 +15,9 @@ pub(crate) fn Fn(Type:&TSType<'_>) -> bool {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	Argument,
 	BindingPattern,
@@ -38,6 +41,9 @@ use oxc_ast::ast::{
 	TSUnionType,
 	VariableDeclarator,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::{GetSpan, Span};
+
 use serde::{Deserialize, Serialize};

@@ -1,6 +1,7 @@
 /// Two contracts owning one module are refused and the module is left alone.
 #[test]
 pub fn Fn() {
+
 	let Root = Root("Ambiguous");
 
 	let Path = Write(&Root, "export class ElectronIPCMainProcessService {}\n");
@@ -10,6 +11,7 @@ pub fn Fn() {
 
 	let Mutated = vec![
 		Substitute::Contract::Service::ElectronIPCMainProcessService::Fn(),
+
 		Substitute::Type::Substitution::Struct {
 			Identity:"Test.Second".to_string(),
 
@@ -41,13 +43,17 @@ pub fn Fn() {
 			.Refused
 			.iter()
 			.any(|Each| Each.Reason.contains("more than one contract")),
+
 		"{:?}",
+
 		Report.Refused
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(&Path).expect("the module is readable"),
+
 		Before,
+
 		"an ambiguous contract must leave the module alone"
 	);
 }

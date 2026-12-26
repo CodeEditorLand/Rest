@@ -14,6 +14,7 @@
 
 /// Run one bundle.
 pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
+
 	let Format = match Options.Format.to_ascii_lowercase().as_str() {
 		"esm" | "esmodule" => OutputFormat::Esm,
 
@@ -131,4 +132,5 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 use rolldown::{OutputFormat, Platform, SourceMapType};
 
 use crate::Bundler;
+
 use super::Struct;

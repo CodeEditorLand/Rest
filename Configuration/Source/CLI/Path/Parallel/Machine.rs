@@ -11,6 +11,7 @@
 
 /// How many cores the machine reports.
 pub(super) fn Fn() -> usize {
+
 	std::thread::available_parallelism()
 		.map(|Each| Each.get())
 		.unwrap_or(4)

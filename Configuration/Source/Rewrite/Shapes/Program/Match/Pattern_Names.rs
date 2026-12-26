@@ -2,6 +2,7 @@
 
 /// Whether a destructuring pattern names the property at any depth.
 pub(crate) fn Fn(Pattern:&BindingPattern<'_>, Property:&str) -> bool {
+
 	match Pattern {
 		BindingPattern::ObjectPattern(Object) => Object_Names(Object, Property),
 
@@ -28,6 +29,7 @@ pub(crate) fn Fn(Pattern:&BindingPattern<'_>, Property:&str) -> bool {
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -39,7 +41,9 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::SourceType;
 
 use crate::{

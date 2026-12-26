@@ -51,6 +51,7 @@ pub mod Write;
 
 /// Reflect Mountain's `tauri.conf.json` into key/value/kind/origin rows.
 pub fn Fn(Config:&Path) -> Result<Vec<Common::TauriConfig::Row::Row>, String> {
+
 	let Config = Resolve::Fn(Config)?;
 
 	let Text = std::fs::read_to_string(&Config).map_err(|Cause| {

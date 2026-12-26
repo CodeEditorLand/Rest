@@ -13,10 +13,12 @@
 
 /// Run `explore`: the generative exploration of the pinned source.
 pub fn Fn() -> anyhow::Result<()> {
+
 	let Flavor = crate::Server::Gate::Product::Fn();
 
 	crate::Reach::Explore::Output::Fn::Fn(
 		&crate::Layout::Default::Fn::Fn(),
+
 		Flavor.Entries(),
 	)
 }

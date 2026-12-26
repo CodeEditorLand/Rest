@@ -7,6 +7,7 @@
 /// Returns `Refusal` for a duplicate identity, a missing predecessor, a cycle
 /// or an unordered write conflict.
 pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<ID>>, Refusal> {
+
 	let mut ByID:BBTreeMap<ID, &Pass> = BBTreeMap::new();
 
 	for Each in Passes {
@@ -88,7 +89,9 @@ pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<ID>>, Refusal> {
 	for (Index, Left) in Values.iter().enumerate() {
 		for Right in &Values[Index + 1..] {
 			match Ancestors[&Left.Identity].contains(&Right.Identity)
+
 				|| Ancestors[&Right.Identity].contains(&Left.Identity)
+
 			{
 				true => {
 					continue;

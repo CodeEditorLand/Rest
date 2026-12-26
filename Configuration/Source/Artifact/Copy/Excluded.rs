@@ -18,6 +18,7 @@
 /// any path segment equal to `name`; anything else is a substring of the
 /// slash-normalised relative path.
 pub(super) fn Fn(Relative:&Path, Patterns:&[String]) -> bool {
+
 	let Text = Relative.to_string_lossy().replace('\\', "/");
 
 	Patterns.iter().any(|Each| {

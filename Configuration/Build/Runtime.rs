@@ -13,6 +13,7 @@
 pub(super) fn Fn(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	let Source =
 		PathBuf::from("Configuration/Source").join("Inline").join("Runtime");
 
@@ -26,8 +27,11 @@ pub(super) fn Fn(
 
 		Compile::Fn(
 			Directives,
+
 			&Source.join(format!("{}.ts", Each)),
+
 			&Out,
+
 			Some("esm"),
 		)?;
 	}

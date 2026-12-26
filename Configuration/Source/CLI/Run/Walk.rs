@@ -24,6 +24,7 @@ pub(super) async fn Fn(
 
 	Output:&str,
 ) -> anyhow::Result<()> {
+
 	let Options = crate::CLI::Path::Options::Struct::Fn(
 		Root, Pattern, Exclude, Parallel, Output,
 	);

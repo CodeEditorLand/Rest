@@ -1,6 +1,7 @@
 //! # Worker::Info::Fn: Fn
 
 impl Struct {
+
 	/// A worker for the given source and kind.
 	pub fn Fn(SourcePath:impl Into<String>, Kind:Kind::Enum) -> Self {
 		let SourcePath = SourcePath.into();
@@ -28,4 +29,5 @@ impl Struct {
 }
 
 use crate::Worker::Kind;
+
 use super::Struct;

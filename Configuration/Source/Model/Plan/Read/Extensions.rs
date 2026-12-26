@@ -14,9 +14,12 @@
 pub(crate) fn Fn(
 	Store:&std::path::Path,
 ) -> Result<Vec<Store::Interface::Extension::Type>, String> {
+
 	crate::Model::Fact::Read::Fn(
 		"extensions",
+
 		Store,
+
 		Store::Interface::Extension::Read,
 	)
 }

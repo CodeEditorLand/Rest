@@ -1,6 +1,7 @@
 /// The receipt's `Payload` equals the fingerprint of the payload.
 #[test]
 pub fn Fn() {
+
 	let Payload = "ExposeAccessor(instantiationService);";
 
 	let Receipt = Receipt::Fn::Fn("module", Payload, "output")

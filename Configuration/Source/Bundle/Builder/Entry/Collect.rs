@@ -11,6 +11,7 @@
 //! - Extracts import specifiers by scanning lines, not by parsing.
 
 impl Struct {
+
 	/// Collect the imports one entry names.
 	pub(in crate::Bundle::Builder) fn Collect(
 		&mut self,

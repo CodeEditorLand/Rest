@@ -10,6 +10,7 @@
 //! - A Rolldown failure is returned as an error.
 
 impl Struct {
+
 	/// Build through the explicitly selected Rolldown fallback.
 	pub(in crate::Bundle::Builder) fn Fallback(
 		&mut self,
@@ -19,4 +20,5 @@ impl Struct {
 }
 
 use crate::Bundle::{Outcome, Rolldown};
+
 use super::super::Struct;

@@ -22,16 +22,24 @@
 
 /// Run `Compile`: one build over the selected root.
 pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
+
 	Compiler::Lifecycle::Run::Fn::Fn(
 		Configuration::Request::Compile::Struct {
 			Config:Options::Fn(
 				&Compile.Target,
+
 				&Compile.Module,
+
 				Compile.SourceMaps,
+
 				Compile.UseDefineForClassFields,
+
 				Compile.Minify,
+
 				Compile.Mangle,
+
 				Compile.StripComments,
+
 				Compile.Generated,
 			),
 
@@ -46,6 +54,7 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 			// walker would not match.
 			..Configuration::Request::Compile::Struct::default()
 		},
+
 		Compile.Parallel,
 	)
 	.await?;
@@ -98,6 +107,7 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 	if !Extra.is_empty() {
 		let Folded = crate::Apply::Fold::Fn(
 			std::path::Path::new(&Compile.Output),
+
 			&Extra,
 		);
 
@@ -112,6 +122,7 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 }
 
 use crate::{Compiler, Configuration};
+
 use super::{
 	super::{super::Options, Compile::Defines},
 	Struct,

@@ -13,12 +13,15 @@
 
 /// Resolve the compiled tree from the working directory's known layouts.
 pub(in crate::Bundle::Workbench) fn Fn() -> Result<PathBuf> {
+
 	let Cwd = std::env::current_dir()
 		.map_err(|Each| anyhow!("working directory: {Each}"))?;
 
 	let Candidates = [
 		"../Rest/Target/Microsoft/VSCode/out",
+
 		"Target/Microsoft/VSCode/out",
+
 		"Element/Rest/Target/Microsoft/VSCode/out",
 	];
 
@@ -32,6 +35,7 @@ pub(in crate::Bundle::Workbench) fn Fn() -> Result<PathBuf> {
 
 	bail!(
 		"compiled workbench tree not found; tried {}",
+
 		Candidates
 			.iter()
 			.map(|Each| Cwd.join(Each).display().to_string())

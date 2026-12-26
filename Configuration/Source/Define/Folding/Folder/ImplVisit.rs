@@ -1,6 +1,7 @@
 //! # Define::Folding::Folder::ImplVisit: fold constant-tested branches and expressions
 
 impl<'a> Visit<'a> for Folder<'_> {
+
 	fn visit_if_statement(&mut self, It:&IfStatement<'a>) {
 		if let Some(Value) = Constant(&It.test) {
 			let Replacement = match match Value.Truthy() {
@@ -25,8 +26,11 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 			self.Edits.push(Edit(
 				self.Text,
+
 				Start,
+
 				It.span.end as usize,
+
 				Replacement,
 			));
 
@@ -53,8 +57,11 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 			self.Edits.push(Edit(
 				self.Text,
+
 				Start,
+
 				It.span.end as usize,
+
 				Replacement,
 			));
 
@@ -103,8 +110,11 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 				self.Edits.push(Edit(
 					self.Text,
+
 					Start,
+
 					It.span.end as usize,
+
 					Replacement,
 				));
 
@@ -122,8 +132,11 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 				self.Edits.push(Edit(
 					self.Text,
+
 					Start,
+
 					It.span.end as usize,
+
 					Const::Bool(!Value.Truthy()).Text(),
 				));
 
@@ -137,6 +150,7 @@ impl<'a> Visit<'a> for Folder<'_> {
 	fn visit_binary_expression(&mut self, It:&BinaryExpression<'a>) {
 		if let (Some(Left), Some(Right)) =
 			(Constant(&It.left), Constant(&It.right))
+
 		{
 			let Folded = match It.operator {
 				BinaryOperator::StrictEquality | BinaryOperator::Equality => {
@@ -178,8 +192,11 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 				self.Edits.push(Edit(
 					self.Text,
+
 					Start,
+
 					It.span.end as usize,
+
 					Value.Text(),
 				));
 
@@ -198,11 +215,15 @@ use oxc_ast::ast::{
 	LogicalExpression,
 	UnaryExpression,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::GetSpan;
+
 use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
 
 use crate::Define::Rewriting::Edit::Fn as Edit;
+
 use super::{
 	super::{Const::Enum as Const, Constant::Fn as Constant},
 	Struct as Folder,

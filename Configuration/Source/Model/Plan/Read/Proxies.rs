@@ -14,5 +14,6 @@
 pub(crate) fn Fn(
 	Store:&std::path::Path,
 ) -> Result<Vec<Store::Contract::Proxy::Type>, String> {
+
 	crate::Model::Fact::Read::Fn("proxies", Store, Store::Contract::Proxy::Read)
 }

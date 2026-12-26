@@ -9,6 +9,7 @@
 /// Returns the parser diagnostics when the text does not parse, and the patch
 /// refusal when a rename span does not land on the bytes it was read from.
 pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
+
 	// Fast path: a module without `#` cannot declare a private member.
 	if !Text.contains('#') {
 		return Ok(None);
@@ -18,7 +19,9 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 
 	let Return = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
+
 		Text,
+
 		SourceType::mjs(),
 	);
 
@@ -98,9 +101,13 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 use std::collections::HashMap;
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::PrivateIdentifier;
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::SourceType;
 
 use super::{Collector::Struct as Collector, Short::Fn as Short};
+
 use crate::Patch;

@@ -9,6 +9,7 @@
 //! - It carries no summary count beyond the diagnostic list length.
 
 impl std::fmt::Display for Enum {
+
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
 			Enum::Diagnostic(All) => {

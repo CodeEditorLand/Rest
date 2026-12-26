@@ -1,13 +1,18 @@
 /// A missing anchor is reported with the anchor text.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Insert::Fn::Fn(
 			"const b = 2;\n",
+
 			"const a = 1;",
+
 			"call();",
+
 			"/* __LAND_MARK__ */"
 		),
+
 		Insert::Outcome::Enum::Absent("const a = 1;".to_string())
 	);
 }

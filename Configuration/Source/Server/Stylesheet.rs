@@ -52,10 +52,12 @@ pub mod Prefixer;
 /// Returns an error when a sheet cannot be read, the bundle cannot be written,
 /// or a sheet cannot be parsed, visited or printed.
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
+
 	let Out = Join!(Paths.Target, Paths.Out);
 
 	let mut Sheets:Vec<std::path::PathBuf> = File::Fn(&Out, "css")
 		.map(|Each| Each.path().to_path_buf())
+
 		// The bundle is one of the tree's stylesheets by the time this runs
 		// again, so without this it is concatenated into itself and every
 		// run grows the file and duplicates its `@font-face` blocks - the

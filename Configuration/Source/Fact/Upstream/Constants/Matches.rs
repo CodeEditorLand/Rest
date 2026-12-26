@@ -15,5 +15,6 @@
 
 /// Whether the root-relative path matches one of the pointer files.
 pub fn Fn(Relative:&str) -> bool {
+
 	super::Pointers::Const.iter().any(|(Suffix, _)| Relative.ends_with(Suffix))
 }

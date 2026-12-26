@@ -13,12 +13,15 @@
 //! - It checks only the files listed in the manifest.
 
 impl Struct {
+
 	/// Verify every declared file exists and matches its length and hash.
 	pub fn Verify(&self, Dir:&Path) -> Result<()> {
 		if self.Schema != Manifest_Schema::Const {
 			bail!(
 				"manifest schema `{}` is not `{}`",
+
 				self.Schema,
+
 				Manifest_Schema::Const
 			);
 		}
@@ -31,11 +34,15 @@ impl Struct {
 
 		for Each in &self.Files {
 			if Each.Path.is_empty()
+
 				|| Path::new(&Each.Path).is_absolute()
+
 				|| Each.Path.split('/').any(|Part| Part == "..")
+
 			{
 				bail!(
 					"manifest file path `{}` is not bundle-relative",
+
 					Each.Path
 				);
 			}
@@ -49,8 +56,11 @@ impl Struct {
 			if Bytes.len() as u64 != Each.Bytes {
 				bail!(
 					"manifest file {} is {} bytes, expected {}",
+
 					Each.Path,
+
 					Bytes.len(),
+
 					Each.Bytes
 				);
 			}
@@ -60,8 +70,11 @@ impl Struct {
 			if Digest != Each.SHA256 {
 				bail!(
 					"manifest file {} digest {} != {}",
+
 					Each.Path,
+
 					Digest,
+
 					Each.SHA256
 				);
 			}

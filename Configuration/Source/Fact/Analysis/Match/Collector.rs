@@ -16,6 +16,7 @@ pub mod ImplVisit;
 
 /// Collects fact hits from one program.
 pub(crate) struct Struct<'a> {
+
 	pub(crate) Text:&'a str,
 
 	pub(crate) Lines:super::Extract::Index::Struct,

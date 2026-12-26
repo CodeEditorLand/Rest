@@ -14,6 +14,7 @@
 
 /// Print the provider-owned defines as shell exports.
 pub fn Fn() -> anyhow::Result<()> {
+
 	let Env:HashMap<String, String> = std::env::vars().collect();
 
 	let Dev = Common::Build::Dev::Provider::Resolve::Fn(&Env);
@@ -26,11 +27,13 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	println!(
 		"export __INCREMENT__={}",
+
 		Quote::Fn(&Common::Build::Increment::Resolve::Fn(&Env))
 	);
 
 	println!(
 		"export __LAND_DEFINES__={}",
+
 		Quote::Fn(&Common::Build::Define::JSON::Fn(&Env))
 	);
 

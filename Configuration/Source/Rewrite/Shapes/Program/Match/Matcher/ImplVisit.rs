@@ -1,6 +1,7 @@
 //! # Rewrite::Shapes::Program::Match::Matcher::ImplVisit: Visit for Struct
 
 impl<'a> Visit<'a> for Struct {
+
 	fn visit_expression_statement(&mut self, It:&ExpressionStatement<'a>) {
 		if let Expression::CallExpression(Call) = &It.expression {
 			match self.Find {
@@ -9,6 +10,7 @@ impl<'a> Visit<'a> for Struct {
 						if Ident.name.as_str() == Callee {
 							self.Hits.push((
 								It.span.start as usize,
+
 								It.span.end as usize,
 							));
 						}
@@ -22,10 +24,12 @@ impl<'a> Visit<'a> for Struct {
 								Expression::Identifier(Ident) => {
 									if Ident.name.as_str() == Object
 										&& Member.property.name.as_str()
+
 											== Property
 									{
 										self.Hits.push((
 											It.span.start as usize,
+
 											It.span.end as usize,
 										));
 									}
@@ -100,6 +104,7 @@ impl<'a> Visit<'a> for Struct {
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -111,7 +116,9 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::SourceType;
 
 use crate::{
@@ -121,4 +128,5 @@ use crate::{
 		Match::Matches_Declaration::Fn as Matches_Declaration,
 	},
 };
+
 use super::Struct;

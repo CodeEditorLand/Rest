@@ -1,6 +1,7 @@
 /// Cosmetic poison (an appended comment) leaves the extracted commands equal.
 #[test]
 pub fn Fn() {
+
 	let At = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
 		"../../Dependency/Microsoft/Dependency/Editor/src/vs/workbench/\
 		 browser/actions/windowActions.ts",
@@ -13,13 +14,16 @@ pub fn Fn() {
 
 		let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 			&Allocator,
+
 			Source,
+
 			oxc_span::SourceType::ts(),
 		);
 
 		let mut Rows:Vec<(String, Option<u32>)> =
 			LibraryRest::Fact::Declaration::Commands::From::Fn(
 				Source,
+
 				&Parsed.program,
 			)
 			.into_iter()
@@ -37,13 +41,16 @@ pub fn Fn() {
 
 	let Poisons = [
 		("comment", format!("{Text}\n// cosmetic poison: comment only\n")),
+
 		("whitespace", format!("{Text}\n   \n	\n")),
 	];
 
 	for (Kind, Poisoned) in &Poisons {
 		assert_eq!(
 			Baseline,
+
 			Extract(Poisoned),
+
 			"{Kind} cosmetic poison must not change the extracted commands"
 		);
 	}

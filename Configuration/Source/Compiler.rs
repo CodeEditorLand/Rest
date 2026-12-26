@@ -31,6 +31,7 @@ pub mod Stage;
 
 /// The OXC compiler: options, totals, and the compile run.
 pub struct Struct {
+
 	/// The typed options every file is compiled under.
 	pub Config:Configuration::Request::Compiler::Struct,
 

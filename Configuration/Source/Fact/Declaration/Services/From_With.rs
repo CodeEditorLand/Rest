@@ -23,6 +23,7 @@ pub fn Fn<'a>(
 
 	Kinds:&[Store::Knowledge::FactKind::Type],
 ) -> (Vec<Store::Contract::Service::Type>, BBTreeSet<String>) {
+
 	let mut Names = Names_Collector::Struct { Names:BBTreeSet::new() };
 
 	Names.visit_program(Program);
@@ -65,11 +66,13 @@ pub fn Fn<'a>(
 				}
 			})
 			.collect(),
+
 		Names.Names,
 	)
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use oxc_ast_visit::Visit;
 
 use super::Names_Collector;

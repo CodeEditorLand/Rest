@@ -13,6 +13,7 @@
 
 /// Resolve a relative config path against the current directory.
 pub fn Fn(Config:&Path) -> Result<PathBuf, String> {
+
 	if Config.is_absolute() {
 		return Ok(Config.to_path_buf());
 	}

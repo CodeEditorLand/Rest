@@ -11,6 +11,7 @@
 
 /// The owner of one changed path.
 pub enum Enum {
+
 	/// A pinned Editor TypeScript module.
 	VSCode(PathBuf),
 

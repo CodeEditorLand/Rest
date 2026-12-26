@@ -15,6 +15,7 @@
 
 /// Find and parse Wind's route catalog above the Sky file.
 pub fn Fn(Sky:&Path) -> Result<BTreeMap<String, String>, String> {
+
 	let Catalog = Sky
 		.ancestors()
 		.map(|Each| Each.join(super::CatalogPointer::Const))
@@ -31,13 +32,16 @@ pub fn Fn(Sky:&Path) -> Result<BTreeMap<String, String>, String> {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
+
 		&Text,
+
 		oxc_span::SourceType::ts(),
 	);
 
 	if !Parsed.diagnostics.is_empty() {
 		return Err(format!(
 			"route catalog {}: parse failed",
+
 			Catalog.display()
 		));
 	}

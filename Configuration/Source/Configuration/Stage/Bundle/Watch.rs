@@ -10,6 +10,7 @@
 //!   the live loop.
 
 impl Struct {
+
 	/// A watched build.
 	pub fn Watch() -> Self {
 		Self { Mode:Mode::Enum::Watch, Watch:true, ..Default::default() }
@@ -17,4 +18,5 @@ impl Struct {
 }
 
 use crate::Bundle::Mode;
+
 use super::Struct;

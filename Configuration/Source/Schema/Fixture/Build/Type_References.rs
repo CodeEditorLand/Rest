@@ -3,6 +3,7 @@
 /// The bare and qualified type reference names of one parsed program.
 #[derive(Default)]
 pub(crate) struct Struct {
+
 	/// Bare type names referenced anywhere in a type position.
 	pub(crate) Bare:BTreeSet<String>,
 
@@ -19,6 +20,7 @@ use std::{
 };
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::{
 	ast::{
 		BindingIdentifier,
@@ -43,8 +45,11 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_codegen::{Codegen, Context, Gen};
+
 use oxc_span::{SPAN, SourceType};
 
 use crate::Schema::Shape::Model::Struct as Model;

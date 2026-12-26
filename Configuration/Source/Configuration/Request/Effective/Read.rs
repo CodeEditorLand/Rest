@@ -11,6 +11,7 @@
 
 /// Parse one document, or `None` when it cannot be read.
 pub(super) fn Fn(Path:&Path) -> Option<serde_json::Value> {
+
 	let Text = std::fs::read_to_string(Path).ok()?;
 
 	serde_json::from_str(&Text).ok()

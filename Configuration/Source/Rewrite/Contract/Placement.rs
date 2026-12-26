@@ -6,6 +6,7 @@
 /// change from being applied in only one rewrite.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Where application resources are served from.
 	pub Application:&'static str,
 

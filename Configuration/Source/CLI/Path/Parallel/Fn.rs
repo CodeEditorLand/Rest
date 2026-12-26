@@ -22,6 +22,7 @@
 ///
 /// Returns an error string when `Entry.Pattern` is not a valid glob.
 pub async fn Fn(Entry:Entry::Struct) -> Result<(), String> {
+
 	let Pattern = Entry.Pattern;
 
 	let Output = Entry.Output;
@@ -105,10 +106,12 @@ pub async fn Fn(Entry:Entry::Struct) -> Result<(), String> {
 }
 
 use futures::stream::StreamExt;
+
 use rayon::iter::{IntoParallelIterator, ParallelIterator};
 
 use crate::{
 	Build,
 	CLI::Path::{Entry, Summary},
 };
+
 use super::{Glob_Pattern, Workers};

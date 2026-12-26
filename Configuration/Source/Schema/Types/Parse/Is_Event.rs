@@ -3,12 +3,14 @@
 /// Whether a variable type is an `Event` reference (or a
 /// union/parenthesized form containing one).
 pub(crate) fn Fn(Type:&TSType<'_>) -> bool {
+
 	match Type {
 		TSType::TSTypeReference(Reference) => {
 			crate::Schema::Protocol::Signature::Type_Name::Fn(
 				&Reference.type_name,
 			)
 			.as_deref()
+
 				== Some("Event")
 		},
 
@@ -23,6 +25,7 @@ pub(crate) fn Fn(Type:&TSType<'_>) -> bool {
 use std::path::Path;
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	Declaration,
 	Statement,
@@ -32,4 +35,5 @@ use oxc_ast::ast::{
 	VariableDeclaration,
 	VariableDeclarationKind,
 };
+
 use serde::{Deserialize, Serialize};

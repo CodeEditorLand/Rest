@@ -56,7 +56,7 @@
 //!     Windows the link fails while that binary is running, which is reported
 //!     and keeps the loop alive).
 //! - `Apply_Tree_Rewrites(&self) -> Result<usize, String>`: runs the file-level
-//!   rewrites (`Builtin`, `Search`, `Telemetry`, `ExtHostShim`, `Asset`), the
+//!   rewrites (`Builtin`, `Search`, `Telemetry`, `Asset`), the
 //!   payload pass (`Payload::Files`: stylesheet payloads and the
 //!   `pre/index.html` webview shell), the accessor pass (`Expose::Files`:
 //!   writes `vs/workbench/browser/CELExposeAccessor.js`) and the substitute
@@ -95,6 +95,7 @@ pub mod Run;
 
 /// The live action set for one workspace.
 pub struct Runner {
+
 	/// The Land root.
 	pub Land:PathBuf,
 

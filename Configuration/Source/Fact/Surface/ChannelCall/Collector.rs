@@ -13,6 +13,7 @@ pub mod ImplVisit;
 
 /// Collects channel-call surfaces from one program.
 pub(super) struct Struct<'a> {
+
 	pub(super) Text:&'a str,
 
 	pub(super) Lines:crate::Fact::Analysis::Match::Extract::Index::Struct,

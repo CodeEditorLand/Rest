@@ -2,6 +2,7 @@
 
 #[test]
 fn Absent_Sandbox_Anchor_Is_Refused() {
+
 	let Broken =
 		Pre_Index.replace("newFrame.setAttribute(", "newFrame.setAttributeX(");
 

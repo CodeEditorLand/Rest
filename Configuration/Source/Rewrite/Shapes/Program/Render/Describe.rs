@@ -2,6 +2,7 @@
 
 /// A readable name for the shape, used in the refusal message.
 pub(crate) fn Fn(Find:&Find) -> String {
+
 	match Find {
 		Find::Module => String::from("the module"),
 
@@ -34,6 +35,7 @@ pub(crate) fn Fn(Find:&Find) -> String {
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -45,7 +47,9 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::SourceType;
 
 use crate::{Patch, Rewrite::Shapes::Program::Contract::Find::Enum as Find};

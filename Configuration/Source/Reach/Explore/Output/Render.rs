@@ -8,10 +8,12 @@
 ///
 /// Returns the error from `Build` when the source base is missing.
 pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<String> {
+
 	Ok(Report(Paths, Entries)?.0)
 }
 
 use anyhow::Result;
 
 use crate::Layout;
+
 use super::Report::Fn as Report;

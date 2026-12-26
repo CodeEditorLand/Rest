@@ -1,6 +1,7 @@
 /// `export *` marks the surface `Opaque`.
 #[test]
 pub fn Fn() {
+
 	assert!(Surface("export * from \"./m.js\";\n").Opaque);
 }
 

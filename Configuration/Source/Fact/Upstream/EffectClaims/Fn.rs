@@ -48,6 +48,7 @@
 /// or the channel file cannot be read, or when a leaf or legacy domain source
 /// or the channel file does not parse.
 pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
+
 	let Wires:BTreeSet<String> = Wires::Fn(Channel)?
 		.into_iter()
 		.map(|Each| Normalise::Fn(&Each))
@@ -66,6 +67,7 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 		let Entry = Entry.map_err(|Cause| {
 			format!(
 				"effect claims domain directory {}: {Cause}",
+
 				Domains.display()
 			)
 		})?;
@@ -78,6 +80,7 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 					.file_name()
 					.and_then(|Each| Each.to_str())
 					.map(str::to_owned)
+
 				else {
 					continue;
 				};
@@ -93,12 +96,14 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 		}
 
 		if Path.file_stem().and_then(|Each| Each.to_str()) == Some("Utilities")
+
 		{
 			continue;
 		}
 
 		let Some(Domain) =
 			Path.file_stem().and_then(|Each| Each.to_str()).map(str::to_owned)
+
 		else {
 			continue;
 		};
@@ -126,6 +131,7 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 				std::fs::read_to_string(&MatchesPath).map_err(|Cause| {
 					format!(
 						"effect claims leaf {}: {Cause}",
+
 						MatchesPath.display()
 					)
 				})?;
@@ -151,6 +157,7 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 					std::fs::read_to_string(&EffectPath).map_err(|Cause| {
 						format!(
 							"effect claims leaf {}: {Cause}",
+
 							EffectPath.display()
 						)
 					})?;
@@ -158,6 +165,7 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 				Some(syn::parse_file(&Text).map_err(|Cause| {
 					format!(
 						"effect claims leaf {}: {Cause}",
+
 						EffectPath.display()
 					)
 				})?)
@@ -169,6 +177,7 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 				if let Some(Effect) = EffectSource
 					.as_ref()
 					.and_then(|Source| Function::Fn(Source, "Fn"))
+
 				{
 					for Arm in Arms::Fn(&Effect.block.stmts) {
 						Claims.push((Arm, "Exact"));

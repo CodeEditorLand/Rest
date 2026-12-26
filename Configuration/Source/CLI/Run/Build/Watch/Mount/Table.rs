@@ -13,6 +13,7 @@
 
 /// The `Tauri` host's disk placements as URL -> source entries.
 pub fn Fn(Land:&Path) -> Vec<Entry> {
+
 	let mut Out:Vec<Entry> = Vec::new();
 
 	for Row in Store::Interface::Host::Declaration::Entry::Defaults() {
@@ -28,6 +29,7 @@ pub fn Fn(Land:&Path) -> Vec<Entry> {
 	// (icons, themes) without a `vscode-file://` mixed-content block.
 	if let Ok(Home) =
 		std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE"))
+
 	{
 		let User = std::path::PathBuf::from(Home).join(".fcd/extensions");
 

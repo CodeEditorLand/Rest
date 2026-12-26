@@ -11,11 +11,14 @@ pub(crate) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> Result<TSSignature<'a>, String> {
+
 	let Builder = AstBuilder::new(Allocator);
 
 	let Key = PropertyKey::new_static_identifier(
 		SPAN,
+
 		Allocator.alloc_str(Name),
+
 		&Builder,
 	);
 
@@ -27,7 +30,9 @@ pub(crate) fn Fn<'a>(
 		false => {
 			Some(TSTypeAnnotation::boxed(
 				SPAN,
+
 				Parse_Type(Return, Allocator)?,
+
 				&Builder,
 			))
 		},
@@ -35,13 +40,21 @@ pub(crate) fn Fn<'a>(
 
 	Ok(TSSignature::new_ts_method_signature(
 		SPAN,
+
 		Key,
+
 		false,
+
 		TSMethodSignatureKind::Method,
+
 		None,
+
 		None,
+
 		Parameters,
+
 		Return_Type,
+
 		&Builder,
 	))
 }
@@ -49,7 +62,9 @@ pub(crate) fn Fn<'a>(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::{
 	ast::{
 		BindingPattern,
@@ -80,9 +95,13 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_codegen::{Codegen, Context, Gen};
+
 use oxc_span::{GetSpan, SPAN, SourceType};
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

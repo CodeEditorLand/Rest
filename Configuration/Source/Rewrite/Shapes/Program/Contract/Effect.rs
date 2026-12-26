@@ -3,6 +3,7 @@
 /// What a program set asks its caller to do.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
+
 	/// The programs were placed; the module's new text.
 	Rewritten(String),
 
@@ -16,6 +17,7 @@ pub enum Enum {
 pub mod Of;
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -27,7 +29,9 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::SourceType;
 
 use crate::Patch;

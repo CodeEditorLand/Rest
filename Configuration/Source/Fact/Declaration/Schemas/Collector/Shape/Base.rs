@@ -12,6 +12,7 @@
 //!   start empty.
 
 impl<'a> Struct<'a> {
+
 	/// Build a schema row with the common defaults.
 	pub(crate) fn Base(
 		&mut self,

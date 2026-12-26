@@ -11,6 +11,7 @@
 
 /// Escape a value for a single-quoted JavaScript string literal.
 pub(crate) fn Fn(Value:&str) -> String {
+
 	let mut Out = Hosted::Text::Builder::Struct::New();
 
 	for Each in Value.chars() {

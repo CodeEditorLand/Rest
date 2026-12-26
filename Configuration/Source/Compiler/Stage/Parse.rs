@@ -50,6 +50,7 @@ pub fn Compile(
 
 	Generator:&Configuration::Stage::Generate::Struct,
 ) -> Result<Generate::Struct, anyhow::Error> {
+
 	CompileWith(Text, FilePath, Config, Transform, Output, Generator, None)
 }
 
@@ -76,13 +77,20 @@ pub fn CompileRebased(
 
 	Rebase:&crate::Compiler::Lifecycle::Run::Rebase::Context::Struct<'_>,
 ) -> Result<Generate::Struct, anyhow::Error> {
+
 	CompileWith(
 		Text,
+
 		FilePath,
+
 		Config,
+
 		Transform,
+
 		Output,
+
 		Generator,
+
 		Some(Rebase),
 	)
 }
@@ -103,8 +111,10 @@ fn CompileWith(
 
 	Rebase:Option<
 		&crate::Compiler::Lifecycle::Run::Rebase::Context::Struct<'_>,
+
 	>,
 ) -> Result<Generate::Struct, anyhow::Error> {
+
 	let Allocator = Allocator::default();
 
 	let Base = crate::Classify::SourceType::Fn(FilePath);
@@ -135,7 +145,9 @@ fn CompileWith(
 	if let Some(Rebase) = Rebase {
 		crate::Compiler::Lifecycle::Run::Rebase::Program::Fn(
 			&Allocator,
+
 			&mut Program,
+
 			Rebase,
 		);
 	}
@@ -150,7 +162,9 @@ fn CompileWith(
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_parser::ParserReturn;
 
 use super::Generate;
+
 use crate::Configuration;

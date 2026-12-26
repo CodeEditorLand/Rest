@@ -40,6 +40,7 @@
 /// Returns an error when the extension root cannot be read or the compiler
 /// fails on an extension source tree.
 pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
+
 	let Base = std::path::Path::new(Paths.Target).join(Paths.Extension);
 
 	let mut Built = 0usize;
@@ -65,8 +66,11 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 		let Parsed:Value = R!(Take_Ok_Or(
 			serde_json::from_str(&Read!(&Manifest)),
+
 			Each,
+
 			_,
+
 			continue
 		));
 
@@ -82,6 +86,7 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 		for Field in ["main", "browser"] {
 			if let Some(Text) = Parsed.get(Field).and_then(|Each| Each.as_str())
+
 			{
 				let Text = Text.trim().to_string();
 
@@ -101,7 +106,9 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 			// Already built (incremental run): the entry or its `.js` is
 			// there.
 			if Directory.join(&Relative).exists()
+
 				|| Directory.join(format!("{}.js", Relative)).exists()
+
 			{
 				Ready += 1;
 
@@ -110,6 +117,7 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 			// `out/...` reads `src/`; `client/out/...` reads `client/src/`.
 			let Some((Source, Output)) = Roots::Fn(&Directory, &Relative)
+
 			else {
 				Bundled += 1;
 
@@ -123,7 +131,9 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 					"extensions	warn: {} declares main/browser {} but has \
 					 no {}",
 					DirectoryName,
+
 					Relative,
+
 					Source.display()
 				);
 
@@ -133,13 +143,18 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 			crate::Compiler::Lifecycle::Run::Fn::Fn(
 				crate::Configuration::Request::Compile::Struct::Fn(
 					vec![vec![R!(Source |> Lossy)]],
+
 					vec![
 						"node_modules".to_string(),
+
 						".d.ts".to_string(),
+
 						"/test/".to_string(),
 					],
+
 					R!(Output |> Lossy),
 				),
+
 				false,
 			)
 			.await?;
@@ -148,10 +163,11 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 		}
 	}
 
-	let (Trees, Modules) = CommonJsAll(&Base)?;
+	let (Trees, Modules) = CommonJsAll(&Base).await?;
 
 	println!(
 		"extensions	commonjs trees={} modules={}",
+
 		Trees, Modules
 	);
 
@@ -166,7 +182,8 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 /// Convert every per-file extension `out/` tree that still carries ESM
 /// syntax to CommonJS, returning the number of converted trees and modules.
-fn CommonJsAll(Base:&Path) -> Result<(usize, usize)> {
+async fn CommonJsAll(Base:&Path) -> Result<(usize, usize)> {
+
 	let mut Trees = 0usize;
 
 	let mut Modules = 0usize;
@@ -180,7 +197,7 @@ fn CommonJsAll(Base:&Path) -> Result<(usize, usize)> {
 
 		for Out in [Directory.join("out"), Directory.join("client").join("out")]
 		{
-			let (Count, Converted) = CommonJsTree(&Out)?;
+			let (Count, Converted) = CommonJsTree(&Out).await?;
 
 			if Converted {
 				Trees += 1;
@@ -193,7 +210,8 @@ fn CommonJsAll(Base:&Path) -> Result<(usize, usize)> {
 	Ok((Trees, Modules))
 }
 
-fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
+async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
+
 	if !Out.is_dir() {
 		return Ok((0, false));
 	}
@@ -224,7 +242,9 @@ fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 
 	let Temp = std::env::temp_dir().join(format!(
 		"land-ext-cjs-{}-{}",
+
 		std::process::id(),
+
 		NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 	));
 
@@ -272,18 +292,22 @@ fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 		PreserveModulesRoot:Some(Out.to_string_lossy().into_owned()),
 	};
 
-	// Rolldown drives its own futures executor; running it on a fresh OS
-	// thread keeps it off the async compiler runtime and out of the current
-	// tokio worker, which would otherwise deadlock on `block_on`.
-	let Outcome = std::thread::spawn(move || crate::Bundler::Run::Fn(Options))
-		.join()
-		.map_err(|_| anyhow::anyhow!("CommonJS bundler thread panicked"))?;
+	// Rolldown spawns module-loader work onto the Tokio runtime. Run its
+	// blocking `futures::executor::block_on` on the blocking pool so the
+	// runtime stays free to drive those tasks instead of deadlocking or
+	// dropping them when no runtime is active.
+	let Outcome = tokio::task::spawn_blocking(move || crate::Bundler::Run::Fn(Options))
+		.await
+		.map_err(|Cause| {
+			anyhow::anyhow!("CommonJS bundler task failed: {Cause}")
+		})?;
 
 	if let Err(Cause) = Outcome {
 		let _ = std::fs::remove_dir_all(&Temp);
 
 		return Err(anyhow::anyhow!(
 			"convert {} to CommonJS: {Cause}",
+
 			Out.display()
 		));
 	}
@@ -295,6 +319,7 @@ fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 	if Copied == 0 {
 		return Err(anyhow::anyhow!(
 			"CommonJS conversion of {} emitted no modules",
+
 			Out.display()
 		));
 	}
@@ -307,6 +332,7 @@ fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 		if HasEsmSyntax(&Text) {
 			return Err(anyhow::anyhow!(
 				"CommonJS conversion left ESM syntax in {}",
+
 				File.display()
 			));
 		}
@@ -316,6 +342,7 @@ fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 }
 
 fn CollectJs(Directory:&Path, Files:&mut Vec<std::path::PathBuf>) -> Result<()> {
+
 	for Entry in std::fs::read_dir(Directory).map_err(|Cause| {
 		anyhow::anyhow!("read {}: {Cause}", Directory.display())
 	})? {
@@ -323,7 +350,9 @@ fn CollectJs(Directory:&Path, Files:&mut Vec<std::path::PathBuf>) -> Result<()> 
 
 		if Path.is_dir() {
 			if Path.file_name().and_then(|Each| Each.to_str())
+
 				== Some("node_modules")
+
 			{
 				continue;
 			}
@@ -338,6 +367,7 @@ fn CollectJs(Directory:&Path, Files:&mut Vec<std::path::PathBuf>) -> Result<()> 
 }
 
 fn CopyJs(Root:&Path, Directory:&Path, Destination:&Path) -> Result<usize> {
+
 	let mut Count = 0usize;
 
 	for Entry in std::fs::read_dir(Directory).map_err(|Cause| {
@@ -361,7 +391,9 @@ fn CopyJs(Root:&Path, Directory:&Path, Destination:&Path) -> Result<usize> {
 			std::fs::copy(&Path, &Target).map_err(|Cause| {
 				anyhow::anyhow!(
 					"copy {} to {}: {Cause}",
+
 					Path.display(),
+
 					Target.display()
 				)
 			})?;
@@ -374,16 +406,24 @@ fn CopyJs(Root:&Path, Directory:&Path, Destination:&Path) -> Result<usize> {
 }
 
 fn HasEsmSyntax(Text:&str) -> bool {
+
 	for Line in Text.lines() {
 		let Line = Line.trim_start_matches('\u{feff}').trim_start();
 
 		if Line.starts_with("import ")
+
 			|| Line.starts_with("import{")
+
 			|| Line.starts_with("import*")
+
 			|| Line.starts_with("import.meta")
+
 			|| Line.starts_with("export ")
+
 			|| Line.starts_with("export{")
+
 			|| Line.starts_with("export*")
+
 		{
 			return true;
 		}
@@ -397,7 +437,9 @@ static NEXT:std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 use std::path::Path;
 
 use anyhow::Result;
+
 use serde_json::Value;
 
 use crate::Layout;
+
 use super::Manifest::Roots;

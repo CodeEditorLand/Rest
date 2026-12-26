@@ -52,6 +52,7 @@ pub mod Trigger;
 /// The watcher's half of the event channel: the one thing the notify callback
 /// runs.
 pub struct Struct {
+
 	/// The bounded event channel's sending half.
 	Send:mpsc::Sender<notify::Result<notify::Event>>,
 

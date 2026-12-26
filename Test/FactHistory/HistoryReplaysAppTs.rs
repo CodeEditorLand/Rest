@@ -1,6 +1,7 @@
 /// The history recursor replays a real file and is deterministic.
 #[test]
 pub fn Fn() {
+
 	let Root = Editor();
 
 	let Path = "src/vs/code/electron-main/app.ts";
@@ -11,7 +12,9 @@ pub fn Fn() {
 
 	assert!(
 		Revisions.len() >= 2,
+
 		"app.ts has history (got {} revisions)",
+
 		Revisions.len()
 	);
 
@@ -19,21 +22,29 @@ pub fn Fn() {
 
 	let A = LibraryRest::Fact::Scan::History::Replay::Replay::Fn(
 		&Root,
+
 		Path,
+
 		&Newest.Rev,
+
 		&Newest.Date,
 	)
 	.expect("the newest revision replays");
 
 	assert_eq!(
 		A,
+
 		LibraryRest::Fact::Scan::History::Replay::Replay::Fn(
 			&Root,
+
 			Path,
+
 			&Newest.Rev,
+
 			&Newest.Date,
 		)
 		.expect("the newest revision replays again"),
+
 		"replay is deterministic"
 	);
 
@@ -47,8 +58,11 @@ pub fn Fn() {
 
 	let C = LibraryRest::Fact::Scan::History::Replay::Replay::Fn(
 		&Root,
+
 		Path,
+
 		&Oldest.Rev,
+
 		&Oldest.Date,
 	)
 	.expect("the oldest revision replays");
@@ -56,14 +70,17 @@ pub fn Fn() {
 	assert!(
 		!LibraryRest::Fact::Scan::History::Report::Timeline::Fn(&[
 			A.clone(),
+
 			C.clone()
 		])
 		.is_empty(),
+
 		"the timeline has rows for the replayed ids"
 	);
 
 	let Changes = LibraryRest::Fact::Scan::History::Report::Changes::Fn(&[
 		A.clone(),
+
 		C.clone(),
 	]);
 
@@ -71,7 +88,9 @@ pub fn Fn() {
 
 	assert_eq!(
 		Changes[0].Added.len(),
+
 		A.IDs.len(),
+
 		"the first change row lists every id as added"
 	);
 }

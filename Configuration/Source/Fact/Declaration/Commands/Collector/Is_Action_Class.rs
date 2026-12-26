@@ -11,6 +11,7 @@
 
 /// Whether the class heritage names an action base.
 pub(super) fn Fn(It:&Class<'_>) -> bool {
+
 	let Name = match It.heritage.as_ref() {
 		Some(Heritage) => {
 			match &Heritage.expression {

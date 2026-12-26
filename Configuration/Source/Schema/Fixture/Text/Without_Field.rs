@@ -2,6 +2,7 @@
 
 /// Returns a copy of `Model` with every interface field named `Name` removed.
 pub fn Fn(Model:&Model, Name:&str) -> Model {
+
 	let mut Filtered = Model.clone();
 
 	for Interface in &mut Filtered.Interfaces {
@@ -17,6 +18,7 @@ use std::{
 };
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::{
 	ast::{
 		BindingIdentifier,
@@ -41,8 +43,11 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_codegen::{Codegen, Context, Gen};
+
 use oxc_span::{SPAN, SourceType};
 
 use crate::Schema::Shape::Model::Struct as Model;

@@ -6,6 +6,7 @@ pub(crate) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> Result<oxc_allocator::Box<'a, FormalParameters<'a>>, String> {
+
 	let Builder = AstBuilder::new(Allocator);
 
 	let mut Items:oxc_allocator::Vec<'a, FormalParameter<'a>> =
@@ -16,7 +17,9 @@ pub(crate) fn Fn<'a>(
 	for Param in Params {
 		let Pattern = BindingPattern::new_binding_identifier(
 			SPAN,
+
 			Allocator.alloc_str(&Param.Name),
+
 			&Builder,
 		);
 
@@ -26,7 +29,9 @@ pub(crate) fn Fn<'a>(
 			false => {
 				Some(TSTypeAnnotation::boxed(
 					SPAN,
+
 					Parse_Type(&Param.Type, Allocator)?,
+
 					&Builder,
 				))
 			},
@@ -37,6 +42,7 @@ pub(crate) fn Fn<'a>(
 
 			Rest = Some(FormalParameterRest::boxed(
 				SPAN,
+
 				{
 					let Eliminated:oxc_allocator::Vec<
 						'a,
@@ -45,8 +51,11 @@ pub(crate) fn Fn<'a>(
 
 					Eliminated
 				},
+
 				Argument,
+
 				Annotation,
+
 				&Builder,
 			));
 
@@ -55,6 +64,7 @@ pub(crate) fn Fn<'a>(
 
 		Items.push(FormalParameter::new(
 			SPAN,
+
 			{
 				let Eliminated:oxc_allocator::Vec<
 					'a,
@@ -63,22 +73,34 @@ pub(crate) fn Fn<'a>(
 
 				Eliminated
 			},
+
 			Pattern,
+
 			Annotation,
+
 			None,
+
 			Param.Optional,
+
 			None,
+
 			false,
+
 			false,
+
 			&Builder,
 		));
 	}
 
 	Ok(FormalParameters::boxed(
 		SPAN,
+
 		FormalParameterKind::Signature,
+
 		Items,
+
 		Rest,
+
 		&Builder,
 	))
 }
@@ -86,7 +108,9 @@ pub(crate) fn Fn<'a>(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::{
 	ast::{
 		BindingPattern,
@@ -117,9 +141,13 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_codegen::{Codegen, Context, Gen};
+
 use oxc_span::{GetSpan, SPAN, SourceType};
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

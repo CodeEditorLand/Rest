@@ -15,6 +15,7 @@
 
 /// The member name: the leading identifier before `(`, `:`, `?`, `<` or space.
 pub fn Fn(Text:&str) -> String {
+
 	Text.chars()
 		.take_while(|Each| {
 			Each.is_alphanumeric() || *Each == '_' || *Each == '$'

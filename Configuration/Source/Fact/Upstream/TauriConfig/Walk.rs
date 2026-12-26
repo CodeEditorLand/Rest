@@ -31,6 +31,7 @@ pub fn Fn(
 
 	Out:&mut Vec<Common::TauriConfig::Row::Row>,
 ) {
+
 	Out.push(Common::TauriConfig::Row::Row {
 		Key:Path.to_string(),
 
@@ -52,10 +53,15 @@ pub fn Fn(
 			for (Index, Each) in Items.iter().enumerate() {
 				Fn(
 					Text,
+
 					&format!("{Path}[{Index}]"),
+
 					LineKey,
+
 					Each,
+
 					Cache,
+
 					Out,
 				);
 			}
@@ -66,4 +72,5 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::Value;

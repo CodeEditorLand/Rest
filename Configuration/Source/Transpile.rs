@@ -26,6 +26,7 @@ pub fn Fn(
 
 	Format:Option<&str>,
 ) -> Result<String, String> {
+
 	let Allocator = Allocator::default();
 
 	let Kind = Syntactic::TypeScript::SourceType::Fn::Fn(Path::new(FilePath))
@@ -39,6 +40,7 @@ pub fn Fn(
 
 		return Err(format!(
 			"Cannot compile {FilePath}: parse errors: {}",
+
 			Messages.join("; ")
 		));
 	}
@@ -55,6 +57,7 @@ pub fn Fn(
 
 		return Err(format!(
 			"Cannot compile {FilePath}: semantic errors: {}",
+
 			Messages.join("; ")
 		));
 	}
@@ -93,6 +96,7 @@ pub fn Fn(
 
 		return Err(format!(
 			"Cannot compile {FilePath}: transform errors: {}",
+
 			Messages.join("; ")
 		));
 	}
@@ -119,9 +123,13 @@ pub fn Fn(
 use std::path::Path;
 
 use oxc_allocator::Allocator;
+
 use oxc_codegen::{Codegen, CodegenOptions, CommentOptions, LegalComment};
+
 use oxc_semantic::SemanticBuilder;
+
 use oxc_span::SourceType;
+
 use oxc_transformer::{
 	EnvOptions,
 	Module as OxcModule,

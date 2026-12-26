@@ -4,6 +4,7 @@
 /// is not used as the collector oracle here.
 #[test]
 pub fn Fn() {
+
 	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Dependency/Microsoft/Dependency/Editor/src");
 
@@ -32,13 +33,21 @@ pub fn Fn() {
 
 	let Markers = [
 		"registerCommand",
+
 		"ApiCommand",
+
 		"registerAction2",
+
 		"toAction",
+
 		"registerCommandAndKeybindingRule",
+
 		"registerKeybindingRule",
+
 		"super(",
+
 		"static readonly ID",
+
 		"IAction2Options",
 	];
 
@@ -54,7 +63,9 @@ pub fn Fn() {
 
 		let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 			&Allocator,
+
 			Text,
+
 			oxc_span::SourceType::ts(),
 		);
 
@@ -66,7 +77,9 @@ pub fn Fn() {
 
 		for Row in LibraryRest::Fact::Declaration::Commands::From::With(
 			Text,
+
 			&Parsed.program,
+
 			&Enums,
 		) {
 			Found.insert(Row.ID);
@@ -75,17 +88,29 @@ pub fn Fn() {
 
 	let Referenced = [
 		"_workbench.action.openFolderSettings",
+
 		"_workbench.editSessions.actions.continueEditSession",
+
 		"_workbench.editSessions.actions.continueEditSession.openLocalFolder",
+
 		"_workbench.extensions.action.cleanUpExtensionsFolder",
+
 		"_workbench.openScmMultiDiffEditor",
+
 		"_workbench.openUserSettingsEditor",
+
 		"editor.action.formatDocument",
+
 		"setContext",
+
 		"vscode.open",
+
 		"vscode.openFolder",
+
 		"workbench.action.files.openFile",
+
 		"workbench.action.files.save",
+
 		"workbench.action.reloadWindow",
 	];
 
@@ -99,6 +124,7 @@ pub fn Fn() {
 
 	assert!(
 		Missing.is_empty(),
+
 		"collector missed Mountain-referenced command ids: {Missing:?}"
 	);
 }

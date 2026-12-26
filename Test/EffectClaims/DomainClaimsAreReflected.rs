@@ -2,6 +2,7 @@
 /// and assert the claim table shape.
 #[test]
 pub fn Fn() {
+
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Domains = Root.join(
@@ -18,13 +19,17 @@ pub fn Fn() {
 
 	assert_eq!(
 		Rows.iter().filter(|Each| Each.Kind == "Exact").count(),
+
 		645,
+
 		"exact effect claims"
 	);
 
 	assert_eq!(
 		Rows.iter().filter(|Each| Each.Domain == "MainThread").count(),
+
 		388,
+
 		"MainThread effect claims"
 	);
 
@@ -36,7 +41,9 @@ pub fn Fn() {
 
 	assert_eq!(
 		Clipboard,
+
 		vec!["Clipboard.Read", "Clipboard.Write", "readText", "writeText"],
+
 		"Clipboard claims its exact methods including the MainThread aliases"
 	);
 
@@ -46,11 +53,13 @@ pub fn Fn() {
 				&& Each.Method == "grove:"
 				&& Each.Kind == "Prefix"
 		}),
+
 		"Grove claims its prefix: {Rows:?}"
 	);
 
 	assert!(
 		Rows.iter().any(|Each| Each.Domain == "Shim" && Each.Kind == "Gate"),
+
 		"the shim is a gate row: {Rows:?}"
 	);
 
@@ -63,7 +72,9 @@ pub fn Fn() {
 
 	assert_eq!(
 		Domains.len(),
+
 		29,
+
 		"all 29 domain modules are reflected: {Domains:?}"
 	);
 
@@ -73,6 +84,7 @@ pub fn Fn() {
 				&& Each.Method == "Configuration.Inspect"
 				&& Each.Known
 		}),
+
 		"a dotted alias resolves against configuration:inspect: {Rows:?}"
 	);
 
@@ -82,6 +94,7 @@ pub fn Fn() {
 				&& Each.Method == "Storage.Get"
 				&& Each.Known
 		}),
+
 		"Storage.Get resolves against storage:get: {Rows:?}"
 	);
 
@@ -91,6 +104,7 @@ pub fn Fn() {
 				&& Each.Method == "Command.Execute"
 				&& Each.Known
 		}),
+
 		"Command.Execute resolves through the command -> commands alias: {Rows:?}"
 	);
 
@@ -100,6 +114,7 @@ pub fn Fn() {
 				&& Each.Method == "FileSystem.ReadFile"
 				&& Each.Known
 		}),
+
 		"FileSystem.ReadFile resolves through the filesystem -> file alias: {Rows:?}"
 	);
 
@@ -109,6 +124,7 @@ pub fn Fn() {
 				&& Each.Method == "Clipboard.Read"
 				&& !Each.Known
 		}),
+
 		"Clipboard.Read has no channel wire and stays unknown: {Rows:?}"
 	);
 
@@ -131,6 +147,7 @@ pub fn Fn() {
 			.contains("pub fn Matches(Domain:&str, MethodName:&str) -> bool {")
 			&& GeneratedText
 				.contains("\"Grove\" => &[(\"grove:\", \"Prefix\")],"),
+
 		"the generated module exposes the kind-aware Grove matcher"
 	);
 
@@ -142,16 +159,25 @@ pub fn Fn() {
 
 	assert_eq!(
 		Configuration,
+
 		vec![
 			"config.get",
+
 			"config.update",
+
 			"Configuration.Inspect",
+
 			"Configuration.Update",
+
 			"updateConfigurationOption",
+
 			"removeConfigurationOption",
+
 			"$updateConfigurationOption",
+
 			"$removeConfigurationOption"
 		],
+
 		"the switched Configuration domain keeps its generated exact claims and MainThread options"
 	);
 
@@ -159,6 +185,7 @@ pub fn Fn() {
 		Rows.iter().any(|Each| {
 			Each.Domain == "Workspace" && Each.Method == "Workspace.SaveAll"
 		}),
+
 		"the switched Workspace domain keeps its generated exact claims: {Rows:?}"
 	);
 
@@ -170,11 +197,15 @@ pub fn Fn() {
 
 	assert_eq!(
 		SCM,
+
 		vec![
 			("vscode.diff", "Exact"),
+
 			("$scm:openDiff", "Exact"),
+
 			("$scm:", "Prefix")
 		],
+
 		"the switched SCM domain keeps its generated exact and prefix claims"
 	);
 
@@ -186,48 +217,89 @@ pub fn Fn() {
 
 	assert_eq!(
 		Webview,
+
 		vec![
 			("$resolveCustomEditor", "Exact"),
+
 			("$webview:", "Prefix"),
+
 			("webview.", "Prefix"),
+
 			("resolveCustomEditor", "Exact"),
+
 			("$createWebviewPanel", "Exact"),
+
 			("createWebviewPanel", "Exact"),
+
 			("$disposeWebview", "Exact"),
+
 			("disposeWebview", "Exact"),
+
 			("$reveal", "Exact"),
+
 			("reveal", "Exact"),
+
 			("$setTitle", "Exact"),
+
 			("setTitle", "Exact"),
+
 			("$setIconPath", "Exact"),
+
 			("setIconPath", "Exact"),
+
 			("$setHtml", "Exact"),
+
 			("setHtml", "Exact"),
+
 			("$setOptions", "Exact"),
+
 			("setOptions", "Exact"),
+
 			("$postMessage", "Exact"),
+
 			("postMessage", "Exact"),
+
 			("$registerWebviewViewProvider", "Exact"),
+
 			("registerWebviewViewProvider", "Exact"),
+
 			("$unregisterWebviewViewProvider", "Exact"),
+
 			("unregisterWebviewViewProvider", "Exact"),
+
 			("$setWebviewViewTitle", "Exact"),
+
 			("setWebviewViewTitle", "Exact"),
+
 			("$setWebviewViewDescription", "Exact"),
+
 			("setWebviewViewDescription", "Exact"),
+
 			("$setWebviewViewBadge", "Exact"),
+
 			("setWebviewViewBadge", "Exact"),
+
 			("$show", "Exact"),
+
 			("show", "Exact"),
+
 			("$registerCustomEditorProvider", "Exact"),
+
 			("registerCustomEditorProvider", "Exact"),
+
 			("$unregisterEditorProvider", "Exact"),
+
 			("unregisterEditorProvider", "Exact"),
+
 			("$registerSerializer", "Exact"),
+
 			("registerSerializer", "Exact"),
+
 			("$unregisterSerializer", "Exact"),
+
 			("unregisterSerializer", "Exact")
 		],
+
 		"the switched Webview domain keeps its generated exact and prefix claims"
 	);
 
@@ -239,27 +311,47 @@ pub fn Fn() {
 
 	assert_eq!(
 		Terminal,
+
 		vec![
 			("$terminal:", "Prefix"),
+
 			("Terminal.", "Prefix"),
+
 			("registerCompletionProvider", "Exact"),
+
 			("registerProcessSupport", "Exact"),
+
 			("registerProfileProvider", "Exact"),
+
 			("registerQuickFixProvider", "Exact"),
+
 			("sendProcessData", "Exact"),
+
 			("sendProcessExit", "Exact"),
+
 			("sendProcessProperty", "Exact"),
+
 			("sendProcessReady", "Exact"),
+
 			("startLinkProvider", "Exact"),
+
 			("startSendingCommandEvents", "Exact"),
+
 			("startSendingDataEvents", "Exact"),
+
 			("stopLinkProvider", "Exact"),
+
 			("stopSendingCommandEvents", "Exact"),
+
 			("stopSendingDataEvents", "Exact"),
+
 			("unregisterCompletionProvider", "Exact"),
+
 			("unregisterProfileProvider", "Exact"),
+
 			("unregisterQuickFixProvider", "Exact")
 		],
+
 		"the switched Terminal domain keeps its generated prefix claims and MainThread exact claims"
 	);
 }

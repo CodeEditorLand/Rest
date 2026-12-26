@@ -2,6 +2,7 @@
 
 /// One step of a patch pipeline.
 pub(crate) enum Enum {
+
 	/// The marker was already present; nothing changed.
 	Skipped,
 

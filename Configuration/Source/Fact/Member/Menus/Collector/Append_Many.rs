@@ -11,6 +11,7 @@
 //! - A call whose argument is not an array literal yields no rows.
 
 impl<'a, 'c> Struct<'a, 'c> {
+
 	/// Read one `appendMenuItems(items)` call: argument 1 when it is an array
 	/// (a leading menu id), else argument 0.
 	pub(super) fn Append_Many(&mut self, Call:&CallExpression<'a>) {

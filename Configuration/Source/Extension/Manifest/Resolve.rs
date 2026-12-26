@@ -11,9 +11,11 @@
 
 /// Replace `%key%` string values anywhere in the manifest tree.
 pub(super) fn Fn(Value:&mut Value, NLS:&Map<String, Value>) {
+
 	match Value {
 		Value::String(Each) => {
 			match Each.strip_prefix('%').and_then(|Each| Each.strip_suffix('%'))
+
 			{
 				Some(Key) => {
 					match NLS.get(Key).and_then(|Each| Each.as_str()) {

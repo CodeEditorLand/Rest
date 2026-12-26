@@ -2,6 +2,7 @@
 
 /// Collects shape interfaces and `MainContext` entries.
 pub(crate) struct Struct<'a> {
+
 	pub(crate) Text:&'a str,
 
 	pub(crate) Shapes:BBTreeMap<String, Shape>,
@@ -16,7 +17,9 @@ pub mod ImplVisit;
 pub mod Main_Context;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	Argument,
 	BindingPattern,
@@ -40,8 +43,11 @@ use oxc_ast::ast::{
 	TSUnionType,
 	VariableDeclarator,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::{GetSpan, Span};
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::Shape::Shape::Struct as Shape;

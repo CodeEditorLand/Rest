@@ -15,5 +15,6 @@
 
 /// The extension the path names, without its dot.
 pub fn Fn(Path:&std::path::Path) -> Option<&str> {
+
 	Path.extension().and_then(|Each| Each.to_str())
 }

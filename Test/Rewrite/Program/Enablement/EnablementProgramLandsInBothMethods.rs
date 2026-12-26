@@ -2,30 +2,52 @@
 /// second run is `AlreadyPresent`.
 #[test]
 pub fn Fn() {
+
 	let Out = match Rewrite::Shapes::Program::Fn(
 		concat!(
 			"export class AbstractStorageService extends Disposable {\n",
+
 			"	store(key, value, scope, target, external = false) {\n",
+
 			"		return Promise.resolve();\n",
+
 			"	}\n",
+
 			"	remove(key, scope, external = false) {\n",
+
 			"		return Promise.resolve();\n",
+
 			"	}\n",
+
 			"	get(key, scope, fallbackValue) {\n",
+
 			"		return this.getStorage(scope)?.get(key, fallbackValue);\n",
+
 			"	}\n",
+
 			"	getBoolean(key, scope, fallbackValue) {\n",
+
 			"		return this.getStorage(scope)?.getBoolean(key, fallbackValue);\n",
+
 			"	}\n",
+
 			"	getNumber(key, scope, fallbackValue) {\n",
+
 			"		return this.getStorage(scope)?.getNumber(key, fallbackValue);\n",
+
 			"	}\n",
+
 			"	getObject(key, scope, fallbackValue) {\n",
+
 			"		return this.getStorage(scope)?.getObject(key, fallbackValue);\n",
+
 			"	}\n",
+
 			"}\n",
 		),
+
 		Rewrite::Shapes::Program::Marker::Enablement_Marker::Const,
+
 		Rewrite::Shapes::Program::Enablement::Enablement::Fn(),
 	) {
 		Rewrite::Shapes::Program::Contract::Outcome::Enum::Rewritten(Each) => {
@@ -42,9 +64,12 @@ pub fn Fn() {
 	assert_eq!(
 		Rewrite::Shapes::Program::Fn(
 			&Out,
+
 			Rewrite::Shapes::Program::Marker::Enablement_Marker::Const,
+
 			Rewrite::Shapes::Program::Enablement::Enablement::Fn()
 		),
+
 		Rewrite::Shapes::Program::Contract::Outcome::Enum::AlreadyPresent
 	);
 }

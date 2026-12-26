@@ -14,6 +14,7 @@
 
 /// Reflect Sky's `ShellTable` rows and Wind's route embedders.
 pub fn Fn(Sky:&Path) -> Result<Vec<Common::RouteShell::Row::Row>, String> {
+
 	let Sky = Resolve::Fn(Sky)?;
 
 	let Text = std::fs::read_to_string(&Sky)
@@ -23,7 +24,9 @@ pub fn Fn(Sky:&Path) -> Result<Vec<Common::RouteShell::Row::Row>, String> {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
+
 		&Text,
+
 		oxc_span::SourceType::ts(),
 	);
 

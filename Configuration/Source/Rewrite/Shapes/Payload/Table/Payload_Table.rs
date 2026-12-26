@@ -1,7 +1,7 @@
 //! # Rewrite::Shapes::Payload::Table::Payload_Table
 
 /// The payload table, in the order the programs prepend.
-pub(crate) const Const:[Entry; 15] = [
+pub(crate) const Const:[Entry; 14] = [
 	Entry {
 
 		Name:"WebViewPolyfills",
@@ -121,19 +121,6 @@ pub(crate) const Const:[Entry; 15] = [
 
 	Entry {
 
-		Name:"EagerExtensionActivation",
-
-		Modules:Workbench_Entries,
-
-		Marker:Store::Foundation::Vocabulary::Marker::Payload_Eager_Activation,
-
-		Program:Cow::Borrowed(Eager_Activation),
-
-		UI:false,
-	},
-
-	Entry {
-
 		Name:"EagerIdleValue",
 
 		Modules:Workbench_Entries,
@@ -218,7 +205,6 @@ use crate::Rewrite::Shapes::{
 			Workbench_Entries::Const as Workbench_Entries,
 		},
 		Phase::{
-			Eager_Activation::Const as Eager_Activation,
 			Eager_Idle::Const as Eager_Idle,
 			Eager_Lifecycle::Const as Eager_Lifecycle,
 		},

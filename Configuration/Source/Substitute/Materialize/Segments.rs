@@ -2,6 +2,7 @@
 
 /// Split a module identity into path segments.
 pub(crate) fn Fn(Module:&str) -> Vec<String> {
+
 	Module
 		.replace('\\', "/")
 		.split('/')

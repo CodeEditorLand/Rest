@@ -1,8 +1,10 @@
 /// A module identity traversing above the root is refused.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Reason(&Contract("vs/../../outside.js", "vs/platform/Other.js")),
+
 		"a module identity must not traverse above its root"
 	);
 }

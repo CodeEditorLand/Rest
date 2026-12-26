@@ -1,12 +1,16 @@
 /// A backslash-separated module path is normalised and owned.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Disable::Fn::Fn(
 			&Witness(),
+
 			"vs\\workbench\\contrib\\issue\\browser\\issue.contribution.js",
+
 			"export function register() {}\n",
 		),
+
 		Disable::Outcome::Enum::Disabled(Disable::Body::Const.to_string())
 	);
 }

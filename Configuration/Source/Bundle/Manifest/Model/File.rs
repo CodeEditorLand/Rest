@@ -13,6 +13,7 @@
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
+
 	/// The bundle-relative path, with `/` separators.
 	pub Path:String,
 

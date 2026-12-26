@@ -15,6 +15,7 @@ pub mod ImplVisit;
 
 /// Collects the default argument of the named option registration.
 pub(super) struct Struct<'a> {
+
 	pub(super) Text:&'a str,
 
 	pub(super) Property:&'a str,

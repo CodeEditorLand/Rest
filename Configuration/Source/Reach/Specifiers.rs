@@ -9,11 +9,14 @@
 /// a comment. Also records the first string argument of `require` and
 /// `importAMDNodeModule` calls, which name packages placed beside the tree.
 pub(crate) fn Fn(Text:&str, File:&Path) -> Vec<String> {
+
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
+
 		Text,
+
 		&File.to_string_lossy(),
 	);
 
@@ -27,6 +30,7 @@ pub(crate) fn Fn(Text:&str, File:&Path) -> Vec<String> {
 use std::path::Path;
 
 use oxc_allocator::Allocator;
+
 use oxc_ast_visit::Visit;
 
 use crate::Reach::Support::Collector::Struct as Collector;

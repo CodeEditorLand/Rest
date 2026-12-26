@@ -35,6 +35,7 @@ pub fn Fn(
 
 	Targets:Targets,
 ) -> Result<Compile::Struct::Struct, Vec<String>> {
+
 	let Files = FileProvider::new();
 
 	let mut Bundler = Bundler::new(&Files, None, ParserOptions::default());

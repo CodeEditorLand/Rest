@@ -2,6 +2,7 @@
 
 /// Reads a type name from an identifier or qualified name (last segment).
 pub fn Fn(Name:&TSTypeName<'_>) -> Option<String> {
+
 	match Name {
 		TSTypeName::IdentifierReference(ID) => Some(ID.name.to_string()),
 
@@ -14,7 +15,9 @@ pub fn Fn(Name:&TSTypeName<'_>) -> Option<String> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	Argument,
 	BindingPattern,
@@ -38,6 +41,9 @@ use oxc_ast::ast::{
 	TSUnionType,
 	VariableDeclarator,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::{GetSpan, Span};
+
 use serde::{Deserialize, Serialize};

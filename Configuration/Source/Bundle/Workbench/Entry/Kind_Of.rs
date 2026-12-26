@@ -15,6 +15,7 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	Entry:&str,
 ) -> &'static str {
+
 	if Relative == Entry {
 		return "entry";
 	}
@@ -28,8 +29,11 @@ pub(in crate::Bundle::Workbench) fn Fn(
 	} else if Lower.ends_with(".wasm") {
 		"wasm"
 	} else if Lower.ends_with(".js")
+
 		|| Lower.ends_with(".mjs")
+
 		|| Lower.ends_with(".cjs")
+
 	{
 		"chunk"
 	} else if Lower.ends_with("product.json") {

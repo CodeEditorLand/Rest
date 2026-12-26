@@ -2,6 +2,7 @@
 
 /// One Rolldown bundle request.
 pub struct Struct {
+
 	/// Working directory for resolution.
 	pub Cwd:Option<PathBuf>,
 

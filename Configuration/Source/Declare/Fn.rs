@@ -2,6 +2,7 @@
 
 /// Emit the declaration closure of the public modules into `Out/vs`.
 pub fn Fn(Out:&Path, Source:&Path) -> Result<usize, String> {
+
 	let Root = Source.join("vs");
 
 	let mut Inputs:Vec<String> = Vec::new();
@@ -22,19 +23,33 @@ pub fn Fn(Out:&Path, Source:&Path) -> Result<usize, String> {
 
 	let mut Args:Vec<String> = vec![
 		"--ignoreConfig".to_string(),
+
 		"--noCheck".to_string(),
+
 		"--declaration".to_string(),
+
 		"--emitDeclarationOnly".to_string(),
+
 		"--target".to_string(),
+
 		"esnext".to_string(),
+
 		"--module".to_string(),
+
 		"esnext".to_string(),
+
 		"--moduleResolution".to_string(),
+
 		"bundler".to_string(),
+
 		"--skipLibCheck".to_string(),
+
 		"--rootDir".to_string(),
+
 		Root.to_string_lossy().to_string(),
+
 		"--outDir".to_string(),
+
 		Out.join("vs").to_string_lossy().to_string(),
 	];
 
@@ -60,6 +75,7 @@ pub fn Fn(Out:&Path, Source:&Path) -> Result<usize, String> {
 use std::path::Path;
 
 use tsrs_core::context::Context;
+
 use tsrs_execute::{execute, sys, tsc, tsc::ExitStatus};
 
 use super::{Count_Dts::Fn as Count_Dts, Modules::Const as Modules};

@@ -8,6 +8,7 @@
 /// program (`Icon/JoinShape`) splices as its bare expression and the anchor
 /// matches the compiled module.
 pub(crate) fn Fn(Program:&str, Anchor:&str) -> String {
+
 	let Program = Strip_Header(Program);
 
 	Program
@@ -16,6 +17,7 @@ pub(crate) fn Fn(Program:&str, Anchor:&str) -> String {
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -27,7 +29,9 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::SourceType;
 
 use crate::{

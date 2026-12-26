@@ -2,14 +2,18 @@
 
 /// The loader base URL for one application path (from `Loader/BaseURL.ts`).
 pub fn Fn(Application:&str) -> String {
+
 	Render(
 		&Live("Loader/BaseURL", Program!("Loader/BaseURL")),
+
 		"",
+
 		&[("__LAND_APPLICATION__", Application)],
 	)
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
@@ -21,7 +25,9 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::SourceType;
 
 use crate::{

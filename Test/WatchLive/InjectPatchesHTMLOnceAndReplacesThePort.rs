@@ -1,6 +1,7 @@
 /// The injected block is added once and a changed port replaces it in place.
 #[test]
 pub fn Fn() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Page = Directory.path().join("index.html");
@@ -16,11 +17,13 @@ pub fn Fn() {
 		First.contains(Inject::Contract::Marker_Begin::Const)
 			&& First.contains("35729/events")
 			&& First.contains("</body>"),
+
 		"the script is injected before the body end: {First}"
 	);
 
 	assert!(
 		!Inject::Fn_File::Fn(&Page, 35729),
+
 		"a second patch with the same port is a no-op"
 	);
 
@@ -30,12 +33,15 @@ pub fn Fn() {
 
 	assert!(
 		Second.contains("40000/events") && !Second.contains("35729/events"),
+
 		"the block names the new port only: {Second}"
 	);
 
 	assert_eq!(
 		Second.matches(Inject::Contract::Marker_Begin::Const).count(),
+
 		1,
+
 		"exactly one marked block remains"
 	);
 }
@@ -43,6 +49,7 @@ pub fn Fn() {
 use std::time::Duration;
 
 use clap::Parser;
+
 use LibraryRest::{
 	CLI::{
 		Parser::Root as CLIRoot,

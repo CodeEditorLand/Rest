@@ -1,9 +1,11 @@
 /// A JavaScript import is left `None`.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Strip::CSS::Fn("import './a.js';\n", "Module.js")
 			.expect("the module parses"),
+
 		None
 	);
 }

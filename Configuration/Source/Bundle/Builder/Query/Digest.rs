@@ -10,6 +10,7 @@
 //! - It is a digest of the entry paths, not of the output bytes.
 
 impl Struct {
+
 	/// A digest of the entry list, for cache invalidation.
 	pub(in crate::Bundle::Builder) fn Digest(&self) -> String {
 		let mut Hasher = DefaultHasher::new();

@@ -2,9 +2,12 @@
 /// root.
 #[test]
 pub fn Fn() {
+
 	let Outcome = Strip::CSSInline::Fn(
 		"import './codicon/codicon.css';\n",
+
 		"vs/base/browser/ui/codicons/codiconStyles.js",
+
 		&(|_:&str| {
 			Some("@font-face { src: url(\"./codicon.ttf\"); }".to_string())
 		}),

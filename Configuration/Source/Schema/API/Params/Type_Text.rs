@@ -6,6 +6,7 @@ pub(crate) fn Fn(
 
 	Text:&str,
 ) -> String {
+
 	Annotation
 		.map(|Each| {
 			crate::Schema::Collect::Slice::Fn(Text, Each.type_annotation.span())
@@ -14,6 +15,7 @@ pub(crate) fn Fn(
 }
 
 use oxc_ast::ast::{FormalParameters, Function, TSTypeAnnotation};
+
 use oxc_span::GetSpan;
 
 use crate::Schema::Shape::{

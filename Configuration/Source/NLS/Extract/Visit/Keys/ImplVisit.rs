@@ -10,6 +10,7 @@
 //! - A call whose key or default is not a literal is skipped.
 
 impl<'a> Visit<'a> for Collector {
+
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		match Callee::Fn(&It.callee) {
 			Some(Name) => {
@@ -40,6 +41,7 @@ impl<'a> Visit<'a> for Collector {
 }
 
 use oxc_ast::ast::CallExpression;
+
 use oxc_ast_visit::{Visit, walk};
 
 use super::{

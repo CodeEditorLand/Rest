@@ -1,6 +1,7 @@
 /// A swap into an absent final tree succeeds.
 #[test]
 pub fn Fn() {
+
 	let Fixture = Fixture::New("first");
 
 	let Final = Fixture.At("tree");

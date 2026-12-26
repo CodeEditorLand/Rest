@@ -9,6 +9,7 @@
 //! - Every other field comes from `Default`.
 
 impl Struct {
+
 	/// A Rolldown build, selected explicitly.
 	pub fn Rolldown() -> Self {
 		Self { Mode:Mode::Enum::Rolldown, ..Default::default() }
@@ -16,4 +17,5 @@ impl Struct {
 }
 
 use crate::Bundle::Mode;
+
 use super::Struct;

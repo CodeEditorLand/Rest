@@ -2,6 +2,7 @@
 /// unchanged module.
 #[test]
 pub fn Fn() {
+
 	let Root = Root("Second");
 
 	Write(&Root, "export class ElectronIPCMainProcessService {}\n");

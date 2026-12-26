@@ -12,6 +12,7 @@
 
 /// Whether `Path` matches `Package`'s turbo `prepublishOnly` inputs.
 pub fn Fn(Package:&Package, Path:&Path) -> bool {
+
 	let Ok(Relative) = Path.strip_prefix(&Package.Dir) else {
 		return false;
 	};
@@ -25,6 +26,7 @@ pub fn Fn(Package:&Package, Path:&Path) -> bool {
 		.iter()
 		.filter_map(|Each| Each.strip_prefix('!'))
 		.any(|Each| Matches(Each))
+
 	{
 		return false;
 	}
@@ -39,4 +41,5 @@ pub fn Fn(Package:&Package, Path:&Path) -> bool {
 use std::path::Path;
 
 use crate::Exclude::Pattern;
+
 use super::Package::Struct as Package;

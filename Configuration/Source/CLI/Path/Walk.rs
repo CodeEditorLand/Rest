@@ -20,6 +20,7 @@
 /// Every path below the root whose displayed path carries no excluded
 /// fragment, split into its components.
 pub fn Fn(Options:&Options::Struct) -> Vec<Vec<String>> {
+
 	WalkDir::new(&Options.Root)
 		.follow_links(true)
 		.into_iter()

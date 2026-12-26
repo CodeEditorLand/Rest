@@ -2,6 +2,7 @@
 
 /// A JavaScript string literal for one stylesheet.
 pub(crate) fn Fn(Text:&str) -> String {
+
 	let mut Out = String::with_capacity(Text.len() + 2);
 
 	Out.push('"');
@@ -50,6 +51,7 @@ pub(crate) fn Fn(Text:&str) -> String {
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::Statement;
 
 use crate::Patch;

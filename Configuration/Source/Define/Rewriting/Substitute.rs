@@ -8,6 +8,7 @@ pub(in crate::Define) fn Fn(
 
 	Rules:&[Rule],
 ) -> Result<Option<String>, Vec<String>> {
+
 	// A module that mentions none of the rule sources cannot import one of
 	// them; skip the parse for the common case. Receiver and global rules do
 	// not name a module, so their presence keeps the parse.
@@ -15,6 +16,7 @@ pub(in crate::Define) fn Fn(
 	if !Rules
 		.iter()
 		.any(|Rule| !Rule.Object.is_empty() || !Rule.Global.is_empty())
+
 		&& !Rules.iter().any(|Rule| {
 			let Tail = Rule.Source.trim_start_matches("./");
 
@@ -111,6 +113,7 @@ pub(in crate::Define) fn Fn(
 
 							continue;
 						})),
+
 						Rule.Literal.clone(),
 					));
 				},
@@ -140,7 +143,9 @@ pub(in crate::Define) fn Fn(
 							for Rule in Chosen {
 								Members.push((
 									Symbol,
+
 									Rule.Member.clone(),
+
 									Rule.Literal.clone(),
 								));
 							}
@@ -161,8 +166,11 @@ pub(in crate::Define) fn Fn(
 
 				Edits.push(Edit(
 					Text,
+
 					Start,
+
 					Import.span.end as usize,
+
 					String::new(),
 				));
 			},
@@ -186,9 +194,13 @@ pub(in crate::Define) fn Fn(
 		.collect();
 
 	match Symbols.is_empty()
+
 		&& Members.is_empty()
+
 		&& Receivers.is_empty()
+
 		&& Globals.is_empty()
+
 	{
 		true => {
 			return Ok(None);
@@ -244,13 +256,19 @@ pub(in crate::Define) fn Fn(
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::ImportDeclarationSpecifier;
+
 use oxc_ast_visit::Visit;
+
 use oxc_semantic::{Scoping, SemanticBuilder};
+
 use oxc_span::GetSpan;
+
 use oxc_syntax::symbol::SymbolId;
 
 use crate::Patch;
+
 use super::{
 	super::Rule::Struct as Rule,
 	Edit::Fn as Edit,

@@ -12,11 +12,14 @@
 //!   filled.
 
 impl<'a> Struct<'a> {
+
 	/// Record one event row when the name is an event, a service is open and
 	/// the member is a direct interface/class member (`Depth == 0`).
 	pub(super) fn Push(&mut self, Name:&str, At:Span, Name_At:u32) {
 		if !(Name.starts_with("onDid") || Name.starts_with("onWill"))
+
 			|| self.Service.is_empty()
+
 			|| self.Depth > 0
 		{
 			return;

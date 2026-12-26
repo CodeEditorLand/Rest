@@ -12,9 +12,12 @@
 /// Whether a callee name is noise (too short, a builtin, a common member or a
 /// private helper).
 pub(super) fn Fn(Name:&str) -> bool {
+
 	Name.len() < 5
 		|| Name.starts_with('_')
+
 		|| Name.starts_with('$')
+
 		|| Noise::Const.contains(&Name)
 }
 

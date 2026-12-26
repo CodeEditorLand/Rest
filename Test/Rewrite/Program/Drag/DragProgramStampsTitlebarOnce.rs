@@ -2,15 +2,22 @@
 /// Tauri attribute and marks the module with its marker.
 #[test]
 pub fn Fn() {
+
 	let Out = match Rewrite::Shapes::Program::Fn(
 		concat!(
 			"export class TitlebarPart {\n",
+
 			"	createContentArea(parent) {\n",
+
 			"		this.dragRegion = prepend(this.rootContainer, 	$(\"div.titlebar-drag-region\"));\n",
+
 			"	}\n",
+
 			"}\n",
 		),
+
 		Rewrite::Shapes::Program::Marker::Drag_Marker::Const,
+
 		Rewrite::Shapes::Program::Configure::Drag::Fn(),
 	) {
 		Rewrite::Shapes::Program::Contract::Outcome::Enum::Rewritten(Each) => {
@@ -35,9 +42,12 @@ pub fn Fn() {
 	assert_eq!(
 		Rewrite::Shapes::Program::Fn(
 			&Out,
+
 			Rewrite::Shapes::Program::Marker::Drag_Marker::Const,
+
 			Rewrite::Shapes::Program::Configure::Drag::Fn()
 		),
+
 		Rewrite::Shapes::Program::Contract::Outcome::Enum::AlreadyPresent
 	);
 }

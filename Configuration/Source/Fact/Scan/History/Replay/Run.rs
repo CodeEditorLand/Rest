@@ -28,6 +28,7 @@ pub fn Fn(
 
 	Cursor:&Path,
 ) -> Result<Vec<super::super::Contract::Receipt::Struct>, String> {
+
 	let Revisions = super::super::Git::Revisions::Fn(GitRoot, Path)?;
 
 	let Resumed:Option<String> = std::fs::read_to_string(Cursor)
@@ -101,6 +102,7 @@ pub fn Fn(
 
 		std::fs::write(
 			Cursor,
+
 			serde_json::json!({
 				"Blob":Blob,
 				"Date":Each.Date,

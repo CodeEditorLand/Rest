@@ -2,6 +2,7 @@
 
 /// The method text from the compiled `Builtin/Scanner` program.
 pub(crate) fn Fn() -> Option<String> {
+
 	let Program = Scanner_Program();
 
 	let Start = Program.find(Signature)?;

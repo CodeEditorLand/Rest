@@ -15,6 +15,7 @@
 /// `None` when the argument is not a literal and must be formatted at run
 /// time.
 pub(crate) fn Fn(Argument:&Argument) -> Option<String> {
+
 	match Argument {
 		Argument::StringLiteral(Each) => {
 			Each.value.as_str().map(str::to_string)

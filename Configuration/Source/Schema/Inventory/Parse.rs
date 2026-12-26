@@ -25,11 +25,14 @@ pub fn Fn(
 
 	Path:&Path,
 ) -> Result<crate::Schema::Inventory::Dts::Struct, String> {
+
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
+
 		Text,
+
 		&Path.to_string_lossy(),
 	);
 
@@ -55,7 +58,9 @@ pub fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	BindingPattern,
 	CallExpression,
@@ -68,7 +73,9 @@ use oxc_ast::ast::{
 	TSSignature,
 	VariableDeclarationKind,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

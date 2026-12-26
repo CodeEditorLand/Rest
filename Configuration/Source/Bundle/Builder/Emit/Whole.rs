@@ -13,6 +13,7 @@
 //!   the Rolldown fallback.
 
 impl Struct {
+
 	/// Concatenate every entry into one output file.
 	pub(in crate::Bundle::Builder) fn Whole(
 		&mut self,
@@ -77,4 +78,5 @@ impl Struct {
 use std::path::Path;
 
 use crate::Bundle::Outcome;
+
 use super::super::Struct;

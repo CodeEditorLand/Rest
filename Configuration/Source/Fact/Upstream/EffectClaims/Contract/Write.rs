@@ -18,11 +18,13 @@
 ///
 /// Returns a message when the directory or table file cannot be written.
 pub fn Fn(Dir:&Path, Rows:&[super::Row::Struct]) -> Result<usize, String> {
+
 	std::fs::create_dir_all(Dir)
 		.map_err(|Cause| format!("fact tree dir {}: {Cause}", Dir.display()))?;
 
 	std::fs::write(
 		Dir.join("effectClaims.json"),
+
 		serde_json::to_string_pretty(Rows)
 			.map_err(|Cause| format!("fact tree effectClaims: {Cause}"))?,
 	)

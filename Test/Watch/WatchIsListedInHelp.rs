@@ -2,6 +2,7 @@
 /// contract for what a person may ask for.
 #[test]
 pub fn Fn() {
+
 	let Surface = Root::Struct::command();
 
 	let Listed:Vec<String> = Surface
@@ -11,11 +12,13 @@ pub fn Fn() {
 
 	assert!(
 		Listed.contains(&String::from("Watch")),
+
 		"`Watch` is missing from --help: {Listed:?}"
 	);
 
 	assert!(
 		Listed.contains(&String::from("Compile")),
+
 		"`Compile` is missing from --help: {Listed:?}"
 	);
 }
@@ -23,6 +26,7 @@ pub fn Fn() {
 use std::time::Duration;
 
 use clap::{CommandFactory, Parser};
+
 use LibraryRest::{
 	CLI::{Parser::Root, Run},
 	Compiler,

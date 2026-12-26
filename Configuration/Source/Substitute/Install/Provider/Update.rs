@@ -2,6 +2,7 @@
 
 /// Install the update provider over both workbench update modules.
 pub(crate) fn Fn(Root:&Path, Report:&mut Report) {
+
 	let Desktop = Contract::Service::UpdateService::Fn();
 
 	let Browser = Contract::Service::AbstractUpdateService::Fn();

@@ -18,6 +18,7 @@ pub fn Fn<'a>(
 
 	Program:&oxc_ast::ast::Program<'a>,
 ) -> Vec<Store::Lifecycle::Event::Type> {
+
 	let mut Collector =
 		Collector { Out:Vec::new(), Service:String::new(), Text, Depth:0 };
 

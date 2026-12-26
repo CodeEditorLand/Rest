@@ -9,6 +9,7 @@ pub(crate) fn Fn(
 
 	Out:&mut Types,
 ) {
+
 	let TSNamespaceDeclarationBody::TSModuleBlock(Block) = Body else {
 		return;
 	};
@@ -37,6 +38,7 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	Declaration,
 	Statement,
@@ -46,6 +48,7 @@ use oxc_ast::ast::{
 	VariableDeclaration,
 	VariableDeclarationKind,
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Types::{

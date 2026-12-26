@@ -28,6 +28,7 @@
 ///
 /// Returns an error when the manifest cannot be serialised or written.
 pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
+
 	let mut Roots:Vec<std::path::PathBuf> =
 		vec![Path::new(Paths.Target).join(Paths.Extension)];
 
@@ -124,7 +125,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 	println!(
 		"extensions\t{} manifest(s) -> {}",
+
 		All.len(),
+
 		Destination.display()
 	);
 
@@ -134,7 +137,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 use std::{collections::HashSet, path::Path};
 
 use anyhow::Result;
+
 use serde_json::{Value, json};
 
 use crate::Layout;
+
 use super::{Found::Struct as Found, Scan};

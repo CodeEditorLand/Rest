@@ -2,6 +2,7 @@
 /// `SourceMap` from the compiler config.
 #[test]
 pub fn Fn() {
+
 	let Config = Configuration::Request::Compiler::Struct {
 		Comments:true,
 

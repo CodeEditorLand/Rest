@@ -1,8 +1,10 @@
 /// The file-icon-theme join expression receives the marker and keeps its join.
 #[test]
 pub fn Fn() {
+
 	match Rewrite::Resource::Icon::Fn(
 		"result.content = cssRules.join(\"\\n\");\n",
+
 		"vs/workbench/services/themes/browser/fileIconThemeData.js",
 	) {
 		Rewrite::Contract::Outcome::Enum::Rewritten(Each) => {

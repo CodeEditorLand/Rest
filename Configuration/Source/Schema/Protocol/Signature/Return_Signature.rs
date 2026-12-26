@@ -6,6 +6,7 @@ pub(crate) fn Fn(
 
 	Text:&str,
 ) -> (String, BBTreeSet<String>, bool, bool) {
+
 	let Some(Annotation) = Annotation else {
 		return (String::new(), BBTreeSet::new(), false, false);
 	};
@@ -20,14 +21,19 @@ pub(crate) fn Fn(
 
 	(
 		Text_Value,
+
 		Names,
+
 		Thenable_Argument(Type).is_some_and(|Argument| Has_Undefined(Argument)),
+
 		Void_Like(Type) || Thenable_Argument(Type).is_some_and(Void_Like),
 	)
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	Argument,
 	BindingPattern,
@@ -51,8 +57,11 @@ use oxc_ast::ast::{
 	TSUnionType,
 	VariableDeclarator,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::{GetSpan, Span};
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::{

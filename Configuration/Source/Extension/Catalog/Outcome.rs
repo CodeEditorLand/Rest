@@ -11,6 +11,7 @@
 
 /// The rows one derivation produced and the coverage of the pass.
 pub struct Struct {
+
 	/// One row per pinned extension directory with a manifest.
 	pub Rows:Vec<Store::Interface::Extension::Type>,
 

@@ -21,6 +21,7 @@ pub fn Fn(
 
 	Rev:&str,
 ) -> Result<(String, String), String> {
+
 	let Out = Command::new("git")
 		.args(["show", &format!("{Rev}:{Path}")])
 		.current_dir(GitRoot)
@@ -30,6 +31,7 @@ pub fn Fn(
 	if !Out.status.success() {
 		return Err(format!(
 			"git show {Rev}:{Path} failed: {}",
+
 			String::from_utf8_lossy(&Out.stderr).trim()
 		));
 	}

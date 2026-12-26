@@ -14,6 +14,7 @@
 //! - `Amd` and `Umd` are parsed here and refused later by the transformer.
 
 impl Enum {
+
 	/// Read a module format from its lowercase spelling.
 	///
 	/// `nodenext` and `node16`/`node18`/`node20` resolve to `EsModule`: the

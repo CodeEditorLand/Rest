@@ -1,6 +1,7 @@
 //! # Server::Product::Applied_Services: Applied_Services
 
 impl Struct {
+
 	/// The service tokens the whole-tree `Apply` pass may materialise.
 	///
 	/// An explicit `Substitute` Freeze row is authoritative and lifts the
@@ -31,4 +32,5 @@ use crate::{
 	Server::Product::Services::Const as Services,
 	Substitute,
 };
+
 use super::Struct;

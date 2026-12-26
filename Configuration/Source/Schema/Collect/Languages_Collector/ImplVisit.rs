@@ -1,6 +1,7 @@
 //! # Schema::Collect::Languages_Collector::ImplVisit: Visit for Struct
 
 impl<'a> Visit<'a> for Struct<'a> {
+
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
 		let BindingPattern::BindingIdentifier(ID) = &It.id else {
 			walk::walk_variable_declarator(self, It);
@@ -31,7 +32,9 @@ impl<'a> Visit<'a> for Struct<'a> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::{
 	ast::{
 		BindingPattern,
@@ -62,10 +65,15 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_codegen::{Codegen, Context, Gen};
+
 use oxc_span::{GetSpan, SPAN, SourceType};
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Collect::Languages_Methods::Fn as Languages_Methods;
+
 use super::Struct;

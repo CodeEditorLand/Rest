@@ -11,6 +11,7 @@
 //!   evaluation.
 
 impl<'a> Visit<'a> for Collector {
+
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
 		let BindingPattern::BindingIdentifier(Ident) = &It.id else {
 			walk::walk_variable_declarator(self, It);
@@ -23,13 +24,20 @@ impl<'a> Visit<'a> for Collector {
 		if (!Name.is_empty()
 			&& Name.chars().all(|Each| {
 				Each.is_ascii_uppercase()
+
 					|| Each.is_ascii_digit()
+
 					|| Each == '_'
 			}))
+
 			|| Name.starts_with("ipc")
+
 			|| Name.ends_with("Channel")
+
 			|| Name.ends_with("ChannelName")
+
 			|| Name.ends_with("Id")
+
 		{
 			let Value = match &It.init {
 				Some(Expression::StringLiteral(Lit)) => {
@@ -59,6 +67,7 @@ impl<'a> Visit<'a> for Collector {
 }
 
 use oxc_ast::ast::{BindingPattern, Expression, VariableDeclarator};
+
 use oxc_ast_visit::{Visit, walk};
 
 use super::Struct as Collector;

@@ -1,6 +1,7 @@
 /// Reflect Mountain's `tauri.conf.json` and assert its representative rows.
 #[test]
 pub fn Fn() {
+
 	let Path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../Mountain/tauri.conf.json");
 
@@ -13,7 +14,9 @@ pub fn Fn() {
 
 		assert!(
 			Each.Origin.starts_with("Element/Mountain/tauri.conf.json:"),
+
 			"every origin names the Mountain config: {}",
+
 			Each.Origin
 		);
 
@@ -25,7 +28,9 @@ pub fn Fn() {
 
 		assert!(
 			!Line.is_empty() && Line.bytes().all(|Each| Each.is_ascii_digit()),
+
 			"the origin line is numeric: {}",
+
 			Each.Origin
 		);
 
@@ -34,9 +39,12 @@ pub fn Fn() {
 		assert!(
 			matches!(
 				Each.Kind.as_str(),
+
 				"string" | "number" | "bool" | "null" | "array" | "object"
 			),
+
 			"every row carries a known kind: {}",
+
 			Each.Kind
 		);
 	}
@@ -64,6 +72,7 @@ pub fn Fn() {
 			.find(|Each| Each.Key == "version")
 			.expect("the version row is reflected")
 			.Value,
+
 		"0.0.1"
 	);
 
@@ -90,6 +99,7 @@ pub fn Fn() {
 			.find(|Each| Each.Key == "bundle.externalBin[0]")
 			.expect("the first external binary is reflected")
 			.Value,
+
 		"Binary/node"
 	);
 

@@ -17,10 +17,12 @@
 
 /// Whether upstream VS Code test staging is enabled.
 pub fn Fn() -> bool {
+
 	let Value = std::env::var("LandTestMode").unwrap_or_default();
 
 	matches!(
 		Value.trim().to_ascii_lowercase().as_str(),
+
 		"1" | "on" | "true" | "yes"
 	)
 }

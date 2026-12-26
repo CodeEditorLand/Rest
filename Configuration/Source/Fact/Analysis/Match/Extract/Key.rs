@@ -40,6 +40,7 @@ pub fn Fn(
 
 	Consts:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Option<(String, u32)> {
+
 	let (Index, Prop) = Spelling::Fn(Arg);
 
 	match Prop {
@@ -56,6 +57,7 @@ pub fn Fn(
 							Some(Key) => {
 								return Some((
 									Key.to_string(),
+
 									Prop_One.span.start,
 								));
 							},
@@ -69,6 +71,7 @@ pub fn Fn(
 							Some(Key) => {
 								return Some((
 									Key.clone(),
+
 									Prop_One.span.start,
 								));
 							},
@@ -87,6 +90,7 @@ pub fn Fn(
 
 						return Some((
 							Text[Start..End].trim().to_string(),
+
 							Prop_One.span.start,
 						));
 					},
@@ -101,4 +105,5 @@ pub fn Fn(
 }
 
 use oxc_ast::ast::{CallExpression, Expression};
+
 use oxc_span::GetSpan;

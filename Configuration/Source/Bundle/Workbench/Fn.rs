@@ -41,10 +41,13 @@
 /// Returns an error when the request is invalid, the compiled tree or entry is
 /// missing, Rolldown fails, or the bundle cannot be published atomically.
 pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
+
 	if Request.Schema != Request_Schema::Const {
 		bail!(
 			"request schema `{}` is not `{}`",
+
 			Request.Schema,
+
 			Request_Schema::Const
 		);
 	}
@@ -213,6 +216,7 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 		if !Staging.join(Entries::File::Const).is_file() {
 			bail!(
 				"rolldown did not write the entry chunk {}",
+
 				Staging.join(Entries::File::Const).display()
 			);
 		}
@@ -286,10 +290,15 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 
 	println!(
 		"workbench-bundle\t{} {}\t{}\t{} file(s)\tentry {}",
+
 		Published.Variant,
+
 		Published.Mode,
+
 		Out.display(),
+
 		Published.Files.len(),
+
 		Published.Entry
 	);
 
@@ -299,6 +308,7 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 use std::path::{Path, PathBuf};
 
 use anyhow::{Result, anyhow, bail};
+
 use rolldown::{OutputFormat, Platform};
 
 use super::{
