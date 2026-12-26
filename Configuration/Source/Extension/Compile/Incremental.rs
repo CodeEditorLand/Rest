@@ -126,6 +126,7 @@ impl Plan {
 	/// Open this tree's cache session under the extension-tree namespace.
 	pub(super) fn Session(
 		&self,
+
 		Context:&Rest_Cache::Context,
 	) -> Option<Rest_Cache::Tree_Session> {
 		Rest_Cache::Tree_Session::Of(Context, NAMESPACE, &self.Out, &self.Input)
@@ -259,7 +260,9 @@ fn Pure(Out:&Path, Expected:&[String]) -> bool {
 /// way `CommonJsTree` collects them.
 fn Collect_Js(
 	Root:&Path,
+
 	Directory:&Path,
+
 	Out:&mut Vec<String>,
 ) -> std::io::Result<()> {
 	for Entry in std::fs::read_dir(Directory)? {

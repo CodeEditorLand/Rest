@@ -696,6 +696,7 @@ fn Generator_Tag() -> &'static str {
 
 			format!(
 				"{FORMAT}\0{GENERATOR}\0{}\0compile={Compiler}\0lock={Lock}\0syntactic={Syntactic}",
+
 				env!("CARGO_PKG_VERSION"),
 			)
 		})
@@ -1559,9 +1560,14 @@ fn Record(Context:&Context, Key:&Key, Code:&[u8]) {
 static NEXT:AtomicU64 = AtomicU64::new(0);
 
 #[cfg(test)]
-mod Tests;
+mod Tests {
+	include!("Cache/Tests.rs");
+}
 
-mod Hash;
+/// SHA-256 over bytes for content-addressed keys.
+mod Hash {
+	include!("Cache/Hash.rs");
+}
 
 use std::{
 	collections::{BTreeMap, BTreeSet},
