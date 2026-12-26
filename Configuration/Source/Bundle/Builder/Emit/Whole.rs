@@ -3,14 +3,30 @@
 //! ## Contract
 //!
 //! - `Whole(&mut self) -> anyhow::Result<Outcome::Struct>`: compiles every
-//!   existing entry, optionally shakes it, writes the concatenated source under
-//!   the configured output file name and returns the bundled file list.
-//! - `MUST` report no concatenated source map (`SourceMapPath` is `None`).
+//!   existing entry, optionally shakes it, concatenates the emitted text under
+//!   the configured output file name, combines the per-entry source maps into
+//!   one `<output>.map` when any entry produced a map, appends one
+//!   `sourceMappingURL` comment for it, and returns the bundled file list.
+//! - `MUST` remove each entry's own map comment before concatenation and emit a
+//!   single comment for the concatenated map (mechanism: `Strip::SourceMap` and
+//!   the single append after the loop).
+//! - `MUST` shift each chunk's generated line numbers by the lines before it
+//!   and omit the segments of lines `Shake` dropped (mechanism:
+//!   `Concatenate::Chunk::Lines`).
+//! - `MUST` report `SourceMapPath` as `Some` only when the concatenated map was
+//!   written.
 //!
 //! ## Limits
 //!
-//! - A concatenated map is not produced; per-module maps come from `Single` and
-//!   the Rolldown fallback.
+//! - `Shake` is not a real tree shaker: it drops comment and empty lines, and a
+//!   map segment on a dropped line is omitted rather than remapped to another
+//!   line.
+//! - The combined map keeps only the standard fields `version`, `file`,
+//!   `sources`, optional `sourcesContent`, `names` and `mappings`; per-entry
+//!   `sourceRoot` values are folded into the source names.
+//! - Each chunk's map is the compiler's map before `Emit::Fn` appends its map
+//!   comment and inlines runtime helpers; a chunk whose helper import expands
+//!   to extra lines keeps the compiler's original generated line positions.
 
 impl Struct {
 	/// Concatenate every entry into one output file.
@@ -20,6 +36,10 @@ impl Struct {
 		let mut Bundled = Vec::new();
 
 		let mut All = String::new();
+
+		let mut Chunks:Vec<Concatenate::Chunk> = Vec::new();
+
+		let mut Line_Cursor = 0usize;
 
 		let Paths:Vec<String> = self
 			.Config
@@ -34,34 +54,91 @@ impl Struct {
 
 			self.Collect(Source)?;
 
-			All.push_str(&self.Compile(Source)?.Code);
+			let Emitted = self.Compile(Source)?;
 
-			All.push('\n');
+			// The per-entry comment names that entry's own map; the
+			// concatenated file gets one comment and one map below.
+			let Code = match crate::Strip::SourceMap::Fn(&Emitted.Code, false) {
+				Some(Stripped) => Stripped,
+
+				None => Emitted.Code,
+			};
+
+			let Shaken = self.Config.TreeShaking;
+
+			let Offset = Line_Cursor;
+
+			let mut Lines:Vec<Option<usize>> = Vec::new();
+
+			if Shaken {
+				for Original in Code.split('\n') {
+					let Trimmed = Original.trim();
+
+					match Trimmed.is_empty() || Trimmed.starts_with("//") {
+						true => {
+							Lines.push(None);
+						},
+
+						false => {
+							Lines.push(Some(Line_Cursor));
+
+							Line_Cursor += 1;
+						},
+					}
+				}
+
+				let Shaken_Code = self.Shake(Code);
+
+				All.push_str(&Shaken_Code);
+			} else {
+				for Index in 0..Code.split('\n').count() {
+					Lines.push(Some(Offset + Index));
+				}
+
+				Line_Cursor += Code.matches('\n').count() + 1;
+
+				All.push_str(&Code);
+
+				All.push('\n');
+			}
+
+			Chunks.push(Concatenate::Chunk {
+				Map:Emitted.Map,
+
+				Lines,
+
+				Offset,
+
+				Shaken,
+			});
 
 			self.Processed.push(Each.clone());
 
 			Bundled.push(Each);
 		}
 
-		match self.Config.TreeShaking {
-			true => {
-				All = self.Shake(All);
-			},
-
-			false => {},
-		}
-
 		let Name = self.Name();
 
 		let Destination = Path::new(&self.Config.OutputDir).join(&Name);
 
+		let Map = Concatenate::Fn(&Chunks, &Name);
+
+		let SourceMapPath = match &Map {
+			Some(JSON) => {
+				All.push_str(&format!("//# sourceMappingURL={Name}.map\n"));
+
+				let Map_Path = format!("{}.map", Destination.display());
+
+				Write!(&Map_Path, JSON);
+
+				Some(Map_Path)
+			},
+
+			None => None,
+		};
+
 		Write!(&Destination, &All);
 
-		// `Whole` concatenates compiled modules into one file; a concatenated
-		// map (with every source offset by the preceding modules) is not
-		// produced here, so none is claimed. Per-module maps are written by
-		// `Single` (through `Compiler::Output::Write`) and by the Rolldown
-		// fallback.
 		Ok(Outcome::Struct {
 			BundledFiles:Bundled,
 
@@ -69,10 +146,15 @@ impl Struct {
 
 			OutputPath:R!(Destination |> Lossy),
 
-			SourceMapPath:None,
+			SourceMapPath,
 		})
 	}
 }
+
+mod Concatenate;
+
+#[cfg(test)]
+mod Tests;
 
 use std::path::Path;
 

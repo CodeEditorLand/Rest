@@ -28,6 +28,12 @@ pub fn Fn(
 	let mut Queue:Vec<(String, Option<PathBuf>, bool)> =
 		Names.iter().map(|Name| (Name.clone(), None, false)).collect();
 
+	// Host tool versions are looked up at most once per placement, and only
+	// when a resolved package actually declares an engine constraint.
+	let mut Node_Version:Option<Option<String>> = None;
+
+	let mut Npm_Version:Option<Option<String>> = None;
+
 	while let Some((Name, From, Optional)) = Queue.pop() {
 		if Resolved.iter().any(|Each| Each.Name == Name)
 			|| Missing.contains(&Name)
@@ -80,6 +86,41 @@ pub fn Fn(
 				Skipped.push(Name);
 
 				continue;
+			}
+
+			// Engine mismatches and missing required peers are warnings, not
+			// placement failures: npm reports `EBADENGINE`/peer warnings and
+			// still installs the package.
+			if Engines::Declares(Parsed) {
+				let Node = match Engines::Declares_Node(Parsed) {
+					true => {
+						Node_Version
+							.get_or_insert_with(Engines::Host_Node)
+							.clone()
+					},
+
+					false => None,
+				};
+
+				let Npm = match Engines::Declares_Npm(Parsed) {
+					true => {
+						Npm_Version
+							.get_or_insert_with(Engines::Host_Npm)
+							.clone()
+					},
+
+					false => None,
+				};
+
+				for Warning in
+					Engines::Check(Parsed, Node.as_deref(), Npm.as_deref())
+				{
+					println!("modules\twarn: package {Name} {Warning}");
+				}
+			}
+
+			for Warning in Peers::Warnings(Parsed, &RealDirectory, &Roots) {
+				println!("modules\twarn: package {Name} {Warning}");
 			}
 
 			// The package's own runtime dependencies join the closure; its
@@ -237,8 +278,10 @@ fn HostLibc() -> &'static str {
 use std::path::{Path, PathBuf};
 
 use super::{
+	Engines,
 	Exclusions::Fn as Exclusions,
 	Package::Struct as Package,
+	Peers,
 	ResolveFrom::Fn as ResolveFrom,
 	Roots::Fn as Roots,
 };

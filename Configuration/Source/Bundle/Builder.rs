@@ -19,8 +19,9 @@
 //!
 //! ## Limits
 //!
-//! - `Whole` produces no concatenated source map (`SourceMapPath` is `None`);
-//!   per-module maps are written by `Single` and the Rolldown fallback.
+//! - `Whole` combines the per-entry maps into one concatenated map (and reports
+//!   its path) when any entry produced one; `Single` writes per-entry maps and
+//!   the Rolldown fallback writes its own.
 //! - `Collect` walks the OXC AST for static imports, re-exports, literal
 //!   dynamic imports and literal `require()` calls; a computed specifier is not
 //!   recorded.

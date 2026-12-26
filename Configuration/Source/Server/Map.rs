@@ -17,7 +17,7 @@
 //! - `MUST` leave a comment that names a map outside the module's directory
 //!   (`../`, an absolute path or a URL with a scheme) untouched, and MUST NOT
 //!   remove a file outside that directory: only local relative `.map` paths are
-//!   candidates (mechanism: `Reference::Fn`).
+//!   candidates (mechanism: `Reference` and `Local`).
 //! - Refuses a map that cannot be removed, or a module that cannot be read or
 //!   rewritten, as `Err` (mechanism: `anyhow::Result`).
 //!
@@ -197,4 +197,5 @@ fn Local(Module:&Path, Reference:&str) -> Option<PathBuf> {
 use std::path::{Path, PathBuf};
 
 #[cfg(test)]
+#[path = "Map/Tests.rs"]
 mod Tests;

@@ -7,10 +7,26 @@ impl Const {
 			Self::Bool(Each) => Each.to_string(),
 
 			Self::Number(Each) => {
-				match Each.fract() == 0.0 && Each.abs() < 1e15 {
-					true => format!("{}", *Each as i64),
+				if Each.is_nan() {
+					String::from("NaN")
+				} else if Each.is_infinite() {
+					match Each.is_sign_negative() {
+						true => String::from("-Infinity"),
 
-					false => Each.to_string(),
+						false => String::from("Infinity"),
+					}
+				} else if *Each == 0.0 {
+					match Each.is_sign_negative() {
+						true => String::from("-0"),
+
+						false => String::from("0"),
+					}
+				} else {
+					match Each.fract() == 0.0 && Each.abs() < 1e15 {
+						true => format!("{}", *Each as i64),
+
+						false => Each.to_string(),
+					}
 				}
 			},
 

@@ -38,8 +38,8 @@
 //! - Does not reproduce the pseudo-localization arm of `_format`.
 //! - Does not update source maps.
 //! - A numeric literal argument whose magnitude JavaScript renders in exponent
-//!   notation (`abs < 1e-6` or `abs >= 1e21`) is formatted by the run-time
-//!   formatter rather than at build time.
+//!   notation (`abs < 1e-6` or `abs >= 1e21`) is formatted at build time in
+//!   JavaScript's exponent form (`1e+21`, `1e-7`) by `Format::Number_Text`.
 //!
 //! Because: an inlined build ships the strings instead of the loader, and an
 //! unknown key must stay exactly as written; trailing arguments still need

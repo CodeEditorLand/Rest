@@ -3,17 +3,20 @@
 //! ## Contract
 //!
 //! - `Fn(<Value>) -> Option<String>`: a number as JavaScript's `String(value)`
-//!   renders it, when Rust's shortest decimal rendering agrees; `None` for
-//!   exponent-notation magnitudes.
+//!   renders it: `NaN`, `Infinity`, `-Infinity` and `0` are rendered specially,
+//!   magnitudes in `1e-6..1e21` use the shortest decimal rendering, and
+//!   magnitudes outside that range use JavaScript's exponent form (`1e+21`,
+//!   `1e-7`).
+//! - `MUST` include the `+` sign for a positive exponent and no leading zeros
+//!   in the exponent, matching JavaScript's `Number::toString`.
 //!
 //! ## Limits
 //!
-//! - `NaN`, `Infinity` and `0` are rendered specially; magnitudes outside
-//!   `1e-6..1e21` fall back to the run-time formatter.
+//! - The shortest mantissa digits come from Rust's `{:e}` formatting, which
+//!   agrees with JavaScript's shortest round-trip representation for finite
+//!   doubles.
 
-/// A number as JavaScript's `String(value)` renders it, when Rust's shortest
-/// decimal rendering agrees; `None` for exponent-notation magnitudes, which
-/// fall back to the run-time formatter.
+/// A number as JavaScript's `String(value)` renders it.
 pub(crate) fn Fn(Value:f64) -> Option<String> {
 	if Value.is_nan() {
 		return Some("NaN".to_string());
@@ -37,8 +40,23 @@ pub(crate) fn Fn(Value:f64) -> Option<String> {
 	let Abs = Value.abs();
 
 	if Abs >= 1e21 || Abs < 1e-6 {
-		return None;
+		let Formatted = format!("{Value:e}");
+
+		let (Mantissa, Exponent) = Formatted.split_once('e')?;
+
+		let Exponent:i32 = Exponent.parse().ok()?;
+
+		let Sign = match Exponent >= 0 {
+			true => "+",
+
+			false => "-",
+		};
+
+		return Some(format!("{Mantissa}e{Sign}{}", Exponent.abs()));
 	}
 
 	Some(Value.to_string())
 }
+
+#[cfg(test)]
+mod Tests;

@@ -518,8 +518,10 @@ mod Test {
 			"a removed file must not trigger a rebuild"
 		);
 
+		let Untyped = Event().expect("untyped event");
+
 		assert!(
-			!Delivery::Trigger::Fn(&Event()),
+			!Delivery::Trigger::Fn(&Untyped),
 			"an untyped event must not trigger a rebuild"
 		);
 	}

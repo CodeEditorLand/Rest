@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares `Build` (mode dispatch), `Single` (one file per entry), `Whole`
-//!   (one concatenated file), `Fallback` (Rolldown), `Shake` (comment/empty
-//!   line drop) and `Name` (the output file name).
+//!   (one concatenated file and combined map), `Fallback` (Rolldown), `Shake`
+//!   (comment/empty line drop) and `Name` (the output file name).
 //!
 //! ## Limits
 //!

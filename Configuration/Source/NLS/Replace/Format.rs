@@ -8,7 +8,8 @@
 //!   substitutes for one literal trailing argument, or `None` when the argument
 //!   is not a literal.
 //! - `Number_Text(<Value>) -> Option<String>`: a number as JavaScript's
-//!   `String(value)` renders it, when Rust's shortest decimal rendering agrees.
+//!   `String(value)` renders it, including the exponent form for magnitudes
+//!   outside `1e-6..1e21`.
 //! - `Escape(<Value>) -> String`: escape a value for a single-quoted JavaScript
 //!   string literal.
 //!

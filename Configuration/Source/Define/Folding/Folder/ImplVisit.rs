@@ -116,15 +116,15 @@ impl<'a> Visit<'a> for Folder<'_> {
 	}
 
 	fn visit_unary_expression(&mut self, It:&UnaryExpression<'a>) {
-		if It.operator == UnaryOperator::LogicalNot {
-			if let Some(Value) = Constant(&It.argument) {
+		if let Some(Argument) = Constant(&It.argument) {
+			if let Some(Value) = Unary(It.operator, Argument) {
 				let Start = It.span.start as usize;
 
 				self.Edits.push(Edit(
 					self.Text,
 					Start,
 					It.span.end as usize,
-					Const::Bool(!Value.Truthy()).Text(),
+					Value.Text(),
 				));
 
 				return;
@@ -138,40 +138,7 @@ impl<'a> Visit<'a> for Folder<'_> {
 		if let (Some(Left), Some(Right)) =
 			(Constant(&It.left), Constant(&It.right))
 		{
-			let Folded = match It.operator {
-				BinaryOperator::StrictEquality | BinaryOperator::Equality => {
-					Some(Const::Bool(Left.Equal(&Right)))
-				},
-
-				BinaryOperator::StrictInequality
-				| BinaryOperator::Inequality => Some(Const::Bool(!Left.Equal(&Right))),
-
-				BinaryOperator::Addition => {
-					match (&Left, &Right) {
-						(Const::Text(A), Const::Text(B)) => {
-							Some(Const::Text(format!("{A}{B}")))
-						},
-
-						(Const::Number(A), Const::Number(B)) => {
-							Some(Const::Number(A + B))
-						},
-
-						_ => None,
-					}
-				},
-
-				BinaryOperator::LessThan => {
-					match (Left, Right) {
-						(Const::Number(A), Const::Number(B)) => {
-							Some(Const::Bool(A < B))
-						},
-
-						_ => None,
-					}
-				},
-
-				_ => None,
-			};
+			let Folded = Binary(It.operator, &Left, &Right);
 
 			if let Some(Value) = Folded {
 				let Start = It.span.start as usize;
@@ -200,10 +167,13 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::GetSpan;
-use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
+use oxc_syntax::operator::LogicalOperator;
 
 use crate::Define::Rewriting::Edit::Fn as Edit;
 use super::{
-	super::{Const::Enum as Const, Constant::Fn as Constant},
+	super::{
+		Const::Enum as Const,
+		Constant::{Binary, Fn as Constant, Unary},
+	},
 	Struct as Folder,
 };

@@ -28,6 +28,9 @@
 //!   file that exists but cannot be read is an error.
 //! - Package contents and versions are not verified here; placement delegates
 //!   to `Modules::Place::Fn`.
+//! - Engine and peer warnings printed by `Modules::Place::Fn` are not
+//!   re-emitted on a content-addressed cache hit; the closure and placed files
+//!   are unchanged by those warnings.
 //! - The cache only skips the deterministic placement copy: the closure is
 //!   still resolved and every source and placed file is hashed to prove input
 //!   and output identity. Empty directories are not tracked, and a closure with
