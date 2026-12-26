@@ -543,10 +543,8 @@ mod Test {
 			"a removed file must not trigger a rebuild"
 		);
 
-		let Untyped = Event().expect("untyped event");
-
 		assert!(
-			!Delivery::Trigger::Fn(&Untyped),
+			!Delivery::Trigger::Fn(&Event().expect("untyped event")),
 			"an untyped event must not trigger a rebuild"
 		);
 	}
@@ -631,10 +629,8 @@ mod Test {
 			.expect("the loop task panicked")
 			.expect("the watcher reported a failure");
 
-		let Seen = Seen.lock().unwrap().clone();
-
 		assert_eq!(
-			Seen,
+			Seen.lock().unwrap().clone(),
 			vec![File.to_string_lossy().to_string()],
 			"only the existing created file is rebuilt"
 		);

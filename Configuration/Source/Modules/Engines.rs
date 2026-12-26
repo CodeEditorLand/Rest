@@ -94,13 +94,14 @@ pub(in crate::Modules) fn Host_Node() -> Option<String> {
 
 /// The host npm version, when it can be determined.
 pub(in crate::Modules) fn Host_Npm() -> Option<String> {
-	let Program = match cfg!(windows) {
-		true => "npm.cmd",
+	Host(
+		match cfg!(windows) {
+			true => "npm.cmd",
 
-		false => "npm",
-	};
-
-	Host(Program, "LAND_NPM_VERSION")
+			false => "npm",
+		},
+		"LAND_NPM_VERSION",
+	)
 }
 
 /// Read one host tool's version from the environment or its `--version`.

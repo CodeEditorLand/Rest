@@ -137,9 +137,10 @@ impl Plan {
 					return None;
 				}
 
-				let Bytes = std::fs::read(Entry.path()).ok()?;
-
-				Collected.push((Relative, Rest_Cache::Digest(&Bytes)));
+				Collected.push((
+					Relative,
+					Rest_Cache::Digest(&std::fs::read(Entry.path()).ok()?),
+				));
 			}
 
 			for (Relative, Digest) in Collected {
@@ -823,9 +824,7 @@ fn Decode(Bytes:&[u8]) -> Option<Vec<(String, Vec<u8>)>> {
 			return None;
 		}
 
-		let Data_Len = Read_U64(Bytes, &mut At)?;
-
-		let Data_Len = usize::try_from(Data_Len).ok()?;
+		let Data_Len = usize::try_from(Read_U64(Bytes, &mut At)?).ok()?;
 
 		let End = At.checked_add(Data_Len)?;
 

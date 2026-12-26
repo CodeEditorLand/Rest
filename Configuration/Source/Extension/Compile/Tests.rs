@@ -37,9 +37,6 @@ impl Fixture {
 			std::fs::write(&At, Text).expect("source file");
 		}
 
-		let Leaked:&'static str =
-			Box::leak(Target.to_string_lossy().into_owned().into_boxed_str());
-
 		let Paths = Layout::Struct {
 			Dependency:"",
 
@@ -49,7 +46,12 @@ impl Fixture {
 
 			Source:"",
 
-			Target:Leaked,
+			Target:{
+				let Eliminated:&'static str = Box::leak(
+					Target.to_string_lossy().into_owned().into_boxed_str(),
+				);
+				Eliminated
+			},
 		};
 
 		let Cache = Root.path().join("cache");
@@ -73,18 +75,19 @@ impl Fixture {
 fn Assert_CommonJs(Bytes:&[u8], Label:&str) {
 	let Text = std::str::from_utf8(Bytes).expect("utf8 output");
 
-	let Has_Esm = Text.lines().any(|Line| {
-		let Line = Line.trim_start();
+	assert!(
+		!Text.lines().any(|Line| {
+			let Line = Line.trim_start();
 
-		Line.starts_with("import ")
-			|| Line.starts_with("import{")
-			|| Line.starts_with("import*")
-			|| Line.starts_with("export ")
-			|| Line.starts_with("export{")
-			|| Line.starts_with("export*")
-	});
-
-	assert!(!Has_Esm, "{Label} is still ESM: {Text}");
+			Line.starts_with("import ")
+				|| Line.starts_with("import{")
+				|| Line.starts_with("import*")
+				|| Line.starts_with("export ")
+				|| Line.starts_with("export{")
+				|| Line.starts_with("export*")
+		}),
+		"{Label} is still ESM: {Text}"
+	);
 
 	assert!(
 		Text.contains("exports") || Text.contains("module.exports"),
@@ -279,9 +282,7 @@ async fn Main_And_Browser_Share_One_Tree_Cache_Row() {
 
 	assert!(Out.join("browser.js").is_file());
 
-	let Stats = F.Context.Stats();
-
-	assert_eq!(Stats.Misses, 1, "one tree row, not one per entry");
+	assert_eq!(F.Context.Stats().Misses, 1, "one tree row, not one per entry");
 
 	F.Compile().await;
 
@@ -314,13 +315,13 @@ async fn Extra_Js_Falls_Back_To_Scan_And_Convert() {
 
 	F.Compile().await;
 
-	let After = F.Context.Stats();
+	assert_eq!(
+		F.Context.Stats(),
+		Before,
+		"uncacheable tree bypasses the cache"
+	);
 
-	assert_eq!(After, Before, "uncacheable tree bypasses the cache");
-
-	let Text = std::fs::read(&Extra).expect("read extra");
-
-	Assert_CommonJs(&Text, "extra js");
+	Assert_CommonJs(&std::fs::read(&Extra).expect("read extra"), "extra js");
 }
 
 #[tokio::test]
@@ -343,9 +344,10 @@ async fn Stale_Prebuilt_Esm_Without_Source_Is_Still_Converted() {
 
 	F.Compile().await;
 
-	let Text = std::fs::read(Out.join("main.js")).expect("read stale main");
-
-	Assert_CommonJs(&Text, "stale main");
+	Assert_CommonJs(
+		&std::fs::read(Out.join("main.js")).expect("read stale main"),
+		"stale main",
+	);
 
 	let Stats = F.Context.Stats();
 
@@ -373,10 +375,12 @@ fn Archive_Round_Trip_And_Rejects_Unsafe_Paths() {
 	assert!(Incremental::Decode(b"not an archive").is_none());
 
 	for Bad in ["../evil.js", "/abs.js", "a\\b.js", "C:/x.js", "a//b.js", ""] {
-		let Encoded = Incremental::Encode(&[(Bad.to_string(), b"x".to_vec())]);
-
 		assert!(
-			Incremental::Decode(&Encoded).is_none(),
+			Incremental::Decode(&Incremental::Encode(&[(
+				Bad.to_string(),
+				b"x".to_vec()
+			)]))
+			.is_none(),
 			"rejects unsafe archive path {Bad:?}"
 		);
 	}

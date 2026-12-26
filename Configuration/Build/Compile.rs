@@ -1,6 +1,7 @@
 //! # Build::Compile: compile one TypeScript source to JavaScript
 
-/// Content-addressed compile cache (on by default; set `LAND_REACTOR_BUILD=0` to disable).
+/// Content-addressed compile cache (on by default; set `LAND_REACTOR_BUILD=0`
+/// to disable).
 #[path = "Cache.rs"]
 pub(super) mod Cache;
 

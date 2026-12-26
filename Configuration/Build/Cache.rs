@@ -1120,14 +1120,13 @@ fn Acquire(Context:&Context, Wait:std::time::Duration) -> Option<Lock> {
 			},
 
 			Err(Why) if Why.kind() == std::io::ErrorKind::AlreadyExists => {
-				let Stale = std::fs::metadata(&At)
+				if std::fs::metadata(&At)
 					.ok()
 					.and_then(|Meta| Meta.modified().ok())
 					.and_then(|Time| Time.elapsed().ok())
 					.map(|Age| Age >= Context.Limits.Lock_Stale)
-					.unwrap_or(false);
-
-				if Stale {
+					.unwrap_or(false)
+				{
 					let _ = std::fs::remove_file(&At);
 
 					continue;
@@ -1327,11 +1326,7 @@ fn Sweep_Temps(Context:&Context) -> u64 {
 		};
 
 		for Entry in Entries.flatten() {
-			let Name = Entry.file_name();
-
-			let Name = Name.to_string_lossy();
-
-			if !Name.starts_with(TEMP_PREFIX) {
+			if !Entry.file_name().to_string_lossy().starts_with(TEMP_PREFIX) {
 				continue;
 			}
 
@@ -1495,9 +1490,7 @@ fn Collect(
 
 	let Orphans = Orphan_Objects(Context, Entries);
 
-	let Temps = Sweep_Temps(Context);
-
-	Collected { Evicted, Orphans, Temps }
+	Collected { Evicted, Orphans, Temps:Sweep_Temps(Context) }
 }
 
 /// Remove the orphan objects collection marked; returns how many were removed.

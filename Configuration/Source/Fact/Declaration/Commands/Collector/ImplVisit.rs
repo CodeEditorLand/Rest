@@ -31,7 +31,7 @@ impl<'a, 'e> Visit<'a> for Collector<'a, 'e> {
 			BindingPattern::BindingIdentifier(Ident) => {
 				match &It.init {
 					Some(Init) => {
-						let Text = match Init {
+						match match Init {
 							Expression::StringLiteral(One) => {
 								One.value.as_str().map(|Each| Each.to_string())
 							},
@@ -49,9 +49,7 @@ impl<'a, 'e> Visit<'a> for Collector<'a, 'e> {
 							},
 
 							_ => None,
-						};
-
-						match Text {
+						} {
 							Some(Text) => {
 								// The const table resolves identifier arguments
 								// at the call site; the const declaration
@@ -68,11 +66,9 @@ impl<'a, 'e> Visit<'a> for Collector<'a, 'e> {
 						if let Expression::ObjectExpression(Object) = Init {
 							let Name = Ident.name.as_str();
 
-							let Action_Option = Name.ends_with("Command")
+							if (Name.ends_with("Command")
 								|| Name.ends_with("Action")
-								|| Name.ends_with("Options");
-
-							if Action_Option
+								|| Name.ends_with("Options"))
 								&& Self::Has_Property(Object, "title")
 							{
 								if let Some(ID) = self.Resolve_Object_ID(Object)

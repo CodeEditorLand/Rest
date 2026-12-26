@@ -70,9 +70,7 @@ pub fn Fn(Out:&str) -> anyhow::Result<usize> {
 	for Name in Files {
 		let Source = From.join(Name);
 
-		let Target = To.join(Name);
-
-		std::fs::copy(&Source, &Target).map_err(|Cause| {
+		std::fs::copy(&Source, &To.join(Name)).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test harness file missing or unreadable: {}: {Cause}",
 				Source.display()

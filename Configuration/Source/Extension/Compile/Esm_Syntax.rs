@@ -27,9 +27,9 @@ pub(in crate::Extension::Compile) fn Fn(Text:&str) -> bool {
 		oxc_span::SourceType::mjs(),
 	);
 
-	let Diagnostics = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed);
-
-	if !Diagnostics.is_empty() || Parsed.fatal_error {
+	if !Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed).is_empty()
+		|| Parsed.fatal_error
+	{
 		return Heuristic(Text);
 	}
 

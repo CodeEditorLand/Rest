@@ -43,10 +43,9 @@ pub fn Fn(Text:&str, MapExists:bool) -> Option<String> {
 		"/*@ sourceMappingURL=",
 	];
 
-	let Matched = Prefix.iter().any(|Each| Line.starts_with(*Each))
-		&& (Line.starts_with("//") || Line.ends_with("*/"));
-
-	match Matched {
+	match Prefix.iter().any(|Each| Line.starts_with(*Each))
+		&& (Line.starts_with("//") || Line.ends_with("*/"))
+	{
 		true => {
 			Some(format!(
 				"{}\n",

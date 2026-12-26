@@ -63,10 +63,9 @@ fn Miss_Then_Hit_Then_Source_And_Format_Change_Miss() {
 
 	let Out = F.Out.join("Script.js");
 
-	let Source_One = b"const A = 1;\n";
-
-	let Session_One = Session::With(&F.Context, &File, &Out, None, Source_One)
-		.expect("session");
+	let Session_One =
+		Session::With(&F.Context, &File, &Out, None, b"const A = 1;\n")
+			.expect("session");
 
 	assert_eq!(Run(&Session_One, b"const A = 1;"), "compile");
 
@@ -85,10 +84,14 @@ fn Miss_Then_Hit_Then_Source_And_Format_Change_Miss() {
 	// Same output path, changed source bytes: a miss that recompiles.
 	let Source_Two = b"const A = 2;\n";
 
-	let Session_Two = Session::With(&F.Context, &File, &Out, None, Source_Two)
-		.expect("session");
-
-	assert_eq!(Run(&Session_Two, b"const A = 2;"), "compile");
+	assert_eq!(
+		Run(
+			&Session::With(&F.Context, &File, &Out, None, Source_Two)
+				.expect("session"),
+			b"const A = 2;"
+		),
+		"compile"
+	);
 
 	assert_eq!(std::fs::read(&Out).expect("output"), b"const A = 2;");
 
@@ -107,9 +110,7 @@ fn Miss_Then_Hit_Then_Source_And_Format_Change_Miss() {
 
 	assert_eq!(std::fs::read(&Out).expect("output"), b"export const A = 2;");
 
-	let Stats = F.Context.Counters.Snapshot();
-
-	assert_eq!(Stats.Misses, 3);
+	assert_eq!(F.Context.Counters.Snapshot().Misses, 3);
 
 	// An unrecognised format spelling is the preserve path, like `None`.
 	let Session_Four =
@@ -183,9 +184,7 @@ fn Corrupt_Object_Recompiles_And_Is_Replaced() {
 
 	std::fs::remove_file(&Out).expect("remove output");
 
-	let Digest = Hash::Digest(First);
-
-	std::fs::write(Object_Path(&F.Cache, &Digest), b"corrupt")
+	std::fs::write(Object_Path(&F.Cache, &Hash::Digest(First)), b"corrupt")
 		.expect("corrupt");
 
 	assert_eq!(Run(&Session, b"exports.A = 2;\n"), "compile");
@@ -221,13 +220,20 @@ fn New_Out_Root_Restores_From_Object_Without_Compiling() {
 
 	let Context_A = Context::Explicit(&Cache, &Out_A);
 
-	let Target_A = Out_A.join("Nested").join("Script.js");
-
-	let Session_A =
-		Session::With(&Context_A, &File, &Target_A, None, Source_Bytes)
-			.expect("session a");
-
-	assert_eq!(Run(&Session_A, Code), "compile");
+	assert_eq!(
+		Run(
+			&Session::With(
+				&Context_A,
+				&File,
+				&Out_A.join("Nested").join("Script.js"),
+				None,
+				Source_Bytes
+			)
+			.expect("session a"),
+			Code
+		),
+		"compile"
+	);
 
 	assert_eq!(Context_A.Counters.Snapshot().Misses, 1);
 
@@ -241,11 +247,14 @@ fn New_Out_Root_Restores_From_Object_Without_Compiling() {
 
 	let Target_B = Out_B.join("Nested").join("Script.js");
 
-	let Session_B =
-		Session::With(&Context_B, &File, &Target_B, None, Source_Bytes)
-			.expect("session b");
-
-	assert_eq!(Run(&Session_B, Code), "restore");
+	assert_eq!(
+		Run(
+			&Session::With(&Context_B, &File, &Target_B, None, Source_Bytes)
+				.expect("session b"),
+			Code
+		),
+		"restore"
+	);
 
 	assert_eq!(std::fs::read(&Target_B).expect("output b"), Code);
 
@@ -282,9 +291,11 @@ fn Malformed_Manifest_Degrades_To_Miss_And_Is_Rewritten() {
 
 	assert_eq!(Run(&Session, b"const A = 1;"), "hit");
 
-	let Text = std::fs::read_to_string(&Manifest).expect("manifest");
-
-	assert!(Text.starts_with(HEADER));
+	assert!(
+		std::fs::read_to_string(&Manifest)
+			.expect("manifest")
+			.starts_with(HEADER)
+	);
 
 	assert_eq!(F.Context.Counters.Snapshot().Misses, 1);
 
@@ -353,14 +364,22 @@ fn Stale_Temps_Are_Pruned_And_Unknown_Files_Kept() {
 
 	Context.Limits.Temp_Grace = Duration::ZERO;
 
-	let File = Source(F._Dir.path(), "Script.ts");
-
 	let Out = F.Out.join("Script.js");
 
-	let Session = Session::With(&Context, &File, &Out, None, b"const A = 1;\n")
-		.expect("session");
-
-	assert_eq!(Run(&Session, b"const A = 1;"), "compile");
+	assert_eq!(
+		Run(
+			&Session::With(
+				&Context,
+				&Source(F._Dir.path(), "Script.ts"),
+				&Out,
+				None,
+				b"const A = 1;\n"
+			)
+			.expect("session"),
+			b"const A = 1;"
+		),
+		"compile"
+	);
 
 	assert!(!Stale_Manifest.exists());
 
@@ -391,14 +410,22 @@ fn Young_Temps_Are_Kept_Within_Grace() {
 
 	Context.Limits.Temp_Grace = Duration::from_secs(3_600);
 
-	let File = Source(F._Dir.path(), "Script.ts");
-
 	let Out = F.Out.join("Script.js");
 
-	let Session = Session::With(&Context, &File, &Out, None, b"const A = 1;\n")
-		.expect("session");
-
-	assert_eq!(Run(&Session, b"const A = 1;"), "compile");
+	assert_eq!(
+		Run(
+			&Session::With(
+				&Context,
+				&Source(F._Dir.path(), "Script.ts"),
+				&Out,
+				None,
+				b"const A = 1;\n"
+			)
+			.expect("session"),
+			b"const A = 1;"
+		),
+		"compile"
+	);
 
 	assert!(Young.exists());
 
@@ -422,24 +449,26 @@ fn Max_Entries_Evicts_Oldest_Row_And_Orphan_Object() {
 	Context.Limits.Temp_Grace = Duration::ZERO;
 
 	for Index in 0..3u32 {
-		let File = Source(Root.path(), &format!("M{Index}.ts"));
-
 		let Output = Out.join(format!("M{Index}.js"));
 
 		let Source_Bytes = format!("const M{Index} = {Index};\n");
 
 		let Code = format!("const M{Index} = {Index};");
 
-		let Session = Session::With(
-			&Context,
-			&File,
-			&Output,
-			None,
-			Source_Bytes.as_bytes(),
-		)
-		.expect("session");
-
-		assert_eq!(Run(&Session, Code.as_bytes()), "compile");
+		assert_eq!(
+			Run(
+				&Session::With(
+					&Context,
+					&Source(Root.path(), &format!("M{Index}.ts")),
+					&Output,
+					None,
+					Source_Bytes.as_bytes(),
+				)
+				.expect("session"),
+				Code.as_bytes()
+			),
+			"compile"
+		);
 	}
 
 	let Entries = Read(&Cache);
@@ -483,16 +512,20 @@ fn Max_Age_Evicts_Stale_Row_And_Orphan_Object() {
 
 	let Old_Code = b"const Old = 1;";
 
-	let Old_Session = Session::With(
-		&F.Context,
-		&Old_File,
-		&Old_Out,
-		None,
-		b"const Old = 1;\n",
-	)
-	.expect("session");
-
-	assert_eq!(Run(&Old_Session, Old_Code), "compile");
+	assert_eq!(
+		Run(
+			&Session::With(
+				&F.Context,
+				&Old_File,
+				&Old_Out,
+				None,
+				b"const Old = 1;\n",
+			)
+			.expect("session"),
+			Old_Code
+		),
+		"compile"
+	);
 
 	// Age the row to the epoch so the default age cap would evict it; a
 	// one-second cap then makes the next commit collect it.
@@ -508,15 +541,22 @@ fn Max_Age_Evicts_Stale_Row_And_Orphan_Object() {
 
 	Context.Limits.Temp_Grace = Duration::ZERO;
 
-	let New_File = Source(F._Dir.path(), "New.ts");
-
 	let New_Out = F.Out.join("New.js");
 
-	let New_Session =
-		Session::With(&Context, &New_File, &New_Out, None, b"const New = 2;\n")
-			.expect("session");
-
-	assert_eq!(Run(&New_Session, b"const New = 2;"), "compile");
+	assert_eq!(
+		Run(
+			&Session::With(
+				&Context,
+				&Source(F._Dir.path(), "New.ts"),
+				&New_Out,
+				None,
+				b"const New = 2;\n"
+			)
+			.expect("session"),
+			b"const New = 2;"
+		),
+		"compile"
+	);
 
 	let Entries = Read(&F.Cache);
 
@@ -553,10 +593,14 @@ fn Busy_Lock_Still_Writes_Output_Without_Recording() {
 
 	let Out = F.Out.join("Script.js");
 
-	let Session = Session::With(&Context, &File, &Out, None, b"const A = 1;\n")
-		.expect("session");
-
-	assert_eq!(Run(&Session, b"const A = 1;"), "compile");
+	assert_eq!(
+		Run(
+			&Session::With(&Context, &File, &Out, None, b"const A = 1;\n")
+				.expect("session"),
+			b"const A = 1;"
+		),
+		"compile"
+	);
 
 	assert_eq!(std::fs::read(&Out).expect("output"), b"const A = 1;");
 
@@ -606,10 +650,8 @@ fn Hit_Refreshes_Stale_Last_Used_When_Allowed() {
 
 	assert_eq!(Run(&Session, b"const A = 1;"), "hit");
 
-	let Entries = Read(&F.Cache);
-
 	assert!(
-		Entries.get("Script.js").expect("row").Used > 1,
+		Read(&F.Cache).get("Script.js").expect("row").Used > 1,
 		"hit refresh updates last-used"
 	);
 }

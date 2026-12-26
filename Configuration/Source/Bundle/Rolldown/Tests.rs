@@ -72,10 +72,14 @@ fn rolldown_refuses_an_unknown_target() {
 
 	std::fs::write(&Entry, "export const Value = 1;\n").expect("write entry");
 
-	let Out = Directory.path().join("out");
-
 	assert!(
-		Struct::Fn().Build(&Request(&Entry, &Out, "not-a-target")).is_err(),
+		Struct::Fn()
+			.Build(&Request(
+				&Entry,
+				&Directory.path().join("out"),
+				"not-a-target"
+			))
+			.is_err(),
 		"an unknown target must be refused"
 	);
 }

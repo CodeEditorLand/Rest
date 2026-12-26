@@ -193,9 +193,7 @@ impl State {
 			let S0 =
 				A.rotate_right(2) ^ A.rotate_right(13) ^ A.rotate_right(22);
 
-			let Maj = (A & B) ^ (A & C) ^ (B & C);
-
-			let Temp2 = S0.wrapping_add(Maj);
+			let Temp2 = S0.wrapping_add((A & B) ^ (A & C) ^ (B & C));
 
 			H = G;
 

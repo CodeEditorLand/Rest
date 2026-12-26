@@ -83,10 +83,7 @@ impl Struct {
 				);
 			}
 
-			let Declared =
-				self.Files.iter().find(|Each| Each.Path == Asset.Path);
-
-			match Declared {
+			match self.Files.iter().find(|Each| Each.Path == Asset.Path) {
 				Some(File)
 					if File.Bytes == Asset.Bytes
 						&& File.SHA256 == Asset.SHA256

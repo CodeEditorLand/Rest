@@ -199,15 +199,13 @@ impl<'a> Visit<'a> for Collector<'a> {
 								_ => continue,
 							};
 
-							let Value = match &Prop_One.value {
+							match match &Prop_One.value {
 								Expression::StringLiteral(Lit) => {
 									Lit.value.as_str()
 								},
 
 								_ => None,
-							};
-
-							match Value {
+							} {
 								Some(Value) => {
 									self.Consts.insert(
 										format!("{}.{}", Ident.name, Name),

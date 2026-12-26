@@ -70,11 +70,9 @@ pub fn Fn(
 
 			let Module = format!("{Root}/{}", Text.trim_end_matches(".ts"));
 
-			let Layer = crate::Test::Stage::Layer::Fn(&Module);
-
 			Modules.push(serde_json::json!({
 				"kind": "test",
-				"layer": Layer,
+				"layer": crate::Test::Stage::Layer::Fn(&Module),
 				"module": Module,
 			}));
 		}

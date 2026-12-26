@@ -65,15 +65,14 @@ pub fn Fn() -> anyhow::Result<Vec<String>> {
 pub(super) fn Validate(Root:&str) -> anyhow::Result<()> {
 	let Segments:Vec<&str> = Root.split('/').collect();
 
-	let Relative = Root.starts_with("vs/")
+	if !(Root.starts_with("vs/")
 		&& !Root.contains('\\')
 		&& !Root.contains(':')
 		&& !Segments
 			.iter()
 			.any(|Each| Each.is_empty() || *Each == "." || *Each == "..")
-		&& Segments.iter().any(|Each| *Each == "test" || *Each == "tests");
-
-	if !Relative {
+		&& Segments.iter().any(|Each| *Each == "test" || *Each == "tests"))
+	{
 		return Err(anyhow::anyhow!(
 			"LandTestRoots: refused root `{Root}`: expected a relative `vs/...` \
 			 directory with a `test` or `tests` segment and no `..`"

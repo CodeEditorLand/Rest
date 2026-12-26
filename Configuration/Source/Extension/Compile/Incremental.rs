@@ -118,9 +118,11 @@ impl Plan {
 			return None;
 		}
 
-		let Input = Fingerprint(&Sources)?;
-
-		Some(Self { Out:Out.to_path_buf(), Expected, Input })
+		Some(Self {
+			Out:Out.to_path_buf(),
+			Expected,
+			Input:Fingerprint(&Sources)?,
+		})
 	}
 
 	/// Open this tree's cache session under the extension-tree namespace.
@@ -504,9 +506,7 @@ pub(super) fn Decode(Bytes:&[u8]) -> Option<Vec<(String, Vec<u8>)>> {
 			return None;
 		}
 
-		let Data_Len = Read_U64(Bytes, &mut At)?;
-
-		let Data_Len = usize::try_from(Data_Len).ok()?;
+		let Data_Len = usize::try_from(Read_U64(Bytes, &mut At)?).ok()?;
 
 		let End = At.checked_add(Data_Len)?;
 

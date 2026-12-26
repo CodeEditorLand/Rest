@@ -70,12 +70,10 @@ fn Package(
 		.map(|(Dep, Range)| format!("\"{Dep}\": \"{Range}\""))
 		.collect();
 
-	let Manifest = format!(
+	std::fs::write(Directory.join("package.json"), format!(
 		"{{\"name\": \"{Name}\", \"version\": \"{Version}\", \"dependencies\": {{{}}}}}",
 		Deps.join(", ")
-	);
-
-	std::fs::write(Directory.join("package.json"), Manifest)
+	))
 		.expect("the manifest is written");
 }
 
@@ -104,13 +102,11 @@ fn PackageOptional(
 		None => String::new(),
 	};
 
-	let Manifest = format!(
+	std::fs::write(Directory.join("package.json"), format!(
 		"{{\"name\": \"{Name}\", \"version\": \"{Version}\", \"dependencies\": {{{}}}, \"optionalDependencies\": {{{}}}{OsField}}}",
 		Pairs(Dependencies),
 		Pairs(Optional)
-	);
-
-	std::fs::write(Directory.join("package.json"), Manifest)
+	))
 		.expect("the manifest is written");
 }
 
@@ -119,17 +115,16 @@ fn PackageOptional(
 fn Link(Directory:&Path, Target:&Path) {
 	#[cfg(windows)]
 	{
-		let Status = std::process::Command::new("cmd")
-			.args(["/C", "mklink", "/J"])
-			.arg(Directory)
-			.arg(Target)
-			.stdout(std::process::Stdio::null())
-			.stderr(std::process::Stdio::null())
-			.status()
-			.expect("mklink /J runs");
-
 		assert!(
-			Status.success(),
+			std::process::Command::new("cmd")
+				.args(["/C", "mklink", "/J"])
+				.arg(Directory)
+				.arg(Target)
+				.stdout(std::process::Stdio::null())
+				.stderr(std::process::Stdio::null())
+				.status()
+				.expect("mklink /J runs")
+				.success(),
 			"the junction {} -> {} is created",
 			Directory.display(),
 			Target.display()
@@ -201,8 +196,6 @@ fn PlacesTransitiveDependencyFromVirtualStore() {
 
 	let AReal = VirtualStore.join("a@1.0.0/node_modules/a");
 
-	let BReal = VirtualStore.join("a@1.0.0/node_modules/b");
-
 	PackageOptional(
 		&AReal,
 		"a",
@@ -216,7 +209,7 @@ fn PlacesTransitiveDependencyFromVirtualStore() {
 		None,
 	);
 
-	Package(&BReal, "b", "1.0.0", &[]);
+	Package(&VirtualStore.join("a@1.0.0/node_modules/b"), "b", "1.0.0", &[]);
 
 	// Present beside the real package and compatible with every host.
 	PackageOptional(
@@ -270,11 +263,10 @@ fn PlacesTransitiveDependencyFromVirtualStore() {
 		"the transitive virtual-store dependency is placed"
 	);
 
-	let PlacedB = std::fs::read_to_string(Destination.join("b/package.json"))
-		.expect("the transitive manifest is readable");
-
 	assert!(
-		PlacedB.contains("\"name\": \"b\""),
+		std::fs::read_to_string(Destination.join("b/package.json"))
+			.expect("the transitive manifest is readable")
+			.contains("\"name\": \"b\""),
 		"the placed manifest belongs to b"
 	);
 

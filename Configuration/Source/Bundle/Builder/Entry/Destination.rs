@@ -24,9 +24,7 @@ impl Struct {
 		let Name = ["ts", "tsx", "mts", "cts"]
 			.iter()
 			.find_map(|Extension| {
-				let Suffix = format!(".{Extension}");
-
-				Name.strip_suffix(Suffix.as_str())
+				Name.strip_suffix(format!(".{Extension}").as_str())
 					.map(|Stem| format!("{Stem}.js"))
 			})
 			.unwrap_or_else(|| Name.to_string());

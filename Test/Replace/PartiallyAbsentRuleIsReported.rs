@@ -2,10 +2,8 @@
 /// literal listed.
 #[test]
 pub fn Fn() {
-	let Text = "const other = 'vs/../../extensions';\n";
-
 	match Replace::Literal::Fn::Fn(
-		Text,
+		"const other = 'vs/../../extensions';\n",
 		&[
 			Rule("'vs/../../extensions'", "'vs/../extensions'"),
 			Rule("'vs/../../node_modules'", "'vs/../node_modules'"),

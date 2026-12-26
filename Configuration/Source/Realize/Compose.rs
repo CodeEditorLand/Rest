@@ -202,11 +202,13 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		let BaseDir =
 			ModulePath.parent().unwrap_or_else(|| std::path::Path::new(""));
 
-		let Read = |Source:&str| -> Option<String> {
-			std::fs::read_to_string(BaseDir.join(Source)).ok()
-		};
-
-		match Strip::CSSInline::Fn(&Current, Module, &Read) {
+		match Strip::CSSInline::Fn(
+			&Current,
+			Module,
+			&(|Source:&str| -> Option<String> {
+				std::fs::read_to_string(BaseDir.join(Source)).ok()
+			}),
+		) {
 			Ok(Some(Each)) => {
 				Current = std::borrow::Cow::Owned(Each);
 

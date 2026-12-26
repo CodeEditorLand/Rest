@@ -48,9 +48,8 @@ fn whole_writes_one_concatenated_source_map() {
 
 	std::fs::write(&B, "export const B = 2;\n").expect("write b");
 
-	let Config = Config(Directory.path(), &[&A, &B], false, true);
-
-	let mut Instance = Builder::Fn(Config);
+	let mut Instance =
+		Builder::Fn(Config(Directory.path(), &[&A, &B], false, true));
 
 	let Outcome = Instance.Build().expect("whole build");
 
@@ -66,13 +65,16 @@ fn whole_writes_one_concatenated_source_map() {
 
 	assert_eq!(Value["file"], "bundle.js");
 
-	let Sources = Value["sources"].as_array().expect("sources array");
+	assert_eq!(
+		Value["sources"].as_array().expect("sources array").len(),
+		2,
+		"both entries contribute a source"
+	);
 
-	assert_eq!(Sources.len(), 2, "both entries contribute a source");
-
-	let Mappings = Value["mappings"].as_str().expect("mappings");
-
-	assert!(!Mappings.is_empty(), "combined map has mappings");
+	assert!(
+		!Value["mappings"].as_str().expect("mappings").is_empty(),
+		"combined map has mappings"
+	);
 
 	let Output =
 		std::fs::read_to_string(Directory.path().join("out/bundle.js"))
@@ -109,9 +111,8 @@ fn shaken_whole_still_writes_its_map() {
 
 	std::fs::write(&B, "export const C = 3;\n").expect("write b");
 
-	let Config = Config(Directory.path(), &[&A, &B], true, true);
-
-	let mut Instance = Builder::Fn(Config);
+	let mut Instance =
+		Builder::Fn(Config(Directory.path(), &[&A, &B], true, true));
 
 	let Outcome = Instance.Build().expect("shaken build");
 
@@ -158,19 +159,16 @@ fn whole_without_maps_claims_none() {
 
 	std::fs::write(&A, "export const A = 1;\n").expect("write a");
 
-	let Config = Config(Directory.path(), &[&A], false, false);
+	let mut Instance =
+		Builder::Fn(Config(Directory.path(), &[&A], false, false));
 
-	let mut Instance = Builder::Fn(Config);
-
-	let Outcome = Instance.Build().expect("build");
-
-	assert!(Outcome.SourceMapPath.is_none());
+	assert!(Instance.Build().expect("build").SourceMapPath.is_none());
 
 	assert!(!Directory.path().join("out/bundle.js.map").exists());
 
-	let Output =
-		std::fs::read_to_string(Directory.path().join("out/bundle.js"))
-			.expect("bundle readable");
-
-	assert!(!Output.contains("sourceMappingURL"));
+	assert!(
+		!std::fs::read_to_string(Directory.path().join("out/bundle.js"))
+			.expect("bundle readable")
+			.contains("sourceMappingURL")
+	);
 }

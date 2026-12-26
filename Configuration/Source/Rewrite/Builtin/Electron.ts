@@ -100,11 +100,6 @@ ExtensionsScannerService.prototype.scanSystemExtensions = async function (
 		const Config =
 			this.environmentService && this.environmentService.configuration;
 
-		const ExtensionsPath =
-			Config && typeof Config.builtinExtensionsPath === "string"
-				? Config.builtinExtensionsPath
-				: "";
-
 		// `environmentService.builtinExtensionsPath` is the webview's virtual
 		// `/Static/extensions`, so a manifest row's `location` has to be rooted
 		// at the real on-disk directory the host reported in
@@ -113,7 +108,11 @@ ExtensionsScannerService.prototype.scanSystemExtensions = async function (
 		// prefix) on Windows; only a virtual `/Static...` value falls back to
 		// `systemExtensionsLocation`. `URI.file` keeps a verbatim prefix as a
 		// `%3F` authority, so strip it before building the URI.
-		const DiskPath = ExtensionsPath.replace(/^\\\\\?\\/, "");
+		const DiskPath = (
+			Config && typeof Config.builtinExtensionsPath === "string"
+				? Config.builtinExtensionsPath
+				: ""
+		).replace(/^\\\\\?\\/, "");
 
 		const IsVirtual =
 			DiskPath === "/Static" ||

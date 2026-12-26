@@ -44,27 +44,25 @@ pub(in crate::Modules) fn Warnings(
 	let mut Warnings = Vec::new();
 
 	for (Peer, Range) in Peers {
-		let Optional = Meta
+		if Meta
 			.and_then(|Each| Each.get(Peer))
 			.and_then(|Each| Each.get("optional"))
 			.and_then(|Each| Each.as_bool())
-			.unwrap_or(false);
-
-		if Optional {
+			.unwrap_or(false)
+		{
 			continue;
 		}
 
 		let Range = Range.as_str().unwrap_or("*");
 
-		let Found =
-			crate::Modules::ResolveFrom::Fn(Directory, Peer).or_else(|| {
+		let Some(Found) = crate::Modules::ResolveFrom::Fn(Directory, Peer)
+			.or_else(|| {
 				Roots
 					.iter()
 					.map(|Root| Root.join(Peer))
 					.find(|Candidate| Candidate.join("package.json").is_file())
-			});
-
-		let Some(Found) = Found else {
+			})
+		else {
 			Warnings.push(format!(
 				"requires peer {Peer}@{Range} but it is not installed"
 			));
@@ -72,7 +70,7 @@ pub(in crate::Modules) fn Warnings(
 			continue;
 		};
 
-		let Version = std::fs::read_to_string(Found.join("package.json"))
+		let Some(Version) = std::fs::read_to_string(Found.join("package.json"))
 			.ok()
 			.and_then(|Raw| {
 				serde_json::from_str::<serde_json::Value>(&Raw).ok()
@@ -82,9 +80,8 @@ pub(in crate::Modules) fn Warnings(
 					.get("version")
 					.and_then(|Each| Each.as_str())
 					.map(str::to_string)
-			});
-
-		let Some(Version) = Version else {
+			})
+		else {
 			continue;
 		};
 

@@ -87,9 +87,7 @@ impl Struct {
 					}
 				}
 
-				let Shaken_Code = self.Shake(Code);
-
-				All.push_str(&Shaken_Code);
+				All.push_str(&self.Shake(Code));
 			} else {
 				for Index in 0..Code.split('\n').count() {
 					Lines.push(Some(Offset + Index));

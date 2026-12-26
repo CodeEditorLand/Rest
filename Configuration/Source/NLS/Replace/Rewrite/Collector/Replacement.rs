@@ -73,9 +73,7 @@ impl<'a> Struct<'a> {
 			false => {
 				let Wrapped = format!("[{Args_Text}]");
 
-				let Rewritten = Rewrite(&Wrapped, self.Bundle);
-
-				Rewritten
+				Rewrite(&Wrapped, self.Bundle)
 					.strip_prefix('[')
 					.and_then(|Rest| Rest.strip_suffix(']'))
 					.map(str::to_string)

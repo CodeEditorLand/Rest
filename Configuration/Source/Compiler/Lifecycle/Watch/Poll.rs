@@ -308,25 +308,25 @@ mod Tests {
 
 		assert_eq!(Found.len(), 3, "one event per changed path");
 
-		let Describe = |Event:&notify::Event| -> (String, bool, bool) {
-			let Path = Event
-				.paths
-				.first()
-				.expect("event path")
-				.strip_prefix(Directory.path())
-				.expect("relative")
-				.to_string_lossy()
-				.replace('\\', "/");
+		let Rows:Vec<(String, bool, bool)> = Found
+			.iter()
+			.map(|Event:&notify::Event| -> (String, bool, bool) {
+				let Path = Event
+					.paths
+					.first()
+					.expect("event path")
+					.strip_prefix(Directory.path())
+					.expect("relative")
+					.to_string_lossy()
+					.replace('\\', "/");
 
-			(
-				Path,
-				Trigger::Fn(Event),
-				matches!(Event.kind, notify::EventKind::Remove(_)),
-			)
-		};
-
-		let Rows:Vec<(String, bool, bool)> =
-			Found.iter().map(Describe).collect();
+				(
+					Path,
+					Trigger::Fn(Event),
+					matches!(Event.kind, notify::EventKind::Remove(_)),
+				)
+			})
+			.collect();
 
 		assert_eq!(
 			Rows,
@@ -337,19 +337,17 @@ mod Tests {
 			]
 		);
 
-		let Created = Found
-			.iter()
-			.find(|Each| {
-				Each.paths
-					.first()
-					.is_some_and(|Path| Path.ends_with("created.ts"))
-			})
-			.expect("created event");
-
-		let Rebuilt = Trigger::Paths(Created);
-
 		assert_eq!(
-			Rebuilt,
+			Trigger::Paths(
+				Found
+					.iter()
+					.find(|Each| {
+						Each.paths
+							.first()
+							.is_some_and(|Path| Path.ends_with("created.ts"))
+					})
+					.expect("created event")
+			),
 			vec![Directory.path().join("created.ts")],
 			"a created file is rebuilt"
 		);

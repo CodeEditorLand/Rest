@@ -76,9 +76,7 @@ pub(super) fn Fn(Chunks:&[Chunk], File:&str) -> Option<String> {
 			continue;
 		};
 
-		let Version = Value.get("version").and_then(|Each| Each.as_u64());
-
-		if Version != Some(3) {
+		if Value.get("version").and_then(|Each| Each.as_u64()) != Some(3) {
 			continue;
 		}
 
@@ -186,17 +184,20 @@ pub(super) fn Fn(Chunks:&[Chunk], File:&str) -> Option<String> {
 
 					Original_Column += Fields[3];
 
-					let Name = match Fields.len() >= 5 {
-						true => {
-							Name_Index += Fields[4];
+					Some((
+						Source_Index,
+						Original_Line,
+						Original_Column,
+						match Fields.len() >= 5 {
+							true => {
+								Name_Index += Fields[4];
 
-							Some(Name_Index)
+								Some(Name_Index)
+							},
+
+							false => None,
 						},
-
-						false => None,
-					};
-
-					Some((Source_Index, Original_Line, Original_Column, Name))
+					))
 				} else {
 					None
 				};

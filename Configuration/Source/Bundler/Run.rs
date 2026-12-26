@@ -41,13 +41,12 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 					let Specifier = Specifier.to_string();
 
 					Box::pin(async move {
-						let Bare = !Specifier.starts_with('.')
-							&& !Specifier.starts_with('/')
-							&& !Specifier.starts_with('\\')
-							&& !(Specifier.len() > 1
-								&& Specifier.as_bytes()[1] == b':');
-
-						Ok((ExternalBare && Bare)
+						Ok((ExternalBare
+							&& (!Specifier.starts_with('.')
+								&& !Specifier.starts_with('/')
+								&& !Specifier.starts_with('\\')
+								&& !(Specifier.len() > 1
+									&& Specifier.as_bytes()[1] == b':')))
 							|| Patterns.iter().any(|Pattern| {
 								Match_Pattern(Pattern, &Specifier)
 							}))

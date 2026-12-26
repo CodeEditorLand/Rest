@@ -13,10 +13,12 @@ fn failed_compile_increments_error_total_and_success_does_not() {
 
 	let Output = Directory.path().join("out.js");
 
-	let Bad =
-		Compiler.Compile("bad.ts", "export const = ;".to_string(), &Output);
-
-	assert!(Bad.is_err(), "invalid source must fail");
+	assert!(
+		Compiler
+			.Compile("bad.ts", "export const = ;".to_string(), &Output)
+			.is_err(),
+		"invalid source must fail"
+	);
 
 	{
 		let Totals = Compiler.Metric.lock().unwrap();

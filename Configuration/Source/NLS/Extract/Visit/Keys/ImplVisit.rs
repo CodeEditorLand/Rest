@@ -14,15 +14,15 @@ impl<'a> Visit<'a> for Collector {
 		match Callee::Fn(&It.callee) {
 			Some(Name) => {
 				if Name == "localize" || Name == "localize2" {
-					let Key = It
-						.arguments
-						.first()
-						.and_then(Key_Of::Fn)
-						.map(|Each| Each.As_str().to_string());
-
 					let Value = It.arguments.get(1).and_then(Literal::Fn);
 
-					match (Key, Value) {
+					match (
+						It.arguments
+							.first()
+							.and_then(Key_Of::Fn)
+							.map(|Each| Each.As_str().to_string()),
+						Value,
+					) {
 						(Some(Key), Some(Value)) => {
 							self.Entries.entry(Key).or_insert(Value);
 						},

@@ -17,7 +17,7 @@ pub(super) fn Fn(Source:&Value) -> Map<String, Value> {
 	match Source.as_object() {
 		Some(Each) => {
 			for (Key, Value) in Each {
-				let Message = match Value {
+				match match Value {
 					Value::String(Each) => Some(Each.clone()),
 
 					Value::Object(Each) => {
@@ -25,9 +25,7 @@ pub(super) fn Fn(Source:&Value) -> Map<String, Value> {
 					},
 
 					_ => None,
-				};
-
-				match Message {
+				} {
 					Some(Message) => {
 						Out.insert(Key.clone(), Value::String(Message));
 					},

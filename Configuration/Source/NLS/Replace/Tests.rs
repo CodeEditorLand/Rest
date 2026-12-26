@@ -17,9 +17,10 @@ fn Bundle() -> BBTreeMap<String, String> {
 /// outer runtime formatter embeds the argument text: no loader call survives.
 #[test]
 fn nested_localize_in_trailing_argument_is_rewritten() {
-	let Source = "const Text = localize('outer', 'Outer {0}', localize('inner', 'Inner {0}', name));\n";
-
-	let Out = Rewrite(Source, &Bundle());
+	let Out = Rewrite(
+		"const Text = localize('outer', 'Outer {0}', localize('inner', 'Inner {0}', name));\n",
+		&Bundle(),
+	);
 
 	assert!(!Out.contains("localize("), "a nested call survived: {Out}");
 
@@ -38,9 +39,10 @@ fn nested_localize_in_trailing_argument_is_rewritten() {
 /// runtime form before the outer call embeds it.
 #[test]
 fn nested_localize2_in_trailing_argument_is_rewritten() {
-	let Source = "const Text = localize('outer', 'Outer {0}', localize2('inner', 'Inner {0}', name));\n";
-
-	let Out = Rewrite(Source, &Bundle());
+	let Out = Rewrite(
+		"const Text = localize('outer', 'Outer {0}', localize2('inner', 'Inner {0}', name));\n",
+		&Bundle(),
+	);
 
 	assert!(!Out.contains("localize("), "a nested call survived: {Out}");
 
@@ -64,9 +66,10 @@ fn nested_localize2_in_trailing_argument_is_rewritten() {
 /// before the outer call embeds its text.
 #[test]
 fn nested_static_localize_is_formatted_before_embedding() {
-	let Source = "const Text = localize('outer', 'Outer {0}', localize('inner', 'Inner {0}', 'x'));\n";
-
-	let Out = Rewrite(Source, &Bundle());
+	let Out = Rewrite(
+		"const Text = localize('outer', 'Outer {0}', localize('inner', 'Inner {0}', 'x'));\n",
+		&Bundle(),
+	);
 
 	assert!(!Out.contains("localize("), "a nested call survived: {Out}");
 
@@ -79,9 +82,10 @@ fn nested_static_localize_is_formatted_before_embedding() {
 /// A nested call whose key is not in the bundle stays exactly as written.
 #[test]
 fn unknown_nested_localize_is_left_as_written() {
-	let Source = "const Text = localize('outer', 'Outer {0}', localize('missing', 'Missing'));\n";
-
-	let Out = Rewrite(Source, &Bundle());
+	let Out = Rewrite(
+		"const Text = localize('outer', 'Outer {0}', localize('missing', 'Missing'));\n",
+		&Bundle(),
+	);
 
 	assert!(
 		Out.contains("localize('missing', 'Missing')"),

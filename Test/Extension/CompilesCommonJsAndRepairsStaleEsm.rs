@@ -129,20 +129,22 @@ export const Value = path.join(__dirname, String(Helper));
 		"stale main requires its preserved sibling module: {StaleMain}"
 	);
 
-	let StaleUtil = std::fs::read_to_string(Stale.join("out").join("util.js"))
-		.expect("read stale util");
-
-	assert_commonjs(&StaleUtil, "stale util");
+	assert_commonjs(
+		&std::fs::read_to_string(Stale.join("out").join("util.js"))
+			.expect("read stale util"),
+		"stale util",
+	);
 }
 
 fn assert_commonjs(Text:&str, Label:&str) {
-	let HasTopLevelEsm = Text.lines().any(|Line| {
-		let Line = Line.trim_start();
+	assert!(
+		!Text.lines().any(|Line| {
+			let Line = Line.trim_start();
 
-		Line.starts_with("import ") || Line.starts_with("export ")
-	});
-
-	assert!(!HasTopLevelEsm, "{Label} is still ESM: {Text}");
+			Line.starts_with("import ") || Line.starts_with("export ")
+		}),
+		"{Label} is still ESM: {Text}"
+	);
 
 	assert!(
 		Text.contains("exports") || Text.contains("module.exports"),

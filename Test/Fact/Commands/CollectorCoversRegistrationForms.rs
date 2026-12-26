@@ -2,7 +2,7 @@
 /// 189-row generated table lost.
 #[test]
 pub fn Fn() {
-	let Source = r#"
+	let Found = IDs(r#"
 CommandsRegistry.registerCommand('synthetic.register', () => {});
 CommandsRegistry.registerCommand({ id: 'synthetic.object', handler: () => {} });
 new ApiCommand('synthetic.api', 'synthetic.api.internal', 'desc', []);
@@ -35,9 +35,7 @@ const syntheticCommand: IAction2Options = {
 	id: 'synthetic.actionOptions',
 	title: 'x'
 };
-"#;
-
-	let Found = IDs(Source);
+"#);
 
 	for Expected in [
 		"synthetic.register",
@@ -58,18 +56,16 @@ const syntheticCommand: IAction2Options = {
 		);
 	}
 
-	let Const_File =
-		"export const SYNTHETIC_CROSS_FILE_COMMAND_ID = 'synthetic.crossFile';";
-
-	let Registration = "CommandsRegistry.registerCommand({ \
-		id: SYNTHETIC_CROSS_FILE_COMMAND_ID, handler: () => {} });";
-
 	let Enums = LibraryRest::Fact::Member::Consts::Scan::Fn(&[(
 		std::path::Path::new("const.ts"),
-		Const_File,
+		"export const SYNTHETIC_CROSS_FILE_COMMAND_ID = 'synthetic.crossFile';",
 	)]);
 
-	let Found = IDs_With(Registration, &Enums);
+	let Found = IDs_With(
+		"CommandsRegistry.registerCommand({ \
+		id: SYNTHETIC_CROSS_FILE_COMMAND_ID, handler: () => {} });",
+		&Enums,
+	);
 
 	assert!(
 		Found.contains(&"synthetic.crossFile".to_string()),

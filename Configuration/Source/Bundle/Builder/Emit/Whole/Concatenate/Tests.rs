@@ -129,23 +129,30 @@ fn sources_content_stays_aligned() {
 fn no_usable_map_returns_none() {
 	assert!(Fn(&[], "bundle.js").is_none());
 
-	let Missing =
-		Chunk { Map:None, Lines:vec![Some(0)], Offset:0, Shaken:false };
-
-	assert!(Fn(&[Missing], "bundle.js").is_none());
-
-	let Wrong_Version = Make(
-		r#"{"version":2,"sources":["a.ts"],"mappings":"AAAA"}"#,
-		vec![Some(0)],
-		0,
-		false,
+	assert!(
+		Fn(
+			&[Chunk { Map:None, Lines:vec![Some(0)], Offset:0, Shaken:false }],
+			"bundle.js"
+		)
+		.is_none()
 	);
 
-	assert!(Fn(&[Wrong_Version], "bundle.js").is_none());
+	assert!(
+		Fn(
+			&[Make(
+				r#"{"version":2,"sources":["a.ts"],"mappings":"AAAA"}"#,
+				vec![Some(0)],
+				0,
+				false,
+			)],
+			"bundle.js"
+		)
+		.is_none()
+	);
 
-	let Malformed = Make("not json", vec![Some(0)], 0, false);
-
-	assert!(Fn(&[Malformed], "bundle.js").is_none());
+	assert!(
+		Fn(&[Make("not json", vec![Some(0)], 0, false)], "bundle.js").is_none()
+	);
 }
 
 /// A malformed chunk is skipped while the other chunks still combine.
@@ -182,8 +189,10 @@ fn vlq_round_trips() {
 
 		super::Encode(Value, &mut Text);
 
-		let Decoded = super::Decode(&Text).expect("decodable");
-
-		assert_eq!(Decoded, vec![Value], "VLQ value {Value}");
+		assert_eq!(
+			super::Decode(&Text).expect("decodable"),
+			vec![Value],
+			"VLQ value {Value}"
+		);
 	}
 }

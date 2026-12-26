@@ -257,7 +257,7 @@ pub(in crate::Define) fn Binary(
 
 			let Shift = (B as u32) & 31;
 
-			let Result = match Operator {
+			Some(Const::Number(f64::from(match Operator {
 				BinaryOperator::BitwiseAnd => A & B,
 
 				BinaryOperator::BitwiseOR => A | B,
@@ -275,9 +275,7 @@ pub(in crate::Define) fn Binary(
 				},
 
 				_ => return None,
-			};
-
-			Some(Const::Number(f64::from(Result)))
+			})))
 		},
 
 		_ => None,
@@ -333,9 +331,7 @@ fn To_Int32(Value:f64) -> i32 {
 		return 0;
 	}
 
-	let Truncated = Value.trunc();
-
-	let Modulo = Truncated % 4_294_967_296.0;
+	let Modulo = Value.trunc() % 4_294_967_296.0;
 
 	let Modulo = match Modulo < 0.0 {
 		true => Modulo + 4_294_967_296.0,

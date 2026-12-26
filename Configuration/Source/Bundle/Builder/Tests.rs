@@ -5,13 +5,11 @@ use crate::Configuration;
 
 /// One builder with the default bundle options and the given output directory.
 fn Builder(OutputDir:&str) -> Struct {
-	let Config = Configuration::Stage::Bundle::Struct {
+	Struct::Fn(Configuration::Stage::Bundle::Struct {
 		OutputDir:OutputDir.to_string(),
 
 		..Default::default()
-	};
-
-	Struct::Fn(Config)
+	})
 }
 
 /// Only the trailing TypeScript suffix becomes `.js`; a `.ts` earlier in the
@@ -56,12 +54,11 @@ fn collect_reads_specifiers_from_the_parsed_ast() {
 
 	Builder.Collect(&Source).expect("collect");
 
-	let Key = Source.to_string_lossy().to_string();
-
-	let Found = Builder.Graph().get(&Key).expect("entry in the module graph");
-
 	assert_eq!(
-		Found,
+		Builder
+			.Graph()
+			.get(&Source.to_string_lossy().to_string())
+			.expect("entry in the module graph"),
 		&vec![
 			"./multi".to_string(),
 			"./side-effect".to_string(),

@@ -90,21 +90,23 @@ pub fn Fn(
 			std::fs::create_dir_all(Parent)?;
 		}
 
-		let Source = std::fs::read_to_string(Path).map_err(|Cause| {
-			anyhow::anyhow!(
-				"test compile: cannot read {}: {Cause}",
-				Path.display()
+		Compiler
+			.Compile(
+				&Text,
+				std::fs::read_to_string(Path).map_err(|Cause| {
+					anyhow::anyhow!(
+						"test compile: cannot read {}: {Cause}",
+						Path.display()
+					)
+				})?,
+				&Destination,
 			)
-		})?;
-
-		Compiler.Compile(&Text, Source, &Destination).map_err(|Cause| {
-			anyhow::anyhow!("test compile: {}: {Cause}", Path.display())
-		})?;
+			.map_err(|Cause| {
+				anyhow::anyhow!("test compile: {}: {Cause}", Path.display())
+			})?;
 
 		Compiled += 1;
 	}
 
-	let Carried = Server::Carry::Fn(Input, Output, Exclude)?;
-
-	Ok((Compiled, Carried))
+	Ok((Compiled, Server::Carry::Fn(Input, Output, Exclude)?))
 }

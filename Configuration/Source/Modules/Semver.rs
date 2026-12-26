@@ -81,10 +81,8 @@ pub(in crate::Modules) fn Satisfies(
 fn Parse_Host(Text:&str) -> Option<Version> {
 	let Parts = Components(Text)?;
 
-	let Major = Parts.first().copied().flatten()?;
-
 	Some(Version {
-		Major,
+		Major:Parts.first().copied().flatten()?,
 
 		Minor:Parts.get(1).copied().flatten().unwrap_or(0),
 
@@ -121,9 +119,10 @@ fn Components(Text:&str) -> Option<Vec<Option<u64>>> {
 			return None;
 		}
 
-		let Value:u64 = Part.parse().ok()?;
-
-		Out.push(Some(Value));
+		Out.push(Some({
+			let Eliminated:u64 = Part.parse().ok()?;
+			Eliminated
+		}));
 	}
 
 	if Out.is_empty() || Out.len() > 3 {
@@ -254,7 +253,7 @@ fn Expand(Op:&str, Parts:&[Option<u64>], Out:&mut Vec<Prim>) -> Option<()> {
 		"^" => {
 			Out.push(Prim::Ge(Base));
 
-			let Upper = match Major > 0 {
+			Out.push(Prim::Lt(match Major > 0 {
 				true => Next_Major,
 
 				false => {
@@ -270,9 +269,7 @@ fn Expand(Op:&str, Parts:&[Option<u64>], Out:&mut Vec<Prim>) -> Option<()> {
 						(None, _) => Version { Major:1, Minor:0, Patch:0 },
 					}
 				},
-			};
-
-			Out.push(Prim::Lt(Upper));
+			}));
 		},
 
 		"~" => {
@@ -365,17 +362,13 @@ fn Alternative(Text:&str) -> Option<Vec<Prim>> {
 			true => {
 				Index += 1;
 
-				let Next = *Tokens.get(Index)?;
-
-				(Op, Next)
+				(Op, *Tokens.get(Index)?)
 			},
 
 			false => (Op, Version_Text),
 		};
 
-		let Parts = Components(Version_Text)?;
-
-		Expand(Op, &Parts, &mut Prims)?;
+		Expand(Op, &Components(Version_Text)?, &mut Prims)?;
 
 		Index += 1;
 	}

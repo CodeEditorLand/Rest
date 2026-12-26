@@ -3,9 +3,8 @@ use super::Fn;
 fn Fixture(Name:&str) -> tempfile::TempDir {
 	let Directory = tempfile::tempdir().expect("temp dir");
 
-	let Root = Directory.path().join(Name);
-
-	std::fs::create_dir_all(&Root).expect("fixture root");
+	std::fs::create_dir_all(&Directory.path().join(Name))
+		.expect("fixture root");
 
 	Directory
 }
@@ -27,9 +26,7 @@ fn sibling_map_is_removed_as_before() {
 	std::fs::write(Directory.path().join("module.js.map"), "{\"version\":3}")
 		.expect("map");
 
-	let Removed = Fn(&[Module.clone()]).expect("maps dropped");
-
-	assert_eq!(Removed, 1);
+	assert_eq!(Fn(&[Module.clone()]).expect("maps dropped"), 1);
 
 	assert!(!Directory.path().join("module.js.map").exists());
 
@@ -59,9 +56,7 @@ fn differently_named_nested_map_is_removed() {
 
 	std::fs::write(&Map, "{\"version\":3}").expect("map");
 
-	let Removed = Fn(&[Module.clone()]).expect("maps dropped");
-
-	assert_eq!(Removed, 1);
+	assert_eq!(Fn(&[Module.clone()]).expect("maps dropped"), 1);
 
 	assert!(!Map.exists());
 
@@ -86,9 +81,7 @@ fn block_comment_with_query_removes_named_map() {
 
 	std::fs::write(&Map, "{\"version\":3}").expect("map");
 
-	let Removed = Fn(&[Module.clone()]).expect("maps dropped");
-
-	assert_eq!(Removed, 1);
+	assert_eq!(Fn(&[Module.clone()]).expect("maps dropped"), 1);
 
 	assert!(!Map.exists());
 
@@ -110,13 +103,9 @@ fn missing_referenced_map_only_strips_comment() {
 	std::fs::write(&Module, "code();\n//# sourceMappingURL=gone.map\n")
 		.expect("module");
 
-	let Removed = Fn(&[Module.clone()]).expect("maps dropped");
+	assert_eq!(Fn(&[Module.clone()]).expect("maps dropped"), 0);
 
-	assert_eq!(Removed, 0);
-
-	let Text = std::fs::read_to_string(&Module).expect("module");
-
-	assert_eq!(Text, "code();\n");
+	assert_eq!(std::fs::read_to_string(&Module).expect("module"), "code();\n");
 }
 
 /// A URL with a scheme is not a local map: the comment stays and the named
@@ -133,9 +122,7 @@ fn external_reference_keeps_comment() {
 	)
 	.expect("module");
 
-	let Removed = Fn(&[Module.clone()]).expect("maps dropped");
-
-	assert_eq!(Removed, 0);
+	assert_eq!(Fn(&[Module.clone()]).expect("maps dropped"), 0);
 
 	assert!(
 		std::fs::read_to_string(&Module)
@@ -163,9 +150,7 @@ fn escaping_reference_is_not_followed() {
 
 	std::fs::write(&Outside, "{\"version\":3}").expect("outside map");
 
-	let Removed = Fn(&[Module.clone()]).expect("maps dropped");
-
-	assert_eq!(Removed, 0);
+	assert_eq!(Fn(&[Module.clone()]).expect("maps dropped"), 0);
 
 	assert!(Outside.exists());
 
@@ -190,9 +175,7 @@ fn non_map_reference_is_not_followed() {
 
 	std::fs::write(&Notes, "keep me").expect("notes");
 
-	let Removed = Fn(&[Module.clone()]).expect("maps dropped");
-
-	assert_eq!(Removed, 0);
+	assert_eq!(Fn(&[Module.clone()]).expect("maps dropped"), 0);
 
 	assert!(Notes.exists());
 
@@ -220,9 +203,7 @@ fn sibling_and_referenced_map_are_both_removed() {
 
 	std::fs::write(&Renamed, "{\"version\":3}").expect("renamed");
 
-	let Removed = Fn(&[Module.clone()]).expect("maps dropped");
-
-	assert_eq!(Removed, 2);
+	assert_eq!(Fn(&[Module.clone()]).expect("maps dropped"), 2);
 
 	assert!(!Sibling.exists());
 
@@ -249,9 +230,7 @@ fn module_without_comment_is_untouched() {
 
 	std::fs::write(&Sibling, "{\"version\":3}").expect("sibling");
 
-	let Removed = Fn(&[Module.clone()]).expect("maps dropped");
-
-	assert_eq!(Removed, 1);
+	assert_eq!(Fn(&[Module.clone()]).expect("maps dropped"), 1);
 
 	assert!(!Sibling.exists());
 

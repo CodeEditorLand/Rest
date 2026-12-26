@@ -76,13 +76,11 @@ impl<'a> Visit<'a> for Collector {
 	}
 
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
-		let Callee = match &It.callee {
+		match match &It.callee {
 			Expression::Identifier(Each) => Some(Each.name.as_str()),
 
 			_ => None,
-		};
-
-		match Callee {
+		} {
 			Some("importAMDNodeModule") | Some("require") => {
 				match It.arguments.first() {
 					Some(Argument::StringLiteral(One)) => {

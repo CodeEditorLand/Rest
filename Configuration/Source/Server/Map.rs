@@ -53,7 +53,7 @@ pub fn Fn(Written:&[PathBuf]) -> anyhow::Result<usize> {
 			Dropped += 1;
 		}
 
-		let Keep = match Reference(&Text) {
+		if match Reference(&Text) {
 			Some(Reference) => {
 				match Local(Module, &Reference) {
 					Some(Target) => {
@@ -69,9 +69,7 @@ pub fn Fn(Written:&[PathBuf]) -> anyhow::Result<usize> {
 			},
 
 			None => false,
-		};
-
-		if Keep {
+		} {
 			continue;
 		}
 
@@ -125,10 +123,9 @@ fn Reference(Text:&str) -> Option<String> {
 		"/*@ sourceMappingURL=",
 	];
 
-	let Matched = Prefix.iter().any(|Each| Line.starts_with(*Each))
-		&& (Line.starts_with("//") || Line.ends_with("*/"));
-
-	if !Matched {
+	if !(Prefix.iter().any(|Each| Line.starts_with(*Each))
+		&& (Line.starts_with("//") || Line.ends_with("*/")))
+	{
 		return None;
 	}
 

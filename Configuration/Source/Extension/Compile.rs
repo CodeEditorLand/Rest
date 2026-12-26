@@ -54,9 +54,7 @@
 /// Returns an error when the extension root cannot be read or the compiler
 /// fails on an extension source tree.
 pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
-	let Target = Path::new(Paths.Target);
-
-	let Context = Rest_Cache::Context::For_Target(Target);
+	let Context = Rest_Cache::Context::For_Target(Path::new(Paths.Target));
 
 	Run(Paths, Context.as_ref()).await
 }
@@ -598,11 +596,9 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 	let mut Stale = false;
 
 	for File in &Files {
-		let Text = std::fs::read_to_string(File).map_err(|Cause| {
+		if Esm_Syntax::Fn(&std::fs::read_to_string(File).map_err(|Cause| {
 			anyhow::anyhow!("read {}: {Cause}", File.display())
-		})?;
-
-		if Esm_Syntax::Fn(&Text) {
+		})?) {
 			Stale = true;
 
 			break;
@@ -697,11 +693,9 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 	}
 
 	for File in &Files {
-		let Text = std::fs::read_to_string(File).map_err(|Cause| {
+		if Esm_Syntax::Fn(&std::fs::read_to_string(File).map_err(|Cause| {
 			anyhow::anyhow!("read {}: {Cause}", File.display())
-		})?;
-
-		if Esm_Syntax::Fn(&Text) {
+		})?) {
 			return Err(anyhow::anyhow!(
 				"CommonJS conversion left ESM syntax in {}",
 				File.display()
@@ -767,11 +761,10 @@ fn CopyJs(Root:&Path, Directory:&Path, Destination:&Path) -> Result<usize> {
 			Count += CopyJs(Root, &Path, Destination)?;
 		} else if Path.extension().and_then(|Each| Each.to_str()) == Some("js")
 		{
-			let Relative = Path.strip_prefix(Root).map_err(|Cause| {
-				anyhow::anyhow!("relative path {}: {Cause}", Path.display())
-			})?;
-
-			let Target = Destination.join(Relative);
+			let Target =
+				Destination.join(Path.strip_prefix(Root).map_err(|Cause| {
+					anyhow::anyhow!("relative path {}: {Cause}", Path.display())
+				})?);
 
 			if let Some(Parent) = Target.parent() {
 				std::fs::create_dir_all(Parent)?;

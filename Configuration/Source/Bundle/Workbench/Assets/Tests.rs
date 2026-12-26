@@ -250,10 +250,11 @@ fn manifest_declares_assets_additively_and_preserves_runtime_urls() {
 
 	let Assets = Copy::Fn(&Tree, &Staging).expect("copy assets");
 
-	let Files = Collect_Files::Fn(&Staging, "workbench.entry.js")
-		.expect("collect files");
-
-	let Declared = Manifest_Of(Files, Assets.clone());
+	let Declared = Manifest_Of(
+		Collect_Files::Fn(&Staging, "workbench.entry.js")
+			.expect("collect files"),
+		Assets.clone(),
+	);
 
 	assert_eq!(Declared.Assets, Assets);
 
