@@ -22,6 +22,16 @@
 //!   atomically (sibling temp file then rename, creating parents); `Finish`
 //!   also stores the object blob and records the row under the per-cache lock,
 //!   then collects stale rows, orphan objects and stale temp files.
+//! - `Context::For_Target(Target) -> Option<Context>`: resolve the same cache
+//!   directory, limits and process counters for a caller that owns an output
+//!   tree instead of the build script's `OUT_DIR` (`None` when the gate is off
+//!   or the current directory cannot be read).
+//! - `Tree_Session::Of(Context, Namespace, Out, Input) ->
+//!   Option<Tree_Session>`: key a whole output tree under `<Namespace>/<Out
+//!   relative to Target>`; `Begin(Current_Output_Digest)` applies the same
+//!   hit/restore/miss decision as `Session::Begin` except that the caller
+//!   computes the digest of the expected output files, and `Finish(Archive)`
+//!   records a verified tree object without writing an output file itself.
 //! - `MUST` never fail a build because cache I/O failed: an unreadable,
 //!   malformed or unwritable manifest or object degrades to a miss/compile and
 //!   the existing output write still runs. Output write failures still
@@ -56,8 +66,13 @@
 //!
 //! ## Limits
 //!
-//! - Only the build script's `Compile::Fn` (runtime and scripts walks) is
-//!   cached; extension compilation and CommonJS conversion are not touched.
+//! - The build script's `Compile::Fn` caches single output files. Extension
+//!   compilation and CommonJS conversion use `Tree_Session` for a whole final
+//!   `.js` tree when `Extension::Compile` opts in under the same gate; the tree
+//!   archive is stored in the same `objects/` directory under its own content
+//!   digest and bounded by the same collection limits. External side-effect
+//!   stages (runtime package placement, artifact placement and manifest
+//!   derivation) never use this cache.
 //! - The cache directory is `LAND_REACTOR_REST_CACHE` (absolute, or relative to
 //!   the workspace root) or
 //!   `<workspace>/Target/build-reactor/rest-build-cache`; the workspace root is
@@ -67,9 +82,9 @@
 //!   recompiling.
 //! - Cache layout: `manifest.tsv` maps output path to input digest, output
 //!   digest and last-used Unix seconds (four TSV columns);
-//!   `objects/<digest>.js` stores verified output bytes;
-//!   `<dir>/.land-rest-cache.lock` is the lock. Unknown files in the cache
-//!   directory and objects directory are left untouched.
+//!   `objects/<digest>.js` stores verified output bytes or a caller-owned tree
+//!   archive; `<dir>/.land-rest-cache.lock` is the lock. Unknown files in the
+//!   cache directory and objects directory are left untouched.
 //! - The generator fingerprint is best effort: `Compile.rs` content, crate
 //!   version and format tags are always included; `Cargo.lock` and the
 //!   `Substrate/Syntactic/Source/TypeScript` tree are included when they exist
@@ -235,7 +250,7 @@ pub(crate) fn Enabled() -> bool {
 
 /// Print one rest-build-cache decision or collection summary when tracing is
 /// on.
-fn Trace(Context:&Context, What:&str) {
+pub(crate) fn Trace(Context:&Context, What:&str) {
 	if Context.Limits.Trace {
 		eprintln!("[land-reactor-build] rest-build-cache {What}");
 	}
@@ -280,7 +295,45 @@ impl Context {
 
 		let Target = PathBuf::from(std::env::var_os("OUT_DIR")?);
 
-		let Dir = match std::env::var("LAND_REACTOR_REST_CACHE") {
+		Some(Self {
+			Dir:Self::Dir_Of(&Workspace),
+
+			Target,
+
+			Limits:Limits::From_Env(),
+
+			Counters:Global_Counters(),
+		})
+	}
+
+	/// Resolve a context for a caller that owns its output root (extension
+	/// compilation) instead of the build script's `OUT_DIR`; `None` when the
+	/// gate is off.
+	pub(crate) fn For_Target(Target:&Path) -> Option<Context> {
+		if !Enabled() {
+			return None;
+		}
+
+		let Cwd = std::env::current_dir().ok()?;
+
+		let Workspace = Workspace_Root(&Cwd).unwrap_or(Cwd);
+
+		Some(Self {
+			Dir:Self::Dir_Of(&Workspace),
+
+			Target:Target.to_path_buf(),
+
+			Limits:Limits::From_Env(),
+
+			Counters:Global_Counters(),
+		})
+	}
+
+	/// The cache directory for one workspace: `LAND_REACTOR_REST_CACHE`
+	/// (absolute, or relative to the workspace) or the default under
+	/// `<workspace>/Target/build-reactor/rest-build-cache`.
+	fn Dir_Of(Workspace:&Path) -> PathBuf {
+		match std::env::var("LAND_REACTOR_REST_CACHE") {
 			Ok(Explicit) if !Explicit.trim().is_empty() => {
 				let Given = PathBuf::from(Explicit.trim());
 
@@ -293,18 +346,11 @@ impl Context {
 					.join("build-reactor")
 					.join("rest-build-cache")
 			},
-		};
-
-		Some(Self {
-			Dir,
-
-			Target,
-
-			Limits:Limits::From_Env(),
-
-			Counters:Global_Counters(),
-		})
+		}
 	}
+
+	/// One point-in-time copy of this context's counters.
+	pub(crate) fn Stats(&self) -> Stats { self.Counters.Snapshot() }
 
 	/// Explicit context for tests and callers that own the directories.
 	pub(crate) fn Explicit(Dir:&Path, Target:&Path) -> Self {
@@ -377,10 +423,10 @@ impl Counters {
 
 	/// Record one miss and whether it restored a missing or altered output.
 	fn Miss(&self, Repair:bool) {
-		self.Misses.fetch_add(1, Ordering::Relaxed);
-
 		if Repair {
 			self.Repairs.fetch_add(1, Ordering::Relaxed);
+		} else {
+			self.Misses.fetch_add(1, Ordering::Relaxed);
 		}
 	}
 
@@ -419,17 +465,15 @@ impl Counters {
 	}
 }
 
-/// Print one process summary line to stderr when the gate is on.
+/// Print one process summary line to stderr when the gate is on. Uses the
+/// process counters directly so a runtime caller without `OUT_DIR` (extension
+/// compilation) still reports.
 pub(crate) fn Report() {
 	if !Enabled() {
 		return;
 	}
 
-	let Some(Context) = Context::Global() else {
-		return;
-	};
-
-	let Totals = Context.Counters.Snapshot();
+	let Totals = Global_Counters().Snapshot();
 
 	eprintln!(
 		"[land-reactor-build] rest-build-cache hits={} misses={} repairs={} \
@@ -453,7 +497,7 @@ fn Now_Secs() -> u64 {
 }
 
 /// The nearest ancestor of `Start` whose `Cargo.toml` declares a workspace.
-fn Workspace_Root(Start:&Path) -> Option<PathBuf> {
+pub(crate) fn Workspace_Root(Start:&Path) -> Option<PathBuf> {
 	let mut Current = Some(Start);
 
 	while let Some(Dir) = Current {
@@ -471,6 +515,7 @@ fn Workspace_Root(Start:&Path) -> Option<PathBuf> {
 
 /// One output's key: normalized output path plus the digest of every input
 /// factor.
+#[derive(Clone)]
 struct Key {
 	/// Manifest key: output path relative to `OUT_DIR`, or absolute outside
 	/// it.
@@ -568,6 +613,59 @@ impl Session {
 		Record(&self.Context, &self.Key, Code);
 
 		Ok(())
+	}
+}
+
+/// One cached output tree: the process context and the manifest key its
+/// archive is recorded under. The caller owns the tree's file format, its
+/// expected output list and the digest of the bytes currently on disk.
+#[derive(Clone)]
+pub(crate) struct Tree_Session {
+	Context:Context,
+
+	Key:Key,
+}
+
+impl Tree_Session {
+	/// Open a tree session under `<Namespace>/<Out relative to Target>`;
+	/// `None` when `Out` cannot be keyed or `Input` is not a SHA-256 digest.
+	pub(crate) fn Of(
+		Context:&Context,
+
+		Namespace:&str,
+
+		Out:&Path,
+
+		Input:&str,
+	) -> Option<Self> {
+		if !Is_Digest(Input) {
+			return None;
+		}
+
+		let Relative = Key_Path(Out, &Context.Target)?;
+
+		let Path = format!("{Namespace}/{Relative}");
+
+		if !Valid_Path(&Path) {
+			return None;
+		}
+
+		Some(Self {
+			Context:Context.clone(),
+
+			Key:Key { Path, Input:Input.to_string() },
+		})
+	}
+
+	/// Decide hit, restore or compile from this tree's key and the digest of
+	/// the expected outputs currently on disk (`None` when any is missing).
+	pub(crate) fn Begin(&self, Current:Option<&str>) -> Decision {
+		Begin_Tree(&self.Context, &self.Key, Current)
+	}
+
+	/// Record a verified tree archive (the caller already wrote its files).
+	pub(crate) fn Finish(&self, Archive:&[u8]) {
+		Record(&self.Context, &self.Key, Archive);
 	}
 }
 
@@ -910,6 +1008,15 @@ fn Write_Atomic(At:&Path, Bytes:&[u8]) -> std::io::Result<()> {
 	}
 }
 
+/// SHA-256 digest of `Bytes` as 64 lower-case hex characters, for callers
+/// building content-addressed keys or tree archives.
+pub(crate) fn Digest(Bytes:&[u8]) -> String { Hash::Digest(Bytes) }
+
+/// Write one file through the cache's sibling temp file and rename.
+pub(crate) fn Write_File(At:&Path, Bytes:&[u8]) -> std::io::Result<()> {
+	Write_Atomic(At, Bytes)
+}
+
 /// A 64-character lower-case hex SHA-256.
 fn Is_Digest(Value:&str) -> bool {
 	Value.len() == 64
@@ -1093,6 +1200,59 @@ fn Begin_At(Context:&Context, Key:&Key, Out:&Path) -> Decision {
 				Context,
 				&format!(
 					"repair: {} (object missing or corrupt; recompiling)",
+					Key.Path
+				),
+			);
+
+			return Decision::Compile;
+		}
+	}
+
+	Context.Counters.Miss(false);
+
+	Trace(Context, &format!("miss: {}", Key.Path));
+
+	Decision::Compile
+}
+
+/// Decide hit, restore or compile for one output tree from the caller's digest
+/// of the expected outputs currently on disk.
+fn Begin_Tree(Context:&Context, Key:&Key, Current:Option<&str>) -> Decision {
+	let Entries = Read(&Context.Dir);
+
+	if let Some(Entry) = Entries.get(&Key.Path) {
+		if Entry.Input == Key.Input {
+			if Current == Some(Entry.Output.as_str()) {
+				Context.Counters.Hit();
+
+				Refresh(Context, Key, Entry);
+
+				Trace(Context, &format!("hit: {}", Key.Path));
+
+				return Decision::Hit;
+			}
+
+			Context.Counters.Miss(true);
+
+			if let Some(Bytes) = Read_Object(&Context.Dir, &Entry.Output) {
+				Refresh(Context, Key, Entry);
+
+				Trace(
+					Context,
+					&format!(
+						"repair: {} (restored from tree object)",
+						Key.Path
+					),
+				);
+
+				return Decision::Restore(Bytes);
+			}
+
+			Trace(
+				Context,
+				&format!(
+					"repair: {} (tree object missing or corrupt; \
+					 recompiling)",
 					Key.Path
 				),
 			);

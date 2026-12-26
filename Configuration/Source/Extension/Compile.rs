@@ -12,12 +12,26 @@
 //! - Repairs a stale ESM `out/` tree left by an earlier build by converting
 //!   every module in that tree to CommonJS, so an incremental build does not
 //!   keep shipping `__dirname`/`require` failures.
+//! - With `LAND_REACTOR_BUILD=1`, each per-file `out/` tree whose existing
+//!   `.js` files are exactly its compiled outputs is content-addressed through
+//!   `Incremental` and the Rest build cache: an unchanged source tree, options
+//!   and generator with verified final CommonJS outputs skips both the
+//!   TypeScript compile and Rolldown; a missing or altered output is restored
+//!   atomically from the cached tree object or recompiled. Without the gate
+//!   every existing path runs unchanged.
 //!
 //! ## Limits
 //!
 //! - An entry outside `out/` (a `dist/` bundle) is counted, not guessed at.
 //! - An entry that already exists is counted without recompiling its
-//!   TypeScript; its module tree is still converted if it is stale ESM.
+//!   TypeScript; its module tree is still converted if it is stale ESM. Under
+//!   the cache gate a miss or source change recompiles that tree instead.
+//! - Trees with extra `.js` files (a prebuilt asset or a stale output for a
+//!   removed source), and trees with no `.ts` source, stay on the existing
+//!   scan-and-convert path rather than being cached.
+//! - Runtime package placement, artifact placement and manifest derivation are
+//!   external side-effect stages and are not cached here; only the extension
+//!   compile and CommonJS conversion outputs are.
 
 /// Compile every built-in extension whose manifest declares a per-file `out/`
 /// entry point, from its own `src/` tree.
@@ -40,7 +54,25 @@
 /// Returns an error when the extension root cannot be read or the compiler
 /// fails on an extension source tree.
 pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
-	let Base = std::path::Path::new(Paths.Target).join(Paths.Extension);
+	let Target = Path::new(Paths.Target);
+
+	let Context = Rest_Cache::Context::For_Target(Target);
+
+	Run(Paths, Context.as_ref()).await
+}
+
+/// Run the extension compile with an optional cache context; `None` is the
+/// default (gate off) path, byte-for-byte the pre-cache behaviour.
+async fn Run(
+	Paths:&Layout::Struct,
+
+	Context:Option<&Rest_Cache::Context>,
+) -> Result<()> {
+	let Base = Path::new(Paths.Target).join(Paths.Extension);
+
+	if let Some(Context) = Context {
+		return Run_Gated(&Base, Context).await;
+	}
 
 	let mut Built = 0usize;
 
@@ -157,6 +189,352 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 		 source, {} left to a bundler",
 		Built, Ready, Missing, Bundled
 	);
+
+	Ok(())
+}
+
+/// One compiled tree waiting for CommonJS conversion and recording.
+struct Pending_Tree {
+	Out:PathBuf,
+
+	Expected:Vec<String>,
+
+	Session:Rest_Cache::Tree_Session,
+}
+
+/// Compile one extension source tree into its output tree with the editor's
+/// compiler and the extension exclusions.
+async fn Compile_Tree(Source:&Path, Output:&Path) -> Result<()> {
+	crate::Compiler::Lifecycle::Run::Fn::Fn(
+		crate::Configuration::Request::Compile::Struct::Fn(
+			vec![vec![R!(Source |> Lossy)]],
+			vec![
+				"node_modules".to_string(),
+				".d.ts".to_string(),
+				"/test/".to_string(),
+			],
+			R!(Output |> Lossy),
+		),
+		false,
+	)
+	.await?;
+
+	Ok(())
+}
+
+/// Lexically normalized absolute key for one output tree, independent of
+/// whether the directory already exists.
+fn Tree_Key(Out:&Path) -> PathBuf {
+	let Absolute = if Out.is_absolute() {
+		Out.to_path_buf()
+	} else {
+		std::env::current_dir()
+			.map(|Cwd| Cwd.join(Out))
+			.unwrap_or_else(|_| Out.to_path_buf())
+	};
+
+	let mut Clean = PathBuf::new();
+
+	for Component in Absolute.components() {
+		match Component {
+			std::path::Component::CurDir => {},
+
+			std::path::Component::ParentDir => {
+				let _ = Clean.pop();
+			},
+
+			Other => Clean.push(Other.as_os_str()),
+		}
+	}
+
+	Clean
+}
+
+/// Record a compiled tree's final post-CommonJS outputs; best effort, a
+/// missing output leaves the tree unrecorded for the next run to rebuild.
+fn Finalize(Tree:Pending_Tree, Context:&Rest_Cache::Context) {
+	let Some(Archive) = Incremental::Archive_Of(&Tree.Out, &Tree.Expected)
+	else {
+		Rest_Cache::Trace(
+			Context,
+			&format!(
+				"extension-tree not recorded (output incomplete): {}",
+				Tree.Out.display()
+			),
+		);
+
+		return;
+	};
+
+	Tree.Session.Finish(&Archive);
+
+	Rest_Cache::Trace(
+		Context,
+		&format!("extension-tree recorded: {}", Tree.Out.display()),
+	);
+}
+
+/// Convert every non-verified extension tree to CommonJS when stale ESM is
+/// present, then record each compiled tree's final outputs.
+async fn Convert_All(
+	Base:&Path,
+
+	Verified:&BTreeSet<PathBuf>,
+
+	Pending:&mut BTreeMap<PathBuf, Pending_Tree>,
+
+	Context:&Rest_Cache::Context,
+) -> Result<(usize, usize)> {
+	let mut Trees = 0usize;
+
+	let mut Modules = 0usize;
+
+	let mut Seen:BTreeSet<PathBuf> = BTreeSet::new();
+
+	for Entry in std::fs::read_dir(Base)?.flatten() {
+		let Directory = Entry.path();
+
+		if !Directory.is_dir() || !Directory.join("package.json").is_file() {
+			continue;
+		}
+
+		for Out in [Directory.join("out"), Directory.join("client").join("out")]
+		{
+			if !Out.is_dir() {
+				continue;
+			}
+
+			let Key = Tree_Key(&Out);
+
+			if !Seen.insert(Key.clone()) {
+				continue;
+			}
+
+			if Verified.contains(&Key) {
+				continue;
+			}
+
+			let (Count, Converted) = CommonJsTree(&Out).await?;
+
+			if Converted {
+				Trees += 1;
+
+				Modules += Count;
+			}
+
+			if let Some(Tree) = Pending.remove(&Key) {
+				Finalize(Tree, Context);
+			}
+		}
+	}
+
+	// A declared entry may name a nested `<prefix>/out/` tree outside the two
+	// standard locations; convert and record it too.
+	let Remaining:Vec<PathBuf> = Pending.keys().cloned().collect();
+
+	for Key in Remaining {
+		let Some(Tree) = Pending.remove(&Key) else {
+			continue;
+		};
+
+		let (Count, Converted) = CommonJsTree(&Tree.Out).await?;
+
+		if Converted {
+			Trees += 1;
+
+			Modules += Count;
+		}
+
+		Finalize(Tree, Context);
+	}
+
+	Ok((Trees, Modules))
+}
+
+/// Cache-gated extension compile: a verified final tree skips compile and
+/// conversion, a missing or altered output is restored from its tree object or
+/// recompiled, and a source/option/generator change is a miss that recompiles.
+async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
+	let mut Built = 0usize;
+
+	let mut Ready = 0usize;
+
+	let mut Bundled = 0usize;
+
+	let mut Missing = 0usize;
+
+	let mut Verified:BTreeSet<PathBuf> = BTreeSet::new();
+
+	let mut Pending:BTreeMap<PathBuf, Pending_Tree> = BTreeMap::new();
+
+	let mut Decided:BTreeSet<PathBuf> = BTreeSet::new();
+
+	for Each in std::fs::read_dir(Base)? {
+		let Directory = Each?.path();
+
+		if !Directory.is_dir() {
+			continue;
+		}
+
+		let Manifest = Directory.join("package.json");
+
+		if !Manifest.is_file() {
+			continue;
+		}
+
+		let Parsed:Value = R!(Take_Ok_Or(
+			serde_json::from_str(&Read!(&Manifest)),
+			Each,
+			_,
+			continue
+		));
+
+		let DirectoryName = Directory
+			.file_name()
+			.and_then(|Name| Name.to_str())
+			.unwrap_or("?")
+			.to_string();
+
+		let mut Entries:Vec<String> = Vec::new();
+
+		for Field in ["main", "browser"] {
+			if let Some(Text) = Parsed.get(Field).and_then(|Each| Each.as_str())
+			{
+				let Text = Text.trim().to_string();
+
+				if !Text.is_empty() && !Entries.contains(&Text) {
+					Entries.push(Text);
+				}
+			}
+		}
+
+		for Entry in Entries {
+			let Relative = Entry.trim_start_matches("./").to_string();
+
+			if Relative.is_empty() {
+				continue;
+			}
+
+			let Entry_Present = Directory.join(&Relative).exists()
+				|| Directory.join(format!("{}.js", Relative)).exists();
+
+			let Some((Source, Output)) = Roots::Fn(&Directory, &Relative)
+			else {
+				if Entry_Present {
+					Ready += 1;
+				} else {
+					Bundled += 1;
+				}
+
+				continue;
+			};
+
+			if !Source.is_dir() {
+				if Entry_Present {
+					Ready += 1;
+				} else {
+					Missing += 1;
+
+					println!(
+						"extensions	warn: {} declares main/browser {} but \
+						 has no {}",
+						DirectoryName,
+						Relative,
+						Source.display()
+					);
+				}
+
+				continue;
+			}
+
+			let Key = Tree_Key(&Output);
+
+			if Decided.contains(&Key) {
+				Ready += 1;
+
+				continue;
+			}
+
+			let Planned = Incremental::Plan::Of(&Source, &Output);
+
+			let Session =
+				Planned.as_ref().and_then(|Plan| Plan.Session(Context));
+
+			let (Some(Plan), Some(Session)) = (Planned, Session) else {
+				if Entry_Present {
+					Ready += 1;
+				} else {
+					Compile_Tree(&Source, &Output).await?;
+
+					Built += 1;
+				}
+
+				continue;
+			};
+
+			Decided.insert(Key.clone());
+
+			let Current = Plan.Current();
+
+			let Mutated = match Session.Begin(Current.as_deref()) {
+				Rest_Cache::Decision::Hit => {
+					Verified.insert(Key.clone());
+
+					Ready += 1;
+
+					false
+				},
+
+				Rest_Cache::Decision::Restore(Bytes) => {
+					match Plan.Restore(&Bytes) {
+						Ok(true) => {
+							Verified.insert(Key.clone());
+
+							Ready += 1;
+
+							false
+						},
+
+						Ok(false) => true,
+
+						Err(Cause) => return Err(Cause.into()),
+					}
+				},
+
+				Rest_Cache::Decision::Compile => true,
+			};
+
+			if Mutated {
+				Compile_Tree(&Source, &Output).await?;
+
+				Built += 1;
+
+				Pending.insert(
+					Key,
+					Pending_Tree {
+						Out:Output,
+
+						Expected:Plan.Expected,
+
+						Session,
+					},
+				);
+			}
+		}
+	}
+
+	let (Trees, Modules) =
+		Convert_All(Base, &Verified, &mut Pending, Context).await?;
+
+	println!("extensions	commonjs trees={} modules={}", Trees, Modules);
+
+	println!(
+		"extensions	{} compiled from src, {} already present, {} missing \
+		 source, {} left to a bundler",
+		Built, Ready, Missing, Bundled
+	);
+
+	Rest_Cache::Report();
 
 	Ok(())
 }
@@ -417,10 +795,19 @@ fn HasEsmSyntax(Text:&str) -> bool {
 
 static NEXT:std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
-use std::path::Path;
+/// Content-addressed reuse for per-file extension output trees.
+mod Incremental;
+
+#[cfg(test)]
+mod Tests;
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
 
 use anyhow::Result;
 use serde_json::Value;
 
-use crate::Layout;
+use crate::{Compiler::BuildCache::Cache as Rest_Cache, Layout};
 use super::Manifest::Roots;
