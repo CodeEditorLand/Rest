@@ -4,14 +4,20 @@
 //!
 //! - `Fn(&Layout::Struct) -> Result<()>`: compiles every built-in extension
 //!   whose manifest declares a per-file `out/` `main` or `browser` entry from
-//!   its `src/` tree, counting already-built, missing and bundled extensions.
+//!   its `src/` tree, counting already-built, missing and bundled extensions,
+//!   then emits each per-file `out/` module tree as CommonJS, matching
+//!   upstream VS Code's extension compilation.
 //! - Refuses a read or compile failure with an error (mechanism:
 //!   `anyhow::Result`/`?`).
+//! - Repairs a stale ESM `out/` tree left by an earlier build by converting
+//!   every module in that tree to CommonJS, so an incremental build does not
+//!   keep shipping `__dirname`/`require` failures.
 //!
 //! ## Limits
 //!
 //! - An entry outside `out/` (a `dist/` bundle) is counted, not guessed at.
-//! - An entry that already exists is counted without recompiling.
+//! - An entry that already exists is counted without recompiling its
+//!   TypeScript; its module tree is still converted if it is stale ESM.
 
 /// Compile every built-in extension whose manifest declares a per-file `out/`
 /// entry point, from its own `src/` tree.
@@ -24,7 +30,10 @@
 /// reads `src/`, `client/out/` reads `client/src/`. Each root compiles with the
 /// same compiler the editor tree uses; an entry outside `out/` (a `dist/`
 /// bundle) is counted, not guessed at. An entry that already exists is counted
-/// without recompiling.
+/// without recompiling. Every per-file `out/` tree is then emitted as
+/// CommonJS through Rolldown's preserved-module mode, matching upstream
+/// VS Code's CommonJS extension output and keeping Node's `__dirname`,
+/// `require`, and extensionless package resolution intact.
 ///
 /// # Errors
 ///
@@ -139,11 +148,11 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 		}
 	}
 
-	let (Scanned, Rewritten, Edits) = FixAll(&Base)?;
+	let (Trees, Modules) = CommonJsAll(&Base)?;
 
 	println!(
-		"extensions	specifiers scanned={} rewritten={} edits={}",
-		Scanned, Rewritten, Edits
+		"extensions	commonjs trees={} modules={}",
+		Trees, Modules
 	);
 
 	println!(
@@ -155,23 +164,14 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 	Ok(())
 }
 
-/// Rewrites extensionless relative ESM specifiers in every built-in
-/// extension's emitted `out/` tree to the file the compiler actually emitted.
-/// Node's ESM resolver requires explicit extensions, while the per-file
-/// TypeScript emit preserves the extensionless specifiers written for TS
-/// module resolution. Idempotent: an explicit specifier is left untouched.
-fn FixAll(Base:&Path) -> Result<(usize, usize, usize)> {
-	let mut Scanned = 0usize;
+/// Convert every per-file extension `out/` tree that still carries ESM
+/// syntax to CommonJS, returning the number of converted trees and modules.
+fn CommonJsAll(Base:&Path) -> Result<(usize, usize)> {
+	let mut Trees = 0usize;
 
-	let mut Rewritten = 0usize;
+	let mut Modules = 0usize;
 
-	let mut Edits = 0usize;
-
-	let Ok(Entries) = std::fs::read_dir(Base) else {
-		return Ok((0, 0, 0));
-	};
-
-	for Entry in Entries.flatten() {
+	for Entry in std::fs::read_dir(Base)?.flatten() {
 		let Directory = Entry.path();
 
 		if !Directory.is_dir() || !Directory.join("package.json").is_file() {
@@ -180,36 +180,146 @@ fn FixAll(Base:&Path) -> Result<(usize, usize, usize)> {
 
 		for Out in [Directory.join("out"), Directory.join("client").join("out")]
 		{
-			let (S, R, E) = FixTree(&Out)?;
+			let (Count, Converted) = CommonJsTree(&Out)?;
 
-			Scanned += S;
+			if Converted {
+				Trees += 1;
 
-			Rewritten += R;
-
-			Edits += E;
+				Modules += Count;
+			}
 		}
 	}
 
-	Ok((Scanned, Rewritten, Edits))
+	Ok((Trees, Modules))
 }
 
-fn FixTree(Directory:&Path) -> Result<(usize, usize, usize)> {
-	if !Directory.is_dir() {
-		return Ok((0, 0, 0));
+fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
+	if !Out.is_dir() {
+		return Ok((0, false));
 	}
 
-	let mut Scanned = 0usize;
+	let mut Files = Vec::new();
 
-	let mut Rewritten = 0usize;
+	CollectJs(Out, &mut Files)?;
 
-	let mut Edits = 0usize;
+	Files.sort();
 
-	let Entries = std::fs::read_dir(Directory).map_err(|Cause| {
+	let mut Stale = false;
+
+	for File in &Files {
+		let Text = std::fs::read_to_string(File).map_err(|Cause| {
+			anyhow::anyhow!("read {}: {Cause}", File.display())
+		})?;
+
+		if HasEsmSyntax(&Text) {
+			Stale = true;
+
+			break;
+		}
+	}
+
+	if !Stale {
+		return Ok((Files.len(), false));
+	}
+
+	let Temp = std::env::temp_dir().join(format!(
+		"land-ext-cjs-{}-{}",
+		std::process::id(),
+		NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+	));
+
+	let _ = std::fs::remove_dir_all(&Temp);
+
+	std::fs::create_dir_all(&Temp)?;
+
+	let Options = crate::Bundler::Options::Struct {
+		Cwd:Some(Out.to_path_buf()),
+
+		Entries:Files.clone(),
+
+		OutDir:Some(Temp.clone()),
+
+		OutFile:None,
+
+		Format:Some(rolldown::OutputFormat::Cjs),
+
+		Platform:Some(rolldown::Platform::Node),
+
+		Minify:false,
+
+		TreeShaking:false,
+
+		External:Vec::new(),
+
+		ExternalBare:true,
+
+		SourceMap:None,
+
+		Alias:Vec::new(),
+
+		EntryFileNames:None,
+
+		Define:Vec::new(),
+
+		Banner:None,
+
+		KeepNames:false,
+
+		CodeSplitting:None,
+
+		PreserveModules:true,
+
+		PreserveModulesRoot:Some(Out.to_string_lossy().into_owned()),
+	};
+
+	// Rolldown drives its own futures executor; running it on a fresh OS
+	// thread keeps it off the async compiler runtime and out of the current
+	// tokio worker, which would otherwise deadlock on `block_on`.
+	let Outcome = std::thread::spawn(move || crate::Bundler::Run::Fn(Options))
+		.join()
+		.map_err(|_| anyhow::anyhow!("CommonJS bundler thread panicked"))?;
+
+	if let Err(Cause) = Outcome {
+		let _ = std::fs::remove_dir_all(&Temp);
+
+		return Err(anyhow::anyhow!(
+			"convert {} to CommonJS: {Cause}",
+			Out.display()
+		));
+	}
+
+	let Copied = CopyJs(&Temp, &Temp, Out)?;
+
+	let _ = std::fs::remove_dir_all(&Temp);
+
+	if Copied == 0 {
+		return Err(anyhow::anyhow!(
+			"CommonJS conversion of {} emitted no modules",
+			Out.display()
+		));
+	}
+
+	for File in &Files {
+		let Text = std::fs::read_to_string(File).map_err(|Cause| {
+			anyhow::anyhow!("read {}: {Cause}", File.display())
+		})?;
+
+		if HasEsmSyntax(&Text) {
+			return Err(anyhow::anyhow!(
+				"CommonJS conversion left ESM syntax in {}",
+				File.display()
+			));
+		}
+	}
+
+	Ok((Copied, true))
+}
+
+fn CollectJs(Directory:&Path, Files:&mut Vec<std::path::PathBuf>) -> Result<()> {
+	for Entry in std::fs::read_dir(Directory).map_err(|Cause| {
 		anyhow::anyhow!("read {}: {Cause}", Directory.display())
-	})?;
-
-	for Entry in Entries.flatten() {
-		let Path = Entry.path();
+	})? {
+		let Path = Entry?.path();
 
 		if Path.is_dir() {
 			if Path.file_name().and_then(|Each| Each.to_str())
@@ -218,124 +328,74 @@ fn FixTree(Directory:&Path) -> Result<(usize, usize, usize)> {
 				continue;
 			}
 
-			let (S, R, E) = FixTree(&Path)?;
-
-			Scanned += S;
-
-			Rewritten += R;
-
-			Edits += E;
-
-			continue;
+			CollectJs(&Path, Files)?;
+		} else if Path.extension().and_then(|Each| Each.to_str()) == Some("js") {
+			Files.push(Path);
 		}
+	}
 
-		if Path.extension().and_then(|Each| Each.to_str()) != Some("js") {
-			continue;
-		}
+	Ok(())
+}
 
-		Scanned += 1;
+fn CopyJs(Root:&Path, Directory:&Path, Destination:&Path) -> Result<usize> {
+	let mut Count = 0usize;
 
-		let Text = std::fs::read_to_string(&Path).map_err(|Cause| {
-			anyhow::anyhow!("read {}: {Cause}", Path.display())
-		})?;
+	for Entry in std::fs::read_dir(Directory).map_err(|Cause| {
+		anyhow::anyhow!("read {}: {Cause}", Directory.display())
+	})? {
+		let Path = Entry?.path();
 
-		let (New, Count) = FixText(&Text, &Path)?;
-
-		if Count > 0 {
-			std::fs::write(&Path, New).map_err(|Cause| {
-				anyhow::anyhow!("write {}: {Cause}", Path.display())
+		if Path.is_dir() {
+			Count += CopyJs(Root, &Path, Destination)?;
+		} else if Path.extension().and_then(|Each| Each.to_str()) == Some("js") {
+			let Relative = Path.strip_prefix(Root).map_err(|Cause| {
+				anyhow::anyhow!("relative path {}: {Cause}", Path.display())
 			})?;
 
-			Rewritten += 1;
+			let Target = Destination.join(Relative);
 
-			Edits += Count;
-		}
-	}
-
-	Ok((Scanned, Rewritten, Edits))
-}
-
-fn FixText(Text:&str, File:&Path) -> Result<(String, usize)> {
-	let Static = Regex::new(
-		r#"(?m)(\b(?:from|import)\s*)(["'])(\.{1,2}/[^"'\r\n]+)(["'])"#,
-	)?;
-
-	let Dynamic =
-		Regex::new(r#"(\bimport\s*\(\s*)(["'])(\.{1,2}/[^"'\r\n]+)(["'])"#)?;
-
-	let Directory = File.parent().unwrap_or_else(|| Path::new("."));
-
-	let Count = Cell::new(0usize);
-
-	let Rewrite = |Caps:&regex::Captures<'_>| -> String {
-		if Caps[2] != Caps[4] {
-			return Caps[0].to_string();
-		}
-
-		let Specifier = &Caps[3];
-
-		match Resolve(Specifier, Directory) {
-			Some(Next) if Next != Specifier => {
-				Count.set(Count.get() + 1);
-
-				format!("{}{}{}{}", &Caps[1], &Caps[2], Next, &Caps[4])
-			},
-
-			_ => Caps[0].to_string(),
-		}
-	};
-
-	let First = Static.replace_all(Text, &Rewrite).into_owned();
-
-	let Second = Dynamic.replace_all(&First, &Rewrite).into_owned();
-
-	Ok((Second, Count.get()))
-}
-
-/// The explicit specifier naming an emitted file, or `None` when the
-/// specifier already names an exact file or no candidate exists.
-fn Resolve(Specifier:&str, Directory:&Path) -> Option<String> {
-	let Relative = Specifier.starts_with("./")
-		|| Specifier.starts_with("../")
-		|| Specifier == "."
-		|| Specifier == "..";
-
-	if !Relative || Specifier.contains('?') || Specifier.contains('#') {
-		return None;
-	}
-
-	if Directory.join(Specifier).is_file() {
-		return None;
-	}
-
-	for Suffix in [".ts", ".tsx", ".mts", ".cts"] {
-		if let Some(Stem) = Specifier.strip_suffix(Suffix) {
-			let Candidate = format!("{Stem}.js");
-
-			if Directory.join(&Candidate).is_file() {
-				return Some(Candidate);
+			if let Some(Parent) = Target.parent() {
+				std::fs::create_dir_all(Parent)?;
 			}
+
+			std::fs::copy(&Path, &Target).map_err(|Cause| {
+				anyhow::anyhow!(
+					"copy {} to {}: {Cause}",
+					Path.display(),
+					Target.display()
+				)
+			})?;
+
+			Count += 1;
 		}
 	}
 
-	let WithJs = format!("{Specifier}.js");
-
-	if Directory.join(&WithJs).is_file() {
-		return Some(WithJs);
-	}
-
-	let WithIndex = format!("{Specifier}/index.js");
-
-	if Directory.join(&WithIndex).is_file() {
-		return Some(WithIndex);
-	}
-
-	None
+	Ok(Count)
 }
 
-use std::{cell::Cell, path::Path};
+fn HasEsmSyntax(Text:&str) -> bool {
+	for Line in Text.lines() {
+		let Line = Line.trim_start_matches('\u{feff}').trim_start();
 
-use regex::Regex;
+		if Line.starts_with("import ")
+			|| Line.starts_with("import{")
+			|| Line.starts_with("import*")
+			|| Line.starts_with("import.meta")
+			|| Line.starts_with("export ")
+			|| Line.starts_with("export{")
+			|| Line.starts_with("export*")
+		{
+			return true;
+		}
+	}
+
+	false
+}
+
+static NEXT:std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+use std::path::Path;
+
 use anyhow::Result;
 use serde_json::Value;
 

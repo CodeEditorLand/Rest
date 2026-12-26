@@ -188,6 +188,8 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 
 			External:Vec::new(),
 
+			ExternalBare:false,
+
 			SourceMap:None,
 
 			Alias:Vec::new(),
@@ -201,6 +203,10 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 			KeepNames:false,
 
 			CodeSplitting:None,
+
+			PreserveModules:false,
+
+			PreserveModulesRoot:None,
 		})
 		.map_err(|Each| anyhow!("rolldown: {Each}"))?;
 

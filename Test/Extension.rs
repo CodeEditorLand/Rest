@@ -48,5 +48,7 @@ pub mod EveryMainEntryHasASourceRoot;
 pub mod EnablementRewriteIsIdempotent;
 #[path = "Extension/BrowserEntryCompilesFromSrc.rs"]
 pub mod BrowserEntryCompilesFromSrc;
+#[path = "Extension/CompilesCommonJsAndRepairsStaleEsm.rs"]
+pub mod CompilesCommonJsAndRepairsStaleEsm;
 #[path = "Extension/ManifestDeclaresEveryExtensionDependency.rs"]
 pub mod ManifestDeclaresEveryExtensionDependency;

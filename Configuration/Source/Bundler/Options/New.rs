@@ -22,6 +22,8 @@ impl Options {
 
 			External:Vec::new(),
 
+			ExternalBare:false,
+
 			SourceMap:None,
 
 			Alias:Vec::new(),
@@ -35,6 +37,10 @@ impl Options {
 			KeepNames:false,
 
 			CodeSplitting:None,
+
+			PreserveModules:false,
+
+			PreserveModulesRoot:None,
 		}
 	}
 }

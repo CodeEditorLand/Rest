@@ -101,6 +101,8 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 
 		External:Options.External.clone(),
 
+		ExternalBare:false,
+
 		SourceMap:match Options.SourceMaps {
 			true => Some(SourceMapType::File),
 
@@ -118,6 +120,10 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 		KeepNames:Options.KeepNames,
 
 		CodeSplitting:None,
+
+		PreserveModules:false,
+
+		PreserveModulesRoot:None,
 	})
 	.map_err(anyhow::Error::msg)
 }

@@ -29,6 +29,11 @@ pub struct Struct {
 	/// Modules that are never bundled.
 	pub External:Vec<String>,
 
+	/// Also leave every bare package specifier external (keep relative
+	/// imports internal). Used when converting an already-emitted module tree
+	/// without pulling its `node_modules` dependencies into the output.
+	pub ExternalBare:bool,
+
 	/// Source map mode.
 	pub SourceMap:Option<SourceMapType>,
 
@@ -51,6 +56,12 @@ pub struct Struct {
 	/// them when `OutFile` is set (single-file output) and keeps Rolldown's
 	/// default (enabled) otherwise.
 	pub CodeSplitting:Option<bool>,
+
+	/// Emit one output module per input module instead of bundling.
+	pub PreserveModules:bool,
+
+	/// Root that preserved-module output paths are made relative to.
+	pub PreserveModulesRoot:Option<String>,
 }
 
 pub mod New;

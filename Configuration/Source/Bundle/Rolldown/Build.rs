@@ -114,6 +114,8 @@ impl Struct {
 
 			External:Config.Externals.clone(),
 
+			ExternalBare:false,
+
 			SourceMap,
 
 			Alias:Config.Alias.clone(),
@@ -127,6 +129,10 @@ impl Struct {
 			KeepNames:Config.KeepNames,
 
 			CodeSplitting:Some(Config.SplitChunks),
+
+			PreserveModules:false,
+
+			PreserveModulesRoot:None,
 		})
 		.map_err(|Cause| anyhow::anyhow!(Cause))?;
 

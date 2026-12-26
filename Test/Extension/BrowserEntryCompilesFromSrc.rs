@@ -46,11 +46,24 @@ pub async fn Fn() {
 		Built.display()
 	);
 
+	let Text = std::fs::read_to_string(&Built).expect("read built browser entry");
+
 	assert!(
-		std::fs::read_to_string(&Built)
-			.expect("read built browser entry")
-			.contains("BrowserEntry"),
+		Text.contains("BrowserEntry"),
 		"the browser entry keeps its export"
+	);
+
+	assert!(
+		!Text.lines().any(|Line| {
+			let Line = Line.trim_start();
+			Line.starts_with("import ") || Line.starts_with("export ")
+		}),
+		"the browser entry is CommonJS, not ESM: {Text}"
+	);
+
+	assert!(
+		Text.contains("exports") || Text.contains("module.exports"),
+		"the CommonJS entry assigns exports: {Text}"
 	);
 }
 
