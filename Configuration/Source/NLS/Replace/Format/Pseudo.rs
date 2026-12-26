@@ -44,9 +44,9 @@ mod Tests {
 	/// from the compiled `vs/nls.js`.
 	#[test]
 	fn doubles_lowercase_vowels_and_wraps_in_fullwidth_brackets() {
-		assert_eq!(Fn("Hello World"), "［Heelloo Wooorld］");
+		assert_eq!(Fn("Hello World"), "［Heelloo Woorld］");
 
-		assert_eq!(Fn("Open File"), "［Oopeen Fiilee］");
+		assert_eq!(Fn("Open File"), "［Opeen Fiilee］");
 
 		assert_eq!(Fn("aouei"), "［aaoouueeii］");
 	}

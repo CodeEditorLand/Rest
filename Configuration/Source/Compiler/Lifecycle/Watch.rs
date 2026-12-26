@@ -61,6 +61,8 @@ pub async fn Fn(
 
 	let Delivery = Delivery::Struct::Fn(Send, Pending.clone(), Stop.clone());
 
+	use notify::Watcher as _;
+
 	let Watcher = notify::RecommendedWatcher::new(
 		{
 			let Delivery = Delivery.clone();
@@ -74,8 +76,6 @@ pub async fn Fn(
 
 	match Watcher {
 		Ok(mut Watcher) => {
-			use notify::Watcher as _;
-
 			Watcher.watch(Root.as_ref(), notify::RecursiveMode::Recursive)?;
 
 			Loop::Fn(Receive, Pending, Stop, Options, &Actual::Struct).await

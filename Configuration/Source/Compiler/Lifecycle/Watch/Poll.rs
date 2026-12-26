@@ -125,7 +125,7 @@ pub(crate) async fn Fn(
 
 	Options:Configuration::Request::Compile::Struct,
 
-	Interval:std::time::Duration,
+	Period:std::time::Duration,
 ) -> anyhow::Result<()> {
 	let (Send, Receive) = mpsc::channel(Delivery::Capacity::Const);
 
@@ -156,7 +156,7 @@ pub(crate) async fn Fn(
 			tokio::select! {
 				_ = Task_Stop.notified() => break,
 
-				_ = tokio::time::sleep(Interval) => {},
+				_ = tokio::time::sleep(Period) => {},
 			}
 
 			if Task_Delivery.Lost() {

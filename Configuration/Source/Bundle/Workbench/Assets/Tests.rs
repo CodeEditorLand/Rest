@@ -185,6 +185,7 @@ fn Manifest_Of(Files:Vec<File>, Assets:Vec<Asset>) -> Manifest {
 
 		Producer:Producer {
 			Name:"Rest".to_string(),
+
 			Version:"0.0.0".to_string(),
 		},
 
