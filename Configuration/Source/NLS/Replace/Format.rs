@@ -12,6 +12,8 @@
 //!   outside `1e-6..1e21`.
 //! - `Escape(<Value>) -> String`: escape a value for a single-quoted JavaScript
 //!   string literal.
+//! - `Pseudo(<Message>) -> String`: the `_format` pseudo-localization transform
+//!   (double lowercase `aouei`, wrap in fullwidth brackets).
 //!
 //! ## Limits
 //!
@@ -22,5 +24,7 @@ pub mod Escape;
 pub mod Format_Message;
 
 pub mod Number_Text;
+
+pub mod Pseudo;
 
 pub mod Static_Argument;

@@ -16,10 +16,14 @@
 //! ## Limits
 //!
 //! - `Watch` is not implemented through Rolldown's watcher here; a watch
-//!   request runs one bundle. The vendored `rolldown` crate exposes only
+//!   request runs one bundle. The vendored `rolldown` crate declares only the
+//!   `testing` and `experimental` features and exposes only
 //!   `Bundler::new`/`Bundler::write`; its watcher lives in the separate
 //!   `rolldown_watcher`/`rolldown_fs_watcher` crates, which Rest does not
-//!   depend on. Rest's `CLI::Run::Build::Watch` owns live watching.
+//!   depend on. Rest's `CLI::Run::Build::Watch` owns live watching and falls
+//!   back to the dependency-free polling helper
+//!   `Compiler::Lifecycle::Watch::Poll` when the native watcher cannot be
+//!   created.
 //! - `SplitChunks` maps to Rolldown's `code_splitting` gate: true keeps
 //!   automatic shared chunks, false inlines dynamic imports into the entry.
 //! - `Target` is mapped into Rolldown's transform target, so the emitted

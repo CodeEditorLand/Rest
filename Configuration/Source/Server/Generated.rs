@@ -31,7 +31,13 @@
 //!   `.cts`/`.jsx`) bytes on disk, not from the source map; a call whose key or
 //!   message is not a literal is skipped.
 //! - Does not translate: the one bundle is the English defaults, and there is
-//!   no language-pack projection here.
+//!   no language-pack projection here. The compiled tree's NLS assets
+//!   (`nls.messages.*`, `nls.metadata.json`, `nls.keys.json`) hold only the
+//!   extracted English defaults, and the sibling `extensions/` tree carries no
+//!   `vscode-language-pack-*` data, so no locale catalogue can be derived
+//!   safely from the Layout/NLS assets. `NLS::Replace::Format::Pseudo` exposes
+//!   the pure `_format` pseudo-localization transform for callers that know the
+//!   active language is pseudo.
 //! - `nls.metadata.json`'s `keys` and `messages` objects follow
 //!   `serde_json::Map` key order (sorted), while `nls.keys.json` keeps the
 //!   module walk order; both new JSON files end with a newline, like

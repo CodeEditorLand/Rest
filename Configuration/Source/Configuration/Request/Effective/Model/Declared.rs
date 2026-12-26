@@ -4,7 +4,7 @@
 //!
 //! - `Struct`: the upstream settings this module reads: `Target`, `Module`,
 //!   `ModuleResolution`, `ExperimentalDecorators`, `UseDefineForClassFields`,
-//!   `SourceMap`, `RemoveComments` and `ExtendsResolved`.
+//!   `SourceMap`, `RemoveComments`, `JSX` and `ExtendsResolved`.
 //! - `MUST NOT` guess a setting the document does not declare: each option is
 //!   `None` when absent (mechanism: `Option` fields).
 //!
@@ -35,6 +35,10 @@ pub struct Struct {
 
 	/// `compilerOptions.removeComments`.
 	pub RemoveComments:Option<bool>,
+
+	/// `compilerOptions.jsx`, as written (`react`, `react-jsx`, `preserve`,
+	/// `react-native` or `react-jsxdev` enable JSX; `none` disables it).
+	pub JSX:Option<String>,
 
 	/// Whether the document's `extends` could be followed.
 	pub ExtendsResolved:bool,

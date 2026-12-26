@@ -24,6 +24,8 @@ impl Struct {
 
 			Generated:false,
 
+			JSX:false,
+
 			Minify:self.Minify,
 
 			Mangle:false,

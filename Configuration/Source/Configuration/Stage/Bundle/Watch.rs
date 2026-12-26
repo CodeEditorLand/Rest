@@ -7,7 +7,9 @@
 //! ## Limits
 //!
 //! - The current builder runs one build; Rest's `CLI::Run::Build::Watch` owns
-//!   the live loop.
+//!   the live loop, with `Compiler::Lifecycle::Watch::Poll` as its
+//!   dependency-free polling fallback when the native watcher cannot be
+//!   created.
 
 impl Struct {
 	/// A watched build.

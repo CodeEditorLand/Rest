@@ -16,25 +16,32 @@
 //!   for the Electron and Sessions boots so Rolldown follows the workbench main
 //!   (mechanism: `Prepare_Entry`).
 //! - `MUST` emit `runtime.vscodeFileRoot` as the normalised request `baseUrl`
-//!   (the bundle mount under `/RestBundle/<variant>/`) and copy nothing from
-//!   the compiled tree; the manifest only declares files the bundle produced
-//!   (mechanism: `Runtime` and `Collect_Files`).
+//!   (the bundle mount under `/RestBundle/<variant>/`) (mechanism: `Runtime`).
+//! - `MUST` mirror the compiled tree's runtime assets (CSS, worker entries,
+//!   wasm, NLS scripts/data and `product.json`) into the bundle without
+//!   overwriting an emitted chunk, declare them additively in `assets` and
+//!   `files`, and leave the `nls`, `product` and `workerBase` runtime URLs
+//!   naming the compiled tree (mechanism: `Assets::Copy` and `Collect_Files`).
 //! - Refuses an unknown schema, variant, mode, logical entry, non-empty
 //!   externals, a missing compiled tree or entry, and a missing entry chunk as
 //!   `Err`.
 //!
 //! ## Limits
 //!
-//! - It bundles only the entry's Rolldown graph; runtime assets that are
-//!   resolved by `FileAccess` or `importAMDNodeModule` (CSS, workers, wasm,
-//!   NLS, product, extensions) remain in the compiled tree at
-//!   `/Static/Application/` and are not copied into the bundle. The explicit
-//!   `nls`, `product` and `workerBase` URLs keep naming that tree while
-//!   `vscodeFileRoot` names the bundle mount.
+//! - It bundles the entry's Rolldown graph and mirrors selected runtime assets
+//!   beside it. Stylesheets resolve through `FileAccess` against
+//!   `vscodeFileRoot` (the bundle mount) and are served from the copy; the
+//!   explicit `nls`, `product` and `workerBase` URLs keep naming the compiled
+//!   tree at `/Static/Application/`, so their copies are additive mirrors.
+//!   Built-in extensions stay in the sibling `extensions/` tree, already served
+//!   from `/Static/extensions/`; copying their 258 MB would not change any URL
+//!   the runtime uses.
 //! - The transformed Electron and Sessions entries are temporary siblings of
 //!   the compiled entry and are removed after the bundle attempt.
 
 pub mod Entries;
+
+pub mod Assets;
 
 pub mod Entry;
 

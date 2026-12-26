@@ -93,6 +93,10 @@ pub enum Enum {
 		#[arg(long = "UseDefineForClassFields", aliases = ["usedefineforclassfields", "use-define-for-class-fields"])]
 		UseDefineForClassFields:bool,
 
+		/// Accept JSX syntax in any file, not only `.tsx`/`.jsx`
+		#[arg(long = "JSX", alias = "jsx")]
+		JSX:bool,
+
 		/// Minify the generated JavaScript
 		#[arg(long = "Minify", alias = "minify")]
 		Minify:bool,
@@ -228,6 +232,10 @@ pub enum Enum {
 		/// Use defineForClassFields (VS Code: false)
 		#[arg(long = "UseDefineForClassFields", aliases = ["usedefineforclassfields", "use-define-for-class-fields"])]
 		UseDefineForClassFields:bool,
+
+		/// Accept JSX syntax in any file, not only `.tsx`/`.jsx`
+		#[arg(long = "JSX", alias = "jsx")]
+		JSX:bool,
 
 		/// Minify the generated JavaScript
 		#[arg(long = "Minify", alias = "minify")]

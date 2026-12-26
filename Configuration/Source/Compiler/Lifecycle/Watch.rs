@@ -5,6 +5,10 @@
 //! - `Fn(<Root>, <Options>) -> anyhow::Result<()>`: creates a bounded event
 //!   channel with a coalescing overflow and a recursive `notify` watcher over
 //!   `Root`, then runs `Loop::Fn` with `Actual::Struct`.
+//! - `MUST` fall back to `Poll::Fn` (the dependency-free polling helper) when
+//!   the native watcher cannot be created: it snapshots the TypeScript files
+//!   under `Root` and feeds the same synthetic create/modify/remove events
+//!   through the same coalescing `Delivery` and `Loop` contract.
 //! - `MUST` rebuild on a create, a `Modify(Data)` or a rename whose path is a
 //!   TypeScript file (`.ts`, `.tsx`, `.mts`, `.cts`) (mechanism: `Loop` asks
 //!   `Delivery::Trigger::Paths` for the paths of each event).
@@ -23,13 +27,16 @@
 //!   or a change event of another kind is ignored. A create or rename path that
 //!   is not a file on disk is not compiled (the old name of a rename).
 //! - Watcher creation and watch errors are returned directly (mechanism:
-//!   `anyhow::Result`).
+//!   `anyhow::Result`), except that a watcher creation failure falls back to
+//!   polling.
 
 pub mod Actual;
 
 pub mod Delivery;
 
 pub mod Loop;
+
+pub mod Poll;
 
 pub mod Rebuild;
 
@@ -38,8 +45,9 @@ pub mod Rebuild;
 ///
 /// # Errors
 ///
-/// Returns an error when the watcher cannot be created or started, or when the
-/// loop ends on a pipeline failure.
+/// Returns an error when the native watcher cannot be started on `Root`, or
+/// when the loop ends on a pipeline failure; a watcher that cannot be created
+/// falls back to polling.
 pub async fn Fn(
 	Root:PathBuf,
 
@@ -53,18 +61,35 @@ pub async fn Fn(
 
 	let Delivery = Delivery::Struct::Fn(Send, Pending.clone(), Stop.clone());
 
-	let mut Watcher = notify::RecommendedWatcher::new(
-		move |Result| {
-			Delivery.Deliver(Result);
+	let Watcher = notify::RecommendedWatcher::new(
+		{
+			let Delivery = Delivery.clone();
+
+			move |Result| {
+				Delivery.Deliver(Result);
+			}
 		},
 		notify::Config::default(),
-	)?;
+	);
 
-	Watcher.watch(Root.as_ref(), notify::RecursiveMode::Recursive)?;
+	match Watcher {
+		Ok(mut Watcher) => {
+			use notify::Watcher as _;
 
-	use notify::Watcher as _;
+			Watcher.watch(Root.as_ref(), notify::RecursiveMode::Recursive)?;
 
-	Loop::Fn(Receive, Pending, Stop, Options, &Actual::Struct).await
+			Loop::Fn(Receive, Pending, Stop, Options, &Actual::Struct).await
+		},
+
+		Err(Cause) => {
+			tracing::warn!(
+				"Watch: native watcher unavailable ({Cause}); polling {}",
+				Root.display()
+			);
+
+			Poll::Fn(Root, Options, Poll::Interval).await
+		},
+	}
 }
 
 #[cfg(test)]

@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - `JSX` is always `false` because `Compiler::Struct::JSX` returns false.
+//! - `JSX` defaults to `false`; a `.tsx`/`.jsx` path is still JSX.
 
 impl Default for Struct {
 	fn default() -> Self {

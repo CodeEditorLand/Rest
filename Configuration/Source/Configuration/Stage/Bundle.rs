@@ -26,8 +26,9 @@
 //!   spelling rather than guessing a platform.
 //! - `Watch` is a request flag, not a watcher: `Mode::Watch` builds once
 //!   through `Bundle::Builder` (`Watch` runs `Whole` once), because the
-//!   vendored `rolldown` crate exposes no watcher API; live watching is
-//!   `CLI::Run::Build::Watch`.
+//!   vendored `rolldown` crate exposes no watcher API and no watcher feature;
+//!   live watching is `CLI::Run::Build::Watch`, whose polling fallback is
+//!   `Compiler::Lifecycle::Watch::Poll`.
 
 pub mod Bundle;
 

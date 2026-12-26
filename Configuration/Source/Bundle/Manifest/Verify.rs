@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Verify(&self, Dir) -> Result<()>`: verifies the schema, that the entry
-//!   exists, and that every declared file exists and matches its length and
-//!   hash.
+//!   exists, that every declared file exists and matches its length and hash,
+//!   and that every additive asset row names a consistently declared file and a
+//!   tree-relative source.
 //! - Refuses an unknown schema, a missing entry or file, a non-relative path, a
 //!   length mismatch or a digest mismatch as `Err` (mechanism: `anyhow`).
 //!
@@ -64,6 +65,40 @@ impl Struct {
 					Digest,
 					Each.SHA256
 				);
+			}
+		}
+
+		for Asset in &self.Assets {
+			if Asset.Source.is_empty()
+				|| Asset.Source.contains('\\')
+				|| Path::new(&Asset.Source).is_absolute()
+				|| Asset
+					.Source
+					.split('/')
+					.any(|Part| Part.is_empty() || Part == "." || Part == "..")
+			{
+				bail!(
+					"manifest asset source `{}` is not tree-relative",
+					Asset.Source
+				);
+			}
+
+			let Declared =
+				self.Files.iter().find(|Each| Each.Path == Asset.Path);
+
+			match Declared {
+				Some(File)
+					if File.Bytes == Asset.Bytes
+						&& File.SHA256 == Asset.SHA256
+						&& File.Kind == Asset.Kind => {},
+
+				_ => {
+					bail!(
+						"manifest asset `{}` is not declared consistently in \
+						 files",
+						Asset.Path
+					);
+				},
 			}
 		}
 

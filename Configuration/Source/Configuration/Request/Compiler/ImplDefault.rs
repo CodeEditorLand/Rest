@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Default`: `Target` `esnext`, `Module` `commonjs`, `ModuleFormat` `None`,
-//!   `ExperimentalDecorators` true, and every other flag false.
+//!   `ExperimentalDecorators` true, `JSX` false, and every other flag false.
 //!
 //! ## Limits
 //!
@@ -32,6 +32,10 @@ impl Default for Struct {
 			Minify:false,
 
 			Mangle:false,
+
+			// JSX is only enabled by a declared `compilerOptions.jsx` option,
+			// the explicit `--JSX` flag, or a `.tsx`/`.jsx` path.
+			JSX:false,
 
 			Module:"commonjs".to_string(),
 

@@ -15,8 +15,8 @@
 //!
 //! ## Limits
 //!
-//! - `JSX` is copied from `Compiler::Struct::JSX()`, which always answers
-//!   `false`; JSX detection is not implemented here.
+//! - `JSX` is copied from `Compiler::Struct::JSX()`, the compiler-wide gate;
+//!   `.tsx`/`.jsx` paths are JSX through the source type even when it is off.
 //! - `Target` is a free string and is not validated here;
 //!   `EnvironmentOptions::from_target` decides whether it resolves.
 //!

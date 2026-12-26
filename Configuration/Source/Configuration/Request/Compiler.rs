@@ -4,13 +4,14 @@
 //!
 //! - `Struct`: the typed options a build is compiled under: `Target`, `Module`,
 //!   `EmitDecoratorsMetadata`, `ExperimentalDecorators`,
-//!   `UseDefineForClassFields`, `Minify`, `ModuleFormat`, `SourceMap` and
-//!   `Comments`, plus `Generated` for a tracked generated tree whose emitted
-//!   modules must be formatted and provenance-stamped.
+//!   `UseDefineForClassFields`, `JSX`, `Minify`, `ModuleFormat`, `SourceMap`
+//!   and `Comments`, plus `Generated` for a tracked generated tree whose
+//!   emitted modules must be formatted and provenance-stamped.
 //! - `Struct::From(&Declared) -> Self`: builds the options from the pinned
 //!   upstream declarations, keeping the `Default` value for each setting the
 //!   declaration does not state.
-//! - `Struct::JSX(&self) -> bool`: always `false`.
+//! - `Struct::JSX(&self) -> bool`: whether JSX is enabled for every file: the
+//!   inherited `compilerOptions.jsx` option or the explicit `--JSX` flag.
 //! - `MUST` derive `ModuleFormat` from the `Module` spelling, never leave it at
 //!   a default that disagrees with it (mechanism: `ModuleFormat::Parse`).
 //! - Refuses a free-form module format: `ModuleFormat::Enum` is the only
@@ -19,7 +20,8 @@
 //!
 //! ## Limits
 //!
-//! - `JSX` is always `false`; JSX detection is not implemented here.
+//! - `JSX` is the compiler-wide gate only; a `.tsx` or `.jsx` path is always
+//!   parsed as JSX through `Classify::SourceType` regardless of this flag.
 //! - AMD and UMD parse to their own variants and are refused later by the
 //!   transformer, not here.
 
@@ -46,6 +48,11 @@ pub struct Struct {
 
 	/// Use `defineForClassFields` (VS Code: false).
 	pub UseDefineForClassFields:bool,
+
+	/// Accept JSX syntax in any file, not only `.tsx`/`.jsx` paths. Inherited
+	/// from `compilerOptions.jsx` and overridable by `--JSX`.
+	#[serde(default)]
+	pub JSX:bool,
 
 	/// Minify the generated output.
 	pub Minify:bool,

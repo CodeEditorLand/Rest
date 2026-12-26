@@ -10,7 +10,7 @@
 //!
 //! ## Limits
 //!
-//! - `JSX` is always `false` because `Compiler::Struct::JSX` returns false.
+//! - `JSX` is the compiler-wide gate; `.tsx`/`.jsx` paths are JSX regardless.
 
 impl Struct {
 	/// Derive the parser options from the compiler options.

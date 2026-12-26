@@ -15,7 +15,8 @@
 //!
 //! ## Limits
 //!
-//! - `JSX` is always `false` because `Compiler::Struct::JSX` returns false.
+//! - `JSX` is the compiler-wide gate (`compilerOptions.jsx` or `--JSX`); a
+//!   `.tsx`/`.jsx` path is still parsed as JSX through `Classify::SourceType`.
 //! - The options are one value per compiler, not one per file.
 
 pub mod Fn;

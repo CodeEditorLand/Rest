@@ -35,7 +35,11 @@
 //! - A nested `localize`/`localize2` call in a trailing argument of a replaced
 //!   call is rewritten recursively before the argument text is embedded in the
 //!   outer replacement.
-//! - Does not reproduce the pseudo-localization arm of `_format`.
+//! - Does not reproduce the pseudo-localization arm of `_format` at run time:
+//!   an inlined literal is emitted as written. `Format::Pseudo::Fn` is the pure
+//!   `_format` pseudo transform for callers that know the active language is
+//!   pseudo (double lowercase `aouei`, wrap in fullwidth brackets); the runtime
+//!   language check remains the loader's.
 //! - Does not update source maps.
 //! - A numeric literal argument whose magnitude JavaScript renders in exponent
 //!   notation (`abs < 1e-6` or `abs >= 1e21`) is formatted at build time in

@@ -29,6 +29,7 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 				&Compile.Module,
 				Compile.SourceMaps,
 				Compile.UseDefineForClassFields,
+				Compile.JSX,
 				Compile.Minify,
 				Compile.Mangle,
 				Compile.StripComments,

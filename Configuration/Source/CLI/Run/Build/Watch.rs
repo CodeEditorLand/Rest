@@ -4,7 +4,7 @@
 //!
 //! - `Struct`: the parsed arguments of one `Watch` run - the single-root mode
 //!   (`Input`, `Output`, `Target`, `Module`, `SourceMaps`,
-//!   `UseDefineForClassFields`, `Minify`, `Mangle`, `StripComments`,
+//!   `UseDefineForClassFields`, `JSX`, `Minify`, `Mangle`, `StripComments`,
 //!   `Generated`) and the live workspace mode (`Live`, `Port`, `Variant`).
 //! - `Fn(&Struct) -> anyhow::Result<()>`: with `--Input` and `--Output` (and no
 //!   `--Live`) builds `Configuration::Request::Compile::Struct` with
@@ -56,6 +56,9 @@ pub struct Struct {
 
 	/// Whether to use `defineForClassFields`.
 	pub UseDefineForClassFields:bool,
+
+	/// Accept JSX syntax in any file, not only `.tsx`/`.jsx`.
+	pub JSX:bool,
 
 	/// Whether to minify the generated JavaScript.
 	pub Minify:bool,

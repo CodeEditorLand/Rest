@@ -4,12 +4,15 @@
 //!
 //! - `Struct`: the `land.rest.bundle.v1` document - build identity, the variant
 //!   and entry, the declared files with their byte length and SHA-256, the
-//!   runtime roots, and the input digests.
+//!   runtime roots, the input digests and the additive `assets` rows for
+//!   runtime assets copied from the compiled tree.
 //!
 //! ## Limits
 //!
 //! - The manifest is a directory contract: it does not embed the bundle's
-//!   contents.
+//!   contents. `assets` is additive: every asset is also a declared file, old
+//!   manifests without `assets` read as an empty list, and the existing
+//!   `runtime` roots are unchanged.
 
 /// The Rest–Sky workbench bundle manifest.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -57,8 +60,14 @@ pub struct Struct {
 
 	/// The input identities.
 	pub Inputs:Inputs::Struct,
+
+	/// Runtime assets copied from the compiled tree into the bundle. Additive
+	/// to `files`: every asset is also a declared file. Absent in manifests
+	/// written before this field existed and then read as an empty list.
+	#[serde(default)]
+	pub Assets:Vec<Asset::Struct>,
 }
 
 use serde::{Deserialize, Serialize};
 
-use super::{File, Inputs, Producer, Runtime};
+use super::{Asset, File, Inputs, Producer, Runtime};

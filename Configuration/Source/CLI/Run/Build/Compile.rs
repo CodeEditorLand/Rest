@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Struct`: the parsed arguments of one `Compile` run: `Input`, `Output`,
-//!   `Target`, `Module`, `SourceMaps`, `UseDefineForClassFields`, `Parallel`
-//!   `Minify`, `Mangle`, `StripComments`, `Generated`, `Exclude`, `Define` and
-//!   `DefineFile`.
+//!   `Target`, `Module`, `SourceMaps`, `UseDefineForClassFields`, `JSX`,
+//!   `Parallel`, `Minify`, `Mangle`, `StripComments`, `Generated`, `Exclude`,
+//!   `Define` and `DefineFile`.
 //! - `Fn(&Struct) -> anyhow::Result<()>`: builds
 //!   `Configuration::Request::Compile::Struct` from the arguments - `Input`,
 //!   `Output`, `Parallel`, `Exclude`, and `Run::Options::Fn` - runs
@@ -47,6 +47,9 @@ pub struct Struct {
 
 	/// Whether to use `defineForClassFields`.
 	pub UseDefineForClassFields:bool,
+
+	/// Accept JSX syntax in any file, not only `.tsx`/`.jsx`.
+	pub JSX:bool,
 
 	/// Whether to minify the generated JavaScript.
 	pub Minify:bool,

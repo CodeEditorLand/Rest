@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(&str, &str) -> &'static str`: the manifest kind of one bundle-relative
-//!   file (`entry`, `sourcemap`, `css`, `wasm`, `chunk`, `product` or `asset`).
+//!   file (`entry`, `sourcemap`, `css`, `wasm`, `worker`, `nls`, `chunk`,
+//!   `product` or `asset`).
 //!
 //! ## Limits
 //!
@@ -23,10 +24,8 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	if Lower.ends_with(".map") {
 		"sourcemap"
-	} else if Lower.ends_with(".css") {
-		"css"
-	} else if Lower.ends_with(".wasm") {
-		"wasm"
+	} else if let Some(Kind) = super::super::Assets::Kind::Fn(Relative) {
+		Kind
 	} else if Lower.ends_with(".js")
 		|| Lower.ends_with(".mjs")
 		|| Lower.ends_with(".cjs")

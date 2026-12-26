@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(Target: &str, Module: &str, SourceMaps: bool, UseDefineForClassFields:
-//!   bool, Minify: bool, Mangle: bool, StripComments: bool, Generated: bool) ->
-//!   Configuration::Request::Compiler::Struct`: builds the one compiler options
-//!   value from the parsed `Compile` or `Watch` arguments, starting from
-//!   `Configuration::Request::Compiler::Struct::default()` and overriding only
-//!   what an argument decides.
+//!   bool, JSX: bool, Minify: bool, Mangle: bool, StripComments: bool,
+//!   Generated: bool) -> Configuration::Request::Compiler::Struct`: builds the
+//!   one compiler options value from the parsed `Compile` or `Watch` arguments,
+//!   starting from `Configuration::Request::Compiler::Struct::default()` and
+//!   overriding only what an argument decides.
 //! - `MUST` take the defaults from the parser: `Target` and `Module` carry
 //!   their clap defaults, so this function never substitutes a value.
 //!
@@ -28,6 +28,8 @@ pub(crate) fn Fn(
 	SourceMaps:bool,
 
 	UseDefineForClassFields:bool,
+
+	JSX:bool,
 
 	Minify:bool,
 
@@ -55,6 +57,8 @@ pub(crate) fn Fn(
 	Config.SourceMap = SourceMaps;
 
 	Config.UseDefineForClassFields = UseDefineForClassFields;
+
+	Config.JSX = JSX;
 
 	Config.Minify = Minify;
 

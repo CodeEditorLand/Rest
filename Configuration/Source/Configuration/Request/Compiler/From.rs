@@ -62,6 +62,8 @@ impl Struct {
 			None => {},
 		}
 
+		Each.JSX = Struct::JSX_Declared(Declared.JSX.as_deref());
+
 		match &Declared.SourceMap {
 			Some(Enabled) => {
 				Each.SourceMap = *Enabled;

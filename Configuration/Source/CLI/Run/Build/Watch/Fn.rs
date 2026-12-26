@@ -52,6 +52,7 @@ pub async fn Fn(Watch:&Struct) -> anyhow::Result<()> {
 						&Watch.Module,
 						Watch.SourceMaps,
 						Watch.UseDefineForClassFields,
+						Watch.JSX,
 						Watch.Minify,
 						Watch.Mangle,
 						Watch.StripComments,
