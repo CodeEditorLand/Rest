@@ -1,6 +1,7 @@
 //! # Rewrite::Shapes::Drag::Region_Value
 
-/// The `-webkit-app-region` value of a style rule, when it declares one.
+/// The `-webkit-app-region` or unprefixed `app-region` value of a style rule,
+/// when it declares one.
 pub(crate) fn Fn(Style:&StyleRule<'_>) -> Option<&'static str> {
 	let Declarations = Style
 		.declarations
@@ -17,14 +18,16 @@ pub(crate) fn Fn(Style:&StyleRule<'_>) -> Option<&'static str> {
 			},
 		};
 
-		if !(match &Custom.name {
+		let Name = match &Custom.name {
 			CustomPropertyName::Unknown(Ident) => Ident.0.as_ref(),
 
 			_ => {
 				continue;
 			},
-		})
-		.eq_ignore_ascii_case("-webkit-app-region")
+		};
+
+		if !(Name.eq_ignore_ascii_case("-webkit-app-region")
+			|| Name.eq_ignore_ascii_case("app-region"))
 		{
 			continue;
 		}

@@ -16,6 +16,8 @@ impl Options {
 
 			Platform:Some(Platform::Browser),
 
+			Target:None,
+
 			Minify:false,
 
 			TreeShaking:true,

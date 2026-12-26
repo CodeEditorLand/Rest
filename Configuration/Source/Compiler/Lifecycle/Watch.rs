@@ -5,8 +5,9 @@
 //! - `Fn(<Root>, <Options>) -> anyhow::Result<()>`: creates a bounded event
 //!   channel with a coalescing overflow and a recursive `notify` watcher over
 //!   `Root`, then runs `Loop::Fn` with `Actual::Struct`.
-//! - `MUST` rebuild only on a `Modify(Data)` event whose path is a TypeScript
-//!   file (`.ts`, `.tsx`, `.mts`, `.cts`) (mechanism: `Loop` event match).
+//! - `MUST` rebuild on a create, a `Modify(Data)` or a rename whose path is a
+//!   TypeScript file (`.ts`, `.tsx`, `.mts`, `.cts`) (mechanism: `Loop` asks
+//!   `Delivery::Trigger::Paths` for the paths of each event).
 //! - Refuses a rebuild that stops the loop: a compile diagnostic is reported
 //!   through `tracing::error!` and the watcher keeps listening (mechanism:
 //!   `Loop` keeps iterating).
@@ -18,8 +19,9 @@
 //!
 //! ## Limits
 //!
-//! - A non-TypeScript change (`.ts`/`.tsx`/`.mts`/`.cts` accepted), or a change
-//!   event of another kind, is ignored.
+//! - A non-TypeScript change (`.ts`/`.tsx`/`.mts`/`.cts` accepted), a remove,
+//!   or a change event of another kind is ignored. A create or rename path that
+//!   is not a file on disk is not compiled (the old name of a rename).
 //! - Watcher creation and watch errors are returned directly (mechanism:
 //!   `anyhow::Result`).
 
@@ -477,6 +479,138 @@ mod Test {
 		assert!(Seen.contains(&"First.ts".to_string()));
 
 		assert!(Seen.contains(&"Second.ts".to_string()));
+	}
+
+	/// A newly created or renamed TypeScript file is a rebuild trigger; a
+	/// removed file and an untyped event are not.
+	#[test]
+	fn create_and_rename_are_triggers_for_typescript_only() {
+		let mut Create = notify::Event::new(notify::EventKind::Create(
+			notify::event::CreateKind::File,
+		));
+
+		Create.paths = vec![PathBuf::from("New.ts")];
+
+		assert!(
+			Delivery::Trigger::Fn(&Create),
+			"a created .ts file must trigger a rebuild"
+		);
+
+		let mut Rename = notify::Event::new(notify::EventKind::Modify(
+			notify::event::ModifyKind::Name(notify::event::RenameMode::Both),
+		));
+
+		Rename.paths = vec![PathBuf::from("Old.ts"), PathBuf::from("New.ts")];
+
+		assert!(
+			Delivery::Trigger::Fn(&Rename),
+			"a renamed .ts file must trigger a rebuild"
+		);
+
+		let mut Remove = notify::Event::new(notify::EventKind::Remove(
+			notify::event::RemoveKind::File,
+		));
+
+		Remove.paths = vec![PathBuf::from("Gone.ts")];
+
+		assert!(
+			!Delivery::Trigger::Fn(&Remove),
+			"a removed file must not trigger a rebuild"
+		);
+
+		assert!(
+			!Delivery::Trigger::Fn(&Event()),
+			"an untyped event must not trigger a rebuild"
+		);
+	}
+
+	/// A create event rebuilds the new file; the old path of a rename that no
+	/// longer exists is skipped instead of failing a rebuild.
+	#[tokio::test]
+	async fn watch_rebuilds_a_created_file_and_skips_a_vanished_rename_path() {
+		let Directory = tempfile::tempdir().expect("temp dir");
+
+		let File = Directory.path().join("New.ts");
+
+		std::fs::write(&File, "export const Value = 1;\n")
+			.expect("write new file");
+
+		let (Send, Receive) =
+			tokio::sync::mpsc::channel(Delivery::Capacity::Const);
+
+		let Pending = Delivery::Pending::Struct::Fn();
+
+		let Stop = Arc::new(Notify::new());
+
+		let Recorder =
+			Arc::new(Recorded { Seen:Arc::new(Mutex::new(Vec::new())) });
+
+		let Seen = Recorder.Seen.clone();
+
+		let mut Created = notify::Event::new(notify::EventKind::Create(
+			notify::event::CreateKind::File,
+		));
+
+		Created.paths = vec![File.clone()];
+
+		Send.send(Ok(Created)).await.unwrap();
+
+		let mut Renamed = notify::Event::new(notify::EventKind::Modify(
+			notify::event::ModifyKind::Name(notify::event::RenameMode::Both),
+		));
+
+		Renamed.paths = vec![
+			Directory.path().join("Gone.ts"),
+			Directory.path().join("AlsoGone.ts"),
+		];
+
+		Send.send(Ok(Renamed)).await.unwrap();
+
+		let Builder = Recorder.clone();
+
+		let TaskStop = Stop.clone();
+
+		let Running = tokio::spawn(async move {
+			Loop::Fn(
+				Receive,
+				Pending,
+				TaskStop,
+				crate::Configuration::Request::Compile::Struct::default(),
+				Builder.as_ref(),
+			)
+			.await
+		});
+
+		let Waited = timeout(Duration::from_secs(5), async {
+			loop {
+				if !Seen.lock().unwrap().is_empty() {
+					break;
+				}
+
+				tokio::time::sleep(Duration::from_millis(5)).await;
+			}
+		})
+		.await;
+
+		// Give the loop a moment to drain the rename event as well.
+		tokio::time::sleep(Duration::from_millis(50)).await;
+
+		Stop.notify_one();
+
+		assert!(Waited.is_ok(), "the created file was not rebuilt");
+
+		Running
+			.await
+			.expect("the loop task panicked")
+			.expect("the watcher reported a failure");
+
+		let Seen = Seen.lock().unwrap().clone();
+
+		assert_eq!(
+			Seen,
+			vec![File.to_string_lossy().to_string()],
+			"only the existing created file is rebuilt"
+		);
 	}
 
 	use std::{

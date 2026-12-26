@@ -12,6 +12,9 @@
 //! - A second argument that is not a string literal may have effects and is
 //!   left unchanged; a `localize2` call without a string-literal default is
 //!   left unchanged.
+//! - A nested `localize`/`localize2` call in a trailing argument is rewritten
+//!   recursively before the argument text is embedded in the outer call's
+//!   replacement.
 
 impl<'a> Struct<'a> {
 	/// The replacement for one call, or `None` when the call is not ours.
@@ -57,6 +60,28 @@ impl<'a> Struct<'a> {
 			})
 			.collect::<Vec<_>>()
 			.join(", ");
+
+		// A trailing argument can itself be a localization call: rewrite it
+		// with the same bundle before its text is embedded in this call's
+		// replacement, so the emitted expression never refers to the loader's
+		// `localize` that an inlined build does not ship. The argument list is
+		// wrapped as array elements so a spread argument, an object literal or
+		// a comma sequence parses as expressions rather than as statements.
+		let Args_Text = match Trailing.is_empty() {
+			true => Args_Text,
+
+			false => {
+				let Wrapped = format!("[{Args_Text}]");
+
+				let Rewritten = Rewrite(&Wrapped, self.Bundle);
+
+				Rewritten
+					.strip_prefix('[')
+					.and_then(|Rest| Rest.strip_suffix(']'))
+					.map(str::to_string)
+					.unwrap_or(Args_Text)
+			},
+		};
 
 		let Static = match Trailing.is_empty() {
 			true => Some(Vec::new()),
@@ -153,5 +178,6 @@ use crate::NLS::{
 	Replace::{
 		Contract::{Format_One, Format_Two},
 		Format::{Escape, Format_Message, Static_Argument},
+		Rewrite::Fn::Fn as Rewrite,
 	},
 };

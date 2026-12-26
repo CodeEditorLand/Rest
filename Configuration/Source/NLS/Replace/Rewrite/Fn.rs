@@ -9,8 +9,11 @@
 //!
 //! ## Limits
 //!
-//! - Parse diagnostics are ignored; a nested call inside an inlined call's
-//!   arguments is left as written.
+//! - Parse diagnostics are ignored.
+//! - A nested call in a trailing argument of a replaced call is rewritten
+//!   through this same function before the outer replacement embeds the
+//!   argument text; a nested call in a position the outer call leaves unchanged
+//!   is found by this walk and replaced on its own.
 
 /// Replace every known localization call with its translated value.
 pub fn Fn(Source:&str, Bundle:&BBTreeMap<String, String>) -> String {

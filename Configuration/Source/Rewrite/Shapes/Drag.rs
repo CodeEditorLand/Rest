@@ -3,11 +3,13 @@
 //! ## Contract
 //!
 //! - `Selectors`: the two selector lists a build extracts - `Drag` (rules
-//!   declaring `-webkit-app-region: drag`) and `NoDrag` (`no-drag`).
+//!   declaring `-webkit-app-region: drag` or `app-region: drag`) and `NoDrag`
+//!   (`no-drag`).
 //! - `Extract(Root: &Path) -> Selectors`: walks `<Root>` for `.css` files,
 //!   parses each with `lightningcss`, and collects the selector text of every
-//!   style rule whose declarations carry `-webkit-app-region: drag` or
-//!   `no-drag`, including rules nested in at-rules, deduplicated in walk order.
+//!   style rule whose declarations carry `-webkit-app-region` or `app-region`
+//!   with `drag` or `no-drag`, including rules nested in at-rules, deduplicated
+//!   in walk order.
 //! - `Values(&Selectors) -> [(&'static str, String); 2]`: the two placeholder
 //!   names `Rewrite::Shapes::Program` renders the `Drag` payload with
 //!   (`__LAND_DRAG_SELECTORS__`, `__LAND_NO_DRAG_SELECTORS__`) and their JSON
@@ -26,8 +28,8 @@
 //! ## Limits
 //!
 //! - Selector text is lightningcss's serialization, not the source spelling.
-//! - Only `-webkit-app-region` is read; the unprefixed `app-region` is not
-//!   recognised.
+//! - Both the prefixed `-webkit-app-region` and the unprefixed `app-region` are
+//!   read; the first `drag`/`no-drag` declaration in a rule decides its bucket.
 //! - The value must serialize to exactly `drag` or `no-drag`; a `var()` or
 //!   other token list is ignored.
 //!
@@ -41,3 +43,6 @@ pub mod Scanning;
 
 pub use Tokens::*;
 pub use Scanning::*;
+
+#[cfg(test)]
+mod Tests;

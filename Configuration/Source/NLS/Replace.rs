@@ -32,8 +32,9 @@
 //! - Parses `<Source>` as TypeScript and ignores parse diagnostics; it does not
 //!   resolve keys built at run time or calls whose key or message is not a
 //!   literal.
-//! - A nested `localize` call inside an inlined call's arguments is left as
-//!   written; the outer call is the one replaced.
+//! - A nested `localize`/`localize2` call in a trailing argument of a replaced
+//!   call is rewritten recursively before the argument text is embedded in the
+//!   outer replacement.
 //! - Does not reproduce the pseudo-localization arm of `_format`.
 //! - Does not update source maps.
 //! - A numeric literal argument whose magnitude JavaScript renders in exponent
@@ -51,3 +52,6 @@ pub mod Contract;
 pub mod Format;
 
 pub mod Rewrite;
+
+#[cfg(test)]
+mod Tests;

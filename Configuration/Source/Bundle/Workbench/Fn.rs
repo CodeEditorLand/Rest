@@ -182,6 +182,8 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 
 			Platform:Some(Platform::Browser),
 
+			Target:None,
+
 			Minify:Request.Minify.unwrap_or(false),
 
 			TreeShaking:true,

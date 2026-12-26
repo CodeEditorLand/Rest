@@ -37,8 +37,9 @@ pub fn Fn(Root:&Path) -> Selectors {
 			},
 		};
 
-		// Fast pre-check: most sheets carry no drag declaration at all.
-		if !Text.contains("-webkit-app-region") {
+		// Fast pre-check: most sheets carry no drag declaration at all. The
+		// substring also matches the prefixed `-webkit-app-region` spelling.
+		if !Text.contains("app-region") {
 			continue;
 		}
 

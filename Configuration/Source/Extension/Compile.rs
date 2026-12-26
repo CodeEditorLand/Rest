@@ -636,6 +636,8 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 
 		Platform:Some(rolldown::Platform::Node),
 
+		Target:None,
+
 		Minify:false,
 
 		TreeShaking:false,

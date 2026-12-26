@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Coalesce(&self, <Result>)`: merges one overflow event into the slot,
-//!   merging two trigger paths into one event and letting a trigger outrank a
-//!   queued non-trigger, then wakes the loop.
+//!   merging two trigger events' paths into the first event and letting a
+//!   trigger outrank a queued non-trigger, then wakes the loop.
 //!
 //! ## Limits
 //!

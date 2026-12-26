@@ -18,8 +18,8 @@
 //!
 //! ## Limits
 //!
-//! - `Metric.Error` is not incremented; failed compiles return before totals
-//!   are updated.
+//! - `Metric.Error` is incremented for a failed compile; `Count`, `Elapsed` and
+//!   `Waiting` are updated only for a successful one.
 //! - Lock poisoning panics at `self.Metric.lock().unwrap()`.
 
 impl Struct {
@@ -89,70 +89,86 @@ impl Struct {
 	) -> anyhow::Result<String> {
 		let Begin = Instant::now();
 
-		let Emitted = {
-			let Parser = Configuration::Stage::Parse::Struct::Fn(&self.Config);
+		// The body lives in one closure so a failed parse, transform, emit,
+		// format or write reaches the single `Error` counter below instead of
+		// returning past it.
+		let Result = (|| -> anyhow::Result<String> {
+			let Emitted = {
+				let Parser =
+					Configuration::Stage::Parse::Struct::Fn(&self.Config);
 
-			let Options =
-				Configuration::Stage::Transform::Struct::Fn(&self.Config);
+				let Options =
+					Configuration::Stage::Transform::Struct::Fn(&self.Config);
 
-			let Generator =
-				Configuration::Stage::Generate::Struct::Fn(&self.Config);
+				let Generator =
+					Configuration::Stage::Generate::Struct::Fn(&self.Config);
 
-			// Parse, transform and generate in one scope. The AST never
-			// outlives the allocator it borrows, so no lifetime has to be
-			// extended and no `unsafe` is needed to say so.
-			#[cfg(feature = "RestReactorBuild")]
-			let Generated = match Rebase {
-				Some(Rebase) => {
-					Parse::CompileRebased(
-						&Input, FilePath, &Parser, &Options, Output,
-						&Generator, Rebase,
-					)?
-				},
+				// Parse, transform and generate in one scope. The AST never
+				// outlives the allocator it borrows, so no lifetime has to be
+				// extended and no `unsafe` is needed to say so.
+				#[cfg(feature = "RestReactorBuild")]
+				let Generated = match Rebase {
+					Some(Rebase) => {
+						Parse::CompileRebased(
+							&Input, FilePath, &Parser, &Options, Output,
+							&Generator, Rebase,
+						)?
+					},
 
-				None => {
-					Parse::Compile(
-						&Input, FilePath, &Parser, &Options, Output, &Generator,
-					)?
-				},
+					None => {
+						Parse::Compile(
+							&Input, FilePath, &Parser, &Options, Output,
+							&Generator,
+						)?
+					},
+				};
+
+				#[cfg(not(feature = "RestReactorBuild"))]
+				let Generated = Parse::Compile(
+					&Input, FilePath, &Parser, &Options, Output, &Generator,
+				)?;
+
+				Emit::Fn::Fn(Generated.Code, Generated.Map, Output)
 			};
 
-			#[cfg(not(feature = "RestReactorBuild"))]
-			let Generated = Parse::Compile(
-				&Input, FilePath, &Parser, &Options, Output, &Generator,
-			)?;
+			let Emitted = match self.Config.Generated {
+				true => Formatted::Fn(Emitted, Output)?,
 
-			Emit::Fn::Fn(Generated.Code, Generated.Map, Output)
-		};
+				false => Emitted,
+			};
 
-		let Emitted = match self.Config.Generated {
-			true => Formatted::Fn(Emitted, Output)?,
+			Write::Fn(Output, &Emitted.Code, &Emitted.Map)?;
 
-			false => Emitted,
-		};
+			{
+				// The wait is measured, not assumed: the counter is shared by
+				// every worker, and a build that spends its time queueing here
+				// looks exactly like a build whose files got slower.
+				let LockStarted = std::time::Instant::now();
 
-		Write::Fn(Output, &Emitted.Code, &Emitted.Map)?;
+				let mut Totals = self.Metric.lock().unwrap();
 
-		{
-			// The wait is measured, not assumed: the counter is shared by every
-			// worker, and a build that spends its time queueing here looks
-			// exactly like a build whose files got slower.
-			let LockStarted = std::time::Instant::now();
+				let Waited = LockStarted.elapsed();
 
-			let mut Totals = self.Metric.lock().unwrap();
+				Totals.Count += 1;
 
-			let Waited = LockStarted.elapsed();
+				Totals.Elapsed += Begin.elapsed();
 
-			Totals.Count += 1;
+				Totals.Waiting += Waited;
+			}
 
-			Totals.Elapsed += Begin.elapsed();
+			Ok(R!(Output |> Lossy))
+		})();
 
-			Totals.Waiting += Waited;
+		if Result.is_err() {
+			self.Metric.lock().unwrap().Error += 1;
 		}
 
-		Ok(R!(Output |> Lossy))
+		Result
 	}
 }
+
+#[cfg(test)]
+mod Tests;
 
 use std::{path::Path, time::Instant};
 

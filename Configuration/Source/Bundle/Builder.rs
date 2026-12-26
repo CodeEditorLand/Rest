@@ -21,7 +21,9 @@
 //!
 //! - `Whole` produces no concatenated source map (`SourceMapPath` is `None`);
 //!   per-module maps are written by `Single` and the Rolldown fallback.
-//! - `Collect` extracts import specifiers by scanning lines, not by parsing.
+//! - `Collect` walks the OXC AST for static imports, re-exports, literal
+//!   dynamic imports and literal `require()` calls; a computed specifier is not
+//!   recorded.
 //! - `Shake` drops comment and empty lines only; it is not a real tree shaker.
 //! - `Mode::Watch` runs `Whole` once; this layer drives no watcher loop. The
 //!   vendored `rolldown` crate exposes no watcher API (`rolldown_watcher` is a
@@ -35,6 +37,9 @@ pub mod Emit;
 pub mod Entry;
 
 pub mod Query;
+
+#[cfg(test)]
+mod Tests;
 
 /// Builds bundles from the configured entries.
 pub struct Struct {

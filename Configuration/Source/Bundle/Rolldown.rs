@@ -6,9 +6,9 @@
 //! - `Struct::Build(&self, &Configuration::Stage::Bundle::Struct) ->
 //!   anyhow::Result<Outcome::Struct>`: maps the bundle configuration (entries,
 //!   output directory, file pattern, format, platform, minification, tree
-//!   shaking, source maps, externals, aliases, defines, banner, keep-names and
-//!   chunk splitting) to `Bundler::Options::Struct`, runs Rolldown, and returns
-//!   the bundled file list and output directory.
+//!   shaking, source maps, target, externals, aliases, defines, banner,
+//!   keep-names and chunk splitting) to `Bundler::Options::Struct`, runs
+//!   Rolldown, and returns the bundled file list and output directory.
 //! - Refuses a Rolldown build or write failure as `anyhow::Error` naming the
 //!   entries (mechanism: `Result`).
 //! - Refuses an unknown `Format` or `Platform` spelling as `anyhow::Error`
@@ -23,12 +23,17 @@
 //!   depend on. Rest's `CLI::Run::Build::Watch` owns live watching.
 //! - `SplitChunks` maps to Rolldown's `code_splitting` gate: true keeps
 //!   automatic shared chunks, false inlines dynamic imports into the entry.
-//! - `Target` and `Declarations` are not mapped: `Bundler::Options::Struct` has
-//!   no target field, and this pass emits no declaration files.
+//! - `Target` is mapped into Rolldown's transform target, so the emitted
+//!   JavaScript is lowered to the configured environment; Rolldown refuses an
+//!   unknown target spelling.
+//! - `Declarations` is not mapped: this pass emits no declaration files.
 
 pub mod Build;
 
 pub mod New;
+
+#[cfg(test)]
+mod Tests;
 
 /// The Rolldown bundler wrapper.
 pub struct Struct;

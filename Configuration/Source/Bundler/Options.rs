@@ -20,6 +20,10 @@ pub struct Struct {
 	/// Target platform.
 	pub Platform:Option<Platform>,
 
+	/// Target environment for Rolldown's transform (for example `esnext` or
+	/// `es2015`); `None` keeps Rolldown's default (`esnext`).
+	pub Target:Option<String>,
+
 	/// Minify the output.
 	pub Minify:bool,
 

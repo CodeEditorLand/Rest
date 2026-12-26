@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - Declares the entry helpers: `Add` (add an entry point), `Collect` (the
-//!   imports one entry names), `Compile` (one entry through `Compiler`) and
-//!   `Destination` (the output path of one entry).
+//!   imports one entry names), `Imports` (the AST specifier walk `Collect`
+//!   uses), `Compile` (one entry through `Compiler`) and `Destination` (the
+//!   output path of one entry).
 //!
 //! ## Limits
 //!
@@ -17,3 +18,5 @@ pub mod Collect;
 pub mod Compile;
 
 pub mod Destination;
+
+pub mod Imports;

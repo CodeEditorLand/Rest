@@ -151,6 +151,10 @@ pub enum Enum {
 		#[arg(long = "Platform", default_value = "node", alias = "platform")]
 		Platform:String,
 
+		/// Target environment for the transform (for example esnext, es2015)
+		#[arg(long = "Target", default_value = "esnext", alias = "target")]
+		Target:String,
+
 		/// Minify the output
 		#[arg(long = "Minify", alias = "minify")]
 		Minify:bool,

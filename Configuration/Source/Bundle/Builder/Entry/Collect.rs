@@ -2,13 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Collect(&mut self, &Path) -> anyhow::Result<()>`: scans the entry's lines
-//!   for `import ... from "..."` specifiers and stores them in the module graph
-//!   under the entry's lossy path.
+//! - `Collect(&mut self, &Path) -> anyhow::Result<()>`: parses the entry with
+//!   the OXC parser and stores every module specifier the AST names in the
+//!   module graph under the entry's lossy path.
+//! - `MUST` record a static import, re-export, side-effect import, literal
+//!   dynamic `import()` and literal `require()`/`importAMDNodeModule()` call
+//!   (mechanism: `Imports::Fn` walks the AST).
 //!
 //! ## Limits
 //!
-//! - Extracts import specifiers by scanning lines, not by parsing.
+//! - A computed specifier is not recorded; parse diagnostics are ignored and
+//!   the statements the parser recovered are still walked.
 
 impl Struct {
 	/// Collect the imports one entry names.
@@ -19,43 +23,7 @@ impl Struct {
 	) -> anyhow::Result<()> {
 		let Text = Read!(Source);
 
-		let mut Dependencies = Vec::new();
-
-		for Line in Text.lines() {
-			let Trimmed = Line.trim();
-
-			match Trimmed.starts_with("import ") {
-				true => {
-					match Trimmed.find("from") {
-						Some(At) => {
-							let Rest = &Trimmed[At + 4..];
-
-							match Rest.find('"') {
-								Some(Open) => {
-									match Rest[Open + 1..].find('"') {
-										Some(Close) => {
-											Dependencies.push(
-												Rest[Open + 1
-													..Open + 1 + Close]
-													.to_string(),
-											);
-										},
-
-										None => {},
-									}
-								},
-
-								None => {},
-							}
-						},
-
-						None => {},
-					}
-				},
-
-				false => {},
-			}
-		}
+		let Dependencies = super::Imports::Fn(&Text, Source);
 
 		self.ModuleGraph.insert(R!(Source |> Lossy), Dependencies);
 

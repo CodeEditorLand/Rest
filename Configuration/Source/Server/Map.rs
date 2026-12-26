@@ -3,21 +3,29 @@
 //! ## Contract
 //!
 //! - `Fn(&[PathBuf]) -> anyhow::Result<usize>`: for each rewritten module,
-//!   removes the sibling `<module>.map` when present and strips a trailing `//#
-//!   sourceMappingURL=` or `//@ sourceMappingURL=` line through
-//!   `Strip::SourceMap::Fn`, returning the number of maps removed.
+//!   removes the sibling `<module>.map` when present, removes a differently
+//!   named map the module's trailing `sourceMappingURL` comment references when
+//!   that reference stays inside the module's own directory and names a `.map`
+//!   file, and strips a trailing `//# sourceMappingURL=` or `//@
+//!   sourceMappingURL=` (or block) comment through `Strip::SourceMap::Fn`,
+//!   returning the number of maps removed.
 //! - `MUST` treat a missing map as the normal off state, not a defect
 //!   (mechanism: the `ErrorKind::NotFound` match).
-//! - `MUST` remove the comment once the map is gone, so the module does not
-//!   point at a missing file (mechanism: `Strip::SourceMap::Fn(&Text, false)`
-//!   and `Write!`).
+//! - `MUST` remove the comment once the referenced map is gone, so the module
+//!   does not point at a missing file (mechanism: `Strip::SourceMap::Fn(&Text,
+//!   false)` and `Write!`).
+//! - `MUST` leave a comment that names a map outside the module's directory
+//!   (`../`, an absolute path or a URL with a scheme) untouched, and MUST NOT
+//!   remove a file outside that directory: only local relative `.map` paths are
+//!   candidates (mechanism: `Reference::Fn`).
 //! - Refuses a map that cannot be removed, or a module that cannot be read or
 //!   rewritten, as `Err` (mechanism: `anyhow::Result`).
 //!
 //! ## Limits
 //!
-//! - Only the map beside each given module is considered; a map named by
-//!   another path is not removed.
+//! - Only the map beside each given module and the local `.map` file its
+//!   trailing comment names are considered; an external URL or a path that
+//!   climbs out of the module's directory is left in place.
 //! - Counts removed maps only: a module whose comment was stripped without a
 //!   map is not counted.
 //!
@@ -35,34 +43,39 @@ pub fn Fn(Written:&[PathBuf]) -> anyhow::Result<usize> {
 	let mut Dropped = 0usize;
 
 	for Module in Written {
-		let Map = format!("{}.map", Module.display());
+		let Text = std::fs::read_to_string(Module).map_err(|Why| {
+			anyhow::anyhow!("Cannot read {}: {}", Module.display(), Why)
+		})?;
 
-		match std::fs::remove_file(&Map) {
-			Ok(()) => {
-				Dropped += 1;
-			},
+		let Sibling = PathBuf::from(format!("{}.map", Module.display()));
 
-			Err(Why) => {
-				match Why.kind() == std::io::ErrorKind::NotFound {
-					true => {},
-
-					false => {
-						return Err(anyhow::anyhow!(
-							"Cannot remove {}: {}",
-							Map,
-							Why
-						));
-					},
-				}
-			},
+		if Remove(&Sibling)? {
+			Dropped += 1;
 		}
 
-		match crate::Strip::SourceMap::Fn(
-			&std::fs::read_to_string(Module).map_err(|Why| {
-				anyhow::anyhow!("Cannot read {}: {}", Module.display(), Why)
-			})?,
-			false,
-		) {
+		let Keep = match Reference(&Text) {
+			Some(Reference) => {
+				match Local(Module, &Reference) {
+					Some(Target) => {
+						if Target != Sibling && Remove(&Target)? {
+							Dropped += 1;
+						}
+
+						false
+					},
+
+					None => true,
+				}
+			},
+
+			None => false,
+		};
+
+		if Keep {
+			continue;
+		}
+
+		match crate::Strip::SourceMap::Fn(&Text, false) {
 			Some(Each) => {
 				Write!(Module, Each);
 			},
@@ -74,4 +87,114 @@ pub fn Fn(Written:&[PathBuf]) -> anyhow::Result<usize> {
 	Ok(Dropped)
 }
 
-use std::path::PathBuf;
+/// Remove one map file; a missing map is the normal off state.
+///
+/// Returns whether a file was removed.
+fn Remove(Map:&PathBuf) -> anyhow::Result<bool> {
+	match std::fs::remove_file(Map) {
+		Ok(()) => Ok(true),
+
+		Err(Why) => {
+			match Why.kind() == std::io::ErrorKind::NotFound {
+				true => Ok(false),
+
+				false => {
+					Err(anyhow::anyhow!(
+						"Cannot remove {}: {}",
+						Map.display(),
+						Why
+					))
+				},
+			}
+		},
+	}
+}
+
+/// The source-map URL a module's trailing comment names.
+fn Reference(Text:&str) -> Option<String> {
+	let Trimmed = Text.trim_end_matches(['\n', '\r']);
+
+	let Last = Trimmed.rfind('\n').map(|Each| Each + 1).unwrap_or(0);
+
+	let Line = Trimmed[Last..].trim();
+
+	let Prefix = [
+		"//# sourceMappingURL=",
+		"//@ sourceMappingURL=",
+		"/*# sourceMappingURL=",
+		"/*@ sourceMappingURL=",
+	];
+
+	let Matched = Prefix.iter().any(|Each| Line.starts_with(*Each))
+		&& (Line.starts_with("//") || Line.ends_with("*/"));
+
+	if !Matched {
+		return None;
+	}
+
+	let Value = Prefix
+		.iter()
+		.find_map(|Each| Line.strip_prefix(*Each))?
+		.trim_end_matches("*/")
+		.trim();
+
+	match Value.is_empty() {
+		true => None,
+
+		false => Some(Value.to_string()),
+	}
+}
+
+/// Resolve a local relative `.map` reference inside the module's directory.
+///
+/// Returns `None` for a URL with a scheme, an absolute path, a path that
+/// climbs out of the module's directory, a non-`.map` target or an empty
+/// reference, so such a reference is never removed.
+fn Local(Module:&Path, Reference:&str) -> Option<PathBuf> {
+	let Reference = Reference.split(['?', '#']).next().unwrap_or("").trim();
+
+	if Reference.is_empty()
+		|| Reference.contains('\0')
+		|| Reference.starts_with('/')
+		|| Reference.starts_with('\\')
+	{
+		return None;
+	}
+
+	// A scheme (`https:`, `data:`, `file:`) or a Windows drive prefix is not a
+	// relative path inside the module's directory.
+	if Reference.contains(':') {
+		return None;
+	}
+
+	let Parent = Module.parent()?;
+
+	let mut Target = Parent.to_path_buf();
+
+	for Segment in Reference.split(['/', '\\']) {
+		match Segment {
+			"" | "." => {},
+
+			".." => {
+				return None;
+			},
+
+			Other => {
+				Target.push(Other);
+			},
+		}
+	}
+
+	let Map = Target.extension().and_then(|Each| Each.to_str()) == Some("map");
+
+	match Map {
+		true => Some(Target),
+
+		false => None,
+	}
+}
+
+use std::path::{Path, PathBuf};
+
+#[cfg(test)]
+mod Tests;

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: the bundle request - entry, output file, format, platform,
-//!   minify, source maps, externals, defines and define file, aliases, banner
-//!   and keep-names.
+//!   target, minify, source maps, externals, defines and define file, aliases,
+//!   banner and keep-names.
 //! - `Fn(&Struct) -> anyhow::Result<()>`: maps the request to
 //!   `Bundler::Options::Struct` and runs Rolldown; refuses an unknown format or
 //!   platform, a malformed define, or a Rolldown failure (mechanism:
@@ -30,6 +30,9 @@ pub struct Struct {
 
 	/// Target platform (`node`, `browser`, `neutral`).
 	pub Platform:String,
+
+	/// Target environment for the transform (for example `esnext`, `es2015`).
+	pub Target:String,
 
 	/// Minify the output.
 	pub Minify:bool,

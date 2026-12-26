@@ -7,8 +7,8 @@
 //! - `Struct::Fn(Config) -> Struct`: builds a compiler with zeroed totals.
 //! - `Compile(&self, <FilePath>, <Input>, <Output>) -> Result<String>`: parses,
 //!   transforms, generates and emits one source in a single scope, writes the
-//!   output and map, records `Count`/`Elapsed`/`Waiting`, and returns the lossy
-//!   output path (`anyhow::Result<String>`).
+//!   output and map, records `Count`/`Elapsed`/`Waiting` on success and `Error`
+//!   on failure, and returns the lossy output path (`anyhow::Result<String>`).
 //! - `MUST NOT` let the AST outlive its allocator: parse, transform and
 //!   generate share one scope (mechanism: `Stage::Parse::Compile` owns the
 //!   `Allocator`).
@@ -17,8 +17,8 @@
 //!
 //! ## Limits
 //!
-//! - `Metric.Error` is not incremented; failed compiles return before totals
-//!   are updated.
+//! - A failed compile increments `Metric.Error` only; `Count`, `Elapsed` and
+//!   `Waiting` are updated for successful compiles.
 //! - Lock poisoning panics at `self.Metric.lock().unwrap()`.
 
 /// The build script's content-addressed compile cache, for library tests.

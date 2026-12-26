@@ -3,10 +3,12 @@
 /// The selector lists extracted from the tree's CSS.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Struct {
-	/// Selectors whose rule declares `-webkit-app-region: drag`.
+	/// Selectors whose rule declares `-webkit-app-region: drag` or
+	/// `app-region: drag`.
 	pub Drag:Vec<String>,
 
-	/// Selectors whose rule declares `-webkit-app-region: no-drag`.
+	/// Selectors whose rule declares `-webkit-app-region: no-drag` or
+	/// `app-region: no-drag`.
 	pub NoDrag:Vec<String>,
 }
 

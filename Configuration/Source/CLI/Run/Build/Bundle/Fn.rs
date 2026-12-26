@@ -95,6 +95,8 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 
 		Platform:Some(Platform),
 
+		Target:Some(Options.Target.clone()),
+
 		Minify:Options.Minify,
 
 		TreeShaking:true,

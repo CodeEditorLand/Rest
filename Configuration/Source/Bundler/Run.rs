@@ -72,6 +72,23 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 			false => Some(Options.Define.iter().cloned().collect()),
 		};
 
+	// The configured target reaches OXC through Rolldown's transform options.
+	// An empty target is the default (`esnext`); any other spelling is handed
+	// to Rolldown, which refuses one it cannot resolve instead of silently
+	// emitting the default.
+	let Transform:Option<rolldown::BundlerTransformOptions> =
+		match Options.Target.as_deref().map(str::trim) {
+			Some(Target) if !Target.is_empty() => {
+				Some(rolldown::BundlerTransformOptions {
+					target:Some(rolldown::Either::Left(Target.to_string())),
+
+					..Default::default()
+				})
+			},
+
+			_ => None,
+		};
+
 	let mut Bundler = Bundler::new(BundlerOptions {
 		input:Some(
 			Options
@@ -92,6 +109,8 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 		external:External,
 
 		platform:Options.Platform,
+
+		transform:Transform,
 
 		dir:Options
 			.OutDir

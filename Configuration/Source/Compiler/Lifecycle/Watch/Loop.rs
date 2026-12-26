@@ -4,9 +4,9 @@
 //!
 //! - `Fn(Build, Receive, Pending, Stop, Options, Builder) ->
 //!   anyhow::Result<()>`: selects on the stop signal, the bounded watcher
-//!   channel and the coalescing overflow slot, and rebuilds once per
-//!   `Modify(Data)` event whose path ends in `.ts`, until `Stop` fires or the
-//!   channel closes.
+//!   channel and the coalescing overflow slot, and rebuilds once per TypeScript
+//!   path of a create, data-modification or rename event, until `Stop` fires or
+//!   the channel closes.
 //! - `MUST` keep listening after a compile error: `Failure::Enum::Diagnostic`
 //!   is logged per diagnostic and the loop continues (mechanism: `match`).
 //! - `MUST` end on a closed channel: `Receive.recv()` returning `None` drains a
@@ -20,9 +20,11 @@
 //!
 //! ## Limits
 //!
-//! - Only `notify::EventKind::Modify(ModifyKind::Data(_))` on a TypeScript path
-//!   (`.ts`, `.tsx`, `.mts`, `.cts`) triggers a rebuild; other event kinds and
-//!   extensions are ignored.
+//! - A create, a `Modify(Data)` or a rename on a TypeScript path (`.ts`,
+//!   `.tsx`, `.mts`, `.cts`) triggers a rebuild; other event kinds and
+//!   extensions are ignored. A create or rename path is rebuilt only when it is
+//!   a file on disk, so the old name of a rename is not compiled; a remove does
+//!   not trigger, because the loop does not delete compiled output.
 //! - A watcher error (`Err` from the channel) is logged and does not end the
 //!   loop.
 //! - A coalesced overflow event carries the merged paths of the triggers that
@@ -84,63 +86,36 @@ pub(crate) async fn Fn<Build:Rebuild::Trait>(
 
 		match Result {
 			Ok(Event) => {
-				match Event.kind {
-					notify::EventKind::Modify(
-						notify::event::ModifyKind::Data(_),
-					) => {
-						for Path in Event.paths {
-							match Path
-								.extension()
-								.and_then(|Each| Each.to_str())
-								.is_some_and(|Each| {
-									matches!(Each, "ts" | "tsx" | "mts" | "cts")
-								}) {
-								true => {
-									let Options =
-										Configuration::Request::Compile::Struct {
-											Entry:vec![vec![R!(Path |> Lossy)]],
-											..Options.clone()
-										};
+				for Path in Delivery::Trigger::Paths(&Event) {
+					let Options = Configuration::Request::Compile::Struct {
+						Entry:vec![vec![R!(Path |> Lossy)]],
+						..Options.clone()
+					};
 
-									match Builder.Fn(Options).await {
-										// The source did not compile:
-										// the user is waiting for this
-										// answer, so it is reported and
-										// the loop keeps listening.
-										Err(Failure::Enum::Diagnostic(All)) => {
-											for Each in All {
-												tracing::error!(
-													"Watch: {}",
-													Each
-												);
-											}
-										},
-
-										// The build itself cannot run.
-										// Every later write would fail
-										// the same way, so it is
-										// reported once and the loop
-										// ends instead of repeating it.
-										Err(Failure::Enum::Pipeline(Cause)) => {
-											tracing::error!(
-												"Watch: rebuild could \
-												 not run, stopping \
-												 the watcher: {Cause}"
-											);
-
-											return Err(Cause);
-										},
-
-										Ok(()) => {},
-									}
-								},
-
-								false => {},
+					match Builder.Fn(Options).await {
+						// The source did not compile: the user is waiting for
+						// this answer, so it is reported and the loop keeps
+						// listening.
+						Err(Failure::Enum::Diagnostic(All)) => {
+							for Each in All {
+								tracing::error!("Watch: {}", Each);
 							}
-						}
-					},
+						},
 
-					_ => {},
+						// The build itself cannot run. Every later write would
+						// fail the same way, so it is reported once and the
+						// loop ends instead of repeating it.
+						Err(Failure::Enum::Pipeline(Cause)) => {
+							tracing::error!(
+								"Watch: rebuild could not run, stopping the \
+								 watcher: {Cause}"
+							);
+
+							return Err(Cause);
+						},
+
+						Ok(()) => {},
+					}
 				}
 			},
 
