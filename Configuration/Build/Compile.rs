@@ -1,7 +1,17 @@
 //! # Build::Compile: compile one TypeScript source to JavaScript
 
+/// Content-addressed compile cache (active only with `LAND_REACTOR_BUILD=1`).
+#[path = "Cache.rs"]
+pub(super) mod Cache;
+
 /// Compile one TypeScript source to JavaScript with the OXC pipeline, watching
 /// the source.
+///
+/// With `LAND_REACTOR_BUILD=1` the compile is content-addressed through
+/// `Cache`: an unchanged source, format and generator with a verified output
+/// is skipped, and a missing or altered output is restored from the cached
+/// object or recompiled. Without the gate the existing compile and write run
+/// unchanged.
 pub(super) fn Fn(
 	Directives:&mut Build,
 
@@ -14,6 +24,22 @@ pub(super) fn Fn(
 	Directives.Watch(&File.display().to_string());
 
 	let Source = std::fs::read_to_string(File)?;
+
+	let Cached = Cache::Session::Of(File, Out, Format, Source.as_bytes());
+
+	if let Some(Session) = &Cached {
+		match Session.Begin() {
+			Cache::Decision::Hit => return Ok(()),
+
+			Cache::Decision::Restore(Bytes) => {
+				Session.Restore(&Bytes)?;
+
+				return Ok(());
+			},
+
+			Cache::Decision::Compile => {},
+		}
+	}
 
 	let FilePath = File.display().to_string();
 
@@ -126,11 +152,15 @@ pub(super) fn Fn(
 		.build(&Program)
 		.code;
 
-	if let Some(Parent) = Out.parent() {
-		std::fs::create_dir_all(Parent)?;
-	}
+	if let Some(Session) = &Cached {
+		Session.Finish(Code.as_bytes())?;
+	} else {
+		if let Some(Parent) = Out.parent() {
+			std::fs::create_dir_all(Parent)?;
+		}
 
-	std::fs::write(Out, Code)?;
+		std::fs::write(Out, Code)?;
+	}
 
 	use oxc_allocator::Allocator;
 	use oxc_codegen::{Codegen, CodegenOptions, CommentOptions, LegalComment};

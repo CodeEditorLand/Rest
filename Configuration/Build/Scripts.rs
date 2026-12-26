@@ -22,6 +22,10 @@ pub(super) fn Fn(
 		&PathBuf::from(std::env::var("OUT_DIR")?),
 	)?;
 
+	// One summary line after the last compile stage, only when the reactor
+	// build gate is on.
+	super::Compile::Cache::Report();
+
 	use std::path::PathBuf;
 
 	Ok(())

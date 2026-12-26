@@ -21,6 +21,9 @@
 //!   are updated.
 //! - Lock poisoning panics at `self.Metric.lock().unwrap()`.
 
+/// The build script's content-addressed compile cache, for library tests.
+pub mod BuildCache;
+
 pub mod Lifecycle;
 
 pub mod Metric;
