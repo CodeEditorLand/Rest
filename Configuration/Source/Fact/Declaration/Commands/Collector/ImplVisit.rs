@@ -131,7 +131,7 @@ impl<'a, 'e> Visit<'a> for Collector<'a, 'e> {
 		if super::Callee_Name::Fn(&It.callee).as_deref() == Some("ApiCommand") {
 			for Arg in It.arguments.iter().take(2) {
 				if let Some(ID) = self.Resolve_Argument(Arg) {
-					self.Push_With(&ID, It.span.start, "oxc:ApiCommand");
+					self.Push_With(&ID, It.span.start, "oxc:APICommand");
 				}
 			}
 		}
