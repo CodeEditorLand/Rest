@@ -13,13 +13,11 @@ impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if let Expression::StaticMemberExpression(Member) = &It.callee {
 			if Member.property.name.as_str() == "call" {
-				let Receiver = match &Member.object {
+				if let Some(Receiver) = match &Member.object {
 					Expression::Identifier(One) => Some(One.name.as_str()),
 
 					_ => None,
-				};
-
-				if let Some(Receiver) = Receiver {
+				} {
 					if Channel_Shaped::Fn(Receiver) {
 						if let Some((Key, Start)) =
 							crate::Fact::Analysis::Match::Extract::Key::Fn(

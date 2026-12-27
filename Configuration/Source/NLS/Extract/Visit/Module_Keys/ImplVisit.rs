@@ -14,11 +14,11 @@ impl<'a> Visit<'a> for Collector {
 		match Callee::Fn(&It.callee) {
 			Some(Name) => {
 				if Name == "localize" || Name == "localize2" {
-					let Key = It.arguments.first().and_then(Key_Of::Fn);
-
 					let Message = It.arguments.get(1).and_then(Literal::Fn);
 
-					if let (Some(Key), Some(Message)) = (Key, Message) {
+					if let (Some(Key), Some(Message)) =
+						(It.arguments.first().and_then(Key_Of::Fn), Message)
+					{
 						self.Keys.push(Key);
 
 						self.Messages.push(Message);

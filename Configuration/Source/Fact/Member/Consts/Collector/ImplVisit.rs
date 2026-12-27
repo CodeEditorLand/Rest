@@ -31,7 +31,7 @@ impl<'a> Visit<'a> for Collector {
 			|| Name.ends_with("ChannelName")
 			|| Name.ends_with("Id")
 		{
-			let Value = match &It.init {
+			if let Some(Value) = match &It.init {
 				Some(Expression::StringLiteral(Lit)) => {
 					Lit.value.as_str().map(str::to_string)
 				},
@@ -47,9 +47,7 @@ impl<'a> Visit<'a> for Collector {
 				},
 
 				_ => None,
-			};
-
-			if let Some(Value) = Value {
+			} {
 				self.Out.push((Name.to_string(), Value));
 			}
 		}
