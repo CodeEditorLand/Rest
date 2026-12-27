@@ -1,7 +1,7 @@
 //! # Rewrite::Shapes::Payload::Tests::Apply_Prepends_All_Entry_Payload_Once
 
-/// `Apply` prepends every payload in order to a workbench entry and a
-/// second run is `Satisfied`.
+/// `Apply` prepends every enabled payload in order to a workbench entry and a
+/// second run is `Satisfied`; centrally disabled payloads are left out.
 #[test]
 fn Apply_Prepends_All_Entry_Payload_Once() {
 	let Module = "vs/code/browser/workbench/workbench.js";
@@ -16,7 +16,12 @@ fn Apply_Prepends_All_Entry_Payload_Once() {
 		},
 	};
 
-	for Entry in Payload_Table.iter() {
+	let Enabled_Entries:Vec<&Entry> =
+		Payload_Table.iter().filter(|Entry| Enabled(Entry.Name)).collect();
+
+	assert!(!Enabled_Entries.is_empty());
+
+	for Entry in &Enabled_Entries {
 		assert!(
 			First.contains(Entry.Marker),
 			"missing marker {}",
@@ -24,11 +29,19 @@ fn Apply_Prepends_All_Entry_Payload_Once() {
 		);
 	}
 
+	for Entry in Payload_Table.iter().filter(|Entry| !Enabled(Entry.Name)) {
+		assert!(
+			!First.contains(Entry.Marker),
+			"disabled payload {} must not be prepended",
+			Entry.Name
+		);
+	}
+
 	assert!(First.ends_with(Text));
 
 	assert!(
-		First.find(Payload_Table[0].Marker).unwrap()
-			< First.find(Payload_Table[1].Marker).unwrap()
+		First.find(Enabled_Entries[0].Marker).unwrap()
+			< First.find(Enabled_Entries[1].Marker).unwrap()
 	);
 
 	assert_eq!(Apply(Module, &First, false, false), Some(Effect::Satisfied));
@@ -43,7 +56,7 @@ use crate::Rewrite::Shapes::{
 	Payload::{
 		Apply::Apply::Fn as Apply,
 		Contract::Entry::Struct as Entry,
-		Table::Payload_Table::Const as Payload_Table,
+		Table::Payload_Table::{Const as Payload_Table, Enabled},
 	},
 	Program::Contract::Effect::Enum as Effect,
 };

@@ -160,11 +160,11 @@
 				// .overflow-guard > .inputarea` and receives every
 				// keystroke once the editor is focused. WKWebView under
 				// Tauri sometimes inherits a `pointer-events:none` from
-				// an ancestor stacking-context container (the `.editor`
-				// part picks up `isolation:isolate` from
-				// `InjectPartZIndexCSS`, and the chain of nested overflow
-				// guards each have `position:absolute; pointer-events:
-				// auto/none` toggles). Pin the textarea + the immediate
+				// an ancestor stacking-context container (the now-disabled
+				// PartZIndex payload used to put `isolation:isolate` on
+				// `.editor`, and the chain of nested overflow guards each
+				// have `position:absolute; pointer-events: auto/none`
+				// toggles). Pin the textarea + the immediate
 				// containers so the chain stays interactive regardless of
 				// what stacking context lives above. Use the *most*
 				// specific selectors so we don't blanket-fix unrelated

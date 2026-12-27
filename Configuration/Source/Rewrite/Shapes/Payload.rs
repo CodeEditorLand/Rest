@@ -15,6 +15,12 @@
 //!   `IPCRenderer`) bundled by `Server::Polyfill` from `Rewrite/Polyfill/*.ts`
 //!   at tree-build time (not embedded; a missing payload dir leaves them
 //!   empty); they are wire-level (`UI` false) and skipped only by `Disable`.
+//! - `PartZIndex` is currently disabled through
+//!   `Table::Payload_Table::Disabled`: `Entries()` filters disabled names out
+//!   before applying, so neither its program nor its `__LAND_PART_ZINDEX__`
+//!   marker reaches generated workbench output. Its definition, compiled
+//!   injector and `Program/Payload/PartZIndex.css` asset are preserved; remove
+//!   `"PartZIndex"` from that list to re-enable it.
 //! - `Accessor_Text() -> String`: the standalone `CELExposeAccessor` module
 //!   (embedded from `Payload/CELExposeAccessor.ts`, live when the watch
 //!   compiled it), written to the tree by `Expose::Files` rather than prepended

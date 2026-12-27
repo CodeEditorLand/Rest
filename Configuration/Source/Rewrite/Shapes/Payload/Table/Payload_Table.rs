@@ -1,7 +1,38 @@
 //! # Rewrite::Shapes::Payload::Table::Payload_Table
+//!
+//! ## Contract
+//!
+//! - `Const`: the payload table, in the order the programs prepend. It is a
+//!   `LazyLock` because `PartZIndex` assembles its program from the compiled
+//!   injector and the sibling stylesheet asset at first use.
+//! - `Disabled`: payload names temporarily switched off without deleting their
+//!   definitions from this table. `Live::Entries()` filters these names out, so
+//!   a disabled payload contributes neither its program nor its marker to
+//!   generated workbench output and cannot be re-introduced through a live
+//!   payload directory.
+//! - `Enabled(Name)`: whether a payload name is not in `Disabled`.
+//!
+//! ## Disabled for now
+//!
+//! - `PartZIndex` is disabled: the injected z-index ladder broke workbench
+//!   layering, leaving HTML `.monaco-action-bar` menus rendering behind the
+//!   workbench. To re-enable it, remove `"PartZIndex"` from `Disabled`; the
+//!   entry, its compiled injector (`Entry/Part_Z.rs`), and its stylesheet
+//!   (`Program/Payload/PartZIndex.css`) are preserved.
+
+/// Payload names temporarily disabled without deleting their definitions.
+pub(crate) const Disabled:&[&str] = &["PartZIndex"];
+
+/// Whether the named payload is enabled (not listed in `Disabled`).
+pub(crate) fn Enabled(Name:&str) -> bool { !Disabled.contains(&Name) }
 
 /// The payload table, in the order the programs prepend.
-pub(crate) const Const:[Entry; 14] = [
+pub(crate) static Const:std::sync::LazyLock<[Entry; 14]> =
+	std::sync::LazyLock::new(Build);
+
+/// Build the payload table once, in declared order.
+fn Build() -> [Entry; 14] {
+	[
 	Entry {
 
 		Name:"WebViewPolyfills",
@@ -75,7 +106,7 @@ pub(crate) const Const:[Entry; 14] = [
 
 		Marker:Store::Foundation::Vocabulary::Marker::Payload_Part_Z,
 
-		Program:Cow::Borrowed(Part_Z),
+		Program:Cow::Borrowed(Part_Z()),
 
 		UI:true,
 	},
@@ -183,7 +214,8 @@ pub(crate) const Const:[Entry; 14] = [
 
 		UI:false,
 	},
-];
+	]
+}
 
 use std::{
 	borrow::Cow,
@@ -198,7 +230,7 @@ use crate::Rewrite::Shapes::{
 			Lazy_Paint::Const as Lazy_Paint,
 			Mac_Titlebar::Const as Mac_Titlebar,
 			Paint_Prime::Const as Paint_Prime,
-			Part_Z::Const as Part_Z,
+			Part_Z::Fn as Part_Z,
 			Polling::Const as Polling,
 			Telemetry_Off::Const as Telemetry_Off,
 			WebView::Const as WebView,

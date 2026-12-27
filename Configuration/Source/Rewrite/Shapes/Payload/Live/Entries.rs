@@ -7,6 +7,7 @@ pub fn Fn() -> Vec<Entry> {
 
 	Payload_Table
 		.iter()
+		.filter(|Each| Enabled(Each.Name))
 		.map(|Each| {
 			let mut Program = Each.Program.clone();
 
@@ -16,6 +17,14 @@ pub fn Fn() -> Vec<Entry> {
 				{
 					Program = Cow::Owned(Text);
 				}
+			}
+
+			// `PartZIndex`'s injector carries the placeholder for its sibling
+			// stylesheet asset. Inline the asset for both the embedded program
+			// and a live injector template read above.
+			if Each.Name == "PartZIndex" && Program.contains(Part_Z_Placeholder)
+			{
+				Program = Cow::Owned(Inline_Part_Z(&Program));
 			}
 
 			Entry {
@@ -41,8 +50,12 @@ use std::{
 use crate::Rewrite::Shapes::{
 	Payload::{
 		Contract::Entry::Struct as Entry,
+		Entry::Part_Z::{
+			Inline as Inline_Part_Z,
+			Placeholder as Part_Z_Placeholder,
+		},
 		Live::{Live_Dir::Fn as Live_Dir, Live_Path::Fn as Live_Path},
-		Table::Payload_Table::Const as Payload_Table,
+		Table::Payload_Table::{Const as Payload_Table, Enabled},
 	},
 	Program::Contract::Effect::Enum as Effect,
 };
