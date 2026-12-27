@@ -44,11 +44,21 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 
 	for Each in &Return.program.body {
 		let Class = match Each {
-			Statement::ClassDeclaration(Each) => Each,
+			Statement::ClassDeclaration(Each) => Some(Each.as_ref()),
 
-			_ => {
-				continue;
+			Statement::ExportDeclaration(Each) => {
+				match &Each.declaration {
+					Declaration::ClassDeclaration(Each) => Some(Each.as_ref()),
+
+					_ => None,
+				}
 			},
+
+			_ => None,
+		};
+
+		let Some(Class) = Class else {
+			continue;
 		};
 
 		let Name = match &Class.id {
@@ -121,7 +131,7 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 }
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{ClassElement, Statement};
+use oxc_ast::ast::{ClassElement, Declaration, Statement};
 use oxc_ast_visit::Visit;
 use oxc_span::SourceType;
 
