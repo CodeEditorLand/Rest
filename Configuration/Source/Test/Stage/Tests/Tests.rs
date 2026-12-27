@@ -1002,6 +1002,16 @@ fn Runtime_Stages_Curated_Fixtures_Only_And_Cleans_Stale_Outputs() {
 			.is_some()
 	);
 
+	assert!(
+		Report
+			.Unavailable
+			.get(
+				"vs/workbench/services/textfile/test/node/encoding/encoding.test"
+			)
+			.is_some(),
+		"missing jschardet pin reports the encoding test unavailable"
+	);
+
 	let Manifest_Path = Target.join("test-runtime.json");
 
 	let First =
@@ -1152,6 +1162,26 @@ fn Runtime_Stages_Pnpm_Store_Packages_And_Closure() {
 		"{\"name\":\"@anthropic-ai/claude-agent-sdk\",\"version\":\"0.3.0\"}\n",
 	);
 
+	// jschardet is also a product dependency; the test-only pin 3.1.4 must be
+	// preferred over the newer 4.1.0 copy that the product tree carries.
+	Write(
+		&Pnpm,
+		"jschardet@3.1.4/node_modules/jschardet/package.json",
+		"{\"name\":\"jschardet\",\"version\":\"3.1.4\"}\n",
+	);
+
+	Write(
+		&Pnpm,
+		"jschardet@3.1.4/node_modules/jschardet/index.js",
+		"module.exports = {};\n",
+	);
+
+	Write(
+		&Pnpm,
+		"jschardet@4.1.0/node_modules/jschardet/package.json",
+		"{\"name\":\"jschardet\",\"version\":\"4.1.0\"}\n",
+	);
+
 	let Upstream_Text = Upstream.to_string_lossy().into_owned();
 
 	let Target_Text = Target.to_string_lossy().into_owned();
@@ -1192,6 +1222,7 @@ fn Runtime_Stages_Pnpm_Store_Packages_And_Closure() {
 		"@microsoft/dev-tunnels-ssh",
 		"asar",
 		"@anthropic-ai/claude-agent-sdk",
+		"jschardet",
 		"buffer",
 		"diffie-hellman",
 		"bn.js",
@@ -1279,6 +1310,29 @@ fn Runtime_Stages_Pnpm_Store_Packages_And_Closure() {
 	assert_eq!(Json["modules"]["packages"][3]["version"], "0.3.341");
 
 	assert_eq!(Json["modules"]["packages"][3]["available"], true);
+
+	assert_eq!(Json["modules"]["packages"][4]["name"], "jschardet");
+
+	assert_eq!(Json["modules"]["packages"][4]["requested"], "3.1.4");
+
+	assert_eq!(Json["modules"]["packages"][4]["version"], "3.1.4");
+
+	assert_eq!(Json["modules"]["packages"][4]["available"], true);
+
+	assert_eq!(Json["modules"]["packages"][4]["drift"], false);
+
+	let Jschardet:serde_json::Value = serde_json::from_str(
+		&std::fs::read_to_string(
+			Target.join("test-runtime/node_modules/jschardet/package.json"),
+		)
+		.expect("jschardet manifest"),
+	)
+	.expect("jschardet json");
+
+	assert_eq!(
+		Jschardet["version"], "3.1.4",
+		"the 3.1.4 pin is staged, not 4.1.0"
+	);
 
 	assert!(
 		Target

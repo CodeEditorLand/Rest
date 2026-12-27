@@ -11,7 +11,9 @@
 //!   `@microsoft/dev-tunnels-ssh` are staged from the workspace pnpm virtual
 //!   store (`<repo>/node_modules/.pnpm`, or `LandTestPnpmStore`) with their
 //!   runtime dependency closure; `asar` and `@anthropic-ai/claude-agent-sdk`
-//!   are reported unavailable when absent.
+//!   are reported unavailable when absent. `jschardet` is staged at the
+//!   upstream `3.1.4` pin so the Node lane can override the newer product
+//!   `4.1.0` copy for encoding tests.
 //! - `Fn(<Target>, <Upstream>, <Store>) -> anyhow::Result<Report>`: removes
 //!   stale test-only outputs (`<Target>/src`, `<Target>/test-runtime`,
 //!   `<Target>/test-runtime.json`), copies every selected fixture below
@@ -152,6 +154,15 @@ pub const Packages:&[Package] = &[
 		Name:"@anthropic-ai/claude-agent-sdk",
 
 		Requested:"0.3.341",
+	},
+	Package {
+		Modules:&[
+			"vs/workbench/services/textfile/test/node/encoding/encoding.test",
+		],
+
+		Name:"jschardet",
+
+		Requested:"3.1.4",
 	},
 ];
 
@@ -541,7 +552,10 @@ fn Copy_File(From:&Path, To:&Path) -> anyhow::Result<()> {
 }
 
 /// Copy one package directory recursively, skipping nested `node_modules` and
-/// non-regular files.
+/// non-regular files. Package files are read-only for tests, so they are
+/// hard-linked when the store and target share a volume; that avoids physically
+/// duplicating large optional platform binaries while keeping the test-runtime
+/// tree self-contained. Falls back to a byte copy across volumes.
 fn Copy_Dir(From:&Path, To:&Path) -> anyhow::Result<()> {
 	for Entry in walkdir::WalkDir::new(From).sort_by_file_name() {
 		let Entry = Entry.map_err(|Cause| {
@@ -571,7 +585,18 @@ fn Copy_Dir(From:&Path, To:&Path) -> anyhow::Result<()> {
 				)
 			})?;
 		} else if Entry.file_type().is_file() {
-			Copy_File(Entry.path(), &Destination)?;
+			if let Some(Parent) = Destination.parent() {
+				std::fs::create_dir_all(Parent).map_err(|Cause| {
+					anyhow::anyhow!(
+						"test runtime: cannot create {}: {Cause}",
+						Parent.display()
+					)
+				})?;
+			}
+
+			if std::fs::hard_link(Entry.path(), &Destination).is_err() {
+				Copy_File(Entry.path(), &Destination)?;
+			}
 		}
 	}
 
