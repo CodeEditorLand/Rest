@@ -8,8 +8,8 @@
  *
  * - Compiled by `Build.rs` `Program()` into
  *   `OUT_DIR/Rewrite/Program/Terminal/Body.js`; `Terminal.rs` includes that
- *   output and extracts the `async _connectToDirectProxy()` method by
- *   brace-matching.
+ *   output and locates the `async _connectToDirectProxy()` method as an OXC
+ *   `MethodDefinition` span.
  * - `Rewrite::Terminal::Apply` splices the extracted method into
  *   `vs/workbench/contrib/terminal/electron-browser/localTerminalBackend.js`,
  *   replacing the Electron `acquirePort` method.

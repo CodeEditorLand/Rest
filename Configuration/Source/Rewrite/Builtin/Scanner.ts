@@ -8,8 +8,8 @@
  *
  * - Compiled by `Build.rs` `Rewrite()` into
  *   `OUT_DIR/Rewrite/Builtin/Scanner.js`; `Builtin.rs` includes that output
- *   and extracts the `async scanBuiltinExtensions()` method by
- *   brace-matching.
+ *   and locates the `async scanBuiltinExtensions()` method as an OXC
+ *   `MethodDefinition` span.
  * - `Rewrite::Builtin::Files` splices the extracted method into
  *   `vs/workbench/services/extensionManagement/browser/builtinExtensionsScannerService.js`,
  *   replacing the upstream `scanBuiltinExtensions` method.
