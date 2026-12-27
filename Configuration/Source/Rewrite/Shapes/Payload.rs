@@ -8,13 +8,15 @@
 //! - `Entries() -> Vec<Entry>`: the declared order the payloads prepend in,
 //!   with each program read from the live payload directory (`RestPayloadDir`,
 //!   set by `Rest Watch` and by `Server::Polyfill` for the tree build) when
-//!   that file exists, else the embedded string. Entry payloads target both
-//!   workbench entries (`vs/code/browser/workbench/workbench.js` and
-//!   `vs/code/electron-browser/workbench/workbench.js`). The last four are the
-//!   shell polyfill bundles (`Polyfill/Telemetry`, `Process`, `FileProtocol`,
-//!   `IPCRenderer`) bundled by `Server::Polyfill` from `Rewrite/Polyfill/*.ts`
-//!   at tree-build time (not embedded; a missing payload dir leaves them
-//!   empty); they are wire-level (`UI` false) and skipped only by `Disable`.
+//!   that file exists, else the embedded string. Entry payloads target every
+//!   workbench entry (`vs/code/browser/workbench/workbench.js`,
+//!   `vs/code/electron-browser/workbench/workbench.js` and
+//!   `vs/sessions/electron-browser/sessions.js`, the Sessions bundle variant's
+//!   boot entry). The last four are the shell polyfill bundles
+//!   (`Polyfill/Telemetry`, `Process`, `FileProtocol`, `IPCRenderer`) bundled
+//!   by `Server::Polyfill` from `Rewrite/Polyfill/*.ts` at tree-build time (not
+//!   embedded; a missing payload dir leaves them empty); they are wire-level
+//!   (`UI` false) and skipped only by `Disable`.
 //! - `PartZIndex` is currently disabled through
 //!   `Table::Payload_Table::Disabled`: `Entries()` filters disabled names out
 //!   before applying, so neither its program nor its `__LAND_PART_ZINDEX__`

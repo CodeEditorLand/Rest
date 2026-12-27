@@ -1,10 +1,13 @@
 //! # Rewrite::Shapes::Payload::Entry::Workbench_Entries
 
-/// Both workbench entry modules: the browser entry (Server route, Sky static
-/// routes) and the Electron desktop entry.
+/// Every workbench entry module: the browser entry (Server route, Sky static
+/// routes), the Electron desktop entry and the Sessions desktop entry. The
+/// `sessions` bundle variant boots `sessions.js` directly, so it must receive
+/// the same shell payloads as the other two entries.
 pub(crate) const Const:&[&str] = &[
 	"vs/code/browser/workbench/workbench.js",
 	"vs/code/electron-browser/workbench/workbench.js",
+	"vs/sessions/electron-browser/sessions.js",
 ];
 
 use std::{

@@ -40,6 +40,10 @@ pub mod Module;
 
 pub mod Collector;
 
+pub mod Sessions;
+
+pub mod Owns;
+
 /// Rewrite the loader's base URL, or report that it is not there.
 ///
 /// # Errors

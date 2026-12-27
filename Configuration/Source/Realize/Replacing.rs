@@ -81,7 +81,7 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 		None => {},
 	}
 
-	match Module.ends_with(Rewrite::Resource::Loader::Module::Const) {
+	match Rewrite::Resource::Loader::Owns::Fn(Module) {
 		true => {
 			let Loaded = match Rewrite::Resource::Loader::Fn(Text, Module) {
 				Ok(Rewrite::Contract::Outcome::Enum::Rewritten(Each)) => Each,
