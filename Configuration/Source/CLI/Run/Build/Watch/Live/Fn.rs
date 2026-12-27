@@ -62,7 +62,9 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 	let URL_File = Land.join("Target/dev/URL");
 
 	if let Some(Parent) = URL_File.parent() {
-		let _ = std::fs::create_dir_all(Parent);
+		std::fs::create_dir_all(Parent).map_err(|Error| {
+			anyhow::anyhow!("create {}: {Error}", Parent.display())
+		})?;
 
 		// Stage the loopback certificate beside the URL so Mountain/Sky can
 		// read it without knowing the Sky layout.
@@ -72,10 +74,14 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 			false => TLS.join("cert.pem"),
 		};
 
-		let _ = std::fs::copy(Cert, Parent.join("cert.pem"));
+		std::fs::copy(&Cert, Parent.join("cert.pem")).map_err(|Error| {
+			anyhow::anyhow!("stage certificate {}: {Error}", Cert.display())
+		})?;
 	}
 
-	let _ = std::fs::write(&URL_File, format!("{}\n", Reload.URL()));
+	std::fs::write(&URL_File, format!("{}\n", Reload.URL())).map_err(
+		|Error| anyhow::anyhow!("write {}: {Error}", URL_File.display()),
+	)?;
 
 	let Sky = Land.join("Element/Sky/Target");
 
@@ -83,15 +89,14 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 
 	let Tree = Land.join("Element/Rest/Target/Microsoft/VSCode/out/vs/code");
 
-	let _ = Inject::Fn_File::Fn(
-		&Tree.join("browser/workbench/workbench.html"),
-		Reload.Port,
-	);
-
-	let _ = Inject::Fn_File::Fn(
-		&Tree.join("electron-browser/workbench/workbench.html"),
-		Reload.Port,
-	);
+	for Page in [
+		"browser/workbench/workbench.html",
+		"electron-browser/workbench/workbench.html",
+	] {
+		if !Inject::Fn_File::Fn(&Tree.join(Page), Reload.Port) {
+			println!("[watch] warning: reload client not injected into {Page}");
+		}
+	}
 
 	println!("[watch] app {}", Reload.URL());
 
