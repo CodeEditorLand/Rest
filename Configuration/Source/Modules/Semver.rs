@@ -11,6 +11,18 @@
 //!   intersections and `||` alternatives.
 //! - `MUST` be conservative: an unparseable range or version answers `None`,
 //!   never a false mismatch.
+//! - `Normalize_Range(<range>) -> String`: trim a range and read an empty one
+//!   as unconstrained (`*`).
+//! - `Accepts(<range>, <version>) -> bool`: whether a version satisfies a
+//!   range, accepting conservatively when the range or version cannot be
+//!   interpreted (mechanism: `Satisfies`).
+//! - `Exact_Pin(<range>, <version>) -> bool`: whether the range is the exact
+//!   installed version, so a prerelease pin such as `0.0.2-205` prefers that
+//!   suffix over another with the same numeric core.
+//! - `Version_Order(<a>, <b>) -> Ordering`: candidate ordering for placement:
+//!   numeric components first, then the prerelease suffix (a release ranks
+//!   above the same core with a suffix, numeric identifiers compared
+//!   numerically).
 //!
 //! ## Limits
 //!
@@ -74,6 +86,134 @@ pub(in crate::Modules) fn Satisfies(
 		true => Some(false),
 
 		false => None,
+	}
+}
+
+/// A trimmed range; an empty range is unconstrained.
+pub(crate) fn Normalize_Range(Range:&str) -> String {
+
+	let Trimmed = Range.trim();
+
+	match Trimmed.is_empty() {
+		true => String::from("*"),
+
+		false => Trimmed.to_string(),
+	}
+}
+
+/// Whether `Range` accepts the installed `Version`; an unparseable range or
+/// an unversioned package is accepted conservatively.
+pub(crate) fn Accepts(Range:&str, Version:Option<&str>) -> bool {
+
+	match Version {
+		Some(Version) => Satisfies(Range, Version).unwrap_or(true),
+
+		None => true,
+	}
+}
+
+/// Whether `Range` is the exact installed version `Version` (after trimming
+/// a leading `=` or `v`), so a prerelease pin such as `0.0.2-205` prefers
+/// `0.0.2-205` over another suffix with the same numeric core.
+pub(crate) fn Exact_Pin(Range:&str, Version:&str) -> bool {
+
+	let Range = Range.trim();
+
+	let Range = Range.strip_prefix('=').unwrap_or(Range).trim();
+
+	let Range = Range.strip_prefix('v').unwrap_or(Range);
+
+	Range == Version.trim()
+}
+
+/// Order two installed version strings for candidate selection: numeric
+/// components first, then a prerelease suffix (a release ranks above the same
+/// core with a suffix), comparing suffix identifiers numerically when both
+/// are numeric. Unparseable versions fall back to string order.
+pub(crate) fn Version_Order(A:&str, B:&str) -> std::cmp::Ordering {
+
+	let Key = |Text:&str| -> Option<(u64, u64, u64, Option<String>)> {
+		let Text = Text.trim().trim_start_matches(['v', '=']);
+
+		let Text = Text.split('+').next()?;
+
+		let (Core, Pre) = match Text.split_once('-') {
+			Some((Core, Pre)) => (Core, Some(Pre.to_string())),
+
+			None => (Text, None),
+		};
+
+		let mut Parts = Core.split('.');
+
+		let Major:u64 = Parts.next()?.parse().ok()?;
+
+		let Minor:u64 = match Parts.next() {
+			Some(Each) => Each.parse().ok()?,
+
+			None => 0,
+		};
+
+		let Patch:u64 = match Parts.next() {
+			Some(Each) => Each.parse().ok()?,
+
+			None => 0,
+		};
+
+		if Parts.next().is_some() {
+			return None;
+		}
+
+		Some((Major, Minor, Patch, Pre))
+	};
+
+	let (Some(AKey), Some(BKey)) = (Key(A), Key(B)) else {
+		return A.cmp(B);
+	};
+
+	match (AKey.0, AKey.1, AKey.2).cmp(&(BKey.0, BKey.1, BKey.2)) {
+		std::cmp::Ordering::Equal => {},
+
+		Other => return Other,
+	}
+
+	match (&AKey.3, &BKey.3) {
+		(None, None) => std::cmp::Ordering::Equal,
+
+		(None, Some(_)) => std::cmp::Ordering::Greater,
+
+		(Some(_), None) => std::cmp::Ordering::Less,
+
+		(Some(APre), Some(BPre)) => {
+			let mut Ait = APre.split('.');
+
+			let mut Bit = BPre.split('.');
+
+			loop {
+				match (Ait.next(), Bit.next()) {
+					(None, None) => return std::cmp::Ordering::Equal,
+
+					(None, Some(_)) => return std::cmp::Ordering::Less,
+
+					(Some(_), None) => return std::cmp::Ordering::Greater,
+
+					(Some(APart), Some(BPart)) => {
+						let Order = match (
+							APart.parse::<u64>(),
+
+							BPart.parse::<u64>(),
+						) {
+							(Ok(APart), Ok(BPart)) => APart.cmp(&BPart),
+
+							_ => APart.cmp(BPart),
+						};
+
+						if Order != std::cmp::Ordering::Equal {
+							return Order;
+						}
+					},
+				}
+			}
+		},
 	}
 }
 

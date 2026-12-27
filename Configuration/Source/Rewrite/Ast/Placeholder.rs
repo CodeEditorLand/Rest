@@ -55,6 +55,15 @@ struct Collector<'a> {
 
 impl<'a> Collector<'a> {
 	fn Push(&mut self, Start:usize, End:usize, Replacement:String) {
+		// An unaliased `export { X }` (and `import { X }`) gives `local` and
+		// `exported` the same span. The OXC visitor reaches both names, so the
+		// same span is offered twice with the same replacement; keep one edit
+		// rather than letting `Patch` refuse the whole set as overlapping.
+		if self.Edits.iter().any(|Each| Each.Start == Start && Each.End == End)
+		{
+			return;
+		}
+
 		if let Some(Expected) = self.Text.get(Start..End) {
 			self.Edits.push(Patch::Edit::Struct {
 				End,
@@ -91,12 +100,34 @@ impl<'a> Collector<'a> {
 		let Next = match Kind {
 			Literal::String => Replace_String(Raw, self.Values),
 
-			Literal::Template => Replace_Template(Raw, self.Values),
-
 			Literal::Regex => Replace_Regex(Raw, self.Values),
 		};
 
 		if let Some(Next) = Next {
+			self.Push(Start, End, Next);
+		}
+	}
+
+	fn Template_Element(&mut self, Start:u32, End:u32) {
+		let (Start, End) = (Start as usize, End as usize);
+
+		let Some(Raw) = self.Text.get(Start..End) else {
+			return;
+		};
+
+		let mut Next = Raw.to_string();
+
+		let mut Changed = false;
+
+		for (Token, Value) in self.Values {
+			if Next.contains(Token) {
+				Next = Next.replace(Token, &Escape_String(Value, '`'));
+
+				Changed = true;
+			}
+		}
+
+		if Changed {
 			self.Push(Start, End, Next);
 		}
 	}
@@ -129,8 +160,6 @@ impl<'a> Collector<'a> {
 enum Literal {
 	String,
 
-	Template,
-
 	Regex,
 }
 
@@ -147,6 +176,7 @@ impl<'a, 'b> Visit<'a> for Collector<'b> {
 
 	fn visit_identifier_reference(
 		&mut self,
+
 		It:&oxc_ast::ast::IdentifierReference<'a>,
 	) {
 		let Span = It.span;
@@ -166,6 +196,7 @@ impl<'a, 'b> Visit<'a> for Collector<'b> {
 
 	fn visit_binding_identifier(
 		&mut self,
+
 		It:&oxc_ast::ast::BindingIdentifier<'a>,
 	) {
 		let Span = It.span;
@@ -181,17 +212,14 @@ impl<'a, 'b> Visit<'a> for Collector<'b> {
 		self.Literal(Span.start, Span.end, Literal::String);
 	}
 
-	fn visit_template_literal(
+	fn visit_template_element(
 		&mut self,
-		It:&oxc_ast::ast::TemplateLiteral<'a>,
-	) {
-		if It.expressions.is_empty() {
-			let Span = It.span;
 
-			self.Literal(Span.start, Span.end, Literal::Template);
-		} else {
-			walk::walk_template_literal(self, It);
-		}
+		It:&oxc_ast::ast::TemplateElement<'a>,
+	) {
+		let Span = It.span;
+
+		self.Template_Element(Span.start, Span.end);
 	}
 
 	fn visit_reg_exp_literal(&mut self, It:&oxc_ast::ast::RegExpLiteral<'a>) {
@@ -227,28 +255,6 @@ fn Replace_String(Raw:&str, Values:&[(&str, &str)]) -> Option<String> {
 	}
 
 	Changed.then(|| format!("{Quote}{Next}{Quote}"))
-}
-
-fn Replace_Template(Raw:&str, Values:&[(&str, &str)]) -> Option<String> {
-	if Raw.len() < 2 || !Raw.starts_with('`') || !Raw.ends_with('`') {
-		return None;
-	}
-
-	let Inner = &Raw[1..Raw.len() - 1];
-
-	let mut Next = Inner.to_string();
-
-	let mut Changed = false;
-
-	for (Token, Value) in Values {
-		if Next.contains(Token) {
-			Next = Next.replace(Token, &Escape_String(Value, '`'));
-
-			Changed = true;
-		}
-	}
-
-	Changed.then(|| format!("`{Next}`"))
 }
 
 fn Replace_Regex(Raw:&str, Values:&[(&str, &str)]) -> Option<String> {
@@ -310,6 +316,8 @@ fn Escape_String(Value:&str, Quote:char) -> String {
 
 			'\u{2029}' => Out.push_str("\\u2029"),
 
+			'$' => Out.push_str("\\$"),
+
 			Each if Each == Quote => {
 				Out.push('\\');
 
@@ -347,3 +355,87 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_span::{GetSpan, SourceType};
 
 use crate::Patch;
+
+#[cfg(test)]
+mod tests {
+	use super::Fn;
+
+	#[test]
+	fn substitutes_unaliased_reexport_names_and_specifier() {
+		let Out = Fn(
+			"export { __LAND_ORIGINAL__ } from \"__LAND_SPECIFIER__\";",
+			&[
+				("__LAND_ORIGINAL__", "registerSingleton"),
+				("__LAND_SPECIFIER__", "./extensions.js"),
+			],
+		);
+
+		assert_eq!(
+			Out,
+			"export { registerSingleton } from \"./extensions.js\";"
+		);
+	}
+
+	#[test]
+	fn substitutes_aliased_and_default_reexports() {
+		let Alias = Fn(
+			"export { __LAND_REPLACEMENT__ as __LAND_ORIGINAL__ } from \"__LAND_SPECIFIER__\";",
+			&[
+				("__LAND_REPLACEMENT__", "NewName"),
+				("__LAND_ORIGINAL__", "OldName"),
+				("__LAND_SPECIFIER__", "./provider.js"),
+			],
+		);
+
+		assert_eq!(
+			Alias,
+			"export { NewName as OldName } from \"./provider.js\";"
+		);
+
+		let Default = Fn(
+			"export { default } from \"__LAND_SPECIFIER__\";",
+			&[("__LAND_SPECIFIER__", "./provider.js")],
+		);
+
+		assert_eq!(Default, "export { default } from \"./provider.js\";");
+	}
+
+	#[test]
+	fn substitutes_every_occurrence_in_literals_and_comments() {
+		let Out = Fn(
+			"/* __LAND_NAME__ */\nconst a = \"__LAND_NAME__-__LAND_NAME__\";\nconst b = __LAND_NAME__ + __LAND_NAME__;\n",
+			&[("__LAND_NAME__", "Land")],
+		);
+
+		assert_eq!(
+			Out,
+			"/* Land */\nconst a = \"Land-Land\";\nconst b = Land + Land;\n"
+		);
+	}
+
+	#[test]
+	fn substitutes_template_literal_quasis_with_expressions() {
+		let Out = Fn(
+			"const a = `pre __LAND_X__ ${value} post __LAND_X__`;",
+			&[("__LAND_X__", "A${B}")],
+		);
+
+		assert_eq!(Out, "const a = `pre A\\${B} ${value} post A\\${B}`;");
+	}
+
+	#[test]
+	fn substitutes_regex_pattern_tokens() {
+		let Out = Fn(
+			"const r = /__LAND_SCHEME__\\/__LAND_PATH__/g;",
+			&[
+				("__LAND_SCHEME__", "vscode-file://vscode-app/"),
+				("__LAND_PATH__", "Static/Application/"),
+			],
+		);
+
+		assert_eq!(
+			Out,
+			"const r = /vscode-file:\\/\\/vscode-app\\/\\/Static\\/Application\\//g;"
+		);
+	}
+}

@@ -46,11 +46,13 @@ pub fn Fn(Dir:&Path) -> Result<usize, String> {
 
 	let Inventory = R!((crate::Schema::Inventory::Parse::Protocol::Fn(
 		&Protocol_Text,
+
 		&Protocol_Path,
 	)) |> Context("vscode protocol inventory"))?;
 
 	let Protocol = R!((crate::Schema::Protocol::Parse::Parse::Fn(
 		&Protocol_Text,
+
 		&Protocol_Path,
 	)) |> Context("vscode protocol"))?;
 

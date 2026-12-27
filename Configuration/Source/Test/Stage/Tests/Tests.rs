@@ -551,6 +551,7 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 	// Reordering the compile report must not change the manifest.
 	let Reversed = Compile::Report {
 		Carried:Report.Carried,
+
 		Compiled:Report
 			.Compiled
 			.iter()

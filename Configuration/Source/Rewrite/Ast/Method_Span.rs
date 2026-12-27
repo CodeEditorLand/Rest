@@ -22,6 +22,7 @@ struct Finder<'a> {
 impl<'a, 'b> Visit<'a> for Finder<'b> {
 	fn visit_method_definition(
 		&mut self,
+
 		It:&oxc_ast::ast::MethodDefinition<'a>,
 	) {
 		if self.Found.is_none() {

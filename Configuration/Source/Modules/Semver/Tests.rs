@@ -1,4 +1,4 @@
-use super::Satisfies;
+use super::{Accepts, Exact_Pin, Normalize_Range, Satisfies, Version_Order};
 
 #[test]
 fn common_engine_ranges_are_checked() {
@@ -59,4 +59,36 @@ fn unknown_ranges_are_conservative() {
 	}
 
 	assert_eq!(Satisfies(">=18", "not-a-version"), None);
+}
+
+#[test]
+fn placement_range_helpers_share_the_same_matcher() {
+
+	assert_eq!(Normalize_Range("  "), "*");
+
+	assert_eq!(Normalize_Range(" ^1.2.3 "), "^1.2.3");
+
+	assert!(Accepts("^1.0.0", Some("1.4.0")));
+
+	assert!(!Accepts("^1.0.0", Some("2.0.0")));
+
+	assert!(Accepts("^1.0.0", None));
+
+	assert!(Exact_Pin("=0.0.2-205", "0.0.2-205"));
+
+	assert!(Exact_Pin("v0.0.2-205", "0.0.2-205"));
+
+	assert!(!Exact_Pin("^0.0.2-205", "0.0.2-205"));
+
+	assert_eq!(
+		Version_Order("0.0.2-205", "0.0.2-206"),
+
+		std::cmp::Ordering::Less
+	);
+
+	assert_eq!(
+		Version_Order("1.0.0", "1.0.0-rc.1"),
+
+		std::cmp::Ordering::Greater
+	);
 }

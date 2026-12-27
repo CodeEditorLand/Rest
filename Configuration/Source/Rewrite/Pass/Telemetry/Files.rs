@@ -135,6 +135,7 @@ impl<'a, 'b> Visit<'a> for Collector<'b> {
 
 	fn visit_template_literal(
 		&mut self,
+
 		It:&oxc_ast::ast::TemplateLiteral<'a>,
 	) {
 		if It.expressions.is_empty() && It.quasis.len() == 1 {

@@ -58,6 +58,7 @@ struct Finder {
 impl<'a> Visit<'a> for Finder {
 	fn visit_expression_statement(
 		&mut self,
+
 		It:&oxc_ast::ast::ExpressionStatement<'a>,
 	) {
 		if self.Found.is_none() {

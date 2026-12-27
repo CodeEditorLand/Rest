@@ -194,6 +194,7 @@ fn Electron_Scanner(
 								ImportDeclarationSpecifier::ImportSpecifier(
 									Spec,
 								) => Module_Name(&Spec.imported)
+
 									== Some("URI"),
 
 								_ => false,

@@ -79,6 +79,7 @@ struct Finder {
 impl<'a> Visit<'a> for Finder {
 	fn visit_expression_statement(
 		&mut self,
+
 		It:&oxc_ast::ast::ExpressionStatement<'a>,
 	) {
 		if self.Found.is_none() {
@@ -87,6 +88,7 @@ impl<'a> Visit<'a> for Finder {
 					&& Call.arguments.iter().any(|Each| {
 						matches!(
 							Each,
+
 							Argument::StringLiteral(Lit)
 								if Lit.value.as_str() == Some("allow-scripts")
 						)
@@ -120,6 +122,7 @@ fn Is_Sandbox_Add(Callee:&Expression) -> bool {
 
 	matches!(
 		&Sandbox.object,
+
 		Expression::Identifier(Ident) if Ident.name.as_str() == "element"
 	)
 }

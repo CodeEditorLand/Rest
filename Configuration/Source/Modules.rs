@@ -104,6 +104,15 @@ pub mod ResolveFrom;
 /// Whether a package resolves from the workspace `node_modules`.
 pub mod Resolves;
 
+/// Read package manifests and their declared dependency edges.
+pub mod Manifest;
+
+/// npm aliases and pure re-export facades.
+pub mod Alias;
+
+/// The installed package catalogue over workspace roots and pnpm stores.
+pub mod Installed;
+
 /// The host platform directory name (`darwin-arm64`, `linux-x64`, ...).
 pub mod Host_Platform;
 

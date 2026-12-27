@@ -86,11 +86,13 @@ impl<'a> Visit<'a> for Finder {
 				{
 					let First = matches!(
 						&It.arguments[0],
+
 						Argument::Identifier(Ident) if Ident.name.as_str() == "ISearchService"
 					);
 
 					let Second = matches!(
 						&It.arguments[1],
+
 						Argument::Identifier(Ident) if Ident.name.as_str() == "SearchService"
 					);
 

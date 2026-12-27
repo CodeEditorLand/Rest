@@ -157,6 +157,7 @@ struct Finder {
 impl<'a> Visit<'a> for Finder {
 	fn visit_import_declaration(
 		&mut self,
+
 		It:&oxc_ast::ast::ImportDeclaration<'a>,
 	) {
 		if self.Import_End.is_none() {
@@ -207,28 +208,51 @@ fn Is_Web_File_System_Access(Expr:&Expression) -> bool {
 fn Registration() -> String {
 	concat!(
 		"\t\t// Local file access: the web workbench runs inside Mountain, which serves\n",
+
 		"\t\t// the local disk over the Electron-style IPC loopback installed by the\n",
+
 		"\t\t// renderer payloads. Prefer that Mountain-backed provider so a workspace\n",
+
 		"\t\t// opened from a host path resolves real files; fall back to the browser's\n",
+
 		"\t\t// File System Access provider when no host bridge is present.\n",
+
 		"\t\t/*! LAND_MOUNTAIN_FILE_PROVIDER */\n",
+
 		"\t\tconst IpcRenderer = (globalThis.vscode && globalThis.vscode.ipcRenderer) || globalThis.__IPC_RENDERER__;\n",
+
 		"\t\tlet MountainFileProviderRegistered = false;\n",
+
 		"\t\tif (IpcRenderer && typeof IpcRenderer.send === \"function\" && typeof IpcRenderer.on === \"function\") {\n",
+
 		"\t\t\ttry {\n",
+
 		"\t\t\t\tconst OnMessage = Event.fromNodeEventEmitter(IpcRenderer, \"vscode:message\", (_, Message) => VSBuffer.wrap(Message));\n",
+
 		"\t\t\t\tIpcRenderer.send(\"vscode:hello\");\n",
+
 		"\t\t\t\tconst Connection = new IPCClient(new ElectronIPCProtocol(IpcRenderer, OnMessage), \"window:1\");\n",
+
 		"\t\t\t\tthis._register(toDisposable(() => Connection.dispose()));\n",
+
 		"\t\t\t\tconst MountainFileProvider = this._register(new DiskFileSystemProviderClient(Connection.getChannel(\"localFilesystem\"), { pathCaseSensitive: false }));\n",
+
 		"\t\t\t\tfileService.registerProvider(Schemas.file, MountainFileProvider);\n",
+
 		"\t\t\t\tMountainFileProviderRegistered = true;\n",
+
 		"\t\t\t} catch (Error) {\n",
+
 		"\t\t\t\tlogService.error(\"Failed to register the Mountain-backed file system provider\", Error);\n",
+
 		"\t\t\t}\n",
+
 		"\t\t}\n",
+
 		"\t\tif (!MountainFileProviderRegistered && WebFileSystemAccess.supported(mainWindow)) {\n",
+
 		"\t\t\tfileService.registerProvider(Schemas.file, new HTMLFileSystemProvider(indexedDB, handlesStore, logService));\n",
+
 		"\t\t}\n",
 	)
 	.to_string()
