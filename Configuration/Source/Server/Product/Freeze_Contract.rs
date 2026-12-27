@@ -71,7 +71,8 @@ pub(crate) fn Fn(
 								|> Key("replacement")
 								|> Texted
 								|> Map(str::to_string)
-								|> Or_Else(|| Original.clone()));
+								|> Or_Else(|| Original.clone()))
+							.unwrap_or_else(|| Original.clone());
 
 							Exports.push(
 								Substitute::Type::ExportBinding::Struct {

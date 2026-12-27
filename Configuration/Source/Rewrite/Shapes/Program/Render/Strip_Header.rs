@@ -1,28 +1,35 @@
 //! # Rewrite::Shapes::Program::Render::Strip_Header
 
 /// Drop the leading comment header of a compiled program.
+///
+/// The start of the first real token comes from the OXC parse: a hashbang,
+/// directive, or first body statement. Comments are trivia and are never
+/// scanned by hand; a comment-only program returns the empty slice. A program
+/// that does not parse is returned with only leading whitespace removed.
 pub(crate) fn Fn(Program:&str) -> &str {
-	let mut Rest = Program.trim_start();
+	let Allocator = Allocator::default();
 
-	loop {
-		if Rest.starts_with("//") {
-			Rest = match Rest.find('\n') {
-				Some(At) => Rest[At + 1..].trim_start(),
+	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
+		&Allocator,
+		Program,
+		SourceType::ts().with_commonjs(true),
+	);
 
-				None => "",
-			};
-		} else if Rest.starts_with("/*") {
-			Rest = match Rest.find("*/") {
-				Some(At) => Rest[At + 2..].trim_start(),
-
-				None => Rest,
-			};
-		} else {
-			break;
-		}
+	if Parsed.diagnostics.has_errors() {
+		return Program.trim_start();
 	}
 
-	Rest
+	let Start = if let Some(Each) = Parsed.program.hashbang.as_ref() {
+		Each.span.start as usize
+	} else if let Some(Each) = Parsed.program.directives.first() {
+		Each.span.start as usize
+	} else if let Some(Each) = Parsed.program.body.first() {
+		Each.span().start as usize
+	} else {
+		return "";
+	};
+
+	Program.get(Start..).unwrap_or(Program)
 }
 
 use oxc_allocator::Allocator;
@@ -38,6 +45,6 @@ use oxc_ast::ast::{
 	VariableDeclaration,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_span::SourceType;
+use oxc_span::{GetSpan, SourceType};
 
 use crate::Patch;

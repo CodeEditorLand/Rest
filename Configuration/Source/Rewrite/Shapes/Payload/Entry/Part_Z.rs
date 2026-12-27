@@ -20,38 +20,14 @@ pub(crate) const Template:&str = Payload!("PartZIndex");
 pub(crate) const Stylesheet:&str =
 	include_str!("../../../Program/Payload/PartZIndex.css");
 
-/// Escape `Text` as the body of a JavaScript string literal.
-fn Escape(Text:&str) -> String {
-	let mut Escaped = String::with_capacity(Text.len());
-
-	for Character in Text.chars() {
-		match Character {
-			'\\' => Escaped.push_str("\\\\"),
-
-			'"' => Escaped.push_str("\\\""),
-
-			'\'' => Escaped.push_str("\\'"),
-
-			'\n' => Escaped.push_str("\\n"),
-
-			'\r' => Escaped.push_str("\\r"),
-
-			'\t' => Escaped.push_str("\\t"),
-
-			'\u{2028}' => Escaped.push_str("\\u2028"),
-
-			'\u{2029}' => Escaped.push_str("\\u2029"),
-
-			Each => Escaped.push(Each),
-		}
-	}
-
-	Escaped
-}
-
 /// Inline the stylesheet into an injector program template.
+///
+/// The placeholder is a JavaScript string literal in the compiled injector;
+/// `Rewrite::Ast::Placeholder` finds that literal through OXC and escapes the
+/// stylesheet for a string literal (quotes, backslashes, newlines, tabs), so
+/// no hand-written escape loop or raw `str::replace` is needed.
 pub(crate) fn Inline(Source:&str) -> String {
-	Source.replace(Placeholder, &Escape(Stylesheet))
+	crate::Rewrite::Ast::Placeholder::Fn(Source, &[(Placeholder, Stylesheet)])
 }
 
 /// The assembled payload program, built once on first use.

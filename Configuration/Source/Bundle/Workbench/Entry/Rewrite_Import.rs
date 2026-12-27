@@ -2,114 +2,127 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&str, &str) -> Result<String>`: replaces the computed workbench import
-//!   with a literal relative import.
-//! - Refuses a source without `workbenchUrl` as `Err` (mechanism: `bail!`).
+//! - `Fn(&str, &str) -> Result<String>`: replaces every computed dynamic
+//!   import whose source argument is the identifier `workbenchUrl` with the
+//!   same dynamic import whose source argument is the string literal
+//!   `"<Target>"`.
+//! - Handles `await import(workbenchUrl)`, `import(workbenchUrl)`, any
+//!   whitespace or comments around the argument, and an options argument
+//!   (`import(workbenchUrl, { with: ... })`), because the match is the OXC
+//!   `ImportExpression` and only its `source` identifier span is edited.
+//! - Refuses a source that does not parse, or one without a
+//!   `import(workbenchUrl)` construction, as `Err` (mechanism: `bail!`).
 //!
 //! ## Limits
 //!
-//! - It tries `await import(workbenchUrl)` first, then `import(workbenchUrl)`,
-//!   then a whitespace-tolerant scan for `import ( workbenchUrl )` so a
-//!   reformatted compiled entry still follows its workbench main.
+//! - Only an identifier literally named `workbenchUrl` is matched; a member
+//!   expression or a differently named binding is left alone. The check is
+//!   syntactic, so a shadowed `workbenchUrl` is also rewritten (the historical
+//!   behaviour).
+//! - The identifier is replaced in place, so the entry's formatting, the
+//!   surrounding `await`, the optional options argument and every other byte
+//!   of the source are preserved.
 
-/// Replace the computed workbench import with a literal relative import.
+/// Replace computed `workbenchUrl` dynamic imports with a literal relative
+/// import.
 pub(in crate::Bundle::Workbench) fn Fn(
 	Text:&str,
 
 	Target:&str,
 ) -> Result<String> {
-	let Literal = format!("await import(\"{Target}\")");
+	let Allocator = Allocator::default();
 
-	let Next = Text.replace("await import(workbenchUrl)", &Literal);
+	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
+		&Allocator,
+		Text,
+		SourceType::mjs(),
+	);
 
-	if Next != Text {
-		return Ok(Next);
+	let Errors:Vec<String> =
+		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed);
+
+	if !Errors.is_empty() {
+		bail!(
+			"computed workbench import rewrite: entry does not parse: {}",
+			Errors.join("; ")
+		);
 	}
 
-	let Next =
-		Text.replace("import(workbenchUrl)", &format!("import(\"{Target}\")"));
+	let mut Collector = Collector { Found:Vec::new() };
 
-	if Next != Text {
-		return Ok(Next);
+	Collector.visit_program(&Parsed.program);
+
+	if Collector.Found.is_empty() {
+		bail!("computed workbench import `workbenchUrl` was not found");
 	}
 
-	// Formatting-tolerant fallback: `import`, optional whitespace, `(`,
-	// optional whitespace, `workbenchUrl`, optional whitespace, `)`. The
-	// preceding `await` (if any) is outside the replaced span and stays.
-	match Find_Computed(Text) {
-		Some((Start, End)) => {
-			let mut Out = String::with_capacity(
-				Text.len() - (End - Start) + Target.len() + 10,
+	// The target is a relative module specifier; serialize it as a valid
+	// JavaScript string literal rather than pasting it between quotes.
+	let Literal = serde_json::to_string(Target)
+		.unwrap_or_else(|_| format!("{Target:?}"));
+
+	let mut Edits:Vec<Patch::Edit::Struct> = Vec::new();
+
+	for (Start, End) in Collector.Found {
+		let Some(Expected) = Text.get(Start..End) else {
+			bail!(
+				"computed workbench import `workbenchUrl` span is outside the \
+				 source"
 			);
+		};
 
-			Out.push_str(&Text[..Start]);
+		Edits.push(Patch::Edit::Struct {
+			End,
 
-			Out.push_str(&format!("import(\"{Target}\")"));
+			Expected:Expected.to_string(),
 
-			Out.push_str(&Text[End..]);
+			Replacement:Literal.clone(),
 
-			Ok(Out)
+			Start,
+		});
+	}
+
+	match Patch::Fn::Fn(Text, &Edits) {
+		Ok(Next) => Ok(Next),
+
+		Err(Cause) => {
+			bail!(
+				"computed workbench import rewrite was refused: {Cause:?}"
+			);
 		},
-
-		None => bail!("computed workbench import `workbenchUrl` was not found"),
 	}
 }
 
-/// The byte span of the first `import ( workbenchUrl )` call, tolerating
-/// whitespace around the parentheses and the argument.
-fn Find_Computed(Text:&str) -> Option<(usize, usize)> {
-	let Bytes = Text.as_bytes();
+/// Collects the identifier span of every `import(workbenchUrl)` source.
+struct Collector {
+	Found:Vec<(usize, usize)>,
+}
 
-	let Argument = "workbenchUrl";
+impl<'a> Visit<'a> for Collector {
+	fn visit_import_expression(
+		&mut self,
+		It:&oxc_ast::ast::ImportExpression<'a>,
+	) {
+		if let Expression::Identifier(Ident) = &It.source {
+			if Ident.name.as_str() == "workbenchUrl" {
+				let Span = Ident.span;
 
-	let mut At = 0usize;
-
-	while let Some(Offset) = Text[At..].find("import") {
-		let Start = At + Offset;
-
-		let mut Cursor = Start + "import".len();
-
-		while Cursor < Bytes.len() && Bytes[Cursor].is_ascii_whitespace() {
-			Cursor += 1;
+				self.Found
+					.push((Span.start as usize, Span.end as usize));
+			}
 		}
 
-		if Bytes.get(Cursor) != Some(&b'(') {
-			At = Start + 1;
-
-			continue;
-		}
-
-		Cursor += 1;
-
-		while Cursor < Bytes.len() && Bytes[Cursor].is_ascii_whitespace() {
-			Cursor += 1;
-		}
-
-		if !Text[Cursor..].starts_with(Argument) {
-			At = Start + 1;
-
-			continue;
-		}
-
-		Cursor += Argument.len();
-
-		while Cursor < Bytes.len() && Bytes[Cursor].is_ascii_whitespace() {
-			Cursor += 1;
-		}
-
-		if Bytes.get(Cursor) != Some(&b')') {
-			At = Start + 1;
-
-			continue;
-		}
-
-		return Some((Start, Cursor + 1));
+		walk::walk_import_expression(self, It);
 	}
-
-	None
 }
 
 use anyhow::{Result, bail};
+use oxc_allocator::Allocator;
+use oxc_ast::ast::{Expression, ImportExpression};
+use oxc_ast_visit::{Visit, walk};
+use oxc_span::SourceType;
+
+use crate::Patch;
 
 #[cfg(test)]
 mod tests {
@@ -121,6 +134,9 @@ mod tests {
 			"const result = await import(workbenchUrl);",
 			"const result = await import( workbenchUrl );",
 			"const result = await import(workbenchUrl );",
+			"const result = import(workbenchUrl);",
+			"const result = await import(/* webpackChunkName: \"wb\" */ workbenchUrl);",
+			"const result = await import(workbenchUrl, { with: { type: \"json\" } });",
 		] {
 			let Next = Fn(Text, "../main.js").expect("rewritten");
 
@@ -134,9 +150,58 @@ mod tests {
 	}
 
 	#[test]
+	fn preserves_await_and_options_argument() {
+		let Next = Fn(
+			"const result = await import(workbenchUrl, { with: { type: \"json\" } });",
+			"../main.js",
+		)
+		.expect("rewritten");
+
+		assert_eq!(
+			Next,
+			"const result = await import(\"../main.js\", { with: { type: \"json\" } });"
+		);
+	}
+
+	#[test]
+	fn rewrites_every_computed_import_and_ignores_text_decoys() {
+		let Text = concat!(
+			"const label = \"import(workbenchUrl)\";\n",
+			"// import(workbenchUrl) in a comment\n",
+			"const a = await import(workbenchUrl);\n",
+			"const b = import(workbenchUrl);\n",
+		);
+
+		let Next = Fn(Text, "../main.js").expect("rewritten");
+
+		assert_eq!(Next.matches("import(\"../main.js\")").count(), 2);
+
+		assert!(
+			Next.contains("const label = \"import(workbenchUrl)\";"),
+			"a string decoy is not an import expression: {Next}"
+		);
+
+		assert!(
+			Next.contains("// import(workbenchUrl) in a comment"),
+			"a comment decoy is not an import expression: {Next}"
+		);
+	}
+
+	#[test]
 	fn missing_computed_import_is_refused() {
 		assert!(
 			Fn("const result = await import(otherUrl);", "../main.js").is_err()
 		);
+
+		assert!(
+			Fn("const result = await import(\"workbenchUrl\");", "../main.js")
+				.is_err(),
+			"a string literal is not the computed identifier"
+		);
+	}
+
+	#[test]
+	fn unparseable_entry_is_refused() {
+		assert!(Fn("const result = await import(", "../main.js").is_err());
 	}
 }

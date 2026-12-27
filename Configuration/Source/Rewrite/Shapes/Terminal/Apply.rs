@@ -1,8 +1,13 @@
 //! # Rewrite::Shapes::Terminal::Apply
 
 /// Replace `_connectToDirectProxy` with the `_localPtyService` body.
+///
+/// Both the target method and the replacement method are located in the OXC
+/// AST; the target method's full `MethodDefinition` span is replaced with the
+/// compiled method text through `Patch`. This handles braces, strings and
+/// comments inside the method body without a manual brace scan.
 pub fn Fn(Module:&str, Text:&str) -> Option<Effect> {
-	if !Hosted::Path::Slash::Fn(Module).ends_with(Module_Suffix) {
+	if !Module.replace('\\', "/").ends_with(Module_Suffix) {
 		return None;
 	}
 
@@ -10,41 +15,72 @@ pub fn Fn(Module:&str, Text:&str) -> Option<Effect> {
 		return Some(Effect::Satisfied);
 	}
 
-	let Some(Start) = Text.find(Signature) else {
+	let Allocator = Allocator::default();
+
+	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
+		&Allocator,
+		Text,
+		SourceType::mjs(),
+	);
+
+	if Parsed.diagnostics.has_errors() {
+		return Some(Effect::Refused(
+			"the terminal backend module does not parse".to_string(),
+		));
+	}
+
+	let Some((Start, End)) = crate::Rewrite::Ast::Method_Span::Fn(
+		&Parsed.program,
+		"_connectToDirectProxy",
+	) else {
 		return Some(Effect::Refused(format!(
 			"the `{Signature}` method was not found"
 		)));
 	};
 
-	let Some(End) = Block_End(Text, Start) else {
+	let Some(Body) = Land_Body() else {
+		return Some(Effect::Refused(format!(
+			"the Terminal/Body program does not carry `{Signature}`"
+		)));
+	};
+
+	let Some(Expected) = Text.get(Start..End) else {
 		return Some(Effect::Refused(
-			"the `_connectToDirectProxy` body closing brace was not found"
+			"the `_connectToDirectProxy` method span is outside the module"
 				.to_string(),
 		));
 	};
 
-	Some(Effect::Rewritten(format!(
-		"{}{}{}",
-		&Text[..Start],
-		(match Land_Body() {
-			Some(Each) => Each,
+	match Patch::Fn::Fn(
+		Text,
+		&[Patch::Edit::Struct {
+			End,
 
-			None => {
-				return Some(Effect::Refused(format!(
-					"the Terminal/Body program does not carry `{Signature}`"
-				)));
-			},
-		})
-		.trim_end(),
-		&Text[End..]
-	)))
+			Expected:Expected.to_string(),
+
+			Replacement:Body.trim_end().to_string(),
+
+			Start,
+		}],
+	) {
+		Ok(Each) => Some(Effect::Rewritten(Each)),
+
+		Err(Cause) => Some(Effect::Refused(format!(
+			"the terminal method patch was refused: {Cause:?}"
+		))),
+	}
 }
 
-use crate::Rewrite::Shapes::Terminal::{
-	Block_End::Fn as Block_End,
-	Effect::Enum as Effect,
-	Land_Body::Fn as Land_Body,
-	Marker::Const as Marker,
-	Module_Suffix::Const as Module_Suffix,
-	Signature::Const as Signature,
+use oxc_allocator::Allocator;
+use oxc_span::SourceType;
+
+use crate::{
+	Patch,
+	Rewrite::Shapes::Terminal::{
+		Effect::Enum as Effect,
+		Land_Body::Fn as Land_Body,
+		Marker::Const as Marker,
+		Module_Suffix::Const as Module_Suffix,
+		Signature::Const as Signature,
+	},
 };

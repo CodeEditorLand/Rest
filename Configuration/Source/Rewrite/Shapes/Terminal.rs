@@ -6,7 +6,7 @@
 //!   `workbench/contrib/terminal/electron-browser/localTerminalBackend.js`;
 //!   replaces the whole `async _connectToDirectProxy()` method with the method
 //!   extracted from the compiled `Program/Terminal/Body.ts` program (mechanism:
-//!   brace-matched span replace). The program is read from the live payload
+//!   OXC `MethodDefinition` span replace through `Patch`). The program is read from the live payload
 //!   directory (`RestPayloadDir/Program/Terminal/Body.js`) when a watch session
 //!   wrote it there, else the compile-time embedded copy (mechanism:
 //!   `Live_Compiled`).
@@ -16,8 +16,8 @@
 //! - `MUST NOT` rewrite twice: the marker is the evidence (mechanism:
 //!   `Text.contains`).
 //! - Declares the `Terminal` categories `Matching` (marker, signature, module
-//!   suffix, owned module and embedded program), `Transform` (effect, apply,
-//!   body and block end); each category router declares its children from
+//!   suffix, owned module and embedded program), `Transform` (effect, apply
+//!   and body); each category router declares its children from
 //!   `Terminal/<Child>.rs`.
 //! - Public re-export contract: `pub use Matching::*;`, `pub use Transform::*;`
 //!   preserve every old path `Terminal::<Child>`.
@@ -25,8 +25,8 @@
 //!
 //! ## Limits
 //!
-//! - The closing brace is found by naive brace depth, not a parser: a brace
-//!   inside a string or comment in the method body would end the span early.
+//! - The method is matched by class-method name, not by its full signature:
+//!   an `async _connectToDirectProxy` method in any class is replaced.
 //! - Applies whenever the module is compiled; the module is only loaded by the
 //!   Electron workbench route, so a non-Electron tree carries the patched file
 //!   unused.
