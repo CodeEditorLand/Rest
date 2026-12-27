@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Config>, <Key>) -> PathBuf`: `<Dir>/records/<first two key
-//!   chars>/<Key>.json`.
+//! - `Fn(<Config>, <Key>) -> PathBuf`: delegates to
+//!   `Hosted::FactScan::Store::Path::Fn`, producing `<Directory>/records/<first
+//!   two key chars>/<Key>.json`.
 //!
 //! ## Limits
 //!
@@ -15,7 +16,5 @@ pub fn Fn(
 	Config:&super::super::Config::Struct,
 	Key:&str,
 ) -> std::path::PathBuf {
-	let Shard:&str = &Key[..Key.len().min(2)];
-
-	Config.Dir.join("records").join(Shard).join(format!("{Key}.json"))
+	Hosted::FactScan::Store::Path::Fn(Config, Key)
 }

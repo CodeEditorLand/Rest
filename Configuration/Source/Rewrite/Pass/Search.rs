@@ -1,21 +1,28 @@
-//! # Rewrite::Pass::Search: a Mountain-backed search provider in the desktop workbench
+//! # Rewrite::Pass::Search: one Mountain-backed search provider for every workbench flavour
 //!
 //! ## Contract
 //!
-//! - `Files(Root, Skip) -> Report`: rewrites the one owned module
-//!   `vs/workbench/services/search/electron-browser/searchService.js` under
-//!   `Root` so `ISearchService` is registered as a `SearchService` subclass
-//!   that registers `file` and `text` providers on `Schemas.file` calling
-//!   Mountain's `search:findFiles` / `search:findInFiles` through
-//!   `MountainIPCInvoke` (this route has no extension host, so nothing else
-//!   registers a provider and Search returns nothing).
+//! - `Files(Root, Skip) -> Report`: rewrites both owned modules under `Root`
+//!   from the same compiled `Search/Service.ts` shim:
+//!   `vs/workbench/services/search/electron-browser/searchService.js` (the
+//!   desktop/Electron registration) and
+//!   `vs/workbench/services/search/browser/searchService.js` (the web workbench
+//!   registration, used by Static, Server, IPC, Tauri and embedded flavours).
+//!   Both register `ISearchService` as a `SearchService` subclass that
+//!   registers `file` and `text` providers on `Schemas.file` calling Mountain's
+//!   `search:findFiles` / `search:findInFiles` through `MountainIPCInvoke`
+//!   (this route has no extension host, so nothing else registers a provider
+//!   and Search returns nothing).
 //! - `MUST` be marker-guarded (`/*! LAND_SEARCH_PROVIDER */`, the legal comment
 //!   the compiled `Search/Service.ts` carries; the bare marker text also
 //!   recognises the plain-comment marker an earlier build wrote) and
 //!   idempotent: a module that already carries the marker is rewritten only
-//!   when it differs from the compiled replacement, and a module that does not
-//!   carry the compiled `Search/Registration.ts` anchor is reported
-//!   `Unchanged`.
+//!   when it differs from the compiled replacement. An upstream module is
+//!   recognised by its `registerSingleton(ISearchService, SearchService, ...)`
+//!   or `registerSingleton(ISearchService, RemoteSearchService, ...)` call; a
+//!   present module that carries neither is reported `Unchanged`, and an absent
+//!   module (for example the browser module in an Electron-only tree) is
+//!   skipped.
 //! - `MUST` map Mountain's `FileMatch` rows (`resource`, `matches[].preview`,
 //!   `lineNumber`, 0-based `columns`) to VS Code's `FileMatch` /
 //!   `TextSearchMatch` (`rangeLocations` with 1-based columns), returning `{

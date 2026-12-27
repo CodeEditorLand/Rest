@@ -6,7 +6,9 @@
 //!   modules into the compiled tree under `<Root>` and replaces their upstream
 //!   modules:
 //!   - `vs/platform/telemetry/common/telemetryService.js` becomes a re-export
-//!     of `CELTelemetryService.js` (the `Rest.TelemetryService` contract);
+//!     of `CELTelemetryService.js` (the `Rest.TelemetryService` contract),
+//!     after the upstream module is copied beside it as
+//!     `CELNativeTelemetryService.js` so the provider can extend it;
 //!   - `vs/workbench/services/update/electron-browser/updateService.js` and
 //!     `vs/workbench/services/update/browser/updateService.js` become the
 //!     `CELUpdateService.js` provider itself (the two update contracts are
@@ -44,11 +46,11 @@
 //!   not realised here: Rest ships no provider module for them. The
 //!   IPC/shared-process contracts are served by `Rewrite/Polyfill/IPCRenderer`
 //!   over the upstream `window.vscode.ipcRenderer` and
-//!   `window.vscode.ipcMessagePort` globals, the electron-browser search
-//!   contract by `Rewrite::Pass::Search`, and the electron-browser scanner
-//!   contract by `Rewrite::Pass::Builtin`. The browser search and browser
-//!   scanner variants are not rewritten; the desktop product uses the
-//!   electron-browser modules.
+//!   `window.vscode.ipcMessagePort` globals, both search contracts
+//!   (electron-browser and browser registration surfaces) by
+//!   `Rewrite::Pass::Search` from one compiled shim, and the scanner contract
+//!   by `Rewrite::Pass::Builtin` (the browser `extensionsScannerService`
+//!   composes the rewritten browser builtin scanner).
 //!
 //! Because: the product policy resolves the store's `Substitute` rows when it
 //! has them, or the contracts Rest ships a provider for otherwise, and its

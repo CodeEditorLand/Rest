@@ -43,7 +43,8 @@ pub fn Fn() {
 	// in `pnpm-workspace.yaml` (one source of truth shared with install and
 	// browser bundling). Every derived edge must also be a declared Rest
 	// dependency so the workspace installs it.
-	let Runtime = crate::Extension::Packages::Runtime_Dependencies();
+	let Runtime =
+		LibraryRest::Extension::Packages::Runtime_Dependencies();
 
 	let Workspace = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../pnpm-workspace.yaml");

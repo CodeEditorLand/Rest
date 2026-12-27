@@ -56,7 +56,13 @@ pub fn Fn(
 	if let (Some(Key), Some(SHA)) = (Key.as_deref(), SHA) {
 		if let Some((Enums, Consts)) = Cache::Store::Read::Fn(Config, Key)
 			.and_then(|Record| {
-				Record.Into_Symbols(Key, &Config.Version, Relative, SHA)
+				Cache::Record::Into_Symbols(
+					Record,
+					Key,
+					&Config.Version,
+					Relative,
+					SHA,
+				)
 			}) {
 			Out.Enums = Enums;
 
@@ -89,7 +95,7 @@ pub fn Fn(
 	}
 
 	if let (Some(Key), Some(SHA)) = (Key.as_deref(), SHA) {
-		let Record = Cache::Record::Struct::Symbols(
+		let Record = Cache::Record::Symbols(
 			Key,
 			&Config.Version,
 			Relative,

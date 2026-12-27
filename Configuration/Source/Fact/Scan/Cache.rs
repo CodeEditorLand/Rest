@@ -1,9 +1,9 @@
-//! # Fact::Scan::Cache: the content-addressed per-file cache of the scan
+//! # Fact::Scan::Cache: the Rest facade over `Hosted::FactScan`
 //!
 //! ## Contract
 //!
-//! - `Schema`: record schema tag (`land.fact-cache/1`); a record with any other
-//!   tag is a miss.
+//! - `Schema`: record schema tag (`land.fact-cache/1`), owned by
+//!   `Hosted::FactScan::Schema`; a record with any other tag is a miss.
 //! - `Collector_Version`: bump when any per-file collector, the symbol pre-pass
 //!   or the OXC parse facade changes what a file contributes without rebuilding
 //!   the binary. Every key and record carries `Version::Fn()`: this constant,
@@ -29,9 +29,10 @@
 //! - Opt-in: with `LAND_FACT_CACHE` unset the scan reads and writes no cache
 //!   and produces the uncached outcome (the symbol pre-pass still runs in
 //!   parallel and merges in walk order, which is byte-identical).
-//! - No cross-process lock: records are content-addressed and written
-//!   atomically, so concurrent writers store identical bytes; a prune may race
-//!   a reader and only turns that read into a miss.
+//! - Record reads and writes are lock-free: records are content-addressed and
+//!   written atomically, so concurrent writers store identical bytes; a prune
+//!   may race a reader and only turns that read into a miss. The shared
+//!   primitive's prune and clear take the cross-process cache lock.
 //! - The key trusts `Collector_Version`; a collector change without a bump is
 //!   not detected.
 //! - A record is a JSON document (serde_json), not a compressed format.
@@ -46,8 +47,8 @@ pub mod Store;
 
 pub mod Version;
 
-/// Record schema tag.
-pub const Schema:&str = "land.fact-cache/1";
+/// Record schema tag, owned by `Hosted::FactScan`.
+pub const Schema:&str = Hosted::FactScan::Schema;
 
 /// Version of the per-file extraction the records hold; bump on any change to
 /// `Collect`, `Symbols` or the collectors' outputs.

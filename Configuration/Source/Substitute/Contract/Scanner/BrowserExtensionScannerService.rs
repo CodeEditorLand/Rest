@@ -2,10 +2,14 @@
 
 /// The browser extension scanner declared for the same provider.
 ///
-/// `Rewrite::Pass::Builtin` does not rewrite the browser scanner variant (the
-/// desktop product uses the electron-browser scanner), and Rest ships no
+/// The browser workbench's `ExtensionsScannerService` extends the upstream
+/// `AbstractExtensionsScannerService` and is kept unmodified; its system
+/// extensions come from the browser builtin scanner
+/// (`vs/workbench/services/extensionManagement/browser/
+/// builtinExtensionsScannerService.js`), which `Rewrite::Pass::Builtin`
+/// rewrites to read the shipped `extensions.manifest.json`. Rest ships no
 /// `CELExtensionsScannerService.js`, so `Substitute::Install` does not apply
-/// it.
+/// this contract.
 pub fn Fn() -> Type::Substitution::Struct {
 	Type::Substitution::Struct {
 		Exports:ScannerBindings(),

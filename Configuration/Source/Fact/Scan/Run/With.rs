@@ -80,7 +80,7 @@ pub fn Configured(
 		if Cache_Config.Enabled { Cache::Key::Kinds::Fn(Kinds) } else { None };
 
 	let Cache_Enabled = Cache_Config.Enabled
-		&& !Cache_Config.Dir.as_os_str().is_empty()
+		&& !Cache_Config.Directory.as_os_str().is_empty()
 		&& Kinds_Digest.is_some();
 
 	let Threads = Cache_Config.Threads;
@@ -232,7 +232,8 @@ pub fn Configured(
 					if let Some(Payload) =
 						Cache::Store::Read::Fn(Cache_Config, Key).and_then(
 							|Record| {
-								Record.Into_Contribution(
+								Cache::Record::Into_Contribution(
+									Record,
 									Key,
 									&Cache_Config.Version,
 									&Each.Relative,
@@ -263,7 +264,7 @@ pub fn Configured(
 				if let (Some(Key), Some(SHA)) =
 					(Key.as_deref(), Each.SHA.as_deref())
 				{
-					let Record = Cache::Record::Struct::Contribution(
+					let Record = Cache::Record::Contribution(
 						Key,
 						&Cache_Config.Version,
 						&Each.Relative,

@@ -2,8 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> String`: `<Collector_Version>|<Rest package version>|<executable
-//!   size>:<executable mtime nanos>`.
+//! - `Fn() -> String`: delegates to `Hosted::FactScan::Version::Fn` with Rest's
+//!   `Collector_Version` and package version, producing
+//!   `<Collector_Version>|<Rest package version>|<executable size>:<executable
+//!   mtime nanos>`.
 //! - `MUST` include the running executable's size and modification time so a
 //!   rebuilt `Rest` binary (any collector, parser or facade change compiled
 //!   into it) automatically stops matching records written by an older build.
@@ -22,24 +24,8 @@
 
 /// The collector version, package version and running executable stamp.
 pub fn Fn() -> String {
-	let Stamp = std::env::current_exe()
-		.ok()
-		.and_then(|Path| std::fs::metadata(Path).ok())
-		.and_then(|Meta| {
-			let Modified = Meta
-				.modified()
-				.ok()?
-				.duration_since(std::time::UNIX_EPOCH)
-				.ok()?
-				.as_nanos();
-
-			Some(format!("{}:{Modified}", Meta.len()))
-		})
-		.unwrap_or_else(|| String::from("unknown"));
-
-	format!(
-		"{}|{}|{Stamp}",
+	Hosted::FactScan::Version::Fn(
 		super::Collector_Version,
-		env!("CARGO_PKG_VERSION")
+		env!("CARGO_PKG_VERSION"),
 	)
 }

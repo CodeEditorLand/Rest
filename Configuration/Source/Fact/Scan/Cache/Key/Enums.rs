@@ -2,8 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Table>) -> String`: SHA-256 of every `(key, value)` pair in the map's
-//!   key order, each written as `<key length>:<key><value length>:<value>`.
+//! - `Fn(<Table>) -> String`: delegates to
+//!   `Hosted::FactScan::Digest::Pairs::Fn` — SHA-256 of every `(key, value)`
+//!   pair in the map's key order, each written as `<key length>:<key><value
+//!   length>:<value>`.
 //!
 //! ## Limits
 //!
@@ -12,21 +14,5 @@
 
 /// The digest of the merged cross-file enum/const table.
 pub fn Fn(Table:&bbtree::unsync::BBTreeMap<String, String>) -> String {
-	let mut Material = String::new();
-
-	for (Key, Value) in Table {
-		Material.push_str(&Key.len().to_string());
-
-		Material.push(':');
-
-		Material.push_str(Key);
-
-		Material.push_str(&Value.len().to_string());
-
-		Material.push(':');
-
-		Material.push_str(Value);
-	}
-
-	Hosted::Digest::Bytes::Fn(Material.as_bytes())
+	Hosted::FactScan::Digest::Pairs::Fn(Table)
 }

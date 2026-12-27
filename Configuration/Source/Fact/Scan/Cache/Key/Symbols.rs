@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Version>, <Relative>, <ContentSHA256>) -> String`: SHA-256 over the
-//!   schema, the `symbols` kind tag, the collector version, the walk-relative
-//!   path and the file content SHA-256, separated by NUL bytes.
+//! - `Fn(<Version>, <Relative>, <ContentSHA256>) -> String`: delegates to
+//!   `Hosted::FactScan::Key::Of` with the shared schema, the `symbols` kind
+//!   tag, the collector version, the walk-relative path and the file content
+//!   SHA-256, with no extras.
 //!
 //! ## Limits
 //!
@@ -13,10 +14,12 @@
 
 /// The cache key of one file's extracted enum and const pairs.
 pub fn Fn(Version:&str, Relative:&str, Content_SHA256:&str) -> String {
-	let Material = format!(
-		"{}\0symbols\0{Version}\0{Relative}\0{Content_SHA256}",
+	Hosted::FactScan::Key::Of(
 		super::super::Schema,
-	);
-
-	Hosted::Digest::Bytes::Fn(Material.as_bytes())
+		"symbols",
+		Version,
+		Relative,
+		Content_SHA256,
+		&[],
+	)
 }

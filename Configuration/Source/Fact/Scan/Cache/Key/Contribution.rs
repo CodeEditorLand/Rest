@@ -3,9 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(<Version>, <Relative>, <ContentSHA256>, <KindsSHA256>, <EnumsSHA256>)
-//!   -> String`: SHA-256 over the schema, the `contribution` kind tag, the
-//!   collector version, the walk-relative path, the file content SHA-256, the
-//!   kinds digest and the enum-table digest, separated by NUL bytes.
+//!   -> String`: delegates to `Hosted::FactScan::Key::Of` with the shared
+//!   schema, the `contribution` kind tag, the collector version, the
+//!   walk-relative path, the file content SHA-256 and the kinds and enum-table
+//!   digests as ordered extras.
 //!
 //! ## Limits
 //!
@@ -19,10 +20,12 @@ pub fn Fn(
 	Kinds_SHA256:&str,
 	Enums_SHA256:&str,
 ) -> String {
-	let Material = format!(
-		"{}\0contribution\0{Version}\0{Relative}\0{Content_SHA256}\0{Kinds_SHA256}\0{Enums_SHA256}",
+	Hosted::FactScan::Key::Of(
 		super::super::Schema,
-	);
-
-	Hosted::Digest::Bytes::Fn(Material.as_bytes())
+		"contribution",
+		Version,
+		Relative,
+		Content_SHA256,
+		&[Kinds_SHA256, Enums_SHA256],
+	)
 }

@@ -1,7 +1,7 @@
 /// The Mountain-backed gallery provider enables itself from the Land host
 /// invoke, reads README/CHANGELOG through Mountain's `extensionGallery:*`
-/// routes when the product names no resource template, and falls back to the
-/// Open VSX extension page for its details link.
+/// routes when the product names no resource template, and derives its
+/// details link from the product/generated gallery instead of a URL literal.
 #[test]
 pub fn Fn() {
 	let Root = std::env::temp_dir()
@@ -53,8 +53,18 @@ pub fn Fn() {
 	);
 
 	assert!(
-		Gallery.contains("https://open-vsx.org/extension/{publisher}/{name}"),
-		"detailsLink falls back to the Open VSX extension page"
+		Gallery.contains("__LAND_EXTENSIONS_GALLERY__"),
+		"detailsLink reads the build-generated gallery object when the product has no itemUrl"
+	);
+
+	assert!(
+		Gallery.contains("vscode:extension/"),
+		"detailsLink falls back to the editor's extension URI without inventing a registry URL"
+	);
+
+	assert!(
+		!Gallery.contains("open-vsx.org"),
+		"the gallery provider carries no registry URL literal"
 	);
 
 	assert!(

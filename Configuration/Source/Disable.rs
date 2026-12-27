@@ -9,8 +9,10 @@
 //!   path that realises it.
 //! - `Marker::Const`: the text every disabled module contains.
 //! - `Body::Const`: the inert module body that replaces a disabled module.
-//! - `Witness::Fn() -> Vec<Selection::Struct>`: the five historic module paths,
-//!   kept as a differential witness rather than production policy.
+//! - `Witness::Fn() -> Vec<Selection::Struct>`: the declared disable-policy
+//!   witness rows (the retained issue contributions and the Electron-only
+//!   process explorer), kept as a differential witness rather than production
+//!   policy.
 //! - `Fn::Fn(&[Selection::Struct], <Module>, <Text>) -> Outcome::Enum`:
 //!   disables `<Module>` when a selection names it, and answers `NotOwned`
 //!   otherwise.
@@ -58,7 +60,7 @@ pub mod Marker;
 /// The inert body that replaces a disabled module.
 pub mod Body;
 
-/// The five historic modules, kept as a differential witness.
+/// The declared disable-policy witness rows, kept as a differential witness.
 pub mod Witness;
 
 /// What one module's body should become.

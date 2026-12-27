@@ -52,3 +52,9 @@ pub mod BrowserEntryCompilesFromSrc;
 pub mod CompilesCommonJsAndRepairsStaleEsm;
 #[path = "Extension/ManifestDeclaresEveryExtensionDependency.rs"]
 pub mod ManifestDeclaresEveryExtensionDependency;
+#[path = "Extension/RestoredUpstreamOriginalsStayShipped.rs"]
+pub mod RestoredUpstreamOriginalsStayShipped;
+#[path = "Extension/BlockedUpstreamOriginalsStayExcluded.rs"]
+pub mod BlockedUpstreamOriginalsStayExcluded;
+#[path = "Extension/WebviewBundleResolvesRelativeStagingRoot.rs"]
+pub mod WebviewBundleResolvesRelativeStagingRoot;

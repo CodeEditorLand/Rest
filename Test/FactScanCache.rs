@@ -15,6 +15,8 @@
 //! - `CorruptionAndPruning`: corrupt, swapped and abandoned cache files are
 //!   misses (never trusted, never fatal), corrupt records are healed, and the
 //!   prune bounds the cache.
+//! - `SharedPrimitiveParity`: the shared `Hosted::FactScan` primitive keeps
+//!   Rest's exact key material and record envelope bytes.
 //!
 //! ## Limits
 //!
@@ -59,3 +61,6 @@ pub mod Determinism;
 
 #[path = "FactScanCache/CorruptionAndPruning.rs"]
 pub mod CorruptionAndPruning;
+
+#[path = "FactScanCache/SharedPrimitiveParity.rs"]
+pub mod SharedPrimitiveParity;

@@ -36,7 +36,17 @@
 pub fn Fn(Selection:&Selection) -> bool {
 	let Module = Hosted::Path::Slash::Fn(&Selection.Module);
 
-	Policy().iter().any(|Each| Module.ends_with(Each.as_str()))
+	let Module = Module.trim_start_matches('/');
+
+	// Policy suffixes are authored with a leading slash while the witness and
+	// store modules are `workbench/...` paths without one; compare on the
+	// normalised suffix and require a segment boundary so a longer module name
+	// ending in the same text is not withheld by accident.
+	Policy().iter().any(|Each| {
+		let Suffix = Each.trim_start_matches('/');
+
+		Module == Suffix || Module.ends_with(&format!("/{Suffix}"))
+	})
 }
 
 /// The retained module suffixes from the one disable policy file.

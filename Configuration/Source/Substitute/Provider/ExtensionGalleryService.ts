@@ -58,9 +58,12 @@
  * - `getCoreTranslation` fetches the matching locale's translation asset URL
  *   and parses the JSON body, answering `null` when the asset is absent or the
  *   fetch/parse fails.
- * - `detailsLink` uses the product's `extensionsGallery.itemUrl` when present
- *   and otherwise the Open VSX extension page
- *   (`https://open-vsx.org/extension/{publisher}/{name}`).
+ * - `detailsLink` uses the product's `extensionsGallery.itemUrl` when present,
+ *   else the build-generated `globalThis.__LAND_EXTENSIONS_GALLERY__.itemUrl`
+ *   (the boot `Backfill` fragment publishes the `const __LandGallery` Rest's
+ *   build emits from the single authored `Element/Sky/Public/product.json`),
+ *   else the editor's own `vscode:extension/<id>` URI. No registry URL literal
+ *   lives in this provider.
  * - `getAllVersions` merges Mountain's version rows by version string, keeping
  *   every target platform for a version; `getAllCompatibleVersions` asks
  *   Mountain for engine-compatible rows (`compatible: true` with the product
@@ -247,24 +250,29 @@ const IdentifierOf = (Value) => {
 	return undefined;
 };
 
-/** The gallery item link: the product's item page, else the Open VSX extension page. */
+/** The gallery item link: the product's item page, else the build-generated gallery's, else the editor's extension URI. */
 const DetailsLink = (ProductService, Identifier, Publisher, Name) => {
-	const Configured = ProductService?.extensionsGallery?.itemUrl;
+	const Generated = (globalThis as any).__LAND_EXTENSIONS_GALLERY__;
 
-	const Template =
-		typeof Configured === "string" && Configured.length > 0
-			? Configured
-			: "https://open-vsx.org/extension/{publisher}/{name}";
+	const Configured =
+		ProductService?.extensionsGallery?.itemUrl ?? Generated?.itemUrl;
 
-	if (Template.includes("{")) {
-		return Template.replace("{publisher}", Publisher).replace(
+	if (typeof Configured !== "string" || Configured.length === 0) {
+		// No gallery template is known (isolated substitute without the boot
+		// generated gallery): open the editor's own extension details page
+		// instead of inventing a registry URL here.
+		return `vscode:extension/${encodeURIComponent(Identifier ?? "")}`;
+	}
+
+	if (Configured.includes("{")) {
+		return Configured.replace("{publisher}", Publisher).replace(
 			"{name}",
 
 			Name,
 		);
 	}
 
-	return `${Template}?itemName=${encodeURIComponent(Identifier)}`;
+	return `${Configured}?itemName=${encodeURIComponent(Identifier)}`;
 };
 
 /** The canonical VS Code `SortBy` spelling for one requested sort, or "". */

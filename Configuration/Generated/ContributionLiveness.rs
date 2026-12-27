@@ -10,7 +10,7 @@ pub const SCHEMA:&str = "Land.ContributionDCE/1";
 pub const POLICY:&str = "contribution-dce/1";
 
 /// Digest of the contribution graph the plan was derived from.
-pub const GRAPH_DIGEST:&str = "4d5a16086cbc6fc300c5137a9adaedada19d274f92f948b477a6e631d6ec2561";
+pub const GRAPH_DIGEST:&str = "e4106ce7f223d4614d808b0db66cae4c8b892f37faf49c090b2c8ea314a680c7";
 
 /// SHA-256 of the canonical plan rows.
 pub const PLAN_DIGEST:&str = "44672b8dd98822b37e0e50bb99b638200ef03018c7e9916b15faef6324b89bef";

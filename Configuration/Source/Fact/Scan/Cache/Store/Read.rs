@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Config>, <Key>) -> Option<Record::Struct>`: reads `Path::Fn(Config,
-//!   Key)` and decodes it; a missing, unreadable or undecodable record is
-//!   `None`.
+//! - `Fn(<Config>, <Key>) -> Option<Record::Struct>`: delegates to
+//!   `Hosted::FactScan::Store::Read::Fn`, reading `Path::Fn(Config, Key)` and
+//!   decoding the shared envelope specialised to `Record::Data`; a missing,
+//!   unreadable or undecodable record is `None`.
 //! - `MUST` treat every external-data failure (missing file, I/O error,
 //!   malformed JSON, foreign schema) as a miss, never as an error of the scan.
 //!
@@ -18,16 +19,5 @@ pub fn Fn(
 	Config:&super::super::Config::Struct,
 	Key:&str,
 ) -> Option<super::super::Record::Struct> {
-	let Path = super::Path::Fn(Config, Key);
-
-	let Bytes = std::fs::read(&Path).ok()?;
-
-	let Record:super::super::Record::Struct =
-		serde_json::from_slice(&Bytes).ok()?;
-
-	if Record.Schema != super::super::Schema {
-		return None;
-	}
-
-	Some(Record)
+	Hosted::FactScan::Store::Read::Fn::<super::super::Record::Data>(Config, Key)
 }

@@ -280,7 +280,6 @@ pub fn Fn() -> Vec<Exclusion> {
 				"/workbench/contrib/share",
 				"/workbench/contrib/speech",
 				"/workbench/contrib/userDataProfile/browser",
-				"/workbench/contrib/userDataSync/browser",
 				"/workbench/contrib/welcome*",
 				"/code/browser/workbench/callback.html",
 				"/code/browser/workbench/workbench-dev.html",
@@ -300,36 +299,49 @@ pub fn Fn() -> Vec<Exclusion> {
 		// works on tree paths; the decision they encode is functional, and
 		// once a feature registry exists each line becomes a feature id whose
 		// files are computed instead of listed.
+		//
+		// Restored feature extensions (no longer excluded): `ipynb` (the
+		// notebook serializer), `markdown-math` (the KaTeX notebook
+		// renderer), `notebook-renderers` was never excluded, the
+		// webview/custom-editor built-ins `simple-browser`, `merge-conflict`
+		// and `search-result`, `vscode-test-resolver` (the built-in `test`
+		// remote-authority resolver), the dep-free task detectors `grunt`
+		// and `jake`, `php-language-features` (its runtime dependency
+		// `which@2.0.2` is installed under Element/Rest/node_modules),
+		// `npm` (its runtime closure `find-up@5.0.0`,
+		// `find-yarn-workspace-root@2.0.0`, `minimatch@5.1.9`,
+		// `which-pm@2.2.0`, aliased `which-4 -> which@4.0.0` and
+		// `request-light-0.7 -> request-light@0.7.0` is installed in the
+		// workspace node_modules/.pnpm store and placed by
+		// Extension::Packages), and `github-authentication` (its runtime
+		// closure `@vscode/extension-telemetry@0.9.9` and
+		// `vscode-tas-client@0.3.3` is installed under
+		// Element/Rest/node_modules). Their per-file `out/` entries are
+		// compiled by `Extension::Compile`, their declared browser entries by
+		// `Extension::Browser`, and their notebook renderer and preview
+		// scripts by `Extension::Webview`.
+		//
+		// Real blockers for the remaining omissions: `copilot` is a bundled
+		// `dist/` build with its own esbuild pipeline and is not shipped;
+		// `github` needs the private `@vscode/internal-github` package (and
+		// imports the named telemetry export 1.x that conflicts with the
+		// default export 0.9.x shared by git/markdown/typescript);
+		// `microsoft-authentication` needs the Azure MSAL closure
+		// (@azure/msal-node, msal-node-extensions, msal-node-runtime,
+		// ms-rest-azure-env) plus its native runtime/keytar mock that is not
+		// installed; `vscode-api-tests`, `vscode-colorize-tests` and
+		// `vscode-colorize-perf-tests` are upstream test extensions.
 		Exclusion {
 			Identity:"BuiltIn",
 
 			Kind:Kind::Path,
 
 			Patterns:&[
-				"/extensions/php-language-features",
-				"/extensions/npm",
-				"/extensions/grunt",
-				"/extensions/jake",
-				"/extensions/ipynb",
-				"/extensions/markdown-math",
-				"/extensions/media-preview",
-				"/extensions/merge-conflict",
-				"/extensions/github-authentication",
 				"/extensions/microsoft-authentication",
-				"/extensions/search-result",
-				"/extensions/simple-browser",
 				"/extensions/vscode-api-tests",
 				"/extensions/vscode-colorize-tests",
 				"/extensions/vscode-colorize-perf-tests",
-				"/extensions/vscode-test-resolver",
-				// The chat extension is a bundled `dist/` build with its own
-				// esbuild pipeline and dependency set; it is not derivable as
-				// a per-file `out/` compile and the product does not ship it.
 				"/extensions/copilot",
-				// The GitHub integration imports the named telemetry export
-				// (1.x) while git, markdown and typescript use the default
-				// export (0.9.x); one shared runtime cannot carry both, and
-				// the product has no gallery or GitHub authentication.
 				"/extensions/github",
 			],
 		},
@@ -479,7 +491,6 @@ pub fn Fn() -> Vec<Exclusion> {
 				"/platform/telemetry/common/oneDataSystemAppender.js",
 				"/platform/telemetry/node/1dsAppender.js",
 				"/platform/telemetry/node/oneDataSystemAppender.js",
-				"/workbench/api/common/extHostAuthentication.js",
 				"/workbench/services/authentication/browser/\
 				 authenticationMcpAccessService.js",
 				"/workbench/contrib/scm/browser/githubRepositoryService.js",
@@ -503,3 +514,71 @@ pub fn Fn() -> Vec<Exclusion> {
 }
 
 use super::{Exclusion::Struct as Exclusion, Kind::Enum as Kind};
+
+#[cfg(test)]
+mod Tests {
+	/// The restored feature built-ins are shipped; the intentional product
+	/// exclusions stay excluded.
+	#[test]
+	fn Restored_Feature_Extensions_Are_Shipped() {
+		let Families = super::Fn();
+
+		let BuiltIn = Families
+			.iter()
+			.find(|Each| Each.Identity == "BuiltIn")
+			.expect("BuiltIn family");
+
+		for Restored in [
+			"/extensions/ipynb",
+			"/extensions/markdown-math",
+			"/extensions/simple-browser",
+			"/extensions/merge-conflict",
+			"/extensions/search-result",
+			"/extensions/vscode-test-resolver",
+			"/extensions/grunt",
+			"/extensions/jake",
+			"/extensions/php-language-features",
+			"/extensions/github-authentication",
+			"/extensions/npm",
+		] {
+			assert!(
+				!BuiltIn.Patterns.contains(&Restored),
+				"{Restored} must be shipped"
+			);
+		}
+
+		for Omitted in [
+			"/extensions/copilot",
+			"/extensions/github",
+			"/extensions/microsoft-authentication",
+			"/extensions/vscode-api-tests",
+			"/extensions/vscode-colorize-tests",
+			"/extensions/vscode-colorize-perf-tests",
+		] {
+			assert!(
+				BuiltIn.Patterns.contains(&Omitted),
+				"{Omitted} stays omitted"
+			);
+		}
+	}
+
+	/// Every `BuiltIn` pattern names exactly one extension directory, so the
+	/// copy filter's trailing-slash rule keeps sibling files intact.
+	#[test]
+	fn BuiltIn_Patterns_Are_Extension_Directories() {
+		let Families = super::Fn();
+
+		let BuiltIn = Families
+			.iter()
+			.find(|Each| Each.Identity == "BuiltIn")
+			.expect("BuiltIn family");
+
+		for Pattern in BuiltIn.Patterns {
+			assert!(Pattern.starts_with("/extensions/"));
+
+			assert_eq!(Pattern.matches('/').count(), 2);
+
+			assert!(!Pattern.ends_with('/'));
+		}
+	}
+}

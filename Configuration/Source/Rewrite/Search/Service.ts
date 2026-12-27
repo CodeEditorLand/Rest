@@ -7,9 +7,12 @@
  * ## Contract
  *
  * - Compiled by `Build.rs` `Rewrite()` into
- *   `OUT_DIR/Rewrite/Search/Service.js`; `Search.rs` includes that output and
- *   splices it in place of `Search/Registration.ts` (or rewrites the module
- *   when an earlier replacement differs).
+ *   `OUT_DIR/Rewrite/Search/Service.js`; `Rewrite::Pass::Search::Files`
+ *   replaces both upstream search registration modules
+ *   (`electron-browser/searchService.js` and `browser/searchService.js`) with
+ *   this one compiled module, or rewrites either module when an earlier
+ *   replacement differs. The electron-browser and browser flavours therefore
+ *   share the same Mountain-backed provider bytes.
  * - Registers `ISearchService` as `MountainSearchService`, a `SearchService`
  *   subclass that registers `file` and `text` providers on `Schemas.file`
  *   calling Mountain's `search:findFiles` / `search:findInFiles` through

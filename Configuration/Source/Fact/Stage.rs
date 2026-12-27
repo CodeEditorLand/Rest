@@ -10,10 +10,12 @@
 //! - `Dir()`: the staging directory every writer receives instead of the final
 //!   directory.
 //! - `Commit(<Scanned>, <Skipped>)`: builds the manifest from the staged files
-//!   (`Fact::Manifest::Commit_From`), writes every staged table into the final
-//!   directory through `Hosted::File::WriteAtomic` (temporary sibling +
-//!   rename), and writes `manifest.json` LAST as the commit marker. On any
-//!   error the manifest is not committed and the previous manifest keeps
+//!   (`Fact::Manifest::Commit_From`), writes every staged table whose bytes
+//!   differ into the final directory through `Hosted::File::WriteChangedAtomic`
+//!   (temporary sibling + rename; an identical table is left untouched so its
+//!   mtime and the downstream content-addressed derivation caches survive a
+//!   warm regeneration), and writes `manifest.json` LAST as the commit marker.
+//!   On any error the manifest is not committed and the previous manifest keeps
 //!   pointing at the previous table bytes; the next freshness check reports the
 //!   mismatch and regenerates.
 //! - `Drop`: removes the staging directory and releases the lock when the stage
@@ -185,7 +187,10 @@ impl Stage {
 				format!("fact table {Name} is not UTF-8: {Why}")
 			})?;
 
-			Hosted::File::WriteAtomic::Fn(&self.Final.join(Name), &Text)?;
+			Hosted::File::WriteChangedAtomic::Fn(
+				&self.Final.join(Name),
+				&Text,
+			)?;
 		}
 
 		// The commit marker: written only after every table is in place.

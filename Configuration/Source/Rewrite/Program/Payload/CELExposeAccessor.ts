@@ -19,7 +19,10 @@
  *   `vs/workbench/services/output/common/output.js`) and `Decorations`
  *   (`IDecorationsService` from
  *   `vs/workbench/services/decorations/common/decorations.js`) beside the
- *   existing workbench services, plus the canonical alias keys
+ *   existing workbench services, `WorkspaceTrust`
+ *   (`IWorkspaceTrustManagementService` from
+ *   `vs/platform/workspace/common/workspaceTrust.js`) for Sky's
+ *   `sky://workspace/trustChanged` listener, plus the canonical alias keys
  *   `ViewsService`, `QuickInputService`, `ProgressService`, `EditorService`,
  *   `CommandService`, `SCMService`, `SCMViewService`, `Tests`,
  *   `DecorationsService` and `OutputService` (same instances as their short
@@ -243,6 +246,8 @@ import { IUndoRedoService } from "../../platform/undoRedo/common/undoRedo.js";
 import { IUriIdentityService } from "../../platform/uriIdentity/common/uriIdentity.js";
 
 import { IWorkspaceContextService } from "../../platform/workspace/common/workspace.js";
+
+import { IWorkspaceTrustManagementService } from "../../platform/workspace/common/workspaceTrust.js";
 
 import { IViewDescriptorService } from "../common/views.js";
 
@@ -1103,6 +1108,18 @@ export const ExposeAccessor = (InstantiationService) => {
 			),
 
 			Workspace: Resolve(InstantiationService, IWorkspaceContextService),
+
+			// `IWorkspaceTrustManagementService` - Sky's workspace-trust listener
+			// (`sky://workspace/trustChanged`) calls `setWorkspaceTrust(trusted)`
+			// on this service when Mountain changes trust at runtime, so the
+			// workbench restricted-mode banner and trust-gated features update
+			// live (previously only the globals/DOM event changed because the
+			// service was not exposed).
+			WorkspaceTrust: Resolve(
+				InstantiationService,
+
+				IWorkspaceTrustManagementService,
+			),
 
 			// `WorkspaceSymbolProviderRegistry` is the module-singleton registry
 			// behind workbench quick open's workspace-symbol search

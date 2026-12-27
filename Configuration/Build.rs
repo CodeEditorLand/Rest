@@ -67,6 +67,14 @@ mod Scripts;
 #[path = "Build/Walk.rs"]
 mod Walk;
 
+#[path = "Build/Emit_Gallery_Program.rs"]
+mod Emit_Gallery_Program;
+
+/// The pure gallery-program renderer shared with the library tests; the
+/// build script compiles it with the same `serde_json` dependency.
+#[path = "Source/Rewrite/Shapes/Product/Gallery_Program.rs"]
+mod Gallery_Program;
+
 /// Bake the crate version and compile the runtime and rewrite-program
 /// TypeScript into `OUT_DIR`.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -85,6 +93,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	Runtime::Fn(&mut Directives)?;
 
 	Scripts::Fn(&mut Directives)?;
+
+	Emit_Gallery_Program::Fn(&mut Directives)?;
 
 	Directives.Emit()?;
 

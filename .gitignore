@@ -55,3 +55,17 @@ Thumbs.db
 # Built binaries and launcher
 /bin/Rest
 /bin/Rest.js
+
+Generated/Fact/.staging-*/
+Generated/Fact/.fact.lock
+
+# Machine-local runtime state, databases, debug symbols and notes.
+*.redb
+*.sqlite
+*.sqlite3
+*.db
+*.pdb
+*.dmp
+*.node
+.notes/
+.inspections/

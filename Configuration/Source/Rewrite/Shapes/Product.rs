@@ -32,6 +32,9 @@ pub mod Replacements;
 
 pub mod Apply;
 
+/// Renderer boot gallery fallback generated from the authored product document.
+pub mod Gallery_Program;
+
 #[cfg(test)]
 #[path = "Product/Tests/Tests.rs"]
 mod Tests;

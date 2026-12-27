@@ -18,6 +18,10 @@
 //!   `dist/browser/...` browser entry from the per-file module the compiler
 //!   emitted under `out/`, so the Web Worker extension host finds the entry its
 //!   manifest names.
+//! - `Webview(&Path) -> Result<usize>`: bundles the notebook renderer and
+//!   preview scripts the shipped built-ins declare from their TypeScript
+//!   sources (`renderer-out/`, `notebook-out/`, `media/index.js`) and stages
+//!   the simple-browser codicon assets beside its script.
 //! - `MUST` keep the first root's id: a later root cannot displace an id
 //!   already seen (mechanism: `HashSet::insert`).
 //! - Refuses read, JSON or compile failures with an error (mechanism:
@@ -45,6 +49,9 @@ pub mod Compile;
 
 /// Bundling of the declared browser entry points.
 pub mod Browser;
+
+/// Bundling of the declared notebook renderer and preview scripts.
+pub mod Webview;
 
 /// The manifest derivation leaves.
 pub mod Manifest;

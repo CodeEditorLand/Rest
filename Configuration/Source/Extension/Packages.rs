@@ -267,7 +267,7 @@ pub(crate) fn Place(
 /// absent or unparseable file contributes no edges. The metadata is declarative
 /// and parsed once per process; browser bundling reads the same table, so pnpm
 /// install and placement share one source of truth.
-pub(crate) fn Runtime_Dependencies() -> Vec<(String, String)> {
+pub fn Runtime_Dependencies() -> Vec<(String, String)> {
 	static CACHED:OnceLock<Vec<(String, String)>> = OnceLock::new();
 
 	CACHED.get_or_init(Read_Runtime_Dependencies).clone()

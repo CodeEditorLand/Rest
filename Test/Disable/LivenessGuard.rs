@@ -151,7 +151,10 @@ pub fn Table_Is_Well_Formed() {
 
 		assert!(Row.Compiled.ends_with(".js"));
 
-		assert!(Row.Compiled > Previous, "rows are strictly sorted");
+		assert!(
+			Row.Compiled > Previous.as_str(),
+			"rows are strictly sorted"
+		);
 
 		Previous = Row.Compiled.to_string();
 	}

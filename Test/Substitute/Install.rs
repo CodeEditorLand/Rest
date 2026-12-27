@@ -3,3 +3,6 @@ pub mod InstallWritesProvidersAndReplacesOnce;
 
 #[path = "Install/GalleryProviderFallsBackToMountain.rs"]
 pub mod GalleryProviderFallsBackToMountain;
+
+#[path = "Install/TelemetryProviderExtendsNative.rs"]
+pub mod TelemetryProviderExtendsNative;

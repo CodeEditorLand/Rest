@@ -4,7 +4,7 @@ pub fn Fn() {
 	assert_eq!(
 		Disable::Fn::Fn(
 			&Witness(),
-			"vs/workbench/contrib/update/browser/update.contribution.js",
+			"vs/workbench/contrib/processExplorer/electron-browser/processExplorer.contribution.js",
 			Disable::Body::Const,
 		),
 		Disable::Outcome::Enum::AlreadyDisabled

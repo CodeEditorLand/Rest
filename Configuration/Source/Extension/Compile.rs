@@ -12,6 +12,10 @@
 //!   json/css/html language servers are separate `"type": "module"` Node
 //!   packages, so their tree is never passed through the client CommonJS
 //!   conversion.
+//! - Bundles the declared notebook renderer and preview scripts through
+//!   `Extension::Webview` (the built-in notebook output renderer, the ipynb
+//!   cell-attachment renderer and browser serializer worker, the markdown-it
+//!   notebook renderer and the markdown/simple-browser preview scripts).
 //! - Refuses a read or compile failure with an error (mechanism:
 //!   `anyhow::Result`/`?`).
 //! - Repairs a stale ESM `out/` tree left by an earlier build by converting
@@ -220,9 +224,13 @@ async fn Run(
 
 	let Browser = crate::Extension::Browser::Fn(&Base).await?;
 
+	let Webview = crate::Extension::Webview::Fn(&Base).await?;
+
 	println!("extensions	commonjs trees={} modules={}", Trees, Modules);
 
 	println!("extensions	browser bundles={}", Browser);
+
+	println!("extensions	webview bundles={}", Webview);
 
 	println!(
 		"extensions	{} compiled from src, {} already present, {} missing \
@@ -689,9 +697,13 @@ async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
 
 	let Browser = crate::Extension::Browser::Fn(Base).await?;
 
+	let Webview = crate::Extension::Webview::Fn(Base).await?;
+
 	println!("extensions	commonjs trees={} modules={}", Trees, Modules);
 
 	println!("extensions	browser bundles={}", Browser);
+
+	println!("extensions	webview bundles={}", Webview);
 
 	println!(
 		"extensions	{} compiled from src, {} already present, {} missing \

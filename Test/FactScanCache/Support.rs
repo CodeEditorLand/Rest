@@ -98,7 +98,7 @@ impl Scratch {
 		Cache::Config::Struct {
 			Enabled,
 
-			Dir:self.Cache.clone(),
+			Directory:self.Cache.clone(),
 
 			Max_Bytes:0,
 

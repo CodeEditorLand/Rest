@@ -37,13 +37,23 @@ pub fn Fn() {
 
 	assert!(
 		Out.contains("configuration.product.extensionsGallery"),
-		"the backfill seeds the Open VSX gallery when the product carries none"
+		"the backfill seeds the gallery when the product carries none"
+	);
+
+	assert!(
+		Out.contains("const __LandGallery = "),
+		"the build-generated gallery constant from Sky/Public/product.json is prepended to the backfill fragment"
+	);
+
+	assert!(
+		Out.contains("configuration.product.extensionsGallery = __LandGallery"),
+		"the backfill installs the generated gallery constant"
 	);
 
 	assert!(
 		Out.contains("https://open-vsx.org/extension/{publisher}/{name}")
 			&& Out.contains("https://open-vsx.org/api"),
-		"the seeded gallery points at the Open VSX registry Mountain serves"
+		"the generated gallery carries the Open VSX endpoints from product.json"
 	);
 
 	assert!(

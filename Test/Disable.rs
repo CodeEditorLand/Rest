@@ -56,3 +56,7 @@ pub mod AlreadyDisabledIsNotRewritten;
 pub mod BackslashPathIsNormalised;
 #[path = "Disable/LivenessGuard.rs"]
 pub mod LivenessGuard;
+#[path = "Disable/UpstreamUpdateDeliveryRestored.rs"]
+pub mod UpstreamUpdateDeliveryRestored;
+#[path = "Disable/RetainedMatchesModuleSuffixWithSegmentBoundary.rs"]
+pub mod RetainedMatchesModuleSuffixWithSegmentBoundary;

@@ -20,6 +20,13 @@
 //!   were written.
 //! - Refuses a Rolldown failure, a missing output file or a missing
 //!   `path-browserify` as an error instead of leaving a declared entry absent.
+//! - Declared entry overrides: when an upstream esbuild script emits a bundle
+//!   whose name differs from the compiled source module, `ENTRY_SOURCES` maps
+//!   the manifest's `dist/browser/...` path (with or without the `.js`
+//!   suffix the manifest may omit) to that compiled module before
+//!   the `out/browser/<name>.js` / `out/<name>.browser.js` / `out/<name>.js`
+//!   heuristics run (`vscode-test-resolver`: `dist/browser/testResolverMain.js`
+//!   <- `out/extension.browser.js`).
 //!
 //! ## Limits
 //!
@@ -30,8 +37,8 @@
 //!   TypeScript web tsserver worker (`dist/browser/typescript/tsserver.web.js`,
 //!   bundled from `web/src/webServer.ts` with Rolldown/OXC) and the TypeScript
 //!   lib files, `typesMap.json` and locale packs beside it. Other upstream
-//!   auxiliary browser products (webview/preview/notebook bundles) are separate
-//!   build outputs and stay absent.
+//!   auxiliary browser products (webview/preview/notebook bundles) are
+//!   produced by `Extension::Webview`, which runs beside this stage.
 //! - Bundles are rebuilt on every compile run; the per-file `out/` trees stay
 //!   the cached stage.
 //! - The bundle starts from the compiled CommonJS `out/` module rather than
@@ -53,6 +60,25 @@
 /// bundle target or no compiled module exists for it.
 pub fn Entry(Directory:&Path, Entry:&str) -> Option<PathBuf> {
 	let Relative = Hosted::Path::Module::Fn(Entry);
+
+	let Name = Directory.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
+
+	// Upstream manifests spell browser entries either with or without the
+	// `.js` suffix (`./dist/browser/testResolverMain` vs
+	// `./dist/browser/extension.js`); compare both sides without it.
+	let Declared = format!("{Relative}");
+
+	let Declared = Declared.strip_suffix(".js").unwrap_or(&Declared);
+
+	for (Extension, Entry, Source) in ENTRY_SOURCES {
+		let Entry = Entry.strip_suffix(".js").unwrap_or(*Entry);
+
+		if *Extension == Name && Entry == Declared {
+			let Candidate = Directory.join(*Source);
+
+			return Candidate.is_file().then_some(Candidate);
+		}
+	}
 
 	let (Prefix, Tail) = match Relative.strip_prefix("dist/browser/") {
 		Some(Tail) => ("", Tail),
@@ -312,7 +338,7 @@ async fn Bundle(
 /// Bundle one compiled browser module into `Destination` with an explicit
 /// output format, extra aliases, tree-shaking switch and extra externals
 /// (beyond the shared `vscode`/`@vscode/internal-github` pair).
-async fn Bundle_With(
+pub(super) async fn Bundle_With(
 	Directory:&Path,
 
 	Module:&Path,
@@ -460,6 +486,27 @@ async fn Bundle_With(
 	}
 
 	Ok(())
+}
+
+/// Copy `Source` to `Destination` only when the bytes differ (or the
+/// destination is absent), creating the destination's parent first.
+pub(super) fn Copy_If_Changed(Source:&Path, Destination:&Path) -> Result<bool> {
+	let Bytes = std::fs::read(Source)
+		.map_err(|Cause| anyhow!("read {}: {Cause}", Source.display()))?;
+
+	if std::fs::read(Destination).map(|Old| Old == Bytes).unwrap_or(false) {
+		return Ok(false);
+	}
+
+	if let Some(Parent) = Destination.parent() {
+		std::fs::create_dir_all(Parent)
+			.map_err(|Cause| anyhow!("create {}: {Cause}", Parent.display()))?;
+	}
+
+	std::fs::write(Destination, &Bytes)
+		.map_err(|Cause| anyhow!("write {}: {Cause}", Destination.display()))?;
+
+	Ok(true)
 }
 
 /// Bundle the auxiliary browser worker products upstream's per-extension
@@ -708,6 +755,14 @@ fn Inlined_Javascript_Libs(
 /// Web Worker extension host supplies them through its require interceptor.
 const EXTERNAL:[&str; 2] = ["vscode", "@vscode/internal-github"];
 
+/// Manifest `dist/browser/...` entries whose upstream esbuild script emits a
+/// bundle name that does not match the compiled source module's file name.
+const ENTRY_SOURCES:&[(&str, &str, &str)] = &[(
+	"vscode-test-resolver",
+	"dist/browser/testResolverMain.js",
+	"out/extension.browser.js",
+)];
+
 mod TypeScript;
 
 static NEXT:std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -718,3 +773,63 @@ use std::{
 };
 
 use anyhow::{Result, anyhow};
+
+#[cfg(test)]
+mod Tests {
+	/// The declared override maps the test resolver's browser entry to its
+	/// compiled source module, while the heuristic still answers for an
+	/// ordinary declared browser entry.
+	#[test]
+	fn Entry_Uses_Declared_Override_And_Heuristic() {
+		let Root = std::env::temp_dir().join(format!(
+			"land-browser-entry-{}-{}",
+			std::process::id(),
+			std::time::SystemTime::now()
+				.duration_since(std::time::UNIX_EPOCH)
+				.map(|Each| Each.as_nanos())
+				.unwrap_or(0)
+		));
+
+		let Resolver = Root.join("vscode-test-resolver");
+
+		std::fs::create_dir_all(Resolver.join("out")).expect("create out");
+
+		let Compiled = Resolver.join("out/extension.browser.js");
+
+		std::fs::write(&Compiled, "exports.activate = () => {};")
+			.expect("write compiled browser module");
+
+		assert_eq!(
+			super::Entry(&Resolver, "./dist/browser/testResolverMain.js"),
+			Some(Compiled.clone())
+		);
+
+		// The upstream manifest spells the entry without the `.js` suffix.
+		assert_eq!(
+			super::Entry(&Resolver, "./dist/browser/testResolverMain"),
+			Some(Compiled.clone())
+		);
+
+		assert_eq!(
+			super::Entry(&Resolver, "./dist/browser/otherMain.js"),
+			None
+		);
+
+		let Ordinary = Root.join("ordinary");
+
+		std::fs::create_dir_all(Ordinary.join("out/browser"))
+			.expect("create ordinary out");
+
+		let Browser = Ordinary.join("out/browser/extension.js");
+
+		std::fs::write(&Browser, "exports.activate = () => {};")
+			.expect("write ordinary browser module");
+
+		assert_eq!(
+			super::Entry(&Ordinary, "./dist/browser/extension.js"),
+			Some(Browser)
+		);
+
+		let _ = std::fs::remove_dir_all(&Root);
+	}
+}

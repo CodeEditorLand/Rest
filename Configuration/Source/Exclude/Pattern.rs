@@ -12,6 +12,9 @@
 //!   `*` segment as a subtree (mechanism: `Segments`/`Segment`).
 //! - `MUST NOT` panic on an empty pattern: `Anchored` answers `true` for it
 //!   (mechanism: `Pattern.is_empty` guard).
+//! - `MUST` delegate wildcard matching to `Hosted::Glob` (cached compiled
+//!   linear-time matchers) and segment/path traversal to dynamic programming,
+//!   never recursive backtracking (mechanism: `Segment::Fn`, `Segments::Fn`).
 //!
 //! ## Limits
 //!

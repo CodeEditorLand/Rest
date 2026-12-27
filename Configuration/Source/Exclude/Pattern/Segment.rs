@@ -3,83 +3,31 @@
 //! ## Contract
 //!
 //! - `Fn(&str, &str) -> bool`: whether one segment matches one pattern segment,
-//!   with `*` inside it.
+//!   with `*` matching any run of characters.
+//! - Delegates the wildcard match to `Hosted::Glob` (`Match::Fn` for the
+//!   common case, `Match_Escaped::Fn` after quoting literal `?` and `\` when
+//!   present), so Rest uses the shared cached linear-time matcher.
 //!
 //! ## Limits
 //!
-//! - Every character other than `*` is literal.
+//! - Every character other than `*` is literal; `?` and `\` are not wildcard
+//!   syntax in this data set.
 
 /// Whether one segment matches one pattern segment, with `*` inside it.
 pub(super) fn Fn(Name:&str, Pattern:&str) -> bool {
-	let Name:Vec<char> = Name.chars().collect();
+	if !Pattern.contains(['?', '\\']) {
+		return Hosted::Glob::Match::Fn(Pattern, Name);
+	}
 
-	let Pattern:Vec<char> = Pattern.chars().collect();
+	let mut Escaped = String::with_capacity(Pattern.len() + 2);
 
-	let mut At = 0usize;
-
-	let mut Want = 0usize;
-
-	let mut Star:Option<usize> = None;
-
-	let mut Resume = 0usize;
-
-	while At < Name.len() {
-		match Pattern.get(Want) {
-			Some('*') => {
-				Star = Some(Want);
-
-				Resume = At;
-
-				Want += 1;
-			},
-
-			Some(Each) => {
-				match *Each == Name[At] {
-					true => {
-						At += 1;
-
-						Want += 1;
-					},
-
-					false => {
-						match Star {
-							Some(Back) => {
-								Want = Back + 1;
-
-								Resume += 1;
-
-								At = Resume;
-							},
-
-							None => {
-								return false;
-							},
-						}
-					},
-				}
-			},
-
-			None => {
-				match Star {
-					Some(Back) => {
-						Want = Back + 1;
-
-						Resume += 1;
-
-						At = Resume;
-					},
-
-					None => {
-						return false;
-					},
-				}
-			},
+	for Character in Pattern.chars() {
+		if matches!(Character, '?' | '\\') {
+			Escaped.push('\\');
 		}
+
+		Escaped.push(Character);
 	}
 
-	while Pattern.get(Want) == Some(&'*') {
-		Want += 1;
-	}
-
-	Want == Pattern.len()
+	Hosted::Glob::Match_Escaped::Fn(&Escaped, Name)
 }

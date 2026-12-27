@@ -163,16 +163,18 @@ pub(super) fn Fn(
 		std::fs::write(Out, Code)?;
 	}
 
-	use Syntactic::TypeScript::Oxc::Allocator;
-	use Syntactic::TypeScript::Oxc::Codegen::{Codegen, CodegenOptions, CommentOptions, LegalComment};
-	use Syntactic::TypeScript::Oxc::Semantic::SemanticBuilder;
-	use Syntactic::TypeScript::Oxc::SourceType;
-	use Syntactic::TypeScript::Oxc::Transformer::{
-		EnvOptions,
-		Module as OxcModule,
-		TransformOptions,
-		Transformer,
-		TypeScriptOptions,
+	use Syntactic::TypeScript::Oxc::{
+		Allocator,
+		Codegen::{Codegen, CodegenOptions, CommentOptions, LegalComment},
+		Semantic::SemanticBuilder,
+		SourceType,
+		Transformer::{
+			EnvOptions,
+			Module as OxcModule,
+			TransformOptions,
+			Transformer,
+			TypeScriptOptions,
+		},
 	};
 
 	Ok(())

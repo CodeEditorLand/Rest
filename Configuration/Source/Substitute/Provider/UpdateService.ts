@@ -55,6 +55,18 @@
  *
  * ## Limits
  *
+ * - Not a subclass of the upstream update modules: the upstream browser
+ *   `BrowserUpdateService` constructor requires `(environmentService,
+ *   hostService)`, immediately calls `checkForUpdates(false)` against an
+ *   `environmentService.options.updateProvider`, and implements only the
+ *   `CheckingForUpdates`/`Ready`/`Idle` states, while the upstream
+ *   electron-browser module is only a `registerMainProcessRemoteService`
+ *   registration surface. Mountain replaces the whole update backend and
+ *   pushes no `onStateChange` events, so this provider implements
+ *   `IUpdateService` directly over Mountain's `update:*` RPCs using upstream
+ *   `State`/`UpdateType` factories, `Disposable` and `Emitter`. Subclassing
+ *   upstream would discard the required Mountain state machine and event
+ *   emission, so it is intentionally not done.
  * - Mountain's `update:applyUpdate` / `update:quitAndInstall` select the
  *   highest-version cached installer, verify cache containment, a non-empty
  *   file and an optional `.sha256` sidecar, and open the installer detached;

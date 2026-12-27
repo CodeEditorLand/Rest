@@ -1,22 +1,47 @@
 //! # Rewrite::Pass::Search::Files
 
-/// Rewrite the search service module under `Root` to register the Mountain
-/// provider.
+/// Every compiled-tree module that registers an upstream search service.
 ///
-/// The upstream module is parsed with OXC and recognised by its
-/// `registerSingleton(ISearchService, SearchService, ...)` call, not by a
-/// literal compiled-text anchor. The replacement is a whole module, so once
-/// the call is found the compiled `Search/Service` module replaces the file.
+/// The electron-browser module registers `SearchService`; the browser module
+/// registers `RemoteSearchService` (the web-worker + File System Access
+/// provider used by the web workbench). Both are replaced by the same compiled
+/// `Search/Service` shim, so desktop, web, server, IPC and embedded flavours
+/// share one Mountain-backed provider instead of each flavour keeping its own
+/// upstream provider path.
+const Owned:&[&str] = &[
+	"vs/workbench/services/search/electron-browser/searchService.js",
+	"vs/workbench/services/search/browser/searchService.js",
+];
+
+/// Rewrite every owned search service module under `Root` to register the
+/// Mountain provider.
+///
+/// Each upstream module is parsed with OXC and recognised by its
+/// `registerSingleton(ISearchService, SearchService|RemoteSearchService, ...)`
+/// call, not by a literal compiled-text anchor. The replacement is a whole
+/// module, so once the call is found the compiled `Search/Service` module
+/// replaces the file. A module that is absent from the tree (for example the
+/// browser module in an Electron-only tree) is skipped without a report row.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	if Skip {
 		return Report::default();
 	}
 
-	let Path = Root
-		.join("vs/workbench/services/search/electron-browser/searchService.js");
+	let mut Result = Report::default();
+
+	for Module in Owned {
+		Rewrite(Root, Module, &mut Result);
+	}
+
+	Result
+}
+
+/// Rewrite one owned module when it exists under `Root`.
+fn Rewrite(Root:&Path, Module:&str, Result:&mut Report) {
+	let Path = Root.join(Module);
 
 	let Ok(Text) = std::fs::read_to_string(&Path) else {
-		return Report::default();
+		return;
 	};
 
 	if Text.contains(Marker) {
@@ -26,26 +51,23 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 		match Text.trim_end() == Service.trim_end() {
 			true => {
-				return Report { Written:Vec::new(), Unchanged:1 };
+				Result.Unchanged += 1;
 			},
 
 			false => {
 				if std::fs::write(&Path, Service).is_ok() {
-					return Report { Written:vec![Path], Unchanged:0 };
+					Result.Written.push(Path);
 				}
-
-				return Report::default();
 			},
 		}
+
+		return;
 	}
 
 	let Allocator = Allocator::default();
 
-	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
-		&Allocator,
-		&Text,
-		"vs/workbench/services/search/electron-browser/searchService.js",
-	);
+	let Parsed =
+		Syntactic::TypeScript::Parse::File::Fn(&Allocator, &Text, Module);
 
 	if !Parsed.diagnostics.has_errors() {
 		let mut Finder = Finder { Found:false };
@@ -56,21 +78,21 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 			let Service = Replacement();
 
 			if std::fs::write(&Path, Service).is_ok() {
-				return Report { Written:vec![Path], Unchanged:0 };
+				Result.Written.push(Path);
 			}
 
-			return Report::default();
+			return;
 		}
 	}
 
 	println!(
 		"warn\tsearch: {} does not parse or does not carry the upstream \
-		 registerSingleton(ISearchService, SearchService, ...) registration; \
-		 the Mountain search provider was not registered",
+		 registerSingleton(ISearchService, SearchService|RemoteSearchService, \
+		 ...) registration; the Mountain search provider was not registered",
 		Path.display()
 	);
 
-	Report { Written:Vec::new(), Unchanged:1 }
+	Result.Unchanged += 1;
 }
 
 struct Finder {
@@ -96,7 +118,9 @@ impl<'a> Visit<'a> for Finder {
 					let Second = matches!(
 						&It.arguments[1],
 
-						Argument::Identifier(Ident) if Ident.name.as_str() == "SearchService"
+						Argument::Identifier(Ident)
+							if Ident.name.as_str() == "SearchService"
+								|| Ident.name.as_str() == "RemoteSearchService"
 					);
 
 					if First && Second {

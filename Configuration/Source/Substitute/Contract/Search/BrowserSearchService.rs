@@ -2,9 +2,13 @@
 
 /// The browser `RemoteSearchService` declared for the same provider.
 ///
-/// `Rewrite::Pass::Search` rewrites only the electron-browser module; the
-/// browser search module is not served by the desktop product, and Rest ships
-/// no `CELSearchService.js`, so `Substitute::Install` does not apply it.
+/// `Rewrite::Pass::Search` rewrites the browser module
+/// (`vs/workbench/services/search/browser/searchService.js`) with the same
+/// compiled `Rewrite/Search/Service.ts` shim as the electron-browser module,
+/// so the web workbench (Static, Server, IPC, Tauri and embedded flavours)
+/// registers the Mountain-backed provider instead of the upstream web-worker
+/// and File System Access provider. Rest ships no `CELSearchService.js`, so
+/// `Substitute::Install` does not apply this registration contract.
 pub fn Fn() -> Type::Substitution::Struct {
 	Type::Substitution::Struct {
 		Exports:SearchBindings(),

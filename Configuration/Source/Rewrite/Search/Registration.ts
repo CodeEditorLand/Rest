@@ -1,17 +1,20 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Search/Registration.ts: the upstream search-service registration `Rewrite::Search` replaces.
+ * # Rest/Configuration/Source/Rewrite/Search/Registration.ts: the upstream electron-browser search-service registration `Rewrite::Search` recognises.
  *
  * @module Search/Registration
  *
  * ## Contract
  *
  * - Compiled by `Build.rs` `Rewrite()` into
- *   `OUT_DIR/Rewrite/Search/Registration.js`; `Search.rs` includes that
- *   output and matches it against the module's original registration tail.
- * - The four lines are the upstream module's import block plus its
- *   `registerSingleton(ISearchService, SearchService, ...)` call, which is
- *   what `Rewrite::Search` replaces with `Search/Service.ts`.
+ *   `OUT_DIR/Rewrite/Search/Registration.js`; tests use it as the
+ *   electron-browser original module text.
+ * - The four lines are the upstream electron-browser module's import block
+ *   plus its `registerSingleton(ISearchService, SearchService, ...)` call.
+ *   `Rewrite::Pass::Search::Files` recognises that call from the OXC AST and
+ *   also recognises the browser module's
+ *   `registerSingleton(ISearchService, RemoteSearchService, ...)` call, then
+ *   replaces either module with the one compiled `Search/Service.ts` shim.
  *
  * ## Limits
  *

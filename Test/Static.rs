@@ -47,3 +47,5 @@ pub mod AnUnknownKindIsInert;
 pub mod FileProtocolWritesAndTestCoverageAccessorAreWired;
 #[path = "Static/TerminalProviderAccessorsAreExposed.rs"]
 pub mod TerminalProviderAccessorsAreExposed;
+#[path = "Static/WorkspaceTrustAccessorIsExposed.rs"]
+pub mod WorkspaceTrustAccessorIsExposed;

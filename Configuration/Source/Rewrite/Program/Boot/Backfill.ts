@@ -8,14 +8,16 @@
  *
  * - Inserted before `setupNLS(configuration);` in `vs/code/electron-browser/workbench/workbench.js`, where the resolved `configuration` binding is in scope (mechanism: `Program.rs` `Boot_Steps` `Find::Call_Statement("setupNLS")`, `Place::Before`).
  * - `Fix(Profile)`: fills a missing `location` (`/User/profiles/<id or "default">`), `promptsHome` (`/User/prompts`), `extensionsResource` (`/User/extensions.json`), and `mcpResource` (`/User/mcp.json`), each with scheme `vscode-userdata`.
- * - When `configuration.product` exists without an `extensionsGallery`, fills
- *   the Open VSX gallery object (`serviceUrl` `https://open-vsx.org/api`,
- *   `itemUrl` `https://open-vsx.org/extension/{publisher}/{name}` and
- *   `resourceUrlTemplate`
- *   `https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}`) so
- *   the workbench's `ExtensionGalleryManifestService` reports the gallery as
- *   available (`extensions.hasGallery`) and the Mountain-backed gallery
- *   substitute is enabled. An existing `extensionsGallery` is left untouched.
+ * - When `configuration.product` exists without an `extensionsGallery`, installs
+ *   `__LandGallery` — the gallery object Rest's build emits as a `const`
+ *   declaration from the single authored `Element/Sky/Public/product.json`
+ *   (`extensionsGallery`, via `Rewrite::Shapes::Product::Gallery_Program` and
+ *   `Build::Emit_Gallery_Program`) — so the workbench's
+ *   `ExtensionGalleryManifestService` reports the gallery as available
+ *   (`extensions.hasGallery`) and the Mountain-backed gallery substitute is
+ *   enabled. An existing `extensionsGallery` is left untouched. The resolved
+ *   object is also published as `globalThis.__LAND_EXTENSIONS_GALLERY__` for
+ *   Rest substitute providers. No gallery URL literal lives in this fragment.
  * - `MUST` leave an existing truthy `colorScheme`/`externalTerminal`, an existing array `detectedProfiles`/`perfMarks`, and an existing string `backupPath` untouched (mechanism: `!field`, `Array.isArray` and `typeof` guards); defaults `colorScheme` to `{ dark: false, highContrast: false }`, `detectedProfiles`/`perfMarks` to `[]`, `externalTerminal` to `{ linux: {}, osx: {}, windows: {} }`, and coerces a non-undefined non-string `backupPath` to `""` while leaving `undefined` untouched so the workbench derives the `empty-window` workspace id (mechanism: `backupPath !== undefined` guard).
  *
  * ## Limits
@@ -97,16 +99,16 @@ if (
 // `ExtensionGalleryManifestService.extensionGalleryManifestStatus` stays
 // `Unavailable`, the `extensions.hasGallery` context key is false, and the
 // Extensions view hides marketplace search/install even though Mountain's
-// Open VSX client and the Rest gallery substitute serve those routes. Seed
-// the Open VSX gallery object the shipped product may omit; a configured
-// gallery always wins.
+// gallery client and the Rest gallery substitute serve those routes. Install
+// the gallery object Rest's build emits as `__LandGallery` from the single
+// authored `Element/Sky/Public/product.json` when the compiled product
+// document omits it; a configured gallery always wins.
 if (configuration.product && !configuration.product.extensionsGallery) {
-	configuration.product.extensionsGallery = {
-		itemUrl: "https://open-vsx.org/extension/{publisher}/{name}",
-
-		resourceUrlTemplate:
-			"https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}",
-
-		serviceUrl: "https://open-vsx.org/api",
-	};
+	configuration.product.extensionsGallery = __LandGallery;
 }
+
+// Expose the one build-generated gallery object (from product.json) to Rest's
+// substitute providers, which run in this same workbench global scope and use
+// it only when the product service carries no gallery of its own.
+(globalThis as any).__LAND_EXTENSIONS_GALLERY__ =
+	configuration.product?.extensionsGallery ?? __LandGallery;

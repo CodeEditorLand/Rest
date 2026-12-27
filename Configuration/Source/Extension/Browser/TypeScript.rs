@@ -44,7 +44,7 @@ use std::path::Path;
 
 use anyhow::{Result, anyhow};
 
-use super::{Bundle_With, Find_Aliases};
+use super::{Bundle_With, Copy_If_Changed, Find_Aliases};
 
 /// Emit the TypeScript web tsserver worker and its compiler data under `Base`.
 ///
@@ -174,25 +174,4 @@ fn Copy_Libs(Base:&Path, Directory:&Path) -> Result<usize> {
 	}
 
 	Ok(Written)
-}
-
-/// Copy `Source` to `Destination` only when the bytes differ (or the
-/// destination is absent), creating the destination's parent first.
-fn Copy_If_Changed(Source:&Path, Destination:&Path) -> Result<bool> {
-	let Bytes = std::fs::read(Source)
-		.map_err(|Cause| anyhow!("read {}: {Cause}", Source.display()))?;
-
-	if std::fs::read(Destination).map(|Old| Old == Bytes).unwrap_or(false) {
-		return Ok(false);
-	}
-
-	if let Some(Parent) = Destination.parent() {
-		std::fs::create_dir_all(Parent)
-			.map_err(|Cause| anyhow!("create {}: {Cause}", Parent.display()))?;
-	}
-
-	std::fs::write(Destination, &Bytes)
-		.map_err(|Cause| anyhow!("write {}: {Cause}", Destination.display()))?;
-
-	Ok(true)
 }

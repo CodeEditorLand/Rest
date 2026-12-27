@@ -2,11 +2,14 @@
 
 /// `TelemetryService` replaced by the Mountain-forwarding provider.
 ///
-/// `CELTelemetryService.js` keeps the upstream class surface and forwards
-/// enabled usage and error events to `customEndpointTelemetry:publicLog` /
+/// `CELTelemetryService.js` extends the upstream `TelemetryService` copied
+/// beside it as `CELNativeTelemetryService.js`, keeps the upstream class
+/// surface and configuration schema, and overrides only the host seam:
+/// enabled usage and error events forward to
+/// `customEndpointTelemetry:publicLog` /
 /// `customEndpointTelemetry:publicLogError`; it is a no-op only when telemetry
-/// is disabled. `Substitute::Install` places the provider and writes the
-/// re-export.
+/// is disabled. `Substitute::Install` copies the upstream module beside the
+/// provider, places the provider and writes the re-export.
 pub fn Fn() -> Type::Substitution::Struct {
 	Type::Substitution::Struct {
 		Exports:vec![Type::ExportBinding::Struct {

@@ -28,7 +28,7 @@ pub fn Fn() {
 
 	Single.Threads = 1;
 
-	Single.Dir = Scratch.Root.join("cache-single");
+	Single.Directory = Scratch.Root.join("cache-single");
 
 	let Single_Outcome = Scratch.Run(&Kinds, &Single);
 
@@ -43,7 +43,7 @@ pub fn Fn() {
 
 	Quad.Threads = 4;
 
-	Quad.Dir = Scratch.Root.join("cache-quad");
+	Quad.Directory = Scratch.Root.join("cache-quad");
 
 	let Quad_Outcome = Scratch.Run(&Kinds, &Quad);
 
