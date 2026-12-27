@@ -70,8 +70,7 @@ pub(crate) fn Fn(
 							let Replacement = R!(Prop
 								|> Key("replacement")
 								|> Texted
-								|> Map(str::to_string)
-								|> Or_Else(|| Original.clone()))
+								|> Map(str::to_string))
 							.unwrap_or_else(|| Original.clone());
 
 							Exports.push(
