@@ -68,7 +68,7 @@ pub fn Fn(
 			return None;
 		}
 
-		let Text = Path.to_string_lossy().replace('\\', "/");
+		let Text = Hosted::Path::Slash::Fn(&Path.to_string_lossy());
 
 		if Text.contains("/Target/")
 			|| Text.contains("/node_modules/")

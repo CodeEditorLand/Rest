@@ -38,13 +38,14 @@ pub fn Fn(Source:&Path, Output:&Path, Kind:&Kind::Enum) -> anyhow::Result<()> {
 
 	// The source path becomes the bootstrap's import specifier, which is
 	// generated JavaScript text and therefore uses `/` on every host.
-	let Entry = Source.to_string_lossy().replace('\\', "/");
+	let Entry = Hosted::Path::Slash::Fn(&Source.to_string_lossy());
 
-	let mut Result = Bootstrap::Fn(Kind, &Entry, &[]);
+	let mut Result = Hosted::Text::Builder::Struct::New();
 
-	Result.push_str("\n// Worker source\n");
-
-	Result.push_str(&Text);
+	Result
+		.Text(&Bootstrap::Fn(Kind, &Entry, &[]))
+		.Text("\n// Worker source\n")
+		.Text(&Text);
 
 	match Output.parent() {
 		Some(Parent) => {
@@ -54,7 +55,7 @@ pub fn Fn(Source:&Path, Output:&Path, Kind:&Kind::Enum) -> anyhow::Result<()> {
 		None => {},
 	}
 
-	Write!(Output, Result);
+	Write!(Output, Result.Finish());
 
 	Ok(())
 }

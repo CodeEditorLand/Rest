@@ -13,13 +13,12 @@
 
 /// The escaped body of a single-quoted JavaScript string literal.
 pub(crate) fn Fn(Value:&str) -> String {
-	let mut Codegen = oxc_codegen::Codegen::new().with_options(
-		oxc_codegen::CodegenOptions {
+	let mut Codegen =
+		oxc_codegen::Codegen::new().with_options(oxc_codegen::CodegenOptions {
 			single_quote:true,
 
 			..oxc_codegen::CodegenOptions::default()
-		},
-	);
+		});
 
 	Codegen.print_string(Value);
 

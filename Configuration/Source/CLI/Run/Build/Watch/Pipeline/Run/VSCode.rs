@@ -22,7 +22,9 @@ impl Runner {
 		};
 
 		self.Realize_File(
-			&Relative.with_extension("js").to_string_lossy().replace('\\', "/"),
+			&Hosted::Path::Slash::Fn(
+				&Relative.with_extension("js").to_string_lossy(),
+			),
 		)?;
 
 		// The one-module rewrites (`Builtin`, `Search`, `Telemetry`) are

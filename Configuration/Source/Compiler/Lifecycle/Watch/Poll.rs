@@ -258,10 +258,12 @@ mod Tests {
 		let Names:Vec<String> = Snapshot
 			.keys()
 			.map(|Each| {
-				Each.strip_prefix(Directory.path())
-					.expect("relative")
-					.to_string_lossy()
-					.replace('\\', "/")
+				Hosted::Path::Slash::Fn(
+					&Each
+						.strip_prefix(Directory.path())
+						.expect("relative")
+						.to_string_lossy(),
+				)
 			})
 			.collect();
 

@@ -776,7 +776,7 @@ fn Collect_Sources(Root:&Path, Dir:&Path, Out:&mut Vec<String>) {
 			Collect_Sources(Root, &Path, Out);
 		} else if Name.ends_with(".rs") {
 			if let Ok(Rel) = Path.strip_prefix(Root) {
-				Out.push(Rel.to_string_lossy().replace('\\', "/"));
+				Out.push(Hosted::Path::Slash::Fn(&Rel.to_string_lossy()));
 			}
 		}
 	}
@@ -807,7 +807,7 @@ fn Key_Of(
 		_ => "preserve",
 	};
 
-	let Name = File.to_string_lossy().replace('\\', "/");
+	let Name = Hosted::Path::Slash::Fn(&File.to_string_lossy());
 
 	let Tag = Generator_Tag();
 
@@ -850,7 +850,7 @@ fn Key_Path(Out:&Path, Target:&Path) -> Option<String> {
 		.map(Path::to_path_buf)
 		.unwrap_or(Cleaned);
 
-	let Text = Shown.to_string_lossy().replace('\\', "/");
+	let Text = Hosted::Path::Slash::Fn(&Shown.to_string_lossy());
 
 	if Text.is_empty()
 		|| Text.contains('\t')

@@ -15,11 +15,13 @@ pub(super) fn Fn(Port:u16) -> String {
 		.trim_end()
 		.replace("__LAND_PORT__", &Port.to_string());
 
-	format!(
-		"{Marker_Begin}<script>{Script}</script>{Marker_End}",
-		Marker_Begin = Marker_Begin::Const,
-		Marker_End = Marker_End::Const
-	)
+	let mut Out = Hosted::Text::Builder::Struct::New();
+
+	Out.Text(Marker_Begin::Const)
+		.Text(&Hosted::HTML::Tag::Fn("script", &[], &Script))
+		.Text(Marker_End::Const);
+
+	Out.Finish()
 }
 
 use super::Contract::{Live_Reload_Program, Marker_Begin, Marker_End};

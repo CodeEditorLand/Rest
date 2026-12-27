@@ -2,11 +2,11 @@
 
 /// The ESM text that replaces one upstream module.
 pub fn Fn(Each:&Type::Substitution::Struct, Specifier:&str) -> String {
-	let mut Text = String::new();
+	let mut Lines:Vec<String> = Vec::new();
 
 	for Export in Each.Exports.iter() {
-		Text.push_str(
-			(match Export.Replacement == Export.Original {
+		Lines.push(
+			match Export.Replacement == Export.Original {
 				true => {
 					crate::Rewrite::Shapes::Program::Substitute::Substitute_Re_Export_Bare::Fn(
 						&Export.Original,
@@ -24,23 +24,21 @@ pub fn Fn(Each:&Type::Substitution::Struct, Specifier:&str) -> String {
 						Specifier,
 					)
 				},
-			})
-			.trim_end(),
+			}
+			.trim_end()
+			.to_string(),
 		);
-
-		Text.push('\n');
 	}
 
 	if Each.IncludeDefault {
-		Text.push_str(
+		Lines.push(
 			crate::Rewrite::Shapes::Program::Substitute::Substitute_Re_Export_Default::Fn(Specifier)
-				.trim_end(),
+				.trim_end()
+				.to_string(),
 		);
-
-		Text.push('\n');
 	}
 
-	Text
+	Hosted::Line::Block::Fn(&Lines)
 }
 
 use bbtree::unsync::BBTreeSet;

@@ -693,7 +693,9 @@ fn Inlined_Javascript_Libs(
 
 	Files.push(("jquery".to_string(), JQuery_Content));
 
-	let mut Code = String::from("const libs = {};\n");
+	let mut Code = Hosted::Text::Builder::Struct::New();
+
+	Code.Line("const libs = {};");
 
 	for (Name, Content) in &Files {
 		let Key = serde_json::to_string(Name)
@@ -702,14 +704,12 @@ fn Inlined_Javascript_Libs(
 		let Value = serde_json::to_string(Content)
 			.map_err(|Cause| anyhow!("encode lib {Name}: {Cause}"))?;
 
-		Code.push_str(&format!("libs[{Key}] = {Value};\n"));
+		Code.Text("libs[").Text(&Key).Text("] = ").Text(&Value).Line(";");
 	}
 
-	Code.push_str(
-		"export function loadLibrary(name) { return libs[name] || ''; }\n",
-	);
+	Code.Line("export function loadLibrary(name) { return libs[name] || ''; }");
 
-	Ok(Some(Code))
+	Ok(Some(Code.Finish()))
 }
 
 /// The modules upstream leaves external to every browser extension bundle; the
