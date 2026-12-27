@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Apply_Tree_Rewrites(&self) -> Result<usize, String>`: runs the substitute
-//!   pass, the file-level rewrites (`Builtin`, `Search`, `Telemetry`, `Asset`),
-//!   the payload pass, the accessor pass over the tree; returns how many files
-//!   changed.
+//!   pass, the file-level rewrites (`Builtin`, `Search`, `Telemetry`, `Asset`,
+//!   `Icon`), the payload pass, the accessor pass over the tree; returns how
+//!   many files changed.
 //!
 //! ## Limits
 //!
@@ -39,10 +39,14 @@ impl Runner {
 
 		let Searches = crate::Rewrite::Pass::Search::Files::Fn(&Out, Disable);
 
+		let Filesystems = crate::Rewrite::Pass::Filesystem::Fn(&Out, Disable);
+
 		let Telemetry =
 			crate::Rewrite::Pass::Telemetry::Files::Fn(&Out, Disable);
 
 		let Asset = crate::Rewrite::Pass::Asset::Files::Fn(&Out, Disable);
+
+		let Icons = crate::Rewrite::Pass::Icon::Files::Fn(&Out, Disable);
 
 		let Payloads = crate::Rewrite::Shapes::Payload::Apply::Files::Fn(
 			&Out,
@@ -54,8 +58,10 @@ impl Runner {
 
 		Ok(Builtins.Written.len()
 			+ Searches.Written.len()
+			+ Filesystems.Written.len()
 			+ Telemetry.Written.len()
 			+ Asset.Written.len()
+			+ Icons.Written.len()
 			+ Payloads.Written.len()
 			+ Accessor.Written.len()
 			+ Substitutes.Written.len())

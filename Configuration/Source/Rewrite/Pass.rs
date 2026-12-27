@@ -4,6 +4,10 @@ pub mod Asset;
 
 pub mod Builtin;
 
+pub mod Icon;
+
+pub mod Filesystem;
+
 pub mod Search;
 
 pub mod Telemetry;

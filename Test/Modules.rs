@@ -480,6 +480,94 @@ fn PlacesScopedConflictUnderTheExtension() {
 	);
 }
 
+/// A package that loads the extension API (`vscode`) is placed inside every
+/// consuming extension, and a package that depends on one is scoped with that
+/// dependency nested inside the extension.
+#[test]
+fn ScopesVscodeApiConsumersUnderTheExtension() {
+	let Root = Fixture("PlaceVscodeScope");
+
+	let Work = Root.join("work");
+
+	let NodeModules = Work.join("node_modules");
+
+	let ApiUser = NodeModules.join("api-user");
+
+	Package(&ApiUser, "api-user", "1.0.0", &[]);
+
+	std::fs::write(
+		ApiUser.join("index.js"),
+		"module.exports = require(\"vscode\");\n",
+	)
+	.expect("the api consumer is written");
+
+	let Wrapper = NodeModules.join("api-wrapper");
+
+	Package(&Wrapper, "api-wrapper", "1.0.0", &[("api-user", "^1.0.0")]);
+
+	std::fs::write(
+		Wrapper.join("index.js"),
+		"module.exports = require(\"api-user\");\n",
+	)
+	.expect("the wrapper is written");
+
+	let Staging = Root.join("staging");
+
+	std::fs::create_dir_all(&Staging).expect("the staging root is creatable");
+
+	let Requirements = vec![
+		Modules::Place::Requirement {
+			Name:"api-user".to_string(),
+
+			Range:"^1.0.0".to_string(),
+
+			Scope:Some("ext-a".to_string()),
+		},
+		Modules::Place::Requirement {
+			Name:"api-user".to_string(),
+
+			Range:"^1.0.0".to_string(),
+
+			Scope:Some("ext-b".to_string()),
+		},
+		Modules::Place::Requirement {
+			Name:"api-wrapper".to_string(),
+
+			Range:"^1.0.0".to_string(),
+
+			Scope:Some("ext-c".to_string()),
+		},
+	];
+
+	let _Guard = WorkingDirectory(std::env::current_dir().expect("cwd"));
+
+	std::env::set_current_dir(&Work).expect("cwd switches to the fixture");
+
+	Modules::Place::Scoped(&Requirements, &Staging, &[])
+		.expect("scoped placement succeeds");
+
+	drop(_Guard);
+
+	assert!(
+		Staging.join("ext-a/node_modules/api-user/index.js").is_file(),
+		"a vscode consumer is copied under its first extension"
+	);
+
+	assert!(
+		Staging.join("ext-b/node_modules/api-user/index.js").is_file(),
+		"a vscode consumer is copied under every consuming extension"
+	);
+
+	assert!(
+		Staging
+			.join(
+				"ext-c/node_modules/api-wrapper/node_modules/api-user/index.js"
+			)
+			.is_file(),
+		"a transitive vscode consumer is nested inside the extension"
+	);
+}
+
 /// An exact prerelease pin prefers the pinned suffix over another installed
 /// suffix with the same numeric core.
 #[test]

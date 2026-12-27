@@ -384,6 +384,21 @@ pub async fn Fn() -> anyhow::Result<()> {
 		Searches.Unchanged
 	);
 
+	// The web workbench has no Electron main process, so its browser route
+	// only registers the File System Access provider; rewrite it to register a
+	// Mountain-backed `file` provider over the renderer IPC loopback so a
+	// host-path workspace resolves real files.
+	let Filesystem = crate::Rewrite::Pass::Filesystem::Fn(
+		std::path::Path::new(&Out),
+		Disable,
+	);
+
+	println!(
+		"filesystem	{} provider module(s) rewritten \\ {} already present",
+		Filesystem.Written.len(),
+		Filesystem.Unchanged
+	);
+
 	// The 1DS telemetry endpoints in the compiled tree point at Microsoft;
 	// rewrite them to an unreachable host (the stale NetworkProxy blocklist
 	// matched nothing).
@@ -410,6 +425,21 @@ pub async fn Fn() -> anyhow::Result<()> {
 		"asset	{} network module(s) rewritten \\ {} already present",
 		Asset.Written.len(),
 		Asset.Unchanged
+	);
+
+	// The workbench product icon (titlebar `.window-appicon`, welcome sheets
+	// and the bundled CSS URLs) is the variant icon Maintain prepared from the
+	// same source as the Tauri set; overlay it after the tree compile so a
+	// rebuild outside Maintain keeps the Land icon instead of upstream's.
+	let Icon = crate::Rewrite::Pass::Icon::Files::Fn(
+		std::path::Path::new(&Out),
+		Disable,
+	);
+
+	println!(
+		"icon	{} workbench icon(s) overlaid \\ {} already current",
+		Icon.Written.len(),
+		Icon.Unchanged
 	);
 
 	// A map describes the text the compile produced; the transform pass

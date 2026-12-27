@@ -4,7 +4,7 @@
 //!
 //! - `Fn(Relative: &str) -> Option<&'static str>`: the manifest kind of one
 //!   compiled-tree-relative path when it is a runtime asset to copy (`css`,
-//!   `worker`, `wasm`, `nls` or `product`), or `None`.
+//!   `worker`, `wasm`, `nls`, `product` or `asset`), or `None`.
 //! - Refuses an absolute or escaping path as `None` (mechanism: segment check).
 //!
 //! ## Limits
@@ -14,6 +14,11 @@
 //!   `workerMain.js` or `SharedWorker.js` (ASCII case-insensitive), matching
 //!   the compiled worker entries Rest emits.
 //! - NLS means `vs/nls.js` and the root `nls.*.js`/`nls.*.json` data files.
+//! - `asset` is the workbench product icon
+//!   `vs/workbench/browser/media/code-icon.svg`: the titlebar `.window-appicon`
+//!   and the other product-logo sheets resolve it relative to the bundle, and
+//!   its bytes are the resolved variant's Land icon (overlaid in the compiled
+//!   tree by Maintain and by `Rewrite::Pass::Icon`).
 //! - Built-in extensions (`extensions/**`) are deliberately not selected.
 
 /// The manifest kind of one compiled-tree-relative path when it is a runtime
@@ -39,6 +44,10 @@ pub fn Fn(Relative:&str) -> Option<&'static str> {
 
 	if Lower.ends_with(".wasm") {
 		return Some("wasm");
+	}
+
+	if Lower == "vs/workbench/browser/media/code-icon.svg" {
+		return Some("asset");
 	}
 
 	if Name == "product.json" {

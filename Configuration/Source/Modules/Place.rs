@@ -28,6 +28,16 @@
 //!   satisfy its own copy under `<Root>/<scope>/node_modules/<name>`, so a
 //!   built-in extension can carry a version conflicting with another built-in
 //!   (mechanism: the scoped placement pass).
+//! - `MUST` place every package that loads the extension API (`vscode`) from
+//!   runtime JavaScript, and every package that transitively depends on one,
+//!   inside each consuming extension's own directory
+//!   (`<Root>/<scope>/node_modules/...`), even when the hoisted copy would
+//!   satisfy the declared range. The extension host attributes `vscode` imports
+//!   to an extension by the requiring file's path; a shared
+//!   `extensions/node_modules` copy falls back to `nullExtensionDescription`,
+//!   which makes every notification from e.g. `vscode-languageclient` show
+//!   "Null Extension Description" (mechanism: `Requires_Vscode` and
+//!   `Loads_Vscode`).
 //! - `MUST` prefer an exact version pin (`0.0.2-205`) over another version with
 //!   the same numeric core when the suffix differs (mechanism: `Exact`).
 //! - `MUST` follow `dependencies` and `optionalDependencies`; an optional
@@ -588,6 +598,58 @@ pub(crate) fn Plan(
 		}
 	}
 
+	// A package that calls the extension API (`require('vscode')`) must load
+	// from inside the consuming extension's directory: the extension host
+	// attributes `vscode` imports to an extension by the requiring file's
+	// path, and a shared `extensions/node_modules/<pkg>` file falls back to
+	// `nullExtensionDescription` (every notification then shows "Null
+	// Extension Description"). Mark packages that load `vscode` directly or
+	// through a dependency so placement can scope them per extension.
+	let mut Direct_Vscode:Vec<Option<bool>> = vec![None; Nodes.len()];
+
+	let mut Loads_Vscode:Vec<bool> = vec![false; Nodes.len()];
+
+	loop {
+		let mut Changed = false;
+
+		for Index in 0..Nodes.len() {
+			if Loads_Vscode[Index] {
+				continue;
+			}
+
+			let Direct = match Direct_Vscode[Index] {
+				Some(Direct) => Direct,
+
+				None => {
+					let Direct = Requires_Vscode(&Nodes[Index].Directory);
+
+					Direct_Vscode[Index] = Some(Direct);
+
+					Direct
+				},
+			};
+
+			let Transitive = Nodes[Index].Dependencies.iter().any(|Edge| {
+				Demands
+					.iter()
+					.find(|Each| {
+						Each.Parent == Some(Index) && Each.Name == Edge.Name
+					})
+					.is_some_and(|Each| Loads_Vscode[Each.Child])
+			});
+
+			if Direct || Transitive {
+				Loads_Vscode[Index] = true;
+
+				Changed = true;
+			}
+		}
+
+		if !Changed {
+			break;
+		}
+	}
+
 	// One hoisted version per package name: the one satisfying the most
 	// top-level requirements, then the most transitive demands.
 	let mut Hoisted:BTreeMap<String, usize> = BTreeMap::new();
@@ -665,9 +727,33 @@ pub(crate) fn Plan(
 		}
 	}
 
+	// The extension directories that can own a scoped placement. Used both to
+	// place packages that load `vscode` and to check that a nested dependency
+	// of such a package stays inside the same extension.
+	let Scope_Roots:Vec<PathBuf> = match Scope_Root {
+		Some(Root) => {
+			let mut Scopes:Vec<String> = Demands
+				.iter()
+				.filter(|Each| Each.Parent.is_none())
+				.filter_map(|Each| Each.Scope.clone())
+				.collect();
+
+			Scopes.sort();
+
+			Scopes.dedup();
+
+			Scopes.into_iter().map(|Scope| Root.join(Scope)).collect()
+		},
+
+		None => Vec::new(),
+	};
+
 	// A scoped requirement the hoisted version does not satisfy gets a
 	// compatible copy in the extension's own `node_modules`, where Node
-	// resolves it before the shared tree.
+	// resolves it before the shared tree. The same scoped copy is forced for a
+	// package that loads `vscode` (directly or transitively): the extension
+	// host can only attribute its API calls when it resolves from inside the
+	// extension directory.
 	if let Some(Root) = Scope_Root {
 		let mut Pairs:Vec<(String, String)> = Demands
 			.iter()
@@ -696,7 +782,11 @@ pub(crate) fn Plan(
 				.map(|Each| Each.Child)
 				.collect();
 
-			if Relevant.iter().all(|Child| Some(*Child) == HoistedChild) {
+			let Needs_Scope = Relevant.iter().any(|Child| Loads_Vscode[*Child]);
+
+			if !Needs_Scope
+				&& Relevant.iter().all(|Child| Some(*Child) == HoistedChild)
+			{
 				continue;
 			}
 
@@ -738,7 +828,7 @@ pub(crate) fn Plan(
 			}
 
 			if let Some(Child) = Best {
-				if Some(Child) != HoistedChild {
+				if Some(Child) != HoistedChild || Loads_Vscode[Child] {
 					let Target =
 						Root.join(&Scope).join("node_modules").join(&Name);
 
@@ -776,6 +866,9 @@ pub(crate) fn Plan(
 		let mut Added = false;
 
 		for (Placed, Parent) in Snapshot {
+			let Owner =
+				Scope_Roots.iter().find(|Root| Placed.starts_with(Root));
+
 			for Edge in &Nodes[Parent].Dependencies {
 				let Some(Demand) = Demands.iter().find(|Each| {
 					Each.Parent == Some(Parent) && Each.Name == Edge.Name
@@ -785,8 +878,22 @@ pub(crate) fn Plan(
 
 				let Child = Demand.Child;
 
-				if Resolve_Placed(&Placed, &Edge.Name, &Placements)
-					== Some(Child)
+				let Reached = Resolve_Placed(&Placed, &Edge.Name, &Placements);
+
+				let Same = Reached.is_some_and(|(_, Found)| Found == Child);
+
+				// A package inside an extension directory that (transitively)
+				// loads `vscode` must resolve that package from inside the
+				// same extension, otherwise the extension host attributes its
+				// API calls to the null extension. Nest it under the placed
+				// package even when the hoisted copy has the right version.
+				let Attributed = Reached.is_some_and(|(Target, Found)| {
+					Found == Child
+						&& Owner.is_some_and(|Root| Target.starts_with(Root))
+				});
+
+				if Same
+					&& (Owner.is_none() || !Loads_Vscode[Child] || Attributed)
 				{
 					continue;
 				}
@@ -1238,21 +1345,22 @@ fn Better(
 /// The node Node-style resolution from the placed directory `From` reaches
 /// for the bare specifier `Name`, among the planned placements: the nearest
 /// `<ancestor>/node_modules/<Name>` (including the virtual-store-style
-/// sibling when an ancestor is itself a `node_modules` directory).
-fn Resolve_Placed(
+/// sibling when an ancestor is itself a `node_modules` directory). Returns the
+/// reached target path and node index.
+fn Resolve_Placed<'a>(
 	From:&Path,
 
 	Name:&str,
 
-	Placements:&BTreeMap<PathBuf, usize>,
-) -> Option<usize> {
+	Placements:&'a BTreeMap<PathBuf, usize>,
+) -> Option<(&'a PathBuf, usize)> {
 	let mut Cursor = Some(From);
 
 	while let Some(Directory) = Cursor {
 		let Candidate = Directory.join("node_modules").join(Name);
 
-		if let Some(Node) = Placements.get(&Candidate) {
-			return Some(*Node);
+		if let Some((Target, Node)) = Placements.get_key_value(&Candidate) {
+			return Some((Target, *Node));
 		}
 
 		if Directory.file_name().and_then(|Each| Each.to_str())
@@ -1260,8 +1368,8 @@ fn Resolve_Placed(
 		{
 			let Sibling = Directory.join(Name);
 
-			if let Some(Node) = Placements.get(&Sibling) {
-				return Some(*Node);
+			if let Some((Target, Node)) = Placements.get_key_value(&Sibling) {
+				return Some((Target, *Node));
 			}
 		}
 
@@ -1269,6 +1377,69 @@ fn Resolve_Placed(
 	}
 
 	None
+}
+
+/// Whether any runtime JavaScript file of an installed package loads the
+/// extension API (`vscode`) through `require`/`import`. Such a package must be
+/// placed inside each consuming extension's own directory: the extension host
+/// resolves the owning extension from the requiring file's path, and a hoisted
+/// shared copy is attributed to `nullExtensionDescription`.
+fn Requires_Vscode(Directory:&Path) -> bool {
+	fn Scan(Path:&Path, Depth:usize) -> bool {
+		if Depth > 12 {
+			return false;
+		}
+
+		let Ok(Entries) = std::fs::read_dir(Path) else {
+			return false;
+		};
+
+		for Entry in Entries.flatten() {
+			let Ok(FileType) = Entry.file_type() else {
+				continue;
+			};
+
+			let Name = Entry.file_name().to_string_lossy().to_ascii_lowercase();
+
+			if FileType.is_dir() {
+				if matches!(
+					Name.as_str(),
+					"node_modules" | ".git" | "test" | "tests" | "__tests__"
+				) {
+					continue;
+				}
+
+				if Scan(&Entry.path(), Depth + 1) {
+					return true;
+				}
+			} else if FileType.is_file()
+				&& (Name.ends_with(".js")
+					|| Name.ends_with(".cjs")
+					|| Name.ends_with(".mjs"))
+				&& !Name.ends_with(".d.ts")
+			{
+				let Ok(Text) = std::fs::read_to_string(Entry.path()) else {
+					continue;
+				};
+
+				if Text.contains("require(\"vscode\")")
+					|| Text.contains("require('vscode')")
+					|| Text.contains("from \"vscode\"")
+					|| Text.contains("from 'vscode'")
+					|| Text.contains("import(\"vscode\")")
+					|| Text.contains("import('vscode')")
+					|| Text.contains("import \"vscode\"")
+					|| Text.contains("import 'vscode'")
+				{
+					return true;
+				}
+			}
+		}
+
+		false
+	}
+
+	Scan(Directory, 0)
 }
 
 /// A trimmed range; an empty range is unconstrained.

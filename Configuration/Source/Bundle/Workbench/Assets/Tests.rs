@@ -44,6 +44,7 @@ fn kind_selects_only_runtime_assets() {
 			Some("worker"),
 		),
 		("vs/foo/editor.wasm", Some("wasm")),
+		("vs/workbench/browser/media/code-icon.svg", Some("asset")),
 		("vs/nls.js", Some("nls")),
 		("nls.messages.js", Some("nls")),
 		("nls.messages.json", Some("nls")),
@@ -174,6 +175,40 @@ fn copy_mirrors_selected_assets_and_keeps_bundler_output() {
 		"vs/editor/common/services/editorWebWorkerMain.js",
 		"worker"
 	)));
+}
+
+/// The workbench product icon is a copied runtime asset: the titlebar CSS and
+/// the other product-logo sheets resolve it inside the bundle, so the bundle
+/// must carry the overlaid Land icon and declare it in the manifest.
+#[test]
+fn copy_mirrors_the_workbench_product_icon() {
+	let Directory = tempfile::tempdir().expect("temp dir");
+
+	let Tree = Directory.path().join("tree");
+
+	let Staging = Directory.path().join("staging");
+
+	Write(
+		&Tree,
+		"vs/workbench/browser/media/code-icon.svg",
+		"<svg id=\"land\"/>",
+	);
+
+	let Copied = Copy::Fn(&Tree, &Staging).expect("copy assets");
+
+	assert_eq!(Copied.len(), 1);
+
+	assert_eq!(Copied[0].Kind, "asset");
+
+	assert_eq!(Copied[0].Path, "vs/workbench/browser/media/code-icon.svg");
+
+	assert_eq!(
+		std::fs::read_to_string(
+			Staging.join("vs/workbench/browser/media/code-icon.svg")
+		)
+		.expect("icon copy readable"),
+		"<svg id=\"land\"/>"
+	);
 }
 
 /// One complete manifest around the given files and assets.

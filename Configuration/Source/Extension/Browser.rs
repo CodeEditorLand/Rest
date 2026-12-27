@@ -23,10 +23,12 @@
 //!
 //! ## Limits
 //!
-//! - Only the declared `browser` entry bundle is produced. Auxiliary browser
-//!   products (language-server workers under `server/dist/browser`, the
-//!   markdown worker copy, the TypeScript web worker and its lib files, and
-//!   webview bundles) are separate upstream build outputs and stay absent.
+//! - Besides the declared `browser` entry bundle, the browser language-server
+//!   workers (`server/dist/browser/{json,css,html}ServerMain.js`) and the
+//!   markdown language-server worker copy (`dist/browser/serverWorkerMain.js`)
+//!   are produced from the compiled `out/` tree. Other upstream auxiliary
+//!   browser products (the TypeScript web worker and its lib files, and webview
+//!   bundles) are separate build outputs and stay absent.
 //! - Bundles are rebuilt on every compile run; the per-file `out/` trees stay
 //!   the cached stage.
 //! - The bundle starts from the compiled CommonJS `out/` module rather than
@@ -159,31 +161,7 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 			Some(Found) => Found,
 
 			None => {
-				let Some(Path_Browserify) =
-					Find_Entry(&Directory, "path-browserify")
-				else {
-					return Err(anyhow!(
-						"bundle {} browser entry: path-browserify is not \
-						 installed in the workspace node_modules or pnpm \
-						 store",
-						Directory.display()
-					));
-				};
-
-				let mut Found = vec![(
-					"path".to_string(),
-					Path_Browserify.to_string_lossy().into_owned(),
-				)];
-
-				if let Some(Common) = Find_Entry(
-					&Directory,
-					"@microsoft/applicationinsights-common",
-				) {
-					Found.push((
-						"@microsoft/applicationinsights-common".to_string(),
-						Common.to_string_lossy().into_owned(),
-					));
-				}
+				let Found = Find_Aliases(&Directory)?;
 
 				Aliases = Some(Found.clone());
 
@@ -210,7 +188,43 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 		);
 	}
 
+	// Upstream's per-extension `esbuild.browser.mts` scripts also emit browser
+	// language-server workers beside the declared extension entry; bundle those
+	// from the compiled `out/` tree as well so the browser clients find them at
+	// the paths they request.
+	Written += Workers(&Base, &Aliases).await?;
+
 	Ok(Written)
+}
+
+/// The browser-extension bundler aliases: `path` to the installed
+/// `path-browserify`, and the telemetry package's undeclared
+/// `@microsoft/applicationinsights-common` dependency when it is present.
+fn Find_Aliases(Directory:&Path) -> Result<Vec<(String, String)>> {
+	let Some(Path_Browserify) = Find_Entry(Directory, "path-browserify") else {
+		return Err(anyhow!(
+			"bundle {} browser entry: path-browserify is not \
+			 installed in the workspace node_modules or pnpm \
+			 store",
+			Directory.display()
+		));
+	};
+
+	let mut Found = vec![(
+		"path".to_string(),
+		Path_Browserify.to_string_lossy().into_owned(),
+	)];
+
+	if let Some(Common) =
+		Find_Entry(Directory, "@microsoft/applicationinsights-common")
+	{
+		Found.push((
+			"@microsoft/applicationinsights-common".to_string(),
+			Common.to_string_lossy().into_owned(),
+		));
+	}
+
+	Ok(Found)
 }
 
 /// Locate a package's entry script: first through Node-style resolution from
@@ -312,6 +326,35 @@ async fn Bundle(
 
 	Aliases:&[(String, String)],
 ) -> Result<()> {
+	Bundle_With(
+		Directory,
+		Module,
+		Destination,
+		Some(rolldown::OutputFormat::Cjs),
+		Aliases,
+		&[],
+		false,
+	)
+	.await
+}
+
+/// Bundle one compiled browser module into `Destination` with an explicit
+/// output format, extra aliases and tree-shaking switch.
+async fn Bundle_With(
+	Directory:&Path,
+
+	Module:&Path,
+
+	Destination:&Path,
+
+	Format:Option<rolldown::OutputFormat>,
+
+	Aliases:&[(String, String)],
+
+	Extra_Aliases:&[(String, String)],
+
+	TreeShaking:bool,
+) -> Result<()> {
 	let Some(Parent) = Destination.parent() else {
 		return Err(anyhow!(
 			"browser entry {} has no parent directory",
@@ -344,7 +387,7 @@ async fn Bundle(
 
 		OutFile:Some(Temp.clone()),
 
-		Format:Some(rolldown::OutputFormat::Cjs),
+		Format,
 
 		Platform:Some(rolldown::Platform::Browser),
 
@@ -352,7 +395,7 @@ async fn Bundle(
 
 		Minify:false,
 
-		TreeShaking:false,
+		TreeShaking,
 
 		External:EXTERNAL.iter().map(|Each| (*Each).to_string()).collect(),
 
@@ -360,7 +403,13 @@ async fn Bundle(
 
 		SourceMap:None,
 
-		Alias:Aliases.to_vec(),
+		Alias:{
+			let mut Combined = Aliases.to_vec();
+
+			Combined.extend(Extra_Aliases.iter().cloned());
+
+			Combined
+		},
 
 		EntryFileNames:None,
 
@@ -429,6 +478,241 @@ async fn Bundle(
 	}
 
 	Ok(())
+}
+
+/// Bundle the auxiliary browser worker products upstream's per-extension
+/// `esbuild.browser.mts` scripts emit besides the declared extension entry:
+/// the json/css/html language-server workers under `server/dist/browser/` and
+/// the markdown language-server worker copy under `dist/browser/`.
+async fn Workers(
+	Base:&Path,
+
+	Cached:&Option<Vec<(String, String)>>,
+) -> Result<usize> {
+	let mut Written = 0usize;
+
+	let mut Found:Option<Vec<(String, String)>> = None;
+
+	// Language servers whose browser build bundles a worker from the compiled
+	// per-file `server/out/browser/<name>ServerWorkerMain.js` entry into the
+	// `server/dist/browser/<name>ServerMain.js` file the browser client loads.
+	for (Name, Entry, Output) in [
+		(
+			"json-language-features",
+			"server/out/browser/jsonServerWorkerMain.js",
+			"server/dist/browser/jsonServerMain.js",
+		),
+		(
+			"css-language-features",
+			"server/out/browser/cssServerWorkerMain.js",
+			"server/dist/browser/cssServerMain.js",
+		),
+		(
+			"html-language-features",
+			"server/out/browser/htmlServerWorkerMain.js",
+			"server/dist/browser/htmlServerMain.js",
+		),
+	] {
+		let Directory = Base.join(Name);
+
+		let Module = Directory.join(Entry);
+
+		if !Module.is_file() {
+			continue;
+		}
+
+		let Aliases = match Found.clone() {
+			Some(Each) => Each,
+
+			None => {
+				let Each = match Cached {
+					Some(Each) => Each.clone(),
+
+					None => Find_Aliases(Base)?,
+				};
+
+				Found = Some(Each.clone());
+
+				Each
+			},
+		};
+
+		let Destination = Directory.join(Output);
+
+		let mut Extra:Vec<(String, String)> = Vec::new();
+
+		let mut Generated:Option<PathBuf> = None;
+
+		// Upstream's html browser build replaces `javascriptLibs.ts` with a
+		// generated module that carries the TypeScript libs and jQuery typings
+		// inline; the per-file compile of the same source reads them from disk
+		// with `fs`/`path`, which a browser worker cannot do. Point the worker
+		// bundle's `./javascriptLibs.js` import at an equivalent generated
+		// module.
+		if Name == "html-language-features" {
+			if let Some(Text) = Inlined_Javascript_Libs(Base, &Directory)? {
+				let Parent = Directory.join("server/dist/browser");
+
+				std::fs::create_dir_all(&Parent).map_err(|Cause| {
+					anyhow!("create {}: {Cause}", Parent.display())
+				})?;
+
+				let Temp = Parent.join(format!(
+					".land-javascriptLibs.tmp-{}-{}.js",
+					std::process::id(),
+					NEXT.fetch_add(1, Ordering::Relaxed)
+				));
+
+				std::fs::write(&Temp, Text).map_err(|Cause| {
+					anyhow!("write {}: {Cause}", Temp.display())
+				})?;
+
+				let Target = Temp.to_string_lossy().into_owned();
+
+				Extra.push(("./javascriptLibs.js".to_string(), Target.clone()));
+
+				Extra.push(("./modes/javascriptLibs.js".to_string(), Target));
+
+				Generated = Some(Temp);
+			}
+		}
+
+		let Bundled = Bundle_With(
+			&Directory,
+			&Module,
+			&Destination,
+			Some(rolldown::OutputFormat::Esm),
+			&Aliases,
+			&Extra,
+			false,
+		)
+		.await;
+
+		if let Some(Temp) = Generated {
+			let _ = std::fs::remove_file(Temp);
+		}
+
+		Bundled?;
+
+		Written += 1;
+
+		println!("extensions\tbrowser worker {Name}: {Entry} -> {Output}");
+	}
+
+	// Upstream's markdown browser build copies the prebuilt language-server
+	// worker from `vscode-markdown-languageserver/dist/browser/workerMain.js`
+	// into the extension's `dist/browser/serverWorkerMain.js`.
+	let Markdown = Base.join("markdown-language-features");
+
+	let Worker = Base.join(
+		"node_modules/vscode-markdown-languageserver/dist/browser/workerMain.js",
+	);
+
+	if Markdown.is_dir() && Worker.is_file() {
+		let Destination = Markdown.join("dist/browser/serverWorkerMain.js");
+
+		if let Some(Parent) = Destination.parent() {
+			std::fs::create_dir_all(Parent).map_err(|Cause| {
+				anyhow!("create {}: {Cause}", Parent.display())
+			})?;
+		}
+
+		let Bytes = std::fs::read(&Worker)
+			.map_err(|Cause| anyhow!("read {}: {Cause}", Worker.display()))?;
+
+		let Same = std::fs::read(&Destination)
+			.map(|Old| Old == Bytes)
+			.unwrap_or(false);
+
+		if !Same {
+			std::fs::write(&Destination, &Bytes).map_err(|Cause| {
+				anyhow!("write {}: {Cause}", Destination.display())
+			})?;
+		}
+
+		Written += 1;
+
+		println!(
+			"extensions\tbrowser worker markdown-language-features: \
+			 vscode-markdown-languageserver/dist/browser/workerMain.js -> \
+			 dist/browser/serverWorkerMain.js"
+		);
+	}
+
+	Ok(Written)
+}
+
+/// Generate the browser-safe `javascriptLibs` module for the html language
+/// server: the TypeScript libs reachable from `es2020.full` plus jQuery's
+/// typings, keyed by the names the server asks `loadLibrary` for.
+fn Inlined_Javascript_Libs(
+	Base:&Path,
+
+	Directory:&Path,
+) -> Result<Option<String>> {
+	let Libs = Base.join("node_modules/typescript/lib");
+
+	let JQuery = Directory.join("server/lib/jquery.d.ts");
+
+	if !Libs.is_dir() || !JQuery.is_file() {
+		return Ok(None);
+	}
+
+	let mut Queue:Vec<String> = vec!["es2020.full".to_string()];
+
+	let mut Seen:std::collections::BTreeSet<String> =
+		std::collections::BTreeSet::new();
+
+	let mut Files:Vec<(String, String)> = Vec::new();
+
+	while let Some(Name) = Queue.pop() {
+		let FileName = match Name.is_empty() {
+			true => "lib.d.ts".to_string(),
+
+			false => format!("lib.{Name}.d.ts"),
+		};
+
+		if !Seen.insert(FileName.clone()) {
+			continue;
+		}
+
+		let Ok(Content) = std::fs::read_to_string(Libs.join(&FileName)) else {
+			continue;
+		};
+
+		for Line in Content.lines() {
+			if let Some(Rest) = Line.split("/// <reference lib=\"").nth(1) {
+				if let Some(Reference) = Rest.split('"').next() {
+					Queue.push(Reference.to_string());
+				}
+			}
+		}
+
+		Files.push((FileName, Content));
+	}
+
+	let JQuery_Content = std::fs::read_to_string(&JQuery)
+		.map_err(|Cause| anyhow!("read {}: {Cause}", JQuery.display()))?;
+
+	Files.push(("jquery".to_string(), JQuery_Content));
+
+	let mut Code = String::from("const libs = {};\n");
+
+	for (Name, Content) in &Files {
+		let Key = serde_json::to_string(Name)
+			.map_err(|Cause| anyhow!("encode lib name: {Cause}"))?;
+
+		let Value = serde_json::to_string(Content)
+			.map_err(|Cause| anyhow!("encode lib {Name}: {Cause}"))?;
+
+		Code.push_str(&format!("libs[{Key}] = {Value};\n"));
+	}
+
+	Code.push_str(
+		"export function loadLibrary(name) { return libs[name] || ''; }\n",
+	);
+
+	Ok(Some(Code))
 }
 
 /// The modules upstream leaves external to every browser extension bundle; the

@@ -1,0 +1,13 @@
+//! # Rewrite::Pass::Icon::Report
+
+/// What the workbench icon pass wrote.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Struct {
+	/// The compiled-tree icon whose bytes were changed.
+	pub Written:Vec<PathBuf>,
+
+	/// The icon that already matched the prepared overlay (or was left alone).
+	pub Unchanged:usize,
+}
+
+use std::path::PathBuf;

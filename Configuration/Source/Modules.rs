@@ -16,6 +16,12 @@
 //!   version does not satisfy gets a compatible copy nested in its own
 //!   `node_modules/<name>`, and a scoped requirement conflicting with the
 //!   hoisted version gets `<Root>/<scope>/node_modules/<name>`.
+//! - A package that loads the extension API (`vscode`) from runtime JavaScript,
+//!   and every package that transitively depends on one, is placed inside each
+//!   consuming extension's own directory even when the hoisted copy satisfies
+//!   its range. This keeps the extension host's path-based attribution from
+//!   falling back to `nullExtensionDescription` for `vscode-languageclient`
+//!   notifications and other shared-library API calls.
 //! - `MUST` follow each package's `dependencies` keys into the closure,
 //!   resolving each child from the requiring package's real directory first
 //!   (nested `node_modules`, and the virtual-store sibling a pnpm link points

@@ -65,10 +65,11 @@ use crate::Compiler::BuildCache::Cache as Rest_Cache;
 /// Archive magic and format version. Bump it when the encoding changes.
 const MAGIC:&[u8] = b"land-rest-extension-packages/1\0";
 
-/// Generator format tag included in every fingerprint. Version 3 keys the
-/// range-aware, nested and scoped placement layout plus facade unwrapping and
-/// runtime TypeScript `*.d.ts` retention.
-const PACKAGES_FORMAT:&str = "land-rest-extension-packages/3";
+/// Generator format tag included in every fingerprint. Version 4 keys the
+/// range-aware, nested and scoped placement layout plus facade unwrapping,
+/// runtime TypeScript `*.d.ts` retention and per-extension copies of packages
+/// that load the extension API (`vscode`).
+const PACKAGES_FORMAT:&str = "land-rest-extension-packages/4";
 
 /// Manifest key namespace for placed package trees.
 const NAMESPACE:&str = "extension-packages";
@@ -444,7 +445,7 @@ fn Fingerprint(
 
 	let mut Material = Vec::new();
 
-	Material.extend_from_slice(b"land-rest-extension-packages-key/3\0");
+	Material.extend_from_slice(b"land-rest-extension-packages-key/4\0");
 
 	Material.extend_from_slice(Generator_Tag().as_bytes());
 

@@ -8,7 +8,10 @@
 //!   empty) and places it under `<Target>/<Extension>`: the hoisted packages in
 //!   `<Target>/<Extension>/node_modules`, a compatible conflicting version in
 //!   the requiring package's or extension's own `node_modules`, adding the
-//!   pinned alias packages.
+//!   pinned alias packages. Packages that load the extension API (`vscode`)
+//!   from runtime JavaScript, and packages that transitively depend on one, are
+//!   always placed inside each consuming extension's own `node_modules` so the
+//!   extension host attributes their API calls to that extension.
 //! - `MUST` exclude packages of excluded built-ins: `Dependency_Names` filters
 //!   rows whose directory is in `Artifact::Server::Candidate::Excluded()`
 //!   (mechanism: `Excluded` list).
