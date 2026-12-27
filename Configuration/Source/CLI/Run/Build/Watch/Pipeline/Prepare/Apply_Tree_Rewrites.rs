@@ -4,7 +4,7 @@
 //!
 //! - `Apply_Tree_Rewrites(&self) -> Result<usize, String>`: runs the substitute
 //!   pass, the file-level rewrites (`Builtin`, `Search`, `Telemetry`, `Asset`,
-//!   `Icon`, `ExtHostApiBinding`), the payload pass, the accessor pass over the
+//!   `Icon`, `ExtHostAPIBinding`), the payload pass, the accessor pass over the
 //!   tree; returns how many files changed.
 //!
 //! ## Limits
@@ -14,7 +14,7 @@
 
 impl Runner {
 	/// Apply the file-level rewrites that own one module each (`Builtin`,
-	/// `Search`, `Telemetry`, `ExtHostApiBinding`), the payload pass
+	/// `Search`, `Telemetry`, `ExtHostAPIBinding`), the payload pass
 	/// (`Payload::Files`) and the accessor pass (`Expose::Files`) and the
 	/// substitute pass (`Substitute::Install`) to the tree; returns how many
 	/// files changed.
@@ -38,13 +38,13 @@ impl Runner {
 		let Builtins =
 			crate::Rewrite::Pass::Builtin::Result::Files::Fn(&Out, Disable);
 
-		let ExtHostApiBinding =
-			crate::Rewrite::Pass::ExtHostApiBinding::Files::Fn(&Out, Disable);
+		let ExtHostAPIBinding =
+			crate::Rewrite::Pass::ExtHostAPIBinding::Files::Fn(&Out, Disable);
 
-		if !ExtHostApiBinding.Refused.is_empty() {
+		if !ExtHostAPIBinding.Refused.is_empty() {
 			return Err(format!(
 				"extHost API binding rewrite refused: {}",
-				ExtHostApiBinding.Refused.join("; ")
+				ExtHostAPIBinding.Refused.join("; ")
 			));
 		}
 
@@ -68,7 +68,7 @@ impl Runner {
 		let Accessor = crate::Expose::Accessor::Files::Fn(&Out, Disable);
 
 		Ok(Builtins.Written.len()
-			+ ExtHostApiBinding.Written.len()
+			+ ExtHostAPIBinding.Written.len()
 			+ Searches.Written.len()
 			+ Filesystems.Written.len()
 			+ Telemetry.Written.len()

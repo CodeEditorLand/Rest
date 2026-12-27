@@ -470,7 +470,7 @@ pub fn Write(
 			Kind:String::from("File"),
 			Path:format!("out/{}", Each.Output),
 			Policy:String::from("BuildOnly"),
-			Sha256:Each.Output_SHA256.clone(),
+			SHA256:Each.Output_SHA256.clone(),
 		});
 
 		if Each.Map {
@@ -479,7 +479,7 @@ pub fn Write(
 				Kind:String::from("File"),
 				Path:format!("out/{}.map", Each.Output),
 				Policy:String::from("BuildOnly"),
-				Sha256:Each.Map_SHA256.clone().unwrap_or_default(),
+				SHA256:Each.Map_SHA256.clone().unwrap_or_default(),
 			});
 		}
 	}
@@ -490,7 +490,7 @@ pub fn Write(
 			Kind:String::from("File"),
 			Path:format!("out/{}", Each.Path),
 			Policy:String::from("BuildOnly"),
-			Sha256:Each.SHA256.clone(),
+			SHA256:Each.SHA256.clone(),
 		});
 	}
 
@@ -500,7 +500,7 @@ pub fn Write(
 			Kind:String::from("File"),
 			Path:format!("out/vs/land-test/{}", Each.Name),
 			Policy:String::from("BuildOnly"),
-			Sha256:Each.SHA256.clone(),
+			SHA256:Each.SHA256.clone(),
 		});
 	}
 
@@ -509,7 +509,7 @@ pub fn Write(
 		Kind:String::from("File"),
 		Path:format!("out/{}", super::Program::Manifest_Relative_Out),
 		Policy:String::from("BuildOnly"),
-		Sha256:Manifest_SHA.clone(),
+		SHA256:Manifest_SHA.clone(),
 	});
 
 	Outputs.push(DigestRow {
@@ -517,7 +517,7 @@ pub fn Write(
 		Kind:String::from("File"),
 		Path:super::Program::Artifact_Relative_Target.to_string(),
 		Policy:String::from("BuildOnly"),
-		Sha256:Artifact_File_SHA.clone(),
+		SHA256:Artifact_File_SHA.clone(),
 	});
 
 	let Runtime_At =
@@ -536,7 +536,7 @@ pub fn Write(
 			Kind:String::from("File"),
 			Path:super::Program::Runtime_Relative_Target.to_string(),
 			Policy:String::from("BuildOnly"),
-			Sha256:Hosted::Digest::Bytes::Fn(&Bytes),
+			SHA256:Hosted::Digest::Bytes::Fn(&Bytes),
 		});
 	}
 
@@ -555,7 +555,7 @@ pub fn Write(
 			Kind:String::from("File"),
 			Path:format!("src/{Fixture}"),
 			Policy:String::from("BuildOnly"),
-			Sha256:Hosted::Digest::Bytes::Fn(&Bytes),
+			SHA256:Hosted::Digest::Bytes::Fn(&Bytes),
 		});
 	}
 
@@ -567,7 +567,7 @@ pub fn Write(
 			Kind:String::from("Glob"),
 			Path:Each.Source.clone(),
 			Policy:String::new(),
-			Sha256:Each.Source_SHA256.clone(),
+			SHA256:Each.Source_SHA256.clone(),
 		});
 	}
 
@@ -577,7 +577,7 @@ pub fn Write(
 			Kind:String::from("Glob"),
 			Path:Each.Path.clone(),
 			Policy:String::new(),
-			Sha256:Each.SHA256.clone(),
+			SHA256:Each.SHA256.clone(),
 		});
 	}
 
@@ -587,7 +587,7 @@ pub fn Write(
 			Kind:String::from("Glob"),
 			Path:format!("harness/{}", Each.Name),
 			Policy:String::new(),
-			Sha256:Each.SHA256.clone(),
+			SHA256:Each.SHA256.clone(),
 		});
 	}
 
@@ -596,7 +596,7 @@ pub fn Write(
 		Kind:String::from("Section"),
 		Path:String::from("config/compiler"),
 		Policy:String::new(),
-		Sha256:Assembled.Config_Digest.clone(),
+		SHA256:Assembled.Config_Digest.clone(),
 	});
 
 	Inputs.push(DigestRow {
@@ -604,7 +604,7 @@ pub fn Write(
 		Kind:String::from("Section"),
 		Path:String::from("config/defines"),
 		Policy:String::new(),
-		Sha256:Assembled.Defines_Digest.clone(),
+		SHA256:Assembled.Defines_Digest.clone(),
 	});
 
 	let Outputs_Digest = {
@@ -713,7 +713,7 @@ pub fn Write(
 			Detail:String::from(
 				"every module has canonical source/output SHA-256 digests",
 			),
-			Id:String::from("OutputsHashed"),
+			ID:String::from("OutputsHashed"),
 			Ok:Outputs_Hashed,
 		},
 		Invariant {
@@ -721,14 +721,14 @@ pub fn Write(
 				"modules by output, fixtures by path, harness by name are \
 				 sorted",
 			),
-			Id:String::from("SortedDeterministic"),
+			ID:String::from("SortedDeterministic"),
 			Ok:Sorted_Modules && Sorted_Fixtures && Sorted_Harness,
 		},
 		Invariant {
 			Detail:String::from(
 				"every compiled TypeScript module emitted its source map",
 			),
-			Id:String::from("SourceMapsEmitted"),
+			ID:String::from("SourceMapsEmitted"),
 			Ok:Maps_Emitted,
 		},
 		Invariant {
@@ -736,7 +736,7 @@ pub fn Write(
 				"every runnable/helper output is JavaScript (.js/.mjs/.cjs); \
 				 type stripping happened at build time",
 			),
-			Id:String::from("ModuleOutputsAreJavaScript"),
+			ID:String::from("ModuleOutputsAreJavaScript"),
 			Ok:Module_Outputs_Are_JavaScript,
 		},
 		Invariant {
@@ -744,21 +744,21 @@ pub fn Write(
 				"every carried fixture is byte-identical to its upstream \
 				 source",
 			),
-			Id:String::from("FixturesVerbatim"),
+			ID:String::from("FixturesVerbatim"),
 			Ok:Assembled.Fixtures_Verbatim,
 		},
 		Invariant {
 			Detail:String::from(
 				"every module is either a test or a compiled helper",
 			),
-			Id:String::from("HelpersCompiled"),
+			ID:String::from("HelpersCompiled"),
 			Ok:Helpers_Compiled,
 		},
 		Invariant {
 			Detail:String::from(
 				"test-runtime.json is staged and recorded as an output",
 			),
-			Id:String::from("RuntimeStaged"),
+			ID:String::from("RuntimeStaged"),
 			Ok:Runtime_Staged,
 		},
 		Invariant {
@@ -766,7 +766,7 @@ pub fn Write(
 				"every output is under a test directory, vs/land-test, src/ \
 				 or test-runtime.json; no product module is written",
 			),
-			Id:String::from("TestOnlyOutputs"),
+			ID:String::from("TestOnlyOutputs"),
 			Ok:Test_Only_Outputs,
 		},
 	];
@@ -774,7 +774,7 @@ pub fn Write(
 	let Failed:Vec<&str> = Invariants
 		.iter()
 		.filter(|Each| !Each.Ok)
-		.map(|Each| Each.Id.as_str())
+		.map(|Each| Each.ID.as_str())
 		.collect();
 
 	if !Failed.is_empty() {

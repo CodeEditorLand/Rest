@@ -135,7 +135,7 @@ impl Drop for Scratch {
 pub fn Populate(Scratch:&Scratch) {
 	Scratch.Write(
 		"vs/product/a.ts",
-		"export const enum ChannelIds {\n\tTerminal = 'terminal',\n\tLog = \
+		"export const enum ChannelIDs {\n\tTerminal = 'terminal',\n\tLog = \
 		 'log',\n}\n\nexport const TERMINAL_CHANNEL_NAME = 'terminal';\n\n\
 		 export function activate():void {\n\tregisterCommand('sample.command', \
 		 () => {});\n\tregisterChannel('terminal');\n}\n",
@@ -143,8 +143,8 @@ pub fn Populate(Scratch:&Scratch) {
 
 	Scratch.Write(
 		"vs/product/b.ts",
-		"import { ChannelIds } from './a';\n\nexport const LOG_CHANNEL = \
-		 ChannelIds.Log;\n\nexport function use():string {\n\treturn \
+		"import { ChannelIDs } from './a';\n\nexport const LOG_CHANNEL = \
+		 ChannelIDs.Log;\n\nexport function use():string {\n\treturn \
 		 LOG_CHANNEL;\n}\n",
 	);
 

@@ -116,7 +116,7 @@ impl<'a, 'e> Visit<'a> for Collector<'a, 'e> {
 							self.Push_With(
 								&ID,
 								It.span.start,
-								"oxc:actionClassId",
+								"oxc:actionClassID",
 							);
 						}
 					}
@@ -151,7 +151,7 @@ impl<'a, 'e> Visit<'a> for Collector<'a, 'e> {
 		} else if matches!(&It.callee, Expression::Super(_))
 			&& self.Action_Depth > 0
 		{
-			Some("oxc:actionClassId")
+			Some("oxc:actionClassID")
 		} else {
 			match Callee.as_deref() {
 				Some("registerCommandAndKeybindingRule") => {

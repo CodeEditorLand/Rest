@@ -72,8 +72,8 @@ export const TRUTHY_VALUES = Object.freeze(["1", "on", "true", "yes"]);
 
 /** Pins read from the upstream checkout this oracle was written against. */
 export const ORACLE_PINS = Object.freeze({
-	electronDistUrl: "https://electronjs.org/headers",
-	electronMsBuildId: "16369607",
+	electronDistURL: "https://electronjs.org/headers",
+	electronMsBuildID: "16369607",
 	electronVersion: "45.8.2",
 	nodeVersion: "24.23.0",
 	pnpm: "12.26.0",
@@ -192,12 +192,12 @@ function sha256(value) {
 	return crypto.createHash("sha256").update(value).digest("hex");
 }
 
-function writeJson(file, value) {
+function writeJSON(file, value) {
 	fs.mkdirSync(path.dirname(file), { recursive: true });
 	fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
 }
 
-function readJson(file) {
+function readJSON(file) {
 	return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
@@ -314,10 +314,10 @@ export function validateUpstreamPins(pkg, remotePkg, nvmrc) {
 	);
 	expect(
 		native.msBuildId,
-		ORACLE_PINS.electronMsBuildId,
+		ORACLE_PINS.electronMsBuildID,
 		"nativeBuild.msBuildId",
 	);
-	expect(native.disturl, ORACLE_PINS.electronDistUrl, "nativeBuild.disturl");
+	expect(native.disturl, ORACLE_PINS.electronDistURL, "nativeBuild.disturl");
 	expect(native.buildFromSource, true, "nativeBuild.buildFromSource");
 	expect(remoteNative.runtime, "node", "remote nativeBuild.runtime");
 	expect(
@@ -331,10 +331,10 @@ export function validateUpstreamPins(pkg, remotePkg, nvmrc) {
 		ok: errors.length === 0,
 		pins: {
 			electronBuildFromSource: native.buildFromSource ?? null,
-			electronDistUrl: native.disturl ?? null,
-			electronMsBuildId: native.msBuildId ?? null,
+			electronDistURL: native.disturl ?? null,
+			electronMsBuildID: native.msBuildId ?? null,
 			electronVersion: native.target ?? null,
-			nodeMsBuildId: remoteNative.msBuildId ?? null,
+			nodeMsBuildID: remoteNative.msBuildId ?? null,
 			nodeVersion: remoteNative.target ?? null,
 			nvmrc: String(nvmrc ?? "").trim(),
 			packageManager: pkg?.packageManager ?? null,
@@ -445,7 +445,7 @@ export function inspectInstall(paths, platform = process.platform) {
 	}
 	result.installed = true;
 	try {
-		const pkg = readJson(installManifest);
+		const pkg = readJSON(installManifest);
 		if (pkg?.dependencies?.electron !== ORACLE_PINS.electronVersion) {
 			errors.push(
 				`oracle install pins electron ${JSON.stringify(pkg?.dependencies?.electron)}; expected ${ORACLE_PINS.electronVersion}`,
@@ -462,7 +462,7 @@ export function inspectInstall(paths, platform = process.platform) {
 			"package.json",
 		);
 		try {
-			const version = readJson(depManifest).version;
+			const version = readJSON(depManifest).version;
 			if (version !== expected) {
 				wrong.push(`${name}@${version} (expected ${expected})`);
 			}
@@ -499,7 +499,7 @@ export function inspectInstall(paths, platform = process.platform) {
 				.replace(/^v/, "");
 		} catch {
 			try {
-				installedVersion = readJson(
+				installedVersion = readJSON(
 					path.join(
 						paths.installDir,
 						"node_modules",
@@ -659,7 +659,7 @@ export function checkPrerequisites({
 	let receipt = null;
 	try {
 		receipt = fs.existsSync(paths.receiptPath)
-			? readJson(paths.receiptPath)
+			? readJSON(paths.receiptPath)
 			: null;
 	} catch (error) {
 		issues.push({
@@ -681,11 +681,11 @@ export function checkPrerequisites({
 		}
 		if (
 			receipt.pins?.electronVersion !== ORACLE_PINS.electronVersion ||
-			receipt.pins?.electronMsBuildId !== ORACLE_PINS.electronMsBuildId
+			receipt.pins?.electronMsBuildID !== ORACLE_PINS.electronMsBuildID
 		) {
 			issues.push({
 				code: "oracle-staged-stale",
-				message: `oracle receipt pins Electron ${JSON.stringify(receipt.pins?.electronVersion)}/${JSON.stringify(receipt.pins?.electronMsBuildId)}; expected ${ORACLE_PINS.electronVersion}/${ORACLE_PINS.electronMsBuildId}; rerun stage`,
+				message: `oracle receipt pins Electron ${JSON.stringify(receipt.pins?.electronVersion)}/${JSON.stringify(receipt.pins?.electronMsBuildID)}; expected ${ORACLE_PINS.electronVersion}/${ORACLE_PINS.electronMsBuildID}; rerun stage`,
 			});
 		}
 		if (
@@ -773,8 +773,8 @@ export function checkPrerequisites({
 // manifest -> runlist
 // ---------------------------------------------------------------------------
 
-export function deriveLayer(moduleId) {
-	const segments = String(moduleId).split("/");
+export function deriveLayer(moduleID) {
+	const segments = String(moduleID).split("/");
 	const index = segments.indexOf("test");
 	const next = index >= 0 ? (segments[index + 1] ?? "") : "";
 	if (next === "common" || next === "browser" || next === "node") {
@@ -783,7 +783,7 @@ export function deriveLayer(moduleId) {
 	return next.startsWith("electron") ? "electron" : "unknown";
 }
 
-export function normalizeModuleId(value) {
+export function normalizeModuleID(value) {
 	let id = String(value ?? "")
 		.trim()
 		.replace(/\\/g, "/")
@@ -845,18 +845,18 @@ export function parseManifest(text, source = "<manifest>") {
 				? entry
 				: (entry?.module ??
 					entry?.id ??
-					entry?.moduleId ??
+					entry?.moduleID ??
 					entry?.path);
 		if (typeof raw !== "string") {
 			throw new OracleError(
 				`${source}: manifest module entry has no module id`,
 			);
 		}
-		const moduleId = normalizeModuleId(raw);
-		if (seen.has(moduleId)) {
+		const moduleID = normalizeModuleID(raw);
+		if (seen.has(moduleID)) {
 			continue;
 		}
-		seen.add(moduleId);
+		seen.add(moduleID);
 		modules.push({
 			kind:
 				typeof entry === "object" && typeof entry.kind === "string"
@@ -865,8 +865,8 @@ export function parseManifest(text, source = "<manifest>") {
 			layer:
 				typeof entry === "object" && typeof entry.layer === "string"
 					? entry.layer
-					: deriveLayer(moduleId),
-			module: moduleId,
+					: deriveLayer(moduleID),
+			module: moduleID,
 		});
 	}
 	if (modules.length === 0) {
@@ -896,10 +896,10 @@ export function buildRunList(manifestOrText, source = "<manifest>") {
 		);
 	}
 	const lines = manifest.modules.map((entry) => {
-		const moduleId = normalizeModuleId(
+		const moduleID = normalizeModuleID(
 			typeof entry === "string" ? entry : entry.module,
 		);
-		return `${moduleId}.js`;
+		return `${moduleID}.js`;
 	});
 	return {
 		lines,
@@ -1034,12 +1034,12 @@ function finalizeModule(record) {
 	return record;
 }
 
-function newModuleRecord(moduleId, layer) {
+function newModuleRecord(moduleID, layer) {
 	return {
 		cases: [],
 		failed: 0,
-		layer: layer ?? deriveLayer(moduleId),
-		module: moduleId,
+		layer: layer ?? deriveLayer(moduleID),
+		module: moduleID,
 		passed: 0,
 		pending: 0,
 		state: "missing",
@@ -1074,11 +1074,11 @@ function addCase(record, state, fullTitle, title, error, duration) {
 
 function finalizeReport(arm, modules, expectedModules) {
 	const ordered = {};
-	for (const moduleId of [
+	for (const moduleID of [
 		...new Set([...(expectedModules ?? []), ...Object.keys(modules)]),
 	].sort()) {
-		if (modules[moduleId]) {
-			ordered[moduleId] = modules[moduleId];
+		if (modules[moduleID]) {
+			ordered[moduleID] = modules[moduleID];
 		}
 	}
 	return {
@@ -1106,23 +1106,23 @@ export function normalizeOracleReport(
 		);
 	}
 	const modules = {};
-	for (const moduleId of manifestModules) {
-		const id = normalizeModuleId(moduleId);
+	for (const moduleID of manifestModules) {
+		const id = normalizeModuleID(moduleID);
 		modules[id] = newModuleRecord(id);
 	}
-	const getModule = (moduleId) => {
-		if (!modules[moduleId]) {
-			modules[moduleId] = newModuleRecord(moduleId);
+	const getModule = (moduleID) => {
+		if (!modules[moduleID]) {
+			modules[moduleID] = newModuleRecord(moduleID);
 		}
-		return modules[moduleId];
+		return modules[moduleID];
 	};
 	const add = (entry, state) => {
 		if (!entry || typeof entry !== "object") {
 			return;
 		}
-		const moduleId =
+		const moduleID =
 			moduleFromFile(entry.file, { landOut, oracleRoot }) ?? "(unknown)";
-		const record = getModule(moduleId);
+		const record = getModule(moduleID);
 		const fullTitle = String(
 			entry.fullTitle || entry.full_title || entry.title || "(untitled)",
 		);
@@ -1144,8 +1144,8 @@ export function normalizeOracleReport(
 	for (const entry of raw.pending ?? []) {
 		add(entry, "pending");
 	}
-	for (const moduleId of Object.keys(modules)) {
-		finalizeModule(modules[moduleId]);
+	for (const moduleID of Object.keys(modules)) {
+		finalizeModule(modules[moduleID]);
 	}
 	return finalizeReport("electron-oracle", modules, manifestModules);
 }
@@ -1178,10 +1178,10 @@ export function normalizeLandReports(input) {
 				"normalizeLandReports: every report needs a module string",
 			);
 		}
-		const moduleId = normalizeModuleId(raw.module);
-		expected.push(moduleId);
+		const moduleID = normalizeModuleID(raw.module);
+		expected.push(moduleID);
 		const record =
-			modules[moduleId] ?? newModuleRecord(moduleId, raw.layer);
+			modules[moduleID] ?? newModuleRecord(moduleID, raw.layer);
 		record.passed = Math.max(record.passed, Number(raw.passed ?? 0) || 0);
 		record.failed = Math.max(record.failed, Number(raw.failed ?? 0) || 0);
 		record.pending = Math.max(
@@ -1225,17 +1225,17 @@ export function normalizeLandReports(input) {
 				failure.duration ?? failure.duration_ms,
 			);
 		}
-		modules[moduleId] = record;
+		modules[moduleID] = record;
 	}
-	for (const moduleId of Object.keys(modules)) {
-		const record = modules[moduleId];
+	for (const moduleID of Object.keys(modules)) {
+		const record = modules[moduleID];
 		if (record.state === "errored") {
 			record.failed = Math.max(record.failed, 1);
 		} else {
 			finalizeModule(record);
 		}
 		const rawState = reports.find(
-			(entry) => normalizeModuleId(entry.module) === moduleId,
+			(entry) => normalizeModuleID(entry.module) === moduleID,
 		)?.state;
 		if (rawState === "not_applicable") {
 			record.state = "not_applicable";
@@ -1390,9 +1390,9 @@ export function diffReports(oracle, land, { manifestModules = [] } = {}) {
 	);
 	const modules = [];
 	const cases = [];
-	for (const moduleId of expected) {
-		const oracleRecord = oracle.modules[moduleId];
-		const landRecord = land.modules[moduleId];
+	for (const moduleID of expected) {
+		const oracleRecord = oracle.modules[moduleID];
+		const landRecord = land.modules[moduleID];
 		const verdict = classifyModule(oracleRecord, landRecord);
 		categories[verdict.category] += 1;
 		const moduleCases = [];
@@ -1493,7 +1493,7 @@ export function diffReports(oracle, land, { manifestModules = [] } = {}) {
 							state: landCase.state,
 						}
 					: null,
-				module: moduleId,
+				module: moduleID,
 				oracle: oracleCase
 					? {
 							error: oracleCase.error?.signature ?? null,
@@ -1509,7 +1509,7 @@ export function diffReports(oracle, land, { manifestModules = [] } = {}) {
 			cases: moduleCases,
 			category: verdict.category,
 			land: moduleSummary(landRecord),
-			module: moduleId,
+			module: moduleID,
 			oracle: moduleSummary(oracleRecord),
 			reason: verdict.reason,
 		});
@@ -1557,7 +1557,7 @@ export function installOracle({
 	}
 	const manifest = oracleInstallManifest();
 	fs.mkdirSync(paths.installDir, { recursive: true });
-	writeJson(path.join(paths.installDir, "package.json"), manifest);
+	writeJSON(path.join(paths.installDir, "package.json"), manifest);
 	const args = [
 		"install",
 		"--ignore-workspace",
@@ -1772,7 +1772,7 @@ export function stageOracleRoot({
 		generatedAt: new Date().toISOString(),
 		landOut: land.outDir,
 		manifestPath: land.manifestPath,
-		manifestSha256: sha256(fs.readFileSync(land.manifestPath)),
+		manifestSHA256: sha256(fs.readFileSync(land.manifestPath)),
 		metadata: provenance,
 		modules: land.manifest.modules.map((entry) => entry.module),
 		nodeModulesMode,
@@ -1785,7 +1785,7 @@ export function stageOracleRoot({
 		upstreamDirty: upstream.dirty,
 		warnings,
 	};
-	writeJson(paths.receiptPath, receipt);
+	writeJSON(paths.receiptPath, receipt);
 	return receipt;
 }
 
@@ -1793,7 +1793,7 @@ export function stageOracleRoot({
 // run
 // ---------------------------------------------------------------------------
 
-export function extractMochaJson(stdout) {
+export function extractMochaJSON(stdout) {
 	const text = String(stdout ?? "");
 	const starts = [];
 	for (
@@ -1852,7 +1852,7 @@ export function readReceipt(paths) {
 		return null;
 	}
 	try {
-		return readJson(paths.receiptPath);
+		return readJSON(paths.receiptPath);
 	} catch (error) {
 		throw new OracleError(
 			`cannot read ${paths.receiptPath}: ${error.message}`,
@@ -1931,7 +1931,7 @@ export function runOracle({
 			.split(/\r?\n/)
 			.map((line) => line.trim())
 			.filter(Boolean);
-		expectedModules = lines.map((line) => normalizeModuleId(line));
+		expectedModules = lines.map((line) => normalizeModuleID(line));
 	} else {
 		runListPath = paths.runListPath;
 		if (!fs.existsSync(runListPath)) {
@@ -1940,14 +1940,14 @@ export function runOracle({
 			);
 		}
 		expectedModules = Array.isArray(receipt.modules)
-			? receipt.modules.map((id) => normalizeModuleId(id))
+			? receipt.modules.map((id) => normalizeModuleID(id))
 			: [];
 	}
 	if (!Array.isArray(expectedModules) || expectedModules.length === 0) {
 		throw new OracleError("runlist has no test modules");
 	}
 	const missing = expectedModules.filter(
-		(moduleId) => !fs.existsSync(path.join(land.outDir, `${moduleId}.js`)),
+		(moduleID) => !fs.existsSync(path.join(land.outDir, `${moduleID}.js`)),
 	);
 	if (missing.length > 0) {
 		throw new OracleError(
@@ -1991,7 +1991,7 @@ export function runOracle({
 	const finishedAt = new Date().toISOString();
 	const stdout = fs.readFileSync(paths.oracleReportPath, "utf8");
 	const stderr = fs.readFileSync(paths.stderrPath, "utf8");
-	const raw = extractMochaJson(stdout);
+	const raw = extractMochaJSON(stdout);
 	if (!raw) {
 		const failure = {
 			args,
@@ -2007,7 +2007,7 @@ export function runOracle({
 			stderrTail: short(stderr.slice(-2000)),
 			stdoutTail: short(stdout.slice(-2000)),
 		};
-		writeJson(paths.runMetaPath, failure);
+		writeJSON(paths.runMetaPath, failure);
 		throw new OracleError(
 			`oracle produced no Mocha JSON (exit ${child?.status ?? "null"}); see ${paths.stderrPath}\n${failure.stderrTail}`,
 		);
@@ -2017,7 +2017,7 @@ export function runOracle({
 		manifestModules: expectedModules,
 		oracleRoot: paths.rootDir,
 	});
-	writeJson(paths.normalizedReportPath, normalized);
+	writeJSON(paths.normalizedReportPath, normalized);
 	const meta = {
 		args,
 		binary: install.binaryPath,
@@ -2033,7 +2033,7 @@ export function runOracle({
 		stats: raw.stats ?? null,
 		stderrPath: paths.stderrPath,
 	};
-	writeJson(paths.runMetaPath, meta);
+	writeJSON(paths.runMetaPath, meta);
 	return { exitCode: child?.status ?? 1, meta, normalized };
 }
 
@@ -2045,7 +2045,7 @@ export function loadOracleReport(
 	file,
 	{ landOut, oracleRoot, manifestModules = [] } = {},
 ) {
-	const raw = readJson(file);
+	const raw = readJSON(file);
 	if (raw?.schema === REPORT_SCHEMA) {
 		return raw;
 	}
@@ -2124,7 +2124,7 @@ function usage() {
 	].join("\n");
 }
 
-function parseCli(argv) {
+function parseCLI(argv) {
 	const [command, ...rest] = argv;
 	const options = {};
 	const booleans = new Set([
@@ -2169,7 +2169,7 @@ function main(argv) {
 	}
 	let parsed;
 	try {
-		parsed = parseCli(argv);
+		parsed = parseCLI(argv);
 	} catch (error) {
 		console.error(`ElectronOracle: ${error.message}\n${usage()}`);
 		return 2;
@@ -2271,7 +2271,7 @@ function main(argv) {
 			const land = loadLandReport(options.land);
 			const result = diffReports(oracle, land, { manifestModules });
 			if (options.out) {
-				writeJson(options.out, result);
+				writeJSON(options.out, result);
 			}
 			if (options.json) {
 				console.log(JSON.stringify(result, null, 2));

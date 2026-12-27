@@ -57,15 +57,15 @@ pub fn Fn() {
 
 	assert_eq!(Helper.Module, None);
 
-	let Css = Plan
+	let CSS = Plan
 		.Entries
 		.iter()
 		.find(|Each| Each.Relative == "vs/x/test/common/a.css")
 		.expect("css carried");
 
-	assert!(Css.Carried && !Css.Compile && !Css.Test);
+	assert!(CSS.Carried && !CSS.Compile && !CSS.Test);
 
-	assert_eq!(Css.Output, "vs/x/test/common/a.css");
+	assert_eq!(CSS.Output, "vs/x/test/common/a.css");
 
 	let Fixture = Plan
 		.Entries

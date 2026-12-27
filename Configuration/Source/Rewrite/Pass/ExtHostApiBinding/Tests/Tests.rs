@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::ExtHostApiBinding::Tests
+//! # Rewrite::Pass::ExtHostAPIBinding::Tests
 
 const Interceptor:&str = "vs/workbench/api/common/extHostRequireInterceptor.js";
 
@@ -39,7 +39,7 @@ fn Rewrites_Both_Modules_Once_And_Is_Idempotent() {
 
 	assert!(A.contains("export function setLoadingExtension(extension)"));
 
-	assert!(A.contains("__landApiBoundPackages.add(root);"));
+	assert!(A.contains("__landAPIBoundPackages.add(root);"));
 
 	assert!(B.contains("this._releaseApiBoundSharedModules();"));
 

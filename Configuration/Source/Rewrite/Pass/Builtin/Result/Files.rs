@@ -171,7 +171,7 @@ fn Electron_Scanner(
 
 	let mut Class_Start:Option<usize> = None;
 
-	let mut Uri_Import_End:Option<usize> = None;
+	let mut URI_Import_End:Option<usize> = None;
 
 	let mut Export_Found = false;
 
@@ -185,7 +185,7 @@ fn Electron_Scanner(
 				let Source = Decl.source.value.as_str().unwrap_or("");
 
 				if Source.ends_with("base/common/uri.js") {
-					let Has_Uri = Decl
+					let Has_URI = Decl
 						.specifiers
 						.as_ref()
 						.map(|List| {
@@ -203,8 +203,8 @@ fn Electron_Scanner(
 						})
 						.unwrap_or(false);
 
-					if Has_Uri && Uri_Import_End.is_none() {
-						Uri_Import_End = Some(Decl.span.end as usize);
+					if Has_URI && URI_Import_End.is_none() {
+						URI_Import_End = Some(Decl.span.end as usize);
 					}
 				}
 
@@ -311,7 +311,7 @@ fn Electron_Scanner(
 		.ok();
 	}
 
-	let Uri_End = Uri_Import_End?;
+	let URI_End = URI_Import_End?;
 
 	if !Export_Found {
 		return None;
@@ -349,7 +349,7 @@ fn Electron_Scanner(
 			}
 		}
 
-		if Start == Uri_End {
+		if Start == URI_End {
 			continue;
 		}
 
@@ -368,13 +368,13 @@ fn Electron_Scanner(
 
 	// Insert the compiled imports immediately after the URI import.
 	Edits.push(Patch::Edit::Struct {
-		End:Uri_End,
+		End:URI_End,
 
 		Expected:String::new(),
 
 		Replacement:format!("\n{}", ElectronImports.trim_end()),
 
-		Start:Uri_End,
+		Start:URI_End,
 	});
 
 	let Base = Patch::Fn::Fn(Text, &Edits).ok()?;

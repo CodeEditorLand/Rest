@@ -25,7 +25,7 @@
 //!     source: `Node_Builtin` (a runtime import of a Node builtin; bare
 //!     `assert` is excluded because the harness import map resolves it to the
 //!     vendored browser shim and Node resolves it to its builtin), `Electron`,
-//!     `Sinon`, `Sinon_Test`, `Css` (a runtime import whose specifier ends in
+//!     `Sinon`, `Sinon_Test`, `CSS` (a runtime import whose specifier ends in
 //!     `.css`), `File_Access` (a word-boundary `FileAccess`/`IFileAccess`
 //!     reference) and `Fixture` (a `fixtures/`-style path, `testData`,
 //!     `__fixtures__` or `__dirname` reference).
@@ -88,7 +88,7 @@ pub struct Requirements {
 	pub Sinon_Test:bool,
 
 	/// A runtime import of a `.css` module.
-	pub Css:bool,
+	pub CSS:bool,
 
 	/// A `FileAccess`/`IFileAccess` reference.
 	pub File_Access:bool,
@@ -150,7 +150,7 @@ pub fn Fn(Module:&str, Source:&str) -> Struct {
 
 	let Electron_Runner = Has_Test;
 
-	let Node = Node_Runner && !Requirements.Electron && !Requirements.Css;
+	let Node = Node_Runner && !Requirements.Electron && !Requirements.CSS;
 
 	let Browser =
 		Browser_Runner && !Requirements.Node_Builtin && !Requirements.Electron;
@@ -187,7 +187,7 @@ fn Requirements_Of(Source:&str) -> Requirements {
 
 	for Specifier in Runtime_Specifiers(Source) {
 		if Specifier.ends_with(".css") {
-			Requirements.Css = true;
+			Requirements.CSS = true;
 		}
 
 		if Is_Node_Builtin(&Specifier) {

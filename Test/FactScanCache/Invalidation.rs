@@ -75,7 +75,7 @@ pub fn Fn() {
 	// is re-collected while only the edited file's symbol record is reparsed.
 	Scratch.Write(
 		"vs/product/a.ts",
-		"export const enum ChannelIds {\n\tTerminal = 'terminal-v2',\n\tLog = \
+		"export const enum ChannelIDs {\n\tTerminal = 'terminal-v2',\n\tLog = \
 		 'log',\n}\n\nexport const TERMINAL_CHANNEL_NAME = 'terminal';\n\n\
 		 export function activate():void {\n\tregisterCommand('sample.command', \
 		 () => {});\n\tregisterChannel('terminal');\n}\n",

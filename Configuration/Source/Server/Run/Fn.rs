@@ -406,27 +406,27 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// output channels and notifications keep the correct extension identity.
 	// The canonical fix is in the pinned Editor sources; this pass covers
 	// clean or older compiled Editor output and accepts canonical output as-is.
-	let ExtHostApiBinding = crate::Rewrite::Pass::ExtHostApiBinding::Files::Fn(
+	let ExtHostAPIBinding = crate::Rewrite::Pass::ExtHostAPIBinding::Files::Fn(
 		std::path::Path::new(&Out),
 		Disable,
 	);
 
-	for Each in &ExtHostApiBinding.Refused {
+	for Each in &ExtHostAPIBinding.Refused {
 		println!("refused\textHost API binding: {Each}");
 	}
 
 	println!(
 		"ext-host-api-binding	{} module(s) rewritten \\ {} already present \\ \
 		 {} refused",
-		ExtHostApiBinding.Written.len(),
-		ExtHostApiBinding.Unchanged,
-		ExtHostApiBinding.Refused.len()
+		ExtHostAPIBinding.Written.len(),
+		ExtHostAPIBinding.Unchanged,
+		ExtHostAPIBinding.Refused.len()
 	);
 
-	if !ExtHostApiBinding.Refused.is_empty() {
+	if !ExtHostAPIBinding.Refused.is_empty() {
 		return Err(anyhow::anyhow!(
 			"extHost API binding rewrite refused: {}",
-			ExtHostApiBinding.Refused.join("; ")
+			ExtHostAPIBinding.Refused.join("; ")
 		));
 	}
 
@@ -510,7 +510,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	Rewritten.extend(Builtins.Written.iter().cloned());
 
-	Rewritten.extend(ExtHostApiBinding.Written.iter().cloned());
+	Rewritten.extend(ExtHostAPIBinding.Written.iter().cloned());
 
 	Rewritten.extend(Searches.Written.iter().cloned());
 

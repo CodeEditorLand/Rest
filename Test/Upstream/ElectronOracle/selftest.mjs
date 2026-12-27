@@ -26,7 +26,7 @@ import {
 	RUNNER_FILES,
 	isOracleEnabled,
 	parseManifest,
-	normalizeModuleId,
+	normalizeModuleID,
 	buildRunList,
 	normalizeOracleReport,
 	normalizeLandReports,
@@ -37,7 +37,7 @@ import {
 	oracleInstallManifest,
 	stageOracleRoot,
 	oraclePaths,
-	extractMochaJson,
+	extractMochaJSON,
 } from "../ElectronOracle.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -189,11 +189,11 @@ test("manifest -> runlist is deterministic and rejects unsafe ids", () => {
 		"vs/base/test/common/arrays.test",
 	]);
 	assert.equal(
-		normalizeModuleId("src\\vs\\base\\test\\common\\strings.test.ts"),
+		normalizeModuleID("src\\vs\\base\\test\\common\\strings.test.ts"),
 		"vs/base/test/common/strings.test",
 	);
 	assert.equal(
-		normalizeModuleId("vs/base/test/common/strings.test.js"),
+		normalizeModuleID("vs/base/test/common/strings.test.js"),
 		"vs/base/test/common/strings.test",
 	);
 	assert.throws(
@@ -518,8 +518,8 @@ test("pins and install manifest stay fixed to the upstream Electron build", () =
 		name: "code-oss-dev",
 		nativeBuild: {
 			buildFromSource: true,
-			disturl: ORACLE_PINS.electronDistUrl,
-			msBuildId: ORACLE_PINS.electronMsBuildId,
+			disturl: ORACLE_PINS.electronDistURL,
+			msBuildId: ORACLE_PINS.electronMsBuildID,
 			runtime: "electron",
 			target: ORACLE_PINS.electronVersion,
 		},
@@ -562,8 +562,8 @@ test("Mocha JSON extraction tolerates leading Electron noise", () => {
 		stats: { tests: 1 },
 	};
 	const stdout = `some Electron log\n${JSON.stringify(report, null, 2)}\n`;
-	assert.deepEqual(extractMochaJson(stdout), report);
-	assert.equal(extractMochaJson("no report here"), null);
+	assert.deepEqual(extractMochaJSON(stdout), report);
+	assert.equal(extractMochaJSON("no report here"), null);
 });
 
 test("CLI diff loads raw Mocha JSON and Land NDJSON fixtures", () => {
@@ -672,7 +672,7 @@ test("stage copies pinned blobs, links Land out, and never deletes the target on
 	const repo = path.join(tmp, "repo");
 	const landTree = path.join(tmp, "land-tree");
 	const landOut = path.join(landTree, "out");
-	const moduleId = "vs/base/test/common/strings.test";
+	const moduleID = "vs/base/test/common/strings.test";
 	const git = (args) => {
 		const result = spawnSync("git", ["-C", upstream, ...args], {
 			encoding: "utf8",
@@ -699,8 +699,8 @@ test("stage copies pinned blobs, links Land out, and never deletes the target on
 					name: "code-oss-dev",
 					nativeBuild: {
 						buildFromSource: true,
-						disturl: ORACLE_PINS.electronDistUrl,
-						msBuildId: ORACLE_PINS.electronMsBuildId,
+						disturl: ORACLE_PINS.electronDistURL,
+						msBuildId: ORACLE_PINS.electronMsBuildID,
 						runtime: "electron",
 						target: ORACLE_PINS.electronVersion,
 					},
@@ -762,10 +762,10 @@ test("stage copies pinned blobs, links Land out, and never deletes the target on
 
 		write(
 			path.join(landOut, "vs", "land-test", "manifest.json"),
-			`${makeManifest([moduleId])}\n`,
+			`${makeManifest([moduleID])}\n`,
 		);
 		write(
-			path.join(landOut, ...`${moduleId}.js`.split("/")),
+			path.join(landOut, ...`${moduleID}.js`.split("/")),
 			"export {};\n",
 		);
 		write(
@@ -809,7 +809,7 @@ test("stage copies pinned blobs, links Land out, and never deletes the target on
 		assert.equal(receipt.upstreamCommit, commit);
 		assert.equal(receipt.pins.electronVersion, ORACLE_PINS.electronVersion);
 		assert.equal(receipt.metadata["product.json"], "land");
-		assert.equal(receipt.modules[0], moduleId);
+		assert.equal(receipt.modules[0], moduleID);
 		assert.equal(
 			fs.readFileSync(
 				path.join(
@@ -859,7 +859,7 @@ test("stage copies pinned blobs, links Land out, and never deletes the target on
 		);
 		assert.equal(
 			fs.readFileSync(paths.runListPath, "utf8"),
-			`${moduleId}.js\n`,
+			`${moduleID}.js\n`,
 		);
 		assert.equal(git(["status", "--porcelain"]), "");
 		assert.equal(fs.existsSync(path.join(upstream, "node_modules")), false);
@@ -868,7 +868,7 @@ test("stage copies pinned blobs, links Land out, and never deletes the target on
 		// Restaging must remove only the link, never the Land out target.
 		stageOracleRoot({ landOut, repoRoot: repo, upstreamDir: upstream });
 		assert.equal(
-			fs.existsSync(path.join(landOut, ...`${moduleId}.js`.split("/"))),
+			fs.existsSync(path.join(landOut, ...`${moduleID}.js`.split("/"))),
 			true,
 		);
 		assert.equal(

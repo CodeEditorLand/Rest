@@ -222,19 +222,19 @@ fn Registration() -> String {
 
 		"\t\t/*! LAND_MOUNTAIN_FILE_PROVIDER */\n",
 
-		"\t\tconst IpcRenderer = (globalThis.vscode && globalThis.vscode.ipcRenderer) || globalThis.__IPC_RENDERER__;\n",
+		"\t\tconst IPCRenderer = (globalThis.vscode && globalThis.vscode.ipcRenderer) || globalThis.__IPC_RENDERER__;\n",
 
 		"\t\tlet MountainFileProviderRegistered = false;\n",
 
-		"\t\tif (IpcRenderer && typeof IpcRenderer.send === \"function\" && typeof IpcRenderer.on === \"function\") {\n",
+		"\t\tif (IPCRenderer && typeof IPCRenderer.send === \"function\" && typeof IPCRenderer.on === \"function\") {\n",
 
 		"\t\t\ttry {\n",
 
-		"\t\t\t\tconst OnMessage = Event.fromNodeEventEmitter(IpcRenderer, \"vscode:message\", (_, Message) => VSBuffer.wrap(Message));\n",
+		"\t\t\t\tconst OnMessage = Event.fromNodeEventEmitter(IPCRenderer, \"vscode:message\", (_, Message) => VSBuffer.wrap(Message));\n",
 
-		"\t\t\t\tIpcRenderer.send(\"vscode:hello\");\n",
+		"\t\t\t\tIPCRenderer.send(\"vscode:hello\");\n",
 
-		"\t\t\t\tconst Connection = new IPCClient(new ElectronIPCProtocol(IpcRenderer, OnMessage), \"window:1\");\n",
+		"\t\t\t\tconst Connection = new IPCClient(new ElectronIPCProtocol(IPCRenderer, OnMessage), \"window:1\");\n",
 
 		"\t\t\t\tthis._register(toDisposable(() => Connection.dispose()));\n",
 

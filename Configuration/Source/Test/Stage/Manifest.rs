@@ -196,7 +196,7 @@ pub fn Render(
 					"sourceSHA256": Source_SHA256,
 				},
 				"requirements": {
-					"css": Classification.Requirements.Css,
+					"css": Classification.Requirements.CSS,
 					"electron": Classification.Requirements.Electron,
 					"fileAccess": Classification.Requirements.File_Access,
 					"fixture": Classification.Requirements.Fixture,

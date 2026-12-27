@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::ExtHostApiBinding::Files
+//! # Rewrite::Pass::ExtHostAPIBinding::Files
 
 /// Rewrite the two Node extension-host modules under `Root`.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
@@ -185,7 +185,7 @@ fn Rewrite_Interceptor(Text:&str) -> Result<String, String> {
 		 \t\t\text = __landLoadingExtension;\n\
 		 \t\t\tconst root = __landPackageRoot(parent.fsPath);\n\
 		 \t\t\tif (root) {\n\
-		 \t\t\t\t__landApiBoundPackages.add(root);\n\
+		 \t\t\t\t__landAPIBoundPackages.add(root);\n\
 		 \t\t\t}\n\
 		 \t\t}",
 		"VSCodeNodeModuleFactory.load",
@@ -230,13 +230,13 @@ fn Rewrite_Service(Text:&str) -> Result<String, String> {
 }
 
 const Helpers:&str = r#"let __landLoadingExtension;
-const __landApiBoundPackages = new Set();
+const __landAPIBoundPackages = new Set();
 export function setLoadingExtension(extension) {
 	__landLoadingExtension = extension;
 }
 export function takeApiBoundPackages() {
-	const roots = [...__landApiBoundPackages];
-	__landApiBoundPackages.clear();
+	const roots = [...__landAPIBoundPackages];
+	__landAPIBoundPackages.clear();
 	return roots;
 }
 function __landPackageRoot(file) {

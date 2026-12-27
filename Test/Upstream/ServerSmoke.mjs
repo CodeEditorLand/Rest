@@ -164,17 +164,17 @@ function tail(text, max = 4000) {
 	return text.length > max ? text.slice(-max) : text;
 }
 
-function extractAssetRefs(html, baseUrl) {
+function extractAssetRefs(html, baseURL) {
 	const refs = [];
 	const seen = new Set();
-	const origin = new URL(baseUrl).origin;
+	const origin = new URL(baseURL).origin;
 	const re = /\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
 	let match;
 	while ((match = re.exec(html)) !== null) {
 		const raw = (match[1] ?? match[2] ?? '').trim();
 		if (!raw || raw.startsWith('#') || raw.startsWith('data:') || raw.startsWith('blob:') || raw.startsWith('javascript:') || raw.includes('{{')) continue;
 		let url;
-		try { url = new URL(raw, baseUrl); } catch { continue; }
+		try { url = new URL(raw, baseURL); } catch { continue; }
 		if (url.origin !== origin) continue;
 		if (seen.has(url.href)) continue;
 		seen.add(url.href);
@@ -299,8 +299,8 @@ async function main() {
 		return finish(result, args, null, null);
 	}
 	result.port = port;
-	const baseUrl = `http://127.0.0.1:${port}/`;
-	result.url = baseUrl;
+	const baseURL = `http://127.0.0.1:${port}/`;
+	result.url = baseURL;
 
 	let dataDir;
 	try {
@@ -353,7 +353,7 @@ async function main() {
 	let lastStatus = null;
 	while (Date.now() < healthDeadline && !exitInfo) {
 		try {
-			const response = await fetch(baseUrl, { redirect: 'manual', signal: AbortSignal.timeout(2000) });
+			const response = await fetch(baseURL, { redirect: 'manual', signal: AbortSignal.timeout(2000) });
 			lastStatus = response.status;
 			await response.arrayBuffer().catch(() => {});
 			if (response.status === 200) {
@@ -373,8 +373,8 @@ async function main() {
 	}
 
 	// ---- HTTP checks ------------------------------------------------------------
-	const httpGet = async (pathOrUrl) => {
-		const url = new URL(pathOrUrl, baseUrl).href;
+	const httpGet = async (pathOrURL) => {
+		const url = new URL(pathOrURL, baseURL).href;
 		try {
 			const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
 			const buf = Buffer.from(await response.arrayBuffer());
@@ -396,9 +396,9 @@ async function main() {
 		const html = root.buf.toString('utf8');
 		const markers = {
 			workbenchJs: html.includes('workbench.js'),
-			workbenchCss: html.includes('workbench.css'),
+			workbenchCSS: html.includes('workbench.css'),
 			webConfiguration: html.includes('vscode-workbench-web-configuration'),
-			webBaseUrl: html.includes('vscode-workbench-web-base-url'),
+			webBaseURL: html.includes('vscode-workbench-web-base-url'),
 			noUnresolvedTemplate: !/\{\{WORKBENCH_[A-Z0-9_]+\}\}/.test(html),
 		};
 		const refs = extractAssetRefs(html, root.url);
@@ -437,16 +437,16 @@ async function main() {
 			markers,
 			assetRefs: refResults,
 			referencesStatic: staticRefs.length > 0,
-			baseUrl: (html.match(/id="vscode-workbench-web-base-url"[^>]*data-settings="([^"]*)"/) || [])[1] ?? null,
+			baseURL: (html.match(/id="vscode-workbench-web-base-url"[^>]*data-settings="([^"]*)"/) || [])[1] ?? null,
 		};
 
 		// Core workbench JS/CSS.
 		const wbJs = await httpGet('/static/out/vs/code/browser/workbench/workbench.js');
 		addCheck('workbench-js', wbJs.status === 200 && wbJs.buf.length > 10_000,
 			true, `GET /static/out/vs/code/browser/workbench/workbench.js -> HTTP ${wbJs.status ?? 'ERR'}, ${wbJs.buf.length} bytes, content-type=${wbJs.contentType || 'none'}`);
-		const wbCss = await httpGet('/static/out/vs/code/browser/workbench/workbench.css');
-		addCheck('workbench-css', wbCss.status === 200 && wbCss.contentType.toLowerCase().includes('text/css') && wbCss.buf.length > 10_000,
-			true, `GET /static/out/vs/code/browser/workbench/workbench.css -> HTTP ${wbCss.status ?? 'ERR'}, ${wbCss.buf.length} bytes, content-type=${wbCss.contentType || 'none'}`);
+		const wbCSS = await httpGet('/static/out/vs/code/browser/workbench/workbench.css');
+		addCheck('workbench-css', wbCSS.status === 200 && wbCSS.contentType.toLowerCase().includes('text/css') && wbCSS.buf.length > 10_000,
+			true, `GET /static/out/vs/code/browser/workbench/workbench.css -> HTTP ${wbCSS.status ?? 'ERR'}, ${wbCSS.buf.length} bytes, content-type=${wbCSS.contentType || 'none'}`);
 
 		// Codicon font: HTTP 200, font MIME, TrueType magic, plausible size.
 		const ttf = await httpGet('/static/out/vs/base/browser/ui/codicons/codicon/codicon.ttf');

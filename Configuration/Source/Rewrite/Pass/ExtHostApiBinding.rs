@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::ExtHostApiBinding: Land-owned vscode API binding for shared extension packages
+//! # Rewrite::Pass::ExtHostAPIBinding: Land-owned vscode API binding for shared extension packages
 //!
 //! ## Contract
 //!
@@ -39,5 +39,5 @@ pub mod Marker;
 pub mod Report;
 
 #[cfg(test)]
-#[path = "ExtHostApiBinding/Tests/Tests.rs"]
+#[path = "ExtHostAPIBinding/Tests/Tests.rs"]
 mod Tests;

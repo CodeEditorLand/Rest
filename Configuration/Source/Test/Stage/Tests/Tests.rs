@@ -239,19 +239,19 @@ fn Classify_Requirements_Are_Direct_Runtime_Dependencies() {
 
 	assert!(Sinon.Host.Node && Sinon.Host.Browser && Sinon.Host.Electron);
 
-	let Css =
+	let CSS =
 		Classify::Fn("vs/sessions/test/browser/x.test", "import './x.css';");
 
-	assert!(Css.Requirements.Css);
+	assert!(CSS.Requirements.CSS);
 
-	assert!(Css.Host.Browser && Css.Host.Electron && !Css.Host.Node);
+	assert!(CSS.Host.Browser && CSS.Host.Electron && !CSS.Host.Node);
 
-	let Node_Css =
+	let Node_CSS =
 		Classify::Fn("vs/base/test/node/x.test", "import './x.css';");
 
-	assert!(Node_Css.Requirements.Css);
+	assert!(Node_CSS.Requirements.CSS);
 
-	assert!(Node_Css.Host.Electron && Node_Css.Host.Electron_Only);
+	assert!(Node_CSS.Host.Electron && Node_CSS.Host.Electron_Only);
 
 	let File_Access = Classify::Fn(
 		"vs/base/test/common/x.test",
@@ -286,7 +286,7 @@ fn Classify_Requirements_Are_Direct_Runtime_Dependencies() {
 		"// import 'x.css';\n/* const fs = require('fs'); */",
 	);
 
-	assert!(!Comment.Requirements.Css && !Comment.Requirements.Node_Builtin);
+	assert!(!Comment.Requirements.CSS && !Comment.Requirements.Node_Builtin);
 
 	let Property = Classify::Fn(
 		"vs/base/test/common/x.test",
@@ -504,20 +504,20 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 	let First =
 		std::fs::read_to_string(&Manifest_Path).expect("manifest bytes");
 
-	let Manifest_Json:serde_json::Value =
+	let Manifest_JSON:serde_json::Value =
 		serde_json::from_str(&First).expect("manifest json");
 
-	assert_eq!(Manifest_Json["schema"], 2);
+	assert_eq!(Manifest_JSON["schema"], 2);
 
-	assert_eq!(Manifest_Json["selector"], "explicit");
+	assert_eq!(Manifest_JSON["selector"], "explicit");
 
-	assert_eq!(Manifest_Json["summary"]["tests"], 2);
+	assert_eq!(Manifest_JSON["summary"]["tests"], 2);
 
-	assert_eq!(Manifest_Json["summary"]["helpers"], 4);
+	assert_eq!(Manifest_JSON["summary"]["helpers"], 4);
 
-	assert_eq!(Manifest_Json["summary"]["carried"], Report.Carried);
+	assert_eq!(Manifest_JSON["summary"]["carried"], Report.Carried);
 
-	let Entries = Manifest_Json["modules"].as_array().expect("modules array");
+	let Entries = Manifest_JSON["modules"].as_array().expect("modules array");
 
 	assert_eq!(Entries.len(), 2);
 
@@ -1027,19 +1027,19 @@ fn Runtime_Stages_Curated_Fixtures_Only_And_Cleans_Stale_Outputs() {
 	let First =
 		std::fs::read_to_string(&Manifest_Path).expect("runtime manifest");
 
-	let Json:serde_json::Value =
+	let JSON:serde_json::Value =
 		serde_json::from_str(&First).expect("runtime manifest json");
 
-	assert_eq!(Json["schema"], 1);
+	assert_eq!(JSON["schema"], 1);
 
-	assert_eq!(Json["fixtures"]["root"], "src");
+	assert_eq!(JSON["fixtures"]["root"], "src");
 
-	assert_eq!(Json["modules"]["root"], "test-runtime/node_modules");
+	assert_eq!(JSON["modules"]["root"], "test-runtime/node_modules");
 
-	assert_eq!(Json["fixtures"]["files"], serde_json::json!(Report.Fixtures));
+	assert_eq!(JSON["fixtures"]["files"], serde_json::json!(Report.Fixtures));
 
 	assert_eq!(
-		Json["unavailable"]["vs/code/test/node/bootstrapESM.test"],
+		JSON["unavailable"]["vs/code/test/node/bootstrapESM.test"],
 		serde_json::json!(Unavailable_Asar)
 	);
 
@@ -1292,44 +1292,44 @@ fn Runtime_Stages_Pnpm_Store_Packages_And_Closure() {
 		"all four test-only packages are available in this store"
 	);
 
-	let Json:serde_json::Value = serde_json::from_str(
+	let JSON:serde_json::Value = serde_json::from_str(
 		&std::fs::read_to_string(Target.join("test-runtime.json"))
 			.expect("runtime manifest"),
 	)
 	.expect("runtime manifest json");
 
-	assert_eq!(Json["modules"]["entries"], serde_json::json!(Report.Modules));
+	assert_eq!(JSON["modules"]["entries"], serde_json::json!(Report.Modules));
 
-	assert_eq!(Json["modules"]["packages"][0]["name"], "@vscode/diff");
+	assert_eq!(JSON["modules"]["packages"][0]["name"], "@vscode/diff");
 
-	assert_eq!(Json["modules"]["packages"][0]["drift"], true);
+	assert_eq!(JSON["modules"]["packages"][0]["drift"], true);
 
-	assert_eq!(Json["modules"]["packages"][1]["available"], true);
+	assert_eq!(JSON["modules"]["packages"][1]["available"], true);
 
-	assert_eq!(Json["modules"]["packages"][2]["name"], "asar");
+	assert_eq!(JSON["modules"]["packages"][2]["name"], "asar");
 
-	assert_eq!(Json["modules"]["packages"][2]["version"], "3.0.3");
+	assert_eq!(JSON["modules"]["packages"][2]["version"], "3.0.3");
 
-	assert_eq!(Json["modules"]["packages"][2]["available"], true);
+	assert_eq!(JSON["modules"]["packages"][2]["available"], true);
 
 	assert_eq!(
-		Json["modules"]["packages"][3]["name"],
+		JSON["modules"]["packages"][3]["name"],
 		"@anthropic-ai/claude-agent-sdk"
 	);
 
-	assert_eq!(Json["modules"]["packages"][3]["version"], "0.3.341");
+	assert_eq!(JSON["modules"]["packages"][3]["version"], "0.3.341");
 
-	assert_eq!(Json["modules"]["packages"][3]["available"], true);
+	assert_eq!(JSON["modules"]["packages"][3]["available"], true);
 
-	assert_eq!(Json["modules"]["packages"][4]["name"], "jschardet");
+	assert_eq!(JSON["modules"]["packages"][4]["name"], "jschardet");
 
-	assert_eq!(Json["modules"]["packages"][4]["requested"], "3.1.4");
+	assert_eq!(JSON["modules"]["packages"][4]["requested"], "3.1.4");
 
-	assert_eq!(Json["modules"]["packages"][4]["version"], "3.1.4");
+	assert_eq!(JSON["modules"]["packages"][4]["version"], "3.1.4");
 
-	assert_eq!(Json["modules"]["packages"][4]["available"], true);
+	assert_eq!(JSON["modules"]["packages"][4]["available"], true);
 
-	assert_eq!(Json["modules"]["packages"][4]["drift"], false);
+	assert_eq!(JSON["modules"]["packages"][4]["drift"], false);
 
 	let Jschardet:serde_json::Value = serde_json::from_str(
 		&std::fs::read_to_string(
@@ -1467,13 +1467,13 @@ fn Runtime_Strict_Pin_Rejects_Product_Version_Fallback() {
 		"the product copy is never staged as the test pin"
 	);
 
-	let Json:serde_json::Value = serde_json::from_str(
+	let JSON:serde_json::Value = serde_json::from_str(
 		&std::fs::read_to_string(Target.join("test-runtime.json"))
 			.expect("runtime manifest"),
 	)
 	.expect("runtime manifest json");
 
-	let Entry = Json["modules"]["packages"]
+	let Entry = JSON["modules"]["packages"]
 		.as_array()
 		.expect("packages array")
 		.iter()
@@ -1597,15 +1597,15 @@ fn Runtime_Cache_Hit_And_Restage_On_Change() {
 		"<html>changed</html>\n"
 	);
 
-	let Json:serde_json::Value = serde_json::from_str(
+	let JSON:serde_json::Value = serde_json::from_str(
 		&std::fs::read_to_string(&Manifest_Path).expect("runtime manifest"),
 	)
 	.expect("runtime manifest json");
 
-	assert_eq!(Json["digest"], serde_json::json!(Changed.Digest));
+	assert_eq!(JSON["digest"], serde_json::json!(Changed.Digest));
 
 	assert_eq!(
-		Json["fixtures"]["digests"]["vs/code/browser/workbench/callback.html"],
+		JSON["fixtures"]["digests"]["vs/code/browser/workbench/callback.html"],
 		serde_json::json!(Hosted::Digest::Bytes::Fn(b"<html>changed</html>\n"))
 	);
 }

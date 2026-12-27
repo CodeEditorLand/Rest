@@ -615,7 +615,7 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 		Unavailable,
 	};
 
-	let Packages_Json:Vec<serde_json::Value> = Report
+	let Packages_JSON:Vec<serde_json::Value> = Report
 		.Packages
 		.iter()
 		.map(|Each| {
@@ -642,7 +642,7 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 		"generator": Generator,
 		"modules": {
 			"entries": &Report.Modules,
-			"packages": Packages_Json,
+			"packages": Packages_JSON,
 			"root": Modules_Dir,
 		},
 		"schema": Schema,
@@ -778,9 +778,9 @@ pub(super) fn Validate_Package_Name(Name:&str) -> anyhow::Result<()> {
 fn Previous_Digest(At:&Path) -> Option<String> {
 	let Text = std::fs::read_to_string(At).ok()?;
 
-	let Json:serde_json::Value = serde_json::from_str(&Text).ok()?;
+	let JSON:serde_json::Value = serde_json::from_str(&Text).ok()?;
 
-	Json.get("digest").and_then(|Each| Each.as_str()).map(str::to_string)
+	JSON.get("digest").and_then(|Each| Each.as_str()).map(str::to_string)
 }
 
 /// Write the manifest atomically, skipping identical bytes so a cache hit does
@@ -1029,7 +1029,7 @@ fn Read_Package(
 		)
 	})?;
 
-	let Json:serde_json::Value =
+	let JSON:serde_json::Value =
 		serde_json::from_str(&Text).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test runtime: invalid package manifest {}: {Cause}",
@@ -1037,7 +1037,7 @@ fn Read_Package(
 			)
 		})?;
 
-	let Name = Json["name"]
+	let Name = JSON["name"]
 		.as_str()
 		.ok_or_else(|| {
 			anyhow::anyhow!(
@@ -1047,9 +1047,9 @@ fn Read_Package(
 		})?
 		.to_string();
 
-	let Version = Json["version"].as_str().unwrap_or("").to_string();
+	let Version = JSON["version"].as_str().unwrap_or("").to_string();
 
-	let mut Dependencies:Vec<(String, String)> = Json["dependencies"]
+	let mut Dependencies:Vec<(String, String)> = JSON["dependencies"]
 		.as_object()
 		.map(|Map| {
 			Map.iter()
