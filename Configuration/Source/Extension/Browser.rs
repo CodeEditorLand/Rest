@@ -26,9 +26,12 @@
 //! - Besides the declared `browser` entry bundle, the browser language-server
 //!   workers (`server/dist/browser/{json,css,html}ServerMain.js`) and the
 //!   markdown language-server worker copy (`dist/browser/serverWorkerMain.js`)
-//!   are produced from the compiled `out/` tree. Other upstream auxiliary
-//!   browser products (the TypeScript web worker and its lib files, and webview
-//!   bundles) are separate build outputs and stay absent.
+//!   are produced from the compiled `out/` tree. `TypeScript` adds the
+//!   TypeScript web tsserver worker (`dist/browser/typescript/tsserver.web.js`,
+//!   bundled from `web/src/webServer.ts` with Rolldown/OXC) and the TypeScript
+//!   lib files, `typesMap.json` and locale packs beside it. Other upstream
+//!   auxiliary browser products (webview/preview/notebook bundles) are separate
+//!   build outputs and stay absent.
 //! - Bundles are rebuilt on every compile run; the per-file `out/` trees stay
 //!   the cached stage.
 //! - The bundle starts from the compiled CommonJS `out/` module rather than
@@ -135,10 +138,8 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 		let Text = std::fs::read_to_string(&Manifest)
 			.map_err(|Cause| anyhow!("read {}: {Cause}", Manifest.display()))?;
 
-		let Parsed:Value = match serde_json::from_str(&Text) {
-			Ok(Parsed) => Parsed,
-
-			Err(_) => continue,
+		let Some(Parsed) = crate::Modules::Manifest::Parse(&Text) else {
+			continue;
 		};
 
 		let Some(Entry_Text) = R!(Parsed |> Key("browser") |> Texted) else {
@@ -196,8 +197,10 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 }
 
 /// The browser-extension bundler aliases: `path` to the installed
-/// `path-browserify`, and the telemetry package's undeclared
-/// `@microsoft/applicationinsights-common` dependency when it is present.
+/// `path-browserify`, and every runtime-only package Rest's manifest declares
+/// under `landRuntimeDependencies` (the telemetry package's undeclared
+/// `@microsoft/applicationinsights-common` edge among them) when it is
+/// present. The runtime table is the single source shared with placement.
 fn Find_Aliases(Directory:&Path) -> Result<Vec<(String, String)>> {
 	let Some(Path_Browserify) = Find_Entry(Directory, "path-browserify") else {
 		return Err(anyhow!(
@@ -213,21 +216,23 @@ fn Find_Aliases(Directory:&Path) -> Result<Vec<(String, String)>> {
 		Path_Browserify.to_string_lossy().into_owned(),
 	)];
 
-	if let Some(Common) =
-		Find_Entry(Directory, "@microsoft/applicationinsights-common")
-	{
-		Found.push((
-			"@microsoft/applicationinsights-common".to_string(),
-			Common.to_string_lossy().into_owned(),
-		));
+	for (Name, _) in crate::Extension::Packages::Runtime_Dependencies() {
+		if Name == "path-browserify" {
+			continue;
+		}
+
+		if let Some(Entry) = Find_Entry(Directory, &Name) {
+			Found.push((Name, Entry.to_string_lossy().into_owned()));
+		}
 	}
 
 	Ok(Found)
 }
 
 /// Locate a package's entry script: first through Node-style resolution from
-/// the extension, then through the workspace `node_modules` links and pnpm
-/// virtual store up from the working directory and extension.
+/// the extension, then through the shared installed-package catalogue over
+/// the workspace `node_modules` roots and their pnpm virtual stores (the
+/// working directory and the extension ancestors).
 fn Find_Entry(Extension:&Path, Name:&str) -> Option<PathBuf> {
 	if let Some(Directory) = crate::Modules::ResolveFrom::Fn(Extension, Name) {
 		if let Some(Entry) = Package_Entry(&Directory) {
@@ -235,56 +240,27 @@ fn Find_Entry(Extension:&Path, Name:&str) -> Option<PathBuf> {
 		}
 	}
 
-	let Encoded = Name.replace('/', "+");
+	let mut Roots = crate::Modules::Roots::Fn();
 
-	let mut Starts:Vec<PathBuf> = Vec::new();
-
-	if let Ok(Cwd) = std::env::current_dir() {
-		Starts.push(Cwd);
+	for Root in crate::Modules::Roots::From(Extension) {
+		if !Roots.contains(&Root) {
+			Roots.push(Root);
+		}
 	}
 
-	Starts.push(Extension.to_path_buf());
+	let mut Catalog = crate::Modules::Installed::Catalog::New(Roots.clone());
 
-	for Start in Starts {
-		let mut Cursor = Some(Start.as_path());
+	for Candidate in Catalog.Of(Name) {
+		if let Some(Entry) = Package_Entry(&Candidate.Directory) {
+			return Some(Entry);
+		}
+	}
 
-		while let Some(Directory) = Cursor {
-			let Node_Modules = Directory.join("node_modules");
-
-			for Candidate in [
-				Node_Modules.join(Name),
-				Node_Modules.join(".pnpm").join("node_modules").join(Name),
-			] {
-				if let Some(Entry) = Package_Entry(&Candidate) {
-					return Some(Entry);
-				}
-			}
-
-			let Store = Node_Modules.join(".pnpm");
-
-			if let Ok(Entries) = std::fs::read_dir(&Store) {
-				let mut Names:Vec<String> = Entries
-					.flatten()
-					.map(|Each| Each.file_name().to_string_lossy().into_owned())
-					.filter(|Name| {
-						Name == &Encoded
-							|| Name.starts_with(&format!("{Encoded}@"))
-					})
-					.collect();
-
-				Names.sort();
-
-				for Entry_Name in Names {
-					let Candidate =
-						Store.join(&Entry_Name).join("node_modules").join(Name);
-
-					if let Some(Entry) = Package_Entry(&Candidate) {
-						return Some(Entry);
-					}
-				}
-			}
-
-			Cursor = Directory.parent();
+	for Root in Roots {
+		if let Some(Entry) =
+			Package_Entry(&Root.join(".pnpm").join("node_modules").join(Name))
+		{
+			return Some(Entry);
 		}
 	}
 
@@ -293,13 +269,10 @@ fn Find_Entry(Extension:&Path, Name:&str) -> Option<PathBuf> {
 
 /// The package's declared `main` script (falling back to `index.js`).
 fn Package_Entry(Directory:&Path) -> Option<PathBuf> {
-	let Manifest = Directory.join("package.json");
+	let Parsed = crate::Modules::Manifest::Read_At(Directory)?;
 
-	let Text = std::fs::read_to_string(&Manifest).ok()?;
-
-	let Parsed:Value = serde_json::from_str(&Text).ok()?;
-
-	let Main = R!(Texted(Parsed, "main", "index.js"));
+	let Main = crate::Modules::Manifest::Text(&Parsed, "main")
+		.unwrap_or_else(|| String::from("index.js"));
 
 	let Candidate = Directory.join(Main);
 
@@ -331,12 +304,14 @@ async fn Bundle(
 		Aliases,
 		&[],
 		false,
+		&[],
 	)
 	.await
 }
 
 /// Bundle one compiled browser module into `Destination` with an explicit
-/// output format, extra aliases and tree-shaking switch.
+/// output format, extra aliases, tree-shaking switch and extra externals
+/// (beyond the shared `vscode`/`@vscode/internal-github` pair).
 async fn Bundle_With(
 	Directory:&Path,
 
@@ -351,6 +326,8 @@ async fn Bundle_With(
 	Extra_Aliases:&[(String, String)],
 
 	TreeShaking:bool,
+
+	Extra_External:&[&str],
 ) -> Result<()> {
 	let Some(Parent) = Destination.parent() else {
 		return Err(anyhow!(
@@ -394,7 +371,15 @@ async fn Bundle_With(
 
 		TreeShaking,
 
-		External:EXTERNAL.iter().map(|Each| (*Each).to_string()).collect(),
+		External:{
+			let mut Combined:Vec<String> =
+				EXTERNAL.iter().map(|Each| (*Each).to_string()).collect();
+
+			Combined
+				.extend(Extra_External.iter().map(|Each| (*Each).to_string()));
+
+			Combined
+		},
 
 		ExternalBare:false,
 
@@ -582,6 +567,7 @@ async fn Workers(
 			&Aliases,
 			&Extra,
 			false,
+			&[],
 		)
 		.await;
 
@@ -635,6 +621,14 @@ async fn Workers(
 			 dist/browser/serverWorkerMain.js"
 		);
 	}
+
+	// Upstream's TypeScript browser build also emits the web tsserver worker
+	// (`web/src/webServer.ts` -> `dist/browser/typescript/tsserver.web.js`)
+	// and copies the TypeScript lib `.d.ts` files, `typesMap.json` and the
+	// diagnostic-message language packs beside it. The client constructs the
+	// worker as a classic script, so it is bundled from TypeScript source as
+	// an IIFE with OXC's build-time transform.
+	Written += TypeScript::Fn(Base).await?;
 
 	Ok(Written)
 }
@@ -698,11 +692,9 @@ fn Inlined_Javascript_Libs(
 	Code.Line("const libs = {};");
 
 	for (Name, Content) in &Files {
-		let Key = serde_json::to_string(Name)
-			.map_err(|Cause| anyhow!("encode lib name: {Cause}"))?;
+		let Key = Syntactic::TypeScript::Emit::String::Fn(Name);
 
-		let Value = serde_json::to_string(Content)
-			.map_err(|Cause| anyhow!("encode lib {Name}: {Cause}"))?;
+		let Value = Syntactic::TypeScript::Emit::String::Fn(Content);
 
 		Code.Text("libs[").Text(&Key).Text("] = ").Text(&Value).Line(";");
 	}
@@ -716,6 +708,8 @@ fn Inlined_Javascript_Libs(
 /// Web Worker extension host supplies them through its require interceptor.
 const EXTERNAL:[&str; 2] = ["vscode", "@vscode/internal-github"];
 
+mod TypeScript;
+
 static NEXT:std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 use std::{
@@ -724,4 +718,3 @@ use std::{
 };
 
 use anyhow::{Result, anyhow};
-use serde_json::Value;

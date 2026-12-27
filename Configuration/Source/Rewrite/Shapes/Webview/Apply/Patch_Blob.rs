@@ -23,19 +23,30 @@ pub(crate) fn Fn(Text:&str) -> Step {
 
 	let Blob = Blob_Script();
 
-	let mut Next = String::with_capacity(Text.len() + Blob.len() + 2);
+	let Edit = match Syntactic::Text::Patch::Edit::Struct::New(
+		Text,
+		At,
+		At,
+		format!("\n{Blob}\n"),
+	) {
+		Ok(Each) => Each,
 
-	Next.push_str(&Text[..At]);
+		Err(Cause) => {
+			return Step::Refused(format!(
+				"webview blob URL rewrite: patch refused: {Cause:?}"
+			));
+		},
+	};
 
-	Next.push('\n');
+	match Syntactic::Text::Patch::Fn::Fn(Text, &[Edit]) {
+		Ok(Next) => Step::Applied(Next),
 
-	Next.push_str(&Blob);
-
-	Next.push('\n');
-
-	Next.push_str(&Text[At..]);
-
-	Step::Applied(Next)
+		Err(Cause) => {
+			Step::Refused(format!(
+				"webview blob URL rewrite: patch refused: {Cause:?}"
+			))
+		},
+	}
 }
 
 use regex::Regex;

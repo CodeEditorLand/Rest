@@ -426,21 +426,29 @@ const ToGalleryExtension = (Raw, ProductService) => {
 
 	const IsPreRelease =
 		VersionIsPreRelease(Version) ||
+		Latest.isPreReleaseVersion === true ||
 		Raw.preRelease === true ||
 		Raw.properties?.isPreReleaseVersion === true;
 
 	const HasPreReleaseVersion =
 		Raw.hasPreReleaseVersion === true ||
-		Versions.some((Each) => VersionIsPreRelease(Each?.version));
-
-	const HasReleaseVersion =
-		Versions.length === 0 ||
 		Versions.some(
 			(Each) =>
-				typeof Each?.version === "string" &&
-				Each.version.length > 0 &&
-				!VersionIsPreRelease(Each.version),
+				Each?.isPreReleaseVersion === true ||
+				VersionIsPreRelease(Each?.version),
 		);
+
+	const HasReleaseVersion =
+		typeof Raw.hasReleaseVersion === "boolean"
+			? Raw.hasReleaseVersion
+			: Versions.length === 0 ||
+				Versions.some(
+					(Each) =>
+						Each?.isPreReleaseVersion !== true &&
+						typeof Each?.version === "string" &&
+						Each.version.length > 0 &&
+						!VersionIsPreRelease(Each.version),
+				);
 
 	const Engine =
 		typeof Latest.engine === "string" && Latest.engine.length > 0
@@ -763,7 +771,12 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 					Total: Number(Result?.total) || 0,
 				};
-			} catch {
+			} catch (Error) {
+				console.error(
+					"[Land] extensionGallery.query failed:",
+					Error,
+				);
+
 				return { Items: [], Total: 0 };
 			}
 		};
@@ -860,7 +873,12 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 			return Rows.map((Each) =>
 				ToGalleryExtension(Each, this.landProductService),
 			).filter(Boolean);
-		} catch {
+		} catch (Error) {
+			console.error(
+				`[Land] extensionGallery.getExtensions failed for ${IDs.join(", ")}:`,
+				Error,
+			);
+
 			return [];
 		}
 	}
@@ -1072,7 +1090,9 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 						engine: Engine,
 
-						isPreReleaseVersion: VersionIsPreRelease(Version),
+						isPreReleaseVersion:
+							Each?.isPreReleaseVersion === true ||
+							VersionIsPreRelease(Version),
 
 						targetPlatforms: [Platform],
 
@@ -1082,7 +1102,12 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 			}
 
 			return Array.from(Merged.values());
-		} catch {
+		} catch (Error) {
+			console.error(
+				`[Land] extensionGallery.LandVersionEntries failed for ${ID}:`,
+				Error,
+			);
+
 			return [];
 		}
 	}
@@ -1422,7 +1447,14 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 			this.landManifests.set(Key, Answer);
 
 			return Answer;
-		} catch {
+		} catch (Error) {
+			// Do not hide the host's download/manifest failure: the install
+			// prompt reads this log when the manifest is reported missing.
+			console.error(
+				`[Land] extensionGallery.getManifest failed for ${Key}:`,
+				Error,
+			);
+
 			return null;
 		}
 	}

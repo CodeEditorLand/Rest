@@ -4,7 +4,9 @@
 //!
 //! - `Fn(&Layout::Struct) -> Vec<(String, String)>`: reads the pinned
 //!   `package.json` `npm:` aliases as `(package, placed name)`, keeping only
-//!   the leaf of an alias chain, sorted.
+//!   the leaf of an alias chain, sorted (mechanism:
+//!   `Modules::Manifest::Read_At`, `Modules::Alias::Target_Name` and
+//!   `Modules::Alias::Leaves`).
 //!
 //! ## Limits
 //!
@@ -19,42 +21,27 @@
 /// another directory name; the extension resolves the placed name, so the
 /// placement has to honour the alias instead of a hardcoded pair.
 pub fn Fn(Paths:&Layout::Struct) -> Vec<(String, String)> {
-	let Manifest = Path::new(Paths.Dependency).join("package.json");
-
-	let Raw = R!(Take_Ok_Or(
-		std::fs::read_to_string(&Manifest),
-		Each,
-		_,
-		return Vec::new()
-	));
-
-	let Parsed:Value =
-		R!(Take_Ok_Or(serde_json::from_str(&Raw), Each, _, return Vec::new()));
+	let Some(Parsed) =
+		crate::Modules::Manifest::Read_At(Path::new(Paths.Dependency))
+	else {
+		return Vec::new();
+	};
 
 	let mut Aliases:Vec<(String, String)> = Vec::new();
 
 	for Section in ["dependencies", "devDependencies"] {
-		let Map = R!(Let_Some(
-			Parsed.get(Section).and_then(|Each| Each.as_object()),
-			Map,
-			{
-				continue;
-			}
-		));
+		let Some(Map) = crate::Modules::Manifest::Object(&Parsed, Section)
+		else {
+			continue;
+		};
 
 		for (Name, Value) in Map {
-			let Alias = R!(Let_Some(
-				Value.as_str().and_then(|Each| Each.strip_prefix("npm:")),
-				Alias,
-				{
-					continue;
-				}
-			));
+			let Some(Spec) = Value.as_str() else {
+				continue;
+			};
 
-			let Package = match Alias.rsplit_once('@') {
-				Some((Each, _)) if !Each.is_empty() => Each.to_string(),
-
-				_ => Alias.to_string(),
+			let Some(Package) = crate::Modules::Alias::Target_Name(Spec) else {
+				continue;
 			};
 
 			if !Aliases.iter().any(|(Each, _)| Each == &Package) {
@@ -66,23 +53,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<(String, String)> {
 	// A build-tool alias chain (`@typescript/native -> typescript`, `typescript
 	// -> @typescript/typescript6`) resolves only its leaf: the placed name an
 	// extension resolves at run time is the one no other alias installs over.
-	let mut Out:Vec<(String, String)> = Aliases
-		.iter()
-		.filter(|(Package, Placed)| {
-			!Aliases.iter().any(|(Other, Each)| {
-				Other != Package && Each == Package && Each != Placed
-			})
-		})
-		.cloned()
-		.collect();
-
-	Out.sort();
-
-	Out
+	crate::Modules::Alias::Leaves(&Aliases)
 }
 
 use std::path::Path;
-
-use serde_json::Value;
 
 use crate::Layout;

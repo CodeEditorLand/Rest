@@ -9,19 +9,17 @@
 /// patterns (with the escaping that literal context needs). Every other byte
 /// of the compiled template is preserved.
 pub fn Fn(Program:&str, Anchor:&str, Values:&[(&str, &str)]) -> String {
-	let Program = Strip_Header(Program);
-
 	let Host_Invoke = Host_Invoke_Expression();
 
 	let mut All:Vec<(&str, &str)> = Vec::with_capacity(Values.len() + 2);
 
 	All.push((Placeholder_Token, Anchor));
 
-	All.push((Host_Invoke_Token, Host_Invoke.as_str()));
+	All.push((Host_Invoke_Token, Host_Invoke));
 
 	All.extend_from_slice(Values);
 
-	Substitute(Program, &All)
+	Substitute_Without_Header(Program, &All)
 }
 
 use oxc_allocator::Allocator;
@@ -42,14 +40,11 @@ use oxc_span::SourceType;
 use crate::{
 	Patch,
 	Rewrite::{
-		Ast::Placeholder::Fn as Substitute,
+		Ast::Placeholder::Fn_Without_Header as Substitute_Without_Header,
 		Shapes::Program::{
 			Contract::Placeholder::Const as Placeholder_Token,
 			Marker::Host_Invoke_Token::Const as Host_Invoke_Token,
-			Render::{
-				Host_Invoke_Expression::Fn as Host_Invoke_Expression,
-				Strip_Header::Fn as Strip_Header,
-			},
+			Render::Host_Invoke_Expression::Fn as Host_Invoke_Expression,
 		},
 	},
 };

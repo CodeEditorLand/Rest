@@ -21,8 +21,8 @@
 //!
 //! ## Limits
 //!
-//! - Scans top-level `ClassDeclaration` statements only; a class expression or
-//!   a nested class is not visited.
+//! - Scans top-level `ClassDeclaration` statements and named exported class
+//!   declarations; a class expression or a nested class is not visited.
 //! - A reference is matched by resolved symbol, so a binding that shadows the
 //!   class name is not the class.
 //! - Does not rewrite `super` or `new.target`; only the class name becomes

@@ -8,7 +8,14 @@
 /// Sky bridge installs before the workbench boots: the Tauri host on the
 /// default route, the `Vine.RendererService` bridge on `VineGRPC`/`VineGRPCWeb`
 /// and the browser host on a browser route. No Tauri global is probed here.
-pub fn Fn() -> String {
+pub fn Fn() -> &'static str {
+	static Expression:LazyLock<String> = LazyLock::new(Build);
+
+	Expression.as_str()
+}
+
+/// Build the active host template's `Invoke` expression once.
+fn Build() -> String {
 	let Template = Store::Interface::Host::Declaration::Template::Defaults()
 		.into_iter()
 		.find(|Each| Each.State == "Active");
@@ -24,6 +31,8 @@ pub fn Fn() -> String {
 		None => String::from("(globalThis.__LAND_HOST__?.Invoke)"),
 	}
 }
+
+use std::sync::LazyLock;
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{

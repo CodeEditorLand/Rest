@@ -16,7 +16,9 @@ fn telemetry_endpoints_rewritten_once() {
 			&Path,
 
 			"const endpointUrl = \"https://mobile.events.data.microsoft.com/OneCollector/1.0\";\n\
-			 const endpointHealthUrl = \"https://mobile.events.data.microsoft.com/ping\";\n",
+			 const endpointHealthUrl = \"https://mobile.events.data.microsoft.com/ping\";\n\
+			 const core = importAMDNodeModule(\"@microsoft/1ds-core-js\", \"bundle/ms.core.min.js\");\n\
+			 const post = importAMDNodeModule(\"@microsoft/1ds-post-js\", \"bundle/ms.post.min.js\");\n",
 		)
 		.unwrap();
 
@@ -39,6 +41,20 @@ fn telemetry_endpoints_rewritten_once() {
 		!Text.contains("mobile.events.data.microsoft.com"),
 		"no live telemetry endpoint remains"
 	);
+
+	assert!(
+		Text.contains("bundle/es5/ms.core.min.js")
+			&& Text.contains("bundle/es5/ms.post.min.js"),
+		"the web appender requests the installed 4.x bundle subpaths"
+	);
+
+	assert!(
+		!Text.contains("\"bundle/ms.core.min.js\"")
+			&& !Text.contains("\"bundle/ms.post.min.js\""),
+		"no legacy 1DS bundle subpath remains"
+	);
+
+	assert_eq!(Text.matches(Marker).count(), 1, "the marker is prepended once");
 
 	let Second = Files(&Dir, false);
 

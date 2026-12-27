@@ -10,10 +10,16 @@
 //!     compiled `Builtin/Scanner.ts` program (marker `/*!
 //!     LAND_BUILTIN_EXTENSIONS_MANIFEST */`), which loads the 80 builtin
 //!     extension rows from the shipped `extensions.manifest.json` (fetched at
-//!     `FileAccess.asBrowserUri("vs/../../extensions.manifest.json")` or read
-//!     from `globalThis.__LAND_BUILTIN_EXTENSIONS__`) when the constructor
-//!     found none (the built workbench path, where `environmentService.isBuilt`
-//!     yields `bundledExtensions = []`);
+//!     the first candidate root whose `extensions.manifest.json` parses as a
+//!     manifest: `globalThis.__LAND_BUILTIN_EXTENSIONS_ROOT__`, the bundled
+//!     shell root `/Static` (`Maintain` materializes
+//!     `Static/extensions.manifest.json` and `Static/extensions/`), or the
+//!     upstream `FileAccess.asBrowserUri("vs/../../extensions.manifest.json")`
+//!     convention, or read from `globalThis.__LAND_BUILTIN_EXTENSIONS__`) when
+//!     the constructor found none (the built workbench path, where
+//!     `environmentService.isBuilt` yields `bundledExtensions = []`). Rows are
+//!     rooted at the same candidate so their `location` points at the
+//!     extensions the host actually serves;
 //!   - `vs/workbench/services/extensions/electron-browser/
 //!     extensionsScannerService.js` so the Electron-type workbench (the
 //!     `debug-mountain` bundle) falls back to the same manifest rows when its

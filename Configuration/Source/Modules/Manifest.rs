@@ -8,8 +8,8 @@
 //! - `Dependencies(&Value) -> Vec<Declared>`: the runtime dependency edges of
 //!   one manifest, `dependencies` first and then `optionalDependencies`, each
 //!   name kept once (a name present in both stays required).
-//! - `Entries(&Value, <Field>) -> Vec<(String, String)>`: one dependency map
-//!   as `(name, range)`, a non-string range read as `*`.
+//! - `Entries(&Value, <Field>) -> Vec<(String, String)>`: one dependency map as
+//!   `(name, range)`, a non-string range read as `*`.
 //! - `Parse_Spec(<"name@range">) -> (String, String)`: split the catalogue's
 //!   `name@range` row spelling back into its name and range, with `*` for an
 //!   unconstrained entry and a scoped name kept whole.
@@ -23,13 +23,13 @@
 //! - `package.nls.json` placeholder resolution is the manifest scan's concern,
 //!   not this reader's.
 
-use serde_json::{Map, Value};
 use std::path::Path;
+
+use serde_json::{Map, Value};
 
 /// One dependency declaration read from a package manifest.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Declared {
-
 	/// The package name as declared.
 	pub(crate) Name:String,
 
@@ -45,10 +45,14 @@ pub(crate) struct Declared {
 /// Parse one `package.json` file, or `None` when it is absent, unreadable or
 /// not JSON.
 pub(crate) fn Read(File:&Path) -> Option<Value> {
-
 	let Raw = std::fs::read_to_string(File).ok()?;
 
-	serde_json::from_str(&Raw).ok()
+	Parse(&Raw)
+}
+
+/// Parse one manifest text, or `None` when it is not JSON.
+pub(crate) fn Parse(Raw:&str) -> Option<Value> {
+	serde_json::from_str(Raw).ok()
 }
 
 /// Parse `<Directory>/package.json`, or `None` when it is absent, unreadable
@@ -63,9 +67,7 @@ pub(crate) fn Text(Manifest:&Value, Key:&str) -> Option<String> {
 }
 
 /// The manifest's declared package name.
-pub(crate) fn Name(Manifest:&Value) -> Option<String> {
-	Text(Manifest, "name")
-}
+pub(crate) fn Name(Manifest:&Value) -> Option<String> { Text(Manifest, "name") }
 
 /// The manifest's declared version.
 pub(crate) fn Version(Manifest:&Value) -> Option<String> {
@@ -73,9 +75,7 @@ pub(crate) fn Version(Manifest:&Value) -> Option<String> {
 }
 
 /// The manifest's declared `main` script.
-pub(crate) fn Main(Manifest:&Value) -> Option<String> {
-	Text(Manifest, "main")
-}
+pub(crate) fn Main(Manifest:&Value) -> Option<String> { Text(Manifest, "main") }
 
 /// One object-valued field of a manifest, when present.
 pub(crate) fn Object<'a>(
@@ -88,18 +88,13 @@ pub(crate) fn Object<'a>(
 /// One dependency map as `(name, range)` pairs, a non-string range read as
 /// `*`.
 pub(crate) fn Entries(Manifest:&Value, Field:&str) -> Vec<(String, String)> {
-
 	let Some(Map) = Object(Manifest, Field) else {
 		return Vec::new();
 	};
 
 	Map.iter()
 		.map(|(Name, Range)| {
-			(
-				Name.clone(),
-
-				Range.as_str().unwrap_or("*").to_string(),
-			)
+			(Name.clone(), Range.as_str().unwrap_or("*").to_string())
 		})
 		.collect()
 }
@@ -108,7 +103,6 @@ pub(crate) fn Entries(Manifest:&Value, Field:&str) -> Vec<(String, String)> {
 /// `optionalDependencies`, each name kept once. A name present in both stays
 /// required, matching the placement queue order.
 pub(crate) fn Dependencies(Manifest:&Value) -> Vec<Declared> {
-
 	let mut Out:Vec<Declared> = Vec::new();
 
 	for (Field, Optional) in
@@ -136,7 +130,6 @@ pub(crate) fn Spec(Name:&str, Range:&str) -> String {
 /// A scoped name (`@scope/name@1.0.0`) splits on its final `@`; an entry with
 /// no range keeps its whole name and becomes unconstrained (`*`).
 pub(crate) fn Parse_Spec(Spec:&str) -> (String, String) {
-
 	match Spec.rsplit_once('@') {
 		Some((Name, Range)) if !Name.is_empty() => {
 			(Name.to_string(), Range.to_string())
@@ -153,29 +146,24 @@ mod Tests {
 
 	#[test]
 	fn spec_round_trips_scoped_and_unconstrained_names() {
-
 		assert_eq!(
 			Parse_Spec("@scope/name@^1.2.3"),
-
 			(String::from("@scope/name"), String::from("^1.2.3"))
 		);
 
 		assert_eq!(
 			Parse_Spec("@scope/name"),
-
 			(String::from("@scope/name"), String::from("*"))
 		);
 
 		assert_eq!(
 			Parse_Spec("plain"),
-
 			(String::from("plain"), String::from("*"))
 		);
 	}
 
 	#[test]
 	fn required_dependency_shadows_optional_of_same_name() {
-
 		let Manifest = serde_json::json!({
 			"dependencies": {"both": "^1.0.0", "only": "2.0.0"},
 			"optionalDependencies": {"both": "^2.0.0", "maybe": "3.0.0"}

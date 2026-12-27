@@ -63,7 +63,6 @@ fn unknown_ranges_are_conservative() {
 
 #[test]
 fn placement_range_helpers_share_the_same_matcher() {
-
 	assert_eq!(Normalize_Range("  "), "*");
 
 	assert_eq!(Normalize_Range(" ^1.2.3 "), "^1.2.3");
@@ -82,13 +81,11 @@ fn placement_range_helpers_share_the_same_matcher() {
 
 	assert_eq!(
 		Version_Order("0.0.2-205", "0.0.2-206"),
-
 		std::cmp::Ordering::Less
 	);
 
 	assert_eq!(
 		Version_Order("1.0.0", "1.0.0-rc.1"),
-
 		std::cmp::Ordering::Greater
 	);
 }

@@ -4,7 +4,9 @@
 //!
 //! - `Const`: the payload table, in the order the programs prepend. It is a
 //!   `LazyLock` because `PartZIndex` assembles its program from the compiled
-//!   injector and the sibling stylesheet asset at first use.
+//!   injector and the sibling stylesheet asset at first use, and only when that
+//!   payload is enabled; a disabled payload carries no program so the first
+//!   rewrite never pays for assembling code that cannot be emitted.
 //! - `Disabled`: payload names temporarily switched off without deleting their
 //!   definitions from this table. `Live::Entries()` filters these names out, so
 //!   a disabled payload contributes neither its program nor its marker to
@@ -106,7 +108,15 @@ fn Build() -> [Entry; 14] {
 
 		Marker:Store::Foundation::Vocabulary::Marker::Payload_Part_Z,
 
-		Program:Cow::Borrowed(Part_Z()),
+		// `PartZIndex` is disabled in `Disabled`; `Live::Entries` filters it
+		// out before reading `Program`. Only assemble the injector when the
+		// payload is re-enabled, so the OXC placeholder pass is not paid for
+		// on every first rewrite while it stays off.
+		Program:match Enabled("PartZIndex") {
+			true => Cow::Owned(Part_Z().to_string()),
+
+			false => Cow::Borrowed(""),
+		},
 
 		UI:true,
 	},

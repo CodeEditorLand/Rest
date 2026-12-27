@@ -32,12 +32,14 @@ pub(in crate::Modules) fn Warnings(
 
 	Roots:&[std::path::PathBuf],
 ) -> Vec<String> {
-	let Some(Peers) = R!(Manifest |> Key("peerDependencies") |> Objected)
+	let Some(Peers) =
+		crate::Modules::Manifest::Object(Manifest, "peerDependencies")
 	else {
 		return Vec::new();
 	};
 
-	let Meta = R!(Manifest |> Key("peerDependenciesMeta") |> Objected);
+	let Meta =
+		crate::Modules::Manifest::Object(Manifest, "peerDependenciesMeta");
 
 	let mut Warnings = Vec::new();
 
@@ -68,14 +70,8 @@ pub(in crate::Modules) fn Warnings(
 			continue;
 		};
 
-		let Some(Version) = std::fs::read_to_string(Found.join("package.json"))
-			.ok()
-			.and_then(|Raw| {
-				serde_json::from_str::<serde_json::Value>(&Raw).ok()
-			})
-			.and_then(
-				|Parsed| R!(Parsed |> Key("version") |> Texted |> Map(str::to_string)),
-			)
+		let Some(Version) = crate::Modules::Manifest::Read_At(&Found)
+			.and_then(|Parsed| crate::Modules::Manifest::Version(&Parsed))
 		else {
 			continue;
 		};

@@ -173,7 +173,10 @@ pub fn Scoped(
 /// Resolve the closure and publish every copy. Warnings, missing packages and
 /// the summary are printed here; `Destination` is the `node_modules`
 /// directory shown in the summary.
-fn Publish(Resolved:Resolved, Destination:&Path) -> anyhow::Result<()> {
+pub(crate) fn Publish(
+	Resolved:Resolved,
+	Destination:&Path,
+) -> anyhow::Result<()> {
 	for Warning in &Resolved.Warnings {
 		println!("modules\twarn: {Warning}");
 	}
@@ -233,25 +236,6 @@ fn Publish(Resolved:Resolved, Destination:&Path) -> anyhow::Result<()> {
 	Ok(())
 }
 
-/// One installed candidate for a package name.
-#[derive(Clone)]
-struct Candidate {
-	/// The installed directory as found (a workspace-root link is followed by
-	/// the copy, not by this path).
-	Directory:PathBuf,
-
-	/// The canonical package directory, the identity of one installed
-	/// version.
-	RealDirectory:PathBuf,
-
-	Version:Option<String>,
-
-	Manifest:Option<serde_json::Value>,
-
-	/// Whether the candidate is the direct `<root>/<name>` link.
-	Root:bool,
-}
-
 /// One package instance in the dependency graph.
 struct Node {
 	/// The name the instance was first requested under.
@@ -272,15 +256,8 @@ struct Node {
 	Dependencies:Vec<Edge>,
 }
 
-/// One dependency declaration of a package manifest.
-#[derive(Clone)]
-struct Edge {
-	Name:String,
-
-	Range:String,
-
-	Optional:bool,
-}
+/// One dependency declaration of a package manifest (shared manifest reader).
+type Edge = crate::Modules::Manifest::Declared;
 
 /// One resolved requirement edge: a top-level requirement (`Parent` is
 /// `None`, possibly scoped) or a dependency of a package instance.
@@ -294,146 +271,6 @@ struct Demand {
 	Name:String,
 
 	Range:String,
-}
-
-/// The installed packages visible through the workspace roots and their pnpm
-/// virtual stores, indexed lazily by package name.
-struct Catalog {
-	Roots:Vec<PathBuf>,
-
-	Entries:BTreeMap<String, Vec<Candidate>>,
-
-	Virtual:BTreeMap<String, Vec<PathBuf>>,
-}
-
-impl Catalog {
-	fn New(Roots:Vec<PathBuf>) -> Self {
-		let mut Virtual:BTreeMap<String, Vec<PathBuf>> = BTreeMap::new();
-
-		for Root in &Roots {
-			let Store = Root.join(".pnpm");
-
-			let Ok(Entries) = std::fs::read_dir(&Store) else {
-				continue;
-			};
-
-			let mut Names:Vec<(String, String)> = Vec::new();
-
-			for Entry in Entries.flatten() {
-				let EntryName = Entry.file_name().to_string_lossy().to_string();
-
-				if let Some(Name) = Store_Name(&EntryName) {
-					Names.push((Name, EntryName));
-				}
-			}
-
-			Names.sort();
-
-			for (Name, EntryName) in Names {
-				let Directory =
-					Store.join(&EntryName).join("node_modules").join(&Name);
-
-				if Directory.join("package.json").is_file() {
-					Virtual.entry(Name).or_default().push(Directory);
-				}
-			}
-		}
-
-		Self { Roots, Entries:BTreeMap::new(), Virtual }
-	}
-
-	/// Every installed candidate for `Name`: the workspace-root link first,
-	/// then the pnpm virtual-store entries for that package name.
-	fn Of(&mut self, Name:&str) -> &[Candidate] {
-		if !self.Entries.contains_key(Name) {
-			let mut Candidates:Vec<Candidate> = Vec::new();
-
-			let mut Seen:Vec<PathBuf> = Vec::new();
-
-			for Root in &self.Roots {
-				Push_Candidate(
-					Root.join(Name),
-					true,
-					&mut Seen,
-					&mut Candidates,
-				);
-			}
-
-			let Directories =
-				self.Virtual.get(Name).cloned().unwrap_or_default();
-
-			for Directory in Directories {
-				Push_Candidate(Directory, false, &mut Seen, &mut Candidates);
-			}
-
-			self.Entries.insert(Name.to_string(), Candidates);
-		}
-
-		self.Entries.get(Name).map(Vec::as_slice).unwrap_or(&[])
-	}
-}
-
-/// The package name encoded in a pnpm virtual-store entry directory name
-/// (`@scope+name@1.2.3_peer@4.5.6` -> `@scope/name`).
-fn Store_Name(Entry:&str) -> Option<String> {
-	let At = match Entry.strip_prefix('@') {
-		Some(Rest) => 1 + Rest.find('@')?,
-
-		None => Entry.find('@')?,
-	};
-
-	let Encoded = &Entry[..At];
-
-	if Encoded.is_empty() || Encoded == "@" {
-		return None;
-	}
-
-	Some(Encoded.replace('+', "/"))
-}
-
-/// Read one installed candidate, or `None` when the directory is not a
-/// package.
-fn Candidate_At(Directory:PathBuf, Root:bool) -> Option<Candidate> {
-	if !Directory.join("package.json").is_file() {
-		return None;
-	}
-
-	let RealDirectory =
-		std::fs::canonicalize(&Directory).unwrap_or_else(|_| Directory.clone());
-
-	let Manifest = std::fs::read_to_string(Directory.join("package.json"))
-		.ok()
-		.and_then(|Raw| serde_json::from_str::<serde_json::Value>(&Raw).ok());
-
-	let Version = Manifest.as_ref().and_then(
-		|Parsed| R!(Parsed |> Key("version") |> Texted |> Map(str::to_string)),
-	);
-
-	Some(Candidate { Directory, RealDirectory, Version, Manifest, Root })
-}
-
-/// Append one candidate unless its canonical package directory is already
-/// listed.
-fn Push_Candidate(
-	Directory:PathBuf,
-
-	Root:bool,
-
-	Seen:&mut Vec<PathBuf>,
-
-	Candidates:&mut Vec<Candidate>,
-) {
-	let Some(Candidate) = Candidate_At(Directory, Root) else {
-		return;
-	};
-
-	if Seen.iter().any(|Each| Each == &Candidate.RealDirectory) {
-		return;
-	}
-
-	Seen.push(Candidate.RealDirectory.clone());
-
-	Candidates.push(Candidate);
 }
 
 /// Resolve the dependency closure of `Requirements` for the destination
@@ -469,7 +306,7 @@ pub(crate) fn Plan(
 	let mut Npm_Version:Option<Option<String>> = None;
 
 	for Requirement in Requirements {
-		let Range = Normalize_Range(&Requirement.Range);
+		let Range = Semver::Normalize_Range(&Requirement.Range);
 
 		let Scope = match (Scope_Root.is_some(), Requirement.Scope.as_deref()) {
 			(true, Some(Scope)) if Safe_Scope(Scope) => Some(Scope.to_string()),
@@ -498,7 +335,9 @@ pub(crate) fn Plan(
 					.iter()
 					.any(|(Package, _)| Package == &Requirement.Name)
 				{
-					true => Unwrap_Facade(&Candidate).unwrap_or(Candidate),
+					true => {
+						super::Alias::Unwrap(&Candidate).unwrap_or(Candidate)
+					},
 
 					false => Candidate,
 				};
@@ -541,7 +380,7 @@ pub(crate) fn Plan(
 		let Edges = Nodes[Parent].Dependencies.clone();
 
 		for Edge in Edges {
-			let Range = Normalize_Range(&Edge.Range);
+			let Range = Semver::Normalize_Range(&Edge.Range);
 
 			match Choose(&Edge.Name, &Range, Some(&ParentReal), &mut Catalog) {
 				Some(Candidate) => {
@@ -691,20 +530,12 @@ pub(crate) fn Plan(
 		}
 	}
 
-	let Placed_Name = |Name:&str| -> String {
-		Aliases
-			.iter()
-			.find(|(Package, _)| Package == Name)
-			.map(|(_, Alias)| Alias.clone())
-			.unwrap_or_else(|| Name.to_string())
-	};
-
 	let mut Placements:BTreeMap<PathBuf, usize> = BTreeMap::new();
 
 	let mut Ambiguous = false;
 
 	for (Name, Child) in &Hoisted {
-		let Target = NodeModules.join(Placed_Name(Name));
+		let Target = NodeModules.join(super::Alias::Placed_Name(Aliases, Name));
 
 		match Placements.get(&Target).copied() {
 			Some(Existing) if Existing != *Child => {
@@ -804,7 +635,7 @@ pub(crate) fn Plan(
 
 						let Better = Count > CurrentCount
 							|| (Count == CurrentCount
-								&& Version_Order(
+								&& Semver::Version_Order(
 									Nodes[*Child]
 										.Version
 										.as_deref()
@@ -940,8 +771,10 @@ pub(crate) fn Plan(
 				};
 
 				if let Some(Child) = Resolved_Child {
-					if !Accepts(&Demand.Range, Nodes[Child].Version.as_deref())
-					{
+					if !Semver::Accepts(
+						&Demand.Range,
+						Nodes[Child].Version.as_deref(),
+					) {
 						Warnings.push(Range_Warning(
 							&Demand.Name,
 							&Demand.Range,
@@ -962,7 +795,7 @@ pub(crate) fn Plan(
 
 				Reported.push((Parent, Demand.Name.clone()));
 
-				if !Accepts(
+				if !Semver::Accepts(
 					&Demand.Range,
 					Nodes[Demand.Child].Version.as_deref(),
 				) {
@@ -1067,29 +900,9 @@ fn Intern(
 
 		// The package's own runtime dependencies join the closure; its
 		// optional dependencies join only when they resolve for this host.
-		// `dependencies` is read first so a name present in both stays
-		// required, matching the previous queue order.
-		for (Field, ChildOptional) in
-			[("dependencies", false), ("optionalDependencies", true)]
-		{
-			if let Some(Map) =
-				Parsed.get(Field).and_then(|Each| Each.as_object())
-			{
-				for (Child, Range) in Map {
-					if Dependencies.iter().any(|Each| Each.Name == *Child) {
-						continue;
-					}
-
-					Dependencies.push(Edge {
-						Name:Child.clone(),
-
-						Range:Range.as_str().unwrap_or("*").to_string(),
-
-						Optional:ChildOptional,
-					});
-				}
-			}
-		}
+		// The shared manifest reader keeps `dependencies` first so a name
+		// present in both stays required.
+		Dependencies = crate::Modules::Manifest::Dependencies(Parsed);
 	}
 
 	let Index = Nodes.len();
@@ -1123,59 +936,6 @@ fn Intern(
 	Index
 }
 
-/// The real distribution behind a pure re-export facade.
-///
-/// A facade declares exactly one dependency as an npm alias and its `main`
-/// module is only `module.exports = require("<dependency>");`. Resolving that
-/// dependency from the facade's installed directory yields the package whose
-/// files and manifest should be placed under the facade's (aliased) name.
-/// Returns `None` for every other package and when the dependency cannot be
-/// resolved, so the caller keeps the original candidate.
-fn Unwrap_Facade(Candidate:&Candidate) -> Option<Candidate> {
-	let Parsed = Candidate.Manifest.as_ref()?;
-
-	let Main = R!(Parsed |> Key("main") |> Texted)?.trim();
-
-	let Relative = Hosted::Path::Module::Fn(Main);
-
-	if Relative.is_empty() || Relative.contains("..") {
-		return None;
-	}
-
-	let Dependencies = R!(Parsed |> Key("dependencies") |> Objected)?;
-
-	if Dependencies.len() != 1 {
-		return None;
-	}
-
-	let (Name, Range) = Dependencies.iter().next()?;
-
-	Range.as_str()?.strip_prefix("npm:")?;
-
-	let Text =
-		std::fs::read_to_string(Candidate.Directory.join(Relative)).ok()?;
-
-	let Text = Text.trim();
-
-	let Double = format!("module.exports = require(\"{Name}\");");
-
-	let Single = format!("module.exports = require('{Name}');");
-
-	if Text != Double && Text != Single {
-		return None;
-	}
-
-	let Directory = ResolveFrom(&Candidate.RealDirectory, Name)?;
-
-	let Real = Candidate_At(Directory, false)?;
-
-	match Real.RealDirectory == Candidate.RealDirectory {
-		true => None,
-
-		false => Some(Real),
-	}
-}
-
 /// Resolve one requirement to an installed candidate. A pnpm virtual-store
 /// sibling of the requiring package wins when it satisfies the range; a
 /// workspace-root candidate wins over the virtual store when it satisfies;
@@ -1192,14 +952,14 @@ fn Choose(
 
 	Catalog:&mut Catalog,
 ) -> Option<Candidate> {
-	let Range = Normalize_Range(Range);
+	let Range = Semver::Normalize_Range(Range);
 
 	let mut Local:Option<Candidate> = None;
 
 	if let Some(Parent) = Parent {
 		if let Some(Directory) = ResolveFrom(Parent, Name) {
 			if let Some(Candidate) = Candidate_At(Directory, false) {
-				if Accepts(&Range, Candidate.Version.as_deref()) {
+				if Semver::Accepts(&Range, Candidate.Version.as_deref()) {
 					return Some(Candidate);
 				}
 
@@ -1212,7 +972,7 @@ fn Choose(
 
 	let Satisfying:Vec<&Candidate> = All
 		.iter()
-		.filter(|Each| Accepts(&Range, Each.Version.as_deref()))
+		.filter(|Each| Semver::Accepts(&Range, Each.Version.as_deref()))
 		.collect();
 
 	if let Some(Best) = Pick(&Range, &Satisfying) {
@@ -1229,7 +989,7 @@ fn Choose(
 
 	All.iter()
 		.max_by(|A, B| {
-			Version_Order(
+			Semver::Version_Order(
 				A.Version.as_deref().unwrap_or(""),
 				B.Version.as_deref().unwrap_or(""),
 			)
@@ -1245,7 +1005,9 @@ fn Pick<'a>(Range:&str, Candidates:&[&'a Candidate]) -> Option<&'a Candidate> {
 	}
 
 	if let Some(Exact) = Candidates.iter().find(|Each| {
-		Each.Version.as_deref().is_some_and(|Version| Exact_Pin(Range, Version))
+		Each.Version
+			.as_deref()
+			.is_some_and(|Version| Semver::Exact_Pin(Range, Version))
 	}) {
 		return Some(*Exact);
 	}
@@ -1257,7 +1019,7 @@ fn Pick<'a>(Range:&str, Candidates:&[&'a Candidate]) -> Option<&'a Candidate> {
 	Candidates
 		.iter()
 		.max_by(|A, B| {
-			Version_Order(
+			Semver::Version_Order(
 				A.Version.as_deref().unwrap_or(""),
 				B.Version.as_deref().unwrap_or(""),
 			)
@@ -1327,7 +1089,7 @@ fn Better(
 		return Nodes[A].Root;
 	}
 
-	match Version_Order(
+	match Semver::Version_Order(
 		Nodes[A].Version.as_deref().unwrap_or(""),
 		Nodes[B].Version.as_deref().unwrap_or(""),
 	) {
@@ -1439,17 +1201,6 @@ fn Requires_Vscode(Directory:&Path) -> bool {
 	Scan(Directory, 0)
 }
 
-/// A trimmed range; an empty range is unconstrained.
-fn Normalize_Range(Range:&str) -> String {
-	let Trimmed = Range.trim();
-
-	match Trimmed.is_empty() {
-		true => String::from("*"),
-
-		false => Trimmed.to_string(),
-	}
-}
-
 /// Whether an extension scope is one safe path segment under the extensions
 /// root.
 fn Safe_Scope(Scope:&str) -> bool {
@@ -1457,120 +1208,6 @@ fn Safe_Scope(Scope:&str) -> bool {
 		&& Scope != "."
 		&& Scope != ".."
 		&& !Scope.contains(['/', '\\', ':', '\0'])
-}
-
-/// Whether `Range` accepts the installed `Version`; an unparseable range or
-/// an unversioned package is accepted conservatively.
-fn Accepts(Range:&str, Version:Option<&str>) -> bool {
-	match Version {
-		Some(Version) => {
-			crate::Modules::Semver::Satisfies(Range, Version).unwrap_or(true)
-		},
-
-		None => true,
-	}
-}
-
-/// Whether `Range` is the exact installed version `Version` (after trimming
-/// a leading `=` or `v`), so a prerelease pin such as `0.0.2-205` prefers
-/// `0.0.2-205` over another suffix with the same numeric core.
-fn Exact_Pin(Range:&str, Version:&str) -> bool {
-	let Range = Range.trim();
-
-	let Range = Range.strip_prefix('=').unwrap_or(Range).trim();
-
-	let Range = Range.strip_prefix('v').unwrap_or(Range);
-
-	Range == Version.trim()
-}
-
-/// Order two installed version strings for candidate selection: numeric
-/// components first, then a prerelease suffix (a release ranks above the same
-/// core with a suffix), comparing suffix identifiers numerically when both
-/// are numeric. Unparseable versions fall back to string order.
-fn Version_Order(A:&str, B:&str) -> std::cmp::Ordering {
-	let Key = |Text:&str| -> Option<(u64, u64, u64, Option<String>)> {
-		let Text = Text.trim().trim_start_matches(['v', '=']);
-
-		let Text = Text.split('+').next()?;
-
-		let (Core, Pre) = match Text.split_once('-') {
-			Some((Core, Pre)) => (Core, Some(Pre.to_string())),
-
-			None => (Text, None),
-		};
-
-		let mut Parts = Core.split('.');
-
-		let Major:u64 = Parts.next()?.parse().ok()?;
-
-		let Minor:u64 = match Parts.next() {
-			Some(Each) => Each.parse().ok()?,
-
-			None => 0,
-		};
-
-		let Patch:u64 = match Parts.next() {
-			Some(Each) => Each.parse().ok()?,
-
-			None => 0,
-		};
-
-		if Parts.next().is_some() {
-			return None;
-		}
-
-		Some((Major, Minor, Patch, Pre))
-	};
-
-	let (Some(AKey), Some(BKey)) = (Key(A), Key(B)) else {
-		return A.cmp(B);
-	};
-
-	match (AKey.0, AKey.1, AKey.2).cmp(&(BKey.0, BKey.1, BKey.2)) {
-		std::cmp::Ordering::Equal => {},
-
-		Other => return Other,
-	}
-
-	match (&AKey.3, &BKey.3) {
-		(None, None) => std::cmp::Ordering::Equal,
-
-		(None, Some(_)) => std::cmp::Ordering::Greater,
-
-		(Some(_), None) => std::cmp::Ordering::Less,
-
-		(Some(APre), Some(BPre)) => {
-			let mut Ait = APre.split('.');
-
-			let mut Bit = BPre.split('.');
-
-			loop {
-				match (Ait.next(), Bit.next()) {
-					(None, None) => return std::cmp::Ordering::Equal,
-
-					(None, Some(_)) => return std::cmp::Ordering::Less,
-
-					(Some(_), None) => return std::cmp::Ordering::Greater,
-
-					(Some(APart), Some(BPart)) => {
-						let Order = match (
-							APart.parse::<u64>(),
-							BPart.parse::<u64>(),
-						) {
-							(Ok(APart), Ok(BPart)) => APart.cmp(&BPart),
-
-							_ => APart.cmp(BPart),
-						};
-
-						if Order != std::cmp::Ordering::Equal {
-							return Order;
-						}
-					},
-				}
-			}
-		},
-	}
 }
 
 /// The warning for a requirement no installed version satisfies.
@@ -1597,9 +1234,9 @@ fn Range_Warning(
 
 /// Whether a package's `os`/`cpu`/`libc` constraints accept the host.
 fn HostCompatible(Manifest:&serde_json::Value) -> bool {
-	Constraint(Manifest, "os", HostPlatform())
-		&& Constraint(Manifest, "cpu", HostArchitecture())
-		&& Constraint(Manifest, "libc", HostLibc())
+	Constraint(Manifest, "os", super::Host_Platform::OS())
+		&& Constraint(Manifest, "cpu", super::Host_Platform::Architecture())
+		&& Constraint(Manifest, "libc", super::Host_Platform::Libc())
 }
 
 /// Node's package constraint rule: a positive list must match at least one
@@ -1631,35 +1268,6 @@ fn Constraint(Manifest:&serde_json::Value, Field:&str, Host:&str) -> bool {
 	!Positive || Matched
 }
 
-/// `process.platform` spelling of the host OS.
-fn HostPlatform() -> &'static str {
-	match std::env::consts::OS {
-		"windows" => "win32",
-
-		"macos" => "darwin",
-
-		Other => Other,
-	}
-}
-
-/// `process.arch` spelling of the host CPU architecture.
-fn HostArchitecture() -> &'static str {
-	match std::env::consts::ARCH {
-		"x86_64" => "x64",
-
-		"aarch64" => "arm64",
-
-		"x86" => "ia32",
-
-		Other => Other,
-	}
-}
-
-/// The C library an optional native package would link against.
-fn HostLibc() -> &'static str {
-	if cfg!(target_env = "musl") { "musl" } else { "glibc" }
-}
-
 use std::{
 	collections::BTreeMap,
 	path::{Path, PathBuf},
@@ -1668,7 +1276,9 @@ use std::{
 use super::{
 	Engines,
 	Exclusions::Fn as Exclusions,
+	Installed::{Candidate, Candidate_At, Catalog},
 	Peers,
 	ResolveFrom::Fn as ResolveFrom,
 	Roots::Fn as Roots,
+	Semver,
 };

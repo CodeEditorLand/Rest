@@ -652,7 +652,7 @@ impl Tree_Session {
 
 		Input:&str,
 	) -> Option<Self> {
-		if !Is_Digest(Input) {
+		if !Hosted::Digest::Is_Canonical::Fn(Input) {
 			return None;
 		}
 
@@ -936,7 +936,10 @@ fn Parse(Text:&str) -> BTreeMap<String, Entry> {
 			continue;
 		};
 
-		if !Is_Digest(Input) || !Is_Digest(Output) || !Valid_Path(Path) {
+		if !Hosted::Digest::Is_Canonical::Fn(Input)
+			|| !Hosted::Digest::Is_Canonical::Fn(Output)
+			|| !Valid_Path(Path)
+		{
 			continue;
 		}
 
@@ -1032,14 +1035,6 @@ pub(crate) fn Write_File(At:&Path, Bytes:&[u8]) -> std::io::Result<()> {
 	Write_Atomic(At, Bytes)
 }
 
-/// A 64-character lower-case hex SHA-256.
-fn Is_Digest(Value:&str) -> bool {
-	Value.len() == 64
-		&& Value
-			.bytes()
-			.all(|Each| Each.is_ascii_digit() || (b'a'..=b'f').contains(&Each))
-}
-
 /// Whether a manifest path can be stored on one TSV line.
 fn Valid_Path(Value:&str) -> bool {
 	!Value.is_empty()
@@ -1057,7 +1052,7 @@ fn Digest_File(At:&Path) -> std::io::Result<String> {
 /// Read the object named by `Expected` only when its bytes still hash to that
 /// digest; a missing, unreadable or corrupt object is `None`.
 fn Read_Object(Dir:&Path, Expected:&str) -> Option<Vec<u8>> {
-	if !Is_Digest(Expected) {
+	if !Hosted::Digest::Is_Canonical::Fn(Expected) {
 		return None;
 	}
 
@@ -1370,7 +1365,8 @@ fn Orphan_Objects(
 			continue;
 		};
 
-		if !Is_Digest(Stem) || Referenced.contains(Stem) {
+		if !Hosted::Digest::Is_Canonical::Fn(Stem) || Referenced.contains(Stem)
+		{
 			continue;
 		}
 

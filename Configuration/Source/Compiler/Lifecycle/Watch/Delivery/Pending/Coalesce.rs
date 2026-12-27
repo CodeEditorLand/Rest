@@ -14,7 +14,8 @@
 impl Pending {
 	/// Merge one overflow event into the slot.
 	pub(crate) fn Coalesce(&self, Result:notify::Result<notify::Event>) {
-		let mut Slot = self.Slot.lock().unwrap();
+		let mut Slot =
+			self.Slot.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 		*Slot = match (Slot.take(), Result) {
 			// Two triggers become one event carrying both paths: nothing a

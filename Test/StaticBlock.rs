@@ -48,3 +48,5 @@ pub mod SecondRunIsAlreadyPresent;
 pub mod ParseErrorIsRefused;
 #[path = "StaticBlock/LocalBindingShadowsTheClassName.rs"]
 pub mod LocalBindingShadowsTheClassName;
+#[path = "StaticBlock/ExportedClassNameBecomesThisInTheBlock.rs"]
+pub mod ExportedClassNameBecomesThisInTheBlock;

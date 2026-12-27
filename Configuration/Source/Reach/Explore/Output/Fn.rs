@@ -17,7 +17,9 @@ pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 	) {
 		Ok(_) => {},
 
-		Err(Why) => eprintln!("explore: model not written: {Why}"),
+		Err(Why) => {
+			Hosted::BestEffort_Stderr!("explore: model not written: {Why}\n")
+		},
 	}
 
 	for Line in &Out {

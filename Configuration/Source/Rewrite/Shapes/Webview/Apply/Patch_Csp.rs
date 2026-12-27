@@ -10,7 +10,7 @@ pub(crate) fn Fn(Text:&str) -> Step {
 		false => {},
 	}
 
-	let Compiled = match Regex::new(Csp_Pattern) {
+	let Compiled = match Compiled_Pattern.as_ref() {
 		Ok(Each) => Each,
 
 		Err(Cause) => {
@@ -23,16 +23,30 @@ pub(crate) fn Fn(Text:&str) -> Step {
 
 	match Compiled.find(Text) {
 		Some(Found) => {
-			let mut Next =
-				String::with_capacity(Text.len() + Csp_Replacement.len());
+			let Edit = match Syntactic::Text::Patch::Edit::Struct::New(
+				Text,
+				Found.start(),
+				Found.end(),
+				Csp_Replacement,
+			) {
+				Ok(Each) => Each,
 
-			Next.push_str(&Text[..Found.start()]);
+				Err(Cause) => {
+					return Step::Refused(format!(
+						"webview CSP rewrite: patch refused: {Cause:?}"
+					));
+				},
+			};
 
-			Next.push_str(Csp_Replacement);
+			match Syntactic::Text::Patch::Fn::Fn(Text, &[Edit]) {
+				Ok(Next) => Step::Applied(Next),
 
-			Next.push_str(&Text[Found.end()..]);
-
-			Step::Applied(Next)
+				Err(Cause) => {
+					Step::Refused(format!(
+						"webview CSP rewrite: patch refused: {Cause:?}"
+					))
+				},
+			}
 		},
 
 		None => {
@@ -42,6 +56,13 @@ pub(crate) fn Fn(Text:&str) -> Step {
 		},
 	}
 }
+
+/// The CSP pattern compiled once per process instead of on every shell rewrite.
+static Compiled_Pattern:LazyLock<Result<Regex, String>> = LazyLock::new(|| {
+	Regex::new(Csp_Pattern).map_err(|Cause| Cause.to_string())
+});
+
+use std::sync::LazyLock;
 
 use regex::Regex;
 

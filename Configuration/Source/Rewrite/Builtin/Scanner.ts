@@ -16,6 +16,16 @@
  * - When the constructor found no builtin extensions, loads the shipped
  *   `extensions.manifest.json` rows and builds the `IScannedBuiltinExtension`
  *   list the dev path produces.
+ * - Resolves the extension root by trying, in order: the explicit
+ *   `globalThis.__LAND_BUILTIN_EXTENSIONS_ROOT__` (an absolute URL or path
+ *   whose `extensions.manifest.json` and `extensions/` children are the
+ *   shipped rows), `/Static` (the bundled shell layout, where
+ *   `Maintain` materializes `Static/extensions.manifest.json` and
+ *   `Static/extensions/`), then the upstream `builtinExtensionsPath`
+ *   convention (`FileAccess.asBrowserUri(builtinExtensionsPath)/..`). A
+ *   candidate is accepted only when its `extensions.manifest.json` responds
+ *   with a JSON object carrying an `extensions` array, so a host that answers
+ *   a missing path with its SPA `index.html` falls through to the next root.
  * - Carries the `LAND_BUILTIN_EXTENSIONS_MANIFEST` marker comment
  *   `Rewrite::Builtin` checks for idempotence.
  *
@@ -33,23 +43,75 @@ class BuiltinScanner {
 		/*! LAND_BUILTIN_EXTENSIONS_MANIFEST */
 		if (this.builtinExtensionsPromises.length === 0) {
 			try {
-				const data =
-					globalThis.__LAND_BUILTIN_EXTENSIONS__ ??
-					(await (
-						await fetch(
-							FileAccess.asBrowserUri(
-								"vs/../../extensions.manifest.json",
-							).toString(true),
-						)
-					).json());
+				const Origin =
+					typeof location === "object" && location
+						? location.origin
+						: "";
 
-				const rows = data && data.extensions ? data.extensions : [];
-
-				const appRoot = URI.joinPath(
+				const Fallback = URI.joinPath(
 					FileAccess.asBrowserUri(builtinExtensionsPath),
 
 					"..",
 				);
+
+				const Candidates = [];
+
+				if (globalThis.__LAND_BUILTIN_EXTENSIONS_ROOT__) {
+					Candidates.push(
+						URI.parse(
+							String(
+								globalThis.__LAND_BUILTIN_EXTENSIONS_ROOT__,
+							),
+						),
+					);
+				}
+
+				// The bundled shell serves the Rest tree at `/Static` and
+				// materializes the manifest beside `extensions/` there.
+				Candidates.push(URI.parse(`${Origin}/Static`));
+
+				Candidates.push(Fallback);
+
+				let data = globalThis.__LAND_BUILTIN_EXTENSIONS__;
+
+				let appRoot = globalThis.__LAND_BUILTIN_EXTENSIONS_ROOT__
+					? Candidates[0]
+					: Fallback;
+
+				if (!data) {
+					for (const Candidate of Candidates) {
+						try {
+							const Response = await fetch(
+								URI.joinPath(
+									Candidate,
+									"extensions.manifest.json",
+								).toString(true),
+							);
+
+							if (!Response.ok) continue;
+
+							const Parsed = await Response.json();
+
+							if (Parsed && Array.isArray(Parsed.extensions)) {
+								data = Parsed;
+
+								appRoot = Candidate;
+
+								break;
+							}
+						} catch {
+							/* not this root: try the next candidate */
+						}
+					}
+				}
+
+				if (!data) {
+					throw new Error(
+						"builtin extensions manifest not found under any known root",
+					);
+				}
+
+				const rows = data && data.extensions ? data.extensions : [];
 
 				this.builtinExtensionsPromises = rows.map(async (row) => ({
 					identifier: { id: row.id },

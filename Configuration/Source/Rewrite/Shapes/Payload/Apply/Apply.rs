@@ -20,18 +20,21 @@ pub fn Fn(Module:&str, Text:&str, Skip:bool, SkipUI:bool) -> Option<Effect> {
 		return None;
 	}
 
-	let mut Prefix = String::new();
+	let mut Prefix = Hosted::Text::Builder::Struct::New();
 
 	for Entry in &Matching {
 		if Text.contains(Entry.Marker) {
 			continue;
 		}
 
-		Prefix.push_str(&format!(
-			"\n/* {} */\n{}\n",
-			Entry.Marker, Entry.Program
-		));
+		Prefix.Line("");
+
+		Prefix.Line(&format!("/* {} */", Entry.Marker));
+
+		Prefix.Line(Entry.Program.as_ref());
 	}
+
+	let Prefix = Prefix.Finish();
 
 	match Prefix.is_empty() {
 		true => Some(Effect::Satisfied),

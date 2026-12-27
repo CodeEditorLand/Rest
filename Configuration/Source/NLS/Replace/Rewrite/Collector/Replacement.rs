@@ -116,25 +116,25 @@ impl<'a> Struct<'a> {
 				match (&Static, Trailing.is_empty()) {
 					(Some(_), true) => {
 						Some(format!(
-							"{{ value: '{}', original: '{}' }}",
-							Escape::Fn(Value),
-							Escape::Fn(&Original)
+							"{{ value: {}, original: {} }}",
+							Literal(Value),
+							Literal(&Original)
 						))
 					},
 
 					(Some(Args), false) => {
 						Some(format!(
-							"{{ value: '{}', original: '{}' }}",
-							Escape::Fn(&Format_Message::Fn(Value, Args)),
-							Escape::Fn(&Format_Message::Fn(&Original, Args))
+							"{{ value: {}, original: {} }}",
+							Literal(&Format_Message::Fn(Value, Args)),
+							Literal(&Format_Message::Fn(&Original, Args))
 						))
 					},
 
 					(None, _) => {
 						Some(format!(
-							"{FORMAT_TWO}('{}','{}',[{}])",
-							Escape::Fn(Value),
-							Escape::Fn(&Original),
+							"{FORMAT_TWO}({},{},[{}])",
+							Literal(Value),
+							Literal(&Original),
 							Args_Text,
 							FORMAT_TWO = Format_Two::Const
 						))
@@ -144,19 +144,16 @@ impl<'a> Struct<'a> {
 
 			false => {
 				match (&Static, Trailing.is_empty()) {
-					(Some(_), true) => Some(format!("'{}'", Escape::Fn(Value))),
+					(Some(_), true) => Some(Literal(Value)),
 
 					(Some(Args), false) => {
-						Some(format!(
-							"'{}'",
-							Escape::Fn(&Format_Message::Fn(Value, Args))
-						))
+						Some(Literal(&Format_Message::Fn(Value, Args)))
 					},
 
 					(None, _) => {
 						Some(format!(
-							"{FORMAT_ONE}('{}',[{}])",
-							Escape::Fn(Value),
+							"{FORMAT_ONE}({},[{}])",
+							Literal(Value),
 							Args_Text,
 							FORMAT_ONE = Format_One::Const
 						))
@@ -175,7 +172,13 @@ use crate::NLS::{
 	Extract::Parse::{Callee, Key_Of},
 	Replace::{
 		Contract::{Format_One, Format_Two},
-		Format::{Escape, Format_Message, Static_Argument},
+		Format::{Format_Message, Static_Argument},
 		Rewrite::Fn::Fn as Rewrite,
 	},
 };
+
+/// One single-quoted JavaScript string literal rendered by the shared OXC
+/// string emitter.
+fn Literal(Value:&str) -> String {
+	Syntactic::TypeScript::Emit::String::Quote::Fn(Value, true)
+}

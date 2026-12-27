@@ -3,9 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(Text, Values) -> String`: parses `Text` as a CommonJS TypeScript
-//!   fragment, finds every identifier, string/template/regex literal and
-//!   comment that carries one of the placeholder tokens, and replaces the token
-//!   with the supplied value through validated `Patch` edits.
+//!   fragment through `Syntactic::TypeScript::Rewrite::Fn::Fn`, finds every
+//!   identifier, string/template/regex literal and comment that carries one of
+//!   the placeholder tokens, and replaces the token with the supplied value
+//!   through `Syntactic::TypeScript::Rewrite::Edits` (validated `Text::Patch`
+//!   span edits).
 //! - String values are escaped for the literal's quote; regex values are
 //!   escaped for a regex pattern; identifier values are spliced as expression
 //!   text. Comments are replaced raw, matching the historical template
@@ -22,62 +24,134 @@
 
 /// Substitute placeholder tokens in the AST nodes and comments of `Text`.
 pub(crate) fn Fn(Text:&str, Values:&[(&str, &str)]) -> String {
-	let Allocator = Allocator::default();
-
-	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
-		&Allocator,
+	let Result = Syntactic::TypeScript::Rewrite::Fn::Fn(
 		Text,
-		SourceType::ts().with_commonjs(true),
+		"template.cts",
+		|Program, Edits| {
+			let mut Collector = Collector {
+				Text,
+				Values,
+				Edits,
+				Error:None,
+				Seen:Vec::new(),
+				Header_Start:0,
+			};
+
+			Collector.visit_program(Program);
+
+			match Collector.Error {
+				Some(Error) => Err(Error),
+
+				None => Ok(()),
+			}
+		},
 	);
 
-	if Parsed.diagnostics.has_errors() {
-		return Text.to_string();
-	}
+	Result.unwrap_or_else(|_| Text.to_string())
+}
 
-	let mut Collector = Collector { Text, Values, Edits:Vec::new() };
+/// Substitute placeholder tokens and drop the leading comment header in one
+/// OXC parse, instead of parsing once to find the header and again to
+/// substitute.
+pub(crate) fn Fn_Without_Header(Text:&str, Values:&[(&str, &str)]) -> String {
+	let mut Header:Option<usize> = None;
 
-	Collector.visit_program(&Parsed.program);
+	let Result = Syntactic::TypeScript::Rewrite::Fn::Fn(
+		Text,
+		"template.cts",
+		|Program, Edits| {
+			let Start = Header_Start(Program);
 
-	match Patch::Fn::Fn(Text, &Collector.Edits) {
-		Ok(Each) => Each,
+			Header = Start;
 
-		Err(_) => Text.to_string(),
+			let Some(Start) = Start else {
+				return Ok(());
+			};
+
+			let mut Collector = Collector {
+				Text,
+				Values,
+				Edits,
+				Error:None,
+				Seen:Vec::new(),
+				Header_Start:Start,
+			};
+
+			Collector.visit_program(Program);
+
+			match Collector.Error {
+				Some(Error) => Err(Error),
+
+				None => Ok(()),
+			}
+		},
+	);
+
+	match Result {
+		Ok(Next) => {
+			match Header {
+				Some(Start) => Next.get(Start..).unwrap_or(&Next).to_string(),
+
+				None => String::new(),
+			}
+		},
+
+		Err(_) => Text.trim_start().to_string(),
 	}
 }
 
-struct Collector<'a> {
-	Text:&'a str,
-
-	Values:&'a [(&'a str, &'a str)],
-
-	Edits:Vec<Patch::Edit::Struct>,
+/// The byte offset of the first real token: hashbang, directive or statement.
+fn Header_Start(Program:&oxc_ast::ast::Program) -> Option<usize> {
+	if let Some(Each) = Program.hashbang.as_ref() {
+		Some(Each.span.start as usize)
+	} else if let Some(Each) = Program.directives.first() {
+		Some(Each.span.start as usize)
+	} else if let Some(Each) = Program.body.first() {
+		Some(Each.span().start as usize)
+	} else {
+		None
+	}
 }
 
-impl<'a> Collector<'a> {
+struct Collector<'t, 'v, 'e> {
+	Text:&'t str,
+
+	Values:&'v [(&'v str, &'v str)],
+
+	Edits:&'e mut Rewrite_Edits<'t>,
+
+	Error:Option<Fault>,
+
+	Seen:Vec<(usize, usize)>,
+
+	Header_Start:usize,
+}
+
+impl<'t, 'v, 'e> Collector<'t, 'v, 'e> {
 	fn Push(&mut self, Start:usize, End:usize, Replacement:String) {
 		// An unaliased `export { X }` (and `import { X }`) gives `local` and
 		// `exported` the same span. The OXC visitor reaches both names, so the
 		// same span is offered twice with the same replacement; keep one edit
 		// rather than letting `Patch` refuse the whole set as overlapping.
-		if self.Edits.iter().any(|Each| Each.Start == Start && Each.End == End)
-		{
+		if self.Seen.iter().any(|(From, To)| *From == Start && *To == End) {
 			return;
 		}
 
-		if let Some(Expected) = self.Text.get(Start..End) {
-			self.Edits.push(Patch::Edit::Struct {
-				End,
+		self.Seen.push((Start, End));
 
-				Expected:Expected.to_string(),
+		let (Ok(From), Ok(To)) = (u32::try_from(Start), u32::try_from(End))
+		else {
+			return;
+		};
 
-				Replacement,
-
-				Start,
-			});
+		if let Err(Error) =
+			self.Edits.Replace(oxc_span::Span::new(From, To), Replacement)
+		{
+			self.Error.get_or_insert(Error);
 		}
 	}
 
-	fn Lookup(&self, Name:&str) -> Option<&'a str> {
+	fn Lookup(&self, Name:&str) -> Option<&'v str> {
 		self.Values
 			.iter()
 			.find(|(Token, _)| *Token == Name)
@@ -163,12 +237,14 @@ enum Literal {
 	Regex,
 }
 
-impl<'a, 'b> Visit<'a> for Collector<'b> {
-	fn visit_program(&mut self, It:&oxc_ast::ast::Program<'a>) {
+impl<'ast, 't, 'v, 'e> Visit<'ast> for Collector<'t, 'v, 'e> {
+	fn visit_program(&mut self, It:&oxc_ast::ast::Program<'ast>) {
 		for Each in &It.comments {
 			let Span = Each.span;
 
-			self.Comment(Span.start, Span.end);
+			if Span.start as usize >= self.Header_Start {
+				self.Comment(Span.start, Span.end);
+			}
 		}
 
 		walk::walk_program(self, It);
@@ -177,7 +253,7 @@ impl<'a, 'b> Visit<'a> for Collector<'b> {
 	fn visit_identifier_reference(
 		&mut self,
 
-		It:&oxc_ast::ast::IdentifierReference<'a>,
+		It:&oxc_ast::ast::IdentifierReference<'ast>,
 	) {
 		let Span = It.span;
 
@@ -186,7 +262,10 @@ impl<'a, 'b> Visit<'a> for Collector<'b> {
 		walk::walk_identifier_reference(self, It);
 	}
 
-	fn visit_identifier_name(&mut self, It:&oxc_ast::ast::IdentifierName<'a>) {
+	fn visit_identifier_name(
+		&mut self,
+		It:&oxc_ast::ast::IdentifierName<'ast>,
+	) {
 		let Span = It.span;
 
 		self.Identifier(It.name.as_str(), Span.start, Span.end);
@@ -197,7 +276,7 @@ impl<'a, 'b> Visit<'a> for Collector<'b> {
 	fn visit_binding_identifier(
 		&mut self,
 
-		It:&oxc_ast::ast::BindingIdentifier<'a>,
+		It:&oxc_ast::ast::BindingIdentifier<'ast>,
 	) {
 		let Span = It.span;
 
@@ -206,7 +285,7 @@ impl<'a, 'b> Visit<'a> for Collector<'b> {
 		walk::walk_binding_identifier(self, It);
 	}
 
-	fn visit_string_literal(&mut self, It:&oxc_ast::ast::StringLiteral<'a>) {
+	fn visit_string_literal(&mut self, It:&oxc_ast::ast::StringLiteral<'ast>) {
 		let Span = It.span;
 
 		self.Literal(Span.start, Span.end, Literal::String);
@@ -215,14 +294,14 @@ impl<'a, 'b> Visit<'a> for Collector<'b> {
 	fn visit_template_element(
 		&mut self,
 
-		It:&oxc_ast::ast::TemplateElement<'a>,
+		It:&oxc_ast::ast::TemplateElement<'ast>,
 	) {
 		let Span = It.span;
 
 		self.Template_Element(Span.start, Span.end);
 	}
 
-	fn visit_reg_exp_literal(&mut self, It:&oxc_ast::ast::RegExpLiteral<'a>) {
+	fn visit_reg_exp_literal(&mut self, It:&oxc_ast::ast::RegExpLiteral<'ast>) {
 		let Span = It.span;
 
 		self.Literal(Span.start, Span.end, Literal::Regex);
@@ -350,15 +429,26 @@ fn Escape_Regex(Value:&str) -> String {
 	Out
 }
 
-use oxc_allocator::Allocator;
 use oxc_ast_visit::{Visit, walk};
-use oxc_span::{GetSpan, SourceType};
-
-use crate::Patch;
+use oxc_span::GetSpan;
+use Syntactic::TypeScript::Rewrite::{
+	Edits::Struct as Rewrite_Edits,
+	Fault::Enum as Fault,
+};
 
 #[cfg(test)]
 mod tests {
-	use super::Fn;
+	use super::{Fn, Fn_Without_Header};
+
+	#[test]
+	fn without_header_drops_leading_comments_and_substitutes_the_body() {
+		let Out = Fn_Without_Header(
+			"// @ts-nocheck\n/* __LAND_NAME__ */\nconst a = __LAND_NAME__; /* __LAND_NAME__ */\n",
+			&[("__LAND_NAME__", "Land")],
+		);
+
+		assert_eq!(Out, "const a = Land; /* Land */\n");
+	}
 
 	#[test]
 	fn substitutes_unaliased_reexport_names_and_specifier() {

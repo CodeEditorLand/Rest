@@ -37,17 +37,26 @@ pub(in crate::Bundle::Workbench) fn Fn(Staging:&Path, Out:&Path) -> Result<()> {
 		match std::fs::rename(Staging, Out) {
 			Ok(()) => {
 				if let Err(Cause) = Remove_Path::Fn(&Previous) {
-					eprintln!(
-						"warn: previous bundle {} not removed: {Cause}",
-						Previous.display()
+					Hosted::BestEffort_Stderr!(
+						"warn: previous bundle {} not removed: {Cause}\n",
+						Previous.display(),
 					);
 				}
 			},
 
 			Err(Cause) => {
-				let _ = std::fs::rename(&Previous, Out);
+				return Err(match std::fs::rename(&Previous, Out) {
+					Ok(()) => anyhow!("publish {}: {Cause}", Out.display()),
 
-				return Err(anyhow!("publish {}: {Cause}", Out.display()));
+					Err(Rollback) => {
+						anyhow!(
+							"publish {}: {Cause}; restoring previous {} failed: \
+						 {Rollback}",
+							Out.display(),
+							Previous.display()
+						)
+					},
+				});
 			},
 		}
 	} else {

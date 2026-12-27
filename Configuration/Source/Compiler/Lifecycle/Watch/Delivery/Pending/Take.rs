@@ -12,7 +12,7 @@
 impl Pending {
 	/// Take the coalesced event, if one is waiting.
 	pub(crate) fn Take(&self) -> Option<notify::Result<notify::Event>> {
-		self.Slot.lock().unwrap().take()
+		self.Slot.lock().unwrap_or_else(Hosted::Poison::Recover::Fn).take()
 	}
 }
 

@@ -1,4 +1,4 @@
-use super::{Digest, State};
+use super::Digest;
 
 /// Standard SHA-256 vectors, including empty, one-block and two-block messages.
 #[test]
@@ -24,24 +24,14 @@ fn Known_Vectors() {
 	);
 }
 
-/// Absorbing the same bytes in arbitrary chunk sizes yields the one-shot
-/// digest.
+/// The cache key owner stays byte-identical to the shared digest owner for
+/// every input length around the SHA-256 block boundaries.
 #[test]
-fn Chunked_Updates_Match_One_Shot() {
-	let Bytes:Vec<u8> = (0..1_000u32).map(|Each| (Each % 251) as u8).collect();
+fn Delegates_To_Hosted_Digest() {
+	for Length in [0usize, 1, 3, 55, 56, 63, 64, 65, 128, 1_000] {
+		let Bytes:Vec<u8> =
+			(0..Length).map(|Each| (Each % 251) as u8).collect();
 
-	let Expected = Digest(&Bytes);
-
-	for Size in [1usize, 3, 7, 55, 56, 63, 64, 65, 128] {
-		let mut State = State::New();
-
-		for Chunk in Bytes.chunks(Size) {
-			State.Update(Chunk);
-		}
-
-		let Hex:String =
-			State.Finish().iter().map(|Byte| format!("{Byte:02x}")).collect();
-
-		assert_eq!(Hex, Expected, "chunk size {Size}");
+		assert_eq!(Digest(&Bytes), Hosted::Digest::Bytes::Fn(&Bytes));
 	}
 }

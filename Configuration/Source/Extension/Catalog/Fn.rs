@@ -59,21 +59,11 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 
 		Scanned += 1;
 
-		let Manifest = Directory.join("package.json");
+		let Some(Parsed) = crate::Modules::Manifest::Read_At(&Directory) else {
+			Skipped += 1;
 
-		let Raw =
-			R!(Take_Ok_Or(std::fs::read_to_string(&Manifest), Each, _, {
-				Skipped += 1;
-
-				continue;
-			}));
-
-		let Parsed:Value =
-			R!(Take_Ok_Or(serde_json::from_str(&Raw), Each, _, {
-				Skipped += 1;
-
-				continue;
-			}));
+			continue;
+		};
 
 		let Text = |Key:&str| -> Option<String> {
 			Parsed
@@ -99,18 +89,16 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 		// extension's top-level manifest, so fold them into the row or package
 		// placement never stages them and the forked server exits with
 		// MODULE_NOT_FOUND.
-		let ServerManifest = Directory.join("server").join("package.json");
-
-		if let Ok(Raw) = std::fs::read_to_string(&ServerManifest) {
-			if let Ok(Server) = serde_json::from_str::<Value>(&Raw) {
-				for Dependency in Dependencies_Of::Fn(&Server) {
-					if !Dependencies.contains(&Dependency) {
-						Dependencies.push(Dependency);
-					}
+		if let Some(Server) =
+			crate::Modules::Manifest::Read_At(&Directory.join("server"))
+		{
+			for Dependency in Dependencies_Of::Fn(&Server) {
+				if !Dependencies.contains(&Dependency) {
+					Dependencies.push(Dependency);
 				}
-
-				Dependencies.sort();
 			}
+
+			Dependencies.sort();
 		}
 
 		let ID = format!("{}.{}", Publisher, ExtensionName);
@@ -150,8 +138,6 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 }
 
 use std::path::Path;
-
-use serde_json::Value;
 
 use crate::Layout;
 use super::{Dependencies_Of, Outcome::Struct as Outcome};

@@ -12,6 +12,18 @@ pub(crate) fn Fn() -> Option<String> {
 		Land_Program_Embedded,
 	);
 
+	static CACHE:LazyLock<Mutex<Option<(String, Option<String>)>>> =
+		LazyLock::new(|| Mutex::new(None));
+
+	let mut Cached =
+		CACHE.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+
+	if let Some((Source, Result)) = Cached.as_ref() {
+		if Source == &Program {
+			return Result.clone();
+		}
+	}
+
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
@@ -21,16 +33,23 @@ pub(crate) fn Fn() -> Option<String> {
 	);
 
 	if Parsed.diagnostics.has_errors() {
+		*Cached = Some((Program, None));
+
 		return None;
 	}
 
-	let (Start, End) = crate::Rewrite::Ast::Method_Span::Fn(
+	let Result = crate::Rewrite::Ast::Method_Span::Fn(
 		&Parsed.program,
 		"_connectToDirectProxy",
-	)?;
+	)
+	.and_then(|(Start, End)| Program.get(Start..End).map(str::to_string));
 
-	Program.get(Start..End).map(str::to_string)
+	*Cached = Some((Program, Result.clone()));
+
+	Result
 }
+
+use std::sync::{LazyLock, Mutex};
 
 use oxc_allocator::Allocator;
 use oxc_span::SourceType;

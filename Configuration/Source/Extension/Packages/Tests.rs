@@ -815,3 +815,83 @@ fn ScopedConflictIsPlacedUnderTheExtensionAndCached() {
 		b"exports.Scoped = 1;\n"
 	);
 }
+
+#[test]
+fn Requirements_Are_Derived_From_Rows_Runtime_And_Aliases_Once() {
+	let Row = |Directory:&str, Dependencies:&[&str]| {
+		Store::Interface::Extension::Type {
+			Browser:None,
+			Dependencies:Dependencies
+				.iter()
+				.map(|Each| (*Each).to_string())
+				.collect(),
+			Derivation:String::from("test"),
+			Directory:Directory.to_string(),
+			ID:format!("test.{Directory}"),
+			Main:None,
+			Name:Directory.to_string(),
+			Publisher:String::from("test"),
+			Version:String::from("0.0.0"),
+		}
+	};
+
+	let Rows = vec![
+		Row("ext-a", &["shared@^1.0.0", "@scope/lib@2.0.0"]),
+		Row("skip-me", &["ignored@1.0.0"]),
+	];
+
+	let Excluded = vec![String::from("skip-me")];
+
+	let Runtime = vec![(String::from("telemetry-dep"), String::from("3.4.8"))];
+
+	let Shared = vec![
+		(String::from("@typescript/typescript6"), String::from("typescript")),
+		(String::from("alias-only"), String::from("placed-only")),
+	];
+
+	let (Requirements, Aliases) =
+		Plan_Requirements(&Rows, &Excluded, &Runtime, &Shared, |Name| {
+			matches!(Name, "@typescript/typescript6" | "placed-only")
+		});
+
+	assert!(Requirements.iter().any(|Each| {
+		Each.Name == "shared"
+			&& Each.Range == "^1.0.0"
+			&& Each.Scope.as_deref() == Some("ext-a")
+	}));
+
+	assert!(Requirements.iter().any(|Each| {
+		Each.Name == "@scope/lib"
+			&& Each.Range == "2.0.0"
+			&& Each.Scope.as_deref() == Some("ext-a")
+	}));
+
+	assert!(Requirements.iter().any(|Each| {
+		Each.Name == "telemetry-dep"
+			&& Each.Range == "3.4.8"
+			&& Each.Scope.is_none()
+	}));
+
+	assert!(
+		Requirements.iter().all(|Each| Each.Name != "ignored"),
+		"an excluded extension's packages stay out of the closure"
+	);
+
+	assert!(Requirements.iter().any(|Each| {
+		Each.Name == "@typescript/typescript6"
+			&& Each.Range == "*"
+			&& Each.Scope.is_none()
+	}));
+
+	assert!(Requirements.iter().any(|Each| {
+		Each.Name == "placed-only" && Each.Range == "*" && Each.Scope.is_none()
+	}));
+
+	assert_eq!(
+		Aliases,
+		vec![(
+			String::from("@typescript/typescript6"),
+			String::from("typescript")
+		)]
+	);
+}

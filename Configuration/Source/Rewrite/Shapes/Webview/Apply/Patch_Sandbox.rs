@@ -10,12 +10,9 @@ pub(crate) fn Fn(Text:&str, Pattern:&str, Label:&str) -> Step {
 		false => {},
 	}
 
-	let Replacement =
-		Hosted::Markdown::Block::FenceBody::Fn(Sandbox_Replacement);
+	let Comment = Sandbox_Comment();
 
-	let Comment = Replacement.trim_end();
-
-	let Compiled = match Regex::new(Pattern) {
+	let Compiled = match Compiled_For(Pattern) {
 		Ok(Each) => Each,
 
 		Err(Cause) => {
@@ -28,15 +25,32 @@ pub(crate) fn Fn(Text:&str, Pattern:&str, Label:&str) -> Step {
 
 	match Compiled.find(Text) {
 		Some(Found) => {
-			let mut Next = String::with_capacity(Text.len() + Comment.len());
+			let Edit = match Syntactic::Text::Patch::Edit::Struct::New(
+				Text,
+				Found.start(),
+				Found.end(),
+				Comment,
+			) {
+				Ok(Each) => Each,
 
-			Next.push_str(&Text[..Found.start()]);
+				Err(Cause) => {
+					return Step::Refused(format!(
+						"webview sandbox strip ({}): patch refused: {Cause:?}",
+						Label
+					));
+				},
+			};
 
-			Next.push_str(Comment);
+			match Syntactic::Text::Patch::Fn::Fn(Text, &[Edit]) {
+				Ok(Next) => Step::Applied(Next),
 
-			Next.push_str(&Text[Found.end()..]);
-
-			Step::Applied(Next)
+				Err(Cause) => {
+					Step::Refused(format!(
+						"webview sandbox strip ({}): patch refused: {Cause:?}",
+						Label
+					))
+				},
+			}
 		},
 
 		None => {
@@ -48,10 +62,34 @@ pub(crate) fn Fn(Text:&str, Pattern:&str, Label:&str) -> Step {
 	}
 }
 
+/// Compile one sandbox pattern once per distinct pattern text.
+fn Compiled_For(Pattern:&str) -> Result<Regex, String> {
+	static CACHE:LazyLock<Mutex<HashMap<String, Result<Regex, String>>>> =
+		LazyLock::new(|| Mutex::new(HashMap::new()));
+
+	let mut Cache =
+		CACHE.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+
+	if let Some(Entry) = Cache.get(Pattern) {
+		return Entry.clone();
+	}
+
+	let Entry = Regex::new(Pattern).map_err(|Cause| Cause.to_string());
+
+	Cache.insert(Pattern.to_string(), Entry.clone());
+
+	Entry
+}
+
+use std::{
+	collections::HashMap,
+	sync::{LazyLock, Mutex},
+};
+
 use regex::Regex;
 
 use crate::Rewrite::Shapes::Webview::{
 	Contract::Marker_Sandbox::Const as Marker_Sandbox,
-	Patch::Sandbox_Replacement::Const as Sandbox_Replacement,
+	Patch::Sandbox_Replacement::Comment as Sandbox_Comment,
 	ServiceWorker::Step::Enum as Step,
 };

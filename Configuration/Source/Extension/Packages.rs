@@ -94,9 +94,43 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 
 	let Excluded = crate::Artifact::Server::Candidate::Excluded::Fn();
 
+	let Runtime = Runtime_Dependencies();
+
+	let Shared = crate::Extension::Catalog::Shared::Fn(
+		&crate::Layout::Default::Fn::Fn(),
+	);
+
+	let (Requirements, Shared) = Plan_Requirements(
+		&Rows,
+		&Excluded,
+		&Runtime,
+		&Shared,
+		crate::Modules::Resolves::Fn,
+	);
+	let Root = Path::new(Paths.Target).join(Paths.Extension);
+
+	let Context = Rest_Cache::Context::For_Target(Path::new(Paths.Target));
+
+	Place(&Requirements, &Root, &Shared, Context.as_ref())
+}
+
+/// Derive the placement requirements and shared aliases from the extension
+/// rows, Rest's runtime-only metadata and the pinned editor aliases.
+///
+/// Pure: the same function feeds cached and uncached placement, the Reactor
+/// and non-Reactor builds, and any future variant that places the built-ins.
+/// `Installed` answers whether a package name resolves from the workspace
+/// `node_modules` roots (the alias preference rule).
+pub(crate) fn Plan_Requirements(
+	Rows:&[Store::Interface::Extension::Type],
+	Excluded:&[String],
+	Runtime:&[(String, String)],
+	Shared:&[(String, String)],
+	Installed:impl Fn(&str) -> bool,
+) -> (Vec<crate::Modules::Place::Requirement>, Vec<(String, String)>) {
 	let mut Requirements:Vec<crate::Modules::Place::Requirement> = Vec::new();
 
-	for Row in &Rows {
+	for Row in Rows {
 		if Excluded.iter().any(|Each| Each == &Row.Directory) {
 			continue;
 		}
@@ -108,25 +142,10 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 		};
 
 		for Dependency in &Row.Dependencies {
-			let (Name, Range) = match Dependency.rsplit_once('@') {
-				Some((Name, Range)) if !Name.is_empty() => {
-					(Name.to_string(), Range.to_string())
-				},
+			let (Name, Range) =
+				crate::Modules::Manifest::Parse_Spec(Dependency);
 
-				_ => (Dependency.clone(), String::from("*")),
-			};
-
-			if !Requirements.iter().any(|Each| {
-				Each.Name == Name && Each.Range == Range && Each.Scope == Scope
-			}) {
-				Requirements.push(crate::Modules::Place::Requirement {
-					Name,
-
-					Range,
-
-					Scope:Scope.clone(),
-				});
-			}
+			Add_Exact(&mut Requirements, Name, Range, Scope.clone());
 		}
 	}
 
@@ -135,18 +154,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 	// the closure. Rest's own manifest declares those edges under
 	// `landRuntimeDependencies`; they become shared (unscoped) requirements so
 	// the package is hoisted beside the extensions that load it.
-	for (Name, Range) in Runtime_Dependencies() {
-		if !Requirements.iter().any(|Each| {
-			Each.Name == Name && Each.Range == Range && Each.Scope.is_none()
-		}) {
-			Requirements.push(crate::Modules::Place::Requirement {
-				Name,
-
-				Range,
-
-				Scope:None,
-			});
-		}
+	for (Name, Range) in Runtime {
+		Add_Exact(&mut Requirements, Name.clone(), Range.clone(), None);
 	}
 
 	// Packages the pinned editor aliases to another directory name (the
@@ -156,23 +165,21 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 	// for Land's own tooling (for example `typescript@7`, the native compiler
 	// without the classic compiler API), so a distribution under the placed
 	// name wins only when the pinned target is not installed.
-	let mut Shared:Vec<(String, String)> = Vec::new();
+	let mut Aliases:Vec<(String, String)> = Vec::new();
 
-	for (Package, Alias) in
-		crate::Extension::Catalog::Shared::Fn(&crate::Layout::Default::Fn::Fn())
-	{
-		let Target_Installed = crate::Modules::Resolves::Fn(&Package);
+	for (Package, Alias) in Shared {
+		let Target_Installed = Installed(Package);
 
-		let Alias_Installed = crate::Modules::Resolves::Fn(&Alias);
+		let Alias_Installed = Installed(Alias);
 
 		match Target_Installed || !Alias_Installed {
 			false => {
 				if !Requirements
 					.iter()
-					.any(|Each| Each.Name == Alias && Each.Scope.is_none())
+					.any(|Each| &Each.Name == Alias && Each.Scope.is_none())
 				{
 					Requirements.push(crate::Modules::Place::Requirement {
-						Name:Alias,
+						Name:Alias.clone(),
 
 						Range:String::from("*"),
 
@@ -184,7 +191,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 			true => {
 				if !Requirements
 					.iter()
-					.any(|Each| Each.Name == Package && Each.Scope.is_none())
+					.any(|Each| &Each.Name == Package && Each.Scope.is_none())
 				{
 					Requirements.push(crate::Modules::Place::Requirement {
 						Name:Package.clone(),
@@ -195,7 +202,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 					});
 				}
 
-				Shared.push((Package, Alias));
+				Aliases.push((Package.clone(), Alias.clone()));
 			},
 		}
 	}
@@ -204,11 +211,28 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 		(&A.Name, &A.Range, &A.Scope).cmp(&(&B.Name, &B.Range, &B.Scope))
 	});
 
-	let Root = Path::new(Paths.Target).join(Paths.Extension);
+	(Requirements, Aliases)
+}
 
-	let Context = Rest_Cache::Context::For_Target(Path::new(Paths.Target));
+/// Add one requirement unless the exact `(name, range, scope)` is already
+/// present.
+fn Add_Exact(
+	Requirements:&mut Vec<crate::Modules::Place::Requirement>,
+	Name:String,
+	Range:String,
+	Scope:Option<String>,
+) {
+	if Requirements.iter().any(|Each| {
+		Each.Name == Name && Each.Range == Range && Each.Scope == Scope
+	}) {
+		return;
+	}
 
-	Place(&Requirements, &Root, &Shared, Context.as_ref())
+	Requirements.push(crate::Modules::Place::Requirement {
+		Name,
+		Range,
+		Scope,
+	});
 }
 
 /// Place one runtime package closure through the content-addressed cache when
@@ -238,22 +262,30 @@ pub(crate) fn Place(
 ///
 /// Reads the manifest from the run's working directory first (the Rest crate
 /// root for a build), then from the compile-time crate root. An absent or
-/// unparseable manifest contributes no edges.
-fn Runtime_Dependencies() -> Vec<(String, String)> {
+/// unparseable manifest contributes no edges. The metadata is declarative and
+/// parsed once per process; browser bundling reads the same table, so the
+/// telemetry edge has one source.
+pub(crate) fn Runtime_Dependencies() -> Vec<(String, String)> {
+	static CACHED:OnceLock<Vec<(String, String)>> = OnceLock::new();
+
+	CACHED.get_or_init(Read_Runtime_Dependencies).clone()
+}
+
+/// Read `landRuntimeDependencies` from the first readable manifest that
+/// declares a non-empty map.
+fn Read_Runtime_Dependencies() -> Vec<(String, String)> {
 	for Candidate in
 		["package.json", concat!(env!("CARGO_MANIFEST_DIR"), "/package.json")]
 	{
-		let Ok(Raw) = std::fs::read_to_string(Candidate) else {
-			continue;
-		};
-
-		let Ok(Parsed) = serde_json::from_str::<serde_json::Value>(&Raw) else {
-			continue;
-		};
-
-		let Some(Map) =
-			R!(Parsed |> Key("landRuntimeDependencies") |> Objected)
+		let Some(Parsed) = crate::Modules::Manifest::Read(Path::new(Candidate))
 		else {
+			continue;
+		};
+
+		let Some(Map) = crate::Modules::Manifest::Object(
+			&Parsed,
+			"landRuntimeDependencies",
+		) else {
 			continue;
 		};
 
@@ -273,13 +305,12 @@ fn Runtime_Dependencies() -> Vec<(String, String)> {
 
 	Vec::new()
 }
-
 /// Content-addressed reuse for the placed runtime package tree.
 mod Incremental;
 
 #[cfg(test)]
 mod Tests;
 
-use std::path::Path;
+use std::{path::Path, sync::OnceLock};
 
 use crate::{Compiler::BuildCache::Cache as Rest_Cache, Layout};

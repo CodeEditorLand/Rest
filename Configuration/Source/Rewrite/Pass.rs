@@ -4,6 +4,8 @@ pub mod Asset;
 
 pub mod Builtin;
 
+pub mod ExtHostApiBinding;
+
 pub mod Icon;
 
 pub mod Filesystem;

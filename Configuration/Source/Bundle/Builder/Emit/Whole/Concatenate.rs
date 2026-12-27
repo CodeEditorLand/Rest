@@ -6,17 +6,17 @@
 //!   into one version-3 map for the concatenated output. Each chunk carries its
 //!   raw map JSON and the final generated line for each original generated
 //!   line; segments from lines that `Shake` dropped are omitted.
-//! - `MUST` shift every source and name index by the chunk's offset, rewrite
-//!   the delta-encoded VLQ fields, and honour a chunk's `sourceRoot` by
-//!   applying it to its sources.
+//! - `MUST` shift every source and name index by the chunk's offset, let
+//!   `oxc_sourcemap` decode the input VLQ and encode the combined VLQ, and
+//!   honour a chunk's `sourceRoot` by applying it to its sources.
 //! - `MUST` return `None` when no chunk had a usable map, and ignore a chunk
 //!   whose map is absent, malformed or not version 3.
 //!
 //! ## Limits
 //!
 //! - Only mappings, sources, sourcesContent, names and sourceRoot are combined;
-//!   other map fields (`x_google_ignoreList`, custom extensions) are not
-//!   carried over.
+//!   other map fields (`x_google_ignoreList`, scopes, custom extensions) are
+//!   not carried over.
 //! - The output has no `sourceRoot`; each chunk's root is folded into its
 //!   source names.
 //! - Segments on generated lines dropped by `Shake` are omitted, while the
@@ -39,245 +39,53 @@ pub(super) struct Chunk {
 	pub(super) Shaken:bool,
 }
 
-/// One decoded mapping segment in combined coordinates.
-struct Segment {
-	Column:i64,
-
-	Source:i64,
-
-	Original_Line:i64,
-
-	Original_Column:i64,
-
-	Name:Option<i64>,
-}
-
 /// Combine the per-chunk maps into one map for `File`.
 pub(super) fn Fn(Chunks:&[Chunk], File:&str) -> Option<String> {
-	let mut Sources:Vec<String> = Vec::new();
-
-	let mut Contents:Vec<serde_json::Value> = Vec::new();
-
-	let mut Names:Vec<String> = Vec::new();
-
-	let mut Has_Content = false;
-
 	let mut Any = false;
 
-	let mut Lines:std::collections::BTreeMap<usize, Vec<Segment>> =
-		std::collections::BTreeMap::new();
+	let mut Names:Vec<Cow<'static, str>> = Vec::new();
+
+	let mut Sources:Vec<Option<Cow<'static, str>>> = Vec::new();
+
+	let mut Contents:Vec<Option<Cow<'static, str>>> = Vec::new();
+
+	let mut Tokens:Vec<Token> = Vec::new();
 
 	for Chunk in Chunks {
 		let Some(Raw) = Chunk.Map.as_deref() else {
 			continue;
 		};
 
-		let Ok(Value) = serde_json::from_str::<serde_json::Value>(Raw) else {
+		// `oxc_sourcemap` is the one VLQ codec: it rejects a malformed map,
+		// an unsupported version and an invalid source/name reference.
+		let Ok(Map) = SourceMap::from_json_string(Raw) else {
 			continue;
 		};
 
-		if R!(Value |> Key("version") |> Numbered) != Some(3) {
+		let Map_Sources:Vec<Option<&str>> = Map.get_sources().collect();
+
+		if Map_Sources.iter().any(Option::is_none) {
 			continue;
 		}
 
-		let Some(Source_List) = R!(Value |> Key("sources") |> Listed) else {
-			continue;
-		};
+		let Map_Names:Vec<&str> = Map.get_names().collect();
 
-		let Some(Mappings) = R!(Value |> Key("mappings") |> Texted) else {
-			continue;
-		};
+		let Map_Contents:Vec<Option<&str>> =
+			Map.get_source_contents().collect();
 
-		let Some(Map_Sources) = Source_List
-			.iter()
-			.map(|Each| Each.as_str().map(str::to_string))
-			.collect::<Option<Vec<_>>>()
-		else {
-			continue;
-		};
+		let Root = Map.get_source_root().unwrap_or("");
 
-		let Map_Names = match R!(Value |> Key("names") |> Listed) {
-			Some(List) => {
-				let Some(Names) = List
-					.iter()
-					.map(|Each| Each.as_str().map(str::to_string))
-					.collect::<Option<Vec<_>>>()
-				else {
-					continue;
-				};
+		let Source_Offset = Sources.len() as u32;
 
-				Names
-			},
+		let Name_Offset = Names.len() as u32;
 
-			None => Vec::new(),
-		};
-
-		let Map_Contents =
-			R!(Value |> Key("sourcesContent") |> Listed |> Clone);
-
-		let Root = R!(Texted(Value, "sourceRoot", ""));
-
-		let mut Local:Vec<(usize, Segment)> = Vec::new();
-
-		let mut Source_Index:i64 = 0;
-
-		let mut Original_Line:i64 = 0;
-
-		let mut Original_Column:i64 = 0;
-
-		let mut Name_Index:i64 = 0;
-
-		let mut Valid = true;
-
-		for (Line_Index, Line_Text) in Mappings.split(';').enumerate() {
-			let mut Generated_Column:i64 = 0;
-
-			let Final_Line = match Chunk.Lines.get(Line_Index) {
-				Some(Some(Line)) => Some(*Line),
-
-				Some(None) => None,
-
-				None => {
-					match Chunk.Shaken {
-						true => None,
-
-						false => Some(Chunk.Offset + Line_Index),
-					}
-				},
-			};
-
-			if Line_Text.is_empty() {
-				continue;
-			}
-
-			for Text in Line_Text.split(',') {
-				if Text.is_empty() {
-					continue;
-				}
-
-				let Some(Fields) = Decode(Text) else {
-					Valid = false;
-
-					break;
-				};
-
-				if Fields.is_empty() {
-					continue;
-				}
-
-				Generated_Column += Fields[0];
-
-				let Mapped = if Fields.len() >= 4 {
-					Source_Index += Fields[1];
-
-					Original_Line += Fields[2];
-
-					Original_Column += Fields[3];
-
-					Some((
-						Source_Index,
-						Original_Line,
-						Original_Column,
-						match Fields.len() >= 5 {
-							true => {
-								Name_Index += Fields[4];
-
-								Some(Name_Index)
-							},
-
-							false => None,
-						},
-					))
-				} else {
-					None
-				};
-
-				let Some(Final_Line) = Final_Line else {
-					continue;
-				};
-
-				match Mapped {
-					Some((Source, Orig_Line, Orig_Column, Name)) => {
-						if Source < 0
-							|| Source as usize >= Map_Sources.len()
-							|| Orig_Line < 0
-							|| Orig_Column < 0
-						{
-							continue;
-						}
-
-						let Name = match Name {
-							Some(Name)
-								if Name >= 0
-									&& (Name as usize) < Map_Names.len() =>
-							{
-								Some(Name)
-							},
-
-							_ => None,
-						};
-
-						Local.push((
-							Final_Line,
-							Segment {
-								Column:Generated_Column,
-
-								Source,
-
-								Original_Line:Orig_Line,
-
-								Original_Column:Orig_Column,
-
-								Name,
-							},
-						));
-					},
-
-					None => {
-						if Generated_Column < 0 {
-							continue;
-						}
-
-						Local.push((
-							Final_Line,
-							Segment {
-								Column:Generated_Column,
-
-								Source:-1,
-
-								Original_Line:0,
-
-								Original_Column:0,
-
-								Name:None,
-							},
-						));
-					},
-				}
-			}
-
-			if !Valid {
-				break;
-			}
-		}
-
-		if !Valid {
-			continue;
-		}
-
-		Any = true;
-
-		if Map_Contents.is_some() {
-			Has_Content = true;
-		}
-
-		let Source_Offset = Sources.len() as i64;
-
-		let Name_Offset = Names.len() as i64;
+		let Token_Start = Tokens.len();
 
 		for (Index, Source) in Map_Sources.iter().enumerate() {
-			let Source = match Root.is_empty() || Source.is_empty() {
-				true => Source.clone(),
+			let Source = Source.unwrap_or_default();
+
+			let Folded = match Root.is_empty() || Source.is_empty() {
+				true => Source.to_string(),
 
 				false => {
 					match Root.ends_with('/') || Source.starts_with('/') {
@@ -288,223 +96,131 @@ pub(super) fn Fn(Chunks:&[Chunk], File:&str) -> Option<String> {
 				},
 			};
 
-			Sources.push(Source);
+			Sources.push(Some(Cow::Owned(Folded)));
 
-			// A map without `sourcesContent` contributes `null` rows so the
+			// A map without `sourcesContent` contributes `None` rows so the
 			// array stays aligned with `sources` across chunks.
 			Contents.push(
 				Map_Contents
-					.as_ref()
-					.and_then(|Each| Each.get(Index))
-					.cloned()
-					.unwrap_or(serde_json::Value::Null),
+					.get(Index)
+					.copied()
+					.flatten()
+					.map(|Each| Cow::Owned(Each.to_string())),
 			);
 		}
 
-		Names.extend(Map_Names);
+		Names.extend(
+			Map_Names.iter().map(|Each| Cow::Owned((*Each).to_string())),
+		);
 
-		for (Final_Line, mut Row) in Local {
-			if Row.Source >= 0 {
-				Row.Source += Source_Offset;
+		let Source_Count = Map_Sources.len() as u32;
 
-				if Row.Source as usize >= Sources.len() {
-					continue;
-				}
+		let Name_Count = Map_Names.len() as u32;
 
-				if let Some(Name) = Row.Name {
-					let Shifted = Name + Name_Offset;
+		let mut Valid = true;
 
-					Row.Name = match Shifted >= 0
-						&& (Shifted as usize) < Names.len()
-					{
-						true => Some(Shifted),
+		for Token in Map.get_tokens() {
+			let Original_Line = Token.get_dst_line() as usize;
 
-						false => None,
-					};
-				}
-			}
+			let Final_Line = match Chunk.Lines.get(Original_Line) {
+				Some(Some(Line)) => Some(*Line),
 
-			Lines.entry(Final_Line).or_default().push(Row);
+				Some(None) => None,
+
+				None => {
+					match Chunk.Shaken {
+						true => None,
+
+						false => Some(Chunk.Offset + Original_Line),
+					}
+				},
+			};
+
+			let Some(Final_Line) = Final_Line else {
+				continue;
+			};
+
+			let Source = match Token.get_source_id() {
+				Some(Id) if Id < Source_Count => Some(Id + Source_Offset),
+
+				Some(_) => {
+					Valid = false;
+
+					break;
+				},
+
+				None => None,
+			};
+
+			let Name = match Token.get_name_id() {
+				Some(Id) if Id < Name_Count => Some(Id + Name_Offset),
+
+				Some(_) => {
+					Valid = false;
+
+					break;
+				},
+
+				None => None,
+			};
+
+			let Some(Final_Line) = u32::try_from(Final_Line).ok() else {
+				Valid = false;
+
+				break;
+			};
+
+			Tokens.push(Token::new(
+				Final_Line,
+				Token.get_dst_col(),
+				Token.get_src_line(),
+				Token.get_src_col(),
+				Source,
+				match Source {
+					Some(_) => Name,
+
+					None => None,
+				},
+			));
 		}
+
+		if !Valid {
+			// Drop the unusable chunk's contributions; the other chunks still
+			// combine, matching the historical skip.
+			Sources.truncate(Source_Offset as usize);
+
+			Contents.truncate(Source_Offset as usize);
+
+			Names.truncate(Name_Offset as usize);
+
+			Tokens.truncate(Token_Start);
+
+			continue;
+		}
+
+		Any = true;
 	}
 
 	if !Any {
 		return None;
 	}
 
-	let Max_Line = Lines.keys().next_back().copied().unwrap_or(0);
-
-	let mut Mappings = String::new();
-
-	let mut Previous_Source:i64 = 0;
-
-	let mut Previous_Original_Line:i64 = 0;
-
-	let mut Previous_Original_Column:i64 = 0;
-
-	let mut Previous_Name:i64 = 0;
-
-	for Line in 0..=Max_Line {
-		if Line > 0 {
-			Mappings.push(';');
-		}
-
-		let Some(Rows) = Lines.get_mut(&Line) else {
-			continue;
-		};
-
-		Rows.sort_by_key(|Each| Each.Column);
-
-		let mut Previous_Column:i64 = 0;
-
-		for (Index, Row) in Rows.iter().enumerate() {
-			if Index > 0 {
-				Mappings.push(',');
-			}
-
-			Encode(Row.Column - Previous_Column, &mut Mappings);
-
-			Previous_Column = Row.Column;
-
-			if Row.Source < 0 {
-				continue;
-			}
-
-			Encode(Row.Source - Previous_Source, &mut Mappings);
-
-			Previous_Source = Row.Source;
-
-			Encode(Row.Original_Line - Previous_Original_Line, &mut Mappings);
-
-			Previous_Original_Line = Row.Original_Line;
-
-			Encode(
-				Row.Original_Column - Previous_Original_Column,
-				&mut Mappings,
-			);
-
-			Previous_Original_Column = Row.Original_Column;
-
-			if let Some(Name) = Row.Name {
-				Encode(Name - Previous_Name, &mut Mappings);
-
-				Previous_Name = Name;
-			}
-		}
-	}
-
-	let mut Object = serde_json::Map::new();
-
-	Object.insert("version".to_string(), serde_json::Value::from(3));
-
-	Object.insert(
-		"file".to_string(),
-		serde_json::Value::String(File.to_string()),
+	let Combined = SourceMap::new(
+		Some(Cow::Borrowed(File)),
+		Names,
+		None,
+		Sources,
+		Contents,
+		Tokens.into_boxed_slice(),
+		None,
 	);
 
-	Object.insert(
-		"sources".to_string(),
-		serde_json::Value::Array(
-			Sources.into_iter().map(serde_json::Value::String).collect(),
-		),
-	);
-
-	if Has_Content {
-		Object.insert(
-			"sourcesContent".to_string(),
-			serde_json::Value::Array(Contents),
-		);
-	}
-
-	Object.insert(
-		"names".to_string(),
-		serde_json::Value::Array(
-			Names.into_iter().map(serde_json::Value::String).collect(),
-		),
-	);
-
-	Object.insert("mappings".to_string(), serde_json::Value::String(Mappings));
-
-	serde_json::to_string(&serde_json::Value::Object(Object)).ok()
+	Some(Combined.to_json_string())
 }
 
-/// The base64 VLQ alphabet source maps use.
-const Alphabet:&[u8; 64] =
-	b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+use std::borrow::Cow;
 
-/// Decode one base64 VLQ segment into its signed fields.
-fn Decode(Text:&str) -> Option<Vec<i64>> {
-	let Bytes = Text.as_bytes();
-
-	let mut Out = Vec::new();
-
-	let mut Index = 0usize;
-
-	while Index < Bytes.len() {
-		let mut Value:i64 = 0;
-
-		let mut Shift = 0u32;
-
-		loop {
-			let Byte = *Bytes.get(Index)?;
-
-			Index += 1;
-
-			let Digit = Alphabet.iter().position(|Each| *Each == Byte)? as i64;
-
-			let Continuation = Digit & 32 != 0;
-
-			Value += (Digit & 31) << Shift;
-
-			if !Continuation {
-				break;
-			}
-
-			Shift += 5;
-
-			if Shift > 60 {
-				return None;
-			}
-		}
-
-		let Negative = Value & 1 != 0;
-
-		let Magnitude = Value >> 1;
-
-		Out.push(match Negative {
-			true => -Magnitude,
-
-			false => Magnitude,
-		});
-	}
-
-	Some(Out)
-}
-
-/// Encode one signed field as base64 VLQ.
-fn Encode(Value:i64, Out:&mut String) {
-	let mut Value = match Value < 0 {
-		true => ((-Value) << 1) | 1,
-
-		false => Value << 1,
-	};
-
-	loop {
-		let mut Digit = (Value & 31) as usize;
-
-		Value >>= 5;
-
-		if Value > 0 {
-			Digit |= 32;
-		}
-
-		Out.push(Alphabet[Digit] as char);
-
-		if Value == 0 {
-			break;
-		}
-	}
-}
+use oxc_sourcemap::{SourceMap, Token};
 
 #[cfg(test)]
 mod Tests;

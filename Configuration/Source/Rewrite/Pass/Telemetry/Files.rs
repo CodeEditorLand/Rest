@@ -1,11 +1,14 @@
 //! # Rewrite::Pass::Telemetry::Files
 
-/// Rewrite the 1DS endpoint literals under `Root` to an unreachable host.
+/// Rewrite the 1DS endpoint literals under `Root` to an unreachable host and
+/// the web appender's AMD bundle subpaths to the installed 4.x layout.
 ///
 /// The module is parsed with OXC and only string/template literal values that
-/// contain a declared endpoint are replaced, through `Patch`; a literal that
-/// merely mentions a host in a comment or identifier is not touched. The
-/// marker is then prepended to the rewritten module.
+/// contain a declared endpoint or legacy bundle subpath are replaced, through
+/// `Patch`; a literal that merely mentions a host in a comment or identifier
+/// is not touched. The marker is then prepended to the rewritten module
+/// (unless it already carries it, so a repair of an older marked module does
+/// not double the marker).
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	if Skip {
 		return Report::default();
@@ -17,7 +20,12 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		return Report::default();
 	};
 
-	if Text.contains(Marker) {
+	let Marker_Present = Text.contains(Marker);
+
+	let Legacy_Bundles = Text.contains("bundle/ms.core.min.js")
+		|| Text.contains("bundle/ms.post.min.js");
+
+	if Marker_Present && !Legacy_Bundles {
 		return Report { Written:Vec::new(), Unchanged:1 };
 	}
 
@@ -44,8 +52,8 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	if Collector.Edits.is_empty() {
 		println!(
-			"warn\ttelemetry: {} carries none of the declared 1DS endpoint \
-			 literals; no endpoint was rewritten",
+			"warn\ttelemetry: {} carries none of the declared 1DS endpoint or \
+			 bundle-subpath literals; nothing was rewritten",
 			Path.display()
 		);
 
@@ -56,19 +64,27 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		return Report::default();
 	};
 
-	let Ok(Next) = Patch::Fn::Fn(
-		&Rewritten,
-		&[Patch::Edit::Struct {
-			End:0,
+	let Next = match Marker_Present {
+		true => Rewritten,
 
-			Expected:String::new(),
+		false => {
+			let Ok(Marked) = Patch::Fn::Fn(
+				&Rewritten,
+				&[Patch::Edit::Struct {
+					End:0,
 
-			Replacement:format!("{Marker}\n"),
+					Expected:String::new(),
 
-			Start:0,
-		}],
-	) else {
-		return Report::default();
+					Replacement:format!("{Marker}\n"),
+
+					Start:0,
+				}],
+			) else {
+				return Report::default();
+			};
+
+			Marked
+		},
 	};
 
 	if std::fs::write(&Path, Next).is_ok() {
@@ -104,7 +120,7 @@ impl<'a> Collector<'a> {
 
 		let mut Changed = false;
 
-		for (From, To) in Hosts {
+		for (From, To) in Hosts.iter().chain(Subpaths.iter()) {
 			if Next.contains(From) {
 				Next = Next.replace(From, To);
 
@@ -167,5 +183,6 @@ use crate::{
 		Hosts::Const as Hosts,
 		Marker::Const as Marker,
 		Report::Struct as Report,
+		Subpaths::Const as Subpaths,
 	},
 };

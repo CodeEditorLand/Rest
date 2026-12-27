@@ -27,10 +27,7 @@ pub fn Fn(
 		}
 
 		for Dependency in &Row.Dependencies {
-			let Name = Dependency
-				.rsplit_once('@')
-				.map(|(Name, _)| Name.to_string())
-				.unwrap_or_else(|| Dependency.clone());
+			let (Name, _) = crate::Modules::Manifest::Parse_Spec(Dependency);
 
 			if !Names.contains(&Name) {
 				Names.push(Name);

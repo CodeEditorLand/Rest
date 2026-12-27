@@ -12,16 +12,11 @@
 /// are replaced, through `Rewrite::Ast::Placeholder`, so a token that happens
 /// to appear in ordinary template text is not rewritten by accident.
 pub(crate) fn Fn(Program:&str, Anchor:&str) -> String {
-	let Program = Strip_Header(Program);
-
 	let Host_Invoke = Host_Invoke_Expression();
 
-	Substitute(
+	Substitute_Without_Header(
 		Program,
-		&[
-			(Placeholder_Token, Anchor),
-			(Host_Invoke_Token, Host_Invoke.as_str()),
-		],
+		&[(Placeholder_Token, Anchor), (Host_Invoke_Token, Host_Invoke)],
 	)
 }
 
@@ -43,14 +38,11 @@ use oxc_span::SourceType;
 use crate::{
 	Patch,
 	Rewrite::{
-		Ast::Placeholder::Fn as Substitute,
+		Ast::Placeholder::Fn_Without_Header as Substitute_Without_Header,
 		Shapes::Program::{
 			Contract::Placeholder::Const as Placeholder_Token,
 			Marker::Host_Invoke_Token::Const as Host_Invoke_Token,
-			Render::{
-				Host_Invoke_Expression::Fn as Host_Invoke_Expression,
-				Strip_Header::Fn as Strip_Header,
-			},
+			Render::Host_Invoke_Expression::Fn as Host_Invoke_Expression,
 		},
 	},
 };

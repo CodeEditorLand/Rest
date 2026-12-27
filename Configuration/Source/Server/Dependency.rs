@@ -6,7 +6,11 @@
 //!   String)>>`: reads `Paths.Dependency/package.json`, scans every `.js` file
 //!   under `<Out>/vs` via `Server::File::Fn`, and returns each referenced bare
 //!   package with its declared version range or an empty string when
-//!   undeclared, sorted by package name.
+//!   undeclared, sorted by package name. Packages declared under Rest's own
+//!   manifest `landWorkbenchAssets` are always included (side `Webview`): the
+//!   workbench loads them by URL under `<node_modules>/<name>/...` rather than
+//!   through a bare import specifier, so the AST scan cannot see them, yet they
+//!   must be placed in the tree's root `node_modules`.
 //! - `MUST` take specifiers from the AST via `Reach::Specifiers::Fn`, not from
 //!   a text scan (mechanism: OXC `Visit`).
 //! - `MUST` skip relative or absolute paths, Node builtins (`node:` stripped)
@@ -22,6 +26,9 @@
 //! - Reads only `dependencies`, not `devDependencies` or
 //!   `optionalDependencies`.
 //! - Does not check that a package is installed or resolve its subpath.
+//! - `landWorkbenchAssets` entries carry the declared range from Rest's
+//!   manifest; the upstream manifest's range wins when it also declares the
+//!   package.
 //!
 //! Because: the package set is derived from the tree and the manifest rather
 //! than kept as a hand-maintained list.
@@ -112,7 +119,86 @@ pub fn Fn(
 		}
 	}
 
+	// URL-loaded workbench assets are invisible to the AST specifier scan:
+	// they are addressed as `node_modules/<name>/...` path strings built at
+	// runtime (the language-detection model). Add them as `Webview`-side
+	// packages so the root `node_modules` placement carries them.
+	for (Name, Version) in Workbench_Assets() {
+		match Referenced.get_mut(&Name) {
+			Some(Found) => {
+				if Found.Version.is_empty() {
+					Found.Version = Version;
+				}
+
+				Found.Sides.insert(String::from("Webview"));
+			},
+
+			None => {
+				let mut Sides = BBTreeSet::new();
+
+				Sides.insert(String::from("Webview"));
+
+				let _ = Referenced.insert(
+					Name.clone(),
+					Package::Struct::Struct { Name, Version, Sides },
+				);
+			},
+		}
+	}
+
 	Ok(Referenced.into_iter().map(|(_, Each)| Each).collect())
+}
+
+/// Workbench runtime assets declared in Rest's own manifest under
+/// `landWorkbenchAssets` as `name -> range`.
+///
+/// These are packages the compiled workbench loads by URL under
+/// `node_modules/<name>/...` (for example
+/// `@vscode/vscode-languagedetection/dist/lib/index.js`, its `model/*` files
+/// and `vscode-regexp-languagedetection/dist/index.js`), not through a bare
+/// import specifier, so the AST scan in `Fn` cannot discover them. Reading the
+/// table from Rest's manifest keeps the list declarative and in one place,
+/// like `landRuntimeDependencies`.
+pub(crate) fn Workbench_Assets() -> Vec<(String, String)> {
+	static CACHED:std::sync::OnceLock<Vec<(String, String)>> =
+		std::sync::OnceLock::new();
+
+	CACHED.get_or_init(Read_Workbench_Assets).clone()
+}
+
+/// Read `landWorkbenchAssets` from the first readable manifest that declares
+/// a non-empty map (the run's working directory, then Rest's crate root).
+fn Read_Workbench_Assets() -> Vec<(String, String)> {
+	for Candidate in
+		["package.json", concat!(env!("CARGO_MANIFEST_DIR"), "/package.json")]
+	{
+		let Some(Parsed) =
+			crate::Modules::Manifest::Read(std::path::Path::new(Candidate))
+		else {
+			continue;
+		};
+
+		let Some(Map) =
+			crate::Modules::Manifest::Object(&Parsed, "landWorkbenchAssets")
+		else {
+			continue;
+		};
+
+		let mut Out:Vec<(String, String)> = Map
+			.iter()
+			.filter_map(|(Name, Range)| {
+				Range.as_str().map(|Range| (Name.clone(), Range.to_string()))
+			})
+			.collect();
+
+		if !Out.is_empty() {
+			Out.sort();
+
+			return Out;
+		}
+	}
+
+	Vec::new()
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};

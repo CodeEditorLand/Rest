@@ -30,13 +30,7 @@ impl Const {
 				}
 			},
 
-			Self::Text(Each) => {
-				let mut Codegen = oxc_codegen::Codegen::new();
-
-				Codegen.print_string(Each);
-
-				Codegen.into_source_text()
-			},
+			Self::Text(Each) => Syntactic::TypeScript::Emit::String::Fn(Each),
 
 			Self::Null => String::from("null"),
 

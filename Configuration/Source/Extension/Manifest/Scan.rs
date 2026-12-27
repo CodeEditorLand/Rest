@@ -37,15 +37,7 @@ pub(super) fn Fn(Base:&Path) -> Vec<Found> {
 			_ => return None,
 		};
 
-		let Raw = Compositional::Recover! {
-			Result: std::fs::read_to_string(Directory.join("package.json")),
-			Miss: return None,
-		};
-
-		let mut Manifest:Value = Compositional::Recover! {
-			Result: serde_json::from_str(&Raw),
-			Miss: return None,
-		};
+		let mut Manifest:Value = crate::Modules::Manifest::Read_At(Directory)?;
 
 		// `package.nls.json` holds the strings a manifest refers to as
 		// `%key%`. Resolved here rather than at read time by the consumer,

@@ -17,7 +17,6 @@
 
 /// The host OS in `process.platform` spelling.
 pub(crate) fn OS() -> &'static str {
-
 	match std::env::consts::OS {
 		"macos" => "darwin",
 
@@ -29,7 +28,6 @@ pub(crate) fn OS() -> &'static str {
 
 /// The host CPU architecture in `process.arch` spelling.
 pub(crate) fn Architecture() -> &'static str {
-
 	match std::env::consts::ARCH {
 		"aarch64" => "arm64",
 
@@ -43,11 +41,8 @@ pub(crate) fn Architecture() -> &'static str {
 
 /// The C library an optional native package would link against.
 pub(crate) fn Libc() -> &'static str {
-
 	if cfg!(target_env = "musl") { "musl" } else { "glibc" }
 }
 
 /// The host platform directory name (`darwin-arm64`, `linux-x64`, ...).
-pub(crate) fn Fn() -> String {
-	format!("{}-{}", OS(), Architecture())
-}
+pub(crate) fn Fn() -> String { format!("{}-{}", OS(), Architecture()) }

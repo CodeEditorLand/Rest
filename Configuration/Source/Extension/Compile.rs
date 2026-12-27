@@ -107,12 +107,9 @@ async fn Run(
 			continue;
 		}
 
-		let Parsed:Value = R!(Take_Ok_Or(
-			serde_json::from_str(&Read!(&Manifest)),
-			Each,
-			_,
-			continue
-		));
+		let Some(Parsed) = crate::Modules::Manifest::Read_At(&Directory) else {
+			continue;
+		};
 
 		let DirectoryName = Directory
 			.file_name()
@@ -283,11 +280,11 @@ struct Server_Tree {
 fn Server_Project(Directory:&Path) -> Option<Server_Tree> {
 	let Server = Directory.join("server");
 
-	let Raw = std::fs::read_to_string(Server.join("package.json")).ok()?;
+	let Parsed = crate::Modules::Manifest::Read_At(&Server)?;
 
-	let Parsed:Value = serde_json::from_str(&Raw).ok()?;
+	let Main = crate::Modules::Manifest::Text(&Parsed, "main")?;
 
-	let Main = R!(Parsed |> Key("main") |> Texted)?.trim();
+	let Main = Main.trim();
 
 	let Relative = Hosted::Path::Module::Fn(Main);
 
@@ -460,12 +457,9 @@ async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
 			continue;
 		}
 
-		let Parsed:Value = R!(Take_Ok_Or(
-			serde_json::from_str(&Read!(&Manifest)),
-			Each,
-			_,
-			continue
-		));
+		let Some(Parsed) = crate::Modules::Manifest::Read_At(&Directory) else {
+			continue;
+		};
 
 		let DirectoryName = Directory
 			.file_name()
@@ -1010,7 +1004,6 @@ use std::{
 };
 
 use anyhow::Result;
-use serde_json::Value;
 
 use crate::{Compiler::BuildCache::Cache as Rest_Cache, Layout};
 use super::Manifest::Roots;

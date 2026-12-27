@@ -20,7 +20,8 @@
 //!
 //! - `Metric.Error` is incremented for a failed compile; `Count`, `Elapsed` and
 //!   `Waiting` are updated only for a successful one.
-//! - Lock poisoning panics at `self.Metric.lock().unwrap()`.
+//! - A poisoned metric mutex is recovered through `Hosted::Poison::Recover::Fn`
+//!   rather than turning one panic into a cascading lock panic.
 
 impl Struct {
 	/// Compile one source text into the given output path.
@@ -33,10 +34,6 @@ impl Struct {
 	///
 	/// Returns an error when parsing, transforming, code generation or writing
 	/// the output or map fails.
-	///
-	/// # Panics
-	///
-	/// Panics when the shared metric mutex is poisoned.
 	pub fn Compile(
 		&self,
 
@@ -56,10 +53,6 @@ impl Struct {
 	///
 	/// Returns an error when parsing, transforming, code generation or writing
 	/// the output or map fails.
-	///
-	/// # Panics
-	///
-	/// Panics when the shared metric mutex is poisoned.
 	#[cfg(feature = "RestReactorBuild")]
 	pub fn CompileRebased(
 		&self,
@@ -145,7 +138,10 @@ impl Struct {
 				// looks exactly like a build whose files got slower.
 				let LockStarted = std::time::Instant::now();
 
-				let mut Totals = self.Metric.lock().unwrap();
+				let mut Totals = self
+					.Metric
+					.lock()
+					.unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 				let Waited = LockStarted.elapsed();
 
@@ -160,7 +156,10 @@ impl Struct {
 		})();
 
 		if Result.is_err() {
-			self.Metric.lock().unwrap().Error += 1;
+			self.Metric
+				.lock()
+				.unwrap_or_else(Hosted::Poison::Recover::Fn)
+				.Error += 1;
 		}
 
 		Result

@@ -720,7 +720,13 @@ fn Full_Corpus_Compiles_When_Upstream_Is_Present() {
 
 	let Directory = tempfile::tempdir().expect("temp out");
 
-	let Out = Directory.path().join("out");
+	let Out = match std::env::var_os("LAND_TEST_FULL_CORPUS_OUT") {
+		Some(Kept) => std::path::PathBuf::from(Kept),
+
+		None => Directory.path().join("out"),
+	};
+
+	std::fs::create_dir_all(&Out).expect("full corpus output directory");
 
 	let Out_Text = Out.to_string_lossy().into_owned();
 

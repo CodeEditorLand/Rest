@@ -19,7 +19,8 @@
 //!
 //! - A failed compile increments `Metric.Error` only; `Count`, `Elapsed` and
 //!   `Waiting` are updated for successful compiles.
-//! - Lock poisoning panics at `self.Metric.lock().unwrap()`.
+//! - A poisoned metric mutex is recovered through `Hosted::Poison::Recover::Fn`
+//!   so one panic does not cascade into every later compile.
 
 /// The build script's content-addressed compile cache, for library tests.
 pub mod BuildCache;

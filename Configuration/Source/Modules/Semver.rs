@@ -91,7 +91,6 @@ pub(in crate::Modules) fn Satisfies(
 
 /// A trimmed range; an empty range is unconstrained.
 pub(crate) fn Normalize_Range(Range:&str) -> String {
-
 	let Trimmed = Range.trim();
 
 	match Trimmed.is_empty() {
@@ -104,7 +103,6 @@ pub(crate) fn Normalize_Range(Range:&str) -> String {
 /// Whether `Range` accepts the installed `Version`; an unparseable range or
 /// an unversioned package is accepted conservatively.
 pub(crate) fn Accepts(Range:&str, Version:Option<&str>) -> bool {
-
 	match Version {
 		Some(Version) => Satisfies(Range, Version).unwrap_or(true),
 
@@ -116,7 +114,6 @@ pub(crate) fn Accepts(Range:&str, Version:Option<&str>) -> bool {
 /// a leading `=` or `v`), so a prerelease pin such as `0.0.2-205` prefers
 /// `0.0.2-205` over another suffix with the same numeric core.
 pub(crate) fn Exact_Pin(Range:&str, Version:&str) -> bool {
-
 	let Range = Range.trim();
 
 	let Range = Range.strip_prefix('=').unwrap_or(Range).trim();
@@ -131,7 +128,6 @@ pub(crate) fn Exact_Pin(Range:&str, Version:&str) -> bool {
 /// core with a suffix), comparing suffix identifiers numerically when both
 /// are numeric. Unparseable versions fall back to string order.
 pub(crate) fn Version_Order(A:&str, B:&str) -> std::cmp::Ordering {
-
 	let Key = |Text:&str| -> Option<(u64, u64, u64, Option<String>)> {
 		let Text = Text.trim().trim_start_matches(['v', '=']);
 
@@ -199,7 +195,6 @@ pub(crate) fn Version_Order(A:&str, B:&str) -> std::cmp::Ordering {
 					(Some(APart), Some(BPart)) => {
 						let Order = match (
 							APart.parse::<u64>(),
-
 							BPart.parse::<u64>(),
 						) {
 							(Ok(APart), Ok(BPart)) => APart.cmp(&BPart),

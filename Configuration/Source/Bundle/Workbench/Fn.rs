@@ -23,6 +23,9 @@
 //!   `files`, and leave the `nls`, `product` and `workerBase` runtime URLs
 //!   naming the compiled tree (mechanism: `Assets::Copy` and
 //!   `Entry::Collect_Files`).
+//! - `MUST` validate the static asset graph of the declared files and write it
+//!   as the undeclared sidecar `asset-graph.json` beside `manifest.json`
+//!   (mechanism: `AssetGraph::Collect::From_Files`, `Validate` and `Write`).
 //! - Refuses an unknown schema, variant, mode, logical entry, non-empty
 //!   externals, a missing compiled tree or entry, and a missing entry chunk as
 //!   `Err`.
@@ -38,6 +41,9 @@
 //!   from `/Static/extensions/`.
 //! - The transformed Electron and Sessions entries are temporary siblings of
 //!   the compiled entry and are removed after the bundle attempt.
+//! - `asset-graph.json` is not declared in `files`: it is a build-time
+//!   validation artifact for external checks and is not copied by consumers
+//!   that copy declared rows only.
 
 /// Bundle the workbench for one request into `Out`.
 ///
@@ -233,6 +239,23 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 		let Copied_Assets = Assets::Copy::Fn(&Tree, &Staging)?;
 
 		let Files = Entry::Collect_Files::Fn(&Staging, Entries::File::Const)?;
+
+		// Static asset graph of the bundle: MIME type, embedded route and the
+		// already-computed SHA-256 of every declared file plus the canonical
+		// metadata digest. Validated before publish and written as an
+		// undeclared sidecar beside the manifest, so consumers that copy only
+		// the declared rows (`files`) are unaffected.
+		let Graph = super::super::AssetGraph::Collect::From_Files(&Files);
+
+		super::super::AssetGraph::Validate::Fn(
+			&Graph,
+			&[Entries::File::Const],
+		)?;
+
+		super::super::AssetGraph::Write::Fn(
+			&Staging.join("asset-graph.json"),
+			&Graph,
+		)?;
 
 		let Bundle_Manifest = Manifest {
 			Schema:Manifest_Schema::Const.to_string(),

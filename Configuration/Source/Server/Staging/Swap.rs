@@ -48,12 +48,26 @@ pub fn Fn(Final:&str, Staging:&str, Previous:&str) -> anyhow::Result<()> {
 		},
 
 		Err(Why) => {
+			let mut Rollback:Option<std::io::Error> = None;
+
 			if Had {
-				let _ = std::fs::rename(Previous, Final);
+				if let Err(Error) = std::fs::rename(Previous, Final) {
+					Rollback = Some(Error);
+				}
 			}
 
-			Err(anyhow::Error::new(Why))
-				.with_context(|| format!("move {Staging} into {Final}"))
+			let Failure = anyhow::Error::new(Why)
+				.context(format!("move {Staging} into {Final}"));
+
+			Err(match Rollback {
+				Some(Error) => {
+					Failure.context(format!(
+						"restoring previous {Previous} into {Final} failed: {Error}"
+					))
+				},
+
+				None => Failure,
+			})
 		},
 	}
 }

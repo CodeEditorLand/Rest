@@ -9,5 +9,4 @@
 //! - Nothing at this level: one constant.
 
 /// The working boot entry for the Sessions variant.
-pub(in crate::Bundle::Workbench) const Const:&str =
-	"vs/sessions/electron-browser/sessions.js";
+pub const Const:&str = "vs/sessions/electron-browser/sessions.js";

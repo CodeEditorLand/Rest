@@ -109,7 +109,10 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 
 		Totals:{
 			let Eliminated:Metric::Struct = {
-				let Outlook = Compiler.Metric.lock().unwrap();
+				let Outlook = Compiler
+					.Metric
+					.lock()
+					.unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 				Metric::Struct {
 					Count:Outlook.Count,

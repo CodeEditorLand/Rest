@@ -15,7 +15,6 @@
 /// The `node_modules` directories on the path from the working directory to
 /// the filesystem root that exist.
 pub(crate) fn Fn() -> Vec<PathBuf> {
-
 	let Cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::new());
 
 	From(&Cwd)
@@ -24,7 +23,6 @@ pub(crate) fn Fn() -> Vec<PathBuf> {
 /// The existing `node_modules` directories on the path from `Start` to the
 /// filesystem root.
 pub(crate) fn From(Start:&Path) -> Vec<PathBuf> {
-
 	let mut Roots:Vec<PathBuf> = Vec::new();
 
 	let mut Cursor = match Start.as_os_str().is_empty() {
@@ -34,7 +32,6 @@ pub(crate) fn From(Start:&Path) -> Vec<PathBuf> {
 	};
 
 	while let Some(Directory) = Cursor {
-
 		let NodeModules = Directory.join("node_modules");
 
 		if NodeModules.is_dir() {

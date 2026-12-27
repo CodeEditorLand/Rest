@@ -80,6 +80,7 @@
 		"@vscode/sync-api-service": "0.9.1",
 		"@vscode/tree-sitter-wasm": "0.3.1",
 		"@vscode/ts-package-manager": "0.0.2",
+		"@vscode/vscode-languagedetection": "1.0.23",
 		"@vscode/web-editors": "0.0.2-189",
 		"@vscode/windows-mutex": "0.5.3",
 		"@vscode/windows-process-tree": "0.8.0",
@@ -162,5 +163,8 @@
 	},
 	"landRuntimeDependencies": {
 		"@microsoft/applicationinsights-common": "3.4.8"
+	},
+	"landWorkbenchAssets": {
+		"@vscode/vscode-languagedetection": "1.0.23"
 	}
 }

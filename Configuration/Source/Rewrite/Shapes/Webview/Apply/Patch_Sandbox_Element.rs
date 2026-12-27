@@ -37,9 +37,7 @@ pub(crate) fn Fn(Text:&str) -> Step {
 		);
 	};
 
-	let Comment = Hosted::Markdown::Block::FenceBody::Fn(Sandbox_Replacement)
-		.trim_end()
-		.to_string();
+	let Comment = Sandbox_Comment().to_string();
 
 	let Some(Expected) = Text.get(Start..End) else {
 		return Step::Refused(
@@ -136,7 +134,7 @@ use crate::{
 	Patch,
 	Rewrite::Shapes::Webview::{
 		Contract::Marker_Sandbox::Const as Marker_Sandbox,
-		Patch::Sandbox_Replacement::Const as Sandbox_Replacement,
+		Patch::Sandbox_Replacement::Comment as Sandbox_Comment,
 		ServiceWorker::Step::Enum as Step,
 	},
 };

@@ -9,5 +9,4 @@
 //! - Nothing at this level: one constant.
 
 /// The working boot entry for the Electron variant.
-pub(in crate::Bundle::Workbench) const Const:&str =
-	"vs/code/electron-browser/workbench/workbench.js";
+pub const Const:&str = "vs/code/electron-browser/workbench/workbench.js";

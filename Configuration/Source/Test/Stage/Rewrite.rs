@@ -20,6 +20,10 @@
 //!   apply (`Outcome::Refused`): a CSS/static-block/worker rewrite refusal
 //!   means the emitted module is not safe to load, so the stage fails rather
 //!   than publishing it (mechanism: `anyhow::Result` and the `Refused` arm).
+//! - Any compatibility rewrite of upstream VS Code functionality belongs in
+//!   Rest's shared `Realize`/`Rewrite` pipeline, so product and test modules
+//!   receive the same semantics. This leaf only calls that pipeline with the
+//!   test context; it MUST NOT grow test-only source rewrites.
 //! - Refuses a read or write failure as `Err` naming the module.
 //!
 //! ## Limits

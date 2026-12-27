@@ -370,6 +370,35 @@ pub async fn Fn() -> anyhow::Result<()> {
 		Builtins.Unchanged
 	);
 
+	// Built-in extensions load shared packages hoisted outside their extension
+	// roots. Bind require('vscode') from those packages to the loading
+	// extension, and evict the package before the next extension loads, so
+	// output channels and notifications keep the correct extension identity.
+	// Land owns this compatibility rewrite; upstream Editor stays unmodified.
+	let ExtHostApiBinding = crate::Rewrite::Pass::ExtHostApiBinding::Files::Fn(
+		std::path::Path::new(&Out),
+		Disable,
+	);
+
+	for Each in &ExtHostApiBinding.Refused {
+		println!("refused\textHost API binding: {Each}");
+	}
+
+	println!(
+		"ext-host-api-binding	{} module(s) rewritten \\ {} already present \\ \
+		 {} refused",
+		ExtHostApiBinding.Written.len(),
+		ExtHostApiBinding.Unchanged,
+		ExtHostApiBinding.Refused.len()
+	);
+
+	if !ExtHostApiBinding.Refused.is_empty() {
+		return Err(anyhow::anyhow!(
+			"extHost API binding rewrite refused: {}",
+			ExtHostApiBinding.Refused.join("; ")
+		));
+	}
+
 	// This route has no extension host, so nothing registers a search
 	// provider; rewrite the desktop search service to register a
 	// Mountain-backed provider (search:findFiles / search:findInFiles).
@@ -449,6 +478,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 	Rewritten.extend(Substitutes.Written.iter().cloned());
 
 	Rewritten.extend(Builtins.Written.iter().cloned());
+
+	Rewritten.extend(ExtHostApiBinding.Written.iter().cloned());
 
 	Rewritten.extend(Searches.Written.iter().cloned());
 

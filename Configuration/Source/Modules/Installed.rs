@@ -9,8 +9,8 @@
 //! - `Catalog::New(<node_modules roots>)`: index the workspace-root links and
 //!   the pnpm `.pnpm` virtual-store entries of every root once; `Of(<name>)`
 //!   lazily lists every installed candidate for that name (root links first,
-//!   then virtual-store entries sorted by store directory name), each
-//!   canonical directory once.
+//!   then virtual-store entries sorted by store directory name), each canonical
+//!   directory once.
 //! - `Store_Name(<entry>) -> Option<String>`: decode a pnpm virtual-store entry
 //!   directory name (`@scope+name@1.2.3_peer@4.5.6` -> `@scope/name`).
 //!
@@ -22,16 +22,13 @@
 //!   canonical path is only its identity, so a workspace link's contents are
 //!   read through the link.
 
+use std::{collections::BTreeMap, path::PathBuf};
+
 use serde_json::Value;
-use std::{
-	collections::BTreeMap,
-	path::PathBuf,
-};
 
 /// One installed candidate for a package name.
 #[derive(Clone)]
 pub(crate) struct Candidate {
-
 	/// The installed directory as found (a workspace-root link is followed by
 	/// the copy, not by this path).
 	pub(crate) Directory:PathBuf,
@@ -53,7 +50,6 @@ pub(crate) struct Candidate {
 /// The installed packages visible through the workspace roots and their pnpm
 /// virtual stores, indexed lazily by package name.
 pub(crate) struct Catalog {
-
 	Roots:Vec<PathBuf>,
 
 	Entries:BTreeMap<String, Vec<Candidate>>,
@@ -62,7 +58,6 @@ pub(crate) struct Catalog {
 }
 
 impl Catalog {
-
 	/// Index the workspace-root links and `.pnpm` virtual-store entries of
 	/// `Roots`; candidates are read lazily per package name.
 	pub(crate) fn New(Roots:Vec<PathBuf>) -> Self {
@@ -111,11 +106,8 @@ impl Catalog {
 			for Root in &self.Roots {
 				Push_Candidate(
 					Root.join(Name),
-
 					true,
-
 					&mut Seen,
-
 					&mut Candidates,
 				);
 			}
@@ -137,7 +129,6 @@ impl Catalog {
 /// The package name encoded in a pnpm virtual-store entry directory name
 /// (`@scope+name@1.2.3_peer@4.5.6` -> `@scope/name`).
 pub(crate) fn Store_Name(Entry:&str) -> Option<String> {
-
 	let At = match Entry.strip_prefix('@') {
 		Some(Rest) => 1 + Rest.find('@')?,
 
@@ -156,7 +147,6 @@ pub(crate) fn Store_Name(Entry:&str) -> Option<String> {
 /// Read one installed candidate, or `None` when the directory is not a
 /// package.
 pub(crate) fn Candidate_At(Directory:PathBuf, Root:bool) -> Option<Candidate> {
-
 	if !Directory.join("package.json").is_file() {
 		return None;
 	}
@@ -166,8 +156,7 @@ pub(crate) fn Candidate_At(Directory:PathBuf, Root:bool) -> Option<Candidate> {
 
 	let Manifest = crate::Modules::Manifest::Read_At(&Directory);
 
-	let Version =
-		Manifest.as_ref().and_then(crate::Modules::Manifest::Version);
+	let Version = Manifest.as_ref().and_then(crate::Modules::Manifest::Version);
 
 	Some(Candidate { Directory, RealDirectory, Version, Manifest, Root })
 }
@@ -183,7 +172,6 @@ fn Push_Candidate(
 
 	Candidates:&mut Vec<Candidate>,
 ) {
-
 	let Some(Candidate) = Candidate_At(Directory, Root) else {
 		return;
 	};

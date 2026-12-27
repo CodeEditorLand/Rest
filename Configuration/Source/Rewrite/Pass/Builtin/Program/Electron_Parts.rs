@@ -9,6 +9,18 @@
 pub(crate) fn Fn() -> (String, String) {
 	let Program = Electron_Program();
 
+	static CACHE:LazyLock<Mutex<Option<(String, (String, String))>>> =
+		LazyLock::new(|| Mutex::new(None));
+
+	let mut Cached =
+		CACHE.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+
+	if let Some((Source, Result)) = Cached.as_ref() {
+		if Source == &Program {
+			return Result.clone();
+		}
+	}
+
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
@@ -27,18 +39,29 @@ pub(crate) fn Fn() -> (String, String) {
 			};
 
 			if Raw.contains("LAND_BUILTIN_EXTENSIONS_MANIFEST_ELECTRON") {
-				return (
+				let Result = (
 					Program[..Span.start as usize].to_string(),
 					Program[Span.start as usize..].to_string(),
 				);
+
+				*Cached = Some((Program.clone(), Result.clone()));
+
+				return Result;
 			}
 		}
 	}
 
-	(String::new(), Program)
+	let Result = (String::new(), Program);
+
+	*Cached = Some((Result.1.clone(), Result.clone()));
+
+	Result
 }
 
-use std::path::{Path, PathBuf};
+use std::{
+	path::{Path, PathBuf},
+	sync::{LazyLock, Mutex},
+};
 
 use oxc_allocator::Allocator;
 use oxc_span::SourceType;

@@ -14,6 +14,8 @@
 //! - It is the only entry point; mode dispatch and every write happen in
 //!   `Builder` under its one `OutputDir`.
 
+pub mod AssetGraph;
+
 pub mod Builder;
 
 pub mod Entry;

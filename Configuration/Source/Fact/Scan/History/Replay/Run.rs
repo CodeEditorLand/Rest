@@ -45,11 +45,19 @@ pub fn Fn(
 	let mut Started = Resumed.is_none();
 
 	if let Some(Dir) = Out.parent() {
-		let _ = std::fs::create_dir_all(Dir);
+		if !Dir.as_os_str().is_empty() {
+			std::fs::create_dir_all(Dir).map_err(|Error| {
+				format!("create directory {}: {Error}", Dir.display())
+			})?;
+		}
 	}
 
 	if let Some(Dir) = Cursor.parent() {
-		let _ = std::fs::create_dir_all(Dir);
+		if !Dir.as_os_str().is_empty() {
+			std::fs::create_dir_all(Dir).map_err(|Error| {
+				format!("create directory {}: {Error}", Dir.display())
+			})?;
+		}
 	}
 
 	for Each in Revisions {
