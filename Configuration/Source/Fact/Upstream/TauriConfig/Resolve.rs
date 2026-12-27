@@ -17,9 +17,8 @@ pub fn Fn(Config:&Path) -> Result<PathBuf, String> {
 		return Ok(Config.to_path_buf());
 	}
 
-	std::env::current_dir()
-		.map(|Dir| Dir.join(Config))
-		.map_err(|Cause| format!("tauri config cwd: {Cause}"))
+	R!((std::env::current_dir()
+		.map(|Dir| Dir.join(Config))) |> Context("tauri config cwd"))
 }
 
 use std::path::{Path, PathBuf};

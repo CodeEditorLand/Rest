@@ -65,7 +65,7 @@ impl Runner {
 			}
 
 			let Status =
-				Command.status().map_err(|Each| format!("turbo: {Each}"))?;
+				R!((Command.status()) |> Context("turbo"))?;
 
 			match Status.success() {
 				true => Ok(()),

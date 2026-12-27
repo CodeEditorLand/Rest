@@ -134,7 +134,7 @@ enum Literal {
 	Regex,
 }
 
-impl<'a> Visit<'a> for Collector<'_> {
+impl<'a, 'b> Visit<'a> for Collector<'b> {
 	fn visit_program(&mut self, It:&oxc_ast::ast::Program<'a>) {
 		for Each in &It.comments {
 			let Span = Each.span;

@@ -21,11 +21,10 @@ pub fn Fn(
 
 	Rev:&str,
 ) -> Result<(String, String), String> {
-	let Out = Command::new("git")
+	let Out = R!((Command::new("git")
 		.args(["show", &format!("{Rev}:{Path}")])
 		.current_dir(GitRoot)
-		.output()
-		.map_err(|Each| format!("git show: {Each}"))?;
+		.output()) |> Context("git show"))?;
 
 	if !Out.status.success() {
 		return Err(format!(

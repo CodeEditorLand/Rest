@@ -20,11 +20,10 @@ pub fn Fn(
 
 	Path:&str,
 ) -> Result<Vec<super::super::Contract::Revision::Struct>, String> {
-	let Out = Command::new("git")
+	let Out = R!((Command::new("git")
 		.args(["log", "--format=%H|%aI", "--", Path])
 		.current_dir(GitRoot)
-		.output()
-		.map_err(|Each| format!("git log: {Each}"))?;
+		.output()) |> Context("git log"))?;
 
 	if !Out.status.success() {
 		return Err(format!(

@@ -116,7 +116,7 @@ impl<'a> Collector<'a> {
 	}
 }
 
-impl<'a> Visit<'a> for Collector<'_> {
+impl<'a, 'b> Visit<'a> for Collector<'b> {
 	fn visit_string_literal(&mut self, It:&oxc_ast::ast::StringLiteral<'a>) {
 		let Some(Value) = It.value.as_str() else {
 			return;

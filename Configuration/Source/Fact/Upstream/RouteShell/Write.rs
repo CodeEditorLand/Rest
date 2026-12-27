@@ -27,8 +27,7 @@ pub fn Fn(
 
 	std::fs::write(
 		Dir.join("routeShell.json"),
-		serde_json::to_string_pretty(Rows)
-			.map_err(|Cause| format!("fact tree routeShell: {Cause}"))?,
+		R!((serde_json::to_string_pretty(Rows)) |> Context("fact tree routeShell"))?,
 	)
 	.map_err(|Cause| format!("fact tree write routeShell: {Cause}"))?;
 

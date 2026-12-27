@@ -17,9 +17,8 @@ pub fn Fn(Source:&Path) -> Result<PathBuf, String> {
 		return Ok(Source.to_path_buf());
 	}
 
-	std::env::current_dir()
-		.map(|Dir| Dir.join(Source))
-		.map_err(|Cause| format!("lifecycle phase cwd: {Cause}"))
+	R!((std::env::current_dir()
+		.map(|Dir| Dir.join(Source))) |> Context("lifecycle phase cwd"))
 }
 
 use std::path::{Path, PathBuf};

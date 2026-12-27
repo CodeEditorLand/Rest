@@ -19,7 +19,7 @@ struct Finder<'a> {
 	Found:Option<(usize, usize)>,
 }
 
-impl<'a> Visit<'a> for Finder<'_> {
+impl<'a, 'b> Visit<'a> for Finder<'b> {
 	fn visit_method_definition(
 		&mut self,
 		It:&oxc_ast::ast::MethodDefinition<'a>,

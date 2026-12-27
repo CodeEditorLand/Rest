@@ -21,8 +21,7 @@ pub fn Fn(Channel:&Path) -> Result<BTreeSet<String>, String> {
 		format!("effect claims {}: {Cause}", Channel.display())
 	})?;
 
-	let Source = syn::parse_file(&Text)
-		.map_err(|Cause| format!("{}: {Cause}", Channel.display()))?;
+	let Source = R!((syn::parse_file(&Text)) |> Context(Channel.display()))?;
 
 	let mut Wires:BTreeSet<String> = BTreeSet::new();
 

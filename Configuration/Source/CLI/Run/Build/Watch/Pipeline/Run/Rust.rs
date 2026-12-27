@@ -15,11 +15,10 @@ impl Runner {
 		let Land = self.Land.clone();
 
 		tokio::task::spawn_blocking(move || {
-			let Status = Command::new("cargo")
+			let Status = R!((Command::new("cargo")
 				.current_dir(&Land)
 				.args(["build", "-p", "Mountain"])
-				.status()
-				.map_err(|Each| format!("cargo: {Each}"))?;
+				.status()) |> Context("cargo"))?;
 
 			match Status.success() {
 				true => Ok(()),

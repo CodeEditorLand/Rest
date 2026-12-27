@@ -34,8 +34,7 @@ pub fn Fn(Dir:&Path) -> Result<usize, String> {
 	let ExtHost =
 		Editor.join("src/vs/workbench/api/common/extHost.api.impl.ts");
 
-	let Model = crate::Schema::Operation::Model_Fn::Fn(&Features, &ExtHost)
-		.map_err(|Cause| format!("vscode schema: {Cause}"))?;
+	let Model = R!((crate::Schema::Operation::Model_Fn::Fn(&Features, &ExtHost)) |> Context("vscode schema"))?;
 
 	let Protocol_Path =
 		Editor.join("src/vs/workbench/api/common/extHost.protocol.ts");
@@ -45,17 +44,15 @@ pub fn Fn(Dir:&Path) -> Result<usize, String> {
 			format!("vscode protocol {}: {Cause}", Protocol_Path.display())
 		})?;
 
-	let Inventory = crate::Schema::Inventory::Parse::Protocol::Fn(
+	let Inventory = R!((crate::Schema::Inventory::Parse::Protocol::Fn(
 		&Protocol_Text,
 		&Protocol_Path,
-	)
-	.map_err(|Cause| format!("vscode protocol inventory: {Cause}"))?;
+	)) |> Context("vscode protocol inventory"))?;
 
-	let Protocol = crate::Schema::Protocol::Parse::Parse::Fn(
+	let Protocol = R!((crate::Schema::Protocol::Parse::Parse::Fn(
 		&Protocol_Text,
 		&Protocol_Path,
-	)
-	.map_err(|Cause| format!("vscode protocol: {Cause}"))?;
+	)) |> Context("vscode protocol"))?;
 
 	let Dts_Path = Editor.join("src/vscode-dts/vscode.d.ts");
 
@@ -63,8 +60,7 @@ pub fn Fn(Dir:&Path) -> Result<usize, String> {
 		format!("vscode dts {}: {Cause}", Dts_Path.display())
 	})?;
 
-	let Dts = crate::Schema::Inventory::Parse::Fn(&Dts_Text, &Dts_Path)
-		.map_err(|Cause| format!("vscode dts inventory: {Cause}"))?;
+	let Dts = R!((crate::Schema::Inventory::Parse::Fn(&Dts_Text, &Dts_Path)) |> Context("vscode dts inventory"))?;
 
 	let API = crate::Fact::Surface::VSCodeAPI::Declared::Fn(&Model);
 

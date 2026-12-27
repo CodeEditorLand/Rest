@@ -78,12 +78,11 @@ pub fn Fn(
 
 	std::fs::write(
 		Dir.join("meta.json"),
-		serde_json::to_string_pretty(&serde_json::json!({
+		R!((serde_json::to_string_pretty(&serde_json::json!({
 			"matched": Outcome.Matched,
 			"scanned": Outcome.Scanned,
 			"skipped": Outcome.Skipped,
-		}))
-		.map_err(|Cause| format!("fact tree meta: {Cause}"))?,
+		}))) |> Context("fact tree meta"))?,
 	)
 	.map_err(|Cause| format!("fact tree write meta: {Cause}"))?;
 

@@ -27,8 +27,7 @@ pub fn Fn(
 
 	std::fs::write(
 		Dir.join("lifecyclePhase.json"),
-		serde_json::to_string_pretty(Rows)
-			.map_err(|Cause| format!("fact tree lifecyclePhase: {Cause}"))?,
+		R!((serde_json::to_string_pretty(Rows)) |> Context("fact tree lifecyclePhase"))?,
 	)
 	.map_err(|Cause| format!("fact tree write lifecyclePhase: {Cause}"))?;
 

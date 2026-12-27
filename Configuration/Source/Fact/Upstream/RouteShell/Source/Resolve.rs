@@ -17,9 +17,8 @@ pub fn Fn(Sky:&Path) -> Result<PathBuf, String> {
 		return Ok(Sky.to_path_buf());
 	}
 
-	std::env::current_dir()
-		.map(|Dir| Dir.join(Sky))
-		.map_err(|Cause| format!("route shell cwd: {Cause}"))
+	R!((std::env::current_dir()
+		.map(|Dir| Dir.join(Sky))) |> Context("route shell cwd"))
 }
 
 use std::path::{Path, PathBuf};

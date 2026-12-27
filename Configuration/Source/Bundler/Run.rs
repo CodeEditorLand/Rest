@@ -188,11 +188,10 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 		Ok(_) => futures::executor::block_on(Bundler.write()),
 
 		Err(_) => {
-			let Runtime = tokio::runtime::Builder::new_multi_thread()
+			let Runtime = R!((tokio::runtime::Builder::new_multi_thread()
 				.worker_threads(2)
 				.enable_all()
-				.build()
-				.map_err(|Each| format!("rolldown runtime: {Each}"))?;
+				.build()) |> Context("rolldown runtime"))?;
 
 			Runtime.block_on(Bundler.write())
 		},

@@ -27,8 +27,7 @@ pub fn Fn(
 
 	std::fs::write(
 		Dir.join("tauriConfig.json"),
-		serde_json::to_string_pretty(Rows)
-			.map_err(|Cause| format!("fact tree tauriConfig: {Cause}"))?,
+		R!((serde_json::to_string_pretty(Rows)) |> Context("fact tree tauriConfig"))?,
 	)
 	.map_err(|Cause| format!("fact tree write tauriConfig: {Cause}"))?;
 

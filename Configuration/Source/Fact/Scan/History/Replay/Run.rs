@@ -86,20 +86,18 @@ pub fn Fn(
 			},
 		};
 
-		let mut Line = serde_json::to_string(&Receipt)
-			.map_err(|Each| format!("receipt json: {Each}"))?;
+		let mut Line = R!((serde_json::to_string(&Receipt)) |> Context("receipt json"))?;
 
 		Line.push('\n');
 
-		std::fs::OpenOptions::new()
+		R!((std::fs::OpenOptions::new()
 			.create(true)
 			.append(true)
-			.open(Out)
-			.map_err(|Each| format!("receipt open: {Each}"))?
+			.open(Out)) |> Context("receipt open"))?
 			.write_all(Line.as_bytes())
 			.map_err(|Each| format!("receipt write: {Each}"))?;
 
-		std::fs::write(
+		R!((std::fs::write(
 			Cursor,
 			serde_json::json!({
 				"Blob":Blob,
@@ -107,8 +105,7 @@ pub fn Fn(
 				"Rev":Each.Rev,
 			})
 			.to_string(),
-		)
-		.map_err(|Each| format!("cursor write: {Each}"))?;
+		)) |> Context("cursor write"))?;
 
 		Receipts.push(Receipt);
 	}

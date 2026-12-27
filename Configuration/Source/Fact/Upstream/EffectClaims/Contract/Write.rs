@@ -23,8 +23,7 @@ pub fn Fn(Dir:&Path, Rows:&[super::Row::Struct]) -> Result<usize, String> {
 
 	std::fs::write(
 		Dir.join("effectClaims.json"),
-		serde_json::to_string_pretty(Rows)
-			.map_err(|Cause| format!("fact tree effectClaims: {Cause}"))?,
+		R!((serde_json::to_string_pretty(Rows)) |> Context("fact tree effectClaims"))?,
 	)
 	.map_err(|Cause| format!("fact tree write effectClaims: {Cause}"))?;
 
