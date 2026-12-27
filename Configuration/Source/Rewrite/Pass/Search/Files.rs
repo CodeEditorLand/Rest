@@ -39,6 +39,12 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	let Service = Replacement();
 
 	if !Text.contains(Anchor.trim_end()) {
+		println!(
+			"warn\tsearch: {} does not carry the upstream search registration \
+			 anchor; the Mountain search provider was not registered",
+			Path.display()
+		);
+
 		return Report { Written:Vec::new(), Unchanged:1 };
 	}
 

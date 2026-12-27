@@ -29,6 +29,12 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	}
 
 	if !Touched {
+		println!(
+			"warn\ttelemetry: {} carries none of the declared 1DS endpoint \
+			 literals; no endpoint was rewritten",
+			Path.display()
+		);
+
 		return Report { Written:Vec::new(), Unchanged:1 };
 	}
 

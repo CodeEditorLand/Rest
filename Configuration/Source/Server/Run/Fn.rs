@@ -452,6 +452,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	Rewritten.extend(Searches.Written.iter().cloned());
 
+	Rewritten.extend(Filesystem.Written.iter().cloned());
+
 	Rewritten.extend(Telemetry.Written.iter().cloned());
 
 	Rewritten.extend(Asset.Written.iter().cloned());

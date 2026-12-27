@@ -11,6 +11,12 @@ pub(super) fn Fn(
 
 	Target:&std::path::Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
+	// Watch each walked directory as well as every compiled file: per-file
+	// triggers alone cannot see a newly added `.ts`/`.cts` payload (or a
+	// removed one), so the script would not rerun and its output would stay
+	// stale.
+	Directives.Watch(&Dir.display().to_string());
+
 	for Each in std::fs::read_dir(Dir)? {
 		let Each = Each?;
 

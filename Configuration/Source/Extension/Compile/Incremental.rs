@@ -65,8 +65,13 @@ const TREE_FORMAT:&str = "land-rest-extension-tree/1";
 /// Manifest key namespace for extension output trees.
 const NAMESPACE:&str = "extension-tree";
 
-/// The compile walk's exclusions, identical to `Extension::Compile::Fn`.
-const COMPILE_EXCLUDES:[&str; 3] = ["node_modules", ".d.ts", "/test/"];
+/// The compile walk's exclusions, identical to `Extension::Compile::Fn`:
+/// the request there excludes `node_modules`, `.d.ts`, `/test/` and the
+/// `test-all.ts` test harness, so the cache must exclude the same four or a
+/// tree that contains `test-all.ts` (TypeScript language features) would
+/// expect an output the compiler never emits.
+const COMPILE_EXCLUDES:[&str; 4] =
+	["node_modules", ".d.ts", "/test/", "test-all.ts"];
 
 /// The compile walk's suffix, identical to `Compile::Struct::default`.
 const COMPILE_PATTERN:&str = ".ts";

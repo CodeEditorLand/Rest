@@ -30,10 +30,22 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 				},
 
 				None => {
+					println!(
+						"warn\tbuiltin: {} has an unclosed scanBuiltinExtensions \
+						 block; the manifest scanner was not rewritten",
+						Path.display()
+					);
+
 					Report.Unchanged += 1;
 				},
 			}
 		} else {
+			println!(
+				"warn\tbuiltin: {} does not carry the scanBuiltinExtensions \
+				 signature; the manifest scanner was not rewritten",
+				Path.display()
+			);
+
 			Report.Unchanged += 1;
 		}
 	}
@@ -119,6 +131,12 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 				Report.Written.push(Electron);
 			}
 		} else {
+			println!(
+				"warn\tbuiltin: {} does not carry the Electron scanner import \
+				 and export anchors; the manifest scanner was not rewritten",
+				Electron.display()
+			);
+
 			Report.Unchanged += 1;
 		}
 	}

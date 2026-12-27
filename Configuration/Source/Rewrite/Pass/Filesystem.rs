@@ -70,6 +70,12 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	}
 
 	if !Text.contains(Import_Anchor) || !Text.contains(Registration_Anchor) {
+		println!(
+			"warn\tfilesystem: {} has neither the marker nor both anchors; \
+			 the Mountain-backed file provider was not registered",
+			Path.display()
+		);
+
 		return Report { Written:Vec::new(), Unchanged:1 };
 	}
 

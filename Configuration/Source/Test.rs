@@ -5,14 +5,31 @@
 //! - `Gate::Enabled::Fn()`: true only when `LandTestMode` is `1`, `on`, `true`
 //!   or `yes` (trimmed, case-insensitive).
 //! - `Gate::Roots::Fn()`: the upstream test roots to stage — `LandTestRoots`
-//!   (comma-separated) or `vs/base/test/common` by default.
+//!   (comma-separated explicit directories) or `vs/base/test/common` by
+//!   default. The full-suite selector `LandTestRoots=all` (or `unit`) expands
+//!   to every `test`/`tests` directory under `<Dependency>/<Source>/vs` that
+//!   contains a file, including helper-only test directories and tests outside
+//!   a layer directory (`vs/sessions/test/web.test.ts`); the expansion is
+//!   sorted and de-duplicated and nested test directories are pruned. Explicit
+//!   roots keep their existing validation and order.
 //! - `Gate::Exclude::Fn()`: the product exclusion list without `/test/`, so a
 //!   test compile skips `node_modules` and `.d.ts` but keeps test modules.
-//! - `Stage::Run::Fn(<Paths>, <Config>)`: for every root, compiles
-//!   `<Dependency>/<Source>/<root>` into `<Target>/<Out>/<root>` with the
-//!   product compiler options, carries that root's non-code fixtures, stages
-//!   the `vs/land-test/` harness from `Sky/Source/Workbench/TestHarness`, and
-//!   writes `vs/land-test/manifest.json`.
+//! - `Stage::Run::Fn(<Paths>, <Config>)`: removes stale test outputs under
+//!   `<Target>/<Out>`, compiles the selected roots (`.ts`/`.tsx`/`.mts`/`.cts`
+//!   under each root, de-duplicated by source path) into
+//!   `<Target>/<Out>/vs/...` with the product compiler options, applies the
+//!   test-only syntax transforms (`Stage::Rewrite`: CSS import rewriting,
+//!   static-block and worker rewrites, without product payloads), carries
+//!   non-code fixtures (and fixture `.tsx`/`.mts`/`.cts` verbatim), stages the
+//!   `vs/land-test/` harness from `Sky/Source/Workbench/TestHarness`, and
+//!   writes `vs/land-test/manifest.json` (schema 2).
+//! - `Stage::Manifest` is derived from actual compile outcomes: only compiled
+//!   `*.test.ts` modules are listed, each with `module`, `kind`, `layer`,
+//!   `source`, `output`, `compiled`, `status`, `bytes`, `host`
+//!   (`node`/`browser`/`electron`/`electronOnly` booleans) and `requirements`
+//!   (`nodeBuiltin`/`electron`/`sinon`/`sinonTest`/`css`/`fileAccess`/`fixture`
+//!   booleans). Modules are sorted by module id. `*.integrationTest.*` files
+//!   are not compiled or listed by this unit stage; they are a later suite.
 //! - `MUST NOT` change a default build: `Server::Run::Fn` calls the stage only
 //!   when `Gate::Enabled::Fn()` is true, so with `LandTestMode` unset no test
 //!   module, harness file or manifest is written (mechanism: the single call
@@ -34,8 +51,11 @@
 //!   Rest binary but reaches no output unless the variable is set.
 //! - Only `Rest Server` runs the stage; the `Rest Compile` and `Rest Walk`
 //!   verbs are unchanged and never stage tests or the harness.
-//! - Fixtures are carried for the selected roots only; a test that reads a file
-//!   outside its root needs that root added to `LandTestRoots`.
+//! - Fixtures are carried for the selected roots and fixture `.tsx`/`.mts`/
+//!   `.cts` files under fixture directories verbatim. Tests that read the
+//!   upstream `src/` tree directly (for example `editor/test/node/diffing` and
+//!   `code/test/node/webURLCallback`) still need a source mirror outside
+//!   `out/`, which this stage deliberately does not write.
 //! - The product gate (`Server::Gate::Exclude::Const`), the fact scan
 //!   (`Fact::Scan::File::Is_Test`) and every product rewrite pass still exclude
 //!   tests; the stage runs after all of them and is the one opt-in seam that

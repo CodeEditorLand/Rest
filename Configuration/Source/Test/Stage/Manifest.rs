@@ -2,27 +2,40 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Out>, <Source>, <Roots>, <Harness>) -> anyhow::Result<usize>`: walks
-//!   each `<Source>/<root>` for `*.test.ts` files (skipping `node_modules` and
-//!   `.d.ts`), derives module ids `<root>/<relative path without .ts>` (for
-//!   example `vs/base/test/common/strings.test`), assigns each a layer through
-//!   `Layer::Fn`, and writes `<Out>/vs/land-test/manifest.json` as pretty JSON:
-//!   `{schema:1, generator:"Rest Test::Stage", roots:[...], harness:[...],
-//!   modules:[{module, layer, kind:"test"}]}`. Returns the module count.
-//! - `MUST` sort each root's walk by file name so the manifest is deterministic
-//!   across runs and hosts (mechanism: `WalkDir::sort_by_file_name`).
-//! - Refuses a missing root directory or a manifest write failure as `Err`.
+//! - `Fn(<Out>, <Source>, <Roots>, <Selector>, <Report>, <Harness>) ->
+//!   anyhow::Result<usize>`: derives the manifest from the compile report
+//!   (`Report.Compiled`), keeping only `Test` entries (`*.test.ts` modules that
+//!   actually compiled), verifies each output exists under `<Out>`, reads the
+//!   upstream source under `<Source>` to classify its layer, host eligibility
+//!   and direct requirements (`Test::Stage::Classify::Fn`), and writes
+//!   `<Out>/vs/land-test/manifest.json` as pretty JSON: `{schema:2,
+//!   generator:"Rest Test::Stage", selector, roots, harness, summary,
+//!   modules:[{module, kind:"test", layer, source, output, compiled, status,
+//!   bytes, host:{node,browser,electron,electronOnly},
+//!   requirements:{nodeBuiltin,electron,sinon,sinonTest,css,fileAccess,
+//!   fixture}}]}`. Returns the module count.
+//! - `MUST` sort modules by module id byte-wise and de-duplicate them, so the
+//!   manifest is deterministic across runs, hosts and root order (mechanism:
+//!   `BTreeMap` keyed by module id).
+//! - `MUST NOT` list a module that did not compile: the manifest is a
+//!   projection of `Report.Compiled`, not a fresh wishful walk of the source
+//!   roots. A missing compiled output is an `Err` naming the module.
+//! - Refuses a missing source file, a missing compiled output or a manifest
+//!   write failure as `Err`.
 //!
 //! ## Limits
 //!
-//! - Lists test modules only; helper modules such as `utils.ts` are compiled
-//!   into the tree but are not runnable manifest entries.
-//! - A root's tests that the compile excluded (`node_modules`, `.d.ts`) are
-//!   excluded here too; any other `.test.ts` file is listed even if its module
-//!   later fails to import in the browser.
+//! - Lists unit test modules only (`*.test.ts`); helper modules compiled into
+//!   the tree are counted in `summary.helpers` but are not runnable entries.
+//! - `*.integrationTest.*` files are not compiled by the unit stage and are not
+//!   listed here; they belong to a later, separate suite.
+//! - Host eligibility and requirements are direct-source flags (see
+//!   `Test::Stage::Classify`), not transitive dependency resolution.
 //!
 //! Because: the bridge's `inventory()` and the driver read one list of what
 //! was actually staged, written by the same stage that compiled it.
+
+use std::collections::BTreeMap;
 
 /// Writes `vs/land-test/manifest.json` and returns the module count.
 pub fn Fn(
@@ -32,60 +45,132 @@ pub fn Fn(
 
 	Roots:&[String],
 
+	Selector:&str,
+
+	Report:&super::Compile::Report,
+
 	Harness:&[&str],
 ) -> anyhow::Result<usize> {
-	let mut Modules:Vec<serde_json::Value> = Vec::new();
+	let mut Modules:BTreeMap<String, serde_json::Value> = BTreeMap::new();
 
-	for Root in Roots {
-		let Dir = std::path::Path::new(Source).join(Root);
+	let mut Layers:BTreeMap<String, usize> = BTreeMap::new();
 
-		if !Dir.is_dir() {
+	let mut Node_Count = 0usize;
+
+	let mut Browser_Count = 0usize;
+
+	let mut Electron_Count = 0usize;
+
+	let mut Electron_Only_Count = 0usize;
+
+	for Each in &Report.Compiled {
+		if !Each.Test {
+			continue;
+		}
+
+		let Some(Module) = Each.Module.as_ref() else {
+			continue;
+		};
+
+		let Source_Path = std::path::Path::new(Source).join(&Each.Source);
+
+		let Text = std::fs::read_to_string(&Source_Path).map_err(|Cause| {
+			anyhow::anyhow!(
+				"test manifest: cannot read source {}: {Cause}",
+				Source_Path.display()
+			)
+		})?;
+
+		let Output_Path = std::path::Path::new(Out).join(&Each.Output);
+
+		let Metadata = std::fs::metadata(&Output_Path).map_err(|Cause| {
+			anyhow::anyhow!(
+				"test manifest: compiled output missing at {}: {Cause}",
+				Output_Path.display()
+			)
+		})?;
+
+		if !Metadata.is_file() {
 			return Err(anyhow::anyhow!(
-				"LandTestRoots: root `{Root}` does not exist at {}",
-				Dir.display()
+				"test manifest: compiled output is not a file at {}",
+				Output_Path.display()
 			));
 		}
 
-		for Each in walkdir::WalkDir::new(&Dir).sort_by_file_name() {
-			let Ok(Entry) = Each else {
-				continue;
-			};
+		let Classification = crate::Test::Stage::Classify::Fn(Module, &Text);
 
-			if !Entry.file_type().is_file() {
-				continue;
-			}
+		*Layers.entry(Classification.Layer.to_string()).or_insert(0) += 1;
 
-			let Ok(Relative) = Entry.path().strip_prefix(&Dir) else {
-				continue;
-			};
-
-			let Text = Relative.to_string_lossy().replace('\\', "/");
-
-			if !Text.ends_with(".test.ts")
-				|| Text.ends_with(".d.ts")
-				|| Text.contains("node_modules")
-			{
-				continue;
-			}
-
-			let Module = format!("{Root}/{}", Text.trim_end_matches(".ts"));
-
-			Modules.push(serde_json::json!({
-				"kind": "test",
-				"layer": crate::Test::Stage::Layer::Fn(&Module),
-				"module": Module,
-			}));
+		if Classification.Host.Node {
+			Node_Count += 1;
 		}
+
+		if Classification.Host.Browser {
+			Browser_Count += 1;
+		}
+
+		if Classification.Host.Electron {
+			Electron_Count += 1;
+		}
+
+		if Classification.Host.Electron_Only {
+			Electron_Only_Count += 1;
+		}
+
+		Modules.insert(
+			Module.clone(),
+			serde_json::json!({
+				"bytes": Metadata.len(),
+				"compiled": true,
+				"host": {
+					"browser": Classification.Host.Browser,
+					"electron": Classification.Host.Electron,
+					"electronOnly": Classification.Host.Electron_Only,
+					"node": Classification.Host.Node,
+				},
+				"kind": "test",
+				"layer": Classification.Layer,
+				"module": Module,
+				"output": Each.Output,
+				"requirements": {
+					"css": Classification.Requirements.Css,
+					"electron": Classification.Requirements.Electron,
+					"fileAccess": Classification.Requirements.File_Access,
+					"fixture": Classification.Requirements.Fixture,
+					"nodeBuiltin": Classification.Requirements.Node_Builtin,
+					"sinon": Classification.Requirements.Sinon,
+					"sinonTest": Classification.Requirements.Sinon_Test,
+				},
+				"source": Each.Source,
+				"status": "compiled",
+			}),
+		);
 	}
 
+	let Modules:Vec<serde_json::Value> = Modules.into_values().collect();
+
 	let Count = Modules.len();
+
+	let Helpers = Report.Compiled.len().saturating_sub(Count);
 
 	let Manifest = serde_json::json!({
 		"generator": "Rest Test::Stage",
 		"harness": Harness,
 		"modules": Modules,
 		"roots": Roots,
-		"schema": 1,
+		"schema": 2,
+		"selector": Selector,
+		"summary": {
+			"browser": Browser_Count,
+			"carried": Report.Carried,
+			"electron": Electron_Count,
+			"electronOnly": Electron_Only_Count,
+			"helpers": Helpers,
+			"layers": Layers,
+			"node": Node_Count,
+			"roots": Roots.len(),
+			"tests": Count,
+		},
 	});
 
 	let Dir = std::path::Path::new(Out).join("vs/land-test");

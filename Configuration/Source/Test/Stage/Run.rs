@@ -2,15 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Paths>, <Config>) -> anyhow::Result<()>`: for each root from
-//!   `Gate::Roots::Fn`, compiles `<Dependency>/<Source>/<root>` into
-//!   `<Target>/<Out>/<root>` with the product compiler `<Config>` and the test
-//!   exclusions (`Gate::Exclude::Fn`), carrying that root's non-code fixtures;
-//!   then stages the harness into `<Target>/<Out>/vs/land-test/`, writes
-//!   `manifest.json` there, and prints one `test-mode` line per phase.
+//! - `Fn(<Paths>, <Config>) -> anyhow::Result<()>`: resolves the selection from
+//!   `Gate::Roots::Fn` (`LandTestRoots`: explicit roots, default
+//!   `vs/base/test/common`, or the full-suite selector `all`/`unit`), expands
+//!   the full selector over `<Dependency>/<Source>/vs`, removes stale test
+//!   outputs under `<Target>/<Out>`, compiles every selected root into
+//!   `<Target>/<Out>/vs/...` with the product compiler `<Config>` and the test
+//!   exclusions (`Gate::Exclude::Fn`), applies the test-only syntax transforms
+//!   (`Stage::Rewrite`), carries fixtures, then stages the harness into
+//!   `<Target>/<Out>/vs/land-test/`, writes `manifest.json` there, and prints
+//!   one `test-mode` line per phase.
 //! - Refuses a root that does not exist under the source tree, a compile
-//!   diagnostic, a missing harness source, or a manifest write failure as `Err`
-//!   (mechanism: `anyhow::Result` and `?`).
+//!   diagnostic, a refused test transform, a missing harness source, or a
+//!   manifest write failure as `Err` (mechanism: `anyhow::Result` and `?`).
 //! - `MUST` write only under `<Target>/<Out>`: `Paths.Target` is the staging
 //!   root when `Server::Run::Fn` calls this, so the final tree is replaced only
 //!   by `Staging::Swap::Fn` (mechanism: every path joins onto
@@ -39,14 +43,16 @@ pub async fn Fn(
 
 	let Source = crate::Join!(Paths.Dependency, Paths.Source);
 
-	let Roots = crate::Test::Gate::Roots::Fn()?;
+	let Selected = crate::Test::Gate::Roots::Fn()?;
+
+	let Full = crate::Test::Gate::Roots::Is_Full(&Selected);
+
+	let Roots = crate::Test::Gate::Roots::Resolve(&Source, &Selected)?;
 
 	let Exclude = crate::Test::Gate::Exclude::Fn();
 
 	for Root in &Roots {
 		let Input = std::path::Path::new(&Source).join(Root);
-
-		let Output = std::path::Path::new(&Out).join(Root);
 
 		if !Input.is_dir() {
 			return Err(anyhow::anyhow!(
@@ -54,34 +60,52 @@ pub async fn Fn(
 				Input.display()
 			));
 		}
-
-		let (Compiled, Carried) = crate::Test::Stage::Compile::Fn(
-			&Input.to_string_lossy(),
-			&Output.to_string_lossy(),
-			&Exclude,
-			Config,
-		)?;
-
-		println!(
-			"test-mode\tcompiled {Root} -> {} ({Compiled} file(s), {Carried} \
-			 fixture(s) carried)",
-			Output.display()
-		);
 	}
 
+	crate::Test::Stage::Compile::Clean(&Out, &Roots, Full)?;
+
+	let Report = crate::Test::Stage::Compile::Fn(
+		&Source, &Out, &Roots, &Exclude, Config,
+	)?;
+
+	let Rewritten = crate::Test::Stage::Rewrite::Fn(&Out, &Report.Compiled)?;
+
+	let Tests = Report.Compiled.iter().filter(|Each| Each.Test).count();
+
+	let Helpers = Report.Compiled.len().saturating_sub(Tests);
+
+	println!(
+		"test-mode\tcompiled {Tests} test(s) + {Helpers} helper(s) in {} root(s) \
+		 -> {Out} ({Rewritten} module(s) rewritten, {} fixture(s) carried)",
+		Roots.len(),
+		Report.Carried
+	);
+
 	let Staged = crate::Test::Stage::Harness::Fn(&Out)?;
+
+	let Selector = match Full {
+		true => "all",
+
+		false => "explicit",
+	};
 
 	let Modules = crate::Test::Stage::Manifest::Fn(
 		&Out,
 		&Source,
 		&Roots,
+		Selector,
+		&Report,
 		crate::Test::Stage::Harness::Files,
 	)?;
 
 	println!(
 		"test-mode\tstaged vs/land-test ({Staged} harness file(s), {Modules} \
-		 module(s) in manifest) \\ roots {}",
-		Roots.join(", ")
+		 module(s) in manifest) \\ selector {Selector} \\ roots {}",
+		match Full {
+			true => format!("{} discovered", Roots.len()),
+
+			false => Roots.join(", "),
+		}
 	);
 
 	Ok(())

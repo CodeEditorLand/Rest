@@ -31,8 +31,7 @@
 use std::path::{Path, PathBuf};
 
 /// The harness files staged into `<Out>/vs/land-test/`.
-pub const Files:&[&str] =
-	&["harness.html", "runner.js", "bridge.js", "assert.js"];
+pub const Files:&[&str] = &["harness.html", "runner.js", "bridge.js", "assert.js"];
 
 /// The directory the harness files are copied from.
 pub fn Source() -> PathBuf {

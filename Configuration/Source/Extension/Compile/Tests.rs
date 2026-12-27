@@ -497,3 +497,64 @@ fn Archive_Round_Trip_And_Rejects_Unsafe_Paths() {
 		);
 	}
 }
+
+#[test]
+fn Test_All_Harness_Is_Not_Expected_In_A_Cached_Tree() {
+	let F = Fixture::New(
+		"harness",
+		r#"{"name":"harness","main":"./out/main"}"#,
+		&[
+			("main.ts", "export const Value = 1;\n"),
+			("test-all.ts", "export const Harness = 2;\n"),
+		],
+	);
+
+	let Plan = Incremental::Plan::Of(
+		&F.Extension("harness").join("src"),
+		&F.Extension("harness").join("out"),
+	)
+	.expect("tree with a test-all.ts harness is keyed");
+
+	assert!(Plan.Expected.contains(&"main.js".to_string()));
+
+	assert!(
+		!Plan.Expected.iter().any(|Each| Each == "test-all.js"),
+		"the compile request excludes test-all.ts, so the tree cache must \
+		 not expect its output: {:?}",
+		Plan.Expected
+	);
+}
+
+#[tokio::test]
+async fn Tree_With_Test_All_Harness_Is_Cached() {
+	let F = Fixture::New(
+		"harnesscache",
+		r#"{"name":"harnesscache","main":"./out/main"}"#,
+		&[
+			("main.ts", "export const Value = 1;\n"),
+			("test-all.ts", "export const Harness = 2;\n"),
+		],
+	);
+
+	F.Compile().await;
+
+	let Out = F.Extension("harnesscache").join("out");
+
+	assert!(Out.join("main.js").is_file(), "entry output written");
+
+	assert!(
+		!Out.join("test-all.js").exists(),
+		"test-all.ts is excluded from the compile, so no output is emitted"
+	);
+
+	F.Compile().await;
+
+	let Stats = F.Context.Stats();
+
+	assert_eq!(Stats.Misses, 1, "the harness tree is recorded once");
+
+	assert_eq!(
+		Stats.Hits, 1,
+		"a tree containing test-all.ts hits its cache row on the second run"
+	);
+}

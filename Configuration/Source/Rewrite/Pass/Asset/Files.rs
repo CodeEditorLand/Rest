@@ -18,6 +18,12 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	}
 
 	if !Text.contains(Original) {
+		println!(
+			"warn\tasset: {} does not carry the vscode-file conversion anchor; \
+			 extension assets were not rebound to the https origin",
+			Path.display()
+		);
+
 		return Report { Written:Vec::new(), Unchanged:1 };
 	}
 
