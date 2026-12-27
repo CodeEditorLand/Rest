@@ -22,8 +22,7 @@ pub fn Fn(
 		VSCodeDts,
 	)?;
 
-	let Text = Hosted::File::Read::Fn(ProtocolPath)
-		.map_err(|Error| format!("{}: {}", ProtocolPath.display(), Error))?;
+	let Text = R!((Hosted::File::Read::Fn(ProtocolPath)) |> Context(ProtocolPath.display()))?;
 
 	Ok(Struct {
 		Model,

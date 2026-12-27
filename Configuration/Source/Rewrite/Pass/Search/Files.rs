@@ -78,10 +78,7 @@ struct Finder {
 }
 
 impl<'a> Visit<'a> for Finder {
-	fn visit_call_expression(
-		&mut self,
-		It:&oxc_ast::ast::CallExpression<'a>,
-	) {
+	fn visit_call_expression(&mut self, It:&oxc_ast::ast::CallExpression<'a>) {
 		if !self.Found {
 			if let Expression::Identifier(Callee) = &It.callee {
 				if Callee.name.as_str() == "registerSingleton"

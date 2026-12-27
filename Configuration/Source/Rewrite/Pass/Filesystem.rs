@@ -162,7 +162,8 @@ impl<'a> Visit<'a> for Finder {
 		if self.Import_End.is_none() {
 			let Source = It.source.value.as_str().unwrap_or("");
 
-			if Source.ends_with("platform/files/browser/htmlFileSystemProvider.js")
+			if Source
+				.ends_with("platform/files/browser/htmlFileSystemProvider.js")
 			{
 				self.Import_End = Some(It.span.end as usize);
 			}
@@ -236,7 +237,7 @@ fn Registration() -> String {
 use std::path::{Path, PathBuf};
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{Expression, ImportDeclaration, IfStatement};
+use oxc_ast::ast::{Expression, IfStatement, ImportDeclaration};
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::GetSpan;
 

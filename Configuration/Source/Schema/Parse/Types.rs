@@ -7,8 +7,7 @@
 /// Returns an `Err` naming the path when the file is missing or unparsable,
 /// or when no `declare module 'vscode'` block exists.
 pub fn Fn(VSCodeDts:&Path) -> Result<crate::Schema::Types::Struct, String> {
-	let Text = Hosted::File::Read::Fn(VSCodeDts)
-		.map_err(|Error| format!("{}: {}", VSCodeDts.display(), Error))?;
+	let Text = R!((Hosted::File::Read::Fn(VSCodeDts)) |> Context(VSCodeDts.display()))?;
 
 	crate::Schema::Types::Parse::Fn(&Text, VSCodeDts)
 }

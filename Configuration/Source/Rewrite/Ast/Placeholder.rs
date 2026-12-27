@@ -4,8 +4,8 @@
 //!
 //! - `Fn(Text, Values) -> String`: parses `Text` as a CommonJS TypeScript
 //!   fragment, finds every identifier, string/template/regex literal and
-//!   comment that carries one of the placeholder tokens, and replaces the
-//!   token with the supplied value through validated `Patch` edits.
+//!   comment that carries one of the placeholder tokens, and replaces the token
+//!   with the supplied value through validated `Patch` edits.
 //! - String values are escaped for the literal's quote; regex values are
 //!   escaped for a regex pattern; identifier values are spliced as expression
 //!   text. Comments are replaced raw, matching the historical template
@@ -15,8 +15,8 @@
 //!
 //! ## Limits
 //!
-//! - Replacements are simultaneous over the original spans; a value that
-//!   itself contains another placeholder token is not expanded again.
+//! - Replacements are simultaneous over the original spans; a value that itself
+//!   contains another placeholder token is not expanded again.
 //! - Not a source rewriter for arbitrary user code: `Values` is the template's
 //!   substitution table.
 
@@ -316,8 +316,8 @@ fn Escape_Regex(Value:&str) -> String {
 
 	for Character in Value.chars() {
 		match Character {
-			'\\' | '^' | '$' | '.' | '|' | '?' | '*' | '+' | '(' | ')' | '['
-			| ']' | '{' | '}' | '/' => {
+			'\\' | '^' | '$' | '.' | '|' | '?' | '*' | '+' | '(' | ')'
+			| '[' | ']' | '{' | '}' | '/' => {
 				Out.push('\\');
 
 				Out.push(Character);

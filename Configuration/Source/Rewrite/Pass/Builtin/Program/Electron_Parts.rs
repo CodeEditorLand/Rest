@@ -21,8 +21,7 @@ pub(crate) fn Fn() -> (String, String) {
 		for Each in &Parsed.program.comments {
 			let Span = Each.span;
 
-			let Some(Raw) =
-				Program.get(Span.start as usize..Span.end as usize)
+			let Some(Raw) = Program.get(Span.start as usize..Span.end as usize)
 			else {
 				continue;
 			};

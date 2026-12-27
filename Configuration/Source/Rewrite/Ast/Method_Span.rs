@@ -25,13 +25,12 @@ impl<'a> Visit<'a> for Finder<'_> {
 		It:&oxc_ast::ast::MethodDefinition<'a>,
 	) {
 		if self.Found.is_none() {
-			if let oxc_ast::ast::PropertyKey::StaticIdentifier(Ident) = &It.key {
-				if Ident.name.as_str() == self.Name && It.value.body.is_some()
-				{
+			if let oxc_ast::ast::PropertyKey::StaticIdentifier(Ident) = &It.key
+			{
+				if Ident.name.as_str() == self.Name && It.value.body.is_some() {
 					let Span = It.span;
 
-					self.Found =
-						Some((Span.start as usize, Span.end as usize));
+					self.Found = Some((Span.start as usize, Span.end as usize));
 				}
 			}
 		}

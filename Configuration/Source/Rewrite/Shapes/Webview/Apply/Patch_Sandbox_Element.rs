@@ -37,8 +37,9 @@ pub(crate) fn Fn(Text:&str) -> Step {
 		);
 	};
 
-	let Comment =
-		Hosted::Markdown::Block::FenceBody::Fn(Sandbox_Replacement).trim_end().to_string();
+	let Comment = Hosted::Markdown::Block::FenceBody::Fn(Sandbox_Replacement)
+		.trim_end()
+		.to_string();
 
 	let Some(Expected) = Text.get(Start..End) else {
 		return Step::Refused(
@@ -62,10 +63,12 @@ pub(crate) fn Fn(Text:&str) -> Step {
 	) {
 		Ok(Next) => Step::Applied(Next),
 
-		Err(Cause) => Step::Refused(format!(
-			"webview sandbox strip (webviewElement.js): patch was refused: \
+		Err(Cause) => {
+			Step::Refused(format!(
+				"webview sandbox strip (webviewElement.js): patch was refused: \
 			 {Cause:?}"
-		)),
+			))
+		},
 	}
 }
 
@@ -87,12 +90,9 @@ impl<'a> Visit<'a> for Finder {
 							Argument::StringLiteral(Lit)
 								if Lit.value.as_str() == Some("allow-scripts")
 						)
-					})
-				{
-					self.Found = Some((
-						It.span.start as usize,
-						It.span.end as usize,
-					));
+					}) {
+					self.Found =
+						Some((It.span.start as usize, It.span.end as usize));
 				}
 			}
 		}

@@ -2,10 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&str, &str) -> Result<String>`: replaces every computed dynamic
-//!   import whose source argument is the identifier `workbenchUrl` with the
-//!   same dynamic import whose source argument is the string literal
-//!   `"<Target>"`.
+//! - `Fn(&str, &str) -> Result<String>`: replaces every computed dynamic import
+//!   whose source argument is the identifier `workbenchUrl` with the same
+//!   dynamic import whose source argument is the string literal `"<Target>"`.
 //! - Handles `await import(workbenchUrl)`, `import(workbenchUrl)`, any
 //!   whitespace or comments around the argument, and an options argument
 //!   (`import(workbenchUrl, { with: ... })`), because the match is the OXC
@@ -20,8 +19,8 @@
 //!   syntactic, so a shadowed `workbenchUrl` is also rewritten (the historical
 //!   behaviour).
 //! - The identifier is replaced in place, so the entry's formatting, the
-//!   surrounding `await`, the optional options argument and every other byte
-//!   of the source are preserved.
+//!   surrounding `await`, the optional options argument and every other byte of
+//!   the source are preserved.
 
 /// Replace computed `workbenchUrl` dynamic imports with a literal relative
 /// import.
@@ -58,8 +57,8 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	// The target is a relative module specifier; serialize it as a valid
 	// JavaScript string literal rather than pasting it between quotes.
-	let Literal = serde_json::to_string(Target)
-		.unwrap_or_else(|_| format!("{Target:?}"));
+	let Literal =
+		serde_json::to_string(Target).unwrap_or_else(|_| format!("{Target:?}"));
 
 	let mut Edits:Vec<Patch::Edit::Struct> = Vec::new();
 
@@ -86,9 +85,7 @@ pub(in crate::Bundle::Workbench) fn Fn(
 		Ok(Next) => Ok(Next),
 
 		Err(Cause) => {
-			bail!(
-				"computed workbench import rewrite was refused: {Cause:?}"
-			);
+			bail!("computed workbench import rewrite was refused: {Cause:?}");
 		},
 	}
 }
@@ -107,8 +104,7 @@ impl<'a> Visit<'a> for Collector {
 			if Ident.name.as_str() == "workbenchUrl" {
 				let Span = Ident.span;
 
-				self.Found
-					.push((Span.start as usize, Span.end as usize));
+				self.Found.push((Span.start as usize, Span.end as usize));
 			}
 		}
 

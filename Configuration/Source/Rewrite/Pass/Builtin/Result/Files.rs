@@ -103,15 +103,7 @@ fn Browser_Scanner(Text:&str) -> Option<String> {
 
 	Patch::Fn::Fn(
 		Text,
-		&[Patch::Edit::Struct {
-			End,
-
-			Expected,
-
-			Replacement:Body,
-
-			Start,
-		}],
+		&[Patch::Edit::Struct { End, Expected, Replacement:Body, Start }],
 	)
 	.ok()
 }
@@ -197,13 +189,15 @@ fn Electron_Scanner(
 						.specifiers
 						.as_ref()
 						.map(|List| {
-							List.iter().any(|Spec| match Spec {
+							List.iter().any(|Spec| {
+								match Spec {
 								ImportDeclarationSpecifier::ImportSpecifier(
 									Spec,
 								) => Module_Name(&Spec.imported)
 									== Some("URI"),
 
 								_ => false,
+							}
 							})
 						})
 						.unwrap_or(false);
@@ -213,8 +207,8 @@ fn Electron_Scanner(
 					}
 				}
 
-				if let Some(Slice) = Text
-					.get(Decl.span.start as usize..Decl.span.end as usize)
+				if let Some(Slice) =
+					Text.get(Decl.span.start as usize..Decl.span.end as usize)
 				{
 					if Injected_Imports.iter().any(|Each| Each == Slice) {
 						Existing_Imports.push((
@@ -262,7 +256,8 @@ fn Electron_Scanner(
 			},
 
 			Statement::ExpressionStatement(Expr) => {
-				if let Expression::AssignmentExpression(Assign) = &Expr.expression
+				if let Expression::AssignmentExpression(Assign) =
+					&Expr.expression
 				{
 					if Assign.left.get_identifier_name()
 						== Some("scanSystemExtensions")
@@ -325,16 +320,13 @@ fn Electron_Scanner(
 
 	// Remove the legacy marker comment and its wrapper statements.
 	let Removal = Marker.map(|(Start, Marker_End)| {
-		let End = Wrapper_End
-			.unwrap_or(Text.len())
-			.max(Marker_End)
-			.min(Text.len());
+		let End =
+			Wrapper_End.unwrap_or(Text.len()).max(Marker_End).min(Text.len());
 
 		(Start, End)
 	});
 
 	if let Some((Start, End)) = Removal {
-
 		let Expected = Text.get(Start..End)?.to_string();
 
 		Edits.push(Patch::Edit::Struct {

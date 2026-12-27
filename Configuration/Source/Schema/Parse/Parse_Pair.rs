@@ -14,8 +14,7 @@ pub(crate) fn Fn(
 
 	let Features = Parse_Features(&FeaturesText, LanguageFeatures)?;
 
-	let ExtHostText = Hosted::File::Read::Fn(ExtHost)
-		.map_err(|Error| format!("{}: {}", ExtHost.display(), Error))?;
+	let ExtHostText = R!((Hosted::File::Read::Fn(ExtHost)) |> Context(ExtHost.display()))?;
 
 	Ok((vec![Features], Parse_ExtHost(&ExtHostText, ExtHost)?))
 }
