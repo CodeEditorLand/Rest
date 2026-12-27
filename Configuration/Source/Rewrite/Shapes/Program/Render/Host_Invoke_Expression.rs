@@ -6,7 +6,7 @@
 ///
 /// The binding names `globalThis.__LAND_HOST__`, the host object the route's
 /// Sky bridge installs before the workbench boots: the Tauri host on the
-/// default route, the `Vine.RendererService` bridge on `VineGRPC`/`VineGRPCWeb`
+/// default route, the `Vine.RendererService` bridge on `VinegRPC`/`VinegRPCWeb`
 /// and the browser host on a browser route. No Tauri global is probed here.
 pub fn Fn() -> &'static str {
 	static Expression:LazyLock<String> = LazyLock::new(Build);

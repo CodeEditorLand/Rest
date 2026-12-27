@@ -43,7 +43,7 @@
 	// the host can resolve (see rewriteWebviewResourceURLs below): the Tauri
 	// scheme handler serves vscode-file://vscode-app/<path>, and a plain
 	// browser route uses the page origin.
-	var VSCODE_SCHEMES = ["vscode-file://"];
+	var VSCodeSchemes = ["vscode-file://"];
 
 	/**
 	 * Returns true when the URL needs to be rewritten to a blob: URL.
@@ -55,8 +55,8 @@
 			return false;
 		}
 
-		for (var i = 0; i < VSCODE_SCHEMES.length; i++) {
-			if (url.indexOf(VSCODE_SCHEMES[i]) === 0) {
+		for (var i = 0; i < VSCodeSchemes.length; i++) {
+			if (url.indexOf(VSCodeSchemes[i]) === 0) {
 				return true;
 			}
 		}
@@ -66,7 +66,7 @@
 
 	/**
 	 * Surface a blob-fetch failure. Mountain registers scheme handlers
-	 * for every entry in VSCODE_SCHEMES, so a failure here means the
+	 * for every entry in VSCodeSchemes, so a failure here means the
 	 * outer shell's origin could not reach the handler (e.g. a CORS
 	 * rejection) - never swallow it silently.
 	 * @param {string} url
@@ -296,8 +296,8 @@
 	 * @returns {boolean}
 	 */
 	function needsRewriteHTML(html) {
-		for (var i = 0; i < VSCODE_SCHEMES.length; i++) {
-			if (html.indexOf(VSCODE_SCHEMES[i]) !== -1) {
+		for (var i = 0; i < VSCodeSchemes.length; i++) {
+			if (html.indexOf(VSCodeSchemes[i]) !== -1) {
 				return true;
 			}
 		}
@@ -371,6 +371,6 @@
 	};
 
 	if (typeof DEBUG_WV === "function") {
-		DEBUG_WV("BLOB_REWRITE_INSTALLED", { schemes: VSCODE_SCHEMES });
+		DEBUG_WV("BLOB_REWRITE_INSTALLED", { schemes: VSCodeSchemes });
 	}
 })();
