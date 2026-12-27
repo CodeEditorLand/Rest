@@ -21,11 +21,9 @@ impl Runner {
 			return Ok(());
 		};
 
-		self.Realize_File(
-			&Hosted::Path::Slash::Fn(
-				&Relative.with_extension("js").to_string_lossy(),
-			),
-		)?;
+		self.Realize_File(&Hosted::Path::Slash::Fn(
+			&Relative.with_extension("js").to_string_lossy(),
+		))?;
 
 		// The one-module rewrites (`Builtin`, `Search`, `Telemetry`) are
 		// marker-guarded file passes; re-run them so a recompiled module gets

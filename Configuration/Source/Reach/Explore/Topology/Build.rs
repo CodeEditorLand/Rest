@@ -23,10 +23,7 @@ pub(in crate::Reach::Explore) fn Fn(Base:&Path) -> Result<Graph> {
 			continue;
 		}
 
-		let Rel = Path
-			.strip_prefix(Base)
-			.unwrap_or(Path)
-			.to_string_lossy();
+		let Rel = Path.strip_prefix(Base).unwrap_or(Path).to_string_lossy();
 
 		let Rel = Hosted::Path::Slash::Fn(&Rel);
 

@@ -2,6 +2,11 @@
 
 /// Rewrite `network.js` under `Root` so extension assets load from the https
 /// dev origin instead of `vscode-file://`.
+///
+/// The anchor is the OXC `IfStatement` whose test starts with
+/// `uri.scheme === Schemas.file` inside an `&&`; the origin guard is inserted
+/// immediately before that statement through `Patch`. No literal source-text
+/// anchor or `str::replacen` is used.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	if Skip {
 		return Report::default();
@@ -17,7 +22,29 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		return Report { Written:Vec::new(), Unchanged:1 };
 	}
 
-	if !Text.contains(Original) {
+	let Allocator = Allocator::default();
+
+	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
+		&Allocator,
+		&Text,
+		"vs/base/common/network.js",
+	);
+
+	if Parsed.diagnostics.has_errors() {
+		println!(
+			"warn\tasset: {} does not parse; extension assets were not \
+			 rebound to the https origin",
+			Path.display()
+		);
+
+		return Report { Written:Vec::new(), Unchanged:1 };
+	}
+
+	let mut Finder = Finder { Found:None };
+
+	Finder.visit_program(&Parsed.program);
+
+	let Some(Start) = Finder.Found else {
 		println!(
 			"warn\tasset: {} does not carry the vscode-file conversion anchor; \
 			 extension assets were not rebound to the https origin",
@@ -25,10 +52,14 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		);
 
 		return Report { Written:Vec::new(), Unchanged:1 };
-	}
+	};
 
-	let Replacement = format!(
-		r#"		{Marker}
+	// The guard is inserted at the `if` keyword. The existing indentation
+	// before that keyword prefixes the first inserted line; every following
+	// line carries its own tabs and the guard ends with the `if`'s tabs, so
+	// the original statement keeps its indentation.
+	let Guard = format!(
+		r#"{Marker}
 		// Extension fonts/icons/styles must use the page's HTTP(S) origin:
 		// WebKit blocks `vscode-file://` as mixed content on HTTPS, while
 		// Chromium/WebView2 blocks custom-scheme fonts as non-CORS requests.
@@ -49,30 +80,99 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 				}}
 			}}
 		}}
-{Original}"#,
+		"#,
 		Marker = Marker,
 		Tree = Tree,
 		Mount = Mount,
 		User = User,
 		UserMount = UserMount,
-		Original = Original,
 	);
 
-	if std::fs::write(&Path, Text.replacen(Original, &Replacement, 1)).is_ok() {
+	let Ok(Next) = Patch::Fn::Fn(
+		&Text,
+		&[Patch::Edit::Struct {
+			End:Start,
+
+			Expected:String::new(),
+
+			Replacement:Guard,
+
+			Start,
+		}],
+	) else {
+		return Report::default();
+	};
+
+	if std::fs::write(&Path, Next).is_ok() {
 		Report { Written:vec![Path], Unchanged:0 }
 	} else {
 		Report::default()
 	}
 }
 
+struct Finder {
+	Found:Option<usize>,
+}
+
+impl<'a> Visit<'a> for Finder {
+	fn visit_if_statement(&mut self, It:&oxc_ast::ast::IfStatement<'a>) {
+		if self.Found.is_none() && Is_File_Scheme_Test(&It.test) {
+			self.Found = Some(It.span.start as usize);
+		}
+
+		walk::walk_if_statement(self, It);
+	}
+}
+
+fn Is_File_Scheme_Test(Expr:&Expression) -> bool {
+	let Expression::LogicalExpression(Logical) = Expr else {
+		return false;
+	};
+
+	if Logical.operator != LogicalOperator::And {
+		return false;
+	}
+
+	let Expression::BinaryExpression(Binary) = &Logical.left else {
+		return false;
+	};
+
+	if Binary.operator != BinaryOperator::StrictEquality {
+		return false;
+	}
+
+	Member_Is(&Binary.left, "uri", "scheme")
+		&& Member_Is(&Binary.right, "Schemas", "file")
+}
+
+fn Member_Is(Expr:&Expression, Object:&str, Property:&str) -> bool {
+	let Expression::StaticMemberExpression(Member) = Expr else {
+		return false;
+	};
+
+	let Expression::Identifier(Ident) = &Member.object else {
+		return false;
+	};
+
+	Ident.name.as_str() == Object && Member.property.name.as_str() == Property
+}
+
 use std::path::{Path, PathBuf};
 
-use crate::Rewrite::Pass::Asset::{
-	Marker::Const as Marker,
-	Mount::Const as Mount,
-	Original::Const as Original,
-	Report::Struct as Report,
-	Tree::Const as Tree,
-	User::Const as User,
-	UserMount::Const as UserMount,
+use oxc_allocator::Allocator;
+use oxc_ast::ast::{Expression, IfStatement};
+use oxc_ast_visit::{Visit, walk};
+use oxc_span::GetSpan;
+use oxc_syntax::operator::{BinaryOperator, LogicalOperator};
+
+use crate::{
+	Patch,
+	Rewrite::Pass::Asset::{
+		Marker::Const as Marker,
+		Mount::Const as Mount,
+		Report::Struct as Report,
+		Tree::Const as Tree,
+		User::Const as User,
+		UserMount::Const as UserMount,
+	},
 };

@@ -45,20 +45,10 @@ impl<'a> Struct<'a> {
 			return;
 		}));
 
-		match (match self
-			.Text
-			.get(Second.span().start as usize..Second.span().end as usize)
-		{
-			Some(Each) => Each.trim(),
+		match Second {
+			Argument::ImportMeta(_) => {},
 
-			None => {
-				return;
-			},
-		}) == "import.meta.url"
-		{
-			true => {},
-
-			false => {
+			_ => {
 				return;
 			},
 		}

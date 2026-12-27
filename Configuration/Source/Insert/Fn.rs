@@ -56,22 +56,17 @@ pub fn Fn(Text:&str, Anchor:&str, Payload:&str, Marker:&str) -> Outcome {
 		},
 	};
 
-	let mut Result =
-		String::with_capacity(Text.len() + Payload.len() + Marker.len() + 2);
+	let mut Result = Hosted::Text::Builder::Struct::New();
 
-	Result.push_str(&Text[..At]);
+	Result
+		.Text(&Text[..At])
+		.Text("\n")
+		.Text(&Stamp)
+		.Text("\n")
+		.Text(Payload)
+		.Text(&Text[At..]);
 
-	Result.push('\n');
-
-	Result.push_str(&Stamp);
-
-	Result.push('\n');
-
-	Result.push_str(Payload);
-
-	Result.push_str(&Text[At..]);
-
-	Outcome::Inserted(Result)
+	Outcome::Inserted(Result.Finish())
 }
 
 use super::{Fingerprint::Fn as Fingerprint, Outcome::Enum as Outcome};

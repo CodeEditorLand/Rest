@@ -8,6 +8,8 @@ pub mod Apply_Element;
 
 pub mod Patch_Sandbox;
 
+pub mod Patch_Sandbox_Element;
+
 pub mod Patch_Blob;
 
 pub mod Patch_Csp;

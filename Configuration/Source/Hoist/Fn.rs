@@ -89,21 +89,17 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 		return Err(vec![format!("{:?}", Cause)]);
 	}));
 
-	let mut Result = String::new();
+	let mut Result = Hosted::Text::Builder::Struct::New();
 
-	Result.push_str(Marker);
-
-	Result.push('\n');
+	Result.Text(Marker).Text("\n");
 
 	for Each in &Declarations {
-		Result.push_str(Each);
-
-		Result.push('\n');
+		Result.Text(Each).Text("\n");
 	}
 
-	Result.push_str(&Rest);
+	Result.Text(&Rest);
 
-	Ok(Outcome::Hoisted(Result))
+	Ok(Outcome::Hoisted(Result.Finish()))
 }
 
 use oxc_allocator::Allocator;

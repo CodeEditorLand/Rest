@@ -65,9 +65,11 @@ pub fn Fn(Module:&str, Text:&str) -> Option<Effect> {
 	) {
 		Ok(Each) => Some(Effect::Rewritten(Each)),
 
-		Err(Cause) => Some(Effect::Refused(format!(
-			"the terminal method patch was refused: {Cause:?}"
-		))),
+		Err(Cause) => {
+			Some(Effect::Refused(format!(
+				"the terminal method patch was refused: {Cause:?}"
+			)))
+		},
 	}
 }
 

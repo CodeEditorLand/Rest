@@ -24,9 +24,10 @@ pub(crate) fn Fn(Value:&str) -> String {
 
 	let Literal = Codegen.into_source_text();
 
-	Literal
+	let Body = Literal
 		.strip_prefix('\'')
 		.and_then(|Each| Each.strip_suffix('\''))
-		.map(str::to_string)
-		.unwrap_or(Literal)
+		.map(str::to_string);
+
+	Body.unwrap_or(Literal)
 }

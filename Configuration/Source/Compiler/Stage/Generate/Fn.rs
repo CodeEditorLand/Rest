@@ -61,8 +61,7 @@ pub fn Fn(
 	// `PathBuf` is only read back by OXC as text, never opened.
 	let MapPath = match Config.SourceMap {
 		true => {
-			let Normalised =
-				Hosted::Path::Slash::Fn(&Output.to_string_lossy());
+			let Normalised = Hosted::Path::Slash::Fn(&Output.to_string_lossy());
 
 			Some(match Config.SourceMapName.is_empty() {
 				true => std::path::PathBuf::from(format!("{Normalised}.map")),

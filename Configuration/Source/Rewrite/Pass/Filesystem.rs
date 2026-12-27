@@ -14,8 +14,9 @@
 //!   the resulting provider on `Schemas.file`. When no host bridge is present
 //!   the upstream `HTMLFileSystemProvider` registration is kept unchanged.
 //! - `MUST` be marker-guarded (`LAND_MOUNTAIN_FILE_PROVIDER`) and idempotent: a
-//!   module that already carries the marker, or does not carry both the
-//!   compiled import anchor and the upstream registration block, is reported
+//!   module that already carries the marker, or does not parse or carry the
+//!   `HTMLFileSystemProvider` import and the
+//!   `WebFileSystemAccess.supported(mainWindow)` registration `if`, is reported
 //!   `Unchanged`.
 //! - Refuses a missing module or a skip by returning `Report::default()`.
 //!
@@ -25,12 +26,12 @@
 //!   route keeps its upstream `DiskFileSystemProvider` and is untouched.
 //! - The provider advertises case-insensitive path semantics; Linux hosts would
 //!   need the capability derived from the host platform.
+//! - The import insertion and the registration-block replacement are located
+//!   from the OXC AST and applied through `Patch`; the replacement block itself
+//!   is authored source text kept beside this pass.
 
 /// Marker carried by the rewritten module, so a later run does not rewrite it.
 pub(crate) const Marker:&str = "LAND_MOUNTAIN_FILE_PROVIDER";
-
-/// The upstream import line the pass appends its imports after.
-const Import_Anchor:&str = "import { HTMLFileSystemProvider } from \"../../platform/files/browser/htmlFileSystemProvider.js\";\n";
 
 /// The extra imports the replacement block needs.
 const Imports:&str = concat!(
@@ -39,9 +40,6 @@ const Imports:&str = concat!(
 	"import { Protocol as ElectronIPCProtocol } from \"../../base/parts/ipc/common/ipc.electron.js\";\n",
 	"import { DiskFileSystemProviderClient } from \"../../platform/files/common/diskFileSystemProviderClient.js\";\n",
 );
-
-/// Upstream's browser-only `file` provider registration block.
-const Registration_Anchor:&str = "\t\t// Local file access (if supported by browser)\n\t\tif (WebFileSystemAccess.supported(mainWindow)) {\n\t\t\tfileService.registerProvider(Schemas.file, new HTMLFileSystemProvider(indexedDB, handlesStore, logService));\n\t\t}\n";
 
 /// What the filesystem-provider pass wrote.
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -69,27 +67,138 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		return Report { Written:Vec::new(), Unchanged:1 };
 	}
 
-	if !Text.contains(Import_Anchor) || !Text.contains(Registration_Anchor) {
+	let Allocator = Allocator::default();
+
+	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
+		&Allocator,
+		&Text,
+		"vs/workbench/browser/web.main.js",
+	);
+
+	if Parsed.diagnostics.has_errors() {
 		println!(
-			"warn\tfilesystem: {} has neither the marker nor both anchors; \
-			 the Mountain-backed file provider was not registered",
+			"warn\tfilesystem: {} does not parse; the Mountain-backed file \
+			 provider was not registered",
 			Path.display()
 		);
 
 		return Report { Written:Vec::new(), Unchanged:1 };
 	}
 
-	let With_Imports =
-		Text.replacen(Import_Anchor, &format!("{Import_Anchor}{Imports}"), 1);
+	let mut Finder = Finder { Import_End:None, Registration:None };
 
-	let Rewritten =
-		With_Imports.replacen(Registration_Anchor, &Registration(), 1);
+	Finder.visit_program(&Parsed.program);
+
+	let (Some(Import_End), Some((Start, End))) =
+		(Finder.Import_End, Finder.Registration)
+	else {
+		println!(
+			"warn\tfilesystem: {} has neither the marker nor the \
+			 HTMLFileSystemProvider import and WebFileSystemAccess \
+			 registration anchors; the Mountain-backed file provider was not \
+			 registered",
+			Path.display()
+		);
+
+		return Report { Written:Vec::new(), Unchanged:1 };
+	};
+
+	let Raw = Registration();
+
+	let Block = Raw
+		.strip_prefix("\t\t")
+		.unwrap_or(&Raw)
+		.trim_end_matches('\n')
+		.to_string();
+
+	let Some(Expected) = Text.get(Start..End) else {
+		return Report::default();
+	};
+
+	let Ok(Rewritten) = Patch::Fn::Fn(
+		&Text,
+		&[
+			Patch::Edit::Struct {
+				End:Import_End,
+
+				Expected:String::new(),
+
+				Replacement:format!("\n{}", Imports.trim_end()),
+
+				Start:Import_End,
+			},
+			Patch::Edit::Struct {
+				End,
+
+				Expected:Expected.to_string(),
+
+				Replacement:Block,
+
+				Start,
+			},
+		],
+	) else {
+		return Report::default();
+	};
 
 	match std::fs::write(&Path, Rewritten) {
 		Ok(()) => Report { Written:vec![Path], Unchanged:0 },
 
 		Err(_) => Report::default(),
 	}
+}
+
+struct Finder {
+	Import_End:Option<usize>,
+
+	Registration:Option<(usize, usize)>,
+}
+
+impl<'a> Visit<'a> for Finder {
+	fn visit_import_declaration(
+		&mut self,
+		It:&oxc_ast::ast::ImportDeclaration<'a>,
+	) {
+		if self.Import_End.is_none() {
+			let Source = It.source.value.as_str().unwrap_or("");
+
+			if Source.ends_with("platform/files/browser/htmlFileSystemProvider.js")
+			{
+				self.Import_End = Some(It.span.end as usize);
+			}
+		}
+
+		walk::walk_import_declaration(self, It);
+	}
+
+	fn visit_if_statement(&mut self, It:&oxc_ast::ast::IfStatement<'a>) {
+		if self.Registration.is_none() && Is_Web_File_System_Access(&It.test) {
+			self.Registration =
+				Some((It.span.start as usize, It.span.end as usize));
+		}
+
+		walk::walk_if_statement(self, It);
+	}
+}
+
+fn Is_Web_File_System_Access(Expr:&Expression) -> bool {
+	let Expression::CallExpression(Call) = Expr else {
+		return false;
+	};
+
+	let Expression::StaticMemberExpression(Member) = &Call.callee else {
+		return false;
+	};
+
+	if Member.property.name.as_str() != "supported" {
+		return false;
+	}
+
+	let Expression::Identifier(Object) = &Member.object else {
+		return false;
+	};
+
+	Object.name.as_str() == "WebFileSystemAccess"
 }
 
 /// The replacement registration block: a Mountain-backed `file` provider over
@@ -125,3 +234,10 @@ fn Registration() -> String {
 }
 
 use std::path::{Path, PathBuf};
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::{Expression, ImportDeclaration, IfStatement};
+use oxc_ast_visit::{Visit, walk};
+use oxc_span::GetSpan;
+
+use crate::Patch;

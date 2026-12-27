@@ -2,7 +2,7 @@
 
 /// Strip the outer iframe's sandbox call in `webviewElement.js`.
 pub(crate) fn Fn(Text:&str) -> Effect {
-	match Patch_Sandbox(Text, Sandbox_Element_Pattern, "webviewElement.js") {
+	match Patch_Sandbox_Element(Text) {
 		Step::Skipped => Effect::Satisfied,
 
 		Step::Applied(Next) => Effect::Rewritten(Next),
@@ -14,8 +14,7 @@ pub(crate) fn Fn(Text:&str) -> Effect {
 use regex::Regex;
 
 use crate::Rewrite::Shapes::Webview::{
-	Apply::Patch_Sandbox::Fn as Patch_Sandbox,
+	Apply::Patch_Sandbox_Element::Fn as Patch_Sandbox_Element,
 	Contract::Effect::Enum as Effect,
-	Patch::Sandbox_Element_Pattern::Const as Sandbox_Element_Pattern,
 	ServiceWorker::Step::Enum as Step,
 };
