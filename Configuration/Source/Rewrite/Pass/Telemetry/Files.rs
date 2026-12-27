@@ -99,7 +99,7 @@ impl<'a> Collector<'a> {
 		}
 	}
 
-	fn Hosts(Value:&str) -> Option<String> {
+	fn Replace(Value:&str) -> Option<String> {
 		let mut Next = Value.to_string();
 
 		let mut Changed = false;
@@ -122,7 +122,7 @@ impl<'a> Visit<'a> for Collector<'_> {
 			return;
 		};
 
-		let Some(Next) = Self::Hosts(Value) else {
+		let Some(Next) = Self::Replace(Value) else {
 			return;
 		};
 
@@ -142,7 +142,7 @@ impl<'a> Visit<'a> for Collector<'_> {
 		if It.expressions.is_empty() && It.quasis.len() == 1 {
 			let Value = It.quasis[0].value.raw.as_str();
 
-			if let Some(Next) = Self::Hosts(Value) {
+			if let Some(Next) = Self::Replace(Value) {
 				if let Ok(Literal) = serde_json::to_string(&Next) {
 					let Span = It.span;
 

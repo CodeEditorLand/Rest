@@ -49,3 +49,18 @@ pub(crate) fn Fn<T:Serialize + ?Sized>(Value:&T) -> anyhow::Result<String> {
 
 	Ok(String::from_utf8(Bytes)?)
 }
+
+#[cfg(test)]
+mod Tests {
+	use super::Fn;
+
+	/// Non-ASCII scalars are escaped as UTF-16 code units and ASCII stays raw.
+	#[test]
+	fn NonAsciiIsEscapedAsUtf16() {
+		assert_eq!(
+			Fn(&vec![String::from("h\u{e9}llo \u{1f600}")])
+				.expect("serialise"),
+			"[\"h\\u00e9llo \\ud83d\\ude00\"]"
+		);
+	}
+}
