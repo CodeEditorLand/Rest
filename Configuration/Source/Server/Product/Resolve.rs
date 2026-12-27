@@ -9,12 +9,17 @@
 /// and `Sequential` already use their witnesses. Store `Configure` rows still
 /// override the witness when present, so the Freeze path remains available
 /// without being required. Contracts keep the declared registry unless
-/// `Substitute` rows are present.
+/// `Substitute` rows are present. `Disable` selections that would blank the
+/// issue contribution modules are dropped (`Retained`): those modules own the
+/// workbench issue service registrations that retained contributions inject.
 pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 	let mut Out = Resolved {
 		Contracts:Default_Contracts(),
 
-		Disabled:Disable::Witness::Fn(),
+		Disabled:Disable::Witness::Fn()
+			.into_iter()
+			.filter(|Each| !Retained(Each))
+			.collect(),
 
 		Configure:Vec::new(),
 
@@ -162,7 +167,8 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 	}
 
 	if Saw_Disable {
-		Out.Disabled = Disable_Rows;
+		Out.Disabled =
+			Disable_Rows.into_iter().filter(|Each| !Retained(Each)).collect();
 	}
 
 	if Saw_Sequential {
@@ -174,6 +180,25 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 	}
 
 	Out
+}
+
+/// Whether a whole-module disable would remove workbench service registrations
+/// that retained contributions inject.
+///
+/// The issue contribution modules register `IWorkbenchIssueService`,
+/// `IIssueFormService`, `IRecordingService` and `IGitHubUploadService`. The
+/// extension install failure prompt and extension issue actions inject
+/// `IWorkbenchIssueService` unconditionally, so blanking these modules leaves
+/// the service identifier unresolved. The issue reporter UI is already gated
+/// by `product.json` omitting `reportIssueUrl`, so the modules stay compiled
+/// and only the service registrations (and upstream-gated contributions) run.
+fn Retained(Selection:&Disable::Selection::Struct) -> bool {
+	let Module = Selection.Module.replace('\\', "/");
+
+	Module.ends_with("/workbench/contrib/issue/browser/issue.contribution.js")
+		|| Module.ends_with(
+			"/workbench/contrib/issue/electron-browser/issue.contribution.js",
+		)
 }
 
 use std::path::Path;

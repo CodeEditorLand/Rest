@@ -20,6 +20,9 @@ pub fn Fn() -> Vec<Selection> {
 			        contribution.js"
 				.to_string(),
 		},
+		// Kept in the historic witness, but `Server::Product::Resolve` retains
+		// both issue contribution modules: they register the workbench issue
+		// services that retained extension actions inject.
 		Selection {
 			Subject:Subject::Capability("IssueReporter".to_string()),
 

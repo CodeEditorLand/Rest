@@ -74,10 +74,29 @@ pub fn Fn() {
 		"only the explicit Substitute Freeze contract is selected"
 	);
 
+	let Retained_Issue_Modules = [
+		"workbench/contrib/issue/browser/issue.contribution.js",
+		"workbench/contrib/issue/electron-browser/issue.contribution.js",
+	];
+
+	assert!(
+		Product.Disabled.iter().all(|Each| {
+			!Retained_Issue_Modules.contains(&Each.Module.as_str())
+		}),
+		"the issue contribution modules stay compiled: they register IWorkbenchIssueService"
+	);
+
+	let Expected_Disabled:Vec<LibraryRest::Disable::Selection::Struct> =
+		LibraryRest::Disable::Witness::Fn()
+			.into_iter()
+			.filter(|Each| {
+				!Retained_Issue_Modules.contains(&Each.Module.as_str())
+			})
+			.collect();
+
 	assert_eq!(
-		Product.Disabled,
-		LibraryRest::Disable::Witness::Fn(),
-		"the product declares the Disable witness allowlist"
+		Product.Disabled, Expected_Disabled,
+		"the product declares the Disable witness allowlist without the retained issue contributions"
 	);
 
 	assert_eq!(
