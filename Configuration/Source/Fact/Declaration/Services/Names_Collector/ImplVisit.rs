@@ -18,7 +18,7 @@ impl<'a> Visit<'a> for Collector {
 	}
 }
 
-use oxc_ast::ast::IdentifierReference;
-use oxc_ast_visit::{Visit, walk};
+use Syntactic::TypeScript::Oxc::Ast::ast::IdentifierReference;
+use Syntactic::TypeScript::Traverse::{Visit, walk};
 
 use super::Struct as Collector;

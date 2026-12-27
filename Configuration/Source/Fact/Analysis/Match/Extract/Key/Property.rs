@@ -50,7 +50,7 @@ pub fn Fn<'a>(
 	Out
 }
 
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Argument,
 	CallExpression,
 	ObjectProperty,

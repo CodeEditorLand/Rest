@@ -71,8 +71,8 @@ pub struct Struct {
 
 use std::path::Path;
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Declaration,
 	Statement,
 	TSModuleBlock,

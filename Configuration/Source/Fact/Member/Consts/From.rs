@@ -16,12 +16,12 @@
 pub fn Fn<'a>(Program:&Program<'a>) -> Vec<(String, String)> {
 	let mut Collector = Collector { Out:Vec::new() };
 
-	Collector.visit_program(Program);
+	Syntactic::TypeScript::Traverse::Fn(Program, &mut Collector);
 
 	Collector.Out
 }
 
-use oxc_ast::ast::Program;
-use oxc_ast_visit::Visit;
+use Syntactic::TypeScript::Oxc::Ast::ast::Program;
+use Syntactic::TypeScript::Traverse::Visit;
 
 use super::Collector::Struct as Collector;

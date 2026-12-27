@@ -16,7 +16,7 @@
 pub fn Fn<'a>(
 	Text:&'a str,
 
-	Program:&oxc_ast::ast::Program<'a>,
+	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 ) -> (Vec<Store::Contract::Service::Type>, BBTreeSet<String>) {
 	From_With::Fn(Text, Program, crate::Fact::Analysis::Kinds::Static::Fn())
 }

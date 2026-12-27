@@ -6,10 +6,11 @@
 //!   `<Out>/vs/code/browser/workbench/workbench.css`.
 //! - `Fn(&Layout::Struct) -> anyhow::Result<usize>`: collects every `.css` file
 //!   under `<Target>/<Out>/vs` through `Server::File::Fn`, excludes the bundle
-//!   itself, sorts by path, concatenates each sheet under a `/* <path> */`
-//!   comment (the path slash-normalised), and rewrites every relative
-//!   `url(...)` so it resolves from the bundle's directory; returns the number
-//!   of sheets.
+//!   itself and test-directory fixtures (upstream tests may carry binary or
+//!   non-product CSS), sorts by path, concatenates each sheet under a `/*
+//!   <path> */` comment (the path slash-normalised), and rewrites every
+//!   relative `url(...)` so it resolves from the bundle's directory; returns
+//!   the number of sheets.
 //! - `MUST` sort the sheets, so the bundle is a function of the tree rather
 //!   than of the walk order (mechanism: `Sheets.sort()`).
 //! - `MUST` exclude the bundle from its own input (mechanism: the `Each !=
@@ -63,6 +64,10 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
 		// `url("./codicon.ttf")` text it carried made two of the three
 		// codicon faces fail to load.
 		.filter(|Each| Each != &BundlePath(&Out))
+		// Test fixtures are data, not product styles. Upstream can carry
+		// non-UTF-8 fixtures (for example a UTF-16LE CSS file), which must
+		// never enter the workbench stylesheet bundle.
+		.filter(|Each| !Is_Test_Path(Each))
 		.collect();
 
 	// Path order, so the bundle is a function of the tree and not of the walk.
@@ -95,7 +100,20 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
 	Ok(Sheets.len())
 }
 
-use lightningcss::{
+/// Whether a stylesheet lives under an upstream `test` directory.
+fn Is_Test_Path(Path:&std::path::Path) -> bool {
+	Path.components().any(|Each| {
+		match Each {
+			std::path::Component::Normal(Name) => {
+				Name.to_string_lossy().eq_ignore_ascii_case("test")
+			},
+
+			_ => false,
+		}
+	})
+}
+
+use Syntactic::TypeScript::Oxc::Css::{
 	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
 	values::url::Url as CSSURL,
 	visit_types,
@@ -113,3 +131,27 @@ use crate::{
 		},
 	},
 };
+
+#[cfg(test)]
+mod Tests {
+	use super::Is_Test_Path;
+
+	#[test]
+	fn Excludes_Test_Stylesheets_From_The_Bundle() {
+		assert!(Is_Test_Path(std::path::Path::new(
+			"vs/platform/files/test/node/fixtures/service/some_utf16le.css"
+		)));
+
+		assert!(Is_Test_Path(std::path::Path::new(
+			"vs\\workbench\\test\\browser\\style.css"
+		)));
+
+		assert!(!Is_Test_Path(std::path::Path::new(
+			"vs/workbench/browser/media/contest.css"
+		)));
+
+		assert!(!Is_Test_Path(std::path::Path::new(
+			"vs/workbench/contrib/terminal/browser/media/terminal.css"
+		)));
+	}
+}

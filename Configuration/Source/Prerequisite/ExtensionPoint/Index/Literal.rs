@@ -53,6 +53,6 @@ pub(crate) fn Fn(Object:&ast::ObjectExpression<'_>) -> Option<String> {
 	None
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use super::super::Contract::PropertyName;

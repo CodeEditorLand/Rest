@@ -47,8 +47,8 @@ impl<'a> Visit<'a> for Collector<'a> {
 	}
 }
 
-use oxc_ast::ast::TSEnumDeclaration;
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::GetSpan;
+use Syntactic::TypeScript::Oxc::Ast::ast::TSEnumDeclaration;
+use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::Oxc::GetSpan;
 
 use super::{super::Wanted, Struct as Collector};

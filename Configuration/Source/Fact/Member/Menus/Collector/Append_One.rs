@@ -28,6 +28,6 @@ impl<'a, 'c> Struct<'a, 'c> {
 	}
 }
 
-use oxc_ast::ast::{Argument, CallExpression};
+use Syntactic::TypeScript::Oxc::Ast::ast::{Argument, CallExpression};
 
 use super::{super::Fields_Of, Struct};

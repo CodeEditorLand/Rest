@@ -48,7 +48,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let mut Collector = Collector { Text:&Text, Edits:Vec::new() };
 
-	Collector.visit_program(&Parsed.program);
+	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
 
 	if Collector.Edits.is_empty() {
 		println!(
@@ -133,7 +133,7 @@ impl<'a> Collector<'a> {
 }
 
 impl<'a, 'b> Visit<'a> for Collector<'b> {
-	fn visit_string_literal(&mut self, It:&oxc_ast::ast::StringLiteral<'a>) {
+	fn visit_string_literal(&mut self, It:&Syntactic::TypeScript::Oxc::Ast::ast::StringLiteral<'a>) {
 		let Some(Value) = It.value.as_str() else {
 			return;
 		};
@@ -152,7 +152,7 @@ impl<'a, 'b> Visit<'a> for Collector<'b> {
 	fn visit_template_literal(
 		&mut self,
 
-		It:&oxc_ast::ast::TemplateLiteral<'a>,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::TemplateLiteral<'a>,
 	) {
 		if It.expressions.is_empty() && It.quasis.len() == 1 {
 			let Value = It.quasis[0].value.raw.as_str();
@@ -174,8 +174,8 @@ impl<'a, 'b> Visit<'a> for Collector<'b> {
 
 use std::path::{Path, PathBuf};
 
-use oxc_allocator::Allocator;
-use oxc_ast_visit::{Visit, walk};
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Traverse::{Visit, walk};
 
 use crate::{
 	Patch,

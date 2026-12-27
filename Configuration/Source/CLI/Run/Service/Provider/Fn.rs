@@ -14,7 +14,7 @@
 
 /// Print the provider-owned defines as shell exports.
 pub fn Fn() -> anyhow::Result<()> {
-	let Env:HashMap<String, String> = std::env::vars().collect();
+	let Env = Common::Build::Define::Environment::Fn();
 
 	let Dev = Common::Build::Dev::Provider::Resolve::Fn(&Env);
 
@@ -36,7 +36,5 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	Ok(())
 }
-
-use std::collections::HashMap;
 
 use super::Quote;

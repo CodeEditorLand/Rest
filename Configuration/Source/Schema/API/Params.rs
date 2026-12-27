@@ -36,8 +36,8 @@ pub fn Fn(Function:&Function<'_>, Text:&str) -> Vec<API_Param> {
 		.collect()
 }
 
-use oxc_ast::ast::{FormalParameters, Function, TSTypeAnnotation};
-use oxc_span::GetSpan;
+use Syntactic::TypeScript::Oxc::Ast::ast::{FormalParameters, Function, TSTypeAnnotation};
+use Syntactic::TypeScript::Oxc::GetSpan;
 
 use crate::Schema::{
 	API::Params::Rows::Fn as Rows,

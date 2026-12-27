@@ -23,6 +23,12 @@
 /// The matcher, the declared kinds and the mined motifs over the source AST.
 pub mod Analysis;
 
+/// The content-addressed snapshot committed with the generated fact tree.
+pub mod Manifest;
+
+/// The lock and staged all-or-nothing write of one fact generation.
+pub mod Stage;
+
 /// The declarations, services, channels, commands, proxies and conditions the
 /// upstream source declares.
 pub mod Declaration;

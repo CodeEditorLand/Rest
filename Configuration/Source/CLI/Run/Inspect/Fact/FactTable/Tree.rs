@@ -36,9 +36,11 @@ pub fn Fn(
 			let Text = serde_json::to_string_pretty(&$Rows)
 				.map_err(|Cause| format!("fact tree {}: {Cause}", $Name))?;
 
-			std::fs::write(Dir.join(format!("{}.json", $Name)), Text).map_err(
-				|Cause| format!("fact tree write {}: {Cause}", $Name),
-			)?;
+			Hosted::File::WriteAtomic::Fn(
+				&Dir.join(format!("{}.json", $Name)),
+				&Text,
+			)
+			.map_err(|Cause| format!("fact tree write {}: {Cause}", $Name))?;
 
 			Count += 1;
 		}};
@@ -76,9 +78,9 @@ pub fn Fn(
 
 	Table!("constants", Outcome.Constants);
 
-	std::fs::write(
-		Dir.join("meta.json"),
-		R!((serde_json::to_string_pretty(&serde_json::json!({
+	Hosted::File::WriteAtomic::Fn(
+		&Dir.join("meta.json"),
+		&R!((serde_json::to_string_pretty(&serde_json::json!({
 			"matched": Outcome.Matched,
 			"scanned": Outcome.Scanned,
 			"skipped": Outcome.Skipped,

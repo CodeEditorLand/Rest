@@ -14,7 +14,7 @@
 pub fn Fn<'a>(
 	Text:&'a str,
 
-	Program:&oxc_ast::ast::Program<'a>,
+	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 ) -> Vec<Store::Contract::Channel::Type> {
 	From_With::Fn(
 		Text,

@@ -21,7 +21,7 @@ pub(crate) fn Fn(Body:&str, Prefix:&str) -> anyhow::Result<String> {
 	Ok(Printed.code)
 }
 
-use lightningcss::{
+use Syntactic::TypeScript::Oxc::Css::{
 	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
 	values::url::Url as CSSURL,
 	visit_types,

@@ -18,13 +18,13 @@ pub(crate) fn Fn(Source:&str, Kind:SourceType) -> Vec<String> {
 
 	let mut Collector = Messages_Keys::Struct { Entries:Vec::new() };
 
-	Collector.visit_program(&Parsed.program);
+	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
 
 	Collector.Entries
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
-use oxc_span::SourceType;
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Traverse::Visit;
+use Syntactic::TypeScript::Oxc::SourceType;
 
 use super::super::Visit::Messages_Keys;

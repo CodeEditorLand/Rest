@@ -37,7 +37,7 @@ pub(crate) fn Fn(Model:&Model) -> Result<(String, String), String> {
 
 	let Prelude = Ambient_Prelude(&Program);
 
-	Ok((Codegen::new().build(&Program).code, Prelude))
+	Ok((Syntactic::TypeScript::Emit::Program::Fn(&Program), Prelude))
 }
 
 use std::{
@@ -45,34 +45,38 @@ use std::{
 	path::Path,
 };
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
-	ast::{
-		BindingIdentifier,
-		BindingPattern,
-		Expression,
-		Function,
-		FunctionBody,
-		FunctionType,
-		IdentifierName,
-		ObjectMethodKind,
-		ObjectPropertyKind,
-		Program,
-		PropertyKey,
-		Statement,
-		TSInterfaceBody,
-		TSInterfaceHeritage,
-		TSSignature,
-		TSType,
-		TSTypeAnnotation,
-		TSTypeName,
-		TSTypeReference,
+use Syntactic::TypeScript::{
+	Oxc::{
+		Allocator,
+		Ast::{
+			ast::{
+				BindingIdentifier,
+				BindingPattern,
+				Expression,
+				Function,
+				FunctionBody,
+				FunctionType,
+				IdentifierName,
+				ObjectMethodKind,
+				ObjectPropertyKind,
+				Program,
+				PropertyKey,
+				Statement,
+				TSInterfaceBody,
+				TSInterfaceHeritage,
+				TSSignature,
+				TSType,
+				TSTypeAnnotation,
+				TSTypeName,
+				TSTypeReference,
+			},
+			builder::AstBuilder,
+		},
+		SPAN,
+		SourceType,
 	},
-	builder::AstBuilder,
+	Traverse::{Visit, walk},
 };
-use oxc_ast_visit::{Visit, walk};
-use oxc_codegen::{Codegen, Context, Gen};
-use oxc_span::{SPAN, SourceType};
 
 use crate::Schema::{
 	Fixture::Build::{

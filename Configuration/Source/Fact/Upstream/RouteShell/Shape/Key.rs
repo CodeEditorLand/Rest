@@ -26,4 +26,4 @@ pub fn Fn(Key:&PropertyKey<'_>) -> Option<String> {
 	}
 }
 
-use oxc_ast::ast::PropertyKey;
+use Syntactic::TypeScript::Oxc::Ast::ast::PropertyKey;

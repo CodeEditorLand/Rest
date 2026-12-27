@@ -93,6 +93,6 @@ impl<'a, 'e> Struct<'a, 'e> {
 	}
 }
 
-use oxc_ast::ast::{Argument, Expression, StaticMemberExpression};
+use Syntactic::TypeScript::Oxc::Ast::ast::{Argument, Expression, StaticMemberExpression};
 
 use super::Struct;

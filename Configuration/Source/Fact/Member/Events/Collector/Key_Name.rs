@@ -28,6 +28,6 @@ impl<'a> Struct<'a> {
 	}
 }
 
-use oxc_ast::ast::PropertyKey;
+use Syntactic::TypeScript::Oxc::Ast::ast::PropertyKey;
 
 use super::Struct;

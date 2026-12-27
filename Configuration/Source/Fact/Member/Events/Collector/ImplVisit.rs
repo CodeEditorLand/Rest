@@ -105,7 +105,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 	}
 }
 
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Class,
 	MethodDefinition,
 	PropertyDefinition,
@@ -113,6 +113,6 @@ use oxc_ast::ast::{
 	TSMethodSignature,
 	TSPropertySignature,
 };
-use oxc_ast_visit::{Visit, walk};
+use Syntactic::TypeScript::Traverse::{Visit, walk};
 
 use super::Struct as Collector;

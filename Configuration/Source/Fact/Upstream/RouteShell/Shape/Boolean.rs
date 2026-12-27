@@ -19,4 +19,4 @@ pub fn Fn(Expression:&Expression<'_>) -> Option<bool> {
 	}
 }
 
-use oxc_ast::ast::Expression;
+use Syntactic::TypeScript::Oxc::Ast::ast::Expression;

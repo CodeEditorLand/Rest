@@ -40,6 +40,6 @@ pub(super) fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-use oxc_ast::ast::ObjectExpression;
+use Syntactic::TypeScript::Oxc::Ast::ast::ObjectExpression;
 
 use super::{Command, Fields::Struct as Fields, Property, Text};

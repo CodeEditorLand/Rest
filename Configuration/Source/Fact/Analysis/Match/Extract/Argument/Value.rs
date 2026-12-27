@@ -53,5 +53,5 @@ pub fn Fn(
 	}
 }
 
-use oxc_ast::ast::{Argument, CallExpression};
-use oxc_span::GetSpan;
+use Syntactic::TypeScript::Oxc::Ast::ast::{Argument, CallExpression};
+use Syntactic::TypeScript::Oxc::GetSpan;

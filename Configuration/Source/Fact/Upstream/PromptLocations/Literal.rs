@@ -34,4 +34,4 @@ pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
 	}
 }
 
-use oxc_ast::ast::Expression;
+use Syntactic::TypeScript::Oxc::Ast::ast::Expression;

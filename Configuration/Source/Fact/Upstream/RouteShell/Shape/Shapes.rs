@@ -99,4 +99,4 @@ pub fn Fn(Program:&Program<'_>) -> BTreeMap<String, String> {
 
 use std::collections::BTreeMap;
 
-use oxc_ast::ast::{BindingPattern, Expression, ObjectPropertyKind, Program};
+use Syntactic::TypeScript::Oxc::Ast::ast::{BindingPattern, Expression, ObjectPropertyKind, Program};

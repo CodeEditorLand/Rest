@@ -42,7 +42,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let mut Finder = Finder { Found:None };
 
-	Finder.visit_program(&Parsed.program);
+	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Finder);
 
 	let Some(Start) = Finder.Found else {
 		println!(
@@ -115,7 +115,7 @@ struct Finder {
 }
 
 impl<'a> Visit<'a> for Finder {
-	fn visit_if_statement(&mut self, It:&oxc_ast::ast::IfStatement<'a>) {
+	fn visit_if_statement(&mut self, It:&Syntactic::TypeScript::Oxc::Ast::ast::IfStatement<'a>) {
 		if self.Found.is_none() && Is_File_Scheme_Test(&It.test) {
 			self.Found = Some(It.span.start as usize);
 		}
@@ -159,11 +159,11 @@ fn Member_Is(Expr:&Expression, Object:&str, Property:&str) -> bool {
 
 use std::path::{Path, PathBuf};
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{Expression, IfStatement};
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::GetSpan;
-use oxc_syntax::operator::{BinaryOperator, LogicalOperator};
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::{Expression, IfStatement};
+use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::Syntax::operator::{BinaryOperator, LogicalOperator};
 
 use crate::{
 	Patch,

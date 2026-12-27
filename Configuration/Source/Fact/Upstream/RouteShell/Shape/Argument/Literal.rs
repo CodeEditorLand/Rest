@@ -20,4 +20,4 @@ pub fn Fn(Arg:&Argument<'_>) -> Option<String> {
 	}
 }
 
-use oxc_ast::ast::Argument;
+use Syntactic::TypeScript::Oxc::Ast::ast::Argument;

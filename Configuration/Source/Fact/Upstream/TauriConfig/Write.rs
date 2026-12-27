@@ -25,9 +25,9 @@ pub fn Fn(
 	std::fs::create_dir_all(Dir)
 		.map_err(|Cause| format!("fact tree dir {}: {Cause}", Dir.display()))?;
 
-	std::fs::write(
-		Dir.join("tauriConfig.json"),
-		R!((serde_json::to_string_pretty(Rows)) |> Context("fact tree tauriConfig"))?,
+	Hosted::File::WriteAtomic::Fn(
+		&Dir.join("tauriConfig.json"),
+		&R!((serde_json::to_string_pretty(Rows)) |> Context("fact tree tauriConfig"))?,
 	)
 	.map_err(|Cause| format!("fact tree write tauriConfig: {Cause}"))?;
 

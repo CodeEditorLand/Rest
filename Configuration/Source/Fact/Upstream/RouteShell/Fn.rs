@@ -19,12 +19,12 @@ pub fn Fn(Sky:&Path) -> Result<Vec<Common::RouteShell::Row::Row>, String> {
 	let Text = std::fs::read_to_string(&Sky)
 		.map_err(|Cause| format!("route shell {}: {Cause}", Sky.display()))?;
 
-	let Allocator = oxc_allocator::Allocator::default();
+	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
 		&Text,
-		oxc_span::SourceType::ts(),
+		Syntactic::TypeScript::Oxc::SourceType::ts(),
 	);
 
 	if !Parsed.diagnostics.is_empty() {

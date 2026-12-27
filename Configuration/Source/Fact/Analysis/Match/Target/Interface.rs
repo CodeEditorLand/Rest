@@ -14,8 +14,8 @@
 //! - Does not resolve or normalise the type arguments: they are the source
 //!   text as written.
 
-use oxc_ast::ast::CallExpression;
-use oxc_span::GetSpan;
+use Syntactic::TypeScript::Oxc::Ast::ast::CallExpression;
+use Syntactic::TypeScript::Oxc::GetSpan;
 
 /// The generic type arguments of a call, as written without angle brackets.
 pub fn Fn(Text:&str, Call:&CallExpression<'_>) -> String {

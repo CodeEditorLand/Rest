@@ -29,7 +29,7 @@ pub fn Fn(
 			continue;
 		}
 
-		let Allocator = oxc_allocator::Allocator::default();
+		let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 		let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 			&Allocator,

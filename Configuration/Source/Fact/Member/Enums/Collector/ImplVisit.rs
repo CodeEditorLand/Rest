@@ -38,7 +38,7 @@ impl<'a> Visit<'a> for Collector {
 	}
 }
 
-use oxc_ast::ast::{Expression, TSEnumDeclaration, TSEnumMemberName};
-use oxc_ast_visit::Visit;
+use Syntactic::TypeScript::Oxc::Ast::ast::{Expression, TSEnumDeclaration, TSEnumMemberName};
+use Syntactic::TypeScript::Traverse::Visit;
 
 use super::Struct as Collector;

@@ -21,8 +21,12 @@
 //!   test-only syntax transforms (`Stage::Rewrite`: CSS import rewriting,
 //!   static-block and worker rewrites, without product payloads), carries
 //!   non-code fixtures (and fixture `.tsx`/`.mts`/`.cts` verbatim), stages the
-//!   `vs/land-test/` harness from `Sky/Source/Workbench/TestHarness`, and
-//!   writes `vs/land-test/manifest.json` (schema 2).
+//!   `vs/land-test/` harness from `Sky/Source/Workbench/TestHarness`, stages
+//!   the test-only runtime companion (`Stage::Runtime`: curated read-only
+//!   upstream `src/` fixtures under `<Target>/src` and test-only packages under
+//!   `<Target>/test-runtime/node_modules`, described by
+//!   `<Target>/test-runtime.json`), and writes `vs/land-test/manifest.json`
+//!   (schema 2) with per-module `runtime.available`/`runtime.reason`.
 //! - `Stage::Manifest` is derived from actual compile outcomes: only compiled
 //!   `*.test.ts` modules are listed, each with `module`, `kind`, `layer`,
 //!   `source`, `output`, `compiled`, `status`, `bytes`, `host`
@@ -53,9 +57,17 @@
 //!   verbs are unchanged and never stage tests or the harness.
 //! - Fixtures are carried for the selected roots and fixture `.tsx`/`.mts`/
 //!   `.cts` files under fixture directories verbatim. Tests that read the
-//!   upstream `src/` tree directly (for example `editor/test/node/diffing` and
-//!   `code/test/node/webURLCallback`) still need a source mirror outside
-//!   `out/`, which this stage deliberately does not write.
+//!   upstream `src/` tree directly are served by the curated `<Target>/src`
+//!   overlay from `Stage::Runtime` (callback.html, diffing fixtures, agentHost
+//!   test-cases, webview pre assets and editTelemetry data), not by a full copy
+//!   of upstream `src/`. The Node lane must merge that overlay over its
+//!   upstream source fallback; product packaging never copies the sibling
+//!   `src/` or `test-runtime/` directories.
+//! - `Stage::Runtime` stages test-only packages from the local pnpm virtual
+//!   store only. When `asar` or `@anthropic-ai/claude-agent-sdk` is absent the
+//!   affected modules are marked `runtime.available=false` in the manifest and
+//!   listed under `unavailable` in `test-runtime.json`; no network install
+//!   happens at build time.
 //! - The product gate (`Server::Gate::Exclude::Const`), the fact scan
 //!   (`Fact::Scan::File::Is_Test`) and every product rewrite pass still exclude
 //!   tests; the stage runs after all of them and is the one opt-in seam that

@@ -22,5 +22,5 @@ pub fn Fn(Pattern:&BindingPattern<'_>, Text:&str) -> String {
 	}
 }
 
-use oxc_ast::ast::BindingPattern;
-use oxc_span::GetSpan;
+use Syntactic::TypeScript::Oxc::Ast::ast::BindingPattern;
+use Syntactic::TypeScript::Oxc::GetSpan;

@@ -374,7 +374,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// roots. Bind require('vscode') from those packages to the loading
 	// extension, and evict the package before the next extension loads, so
 	// output channels and notifications keep the correct extension identity.
-	// Land owns this compatibility rewrite; upstream Editor stays unmodified.
+	// The canonical fix is in the pinned Editor sources; this pass covers
+	// clean or older compiled Editor output and accepts canonical output as-is.
 	let ExtHostApiBinding = crate::Rewrite::Pass::ExtHostApiBinding::Files::Fn(
 		std::path::Path::new(&Out),
 		Disable,

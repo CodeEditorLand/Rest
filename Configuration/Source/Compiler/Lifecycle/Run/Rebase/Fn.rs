@@ -94,6 +94,6 @@ pub fn Fn(Text:&str, File:&str, Root:&str, Destination:&Path) -> String {
 
 use std::path::Path;
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Statement;
-use oxc_parser::ParserReturn;
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::Statement;
+use Syntactic::TypeScript::Oxc::Parser::ParserReturn;

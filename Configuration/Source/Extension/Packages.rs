@@ -32,10 +32,11 @@
 //!   language servers find `node_modules/typescript/lib/lib.*.d.ts` and
 //!   `lib/tsserver.js` (mechanism: `Modules::Place::Plan` and
 //!   `Modules::Exclusions::Fn`).
-//! - `MUST` add the runtime-only edges declared under Rest's own manifest
-//!   `landRuntimeDependencies` as shared (unscoped) requirements, so a package
-//!   a placed manifest requires without declaring it is still hoisted beside
-//!   the extensions that load it (mechanism: `Runtime_Dependencies`).
+//! - `MUST` add the runtime-only edges declared by pnpm's `packageExtensions`
+//!   in `pnpm-workspace.yaml` as shared (unscoped) requirements, so a package a
+//!   placed manifest requires without declaring it is still hoisted beside the
+//!   extensions that load it (mechanism: `Runtime_Dependencies`, reading
+//!   `Runtime_Edges::Fn`).
 //! - Refuses an unreadable store or a package that cannot be placed with an
 //!   error (mechanism: `anyhow::Result`/`Modules::Place::Fn`).
 //! - With `LAND_REACTOR_BUILD=1`, the placed package file tree is
@@ -151,9 +152,10 @@ pub(crate) fn Plan_Requirements(
 
 	// Runtime-only packages the placed manifests omit: their code requires
 	// them directly, but no published `dependencies` entry brings them into
-	// the closure. Rest's own manifest declares those edges under
-	// `landRuntimeDependencies`; they become shared (unscoped) requirements so
-	// the package is hoisted beside the extensions that load it.
+	// the closure. `pnpm-workspace.yaml` `packageExtensions` declares those
+	// edges for the install and placement derives the same table; they become
+	// shared (unscoped) requirements so the package is hoisted beside the
+	// extensions that load it.
 	for (Name, Range) in Runtime {
 		Add_Exact(&mut Requirements, Name.clone(), Range.clone(), None);
 	}
@@ -257,56 +259,29 @@ pub(crate) fn Place(
 	}
 }
 
-/// Runtime-only package edges declared in Rest's own manifest under
-/// `landRuntimeDependencies` as `name -> range`.
+/// Runtime-only package edges declared by pnpm's `packageExtensions` as
+/// `name -> range`.
 ///
-/// Reads the manifest from the run's working directory first (the Rest crate
-/// root for a build), then from the compile-time crate root. An absent or
-/// unparseable manifest contributes no edges. The metadata is declarative and
-/// parsed once per process; browser bundling reads the same table, so the
-/// telemetry edge has one source.
+/// Reads `pnpm-workspace.yaml` from the run's working directory first (the
+/// workspace root for a build), then from the compile-time workspace root. An
+/// absent or unparseable file contributes no edges. The metadata is declarative
+/// and parsed once per process; browser bundling reads the same table, so pnpm
+/// install and placement share one source of truth.
 pub(crate) fn Runtime_Dependencies() -> Vec<(String, String)> {
 	static CACHED:OnceLock<Vec<(String, String)>> = OnceLock::new();
 
 	CACHED.get_or_init(Read_Runtime_Dependencies).clone()
 }
 
-/// Read `landRuntimeDependencies` from the first readable manifest that
-/// declares a non-empty map.
-fn Read_Runtime_Dependencies() -> Vec<(String, String)> {
-	for Candidate in
-		["package.json", concat!(env!("CARGO_MANIFEST_DIR"), "/package.json")]
-	{
-		let Some(Parsed) = crate::Modules::Manifest::Read(Path::new(Candidate))
-		else {
-			continue;
-		};
+/// Read the `packageExtensions` runtime-only edges from the workspace manifest.
+fn Read_Runtime_Dependencies() -> Vec<(String, String)> { Runtime_Edges::Fn() }
 
-		let Some(Map) = crate::Modules::Manifest::Object(
-			&Parsed,
-			"landRuntimeDependencies",
-		) else {
-			continue;
-		};
-
-		let mut Out:Vec<(String, String)> = Map
-			.iter()
-			.filter_map(|(Name, Range)| {
-				Range.as_str().map(|Range| (Name.clone(), Range.to_string()))
-			})
-			.collect();
-
-		if !Out.is_empty() {
-			Out.sort();
-
-			return Out;
-		}
-	}
-
-	Vec::new()
-}
 /// Content-addressed reuse for the placed runtime package tree.
 mod Incremental;
+
+/// pnpm `packageExtensions` runtime-only edges, derived from the workspace
+/// file.
+mod Runtime_Edges;
 
 #[cfg(test)]
 mod Tests;

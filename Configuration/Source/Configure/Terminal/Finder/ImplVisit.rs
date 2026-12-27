@@ -56,7 +56,7 @@ impl<'a> Visit<'a> for Finder<'_> {
 	}
 }
 
-use oxc_ast::ast::{Expression, ObjectProperty, PropertyKey};
-use oxc_ast_visit::{Visit, walk};
+use Syntactic::TypeScript::Oxc::Ast::ast::{Expression, ObjectProperty, PropertyKey};
+use Syntactic::TypeScript::Traverse::{Visit, walk};
 
 use super::Struct as Finder;

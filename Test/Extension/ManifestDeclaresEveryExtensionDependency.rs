@@ -39,49 +39,36 @@ pub fn Fn() {
 		Missing
 	);
 
-	// Runtime-only placement edges are declarative metadata in Rest's own
-	// manifest. Every such edge must also be a declared Rest dependency so the
-	// workspace installs it; browser bundling reads this same table.
-	if let Some(Runtime) =
-		Parsed.get("landRuntimeDependencies").and_then(|Each| Each.as_object())
-	{
-		for (Name, Range) in Runtime {
-			assert!(
-				Declared.contains_key(Name),
-				"landRuntimeDependencies entry {Name} is not a declared Rest dependency"
-			);
+	// Runtime-only placement edges are derived from pnpm's `packageExtensions`
+	// in `pnpm-workspace.yaml` (one source of truth shared with install and
+	// browser bundling). Every derived edge must also be a declared Rest
+	// dependency so the workspace installs it.
+	let Runtime = crate::Extension::Packages::Runtime_Dependencies();
 
-			assert!(
-				Range.as_str().is_some_and(|Each| !Each.is_empty()),
-				"landRuntimeDependencies entry {Name} has no range"
-			);
-		}
-	}
-
-	// pnpm's `packageExtensions` is install-time metadata mirroring the same
-	// runtime-only edges; when it declares the telemetry extension's
-	// undeclared dependency, the placement table must carry that edge too.
 	let Workspace = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../pnpm-workspace.yaml");
 
-	if let Ok(Text) = std::fs::read_to_string(&Workspace) {
-		if Text.contains("packageExtensions:") {
-			let Runtime = Parsed
-				.get("landRuntimeDependencies")
-				.and_then(|Each| Each.as_object());
+	if Workspace.is_file() {
+		assert!(
+			!Runtime.is_empty(),
+			"pnpm-workspace.yaml packageExtensions runtime edges were not derived"
+		);
+	}
 
-			assert!(
-				Runtime.is_some_and(|Each| {
-					Each.contains_key("@microsoft/applicationinsights-common")
-				}),
-				"pnpm packageExtensions telemetry edge is not mirrored by \
-				 landRuntimeDependencies"
-			);
-		}
+	for (Name, Range) in &Runtime {
+		assert!(
+			Declared.contains_key(Name),
+			"packageExtensions runtime edge {Name} is not a declared Rest dependency"
+		);
+
+		assert!(
+			!Range.is_empty(),
+			"packageExtensions runtime edge {Name} has no range"
+		);
 	}
 }
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use LibraryRest::{
 	Artifact::Server::Candidate::Excluded::Fn as Excluded,

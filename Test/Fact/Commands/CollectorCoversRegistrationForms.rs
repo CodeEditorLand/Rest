@@ -31,6 +31,10 @@ KeybindingsRegistry.registerKeybindingRule({
 	id: 'synthetic.keybindingOnly',
 	handler: () => {}
 });
+KeybindingsRegistry.registerKeybindingRule({
+	id: '',
+	primary: KeyCode.Escape,
+});
 const syntheticCommand: IAction2Options = {
 	id: 'synthetic.actionOptions',
 	title: 'x'
@@ -55,6 +59,11 @@ const syntheticCommand: IAction2Options = {
 			"missing {Expected}; got {Found:?}"
 		);
 	}
+
+	assert!(
+		!Found.iter().any(|Each| Each.is_empty()),
+		"an empty id is a keybinding-only rule, not a command; got {Found:?}"
+	);
 
 	let Enums = LibraryRest::Fact::Member::Consts::Scan::Fn(&[(
 		std::path::Path::new("const.ts"),

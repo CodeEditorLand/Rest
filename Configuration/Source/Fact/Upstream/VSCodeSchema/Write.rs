@@ -19,9 +19,9 @@ pub(super) fn Fn<Data:serde::Serialize>(
 ) -> Result<(), String> {
 	let Out = Dir.join(Name);
 
-	std::fs::write(
+	Hosted::File::WriteAtomic::Fn(
 		&Out,
-		serde_json::to_string_pretty(Value)
+		&serde_json::to_string_pretty(Value)
 			.map_err(|Cause| format!("fact tree {}: {Cause}", Out.display()))?,
 	)
 	.map_err(|Cause| format!("fact tree write {}: {Cause}", Out.display()))?;

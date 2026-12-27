@@ -25,6 +25,6 @@ pub fn Fn(
 	);
 }
 
-use oxc_ast::ast::TSNamespaceDeclaration;
+use Syntactic::TypeScript::Oxc::Ast::ast::TSNamespaceDeclaration;
 
 use crate::Schema::API::Struct;

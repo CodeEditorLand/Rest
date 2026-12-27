@@ -165,7 +165,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_variable_declarator(
 		&mut self,
 
-		It:&oxc_ast::ast::VariableDeclarator<'a>,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::VariableDeclarator<'a>,
 	) {
 		match &It.id {
 			BindingPattern::BindingIdentifier(Ident) => {
@@ -297,7 +297,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 	}
 }
 
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	BindingPattern,
 	CallExpression,
 	Expression,
@@ -305,8 +305,8 @@ use oxc_ast::ast::{
 	ObjectPropertyKind,
 	PropertyKey,
 };
-use oxc_ast_visit::{Visit, walk};
-use oxc_syntax::scope::ScopeFlags;
+use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::Oxc::Syntax::scope::ScopeFlags;
 
 use super::{
 	super::{Callee, Extract, Hit, Target},

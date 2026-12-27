@@ -17,7 +17,7 @@ pub(super) fn Fn(Body:&[Statement]) -> bbtree::unsync::BBTreeSet<String> {
 			Statement::VariableDeclaration(Each) => {
 				for Declarator in &Each.declarations {
 					match &Declarator.id {
-						oxc_ast::ast::BindingPattern::BindingIdentifier(
+						Syntactic::TypeScript::Oxc::Ast::ast::BindingPattern::BindingIdentifier(
 							Each,
 						) => {
 							Names.insert(Each.name.to_string());
@@ -55,4 +55,4 @@ pub(super) fn Fn(Body:&[Statement]) -> bbtree::unsync::BBTreeSet<String> {
 	Names
 }
 
-use oxc_ast::ast::Statement;
+use Syntactic::TypeScript::Oxc::Ast::ast::Statement;

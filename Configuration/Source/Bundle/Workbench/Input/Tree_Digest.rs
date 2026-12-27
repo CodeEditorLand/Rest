@@ -8,11 +8,13 @@
 //!
 //! ## Limits
 //!
-//! - It reads every file into memory to hash it.
+//! - It reads every file into memory to hash it; the incremental hash itself is
+//!   `Hosted::Digest::Stream::Struct`, so this file owns only the tree framing
+//!   (relative path, NUL, bytes, NUL).
 
 /// A deterministic digest of the compiled tree's files.
 pub(in crate::Bundle::Workbench) fn Fn(Root:&Path) -> Result<String> {
-	let mut Hasher = sha2::Sha256::new();
+	let mut Hasher = Hosted::Digest::Stream::Struct::New();
 
 	for Each in walkdir::WalkDir::new(Root).sort_by_file_name() {
 		let Entry = Each.map_err(|Cause| {
@@ -35,20 +37,16 @@ pub(in crate::Bundle::Workbench) fn Fn(Root:&Path) -> Result<String> {
 			anyhow!("tree read {}: {Cause}", Path.display())
 		})?;
 
-		Hasher.update(Relative.as_bytes());
+		Hasher.Update(Relative.as_bytes());
 
-		Hasher.update([0u8]);
+		Hasher.Update(&[0u8]);
 
-		Hasher.update(Bytes.as_slice());
+		Hasher.Update(Bytes.as_slice());
 
-		Hasher.update([0u8]);
+		Hasher.Update(&[0u8]);
 	}
 
-	let Digest = Hasher.finalize();
-
-	use sha2::Digest as _;
-
-	Ok(hex::encode(&Digest))
+	Ok(Hasher.Finish())
 }
 
 use std::path::Path;

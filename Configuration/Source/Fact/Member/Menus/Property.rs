@@ -37,7 +37,7 @@ pub fn Fn<'b, 'a>(
 	None
 }
 
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Expression,
 	ObjectExpression,
 	ObjectPropertyKind,

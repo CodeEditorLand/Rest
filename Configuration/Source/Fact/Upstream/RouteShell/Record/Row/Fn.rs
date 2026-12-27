@@ -94,7 +94,7 @@ pub fn Fn(
 
 use std::collections::BTreeMap;
 
-use oxc_ast::ast::{Argument, CallExpression, ObjectPropertyKind};
+use Syntactic::TypeScript::Oxc::Ast::ast::{Argument, CallExpression, ObjectPropertyKind};
 
 use super::{
 	super::{

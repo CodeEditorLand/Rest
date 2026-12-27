@@ -8,10 +8,12 @@
 //!   the placeholder tokens, and replaces the token with the supplied value
 //!   through `Syntactic::TypeScript::Rewrite::Edits` (validated `Text::Patch`
 //!   span edits).
-//! - String values are escaped for the literal's quote; regex values are
-//!   escaped for a regex pattern; identifier values are spliced as expression
-//!   text. Comments are replaced raw, matching the historical template
-//!   renderer.
+//! - String values are escaped for the literal's quote through
+//!   `Syntactic::TypeScript::Emit::String::Quote`; template quasi values
+//!   through `Syntactic::TypeScript::Emit::Template`; regex values through
+//!   `Syntactic::TypeScript::Emit::Regex`; identifier values are spliced as
+//!   expression text. Comments are replaced raw, matching the historical
+//!   template renderer.
 //! - Refuses a parse failure by returning `Text` unchanged, so the caller sees
 //!   the unresolved placeholders rather than a mangled fragment.
 //!
@@ -101,7 +103,9 @@ pub(crate) fn Fn_Without_Header(Text:&str, Values:&[(&str, &str)]) -> String {
 }
 
 /// The byte offset of the first real token: hashbang, directive or statement.
-fn Header_Start(Program:&oxc_ast::ast::Program) -> Option<usize> {
+fn Header_Start(
+	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program,
+) -> Option<usize> {
 	if let Some(Each) = Program.hashbang.as_ref() {
 		Some(Each.span.start as usize)
 	} else if let Some(Each) = Program.directives.first() {
@@ -144,9 +148,10 @@ impl<'t, 'v, 'e> Collector<'t, 'v, 'e> {
 			return;
 		};
 
-		if let Err(Error) =
-			self.Edits.Replace(oxc_span::Span::new(From, To), Replacement)
-		{
+		if let Err(Error) = self.Edits.Replace(
+			Syntactic::TypeScript::Oxc::Span::new(From, To),
+			Replacement,
+		) {
 			self.Error.get_or_insert(Error);
 		}
 	}
@@ -195,7 +200,10 @@ impl<'t, 'v, 'e> Collector<'t, 'v, 'e> {
 
 		for (Token, Value) in self.Values {
 			if Next.contains(Token) {
-				Next = Next.replace(Token, &Escape_String(Value, '`'));
+				Next = Next.replace(
+					Token,
+					&Syntactic::TypeScript::Emit::Template::Fn(Value),
+				);
 
 				Changed = true;
 			}
@@ -238,7 +246,10 @@ enum Literal {
 }
 
 impl<'ast, 't, 'v, 'e> Visit<'ast> for Collector<'t, 'v, 'e> {
-	fn visit_program(&mut self, It:&oxc_ast::ast::Program<'ast>) {
+	fn visit_program(
+		&mut self,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'ast>,
+	) {
 		for Each in &It.comments {
 			let Span = Each.span;
 
@@ -253,7 +264,7 @@ impl<'ast, 't, 'v, 'e> Visit<'ast> for Collector<'t, 'v, 'e> {
 	fn visit_identifier_reference(
 		&mut self,
 
-		It:&oxc_ast::ast::IdentifierReference<'ast>,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::IdentifierReference<'ast>,
 	) {
 		let Span = It.span;
 
@@ -264,7 +275,7 @@ impl<'ast, 't, 'v, 'e> Visit<'ast> for Collector<'t, 'v, 'e> {
 
 	fn visit_identifier_name(
 		&mut self,
-		It:&oxc_ast::ast::IdentifierName<'ast>,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::IdentifierName<'ast>,
 	) {
 		let Span = It.span;
 
@@ -276,7 +287,7 @@ impl<'ast, 't, 'v, 'e> Visit<'ast> for Collector<'t, 'v, 'e> {
 	fn visit_binding_identifier(
 		&mut self,
 
-		It:&oxc_ast::ast::BindingIdentifier<'ast>,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::BindingIdentifier<'ast>,
 	) {
 		let Span = It.span;
 
@@ -285,7 +296,10 @@ impl<'ast, 't, 'v, 'e> Visit<'ast> for Collector<'t, 'v, 'e> {
 		walk::walk_binding_identifier(self, It);
 	}
 
-	fn visit_string_literal(&mut self, It:&oxc_ast::ast::StringLiteral<'ast>) {
+	fn visit_string_literal(
+		&mut self,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::StringLiteral<'ast>,
+	) {
 		let Span = It.span;
 
 		self.Literal(Span.start, Span.end, Literal::String);
@@ -294,14 +308,17 @@ impl<'ast, 't, 'v, 'e> Visit<'ast> for Collector<'t, 'v, 'e> {
 	fn visit_template_element(
 		&mut self,
 
-		It:&oxc_ast::ast::TemplateElement<'ast>,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::TemplateElement<'ast>,
 	) {
 		let Span = It.span;
 
 		self.Template_Element(Span.start, Span.end);
 	}
 
-	fn visit_reg_exp_literal(&mut self, It:&oxc_ast::ast::RegExpLiteral<'ast>) {
+	fn visit_reg_exp_literal(
+		&mut self,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::RegExpLiteral<'ast>,
+	) {
 		let Span = It.span;
 
 		self.Literal(Span.start, Span.end, Literal::Regex);
@@ -327,7 +344,16 @@ fn Replace_String(Raw:&str, Values:&[(&str, &str)]) -> Option<String> {
 
 	for (Token, Value) in Values {
 		if Next.contains(Token) {
-			Next = Next.replace(Token, &Escape_String(Value, Quote));
+			let Literal = Syntactic::TypeScript::Emit::String::Quote::Fn(
+				Value,
+				Quote == '\'',
+			);
+
+			let Escaped = Literal
+				.get(1..Literal.len().saturating_sub(1))
+				.unwrap_or(&Literal);
+
+			Next = Next.replace(Token, Escaped);
 
 			Changed = true;
 		}
@@ -357,7 +383,8 @@ fn Replace_Regex(Raw:&str, Values:&[(&str, &str)]) -> Option<String> {
 
 	for (Token, Value) in Values {
 		if Next.contains(Token) {
-			Next = Next.replace(Token, &Escape_Regex(Value));
+			Next = Next
+				.replace(Token, &Syntactic::TypeScript::Emit::Regex::Fn(Value));
 
 			Changed = true;
 		}
@@ -366,74 +393,10 @@ fn Replace_Regex(Raw:&str, Values:&[(&str, &str)]) -> Option<String> {
 	Changed.then(|| format!("/{Next}/{Flags}"))
 }
 
-fn Escape_String(Value:&str, Quote:char) -> String {
-	if Quote == '"' || Quote == '\'' {
-		let Literal = Syntactic::TypeScript::Emit::String::Quote::Fn(
-			Value,
-			Quote == '\'',
-		);
-
-		return Literal
-			.get(1..Literal.len().saturating_sub(1))
-			.unwrap_or(&Literal)
-			.to_string();
-	}
-
-	let mut Out = String::with_capacity(Value.len());
-
-	for Character in Value.chars() {
-		match Character {
-			'\\' => Out.push_str("\\\\"),
-
-			'\n' => Out.push_str("\\n"),
-
-			'\r' => Out.push_str("\\r"),
-
-			'\t' => Out.push_str("\\t"),
-
-			'\u{2028}' => Out.push_str("\\u2028"),
-
-			'\u{2029}' => Out.push_str("\\u2029"),
-
-			'$' => Out.push_str("\\$"),
-
-			Each if Each == Quote => {
-				Out.push('\\');
-
-				Out.push(Each);
-			},
-
-			Each => Out.push(Each),
-		}
-	}
-
-	Out
-}
-
-fn Escape_Regex(Value:&str) -> String {
-	let mut Out = String::with_capacity(Value.len());
-
-	for Character in Value.chars() {
-		match Character {
-			'\\' | '^' | '$' | '.' | '|' | '?' | '*' | '+' | '(' | ')'
-			| '[' | ']' | '{' | '}' | '/' => {
-				Out.push('\\');
-
-				Out.push(Character);
-			},
-
-			Each => Out.push(Each),
-		}
-	}
-
-	Out
-}
-
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::GetSpan;
-use Syntactic::TypeScript::Rewrite::{
-	Edits::Struct as Rewrite_Edits,
-	Fault::Enum as Fault,
+use Syntactic::TypeScript::{
+	Oxc::GetSpan,
+	Rewrite::{Edits::Struct as Rewrite_Edits, Fault::Enum as Fault},
+	Traverse::{Visit, walk},
 };
 
 #[cfg(test)]

@@ -24,4 +24,4 @@ pub fn Fn(Call:&CallExpression<'_>, Index:usize) -> Option<String> {
 	}
 }
 
-use oxc_ast::ast::{Argument, CallExpression};
+use Syntactic::TypeScript::Oxc::Ast::ast::{Argument, CallExpression};

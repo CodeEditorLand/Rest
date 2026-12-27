@@ -23,7 +23,7 @@ pub(in crate::Define) fn Fn(
 
 	let mut Folder = Folder { Edits:Vec::new(), Text };
 
-	Folder.visit_program(&Return.program);
+	Syntactic::TypeScript::Traverse::Fn(&Return.program, &mut Folder);
 
 	match Folder.Edits.is_empty() {
 		true => Ok(None),
@@ -40,8 +40,8 @@ pub(in crate::Define) fn Fn(
 	}
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Traverse::Visit;
 
 use crate::Patch;
 use super::Folder::Struct as Folder;

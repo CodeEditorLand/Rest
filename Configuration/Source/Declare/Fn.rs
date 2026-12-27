@@ -59,7 +59,7 @@ pub fn Fn(Out:&Path, Source:&Path) -> Result<usize, String> {
 
 use std::path::Path;
 
-use tsrs_core::context::Context;
-use tsrs_execute::{execute, sys, tsc, tsc::ExitStatus};
+use Syntactic::TypeScript::Oxc::Tsrs::Core::context::Context;
+use Syntactic::TypeScript::Oxc::Tsrs::Execute::{execute, sys, tsc, tsc::ExitStatus};
 
 use super::{Count_Dts::Fn as Count_Dts, Modules::Const as Modules};

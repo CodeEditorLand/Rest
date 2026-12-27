@@ -10,6 +10,8 @@
 
 pub mod Constants;
 
+pub mod Contribution;
+
 pub mod EffectClaims;
 
 pub mod LifecyclePhase;

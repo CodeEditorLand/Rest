@@ -21,7 +21,7 @@ pub fn Fn(Program:&str, Anchor:&str, Values:&[(&str, &str)]) -> String {
 	);
 
 	if !Parsed.diagnostics.has_errors() {
-		if let Some(oxc_ast::ast::Statement::ExpressionStatement(Each)) =
+		if let Some(Syntactic::TypeScript::Oxc::Ast::ast::Statement::ExpressionStatement(Each)) =
 			Parsed.program.body.first()
 		{
 			let Span = Each.expression.span();
@@ -37,8 +37,8 @@ pub fn Fn(Program:&str, Anchor:&str, Values:&[(&str, &str)]) -> String {
 	Rendered.trim_end().trim_end_matches(';').to_string()
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
 	CallExpression,
@@ -49,8 +49,8 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::{GetSpan, SourceType};
+use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::Oxc::{GetSpan, SourceType};
 
 use crate::{
 	Patch,

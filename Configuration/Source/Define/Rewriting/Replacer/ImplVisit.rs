@@ -1,7 +1,7 @@
 //! # Define::Rewriting::Replacer::ImplVisit: replace rule-bound references
 
 impl<'a> Visit<'a> for Replacer<'_> {
-	fn visit_object_property(&mut self, It:&oxc_ast::ast::ObjectProperty<'a>) {
+	fn visit_object_property(&mut self, It:&Syntactic::TypeScript::Oxc::Ast::ast::ObjectProperty<'a>) {
 		match It.shorthand {
 			true => {
 				let Value = match &It.value {
@@ -84,7 +84,7 @@ impl<'a> Visit<'a> for Replacer<'_> {
 	fn visit_export_specifier(
 		&mut self,
 
-		It:&oxc_ast::ast::ExportSpecifier<'a>,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::ExportSpecifier<'a>,
 	) {
 		let Local = match &It.local {
 			ModuleExportName::IdentifierReference(Each) => Some(Each),
@@ -120,7 +120,7 @@ impl<'a> Visit<'a> for Replacer<'_> {
 	fn visit_assignment_target_property_identifier(
 		&mut self,
 
-		It:&oxc_ast::ast::AssignmentTargetPropertyIdentifier<'a>,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::AssignmentTargetPropertyIdentifier<'a>,
 	) {
 		let Resolved = It
 			.binding
@@ -147,7 +147,7 @@ impl<'a> Visit<'a> for Replacer<'_> {
 	fn visit_static_member_expression(
 		&mut self,
 
-		It:&oxc_ast::ast::StaticMemberExpression<'a>,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::StaticMemberExpression<'a>,
 	) {
 		// A receiver rule matches the object's source text
 		// (`this.productService`) and the property name: a DI-injected service
@@ -229,7 +229,7 @@ impl<'a> Visit<'a> for Replacer<'_> {
 	fn visit_identifier_reference(
 		&mut self,
 
-		It:&oxc_ast::ast::IdentifierReference<'a>,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::IdentifierReference<'a>,
 	) {
 		let Resolved = It
 			.reference_id
@@ -292,9 +292,9 @@ impl<'a> Visit<'a> for Replacer<'_> {
 	}
 }
 
-use oxc_ast::ast::{Expression, ModuleExportName};
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::GetSpan;
+use Syntactic::TypeScript::Oxc::Ast::ast::{Expression, ModuleExportName};
+use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::Oxc::GetSpan;
 
 use crate::Define::Rewriting::Edit::Fn as Edit;
 use super::Struct as Replacer;

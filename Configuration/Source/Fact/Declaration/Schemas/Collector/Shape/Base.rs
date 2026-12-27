@@ -20,7 +20,7 @@ impl<'a> Struct<'a> {
 
 		Name:String,
 
-		Span:oxc_span::Span,
+		Span:Syntactic::TypeScript::Oxc::Span,
 	) -> Store::Contract::Schema::Type {
 		Store::Contract::Schema::Type {
 			Derivation:String::from("oxc:declaration"),

@@ -1,56 +1,65 @@
-//! # Disable::Witness: the six historic modules, kept as a differential witness
+//! # Disable::Witness: the authored disable selections, read from the one policy file
 
-/// The six historic modules, kept as a differential witness.
+/// The authored disable selections, read from
+/// `Configuration/DisablePolicy.json`.
 ///
-/// These are the paths the retired transform pipeline named by hand. They are
-/// evidence for comparing the old behaviour with a derived selection, and must
-/// not be the production input once the graph is qualified.
+/// The policy file is the one place the product-capability selections live:
+/// `Retained::Fn` reads the same file, and `Maintain::ServiceGraph::
+/// DisableWitnessModules` derives its `vs/...ts` module list from this
+/// function, so the service graph, the DCE plan's `MissingWitnessModules` and
+/// `DisabledImpact` all follow the same data.
+///
+/// Each row names a capability the product does not provide and the module
+/// that implements it. The historic `update/electron-browser/update.\
+/// contribution.js` entry is gone because the vendored editor has no such
+/// module; both issue contribution modules stay selected as a differential
+/// witness while `Retained::Fn` withholds them from blanking (the retained set
+/// is the `DisabledImpact` rule: a module whose services still have consumers
+/// outside the disabled set must not be blanked).
 pub fn Fn() -> Vec<Selection> {
-	vec![
-		Selection {
-			Subject:Subject::Capability("UpdateDelivery".to_string()),
+	let Policy:serde_json::Value =
+		serde_json::from_str(include_str!("../../DisablePolicy.json"))
+			.expect("Configuration/DisablePolicy.json is valid JSON");
 
-			Module:"workbench/contrib/update/browser/update.contribution.js"
-				.to_string(),
-		},
-		Selection {
-			Subject:Subject::Capability("UpdateDelivery".to_string()),
+	let mut Out:Vec<Selection> = Vec::new();
 
-			Module:"workbench/contrib/update/electron-browser/update.\
-			        contribution.js"
-				.to_string(),
-		},
-		// Kept in the historic witness, but `Server::Product::Resolve` retains
-		// both issue contribution modules: they register the workbench issue
-		// services that retained extension actions inject.
-		Selection {
-			Subject:Subject::Capability("IssueReporter".to_string()),
+	let Some(Rows) =
+		Policy.get("Witness").and_then(serde_json::Value::as_array)
+	else {
+		return Out;
+	};
 
-			Module:"workbench/contrib/issue/browser/issue.contribution.js"
-				.to_string(),
-		},
-		Selection {
-			Subject:Subject::Capability("IssueReporter".to_string()),
+	for Row in Rows {
+		let Some(Module) =
+			Row.get("Module").and_then(serde_json::Value::as_str)
+		else {
+			continue;
+		};
 
-			Module:"workbench/contrib/issue/electron-browser/issue.\
-			        contribution.js"
-				.to_string(),
-		},
-		Selection {
-			Subject:Subject::Capability("SettingsSync".to_string()),
+		let Subject =
+			match Row.get("Capability").and_then(serde_json::Value::as_str) {
+				Some(Name) => Subject::Capability(Name.to_string()),
 
-			Module:"workbench/contrib/userDataSync/browser/userDataSync.\
-			        contribution.js"
-				.to_string(),
-		},
-		Selection {
-			Subject:Subject::Capability("ProcessExplorer".to_string()),
+				None => {
+					match Row
+						.get("Contribution")
+						.and_then(serde_json::Value::as_str)
+					{
+						Some(Name) => Subject::Contribution(Name.to_string()),
 
-			Module:"workbench/contrib/processExplorer/electron-browser/\
-			        processExplorer.contribution.js"
-				.to_string(),
-		},
-	]
+						None => continue,
+					}
+				},
+			};
+
+		if Module.is_empty() {
+			continue;
+		}
+
+		Out.push(Selection { Subject, Module:Module.to_string() });
+	}
+
+	Out
 }
 
 use super::{Selection::Struct as Selection, Subject::Enum as Subject};

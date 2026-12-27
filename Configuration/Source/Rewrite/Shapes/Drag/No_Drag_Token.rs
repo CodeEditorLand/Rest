@@ -6,7 +6,7 @@ pub const Const:&str = "__LAND_NO_DRAG_SELECTORS__";
 
 use std::path::{Path, PathBuf};
 
-use lightningcss::{
+use Syntactic::TypeScript::Oxc::Css::{
 	properties::{Property, custom::CustomPropertyName},
 	rules::{CssRule, CssRuleList, style::StyleRule},
 	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},

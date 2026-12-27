@@ -41,7 +41,7 @@
 
 use std::path::Path;
 
-use super::{Classify, Compile, Harness, Layer, Manifest, Rewrite};
+use super::{Classify, Compile, Harness, Layer, Manifest, Rewrite, Runtime};
 use crate::Configuration;
 
 fn Write(Root:&Path, Relative:&str, Text:&str) {
@@ -483,6 +483,7 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 		"explicit",
 		&Report,
 		Harness::Files,
+		&std::collections::BTreeMap::new(),
 	)
 	.expect("manifest");
 
@@ -574,6 +575,7 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 		"explicit",
 		&Reversed,
 		Harness::Files,
+		&std::collections::BTreeMap::new(),
 	)
 	.expect("second manifest");
 
@@ -617,6 +619,7 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 		"explicit",
 		&Reversed,
 		Harness::Files,
+		&std::collections::BTreeMap::new(),
 	);
 
 	assert!(Missing.is_err(), "missing compiled output must be refused");
@@ -756,6 +759,7 @@ fn Full_Corpus_Compiles_When_Upstream_Is_Present() {
 		"all",
 		&Report,
 		Harness::Files,
+		&std::collections::BTreeMap::new(),
 	)
 	.expect("full corpus manifest");
 
@@ -771,4 +775,569 @@ fn Full_Corpus_Compiles_When_Upstream_Is_Present() {
 	assert_eq!(Count, 3430);
 
 	assert_eq!(Tests, 3430);
+}
+
+/// Write every curated fixture path the Runtime leaf expects in a synthetic
+/// upstream `src/` tree.
+fn Write_Curated_Fixtures(Upstream:&Path) {
+	Write(
+		Upstream,
+		"src/vs/code/browser/workbench/callback.html",
+		"<html>callback</html>\n",
+	);
+
+	Write(
+		Upstream,
+		"src/vs/editor/test/node/diffing/fixtures/a/1.txt",
+		"first\n",
+	);
+
+	Write(
+		Upstream,
+		"src/vs/editor/test/node/diffing/fixtures/a/2.txt",
+		"second\n",
+	);
+
+	Write(
+		Upstream,
+		"src/vs/platform/agentHost/test/node/test-cases/subagent-session.jsonl",
+		"{}\n",
+	);
+
+	Write(
+		Upstream,
+		"src/vs/platform/agentHost/test/node/test-cases/subagent-session-agentid.jsonl",
+		"{}\n",
+	);
+
+	Write(
+		Upstream,
+		"src/vs/workbench/contrib/editTelemetry/test/node/data/line-insert.edits.w.json",
+		"{}\n",
+	);
+
+	Write(
+		Upstream,
+		"src/vs/workbench/contrib/webview/browser/pre/index.html",
+		"<html>pre</html>\n",
+	);
+
+	Write(
+		Upstream,
+		"src/vs/workbench/contrib/webview/browser/pre/service-worker.js",
+		"self.addEventListener('install', () => {});\n",
+	);
+}
+
+#[test]
+fn Runtime_Default_Off_Does_No_Work() {
+	let Directory = tempfile::tempdir().expect("temp dir");
+
+	let Target = Directory.path().join("Target");
+
+	assert!(!crate::Test::Gate::Enabled::Parse(""));
+
+	let Off = Runtime::Maybe_Fn(
+		false,
+		&Target.to_string_lossy(),
+		"missing-upstream",
+		"missing-store",
+	)
+	.expect("off is not an error");
+
+	assert!(Off.is_none(), "default-off must return before any staging");
+
+	assert!(!Target.exists(), "default-off must not create the target");
+}
+
+#[test]
+fn Runtime_Stages_Curated_Fixtures_Only_And_Cleans_Stale_Outputs() {
+	let Directory = tempfile::tempdir().expect("temp dir");
+
+	let Root = Directory.path();
+
+	let Upstream = Root.join("Editor");
+
+	let Target = Root.join("Target");
+
+	let Store = Root.join("missing-store");
+
+	Write_Curated_Fixtures(&Upstream);
+
+	Write(&Upstream, "src/vs/not/selected.txt", "secret\n");
+
+	Write(&Upstream, "src/other.txt", "secret\n");
+
+	// Stale test-only outputs from an earlier run, plus product files that
+	// must never be touched.
+	Write(&Target, "src/vs/stale.txt", "stale\n");
+
+	Write(&Target, "test-runtime/node_modules/old/index.js", "stale\n");
+
+	Write(&Target, "test-runtime.json", "{\"stale\":true}\n");
+
+	Write(&Target, "out/vs/product.js", "product\n");
+
+	Write(&Target, "node_modules/product/index.js", "product\n");
+
+	let Upstream_Text = Upstream.to_string_lossy().into_owned();
+
+	let Target_Text = Target.to_string_lossy().into_owned();
+
+	let Store_Text = Store.to_string_lossy().into_owned();
+
+	let Report = Runtime::Fn(&Target_Text, &Upstream_Text, &Store_Text)
+		.expect("runtime stage");
+
+	assert_eq!(
+		std::fs::read_to_string(
+			Target.join("src/vs/code/browser/workbench/callback.html")
+		)
+		.expect("callback fixture"),
+		"<html>callback</html>\n"
+	);
+
+	assert_eq!(
+		std::fs::read_to_string(
+			Target.join("src/vs/editor/test/node/diffing/fixtures/a/1.txt")
+		)
+		.expect("diffing fixture"),
+		"first\n"
+	);
+
+	assert!(
+		Target
+			.join(
+				"src/vs/platform/agentHost/test/node/test-cases/subagent-session.jsonl"
+			)
+			.is_file()
+	);
+
+	assert!(
+		Target
+			.join(
+				"src/vs/workbench/contrib/editTelemetry/test/node/data/line-insert.edits.w.json"
+			)
+			.is_file()
+	);
+
+	assert!(
+		Target
+			.join("src/vs/workbench/contrib/webview/browser/pre/index.html")
+			.is_file()
+	);
+
+	assert!(
+		Target
+			.join(
+				"src/vs/workbench/contrib/webview/browser/pre/service-worker.js"
+			)
+			.is_file()
+	);
+
+	assert!(
+		!Target.join("src/vs/stale.txt").exists(),
+		"stale fixture overlay is removed"
+	);
+
+	assert!(
+		!Target.join("src/vs/not/selected.txt").exists(),
+		"unlisted upstream source is not copied"
+	);
+
+	assert!(
+		!Target.join("src/other.txt").exists(),
+		"upstream files outside vs/ are not copied"
+	);
+
+	assert!(
+		!Target.join("test-runtime/node_modules/old").exists(),
+		"stale test-only modules are removed"
+	);
+
+	assert_eq!(
+		std::fs::read_to_string(Target.join("out/vs/product.js"))
+			.expect("product out"),
+		"product\n"
+	);
+
+	assert_eq!(
+		std::fs::read_to_string(Target.join("node_modules/product/index.js"))
+			.expect("product node_modules"),
+		"product\n"
+	);
+
+	assert_eq!(
+		Report.Fixtures,
+		vec![
+			"vs/code/browser/workbench/callback.html",
+			"vs/editor/test/node/diffing/fixtures/a/1.txt",
+			"vs/editor/test/node/diffing/fixtures/a/2.txt",
+			"vs/platform/agentHost/test/node/test-cases/subagent-session-agentid.jsonl",
+			"vs/platform/agentHost/test/node/test-cases/subagent-session.jsonl",
+			"vs/workbench/contrib/editTelemetry/test/node/data/line-insert.edits.w.json",
+			"vs/workbench/contrib/webview/browser/pre/index.html",
+			"vs/workbench/contrib/webview/browser/pre/service-worker.js",
+		]
+		.into_iter()
+		.map(String::from)
+		.collect::<Vec<String>>()
+	);
+
+	assert!(Report.Modules.is_empty(), "no store means no packages");
+
+	let Unavailable_Asar = Report
+		.Unavailable
+		.get("vs/code/test/node/bootstrapESM.test")
+		.expect("asar-dependent module is reported unavailable");
+
+	assert!(Unavailable_Asar.contains("asar"));
+
+	assert!(
+		Report
+			.Unavailable
+			.get(
+				"vs/platform/agentHost/test/node/claudeServerToolMcpServer.test"
+			)
+			.is_some()
+	);
+
+	let Manifest_Path = Target.join("test-runtime.json");
+
+	let First =
+		std::fs::read_to_string(&Manifest_Path).expect("runtime manifest");
+
+	let Json:serde_json::Value =
+		serde_json::from_str(&First).expect("runtime manifest json");
+
+	assert_eq!(Json["schema"], 1);
+
+	assert_eq!(Json["fixtures"]["root"], "src");
+
+	assert_eq!(Json["modules"]["root"], "test-runtime/node_modules");
+
+	assert_eq!(Json["fixtures"]["files"], serde_json::json!(Report.Fixtures));
+
+	assert_eq!(
+		Json["unavailable"]["vs/code/test/node/bootstrapESM.test"],
+		serde_json::json!(Unavailable_Asar)
+	);
+
+	// Idempotent: a second pass removes and rewrites the same bytes.
+	let Second_Report = Runtime::Fn(&Target_Text, &Upstream_Text, &Store_Text)
+		.expect("second runtime stage");
+
+	let Second =
+		std::fs::read_to_string(&Manifest_Path).expect("runtime manifest");
+
+	assert_eq!(First, Second, "test-runtime.json is byte-identical");
+
+	assert_eq!(Report.Fixtures, Second_Report.Fixtures);
+
+	assert_eq!(Report.Unavailable, Second_Report.Unavailable);
+}
+
+#[test]
+fn Runtime_Stages_Pnpm_Store_Packages_And_Closure() {
+	let Directory = tempfile::tempdir().expect("temp dir");
+
+	let Root = Directory.path();
+
+	let Upstream = Root.join("Editor");
+
+	let Target = Root.join("Target");
+
+	let Store = Root.join("store");
+
+	Write_Curated_Fixtures(&Upstream);
+
+	let Pnpm = Store.join(".pnpm");
+
+	Write(
+		&Pnpm,
+		"@vscode+diff@0.0.2-0/node_modules/@vscode/diff/package.json",
+		"{\"name\":\"@vscode/diff\",\"version\":\"0.0.2-0\"}\n",
+	);
+
+	Write(
+		&Pnpm,
+		"@vscode+diff@0.0.2-0/node_modules/@vscode/diff/dist/index.js",
+		"export const createDiffComputer = async () => ({});\n",
+	);
+
+	Write(
+		&Pnpm,
+		"@microsoft+dev-tunnels-ssh@3.12.42/node_modules/@microsoft/dev-tunnels-ssh/package.json",
+		"{\"name\":\"@microsoft/dev-tunnels-ssh\",\"version\":\"3.12.42\",\"dependencies\":{\"buffer\":\"^5.2.1\",\"diffie-hellman\":\"^5.0.3\",\"vscode-jsonrpc\":\"^4.0.0\"}}\n",
+	);
+
+	Write(
+		&Pnpm,
+		"@microsoft+dev-tunnels-ssh@3.12.42/node_modules/@microsoft/dev-tunnels-ssh/index.js",
+		"module.exports = {};\n",
+	);
+
+	Write(
+		&Pnpm,
+		"buffer@5.7.1/node_modules/buffer/package.json",
+		"{\"name\":\"buffer\",\"version\":\"5.7.1\"}\n",
+	);
+
+	Write(
+		&Pnpm,
+		"buffer@5.7.1/node_modules/buffer/index.js",
+		"module.exports = {};\n",
+	);
+
+	Write(
+		&Pnpm,
+		"diffie-hellman@5.0.3/node_modules/diffie-hellman/package.json",
+		"{\"name\":\"diffie-hellman\",\"version\":\"5.0.3\",\"dependencies\":{\"bn.js\":\"^4.1.0\"}}\n",
+	);
+
+	Write(
+		&Pnpm,
+		"diffie-hellman@5.0.3/node_modules/diffie-hellman/index.js",
+		"module.exports = {};\n",
+	);
+
+	Write(
+		&Pnpm,
+		"bn.js@4.12.0/node_modules/bn.js/package.json",
+		"{\"name\":\"bn.js\",\"version\":\"4.12.0\"}\n",
+	);
+
+	Write(
+		&Pnpm,
+		"vscode-jsonrpc@4.0.0/node_modules/vscode-jsonrpc/package.json",
+		"{\"name\":\"vscode-jsonrpc\",\"version\":\"4.0.0\"}\n",
+	);
+
+	Write(
+		&Pnpm,
+		"vscode-jsonrpc@10.0.2/node_modules/vscode-jsonrpc/package.json",
+		"{\"name\":\"vscode-jsonrpc\",\"version\":\"10.0.2\"}\n",
+	);
+
+	Write(
+		&Pnpm,
+		"asar@3.0.3/node_modules/asar/package.json",
+		"{\"name\":\"asar\",\"version\":\"3.0.3\"}\n",
+	);
+
+	Write(
+		&Pnpm,
+		"asar@3.0.3/node_modules/asar/index.js",
+		"module.exports = {};\n",
+	);
+
+	// pnpm 12 hashes long virtual-store directory names; discovery must match
+	// the package manifest name/version, not the directory prefix. The
+	// non-hashed 0.3.0 candidate must not win over the hashed 0.3.341 one.
+	Write(
+		&Pnpm,
+		"@anthropic-ai+claude-agent-_deadbeef/node_modules/@anthropic-ai/claude-agent-sdk/package.json",
+		"{\"name\":\"@anthropic-ai/claude-agent-sdk\",\"version\":\"0.3.341\"}\n",
+	);
+
+	Write(
+		&Pnpm,
+		"@anthropic-ai+claude-agent-_deadbeef/node_modules/@anthropic-ai/claude-agent-sdk/index.js",
+		"module.exports = {};\n",
+	);
+
+	Write(
+		&Pnpm,
+		"@anthropic-ai+claude-agent-sdk@0.3.0/node_modules/@anthropic-ai/claude-agent-sdk/package.json",
+		"{\"name\":\"@anthropic-ai/claude-agent-sdk\",\"version\":\"0.3.0\"}\n",
+	);
+
+	let Upstream_Text = Upstream.to_string_lossy().into_owned();
+
+	let Target_Text = Target.to_string_lossy().into_owned();
+
+	let Store_Text = Pnpm.to_string_lossy().into_owned();
+
+	let Report = Runtime::Fn(&Target_Text, &Upstream_Text, &Store_Text)
+		.expect("runtime stage from store");
+
+	let Diff = Report
+		.Packages
+		.iter()
+		.find(|Each| Each.Name == "@vscode/diff")
+		.expect("diff status");
+
+	assert!(Diff.Available);
+
+	assert_eq!(Diff.Version.as_deref(), Some("0.0.2-0"));
+
+	assert!(Diff.Drift, "0.0.2-0 differs from the 0.0.2-184 pin");
+
+	assert!(Diff.Note.as_deref().unwrap_or("").contains("0.0.2-184"));
+
+	let Tunnels = Report
+		.Packages
+		.iter()
+		.find(|Each| Each.Name == "@microsoft/dev-tunnels-ssh")
+		.expect("tunnels status");
+
+	assert!(Tunnels.Available);
+
+	assert_eq!(Tunnels.Version.as_deref(), Some("3.12.42"));
+
+	assert!(!Tunnels.Drift);
+
+	for Name in [
+		"@vscode/diff",
+		"@microsoft/dev-tunnels-ssh",
+		"asar",
+		"@anthropic-ai/claude-agent-sdk",
+		"buffer",
+		"diffie-hellman",
+		"bn.js",
+		"vscode-jsonrpc",
+	] {
+		assert!(
+			Report.Modules.iter().any(|Each| Each == Name),
+			"missing staged module {Name}"
+		);
+
+		assert!(
+			Target.join("test-runtime/node_modules").join(Name).is_dir(),
+			"missing staged package dir {Name}"
+		);
+	}
+
+	// The closure picks the range-matching vscode-jsonrpc, not the highest.
+	let Jsonrpc:serde_json::Value = serde_json::from_str(
+		&std::fs::read_to_string(
+			Target
+				.join("test-runtime/node_modules/vscode-jsonrpc/package.json"),
+		)
+		.expect("jsonrpc manifest"),
+	)
+	.expect("jsonrpc json");
+
+	assert_eq!(Jsonrpc["version"], "4.0.0");
+
+	assert!(
+		Target
+			.join("test-runtime/node_modules/@vscode/diff/dist/index.js")
+			.is_file()
+	);
+
+	assert!(
+		!Target.join("out/node_modules/@vscode/diff").exists(),
+		"test-only packages are not placed in out/"
+	);
+
+	assert!(
+		!Target.join("node_modules/@vscode/diff").exists(),
+		"test-only packages are not placed in product node_modules"
+	);
+
+	assert!(
+		!Report
+			.Unavailable
+			.contains_key("vs/editor/test/node/diffing/fixtures.test")
+	);
+
+	assert!(!Report.Unavailable.contains_key(
+		"vs/platform/agentHost/test/node/tunnelAgentHostService.test"
+	));
+
+	assert!(
+		Report.Unavailable.is_empty(),
+		"all four test-only packages are available in this store"
+	);
+
+	let Json:serde_json::Value = serde_json::from_str(
+		&std::fs::read_to_string(Target.join("test-runtime.json"))
+			.expect("runtime manifest"),
+	)
+	.expect("runtime manifest json");
+
+	assert_eq!(Json["modules"]["entries"], serde_json::json!(Report.Modules));
+
+	assert_eq!(Json["modules"]["packages"][0]["name"], "@vscode/diff");
+
+	assert_eq!(Json["modules"]["packages"][0]["drift"], true);
+
+	assert_eq!(Json["modules"]["packages"][1]["available"], true);
+
+	assert_eq!(Json["modules"]["packages"][2]["name"], "asar");
+
+	assert_eq!(Json["modules"]["packages"][2]["version"], "3.0.3");
+
+	assert_eq!(Json["modules"]["packages"][2]["available"], true);
+
+	assert_eq!(
+		Json["modules"]["packages"][3]["name"],
+		"@anthropic-ai/claude-agent-sdk"
+	);
+
+	assert_eq!(Json["modules"]["packages"][3]["version"], "0.3.341");
+
+	assert_eq!(Json["modules"]["packages"][3]["available"], true);
+
+	assert!(
+		Target
+			.join(
+				"test-runtime/node_modules/@anthropic-ai/claude-agent-sdk/index.js"
+			)
+			.is_file(),
+		"hashed virtual-store package is staged by manifest name"
+	);
+
+	assert!(
+		Target.join("test-runtime/node_modules/asar/index.js").is_file(),
+		"asar is staged"
+	);
+}
+
+#[test]
+fn Runtime_Refuses_Unsafe_Paths() {
+	for Bad in [
+		"",
+		"../escape",
+		"vs/../escape",
+		"vs/./escape",
+		"/vs/absolute",
+		"C:/vs/drive",
+		"vs\\backslash",
+		"vs//empty",
+		"other/not-vs",
+		"vs/nul\0byte",
+	] {
+		assert!(
+			Runtime::Validate_Relative(Bad).is_err(),
+			"unsafe relative path {Bad:?} must be refused"
+		);
+	}
+
+	assert!(
+		Runtime::Validate_Relative(
+			"vs/editor/test/node/diffing/fixtures/a/1.txt"
+		)
+		.is_ok()
+	);
+
+	for Bad in [
+		"",
+		"../asar",
+		"@scope/../../escape",
+		"@scope",
+		"a/b",
+		"a\\b",
+		"C:/asar",
+	] {
+		assert!(
+			Runtime::Validate_Package_Name(Bad).is_err(),
+			"unsafe package name {Bad:?} must be refused"
+		);
+	}
+
+	assert!(Runtime::Validate_Package_Name("@vscode/diff").is_ok());
+
+	assert!(Runtime::Validate_Package_Name("asar").is_ok());
 }

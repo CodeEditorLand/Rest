@@ -18,7 +18,7 @@
 pub fn Fn<'a>(
 	Text:&'a str,
 
-	Program:&oxc_ast::ast::Program<'a>,
+	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 
 	Kinds:&[Store::Knowledge::FactKind::Type],
 
@@ -52,11 +52,11 @@ pub fn Fn<'a>(
 		Text,
 	};
 
-	Collector.visit_program(Program);
+	Syntactic::TypeScript::Traverse::Fn(Program, &mut Collector);
 
 	Collector.Out
 }
 
-use oxc_ast_visit::Visit;
+use Syntactic::TypeScript::Traverse::Visit;
 
 use super::super::{Collector::Struct as Collector, Helper::Helpers_Of};

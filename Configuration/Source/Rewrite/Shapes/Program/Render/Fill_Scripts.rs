@@ -31,17 +31,17 @@ pub(crate) fn Fn(Program:&str, Lines:&str) -> String {
 }
 
 struct Finder {
-	Found:Option<oxc_span::Span>,
+	Found:Option<Syntactic::TypeScript::Oxc::Span>,
 }
 
 impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Finder {
 	fn visit_expression_statement(
 		&mut self,
 
-		It:&oxc_ast::ast::ExpressionStatement<'a>,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::ExpressionStatement<'a>,
 	) {
 		if self.Found.is_none() {
-			if let oxc_ast::ast::Expression::Identifier(Ident) = &It.expression
+			if let Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(Ident) = &It.expression
 			{
 				if Ident.name.as_str() == "__LAND_SCRIPTS__" {
 					self.Found = Some(It.span);

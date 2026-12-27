@@ -197,8 +197,8 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 }
 
 /// The browser-extension bundler aliases: `path` to the installed
-/// `path-browserify`, and every runtime-only package Rest's manifest declares
-/// under `landRuntimeDependencies` (the telemetry package's undeclared
+/// `path-browserify`, and every runtime-only package pnpm's
+/// `packageExtensions` declares (the telemetry package's undeclared
 /// `@microsoft/applicationinsights-common` edge among them) when it is
 /// present. The runtime table is the single source shared with placement.
 fn Find_Aliases(Directory:&Path) -> Result<Vec<(String, String)>> {

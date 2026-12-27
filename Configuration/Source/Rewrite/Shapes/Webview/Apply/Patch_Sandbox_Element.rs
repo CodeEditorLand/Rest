@@ -28,7 +28,7 @@ pub(crate) fn Fn(Text:&str) -> Step {
 
 	let mut Finder = Finder { Found:None };
 
-	Finder.visit_program(&Parsed.program);
+	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Finder);
 
 	let Some((Start, End)) = Finder.Found else {
 		return Step::Refused(
@@ -78,7 +78,7 @@ impl<'a> Visit<'a> for Finder {
 	fn visit_expression_statement(
 		&mut self,
 
-		It:&oxc_ast::ast::ExpressionStatement<'a>,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::ExpressionStatement<'a>,
 	) {
 		if self.Found.is_none() {
 			if let Expression::CallExpression(Call) = &It.expression {
@@ -125,10 +125,10 @@ fn Is_Sandbox_Add(Callee:&Expression) -> bool {
 	)
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{Argument, Expression};
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::GetSpan;
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::{Argument, Expression};
+use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::Oxc::GetSpan;
 
 use crate::{
 	Patch,

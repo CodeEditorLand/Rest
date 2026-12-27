@@ -17,4 +17,4 @@ pub(in crate::Define) fn Fn(It:&ModuleExportName) -> String {
 	}
 }
 
-use oxc_ast::ast::ModuleExportName;
+use Syntactic::TypeScript::Oxc::Ast::ast::ModuleExportName;

@@ -386,6 +386,6 @@ pub fn Fn(
 
 use std::path::Path;
 
-use oxc_allocator::Allocator;
+use Syntactic::TypeScript::Oxc::Allocator;
 
 use super::Partial;

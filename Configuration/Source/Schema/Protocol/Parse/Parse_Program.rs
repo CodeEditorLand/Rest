@@ -7,7 +7,7 @@
 /// Returns an `Err` naming the file when `MainContext` proxy identifiers are
 /// absent or when a channel's shape interface is missing.
 pub fn Fn<'a>(
-	Program:&oxc_ast::ast::Program<'a>,
+	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 
 	Text:&'a str,
 
@@ -21,7 +21,7 @@ pub fn Fn<'a>(
 		Entries:Vec::new(),
 	};
 
-	Collector.visit_program(Program);
+	Syntactic::TypeScript::Traverse::Fn(Program, &mut Collector);
 
 	if Collector.Entries.is_empty() {
 		return Err(format!(
@@ -114,8 +114,8 @@ pub fn Fn<'a>(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Argument,
 	BindingPattern,
 	CallExpression,
@@ -138,8 +138,8 @@ use oxc_ast::ast::{
 	TSUnionType,
 	VariableDeclarator,
 };
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::{GetSpan, Span};
+use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::Oxc::{GetSpan, Span};
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::{

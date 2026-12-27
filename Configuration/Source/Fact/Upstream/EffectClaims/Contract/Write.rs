@@ -21,10 +21,9 @@ pub fn Fn(Dir:&Path, Rows:&[super::Row::Struct]) -> Result<usize, String> {
 	std::fs::create_dir_all(Dir)
 		.map_err(|Cause| format!("fact tree dir {}: {Cause}", Dir.display()))?;
 
-	std::fs::write(
-		Dir.join("effectClaims.json"),
-
-		R!((serde_json::to_string_pretty(Rows)) |> Context("fact tree effectClaims"))?,
+	Hosted::File::WriteAtomic::Fn(
+		&Dir.join("effectClaims.json"),
+		&R!((serde_json::to_string_pretty(Rows)) |> Context("fact tree effectClaims"))?,
 	)
 	.map_err(|Cause| format!("fact tree write effectClaims: {Cause}"))?;
 

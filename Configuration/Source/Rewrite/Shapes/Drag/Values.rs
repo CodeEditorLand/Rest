@@ -11,7 +11,7 @@ pub fn Fn(Selectors:&Selectors) -> [(&'static str, String); 2] {
 
 use std::path::{Path, PathBuf};
 
-use lightningcss::{
+use Syntactic::TypeScript::Oxc::Css::{
 	properties::{Property, custom::CustomPropertyName},
 	rules::{CssRule, CssRuleList, style::StyleRule},
 	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},

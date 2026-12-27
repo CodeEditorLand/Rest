@@ -10,8 +10,12 @@
 //!   `<Target>/<Out>/vs/...` with the product compiler `<Config>` and the test
 //!   exclusions (`Gate::Exclude::Fn`), applies the test-only syntax transforms
 //!   (`Stage::Rewrite`), carries fixtures, then stages the harness into
-//!   `<Target>/<Out>/vs/land-test/`, writes `manifest.json` there, and prints
-//!   one `test-mode` line per phase.
+//!   `<Target>/<Out>/vs/land-test/`, stages the test-only runtime companion
+//!   (`Stage::Runtime`: curated read-only `src/` fixtures and test-only
+//!   packages under `<Target>/src` and `<Target>/test-runtime`, described by
+//!   `<Target>/test-runtime.json`), writes `manifest.json` there (annotating
+//!   modules whose test-only package is unavailable), and prints one
+//!   `test-mode` line per phase.
 //! - Refuses a root that does not exist under the source tree, a compile
 //!   diagnostic, a refused test transform, a missing harness source, or a
 //!   manifest write failure as `Err` (mechanism: `anyhow::Result` and `?`).
@@ -83,6 +87,12 @@ pub async fn Fn(
 
 	let Staged = crate::Test::Stage::Harness::Fn(&Out)?;
 
+	let Runtime = crate::Test::Stage::Runtime::Fn(
+		&Paths.Target,
+		Paths.Dependency,
+		&crate::Test::Stage::Runtime::Store(Paths.Dependency),
+	)?;
+
 	let Selector = match Full {
 		true => "all",
 
@@ -96,16 +106,21 @@ pub async fn Fn(
 		Selector,
 		&Report,
 		crate::Test::Stage::Harness::Files,
+		&Runtime.Unavailable,
 	)?;
 
 	println!(
 		"test-mode\tstaged vs/land-test ({Staged} harness file(s), {Modules} \
-		 module(s) in manifest) \\ selector {Selector} \\ roots {}",
+		 module(s) in manifest) \\ selector {Selector} \\ roots {} \\ \
+		 runtime ({} fixture(s), {} package(s), {} unavailable module(s))",
 		match Full {
 			true => format!("{} discovered", Roots.len()),
 
 			false => Roots.join(", "),
-		}
+		},
+		Runtime.Fixtures.len(),
+		Runtime.Modules.len(),
+		Runtime.Unavailable.len(),
 	);
 
 	Ok(())

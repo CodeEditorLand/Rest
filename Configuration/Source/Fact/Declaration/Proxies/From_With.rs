@@ -19,7 +19,7 @@
 pub fn Fn<'a>(
 	Text:&'a str,
 
-	Program:&oxc_ast::ast::Program<'a>,
+	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 
 	Kinds:&[Store::Knowledge::FactKind::Type],
 ) -> Vec<Store::Contract::Proxy::Type> {

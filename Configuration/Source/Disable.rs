@@ -9,11 +9,15 @@
 //!   path that realises it.
 //! - `Marker::Const`: the text every disabled module contains.
 //! - `Body::Const`: the inert module body that replaces a disabled module.
-//! - `Witness::Fn() -> Vec<Selection::Struct>`: the six historic module paths,
+//! - `Witness::Fn() -> Vec<Selection::Struct>`: the five historic module paths,
 //!   kept as a differential witness rather than production policy.
 //! - `Fn::Fn(&[Selection::Struct], <Module>, <Text>) -> Outcome::Enum`:
 //!   disables `<Module>` when a selection names it, and answers `NotOwned`
 //!   otherwise.
+//! - `Retained::Fn(&Selection::Struct) -> bool`: withholds a selection whose
+//!   module still registers services that outside consumers inject (the
+//!   `DisabledImpact` rule); `Server::Product::Resolve` filters both the
+//!   witness and store `Disable` rows through it.
 //! - `MUST` match a module on whole path segments, never on the tail of a
 //!   longer name (mechanism: equality or `/{Module}` suffix).
 //! - Refuses a second disable with `AlreadyDisabled` and an unselected module
@@ -47,7 +51,7 @@ pub mod Marker;
 /// The inert body that replaces a disabled module.
 pub mod Body;
 
-/// The six historic modules, kept as a differential witness.
+/// The five historic modules, kept as a differential witness.
 pub mod Witness;
 
 /// What one module's body should become.
@@ -55,3 +59,7 @@ pub mod Outcome;
 
 /// Decide one module's body from the selected subjects.
 pub mod Fn;
+
+/// Whether a disable selection is withheld because outside consumers still
+/// inject the services its module registers.
+pub mod Retained;

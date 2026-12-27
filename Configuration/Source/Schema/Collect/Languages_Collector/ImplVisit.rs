@@ -31,8 +31,8 @@ impl<'a> Visit<'a> for Struct<'a> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-use oxc_allocator::Allocator;
-use oxc_ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::{
 	ast::{
 		BindingPattern,
 		BindingRestElement,
@@ -62,9 +62,9 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-use oxc_ast_visit::{Visit, walk};
-use oxc_codegen::{Codegen, Context, Gen};
-use oxc_span::{GetSpan, SPAN, SourceType};
+use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::Oxc::Codegen::{Codegen, Context, Gen};
+use Syntactic::TypeScript::Oxc::{GetSpan, SPAN, SourceType};
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Collect::Languages_Methods::Fn as Languages_Methods;

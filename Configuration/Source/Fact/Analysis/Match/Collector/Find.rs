@@ -30,6 +30,6 @@ impl<'a> Struct<'a> {
 	}
 }
 
-use oxc_ast::ast::Expression;
+use Syntactic::TypeScript::Oxc::Ast::ast::Expression;
 
 use super::Struct;

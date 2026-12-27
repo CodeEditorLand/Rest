@@ -157,8 +157,7 @@ pub fn Fn(
 /// `@vscode/vscode-languagedetection/dist/lib/index.js`, its `model/*` files
 /// and `vscode-regexp-languagedetection/dist/index.js`), not through a bare
 /// import specifier, so the AST scan in `Fn` cannot discover them. Reading the
-/// table from Rest's manifest keeps the list declarative and in one place,
-/// like `landRuntimeDependencies`.
+/// table from Rest's manifest keeps the list declarative and in one place.
 pub(crate) fn Workbench_Assets() -> Vec<(String, String)> {
 	static CACHED:std::sync::OnceLock<Vec<(String, String)>> =
 		std::sync::OnceLock::new();

@@ -27,11 +27,10 @@ pub(crate) fn Fn(Type:&str) -> Result<Option<String>, String> {
 		return Ok(None);
 	};
 
-	let mut Codegen = Codegen::new();
-
-	First.print(&mut Codegen, Context::default().with_typescript());
-
-	Ok(Some(Codegen.into_source_text()))
+	Ok(Some(Syntactic::TypeScript::Emit::Node::Fn(
+		First,
+		Context::default().with_typescript(),
+	)))
 }
 
 use std::{
@@ -39,33 +38,38 @@ use std::{
 	path::Path,
 };
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
-	ast::{
-		BindingIdentifier,
-		BindingPattern,
-		Expression,
-		Function,
-		FunctionBody,
-		FunctionType,
-		IdentifierName,
-		ObjectMethodKind,
-		ObjectPropertyKind,
-		Program,
-		PropertyKey,
-		Statement,
-		TSInterfaceBody,
-		TSInterfaceHeritage,
-		TSSignature,
-		TSType,
-		TSTypeAnnotation,
-		TSTypeName,
-		TSTypeReference,
+use Syntactic::TypeScript::{
+	Oxc::{
+		Allocator,
+		Ast::{
+			ast::{
+				BindingIdentifier,
+				BindingPattern,
+				Expression,
+				Function,
+				FunctionBody,
+				FunctionType,
+				IdentifierName,
+				ObjectMethodKind,
+				ObjectPropertyKind,
+				Program,
+				PropertyKey,
+				Statement,
+				TSInterfaceBody,
+				TSInterfaceHeritage,
+				TSSignature,
+				TSType,
+				TSTypeAnnotation,
+				TSTypeName,
+				TSTypeReference,
+			},
+			builder::AstBuilder,
+		},
+		Codegen::Context,
+		SPAN,
+		SourceType,
 	},
-	builder::AstBuilder,
+	Traverse::{Visit, walk},
 };
-use oxc_ast_visit::{Visit, walk};
-use oxc_codegen::{Codegen, Context, Gen};
-use oxc_span::{SPAN, SourceType};
 
 use crate::Schema::Shape::Model::Struct as Model;

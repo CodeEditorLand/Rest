@@ -2,7 +2,7 @@
 
 /// Record one specifier list, split by export kind.
 pub(crate) fn Fn(
-	Each:&[oxc_ast::ast::ExportSpecifier],
+	Each:&[Syntactic::TypeScript::Oxc::Ast::ast::ExportSpecifier],
 
 	Kind:ImportOrExportKind,
 
@@ -26,8 +26,8 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Declaration,
 	ImportOrExportKind,
 	ModuleExportName,

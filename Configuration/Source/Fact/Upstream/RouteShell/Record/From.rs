@@ -55,4 +55,4 @@ pub fn Fn<'a>(
 
 use std::collections::BTreeMap;
 
-use oxc_ast::ast::{BindingPattern, Expression, Program};
+use Syntactic::TypeScript::Oxc::Ast::ast::{BindingPattern, Expression, Program};

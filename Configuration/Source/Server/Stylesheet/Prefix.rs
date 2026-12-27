@@ -29,7 +29,7 @@ pub(crate) fn Fn(From:&std::path::Path, To:&std::path::Path) -> String {
 	}
 }
 
-use lightningcss::{
+use Syntactic::TypeScript::Oxc::Css::{
 	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
 	values::url::Url as CSSURL,
 	visit_types,

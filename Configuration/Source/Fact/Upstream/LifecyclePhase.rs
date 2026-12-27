@@ -56,12 +56,12 @@ pub fn Fn(
 		format!("lifecycle phase {}: {Cause}", Source.display())
 	})?;
 
-	let Allocator = oxc_allocator::Allocator::default();
+	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
 		&Text,
-		oxc_span::SourceType::ts(),
+		Syntactic::TypeScript::Oxc::SourceType::ts(),
 	);
 
 	if !Parsed.diagnostics.is_empty() {

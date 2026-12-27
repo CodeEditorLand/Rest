@@ -15,6 +15,6 @@ pub fn Fn(Source:&str) -> Vec<String> {
 	Messages_With::Fn(Source, SourceType::unambiguous())
 }
 
-use oxc_span::SourceType;
+use Syntactic::TypeScript::Oxc::SourceType;
 
 use super::super::Helper::Messages_With;

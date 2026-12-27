@@ -182,7 +182,7 @@ impl<'a, 'e> Visit<'a> for Collector<'a, 'e> {
 	}
 }
 
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	BindingPattern,
 	CallExpression,
 	Class,
@@ -191,6 +191,6 @@ use oxc_ast::ast::{
 	PropertyDefinition,
 	VariableDeclarator,
 };
-use oxc_ast_visit::{Visit, walk};
+use Syntactic::TypeScript::Traverse::{Visit, walk};
 
 use super::Struct as Collector;

@@ -83,8 +83,7 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 	// values of the shared define table unless the caller explicitly supplied
 	// them (for example a test). This keeps Worker/Wind/Common output informed
 	// without shell or Node helpers deciding the derivations.
-	let Provider:std::collections::HashMap<String, String> =
-		std::env::vars().collect();
+	let Provider = Common::Build::Define::Environment::Fn();
 
 	for (Define, Value) in Common::Build::Define::Resolve::Fn(&Provider) {
 		let Prefix = format!("{Define}=");

@@ -64,6 +64,6 @@ pub(crate) fn Fn(Argument:&Argument) -> Option<String> {
 	}
 }
 
-use oxc_ast::ast::{Argument, Expression, UnaryOperator};
+use Syntactic::TypeScript::Oxc::Ast::ast::{Argument, Expression, UnaryOperator};
 
 use super::Number_Text;

@@ -27,12 +27,12 @@ pub fn Fn(Sky:&Path) -> Result<BTreeMap<String, String>, String> {
 		format!("route catalog {}: {Cause}", Catalog.display())
 	})?;
 
-	let Allocator = oxc_allocator::Allocator::default();
+	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
 		&Text,
-		oxc_span::SourceType::ts(),
+		Syntactic::TypeScript::Oxc::SourceType::ts(),
 	);
 
 	if !Parsed.diagnostics.is_empty() {

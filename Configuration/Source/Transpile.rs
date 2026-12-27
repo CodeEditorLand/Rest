@@ -116,11 +116,11 @@ pub fn Fn(
 
 use std::path::Path;
 
-use oxc_allocator::Allocator;
-use oxc_codegen::{Codegen, CodegenOptions, CommentOptions, LegalComment};
-use oxc_semantic::SemanticBuilder;
-use oxc_span::SourceType;
-use oxc_transformer::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Codegen::{Codegen, CodegenOptions, CommentOptions, LegalComment};
+use Syntactic::TypeScript::Oxc::Semantic::SemanticBuilder;
+use Syntactic::TypeScript::Oxc::SourceType;
+use Syntactic::TypeScript::Oxc::Transformer::{
 	EnvOptions,
 	Module as OxcModule,
 	TransformOptions,

@@ -70,5 +70,5 @@ pub fn Fn(
 	Out
 }
 
-use oxc_ast::ast::{Expression, TSEnumDeclaration, TSEnumMemberName};
-use oxc_span::GetSpan;
+use Syntactic::TypeScript::Oxc::Ast::ast::{Expression, TSEnumDeclaration, TSEnumMemberName};
+use Syntactic::TypeScript::Oxc::GetSpan;

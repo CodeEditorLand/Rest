@@ -73,6 +73,6 @@ impl<'a, 'e> Struct<'a, 'e> {
 	}
 }
 
-use oxc_ast::ast::{ObjectExpression, ObjectPropertyKind, PropertyKey};
+use Syntactic::TypeScript::Oxc::Ast::ast::{ObjectExpression, ObjectPropertyKind, PropertyKey};
 
 use super::Struct;

@@ -43,8 +43,8 @@ pub(crate) fn Fn(Model:&Model) -> Result<(String, String), String> {
 	}
 
 	for Interface in &Model.Interfaces {
-		let mut Members:oxc_allocator::Vec<'_, TSSignature<'_>> =
-			oxc_allocator::Vec::new_in(&Builder);
+		let mut Members:Syntactic::TypeScript::Oxc::Vec<'_, TSSignature<'_>> =
+			Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 		for Field in &Interface.Fields {
 			let Type =
@@ -73,8 +73,10 @@ pub(crate) fn Fn(Model:&Model) -> Result<(String, String), String> {
 			)?);
 		}
 
-		let Extends:oxc_allocator::Vec<'_, TSInterfaceHeritage<'_>> =
-			oxc_allocator::Vec::new_in(&Builder);
+		let Extends:Syntactic::TypeScript::Oxc::Vec<
+			'_,
+			TSInterfaceHeritage<'_>,
+		> = Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 		Program.body.push(Statement::new_ts_interface_declaration(
 			SPAN,
@@ -93,7 +95,7 @@ pub(crate) fn Fn(Model:&Model) -> Result<(String, String), String> {
 
 	let Prelude = Ambient_Prelude(&Program);
 
-	Ok((Codegen::new().build(&Program).code, Prelude))
+	Ok((Syntactic::TypeScript::Emit::Program::Fn(&Program), Prelude))
 }
 
 use std::{
@@ -101,34 +103,38 @@ use std::{
 	path::Path,
 };
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
-	ast::{
-		BindingIdentifier,
-		BindingPattern,
-		Expression,
-		Function,
-		FunctionBody,
-		FunctionType,
-		IdentifierName,
-		ObjectMethodKind,
-		ObjectPropertyKind,
-		Program,
-		PropertyKey,
-		Statement,
-		TSInterfaceBody,
-		TSInterfaceHeritage,
-		TSSignature,
-		TSType,
-		TSTypeAnnotation,
-		TSTypeName,
-		TSTypeReference,
+use Syntactic::TypeScript::{
+	Oxc::{
+		Allocator,
+		Ast::{
+			ast::{
+				BindingIdentifier,
+				BindingPattern,
+				Expression,
+				Function,
+				FunctionBody,
+				FunctionType,
+				IdentifierName,
+				ObjectMethodKind,
+				ObjectPropertyKind,
+				Program,
+				PropertyKey,
+				Statement,
+				TSInterfaceBody,
+				TSInterfaceHeritage,
+				TSSignature,
+				TSType,
+				TSTypeAnnotation,
+				TSTypeName,
+				TSTypeReference,
+			},
+			builder::AstBuilder,
+		},
+		SPAN,
+		SourceType,
 	},
-	builder::AstBuilder,
+	Traverse::{Visit, walk},
 };
-use oxc_ast_visit::{Visit, walk};
-use oxc_codegen::{Codegen, Context, Gen};
-use oxc_span::{SPAN, SourceType};
 
 use crate::Schema::{
 	Fixture::Build::{

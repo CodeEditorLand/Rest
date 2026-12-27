@@ -38,6 +38,6 @@ impl<'a> Struct<'a> {
 	}
 }
 
-use oxc_span::Span;
+use Syntactic::TypeScript::Oxc::Span;
 
 use super::Struct;

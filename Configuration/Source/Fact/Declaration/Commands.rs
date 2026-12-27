@@ -14,6 +14,9 @@
 //! - `MUST` record a `registerCommand` first argument verbatim (mechanism:
 //!   `Push_With`).
 //! - Refuses a non-string or unresolved id (mechanism: `Option`/`match`).
+//! - `MUST` emit no row for an empty id: `registerKeybindingRule({ id: '' })`
+//!   is a keybinding-only rule, not a command registration (mechanism:
+//!   `Push_With` early return).
 //!
 //! ## Limits
 //!

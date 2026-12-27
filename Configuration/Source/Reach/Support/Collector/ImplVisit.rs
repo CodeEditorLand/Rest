@@ -87,7 +87,7 @@ impl<'a> Visit<'a> for Collector {
 	}
 }
 
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Argument,
 	CallExpression,
 	ExportAllDeclaration,
@@ -96,6 +96,6 @@ use oxc_ast::ast::{
 	ImportDeclaration,
 	ImportExpression,
 };
-use oxc_ast_visit::{Visit, walk};
+use Syntactic::TypeScript::Traverse::{Visit, walk};
 
 use super::Struct as Collector;

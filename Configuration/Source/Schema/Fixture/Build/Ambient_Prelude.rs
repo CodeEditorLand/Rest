@@ -22,7 +22,7 @@ pub(crate) fn Fn(Program:&Program<'_>) -> String {
 
 	let mut References = Type_References::default();
 
-	References.visit_program(Program);
+	Syntactic::TypeScript::Traverse::Fn(Program, &mut References);
 
 	let mut Lines:Vec<String> = Vec::new();
 
@@ -52,8 +52,8 @@ use std::{
 	path::Path,
 };
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::{
 	ast::{
 		BindingIdentifier,
 		BindingPattern,
@@ -77,9 +77,9 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-use oxc_ast_visit::{Visit, walk};
-use oxc_codegen::{Codegen, Context, Gen};
-use oxc_span::{SPAN, SourceType};
+use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::Oxc::Codegen::{Codegen, Context, Gen};
+use Syntactic::TypeScript::Oxc::{SPAN, SourceType};
 
 use crate::Schema::{
 	Fixture::Build::{

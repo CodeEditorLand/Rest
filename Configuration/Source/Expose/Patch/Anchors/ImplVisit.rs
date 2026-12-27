@@ -44,7 +44,7 @@ impl<'a> Visit<'a> for Anchors {
 	fn visit_expression_statement(
 		&mut self,
 
-		It:&oxc_ast::ast::ExpressionStatement<'a>,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::ExpressionStatement<'a>,
 	) {
 		if self.Ready.is_none() {
 			match &It.expression {
@@ -66,13 +66,13 @@ impl<'a> Visit<'a> for Anchors {
 	}
 }
 
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Argument,
 	Expression,
 	ImportDeclaration,
 	VariableDeclaration,
 };
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::GetSpan;
+use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::Oxc::GetSpan;
 
 use super::{super::Property::Fn as Property, Struct as Anchors};

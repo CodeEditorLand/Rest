@@ -37,4 +37,4 @@ pub fn Fn(Arg:&Argument<'_>) -> Option<Vec<String>> {
 	Some(Out)
 }
 
-use oxc_ast::ast::{Argument, ArrayExpressionElement};
+use Syntactic::TypeScript::Oxc::Ast::ast::{Argument, ArrayExpressionElement};

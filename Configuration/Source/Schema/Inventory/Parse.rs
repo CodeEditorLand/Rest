@@ -55,8 +55,8 @@ pub fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	BindingPattern,
 	CallExpression,
 	Declaration,
@@ -68,7 +68,7 @@ use oxc_ast::ast::{
 	TSSignature,
 	VariableDeclarationKind,
 };
-use oxc_ast_visit::{Visit, walk};
+use Syntactic::TypeScript::Traverse::{Visit, walk};
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

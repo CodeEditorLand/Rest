@@ -35,7 +35,7 @@ pub fn Fn(
 	Vec::new()
 }
 
-use oxc_ast::ast::Program;
+use Syntactic::TypeScript::Oxc::Ast::ast::Program;
 
 use super::{
 	super::{Enum as Declaration, Rows},

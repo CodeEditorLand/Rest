@@ -33,8 +33,8 @@ pub(crate) fn Fn(Find:&Find) -> String {
 	}
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
 	CallExpression,
@@ -45,7 +45,7 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::SourceType;
+use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::Oxc::SourceType;
 
 use crate::{Patch, Rewrite::Shapes::Program::Contract::Find::Enum as Find};

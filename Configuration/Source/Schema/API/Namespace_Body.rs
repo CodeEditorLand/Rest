@@ -47,6 +47,6 @@ pub fn Fn(
 	}
 }
 
-use oxc_ast::ast::{Declaration, Statement, TSNamespaceDeclarationBody};
+use Syntactic::TypeScript::Oxc::Ast::ast::{Declaration, Statement, TSNamespaceDeclarationBody};
 
 use crate::Schema::API::Struct;

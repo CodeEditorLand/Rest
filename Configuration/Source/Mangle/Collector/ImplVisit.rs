@@ -12,7 +12,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 	}
 }
 
-use oxc_ast::ast::PrivateIdentifier;
-use oxc_ast_visit::{Visit, walk};
+use Syntactic::TypeScript::Oxc::Ast::ast::PrivateIdentifier;
+use Syntactic::TypeScript::Traverse::{Visit, walk};
 
 use super::Struct as Collector;

@@ -34,6 +34,6 @@ pub fn Fn(Program:&Program<'_>) -> ModuleFormat::Enum {
 	ModuleFormat::Enum::CommonJS
 }
 
-use oxc_ast::ast::{Program, Statement};
+use Syntactic::TypeScript::Oxc::Ast::ast::{Program, Statement};
 
 use crate::Configuration::ModuleFormat;

@@ -74,7 +74,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 
 	let mut Workers = Workers::Struct { File:FilePath, Found:Vec::new(), Text };
 
-	Workers.visit_program(&Return.program);
+	Syntactic::TypeScript::Traverse::Fn(&Return.program, &mut Workers);
 
 	match Workers.Found.is_empty() {
 		true => {
@@ -114,10 +114,10 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	}
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{Argument, Expression, NewExpression};
-use oxc_ast_visit::{Visit, walk::walk_new_expression};
-use oxc_span::GetSpan;
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::{Argument, Expression, NewExpression};
+use Syntactic::TypeScript::Traverse::{Visit, walk::walk_new_expression};
+use Syntactic::TypeScript::Oxc::GetSpan;
 
 use crate::{
 	Patch,

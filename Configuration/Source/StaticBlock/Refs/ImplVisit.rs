@@ -36,9 +36,9 @@ impl<'a, 'ast> Visit<'ast> for Refs<'a> {
 	}
 }
 
-use oxc_ast::ast::{Expression, Function};
-use oxc_ast_visit::{Visit, walk::walk_expression};
-use oxc_span::GetSpan;
-use oxc_syntax::scope::ScopeFlags;
+use Syntactic::TypeScript::Oxc::Ast::ast::{Expression, Function};
+use Syntactic::TypeScript::Traverse::{Visit, walk::walk_expression};
+use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::Syntax::scope::ScopeFlags;
 
 use super::Struct as Refs;

@@ -12,8 +12,8 @@ pub(crate) fn Fn(Function:&TSFunctionType<'_>, Out:&mut BBTreeSet<String>) {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Argument,
 	BindingPattern,
 	CallExpression,
@@ -36,8 +36,8 @@ use oxc_ast::ast::{
 	TSUnionType,
 	VariableDeclarator,
 };
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::{GetSpan, Span};
+use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::Oxc::{GetSpan, Span};
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::Names::Collect_Type_Names::Fn as Collect_Type_Names;

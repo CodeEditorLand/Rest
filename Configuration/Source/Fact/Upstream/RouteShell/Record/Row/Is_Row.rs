@@ -17,4 +17,4 @@ pub(super) fn Fn(Callee:&Expression<'_>) -> bool {
 	}
 }
 
-use oxc_ast::ast::Expression;
+use Syntactic::TypeScript::Oxc::Ast::ast::Expression;

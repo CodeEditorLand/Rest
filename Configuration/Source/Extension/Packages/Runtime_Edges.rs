@@ -1,0 +1,170 @@
+//! # Extension::Packages::Runtime_Edges: the pnpm `packageExtensions` runtime-only edges
+//!
+//! ## Contract
+//!
+//! - `Fn() -> Vec<(String, String)>`: the extra `dependencies` that
+//!   `pnpm-workspace.yaml` `packageExtensions` adds to published extension
+//!   manifests, as sorted `(name, range)` pairs.
+//! - `MUST` read `pnpm-workspace.yaml` from the workspace root (the working
+//!   directory first, then the compile-time crate root) so pnpm install and
+//!   runtime placement cannot disagree about a runtime-only edge.
+//!
+//! ## Limits
+//!
+//! - Parses the block-map subset `packageExtensions` uses (nested maps of
+//!   scalars); an absent file or block contributes no edges.
+//! - Only the `dependencies` map of each extension is read; pnpm's other
+//!   extension keys (`peerDependencies`, `optionalDependencies`) are not
+//!   placement requirements.
+
+/// The runtime-only edges declared by pnpm's `packageExtensions`.
+pub(crate) fn Fn() -> Vec<(String, String)> {
+	for Candidate in [
+		"pnpm-workspace.yaml",
+		concat!(env!("CARGO_MANIFEST_DIR"), "/../../pnpm-workspace.yaml"),
+	] {
+		let Ok(Text) = std::fs::read_to_string(Candidate) else {
+			continue;
+		};
+
+		let Out = Parse(&Text);
+
+		if !Out.is_empty() {
+			return Out;
+		}
+	}
+
+	Vec::new()
+}
+
+/// Extract every `packageExtensions.<package>.dependencies` pair from the YAML
+/// block-map subset.
+pub(crate) fn Parse(Text:&str) -> Vec<(String, String)> {
+	let mut Out:Vec<(String, String)> = Vec::new();
+
+	let mut In_Extensions = false;
+
+	let mut Extensions_Indent = 0usize;
+
+	let mut In_Dependencies = false;
+
+	let mut Dependencies_Indent = 0usize;
+
+	for Raw in Text.lines() {
+		let Line = Raw.trim_end();
+
+		let Trimmed = Line.trim_start();
+
+		if Trimmed.is_empty() || Trimmed.starts_with('#') {
+			continue;
+		}
+
+		let Indent = Line.len() - Trimmed.len();
+
+		if !In_Extensions {
+			if Trimmed == "packageExtensions:" {
+				In_Extensions = true;
+
+				Extensions_Indent = Indent;
+			}
+
+			continue;
+		}
+
+		if Indent <= Extensions_Indent {
+			In_Extensions = false;
+
+			In_Dependencies = false;
+
+			continue;
+		}
+
+		if In_Dependencies {
+			if Indent > Dependencies_Indent {
+				if let Some((Key, Range)) = Pair(Trimmed) {
+					if !Out.iter().any(|(Known, _)| Known == &Key) {
+						Out.push((Key, Range));
+					}
+				}
+
+				continue;
+			}
+
+			In_Dependencies = false;
+		}
+
+		if Trimmed == "dependencies:" {
+			In_Dependencies = true;
+
+			Dependencies_Indent = Indent;
+		}
+	}
+
+	Out.sort();
+
+	Out
+}
+
+/// One `key: value` scalar line, with optional matching quotes removed.
+fn Pair(Line:&str) -> Option<(String, String)> {
+	let (Key, Value) = Line.split_once(':')?;
+
+	let Key = Unquote(Key.trim());
+
+	let Value = Unquote(Value.trim());
+
+	if Key.is_empty() || Value.is_empty() {
+		return None;
+	}
+
+	Some((Key.to_string(), Value.to_string()))
+}
+
+fn Unquote(Text:&str) -> &str {
+	if Text.len() >= 2 {
+		let Bytes = Text.as_bytes();
+
+		let Quoted = (Bytes[0] == b'"' && Bytes[Text.len() - 1] == b'"')
+			|| (Bytes[0] == b'\'' && Bytes[Text.len() - 1] == b'\'');
+
+		if Quoted {
+			return &Text[1..Text.len() - 1];
+		}
+	}
+
+	Text
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::Parse;
+
+	#[test]
+	fn parses_nested_package_extension_dependencies() {
+		let Text = [
+			"packages:",
+			"    - \"Element/**\"",
+			"packageExtensions:",
+			"    \"@vscode/extension-telemetry\":",
+			"        dependencies:",
+			"            \"@microsoft/applicationinsights-common\": \"3.4.8\"",
+			"        peerDependencies:",
+			"            \"ignored\": \"1.0.0\"",
+			"linkWorkspacePackages: deep",
+		]
+		.join("\n");
+
+		assert_eq!(
+			Parse(&Text),
+			vec![(
+				String::from("@microsoft/applicationinsights-common"),
+				String::from("3.4.8")
+			)]
+		);
+	}
+
+	#[test]
+	fn ignores_files_without_package_extensions() {
+		assert!(Parse("packages:\n    - \"Element/**\"\n").is_empty());
+	}
+}

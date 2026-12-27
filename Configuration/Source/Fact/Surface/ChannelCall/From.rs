@@ -14,7 +14,7 @@
 pub fn Fn(
 	Text:&str,
 
-	Program:&oxc_ast::ast::Program<'_>,
+	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'_>,
 
 	Relative:&str,
 
@@ -32,11 +32,11 @@ pub fn Fn(
 		Text,
 	};
 
-	Collector.visit_program(Program);
+	Syntactic::TypeScript::Traverse::Fn(Program, &mut Collector);
 
 	Collector.Out
 }
 
-use oxc_ast_visit::Visit;
+use Syntactic::TypeScript::Traverse::Visit;
 
 use super::Collector::Struct as Collector;

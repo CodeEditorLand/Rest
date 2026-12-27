@@ -45,4 +45,4 @@ pub fn Fn(Call:&CallExpression<'_>, Arg:&str) -> Option<String> {
 	}
 }
 
-use oxc_ast::ast::{Argument, CallExpression, Expression};
+use Syntactic::TypeScript::Oxc::Ast::ast::{Argument, CallExpression, Expression};

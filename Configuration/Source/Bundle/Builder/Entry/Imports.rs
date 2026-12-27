@@ -27,7 +27,7 @@ pub(in crate::Bundle::Builder) fn Fn(Text:&str, Source:&Path) -> Vec<String> {
 
 	let mut Collector = Collector { Out:Vec::new() };
 
-	Collector.visit_program(&Parsed.program);
+	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
 
 	Collector.Out
 }
@@ -124,8 +124,8 @@ impl<'a> Visit<'a> for Collector {
 
 use std::path::Path;
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Argument,
 	CallExpression,
 	ExportAllDeclaration,
@@ -134,4 +134,4 @@ use oxc_ast::ast::{
 	ImportDeclaration,
 	ImportExpression,
 };
-use oxc_ast_visit::{Visit, walk};
+use Syntactic::TypeScript::Traverse::{Visit, walk};

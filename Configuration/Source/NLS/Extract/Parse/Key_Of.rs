@@ -103,7 +103,7 @@ pub(crate) fn Fn(Argument:&Argument) -> Option<Key> {
 	}
 }
 
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Argument,
 	ArrayExpressionElement,
 	Expression,

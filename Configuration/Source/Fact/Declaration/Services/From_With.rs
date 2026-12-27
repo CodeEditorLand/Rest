@@ -19,13 +19,13 @@
 pub fn Fn<'a>(
 	Text:&'a str,
 
-	Program:&oxc_ast::ast::Program<'a>,
+	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 
 	Kinds:&[Store::Knowledge::FactKind::Type],
 ) -> (Vec<Store::Contract::Service::Type>, BBTreeSet<String>) {
 	let mut Names = Names_Collector::Struct { Names:BBTreeSet::new() };
 
-	Names.visit_program(Program);
+	Syntactic::TypeScript::Traverse::Fn(Program, &mut Names);
 
 	(
 		crate::Fact::Analysis::Match::Entry::From::Fn(Text, Program, Kinds)
@@ -70,6 +70,6 @@ pub fn Fn<'a>(
 }
 
 use bbtree::unsync::BBTreeSet;
-use oxc_ast_visit::Visit;
+use Syntactic::TypeScript::Traverse::Visit;
 
 use super::Names_Collector;

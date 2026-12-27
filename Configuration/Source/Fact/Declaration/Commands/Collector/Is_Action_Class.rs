@@ -30,4 +30,4 @@ pub(super) fn Fn(It:&Class<'_>) -> bool {
 	Name == "Action2" || Name.ends_with("Action")
 }
 
-use oxc_ast::ast::{Class, Expression};
+use Syntactic::TypeScript::Oxc::Ast::ast::{Class, Expression};

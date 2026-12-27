@@ -6,7 +6,7 @@ pub(crate) fn Fn(Each:&Declaration, Surface:&mut Surface) {
 		Declaration::VariableDeclaration(Each) => {
 			for Declarator in &Each.declarations {
 				match &Declarator.id {
-					oxc_ast::ast::BindingPattern::BindingIdentifier(Each) => {
+					Syntactic::TypeScript::Oxc::Ast::ast::BindingPattern::BindingIdentifier(Each) => {
 						Surface.Names.insert(Each.name.to_string());
 					},
 
@@ -52,8 +52,8 @@ pub(crate) fn Fn(Each:&Declaration, Surface:&mut Surface) {
 }
 
 use bbtree::unsync::BBTreeSet;
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Declaration,
 	ImportOrExportKind,
 	ModuleExportName,

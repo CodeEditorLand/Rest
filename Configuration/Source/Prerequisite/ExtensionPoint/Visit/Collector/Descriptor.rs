@@ -63,6 +63,6 @@ impl Struct {
 	}
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use super::{super::super::Contract::PropertyName, Struct};

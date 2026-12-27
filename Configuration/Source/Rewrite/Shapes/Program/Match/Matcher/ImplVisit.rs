@@ -77,11 +77,11 @@ impl<'a> Visit<'a> for Struct {
 	fn visit_method_definition(
 		&mut self,
 
-		It:&oxc_ast::ast::MethodDefinition<'a>,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::MethodDefinition<'a>,
 	) {
 		if let Find::Method(Name) = self.Find {
 			match &It.key {
-				oxc_ast::ast::PropertyKey::StaticIdentifier(Ident) => {
+				Syntactic::TypeScript::Oxc::Ast::ast::PropertyKey::StaticIdentifier(Ident) => {
 					if Ident.name.as_str() == Name {
 						if let Some(Body) = &It.value.body {
 							let Start = Body.span.start as usize + 1;
@@ -99,8 +99,8 @@ impl<'a> Visit<'a> for Struct {
 	}
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
 	CallExpression,
@@ -111,8 +111,8 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::SourceType;
+use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::Oxc::SourceType;
 
 use crate::{
 	Patch,

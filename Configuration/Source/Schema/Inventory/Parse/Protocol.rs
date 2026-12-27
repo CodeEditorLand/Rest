@@ -73,7 +73,7 @@ pub fn Fn(
 
 	let mut Collector = Proxy_Collector { Count:0 };
 
-	Collector.visit_program(&Parsed.program);
+	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
 
 	Out.Proxy_Identifiers = Collector.Count;
 
@@ -92,8 +92,8 @@ pub fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	BindingPattern,
 	CallExpression,
 	Declaration,
@@ -105,7 +105,7 @@ use oxc_ast::ast::{
 	TSSignature,
 	VariableDeclarationKind,
 };
-use oxc_ast_visit::{Visit, walk};
+use Syntactic::TypeScript::Traverse::{Visit, walk};
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

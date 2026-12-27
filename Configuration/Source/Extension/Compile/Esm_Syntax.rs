@@ -19,12 +19,12 @@
 
 /// Whether `Text` still contains ESM-only syntax.
 pub(in crate::Extension::Compile) fn Fn(Text:&str) -> bool {
-	let Allocator = oxc_allocator::Allocator::default();
+	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
-	let Parsed:oxc_parser::ParserReturn = Syntactic::TypeScript::Parse::Fn::Fn(
+	let Parsed:Syntactic::TypeScript::Oxc::Parser::ParserReturn = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
 		Text,
-		oxc_span::SourceType::mjs(),
+		Syntactic::TypeScript::Oxc::SourceType::mjs(),
 	);
 
 	if !Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed).is_empty()
@@ -35,7 +35,7 @@ pub(in crate::Extension::Compile) fn Fn(Text:&str) -> bool {
 
 	let mut Detector = Detector { Found:false };
 
-	Detector.visit_program(&Parsed.program);
+	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Detector);
 
 	Detector.Found
 }
@@ -105,7 +105,7 @@ impl<'a> Visit<'a> for Detector {
 	fn visit_import_meta(&mut self, _It:&ImportMeta) { self.Found = true; }
 }
 
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	ExportAllDeclaration,
 	ExportDeclaration,
 	ExportDefaultDeclaration,
@@ -114,7 +114,7 @@ use oxc_ast::ast::{
 	ImportDeclaration,
 	ImportMeta,
 };
-use oxc_ast_visit::Visit;
+use Syntactic::TypeScript::Traverse::Visit;
 
 #[cfg(test)]
 mod Tests;

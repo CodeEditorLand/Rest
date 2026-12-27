@@ -49,8 +49,8 @@ use std::{
 	sync::{LazyLock, Mutex},
 };
 
-use oxc_allocator::Allocator;
-use oxc_span::SourceType;
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::SourceType;
 
 use crate::Rewrite::Pass::Builtin::{
 	Constants::Signature::Const as Signature,

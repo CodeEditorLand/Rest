@@ -42,7 +42,7 @@ pub fn Fn(Text:&str, Name:&str) -> Result<Option<String>, Vec<String>> {
 	let Return = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
 		Text,
-		oxc_span::SourceType::ts(),
+		Syntactic::TypeScript::Oxc::SourceType::ts(),
 	);
 
 	let Errors:Vec<String> =
@@ -58,7 +58,7 @@ pub fn Fn(Text:&str, Name:&str) -> Result<Option<String>, Vec<String>> {
 
 	let mut Collector = Collector { Found:Vec::new(), Property:Name, Text };
 
-	Collector.visit_program(&Return.program);
+	Syntactic::TypeScript::Traverse::Fn(&Return.program, &mut Collector);
 
 	let Edit = R!(Take_Some_Or(Collector.Found.first(), Each, {
 		return Ok(None);
@@ -96,8 +96,8 @@ pub fn Fn(Text:&str, Name:&str) -> Result<Option<String>, Vec<String>> {
 	}
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Traverse::Visit;
 
 use crate::Patch;
 use super::{Collector::Struct as Collector, Marker};

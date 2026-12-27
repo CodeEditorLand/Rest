@@ -52,4 +52,4 @@ pub fn Fn(
 
 use std::collections::BTreeMap;
 
-use oxc_ast::ast::{BinaryOperator, Expression};
+use Syntactic::TypeScript::Oxc::Ast::ast::{BinaryOperator, Expression};

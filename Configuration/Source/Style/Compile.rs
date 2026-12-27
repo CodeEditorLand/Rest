@@ -69,7 +69,7 @@ pub fn Fn(
 	Ok(Struct::Struct { Code:Printed.code, Map:None })
 }
 
-use lightningcss::{
+use Syntactic::TypeScript::Oxc::Css::{
 	stylesheet::{MinifyOptions, ParserOptions, PrinterOptions, StyleSheet},
 	targets::Targets,
 };

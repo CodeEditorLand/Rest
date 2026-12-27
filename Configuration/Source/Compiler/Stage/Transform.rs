@@ -184,11 +184,11 @@ pub fn Fn<'a>(
 
 use std::path::Path;
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Program;
-use oxc_semantic::SemanticBuilder;
-use oxc_span::SourceType;
-use oxc_transformer::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::Program;
+use Syntactic::TypeScript::Oxc::Semantic::SemanticBuilder;
+use Syntactic::TypeScript::Oxc::SourceType;
+use Syntactic::TypeScript::Oxc::Transformer::{
 	CompilerAssumptions,
 	DecoratorOptions,
 	EnvOptions,

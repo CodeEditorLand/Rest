@@ -35,4 +35,4 @@ pub fn Fn(
 
 use std::collections::BTreeMap;
 
-use oxc_ast::ast::TemplateLiteral;
+use Syntactic::TypeScript::Oxc::Ast::ast::TemplateLiteral;

@@ -9,7 +9,7 @@ pub struct Struct {
 	pub Map:Option<String>,
 }
 
-use lightningcss::{
+use Syntactic::TypeScript::Oxc::Css::{
 	stylesheet::{MinifyOptions, ParserOptions, PrinterOptions, StyleSheet},
 	targets::Targets,
 };

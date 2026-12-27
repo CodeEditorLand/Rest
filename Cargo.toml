@@ -76,19 +76,7 @@ bbtree = { workspace = true }
 clap = { workspace = true, features = ["derive"] }
 futures = { workspace = true }
 globset = { workspace = true }
-hex = { workspace = true }
-lightningcss = { workspace = true }
 notify = { workspace = true }
-oxc_allocator = { workspace = true }
-oxc_ast = { workspace = true }
-oxc_ast_visit = { workspace = true }
-oxc_codegen = { workspace = true }
-oxc_parser = { workspace = true }
-oxc_semantic = { workspace = true }
-oxc_span = { workspace = true }
-oxc_sourcemap = { workspace = true }
-oxc_syntax = { workspace = true }
-oxc_transformer = { workspace = true }
 pem = { workspace = true }
 rayon = { workspace = true }
 rcgen = { workspace = true }
@@ -98,14 +86,11 @@ rustls = { workspace = true }
 rustls-pki-types = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-sha2 = { workspace = true }
 syn = { workspace = true }
 tokio = { workspace = true }
 tokio-rustls = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
-tsrs_core = { workspace = true }
-tsrs_execute = { workspace = true }
 walkdir = { workspace = true }
 
 [build-dependencies]
@@ -116,16 +101,18 @@ Identity = { workspace = true }
 Syntactic = { workspace = true }
 
 # --- External crates ---
-oxc_allocator = { workspace = true }
-oxc_codegen = { workspace = true }
-oxc_semantic = { workspace = true }
-oxc_span = { workspace = true }
-oxc_transformer = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 toml = { workspace = true }
 
 [dev-dependencies]
 Fact = { workspace = true }
+# Tests construct and inspect programs through the upstream OXC toolkit that
+# the `Syntactic::TypeScript::Oxc` facade re-exports; production code only
+# depends on `Syntactic`.
+lightningcss = { workspace = true }
+oxc_allocator = { workspace = true }
+oxc_codegen = { workspace = true }
+oxc_span = { workspace = true }
 tempfile = { workspace = true }
 
 # Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
@@ -220,6 +207,10 @@ path = "Test/ExtensionPoint.rs"
 [[test]]
 name = "Fact"
 path = "Test/Fact.rs"
+
+[[test]]
+name = "FactSnapshot"
+path = "Test/FactSnapshot.rs"
 
 [[test]]
 name = "FactHistory"

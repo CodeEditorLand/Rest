@@ -21,4 +21,4 @@ pub fn Fn(FilePath:&str) -> SourceType {
 		.unwrap_or_else(SourceType::unambiguous)
 }
 
-use oxc_span::SourceType;
+use Syntactic::TypeScript::Oxc::SourceType;

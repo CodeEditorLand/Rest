@@ -24,8 +24,8 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 		let Declares = matches!(
 			It.arguments.first(),
-			Some(oxc_ast::ast::Argument::StringLiteral(_))
-				| Some(oxc_ast::ast::Argument::ObjectExpression(_))
+			Some(Syntactic::TypeScript::Oxc::Ast::ast::Argument::StringLiteral(_))
+				| Some(Syntactic::TypeScript::Oxc::Ast::ast::Argument::ObjectExpression(_))
 		);
 
 		match Motif.filter(|Name| !Is_Noise::Fn(Name) && Declares) {
@@ -42,9 +42,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 	}
 }
 
-use oxc_ast::ast::{CallExpression, Expression};
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::GetSpan;
+use Syntactic::TypeScript::Oxc::Ast::ast::{CallExpression, Expression};
+use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::Oxc::GetSpan;
 
 use super::{
 	super::{Hit, Is_Noise},

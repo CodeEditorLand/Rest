@@ -15,7 +15,7 @@
 pub fn Fn<'a>(
 	Text:&'a str,
 
-	Program:&oxc_ast::ast::Program<'a>,
+	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 
 	Consts:&BBTreeMap<String, String>,
 ) -> Vec<Store::Inventory::Menu::Type> {
@@ -29,12 +29,12 @@ pub fn Fn<'a>(
 		Text,
 	};
 
-	Collector.visit_program(Program);
+	Syntactic::TypeScript::Traverse::Fn(Program, &mut Collector);
 
 	Collector.Out
 }
 
 use bbtree::unsync::BBTreeMap;
-use oxc_ast_visit::Visit;
+use Syntactic::TypeScript::Traverse::Visit;
 
 use super::Collector::Struct as Collector;

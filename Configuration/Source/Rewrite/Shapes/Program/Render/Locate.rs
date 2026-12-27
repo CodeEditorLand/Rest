@@ -2,7 +2,7 @@
 
 /// The byte spans of the nodes matching one shape.
 pub(crate) fn Fn(
-	Program:&oxc_ast::ast::Program<'_>,
+	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'_>,
 
 	Text:&str,
 
@@ -18,13 +18,13 @@ pub(crate) fn Fn(
 
 	let mut Matcher = Matcher { Find:*Find, Hits:Vec::new() };
 
-	Matcher.visit_program(Program);
+	Syntactic::TypeScript::Traverse::Fn(Program, &mut Matcher);
 
 	Matcher.Hits
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	ArrayPatternElement,
 	BindingPattern,
 	CallExpression,
@@ -35,8 +35,8 @@ use oxc_ast::ast::{
 	ObjectPattern,
 	VariableDeclaration,
 };
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::SourceType;
+use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::Oxc::SourceType;
 
 use crate::{
 	Patch,

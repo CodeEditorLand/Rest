@@ -39,7 +39,7 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 		Startup:None,
 	};
 
-	Finder.visit_program(&Parsed.program);
+	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Finder);
 
 	let (Import, Injection) = match Finder.Import {
 		Some(At) => {
@@ -101,8 +101,8 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 	Outcome::Rewritten(Out)
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Traverse::Visit;
 
 use super::{
 	Anchors::Struct as Anchors,

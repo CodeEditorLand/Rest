@@ -23,7 +23,7 @@ impl<'i> Visitor<'i> for Struct {
 	}
 }
 
-use lightningcss::{
+use Syntactic::TypeScript::Oxc::Css::{
 	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
 	values::url::Url as CSSURL,
 	visit_types,

@@ -1,4 +1,4 @@
-use oxc_syntax::operator::{BinaryOperator, UnaryOperator};
+use Syntactic::TypeScript::Oxc::Syntax::operator::{BinaryOperator, UnaryOperator};
 
 use super::{Binary, Unary};
 use crate::Define::Folding::Const::Enum as Const;

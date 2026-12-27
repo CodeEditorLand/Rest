@@ -19,14 +19,14 @@ pub(crate) fn Fn(Text:&str, File:&Path) -> Vec<String> {
 
 	let mut Collector = Collector { Out:Vec::new() };
 
-	Collector.visit_program(&Parsed.program);
+	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
 
 	Collector.Out
 }
 
 use std::path::Path;
 
-use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Traverse::Visit;
 
 use crate::Reach::Support::Collector::Struct as Collector;

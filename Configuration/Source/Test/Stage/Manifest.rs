@@ -2,18 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Out>, <Source>, <Roots>, <Selector>, <Report>, <Harness>) ->
-//!   anyhow::Result<usize>`: derives the manifest from the compile report
-//!   (`Report.Compiled`), keeping only `Test` entries (`*.test.ts` modules that
-//!   actually compiled), verifies each output exists under `<Out>`, reads the
-//!   upstream source under `<Source>` to classify its layer, host eligibility
-//!   and direct requirements (`Test::Stage::Classify::Fn`), and writes
+//! - `Fn(<Out>, <Source>, <Roots>, <Selector>, <Report>, <Harness>,
+//!   <Unavailable>) -> anyhow::Result<usize>`: derives the manifest from the
+//!   compile report (`Report.Compiled`), keeping only `Test` entries
+//!   (`*.test.ts` modules that actually compiled), verifies each output exists
+//!   under `<Out>`, reads the upstream source under `<Source>` to classify its
+//!   layer, host eligibility and direct requirements
+//!   (`Test::Stage::Classify::Fn`), and writes
 //!   `<Out>/vs/land-test/manifest.json` as pretty JSON: `{schema:2,
 //!   generator:"Rest Test::Stage", selector, roots, harness, summary,
 //!   modules:[{module, kind:"test", layer, source, output, compiled, status,
 //!   bytes, host:{node,browser,electron,electronOnly},
 //!   requirements:{nodeBuiltin,electron,sinon,sinonTest,css,fileAccess,
-//!   fixture}}]}`. Returns the module count.
+//!   fixture}, runtime:{available,reason?}}]}`. `runtime.available` is false
+//!   with a reason when the test-only package the module needs was not staged
+//!   (`Stage::Runtime::Report::Unavailable`). Returns the module count.
 //! - `MUST` sort modules by module id byte-wise and de-duplicate them, so the
 //!   manifest is deterministic across runs, hosts and root order (mechanism:
 //!   `BTreeMap` keyed by module id).
@@ -50,6 +53,8 @@ pub fn Fn(
 	Report:&super::Compile::Report,
 
 	Harness:&[&str],
+
+	Unavailable:&std::collections::BTreeMap<String, String>,
 ) -> anyhow::Result<usize> {
 	let mut Modules:BTreeMap<String, serde_json::Value> = BTreeMap::new();
 
@@ -140,6 +145,13 @@ pub fn Fn(
 					"nodeBuiltin": Classification.Requirements.Node_Builtin,
 					"sinon": Classification.Requirements.Sinon,
 					"sinonTest": Classification.Requirements.Sinon_Test,
+				},
+				"runtime": match Unavailable.get(Module) {
+					Some(Reason) => serde_json::json!({
+						"available": false,
+						"reason": Reason,
+					}),
+					None => serde_json::json!({ "available": true }),
 				},
 				"source": Each.Source,
 				"status": "compiled",

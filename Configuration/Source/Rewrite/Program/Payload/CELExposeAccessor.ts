@@ -697,6 +697,8 @@ export const ExposeAccessor = (InstantiationService) => {
 
 			Dialog: Resolve(InstantiationService, IDialogService),
 
+			DialogService: Resolve(InstantiationService, IDialogService),
+
 			Disposable: Disposable,
 
 			Editor: Resolve(InstantiationService, IEditorService),
@@ -718,6 +720,8 @@ export const ExposeAccessor = (InstantiationService) => {
 			File: Resolve(InstantiationService, IFileService),
 
 			FileDialog: Resolve(InstantiationService, IFileDialogService),
+
+			FileDialogService: Resolve(InstantiationService, IFileDialogService),
 
 			Host: Resolve(InstantiationService, IHostService),
 

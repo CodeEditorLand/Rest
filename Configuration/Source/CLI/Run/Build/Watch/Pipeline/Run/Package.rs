@@ -22,8 +22,7 @@ impl Runner {
 		let Increment = self.Increment();
 
 		let (Final, Dev, Track, Defines) = {
-			let mut Env:std::collections::HashMap<String, String> =
-				std::env::vars().collect();
+			let mut Env = Common::Build::Define::Environment::Fn();
 
 			if let Some(Increment) = Increment.as_deref() {
 				Env.insert("Increment".to_string(), Increment.to_string());

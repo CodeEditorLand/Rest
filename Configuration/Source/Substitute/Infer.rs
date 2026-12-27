@@ -96,8 +96,8 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface::Struct, Vec<String>> {
 }
 
 use bbtree::unsync::BBTreeSet;
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Declaration,
 	ImportOrExportKind,
 	ModuleExportName,

@@ -3,10 +3,10 @@
 /// The base URL the current placement produces.
 pub fn Fn() -> String { ReplacementFor(&Witness()) }
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{Argument, Expression, NewExpression};
-use oxc_ast_visit::{Visit, walk::walk_new_expression};
-use oxc_span::GetSpan;
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::{Argument, Expression, NewExpression};
+use Syntactic::TypeScript::Traverse::{Visit, walk::walk_new_expression};
+use Syntactic::TypeScript::Oxc::GetSpan;
 
 use crate::{
 	Patch,

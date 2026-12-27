@@ -127,15 +127,17 @@ const Service:&str = "vs/workbench/api/node/extHostExtensionService.js";
 
 fn Interceptor_Already(Text:&str) -> bool {
 	Text.contains(Marker)
-		|| (Text.contains("__landLoadingExtension")
-			&& Text.contains("__landApiBoundPackages")
-			&& Text.contains("setLoadingExtension")
-			&& Text.contains("takeApiBoundPackages"))
+		|| (Text.contains("export function setLoadingExtension(")
+			&& Text.contains("export function takeApiBoundPackages(")
+			&& Text.contains("apiBoundPackages")
+			&& (Text.contains("if (!ext && loadingExtension)")
+				|| Text.contains("if (!ext && __landLoadingExtension)")))
 }
 
 fn Service_Already(Text:&str) -> bool {
 	Text.contains(Marker)
 		|| (Text.contains("setLoadingExtension")
+			&& Text.contains("takeApiBoundPackages")
 			&& Text.contains("_releaseApiBoundSharedModules"))
 }
 

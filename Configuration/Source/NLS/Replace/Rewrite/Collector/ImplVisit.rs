@@ -25,7 +25,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 	}
 }
 
-use oxc_ast::ast::CallExpression;
-use oxc_ast_visit::{Visit, walk};
+use Syntactic::TypeScript::Oxc::Ast::ast::CallExpression;
+use Syntactic::TypeScript::Traverse::{Visit, walk};
 
 use super::{super::super::Contract::Hit::Struct as Hit, Struct as Collector};

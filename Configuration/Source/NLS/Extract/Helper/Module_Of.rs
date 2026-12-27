@@ -19,13 +19,13 @@ pub(crate) fn Fn(Source:&str, Kind:SourceType) -> Module_Keys::Struct {
 	let mut Collector =
 		Module_Keys::Struct { Keys:Vec::new(), Messages:Vec::new() };
 
-	Collector.visit_program(&Parsed.program);
+	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
 
 	Collector
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
-use oxc_span::SourceType;
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Traverse::Visit;
+use Syntactic::TypeScript::Oxc::SourceType;
 
 use super::super::Visit::Module_Keys;

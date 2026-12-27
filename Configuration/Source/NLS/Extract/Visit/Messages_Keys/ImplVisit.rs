@@ -46,8 +46,8 @@ impl<'a> Visit<'a> for Collector {
 	}
 }
 
-use oxc_ast::ast::{Argument, CallExpression};
-use oxc_ast_visit::{Visit, walk};
+use Syntactic::TypeScript::Oxc::Ast::ast::{Argument, CallExpression};
+use Syntactic::TypeScript::Traverse::{Visit, walk};
 
 use super::{
 	super::super::Parse::{Callee, Key_Of, Literal},

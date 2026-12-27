@@ -62,7 +62,7 @@ pub(in crate::Define) fn Fn(
 
 	for Each in &Return.program.body {
 		let Import = match Each {
-			oxc_ast::ast::Statement::ImportDeclaration(Each) => Each,
+			Syntactic::TypeScript::Oxc::Ast::ast::Statement::ImportDeclaration(Each) => Each,
 
 			_ => {
 				continue;
@@ -215,7 +215,7 @@ pub(in crate::Define) fn Fn(
 		Unhandled:false,
 	};
 
-	Replacer.visit_program(&Return.program);
+	Syntactic::TypeScript::Traverse::Fn(&Return.program, &mut Replacer);
 
 	// An import stays when a bound name is used where a literal cannot stand
 	// (an export specifier or an assignment target): dropping the import would
@@ -243,12 +243,12 @@ pub(in crate::Define) fn Fn(
 	}
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::ImportDeclarationSpecifier;
-use oxc_ast_visit::Visit;
-use oxc_semantic::{Scoping, SemanticBuilder};
-use oxc_span::GetSpan;
-use oxc_syntax::symbol::SymbolId;
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::ImportDeclarationSpecifier;
+use Syntactic::TypeScript::Traverse::Visit;
+use Syntactic::TypeScript::Oxc::Semantic::{Scoping, SemanticBuilder};
+use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::Syntax::symbol::SymbolId;
 
 use crate::Patch;
 use super::{

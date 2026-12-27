@@ -26,8 +26,8 @@ pub(crate) fn Fn<'a>(
 		},
 	};
 
-	let mut Statements:oxc_allocator::Vec<'a, Statement<'a>> =
-		oxc_allocator::Vec::new_in(&Builder);
+	let mut Statements:Syntactic::TypeScript::Oxc::Vec<'a, Statement<'a>> =
+		Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 	if Method.Target.is_empty() {
 		Statements.push(Statement::new_return_statement(
@@ -58,10 +58,10 @@ pub(crate) fn Fn<'a>(
 				Callee,
 				None,
 				{
-					let Eliminated:oxc_allocator::Vec<
+					let Eliminated:Syntactic::TypeScript::Oxc::Vec<
 						'a,
-						oxc_ast::ast::Argument<'a>,
-					> = oxc_allocator::Vec::new_in(&Builder);
+						Syntactic::TypeScript::Oxc::Ast::ast::Argument<'a>,
+					> = Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 					Eliminated
 				},
@@ -86,8 +86,8 @@ pub(crate) fn Fn<'a>(
 	let Body = FunctionBody::boxed(
 		SPAN,
 		{
-			let Eliminated:oxc_allocator::Vec<'a, oxc_ast::ast::Directive<'a>> =
-				oxc_allocator::Vec::new_in(&Builder);
+			let Eliminated:Syntactic::TypeScript::Oxc::Vec<'a, Syntactic::TypeScript::Oxc::Ast::ast::Directive<'a>> =
+				Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 			Eliminated
 		},
@@ -130,8 +130,8 @@ use std::{
 	path::Path,
 };
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::{
 	ast::{
 		BindingIdentifier,
 		BindingPattern,
@@ -155,8 +155,8 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-use oxc_ast_visit::{Visit, walk};
-use oxc_codegen::{Codegen, Context, Gen};
-use oxc_span::{SPAN, SourceType};
+use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::Oxc::Codegen::{Codegen, Context, Gen};
+use Syntactic::TypeScript::Oxc::{SPAN, SourceType};
 
 use crate::Schema::Shape::Model::Struct as Model;

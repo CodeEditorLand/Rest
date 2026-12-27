@@ -70,13 +70,13 @@ pub(crate) fn Fn<'a>(
 		Text,
 	};
 
-	Collector.visit_program(Program);
+	Syntactic::TypeScript::Traverse::Fn(Program, &mut Collector);
 
 	Helpers { Params, Sites }
 }
 
-use oxc_ast::ast::{BindingPattern, Program, Statement};
-use oxc_ast_visit::Visit;
+use Syntactic::TypeScript::Oxc::Ast::ast::{BindingPattern, Program, Statement};
+use Syntactic::TypeScript::Traverse::Visit;
 
 use super::{
 	Helpers::Struct as Helpers,

@@ -20,4 +20,4 @@ pub(crate) fn Fn(Argument:&Argument) -> Option<String> {
 	}
 }
 
-use oxc_ast::ast::Argument;
+use Syntactic::TypeScript::Oxc::Ast::ast::Argument;

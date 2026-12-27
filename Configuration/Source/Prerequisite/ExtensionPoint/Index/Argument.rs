@@ -26,4 +26,4 @@ pub(crate) fn Fn(Value:&ast::Argument<'_>) -> String {
 	}
 }
 
-use oxc_ast::ast;
+use Syntactic::TypeScript::Oxc::Ast::ast;

@@ -27,7 +27,7 @@ impl<'a, 'ast> Visit<'ast> for Collector<'a> {
 	}
 }
 
-use oxc_ast::ast::{Expression, NewExpression};
-use oxc_ast_visit::{Visit, walk::walk_new_expression};
+use Syntactic::TypeScript::Oxc::Ast::ast::{Expression, NewExpression};
+use Syntactic::TypeScript::Traverse::{Visit, walk::walk_new_expression};
 
 use super::Struct as Collector;

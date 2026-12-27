@@ -14,15 +14,15 @@
 pub(crate) fn Fn<'a>(
 	Text:&'a str,
 
-	Program:&oxc_ast::ast::Program<'a>,
+	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 ) -> Vec<Store::Lifecycle::StateFamily::Type> {
 	let mut Collector = Collector { Out:Vec::new(), Text };
 
-	Collector.visit_program(Program);
+	Syntactic::TypeScript::Traverse::Fn(Program, &mut Collector);
 
 	Collector.Out
 }
 
-use oxc_ast_visit::Visit;
+use Syntactic::TypeScript::Traverse::Visit;
 
 use super::Collector::Struct as Collector;

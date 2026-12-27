@@ -32,7 +32,7 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 	let mut Collect =
 		Collector { Names:Vec::new(), _Mark:std::marker::PhantomData };
 
-	Collect.visit_program(&Return.program);
+	Syntactic::TypeScript::Traverse::Fn(&Return.program, &mut Collect);
 
 	if Collect.Names.is_empty() {
 		return Ok(None);
@@ -82,7 +82,7 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 
 	let mut Rename = Renamer { Text, Map:&Map, Edits:Vec::new() };
 
-	Rename.visit_program(&Return.program);
+	Syntactic::TypeScript::Traverse::Fn(&Return.program, &mut Rename);
 
 	// `Renamer` borrows the program from `Allocator`; collect the edits and
 	// drop the AST before the patch runs.
@@ -97,10 +97,10 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 
 use std::collections::HashMap;
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::PrivateIdentifier;
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::SourceType;
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::PrivateIdentifier;
+use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::Oxc::SourceType;
 
 use super::{Collector::Struct as Collector, Short::Fn as Short};
 use crate::Patch;

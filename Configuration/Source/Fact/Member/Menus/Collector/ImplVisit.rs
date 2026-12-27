@@ -30,7 +30,7 @@ impl<'a, 'c> Visit<'a> for Collector<'a, 'c> {
 	}
 }
 
-use oxc_ast::ast::CallExpression;
-use oxc_ast_visit::{Visit, walk};
+use Syntactic::TypeScript::Oxc::Ast::ast::CallExpression;
+use Syntactic::TypeScript::Traverse::{Visit, walk};
 
 use super::Struct as Collector;

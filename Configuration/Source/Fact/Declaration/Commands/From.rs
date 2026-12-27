@@ -18,12 +18,14 @@
 //!   `Derivation` are filled.
 //! - No general constant evaluation: only literals, identifiers, static members
 //!   and object `id` properties resolve.
+//! - An empty resolved id emits no row: `registerKeybindingRule({ id: '' })` is
+//!   a keybinding-only rule, not a command registration.
 
 /// Collect the registered commands from one parsed program.
 pub fn Fn<'a>(
 	Text:&'a str,
 
-	Program:&oxc_ast::ast::Program<'a>,
+	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 ) -> Vec<Store::Contract::Command::Type> {
 	let Enums = BBTreeMap::new();
 
@@ -35,7 +37,7 @@ pub fn Fn<'a>(
 pub fn With<'a, 'e>(
 	Text:&'a str,
 
-	Program:&oxc_ast::ast::Program<'a>,
+	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 
 	Enums:&'e BBTreeMap<String, String>,
 ) -> Vec<Store::Contract::Command::Type> {
@@ -51,12 +53,12 @@ pub fn With<'a, 'e>(
 		Text,
 	};
 
-	Collector.visit_program(Program);
+	Syntactic::TypeScript::Traverse::Fn(Program, &mut Collector);
 
 	Collector.Out
 }
 
 use bbtree::unsync::BBTreeMap;
-use oxc_ast_visit::Visit;
+use Syntactic::TypeScript::Traverse::Visit;
 
 use super::Collector::Struct as Collector;

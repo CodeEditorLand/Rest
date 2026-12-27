@@ -80,8 +80,8 @@ pub fn Fn<'a>(
 	Rewritten
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{Program, Statement, Str};
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::{Program, Statement, Str};
 
 #[cfg(test)]
 mod Tests {

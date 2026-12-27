@@ -62,7 +62,7 @@ pub fn Fn(
 
 	let mut Finder = Finder { From, Hit:None, Inside:false, Property:Name };
 
-	Finder.visit_program(&Parsed.program);
+	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Finder);
 
 	let (Start, End) = R!(Take_Some_Or(Finder.Hit, Each, {
 		return Ok(None);
@@ -88,9 +88,9 @@ pub fn Fn(
 	}
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
-use oxc_span::SourceType;
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Traverse::Visit;
+use Syntactic::TypeScript::Oxc::SourceType;
 
 use crate::Patch;
 use super::Finder::Struct as Finder;

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the `Stage` children of `Test`: `Run`, `Compile`, `Harness`,
-//!   `Manifest`, `Layer`, `Classify` and `Rewrite`; each is read from
-//!   `Test/Stage/<Child>.rs`.
+//!   `Manifest`, `Layer`, `Classify`, `Rewrite` and `Runtime`; each is read
+//!   from `Test/Stage/<Child>.rs`.
 //!
 //! ## Limits
 //!
@@ -30,6 +30,9 @@ pub mod Classify;
 
 #[path = "Stage/Rewrite.rs"]
 pub mod Rewrite;
+
+#[path = "Stage/Runtime.rs"]
+pub mod Runtime;
 
 #[cfg(test)]
 #[path = "Stage/Tests/Tests.rs"]

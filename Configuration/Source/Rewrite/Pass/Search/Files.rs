@@ -50,7 +50,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	if !Parsed.diagnostics.has_errors() {
 		let mut Finder = Finder { Found:false };
 
-		Finder.visit_program(&Parsed.program);
+		Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Finder);
 
 		if Finder.Found {
 			let Service = Replacement();
@@ -78,7 +78,7 @@ struct Finder {
 }
 
 impl<'a> Visit<'a> for Finder {
-	fn visit_call_expression(&mut self, It:&oxc_ast::ast::CallExpression<'a>) {
+	fn visit_call_expression(&mut self, It:&Syntactic::TypeScript::Oxc::Ast::ast::CallExpression<'a>) {
 		if !self.Found {
 			if let Expression::Identifier(Callee) = &It.callee {
 				if Callee.name.as_str() == "registerSingleton"
@@ -109,9 +109,9 @@ impl<'a> Visit<'a> for Finder {
 
 use std::path::{Path, PathBuf};
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{Argument, Expression};
-use oxc_ast_visit::{Visit, walk};
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::{Argument, Expression};
+use Syntactic::TypeScript::Traverse::{Visit, walk};
 
 use crate::Rewrite::Pass::Search::{
 	Marker::Const as Marker,

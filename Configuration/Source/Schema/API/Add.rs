@@ -50,7 +50,7 @@ pub fn Fn(
 	});
 }
 
-use oxc_ast::ast::Function;
-use oxc_span::GetSpan;
+use Syntactic::TypeScript::Oxc::Ast::ast::Function;
+use Syntactic::TypeScript::Oxc::GetSpan;
 
 use crate::Schema::API::Struct;

@@ -116,7 +116,7 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 				return Local;
 			}
 
-			Local.visit_program(&Parsed.program);
+			Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Local);
 
 			Local
 		})
@@ -144,9 +144,9 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 
 use std::{collections::HashMap, path::Path, sync::Arc};
 
-use oxc_allocator::Allocator;
-use oxc_ast_visit::Visit;
-use oxc_span::SourceType;
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Traverse::Visit;
+use Syntactic::TypeScript::Oxc::SourceType;
 use rayon::prelude::*;
 
 use super::super::{

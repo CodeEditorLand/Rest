@@ -75,8 +75,8 @@ pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
 	Ok(Outcome::Rewritten(Loader(&Imports)))
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Statement;
-use oxc_span::SourceType;
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::Statement;
+use Syntactic::TypeScript::Oxc::SourceType;
 
 use super::{Loader::Fn as Loader, Outcome::Enum as Outcome};

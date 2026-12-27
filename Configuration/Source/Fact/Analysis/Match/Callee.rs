@@ -25,4 +25,4 @@ pub fn Fn(Callee:&Expression<'_>) -> Option<String> {
 	}
 }
 
-use oxc_ast::ast::Expression;
+use Syntactic::TypeScript::Oxc::Ast::ast::Expression;

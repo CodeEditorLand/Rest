@@ -5,7 +5,7 @@ pub fn Fn(Out:&str) -> std::path::PathBuf {
 	std::path::Path::new(Out).join("vs/code/browser/workbench/workbench.css")
 }
 
-use lightningcss::{
+use Syntactic::TypeScript::Oxc::Css::{
 	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
 	values::url::Url as CSSURL,
 	visit_types,

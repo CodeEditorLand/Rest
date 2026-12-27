@@ -220,7 +220,7 @@ pub(super) fn Fn(Chunks:&[Chunk], File:&str) -> Option<String> {
 
 use std::borrow::Cow;
 
-use oxc_sourcemap::{SourceMap, Token};
+use Syntactic::TypeScript::Oxc::SourceMap::{SourceMap, Token};
 
 #[cfg(test)]
 mod Tests;

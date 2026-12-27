@@ -47,6 +47,16 @@ pub mod FactTable;
 pub fn Fn() -> anyhow::Result<()> {
 	let Store = super::super::Service::Store::Path();
 
+	// One staged generation: every writer below writes into the staging
+	// directory and `Commit` replaces the final tables atomically (temporary
+	// sibling + rename) with the manifest written last. A failed or partial
+	// pass drops the stage and leaves the committed fact tree untouched.
+	let Stage =
+		crate::Fact::Stage::Begin(std::path::Path::new("Generated/Fact"))
+			.map_err(anyhow::Error::msg)?;
+
+	let Facts = Stage.Dir();
+
 	let mut Kinds = crate::Fact::Analysis::Kinds::Defaults::Fn();
 
 	for Row in R!(Store::Knowledge::FactKind::Read(std::path::Path::new(&Store)) |> Default)
@@ -81,10 +91,9 @@ pub fn Fn() -> anyhow::Result<()> {
 	// The store-less consumers read the generated fact tree, so the `facts`
 	// verb writes it beside the store tables. The tree carries the scanned
 	// `promptLocations` and `constants` tables, so it is required.
-	if let Err(Why) = Record::Require::Fn(
-		"facts-tree",
-		FactTable::Tree::Fn(std::path::Path::new("Generated/Fact"), &Outcome),
-	) {
+	if let Err(Why) =
+		Record::Require::Fn("facts-tree", FactTable::Tree::Fn(Facts, &Outcome))
+	{
 		Failures.push(Why);
 	}
 
@@ -95,10 +104,7 @@ pub fn Fn() -> anyhow::Result<()> {
 			"../Sky/Source/Shell/RouteShell/Value/ShellTable.ts",
 		))
 		.and_then(|Rows| {
-			crate::Fact::Upstream::RouteShell::Write::Fn(
-				std::path::Path::new("Generated/Fact"),
-				&Rows,
-			)
+			crate::Fact::Upstream::RouteShell::Write::Fn(Facts, &Rows)
 		});
 
 	if let Err(Why) = Record::Require::Fn("routeShell", RouteShell) {
@@ -112,7 +118,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	))
 	.and_then(|Rows| {
 		crate::Fact::Upstream::LifecyclePhase::Write::Fn(
-			std::path::Path::new("Generated/Fact"),
+			Facts,
 
 			&Rows,
 		)
@@ -133,10 +139,7 @@ pub fn Fn() -> anyhow::Result<()> {
 		),
 	)
 	.and_then(|Rows| {
-		crate::Fact::Upstream::EffectClaims::Contract::Write::Fn(
-			std::path::Path::new("Generated/Fact"),
-			&Rows,
-		)
+		crate::Fact::Upstream::EffectClaims::Contract::Write::Fn(Facts, &Rows)
 	});
 
 	if let Err(Why) = Record::Require::Fn("effectClaims", EffectClaims) {
@@ -149,10 +152,7 @@ pub fn Fn() -> anyhow::Result<()> {
 		std::path::Path::new("../Mountain/tauri.conf.json"),
 	)
 	.and_then(|Rows| {
-		crate::Fact::Upstream::TauriConfig::Write::Fn(
-			std::path::Path::new("Generated/Fact"),
-			&Rows,
-		)
+		crate::Fact::Upstream::TauriConfig::Write::Fn(Facts, &Rows)
 	});
 
 	if let Err(Why) = Record::Require::Fn("tauriConfig", TauriConfig) {
@@ -165,10 +165,26 @@ pub fn Fn() -> anyhow::Result<()> {
 	// inventory.
 	if let Err(Why) = Record::Require::Fn(
 		"vscodeSchema",
-		crate::Fact::Upstream::VSCodeSchema::Fn::Fn(std::path::Path::new(
-			"Generated/Fact",
-		)),
+		crate::Fact::Upstream::VSCodeSchema::Fn::Fn(Facts),
 	) {
+		Failures.push(Why);
+	}
+
+	// VS Code's contribution declarations (built-in extension manifests plus
+	// source-declared configuration keys, views, context keys, API proposals
+	// and the workbench module import graph) are one side pass over the same
+	// pinned Editor tree.
+	let Contribution = crate::Fact::Upstream::Contribution::Fn::Fn(
+		std::path::Path::new(crate::Layout::Default::Fn::Fn().Dependency),
+	)
+	.and_then(|Rows| {
+		crate::Fact::Upstream::Contribution::Write::Fn(
+			std::path::Path::new("Generated/Fact"),
+			&Rows,
+		)
+	});
+
+	if let Err(Why) = Record::Require::Fn("contributions", Contribution) {
 		Failures.push(Why);
 	}
 
@@ -279,6 +295,14 @@ pub fn Fn() -> anyhow::Result<()> {
 			Failures.join("; ")
 		));
 	}
+
+	// Every required pass wrote into the staging directory; commit the tables
+	// atomically and write the manifest last as the commit marker.
+	Stage
+		.Commit(Outcome.Scanned, Outcome.Skipped)
+		.map_err(anyhow::Error::msg)?;
+
+	println!("facts committed: Generated/Fact/manifest.json");
 
 	Ok(())
 }

@@ -110,5 +110,5 @@ pub fn Fn(Text:&str, Program:&Program<'_>, Relative:&str) -> Vec<Row::Struct> {
 
 use std::collections::BTreeMap;
 
-use oxc_ast::ast::{BindingPattern, Program};
-use oxc_span::GetSpan;
+use Syntactic::TypeScript::Oxc::Ast::ast::{BindingPattern, Program};
+use Syntactic::TypeScript::Oxc::GetSpan;

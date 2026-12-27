@@ -32,4 +32,4 @@ pub fn Fn<'a>(
 	}
 }
 
-use oxc_ast::ast::{Declaration, Statement, VariableDeclaration};
+use Syntactic::TypeScript::Oxc::Ast::ast::{Declaration, Statement, VariableDeclaration};

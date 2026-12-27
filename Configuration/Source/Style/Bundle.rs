@@ -64,7 +64,7 @@ pub fn Fn(
 
 use std::path::Path;
 
-use lightningcss::{
+use Syntactic::TypeScript::Oxc::Css::{
 	bundler::{Bundler, FileProvider},
 	stylesheet::{MinifyOptions, ParserOptions, PrinterOptions},
 	targets::Targets,
