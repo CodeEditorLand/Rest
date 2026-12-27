@@ -3,17 +3,19 @@
 //!
 //! ## Contract
 //!
-//! - `Place(Names, Destination, Aliases, Context) -> anyhow::Result<()>`: under
+//! - `Place(Requirements, Root, Aliases, Context) -> anyhow::Result<()>`: under
 //!   `LAND_REACTOR_BUILD=1` (a cache context exists) fingerprint the dependency
-//!   closure `Modules::Place::Fn` would place: the resolved package
-//!   directories, every non-excluded file they contain (relative path and
-//!   SHA-256), the names, the aliases, the exclusion patterns and the generator
-//!   identity (format tag, crate version, host triple, best-effort workspace
-//!   `Cargo.lock` and `Modules`/`Artifact` source digests plus the embedded
-//!   `Packages.rs`, `Incremental.rs` and `Cache.rs` sources).
+//!   closure `Modules::Place::Scoped` would place: every resolved package
+//!   copy's target relative to the extensions root `Root`, the installed
+//!   package directories, every non-excluded file they contain (relative path
+//!   and SHA-256), the requirements (name, range and scope), the aliases, the
+//!   exclusion patterns and the generator identity (format tag, crate version,
+//!   host triple, best-effort workspace `Cargo.lock` and `Modules`/`Artifact`
+//!   source digests plus the embedded `Packages.rs`, `Incremental.rs` and
+//!   `Cache.rs` sources).
 //! - `Plan::Session(Context)` opens a `Cache::Tree_Session` in the
-//!   `extension-packages` namespace keyed by the destination relative to the
-//!   cache target; the input digest covers the closure above.
+//!   `extension-packages` namespace keyed by the extensions root relative to
+//!   the cache target; the input digest covers the closure above.
 //! - `Plan::Current()` encodes the expected placed files currently on disk and
 //!   returns their SHA-256, or `None` when any expected file is missing,
 //!   unreadable or differs from the source file it was copied from.
@@ -21,14 +23,14 @@
 //!   the expected placed paths atomically. An archive whose path set differs
 //!   from the expected set, is malformed or carries an unsafe path answers
 //!   `Ok(false)` so the caller places again; an output write failure is `Err`.
-//! - After a real `Modules::Place::Fn` run, `Plan::Record(Session, Context)`
-//!   records the canonical archive of the placed files only when every expected
-//!   file exists with its source's digest; an incomplete or stale placement
-//!   stays unrecorded for the next run to retry.
+//! - After a real `Modules::Place::Scoped` run, `Plan::Record(Session,
+//!   Context)` records the canonical archive of the placed files only when
+//!   every expected file exists with its source's digest; an incomplete or
+//!   stale placement stays unrecorded for the next run to retry.
 //! - `MUST` never change the placement result: a cache hit skips only the
 //!   resolution and the copies; a missing or altered output is restored
 //!   atomically from the object, and any mismatch falls back to the existing
-//!   `Modules::Place::Fn` path.
+//!   `Modules::Place::Scoped` path.
 //!
 //! ## Limits
 //!
@@ -36,12 +38,13 @@
 //!   prove input and output identity; it saves resolution and copy writes, not
 //!   the reads.
 //! - Empty directories are not tracked: only files are archived and restored.
-//! - Extra files or package directories already present in `Destination` that
-//!   the closure does not produce are left untouched, exactly as the uncached
+//! - Extra files or package directories already present under `Root` that the
+//!   closure does not produce are left untouched, exactly as the uncached
 //!   placement leaves them; they are not part of the archive or its digest.
 //! - Caching is skipped (the existing path runs unchanged) when a required
-//!   dependency is missing, two resolved packages map to the same alias, a
-//!   source file or path cannot be keyed safely, or the closure is empty.
+//!   dependency is missing, two resolved packages map to the same destination
+//!   (an alias collision or conflicting scoped copy), a source file or path
+//!   cannot be keyed safely, or the closure is empty.
 //! - The generator digest is best effort: workspace source trees and
 //!   `Cargo.lock` are hashed when present, and the three embedded sources are
 //!   hashed always. An external change without a lockfile change is not
@@ -62,8 +65,10 @@ use crate::Compiler::BuildCache::Cache as Rest_Cache;
 /// Archive magic and format version. Bump it when the encoding changes.
 const MAGIC:&[u8] = b"land-rest-extension-packages/1\0";
 
-/// Generator format tag included in every fingerprint.
-const PACKAGES_FORMAT:&str = "land-rest-extension-packages/1";
+/// Generator format tag included in every fingerprint. Version 3 keys the
+/// range-aware, nested and scoped placement layout plus facade unwrapping and
+/// runtime TypeScript `*.d.ts` retention.
+const PACKAGES_FORMAT:&str = "land-rest-extension-packages/3";
 
 /// Manifest key namespace for placed package trees.
 const NAMESPACE:&str = "extension-packages";
@@ -71,7 +76,8 @@ const NAMESPACE:&str = "extension-packages";
 /// One placement's key, expected placed files and input fingerprint.
 #[derive(Clone)]
 pub(super) struct Plan {
-	/// The `node_modules` destination the packages are placed under.
+	/// The extensions root the placed files are relative to (`Root`, the
+	/// directory containing `node_modules` and each scoped extension).
 	pub(super) Destination:PathBuf,
 
 	/// Expected placed files relative to `Destination` (sorted, forward
@@ -89,30 +95,52 @@ impl Plan {
 	/// Fingerprint one placement; `None` when it cannot be cached safely and
 	/// the caller must keep the existing placement path.
 	pub(super) fn Of(
-		Names:&[String],
+		Requirements:&[crate::Modules::Place::Requirement],
 
-		Destination:&Path,
+		Root:&Path,
 
 		Aliases:&[(String, String)],
 	) -> Option<Self> {
-		let Resolved = Resolve(Names, Aliases)?;
+		let Resolved = crate::Modules::Place::Plan(
+			Requirements,
+			&Root.join("node_modules"),
+			Some(Root),
+			Aliases,
+		);
 
-		if Resolved.is_empty() {
+		if Resolved.Ambiguous
+			|| !Resolved.Missing.is_empty()
+			|| Resolved.Packages.is_empty()
+		{
 			return None;
 		}
 
-		let Patterns = crate::Modules::Exclusions::Fn();
-
 		let mut Files:BTreeMap<String, String> = BTreeMap::new();
 
-		for (Alias, Directory) in &Resolved {
+		let mut Patterns:BTreeSet<String> = BTreeSet::new();
+
+		for Placement in &Resolved.Packages {
+			// Exclusions are per placed package: a TypeScript compiler
+			// distribution keeps its runtime `*.d.ts` library files.
+			let Own = crate::Modules::Exclusions::Fn(&Placement.Package);
+
+			Patterns.extend(Own.iter().cloned());
+
+			let Target = Placement.Target.strip_prefix(Root).ok()?;
+
+			let Prefix = Target.to_string_lossy().replace('\\', "/");
+
+			if Prefix.is_empty() || !Safe_Relative(&Prefix) {
+				return None;
+			}
+
 			let mut Collected:Vec<(String, String)> = Vec::new();
 
 			// Mirror `Artifact::Copy::Tree`: the root names the tree (and a
 			// pnpm symlink root is followed), exclusions prune entries by their
 			// relative path, directories are created and every other entry is
 			// copied as a file.
-			for Each in walkdir::WalkDir::new(Directory) {
+			for Each in walkdir::WalkDir::new(&Placement.Directory) {
 				let Ok(Entry) = Each else {
 					return None;
 				};
@@ -121,9 +149,10 @@ impl Plan {
 					continue;
 				}
 
-				let Relative = Entry.path().strip_prefix(Directory).ok()?;
+				let Relative =
+					Entry.path().strip_prefix(&Placement.Directory).ok()?;
 
-				if Excluded(Relative, &Patterns) {
+				if Excluded(Relative, &Own) {
 					continue;
 				}
 
@@ -144,7 +173,7 @@ impl Plan {
 			}
 
 			for (Relative, Digest) in Collected {
-				let Output = format!("{Alias}/{Relative}");
+				let Output = format!("{Prefix}/{Relative}");
 
 				if !Safe_Relative(&Output) {
 					return None;
@@ -162,14 +191,16 @@ impl Plan {
 			return None;
 		}
 
-		let Input = Fingerprint(Names, Aliases, &Patterns, &Files)?;
+		let Patterns:Vec<String> = Patterns.into_iter().collect();
+
+		let Input = Fingerprint(Requirements, Aliases, &Patterns, &Files)?;
 
 		Some(Self {
-			Destination:Destination.to_path_buf(),
+			Destination:Root.to_path_buf(),
 
 			Files,
 
-			Packages:Resolved.len(),
+			Packages:Resolved.Packages.len(),
 
 			Input,
 		})
@@ -260,23 +291,25 @@ impl Plan {
 /// Place the closure through the content-addressed cache when it can be keyed,
 /// otherwise run the existing placement unchanged.
 pub(super) fn Place(
-	Names:&[String],
+	Requirements:&[crate::Modules::Place::Requirement],
 
-	Destination:&Path,
+	Root:&Path,
 
 	Aliases:&[(String, String)],
 
 	Context:&Rest_Cache::Context,
 ) -> anyhow::Result<()> {
-	let Planned = Plan::Of(Names, Destination, Aliases);
+	let Planned = Plan::Of(Requirements, Root, Aliases);
 
 	let Session = Planned.as_ref().and_then(|Plan| Plan.Session(Context));
 
 	let (Some(Plan), Some(Session)) = (Planned, Session) else {
-		return crate::Modules::Place::Fn(Names, Destination, Aliases);
+		return crate::Modules::Place::Scoped(Requirements, Root, Aliases);
 	};
 
 	let Current = Plan.Current();
+
+	let Destination = Root.join("node_modules");
 
 	let Summary = || {
 		println!(
@@ -326,7 +359,7 @@ pub(super) fn Place(
 		Rest_Cache::Decision::Compile => {},
 	}
 
-	crate::Modules::Place::Fn(Names, Destination, Aliases)?;
+	crate::Modules::Place::Scoped(Requirements, Root, Aliases)?;
 
 	Plan.Record(&Session, Context);
 
@@ -357,204 +390,6 @@ fn Archive_Of(
 	}
 
 	Some(Encode(&Placed))
-}
-
-/// Resolve the dependency closure exactly as `Modules::Place::Fn` does,
-/// returning `(alias, source directory)` per package; `None` when a required
-/// dependency is missing, the closure is empty or two packages share an alias.
-fn Resolve(
-	Names:&[String],
-
-	Aliases:&[(String, String)],
-) -> Option<Vec<(String, PathBuf)>> {
-	let Roots = Roots();
-
-	let mut Resolved:Vec<(String, PathBuf)> = Vec::new();
-
-	let mut Missing:Vec<String> = Vec::new();
-
-	let mut Skipped:Vec<String> = Vec::new();
-
-	let mut Queue:Vec<(String, Option<PathBuf>, bool)> =
-		Names.iter().map(|Name| (Name.clone(), None, false)).collect();
-
-	while let Some((Name, From, Optional)) = Queue.pop() {
-		if Resolved.iter().any(|(Each, _)| Each == &Name)
-			|| Missing.contains(&Name)
-			|| (Optional && Skipped.contains(&Name))
-		{
-			continue;
-		}
-
-		let Directory = From
-			.as_deref()
-			.and_then(|Parent| crate::Modules::ResolveFrom::Fn(Parent, &Name))
-			.or_else(|| {
-				Roots
-					.iter()
-					.map(|Root| Root.join(&Name))
-					.find(|Directory| Directory.join("package.json").is_file())
-			});
-
-		let Directory = match Directory {
-			Some(Directory) => Directory,
-
-			None => {
-				if Optional {
-					Skipped.push(Name);
-				} else {
-					Missing.push(Name);
-				}
-
-				continue;
-			},
-		};
-
-		let RealDirectory = std::fs::canonicalize(&Directory)
-			.unwrap_or_else(|_| Directory.clone());
-
-		let Manifest = std::fs::read_to_string(Directory.join("package.json"))
-			.ok()
-			.and_then(|Raw| {
-				serde_json::from_str::<serde_json::Value>(&Raw).ok()
-			});
-
-		if let Some(Parsed) = &Manifest {
-			if Optional && !HostCompatible(Parsed) {
-				Skipped.push(Name);
-
-				continue;
-			}
-
-			for (Field, ChildOptional) in
-				[("dependencies", false), ("optionalDependencies", true)]
-			{
-				if let Some(Map) =
-					Parsed.get(Field).and_then(|Each| Each.as_object())
-				{
-					for Child in Map.keys() {
-						if !Queue.iter().any(|(Each, ..)| Each == Child) {
-							Queue.push((
-								Child.clone(),
-								Some(RealDirectory.clone()),
-								ChildOptional,
-							));
-						}
-					}
-				}
-			}
-		}
-
-		Resolved.push((Name, Directory));
-	}
-
-	if !Missing.is_empty() || Resolved.is_empty() {
-		return None;
-	}
-
-	let mut Seen:BTreeSet<String> = BTreeSet::new();
-
-	let mut Placed:Vec<(String, PathBuf)> = Vec::with_capacity(Resolved.len());
-
-	for (Name, Directory) in Resolved {
-		let Alias = Aliases
-			.iter()
-			.find(|(Package, _)| Package == &Name)
-			.map(|(_, Alias)| Alias.clone())
-			.unwrap_or_else(|| Name.clone());
-
-		if Alias.is_empty()
-			|| !Safe_Relative(&Alias)
-			|| !Seen.insert(Alias.clone())
-		{
-			return None;
-		}
-
-		Placed.push((Alias, Directory));
-	}
-
-	Some(Placed)
-}
-
-/// The `node_modules` directories on the path from the working directory to
-/// the filesystem root that exist, identical to `Modules::Roots::Fn`.
-fn Roots() -> Vec<PathBuf> {
-	let mut Roots:Vec<PathBuf> = Vec::new();
-
-	let mut Cursor = std::env::current_dir().ok();
-
-	while let Some(Directory) = Cursor {
-		let NodeModules = Directory.join("node_modules");
-
-		if NodeModules.is_dir() {
-			Roots.push(NodeModules);
-		}
-
-		Cursor = Directory.parent().map(Path::to_path_buf);
-	}
-
-	Roots
-}
-
-/// Whether a package's `os`/`cpu`/`libc` constraints accept the host,
-/// identical to `Modules::Place::HostCompatible`.
-fn HostCompatible(Manifest:&serde_json::Value) -> bool {
-	Constraint(Manifest, "os", HostPlatform())
-		&& Constraint(Manifest, "cpu", HostArchitecture())
-		&& Constraint(Manifest, "libc", HostLibc())
-}
-
-/// Node's package constraint rule: a positive list must match at least one
-/// entry, and any `!`-prefixed entry that matches rejects the host.
-fn Constraint(Manifest:&serde_json::Value, Field:&str, Host:&str) -> bool {
-	let Some(List) = Manifest.get(Field).and_then(|Each| Each.as_array())
-	else {
-		return true;
-	};
-
-	let mut Positive = false;
-
-	let mut Matched = false;
-
-	for Each in List.iter().filter_map(|Each| Each.as_str()) {
-		if let Some(Excluded) = Each.strip_prefix('!') {
-			if Excluded == Host {
-				return false;
-			}
-		} else {
-			Positive = true;
-
-			if Each == Host {
-				Matched = true;
-			}
-		}
-	}
-
-	!Positive || Matched
-}
-
-/// `process.platform` spelling of the host OS.
-fn HostPlatform() -> &'static str {
-	match std::env::consts::OS {
-		"windows" => "win32",
-
-		"macos" => "darwin",
-
-		Other => Other,
-	}
-}
-
-/// `process.arch` spelling of the host CPU architecture.
-fn HostArchitecture() -> &'static str {
-	match std::env::consts::ARCH {
-		"x86_64" => "x64",
-
-		"aarch64" => "arm64",
-
-		"x86" => "ia32",
-
-		Other => Other,
-	}
 }
 
 /// The C library an optional native package would link against.
@@ -588,10 +423,11 @@ fn Excluded(Relative:&Path, Patterns:&[String]) -> bool {
 	})
 }
 
-/// Digest of the closure's output file list and source digests, the names,
-/// aliases, exclusion patterns, host and generator identity.
+/// Digest of the closure's output file list and source digests, the
+/// requirements (name, range and scope), aliases, exclusion patterns, host
+/// and generator identity.
 fn Fingerprint(
-	Names:&[String],
+	Requirements:&[crate::Modules::Place::Requirement],
 
 	Aliases:&[(String, String)],
 
@@ -608,7 +444,7 @@ fn Fingerprint(
 
 	let mut Material = Vec::new();
 
-	Material.extend_from_slice(b"land-rest-extension-packages-key/1\0");
+	Material.extend_from_slice(b"land-rest-extension-packages-key/3\0");
 
 	Material.extend_from_slice(Generator_Tag().as_bytes());
 
@@ -618,12 +454,27 @@ fn Fingerprint(
 
 	Material.push(0);
 
-	Material.extend_from_slice(&(Names.len() as u64).to_be_bytes());
+	Material.extend_from_slice(&(Requirements.len() as u64).to_be_bytes());
 
-	for Name in Names {
-		Material.extend_from_slice(&(Name.len() as u64).to_be_bytes());
+	for Requirement in Requirements {
+		for Text in [
+			Some(Requirement.Name.as_str()),
+			Some(Requirement.Range.as_str()),
+			Requirement.Scope.as_deref(),
+		] {
+			match Text {
+				Some(Text) => {
+					Material.push(1);
 
-		Material.extend_from_slice(Name.as_bytes());
+					Material
+						.extend_from_slice(&(Text.len() as u64).to_be_bytes());
+
+					Material.extend_from_slice(Text.as_bytes());
+				},
+
+				None => Material.push(0),
+			}
+		}
 	}
 
 	Material.extend_from_slice(&(Aliases.len() as u64).to_be_bytes());

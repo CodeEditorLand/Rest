@@ -1,7 +1,17 @@
 //! # Rewrite::Shapes::Webview::ServiceWorker::Find_Anchor
 
 /// Find one service-worker anchor in `Text`, tolerating the whitespace, quote
-/// and trailing-comma differences Prettier introduces in the `.md` asset.
+/// and trailing-comma differences Prettier introduces in the `.md` asset and
+/// upstream reformatting can produce in the emitted HTML.
+///
+/// - Any run of whitespace in `Anchor` matches zero or more whitespace
+///   characters (`\s*`), so a wrapped anchor matches an unwrapped upstream
+///   statement and vice versa.
+/// - Single and double quotes are interchangeable.
+/// - A comma before a closing `)`, `]` or `}` is optional.
+///
+/// Everything else is matched literally; a renamed identifier or changed
+/// string still returns `None`.
 pub(crate) fn Fn(Text:&str, Anchor:&str) -> Option<(usize, usize)> {
 	let Chars:Vec<char> = Anchor.chars().collect();
 
@@ -18,7 +28,9 @@ pub(crate) fn Fn(Text:&str, Anchor:&str) -> Option<(usize, usize)> {
 					Index += 1;
 				}
 
-				Pattern.push_str(r"\s+");
+				// Optional so a line break in the anchor does not require
+				// whitespace that upstream omitted (or vice versa).
+				Pattern.push_str(r"\s*");
 			},
 
 			'\'' | '"' => {

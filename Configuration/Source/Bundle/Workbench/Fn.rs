@@ -205,6 +205,8 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 
 			Define,
 
+			ModuleTypes:Vec::new(),
+
 			Banner:None,
 
 			KeepNames:false,

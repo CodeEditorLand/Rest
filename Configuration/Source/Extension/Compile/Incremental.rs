@@ -22,8 +22,9 @@
 //!   `Ok(false)` so the caller compiles instead; an output write failure is an
 //!   `Err`.
 //! - `Archive_Of(Out, Expected) -> Option<Vec<u8>>`: canonical archive of the
-//!   expected outputs after compile and CommonJS conversion; `None` when any
-//!   output is missing.
+//!   expected outputs after compile and CommonJS conversion, including
+//!   Rolldown's optional shared runtime helper when it was emitted; `None` when
+//!   any expected output is missing.
 //!
 //! ## Limits
 //!
@@ -31,7 +32,9 @@
 //!   cached. A tree with extra `.js` (a prebuilt asset, a stale output for a
 //!   removed source) stays on the existing scan-and-convert path.
 //! - Only `.js` outputs are managed; the extension compile's default options
-//!   leave source maps off and non-JS assets are untouched.
+//!   leave source maps off and non-JS assets are untouched. The shared runtime
+//!   helper `_virtual/_rolldown/runtime.js` is allowed beside the
+//!   source-derived outputs and archived and restored when present.
 //! - A restored tree is written one file at a time (each sibling temp then
 //!   rename); a failure midway leaves the next run to detect the mismatch and
 //!   repair or compile again.
@@ -68,11 +71,15 @@ const COMPILE_EXCLUDES:[&str; 3] = ["node_modules", ".d.ts", "/test/"];
 /// The compile walk's suffix, identical to `Compile::Struct::default`.
 const COMPILE_PATTERN:&str = ".ts";
 
+/// Rolldown's shared interop helper, emitted beside preserved modules when any
+/// module needs it; allowed in a pure tree and archived when present.
+const RUNTIME_CHUNK:&str = "_virtual/_rolldown/runtime.js";
+
 /// The CommonJS conversion options in `CommonJsTree`; bump when any Rolldown
 /// option there changes.
 const CONVERSION_OPTIONS:&str = "rolldown:cjs:node:preserve-modules:\
 	external-bare:no-minify:no-treeshake:no-sourcemap:no-alias:no-define:\
-	no-banner:no-keepnames:no-codesplit";
+	no-banner:no-keepnames:no-codesplit:external-json";
 
 /// One extension output tree's key, expected outputs and input fingerprint.
 #[derive(Clone)]
@@ -141,9 +148,9 @@ impl Plan {
 			.map(|Bytes| Rest_Cache::Digest(&Bytes))
 	}
 
-	/// Restore only the expected output paths from a verified archive; an
-	/// invalid or mismatched archive answers `Ok(false)` so the caller
-	/// compiles instead.
+	/// Restore only the expected output paths (and the optional shared runtime
+	/// helper) from a verified archive; an invalid or mismatched archive
+	/// answers `Ok(false)` so the caller compiles instead.
 	pub(super) fn Restore(&self, Archive:&[u8]) -> std::io::Result<bool> {
 		let Some(Files) = Decode(Archive) else {
 			return Ok(false);
@@ -152,16 +159,24 @@ impl Plan {
 		let Expected:BTreeSet<&str> =
 			self.Expected.iter().map(String::as_str).collect();
 
-		if Files.len() != Expected.len() {
+		// The archive holds every source-derived output plus, when Rolldown
+		// emitted it, the shared runtime helper. Anything else (including a
+		// duplicate) is foreign and must not be written.
+		let mut Seen:BTreeSet<&str> = BTreeSet::new();
+
+		if Files.iter().any(|(Relative, _)| {
+			!Seen.insert(Relative.as_str())
+				|| (!Expected.contains(Relative.as_str())
+					&& Relative != RUNTIME_CHUNK)
+		}) {
 			return Ok(false);
 		}
 
-		if Files
-			.iter()
-			.any(|(Relative, _)| !Expected.contains(Relative.as_str()))
-		{
+		if Expected.iter().any(|Relative| !Seen.contains(*Relative)) {
 			return Ok(false);
 		}
+
+		drop(Seen);
 
 		for (Relative, Bytes) in Files {
 			Rest_Cache::Write_File(&self.Out.join(&Relative), &Bytes)?;
@@ -171,10 +186,11 @@ impl Plan {
 	}
 }
 
-/// The canonical archive of `Expected` outputs under `Out`, or `None` when
-/// any is missing or unreadable.
+/// The canonical archive of `Expected` outputs under `Out` plus the shared
+/// runtime helper when present, or `None` when any expected output is missing
+/// or unreadable.
 pub(super) fn Archive_Of(Out:&Path, Expected:&[String]) -> Option<Vec<u8>> {
-	let mut Files = Vec::with_capacity(Expected.len());
+	let mut Files = Vec::with_capacity(Expected.len() + 1);
 
 	for Relative in Expected {
 		if !Safe_Relative(Relative) {
@@ -185,6 +201,21 @@ pub(super) fn Archive_Of(Out:&Path, Expected:&[String]) -> Option<Vec<u8>> {
 
 		Files.push((Relative.clone(), Bytes));
 	}
+
+	// The helper is not derived from a `.ts` source, so it is not in
+	// `Expected`; include it whenever it is present so a cache restore writes
+	// it back beside the modules that require it.
+	if !Expected.iter().any(|Each| Each == RUNTIME_CHUNK) {
+		let Runtime = Out.join(RUNTIME_CHUNK);
+
+		if Runtime.is_file() {
+			let Bytes = std::fs::read(&Runtime).ok()?;
+
+			Files.push((RUNTIME_CHUNK.to_string(), Bytes));
+		}
+	}
+
+	Files.sort_by(|A, B| A.0.cmp(&B.0));
 
 	Some(Encode(&Files))
 }
@@ -240,8 +271,9 @@ fn Sources_Of(Source:&Path) -> Option<Vec<(String, PathBuf, String)>> {
 	)
 }
 
-/// Whether `Out` contains only `.js` files that are among `Expected` (or does
-/// not exist yet); a tree with any other `.js` is left to the existing path.
+/// Whether `Out` contains only `.js` files that are among `Expected` or the
+/// shared runtime helper (or does not exist yet); a tree with any other `.js`
+/// is left to the existing path.
 fn Pure(Out:&Path, Expected:&[String]) -> bool {
 	if !Out.is_dir() {
 		return true;
@@ -255,7 +287,9 @@ fn Pure(Out:&Path, Expected:&[String]) -> bool {
 
 	let Expected:BTreeSet<&str> = Expected.iter().map(String::as_str).collect();
 
-	Existing.iter().all(|Relative| Expected.contains(Relative.as_str()))
+	Existing.iter().all(|Relative| {
+		Expected.contains(Relative.as_str()) || Relative == RUNTIME_CHUNK
+	})
 }
 
 /// Collect `.js` paths relative to `Root`, excluding `node_modules`, the same

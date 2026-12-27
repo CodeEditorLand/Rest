@@ -52,6 +52,7 @@
 		"@mermaid-js/mermaid-zenuml": "1.0.1",
 		"@microsoft/1ds-core-js": "4.4.8",
 		"@microsoft/1ds-post-js": "4.4.8",
+		"@microsoft/applicationinsights-common": "3.4.8",
 		"@microsoft/copilot-sdk": "2.0.16",
 		"@microsoft/dev-tunnels-connections": "1.3.82",
 		"@microsoft/dev-tunnels-management": "1.3.82",
@@ -61,7 +62,7 @@
 		"@vscode/copilot-api": "0.5.2",
 		"@vscode/deviceid": "0.1.6",
 		"@vscode/emmet-helper": "2.11.0",
-		"@vscode/extension-telemetry": "1.5.2",
+		"@vscode/extension-telemetry": "0.9.9",
 		"@vscode/fs-copyfile": "3.0.0",
 		"@vscode/iconv-lite-umd": "0.7.1",
 		"@vscode/markdown-editor": "0.0.2-206",
@@ -117,6 +118,7 @@
 		"node-pty": "1.2.0-beta.19",
 		"open": "11.0.4",
 		"parse5": "8.1.1",
+		"path-browserify": "1.0.1",
 		"pdfjs-dist": "6.5.438",
 		"picomatch": "4.0.7",
 		"playwright-core": "1.66.1",
@@ -125,7 +127,11 @@
 		"tar": "8.1.12",
 		"typescript": "7.1.2",
 		"undici": "8.14.1",
+		"vscode-css-languageservice": "7.0.0-next.4",
+		"vscode-html-languageservice": "6.0.0-next.3",
+		"vscode-json-languageservice": "6.0.0-next.5",
 		"vscode-languageclient": "12.0.0",
+		"vscode-languageserver": "11.0.2",
 		"vscode-languageserver-textdocument": "1.0.16",
 		"vscode-markdown-languageserver": "0.5.0",
 		"vscode-oniguruma": "2.0.1",
@@ -153,5 +159,8 @@
 	"publishConfig": {
 		"access": "public",
 		"provenance": true
+	},
+	"landRuntimeDependencies": {
+		"@microsoft/applicationinsights-common": "3.4.8"
 	}
 }

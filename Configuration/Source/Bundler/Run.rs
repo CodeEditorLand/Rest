@@ -139,6 +139,12 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 
 		define:Define.map(|Each| Each.into_iter().collect()),
 
+		module_types:match Options.ModuleTypes.is_empty() {
+			true => None,
+
+			false => Some(Options.ModuleTypes.into_iter().collect()),
+		},
+
 		banner:Options
 			.Banner
 			.map(|Each| rolldown::AddonOutputOption::String(Some(Each))),

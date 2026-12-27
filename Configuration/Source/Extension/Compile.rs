@@ -7,6 +7,11 @@
 //!   its `src/` tree, counting already-built, missing and bundled extensions,
 //!   then emits each per-file `out/` module tree as CommonJS, matching upstream
 //!   VS Code's extension compilation.
+//! - Also compiles a nested `<extension>/server/package.json` whose `main` is a
+//!   per-file `out/` entry from `server/src` to `server/out` as ESM. The
+//!   json/css/html language servers are separate `"type": "module"` Node
+//!   packages, so their tree is never passed through the client CommonJS
+//!   conversion.
 //! - Refuses a read or compile failure with an error (mechanism:
 //!   `anyhow::Result`/`?`).
 //! - Repairs a stale ESM `out/` tree left by an earlier build by converting
@@ -22,10 +27,19 @@
 //!
 //! ## Limits
 //!
-//! - An entry outside `out/` (a `dist/` bundle) is counted, not guessed at.
+//! - A declared browser entry under `dist/browser/` is bundled by
+//!   `Extension::Browser` from the compiled per-file `out/` module; any other
+//!   entry outside `out/` (a `dist/` bundle) is counted, not guessed at.
 //! - An entry that already exists is counted without recompiling its
 //!   TypeScript; its module tree is still converted if it is stale ESM. Under
 //!   the cache gate a miss or source change recompiles that tree instead.
+//! - A per-file `out/` tree whose modules require Rolldown's shared runtime
+//!   helper while the helper is missing is recompiled before conversion, so a
+//!   previously restored tree cannot keep shipping dangling `require`s.
+//! - Relative JSON requires (`require('../package.json')`) stay native Node
+//!   `require` calls in the CommonJS output. Rolldown is told to leave JSON
+//!   specifiers external instead of resolving them as bundled modules, which
+//!   rewrote them to a `./package.json.js` file that was never emitted.
 //! - Trees with extra `.js` files (a prebuilt asset or a stale output for a
 //!   removed source), and trees with no `.ts` source, stay on the existing
 //!   scan-and-convert path rather than being cached.
@@ -128,23 +142,39 @@ async fn Run(
 				continue;
 			}
 
+			// `out/...` reads `src/`; `client/out/...` reads `client/src/`.
+			let Some((Source, Output)) = Roots::Fn(&Directory, &Relative)
+			else {
+				// A declared browser entry under `dist/browser/` is produced
+				// by `Extension::Browser` from its compiled per-file module.
+				if crate::Extension::Browser::Entry(&Directory, &Relative)
+					.is_some()
+				{
+					continue;
+				}
+
+				if Directory.join(&Relative).exists()
+					|| Directory.join(format!("{}.js", Relative)).exists()
+				{
+					Ready += 1;
+				} else {
+					Bundled += 1;
+				}
+
+				continue;
+			};
+
 			// Already built (incremental run): the entry or its `.js` is
-			// there.
-			if Directory.join(&Relative).exists()
-				|| Directory.join(format!("{}.js", Relative)).exists()
+			// there and its tree still has Rolldown's shared runtime helper
+			// when its modules require it.
+			if (Directory.join(&Relative).exists()
+				|| Directory.join(format!("{}.js", Relative)).exists())
+				&& !Runtime_Missing(&Output)
 			{
 				Ready += 1;
 
 				continue;
 			}
-
-			// `out/...` reads `src/`; `client/out/...` reads `client/src/`.
-			let Some((Source, Output)) = Roots::Fn(&Directory, &Relative)
-			else {
-				Bundled += 1;
-
-				continue;
-			};
 
 			if !Source.is_dir() {
 				Missing += 1;
@@ -177,11 +207,26 @@ async fn Run(
 
 			Built += 1;
 		}
+
+		if let Some(Server) = Server_Project(&Directory) {
+			if Server.Source.is_dir()
+				&& !(Server.Entry.exists()
+					|| Server.Entry.with_extension("js").exists())
+			{
+				Compile_Tree(&Server.Source, &Server.Output).await?;
+
+				Built += 1;
+			}
+		}
 	}
 
 	let (Trees, Modules) = CommonJsAll(&Base).await?;
 
+	let Browser = crate::Extension::Browser::Fn(&Base).await?;
+
 	println!("extensions	commonjs trees={} modules={}", Trees, Modules);
+
+	println!("extensions	browser bundles={}", Browser);
 
 	println!(
 		"extensions	{} compiled from src, {} already present, {} missing \
@@ -220,6 +265,40 @@ async fn Compile_Tree(Source:&Path, Output:&Path) -> Result<()> {
 	.await?;
 
 	Ok(())
+}
+
+/// One nested `<extension>/server/package.json` subproject whose `main` is a
+/// per-file `out/` entry: the json/css/html language servers.
+struct Server_Tree {
+	Source:PathBuf,
+
+	Output:PathBuf,
+
+	/// Declared `main` under the server directory (extensionless in upstream).
+	Entry:PathBuf,
+}
+
+/// Resolve the nested server subproject of one built-in extension, when it
+/// declares a per-file `out/` `main`. A `dist/` main or absent manifest is
+/// not a per-file server tree and answers `None`.
+fn Server_Project(Directory:&Path) -> Option<Server_Tree> {
+	let Server = Directory.join("server");
+
+	let Raw = std::fs::read_to_string(Server.join("package.json")).ok()?;
+
+	let Parsed:Value = serde_json::from_str(&Raw).ok()?;
+
+	let Main = Parsed.get("main")?.as_str()?.trim();
+
+	let Relative = Main.trim_start_matches("./");
+
+	if Relative.is_empty() {
+		return None;
+	}
+
+	let (Source, Output) = Roots::Fn(&Server, Relative)?;
+
+	Some(Server_Tree { Source, Output, Entry:Server.join(Relative) })
 }
 
 /// Lexically normalized absolute key for one output tree, independent of
@@ -420,6 +499,14 @@ async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
 
 			let Some((Source, Output)) = Roots::Fn(&Directory, &Relative)
 			else {
+				// A declared browser entry under `dist/browser/` is produced
+				// by `Extension::Browser` from its compiled per-file module.
+				if crate::Extension::Browser::Entry(&Directory, &Relative)
+					.is_some()
+				{
+					continue;
+				}
+
 				if Entry_Present {
 					Ready += 1;
 				} else {
@@ -461,7 +548,7 @@ async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
 				Planned.as_ref().and_then(|Plan| Plan.Session(Context));
 
 			let (Some(Plan), Some(Session)) = (Planned, Session) else {
-				if Entry_Present {
+				if Entry_Present && !Runtime_Missing(&Output) {
 					Ready += 1;
 				} else {
 					Compile_Tree(&Source, &Output).await?;
@@ -521,12 +608,97 @@ async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
 				);
 			}
 		}
+
+		// A nested language-server package is a separate Node ESM package:
+		// compile it when its entry is missing and archive the final ESM tree
+		// directly, never through the client CommonJS conversion.
+		if let Some(Server) = Server_Project(&Directory) {
+			if Server.Source.is_dir() {
+				let Key = Tree_Key(&Server.Output);
+
+				if Decided.contains(&Key) {
+					Ready += 1;
+				} else {
+					let Entry_Present = Server.Entry.exists()
+						|| Server.Entry.with_extension("js").exists();
+
+					let Planned =
+						Incremental::Plan::Of(&Server.Source, &Server.Output);
+
+					let Session =
+						Planned.as_ref().and_then(|Plan| Plan.Session(Context));
+
+					match (Planned, Session) {
+						(Some(Plan), Some(Session)) => {
+							let Mutated = match Session
+								.Begin(Plan.Current().as_deref())
+							{
+								Rest_Cache::Decision::Hit => {
+									Ready += 1;
+
+									false
+								},
+
+								Rest_Cache::Decision::Restore(Bytes) => {
+									match Plan.Restore(&Bytes) {
+										Ok(true) => {
+											Ready += 1;
+
+											false
+										},
+
+										Ok(false) => true,
+
+										Err(Cause) => return Err(Cause.into()),
+									}
+								},
+
+								Rest_Cache::Decision::Compile => true,
+							};
+
+							if Mutated {
+								Compile_Tree(&Server.Source, &Server.Output)
+									.await?;
+
+								Built += 1;
+
+								Finalize(
+									Pending_Tree {
+										Out:Server.Output,
+
+										Expected:Plan.Expected,
+
+										Session,
+									},
+									Context,
+								);
+							}
+						},
+
+						_ => {
+							if Entry_Present {
+								Ready += 1;
+							} else {
+								Compile_Tree(&Server.Source, &Server.Output)
+									.await?;
+
+								Built += 1;
+							}
+						},
+					}
+				}
+			}
+		}
 	}
 
 	let (Trees, Modules) =
 		Convert_All(Base, &Verified, &mut Pending, Context).await?;
 
+	let Browser = crate::Extension::Browser::Fn(Base).await?;
+
 	println!("extensions	commonjs trees={} modules={}", Trees, Modules);
+
+	println!("extensions	browser bundles={}", Browser);
 
 	println!(
 		"extensions	{} compiled from src, {} already present, {} missing \
@@ -566,6 +738,35 @@ async fn CommonJsAll(Base:&Path) -> Result<(usize, usize)> {
 	}
 
 	Ok((Trees, Modules))
+}
+
+/// Whether any `.js` module under `Out` requires Rolldown's shared runtime
+/// helper while that helper is missing. A tree restored without the helper is
+/// still CommonJS, so the stale-ESM scan alone would skip it; compiling its
+/// sources again emits ESM and the CommonJS conversion recreates the helper.
+fn Runtime_Missing(Out:&Path) -> bool {
+	if !Out.is_dir() {
+		return false;
+	}
+
+	if Out.join("_virtual").join("_rolldown").join("runtime.js").is_file() {
+		return false;
+	}
+
+	let mut Files = Vec::new();
+
+	if CollectJs(Out, &mut Files).is_err() {
+		return false;
+	}
+
+	Files.iter().any(|File| {
+		std::fs::read_to_string(File)
+			.map(|Text| {
+				Text.contains("_virtual/_rolldown/runtime.js")
+					|| Text.contains(r"_virtual\_rolldown\runtime.js")
+			})
+			.unwrap_or(false)
+	})
 }
 
 async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
@@ -640,7 +841,11 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 
 		TreeShaking:false,
 
-		External:Vec::new(),
+		// Keep relative JSON requires native: Node's CommonJS loader reads
+		// `../package.json` directly, while Rolldown resolves it as an internal
+		// module and rewrites the specifier to a `package.json.js` output that
+		// is not emitted beside the converted tree.
+		External:vec!["*.json".to_string()],
 
 		ExternalBare:true,
 
@@ -651,6 +856,8 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 		EntryFileNames:None,
 
 		Define:Vec::new(),
+
+		ModuleTypes:Vec::new(),
 
 		Banner:None,
 
@@ -710,7 +917,7 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 
 /// Converts a canonicalized Windows verbatim path into an ordinary absolute
 /// path without changing its meaning.
-fn Plain_Path(Path:&Path) -> PathBuf {
+pub(super) fn Plain_Path(Path:&Path) -> PathBuf {
 	let Text = Path.to_string_lossy();
 
 	if let Some(Rest) = Text.strip_prefix(r"\\?\UNC\") {

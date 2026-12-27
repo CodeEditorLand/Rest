@@ -22,13 +22,17 @@
 //!
 //! ## Limits
 //!
-//! - Matches the shell's exact emitted anchors (literal text, or the same
-//!   narrow regular expressions the old transforms used); a reformatted
-//!   upstream file is refused, not guessed at.
+//! - Matches the shell's emitted anchors token-for-token after normalising
+//!   formatting: whitespace runs match zero or more whitespace characters,
+//!   single and double quotes are interchangeable, and a comma before a closing
+//!   delimiter is optional. Any other textual change (a renamed identifier, a
+//!   changed string, a removed statement) is refused, not guessed at.
 //! - Replaces the first occurrence of each anchor only, as the old transforms
 //!   did; a duplicated anchor is not reported as ambiguous.
-//! - The service-worker patch requires all five upstream anchors; the retired
-//!   transform applied whichever anchors happened to be present.
+//! - The service-worker patch requires all five upstream anchors and is
+//!   all-or-nothing: the first absent anchor refuses the patch, so none of its
+//!   edits are returned; the retired transform applied whichever anchors
+//!   happened to be present.
 //! - Does not verify the module exists or write it to disk.
 //!
 //! Because: WKWebView blocks service-worker registration on custom schemes,

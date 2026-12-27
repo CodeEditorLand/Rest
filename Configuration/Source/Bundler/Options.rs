@@ -50,6 +50,10 @@ pub struct Struct {
 	/// Compile-time defines (`name`, replacement expression text).
 	pub Define:Vec<(String, String)>,
 
+	/// Extra module-type overrides keyed by file extension (for example
+	/// `.wasm` -> `rolldown::ModuleType::Dataurl`).
+	pub ModuleTypes:Vec<(String, rolldown::ModuleType)>,
+
 	/// Banner text prepended to the bundle.
 	pub Banner:Option<String>,
 

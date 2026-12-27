@@ -10,6 +10,8 @@ pub mod Unowned_Module_Returns_None;
 
 pub mod Absent_Service_Worker_Anchor_Is_Refused;
 
+pub mod Upstream_1_152_Service_Worker_Anchors_Apply;
+
 pub mod Absent_Sandbox_Anchor_Is_Refused;
 
 pub mod Absent_Blob_Anchor_Is_Refused;

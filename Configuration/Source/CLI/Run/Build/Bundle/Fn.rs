@@ -117,6 +117,8 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 
 		Define,
 
+		ModuleTypes:Vec::new(),
+
 		Banner:Options.Banner.clone(),
 
 		KeepNames:Options.KeepNames,

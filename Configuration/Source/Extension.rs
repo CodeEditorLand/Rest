@@ -14,6 +14,10 @@
 //!   extension whose manifest declares a per-file `out/` `main` or `browser`
 //!   entry from its `src/` tree, counting already-built, missing and bundled
 //!   extensions.
+//! - `Browser(&Path) -> Result<usize>`: bundles every declared
+//!   `dist/browser/...` browser entry from the per-file module the compiler
+//!   emitted under `out/`, so the Web Worker extension host finds the entry its
+//!   manifest names.
 //! - `MUST` keep the first root's id: a later root cannot displace an id
 //!   already seen (mechanism: `HashSet::insert`).
 //! - Refuses read, JSON or compile failures with an error (mechanism:
@@ -38,6 +42,9 @@ pub mod Catalog;
 
 /// The extension manifest derivation and its helpers.
 pub mod Compile;
+
+/// Bundling of the declared browser entry points.
+pub mod Browser;
 
 /// The manifest derivation leaves.
 pub mod Manifest;

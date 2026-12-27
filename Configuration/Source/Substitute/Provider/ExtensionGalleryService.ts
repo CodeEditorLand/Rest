@@ -1378,8 +1378,11 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 	async getReadme(extension, token) {
 		return await this.FetchText(
 			extension,
+
 			"README.md",
+
 			token,
+
 			"extensionGallery:getReadme",
 		);
 	}
@@ -1427,8 +1430,11 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 	async getChangelog(extension, token) {
 		return await this.FetchText(
 			extension,
+
 			"CHANGELOG.md",
+
 			token,
+
 			"extensionGallery:getChangelog",
 		);
 	}

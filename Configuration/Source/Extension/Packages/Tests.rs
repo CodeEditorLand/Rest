@@ -30,6 +30,17 @@ fn Write(At:&Path, Text:&str) {
 	std::fs::write(At, Text).expect("fixture file");
 }
 
+/// One unconstrained requirement for a fixture package.
+fn Need(Name:&str) -> crate::Modules::Place::Requirement {
+	crate::Modules::Place::Requirement {
+		Name:Name.to_string(),
+
+		Range:String::from("*"),
+
+		Scope:None,
+	}
+}
+
 /// One isolated workspace, staging target and explicit cache context.
 struct Fixture {
 	_Dir:tempfile::TempDir,
@@ -94,6 +105,59 @@ impl Fixture {
 
 		Write(&NodeModules.join("pkg-b/prebuilds/host/host.bin"), "native");
 
+		// A second installed version of `shared` only in the pnpm virtual
+		// store, beside `pkg-c` which declares the older compatible range.
+		Write(
+			&NodeModules.join("shared/package.json"),
+			r#"{"name":"shared","version":"3.0.0"}"#,
+		);
+
+		Write(&NodeModules.join("shared/index.js"), "exports.Shared = 3;\n");
+
+		Write(
+			&NodeModules.join("pkg-c/package.json"),
+			r#"{"name":"pkg-c","version":"1.0.0","dependencies":{"shared":"^1.0.0"}}"#,
+		);
+
+		Write(&NodeModules.join("pkg-c/index.js"), "exports.C = 1;\n");
+
+		Write(
+			&NodeModules
+				.join(".pnpm/shared@1.5.0/node_modules/shared/package.json"),
+			r#"{"name":"shared","version":"1.5.0"}"#,
+		);
+
+		Write(
+			&NodeModules
+				.join(".pnpm/shared@1.5.0/node_modules/shared/index.js"),
+			"exports.Shared = 1;\n",
+		);
+
+		// A scoped extension conflicting with the hoisted `scoped-lib`.
+		Write(
+			&NodeModules.join("scoped-lib/package.json"),
+			r#"{"name":"scoped-lib","version":"2.1.0"}"#,
+		);
+
+		Write(
+			&NodeModules.join("scoped-lib/index.js"),
+			"exports.Scoped = 2;\n",
+		);
+
+		Write(
+			&NodeModules.join(
+				".pnpm/scoped-lib@1.5.0/node_modules/scoped-lib/package.json",
+			),
+			r#"{"name":"scoped-lib","version":"1.5.0"}"#,
+		);
+
+		Write(
+			&NodeModules.join(
+				".pnpm/scoped-lib@1.5.0/node_modules/scoped-lib/index.js",
+			),
+			"exports.Scoped = 1;\n",
+		);
+
 		// Host-compatible optional dependency: placed.
 		Write(
 			&NodeModules.join("opt-host/package.json"),
@@ -122,6 +186,8 @@ impl Fixture {
 		self.Target.join("extensions").join("node_modules")
 	}
 
+	fn Extensions(&self) -> PathBuf { self.Target.join("extensions") }
+
 	/// Own the process working directory for one fixture's placement calls.
 	fn Enter(&self) -> WorkingDirectory {
 		let Lock = CWD.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
@@ -134,11 +200,22 @@ impl Fixture {
 	}
 
 	/// Run the cached placement against this fixture's explicit context.
-	fn Place(&self, Names:&[String], Aliases:&[(String, String)]) {
+	fn Place(
+		&self,
+
+		Requirements:&[crate::Modules::Place::Requirement],
+
+		Aliases:&[(String, String)],
+	) {
 		let _Guard = self.Enter();
 
-		super::Place(Names, &self.Destination(), Aliases, Some(&self.Context))
-			.expect("placement");
+		super::Place(
+			Requirements,
+			&self.Extensions(),
+			Aliases,
+			Some(&self.Context),
+		)
+		.expect("placement");
 	}
 }
 
@@ -146,11 +223,11 @@ impl Fixture {
 fn Miss_Then_Hit_Then_Source_Change_Miss() {
 	let F = Fixture::New();
 
-	let Names = vec!["pkg-a".to_string()];
+	let Requirements = vec![Need("pkg-a")];
 
 	let Destination = F.Destination();
 
-	F.Place(&Names, &[]);
+	F.Place(&Requirements, &[]);
 
 	let Index = Destination.join("pkg-a/index.js");
 
@@ -207,7 +284,7 @@ fn Miss_Then_Hit_Then_Source_Change_Miss() {
 		.modified()
 		.expect("index mtime");
 
-	F.Place(&Names, &[]);
+	F.Place(&Requirements, &[]);
 
 	let Stats = F.Context.Stats();
 
@@ -232,7 +309,7 @@ fn Miss_Then_Hit_Then_Source_Change_Miss() {
 	std::fs::write(F.Work.join("node_modules/pkg-a/index.js"), Changed)
 		.expect("rewrite source");
 
-	F.Place(&Names, &[]);
+	F.Place(&Requirements, &[]);
 
 	let Stats = F.Context.Stats();
 
@@ -252,11 +329,11 @@ fn Miss_Then_Hit_Then_Source_Change_Miss() {
 fn Missing_Or_Altered_Output_Repairs_From_Tree_Object() {
 	let F = Fixture::New();
 
-	let Names = vec!["pkg-a".to_string()];
+	let Requirements = vec![Need("pkg-a")];
 
 	let Destination = F.Destination();
 
-	F.Place(&Names, &[]);
+	F.Place(&Requirements, &[]);
 
 	let Index = Destination.join("pkg-a/index.js");
 
@@ -264,7 +341,7 @@ fn Missing_Or_Altered_Output_Repairs_From_Tree_Object() {
 
 	std::fs::remove_file(&Index).expect("remove index");
 
-	F.Place(&Names, &[]);
+	F.Place(&Requirements, &[]);
 
 	let Stats = F.Context.Stats();
 
@@ -283,7 +360,7 @@ fn Missing_Or_Altered_Output_Repairs_From_Tree_Object() {
 
 	std::fs::write(&Index, Altered).expect("alter index");
 
-	F.Place(&Names, &[]);
+	F.Place(&Requirements, &[]);
 
 	let Stats = F.Context.Stats();
 
@@ -295,7 +372,7 @@ fn Missing_Or_Altered_Output_Repairs_From_Tree_Object() {
 
 	assert_eq!(std::fs::read(&Index).expect("repaired index"), Original);
 
-	F.Place(&Names, &[]);
+	F.Place(&Requirements, &[]);
 
 	assert_eq!(F.Context.Stats().Hits, 1);
 }
@@ -304,13 +381,13 @@ fn Missing_Or_Altered_Output_Repairs_From_Tree_Object() {
 fn AliasIsHonouredAndPartOfTheKey() {
 	let F = Fixture::New();
 
-	let Names = vec!["pkg-a".to_string()];
+	let Requirements = vec![Need("pkg-a")];
 
 	let Aliases = vec![("pkg-b".to_string(), "shared-b".to_string())];
 
 	let Destination = F.Destination();
 
-	F.Place(&Names, &Aliases);
+	F.Place(&Requirements, &Aliases);
 
 	assert!(Destination.join("shared-b/dist/b.js").is_file());
 
@@ -321,14 +398,14 @@ fn AliasIsHonouredAndPartOfTheKey() {
 
 	assert_eq!(F.Context.Stats().Misses, 1);
 
-	F.Place(&Names, &Aliases);
+	F.Place(&Requirements, &Aliases);
 
 	assert_eq!(F.Context.Stats().Hits, 1);
 
 	// A different alias set is a different key and places again.
 	let Other = vec![("pkg-b".to_string(), "other-b".to_string())];
 
-	F.Place(&Names, &Other);
+	F.Place(&Requirements, &Other);
 
 	let Stats = F.Context.Stats();
 
@@ -340,14 +417,90 @@ fn AliasIsHonouredAndPartOfTheKey() {
 }
 
 #[test]
+fn TypeScriptAliasPlacesRealCompilerWithRuntimeLibs() {
+	let F = Fixture::New();
+
+	let Modules = F.Work.join("node_modules");
+
+	// A thin re-export facade like `@typescript/typescript6@6.0.2`: its main
+	// module only forwards to its single npm-aliased dependency.
+	Write(
+		&Modules.join("@typescript/typescript6/package.json"),
+		r#"{"name":"@typescript/typescript6","version":"6.0.2","main":"./lib/typescript.js","dependencies":{"@typescript/old":"npm:typescript@^6"}}"#,
+	);
+
+	Write(
+		&Modules.join("@typescript/typescript6/lib/typescript.js"),
+		"module.exports = require(\"@typescript/old\");\n",
+	);
+
+	// The real classic TypeScript distribution the facade forwards to.
+	Write(
+		&Modules.join("@typescript/old/package.json"),
+		r#"{"name":"typescript","version":"6.0.3","main":"./lib/typescript.js"}"#,
+	);
+
+	Write(
+		&Modules.join("@typescript/old/lib/typescript.js"),
+		"exports.version = \"6.0.3\";\n",
+	);
+
+	Write(
+		&Modules.join("@typescript/old/lib/tsserver.js"),
+		"// bundled tsserver entry\n",
+	);
+
+	Write(
+		&Modules.join("@typescript/old/lib/lib.es2020.full.d.ts"),
+		"/// <reference lib=\"es2020\" />\n",
+	);
+
+	let Requirements = vec![Need("@typescript/typescript6")];
+
+	let Aliases =
+		vec![("@typescript/typescript6".to_string(), "typescript".to_string())];
+
+	let Destination = F.Destination();
+
+	F.Place(&Requirements, &Aliases);
+
+	assert!(
+		Destination.join("typescript/lib/tsserver.js").is_file(),
+		"the real compiler is placed under the alias name"
+	);
+
+	assert!(
+		Destination.join("typescript/lib/lib.es2020.full.d.ts").is_file(),
+		"TypeScript runtime library declarations are kept during placement"
+	);
+
+	assert!(
+		!Destination.join("@typescript/old").exists(),
+		"the facade's real dependency is placed once under the alias name"
+	);
+
+	assert!(
+		!Destination.join("pkg-a/index.d.ts").exists(),
+		"ordinary packages still drop compile-time-only declarations"
+	);
+
+	assert_eq!(F.Context.Stats().Misses, 1);
+
+	// The cached tree includes the runtime declarations and is reusable.
+	F.Place(&Requirements, &Aliases);
+
+	assert_eq!(F.Context.Stats().Hits, 1);
+}
+
+#[test]
 fn MissingRequiredDependencyStaysOnUncachedPath() {
 	let F = Fixture::New();
 
-	let Names = vec!["absent-pkg".to_string()];
+	let Requirements = vec![Need("absent-pkg")];
 
-	F.Place(&Names, &[]);
+	F.Place(&Requirements, &[]);
 
-	F.Place(&Names, &[]);
+	F.Place(&Requirements, &[]);
 
 	let Stats = F.Context.Stats();
 
@@ -367,11 +520,11 @@ fn MissingRequiredDependencyStaysOnUncachedPath() {
 fn CorruptTreeObjectPlacesAgainAndReplacesIt() {
 	let F = Fixture::New();
 
-	let Names = vec!["pkg-a".to_string()];
+	let Requirements = vec![Need("pkg-a")];
 
 	let Destination = F.Destination();
 
-	F.Place(&Names, &[]);
+	F.Place(&Requirements, &[]);
 
 	let Index = Destination.join("pkg-a/index.js");
 
@@ -392,7 +545,7 @@ fn CorruptTreeObjectPlacesAgainAndReplacesIt() {
 
 	std::fs::remove_file(&Index).expect("remove index");
 
-	F.Place(&Names, &[]);
+	F.Place(&Requirements, &[]);
 
 	let Stats = F.Context.Stats();
 
@@ -404,7 +557,7 @@ fn CorruptTreeObjectPlacesAgainAndReplacesIt() {
 
 	assert_eq!(std::fs::read(&Index).expect("replaced index"), Original);
 
-	F.Place(&Names, &[]);
+	F.Place(&Requirements, &[]);
 
 	assert_eq!(F.Context.Stats().Hits, 1);
 }
@@ -413,9 +566,9 @@ fn CorruptTreeObjectPlacesAgainAndReplacesIt() {
 fn NewTargetRestoresPlacedTreeWithoutPlacing() {
 	let F = Fixture::New();
 
-	let Names = vec!["pkg-a".to_string()];
+	let Requirements = vec![Need("pkg-a")];
 
-	F.Place(&Names, &[]);
+	F.Place(&Requirements, &[]);
 
 	assert_eq!(F.Context.Stats().Misses, 1);
 
@@ -427,12 +580,16 @@ fn NewTargetRestoresPlacedTreeWithoutPlacing() {
 
 	let Context_B = Rest_Cache::Context::Explicit(&F.Cache, &Target_B);
 
-	let Destination_B = Target_B.join("extensions").join("node_modules");
+	let Extensions_B = Target_B.join("extensions");
+
+	let Destination_B = Extensions_B.join("node_modules");
+
+	std::fs::create_dir_all(&Extensions_B).expect("extensions-b");
 
 	{
 		let _Guard = F.Enter();
 
-		super::Place(&Names, &Destination_B, &[], Some(&Context_B))
+		super::Place(&Requirements, &Extensions_B, &[], Some(&Context_B))
 			.expect("placement b");
 	}
 
@@ -457,11 +614,11 @@ fn NewTargetRestoresPlacedTreeWithoutPlacing() {
 fn StrayDestinationFilesAreLeftUntouchedAndNotArchived() {
 	let F = Fixture::New();
 
-	let Names = vec!["pkg-a".to_string()];
+	let Requirements = vec![Need("pkg-a")];
 
 	let Destination = F.Destination();
 
-	F.Place(&Names, &[]);
+	F.Place(&Requirements, &[]);
 
 	let Stray = Destination.join("pkg-a/stray.txt");
 
@@ -472,7 +629,7 @@ fn StrayDestinationFilesAreLeftUntouchedAndNotArchived() {
 	Write(&Stale, "{}");
 
 	// Extras are not expected outputs: the verified placed files still hit.
-	F.Place(&Names, &[]);
+	F.Place(&Requirements, &[]);
 
 	assert_eq!(F.Context.Stats().Hits, 1);
 
@@ -489,7 +646,7 @@ fn StrayDestinationFilesAreLeftUntouchedAndNotArchived() {
 
 	std::fs::write(&Stray, b"changed stray").expect("alter stray");
 
-	F.Place(&Names, &[]);
+	F.Place(&Requirements, &[]);
 
 	assert_eq!(std::fs::read(&Index).expect("restored index"), Original);
 
@@ -502,14 +659,14 @@ fn StrayDestinationFilesAreLeftUntouchedAndNotArchived() {
 fn DefaultPathWithoutContextPlacesAndRecordsNothing() {
 	let F = Fixture::New();
 
-	let Names = vec!["pkg-a".to_string()];
+	let Requirements = vec![Need("pkg-a")];
 
 	let Destination = F.Destination();
 
 	{
 		let _Guard = F.Enter();
 
-		super::Place(&Names, &Destination, &[], None)
+		super::Place(&Requirements, &F.Extensions(), &[], None)
 			.expect("uncached placement");
 	}
 
@@ -532,4 +689,129 @@ fn DefaultPathWithoutContextPlacesAndRecordsNothing() {
 	assert_eq!(Stats.Misses, 0);
 
 	assert_eq!(Stats.Repairs, 0);
+}
+
+#[test]
+fn NestedCompatibleVersionIsPlacedCachedAndRepaired() {
+	let F = Fixture::New();
+
+	let Requirements = vec![
+		Need("pkg-c"),
+		crate::Modules::Place::Requirement {
+			Name:"shared".to_string(),
+
+			Range:"^3.0.0".to_string(),
+
+			Scope:None,
+		},
+	];
+
+	let Destination = F.Destination();
+
+	F.Place(&Requirements, &[]);
+
+	let Hoisted = Destination.join("shared/index.js");
+
+	let Nested = Destination.join("pkg-c/node_modules/shared/index.js");
+
+	assert_eq!(
+		std::fs::read(&Hoisted).expect("hoisted shared"),
+		b"exports.Shared = 3;\n",
+		"the top-level requirement keeps the compatible hoisted version"
+	);
+
+	assert_eq!(
+		std::fs::read(&Nested).expect("nested shared"),
+		b"exports.Shared = 1;\n",
+		"the requiring package gets its own compatible version nested"
+	);
+
+	assert_eq!(F.Context.Stats().Misses, 1);
+
+	// The nested copy is part of the cached tree: removing it is repaired
+	// from the archive instead of being left missing.
+	std::fs::remove_file(&Nested).expect("remove nested shared");
+
+	F.Place(&Requirements, &[]);
+
+	let Stats = F.Context.Stats();
+
+	assert_eq!(Stats.Repairs, 1);
+
+	assert_eq!(
+		std::fs::read(&Nested).expect("repaired nested shared"),
+		b"exports.Shared = 1;\n"
+	);
+
+	assert_eq!(
+		std::fs::read(&Hoisted).expect("hoisted shared kept"),
+		b"exports.Shared = 3;\n"
+	);
+
+	F.Place(&Requirements, &[]);
+
+	assert_eq!(F.Context.Stats().Hits, 1);
+}
+
+#[test]
+fn ScopedConflictIsPlacedUnderTheExtensionAndCached() {
+	let F = Fixture::New();
+
+	let Requirements = vec![
+		crate::Modules::Place::Requirement {
+			Name:"scoped-lib".to_string(),
+
+			Range:"^1.0.0".to_string(),
+
+			Scope:Some("ext-a".to_string()),
+		},
+		crate::Modules::Place::Requirement {
+			Name:"scoped-lib".to_string(),
+
+			Range:"^2.0.0".to_string(),
+
+			Scope:Some("ext-b".to_string()),
+		},
+	];
+
+	let Destination = F.Destination();
+
+	F.Place(&Requirements, &[]);
+
+	let Hoisted = Destination.join("scoped-lib/index.js");
+
+	let Scoped = F.Extensions().join("ext-a/node_modules/scoped-lib/index.js");
+
+	let Unscoped =
+		F.Extensions().join("ext-b/node_modules/scoped-lib/index.js");
+
+	assert_eq!(
+		std::fs::read(&Hoisted).expect("hoisted scoped-lib"),
+		b"exports.Scoped = 2;\n",
+		"the higher compatible version is hoisted"
+	);
+
+	assert_eq!(
+		std::fs::read(&Scoped).expect("scoped scoped-lib"),
+		b"exports.Scoped = 1;\n",
+		"the conflicting extension gets its own compatible copy"
+	);
+
+	assert!(
+		!Unscoped.exists(),
+		"the extension satisfied by the hoisted version gets no duplicate copy"
+	);
+
+	assert_eq!(F.Context.Stats().Misses, 1);
+
+	std::fs::remove_file(&Scoped).expect("remove scoped copy");
+
+	F.Place(&Requirements, &[]);
+
+	assert_eq!(F.Context.Stats().Repairs, 1);
+
+	assert_eq!(
+		std::fs::read(&Scoped).expect("repaired scoped copy"),
+		b"exports.Scoped = 1;\n"
+	);
 }

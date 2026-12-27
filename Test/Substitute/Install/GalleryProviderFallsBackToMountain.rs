@@ -4,10 +4,8 @@
 /// Open VSX extension page for its details link.
 #[test]
 pub fn Fn() {
-	let Root = std::env::temp_dir().join(format!(
-		"rest-gallery-provider-fallback-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("rest-gallery-provider-fallback-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Root);
 
@@ -33,10 +31,11 @@ pub fn Fn() {
 
 	assert!(Installed.Refused.is_empty(), "{:?}", Installed.Refused);
 
-	let Gallery = std::fs::read_to_string(Root.join(
-		"vs/platform/extensionManagement/common/CELGalleryService.js",
-	))
-	.expect("the gallery provider is written");
+	let Gallery =
+		std::fs::read_to_string(Root.join(
+			"vs/platform/extensionManagement/common/CELGalleryService.js",
+		))
+		.expect("the gallery provider is written");
 
 	assert!(
 		Gallery.contains("extensionGallery:getReadme"),

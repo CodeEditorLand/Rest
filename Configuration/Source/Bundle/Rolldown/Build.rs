@@ -132,6 +132,8 @@ impl Struct {
 
 			Define:Config.Define.clone(),
 
+			ModuleTypes:Vec::new(),
+
 			Banner:Config.Banner.clone(),
 
 			KeepNames:Config.KeepNames,

@@ -34,6 +34,8 @@ impl Options {
 
 			Define:Vec::new(),
 
+			ModuleTypes:Vec::new(),
+
 			Banner:None,
 
 			KeepNames:false,

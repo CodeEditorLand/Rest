@@ -1,10 +1,12 @@
 //! # Rewrite::Shapes::Webview::Patch::Service_Worker_Edits
 
-/// The five literal rewrites of the service-worker patch, in upstream order.
+/// The five anchored rewrites of the service-worker patch, in upstream order.
 ///
 /// Each anchor and replacement is a fenced `ts` asset under
 /// `Webview/ServiceWorker/`; `Hosted::Markdown::Block::FenceBody::Fn` strips
-/// the fence before matching or splicing.
+/// the fence before matching or splicing. The anchors record upstream Editor
+/// 1.152.0 formatting; `Find_Anchor` normalises whitespace, quotes and
+/// trailing commas so Prettier-wrapped equivalents match too.
 pub(crate) const Const:&[(&str, &str, &str)] = &[
 	(
 		"disableServiceWorker default",

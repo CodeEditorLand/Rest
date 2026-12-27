@@ -286,6 +286,249 @@ fn PlacesTransitiveDependencyFromVirtualStore() {
 	);
 }
 
+/// One range-bearing requirement for a fixture package.
+fn Need(Name:&str, Range:&str) -> Modules::Place::Requirement {
+	Modules::Place::Requirement {
+		Name:Name.to_string(),
+
+		Range:Range.to_string(),
+
+		Scope:None,
+	}
+}
+
+/// The version declared by a placed package's manifest.
+fn Placed_Version(At:&Path) -> String {
+	let Raw = std::fs::read_to_string(At.join("package.json"))
+		.expect("the placed manifest is readable");
+
+	for Prefix in ["\"version\": \"", "\"version\":\""] {
+		if let Some((_, Rest)) = Raw.split_once(Prefix) {
+			if let Some((Version, _)) = Rest.split_once('"') {
+				return Version.to_string();
+			}
+		}
+	}
+
+	panic!("the placed manifest has no version: {Raw}");
+}
+
+/// A range-aware placement hoists the compatible direct version, keeps the
+/// incompatible workspace-root version out of the way, and nests the
+/// compatible transitive version under its requiring package.
+#[test]
+fn PlacesRangeCompatibleVersionsHoistedAndNested() {
+	let Root = Fixture("PlaceRanges");
+
+	let Work = Root.join("work");
+
+	let NodeModules = Work.join("node_modules");
+
+	let VirtualStore = NodeModules.join(".pnpm");
+
+	// Workspace-root hoisted version, incompatible with every declared range.
+	Package(
+		&NodeModules.join("jsonc-parser"),
+		"jsonc-parser",
+		"4.0.0-next.2",
+		&[],
+	);
+
+	// Compatible versions exist only in the pnpm virtual store.
+	Package(
+		&VirtualStore.join("jsonc-parser@2.3.1/node_modules/jsonc-parser"),
+		"jsonc-parser",
+		"2.3.1",
+		&[],
+	);
+
+	Package(
+		&VirtualStore.join("jsonc-parser@3.3.1/node_modules/jsonc-parser"),
+		"jsonc-parser",
+		"3.3.1",
+		&[],
+	);
+
+	// The requiring package resolves its own compatible sibling in the
+	// virtual store, while its root link is the hoisted entry.
+	let Emmet = VirtualStore
+		.join("@vscode+emmet-helper@2.11.0/node_modules/@vscode/emmet-helper");
+
+	Package(
+		&Emmet,
+		"@vscode/emmet-helper",
+		"2.11.0",
+		&[("jsonc-parser", "^2.3.0")],
+	);
+
+	Package(
+		&VirtualStore
+			.join("@vscode+emmet-helper@2.11.0/node_modules/jsonc-parser"),
+		"jsonc-parser",
+		"2.3.1",
+		&[],
+	);
+
+	std::fs::create_dir_all(NodeModules.join("@vscode"))
+		.expect("the scoped root directory is creatable");
+
+	Link(&NodeModules.join("@vscode/emmet-helper"), &Emmet);
+
+	let Staging = Root.join("staging");
+
+	std::fs::create_dir_all(&Staging).expect("the staging root is creatable");
+
+	let Requirements = vec![
+		Need("jsonc-parser", "^3.2.0"),
+		Need("@vscode/emmet-helper", "^2.8.8"),
+	];
+
+	let _Guard = WorkingDirectory(std::env::current_dir().expect("cwd"));
+
+	std::env::set_current_dir(&Work).expect("cwd switches to the fixture");
+
+	Modules::Place::Scoped(&Requirements, &Staging, &[])
+		.expect("scoped placement succeeds");
+
+	drop(_Guard);
+
+	let Placed = Staging.join("node_modules");
+
+	assert_eq!(
+		Placed_Version(&Placed.join("jsonc-parser")),
+		"3.3.1",
+		"the top-level compatible version is hoisted over the incompatible root one"
+	);
+
+	assert_eq!(Placed_Version(&Placed.join("@vscode/emmet-helper")), "2.11.0");
+
+	assert_eq!(
+		Placed_Version(
+			&Placed.join("@vscode/emmet-helper/node_modules/jsonc-parser")
+		),
+		"2.3.1",
+		"the requiring package gets the version its declared range accepts"
+	);
+}
+
+/// A built-in extension whose declared range the hoisted version does not
+/// satisfy gets its own compatible copy under the extension directory.
+#[test]
+fn PlacesScopedConflictUnderTheExtension() {
+	let Root = Fixture("PlaceScoped");
+
+	let Work = Root.join("work");
+
+	let NodeModules = Work.join("node_modules");
+
+	let VirtualStore = NodeModules.join(".pnpm");
+
+	Package(&NodeModules.join("scoped-lib"), "scoped-lib", "2.1.0", &[]);
+
+	Package(
+		&VirtualStore.join("scoped-lib@1.5.0/node_modules/scoped-lib"),
+		"scoped-lib",
+		"1.5.0",
+		&[],
+	);
+
+	let Staging = Root.join("staging");
+
+	std::fs::create_dir_all(&Staging).expect("the staging root is creatable");
+
+	let Requirements = vec![
+		Modules::Place::Requirement {
+			Name:"scoped-lib".to_string(),
+
+			Range:"^1.0.0".to_string(),
+
+			Scope:Some("ext-a".to_string()),
+		},
+		Modules::Place::Requirement {
+			Name:"scoped-lib".to_string(),
+
+			Range:"^2.0.0".to_string(),
+
+			Scope:Some("ext-b".to_string()),
+		},
+	];
+
+	let _Guard = WorkingDirectory(std::env::current_dir().expect("cwd"));
+
+	std::env::set_current_dir(&Work).expect("cwd switches to the fixture");
+
+	Modules::Place::Scoped(&Requirements, &Staging, &[])
+		.expect("scoped placement succeeds");
+
+	drop(_Guard);
+
+	assert_eq!(
+		Placed_Version(&Staging.join("node_modules/scoped-lib")),
+		"2.1.0",
+		"the hoisted copy serves the extension whose range it satisfies"
+	);
+
+	assert_eq!(
+		Placed_Version(&Staging.join("ext-a/node_modules/scoped-lib")),
+		"1.5.0",
+		"the conflicting extension gets its own compatible copy"
+	);
+
+	assert!(
+		!Staging.join("ext-b/node_modules/scoped-lib").exists(),
+		"the extension satisfied by the hoisted copy gets no duplicate"
+	);
+}
+
+/// An exact prerelease pin prefers the pinned suffix over another installed
+/// suffix with the same numeric core.
+#[test]
+fn PrefersExactPrereleasePin() {
+	let Root = Fixture("PlaceExactPin");
+
+	let Work = Root.join("work");
+
+	let NodeModules = Work.join("node_modules");
+
+	let VirtualStore = NodeModules.join(".pnpm");
+
+	Package(&NodeModules.join("pinned"), "pinned", "0.0.2-206", &[]);
+
+	Package(
+		&VirtualStore.join("pinned@0.0.2-205/node_modules/pinned"),
+		"pinned",
+		"0.0.2-205",
+		&[],
+	);
+
+	Package(
+		&VirtualStore.join("pinned@0.0.2-206/node_modules/pinned"),
+		"pinned",
+		"0.0.2-206",
+		&[],
+	);
+
+	let Staging = Root.join("staging");
+
+	std::fs::create_dir_all(&Staging).expect("the staging root is creatable");
+
+	let Requirements = vec![Need("pinned", "0.0.2-205")];
+
+	let _Guard = WorkingDirectory(std::env::current_dir().expect("cwd"));
+
+	std::env::set_current_dir(&Work).expect("cwd switches to the fixture");
+
+	Modules::Place::Scoped(&Requirements, &Staging, &[])
+		.expect("scoped placement succeeds");
+
+	drop(_Guard);
+
+	assert_eq!(
+		Placed_Version(&Staging.join("node_modules/pinned")),
+		"0.0.2-205"
+	);
+}
+
 use std::path::{Path, PathBuf};
 
 use LibraryRest::Modules;

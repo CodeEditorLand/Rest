@@ -1,6 +1,9 @@
 //! # Rewrite::Shapes::Webview::ServiceWorker::Patch_Service_Worker
 
 /// Default `disableServiceWorker` and soften the handshake checks.
+///
+/// All-or-nothing: the first anchor that is absent refuses the whole patch, so
+/// a partial rewrite is never returned.
 pub(crate) fn Fn(Text:&str) -> Step {
 	match Text.contains(Marker_Service_Worker) {
 		true => {

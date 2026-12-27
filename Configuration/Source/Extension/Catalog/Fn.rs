@@ -4,8 +4,9 @@
 //!
 //! - `Fn(&Layout::Struct) -> Outcome`: scans `extensions/*/package.json` under
 //!   the pinned dependency root and produces one extension row per manifest
-//!   plus its contribution surfaces; returns an empty `Outcome` when the root
-//!   cannot be read.
+//!   plus its contribution surfaces; a row's dependencies also include those
+//!   declared by a nested `<extension>/server/package.json` when present.
+//!   Returns an empty `Outcome` when the root cannot be read.
 //! - Refuses a directory without a readable or parseable `package.json` by
 //!   counting it as skipped, never guessing (mechanism: `Option`/`Skipped`).
 //!
@@ -90,7 +91,27 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 
 		let Version = Text("version").unwrap_or_else(|| "0.0.0".to_string());
 
-		let Dependencies = Dependencies_Of::Fn(&Parsed);
+		let mut Dependencies = Dependencies_Of::Fn(&Parsed);
+
+		// The json/css/html language servers are separate Node packages under
+		// `<extension>/server` with their own runtime dependencies (for
+		// example `vscode-json-languageservice`). They are not declared by the
+		// extension's top-level manifest, so fold them into the row or package
+		// placement never stages them and the forked server exits with
+		// MODULE_NOT_FOUND.
+		let ServerManifest = Directory.join("server").join("package.json");
+
+		if let Ok(Raw) = std::fs::read_to_string(&ServerManifest) {
+			if let Ok(Server) = serde_json::from_str::<Value>(&Raw) {
+				for Dependency in Dependencies_Of::Fn(&Server) {
+					if !Dependencies.contains(&Dependency) {
+						Dependencies.push(Dependency);
+					}
+				}
+
+				Dependencies.sort();
+			}
+		}
 
 		let ID = format!("{}.{}", Publisher, ExtensionName);
 

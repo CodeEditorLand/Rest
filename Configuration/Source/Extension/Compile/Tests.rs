@@ -326,6 +326,79 @@ async fn Extra_Js_Falls_Back_To_Scan_And_Convert() {
 }
 
 #[tokio::test]
+async fn Nested_Server_Subproject_Compiles_As_Esm() {
+	let F = Fixture::New(
+		"withserver",
+		r#"{"name":"withserver","main":"./out/main"}"#,
+		&[("main.ts", "export const Value = 1;\n")],
+	);
+
+	let Server = F.Extension("withserver").join("server");
+
+	let Source = Server.join("src");
+
+	std::fs::create_dir_all(Source.join("node")).expect("server source dir");
+
+	std::fs::write(
+		Server.join("package.json"),
+		r#"{"name":"demo-server","type":"module","main":"./out/node/serverMain"}"#,
+	)
+	.expect("server package.json");
+
+	std::fs::write(
+		Source.join("node").join("serverMain.ts"),
+
+		"import { helper } from \"../helper.js\";\n\nexport const Started = helper();\n",
+	)
+	.expect("server entry");
+
+	std::fs::write(
+		Source.join("helper.ts"),
+		"export const helper = () => 1;\n",
+	)
+	.expect("server helper");
+
+	F.Compile().await;
+
+	let Entry = Server.join("out").join("node").join("serverMain.js");
+
+	let Helper = Server.join("out").join("helper.js");
+
+	assert!(Entry.is_file(), "nested server entry emitted");
+
+	assert!(Helper.is_file(), "nested server helper emitted");
+
+	let Text = std::fs::read_to_string(&Entry).expect("read server entry");
+
+	assert!(
+		Text.contains("import ") || Text.contains("from \"../helper.js\""),
+		"nested server stays ESM for its type-module package: {Text}"
+	);
+
+	assert!(
+		!Text.contains("require(\"../helper.js\")"),
+		"nested server is not passed through the CommonJS conversion: {Text}"
+	);
+
+	// A second run hits both the client and server tree rows and leaves the
+	// ESM server output intact.
+	let Before = F.Context.Stats();
+
+	F.Compile().await;
+
+	assert_eq!(
+		F.Context.Stats().Hits,
+		Before.Hits + 2,
+		"client and nested server trees both cached"
+	);
+
+	assert_eq!(
+		std::fs::read_to_string(&Entry).expect("reread server entry"),
+		Text
+	);
+}
+
+#[tokio::test]
 async fn Stale_Prebuilt_Esm_Without_Source_Is_Still_Converted() {
 	let F =
 		Fixture::New("stale", r#"{"name":"stale","main":"./out/main"}"#, &[]);
@@ -357,6 +430,44 @@ async fn Stale_Prebuilt_Esm_Without_Source_Is_Still_Converted() {
 	assert_eq!(Stats.Hits, 0);
 
 	assert_eq!(Stats.Repairs, 0);
+}
+
+#[tokio::test]
+async fn Json_Require_Stays_Native_In_CommonJs_Tree() {
+	let F = Fixture::New(
+		"withjson",
+		r#"{"name":"withjson","main":"./out/main"}"#,
+		&[(
+			"main.ts",
+			"const { name } = require('../package.json') as { name: string };\n\
+			 export const Value = name;\n",
+		)],
+	);
+
+	F.Compile().await;
+
+	let Out = F.Extension("withjson").join("out");
+
+	let Main = Out.join("main.js");
+
+	let Text = std::fs::read_to_string(&Main).expect("read main");
+
+	Assert_CommonJs(Text.as_bytes(), "main");
+
+	assert!(
+		Text.contains("../package.json"),
+		"the relative JSON require keeps its original specifier: {Text}"
+	);
+
+	assert!(
+		!Text.contains("package.json.js"),
+		"no unemitted JSON shim is required: {Text}"
+	);
+
+	assert!(
+		!Out.join("package.json.js").exists(),
+		"no JSON shim is emitted beside the converted modules"
+	);
 }
 
 #[test]

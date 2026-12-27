@@ -5,22 +5,43 @@
 //! - `Fn(&Layout::Struct) -> anyhow::Result<()>`: resolves the dependency
 //!   closure of the shipped built-ins from the store's `Extension` rows (or the
 //!   live `Extension::Catalog::Fn` derivation when the store is absent or
-//!   empty) and places it into `<Target>/<Extension>/node_modules`, adding the
+//!   empty) and places it under `<Target>/<Extension>`: the hoisted packages in
+//!   `<Target>/<Extension>/node_modules`, a compatible conflicting version in
+//!   the requiring package's or extension's own `node_modules`, adding the
 //!   pinned alias packages.
 //! - `MUST` exclude packages of excluded built-ins: `Dependency_Names` filters
 //!   rows whose directory is in `Artifact::Server::Candidate::Excluded()`
 //!   (mechanism: `Excluded` list).
-//! - `MUST` honour pinned alias chains: a placed alias distribution wins over
-//!   its alias target, otherwise the target is placed under the alias name
-//!   (mechanism: `Modules::Resolves::Fn`).
+//! - `MUST` carry each row's declared `name@range` dependency (and the row's
+//!   directory as its scope) into `Modules::Place::Scoped`, so a version is
+//!   chosen against the requiring extension's range instead of hoisting one
+//!   version per name regardless of compatibility (mechanism:
+//!   `Modules::Place::Requirement`).
+//! - `MUST` honour pinned alias chains: an installed alias target is placed
+//!   under the alias name; a distribution installed under the alias name is
+//!   used only when the target itself is not installed (mechanism:
+//!   `Modules::Resolves::Fn`).
+//! - `MUST` place the real distribution when an installed alias target is a
+//!   pure re-export facade (`@typescript/typescript6` forwarding to its
+//!   npm-aliased `@typescript/old`, the classic `typescript@6` compiler): the
+//!   alias name receives the real package files, and a TypeScript compiler
+//!   distribution keeps its runtime `lib/*.d.ts` files during placement, so
+//!   language servers find `node_modules/typescript/lib/lib.*.d.ts` and
+//!   `lib/tsserver.js` (mechanism: `Modules::Place::Plan` and
+//!   `Modules::Exclusions::Fn`).
+//! - `MUST` add the runtime-only edges declared under Rest's own manifest
+//!   `landRuntimeDependencies` as shared (unscoped) requirements, so a package
+//!   a placed manifest requires without declaring it is still hoisted beside
+//!   the extensions that load it (mechanism: `Runtime_Dependencies`).
 //! - Refuses an unreadable store or a package that cannot be placed with an
 //!   error (mechanism: `anyhow::Result`/`Modules::Place::Fn`).
 //! - With `LAND_REACTOR_BUILD=1`, the placed package file tree is
 //!   content-addressed through `Incremental` and the Rest build cache: an
-//!   unchanged installed closure, names, aliases, exclusions and generator with
-//!   verified placed files skips resolution and copying; a missing or altered
-//!   placed file is restored atomically from the cached tree object or placed
-//!   again. Without the gate the existing placement runs unchanged.
+//!   unchanged installed closure, requirements, aliases, exclusions and
+//!   generator with verified placed files skips resolution and copying; a
+//!   missing or altered placed file is restored atomically from the cached tree
+//!   object or placed again. Without the gate the existing placement runs
+//!   unchanged.
 //!
 //! ## Limits
 //!
@@ -70,29 +91,105 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 
 	let Excluded = crate::Artifact::Server::Candidate::Excluded::Fn();
 
-	let mut Names =
-		crate::Extension::Catalog::Dependency_Names::Fn(&Rows, &Excluded);
+	let mut Requirements:Vec<crate::Modules::Place::Requirement> = Vec::new();
+
+	for Row in &Rows {
+		if Excluded.iter().any(|Each| Each == &Row.Directory) {
+			continue;
+		}
+
+		let Scope = match Row.Directory.is_empty() {
+			true => None,
+
+			false => Some(Row.Directory.clone()),
+		};
+
+		for Dependency in &Row.Dependencies {
+			let (Name, Range) = match Dependency.rsplit_once('@') {
+				Some((Name, Range)) if !Name.is_empty() => {
+					(Name.to_string(), Range.to_string())
+				},
+
+				_ => (Dependency.clone(), String::from("*")),
+			};
+
+			if !Requirements.iter().any(|Each| {
+				Each.Name == Name && Each.Range == Range && Each.Scope == Scope
+			}) {
+				Requirements.push(crate::Modules::Place::Requirement {
+					Name,
+
+					Range,
+
+					Scope:Scope.clone(),
+				});
+			}
+		}
+	}
+
+	// Runtime-only packages the placed manifests omit: their code requires
+	// them directly, but no published `dependencies` entry brings them into
+	// the closure. Rest's own manifest declares those edges under
+	// `landRuntimeDependencies`; they become shared (unscoped) requirements so
+	// the package is hoisted beside the extensions that load it.
+	for (Name, Range) in Runtime_Dependencies() {
+		if !Requirements.iter().any(|Each| {
+			Each.Name == Name && Each.Range == Range && Each.Scope.is_none()
+		}) {
+			Requirements.push(crate::Modules::Place::Requirement {
+				Name,
+
+				Range,
+
+				Scope:None,
+			});
+		}
+	}
 
 	// Packages the pinned editor aliases to another directory name (the
 	// shared tsserver among them): the extension resolves the placed name.
-	// When a distribution is installed under that placed name, it wins over
-	// the alias target - the alias may be a build-time typecheck package
-	// without the runtime server file the extension looks for.
+	// Prefer the installed alias target, placed under the alias name. The
+	// workspace may also install an unrelated distribution under that name
+	// for Land's own tooling (for example `typescript@7`, the native compiler
+	// without the classic compiler API), so a distribution under the placed
+	// name wins only when the pinned target is not installed.
 	let mut Shared:Vec<(String, String)> = Vec::new();
 
 	for (Package, Alias) in
 		crate::Extension::Catalog::Shared::Fn(&crate::Layout::Default::Fn::Fn())
 	{
-		match crate::Modules::Resolves::Fn(&Alias) {
-			true => {
-				if !Names.iter().any(|Each| Each == &Alias) {
-					Names.push(Alias);
+		let Target_Installed = crate::Modules::Resolves::Fn(&Package);
+
+		let Alias_Installed = crate::Modules::Resolves::Fn(&Alias);
+
+		match Target_Installed || !Alias_Installed {
+			false => {
+				if !Requirements
+					.iter()
+					.any(|Each| Each.Name == Alias && Each.Scope.is_none())
+				{
+					Requirements.push(crate::Modules::Place::Requirement {
+						Name:Alias,
+
+						Range:String::from("*"),
+
+						Scope:None,
+					});
 				}
 			},
 
-			false => {
-				if !Names.iter().any(|Each| Each == &Package) {
-					Names.push(Package.clone());
+			true => {
+				if !Requirements
+					.iter()
+					.any(|Each| Each.Name == Package && Each.Scope.is_none())
+				{
+					Requirements.push(crate::Modules::Place::Requirement {
+						Name:Package.clone(),
+
+						Range:String::from("*"),
+
+						Scope:None,
+					});
 				}
 
 				Shared.push((Package, Alias));
@@ -100,23 +197,25 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 		}
 	}
 
-	Names.sort();
+	Requirements.sort_by(|A, B| {
+		(&A.Name, &A.Range, &A.Scope).cmp(&(&B.Name, &B.Range, &B.Scope))
+	});
 
-	let Destination =
-		Path::new(Paths.Target).join(Paths.Extension).join("node_modules");
+	let Root = Path::new(Paths.Target).join(Paths.Extension);
 
 	let Context = Rest_Cache::Context::For_Target(Path::new(Paths.Target));
 
-	Place(&Names, &Destination, &Shared, Context.as_ref())
+	Place(&Requirements, &Root, &Shared, Context.as_ref())
 }
 
 /// Place one runtime package closure through the content-addressed cache when
 /// `Context` is present (the reactor build gate is on), otherwise through the
-/// existing placement path unchanged.
+/// range-aware placement path. `Root` is the extensions directory that
+/// contains `node_modules` and each scoped extension directory.
 pub(crate) fn Place(
-	Names:&[String],
+	Requirements:&[crate::Modules::Place::Requirement],
 
-	Destination:&Path,
+	Root:&Path,
 
 	Aliases:&[(String, String)],
 
@@ -124,11 +223,53 @@ pub(crate) fn Place(
 ) -> anyhow::Result<()> {
 	match Context {
 		Some(Context) => {
-			Incremental::Place(Names, Destination, Aliases, Context)
+			Incremental::Place(Requirements, Root, Aliases, Context)
 		},
 
-		None => crate::Modules::Place::Fn(Names, Destination, Aliases),
+		None => crate::Modules::Place::Scoped(Requirements, Root, Aliases),
 	}
+}
+
+/// Runtime-only package edges declared in Rest's own manifest under
+/// `landRuntimeDependencies` as `name -> range`.
+///
+/// Reads the manifest from the run's working directory first (the Rest crate
+/// root for a build), then from the compile-time crate root. An absent or
+/// unparseable manifest contributes no edges.
+fn Runtime_Dependencies() -> Vec<(String, String)> {
+	for Candidate in
+		["package.json", concat!(env!("CARGO_MANIFEST_DIR"), "/package.json")]
+	{
+		let Ok(Raw) = std::fs::read_to_string(Candidate) else {
+			continue;
+		};
+
+		let Ok(Parsed) = serde_json::from_str::<serde_json::Value>(&Raw) else {
+			continue;
+		};
+
+		let Some(Map) = Parsed
+			.get("landRuntimeDependencies")
+			.and_then(|Each| Each.as_object())
+		else {
+			continue;
+		};
+
+		let mut Out:Vec<(String, String)> = Map
+			.iter()
+			.filter_map(|(Name, Range)| {
+				Range.as_str().map(|Range| (Name.clone(), Range.to_string()))
+			})
+			.collect();
+
+		if !Out.is_empty() {
+			Out.sort();
+
+			return Out;
+		}
+	}
+
+	Vec::new()
 }
 
 /// Content-addressed reuse for the placed runtime package tree.

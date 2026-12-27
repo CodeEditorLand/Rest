@@ -9,12 +9,25 @@
 //!   resolves the dependency closure of `<Names>` from the workspace
 //!   `node_modules`, copies each package into `<Destination>/<name>` (or its
 //!   alias) and prints the placed, missing and failed counts.
+//! - `Place::Scoped(<Requirements>, <Root>, <Aliases>) -> anyhow::Result<()>`:
+//!   the same placement for range-bearing `(name, range, scope)` requirements
+//!   under an extensions root: hoisted packages go to
+//!   `<Root>/node_modules/<name>`, a package whose declared range the hoisted
+//!   version does not satisfy gets a compatible copy nested in its own
+//!   `node_modules/<name>`, and a scoped requirement conflicting with the
+//!   hoisted version gets `<Root>/<scope>/node_modules/<name>`.
 //! - `MUST` follow each package's `dependencies` keys into the closure,
 //!   resolving each child from the requiring package's real directory first
 //!   (nested `node_modules`, and the virtual-store sibling a pnpm link points
-//!   beside) and falling back to the workspace `node_modules` roots (mechanism:
-//!   queue of `(package, requiring directory, optional)` and
-//!   `ResolveFrom::Fn`).
+//!   beside) when that installed version satisfies the child's declared range,
+//!   then from the workspace `node_modules` roots and their pnpm `.pnpm`
+//!   virtual stores by declared range (mechanism: `Place::Plan`, `Catalog::Of`
+//!   and `ResolveFrom::Fn`).
+//! - `MUST` hoist one version per package name and nest a compatible version
+//!   under the requiring package when the hoisted copy does not satisfy its
+//!   declared range, so Node resolves the declared version from that package
+//!   instead of a single incompatible hoisted copy (mechanism: the fixed-point
+//!   nesting pass and `Resolve_Placed`).
 //! - `MUST` follow `optionalDependencies` too when they resolve and their
 //!   `os`/`cpu`/`libc` constraints accept the host; an absent or
 //!   platform-incompatible optional dependency is skipped silently, never
@@ -22,12 +35,19 @@
 //!   flag). This places the host's native watcher, CA-cert and proxy helper
 //!   packages that pnpm keeps out of the top-level `node_modules`.
 //! - `MUST` skip what a placed package never needs at runtime: source maps
-//!   (`*.map`), type declarations (`*.d.ts`), nested `node_modules` (the
-//!   closure places every dependency flat), native build intermediates (`obj/`,
-//!   `obj.target/`), and platform prebuild directories for every platform other
-//!   than the build host (mechanism: `Exclusions::Fn`).
+//!   (`*.map`), type declarations (`*.d.ts`) of ordinary packages, nested
+//!   `node_modules` (the closure places every dependency itself, hoisted or
+//!   nested by range), native build intermediates (`obj/`, `obj.target/`), and
+//!   platform prebuild directories for every platform other than the build
+//!   host. A TypeScript compiler distribution (`typescript` or any
+//!   `@typescript/*` package) keeps its `*.d.ts` files because language servers
+//!   load `lib/lib.*.d.ts` as runtime compiler data (mechanism:
+//!   `Exclusions::Fn`).
 //! - `MUST` honour an alias `(package, placed name)` for the destination name
-//!   (mechanism: `Aliases` lookup).
+//!   (mechanism: `Aliases` lookup). When an alias target is a pure re-export
+//!   facade, the real package it re-exports is placed under the alias name so
+//!   consumers reading the distribution's `lib/` tree see the real files
+//!   (mechanism: `Unwrap_Facade`).
 //! - `MUST` check each resolved package's required `peerDependencies` against
 //!   what resolves from the package and the workspace roots and warn (never
 //!   refuse or place) for a missing or incompatible required peer; optional
@@ -47,9 +67,10 @@
 //!
 //! - Does not fail the call on a missing package: it records and reports it,
 //!   then returns `Ok(())`.
-//! - Does not read a lockfile or resolve versions; it copies whatever directory
-//!   Node-style resolution finds first from the requiring package, then the
-//!   workspace `node_modules` roots.
+//! - Does not read a lockfile or install versions: candidates are the installed
+//!   workspace-root links and pnpm virtual-store entries. A declared range no
+//!   installed version satisfies is reported as a warning and the best
+//!   available candidate is still placed.
 //! - Peer checks report required peers but do not add them to the closure or
 //!   install them; optional peers are not checked, and an unparseable range or
 //!   version stays silent.
