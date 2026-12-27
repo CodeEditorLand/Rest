@@ -35,6 +35,22 @@ pub fn Fn() {
 		"backupPath backfill must leave undefined untouched (esbuild lowers `!== undefined` to `!== void 0`)"
 	);
 
+	assert!(
+		Out.contains("configuration.product.extensionsGallery"),
+		"the backfill seeds the Open VSX gallery when the product carries none"
+	);
+
+	assert!(
+		Out.contains("https://open-vsx.org/extension/{publisher}/{name}")
+			&& Out.contains("https://open-vsx.org/api"),
+		"the seeded gallery points at the Open VSX registry Mountain serves"
+	);
+
+	assert!(
+		Out.contains("!configuration.product.extensionsGallery"),
+		"an existing extensionsGallery is left untouched"
+	);
+
 	assert!(Out.contains("await result.main(configuration);"));
 
 	assert!(Out.contains("land:wb:main"));

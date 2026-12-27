@@ -108,6 +108,7 @@ pub fn Fn() {
 		"update:quitAndInstall",
 		"update:isLatestVersion",
 		"update:_applySpecificUpdate",
+		"update:_getInitialState",
 	] {
 		assert!(Update.contains(Verb), "the update provider wires {Verb}");
 	}

@@ -46,6 +46,10 @@
  *   -> Downloading -> Downloaded -> Updating -> Ready -> Restarting`; any
  *   failed Mountain result returns to `Idle` with the error (mechanism: the
  *   state assignments in each method).
+ * - `_getInitialState` is wired to Mountain's `update:_getInitialState`: when
+ *   the update cache already holds an installer newer than the running build,
+ *   the constructor adopts `State.Downloaded` while the service is still
+ *   `Idle`, so a previously downloaded update surfaces without a new check.
  * - Carries the `LAND_SUBSTITUTE_UPDATE` legal-comment marker for idempotent
  *   placement.
  *
@@ -57,8 +61,10 @@
  *   `quitAndInstall` also requests `AppHandle::exit(0)`. The service marks the
  *   update `Ready`/`Restarting` after that hand-off, not after the installer
  *   finishes.
- * - `_getInitialState` is not a channel method here: the service starts in
- *   `State.Idle(UpdateType.Archive)`.
+ * - The service starts in `State.Idle(UpdateType.Archive)` and asks Mountain
+ *   for the cached-installer state asynchronously; when the host invoke is not
+ *   installed yet it retries for about 2 s, then stays `Idle` until a check.
+ *   A state that moved off `Idle` before the reply arrived is never overwritten.
  * - `_applySpecificUpdate` opens a specific package without a version
  *   comparison (a same-version reinstall is allowed) and does not quit the
  *   app; the release feed carries no manifest checksum or signature, so
@@ -193,6 +199,8 @@ let MountainUpdateService = class MountainUpdateService extends Disposable {
 		this.onStateChange = this._onStateChange.event;
 
 		this._state = State.Idle(UpdateType.Archive);
+
+		void this.RestoreInitialState();
 	}
 
 	get state() {
@@ -203,6 +211,74 @@ let MountainUpdateService = class MountainUpdateService extends Disposable {
 		this._state = StateValue;
 
 		this._onStateChange.fire(StateValue);
+	}
+
+	/**
+	 * Ask Mountain for the cached-installer state (`update:_getInitialState`)
+	 * and adopt a `Downloaded` state only while nothing else has moved the
+	 * service off its starting `Idle`. Retries while the host invoke is not
+	 * installed yet, then leaves the service `Idle`.
+	 */
+	async RestoreInitialState(Attempt = 0) {
+		if (this._state?.type !== "idle") return;
+
+		if (typeof FindInvoke() !== "function") {
+			if (Attempt < 20) {
+				setTimeout(
+					() => void this.RestoreInitialState(Attempt + 1),
+
+					100,
+				);
+			}
+
+			return;
+		}
+
+		try {
+			const Initial = await this._getInitialState();
+
+			if (this._state?.type === "idle" && Initial?.type !== "idle") {
+				this.state = Initial;
+			}
+		} catch {
+			// The service stays in its starting Idle state.
+		}
+	}
+
+	async _getInitialState() {
+		try {
+			const Result = await MountainInvoke(
+				"update:_getInitialState",
+
+				[],
+			);
+
+			if (Result && Result.type === "downloaded" && Result.update) {
+				return State.Downloaded(
+					ToUpdate(Result.update),
+
+					!!Result.explicit,
+
+					!!Result.overwrite,
+				);
+			}
+
+			if (Result && Result.type === "idle") {
+				return State.Idle(
+					typeof Result.updateType === "number"
+						? Result.updateType
+						: UpdateType.Archive,
+
+					Result.error ? String(Result.error) : undefined,
+
+					Result.notAvailable === true ? true : undefined,
+				);
+			}
+		} catch {
+			// No cached installer could be read; stay Idle.
+		}
+
+		return State.Idle(UpdateType.Archive);
 	}
 
 	async checkForUpdates(explicit) {

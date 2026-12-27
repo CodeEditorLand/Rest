@@ -8,6 +8,14 @@
  *
  * - Inserted before `setupNLS(configuration);` in `vs/code/electron-browser/workbench/workbench.js`, where the resolved `configuration` binding is in scope (mechanism: `Program.rs` `Boot_Steps` `Find::Call_Statement("setupNLS")`, `Place::Before`).
  * - `Fix(Profile)`: fills a missing `location` (`/User/profiles/<id or "default">`), `promptsHome` (`/User/prompts`), `extensionsResource` (`/User/extensions.json`), and `mcpResource` (`/User/mcp.json`), each with scheme `vscode-userdata`.
+ * - When `configuration.product` exists without an `extensionsGallery`, fills
+ *   the Open VSX gallery object (`serviceUrl` `https://open-vsx.org/api`,
+ *   `itemUrl` `https://open-vsx.org/extension/{publisher}/{name}` and
+ *   `resourceUrlTemplate`
+ *   `https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}`) so
+ *   the workbench's `ExtensionGalleryManifestService` reports the gallery as
+ *   available (`extensions.hasGallery`) and the Mountain-backed gallery
+ *   substitute is enabled. An existing `extensionsGallery` is left untouched.
  * - `MUST` leave an existing truthy `colorScheme`/`externalTerminal`, an existing array `detectedProfiles`/`perfMarks`, and an existing string `backupPath` untouched (mechanism: `!field`, `Array.isArray` and `typeof` guards); defaults `colorScheme` to `{ dark: false, highContrast: false }`, `detectedProfiles`/`perfMarks` to `[]`, `externalTerminal` to `{ linux: {}, osx: {}, windows: {} }`, and coerces a non-undefined non-string `backupPath` to `""` while leaving `undefined` untouched so the workbench derives the `empty-window` workspace id (mechanism: `backupPath !== undefined` guard).
  *
  * ## Limits
@@ -82,4 +90,23 @@ if (
 	typeof configuration.backupPath !== "string"
 ) {
 	configuration.backupPath = "";
+}
+
+// The workbench product service gates the extension marketplace on
+// `product.extensionsGallery.serviceUrl`: without it
+// `ExtensionGalleryManifestService.extensionGalleryManifestStatus` stays
+// `Unavailable`, the `extensions.hasGallery` context key is false, and the
+// Extensions view hides marketplace search/install even though Mountain's
+// Open VSX client and the Rest gallery substitute serve those routes. Seed
+// the Open VSX gallery object the shipped product may omit; a configured
+// gallery always wins.
+if (configuration.product && !configuration.product.extensionsGallery) {
+	configuration.product.extensionsGallery = {
+		itemUrl: "https://open-vsx.org/extension/{publisher}/{name}",
+
+		resourceUrlTemplate:
+			"https://open-vsx.org/api/{publisher}/{name}/{version}/file/{path}",
+
+		serviceUrl: "https://open-vsx.org/api",
+	};
 }

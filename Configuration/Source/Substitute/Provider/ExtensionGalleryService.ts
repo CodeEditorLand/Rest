@@ -34,16 +34,19 @@
  *   `extensions:getExtensionsControlManifest`.
  * - `MUST` fall back gracefully when the host invoke is absent or a handler
  *   fails: `query` returns an empty pager, `getExtensions` returns `[]`,
- *   `getManifest` returns `null`, and `isEnabled` reports `false` only when no
- *   gallery is configured or no invoke exists (mechanism: `MountainInvoke`
- *   rejection handling and the `isEnabled` check).
+ *   `getManifest` returns `null`, and `isEnabled` reports `true` whenever the
+ *   Land host invoke is installed (Mountain serves the gallery routes
+ *   independently of `product.json`); only a host without the invoke falls
+ *   back to the upstream manifest check (mechanism: `MountainInvoke` rejection
+ *   handling and the `isEnabled` check).
  * - `getReadme`/`getChangelog` fetch the resource through the configured
  *   `extensionsGallery.resourceUrlTemplate` with `fetch`, abort the request
  *   when the caller's cancellation token fires, and answer `""` on failure or
- *   cancellation. Mountain's `extensionGallery:*` family also exposes
- *   `getReadme`/`getChangelog`/`getAsset` routes over the same template
- *   (implemented by `Extensions::GalleryManifest`), but this substitute keeps
- *   the direct `fetch` path.
+ *   cancellation. When the product carries no `resourceUrlTemplate` (or the
+ *   direct fetch fails) they fall back to Mountain's
+ *   `extensionGallery:getReadme`/`extensionGallery:getChangelog` routes, which
+ *   read the registry's Open VSX file endpoint even without a product gallery
+ *   object. A cancelled token answers `""` without calling either path.
  * - `isSigned` and `assets.signature` are derived from the version row's
  *   `Microsoft.VisualStudio.Services.VsixSignature` file asset (or the raw
  *   `signature`/`isSigned` fields); `assets.coreTranslations` is derived from
@@ -55,11 +58,16 @@
  * - `getCoreTranslation` fetches the matching locale's translation asset URL
  *   and parses the JSON body, answering `null` when the asset is absent or the
  *   fetch/parse fails.
+ * - `detailsLink` uses the product's `extensionsGallery.itemUrl` when present
+ *   and otherwise the Open VSX extension page
+ *   (`https://open-vsx.org/extension/{publisher}/{name}`).
  * - `getAllVersions` merges Mountain's version rows by version string, keeping
  *   every target platform for a version; `getAllCompatibleVersions` asks
  *   Mountain for engine-compatible rows (`compatible: true` with the product
  *   version) and then keeps only versions whose target platform is compatible
- *   and whose `engines.vscode` accepts the product version/date.
+ *   and whose `engines.vscode` accepts the product version/date. Each mapped
+ *   gallery extension's `allTargetPlatforms` carries every target platform its
+ *   `versions` rows name, not only the primary version's platform.
  * - `getCompatibleExtension` returns the extension when compatible; otherwise,
  *   when the allowed-extensions service allows it, it queries the gallery with
  *   `compatible`, `queryAllVersions` and the product version for another
@@ -239,13 +247,14 @@ const IdentifierOf = (Value) => {
 	return undefined;
 };
 
-/** The gallery item link when the product names an item page. */
+/** The gallery item link: the product's item page, else the Open VSX extension page. */
 const DetailsLink = (ProductService, Identifier, Publisher, Name) => {
-	const Template = ProductService?.extensionsGallery?.itemUrl;
+	const Configured = ProductService?.extensionsGallery?.itemUrl;
 
-	if (typeof Template !== "string" || Template.length === 0) {
-		return undefined;
-	}
+	const Template =
+		typeof Configured === "string" && Configured.length > 0
+			? Configured
+			: "https://open-vsx.org/extension/{publisher}/{name}";
 
 	if (Template.includes("{")) {
 		return Template.replace("{publisher}", Publisher).replace(
@@ -491,6 +500,25 @@ const ToGalleryExtension = (Raw, ProductService) => {
 
 	const Icon = typeof Raw.iconUrl === "string" ? Raw.iconUrl : "";
 
+	const AllTargetPlatforms = [];
+
+	for (const Each of Versions) {
+		const Candidate = toTargetPlatform(
+			typeof Each?.targetPlatform === "string" &&
+				Each.targetPlatform.length > 0
+				? Each.targetPlatform
+				: TargetPlatform.UNIVERSAL,
+		);
+
+		if (!AllTargetPlatforms.includes(Candidate)) {
+			AllTargetPlatforms.push(Candidate);
+		}
+	}
+
+	if (AllTargetPlatforms.length === 0) {
+		AllTargetPlatforms.push(Platform);
+	}
+
 	const Published =
 		typeof Raw.publishedDate === "number"
 			? Raw.publishedDate
@@ -502,7 +530,7 @@ const ToGalleryExtension = (Raw, ProductService) => {
 			: Date.parse(Raw.lastUpdated || "") || 0;
 
 	return {
-		allTargetPlatforms: [Platform],
+		allTargetPlatforms: AllTargetPlatforms,
 
 		assets: {
 			changelog: { fallbackUri: "", uri: "" },
@@ -647,12 +675,13 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 	isEnabled() {
 		try {
-			const Gallery = this.landProductService?.extensionsGallery;
-
-			if (
-				!!(Gallery && (Gallery.serviceUrl || Gallery.itemUrl)) &&
-				typeof FindInvoke() === "function"
-			) {
+			// Mountain serves the gallery routes (`extensions:search`,
+			// `extensions:query`, ...) whenever the Land host invoke is
+			// installed, independent of whether `product.json` carries an
+			// `extensionsGallery` object. The upstream manifest check would
+			// report false on a product without one and leave the Extensions
+			// view with an empty marketplace.
+			if (typeof FindInvoke() === "function") {
 				return true;
 			}
 		} catch {
@@ -1003,7 +1032,10 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 							? Entry.engines.vscode
 							: undefined;
 
-				const Updated = Number(Entry?.lastUpdated) || 0;
+				const Updated =
+					typeof Entry?.lastUpdated === "number"
+						? Entry.lastUpdated
+						: Date.parse(Entry?.lastUpdated || "") || 0;
 
 				for (const Each of Entry?.versions ?? []) {
 					const Version =
@@ -1344,7 +1376,12 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 	}
 
 	async getReadme(extension, token) {
-		return await this.FetchText(extension, "README.md", token);
+		return await this.FetchText(
+			extension,
+			"README.md",
+			token,
+			"extensionGallery:getReadme",
+		);
 	}
 
 	async getManifest(extension, token) {
@@ -1388,7 +1425,12 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 	}
 
 	async getChangelog(extension, token) {
-		return await this.FetchText(extension, "CHANGELOG.md", token);
+		return await this.FetchText(
+			extension,
+			"CHANGELOG.md",
+			token,
+			"extensionGallery:getChangelog",
+		);
 	}
 
 	async getCoreTranslation(extension, languageId, token) {
@@ -1496,11 +1538,34 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		};
 	}
 
-	async FetchText(extension, Path, Token) {
+	async FetchText(extension, Path, Token, Method) {
+		const ID = IdentifierOf(extension);
+
+		const Version =
+			typeof extension?.version === "string" ? extension.version : "";
+
+		// Mountain reads README.md/CHANGELOG.md through the registry's Open VSX
+		// file endpoint when the product names no resource template.
+		const ViaMountain = async () => {
+			if (!ID || typeof Method !== "string" || Method.length === 0) {
+				return "";
+			}
+
+			if (Token?.isCancellationRequested === true) return "";
+
+			try {
+				const Text = await MountainInvoke(Method, [ID, Version]);
+
+				return typeof Text === "string" ? Text : "";
+			} catch {
+				return "";
+			}
+		};
+
 		let Subscription;
 
 		try {
-			if (typeof fetch !== "function") return "";
+			if (typeof fetch !== "function") return await ViaMountain();
 
 			if (Token?.isCancellationRequested === true) return "";
 
@@ -1508,7 +1573,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 				this.landProductService?.extensionsGallery?.resourceUrlTemplate;
 
 			if (typeof Template !== "string" || Template.length === 0) {
-				return "";
+				return await ViaMountain();
 			}
 
 			const URL = Template.replace(
@@ -1548,11 +1613,11 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 				Controller ? { signal: Controller.signal } : undefined,
 			);
 
-			if (!Response.ok) return "";
+			if (!Response.ok) return await ViaMountain();
 
 			return await Response.text();
 		} catch {
-			return "";
+			return await ViaMountain();
 		} finally {
 			try {
 				Subscription?.dispose?.();
