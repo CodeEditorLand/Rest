@@ -786,7 +786,7 @@ pub fn Write(
 
 	let mut Metadata:BTreeMap<String, serde_json::Value> = BTreeMap::new();
 
-	for (Key, Value) in [
+	for (Meta_Key, Value) in [
 		("program", serde_json::json!(super::Program::ID)),
 		("version", serde_json::json!(super::Program::Version)),
 		("selector", serde_json::json!(Assembled.Selector)),
@@ -808,7 +808,7 @@ pub fn Write(
 		("runtimePackages", serde_json::json!(Runtime.Modules.len())),
 		("runtimeUnavailable", serde_json::json!(Runtime.Unavailable.len())),
 	] {
-		Metadata.insert(Key.to_string(), Value);
+		Metadata.insert(Meta_Key.to_string(), Value);
 	}
 
 	let Input = Key::Of(&[
@@ -818,7 +818,7 @@ pub fn Write(
 		Assembled.Plan_Digest.as_bytes(),
 	]);
 
-	let Key = Hosted::Derivation::Fold_Key(&Input, &[]);
+	let Certificate_Key = Hosted::Derivation::Fold_Key(&Input, &[]);
 
 	let Certificate = Certificate {
 		Dependencies:Vec::new(),
@@ -828,7 +828,7 @@ pub fn Write(
 		Input:Input.clone(),
 		Inputs,
 		Invariants,
-		Key,
+		Key:Certificate_Key,
 		Machine:MachineVersion.to_string(),
 		Metadata,
 		Outputs,
