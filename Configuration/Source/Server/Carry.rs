@@ -42,7 +42,7 @@ pub fn Fn(From:&str, To:&str, Exclusions:&[&str]) -> anyhow::Result<usize> {
 		let Relative =
 			R!(Take_Ok_Or(Entry.path().strip_prefix(From), Each, _, continue));
 
-		let Text = Relative.to_string_lossy().replace('\\', "/");
+		let Text = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
 
 		if Exclusions.iter().any(|Each| !Each.is_empty() && Text.contains(Each))
 			|| crate::Classify::SourceType::Fn(&Text).is_typescript()

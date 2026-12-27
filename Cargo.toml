@@ -110,6 +110,7 @@ walkdir = { workspace = true }
 [build-dependencies]
 # --- Workspace crates ---
 Compositional = { workspace = true }
+Hosted = { workspace = true }
 Identity = { workspace = true }
 Syntactic = { workspace = true }
 

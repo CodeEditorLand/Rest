@@ -1,53 +1,33 @@
-//! # NLS::Replace::Format::Escape: escape a single-quoted string literal
+//! # NLS::Replace::Format::Escape: the body of a single-quoted JavaScript literal
 //!
 //! ## Contract
 //!
-//! - `Fn(<Value>) -> String`: escapes backslashes, single quotes and line
-//!   terminators for a single-quoted JavaScript string literal.
+//! - `Fn(<Value>) -> String`: the escaped body of a single-quoted JavaScript
+//!   string literal, without its surrounding quotes, rendered through OXC's
+//!   string-literal codegen so every character OXC escapes is escaped here too.
 //!
 //! ## Limits
 //!
-//! - Other characters are emitted unchanged.
+//! - The caller supplies the surrounding quotes; the result is not a complete
+//!   expression by itself.
 
-/// Escape a value for a single-quoted JavaScript string literal.
+/// The escaped body of a single-quoted JavaScript string literal.
 pub(crate) fn Fn(Value:&str) -> String {
-	let mut Out = Hosted::Text::Builder::Struct::New();
+	let mut Codegen = oxc_codegen::Codegen::new().with_options(
+		oxc_codegen::CodegenOptions {
+			single_quote:true,
 
-	for Each in Value.chars() {
-		match Each {
-			'\\' => {
-				Out.Text("\\\\");
-			},
+			..oxc_codegen::CodegenOptions::default()
+		},
+	);
 
-			'\'' => {
-				Out.Text("\\'");
-			},
+	Codegen.print_string(Value);
 
-			'\n' => {
-				Out.Text("\\n");
-			},
+	let Literal = Codegen.into_source_text();
 
-			'\r' => {
-				Out.Text("\\r");
-			},
-
-			'\t' => {
-				Out.Text("\\t");
-			},
-
-			'\u{2028}' => {
-				Out.Text("\\u2028");
-			},
-
-			'\u{2029}' => {
-				Out.Text("\\u2029");
-			},
-
-			_ => {
-				Out.Char(Each);
-			},
-		}
-	}
-
-	Out.Finish()
+	Literal
+		.strip_prefix('\'')
+		.and_then(|Each| Each.strip_suffix('\''))
+		.map(str::to_string)
+		.unwrap_or(Literal)
 }

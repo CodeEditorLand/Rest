@@ -16,7 +16,7 @@ pub fn Fn(Package:&Package, Path:&Path) -> bool {
 		return false;
 	};
 
-	let Text = Relative.to_string_lossy().replace('\\', "/");
+	let Text = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
 
 	let Matches = |Pattern_Text:&str| Pattern::Matches::Fn(&Text, Pattern_Text);
 

@@ -61,15 +61,10 @@ pub fn Fn(
 	}
 
 	if Path.starts_with(&Land.join("Element/Mountain")) {
-		if matches!(
-			std::env::var("TauriDev")
-				.ok()
-				.as_deref()
-				.map(str::trim)
-				.map(str::to_ascii_lowercase)
-				.as_deref(),
-			Some("1" | "true" | "on" | "yes")
-		) {
+		if std::env::var("TauriDev")
+			.ok()
+			.is_some_and(|Value| Hosted::Text::Truthy::Fn(&Value))
+		{
 			return None;
 		}
 

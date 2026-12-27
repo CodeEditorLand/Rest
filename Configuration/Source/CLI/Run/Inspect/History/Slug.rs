@@ -10,12 +10,12 @@
 
 /// The filename slug of a repo-relative path: `/` -> `_`, extension stripped.
 pub(super) fn Fn(Path:&str) -> String {
-	let Normalized = Path.trim_start_matches("./");
+	let Normalized = Hosted::Path::Module::Fn(Path);
 
 	let Stem = match Normalized.rsplit_once('.') {
 		Some((Before, After)) if !After.contains('/') => Before,
 
-		_ => Normalized,
+		_ => Normalized.as_str(),
 	};
 
 	Stem.replace('/', "_")

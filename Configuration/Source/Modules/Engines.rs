@@ -41,13 +41,11 @@ pub(in crate::Modules) fn Declares_Npm(Manifest:&serde_json::Value) -> bool {
 
 /// Whether one `engines.<Field>` constraint is a string.
 fn Declares_Field(Manifest:&serde_json::Value, Field:&str) -> bool {
-	let Some(Engines) =
-		Manifest.get("engines").and_then(|Each| Each.as_object())
-	else {
+	let Some(Engines) = R!(Manifest |> Key("engines") |> Objected) else {
 		return false;
 	};
 
-	Engines.get(Field).and_then(|Value| Value.as_str()).is_some()
+	R!(Engines |> Key(Field) |> Texted).is_some()
 }
 
 /// Warnings for declared engines the host versions do not satisfy.
@@ -58,17 +56,14 @@ pub(in crate::Modules) fn Check(
 
 	Npm:Option<&str>,
 ) -> Vec<String> {
-	let Some(Engines) =
-		Manifest.get("engines").and_then(|Each| Each.as_object())
-	else {
+	let Some(Engines) = R!(Manifest |> Key("engines") |> Objected) else {
 		return Vec::new();
 	};
 
 	let mut Warnings = Vec::new();
 
 	for (Field, Host) in [("node", Node), ("npm", Npm)] {
-		let Some(Range) = Engines.get(Field).and_then(|Each| Each.as_str())
-		else {
+		let Some(Range) = R!(Engines |> Key(Field) |> Texted) else {
 			continue;
 		};
 

@@ -76,19 +76,15 @@ pub(super) fn Fn(Chunks:&[Chunk], File:&str) -> Option<String> {
 			continue;
 		};
 
-		if Value.get("version").and_then(|Each| Each.as_u64()) != Some(3) {
+		if R!(Value |> Key("version") |> Numbered) != Some(3) {
 			continue;
 		}
 
-		let Some(Source_List) =
-			Value.get("sources").and_then(|Each| Each.as_array())
-		else {
+		let Some(Source_List) = R!(Value |> Key("sources") |> Listed) else {
 			continue;
 		};
 
-		let Some(Mappings) =
-			Value.get("mappings").and_then(|Each| Each.as_str())
-		else {
+		let Some(Mappings) = R!(Value |> Key("mappings") |> Texted) else {
 			continue;
 		};
 
@@ -100,32 +96,26 @@ pub(super) fn Fn(Chunks:&[Chunk], File:&str) -> Option<String> {
 			continue;
 		};
 
-		let Map_Names =
-			match Value.get("names").and_then(|Each| Each.as_array()) {
-				Some(List) => {
-					let Some(Names) = List
-						.iter()
-						.map(|Each| Each.as_str().map(str::to_string))
-						.collect::<Option<Vec<_>>>()
-					else {
-						continue;
-					};
+		let Map_Names = match R!(Value |> Key("names") |> Listed) {
+			Some(List) => {
+				let Some(Names) = List
+					.iter()
+					.map(|Each| Each.as_str().map(str::to_string))
+					.collect::<Option<Vec<_>>>()
+				else {
+					continue;
+				};
 
-					Names
-				},
+				Names
+			},
 
-				None => Vec::new(),
-			};
+			None => Vec::new(),
+		};
 
-		let Map_Contents = Value
-			.get("sourcesContent")
-			.and_then(|Each| Each.as_array())
-			.cloned();
+		let Map_Contents =
+			R!(Value |> Key("sourcesContent") |> Listed |> Clone);
 
-		let Root = Value
-			.get("sourceRoot")
-			.and_then(|Each| Each.as_str())
-			.unwrap_or("");
+		let Root = R!(Texted(Value, "sourceRoot", ""));
 
 		let mut Local:Vec<(usize, Segment)> = Vec::new();
 

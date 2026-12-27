@@ -42,7 +42,7 @@ pub fn Fn(Root:&Path) -> Vec<(PathBuf, String)> {
 
 		let Relative = R!(Path
 			.strip_prefix(Root)
-			.map(|Each| Each.to_string_lossy().replace('\\', "/"))
+			.map(|Each| Hosted::Path::Slash::Fn(&Each.to_string_lossy()))
 			|> Default);
 
 		if Is_Test::Fn(&Relative) {

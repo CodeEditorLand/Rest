@@ -10,7 +10,7 @@ pub(crate) fn Fn(Module:&str) -> Result<(), String> {
 		false => {},
 	}
 
-	let Replaced = Module.replace('\\', "/");
+	let Replaced = Hosted::Path::Slash::Fn(Module);
 
 	match Replaced.starts_with('/') {
 		true => {

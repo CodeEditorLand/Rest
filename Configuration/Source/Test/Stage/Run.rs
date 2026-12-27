@@ -70,7 +70,7 @@ pub async fn Fn(
 
 	let Rewritten = crate::Test::Stage::Rewrite::Fn(&Out, &Report.Compiled)?;
 
-	let Tests = Report.Compiled.iter().filter(|Each| Each.Test).count();
+	let Tests = R!(Counted(Report.Compiled, |Each| Each.Test));
 
 	let Helpers = Report.Compiled.len().saturating_sub(Tests);
 

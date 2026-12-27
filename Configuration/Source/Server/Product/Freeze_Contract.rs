@@ -36,18 +36,16 @@ pub(crate) fn Fn(
 		},
 
 		serde_json::Value::Object(Object) => {
-			let Provider = Object
-				.get("providerModule")
-				.or_else(|| Object.get("provider"))
-				.and_then(|Each| Each.as_str())?
-				.to_string();
+			let Provider = R!(Object
+				|> Key("providerModule")
+				|> Or_Else(|| Object.get("provider"))
+				|> Texted)?
+			.to_string();
 
 			let mut Exports:Vec<Substitute::Type::ExportBinding::Struct> =
 				Vec::new();
 
-			if let Some(Items) =
-				Object.get("exports").and_then(|Each| Each.as_array())
-			{
+			if let Some(Items) = R!(Object |> Key("exports") |> Listed) {
 				for Item in Items {
 					match Item {
 						serde_json::Value::String(Name) => {
@@ -61,19 +59,19 @@ pub(crate) fn Fn(
 						},
 
 						serde_json::Value::Object(Prop) => {
-							let Some(Original) = Prop
-								.get("original")
-								.and_then(|Each| Each.as_str())
-								.map(str::to_string)
+							let Some(Original) = R!(Prop
+								|> Key("original")
+								|> Texted
+								|> Map(str::to_string))
 							else {
 								continue;
 							};
 
-							let Replacement = Prop
-								.get("replacement")
-								.and_then(|Each| Each.as_str())
-								.map(str::to_string)
-								.unwrap_or_else(|| Original.clone());
+							let Replacement = R!(Prop
+								|> Key("replacement")
+								|> Texted
+								|> Map(str::to_string)
+								|> Or_Else(|| Original.clone()));
 
 							Exports.push(
 								Substitute::Type::ExportBinding::Struct {
@@ -89,21 +87,18 @@ pub(crate) fn Fn(
 				}
 			}
 
-			let IncludeDefault = Object
-				.get("includeDefault")
-				.and_then(|Each| Each.as_bool())
-				.unwrap_or(false);
+			let IncludeDefault = R!(Flagged(Object, "includeDefault", false));
 
-			let Identity = Object
-				.get("identity")
-				.and_then(|Each| Each.as_str())
-				.unwrap_or(Row.ID.as_str())
-				.to_string();
+			let Identity = R!(Object
+				|> Key("identity")
+				|> Texted
+				|> Or(Row.ID.as_str())
+				|> Genic);
 
-			let Surface = match Object
-				.get("surface")
-				.and_then(|Each| Each.as_str())
-				.unwrap_or("Export")
+			let Surface = match R!(Object
+				|> Key("surface")
+				|> Texted
+				|> Or("Export"))
 			{
 				"Registration" => Substitute::Type::Surface::Enum::Registration,
 

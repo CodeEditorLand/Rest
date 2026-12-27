@@ -6,7 +6,7 @@ pub fn Fn(Module:&str, Text:&str, Skip:bool, SkipUI:bool) -> Option<Effect> {
 		return None;
 	}
 
-	let Normalised = Module.replace('\\', "/");
+	let Normalised = Hosted::Path::Slash::Fn(Module);
 
 	let Table = Entries();
 

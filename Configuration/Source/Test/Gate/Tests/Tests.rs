@@ -2,6 +2,9 @@
 //!
 //! ## Contract
 //!
+//! - `Enabled_Is_Off_Unless_Explicitly_Set`: only `1`/`on`/`true`/`yes`
+//!   (trimmed, case-insensitive) enable the stage; unset, `0`, `off`, `false`,
+//!   `no` and any other value keep every test-stage behaviour off.
 //! - `Default_Root_Is_The_Common_Batch`: `Roots::Const` is
 //!   `vs/base/test/common` and passes validation; an unset/blank value parses
 //!   to that default.
@@ -29,7 +32,7 @@
 
 use std::path::Path;
 
-use super::{Exclude, Roots};
+use super::{Enabled, Exclude, Roots};
 
 fn Write(Root:&Path, Relative:&str, Text:&str) {
 	let Path = Root.join(Relative);
@@ -39,6 +42,23 @@ fn Write(Root:&Path, Relative:&str, Text:&str) {
 	}
 
 	std::fs::write(Path, Text).expect("fixture file");
+}
+
+#[test]
+fn Enabled_Is_Off_Unless_Explicitly_Set() {
+	for Off in ["", "0", "off", "false", "no", "2", "enabled", "trueish"] {
+		assert!(
+			!Enabled::Parse(Off),
+			"LandTestMode={Off:?} must keep test staging off"
+		);
+	}
+
+	for On in ["1", "on", "true", "yes", " TRUE ", "Yes", "ON"] {
+		assert!(
+			Enabled::Parse(On),
+			"LandTestMode={On:?} must enable test staging"
+		);
+	}
 }
 
 #[test]

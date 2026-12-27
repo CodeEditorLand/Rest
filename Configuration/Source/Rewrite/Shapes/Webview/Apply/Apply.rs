@@ -2,7 +2,7 @@
 
 /// Apply every webview transform owned by `Module`, or `None` when unowned.
 pub fn Fn(Module:&str, Text:&str) -> Option<Effect> {
-	let Normal = Module.replace('\\', "/");
+	let Normal = Hosted::Path::Slash::Fn(Module);
 
 	match Normal.ends_with(Pre_Index_Suffix) {
 		true => Some(Apply_Pre_Index(Text)),

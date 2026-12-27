@@ -16,7 +16,7 @@ use crate::Layout;
 pub(crate) fn Fn(File:&std::path::Path) -> &'static [&'static str] {
 	// Normalise the separator: the tree is walked with the host's path
 	// separator, and the side rules are written with `/`.
-	let Text = File.to_string_lossy().replace('\\', "/");
+	let Text = Hosted::Path::Slash::Fn(&File.to_string_lossy());
 
 	if Text.contains("/node/") || Text.contains("/electron-main/") {
 		return &["Node"];

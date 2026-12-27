@@ -32,7 +32,7 @@ pub fn Fn(Options:&Options::Struct) -> Vec<Vec<String>> {
 
 			let Path = Entry.path().display().to_string();
 
-			let Normalised = Path.replace('\\', "/");
+			let Normalised = Hosted::Path::Slash::Fn(&Path);
 
 			match Options.Exclude.iter().any(|Exclude| {
 				!Exclude.is_empty() && Normalised.contains(Exclude)

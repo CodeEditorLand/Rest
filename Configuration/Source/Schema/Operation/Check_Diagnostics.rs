@@ -10,8 +10,7 @@ pub(crate) fn Fn<T:std::fmt::Display>(
 		return Ok(());
 	}
 
-	let Errors:Vec<String> =
-		Diagnostics.iter().map(|Each| Each.to_string()).collect();
+	let Errors:Vec<String> = R!(Texted_List(Diagnostics));
 
 	Err(format!("{}: parse errors: {}", Path.display(), Errors.join("; ")))
 }

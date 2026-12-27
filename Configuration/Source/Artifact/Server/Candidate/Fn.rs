@@ -135,7 +135,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 	// exists to mislead. One difference, expressed where the difference
 	// lives.
 	.filter(|Each| {
-		!Each.To.replace('\\', "/").ends_with("/serve.js")
+		!Hosted::Path::Slash::Fn(&Each.To).ends_with("/serve.js")
 			|| crate::Server::Gate::Product::Fn().Serves()
 	})
 	.collect()

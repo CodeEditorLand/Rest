@@ -129,7 +129,7 @@ impl Plan {
 
 			let Target = Placement.Target.strip_prefix(Root).ok()?;
 
-			let Prefix = Target.to_string_lossy().replace('\\', "/");
+			let Prefix = Hosted::Path::Slash::Fn(&Target.to_string_lossy());
 
 			if Prefix.is_empty() || !Safe_Relative(&Prefix) {
 				return None;
@@ -161,7 +161,8 @@ impl Plan {
 					continue;
 				}
 
-				let Relative = Relative.to_string_lossy().replace('\\', "/");
+				let Relative =
+					Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
 
 				if Relative.is_empty() || !Safe_Relative(&Relative) {
 					return None;
@@ -401,7 +402,7 @@ fn HostLibc() -> &'static str {
 /// Whether a relative path carries a declared exclusion, identical to
 /// `Artifact::Copy::Excluded::Fn`.
 fn Excluded(Relative:&Path, Patterns:&[String]) -> bool {
-	let Text = Relative.to_string_lossy().replace('\\', "/");
+	let Text = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
 
 	Patterns.iter().any(|Each| {
 		if Each.is_empty() {
@@ -613,7 +614,7 @@ fn Collect_Sources(Root:&Path, Directory:&Path, Out:&mut Vec<String>) {
 			Collect_Sources(Root, &Path, Out);
 		} else if Name.ends_with(".rs") {
 			if let Ok(Relative) = Path.strip_prefix(Root) {
-				Out.push(Relative.to_string_lossy().replace('\\', "/"));
+				Out.push(Hosted::Path::Slash::Fn(&Relative.to_string_lossy()));
 			}
 		}
 	}

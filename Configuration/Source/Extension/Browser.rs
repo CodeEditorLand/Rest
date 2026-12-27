@@ -49,7 +49,7 @@
 /// module under `out/` (or `<prefix>/out/`), or `None` when the entry is not a
 /// bundle target or no compiled module exists for it.
 pub fn Entry(Directory:&Path, Entry:&str) -> Option<PathBuf> {
-	let Relative = Entry.trim_start_matches("./").replace('\\', "/");
+	let Relative = Hosted::Path::Module::Fn(Entry);
 
 	let (Prefix, Tail) = match Relative.strip_prefix("dist/browser/") {
 		Some(Tail) => ("", Tail),
@@ -91,7 +91,7 @@ pub fn Entry(Directory:&Path, Entry:&str) -> Option<PathBuf> {
 /// The file a declared browser entry names: `<entry>.js` when the manifest
 /// omits the suffix, otherwise the declared path.
 pub fn Target(Directory:&Path, Entry:&str) -> PathBuf {
-	let Relative = Entry.trim_start_matches("./").replace('\\', "/");
+	let Relative = Hosted::Path::Module::Fn(Entry);
 
 	let Relative = match Relative.ends_with(".js") {
 		true => Relative,
@@ -141,9 +141,7 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 			Err(_) => continue,
 		};
 
-		let Some(Entry_Text) =
-			Parsed.get("browser").and_then(|Each| Each.as_str())
-		else {
+		let Some(Entry_Text) = R!(Parsed |> Key("browser") |> Texted) else {
 			continue;
 		};
 
@@ -301,8 +299,7 @@ fn Package_Entry(Directory:&Path) -> Option<PathBuf> {
 
 	let Parsed:Value = serde_json::from_str(&Text).ok()?;
 
-	let Main =
-		Parsed.get("main").and_then(|Each| Each.as_str()).unwrap_or("index.js");
+	let Main = R!(Texted(Parsed, "main", "index.js"));
 
 	let Candidate = Directory.join(Main);
 

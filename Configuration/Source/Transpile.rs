@@ -50,8 +50,7 @@ pub fn Fn(
 	let Semantic = SemanticBuilder::new().with_enum_eval(true).build(&Program);
 
 	if Semantic.diagnostics.has_errors() {
-		let Messages:Vec<String> =
-			Semantic.diagnostics.iter().map(|Each| Each.to_string()).collect();
+		let Messages:Vec<String> = R!(Texted_List(Semantic.diagnostics));
 
 		return Err(format!(
 			"Cannot compile {FilePath}: semantic errors: {}",
@@ -88,8 +87,7 @@ pub fn Fn(
 		.build_with_scoping(Scoping, &mut Program);
 
 	if Built.diagnostics.has_errors() {
-		let Messages:Vec<String> =
-			Built.diagnostics.iter().map(|Each| Each.to_string()).collect();
+		let Messages:Vec<String> = R!(Texted_List(Built.diagnostics));
 
 		return Err(format!(
 			"Cannot compile {FilePath}: transform errors: {}",

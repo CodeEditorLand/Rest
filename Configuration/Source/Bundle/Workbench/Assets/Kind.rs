@@ -24,7 +24,7 @@
 /// The manifest kind of one compiled-tree-relative path when it is a runtime
 /// asset to copy, or `None`.
 pub fn Fn(Relative:&str) -> Option<&'static str> {
-	let Normalised = Relative.replace('\\', "/");
+	let Normalised = Hosted::Path::Slash::Fn(Relative);
 
 	let Lower = Normalised.to_ascii_lowercase();
 

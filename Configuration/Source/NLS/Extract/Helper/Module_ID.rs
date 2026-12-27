@@ -14,7 +14,7 @@
 pub(crate) fn Fn(Root:&Path, Path:&Path) -> String {
 	let Relative = Path.strip_prefix(Root).unwrap_or(Path);
 
-	let Text = Relative.to_string_lossy().replace('\\', "/");
+	let Text = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
 
 	let Extension = crate::Classify::Extension::Fn(Path).unwrap_or("");
 

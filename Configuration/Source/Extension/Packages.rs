@@ -251,9 +251,8 @@ fn Runtime_Dependencies() -> Vec<(String, String)> {
 			continue;
 		};
 
-		let Some(Map) = Parsed
-			.get("landRuntimeDependencies")
-			.and_then(|Each| Each.as_object())
+		let Some(Map) =
+			R!(Parsed |> Key("landRuntimeDependencies") |> Objected)
 		else {
 			continue;
 		};

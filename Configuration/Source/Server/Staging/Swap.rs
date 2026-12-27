@@ -37,7 +37,7 @@ pub fn Fn(Final:&str, Staging:&str, Previous:&str) -> anyhow::Result<()> {
 					Ok(()) => {},
 
 					Err(Why) => {
-						eprintln!(
+						Hosted::BestEffort_Stderr!(
 							"warn: previous tree {Previous} not removed: {Why}"
 						);
 					},

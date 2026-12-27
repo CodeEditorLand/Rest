@@ -30,7 +30,13 @@ impl Const {
 				}
 			},
 
-			Self::Text(Each) => format!("{Each:?}"),
+			Self::Text(Each) => {
+				let mut Codegen = oxc_codegen::Codegen::new();
+
+				Codegen.print_string(Each);
+
+				Codegen.into_source_text()
+			},
 
 			Self::Null => String::from("null"),
 

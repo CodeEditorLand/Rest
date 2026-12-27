@@ -38,7 +38,7 @@ pub(in crate::Bundle::Workbench) fn Fn(
 			anyhow!("asset relative {}: {Cause}", Path.display())
 		})?;
 
-		let Relative = Relative.to_string_lossy().replace('\\', "/");
+		let Relative = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
 
 		let Some(Kind) = super::Kind::Fn(&Relative) else {
 			continue;

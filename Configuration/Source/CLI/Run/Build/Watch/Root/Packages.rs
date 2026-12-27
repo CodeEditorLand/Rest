@@ -21,19 +21,19 @@ pub fn Fn(Land:&Path) -> Vec<Package> {
 			Ok(Text) => {
 				match serde_json::from_str::<serde_json::Value>(&Text) {
 					Ok(Value) => {
-						Value
-							.get("tasks")
-							.and_then(|Each| Each.get("prepublishOnly"))
-							.and_then(|Each| Each.get("inputs"))
-							.and_then(|Each| Each.as_array())
-							.map(|Each| {
-								Each.iter()
-									.filter_map(|Each| {
-										Each.as_str().map(str::to_string)
-									})
-									.collect()
-							})
-							.unwrap_or_default()
+						R!(Value
+							|> Key("tasks")
+							|> Child("prepublishOnly")
+							|> Child("inputs")
+							|> Listed)
+						.map(|Each| {
+							Each.iter()
+								.filter_map(|Each| {
+									Each.as_str().map(str::to_string)
+								})
+								.collect()
+						})
+						.unwrap_or_default()
 					},
 
 					Err(_) => Vec::new(),
@@ -62,16 +62,15 @@ pub fn Fn(Land:&Path) -> Vec<Package> {
 			continue;
 		};
 
-		let Some(Name) = Value.get("name").and_then(|Each| Each.as_str())
-		else {
+		let Some(Name) = R!(Value |> Key("name") |> Texted) else {
 			continue;
 		};
 
-		if Value
-			.get("scripts")
-			.and_then(|Each| Each.get("prepublishOnly"))
-			.and_then(|Each| Each.as_str())
-			.is_some()
+		if R!(Value
+			|> Key("scripts")
+			|> Child("prepublishOnly")
+			|> Texted)
+		.is_some()
 		{
 			Out.push(Package {
 				Name:Name.to_string(),

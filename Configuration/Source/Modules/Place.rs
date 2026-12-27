@@ -405,11 +405,9 @@ fn Candidate_At(Directory:PathBuf, Root:bool) -> Option<Candidate> {
 		.ok()
 		.and_then(|Raw| serde_json::from_str::<serde_json::Value>(&Raw).ok());
 
-	let Version = Manifest
-		.as_ref()
-		.and_then(|Parsed| Parsed.get("version"))
-		.and_then(|Each| Each.as_str())
-		.map(str::to_string);
+	let Version = Manifest.as_ref().and_then(
+		|Parsed| R!(Parsed |> Key("version") |> Texted |> Map(str::to_string)),
+	);
 
 	Some(Candidate { Directory, RealDirectory, Version, Manifest, Root })
 }
@@ -793,8 +791,7 @@ pub(crate) fn Plan(
 			let mut Best:Option<usize> = None;
 
 			for Child in &Relevant {
-				let Count =
-					Relevant.iter().filter(|Each| *Each == Child).count();
+				let Count = R!(Counted(Relevant, |Each| *Each == Child));
 
 				Best = match Best {
 					None => Some(*Child),
@@ -1100,9 +1097,9 @@ fn Intern(
 	let Package = Candidate
 		.Manifest
 		.as_ref()
-		.and_then(|Parsed| Parsed.get("name"))
-		.and_then(|Each| Each.as_str())
-		.map(str::to_string)
+		.and_then(
+			|Parsed| R!(Parsed |> Key("name") |> Texted |> Map(str::to_string)),
+		)
 		.unwrap_or_else(|| Name.to_string());
 
 	Nodes.push(Node {
@@ -1137,15 +1134,15 @@ fn Intern(
 fn Unwrap_Facade(Candidate:&Candidate) -> Option<Candidate> {
 	let Parsed = Candidate.Manifest.as_ref()?;
 
-	let Main = Parsed.get("main")?.as_str()?.trim();
+	let Main = R!(Parsed |> Key("main") |> Texted)?.trim();
 
-	let Relative = Main.trim_start_matches("./");
+	let Relative = Hosted::Path::Module::Fn(Main);
 
 	if Relative.is_empty() || Relative.contains("..") {
 		return None;
 	}
 
-	let Dependencies = Parsed.get("dependencies")?.as_object()?;
+	let Dependencies = R!(Parsed |> Key("dependencies") |> Objected)?;
 
 	if Dependencies.len() != 1 {
 		return None;

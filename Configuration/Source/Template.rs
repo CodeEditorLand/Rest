@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `L! { local R }`: declares Rest's local `T!` lexeme inheriting the shared
+//! - `L! { local R }`: declares Rest's local `R!` lexeme inheriting the shared
 //!   Factory lexicon; no crate-specific shapes are declared.
 //!
 //! ## Limits

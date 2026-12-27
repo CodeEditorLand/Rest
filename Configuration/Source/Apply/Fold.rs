@@ -30,7 +30,7 @@ pub fn Fn(Root:&Path, Defines:&[crate::Define::Rule::Struct]) -> Report {
 
 		let Module = R!(Path
 			.strip_prefix(Root)
-			.map(|Each| Each.to_string_lossy().replace('\\', "/"))
+			.map(|Each| Hosted::Path::Slash::Fn(&Each.to_string_lossy()))
 			|> Default);
 
 		match crate::Define::Fn::Fn(&Text, &Module, Defines) {

@@ -264,7 +264,9 @@ pub(crate) fn Enabled() -> bool {
 /// on.
 pub(crate) fn Trace(Context:&Context, What:&str) {
 	if Context.Limits.Trace {
-		eprintln!("[land-reactor-build] rest-build-cache {What}");
+		Hosted::BestEffort_Stderr!(
+			"[land-reactor-build] rest-build-cache {What}"
+		);
 	}
 }
 
@@ -487,7 +489,7 @@ pub(crate) fn Report() {
 
 	let Totals = Global_Counters().Snapshot();
 
-	eprintln!(
+	Hosted::BestEffort_Stderr!(
 		"[land-reactor-build] rest-build-cache hits={} misses={} repairs={} \
 		 pruned={} (evicted={} temps={} objects={})",
 		Totals.Hits,

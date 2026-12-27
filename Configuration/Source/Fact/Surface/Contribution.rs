@@ -34,7 +34,7 @@ pub fn From(
 	Relative:&str,
 ) -> Vec<Store::Inventory::Surface::Type> {
 	let Contributes = R!(Let_Some(
-		Manifest.get("contributes").and_then(|Each| Each.as_object()),
+		R!(Manifest |> Key("contributes") |> Objected),
 		Contributes,
 		{
 			return Vec::new();

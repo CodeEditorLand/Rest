@@ -79,7 +79,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
 
 		let mut Comment = Hosted::Text::Builder::Struct::New();
 
-		let Label = Each.to_string_lossy().replace('\\', "/");
+		let Label = Hosted::Path::Slash::Fn(&Each.to_string_lossy());
 
 		Comment.Text("/* ").Text(&Label).Text(" */");
 

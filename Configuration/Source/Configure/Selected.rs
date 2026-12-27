@@ -33,7 +33,7 @@ pub fn Fn(
 
 	Text:&str,
 ) -> Result<Option<String>, Vec<String>> {
-	let Normalised = Module.replace('\\', "/");
+	let Normalised = Hosted::Path::Slash::Fn(Module);
 
 	let Chosen = Selections.iter().find(|Each| {
 		Normalised == Each.Module

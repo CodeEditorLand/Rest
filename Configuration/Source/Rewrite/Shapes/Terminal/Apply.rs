@@ -2,7 +2,7 @@
 
 /// Replace `_connectToDirectProxy` with the `_localPtyService` body.
 pub fn Fn(Module:&str, Text:&str) -> Option<Effect> {
-	if !Module.replace('\\', "/").ends_with(Module_Suffix) {
+	if !Hosted::Path::Slash::Fn(Module).ends_with(Module_Suffix) {
 		return None;
 	}
 

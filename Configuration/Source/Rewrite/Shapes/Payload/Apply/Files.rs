@@ -16,7 +16,7 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 	Paths.sort();
 
 	for Path in Paths {
-		let Module = Path.to_string_lossy().replace('\\', "/");
+		let Module = Hosted::Path::Slash::Fn(&Path.to_string_lossy());
 
 		// The webview shell is HTML, which the module pass never walks: apply
 		// the iframe shell patches here (wire-level, so `DisableUIFixes` does

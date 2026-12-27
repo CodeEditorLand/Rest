@@ -95,7 +95,7 @@ pub(super) fn Fn(Base:&Path) -> Vec<Found> {
 
 			Manifest,
 
-			Path:R!(Directory |> Lossy).replace('\\', "/"),
+			Path:Hosted::Path::Slash::Fn(&Directory.to_string_lossy()),
 		})
 	})
 	.collect()

@@ -193,7 +193,7 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 /// by `product.json` omitting `reportIssueUrl`, so the modules stay compiled
 /// and only the service registrations (and upstream-gated contributions) run.
 fn Retained(Selection:&Disable::Selection::Struct) -> bool {
-	let Module = Selection.Module.replace('\\', "/");
+	let Module = Hosted::Path::Slash::Fn(&Selection.Module);
 
 	Module.ends_with("/workbench/contrib/issue/browser/issue.contribution.js")
 		|| Module.ends_with(

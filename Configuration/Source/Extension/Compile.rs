@@ -125,8 +125,7 @@ async fn Run(
 		let mut Entries:Vec<String> = Vec::new();
 
 		for Field in ["main", "browser"] {
-			if let Some(Text) = Parsed.get(Field).and_then(|Each| Each.as_str())
-			{
+			if let Some(Text) = Hosted::JSON::Field::Str::Fn(&Parsed, Field) {
 				let Text = Text.trim().to_string();
 
 				if !Text.is_empty() && !Entries.contains(&Text) {
@@ -136,7 +135,7 @@ async fn Run(
 		}
 
 		for Entry in Entries {
-			let Relative = Entry.trim_start_matches("./").to_string();
+			let Relative = Hosted::Path::Module::Fn(&Entry);
 
 			if Relative.is_empty() {
 				continue;
@@ -288,17 +287,17 @@ fn Server_Project(Directory:&Path) -> Option<Server_Tree> {
 
 	let Parsed:Value = serde_json::from_str(&Raw).ok()?;
 
-	let Main = Parsed.get("main")?.as_str()?.trim();
+	let Main = R!(Parsed |> Key("main") |> Texted)?.trim();
 
-	let Relative = Main.trim_start_matches("./");
+	let Relative = Hosted::Path::Module::Fn(Main);
 
 	if Relative.is_empty() {
 		return None;
 	}
 
-	let (Source, Output) = Roots::Fn(&Server, Relative)?;
+	let (Source, Output) = Roots::Fn(&Server, &Relative)?;
 
-	Some(Server_Tree { Source, Output, Entry:Server.join(Relative) })
+	Some(Server_Tree { Source, Output, Entry:Server.join(&Relative) })
 }
 
 /// Lexically normalized absolute key for one output tree, independent of
@@ -488,7 +487,7 @@ async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
 		}
 
 		for Entry in Entries {
-			let Relative = Entry.trim_start_matches("./").to_string();
+			let Relative = Hosted::Path::Module::Fn(&Entry);
 
 			if Relative.is_empty() {
 				continue;

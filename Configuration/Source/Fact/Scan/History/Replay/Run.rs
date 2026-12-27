@@ -33,9 +33,9 @@ pub fn Fn(
 	let Resumed:Option<String> = std::fs::read_to_string(Cursor)
 		.ok()
 		.and_then(|Text| serde_json::from_str::<serde_json::Value>(&Text).ok())
-		.and_then(|Value| {
-			Value.get("Rev").and_then(|Each| Each.as_str()).map(str::to_string)
-		});
+		.and_then(
+			|Value| R!(Value |> Key("Rev") |> Texted |> Map(str::to_string)),
+		);
 
 	let mut Memo:BBTreeMap<String, super::super::Contract::Receipt::Struct> =
 		BBTreeMap::new();

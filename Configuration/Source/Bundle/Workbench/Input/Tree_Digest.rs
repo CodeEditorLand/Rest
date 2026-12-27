@@ -29,7 +29,7 @@ pub(in crate::Bundle::Workbench) fn Fn(Root:&Path) -> Result<String> {
 			anyhow!("tree relative {}: {Cause}", Path.display())
 		})?;
 
-		let Relative = Relative.to_string_lossy().replace('\\', "/");
+		let Relative = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
 
 		let Bytes = std::fs::read(Path).map_err(|Cause| {
 			anyhow!("tree read {}: {Cause}", Path.display())

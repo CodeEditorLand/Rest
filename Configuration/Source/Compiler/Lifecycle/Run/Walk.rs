@@ -48,7 +48,7 @@ pub fn Fn(
 
 				let Text = Path.to_string_lossy();
 
-				let Normalised = Text.replace('\\', "/");
+				let Normalised = Hosted::Path::Slash::Fn(&Text);
 
 				// The declared exclusions, applied where the files are
 				// chosen. Substring match on the slash-normalised full path,

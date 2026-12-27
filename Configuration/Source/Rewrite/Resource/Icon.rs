@@ -40,7 +40,7 @@ pub mod ThemeMarker;
 /// The chain is appended to the expression that joins the rules, so the URLs
 /// are rewritten as the CSS is produced rather than after it is written.
 pub fn Fn(Text:&str, FilePath:&str) -> Outcome {
-	let Normalised = FilePath.replace('\\', "/");
+	let Normalised = Hosted::Path::Slash::Fn(FilePath);
 
 	match Normalised.ends_with("iconsStyleSheet.js")
 		|| Normalised.ends_with("fileIconThemeData.js")

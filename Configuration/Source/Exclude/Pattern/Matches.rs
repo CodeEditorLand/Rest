@@ -12,7 +12,7 @@
 
 /// Whether one module path matches one pattern, as a glob.
 pub fn Fn(Module:&str, Pattern:&str) -> bool {
-	PathMatch::Fn(&Module.replace('\\', "/"), Pattern)
+	PathMatch::Fn(&Hosted::Path::Slash::Fn(Module), Pattern)
 }
 
 use super::PathMatch;

@@ -26,8 +26,9 @@ pub(in crate::Reach::Explore) fn Fn(Base:&Path) -> Result<Graph> {
 		let Rel = Path
 			.strip_prefix(Base)
 			.unwrap_or(Path)
-			.to_string_lossy()
-			.replace('\\', "/");
+			.to_string_lossy();
+
+		let Rel = Hosted::Path::Slash::Fn(&Rel);
 
 		if Rel.ends_with(".test.ts")
 			|| Rel.contains("/test/")
