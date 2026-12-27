@@ -227,8 +227,8 @@ sequenceDiagram
     REST-->>MAINTAIN: land.rest.bundle.v1 manifest
 ```
 
-- **Request.** `BuildId`, `Profile`, `Route`, `Variant`, `Mode`, `Entry`,
-  `BaseUrl`, `Shims`, `Overlays`, optional `Minify`, `Defines`, `Externals`,
+- **Request.** `BuildID`, `Profile`, `Route`, `Variant`, `Mode`, `Entry`,
+  `BaseURL`, `Shims`, `Overlays`, optional `Minify`, `Defines`, `Externals`,
   `SourceDigest`, `CacheKey`, and `OutDir`.
 - **Variant entry.** `electron` maps to
   `Target/Microsoft/VSCode/out/vs/code/electron-browser/workbench/workbench.js`;
@@ -243,7 +243,7 @@ sequenceDiagram
   producer, profile, route, variant, mode, base, entry, shims, overlays, every
   bundle file with its byte length and SHA-256, the runtime roots, and the input
   digests.
-- **Runtime roots.** `vscodeFileRoot` is the normalised request `baseUrl` (the
+- **Runtime roots.** `vscodeFileRoot` is the normalised request `baseURL` (the
   bundle mount under /RestBundle/<variant>/); `workerBase`, `nls`, and `product`
   keep naming the compiled tree at /Static/Application/.
 - **Publishing.** The bundle is written into a sibling staging directory and

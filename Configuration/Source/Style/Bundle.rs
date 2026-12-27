@@ -64,7 +64,7 @@ pub fn Fn(
 
 use std::path::Path;
 
-use Syntactic::TypeScript::Oxc::Css::{
+use Syntactic::TypeScript::Oxc::CSS::{
 	bundler::{Bundler, FileProvider},
 	stylesheet::{MinifyOptions, ParserOptions, PrinterOptions},
 	targets::Targets,

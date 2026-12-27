@@ -9,7 +9,7 @@ pub struct Struct {
 	pub Map:Option<String>,
 }
 
-use Syntactic::TypeScript::Oxc::Css::{
+use Syntactic::TypeScript::Oxc::CSS::{
 	stylesheet::{MinifyOptions, ParserOptions, PrinterOptions, StyleSheet},
 	targets::Targets,
 };

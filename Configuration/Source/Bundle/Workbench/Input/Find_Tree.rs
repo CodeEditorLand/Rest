@@ -13,7 +13,7 @@
 
 /// Resolve the compiled tree from the working directory's known layouts.
 pub(in crate::Bundle::Workbench) fn Fn() -> Result<PathBuf> {
-	let Cwd = std::env::current_dir()
+	let CWD = std::env::current_dir()
 		.map_err(|Each| anyhow!("working directory: {Each}"))?;
 
 	let Candidates = [
@@ -23,7 +23,7 @@ pub(in crate::Bundle::Workbench) fn Fn() -> Result<PathBuf> {
 	];
 
 	for Candidate in Candidates {
-		let Path = Cwd.join(Candidate);
+		let Path = CWD.join(Candidate);
 
 		if Path.is_dir() {
 			return Ok(Path);
@@ -34,7 +34,7 @@ pub(in crate::Bundle::Workbench) fn Fn() -> Result<PathBuf> {
 		"compiled workbench tree not found; tried {}",
 		Candidates
 			.iter()
-			.map(|Each| Cwd.join(Each).display().to_string())
+			.map(|Each| CWD.join(Each).display().to_string())
 			.collect::<Vec<_>>()
 			.join(", ")
 	);

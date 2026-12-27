@@ -303,9 +303,9 @@ impl Context {
 			return None;
 		}
 
-		let Cwd = std::env::current_dir().ok()?;
+		let CWD = std::env::current_dir().ok()?;
 
-		let Workspace = Workspace_Root(&Cwd).unwrap_or(Cwd);
+		let Workspace = Workspace_Root(&CWD).unwrap_or(CWD);
 
 		let Target = PathBuf::from(std::env::var_os("OUT_DIR")?);
 
@@ -328,9 +328,9 @@ impl Context {
 			return None;
 		}
 
-		let Cwd = std::env::current_dir().ok()?;
+		let CWD = std::env::current_dir().ok()?;
 
-		let Workspace = Workspace_Root(&Cwd).unwrap_or(Cwd);
+		let Workspace = Workspace_Root(&CWD).unwrap_or(CWD);
 
 		Some(Self {
 			Dir:Self::Dir_Of(&Workspace),
@@ -690,7 +690,7 @@ fn Generator_Tag() -> &'static str {
 
 			let Workspace = std::env::current_dir()
 				.ok()
-				.and_then(|Cwd| Workspace_Root(&Cwd));
+				.and_then(|CWD| Workspace_Root(&CWD));
 
 			let Lock = Workspace
 				.as_deref()

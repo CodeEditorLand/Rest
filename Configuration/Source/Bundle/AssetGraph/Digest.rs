@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(&[Node]) -> String`: lowercase SHA-256 over the canonical metadata
-//!   line of every node in order - `Path`, `Kind`, `Mime`, `Route`, `Bytes` and
+//!   line of every node in order - `Path`, `Kind`, `MIME`, `Route`, `Bytes` and
 //!   `SHA256` (or `-` when absent), NUL-separated and newline-terminated.
 //!
 //! ## Limits
@@ -25,7 +25,7 @@ pub(crate) fn Fn(Nodes:&[Node]) -> String {
 
 		Material.push('\0');
 
-		Material.push_str(&Node.Mime);
+		Material.push_str(&Node.MIME);
 
 		Material.push('\0');
 

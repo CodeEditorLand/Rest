@@ -724,7 +724,7 @@ Rest Model
 Rest Fact
 
 # history: replay one file's revisions over the pinned Editor's git history
-Rest History src/vs/code/electron-main/app.ts --Json
+Rest History src/vs/code/electron-main/app.ts --JSON
 
 # server: compile the VS Code tree, place what it runs with, swap it in
 Product=Server Rest Server

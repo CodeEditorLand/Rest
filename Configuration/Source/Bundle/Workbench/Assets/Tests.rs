@@ -247,7 +247,7 @@ fn Manifest_Of(Files:Vec<File>, Assets:Vec<Asset>) -> Manifest {
 
 			WorkerBase:"/Worker.js".to_string(),
 
-			Nls:"/Static/Application/vs/nls.js".to_string(),
+			NLS:"/Static/Application/vs/nls.js".to_string(),
 
 			Product:"/Static/Application/product.json".to_string(),
 		},
@@ -297,7 +297,7 @@ fn manifest_declares_assets_additively_and_preserves_runtime_urls() {
 
 	assert_eq!(Declared.Runtime.WorkerBase, "/Worker.js");
 
-	assert_eq!(Declared.Runtime.Nls, "/Static/Application/vs/nls.js");
+	assert_eq!(Declared.Runtime.NLS, "/Static/Application/vs/nls.js");
 
 	assert_eq!(Declared.Runtime.Product, "/Static/Application/product.json");
 

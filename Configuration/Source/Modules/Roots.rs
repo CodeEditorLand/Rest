@@ -15,9 +15,9 @@
 /// The `node_modules` directories on the path from the working directory to
 /// the filesystem root that exist.
 pub(crate) fn Fn() -> Vec<PathBuf> {
-	let Cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::new());
+	let CWD = std::env::current_dir().unwrap_or_else(|_| PathBuf::new());
 
-	From(&Cwd)
+	From(&CWD)
 }
 
 /// The existing `node_modules` directories on the path from `Start` to the

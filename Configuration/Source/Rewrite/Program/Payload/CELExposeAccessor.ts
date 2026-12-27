@@ -91,7 +91,7 @@
  *   (creating the `TestCoverage` on first append). The constructed
  *   `TestCoverage`'s `getCoverageDetails(ID, TestID, Token)` relays through
  *   `MountainIPCInvoke` `cocoon:request` method `test.getCoverageDetails`
- *   (`{ coverageId, testId }`) to Cocoon's `ExtHostTesting.$getCoverageDetails`
+ *   (`{ coverageID, testID }`) to Cocoon's `ExtHostTesting.$getCoverageDetails`
  *   reverse route and deserializes the returned detail DTOs with
  *   `CoverageDetails.deserialize`; a missing bridge or failed request answers
  *   `[]`.
@@ -121,10 +121,10 @@
  *   read the workbench notebook documents/editors, exchange renderer
  *   messages and drive notebook UI without re-implementing the service
  *   surface.
- * - `AiSettingsSearch` exposes `IAiSettingsSearchService` from
+ * - `AISettingsSearch` exposes `IAiSettingsSearchService` from
  *   `vs/workbench/services/aiSettingsSearch/common/aiSettingsSearch.js` so
  *   Sky's search bridge can wrap `startSearch` (dispatching Mountain's
- *   `startAiSettingsSearch` effect) and feed `handleSearchResult` from
+ *   `startAISettingsSearch` effect) and feed `handleSearchResult` from
  *   `sky://aiSettingsSearch/result`.
  *   `InlineCompletionsUnification`/`InlineCompletionsUnificationService`
  *   expose `IInlineCompletionsUnificationService` from
@@ -517,7 +517,7 @@ export const ExposeAccessor = (InstantiationService) => {
 		globalThis.__CEL_SERVICES__ = {
 			Activity: Resolve(InstantiationService, IActivityService),
 
-			AiSettingsSearch: Resolve(
+			AISettingsSearch: Resolve(
 				InstantiationService,
 
 				IAiSettingsSearchService,
@@ -535,14 +535,14 @@ export const ExposeAccessor = (InstantiationService) => {
 
 					if (!Task?.coverage) return false;
 
-					const UriIdentity = Resolve(
+					const URIIdentity = Resolve(
 						InstantiationService,
 
 						IUriIdentityService,
 					);
 
 					const Deserialized = IFileCoverage.deserialize(
-						UriIdentity,
+						URIIdentity,
 
 						Coverage,
 					);
@@ -559,7 +559,7 @@ export const ExposeAccessor = (InstantiationService) => {
 
 								TaskID,
 
-								UriIdentity,
+								URIIdentity,
 
 								{
 									getCoverageDetails: (
@@ -574,9 +574,9 @@ export const ExposeAccessor = (InstantiationService) => {
 												"test.getCoverageDetails",
 
 												{
-													coverageId: ID,
+													coverageID: ID,
 
-													testId: TestID ?? null,
+													testID: TestID ?? null,
 												},
 											],
 										)
@@ -1036,7 +1036,7 @@ export const ExposeAccessor = (InstantiationService) => {
 
 			ToDisposable: toDisposable,
 
-			TreeViewByViewId: (ViewID) => {
+			TreeViewByViewID: (ViewID) => {
 				try {
 					return (
 						Registry.as(ViewsRegistryID)?.getView?.(ViewID)
@@ -1057,7 +1057,7 @@ export const ExposeAccessor = (InstantiationService) => {
 			// `webview.customEditor.undo`/`.redo` effects.
 			UndoRedo: Resolve(InstantiationService, IUndoRedoService),
 
-			UriIdentity: Resolve(InstantiationService, IUriIdentityService),
+			URIIdentity: Resolve(InstantiationService, IUriIdentityService),
 
 			// The workbench's OWN VSBuffer class. Channel shims that emit
 			// `ReadableStreamEventPayload<VSBuffer>` (Wind's

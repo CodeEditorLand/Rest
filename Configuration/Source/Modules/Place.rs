@@ -36,8 +36,8 @@
 //!   to an extension by the requiring file's path; a shared
 //!   `extensions/node_modules` copy falls back to `nullExtensionDescription`,
 //!   which makes every notification from e.g. `vscode-languageclient` show
-//!   "Null Extension Description" (mechanism: `Requires_Vscode` and
-//!   `Loads_Vscode`).
+//!   "Null Extension Description" (mechanism: `Requires_VSCode` and
+//!   `Loads_VSCode`).
 //! - `MUST` prefer an exact version pin (`0.0.2-205`) over another version with
 //!   the same numeric core when the suffix differs (mechanism: `Exact`).
 //! - `MUST` follow `dependencies` and `optionalDependencies`; an optional
@@ -442,25 +442,25 @@ pub(crate) fn Plan(
 	// `nullExtensionDescription` (every notification then shows "Null
 	// Extension Description"). Mark packages that load `vscode` directly or
 	// through a dependency so placement can scope them per extension.
-	let mut Direct_Vscode:Vec<Option<bool>> = vec![None; Nodes.len()];
+	let mut Direct_VSCode:Vec<Option<bool>> = vec![None; Nodes.len()];
 
-	let mut Loads_Vscode:Vec<bool> = vec![false; Nodes.len()];
+	let mut Loads_VSCode:Vec<bool> = vec![false; Nodes.len()];
 
 	loop {
 		let mut Changed = false;
 
 		for Index in 0..Nodes.len() {
-			if Loads_Vscode[Index] {
+			if Loads_VSCode[Index] {
 				continue;
 			}
 
-			let Direct = match Direct_Vscode[Index] {
+			let Direct = match Direct_VSCode[Index] {
 				Some(Direct) => Direct,
 
 				None => {
-					let Direct = Requires_Vscode(&Nodes[Index].Directory);
+					let Direct = Requires_VSCode(&Nodes[Index].Directory);
 
-					Direct_Vscode[Index] = Some(Direct);
+					Direct_VSCode[Index] = Some(Direct);
 
 					Direct
 				},
@@ -472,11 +472,11 @@ pub(crate) fn Plan(
 					.find(|Each| {
 						Each.Parent == Some(Index) && Each.Name == Edge.Name
 					})
-					.is_some_and(|Each| Loads_Vscode[Each.Child])
+					.is_some_and(|Each| Loads_VSCode[Each.Child])
 			});
 
 			if Direct || Transitive {
-				Loads_Vscode[Index] = true;
+				Loads_VSCode[Index] = true;
 
 				Changed = true;
 			}
@@ -611,7 +611,7 @@ pub(crate) fn Plan(
 				.map(|Each| Each.Child)
 				.collect();
 
-			let Needs_Scope = Relevant.iter().any(|Child| Loads_Vscode[*Child]);
+			let Needs_Scope = Relevant.iter().any(|Child| Loads_VSCode[*Child]);
 
 			if !Needs_Scope
 				&& Relevant.iter().all(|Child| Some(*Child) == HoistedChild)
@@ -656,7 +656,7 @@ pub(crate) fn Plan(
 			}
 
 			if let Some(Child) = Best {
-				if Some(Child) != HoistedChild || Loads_Vscode[Child] {
+				if Some(Child) != HoistedChild || Loads_VSCode[Child] {
 					let Target =
 						Root.join(&Scope).join("node_modules").join(&Name);
 
@@ -721,7 +721,7 @@ pub(crate) fn Plan(
 				});
 
 				if Same
-					&& (Owner.is_none() || !Loads_Vscode[Child] || Attributed)
+					&& (Owner.is_none() || !Loads_VSCode[Child] || Attributed)
 				{
 					continue;
 				}
@@ -1143,7 +1143,7 @@ fn Resolve_Placed<'a>(
 /// placed inside each consuming extension's own directory: the extension host
 /// resolves the owning extension from the requiring file's path, and a hoisted
 /// shared copy is attributed to `nullExtensionDescription`.
-fn Requires_Vscode(Directory:&Path) -> bool {
+fn Requires_VSCode(Directory:&Path) -> bool {
 	fn Scan(Path:&Path, Depth:usize) -> bool {
 		if Depth > 12 {
 			return false;

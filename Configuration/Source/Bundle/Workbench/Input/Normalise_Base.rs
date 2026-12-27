@@ -23,7 +23,7 @@ pub(in crate::Bundle::Workbench) fn Fn(
 	};
 
 	if !Value.starts_with('/') {
-		bail!("baseUrl must start with `/`: {Value}");
+		bail!("baseURL must start with `/`: {Value}");
 	}
 
 	if !Value.ends_with('/') {

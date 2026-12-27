@@ -114,7 +114,7 @@ pub fn Target(Directory:&Path, Entry:&str) -> PathBuf {
 /// `path-browserify` is installed, or when Rolldown fails or writes no output.
 pub async fn Fn(Base:&Path) -> Result<usize> {
 	// `Paths.Target` is relative to the Rest run's working directory; Rolldown
-	// resolves entries relative to `Cwd`, so a relative `Cwd` joined with a
+	// resolves entries relative to `CWD`, so a relative `CWD` joined with a
 	// relative entry repeats the prefix and cannot be resolved. Canonicalize
 	// the root once and strip the Windows verbatim marker.
 	let Base = std::fs::canonicalize(Base)
@@ -353,7 +353,7 @@ async fn Bundle_With(
 	let _ = std::fs::remove_file(&Temp);
 
 	let Options = crate::Bundler::Options::Struct {
-		Cwd:Some(Directory.to_path_buf()),
+		CWD:Some(Directory.to_path_buf()),
 
 		Entries:vec![Module.to_path_buf()],
 

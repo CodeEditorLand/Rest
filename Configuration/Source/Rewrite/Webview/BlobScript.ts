@@ -28,7 +28,7 @@
  */
 
 /*! __LAND_WEBVIEW_BLOB_URL_REWRITE_SCRIPT__ */
-(function installLandBlobUrlRewrite() {
+(function installLandBlobURLRewrite() {
 	if (window.__LAND_BLOB_REWRITE_INSTALLED__) {
 		return;
 	}
@@ -40,7 +40,7 @@
 
 	// The async blob-fetch path handles vscode-file:// only. Old-style
 	// vscode-webview-resource:// URLs are rewritten synchronously to a scheme
-	// the host can resolve (see rewriteWebviewResourceUrls below): the Tauri
+	// the host can resolve (see rewriteWebviewResourceURLs below): the Tauri
 	// scheme handler serves vscode-file://vscode-app/<path>, and a plain
 	// browser route uses the page origin.
 	var VSCODE_SCHEMES = ["vscode-file://"];
@@ -77,7 +77,7 @@
 			DEBUG_WV("BLOB_REWRITE_FETCH_FAIL", detail);
 		} else if (typeof console !== "undefined" && console.warn) {
 			console.warn(
-				"[LandBlobUrlRewrite] fetch failed, falling back to original URL",
+				"[LandBlobURLRewrite] fetch failed, falling back to original URL",
 
 				url,
 
@@ -179,7 +179,7 @@
 	 * @param {string} url
 	 * @param {string} blobURL
 	 */
-	function applyBlobUrl(doc, url, blobURL) {
+	function applyBlobURL(doc, url, blobURL) {
 		var links = doc.querySelectorAll("link[href]");
 
 		for (var i = 0; i < links.length; i++) {
@@ -231,7 +231,7 @@
 						return;
 					}
 
-					applyBlobUrl(doc, url, blobURL);
+					applyBlobURL(doc, url, blobURL);
 
 					if (typeof DEBUG_WV === "function") {
 						DEBUG_WV("BLOB_REWRITE_PATCHED", {
@@ -253,7 +253,7 @@
 	 * @param {string} html
 	 * @returns {string}
 	 */
-	function rewriteWebviewResourceUrls(html) {
+	function rewriteWebviewResourceURLs(html) {
 		var base = "";
 
 		try {
@@ -295,7 +295,7 @@
 	 * @param {string} html
 	 * @returns {boolean}
 	 */
-	function needsRewriteHtml(html) {
+	function needsRewriteHTML(html) {
 		for (var i = 0; i < VSCODE_SCHEMES.length; i++) {
 			if (html.indexOf(VSCODE_SCHEMES[i]) !== -1) {
 				return true;
@@ -340,7 +340,7 @@
 				//    resolvable scheme. Must run FIRST - the async blob
 				//    cache only knows vscode-file://.
 				if (chunk.indexOf("vscode-webview-resource://") !== -1) {
-					chunk = rewriteWebviewResourceUrls(chunk);
+					chunk = rewriteWebviewResourceURLs(chunk);
 
 					rewrote = true;
 				}

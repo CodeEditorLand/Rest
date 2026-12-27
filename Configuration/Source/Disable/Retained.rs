@@ -30,7 +30,7 @@
 /// and only the service registrations (and upstream-gated contributions) run.
 ///
 /// `Maintain::ServiceGraph::DisabledImpact` derives exactly these registrants
-/// from the static service graph; `KnowledgeDceServicesCheck` asserts every
+/// from the static service graph; `KnowledgeDCEServicesCheck` asserts every
 /// impact registrant that is a witness selection is withheld by this
 /// predicate, so a new witness entry cannot silently orphan a service.
 pub fn Fn(Selection:&Selection) -> bool {

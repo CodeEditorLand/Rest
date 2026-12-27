@@ -19,7 +19,7 @@ Store::Projection! {
 	super::super::Read::Workarounds::Fn,
 
 	[
-		("Id", "{Id}"),
+		("ID", "{ID}"),
 
 		("Kind", "{Kind}"),
 

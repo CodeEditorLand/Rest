@@ -4,7 +4,7 @@ impl Options {
 	/// Default options for one entry file.
 	pub fn Fn(Entry:PathBuf, Out:PathBuf) -> Self {
 		Self {
-			Cwd:None,
+			CWD:None,
 
 			Entries:vec![Entry],
 

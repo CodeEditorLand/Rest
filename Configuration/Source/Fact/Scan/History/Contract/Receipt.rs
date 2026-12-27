@@ -47,6 +47,6 @@ pub struct Struct {
 	pub Schemas:usize,
 
 	/// The sorted `kind|id` list.
-	#[serde(rename = "Ids")]
+	#[serde(rename = "IDs")]
 	pub IDs:Vec<String>,
 }

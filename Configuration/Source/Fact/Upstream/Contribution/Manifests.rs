@@ -7,7 +7,7 @@
 //!   scanned directory count and the skipped manifest count.
 //! - Each row carries identity (`ID`, `Directory`, `Version`, `Main`,
 //!   `Browser`), declaration fields (`ActivationEvents`,
-//!   `ExtensionDependencies`, `ExtensionPack`, `EnabledApiProposals`) and the
+//!   `ExtensionDependencies`, `ExtensionPack`, `EnabledAPIProposals`) and the
 //!   typed `contributes` projections (`Commands`, `Menus`, `Keybindings`,
 //!   `Configurations`, `Views`, `ViewContainers`, `Languages`, `Grammars`,
 //!   `Themes`, `Sections`). Each `Languages` row carries `ID`, `Aliases`,
@@ -333,7 +333,7 @@ fn Row(Directory:&str, Manifest:&Value) -> Value {
 		"ActivationEvents": Strings(Manifest, "activationEvents"),
 		"ExtensionDependencies": Strings(Manifest, "extensionDependencies"),
 		"ExtensionPack": Strings(Manifest, "extensionPack"),
-		"EnabledApiProposals": Enabled,
+		"EnabledAPIProposals": Enabled,
 		"Commands": Commands,
 		"Menus": Menus,
 		"Keybindings": Keybindings,

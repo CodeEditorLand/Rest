@@ -304,7 +304,7 @@ fn Tree_Key(Out:&Path) -> PathBuf {
 		Out.to_path_buf()
 	} else {
 		std::env::current_dir()
-			.map(|Cwd| Cwd.join(Out))
+			.map(|CWD| CWD.join(Out))
 			.unwrap_or_else(|_| Out.to_path_buf())
 	};
 
@@ -768,8 +768,8 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 	}
 
 	// `Out` is relative to the Rest run's working directory (`Paths.Target` is
-	// `../Rest/Target/...`). Rolldown resolves every entry relative to `Cwd`,
-	// so pass it an absolute tree; a relative `Cwd` joined with the relative
+	// `../Rest/Target/...`). Rolldown resolves every entry relative to `CWD`,
+	// so pass it an absolute tree; a relative `CWD` joined with the relative
 	// entries repeats the prefix and cannot be resolved.
 	let Absolute = std::fs::canonicalize(Out).map_err(|Cause| {
 		anyhow::anyhow!("canonicalize {}: {Cause}", Out.display())
@@ -816,7 +816,7 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 	std::fs::create_dir_all(&Temp)?;
 
 	let Options = crate::Bundler::Options::Struct {
-		Cwd:Some(Out.to_path_buf()),
+		CWD:Some(Out.to_path_buf()),
 
 		Entries:Files.clone(),
 

@@ -160,7 +160,7 @@ fn Canonical_Editor_Fix_Is_Accepted_As_Already_Applied() {
 /// is a safety net for clean/older compiles; this assertion prevents the
 /// upstream source fix from silently disappearing again.
 #[test]
-fn Editor_Source_Carries_Shared_Package_Api_Attribution() {
+fn Editor_Source_Carries_Shared_Package_API_Attribution() {
 	let Editor = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
 		"../../Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api",
 	);

@@ -83,7 +83,7 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 	}
 
 	Bundler::Run::Fn(Bundler::Options::Struct {
-		Cwd:std::env::current_dir().ok(),
+		CWD:std::env::current_dir().ok(),
 
 		Entries:vec![std::path::PathBuf::from(&Options.Entry)],
 

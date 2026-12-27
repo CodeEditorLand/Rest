@@ -19,7 +19,7 @@ Store::Projection! {
 	super::super::Read::Proxies::Fn,
 
 	[
-		("Id", "{Id}"),
+		("ID", "{ID}"),
 
 		("Interface", "{Interface}"),
 

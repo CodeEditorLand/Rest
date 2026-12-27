@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Model::Node`: one file in the graph - slash-normalised relative `Path`,
-//!   `Kind`, bare `Mime`, `Route`, byte length and optional lowercase SHA-256.
+//!   `Kind`, bare `MIME`, `Route`, byte length and optional lowercase SHA-256.
 //! - `Model::Graph`: the `land.rest.asset-graph.v1` document - schema,
 //!   canonical metadata `Digest`, sorted `Nodes`, `Count` and `TotalBytes`.
 //! - `Classify::Fn(<Relative>) -> (Kind, MIME, Route)`: pure classification of

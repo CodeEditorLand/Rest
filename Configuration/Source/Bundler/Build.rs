@@ -37,7 +37,7 @@ pub fn Fn(
 
 	let mut Options = Options::Fn(Entry.to_path_buf(), Out.to_path_buf());
 
-	Options.Cwd = Some(Land.to_path_buf());
+	Options.CWD = Some(Land.to_path_buf());
 
 	Options.Alias = vec![(
 		String::from("@codeeditorland/wind"),

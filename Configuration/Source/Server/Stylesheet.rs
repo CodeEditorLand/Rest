@@ -113,7 +113,7 @@ fn Is_Test_Path(Path:&std::path::Path) -> bool {
 	})
 }
 
-use Syntactic::TypeScript::Oxc::Css::{
+use Syntactic::TypeScript::Oxc::CSS::{
 	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
 	values::url::Url as CSSURL,
 	visit_types,

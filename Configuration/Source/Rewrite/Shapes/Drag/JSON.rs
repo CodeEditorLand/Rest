@@ -7,7 +7,7 @@ pub(crate) fn Fn(List:&[String]) -> String {
 
 use std::path::{Path, PathBuf};
 
-use Syntactic::TypeScript::Oxc::Css::{
+use Syntactic::TypeScript::Oxc::CSS::{
 	properties::{Property, custom::CustomPropertyName},
 	rules::{CssRule, CssRuleList, style::StyleRule},
 	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},

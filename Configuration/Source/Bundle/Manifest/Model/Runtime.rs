@@ -22,7 +22,8 @@ pub struct Struct {
 	pub WorkerBase:String,
 
 	/// The NLS script URL.
-	pub Nls:String,
+	#[serde(rename = "nls")]
+	pub NLS:String,
 
 	/// The product configuration URL.
 	pub Product:String,

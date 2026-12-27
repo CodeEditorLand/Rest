@@ -70,10 +70,10 @@ pub fn Fn() {
 		"the second run replays nothing"
 	);
 
-	let JSON = Run(&["--Json"]);
+	let JSON = Run(&["--JSON"]);
 
 	let Value:serde_json::Value =
-		serde_json::from_slice(&JSON.stdout).expect("the Json output parses");
+		serde_json::from_slice(&JSON.stdout).expect("the JSON output parses");
 
 	assert!(
 		Value.get("Receipts").expect("the Receipts key is present").is_array(),
@@ -92,7 +92,7 @@ pub fn Fn() {
 
 	assert!(
 		!Value["Receipts"].as_array().expect("Receipts is an array").is_empty(),
-		"the Json receipts carry the history"
+		"the JSON receipts carry the history"
 	);
 }
 

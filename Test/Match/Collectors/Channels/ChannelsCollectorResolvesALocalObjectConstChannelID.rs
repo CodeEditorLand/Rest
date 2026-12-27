@@ -1,8 +1,8 @@
 /// A member of a local string-literal object const resolves to its value.
 #[test]
 pub fn Fn() {
-	let Source = "const ChannelIds = { AgentHost: 'agentHost', Logger: \
-	              'logger' };\nserver.registerChannel(ChannelIds.AgentHost, \
+	let Source = "const ChannelIDs = { AgentHost: 'agentHost', Logger: \
+	              'logger' };\nserver.registerChannel(ChannelIDs.AgentHost, \
 	              handler);";
 
 	let Allocator = Allocator::default();

@@ -15,7 +15,7 @@
 //! - `MUST` rewrite `await import(workbenchUrl)` to a literal relative import
 //!   for the Electron and Sessions boots so Rolldown follows the workbench main
 //!   (mechanism: `Prepare_Entry`).
-//! - `MUST` emit `runtime.vscodeFileRoot` as the normalised request `baseUrl`
+//! - `MUST` emit `runtime.vscodeFileRoot` as the normalised request `baseURL`
 //!   (the bundle mount under `/RestBundle/<variant>/`) (mechanism: `Runtime`).
 //! - `MUST` mirror the compiled tree's runtime assets (CSS, worker entries,
 //!   wasm, NLS scripts/data and `product.json`) into the bundle without

@@ -1,2 +1,2 @@
-#[path = "Generated/GeneratedWritesNlsMessagesInTreeOrder.rs"]
-pub mod GeneratedWritesNlsMessagesInTreeOrder;
+#[path = "Generated/GeneratedWritesNLSMessagesInTreeOrder.rs"]
+pub mod GeneratedWritesNLSMessagesInTreeOrder;

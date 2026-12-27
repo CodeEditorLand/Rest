@@ -141,7 +141,7 @@ pub(super) fn Fn(Chunks:&[Chunk], File:&str) -> Option<String> {
 			};
 
 			let Source = match Token.get_source_id() {
-				Some(Id) if Id < Source_Count => Some(Id + Source_Offset),
+				Some(ID) if ID < Source_Count => Some(ID + Source_Offset),
 
 				Some(_) => {
 					Valid = false;
@@ -153,7 +153,7 @@ pub(super) fn Fn(Chunks:&[Chunk], File:&str) -> Option<String> {
 			};
 
 			let Name = match Token.get_name_id() {
-				Some(Id) if Id < Name_Count => Some(Id + Name_Offset),
+				Some(ID) if ID < Name_Count => Some(ID + Name_Offset),
 
 				Some(_) => {
 					Valid = false;

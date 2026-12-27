@@ -183,7 +183,7 @@ fn validate_refuses_missing_and_duplicate() {
 
 		Kind:String::from("document"),
 
-		Mime:String::from("text/html"),
+		MIME:String::from("text/html"),
 
 		Route:String::from("document"),
 

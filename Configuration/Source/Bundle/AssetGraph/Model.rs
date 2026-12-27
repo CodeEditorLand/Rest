@@ -28,7 +28,8 @@ pub struct Node {
 
 	/// The bare media type for the path (`application/octet-stream` when the
 	/// extension is unknown).
-	pub Mime:String,
+	#[serde(rename = "mime")]
+	pub MIME:String,
 
 	/// The route the embedded handler serves the path through (`no-content`,
 	/// `css-shim`, `document`, `script`, `style`, `font`, `image`, `wasm`,

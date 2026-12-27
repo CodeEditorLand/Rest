@@ -12,7 +12,7 @@
  * - The instance exposes `argv` (empty), `browser` (`true`), `type` (`"renderer"`), `release`, `features`, `hrtime()`, `cwd()`, `cpuUsage()`, `getProcessMemoryInfo()`, `shellEnv()`, `umask()`, `exit()`, `kill()`, `nextTick()`, `setTitle()`/`getTitle()`, `on`/`once`/`removeListener`/`removeAllListeners`, and the getters `exitCode`, `exited`, `connected` (`true`).
  * - Refuses to exit: `exit(<Code>)` records the code, emits `exit`, closes `window` when present, then throws `Error("Process cannot exit in browser environment")` (mechanism: `throw`).
  * - `getProcessMemoryInfo()` calls the direct `process_get_memory_info` command and normalizes both Mountain shapes (`{ private, shared, residentSet }` bytes from the direct command, or the Electron `{ workingSetSize, peakWorkingSetSize, privateBytes, sharedBytes }` shape) into Electron's `ProcessMemoryInfo`; a failed Tauri call resolves with all-zero counters.
- * - `kill(<Pid>, <Signal>?)` routes to Mountain's `nativeHost:killProcess` with `[<Pid>]`; `<Signal>` is ignored because the host handler always force-kills.
+ * - `kill(<PID>, <Signal>?)` routes to Mountain's `nativeHost:killProcess` with `[<PID>]`; `<Signal>` is ignored because the host handler always force-kills.
  *
  * ## Limits
  *
@@ -257,7 +257,7 @@ async function getProcessConfiguration(): Promise<ProcessConfig> {
 					Record<string, unknown> | undefined,
 			);
 
-			const Cwd =
+			const CWD =
 				typeof Configuration?.["VSCODE_CWD"] === "string"
 					? (Configuration["VSCODE_CWD"] as string)
 					: typeof Configuration?.["appRoot"] === "string"
@@ -286,7 +286,7 @@ async function getProcessConfiguration(): Promise<ProcessConfig> {
 						}
 					: {}),
 				...(Versions && { version: Versions }),
-				...(Cwd && { cwd: Cwd }),
+				...(CWD && { cwd: CWD }),
 				...(execPath.status === "fulfilled" && {
 					execPath: execPath.value,
 				}),

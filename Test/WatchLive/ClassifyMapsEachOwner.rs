@@ -63,7 +63,7 @@ pub fn Fn() {
 			Pipeline::Owner::Classify::Fn(Land, &Packages, &VSCode),
 			Some(Pipeline::Kind::Enum::VSCode(_))
 		),
-		"Editor src .ts is Vscode"
+		"Editor src .ts is VSCode"
 	);
 
 	assert!(

@@ -7,9 +7,9 @@ use serde::Serialize;
 /// A compact JSON formatter that writes every non-ASCII scalar as its UTF-16
 /// `\uXXXX` escape(s), so the JavaScript and JSON files stay ASCII and decode
 /// to the same strings.
-struct Ascii;
+struct ASCII;
 
-impl serde_json::ser::Formatter for Ascii {
+impl serde_json::ser::Formatter for ASCII {
 	fn write_string_fragment<W>(
 		&mut self,
 		Writer:&mut W,
@@ -43,7 +43,7 @@ pub(crate) fn Fn<T:Serialize + ?Sized>(Value:&T) -> anyhow::Result<String> {
 	let mut Bytes:Vec<u8> = Vec::new();
 
 	let mut Serializer =
-		serde_json::Serializer::with_formatter(&mut Bytes, Ascii);
+		serde_json::Serializer::with_formatter(&mut Bytes, ASCII);
 
 	Value.serialize(&mut Serializer)?;
 
@@ -56,7 +56,7 @@ mod Tests {
 
 	/// Non-ASCII scalars are escaped as UTF-16 code units and ASCII stays raw.
 	#[test]
-	fn NonAsciiIsEscapedAsUtf16() {
+	fn NonASCIIIsEscapedAsUTF16() {
 		assert_eq!(
 			Fn(&vec![String::from("h\u{e9}llo \u{1f600}")])
 				.expect("serialise"),

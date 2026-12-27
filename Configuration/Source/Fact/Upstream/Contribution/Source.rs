@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Editor>) -> Result<Value, String>`: returns the `ConfigurationKeys`,
-//!   `Views`, `ViewContainers`, `ContextKeys`, `ApiProposals` and
+//!   `Views`, `ViewContainers`, `ContextKeys`, `APIProposals` and
 //!   `WorkbenchModules` arrays of the `Land.VSCodeContributions/1` fact.
 //! - `MUST` read the TypeScript candidate list from `Fact::Scan::File::Fn::Fn`,
 //!   the same walk the fact scan uses (mechanism: one call).
@@ -236,7 +236,7 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 
 	let Container_Call = Re(r"registerViewContainer\s*\(\s*\{")?;
 
-	let Id = Re(
+	let ID = Re(
 		r#"(?m)^\s*id\s*:\s*(?:['"]([^'"]+)['"]|([A-Za-z_$][A-Za-z0-9_$]*))"#,
 	)?;
 
@@ -295,7 +295,7 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 
 				let Slice = &Mutated[Matched.start()..End];
 
-				if let Some(Captures) = Id.captures(Slice) {
+				if let Some(Captures) = ID.captures(Slice) {
 					let Resolved = Captures
 						.get(1)
 						.map(|Each| Each.as_str().to_string())
@@ -323,7 +323,7 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 
 				let Slice = &Mutated[Matched.start()..End];
 
-				if let Some(Captures) = Id.captures(Slice) {
+				if let Some(Captures) = ID.captures(Slice) {
 					let Resolved = Captures
 						.get(1)
 						.map(|Each| Each.as_str().to_string())
@@ -439,7 +439,7 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 		"Views": View_Rows,
 		"ViewContainers": Container_Rows,
 		"ContextKeys": Context_Rows,
-		"ApiProposals": Proposals,
+		"APIProposals": Proposals,
 		"WorkbenchModules": Modules,
 	}))
 }

@@ -553,7 +553,7 @@ fn Generator_Tag() -> &'static str {
 		.get_or_init(|| {
 			let Workspace = std::env::current_dir()
 				.ok()
-				.and_then(|Cwd| Rest_Cache::Workspace_Root(&Cwd));
+				.and_then(|CWD| Rest_Cache::Workspace_Root(&CWD));
 
 			let Lock = Workspace
 				.as_deref()

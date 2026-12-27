@@ -33,7 +33,7 @@ pub(crate) fn Fn(Style:&StyleRule<'_>, Out:&mut Selectors) {
 
 use std::path::{Path, PathBuf};
 
-use Syntactic::TypeScript::Oxc::Css::{
+use Syntactic::TypeScript::Oxc::CSS::{
 	properties::{Property, custom::CustomPropertyName},
 	rules::{CssRule, CssRuleList, style::StyleRule},
 	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},

@@ -47,8 +47,8 @@ pub async fn Fn(
 			let Absolute = std::path::absolute(Source)?;
 
 			let Relative = match std::env::current_dir() {
-				Ok(Cwd) => {
-					match Absolute.strip_prefix(&Cwd) {
+				Ok(CWD) => {
+					match Absolute.strip_prefix(&CWD) {
 						Ok(Each) => Each.to_path_buf(),
 
 						Err(_) => {

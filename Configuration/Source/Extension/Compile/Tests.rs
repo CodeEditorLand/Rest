@@ -433,7 +433,7 @@ async fn Stale_Prebuilt_Esm_Without_Source_Is_Still_Converted() {
 }
 
 #[tokio::test]
-async fn Json_Require_Stays_Native_In_CommonJs_Tree() {
+async fn JSON_Require_Stays_Native_In_CommonJs_Tree() {
 	let F = Fixture::New(
 		"withjson",
 		r#"{"name":"withjson","main":"./out/main"}"#,

@@ -45,7 +45,7 @@ pub fn Fn(Root:&Path, Hash:fn(&str) -> bool) -> Result<Graph> {
 
 		let Relative = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
 
-		let (Kind, Mime, Route) = super::Classify::Fn(&Relative);
+		let (Kind, MIME, Route) = super::Classify::Fn(&Relative);
 
 		let SHA256 = if Hash(&Relative) {
 			Some(
@@ -61,7 +61,7 @@ pub fn Fn(Root:&Path, Hash:fn(&str) -> bool) -> Result<Graph> {
 
 			Kind:Kind.to_string(),
 
-			Mime:Mime.to_string(),
+			MIME:MIME.to_string(),
 
 			Route:Route.to_string(),
 
@@ -84,14 +84,14 @@ pub fn From_Files(Files:&[File]) -> Graph {
 	let Nodes = Files
 		.iter()
 		.map(|Each| {
-			let (_, Mime, Route) = super::Classify::Fn(&Each.Path);
+			let (_, MIME, Route) = super::Classify::Fn(&Each.Path);
 
 			Node {
 				Path:Each.Path.clone(),
 
 				Kind:Each.Kind.clone(),
 
-				Mime:Mime.to_string(),
+				MIME:MIME.to_string(),
 
 				Route:Route.to_string(),
 

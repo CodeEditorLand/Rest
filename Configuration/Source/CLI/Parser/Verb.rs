@@ -313,7 +313,7 @@ pub enum Enum {
 		GitRoot:Option<String>,
 
 		/// Print the receipts, timeline and changes as JSON
-		#[arg(long = "Json", alias = "json")]
+		#[arg(long = "JSON", alias = "json")]
 		JSON:bool,
 	},
 

@@ -1,20 +1,20 @@
-#[path = "NLS/NlsExtractReadsObjectKeyForm.rs"]
-pub mod NlsExtractReadsObjectKeyForm;
+#[path = "NLS/NLSExtractReadsObjectKeyForm.rs"]
+pub mod NLSExtractReadsObjectKeyForm;
 
-#[path = "NLS/NlsExtractRefusesNonStringLiterals.rs"]
-pub mod NlsExtractRefusesNonStringLiterals;
+#[path = "NLS/NLSExtractRefusesNonStringLiterals.rs"]
+pub mod NLSExtractRefusesNonStringLiterals;
 
-#[path = "NLS/NlsLocalize2ReplacementKeepsValueAndOriginal.rs"]
-pub mod NlsLocalize2ReplacementKeepsValueAndOriginal;
+#[path = "NLS/NLSLocalize2ReplacementKeepsValueAndOriginal.rs"]
+pub mod NLSLocalize2ReplacementKeepsValueAndOriginal;
 
-#[path = "NLS/NlsMessagesAndTreeKeepSourceOrder.rs"]
-pub mod NlsMessagesAndTreeKeepSourceOrder;
+#[path = "NLS/NLSMessagesAndTreeKeepSourceOrder.rs"]
+pub mod NLSMessagesAndTreeKeepSourceOrder;
 
-#[path = "NLS/NlsModulesAndMetadataDocuments.rs"]
-pub mod NlsModulesAndMetadataDocuments;
+#[path = "NLS/NLSModulesAndMetadataDocuments.rs"]
+pub mod NLSModulesAndMetadataDocuments;
 
-#[path = "NLS/NlsReplacesObjectKeysAndFormatsTrailingArguments.rs"]
-pub mod NlsReplacesObjectKeysAndFormatsTrailingArguments;
+#[path = "NLS/NLSReplacesObjectKeysAndFormatsTrailingArguments.rs"]
+pub mod NLSReplacesObjectKeysAndFormatsTrailingArguments;
 
-#[path = "NLS/NlsRoundTrip.rs"]
-pub mod NlsRoundTrip;
+#[path = "NLS/NLSRoundTrip.rs"]
+pub mod NLSRoundTrip;

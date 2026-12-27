@@ -192,7 +192,7 @@ const EmitLandCancel = (CorrelationID, Reason) => {
 				channel: "wind",
 
 				data: {
-					CorrelationId: CorrelationID,
+					CorrelationID: CorrelationID,
 
 					Kind: "Cancel",
 
@@ -235,7 +235,7 @@ const LandInvoke = (Method, Params, Token) => {
 
 	const Send = () =>
 		Invoke("MountainIPCInvoke", {
-			correlationId: CorrelationID,
+			correlationID: CorrelationID,
 
 			method: Method,
 

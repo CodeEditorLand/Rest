@@ -22,7 +22,7 @@ pub struct Struct {
 	pub Schema:String,
 
 	/// The stable identifier for this bundle build.
-	#[serde(rename = "buildId")]
+	#[serde(rename = "buildID")]
 	pub BuildID:String,
 
 	/// The producer identity.

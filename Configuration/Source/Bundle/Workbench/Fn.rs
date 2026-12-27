@@ -15,7 +15,7 @@
 //! - `MUST` rewrite `await import(workbenchUrl)` to a literal relative import
 //!   for the Electron and Sessions boots so Rolldown follows the workbench main
 //!   (mechanism: `Entry::Prepare_Entry`).
-//! - `MUST` emit `runtime.vscodeFileRoot` as the normalised request `baseUrl`
+//! - `MUST` emit `runtime.vscodeFileRoot` as the normalised request `baseURL`
 //!   (the bundle mount under `/RestBundle/<variant>/`) (mechanism: `Runtime`).
 //! - `MUST` mirror the compiled tree's runtime assets (CSS, worker entries,
 //!   wasm, NLS scripts/data and `product.json`) into the bundle without
@@ -102,7 +102,7 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 	let BuildID = Request.BuildID.trim().to_string();
 
 	if BuildID.is_empty() {
-		bail!("request.buildId is empty");
+		bail!("request.buildID is empty");
 	}
 
 	if !Request.Externals.is_empty() {
@@ -181,7 +181,7 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 			.collect();
 
 		crate::Bundler::Run::Fn(crate::Bundler::Options::Struct {
-			Cwd:Some(Tree.clone()),
+			CWD:Some(Tree.clone()),
 
 			Entries:vec![Bundle_Entry.clone()],
 
@@ -291,7 +291,7 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 
 				WorkerBase:String::from("/Worker.js"),
 
-				Nls:String::from("/Static/Application/vs/nls.js"),
+				NLS:String::from("/Static/Application/vs/nls.js"),
 
 				Product:String::from("/Static/Application/product.json"),
 			},

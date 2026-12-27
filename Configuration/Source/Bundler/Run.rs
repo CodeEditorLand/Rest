@@ -103,7 +103,7 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 				.collect(),
 		),
 
-		cwd:Options.Cwd.clone(),
+		cwd:Options.CWD.clone(),
 
 		external:External,
 

@@ -46,7 +46,7 @@ pub fn Fn(Store:&str) {
 	// first so the publish names `Element/Rest/Target/...` instead of
 	// `../Rest/...` outside the root.
 	let At = match std::env::current_dir() {
-		Ok(Cwd) => Cwd.join(crate::Layout::Default::Fn::Fn().Target),
+		Ok(CWD) => CWD.join(crate::Layout::Default::Fn::Fn().Target),
 
 		Err(_) => {
 			std::path::PathBuf::from(crate::Layout::Default::Fn::Fn().Target)

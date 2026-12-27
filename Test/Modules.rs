@@ -85,7 +85,7 @@ fn PackageOptional(
 	Version:&str,
 	Dependencies:&[(&str, &str)],
 	Optional:&[(&str, &str)],
-	Os:Option<&str>,
+	OS:Option<&str>,
 ) {
 	std::fs::create_dir_all(Directory).expect("the package dir is creatable");
 
@@ -96,14 +96,14 @@ fn PackageOptional(
 			.join(", ")
 	};
 
-	let OsField = match Os {
-		Some(Os) => format!(", \"os\": [\"{Os}\"]"),
+	let OSField = match OS {
+		Some(OS) => format!(", \"os\": [\"{OS}\"]"),
 
 		None => String::new(),
 	};
 
 	std::fs::write(Directory.join("package.json"), format!(
-		"{{\"name\": \"{Name}\", \"version\": \"{Version}\", \"dependencies\": {{{}}}, \"optionalDependencies\": {{{}}}{OsField}}}",
+		"{{\"name\": \"{Name}\", \"version\": \"{Version}\", \"dependencies\": {{{}}}, \"optionalDependencies\": {{{}}}{OSField}}}",
 		Pairs(Dependencies),
 		Pairs(Optional)
 	))
@@ -484,19 +484,19 @@ fn PlacesScopedConflictUnderTheExtension() {
 /// consuming extension, and a package that depends on one is scoped with that
 /// dependency nested inside the extension.
 #[test]
-fn ScopesVscodeApiConsumersUnderTheExtension() {
-	let Root = Fixture("PlaceVscodeScope");
+fn ScopesVSCodeAPIConsumersUnderTheExtension() {
+	let Root = Fixture("PlaceVSCodeScope");
 
 	let Work = Root.join("work");
 
 	let NodeModules = Work.join("node_modules");
 
-	let ApiUser = NodeModules.join("api-user");
+	let APIUser = NodeModules.join("api-user");
 
-	Package(&ApiUser, "api-user", "1.0.0", &[]);
+	Package(&APIUser, "api-user", "1.0.0", &[]);
 
 	std::fs::write(
-		ApiUser.join("index.js"),
+		APIUser.join("index.js"),
 		"module.exports = require(\"vscode\");\n",
 	)
 	.expect("the api consumer is written");

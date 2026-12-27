@@ -336,7 +336,7 @@ const VSCodeFileHandler: ProtocolHandler = {
 			// Determine if this is a read or write request
 			const method = (
 				req.method ||
-				(req.headers?.get("X-Http-Method") as string) ||
+				(req.headers?.get("X-HTTP-Method") as string) ||
 				"GET"
 			).toUpperCase();
 
@@ -553,7 +553,7 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 
 			const method = (
 				req.method ||
-				(req.headers?.get("X-Http-Method") as string) ||
+				(req.headers?.get("X-HTTP-Method") as string) ||
 				"GET"
 			).toUpperCase();
 

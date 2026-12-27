@@ -1067,7 +1067,7 @@ const SharedProcessResponseChannel =
 	"vscode:createSharedProcessChannelConnectionResult";
 
 /** `vscode:*` control channels forwarded to real Mountain `nativeHost:*` handlers. */
-const VscodeSendCommands: Record<string, string> = {
+const VSCodeSendCommands: Record<string, string> = {
 	"vscode:openDevTools": "nativeHost:openDevTools",
 
 	"vscode:reloadWindow": "nativeHost:reload",
@@ -1076,7 +1076,7 @@ const VscodeSendCommands: Record<string, string> = {
 };
 
 /** Electron main-to-renderer channels whose Tauri event wire differs from their name. */
-const VscodeEventWires: Record<string, ChannelEventWire> = {
+const VSCodeEventWires: Record<string, ChannelEventWire> = {
 	"vscode:runAction": {
 		Channel: "sky://command/execute",
 
@@ -1126,7 +1126,7 @@ const VscodeEventWires: Record<string, ChannelEventWire> = {
 };
 
 /** Control channels served internally by this polyfill, never by a Tauri event. */
-const InternalVscodeChannels: ReadonlySet<string> = new Set([
+const InternalVSCodeChannels: ReadonlySet<string> = new Set([
 	"vscode:hello",
 
 	"vscode:message",
@@ -1768,7 +1768,7 @@ class IPCRendererImpl implements IPCRenderer {
 
 		// Electron `vscode:*` control channels that map onto a real Mountain
 		// handler. The rest of the namespace has no host command and is dropped.
-		const HostCommand = VscodeSendCommands[channel];
+		const HostCommand = VSCodeSendCommands[channel];
 
 		if (HostCommand !== undefined) {
 			void InvokeMountainRaw(HostCommand, []).catch((Error: unknown) => {
@@ -2098,7 +2098,7 @@ class IPCRendererImpl implements IPCRenderer {
 
 		Listener: (event: IPCRendererEvent, ...args: unknown[]) => void,
 	): void {
-		if (InternalVscodeChannels.has(Channel)) return;
+		if (InternalVSCodeChannels.has(Channel)) return;
 
 		if (Channel === "vscode:runAction") {
 			this.registerRunActionListener(Listener);
@@ -2107,7 +2107,7 @@ class IPCRendererImpl implements IPCRenderer {
 		}
 
 		const Release = SubscribeWire(
-			VscodeEventWires[Channel] ?? { Channel },
+			VSCodeEventWires[Channel] ?? { Channel },
 
 			(Payload) => {
 				this.emitChannel(Channel, Payload);
@@ -2125,7 +2125,7 @@ class IPCRendererImpl implements IPCRenderer {
 	private registerRunActionListener(
 		Listener: (event: IPCRendererEvent, ...args: unknown[]) => void,
 	): void {
-		const Wire = VscodeEventWires["vscode:runAction"]!;
+		const Wire = VSCodeEventWires["vscode:runAction"]!;
 
 		let Disposed = false;
 
@@ -2266,7 +2266,7 @@ export function installIPCRendererShim(): void {
 	// process port dead (built-in extensions never load). For the shared
 	// process response channel, serve the port end ourselves and post the
 	// other end with the nonce.
-	const VscodeGlobal = (
+	const VSCodeGlobal = (
 		window as unknown as {
 			vscode?: {
 				ipcMessagePort?: {
@@ -2276,12 +2276,12 @@ export function installIPCRendererShim(): void {
 		}
 	).vscode;
 
-	const MessagePortApi = VscodeGlobal?.ipcMessagePort;
+	const MessagePortAPI = VSCodeGlobal?.ipcMessagePort;
 
-	if (MessagePortApi && typeof MessagePortApi.acquire === "function") {
-		const OriginalAcquire = MessagePortApi.acquire.bind(MessagePortApi);
+	if (MessagePortAPI && typeof MessagePortAPI.acquire === "function") {
+		const OriginalAcquire = MessagePortAPI.acquire.bind(MessagePortAPI);
 
-		MessagePortApi.acquire = (ResponseChannel: string, Nonce: string) => {
+		MessagePortAPI.acquire = (ResponseChannel: string, Nonce: string) => {
 			if (ResponseChannel === SharedProcessResponseChannel) {
 				ServedSharedProcessNonces.add(Nonce);
 

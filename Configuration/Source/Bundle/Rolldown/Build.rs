@@ -98,7 +98,7 @@ impl Struct {
 		};
 
 		Bundler::Run::Fn(Bundler::Options::Struct {
-			Cwd:std::env::current_dir().ok(),
+			CWD:std::env::current_dir().ok(),
 
 			Entries:Config
 				.Entries

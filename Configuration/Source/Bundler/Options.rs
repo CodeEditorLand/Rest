@@ -3,7 +3,7 @@
 /// One Rolldown bundle request.
 pub struct Struct {
 	/// Working directory for resolution.
-	pub Cwd:Option<PathBuf>,
+	pub CWD:Option<PathBuf>,
 
 	/// Entry files.
 	pub Entries:Vec<PathBuf>,

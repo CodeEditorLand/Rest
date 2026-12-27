@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Relative>) -> (&'static str, &'static str, &'static str)`: returns
-//!   `(Kind, Mime, Route)` for one root-relative path, slash-normalised and
+//!   `(Kind, MIME, Route)` for one root-relative path, slash-normalised and
 //!   matched ASCII case-insensitively.
-//! - `Mime` is the bare type from the shared `Hosted::MIME` table
+//! - `MIME` is the bare type from the shared `Hosted::MIME` table
 //!   (`application/octet-stream` for an unknown extension); `Kind` is derived
 //!   from that MIME type (`text/html` -> `document`, `application/javascript`
 //!   -> `script`, `text/css` -> `style`, `font/*` -> `font`, `image/*` ->
@@ -34,20 +34,20 @@ pub fn Fn(Relative:&str) -> (&'static str, &'static str, &'static str) {
 
 	let Name = Lower.rsplit('/').next().unwrap_or("");
 
-	let Mime = Hosted::MIME::Bare::Fn(
+	let MIME = Hosted::MIME::Bare::Fn(
 		Hosted::MIME::FromPath::Fn(std::path::Path::new(&Lower))
 			.unwrap_or("application/octet-stream"),
 	);
 
-	let Kind = Kind_Of(&Lower, Name, Mime);
+	let Kind = Kind_Of(&Lower, Name, MIME);
 
 	let Route = Route_Of(&Lower, Kind);
 
-	(Kind, Mime, Route)
+	(Kind, MIME, Route)
 }
 
 /// The generic asset kind of one lowercase path, its final name and its MIME.
-fn Kind_Of(Lower:&str, Name:&str, Mime:&'static str) -> &'static str {
+fn Kind_Of(Lower:&str, Name:&str, MIME:&'static str) -> &'static str {
 	if Lower == "vs/nls.js"
 		|| Lower.ends_with("/vs/nls.js")
 		|| (Name.starts_with("nls.")
@@ -70,7 +70,7 @@ fn Kind_Of(Lower:&str, Name:&str, Mime:&'static str) -> &'static str {
 		return "sourcemap";
 	}
 
-	match Mime {
+	match MIME {
 		"text/html" => "document",
 
 		"application/javascript" => "script",

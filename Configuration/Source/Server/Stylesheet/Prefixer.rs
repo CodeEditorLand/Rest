@@ -9,7 +9,7 @@ pub(crate) struct Struct {
 #[path = "Prefixer/ImplVisitor.rs"]
 pub mod ImplVisitor;
 
-use Syntactic::TypeScript::Oxc::Css::{
+use Syntactic::TypeScript::Oxc::CSS::{
 	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
 	values::url::Url as CSSURL,
 	visit_types,

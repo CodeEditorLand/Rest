@@ -114,7 +114,7 @@ mod tests {
 	#[test]
 	fn missing_computed_import_is_refused() {
 		assert!(
-			Fn("const result = await import(otherUrl);", "../main.js").is_err()
+			Fn("const result = await import(otherURL);", "../main.js").is_err()
 		);
 
 		assert!(

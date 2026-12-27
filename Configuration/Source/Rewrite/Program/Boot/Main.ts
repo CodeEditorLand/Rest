@@ -68,9 +68,9 @@ try {
 		"pre-main href=" + location.href + " search=" + location.search,
 
 		{
-			folderUri: configuration?.folderUri ?? null,
+			folderURI: configuration?.folderUri ?? null,
 
-			windowId: configuration?.windowId ?? null,
+			windowID: configuration?.windowId ?? null,
 
 			workspace: configuration?.workspace ?? null,
 		},

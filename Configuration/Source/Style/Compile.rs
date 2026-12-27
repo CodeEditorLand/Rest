@@ -69,7 +69,7 @@ pub fn Fn(
 	Ok(Struct::Struct { Code:Printed.code, Map:None })
 }
 
-use Syntactic::TypeScript::Oxc::Css::{
+use Syntactic::TypeScript::Oxc::CSS::{
 	stylesheet::{MinifyOptions, ParserOptions, PrinterOptions, StyleSheet},
 	targets::Targets,
 };
