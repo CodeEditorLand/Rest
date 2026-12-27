@@ -26,8 +26,8 @@
 //!   the browser scanner, `/*! LAND_BUILTIN_EXTENSIONS_MANIFEST_ELECTRON */`
 //!   for the electron scanner) and idempotent: a module that already carries
 //!   its marker, or does not carry the `async scanBuiltinExtensions()` method
-//!   (mechanism: brace-matched span replace), is reported `Unchanged`. The
-//!   electron wrapper is appended after the module body (after `let
+//!   (mechanism: OXC `MethodDefinition` span replace), is reported `Unchanged`.
+//!   The electron wrapper is appended after the module body (after `let
 //!   ExtensionsScannerService = class`), because it touches
 //!   `ExtensionsScannerService.prototype` and a top-level `let` is in its
 //!   temporal dead zone before the class declaration runs; a marker found

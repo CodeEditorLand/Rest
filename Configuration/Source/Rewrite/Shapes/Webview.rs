@@ -24,10 +24,10 @@
 //!
 //! - The HTML shell (`pre/index.html`) is matched token-for-token with
 //!   formatting-tolerant regex anchors: whitespace runs match zero or more
-//!   whitespace characters, single and double quotes are interchangeable, and
-//!   a comma before a closing delimiter is optional. Any other textual change
-//!   (a renamed identifier, a changed string, a removed statement) is refused,
-//!   not guessed at. `webviewElement.js` is JavaScript and its sandbox call is
+//!   whitespace characters, single and double quotes are interchangeable, and a
+//!   comma before a closing delimiter is optional. Any other textual change (a
+//!   renamed identifier, a changed string, a removed statement) is refused, not
+//!   guessed at. `webviewElement.js` is JavaScript and its sandbox call is
 //!   located in the OXC AST instead.
 //! - Replaces the first occurrence of each anchor only, as the old transforms
 //!   did; a duplicated anchor is not reported as ambiguous.
