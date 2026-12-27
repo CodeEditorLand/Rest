@@ -64,8 +64,7 @@ impl Runner {
 				Command.env("Variant", Variant);
 			}
 
-			let Status =
-				R!((Command.status()) |> Context("turbo"))?;
+			let Status = R!((Command.status()) |> Context("turbo"))?;
 
 			match Status.success() {
 				true => Ok(()),

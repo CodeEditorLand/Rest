@@ -86,7 +86,8 @@ pub fn Fn(
 			},
 		};
 
-		let mut Line = R!((serde_json::to_string(&Receipt)) |> Context("receipt json"))?;
+		let mut Line =
+			R!((serde_json::to_string(&Receipt)) |> Context("receipt json"))?;
 
 		Line.push('\n');
 
@@ -94,8 +95,8 @@ pub fn Fn(
 			.create(true)
 			.append(true)
 			.open(Out)) |> Context("receipt open"))?
-			.write_all(Line.as_bytes())
-			.map_err(|Each| format!("receipt write: {Each}"))?;
+		.write_all(Line.as_bytes())
+		.map_err(|Each| format!("receipt write: {Each}"))?;
 
 		R!((std::fs::write(
 			Cursor,
