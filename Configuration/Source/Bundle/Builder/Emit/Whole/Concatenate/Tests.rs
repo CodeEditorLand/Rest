@@ -181,18 +181,20 @@ fn malformed_chunk_is_skipped() {
 	assert_eq!(Value["mappings"], "AAAA");
 }
 
-/// Decoding and re-encoding a single field round-trips through the VLQ codec.
+/// An unmapped segment survives the shared codec while the mapped segment
+/// keeps its shifted source and original position.
 #[test]
-fn vlq_round_trips() {
-	for Value in [0i64, 1, -1, 15, -16, 16, 12345, -12345] {
-		let mut Text = String::new();
+fn unmapped_segments_survive_the_shared_codec() {
+	let First = Make(
+		r#"{"version":3,"sources":["a.ts"],"mappings":"AAAA,E"}"#,
+		vec![Some(0)],
+		0,
+		false,
+	);
 
-		super::Encode(Value, &mut Text);
+	let Map = Fn(&[First], "bundle.js").expect("combined map");
 
-		assert_eq!(
-			super::Decode(&Text).expect("decodable"),
-			vec![Value],
-			"VLQ value {Value}"
-		);
-	}
+	let Value:serde_json::Value = serde_json::from_str(&Map).expect("map json");
+
+	assert_eq!(Value["mappings"], "AAAA,E");
 }
