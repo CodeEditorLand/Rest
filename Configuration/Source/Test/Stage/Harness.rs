@@ -3,8 +3,10 @@
 //! ## Contract
 //!
 //! - `Files`: the harness files staged into `<Out>/vs/land-test/` —
-//!   `harness.html`, `runner.js`, `bridge.js` and `assert.js` (the upstream
-//!   browser assert shim, vendored verbatim under the Sky harness source).
+//!   `harness.html`, `runner.js`, `bridge.js`, `assert.js` and the minimal
+//!   browser vendor assets (Mocha, Sinon, Sinon-test, xterm, iconv-lite and
+//!   jschardet). The browser runner imports these through the harness import
+//!   map; none is a product asset.
 //! - `Source() -> PathBuf`: the harness source directory — `LandTestHarness`
 //!   when set and non-blank, otherwise
 //!   `<CARGO_MANIFEST_DIR>/../Sky/Source/Workbench/TestHarness`.
@@ -31,7 +33,19 @@
 use std::path::{Path, PathBuf};
 
 /// The harness files staged into `<Out>/vs/land-test/`.
-pub const Files:&[&str] = &["harness.html", "runner.js", "bridge.js", "assert.js"];
+pub const Files:&[&str] = &[
+	"harness.html",
+	"runner.js",
+	"bridge.js",
+	"assert.js",
+	"vendor/mocha.js",
+	"vendor/mocha.css",
+	"vendor/sinon-esm.js",
+	"vendor/sinon-test-es.js",
+	"vendor/xterm.mjs",
+	"vendor/iconv-lite-umd.js",
+	"vendor/jschardet.min.js",
+];
 
 /// The directory the harness files are copied from.
 pub fn Source() -> PathBuf {
@@ -68,8 +82,13 @@ pub fn Fn(Out:&str) -> anyhow::Result<usize> {
 
 	for Name in Files {
 		let Source = From.join(Name);
+		let Destination = To.join(Name);
 
-		std::fs::copy(&Source, &To.join(Name)).map_err(|Cause| {
+		if let Some(Parent) = Destination.parent() {
+			std::fs::create_dir_all(Parent)?;
+		}
+
+		std::fs::copy(&Source, &Destination).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test harness file missing or unreadable: {}: {Cause}",
 				Source.display()

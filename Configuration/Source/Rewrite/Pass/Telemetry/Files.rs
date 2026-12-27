@@ -126,9 +126,7 @@ impl<'a> Visit<'a> for Collector<'_> {
 			return;
 		};
 
-		let Ok(Literal) = serde_json::to_string(&Next) else {
-			return;
-		};
+		let Literal = Syntactic::TypeScript::Emit::String::Fn(&Next);
 
 		let Span = It.span;
 
@@ -143,11 +141,11 @@ impl<'a> Visit<'a> for Collector<'_> {
 			let Value = It.quasis[0].value.raw.as_str();
 
 			if let Some(Next) = Self::Replace(Value) {
-				if let Ok(Literal) = serde_json::to_string(&Next) {
-					let Span = It.span;
+				let Literal = Syntactic::TypeScript::Emit::String::Fn(&Next);
 
-					self.Push(Span.start as usize, Span.end as usize, Literal);
-				}
+				let Span = It.span;
+
+				self.Push(Span.start as usize, Span.end as usize, Literal);
 			}
 
 			return;

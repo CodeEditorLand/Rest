@@ -21,6 +21,12 @@
 //! - The identifier is replaced in place, so the entry's formatting, the
 //!   surrounding `await`, the optional options argument and every other byte of
 //!   the source are preserved.
+//!
+//! The AST walk and literal emission are the shared
+//! `Syntactic::TypeScript::Rewrite::Import_Call` pass: parse through
+//! `Syntactic::TypeScript::Parse`, locate the `ImportExpression` argument in
+//! OXC, render the string literal with OXC codegen, and apply the span edit
+//! through `Syntactic::Text::Patch`.
 
 /// Replace computed `workbenchUrl` dynamic imports with a literal relative
 /// import.
@@ -29,96 +35,18 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	Target:&str,
 ) -> Result<String> {
-	let Allocator = Allocator::default();
-
-	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
-		&Allocator,
+	// `.mjs` keeps the entry an explicit module, so top-level `await` is
+	// parsed as module code.
+	Syntactic::TypeScript::Rewrite::Import_Call::Fn(
 		Text,
-		SourceType::mjs(),
-	);
-
-	let Errors:Vec<String> =
-		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed);
-
-	if !Errors.is_empty() {
-		bail!(
-			"computed workbench import rewrite: entry does not parse: {}",
-			Errors.join("; ")
-		);
-	}
-
-	let mut Collector = Collector { Found:Vec::new() };
-
-	Collector.visit_program(&Parsed.program);
-
-	if Collector.Found.is_empty() {
-		bail!("computed workbench import `workbenchUrl` was not found");
-	}
-
-	// The target is a relative module specifier; serialize it as a valid
-	// JavaScript string literal rather than pasting it between quotes.
-	let Literal =
-		serde_json::to_string(Target).unwrap_or_else(|_| format!("{Target:?}"));
-
-	let mut Edits:Vec<Patch::Edit::Struct> = Vec::new();
-
-	for (Start, End) in Collector.Found {
-		let Some(Expected) = Text.get(Start..End) else {
-			bail!(
-				"computed workbench import `workbenchUrl` span is outside the \
-				 source"
-			);
-		};
-
-		Edits.push(Patch::Edit::Struct {
-			End,
-
-			Expected:Expected.to_string(),
-
-			Replacement:Literal.clone(),
-
-			Start,
-		});
-	}
-
-	match Patch::Fn::Fn(Text, &Edits) {
-		Ok(Next) => Ok(Next),
-
-		Err(Cause) => {
-			bail!("computed workbench import rewrite was refused: {Cause:?}");
-		},
-	}
+		"entry.mjs",
+		"workbenchUrl",
+		Target,
+	)
+	.map_err(|Each| anyhow!("{Each}"))
 }
 
-/// Collects the identifier span of every `import(workbenchUrl)` source.
-struct Collector {
-	Found:Vec<(usize, usize)>,
-}
-
-impl<'a> Visit<'a> for Collector {
-	fn visit_import_expression(
-		&mut self,
-		It:&oxc_ast::ast::ImportExpression<'a>,
-	) {
-		if let Expression::Identifier(Ident) = &It.source {
-			if Ident.name.as_str() == "workbenchUrl" {
-				let Span = Ident.span;
-
-				self.Found.push((Span.start as usize, Span.end as usize));
-			}
-		}
-
-		walk::walk_import_expression(self, It);
-	}
-}
-
-use anyhow::{Result, bail};
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{Expression, ImportExpression};
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::SourceType;
-
-use crate::Patch;
+use anyhow::{Result, anyhow};
 
 #[cfg(test)]
 mod tests {

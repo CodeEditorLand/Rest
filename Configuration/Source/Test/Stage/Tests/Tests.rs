@@ -77,7 +77,19 @@ fn Layer_Is_Read_After_The_First_Test_Segment() {
 fn Harness_Files_Are_The_Staged_Set() {
 	assert_eq!(
 		Harness::Files,
-		&["harness.html", "runner.js", "bridge.js", "assert.js"][..]
+		&[
+			"harness.html",
+			"runner.js",
+			"bridge.js",
+			"assert.js",
+			"vendor/mocha.js",
+			"vendor/mocha.css",
+			"vendor/sinon-esm.js",
+			"vendor/sinon-test-es.js",
+			"vendor/xterm.mjs",
+			"vendor/iconv-lite-umd.js",
+			"vendor/jschardet.min.js",
+		][..]
 	);
 }
 

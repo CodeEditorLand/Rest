@@ -282,6 +282,18 @@ fn Replace_Regex(Raw:&str, Values:&[(&str, &str)]) -> Option<String> {
 }
 
 fn Escape_String(Value:&str, Quote:char) -> String {
+	if Quote == '"' || Quote == '\'' {
+		let Literal = Syntactic::TypeScript::Emit::String::Quote::Fn(
+			Value,
+			Quote == '\'',
+		);
+
+		return Literal
+			.get(1..Literal.len().saturating_sub(1))
+			.unwrap_or(&Literal)
+			.to_string();
+	}
+
 	let mut Out = String::with_capacity(Value.len());
 
 	for Character in Value.chars() {
