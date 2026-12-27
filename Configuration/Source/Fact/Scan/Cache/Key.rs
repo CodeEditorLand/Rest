@@ -1,0 +1,26 @@
+//! # Fact::Scan::Cache::Key: the content-addressed keys of one cached file
+//!
+//! ## Contract
+//!
+//! - `Contribution::Fn`: SHA-256 of the schema, kind, collector version,
+//!   walk-relative path, content SHA-256, kinds digest and enum-table digest.
+//! - `Symbols::Fn`: SHA-256 of the schema, kind, collector version,
+//!   walk-relative path and content SHA-256.
+//! - `Kinds::Fn`: SHA-256 of the serialized declared fact kinds; `None` when
+//!   the kinds cannot be serialized (the caller runs without the cache).
+//! - `Enums::Fn`: SHA-256 of the length-prefixed, key-sorted enum/const table.
+//!
+//! ## Limits
+//!
+//! - Keys are strings; the caller turns one into a record path through
+//!   `Store::Path`.
+//! - The schema tag, kind tag and field separators are NUL bytes, which cannot
+//!   occur in a relative path, a hex digest or a version string.
+
+pub mod Contribution;
+
+pub mod Enums;
+
+pub mod Kinds;
+
+pub mod Symbols;

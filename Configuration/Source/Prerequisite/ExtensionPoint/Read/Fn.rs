@@ -144,9 +144,10 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 
 use std::{collections::HashMap, path::Path, sync::Arc};
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Traverse::Visit;
-use Syntactic::TypeScript::Oxc::SourceType;
+use Syntactic::TypeScript::{
+	Oxc::{Allocator, SourceType},
+	Traverse::Visit,
+};
 use rayon::prelude::*;
 
 use super::super::{

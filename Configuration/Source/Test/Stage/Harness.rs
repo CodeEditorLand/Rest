@@ -12,7 +12,8 @@
 //!   `<CARGO_MANIFEST_DIR>/../Sky/Source/Workbench/TestHarness`.
 //! - `Fn(<Out>) -> anyhow::Result<usize>`: copies every `Files` entry from the
 //!   source directory into `<Out>/vs/land-test/` byte-for-byte and returns the
-//!   count.
+//!   count. Every copy goes through `Hosted::File::Copy::Fn`, which creates the
+//!   destination parent directory.
 //! - Refuses a missing harness directory or a missing file as `Err` naming the
 //!   path (mechanism: `anyhow::anyhow!`).
 //!
@@ -76,7 +77,8 @@ pub fn Fn(Out:&str) -> anyhow::Result<usize> {
 
 	let To = Path::new(Out).join("vs/land-test");
 
-	std::fs::create_dir_all(&To)?;
+	Hosted::File::Ensure::Fn(&To)
+		.map_err(|Cause| anyhow::anyhow!("test harness: {Cause}"))?;
 
 	let mut Count = 0usize;
 
@@ -85,11 +87,7 @@ pub fn Fn(Out:&str) -> anyhow::Result<usize> {
 
 		let Destination = To.join(Name);
 
-		if let Some(Parent) = Destination.parent() {
-			std::fs::create_dir_all(Parent)?;
-		}
-
-		std::fs::copy(&Source, &Destination).map_err(|Cause| {
+		Hosted::File::Copy::Fn(&Source, &Destination).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test harness file missing or unreadable: {}: {Cause}",
 				Source.display()

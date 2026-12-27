@@ -63,11 +63,13 @@ pub fn Fn(
 	Out
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	Argument,
-	CallExpression,
-	Expression,
-	ObjectPropertyKind,
-	PropertyKey,
+use Syntactic::TypeScript::Oxc::{
+	Ast::ast::{
+		Argument,
+		CallExpression,
+		Expression,
+		ObjectPropertyKind,
+		PropertyKey,
+	},
+	GetSpan,
 };
-use Syntactic::TypeScript::Oxc::GetSpan;

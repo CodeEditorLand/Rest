@@ -149,8 +149,7 @@ fn CompileWith(
 		|> Try_Anyhow("Codegen error: {}"))
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Parser::ParserReturn;
+use Syntactic::TypeScript::Oxc::{Allocator, Parser::ParserReturn};
 
 use super::Generate;
 use crate::Configuration;

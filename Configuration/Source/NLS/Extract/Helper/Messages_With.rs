@@ -23,8 +23,9 @@ pub(crate) fn Fn(Source:&str, Kind:SourceType) -> Vec<String> {
 	Collector.Entries
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Traverse::Visit;
-use Syntactic::TypeScript::Oxc::SourceType;
+use Syntactic::TypeScript::{
+	Oxc::{Allocator, SourceType},
+	Traverse::Visit,
+};
 
 use super::super::Visit::Messages_Keys;

@@ -48,5 +48,4 @@ pub fn Fn(Text:&str, Call:&CallExpression<'_>) -> String {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::CallExpression;
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::{Ast::ast::CallExpression, GetSpan};

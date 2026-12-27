@@ -101,8 +101,7 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 	Outcome::Rewritten(Out)
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Traverse::Visit;
+use Syntactic::TypeScript::{Oxc::Allocator, Traverse::Visit};
 
 use super::{
 	Anchors::Struct as Anchors,

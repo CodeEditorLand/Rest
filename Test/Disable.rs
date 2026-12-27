@@ -54,3 +54,5 @@ pub mod UnrelatedModuleIsNotOwned;
 pub mod AlreadyDisabledIsNotRewritten;
 #[path = "Disable/BackslashPathIsNormalised.rs"]
 pub mod BackslashPathIsNormalised;
+#[path = "Disable/LivenessGuard.rs"]
+pub mod LivenessGuard;

@@ -37,20 +37,25 @@ pub fn Fn(Program:&str, Anchor:&str, Values:&[(&str, &str)]) -> String {
 	Rendered.trim_end().trim_end_matches(';').to_string()
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	ArrayPatternElement,
-	BindingPattern,
-	CallExpression,
-	Expression,
-	ExpressionStatement,
-	MemberExpression,
-	NewExpression,
-	ObjectPattern,
-	VariableDeclaration,
+use Syntactic::TypeScript::{
+	Oxc::{
+		Allocator,
+		Ast::ast::{
+			ArrayPatternElement,
+			BindingPattern,
+			CallExpression,
+			Expression,
+			ExpressionStatement,
+			MemberExpression,
+			NewExpression,
+			ObjectPattern,
+			VariableDeclaration,
+		},
+		GetSpan,
+		SourceType,
+	},
+	Traverse::{Visit, walk},
 };
-use Syntactic::TypeScript::Traverse::{Visit, walk};
-use Syntactic::TypeScript::Oxc::{GetSpan, SourceType};
 
 use crate::{
 	Patch,

@@ -97,10 +97,10 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 
 use std::collections::HashMap;
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::PrivateIdentifier;
-use Syntactic::TypeScript::Traverse::{Visit, walk};
-use Syntactic::TypeScript::Oxc::SourceType;
+use Syntactic::TypeScript::{
+	Oxc::{Allocator, Ast::ast::PrivateIdentifier, SourceType},
+	Traverse::{Visit, walk},
+};
 
 use super::{Collector::Struct as Collector, Short::Fn as Short};
 use crate::Patch;

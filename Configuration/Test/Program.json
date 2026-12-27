@@ -1,0 +1,57 @@
+{
+  "schema": "land.test.program.v1",
+  "element": "Rest",
+  "description": "Element-local test program declarations owned by Rest. The build program is default-off (TestStage feature + LandTestMode gate) and imports the pinned Microsoft/VS Code upstream tests at build time.",
+  "programs": [
+    {
+      "id": "land.test.build.rest",
+      "kind": "build",
+      "owner": "Rest",
+      "status": "owned",
+      "default": false,
+      "feature": "TestStage",
+      "gate": "LandTestMode=1",
+      "description": "Discover, hash, type-strip/transform/emit and certify the selected upstream unit tests at build time through Rest's OXC pipeline; write the harness, runtime companion, manifest, artifact and certificate into the disposable staging tree.",
+      "command": "cargo build -p Rest --features TestStage; $env:LandTestMode='1'; $env:LandTestRoots='all'; cargo run -p Rest --features TestStage -- Server",
+      "maintainAxis": "Maintain Build --Test [--TestRoots all|unit|<comma-list>] (requires Maintain built with --features TestStage)",
+      "rootSelector": {
+        "default": "vs/base/test/common",
+        "full": ["all", "unit"],
+        "env": "LandTestRoots"
+      },
+      "featureGate": {
+        "cargo": "TestStage",
+        "default": false,
+        "env": "LandTestMode"
+      },
+      "inputs": [
+        "Dependency/Microsoft/Dependency/Editor/src/vs/**/test/**",
+        "Dependency/Microsoft/Dependency/Editor/src/vs/**/tests/**",
+        "Element/Sky/Source/Workbench/TestHarness/**",
+        "Element/Rest/Configuration/Source/Test/**",
+        "Element/Rest/Configuration/Source/Compiler/**"
+      ],
+      "outputs": [
+        "out/vs/land-test/manifest.json",
+        "out/vs/land-test/test-build.json",
+        "out/vs/land-test/test-build.certificate.json",
+        "out/vs/<test-root>/**/*.js",
+        "out/vs/<test-root>/**/*.map",
+        "out/vs/<test-root>/** (carried fixtures verbatim)",
+        "src/** (curated upstream src fixtures)",
+        "test-runtime.json",
+        "test-runtime/node_modules/** (test-only packages)"
+      ],
+      "artifact": "out/vs/land-test/test-build.json",
+      "certificate": "out/vs/land-test/test-build.certificate.json",
+      "certificatePolicy": "BuildOnly",
+      "schemas": {
+        "artifact": 1,
+        "manifest": 2,
+        "runtime": 1,
+        "certificate": "Land.Certificate/1"
+      },
+      "consumers": ["Mountain", "Cocoon"]
+    }
+  ]
+}

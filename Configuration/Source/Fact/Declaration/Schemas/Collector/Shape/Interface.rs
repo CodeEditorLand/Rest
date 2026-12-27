@@ -33,7 +33,6 @@ impl<'a> Struct<'a> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::TSInterfaceDeclaration;
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::{Ast::ast::TSInterfaceDeclaration, GetSpan};
 
 use super::super::Struct;

@@ -48,7 +48,6 @@ impl<'a> Struct<'a> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::Class;
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::{Ast::ast::Class, GetSpan};
 
 use super::super::Struct;

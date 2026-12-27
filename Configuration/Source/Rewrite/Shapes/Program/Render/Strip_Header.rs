@@ -32,19 +32,24 @@ pub(crate) fn Fn(Program:&str) -> &str {
 	Program.get(Start..).unwrap_or(Program)
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	ArrayPatternElement,
-	BindingPattern,
-	CallExpression,
-	Expression,
-	ExpressionStatement,
-	MemberExpression,
-	NewExpression,
-	ObjectPattern,
-	VariableDeclaration,
+use Syntactic::TypeScript::{
+	Oxc::{
+		Allocator,
+		Ast::ast::{
+			ArrayPatternElement,
+			BindingPattern,
+			CallExpression,
+			Expression,
+			ExpressionStatement,
+			MemberExpression,
+			NewExpression,
+			ObjectPattern,
+			VariableDeclaration,
+		},
+		GetSpan,
+		SourceType,
+	},
+	Traverse::{Visit, walk},
 };
-use Syntactic::TypeScript::Traverse::{Visit, walk};
-use Syntactic::TypeScript::Oxc::{GetSpan, SourceType};
 
 use crate::Patch;

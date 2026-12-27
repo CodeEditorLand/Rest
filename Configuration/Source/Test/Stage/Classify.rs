@@ -29,24 +29,28 @@
 //!     `.css`), `File_Access` (a word-boundary `FileAccess`/`IFileAccess`
 //!     reference) and `Fixture` (a `fixtures/`-style path, `testData`,
 //!     `__fixtures__` or `__dirname` reference).
-//! - `MUST` ignore comments, ordinary string literals and template literals
-//!   when looking for imports: `require('fs')` inside a test fixture string is
-//!   not a dependency (mechanism: `Tokens` skips comments and template bodies
-//!   and only `Specifiers` turns import/require syntax into specifiers).
-//! - `MUST` ignore type-only imports (`import type ...`, `export type ...`):
-//!   they are elided by the TypeScript transform and are not runtime
-//!   dependencies (mechanism: the token scan stops at `type`).
+//! - `MUST` read runtime module specifiers from the parsed OXC AST through
+//!   `Syntactic::TypeScript::Parse::File::Fn` and the shared
+//!   `Syntactic::TypeScript::Traverse` visitor: static `import`/`export ...
+//!   from`, dynamic `import('x')` and `require('x')` calls are collected from
+//!   the real syntax tree, so comments, ordinary string literals, template
+//!   literals and member calls such as `object.require('fs')` are never
+//!   dependencies.
+//! - `MUST` ignore type-only imports and re-exports (`import type ...`, `export
+//!   type ... from`, `export type * from`): they are elided by the TypeScript
+//!   transform and are not runtime dependencies (mechanism: the visitor keeps
+//!   only `ImportOrExportKind::Value` declarations).
 //!
 //! ## Limits
 //!
 //! - The flags are direct dependencies of the test module itself, not of its
 //!   transitive imports. A helper's node builtin does not flag the test that
 //!   imports the helper.
-//! - `Fixture` is a path-convention heuristic, not a resolved file check; the
-//!   manifest's `fixture` flag is a signal, not proof that every referenced
-//!   asset was staged.
+//! - `Fixture` is a path-convention heuristic and `File_Access` a word-boundary
+//!   identifier scan, not a resolved reference check; the manifest's `fixture`
+//!   flag is a signal, not proof that every referenced asset was staged.
 //! - A mixed `import { type A, B } from 'x'` is treated as a runtime import;
-//!   only an all-type `import type`/`export type` statement is ignored.
+//!   only an all-type `import type`/`export type` declaration is ignored.
 //!
 //! Because: the driver chooses a host from the module's upstream layer and
 //! direct requirements, and the manifest must say which upstream runners can
@@ -172,8 +176,6 @@ pub fn Fn(Module:&str, Source:&str) -> Struct {
 
 /// The direct requirements read from one source text.
 fn Requirements_Of(Source:&str) -> Requirements {
-	let Tokens = Tokens(Source);
-
 	let mut Requirements = Requirements {
 		File_Access:Contains_Word(Source, "FileAccess")
 			|| Contains_Word(Source, "IFileAccess"),
@@ -183,12 +185,12 @@ fn Requirements_Of(Source:&str) -> Requirements {
 		..Requirements::default()
 	};
 
-	for Specifier in Specifiers(&Tokens) {
+	for Specifier in Runtime_Specifiers(Source) {
 		if Specifier.ends_with(".css") {
 			Requirements.Css = true;
 		}
 
-		if Is_Node_Builtin(Specifier) {
+		if Is_Node_Builtin(&Specifier) {
 			Requirements.Node_Builtin = true;
 		}
 
@@ -211,312 +213,85 @@ fn Requirements_Of(Source:&str) -> Requirements {
 	Requirements
 }
 
-/// One lexical token that matters for import detection. String content is the
-/// raw text between the quotes (no escape decoding is needed for specifiers).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Token<'a> {
-	Ident(&'a str),
+/// Every runtime module specifier in one source text, collected by walking the
+/// OXC AST with the shared TypeScript parser/traverser.
+fn Runtime_Specifiers(Source:&str) -> Vec<String> {
+	let Allocator = Allocator::default();
 
-	String(&'a str),
+	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
+		&Allocator,
+		Source,
+		"land-test-module.ts",
+	);
 
-	Punct(char),
+	let mut Collector = Specifier_Collector { Out:Vec::new() };
+
+	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
+
+	Collector.Out
 }
 
-/// Split source into identifiers, quoted strings and punctuation, dropping
-/// comments and template literals. Template bodies are dropped whole so a
-/// `require('fs')` inside a template-literal fixture string is not an import.
-fn Tokens<'a>(Source:&'a str) -> Vec<Token<'a>> {
-	let Bytes = Source.as_bytes();
+/// Collects value-only runtime specifiers: static imports/re-exports, dynamic
+/// `import('x')` expressions and `require('x')` calls.
+struct Specifier_Collector {
+	Out:Vec<String>,
+}
 
-	let mut Tokens:Vec<Token<'a>> = Vec::new();
+impl<'a> Visit<'a> for Specifier_Collector {
+	fn visit_import_declaration(&mut self, It:&ImportDeclaration<'a>) {
+		if It.import_kind == ImportOrExportKind::Value {
+			if let Some(Each) = It.source.value.as_str() {
+				self.Out.push(Each.to_string());
+			}
+		}
 
-	let mut Index = 0usize;
+		walk::walk_import_declaration(self, It);
+	}
 
-	while Index < Bytes.len() {
-		let Byte = Bytes[Index];
+	fn visit_export_all_declaration(&mut self, It:&ExportAllDeclaration<'a>) {
+		if It.export_kind == ImportOrExportKind::Value {
+			if let Some(Each) = It.source.value.as_str() {
+				self.Out.push(Each.to_string());
+			}
+		}
 
-		match Byte {
-			b'/' if Index + 1 < Bytes.len() && Bytes[Index + 1] == b'/' => {
-				Index += 2;
+		walk::walk_export_all_declaration(self, It);
+	}
 
-				while Index < Bytes.len() && Bytes[Index] != b'\n' {
-					Index += 1;
-				}
-			},
+	fn visit_export_from_declaration(&mut self, It:&ExportFromDeclaration<'a>) {
+		if It.export_kind == ImportOrExportKind::Value {
+			if let Some(Each) = It.source.value.as_str() {
+				self.Out.push(Each.to_string());
+			}
+		}
 
-			b'/' if Index + 1 < Bytes.len() && Bytes[Index + 1] == b'*' => {
-				Index += 2;
+		walk::walk_export_from_declaration(self, It);
+	}
 
-				while Index + 1 < Bytes.len()
-					&& !(Bytes[Index] == b'*' && Bytes[Index + 1] == b'/')
+	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
+		if let Expression::Identifier(Callee) = &It.callee {
+			if Callee.name.as_str() == "require" {
+				if let Some(Argument::StringLiteral(One)) = It.arguments.first()
 				{
-					Index += 1;
-				}
-
-				Index = (Index + 2).min(Bytes.len());
-			},
-
-			b'\'' | b'"' => {
-				let Quote = Byte;
-
-				let Start = Index + 1;
-
-				Index += 1;
-
-				while Index < Bytes.len() {
-					if Bytes[Index] == b'\\' {
-						Index = (Index + 2).min(Bytes.len());
-
-						continue;
+					if let Some(Each) = One.value.as_str() {
+						self.Out.push(Each.to_string());
 					}
-
-					if Bytes[Index] == Quote {
-						break;
-					}
-
-					Index += 1;
 				}
-
-				let End = Index.min(Bytes.len());
-
-				if let Some(Text) = Source.get(Start..End) {
-					Tokens.push(Token::String(Text));
-				}
-
-				Index = (Index + 1).min(Bytes.len());
-			},
-
-			b'`' => {
-				Index += 1;
-
-				while Index < Bytes.len() {
-					if Bytes[Index] == b'\\' {
-						Index = (Index + 2).min(Bytes.len());
-
-						continue;
-					}
-
-					if Bytes[Index] == b'`' {
-						Index += 1;
-
-						break;
-					}
-
-					Index += 1;
-				}
-			},
-
-			_ if Is_Ident_Start(Byte) => {
-				let Start = Index;
-
-				Index += 1;
-
-				while Index < Bytes.len() && Is_Ident_Continue(Bytes[Index]) {
-					Index += 1;
-				}
-
-				if let Some(Text) = Source.get(Start..Index) {
-					Tokens.push(Token::Ident(Text));
-				}
-			},
-
-			_ if Byte < 128 => {
-				if Byte.is_ascii_whitespace() {
-					Index += 1;
-
-					continue;
-				}
-
-				Tokens.push(Token::Punct(Byte as char));
-
-				Index += 1;
-			},
-
-			_ => {
-				Index += Source[Index..]
-					.chars()
-					.next()
-					.map(|Each| Each.len_utf8())
-					.unwrap_or(1);
-			},
+			}
 		}
+
+		walk::walk_call_expression(self, It);
 	}
 
-	Tokens
-}
-
-/// The runtime module specifiers in one token stream: `import 'x'`,
-/// `import ... from 'x'`, `export ... from 'x'`, `import('x')` and
-/// `require('x')`. Type-only `import type`/`export type` statements are
-/// ignored.
-fn Specifiers<'a>(Tokens:&[Token<'a>]) -> Vec<&'a str> {
-	let mut Specifiers:Vec<&'a str> = Vec::new();
-
-	let mut Index = 0usize;
-
-	while Index < Tokens.len() {
-		match Tokens[Index] {
-			Token::Ident("import") => {
-				let Previous_Dot =
-					Index > 0 && matches!(Tokens[Index - 1], Token::Punct('.'));
-
-				if Previous_Dot {
-					Index += 1;
-
-					continue;
-				}
-
-				match Tokens.get(Index + 1) {
-					Some(Token::String(Each)) => {
-						Specifiers.push(Each);
-
-						Index += 2;
-					},
-
-					Some(Token::Punct('(')) => {
-						if let Some(Token::String(Each)) = Tokens.get(Index + 2)
-						{
-							Specifiers.push(Each);
-						}
-
-						Index += 3;
-					},
-
-					Some(Token::Punct('.')) => {
-						Index += 2;
-					},
-
-					Some(Token::Ident("type")) => {
-						Index = Skip_Statement(Tokens, Index + 1);
-					},
-
-					_ => {
-						match Find_From(Tokens, Index + 1) {
-							Some((Each, Next)) => {
-								Specifiers.push(Each);
-
-								Index = Next;
-							},
-
-							None => {
-								Index += 1;
-							},
-						}
-					},
-				}
-			},
-
-			Token::Ident("export") => {
-				match Tokens.get(Index + 1) {
-					Some(Token::Ident("type")) => {
-						Index = Skip_Statement(Tokens, Index + 1);
-					},
-
-					Some(Token::Punct('*')) | Some(Token::Punct('{')) => {
-						match Find_From(Tokens, Index + 1) {
-							Some((Each, Next)) => {
-								Specifiers.push(Each);
-
-								Index = Next;
-							},
-
-							None => {
-								Index += 1;
-							},
-						}
-					},
-
-					_ => {
-						Index += 1;
-					},
-				}
-			},
-
-			Token::Ident("require") => {
-				let Previous_Dot =
-					Index > 0 && matches!(Tokens[Index - 1], Token::Punct('.'));
-
-				if !Previous_Dot
-					&& matches!(Tokens.get(Index + 1), Some(Token::Punct('(')))
-				{
-					if let Some(Token::String(Each)) = Tokens.get(Index + 2) {
-						Specifiers.push(Each);
-					}
-				}
-
-				Index += 1;
-			},
-
-			_ => {
-				Index += 1;
-			},
+	fn visit_import_expression(&mut self, It:&ImportExpression<'a>) {
+		if let Expression::StringLiteral(Each) = &It.source {
+			if let Some(Text) = Each.value.as_str() {
+				self.Out.push(Text.to_string());
+			}
 		}
+
+		walk::walk_import_expression(self, It);
 	}
-
-	Specifiers
-}
-
-/// Find the string after a `from` keyword, stopping at a statement boundary.
-fn Find_From<'a>(Tokens:&[Token<'a>], Start:usize) -> Option<(&'a str, usize)> {
-	let Limit = (Start + 256).min(Tokens.len());
-
-	let mut Index = Start;
-
-	while Index < Limit {
-		match Tokens[Index] {
-			Token::Punct(';') => {
-				return None;
-			},
-
-			Token::Ident("from") => {
-				if let Some(Token::String(Each)) = Tokens.get(Index + 1) {
-					return Some((Each, Index + 2));
-				}
-
-				return None;
-			},
-
-			Token::Ident("import") | Token::Ident("export")
-				if Index > Start =>
-			{
-				return None;
-			},
-
-			_ => {
-				Index += 1;
-			},
-		}
-	}
-
-	None
-}
-
-/// Skip a type-only import/export statement through its terminating `;` (or
-/// the next statement keyword when the semicolon is omitted).
-fn Skip_Statement(Tokens:&[Token<'_>], Start:usize) -> usize {
-	let Limit = (Start + 256).min(Tokens.len());
-
-	let mut Index = Start;
-
-	while Index < Limit {
-		match Tokens[Index] {
-			Token::Punct(';') => {
-				return Index + 1;
-			},
-
-			Token::Ident("import") | Token::Ident("export")
-				if Index > Start =>
-			{
-				return Index;
-			},
-
-			_ => {
-				Index += 1;
-			},
-		}
-	}
-
-	Limit
 }
 
 /// Whether a specifier names a Node builtin. Bare `assert` is deliberately
@@ -618,10 +393,19 @@ fn Has_Fixture_Reference(Source:&str) -> bool {
 	.any(|Each| Source.contains(Each))
 }
 
-fn Is_Ident_Start(Byte:u8) -> bool {
-	Byte.is_ascii_alphabetic() || Byte == b'_' || Byte == b'$'
-}
-
-fn Is_Ident_Continue(Byte:u8) -> bool {
-	Byte.is_ascii_alphanumeric() || Byte == b'_' || Byte == b'$'
-}
+use Syntactic::TypeScript::{
+	Oxc::{
+		Allocator,
+		Ast::ast::{
+			Argument,
+			CallExpression,
+			ExportAllDeclaration,
+			ExportFromDeclaration,
+			Expression,
+			ImportDeclaration,
+			ImportExpression,
+			ImportOrExportKind,
+		},
+	},
+	Traverse::{Visit, walk},
+};

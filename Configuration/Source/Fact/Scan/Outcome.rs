@@ -72,4 +72,8 @@ pub struct Struct {
 
 	/// Files skipped because the read or parse failed.
 	pub Skipped:usize,
+
+	/// Typed counters and phase timings of this scan (diagnostics only; never
+	/// part of the committed manifest).
+	pub Stats:crate::Fact::Scan::Stats::Struct,
 }

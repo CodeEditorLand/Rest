@@ -39,7 +39,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{Expression, IdentifierReference, StaticMemberExpression};
-use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::{
+	Oxc::Ast::ast::{Expression, IdentifierReference, StaticMemberExpression},
+	Traverse::{Visit, walk},
+};
 
 use super::{super::Kinds, Struct as Collector};

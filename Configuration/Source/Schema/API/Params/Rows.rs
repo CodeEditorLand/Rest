@@ -31,8 +31,10 @@ pub(crate) fn Fn(
 	Rows
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{FormalParameters, Function, TSTypeAnnotation};
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::{
+	Ast::ast::{FormalParameters, Function, TSTypeAnnotation},
+	GetSpan,
+};
 
 use crate::Schema::{
 	API::Params::Type_Text::Fn as Type_Text,

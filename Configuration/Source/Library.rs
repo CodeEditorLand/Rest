@@ -73,7 +73,9 @@ pub mod Reach;
 
 pub mod Server;
 
-/// Opt-in upstream VS Code test staging (`LandTestMode`).
+/// Opt-in upstream VS Code test staging (`LandTestMode`), compiled only with
+/// the off-by-default `TestStage` Cargo feature.
+#[cfg(feature = "TestStage")]
 pub mod Test;
 
 pub mod Apply;

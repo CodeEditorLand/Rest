@@ -30,13 +30,16 @@
 //!   directory exists, which throws and drops the connection. With the
 //!   directory absent the server sets `_vsdaMod = null` and accepts the
 //!   unsigned handshake.
-//! - `MUST NOT` stage upstream tests in a default build: only when
-//!   `LandTestMode` is truthy (`1`, `on`, `true`, `yes`) does `Fn` call
-//!   `Test::Stage::Run::Fn(&Paths, &Profile.Config)` after every product phase
-//!   and before `Staging::Swap::Fn`, adding the selected upstream test roots
-//!   and the `vs/land-test` harness/manifest to the staged tree (mechanism: the
-//!   single call site is inside `if TestMode`). With the gate off the staged
-//!   tree is the product tree, byte for byte.
+//! - `MUST NOT` stage upstream tests in a default build: the test stage is
+//!   compiled only with the off-by-default `TestStage` Cargo feature, and even
+//!   then only when `LandTestMode` is truthy (`1`, `on`, `true`, `yes`). Only
+//!   under both does `Fn` call `Test::Stage::Run::Fn(&Paths, &Profile.Config)`
+//!   after every product phase and before `Staging::Swap::Fn`, adding the
+//!   selected upstream test roots and the `vs/land-test` harness/manifest to
+//!   the staged tree (mechanism: the module and the single call site are
+//!   `#[cfg(feature = "TestStage")]`, and the call is inside `if TestMode`).
+//!   With the feature or the gate off the staged tree is the product tree, byte
+//!   for byte.
 //! - Declares two category routers and re-exports each so `Server::<Child>`
 //!   keeps naming every module directly: `Build` (`Run`, `Staging`, `Carry`,
 //!   `File`, `Map` and `Polyfill`) and `Tree` (`Gate`, `Dependency`,

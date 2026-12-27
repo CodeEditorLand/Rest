@@ -36,15 +36,17 @@ pub(crate) fn Fn(
 
 use std::path::Path;
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	Declaration,
-	Statement,
-	TSModuleBlock,
-	TSNamespaceDeclarationBody,
-	TSType,
-	VariableDeclaration,
-	VariableDeclarationKind,
+use Syntactic::TypeScript::Oxc::{
+	Allocator,
+	Ast::ast::{
+		Declaration,
+		Statement,
+		TSModuleBlock,
+		TSNamespaceDeclarationBody,
+		TSType,
+		VariableDeclaration,
+		VariableDeclarationKind,
+	},
 };
 use serde::{Deserialize, Serialize};
 

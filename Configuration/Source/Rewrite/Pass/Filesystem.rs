@@ -173,7 +173,10 @@ impl<'a> Visit<'a> for Finder {
 		walk::walk_import_declaration(self, It);
 	}
 
-	fn visit_if_statement(&mut self, It:&Syntactic::TypeScript::Oxc::Ast::ast::IfStatement<'a>) {
+	fn visit_if_statement(
+		&mut self,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::IfStatement<'a>,
+	) {
 		if self.Registration.is_none() && Is_Web_File_System_Access(&It.test) {
 			self.Registration =
 				Some((It.span.start as usize, It.span.end as usize));
@@ -260,9 +263,13 @@ fn Registration() -> String {
 
 use std::path::{Path, PathBuf};
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::{Expression, IfStatement, ImportDeclaration};
-use Syntactic::TypeScript::Traverse::{Visit, walk};
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::{
+	Oxc::{
+		Allocator,
+		Ast::ast::{Expression, IfStatement, ImportDeclaration},
+		GetSpan,
+	},
+	Traverse::{Visit, walk},
+};
 
 use crate::Patch;

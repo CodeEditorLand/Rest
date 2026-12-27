@@ -40,8 +40,7 @@ pub(in crate::Define) fn Fn(
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Traverse::Visit;
+use Syntactic::TypeScript::{Oxc::Allocator, Traverse::Visit};
 
 use crate::Patch;
 use super::Folder::Struct as Folder;

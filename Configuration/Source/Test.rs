@@ -34,10 +34,13 @@
 //!   (`nodeBuiltin`/`electron`/`sinon`/`sinonTest`/`css`/`fileAccess`/`fixture`
 //!   booleans). Modules are sorted by module id. `*.integrationTest.*` files
 //!   are not compiled or listed by this unit stage; they are a later suite.
-//! - `MUST NOT` change a default build: `Server::Run::Fn` calls the stage only
-//!   when `Gate::Enabled::Fn()` is true, so with `LandTestMode` unset no test
-//!   module, harness file or manifest is written (mechanism: the single call
-//!   site is behind the gate).
+//! - `MUST NOT` change a default build: the whole module is compiled only with
+//!   the off-by-default `TestStage` Cargo feature, and `Server::Run::Fn` calls
+//!   the stage only when `Gate::Enabled::Fn()` is true. With the feature or
+//!   `LandTestMode` off no test module, harness file or manifest is written
+//!   (mechanism: `#[cfg(feature = "TestStage")]` on the module and the single
+//!   call site, plus the runtime gate). A default Rest binary without the
+//!   feature refuses an ambient `LandTestMode` instead of staging anything.
 //! - `MUST` write only under `<Target>/<Out>` (`Paths.Target` is the staging
 //!   root during `Server::Run::Fn`), so the final tree is still replaced only
 //!   by `Staging::Swap::Fn` (mechanism: every leaf joins onto
@@ -50,9 +53,11 @@
 //! - Compiles and stages only; it does not execute tests or evaluate
 //!   JavaScript. Execution belongs to the `vs/land-test/` harness driven over
 //!   DebugREPL `eval` (see `land-app-testing/references/ms-test-repl-plan.md`).
-//! - No Cargo feature gates this: the gate is the `LandTestMode` environment
-//!   variable, read once by `Server::Run::Fn`. The code is compiled into every
-//!   Rest binary but reaches no output unless the variable is set.
+//! - Compile-time opt-in: this module exists only with the `TestStage` Cargo
+//!   feature (`cargo build -p Rest --features TestStage`), and even then the
+//!   runtime `LandTestMode` environment variable must be set; it is read once
+//!   by `Server::Run::Fn`. A normal/default Rest binary contains none of this
+//!   code and never stages tests or test-only dependencies.
 //! - Only `Rest Server` runs the stage; the `Rest Compile` and `Rest Walk`
 //!   verbs are unchanged and never stage tests or the harness.
 //! - Fixtures are carried for the selected roots and fixture `.tsx`/`.mts`/
@@ -64,10 +69,11 @@
 //!   upstream source fallback; product packaging never copies the sibling
 //!   `src/` or `test-runtime/` directories.
 //! - `Stage::Runtime` stages test-only packages from the local pnpm virtual
-//!   store only. When `asar` or `@anthropic-ai/claude-agent-sdk` is absent the
-//!   affected modules are marked `runtime.available=false` in the manifest and
-//!   listed under `unavailable` in `test-runtime.json`; no network install
-//!   happens at build time.
+//!   store only. When a strict pin or range (`jschardet` 3.1.4, `asar`,
+//!   `@anthropic-ai/claude-agent-sdk`, `@microsoft/dev-tunnels-ssh`) has no
+//!   satisfying store version, the affected modules are marked
+//!   `runtime.available=false` in the manifest and listed under `unavailable`
+//!   in `test-runtime.json`; no network install happens at build time.
 //! - The product gate (`Server::Gate::Exclude::Const`), the fact scan
 //!   (`Fact::Scan::File::Is_Test`) and every product rewrite pass still exclude
 //!   tests; the stage runs after all of them and is the one opt-in seam that
@@ -80,6 +86,8 @@
 pub mod Gate;
 
 pub mod Stage;
+
+pub mod Build;
 
 pub use Gate::*;
 pub use Stage::*;

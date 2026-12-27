@@ -1,7 +1,10 @@
 //! # Define::Rewriting::Replacer::ImplVisit: replace rule-bound references
 
 impl<'a> Visit<'a> for Replacer<'_> {
-	fn visit_object_property(&mut self, It:&Syntactic::TypeScript::Oxc::Ast::ast::ObjectProperty<'a>) {
+	fn visit_object_property(
+		&mut self,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::ObjectProperty<'a>,
+	) {
 		match It.shorthand {
 			true => {
 				let Value = match &It.value {
@@ -292,9 +295,13 @@ impl<'a> Visit<'a> for Replacer<'_> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{Expression, ModuleExportName};
-use Syntactic::TypeScript::Traverse::{Visit, walk};
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::{
+	Oxc::{
+		Ast::ast::{Expression, ModuleExportName},
+		GetSpan,
+	},
+	Traverse::{Visit, walk},
+};
 
 use crate::Define::Rewriting::Edit::Fn as Edit;
 use super::Struct as Replacer;

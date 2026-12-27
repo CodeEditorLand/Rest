@@ -22,6 +22,11 @@
 //!   `Substitute::Contract::Registry::Realised::Fn()` (the contracts Rest ships
 //!   a provider for). A missing store still resolves the declared selections
 //!   and prints a note; it never falls back to `Witness` for `Contracts`.
+//!   After `Resolve`, the opt-in (`LAND_CONTRIBUTION_DCE`) contribution
+//!   liveness pass (`Disable::Liveness::Fn(Out, &Resolved.Disabled)`) appends
+//!   only the High workbench-module candidates its compiled-tree guard proves
+//!   unimported and unreferenced; with the variable unset it returns nothing
+//!   and prints nothing, so `Disabled` is exactly the witness/store selection.
 //! - `Policy(&self) -> Apply::Policy::Struct<'_>`: the whole-tree policy
 //!   `Apply::Configured::Fn` takes, carrying the resolved selections.
 //! - `Realize(&self, Module:&str, Text:&str) -> Realize::Outcome::Enum`: runs

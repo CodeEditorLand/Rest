@@ -71,6 +71,10 @@ pub fn Fn() -> anyhow::Result<()> {
 		&Kinds,
 	)?;
 
+	// Typed scan counters and phase timings: one diagnostic line on stdout;
+	// the committed manifest and table schema are unchanged.
+	println!("scan\t{}", Outcome.Stats.Line());
+
 	let Matched = Outcome
 		.Matched
 		.iter()

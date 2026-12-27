@@ -60,5 +60,7 @@ pub fn Fn(
 
 use std::collections::BTreeMap;
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{Expression, ObjectExpression, ObjectPropertyKind};
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::{
+	Ast::ast::{Expression, ObjectExpression, ObjectPropertyKind},
+	GetSpan,
+};

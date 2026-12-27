@@ -86,8 +86,10 @@ pub(crate) fn Fn<'a>(
 	let Body = FunctionBody::boxed(
 		SPAN,
 		{
-			let Eliminated:Syntactic::TypeScript::Oxc::Vec<'a, Syntactic::TypeScript::Oxc::Ast::ast::Directive<'a>> =
-				Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
+			let Eliminated:Syntactic::TypeScript::Oxc::Vec<
+				'a,
+				Syntactic::TypeScript::Oxc::Ast::ast::Directive<'a>,
+			> = Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 			Eliminated
 		},
@@ -130,33 +132,38 @@ use std::{
 	path::Path,
 };
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::{
-	ast::{
-		BindingIdentifier,
-		BindingPattern,
-		Expression,
-		Function,
-		FunctionBody,
-		FunctionType,
-		IdentifierName,
-		ObjectMethodKind,
-		ObjectPropertyKind,
-		Program,
-		PropertyKey,
-		Statement,
-		TSInterfaceBody,
-		TSInterfaceHeritage,
-		TSSignature,
-		TSType,
-		TSTypeAnnotation,
-		TSTypeName,
-		TSTypeReference,
+use Syntactic::TypeScript::{
+	Oxc::{
+		Allocator,
+		Ast::{
+			ast::{
+				BindingIdentifier,
+				BindingPattern,
+				Expression,
+				Function,
+				FunctionBody,
+				FunctionType,
+				IdentifierName,
+				ObjectMethodKind,
+				ObjectPropertyKind,
+				Program,
+				PropertyKey,
+				Statement,
+				TSInterfaceBody,
+				TSInterfaceHeritage,
+				TSSignature,
+				TSType,
+				TSTypeAnnotation,
+				TSTypeName,
+				TSTypeReference,
+			},
+			builder::AstBuilder,
+		},
+		Codegen::{Codegen, Context, Gen},
+		SPAN,
+		SourceType,
 	},
-	builder::AstBuilder,
+	Traverse::{Visit, walk},
 };
-use Syntactic::TypeScript::Traverse::{Visit, walk};
-use Syntactic::TypeScript::Oxc::Codegen::{Codegen, Context, Gen};
-use Syntactic::TypeScript::Oxc::{SPAN, SourceType};
 
 use crate::Schema::Shape::Model::Struct as Model;

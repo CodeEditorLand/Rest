@@ -23,7 +23,6 @@ pub(in crate::Define) struct Struct<'s> {
 
 pub mod ImplVisit;
 
-use Syntactic::TypeScript::Oxc::Semantic::Scoping;
-use Syntactic::TypeScript::Oxc::Syntax::symbol::SymbolId;
+use Syntactic::TypeScript::Oxc::{Semantic::Scoping, Syntax::symbol::SymbolId};
 
 use crate::Patch;

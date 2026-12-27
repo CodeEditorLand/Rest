@@ -96,8 +96,7 @@ pub fn Fn(Text:&str, Name:&str) -> Result<Option<String>, Vec<String>> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Traverse::Visit;
+use Syntactic::TypeScript::{Oxc::Allocator, Traverse::Visit};
 
 use crate::Patch;
 use super::{Collector::Struct as Collector, Marker};

@@ -119,10 +119,12 @@ pub fn Fn(
 	Ok(Struct { Code:code, Map:map.map(|Each| Each.to_json_string()) })
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::Program;
-use Syntactic::TypeScript::Oxc::Codegen::{Codegen, CodegenOptions, CodegenReturn, CommentOptions};
-use Syntactic::TypeScript::Oxc::SourceType;
+use Syntactic::TypeScript::Oxc::{
+	Allocator,
+	Ast::ast::Program,
+	Codegen::{Codegen, CodegenOptions, CodegenReturn, CommentOptions},
+	SourceType,
+};
 
 use crate::Configuration;
 use super::Struct;

@@ -23,5 +23,4 @@ pub fn Fn(Text:&str, Expr:&Expression<'_>) -> String {
 	Text[Start..End].trim().to_string()
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::Expression;
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::{Ast::ast::Expression, GetSpan};

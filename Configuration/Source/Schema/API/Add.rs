@@ -50,7 +50,6 @@ pub fn Fn(
 	});
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::Function;
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::{Ast::ast::Function, GetSpan};
 
 use crate::Schema::API::Struct;

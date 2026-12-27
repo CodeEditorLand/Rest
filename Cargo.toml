@@ -12,6 +12,7 @@ description = "Rest ⛱️ - The JavaScript compiler on OXC and the output-t
 edition.workspace = true
 include = [
 	"Configuration/Source/**/*",
+	"Configuration/Test/**/*",
 	"LICENSE",
 	"README.md",
 	"CHANGELOG.md",
@@ -55,11 +56,18 @@ Console = ["dep:Console", "Store/Console"]
 # Opt-in build-path migration gate: removes the duplicate Rebase parse and
 # reuses the main parse/allocator scope. Default path stays unchanged.
 RestReactorBuild = []
+# Opt-in upstream VS Code test staging (`LandTestMode`). Off by default: a
+# normal Rest binary contains no test-stage code and can never compile
+# upstream tests, stage test-only packages/fixtures or write a
+# `vs/land-test` harness. Test builds pass `--features TestStage` explicitly.
+TestStage = []
+# Opt-in per-file fact-scan cache tests (`FactScanCache`). Off by default: a
+# normal `cargo test -p Rest` never compiles or runs the cache test target.
+FactScanCacheTest = []
 
 [dependencies]
 # --- Workspace crates ---
 Common = { workspace = true }
-Composite = { workspace = true }
 Compositional = { workspace = true }
 Console = { workspace = true, optional = true }
 Hosted = { workspace = true }
@@ -101,10 +109,9 @@ Identity = { workspace = true }
 Syntactic = { workspace = true }
 
 # --- External crates ---
-serde = { workspace = true, features = ["derive"] }
-toml = { workspace = true }
 
 [dev-dependencies]
+Composite = { workspace = true }
 Fact = { workspace = true }
 # Tests construct and inspect programs through the upstream OXC toolkit that
 # the `Syntactic::TypeScript::Oxc` facade re-exports; production code only
@@ -347,3 +354,17 @@ path = "Test/WatchAtlas.rs"
 [[test]]
 name = "Modules"
 path = "Test/Modules.rs"
+
+# Upstream test-build import/compile program; opt-in with `TestStage` so a
+# default `cargo test -p Rest` never compiles or runs test-build code.
+[[test]]
+name = "TestBuild"
+path = "Test/TestBuild.rs"
+required-features = ["TestStage"]
+
+# Opt-in per-file fact-scan cache parity/invalidation/determinism/corruption
+# tests; off by default so a normal `cargo test -p Rest` skips them.
+[[test]]
+name = "FactScanCache"
+path = "Test/FactScanCache.rs"
+required-features = ["FactScanCacheTest"]

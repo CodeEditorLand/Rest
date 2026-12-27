@@ -32,6 +32,16 @@
 //! - `Full_Corpus_Compiles_When_Upstream_Is_Present` (ignored by default): a
 //!   manual gate that discovers and compiles the real upstream corpus when the
 //!   checkout is present.
+//! - `Runtime_Strict_Pin_Rejects_Product_Version_Fallback`: a missing strict
+//!   pin (jschardet 3.1.4) is reported unavailable and never substituted by the
+//!   newer product copy in the pnpm store.
+//! - `Runtime_Cache_Hit_And_Restage_On_Change`: a second identical pass is a
+//!   verified cache hit (`Report.Reused`) with a byte-identical manifest;
+//!   removing a staged output or changing a fixture's bytes restages it and
+//!   changes the content-addressed digest.
+//! - `Runtime_Deterministic_Package_Choice`: equal-version store candidates
+//!   resolve to the lexicographically first store path and identical inputs
+//!   produce the same plan digest in two fresh targets.
 //!
 //! ## Limits
 //!
@@ -1394,4 +1404,269 @@ fn Runtime_Refuses_Unsafe_Paths() {
 	assert!(Runtime::Validate_Package_Name("@vscode/diff").is_ok());
 
 	assert!(Runtime::Validate_Package_Name("asar").is_ok());
+}
+
+#[test]
+fn Runtime_Strict_Pin_Rejects_Product_Version_Fallback() {
+	let Directory = tempfile::tempdir().expect("temp dir");
+
+	let Root = Directory.path();
+
+	let Upstream = Root.join("Editor");
+
+	let Target = Root.join("Target");
+
+	let Store = Root.join("store").join(".pnpm");
+
+	Write_Curated_Fixtures(&Upstream);
+
+	// Only the newer product copy exists; the upstream 3.1.4 pin is missing.
+	Write(
+		&Store,
+		"jschardet@4.1.0/node_modules/jschardet/package.json",
+		"{\"name\":\"jschardet\",\"version\":\"4.1.0\"}\n",
+	);
+
+	Write(
+		&Store,
+		"jschardet@4.1.0/node_modules/jschardet/index.js",
+		"module.exports = {};\n",
+	);
+
+	let Report = Runtime::Fn(
+		&Target.to_string_lossy(),
+		&Upstream.to_string_lossy(),
+		&Store.to_string_lossy(),
+	)
+	.expect("runtime stage");
+
+	let Encoding = Report
+		.Packages
+		.iter()
+		.find(|Each| Each.Name == "jschardet")
+		.expect("jschardet status");
+
+	assert!(
+		!Encoding.Available,
+		"a strict pin must not fall back to the product 4.1.0 copy"
+	);
+
+	assert!(Encoding.Version.is_none());
+
+	assert!(Encoding.Digest.is_none());
+
+	let Reason = Report
+		.Unavailable
+		.get("vs/workbench/services/textfile/test/node/encoding/encoding.test")
+		.expect("encoding test unavailable");
+
+	assert!(Reason.contains("jschardet"));
+
+	assert!(
+		!Target.join("test-runtime/node_modules/jschardet").exists(),
+		"the product copy is never staged as the test pin"
+	);
+
+	let Json:serde_json::Value = serde_json::from_str(
+		&std::fs::read_to_string(Target.join("test-runtime.json"))
+			.expect("runtime manifest"),
+	)
+	.expect("runtime manifest json");
+
+	let Entry = Json["modules"]["packages"]
+		.as_array()
+		.expect("packages array")
+		.iter()
+		.find(|Each| Each["name"] == "jschardet")
+		.expect("jschardet entry");
+
+	assert_eq!(Entry["available"], false);
+
+	assert!(Entry["version"].is_null());
+}
+
+#[test]
+fn Runtime_Cache_Hit_And_Restage_On_Change() {
+	let Directory = tempfile::tempdir().expect("temp dir");
+
+	let Root = Directory.path();
+
+	let Upstream = Root.join("Editor");
+
+	let Target = Root.join("Target");
+
+	let Store = Root.join("store").join(".pnpm");
+
+	Write_Curated_Fixtures(&Upstream);
+
+	Write(
+		&Store,
+		"jschardet@3.1.4/node_modules/jschardet/package.json",
+		"{\"name\":\"jschardet\",\"version\":\"3.1.4\"}\n",
+	);
+
+	Write(
+		&Store,
+		"jschardet@3.1.4/node_modules/jschardet/index.js",
+		"module.exports = {};\n",
+	);
+
+	let Upstream_Text = Upstream.to_string_lossy().into_owned();
+
+	let Target_Text = Target.to_string_lossy().into_owned();
+
+	let Store_Text = Store.to_string_lossy().into_owned();
+
+	let First = Runtime::Fn(&Target_Text, &Upstream_Text, &Store_Text)
+		.expect("first stage");
+
+	assert!(!First.Reused, "a fresh target is staged, not reused");
+
+	assert_eq!(First.Digest.len(), 64);
+
+	assert_eq!(
+		First
+			.Fixture_Digests
+			.get("vs/code/browser/workbench/callback.html")
+			.map(String::as_str),
+		Some(Hosted::Digest::Bytes::Fn(b"<html>callback</html>\n").as_str())
+	);
+
+	assert_eq!(
+		First
+			.Packages
+			.iter()
+			.find(|Each| Each.Name == "jschardet")
+			.and_then(|Each| Each.Digest.clone()),
+		Some(Hosted::Digest::Bytes::Fn(b"jschardet@3.1.4\n"))
+	);
+
+	let Manifest_Path = Target.join("test-runtime.json");
+
+	let First_Text =
+		std::fs::read_to_string(&Manifest_Path).expect("runtime manifest");
+
+	let Second = Runtime::Fn(&Target_Text, &Upstream_Text, &Store_Text)
+		.expect("second stage");
+
+	assert!(Second.Reused, "an unchanged plan with complete outputs is reused");
+
+	assert_eq!(First.Digest, Second.Digest);
+
+	assert_eq!(
+		First_Text,
+		std::fs::read_to_string(&Manifest_Path).expect("runtime manifest"),
+		"a cache hit leaves the manifest byte-identical"
+	);
+
+	// Removing a staged output invalidates the verified cache hit.
+	std::fs::remove_file(
+		Target.join("src/vs/code/browser/workbench/callback.html"),
+	)
+	.expect("remove staged fixture");
+
+	let Restored = Runtime::Fn(&Target_Text, &Upstream_Text, &Store_Text)
+		.expect("restored stage");
+
+	assert!(!Restored.Reused);
+
+	assert!(
+		Target.join("src/vs/code/browser/workbench/callback.html").is_file(),
+		"a missing staged output is restored"
+	);
+
+	// Changing a fixture's bytes changes the plan digest and restages it.
+	Write(
+		&Upstream,
+		"src/vs/code/browser/workbench/callback.html",
+		"<html>changed</html>\n",
+	);
+
+	let Changed = Runtime::Fn(&Target_Text, &Upstream_Text, &Store_Text)
+		.expect("changed stage");
+
+	assert!(!Changed.Reused);
+
+	assert_ne!(First.Digest, Changed.Digest);
+
+	assert_eq!(
+		std::fs::read_to_string(
+			Target.join("src/vs/code/browser/workbench/callback.html")
+		)
+		.expect("changed fixture"),
+		"<html>changed</html>\n"
+	);
+
+	let Json:serde_json::Value = serde_json::from_str(
+		&std::fs::read_to_string(&Manifest_Path).expect("runtime manifest"),
+	)
+	.expect("runtime manifest json");
+
+	assert_eq!(Json["digest"], serde_json::json!(Changed.Digest));
+
+	assert_eq!(
+		Json["fixtures"]["digests"]["vs/code/browser/workbench/callback.html"],
+		serde_json::json!(Hosted::Digest::Bytes::Fn(b"<html>changed</html>\n"))
+	);
+}
+
+#[test]
+fn Runtime_Deterministic_Package_Choice() {
+	let Directory = tempfile::tempdir().expect("temp dir");
+
+	let Root = Directory.path();
+
+	let Pnpm = Root.join("store");
+
+	// Two store entries carry the same version: the lexicographically first
+	// path wins regardless of directory enumeration order.
+	for (Directory_Name, Marker) in
+		[("jschardet@3.1.4-a", "a"), ("jschardet@3.1.4-b", "b")]
+	{
+		Write(
+			&Pnpm,
+			&format!("{Directory_Name}/node_modules/jschardet/package.json"),
+			"{\"name\":\"jschardet\",\"version\":\"3.1.4\"}\n",
+		);
+
+		Write(
+			&Pnpm,
+			&format!("{Directory_Name}/node_modules/jschardet/index.js"),
+			&format!("module.exports = {{ copy: '{Marker}' }};\n"),
+		);
+	}
+
+	let Chosen =
+		Runtime::Find_Package(&Pnpm, "jschardet", "3.1.4").expect("candidate");
+
+	assert_eq!(Chosen.0, "3.1.4");
+
+	let Chosen_Text = Chosen.1.to_string_lossy().replace('\\', "/");
+
+	assert!(
+		Chosen_Text.ends_with("jschardet@3.1.4-a/node_modules/jschardet"),
+		"unexpected candidate {Chosen_Text}"
+	);
+
+	let Upstream = Root.join("Editor");
+
+	Write_Curated_Fixtures(&Upstream);
+
+	let First = Runtime::Fn(
+		&Root.join("TargetA").to_string_lossy(),
+		&Upstream.to_string_lossy(),
+		&Pnpm.to_string_lossy(),
+	)
+	.expect("stage A");
+
+	let Second = Runtime::Fn(
+		&Root.join("TargetB").to_string_lossy(),
+		&Upstream.to_string_lossy(),
+		&Pnpm.to_string_lossy(),
+	)
+	.expect("stage B");
+
+	assert_eq!(First.Digest, Second.Digest);
+
+	assert_eq!(First.Modules, Second.Modules);
 }

@@ -52,12 +52,9 @@ pub(crate) fn Fn(Each:&Declaration, Surface:&mut Surface) {
 }
 
 use bbtree::unsync::BBTreeSet;
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	Declaration,
-	ImportOrExportKind,
-	ModuleExportName,
-	Statement,
+use Syntactic::TypeScript::Oxc::{
+	Allocator,
+	Ast::ast::{Declaration, ImportOrExportKind, ModuleExportName, Statement},
 };
 
 use crate::Substitute::{Infer::Surface::Struct as Surface, Type};

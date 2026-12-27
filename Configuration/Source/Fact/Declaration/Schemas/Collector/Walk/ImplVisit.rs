@@ -28,7 +28,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::Declaration;
-use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::{
+	Oxc::Ast::ast::Declaration,
+	Traverse::{Visit, walk},
+};
 
 use super::super::Struct as Collector;

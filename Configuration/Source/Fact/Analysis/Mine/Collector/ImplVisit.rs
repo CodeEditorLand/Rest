@@ -42,9 +42,13 @@ impl<'a> Visit<'a> for Collector<'a> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{CallExpression, Expression};
-use Syntactic::TypeScript::Traverse::{Visit, walk};
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::{
+	Oxc::{
+		Ast::ast::{CallExpression, Expression},
+		GetSpan,
+	},
+	Traverse::{Visit, walk},
+};
 
 use super::{
 	super::{Hit, Is_Noise},

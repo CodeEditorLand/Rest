@@ -100,5 +100,7 @@ pub fn Fn(
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{CallExpression, Expression};
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::{
+	Ast::ast::{CallExpression, Expression},
+	GetSpan,
+};

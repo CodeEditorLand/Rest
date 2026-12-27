@@ -181,15 +181,17 @@ pub fn Fn<'a>(
 
 use std::collections::BTreeMap;
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	ArrayExpressionElement,
-	BindingPattern,
-	Expression,
-	ObjectPropertyKind,
-	Program,
-	PropertyKey,
+use Syntactic::TypeScript::Oxc::{
+	Ast::ast::{
+		ArrayExpressionElement,
+		BindingPattern,
+		Expression,
+		ObjectPropertyKind,
+		Program,
+		PropertyKey,
+	},
+	GetSpan,
 };
-use Syntactic::TypeScript::Oxc::GetSpan;
 
 use super::{
 	Family,

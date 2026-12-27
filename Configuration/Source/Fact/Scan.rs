@@ -16,15 +16,20 @@
 //! - `MUST` merge per-file results in walk order, so record lists keep the
 //!   order a sequential pass produced (mechanism: ordered `Vec` fold in
 //!   `Merge::Fn`).
+//! - `Run::With::Configured` adds the opt-in per-file cache (`Cache`), the
+//!   parallel per-file symbol pre-pass (`Symbols`) and typed scan counters
+//!   (`Stats`) without changing the outcome tables: a missing, corrupt or stale
+//!   record is a miss, and the cache directory is never the fact tree.
 //!
 //! ## Limits
 //!
-//! - A file whose text mentions `enum ` is parsed twice: once in the enum
-//!   pre-pass and once in `Collect::Fn`, because the cross-file table must be
-//!   complete before any per-file collector runs and an OXC `Program` borrows
-//!   its allocator, so the AST cannot cross that barrier without a larger
-//!   refactor. Every candidate file is read from disk once, and every file
-//!   without `enum ` is parsed once.
+//! - On the default uncached path a file whose text mentions `enum ` is parsed
+//!   once in the symbol pre-pass and once in `Collect::Fn`, because the
+//!   cross-file table must be complete before any per-file collector runs and
+//!   an OXC `Program` borrows its allocator, so the AST cannot cross that
+//!   barrier without a larger refactor. A cache-enabled cold run parses such a
+//!   file once for both the symbol pre-pass and the collector, and a warm run
+//!   not at all. Every candidate file is read from disk once.
 //! - Test fixtures are excluded by `File::Fn` by path segment and file name; a
 //!   test helper outside a test directory or without a `.test.` name is still
 //!   selected.
@@ -37,6 +42,8 @@
 
 pub mod Collect;
 
+pub mod Cache;
+
 pub mod File;
 
 pub mod History;
@@ -45,6 +52,12 @@ pub mod Merge;
 
 pub mod Outcome;
 
+pub mod Parallel;
+
 pub mod Partial;
 
 pub mod Run;
+
+pub mod Stats;
+
+pub mod Symbols;

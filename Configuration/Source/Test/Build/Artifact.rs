@@ -1,0 +1,919 @@
+//! # Test::Build::Artifact: content-addressed test artifact and canonical certificate
+//!
+//! ## Contract
+//!
+//! - `Assemble(<Out>, <Source>, <Selector>, <Roots>, <Plan>, <Compiled>,
+//!   <Config>, <Defines>) -> anyhow::Result<Assembled>`: reads the compiled
+//!   modules, their maps, the carried fixtures and the staged harness from
+//!   disk, hashes every byte, sorts modules by `Output`, fixtures by `Path` and
+//!   harness assets by `Name`, and builds `out/vs/land-test/test-build.json`
+//!   (schema `Test::Build::Program::Schema`): `{schema, generator, program,
+//!   version, selector, roots, config:{digest, target, module, moduleFormat,
+//!   jsx, emitDecoratorsMetadata, experimentalDecorators,
+//!   useDefineForClassFields, sourceMap, minify, mangle, comments, generated,
+//!   typeStrip, defines, definesDigest}, planDigest, summary:{tests, helpers,
+//!   compiled, carried, maps, harness, roots}, modules:[{kind, module, source,
+//!   output, sourceSHA256, outputSHA256, sourceBytes, outputBytes, map,
+//!   mapSHA256, format}], fixtures:[{path, sha256, bytes}], harness:[{name,
+//!   sha256, bytes}], artifactDigest}`. `artifactDigest` is the SHA-256 of the
+//!   compact canonical JSON without that field.
+//! - `Write(<Target>, <Out>, <Assembled>, <Manifest_Text>, <Runtime>,
+//!   <Rewritten>) -> anyhow::Result<Written>`: writes the artifact, then the
+//!   canonical `Land.Certificate/1` at
+//!   `out/vs/land-test/test-build.certificate.json` (policy `BuildOnly`,
+//!   generator `Rest Test::Build`, domain `Rest.TestBuild`, version
+//!   `test-build/1`, `Key = Key::Of([MachineVersion, Domain, Version,
+//!   planDigest])` with no predecessor dependencies): inputs are every module
+//!   source, fixture source, harness asset (`Kind:"Glob"` with the SHA-256),
+//!   the compiler config and defines (`Kind:"Section"`); outputs are every
+//!   emitted module, map, carried fixture, harness asset, `manifest.json`,
+//!   `test-build.json`, `test-runtime.json` and curated `src/` fixture
+//!   (`Kind:"File"`, policy `BuildOnly`, paths relative to `<Target>`); stages
+//!   `plan`, `compile`, `rewrite`, `artifact`; invariants `OutputsHashed`,
+//!   `SortedDeterministic`, `SourceMapsEmitted`, `ModuleOutputsAreJavaScript`,
+//!   `FixturesVerbatim`, `HelpersCompiled`, `RuntimeStaged`, `TestOnlyOutputs`;
+//!   metadata with every digest/count. The certificate is verified structurally
+//!   (`Hosted::Certificate::Verify`) and freshness- checked (`Fresh`) before it
+//!   is written; a failed invariant or verification problem is refused and no
+//!   certificate is published.
+//! - `MUST` be deterministic: no timestamps, host paths, worker counts or
+//!   cache-hit flags enter the artifact or certificate; a second identical
+//!   build produces byte-identical artifact and certificate.
+//! - `MUST NOT` write outside `<Out>`/`<Target>`; the artifact and certificate
+//!   are `BuildOnly` and never checked in.
+//!
+//! ## Limits
+//!
+//! - `Fresh` re-hashes the `File` output rows below `<Target>`; source rows are
+//!   `Glob` rows and are checked by `Test::Build::Check::Fn` against the
+//!   upstream source tree and the artifact inventory.
+//! - The certificate does not digest itself; its own bytes are reported by
+//!   `Written.Certificate_Digest` and recorded in the manifest's `build` block,
+//!   not in its own `Outputs`.
+
+use std::{collections::BTreeMap, path::Path};
+
+use Hosted::{
+	Certificate::{DigestRow, Invariant},
+	Derivation::{Certificate, Finding, Key, MachineVersion},
+};
+
+use crate::{Configuration, Define, Test::Stage::Runtime};
+
+/// One compiled or carried runnable/helper module with final output digests.
+pub struct Module_Row {
+	pub Module:Option<String>,
+
+	pub Kind:&'static str,
+
+	pub Source:String,
+
+	pub Output:String,
+
+	pub Source_SHA256:String,
+
+	pub Output_SHA256:String,
+
+	pub Source_Bytes:u64,
+
+	pub Output_Bytes:u64,
+
+	pub Map:bool,
+
+	pub Map_SHA256:Option<String>,
+
+	pub Map_Bytes:Option<u64>,
+
+	pub Format:&'static str,
+}
+
+/// One carried fixture with its content digest.
+pub struct Fixture_Row {
+	pub Path:String,
+
+	pub SHA256:String,
+
+	pub Bytes:u64,
+}
+
+/// One staged harness asset with its content digest.
+pub struct Harness_Row {
+	pub Name:String,
+
+	pub SHA256:String,
+
+	pub Bytes:u64,
+}
+
+/// The assembled artifact and the typed facts the certificate is built from.
+pub struct Assembled {
+	pub Modules:Vec<Module_Row>,
+
+	pub Fixtures:Vec<Fixture_Row>,
+
+	pub Harness:Vec<Harness_Row>,
+
+	pub Tests:usize,
+
+	pub Helpers:usize,
+
+	pub Expected_Helpers:usize,
+
+	pub Maps:usize,
+
+	pub Fixtures_Verbatim:bool,
+
+	pub Config_Digest:String,
+
+	pub Plan_Digest:String,
+
+	pub Defines_Digest:String,
+
+	pub Artifact_Digest:String,
+
+	pub Artifact_Text:String,
+
+	pub Selector:String,
+
+	pub Roots:Vec<String>,
+
+	pub Config_JSON:serde_json::Value,
+
+	pub Test_Config:Configuration::Request::Compiler::Struct,
+}
+
+/// What writing the artifact and certificate produced.
+pub struct Written {
+	/// SHA-256 of the certificate text.
+	pub Certificate_Digest:String,
+
+	/// Artifact path relative to `<Out>`.
+	pub Artifact_Path:String,
+
+	/// Certificate path relative to `<Out>`.
+	pub Certificate_Path:String,
+}
+
+/// Hash every final output and assemble the artifact bytes.
+pub fn Assemble(
+	Out:&str,
+
+	Source:&str,
+
+	Selector:&str,
+
+	Roots:&[String],
+
+	Plan:&super::Plan::Plan,
+
+	Compiled:&super::Compile::Report,
+
+	Config:&Configuration::Request::Compiler::Struct,
+
+	Defines:&[Define::Rule::Struct],
+) -> anyhow::Result<Assembled> {
+	let Test_Config = super::Config::Fn(Config);
+
+	let Config_Digest = super::Config::Fingerprint(&Test_Config);
+
+	let Plan_Digest = super::Plan::Digest(Plan, &Config_Digest);
+
+	let Defines_Digest = Defines_Digest(Defines);
+
+	let mut Modules:Vec<Module_Row> = Vec::new();
+
+	for Each in &Compiled.Entries {
+		let Source_Path = Path::new(Source).join(&Each.Source);
+
+		let Output_Path = Path::new(Out).join(&Each.Output);
+
+		let Source_Bytes = std::fs::read(&Source_Path).map_err(|Cause| {
+			anyhow::anyhow!(
+				"test artifact: cannot read source {}: {Cause}",
+				Source_Path.display()
+			)
+		})?;
+
+		let Output_Bytes = std::fs::read(&Output_Path).map_err(|Cause| {
+			anyhow::anyhow!(
+				"test artifact: cannot read output {}: {Cause}",
+				Output_Path.display()
+			)
+		})?;
+
+		let Map_Path = format!("{}.map", Output_Path.display());
+
+		let (Map, Map_SHA256, Map_Bytes) = match std::fs::read(&Map_Path) {
+			Ok(Bytes) => {
+				(
+					true,
+					Some(Hosted::Digest::Bytes::Fn(&Bytes)),
+					Some(Bytes.len() as u64),
+				)
+			},
+
+			Err(Why) if Why.kind() == std::io::ErrorKind::NotFound => {
+				(false, None, None)
+			},
+
+			Err(Why) => {
+				return Err(anyhow::anyhow!(
+					"test artifact: cannot read map {Map_Path}: {Why}"
+				));
+			},
+		};
+
+		Modules.push(Module_Row {
+			Format:Each.Format,
+			Kind:Each.Kind,
+			Map,
+			Map_Bytes,
+			Map_SHA256,
+			Module:Each.Module.clone(),
+			Output:Each.Output.clone(),
+			Output_Bytes:Output_Bytes.len() as u64,
+			Output_SHA256:Hosted::Digest::Bytes::Fn(&Output_Bytes),
+			Source:Each.Source.clone(),
+			Source_Bytes:Source_Bytes.len() as u64,
+			Source_SHA256:Hosted::Digest::Bytes::Fn(&Source_Bytes),
+		});
+	}
+
+	Modules.sort_by(|A, B| A.Output.cmp(&B.Output));
+
+	let mut Fixtures:Vec<Fixture_Row> = Vec::new();
+
+	let mut Fixtures_Verbatim = true;
+
+	for Each in &Plan.Entries {
+		if !(Each.Carried || Each.Carry_Fixture) {
+			continue;
+		}
+
+		let Output_Path = Path::new(Out).join(&Each.Output);
+
+		let Source_Path = Path::new(Source).join(&Each.Relative);
+
+		let Output_Bytes = std::fs::read(&Output_Path).map_err(|Cause| {
+			anyhow::anyhow!(
+				"test artifact: cannot read fixture output {}: {Cause}",
+				Output_Path.display()
+			)
+		})?;
+
+		let Source_Bytes = std::fs::read(&Source_Path).map_err(|Cause| {
+			anyhow::anyhow!(
+				"test artifact: cannot read fixture source {}: {Cause}",
+				Source_Path.display()
+			)
+		})?;
+
+		let Output_SHA = Hosted::Digest::Bytes::Fn(&Output_Bytes);
+
+		let Source_SHA = Hosted::Digest::Bytes::Fn(&Source_Bytes);
+
+		if Output_SHA != Source_SHA {
+			Fixtures_Verbatim = false;
+		}
+
+		Fixtures.push(Fixture_Row {
+			Bytes:Output_Bytes.len() as u64,
+			Path:Each.Relative.clone(),
+			SHA256:Output_SHA,
+		});
+	}
+
+	Fixtures.sort_by(|A, B| A.Path.cmp(&B.Path));
+
+	let mut Harness:Vec<Harness_Row> = Vec::new();
+
+	for Name in crate::Test::Stage::Harness::Files {
+		let Path = Path::new(Out).join("vs/land-test").join(Name);
+
+		let Bytes = std::fs::read(&Path).map_err(|Cause| {
+			anyhow::anyhow!(
+				"test artifact: cannot read harness {}: {Cause}",
+				Path.display()
+			)
+		})?;
+
+		Harness.push(Harness_Row {
+			Bytes:Bytes.len() as u64,
+			Name:(*Name).to_string(),
+			SHA256:Hosted::Digest::Bytes::Fn(&Bytes),
+		});
+	}
+
+	Harness.sort_by(|A, B| A.Name.cmp(&B.Name));
+
+	let Tests = Modules.iter().filter(|Each| Each.Kind == "test").count();
+
+	let Helpers = Modules.len().saturating_sub(Tests);
+
+	let Expected_Helpers =
+		Plan.Entries.iter().filter(|Each| Each.Compile && !Each.Test).count();
+
+	let Maps = Modules.iter().filter(|Each| Each.Map).count();
+
+	let Modules_JSON:Vec<serde_json::Value> = Modules
+		.iter()
+		.map(|Each| {
+			serde_json::json!({
+				"format": Each.Format,
+				"kind": Each.Kind,
+				"map": Each.Map,
+				"mapSHA256": Each.Map_SHA256,
+				"module": Each.Module,
+				"output": Each.Output,
+				"outputBytes": Each.Output_Bytes,
+				"outputSHA256": Each.Output_SHA256,
+				"source": Each.Source,
+				"sourceBytes": Each.Source_Bytes,
+				"sourceSHA256": Each.Source_SHA256,
+			})
+		})
+		.collect();
+
+	let Fixtures_JSON:Vec<serde_json::Value> = Fixtures
+		.iter()
+		.map(|Each| {
+			serde_json::json!({
+				"bytes": Each.Bytes,
+				"path": Each.Path,
+				"sha256": Each.SHA256,
+			})
+		})
+		.collect();
+
+	let Harness_JSON:Vec<serde_json::Value> = Harness
+		.iter()
+		.map(|Each| {
+			serde_json::json!({
+				"bytes": Each.Bytes,
+				"name": Each.Name,
+				"sha256": Each.SHA256,
+			})
+		})
+		.collect();
+
+	let Config_JSON = serde_json::json!({
+		"comments": Test_Config.Comments,
+		"defines": Defines.len(),
+		"definesDigest": Defines_Digest.clone(),
+		"digest": Config_Digest.clone(),
+		"emitDecoratorsMetadata": Test_Config.EmitDecoratorsMetadata,
+		"experimentalDecorators": Test_Config.ExperimentalDecorators,
+		"generated": Test_Config.Generated,
+		"jsx": Test_Config.JSX,
+		"mangle": Test_Config.Mangle,
+		"minify": Test_Config.Minify,
+		"module": Test_Config.Module.clone(),
+		"moduleFormat": Test_Config.ModuleFormat.As_str(),
+		"sourceMap": Test_Config.SourceMap,
+		"target": Test_Config.Target.clone(),
+		"typeStrip": true,
+		"useDefineForClassFields": Test_Config.UseDefineForClassFields,
+	});
+
+	let mut Artifact = serde_json::json!({
+		"config": Config_JSON,
+		"fixtures": Fixtures_JSON,
+		"generator": super::Program::Generator,
+		"harness": Harness_JSON,
+		"modules": Modules_JSON,
+		"planDigest": Plan_Digest.clone(),
+		"program": super::Program::ID,
+		"roots": Roots,
+		"schema": super::Program::Schema,
+		"selector": Selector,
+		"summary": {
+			"carried": Fixtures.len(),
+			"compiled": Modules.len(),
+			"harness": Harness.len(),
+			"helpers": Helpers,
+			"maps": Maps,
+			"roots": Roots.len(),
+			"tests": Tests,
+		},
+		"version": super::Program::Version,
+	});
+
+	let Canonical = serde_json::to_string(&Artifact)
+		.map_err(|Cause| anyhow::anyhow!("test artifact: {Cause}"))?;
+
+	let Artifact_Digest = Hosted::Digest::Bytes::Fn(Canonical.as_bytes());
+
+	Artifact["artifactDigest"] = serde_json::json!(Artifact_Digest.clone());
+
+	let Artifact_Text = format!(
+		"{}\n",
+		serde_json::to_string_pretty(&Artifact)
+			.map_err(|Cause| anyhow::anyhow!("test artifact: {Cause}"))?
+	);
+
+	Ok(Assembled {
+		Artifact_Digest,
+		Artifact_Text,
+		Config_Digest,
+		Config_JSON,
+		Defines_Digest,
+		Expected_Helpers,
+		Fixtures,
+		Fixtures_Verbatim,
+		Harness,
+		Helpers,
+		Maps,
+		Modules,
+		Plan_Digest,
+		Roots:Roots.to_vec(),
+		Selector:Selector.to_string(),
+		Test_Config,
+		Tests,
+	})
+}
+
+/// Write the artifact and the canonical certificate.
+pub fn Write(
+	Target:&str,
+
+	Out:&str,
+
+	Assembled:&Assembled,
+
+	Manifest_Text:&str,
+
+	Runtime:&Runtime::Report,
+
+	Rewritten:usize,
+) -> anyhow::Result<Written> {
+	let Artifact_At =
+		Path::new(Out).join(super::Program::Artifact_Relative_Out);
+
+	Hosted::File::WriteAtomic::Fn(&Artifact_At, &Assembled.Artifact_Text)
+		.map_err(|Cause| {
+			anyhow::anyhow!(
+				"test artifact: cannot write {}: {Cause}",
+				Artifact_At.display()
+			)
+		})?;
+
+	let Artifact_File_SHA =
+		Hosted::Digest::Bytes::Fn(Assembled.Artifact_Text.as_bytes());
+
+	let Manifest_SHA = Hosted::Digest::Bytes::Fn(Manifest_Text.as_bytes());
+
+	let mut Outputs:Vec<DigestRow> = Vec::new();
+
+	for Each in &Assembled.Modules {
+		Outputs.push(DigestRow {
+			Bytes:Each.Output_Bytes,
+			Kind:String::from("File"),
+			Path:format!("out/{}", Each.Output),
+			Policy:String::from("BuildOnly"),
+			Sha256:Each.Output_SHA256.clone(),
+		});
+
+		if Each.Map {
+			Outputs.push(DigestRow {
+				Bytes:Each.Map_Bytes.unwrap_or(0),
+				Kind:String::from("File"),
+				Path:format!("out/{}.map", Each.Output),
+				Policy:String::from("BuildOnly"),
+				Sha256:Each.Map_SHA256.clone().unwrap_or_default(),
+			});
+		}
+	}
+
+	for Each in &Assembled.Fixtures {
+		Outputs.push(DigestRow {
+			Bytes:Each.Bytes,
+			Kind:String::from("File"),
+			Path:format!("out/{}", Each.Path),
+			Policy:String::from("BuildOnly"),
+			Sha256:Each.SHA256.clone(),
+		});
+	}
+
+	for Each in &Assembled.Harness {
+		Outputs.push(DigestRow {
+			Bytes:Each.Bytes,
+			Kind:String::from("File"),
+			Path:format!("out/vs/land-test/{}", Each.Name),
+			Policy:String::from("BuildOnly"),
+			Sha256:Each.SHA256.clone(),
+		});
+	}
+
+	Outputs.push(DigestRow {
+		Bytes:Manifest_Text.len() as u64,
+		Kind:String::from("File"),
+		Path:format!("out/{}", super::Program::Manifest_Relative_Out),
+		Policy:String::from("BuildOnly"),
+		Sha256:Manifest_SHA.clone(),
+	});
+
+	Outputs.push(DigestRow {
+		Bytes:Assembled.Artifact_Text.len() as u64,
+		Kind:String::from("File"),
+		Path:super::Program::Artifact_Relative_Target.to_string(),
+		Policy:String::from("BuildOnly"),
+		Sha256:Artifact_File_SHA.clone(),
+	});
+
+	let Runtime_At =
+		Path::new(Target).join(super::Program::Runtime_Relative_Target);
+
+	if Runtime_At.is_file() {
+		let Bytes = std::fs::read(&Runtime_At).map_err(|Cause| {
+			anyhow::anyhow!(
+				"test artifact: cannot read {}: {Cause}",
+				Runtime_At.display()
+			)
+		})?;
+
+		Outputs.push(DigestRow {
+			Bytes:Bytes.len() as u64,
+			Kind:String::from("File"),
+			Path:super::Program::Runtime_Relative_Target.to_string(),
+			Policy:String::from("BuildOnly"),
+			Sha256:Hosted::Digest::Bytes::Fn(&Bytes),
+		});
+	}
+
+	for Fixture in &Runtime.Fixtures {
+		let At = Path::new(Target).join("src").join(Fixture);
+
+		let Bytes = std::fs::read(&At).map_err(|Cause| {
+			anyhow::anyhow!(
+				"test artifact: cannot read runtime fixture {}: {Cause}",
+				At.display()
+			)
+		})?;
+
+		Outputs.push(DigestRow {
+			Bytes:Bytes.len() as u64,
+			Kind:String::from("File"),
+			Path:format!("src/{Fixture}"),
+			Policy:String::from("BuildOnly"),
+			Sha256:Hosted::Digest::Bytes::Fn(&Bytes),
+		});
+	}
+
+	let mut Inputs:Vec<DigestRow> = Vec::new();
+
+	for Each in &Assembled.Modules {
+		Inputs.push(DigestRow {
+			Bytes:Each.Source_Bytes,
+			Kind:String::from("Glob"),
+			Path:Each.Source.clone(),
+			Policy:String::new(),
+			Sha256:Each.Source_SHA256.clone(),
+		});
+	}
+
+	for Each in &Assembled.Fixtures {
+		Inputs.push(DigestRow {
+			Bytes:Each.Bytes,
+			Kind:String::from("Glob"),
+			Path:Each.Path.clone(),
+			Policy:String::new(),
+			Sha256:Each.SHA256.clone(),
+		});
+	}
+
+	for Each in &Assembled.Harness {
+		Inputs.push(DigestRow {
+			Bytes:Each.Bytes,
+			Kind:String::from("Glob"),
+			Path:format!("harness/{}", Each.Name),
+			Policy:String::new(),
+			Sha256:Each.SHA256.clone(),
+		});
+	}
+
+	Inputs.push(DigestRow {
+		Bytes:0,
+		Kind:String::from("Section"),
+		Path:String::from("config/compiler"),
+		Policy:String::new(),
+		Sha256:Assembled.Config_Digest.clone(),
+	});
+
+	Inputs.push(DigestRow {
+		Bytes:0,
+		Kind:String::from("Section"),
+		Path:String::from("config/defines"),
+		Policy:String::new(),
+		Sha256:Assembled.Defines_Digest.clone(),
+	});
+
+	let Outputs_Digest = {
+		let mut Material = String::from("land-test-outputs/1\n");
+
+		for Each in &Assembled.Modules {
+			Material.push_str(&Each.Output);
+
+			Material.push('\0');
+
+			Material.push_str(&Each.Output_SHA256);
+
+			Material.push('\n');
+		}
+
+		Hosted::Digest::Bytes::Fn(Material.as_bytes())
+	};
+
+	let Stages = vec![
+		Hosted::Certificate::Stage {
+			Digest:Assembled.Plan_Digest.clone(),
+			Key:Assembled.Plan_Digest.clone(),
+			Name:String::from("plan"),
+		},
+		Hosted::Certificate::Stage {
+			Digest:Outputs_Digest.clone(),
+			Key:Assembled.Config_Digest.clone(),
+			Name:String::from("compile"),
+		},
+		Hosted::Certificate::Stage {
+			Digest:Outputs_Digest.clone(),
+			Key:Assembled.Defines_Digest.clone(),
+			Name:String::from("rewrite"),
+		},
+		Hosted::Certificate::Stage {
+			Digest:Artifact_File_SHA.clone(),
+			Key:Assembled.Artifact_Digest.clone(),
+			Name:String::from("artifact"),
+		},
+	];
+
+	let Sorted_Modules = Assembled
+		.Modules
+		.windows(2)
+		.all(|Window| Window[0].Output <= Window[1].Output);
+
+	let Sorted_Fixtures = Assembled
+		.Fixtures
+		.windows(2)
+		.all(|Window| Window[0].Path <= Window[1].Path);
+
+	let Sorted_Harness = Assembled
+		.Harness
+		.windows(2)
+		.all(|Window| Window[0].Name <= Window[1].Name);
+
+	let Outputs_Hashed = Assembled.Modules.iter().all(|Each| {
+		Hosted::Digest::Is_Canonical::Fn(&Each.Source_SHA256)
+			&& Hosted::Digest::Is_Canonical::Fn(&Each.Output_SHA256)
+	});
+
+	let Maps_Emitted = Assembled.Modules.iter().all(|Each| {
+		match Each.Format {
+			"verbatim" => true,
+
+			_ => {
+				Each.Map
+					&& Each
+						.Map_SHA256
+						.as_deref()
+						.map(Hosted::Digest::Is_Canonical::Fn)
+						.unwrap_or(false)
+			},
+		}
+	});
+
+	let Module_Outputs_Are_JavaScript = Assembled.Modules.iter().all(|Each| {
+		let Extension = Path::new(&Each.Output)
+			.extension()
+			.and_then(|Each| Each.to_str())
+			.unwrap_or("");
+
+		matches!(Extension, "js" | "mjs" | "cjs")
+	});
+
+	let Helpers_Compiled = Assembled.Helpers == Assembled.Expected_Helpers
+		&& Assembled.Tests + Assembled.Helpers == Assembled.Modules.len();
+
+	let Runtime_Staged = Outputs
+		.iter()
+		.any(|Each| Each.Path == super::Program::Runtime_Relative_Target);
+
+	let Test_Only_Outputs = Outputs.iter().all(|Each| {
+		Each.Path.starts_with("out/vs/land-test/")
+			|| Each.Path.starts_with("src/")
+			|| Each.Path == super::Program::Runtime_Relative_Target
+			|| (Each.Path.starts_with("out/vs/")
+				&& Each
+					.Path
+					.split('/')
+					.any(|Segment| Segment == "test" || Segment == "tests"))
+	});
+
+	let Invariants = vec![
+		Invariant {
+			Detail:String::from(
+				"every module has canonical source/output SHA-256 digests",
+			),
+			Id:String::from("OutputsHashed"),
+			Ok:Outputs_Hashed,
+		},
+		Invariant {
+			Detail:String::from(
+				"modules by output, fixtures by path, harness by name are \
+				 sorted",
+			),
+			Id:String::from("SortedDeterministic"),
+			Ok:Sorted_Modules && Sorted_Fixtures && Sorted_Harness,
+		},
+		Invariant {
+			Detail:String::from(
+				"every compiled TypeScript module emitted its source map",
+			),
+			Id:String::from("SourceMapsEmitted"),
+			Ok:Maps_Emitted,
+		},
+		Invariant {
+			Detail:String::from(
+				"every runnable/helper output is JavaScript (.js/.mjs/.cjs); \
+				 type stripping happened at build time",
+			),
+			Id:String::from("ModuleOutputsAreJavaScript"),
+			Ok:Module_Outputs_Are_JavaScript,
+		},
+		Invariant {
+			Detail:String::from(
+				"every carried fixture is byte-identical to its upstream \
+				 source",
+			),
+			Id:String::from("FixturesVerbatim"),
+			Ok:Assembled.Fixtures_Verbatim,
+		},
+		Invariant {
+			Detail:String::from(
+				"every module is either a test or a compiled helper",
+			),
+			Id:String::from("HelpersCompiled"),
+			Ok:Helpers_Compiled,
+		},
+		Invariant {
+			Detail:String::from(
+				"test-runtime.json is staged and recorded as an output",
+			),
+			Id:String::from("RuntimeStaged"),
+			Ok:Runtime_Staged,
+		},
+		Invariant {
+			Detail:String::from(
+				"every output is under a test directory, vs/land-test, src/ \
+				 or test-runtime.json; no product module is written",
+			),
+			Id:String::from("TestOnlyOutputs"),
+			Ok:Test_Only_Outputs,
+		},
+	];
+
+	let Failed:Vec<&str> = Invariants
+		.iter()
+		.filter(|Each| !Each.Ok)
+		.map(|Each| Each.Id.as_str())
+		.collect();
+
+	if !Failed.is_empty() {
+		return Err(anyhow::anyhow!(
+			"test build: invariant(s) failed: {}",
+			Failed.join(", ")
+		));
+	}
+
+	let mut Metadata:BTreeMap<String, serde_json::Value> = BTreeMap::new();
+
+	for (Key, Value) in [
+		("program", serde_json::json!(super::Program::ID)),
+		("version", serde_json::json!(super::Program::Version)),
+		("selector", serde_json::json!(Assembled.Selector)),
+		("configDigest", serde_json::json!(Assembled.Config_Digest)),
+		("planDigest", serde_json::json!(Assembled.Plan_Digest)),
+		("definesDigest", serde_json::json!(Assembled.Defines_Digest)),
+		("artifact", serde_json::json!(super::Program::Artifact_Relative_Out)),
+		("artifactDigest", serde_json::json!(Assembled.Artifact_Digest)),
+		("artifactSHA256", serde_json::json!(Artifact_File_SHA)),
+		("manifestSHA256", serde_json::json!(Manifest_SHA)),
+		("tests", serde_json::json!(Assembled.Tests)),
+		("helpers", serde_json::json!(Assembled.Helpers)),
+		("fixtures", serde_json::json!(Assembled.Fixtures.len())),
+		("harness", serde_json::json!(Assembled.Harness.len())),
+		("maps", serde_json::json!(Assembled.Maps)),
+		("rewritten", serde_json::json!(Rewritten)),
+		("runtimeDigest", serde_json::json!(Runtime.Digest)),
+		("runtimeReused", serde_json::json!(Runtime.Reused)),
+		("runtimePackages", serde_json::json!(Runtime.Modules.len())),
+		("runtimeUnavailable", serde_json::json!(Runtime.Unavailable.len())),
+	] {
+		Metadata.insert(Key.to_string(), Value);
+	}
+
+	let Input = Key::Of(&[
+		MachineVersion.as_bytes(),
+		super::Program::Domain.as_bytes(),
+		super::Program::Version.as_bytes(),
+		Assembled.Plan_Digest.as_bytes(),
+	]);
+
+	let Key = Hosted::Derivation::Fold_Key(&Input, &[]);
+
+	let Certificate = Certificate {
+		Dependencies:Vec::new(),
+		Domain:super::Program::Domain.to_string(),
+		Findings:Vec::<Finding>::new(),
+		Generator:super::Program::Generator.to_string(),
+		Input:Input.clone(),
+		Inputs,
+		Invariants,
+		Key,
+		Machine:MachineVersion.to_string(),
+		Metadata,
+		Outputs,
+		Policy:String::from("BuildOnly"),
+		Regen:super::Program::Regen.to_string(),
+		Schema:Hosted::Certificate::Schema.to_string(),
+		Stages,
+		Version:super::Program::Version.to_string(),
+	};
+
+	let Problems = Hosted::Certificate::Verify(&Certificate);
+
+	if !Problems.is_empty() {
+		return Err(anyhow::anyhow!(
+			"test build certificate: {} problem(s): {}",
+			Problems.len(),
+			Problems
+				.iter()
+				.map(|Each| format!("{} {}", Each.Code, Each.Path))
+				.collect::<Vec<_>>()
+				.join("; ")
+		));
+	}
+
+	let Problems = Hosted::Certificate::Fresh(&Certificate, Path::new(Target));
+
+	if !Problems.is_empty() {
+		return Err(anyhow::anyhow!(
+			"test build certificate: {} freshness problem(s): {}",
+			Problems.len(),
+			Problems
+				.iter()
+				.map(|Each| format!("{} {}", Each.Code, Each.Path))
+				.collect::<Vec<_>>()
+				.join("; ")
+		));
+	}
+
+	let Certificate_Text = Hosted::Certificate::JSON(&Certificate)
+		.map_err(|Cause| anyhow::anyhow!("test build certificate: {Cause}"))?;
+
+	let Certificate_Digest =
+		Hosted::Digest::Bytes::Fn(Certificate_Text.as_bytes());
+
+	let Certificate_At =
+		Path::new(Out).join(super::Program::Certificate_Relative_Out);
+
+	Hosted::File::WriteAtomic::Fn(&Certificate_At, &Certificate_Text).map_err(
+		|Cause| {
+			anyhow::anyhow!(
+				"test build certificate: cannot write {}: {Cause}",
+				Certificate_At.display()
+			)
+		},
+	)?;
+
+	Ok(Written {
+		Artifact_Path:super::Program::Artifact_Relative_Out.to_string(),
+
+		Certificate_Digest,
+
+		Certificate_Path:super::Program::Certificate_Relative_Out.to_string(),
+	})
+}
+
+/// Content digest of the active fold rules applied to test modules.
+fn Defines_Digest(Defines:&[Define::Rule::Struct]) -> String {
+	let mut Material = String::from("land-test-defines/1\n");
+
+	for Each in Defines {
+		for Field in [
+			&Each.Source,
+			&Each.Export,
+			&Each.Member,
+			&Each.Object,
+			&Each.Global,
+			&Each.Literal,
+		] {
+			Material.push_str(Field);
+
+			Material.push('\0');
+		}
+
+		Material.push('\n');
+	}
+
+	Hosted::Digest::Bytes::Fn(Material.as_bytes())
+}

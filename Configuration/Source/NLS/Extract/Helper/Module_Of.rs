@@ -24,8 +24,9 @@ pub(crate) fn Fn(Source:&str, Kind:SourceType) -> Module_Keys::Struct {
 	Collector
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Traverse::Visit;
-use Syntactic::TypeScript::Oxc::SourceType;
+use Syntactic::TypeScript::{
+	Oxc::{Allocator, SourceType},
+	Traverse::Visit,
+};
 
 use super::super::Visit::Module_Keys;

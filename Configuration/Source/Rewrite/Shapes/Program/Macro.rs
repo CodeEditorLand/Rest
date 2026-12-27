@@ -7,20 +7,24 @@ macro_rules! Program {
 	};
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	ArrayPatternElement,
-	BindingPattern,
-	CallExpression,
-	Expression,
-	ExpressionStatement,
-	MemberExpression,
-	NewExpression,
-	ObjectPattern,
-	VariableDeclaration,
+use Syntactic::TypeScript::{
+	Oxc::{
+		Allocator,
+		Ast::ast::{
+			ArrayPatternElement,
+			BindingPattern,
+			CallExpression,
+			Expression,
+			ExpressionStatement,
+			MemberExpression,
+			NewExpression,
+			ObjectPattern,
+			VariableDeclaration,
+		},
+		SourceType,
+	},
+	Traverse::{Visit, walk},
 };
-use Syntactic::TypeScript::Traverse::{Visit, walk};
-use Syntactic::TypeScript::Oxc::SourceType;
 pub(crate) use Program;
 
 use crate::Patch;

@@ -411,14 +411,16 @@ fn Module_Name<'a>(Each:&'a ModuleExportName<'a>) -> Option<&'a str> {
 
 use std::path::{Path, PathBuf};
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	Expression,
-	ImportDeclarationSpecifier,
-	ModuleExportName,
-	Statement,
+use Syntactic::TypeScript::Oxc::{
+	Allocator,
+	Ast::ast::{
+		Expression,
+		ImportDeclarationSpecifier,
+		ModuleExportName,
+		Statement,
+	},
+	SourceType,
 };
-use Syntactic::TypeScript::Oxc::SourceType;
 
 use crate::{
 	Patch,

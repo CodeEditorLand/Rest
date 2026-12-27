@@ -115,7 +115,10 @@ struct Finder {
 }
 
 impl<'a> Visit<'a> for Finder {
-	fn visit_if_statement(&mut self, It:&Syntactic::TypeScript::Oxc::Ast::ast::IfStatement<'a>) {
+	fn visit_if_statement(
+		&mut self,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::IfStatement<'a>,
+	) {
 		if self.Found.is_none() && Is_File_Scheme_Test(&It.test) {
 			self.Found = Some(It.span.start as usize);
 		}
@@ -159,11 +162,15 @@ fn Member_Is(Expr:&Expression, Object:&str, Property:&str) -> bool {
 
 use std::path::{Path, PathBuf};
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::{Expression, IfStatement};
-use Syntactic::TypeScript::Traverse::{Visit, walk};
-use Syntactic::TypeScript::Oxc::GetSpan;
-use Syntactic::TypeScript::Oxc::Syntax::operator::{BinaryOperator, LogicalOperator};
+use Syntactic::TypeScript::{
+	Oxc::{
+		Allocator,
+		Ast::ast::{Expression, IfStatement},
+		GetSpan,
+		Syntax::operator::{BinaryOperator, LogicalOperator},
+	},
+	Traverse::{Visit, walk},
+};
 
 use crate::{
 	Patch,

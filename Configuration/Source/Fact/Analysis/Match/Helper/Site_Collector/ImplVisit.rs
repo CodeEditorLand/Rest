@@ -44,7 +44,9 @@ impl<'a> Visit<'a> for Collector<'_> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::CallExpression;
-use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::{
+	Oxc::Ast::ast::CallExpression,
+	Traverse::{Visit, walk},
+};
 
 use super::Struct as Collector;

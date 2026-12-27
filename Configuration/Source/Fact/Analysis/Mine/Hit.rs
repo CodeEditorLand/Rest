@@ -12,6 +12,7 @@
 //! - Does not say whether the motif is claimed by a `FactKind`.
 
 /// One motif occurrence in one module.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
 	/// The callee name of the call.
 	pub Motif:String,

@@ -73,8 +73,7 @@ pub fn Fn(Module:&str, Text:&str) -> Option<Effect> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::SourceType;
+use Syntactic::TypeScript::Oxc::{Allocator, SourceType};
 
 use crate::{
 	Patch,

@@ -4,19 +4,23 @@
 #[allow(dead_code)]
 fn Fn(_Each:&MemberExpression<'_>) {}
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	ArrayPatternElement,
-	BindingPattern,
-	CallExpression,
-	Expression,
-	ExpressionStatement,
-	MemberExpression,
-	NewExpression,
-	ObjectPattern,
-	VariableDeclaration,
+use Syntactic::TypeScript::{
+	Oxc::{
+		Allocator,
+		Ast::ast::{
+			ArrayPatternElement,
+			BindingPattern,
+			CallExpression,
+			Expression,
+			ExpressionStatement,
+			MemberExpression,
+			NewExpression,
+			ObjectPattern,
+			VariableDeclaration,
+		},
+		SourceType,
+	},
+	Traverse::{Visit, walk},
 };
-use Syntactic::TypeScript::Traverse::{Visit, walk};
-use Syntactic::TypeScript::Oxc::SourceType;
 
 use crate::Patch;

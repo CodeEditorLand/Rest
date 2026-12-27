@@ -243,12 +243,16 @@ pub(in crate::Define) fn Fn(
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::ImportDeclarationSpecifier;
-use Syntactic::TypeScript::Traverse::Visit;
-use Syntactic::TypeScript::Oxc::Semantic::{Scoping, SemanticBuilder};
-use Syntactic::TypeScript::Oxc::GetSpan;
-use Syntactic::TypeScript::Oxc::Syntax::symbol::SymbolId;
+use Syntactic::TypeScript::{
+	Oxc::{
+		Allocator,
+		Ast::ast::ImportDeclarationSpecifier,
+		GetSpan,
+		Semantic::{Scoping, SemanticBuilder},
+		Syntax::symbol::SymbolId,
+	},
+	Traverse::Visit,
+};
 
 use crate::Patch;
 use super::{

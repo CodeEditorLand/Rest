@@ -88,9 +88,10 @@ pub fn Fn(
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Traverse::Visit;
-use Syntactic::TypeScript::Oxc::SourceType;
+use Syntactic::TypeScript::{
+	Oxc::{Allocator, SourceType},
+	Traverse::Visit,
+};
 
 use crate::Patch;
 use super::Finder::Struct as Finder;

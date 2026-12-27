@@ -1,0 +1,691 @@
+#!/usr/bin/env node
+// Element/Rest/Test/Upstream/ServerSmoke.mjs — HTTP smoke test for a packaged
+// Land Node/Browser server variant (Rest's server artifact; owner-local script).
+//
+// Starts <package>\node.exe serve.js with the exact R1/R2 flag set from
+// Element/Mountain/Configuration/Source/ProcessManagement/ServerManagement/Endpoint/Args.rs,
+// waits for GET / to answer 200, verifies the workbench shell, static assets,
+// builtin extension assets and CEL/scanner markers, then kills the server and
+// confirms the loopback port is closed again.
+//
+// No dependencies. Requires Node >= 18 (global fetch); Node 22/24 recommended.
+// The script is Windows-oriented (node.exe, taskkill) but the HTTP checks are
+// platform-neutral. It never launches Mountain/Tauri or a build, and it only
+// runs when explicitly invoked (never from a package lifecycle hook or a
+// default build).
+
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { mkdtemp, rm } from 'node:fs/promises';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import process from 'node:process';
+
+const VERSION = '1.0.0';
+const DEFAULT_TIMEOUT_MS = 60_000;
+const HEALTH_POLL_MS = 250;
+const REQUEST_TIMEOUT_MS = 10_000;
+const LOG_LIMIT = 2_000_000;
+
+const EXPECTED_BY_MODE = {
+	node: { variant: 'Node', profile: 'debug-server-node' },
+	browser: { variant: 'Browser', profile: 'web-browser' },
+};
+
+const USAGE = `ServerSmoke.mjs ${VERSION} — packaged Land Node/Browser server HTTP smoke
+
+Usage:
+  node Element/Rest/Test/Upstream/ServerSmoke.mjs --package <app dir> [options]
+
+Options:
+  --package <dir>     Packaged app directory containing node.exe and serve.js
+                      (a package root containing app\\ is also accepted).
+  --mode <mode>       node | browser | auto   (default: auto; auto reads BUILD.json
+                      beside app\\ and falls back to the path)
+  --port <n>          Loopback port for the server (default: 0 = pick a free port)
+  --timeout <ms>      Startup timeout for health + "Extension host agent started"
+                      (default: ${DEFAULT_TIMEOUT_MS})
+  --json              Print one JSON result object and nothing else on stdout
+  --keep-data-dir     Do not delete the temporary --server-data-dir
+  --help, -h          Show this help
+
+Exit codes: 0 all required checks passed, 1 a check failed, 2 usage/setup error.
+
+The server is always started as:
+  node.exe serve.js --start-server --host 127.0.0.1 --port <port>
+    --without-connection-token --accept-server-license-terms
+    --server-data-dir <temp dir>
+with cwd = <app dir>. The server is killed before the script returns.
+`;
+
+function parseArgs(argv) {
+	const out = {
+		package: null,
+		mode: 'auto',
+		port: 0,
+		timeout: DEFAULT_TIMEOUT_MS,
+		json: false,
+		keepDataDir: false,
+		help: false,
+	};
+	for (let i = 0; i < argv.length; i++) {
+		const arg = argv[i];
+		const eq = arg.indexOf('=');
+		const key = eq >= 0 ? arg.slice(0, eq) : arg;
+		const inline = eq >= 0 ? arg.slice(eq + 1) : null;
+		const value = () => {
+			if (inline !== null) return inline;
+			if (i + 1 >= argv.length) throw new Error(`Missing value for ${key}`);
+			return argv[++i];
+		};
+		switch (key) {
+			case '--package': out.package = value(); break;
+			case '--mode': out.mode = value().toLowerCase(); break;
+			case '--port': out.port = Number(value()); break;
+			case '--timeout': out.timeout = Number(value()); break;
+			case '--json': out.json = true; break;
+			case '--keep-data-dir': out.keepDataDir = true; break;
+			case '--help': case '-h': out.help = true; break;
+			default: throw new Error(`Unknown option: ${key}`);
+		}
+	}
+	if (out.help) return out;
+	if (!out.package) throw new Error('--package is required');
+	if (!['auto', 'node', 'browser'].includes(out.mode)) {
+		throw new Error(`--mode must be node, browser or auto (got ${out.mode})`);
+	}
+	if (!Number.isInteger(out.port) || out.port < 0 || out.port > 65535) {
+		throw new Error(`--port must be an integer 0..65535 (got ${out.port})`);
+	}
+	if (!Number.isFinite(out.timeout) || out.timeout < 1000) {
+		throw new Error(`--timeout must be a number >= 1000 ms (got ${out.timeout})`);
+	}
+	return out;
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function isPortOpen(port, host = '127.0.0.1', timeoutMs = 700) {
+	return new Promise((resolve) => {
+		const socket = net.connect({ port, host });
+		let settled = false;
+		const done = (open) => {
+			if (settled) return;
+			settled = true;
+			socket.destroy();
+			resolve(open);
+		};
+		socket.setTimeout(timeoutMs);
+		socket.once('connect', () => done(true));
+		socket.once('timeout', () => done(false));
+		socket.once('error', () => done(false));
+	});
+}
+
+async function getFreePort(exclude = new Set()) {
+	for (let attempt = 0; attempt < 20; attempt++) {
+		const port = await new Promise((resolve, reject) => {
+			const srv = net.createServer();
+			srv.unref();
+			srv.once('error', reject);
+			srv.listen(0, '127.0.0.1', () => {
+				const address = srv.address();
+				const found = typeof address === 'object' && address ? address.port : 0;
+				srv.close(() => resolve(found));
+			});
+		});
+		if (port > 0 && !exclude.has(port)) return port;
+	}
+	throw new Error('Could not pick a free loopback port');
+}
+
+function resolveAppDir(packageArg) {
+	const abs = path.resolve(packageArg);
+	if (existsSync(path.join(abs, 'serve.js')) && existsSync(path.join(abs, 'node.exe'))) return abs;
+	const nested = path.join(abs, 'app');
+	if (existsSync(path.join(nested, 'serve.js')) && existsSync(path.join(nested, 'node.exe'))) return nested;
+	return abs;
+}
+
+function inferMode(build, appDir) {
+	const haystack = `${build?.variant ?? ''} ${build?.profile ?? ''} ${appDir}`.toLowerCase();
+	if (/browser|web-browser/.test(haystack)) return 'browser';
+	if (/node|debug-server-node/.test(haystack)) return 'node';
+	return 'unknown';
+}
+
+function hasMagic(buffer, hexes) {
+	const head = buffer.subarray(0, 4).toString('hex');
+	return hexes.includes(head);
+}
+
+function tail(text, max = 4000) {
+	return text.length > max ? text.slice(-max) : text;
+}
+
+function extractAssetRefs(html, baseUrl) {
+	const refs = [];
+	const seen = new Set();
+	const origin = new URL(baseUrl).origin;
+	const re = /\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+	let match;
+	while ((match = re.exec(html)) !== null) {
+		const raw = (match[1] ?? match[2] ?? '').trim();
+		if (!raw || raw.startsWith('#') || raw.startsWith('data:') || raw.startsWith('blob:') || raw.startsWith('javascript:') || raw.includes('{{')) continue;
+		let url;
+		try { url = new URL(raw, baseUrl); } catch { continue; }
+		if (url.origin !== origin) continue;
+		if (seen.has(url.href)) continue;
+		seen.add(url.href);
+		refs.push({ raw, url: url.href });
+	}
+	return refs;
+}
+
+async function main() {
+	let args;
+	try {
+		args = parseArgs(process.argv.slice(2));
+	} catch (error) {
+		console.error(`server-smoke: ${error.message}\n\n${USAGE}`);
+		process.exit(2);
+	}
+	if (args.help) {
+		console.log(USAGE);
+		return 0;
+	}
+
+	const startedAt = Date.now();
+	const appDir = resolveAppDir(args.package);
+	const nodeExe = path.join(appDir, 'node.exe');
+	const serveJs = path.join(appDir, 'serve.js');
+	const packageRoot = path.dirname(appDir);
+	const buildPath = path.join(packageRoot, 'BUILD.json');
+	const checks = [];
+	const warnings = [];
+	const addCheck = (id, ok, required, detail, extra = {}) => {
+		checks.push({ id, ok: Boolean(ok), required, detail, ...extra });
+	};
+
+	// ---- package metadata / mode ------------------------------------------------
+	let build = null;
+	if (existsSync(buildPath)) {
+		try {
+			build = JSON.parse(readFileSync(buildPath, 'utf8'));
+		} catch (error) {
+			warnings.push(`BUILD.json is not valid JSON: ${error.message}`);
+		}
+	}
+	const resolvedMode = args.mode === 'auto' ? inferMode(build, appDir) : args.mode;
+	const expected = EXPECTED_BY_MODE[resolvedMode] ?? null;
+
+	const layoutOk = existsSync(nodeExe) && existsSync(serveJs);
+	addCheck(
+		'package-layout',
+		layoutOk,
+		true,
+		layoutOk
+			? `node.exe + serve.js found in ${appDir}`
+			: `missing ${existsSync(nodeExe) ? '' : 'node.exe '}${existsSync(serveJs) ? '' : 'serve.js'} in ${appDir}`,
+		{ appDir, nodeExe, serveJs },
+	);
+	if (build) {
+		const problems = [];
+		if (build.source && build.source !== 'Rest') problems.push(`source=${build.source} (expected Rest)`);
+		if (build.httpEntrypointPresent === false || build.httpEntrypoint !== 'serve.js') {
+			problems.push(`httpEntrypoint=${build.httpEntrypoint ?? 'null'}/${build.httpEntrypointPresent}`);
+		}
+		if (expected) {
+			if (String(build.variant ?? '').toLowerCase() !== expected.variant.toLowerCase()) {
+				problems.push(`variant=${build.variant} (expected ${expected.variant} for --mode ${resolvedMode})`);
+			}
+			if (String(build.profile ?? '') !== expected.profile) {
+				problems.push(`profile=${build.profile} (expected ${expected.profile} for --mode ${resolvedMode})`);
+			}
+		}
+		addCheck(
+			'build-metadata',
+			problems.length === 0,
+			true,
+			problems.length === 0
+				? `BUILD.json: source=${build.source} variant=${build.variant} flavor=${build.flavor} profile=${build.profile} createdAt=${build.createdAt}`
+				: problems.join('; '),
+			{ buildPath, createdAt: build.createdAt, commit: build.commit },
+		);
+	} else {
+		addCheck('build-metadata', true, false, `no BUILD.json beside app\\ (${buildPath}); mode=${resolvedMode}`);
+	}
+
+	const result = {
+		script: 'server-smoke.mjs',
+		version: VERSION,
+		ok: false,
+		mode: resolvedMode,
+		requestedMode: args.mode,
+		expected: expected ?? null,
+		appDir,
+		packageRoot,
+		port: args.port || null,
+		url: null,
+		dataDir: null,
+		startedAt: new Date(startedAt).toISOString(),
+		durationMs: 0,
+		server: null,
+		root: null,
+		checks,
+		warnings,
+	};
+
+	if (!layoutOk) {
+		result.durationMs = Date.now() - startedAt;
+		return finish(result, args, null, null);
+	}
+
+	// ---- port selection ---------------------------------------------------------
+	let port = args.port;
+	if (port === 0) {
+		try {
+			port = await getFreePort();
+		} catch (error) {
+			addCheck('port-selection', false, true, error.message);
+			result.durationMs = Date.now() - startedAt;
+			return finish(result, args, null, null);
+		}
+	} else if (await isPortOpen(port)) {
+		addCheck('port-selection', false, true, `port ${port} is already in use on 127.0.0.1; refusing to test another process`);
+		result.port = port;
+		result.durationMs = Date.now() - startedAt;
+		return finish(result, args, null, null);
+	}
+	result.port = port;
+	const baseUrl = `http://127.0.0.1:${port}/`;
+	result.url = baseUrl;
+
+	let dataDir;
+	try {
+		dataDir = await mkdtemp(path.join(os.tmpdir(), 'land-server-smoke-'));
+	} catch (error) {
+		addCheck('data-dir', false, true, `could not create temp dir: ${error.message}`);
+		result.durationMs = Date.now() - startedAt;
+		return finish(result, args, null, null);
+	}
+	result.dataDir = dataDir;
+
+	// ---- spawn server -----------------------------------------------------------
+	const serverArgs = [
+		'serve.js',
+		'--start-server',
+		'--host', '127.0.0.1',
+		'--port', String(port),
+		'--without-connection-token',
+		'--accept-server-license-terms',
+		'--server-data-dir', dataDir,
+	];
+	let child;
+	let logText = '';
+	let exitInfo = null;
+	const appendLog = (chunk) => {
+		logText += chunk.toString();
+		if (logText.length > LOG_LIMIT) logText = logText.slice(-Math.floor(LOG_LIMIT * 0.75));
+	};
+	try {
+		child = spawn(nodeExe, serverArgs, {
+			cwd: appDir,
+			windowsHide: true,
+			stdio: ['ignore', 'pipe', 'pipe'],
+			env: { ...process.env },
+		});
+		child.stdout.on('data', appendLog);
+		child.stderr.on('data', appendLog);
+		child.on('error', (error) => { appendLog(`\n[spawn error] ${error.message}\n`); });
+		child.on('exit', (code, signal) => { exitInfo = { code, signal, at: Date.now() }; });
+	} catch (error) {
+		addCheck('spawn', false, true, `spawn failed: ${error.message}`);
+		result.durationMs = Date.now() - startedAt;
+		return finish(result, args, null, dataDir);
+	}
+	result.server = { pid: child.pid ?? null, commandLine: [nodeExe, ...serverArgs] };
+
+	const healthDeadline = Date.now() + args.timeout;
+	let healthOk = false;
+	let lastHealthError = 'no response yet';
+	let lastStatus = null;
+	while (Date.now() < healthDeadline && !exitInfo) {
+		try {
+			const response = await fetch(baseUrl, { redirect: 'manual', signal: AbortSignal.timeout(2000) });
+			lastStatus = response.status;
+			await response.arrayBuffer().catch(() => {});
+			if (response.status === 200) {
+				healthOk = true;
+				break;
+			}
+			lastHealthError = `GET / returned HTTP ${response.status}`;
+		} catch (error) {
+			lastHealthError = error.message;
+		}
+		await sleep(HEALTH_POLL_MS);
+	}
+	let markerSeen = logText.includes('Extension host agent started');
+	while (healthOk && !markerSeen && Date.now() < healthDeadline && !exitInfo) {
+		await sleep(200);
+		markerSeen = logText.includes('Extension host agent started');
+	}
+
+	// ---- HTTP checks ------------------------------------------------------------
+	const httpGet = async (pathOrUrl) => {
+		const url = new URL(pathOrUrl, baseUrl).href;
+		try {
+			const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+			const buf = Buffer.from(await response.arrayBuffer());
+			return { url, status: response.status, contentType: response.headers.get('content-type') || '', buf, error: null };
+		} catch (error) {
+			return { url, status: null, contentType: '', buf: Buffer.alloc(0), error: error.message };
+		}
+	};
+
+	if (!healthOk) {
+		addCheck('health', false, true, `GET / did not answer 200 within ${args.timeout} ms (last status=${lastStatus ?? 'none'}, last error=${lastHealthError})${exitInfo ? `; server exited code=${exitInfo.code} signal=${exitInfo.signal}` : ''}`);
+	} else {
+		addCheck('health', true, true, `GET / answered 200 after ${Date.now() - startedAt} ms`);
+	}
+
+	if (healthOk) {
+		// Root HTML and every same-origin asset it references.
+		const root = await httpGet('/');
+		const html = root.buf.toString('utf8');
+		const markers = {
+			workbenchJs: html.includes('workbench.js'),
+			workbenchCss: html.includes('workbench.css'),
+			webConfiguration: html.includes('vscode-workbench-web-configuration'),
+			webBaseUrl: html.includes('vscode-workbench-web-base-url'),
+			noUnresolvedTemplate: !/\{\{WORKBENCH_[A-Z0-9_]+\}\}/.test(html),
+		};
+		const refs = extractAssetRefs(html, root.url);
+		const refResults = [];
+		for (const ref of refs) {
+			const asset = await httpGet(ref.url);
+			refResults.push({
+				url: ref.url,
+				status: asset.status,
+				contentType: asset.contentType,
+				bytes: asset.buf.length,
+				ok: asset.status === 200,
+				error: asset.error,
+			});
+		}
+		const staticRefs = refResults.filter((r) => new URL(r.url).pathname.includes('/static/'));
+		const missingRefs = refResults.filter((r) => !r.ok);
+		const rootOk = root.status === 200
+			&& root.contentType.toLowerCase().includes('text/html')
+			&& Object.values(markers).every(Boolean)
+			&& staticRefs.length > 0
+			&& missingRefs.length === 0
+			&& refResults.length >= 3;
+		const rootDetail = [
+			`GET / -> HTTP ${root.status ?? 'ERR'}${root.error ? ` (${root.error})` : ''}`,
+			`content-type=${root.contentType || 'none'}`,
+			`markers=${Object.entries(markers).map(([k, v]) => `${k}:${v ? 'ok' : 'MISSING'}`).join(',')}`,
+			`static refs=${staticRefs.length}/${refResults.length}`,
+			missingRefs.length ? `failed refs=${missingRefs.map((r) => `${new URL(r.url).pathname}(${r.status ?? r.error})`).join(',')}` : 'all referenced assets 200',
+		].join('; ');
+		addCheck('root-html', rootOk, true, rootDetail);
+		result.root = {
+			status: root.status,
+			contentType: root.contentType,
+			bytes: root.buf.length,
+			markers,
+			assetRefs: refResults,
+			referencesStatic: staticRefs.length > 0,
+			baseUrl: (html.match(/id="vscode-workbench-web-base-url"[^>]*data-settings="([^"]*)"/) || [])[1] ?? null,
+		};
+
+		// Core workbench JS/CSS.
+		const wbJs = await httpGet('/static/out/vs/code/browser/workbench/workbench.js');
+		addCheck('workbench-js', wbJs.status === 200 && wbJs.buf.length > 10_000,
+			true, `GET /static/out/vs/code/browser/workbench/workbench.js -> HTTP ${wbJs.status ?? 'ERR'}, ${wbJs.buf.length} bytes, content-type=${wbJs.contentType || 'none'}`);
+		const wbCss = await httpGet('/static/out/vs/code/browser/workbench/workbench.css');
+		addCheck('workbench-css', wbCss.status === 200 && wbCss.contentType.toLowerCase().includes('text/css') && wbCss.buf.length > 10_000,
+			true, `GET /static/out/vs/code/browser/workbench/workbench.css -> HTTP ${wbCss.status ?? 'ERR'}, ${wbCss.buf.length} bytes, content-type=${wbCss.contentType || 'none'}`);
+
+		// Codicon font: HTTP 200, font MIME, TrueType magic, plausible size.
+		const ttf = await httpGet('/static/out/vs/base/browser/ui/codicons/codicon/codicon.ttf');
+		const ttfMagicOk = hasMagic(ttf.buf, ['00010000', '74727565', '4f54544f', '74746366']);
+		const ttfTypeOk = /font\/(ttf|sfnt)/i.test(ttf.contentType);
+		addCheck('codicon-ttf', ttf.status === 200 && ttfTypeOk && ttfMagicOk && ttf.buf.length > 10_000,
+			true, `GET .../codicons/codicon/codicon.ttf -> HTTP ${ttf.status ?? 'ERR'}, content-type=${ttf.contentType || 'none'}, magic=${ttf.buf.subarray(0, 4).toString('hex') || 'none'}, ${ttf.buf.length} bytes`,
+			{ status: ttf.status, contentType: ttf.contentType, magic: ttf.buf.subarray(0, 4).toString('hex'), bytes: ttf.buf.length });
+
+		// codiconStyles.js (or the codicon.css equivalent).
+		const styles = await httpGet('/static/out/vs/base/browser/ui/codicons/codiconStyles.js');
+		let stylePath = '/static/out/vs/base/browser/ui/codicons/codiconStyles.js';
+		let styleRes = styles;
+		let styleOk = styles.status === 200 && styles.buf.toString('utf8').includes('codicon');
+		if (!styleOk) {
+			stylePath = '/static/out/vs/base/browser/ui/codicons/codicon/codicon.css';
+			styleRes = await httpGet(stylePath);
+			styleOk = styleRes.status === 200 && styleRes.buf.toString('utf8').includes('codicon') && styleRes.buf.toString('utf8').includes('@font-face');
+		}
+		addCheck('codicon-styles', styleOk, true,
+			`GET ${stylePath} -> HTTP ${styleRes.status ?? 'ERR'}, content-type=${styleRes.contentType || 'none'}, ${styleRes.buf.length} bytes`);
+
+		// Builtin extension manifest (app/extensions.manifest.json).
+		const manifest = await httpGet('/static/extensions.manifest.json');
+		let manifestInfo = null;
+		let manifestOk = false;
+		if (manifest.status === 200) {
+			try {
+				const parsed = JSON.parse(manifest.buf.toString('utf8'));
+				const list = Array.isArray(parsed.extensions) ? parsed.extensions : [];
+				const builtinCount = list.filter((e) => e && e.builtin === true).length;
+				manifestInfo = { count: parsed.count ?? null, entries: list.length, builtinCount, sample: list.slice(0, 3).map((e) => e.id ?? e.manifest?.publisher) };
+				manifestOk = list.length > 0 && builtinCount > 0;
+			} catch (error) {
+				manifestInfo = { parseError: error.message };
+			}
+		}
+		addCheck('extension-manifest', manifestOk, true,
+			`GET /static/extensions.manifest.json -> HTTP ${manifest.status ?? 'ERR'}${manifestInfo ? `, ${JSON.stringify(manifestInfo)}` : ''}`);
+
+		// Builtin extension assets under /static/extensions/... .
+		const setiPkg = await httpGet('/static/extensions/theme-seti/package.json');
+		let setiPkgOk = false;
+		let setiName = null;
+		if (setiPkg.status === 200) {
+			try { setiName = JSON.parse(setiPkg.buf.toString('utf8')).name ?? null; setiPkgOk = setiName === 'theme-seti'; } catch { /* handled below */ }
+		}
+		addCheck('theme-seti-manifest', setiPkgOk, true,
+			`GET /static/extensions/theme-seti/package.json -> HTTP ${setiPkg.status ?? 'ERR'}, name=${setiName ?? 'unreadable'}`);
+
+		const setiWoff = await httpGet('/static/extensions/theme-seti/icons/seti.woff');
+		addCheck('theme-seti-font', setiWoff.status === 200 && hasMagic(setiWoff.buf, ['774f4646']) && setiWoff.buf.length > 1000,
+			true, `GET /static/extensions/theme-seti/icons/seti.woff -> HTTP ${setiWoff.status ?? 'ERR'}, content-type=${setiWoff.contentType || 'none'}, magic=${setiWoff.buf.subarray(0, 4).toString('hex') || 'none'}, ${setiWoff.buf.length} bytes`);
+
+		const setiTheme = await httpGet('/static/extensions/theme-seti/icons/vs-seti-icon-theme.json');
+		let setiThemeOk = false;
+		let iconDefs = null;
+		if (setiTheme.status === 200) {
+			try {
+				const parsed = JSON.parse(setiTheme.buf.toString('utf8'));
+				iconDefs = parsed.iconDefinitions ? Object.keys(parsed.iconDefinitions).length : 0;
+				setiThemeOk = iconDefs > 0;
+			} catch { /* handled below */ }
+		}
+		addCheck('theme-seti-icon-theme', setiThemeOk, true,
+			`GET /static/extensions/theme-seti/icons/vs-seti-icon-theme.json -> HTTP ${setiTheme.status ?? 'ERR'}, iconDefinitions=${iconDefs ?? 'unreadable'}`);
+
+		// product.json (app/product.json).
+		const product = await httpGet('/static/product.json');
+		let productInfo = null;
+		let productOk = false;
+		if (product.status === 200) {
+			try {
+				const parsed = JSON.parse(product.buf.toString('utf8'));
+				productInfo = {
+					nameShort: parsed.nameShort ?? null,
+					nameLong: parsed.nameLong ?? null,
+					serverApplicationName: parsed.serverApplicationName ?? null,
+					quality: parsed.quality ?? null,
+					version: parsed.version ?? null,
+					commit: parsed.commit ?? null,
+				};
+				productOk = Boolean(productInfo.nameShort && productInfo.nameLong && productInfo.serverApplicationName);
+			} catch (error) {
+				productInfo = { parseError: error.message };
+			}
+		}
+		addCheck('product-json', productOk, true,
+			`GET /static/product.json -> HTTP ${product.status ?? 'ERR'}${productInfo ? `, ${JSON.stringify(productInfo)}` : ''}`);
+
+		// CEL accessor marker in the served workbench bootstrap. The built marker
+		// is CEL_ExposeAccessor (with an underscore), not CELExposeAccessor.
+		const exposeCandidates = [
+			'/static/out/vs/workbench/browser/web.main.js',
+			'/static/out/vs/workbench/browser/web.factory.js',
+		];
+		let exposeFile = null;
+		let exposeStatus = null;
+		let exposeBytes = 0;
+		for (const candidate of exposeCandidates) {
+			const res = await httpGet(candidate);
+			if (res.status === 200 && res.buf.toString('utf8').includes('CEL_ExposeAccessor')) {
+				exposeFile = candidate; exposeStatus = res.status; exposeBytes = res.buf.length;
+				break;
+			}
+			if (exposeStatus === null) { exposeStatus = res.status; exposeBytes = res.buf.length; }
+		}
+		addCheck('js-cel-expose-accessor', Boolean(exposeFile), true,
+			exposeFile
+				? `GET ${exposeFile} -> HTTP ${exposeStatus}, contains CEL_ExposeAccessor (${exposeBytes} bytes)`
+				: `CEL_ExposeAccessor not found in served ${exposeCandidates.join(' or ')} (first status=${exposeStatus ?? 'ERR'})`);
+
+		// Builtin extension scanner markers in served workbench JS.
+		const scannerPath = '/static/out/vs/workbench/services/extensionManagement/browser/builtinExtensionsScannerService.js';
+		const scanner = await httpGet(scannerPath);
+		const scannerText = scanner.buf.toString('utf8');
+		const scannerMarkers = {
+			IBuiltinExtensionsScannerService: scannerText.includes('IBuiltinExtensionsScannerService'),
+			builtinExtensionsPath: scannerText.includes('builtinExtensionsPath'),
+		};
+		const extScannerPath = '/static/out/vs/workbench/services/extensions/browser/extensionsScannerService.js';
+		const extScanner = await httpGet(extScannerPath);
+		const extScannerMarkers = { AbstractExtensionsScannerService: extScanner.buf.toString('utf8').includes('AbstractExtensionsScannerService') };
+		const scannerOk = scanner.status === 200 && extScanner.status === 200
+			&& Object.values(scannerMarkers).every(Boolean) && Object.values(extScannerMarkers).every(Boolean);
+		addCheck('js-builtin-scanner', scannerOk, true,
+			`${scannerPath} -> HTTP ${scanner.status ?? 'ERR'} ${JSON.stringify(scannerMarkers)}; ${extScannerPath} -> HTTP ${extScanner.status ?? 'ERR'} ${JSON.stringify(extScannerMarkers)}`);
+
+		// Negative: by design only /static/* is served; /out/* and /serve.js are 404.
+		for (const negativePath of ['/out/vs/code/browser/workbench/workbench.js', '/serve.js']) {
+			const negative = await httpGet(negativePath);
+			addCheck(`negative-${negativePath}`, negative.status === 404, false,
+				`GET ${negativePath} -> HTTP ${negative.status ?? 'ERR'} (expected 404 by design)`);
+		}
+	} else {
+		addCheck('root-html', false, true, 'skipped: server did not become healthy');
+	}
+
+	// ---- extension host log marker ---------------------------------------------
+	markerSeen = logText.includes('Extension host agent started');
+	addCheck('extension-host-log', markerSeen, true,
+		markerSeen
+			? 'server log contains "Extension host agent started"'
+			: `server log does not contain "Extension host agent started"${exitInfo ? ` (exit code=${exitInfo.code} signal=${exitInfo.signal})` : ''}`);
+
+	result.server = {
+		...(result.server ?? {}),
+		exit: exitInfo,
+		extensionHostStarted: markerSeen,
+		logTail: tail(logText, 8000),
+	};
+
+	// ---- stop server and confirm the port is closed -----------------------------
+	await stopChild(child);
+	let portClosed = false;
+	const closeDeadline = Date.now() + 10_000;
+	while (Date.now() < closeDeadline) {
+		if (!(await isPortOpen(port))) { portClosed = true; break; }
+		await sleep(200);
+	}
+	addCheck('port-closed', portClosed, true,
+		portClosed ? `127.0.0.1:${port} no longer accepts connections after killing pid ${child.pid}` : `127.0.0.1:${port} is still accepting connections after killing pid ${child.pid}`);
+
+	result.server.finalExit = exitInfo;
+	result.durationMs = Date.now() - startedAt;
+	return finish(result, args, child, dataDir);
+}
+
+function waitForExit(child, timeoutMs) {
+	return new Promise((resolve) => {
+		if (child.exitCode !== null || child.signalCode !== null) { resolve(true); return; }
+		let done = false;
+		const finish = (exited) => { if (done) return; done = true; clearTimeout(timer); resolve(exited); };
+		const timer = setTimeout(() => finish(false), timeoutMs);
+		child.once('exit', () => finish(true));
+	});
+}
+
+async function stopChild(child) {
+	if (!child || child.exitCode !== null || child.signalCode !== null) return;
+	try {
+		if (process.platform === 'win32') {
+			// /T also takes the extension host child down; /F because the server
+			// has no console to receive a Ctrl+C.
+			spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore', timeout: 10_000 });
+		} else {
+			child.kill('SIGTERM');
+		}
+	} catch { /* fall through to kill */ }
+	if (!(await waitForExit(child, 8000))) {
+		try { child.kill('SIGKILL'); } catch { /* ignore */ }
+		await waitForExit(child, 3000);
+	}
+}
+
+async function finish(result, args, child, dataDir) {
+	result.checks = result.checks ?? [];
+	const requiredFailed = result.checks.filter((c) => c.required && !c.ok);
+	const warnings = result.checks.filter((c) => !c.required && !c.ok);
+	result.ok = requiredFailed.length === 0;
+	result.summary = {
+		checks: result.checks.length,
+		requiredFailed: requiredFailed.length,
+		warnings: warnings.length,
+		failed: result.checks.filter((c) => !c.ok).map((c) => c.id),
+	};
+
+	if (dataDir && !args.keepDataDir) {
+		try {
+			await rm(dataDir, { recursive: true, force: true, maxRetries: 6, retryDelay: 250 });
+		} catch (error) {
+			result.warnings.push(`could not remove temp data dir ${dataDir}: ${error.message}`);
+		}
+	}
+
+	if (args.json) {
+		process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+	} else {
+		const title = `Land server smoke — ${result.mode}${result.expected ? ` (${result.expected.profile})` : ''}`;
+		console.log(title);
+		console.log(`Package: ${result.appDir}`);
+		console.log(`URL: ${result.url ?? '(not started)'}   pid=${result.server?.pid ?? '-'}`);
+		for (const check of result.checks) {
+			const tag = check.ok ? 'PASS' : check.required ? 'FAIL' : 'WARN';
+			console.log(`[${tag}] ${check.id} — ${check.detail}`);
+		}
+		for (const warning of result.warnings) console.log(`[WARN] ${warning}`);
+		console.log(`Result: ${result.ok ? 'PASS' : 'FAIL'} — ${result.summary.checks} checks, ${result.summary.requiredFailed} required failed, ${result.summary.warnings} warnings, ${result.durationMs} ms`);
+		if (!result.ok && result.server?.logTail) {
+			console.log('--- server log tail ---');
+			console.log(result.server.logTail);
+		}
+	}
+	return result.ok ? 0 : 1;
+}
+
+main().then((code) => {
+	process.exitCode = code ?? 1;
+}).catch((error) => {
+	console.error(`server-smoke: internal error: ${error?.stack ?? error}`);
+	process.exitCode = 1;
+});

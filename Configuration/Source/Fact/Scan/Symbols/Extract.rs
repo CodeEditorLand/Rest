@@ -1,0 +1,109 @@
+//! # Fact::Scan::Symbols::Extract: one file's enum/const pairs, cached
+//!
+//! ## Contract
+//!
+//! - `Fn(<Path>, <Relative>, <Text>, <SHA>, <Config>, <CacheEnabled>) ->
+//!   Symbols::Struct`: returns the file's enum pairs and const pairs.
+//! - `MUST` treat a file whose text has neither `enum ` nor (`const ` with a
+//!   quote) as empty without parsing or touching the cache.
+//! - `MUST` parse at most once with a fresh allocator; a parse with diagnostics
+//!   contributes nothing, exactly like the sequential scans.
+//! - Refuses nothing: a cache miss, unreadable record or failed write is a
+//!   miss, never an error of the scan.
+//!
+//! ## Limits
+//!
+//! - The record key covers the collector version, the walk-relative path and
+//!   the content SHA-256; the output does not depend on other files.
+
+use std::path::Path;
+
+use super::super::Cache;
+
+/// Extract one file's enum and const pairs, reusing or storing the cache
+/// record when enabled.
+pub fn Fn(
+	Path:&Path,
+	Relative:&str,
+	Text:Option<&str>,
+	SHA:Option<&str>,
+	Config:&Cache::Config::Struct,
+	Cache_Enabled:bool,
+) -> super::Struct {
+	let mut Out = super::Struct::default();
+
+	let Some(Text) = Text else {
+		return Out;
+	};
+
+	let Needs_Enum = Text.contains("enum ");
+
+	let Needs_Const =
+		Text.contains("const ") && (Text.contains('\'') || Text.contains('"'));
+
+	if !Needs_Enum && !Needs_Const {
+		return Out;
+	}
+
+	let Key = match (Cache_Enabled, SHA) {
+		(true, Some(SHA)) => {
+			Some(Cache::Key::Symbols::Fn(&Config.Version, Relative, SHA))
+		},
+
+		_ => None,
+	};
+
+	if let (Some(Key), Some(SHA)) = (Key.as_deref(), SHA) {
+		if let Some((Enums, Consts)) = Cache::Store::Read::Fn(Config, Key)
+			.and_then(|Record| {
+				Record.Into_Symbols(Key, &Config.Version, Relative, SHA)
+			}) {
+			Out.Enums = Enums;
+
+			Out.Consts = Consts;
+
+			Out.Cached = true;
+
+			return Out;
+		}
+	}
+
+	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
+
+	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
+		&Allocator,
+		Text,
+		&Path.to_string_lossy(),
+	);
+
+	Out.Parsed = true;
+
+	if Parsed.diagnostics.is_empty() {
+		if Needs_Enum {
+			Out.Enums = crate::Fact::Member::Enums::From::Fn(&Parsed.program);
+		}
+
+		if Needs_Const {
+			Out.Consts = crate::Fact::Member::Consts::From::Fn(&Parsed.program);
+		}
+	}
+
+	if let (Some(Key), Some(SHA)) = (Key.as_deref(), SHA) {
+		let Record = Cache::Record::Struct::Symbols(
+			Key,
+			&Config.Version,
+			Relative,
+			SHA,
+			Out.Enums.clone(),
+			Out.Consts.clone(),
+		);
+
+		match Cache::Store::Write::Fn(Config, &Record) {
+			Ok(Wrote) => Out.Wrote = Wrote,
+
+			Err(_) => Out.Error = true,
+		}
+	}
+
+	Out
+}

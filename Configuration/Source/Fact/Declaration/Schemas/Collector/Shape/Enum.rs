@@ -32,7 +32,6 @@ impl<'a> Struct<'a> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::TSEnumDeclaration;
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::{Ast::ast::TSEnumDeclaration, GetSpan};
 
 use super::super::Struct;

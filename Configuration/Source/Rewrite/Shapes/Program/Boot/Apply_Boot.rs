@@ -5,20 +5,24 @@ pub fn Fn(Text:&str) -> Effect {
 	Effect::Of("boot", Sibling_Fn(Text, Boot_Marker, Boot()))
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	ArrayPatternElement,
-	BindingPattern,
-	CallExpression,
-	Expression,
-	ExpressionStatement,
-	MemberExpression,
-	NewExpression,
-	ObjectPattern,
-	VariableDeclaration,
+use Syntactic::TypeScript::{
+	Oxc::{
+		Allocator,
+		Ast::ast::{
+			ArrayPatternElement,
+			BindingPattern,
+			CallExpression,
+			Expression,
+			ExpressionStatement,
+			MemberExpression,
+			NewExpression,
+			ObjectPattern,
+			VariableDeclaration,
+		},
+		SourceType,
+	},
+	Traverse::{Visit, walk},
 };
-use Syntactic::TypeScript::Traverse::{Visit, walk};
-use Syntactic::TypeScript::Oxc::SourceType;
 
 use crate::{
 	Patch,

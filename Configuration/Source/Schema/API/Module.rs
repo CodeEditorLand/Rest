@@ -35,6 +35,10 @@ pub fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Vec<Struct>) {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{Declaration, Statement, TSModuleBlock};
+use Syntactic::TypeScript::Oxc::Ast::ast::{
+	Declaration,
+	Statement,
+	TSModuleBlock,
+};
 
 use crate::Schema::API::Struct;

@@ -73,7 +73,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{CallExpression, Expression};
-use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::{
+	Oxc::Ast::ast::{CallExpression, Expression},
+	Traverse::{Visit, walk},
+};
 
 use super::{super::Channel_Shaped, Struct as Collector};

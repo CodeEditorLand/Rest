@@ -18,6 +18,13 @@
 //!   module still registers services that outside consumers inject (the
 //!   `DisabledImpact` rule); `Server::Product::Resolve` filters both the
 //!   witness and store `Disable` rows through it.
+//! - `Liveness::Fn(Out, Existing) -> Vec<Selection::Struct>`: the opt-in
+//!   (`LAND_CONTRIBUTION_DCE`) build-time DCE pass. It reads the generated
+//!   `Configuration/Generated/ContributionLiveness.rs` table emitted by
+//!   `Maintain ContributionGraph Emit`, keeps every row that is not proven
+//!   unused over the compiled tree (graph-kept, missing, retained,
+//!   already-selected, imported or referenced) and returns only the remaining
+//!   selections. Disabled by default: no selections and no log lines.
 //! - `MUST` match a module on whole path segments, never on the tail of a
 //!   longer name (mechanism: equality or `/{Module}` suffix).
 //! - Refuses a second disable with `AlreadyDisabled` and an unselected module
@@ -63,3 +70,7 @@ pub mod Fn;
 /// Whether a disable selection is withheld because outside consumers still
 /// inject the services its module registers.
 pub mod Retained;
+
+/// The opt-in build-time DCE pass driven by the derived contribution liveness
+/// table.
+pub mod Liveness;

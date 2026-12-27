@@ -41,7 +41,11 @@ impl<'a, 'c> Struct<'a, 'c> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{ArrayExpression, ArrayExpressionElement, Expression};
+use Syntactic::TypeScript::Oxc::Ast::ast::{
+	ArrayExpression,
+	ArrayExpressionElement,
+	Expression,
+};
 
 use super::{
 	super::{Fields_Of, Property},

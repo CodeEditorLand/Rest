@@ -66,13 +66,17 @@ impl<'a> Visit<'a> for Anchors {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	Argument,
-	Expression,
-	ImportDeclaration,
-	VariableDeclaration,
+use Syntactic::TypeScript::{
+	Oxc::{
+		Ast::ast::{
+			Argument,
+			Expression,
+			ImportDeclaration,
+			VariableDeclaration,
+		},
+		GetSpan,
+	},
+	Traverse::{Visit, walk},
 };
-use Syntactic::TypeScript::Traverse::{Visit, walk};
-use Syntactic::TypeScript::Oxc::GetSpan;
 
 use super::{super::Property::Fn as Property, Struct as Anchors};

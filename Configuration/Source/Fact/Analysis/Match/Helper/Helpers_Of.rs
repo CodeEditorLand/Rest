@@ -75,8 +75,10 @@ pub(crate) fn Fn<'a>(
 	Helpers { Params, Sites }
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{BindingPattern, Program, Statement};
-use Syntactic::TypeScript::Traverse::Visit;
+use Syntactic::TypeScript::{
+	Oxc::Ast::ast::{BindingPattern, Program, Statement},
+	Traverse::Visit,
+};
 
 use super::{
 	Helpers::Struct as Helpers,

@@ -41,8 +41,31 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// Opt-in upstream VS Code test staging (`LandTestMode=1|on|true|yes`).
 	// Read once here: the gate printed below and the stage at the end of this
 	// function must act on the same value. With the gate off nothing is added
-	// to the tree and the default product build is unchanged.
+	// to the tree and the default product build is unchanged. The whole test
+	// stage exists only when Rest is compiled with the off-by-default
+	// `TestStage` Cargo feature, so a normal Rest binary can never stage
+	// tests or test-only dependencies whatever the ambient environment says.
+	#[cfg(feature = "TestStage")]
 	let TestMode = crate::Test::Gate::Enabled::Fn();
+
+	// A test build needs a Rest binary compiled with the opt-in `TestStage`
+	// feature. Refuse loudly instead of silently producing a product tree when
+	// `LandTestMode` asks for staging the binary cannot perform.
+	#[cfg(not(feature = "TestStage"))]
+	if matches!(
+		std::env::var("LandTestMode")
+			.unwrap_or_default()
+			.trim()
+			.to_ascii_lowercase()
+			.as_str(),
+		"1" | "on" | "true" | "yes"
+	) {
+		return Err(anyhow::anyhow!(
+			"LandTestMode is set but this Rest binary was built without the \
+			 TestStage feature; rebuild Rest with `cargo build -p Rest \
+			 --features TestStage` for a test build"
+		));
+	}
 
 	println!(
 		"gates	Product={}	Clean={}	Disable={}	DisableUIFixes={}	SourceMaps={}	Minify={}	StripComments={}	Mangle={}{}",
@@ -91,6 +114,13 @@ pub async fn Fn() -> anyhow::Result<()> {
 			std::path::Path::new(StagingRoot),
 		)?;
 	}
+
+	// An additive build seeds the staging root from the previous tree. When
+	// that tree was test-staged, its harness, compiled test modules, fixture
+	// overlay and test-only packages must never be carried into the next
+	// build: purge them before any product phase, whether this is a product
+	// build or a test build that will restage only its own selection.
+	Purge_Test_Artifacts(StagingRoot)?;
 
 	// All phases write to the staging root; nothing touches `Final` until the
 	// swap.
@@ -548,6 +578,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// manifest; the swap below still publishes the tree atomically. With the
 	// gate off this block is skipped and the staged tree is exactly the product
 	// tree it was before this module existed.
+	#[cfg(feature = "TestStage")]
 	if TestMode {
 		crate::Test::Stage::Run::Fn(&Paths, &Profile.Config).await?;
 	}
@@ -603,6 +634,202 @@ pub async fn Fn() -> anyhow::Result<()> {
 	}
 
 	Ok(())
+}
+
+/// Remove every test-only artifact a previous test-staged tree left behind in
+/// the staging root: the `vs/land-test` harness, every `test`/`tests` output
+/// directory and `*.test.*` / `*.integrationTest.*` module under `out/vs`, the
+/// `src/` fixture overlay, `test-runtime/` and `test-runtime.json`. Product
+/// outputs are untouched. When none of the test-only markers exists the walk
+/// is skipped, so a normal product build pays only a few path probes.
+fn Purge_Test_Artifacts(Target:&str) -> anyhow::Result<()> {
+	let Root = std::path::Path::new(Target);
+
+	if !Root.is_dir() {
+		return Ok(());
+	}
+
+	let Markers = [
+		Root.join("out/vs/land-test"),
+		Root.join("src"),
+		Root.join("test-runtime"),
+		Root.join("test-runtime.json"),
+	];
+
+	if !Markers.iter().any(|Each| Each.exists()) {
+		return Ok(());
+	}
+
+	for Each in &Markers {
+		if Each.is_dir() {
+			std::fs::remove_dir_all(Each).map_err(|Cause| {
+				anyhow::anyhow!(
+					"cannot purge stale test artifact {}: {Cause}",
+					Each.display()
+				)
+			})?;
+		} else if Each.is_file() {
+			std::fs::remove_file(Each).map_err(|Cause| {
+				anyhow::anyhow!(
+					"cannot purge stale test artifact {}: {Cause}",
+					Each.display()
+				)
+			})?;
+		}
+	}
+
+	let Vs = Root.join("out/vs");
+
+	if Vs.is_dir() {
+		let mut Dirs:Vec<std::path::PathBuf> = Vec::new();
+
+		let mut Files:Vec<std::path::PathBuf> = Vec::new();
+
+		for Entry in walkdir::WalkDir::new(&Vs)
+			.into_iter()
+			.filter_entry(|Entry| Entry.file_name() != "node_modules")
+		{
+			let Ok(Entry) = Entry else {
+				continue;
+			};
+
+			let Name = Entry.file_name().to_string_lossy().into_owned();
+
+			if Entry.file_type().is_dir() {
+				if Name == "test" || Name == "tests" {
+					Dirs.push(Entry.path().to_path_buf());
+				}
+			} else if Entry.file_type().is_file() && Is_Test_Module(&Name) {
+				Files.push(Entry.path().to_path_buf());
+			}
+		}
+
+		// Shallowest first: removing an outer test directory removes its
+		// nested ones, and a later nested path no longer exists.
+		Dirs.sort_by(|A, B| {
+			A.components()
+				.count()
+				.cmp(&B.components().count())
+				.then_with(|| A.cmp(B))
+		});
+
+		for Each in Dirs {
+			if Each.starts_with(&Vs) && Each.is_dir() {
+				std::fs::remove_dir_all(&Each).map_err(|Cause| {
+					anyhow::anyhow!(
+						"cannot purge stale test output {}: {Cause}",
+						Each.display()
+					)
+				})?;
+			}
+		}
+
+		for Each in Files {
+			if Each.starts_with(&Vs) && Each.is_file() {
+				std::fs::remove_file(&Each).map_err(|Cause| {
+					anyhow::anyhow!(
+						"cannot purge stale test module {}: {Cause}",
+						Each.display()
+					)
+				})?;
+			}
+		}
+	}
+
+	Ok(())
+}
+
+/// Whether a compiled file name is a test module (or its source map).
+fn Is_Test_Module(Name:&str) -> bool {
+	let Base = Name.strip_suffix(".map").unwrap_or(Name);
+
+	[
+		".test.js",
+		".test.mjs",
+		".test.cjs",
+		".integrationTest.js",
+		".integrationTest.mjs",
+		".integrationTest.cjs",
+	]
+	.iter()
+	.any(|Suffix| Base.ends_with(Suffix))
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::Purge_Test_Artifacts;
+
+	fn Write(Root:&std::path::Path, Relative:&str) {
+		let At = Root.join(Relative);
+
+		if let Some(Parent) = At.parent() {
+			std::fs::create_dir_all(Parent).expect("mkdir");
+		}
+
+		std::fs::write(&At, "x").expect("write");
+	}
+
+	#[test]
+	fn Additive_Product_Build_Purges_Stale_Test_Artifacts() {
+		let Directory = tempfile::tempdir().expect("tempdir");
+
+		let Root = Directory.path();
+
+		// Product outputs that must survive.
+		for Keep in [
+			"out/vs/base/common/strings.js",
+			"out/vs/workbench/browser/media/contest.css",
+			"node_modules/product/index.js",
+			"serve.js",
+		] {
+			Write(Root, Keep);
+		}
+
+		// Stale test-only artifacts from a previous test-staged tree.
+		for Gone in [
+			"out/vs/land-test/manifest.json",
+			"out/vs/land-test/runner.js",
+			"out/vs/base/test/common/strings.test.js",
+			"out/vs/base/test/common/strings.test.js.map",
+			"out/vs/sessions/test/web.test.js",
+			"out/vs/base/common/strings.test.js",
+			"out/vs/base/common/strings.integrationTest.js",
+			"src/vs/code/browser/workbench/callback.html",
+			"test-runtime.json",
+			"test-runtime/node_modules/jschardet/package.json",
+		] {
+			Write(Root, Gone);
+		}
+
+		Purge_Test_Artifacts(&Root.to_string_lossy()).expect("purge");
+
+		for Keep in [
+			"out/vs/base/common/strings.js",
+			"out/vs/workbench/browser/media/contest.css",
+			"node_modules/product/index.js",
+			"serve.js",
+		] {
+			assert!(Root.join(Keep).is_file(), "{Keep} must survive");
+		}
+
+		for Gone in [
+			"out/vs/land-test",
+			"out/vs/base/test",
+			"out/vs/sessions/test",
+			"out/vs/base/common/strings.test.js",
+			"out/vs/base/common/strings.integrationTest.js",
+			"src",
+			"test-runtime",
+			"test-runtime.json",
+		] {
+			assert!(!Root.join(Gone).exists(), "{Gone} must be purged");
+		}
+
+		// A second purge on the clean product tree is a no-op.
+		Purge_Test_Artifacts(&Root.to_string_lossy()).expect("second purge");
+
+		assert!(Root.join("out/vs/base/common/strings.js").is_file());
+	}
 }
 
 use crate::{

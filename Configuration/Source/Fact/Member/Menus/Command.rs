@@ -58,5 +58,4 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-use Syntactic::TypeScript::Oxc::Ast::ast::Expression;
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::{Ast::ast::Expression, GetSpan};

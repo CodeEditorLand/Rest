@@ -8,7 +8,17 @@ pub fn Fn(Out:&Path, Disable:bool, DisableUIFixes:bool) -> Struct {
 
 	let Store = Path::new(&Store);
 
-	let Resolved = Resolve(Store, Variant.as_deref());
+	let mut Resolved = Resolve(Store, Variant.as_deref());
+
+	// Opt-in contribution-liveness DCE (`LAND_CONTRIBUTION_DCE`): the derived
+	// table is only a candidate list; `Disable::Liveness::Fn` keeps every
+	// module the compiled tree still imports or references and returns nothing
+	// when the gate is off, so the default selection set is unchanged.
+	let Liveness = crate::Disable::Liveness::Fn(Out, &Resolved.Disabled);
+
+	if !Liveness.is_empty() {
+		Resolved.Disabled.extend(Liveness);
+	}
 
 	// The build driver supplies `LandBundleMode` (`bundled` or `modules`).
 	// Bundled products must keep their static imports for Rolldown; applying

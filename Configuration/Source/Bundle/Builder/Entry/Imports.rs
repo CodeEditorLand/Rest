@@ -124,14 +124,18 @@ impl<'a> Visit<'a> for Collector {
 
 use std::path::Path;
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	Argument,
-	CallExpression,
-	ExportAllDeclaration,
-	ExportFromDeclaration,
-	Expression,
-	ImportDeclaration,
-	ImportExpression,
+use Syntactic::TypeScript::{
+	Oxc::{
+		Allocator,
+		Ast::ast::{
+			Argument,
+			CallExpression,
+			ExportAllDeclaration,
+			ExportFromDeclaration,
+			Expression,
+			ImportDeclaration,
+			ImportExpression,
+		},
+	},
+	Traverse::{Visit, walk},
 };
-use Syntactic::TypeScript::Traverse::{Visit, walk};

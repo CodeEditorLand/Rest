@@ -184,20 +184,22 @@ pub fn Fn<'a>(
 
 use std::path::Path;
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::Program;
-use Syntactic::TypeScript::Oxc::Semantic::SemanticBuilder;
-use Syntactic::TypeScript::Oxc::SourceType;
-use Syntactic::TypeScript::Oxc::Transformer::{
-	CompilerAssumptions,
-	DecoratorOptions,
-	EnvOptions,
-	JsxOptions,
-	JsxRuntime,
-	Module as OxcModule,
-	TransformOptions,
-	Transformer,
-	TypeScriptOptions,
+use Syntactic::TypeScript::Oxc::{
+	Allocator,
+	Ast::ast::Program,
+	Semantic::SemanticBuilder,
+	SourceType,
+	Transformer::{
+		CompilerAssumptions,
+		DecoratorOptions,
+		EnvOptions,
+		JsxOptions,
+		JsxRuntime,
+		Module as OxcModule,
+		TransformOptions,
+		Transformer,
+		TypeScriptOptions,
+	},
 };
 
 use crate::Configuration;

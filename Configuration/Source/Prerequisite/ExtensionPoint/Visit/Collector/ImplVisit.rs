@@ -104,9 +104,10 @@ impl<'a> Visit<'a> for Collector {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast;
-use Syntactic::TypeScript::Traverse::{Visit, walk};
-use Syntactic::TypeScript::Oxc::Syntax::scope::ScopeFlags;
+use Syntactic::TypeScript::{
+	Oxc::{Ast::ast, Syntax::scope::ScopeFlags},
+	Traverse::{Visit, walk},
+};
 
 use super::{
 	super::super::{

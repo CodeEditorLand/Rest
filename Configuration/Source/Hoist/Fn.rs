@@ -102,9 +102,12 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 	Ok(Outcome::Hoisted(Result.Finish()))
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::Statement;
-use Syntactic::TypeScript::Oxc::{GetSpan, SourceType};
+use Syntactic::TypeScript::Oxc::{
+	Allocator,
+	Ast::ast::Statement,
+	GetSpan,
+	SourceType,
+};
 
 use super::{Marker::Const as Marker, Outcome::Enum as Outcome};
 use crate::Patch;

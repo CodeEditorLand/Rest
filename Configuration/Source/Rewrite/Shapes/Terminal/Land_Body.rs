@@ -51,8 +51,7 @@ pub(crate) fn Fn() -> Option<String> {
 
 use std::sync::{LazyLock, Mutex};
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::SourceType;
+use Syntactic::TypeScript::Oxc::{Allocator, SourceType};
 
 use crate::Rewrite::Shapes::Terminal::{
 	Land_Program_Embedded::Const as Land_Program_Embedded,

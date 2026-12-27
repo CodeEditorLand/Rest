@@ -32,4 +32,8 @@ pub fn Fn<'a>(
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{Declaration, Statement, TSEnumDeclaration};
+use Syntactic::TypeScript::Oxc::Ast::ast::{
+	Declaration,
+	Statement,
+	TSEnumDeclaration,
+};

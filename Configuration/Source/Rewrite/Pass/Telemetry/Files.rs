@@ -133,7 +133,10 @@ impl<'a> Collector<'a> {
 }
 
 impl<'a, 'b> Visit<'a> for Collector<'b> {
-	fn visit_string_literal(&mut self, It:&Syntactic::TypeScript::Oxc::Ast::ast::StringLiteral<'a>) {
+	fn visit_string_literal(
+		&mut self,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::StringLiteral<'a>,
+	) {
 		let Some(Value) = It.value.as_str() else {
 			return;
 		};
@@ -174,8 +177,10 @@ impl<'a, 'b> Visit<'a> for Collector<'b> {
 
 use std::path::{Path, PathBuf};
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::{
+	Oxc::Allocator,
+	Traverse::{Visit, walk},
+};
 
 use crate::{
 	Patch,

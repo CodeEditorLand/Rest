@@ -164,8 +164,10 @@ impl<'a> Struct<'a> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{Argument, CallExpression};
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::{
+	Ast::ast::{Argument, CallExpression},
+	GetSpan,
+};
 
 use super::Struct;
 use crate::NLS::{

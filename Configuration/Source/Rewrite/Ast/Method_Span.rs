@@ -40,6 +40,7 @@ impl<'a, 'b> Visit<'a> for Finder<'b> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::MethodDefinition;
-use Syntactic::TypeScript::Traverse::{Visit, walk};
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::{
+	Oxc::{Ast::ast::MethodDefinition, GetSpan},
+	Traverse::{Visit, walk},
+};

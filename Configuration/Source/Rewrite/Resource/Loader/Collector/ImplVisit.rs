@@ -12,10 +12,14 @@ impl<'a, 'ast> Visit<'ast> for Struct<'a> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::{Argument, Expression, NewExpression};
-use Syntactic::TypeScript::Traverse::{Visit, walk::walk_new_expression};
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::{
+	Oxc::{
+		Allocator,
+		Ast::ast::{Argument, Expression, NewExpression},
+		GetSpan,
+	},
+	Traverse::{Visit, walk::walk_new_expression},
+};
 
 use crate::{
 	Patch,

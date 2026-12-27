@@ -5,7 +5,6 @@
 pub(crate) const Const:&str =
 	crate::Rewrite::Macro::Script::Script!("Strip/InlineStyle");
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::Statement;
+use Syntactic::TypeScript::Oxc::{Allocator, Ast::ast::Statement};
 
 use crate::Patch;

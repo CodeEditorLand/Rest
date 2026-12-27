@@ -47,6 +47,10 @@ pub fn Fn(
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{Declaration, Statement, TSNamespaceDeclarationBody};
+use Syntactic::TypeScript::Oxc::Ast::ast::{
+	Declaration,
+	Statement,
+	TSNamespaceDeclarationBody,
+};
 
 use crate::Schema::API::Struct;

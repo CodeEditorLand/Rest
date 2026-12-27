@@ -70,7 +70,9 @@ pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<Struct>, String> {
 
 use std::path::Path;
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::{Declaration, Statement};
+use Syntactic::TypeScript::Oxc::{
+	Allocator,
+	Ast::ast::{Declaration, Statement},
+};
 
 use crate::Schema::API::Struct;

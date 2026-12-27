@@ -63,8 +63,7 @@ use std::{
 	sync::{LazyLock, Mutex},
 };
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::SourceType;
+use Syntactic::TypeScript::Oxc::{Allocator, SourceType};
 
 use crate::Rewrite::Pass::Builtin::{
 	Constants::ElectronMarker::Const as ElectronMarker,

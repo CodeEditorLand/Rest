@@ -7,20 +7,26 @@
 //!   the fixture root's sibling `src/` tree. Only these paths are copied; the
 //!   rest of the upstream `src/` tree is never staged.
 //! - `Packages`: the upstream test-only runtime packages and the manifest
-//!   modules that need each one when it is unavailable. `@vscode/diff` and
-//!   `@microsoft/dev-tunnels-ssh` are staged from the workspace pnpm virtual
-//!   store (`<repo>/node_modules/.pnpm`, or `LandTestPnpmStore`) with their
-//!   runtime dependency closure; `asar` and `@anthropic-ai/claude-agent-sdk`
-//!   are reported unavailable when absent. `jschardet` is staged at the
-//!   upstream `3.1.4` pin so the Node lane can override the newer product
-//!   `4.1.0` copy for encoding tests.
-//! - `Fn(<Target>, <Upstream>, <Store>) -> anyhow::Result<Report>`: removes
-//!   stale test-only outputs (`<Target>/src`, `<Target>/test-runtime`,
+//!   modules that need each one when it is unavailable. `@vscode/diff`,
+//!   `@microsoft/dev-tunnels-ssh`, `asar`, `@anthropic-ai/claude-agent-sdk` and
+//!   `jschardet` are staged from the workspace pnpm virtual store
+//!   (`<repo>/node_modules/.pnpm`, or `LandTestPnpmStore`) with their runtime
+//!   dependency closure. `jschardet` is staged at the upstream `3.1.4` pin so
+//!   the Node lane can override the newer product `4.1.0` copy for encoding
+//!   tests; a missing pin is reported unavailable and never silently replaced
+//!   by the product version.
+//! - `Fn(<Target>, <Upstream>, <Store>) -> anyhow::Result<Report>`: plans the
+//!   runtime companion (fixtures with their SHA-256 digests, packages with
+//!   their resolved version and dependency closure), computes one
+//!   content-addressed `Digest` over that plan, and either reuses a previously
+//!   staged tree whose `test-runtime.json` carries the same digest and whose
+//!   outputs are all present (`Report.Reused = true`), or removes the stale
+//!   test-only outputs (`<Target>/src`, `<Target>/test-runtime`,
 //!   `<Target>/test-runtime.json`), copies every selected fixture below
-//!   `<Target>/src/<relative>`, copies every available package and its closure
+//!   `<Target>/src/<relative>`, copies every planned package and its closure
 //!   into `<Target>/test-runtime/node_modules/<name>`, and writes
-//!   `<Target>/test-runtime.json` (schema 1): `{schema, generator,
-//!   fixtures:{root, files}, modules:{root, entries, packages},
+//!   `<Target>/test-runtime.json` (schema 1): `{schema, generator, digest,
+//!   fixtures:{root, files, digests}, modules:{root, entries, packages},
 //!   unavailable:{module: reason}}`. Returns the report; writes nothing into
 //!   `<Target>/out` or `<Target>/node_modules`.
 //! - `Maybe_Fn(<Enabled>, <Target>, <Upstream>, <Store>)`: returns `Ok(None)`
@@ -30,8 +36,19 @@
 //! - `MUST` refuse an unsafe relative fixture path (absolute, drive/colon,
 //!   backslash, empty/`.`/`..` segment, NUL, or outside `vs/`) and a missing
 //!   curated fixture source as `Err`.
-//! - `MUST` be idempotent: a second run with the same inputs removes the
-//!   previous test-only outputs and writes byte-identical JSON.
+//! - `MUST` be deterministic: store candidates are enumerated in sorted path
+//!   order, closure dependencies are visited in sorted order, the highest
+//!   satisfying version wins (ties break on the lexicographically smallest
+//!   store path), and the manifest lists fixtures, modules and packages in
+//!   sorted/catalog order. A second run with the same inputs is a verified
+//!   cache hit and leaves byte-identical JSON.
+//! - `MUST` keep strict pins strict: a package with `Allow_Drift = false` is
+//!   only staged when the store holds a version satisfying its requested
+//!   pin/range; a missing or non-satisfying version marks its modules
+//!   unavailable instead of staging a different version.
+//! - `MUST` write the manifest last, atomically and only when its bytes changed
+//!   (`Hosted::File::WriteAtomic` after a byte comparison), so a failed or
+//!   interrupted pass never publishes a manifest claiming a complete runtime.
 //!
 //! ## Limits
 //!
@@ -40,8 +57,13 @@
 //!   the stage instead of silently omitting it.
 //! - Package availability is decided from the local pnpm virtual store only; no
 //!   network install is attempted. A staged version that differs from an exact
-//!   upstream pin is recorded in `packages[].drift`/`note` (for example
-//!   `@vscode/diff` 0.0.2-0 vs the upstream 0.0.2-184 pin).
+//!   upstream pin is recorded in `packages[].drift`/`note` only for packages
+//!   that allow drift (`@vscode/diff`, whose upstream pin is a prerelease).
+//! - The cache is a whole-plan cache: when the plan digest changes the stale
+//!   `src/` and `test-runtime/` siblings are removed and restaged; when it
+//!   matches, every listed fixture is re-hashed against its planned SHA-256 and
+//!   every planned package manifest is verified to exist before the outputs are
+//!   reused. It never trusts a partial or tampered tree.
 //! - This leaf writes siblings of `out/` under `<Target>`; the Node lane must
 //!   consume `test-runtime.json` to merge `src/` over its upstream source
 //!   fallback and to expose `test-runtime/node_modules` entries. Product
@@ -61,6 +83,10 @@ pub const Schema:u32 = 1;
 
 /// Generator recorded in `<Target>/test-runtime.json`.
 pub const Generator:&str = "Rest Test::Stage";
+
+/// Staging layout/selection version mixed into the runtime digest; bump when
+/// the staged tree layout or the selection semantics change.
+const Layout_Version:&str = "land-test-runtime/1";
 
 /// Sibling directory holding the staged `src/` fixture overlay.
 pub const Fixtures_Dir:&str = "src";
@@ -116,6 +142,11 @@ pub struct Package {
 
 	/// Manifest modules that cannot load without this package.
 	pub Modules:&'static [&'static str],
+
+	/// Whether a store version outside `Requested` may be staged with a drift
+	/// note. Strict pins (`false`) report the affected modules unavailable
+	/// instead of substituting a different version.
+	pub Allow_Drift:bool,
 }
 
 /// The upstream test-only packages considered by the stage.
@@ -129,6 +160,10 @@ pub const Packages:&[Package] = &[
 		Name:"@vscode/diff",
 
 		Requested:"0.0.2-184",
+
+		// Upstream pins a prerelease; an older store copy is staged with a
+		// drift note rather than hiding the dependency from the Node lane.
+		Allow_Drift:true,
 	},
 	Package {
 		Modules:&[
@@ -138,6 +173,8 @@ pub const Packages:&[Package] = &[
 		Name:"@microsoft/dev-tunnels-ssh",
 
 		Requested:"^3.12.22",
+
+		Allow_Drift:false,
 	},
 	Package {
 		Modules:&["vs/code/test/node/bootstrapESM.test"],
@@ -145,6 +182,8 @@ pub const Packages:&[Package] = &[
 		Name:"asar",
 
 		Requested:"^3.0.3",
+
+		Allow_Drift:false,
 	},
 	Package {
 		Modules:&[
@@ -154,6 +193,8 @@ pub const Packages:&[Package] = &[
 		Name:"@anthropic-ai/claude-agent-sdk",
 
 		Requested:"0.3.341",
+
+		Allow_Drift:false,
 	},
 	Package {
 		Modules:&[
@@ -162,7 +203,11 @@ pub const Packages:&[Package] = &[
 
 		Name:"jschardet",
 
+		// The product tree carries 4.1.0; the encoding tests need the
+		// upstream 3.1.4 pin, so this package never drifts.
 		Requested:"3.1.4",
+
+		Allow_Drift:false,
 	},
 ];
 
@@ -181,17 +226,24 @@ pub struct Package_Status {
 	/// Whether the package was staged from the pnpm store.
 	pub Available:bool,
 
-	/// Whether an exact upstream pin differs from the staged version.
+	/// Whether the staged version differs from the exact upstream pin or does
+	/// not satisfy the requested range.
 	pub Drift:bool,
 
 	/// Human-readable reason/note for drift or unavailability.
 	pub Note:Option<String>,
+
+	/// Content identity digest of the staged package (`name@version`).
+	pub Digest:Option<String>,
 }
 
 /// What one runtime staging pass produced.
 pub struct Report {
 	/// Every staged fixture file, relative to `<Target>/src`, sorted.
 	pub Fixtures:Vec<String>,
+
+	/// SHA-256 digest of every staged fixture file, keyed by relative path.
+	pub Fixture_Digests:BTreeMap<String, String>,
 
 	/// Every staged package name (direct and transitive), sorted.
 	pub Modules:Vec<String>,
@@ -202,6 +254,25 @@ pub struct Report {
 	/// Manifest module id -> reason it cannot load without an unavailable
 	/// test-only package.
 	pub Unavailable:BTreeMap<String, String>,
+
+	/// Content-addressed digest of the staging plan (fixture bytes, selected
+	/// package versions and closure).
+	pub Digest:String,
+
+	/// True when a previous pass with the same digest was verified and reused.
+	pub Reused:bool,
+}
+
+/// One package selected for staging.
+struct Planned_Package {
+	/// Package name from its manifest.
+	Name:String,
+
+	/// Package version from its manifest.
+	Version:String,
+
+	/// Canonical package directory in the pnpm virtual store.
+	Directory:PathBuf,
 }
 
 /// Resolve the default pnpm virtual store from the upstream Editor root.
@@ -250,34 +321,10 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 
 	let Source_Root = Path::new(Upstream).join("src");
 
-	// Remove only this leaf's reserved siblings under the target tree.
-	for Stale in ["src", "test-runtime"] {
-		let Path = Target_Path.join(Stale);
-
-		if Path.is_dir() {
-			std::fs::remove_dir_all(&Path).map_err(|Cause| {
-				anyhow::anyhow!(
-					"test runtime: cannot remove stale {}: {Cause}",
-					Path.display()
-				)
-			})?;
-		}
-	}
-
-	let Manifest_Path = Target_Path.join(Manifest_File);
-
-	if Manifest_Path.is_file() {
-		std::fs::remove_file(&Manifest_Path).map_err(|Cause| {
-			anyhow::anyhow!(
-				"test runtime: cannot remove stale {}: {Cause}",
-				Manifest_Path.display()
-			)
-		})?;
-	}
-
-	let Fixture_Root = Target_Path.join(Fixtures_Dir);
-
-	let mut Staged_Fixtures:BTreeSet<String> = BTreeSet::new();
+	// ------------------------------------------------------------------
+	// Plan the curated fixtures with their content digests.
+	// ------------------------------------------------------------------
+	let mut Fixture_Plan:BTreeMap<String, (PathBuf, String)> = BTreeMap::new();
 
 	for Each in Fixtures {
 		Validate_Relative(Each.Path)?;
@@ -318,9 +365,16 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 
 					Validate_Relative(&Relative)?;
 
-					Copy_File(Entry.path(), &Fixture_Root.join(&Relative))?;
+					let Digest = Hosted::Digest::File::Fn(Entry.path())
+						.map_err(|Cause| {
+							anyhow::anyhow!(
+								"test runtime: cannot digest fixture {}: {Cause}",
+								Entry.path().display()
+							)
+						})?;
 
-					Staged_Fixtures.insert(Relative);
+					Fixture_Plan
+						.insert(Relative, (Entry.path().to_path_buf(), Digest));
 				}
 			},
 
@@ -332,55 +386,89 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 					));
 				}
 
-				Copy_File(&From, &Fixture_Root.join(Each.Path))?;
+				let Digest =
+					Hosted::Digest::File::Fn(&From).map_err(|Cause| {
+						anyhow::anyhow!(
+							"test runtime: cannot digest fixture {}: {Cause}",
+							From.display()
+						)
+					})?;
 
-				Staged_Fixtures.insert(Each.Path.to_string());
+				Fixture_Plan.insert(Each.Path.to_string(), (From, Digest));
 			},
 		}
 	}
 
-	let Modules_Root = Target_Path.join(Modules_Dir);
+	let Fixture_Digests:BTreeMap<String, String> = Fixture_Plan
+		.iter()
+		.map(|(Relative, (_, Digest))| (Relative.clone(), Digest.clone()))
+		.collect();
 
-	let mut Staged_Modules:BTreeSet<String> = BTreeSet::new();
+	let Staged_Fixtures:Vec<String> = Fixture_Digests.keys().cloned().collect();
+
+	// ------------------------------------------------------------------
+	// Plan the test-only packages and their dependency closure.
+	// ------------------------------------------------------------------
+	let Store_Path = Path::new(Store);
+
+	let mut Planned:Vec<Planned_Package> = Vec::new();
+
+	let mut By_Name:BTreeMap<String, PathBuf> = BTreeMap::new();
 
 	let mut Packages_Status:Vec<Package_Status> = Vec::new();
 
 	let mut Unavailable:BTreeMap<String, String> = BTreeMap::new();
 
-	let Store_Path = Path::new(Store);
-
 	for Each in Packages {
 		Validate_Package_Name(Each.Name)?;
 
-		// Prefer a version satisfying the requested range; otherwise fall back
-		// to any available store version and record the drift.
-		let Chosen = Find_Package(Store_Path, Each.Name, Each.Requested)
-			.or_else(|| Find_Package(Store_Path, Each.Name, ""));
+		// Prefer a version satisfying the requested range. Only a package
+		// that allows drift may fall back to another available store version;
+		// a strict pin (jschardet 3.1.4, asar, claude-agent-sdk) reports its
+		// modules unavailable rather than substituting the product copy.
+		let Chosen = match Find_Package(Store_Path, Each.Name, Each.Requested) {
+			Some((Version, Real)) => Some((Version, Real)),
+
+			None => {
+				match Each.Allow_Drift {
+					true => Find_Package(Store_Path, Each.Name, ""),
+
+					false => None,
+				}
+			},
+		};
 
 		match Chosen {
 			Some((Version, Real)) => {
 				let mut Visited:BTreeSet<PathBuf> = BTreeSet::new();
 
-				Copy_Closure(
+				Plan_Closure(
 					Store_Path,
 					&Real,
-					&Modules_Root,
-					&mut Staged_Modules,
+					&mut Planned,
 					&mut Visited,
+					&mut By_Name,
 				)?;
 
-				let Drift = Exact_Pin(Each.Requested)
-					&& Each.Requested != Version.as_str();
+				let Drift = (Exact_Pin(Each.Requested)
+					&& Each.Requested != Version.as_str())
+					|| !Satisfies(&Version, Each.Requested);
 
-				let Note = Drift.then(|| {
-					format!(
-						"staged {Version} differs from upstream pin {}",
-						Each.Requested
-					)
-				});
+				let Note = match Drift {
+					true => {
+						Some(format!(
+							"staged {Version} differs from requested {}",
+							Each.Requested
+						))
+					},
+
+					false => None,
+				};
 
 				Packages_Status.push(Package_Status {
 					Available:true,
+
+					Digest:Some(Package_Digest(Each.Name, &Version)),
 
 					Drift,
 
@@ -395,8 +483,11 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 			},
 
 			None => {
-				let Why =
-					format!("not found in pnpm store {}", Store_Path.display());
+				let Why = format!(
+					"no version satisfying {} found in pnpm store {}",
+					Each.Requested,
+					Store_Path.display()
+				);
 
 				for Module in Each.Modules {
 					Unavailable.insert(
@@ -410,6 +501,8 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 
 				Packages_Status.push(Package_Status {
 					Available:false,
+
+					Digest:None,
 
 					Drift:false,
 
@@ -425,12 +518,99 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 		}
 	}
 
-	let Report = Report {
-		Fixtures:Staged_Fixtures.into_iter().collect(),
+	let mut Staged_Modules:BTreeSet<String> = BTreeSet::new();
+
+	for Each in &Planned {
+		Staged_Modules.insert(Each.Name.clone());
+	}
+
+	// ------------------------------------------------------------------
+	// Content-addressed plan digest.
+	// ------------------------------------------------------------------
+	let mut Material:Vec<u8> = Vec::new();
+
+	Material.extend_from_slice(Layout_Version.as_bytes());
+
+	Material.push(0);
+
+	Material.extend_from_slice(Generator.as_bytes());
+
+	Material.push(0);
+
+	Material.extend_from_slice(format!("schema={Schema}").as_bytes());
+
+	Material.push(0);
+
+	for (Relative, Digest) in &Fixture_Digests {
+		Material.extend_from_slice(b"fixture\0");
+
+		Material.extend_from_slice(Relative.as_bytes());
+
+		Material.push(0);
+
+		Material.extend_from_slice(Digest.as_bytes());
+
+		Material.push(b'\n');
+	}
+
+	let mut Ordered_Planned:Vec<&Planned_Package> = Planned.iter().collect();
+
+	Ordered_Planned.sort_by(|A, B| {
+		A.Name.cmp(&B.Name).then_with(|| A.Version.cmp(&B.Version))
+	});
+
+	for Each in &Ordered_Planned {
+		Material.extend_from_slice(b"package\0");
+
+		Material.extend_from_slice(Each.Name.as_bytes());
+
+		Material.push(b'@');
+
+		Material.extend_from_slice(Each.Version.as_bytes());
+
+		Material.push(b'\n');
+	}
+
+	for Each in &Packages_Status {
+		Material.extend_from_slice(b"consider\0");
+
+		Material.extend_from_slice(Each.Name.as_bytes());
+
+		Material.push(0);
+
+		Material.extend_from_slice(Each.Requested.as_bytes());
+
+		Material.push(0);
+
+		Material.extend_from_slice(match Each.Available {
+			true => b"available",
+
+			false => b"unavailable",
+		});
+
+		Material.push(0);
+
+		if let Some(Version) = &Each.Version {
+			Material.extend_from_slice(Version.as_bytes());
+		}
+
+		Material.push(b'\n');
+	}
+
+	let Digest = Hosted::Digest::Bytes::Fn(&Material);
+
+	let mut Report = Report {
+		Digest:Digest.clone(),
+
+		Fixture_Digests,
+
+		Fixtures:Staged_Fixtures,
 
 		Modules:Staged_Modules.into_iter().collect(),
 
 		Packages:Packages_Status,
+
+		Reused:false,
 
 		Unavailable,
 	};
@@ -441,6 +621,7 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 		.map(|Each| {
 			serde_json::json!({
 				"available": Each.Available,
+				"digest": Each.Digest,
 				"drift": Each.Drift,
 				"name": Each.Name,
 				"note": Each.Note,
@@ -452,32 +633,95 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 		.collect();
 
 	let Document = serde_json::json!({
+		"digest": &Report.Digest,
 		"fixtures": {
-			"files": Report.Fixtures,
+			"digests": &Report.Fixture_Digests,
+			"files": &Report.Fixtures,
 			"root": Fixtures_Dir,
 		},
 		"generator": Generator,
 		"modules": {
-			"entries": Report.Modules,
+			"entries": &Report.Modules,
 			"packages": Packages_Json,
 			"root": Modules_Dir,
 		},
 		"schema": Schema,
-		"unavailable": Report.Unavailable,
+		"unavailable": &Report.Unavailable,
 	});
 
-	std::fs::create_dir_all(Target_Path)?;
+	let Text = format!("{}\n", serde_json::to_string_pretty(&Document)?);
 
-	std::fs::write(
-		&Manifest_Path,
-		format!("{}\n", serde_json::to_string_pretty(&Document)?),
-	)
-	.map_err(|Cause| {
-		anyhow::anyhow!(
-			"test runtime: cannot write {}: {Cause}",
-			Manifest_Path.display()
-		)
-	})?;
+	let Manifest_Path = Target_Path.join(Manifest_File);
+
+	// ------------------------------------------------------------------
+	// Verified cache hit: same plan digest and every planned output present.
+	// ------------------------------------------------------------------
+	if Previous_Digest(&Manifest_Path).as_deref() == Some(Digest.as_str()) {
+		let Fixture_Root = Target_Path.join(Fixtures_Dir);
+
+		// Verify every staged fixture against its planned SHA-256, so a
+		// truncated or tampered overlay is restaged instead of reused.
+		let Fixtures_Present =
+			Report.Fixture_Digests.iter().all(|(Relative, Expected)| {
+				Hosted::Digest::File::Fn(&Fixture_Root.join(Relative))
+					.map(|Found| &Found == Expected)
+					.unwrap_or(false)
+			});
+
+		let Modules_Root = Target_Path.join(Modules_Dir);
+
+		let Modules_Present = Planned.iter().all(|Each| {
+			Modules_Root.join(&Each.Name).join("package.json").is_file()
+		});
+
+		if Fixtures_Present && Modules_Present {
+			Write_Manifest(&Manifest_Path, &Text)?;
+
+			Report.Reused = true;
+
+			return Ok(Report);
+		}
+	}
+
+	// ------------------------------------------------------------------
+	// Plan changed (or outputs incomplete): remove stale test-only outputs,
+	// copy the planned fixtures and packages, then commit the manifest last.
+	// ------------------------------------------------------------------
+	for Stale in [Fixtures_Dir, "test-runtime"] {
+		let Path = Target_Path.join(Stale);
+
+		if Path.is_dir() {
+			std::fs::remove_dir_all(&Path).map_err(|Cause| {
+				anyhow::anyhow!(
+					"test runtime: cannot remove stale {}: {Cause}",
+					Path.display()
+				)
+			})?;
+		}
+	}
+
+	if Manifest_Path.is_file() {
+		std::fs::remove_file(&Manifest_Path).map_err(|Cause| {
+			anyhow::anyhow!(
+				"test runtime: cannot remove stale {}: {Cause}",
+				Manifest_Path.display()
+			)
+		})?;
+	}
+
+	let Fixture_Root = Target_Path.join(Fixtures_Dir);
+
+	for (Relative, (From, _Digest)) in &Fixture_Plan {
+		Copy_File(From, &Fixture_Root.join(Relative))?;
+	}
+
+	let Modules_Root = Target_Path.join(Modules_Dir);
+
+	for Each in &Planned {
+		Copy_Dir(&Each.Directory, &Modules_Root.join(&Each.Name))?;
+	}
+
+	Write_Manifest(&Manifest_Path, &Text)?;
 
 	Ok(Report)
 }
@@ -529,26 +773,44 @@ pub(super) fn Validate_Package_Name(Name:&str) -> anyhow::Result<()> {
 	Ok(())
 }
 
-/// Copy one file, creating its parent directories.
-fn Copy_File(From:&Path, To:&Path) -> anyhow::Result<()> {
-	if let Some(Parent) = To.parent() {
-		std::fs::create_dir_all(Parent).map_err(|Cause| {
-			anyhow::anyhow!(
-				"test runtime: cannot create {}: {Cause}",
-				Parent.display()
-			)
-		})?;
+/// The digest recorded in an existing `<Target>/test-runtime.json`, when that
+/// file is valid JSON carrying a string `digest`.
+fn Previous_Digest(At:&Path) -> Option<String> {
+	let Text = std::fs::read_to_string(At).ok()?;
+
+	let Json:serde_json::Value = serde_json::from_str(&Text).ok()?;
+
+	Json.get("digest").and_then(|Each| Each.as_str()).map(str::to_string)
+}
+
+/// Write the manifest atomically, skipping identical bytes so a cache hit does
+/// not churn the file.
+fn Write_Manifest(At:&Path, Text:&str) -> anyhow::Result<()> {
+	if let Ok(Existing) = std::fs::read_to_string(At) {
+		if Existing == Text {
+			return Ok(());
+		}
 	}
 
-	std::fs::copy(From, To).map_err(|Cause| {
+	Hosted::File::WriteAtomic::Fn(At, Text).map_err(|Cause| {
+		anyhow::anyhow!("test runtime: cannot write {}: {Cause}", At.display())
+	})
+}
+
+/// Content identity digest of one staged package (`name@version`).
+fn Package_Digest(Name:&str, Version:&str) -> String {
+	Hosted::Digest::Bytes::Fn(format!("{Name}@{Version}\n").as_bytes())
+}
+
+/// Copy one file, creating its parent directories.
+fn Copy_File(From:&Path, To:&Path) -> anyhow::Result<()> {
+	Hosted::File::Copy::Fn(From, To).map_err(|Cause| {
 		anyhow::anyhow!(
 			"test runtime: cannot copy {} -> {}: {Cause}",
 			From.display(),
 			To.display()
 		)
-	})?;
-
-	Ok(())
+	})
 }
 
 /// Copy one package directory recursively, skipping nested `node_modules` and
@@ -603,18 +865,22 @@ fn Copy_Dir(From:&Path, To:&Path) -> anyhow::Result<()> {
 	Ok(())
 }
 
-/// Copy a package and every runtime dependency reachable from its pnpm virtual
+/// Plan a package and every runtime dependency reachable from its pnpm virtual
 /// store sibling links or its `dependencies` manifest, avoiding cycles.
-fn Copy_Closure(
+///
+/// Traversal is deterministic: virtual-store entries, scoped children and
+/// manifest dependencies are visited in sorted order, and the first planned
+/// version of a package name wins.
+fn Plan_Closure(
 	Store:&Path,
 
 	Real:&Path,
 
-	Modules_Root:&Path,
-
-	Staged:&mut BTreeSet<String>,
+	Planned:&mut Vec<Planned_Package>,
 
 	Visited:&mut BTreeSet<PathBuf>,
+
+	By_Name:&mut BTreeMap<String, PathBuf>,
 ) -> anyhow::Result<()> {
 	let Canonical =
 		std::fs::canonicalize(Real).unwrap_or_else(|_| Real.to_path_buf());
@@ -627,16 +893,22 @@ fn Copy_Closure(
 
 	Validate_Package_Name(&Name)?;
 
-	if Staged.insert(Name.clone()) {
-		let Destination = Modules_Root.join(&Name);
+	if !By_Name.contains_key(&Name) {
+		By_Name.insert(Name.clone(), Canonical.clone());
 
-		Copy_Dir(&Canonical, &Destination)?;
+		Planned.push(Planned_Package {
+			Directory:Canonical.clone(),
+
+			Name,
+
+			Version,
+		});
 	}
 
 	let mut Dependencies_Dirs:Vec<PathBuf> = Vec::new();
 
 	if let Some(Virtual) = Virtual_Node_Modules(&Canonical) {
-		for Each in std::fs::read_dir(&Virtual)
+		let mut Entries:Vec<PathBuf> = std::fs::read_dir(&Virtual)
 			.map_err(|Cause| {
 				anyhow::anyhow!(
 					"test runtime: cannot read {}: {Cause}",
@@ -644,26 +916,36 @@ fn Copy_Closure(
 				)
 			})?
 			.flatten()
-		{
-			let Entry = Each.path();
+			.map(|Each| Each.path())
+			.collect();
 
-			let File_Name = Each.file_name();
+		Entries.sort();
 
-			let File_Name = File_Name.to_string_lossy();
+		for Entry in Entries {
+			let Some(File_Name) = Entry
+				.file_name()
+				.map(|Each| Each.to_string_lossy().into_owned())
+			else {
+				continue;
+			};
 
 			if File_Name.starts_with('.') {
 				continue;
 			}
 
 			if File_Name.starts_with('@') {
-				if let Ok(Children) = std::fs::read_dir(&Entry) {
-					for Child in Children.flatten() {
-						Push_Package_Dir(
-							&Child.path(),
-							&Canonical,
-							&mut Dependencies_Dirs,
-						);
-					}
+				let mut Children:Vec<PathBuf> = std::fs::read_dir(&Entry)
+					.map(|It| It.flatten().map(|Each| Each.path()).collect())
+					.unwrap_or_default();
+
+				Children.sort();
+
+				for Child in Children {
+					Push_Package_Dir(
+						&Child,
+						&Canonical,
+						&mut Dependencies_Dirs,
+					);
 				}
 			} else {
 				Push_Package_Dir(&Entry, &Canonical, &mut Dependencies_Dirs);
@@ -686,14 +968,18 @@ fn Copy_Closure(
 
 		if let Some((_Version, Found)) = Find_Package(Store, &Dep_Name, &Range)
 		{
-			Dependencies_Dirs.push(Found);
+			if let Ok(Real) = std::fs::canonicalize(&Found) {
+				if !Dependencies_Dirs.iter().any(|Each| Each == &Real) {
+					Dependencies_Dirs.push(Real);
+				}
+			}
 		}
 	}
 
-	let _ = Version;
+	Dependencies_Dirs.sort();
 
 	for Each in Dependencies_Dirs {
-		Copy_Closure(Store, &Each, Modules_Root, Staged, Visited)?;
+		Plan_Closure(Store, &Each, Planned, Visited, By_Name)?;
 	}
 
 	Ok(())
@@ -730,7 +1016,7 @@ fn Virtual_Node_Modules(Real:&Path) -> Option<PathBuf> {
 	}
 }
 
-/// Read a package's name, version and dependency ranges.
+/// Read a package's name, version and dependency ranges (sorted by name).
 fn Read_Package(
 	Directory:&Path,
 ) -> anyhow::Result<(String, String, Vec<(String, String)>)> {
@@ -763,7 +1049,7 @@ fn Read_Package(
 
 	let Version = Json["version"].as_str().unwrap_or("").to_string();
 
-	let Dependencies = Json["dependencies"]
+	let mut Dependencies:Vec<(String, String)> = Json["dependencies"]
 		.as_object()
 		.map(|Map| {
 			Map.iter()
@@ -774,6 +1060,8 @@ fn Read_Package(
 		})
 		.unwrap_or_default();
 
+	Dependencies.sort();
+
 	Ok((Name, Version, Dependencies))
 }
 
@@ -783,7 +1071,9 @@ fn Read_Package(
 /// pnpm 12 hashes long virtual-store directory names (for example
 /// `@anthropic-ai+claude-agent-_db72462d...`), so the directory name is not a
 /// reliable package-name prefix. Every candidate directory is checked through
-/// its `node_modules/<Name>/package.json` name/version instead.
+/// its `node_modules/<Name>/package.json` name/version instead. Candidates are
+/// enumerated in sorted path order and equal versions keep the first path, so
+/// the answer never depends on filesystem enumeration order.
 pub(super) fn Find_Package(
 	Store:&Path,
 
@@ -795,10 +1085,18 @@ pub(super) fn Find_Package(
 		return None;
 	}
 
+	let mut Candidates:Vec<PathBuf> = std::fs::read_dir(Store)
+		.ok()?
+		.flatten()
+		.map(|Each| Each.path())
+		.collect();
+
+	Candidates.sort();
+
 	let mut Best:Option<(String, PathBuf)> = None;
 
-	for Each in std::fs::read_dir(Store).ok()?.flatten() {
-		let Candidate = Each.path().join("node_modules").join(Name);
+	for Each in Candidates {
+		let Candidate = Each.join("node_modules").join(Name);
 
 		if !Candidate.join("package.json").is_file() {
 			continue;
@@ -819,7 +1117,17 @@ pub(super) fn Find_Package(
 		let Better = match &Best {
 			None => true,
 
-			Some((Seen, _)) => Compare_Version(&Version, Seen).is_gt(),
+			Some((Seen, Chosen)) => {
+				match Compare_Version(&Version, Seen) {
+					std::cmp::Ordering::Greater => true,
+
+					std::cmp::Ordering::Equal => {
+						Candidate.as_path() < Chosen.as_path()
+					},
+
+					_ => false,
+				}
+			},
 		};
 
 		if Better {

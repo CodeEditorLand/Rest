@@ -13,8 +13,10 @@ pub(crate) fn Fn(
 		.unwrap_or_default()
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{FormalParameters, Function, TSTypeAnnotation};
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::{
+	Ast::ast::{FormalParameters, Function, TSTypeAnnotation},
+	GetSpan,
+};
 
 use crate::Schema::Shape::{
 	API_Param::Struct as API_Param,

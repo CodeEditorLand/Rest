@@ -20,7 +20,6 @@ pub fn Fn<'a>(Program:&Program<'a>) -> Vec<(String, String)> {
 	Collector.Out
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::Program;
-use Syntactic::TypeScript::Traverse::Visit;
+use Syntactic::TypeScript::{Oxc::Ast::ast::Program, Traverse::Visit};
 
 use super::Collector::Struct as Collector;

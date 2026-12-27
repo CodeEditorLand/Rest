@@ -21,11 +21,12 @@
 pub(in crate::Extension::Compile) fn Fn(Text:&str) -> bool {
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
-	let Parsed:Syntactic::TypeScript::Oxc::Parser::ParserReturn = Syntactic::TypeScript::Parse::Fn::Fn(
-		&Allocator,
-		Text,
-		Syntactic::TypeScript::Oxc::SourceType::mjs(),
-	);
+	let Parsed:Syntactic::TypeScript::Oxc::Parser::ParserReturn =
+		Syntactic::TypeScript::Parse::Fn::Fn(
+			&Allocator,
+			Text,
+			Syntactic::TypeScript::Oxc::SourceType::mjs(),
+		);
 
 	if !Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed).is_empty()
 		|| Parsed.fatal_error
@@ -105,16 +106,18 @@ impl<'a> Visit<'a> for Detector {
 	fn visit_import_meta(&mut self, _It:&ImportMeta) { self.Found = true; }
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	ExportAllDeclaration,
-	ExportDeclaration,
-	ExportDefaultDeclaration,
-	ExportFromDeclaration,
-	ExportNamedDeclaration,
-	ImportDeclaration,
-	ImportMeta,
+use Syntactic::TypeScript::{
+	Oxc::Ast::ast::{
+		ExportAllDeclaration,
+		ExportDeclaration,
+		ExportDefaultDeclaration,
+		ExportFromDeclaration,
+		ExportNamedDeclaration,
+		ImportDeclaration,
+		ImportMeta,
+	},
+	Traverse::Visit,
 };
-use Syntactic::TypeScript::Traverse::Visit;
 
 #[cfg(test)]
 mod Tests;

@@ -297,16 +297,20 @@ impl<'a> Visit<'a> for Collector<'a> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	BindingPattern,
-	CallExpression,
-	Expression,
-	Function,
-	ObjectPropertyKind,
-	PropertyKey,
+use Syntactic::TypeScript::{
+	Oxc::{
+		Ast::ast::{
+			BindingPattern,
+			CallExpression,
+			Expression,
+			Function,
+			ObjectPropertyKind,
+			PropertyKey,
+		},
+		Syntax::scope::ScopeFlags,
+	},
+	Traverse::{Visit, walk},
 };
-use Syntactic::TypeScript::Traverse::{Visit, walk};
-use Syntactic::TypeScript::Oxc::Syntax::scope::ScopeFlags;
 
 use super::{
 	super::{Callee, Extract, Hit, Target},

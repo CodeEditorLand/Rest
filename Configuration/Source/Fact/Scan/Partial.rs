@@ -21,7 +21,10 @@
 //! per file keeps the merge a plain fold and preserves sequential order.
 
 /// What one file contributed to the pass.
-#[derive(Default)]
+///
+/// The value is the payload of one contribution cache record: every field
+/// round-trips through serde so a warm scan can reuse it without parsing.
+#[derive(Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
 	/// Service declarations found in the file.
 	pub Services:Vec<Store::Contract::Service::Type>,

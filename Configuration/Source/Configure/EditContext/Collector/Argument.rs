@@ -57,7 +57,9 @@ impl<'a> Collector<'a> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{Argument, NewExpression};
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::{
+	Ast::ast::{Argument, NewExpression},
+	GetSpan,
+};
 
 use super::{super::Edit::Struct as Edit, Struct as Collector};

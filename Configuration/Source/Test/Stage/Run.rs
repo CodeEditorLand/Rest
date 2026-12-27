@@ -1,127 +1,96 @@
-//! # Test::Stage::Run: the opt-in upstream test stage
+//! # Test::Stage::Run: the async entry point of Rest's build-time upstream test import
 //!
 //! ## Contract
 //!
-//! - `Fn(<Paths>, <Config>) -> anyhow::Result<()>`: resolves the selection from
-//!   `Gate::Roots::Fn` (`LandTestRoots`: explicit roots, default
+//! - `Fn(<Paths>, <Config>) -> anyhow::Result<()>`: the single call site from
+//!   `Server::Run::Fn` (behind `TestStage` + `LandTestMode`). It clones the
+//!   layout strings and compiler config and runs `Test::Build::Run::Fn` on
+//!   Tokio's blocking pool through `tokio::task::spawn_blocking`; a worker
+//!   panic is surfaced as an `Err`, and every leaf's typed `anyhow::Result`
+//!   outcome is returned unchanged.
+//! - `Test::Build::Run::Fn(<Target>, <Dependency>, <Out_Dir>, <Source_Dir>,
+//!   <Config>)` is the one owner of the stage body: it resolves the selection
+//!   (`Test::Gate::Roots::Fn`: `LandTestRoots` explicit roots, default
 //!   `vs/base/test/common`, or the full-suite selector `all`/`unit`), expands
 //!   the full selector over `<Dependency>/<Source>/vs`, removes stale test
 //!   outputs under `<Target>/<Out>`, compiles every selected root into
-//!   `<Target>/<Out>/vs/...` with the product compiler `<Config>` and the test
-//!   exclusions (`Gate::Exclude::Fn`), applies the test-only syntax transforms
-//!   (`Stage::Rewrite`), carries fixtures, then stages the harness into
-//!   `<Target>/<Out>/vs/land-test/`, stages the test-only runtime companion
-//!   (`Stage::Runtime`: curated read-only `src/` fixtures and test-only
-//!   packages under `<Target>/src` and `<Target>/test-runtime`, described by
-//!   `<Target>/test-runtime.json`), writes `manifest.json` there (annotating
-//!   modules whose test-only package is unavailable), and prints one
-//!   `test-mode` line per phase.
-//! - Refuses a root that does not exist under the source tree, a compile
-//!   diagnostic, a refused test transform, a missing harness source, or a
-//!   manifest write failure as `Err` (mechanism: `anyhow::Result` and `?`).
-//! - `MUST` write only under `<Target>/<Out>`: `Paths.Target` is the staging
-//!   root when `Server::Run::Fn` calls this, so the final tree is replaced only
-//!   by `Staging::Swap::Fn` (mechanism: every path joins onto
-//!   `Paths.Target`/`Paths.Out`).
+//!   `<Target>/<Out>/vs/...` through `Test::Build::{Plan,Config,Compile}`
+//!   (bounded parallel OXC compile with source maps forced on, product dialect,
+//!   content-addressed compile cache), applies the shared `Realize` syntax
+//!   transforms with the active product fold rules (`Test::Stage::Rewrite`),
+//!   carries fixtures, stages the harness (`Stage::Harness`), stages the
+//!   test-only runtime companion (`Stage::Runtime`: curated `src/` fixtures and
+//!   test-only packages, `test-runtime.json` schema 1), writes
+//!   `vs/land-test/manifest.json` (schema 2 with per-module provenance and the
+//!   `build` block via `Stage::Manifest::Fn_With_Build`), and writes
+//!   `vs/land-test/test-build.json` +
+//!   `vs/land-test/test-build.certificate.json` (`Test::Build::Artifact`,
+//!   `Land.Certificate/1`, `BuildOnly`).
+//! - `MUST` write only below `<Target>`: `Paths.Target` is the staging root
+//!   during `Server::Run::Fn`, so the final tree is replaced only by
+//!   `Staging::Swap::Fn`.
+//! - Refuses a missing selected root, a compile diagnostic, a refused
+//!   transform, a missing harness asset, a failed artifact invariant or a
+//!   certificate verification/freshness problem as `Err`.
 //!
 //! ## Limits
 //!
 //! - Does not run tests and does not touch the live workbench; it prepares the
-//!   staged tree the DebugREPL `eval` bridge later drives.
+//!   staged tree the Mountain/Cocoon test programs and `Script/Test` lanes
+//!   later execute.
+//! - One-shot CLI staging: it carries no cancellation token or deadline of its
+//!   own. A failed or interrupted stage leaves the staging root unpublished
+//!   because `Server::Run::Fn` returns `Err` before `Staging::Swap::Fn`.
 //! - Called only from `Server::Run::Fn`, after every product phase and behind
-//!   `Gate::Enabled::Fn`. Calling it directly with a product tree would add
-//!   test files to that tree.
+//!   `Gate::Enabled::Fn`; the whole `Test` module exists only with the
+//!   off-by-default `TestStage` Cargo feature. Calling it directly with a
+//!   product tree would add test files to that tree.
 //! - Prints compiler summaries from `Compiler::Lifecycle::Run::Fn::Fn` before
 //!   the stage's own `test-mode` lines; default builds never reach this code.
 //!
-//! Because: the stage is the single owner of the test-mode additions, and it
-//! runs after the product passes so those passes never see test modules.
+//! Because: the stage is the single owner of the test-mode additions, it runs
+//! after the product passes so those passes never see test modules, and the
+//! build-time import/compilation program lives in `Test::Build`, not in this
+//! async wrapper.
 
-/// Compiles the selected test roots and stages the `vs/land-test` harness.
+/// Run the build-time upstream test import on the blocking pool.
 pub async fn Fn(
 	Paths:&crate::Layout::Struct,
 
 	Config:&crate::Configuration::Request::Compiler::Struct,
 ) -> anyhow::Result<()> {
-	let Out = crate::Join!(Paths.Target, Paths.Out);
+	let Target = Paths.Target.to_string();
 
-	let Source = crate::Join!(Paths.Dependency, Paths.Source);
+	let Dependency = Paths.Dependency.to_string();
 
-	let Selected = crate::Test::Gate::Roots::Fn()?;
+	let Out = Paths.Out.to_string();
 
-	let Full = crate::Test::Gate::Roots::Is_Full(&Selected);
+	let Source = Paths.Source.to_string();
 
-	let Roots = crate::Test::Gate::Roots::Resolve(&Source, &Selected)?;
+	let Config = Config.clone();
 
-	let Exclude = crate::Test::Gate::Exclude::Fn();
+	tokio::task::spawn_blocking(move || {
+		Blocking(&Target, &Dependency, &Out, &Source, &Config)
+	})
+	.await
+	.map_err(|Cause| anyhow::anyhow!("test stage worker: {Cause}"))?
+}
 
-	for Root in &Roots {
-		let Input = std::path::Path::new(&Source).join(Root);
+/// The synchronous stage body run on the blocking pool.
+fn Blocking(
+	Target:&str,
 
-		if !Input.is_dir() {
-			return Err(anyhow::anyhow!(
-				"LandTestRoots: root `{Root}` does not exist at {}",
-				Input.display()
-			));
-		}
-	}
+	Dependency:&str,
 
-	crate::Test::Stage::Compile::Clean(&Out, &Roots, Full)?;
+	Out_Dir:&str,
 
-	let Report = crate::Test::Stage::Compile::Fn(
-		&Source, &Out, &Roots, &Exclude, Config,
+	Source_Dir:&str,
+
+	Config:&crate::Configuration::Request::Compiler::Struct,
+) -> anyhow::Result<()> {
+	crate::Test::Build::Run::Fn(
+		Target, Dependency, Out_Dir, Source_Dir, Config,
 	)?;
-
-	let Rewritten = crate::Test::Stage::Rewrite::Fn(&Out, &Report.Compiled)?;
-
-	let Tests = R!(Counted(Report.Compiled, |Each| Each.Test));
-
-	let Helpers = Report.Compiled.len().saturating_sub(Tests);
-
-	println!(
-		"test-mode\tcompiled {Tests} test(s) + {Helpers} helper(s) in {} root(s) \
-		 -> {Out} ({Rewritten} module(s) rewritten, {} fixture(s) carried)",
-		Roots.len(),
-		Report.Carried
-	);
-
-	let Staged = crate::Test::Stage::Harness::Fn(&Out)?;
-
-	let Runtime = crate::Test::Stage::Runtime::Fn(
-		&Paths.Target,
-		Paths.Dependency,
-		&crate::Test::Stage::Runtime::Store(Paths.Dependency),
-	)?;
-
-	let Selector = match Full {
-		true => "all",
-
-		false => "explicit",
-	};
-
-	let Modules = crate::Test::Stage::Manifest::Fn(
-		&Out,
-		&Source,
-		&Roots,
-		Selector,
-		&Report,
-		crate::Test::Stage::Harness::Files,
-		&Runtime.Unavailable,
-	)?;
-
-	println!(
-		"test-mode\tstaged vs/land-test ({Staged} harness file(s), {Modules} \
-		 module(s) in manifest) \\ selector {Selector} \\ roots {} \\ \
-		 runtime ({} fixture(s), {} package(s), {} unavailable module(s))",
-		match Full {
-			true => format!("{} discovered", Roots.len()),
-
-			false => Roots.join(", "),
-		},
-		Runtime.Fixtures.len(),
-		Runtime.Modules.len(),
-		Runtime.Unavailable.len(),
-	);
 
 	Ok(())
 }

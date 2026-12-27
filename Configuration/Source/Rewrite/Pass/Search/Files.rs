@@ -78,7 +78,10 @@ struct Finder {
 }
 
 impl<'a> Visit<'a> for Finder {
-	fn visit_call_expression(&mut self, It:&Syntactic::TypeScript::Oxc::Ast::ast::CallExpression<'a>) {
+	fn visit_call_expression(
+		&mut self,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::CallExpression<'a>,
+	) {
 		if !self.Found {
 			if let Expression::Identifier(Callee) = &It.callee {
 				if Callee.name.as_str() == "registerSingleton"
@@ -109,9 +112,13 @@ impl<'a> Visit<'a> for Finder {
 
 use std::path::{Path, PathBuf};
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::{Argument, Expression};
-use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::{
+	Oxc::{
+		Allocator,
+		Ast::ast::{Argument, Expression},
+	},
+	Traverse::{Visit, walk},
+};
 
 use crate::Rewrite::Pass::Search::{
 	Marker::Const as Marker,

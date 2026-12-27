@@ -4,21 +4,68 @@
 //!
 //! - `Fn(<Paths>, <Kinds>) -> anyhow::Result<Outcome::Struct>`: derives every
 //!   fact from one walk with the given declared kinds plus any promoted from
-//!   the store.
-//! - `MUST` read each candidate file once and share that text between the enum
-//!   pre-pass and the per-file collectors.
-//! - `MUST` merge per-file results in walk order.
+//!   the store, using the cache settings resolved from the environment.
+//! - `Configured(<Paths>, <Kinds>, <CacheConfig>)`: the same walk with an
+//!   explicit cache configuration (tests and embedders); the outcome's `Stats`
+//!   carries the typed counters and phase timings.
+//! - `MUST` read each candidate file once, hash that text once, and share both
+//!   the text and the digest between the symbol pre-pass, the per-file
+//!   collector and the cache key.
+//! - `MUST` merge per-file results in walk order, so the record lists keep the
+//!   order a sequential pass produced regardless of worker count or cache hits.
+//! - `MUST` treat the cache as advisory: a missing, corrupt or stale record is
+//!   a miss that runs the collector; a failed cache write is counted and never
+//!   fails the scan.
+//! - `MUST NOT` write anything except optional cache records under the
+//!   configured cache directory; the fact tree is written by the caller from
+//!   the returned outcome.
 //!
 //! ## Limits
 //!
-//! - A file whose text mentions `enum ` is parsed twice.
+//! - A contribution record is keyed by the content SHA-256, the relative path,
+//!   the collector version, the kinds digest and the merged enum/const digest;
+//!   a change to any of them misses the affected records. Editing a file whose
+//!   enum/const pairs change therefore re-collects every file (the table digest
+//!   changed), while editing any other file re-collects only that file.
+//! - The symbol pre-pass is cached per file by content SHA-256, relative path
+//!   and collector version; a file that mentions both `enum ` and a quoted
+//!   `const ` is parsed once here instead of twice.
+//! - Concurrency is bounded by the rayon pool: the process-wide pool by
+//!   default, or a per-scan pool of `LAND_FACT_SCAN_THREADS` (clamped `1..=64`)
+//!   workers.
+
+use std::{
+	path::Path,
+	sync::atomic::{AtomicU64, AtomicUsize, Ordering},
+	time::Instant,
+};
+
+use rayon::prelude::*;
+
+use crate::{
+	Fact::Scan::{Cache, Parallel, Stats, Symbols},
+	Layout,
+};
+use super::Source::Struct as Source;
 
 /// Derive all facts from one walk with the given fact kinds: the declared
-/// kinds plus any promoted from the store.
+/// kinds plus any promoted from the store, using the environment's cache
+/// settings.
 pub fn Fn(
 	Paths:&Layout::Struct,
 
 	Kinds:&[Store::Knowledge::FactKind::Type],
+) -> anyhow::Result<super::super::Outcome::Struct> {
+	Configured(Paths, Kinds, &Cache::Config::From_Env::Fn())
+}
+
+/// Derive all facts from one walk with an explicit cache configuration.
+pub fn Configured(
+	Paths:&Layout::Struct,
+
+	Kinds:&[Store::Knowledge::FactKind::Type],
+
+	Cache_Config:&Cache::Config::Struct,
 ) -> anyhow::Result<super::super::Outcome::Struct> {
 	let Root = Path::new(Paths.Dependency).join(Paths.Source);
 
@@ -27,61 +74,257 @@ pub fn Fn(
 	// on rayon's work-stealing pool. The per-file results are merged below in
 	// walk order, so the record lists keep the order a sequential pass
 	// produced.
-	let Paths = super::super::File::Fn::Fn(&Root);
+	let Candidate_Paths = super::super::File::Fn::Fn(&Root);
 
-	// Read every candidate file once, in walk order, so the enum pre-pass and
-	// the per-file collector share the same text. A read failure stays as
-	// `None` and is counted as `Skipped` by the collector.
-	let Sources:Vec<Source> = Paths
-		.into_par_iter()
-		.map(|(Path, Relative):(std::path::PathBuf, String)| {
-			let Text = std::fs::read_to_string(&Path).ok();
+	let Kinds_Digest =
+		if Cache_Config.Enabled { Cache::Key::Kinds::Fn(Kinds) } else { None };
 
-			Source { Path, Relative, Text }
-		})
-		.collect();
+	let Cache_Enabled = Cache_Config.Enabled
+		&& !Cache_Config.Dir.as_os_str().is_empty()
+		&& Kinds_Digest.is_some();
 
-	// The cross-file key table (`Enum.Member -> value` plus the all-caps
-	// string constants `NAME -> value`) is a cheap pre-pass over the
-	// already-read text: only files whose text mentions `enum ` or
-	// `const ` are parsed, and every per-file collector sees the same table,
-	// so a cross-file enum member or imported `const` channel id resolves.
-	let Enums = {
-		let Enum_Texts:Vec<(&std::path::Path, &str)> = Sources
-			.iter()
-			.filter_map(|Each| {
-				Each.Text.as_deref().map(|Text| (Each.Path.as_path(), Text))
+	let Threads = Cache_Config.Threads;
+
+	let mut Outcome = Parallel::Run(Threads, || {
+		let mut Stats = Stats::Struct::default();
+
+		Stats.Files = Candidate_Paths.len();
+
+		Stats.Cache_Enabled = Cache_Enabled;
+
+		Stats.Threads = Parallel::Threads(Threads);
+
+		let Kinds_Digest = Kinds_Digest.as_deref().unwrap_or("");
+
+		// Phase 1: read every candidate once and hash that text once. A read
+		// failure stays as `None` and is counted as `Skipped` by the collector.
+		let Read_Started = Instant::now();
+
+		let Sources:Vec<Source> = Candidate_Paths
+			.into_par_iter()
+			.map(|(Path, Relative):(std::path::PathBuf, String)| {
+				match std::fs::read_to_string(&Path) {
+					Ok(Text) => {
+						let Bytes = Text.len() as u64;
+
+						let SHA = Hosted::Digest::Bytes::Fn(Text.as_bytes());
+
+						Source {
+							Path,
+
+							Relative,
+
+							Text:Some(Text),
+
+							SHA:Some(SHA),
+
+							Bytes,
+						}
+					},
+
+					Err(_) => {
+						Source { Path, Relative, Text:None, SHA:None, Bytes:0 }
+					},
+				}
 			})
 			.collect();
 
-		let mut Table = crate::Fact::Member::Enums::Scan::Fn(&Enum_Texts);
+		Stats.Read_Ms = Read_Started.elapsed().as_millis();
 
-		for (Key, Value) in crate::Fact::Member::Consts::Scan::Fn(&Enum_Texts) {
-			Table.insert(Key, Value);
+		Stats.Bytes_Read = Sources.iter().map(|Each| Each.Bytes).sum();
+
+		// Phase 2: the cross-file key table (`Enum.Member -> value` plus the
+		// all-caps string constants `NAME -> value`) is a pre-pass over the
+		// already-read text. Each file's pairs are extracted (or reused from
+		// the cache) in parallel, then merged here in walk order: all enum
+		// pairs first, then all const pairs, each later file winning on the
+		// same key, exactly as the sequential pre-pass merged them.
+		let Symbols_Started = Instant::now();
+
+		let Extracted:Vec<Symbols::Struct> = Sources
+			.par_iter()
+			.map(|Each| {
+				Symbols::Extract::Fn(
+					&Each.Path,
+					&Each.Relative,
+					Each.Text.as_deref(),
+					Each.SHA.as_deref(),
+					Cache_Config,
+					Cache_Enabled,
+				)
+			})
+			.collect();
+
+		let mut Enum_Table:bbtree::unsync::BBTreeMap<String, String> =
+			bbtree::unsync::BBTreeMap::new();
+
+		for Each in &Extracted {
+			if Each.Cached {
+				Stats.Symbols_Cached += 1;
+			}
+
+			if Each.Parsed {
+				Stats.Symbols_Parsed += 1;
+			}
+
+			if Each.Wrote {
+				Stats.Cache_Writes += 1;
+			}
+
+			if Each.Error {
+				Stats.Cache_Errors += 1;
+			}
+
+			for (Key, Value) in &Each.Enums {
+				Enum_Table.insert(Key.clone(), Value.clone());
+			}
 		}
 
-		Table
-	};
+		for Each in &Extracted {
+			for (Key, Value) in &Each.Consts {
+				Enum_Table.insert(Key.clone(), Value.clone());
+			}
+		}
 
-	let Parts:Vec<super::super::Partial::Struct> = Sources
-		.into_par_iter()
-		.map(|Each| {
-			super::super::Collect::Fn(
-				&Each.Path,
-				&Each.Relative,
-				Each.Text.as_deref(),
-				Kinds,
-				&Enums,
-			)
-		})
-		.collect();
+		let Enums_Digest = if Cache_Enabled {
+			Cache::Key::Enums::Fn(&Enum_Table)
+		} else {
+			String::new()
+		};
 
-	Ok(super::super::Merge::Fn(Parts, Kinds))
+		Stats.Symbols_Ms = Symbols_Started.elapsed().as_millis();
+
+		// Phase 3: collect each file. A cache hit returns the stored partial
+		// without parsing; a miss runs every collector on the one parse and
+		// stores the partial for the next run.
+		let Collect_Started = Instant::now();
+
+		let Cached = AtomicUsize::new(0);
+
+		let Parsed = AtomicUsize::new(0);
+
+		let Bytes_Cached = AtomicU64::new(0);
+
+		let Cache_Writes = AtomicUsize::new(0);
+
+		let Cache_Errors = AtomicUsize::new(0);
+
+		let Parts:Vec<super::super::Partial::Struct> = Sources
+			.par_iter()
+			.map(|Each| {
+				let Key = if Cache_Enabled {
+					Each.SHA.as_deref().map(|SHA| {
+						Cache::Key::Contribution::Fn(
+							&Cache_Config.Version,
+							&Each.Relative,
+							SHA,
+							Kinds_Digest,
+							&Enums_Digest,
+						)
+					})
+				} else {
+					None
+				};
+
+				if let (Some(Key), Some(SHA)) =
+					(Key.as_deref(), Each.SHA.as_deref())
+				{
+					if let Some(Payload) =
+						Cache::Store::Read::Fn(Cache_Config, Key).and_then(
+							|Record| {
+								Record.Into_Contribution(
+									Key,
+									&Cache_Config.Version,
+									&Each.Relative,
+									SHA,
+									Kinds_Digest,
+									&Enums_Digest,
+								)
+							},
+						) {
+						Cached.fetch_add(1, Ordering::Relaxed);
+
+						Bytes_Cached.fetch_add(Each.Bytes, Ordering::Relaxed);
+
+						return Payload;
+					}
+				}
+
+				let Part = super::super::Collect::Fn(
+					&Each.Path,
+					&Each.Relative,
+					Each.Text.as_deref(),
+					Kinds,
+					&Enum_Table,
+				);
+
+				Parsed.fetch_add(1, Ordering::Relaxed);
+
+				if let (Some(Key), Some(SHA)) =
+					(Key.as_deref(), Each.SHA.as_deref())
+				{
+					let Record = Cache::Record::Struct::Contribution(
+						Key,
+						&Cache_Config.Version,
+						&Each.Relative,
+						SHA,
+						Kinds_Digest,
+						&Enums_Digest,
+						Part.clone(),
+					);
+
+					match Cache::Store::Write::Fn(Cache_Config, &Record) {
+						Ok(true) => {
+							Cache_Writes.fetch_add(1, Ordering::Relaxed);
+						},
+
+						Ok(false) => {},
+
+						Err(_) => {
+							Cache_Errors.fetch_add(1, Ordering::Relaxed);
+						},
+					}
+				}
+
+				Part
+			})
+			.collect();
+
+		Stats.Collect_Ms = Collect_Started.elapsed().as_millis();
+
+		Stats.Cached = Cached.load(Ordering::Relaxed);
+
+		Stats.Parsed = Parsed.load(Ordering::Relaxed);
+
+		Stats.Bytes_Cached = Bytes_Cached.load(Ordering::Relaxed);
+
+		Stats.Cache_Writes += Cache_Writes.load(Ordering::Relaxed);
+
+		Stats.Cache_Errors += Cache_Errors.load(Ordering::Relaxed);
+
+		// Phase 4: fold the per-file results in walk order.
+		let Merge_Started = Instant::now();
+
+		let mut Merged = super::super::Merge::Fn(Parts, Kinds);
+
+		Stats.Merge_Ms = Merge_Started.elapsed().as_millis();
+
+		Stats.Scanned = Merged.Scanned;
+
+		Stats.Skipped = Merged.Skipped;
+
+		Merged.Stats = Stats;
+
+		Merged
+	});
+
+	if Cache_Enabled {
+		match Cache::Store::Prune::Fn(Cache_Config) {
+			Ok(Removed) => Outcome.Stats.Pruned = Removed,
+
+			Err(_) => Outcome.Stats.Cache_Errors += 1,
+		}
+	}
+
+	Ok(Outcome)
 }
-
-use std::path::Path;
-
-use rayon::prelude::*;
-
-use crate::Layout;
-use super::Source::Struct as Source;

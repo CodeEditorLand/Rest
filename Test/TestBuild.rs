@@ -1,0 +1,91 @@
+//! # Test::TestBuild: build-time import, compilation, provenance and gating of upstream tests
+//!
+//! ## Contract
+//!
+//! - `ProgramDeclaration`: the Rest/Mountain/Cocoon element-local
+//!   `Configuration/Test/Program.json` declarations agree with
+//!   `Test::Build::Program` constants, stay default-off, and every consuming
+//!   program names the Rest-built manifest/artifact/runtime schemas.
+//! - `PlanSortsAndHashes`: `Test::Build::Plan::Fn` discovers the synthetic
+//!   upstream root in sorted order, classifies tests/helpers/carried
+//!   fixtures/JavaScript tests, excludes `*.integrationTest.*` and
+//!   `node_modules`, hashes source bytes, de-duplicates overlapping roots and
+//!   refuses a missing root; `Plan::Digest` is stable per config digest.
+//! - `ConfigForcesSourceMaps`: `Test::Build::Config::Fn` keeps the product
+//!   dialect but forces source maps on and minify/mangle off; `Fingerprint`
+//!   changes with emitted-bytes options; `Jobs::Fn_From` is bounded by the
+//!   machine and the 16-worker ceiling.
+//! - `CompileArtifactAndCertificate`: `Test::Build::Run::Fn_With` on a
+//!   synthetic upstream tree emits `.js` + `.map` (type-stripped, CSS/static-
+//!   block rewritten, no product payload), leaves product modules untouched,
+//!   writes manifest schema 2 with per-module `provenance` and the additive
+//!   `build` block, writes the content-addressed `test-build.json` and a
+//!   canonical `Land.Certificate/1` that passes `Verify` and `Fresh`, and
+//!   `Test::Build::Check::Fn` verifies it read-only.
+//! - `DeterministicAndCacheHit`: identical inputs produce byte-identical
+//!   artifact/certificate bytes across passes and fresh targets; the second
+//!   pass is a content-addressed compile-cache hit; a source edit changes the
+//!   plan/artifact/certificate and only unchanged modules hit the cache.
+//! - `CheckDetectsDrift`: drifted outputs, missing maps, tampered artifact
+//!   digests and tampered manifest provenance are reported; a missing
+//!   certificate is an error.
+//! - `GatingIsDefaultOff`: the runtime gate parser, the `TestStage` feature
+//!   gating of `Test` and its `Server::Run::Fn` call site, the default-off
+//!   `TestBuild` target, Maintain's `TestStage` axis and the absence of
+//!   `Script/Test`/`LandTestMode` in package lifecycle hooks hold.
+//! - `MUST` run only with the `TestStage` feature: the target declares
+//!   `required-features = ["TestStage"]` in `Element/Rest/Cargo.toml`, so a
+//!   default `cargo test -p Rest` never compiles this target or the `Test`
+//!   module.
+//!
+//! ## Limits
+//!
+//! - Uses synthetic upstream trees under `tempfile`; the real full-corpus
+//!   compile remains the ignored manual gate in `Test/Stage/Tests/Tests.rs`
+//!   (`Full_Corpus_Compiles_When_Upstream_Is_Present`).
+//! - These are authored gates: they were not executed while builds were paused
+//!   and must be run after the `TestStage` Rest/Maintain rebuild (see the
+//!   build-matrix inspection report for exact commands).
+
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	unused_mut,
+	clippy::single_match,
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark,
+	clippy::tabs_in_doc_comments,
+	clippy::unnecessary_lazy_evaluations
+)]
+
+#[path = "TestBuild/Support.rs"]
+pub mod Support;
+
+#[path = "TestBuild/ProgramDeclaration.rs"]
+pub mod ProgramDeclaration;
+
+#[path = "TestBuild/PlanSortsAndHashes.rs"]
+pub mod PlanSortsAndHashes;
+
+#[path = "TestBuild/ConfigForcesSourceMaps.rs"]
+pub mod ConfigForcesSourceMaps;
+
+#[path = "TestBuild/CompileArtifactAndCertificate.rs"]
+pub mod CompileArtifactAndCertificate;
+
+#[path = "TestBuild/DeterministicAndCacheHit.rs"]
+pub mod DeterministicAndCacheHit;
+
+#[path = "TestBuild/CheckDetectsDrift.rs"]
+pub mod CheckDetectsDrift;
+
+#[path = "TestBuild/GatingIsDefaultOff.rs"]
+pub mod GatingIsDefaultOff;

@@ -57,8 +57,7 @@ pub fn Fn(Text:&str, MapExists:bool) -> Option<String> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::Statement;
+use Syntactic::TypeScript::Oxc::{Allocator, Ast::ast::Statement};
 
 use crate::Patch;
 

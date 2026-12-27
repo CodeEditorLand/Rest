@@ -65,8 +65,12 @@ impl<'a> Visit<'a> for Collector<'a> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{Expression, StaticMemberExpression};
-use Syntactic::TypeScript::Traverse::{Visit, walk};
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::{
+	Oxc::{
+		Ast::ast::{Expression, StaticMemberExpression},
+		GetSpan,
+	},
+	Traverse::{Visit, walk},
+};
 
 use super::Struct as Collector;

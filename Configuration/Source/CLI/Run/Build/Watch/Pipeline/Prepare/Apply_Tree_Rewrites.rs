@@ -15,8 +15,9 @@
 impl Runner {
 	/// Apply the file-level rewrites that own one module each (`Builtin`,
 	/// `Search`, `Telemetry`, `ExtHostApiBinding`), the payload pass
-	/// (`Payload::Files`) and the accessor pass (`Expose::Files`) and the substitute pass
-	/// (`Substitute::Install`) to the tree; returns how many files changed.
+	/// (`Payload::Files`) and the accessor pass (`Expose::Files`) and the
+	/// substitute pass (`Substitute::Install`) to the tree; returns how many
+	/// files changed.
 	pub fn Apply_Tree_Rewrites(&self) -> Result<usize, String> {
 		let Out = self.Out();
 

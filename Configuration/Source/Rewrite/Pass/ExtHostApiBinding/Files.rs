@@ -84,7 +84,10 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	if Interceptor_Done {
 		Unchanged += 1;
 	} else {
-		match std::fs::write(&Interceptor_Path, Next_Interceptor) {
+		match Hosted::File::WriteAtomic::Fn(
+			&Interceptor_Path,
+			&Next_Interceptor,
+		) {
 			Ok(()) => Written.push(Interceptor_Path),
 
 			Err(Cause) => {
@@ -102,7 +105,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	if Service_Done {
 		Unchanged += 1;
 	} else {
-		match std::fs::write(&Service_Path, Next_Service) {
+		match Hosted::File::WriteAtomic::Fn(&Service_Path, &Next_Service) {
 			Ok(()) => Written.push(Service_Path),
 
 			Err(Cause) => {

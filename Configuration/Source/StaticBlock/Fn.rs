@@ -35,8 +35,9 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 		},
 	}
 
-	let Semantic =
-		Syntactic::TypeScript::Oxc::Semantic::SemanticBuilder::new().build(&Return.program).semantic;
+	let Semantic = Syntactic::TypeScript::Oxc::Semantic::SemanticBuilder::new()
+		.build(&Return.program)
+		.semantic;
 
 	let Scoping = Semantic.scoping();
 
@@ -130,10 +131,14 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::{ClassElement, Declaration, Statement};
-use Syntactic::TypeScript::Traverse::Visit;
-use Syntactic::TypeScript::Oxc::SourceType;
+use Syntactic::TypeScript::{
+	Oxc::{
+		Allocator,
+		Ast::ast::{ClassElement, Declaration, Statement},
+		SourceType,
+	},
+	Traverse::Visit,
+};
 
 use crate::Patch;
 use super::{

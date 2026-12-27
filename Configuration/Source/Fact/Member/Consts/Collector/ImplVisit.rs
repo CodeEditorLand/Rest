@@ -56,7 +56,9 @@ impl<'a> Visit<'a> for Collector {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{BindingPattern, Expression, VariableDeclarator};
-use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::{
+	Oxc::Ast::ast::{BindingPattern, Expression, VariableDeclarator},
+	Traverse::{Visit, walk},
+};
 
 use super::Struct as Collector;

@@ -242,6 +242,8 @@ pub fn Fn(
 		StateFamilies,
 
 		Surfaces,
+
+		Stats:crate::Fact::Scan::Stats::Struct::default(),
 	}
 }
 

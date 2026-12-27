@@ -125,10 +125,14 @@ fn Is_Sandbox_Add(Callee:&Expression) -> bool {
 	)
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::{Argument, Expression};
-use Syntactic::TypeScript::Traverse::{Visit, walk};
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::{
+	Oxc::{
+		Allocator,
+		Ast::ast::{Argument, Expression},
+		GetSpan,
+	},
+	Traverse::{Visit, walk},
+};
 
 use crate::{
 	Patch,

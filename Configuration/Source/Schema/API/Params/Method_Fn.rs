@@ -11,8 +11,10 @@ pub fn Fn(Params:&FormalParameters<'_>, Text:&str) -> Vec<Method_Param> {
 		.collect()
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{FormalParameters, Function, TSTypeAnnotation};
-use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::{
+	Ast::ast::{FormalParameters, Function, TSTypeAnnotation},
+	GetSpan,
+};
 
 use crate::Schema::{
 	API::Params::Rows::Fn as Rows,

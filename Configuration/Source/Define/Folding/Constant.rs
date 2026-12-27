@@ -342,8 +342,10 @@ fn To_Int32(Value:f64) -> i32 {
 	(Modulo as u32) as i32
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::Expression;
-use Syntactic::TypeScript::Oxc::Syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
+use Syntactic::TypeScript::Oxc::{
+	Ast::ast::Expression,
+	Syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator},
+};
 
 use super::Const::Enum as Const;
 

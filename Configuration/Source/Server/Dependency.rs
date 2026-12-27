@@ -16,6 +16,15 @@
 //! - `MUST` skip relative or absolute paths, Node builtins (`node:` stripped)
 //!   and `electron` (mechanism: `Package` returning `None` and `Is_Builtin`
 //!   check).
+//! - `MUST` skip a package the upstream manifest declares only under
+//!   `devDependencies` (not in `dependencies`): upstream VS Code's dev/test
+//!   packages (`@anthropic-ai/claude-agent-sdk`, `asar`, `mocha`, `sinon`,
+//!   `sinon-test`, ...) are installed in the Land workspace only for test
+//!   staging, so a product build must never place them into the tree even when
+//!   a compiled module carries a dev-fallback dynamic `import('name')` of one.
+//!   A package declared in `dependencies` (or in both) is kept; an undeclared
+//!   package (`vsda`) keeps its existing empty-version behaviour and is
+//!   filtered by the caller.
 //! - Refuses an unreadable or unparsable manifest, or a manifest with no
 //!   `dependencies` object, as `Err` (mechanism: `Result`/`ok_or_else`).
 //!
@@ -23,8 +32,8 @@
 //!
 //! - Includes undeclared packages with an empty value; the set is not an
 //!   intersection with the manifest.
-//! - Reads only `dependencies`, not `devDependencies` or
-//!   `optionalDependencies`.
+//! - Reads `dependencies` and `devDependencies` only; `optionalDependencies`
+//!   and `peerDependencies` are not consulted.
 //! - Does not check that a package is installed or resolve its subpath.
 //! - `landWorkbenchAssets` entries carry the declared range from Rest's
 //!   manifest; the upstream manifest's range wins when it also declares the
@@ -56,6 +65,12 @@ pub fn Fn(
 			)
 		})?;
 
+	// Dev/test-only packages are installed in the Land workspace because test
+	// staging needs them, but upstream VS Code declares them only under
+	// `devDependencies`: they must never be placed into a product tree even
+	// when a compiled module carries a dev-fallback dynamic import of one.
+	let Dev_Declared = R!(Parsed |> Key("devDependencies") |> Objected);
+
 	let mut Referenced:BBTreeMap<String, Package::Struct::Struct> =
 		Default::default();
 
@@ -85,6 +100,18 @@ pub fn Fn(
 				Name.strip_prefix("node:").unwrap_or(&Name),
 			) || Name == "electron"
 			{
+				continue;
+			}
+
+			let Dev_Only = match Dev_Declared {
+				Some(Dev) => {
+					Dev.contains_key(&Name) && !Declared.contains_key(&Name)
+				},
+
+				None => false,
+			};
+
+			if Dev_Only {
 				continue;
 			}
 
@@ -198,6 +225,96 @@ fn Read_Workbench_Assets() -> Vec<(String, String)> {
 	}
 
 	Vec::new()
+}
+
+#[cfg(test)]
+mod Tests {
+	/// A dev-only package referenced by a compiled module's dynamic import is
+	/// never returned for placement; real `dependencies` stay.
+	#[test]
+	fn Dev_Only_Packages_Are_Not_Placed_From_Dynamic_Imports() {
+		let Directory = tempfile::tempdir().expect("tempdir");
+
+		let Root = Directory.path();
+
+		let Editor = Root.join("Editor");
+
+		std::fs::create_dir_all(&Editor).expect("editor dir");
+
+		std::fs::write(
+			Editor.join("package.json"),
+			serde_json::json!({
+				"dependencies": {
+					"@vscode/diff": "0.0.2-184",
+					"jschardet": "3.1.4",
+				},
+				"devDependencies": {
+					"@anthropic-ai/claude-agent-sdk": "0.3.341",
+					"asar": "^3.0.3",
+					"mocha": "^10.8.2",
+				},
+			})
+			.to_string(),
+		)
+		.expect("upstream manifest");
+
+		let Out = Root.join("out");
+
+		let Module_Dir = Out.join("vs/platform/agentHost/node/claude");
+
+		std::fs::create_dir_all(&Module_Dir).expect("module dir");
+
+		std::fs::write(
+			Module_Dir.join("claudeAgentSdkService.js"),
+			"import jschardet from 'jschardet';\n\
+			 export async function load() {\n\
+			 \tconst diff = await import('@vscode/diff');\n\
+			 \tconst sdk = await import('@anthropic-ai/claude-agent-sdk');\n\
+			 \tconst asar = await import('asar');\n\
+			 \tconst mocha = await import('mocha');\n\
+			 \treturn { diff, sdk, asar, mocha, jschardet };\n\
+			 }\n",
+		)
+		.expect("compiled module");
+
+		let Leaked:&'static str =
+			Box::leak(Editor.to_string_lossy().into_owned().into_boxed_str());
+
+		let Paths = crate::Layout::Struct {
+			Dependency:Leaked,
+
+			Extension:"extensions",
+
+			Out:"out",
+
+			Source:"src",
+
+			Target:"../Rest/Target/Microsoft/VSCode",
+		};
+
+		let Packages =
+			super::Fn(&Paths, &Out.to_string_lossy()).expect("dependency scan");
+
+		let Names:Vec<&str> =
+			Packages.iter().map(|Each| Each.Name.as_str()).collect();
+
+		assert!(
+			Names.contains(&"jschardet"),
+			"real upstream dependency stays: {Names:?}"
+		);
+
+		assert!(
+			Names.contains(&"@vscode/diff"),
+			"real upstream dependency stays: {Names:?}"
+		);
+
+		for Dev_Only in ["@anthropic-ai/claude-agent-sdk", "asar", "mocha"] {
+			assert!(
+				!Names.contains(&Dev_Only),
+				"dev-only package {Dev_Only} must not be placed: {Names:?}"
+			);
+		}
+	}
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};

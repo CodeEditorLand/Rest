@@ -26,7 +26,6 @@ pub(crate) fn Fn(Text:&str, File:&Path) -> Vec<String> {
 
 use std::path::Path;
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Traverse::Visit;
+use Syntactic::TypeScript::{Oxc::Allocator, Traverse::Visit};
 
 use crate::Reach::Support::Collector::Struct as Collector;

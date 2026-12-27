@@ -158,16 +158,20 @@ impl<'a> Visit<'a> for Folder<'_> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	BinaryExpression,
-	ConditionalExpression,
-	IfStatement,
-	LogicalExpression,
-	UnaryExpression,
+use Syntactic::TypeScript::{
+	Oxc::{
+		Ast::ast::{
+			BinaryExpression,
+			ConditionalExpression,
+			IfStatement,
+			LogicalExpression,
+			UnaryExpression,
+		},
+		GetSpan,
+		Syntax::operator::LogicalOperator,
+	},
+	Traverse::{Visit, walk},
 };
-use Syntactic::TypeScript::Traverse::{Visit, walk};
-use Syntactic::TypeScript::Oxc::GetSpan;
-use Syntactic::TypeScript::Oxc::Syntax::operator::LogicalOperator;
 
 use crate::Define::Rewriting::Edit::Fn as Edit;
 use super::{

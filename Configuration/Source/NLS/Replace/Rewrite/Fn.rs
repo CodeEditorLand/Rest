@@ -56,9 +56,10 @@ pub fn Fn(Source:&str, Bundle:&BBTreeMap<String, String>) -> String {
 }
 
 use bbtree::unsync::BBTreeMap;
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Traverse::Visit;
-use Syntactic::TypeScript::Oxc::SourceType;
+use Syntactic::TypeScript::{
+	Oxc::{Allocator, SourceType},
+	Traverse::Visit,
+};
 
 use super::{
 	super::Contract::Hit::Struct as Hit,

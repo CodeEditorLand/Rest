@@ -2,21 +2,35 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Out>, <Source>, <Roots>, <Selector>, <Report>, <Harness>,
-//!   <Unavailable>) -> anyhow::Result<usize>`: derives the manifest from the
-//!   compile report (`Report.Compiled`), keeping only `Test` entries
-//!   (`*.test.ts` modules that actually compiled), verifies each output exists
-//!   under `<Out>`, reads the upstream source under `<Source>` to classify its
-//!   layer, host eligibility and direct requirements
-//!   (`Test::Stage::Classify::Fn`), and writes
-//!   `<Out>/vs/land-test/manifest.json` as pretty JSON: `{schema:2,
+//! - `Render(<Out>, <Source>, <Roots>, <Selector>, <Report>, <Harness>,
+//!   <Unavailable>, <Build>) -> anyhow::Result<(String, usize)>`: derives the
+//!   manifest from the compile report (`Report.Compiled`), keeping only `Test`
+//!   entries (`*.test.ts` modules that actually compiled, plus carried
+//!   JavaScript tests), verifies each output exists under `<Out>`, reads the
+//!   upstream source under `<Source>` to classify its layer, host eligibility
+//!   and direct requirements (`Test::Stage::Classify::Fn`), hashes the source
+//!   and emitted bytes and builds the pretty JSON text: `{schema:2,
 //!   generator:"Rest Test::Stage", selector, roots, harness, summary,
 //!   modules:[{module, kind:"test", layer, source, output, compiled, status,
 //!   bytes, host:{node,browser,electron,electronOnly},
 //!   requirements:{nodeBuiltin,electron,sinon,sinonTest,css,fileAccess,
-//!   fixture}, runtime:{available,reason?}}]}`. `runtime.available` is false
-//!   with a reason when the test-only package the module needs was not staged
-//!   (`Stage::Runtime::Report::Unavailable`). Returns the module count.
+//!   fixture}, runtime:{available,reason?}, provenance:{sourceSHA256,
+//!   outputSHA256,map}}]}`. When `Build` is `Some`, the top-level additive
+//!   `build:{schema,program,artifact,certificate,digest,configDigest,
+//!   planDigest}` block is included. Returns the text and module count without
+//!   writing. `runtime.available` is false with a reason when the test-only
+//!   package the module needs was not staged (`Stage::Runtime::Report::
+//!   Unavailable`).
+//! - `Fn(<...same without Build...>) -> anyhow::Result<usize>`: renders without
+//!   a build block and writes `<Out>/vs/land-test/manifest.json` atomically
+//!   through `Hosted::File::WriteAtomic::Fn`; returns the module count.
+//! - `Fn_With_Build(<...>, <Build>) -> anyhow::Result<(usize, String)>`:
+//!   renders with the build block, writes atomically, and returns `(module
+//!   count, written text)` so `Test::Build::Artifact::Write` can record the
+//!   manifest SHA-256 in the certificate without re-reading the file.
+//! - `MUST` write the manifest atomically and last through
+//!   `Hosted::File::WriteAtomic::Fn`, so a reader never observes a half-written
+//!   manifest and a failed write leaves no committed file.
 //! - `MUST` sort modules by module id byte-wise and de-duplicate them, so the
 //!   manifest is deterministic across runs, hosts and root order (mechanism:
 //!   `BTreeMap` keyed by module id).
@@ -28,20 +42,42 @@
 //!
 //! ## Limits
 //!
-//! - Lists unit test modules only (`*.test.ts`); helper modules compiled into
-//!   the tree are counted in `summary.helpers` but are not runnable entries.
+//! - Lists unit test modules only (`*.test.ts`/carried `*.test.js`); helper
+//!   modules compiled into the tree are counted in `summary.helpers` but are
+//!   not runnable entries.
 //! - `*.integrationTest.*` files are not compiled by the unit stage and are not
 //!   listed here; they belong to a later, separate suite.
 //! - Host eligibility and requirements are direct-source flags (see
 //!   `Test::Stage::Classify`), not transitive dependency resolution.
+//! - `provenance` is computed from the files on disk at render time; the
+//!   artifact/certificate are the content-addressed authority
+//!   (`Test::Build::Check::Fn` cross-checks both).
 //!
 //! Because: the bridge's `inventory()` and the driver read one list of what
 //! was actually staged, written by the same stage that compiled it.
 
 use std::collections::BTreeMap;
 
-/// Writes `vs/land-test/manifest.json` and returns the module count.
-pub fn Fn(
+/// Additive build provenance block embedded in the manifest.
+pub struct Build_Info {
+	/// Artifact path relative to `<Out>`.
+	pub Artifact:String,
+
+	/// Certificate path relative to `<Out>`.
+	pub Certificate:String,
+
+	/// Content address of the artifact (`artifactDigest`).
+	pub Digest:String,
+
+	/// Content digest of the test compile config.
+	pub Config_Digest:String,
+
+	/// Content digest of the planned selection.
+	pub Plan_Digest:String,
+}
+
+/// Render the manifest text without writing it; returns `(text, module count)`.
+pub fn Render(
 	Out:&str,
 
 	Source:&str,
@@ -55,7 +91,9 @@ pub fn Fn(
 	Harness:&[&str],
 
 	Unavailable:&std::collections::BTreeMap<String, String>,
-) -> anyhow::Result<usize> {
+
+	Build:Option<&Build_Info>,
+) -> anyhow::Result<(String, usize)> {
 	let mut Modules:BTreeMap<String, serde_json::Value> = BTreeMap::new();
 
 	let mut Layers:BTreeMap<String, usize> = BTreeMap::new();
@@ -88,6 +126,13 @@ pub fn Fn(
 
 		let Output_Path = std::path::Path::new(Out).join(&Each.Output);
 
+		let Output_Bytes = std::fs::read(&Output_Path).map_err(|Cause| {
+			anyhow::anyhow!(
+				"test manifest: compiled output missing at {}: {Cause}",
+				Output_Path.display()
+			)
+		})?;
+
 		let Metadata = std::fs::metadata(&Output_Path).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test manifest: compiled output missing at {}: {Cause}",
@@ -101,6 +146,14 @@ pub fn Fn(
 				Output_Path.display()
 			));
 		}
+
+		let Source_SHA256 = Hosted::Digest::Bytes::Fn(Text.as_bytes());
+
+		let Output_SHA256 = Hosted::Digest::Bytes::Fn(&Output_Bytes);
+
+		let Map_Exists =
+			std::path::Path::new(&format!("{}.map", Output_Path.display()))
+				.is_file();
 
 		let Classification = crate::Test::Stage::Classify::Fn(Module, &Text);
 
@@ -137,6 +190,11 @@ pub fn Fn(
 				"layer": Classification.Layer,
 				"module": Module,
 				"output": Each.Output,
+				"provenance": {
+					"map": Map_Exists,
+					"outputSHA256": Output_SHA256,
+					"sourceSHA256": Source_SHA256,
+				},
 				"requirements": {
 					"css": Classification.Requirements.Css,
 					"electron": Classification.Requirements.Electron,
@@ -165,7 +223,7 @@ pub fn Fn(
 
 	let Helpers = Report.Compiled.len().saturating_sub(Count);
 
-	let Manifest = serde_json::json!({
+	let mut Manifest = serde_json::json!({
 		"generator": "Rest Test::Stage",
 		"harness": Harness,
 		"modules": Modules,
@@ -185,14 +243,97 @@ pub fn Fn(
 		},
 	});
 
-	let Dir = std::path::Path::new(Out).join("vs/land-test");
+	if let Some(Info) = Build {
+		Manifest["build"] = serde_json::json!({
+			"artifact": Info.Artifact,
+			"certificate": Info.Certificate,
+			"configDigest": Info.Config_Digest,
+			"digest": Info.Digest,
+			"planDigest": Info.Plan_Digest,
+			"program": crate::Test::Build::Program::ID,
+			"schema": crate::Test::Build::Program::Schema,
+		});
+	}
 
-	std::fs::create_dir_all(&Dir)?;
+	let Text = format!("{}\n", serde_json::to_string_pretty(&Manifest)?);
 
-	std::fs::write(
-		Dir.join("manifest.json"),
-		format!("{}\n", serde_json::to_string_pretty(&Manifest)?),
+	Ok((Text, Count))
+}
+
+/// Write `vs/land-test/manifest.json` without a build block; returns the count.
+pub fn Fn(
+	Out:&str,
+
+	Source:&str,
+
+	Roots:&[String],
+
+	Selector:&str,
+
+	Report:&super::Compile::Report,
+
+	Harness:&[&str],
+
+	Unavailable:&std::collections::BTreeMap<String, String>,
+) -> anyhow::Result<usize> {
+	let (Text, Count) = Render(
+		Out,
+		Source,
+		Roots,
+		Selector,
+		Report,
+		Harness,
+		Unavailable,
+		None,
 	)?;
 
+	Write(Out, &Text)?;
+
 	Ok(Count)
+}
+
+/// Render with the build provenance block, write atomically, and return the
+/// module count and the written text.
+pub fn Fn_With_Build(
+	Out:&str,
+
+	Source:&str,
+
+	Roots:&[String],
+
+	Selector:&str,
+
+	Report:&super::Compile::Report,
+
+	Harness:&[&str],
+
+	Unavailable:&std::collections::BTreeMap<String, String>,
+
+	Build:&Build_Info,
+) -> anyhow::Result<(usize, String)> {
+	let (Text, Count) = Render(
+		Out,
+		Source,
+		Roots,
+		Selector,
+		Report,
+		Harness,
+		Unavailable,
+		Some(Build),
+	)?;
+
+	Write(Out, &Text)?;
+
+	Ok((Count, Text))
+}
+
+/// Write the manifest text atomically.
+fn Write(Out:&str, Text:&str) -> anyhow::Result<()> {
+	let Dir = std::path::Path::new(Out).join("vs/land-test");
+
+	let At = Dir.join("manifest.json");
+
+	Hosted::File::WriteAtomic::Fn(&At, Text).map_err(|Cause| {
+		anyhow::anyhow!("test manifest: cannot write {}: {Cause}", At.display())
+	})
 }

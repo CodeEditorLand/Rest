@@ -42,34 +42,39 @@ use std::{
 	path::Path,
 };
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::{
-	ast::{
-		BindingIdentifier,
-		BindingPattern,
-		Expression,
-		Function,
-		FunctionBody,
-		FunctionType,
-		IdentifierName,
-		ObjectMethodKind,
-		ObjectPropertyKind,
-		Program,
-		PropertyKey,
-		Statement,
-		TSInterfaceBody,
-		TSInterfaceHeritage,
-		TSSignature,
-		TSType,
-		TSTypeAnnotation,
-		TSTypeName,
-		TSTypeReference,
+use Syntactic::TypeScript::{
+	Oxc::{
+		Allocator,
+		Ast::{
+			ast::{
+				BindingIdentifier,
+				BindingPattern,
+				Expression,
+				Function,
+				FunctionBody,
+				FunctionType,
+				IdentifierName,
+				ObjectMethodKind,
+				ObjectPropertyKind,
+				Program,
+				PropertyKey,
+				Statement,
+				TSInterfaceBody,
+				TSInterfaceHeritage,
+				TSSignature,
+				TSType,
+				TSTypeAnnotation,
+				TSTypeName,
+				TSTypeReference,
+			},
+			builder::AstBuilder,
+		},
+		Codegen::{Codegen, Context, Gen},
+		SPAN,
+		SourceType,
 	},
-	builder::AstBuilder,
+	Traverse::{Visit, walk},
 };
-use Syntactic::TypeScript::Traverse::{Visit, walk};
-use Syntactic::TypeScript::Oxc::Codegen::{Codegen, Context, Gen};
-use Syntactic::TypeScript::Oxc::{SPAN, SourceType};
 
 use crate::Schema::{
 	Fixture::Build::Type_Argument::Fn as Type_Argument,
