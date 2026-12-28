@@ -69,15 +69,15 @@ impl Flag {
 
 	/// Completion candidates for `Prefix`, in row order, without duplicates.
 	pub fn Complete(&self, Prefix:&str) -> Vec<&'static str> {
-		let mut Out:Vec<&'static str> = Vec::new();
+		let mut Output:Vec<&'static str> = Vec::new();
 
 		for Candidate in self.Values.iter().chain(self.Suggestions.iter()) {
-			if Candidate.starts_with(Prefix) && !Out.contains(Candidate) {
-				Out.push(*Candidate);
+			if Candidate.starts_with(Prefix) && !Output.contains(Candidate) {
+				Output.push(*Candidate);
 			}
 		}
 
-		Out
+		Output
 	}
 }
 
@@ -709,17 +709,17 @@ pub fn Flag_Of(Verb:&str, Name:&str) -> Option<&'static Verb_Flag> {
 
 /// Completion candidates for one verb's flag prefix, in registry order.
 pub fn Complete(Verb:&str, Prefix:&str) -> Vec<String> {
-	let mut Out:Vec<String> = Vec::new();
+	let mut Output:Vec<String> = Vec::new();
 
 	for Each in Flags_Of(Verb).unwrap_or(&[]) {
 		let Candidate = format!("--{}", Each.Flag.Name);
 
-		if Candidate.starts_with(Prefix) && !Out.contains(&Candidate) {
-			Out.push(Candidate);
+		if Candidate.starts_with(Prefix) && !Output.contains(&Candidate) {
+			Output.push(Candidate);
 		}
 	}
 
-	Out
+	Output
 }
 
 /// Structural findings of the registry; empty when every row is valid.
@@ -781,13 +781,13 @@ pub fn Validate() -> Vec<String> {
 				Seen_Shorts.push(Short);
 			}
 
-			for Alias in Flag.Aliases {
-				if Alias.is_empty()
-					|| Alias == &Flag.Name
-					|| Seen_Flags.contains(Alias)
+			for Alias_Name in Flag.Aliases {
+				if Alias_Name.is_empty()
+					|| Alias_Name == &Flag.Name
+					|| Seen_Flags.contains(Alias_Name)
 				{
 					Findings.push(format!(
-						"verb `{}` flag `--{}` has invalid alias `{Alias}`",
+						"verb `{}` flag `--{}` has invalid alias `{Alias_Name}`",
 						Verb.Name, Flag.Name
 					));
 				}
@@ -846,8 +846,8 @@ pub fn Validate() -> Vec<String> {
 ///
 /// Returns a message naming the supported shells when `Shell` is not one of
 /// `bash`, `zsh` or `powershell`.
-pub fn Render_Completions(Shell:&str) -> Result<String, String> {
-	match Shell.to_ascii_lowercase().as_str() {
+pub fn Render_Completions(Shell_Name:&str) -> Result<String, String> {
+	match Shell_Name.to_ascii_lowercase().as_str() {
 		"bash" => Ok(Bash()),
 
 		"zsh" => Ok(Zsh()),
@@ -878,44 +878,44 @@ fn Flag_Words(Verb:&Verb) -> String {
 
 /// The bash completion script.
 fn Bash() -> String {
-	let mut Out = String::new();
+	let mut Output = String::new();
 
-	Out.push_str("# Generated from CLI::Parser::Registry by `Rest Completions --Shell bash`.\n");
+	Output.push_str("# Generated from CLI::Parser::Registry by `Rest Completions --Shell bash`.\n");
 
-	Out.push_str("_Rest_complete() {\n");
+	Output.push_str("_Rest_complete() {\n");
 
-	Out.push_str("\tlocal cur prev verb flags\n");
+	Output.push_str("\tlocal cur prev verb flags\n");
 
-	Out.push_str("\tcur=\"${COMP_WORDS[COMP_CWORD]}\"\n");
+	Output.push_str("\tcur=\"${COMP_WORDS[COMP_CWORD]}\"\n");
 
-	Out.push_str("\tif [ \"$COMP_CWORD\" -eq 1 ]; then\n");
+	Output.push_str("\tif [ \"$COMP_CWORD\" -eq 1 ]; then\n");
 
-	Out.push_str(&format!(
+	Output.push_str(&format!(
 		"\t\tCOMPREPLY=( $(compgen -W \"{}\" -- \"$cur\") )\n",
 		Verb_Words()
 	));
 
-	Out.push_str("\t\treturn 0\n");
+	Output.push_str("\t\treturn 0\n");
 
-	Out.push_str("\tfi\n");
+	Output.push_str("\tfi\n");
 
-	Out.push_str("\tverb=\"${COMP_WORDS[1]}\"\n");
+	Output.push_str("\tverb=\"${COMP_WORDS[1]}\"\n");
 
-	Out.push_str("\tprev=\"${COMP_WORDS[COMP_CWORD-1]}\"\n");
+	Output.push_str("\tprev=\"${COMP_WORDS[COMP_CWORD-1]}\"\n");
 
-	Out.push_str("\tcase \"$verb\" in\n");
+	Output.push_str("\tcase \"$verb\" in\n");
 
 	for Verb in Verbs() {
-		Out.push_str(&format!(
+		Output.push_str(&format!(
 			"\t\t{}) flags=\"{}\" ;;\n",
 			Verb.Name,
 			Flag_Words(Verb)
 		));
 	}
 
-	Out.push_str("\tesac\n");
+	Output.push_str("\tesac\n");
 
-	Out.push_str("\tcase \"$verb:$prev\" in\n");
+	Output.push_str("\tcase \"$verb:$prev\" in\n");
 
 	for Verb in Verbs() {
 		for Each in Verb.Flags {
@@ -923,7 +923,7 @@ fn Bash() -> String {
 				continue;
 			}
 
-			Out.push_str(&format!(
+			Output.push_str(&format!(
 				"\t\t{}:--{}) COMPREPLY=( $(compgen -W \"{}\" -- \"$cur\") ); return 0 ;;\n",
 				Verb.Name,
 				Each.Flag.Name,
@@ -932,59 +932,59 @@ fn Bash() -> String {
 		}
 	}
 
-	Out.push_str("\tesac\n");
+	Output.push_str("\tesac\n");
 
-	Out.push_str("\tCOMPREPLY=( $(compgen -W \"$flags\" -- \"$cur\") )\n");
+	Output.push_str("\tCOMPREPLY=( $(compgen -W \"$flags\" -- \"$cur\") )\n");
 
-	Out.push_str("}\n");
+	Output.push_str("}\n");
 
-	Out.push_str("complete -F _Rest_complete Rest\n");
+	Output.push_str("complete -F _Rest_complete Rest\n");
 
-	Out
+	Output
 }
 
 /// The zsh completion script.
 fn Zsh() -> String {
-	let mut Out = String::new();
+	let mut Output = String::new();
 
-	Out.push_str("#compdef Rest\n");
+	Output.push_str("#compdef Rest\n");
 
-	Out.push_str(
+	Output.push_str(
 		"# Generated from CLI::Parser::Registry by `Rest Completions --Shell zsh`.\n",
 	);
 
-	Out.push_str("_Rest() {\n");
+	Output.push_str("_Rest() {\n");
 
-	Out.push_str("\tlocal -a verbs flags\n");
+	Output.push_str("\tlocal -a verbs flags\n");
 
-	Out.push_str(&format!(
+	Output.push_str(&format!(
 		"\tverbs=({})\n",
 		Verbs().iter().map(|Each| Each.Name).collect::<Vec<_>>().join(" ")
 	));
 
-	Out.push_str("\tif (( CURRENT == 2 )); then\n");
+	Output.push_str("\tif (( CURRENT == 2 )); then\n");
 
-	Out.push_str("\t\t_describe 'verb' verbs\n");
+	Output.push_str("\t\t_describe 'verb' verbs\n");
 
-	Out.push_str("\t\treturn\n");
+	Output.push_str("\t\treturn\n");
 
-	Out.push_str("\tfi\n");
+	Output.push_str("\tfi\n");
 
-	Out.push_str("\tlocal verb=$words[2]\n");
+	Output.push_str("\tlocal verb=$words[2]\n");
 
-	Out.push_str("\tcase $verb in\n");
+	Output.push_str("\tcase $verb in\n");
 
 	for Verb in Verbs() {
-		Out.push_str(&format!(
+		Output.push_str(&format!(
 			"\t\t{}) flags=({}) ;;\n",
 			Verb.Name,
 			Flag_Words(Verb)
 		));
 	}
 
-	Out.push_str("\tesac\n");
+	Output.push_str("\tesac\n");
 
-	Out.push_str("\tcase \"$verb:$words[CURRENT-1]\" in\n");
+	Output.push_str("\tcase \"$verb:$words[CURRENT-1]\" in\n");
 
 	for Verb in Verbs() {
 		for Each in Verb.Flags {
@@ -992,7 +992,7 @@ fn Zsh() -> String {
 				continue;
 			}
 
-			Out.push_str(&format!(
+			Output.push_str(&format!(
 				"\t\t{}:--{}) _values '{}' {} ;;\n",
 				Verb.Name,
 				Each.Flag.Name,
@@ -1002,34 +1002,34 @@ fn Zsh() -> String {
 		}
 	}
 
-	Out.push_str("\tesac\n");
+	Output.push_str("\tesac\n");
 
-	Out.push_str("\t_describe 'flag' flags\n");
+	Output.push_str("\t_describe 'flag' flags\n");
 
-	Out.push_str("}\n");
+	Output.push_str("}\n");
 
-	Out.push_str("compdef _Rest Rest\n");
+	Output.push_str("compdef _Rest Rest\n");
 
-	Out
+	Output
 }
 
 /// The PowerShell completion script.
 fn PowerShell() -> String {
-	let mut Out = String::new();
+	let mut Output = String::new();
 
-	Out.push_str("# Generated from CLI::Parser::Registry by `Rest Completions --Shell powershell`.\n");
+	Output.push_str("# Generated from CLI::Parser::Registry by `Rest Completions --Shell powershell`.\n");
 
-	Out.push_str(
+	Output.push_str(
 		"Register-ArgumentCompleter -Native -CommandName Rest -ScriptBlock {\n",
 	);
 
-	Out.push_str("\tparam($wordToComplete, $commandAst, $cursorPosition)\n");
+	Output.push_str("\tparam($wordToComplete, $commandAst, $cursorPosition)\n");
 
-	Out.push_str("\t$tokens = @($commandAst.CommandElements | ForEach-Object { $_.Extent.Text })\n");
+	Output.push_str("\t$tokens = @($commandAst.CommandElements | ForEach-Object { $_.Extent.Text })\n");
 
-	Out.push_str("\tif ($tokens.Count -le 2) {\n");
+	Output.push_str("\tif ($tokens.Count -le 2) {\n");
 
-	Out.push_str(&format!(
+	Output.push_str(&format!(
 		"\t\t$candidates = @({})\n",
 		Verbs()
 			.iter()
@@ -1038,14 +1038,14 @@ fn PowerShell() -> String {
 			.join(", ")
 	));
 
-	Out.push_str("\t} else {\n");
+	Output.push_str("\t} else {\n");
 
-	Out.push_str("\t\t$verb = $tokens[1]\n");
+	Output.push_str("\t\t$verb = $tokens[1]\n");
 
-	Out.push_str("\t\tswitch ($verb) {\n");
+	Output.push_str("\t\tswitch ($verb) {\n");
 
 	for Verb in Verbs() {
-		Out.push_str(&format!(
+		Output.push_str(&format!(
 			"\t\t\t'{}' {{ $candidates = @({}) }}\n",
 			Verb.Name,
 			Verb.Flags
@@ -1056,21 +1056,21 @@ fn PowerShell() -> String {
 		));
 	}
 
-	Out.push_str("\t\t\tdefault { $candidates = @() }\n");
+	Output.push_str("\t\t\tdefault { $candidates = @() }\n");
 
-	Out.push_str("\t\t}\n");
+	Output.push_str("\t\t}\n");
 
-	Out.push_str("\t}\n");
+	Output.push_str("\t}\n");
 
-	Out.push_str("\t$candidates | Where-Object { $_ -like \"$wordToComplete*\" } | ForEach-Object {\n");
+	Output.push_str("\t$candidates | Where-Object { $_ -like \"$wordToComplete*\" } | ForEach-Object {\n");
 
-	Out.push_str("\t\t[System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)\n");
+	Output.push_str("\t\t[System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)\n");
 
-	Out.push_str("\t}\n");
+	Output.push_str("\t}\n");
 
-	Out.push_str("}\n");
+	Output.push_str("}\n");
 
-	Out
+	Output
 }
 
 #[cfg(test)]

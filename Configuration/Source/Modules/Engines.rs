@@ -86,14 +86,14 @@ pub(in crate::Modules) fn Check(
 /// The host Node version, when it can be determined.
 pub(in crate::Modules) fn Host_Node() -> Option<String> {
 	Hosted::Environment::Toolchain::Resolve::Version_Text(
-		Hosted::Environment::Toolchain::Tool::Node,
+		Hosted::Environment::Toolchain::Tool::Tool::Node,
 	)
 }
 
 /// The host npm version, when it can be determined.
 pub(in crate::Modules) fn Host_Npm() -> Option<String> {
 	Hosted::Environment::Toolchain::Resolve::Version_Text(
-		Hosted::Environment::Toolchain::Tool::Npm,
+		Hosted::Environment::Toolchain::Tool::Tool::Npm,
 	)
 }
 
