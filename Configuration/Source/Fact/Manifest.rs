@@ -45,7 +45,7 @@ pub const Upstream_Root:&str = "Dependency/Microsoft/Dependency/Editor";
 
 /// Side-pass inputs outside the scanned source tree, relative to the Land root.
 pub const Inputs:&[&str] = &[
-	"Element/Mountain/tauri.conf.json",
+	Common::Profile::Layout::Manifest::TauriConfiguration::Const,
 	"Element/Sky/Source/Shell/RouteShell/Value/ShellTable.ts",
 	"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/services/lifecycle/common/lifecycle.ts",
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",

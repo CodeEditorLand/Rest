@@ -12,4 +12,5 @@
 //!   when it is absent.
 
 /// The Land-relative path of the Mountain config this collector reads.
-pub const Const:&str = "Element/Mountain/tauri.conf.json";
+pub const Const:&str =
+	Common::Profile::Layout::Manifest::TauriConfiguration::Const;

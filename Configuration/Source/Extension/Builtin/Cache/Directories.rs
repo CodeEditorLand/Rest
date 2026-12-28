@@ -22,14 +22,21 @@ pub fn Fn() -> Vec<PathBuf> {
 		Directories.push(PathBuf::from(Override));
 	}
 
-	Directories.push(PathBuf::from("../../Target/Cache/BuiltinExtension"));
+	Directories.push(
+		PathBuf::from("../..")
+			.join(Common::Profile::Layout::Build::BuiltinExtensionCacheDirectory::Const),
+	);
 
 	if let Some(Home) =
 		std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE"))
 	{
 		let Home = PathBuf::from(Home);
 
-		Directories.push(Home.join(".fiddee").join("cache").join("extensions"));
+		Directories.push(
+			Home.join(Common::Profile::Layout::Home::DataDirectory::Const)
+				.join("cache")
+				.join("extensions"),
+		);
 
 		Directories.push(Home.join(".land").join("cache").join("extensions"));
 	}

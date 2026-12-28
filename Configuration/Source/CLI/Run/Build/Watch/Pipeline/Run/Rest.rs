@@ -15,7 +15,7 @@ impl Runner {
 		let Land = self.Land.clone();
 
 		tokio::task::spawn_blocking(move || {
-			let Status = R!((Command::new("cargo")
+			let Status = R!((Command::new(Program::Fn("cargo"))
 				.current_dir(&Land)
 				.args(["build", "-p", "Rest"])
 				.status()) |> Context("cargo"))?;
@@ -33,4 +33,4 @@ impl Runner {
 
 use std::process::Command;
 
-use super::super::Runner;
+use super::super::{Owner::Program, Runner};

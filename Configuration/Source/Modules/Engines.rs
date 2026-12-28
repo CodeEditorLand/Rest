@@ -10,9 +10,10 @@
 //!   declared engine whose range the host version does not satisfy; an unknown
 //!   host version or an uninterpretable range yields no warning.
 //! - `Host_Node() -> Option<String>` and `Host_Npm() -> Option<String>`: the
-//!   host tool version, from `LAND_NODE_VERSION`/`LAND_NPM_VERSION` when set,
-//!   otherwise from `node --version`/`npm --version`; `None` when the tool
-//!   cannot be run or prints nothing.
+//!   host tool version from the shared `Hosted::Environment::Toolchain`
+//!   resolver, which honours `LAND_NODE_VERSION`/`LAND_NPM_VERSION` and then
+//!   probes `node --version`/`npm --version`; `None` when the tool cannot be
+//!   run or prints nothing.
 //! - `MUST` warn rather than refuse: npm treats an engine mismatch as
 //!   `EBADENGINE`, not a failed install, so placement still copies the package
 //!   (mechanism: warnings returned to `Modules::Place::Fn`).
@@ -84,48 +85,16 @@ pub(in crate::Modules) fn Check(
 
 /// The host Node version, when it can be determined.
 pub(in crate::Modules) fn Host_Node() -> Option<String> {
-	Host("node", "LAND_NODE_VERSION")
+	Hosted::Environment::Toolchain::Resolve::Version_Text(
+		Hosted::Environment::Toolchain::Tool::Node,
+	)
 }
 
 /// The host npm version, when it can be determined.
 pub(in crate::Modules) fn Host_Npm() -> Option<String> {
-	Host(
-		match cfg!(windows) {
-			true => "npm.cmd",
-
-			false => "npm",
-		},
-		"LAND_NPM_VERSION",
+	Hosted::Environment::Toolchain::Resolve::Version_Text(
+		Hosted::Environment::Toolchain::Tool::Npm,
 	)
-}
-
-/// Read one host tool's version from the environment or its `--version`.
-fn Host(Program:&str, Variable:&str) -> Option<String> {
-	if let Ok(Value) = std::env::var(Variable) {
-		let Value = Value.trim().trim_start_matches('v');
-
-		if !Value.is_empty() {
-			return Some(Value.to_string());
-		}
-	}
-
-	let Output =
-		std::process::Command::new(Program).arg("--version").output().ok()?;
-
-	if !Output.status.success() {
-		return None;
-	}
-
-	let Text = String::from_utf8_lossy(&Output.stdout);
-
-	let Version =
-		Text.lines().next()?.trim().trim_start_matches('v').to_string();
-
-	match Version.is_empty() {
-		true => None,
-
-		false => Some(Version),
-	}
 }
 
 #[cfg(test)]

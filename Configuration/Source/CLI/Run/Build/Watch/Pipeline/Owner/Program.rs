@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Name>) -> String`: resolves a bare command name through `PATH` and
-//!   `PATHEXT` so Windows finds `pnpm.cmd`; returns the name unchanged when no
-//!   candidate exists or on non-Windows.
+//! - `Fn(<Name>) -> String`: delegates to the shared
+//!   `Hosted::Environment::Toolchain::Search::Program` on Windows so a bare
+//!   command name resolves through `PATH` and `PATHEXT` (`pnpm.cmd`); returns
+//!   the name unchanged when no candidate exists or on non-Windows.
 //!
 //! ## Limits
 //!
@@ -17,29 +18,5 @@ pub(crate) fn Fn(Name:&str) -> String {
 		return Name.to_string();
 	}
 
-	let Some(Search) = std::env::var_os("PATH") else {
-		return Name.to_string();
-	};
-
-	let Extensions = std::env::var("PATHEXT")
-		.unwrap_or_else(|_| String::from(".COM;.EXE;.BAT;.CMD"));
-
-	for Directory in std::env::split_paths(&Search) {
-		for Extension in Extensions.split(';') {
-			let Extension = Extension.trim();
-
-			if Extension.is_empty() {
-				continue;
-			}
-
-			let Candidate = Directory
-				.join(format!("{Name}{}", Extension.to_ascii_lowercase()));
-
-			if Candidate.is_file() {
-				return Candidate.to_string_lossy().into_owned();
-			}
-		}
-	}
-
-	Name.to_string()
+	Hosted::Environment::Toolchain::Search::Program(Name)
 }
