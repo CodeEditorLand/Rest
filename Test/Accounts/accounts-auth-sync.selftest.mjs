@@ -371,6 +371,11 @@ Check("settings sync reads are truthful and stop/turnOff stay idempotent no-ops"
 	);
 	assert.match(
 		SyncRust,
+		/"userDataAutoSync:triggerSync"\s*=>\s*Some\(Ok\(Value::Null\)\)/,
+		"triggerSync must be a disabled no-op, not an unhandled rejection",
+	);
+	assert.match(
+		SyncRust,
 		/"userDataSyncMachines:getMachines"\s*=>\s*Some\(Ok\(json!\(\[\]\)\)\)/,
 	);
 });

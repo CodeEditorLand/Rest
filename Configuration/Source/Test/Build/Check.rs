@@ -57,6 +57,12 @@ pub struct Report {
 	/// Staged harness assets listed by the artifact.
 	pub Harness:usize,
 
+	/// Runnable extension-host test modules listed by the artifact.
+	pub Extension_Modules:usize,
+
+	/// Compiled/generated extension-host helper modules listed by the artifact.
+	pub Extension_Helpers:usize,
+
 	/// The artifact's recomputed content address.
 	pub Artifact_Digest:String,
 }
@@ -322,6 +328,112 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 		Problems.push(String::from("artifact: no harness array"));
 	}
 
+	let mut Extension_Modules_Count = 0usize;
+
+	let mut Extension_Helpers_Count = 0usize;
+
+	let mut Extension_Output_SHA:BTreeMap<String, String> = BTreeMap::new();
+
+	if let Some(Modules) = Artifact["extensions"]["modules"].as_array() {
+		for Each in Modules {
+			let Kind = Each["kind"].as_str().unwrap_or("");
+
+			if Kind == "test" {
+				Extension_Modules_Count += 1;
+			} else {
+				Extension_Helpers_Count += 1;
+			}
+
+			let Output = Each["output"].as_str().unwrap_or("");
+
+			let Output_SHA = Each["outputSHA256"].as_str().unwrap_or("");
+
+			let Output_Bytes = Each["outputBytes"].as_u64().unwrap_or(0);
+
+			if let Some(Module) = Each["module"].as_str() {
+				Extension_Output_SHA
+					.insert(Module.to_string(), Output_SHA.to_string());
+			}
+
+			let Extension = std::path::Path::new(Output)
+				.extension()
+				.and_then(|Each| Each.to_str())
+				.unwrap_or("");
+
+			if !matches!(Extension, "js" | "mjs" | "cjs") {
+				Problems.push(format!(
+					"extension module `{Output}`: output is not JavaScript"
+				));
+			}
+
+			match std::fs::read(Root.join(Output)) {
+				Ok(Bytes) => {
+					if Hosted::Digest::Bytes::Fn(&Bytes) != Output_SHA {
+						Problems.push(format!(
+							"extension module `{Output}`: output digest \
+							 mismatch"
+						));
+					}
+
+					if Bytes.len() as u64 != Output_Bytes {
+						Problems.push(format!(
+							"extension module `{Output}`: output byte length \
+							 mismatch"
+						));
+					}
+				},
+
+				Err(Why) => {
+					Problems.push(format!(
+						"extension module `{Output}`: cannot read output: \
+						 {Why}"
+					));
+				},
+			}
+		}
+	} else {
+		Problems.push(String::from("artifact: no extensions.modules array"));
+	}
+
+	for Section in ["fixtures", "runner"] {
+		if let Some(Files) = Artifact["extensions"][Section].as_array() {
+			for Each in Files {
+				let Path = Each["path"].as_str().unwrap_or("");
+
+				match std::fs::read(Root.join(Path)) {
+					Ok(Bytes) => {
+						if Hosted::Digest::Bytes::Fn(&Bytes)
+							!= Each["sha256"].as_str().unwrap_or("")
+						{
+							Problems.push(format!(
+								"extension {Section} `{Path}`: digest mismatch"
+							));
+						}
+
+						if Bytes.len() as u64
+							!= Each["bytes"].as_u64().unwrap_or(0)
+						{
+							Problems.push(format!(
+								"extension {Section} `{Path}`: byte length \
+								 mismatch"
+							));
+						}
+					},
+
+					Err(Why) => {
+						Problems.push(format!(
+							"extension {Section} `{Path}`: cannot read: {Why}"
+						));
+					},
+				}
+			}
+		} else {
+			Problems.push(format!(
+				"artifact: no extensions.{Section} array"
+			));
+		}
+	}
+
 	let Manifest_At = Out.join(super::Program::Manifest_Relative_Out);
 
 	match std::fs::read_to_string(&Manifest_At)
@@ -378,6 +490,56 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 					},
 				}
 			}
+
+			if Extension_Modules_Count > 0 || Extension_Helpers_Count > 0 {
+				match Manifest.get("extensions") {
+					Some(Extensions_Block) => {
+						let Manifest_Extension_Modules = Extensions_Block
+							["modules"]
+							.as_array()
+							.cloned()
+							.unwrap_or_default();
+
+						if Manifest_Extension_Modules.len()
+							!= Extension_Modules_Count
+						{
+							Problems.push(format!(
+								"manifest: {} extension module(s) listed, \
+								 artifact has {Extension_Modules_Count}",
+								Manifest_Extension_Modules.len()
+							));
+						}
+
+						for Each in &Manifest_Extension_Modules {
+							let Module =
+								Each["module"].as_str().unwrap_or("");
+
+							match (
+								Each["provenance"]["outputSHA256"].as_str(),
+								Extension_Output_SHA.get(Module),
+							) {
+								(Some(Recorded), Some(Expected))
+									if Recorded == Expected => {},
+
+								_ => {
+									Problems.push(format!(
+										"manifest extension module `{Module}`: \
+										 provenance outputSHA256 does not match \
+										 the artifact"
+									));
+								},
+							}
+						}
+					},
+
+					None => {
+						Problems.push(String::from(
+							"manifest: extension modules exist but no \
+							 extensions block is listed",
+						));
+					},
+				}
+			}
 		},
 
 		Err(Cause) => {
@@ -391,6 +553,8 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 	Ok(Report {
 		Artifact_Digest:Recomputed_Digest,
+		Extension_Helpers:Extension_Helpers_Count,
+		Extension_Modules:Extension_Modules_Count,
 		Fixtures:Fixtures_Count,
 		Harness:Harness_Count,
 		Helpers:Helpers_Count,

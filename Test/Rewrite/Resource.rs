@@ -7,5 +7,8 @@ pub mod Loader;
 #[path = "Resource/OutputFolder.rs"]
 pub mod OutputFolder;
 
+#[path = "Resource/TextAreaFocus.rs"]
+pub mod TextAreaFocus;
+
 #[path = "Resource/Worker.rs"]
 pub mod Worker;

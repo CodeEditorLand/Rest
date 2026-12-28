@@ -40,6 +40,20 @@
 //!   gating of `Test` and its `Server::Run::Fn` call site, the default-off
 //!   `TestBuild` target, Maintain's `TestStage` axis and the absence of
 //!   `Script/Test`/`LandTestMode` in package lifecycle hooks hold.
+//! - `ExtensionStage`: `Test::Build::Run::Fn_With` on a synthetic tree with
+//!   extension sources compiles the extension tests to CommonJS (Rolldown
+//!   preserved modules), keeps product sibling imports external, stages the
+//!   `vscode-api-tests` tree and the upstream CommonJS runner closure, records
+//!   manifest/artifact/certificate rows and provenance, is deterministic and
+//!   cache-reusing, and detects staged-output tampering read-only; a template
+//!   literal containing `import`/`export` text is valid CommonJS while real
+//!   static ESM declarations are still flagged.
+//! - `ExtensionInventory`: read-only inventory of the pinned upstream
+//!   extension-host suites (8 suites, 119 `.test.ts`, 135 compiled `.ts`
+//!   modules, 1,156 static test definitions, 162 static suite definitions,
+//!   CommonJS `test/package.json` and runner closure); when the Rest target
+//!   carries the staged extension outputs, every one of the 119 runnable
+//!   `*.test.js` outputs and its helpers must parse without static ESM syntax.
 //! - `MUST` run only with the `TestStage` feature: the target declares
 //!   `required-features = ["TestStage"]` in `Element/Rest/Cargo.toml`, so a
 //!   default `cargo test -p Rest` never compiles this target or the `Test`
@@ -99,3 +113,9 @@ pub mod CheckDetectsDrift;
 
 #[path = "TestBuild/GatingIsDefaultOff.rs"]
 pub mod GatingIsDefaultOff;
+
+#[path = "TestBuild/ExtensionStage.rs"]
+pub mod ExtensionStage;
+
+#[path = "TestBuild/ExtensionInventory.rs"]
+pub mod ExtensionInventory;

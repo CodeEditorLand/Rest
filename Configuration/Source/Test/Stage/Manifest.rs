@@ -21,6 +21,11 @@
 //!   writing. `runtime.available` is false with a reason when the test-only
 //!   package the module needs was not staged (`Stage::Runtime::Report::
 //!   Unavailable`).
+//! - `Render_With(<...same>, <Extensions>)`: the same render with the additive
+//!   `extensions` block supplied by `Test::Build::Extension::Manifest_Value`
+//!   (extension-host suites, CommonJS test/helper/generated rows, fixtures,
+//!   runner closure, per-module provenance and `runtime.available`). `Render`
+//!   and `Fn` stay the unit-only entry points with their existing signatures.
 //! - `Fn(<...same without Build...>) -> anyhow::Result<usize>`: renders without
 //!   a build block and writes `<Out>/vs/land-test/manifest.json` atomically
 //!   through `Hosted::File::WriteAtomic::Fn`; returns the module count.
@@ -28,6 +33,9 @@
 //!   renders with the build block, writes atomically, and returns `(module
 //!   count, written text)` so `Test::Build::Artifact::Write` can record the
 //!   manifest SHA-256 in the certificate without re-reading the file.
+//! - `Fn_With_Build_And_Extensions(<...>, <Build>, <Extensions>)`: renders the
+//!   build block and the extension block together, writes atomically and
+//!   returns the same `(count, text)` pair.
 //! - `MUST` write the manifest atomically and last through
 //!   `Hosted::File::WriteAtomic::Fn`, so a reader never observes a half-written
 //!   manifest and a failed write leaves no committed file.
@@ -76,7 +84,8 @@ pub struct Build_Info {
 	pub Plan_Digest:String,
 }
 
-/// Render the manifest text without writing it; returns `(text, module count)`.
+/// Render the unit manifest text without writing it; returns
+/// `(text, module count)`.
 pub fn Render(
 	Out:&str,
 
@@ -93,6 +102,40 @@ pub fn Render(
 	Unavailable:&std::collections::BTreeMap<String, String>,
 
 	Build:Option<&Build_Info>,
+) -> anyhow::Result<(String, usize)> {
+	Render_With(
+		Out,
+		Source,
+		Roots,
+		Selector,
+		Report,
+		Harness,
+		Unavailable,
+		Build,
+		None,
+	)
+}
+
+/// Render the manifest text with the additive `extensions` block when given;
+/// returns `(text, module count)`.
+pub fn Render_With(
+	Out:&str,
+
+	Source:&str,
+
+	Roots:&[String],
+
+	Selector:&str,
+
+	Report:&super::Compile::Report,
+
+	Harness:&[&str],
+
+	Unavailable:&std::collections::BTreeMap<String, String>,
+
+	Build:Option<&Build_Info>,
+
+	Extensions:Option<&serde_json::Value>,
 ) -> anyhow::Result<(String, usize)> {
 	let mut Modules:BTreeMap<String, serde_json::Value> = BTreeMap::new();
 
@@ -255,6 +298,10 @@ pub fn Render(
 		});
 	}
 
+	if let Some(Block) = Extensions {
+		Manifest["extensions"] = Block.clone();
+	}
+
 	let Text = format!("{}\n", serde_json::to_string_pretty(&Manifest)?);
 
 	Ok((Text, Count))
@@ -320,6 +367,44 @@ pub fn Fn_With_Build(
 		Harness,
 		Unavailable,
 		Some(Build),
+	)?;
+
+	Write(Out, &Text)?;
+
+	Ok((Count, Text))
+}
+
+/// Render with the build provenance block and the additive extension-host
+/// test block, write atomically, and return the module count and text.
+pub fn Fn_With_Build_And_Extensions(
+	Out:&str,
+
+	Source:&str,
+
+	Roots:&[String],
+
+	Selector:&str,
+
+	Report:&super::Compile::Report,
+
+	Harness:&[&str],
+
+	Unavailable:&std::collections::BTreeMap<String, String>,
+
+	Build:&Build_Info,
+
+	Extensions:&serde_json::Value,
+) -> anyhow::Result<(usize, String)> {
+	let (Text, Count) = Render_With(
+		Out,
+		Source,
+		Roots,
+		Selector,
+		Report,
+		Harness,
+		Unavailable,
+		Some(Build),
+		Some(Extensions),
 	)?;
 
 	Write(Out, &Text)?;

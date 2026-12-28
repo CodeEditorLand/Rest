@@ -32,8 +32,14 @@
  *   `IFileService.copy`; `getManifest` downloads the VSIX and calls
  *   `extensions:getManifest`; `getExtensionsControlManifest` uses
  *   `extensions:getExtensionsControlManifest`.
- * - `MUST` fall back gracefully when the host invoke is absent or a handler
- *   fails: `query` returns an empty pager, `getExtensions` returns `[]`,
+ * - `MUST` keep upstream behaviour when the host invoke is absent (browser
+ *   unit tests, Node CLI, or any non-hosted consumer): every overridden
+ *   network method delegates to the copied upstream implementation
+ *   (`super.query`, `super.getExtensions`, `super.getManifest`, ...), so the
+ *   caller's `IRequestService`, marketplace deprecation parsing, control
+ *   manifest and authorization rules run unchanged.
+ * - `MUST` fall back gracefully when a handler fails while the host invoke is
+ *   installed: `query` returns an empty pager, `getExtensions` returns `[]`,
  *   `getManifest` returns `null`, and `isEnabled` reports `true` whenever the
  *   Land host invoke is installed (Mountain serves the gallery routes
  *   independently of `product.json`); only a host without the invoke falls
@@ -120,10 +126,10 @@
  *   `extensions:install` policy (`LAND_EXTENSION_TRUST_ANCHOR_SHA256` or
  *   product.json `extensionsGallery.trustedSignerSHA256` pins); this provider
  *   only reports the registry-published `isSigned`/signature asset.
- * - In a process without the Land host invoke (the Node CLI/server consumers
- *   of `ExtensionGalleryServiceWithNoStorageService`), `isEnabled` falls back
- *   to the manifest check while the Mountain-backed methods return empty
- *   results.
+ * - In a process without the Land host invoke (browser unit tests and the Node
+ *   CLI/server consumers of `ExtensionGalleryServiceWithNoStorageService`),
+ *   the whole service is the upstream network-backed implementation: `isEnabled`
+ *   uses the manifest check and every network method uses `IRequestService`.
  */
 
 /*! LAND_SUBSTITUTE_GALLERY */
@@ -242,6 +248,13 @@ const MountainInvoke = async (Method, Params) => {
 		params: Params,
 	});
 };
+
+/**
+ * Whether the Mountain host invoke is installed. Land's runtime installs it
+ * and the gallery is served by Mountain; browser unit tests and the Node CLI
+ * have no host, so the upstream network implementation must run unchanged.
+ */
+const HasHostInvoke = () => typeof FindInvoke() === "function";
 
 /** The extension's `publisher.name` identifier, from either shape. */
 const IdentifierOf = (Value) => {
@@ -714,6 +727,10 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 	}
 
 	async query(options, token) {
+		if (!HasHostInvoke()) {
+			return await super.query(options, token);
+		}
+
 		const Text = typeof options?.text === "string" ? options.text : "";
 
 		const PageSize =
@@ -815,6 +832,10 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 	}
 
 	async getExtensions(extensionInfos, arg1, arg2) {
+		if (!HasHostInvoke()) {
+			return await super.getExtensions(extensionInfos, arg1, arg2);
+		}
+
 		const Infos = Array.isArray(extensionInfos) ? extensionInfos : [];
 
 		const IDs = Infos.map(IdentifierOf).filter(Boolean);
@@ -906,6 +927,15 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 		productVersion,
 	) {
+		if (!HasHostInvoke()) {
+			return await super.isExtensionCompatible(
+				extension,
+				includePreRelease,
+				targetPlatform,
+				productVersion,
+			);
+		}
+
 		const Platforms = Array.isArray(extension?.allTargetPlatforms)
 			? extension.allTargetPlatforms
 			: [TargetPlatform.UNIVERSAL];
@@ -961,6 +991,15 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 		productVersion,
 	) {
+		if (!HasHostInvoke()) {
+			return await super.getCompatibleExtension(
+				extension,
+				includePreRelease,
+				targetPlatform,
+				productVersion,
+			);
+		}
+
 		if (
 			await this.isExtensionCompatible(
 				extension,
@@ -1133,6 +1172,10 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 		targetPlatform,
 	) {
+		if (!HasHostInvoke()) {
+			return await super.getAllVersions(extensionIdentifier);
+		}
+
 		const ID = IdentifierOf(extensionIdentifier);
 
 		if (!ID) return [];
@@ -1157,6 +1200,14 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 		targetPlatform,
 	) {
+		if (!HasHostInvoke()) {
+			return await super.getAllCompatibleVersions(
+				extensionIdentifier,
+				includePreRelease,
+				targetPlatform,
+			);
+		}
+
 		const ID = IdentifierOf(extensionIdentifier);
 
 		if (!ID) return [];
@@ -1244,6 +1295,10 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 	}
 
 	async download(extension, location, operation) {
+		if (!HasHostInvoke()) {
+			return await super.download(extension, location, operation);
+		}
+
 		const ID = IdentifierOf(extension);
 
 		if (!ID) {
@@ -1318,6 +1373,10 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 	}
 
 	async downloadSignatureArchive(extension, location, token) {
+		if (!HasHostInvoke()) {
+			return await super.downloadSignatureArchive(extension, location);
+		}
+
 		const Signature = extension?.assets?.signature;
 
 		const URL =
@@ -1410,11 +1469,19 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 	}
 
 	async reportStatistic(publisher, name, version, type) {
+		if (!HasHostInvoke()) {
+			return await super.reportStatistic(publisher, name, version, type);
+		}
+
 		// Mountain exposes no statistics handler; the workbench treats this as
 		// best-effort telemetry.
 	}
 
 	async getReadme(extension, token) {
+		if (!HasHostInvoke()) {
+			return await super.getReadme(extension, token);
+		}
+
 		return await this.FetchText(
 			extension,
 
@@ -1427,6 +1494,10 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 	}
 
 	async getManifest(extension, token) {
+		if (!HasHostInvoke()) {
+			return await super.getManifest(extension, token);
+		}
+
 		const ID = IdentifierOf(extension);
 
 		if (!ID) return null;
@@ -1483,6 +1554,10 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 	}
 
 	async getChangelog(extension, token) {
+		if (!HasHostInvoke()) {
+			return await super.getChangelog(extension, token);
+		}
+
 		return await this.FetchText(
 			extension,
 
@@ -1495,6 +1570,10 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 	}
 
 	async getCoreTranslation(extension, languageId, token) {
+		if (!HasHostInvoke()) {
+			return await super.getCoreTranslation(extension, languageId);
+		}
+
 		const Locale = String(languageId ?? "").toUpperCase();
 
 		if (!Locale) return null;
@@ -1574,6 +1653,10 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 	}
 
 	async getExtensionsControlManifest() {
+		if (!HasHostInvoke()) {
+			return await super.getExtensionsControlManifest();
+		}
+
 		try {
 			const Manifest = await MountainInvoke(
 				"extensions:getExtensionsControlManifest",

@@ -398,6 +398,84 @@ async fn Nested_Server_Subproject_Compiles_As_Esm() {
 	);
 }
 
+/// An upstream `"type": "module"` extension (`github`) keeps its per-file
+/// `out/` tree as ESM: static imports, `export`, `import.meta.url` and
+/// `createRequire(import.meta.url)` survive, and the ESM tree is cached like a
+/// CommonJS tree instead of being repaired to CommonJS.
+#[tokio::test]
+async fn TypeModule_Extension_Keeps_Esm_Entry_With_Import_Meta() {
+	let F = Fixture::New(
+		"github",
+		r#"{"name":"github","publisher":"vscode","version":"0.0.1","type":"module","main":"./out/extension.js"}"#,
+		&[
+			(
+				"extension.ts",
+				"import { createRequire } from \"node:module\";\n\
+				 import { TelemetryReporter } from \"@vscode/extension-telemetry\";\n\
+				 export const GitHub = createRequire(import.meta.url)(\"@vscode/internal-github\");\n\
+				 export function activate() { return new TelemetryReporter(\"key\"); }\n",
+			),
+			("util.ts", "export const Helper = 1;\n"),
+		],
+	);
+
+	F.Compile().await;
+
+	let Out = F.Extension("github").join("out");
+
+	let Entry = Out.join("extension.js");
+
+	let Text = std::fs::read_to_string(&Entry).expect("read ESM entry");
+
+	assert!(
+		Text.contains("import.meta.url"),
+		"type-module entry keeps import.meta.url: {Text}"
+	);
+
+	assert!(
+		Text.contains("createRequire"),
+		"type-module entry keeps createRequire: {Text}"
+	);
+
+	assert!(
+		Text.contains("@vscode/extension-telemetry"),
+		"type-module entry keeps the named telemetry import: {Text}"
+	);
+
+	assert!(
+		Text.lines().any(|Line| Line.trim_start().starts_with("export ")),
+		"type-module entry stays ESM: {Text}"
+	);
+
+	assert!(
+		!Text.contains("require(\"./util") && !Text.contains("require('./util"),
+		"type-module sibling is not converted to CommonJS: {Text}"
+	);
+
+	assert!(Out.join("util.js").is_file(), "type-module sibling is emitted");
+
+	assert!(
+		!Out.join("_virtual/_rolldown/runtime.js").exists(),
+		"no CommonJS conversion helper is emitted for the ESM tree"
+	);
+
+	let Before = F.Context.Stats();
+
+	F.Compile().await;
+
+	assert_eq!(
+		F.Context.Stats().Hits,
+		Before.Hits + 1,
+		"the ESM tree is cached"
+	);
+
+	assert_eq!(
+		std::fs::read_to_string(&Entry).expect("reread ESM entry"),
+		Text,
+		"the cached ESM tree is left unchanged"
+	);
+}
+
 #[tokio::test]
 async fn Stale_Prebuilt_Esm_Without_Source_Is_Still_Converted() {
 	let F =
@@ -556,5 +634,52 @@ async fn Tree_With_Test_All_Harness_Is_Cached() {
 	assert_eq!(
 		Stats.Hits, 1,
 		"a tree containing test-all.ts hits its cache row on the second run"
+	);
+}
+
+#[test]
+fn Git_Worktree_Adaptation_Is_Applied_Once_And_Rejects_Missing_Anchor() {
+	let Root = tempfile::tempdir().expect("tempdir");
+
+	let Out = Root.path().join("git").join("out");
+
+	std::fs::create_dir_all(&Out).expect("out dir");
+
+	let File = Out.join("git.js");
+
+	let Original = "async deleteWorktree(path, options) {\n\t\tconst args = \
+		[\"worktree\", \"remove\"];\n\t\tif (options?.force) {\n\t\t\t\
+		args.push(\"--force\");\n\t\t}\n\t\targs.push(path);\n\t\tawait \
+		this.exec(args);\n\t}\n";
+
+	std::fs::write(&File, Original).expect("write git.js");
+
+	Adapt_Git_Worktree(Root.path()).expect("adapts the staged module");
+
+	let Once = std::fs::read_to_string(&File).expect("read adapted git.js");
+
+	assert!(Once.contains("LAND_GIT_WORKTREE_RETRY"));
+
+	assert!(Once.contains("maxRetries: 40"));
+
+	assert!(!Once.contains("await this.exec(args);\n\t}\n"));
+
+	assert!(Once.contains("if (options?.force) {\n\t\t\targs.push(\"--force\");\n\t\t}"));
+
+	Adapt_Git_Worktree(Root.path()).expect("second adaptation is idempotent");
+
+	assert_eq!(std::fs::read_to_string(&File).expect("read again"), Once);
+
+	std::fs::write(&File, "export const Unrelated = true;\n")
+		.expect("write unrelated");
+
+	assert!(
+		Adapt_Git_Worktree(Root.path()).is_err(),
+		"missing anchor fails loudly"
+	);
+
+	assert_eq!(
+		std::fs::read_to_string(&File).expect("read unrelated"),
+		"export const Unrelated = true;\n"
 	);
 }

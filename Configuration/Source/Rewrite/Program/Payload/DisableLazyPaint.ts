@@ -63,6 +63,15 @@
 
 		Land[Marker] = true;
 
+		// The stylesheet is gated behind `html.land-runtime` so browser unit
+		// tests (which never run this payload) keep upstream's lazy-paint
+		// containment and hit-testing behaviour.
+		try {
+			if (typeof document !== "undefined") {
+				document.documentElement.classList.add("land-runtime");
+			}
+		} catch {}
+
 		const Base = (): string => {
 			try {
 				const Root = (globalThis as any)._VSCODE_FILE_ROOT;

@@ -17,6 +17,12 @@
  * editor, the cursor blinks, but typing doesn't work" because the
  * click never reached the editor in the first place.
  *
+ * Runtime-only: every selector is gated behind `html.land-runtime`, the
+ * class the payload adds to the document element when the workbench boots.
+ * Browser unit tests render workbench markup into a stock document without
+ * that class, so they observe upstream's own pointer-events, visibility and
+ * transition rules instead of these Tauri-runtime overrides.
+ *
  * The minimum-viable rule is `pointer-events: auto` on the SHELLS the
  * workbench draws inside (parts + their content containers + the
  * visible-by-default activity / status bars). That alone defends
@@ -25,12 +31,12 @@
  * alone - the workbench manages those itself.
  */
 
-.monaco-workbench .part,
-.monaco-workbench .part > .content,
-.monaco-workbench .part > .title,
-.monaco-workbench .activitybar,
-.monaco-workbench .statusbar,
-.monaco-workbench .titlebar {
+html.land-runtime .monaco-workbench .part,
+html.land-runtime .monaco-workbench .part > .content,
+html.land-runtime .monaco-workbench .part > .title,
+html.land-runtime .monaco-workbench .activitybar,
+html.land-runtime .monaco-workbench .statusbar,
+html.land-runtime .monaco-workbench .titlebar {
 	pointer-events: auto !important;
 }
 
@@ -39,12 +45,12 @@
  * bundled-electron entry leaks `display: flex` onto a `.hidden` part,
  * this rule re-asserts the intent. */
 
-.monaco-workbench .part.hidden,
-.monaco-workbench .part.empty,
-.monaco-workbench .composite.hidden,
-.monaco-workbench .panel.hidden,
-.monaco-workbench .pane.hidden,
-.monaco-workbench .viewlet.hidden {
+html.land-runtime .monaco-workbench .part.hidden,
+html.land-runtime .monaco-workbench .part.empty,
+html.land-runtime .monaco-workbench .composite.hidden,
+html.land-runtime .monaco-workbench .panel.hidden,
+html.land-runtime .monaco-workbench .pane.hidden,
+html.land-runtime .monaco-workbench .viewlet.hidden {
 	display: none !important;
 }
 
@@ -55,10 +61,10 @@
  * (suggest, hover) free to animate with their own timing avoids a
  * perceived "snap" mid-popup. */
 
-.monaco-workbench .part,
-.monaco-workbench .activitybar,
-.monaco-workbench .statusbar,
-.monaco-workbench .titlebar {
+html.land-runtime .monaco-workbench .part,
+html.land-runtime .monaco-workbench .activitybar,
+html.land-runtime .monaco-workbench .statusbar,
+html.land-runtime .monaco-workbench .titlebar {
 	transition-duration: 0s !important;
 	animation-duration: 0s !important;
 }
@@ -73,15 +79,15 @@
  * their label and every row shows the check-column codicon.
  * Visibility and opacity belong to the workbench. */
 
-.monaco-workbench .monaco-inputbox,
-.monaco-workbench .monaco-inputbox > .ibwrapper,
-.monaco-workbench .monaco-inputbox input,
-.monaco-workbench .monaco-inputbox textarea,
-.monaco-workbench .monaco-findInput,
-.monaco-workbench .monaco-action-bar,
-.monaco-workbench .action-item,
-.monaco-workbench .action-label,
-.monaco-workbench .codicon {
+html.land-runtime .monaco-workbench .monaco-inputbox,
+html.land-runtime .monaco-workbench .monaco-inputbox > .ibwrapper,
+html.land-runtime .monaco-workbench .monaco-inputbox input,
+html.land-runtime .monaco-workbench .monaco-inputbox textarea,
+html.land-runtime .monaco-workbench .monaco-findInput,
+html.land-runtime .monaco-workbench .monaco-action-bar,
+html.land-runtime .monaco-workbench .action-item,
+html.land-runtime .monaco-workbench .action-label,
+html.land-runtime .monaco-workbench .codicon {
 	pointer-events: auto !important;
 }
 
@@ -98,12 +104,12 @@
  * specific selectors so we don't blanket-fix unrelated `<textarea>`
  * elements outside Monaco. */
 
-.monaco-workbench .monaco-editor,
-.monaco-workbench .monaco-editor .overflow-guard,
-.monaco-workbench .monaco-editor .monaco-scrollable-element,
-.monaco-workbench .monaco-editor .lines-content,
-.monaco-workbench .monaco-editor .view-lines,
-.monaco-workbench .monaco-editor .inputarea {
+html.land-runtime .monaco-workbench .monaco-editor,
+html.land-runtime .monaco-workbench .monaco-editor .overflow-guard,
+html.land-runtime .monaco-workbench .monaco-editor .monaco-scrollable-element,
+html.land-runtime .monaco-workbench .monaco-editor .lines-content,
+html.land-runtime .monaco-workbench .monaco-editor .view-lines,
+html.land-runtime .monaco-workbench .monaco-editor .inputarea {
 	pointer-events: auto !important;
 }
 
@@ -115,6 +121,40 @@
  * runtime; resetting them via CSS would lock the textarea out of
  * input. Limit ourselves to `pointer-events`. */
 
-.monaco-workbench .monaco-editor textarea.inputarea {
+html.land-runtime .monaco-workbench .monaco-editor textarea.inputarea {
 	pointer-events: auto !important;
+}
+
+/* Accessibility parity for pinned upstream VS Code 1.152 defaults.
+ *
+ * Getting-started level labels use upstream `descriptionForeground`
+ * (#8C8C8C in Dark 2026), which measures 3.59:1 on the highlighted tile
+ * (#2B383E = 16% button.background over welcomePage.tileBackground). Use the
+ * theme foreground instead: 6.57:1 on the highlighted tile and 7.70:1 on the
+ * plain tile in Dark 2026, and high contrast in Light 2026.
+ */
+
+html.land-runtime .monaco-workbench .gettingStartedContainer .gettingStartedSlide .getting-started-category .category-levels {
+	color: var(--vscode-foreground) !important;
+}
+
+/* The untrusted-workspace `Restricted Mode` status bar entry is upstream
+ * `kind: 'prominent'`. Dark 2026 uses #3994BC for both prominentBackground
+ * and prominentHoverBackground with #FFFFFF text, measuring 3.42:1. Scope the
+ * override to the Dark 2026 theme class so other themes keep their own
+ * prominent palette; #297AA0 is 4.79:1 and #2B7DA3 is 4.60:1 with white. */
+
+html.land-runtime .monaco-workbench.vs-dark.vscode-theme-defaults-themes-2026-dark-json .part.statusbar > .items-container > .statusbar-item.prominent-kind {
+	color: #ffffff !important;
+	background-color: #297aa0 !important;
+}
+
+html.land-runtime .monaco-workbench.vs-dark.vscode-theme-defaults-themes-2026-dark-json .part.statusbar > .items-container > .statusbar-item.prominent-kind a:active:not(.disabled) {
+	color: #ffffff !important;
+	background-color: #297aa0 !important;
+}
+
+html.land-runtime .monaco-workbench.vs-dark.vscode-theme-defaults-themes-2026-dark-json .part.statusbar > .items-container > .statusbar-item.prominent-kind:not(.compact-right):not(.compact-left) a:hover:not(.disabled) {
+	color: #ffffff !important;
+	background-color: #2b7da3 !important;
 }

@@ -10,7 +10,7 @@
  * - `send(<Channel>, ...<Args>)`: `vscode:hello` answers with Initialize (200); `vscode:message` parses an `ArrayBuffer` or view as binary IPC; `vscode:createSharedProcessChannelConnection` serves the shared-process port; `vscode:toggleDevTools`/`vscode:openDevTools`/`vscode:reloadWindow` forward to their real `nativeHost:*` handlers; any other `vscode:*` channel is dropped; a `prefix:method` channel is forwarded fire-and-forget to `MountainIPCInvoke`.
  * - `invoke(<Channel>, ...<Args>) -> Promise<T>`: `vscode:fetchShellEnv` resolves through the direct `process_get_shell_env` command; `vscode:notifyZoomLevel` forwards a finite numeric level to `window:setZoom` (an absent/non-numeric level is a no-op); any other `vscode:*` channel and any channel without `:` resolves `undefined`; a `prefix:method` channel calls `MountainIPCInvoke`.
  * - `sendSync(<Channel>, ...<Args>) -> undefined`: not synchronous; always returns `undefined`.
- * - Binary IPC loopback: a `(channel, method)` pair is routed through `ResolveRoute` to `<prefix>:<method>` and invoked with positional params, answering PromiseSuccess (201) / PromiseError (202); a pair with no route falls back to `StubChannels`, and with the stub table now empty (`StubRows = []`) an absent stub answers PromiseError (202) naming the channel and method instead of a synthetic success; EventListen (102) subscribes to `ChannelEventBridge` plus the local extra event rows (`localFilesystem.fileChange` → `sky://vfs/fileChange` and `localPty.onDidChangeProperty` → `sky://terminal/property-changed`) and emits EventFire (204); EventDispose (103) releases the subscription; PromiseCancel (101) marks the request id cancelled so the late PromiseSuccess/PromiseError frame is dropped instead of emitted.
+ * - Binary IPC loopback: a `(channel, method)` pair is routed through `ResolveRoute` to `<prefix>:<method>` and invoked with positional params, answering PromiseSuccess (201) / PromiseError (202); a pair with no route falls back to `StubChannels`, and with the stub table now empty (`StubRows = []`) an absent stub answers PromiseError (202) naming the channel and method instead of a synthetic success; EventListen (102) subscribes to `ChannelEventBridge` (Wind's generated channel-event table, including the extension, VFS watcher and terminal property-changed rows) and emits EventFire (204); EventDispose (103) releases the subscription; PromiseCancel (101) marks the request id cancelled so the late PromiseSuccess/PromiseError frame is dropped instead of emitted.
  * - File-system channel adaptation: `localFilesystem`/`file` `watch` calls pass VS Code's `[sessionId, requestId, resource, options]` through to Mountain's `file:watch` (which returns a session-scoped `<sessionId>:<requestId>` handle for that shape), and the returned watcher handle is remembered per `requestId`; `unwatch([sessionId, requestId])` sends the remembered handle, and `unwatch([handle])` passes the handle through.
  * - `sharedProcessTunnel` has no registry prefix; its `createTunnel`/`startTunnel`/`setAddress`/`setTunnelInUse`/`destroyTunnel` methods map to Mountain's `process:*` tunnel handlers.
  * - `localFilesystem.fileChange` payloads `{ handle, kind, path }` are reshaped to `IFileChange[]` (`{ resource: { scheme: "file", path }, type }`) and filtered by the `EventListen` argument (a sessionId or handle: payload `sessionId` must equal it, payload `handle` must equal it or start with `<token>:`); `localPty.onDidChangeProperty` payloads `{ id, property, value }` are reshaped to `{ id, property: { type, value } }`.
@@ -30,6 +30,8 @@
 // ============================================================================
 // Imports
 // ============================================================================
+
+import DecodeBase64 from "../../../../../Common/TypeScript/Function/DecodeBase64.js";
 
 import ChannelEventBridge from "@codeeditorland/wind/Target/IPC/ChannelEvent.js";
 
@@ -278,15 +280,11 @@ function DecodeWireBuffer(Value: unknown): Uint8Array | null {
 	if (Array.isArray(Value)) return new Uint8Array(Value as number[]);
 
 	if (typeof Value === "string") {
-		const Binary = atob(Value);
+		const Decoded = DecodeBase64(Value);
 
-		const Bytes = new Uint8Array(Binary.length);
+		if (!Decoded) throw new Error("IPCRenderer:Base64DecodeFailed");
 
-		for (let Index = 0; Index < Binary.length; Index++) {
-			Bytes[Index] = Binary.charCodeAt(Index);
-		}
-
-		return Bytes;
+		return Decoded;
 	}
 
 	if (Value instanceof Uint8Array) return Value;
@@ -540,307 +538,6 @@ function RecordWatchHandle(Body: unknown, Result: unknown): void {
 	}
 }
 
-/** Extract the watcher filter token from a channel `listen` argument. */
-function WatchFilterToken(Argument: unknown): string | undefined {
-	if (typeof Argument === "string" && Argument) return Argument;
-
-	if (typeof Argument === "number") return String(Argument);
-
-	if (Array.isArray(Argument)) {
-		return WatchFilterToken(Argument[0]);
-	}
-
-	if (Argument && typeof Argument === "object") {
-		const Obj = Argument as { handle?: unknown; sessionId?: unknown };
-
-		if (typeof Obj.handle === "string" && Obj.handle) return Obj.handle;
-
-		if (typeof Obj.handle === "number") return String(Obj.handle);
-
-		if (typeof Obj.sessionId === "string" && Obj.sessionId)
-			return Obj.sessionId;
-	}
-
-	return undefined;
-}
-
-/** Whether a file-change payload belongs to the watcher/session `Argument` names. */
-function MatchesWatchFilter(
-	Payload: { handle?: unknown; sessionId?: unknown },
-
-	Argument: unknown,
-): boolean {
-	const Token = WatchFilterToken(Argument);
-
-	if (!Token) return true;
-
-	if (
-		typeof Payload.sessionId === "string" ||
-		typeof Payload.sessionId === "number"
-	) {
-		return String(Payload.sessionId) === Token;
-	}
-
-	const Handle =
-		typeof Payload.handle === "string"
-			? Payload.handle
-			: typeof Payload.handle === "number"
-				? String(Payload.handle)
-				: undefined;
-
-	if (Handle === undefined) return true;
-
-	return Handle === Token || Handle.startsWith(`${Token}:`);
-}
-
-/** Map a `sky://vfs/fileChange` payload to VS Code's `IFileChange[]`. */
-function MapFileChanges(Payload: unknown, Argument?: unknown): unknown {
-	if (!Payload || typeof Payload !== "object") return undefined;
-
-	const Obj = Payload as {
-		changes?: unknown;
-
-		handle?: unknown;
-
-		kind?: unknown;
-
-		path?: unknown;
-
-		sessionId?: unknown;
-	};
-
-	if (!MatchesWatchFilter(Obj, Argument)) return undefined;
-
-	if (Array.isArray(Obj.changes)) return Obj.changes;
-
-	if (typeof Obj.path !== "string") return undefined;
-
-	const Kind = typeof Obj.kind === "string" ? Obj.kind.toLowerCase() : "";
-
-	// VS Code's FileChangeType: UPDATED = 0, ADDED = 1, DELETED = 2.
-	const Type =
-		Kind === "change" || Kind === "updated"
-			? 0
-			: Kind === "create" || Kind === "created" || Kind === "added"
-				? 1
-				: Kind === "delete" || Kind === "deleted"
-					? 2
-					: undefined;
-
-	if (Type === undefined) return undefined;
-
-	let Path = Obj.path.replace(/\\/g, "/");
-
-	if (/^[A-Za-z]:\//.test(Path)) {
-		Path = `/${Path}`;
-	}
-
-	return [{ resource: { path: Path, scheme: "file" }, type: Type }];
-}
-
-/** Numeric Mountain terminal property ids mapped to VS Code's string enum. */
-const TerminalPropertyNames: Record<number, string> = {
-	0: "cwd",
-
-	2: "title",
-
-	3: "title",
-
-	4: "resolvedShellLaunchConfig",
-
-	5: "shellType",
-};
-
-/** Map `sky://terminal/property-changed` to `IPtyService.onDidChangeProperty`. */
-function MapProcessProperty(Payload: unknown): unknown {
-	if (!Payload || typeof Payload !== "object") return undefined;
-
-	const Obj = Payload as {
-		id?: unknown;
-
-		property?: unknown;
-
-		value?: unknown;
-	};
-
-	if (typeof Obj.id !== "number") return undefined;
-
-	if (Obj.property && typeof Obj.property === "object") {
-		const Property = Obj.property as { type?: unknown; value?: unknown };
-
-		if (typeof Property.type === "string") {
-			return {
-				id: Obj.id,
-
-				property: { type: Property.type, value: Property.value },
-			};
-		}
-
-		return undefined;
-	}
-
-	if (typeof Obj.property === "number") {
-		const Type = TerminalPropertyNames[Obj.property];
-
-		if (!Type) return undefined;
-
-		return { id: Obj.id, property: { type: Type, value: Obj.value } };
-	}
-
-	if (typeof Obj.property === "string") {
-		return {
-			id: Obj.id,
-
-			property: { type: Obj.property, value: Obj.value },
-		};
-	}
-
-	return undefined;
-}
-
-/** Normalize an extension identifier (`string` or `{ id }`) to `{ id }`. */
-function ExtensionIdentifier(Value: unknown): { id: string } | undefined {
-	if (typeof Value === "string" && Value) return { id: Value };
-
-	if (Value && typeof Value === "object") {
-		const ID = (Value as { id?: unknown }).id;
-
-		if (typeof ID === "string" && ID) return { id: ID };
-	}
-
-	return undefined;
-}
-
-/**
- * The profile `extensions.json` resource the workbench's
- * `ProfileAwareExtensionManagementChannelClient` compares an event's
- * `profileLocation` against. Mountain echoes the `profileLocation` the
- * install/uninstall call carried (the workbench sends the current profile's
- * `extensionsResource`); this fallback matches the default profile
- * (`vscode-userdata:/User/extensions.json`) for callers that send none.
- */
-const DefaultProfileExtensionsResource = {
-	$mid: 1,
-
-	authority: "",
-
-	fragment: "",
-
-	path: "/User/extensions.json",
-
-	query: "",
-
-	scheme: "vscode-userdata",
-};
-
-/**
- * The `profileLocation` a channel event should carry as URI components:
- * Mountain's echoed `profileLocation` when present, else the default profile.
- * `undefined` would make the profile-aware channel client drop the event
- * before `ExtensionsWorkbenchService` ever sees it.
- */
-function ProfileLocationOf(Obj: { profileLocation?: unknown }): unknown {
-	const Location = Obj.profileLocation;
-
-	return Location && typeof Location === "object"
-		? Location
-		: DefaultProfileExtensionsResource;
-}
-
-/** Map `sky://extensions/installed` to `InstallExtensionEvent`. */
-function MapInstallExtensionEvent(Payload: unknown): unknown {
-	if (!Payload || typeof Payload !== "object") return undefined;
-
-	const Obj = Payload as {
-		identifier?: unknown;
-
-		location?: unknown;
-
-		profileLocation?: unknown;
-
-		version?: unknown;
-	};
-
-	const Identifier = ExtensionIdentifier(Obj.identifier);
-
-	if (!Identifier) return undefined;
-
-	return {
-		identifier: Identifier,
-
-		profileLocation: ProfileLocationOf(Obj),
-
-		source: typeof Obj.location === "string" ? Obj.location : undefined,
-
-		version: typeof Obj.version === "string" ? Obj.version : undefined,
-	};
-}
-
-/**
- * Map `sky://extensions/installed` to `readonly InstallExtensionResult[]`.
- *
- * The result MUST carry `local` (the full `ILocalExtension` envelope Mountain
- * installed): `ExtensionsWorkbenchService.onDidInstallExtensions` adds the
- * extension to `installed` only from `event.local`, and its
- * `waitAndGetInstalledExtension` waits for that entry. `profileLocation` MUST
- * be the URI components of the current profile's `extensions.json`, otherwise
- * `ProfileAwareExtensionManagementChannelClient.filterEvent` drops the event
- * and the Extensions view stays empty after a successful install.
- */
-function MapInstallExtensionsEvent(Payload: unknown): unknown {
-	if (!Payload || typeof Payload !== "object") return undefined;
-
-	const Obj = Payload as {
-		identifier?: unknown;
-
-		local?: unknown;
-
-		profileLocation?: unknown;
-
-		version?: unknown;
-	};
-
-	const Identifier = ExtensionIdentifier(Obj.identifier);
-
-	if (!Identifier) return undefined;
-
-	const Result: Record<string, unknown> = {
-		identifier: Identifier,
-
-		// InstallOperation.Install (VS Code's enum: None=1, Install=2).
-		operation: 2,
-
-		profileLocation: ProfileLocationOf(Obj),
-	};
-
-	if (Obj.local && typeof Obj.local === "object") Result.local = Obj.local;
-
-	if (typeof Obj.version === "string") Result.version = Obj.version;
-
-	return [Result];
-}
-
-/** Map `sky://extensions/uninstalled` to `UninstallExtensionEvent` / `DidUninstallExtensionEvent`. */
-function MapUninstallExtensionEvent(Payload: unknown): unknown {
-	if (!Payload || typeof Payload !== "object") return undefined;
-
-	const Obj = Payload as {
-		identifier?: unknown;
-
-		profileLocation?: unknown;
-	};
-
-	const Identifier = ExtensionIdentifier(Obj.identifier);
-
-	if (!Identifier) return undefined;
-
-	return {
-		identifier: Identifier,
-
-		profileLocation: ProfileLocationOf(Obj),
-	};
-}
-
 /** One channel event wire: a Tauri event name and an optional payload reshaper. */
 interface ChannelEventWire {
 	/** Tauri event name. */
@@ -850,66 +547,12 @@ interface ChannelEventWire {
 	Map?: (Payload: unknown, Argument?: unknown) => unknown;
 }
 
-/**
- * Channel event rows Mountain emits that Wind's generated bridge does not
- * carry or carries without the workbench payload shape: the VFS watcher event,
- * the extension install/uninstall events and the terminal property-changed
- * event.
- */
-const ExtraChannelEvents: Record<string, Record<string, ChannelEventWire>> = {
-	extensions: {
-		onDidInstallExtensions: {
-			Channel: "sky://extensions/installed",
-
-			Map: MapInstallExtensionsEvent,
-		},
-
-		onDidUninstallExtension: {
-			Channel: "sky://extensions/uninstalled",
-
-			Map: MapUninstallExtensionEvent,
-		},
-
-		onInstallExtension: {
-			Channel: "sky://extensions/installed",
-
-			Map: MapInstallExtensionEvent,
-		},
-
-		onUninstallExtension: {
-			Channel: "sky://extensions/uninstalled",
-
-			Map: MapUninstallExtensionEvent,
-		},
-	},
-
-	file: {
-		fileChange: { Channel: "sky://vfs/fileChange", Map: MapFileChanges },
-	},
-
-	localFilesystem: {
-		fileChange: { Channel: "sky://vfs/fileChange", Map: MapFileChanges },
-	},
-
-	localPty: {
-		onDidChangeProperty: {
-			Channel: "sky://terminal/property-changed",
-
-			Map: MapProcessProperty,
-		},
-	},
-};
-
-/** Look up one channel event wire: the local extras first, then Wind's generated bridge. */
+/** Look up one channel event wire in Wind's generated bridge. */
 function ResolveChannelEvent(
 	Channel: string,
 
 	Event: string,
 ): ChannelEventWire | undefined {
-	const Extra = ExtraChannelEvents[Channel]?.[Event];
-
-	if (Extra) return Extra;
-
 	return (
 		ChannelEventBridge as unknown as Record<
 			string,
@@ -1643,9 +1286,8 @@ class IPCRendererImpl implements IPCRenderer {
 	 * Subscribe a binary-IPC `EventListen` request to its Tauri event wire.
 	 *
 	 * The channel-event table is `ChannelEventBridge` (Wind's
-	 * `IPC/ChannelEvent.ts`), the same table `TauriMainProcessService` reads,
-	 * plus the local extra rows in `ExtraChannelEvents`. A channel event with
-	 * no entry has no wire and never fires.
+	 * `IPC/ChannelEvent.ts`), the same table `TauriMainProcessService` reads.
+	 * A channel event with no entry has no wire and never fires.
 	 */
 	private subscribeBinaryEvent(
 		RequestID: number,

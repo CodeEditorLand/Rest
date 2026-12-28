@@ -22,6 +22,10 @@
  * - MIME types are inferred from the path extension only, with `application/octet-stream` as the fallback.
  */
 
+import DecodeBase64 from "../../../../../Common/TypeScript/Function/DecodeBase64.js";
+
+import EncodeBytesBase64 from "../../../../../Common/TypeScript/Function/EncodeBytesBase64.js";
+
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 
 import { Claim } from "./Claim.js";
@@ -113,17 +117,6 @@ function DecodePath(Path: string): string {
 	} catch {
 		return Path;
 	}
-}
-
-/** Base64-encode bytes for `file:write`'s `{ buffer }` argument. */
-function EncodeBase64(Bytes: Uint8Array): string {
-	let Binary = "";
-
-	for (let Index = 0; Index < Bytes.length; Index++) {
-		Binary += String.fromCharCode(Bytes[Index]);
-	}
-
-	return btoa(Binary);
 }
 
 /** Convert an intercepted fetch body into bytes for `file:write`. */
@@ -388,7 +381,7 @@ const VSCodeFileHandler: ProtocolHandler = {
 				await invokeTauri(Channel.FileWrite, [
 					decodedPath,
 
-					{ buffer: EncodeBase64(Bytes) },
+					{ buffer: EncodeBytesBase64(Bytes) },
 				]);
 
 				return {
@@ -413,22 +406,6 @@ const VSCodeFileHandler: ProtocolHandler = {
 		}
 	},
 };
-
-/**
- * Decode a base64 payload from Mountain into raw bytes. The renderer is a
- * webview, so it has `atob` rather than Node's `Buffer`.
- */
-function DecodeBase64(Encoded: string): Uint8Array {
-	const Binary = atob(Encoded);
-
-	const Bytes = new Uint8Array(Binary.length);
-
-	for (let Index = 0; Index < Binary.length; Index++) {
-		Bytes[Index] = Binary.charCodeAt(Index);
-	}
-
-	return Bytes;
-}
 
 /**
  * Unwrap the shape Mountain's `file:read` handler returns into a `Uint8Array`
@@ -479,7 +456,11 @@ function UnwrapReadResult(
 	}
 
 	if (typeof Buffer === "string") {
-		return DecodeBase64(Buffer);
+		const Decoded = DecodeBase64(Buffer);
+
+		if (!Decoded) throw new Error("FileProtocol:Base64DecodeFailed");
+
+		return Decoded;
 	}
 
 	if (Array.isArray(Buffer)) {
@@ -563,7 +544,7 @@ const VSCodeUserDataHandler: ProtocolHandler = {
 				await invokeTauri(Channel.FileWrite, [
 					fullPath,
 
-					{ buffer: EncodeBase64(await BodyBytes(req.body)) },
+					{ buffer: EncodeBytesBase64(await BodyBytes(req.body)) },
 				]);
 
 				return {

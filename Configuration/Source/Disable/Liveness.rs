@@ -33,11 +33,12 @@
 //!   modules; in the current tree every one of the 120 `High` candidates has an
 //!   importer, so the opt-in pass blanks none until the graph walks every
 //!   shipped entry.
-//! - The guard is textual over compiled `.js`: relative static `import`/
-//!   `export ... from`, literal dynamic `import("...")`, literal
-//!   `require("...")` and substring mentions of the module stem or basename. A
-//!   module loaded only through a computed specifier with no textual trace
-//!   would not be seen.
+//! - The guard walks compiled `.js` with OXC through the shared
+//!   `Syntactic::TypeScript::Rewrite::Import_Specifier::Fn` for relative
+//!   static `import`/`export ... from`, literal dynamic `import("...")` and
+//!   literal `require("...")`, and keeps substring mentions of the module stem
+//!   or basename for rows no compiled import reaches. A module loaded only
+//!   through a computed specifier with no textual trace would not be seen.
 //! - `Disable::Fn` replaces the module body with `Disable::Body`; this pass
 //!   never deletes files.
 //! - The guard scans the whole compiled tree once per build only when enabled
@@ -47,8 +48,6 @@ use std::{
 	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
 };
-
-use regex::Regex;
 
 use super::{Retained, Selection, Subject};
 
@@ -96,21 +95,6 @@ pub struct Verdict {
 
 	/// Stable kebab-case reason, naming the first importer when kept.
 	pub Reason:String,
-}
-
-/// Patterns over compiled `.js` text: static import/export-from, literal
-/// dynamic import and literal `require`.
-fn Patterns() -> Option<(Regex, Regex, Regex)> {
-	let Static = Regex::new(
-		r#"(?s)(?:import|export)\s+(?:[^'";]*?\s+from\s+)?['"]([^'"]+)['"]"#,
-	)
-	.ok()?;
-
-	let Dynamic = Regex::new(r#"import\(\s*['"]([^'"]+)['"]\s*\)"#).ok()?;
-
-	let Require = Regex::new(r#"require\(\s*['"]([^'"]+)['"]\s*\)"#).ok()?;
-
-	Some((Static, Dynamic, Require))
 }
 
 /// Resolve a relative specifier from `From` against the candidate locators.
@@ -217,36 +201,25 @@ pub fn Guard(
 
 	let Files = Compiled_Files(Out);
 
-	let Regexes = Patterns();
-
 	let mut Importers:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
 
-	if let Some((Static, Dynamic, Require)) = &Regexes {
-		for (Relative, Path) in &Files {
-			let Ok(Text) = std::fs::read_to_string(Path) else {
+	for (Relative, Path) in &Files {
+		let Ok(Text) = std::fs::read_to_string(Path) else {
+			continue;
+		};
+
+		for Spec in
+			Syntactic::TypeScript::Rewrite::Import_Specifier::Fn(&Text, Path)
+		{
+			let Some(Target) = Resolve(Relative, &Spec, &Known) else {
 				continue;
 			};
 
-			for Captures in Static
-				.captures_iter(&Text)
-				.chain(Dynamic.captures_iter(&Text))
-				.chain(Require.captures_iter(&Text))
-			{
-				let Some(Spec) = Captures.get(1) else {
-					continue;
-				};
-
-				let Some(Target) = Resolve(Relative, Spec.as_str(), &Known)
-				else {
-					continue;
-				};
-
-				if &Target != Relative {
-					Importers
-						.entry(Target)
-						.or_default()
-						.insert(Relative.clone());
-				}
+			if &Target != Relative {
+				Importers
+					.entry(Target)
+					.or_default()
+					.insert(Relative.clone());
 			}
 		}
 	}
@@ -378,17 +351,6 @@ pub fn Guard(
 			Disposition:String::from("rust"),
 			Reason:String::from("graph-unreachable-no-importer"),
 		});
-	}
-
-	if Regexes.is_none() {
-		// Without its patterns the guard cannot prove any module unused.
-		for Verdict in &mut Verdicts {
-			if Verdict.Disposition == "rust" {
-				Verdict.Disposition = String::from("kept");
-
-				Verdict.Reason = String::from("guard-patterns-unavailable");
-			}
-		}
 	}
 
 	Verdicts

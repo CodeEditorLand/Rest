@@ -68,3 +68,5 @@ pub mod BuiltinExtensionRejectsUnverifiedArchive;
 pub mod BuiltinExtensionFetchesFromConfiguredGallery;
 #[path = "Extension/WebviewBuildsUpstreamMermaidAndPDFOutputs.rs"]
 pub mod WebviewBuildsUpstreamMermaidAndPDFOutputs;
+#[path = "Extension/WebviewBundlesMarkdownPreviewWithoutMissingDevelopmentDependency.rs"]
+pub mod WebviewBundlesMarkdownPreviewWithoutMissingDevelopmentDependency;

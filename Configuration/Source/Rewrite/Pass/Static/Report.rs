@@ -1,0 +1,13 @@
+//! # Rewrite::Pass::Static::Report
+
+/// What the static-alias pass wrote.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Struct {
+	/// The server module whose bytes were changed.
+	pub Written:Vec<PathBuf>,
+
+	/// The server module that already carried the marker or lacked the anchor.
+	pub Unchanged:usize,
+}
+
+use std::path::PathBuf;

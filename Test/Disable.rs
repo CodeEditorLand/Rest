@@ -56,6 +56,8 @@ pub mod AlreadyDisabledIsNotRewritten;
 pub mod BackslashPathIsNormalised;
 #[path = "Disable/LivenessGuard.rs"]
 pub mod LivenessGuard;
+#[path = "Disable/LivenessGuardIgnoresDecoySpecifiers.rs"]
+pub mod LivenessGuardIgnoresDecoySpecifiers;
 #[path = "Disable/UpstreamUpdateDeliveryRestored.rs"]
 pub mod UpstreamUpdateDeliveryRestored;
 #[path = "Disable/UpstreamSettingsSyncRestored.rs"]

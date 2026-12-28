@@ -11,7 +11,9 @@
 //! ## Limits
 //!
 //! - It copies only runtime assets, not the whole compiled tree: stylesheets,
-//!   worker entry modules, wasm, the NLS scripts/data and `product.json`.
+//!   worker entry modules, wasm, the NLS scripts/data, `product.json`, the
+//!   workbench product icons and the generated Agent Host browser credential
+//!   bundle (`agentHostCryptoModule.js`).
 //! - Built-in extensions are not copied: they live in the sibling `extensions/`
 //!   directory (about 258 MB in this tree) and are already served from the
 //!   `/Static/extensions/` mount by `Rewrite::Pass::Asset`; copying them would

@@ -13,7 +13,7 @@
  * container. Targets `.mac` so non-macOS builds keep their stock
  * layout. */
 
-.monaco-workbench.mac .part.titlebar > .titlebar-container {
+html.land-runtime .monaco-workbench.mac .part.titlebar > .titlebar-container {
 	padding-left: 80px;
 	padding-right: 0;
 }
@@ -28,7 +28,7 @@
  * order LTR. `.titlebar-drag-region` is `position: absolute` per
  * stock CSS, so it doesn't participate in flex layout either way. */
 
-.monaco-workbench.mac .part.titlebar {
+html.land-runtime .monaco-workbench.mac .part.titlebar {
 	flex-direction: row !important;
 }
 
@@ -47,7 +47,7 @@
  * `margin-inline-start` so it doesn't drift back under the traffic
  * lights on a 1024px-wide split. */
 
-.monaco-workbench.mac .part.titlebar > .titlebar-container.has-center > .titlebar-center {
+html.land-runtime .monaco-workbench.mac .part.titlebar > .titlebar-container.has-center > .titlebar-center {
 	margin-inline-start: 16px;
 }
 
@@ -59,6 +59,6 @@
  * edge. Overrides the rule above by virtue of being more specific
  * (extra `.land-fullscreen` class on `body`). */
 
-body.land-fullscreen .monaco-workbench.mac .part.titlebar > .titlebar-container {
+html.land-runtime body.land-fullscreen .monaco-workbench.mac .part.titlebar > .titlebar-container {
 	padding-left: 0;
 }

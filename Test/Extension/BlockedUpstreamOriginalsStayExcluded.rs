@@ -1,8 +1,9 @@
 /// Product exclusions that remain blocked stay excluded from the product tree:
-/// bundled `dist/` extensions whose dependency closure is not installed, the
-/// Microsoft authentication provider whose Azure MSAL closure is absent, and
-/// the upstream test-only extensions (which belong to an opt-in test build,
-/// never the product tree).
+/// the bundled `copilot` extension whose dependency closure is not installed,
+/// the Microsoft authentication provider whose Azure MSAL closure is absent,
+/// and the upstream test-only extensions (which belong to an opt-in test
+/// build, never the product tree). The restored `github` built-in is no longer
+/// in this set.
 #[test]
 pub fn Fn() {
 	let Families = LibraryRest::Exclude::Family::Fn();
@@ -14,7 +15,6 @@ pub fn Fn() {
 
 	for Name in [
 		"copilot",
-		"github",
 		"microsoft-authentication",
 		"vscode-api-tests",
 		"vscode-colorize-tests",

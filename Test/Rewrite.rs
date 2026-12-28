@@ -35,6 +35,11 @@
 //!   `Rewrite::Resource::OutputFolder::Fn` appends `.catch(() => undefined)`
 //!   with the marker, returns `AlreadyPresent` on a second run and `Absent` for
 //!   another `.then` anchor.
+//! - `TextAreaFocusReconcilesStaleDomFocus` and its siblings:
+//!   `Rewrite::Resource::TextAreaFocus::Fn` makes the textarea input's
+//!   `isFocused` reconcile `_hasFocus` with the DOM, stamps its marker,
+//!   returns `AlreadyPresent` on a second run and `Absent` for text without the
+//!   exact emitted method.
 //! - `CheckpointMarksWrapEveryAnchorOnce`, `BootMarksAndBackfillAreInserted`
 //!   and `EnablementProgramLandsInBothMethods`: `Rewrite::Shapes::Program::Fn`
 //!   places each program set, returns `AlreadyPresent` on a second run, and

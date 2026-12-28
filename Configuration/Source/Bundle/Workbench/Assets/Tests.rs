@@ -53,6 +53,10 @@ fn kind_selects_only_runtime_assets() {
 			"vs/workbench/browser/media/titlebar-application-icon-light.svg",
 			Some("asset"),
 		),
+		(
+			"vs/platform/agentHost/browser/agentHostCryptoModule.js",
+			Some("asset"),
+		),
 		("vs/nls.js", Some("nls")),
 		("nls.messages.js", Some("nls")),
 		("nls.messages.json", Some("nls")),
@@ -403,4 +407,37 @@ fn manifest_declares_assets_additively_and_preserves_runtime_urls() {
 	assert!(Older_Manifest.Assets.is_empty());
 
 	Older_Manifest.Verify(&Staging).expect("older manifest verifies");
+}
+
+/// The generated Agent Host browser crypto bundle is mirrored into the bundle
+/// mount because the bundled workbench resolves its dynamic import against
+/// `_VSCODE_FILE_ROOT`.
+#[test]
+fn copy_mirrors_the_generated_agent_host_crypto_bundle() {
+	let Directory = tempfile::tempdir().expect("temp dir");
+
+	let Tree = Directory.path().join("tree");
+
+	let Staging = Directory.path().join("staging");
+
+	let Relative = "vs/platform/agentHost/browser/agentHostCryptoModule.js";
+
+	Write(
+		&Tree,
+		Relative,
+		"export const sodium = {}; export class CipherSuite {};\n",
+	);
+
+	let Copied = Copy::Fn(&Tree, &Staging).expect("copy assets");
+
+	assert_eq!(Copied.len(), 1);
+
+	assert_eq!(Copied[0].Path, Relative);
+
+	assert_eq!(Copied[0].Kind, "asset");
+
+	assert_eq!(
+		std::fs::read_to_string(Staging.join(Relative)).expect("crypto copy readable"),
+		"export const sodium = {}; export class CipherSuite {};\n"
+	);
 }

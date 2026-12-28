@@ -1,11 +1,18 @@
 //! # Rewrite::Shapes::Webview::Apply::Patch_Sandbox_Element
 
-/// Strip the outer iframe's `element.sandbox.add(...)` call in
-/// `webviewElement.js`, replacing the statement with the explanatory comment.
+/// Gate the outer iframe's `element.sandbox.add(...)` call in
+/// `webviewElement.js` behind a Tauri-only runtime check, keeping the
+/// explanatory comment.
 ///
-/// The module is JavaScript, so the call is located in the OXC AST (a call
-/// whose callee is `element.sandbox.add` and whose arguments include
-/// `"allow-scripts"`) and the statement span is replaced through `Patch`.
+/// WKWebView under Tauri refuses custom-protocol main-resource loads from
+/// sandboxed iframes, so the sandbox tokens must stay off there. Browser unit
+/// tests run without Tauri's globals and expect upstream's sandbox tokens, so
+/// the call is wrapped in
+/// `if (!(globalThis.__TAURI_INTERNALS__ || globalThis.__TAURI__)) { ... }`
+/// instead of being deleted. The module is JavaScript, so the call is located
+/// in the OXC AST (a call whose callee is `element.sandbox.add` and whose
+/// arguments include `"allow-scripts"`) and the statement span is replaced
+/// through `Patch`.
 pub(crate) fn Fn(Text:&str) -> Step {
 	if Text.contains(Marker_Sandbox) {
 		return Step::Skipped;
@@ -37,8 +44,6 @@ pub(crate) fn Fn(Text:&str) -> Step {
 		);
 	};
 
-	let Comment = Sandbox_Comment().to_string();
-
 	let Some(Expected) = Text.get(Start..End) else {
 		return Step::Refused(
 			"webview sandbox strip (webviewElement.js): sandbox call span is \
@@ -47,6 +52,12 @@ pub(crate) fn Fn(Text:&str) -> Step {
 		);
 	};
 
+	let Replacement = format!(
+		"{}\nif (!(globalThis.__TAURI_INTERNALS__ || globalThis.__TAURI__)) {{ {} }}",
+		Sandbox_Comment(),
+		Expected
+	);
+
 	match Patch::Fn::Fn(
 		Text,
 		&[Patch::Edit::Struct {
@@ -54,7 +65,7 @@ pub(crate) fn Fn(Text:&str) -> Step {
 
 			Expected:Expected.to_string(),
 
-			Replacement:Comment,
+			Replacement,
 
 			Start,
 		}],

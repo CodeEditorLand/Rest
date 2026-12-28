@@ -20,8 +20,19 @@
 //!   (`vs/workbench/browser/CELExposeAccessor.js`, the module
 //!   `Expose::Patch::Fn::Fn` imports), and the `Substitute::Install` (the
 //!   telemetry, update and extension-gallery providers), the
-//!   `Builtin`/`Search`/`Telemetry`/`Asset` passes; each is marker- or
-//!   content-guarded and skipped by `Disable`.
+//!   `Builtin`/`Static`/`Search`/`Telemetry`/`Asset` passes; each is marker- or
+//!   content-guarded and skipped by `Disable`. `Static` teaches the compiled
+//!   Node web client server to serve the origin-root `/Static/*` layout
+//!   (`/Static/Application/vs/*` from `out/vs/*`, the manifest and extension
+//!   trees from the Rest root) that Rest's worker/iframe rewrites and builtin
+//!   scanner already request.
+//! - `MUST` generate the Agent Host browser credential bundle into
+//!   `<Target>/<Out>/vs/platform/agentHost/browser/agentHostCryptoModule.js`
+//!   from upstream's `build/next/agentHostCryptoEntry.ts` during the generated
+//!   phase (`Server::Run::Fn` calls `Server::Generated::Agent_Host_Crypto::Fn`
+//!   right after `Server::Generated::Fn`), after the runtime packages are
+//!   placed so Rolldown resolves `libsodium-wrappers` and `@hpke/core` from the
+//!   tree's own `node_modules`; a missing entry or bundle fails the build.
 //! - `MUST` omit the `vsda` package from the placed runtime dependencies and
 //!   print `vsda\tomitted` naming the consequence (mechanism: the package
 //!   filter and the `Vsda_Omitted` note). `vsda` is VS Code's signing module;

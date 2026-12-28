@@ -37,6 +37,11 @@
 //!   placed manifest requires without declaring it is still hoisted beside the
 //!   extensions that load it (mechanism: `Runtime_Dependencies`, reading
 //!   `Runtime_Edges::Fn`).
+//! - `MUST` serve the `github` built-in's named-export
+//!   `@vscode/extension-telemetry@^1.0.0` requirement with a per-extension
+//!   compatibility facade over the installed `0.9.x` reporter instead of
+//!   planning the real `0.9.x` distribution into `github/node_modules`
+//!   (mechanism: `Plan_Requirements` omission plus `Compatibility::Apply`).
 //! - Refuses an unreadable store or a package that cannot be placed with an
 //!   error (mechanism: `anyhow::Result`/`Modules::Place::Fn`).
 //! - With `LAND_REACTOR_BUILD=1`, the placed package file tree is
@@ -61,6 +66,10 @@
 //!   and output identity. Empty directories are not tracked, and a closure with
 //!   a missing required dependency, a duplicate alias or an unkeyable source
 //!   path stays on the uncached path.
+//! - The `github` telemetry facade is written after every `Place` call, cache
+//!   hit or miss, and is not part of the placement archive: the cache tracks
+//!   the real placed packages, while `Compatibility::Apply` owns the facade
+//!   directory.
 //!
 //! Because: compiled node extensions keep bare imports, and the names come from
 //! the derived rows so the package manifest gate and this placement cannot
@@ -112,7 +121,9 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 
 	let Context = Rest_Cache::Context::For_Target(Path::new(Paths.Target));
 
-	Place(&Requirements, &Root, &Shared, Context.as_ref())
+	Place(&Requirements, &Root, &Shared, Context.as_ref())?;
+
+	Compatibility::Apply(&Root)
 }
 
 /// Derive the placement requirements and shared aliases from the extension
@@ -145,6 +156,19 @@ pub(crate) fn Plan_Requirements(
 		for Dependency in &Row.Dependencies {
 			let (Name, Range) =
 				crate::Modules::Manifest::Parse_Spec(Dependency);
+
+			// `github` imports the named `TelemetryReporter` export of
+			// `@vscode/extension-telemetry@^1.0.0`; the workspace installs
+			// `0.9.9`, whose only export is `default`. Compatibility::Apply
+			// places a per-extension facade over the installed reporter in
+			// `github/node_modules`, so the real `0.9.x` distribution is not
+			// also planned into that extension's own tree. Other built-ins
+			// keep their `0.9.x` requirement and shared placement unchanged.
+			if Row.Directory == "github"
+				&& Name == "@vscode/extension-telemetry"
+			{
+				continue;
+			}
 
 			Add_Exact(&mut Requirements, Name, Range, Scope.clone());
 		}
@@ -278,6 +302,9 @@ fn Read_Runtime_Dependencies() -> Vec<(String, String)> { Runtime_Edges::Fn() }
 
 /// Content-addressed reuse for the placed runtime package tree.
 mod Incremental;
+
+/// Per-extension compatibility facades for conflicting runtime contracts.
+mod Compatibility;
 
 /// pnpm `packageExtensions` runtime-only edges, derived from the workspace
 /// file.

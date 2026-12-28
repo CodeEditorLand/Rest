@@ -7,6 +7,11 @@
 //!   its `src/` tree, counting already-built, missing and bundled extensions,
 //!   then emits each per-file `out/` module tree as CommonJS, matching upstream
 //!   VS Code's extension compilation.
+//! - Leaves a package whose nearest manifest declares `"type": "module"` as ESM
+//!   instead of converting its `out/` tree to CommonJS, so an upstream ESM
+//!   extension keeps its static `import`/`export` syntax,
+//!   `createRequire(import.meta.url)` and `import.meta.url` for Node's ESM
+//!   loader (the restored `github` built-in).
 //! - Also compiles a nested `<extension>/server/package.json` whose `main` is a
 //!   per-file `out/` entry from `server/src` to `server/out` as ESM. The
 //!   json/css/html language servers are separate `"type": "module"` Node
@@ -34,6 +39,9 @@
 //! - A declared browser entry under `dist/browser/` is bundled by
 //!   `Extension::Browser` from the compiled per-file `out/` module; any other
 //!   entry outside `out/` (a `dist/` bundle) is counted, not guessed at.
+//! - ESM package trees are never repaired to CommonJS: a stale-ESM repair
+//!   applies only to packages without a `"type": "module"` manifest. The
+//!   incremental cache records their ESM outputs unchanged.
 //! - An entry that already exists is counted without recompiling its
 //!   TypeScript; its module tree is still converted if it is stale ESM. Under
 //!   the cache gate a miss or source change recompiles that tree instead.
@@ -170,6 +178,7 @@ async fn Run(
 			if (Directory.join(&Relative).exists()
 				|| Directory.join(format!("{}.js", Relative)).exists())
 				&& !Runtime_Missing(&Output)
+				&& !Esm_Entry_Stale(&Directory, &Relative, &Output)
 			{
 				Ready += 1;
 
@@ -221,6 +230,8 @@ async fn Run(
 	}
 
 	let (Trees, Modules) = CommonJsAll(&Base).await?;
+
+	Adapt_Git_Worktree(&Base)?;
 
 	let Browser = crate::Extension::Browser::Fn(&Base).await?;
 
@@ -374,6 +385,11 @@ async fn Convert_All(
 
 	let mut Seen:BTreeSet<PathBuf> = BTreeSet::new();
 
+	// Trees are adapted only after every pending tree has been converted to
+	// CommonJS: adapting git's still-ESM `out/git.js` before Rolldown converts
+	// it would let the converter strip the adaptation marker.
+	let mut Deferred:Vec<Pending_Tree> = Vec::new();
+
 	for Entry in std::fs::read_dir(Base)?.flatten() {
 		let Directory = Entry.path();
 
@@ -406,7 +422,7 @@ async fn Convert_All(
 			}
 
 			if let Some(Tree) = Pending.remove(&Key) {
-				Finalize(Tree, Context);
+				Deferred.push(Tree);
 			}
 		}
 	}
@@ -428,6 +444,12 @@ async fn Convert_All(
 			Modules += Count;
 		}
 
+		Deferred.push(Tree);
+	}
+
+	Adapt_Git_Worktree(Base)?;
+
+	for Tree in Deferred {
 		Finalize(Tree, Context);
 	}
 
@@ -516,6 +538,9 @@ async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
 
 				continue;
 			};
+
+			let Entry_Present = Entry_Present
+				&& !Esm_Entry_Stale(&Directory, &Relative, &Output);
 
 			if !Source.is_dir() {
 				if Entry_Present {
@@ -695,6 +720,8 @@ async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
 	let (Trees, Modules) =
 		Convert_All(Base, &Verified, &mut Pending, Context).await?;
 
+	Adapt_Git_Worktree(Base)?;
+
 	let Browser = crate::Extension::Browser::Fn(Base).await?;
 
 	let Webview = crate::Extension::Webview::Fn(Base).await?;
@@ -714,6 +741,111 @@ async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
 	Rest_Cache::Report();
 
 	Ok(())
+}
+
+/// Adapt the staged upstream Git extension's worktree removal for Windows.
+///
+/// The Git extension's `Repository.deleteWorktree` calls `git worktree remove`
+/// immediately after `git.close` returns. A short-lived git child process of
+/// the closed repository can still have the worktree as its current directory
+/// on Windows, so Git removes the worktree registration and then fails to
+/// delete the directory with `Permission denied`. The upstream extension is
+/// compiled from `Dependency/` and is not edited; this Land-owned post-compile
+/// adaptation makes the emitted `git.js` retry briefly for the process to exit
+/// and then finish removing the leftover directory after Git pruned the
+/// worktree. The original anchor is matched exactly so an upstream output
+/// change fails the build instead of silently dropping the adaptation.
+fn Adapt_Git_Worktree(Base:&Path) -> std::io::Result<()> {
+	const Marker:&str = "LAND_GIT_WORKTREE_RETRY";
+
+	const Original_Compact:&str = concat!(
+		"async deleteWorktree(path, options) {\n",
+		"\t\tconst args = [\"worktree\", \"remove\"];\n",
+		"\t\tif (options?.force) args.push(\"--force\");\n",
+		"\t\targs.push(path);\n",
+		"\t\tawait this.exec(args);\n",
+		"\t}",
+	);
+
+	const Original_Braced:&str = concat!(
+		"async deleteWorktree(path, options) {\n",
+		"\t\tconst args = [\"worktree\", \"remove\"];\n",
+		"\t\tif (options?.force) {\n",
+		"\t\t\targs.push(\"--force\");\n",
+		"\t\t}\n",
+		"\t\targs.push(path);\n",
+		"\t\tawait this.exec(args);\n",
+		"\t}",
+	);
+
+	const Adapted:&str = concat!(
+		"async deleteWorktree(path, options) {\n",
+		"\t\tconst args = [\"worktree\", \"remove\"];\n",
+		"\t\tif (options?.force) {\n",
+		"\t\t\targs.push(\"--force\");\n",
+		"\t\t}\n",
+		"\t\targs.push(path);\n",
+		"\t\t// LAND_GIT_WORKTREE_RETRY: on Windows a short-lived git child process of a\n",
+		"\t\t// repository that was just closed can still have the worktree as its\n",
+		"\t\t// current directory. `git worktree remove` then fails with\n",
+		"\t\t// \"failed to delete '<path>': Permission denied\" after it already\n",
+		"\t\t// unregistered the worktree. Retry briefly so the process exits, then\n",
+		"\t\t// finish deleting the leftover directory once git has pruned it.\n",
+		"\t\tlet SawTransient = false;\n",
+		"\t\tconst Deadline = Date.now() + 5000;\n",
+		"\t\tfor (;;) {\n",
+		"\t\t\ttry {\n",
+		"\t\t\t\tawait this.exec(args);\n",
+		"\t\t\t\treturn;\n",
+		"\t\t\t} catch (err) {\n",
+		"\t\t\t\tconst Stderr = String(err && err.stderr || \"\");\n",
+		"\t\t\t\tconst Message = String(err && err.message || \"\");\n",
+		"\t\t\t\tconst Text = Stderr + \" | \" + Message;\n",
+		"\t\t\t\tconst Transient = /failed to delete .*: (?:Permission denied|Resource busy)|EBUSY|EPERM|being used by another process/i.test(Text);\n",
+		"\t\t\t\tif (Transient) SawTransient = true;\n",
+		"\t\t\t\tif (Transient && Date.now() < Deadline) {\n",
+		"\t\t\t\t\tawait new Promise((resolve) => setTimeout(resolve, 100));\n",
+		"\t\t\t\t\tcontinue;\n",
+		"\t\t\t\t}\n",
+		"\t\t\t\tif (SawTransient && fs.existsSync(path) && (Transient || /not a working tree/i.test(Text))) {\n",
+		"\t\t\t\t\tawait fs.promises.rm(path, { recursive: true, force: true, maxRetries: 40, retryDelay: 100 });\n",
+		"\t\t\t\t\treturn;\n",
+		"\t\t\t\t}\n",
+		"\t\t\t\tthrow err;\n",
+		"\t\t\t}\n",
+		"\t\t}\n",
+		"\t}",
+	);
+
+	let File = Base.join("git").join("out").join("git.js");
+
+	if !File.is_file() {
+		return Ok(());
+	}
+
+	let Source = std::fs::read_to_string(&File)?;
+
+	if Source.contains(Marker) {
+		return Ok(());
+	}
+
+	let Original = if Source.contains(Original_Braced) {
+		Original_Braced
+	} else if Source.contains(Original_Compact) {
+		Original_Compact
+	} else {
+		return Err(std::io::Error::new(
+			std::io::ErrorKind::InvalidData,
+			format!(
+				"git worktree adaptation anchor missing in {}",
+				File.display()
+			),
+		));
+	};
+
+	let Patched = Source.replacen(Original, Adapted, 1);
+
+	std::fs::write(&File, Patched)
 }
 
 /// Convert every per-file extension `out/` tree that still carries ESM
@@ -795,8 +927,42 @@ fn Runtime_Missing(Out:&Path) -> bool {
 	false
 }
 
+/// Whether a `"type": "module"` package's existing entry is not ESM, for
+/// example a CommonJS-converted tree left by an earlier build. Such an entry
+/// must be recompiled from its sources rather than counted as ready.
+fn Esm_Entry_Stale(Directory:&Path, Relative:&str, Output:&Path) -> bool {
+	if !Package_Is_Module(Output) {
+		return false;
+	}
+
+	let Entry = Directory.join(Relative);
+
+	let Entry = match Entry.is_file() {
+		true => Entry,
+
+		false => Directory.join(format!("{}.js", Relative)),
+	};
+
+	match std::fs::read_to_string(Entry) {
+		Ok(Text) => !Esm_Syntax::Fn(&Text),
+
+		Err(_) => true,
+	}
+}
+
 async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 	if !Out.is_dir() {
+		return Ok((0, false));
+	}
+
+	// Upstream `github` is a `"type": "module"` package compiled by `tsc` with
+	// `module: NodeNext`: its `out/` tree is ESM on purpose and relies on
+	// `import.meta.url`
+	// (`createRequire(import.meta.url)('@vscode/internal-github')`). Converting
+	// it to CommonJS would erase `import.meta.url` and break the host-provided
+	// internal module; Node's ESM loader selects ESM for this package because
+	// the extension host checks `extension.type === "module"`.
+	if Package_Is_Module(Out) {
 		return Ok((0, false));
 	}
 
@@ -961,6 +1127,29 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 	}
 
 	Ok((Copied, true))
+}
+
+/// Whether the nearest package manifest owning `Out` declares
+/// `"type": "module"`, making its JavaScript outputs ESM rather than CommonJS.
+///
+/// `out/` belongs to the extension package; `client/out/` belongs to the
+/// nested `client/` package when one exists, otherwise to the extension
+/// package. An absent or unreadable manifest keeps the existing CommonJS path.
+fn Package_Is_Module(Out:&Path) -> bool {
+	let Some(Parent) = Out.parent() else {
+		return false;
+	};
+
+	for Directory in [Some(Parent), Parent.parent()].into_iter().flatten() {
+		let Some(Parsed) = crate::Modules::Manifest::Read_At(Directory) else {
+			continue;
+		};
+
+		return crate::Modules::Manifest::Text(&Parsed, "type").as_deref()
+			== Some("module");
+	}
+
+	false
 }
 
 /// Converts a canonicalized Windows verbatim path into an ordinary absolute

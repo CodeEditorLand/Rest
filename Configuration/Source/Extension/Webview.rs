@@ -23,7 +23,11 @@
 //!     plus `katex.min.css` and its `.woff2` fonts under `notebook-out/`;
 //!   - `markdown-language-features/preview-src/index.ts` -> `media/index.js`
 //!     and `simple-browser/preview-src/index.ts` -> `media/index.js` (the
-//!     custom-editor preview scripts).
+//!     custom-editor preview scripts). The Markdown preview imports the
+//!     `lodash.throttle` devDependency, which Land's pnpm workspace does not
+//!     install; that exact module specifier is aliased to the embedded
+//!     `Webview/Throttle.cjs` shim so the browser bundle contains no unresolved
+//!     bare `require`.
 //!   - `mermaid-markdown-features`: upstream `esbuild.webview.mts` builds every
 //!     webview entry together into one `webview-out/` folder so the webviews
 //!     share their chunks and the extension contains Mermaid once. Rest emits
@@ -86,6 +90,12 @@
 //! - `simple-browser`'s codicon stylesheet is copied verbatim beside its font
 //!   instead of inlining the font as a data URL; the relative `url(...)` the
 //!   stylesheet already uses resolves to the copied font.
+//! - `markdown-language-features` preview aliases `lodash.throttle` (an
+//!   upstream devDependency bundled by upstream `esbuild.webview.mts`, not a
+//!   declared runtime dependency) to the authored `Webview/Throttle.cjs`
+//!   implementation of the throttle contract. The shim lives only inside the
+//!   emitted `media/index.js`; nothing is placed in the staged extension's
+//!   `node_modules`.
 //! - `markdown-math` bundles the KaTeX the workspace installs (`katex`), not
 //!   the nested copy `@vscode/markdown-it-katex` pins; the renderer only calls
 //!   `renderToString` and loads `katex.min.css`/fonts, which both distributions
@@ -117,7 +127,16 @@ struct Entry {
 	Module:bool,
 
 	Alias:Option<&'static str>,
+
+	/// An exact module specifier and the authored CommonJS source that
+	/// replaces it inside this bundle (used for a missing devDependency the
+	/// upstream webview build bundles).
+	Shim:Option<(&'static str, &'static str)>,
 }
+
+/// The authored `lodash.throttle` replacement embedded into the Markdown
+/// preview bundle.
+const THROTTLE_SHIM:&str = include_str!("Webview/Throttle.cjs");
 
 /// The webview entries this product produces, in emission order.
 const ENTRIES:&[Entry] = &[
@@ -131,6 +150,8 @@ const ENTRIES:&[Entry] = &[
 		Module:true,
 
 		Alias:None,
+
+		Shim:None,
 	},
 	Entry {
 		Extension:"ipynb",
@@ -142,6 +163,8 @@ const ENTRIES:&[Entry] = &[
 		Module:true,
 
 		Alias:None,
+
+		Shim:None,
 	},
 	Entry {
 		Extension:"ipynb",
@@ -153,6 +176,8 @@ const ENTRIES:&[Entry] = &[
 		Module:false,
 
 		Alias:None,
+
+		Shim:None,
 	},
 	Entry {
 		Extension:"markdown-language-features",
@@ -164,6 +189,8 @@ const ENTRIES:&[Entry] = &[
 		Module:true,
 
 		Alias:None,
+
+		Shim:None,
 	},
 	Entry {
 		Extension:"markdown-math",
@@ -175,6 +202,8 @@ const ENTRIES:&[Entry] = &[
 		Module:true,
 
 		Alias:Some("katex"),
+
+		Shim:None,
 	},
 	Entry {
 		Extension:"markdown-language-features",
@@ -186,6 +215,8 @@ const ENTRIES:&[Entry] = &[
 		Module:true,
 
 		Alias:None,
+
+		Shim:Some(("lodash.throttle", THROTTLE_SHIM)),
 	},
 	Entry {
 		Extension:"simple-browser",
@@ -197,6 +228,8 @@ const ENTRIES:&[Entry] = &[
 		Module:true,
 
 		Alias:None,
+
+		Shim:None,
 	},
 ];
 
@@ -333,7 +366,31 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 			false => rolldown::OutputFormat::Cjs,
 		};
 
-		super::Browser::Bundle_With(
+		let mut Temporary:Option<std::path::PathBuf> = None;
+
+		if let Some((Specifier, Source)) = Each.Shim {
+			let Temp = std::env::temp_dir().join(format!(
+				"land-webview-shim-{}-{}.cjs",
+				std::process::id(),
+				NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+			));
+
+			std::fs::write(&Temp, Source).map_err(|Cause| {
+				anyhow!(
+					"write webview shim {} for {Specifier}: {Cause}",
+					Temp.display()
+				)
+			})?;
+
+			Aliases.push((
+				Specifier.to_string(),
+				Temp.to_string_lossy().into_owned(),
+			));
+
+			Temporary = Some(Temp);
+		}
+
+		let Outcome = super::Browser::Bundle_With(
 			&Directory,
 			&Module,
 			&Destination,
@@ -343,7 +400,13 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 			false,
 			&[],
 		)
-		.await?;
+		.await;
+
+		if let Some(Temp) = Temporary {
+			let _ = std::fs::remove_file(&Temp);
+		}
+
+		Outcome?;
 
 		Written += 1;
 
@@ -1115,6 +1178,45 @@ mod Tests {
 			);
 
 			Seen.push((Each.Extension, Each.Destination));
+		}
+	}
+
+	/// The Markdown preview entry aliases the `lodash.throttle` devDependency
+	/// to the embedded CommonJS throttle shim; no other entry carries a shim.
+	#[test]
+	fn Markdown_Preview_Entry_Aliases_Throttle_Shim() {
+		let Preview = super::ENTRIES
+			.iter()
+			.find(|Each| {
+				Each.Extension == "markdown-language-features"
+					&& Each.Source == "preview-src/index.ts"
+			})
+			.expect("markdown preview entry");
+
+		assert_eq!(
+			Preview.Shim.map(|(Specifier, _)| Specifier),
+			Some("lodash.throttle")
+		);
+
+		assert!(
+			super::THROTTLE_SHIM.contains("function Throttle")
+				&& super::THROTTLE_SHIM.contains("module.exports = Throttle"),
+			"the embedded throttle shim must export the Throttle function"
+		);
+
+		for Each in super::ENTRIES {
+			if Each.Extension == "markdown-language-features"
+				&& Each.Source == "preview-src/index.ts"
+			{
+				continue;
+			}
+
+			assert!(
+				Each.Shim.is_none(),
+				"{} -> {} must not carry a shim",
+				Each.Extension,
+				Each.Destination
+			);
 		}
 	}
 

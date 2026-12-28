@@ -12,4 +12,6 @@ pub mod Filesystem;
 
 pub mod Search;
 
+pub mod Static;
+
 pub mod Telemetry;

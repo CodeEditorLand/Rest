@@ -1,0 +1,8 @@
+{
+	"name": "@vscode/extension-telemetry",
+	"version": "1.0.0",
+	"description": "Compatibility facade exposing the named TelemetryReporter export over the installed 0.9.x implementation.",
+	"main": "./index.cjs",
+	"type": "commonjs",
+	"license": "MIT"
+}

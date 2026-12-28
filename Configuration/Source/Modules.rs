@@ -5,10 +5,12 @@
 //! - `Resolves::Fn(<Name>) -> bool`: whether `<Name>/package.json` exists in a
 //!   `node_modules` directory on the path from the working directory to the
 //!   filesystem root.
-//! - `Place::Fn(<Names>, <Destination>, <Aliases>) -> anyhow::Result<()>`:
-//!   resolves the dependency closure of `<Names>` from the workspace
-//!   `node_modules`, copies each package into `<Destination>/<name>` (or its
-//!   alias) and prints the placed, missing and failed counts.
+//! - `Place::Fn(<Requirements>, <Destination>, <Aliases>) -> anyhow::Result<()>`:
+//!   resolves the dependency closure of range-bearing `<Requirements>` from the
+//!   workspace `node_modules`, copies each package into `<Destination>/<name>`
+//!   (or its alias) and prints the placed, missing and failed counts. A
+//!   declared range is honoured, so a workspace copy that does not satisfy the
+//!   manifest range cannot displace the declared installed version.
 //! - `Place::Scoped(<Requirements>, <Root>, <Aliases>) -> anyhow::Result<()>`:
 //!   the same placement for range-bearing `(name, range, scope)` requirements
 //!   under an extensions root: hoisted packages go to

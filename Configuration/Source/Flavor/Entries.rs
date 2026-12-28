@@ -26,17 +26,38 @@ impl Enum {
 
 			// The shell serves the same workbench and starts no node process,
 			// so neither `server.main.js` nor the extension host is an entry
-			// here.
+			// here - except for the `Remote` route (`Server::Gate::Serve`),
+			// whose `Workbench=RemoteWeb` window loads the local server this
+			// tree starts from `serve.js` when `LandRemoteURL` is unset.
 			Enum::Static => {
-				&[
-					"vs/workbench/workbench.web.main.js",
-					"vs/code/browser/workbench/workbench.js",
-				]
+				match crate::Server::Gate::Serve::Fn() {
+					true => &[
+						"vs/workbench/workbench.web.main.js",
+						"vs/code/browser/workbench/workbench.js",
+						"vs/server/node/server.main.js",
+						"vs/workbench/api/node/extensionHostProcess.js",
+					],
+
+					false => &[
+						"vs/workbench/workbench.web.main.js",
+						"vs/code/browser/workbench/workbench.js",
+					],
+				}
 			},
 
 			// The extension host alone, for a managed Node sidecar (Cocoon).
+			// The `Headless` route (`Server::Gate::Serve`) also starts the
+			// Node server entry so the extension host agent and WebSocket
+			// upgrade are reachable with no workbench window.
 			Enum::ExtensionHost => {
-				&["vs/workbench/api/node/extensionHostProcess.js"]
+				match crate::Server::Gate::Serve::Fn() {
+					true => &[
+						"vs/server/node/server.main.js",
+						"vs/workbench/api/node/extensionHostProcess.js",
+					],
+
+					false => &["vs/workbench/api/node/extensionHostProcess.js"],
+				}
 			},
 
 			// The web-worker extension host alone, for browser hosts.

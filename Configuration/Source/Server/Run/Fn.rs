@@ -243,13 +243,23 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// `node_modules` beside `out/`: the node server resolves them from there,
 	// and the tree only compiles, it does not install.
 
-	crate::Modules::Place::Fn(
-		&{
-			let Eliminated:Vec<String> =
-				Packages.iter().map(|Each| Each.Name.clone()).collect();
+	let Requirements:Vec<crate::Modules::Place::Requirement> = Packages
+		.iter()
+		.map(|Each| crate::Modules::Place::Requirement {
+			Name:Each.Name.clone(),
 
-			Eliminated
-		},
+			Range:match Each.Version.is_empty() {
+				true => String::from("*"),
+
+				false => Each.Version.clone(),
+			},
+
+			Scope:None,
+		})
+		.collect();
+
+	crate::Modules::Place::Fn(
+		&Requirements,
 		&std::path::Path::new(Paths.Target).join("node_modules"),
 		&[],
 	)?;
@@ -400,6 +410,22 @@ pub async fn Fn() -> anyhow::Result<()> {
 		Builtins.Unchanged
 	);
 
+	// Upstream's Node server serves `/static/*` relative to the tree root; the
+	// workbench's rewritten worker/iframe URLs and the builtin scanner's
+	// manifest live at the origin-root `/Static/*` layout the bundled shell
+	// serves. Route those paths through the same tree resolver here so the
+	// Rest Node server answers them instead of returning 404.
+	let Static_Aliases = crate::Rewrite::Pass::Static::Files::Fn(
+		std::path::Path::new(&Out),
+		Disable,
+	);
+
+	println!(
+		"static	{} server module(s) rewritten \\ {} already present",
+		Static_Aliases.Written.len(),
+		Static_Aliases.Unchanged
+	);
+
 	// Built-in extensions load shared packages hoisted outside their extension
 	// roots. Bind require('vscode') from those packages to the loading
 	// extension, and evict the package before the next extension loads, so
@@ -510,6 +536,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	Rewritten.extend(Builtins.Written.iter().cloned());
 
+	Rewritten.extend(Static_Aliases.Written.iter().cloned());
+
 	Rewritten.extend(ExtHostAPIBinding.Written.iter().cloned());
 
 	Rewritten.extend(Searches.Written.iter().cloned());
@@ -527,6 +555,14 @@ pub async fn Fn() -> anyhow::Result<()> {
 	let GenerateStarted = std::time::Instant::now();
 
 	Generated::Fn(&Paths)?;
+
+	// Upstream's gulp build emits the browser credential crypto bundle from
+	// `build/next/agentHostCryptoEntry.ts`; TypeScript compilation cannot
+	// produce it. Generate it after placement so Rolldown resolves
+	// `libsodium-wrappers` and `@hpke/core` from the tree's own
+	// `node_modules`, and keep it out of `Generated::Fn` so that phase stays
+	// usable on a minimal NLS fixture.
+	crate::Server::Generated::Agent_Host_Crypto::Fn(&Paths)?;
 
 	let GenerateSpan = GenerateStarted.elapsed();
 

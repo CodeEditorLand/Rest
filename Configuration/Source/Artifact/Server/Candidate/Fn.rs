@@ -27,7 +27,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 	let Xterms =
 		["node_modules/@xterm/xterm", "../../node_modules/@xterm/xterm"];
 
-	vec![
+	let List:Vec<Candidate> = vec![
 		// The built-in extensions. `extensions/`, not `.build/extensions`:
 		// the latter is the Editor's own `gulp compile-extensions-build`
 		// product and is gitignored, so it does not exist on a clean
@@ -135,16 +135,89 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 		},
 	]
 	.into_iter()
-	// `serve.js` is the node server's entry, so it belongs to the Server
-	// product only. A static tree is served by the webview with the shell
-	// owning IPC; placing an entry nothing starts would be a file that
-	// exists to mislead. One difference, expressed where the difference
-	// lives.
+	// `serve.js` is the node server's entry, so it belongs to the trees the
+	// server owns: every `Product=Server` tree plus the `Remote` and
+	// `Headless` routes whose runtime starts this Node server from the tree
+	// (`Server::Gate::Serve`). A plain static tree is served by the webview
+	// with the shell owning IPC; placing an entry nothing starts would be a
+	// file that exists to mislead. One difference, expressed where the
+	// difference lives.
 	.filter(|Each| {
 		!Hosted::Path::Slash::Fn(&Each.To).ends_with("/serve.js")
-			|| crate::Server::Gate::Product::Fn().Serves()
+			|| crate::Server::Gate::Serve::Fn()
 	})
-	.collect()
+	.collect();
+
+	// The upstream browser automation (`test/automation/src/playwrightBrowser.ts`)
+	// launches `<codePath>/bin/<serverApplicationName>.cmd` on Windows and
+	// `<codePath>/bin/<serverApplicationName>` elsewhere, where the name comes
+	// from `<codePath>/product.json`. Emit the launcher beside `serve.js` for
+	// every server-serving tree so the unchanged upstream web smoke can start
+	// the packaged server. The packaged `product.json` is either the merged
+	// Land identity (`ProductServerApplicationName`, `fiddee-server`) or the
+	// upstream fallback (`code-server-oss`); cover both and the declared name.
+	let mut Names:Vec<String> = vec![
+		String::from("code-server-oss"),
+		String::from("fiddee-server"),
+	];
+
+	if let Ok(Declared) = std::env::var("ProductServerApplicationName") {
+		let Declared = Declared.trim().to_string();
+
+		if !Declared.is_empty() {
+			Names.push(Declared);
+		}
+	}
+
+	Names.sort();
+
+	Names.dedup();
+
+	let Windows = include_str!("../Bin/Windows.cmd")
+		.replace("\r\n", "\n")
+		.replace('\n', "\r\n");
+
+	let Posix = include_str!("../Bin/Posix.sh");
+
+	let mut Wrappers:Vec<Candidate> = Vec::new();
+
+	if crate::Server::Gate::Serve::Fn() {
+		for Name in Names {
+			Wrappers.push(Candidate {
+				From:format!(
+					"{}{}",
+					crate::Artifact::Model::DataPrefix::Const,
+					Windows
+				),
+
+				To:format!("{}/bin/{Name}.cmd", Paths.Target),
+
+				Recursive:false,
+
+				Force:true,
+
+				Exclude:vec![],
+			});
+
+			Wrappers.push(Candidate {
+				From:format!(
+					"{}{}",
+					crate::Artifact::Model::DataPrefix::Const,
+					Posix
+				),
+
+				To:format!("{}/bin/{Name}", Paths.Target),
+
+				Recursive:false,
+
+				Force:true,
+
+				Exclude:vec![],
+			});
+		}
+	}
+
+	List.into_iter().chain(Wrappers).collect()
 }
 
 use crate::{Artifact::Model::Candidate::Struct as Candidate, Layout};

@@ -2,11 +2,19 @@
 #[test]
 pub fn Fn() {
 	match Rewrite::Resource::Icon::Fn(
-		"result.content = cssRules.join(\"\\n\");\n",
+		"static fromStorageData(storageService) {\n\
+		 \tconst input = storageService.get(FileIconThemeData.STORAGE_KEY, StorageScope.PROFILE);\n\
+		 \tconst data = JSON.parse(input);\n\
+		 }\n\
+		 result.content = cssRules.join(\"\\n\");\n",
 		"vs/workbench/services/themes/browser/fileIconThemeData.js",
 	) {
 		Rewrite::Contract::Outcome::Enum::Rewritten(Each) => {
 			assert!(Each.contains("__LAND_FILE_ICON_THEME_URL_REWRITE_V2__"));
+
+			assert!(
+				Each.contains("__LAND_FILE_ICON_THEME_STORAGE_REBASE_V1__")
+			);
 
 			assert!(Each.contains("cssRules.join(\"\\n\")"));
 		},

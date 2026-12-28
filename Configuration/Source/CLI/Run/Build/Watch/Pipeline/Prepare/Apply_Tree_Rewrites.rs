@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Apply_Tree_Rewrites(&self) -> Result<usize, String>`: runs the substitute
-//!   pass, the file-level rewrites (`Builtin`, `Search`, `Telemetry`, `Asset`,
-//!   `Icon`, `ExtHostAPIBinding`), the payload pass, the accessor pass over the
-//!   tree; returns how many files changed.
+//!   pass, the file-level rewrites (`Builtin`, `Static`, `Search`, `Telemetry`,
+//!   `Asset`, `Icon`, `ExtHostAPIBinding`), the payload pass, the accessor pass
+//!   over the tree; returns how many files changed.
 //!
 //! ## Limits
 //!
@@ -14,7 +14,7 @@
 
 impl Runner {
 	/// Apply the file-level rewrites that own one module each (`Builtin`,
-	/// `Search`, `Telemetry`, `ExtHostAPIBinding`), the payload pass
+	/// `Static`, `Search`, `Telemetry`, `ExtHostAPIBinding`), the payload pass
 	/// (`Payload::Files`) and the accessor pass (`Expose::Files`) and the
 	/// substitute pass (`Substitute::Install`) to the tree; returns how many
 	/// files changed.
@@ -37,6 +37,9 @@ impl Runner {
 
 		let Builtins =
 			crate::Rewrite::Pass::Builtin::Result::Files::Fn(&Out, Disable);
+
+		let Static_Aliases =
+			crate::Rewrite::Pass::Static::Files::Fn(&Out, Disable);
 
 		let ExtHostAPIBinding =
 			crate::Rewrite::Pass::ExtHostAPIBinding::Files::Fn(&Out, Disable);
@@ -68,6 +71,7 @@ impl Runner {
 		let Accessor = crate::Expose::Accessor::Files::Fn(&Out, Disable);
 
 		Ok(Builtins.Written.len()
+			+ Static_Aliases.Written.len()
 			+ ExtHostAPIBinding.Written.len()
 			+ Searches.Written.len()
 			+ Filesystems.Written.len()

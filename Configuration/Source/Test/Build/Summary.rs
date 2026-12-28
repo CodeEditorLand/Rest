@@ -54,6 +54,24 @@ pub struct Summary {
 	/// Manifest modules whose test-only package was not staged.
 	pub Unavailable:usize,
 
+	/// Upstream extension-host test suites staged.
+	pub Extension_Suites:usize,
+
+	/// Extension-host runnable test modules compiled and staged.
+	pub Extension_Tests:usize,
+
+	/// Extension-host helper modules compiled and staged.
+	pub Extension_Helpers:usize,
+
+	/// Extension-host generated CommonJS runtime helpers emitted.
+	pub Extension_Generated:usize,
+
+	/// Verbatim `vscode-api-tests` fixture files staged.
+	pub Extension_Fixtures:usize,
+
+	/// Verbatim upstream test runner files staged.
+	pub Extension_Runner:usize,
+
 	/// Modules served from the content-addressed compile cache.
 	pub Cached:usize,
 

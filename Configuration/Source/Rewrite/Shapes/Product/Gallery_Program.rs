@@ -4,9 +4,12 @@
 //!
 //! - `Render(Product:&serde_json::Value) -> Result<String, String>`: renders
 //!   `const __LandGallery = <extensionsGallery>;` followed by a newline from
-//!   the authored product document's `extensionsGallery` object. The Rest build
-//!   script writes the text to
-//!   `OUT_DIR/Rewrite/Program/Boot/GalleryProduct.js`; the boot `Backfill`
+//!   the authored product document's `extensionsGallery` object. The gallery
+//!   value is parsed as one OXC expression, placed in a typed `const`
+//!   declaration built by `Syntactic::TypeScript::Emit::Const::Fn` and
+//!   printed by OXC codegen (`Emit::Node::Fn`); no generated JavaScript is
+//!   assembled by string interpolation. The Rest build script writes the text
+//!   to `OUT_DIR/Rewrite/Program/Boot/GalleryProduct.js`; the boot `Backfill`
 //!   fragment assigns that constant when the compiled product document omits
 //!   the gallery, so neither the TypeScript fragment nor this crate holds a
 //!   second gallery URL.
@@ -45,5 +48,32 @@ pub fn Render(Product:&serde_json::Value) -> Result<String, String> {
 		}
 	}
 
-	Ok(format!("const __LandGallery = {Gallery};\n"))
+	let Allocator = Allocator::default();
+
+	let Text = Gallery.to_string();
+
+	let Value = Parse_Expression(&Allocator, &Text, SourceType::ts())
+		.map_err(|Diagnostics| {
+			let Messages = Diagnostics
+				.iter()
+				.map(|Each| Each.Message.clone())
+				.collect::<Vec<_>>()
+				.join("; ");
+
+			format!(
+				"product.json extensionsGallery does not parse as one expression: {Messages}"
+			)
+		})?;
+
+	let Declaration = Const("__LandGallery", Value, &Allocator);
+
+	let Statement = Statement::from(Declaration);
+
+	Ok(Emit_Node(&Statement, Context::default().with_typescript()))
 }
+
+use Syntactic::TypeScript::{
+	Emit::{Const::Fn as Const, Node::Fn as Emit_Node},
+	Oxc::{Allocator, Ast::ast::Statement, Codegen::Context, SourceType},
+	Parse::Expression::Fn as Parse_Expression,
+};

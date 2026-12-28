@@ -320,19 +320,22 @@ pub fn Fn() -> Vec<Exclusion> {
 		// `which-pm@2.2.0`, aliased `which-4 -> which@4.0.0` and
 		// `request-light-0.7 -> request-light@0.7.0` is installed in the
 		// workspace node_modules/.pnpm store and placed by
-		// Extension::Packages), and `github-authentication` (its runtime
+		// Extension::Packages), `github-authentication` (its runtime
 		// closure `@vscode/extension-telemetry@0.9.9` and
 		// `vscode-tas-client@0.3.3` is installed under
-		// Element/Rest/node_modules). Their per-file `out/` entries are
-		// compiled by `Extension::Compile`, their declared browser entries by
+		// Element/Rest/node_modules) and `github` (the upstream
+		// `"type": "module"` ESM built-in: its `out/` tree stays ESM for
+		// `import.meta.url`/`createRequire`, the host supplies
+		// `@vscode/internal-github`, and `Extension::Packages` writes a
+		// per-extension telemetry facade exposing the named
+		// `TelemetryReporter` export over the installed 0.9.9 reporter).
+		// Their per-file `out/` entries are compiled by
+		// `Extension::Compile`, their declared browser entries by
 		// `Extension::Browser`, and their notebook renderer and preview
 		// scripts by `Extension::Webview`.
 		//
 		// Real blockers for the remaining omissions: `copilot` is a bundled
 		// `dist/` build with its own esbuild pipeline and is not shipped;
-		// `github` needs the private `@vscode/internal-github` package (and
-		// imports the named telemetry export 1.x that conflicts with the
-		// default export 0.9.x shared by git/markdown/typescript);
 		// `microsoft-authentication` needs the Azure MSAL closure
 		// (@azure/msal-node, msal-node-extensions, msal-node-runtime,
 		// ms-rest-azure-env) plus its native runtime/keytar mock that is not
@@ -349,7 +352,6 @@ pub fn Fn() -> Vec<Exclusion> {
 				"/extensions/vscode-colorize-tests",
 				"/extensions/vscode-colorize-perf-tests",
 				"/extensions/copilot",
-				"/extensions/github",
 			],
 		},
 		Exclusion {
@@ -534,6 +536,7 @@ mod Tests {
 			"/extensions/jake",
 			"/extensions/php-language-features",
 			"/extensions/github-authentication",
+			"/extensions/github",
 			"/extensions/npm",
 		] {
 			assert!(
@@ -544,7 +547,6 @@ mod Tests {
 
 		for Omitted in [
 			"/extensions/copilot",
-			"/extensions/github",
 			"/extensions/microsoft-authentication",
 			"/extensions/vscode-api-tests",
 			"/extensions/vscode-colorize-tests",

@@ -169,6 +169,24 @@
  *   `ICommentController` per Mountain controller and feeds
  *   `updateComments`/`updateCommentingRanges`/`setCurrentCommentThread` so the
  *   workbench Comments viewlet paints Mountain thread state.
+ * - `Tunnel`/`TunnelService` expose `ITunnelService` from
+ *   `vs/platform/tunnel/common/tunnel.js` so Sky's
+ *   `InstallTunnelForwarding` bridge can register the extension tunnel
+ *   provider on the live workbench tunnel service when Mountain emits
+ *   `sky://tunnel/provider-changed`; the provider's `forwardPort` routes
+ *   through `cocoon:request` `tunnel.forwardPort` and its `dispose` sends
+ *   `ExtHostTunnelService$closeTunnel`. The key resolves to null when the
+ *   profile registers no tunnel service; the bridge then stays dormant.
+ * - `ChatAgent`/`ChatAgentService` expose `IChatAgentService` from
+ *   `vs/workbench/contrib/chat/common/participants/chatAgents.js` so Sky's
+ *   `InstallChatAgents` bridge can register the upstream `IChatAgent`
+ *   implementation for each extension chat participant Mountain announces on
+ *   `sky://chat/agent-registered`/`agent-updated`/`agent-unregistered` and
+ *   dispose it on unregister; `Chat`/`ChatService` expose `IChatService` from
+ *   `vs/workbench/contrib/chat/common/chatService/chatService.js` so the
+ *   bridge can resolve inline-reference anchors on the response model when
+ *   Mountain emits `sky://chat/anchor-resolve`. The keys resolve to null when
+ *   the chat contribution is not loaded; the bridge then stays dormant.
  * - `OnWorkbenchReady(Workbench)`: stashes `__CEL_WORKBENCH__` and dispatches
  *   `cel:workbench-ready` on `window`.
  * - Imported by the three workbench-creating modules (`web.main.js` and
@@ -256,6 +274,8 @@ import { IUndoRedoService } from "../../platform/undoRedo/common/undoRedo.js";
 
 import { IUriIdentityService } from "../../platform/uriIdentity/common/uriIdentity.js";
 
+import { ITunnelService } from "../../platform/tunnel/common/tunnel.js";
+
 import { IWorkspaceContextService } from "../../platform/workspace/common/workspace.js";
 
 import { IWorkspaceTrustManagementService } from "../../platform/workspace/common/workspaceTrust.js";
@@ -265,6 +285,10 @@ import { IViewDescriptorService } from "../common/views.js";
 import { MainThreadLanguages } from "../api/browser/mainThreadLanguages.js";
 
 import { ICustomEditorService } from "../contrib/customEditor/common/customEditor.js";
+
+import { IChatAgentService } from "../contrib/chat/common/participants/chatAgents.js";
+
+import { IChatService } from "../contrib/chat/common/chatService/chatService.js";
 
 import { IDebugService } from "../contrib/debug/common/debug.js";
 
@@ -709,6 +733,28 @@ export const ExposeAccessor = (InstantiationService) => {
 
 			Commands: Resolve(InstantiationService, ICommandService),
 
+			// `IChatAgentService` - Sky's `InstallChatAgents` bridge registers
+			// the upstream `IChatAgent` implementation for each extension chat
+			// participant Mountain announces on `sky://chat/agent-*`, so the
+			// workbench chat view lists and invokes the real ext-host agent.
+			// `ChatAgent` is the short alias for the same instance.
+			ChatAgent: Resolve(InstantiationService, IChatAgentService),
+
+			ChatAgentService: Resolve(
+				InstantiationService,
+
+				IChatAgentService,
+			),
+
+			// `IChatService` - Sky's `InstallChatAgents` bridge resolves
+			// inline-reference anchors on the active response model
+			// (`getSession(resource).getRequests()...response.resolveInlineReference`)
+			// when Mountain emits `sky://chat/anchor-resolve`, mirroring
+			// upstream `MainThreadChatAgents2.$handleAnchorResolve`.
+			Chat: Resolve(InstantiationService, IChatService),
+
+			ChatService: Resolve(InstantiationService, IChatService),
+
 			// `ICommentService` - Sky's `InstallComments` bridge registers one
 			// bridge comment controller per Mountain controller and applies
 			// thread snapshots through `updateComments`, so the workbench
@@ -1108,6 +1154,15 @@ export const ExposeAccessor = (InstantiationService) => {
 			Title: Resolve(InstantiationService, ITitleService),
 
 			ToDisposable: toDisposable,
+
+			// `ITunnelService` - Sky's `InstallTunnelForwarding` bridge mirrors
+			// Mountain's active extension tunnel provider onto this service
+			// (`setTunnelProvider`/`setTunnelFeatures`) so the Ports view and
+			// forwarded-port commands use the real workbench tunnel service;
+			// `TunnelService` is the canonical alias for the same instance.
+			Tunnel: Resolve(InstantiationService, ITunnelService),
+
+			TunnelService: Resolve(InstantiationService, ITunnelService),
 
 			TreeViewByViewID: (ViewID) => {
 				try {

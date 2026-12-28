@@ -74,6 +74,19 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		);
 	}
 
+	if Module.ends_with(
+		"editor/browser/controller/editContext/textArea/textAreaEditContextInput.js",
+	) {
+		State(
+			Rewrite::Resource::TextAreaFocus::Fn(&Current),
+			Some("the textarea isFocused method was not found"),
+			&mut Current,
+			&mut Applied,
+			&mut Satisfied,
+			&mut Refused,
+		);
+	}
+
 	if let Some(Effect) = Rewrite::Shapes::Program::Apply::Apply::Fn(
 		Module,
 		&Current,

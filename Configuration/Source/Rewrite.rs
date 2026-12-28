@@ -15,12 +15,12 @@
 //!
 //! ## Limits
 //!
-//! - Applies no rewrite itself; `Loader`, `Worker`, `Icon` and `OutputFolder`
-//!   own the four rewrites and `Program` owns the emitted shapes and program
-//!   tables.
+//! - Applies no rewrite itself; `Loader`, `Worker`, `Icon`, `OutputFolder` and
+//!   `TextAreaFocus` own the five rewrites and `Program` owns the emitted
+//!   shapes and program tables.
 //!
 //! Cohesive mechanism: `Outcome`, `Placement` and `Witness` are shared by the
-//! four rewrite modules declared here; `Program` owns the emitted shapes.
+//! five rewrite modules declared here; `Program` owns the emitted shapes.
 //!
 //! Because: upstream resolves its resources through a scheme and loader base
 //! URL that Land serves from an origin under `/Static/Application/`.

@@ -29,6 +29,11 @@
  *     `customEndpointTelemetry:publicLogError` instead of upstream appenders;
  *   - `static createWithLevel`: constructs this subclass so callers receive the
  *     Mountain-forwarding instance.
+ * - When the Mountain host invoke is not installed (browser unit tests, Node
+ *   CLI, or any non-hosted consumer), every override delegates to the upstream
+ *   `TelemetryService` implementation: the caller's config (including
+ *   `waitForExperimentProperties` and fixed levels), appenders, PII cleaning,
+ *   and error propagation are unchanged from upstream.
  * - `MUST` no-op when telemetry is disabled: `productService.enableTelemetry`
  *   is `false`, the configuration level is `off`, or the event level is below
  *   the configured level (mechanism: upstream `_updateTelemetryLevel` and
@@ -41,7 +46,9 @@
  * ## Limits
  *
  * - Appenders supplied in `config.appenders` are not called: the upstream
- *   1DS appender is deliberately bypassed and Mountain is the one sink.
+ *   1DS appender is deliberately bypassed and Mountain is the one sink. This
+ *   applies only while the Land host invoke is installed; without it the
+ *   upstream appenders receive every event.
  * - Error telemetry is only forwarded when the upstream `sendErrorTelemetry`
  *   gate is set; the metered-connection gate is upstream's `_log` check.
  * - Common properties and experiment properties are merged and PII paths are
@@ -118,6 +125,9 @@ const FindInvoke = () => {
 		: undefined;
 };
 
+/** Whether the Mountain host invoke is installed (Land runtime). */
+const HasHostInvoke = () => typeof FindInvoke() === "function";
+
 /** Fire one Mountain telemetry call; a missing host or a rejection is ignored. */
 const Forward = (Method, EventName, Data) => {
 	try {
@@ -150,27 +160,34 @@ let TelemetryService = class TelemetryService extends NativeTelemetryService {
 	}
 
 	constructor(config, configurationService, productService) {
+		const Hosted = HasHostInvoke();
+
 		super(
-			{
-				...config,
-				// Land sends immediately and never buffers startup events.
-				waitForExperimentProperties: false,
-				// Land falls back to NONE instead of throwing without a
-				// configuration service.
-				telemetryLevel:
-					config.telemetryLevel !== undefined
-						? config.telemetryLevel
-						: configurationService
-							? undefined
-							: TelemetryLevel.NONE,
-			},
+			Hosted
+				? {
+						...config,
+						// Land sends immediately and never buffers startup events.
+						waitForExperimentProperties: false,
+						// Land falls back to NONE instead of throwing without a
+						// configuration service.
+						telemetryLevel:
+							config.telemetryLevel !== undefined
+								? config.telemetryLevel
+								: configurationService
+									? undefined
+									: TelemetryLevel.NONE,
+					}
+				: config,
 			configurationService,
 			productService,
 		);
 	}
 
 	_updateTelemetryLevel(level) {
-		if (this._productService?.enableTelemetry === false) {
+		if (
+			HasHostInvoke() &&
+			this._productService?.enableTelemetry === false
+		) {
 			this._telemetryLevel = TelemetryLevel.NONE;
 
 			return;
@@ -184,6 +201,10 @@ let TelemetryService = class TelemetryService extends NativeTelemetryService {
 	}
 
 	_doLog(eventName, eventLevel, data) {
+		if (!HasHostInvoke()) {
+			return super._doLog(eventName, eventLevel, data);
+		}
+
 		let Payload = {
 			...(data ?? {}),
 

@@ -7,17 +7,21 @@
  * xterm's subpixel row offsets, glyph pixels falling near the boundary
  * get clipped - the user sees characters sliced in half. Keep the GPU
  * promotion hints, but only apply `contain: paint` to the canvas
- * itself (which owns its own pixel grid) - never to row containers. */
+ * itself (which owns its own pixel grid) - never to row containers.
+ *
+ * Every selector is gated behind `html.land-runtime`, the class the
+ * workbench payloads add at boot, so browser unit tests keep upstream's
+ * terminal layout and hit-testing geometry. */
 
-.terminal-xterm-host,
-.terminal-wrapper,
-.xterm {
+html.land-runtime .terminal-xterm-host,
+html.land-runtime .terminal-wrapper,
+html.land-runtime .xterm {
 	will-change: transform;
 	transform: translateZ(0);
 	backface-visibility: hidden;
 }
 
-.xterm canvas {
+html.land-runtime .xterm canvas {
 	will-change: transform;
 	transform: translateZ(0);
 	backface-visibility: hidden;

@@ -9,5 +9,8 @@ pub mod Lean;
 #[path = "Gate/Product.rs"]
 pub mod Product;
 
+#[path = "Gate/Serve.rs"]
+pub mod Serve;
+
 #[path = "Gate/Exclude.rs"]
 pub mod Exclude;

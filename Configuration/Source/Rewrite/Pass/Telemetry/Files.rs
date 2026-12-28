@@ -1,14 +1,17 @@
 //! # Rewrite::Pass::Telemetry::Files
 
 /// Rewrite the 1DS endpoint literals under `Root` to an unreachable host and
-/// the web appender's AMD bundle subpaths to the installed 4.x layout.
+/// the web appender's AMD bundle subpaths to the installed 4.x layout, then
+/// guard the appender's plugin-version assignment and async callback promise.
 ///
 /// The module is parsed with OXC and only string/template literal values that
 /// contain a declared endpoint or legacy bundle subpath are replaced, through
 /// `Patch`; a literal that merely mentions a host in a comment or identifier
-/// is not touched. The marker is then prepended to the rewritten module
-/// (unless it already carries it, so a repair of an older marked module does
-/// not double the marker).
+/// is not touched. The appender code fix is an exact-shape rewrite through
+/// `Appender::Guard`, applied independently so a marked module compiled before
+/// the guard existed is still repaired. The marker is then prepended to the
+/// rewritten module (unless it already carries it, so a repair of an older
+/// marked module does not double the marker).
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	if Skip {
 		return Report::default();
@@ -25,51 +28,72 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	let Legacy_Bundles = Text.contains("bundle/ms.core.min.js")
 		|| Text.contains("bundle/ms.post.min.js");
 
-	if Marker_Present && !Legacy_Bundles {
+	let Appender = crate::Rewrite::Pass::Telemetry::Appender::Guard(&Text);
+
+	let Appender_Changed = matches!(
+		&Appender,
+		crate::Rewrite::Contract::Outcome::Enum::Rewritten(_)
+	);
+
+	if Marker_Present && !Legacy_Bundles && !Appender_Changed {
 		return Report { Written:Vec::new(), Unchanged:1 };
 	}
+
+	let mut Current = match Appender {
+		crate::Rewrite::Contract::Outcome::Enum::Rewritten(Each) => Each,
+
+		_ => Text,
+	};
 
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-		&Text,
+		&Current,
 		"1dsAppender.js",
 	);
 
 	if Parsed.diagnostics.has_errors() {
 		println!(
-			"warn\ttelemetry: {} does not parse; no endpoint was rewritten",
+			"warn\ttelemetry: {} does not parse; no telemetry rewrite was applied",
 			Path.display()
 		);
 
 		return Report { Written:Vec::new(), Unchanged:1 };
 	}
 
-	let mut Collector = Collector { Text:&Text, Edits:Vec::new() };
+	let Edits = {
+		let mut Collector = Collector { Text:&Current, Edits:Vec::new() };
 
-	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
+		Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
 
-	if Collector.Edits.is_empty() {
-		println!(
-			"warn\ttelemetry: {} carries none of the declared 1DS endpoint or \
-			 bundle-subpath literals; nothing was rewritten",
-			Path.display()
-		);
-
-		return Report { Written:Vec::new(), Unchanged:1 };
-	}
-
-	let Ok(Rewritten) = Patch::Fn::Fn(&Text, &Collector.Edits) else {
-		return Report::default();
+		Collector.Edits
 	};
 
+	if Edits.is_empty() && !Appender_Changed {
+		println!(
+			"warn\ttelemetry: {} carries none of the declared 1DS endpoint or \
+			 bundle-subpath literals or appender shapes; nothing was rewritten",
+			Path.display()
+		);
+
+		return Report { Written:Vec::new(), Unchanged:1 };
+	}
+
+	if !Edits.is_empty() {
+		let Ok(Rewritten) = Patch::Fn::Fn(&Current, &Edits) else {
+			return Report::default();
+		};
+
+		Current = Rewritten;
+	}
+
 	let Next = match Marker_Present {
-		true => Rewritten,
+		true => Current,
 
 		false => {
 			let Ok(Marked) = Patch::Fn::Fn(
-				&Rewritten,
+				&Current,
 				&[Patch::Edit::Struct {
 					End:0,
 

@@ -174,6 +174,20 @@ impl Fixture {
 
 		Write(&NodeModules.join("opt-other/index.js"), "exports.Other = 1;\n");
 
+		// Installed telemetry 0.9.x implementation vendored by the github
+		// compatibility facade.
+		Write(
+			&NodeModules.join("@vscode/extension-telemetry/package.json"),
+			r#"{"name":"@vscode/extension-telemetry","version":"0.9.9","main":"./dist/node/node/telemetryReporter.js"}"#,
+		);
+
+		Write(
+			&NodeModules.join(
+				"@vscode/extension-telemetry/dist/node/node/telemetryReporter.js",
+			),
+			"class TelemetryReporter {}\nexports.default = TelemetryReporter;\n",
+		);
+
 		// `opt-absent` is intentionally not created.
 		std::fs::create_dir_all(&Target).expect("target");
 
@@ -837,6 +851,8 @@ fn Requirements_Are_Derived_From_Rows_Runtime_And_Aliases_Once() {
 
 	let Rows = vec![
 		Row("ext-a", &["shared@^1.0.0", "@scope/lib@2.0.0"]),
+		Row("github", &["@vscode/extension-telemetry@^1.0.0"]),
+		Row("ext-b", &["@vscode/extension-telemetry@^0.9.8"]),
 		Row("skip-me", &["ignored@1.0.0"]),
 	];
 
@@ -877,6 +893,22 @@ fn Requirements_Are_Derived_From_Rows_Runtime_And_Aliases_Once() {
 		"an excluded extension's packages stay out of the closure"
 	);
 
+	assert!(
+		Requirements.iter().all(|Each| {
+			!(Each.Name == "@vscode/extension-telemetry"
+				&& Each.Scope.as_deref() == Some("github"))
+		}),
+		"github's 1.x named-export requirement is served by the \
+		 per-extension compatibility facade, not by placing 0.9.x in its \
+		 own tree"
+	);
+
+	assert!(Requirements.iter().any(|Each| {
+		Each.Name == "@vscode/extension-telemetry"
+			&& Each.Range == "^0.9.8"
+			&& Each.Scope.as_deref() == Some("ext-b")
+	}));
+
 	assert!(Requirements.iter().any(|Each| {
 		Each.Name == "@typescript/typescript6"
 			&& Each.Range == "*"
@@ -893,5 +925,120 @@ fn Requirements_Are_Derived_From_Rows_Runtime_And_Aliases_Once() {
 			String::from("@typescript/typescript6"),
 			String::from("typescript")
 		)]
+	);
+}
+
+/// The github built-in's named `TelemetryReporter` import is served by a
+/// facade over the installed 0.9.x package, vendored inside github's own
+/// `node_modules` so other built-ins keep the real 0.9.x default export.
+#[test]
+fn GitHub_Telemetry_Requirement_Uses_Compatibility_Facade() {
+	let F = Fixture::New();
+
+	let Github = F.Extensions().join("github");
+
+	Write(
+		&Github.join("package.json"),
+		r#"{"name":"github","publisher":"vscode","version":"0.0.1","type":"module","main":"./out/extension.js"}"#,
+	);
+
+	let _Guard = F.Enter();
+
+	super::Compatibility::Apply(&F.Extensions()).expect("compatibility facade");
+
+	let Target =
+		Github.join("node_modules").join("@vscode").join("extension-telemetry");
+
+	let Manifest:serde_json::Value = serde_json::from_str(
+		&std::fs::read_to_string(Target.join("package.json"))
+			.expect("facade manifest"),
+	)
+	.expect("facade manifest JSON");
+
+	assert_eq!(Manifest["name"], "@vscode/extension-telemetry");
+
+	assert_eq!(Manifest["version"], "1.0.0");
+
+	assert_eq!(Manifest["main"], "./index.cjs");
+
+	let Facade =
+		std::fs::read_to_string(Target.join("index.cjs")).expect("facade code");
+
+	assert!(Facade.contains("exports.TelemetryReporter = TelemetryReporter"));
+
+	assert!(Facade.contains("exports.default = TelemetryReporter"));
+
+	assert!(Facade.contains("require('./vendor')"));
+
+	assert!(
+		Target.join("vendor/package.json").is_file(),
+		"the installed 0.9.x package is vendored inside the facade"
+	);
+
+	assert!(
+		Target.join("vendor/dist/node/node/telemetryReporter.js").is_file(),
+		"the vendored reporter implementation is copied"
+	);
+
+	assert!(
+		!F.Destination().join("@vscode/extension-telemetry").exists(),
+		"the facade stays scoped to github; no shared telemetry copy is \
+		 replaced"
+	);
+
+	// Re-applying after a cache hit or a restage replaces the facade cleanly.
+	std::fs::write(Target.join("stale.txt"), "stale").expect("stale file");
+
+	super::Compatibility::Apply(&F.Extensions()).expect("reapplied facade");
+
+	assert!(
+		!Target.join("stale.txt").exists(),
+		"a stale facade directory is replaced"
+	);
+
+	assert!(Target.join("index.cjs").is_file());
+}
+
+/// Without a staged github directory the compatibility stage leaves the
+/// extensions root untouched (other extensions and fixtures have no facade).
+#[test]
+fn Compatibility_Facade_Is_NoOp_Without_Staged_GitHub() {
+	let F = Fixture::New();
+
+	let _Guard = F.Enter();
+
+	super::Compatibility::Apply(&F.Extensions()).expect("no-op facade");
+
+	assert!(!F.Extensions().join("github").exists());
+}
+
+/// A root runtime requirement keeps its declared range: the installed copy
+/// that satisfies the manifest pin wins over a higher workspace-root copy.
+#[test]
+fn Declared_Range_Wins_Over_Higher_Workspace_Copy() {
+	let F = Fixture::New();
+
+	let _Guard = F.Enter();
+
+	let Destination = F.Target.join("node_modules");
+
+	let Requirements = vec![crate::Modules::Place::Requirement {
+		Name:String::from("scoped-lib"),
+
+		Range:String::from("1.5.0"),
+
+		Scope:None,
+	}];
+
+	crate::Modules::Place::Fn(&Requirements, &Destination, &[])
+		.expect("placement");
+
+	let Manifest =
+		std::fs::read_to_string(Destination.join("scoped-lib/package.json"))
+			.expect("placed manifest");
+
+	assert!(
+		Manifest.contains("\"version\":\"1.5.0\""),
+		"the satisfying 1.5.0 copy must win over the root 2.1.0 copy: {Manifest}"
 	);
 }

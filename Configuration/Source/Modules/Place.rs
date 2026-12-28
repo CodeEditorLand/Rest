@@ -29,8 +29,11 @@
 //!   built-in extension can carry a version conflicting with another built-in
 //!   (mechanism: the scoped placement pass).
 //! - `MUST` place every package that loads the extension API (`vscode`) from
-//!   runtime JavaScript, and every package that transitively depends on one,
-//!   inside each consuming extension's own directory
+//!   runtime JavaScript, detected by the shared OXC
+//!   `Syntactic::TypeScript::Rewrite::Import_Specifier::Fn` walk (static
+//!   imports/exports, literal dynamic `import()` and literal `require()`), and
+//!   every package that transitively depends on one, inside each consuming
+//!   extension's own directory
 //!   (`<Root>/<scope>/node_modules/...`), even when the hoisted copy would
 //!   satisfy the declared range. The extension host attributes `vscode` imports
 //!   to an extension by the requiring file's path; a shared
@@ -123,30 +126,18 @@ pub(crate) struct Resolved {
 	pub(crate) Ambiguous:bool,
 }
 
-/// Place every package in the closure of `Names` into `Destination`, treating
-/// every name as an unconstrained (`*`) requirement. `Destination` is the
-/// `node_modules` directory itself.
+/// Place every package in the closure of range-bearing `Requirements` into
+/// `Destination`, hoisting the installed version that satisfies the declared
+/// range of each top-level requirement. `Destination` is the `node_modules`
+/// directory itself.
 pub fn Fn(
-	Names:&[String],
+	Requirements:&[Requirement],
 
 	Destination:&Path,
 
 	Aliases:&[(String, String)],
 ) -> anyhow::Result<()> {
-	let Requirements:Vec<Requirement> = Names
-		.iter()
-		.map(|Name| {
-			Requirement {
-				Name:Name.clone(),
-
-				Range:String::from("*"),
-
-				Scope:None,
-			}
-		})
-		.collect();
-
-	let Resolved = Plan(&Requirements, Destination, None, Aliases);
+	let Resolved = Plan(Requirements, Destination, None, Aliases);
 
 	Publish(Resolved, Destination)
 }
@@ -1181,15 +1172,22 @@ fn Requires_VSCode(Directory:&Path) -> bool {
 					continue;
 				};
 
-				if Text.contains("require(\"vscode\")")
-					|| Text.contains("require('vscode')")
-					|| Text.contains("from \"vscode\"")
-					|| Text.contains("from 'vscode'")
-					|| Text.contains("import(\"vscode\")")
-					|| Text.contains("import('vscode')")
-					|| Text.contains("import \"vscode\"")
-					|| Text.contains("import 'vscode'")
-				{
+				// Cheap prefilter: a module that never spells `vscode` cannot
+				// import it. The decision itself is the shared OXC specifier
+				// walk, so comments, strings and reformatted imports cannot
+				// fake or hide the extension API edge.
+				if !Text.contains("vscode") {
+					continue;
+				}
+
+				let Path = Entry.path();
+
+				let Specifiers =
+					Syntactic::TypeScript::Rewrite::Import_Specifier::Fn(
+						&Text, &Path,
+					);
+
+				if Specifiers.iter().any(|Each| Each == "vscode") {
 					return true;
 				}
 			}

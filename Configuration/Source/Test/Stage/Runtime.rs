@@ -15,6 +15,13 @@
 //!   the Node lane can override the newer product `4.1.0` copy for encoding
 //!   tests; a missing pin is reported unavailable and never silently replaced
 //!   by the product version.
+//! - `Extension_Packages`: the extension-host test-only packages staged into
+//!   the same `test-runtime/node_modules` directory: `mocha`, `glob` (drift to
+//!   the callback-compatible store version), `source-map-support`, `sinon`,
+//!   `node-forge`, `straightforward` and `@vscode/internal-github`. Their
+//!   unavailable reasons go to `Report.Extension_Unavailable` (and
+//!   `test-runtime.json` `extensionUnavailable`), never to the unit
+//!   `Unavailable` map; `extension-runner` is the manifest-wide pseudo module.
 //! - `Fn(<Target>, <Upstream>, <Store>) -> anyhow::Result<Report>`: plans the
 //!   runtime companion (fixtures with their SHA-256 digests, packages with
 //!   their resolved version and dependency closure), computes one
@@ -211,6 +218,102 @@ pub const Packages:&[Package] = &[
 	},
 ];
 
+/// The upstream extension-host test-only packages considered by the stage.
+///
+/// These are staged into the same `<Target>/test-runtime/node_modules`
+/// directory as the unit packages. The runner exposes that directory to
+/// Node's CommonJS resolution (`NODE_PATH`) so
+/// `test/integration/electron/testrunner.js` finds `mocha`, `glob` and
+/// `source-map-support`, and the extension test modules find `sinon`,
+/// `node-forge`, `straightforward` and the host-provided
+/// `@vscode/internal-github`. `extension-runner` is the manifest-wide pseudo
+/// module whose unavailability disables every extension test row.
+pub const Extension_Packages:&[Package] = &[
+	Package {
+		Allow_Drift:false,
+
+		Modules:&["extension-runner"],
+
+		Name:"mocha",
+
+		Requested:"^10.8.2",
+	},
+	Package {
+		// Upstream declares `glob ^5.0.15`; the workspace store carries the
+		// callback-compatible 8.1.0, which is staged with a drift note.
+		Allow_Drift:true,
+
+		Modules:&["extension-runner"],
+
+		Name:"glob",
+
+		Requested:"^5.0.15",
+	},
+	Package {
+		Allow_Drift:false,
+
+		Modules:&["extension-runner"],
+
+		Name:"source-map-support",
+
+		Requested:"^0.5.21",
+	},
+	Package {
+		Allow_Drift:false,
+
+		Modules:&[
+			"extensions/typescript-language-features/out/test/unit/notificationSecurity.test",
+			"extensions/typescript-language-features/out/test/unit/suggestNativePreview.test",
+			"extensions/git/out/test/cloneManager.test",
+			"extensions/git/out/test/decorationProvider.test",
+			"extensions/git/out/test/deleteWorktree.test",
+			"extensions/git/out/test/model.test",
+			"extensions/git/out/test/modelConfiguration.test",
+			"extensions/git/out/test/smoke.test",
+			"extensions/ipynb/out/test/clearOutputs.test",
+			"extensions/ipynb/out/test/notebookModelStoreSync.test",
+			"extensions/ipynb/out/test/serializers.test",
+		],
+
+		Name:"sinon",
+
+		Requested:"^12.0.1",
+	},
+	Package {
+		Allow_Drift:false,
+
+		Modules:&[
+			"extensions/vscode-api-tests/out/singlefolder-tests/proxy.test",
+		],
+
+		Name:"node-forge",
+
+		Requested:"^1.4.4",
+	},
+	Package {
+		Allow_Drift:false,
+
+		Modules:&[
+			"extensions/vscode-api-tests/out/singlefolder-tests/proxy.test",
+		],
+
+		Name:"straightforward",
+
+		Requested:"^4.2.2",
+	},
+	Package {
+		Allow_Drift:true,
+
+		Modules:&[
+			"extensions/configuration-editing/out/test/importExportProfiles.test",
+		],
+
+		Name:"@vscode/internal-github",
+
+		Requested:"^0.0.1",
+	},
+];
+
 /// One package's staging outcome.
 #[derive(Clone, Debug)]
 pub struct Package_Status {
@@ -254,6 +357,10 @@ pub struct Report {
 	/// Manifest module id -> reason it cannot load without an unavailable
 	/// test-only package.
 	pub Unavailable:BTreeMap<String, String>,
+
+	/// Extension test module id (or `extension-runner`) -> reason it cannot
+	/// load without an unavailable extension test-only package.
+	pub Extension_Unavailable:BTreeMap<String, String>,
 
 	/// Content-addressed digest of the staging plan (fixture bytes, selected
 	/// package versions and closure).
@@ -419,7 +526,13 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 
 	let mut Unavailable:BTreeMap<String, String> = BTreeMap::new();
 
-	for Each in Packages {
+	let mut Extension_Unavailable:BTreeMap<String, String> = BTreeMap::new();
+
+	for (Extension, Each) in Packages
+		.iter()
+		.map(|Each| (false, Each))
+		.chain(Extension_Packages.iter().map(|Each| (true, Each)))
+	{
 		Validate_Package_Name(Each.Name)?;
 
 		// Prefer a version satisfying the requested range. Only a package
@@ -490,13 +603,17 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 				);
 
 				for Module in Each.Modules {
-					Unavailable.insert(
-						(*Module).to_string(),
-						format!(
-							"test-only package `{}` ({}) is not staged: {Why}",
-							Each.Name, Each.Requested
-						),
+					let Reason = format!(
+						"test-only package `{}` ({}) is not staged: {Why}",
+						Each.Name, Each.Requested
 					);
+
+					if Extension {
+						Extension_Unavailable
+							.insert((*Module).to_string(), Reason);
+					} else {
+						Unavailable.insert((*Module).to_string(), Reason);
+					}
 				}
 
 				Packages_Status.push(Package_Status {
@@ -602,6 +719,8 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 	let mut Report = Report {
 		Digest:Digest.clone(),
 
+		Extension_Unavailable,
+
 		Fixture_Digests,
 
 		Fixtures:Staged_Fixtures,
@@ -647,6 +766,7 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 		},
 		"schema": Schema,
 		"unavailable": &Report.Unavailable,
+		"extensionUnavailable": &Report.Extension_Unavailable,
 	});
 
 	let Text = format!("{}\n", serde_json::to_string_pretty(&Document)?);

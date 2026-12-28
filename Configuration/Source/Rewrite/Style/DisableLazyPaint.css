@@ -7,16 +7,16 @@
  * `vs/code/browser/workbench/workbench.css` by `Server::Stylesheet`.
  */
 
-*, ::before, ::after { content-visibility: visible !important; }
+html.land-runtime *, html.land-runtime ::before, html.land-runtime ::after { content-visibility: visible !important; }
 
-.monaco-workbench .part > .content,
-.monaco-workbench .panel,
-.monaco-workbench .viewlet,
-.monaco-workbench .pane,
-.monaco-workbench .pane-body,
-.monaco-workbench .composite,
-.monaco-workbench .activitybar,
-.monaco-workbench .sidebar {
+html.land-runtime .monaco-workbench .part > .content,
+html.land-runtime .monaco-workbench .panel,
+html.land-runtime .monaco-workbench .viewlet,
+html.land-runtime .monaco-workbench .pane,
+html.land-runtime .monaco-workbench .pane-body,
+html.land-runtime .monaco-workbench .composite,
+html.land-runtime .monaco-workbench .activitybar,
+html.land-runtime .monaco-workbench .sidebar {
 	contain: none !important;
 	content-visibility: visible !important;
 }

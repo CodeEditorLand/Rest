@@ -4,9 +4,17 @@
 //
 // Starts <package>\node.exe serve.js with the exact R1/R2 flag set from
 // Element/Mountain/Configuration/Source/ProcessManagement/ServerManagement/Endpoint/Args.rs,
-// waits for GET / to answer 200, verifies the workbench shell, static assets,
-// builtin extension assets and CEL/scanner markers, then kills the server and
-// confirms the loopback port is closed again.
+// with `Smoke=1` in the inherited environment so the authored `serve.js`
+// (`Artifact/Server/Serve.ts`) appends `--enable-smoke-test-driver` (the same
+// opt-in Mountain and Wind use). For node/browser modes it waits for GET / to
+// answer 200, verifies the workbench shell, static assets, builtin extension
+// assets and CEL/scanner markers; headless mode has no workbench by design and
+// checks the listening port, the WebSocket upgrade and the extension-host log
+// instead. It also verifies the packaged server layout upstream
+// `playwrightBrowser.ts` needs (`out/server-main.js`, `workbench.html`,
+// `bin/<serverApplicationName>.cmd`) and the smoke-test-driver development
+// option in the served configuration. Then it kills the server and confirms
+// the loopback port is closed again.
 //
 // No dependencies. Requires Node >= 18 (global fetch); Node 22/24 recommended.
 // The script is Windows-oriented (node.exe, taskkill) but the HTTP checks are
@@ -42,6 +50,13 @@ const EXPECTED_BY_MODE = {
 		variants: ['ServerBrowser', 'Browser'],
 		profiles: ['web-browser', 'web-browser-reactor'],
 	},
+	// Headless profiles have `Workbench=None` and `Product=ExtensionHost`; the
+	// Node server hosts the extension host and WebSocket upgrade with no
+	// workbench page, so no GET / or workbench-asset checks apply.
+	headless: {
+		variants: ['Headless', 'Node', 'ServerNode'],
+		profiles: ['debug-headless', 'debug-headless-reactor', 'production-headless', 'production-headless-reactor'],
+	},
 };
 
 const USAGE = `ServerSmoke.mjs ${VERSION} — packaged Land Node/Browser server HTTP smoke
@@ -52,7 +67,7 @@ Usage:
 Options:
   --package <dir>     Packaged app directory containing node.exe and serve.js
                       (a package root containing app\\ is also accepted).
-  --mode <mode>       node | browser | auto   (default: auto; auto reads BUILD.json
+  --mode <mode>       node | browser | headless | auto   (default: auto; auto reads BUILD.json
                       beside app\\ and falls back to the path)
   --port <n>          Loopback port for the server (default: 0 = pick a free port)
   --timeout <ms>      Startup timeout for health + "Extension host agent started"
@@ -103,8 +118,8 @@ function parseArgs(argv) {
 	}
 	if (out.help) return out;
 	if (!out.package) throw new Error('--package is required');
-	if (!['auto', 'node', 'browser'].includes(out.mode)) {
-		throw new Error(`--mode must be node, browser or auto (got ${out.mode})`);
+  if (!['auto', 'node', 'browser', 'headless'].includes(out.mode)) {
+    throw new Error(`--mode must be node, browser, headless or auto (got ${out.mode})`);
 	}
 	if (!Number.isInteger(out.port) || out.port < 0 || out.port > 65535) {
 		throw new Error(`--port must be an integer 0..65535 (got ${out.port})`);
@@ -197,6 +212,7 @@ function resolveAppDir(packageArg) {
 
 function inferMode(build, appDir) {
 	const haystack = `${build?.variant ?? ''} ${build?.profile ?? ''} ${appDir}`.toLowerCase();
+	if (/headless/.test(haystack)) return 'headless';
 	if (/browser|web-browser/.test(haystack)) return 'browser';
 	if (/node|debug-server-node/.test(haystack)) return 'node';
 	return 'unknown';
@@ -266,6 +282,7 @@ async function main() {
 	}
 	const resolvedMode = args.mode === 'auto' ? inferMode(build, appDir) : args.mode;
 	const expected = EXPECTED_BY_MODE[resolvedMode] ?? null;
+	const isHeadless = resolvedMode === 'headless';
 
 	const layoutOk = existsSync(nodeExe) && existsSync(serveJs);
 	addCheck(
@@ -277,6 +294,54 @@ async function main() {
 			: `missing ${existsSync(nodeExe) ? '' : 'node.exe '}${existsSync(serveJs) ? '' : 'serve.js'} in ${appDir}`,
 		{ appDir, nodeExe, serveJs },
 	);
+
+	// ---- packaged server readiness (upstream playwrightBrowser.ts layout) ------
+	const serverMain = path.join(appDir, 'out', 'server-main.js');
+	const workbenchHtml = path.join(appDir, 'out', 'vs', 'code', 'browser', 'workbench', 'workbench.html');
+	const serverMainOk = existsSync(serverMain);
+	addCheck(
+		'out-server-main',
+		serverMainOk,
+		true,
+		serverMainOk ? `out/server-main.js present (${serverMain})` : `missing ${serverMain}; serve.js imports ./out/server-main.js`,
+	);
+	const workbenchHtmlOk = existsSync(workbenchHtml);
+	addCheck(
+		'workbench-html',
+		workbenchHtmlOk,
+		!isHeadless,
+		workbenchHtmlOk
+			? `out/vs/code/browser/workbench/workbench.html present (${workbenchHtml})`
+			: `missing ${workbenchHtml}; webClientServer serves -dev.html or this file and prints "Web UI available at" only when it exists`,
+	);
+
+	// The upstream browser automation launches `bin/<serverApplicationName>.cmd`
+	// (or extensionless POSIX launcher) with the name read from product.json.
+	let productApplicationName = null;
+	try {
+		const productPath = path.join(appDir, 'product.json');
+		if (existsSync(productPath)) {
+			productApplicationName = JSON.parse(readFileSync(productPath, 'utf8')).serverApplicationName ?? null;
+		}
+	} catch (error) {
+		warnings.push(`product.json is not readable for serverApplicationName: ${error.message}`);
+	}
+	const launcherCandidates = [
+		...(productApplicationName ? [productApplicationName] : []),
+		'fiddee-server',
+		'code-server-oss',
+	];
+	const launcherFound = launcherCandidates.find((name) =>
+		existsSync(path.join(appDir, 'bin', `${name}.cmd`)) || existsSync(path.join(appDir, 'bin', name)));
+	addCheck(
+		'launcher-wrapper',
+		Boolean(launcherFound),
+		true,
+		launcherFound
+			? `bin/${launcherFound}.cmd + bin/${launcherFound} present${productApplicationName ? ` (product.json serverApplicationName=${productApplicationName})` : ' (no product.json serverApplicationName)'}`
+			: `missing bin/<serverApplicationName>.cmd for ${launcherCandidates.join(', ')} in ${path.join(appDir, 'bin')}; upstream playwrightBrowser.ts launches codePath/bin/<serverApplicationName>.cmd`,
+		{ productApplicationName, launcherFound: launcherFound ?? null },
+	);
 	if (build) {
 		const problems = [];
 		if (build.source && build.source !== 'Rest') problems.push(`source=${build.source} (expected Rest)`);
@@ -284,8 +349,13 @@ async function main() {
 			problems.push(`httpEntrypoint=${build.httpEntrypoint ?? 'null'}/${build.httpEntrypointPresent}`);
 		}
 		if (expected) {
-			if (!expected.variants.some((variant) => variant.toLowerCase() === String(build.variant ?? '').toLowerCase())) {
-				problems.push(`variant=${build.variant} (expected ${expected.variants.join(' or ')} for --mode ${resolvedMode})`);
+			// `Package-Variant.ps1 -TestBuild` records the test package variant
+			// as `RestTest` (flavor `Full`, profile the built route profile);
+			// accept that variant alongside the route preset names.
+			const testBuild = build.buildKind === 'test' || Boolean(build.testBuild);
+			const acceptedVariants = [...expected.variants, ...(testBuild ? ['RestTest'] : [])];
+			if (!acceptedVariants.some((variant) => variant.toLowerCase() === String(build.variant ?? '').toLowerCase())) {
+				problems.push(`variant=${build.variant} (expected ${acceptedVariants.join(' or ')} for --mode ${resolvedMode})`);
 			}
 			if (!expected.profiles.includes(String(build.profile ?? ''))) {
 				problems.push(`profile=${build.profile} (expected ${expected.profiles.join(' or ')} for --mode ${resolvedMode})`);
@@ -382,7 +452,10 @@ async function main() {
 			cwd: appDir,
 			windowsHide: true,
 			stdio: ['ignore', 'pipe', 'pipe'],
-			env: { ...process.env },
+			// `Smoke=1` is the same opt-in Mountain (Args::Fn) and Wind
+			// (ResolveSmokeTestDriver) honor; authored serve.js appends
+			// `--enable-smoke-test-driver` before loading out/server-main.js.
+			env: { ...process.env, Smoke: '1' },
 		});
 		child.stdout.on('data', appendLog);
 		child.stderr.on('data', appendLog);
@@ -400,6 +473,17 @@ async function main() {
 	let lastHealthError = 'no response yet';
 	let lastStatus = null;
 	while (Date.now() < healthDeadline && !exitInfo) {
+		if (isHeadless) {
+			// Headless: no workbench page to answer 200; the server is ready
+			// when the loopback port accepts connections.
+			if (await isPortOpen(port)) {
+				healthOk = true;
+				break;
+			}
+			lastHealthError = 'loopback port is not accepting connections yet';
+			await sleep(HEALTH_POLL_MS);
+			continue;
+		}
 		try {
 			const response = await fetch(baseURL, { redirect: 'manual', signal: AbortSignal.timeout(2000) });
 			lastStatus = response.status;
@@ -435,10 +519,12 @@ async function main() {
 	if (!healthOk) {
 		addCheck('health', false, true, `GET / did not answer 200 within ${args.timeout} ms (last status=${lastStatus ?? 'none'}, last error=${lastHealthError})${exitInfo ? `; server exited code=${exitInfo.code} signal=${exitInfo.signal}` : ''}`);
 	} else {
-		addCheck('health', true, true, `GET / answered 200 after ${Date.now() - startedAt} ms`);
+		addCheck('health', true, true, isHeadless
+			? `server is listening on 127.0.0.1:${port} after ${Date.now() - startedAt} ms (headless: no workbench GET / check)`
+			: `GET / answered 200 after ${Date.now() - startedAt} ms`);
 	}
 
-	if (healthOk) {
+	if (healthOk && !isHeadless) {
 		// Root HTML and every same-origin asset it references.
 		const root = await httpGet('/');
 		const html = root.buf.toString('utf8');
@@ -487,6 +573,20 @@ async function main() {
 			referencesStatic: staticRefs.length > 0,
 			baseURL: (html.match(/id="vscode-workbench-web-base-url"[^>]*data-settings="([^"]*)"/) || [])[1] ?? null,
 		};
+
+		// The authored serve.js appended `--enable-smoke-test-driver` from the
+		// inherited Smoke=1; webClientServer reflects that in developmentOptions
+		// (HTML attribute encoded). Without it the browser workbench never
+		// registers window.driver for upstream PlaywrightDriver.
+		const smokeDriverOk = /enableSmokeTestDriver(?:&quot;|")\s*:\s*true/.test(html);
+		addCheck(
+			'smoke-test-driver',
+			smokeDriverOk,
+			true,
+			smokeDriverOk
+				? 'served workbench configuration has developmentOptions.enableSmokeTestDriver=true (Smoke=1 -> serve.js --enable-smoke-test-driver)'
+				: 'served workbench configuration lacks enableSmokeTestDriver=true; Smoke=1 did not reach out/server-main.js through serve.js',
+		);
 
 		// Core workbench JS/CSS.
 		const wbJs = await httpGet('/static/out/vs/code/browser/workbench/workbench.js');
@@ -641,9 +741,25 @@ async function main() {
 			true,
 			`GET / with Upgrade: websocket -> ${upgrade.statusLine || 'no response'}${upgrade.status === 101 ? ' (handshake accepted)' : ' (expected 101 Switching Protocols)'}`,
 		);
+	} else if (healthOk && isHeadless) {
+		// Headless: no workbench page by design; probe the WebSocket upgrade
+		// directly. Creating the agent server on that upgrade logs the
+		// extension-host marker, so wait briefly for it here.
+		const upgrade = await probeWebSocketUpgrade(port);
+		result.websocket = { status: upgrade.status, statusLine: upgrade.statusLine };
+		addCheck(
+			'websocket-upgrade',
+			upgrade.status === 101,
+			true,
+			`GET / with Upgrade: websocket -> ${upgrade.statusLine || 'no response'}${upgrade.status === 101 ? ' (handshake accepted)' : ' (expected 101 Switching Protocols)'}`,
+		);
+		const markerDeadline = Date.now() + Math.min(args.timeout, 15_000);
+		while (!logText.includes('Extension host agent started') && Date.now() < markerDeadline && !exitInfo) {
+			await sleep(200);
+		}
 	} else {
-		addCheck('root-html', false, true, 'skipped: server did not become healthy');
-		addCheck('websocket-upgrade', false, true, 'skipped: server did not become healthy');
+		if (!isHeadless) addCheck('root-html', false, true, 'skipped: server did not become healthy');
+		addCheck('websocket-upgrade', false, true, isHeadless ? 'skipped: server did not start listening' : 'skipped: server did not become healthy');
 	}
 
 	// ---- extension host log marker ---------------------------------------------
@@ -652,6 +768,18 @@ async function main() {
 		markerSeen
 			? 'server log contains "Extension host agent started"'
 			: `server log does not contain "Extension host agent started"${exitInfo ? ` (exit code=${exitInfo.code} signal=${exitInfo.signal})` : ''}`);
+
+	// Upstream test/automation/src/playwrightBrowser.ts waits for this exact
+	// stdout line (`Web UI available at (.+)`) before launching the browser.
+	// Upstream remoteExtensionHostAgentServer.ts prints it only when
+	// `out/vs/code/browser/workbench/workbench.html` exists.
+	if (!isHeadless) {
+		const webUiSeen = /Web UI available at https?:\/\//.test(logText);
+		addCheck('web-ui-endpoint', webUiSeen, true,
+			webUiSeen
+				? 'server log contains "Web UI available at <url>" (upstream playwrightBrowser.ts waitForEndpoint)'
+				: 'server log lacks "Web UI available at <url>"; playwrightBrowser.ts waitForEndpoint would time out (missing workbench.html or non-server entry)');
+	}
 
 	result.server = {
 		...(result.server ?? {}),

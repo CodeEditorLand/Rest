@@ -35,6 +35,10 @@ pub(crate) fn Fn() -> Vec<String> {
 		crate::Rewrite::Resource::OutputFolder::Owned::Const,
 	));
 
+	Out.push(String::from(
+		"vs/editor/browser/controller/editContext/textArea/textAreaEditContextInput.js",
+	));
+
 	Out.push(String::from(crate::Rewrite::Shapes::Terminal::Owned::Const));
 
 	Out.extend(

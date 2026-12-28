@@ -60,6 +60,10 @@ pub mod Webview;
 /// The manifest derivation leaves.
 pub mod Manifest;
 
+/// Shared canonical tree archive codec for extension compile and package
+/// caches.
+pub mod Tree_Archive;
+
 /// Placement of the runtime packages the built-ins import.
 pub mod Packages;
 

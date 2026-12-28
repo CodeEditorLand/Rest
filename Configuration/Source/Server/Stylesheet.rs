@@ -3,18 +3,24 @@
 //! ## Contract
 //!
 //! - `BundlePath(<Out>) -> PathBuf`: the bundle's own path,
-//!   `<Out>/vs/code/browser/workbench/workbench.css`.
+//!   `<Target>/workbench.css` (a sibling of the compiled tree, never inside
+//!   it, so the browser unit-test renderer's `**/*.css` preload does not load
+//!   the generated bundle beside the individual module stylesheets).
 //! - `Fn(&Layout::Struct) -> anyhow::Result<usize>`: collects every `.css` file
 //!   under `<Target>/<Out>/vs` through `Server::File::Fn`, excludes the bundle
-//!   itself and test-directory fixtures (upstream tests may carry binary or
-//!   non-product CSS), sorts by path, concatenates each sheet under a `/*
-//!   <path> */` comment (the path slash-normalised), and rewrites every
-//!   relative `url(...)` so it resolves from the bundle's directory; returns
-//!   the number of sheets.
+//!   itself, a stale in-tree copy at the legacy path
+//!   `<Target>/<Out>/vs/code/browser/workbench/workbench.css` (removed so an
+//!   additive rebuild does not keep a duplicate product stylesheet), and
+//!   test-directory fixtures (upstream tests may carry binary or non-product
+//!   CSS); sorts by path, concatenates each sheet under a `/* <path> */`
+//!   comment (the path slash-normalised), and rewrites every relative
+//!   `url(...)` so it resolves from the bundle's directory; returns the
+//!   number of sheets.
 //! - `MUST` sort the sheets, so the bundle is a function of the tree rather
 //!   than of the walk order (mechanism: `Sheets.sort()`).
-//! - `MUST` exclude the bundle from its own input (mechanism: the `Each !=
-//!   &BundlePath(&Out)` filter).
+//! - `MUST` exclude the bundle and its legacy in-tree path from its own input
+//!   (mechanism: the `Each != &BundlePath(&Out) && Each != &Legacy` filter and
+//!   the `remove_file` of the legacy path before the walk).
 //! - `MUST NOT` rewrite a `url(...)` that starts with `data:`, `http` or `/`
 //!   (mechanism: the `Absolute` match in `Prefixer::visit_url`).
 //! - Refuses a CSS parse, visit or print error as `Err`, and a sheet read or
@@ -55,15 +61,20 @@ pub mod Prefixer;
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
 	let Out = Join!(Paths.Target, Paths.Out);
 
+	// A previous Rest stage wrote the bundle into `out`, where the browser
+	// unit-test renderer's `**/*.css` preload would load it as a duplicate
+	// product stylesheet. Remove that stale copy so additive rebuilds reach
+	// the same tree as clean ones; the new bundle lives beside `out`.
+	let Legacy = Legacy_BundlePath(&Out);
+
+	let _ = std::fs::remove_file(&Legacy);
+
 	let mut Sheets:Vec<std::path::PathBuf> = File::Fn(&Out, "css")
 		.map(|Each| Each.path().to_path_buf())
-		// The bundle is one of the tree's stylesheets by the time this runs
-		// again, so without this it is concatenated into itself and every
-		// run grows the file and duplicates its `@font-face` blocks - the
-		// sheet count crept 560 -> 561 -> 565 across runs, and the stale
-		// `url("./codicon.ttf")` text it carried made two of the three
-		// codicon faces fail to load.
-		.filter(|Each| Each != &BundlePath(&Out))
+		// The bundle now lives outside `out`; the legacy in-tree path is
+		// filtered too in case a read-only or concurrently held file could
+		// not be removed above.
+		.filter(|Each| Each != &BundlePath(&Out) && Each != &Legacy)
 		// Test fixtures are data, not product styles. Upstream can carry
 		// non-UTF-8 fixtures (for example a UTF-16LE CSS file), which must
 		// never enter the workbench stylesheet bundle.
@@ -100,6 +111,11 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
 	Ok(Sheets.len())
 }
 
+/// The retired in-tree bundle path (`<Out>/vs/code/browser/workbench/workbench.css`).
+fn Legacy_BundlePath(Out:&str) -> std::path::PathBuf {
+	std::path::Path::new(Out).join("vs/code/browser/workbench/workbench.css")
+}
+
 /// Whether a stylesheet lives under an upstream `test` directory.
 fn Is_Test_Path(Path:&std::path::Path) -> bool {
 	Path.components().any(|Each| {
@@ -134,7 +150,11 @@ use crate::{
 
 #[cfg(test)]
 mod Tests {
-	use super::Is_Test_Path;
+	use super::{
+		BundlePath,
+		Is_Test_Path,
+		Legacy_BundlePath,
+	};
 
 	#[test]
 	fn Excludes_Test_Stylesheets_From_The_Bundle() {
@@ -153,5 +173,26 @@ mod Tests {
 		assert!(!Is_Test_Path(std::path::Path::new(
 			"vs/workbench/contrib/terminal/browser/media/terminal.css"
 		)));
+	}
+
+	#[test]
+	fn Bundle_Lives_Beside_The_Compiled_Tree() {
+		let Out = std::path::Path::new("Target").join("out");
+
+		let Bundle = BundlePath(&Out.to_string_lossy());
+
+		assert_eq!(Bundle, std::path::Path::new("Target").join("workbench.css"));
+
+		assert!(
+			!Bundle.starts_with(&Out),
+			"the generated bundle must not be a `**/*.css` module under out"
+		);
+
+		let Legacy = Legacy_BundlePath(&Out.to_string_lossy());
+
+		assert_eq!(
+			Legacy,
+			Out.join("vs/code/browser/workbench/workbench.css")
+		);
 	}
 }

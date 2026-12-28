@@ -31,7 +31,11 @@ pub mod Chain;
 
 pub mod Modules;
 
+pub mod Rebase;
+
 pub mod SheetMarker;
+
+pub mod StorageMarker;
 
 pub mod ThemeMarker;
 
@@ -72,18 +76,61 @@ pub fn Fn(Text:&str, FilePath:&str) -> Outcome {
 
 	let Chain = Chain();
 
+	let mut Current = Text.to_string();
+
+	let mut Applied = false;
+
 	match crate::Insert::Fn::Fn(Text, &Anchor, &Chain, Stamp) {
 		crate::Insert::Outcome::Enum::Inserted(Each) => {
-			Outcome::Rewritten(Each)
+			Current = Each;
+
+			Applied = true;
 		},
 
-		crate::Insert::Outcome::Enum::AlreadyPresent => Outcome::AlreadyPresent,
+		crate::Insert::Outcome::Enum::AlreadyPresent => {},
 
 		// An ambiguous anchor is refused at the dispatcher: `Absent` is the
 		// conservative answer here, and `Realize` turns it into a refusal.
 		crate::Insert::Outcome::Enum::Absent(_)
 		| crate::Insert::Outcome::Enum::Ambiguous(_)
-		| crate::Insert::Outcome::Enum::Stale(_) => Outcome::Absent,
+		| crate::Insert::Outcome::Enum::Stale(_) => return Outcome::Absent,
+	}
+
+	// The generated CSS stores absolute loopback URLs. Upstream persists it
+	// (`toStorage`) and applies it at startup on the next run
+	// (`fromStorageData`) before regenerating, while the served page origin
+	// uses a new ephemeral port. Rebase the restored stylesheet onto the
+	// current origin so the first icon-font request never targets the prior
+	// run's port.
+	if Normalised.ends_with("fileIconThemeData.js") {
+		let StorageAnchor = "const data = JSON.parse(input);";
+
+		match crate::Insert::Fn::Fn(
+			&Current,
+			StorageAnchor,
+			&Rebase(),
+			StorageMarker,
+		) {
+			crate::Insert::Outcome::Enum::Inserted(Each) => {
+				Current = Each;
+
+				Applied = true;
+			},
+
+			crate::Insert::Outcome::Enum::AlreadyPresent => {},
+
+			crate::Insert::Outcome::Enum::Absent(_)
+			| crate::Insert::Outcome::Enum::Ambiguous(_)
+			| crate::Insert::Outcome::Enum::Stale(_) => {
+				return Outcome::Absent;
+			},
+		}
+	}
+
+	match Applied {
+		true => Outcome::Rewritten(Current),
+
+		false => Outcome::AlreadyPresent,
 	}
 }
 
@@ -95,7 +142,9 @@ use crate::Rewrite::{
 	},
 	Resource::Icon::{
 		Chain::Fn as Chain,
+		Rebase::Fn as Rebase,
 		SheetMarker::Const as SheetMarker,
+		StorageMarker::Const as StorageMarker,
 		ThemeMarker::Const as ThemeMarker,
 	},
 };

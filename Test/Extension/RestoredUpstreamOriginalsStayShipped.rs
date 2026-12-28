@@ -12,8 +12,8 @@ pub fn Fn() {
 
 	// Upstream originals restored with thin Rest shims: the notebook, preview
 	// and merge built-ins, the test resolver, the GitHub authentication
-	// provider, the dependency-free task detectors and the PHP and npm
-	// language/task extensions.
+	// provider and GitHub integration extension, the dependency-free task
+	// detectors and the PHP and npm language/task extensions.
 	let Restored = [
 		"ipynb",
 		"markdown-math",
@@ -22,6 +22,7 @@ pub fn Fn() {
 		"search-result",
 		"vscode-test-resolver",
 		"github-authentication",
+		"github",
 		"grunt",
 		"jake",
 		"php-language-features",

@@ -22,7 +22,9 @@
 //!   test-only runtime companion (`Stage::Runtime`: curated `src/` fixtures and
 //!   test-only packages, `test-runtime.json` schema 1), writes
 //!   `vs/land-test/manifest.json` (schema 2 with per-module provenance and the
-//!   `build` block via `Stage::Manifest::Fn_With_Build`), and writes
+//!   `build` block via `Stage::Manifest::Fn_With_Build`, plus the additive
+//!   `extensions` block via `Stage::Manifest::Fn_With_Build_And_Extensions`
+//!   when `Test::Build::Extension` staged extension-host suites), and writes
 //!   `vs/land-test/test-build.json` +
 //!   `vs/land-test/test-build.certificate.json` (`Test::Build::Artifact`,
 //!   `Land.Certificate/1`, `BuildOnly`).
