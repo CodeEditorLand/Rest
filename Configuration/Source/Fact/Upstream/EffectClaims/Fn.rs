@@ -23,9 +23,12 @@
 //!   the generated `Rows` for the domain and prunes every `Exact` row whose
 //!   method is not among the current `CreateEffect` literal arms (including
 //!   nested family constructors), while `Prefix`, `Suffix` and `Gate` rows
-//!   stay. Otherwise its literal forms and the constructor's literal match arms
-//!   are read. A module without its predicate function is skipped, never
-//!   guessed.
+//!   stay. A generated table whose only rows are `Gate` placeholders falls back
+//!   to the constructor's current literal arms, so a delegated domain that was
+//!   previously empty gains its claims on the next reflection instead of
+//!   staying a wildcard forever. Otherwise its literal forms and the
+//!   constructor's literal match arms are read. A module without its predicate
+//!   function is skipped, never guessed.
 //! - Refuses an unreadable domain directory, leaf/legacy module or channel
 //!   file, and an unparseable leaf/legacy module or channel file with `Err`.
 //!
@@ -156,6 +159,12 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 				false => Forms::Fn(&Matches.block.stmts),
 			};
 
+			if Claims.iter().all(|(_, Kind)| *Kind == "Gate")
+				&& !CurrentArms.is_empty()
+			{
+				Claims.clear();
+			}
+
 			if Claims.is_empty() {
 				for Arm in CurrentArms {
 					Claims.push((Arm, "Exact"));
@@ -194,6 +203,12 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 
 				false => Forms::Fn(&Matches.block.stmts),
 			};
+
+			if Claims.iter().all(|(_, Kind)| *Kind == "Gate")
+				&& !CurrentArms.is_empty()
+			{
+				Claims.clear();
+			}
 
 			if Claims.is_empty() {
 				for Arm in CurrentArms {
