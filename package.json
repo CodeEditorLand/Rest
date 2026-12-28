@@ -111,7 +111,7 @@
 		"detect-libc": "2.1.2",
 		"dompurify": "3.5.2",
 		"file-type": "22.4.0",
-		"find-up": "5.0.0",
+		"find-up": "8.0.0",
 		"find-yarn-workspace-root": "2.0.0",
 		"foundry-local-sdk": "2.5.0",
 		"highlight.js": "11.13.0",
