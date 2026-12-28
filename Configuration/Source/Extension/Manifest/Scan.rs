@@ -59,8 +59,6 @@ pub(super) fn Fn(Base:&Path) -> Vec<Found> {
 
 			ID:Parsed.ID.clone(),
 
-			Manifest,
-
 			Normalized:Hosted::ExtensionManifest::Normalized(&Parsed),
 
 			Path:Hosted::Path::Slash::Fn(&Directory.to_string_lossy()),

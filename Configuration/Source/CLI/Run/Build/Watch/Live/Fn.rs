@@ -16,6 +16,12 @@
 //! - A Rest compiler change rebuilds the binary but does not restart the
 //!   running watcher.
 
+/// Debounce delay for one live-reload batch (shared coalescer policy).
+const Debounce_Delay:Duration = Duration::from_millis(150);
+
+/// Maximum distinct changed paths pending in one debounce window.
+const Debounce_Capacity:usize = 65_536;
+
 /// Watch the workspace, serve it from the working tree and reload after every
 /// successful rebuild.
 ///
@@ -207,53 +213,84 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 		println!("[watch] seeded {Seeded} polyfill bundle(s)");
 	}
 
-	let mut Pending:bbtree::unsync::BBTreeSet<String> =
-		bbtree::unsync::BBTreeSet::new();
+	let (Wake_Send, mut Wake_Receive) = mpsc::channel::<u64>(1);
 
-	let mut Deadline:Option<tokio::time::Instant> = None;
+	let mut Session = Hosted::Watch::Session::New(
+		Hosted::Debounce::Options::New(Debounce_Delay, Debounce_Capacity),
+	);
+
+	let mut Timer = Hosted::Debounce::Timer::New();
 
 	loop {
 		tokio::select! {
 			Maybe = Receive.recv() => {
 				let Some(Event) = Maybe else {
+					Session.Dispose();
+
+					Timer.Dispose();
+
 					break;
 				};
 
-				match Event.kind {
-					notify::EventKind::Modify(_)
+				let Now = Instant::now();
 
-					| notify::EventKind::Create(_)
+				for Each in Watch_Events_Of(&Event) {
+					match Session.Submit(Each, Now) {
+						Hosted::Watch::Submit_Outcome::Full => {
+							println!(
+								"[watch] warning: pending change limit \
+								 {Debounce_Capacity} reached; dropping change"
+							);
+						},
 
-					| notify::EventKind::Remove(_)
+						Hosted::Watch::Submit_Outcome::Closed => break,
 
-					| notify::EventKind::Any => {
-						for Path in Event.paths {
-							Pending.insert(Path.to_string_lossy().to_string());
-						}
+						_ => {},
+					}
+				}
 
-						Deadline = Some(
-							tokio::time::Instant::now()
-								+ Duration::from_millis(150),
-						);
-					},
+				if let Some(Arm) = Session.Arm_After(Now) {
+					let Wake = Wake_Send.clone();
 
-					_ => {},
+					Timer.Arm(Arm.Delay, Arm.Generation, move |Generation| {
+						let _ = Wake.try_send(Generation);
+					});
 				}
 			},
 
-			_ = async {
-				match Deadline {
-					Some(At) => tokio::time::sleep_until(At).await,
+			Wake = Wake_Receive.recv() => {
+				let Some(Generation) = Wake else {
+					break;
+				};
 
-					None => std::future::pending().await,
+				let Now = Instant::now();
+
+				let Events = match Session.Tick(Generation, Now) {
+					Hosted::Watch::Tick_Outcome::Ready { Events } => Events,
+
+					Hosted::Watch::Tick_Outcome::Pending => Vec::new(),
+
+					Hosted::Watch::Tick_Outcome::Stale => continue,
+
+					Hosted::Watch::Tick_Outcome::Closed => break,
+				};
+
+				if let Some(Arm) = Session.Arm_After(Now) {
+					let Wake = Wake_Send.clone();
+
+					Timer.Arm(Arm.Delay, Arm.Generation, move |Generation| {
+						let _ = Wake.try_send(Generation);
+					});
 				}
-			} => {
-				Deadline = None;
 
-				let Batch:Vec<String> =
-					Pending.iter().cloned().collect();
+				if Events.is_empty() {
+					continue;
+				}
 
-				Pending.clear();
+				let Batch:Vec<String> = Events
+					.into_iter()
+					.map(|Each| Each.Path.to_string_lossy().to_string())
+					.collect();
 
 				let mut VSCode:Vec<PathBuf> = Vec::new();
 
@@ -443,10 +480,98 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 	Ok(())
 }
 
+/// Map one notify event to the shared watch vocabulary; event kinds the live
+/// loop does not consume map to no events.
+fn Watch_Events_Of(Event:&notify::Event) -> Vec<Hosted::Watch::Event> {
+	let Kind = match &Event.kind {
+		notify::EventKind::Modify(_) => Hosted::Watch::Kind::Modify,
+
+		notify::EventKind::Create(_) => Hosted::Watch::Kind::Create,
+
+		notify::EventKind::Remove(_) => Hosted::Watch::Kind::Remove,
+
+		notify::EventKind::Any => Hosted::Watch::Kind::Modify,
+
+		_ => return Vec::new(),
+	};
+
+	Event
+		.paths
+		.iter()
+		.map(|Path| Hosted::Watch::Event { Path:Path.clone(), Kind })
+		.collect()
+}
+
+#[cfg(test)]
+mod Test {
+	fn Event_Of(Kind:notify::EventKind, Paths:&[&str]) -> notify::Event {
+		let mut Event = notify::Event::new(Kind);
+
+		Event.paths = Paths.iter().map(|Each| PathBuf::from(*Each)).collect();
+
+		Event
+	}
+
+	#[test]
+	fn maps_consumed_kinds_to_watch_events() {
+		let Created = Watch_Events_Of(&Event_Of(
+			notify::EventKind::Create(notify::event::CreateKind::File),
+			&["a.ts"],
+		));
+
+		assert_eq!(Created.len(), 1);
+
+		assert_eq!(Created[0].Kind, Hosted::Watch::Kind::Create);
+
+		assert_eq!(Created[0].Path, PathBuf::from("a.ts"));
+
+		let Modified = Watch_Events_Of(&Event_Of(
+			notify::EventKind::Modify(notify::event::ModifyKind::Data(
+				notify::event::DataChange::Any,
+			)),
+			&["b.ts", "c.ts"],
+		));
+
+		assert_eq!(Modified.len(), 2);
+
+		assert!(
+			Modified
+				.iter()
+				.all(|Each| Each.Kind == Hosted::Watch::Kind::Modify)
+		);
+
+		let Removed = Watch_Events_Of(&Event_Of(
+			notify::EventKind::Remove(notify::event::RemoveKind::File),
+			&["d.ts"],
+		));
+
+		assert_eq!(Removed.len(), 1);
+
+		assert_eq!(Removed[0].Kind, Hosted::Watch::Kind::Remove);
+
+		let Any = Watch_Events_Of(&Event_Of(notify::EventKind::Any, &["e.ts"]));
+
+		assert_eq!(Any.len(), 1);
+
+		assert_eq!(Any[0].Kind, Hosted::Watch::Kind::Modify);
+
+		let Access = Watch_Events_Of(&Event_Of(
+			notify::EventKind::Access(notify::event::AccessKind::Any),
+			&["f.ts"],
+		));
+
+		assert!(Access.is_empty());
+	}
+
+	use std::path::PathBuf;
+
+	use super::Watch_Events_Of;
+}
+
 use std::{
 	path::PathBuf,
 	sync::{Arc, Mutex},
-	time::Duration,
+	time::{Duration, Instant},
 };
 
 use notify::Watcher as _;

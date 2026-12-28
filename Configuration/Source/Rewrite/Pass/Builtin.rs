@@ -40,13 +40,15 @@
 //!   before the class declaration is repaired by stripping and re-appending.
 //!   The plain-comment electron marker an earlier build wrote is still located,
 //!   so a live tree carrying the old wrapper is repaired, not doubled.
-//! - `MUST` map each manifest row `{id, manifest, path}` to the same
+//! - `MUST` map each manifest row `{id, normalized, path}` whose
+//!   `normalized.schema` is `Land.ExtensionManifest/1` to the same
 //!   `IScannedBuiltinExtension` shape the dev path builds (`identifier: {id}`,
 //!   `location = joinPath(parent of builtinExtensionsPath, row.path)` since
 //!   `row.path` already includes the `extensions/` segment, `type:
-//!   ExtensionType.System`, `isBuiltin: true`, `manifest: row.manifest`,
+//!   ExtensionType.System`, `isBuiltin: true`, `manifest` projected from the
+//!   normalized typed row (declared activation events preserved),
 //!   `targetPlatform: TargetPlatform.WEB`, `validations: []`, `isValid: true`,
-//!   `preRelease: false`).
+//!   `preRelease: false`). A raw `manifest` field is never consumed.
 //! - `MUST` swallow a fetch/parse error through `this.logService.error` so the
 //!   scanner still resolves with the promises it has.
 //! - Refuses a missing module or a skip by returning `Report::default()`

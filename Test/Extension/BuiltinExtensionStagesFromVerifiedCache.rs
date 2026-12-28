@@ -130,6 +130,21 @@ pub async fn Fn() {
 	assert_eq!(Row["builtin"].as_bool(), Some(true));
 
 	assert_eq!(Row["path"].as_str(), Some("extensions/ms-vscode.js-debug"));
+
+	assert!(
+		Row.get("manifest").is_none(),
+		"the manifest boundary carries normalized rows, not raw package.json"
+	);
+
+	assert_eq!(
+		Row["normalized"]["schema"].as_str(),
+		Some(Hosted::ExtensionManifest::Schema)
+	);
+
+	assert_eq!(
+		Row["normalized"]["identifier"]["value"].as_str(),
+		Some("ms-vscode.js-debug")
+	);
 }
 
 fn Archive_With(Entries:&[(&str, &[u8])]) -> Vec<u8> {

@@ -14,8 +14,9 @@
  * - The wrapper replaces
  *   `ExtensionsScannerService.prototype.scanSystemExtensions` with a manifest
  *   fallback when the file-system scan yields nothing (or only non-`file:`
- *   rows), mapping the manifest rows to the same
- *   `IScannedBuiltinExtension` shape the dev path builds.
+ *   rows), mapping only `Land.ExtensionManifest/1` `normalized` rows to the
+ *   same `IScannedBuiltinExtension` shape the dev path builds; a raw
+ *   `manifest` value is never read.
  * - Appended after the module body: the wrapper touches
  *   `ExtensionsScannerService.prototype` and a top-level `let` binding is in
  *   the temporal dead zone until its declaration runs, so prepending it
@@ -95,7 +96,12 @@ ExtensionsScannerService.prototype.scanSystemExtensions = async function (
 				)
 			).json());
 
-		const rows = data && data.extensions ? data.extensions : [];
+		const rows = (data && data.extensions ? data.extensions : []).filter(
+			(row) =>
+				row &&
+				row.normalized &&
+				row.normalized.schema === "Land.ExtensionManifest/1",
+		);
 
 		const Config =
 			this.environmentService && this.environmentService.configuration;
@@ -135,17 +141,38 @@ ExtensionsScannerService.prototype.scanSystemExtensions = async function (
 						"..",
 					);
 
-		return rows.map((row) => ({
-			identifier: { id: row.id },
-			isBuiltin: true,
-			isValid: true,
-			location: URI.joinPath(diskRoot, row.path),
-			manifest: row.manifest,
-			preRelease: false,
-			targetPlatform: TargetPlatform.WEB,
-			type: ExtensionType.System,
-			validations: [],
-		}));
+		return rows.map((row) => {
+			const Normalized = row.normalized;
+
+			const {
+				schema: _Schema,
+				identifier: _Identifier,
+				contributionRows: _ContributionRows,
+				declaredActivationEvents,
+				implicitActivationEvents: _ImplicitActivationEvents,
+				activationEvents,
+				...ManifestFields
+			} = Normalized;
+
+			return {
+				identifier: { id: row.id },
+				isBuiltin: true,
+				isValid: true,
+				location: URI.joinPath(diskRoot, row.path),
+				manifest: {
+					...ManifestFields,
+					activationEvents: Array.isArray(declaredActivationEvents)
+						? declaredActivationEvents
+						: Array.isArray(activationEvents)
+							? activationEvents
+							: [],
+				},
+				preRelease: false,
+				targetPlatform: TargetPlatform.WEB,
+				type: ExtensionType.System,
+				validations: [],
+			};
+		});
 	} catch (error) {
 		this.logService.error(error);
 

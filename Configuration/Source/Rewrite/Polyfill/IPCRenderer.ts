@@ -33,6 +33,11 @@
 
 import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
 
+import {
+	DecodeBoundaryJSON,
+	FailBoundary,
+} from "@codeeditorland/common/Target/Function/Boundary.js";
+
 import ChannelEventBridge from "@codeeditorland/wind/Target/IPC/ChannelEvent.js";
 
 import ResolveRoute from "@codeeditorland/wind/Target/IPC/ChannelRoute.js";
@@ -441,7 +446,17 @@ function ParseIPCMessage(Buffer: ArrayBuffer): {
 
 				Position += Length;
 
-				return JSON.parse(DecodedText);
+				const Decoded = DecodeBoundaryJSON(DecodedText);
+
+				if (!Decoded.Accept) {
+					return FailBoundary(
+						Decoded.Diagnostic.Path,
+						Decoded.Diagnostic.Message,
+						Decoded.Diagnostic.Code,
+					);
+				}
+
+				return Decoded.Value;
 			}
 
 			case 6:

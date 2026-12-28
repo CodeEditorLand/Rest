@@ -6,7 +6,9 @@
 //!   the user roots (`~/.land`, `~/.fiddee`, `~/.vscode`), resolves
 //!   `package.nls.json` placeholders, keeps the first extension for each id,
 //!   and writes `<Target>/extensions.manifest.json` with the extensions sorted
-//!   by id and paths slash-normalised, with a printed count.
+//!   by id and paths slash-normalised, with a printed count. Each row carries
+//!   the `Land.ExtensionManifest/1` normalized typed row owned by
+//!   `Hosted::ExtensionManifest` (no raw `package.json` manifest).
 //! - `Roots(&Path, <Entry>) -> Option<(PathBuf, PathBuf)>`: maps an `out/...`
 //!   or `<Prefix>/out/...` entry to its `src/` and `out/` roots; any other
 //!   entry (such as a `dist/` bundle) answers `None`.

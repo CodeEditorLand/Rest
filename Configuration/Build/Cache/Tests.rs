@@ -55,6 +55,31 @@ fn Run(Session:&Session, Code:&[u8]) -> &'static str {
 /// because the cache keys the path and bytes only.
 fn Source(At:&Path, Name:&str) -> PathBuf { At.join("src").join(Name) }
 
+/// Rewrite one recorded row with an explicit last-used millisecond stamp.
+fn Set_Used(Context:&Context, Path:&str, Used:u64) {
+	let Rows = Read(&Context.Dir);
+
+	let Entry = Rows.get(Path).expect("row");
+
+	let Manager = Manager_For(Context);
+
+	let Key = Hosted::Cache::Key::Key::Of(
+		NAMESPACE,
+		Path,
+		FORMAT,
+		&Entry.Input,
+	)
+	.expect("manager key");
+
+	Manager
+		.Write_At(
+			&Key,
+			&Payload { Input:Entry.Input.clone(), Output:Entry.Output.clone() },
+			Used,
+		)
+		.expect("rewrite row");
+}
+
 #[test]
 fn Miss_Then_Hit_Then_Source_And_Format_Change_Miss() {
 	let F = Fixture();
@@ -268,14 +293,15 @@ fn New_Out_Root_Restores_From_Object_Without_Compiling() {
 }
 
 #[test]
-fn Malformed_Manifest_Degrades_To_Miss_And_Is_Rewritten() {
+fn Corrupt_Record_Degrades_To_Miss_And_Is_Rewritten() {
 	let F = Fixture();
 
 	std::fs::create_dir_all(&F.Cache).expect("cache");
 
-	let Manifest = Manifest_Path(&F.Cache);
+	// A retired manifest file is an unknown inert file, never read.
+	let Retired = F.Cache.join("manifest.tsv");
 
-	std::fs::write(&Manifest, "not a manifest\n").expect("garbage manifest");
+	std::fs::write(&Retired, "not a manifest\n").expect("garbage manifest");
 
 	let File = Source(F._Dir.path(), "Script.ts");
 
@@ -291,53 +317,81 @@ fn Malformed_Manifest_Degrades_To_Miss_And_Is_Rewritten() {
 
 	assert_eq!(Run(&Session, b"const A = 1;"), "hit");
 
-	assert!(
-		std::fs::read_to_string(&Manifest)
-			.expect("manifest")
-			.starts_with(HEADER)
-	);
-
 	assert_eq!(F.Context.Counters.Snapshot().Misses, 1);
 
 	assert_eq!(F.Context.Counters.Snapshot().Hits, 1);
+
+	// A corrupt manager entry is a miss that recompiles and rewrites it.
+	let Manager_Key = Manager_Key(&Session.Key).expect("manager key");
+
+	let Entry_Path = F.Cache.join(Manager_Key.Relative_Path());
+
+	std::fs::write(&Entry_Path, b"not a cache entry").expect("corrupt entry");
+
+	assert_eq!(Run(&Session, b"const A = 1;"), "compile");
+
+	assert_eq!(F.Context.Counters.Snapshot().Misses, 2);
+
+	assert_eq!(Run(&Session, b"const A = 1;"), "hit");
+
+	assert_eq!(F.Context.Counters.Snapshot().Hits, 2);
+
+	assert!(std::fs::read(&Retired).is_ok(), "unknown files are untouched");
 }
 
 #[test]
-fn Manifest_Round_Trip_Sorts_And_Ignores_Invalid_Rows() {
-	let Input = Hash::Digest(b"input");
+fn Records_Round_Trip_Through_Manager_And_Ignore_Invalid_Payloads() {
+	let F = Fixture();
 
-	let Output = Hash::Digest(b"output");
+	let A =
+		Session::With(&F.Context, &Source(F._Dir.path(), "A.ts"), &F.Out.join("a.js"), None, b"const A = 1;\n")
+			.expect("session a");
 
-	let mut Entries = BTreeMap::new();
+	assert_eq!(Run(&A, b"const A = 1;"), "compile");
 
-	for Path in ["b.js", "a.js"] {
-		Entries.insert(
-			Path.to_string(),
-			Entry { Input:Input.clone(), Output:Output.clone(), Used:7 },
-		);
-	}
+	let B =
+		Session::With(&F.Context, &Source(F._Dir.path(), "B.ts"), &F.Out.join("b.js"), None, b"const B = 1;\n")
+			.expect("session b");
 
-	let Text = Render(&Entries);
+	assert_eq!(Run(&B, b"const B = 1;"), "compile");
 
-	assert!(Text.starts_with(HEADER));
+	let Rows = Read(&F.Cache);
 
-	assert!(Text.find("a.js").expect("a") < Text.find("b.js").expect("b"));
+	assert_eq!(Rows.len(), 2);
 
-	assert_eq!(Parse(&Text), Entries);
-
-	// A foreign header rejects the whole manifest.
-	assert!(Parse("# other\n").is_empty());
-
-	// Malformed rows are skipped while valid rows survive.
-	let Mixed = format!(
-		"{HEADER}short\ttab\n{Input}\t{Output}\ta.js\tnot-a-number\n{Input}\t{Output}\tb.js\t5\n"
+	assert_eq!(
+		Rows.get("a.js").map(|Entry| Entry.Output.clone()),
+		Some(Hash::Digest(b"const A = 1;"))
 	);
 
-	let Parsed = Parse(&Mixed);
+	assert_eq!(
+		Rows.get("b.js").map(|Entry| Entry.Output.clone()),
+		Some(Hash::Digest(b"const B = 1;"))
+	);
 
-	assert_eq!(Parsed.len(), 1);
+	let Manager = Manager_For(&F.Context);
 
-	assert_eq!(Parsed.get("b.js").map(|Entry| Entry.Used), Some(5));
+	let Key_A = Manager_Key(&A.Key).expect("key a");
+
+	// Invalid digest shapes and wrongly typed payloads are ignored.
+	Manager
+		.Write(
+			&Key_A,
+			&serde_json::json!({"Input":"not-hex","Output":"not-hex"}),
+		)
+		.expect("write invalid");
+
+	let Rows = Read(&F.Cache);
+
+	assert_eq!(Rows.len(), 1);
+
+	assert!(Rows.contains_key("b.js"));
+
+	Manager
+		.Write(&Key_A, &serde_json::json!({"Input":7}))
+		.expect("write wrong type");
+
+	assert_eq!(Read(&F.Cache).len(), 1);
 }
 
 #[test]
@@ -529,11 +583,7 @@ fn Max_Age_Evicts_Stale_Row_And_Orphan_Object() {
 
 	// Age the row to the epoch so the default age cap would evict it; a
 	// one-second cap then makes the next commit collect it.
-	let mut Entries = Read(&F.Cache);
-
-	Entries.get_mut("Old.js").expect("old row").Used = 0;
-
-	Write_Manifest(&F.Cache, &Entries).expect("rewrite manifest");
+	Set_Used(&F.Context, "Old.js", 0);
 
 	let mut Context = F.Context.clone();
 
@@ -576,14 +626,18 @@ fn Max_Age_Evicts_Stale_Row_And_Orphan_Object() {
 }
 
 #[test]
-fn Busy_Lock_Still_Writes_Output_Without_Recording() {
+fn Busy_Lock_Still_Writes_Output_And_Records_Atomically() {
 	let F = Fixture();
 
 	std::fs::create_dir_all(&F.Cache).expect("cache");
 
-	let Lock = F.Cache.join(LOCK_FILE);
-
-	std::fs::write(&Lock, b"busy\n").expect("lock");
+	let Held = Hosted::Cache::Lock::Acquire(
+		&F.Cache,
+		Hosted::Cache::Manager::Lock_File,
+		Duration::ZERO,
+		Duration::from_secs(60),
+	)
+	.expect("hold lock");
 
 	let mut Context = F.Context.clone();
 
@@ -604,25 +658,24 @@ fn Busy_Lock_Still_Writes_Output_Without_Recording() {
 
 	assert_eq!(std::fs::read(&Out).expect("output"), b"const A = 1;");
 
-	assert!(Read(&F.Cache).is_empty());
+	assert!(Read(&F.Cache).contains_key("Script.js"));
 
 	assert_eq!(Context.Counters.Snapshot().Misses, 1);
-
-	// Once the lock is free the next compile records and the one after hits.
-	std::fs::remove_file(&Lock).expect("unlock");
 
 	let Second = Session::With(&Context, &File, &Out, None, b"const A = 1;\n")
 		.expect("session");
 
-	assert_eq!(Run(&Second, b"const A = 1;"), "compile");
+	assert_eq!(Run(&Second, b"const A = 1;"), "hit");
+
+	drop(Held);
 
 	assert_eq!(Run(&Second, b"const A = 1;"), "hit");
 
 	let Stats = Context.Counters.Snapshot();
 
-	assert_eq!(Stats.Misses, 2);
+	assert_eq!(Stats.Misses, 1);
 
-	assert_eq!(Stats.Hits, 1);
+	assert_eq!(Stats.Hits, 2);
 }
 
 #[test]
@@ -642,11 +695,7 @@ fn Hit_Refreshes_Stale_Last_Used_When_Allowed() {
 
 	assert_eq!(Run(&Session, b"const A = 1;"), "compile");
 
-	let mut Entries = Read(&F.Cache);
-
-	Entries.get_mut("Script.js").expect("row").Used = 1;
-
-	Write_Manifest(&F.Cache, &Entries).expect("rewrite manifest");
+	Set_Used(&F.Context, "Script.js", 1);
 
 	assert_eq!(Run(&Session, b"const A = 1;"), "hit");
 

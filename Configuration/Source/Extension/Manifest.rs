@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - Declares `Found` (one extension as the manifest records it), `Fn` (derive
-//!   and write the manifest), `Scan` (read every extension directory),
-//!   `Roots` (the source and output root of one entry). NLS flattening and
-//!   placeholder resolution are owned by `Hosted::ExtensionManifest`.
+//!   and write the manifest), `Scan` (read every extension directory), `Roots`
+//!   (the source and output root of one entry). NLS flattening and placeholder
+//!   resolution are owned by `Hosted::ExtensionManifest`.
 //!
 //! ## Limits
 //!

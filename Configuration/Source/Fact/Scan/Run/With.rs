@@ -320,7 +320,10 @@ pub fn Configured(
 	});
 
 	if Cache_Enabled {
-		match Cache::Store::Prune::Fn(Cache_Config) {
+		match Cache::Store::Prune::Fn(
+			Cache_Config,
+			&Hosted::Time::System_Clock::New(),
+		) {
 			Ok(Removed) => Outcome.Stats.Pruned = Removed,
 
 			Err(_) => Outcome.Stats.Cache_Errors += 1,

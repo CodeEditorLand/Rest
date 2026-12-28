@@ -13,51 +13,56 @@
 //!   source digests), the effective module format, the source path/extension
 //!   and the exact source bytes. `None` when the gate is off, `OUT_DIR` is
 //!   absent or the output path cannot be keyed.
-//! - `Session::Begin() -> Decision`: read the manifest; when the row for this
-//!   output records this input digest and the existing output file's SHA-256
-//!   equals the recorded output digest, `Hit` (skip compile and write); when
-//!   the input digest matches but the output is missing or altered, `Restore`
-//!   the verified content-addressed object bytes when present, else `Compile`
-//!   to repair; otherwise a miss that compiles.
+//! - `Session::Begin() -> Decision`: read the typed `Hosted::Cache::Manager`
+//!   entry for this output (`rest-build` namespace); when the entry records
+//!   this input digest and the existing output file's SHA-256 equals the
+//!   recorded output digest, `Hit` (skip compile and write); when the input
+//!   digest matches but the output is missing or altered, `Restore` the
+//!   verified content-addressed object bytes when present, else `Compile` to
+//!   repair; otherwise a miss that compiles.
 //! - `Session::Restore(Bytes)` / `Session::Finish(Code)`: write the output
 //!   atomically (sibling temp file then rename, creating parents); `Finish`
-//!   also stores the object blob and records the row under the per-cache lock,
-//!   then collects stale rows, orphan objects and stale temp files.
+//!   also stores the object blob, publishes the typed manager entry
+//!   atomically, then collects dead/aged/over-cap rows, orphan objects and
+//!   stale temp files through the manager's guarded API.
 //! - `Context::For_Target(Target) -> Option<Context>`: resolve the same cache
 //!   directory, limits and process counters for a caller that owns an output
 //!   tree instead of the build script's `OUT_DIR` (`None` when the gate is off
 //!   or the current directory cannot be read).
 //! - `Tree_Session::Of(Context, Namespace, Out, Input) ->
-//!   Option<Tree_Session>`: key a whole output tree under `<Namespace>/<Out
-//!   relative to Target>`; `Begin(Current_Output_Digest)` applies the same
-//!   hit/restore/miss decision as `Session::Begin` except that the caller
-//!   computes the digest of the expected output files, and `Finish(Archive)`
-//!   records a verified tree object without writing an output file itself.
-//!   Extension compilation uses the `extension-tree` namespace and runtime
-//!   package placement uses the `extension-packages` namespace.
+//!   Option<Tree_Session>`: key a whole output tree under `<Namespace>` with
+//!   name `<Out relative to Target>`; `Begin(Current_Output_Digest)` applies
+//!   the same hit/restore/miss decision as `Session::Begin` except that the
+//!   caller computes the digest of the expected output files, and
+//!   `Finish(Archive)` records a verified tree object without writing an
+//!   output file itself. Extension compilation uses the `extension-tree`
+//!   namespace and runtime package placement uses the `extension-packages`
+//!   namespace.
 //! - `MUST` never fail a build because cache I/O failed: an unreadable,
-//!   malformed or unwritable manifest or object degrades to a miss/compile and
-//!   the existing output write still runs. Output write failures still
-//!   propagate.
-//! - `MUST` bound cache growth: after recording a miss, under the per-cache
-//!   lock, collection removes rows whose object and output are both gone,
-//!   evicts rows older than `LAND_REACTOR_REST_CACHE_MAX_AGE_SECS` (default 30
-//!   days) or beyond `LAND_REACTOR_REST_CACHE_MAX_ENTRIES` (default 4096) or
-//!   beyond `LAND_REACTOR_REST_CACHE_MAX_BYTES` (default 512 MiB of referenced
-//!   object files), oldest-used first, removes orphan object files no row
-//!   references once older than the temp grace, and removes stale temp files
-//!   older than `LAND_REACTOR_REST_CACHE_TEMP_GRACE_SECS` (default 300 s). `0`
-//!   disables the matching entry/age/size cap; the just-recorded row is never
-//!   evicted. Collection only edits the manifest, this cache's own objects and
-//!   temp files; it never deletes an output file.
-//! - `MUST` serialize manifest commits and last-used refreshes with
-//!   `<dir>/.land-rest-cache.lock`, held only around cache work; contention
-//!   waits `LAND_REACTOR_REST_CACHE_LOCK_MS` (default 2000 ms) then skips
-//!   recording while the output is still written; a lock older than
-//!   `LAND_REACTOR_REST_CACHE_LOCK_STALE_MS` (default 300000 ms) may be stolen.
-//!   Hits read the atomically replaced manifest without the lock and refresh
-//!   their row's last-used time at most once per
-//!   `LAND_REACTOR_REST_CACHE_REFRESH_SECS` (default 300 s) under a
+//!   malformed, stale or unwritable manager entry or object degrades to a
+//!   miss/compile and the existing output write still runs. Output write
+//!   failures still propagate.
+//! - `MUST` bound cache growth: after recording a miss, collection removes
+//!   dead rows whose object and output are both gone (guarded `Manager::Evict`),
+//!   collects rows older than `LAND_REACTOR_REST_CACHE_MAX_AGE_SECS` (default
+//!   30 days) or beyond `LAND_REACTOR_REST_CACHE_MAX_ENTRIES` (default 4096)
+//!   through `Manager::Collect_Keeping` (oldest-used first, ties by logical
+//!   path), evicts rows beyond `LAND_REACTOR_REST_CACHE_MAX_BYTES` (default
+//!   512 MiB of referenced object files) through guarded `Manager::Evict`,
+//!   removes orphan object files no row references once older than the temp
+//!   grace, and sweeps stale `.land-cache-*` temp files through the manager.
+//!   `0` disables the matching entry/age/size cap; the just-recorded row is
+//!   protected from every eviction. Collection only edits manager entries,
+//!   this cache's own objects and temp files; it never deletes an output file.
+//! - `MUST` serialize collection and last-used refreshes with the shared
+//!   manager lock `<dir>/.land-cache.lock`; entry publication is an atomic
+//!   temp-sibling rename, so a busy lock never loses the output or blocks a
+//!   record. Contention waits `LAND_REACTOR_REST_CACHE_LOCK_MS` (default
+//!   2000 ms) for collection and then leaves collection best effort; a lock
+//!   older than `LAND_REACTOR_REST_CACHE_LOCK_STALE_MS` (default 300000 ms)
+//!   may be stolen. Hits read the atomically replaced entry without the lock
+//!   and refresh their last-used time through `Manager::Refresh` at most once
+//!   per `LAND_REACTOR_REST_CACHE_REFRESH_SECS` (default 300 s) using a
 //!   non-blocking lock attempt.
 //! - Counters `Hits`, `Misses`, `Repairs` (a row matched this input digest but
 //!   its output was missing or altered) and `Pruned` (`Evicted` rows plus
@@ -83,15 +88,19 @@
 //! - The cache directory is `LAND_REACTOR_REST_CACHE` (absolute, or relative to
 //!   the workspace root) or
 //!   `<workspace>/Target/build-reactor/rest-build-cache`; the workspace root is
-//!   the nearest ancestor `Cargo.toml` with a `[workspace]` table. Manifest
-//!   rows are keyed by output path relative to `OUT_DIR` (absolute only when
-//!   outside it), so a new `OUT_DIR` can restore verified objects without
-//!   recompiling.
-//! - Cache layout: `manifest.tsv` maps output path to input digest, output
-//!   digest and last-used Unix seconds (four TSV columns);
-//!   `objects/<digest>.js` stores verified output bytes or a caller-owned tree
-//!   archive; `<dir>/.land-rest-cache.lock` is the lock. Unknown files in the
-//!   cache directory and objects directory are left untouched.
+//!   the nearest ancestor `Cargo.toml` with a `[workspace]` table. Single
+//!   output records live in the `rest-build` manager namespace with name the
+//!   output path relative to `OUT_DIR` (absolute only when outside it), so a
+//!   new `OUT_DIR` can restore verified objects without recompiling; tree
+//!   records live in the `extension-tree` and `extension-packages` namespaces.
+//! - Cache layout: manager entries under `entries/<namespace>/<slot>/...`
+//!   (`land.cache-entry/1` envelope with producer `FORMAT`, source the input
+//!   digest and typed payload `{ Input, Output }`); `objects/<digest>.js`
+//!   stores verified output bytes or a caller-owned tree archive;
+//!   `<dir>/.land-cache.lock` is the manager lock and `.land-cache-*` is the
+//!   temp prefix. The retired `manifest.tsv` and `.land-rest-cache.lock` are
+//!   inert unknown files. Unknown files in the cache directory and objects
+//!   directory are left untouched.
 //! - The generator fingerprint is best effort: `Compile.rs` content, crate
 //!   version and format tags are always included; `Cargo.lock` and the
 //!   `Substrate/Syntactic/Source/TypeScript` tree are included when they exist
@@ -104,31 +113,25 @@
 //!   never pruned. A concurrent writer's just-written object is protected from
 //!   orphan collection by the same grace period.
 
-/// Manifest/key format version. Bump it when the key or manifest semantics
-/// change.
+/// Record/key format version (also the manager producer identity). Bump it
+/// when the key or record semantics change.
 const FORMAT:&str = "land-rest-build-cache/1";
 
 /// Compile pipeline version tag; bump alongside `Compile.rs` changes that the
 /// embedded source digest does not cover.
 const GENERATOR:&str = "rest-build-compile/1";
 
-/// The manifest header line.
-const HEADER:&str = "# land-rest-build-cache manifest v1\n";
-
-/// Manifest file name inside the cache directory.
-const MANIFEST:&str = "manifest.tsv";
-
 /// Content-addressed object directory inside the cache directory.
 const OBJECTS:&str = "objects";
 
-/// Lock file inside the cache directory, held only around cache work.
-const LOCK_FILE:&str = ".land-rest-cache.lock";
+/// Cache namespace of single-output compile records in the shared manager.
+const NAMESPACE:&str = "rest-build";
 
-/// Prefix of sibling temp files written by this cache (manifest, objects and
-/// cached output writes).
-const TEMP_PREFIX:&str = ".land-rest-tmp-";
+/// Prefix of sibling temp files written by this cache (objects and cached
+/// output writes); the shared manager sweeps the same prefix below its root.
+const TEMP_PREFIX:&str = Hosted::Cache::Manager::Temp_Prefix;
 
-use Hosted::Cache::{Limits, Lock};
+use Hosted::Cache::Limits;
 
 /// Whether the reactor build cache is enabled for this process.
 pub(crate) fn Enabled() -> bool { Hosted::Cache::Enabled::Fn() }
@@ -375,23 +378,36 @@ pub(crate) fn Report() {
 	);
 }
 
-/// Seconds since the Unix epoch; `0` when the clock is before it.
-fn Now_Secs() -> u64 { Hosted::Time::Now_Seconds::Fn() }
-
-/// One output's key: normalized output path plus the digest of every input
-/// factor.
+/// One output's key: manager namespace, logical record name, display path and
+/// the digest of every input factor.
 #[derive(Clone)]
 struct Key {
-	/// Manifest key: output path relative to `OUT_DIR`, or absolute outside
-	/// it.
+	/// Manager namespace: `rest-build` for one output, or the tree namespace.
+	Namespace:String,
+
+	/// Logical record name: output path relative to `OUT_DIR` (or absolute
+	/// outside it) for one output, or the tree path relative to `Target`.
+	Name:String,
+
+	/// Display path used by traces: `Name`, or `<Namespace>/<Name>` for trees.
 	Path:String,
 
 	/// Digest of generator identity, module format, source path and bytes.
 	Input:String,
 }
 
-/// One manifest row: the input digest that produced `Output` at this path and
-/// when the row was last written or used (Unix seconds).
+/// Typed manager payload of one record: the input digest that produced
+/// `Output` at this record's name.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+struct Payload {
+	Input:String,
+
+	Output:String,
+}
+
+/// One record view for decisions and tests: the input digest that produced
+/// `Output` and when the entry was last written or used (Unix milliseconds,
+/// the manager's `Updated` stamp).
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Entry {
 	Input:String,
@@ -507,6 +523,10 @@ impl Tree_Session {
 			return None;
 		}
 
+		if !Hosted::Cache::Key::Valid_Identifier(Namespace) {
+			return None;
+		}
+
 		let Relative = Key_Path(Out, &Context.Target)?;
 
 		let Path = format!("{Namespace}/{Relative}");
@@ -518,7 +538,15 @@ impl Tree_Session {
 		Some(Self {
 			Context:Context.clone(),
 
-			Key:Key { Path, Input:Input.to_string() },
+			Key:Key {
+				Namespace:Namespace.to_string(),
+
+				Name:Relative,
+
+				Path,
+
+				Input:Input.to_string(),
+			},
 		})
 	}
 
@@ -657,7 +685,15 @@ fn Key_Of(
 
 	Material.extend_from_slice(Source);
 
-	Some(Key { Path, Input:Hash::Digest(&Material) })
+	Some(Key {
+		Namespace:NAMESPACE.to_string(),
+
+		Name:Path.clone(),
+
+		Path,
+
+		Input:Hash::Digest(&Material),
+	})
 }
 
 /// Normalize `Out` to a manifest key: relative to `Target` (forward slashes)
@@ -696,107 +732,104 @@ fn Output_Path(Context:&Context, Path:&str) -> PathBuf {
 	if Given.is_absolute() { Given } else { Context.Target.join(Given) }
 }
 
-/// The manifest file inside the cache directory.
-fn Manifest_Path(Dir:&Path) -> PathBuf { Dir.join(MANIFEST) }
-
 /// The object file for one output digest.
 fn Object_Path(Dir:&Path, Digest:&str) -> PathBuf {
 	Dir.join(OBJECTS).join(format!("{Digest}.js"))
 }
 
-/// Read the manifest; a missing, unreadable or malformed file reads as empty
-/// (every output misses and the next commit rewrites it).
-fn Read(Dir:&Path) -> BTreeMap<String, Entry> {
-	let Ok(Text) = std::fs::read_to_string(Manifest_Path(Dir)) else {
-		return BTreeMap::new();
-	};
-
-	Parse(&Text)
+/// The shared manager over this context's cache directory and limits.
+fn Manager_For(Context:&Context) -> Hosted::Cache::Manager::Manager {
+	Manager_With_Limits(Context, Context.Limits)
 }
 
-/// Parse manifest text: the header must match the current format, comments and
-/// blank lines are skipped, malformed rows are ignored, and a repeated path
-/// keeps the last valid row.
-fn Parse(Text:&str) -> BTreeMap<String, Entry> {
-	let mut Entries = BTreeMap::new();
+/// The shared manager over this context's cache directory with `Limits`.
+fn Manager_With_Limits(
+	Context:&Context,
+	Limits:Limits,
+) -> Hosted::Cache::Manager::Manager {
+	Hosted::Cache::Manager::Manager::New(
+		&Context.Dir,
+		Hosted::Cache::Policy::Struct::Persistent().With_Limits(Limits),
+	)
+}
 
-	let mut Lines = Text.lines();
+/// The manager key of one compile or tree record.
+fn Manager_Key(Key:&Key) -> Option<Hosted::Cache::Key::Key> {
+	Hosted::Cache::Key::Key::Of(&Key.Namespace, &Key.Name, FORMAT, &Key.Input)
+		.ok()
+}
 
-	if Lines.next() != Some(HEADER.trim_end_matches('\n')) {
-		return Entries;
+/// The manager key naming an existing envelope.
+fn Manager_Key_Of_Envelope(
+	Envelope:&Hosted::Cache::Entry::Entry,
+) -> Option<Hosted::Cache::Key::Key> {
+	Hosted::Cache::Key::Key::Of(
+		&Envelope.Namespace,
+		&Envelope.Name,
+		&Envelope.Producer,
+		&Envelope.Source,
+	)
+	.ok()
+}
+
+/// The logical record path of one envelope: `Name` in `rest-build`, or
+/// `<Namespace>/<Name>` for a tree record.
+fn Logical_Path(Namespace:&str, Name:&str) -> String {
+	if Namespace == NAMESPACE {
+		Name.to_string()
+	} else {
+		format!("{Namespace}/{Name}")
+	}
+}
+
+/// Decode one envelope's typed record and logical path; malformed payloads or
+/// non-canonical digests are ignored.
+fn Decode_Envelope(
+	Envelope:&Hosted::Cache::Entry::Entry,
+) -> Option<(String, Entry)> {
+	if Envelope.Producer != FORMAT {
+		return None;
 	}
 
-	for Line in Lines {
-		if Line.is_empty() || Line.starts_with('#') {
-			continue;
+	let Payload:Payload =
+		serde_json::from_value(Envelope.Payload.clone()).ok()?;
+
+	if !Hosted::Digest::Is_Canonical::Fn(&Payload.Input)
+		|| !Hosted::Digest::Is_Canonical::Fn(&Payload.Output)
+	{
+		return None;
+	}
+
+	Some((
+		Logical_Path(&Envelope.Namespace, &Envelope.Name),
+		Entry {
+			Input:Payload.Input,
+
+			Output:Payload.Output,
+
+			Used:Envelope.Updated,
+		},
+	))
+}
+
+/// Read every valid record as a logical-path map (tests and inspection).
+#[cfg(test)]
+fn Read(Dir:&Path) -> BTreeMap<String, Entry> {
+	let Manager = Hosted::Cache::Manager::Manager::New(
+		Dir,
+		Hosted::Cache::Policy::Struct::Persistent()
+			.With_Limits(Limits::default()),
+	);
+
+	let mut Entries = BTreeMap::new();
+
+	for Envelope in Manager.Entries() {
+		if let Some((Path, Entry)) = Decode_Envelope(&Envelope) {
+			Entries.insert(Path, Entry);
 		}
-
-		let Parts:Vec<&str> = Line.split('\t').collect();
-
-		let [Input, Output, Path, Used] = Parts.as_slice() else {
-			continue;
-		};
-
-		let Ok(Used) = Used.parse::<u64>() else {
-			continue;
-		};
-
-		if !Hosted::Digest::Is_Canonical::Fn(Input)
-			|| !Hosted::Digest::Is_Canonical::Fn(Output)
-			|| !Hosted::Cache::Valid_Path::Fn(Path)
-		{
-			continue;
-		}
-
-		Entries.insert(
-			Path.to_string(),
-			Entry { Input:Input.to_string(), Output:Output.to_string(), Used },
-		);
 	}
 
 	Entries
-}
-
-/// Render the manifest deterministically: header plus rows sorted by path.
-fn Render(Entries:&BTreeMap<String, Entry>) -> String {
-	let mut Text = String::from(HEADER);
-
-	for (Path, Entry) in Entries {
-		Text.push_str(&Entry.Input);
-
-		Text.push('\t');
-
-		Text.push_str(&Entry.Output);
-
-		Text.push('\t');
-
-		Text.push_str(Path);
-
-		Text.push('\t');
-
-		Text.push_str(&Entry.Used.to_string());
-
-		Text.push('\n');
-	}
-
-	Text
-}
-
-/// Write the manifest atomically, leaving identical bytes untouched.
-fn Write_Manifest(
-	Dir:&Path,
-
-	Entries:&BTreeMap<String, Entry>,
-) -> std::io::Result<()> {
-	let At = Manifest_Path(Dir);
-
-	let Text = Render(Entries);
-
-	if std::fs::read_to_string(&At).ok().as_deref() == Some(Text.as_str()) {
-		return Ok(());
-	}
-
-	Write_Atomic(&At, Text.as_bytes())
 }
 
 /// Write `Bytes` to `At` through a sibling temp file and a rename, creating
@@ -862,92 +895,91 @@ fn Write_Object(Dir:&Path, Digest:&str, Bytes:&[u8]) -> std::io::Result<()> {
 	Write_Atomic(&Object_Path(Dir, Digest), Bytes)
 }
 
-/// Acquire the per-directory cache lock, waiting at most `Wait`. Returns
-/// `None` on contention or when the cache directory cannot be written;
-/// callers then skip the cache write and keep the output.
-fn Acquire(Context:&Context, Wait:std::time::Duration) -> Option<Lock> {
-	Lock::Acquire(&Context.Dir, LOCK_FILE, Wait, Context.Limits.Lock_Stale)
+/// Look up the valid record for `Key` through the shared manager; a missing,
+/// stale, corrupt or mismatched entry is `None`.
+fn Lookup(
+	Context:&Context,
+	Key:&Key,
+) -> Option<(Entry, Hosted::Cache::Key::Key)> {
+	let Manager_Key = Manager_Key(Key)?;
+
+	let Manager = Manager_For(Context);
+
+	let Hosted::Cache::Manager::Read::Hit(Envelope) =
+		Manager.Read_Entry(&Manager_Key)
+	else {
+		return None;
+	};
+
+	let (Path, Entry) = Decode_Envelope(&Envelope)?;
+
+	if Path != Key.Path || Entry.Input != Key.Input {
+		return None;
+	}
+
+	Some((Entry, Manager_Key))
 }
 
-/// Refresh one hit row's last-used timestamp at most once per `Refresh`, under
-/// a non-blocking lock attempt. Best effort: a busy lock or failed write only
-/// leaves the row older, never delays or fails the hit.
-fn Refresh(Context:&Context, Key:&Key, Seen:&Entry) {
-	let Now = Now_Secs();
+/// Refresh one hit row's last-used timestamp at most once per `Refresh`
+/// through the manager's non-blocking refresh. Best effort: a busy lock or
+/// failed write only leaves the row older, never delays or fails the hit.
+fn Refresh(
+	Context:&Context,
+	Manager_Key:&Hosted::Cache::Key::Key,
+	Seen:&Entry,
+) {
+	let Now = Hosted::Time::Now_Millis::Fn();
 
-	if std::time::Duration::from_secs(Now.saturating_sub(Seen.Used))
-		< Context.Limits.Refresh
-	{
+	let Interval =
+		u64::try_from(Context.Limits.Refresh.as_millis()).unwrap_or(u64::MAX);
+
+	if Now.saturating_sub(Seen.Used) < Interval {
 		return;
 	}
 
-	let Some(_Lock) = Acquire(Context, std::time::Duration::ZERO) else {
-		return;
-	};
-
-	let mut Entries = Read(&Context.Dir);
-
-	let Some(Current) = Entries.get_mut(&Key.Path) else {
-		return;
-	};
-
-	if Current.Input != Key.Input || Current.Output != Seen.Output {
-		return;
-	}
-
-	if Now <= Current.Used {
-		return;
-	}
-
-	Current.Used = Now;
-
-	let _ = Write_Manifest(&Context.Dir, &Entries);
+	let _ = Manager_For(Context).Refresh(Manager_Key);
 }
 
 /// Decide hit, restore or compile for one output without running OXC.
 fn Begin_At(Context:&Context, Key:&Key, Out:&Path) -> Decision {
-	let Entries = Read(&Context.Dir);
+	let Some((Entry, Manager_Key)) = Lookup(Context, Key) else {
+		Context.Counters.Miss(false);
 
-	if let Some(Entry) = Entries.get(&Key.Path) {
-		if Entry.Input == Key.Input {
-			if Digest_File(Out).ok().as_deref() == Some(Entry.Output.as_str()) {
-				Context.Counters.Hit();
+		Trace(Context, &format!("miss: {}", Key.Path));
 
-				Refresh(Context, Key, Entry);
+		return Decision::Compile;
+	};
 
-				Trace(Context, &format!("hit: {}", Key.Path));
+	if Digest_File(Out).ok().as_deref() == Some(Entry.Output.as_str()) {
+		Context.Counters.Hit();
 
-				return Decision::Hit;
-			}
+		Refresh(Context, &Manager_Key, &Entry);
 
-			Context.Counters.Miss(true);
+		Trace(Context, &format!("hit: {}", Key.Path));
 
-			if let Some(Bytes) = Read_Object(&Context.Dir, &Entry.Output) {
-				Refresh(Context, Key, Entry);
-
-				Trace(
-					Context,
-					&format!("repair: {} (restored from object)", Key.Path),
-				);
-
-				return Decision::Restore(Bytes);
-			}
-
-			Trace(
-				Context,
-				&format!(
-					"repair: {} (object missing or corrupt; recompiling)",
-					Key.Path
-				),
-			);
-
-			return Decision::Compile;
-		}
+		return Decision::Hit;
 	}
 
-	Context.Counters.Miss(false);
+	Context.Counters.Miss(true);
 
-	Trace(Context, &format!("miss: {}", Key.Path));
+	if let Some(Bytes) = Read_Object(&Context.Dir, &Entry.Output) {
+		Refresh(Context, &Manager_Key, &Entry);
+
+		Trace(
+			Context,
+			&format!("repair: {} (restored from object)", Key.Path),
+		);
+
+		return Decision::Restore(Bytes);
+	}
+
+	Trace(
+		Context,
+		&format!(
+			"repair: {} (object missing or corrupt; recompiling)",
+			Key.Path
+		),
+	);
 
 	Decision::Compile
 }
@@ -955,52 +987,44 @@ fn Begin_At(Context:&Context, Key:&Key, Out:&Path) -> Decision {
 /// Decide hit, restore or compile for one output tree from the caller's digest
 /// of the expected outputs currently on disk.
 fn Begin_Tree(Context:&Context, Key:&Key, Current:Option<&str>) -> Decision {
-	let Entries = Read(&Context.Dir);
+	let Some((Entry, Manager_Key)) = Lookup(Context, Key) else {
+		Context.Counters.Miss(false);
 
-	if let Some(Entry) = Entries.get(&Key.Path) {
-		if Entry.Input == Key.Input {
-			if Current == Some(Entry.Output.as_str()) {
-				Context.Counters.Hit();
+		Trace(Context, &format!("miss: {}", Key.Path));
 
-				Refresh(Context, Key, Entry);
+		return Decision::Compile;
+	};
 
-				Trace(Context, &format!("hit: {}", Key.Path));
+	if Current == Some(Entry.Output.as_str()) {
+		Context.Counters.Hit();
 
-				return Decision::Hit;
-			}
+		Refresh(Context, &Manager_Key, &Entry);
 
-			Context.Counters.Miss(true);
+		Trace(Context, &format!("hit: {}", Key.Path));
 
-			if let Some(Bytes) = Read_Object(&Context.Dir, &Entry.Output) {
-				Refresh(Context, Key, Entry);
-
-				Trace(
-					Context,
-					&format!(
-						"repair: {} (restored from tree object)",
-						Key.Path
-					),
-				);
-
-				return Decision::Restore(Bytes);
-			}
-
-			Trace(
-				Context,
-				&format!(
-					"repair: {} (tree object missing or corrupt; \
-					 recompiling)",
-					Key.Path
-				),
-			);
-
-			return Decision::Compile;
-		}
+		return Decision::Hit;
 	}
 
-	Context.Counters.Miss(false);
+	Context.Counters.Miss(true);
 
-	Trace(Context, &format!("miss: {}", Key.Path));
+	if let Some(Bytes) = Read_Object(&Context.Dir, &Entry.Output) {
+		Refresh(Context, &Manager_Key, &Entry);
+
+		Trace(
+			Context,
+			&format!("repair: {} (restored from tree object)", Key.Path),
+		);
+
+		return Decision::Restore(Bytes);
+	}
+
+	Trace(
+		Context,
+		&format!(
+			"repair: {} (tree object missing or corrupt; recompiling)",
+			Key.Path
+		),
+	);
 
 	Decision::Compile
 }
@@ -1014,18 +1038,6 @@ struct Collected {
 	Temps:u64,
 }
 
-/// The oldest-used row other than `Keep`, ties broken by path so eviction is
-/// deterministic.
-fn Oldest(Entries:&BTreeMap<String, Entry>, Keep:&str) -> Option<String> {
-	Entries
-		.iter()
-		.filter(|(Path, _)| Path.as_str() != Keep)
-		.min_by(|(Path_A, A), (Path_B, B)| {
-			A.Used.cmp(&B.Used).then_with(|| Path_A.cmp(Path_B))
-		})
-		.map(|(Path, _)| Path.clone())
-}
-
 /// Whether `Path` was modified at least `Grace` ago.
 fn Older_Than(Path:&Path, Grace:std::time::Duration) -> bool {
 	std::fs::metadata(Path)
@@ -1036,29 +1048,13 @@ fn Older_Than(Path:&Path, Grace:std::time::Duration) -> bool {
 		.unwrap_or(false)
 }
 
-/// Remove leftover temp files older than `Temp_Grace` from the cache directory
-/// and its objects directory. Must be called with the cache lock held; a temp
-/// file younger than the grace period may belong to a writer whose lock was
-/// stolen and is left alone.
-fn Sweep_Temps(Context:&Context) -> u64 {
-	let Grace = Context.Limits.Temp_Grace;
-
-	[Context.Dir.clone(), Context.Dir.join(OBJECTS)]
-		.into_iter()
-		.map(|Dir| Hosted::Cache::Sweep_Temps::Fn(&Dir, TEMP_PREFIX, Grace))
-		.sum()
-}
-
-/// Object files that no manifest row references and that are older than the
+/// Object files that no record references and that are older than the
 /// temp grace, so a concurrent writer's just-stored object is never swept.
 fn Orphan_Objects(
 	Context:&Context,
 
-	Entries:&BTreeMap<String, Entry>,
+	Referenced:&BTreeSet<String>,
 ) -> Vec<PathBuf> {
-	let Referenced:BTreeSet<&str> =
-		Entries.values().map(|Entry| Entry.Output.as_str()).collect();
-
 	let Dir = Context.Dir.join(OBJECTS);
 
 	let Ok(Read) = std::fs::read_dir(&Dir) else {
@@ -1089,117 +1085,147 @@ fn Orphan_Objects(
 	Out
 }
 
-/// Enforce the row/age/size limits on `Entries`, mark dead rows and orphan
-/// objects, and prune stale temp files. Must be called with the cache lock
-/// held. Only manifest rows, this cache's own orphan objects and its own temp
+/// Enforce dead-row, age, count and referenced-byte limits through the shared
+/// manager's guarded eviction/collection, mark orphan objects and sweep stale
+/// temp files. Only records, this cache's own orphan objects and its own temp
 /// files are removed: output files are never deleted, and unknown files in the
-/// cache directory are left untouched. `Keep` (the row just recorded) is never
-/// evicted, even when it alone exceeds a cap.
+/// cache directory are left untouched. `Keep` (the record just written) is
+/// never evicted, even when it alone exceeds a cap.
 fn Collect(
 	Context:&Context,
 
-	Entries:&mut BTreeMap<String, Entry>,
+	Manager:&Hosted::Cache::Manager::Manager,
 
-	Keep:&str,
+	Keep:&Key,
 ) -> Collected {
 	let Limits = Context.Limits;
 
-	let Now = Now_Secs();
-
 	let mut Evicted = 0u64;
 
-	let mut Sizes:BTreeMap<String, u64> = BTreeMap::new();
+	// Dead rows: both the verified object and the output file are gone.
+	let mut Dead:Vec<Hosted::Cache::Key::Key> = Vec::new();
 
-	let mut Dead:Vec<String> = Vec::new();
+	for Envelope in Manager.Entries() {
+		let Some((Path, Entry)) = Decode_Envelope(&Envelope) else {
+			continue;
+		};
 
-	for (Path, Entry) in Entries.iter() {
-		let Object = Object_Path(&Context.Dir, &Entry.Output);
+		if Path == Keep.Path {
+			continue;
+		}
 
-		let Size = std::fs::metadata(&Object)
+		let Object = std::fs::metadata(Object_Path(&Context.Dir, &Entry.Output))
+			.ok()
+			.filter(|Meta| Meta.is_file());
+
+		if Object.is_none() && !Output_Path(Context, &Path).is_file() {
+			if let Some(Dead_Key) = Manager_Key_Of_Envelope(&Envelope) {
+				Dead.push(Dead_Key);
+			}
+		}
+	}
+
+	for Dead_Key in Dead {
+		if matches!(
+			Manager.Evict(&Dead_Key),
+			Hosted::Cache::Manager::Evict::Removed
+				| Hosted::Cache::Manager::Evict::Absent
+		) {
+			Evicted = Evicted.saturating_add(1);
+		}
+	}
+
+	// Age, count and corrupt-row collection plus stale temp sweep; the
+	// manager's entry-byte cap is disabled because `Max_Bytes` bounds the
+	// referenced object files enforced below.
+	let Count_Limits = Hosted::Cache::Limits { Max_Bytes:None, ..Limits };
+
+	let Count_Manager = Manager_With_Limits(Context, Count_Limits);
+
+	let Snapshot = match Manager_Key(Keep) {
+		Some(Keep_Key) => Count_Manager.Collect_Keeping(&Keep_Key),
+
+		None => Count_Manager.Collect(),
+	};
+
+	Evicted = Evicted
+		.saturating_add(Snapshot.Expired)
+		.saturating_add(Snapshot.Evicted)
+		.saturating_add(Snapshot.Corrupt_Removed);
+
+	let Temps = Snapshot.Temps_Removed;
+
+	// Referenced-object byte cap, oldest-used first, ties by logical path.
+	if let Some(Max_Bytes) = Limits.Max_Bytes {
+		let mut Survivors:Vec<(String, u64, u64, Hosted::Cache::Key::Key)> =
+			Vec::new();
+
+		for Envelope in Manager.Entries() {
+			let Some((Path, Entry)) = Decode_Envelope(&Envelope) else {
+				continue;
+			};
+
+			let Some(Record_Key) = Manager_Key_Of_Envelope(&Envelope) else {
+				continue;
+			};
+
+			let Size = std::fs::metadata(Object_Path(
+				&Context.Dir,
+				&Entry.Output,
+			))
 			.ok()
 			.filter(|Meta| Meta.is_file())
-			.map(|Meta| Meta.len());
+			.map(|Meta| Meta.len())
+			.unwrap_or(0);
 
-		let Output_Present = Output_Path(Context, Path).is_file();
-
-		match Size {
-			Some(Size) => {
-				Sizes.insert(Path.clone(), Size);
-			},
-
-			None if !Output_Present && Path.as_str() != Keep => {
-				Dead.push(Path.clone());
-			},
-
-			None => {
-				Sizes.insert(Path.clone(), 0);
-			},
+			Survivors.push((Path, Envelope.Updated, Size, Record_Key));
 		}
-	}
 
-	for Path in Dead {
-		Entries.remove(&Path);
-
-		Evicted += 1;
-	}
-
-	if let Some(Max_Age) = Limits.Max_Age {
-		let Stale:Vec<String> = Entries
+		let mut Total = Survivors
 			.iter()
-			.filter(|(Path, Entry)| {
-				Path.as_str() != Keep
-					&& std::time::Duration::from_secs(
-						Now.saturating_sub(Entry.Used),
-					) >= Max_Age
-			})
-			.map(|(Path, _)| Path.clone())
-			.collect();
+			.map(|Each| Each.2)
+			.fold(0u64, u64::saturating_add);
 
-		for Path in Stale {
-			Entries.remove(&Path);
+		if Total > Max_Bytes {
+			Survivors.sort_by(|Left, Right| {
+				Left.1
+					.cmp(&Right.1)
+					.then_with(|| Left.0.cmp(&Right.0))
+			});
 
-			Sizes.remove(&Path);
+			for Each in Survivors {
+				if Total <= Max_Bytes {
+					break;
+				}
 
-			Evicted += 1;
+				if Each.0 == Keep.Path {
+					continue;
+				}
+
+				if matches!(
+					Manager.Evict(&Each.3),
+					Hosted::Cache::Manager::Evict::Removed
+						| Hosted::Cache::Manager::Evict::Absent
+				) {
+					Evicted = Evicted.saturating_add(1);
+
+					Total = Total.saturating_sub(Each.2);
+				}
+			}
 		}
 	}
 
-	if Limits.Max_Entries > 0 {
-		while Entries.len() > Limits.Max_Entries {
-			let Some(Victim) = Oldest(Entries, Keep) else {
-				break;
-			};
+	let mut Referenced:BTreeSet<String> = BTreeSet::new();
 
-			Entries.remove(&Victim);
-
-			Sizes.remove(&Victim);
-
-			Evicted += 1;
+	for Envelope in Manager.Entries() {
+		if let Some((_, Entry)) = Decode_Envelope(&Envelope) {
+			Referenced.insert(Entry.Output);
 		}
 	}
 
-	if let Some(Max_Bytes) = Limits.Max_Bytes {
-		let mut Total = Sizes
-			.values()
-			.copied()
-			.fold(0u64, |Sum, Size| Sum.saturating_add(Size));
+	let Orphans = Orphan_Objects(Context, &Referenced);
 
-		while Total > Max_Bytes {
-			let Some(Victim) = Oldest(Entries, Keep) else {
-				break;
-			};
-
-			Entries.remove(&Victim);
-
-			Total = Total.saturating_sub(Sizes.remove(&Victim).unwrap_or(0));
-
-			Evicted += 1;
-		}
-	}
-
-	let Orphans = Orphan_Objects(Context, Entries);
-
-	Collected { Evicted, Orphans, Temps:Sweep_Temps(Context) }
+	Collected { Evicted, Orphans, Temps }
 }
 
 /// Remove the orphan objects collection marked; returns how many were removed.
@@ -1215,40 +1241,35 @@ fn Remove_Orphans(Paths:&[PathBuf]) -> u64 {
 	Removed
 }
 
-/// Record `Code`'s digest for a compile under the cache lock, then collect.
-/// Every cache I/O failure is ignored; the output is already written.
+/// Record `Code`'s digest for a compile through the shared manager, then
+/// collect. Every cache I/O failure is ignored; the output is already written.
 fn Record(Context:&Context, Key:&Key, Code:&[u8]) {
 	let Output = Hash::Digest(Code);
 
 	let _ = Write_Object(&Context.Dir, &Output, Code);
 
-	let Some(_Lock) = Acquire(Context, Context.Limits.Lock_Wait) else {
-		Trace(
-			Context,
-			&format!("miss (lock busy; not recorded): {}", Key.Path),
-		);
-
+	let Some(Manager_Key) = Manager_Key(Key) else {
 		return;
 	};
 
-	let mut Entries = Read(&Context.Dir);
+	let Manager = Manager_For(Context);
 
-	Entries.insert(
-		Key.Path.clone(),
-		Entry { Input:Key.Input.clone(), Output, Used:Now_Secs() },
-	);
+	let Row = Payload { Input:Key.Input.clone(), Output };
 
-	let Report = Collect(Context, &mut Entries, &Key.Path);
+	if Manager.Write(&Manager_Key, &Row).is_err() {
+		Trace(
+			Context,
+			&format!("miss (cache write failed; not recorded): {}", Key.Path),
+		);
 
-	let Written = Write_Manifest(&Context.Dir, &Entries).is_ok();
+		return;
+	}
 
-	let Objects = if Written { Remove_Orphans(&Report.Orphans) } else { 0 };
+	let Report = Collect(Context, &Manager, Key);
 
-	Context.Counters.Pruned(
-		if Written { Report.Evicted } else { 0 },
-		Report.Temps,
-		Objects,
-	);
+	let Objects = Remove_Orphans(&Report.Orphans);
+
+	Context.Counters.Pruned(Report.Evicted, Report.Temps, Objects);
 
 	if Report.Evicted > 0 || Report.Temps > 0 || Objects > 0 {
 		let Totals = Context.Counters.Snapshot();

@@ -11,11 +11,12 @@
 //!   record's JSON through a unique temporary sibling and a rename; `Ok(true)`
 //!   when this call created or healed the record, `Ok(false)` when the exact
 //!   bytes already existed (shared `Hosted::FactScan::Store::Write`).
-//! - `Prune::Fn(<Config>) -> Result<usize, String>`: shared
+//! - `Prune::Fn(<Config>, <Clock>) -> Result<usize, String>`: shared
 //!   `Hosted::FactScan::Store::Prune` — removes abandoned temporary files older
 //!   than one hour, then, when `Max_Bytes > 0` and the records exceed the
 //!   budget, removes the oldest records until the total fits; returns the
-//!   number of files removed. Holds the shared cache lock while pruning.
+//!   number of files removed. Holds the shared cache lock while pruning; file
+//!   ages and lock timing come from the injected `Hosted::Time::Clock`.
 //! - `Clear`: re-exported shared `Hosted::FactScan::Store::Clear`.
 //!
 //! ## Limits

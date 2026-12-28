@@ -137,7 +137,11 @@ pub fn Fn() {
 
 	Budget.Max_Bytes = 1;
 
-	let Removed = Cache::Store::Prune::Fn(&Budget).expect("prune");
+	let Removed = Cache::Store::Prune::Fn(
+		&Budget,
+		&Hosted::Time::Manual_Clock::New(1_700_000_000_000),
+	)
+	.expect("prune");
 
 	assert_eq!(Removed, FILES + SYMBOL_FILES);
 

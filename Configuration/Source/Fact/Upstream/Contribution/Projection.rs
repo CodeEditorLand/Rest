@@ -4,19 +4,30 @@
 //!
 //! - `Derive(&Contributions, &Commands, &Menus, &Keybindings, &Routes) ->
 //!   Result<Model, String>`: folds the existing `Land.VSCodeContributions/1`
-//!   fact, the typed `Command` / `Menu` / `Keybinding` store rows and the typed
-//!   `Store::Contract::Route` rows into one model: commands (source module,
-//!   side, derivation, manifest owners, menu / keybinding / activation
-//!   reference counts, handler, route owner, capability, state), menu items,
-//!   keybindings, unique when-clauses, configuration keys, views and activation
-//!   events. Configuration rows reuse `ConfigurationModel::Derive` instead of
-//!   re-parsing the manifest.
+//!   fact, the typed `Command` / `Menu` / `Keybinding` store rows (the command
+//!   vocabulary and its contribution references) and the typed
+//!   `Store::Contract::Route` rows into one model: command gateway descriptors
+//!   (source module, side, derivation, manifest owners, handler key, argument
+//!   contract key, enablement when-clauses, menu / keybinding / view
+//!   references, activation reference count, route owner, capability, state,
+//!   source owner), menu items, keybindings, unique when-clauses,
+//!   configuration keys, views and activation events. Configuration rows reuse
+//!   `ConfigurationModel::Derive` instead of re-parsing the manifest.
 //! - `Findings(&Model) -> Vec<Finding>`: the drift check. Unresolved menu or
 //!   keybinding commands, `onCommand:` activation targets and view containers
 //!   are reported as `Warning` findings; `Error` findings fail the stage.
 //! - `Render_Rust(&Model)` / `Render_TypeScript(&Model)`: deterministic typed
 //!   registries with a provenance header, schema tag and digest. No JSON
-//!   artifact is emitted for consumers.
+//!   artifact is emitted for consumers. The Rust artifact also emits the typed
+//!   command gateway: `Contribution_Command_Of` (binary search over the sorted
+//!   descriptor rows), `Contribution_Gateway_Index` (in-memory `BTreeMap` view
+//!   built from the typed rows), `Contribution_Gateway_Routed` (route-backed
+//!   descriptors a composition may register), `Contribution_Gateway_Relay_IDs`
+//!   (`_workbench.*` descriptors whose handler key is `Relay`),
+//!   `Contribution_Gateway_Arguments` (the argument contract key validated
+//!   before a native handler runs) and the per-command menu / keybinding / view
+//!   / enablement accessors. The TypeScript artifact emits the same rows and
+//!   helpers over a `ReadonlyMap` index.
 //! - `Write(RustDir, TypeScriptDir, FactsDir, StorePath, &Contributions)`:
 //!   reads the typed `Command`/`Menu`/`Keybinding` rows from the shared redb
 //!   store at `StorePath` (no staged JSON fact tables), derives once, writes
@@ -32,7 +43,19 @@
 //!   `LibraryStore::Derived::Kind`: no runtime redb registry is needed when the
 //!   typed Rust/TS projection is compiled or imported directly, and
 //!   configuration rows already reach `Kind::ConfigurationModel` through the
-//!   sibling configuration stage.
+//!   sibling configuration stage. Publishing gateway rows into redb requires a
+//!   dedicated `Store::Derived::Kind::CommandGateway` owned with `Kind`/`Codec`
+//!   (handed to that owner, not edited here); the in-memory `BTreeMap` index is
+//!   built from the typed rows.
+//! - `Handler_Key` is the route handler name for a routed command, `Relay` for
+//!   workbench-internal `_workbench.*` commands owned by Sky, and empty when no
+//!   Mountain-side handler key exists (extension commands keep their existing
+//!   proxy / renderer fallback). `Arguments` is the argument contract key
+//!   validated before a native handler runs (the route handler key), empty when
+//!   there is no local argument contract. `Enablement` is the unique sorted set
+//!   of when-clause expressions attached to the command by menus and
+//!   keybindings; `Views` are the views contributed by the command's manifest
+//!   owners.
 //! - Dynamic command expressions in menu/keybinding rows remain literal text;
 //!   unresolved references are warnings, never guessed handlers.
 
@@ -61,7 +84,8 @@ pub const Source_Path:&str = "Element/Rest/Generated/Fact/contributions.json";
 pub const Derived_Provenance:&str =
 	"Rest.Fact.Upstream.Contribution.Projection";
 
-/// One command ID with its source, route and reference metadata.
+/// One command gateway descriptor row: id, handler key, argument contract,
+/// enablement, contribution references and source owner.
 #[derive(
 	Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, serde::Serialize,
 )]
@@ -72,7 +96,17 @@ pub struct Command {
 
 	pub Derivation:String,
 
-	pub Handler:String,
+	/// Handler key that serves the command: the route handler name, `Relay`
+	/// for workbench-internal `_workbench.*` commands owned by Sky, or empty
+	/// when no Mountain-side handler key exists.
+	pub Handler_Key:String,
+
+	/// Argument contract key validated before a native handler runs; equals
+	/// the route handler key and is empty when there is no local contract.
+	pub Arguments:String,
+
+	/// Whether a `Store::Contract::Route` row backs the command.
+	pub Routed:bool,
 
 	pub Owner:String,
 
@@ -80,9 +114,28 @@ pub struct Command {
 
 	pub State:String,
 
+	/// Primary source owner: first manifest owner, else route owner, else
+	/// `source` for source-scanned commands.
+	pub Source_Owner:String,
+
 	pub Modules:Vec<String>,
 
 	pub Manifest_Owners:Vec<String>,
+
+	/// Unique sorted when-clause expressions attached by menus and
+	/// keybindings referencing the command.
+	pub Enablement:Vec<String>,
+
+	/// Indices into `CONTRIBUTION_MENUS` for menus referencing the command.
+	pub Menus:Vec<usize>,
+
+	/// Indices into `CONTRIBUTION_KEYBINDINGS` for keybindings referencing the
+	/// command.
+	pub Keybindings:Vec<usize>,
+
+	/// Indices into `CONTRIBUTION_VIEWS` for views contributed by the
+	/// command's manifest owners.
+	pub Views:Vec<usize>,
 
 	pub Menu_Count:usize,
 
@@ -596,7 +649,11 @@ pub fn Derive(
 
 		let Entry = Command_Entry(&mut Command_Map, &Route.Command);
 
-		Entry.Handler = Route.Handler.clone();
+		Entry.Handler_Key = Route.Handler.clone();
+
+		Entry.Arguments = Route.Handler.clone();
+
+		Entry.Routed = true;
 
 		Entry.Owner = Route.Owner.clone();
 
@@ -627,6 +684,49 @@ pub fn Derive(
 
 	let mut Commands:Vec<Command> = Command_Map.into_values().collect();
 
+	let mut Menu_Indices:BTreeMap<String, Vec<usize>> = BTreeMap::new();
+
+	for (Index, Row) in Menus.iter().enumerate() {
+		Menu_Indices.entry(Row.Command.clone()).or_default().push(Index);
+	}
+
+	let mut Keybinding_Indices:BTreeMap<String, Vec<usize>> = BTreeMap::new();
+
+	for (Index, Row) in Keybindings.iter().enumerate() {
+		Keybinding_Indices
+			.entry(Row.Command.clone())
+			.or_default()
+			.push(Index);
+	}
+
+	let mut Enablement:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+
+	for Row in &Menus {
+		if !Row.When.is_empty() {
+			Enablement
+				.entry(Row.Command.clone())
+				.or_default()
+				.insert(Row.When.clone());
+		}
+	}
+
+	for Row in &Keybindings {
+		if !Row.When.is_empty() {
+			Enablement
+				.entry(Row.Command.clone())
+				.or_default()
+				.insert(Row.When.clone());
+		}
+	}
+
+	let mut View_Indices:BTreeMap<String, Vec<usize>> = BTreeMap::new();
+
+	for (Index, Row) in Views.iter().enumerate() {
+		if !Row.Owner.is_empty() {
+			View_Indices.entry(Row.Owner.clone()).or_default().push(Index);
+		}
+	}
+
 	for Row in &mut Commands {
 		Row.Modules.sort();
 
@@ -643,6 +743,42 @@ pub fn Derive(
 
 		Row.Activation_Count =
 			Activation_Counts.get(&Row.ID).copied().unwrap_or(0);
+
+		// Workbench-internal commands are owned by Sky's command service and
+		// mirrored by Mountain as relay routes; `_workbench.pickWorkspaceFolder`
+		// stays a native local handler and is filtered by the registration
+		// owner, not by this projection.
+		if Row.Handler_Key.is_empty() && Row.ID.starts_with("_workbench.") {
+			Row.Handler_Key = String::from("Relay");
+		}
+
+		if let Some(Owner) = Row.Manifest_Owners.first() {
+			Row.Source_Owner = Owner.clone();
+		} else if !Row.Owner.is_empty() {
+			Row.Source_Owner = Row.Owner.clone();
+		} else if !Row.Modules.is_empty() {
+			Row.Source_Owner = String::from("source");
+		}
+
+		Row.Enablement = Enablement
+			.get(&Row.ID)
+			.map(|Set| Set.iter().cloned().collect())
+			.unwrap_or_default();
+
+		Row.Menus = Menu_Indices.get(&Row.ID).cloned().unwrap_or_default();
+
+		Row.Keybindings =
+			Keybinding_Indices.get(&Row.ID).cloned().unwrap_or_default();
+
+		let mut View_List:BTreeSet<usize> = BTreeSet::new();
+
+		for Owner in &Row.Manifest_Owners {
+			if let Some(Indices) = View_Indices.get(Owner) {
+				View_List.extend(Indices.iter().copied());
+			}
+		}
+
+		Row.Views = View_List.into_iter().collect();
 	}
 
 	Commands.sort();
@@ -822,6 +958,10 @@ fn Escape(Text:&str) -> String {
 		.replace('\r', "\\r")
 }
 
+fn Join_Indices(Items:&[usize]) -> String {
+	Items.iter().map(usize::to_string).collect::<Vec<_>>().join(",")
+}
+
 /// Canonical text hashed into `Model.Digest`; deterministic and
 /// language-neutral.
 pub fn Canonical(Model:&Model) -> String {
@@ -832,16 +972,22 @@ pub fn Canonical(Model:&Model) -> String {
 	for Row in &Model.Commands {
 		let _ = writeln!(
 			Out,
-			"command\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+			"command\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
 			Escape(&Row.ID),
 			Escape(&Row.Side),
 			Escape(&Row.Derivation),
-			Escape(&Row.Handler),
+			Escape(&Row.Handler_Key),
+			Escape(&Row.Arguments),
 			Escape(&Row.Owner),
 			Escape(&Row.Capability),
 			Escape(&Row.State),
+			Escape(&Row.Source_Owner),
 			Escape(&Row.Modules.join(",")),
 			Escape(&Row.Manifest_Owners.join(",")),
+			Escape(&Row.Enablement.join(",")),
+			Join_Indices(&Row.Menus),
+			Join_Indices(&Row.Keybindings),
+			Join_Indices(&Row.Views),
 			Row.Menu_Count,
 			Row.Keybinding_Count,
 			Row.Activation_Count
@@ -931,6 +1077,13 @@ fn Rust_Str(Text:&str) -> String { format!("{:?}", Text) }
 fn Rust_Slice(Items:&[String]) -> String {
 	let Joined =
 		Items.iter().map(|Each| Rust_Str(Each)).collect::<Vec<_>>().join(", ");
+
+	format!("&[{Joined}]")
+}
+
+fn Rust_Index_Slice(Items:&[usize]) -> String {
+	let Joined =
+		Items.iter().map(usize::to_string).collect::<Vec<_>>().join(", ");
 
 	format!("&[{Joined}]")
 }
@@ -1055,7 +1208,7 @@ pub fn Render_Rust(Model:&Model) -> String {
 
 	let _ = writeln!(
 		Out,
-		"\n/// One command ID with its source, route and reference metadata.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct ContributionCommand {{\n\tpub ID:&'static str,\n\tpub Side:&'static str,\n\tpub Derivation:&'static str,\n\tpub Handler:&'static str,\n\tpub Owner:&'static str,\n\tpub Capability:&'static str,\n\tpub State:&'static str,\n\tpub Modules:&'static [&'static str],\n\tpub Manifest_Owners:&'static [&'static str],\n\tpub Menu_Count:usize,\n\tpub Keybinding_Count:usize,\n\tpub Activation_Count:usize,\n}}\n"
+		"\n/// One command gateway descriptor row: id, handler key, argument contract, enablement, contribution references and source owner.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct ContributionCommand {{\n\tpub ID:&'static str,\n\tpub Side:&'static str,\n\tpub Derivation:&'static str,\n\tpub Handler_Key:&'static str,\n\tpub Arguments:&'static str,\n\tpub Routed:bool,\n\tpub Owner:&'static str,\n\tpub Capability:&'static str,\n\tpub State:&'static str,\n\tpub Source_Owner:&'static str,\n\tpub Modules:&'static [&'static str],\n\tpub Manifest_Owners:&'static [&'static str],\n\tpub Enablement:&'static [&'static str],\n\tpub Menus:&'static [usize],\n\tpub Keybindings:&'static [usize],\n\tpub Views:&'static [usize],\n\tpub Menu_Count:usize,\n\tpub Keybinding_Count:usize,\n\tpub Activation_Count:usize,\n}}\n"
 	);
 
 	let _ = writeln!(
@@ -1066,16 +1219,23 @@ pub fn Render_Rust(Model:&Model) -> String {
 	for Row in &Model.Commands {
 		let _ = writeln!(
 			Out,
-			"\tContributionCommand {{ ID:{}, Side:{}, Derivation:{}, Handler:{}, Owner:{}, Capability:{}, State:{}, Modules:{}, Manifest_Owners:{}, Menu_Count:{}, Keybinding_Count:{}, Activation_Count:{} }},",
+			"\tContributionCommand {{ ID:{}, Side:{}, Derivation:{}, Handler_Key:{}, Arguments:{}, Routed:{}, Owner:{}, Capability:{}, State:{}, Source_Owner:{}, Modules:{}, Manifest_Owners:{}, Enablement:{}, Menus:{}, Keybindings:{}, Views:{}, Menu_Count:{}, Keybinding_Count:{}, Activation_Count:{} }},",
 			Rust_Str(&Row.ID),
 			Rust_Str(&Row.Side),
 			Rust_Str(&Row.Derivation),
-			Rust_Str(&Row.Handler),
+			Rust_Str(&Row.Handler_Key),
+			Rust_Str(&Row.Arguments),
+			Row.Routed,
 			Rust_Str(&Row.Owner),
 			Rust_Str(&Row.Capability),
 			Rust_Str(&Row.State),
+			Rust_Str(&Row.Source_Owner),
 			Rust_Slice(&Row.Modules),
 			Rust_Slice(&Row.Manifest_Owners),
+			Rust_Slice(&Row.Enablement),
+			Rust_Index_Slice(&Row.Menus),
+			Rust_Index_Slice(&Row.Keybindings),
+			Rust_Index_Slice(&Row.Views),
 			Row.Menu_Count,
 			Row.Keybinding_Count,
 			Row.Activation_Count

@@ -6,7 +6,10 @@
 //!   the user roots (`~/.land`, `~/.fiddee`, `~/.vscode`), resolves
 //!   `package.nls.json` placeholders, keeps the first extension for each id,
 //!   and writes `<Target>/extensions.manifest.json` with the extensions sorted
-//!   by id and paths slash-normalised, with a printed count.
+//!   by id and paths slash-normalised, with a printed count. Every row carries
+//!   only `builtin`, `id`, `path` and the `Land.ExtensionManifest/1`
+//!   `normalized` typed row from `Hosted::ExtensionManifest`; the raw
+//!   `package.json` `manifest` value is not a cross-Element boundary.
 //! - `MUST` keep the first root's id: a later root cannot displace an id
 //!   already seen (mechanism: `HashSet::insert`).
 //! - Refuses read, JSON or compile failures with an error (mechanism:
@@ -16,7 +19,9 @@
 //! ## Limits
 //!
 //! - Built-in extensions whose directory is in
-//!   `Artifact::Server::Candidate::Excluded()` are skipped in the manifest.
+//!   `Artifact::Server::Candidate::Excluded()`, the shared deny list, or the
+//!   shared test-only list (unless the `Test` switch is enabled, matching
+//!   Mountain's runtime scanner) are skipped in the manifest.
 //! - A built-in extension's recorded path is `<Extension>/<dir>` relative to
 //!   the app root, not the staging path.
 //! - An extension directory without a readable or parseable `package.json`, or
@@ -51,10 +56,15 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 	let Excluded = crate::Artifact::Server::Candidate::Excluded::Fn();
 
+	let IncludeTestExtensions =
+		Common::Probe::ExtensionScan::Policy::IsEnabled::Fn(
+			Common::Probe::ExtensionScan::Environment::TestEnvKey::Const,
+		);
+
 	for (Index, Root) in Roots.iter().enumerate() {
 		let Builtin = Index == 0;
 
-		for Found { ID, Path, Manifest, Normalized, .. } in Scan::Fn(Root) {
+		for Found { ID, Path, Normalized, .. } in Scan::Fn(Root) {
 			// An excluded built-in is not shipped, so it is not described
 			// either - even when an additive build left its directory behind.
 			if Builtin {
@@ -69,13 +79,15 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 				// The runtime scanner skips the same test-only extensions
 				// (`vscode-test-resolver`, the API/colorize harnesses) and
-				// denied directories; the build-time manifest must record the
-				// same built-in inventory.
-				if !Hosted::ExtensionManifest::IsShippedBuiltin(
+				// denied directories unless the `Test` switch admits them;
+				// the build-time manifest must record the same built-in
+				// inventory for the same switch state.
+				if !Hosted::ExtensionManifest::IsIncludedBuiltin(
 					Directory,
 					&Excluded,
 					Common::Probe::ExtensionScan::Deny::DenyList::Const,
 					Common::Probe::ExtensionScan::Deny::TestOnlyExtensions::Const,
+					IncludeTestExtensions,
 				) {
 					continue;
 				}
@@ -119,7 +131,6 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 			json!({
 				"builtin": Each.Builtin,
 				"id": Each.ID,
-				"manifest": Each.Manifest,
 				"normalized": Each.Normalized,
 				"path": Recorded,
 			})

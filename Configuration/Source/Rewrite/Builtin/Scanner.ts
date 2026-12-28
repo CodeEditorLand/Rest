@@ -15,7 +15,8 @@
  *   replacing the upstream `scanBuiltinExtensions` method.
  * - When the constructor found no builtin extensions, loads the shipped
  *   `extensions.manifest.json` rows and builds the `IScannedBuiltinExtension`
- *   list the dev path produces.
+ *   list the dev path produces. Only rows carrying a `Land.ExtensionManifest/1`
+ *   `normalized` typed row are consumed; a raw `manifest` value is never read.
  * - Resolves the extension root by trying, in order: the explicit
  *   `globalThis.__LAND_BUILTIN_EXTENSIONS_ROOT__` (an absolute URL or path
  *   whose `extensions.manifest.json` and `extensions/` children are the
@@ -110,19 +111,45 @@ class BuiltinScanner {
 					);
 				}
 
-				const rows = data && data.extensions ? data.extensions : [];
+				const rows = (data && data.extensions ? data.extensions : []).filter(
+					(row) =>
+						row &&
+						row.normalized &&
+						row.normalized.schema === "Land.ExtensionManifest/1",
+				);
 
-				this.builtinExtensionsPromises = rows.map(async (row) => ({
-					identifier: { id: row.id },
-					isBuiltin: true,
-					isValid: true,
-					location: URI.joinPath(appRoot, row.path),
-					manifest: row.manifest,
-					preRelease: false,
-					targetPlatform: TargetPlatform.WEB,
-					type: ExtensionType.System,
-					validations: [],
-				}));
+				this.builtinExtensionsPromises = rows.map(async (row) => {
+					const Normalized = row.normalized;
+
+					const {
+						schema: _Schema,
+						identifier: _Identifier,
+						contributionRows: _ContributionRows,
+						declaredActivationEvents,
+						implicitActivationEvents: _ImplicitActivationEvents,
+						activationEvents,
+						...ManifestFields
+					} = Normalized;
+
+					return {
+						identifier: { id: row.id },
+						isBuiltin: true,
+						isValid: true,
+						location: URI.joinPath(appRoot, row.path),
+						manifest: {
+							...ManifestFields,
+							activationEvents: Array.isArray(declaredActivationEvents)
+								? declaredActivationEvents
+								: Array.isArray(activationEvents)
+									? activationEvents
+									: [],
+						},
+						preRelease: false,
+						targetPlatform: TargetPlatform.WEB,
+						type: ExtensionType.System,
+						validations: [],
+					};
+				});
 			} catch (error) {
 				this.logService.error(error);
 			}
