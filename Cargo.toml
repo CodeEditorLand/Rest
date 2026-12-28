@@ -114,6 +114,7 @@ Syntactic = { workspace = true }
 # --- External crates ---
 # The build script parses the authored product document to emit the boot
 # gallery fallback program from the same single source the library tests read.
+serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]

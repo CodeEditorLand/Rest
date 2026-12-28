@@ -584,13 +584,14 @@ pub fn Fn(
 
 	let Jobs = super::Jobs::Fn();
 
-	let Pool = rayon::ThreadPoolBuilder::new()
-		.num_threads(Jobs)
-		.thread_name(|Index| format!("land-test-extension-{Index}"))
-		.build()
-		.map_err(|Cause| {
-			anyhow::anyhow!("test extension: cannot build worker pool: {Cause}")
-		})?;
+	let Pool = Hosted::Execution::Rayon::Build_Named(
+		Jobs,
+		Hosted::Execution::Topology::RAYON_STACK_BYTES,
+		"land-test-extension",
+	)
+	.map_err(|Cause| {
+		anyhow::anyhow!("test extension: cannot build worker pool: {Cause}")
+	})?;
 
 	Clean(Target)?;
 

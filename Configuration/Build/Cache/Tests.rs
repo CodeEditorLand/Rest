@@ -63,13 +63,9 @@ fn Set_Used(Context:&Context, Path:&str, Used:u64) {
 
 	let Manager = Manager_For(Context);
 
-	let Key = Hosted::Cache::Key::Key::Of(
-		NAMESPACE,
-		Path,
-		FORMAT,
-		&Entry.Input,
-	)
-	.expect("manager key");
+	let Key =
+		Hosted::Cache::Key::Key::Of(NAMESPACE, Path, FORMAT, &Entry.Input)
+			.expect("manager key");
 
 	Manager
 		.Write_At(
@@ -343,15 +339,25 @@ fn Corrupt_Record_Degrades_To_Miss_And_Is_Rewritten() {
 fn Records_Round_Trip_Through_Manager_And_Ignore_Invalid_Payloads() {
 	let F = Fixture();
 
-	let A =
-		Session::With(&F.Context, &Source(F._Dir.path(), "A.ts"), &F.Out.join("a.js"), None, b"const A = 1;\n")
-			.expect("session a");
+	let A = Session::With(
+		&F.Context,
+		&Source(F._Dir.path(), "A.ts"),
+		&F.Out.join("a.js"),
+		None,
+		b"const A = 1;\n",
+	)
+	.expect("session a");
 
 	assert_eq!(Run(&A, b"const A = 1;"), "compile");
 
-	let B =
-		Session::With(&F.Context, &Source(F._Dir.path(), "B.ts"), &F.Out.join("b.js"), None, b"const B = 1;\n")
-			.expect("session b");
+	let B = Session::With(
+		&F.Context,
+		&Source(F._Dir.path(), "B.ts"),
+		&F.Out.join("b.js"),
+		None,
+		b"const B = 1;\n",
+	)
+	.expect("session b");
 
 	assert_eq!(Run(&B, b"const B = 1;"), "compile");
 

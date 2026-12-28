@@ -28,9 +28,10 @@
 //!   `FactTable::Product`; no store-backed scanned table is written as JSON.
 //!   `promptLocations`, `constants`, `routeShell`, `lifecyclePhase`,
 //!   `effectClaims`, `tauriConfig`, `contributions` and `packages` are
-//!   published as typed `Store::Upstream` rows in the same pass; the staged
-//!   `Generated/Fact` tree carries only `meta.json` (scan coverage), the
-//!   `vscode-*` side-pass facts below and the commit manifest.
+//!   published as typed `Store::Upstream` rows in the same pass, together with
+//!   the `vscode-*` side-pass facts and the scan coverage (`FactScan` row); the
+//!   fact snapshot lives in the typed `FactSnapshot` row and no staged
+//!   `Generated/Fact` JSON table is written.
 //! - Every side pass (the typed store publishes above and the staged
 //!   `vscodeSchema` files) is required: a failure prints `not written: {why}`
 //!   and fails the verb, so `Maintain Infer` cannot accept a partial fact tree.
@@ -40,11 +41,10 @@
 //! - It reflects VS Code's `LifecyclePhase` enum into the typed
 //!   `Store::Upstream::LifecyclePhase` rows as its own side pass.
 //! - It derives VS Code's language-feature schema through the borrowed parser
-//!   into `Generated/Fact/vscode-schema.json` as its own side pass.
-//! - The same side pass writes the declared tables
-//!   `Generated/Fact/vscode-api.json`, `Generated/Fact/vscode-protocol.json`
-//!   and `Generated/Fact/vscode-types.json`, plus the `vscode.d.ts` inventory
-//!   `Generated/Fact/vscode-dts.json`, beside it; the existing fact tables and
+//!   and publishes the typed `Store::Upstream::VSCode*` rows (protocol, schema,
+//!   declared types, API signature rows and the `vscode.d.ts`
+//!   inventory/surface) in the shared store as its own side pass, together with
+//!   the typed Mountain compile-time projection; the existing fact tables and
 //!   pins are not changed.
 //! - It derives `Require` rows from `Require/Binaries.json` and
 //!   `Require/Packages.json` under the Land root and writes the `Require` table
@@ -61,9 +61,11 @@ pub fn Fn() -> anyhow::Result<()> {
 	// directory and `Commit` replaces the final tables atomically (temporary
 	// sibling + rename) with the manifest written last. A failed or partial
 	// pass drops the stage and leaves the committed fact tree untouched.
-	let Stage =
-		crate::Fact::Stage::Begin(std::path::Path::new("Generated/Fact"))
-			.map_err(anyhow::Error::msg)?;
+	let Stage = crate::Fact::Stage::Begin(
+		std::path::Path::new("Generated/Fact"),
+		std::path::Path::new(&Store),
+	)
+	.map_err(anyhow::Error::msg)?;
 
 	let Facts = Stage.Dir();
 
@@ -109,7 +111,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	// reflected facts as typed store rows.
 	if let Err(Why) = Record::Require::Fn(
 		"facts-tree",
-		FactTable::Tree::Fn(Facts, std::path::Path::new(&Store), &Outcome),
+		FactTable::Tree::Fn(std::path::Path::new(&Store), &Outcome),
 	) {
 		Failures.push(Why);
 	}
@@ -190,7 +192,9 @@ pub fn Fn() -> anyhow::Result<()> {
 	// inventory.
 	if let Err(Why) = Record::Require::Fn(
 		"vscodeSchema",
-		crate::Fact::Upstream::VSCodeSchema::Fn::Fn(Facts),
+		crate::Fact::Upstream::VSCodeSchema::Fn::Fn(std::path::Path::new(
+			&Store,
+		)),
 	) {
 		Failures.push(Why);
 	}
@@ -215,7 +219,7 @@ pub fn Fn() -> anyhow::Result<()> {
 		// changed, and publishes the same rows into the shared redb derived
 		// store (`Kind::ConfigurationModel`) in the same stage. No JSON
 		// artifact is emitted for this model.
-		crate::Fact::Upstream::Contribution::ConfigurationModel::Write::Fn(
+		crate::Fact::Upstream::Contribution::ConfigurationModel::Write(
 			std::path::Path::new("Configuration/Generated"),
 			std::path::Path::new(&Store),
 			&Rows,
@@ -361,7 +365,9 @@ pub fn Fn() -> anyhow::Result<()> {
 		.Commit(Outcome.Scanned, Outcome.Skipped)
 		.map_err(anyhow::Error::msg)?;
 
-	println!("facts committed: Generated/Fact/manifest.json");
+	println!(
+		"facts committed: Target/Knowledge.redb (FactSnapshot/FactScan rows)"
+	);
 
 	Ok(())
 }

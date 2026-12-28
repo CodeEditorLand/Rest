@@ -525,7 +525,7 @@ fn MissingRequiredDependencyStaysOnUncachedPath() {
 	assert_eq!(Stats.Repairs, 0);
 
 	assert!(
-		!F.Cache.join("manifest.tsv").exists(),
+		!F.Cache.join("entries").exists(),
 		"an unkeyable placement records no row"
 	);
 }
@@ -692,7 +692,7 @@ fn DefaultPathWithoutContextPlacesAndRecordsNothing() {
 	);
 
 	assert!(
-		!F.Cache.join("manifest.tsv").exists(),
+		!F.Cache.join("entries").exists(),
 		"the default path never writes the cache"
 	);
 

@@ -2,36 +2,33 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Dir>, <Store>, &Fact::Scan::Outcome::Struct) -> Result<usize,
-//!   String>`: publishes the two reflected scan tables (`promptLocations`,
-//!   `constants`) as typed `Store::Upstream::{PromptLocation, Constant}` rows
-//!   in `Target/Knowledge.redb`, writes `<Dir>/meta.json` with `matched`,
-//!   `scanned` and `skipped`, and returns the number of JSON table files
-//!   written (`0`).
+//! - `Fn(<Store>, &Fact::Scan::Outcome::Struct) -> Result<usize, String>`:
+//!   publishes the two reflected scan tables (`promptLocations`, `constants`)
+//!   as typed `Store::Upstream::{PromptLocation, Constant}` rows in
+//!   `Target/Knowledge.redb`, publishes the scan coverage (`matched`,
+//!   `scanned`, `skipped`) as the `Store::Upstream::FactScan` metadata row, and
+//!   returns the number of JSON table files written (`0`).
 //! - `MUST NOT` write a store-backed scanned fact table as JSON: `services`,
 //!   `consumers`, `channels`, `schemas`, `proxies`, `conditions`, `commands`,
 //!   `keybindings`, `extensionpoints`, `menus`, `statefamilies`, `events`,
 //!   `surfaces`, `mined`, `promptLocations` and `constants` are published as
 //!   typed rows into the shared `Knowledge.redb` store in the same `Rest
-//!   Inspect Fact` pass.
-//! - Refuses a store write failure or an unwritable metadata file as `Err`
-//!   (mechanism: `Result`).
+//!   Inspect Fact` pass, and the scan coverage lives in the typed `FactScan`
+//!   row instead of a staged `meta.json`.
+//! - Refuses a store write failure as `Err` (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - `meta.json` stays the staged scan-coverage metadata until the fact
-//!   snapshot moves into redb metadata.
 //! - The scan coverage comes from the outcome; the store is written, not read.
+//! - No staged JSON file is produced by this pass.
 
-/// Publish `promptLocations` and `constants` as typed store rows and write the
-/// staged scan coverage metadata.
+/// Publish `promptLocations`, `constants` and the scan coverage as typed store
+/// rows.
 ///
 /// # Errors
 ///
-/// Returns a message when a store table or the metadata file cannot be written.
+/// Returns a message when a store table cannot be written.
 pub fn Fn(
-	Dir:&std::path::Path,
-
 	Store_Path:&std::path::Path,
 
 	Outcome:&crate::Fact::Scan::Outcome::Struct,
@@ -78,18 +75,28 @@ pub fn Fn(
 	Store::Upstream::Constant::Write(Store_Path, &Constants)
 		.map_err(|Cause| format!("fact tree constants: {Cause}"))?;
 
-	std::fs::create_dir_all(Dir)
-		.map_err(|Cause| format!("fact tree dir {}: {Cause}", Dir.display()))?;
+	let Scan = Store::Upstream::FactScan::Type {
+		Key:String::from("Rest.Fact"),
 
-	Hosted::File::WriteAtomic::Fn(
-		&Dir.join("meta.json"),
-		&R!((serde_json::to_string_pretty(&serde_json::json!({
-			"matched": Outcome.Matched,
-			"scanned": Outcome.Scanned,
-			"skipped": Outcome.Skipped,
-		}))) |> Context("fact tree meta"))?,
-	)
-	.map_err(|Cause| format!("fact tree write meta: {Cause}"))?;
+		Matched:Outcome
+			.Matched
+			.iter()
+			.map(|(ID, Count)| {
+				Store::Upstream::FactScan::FactScanMatch {
+					ID:ID.clone(),
+
+					Count:*Count,
+				}
+			})
+			.collect(),
+
+		Scanned:Outcome.Scanned,
+
+		Skipped:Outcome.Skipped,
+	};
+
+	Store::Upstream::FactScan::Write(Store_Path, &[Scan])
+		.map_err(|Cause| format!("fact tree scan coverage: {Cause}"))?;
 
 	Ok(0)
 }

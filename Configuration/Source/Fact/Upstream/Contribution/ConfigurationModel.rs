@@ -903,9 +903,16 @@ pub fn Write(
 
 	let Path = Dir.join("ConfigurationModel.rs");
 
-	let Existing = std::fs::read_to_string(&Path).ok();
+	let Existing = std::fs::read_to_string(&Path).unwrap_or_default();
 
-	if Existing.as_deref() != Some(Text.as_str()) {
+	if Hosted::Derivation::Drift::Verify_Text(
+		Artifact_Path,
+		&Existing,
+		&Text,
+		"Rest Fact",
+	)
+	.is_some()
+	{
 		std::fs::write(&Path, Text).map_err(|Why| {
 			format!("configuration model write {}: {Why}", Path.display())
 		})?;
@@ -931,13 +938,13 @@ pub fn Check(Contributions:&Value, Committed:&str) -> Result<(), String> {
 
 	let Fresh = Render(&Model);
 
-	if Fresh != Committed {
-		return Err(format!(
-			"configuration model artifact {} is stale ({} committed bytes, {} fresh bytes); run `Rest Fact`",
-			Artifact_Path,
-			Committed.len(),
-			Fresh.len()
-		));
+	if let Some(Finding) = Hosted::Derivation::Drift::Verify_Text(
+		Artifact_Path,
+		Committed,
+		&Fresh,
+		"Rest Fact",
+	) {
+		return Err(Finding.Detail);
 	}
 
 	Ok(())
@@ -1083,7 +1090,7 @@ mod Tests {
 	fn Fact_Stage_Writes_Projection_And_Publishes_Rows() {
 		let Fact = include_str!("../../../CLI/Run/Inspect/Fact.rs");
 
-		assert!(Fact.contains("ConfigurationModel::Write::Fn("));
+		assert!(Fact.contains("ConfigurationModel::Write("));
 
 		assert!(Fact.contains("std::path::Path::new(&Store)"));
 

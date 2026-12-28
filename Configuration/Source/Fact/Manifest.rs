@@ -7,12 +7,12 @@
 //!   staged fact generation wrote (except the manifest itself), records its row
 //!   count and SHA-256, records the upstream commit and every side-pass input
 //!   digest, and returns the manifest. It writes nothing.
-//! - `MUST` record every staged table, including `meta.json`, the two remaining
-//!   scan tables (`promptLocations`, `constants`) and the upstream side passes
-//!   (`routeShell`, `lifecyclePhase`, `effectClaims`, `tauriConfig`,
-//!   `vscode-*`, `contributions`, `packages`), so the manifest covers every
-//!   staged file. The store-backed scanned tables are verified from their redb
-//!   rows by `Maintain::Facts::Check`.
+//! - `MUST` record every staged table; the fact pass now stages no JSON table
+//!   (every scanned table, the reflected upstream side passes and the scan
+//!   coverage are typed `Store::Upstream` rows), so `Tables` is normally empty.
+//!   The store-backed tables are verified from their redb rows by
+//!   `Maintain::Facts::Check` and the snapshot itself is published as the typed
+//!   `Store::Upstream::FactSnapshot` row by `Fact::Stage::Commit`.
 //! - Refuses a missing side-pass input as `Err` naming the path (a fact tree is
 //!   not committed with incomplete provenance).
 //! - `Land_Root()`: the Land root relative to Rest's working directory, derived
@@ -165,9 +165,7 @@ pub fn Commit_From(
 	let mut Names:Vec<String> = Entries
 		.filter_map(|Each| Each.ok())
 		.map(|Each| Each.file_name().to_string_lossy().into_owned())
-		.filter(|Name| {
-			Name.ends_with(".json") && Name != Hosted::FactSnapshot::File_Name
-		})
+		.filter(|Name| Name.ends_with(".json"))
 		.collect();
 
 	Names.sort();

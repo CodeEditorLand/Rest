@@ -66,7 +66,7 @@ use std::{
 
 use Hosted::{
 	Certificate::{DigestRow, Invariant},
-	Derivation::{Certificate, Finding, Key, MachineVersion},
+	Derivation::{Certificate, Key, MachineVersion},
 };
 
 use crate::{Configuration, Define, Test::Stage::Runtime};
@@ -1260,41 +1260,28 @@ pub fn Write(
 		Assembled.Plan_Digest.as_bytes(),
 	]);
 
-	let Certificate_Key = Hosted::Derivation::Fold_Key(&Input, &[]);
+	let Generator = Hosted::Provenance::Emit::Generator::New(
+		super::Program::Generator,
+		super::Program::Version,
+		super::Program::Domain,
+		super::Program::Regen,
+	)
+	.With_Policy("BuildOnly");
 
-	let Certificate = Certificate {
-		Dependencies:Vec::new(),
+	let mut Certificate =
+		Hosted::Provenance::Emit::Draft(&Generator, &Input, &[]);
 
-		Domain:super::Program::Domain.to_string(),
+	Hosted::Provenance::Emit::Attach(&Generator, &mut Certificate);
 
-		Findings:Vec::<Finding>::new(),
+	Certificate.Inputs = Inputs;
 
-		Generator:super::Program::Generator.to_string(),
+	Certificate.Outputs = Outputs;
 
-		Input:Input.clone(),
+	Certificate.Stages = Stages;
 
-		Inputs,
+	Certificate.Invariants = Invariants;
 
-		Invariants,
-
-		Key:Certificate_Key,
-
-		Machine:MachineVersion.to_string(),
-
-		Metadata,
-
-		Outputs,
-
-		Policy:String::from("BuildOnly"),
-
-		Regen:super::Program::Regen.to_string(),
-
-		Schema:Hosted::Certificate::Schema.to_string(),
-
-		Stages,
-
-		Version:super::Program::Version.to_string(),
-	};
+	Certificate.Metadata = Metadata;
 
 	let Problems = Hosted::Certificate::Verify(&Certificate);
 
@@ -1331,7 +1318,7 @@ pub fn Write(
 		));
 	}
 
-	let Certificate_Text = Hosted::Certificate::JSON(&Certificate)
+	let Certificate_Text = Hosted::Provenance::Emit::JSON(&Certificate)
 		.map_err(|Cause| anyhow::anyhow!("test build certificate: {Cause}"))?;
 
 	let Certificate_Digest =

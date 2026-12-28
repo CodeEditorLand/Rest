@@ -28,6 +28,8 @@ pub mod Mode;
 
 pub mod Outcome;
 
+pub mod ResourceTable;
+
 pub mod Rolldown;
 
 pub mod Workbench;

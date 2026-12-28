@@ -10,8 +10,8 @@
 //!   (source module, side, derivation, manifest owners, handler key, argument
 //!   contract key, enablement when-clauses, menu / keybinding / view
 //!   references, activation reference count, route owner, capability, state,
-//!   source owner), menu items, keybindings, unique when-clauses,
-//!   configuration keys, views and activation events. Configuration rows reuse
+//!   source owner), menu items, keybindings, unique when-clauses, configuration
+//!   keys, views and activation events. Configuration rows reuse
 //!   `ConfigurationModel::Derive` instead of re-parsing the manifest.
 //! - `Findings(&Model) -> Vec<Finding>`: the drift check. Unresolved menu or
 //!   keybinding commands, `onCommand:` activation targets and view containers
@@ -693,10 +693,7 @@ pub fn Derive(
 	let mut Keybinding_Indices:BTreeMap<String, Vec<usize>> = BTreeMap::new();
 
 	for (Index, Row) in Keybindings.iter().enumerate() {
-		Keybinding_Indices
-			.entry(Row.Command.clone())
-			.or_default()
-			.push(Index);
+		Keybinding_Indices.entry(Row.Command.clone()).or_default().push(Index);
 	}
 
 	let mut Enablement:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
@@ -745,9 +742,9 @@ pub fn Derive(
 			Activation_Counts.get(&Row.ID).copied().unwrap_or(0);
 
 		// Workbench-internal commands are owned by Sky's command service and
-		// mirrored by Mountain as relay routes; `_workbench.pickWorkspaceFolder`
-		// stays a native local handler and is filtered by the registration
-		// owner, not by this projection.
+		// mirrored by Mountain as relay routes;
+		// `_workbench.pickWorkspaceFolder` stays a native local handler and is
+		// filtered by the registration owner, not by this projection.
 		if Row.Handler_Key.is_empty() && Row.ID.starts_with("_workbench.") {
 			Row.Handler_Key = String::from("Relay");
 		}
@@ -1391,27 +1388,49 @@ pub fn Render_Rust(Model:&Model) -> String {
 
 	let _ = writeln!(Out, "];\n");
 
-	let Workbench:Vec<&str> = Model
-		.Commands
-		.iter()
-		.filter(|Each| Each.ID.starts_with("_workbench."))
-		.map(|Each| Each.ID.as_str())
-		.collect();
-
-	let Workbench_Text = Workbench
-		.iter()
-		.map(|Each| Rust_Str(Each))
-		.collect::<Vec<_>>()
-		.join(", ");
-
 	let _ = writeln!(
 		Out,
-		"/// Workbench-internal `_workbench.*` command IDs derived from the command catalogue.\npub const CONTRIBUTION_WORKBENCH_COMMAND_IDS:&[&str] = &[{Workbench_Text}];\n"
+		"/// Find one command gateway descriptor by its ID (binary search over the sorted rows).\npub fn Contribution_Command_Of(ID:&str) -> Option<&'static ContributionCommand> {{\n\tCONTRIBUTION_COMMANDS.binary_search_by(|Each| Each.ID.cmp(ID)).ok().map(|Index| &CONTRIBUTION_COMMANDS[Index])\n}}\n"
 	);
 
 	let _ = writeln!(
 		Out,
-		"/// Find one command by its ID.\npub fn Contribution_Command_Of(ID:&str) -> Option<&'static ContributionCommand> {{\n\tCONTRIBUTION_COMMANDS.iter().find(|Each| Each.ID == ID)\n}}\n"
+		"/// In-memory BTreeMap view of the typed gateway rows keyed by command ID.\npub fn Contribution_Gateway_Index() -> std::collections::BTreeMap<&'static str, &'static ContributionCommand> {{\n\tCONTRIBUTION_COMMANDS.iter().map(|Each| (Each.ID, Each)).collect()\n}}\n"
+	);
+
+	let _ = writeln!(
+		Out,
+		"/// Route-backed gateway descriptors a composition may register (not `Refused`).\npub fn Contribution_Gateway_Routed() -> Vec<&'static ContributionCommand> {{\n\tCONTRIBUTION_COMMANDS.iter().filter(|Each| Each.Routed && Each.State != \"Refused\").collect()\n}}\n"
+	);
+
+	let _ = writeln!(
+		Out,
+		"/// Workbench-internal command IDs whose gateway handler key is `Relay`.\npub fn Contribution_Gateway_Relay_IDs() -> Vec<&'static str> {{\n\tCONTRIBUTION_COMMANDS.iter().filter(|Each| Each.Handler_Key == \"Relay\").map(|Each| Each.ID).collect()\n}}\n"
+	);
+
+	let _ = writeln!(
+		Out,
+		"/// Argument contract key validated before a native handler runs; empty when the command has no local contract.\npub fn Contribution_Gateway_Arguments(ID:&str) -> &'static str {{\n\tContribution_Command_Of(ID).map(|Each| Each.Arguments).unwrap_or(\"\")\n}}\n"
+	);
+
+	let _ = writeln!(
+		Out,
+		"/// Unique sorted when-clause expressions attached to a command by menus and keybindings.\npub fn Contribution_Command_Enablement(ID:&str) -> &'static [&'static str] {{\n\tContribution_Command_Of(ID).map(|Each| Each.Enablement).unwrap_or(&[])\n}}\n"
+	);
+
+	let _ = writeln!(
+		Out,
+		"/// Menu items referenced by a command gateway descriptor.\npub fn Contribution_Command_Menus(ID:&str) -> Vec<&'static ContributionMenu> {{\n\tContribution_Command_Of(ID).map(|Each| Each.Menus.iter().filter_map(|Index| CONTRIBUTION_MENUS.get(*Index)).collect()).unwrap_or_default()\n}}\n"
+	);
+
+	let _ = writeln!(
+		Out,
+		"/// Keybindings referenced by a command gateway descriptor.\npub fn Contribution_Command_Keybindings(ID:&str) -> Vec<&'static ContributionKeybinding> {{\n\tContribution_Command_Of(ID).map(|Each| Each.Keybindings.iter().filter_map(|Index| CONTRIBUTION_KEYBINDINGS.get(*Index)).collect()).unwrap_or_default()\n}}\n"
+	);
+
+	let _ = writeln!(
+		Out,
+		"/// Views contributed by the manifest owners of a command gateway descriptor.\npub fn Contribution_Command_Views(ID:&str) -> Vec<&'static ContributionView> {{\n\tContribution_Command_Of(ID).map(|Each| Each.Views.iter().filter_map(|Index| CONTRIBUTION_VIEWS.get(*Index)).collect()).unwrap_or_default()\n}}\n"
 	);
 
 	let _ = writeln!(
@@ -1444,9 +1463,10 @@ fn Json_Row<T:serde::Serialize>(Row:&T) -> String {
 fn Render_TypeScript_Array<T:serde::Serialize>(
 	Out:&mut String,
 	Name:&str,
+	Row_Type:&str,
 	Rows:&[T],
 ) {
-	let _ = writeln!(Out, "export const {Name}: readonly {Name}_Row[] = [");
+	let _ = writeln!(Out, "export const {Name}: readonly {Row_Type}[] = [");
 
 	for Row in Rows {
 		let _ = writeln!(Out, "\t{},", Json_Row(Row));
@@ -1481,17 +1501,27 @@ pub fn Render_TypeScript(Model:&Model) -> String {
 
 	let _ = writeln!(
 		Out,
-		"\nexport interface ContributionCommand_Row {{\n\treadonly ID: string;\n\treadonly Side: string;\n\treadonly Derivation: string;\n\treadonly Handler: string;\n\treadonly Owner: string;\n\treadonly Capability: string;\n\treadonly State: string;\n\treadonly Modules: readonly string[];\n\treadonly Manifest_Owners: readonly string[];\n\treadonly Menu_Count: number;\n\treadonly Keybinding_Count: number;\n\treadonly Activation_Count: number;\n}}\n"
+		"\nexport interface ContributionCommand_Row {{\n\treadonly ID: string;\n\treadonly Side: string;\n\treadonly Derivation: string;\n\treadonly Handler_Key: string;\n\treadonly Arguments: string;\n\treadonly Routed: boolean;\n\treadonly Owner: string;\n\treadonly Capability: string;\n\treadonly State: string;\n\treadonly Source_Owner: string;\n\treadonly Modules: readonly string[];\n\treadonly Manifest_Owners: readonly string[];\n\treadonly Enablement: readonly string[];\n\treadonly Menus: readonly number[];\n\treadonly Keybindings: readonly number[];\n\treadonly Views: readonly number[];\n\treadonly Menu_Count: number;\n\treadonly Keybinding_Count: number;\n\treadonly Activation_Count: number;\n}}\n"
 	);
 
-	Render_TypeScript_Array(&mut Out, "CONTRIBUTION_COMMANDS", &Model.Commands);
+	Render_TypeScript_Array(
+		&mut Out,
+		"CONTRIBUTION_COMMANDS",
+		"ContributionCommand_Row",
+		&Model.Commands,
+	);
 
 	let _ = writeln!(
 		Out,
 		"export interface ContributionMenu_Row {{\n\treadonly Menu: string;\n\treadonly Command: string;\n\treadonly Group: string;\n\treadonly When: string;\n\treadonly Owner: string;\n\treadonly Module: string;\n\treadonly Line: number;\n}}\n"
 	);
 
-	Render_TypeScript_Array(&mut Out, "CONTRIBUTION_MENUS", &Model.Menus);
+	Render_TypeScript_Array(
+		&mut Out,
+		"CONTRIBUTION_MENUS",
+		"ContributionMenu_Row",
+		&Model.Menus,
+	);
 
 	let _ = writeln!(
 		Out,
@@ -1501,6 +1531,7 @@ pub fn Render_TypeScript(Model:&Model) -> String {
 	Render_TypeScript_Array(
 		&mut Out,
 		"CONTRIBUTION_KEYBINDINGS",
+		"ContributionKeybinding_Row",
 		&Model.Keybindings,
 	);
 
@@ -1512,6 +1543,7 @@ pub fn Render_TypeScript(Model:&Model) -> String {
 	Render_TypeScript_Array(
 		&mut Out,
 		"CONTRIBUTION_WHEN_CLAUSES",
+		"ContributionWhenClause_Row",
 		&Model.When_Clauses,
 	);
 
@@ -1523,6 +1555,7 @@ pub fn Render_TypeScript(Model:&Model) -> String {
 	Render_TypeScript_Array(
 		&mut Out,
 		"CONTRIBUTION_CONFIGURATIONS",
+		"ContributionConfiguration_Row",
 		&Model.Configurations,
 	);
 
@@ -1531,7 +1564,12 @@ pub fn Render_TypeScript(Model:&Model) -> String {
 		"export interface ContributionView_Row {{\n\treadonly ID: string;\n\treadonly Container: string;\n\treadonly Name: string;\n\treadonly When: string;\n\treadonly Owner: string;\n\treadonly Module: string;\n\treadonly Line: number;\n}}\n"
 	);
 
-	Render_TypeScript_Array(&mut Out, "CONTRIBUTION_VIEWS", &Model.Views);
+	Render_TypeScript_Array(
+		&mut Out,
+		"CONTRIBUTION_VIEWS",
+		"ContributionView_Row",
+		&Model.Views,
+	);
 
 	let _ = writeln!(
 		Out,
@@ -1541,12 +1579,53 @@ pub fn Render_TypeScript(Model:&Model) -> String {
 	Render_TypeScript_Array(
 		&mut Out,
 		"CONTRIBUTION_ACTIVATIONS",
+		"ContributionActivation_Row",
 		&Model.Activations,
 	);
 
 	let _ = writeln!(
 		Out,
-		"export const ContributionCommandOf = (ID: string): ContributionCommand_Row | undefined =>\n\tCONTRIBUTION_COMMANDS.find((Each) => Each.ID === ID);\n"
+		"export const ContributionGatewayIndex: ReadonlyMap<string, ContributionCommand_Row> =\n\tnew Map(CONTRIBUTION_COMMANDS.map((Each): [string, ContributionCommand_Row] => [Each.ID, Each]));\n"
+	);
+
+	let _ = writeln!(
+		Out,
+		"export const ContributionCommandOf = (ID: string): ContributionCommand_Row | undefined =>\n\tContributionGatewayIndex.get(ID);\n"
+	);
+
+	let _ = writeln!(
+		Out,
+		"export const ContributionGatewayRouted = (): readonly ContributionCommand_Row[] =>\n\tCONTRIBUTION_COMMANDS.filter((Each) => Each.Routed && Each.State !== \"Refused\");\n"
+	);
+
+	let _ = writeln!(
+		Out,
+		"export const ContributionGatewayRelayIDs = (): readonly string[] =>\n\tCONTRIBUTION_COMMANDS.filter((Each) => Each.Handler_Key === \"Relay\").map((Each) => Each.ID);\n"
+	);
+
+	let _ = writeln!(
+		Out,
+		"export const ContributionGatewayArguments = (ID: string): string =>\n\tContributionCommandOf(ID)?.Arguments ?? \"\";\n"
+	);
+
+	let _ = writeln!(
+		Out,
+		"export const ContributionCommandEnablement = (ID: string): readonly string[] =>\n\tContributionCommandOf(ID)?.Enablement ?? [];\n"
+	);
+
+	let _ = writeln!(
+		Out,
+		"export const ContributionCommandMenus = (ID: string): readonly ContributionMenu_Row[] =>\n\t(ContributionCommandOf(ID)?.Menus ?? []).map((Index) => CONTRIBUTION_MENUS[Index]).filter((Each): Each is ContributionMenu_Row => Each !== undefined);\n"
+	);
+
+	let _ = writeln!(
+		Out,
+		"export const ContributionCommandKeybindings = (ID: string): readonly ContributionKeybinding_Row[] =>\n\t(ContributionCommandOf(ID)?.Keybindings ?? []).map((Index) => CONTRIBUTION_KEYBINDINGS[Index]).filter((Each): Each is ContributionKeybinding_Row => Each !== undefined);\n"
+	);
+
+	let _ = writeln!(
+		Out,
+		"export const ContributionCommandViews = (ID: string): readonly ContributionView_Row[] =>\n\t(ContributionCommandOf(ID)?.Views ?? []).map((Index) => CONTRIBUTION_VIEWS[Index]).filter((Each): Each is ContributionView_Row => Each !== undefined);\n"
 	);
 
 	let _ = writeln!(
@@ -1619,9 +1698,18 @@ fn Write_Changed(Path:&Path, Text:&str) -> Result<(), String> {
 		})?;
 	}
 
-	let Existing = std::fs::read_to_string(Path).ok();
+	let Existing = std::fs::read_to_string(Path).unwrap_or_default();
 
-	if Existing.as_deref() != Some(Text) {
+	let Subject = Path.display().to_string();
+
+	if Hosted::Derivation::Drift::Verify_Text(
+		&Subject,
+		&Existing,
+		Text,
+		"Rest Fact",
+	)
+	.is_some()
+	{
 		std::fs::write(Path, Text).map_err(|Why| {
 			format!("contribution projection write {}: {Why}", Path.display())
 		})?;
@@ -1722,24 +1810,24 @@ pub fn Check(
 
 	let Fresh_Rust = Render_Rust(&Model);
 
-	if Fresh_Rust != Rust_Committed {
-		return Err(format!(
-			"contribution projection artifact {} is stale ({} committed bytes, {} fresh bytes); run `Rest Fact`",
-			Rust_Artifact_Path,
-			Rust_Committed.len(),
-			Fresh_Rust.len()
-		));
+	if let Some(Finding) = Hosted::Derivation::Drift::Verify_Text(
+		Rust_Artifact_Path,
+		Rust_Committed,
+		&Fresh_Rust,
+		"Rest Fact",
+	) {
+		return Err(Finding.Detail);
 	}
 
 	let Fresh_TypeScript = Render_TypeScript(&Model);
 
-	if Fresh_TypeScript != TypeScript_Committed {
-		return Err(format!(
-			"contribution projection artifact {} is stale ({} committed bytes, {} fresh bytes); run `Rest Fact`",
-			TypeScript_Artifact_Path,
-			TypeScript_Committed.len(),
-			Fresh_TypeScript.len()
-		));
+	if let Some(Finding) = Hosted::Derivation::Drift::Verify_Text(
+		TypeScript_Artifact_Path,
+		TypeScript_Committed,
+		&Fresh_TypeScript,
+		"Rest Fact",
+	) {
+		return Err(Finding.Detail);
 	}
 
 	Ok(())
@@ -1879,13 +1967,40 @@ mod Tests {
 
 		assert_eq!(Run.Side, "browser");
 
-		assert_eq!(Run.Handler, "RunSample");
+		assert_eq!(Run.Handler_Key, "RunSample");
+
+		assert_eq!(Run.Arguments, "RunSample");
+
+		assert!(Run.Routed);
 
 		assert_eq!(Run.Owner, "Mountain");
+
+		assert_eq!(Run.Source_Owner, "publisher.sample");
 
 		assert_eq!(Run.Modules.len(), 2);
 
 		assert_eq!(Run.Manifest_Owners, vec!["publisher.sample"]);
+
+		assert_eq!(
+			Run.Enablement,
+			vec!["editorTextFocus", "resourceScheme == 'file'"]
+		);
+
+		assert_eq!(Run.Menus.len(), 2);
+
+		assert!(Run.Menus.iter().all(|Index| {
+			Model.Menus[*Index].Command == "publisher.sample.run"
+		}));
+
+		assert_eq!(Run.Keybindings.len(), 2);
+
+		assert!(Run.Keybindings.iter().all(|Index| {
+			Model.Keybindings[*Index].Command == "publisher.sample.run"
+		}));
+
+		assert_eq!(Run.Views.len(), 1);
+
+		assert_eq!(Model.Views[Run.Views[0]].ID, "sample.view");
 
 		assert_eq!(Run.Menu_Count, 2);
 
@@ -1913,6 +2028,63 @@ mod Tests {
 		assert!(!Model.Digest.is_empty());
 
 		assert!(Model.Findings.iter().all(|Each| Each.Severity == "Warning"));
+	}
+
+	#[test]
+	fn Derives_Relay_Handler_Key_And_Source_Owner_Fallbacks() {
+		let Commands = serde_json::json!([
+			{
+				"ID": "publisher.source.only",
+				"Module": "vs/sample/source.ts",
+				"Line": 1,
+				"SourceSHA256": "22",
+				"Side": "browser",
+				"Derivation": "oxc:toAction"
+			},
+			{
+				"ID": "_workbench.sample",
+				"Module": "vs/sample/workbench.ts",
+				"Line": 2,
+				"SourceSHA256": "33",
+				"Side": "browser",
+				"Derivation": "oxc:toAction"
+			}
+		]);
+
+		let Model = Derive(
+			&Sample(),
+			&Commands,
+			&Value::Array(Vec::new()),
+			&Value::Array(Vec::new()),
+			&[],
+		)
+		.expect("derive projection");
+
+		let Source = Model
+			.Commands
+			.iter()
+			.find(|Each| Each.ID == "publisher.source.only")
+			.expect("source command");
+
+		assert_eq!(Source.Handler_Key, "");
+
+		assert_eq!(Source.Arguments, "");
+
+		assert!(!Source.Routed);
+
+		assert_eq!(Source.Source_Owner, "source");
+
+		let Workbench = Model
+			.Commands
+			.iter()
+			.find(|Each| Each.ID == "_workbench.sample")
+			.expect("workbench command");
+
+		assert_eq!(Workbench.Handler_Key, "Relay");
+
+		assert_eq!(Workbench.Arguments, "");
+
+		assert!(!Workbench.Routed);
 	}
 
 	#[test]
@@ -1963,7 +2135,15 @@ mod Tests {
 
 		assert!(Rust.contains("RunSample"));
 
-		assert!(Rust.contains("CONTRIBUTION_WORKBENCH_COMMAND_IDS"));
+		assert!(Rust.contains("Contribution_Gateway_Routed"));
+
+		assert!(Rust.contains("Contribution_Gateway_Arguments"));
+
+		assert!(Rust.contains("Contribution_Gateway_Index"));
+
+		assert!(Rust.contains("Contribution_Command_Menus"));
+
+		assert!(!Rust.contains("CONTRIBUTION_WORKBENCH_COMMAND_IDS"));
 
 		assert!(Rust.contains(Derived_Provenance));
 
@@ -1974,6 +2154,32 @@ mod Tests {
 		assert!(TypeScript.contains("publisher.sample.run"));
 
 		assert!(TypeScript.contains("ContributionCommandOf"));
+
+		assert!(TypeScript.contains("ContributionGatewayIndex"));
+
+		assert!(TypeScript.contains("ContributionGatewayRouted"));
+
+		assert!(TypeScript.contains("ContributionGatewayArguments"));
+
+		assert!(TypeScript.contains("ContributionCommandMenus"));
+
+		assert!(TypeScript.contains("readonly ContributionCommand_Row[]"));
+
+		assert!(TypeScript.contains("readonly ContributionMenu_Row[]"));
+
+		assert!(TypeScript.contains("readonly ContributionKeybinding_Row[]"));
+
+		assert!(TypeScript.contains("readonly ContributionWhenClause_Row[]"));
+
+		assert!(
+			TypeScript.contains("readonly ContributionConfiguration_Row[]")
+		);
+
+		assert!(TypeScript.contains("readonly ContributionView_Row[]"));
+
+		assert!(TypeScript.contains("readonly ContributionActivation_Row[]"));
+
+		assert!(!TypeScript.contains("CONTRIBUTION_COMMANDS_Row"));
 
 		assert!(TypeScript.contains(Derived_Provenance));
 	}

@@ -262,7 +262,7 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 ///
 /// Returns a message when a table digest cannot be computed or the metadata
 /// row cannot be written.
-pub fn Seal_Digests(Store:&str) -> Result<(), String> {
+pub fn Seal_Digests(Store:&str) -> Result<usize, String> {
 	let Path = std::path::Path::new(Store);
 
 	let mut Digests = serde_json::Map::new();
@@ -289,12 +289,16 @@ pub fn Seal_Digests(Store:&str) -> Result<(), String> {
 		Digests.insert(Family.to_string(), serde_json::Value::String(Digest));
 	}
 
+	let Count = Digests.len();
+
 	Store::Foundation::Family::Write_Metadata::Fn(
 		Path,
 		"Metadata/Rest.Fact/StoreTables",
 		&serde_json::Value::Object(Digests),
 	)
-	.map_err(|Why| format!("store digest metadata: {Why}"))
+	.map_err(|Why| format!("store digest metadata: {Why}"))?;
+
+	Ok(Count)
 }
 
 use crate::CLI::Run::Service::Record;

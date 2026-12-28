@@ -113,13 +113,14 @@ pub fn Fn(
 
 	let Jobs = super::Jobs::Fn();
 
-	let Pool = rayon::ThreadPoolBuilder::new()
-		.num_threads(Jobs)
-		.thread_name(|Index| format!("land-test-compile-{Index}"))
-		.build()
-		.map_err(|Cause| {
-			anyhow::anyhow!("test compile: cannot build worker pool: {Cause}")
-		})?;
+	let Pool = Hosted::Execution::Rayon::Build_Named(
+		Jobs,
+		Hosted::Execution::Topology::RAYON_STACK_BYTES,
+		"land-test-compile",
+	)
+	.map_err(|Cause| {
+		anyhow::anyhow!("test compile: cannot build worker pool: {Cause}")
+	})?;
 
 	let Out_Owned = Out.to_string();
 

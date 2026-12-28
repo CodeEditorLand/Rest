@@ -2,22 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `Begin(<Final>) -> Result<Stage, String>`: takes the fact generation lock
-//!   (`<Final>/.fact.lock`) and creates a unique staging directory beside the
-//!   final tree (`<Final>/.staging-<pid>-<nanos>`). A second generation waits
-//!   for the lock (bounded wait); a lock older than one hour is treated as
-//!   stale.
+//! - `Begin(<Final>, <Store>) -> Result<Stage, String>`: takes the fact
+//!   generation lock (`<Final>/.fact.lock`) and creates a unique staging
+//!   directory beside the final tree (`<Final>/.staging-<pid>-<nanos>`). A
+//!   second generation waits for the lock (bounded wait); a lock older than one
+//!   hour is treated as stale.
 //! - `Dir()`: the staging directory every writer receives instead of the final
 //!   directory.
-//! - `Commit(<Scanned>, <Skipped>)`: builds the manifest from the staged files
-//!   (`Fact::Manifest::Commit_From`), writes every staged table whose bytes
+//! - `Commit(<Scanned>, <Skipped>)`: builds the snapshot from the staged files
+//!   (`Fact::Manifest::Commit_From`), writes any staged table whose bytes
 //!   differ into the final directory through `Hosted::File::WriteChangedAtomic`
-//!   (temporary sibling + rename; an identical table is left untouched so its
-//!   mtime and the downstream content-addressed derivation caches survive a
-//!   warm regeneration), and writes `manifest.json` LAST as the commit marker.
-//!   On any error the manifest is not committed and the previous manifest keeps
-//!   pointing at the previous table bytes; the next freshness check reports the
-//!   mismatch and regenerates.
+//!   (the fact pass stages no JSON table, so this is normally empty), and
+//!   publishes the snapshot as the typed `Store::Upstream::FactSnapshot`
+//!   metadata row LAST as the commit marker. On any error the snapshot row is
+//!   not written; the next freshness check reports the missing snapshot and
+//!   regenerates.
 //! - `Drop`: removes the staging directory and releases the lock when the stage
 //!   was not committed; a failed generation therefore leaves the final fact
 //!   tree untouched.
@@ -55,6 +54,8 @@ pub struct Stage {
 
 	Lock:PathBuf,
 
+	Store_Path:PathBuf,
+
 	Done:bool,
 }
 
@@ -64,7 +65,7 @@ pub struct Stage {
 ///
 /// Returns a message when the lock cannot be taken before the wait deadline or
 /// the staging directory cannot be created.
-pub fn Begin(Final:&Path) -> Result<Stage, String> {
+pub fn Begin(Final:&Path, Store_Path:&Path) -> Result<Stage, String> {
 	std::fs::create_dir_all(Final)
 		.map_err(|Why| format!("fact dir {}: {Why}", Final.display()))?;
 
@@ -136,7 +137,17 @@ pub fn Begin(Final:&Path) -> Result<Stage, String> {
 		return Err(format!("fact staging {}: {Why}", Staging.display()));
 	}
 
-	Ok(Stage { Final:Final.to_path_buf(), Staging, Lock, Done:false })
+	Ok(Stage {
+		Final:Final.to_path_buf(),
+
+		Staging,
+
+		Lock,
+
+		Store_Path:Store_Path.to_path_buf(),
+
+		Done:false,
+	})
 }
 
 impl Stage {
@@ -173,10 +184,7 @@ impl Stage {
 		let mut Names:Vec<String> = Entries
 			.filter_map(|Each| Each.ok())
 			.map(|Each| Each.file_name().to_string_lossy().into_owned())
-			.filter(|Name| {
-				Name.ends_with(".json")
-					&& Name != Hosted::FactSnapshot::File_Name
-			})
+			.filter(|Name| Name.ends_with(".json"))
 			.collect();
 
 		Names.sort();
@@ -198,8 +206,13 @@ impl Stage {
 			)?;
 		}
 
-		// The commit marker: written only after every table is in place.
-		Snapshot.Write(&self.Final)?;
+		// The commit marker: the typed snapshot row is written only after every
+		// staged table is in place. No `manifest.json` file is written.
+		Store::Upstream::FactSnapshot::Write_Manifest(
+			&self.Store_Path,
+			&Snapshot,
+		)
+		.map_err(|Why| format!("fact snapshot row: {Why}"))?;
 
 		self.Done = true;
 

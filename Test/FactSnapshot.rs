@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Manifest_Round_Trips_And_Detects_Table_And_Input_Drift`: a manifest
-//!   written through `Hosted::FactSnapshot::Manifest::Write` reads back equal,
-//!   verifies a matching tree, and reports `table-digest` / `input-digest`
-//!   after tampering.
+//!   written through `Store::Upstream::FactSnapshot::Write_Manifest` reads back
+//!   equal through `Read_Manifest`, verifies a matching tree, and reports
+//!   `table-digest` / `input-digest` after tampering.
 //! - `Stage_Drops_Uncommitted_Tree_And_Releases_Lock`: `Fact::Stage::Begin`
 //!   creates the lock and a staging directory; dropping the stage without
 //!   `Commit` removes the staging directory, releases the lock and leaves the
@@ -43,7 +43,7 @@
 
 use std::path::PathBuf;
 
-use Hosted::FactSnapshot::{Check, Freshness, Manifest, Sources};
+use Hosted::FactSnapshot::{Check_Manifest, Freshness, Manifest, Sources};
 
 /// One unique temp directory for a test.
 fn Temp(Name:&str) -> PathBuf {
@@ -82,9 +82,15 @@ fn Manifest_Round_Trips_And_Detects_Table_And_Input_Drift() {
 
 	Manifest.Add_Input("input.json", Input_Bytes);
 
-	Manifest.Write(&Directory).expect("manifest write");
+	let Store_Path = Root.join("Target").join("Knowledge.redb");
 
-	let Read = Manifest::Read(&Directory).expect("manifest read");
+	std::fs::create_dir_all(Store_Path.parent().unwrap()).expect("store dir");
+
+	Store::Upstream::FactSnapshot::Write_Manifest(&Store_Path, &Manifest)
+		.expect("manifest write");
+
+	let Read = Store::Upstream::FactSnapshot::Read_Manifest(&Store_Path)
+		.expect("manifest read");
 
 	assert_eq!(Read, Manifest);
 
@@ -96,7 +102,7 @@ fn Manifest_Round_Trips_And_Detects_Table_And_Input_Drift() {
 
 	let No_Sources = Sources { Tables:&[], Resolve:&Resolve, Digest:&Digest };
 
-	let Fresh:Freshness = Check(&Directory, &Root, &No_Sources);
+	let Fresh:Freshness = Check_Manifest(&Read, &Directory, &Root, &No_Sources);
 
 	assert!(Fresh.Fresh, "{:?}", Fresh.Problems);
 
@@ -106,7 +112,7 @@ fn Manifest_Round_Trips_And_Detects_Table_And_Input_Drift() {
 	std::fs::write(Directory.join("commands.json"), b"[]\n")
 		.expect("tamper table");
 
-	let Tampered = Check(&Directory, &Root, &No_Sources);
+	let Tampered = Check_Manifest(&Read, &Directory, &Root, &No_Sources);
 
 	assert!(
 		Tampered.Problems.iter().any(|Each| Each.Code == "table-digest"),
@@ -120,7 +126,7 @@ fn Manifest_Round_Trips_And_Detects_Table_And_Input_Drift() {
 
 	std::fs::write(Root.join("input.json"), b"{}\n").expect("tamper input");
 
-	let Tampered = Check(&Directory, &Root, &No_Sources);
+	let Tampered = Check_Manifest(&Read, &Directory, &Root, &No_Sources);
 
 	assert!(
 		Tampered.Problems.iter().any(|Each| Each.Code == "input-digest"),
@@ -135,7 +141,10 @@ fn Stage_Drops_Uncommitted_Tree_And_Releases_Lock() {
 
 	let Final = Root.join("Generated/Fact");
 
-	let Stage = LibraryRest::Fact::Stage::Begin(&Final).expect("begin stage");
+	let Store_Path = Root.join("Target").join("Knowledge.redb");
+
+	let Stage = LibraryRest::Fact::Stage::Begin(&Final, &Store_Path)
+		.expect("begin stage");
 
 	assert!(Final.join(".fact.lock").is_file(), "lock must exist");
 
@@ -162,10 +171,14 @@ fn Stage_Drops_Uncommitted_Tree_And_Releases_Lock() {
 
 	assert!(!Final.join("commands.json").exists());
 
-	assert!(!Final.join("manifest.json").exists());
+	assert!(
+		Store::Upstream::FactSnapshot::Read_Manifest(&Store_Path).is_err(),
+		"an uncommitted stage must not publish a fact snapshot row"
+	);
 
 	// The lock is reacquirable after the failed stage.
-	let Second = LibraryRest::Fact::Stage::Begin(&Final).expect("begin again");
+	let Second = LibraryRest::Fact::Stage::Begin(&Final, &Store_Path)
+		.expect("begin again");
 
 	drop(Second);
 

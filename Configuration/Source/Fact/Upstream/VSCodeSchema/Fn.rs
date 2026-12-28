@@ -1,31 +1,30 @@
-//! # Fact::Upstream::VSCodeSchema::Fn: derive the VS Code schema and declared tables
+//! # Fact::Upstream::VSCodeSchema::Fn: derive the VS Code schema and publish typed rows
 //!
 //! ## Contract
 //!
-//! - `Fn(<Dir>) -> Result<usize, String>`: derives the VS Code schema model
+//! - `Fn(<Store>) -> Result<usize, String>`: derives the VS Code schema model
 //!   through `crate::Schema::Operation::Model_Fn::Fn`, parses the protocol and
-//!   `vscode.d.ts` sources, serializes every model as pretty JSON and writes
-//!   `<Dir>/vscode-schema.json`, `<Dir>/vscode-api.json`,
-//!   `<Dir>/vscode-protocol.json`, `<Dir>/vscode-types.json` and
-//!   `<Dir>/vscode-dts.json`; returns the number of files written (5).
+//!   `vscode.d.ts` sources, publishes every derived row as a typed
+//!   `Store::Upstream::VSCode*` family in `Target/Knowledge.redb` through
+//!   `Write::Publish`, and emits the typed Mountain compile-time projection;
+//!   returns the number of rows published.
 //! - `MUST` compute the Editor root from
 //!   `crate::Layout::Default::Fn::Fn().Dependency`, never from a hard-coded
 //!   checkout path.
-//! - Refuses a parse failure or an unwritable directory/file as `Err` naming
-//!   the path.
+//! - Refuses a parse failure, a repeated row key or an unwritable store or
+//!   projection file as `Err` naming the cause.
 //!
 //! ## Limits
 //!
-//! - Does not sort or validate the model; it is written as parsed.
-//! - Creates the directory when absent.
+//! - Does not sort or validate the model; rows are stored as parsed.
 
-/// Derive the VS Code schema and declared tables into `<Dir>`.
+/// Derive the VS Code schema and publish the typed facts into `<Store>`.
 ///
 /// # Errors
 ///
-/// Returns a message naming the path when the upstream source cannot be
-/// parsed, or when the directory or table file cannot be written.
-pub fn Fn(Dir:&Path) -> Result<usize, String> {
+/// Returns a message when the upstream source cannot be parsed, a row key
+/// repeats, or the store or projection file cannot be written.
+pub fn Fn(Store_Path:&Path) -> Result<usize, String> {
 	let Editor = PathBuf::from(crate::Layout::Default::Fn::Fn().Dependency);
 
 	let Features =
@@ -70,26 +69,11 @@ pub fn Fn(Dir:&Path) -> Result<usize, String> {
 
 	let Proxies = crate::Fact::Declaration::Proxies::Declared::Fn(&Protocol);
 
-	std::fs::create_dir_all(Dir)
-		.map_err(|Cause| format!("fact tree dir {}: {Cause}", Dir.display()))?;
-
-	Write::Fn(Dir, "vscode-schema.json", &Model)?;
-
-	Write::Fn(Dir, "vscode-api.json", &API)?;
-
-	Write::Fn(
-		Dir,
-		"vscode-protocol.json",
-		&Protocol_Table { Protocol, Inventory, Proxies },
-	)?;
-
-	Write::Fn(Dir, "vscode-types.json", &Types)?;
-
-	Write::Fn(Dir, "vscode-dts.json", &Dts)?;
-
-	Ok(5)
+	Write::Publish(
+		Store_Path, &Model, &Protocol, &Inventory, &Dts, &API, &Types, &Proxies,
+	)
 }
 
 use std::path::{Path, PathBuf};
 
-use super::{Protocol_Table::Struct as Protocol_Table, Write};
+use super::Write;

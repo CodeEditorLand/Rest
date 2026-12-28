@@ -145,6 +145,18 @@ pub async fn Fn() {
 		Row["normalized"]["identifier"]["value"].as_str(),
 		Some("ms-vscode.js-debug")
 	);
+
+	for Each in Generated["extensions"].as_array().expect("manifest rows") {
+		assert!(
+			Each.get("manifest").is_none(),
+			"every manifest boundary row is normalized-only"
+		);
+
+		assert_eq!(
+			Each["normalized"]["schema"].as_str(),
+			Some(Hosted::ExtensionManifest::Schema)
+		);
+	}
 }
 
 fn Archive_With(Entries:&[(&str, &[u8])]) -> Vec<u8> {

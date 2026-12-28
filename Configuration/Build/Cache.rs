@@ -22,9 +22,9 @@
 //!   repair; otherwise a miss that compiles.
 //! - `Session::Restore(Bytes)` / `Session::Finish(Code)`: write the output
 //!   atomically (sibling temp file then rename, creating parents); `Finish`
-//!   also stores the object blob, publishes the typed manager entry
-//!   atomically, then collects dead/aged/over-cap rows, orphan objects and
-//!   stale temp files through the manager's guarded API.
+//!   also stores the object blob, publishes the typed manager entry atomically,
+//!   then collects dead/aged/over-cap rows, orphan objects and stale temp files
+//!   through the manager's guarded API.
 //! - `Context::For_Target(Target) -> Option<Context>`: resolve the same cache
 //!   directory, limits and process counters for a caller that owns an output
 //!   tree instead of the build script's `OUT_DIR` (`None` when the gate is off
@@ -34,35 +34,34 @@
 //!   name `<Out relative to Target>`; `Begin(Current_Output_Digest)` applies
 //!   the same hit/restore/miss decision as `Session::Begin` except that the
 //!   caller computes the digest of the expected output files, and
-//!   `Finish(Archive)` records a verified tree object without writing an
-//!   output file itself. Extension compilation uses the `extension-tree`
-//!   namespace and runtime package placement uses the `extension-packages`
-//!   namespace.
+//!   `Finish(Archive)` records a verified tree object without writing an output
+//!   file itself. Extension compilation uses the `extension-tree` namespace and
+//!   runtime package placement uses the `extension-packages` namespace.
 //! - `MUST` never fail a build because cache I/O failed: an unreadable,
 //!   malformed, stale or unwritable manager entry or object degrades to a
 //!   miss/compile and the existing output write still runs. Output write
 //!   failures still propagate.
-//! - `MUST` bound cache growth: after recording a miss, collection removes
-//!   dead rows whose object and output are both gone (guarded `Manager::Evict`),
+//! - `MUST` bound cache growth: after recording a miss, collection removes dead
+//!   rows whose object and output are both gone (guarded `Manager::Evict`),
 //!   collects rows older than `LAND_REACTOR_REST_CACHE_MAX_AGE_SECS` (default
 //!   30 days) or beyond `LAND_REACTOR_REST_CACHE_MAX_ENTRIES` (default 4096)
 //!   through `Manager::Collect_Keeping` (oldest-used first, ties by logical
-//!   path), evicts rows beyond `LAND_REACTOR_REST_CACHE_MAX_BYTES` (default
-//!   512 MiB of referenced object files) through guarded `Manager::Evict`,
-//!   removes orphan object files no row references once older than the temp
-//!   grace, and sweeps stale `.land-cache-*` temp files through the manager.
-//!   `0` disables the matching entry/age/size cap; the just-recorded row is
-//!   protected from every eviction. Collection only edits manager entries,
-//!   this cache's own objects and temp files; it never deletes an output file.
+//!   path), evicts rows beyond `LAND_REACTOR_REST_CACHE_MAX_BYTES` (default 512
+//!   MiB of referenced object files) through guarded `Manager::Evict`, removes
+//!   orphan object files no row references once older than the temp grace, and
+//!   sweeps stale `.land-cache-*` temp files through the manager. `0` disables
+//!   the matching entry/age/size cap; the just-recorded row is protected from
+//!   every eviction. Collection only edits manager entries, this cache's own
+//!   objects and temp files; it never deletes an output file.
 //! - `MUST` serialize collection and last-used refreshes with the shared
 //!   manager lock `<dir>/.land-cache.lock`; entry publication is an atomic
 //!   temp-sibling rename, so a busy lock never loses the output or blocks a
-//!   record. Contention waits `LAND_REACTOR_REST_CACHE_LOCK_MS` (default
-//!   2000 ms) for collection and then leaves collection best effort; a lock
-//!   older than `LAND_REACTOR_REST_CACHE_LOCK_STALE_MS` (default 300000 ms)
-//!   may be stolen. Hits read the atomically replaced entry without the lock
-//!   and refresh their last-used time through `Manager::Refresh` at most once
-//!   per `LAND_REACTOR_REST_CACHE_REFRESH_SECS` (default 300 s) using a
+//!   record. Contention waits `LAND_REACTOR_REST_CACHE_LOCK_MS` (default 2000
+//!   ms) for collection and then leaves collection best effort; a lock older
+//!   than `LAND_REACTOR_REST_CACHE_LOCK_STALE_MS` (default 300000 ms) may be
+//!   stolen. Hits read the atomically replaced entry without the lock and
+//!   refresh their last-used time through `Manager::Refresh` at most once per
+//!   `LAND_REACTOR_REST_CACHE_REFRESH_SECS` (default 300 s) using a
 //!   non-blocking lock attempt.
 //! - Counters `Hits`, `Misses`, `Repairs` (a row matched this input digest but
 //!   its output was missing or altered) and `Pruned` (`Evicted` rows plus
@@ -150,7 +149,7 @@ pub(crate) fn Trace(Context:&Context, What:&str) {
 /// counters are shared.
 #[derive(Clone)]
 pub(crate) struct Context {
-	/// Cache directory holding `manifest.tsv`, `objects/` and the lock file.
+	/// Cache directory holding manager `entries/`, `objects/` and the lock.
 	Dir:PathBuf,
 
 	/// Build-script output root (`OUT_DIR`): manifest keys are relative to it
@@ -965,10 +964,7 @@ fn Begin_At(Context:&Context, Key:&Key, Out:&Path) -> Decision {
 	if let Some(Bytes) = Read_Object(&Context.Dir, &Entry.Output) {
 		Refresh(Context, &Manager_Key, &Entry);
 
-		Trace(
-			Context,
-			&format!("repair: {} (restored from object)", Key.Path),
-		);
+		Trace(Context, &format!("repair: {} (restored from object)", Key.Path));
 
 		return Decision::Restore(Bytes);
 	}
@@ -1114,9 +1110,10 @@ fn Collect(
 			continue;
 		}
 
-		let Object = std::fs::metadata(Object_Path(&Context.Dir, &Entry.Output))
-			.ok()
-			.filter(|Meta| Meta.is_file());
+		let Object =
+			std::fs::metadata(Object_Path(&Context.Dir, &Entry.Output))
+				.ok()
+				.filter(|Meta| Meta.is_file());
 
 		if Object.is_none() && !Output_Path(Context, &Path).is_file() {
 			if let Some(Dead_Key) = Manager_Key_Of_Envelope(&Envelope) {
@@ -1169,28 +1166,22 @@ fn Collect(
 				continue;
 			};
 
-			let Size = std::fs::metadata(Object_Path(
-				&Context.Dir,
-				&Entry.Output,
-			))
-			.ok()
-			.filter(|Meta| Meta.is_file())
-			.map(|Meta| Meta.len())
-			.unwrap_or(0);
+			let Size =
+				std::fs::metadata(Object_Path(&Context.Dir, &Entry.Output))
+					.ok()
+					.filter(|Meta| Meta.is_file())
+					.map(|Meta| Meta.len())
+					.unwrap_or(0);
 
 			Survivors.push((Path, Envelope.Updated, Size, Record_Key));
 		}
 
-		let mut Total = Survivors
-			.iter()
-			.map(|Each| Each.2)
-			.fold(0u64, u64::saturating_add);
+		let mut Total =
+			Survivors.iter().map(|Each| Each.2).fold(0u64, u64::saturating_add);
 
 		if Total > Max_Bytes {
 			Survivors.sort_by(|Left, Right| {
-				Left.1
-					.cmp(&Right.1)
-					.then_with(|| Left.0.cmp(&Right.0))
+				Left.1.cmp(&Right.1).then_with(|| Left.0.cmp(&Right.0))
 			});
 
 			for Each in Survivors {
@@ -1305,7 +1296,7 @@ mod Hash {
 }
 
 use std::{
-	collections::{BTreeMap, BTreeSet},
+	collections::BTreeSet,
 	path::{Path, PathBuf},
 	sync::{
 		Arc,
@@ -1313,3 +1304,5 @@ use std::{
 		atomic::{AtomicU64, Ordering},
 	},
 };
+#[cfg(test)]
+use std::collections::BTreeMap;

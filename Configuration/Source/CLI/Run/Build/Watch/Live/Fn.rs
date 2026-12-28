@@ -270,7 +270,10 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 
 					Hosted::Watch::Tick_Outcome::Pending => Vec::new(),
 
-					Hosted::Watch::Tick_Outcome::Stale => continue,
+					// A superseded timer wake carries no work; fall through to
+					// re-arm from the session's current generation so pending
+					// paths can never be left without a timer.
+					Hosted::Watch::Tick_Outcome::Stale => Vec::new(),
 
 					Hosted::Watch::Tick_Outcome::Closed => break,
 				};

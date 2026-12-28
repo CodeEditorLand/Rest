@@ -95,7 +95,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 
 			match Seen.insert(ID.clone()) {
 				true => {
-					All.push(Found { Builtin, ID, Manifest, Normalized, Path });
+					All.push(Found { Builtin, ID, Normalized, Path });
 				},
 
 				false => {},
