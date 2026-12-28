@@ -63,6 +63,7 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Shapes::Program::Render::Render_Program::Fn as Render_Program,
 };
+
+use Syntactic::Text::Patch as Patch;

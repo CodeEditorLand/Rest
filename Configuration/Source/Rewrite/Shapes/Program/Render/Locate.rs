@@ -44,9 +44,10 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Shapes::Program::{
 		Contract::Find::Enum as Find,
 		Match::Matcher::Struct as Matcher,
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

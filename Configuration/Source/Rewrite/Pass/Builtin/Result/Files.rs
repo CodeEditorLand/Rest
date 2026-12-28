@@ -446,7 +446,6 @@ use Syntactic::TypeScript::Oxc::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Pass::Builtin::{
 		Constants::{
 			ElectronExportAnchor::Const as ElectronExportAnchor,
@@ -462,3 +461,5 @@ use crate::{
 		Result::Report::Struct as Report,
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

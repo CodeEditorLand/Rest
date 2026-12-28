@@ -52,7 +52,6 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Contract::{
 		Outcome::Enum as Outcome,
 		Placement::Struct as Placement,
@@ -61,3 +60,5 @@ use crate::{
 };
 
 use super::Struct;
+
+use Syntactic::Text::Patch as Patch;

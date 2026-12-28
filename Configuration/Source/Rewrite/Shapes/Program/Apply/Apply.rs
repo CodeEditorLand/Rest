@@ -57,7 +57,6 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Shapes::Program::{
 		Apply::Fn_Values::Fn as Fn_Values,
 		Configure::Drag::Fn as Drag,
@@ -65,3 +64,5 @@ use crate::{
 		Fn as Sibling_Fn,
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

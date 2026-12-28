@@ -37,9 +37,10 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Shapes::Program::Contract::{
 		Find::Enum as Find,
 		Place::Enum as Place,
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

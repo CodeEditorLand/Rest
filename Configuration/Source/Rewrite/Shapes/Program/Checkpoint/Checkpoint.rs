@@ -23,9 +23,10 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Shapes::Program::{
 		Checkpoint::Checkpoint_Steps::Const as Checkpoint_Steps,
 		Contract::Step::Struct as Step,
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

@@ -48,8 +48,9 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Shapes::Program::Contract::Outcome::Enum as Outcome,
 };
 
 use super::Enum;
+
+use Syntactic::Text::Patch as Patch;

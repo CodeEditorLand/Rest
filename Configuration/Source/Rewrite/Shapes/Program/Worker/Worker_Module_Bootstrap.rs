@@ -39,7 +39,6 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Shapes::Program::{
 		Boot::Live::Fn as Live,
 		Program,
@@ -49,3 +48,5 @@ use crate::{
 		},
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

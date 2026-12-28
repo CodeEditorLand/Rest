@@ -23,9 +23,10 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Shapes::Program::{
 		Configure::Configuration_Steps::Const as Configuration_Steps,
 		Contract::Step::Struct as Step,
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

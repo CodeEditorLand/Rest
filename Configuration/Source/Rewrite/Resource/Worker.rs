@@ -142,9 +142,10 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::{
 		Contract::{Outcome::Enum as Outcome, Witness::Fn as Witness},
 		Resource::Worker::Marker::Const as Marker,
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

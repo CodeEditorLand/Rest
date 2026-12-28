@@ -123,7 +123,6 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::{
 		Contract::{
 			Outcome::Enum as Outcome,
@@ -136,3 +135,5 @@ use crate::{
 		},
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

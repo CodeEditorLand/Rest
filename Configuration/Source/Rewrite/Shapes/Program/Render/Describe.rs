@@ -53,4 +53,6 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use crate::{Patch, Rewrite::Shapes::Program::Contract::Find::Enum as Find};
+use crate::{Rewrite::Shapes::Program::Contract::Find::Enum as Find};
+
+use Syntactic::Text::Patch as Patch;

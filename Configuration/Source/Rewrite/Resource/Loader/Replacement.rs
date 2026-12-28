@@ -13,7 +13,6 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::{
 		Contract::{
 			Outcome::Enum as Outcome,
@@ -23,3 +22,5 @@ use crate::{
 		Resource::Loader::ReplacementFor::Fn as ReplacementFor,
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

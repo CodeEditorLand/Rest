@@ -123,7 +123,6 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Shapes::Program::{
 		Contract::Find::Enum as Find,
 		Match::Matches_Declaration::Fn as Matches_Declaration,
@@ -131,3 +130,5 @@ use crate::{
 };
 
 use super::Struct;
+
+use Syntactic::Text::Patch as Patch;

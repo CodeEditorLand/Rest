@@ -218,7 +218,6 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Pass::Telemetry::{
 		Hosts::Const as Hosts,
 		Marker::Const as Marker,
@@ -226,3 +225,5 @@ use crate::{
 		Subpaths::Const as Subpaths,
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

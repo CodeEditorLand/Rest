@@ -93,7 +93,6 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Shapes::Program::{
 		Boot::{
 			Boot_Backfill::Const as Boot_Backfill,
@@ -110,3 +109,5 @@ use crate::{
 		},
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

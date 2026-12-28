@@ -106,9 +106,10 @@ use Syntactic::TypeScript::{
 pub(crate) use Macro::Program;
 
 use crate::{
-	Patch,
 	Rewrite::Shapes::Program::{
 		Apply::Fn_Values::Fn as Fn_Values,
 		Contract::{Outcome::Enum as Outcome, Step::Struct as Step},
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

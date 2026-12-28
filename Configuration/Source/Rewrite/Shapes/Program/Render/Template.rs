@@ -46,7 +46,6 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::{
 		Ast::Placeholder::Fn_Without_Header as Substitute_Without_Header,
 		Shapes::Program::{
@@ -56,3 +55,5 @@ use crate::{
 		},
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

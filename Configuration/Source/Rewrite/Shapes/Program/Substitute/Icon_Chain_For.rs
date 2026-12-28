@@ -56,10 +56,11 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Shapes::Program::{
 		Boot::Live::Fn as Live,
 		Program,
 		Render::Render::Fn as Render,
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

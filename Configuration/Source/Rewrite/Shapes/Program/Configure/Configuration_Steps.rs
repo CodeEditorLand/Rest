@@ -32,7 +32,6 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Shapes::Program::{
 		Configure::Configuration_Overlay::Const as Configuration_Overlay,
 		Contract::{
@@ -42,3 +41,5 @@ use crate::{
 		},
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

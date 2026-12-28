@@ -48,6 +48,7 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Shapes::Program::Match::Object_Names::Fn as Object_Names,
 };
+
+use Syntactic::Text::Patch as Patch;

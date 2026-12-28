@@ -90,7 +90,6 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Shapes::Program::{
 		Checkpoint::{
 			Checkpoint_CP1::Const as Checkpoint_CP1,
@@ -107,3 +106,5 @@ use crate::{
 		},
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

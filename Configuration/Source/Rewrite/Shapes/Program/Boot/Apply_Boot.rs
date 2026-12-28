@@ -26,7 +26,6 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Shapes::Program::{
 		Boot::Boot::Fn as Boot,
 		Contract::Effect::Enum as Effect,
@@ -34,3 +33,5 @@ use crate::{
 		Marker::Boot_Marker::Const as Boot_Marker,
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

@@ -33,7 +33,6 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Shapes::Program::{
 		Configure::Drag_Titlebar::Const as Drag_Titlebar,
 		Contract::{
@@ -43,3 +42,5 @@ use crate::{
 		},
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

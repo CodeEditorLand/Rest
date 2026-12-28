@@ -18,10 +18,11 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Contract::{
 		Outcome::Enum as Outcome,
 		Placement::Struct as Placement,
 		Witness::Fn as Witness,
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

@@ -81,7 +81,6 @@ pub fn Fn(Module:&str, Text:&str) -> Option<Effect> {
 use Syntactic::TypeScript::Oxc::{Allocator, SourceType};
 
 use crate::{
-	Patch,
 	Rewrite::Shapes::Terminal::{
 		Effect::Enum as Effect,
 		Land_Body::Fn as Land_Body,
@@ -90,3 +89,5 @@ use crate::{
 		Signature::Const as Signature,
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

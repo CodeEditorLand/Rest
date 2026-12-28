@@ -75,7 +75,6 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Shapes::Program::{
 		Checkpoint::Checkpoint::Fn as Checkpoint,
 		Configure::{Configuration::Fn as Configuration, Drag::Fn as Drag},
@@ -89,3 +88,5 @@ use crate::{
 		},
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

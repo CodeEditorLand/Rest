@@ -156,10 +156,11 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Shapes::Webview::{
 		Contract::Marker_Sandbox::Const as Marker_Sandbox,
 		Patch::Sandbox_Replacement::Comment as Sandbox_Comment,
 		ServiceWorker::Step::Enum as Step,
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

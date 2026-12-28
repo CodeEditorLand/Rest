@@ -167,7 +167,6 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Pass::Asset::{
 		Marker::Const as Marker,
 		Mount::Const as Mount,
@@ -177,3 +176,5 @@ use crate::{
 		UserMount::Const as UserMount,
 	},
 };
+
+use Syntactic::Text::Patch as Patch;

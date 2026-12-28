@@ -25,4 +25,6 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use crate::{Patch, Rewrite::Shapes::Program::Program};
+use crate::{Rewrite::Shapes::Program::Program};
+
+use Syntactic::Text::Patch as Patch;

@@ -56,6 +56,7 @@ use Syntactic::TypeScript::{
 };
 
 use crate::{
-	Patch,
 	Rewrite::Shapes::Program::Render::Template::Fn as Template,
 };
+
+use Syntactic::Text::Patch as Patch;
