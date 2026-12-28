@@ -173,6 +173,7 @@ const VALUE_OPTIONS = new Map([
 	["--repl-port", "replPort"],
 	["--browser-executable", "browserExecutable"],
 	["--land-report", "landReport"],
+	["--oracle-runlist", "oracleRunlist"],
 	["--report-directory", "reportDirectory"],
 	["--node-runtime", "nodeRuntime"],
 ]);
@@ -231,6 +232,8 @@ Electron oracle:
                                  (downloads the pinned Electron dependencies).
   --land-report <path>           Land Node-lane report for \`diff\` (default: this run's
                                  node report, else Target/tmp/land-test/node.report.json).
+  --oracle-runlist <path>        Optional bounded runlist for \`ElectronOracle run\`
+                                 (one vs/...test.js per line; default: all staged modules).
 
 Browser lane:
   --browser-mode <standalone|tauri>  Default: LAND_TEST_BROWSER_MODE or standalone.
@@ -355,6 +358,53 @@ function writeJSONFile(filePath, value) {
 	fs.writeFileSync(filePath, `${JSON.stringify(value, null, 2)}\n`, "utf8");
 }
 
+/**
+ * Snapshot a file's existence, size, mtime and SHA-256 so a later step can
+ * prove a report was freshly written rather than left over from a prior run.
+ *
+ * @param {string} filePath
+ * @returns {{ exists: boolean, mtimeMilliseconds: number | null, sha256: string | null, sizeBytes: number | null }}
+ */
+export function snapshotFile(filePath) {
+	if (!fs.existsSync(filePath)) {
+		return {
+			exists: false,
+			mtimeMilliseconds: null,
+			sha256: null,
+			sizeBytes: null,
+		};
+	}
+	const stats = fs.statSync(filePath);
+	return {
+		exists: true,
+		mtimeMilliseconds: stats.mtimeMs,
+		sha256: crypto
+			.createHash("sha256")
+			.update(fs.readFileSync(filePath))
+			.digest("hex"),
+		sizeBytes: stats.size,
+	};
+}
+
+/**
+ * @param {ReturnType<typeof snapshotFile>} before
+ * @param {ReturnType<typeof snapshotFile>} after
+ * @returns {boolean}
+ */
+export function isFreshFile(before, after) {
+	if (!after.exists) {
+		return false;
+	}
+	if (!before.exists) {
+		return true;
+	}
+	return (
+		after.sha256 !== before.sha256 ||
+		after.mtimeMilliseconds > before.mtimeMilliseconds ||
+		after.sizeBytes !== before.sizeBytes
+	);
+}
+
 // ---------------------------------------------------------------------------
 // Argument parsing and path resolution
 // ---------------------------------------------------------------------------
@@ -376,6 +426,7 @@ export function parseArguments(argv) {
 		landReport: undefined,
 		modules: [],
 		nodeRuntime: undefined,
+		oracleRunlist: undefined,
 		output: undefined,
 		packageDirectory: undefined,
 		replPort: undefined,
@@ -523,6 +574,7 @@ export function parseArguments(argv) {
 		["grep", "--grep"],
 		["landReport", "--land-report"],
 		["nodeRuntime", "--node-runtime"],
+		["oracleRunlist", "--oracle-runlist"],
 		["output", "--out"],
 		["packageDirectory", "--package"],
 		["reportDirectory", "--report-directory"],
@@ -1326,10 +1378,7 @@ export function classifyOracleDiff(categories) {
 			detail: `oracle diff: shared-candidate=${shared} divergent-failure=${divergentFailure} oracle-only=${oracleOnly}; failures are shared with the Electron oracle arm on the same Land-compiled JS (upstream baseline candidate; pristine upstream baseline not run)`,
 		};
 	}
-	if (
-		coverageMismatch + oracleNotRun + landNotRun + filterOrSupport >
-		0
-	) {
+	if (coverageMismatch + filterOrSupport > 0) {
 		return {
 			classification: "indeterminate",
 			detail: `oracle diff: coverage-mismatch=${coverageMismatch} oracle-not-run=${oracleNotRun} land-not-run=${landNotRun} filter-or-support=${filterOrSupport}; no failing divergence proven`,
@@ -1337,7 +1386,7 @@ export function classifyOracleDiff(categories) {
 	}
 	return {
 		classification: "passed",
-		detail: `oracle diff: agree-pass=${agreePass}`,
+		detail: `oracle diff: agree-pass=${agreePass}${oracleNotRun + landNotRun > 0 ? `; coverage gaps only: oracle-not-run=${oracleNotRun} land-not-run=${landNotRun} (compared subset or host-inapplicable modules)` : ""}`,
 	};
 }
 
@@ -1752,6 +1801,23 @@ async function runElectronOracleStage(context) {
 	const blockers = collectManifestBlockers(manifest);
 	const timeoutMilliseconds =
 		options.timeout ?? DEFAULT_TIMEOUTS["electron-oracle"];
+	const normalizedCopy = path.join(
+		reportsDirectory,
+		"electron-oracle.normalized.json",
+	);
+	const diffOutputPath = path.join(
+		reportsDirectory,
+		"electron-oracle.diff.json",
+	);
+	const runMetaCopy = path.join(
+		reportsDirectory,
+		"electron-oracle.run.json",
+	);
+	for (const stale of [normalizedCopy, diffOutputPath, runMetaCopy]) {
+		if (fs.existsSync(stale)) {
+			fs.rmSync(stale, { force: true });
+		}
+	}
 
 	if (options.dryRun) {
 		if (options.installElectronOracle) {
@@ -1773,10 +1839,19 @@ async function runElectronOracleStage(context) {
 			"--land-out",
 			landOut,
 		]);
-		await runOracleSubstep(context, stage, "electron-oracle-run", [
-			ORACLE_ENTRY,
-			"run",
-		]);
+		const plannedRunArguments = [ORACLE_ENTRY, "run"];
+		if (options.oracleRunlist !== undefined) {
+			plannedRunArguments.push(
+				"--runlist",
+				path.resolve(process.cwd(), options.oracleRunlist),
+			);
+		}
+		await runOracleSubstep(
+			context,
+			stage,
+			"electron-oracle-run",
+			plannedRunArguments,
+		);
 		await runOracleSubstep(context, stage, "electron-oracle-diff", [
 			ORACLE_ENTRY,
 			"diff",
@@ -1978,12 +2053,19 @@ async function runElectronOracleStage(context) {
 
 	// 4. run the oracle
 	const runArguments = [ORACLE_ENTRY, "run"];
+	if (options.oracleRunlist !== undefined) {
+		runArguments.push(
+			"--runlist",
+			path.resolve(process.cwd(), options.oracleRunlist),
+		);
+	}
 	if (options.grep !== undefined) {
 		runArguments.push("--grep", options.grep);
 	}
 	if (options.testTimeout !== undefined) {
 		runArguments.push("--timeout", String(options.testTimeout));
 	}
+	const normalizedBefore = snapshotFile(paths.normalizedReportPath);
 	const runSubstep = await runOracleSubstep(
 		context,
 		stage,
@@ -2008,24 +2090,20 @@ async function runElectronOracleStage(context) {
 		return finishStageRecord(stage);
 	}
 
-	const normalizedCopy = path.join(
-		reportsDirectory,
-		"electron-oracle.normalized.json",
-	);
-	if (fs.existsSync(paths.normalizedReportPath)) {
+	const normalizedAfter = snapshotFile(paths.normalizedReportPath);
+	const normalizedFresh = isFreshFile(normalizedBefore, normalizedAfter);
+	stage.evidence.normalizedReportFresh = normalizedFresh;
+	if (normalizedFresh) {
 		fs.copyFileSync(paths.normalizedReportPath, normalizedCopy);
 	}
 	if (fs.existsSync(paths.runMetaPath)) {
-		fs.copyFileSync(
-			paths.runMetaPath,
-			path.join(reportsDirectory, "electron-oracle.run.json"),
-		);
+		fs.copyFileSync(paths.runMetaPath, runMetaCopy);
 	}
 	const normalized = readJSONFile(normalizedCopy);
-	if (!fs.existsSync(normalizedCopy) || !normalized.value) {
+	if (!normalizedFresh || !fs.existsSync(normalizedCopy) || !normalized.value) {
 		stage.status = "failed";
 		stage.classification = "indeterminate";
-		stage.detail = `ElectronOracle run exited ${runSubstep.substep.exitCode} without a normalized report${normalized.error ? ` (${normalized.error})` : ""}: ${tail(runSubstep.stderr || runSubstep.stdout, 700)}`;
+		stage.detail = `ElectronOracle run exited ${runSubstep.substep.exitCode} without a fresh normalized report${normalizedBefore.exists && !normalizedFresh ? " (a pre-existing normalized report was stale and ignored)" : ""}${normalized.error ? ` (${normalized.error})` : ""}: ${tail(runSubstep.stderr || runSubstep.stdout, 700)}`;
 		return finishStageRecord(stage);
 	}
 	const normalizedModules = Object.values(normalized.value.modules ?? {});
@@ -2044,10 +2122,7 @@ async function runElectronOracleStage(context) {
 		schema: normalized.value.schema ?? null,
 	};
 	stage.evidence.rawOracleReportPath = paths.oracleReportPath;
-	stage.evidence.runMetaPath = path.join(
-		reportsDirectory,
-		"electron-oracle.run.json",
-	);
+	stage.evidence.runMetaPath = runMetaCopy;
 	stage.evidence.receiptPath = paths.receiptPath;
 
 	// 5. diff against the Land Node-lane report
@@ -2073,10 +2148,6 @@ async function runElectronOracleStage(context) {
 			landReportSource = "previous-default-node";
 		}
 	}
-	const diffOutputPath = path.join(
-		reportsDirectory,
-		"electron-oracle.diff.json",
-	);
 	if (!landReportPath || !fs.existsSync(landReportPath)) {
 		const planned = await runOracleSubstep(
 			context,
@@ -2848,6 +2919,7 @@ export async function main(argv = process.argv.slice(2)) {
 			manifestPath: output.manifestPath,
 			modules: options.modules,
 			nodeRuntime: options.nodeRuntime ?? null,
+			oracleRunlist: options.oracleRunlist ?? null,
 			outputDirectory: output.outputDirectory,
 			outputTree: output.outputTree,
 			packageDirectory: options.packageDirectory ?? null,

@@ -1,0 +1,30 @@
+/* Land theme-aware titlebar icon.
+ *
+ * Emitted to `vs/workbench/browser/media/titlebar-application-icon.css` by
+ * `Rewrite::Pass::Icon::Files` and loaded by the `TitlebarIcon` payload (or
+ * bundled into `workbench.css` by `Server::Stylesheet`). The relative `url()`
+ * references resolve next to this sheet both when it is linked directly and
+ * after the stylesheet bundle prefixer normalises them.
+ *
+ * The theme-prefixed selectors carry one more class than upstream's
+ * `.monaco-workbench .part.titlebar ... .window-appicon:not(.codicon)` rule,
+ * so these rules win even when `titlebarPart.js` injects its inlined
+ * stylesheet later in the document. Drag-region declarations are deliberately
+ * left to upstream so the anchor stays draggable.
+ */
+
+.monaco-workbench.vs-dark .part.titlebar > .titlebar-container > .titlebar-left > .window-appicon:not(.codicon),
+.monaco-workbench.hc-black .part.titlebar > .titlebar-container > .titlebar-left > .window-appicon:not(.codicon) {
+	background-image: url("./titlebar-application-icon-dark.svg");
+	background-repeat: no-repeat;
+	background-position: center center;
+	background-size: 16px;
+}
+
+.monaco-workbench.vs .part.titlebar > .titlebar-container > .titlebar-left > .window-appicon:not(.codicon),
+.monaco-workbench.hc-light .part.titlebar > .titlebar-container > .titlebar-left > .window-appicon:not(.codicon) {
+	background-image: url("./titlebar-application-icon-light.svg");
+	background-repeat: no-repeat;
+	background-position: center center;
+	background-size: 16px;
+}

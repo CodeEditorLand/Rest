@@ -21,7 +21,11 @@ fn icon_overlay_applied_once() {
 
 	let First = Files(&Root, false);
 
-	assert_eq!(First.Written.len(), 1, "first run overlays the icon");
+	assert_eq!(
+		First.Written.len(),
+		2,
+		"first run overlays the icon and emits the titlebar stylesheet"
+	);
 
 	assert_eq!(First.Unchanged, 0);
 
@@ -35,7 +39,7 @@ fn icon_overlay_applied_once() {
 
 	assert_eq!(Second.Written.len(), 0, "second run is a no-op");
 
-	assert_eq!(Second.Unchanged, 1);
+	assert_eq!(Second.Unchanged, 2);
 
 	let _ = std::fs::remove_file(&Prepared);
 
@@ -43,7 +47,10 @@ fn icon_overlay_applied_once() {
 
 	assert_eq!(Third.Written.len(), 0, "an absent prepared icon is skipped");
 
-	assert_eq!(Third.Unchanged, 0);
+	assert_eq!(
+		Third.Unchanged, 1,
+		"the titlebar stylesheet is still unchanged"
+	);
 
 	assert_eq!(
 		std::fs::read_to_string(&Target).unwrap(),

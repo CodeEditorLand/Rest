@@ -1,0 +1,22 @@
+/* __LAND_DISABLE_LAZY_PAINT__ */
+
+/* Land lazy-paint override stylesheet.
+ *
+ * Emitted into the compiled workbench tree by
+ * `Rewrite::Shapes::Payload::Apply::Files` and concatenated into
+ * `vs/code/browser/workbench/workbench.css` by `Server::Stylesheet`.
+ */
+
+*, ::before, ::after { content-visibility: visible !important; }
+
+.monaco-workbench .part > .content,
+.monaco-workbench .panel,
+.monaco-workbench .viewlet,
+.monaco-workbench .pane,
+.monaco-workbench .pane-body,
+.monaco-workbench .composite,
+.monaco-workbench .activitybar,
+.monaco-workbench .sidebar {
+	contain: none !important;
+	content-visibility: visible !important;
+}

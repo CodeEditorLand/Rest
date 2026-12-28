@@ -1,7 +1,8 @@
 //! # Rewrite::Shapes::Payload::Apply::Files
 
-/// Append the stylesheet payloads to every owned sheet under `Root`, and apply
-/// the webview shell patches to the owned `pre/index.html` file.
+/// Append the stylesheet payloads to every owned sheet under `Root`, emit the
+/// standalone payload stylesheets into the workbench media directory, and
+/// apply the webview shell patches to the owned `pre/index.html` file.
 pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 	if Skip {
 		return Report::default();
@@ -124,6 +125,15 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 			Report.Written.push(Path);
 		}
 	}
+
+	let mut Assets =
+		crate::Rewrite::Shapes::Payload::Apply::Assets::Fn(Root, Skip, SkipUI);
+
+	Report.Written.append(&mut Assets.Written);
+
+	Report.Unchanged += Assets.Unchanged;
+
+	Report.Refused.append(&mut Assets.Refused);
 
 	Report
 }

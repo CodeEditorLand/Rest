@@ -13,6 +13,10 @@
 //!   generated workbench output and cannot be re-introduced through a live
 //!   payload directory.
 //! - `Enabled(Name)`: whether a payload name is not in `Disabled`.
+//! - The lazy-paint, interactivity and macOS titlebar offset stylesheets live
+//!   as real `.css` assets under `Rewrite/Style/`, emitted by `Apply::Files`
+//!   through `Table::Asset_Table`. Their payload programs link the emitted
+//!   asset instead of assembling CSS strings at runtime.
 //!
 //! ## Disabled for now
 //!

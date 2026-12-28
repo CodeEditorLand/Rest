@@ -57,35 +57,18 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	// The guard is inserted at the `if` keyword. The existing indentation
 	// before that keyword prefixes the first inserted line; every following
 	// line carries its own tabs and the guard ends with the `if`'s tabs, so
-	// the original statement keeps its indentation.
+	// the original statement keeps its indentation. The JavaScript source is
+	// the sibling `AssetOrigin.js`; only its build-time mount placeholders are
+	// substituted here.
 	let Guard = format!(
-		r#"{Marker}
-		// Extension fonts/icons/styles must use the page's HTTP(S) origin:
-		// WebKit blocks `vscode-file://` as mixed content on HTTPS, while
-		// Chromium/WebView2 blocks custom-scheme fonts as non-CORS requests.
-		if ((uri.scheme === Schemas.file || uri.scheme === Schemas.vscodeFileResource) && typeof globalThis.location === "object" && globalThis.location && /^https?:$/.test(globalThis.location.protocol)) {{
-			const __LandPath = uri.path.replace(/\\/g, "/");
-			const __LandExtensionAt = __LandPath.indexOf("{Tree}");
-			if (__LandExtensionAt >= 0) {{
-				return URI.parse(globalThis.location.origin + "{Mount}" + __LandPath.slice(__LandExtensionAt + "{Tree}".length));
-			}}
-			const __LandStaticAt = __LandPath.indexOf("{Mount}");
-			if (__LandStaticAt >= 0) {{
-				return URI.parse(globalThis.location.origin + __LandPath.slice(__LandStaticAt));
-			}}
-			if (globalThis.location.protocol === "https:") {{
-				const __LandUserAt = __LandPath.indexOf("{User}");
-				if (__LandUserAt >= 0) {{
-					return URI.parse(globalThis.location.origin + "{UserMount}" + __LandPath.slice(__LandUserAt + "{User}".length));
-				}}
-			}}
-		}}
-		"#,
-		Marker = Marker,
-		Tree = Tree,
-		Mount = Mount,
-		User = User,
-		UserMount = UserMount,
+		"{}\n\t\t",
+		include_str!("AssetOrigin.js")
+			.replace("__LAND_ASSET_MARKER__", Marker)
+			.replace("__LAND_ASSET_TREE__", Tree)
+			.replace("__LAND_ASSET_MOUNT__", Mount)
+			.replace("__LAND_ASSET_USER_MOUNT__", UserMount)
+			.replace("__LAND_ASSET_USER__", User)
+			.trim_end(),
 	);
 
 	let Ok(Next) = Patch::Fn::Fn(

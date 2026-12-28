@@ -21,7 +21,10 @@
 //!   `FileAccess`), while `runtime.nls`, `runtime.product` and
 //!   `runtime.workerBase` keep naming the compiled tree under
 //!   `/Static/Application/`. The copies are additive mirrors declared in
-//!   `assets` and `files`.
+//!   `assets` and `files`. Worker and extension-host iframe descriptors are
+//!   rewritten by `Rewrite::Resource::Worker` to `/Static/Application/` URLs,
+//!   so the raw worker copies here are never the module graph a bundled
+//!   workbench loads.
 
 pub mod Copy;
 

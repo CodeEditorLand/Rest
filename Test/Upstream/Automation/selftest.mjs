@@ -34,9 +34,11 @@ import {
 	inspectServerPackage,
 	inspectTestRuntime,
 	inspectTestStageBinary,
+	isFreshFile,
 	parseArguments,
 	renderMarkdownSummary,
 	resolveOutputDirectory,
+	snapshotFile,
 } from "../Automate.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -189,6 +191,7 @@ test("parseArguments accepts inline values, repeated modules and passthroughs", 
 		"--package",
 		"App",
 		"--install-electron-oracle",
+		"--oracle-runlist=Oracle/subset.txt",
 	]);
 	assert.equal(options.variant, "Full");
 	assert.equal(options.jobs, 4);
@@ -203,6 +206,7 @@ test("parseArguments accepts inline values, repeated modules and passthroughs", 
 	assert.equal(options.serverMode, "node");
 	assert.equal(options.packageDirectory, "App");
 	assert.equal(options.installElectronOracle, true);
+	assert.equal(options.oracleRunlist, "Oracle/subset.txt");
 });
 
 test("parseArguments rejects invalid usage", () => {
@@ -220,6 +224,7 @@ test("parseArguments rejects invalid usage", () => {
 		["--node", "--variant", "  "],
 		["--node", "--module", "  "],
 		["--node", "--out", ""],
+		["--node", "--oracle-runlist", "  "],
 		["--node", "positional"],
 		["--node", "--dry-run=yes"],
 	];
@@ -578,6 +583,38 @@ test("classifyOracleDiff maps category counts to the three failure classes", () 
 		classifyOracleDiff({ ...emptyDiffCategories(), "coverage-mismatch": 1 }).classification,
 		"indeterminate",
 	);
+	assert.equal(
+		classifyOracleDiff({
+			...emptyDiffCategories(),
+			"agree-pass": 88,
+			"land-not-run": 6,
+			"oracle-not-run": 3348,
+		}).classification,
+		"passed",
+	);
+});
+
+test("snapshotFile detects a fresh rewrite and a stale unchanged report", () => {
+	const root = tempDirectory();
+	try {
+		const file = path.join(root, "report.json");
+		const missing = snapshotFile(file);
+		assert.equal(missing.exists, false);
+		write(file, '{"v":1}');
+		const first = snapshotFile(file);
+		assert.equal(first.exists, true);
+		assert.equal(first.sha256.length, 64);
+		const unchanged = snapshotFile(file);
+		assert.equal(unchanged.sha256, first.sha256);
+		assert.equal(isFreshFile(missing, first), true);
+		assert.equal(isFreshFile(first, unchanged), false);
+		write(file, '{"v":2}');
+		const rewritten = snapshotFile(file);
+		assert.notEqual(rewritten.sha256, first.sha256);
+		assert.equal(isFreshFile(first, rewritten), true);
+	} finally {
+		removeDirectory(root);
+	}
 });
 
 test("applyOracleDiffClassification refines a failing node stage from the oracle diff", () => {

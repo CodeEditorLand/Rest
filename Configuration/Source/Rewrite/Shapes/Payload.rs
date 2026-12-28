@@ -5,10 +5,13 @@
 //! - `Entry`: one payload - its name, the module suffixes it targets, its
 //!   build-time marker, the compiled program it prepends, and whether it is a
 //!   UI/rendering payload (`UI`, skipped under `DisableUIFixes`).
-//! - `TitlebarIcon` installs the theme-aware `.window-appicon` stylesheet that
+//! - `TitlebarIcon` links the real theme-aware stylesheet
+//!   `vs/workbench/browser/media/titlebar-application-icon.css` (emitted by
+//!   `Rewrite::Pass::Icon` from `Rewrite/Program/Icon/TitlebarIcon.css`) that
 //!   switches between the dark-theme (white plate) and light-theme (black
 //!   plate) Land titlebar SVGs under the `.monaco-workbench.vs-dark`/`.vs`/
-//!   `.hc-black`/`.hc-light` theme classes.
+//!   `.hc-black`/`.hc-light` theme classes; the payload assembles no CSS
+//!   strings at runtime.
 //! - `Entries() -> Vec<Entry>`: the declared order the payloads prepend in,
 //!   with each program read from the live payload directory (`RestPayloadDir`,
 //!   set by `Rest Watch` and by `Server::Polyfill` for the tree build) when
@@ -27,6 +30,15 @@
 //!   marker reaches generated workbench output. Its definition, compiled
 //!   injector and `Program/Payload/PartZIndex.css` asset are preserved; remove
 //!   `"PartZIndex"` from that list to re-enable it.
+//! - The lazy-paint, interactivity and macOS titlebar offset stylesheets are
+//!   real `.css` assets under `Rewrite/Style/` (`DisableLazyPaint.css`,
+//!   `WorkbenchInteractivity.css`, `MacTitlebarOffset.css`). `Files` emits
+//!   them through `Apply::Assets` into
+//!   `<Root>/vs/workbench/browser/media/land-*.css`, where
+//!   `Server::Stylesheet` concatenates them into `workbench.css` and the
+//!   payload programs link each emitted asset through a `<link
+//!   rel="stylesheet">`; the payload programs assemble no CSS strings at
+//!   runtime.
 //! - `Accessor_Text() -> String`: the standalone `CELExposeAccessor` module
 //!   (embedded from `Payload/CELExposeAccessor.ts`, live when the watch
 //!   compiled it), written to the tree by `Expose::Files` rather than prepended
@@ -45,7 +57,10 @@
 //!   payloads and appends each matching sheet once (marker guarded):
 //!   `editor/browser/**/*.css` gets the editor GPU-layer sheet,
 //!   `workbench/contrib/terminal/browser/media/*.css` gets the terminal
-//!   GPU-layer sheet. It also applies the webview shell patches to the owned
+//!   GPU-layer sheet. It also emits the standalone payload stylesheets into
+//!   `<Root>/vs/workbench/browser/media/` through `Apply::Assets` (the two UI
+//!   sheets are skipped under `SkipUI`, the macOS titlebar offset sheet is
+//!   not) and applies the webview shell patches to the owned
 //!   `pre/index.html`; a `Webview::Effect::Refused` reason is recorded in
 //!   `Report.Refused` (with the file) rather than counted `Unchanged`.
 //! - `MUST NOT` prepend a program twice: the marker comment is the evidence

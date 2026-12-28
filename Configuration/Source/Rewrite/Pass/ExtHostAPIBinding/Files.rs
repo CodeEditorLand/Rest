@@ -173,21 +173,17 @@ fn Rewrite_Interceptor(Text:&str) -> Result<String, String> {
 	let With_Helpers = Replace_Once(
 		Text,
 		"class VSCodeNodeModuleFactory {",
-		&format!("{Helpers}\nclass VSCodeNodeModuleFactory {{"),
+		&format!(
+			"{}\nclass VSCodeNodeModuleFactory {{",
+			Helpers.trim_end()
+		),
 		"VSCodeNodeModuleFactory",
 	)?;
 
 	let With_Load = Replace_Once(
 		&With_Helpers,
 		"\t\tconst ext = this._extensionPaths.findSubstr(parent);",
-		"\t\tlet ext = this._extensionPaths.findSubstr(parent);\n\
-		 \t\tif (!ext && __landLoadingExtension) {\n\
-		 \t\t\text = __landLoadingExtension;\n\
-		 \t\t\tconst root = __landPackageRoot(parent.fsPath);\n\
-		 \t\t\tif (root) {\n\
-		 \t\t\t\t__landAPIBoundPackages.add(root);\n\
-		 \t\t\t}\n\
-		 \t\t}",
+		include_str!("LoadExtension.js").trim_end(),
 		"VSCodeNodeModuleFactory.load",
 	)?;
 
@@ -198,22 +194,14 @@ fn Rewrite_Service(Text:&str) -> Result<String, String> {
 	let With_Import = Replace_Once(
 		Text,
 		"import { RequireInterceptor } from \"../common/extHostRequireInterceptor.js\";",
-		"import { RequireInterceptor, setLoadingExtension, takeApiBoundPackages } from \"../common/extHostRequireInterceptor.js\";",
+		include_str!("InterceptorImport.js").trim_end(),
 		"RequireInterceptor import",
 	)?;
 
 	let With_Require = Replace_Once(
 		&With_Import,
 		"\t\t\t} else {\n\t\t\t\tr = require(module.fsPath);\n\t\t\t}",
-		"\t\t\t} else {\n\
-		 \t\t\t\tthis._releaseApiBoundSharedModules();\n\
-		 \t\t\t\tsetLoadingExtension(extension ?? undefined);\n\
-		 \t\t\t\ttry {\n\
-		 \t\t\t\t\tr = require(module.fsPath);\n\
-		 \t\t\t\t} finally {\n\
-		 \t\t\t\t\tsetLoadingExtension(undefined);\n\
-		 \t\t\t\t}\n\
-		 \t\t\t}",
+		include_str!("RequireExtension.js").trim_end(),
 		"CommonJS require",
 	)?;
 
@@ -221,7 +209,8 @@ fn Rewrite_Service(Text:&str) -> Result<String, String> {
 		&With_Require,
 		"\tasync _loadCommonJSModule(extension, module, activationTimesBuilder) {",
 		&format!(
-			"{Release}\n\tasync _loadCommonJSModule(extension, module, activationTimesBuilder) {{"
+			"{}\n\tasync _loadCommonJSModule(extension, module, activationTimesBuilder) {{",
+			Release.trim_end()
 		),
 		"_loadCommonJSModule",
 	)?;
@@ -229,47 +218,9 @@ fn Rewrite_Service(Text:&str) -> Result<String, String> {
 	Ok(Mark(With_Release))
 }
 
-const Helpers:&str = r#"let __landLoadingExtension;
-const __landAPIBoundPackages = new Set();
-export function setLoadingExtension(extension) {
-	__landLoadingExtension = extension;
-}
-export function takeApiBoundPackages() {
-	const roots = [...__landAPIBoundPackages];
-	__landAPIBoundPackages.clear();
-	return roots;
-}
-function __landPackageRoot(file) {
-	const parts = String(file).split(/[\\/]/);
-	let index = -1;
-	for (let each = parts.length - 1; each >= 0; each--) {
-		if (parts[each] === "node_modules") {
-			index = each;
-			break;
-		}
-	}
-	if (index === -1 || index + 1 >= parts.length) {
-		return undefined;
-	}
-	let end = index + 2;
-	if (parts[index + 1].startsWith("@") && end < parts.length) {
-		end++;
-	}
-	return parts.slice(0, end).join("/").toLowerCase();
-}"#;
+const Helpers:&str = include_str!("APIBinding.ts");
 
-const Release:&str = r#"	_releaseApiBoundSharedModules() {
-		const roots = takeApiBoundPackages();
-		if (roots.length === 0) {
-			return;
-		}
-		for (const file of Object.keys(require.cache)) {
-			const normalized = file.replace(/\\/g, "/").toLowerCase();
-			if (roots.some(root => normalized === root || normalized.startsWith(`${root}/`))) {
-				delete require.cache[file];
-			}
-		}
-	}"#;
+const Release:&str = include_str!("ReleaseSharedModule.js");
 
 use std::path::{Path, PathBuf};
 

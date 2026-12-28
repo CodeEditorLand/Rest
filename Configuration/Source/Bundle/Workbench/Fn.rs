@@ -23,6 +23,12 @@
 //!   `files`, and leave the `nls`, `product` and `workerBase` runtime URLs
 //!   naming the compiled tree (mechanism: `Assets::Copy` and
 //!   `Entry::Collect_Files`).
+//! - `MUST` treat the mirrored worker entries as additive copies only: Rest's
+//!   `Rewrite::Resource::Worker` rewrites the `FileAccess.asBrowserUri` worker
+//!   and extension-host iframe descriptors to origin-based
+//!   `/Static/Application/` URLs before bundling, so a bundled workbench loads
+//!   the complete compiled module closure rather than a raw copy whose static
+//!   imports are absent from the bundle.
 //! - `MUST` validate the static asset graph of the declared files and write it
 //!   as the undeclared sidecar `asset-graph.json` beside `manifest.json`
 //!   (mechanism: `AssetGraph::Collect::From_Files`, `Validate` and `Write`).

@@ -34,8 +34,8 @@ fn titlebar_icons_overlay_with_theme_variants() {
 
 	assert_eq!(
 		First.Written.len(),
-		2,
-		"both titlebar icons are overlaid on the compiled tree"
+		3,
+		"both titlebar icons and the titlebar stylesheet are written"
 	);
 
 	assert_eq!(First.Unchanged, 0);
@@ -51,11 +51,34 @@ fn titlebar_icons_overlay_with_theme_variants() {
 		);
 	}
 
+	let Stylesheet =
+		std::fs::read_to_string(Media.join("titlebar-application-icon.css"))
+			.unwrap();
+
+	for Theme in ["vs-dark", "hc-black", "vs", "hc-light"] {
+		assert!(
+			Stylesheet.contains(&format!(".monaco-workbench.{Theme} .part.titlebar")),
+			"missing theme selector {Theme}"
+		);
+	}
+
+	assert!(Stylesheet.contains("titlebar-application-icon-dark.svg"));
+
+	assert!(Stylesheet.contains("titlebar-application-icon-light.svg"));
+
+	assert!(Stylesheet.contains("background-size: 16px"));
+
+	assert!(
+		!Stylesheet.contains("-webkit-app-region")
+			&& !Stylesheet.contains("data-tauri-drag-region"),
+		"the titlebar stylesheet must not alter the drag region"
+	);
+
 	let Second = Files(&Root, false);
 
 	assert_eq!(Second.Written.len(), 0, "repeat run is a no-op");
 
-	assert_eq!(Second.Unchanged, 2);
+	assert_eq!(Second.Unchanged, 3);
 }
 
 use std::path::Path;

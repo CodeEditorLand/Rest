@@ -2,6 +2,8 @@
 
 pub mod Entry;
 
+pub mod Asset;
+
 pub mod Sheet;
 
 pub mod Refusal;

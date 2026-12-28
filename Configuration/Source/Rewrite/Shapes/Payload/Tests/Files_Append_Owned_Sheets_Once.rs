@@ -1,6 +1,8 @@
 //! # Rewrite::Shapes::Payload::Tests::Files_Append_Owned_Sheets_Once
 
-/// The stylesheet payloads append once to owned CSS files only.
+/// The stylesheet payloads append once to owned CSS files only, and the
+/// standalone payload stylesheets are emitted once into the workbench media
+/// directory.
 #[test]
 fn Files_Append_Owned_Sheets_Once() {
 	let Root = std::env::temp_dir()
@@ -23,7 +25,7 @@ fn Files_Append_Owned_Sheets_Once() {
 
 	let First = Files(&Root, false, false);
 
-	assert_eq!(First.Written.len(), 2);
+	assert_eq!(First.Written.len(), 5);
 
 	assert_eq!(First.Unchanged, 0);
 
@@ -45,11 +47,41 @@ fn Files_Append_Owned_Sheets_Once() {
 		)
 	);
 
+	for (File, Marker) in [
+		(
+			"vs/workbench/browser/media/land-disable-lazy-paint.css",
+			Store::Foundation::Vocabulary::Marker::Payload_Lazy_Paint,
+		),
+		(
+			"vs/workbench/browser/media/land-workbench-interactivity.css",
+			Store::Foundation::Vocabulary::Marker::Payload_Interactivity,
+		),
+		(
+			"vs/workbench/browser/media/land-mac-titlebar-offset.css",
+			Store::Foundation::Vocabulary::Marker::Payload_Mac_Titlebar,
+		),
+	] {
+		let Text = std::fs::read_to_string(Root.join(File)).unwrap();
+
+		assert!(Text.contains(Marker), "{File} carries its marker");
+	}
+
 	let Second = Files(&Root, false, false);
 
 	assert_eq!(Second.Written.len(), 0);
 
-	assert_eq!(Second.Unchanged, 2);
+	assert_eq!(Second.Unchanged, 5);
+
+	// `DisableUIFixes` skips the two UI stylesheets but keeps the macOS
+	// titlebar offset sheet, which is wire-level geometry rather than a UI
+	// restyle.
+	let Skipped = Files(&Root, false, true);
+
+	assert_eq!(Skipped.Written.len(), 0);
+
+	assert_eq!(Skipped.Unchanged, 1);
+
+	assert_eq!(Files(&Root, true, false).Written.len(), 0);
 
 	let _ = std::fs::remove_dir_all(&Root);
 }

@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Program/Payload/DisableLazyPaint.ts: replaces `requestAnimationFrame` with a coalesced `setTimeout(0)` queue, `IntersectionObserver` with a fire-on-observe stub, and injects CSS that strips `content-visibility`/`contain` from workbench parts.
+ * # Rest/Configuration/Source/Rewrite/Program/Payload/DisableLazyPaint.ts: replaces `requestAnimationFrame` with a coalesced `setTimeout(0)` queue and `IntersectionObserver` with a fire-on-observe stub.
  *
  * @module Payload/DisableLazyPaint
  *
@@ -9,7 +9,8 @@
  * - Prepended to both workbench entry modules (`vs/code/browser/workbench/workbench.js`
  *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payload`
  *   with marker `__LAND_DISABLE_LAZY_PAINT__`.
- * - Replaces `requestAnimationFrame` with a coalesced `setTimeout(0)` queue, `IntersectionObserver` with a fire-on-observe stub, and injects CSS that strips `content-visibility`/`contain` from workbench parts.
+ * - Replaces `requestAnimationFrame` with a coalesced `setTimeout(0)` queue and `IntersectionObserver` with a fire-on-observe stub.
+ * - The stylesheet that strips `content-visibility`/`contain` from workbench parts is the real `.css` asset `Rewrite/Style/DisableLazyPaint.css`, emitted into the compiled tree by `Rewrite::Shapes::Payload::Apply::Files`, bundled into `workbench.css` by `Server::Stylesheet` and linked from `vs/workbench/browser/media/land-disable-lazy-paint.css`; this program assembles no CSS at runtime.
  * - Idempotent at runtime through its own window flag; the build-time marker
  *   guards a second injection.
  *
@@ -61,6 +62,36 @@
 		if (Land[Marker]) return;
 
 		Land[Marker] = true;
+
+		const Base = (): string => {
+			try {
+				const Root = (globalThis as any)._VSCODE_FILE_ROOT;
+
+				if (typeof Root === "string" && Root.length > 0) {
+					return Root.endsWith("/") ? Root : Root + "/";
+				}
+			} catch {}
+
+			return window.location.origin + "/Static/Application/";
+		};
+
+		const InstallStylesheet = (): void => {
+			try {
+				const Link = document.createElement("link");
+
+				Link.rel = "stylesheet";
+
+				Link.setAttribute("data-land-disable-lazy-paint", "1");
+
+				Link.href =
+					Base() +
+					"vs/workbench/browser/media/land-disable-lazy-paint.css";
+
+				(document.head ?? document.documentElement).appendChild(Link);
+			} catch {}
+		};
+
+		InstallStylesheet();
 
 		// ----- requestAnimationFrame + IntersectionObserver overrides -----
 		// Why these overrides exist: WKWebView under Tauri does not always
@@ -223,48 +254,6 @@
 			] = FastIntersectionObserver;
 		}
 
-		// ----- CSS lazy-paint kill -----
-		function InstallStylesheet(): void {
-			const Style = document.createElement("style");
-
-			Style.setAttribute("data-land-disable-lazy-paint", "1");
-
-			Style.textContent = [
-				"*, ::before, ::after { content-visibility: visible !important; }",
-
-				".monaco-workbench .part > .content,",
-
-				".monaco-workbench .panel,",
-
-				".monaco-workbench .viewlet,",
-
-				".monaco-workbench .pane,",
-
-				".monaco-workbench .pane-body,",
-
-				".monaco-workbench .composite,",
-
-				".monaco-workbench .activitybar,",
-
-				".monaco-workbench .sidebar {",
-
-				"  contain: none !important;",
-
-				"  content-visibility: visible !important;",
-
-				"}",
-			].join("\n");
-
-			(document.head ?? document.documentElement).appendChild(Style);
-		}
-
-		if (document.readyState === "loading") {
-			document.addEventListener("DOMContentLoaded", InstallStylesheet, {
-				once: true,
-			});
-		} else {
-			InstallStylesheet();
-		}
 	}
 
 	DisableLazyPaint();

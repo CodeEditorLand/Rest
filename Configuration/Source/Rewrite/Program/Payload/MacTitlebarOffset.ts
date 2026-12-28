@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Program/Payload/MacTitlebarOffset.ts: injects the macOS titlebar offset CSS.
+ * # Rest/Configuration/Source/Rewrite/Program/Payload/MacTitlebarOffset.ts: toggles the fullscreen class that reclaims the macOS titlebar offset.
  *
  * @module Payload/MacTitlebarOffset
  *
@@ -9,7 +9,8 @@
  * - Prepended to both workbench entry modules (`vs/code/browser/workbench/workbench.js`
  *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payload`
  *   with marker `__LAND_MAC_TITLEBAR_OFFSET__`.
- * - Injects the macOS titlebar offset CSS (80px left reservation for the traffic lights, `flex-direction: row`, fullscreen reclaim) and toggles `body.land-fullscreen` on fullscreen changes.
+ * - Toggles `body.land-fullscreen` on fullscreen changes.
+ * - The macOS titlebar offset CSS (80px left reservation for the traffic lights, `flex-direction: row`, fullscreen reclaim) is the real `.css` asset `Rewrite/Style/MacTitlebarOffset.css`, emitted into the compiled tree by `Rewrite::Shapes::Payload::Apply::Files`, bundled into `workbench.css` by `Server::Stylesheet` and linked from `vs/workbench/browser/media/land-mac-titlebar-offset.css`; this program assembles no CSS at runtime.
  * - Idempotent at runtime through its own window flag; the build-time marker
  *   guards a second injection.
  *
@@ -32,83 +33,37 @@
 
 		Land[Marker] = true;
 
+		const Base = (): string => {
+			try {
+				const Root = (globalThis as any)._VSCODE_FILE_ROOT;
+
+				if (typeof Root === "string" && Root.length > 0) {
+					return Root.endsWith("/") ? Root : Root + "/";
+				}
+			} catch {}
+
+			return window.location.origin + "/Static/Application/";
+		};
+
+		const InstallStylesheet = (): void => {
+			try {
+				const Link = document.createElement("link");
+
+				Link.rel = "stylesheet";
+
+				Link.setAttribute("data-land-mac-titlebar-offset", "1");
+
+				Link.href =
+					Base() +
+					"vs/workbench/browser/media/land-mac-titlebar-offset.css";
+
+				(document.head ?? document.documentElement).appendChild(Link);
+			} catch {}
+		};
+
+		InstallStylesheet();
+
 		function Initialise(): void {
-			((): void => {
-				const Style = document.createElement("style");
-
-				Style.setAttribute("data-land-mac-titlebar-offset", "1");
-
-				Style.textContent = [
-					// Reserve the traffic-light cluster width on the left of the
-					// titlebar container. Targets `.mac` so non-macOS builds keep
-					// their stock layout.
-					".monaco-workbench.mac .part.titlebar > .titlebar-container {",
-
-					"	padding-left: 80px;",
-
-					// Traffic lights live on the LEFT on macOS. No right padding
-					// is needed; asserted explicitly so a future stock rule
-					// cannot introduce drift on the right edge.
-					"	padding-right: 0;",
-
-					"}",
-
-					// Stock VS Code declares `flex-direction: row-reverse` on
-					// `.monaco-workbench.mac .part.titlebar` (titlebarpart.css
-					// line 14) so the OS-painted Windows-style controls would
-					// flow at the visual left of the flex row. Under Tauri's
-					// overlay titlebar there are no Windows controls; the macOS
-					// traffic lights live on the left and our padding-left:80px
-					// (above) reserves space for them. Force plain `row` so
-					// titlebar-left / titlebar-center / titlebar-right render in
-					// document order LTR. `.titlebar-drag-region` is
-					// `position: absolute` per stock CSS, so it doesn't
-					// participate in flex layout either way.
-					".monaco-workbench.mac .part.titlebar {",
-
-					"	flex-direction: row !important;",
-
-					"}",
-
-					// `.titlebar-drag-region` keeps its stock geometry
-					// (`left: 0; width: 100%`). macOS owns the traffic-light
-					// hit-test at the OS level so clicks on the buttons never
-					// reach the webview; everywhere else in the titlebar drags
-					// the window. The `data-tauri-drag-region` attribute the
-					// TauriDragRegion polyfill stamps on this element is what
-					// Tauri's hit-test actually reads. No CSS override of the
-					// drag-region geometry is needed.
-					//
-					// Command-center quick-pick (`Select pickers` in the user's
-					// vocabulary) is centered on the titlebar via
-					// `.titlebar-center` and unaffected by the left padding -
-					// but its `min-width: 0` allows it to flex into the
-					// reserved area on narrow windows. Lock a sensible
-					// `margin-inline-start` so it doesn't drift back under the
-					// traffic lights on a 1024px-wide split.
-					".monaco-workbench.mac .part.titlebar > .titlebar-container.has-center > .titlebar-center {",
-
-					"	margin-inline-start: 16px;",
-
-					"}",
-
-					// --- Fullscreen reclaim ----------------------------------
-					// Toggled by the detector below via `body.land-fullscreen`.
-					// macOS native fullscreen hides the traffic-light cluster
-					// entirely; reclaim the 80px container reservation so the
-					// menubar + command-center expand to the left edge.
-					// Overrides the rule above by virtue of being more specific
-					// (extra `.land-fullscreen` class on `body`).
-					"body.land-fullscreen .monaco-workbench.mac .part.titlebar > .titlebar-container {",
-
-					"	padding-left: 0;",
-
-					"}",
-				].join("\n");
-
-				(document.head ?? document.documentElement).appendChild(Style);
-			})();
-
 			((): void => {
 				// True when the window is in any flavour of fullscreen:
 				//   - HTML5 fullscreen API (Element.requestFullscreen).

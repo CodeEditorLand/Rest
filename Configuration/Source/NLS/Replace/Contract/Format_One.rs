@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Const: &str`: the self-contained formatter for one `localize` call with a
-//!   non-literal trailing argument.
+//!   non-literal trailing argument, authored in the sibling `Format_One.js`
+//!   and embedded verbatim by Cargo.
 //!
 //! ## Limits
 //!
@@ -12,5 +13,5 @@
 //!   transform).
 
 /// The self-contained formatter for one `localize` call with a non-literal
-/// trailing argument.
-pub(crate) const Const:&str = "((m,a)=>a.length===0?m:m.replace(/\\{(\\d+)\\}/g,(x,r)=>{let v=a[+r];return typeof v==\"string\"?v:typeof v==\"number\"||typeof v==\"boolean\"||v==null?v+\"\":x}))";
+/// trailing argument, embedded from `Format_One.js`.
+pub(crate) const Const:&str = include_str!("Format_One.js");

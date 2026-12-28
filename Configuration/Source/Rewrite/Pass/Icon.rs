@@ -7,7 +7,10 @@
 //!   `<Root>/vs/workbench/browser/media/<name>` for `code-icon.svg`,
 //!   `titlebar-application-icon-dark.svg` and
 //!   `titlebar-application-icon-light.svg` when the target's parent exists
-//!   and the bytes differ.
+//!   and the bytes differ, and writes the real theme-aware stylesheet
+//!   `vs/workbench/browser/media/titlebar-application-icon.css` from
+//!   `Rewrite/Program/Icon/TitlebarIcon.css` (the `TitlebarIcon` payload links
+//!   it, and `Server::Stylesheet` also bundles it).
 //! - Idempotent: a second run with the same prepared bytes reports `Unchanged`.
 //! - Refuses a skip, an absent prepared file or an absent target directory by
 //!   returning `Report::default()`, leaving the upstream icon in place.

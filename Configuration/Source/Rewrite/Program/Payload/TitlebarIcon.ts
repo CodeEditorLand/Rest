@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- * # Rest/Configuration/Source/Rewrite/Program/Payload/TitlebarIcon.ts: installs the theme-aware Land titlebar icon stylesheet.
+ * # Rest/Configuration/Source/Rewrite/Program/Payload/TitlebarIcon.ts: loads the theme-aware Land titlebar icon stylesheet.
  *
  * @module Payload/TitlebarIcon
  *
@@ -10,25 +10,15 @@
  *   `vs/code/electron-browser/workbench/workbench.js` and
  *   `vs/sessions/electron-browser/sessions.js`) by `Rewrite::Payload` with
  *   marker `__LAND_TITLEBAR_ICON__`.
- * - Injects one `<style data-land-titlebar-icon="1">` into the document head.
- *   Its rules override only `background-image` (and repeat/position/size) on
- *   the titlebar `.window-appicon:not(.codicon)` anchor:
- *   - `.monaco-workbench.vs-dark` and `.monaco-workbench.hc-black` (dark and
- *     high-contrast dark editor themes) use
- *     `titlebar-application-icon-dark.svg`: the Land logo on a rounded white
- *     plate.
- *   - `.monaco-workbench.vs` and `.monaco-workbench.hc-light` (light and
- *     high-contrast light editor themes) use
- *     `titlebar-application-icon-light.svg`: the Land logo on a rounded black
- *     plate.
+ * - Appends one `<link rel="stylesheet" data-land-titlebar-icon="1">` pointing
+ *   at `vs/workbench/browser/media/titlebar-application-icon.css`. The sheet
+ *   itself is a real CSS asset (`Rewrite/Program/Icon/TitlebarIcon.css`) that
+ *   Rest emits into the compiled tree, bundles through `Server::Stylesheet`
+ *   and copies into Rest bundles; no CSS rules are assembled in this program.
  * - The asset base is read at install time from `globalThis._VSCODE_FILE_ROOT`
  *   (Sky and the workbench loader point it at `/Static/Application/` or the
  *   active `/RestBundle/<variant>/` mount), falling back to
  *   `${location.origin}/Static/Application/`.
- * - The theme-prefixed selectors carry one more class than upstream's
- *   `.monaco-workbench .part.titlebar ... .window-appicon:not(.codicon)` rule,
- *   so the override wins even though `titlebarPart.js` injects its inlined
- *   stylesheet later in the document.
  * - Idempotent at runtime through its own window flag; the build-time marker
  *   guards a second injection.
  * - Does not touch `-webkit-app-region`/`app-region`, `data-tauri-drag-region`,
@@ -55,11 +45,6 @@
 
 	Land[Marker] = true;
 
-	const Selector =
-		".monaco-workbench .part.titlebar > .titlebar-container > .titlebar-left > .window-appicon:not(.codicon)";
-
-	const Suffix = Selector.slice(".monaco-workbench ".length);
-
 	const Base = (): string => {
 		try {
 			const Root = (globalThis as any)._VSCODE_FILE_ROOT;
@@ -72,39 +57,19 @@
 		return window.location.origin + "/Static/Application/";
 	};
 
-	const Rule = (Theme: string, File: string): string =>
-		".monaco-workbench." +
-		Theme +
-		" " +
-		Suffix +
-		" {\n" +
-		'  background-image: url("' +
-		Base() +
-		"vs/workbench/browser/media/" +
-		File +
-		'");\n' +
-		"  background-repeat: no-repeat;\n" +
-		"  background-position: center center;\n" +
-		"  background-size: 16px;\n" +
-		"}";
-
 	const Install = (): void => {
 		try {
-			const Style = document.createElement("style");
+			const Link = document.createElement("link");
 
-			Style.setAttribute("data-land-titlebar-icon", "1");
+			Link.rel = "stylesheet";
 
-			Style.textContent = [
-				Rule("vs-dark", "titlebar-application-icon-dark.svg"),
+			Link.setAttribute("data-land-titlebar-icon", "1");
 
-				Rule("hc-black", "titlebar-application-icon-dark.svg"),
+			Link.href =
+				Base() +
+				"vs/workbench/browser/media/titlebar-application-icon.css";
 
-				Rule("vs", "titlebar-application-icon-light.svg"),
-
-				Rule("hc-light", "titlebar-application-icon-light.svg"),
-			].join("\n");
-
-			(document.head ?? document.documentElement).appendChild(Style);
+			(document.head ?? document.documentElement).appendChild(Link);
 		} catch {}
 	};
 

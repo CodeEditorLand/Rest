@@ -10,6 +10,8 @@ pub mod Entries;
 
 pub mod Sheet_Text;
 
+pub mod Asset_Text;
+
 pub mod Editor_Owns;
 
 pub mod Terminal_Owns;
